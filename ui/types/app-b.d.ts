@@ -644,7 +644,11 @@ interface S88AppApi {
   cubeScripts(): any[];
   cubeGallery(): any[];
   slider: {
+    source(): { name: string; inferred: boolean };
+    monitor(): Song | null;
+    target(): any;
     state(): {
+      crossings: Record<string, number>; comparing: boolean;
       genre: string; blendGenre: string; blendAmount: number; position: number; seed: number;
       held: Record<string, number>; layers: Record<GenreSliderLayerId, number>;
       account: GenreSliderAccountRow[]; summary: string;

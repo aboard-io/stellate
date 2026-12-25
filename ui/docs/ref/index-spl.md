@@ -154,6 +154,8 @@ This index lists every function, library function, command and block word of SPL
 - [band.seed](cmd-band.md#band-seed), Band and composer commands
 - [band.slider](cmd-band.md#band-slider), Band and composer commands
 - [band.sliderCommit](cmd-band.md#band-slidercommit), Band and composer commands
+- [band.sliderCompare](cmd-band.md#band-slidercompare), Band and composer commands
+- [band.sliderCross](cmd-band.md#band-slidercross), Band and composer commands
 - [band.sliderHold](cmd-band.md#band-sliderhold), Band and composer commands
 - [band.sliderLayer](cmd-band.md#band-sliderlayer), Band and composer commands
 - [band.sliderReset](cmd-band.md#band-sliderreset), Band and composer commands

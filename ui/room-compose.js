@@ -183,23 +183,11 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const hush = () => { if (on) { on = ''; Au.stop(); } };
   const only = (song, k) => ({ ...song, sections: [song.sections[k]] });
   const songFor = async what => {
-    if (what === 'slider') return clone(S());
-    if (what === 'orig') return A.slider ? A.slider.original() : clone(S());
     if (what === 'idea') return only(withIdea(), K());
     const x = await write(); if (!x) return null;
     if (what === 'song') return x;
     const r = rewrite(S(), x, what === 'part' ? { k: K() } : { t: T() });
     return r.touched.length ? (what === 'part' ? only(r.song, K()) : r.song) : null;
-  };
-  const barOfSec = k => {
-    let b = 0; const secs = S().sections || [];
-    for (let i = 0; i < k && i < secs.length; ++i) b += (secs[i].bars || 4) * (secs[i].repeat || 1);
-    return b;
-  };
-  const hearBar = () => {
-    const secs = S().sections || [], total = secs.reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) || 1;
-    const base = st.slideBar != null ? st.slideBar : barOfSec(K());
-    return clamp(base | 0, 0, Math.max(0, total - 1));
   };
   const hear = async (what, again) => {
     if (on === what && !again) { hush(); return g.paint(); }
@@ -208,8 +196,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     if (gone || on !== what) return;
     if (!x) { on = busy = ''; say(msg('compose-it-has-nothing-to-put-there')); return g.paint(); }
     const id2 = 'compose:' + what + (again ? '' : performance.now()); if (!again) hear.id = id2;
-    const at = what === 'slider' || what === 'orig' ? hearBar() : 0;
-    const ok = await Au.play(hear.id, x, [], at);
+    const ok = await Au.play(hear.id, x, [], 0);
     if (gone || on !== what) return; busy = ''; if (!ok) on = ''; g.paint();
   };
   const put = async what => { if (busy) return; busy = 'put'; g.paint(); try { const x = await write(); if (!x || gone) return; hush(); const n = nameOf(base());
@@ -220,9 +207,41 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const select = (label, k, items, at, set) => { const e = h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': k, onchange: () => set(e.value) }, items.map(([v, t]) => h('option', { value: v, selected: String(v) === String(at) }, t))); return e; };
   const partPick = () => { const n = {}; return select(msg('compose-part'), 'w-part', S().sections.map((_, k) => { const t = g.secName(k); n[t] = (n[t] || 0) + 1; return [k, t + (n[t] > 1 ? ' ' + n[t] : '')]; }), K(), v => { g.U.k = +v; if (on) hear(on, true); g.paint(); }); }, soundPick = drums => select(msg('compose-sound'), 'w-sound', S().tracks.map((t, i) => (t.mode === 4 || (!drums && t.mode === 3) ? null : [i, g.nice(t.name)])).filter(Boolean), T(), v => { g.U.t = +v; if (on) hear(on, true); g.paint(); });
   const hearBut = (what, label) => h('button', { type: 'button', class: 'pl-b w-hear', 'data-k': 'hear-' + what, 'aria-pressed': String(on === what), 'aria-label': on === what ? msg('compose-stop-hearing', { name: label }) : msg('compose-hear-this', { name: label }), onclick: () => hear(what) }, h('span', { html: on === what ? STOP : PLAY }), on === what ? (busy === what ? msg('compose-writing') : msg('compose-stop')) : msg('compose-hear'));
-  const chooser = () => { const F = families(), q = st.words.trim().toLowerCase(), now = base(), fam = F.find(f => f[0] === st.family) || F.find(f => f[1].some(x => x.name === now)) || F[0]; st.family = fam[0];
-    const list = q ? F.flatMap(f => f[1]).filter(x => (x.name + ' ' + (x.place || '') + ' ' + (x.tradition || '')).toLowerCase().includes(q)).slice(0, 60) : fam[1], find = h('input', { class: 'pl-in', type: 'search', placeholder: msg('compose-find-a-genre'), 'aria-label': msg('compose-find-a-genre'), 'data-k': 'find', value: st.words, oninput: () => { st.words = find.value; const at = find.selectionStart; paint(); const n = el.querySelector('[data-k=find]'); n.focus(); n.setSelectionRange(at, at); } });
-    return h('section', { class: 'rcard w-pick', 'aria-label': msg('compose-genres') }, find, !q && select(msg('compose-family'), 'family', F.map(f => [f[0], window.S88LibraryFamilies.title(f[0])]), fam[0], v => { st.family = v; paint(); }), h('div', { class: 'w-list' }, list.length ? list.map(x => h('button', { type: 'button', class: 'pl-b' + (x.name === now ? ' on' : ' pl-q'), 'data-k': 'g' + x.name, 'aria-pressed': String(x.name === now), onclick: () => pick(x.name) }, h('span', null, g.nice(x.name)), h('small', null, x.year ? Units.year(x.year) : ''))) : h('p', { class: 'w-say' }, msg('compose-nothing-by-that-name')))); };
+  const chooser = (selectGenre = pick, now = base(), exclude = '') => {
+    const F = selectGenre === pick ? families() : families().map(([family, list]) =>
+      [family, list.filter(x => x.name !== exclude && !A.band.genreRec(x.name)?.study)]
+    ).filter(([, list]) => list.length);
+    const q = st.words.trim().toLowerCase();
+    const fam = F.find(f => f[0] === st.family) ||
+      F.find(f => f[1].some(x => x.name === now)) || F[0];
+    st.family = fam[0];
+    const list = q ? F.flatMap(f => f[1]).filter(x =>
+      [x.name, x.place, x.tradition].join(' ').toLowerCase().includes(q)
+    ).slice(0, 60) : fam[1];
+    const find = h('input', {
+      class: 'pl-in', type: 'search', placeholder: msg('compose-find-a-genre'),
+      'aria-label': msg('compose-find-a-genre'), 'data-k': 'find', value: st.words,
+      oninput: () => {
+        st.words = find.value;
+        const at = find.selectionStart;
+        paint();
+        const n = el.querySelector('[data-k=find]');
+        n.focus();
+        n.setSelectionRange(at, at);
+      },
+    });
+    const item = x => h('button', {
+      type: 'button', class: 'pl-b' + (x.name === now ? ' on' : ' pl-q'),
+      'data-k': 'g' + x.name, 'aria-pressed': String(x.name === now),
+      onclick: () => selectGenre(x.name),
+    }, h('span', null, g.nice(x.name)), h('small', null, x.year ? Units.year(x.year) : ''));
+    return h('section', { class: 'rcard w-pick', 'aria-label': msg('compose-genres') }, find,
+      !q && select(msg('compose-family'), 'family',
+        F.map(f => [f[0], window.S88LibraryFamilies.title(f[0])]), fam[0],
+        v => { st.family = v; paint(); }),
+      h('div', { class: 'w-list' }, list.length ? list.map(item)
+        : h('p', { class: 'w-say' }, msg('compose-nothing-by-that-name'))));
+  };
   const beatPic = d => { const rows = Object.keys(DRUM).filter(k => /[^.]/.test((d.drums || {})[k] || '')), n = Math.max(1, ...rows.map(k => d.drums[k].length)), W = 300, X = 62, w = (W - X) / n; if (!rows.length) return h('p', { class: 'w-say' }, msg('compose-no-drums')); return s('svg', { viewBox: `0 0 ${W} ${rows.length * 19}`, class: 'w-bars', role: 'img', 'aria-label': msg('compose-a-bar-of-its-drums') }, rows.flatMap((k, y) => [s('text', { x: 0, y: y * 19 + 13, 'font-size': 12 }, DRUM[k]), ...Array.from({ length: n }, (_, i) => { const c = d.drums[k][i] || '.', hit = c !== '.'; return s('rect', { x: X + i * w + 1, y: y * 19 + 2, width: w - 2, height: 15, rx: 3, class: 'w-' + (hit ? 'hit' : i % 4 ? 'off' : 'beat'), opacity: hit && c === c.toLowerCase() && c !== 'x' ? 0.5 : 1 }); })])); };
   const shapeEl = () => { const secs = shape && shape.band && shape.band.form, total = secs ? secs.reduce((a, x) => a + x.bars, 0) : 1; return h('div', { class: 'w-shape', role: 'img', 'aria-label': secs ? msg('compose-its-parts-list', { parts: window.S88L10n.list(secs.map(x => msg('compose-bars', { name: g.nice(x.role), count: x.bars }))) }) : msg('compose-its-parts') }, secs ? secs.map(x => h('span', { style: { flex: x.bars, '--l': clamp(x.level || 40, 12, 100) + '%' }, title: msg('compose-bars', { name: g.nice(x.role), count: x.bars }) }, h('i'), x.bars / total > 0.06 && h('small', null, g.nice(x.role)))) : h('small', { class: 'w-say' }, msg('compose-writing'))); };
   const dialKnob = d => window.S88Controls.control({ id: 'dial' + d.name, k: d.name, label: g.nice(d.label), min: 0, max: 100, def: d.rest, value: (draft().dials || {})[d.name] ?? d.rest, format: v => Math.round(v) + '', set: v => { run('design.genre.dial', { name: d.name, value: Math.round(v) }); soon(); }, done: () => g.paint() });
@@ -273,138 +292,185 @@ window.S88Rooms.made.compose = async (el, g, id) => {
         h('div', { class: 'w-place' }, h('b', null, msg('compose-put-it-in')), soundPick(false), partPick(), hearBut('idea', msg('compose-the-line')), h('button', { type: 'button', class: 'pl-b w-go', 'data-k': 'put-idea', disabled: !st.idea.length, onclick: () => { hush(); const next = JSON.parse(JSON.stringify(withIdea())), a = g.nice(S().tracks[T()].name), b = g.secName(K()); if (g.edit(O.diff(S(), next), 'AN IDEA GROWN')) say(msg('compose-plays-it-in', { track: a, part: b })); g.paint(); } }, msg('compose-write-it'))))); };
 
   // ===================================================================== genre slider
-  const sliderGenres = () => A.band.genres()
-    .filter(x => !x.study)
-    .map(x => [x.name, g.nice(x.name)])
-    .sort((a, b) => a[1].localeCompare(b[1]));
+  // One ruler for the whole song. The smaller handles move the centres of the windows.
+  let finder = '', pending = null, rest;
+  const flush = () => {
+    clearTimeout(rest);
+    const edit = pending;
+    pending = null;
+    if (edit && !gone) edit();
+  };
+  const leaveSlider = () => {
+    flush();
+    finder = '';
+    if (U.slider.comparing) run('band.sliderCompare', { on: false }, { history: false });
+  };
   const sliderEl = () => {
-    const sl = A.slider.state(), allG = sliderGenres(), stops = [0, 25, 50, 75, 100];
-    const secs = S().sections || [], bars = [];
-    let bAt = 0;
-    secs.forEach((sec, idx) => {
-      bars.push([bAt, msg('compose-slider-bar-label', { bar: bAt + 1 }) + ' · ' + g.secName(idx)]);
-      bAt += (sec.bars || 4) * (sec.repeat || 1);
-    });
-    if (!bars.length) bars.push([0, msg('compose-slider-bar-label', { bar: 1 })]);
-    const curBar = hearBar();
-    const pct = v => msg('compose-slider-percent', { value: Math.round(v) });
-    const mainCtl = window.S88Controls.control({
-      id: 'sl-pos', k: 'mix', label: msg('compose-slider-position'),
-      min: 0, max: 100, def: 0, value: sl.position, shape: 'slider', format: pct,
-      set: (v, dragId) => {
-        run('band.slider', { value: Math.round(v) }, dragId ? { merge: dragId } : {});
-        if (on === 'slider') hear('slider', true);
-      },
-      done: () => { A.slider.seal(); g.paint(); },
-    });
-    const mixCtl = sl.blendGenre && window.S88Controls.control({
-      id: 'sl-mix', k: 'mix', label: msg('compose-slider-mix-amount'),
-      min: 0, max: 100, def: 50, value: sl.blendAmount, shape: 'slider', format: pct,
-      set: (v, dragId) => {
-        run('band.sliderTarget', {
-          genre: sl.genre, blend: sl.blendGenre, mix: Math.round(v),
-        }, dragId ? { merge: dragId } : {});
-        if (on === 'slider') hear('slider', true);
-      },
-      done: () => { A.slider.seal(); g.paint(); },
-    });
-    const layerRow = row => {
-      const held = Object.prototype.hasOwnProperty.call(sl.held, row.id);
-      const ctl = window.S88Controls.control({
-        id: 'sl-l-' + row.id, k: row.id, label: SLIDER_LAYER[row.id] || row.name,
-        min: 0, max: 100, def: 0, value: row.pos, shape: 'slider', format: pct,
-        set: (v, dragId) => {
-          run('band.sliderLayer', { layer: row.id, value: Math.round(v) }, dragId ? { merge: dragId } : {});
-          if (on === 'slider') hear('slider', true);
-        },
-        done: () => { A.slider.seal(); g.paint(); },
-      });
-      return h('div', { class: 'w-sl-row' + (row.changed ? ' live' : '') },
-        h('div', { class: 'w-sl-top' },
-          ctl,
-          h('button', {
-            type: 'button', class: 'pl-b' + (held ? ' on' : ' pl-q'),
-            'data-k': 'sl-hold-' + row.id, 'aria-pressed': String(held),
-            onclick: () => {
-              run('band.sliderHold', { layer: row.id });
-              if (on === 'slider') hear('slider', true);
-              g.paint();
-            },
-          }, held ? msg('compose-slider-held') : msg('compose-slider-hold'))),
-        h('p', { class: 'w-say w-sl-why' }, row.summary));
+    const sl = A.slider.state(), dest = A.slider.target(), src = A.slider.original();
+    const GS = window.S88GenreSlider, tune = GS.extractTune(src, M.band);
+    const source = A.slider.source();
+    const from = source.inferred
+      ? msg('compose-slider-near', { name: g.nice(source.name) }) : g.nice(source.name);
+    const name = g.nice(sl.genre), second = g.nice(sl.blendGenre || '');
+    const to = second ? msg('compose-slider-pair', { name, second }) : name;
+    const position = value => msg('compose-slider-journey', { from, to, value });
+    const pct = value => msg('compose-slider-percent', { value });
+    const slideButton = (key, text, onclick, attrs = {}) => h('button', {
+      type: 'button', class: 'pl-b pl-q', 'data-k': key, onclick, ...attrs,
+    }, text);
+    const act = (cmd, args) => {
+      flush();
+      run(cmd, args);
+      g.paint();
     };
-    return h('div', { class: 'w-slider' },
-      h('section', { class: 'rcard w-sl-head', 'aria-label': msg('compose-slider-controls') },
-        h('div', { class: 'w-sl-targets' },
-          h('label', { class: 'w-field' }, msg('compose-slider-target'),
-            select(msg('compose-slider-target'), 'sl-genre', allG, sl.genre, v => {
-              run('band.sliderTarget', { genre: v, blend: sl.blendGenre, mix: sl.blendAmount });
-              if (on === 'slider') hear('slider', true);
-              g.paint();
-            })),
-          h('label', { class: 'w-field' }, msg('compose-slider-mix-with'),
-            select(msg('compose-slider-mix-with'), 'sl-blend',
-              [['', msg('compose-slider-none')], ...allG], sl.blendGenre, v => {
-                run('band.sliderTarget', {
-                  genre: sl.genre, blend: v, mix: v ? (sl.blendAmount || 50) : 0,
-                });
-                if (on === 'slider') hear('slider', true);
-                g.paint();
-              })),
-          mixCtl),
-        h('div', { class: 'w-sl-main' },
-          mainCtl,
-          h('div', { class: 'w-sl-stops', role: 'group', 'aria-label': msg('compose-slider-position') },
-            stops.map(v => h('button', {
-              type: 'button', class: 'pl-b' + (sl.position === v ? ' on' : ' pl-q'),
-              'data-k': 'sl-at-' + v, 'aria-pressed': String(sl.position === v),
-              onclick: () => {
-                run('band.slider', { value: v });
-                if (on === 'slider') hear('slider', true);
-                g.paint();
-              },
-            }, pct(v))))),
-        h('div', { class: 'w-sl-bar' },
-          select(msg('compose-slider-bar'), 'sl-bar', bars, curBar, v => {
-            st.slideBar = +v;
-            if (on === 'slider' || on === 'orig') hear(on, true);
-            paint();
-          }),
-          h('button', {
-            type: 'button', class: 'pl-b w-hear', 'data-k': 'hear-slider',
-            'aria-pressed': String(on === 'slider'),
-            onclick: () => hear('slider'),
-          }, h('span', { html: on === 'slider' ? STOP : PLAY }),
-            on === 'slider' ? msg('compose-stop') : msg('compose-slider-hear-slid')),
-          h('button', {
-            type: 'button', class: 'pl-b w-hear pl-q', 'data-k': 'hear-orig',
-            'aria-pressed': String(on === 'orig'),
-            onclick: () => hear('orig'),
-          }, h('span', { html: on === 'orig' ? STOP : PLAY }),
-            on === 'orig' ? msg('compose-stop') : msg('compose-slider-hear-orig')),
-          h('button', {
-            type: 'button', class: 'pl-b pl-q', 'data-k': 'sl-seed',
-            onclick: () => {
-              run('band.sliderSeed', { value: (sl.seed % 9000) + 1 });
-              if (on === 'slider') hear('slider', true);
-              g.paint();
-            },
-          }, msg('compose-slider-new-seed', { seed: sl.seed })),
-          h('button', {
-            type: 'button', class: 'pl-b pl-q', 'data-k': 'sl-reset',
-            onclick: () => {
-              run('band.sliderReset');
-              if (on === 'slider') hear('slider', true);
-              g.paint();
-            },
-          }, msg('compose-slider-reset')),
-          h('button', {
-            type: 'button', class: 'pl-b pl-q', 'data-k': 'sl-keep',
-            onclick: () => { run('band.sliderCommit'); g.paint(); },
-          }, msg('compose-slider-keep')))),
-      h('section', { class: 'rcard w-sl-layers', 'aria-label': msg('compose-slider-layers') },
-        h('h3', null, msg('compose-slider-layers')),
-        h('div', { class: 'w-sl-grid' }, (sl.account || []).map(layerRow))));
+    const open = which => {
+      finder = finder === which ? '' : which;
+      st.words = st.family = '';
+      paint();
+      el.querySelector(finder ? '[data-k=find]' : '[data-k=sl-' + which + ']')?.focus();
+    };
+    const choose = genre => {
+      const key = finder;
+      finder = '';
+      st.words = st.family = '';
+      act('band.sliderTarget', key === 'genre'
+        ? { genre, blend: '', mix: 0 }
+        : { genre: sl.genre, blend: genre, mix: genre ? 50 : 0 });
+      el.querySelector('[data-k=sl-' + key + ']')?.focus();
+    };
+    const board = h('section', {
+      class: 'rcard w-slider', 'aria-label': msg('compose-slider-controls'),
+      style: { '--progress': sl.position / 100 },
+    });
+    const number = h('strong', null, pct(sl.position));
+    const control = (id, label, value, def, format, cmd, args, draw) => {
+      const done = () => {
+        flush();
+        A.slider.seal();
+        g.paint();
+      };
+      const ctl = window.S88Controls.control({
+        id, label, value, def, format, min: 0, max: 100, shape: 'slider', k: 'mix',
+        set: (v, merge) => {
+          if (draw) draw(v);
+          // Keep the pointer responsive even for a score with hundreds of sections.
+          pending = () => run(cmd, args(v), { merge });
+          clearTimeout(rest);
+          if (P.dragging) rest = setTimeout(flush, 110);
+          else done();
+        },
+        done,
+      });
+      return ctl;
+    };
+    const master = control('sl-pos', msg('compose-slider-position'), sl.position, 0,
+      position, 'band.slider', value => ({ value }), v => {
+        number.textContent = pct(v);
+        board.style.setProperty('--progress', v / 100);
+      });
+    master.classList.add('w-sl-master');
+    const swap = slideButton('sl-compare', sl.comparing
+      ? msg('compose-slider-hear-slid') : msg('compose-slider-hear-orig'),
+    () => act('band.sliderCompare', {}), { class: 'pl-b', 'aria-pressed': String(sl.comparing) });
+    const mix = slideButton('sl-blend', second || msg('compose-slider-mix-with'),
+      () => open('blend'), {
+        class: 'pl-b',
+        'aria-expanded': String(finder === 'blend'),
+        'aria-label': msg('compose-slider-add', { name: second || msg('compose-slider-none') }),
+      });
+    const tools = h('div', { class: 'w-sl-tools' },
+      slideButton('sl-seed', msg('compose-slider-new-seed', { seed: sl.seed }),
+        () => act('band.sliderSeed', { value: sl.seed % 9999 + 1 })),
+      slideButton('sl-reset', msg('compose-slider-reset'), () => act('band.sliderReset', {})),
+      slideButton('sl-keep', msg('compose-slider-keep'), () => act('band.sliderCommit', {})));
+    board.append(h('div', { class: 'w-sl-bar' }, swap, mix, tools),
+      h('div', { class: 'w-sl-ends' }, h('b', null, from), number,
+        slideButton('sl-genre', [to, icon('down', 16)], () => open('genre'), {
+          class: 'pl-b', 'aria-expanded': String(finder === 'genre'),
+          'aria-label': msg('compose-slider-choose', { name: to }),
+        })));
+    if (finder) {
+      const blend = finder === 'blend';
+      board.append(h('div', { class: 'w-sl-bar' },
+        h('b', null, blend ? msg('compose-slider-mix-with') : msg('compose-slider-target')),
+        blend && second && slideButton('sl-clear', msg('compose-slider-unmix'), () => choose('')),
+        slideButton('sl-cancel', msg('compose-slider-close'), () => open(finder))),
+      chooser(choose, blend ? sl.blendGenre : sl.genre, blend ? sl.genre : ''));
+      return board;
+    }
+    if (second) board.append(control('sl-mix', msg('compose-slider-mix-amount'),
+      sl.blendAmount, 50, value => msg('compose-slider-journey', { from: name, to: second, value }),
+      'band.sliderTarget', mix => ({ genre: sl.genre, blend: sl.blendGenre, mix })));
+    board.append(master);
+    // (a sound nobody has named is called Init: its track says more)
+    const named = tr => tr.sound || (/^init$/i.test(tr.patch?.name || '') ? '' : tr.patch?.name) || tr.name;
+    const sound = tr => tr ? g.nice(named(tr).split(',')[0])
+      : msg('compose-slider-none');
+    const feel = (meter, bpm) => msg('compose-slider-speed', { meter, bpm });
+    const scale = song => g.nice(song.tuning?.name || song.scale);
+    const glue = song => msg('compose-slider-glue', { value: song.mix?.glue || 0 });
+    const notes = tr => tr?.patterns.reduce((sum, p) => sum + p.notes.length, 0) || 0;
+    const lead = src.tracks[tune.leadTrack], bass = src.tracks[tune.bassTrack];
+    const drums = src.tracks.find(t => t.mode === 3);
+    const chords = song => song.progs?.[0]?.chords || [];
+    const sides = {
+      feel: [feel(tune.pulse.name, src.bpm), dest.swing > 50
+        ? msg('compose-slider-swing', { meter: dest.pulse.name })
+        : feel(dest.pulse.name, dest.bpm)],
+      drums: [sound(drums), dest.hasDrums ? sound(dest.drumTrack) : msg('compose-no-drums')],
+      bass: [sound(bass), !bass ? msg('compose-slider-none')
+        : dest.primaryName === 'DASTGAH' ||
+          (dest.secondaryName === 'DASTGAH' && dest.blendAmount >= 70)
+          ? msg('compose-slider-drone')
+        : /walk|two/i.test(dest.bassStyle) ? msg('compose-slider-walk')
+        : /drone/i.test(dest.bassStyle) ? msg('compose-slider-drone')
+        : msg('compose-slider-roots')],
+      harmony: [msg('compose-slider-count', { count: chords(src).length }),
+        ({ JAZZ: msg('compose-chords-jazz'), NINE: msg('compose-chords-ninths'),
+          DOM7: msg('compose-chords-bluesy'), SEVENS: msg('compose-chords-sevenths') }
+        )[dest.chordStyle] || msg('compose-chords-plain')],
+      scale: [scale(src), scale(dest)],
+      ornament: [msg('compose-slider-notes', { count: notes(lead) }),
+        dest.dials.trills ? msg('compose-slider-trills') : dest.dials.graces
+          ? msg('compose-slider-grace') : msg('compose-slider-touch')],
+      instruments: [sound(lead), sound(dest.roleTracks[3] || lead)],
+      formMix: [glue(src), glue(dest)],
+    };
+    const changes = {
+      feel: () => msg('compose-slider-tempo-now', { bpm: S().bpm, swing: S().swing }),
+      drums: row => !dest.hasDrums ? msg('compose-slider-thin')
+        : row.pos >= 85 ? msg('compose-slider-fills') : row.pos >= 65
+          ? msg('compose-slider-kick') : row.pos >= 40 ? msg('compose-slider-backbeat')
+          : msg('compose-slider-hats'),
+      bass: row => row.pos <= 66 ? msg('compose-slider-bass-beat')
+        : msg('compose-slider-bass-now', { style: sides.bass[1] }),
+      harmony: () => msg('compose-slider-chords-now', { count: chords(S()).length }),
+      scale: row => msg('compose-slider-retuned', { count: row.movedNotes }),
+      ornament: row => msg('compose-slider-added', { count: row.addedOrns }),
+      instruments: row => msg('compose-slider-swaps', { count: row.swaps }),
+      formMix: row => row.pos >= 80 ? msg('compose-slider-arc') : msg('compose-slider-pan'),
+    };
+    const lane = row => {
+      const id = row.id, label = SLIDER_LAYER[id], held = id in sl.held;
+      const [a, b] = sides[id], [lo, hi] = GS.LAYERS.find(x => x.id === id).window;
+      const mid = Math.round((lo + hi) / 2);
+      const words = value => msg('compose-slider-at', { value, from: a, to: b, amount: row.pos });
+      const ctl = control('sl-cross-' + id, msg('compose-slider-cross', { label }),
+        sl.crossings[id] ?? mid, mid, words, 'band.sliderCross', value => ({ layer: id, value }));
+      const hold = slideButton('sl-hold-' + id,
+        held ? msg('compose-slider-pinned', { label }) : label,
+        () => act('band.sliderHold', { layer: id }), {
+          'aria-pressed': String(held),
+          'aria-label': held ? msg('compose-slider-release', { label })
+            : msg('compose-slider-freeze', { label }),
+        });
+      return h('div', { class: 'w-sl-row' + (held ? ' held' : '') },
+        h('div', { class: 'w-sl-label' }, h('span', null, a), hold, h('span', null, b)),
+        ctl, row.changed && h('p', { class: 'w-sl-why' }, changes[id](row)));
+    };
+    board.append(h('div', { role: 'group', 'aria-label': msg('compose-slider-layers') },
+      h('p', { class: 'w-sl-guide' }, msg('compose-slider-guide')), sl.account.map(lane)));
+    return board;
   };
 
   const paint = () => { const top = el.scrollTop, list = el.querySelector('.w-list'), y = list ? list.scrollTop : 0, x = (el.querySelector('.w-scroll') || {}).scrollLeft || 0;
@@ -412,11 +478,31 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     el.replaceChildren(
       h('div', { class: 'rbar' },
         h('h2', null, msg('compose-write-a-song')),
-        choice(msg('compose-begin-from'), tabs, st.tab, v => { hush(); st.tab = v; paint(); })),
+        choice(msg('compose-begin-from'), tabs, st.tab, v => {
+          hush();
+          if (st.tab === 'slider') leaveSlider();
+          st.tab = v;
+          if (v === 'genre') soon();
+          paint();
+        })),
       st.tab === 'idea' ? ideaEl() : st.tab === 'slider' ? sliderEl()
         : h('div', { class: 'w-body' + (more && draft() ? ' wide' : '') }, chooser(), middle(), more && draft() && moreEl(), actions()));
     el.scrollTop = top; const l2 = el.querySelector('.w-list'); if (l2) { l2.scrollTop = y; if (!list) { const o = l2.querySelector('.on'); if (o) l2.scrollTop = o.offsetTop - 120; } } const w = el.querySelector('.w-scroll'); if (w) w.scrollLeft = x; };
-  const asked = /[?&]genre=([^&]+)/.exec(id || ''), want = asked ? asked[1].toUpperCase() : draft() ? '' : ((S().band || {}).genre || 'HOUSE'); if (asked) st.tab = 'genre'; else if (/[?&]slider=1/.test(id)) st.tab = 'slider'; else if (/[?&]idea=1/.test(id)) st.tab = 'idea'; if (want) { if (C.exec('design.genre.open', { name: want }) === false && !draft()) C.exec('design.genre.open', { name: 'HOUSE' }); } soon();
-  return { paint, close: () => { gone = true; clearTimeout(timer); hush(); A.designGenreSync(); } };
+  const asked = /[?&]genre=([^&]+)/.exec(id || '');
+  const want = asked ? asked[1].toUpperCase() : draft() ? '' : S().band?.genre || 'HOUSE';
+  if (asked) st.tab = 'genre';
+  else if (/[?&]slider=1/.test(id)) st.tab = 'slider';
+  else if (/[?&]idea=1/.test(id)) st.tab = 'idea';
+  if (want && !run('design.genre.open', { name: want }) && !draft()) {
+    run('design.genre.open', { name: 'HOUSE' });
+  }
+  if (st.tab !== 'slider') soon();
+  return { paint, close: () => {
+    if (st.tab === 'slider') leaveSlider();
+    gone = true;
+    clearTimeout(timer);
+    hush();
+    A.designGenreSync();
+  } };
 };
 })();

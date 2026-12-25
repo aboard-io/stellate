@@ -205,6 +205,22 @@
     "band.sliderReset"
    ]
   },
+  "band.sliderCross": {
+   "about": "Moves the point where one layer is halfway to the target genre.",
+   "args": {
+    "layer": "The name of the layer, as for `band.sliderLayer`.",
+    "value": "The position on the main slider, from 0 to 100."
+   },
+   "notes": "A held layer follows the new crossing when you release it.",
+   "example": "band.sliderCross layer=\"feel\" value=35"
+  },
+  "band.sliderCompare": {
+   "about": "Switches playback between the starting song and the slider at the next bar.",
+   "args": {
+    "on": "True plays the original. False plays the slider. Leave it out to switch."
+   },
+   "example": "band.slider value=60\nband.sliderCompare on=true"
+  },
   "band.sliderLayer": {
    "about": "Sets one layer of the genre slider to its own position and holds it there independently of the main slider.",
    "args": {

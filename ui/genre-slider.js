@@ -69,8 +69,10 @@ function resolveDeps(deps) {
   return { M, band, S };
 }
 
-/** @param {number} pos @param {Partial<Record<GenreSliderLayerId, number>> | null} [overrides] */
-function layerPositions(pos, overrides) {
+/** @param {number} pos
+ * @param {Partial<Record<GenreSliderLayerId, number>> | null} [overrides]
+ * @param {Record<string, number>} [crossings] */
+function layerPositions(pos, overrides, crossings = {}) {
   const p = clamp(Math.round(Number(pos) || 0), 0, 100);
   /** @type {Record<GenreSliderLayerId, number>} */
   const out = {
@@ -78,7 +80,7 @@ function layerPositions(pos, overrides) {
     scale: 0, ornament: 0, instruments: 0, formMix: 0,
   };
   for (const l of LAYERS) {
-    if (overrides && overrides[l.id] != null && Number.isFinite(Number(overrides[l.id]))) {
+    if (p && overrides && overrides[l.id] != null && Number.isFinite(Number(overrides[l.id]))) {
       out[l.id] = clamp(Math.round(Number(overrides[l.id])), 0, 100);
     } else if (p <= 0) {
       out[l.id] = 0;
@@ -86,7 +88,11 @@ function layerPositions(pos, overrides) {
       out[l.id] = 100;
     } else {
       const [lo, hi] = l.window;
-      out[l.id] = clamp(Math.round(((p - lo) / (hi - lo)) * 100), 0, 100);
+      const mid = crossings[l.id] ?? (lo + hi) / 2;
+      const half = (hi - lo) / 2;
+      // Compress only the half that would run off an end of the ruler.
+      const width = Math.min(half, p < mid ? mid : 100 - mid);
+      out[l.id] = clamp(Math.round(50 + 50 * (p - mid) / Math.max(1, width)), 0, 100);
     }
   }
   return out;
@@ -166,10 +172,7 @@ function extractTune(song, band) {
 
   let leadTrack = roles.indexOf(3);
   if (leadTrack < 0 || !pitched.some((/** @type {any} */ x) => x.i === leadTrack)) {
-    const byName = pitched.find((/** @type {any} */ x) =>
-      /LEAD|RIGHT HAND|MELOD|TUNE|SINGER|VOICE|FLUTE|SAX|VIOLIN/i.test(x.t.name || ''));
-    if (byName) leadTrack = byName.i;
-    else if (pitched.length) {
+    if (pitched.length) {
       leadTrack = pitched.slice().sort((/** @type {any} */ a, /** @type {any} */ b) =>
         meanPitch(b.t) - meanPitch(a.t))[0].i;
     } else leadTrack = -1;
@@ -178,7 +181,8 @@ function extractTune(song, band) {
 
   let bassTrack = roles.indexOf(1);
   if (bassTrack < 0 || bassTrack === leadTrack) {
-    const others = pitched.filter((/** @type {any} */ x) => x.i !== leadTrack);
+    const others = pitched.filter((/** @type {any} */ x) =>
+      x.i !== leadTrack && roles[x.i] !== 3 && roles[x.i] !== 2);
     const byName = others.find((/** @type {any} */ x) =>
       /BASS|LEFT HAND|CELLO|DRONE|LOW/i.test(x.t.name || ''));
     if (byName) bassTrack = byName.i;
@@ -192,7 +196,8 @@ function extractTune(song, band) {
   let chordsTrack = roles.indexOf(2);
   if (chordsTrack === leadTrack || chordsTrack === bassTrack) chordsTrack = -1;
   if (chordsTrack < 0) {
-    const cand = pitched.find((/** @type {any} */ x) => x.i !== leadTrack && x.i !== bassTrack);
+    const cand = pitched.find((/** @type {any} */ x) =>
+      x.i !== leadTrack && x.i !== bassTrack && roles[x.i] !== 3 && roles[x.i] !== 1);
     if (cand) { chordsTrack = cand.i; roles[chordsTrack] = 2; }
   }
 
@@ -212,12 +217,15 @@ function extractTune(song, band) {
         if (!prev || nt.n > prev.n) byStep.set(nt.s, nt);
       }
       const top = [...byStep.values()].sort((a, b) => a.s - b.s);
-      const bars = Math.max(1, Math.round((pat.len || pulse.steps) / pulse.steps));
+      const bars = Math.max(1, Math.ceil((pat.len || pulse.steps) / pulse.steps));
       for (let b = 0; b < bars; ++b) {
         const b0 = b * pulse.steps, b1 = b0 + pulse.steps;
         const inBar = top.filter(nt => nt.s >= b0 && nt.s < b1);
         const strong = inBar.filter(nt => strongSet.has(mod(nt.s - b0, pulse.steps)));
         const pick = strong.length ? strong : inBar.slice(0, 1);
+        const end = b === bars - 1 || (b + 1) % 4 === 0;
+        const last = inBar[inBar.length - 1];
+        if (end && last && !pick.includes(last)) pick.push(last);
         for (const nt of pick) {
           const phraseEnd = (b === bars - 1 || (b + 1) % 4 === 0) &&
             nt === pick[pick.length - 1];
@@ -237,39 +245,30 @@ function extractTune(song, band) {
 /** @param {any} orig @param {any} next @param {any} band */
 function measureContour(orig, next, band) {
   const a = extractTune(orig, band);
-  const b = extractTune(next, band);
-  if (a.leadTrack < 0 || b.leadTrack < 0) {
-    return { matched: 0, total: 0, ratio: 1, phraseEndsKept: true };
-  }
   const sa = a.skeleton;
-  if (sa.length < 2) return { matched: sa.length, total: sa.length, ratio: 1, phraseEndsKept: true };
-  const nextTr = next.tracks[b.leadTrack];
-  // Align each original strong-beat skeleton note to its remapped step in `next`
-  const aligned = sa.map(item => {
-    const pat = nextTr?.patterns?.[item.pat];
-    if (!pat || !pat.notes?.length) return item.n;
-    const bar = Math.floor(item.s / a.pulse.steps);
-    const sIn = item.s - bar * a.pulse.steps;
-    const expS = bar * b.pulse.steps + remapBarStep(sIn, a.pulse, b.pulse);
-    let best = null, bestD = 1e9;
-    for (const nt of pat.notes) {
-      const d = Math.abs(nt.s - expS);
-      if (d < bestD || (d === bestD && best && nt.n > best.n)) { best = nt; bestD = d; }
-    }
-    return best && bestD <= 2 ? best.n : item.n;
+  const dst = songPulse(next, band);
+  const tr = next.tracks[a.leadTrack];
+  const tops = (tr?.patterns || []).map((/** @type {any} */ pat) => {
+    const byStep = new Map();
+    for (const n of pat.notes) byStep.set(n.s, Math.max(n.n, byStep.get(n.s) ?? -1));
+    return byStep;
   });
+  const aligned = sa.map(x => tops[x.pat]?.get(mapTime(x.s, a.pulse, dst)));
   let matched = 0, total = 0;
-  for (let i = 1; i < sa.length; ++i) {
-    const da = Math.sign(sa[i].n - sa[i - 1].n);
-    const db = Math.sign(aligned[i] - aligned[i - 1]);
-    total++;
-    if (da === db || (da !== 0 && db === 0 && Math.abs(sa[i].n - sa[i - 1].n) <= 2)) {
-      matched++;
+  let phraseEndsKept = true;
+  for (let i = 0; i < sa.length; i++) {
+    const present = aligned[i] != null;
+    const first = !i || sa[i].pat !== sa[i - 1].pat;
+    const same = present && (first || (aligned[i - 1] != null &&
+      Math.sign(sa[i].n - sa[i - 1].n) === Math.sign(aligned[i] - aligned[i - 1])));
+    if (!first || sa.length === 1 || !present) {
+      total++;
+      if (same) matched++;
+    }
+    if (sa[i].phraseEnd && (!same || Math.abs(aligned[i] - sa[i].n) > 2)) {
+      phraseEndsKept = false;
     }
   }
-  const endA = sa.filter(x => x.phraseEnd);
-  const endB = b.skeleton.filter(x => x.phraseEnd);
-  const phraseEndsKept = !endA.length || endB.length > 0;
   return { matched, total, ratio: total ? matched / total : 1, phraseEndsKept };
 }
 
@@ -302,6 +301,7 @@ function makeTarget(deps, spec, seed = 1) {
   const wPct = nameB && nameB !== nameA
     ? clamp(Math.round(Number(typeof spec === 'object' ? (spec.blendAmount ?? spec.mix ?? 50) : 0)), 0, 100)
     : 0;
+  if (wPct === 100) return makeTarget(deps, nameB, seed);
   const gA = band.genre(nameA);
   if (!gA) throw new Error('Unknown genre: ' + nameA);
   const gB = wPct > 0 ? band.genre(nameB) : null;
@@ -317,11 +317,9 @@ function makeTarget(deps, spec, seed = 1) {
   const aMicro = !!(gA.tuning || MODAL_SCALES.has(scaleA));
 
   // Scale & tuning: modal/microtonal secondary wins once weight >= 25% (e.g. Jazz + Dastgah -> SHUR)
-  const useBScale = gB && ((bMicro && !aMicro && w >= 0.25) || w >= 0.55);
+  const useBScale = gB && (aMicro === bMicro ? w >= 0.5 : bMicro ? w >= 0.25 : w > 0.75);
   const scale = useBScale ? scaleB : scaleA;
-  const tuning = (gB && gB.tuning && (w >= 0.25 || !gA.tuning))
-    ? clone(gB.tuning)
-    : (gA.tuning ? clone(gA.tuning) : null);
+  const tuning = clone((useBScale ? gB : gA).tuning || null);
 
   // Tempo (log-BPM) & swing
   const bpmA = refA.bpm || gA.bpm || 120;
@@ -446,8 +444,8 @@ function remapBarStep(step, src, dst) {
   // 3/4 (12) -> 6/8 (12): beat 1 [0..3] -> [0..5], beat 2 [4..7] -> [6..8], beat 3 [8..11] -> [9..11]
   if (src.id === '34' && dst.id === '68') {
     if (s < 4) return Math.round((s / 4) * 6);
-    if (s < 8) return 6 + Math.floor(((s - 4) * 3) / 4);
-    return 9 + Math.floor(((s - 8) * 3) / 4);
+    if (s < 8) return 6 + Math.round(((s - 4) * 3) / 4);
+    return 9 + Math.round(((s - 8) * 3) / 4);
   }
   // 4/4 (16) -> 3/4 (12): beats 1-2 [0..7] -> [0..7], beats 3-4 [8..15] -> [8..11]
   if (src.id === '44' && dst.id === '34') {
@@ -456,8 +454,8 @@ function remapBarStep(step, src, dst) {
   }
   // 4/4 (16) -> 6/8 (12): beats 1-2 [0..7] -> [0..5], beats 3-4 [8..15] -> [6..11]
   if (src.id === '44' && dst.id === '68') {
-    if (s < 8) return Math.floor((s * 6) / 8);
-    return 6 + Math.floor(((s - 8) * 6) / 8);
+    if (s < 8) return Math.round((s * 6) / 8);
+    return 6 + Math.round(((s - 8) * 6) / 8);
   }
   // 6/8 (12) -> 4/4 (16): pulse 1 [0..5] -> beats 1-2 [0..7], pulse 2 [6..11] -> beats 3-4 [8..15]
   if (src.id === '68' && dst.id === '44') {
@@ -469,46 +467,30 @@ function remapBarStep(step, src, dst) {
   let gi = 0;
   for (let i = 0; i < sg.length; ++i) if (s >= sg[i]) gi = i;
   const s0 = sg[gi], s1 = gi + 1 < sg.length ? sg[gi + 1] : src.steps;
-  const dgi = Math.min(dg.length - 1, Math.floor((gi * dg.length) / sg.length));
-  const dgiNext = Math.floor(((gi + 1) * dg.length) / sg.length);
-  const d0 = dg[dgi], d1 = dgiNext > dgi && dgiNext < dg.length ? dg[dgiNext] : (dgi + 1 < dg.length && dgiNext <= dgi ? dg[dgi + 1] : dst.steps);
+  const dgi = Math.floor(gi * dg.length / sg.length);
+  const next = Math.floor((gi + 1) * dg.length / sg.length);
+  const d0 = dg[dgi], d1 = dg[next] ?? dst.steps;
   const frac = (s - s0) / Math.max(1, s1 - s0);
   return clamp(Math.floor(d0 + frac * (d1 - d0)), 0, dst.steps - 1);
 }
 
+/** @param {number} s @param {any} src @param {any} dst */
+function mapTime(s, src, dst) {
+  return Math.floor(s / src.steps) * dst.steps + remapBarStep(s % src.steps, src, dst);
+}
+
 /** @param {any} pat @param {any} srcPulse @param {any} dstPulse */
 function remapPatternMeter(pat, srcPulse, dstPulse) {
-  const srcLen = pat.len || srcPulse.steps;
-  const bars = Math.max(1, Math.round(srcLen / srcPulse.steps));
-  const rawNewLen = bars * dstPulse.steps;
-  const newLen = clamp(rawNewLen, dstPulse.steps, 256);
-  const maxBars = Math.max(1, Math.floor(newLen / dstPulse.steps));
-  const scaleLen = dstPulse.steps / srcPulse.steps;
-
-  /** @type {any[]} */
-  const remapped = [];
-  for (const nt of pat.notes || []) {
-    const b = Math.floor(nt.s / srcPulse.steps);
-    if (b >= maxBars) continue;
-    const sIn = nt.s - b * srcPulse.steps;
-    const ns = b * dstPulse.steps + remapBarStep(sIn, srcPulse, dstPulse);
-    const nl = clamp(Math.round(Math.max(1, (nt.l || 1) * scaleLen) * 4) / 4, 0.25, 256);
-    if (ns >= 0 && ns < newLen) {
-      remapped.push({ ...nt, s: ns, l: Math.min(nl, newLen - ns) || 1 });
-    }
+  const at = (/** @type {number} */ s) => mapTime(s, srcPulse, dstPulse);
+  const newLen = Math.max(at(pat.len), at(pat.len - 1) + 1);
+  for (const nt of pat.notes) {
+    const end = nt.s + nt.l;
+    const start = at(nt.s);
+    const whole = Math.floor(end);
+    const stop = lerp(at(whole), at(whole + 1), end - whole);
+    nt.l = clamp(stop - start, 1, 256);
+    nt.s = start;
   }
-  // Prevent exact duplicate (s, n) collisions
-  const seen = new Set();
-  pat.notes = remapped
-    .sort((a, b) => a.s - b.s || a.n - b.n)
-    .filter(nt => {
-      const k = nt.s + ':' + nt.n;
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    });
-  if (!pat.notes.length && (pat.notes || []).length) pat.notes = remapped.slice(0, 1);
-
   if (Array.isArray(pat.lanes)) {
     pat.lanes = pat.lanes.map((/** @type {any} */ l) => {
       const targetSteps = l.steps || newLen;
@@ -553,6 +535,13 @@ function applyFeel(out, target, v, tune) {
     }
     if (target.pulse.id !== tune.pulse.id) {
       const srcP = tune.pulse, dstP = target.pulse;
+      // A pattern cannot exceed 256 steps. Keep the source meter rather than cut a tail.
+      const fits = out.tracks.every((/** @type {any} */ tr) => tr.mode === 4 ||
+        tr.patterns.every((/** @type {any} */ p) =>
+          mapTime(p.len, srcP, dstP) <= 256 && mapTime(p.len - 1, srcP, dstP) < 256));
+      if (!fits) return {
+        id: 'feel', name: 'Feel', pos: v, changed: !!parts.length, summary: parts.join(', '),
+      };
       for (const tr of out.tracks) {
         if (tr.mode === 4) continue;
         for (const pat of tr.patterns || []) remapPatternMeter(pat, srcP, dstP);
@@ -744,8 +733,8 @@ function snapToSteps(n, key, steps, dir) {
   const pc = mod(n - key, 12);
   if (steps.includes(pc)) return clamp(n, 0, 127);
   for (let d = 1; d <= 6; ++d) {
-    const downOk = steps.includes(mod(pc - d, 12));
-    const upOk = steps.includes(mod(pc + d, 12));
+    const downOk = n >= d && steps.includes(mod(pc - d, 12));
+    const upOk = n + d <= 127 && steps.includes(mod(pc + d, 12));
     if (downOk && upOk) {
       return clamp(dir < 0 ? n - d : n + d, 0, 127);
     }
@@ -765,7 +754,7 @@ function stepInScale(n, k, key, steps) {
     cur += dir;
     if (steps.includes(mod(cur - key, 12))) left--;
   }
-  return clamp(cur, 0, 127);
+  return snapToSteps(cur, key, steps, -dir);
 }
 
 /** Root pitch class of a chord in a song. @param {any} ch @param {any} song @param {any} M */
@@ -804,6 +793,13 @@ function chordFitsTune(cPcs, tunePcs) {
   return true;
 }
 
+/** Each accent is a chord member or a ninth, eleventh or thirteenth above the root.
+ * @param {number[]} pcs @param {number[]} accents */
+function coversTune(pcs, accents) {
+  return chordFitsTune(pcs, accents) && accents.every(p =>
+    pcs.includes(p) || [2, 5, 9].includes(mod(p - pcs[0], 12)));
+}
+
 /** Put a pitch class into a MIDI range [lo, hi]. @param {number} pc @param {number} lo @param {number} hi */
 function pitchInRange(pc, lo, hi) {
   let n = lo + mod(pc - lo, 12);
@@ -815,7 +811,8 @@ function pitchInRange(pc, lo, hi) {
 // ===================================================================== Layer 3: Bass
 /** @param {any} out @param {any} target @param {number} v @param {any} tune @param {any} M @param {any} band @param {number} seed */
 function applyBass(out, target, v, tune, M, band, seed) {
-  if (v <= 0) return { id: 'bass', name: 'Bass', pos: 0, changed: false, summary: 'Original bass kept.' };
+  if (v <= 33) return {
+    id: 'bass', name: 'Bass', pos: v, changed: false, summary: 'Original bass kept.' };
   const bi = tune.bassTrack;
   if (bi < 0 || !out.tracks[bi]) {
     return { id: 'bass', name: 'Bass', pos: v, changed: false, summary: 'No separate bass part to move.' };
@@ -826,7 +823,9 @@ function applyBass(out, target, v, tune, M, band, seed) {
   const beat = Math.max(2, pulse.beat);
   const steps = scaleSteps(M, out.scale || 'MAJOR');
   const key = out.key || 0;
-  const isDrone = /drone/i.test(target.bassStyle || '') || target.secondaryName === 'DASTGAH' && target.blendAmount >= 70;
+  const isDrone = /drone/i.test(target.bassStyle || '') ||
+    target.primaryName === 'DASTGAH' ||
+    (target.secondaryName === 'DASTGAH' && target.blendAmount >= 70);
   const isWalking = /walk|two/i.test(target.bassStyle || '') || target.primaryName === 'JAZZ';
 
   const prog = out.progs?.[0]?.chords || [];
@@ -850,14 +849,7 @@ function applyBass(out, target, v, tune, M, band, seed) {
     const pLen = pat.len || barSteps;
     const bars = Math.max(1, Math.floor(pLen / barSteps));
 
-    if (v <= 33) {
-      const lenMul = isDrone ? 1.25 : isWalking ? 0.9 : 1.0;
-      pat.notes = orig.map((/** @type {any} */ nt) => M.note({
-        ...nt,
-        l: clamp(Math.round(Math.max(1, (nt.l || 1) * lenMul) * 4) / 4, 0.5, Math.min(256, pLen - nt.s)),
-      }));
-      stage = 'original line with target articulation';
-    } else if (v <= 66) {
+    if (v <= 66) {
       /** @type {any[]} */
       const next = [];
       for (let b = 0; b < bars; ++b) {
@@ -880,7 +872,7 @@ function applyBass(out, target, v, tune, M, band, seed) {
           }
         }
       }
-      pat.notes = next;
+      pat.notes = next.filter(n => n.s < pLen);
       stage = isDrone ? 'sustained roots on strong beats' : 'strong-beat roots with target rhythm';
     } else {
       /** @type {any[]} */
@@ -917,7 +909,7 @@ function applyBass(out, target, v, tune, M, band, seed) {
           }
         }
       }
-      pat.notes = next;
+      pat.notes = next.filter(n => n.s < pLen);
       stage = isDrone ? 'modal drone bass' : isWalking ? 'walking bass on active chord roots' : 'target groove bass on chord roots';
     }
   }
@@ -950,33 +942,36 @@ function respellSafe(ch, style, tunePcs, song, M) {
 
 /** @param {any} out @param {any} target @param {number} v @param {any} tune @param {any} M @param {any} band */
 function applyHarmony(out, target, v, tune, M, band) {
-  if (v <= 0) return { id: 'harmony', name: 'Harmony', pos: 0, changed: false, summary: 'Original harmony kept.' };
+  if (v < 25) return {
+    id: 'harmony', name: 'Harmony', pos: v, changed: false, summary: 'Original harmony kept.',
+  };
   const pulse = songPulse(out, band);
   const bpb = Math.max(1, pulse.transport / 4);
   const steps = scaleSteps(M, out.scale || 'MAJOR');
   const key = out.key || 0;
-  const isModal = MODAL_SCALES.has(target.scale) && target.blendAmount >= 65;
+  const isModal = MODAL_SCALES.has(target.scale) &&
+    (!target.secondaryName || target.blendAmount >= 65);
 
   // Ensure progs exists; if it's a single placeholder chord on a multi-bar piece, infer per-bar diatonic chords
   if (!Array.isArray(out.progs) || !out.progs.length) {
     out.progs = [{ id: 'p1', name: 'HOME', chords: [{ deg: 'I', q: 'MAJ', inv: 0, beats: bpb }] }];
   }
   const firstProg = out.progs[0];
-  if (v >= 25 && firstProg.chords.length <= 1 && tune.barPcs.size >= 2) {
+  if (v >= 60 && firstProg.chords.length <= 1 && tune.barPcs.size >= 2) {
     const nBars = Math.min(8, Math.max(4, tune.barPcs.size));
     /** @type {any[]} */
     const inferred = [];
     for (let b = 0; b < nBars; ++b) {
       const tPcs = tune.barPcs.get(b) || [key];
       const degOrder = b === nBars - 1 ? [0] : b === nBars - 2 ? [4, 1, 3, 0] : [0, 3, 4, 5, 1, 2];
-      let chosen = { deg: 'I', q: 'MAJ', inv: 0, beats: bpb };
+      let chosen = { ...firstProg.chords[0], beats: bpb };
       for (const di of degOrder) {
         const deg = DEGREES[di];
         const third = mod(steps[(di + 2) % steps.length] - steps[di], 12);
         const q = third === 3 ? 'MIN' : 'MAJ';
         const cand = { deg, q, inv: 0, beats: bpb };
         const pcs = chordPcs(cand, out, M);
-        if (tPcs.some((/** @type {number} */ p) => pcs.includes(p)) && chordFitsTune(pcs, tPcs)) {
+        if (coversTune(pcs, tPcs)) {
           chosen = cand;
           break;
         }
@@ -1013,10 +1008,9 @@ function applyHarmony(out, target, v, tune, M, band) {
         const tPcs = tune.barPcs.get(ci) || [];
         const cand = idiom[ci % idiom.length];
         const test = { ...ch, deg: cand.deg, root: '', q: cand.q };
-        const pcs = chordPcs(test, out, M);
-        const strongCovered = !tPcs.length || tPcs.some((/** @type {number} */ p) => pcs.includes(p));
-        if (strongCovered && chordFitsTune(pcs, tPcs)) {
-          const safeQ = respellSafe(test, target.chordStyle, tPcs, out, M);
+        const safeQ = respellSafe(test, target.chordStyle, tPcs, out, M);
+        const pcs = chordPcs({ ...test, q: safeQ }, out, M);
+        if (coversTune(pcs, tPcs)) {
           if (ch.deg !== cand.deg || ch.q !== safeQ) {
             ch.deg = cand.deg;
             delete ch.root;
@@ -1075,9 +1069,10 @@ function applyHarmony(out, target, v, tune, M, band) {
     }
     tr.follow = 'DEGREE';
   }
-  if (tune.leadTrack >= 0 && out.tracks[tune.leadTrack]) {
-    out.tracks[tune.leadTrack].follow = 'OFF';
-  }
+  // Only the harmony layer changes chord follow. Protect every designated lead.
+  out.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ i) => {
+    if (tune.roles[i] === 3) tr.follow = 'OFF';
+  });
 
   const parts = [];
   if (respelled) parts.push(`respelled ${respelled} chord${respelled === 1 ? '' : 's'} (${target.chordStyle.toLowerCase()})`);
@@ -1088,9 +1083,54 @@ function applyHarmony(out, target, v, tune, M, band) {
 }
 
 // ===================================================================== Layer 5: Scale & Tuning
-/** @param {any} out @param {any} target @param {number} v @param {any} M */
-function applyScale(out, target, v, M) {
-  if (v <= 0) return { id: 'scale', name: 'Scale & tuning', pos: 0, changed: false, summary: 'Original scale and tuning kept.' };
+// Find a path through nearby scale degrees for the source accents. A greedy snap can turn
+// a rising semitone into a repeated note. A cadence must also land near its original pitch.
+/** @param {any} tune @param {any} pulse @param {number} key @param {number[]} steps */
+function tunePath(tune, pulse, key, steps) {
+  /** @typedef {{ pitch:number, cost:number, prev?:Point }} Point */
+  /** @type {Map<number, Map<number, number>>} */
+  const result = new Map();
+  for (const item of tune.skeleton) {
+    if (!result.has(item.pat)) result.set(item.pat, new Map());
+    result.get(item.pat)?.set(mapTime(item.s, tune.pulse, pulse), item.n);
+  }
+  for (const line of result.values()) {
+    const notes = [...line];
+    /** @type {Point[]} */
+    let path = [];
+    notes.forEach(([, n], i) => {
+      const dir = i ? Math.sign(n - notes[i - 1][1]) : 0;
+      /** @type {Point[]} */
+      const next = [];
+      for (let pitch = Math.max(0, n - 2); pitch <= Math.min(127, n + 2); pitch++) {
+        if (!steps.includes(mod(pitch - key, 12))) continue;
+        let best = Infinity, prev;
+        for (const pt of path) {
+          const cost = pt.cost + (Math.sign(pitch - pt.pitch) === dir ? 0 : 1000);
+          if (cost < best) { best = cost; prev = pt; }
+        }
+        const home = mod(n - key, 12) === 0;
+        next.push({ pitch, cost: (prev ? best : 0) + (pitch - n) ** 2 * (home ? 50 : 1), prev });
+      }
+      path = next;
+    });
+    let point = path.sort((a, b) => a.cost - b.cost)[0];
+    for (let i = notes.length - 1; point && i >= 0; i--) {
+      line.set(notes[i][0], point.pitch);
+      if (!point.prev) break;
+      point = point.prev;
+    }
+  }
+  return result;
+}
+
+/** @param {any} out @param {any} target @param {number} v @param {any} M
+ * @param {any} tune @param {any} band */
+function applyScale(out, target, v, M, tune, band) {
+  if (v < 35) return {
+    id: 'scale', name: 'Scale & tuning', pos: v, changed: false,
+    summary: 'Original scale and tuning kept.',
+  };
   const key = out.key || 0;
   const srcScale = out.scale || 'MAJOR';
   const dstScale = target.scale || 'MAJOR';
@@ -1116,15 +1156,33 @@ function applyScale(out, target, v, M) {
     activeSteps = [...new Set(active)].sort((a, b) => a - b);
   }
 
+  const path = tunePath(tune, songPulse(out, band), key, activeSteps);
   let movedNotes = 0;
+  let retuned = full && (srcScale !== dstScale ||
+    JSON.stringify(out.tuning || null) !== JSON.stringify(target.tuning || null));
   for (const tr of out.tracks) {
     if (tr.mode === 3 || tr.mode === 4) continue;
-    for (const pat of tr.patterns || []) {
+    if (full && tr.tuning) {
+      retuned = true;
+      delete tr.tuning;
+    }
+    for (const [pi, pat] of tr.patterns.entries()) {
+      const line = tr === out.tracks[tune.leadTrack] ? path.get(pi) : null;
+      const tops = new Map();
+      if (line) for (const n of pat.notes) tops.set(n.s, Math.max(n.n, tops.get(n.s) ?? -1));
       let prevOrig = -1;
       for (const nt of pat.notes || []) {
         const rel = mod(nt.n - key, 12);
         const dir = prevOrig >= 0 ? Math.sign(nt.n - prevOrig) : 0;
         prevOrig = nt.n;
+        const accent = line?.get(nt.s);
+        if (accent != null) {
+          const pitch = nt.n === tops.get(nt.s) ? accent :
+            Math.min(accent, snapToSteps(nt.n, key, activeSteps, dir));
+          if (pitch !== nt.n) movedNotes++;
+          nt.n = pitch;
+          continue;
+        }
         if (rel === finalPc || (rel === witness && activeSteps.includes(witness))) continue;
         if (activeSteps.includes(rel)) continue;
         const snapped = snapToSteps(nt.n, key, activeSteps, dir);
@@ -1149,7 +1207,8 @@ function applyScale(out, target, v, M) {
 
   if (full) {
     out.scale = dstScale;
-    out.tuning = target.tuning ? clone(target.tuning) : null;
+    if (target.tuning) out.tuning = clone(target.tuning);
+    else if (out.tuning) out.tuning = null;
   }
 
   const keyName = NOTE_NAMES[key] || 'C';
@@ -1158,7 +1217,8 @@ function applyScale(out, target, v, M) {
   const summary = full
     ? `${srcScale} → ${keyName} ${dstScale}${tuningNote}; final ${keyName} and witness ${witnessName} kept (${movedNotes} notes moved).`
     : `Characteristic degrees toward ${keyName} ${dstScale} (${movedNotes} notes moved); final ${keyName} kept.`;
-  return { id: 'scale', name: 'Scale & tuning', pos: v, changed: movedNotes > 0 || full, summary };
+  return { id: 'scale', name: 'Scale & tuning', pos: v, movedNotes,
+    changed: movedNotes > 0 || retuned, summary };
 }
 
 // ===================================================================== Layer 6: Ornament
@@ -1174,7 +1234,7 @@ function applyOrnament(out, target, v, tune, M, band, seed) {
   const strongSet = new Set(pulse.starts);
 
   const activeNames = TUNE_DIALS.filter(k => (dials[k] || 0) > 0);
-  let addedOrns = 0, timed = 0;
+  let addedOrns = 0, timed = 0, dynamics = false;
 
   if (li >= 0 && out.tracks[li]) {
     const tr = out.tracks[li];
@@ -1200,7 +1260,9 @@ function applyOrnament(out, target, v, tune, M, band, seed) {
         }
         if (swellAmt > 0) {
           const mul = isStrong ? 1 + 0.1 * swellAmt : 1 - 0.14 * swellAmt;
-          nt.v = clamp(Math.round((nt.v || 96) * mul), 20, 126);
+          const velocity = clamp(Math.round((nt.v || 96) * mul), 20, 126);
+          if (velocity !== nt.v) dynamics = true;
+          nt.v = velocity;
         }
         if (trillW > 0.08 && (nt.l || 1) >= 3 && h01(seed, pat.name || idx, nt.s, 19) < Math.min(0.65, trillW)) {
           const tailAt = nt.s + Math.floor(nt.l / 2);
@@ -1284,7 +1346,8 @@ function applyOrnament(out, target, v, tune, M, band, seed) {
     id: 'ornament',
     name: 'Ornament',
     pos: v,
-    changed: addedOrns > 0 || timed > 0 || rubatoAdded,
+    addedOrns,
+    changed: addedOrns > 0 || timed > 0 || rubatoAdded || dynamics,
     summary: done.length ? done.join('; ') + '.' : 'Subtle articulation shading.',
   };
 }
@@ -1293,8 +1356,8 @@ function applyOrnament(out, target, v, tune, M, band, seed) {
 /** @param {any} out @param {any} target @param {number} v @param {any} tune @param {any} band */
 function applyInstruments(out, target, v, tune, band) {
   if (v <= 0) return { id: 'instruments', name: 'Instruments', pos: 0, changed: false, summary: 'Original instruments kept.' };
-  // Chair thresholds: one instrument at a time in role order (drums 20, bass 40, chords 62, lead 82)
-  const thresholds = [20, 40, 62, 82];
+  // Chair thresholds in role order: drums, bass, chords, lead.
+  const thresholds = [20, 45, 70, 90];
   const trims = band.SOUND_TRIMS || {};
   /** @type {string[]} */
   const swapped = [];
@@ -1342,17 +1405,9 @@ function applyInstruments(out, target, v, tune, band) {
         if (dDb) tr.level = clamp(Math.round((tr.level || 80) * Math.pow(10, dDb / 20) * 10) / 10, 1, 100);
         tr.sound = rt.sound;
       }
-      if (tr.playsInto != null && tr.playsInto >= 0) delete tr.playsInto;
       swapped.push(`${tr.name} → ${soundName}`);
     }
   });
-
-  for (const tr of out.tracks) {
-    if (tr.playsInto != null && tr.playsInto >= 0 && out.tracks[tr.playsInto]?.sound !== tr.sound) {
-      delete tr.playsInto;
-    }
-  }
-
   const parts = [];
   if (swapped.length) parts.push('switched ' + swapped.join(', '));
   if (handed.length) parts.push('phrase-end handover: ' + handed.join(', '));
@@ -1360,6 +1415,7 @@ function applyInstruments(out, target, v, tune, band) {
     id: 'instruments',
     name: 'Instruments',
     pos: v,
+    swaps: swapped.length + handed.length,
     changed: swapped.length > 0 || handed.length > 0,
     summary: parts.length ? parts.join('; ') + '.' : 'Waiting for chair handover threshold.',
   };
@@ -1368,7 +1424,10 @@ function applyInstruments(out, target, v, tune, band) {
 // ===================================================================== Layer 8: Form & Mix
 /** @param {any} out @param {any} target @param {number} v @param {any} tune */
 function applyFormMix(out, target, v, tune) {
-  if (v <= 0) return { id: 'formMix', name: 'Form & mix', pos: 0, changed: false, summary: 'Original form and mix kept.' };
+  if (v < 65) return {
+    id: 'formMix', name: 'Form & mix', pos: v, changed: false,
+    summary: 'Original form and mix kept.',
+  };
   const f = v / 100;
   const parts = [];
 
@@ -1386,16 +1445,16 @@ function applyFormMix(out, target, v, tune) {
     if (typeof rt.pan === 'number') {
       tr.pan = clamp(Math.round(lerp(tr.pan || 0, rt.pan, f)), -100, 100);
     }
-    if (v >= 50 && rt.eq) {
+    if (rt.eq) {
       tr.eq = clone(rt.eq);
     }
-    if (v >= 65 && Array.isArray(rt.inserts)) {
+    if (Array.isArray(rt.inserts)) {
       tr.inserts = clone(rt.inserts.slice(0, 3));
     }
   });
   parts.push(`sends & pan ${v}% toward ${target.name}`);
 
-  if (v >= 50 && Array.isArray(target.fx) && target.fx.length >= 3) {
+  if (Array.isArray(target.fx) && target.fx.length >= 3) {
     out.fx = clone(target.fx);
     if (target.fxOrder && target.fxOrder.length === out.fx.length) {
       out.fxOrder = clone(target.fxOrder);
@@ -1410,7 +1469,7 @@ function applyFormMix(out, target, v, tune) {
     parts.push('send effects & master bus matched');
   }
 
-  if (v >= 60 && (out.sections || []).length >= 2) {
+  if (v >= 80 && (out.sections || []).length >= 2) {
     const secs = out.sections;
     const isArc = target.plan === 'ARC' || target.secondaryName === 'DASTGAH';
     const sceneScale = /** @type {Map<string, number>} */ (new Map());
@@ -1419,7 +1478,7 @@ function applyFormMix(out, target, v, tune) {
       const curve = isArc
         ? 0.82 + 0.24 * Math.sin(pos * Math.PI)
         : 0.88 + 0.16 * (si % 2);
-      const mul = lerp(1, curve, (v - 60) / 40);
+      const mul = lerp(1, curve, (v - 80) / 20);
       if (!sceneScale.has(sec.scene)) sceneScale.set(sec.scene, mul);
     });
     const scaledPats = new Set();
@@ -1433,8 +1492,14 @@ function applyFormMix(out, target, v, tune) {
         scaledPats.add(key);
         const pat = tr.patterns[p];
         if (!pat) return;
-        for (const nt of pat.notes || []) {
-          nt.v = clamp(Math.round((nt.v || 90) * mul), 16, 126);
+        // Section dynamics belong to the mixer. Keep the written attacks intact.
+        const lanes = pat.lanes ||= [];
+        const level = lanes.find((/** @type {any} */ l) => l.dst === 'LEVEL');
+        const gain = (/** @type {number} */ x) => x < 0 ? x : clamp(Math.round(x * mul), 0, 127);
+        if (level) level.vals = level.vals.map(gain);
+        else if (lanes.length < 32) {
+          const value = gain((tr.level ?? 80) * 1.27);
+          lanes.push({ dst: 'LEVEL', vals: Array(pat.len).fill(value) });
         }
       });
     }
@@ -1451,7 +1516,8 @@ function applyFormMix(out, target, v, tune) {
 function slide(song, targetSpec, opts = {}) {
   const { M, band, S } = resolveDeps(opts.deps);
   const seed = (opts.seed == null ? 1 : opts.seed | 0) || 1;
-  const layers = layerPositions(opts.position ?? 0, opts.layers || opts.held || null);
+  const layers = layerPositions(opts.position ?? (opts.layers ? 1 : 0),
+    opts.layers || opts.held, opts.crossings);
   const target = makeTarget({ M, band, S }, targetSpec, seed);
   const allZero = LAYER_IDS.every(id => layers[id] === 0);
 
@@ -1477,33 +1543,11 @@ function slide(song, targetSpec, opts = {}) {
     applyDrums(out, target, layers.drums, M, band, seed),
     applyBass(out, target, layers.bass, tune, M, band, seed),
     applyHarmony(out, target, layers.harmony, tune, M, band),
-    applyScale(out, target, layers.scale, M),
+    applyScale(out, target, layers.scale, M, tune, band),
     applyOrnament(out, target, layers.ornament, tune, M, band, seed),
     applyInstruments(out, target, layers.instruments, tune, band),
     applyFormMix(out, target, layers.formMix, tune),
   ];
-
-  for (const tr of out.tracks || []) {
-    if (tr.mode === 4) continue;
-    for (const pat of tr.patterns || []) {
-      pat.len = clamp(Math.round(pat.len || 16), 1, 256);
-      for (const nt of pat.notes || []) {
-        nt.s = clamp(Math.round(nt.s), 0, pat.len - 1);
-        nt.n = clamp(Math.round(nt.n), 0, 127);
-        nt.l = clamp(Number(nt.l) || 1, 0.01, 256);
-        nt.v = clamp(Math.round(nt.v || 90), 1, 127);
-      }
-      if (Array.isArray(pat.lanes)) {
-        for (const ln of pat.lanes) {
-          const want = ln.steps || pat.len;
-          if (Array.isArray(ln.vals) && ln.vals.length !== want) {
-            ln.vals = Array.from({ length: want }, (_, i) => ln.vals[Math.min(ln.vals.length - 1, i)] ?? -1);
-          }
-        }
-      }
-    }
-    if (tr.cur != null && tr.cur >= tr.patterns.length) tr.cur = 0;
-  }
 
   const contour = measureContour(song, out, band);
   const dstSteps = scaleSteps(M, out.scale || 'MAJOR');

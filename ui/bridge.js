@@ -461,7 +461,9 @@ const sendSong = () => {
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
   const atBar = M.replaceAtBar; M.replaceAtBar = false;
-  const song = playedSong(M.song), edits = atBar ? null : patchEdits(sent, song);
+  // A/B monitoring changes only the live transport. Saves and exports use the open song.
+  const source = M.monitorSong?.() ?? M.song;
+  const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
   if (edits) { sendEdit('setValues', edits.map(e => e[0].length === 4 && e[0][2] === 'patterns' ? [e[0], JSON.parse(JSON.stringify(e[1], withGrooves))] : e)).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
   const places = atBar ? null : songEdits(sent, song);
@@ -470,7 +472,7 @@ const sendSong = () => {
     for (const k of new Set(places.map(e => e[0][0]))) { if (song[k] === undefined) delete sent[k]; else sent[k] = JSON.parse(JSON.stringify(song[k])); }
     return;
   }
-  const text = M.songForEngine();
+  const text = M.songForEngine(source);
   void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;
 };

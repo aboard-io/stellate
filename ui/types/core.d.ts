@@ -284,6 +284,7 @@ interface UiState {
     members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;
   };
   slider: {
+    crossings: Record<string, number>; comparing: boolean;
     genre: string; blendGenre: string; blendAmount: number; position: number; seed: number;
     held: Record<string, number>; account: GenreSliderAccountRow[]; summary: string;
   };

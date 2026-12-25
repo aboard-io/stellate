@@ -87,6 +87,7 @@ interface S88Model {
 
   // the song to the engine
   songForEngine(source?: Song): string;
+  monitorSong?: () => Song | null;
   replaceAtBar: boolean;
   replaceSoon(): void;
   /** the whole song sent again, as to an engine that has nothing (after a revive) */

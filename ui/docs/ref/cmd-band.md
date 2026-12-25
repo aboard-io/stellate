@@ -29,6 +29,8 @@ Table: Commands on this page
 | [`band.seed`](#band-seed) | Sets the number that chooses the song. |
 | [`band.slider`](#band-slider) | Moves the open song toward the target genre by crossing each musical layer in turn. |
 | [`band.sliderCommit`](#band-slidercommit) | Keeps the current slid song as the new starting song at 0 and releases all held layers. |
+| [`band.sliderCompare`](#band-slidercompare) | Switches playback between the starting song and the slider at the next bar. |
+| [`band.sliderCross`](#band-slidercross) | Moves the point where one layer is halfway to the target genre. |
 | [`band.sliderHold`](#band-sliderhold) | Holds a slider layer where it stands so the main slider does not move it, or releases it back to follow the main slider. |
 | [`band.sliderLayer`](#band-sliderlayer) | Sets one layer of the genre slider to its own position and holds it there independently of the main slider. |
 | [`band.sliderReset`](#band-sliderreset) | Returns the genre slider to 0, releases all held layers and restores the starting song unchanged to the bit. |
@@ -436,6 +438,54 @@ band.sliderCommit
 The song does not change.
 
 See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderReset`](cmd-band.md#band-sliderreset).
+
+## band.sliderCompare
+
+```text
+band.sliderCompare [on=TRUE]
+```
+
+Switches playback between the starting song and the slider at the next bar.
+
+Table: Arguments of band.sliderCompare
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `on` | true or false | No |  |  | True plays the original. False plays the slider. Leave it out to switch. |
+
+```spl alone
+band.slider value=60
+band.sliderCompare on=true
+```
+
+The song does not change.
+
+See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderCommit`](cmd-band.md#band-slidercommit), [`band.sliderCross`](cmd-band.md#band-slidercross), [`band.sliderHold`](cmd-band.md#band-sliderhold).
+
+## band.sliderCross
+
+```text
+band.sliderCross layer=TEXT value=WHOLE
+```
+
+Moves the point where one layer is halfway to the target genre.
+
+Table: Arguments of band.sliderCross
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `layer` | string | Yes |  |  | The name of the layer, as for `band.sliderLayer`. |
+| `value` | whole number | Yes |  |  | The position on the main slider, from 0 to 100. |
+
+> **Note:** A held layer follows the new crossing when you release it.
+
+```spl alone
+band.sliderCross layer="feel" value=35
+```
+
+The song does not change.
+
+See also: [`band.sliderCommit`](cmd-band.md#band-slidercommit), [`band.sliderCompare`](cmd-band.md#band-slidercompare), [`band.sliderHold`](cmd-band.md#band-sliderhold), [`band.sliderLayer`](cmd-band.md#band-sliderlayer).
 
 ## band.sliderHold
 

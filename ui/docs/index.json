@@ -12033,7 +12033,7 @@
   "group": "Commands",
   "number": "7.89",
   "path": "ref/cmd-band",
-  "cells": 21,
+  "cells": 23,
   "heads": [
    {
     "id": "band-another",
@@ -12094,6 +12094,14 @@
    {
     "id": "band-slidercommit",
     "text": "band.sliderCommit"
+   },
+   {
+    "id": "band-slidercompare",
+    "text": "band.sliderCompare"
+   },
+   {
+    "id": "band-slidercross",
+    "text": "band.sliderCross"
    },
    {
     "id": "band-sliderhold",

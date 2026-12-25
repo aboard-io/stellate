@@ -627,6 +627,7 @@ type GenreSliderTargetSpec =
       [k: string]: any;
     };
 interface GenreSliderOpts {
+  crossings?: Record<string, number>;
   position?: number;
   layers?: Partial<Record<GenreSliderLayerId, number>> | null;
   held?: Partial<Record<GenreSliderLayerId, number>> | null;
@@ -651,7 +652,8 @@ interface GenreSliderResult {
 interface GenreSliderApi {
   LAYERS: readonly { id: GenreSliderLayerId; name: string; window: [number, number] }[];
   LAYER_IDS: readonly GenreSliderLayerId[];
-  layerPositions(pos: number, overrides?: Partial<Record<GenreSliderLayerId, number>> | null): Record<GenreSliderLayerId, number>;
+  layerPositions(pos: number, overrides?: Partial<Record<GenreSliderLayerId, number>> | null,
+    crossings?: Record<string, number>): Record<GenreSliderLayerId, number>;
   makeTarget(deps: GenreSliderDeps | undefined, spec: GenreSliderTargetSpec, seed?: number): any;
   extractTune(song: any, band: any): any;
   measureContour(orig: any, next: any, band: any): { matched: number; total: number; ratio: number; phraseEndsKept: boolean };

@@ -5,6 +5,21 @@ two genres (such as Jazz and Dastgah). At `0` the song is unchanged to the bit. 
 in between, each musical layer crosses on its own musical units—never by crossfading notes—while
 the tune stays recognisable.
 
+## Playing and comparing
+
+The left end names the starting genre. For an unlabelled score the band estimates it from
+the tempo, scale, swing and instruments. Choose the right end in the genre finder, then
+choose **Mix with** for a second genre. Play uses the song transport. Changes and comparisons
+take effect at the next bar while playing. During a drag, the ruler follows the pointer
+and the score updates after 110 ms of rest or on release. One undo reverses the drag.
+
+A dot marks the centre of a layer’s window. Dragging it moves the window, compressing
+the half that reaches either end. For example, `band.sliderCross layer="feel" value=40`
+puts Feel halfway across at 40%. Tap the layer name to hold or release it.
+`band.sliderCompare on=true` monitors the original and `on=false` returns to the edit.
+Moving the master to zero releases holds and restores the original. Reset also restores
+the default crossings. Keep makes the edit the new starting point.
+
 ## Separating the tune from its dress
 
 Before any layer moves, the slider finds the song's tune:
@@ -16,7 +31,10 @@ Before any layer moves, the slider finds the song's tune:
   the direction of intervals between consecutive strong-beat notes (contour), and phrase-end
   cadence arrivals (every 2–4 bars and section ends).
 
-The lead track's chord-follow stays `OFF` so harmonic rewrites never silently warp the tune.
+When harmony changes, the lead tracks’ chord follow switches to `OFF`. The scale layer
+chooses a sequence of nearby scale pitches for the accents, favouring the original
+directions over a series of independent roundings. The tuning travels as a keyed scale
+in cents. At full retuning, individual pitched tracks inherit it from the song.
 
 ## Mixing two genres as a target
 
@@ -51,7 +69,8 @@ through its own window `[start, end]` to a local `0..100` position, and any laye
 ### Meter accent-mapping rules
 
 When source and target meters differ, bar steps remap monotonically at `feel >= 50` so downbeats
-and phrase endings land on target strong beats without dropping notes:
+and phrase endings land on target strong beats without dropping notes. If a pattern would
+grow beyond the machine’s 256-step limit, the song keeps its source meter.
 
 - **3/4 → 4/4** (`12 → 16` steps): beat 1 expands to beats 1–2 (`[0..3] → [0..7]`, doubling
   subdivisions); beat 2 maps to beat 3 (`[4..7] → [8..11]`); beat 3 maps to beat 4
