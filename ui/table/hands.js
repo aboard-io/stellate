@@ -81,20 +81,28 @@ function make(T, s, loop, id) {
   };
   const moving = () => { let most = 0; for (const o of all.values()) { if (o.body.isFixed() || o.body.isSleeping()) continue; const v = o.body.linvel(), w = o.body.angvel(); most = Math.max(most, Math.hypot(v.x, v.y, v.z), Math.hypot(w.x, w.y, w.z) * 8); } return most > 0.8; };
   const near = () => { if (!held) return false; const p = held.body.translation(); let a = want.turn - facing(held.body.rotation()); a -= Math.round(a / (2 * Math.PI)) * 2 * Math.PI; return Math.hypot(want.x - p.x, want.y - p.z) < 0.06 && Math.abs(a) < 0.004; };
-  // A fallen thing can lie across several feet. Find room for it upright
-  // before it comes home, leaving everything still standing in place.
-  const standUp = () => {
-    const uprightPlaces = list.map((/** @type {any} */ b) => {
-      const o = all.get(b.id), p = o.body.translation(), q = o.body.rotation();
-      const turn = b.id[0] === 'm' || upright(q) < 0.5 ? b.turn : Math.round(facing(q) * 180 / Math.PI);
-      return { ...b, x: r1(p.x), y: r1(p.z), turn };
+  // Reserve the feet of grounded bodies first. A flat landing on
+  // another thing can look perfectly upright to Rapier.
+  const landing = () => {
+    const here = /** @type {any[]} */ ([]), result = new Map();
+    const order = [...all.values()].map(o => {
+      const p = o.body.translation(), q = o.body.rotation(), b = o.b;
+      const raised = p.y > 0.5 || upright(q) < 0.99995;
+      const turns = b.id[0] === 'g' && T.at(s, +b.id.slice(1)).kind !== 'tape';
+      const angle = Math.round(facing(q) * 180 / Math.PI);
+      const turn = turns && upright(q) >= 0.5 ? (angle + 360) % 360 : b.turn;
+      const moved = o.went || turn !== b.turn || Math.hypot(p.x - b.x, p.z - b.y) >= 0.08;
+      const x = moved ? r1(p.x) : b.x, y = moved ? r1(p.z) : b.y;
+      const rank = o.body.isFixed() ? 0 : raised ? 3 : moved ? 2 : 1;
+      return { b: { ...b, x, y, turn }, rank, raised };
     });
-    for (const b of uprightPlaces) {
-      const o = all.get(b.id);
-      if (upright(o.body.rotation()) >= 0.5) continue;
-      [b.x, b.y] = T.near(b, uprightPlaces, ties);
-      o.land = b;
+    for (const { b, raised } of order.sort((a, b) => a.rank - b.rank)) {
+      const [x, y] = T.near(b, here, ties, 0);
+      const land = { ...b, x, y, raised, shifted: b.x !== x || b.y !== y };
+      here.push(land);
+      result.set(b.id, land);
     }
+    return result;
   };
   const grip = {
     to(/** @type {number} */ x, /** @type {number} */ y) { want.x = x; want.y = y; rest = 0; }, turn(/** @type {number} */ d) { want.turn = d * Math.PI / 180; rest = 0; },
@@ -103,25 +111,25 @@ function make(T, s, loop, id) {
       if (home >= 0) { home = Math.min(1, home + dt / UP); return home < 1; }
       if (rest > 0.12 && (!held || near() || rest > 0.6)) {
         if (held) return false;
-        if ([...all.values()].every(o => upright(o.body.rotation()) > 0.99995)) {
-          home = 1;
-          return false;
+        const feet = landing();
+        let moves = false;
+        for (const [e, o] of all) {
+          o.land = feet.get(e);
+          if (o.land.raised || o.land.shifted) moves = true;
         }
-        standUp();
-        home = 0;
-        return true;
+        home = moves ? 0 : 1;
+        return moves;
       }
       spare = Math.min(spare + dt, MOST * STEP); while (spare >= STEP - 1e-9) { spare -= STEP; once(); rest = moving() ? 0 : rest + STEP; }
       return true;
     },
     places() {
+      // A keyboard shove may time out before the last physics step.
+      const feet = home < 0 ? landing() : null;
       const things = [], mics = [];
       for (const [e, o] of all) {
-        const p = o.body.translation(), q = o.body.rotation();
-        const d = upright(q) < 0.5 ? o.b.turn : Math.round(facing(q) * 180 / Math.PI);
-        const x = o.land?.x ?? r1(p.x), y = o.land?.y ?? r1(p.z);
-        if (!o.went && !o.land && Math.hypot(p.x - o.x, p.z - o.y) < 0.08
-          && Math.abs(((d - o.b.turn + 540) % 360) - 180) < 1) continue;
+        const { x, y, turn: d } = feet ? feet.get(e) : o.land;
+        if (!o.went && x === o.x && y === o.y && d === o.b.turn) continue;
         o.went = true;
         if (e[0] === 'g') things.push([+e.slice(1), x, y, (d + 360) % 360]); else mics.push([+e.slice(1), x, y]);
       }
@@ -130,12 +138,19 @@ function make(T, s, loop, id) {
     pose(/** @type {string} */ e) {
       const o = all.get(e); if (!o) return null; const p = o.body.translation(), r = o.body.rotation(); let q = [r.x, r.y, r.z, r.w], z = Math.max(0, p.y - 0.02);
       if (home > 0) { // stood up again
-        const u = about(upright(r) < 0.5 ? o.b.turn * Math.PI / 180 : facing(r)), f = home * home * (3 - 2 * home), s = u.y * r.y + u.w * r.w < 0 ? -1 : 1, m = [r.x * (1 - f), r.y * (1 - f) + s * u.y * f, r.z * (1 - f), r.w * (1 - f) + s * u.w * f], l = Math.hypot(...m) || 1;
-        q = m.map(v => v / l); z *= 1 - f;
-        if (o.land) {
-          p.x += (o.land.x - p.x) * f;
-          p.z += (o.land.y - p.z) * f;
-        }
+        // Clear the edge before lowering a thing off its perch.
+        const across = o.land.shifted ? Math.min(1, home * 1.7) : home;
+        const down = o.land.shifted ? Math.max(0, (home * 1.7 - 1) / 0.7) : home;
+        const f = across * across * (3 - 2 * across);
+        const u = about(o.land.turn * Math.PI / 180);
+        const sign = u.y * r.y + u.w * r.w < 0 ? -1 : 1;
+        const m = [r.x * (1 - f), r.y * (1 - f) + sign * u.y * f,
+          r.z * (1 - f), r.w * (1 - f) + sign * u.w * f];
+        const l = Math.hypot(...m) || 1;
+        q = m.map(v => v / l);
+        p.x += (o.land.x - p.x) * f;
+        p.z += (o.land.y - p.z) * f;
+        z *= 1 - down * down * (3 - 2 * down);
       }
       return { x: p.x, y: p.z, z, q };
     },

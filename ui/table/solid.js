@@ -77,7 +77,7 @@ const lines = (here, ties, not) => ties.flatMap(t => { const [a, b] = t.ends.map
 const stands = (a, here, ties, others, air) => clear(a, here, air) && others.every(l => clear(a, [l.body], air))
   && lines([a, ...here.filter(b => b.id !== a.id)], ties.filter(t => t.ends.includes(a.id))).every(l => clear(l.body, here.filter(b => !l.ends.includes(b.id)), air));
 /** @param {Body} a @param {Body[]} here @param {Tie[]} [ties] @returns {number[]} */
-const near = (a, here, ties = []) => {
+const near = (a, here, ties = [], clearance = -HAIR) => {
   const others = lines(here, ties, a.id); let mine = ties.some(t => t.ends.includes(a.id));
   // (asked some thousands of times: its own solids are carried along, not made again, and the one it struck last is asked first)
   const own = flats(a), ring = Math.max(...own.map(p => Math.hypot(p.x - a.x, p.y - a.y) + p.far)), all = [...here, ...others.map(l => l.body)].filter(b => b.id !== a.id).flatMap(b => flats(b));
@@ -90,7 +90,7 @@ const near = (a, here, ties = []) => {
     for (let i = 0; i < all.length; ++i) if (hits(all[i], x, y, air)) { if (i) all.unshift(all.splice(i, 1)[0]); return false; }
     return !mine || stands({ ...a, x, y, flat: undefined }, here, ties, others, air);
   };
-  if (ok(r1(a.x), r1(a.y), -HAIR)) return [r1(a.x), r1(a.y)];
+  if (ok(r1(a.x), r1(a.y), clearance)) return [r1(a.x), r1(a.y)];
   const TURNS = 60, best = [a.x, a.y, Infinity];
   // (a ring round where it was meant to be, wider and wider; then back along the line it was found on)
   for (let d = 0.5, was = 0; d < FAR; was = d, d += Math.max(1, d * 0.06)) {

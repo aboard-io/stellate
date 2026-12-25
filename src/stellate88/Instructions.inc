@@ -47,7 +47,7 @@
     // THE RACKS' blocks: the scalar registers each keeps from K b, and what its immediate names (a hex digit a block
     // register). Priced as the rest, against BQ's 10: the ladder is dear (two tanh and eight poles a sample, each waiting
     // on the last)
-    { "BVCO", K_B, K_B, K_KW, 20, false, true, 5, 65535 },   // d = an oscillator, a its pitch in octaves; K b.. phase, held sample, last sync, Hz, FM amount; imm: wave (0 saw, 1 pulse, 2 triangle) + 16 FM + 256 sync + 4096 width
+    { "BVCO", K_B, K_B, K_KW, 20, false, true, 5, 65535 },   // d = an oscillator, a its pitch in octaves; K b.. phase, held sample, last sync, Hz, FM amount; imm: wave (0 saw, 1 pulse, 2 triangle) + 4 it keeps time (no JUICE) + 16 FM + 256 sync + 4096 width
     { "BLADDER", K_B, K_B, K_KW, 96, false, true, 6, 255 },  // d = a through the ladder; K b.. four stages, the last output, drive; imm: Hz + 16 resonance
     { "BFOLD", K_B, K_B, K_KW, 12, false, true, 2, 15 },     // d = a x B imm + bias, folded; K b.. the last input, bias
     { "BLPG", K_B, K_B, K_KW, 36, false, true, 7, 47 },      // d = a through the gate; K b.. its level, two stages, rise, fall, Hz open, octaves; imm: control + 16 mode (0 both, 1 level, 2 filter)

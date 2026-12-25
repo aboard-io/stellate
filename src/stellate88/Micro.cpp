@@ -1046,7 +1046,7 @@ bool Machine::retune(const Prog& p) {
 }
 
 // (JUICE) an oscillator that is heard runs free: from wherever it was when the key went down, a few cents its own way and
-// wandering a few more. One slower than can be heard keeps time. HZ its pitch at PIT 0; what its pace is times
+// wandering a few more. One slower than can be heard keeps time, and so does one told to (bit 2 of its wave: a counter). HZ its pitch at PIT 0; what its pace is times
 double Machine::wander(Osc& o, int which, double hz, double pit, double& ph) {
     const auto next = [&] { o.s = o.s * 1664525u + 1013904223u; return double(o.s >> 8) / double(1 << 23) - 1; };
     if (o.met && --o.left > 0) return o.pace;
@@ -1785,7 +1785,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             Corner& late = *static_cast<Corner*>(xi.p);
             double ph = k[0], z = k[1], sp = k[2];
             double base = k[3] / sr; const double amt = k[4];
-            if (juice > 0 && live && xi.n < NOSC) base *= wander(osc[xi.n], xi.n, base * hertz, a[0], ph);
+            if (juice > 0 && live && xi.n < NOSC && !(q & 4)) base *= wander(osc[xi.n], xi.n, base * hertz, a[0], ph);
             for (int i = 0; i < m; ++i) {
                 const double pit = a[i], s = sy[i];
                 double* vc = cacheOf(xi);
@@ -3685,7 +3685,7 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
         double ph = K[in.b][v], z = K[in.b + 1][v], sp = K[in.b + 2][v];
         double base = K[in.b + 3][v] / sr;
         const double amt = K[in.b + 4][v];
-        if (juice[v] > 0 && xi.n < NOSC) base *= wander(osc[v][xi.n], v, xi.n, base * hertz[v], B[in.a][0][v], ph);
+        if (juice[v] > 0 && xi.n < NOSC && !(q & 4)) base *= wander(osc[v][xi.n], v, xi.n, base * hertz[v], B[in.a][0][v], ph);
         for (int i = 0; i < m; ++i) {
             const double pit = B[in.a][0][v];
             if (!(pit == c[0])) { c[0] = pit; c[1] = pow2(pit); }
