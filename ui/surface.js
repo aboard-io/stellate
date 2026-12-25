@@ -15,7 +15,7 @@ const size = () => [innerWidth, innerHeight], safe = side => { const e = documen
 const measure = () => { SAFE = safe('b'); TOP = (innerWidth <= 820 ? 108 : 64) + safe('t'); }; measure(); addEventListener('resize', measure); // (first of the resize listeners, so the rest find it right)
 const lowest = () => { const [w, ht] = size(); return Math.min(F && F.held && F.pin ? whole() : 9, w / (W.W - W.x0 + 1100), (ht - TOP) / (W.foot - W.top + 500)) * 0.96; };
 /** what the finder takes of the window, at the left */
-const side = () => finder && !finder.shut && innerWidth > 820 ? Math.round(clamp(innerWidth * 0.28, 292, 356)) + 20 : 0;
+const side = () => finder && !finder.shut && innerWidth > 820 ? finder.width + 20 : 0;
 /** a view that holds a rectangle. pad: how much of the window stays round it */
 const hold = (r, pad = 0.9) => { const [w, ht] = size(), low = r.kind ? 0 : dockFor(r), sd = side(), rtl = isRtl(), left = rtl ? (low && !r.w0 && w > 820 && r.x <= 0 ? HEADS : 0) : (low && !r.w0 && w > 820 && r.x <= 0 ? HEADS + sd : sd), right = rtl ? sd : 0, z = clamp(Math.min((w - left - right) * pad / r.w, (ht - TOP - low - 20) * pad / r.h), lowest(), 30); return { z, x: r.x + r.w / 2 - (w + left - right) / 2 / z, y: r.y + r.h / 2 - (ht + TOP - low) / 2 / z }; };
 // ---- the drawer (ui/daw.js): the chosen sound's modules under the plane, while the song is what is looked at. Near enough to a card
@@ -354,24 +354,24 @@ function choose(it) { const old = sel && els.get(sel); if (old) old.el.classList
 /** out one: from a card to its district, from a district to everything */
 function out() { if (F && F.held) { const b = W.dist[0]; return fly(hold({ x: b.x, y: W.top, w: b.w, h: W.H - W.top })); } const q = W.dist.find(d => d.id === here()), song = { x: 0, y: W.top, w: W.W, h: W.H - W.top }, steps = [q && toDist(q), q && W.dist.indexOf(q) < 5 ? hold(song) : null, hold(world())].filter(Boolean); const to = steps.find(v => v.z < view.z * 0.8) || steps[steps.length - 1]; fly(to); }
 /** a card open in the Library is the address while it is open: a genre, a sound, a song. Put away, the address is where you are again */
-const cardAt = () => { const c = !mapped && !room && finder && !finder.shut && finder.chosen; return c && B.get(c.id) ? c.id : ''; };
+const cardAt = () => { const c = !mapped && !room && finder && !finder.shut && finder.chosen; return c ? c.id : ''; };
 function address() {
   if (room || mapped) return;
   const it = facing();
   const id = cardAt() || (it && !holds(it) ? it.id : here());
   try { history.replaceState(history.state, '', '#' + id); } catch { /* no history */ }
 }
-const visit = (id, ms, onWay) => { if (mapped) return view1(true, id); if (/^[sp]=/.test(id)) { window.S88DawFiles.link(g, '#' + id).then(() => address()); return false; } id = decodeURIComponent(id || ''); const inside1 = /\/in$/.test(id); if (inside1) { id = id.slice(0, -3); const own = window.S88Rooms.of(id), e = B && B.get(id); if (e || own && /^room:/.test(id)) { visit(id, 0, true); enter(e || id); return true; } if (own) return false; } const it = byId.get(id), q = W.dist.find(d => d.id === id), c = /^manual\./.test(id) && chapters.get(id.slice(7)); if (c) { enter({ id, name: c.title }); return true; } if (it) go(it, ms); else if (q) fly(toDist(q), ms); else if (!onWay && B && B.get(id)) { finder.open(B.get(id).shelf, ''); finder.put(B.get(id)); } else return false; return true; };
+const visit = (id, ms, onWay) => { if (mapped) return view1(true, id); if (/^[sp]=/.test(id)) { window.S88DawFiles.link(g, '#' + id).then(() => address()); return false; } id = decodeURIComponent(id || ''); const inside1 = /\/in$/.test(id); if (inside1) { id = id.slice(0, -3); const own = window.S88Rooms.of(id), e = B && B.get(id); if (e || own && /^room:/.test(id)) { visit(id, 0, true); enter(e || id); return true; } if (own) return false; } const it = byId.get(id), q = W.dist.find(d => d.id === id), c = /^manual\./.test(id) && chapters.get(id.slice(7)); if (c) { enter({ id, name: c.title }); return true; } if (it) go(it, ms); else if (q) fly(toDist(q), ms); else if (!onWay && B && B.get(id)) finder.open(id, ''); else return false; return true; };
 /** from the chosen thing to the next one in a direction */
 function step(dx, dy) { const [mx, my] = middle(), at = sel && byId.get(sel) && seen(byId.get(sel)) ? byId.get(sel) : null, x = at ? at.x + at.w / 2 : mx, y = at ? at.y + at.h / 2 : my; let best = null, bd = 1e12; for (const it of W.items) { if (it === at || FLAT.has(it.kind)) continue; const ex = it.x + it.w / 2 - x, ey = it.y + it.h / 2 - y, along = ex * dx + ey * dy, off = Math.abs(ex * dy) + Math.abs(ey * dx); if (along <= 1) continue; const c = along + off * 3; if (c < bd) { bd = c; best = it; } } if (!best) return;
   const near = facing(); choose(best); if (near) go(best); else if (!wholly(best)) { const [w, ht] = size(); fly({ z: view.z, x: best.x + best.w / 2 - w / 2 / view.z, y: best.y + best.h / 2 - (ht + TOP) / 2 / view.z }); } }
 const wholly = it => { const [w, ht] = size(), x = (it.x - view.x) * view.z, y = (it.y - view.y) * view.z; return x > 100 && y > TOP + 20 && x + it.w * view.z < w - 20 && y + it.h * view.z < ht - 20; };
 // ======================================================================= hands
 let panned = false; const down = new Map();
-const control = e => e.target.closest('button, a, select, input, .pl-knob, .pl-sl, .pl-fd, .pc-fd, .pc-sl, .pc-bar, .pc-pad, .pc-cube, .roll, .bar, .pl-pop, .foot, .dock, .finder, .hand, .room, .ehead, .ruler2, .curve, .stage, .mvhead, .mvtop');
+const control = e => e.target.closest('button, a, select, input, .pl-knob, .pl-sl, .pl-fd, .pc-fd, .pc-sl, .pc-bar, .pc-pad, .pc-cube, .roll, .bar, .pl-pop, .foot, .dock, .finder, .room, .ehead, .ruler2, .curve, .stage, .mvhead, .mvtop');
 const hitAt = (px, py) => { const x = view.x + px / view.z, y = view.y + py / view.z; let best = null; for (const it of W.items) if (it.kind !== 'label' && x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h) best = it; return best || W.dist.find(q => !q.spot && x >= q.x && x <= q.x + q.w && y >= q.y - 100 && y <= q.y + q.h); };
 function hands(root) {
-  root.addEventListener('wheel', e => { if (e.target.closest('.pl-pop, .bar, .dock, .finder, .hand, .room')) return; e.preventDefault(); if (performance.now() < spent) { spent = performance.now() + 180; return; } flying++; interrupt(); const grew = F && F.held && F.p > 0.9, mouse = isMouseWheel(e), k = e.deltaMode === 1 ? 16 : 1; if (e.ctrlKey || e.metaKey || mouse) wheelBy(mouse ? Math.exp(-clamp(e.deltaY * k, -160, 160) * 0.0024) : Ma.wheelFactor(e.deltaY * k), e.clientX, e.clientY); else if (grew) { grown.scroll(e.deltaY * k); look({ z: view.z, x: view.x + e.deltaX * k / view.z, y: view.y }); } else look({ z: view.z, x: view.x + e.deltaX * k / view.z, y: view.y + e.deltaY * k / view.z }); }, { passive: false });
+  root.addEventListener('wheel', e => { if (e.target.closest('.pl-pop, .bar, .dock, .finder, .room')) return; e.preventDefault(); if (performance.now() < spent) { spent = performance.now() + 180; return; } flying++; interrupt(); const grew = F && F.held && F.p > 0.9, mouse = isMouseWheel(e), k = e.deltaMode === 1 ? 16 : 1; if (e.ctrlKey || e.metaKey || mouse) wheelBy(mouse ? Math.exp(-clamp(e.deltaY * k, -160, 160) * 0.0024) : Ma.wheelFactor(e.deltaY * k), e.clientX, e.clientY); else if (grew) { grown.scroll(e.deltaY * k); look({ z: view.z, x: view.x + e.deltaX * k / view.z, y: view.y }); } else look({ z: view.z, x: view.x + e.deltaX * k / view.z, y: view.y + e.deltaY * k / view.z }); }, { passive: false });
   root.addEventListener('pointerdown', e => { if (e.button > 1 || (control(e) && e.button === 0)) return; flying++; interrupt(); panned = false; down.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); if (!e.target.closest('.field')) root.setPointerCapture(e.pointerId); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); });
   root.addEventListener('pointermove', e => { const d = down.get(e.pointerId); if (!d) return; const l = [...down.values()]; if (Math.hypot(e.clientX - d.x0, e.clientY - d.y0) > 5) { if (!panned && root.setPointerCapture) try { root.setPointerCapture(e.pointerId); } catch (x) { /* (let go already) */ } panned = true; }
     if (l.length === 2) { const o = l.find(q => q !== d), was = Math.hypot(d.x - o.x, d.y - o.y), now = Math.hypot(e.clientX - o.x, e.clientY - o.y), mx = (e.clientX + o.x) / 2, my = (e.clientY + o.y) / 2; if (!room) look({ z: view.z, x: view.x - (e.clientX - d.x) / 2 / view.z, y: view.y - (e.clientY - d.y) / 2 / view.z }); if (was > 10) zoomBy(now / was, mx, my); } else if (panned && F && F.held && F.p > 0.9) { grown.scroll(d.y - e.clientY); look({ z: view.z, x: view.x - (e.clientX - d.x) / view.z, y: view.y }); } else if (panned && !room) look({ z: view.z, x: view.x - (e.clientX - d.x) / view.z, y: view.y - (e.clientY - d.y) / view.z }); d.x = e.clientX; d.y = e.clientY; });
@@ -449,13 +449,14 @@ async function loadMap(host, hash) {
   }
 }
 
+let besides = false; // (the library was open beside the song when the Map took the window)
 function openMap(hash) {
   if (mapped) closeMap();
+  else besides = !finder.shut && !phone();
   pushed = false;
   leave(true);
   closeMenu();
   if (!finder.shut) finder.close();
-  if (finder.chosen) finder.put(null);
   B.stop();
   flying++;
   if (F) { F = null; grown.hide(); layer.inert = false; }
@@ -490,13 +491,18 @@ addEventListener('resize', turnSoon);
 function view1(on, id) {
   if (on) {
     if (mapped && id == null) return opening;
-    const hash = id == null ? lastMap : '#map/' + id;
+    // The Map opens at what is chosen in the library, if that is open.
+    const at = id || !finder.shut && finder.node.startsWith('lib/') && finder.node;
+    const hash = at ? '#map/' + (at.startsWith('lib/') ? 'at/' + encodeURIComponent(at) : at) : lastMap;
     if (!mapped) history.pushState(null, '', hash);
     return openMap(hash);
   }
   if (mapped) {
     lastMap = location.hash;
+    // And the library is where the Map was, when it is next seen.
+    finder.follow(atlas?.where().at);
     closeMap();
+    if (besides && !id) finder.open();
     history.pushState({ fromMap: true }, '', '#song');
   }
   return id ? visit(id, 0) : true;
@@ -563,6 +569,48 @@ window.S88App.nav = {
   }
 };
 
+// ---- a sound or an effect of the library, dragged onto a track. The track is marked while it is over it
+let dragged = null, target = null;
+function held(e) {
+  dragged = e;
+  if (!e) mark(-1);
+}
+function mark(t) {
+  if (t < 0) { target?.remove(); target = null; return; }
+  if (!target) document.body.append(target = h('div', { class: 'dropmark', role: 'status' }, h('i'), h('b')));
+  const [box, words] = target.children, { z } = view;
+  const left = Math.max(side(), (0 - view.x) * z), y = (W.rowY[t] - view.y) * z;
+  Object.assign(box.style, { left: left + 'px', top: y + 'px', height: W.CH * z + 'px',
+    width: Math.max(4, Math.min(innerWidth, (W.songW - view.x) * z) - left) + 'px' });
+  words.textContent = msg('app-use-on', { name: g.nice(S().tracks[t].name) });
+  words.style.left = left + 10 + 'px';
+  words.style.top = y + 6 + 'px';
+}
+/** the track that a point of the page is on, by its row or by its name at the side, or -1 */
+function trackAt(e) {
+  if (room || mapped || e.target.closest?.('.bar, .finder, .foot')) return -1;
+  if (e.target.closest?.('.dock')) return g.U.t;
+  const y = view.y + e.clientY / view.z;
+  return W.rowY.findIndex(top => y >= top && y < top + W.CH + 12 + W.MOVE);
+}
+addEventListener('dragover', e => {
+  if (!dragged) return;
+  const t = trackAt(e);
+  mark(t);
+  if (t < 0) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+});
+addEventListener('drop', async e => {
+  if (!dragged) return;
+  e.preventDefault();
+  const t = trackAt(e), thing = dragged;
+  held(null);
+  if (t < 0 || await B.use(thing, t) === false) return;
+  g.U.t = t;
+  g.paint();
+});
+
 const cmd1 = (id, a) => () => window.S88C.exec(id, a);
 const ownOf = q => { const w = q.toLowerCase().split(/\s+/); return W.items.filter(i => !FLAT.has(i.kind) && !['region', 'plus', 'moves'].includes(i.kind) && w.every(x => (i.name + ' ' + (i.of || '') + ' ' + (i.about || '')).toLowerCase().includes(x))).map(i => ({ id: i.id, name: i.name, says: i.of || '', icon: '', go: () => go(i) })); };
 const chapterAt = (name, at) => { if (room && room.id === 'manual.' + name) return Chapter.show(room.el, at); enter({ id: 'manual.' + name, name: chapters.get(name).title, at }); };
@@ -575,6 +623,7 @@ const chaptersOf = q => { if (!g.book) return []; if (manualFor.q !== q) { manua
 function relay() { const now = map.shape() + g.nice(S().name); if (now === shapeNow) return; const same = shapeNow && now.length; shapeNow = now; W = map.build(); byId = new Map(W.items.map(i => [i.id, i])); for (const [id, e] of [...els]) { const it = byId.get(id); if (!it || JSON.stringify([it.x, it.y, it.w, it.h, it.name, it.of, it.off, it.kind]) !== JSON.stringify([e.it.x, e.it.y, e.it.w, e.it.h, e.it.name, e.it.of, e.it.off, e.it.kind])) { drop({ id }); } else { it.d3 = it.d3 || e.it.d3; if (e.it.arg) it.arg = e.it.arg; e.it = it; } } if (same && sel && !byId.has(sel)) sel = null; }
 function repaint() {
   if (mapped) atlas?.repaint();
+  finder?.refresh();
   if (P.dragging || !map) return; g.tick = (g.tick || 0) + 1; relay(); { const q = room; if (q && q.on && q.on.paint) g.keep(() => room === q && q.on.paint()); } const tab = g.U.tab; if (!mapped && !dockOn && !room && (tab === 'chords' || tab === 'video') && tab !== lastTab) { const pr = (g.sceneAt(g.U.k) || {}).prog, to = tab === 'video' ? byId.get('video') : W.items.find(i => i.kind === 'drawer' && i.prog === pr); if (to) go(to); } lastTab = tab; bar(); edgeKey = crumbKey = ''; moved = true; }
 let last = '', head, lastTab = '';
 function frame(now) {
@@ -588,7 +637,7 @@ function frame(now) {
 }
 async function start() {
   g = await window.S88Daw.lend(repaint); g.paint = repaint; const json = f => fetch(f).then(r => r.ok ? r.json() : null).catch(() => null);
-  Icons = window.S88Icons; const [index] = await Promise.all([json('docs/index.json'), window.S88Icons.ready()]); g.index = index; B = g.browse = window.S88Browse(g); g.track = () => S().tracks[g.U.t] || S().tracks[0]; g.find = id => finder.open(id, ''); g.enter = id => enter(id); g.settle = id => { const it = byId.get(id); if (it) go(it); }; g.leave = () => leave(); const openWas = g.openSong; g.openSong = (...a) => { if (!openWas(...a)) return false; relay(); g.paint(); if (!mapped) { fly(songView(), 1); edgeKey = barKey = crumbKey = dockKey = ''; } return true; }; g.shelvesChanged = () => { shapeNow = ''; relay(); finder.paint(); moved = true; }; g.heardNow = () => { if (finder) finder.paint(); moved = true; };
+  Icons = window.S88Icons; const [index] = await Promise.all([json('docs/index.json'), window.S88Icons.ready()]); g.index = index; B = g.browse = window.S88Browse(g); g.track = () => S().tracks[g.U.t] || S().tracks[0]; g.find = id => finder.open(id, ''); g.enter = id => enter(id); g.settle = id => { const it = byId.get(id); if (it) go(it); }; g.leave = () => leave(); const openWas = g.openSong; g.openSong = (...a) => { if (!openWas(...a)) return false; relay(); g.paint(); if (!mapped) { fly(songView(), 1); edgeKey = barKey = crumbKey = dockKey = ''; } return true; }; g.shelvesChanged = () => { shapeNow = ''; relay(); finder.renew(); moved = true; }; g.heardNow = () => { if (finder) finder.paint(); moved = true; };
   window.S88MidiKnobs.dress(g); g.tick = 0; g.moves = window.S88DawMoves(g); map = window.S88SurfaceMap(g);
   g.U.tab = lastTab = 'sound';
   g.U.shut = phone();
@@ -597,16 +646,27 @@ async function start() {
     if (t != null) g.U.t = t;
     finder.open(g.track().mode === 3 ? 'sounds.drum-kits' : 'sounds');
   };
-  finder = window.S88Finder(g, { dirty: () => { moved = true; edgeKey = ''; bar(); if (!mapped && !room) address(); }, room: () => { if (dockOn && !flying0) fly(songView(), 260); }, fly: id => id === 'manual' ? finder.to('') : visit(id), shelf: id => (B.shelves.find(s => s.id === id) || {}).name, show: e => view1(true, e.id), enter, own: ownOf, chapters: chaptersOf,
-    // (pressed in the list: a genre or a song is the song now, and a studio or a lesson is opened. The arrows only hear, and choose)
-    chosen: (e, quiet) => { if (!mapped && !room) address(); if (quiet || !window.event || window.event.type !== 'click') return; if (e.shelf === 'genres' || e.shelf === 'songs') B.use(e, g.U.t).then(ok => { if (ok) { finder.close(); finder.put(null); fly(songView()); } }); else if (['studios', 'racks', 'learn', 'scripts'].includes(e.shelf)) enter(e); } });
+  finder = window.S88Finder(g, {
+    pictures: map, own: ownOf, chapters: chaptersOf, enter,
+    dirty() { moved = true; edgeKey = ''; bar(); if (!mapped && !room) address(); },
+    room() { if (dockOn && !flying0) fly(songView(), 260); },
+    show: id => view1(true, id),
+    // A studio, a lesson or a script is gone into, and so is a chapter, at the heading that was chosen.
+    open(n, entry) {
+      if (entry) return enter(entry);
+      const [name, at] = n.id.slice('lib/manual/'.length).split('#');
+      chapterAt(name, at);
+    },
+    done(whole) { if (whole) fly(songView()); },
+    drag: held
+  });
   const root = $('#daw'); cv = h('canvas', { class: 'plane', 'aria-hidden': 'true' }); cx = cv.getContext('2d'); layer = h('div', { class: 'world' }); edge = h('div', { class: 'edge' }); crumb = h('nav', { class: 'crumb', 'aria-label': msg('app-where-you-are') }); head = h('div', { class: 'phead' });
   dockGrip = h('div', { class: 'dgrip', title: msg('surface-drag-to-resize-editor-double-click'), 'aria-hidden': 'true' });
   dockGrip.addEventListener('pointerdown', e => { if (phone() || g.U.shut) return; e.stopPropagation(); e.preventDefault(); const y0 = e.clientY, h0 = dockH(); dockGrip.setPointerCapture(e.pointerId); const mv = ev => { userDockH = clamp(h0 + (y0 - ev.clientY), 220, Math.max(260, innerHeight - 210)); dockKey = ''; moved = true; paintDock(); paintEdge(); }; const up = () => { dockGrip.removeEventListener('pointermove', mv); dockGrip.removeEventListener('pointerup', up); dockGrip.removeEventListener('pointercancel', up); g.paint(); }; dockGrip.addEventListener('pointermove', mv); dockGrip.addEventListener('pointerup', up); dockGrip.addEventListener('pointercancel', up); });
   dockGrip.addEventListener('dblclick', () => { userDockH = 0; dockKey = ''; moved = true; g.paint(); });
   dockEl = h('div', { class: 'dock' }, dockGrip); // (in the order they are read; which lies over which is in surface.css)
-  root.replaceChildren(cv, title1 = h('h1', { class: 'where pgname' }), h('header', { class: 'bar' }), finder.el, finder.hand, view1el = h('main', {}, edge, h('div', { class: 'cards' }, layer), head), dockEl, h('div', { class: 'foot' }, h('div', { class: 'zb' }, h('button', { type: 'button', class: 'pl-b pl-q zout', 'aria-label': msg('app-further'), onclick: () => out() }, '\u2212'), window.S88L10n.el(h('button', { type: 'button', class: 'pl-b pl-q zfit', onclick: () => fly(facing() || !dockOn ? songView() : hold(world())) }), 'app-fit-button'), h('button', { type: 'button', class: 'pl-b pl-q zin', 'aria-label': msg('app-nearer'), onclick: () => { const it = hitAt(innerWidth / 2, (innerHeight + TOP) / 2); if (it && it.kind && facing() !== it) go(it); else zoomStep(1.8, innerWidth / 2, innerHeight / 2); } }, '+'))), h('div', { class: 'where', 'aria-live': 'polite' }), letgo = h('div', { class: 'letgo', role: 'status', hidden: true }, msg('app-let-go')));
-  window.S88L10n.onChange(() => { for (const id of [...els.keys()]) drop({ id }); $('.zout').setAttribute('aria-label', msg('app-further')); $('.zin').setAttribute('aria-label', msg('app-nearer')); fits.clear(); fills.clear(); shapeNow = rowsKey = barKey = crumbKey = edgeKey = dockKey = rulerKey = ''; relay(); if (mapped) openMap(location.hash); if (crumb) crumb.setAttribute('aria-label', msg('app-where-you-are')); letgo.textContent = msg('app-let-go'); bar(); paintCrumb(); if (finder && !finder.shut) finder.paint(); paintDock(); moved = true; });
+  root.replaceChildren(cv, title1 = h('h1', { class: 'where pgname' }), h('header', { class: 'bar' }), finder.el, view1el = h('main', {}, edge, h('div', { class: 'cards' }, layer), head), dockEl, h('div', { class: 'foot' }, h('div', { class: 'zb' }, h('button', { type: 'button', class: 'pl-b pl-q zout', 'aria-label': msg('app-further'), onclick: () => out() }, '\u2212'), window.S88L10n.el(h('button', { type: 'button', class: 'pl-b pl-q zfit', onclick: () => fly(facing() || !dockOn ? songView() : hold(world())) }), 'app-fit-button'), h('button', { type: 'button', class: 'pl-b pl-q zin', 'aria-label': msg('app-nearer'), onclick: () => { const it = hitAt(innerWidth / 2, (innerHeight + TOP) / 2); if (it && it.kind && facing() !== it) go(it); else zoomStep(1.8, innerWidth / 2, innerHeight / 2); } }, '+'))), h('div', { class: 'where', 'aria-live': 'polite' }), letgo = h('div', { class: 'letgo', role: 'status', hidden: true }, msg('app-let-go')));
+  window.S88L10n.onChange(() => { for (const id of [...els.keys()]) drop({ id }); $('.zout').setAttribute('aria-label', msg('app-further')); $('.zin').setAttribute('aria-label', msg('app-nearer')); fits.clear(); fills.clear(); shapeNow = rowsKey = barKey = crumbKey = edgeKey = dockKey = rulerKey = ''; relay(); if (mapped) openMap(location.hash); if (crumb) crumb.setAttribute('aria-label', msg('app-where-you-are')); letgo.textContent = msg('app-let-go'); bar(); paintCrumb(); if (finder) finder.renew(); paintDock(); moved = true; });
   if (KM()) KM().onChange(({ preset }) => { barKey = ''; KM().announce(msg('app-shortcut-announcement', { preset })); });
   const book = g.bookReady = json('docs/book.json');
   const reading = new Map();

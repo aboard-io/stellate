@@ -4,6 +4,8 @@
 //   S88Icons.effect('PING-PONG')     {icon, family, colour, word}: what an effect is, for a badge or a list
 (function (root) {
 'use strict';
+// (a room asks for this file again by its own list. The drawings that are here stay)
+if (root.document && root.S88Icons) return;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** @type {Promise<void> | null} */ let wait = null;

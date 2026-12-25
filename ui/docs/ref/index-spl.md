@@ -387,6 +387,23 @@ This index lists every function, library function, command and block word of SPL
 - [control](lib-instrument.md#control), The instrument library
 - [control](lib-matrix.md#control), The matrix library
 - [CONTROL](words-dsp.md#control), Sound program nodes
+- [controls.back](cmd-labs.md#controls-back), Lab commands
+- [controls.bar](cmd-labs.md#controls-bar), Lab commands
+- [controls.enter](cmd-labs.md#controls-enter), Lab commands
+- [controls.menu](cmd-labs.md#controls-menu), Lab commands
+- [controls.move](cmd-labs.md#controls-move), Lab commands
+- [controls.octave](cmd-labs.md#controls-octave), Lab commands
+- [controls.open](cmd-labs.md#controls-open), Lab commands
+- [controls.pad](cmd-labs.md#controls-pad), Lab commands
+- [controls.pads](cmd-labs.md#controls-pads), Lab commands
+- [controls.page](cmd-labs.md#controls-page), Lab commands
+- [controls.set](cmd-labs.md#controls-set), Lab commands
+- [controls.step](cmd-labs.md#controls-step), Lab commands
+- [controls.touch](cmd-labs.md#controls-touch), Lab commands
+- [controls.track](cmd-labs.md#controls-track), Lab commands
+- [controls.turn](cmd-labs.md#controls-turn), Lab commands
+- [controls.use](cmd-labs.md#controls-use), Lab commands
+- [controls.where](cmd-labs.md#controls-where), Lab commands
 - [CONV](words-dsp.md#conv), Sound program nodes
 - [copy](functions.md#copy), Built-in functions
 - [COPY](words-note.md#copy), Note program nodes

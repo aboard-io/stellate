@@ -55,7 +55,9 @@ function slotsHtml(now) {
     <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p><label class="cu-row"><span>Put it on</span><select data-cu-hang>${option('', 'Choose a track', true)}${s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')}</select></label>` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
 }
 const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.side === 'cube' ? 'Cube' : 'Slots'}">${P.state.side === 'cube' ? cubeHtml(now) : slotsHtml(now)}</aside>`;
-const buttons = () => [['cube', 'Cube'], ['slots', 'Slots']].map(([k, n]) => `<button type="button" class="p-btn${P.state.side === k ? ' active' : ''}" data-cu-side="${k}" aria-pressed="${P.state.side === k}">${n}</button>`).join('');
+const buttons = () => [['cube', 'Cube'], ['slots', 'Slots']]
+  .map(([k, n]) => `<button type="button" class="pl-b" data-cu-side="${k}" aria-pressed="${P.state.side === k}">${n}</button>`)
+  .join('');
 
 // ======================================================================= the hands
 const point = at => run('op.point', { k: patchNow().k, free: true, ...Object.fromEntries(['x', 'y', 'z'].flatMap((a, i) => (at[i] != null ? [[a, clamp(at[i], 0, 1)]] : []))) }, 'POINT', 'rack point');
@@ -76,7 +78,13 @@ function bind(el, page) {
   });
   el.addEventListener('click', ev => {
     const q = s => ev.target.closest(s), side = q('[data-cu-side]'), c = q('[data-cu-corner]'), a = q('[data-cu-act]'), add = q('[data-cu-add]');
-    if (side) { P.state.side = P.state.side === side.dataset.cuSide ? '' : side.dataset.cuSide; P.draw(); }
+    if (side) {
+      const wasMore = P.state.more;
+      P.state.more = false;
+      P.state.side = P.state.side === side.dataset.cuSide ? '' : side.dataset.cuSide;
+      P.draw();
+      if (wasMore) P.backMore?.();
+    }
     else if (c) corner(Number(c.dataset.cuCorner)); else if (a) ACTS[a.dataset.cuAct]();
     else if (add) { const d = P.state.data.modules.find(m => m.title === add.dataset.cuAdd); if (d) P.addModule(d); }
   });

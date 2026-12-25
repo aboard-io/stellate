@@ -17,6 +17,7 @@ try {
     const name = 'Bright bass';
     const action = key => p.click('[data-make="' + key + '"]');
     const depth = () => p.evaluate(() => S88Doc.history.length);
+    if (width === 390) await p.locator('[data-rk-act="more"]').tap();
     await p.click('[data-rk-act=instrument]');
     const track = await p.evaluate(() => S88RackStudio.state.track);
     const before = await depth();

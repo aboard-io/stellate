@@ -2840,6 +2840,79 @@
     "console.open": [
       "value"
     ],
+    "controls.back": [
+      "value"
+    ],
+    "controls.bar": [
+      "by",
+      "value"
+    ],
+    "controls.enter": [
+      "row",
+      "value"
+    ],
+    "controls.menu": [
+      "value"
+    ],
+    "controls.move": [
+      "by",
+      "value"
+    ],
+    "controls.octave": [
+      "by",
+      "value"
+    ],
+    "controls.open": [
+      "path",
+      "value"
+    ],
+    "controls.pad": [
+      "k",
+      "on",
+      "tap",
+      "vel",
+      "value"
+    ],
+    "controls.pads": [
+      "mode",
+      "value"
+    ],
+    "controls.page": [
+      "by",
+      "value"
+    ],
+    "controls.set": [
+      "k",
+      "to",
+      "value"
+    ],
+    "controls.step": [
+      "s",
+      "value"
+    ],
+    "controls.touch": [
+      "k",
+      "on",
+      "value"
+    ],
+    "controls.track": [
+      "t",
+      "value"
+    ],
+    "controls.turn": [
+      "k",
+      "by",
+      "value"
+    ],
+    "controls.use": [
+      "knobs",
+      "pads",
+      "steps",
+      "value"
+    ],
+    "controls.where": [
+      "value"
+    ],
     "course.back": [
       "value"
     ],
@@ -3971,6 +4044,7 @@
     "drum.pad": [
       "pad",
       "tap",
+      "vel",
       "value"
     ],
     "drum.shift": [

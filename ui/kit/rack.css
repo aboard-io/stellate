@@ -1,18 +1,71 @@
-/* The rack page's bars and windows (ui/kit/rack.js, ui/rack-studio.js). The panels under them keep their own colours. */
-.rkb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 0 0 auto; padding: 10px 20px 6px; }
-.rkb-lbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
-.rkb-outs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; white-space: nowrap; }
-.rkb-outs .p-field { width: 112px; }
-.rkb-lbl .p-field { max-width: 180px; }
-.rkb-gap { flex: 1 1 0; }
-.rkb-patch { padding: 2px 12px 2px 4px; }
-.rkb-patch i { font-style: normal; }
-.rkb-pic { display: grid; place-items: center; width: 70px; height: 30px; overflow: hidden; border-radius: 6px; background: var(--screen-bg); }
-.rkb-pic svg { display: block; width: 74px; height: 32px; }
-.rkb-sel { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.rkb-sel b { margin-right: 4px; }
+/* The rack page's bars and windows (ui/kit/rack.js, ui/rack-studio.js). Built from kit/plain.css tokens and parts. */
+.rkb-head { position: relative; flex: 0 0 auto; z-index: 20; background: var(--pl-face); border-bottom: 1px solid var(--pl-line); }
+.rkb { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; flex: 0 0 auto; padding: 6px 10px; min-width: 0; max-width: 100%; }
+.rkb.rk-tabs { flex-wrap: wrap; padding: 8px 12px 4px; background: none; }
+.rk-tabs .pl-seg { flex-wrap: wrap; max-width: 100%; }
+.rkb-grp { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 0 1 auto; }
+.rkb-grp + .rkb-grp, .rkb-grp + .rkb-sel { margin-inline-start: 4px; padding-inline-start: 8px; border-inline-start: 1px solid var(--pl-line); }
+.rkb .pl-b { padding: 0 10px !important; gap: 5px; font-size: 13.5px; }
+.rkb .pl-seg button { padding: 0 9px; font-size: 13.5px; }
+.rkb .pl-pick { min-height: 36px; height: auto; padding-inline: 9px 26px; font-size: 13.5px; }
+.rkb-head .pl-b[aria-pressed=true], .rkb-head .pl-b[aria-expanded=true] { background: var(--pl-ink); color: #fff; box-shadow: none; }
+.rkb-patch { min-width: 0; flex: 0 1 auto; max-width: 185px; }
+.rkb-patch span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.rkb-patch i, .rkb-more i { font-style: normal; flex: none; }
+.rkb-more { margin-inline-start: auto; flex: 0 0 auto; }
+.rkb-lbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; flex: 0 1 auto; }
+.rkb-track .pl-pick { max-width: 124px; min-width: 0; text-overflow: ellipsis; }
+.rkb-zoom { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+.rkb-sel { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; }
+.rkb-sel-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 0 1 auto; max-width: 150px; font-weight: 700; }
 .rkb-sel [aria-disabled=true] { opacity: .35; cursor: default; }
-.rkb.rk-note { justify-content: space-between; padding: 2px 20px 8px; color: var(--mut); font-weight: 500; }
+.rkb-bad { color: var(--pl-hot); }
+
+.rkb.is-mid .rkb-patch { max-width: 140px; }
+.rkb.is-mid .rkb-track .pl-pick { max-width: 100px; }
+@container rack (max-width: 940px) { .rkb-word { display: none; } }
+
+.rkb.is-phone { gap: 5px; padding: 6px 8px; }
+.rkb.is-phone .rkb-word { display: none; }
+.rkb.is-phone .rkb-patch { flex: 1 1 0; min-width: 0; max-width: none; justify-content: space-between; }
+.rkb.is-phone .rkb-track { flex: 0 1 90px; min-width: 0; }
+.rkb.is-phone .rkb-track .pl-pick { width: 100%; max-width: 90px; padding-inline: 8px 22px; }
+.rkb.is-phone .rkb-add, .rkb.is-phone [data-rc-act="modules"], .rkb.is-phone .rkb-more { flex: 0 0 auto; padding: 0 9px !important; }
+.rkb.is-phone .pl-b, .rkb.is-phone .pl-pick, .rkb.is-phone .pl-seg button,
+.rkb-head:has(.rkb.is-phone) .rkb-pop .pl-b,
+.rkb-head:has(.rkb.is-phone) .rkb-pop .pl-pick,
+.rkb-head:has(.rkb.is-phone) .rkb-pop .pl-seg button { min-height: 44px; min-width: 44px; }
+.rkb.is-phone.is-sel { gap: 4px; padding: 6px; }
+.rkb.is-phone.is-sel .rkb-sel { width: 100%; gap: 4px; }
+.rkb.is-phone.is-sel .rkb-sel-name { flex: 1 1 0; max-width: none; }
+.rkb.is-phone.is-sel .pl-seg { padding: 2px; flex: none; }
+.rkb.is-phone.is-sel .pl-seg button { padding: 0; min-width: 44px; min-height: 44px; }
+.rkb.is-phone.is-sel .pl-b { padding: 0 8px !important; }
+
+@media (pointer: coarse) {
+  .rkb-head .pl-b, .rkb-head .pl-pick, .rkb-head .pl-seg button { min-height: 44px; min-width: 44px; }
+}
+
+.rkb-pop { position: absolute; top: calc(100% + 4px); inset-inline-end: 8px; inset-inline-start: auto; z-index: 50; width: min(340px, calc(100% - 16px)); min-width: 240px; max-width: calc(100% - 16px); max-height: calc(100vh - 72px); overflow-y: auto; overflow-x: hidden; padding: 8px 10px 10px; }
+.rkb-pop:focus { outline: none; }
+.rkb-pop h4 { margin: 2px 2px 6px; }
+.rkb-pop hr { margin: 8px 0; }
+.rkb-pop-sec { display: flex; flex-direction: column; gap: 8px; }
+.rkb-pop-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.rkb-pop-row { display: flex; align-items: center; }
+.rkb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 600; min-height: 36px; }
+.rkb-row .pl-pick { flex: 0 1 170px; max-width: 180px; min-width: 0; }
+.rkb-outs { display: flex; flex-direction: column; gap: 6px; }
+.rkb-juice input { flex: 1 1 auto; min-width: 80px; width: auto; }
+.rkb-juice output { min-width: 28px; text-align: end; font-variant-numeric: tabular-nums; }
+.rkb-meta { display: flex; flex-direction: column; gap: 4px; padding: 0 2px; font-weight: 500; font-size: 13px; color: var(--pl-soft); }
+.rkb-about, .rkb-counts { margin: 0; line-height: 1.4; }
+
+.rk-note[hidden] { display: none; }
+.rk-page > .rk-note { position: absolute; inset-inline-start: 12px; bottom: 82px; z-index: 15; max-width: calc(100% - 24px); padding: 6px 12px; border-radius: var(--pl-r); background: var(--pl-face); color: var(--pl-ink); box-shadow: var(--pl-lift); font-size: 13px; font-weight: 500; line-height: 1.35; pointer-events: none; }
+.rk-page:not(:has(.rk-keys)) > .rk-note { bottom: 12px; }
+.rk-page:has(.is-patching) > .rk-note, .rk-page > .rk-note.is-bad { pointer-events: auto; cursor: pointer; }
+.rk-page > .rk-note.is-bad { background: #fbe9e5; color: #8c2413; box-shadow: 0 0 0 1px color-mix(in srgb, var(--pl-hot) 35%, transparent), var(--pl-lift); font-weight: 600; }
 
 .raw-modal.rkk-modal { inset: 5vh max(16px, calc(50vw - 520px)); padding: 14px; }
 .rkk-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; }
@@ -23,12 +76,6 @@
 /* a handful of things needs no whole screen */
 .raw-modal.rkk-modal.is-few { inset: 12vh max(16px, calc(50vw - 420px)) auto; height: 440px; }
 @media (max-width: 600px) { .raw-modal.rkk-modal, .raw-modal.rkk-modal.is-few { inset: 0; height: auto; border-radius: 0; } }
-@container rack (max-width: 600px) {
-  .rkb { padding: 8px 14px 4px; } .rkb.rk-note { padding: 0 14px 6px; }
-  .rkb-gap, .rkb-word, .rkb-pic { display: none; } /* (the menu says what it is: black, silver) */
-  .rkb-patch { padding-left: 12px; } .rkb-lbl .p-field { max-width: 136px; }
-  .rk-page:has(.rkb-patch) .rk-tabs, .rk-page:has(.rc-drawer, .cu-drawer) .rk-note { display: none; } /* (the patch button's list has the cabinets) */
-}
 
 /* the racks' panels (ui/kit/rack-dress.js): what is printed on them, and the lamps */
 .rkp-back circle { fill: none; stroke-width: 1px; }

@@ -97,7 +97,7 @@ You need a Mac with Xcode and an Apple ID. These steps were not repeated for thi
 
 ### What you get
 
-- **STELLATE 88.app.** The Studio, in landscape, on an iPhone or an iPad. It plays in the background and beside other apps. A MIDI keyboard plays it. Its songs are in **Files**, **On My iPhone**, **STELLATE 88**.
+- **STELLATE 88.app.** The Studio, on its side or upright, on an iPhone or an iPad. It plays in the background and beside other apps. A MIDI keyboard plays it. Its songs are in **Files**, **On My iPhone**, **STELLATE 88**.
 - **An Audio Unit** inside it, for GarageBand, AUM and other hosts, once the app has been opened.
 
 ### What a first-timer does, step by step

@@ -97,8 +97,8 @@ To use one of them:
 3. Click the shelf **Effects**.
 4. Click a kind.
 5. Click an effect in the list.
-   The effect plays, and a card at the foot of the finder names it.
-6. Click the button on the card that names your track.
+   The effect plays, and its picture and its controls appear under the list.
+6. Click **Use on**, which has the name of the track after it.
    The effect is at the end of its chain.
 
 ## Comparing and removing

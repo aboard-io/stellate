@@ -13453,7 +13453,7 @@
   "group": "Commands",
   "number": "7.97",
   "path": "ref/cmd-labs",
-  "cells": 91,
+  "cells": 108,
   "heads": [
    {
     "id": "ants-keep",
@@ -13494,6 +13494,74 @@
    {
     "id": "chordharp-sweep",
     "text": "chordHarp.sweep"
+   },
+   {
+    "id": "controls-back",
+    "text": "controls.back"
+   },
+   {
+    "id": "controls-bar",
+    "text": "controls.bar"
+   },
+   {
+    "id": "controls-enter",
+    "text": "controls.enter"
+   },
+   {
+    "id": "controls-menu",
+    "text": "controls.menu"
+   },
+   {
+    "id": "controls-move",
+    "text": "controls.move"
+   },
+   {
+    "id": "controls-octave",
+    "text": "controls.octave"
+   },
+   {
+    "id": "controls-open",
+    "text": "controls.open"
+   },
+   {
+    "id": "controls-pad",
+    "text": "controls.pad"
+   },
+   {
+    "id": "controls-pads",
+    "text": "controls.pads"
+   },
+   {
+    "id": "controls-page",
+    "text": "controls.page"
+   },
+   {
+    "id": "controls-set",
+    "text": "controls.set"
+   },
+   {
+    "id": "controls-step",
+    "text": "controls.step"
+   },
+   {
+    "id": "controls-touch",
+    "text": "controls.touch"
+   },
+   {
+    "id": "controls-track",
+    "text": "controls.track"
+   },
+   {
+    "id": "controls-turn",
+    "text": "controls.turn"
+   },
+   {
+    "id": "controls-use",
+    "text": "controls.use"
+   },
+   {
+    "id": "controls-where",
+    "text": "controls.where"
    },
    {
     "id": "drone-back",
@@ -19725,6 +19793,10 @@
    {
     "id": "ant-farm",
     "text": "Ant Farm"
+   },
+   {
+    "id": "controls",
+    "text": "Controls"
    },
    {
     "id": "stellate-85",

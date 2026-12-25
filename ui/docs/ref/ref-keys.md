@@ -42,9 +42,11 @@ Table: The finder
 
 | Key | What it does |
 | --- | --- |
-| Down, Up | Go through the list. The thing that you reach is the one in hand. |
-| Enter | Chooses the first thing, or does the first thing that you can do with the one in hand. |
-| Escape | Clears the words, then goes back to the shelves, then closes the finder. |
+| Down, Up | Go through the list, and choose what you reach. Up from the first line goes to the field. |
+| Right, Left | Go into a group, and out of it. |
+| Enter | Chooses the first thing that was found, goes into a group, or does the first thing that the chosen one is for. |
+| / | Goes to the field. |
+| Escape | Clears the words, then goes back a step at a time, then closes the finder. |
 
 ## A knob or a slider
 

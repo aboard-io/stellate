@@ -128,12 +128,14 @@ function count(n, unit) {
     : '1 ' + (n.kind || 'part');
 }
 
-function room(width, type) {
-  return width <= 820 ? 1 : Math.max(1, Math.min(4, Math.floor(width / (240 * type))));
+// one: the widest place that has a single column. A panel beside something
+// else says its own.
+function room(width, type, one = 820) {
+  return width <= one ? 1 : Math.max(1, Math.min(4, Math.floor(width / (240 * type))));
 }
 
-function visible(state, width, type) {
-  const capacity = room(width, type);
+function visible(state, width, type, one) {
+  const capacity = room(width, type, one);
   const start = capacity === 1 ? state.active : Math.max(0, state.columns.length - capacity);
   return state.columns.slice(start, start + capacity);
 }

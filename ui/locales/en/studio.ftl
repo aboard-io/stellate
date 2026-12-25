@@ -40,10 +40,8 @@ app-bar-and-beat = Bar and beat
 app-bpm = { $n } { -bpm }
 app-cancel = Cancel
 app-change-it-first = Change it first
-app-chosen = Chosen
 app-close = Close
 app-close-library = Close the library
-app-commands = Commands
 app-done = Done
 app-everything = Everything
 app-export = Export
@@ -94,7 +92,6 @@ app-scale = Scale
 app-setting-of-layer = { $name }, layer { $index }
 app-shelf = Shelf
 app-shortcut-announcement = Shortcuts: { $preset }
-app-show = Show
 app-song = Song
 app-start = Start
 app-stop = Stop
@@ -698,7 +695,11 @@ finder-search =
     .placeholder = Find anything
 finder-throw-away = Throw { $name } away
 finder-throw-away-for-good = Throw { $name } away for good?
-finder-where-it-stands-on-the-plane = Where it stands on the plane
+finder-show-on-map = Show it on the map
+finder-width = Width of the library
+finder-preview-height = Height of the preview
+finder-use-preview = Press Enter to use the preview. Escape returns to the list.
+finder-again = Try again: { $name }
 
 ## Folder
 
@@ -3164,19 +3165,15 @@ writing-written-as = Written as
 
 ## Library on the map
 library-this-song = This song
-library-open = Open { $name }
 library-select = Select { $name }
 library-put-in-scene = Add to this scene
 library-put-in-slot = Put in a clip slot
-library-put-on = Put it on { $name }
 library-add-to-song = Add it to the song
 library-change-preview = Change the sound in the preview
 library-layer-shape = Shape of { $name }, layer { $index }
 library-general-midi = General MIDI
-library-films-pictures = Films and pictures
 library-films = Films
 library-photos = Photos
-library-studios-rooms = Studios and rooms
 
 ## Studio labs
 

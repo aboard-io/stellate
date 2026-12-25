@@ -17,7 +17,8 @@ try {
 
   // an empty case, its size, and what is in it to begin with
   await p.click('[data-rc-empty="2"]'); await p.waitForSelector('.rc-rail .rk-mod'); await p.waitForSelector('.rc-drawer .rc-mini'); assert.equal((await g()).case.rows,2); assert.equal(await p.locator('.rc-rail').count(),2);
-  await p.click('[data-rc-act="case"]'); await p.fill('[data-rc-size="hp"]','60'); await p.locator('[data-rc-size="hp"]').press('Enter'); assert.equal((await g()).case.hp,60); await p.click('[data-rk-act="undo"]'); assert.equal((await g()).case.hp,84); await p.click('[data-rc-act="modules"]');
+  const undo=()=>p.page.getByRole('button',{name:'Undo',exact:true}).click();
+  await p.click('[data-rc-act="case"]'); await p.fill('[data-rc-size="hp"]','60'); await p.locator('[data-rc-size="hp"]').press('Enter'); assert.equal((await g()).case.hp,60); await undo(); assert.equal((await g()).case.hp,84); await p.click('[data-rc-act="modules"]');
 
   // the drawer: found by a word, with its panel and what it takes; dragged to a place; clicked in where there is room
   await p.fill('[data-rc-q]','ladder'); const card=p.locator('.rc-card').first(); assert.match(await card.textContent(),/LADDER/); await p.waitForFunction(()=>/7 HP/.test(document.querySelector('.rc-card .rc-facts').textContent));
@@ -38,7 +39,7 @@ try {
   { const struck=()=>p.evaluate(()=>window.struck); await p.evaluate(()=>{ window.struck=0; const on=S88.noteOn; S88.noteOn=(...a)=>{ ++window.struck; return on(...a); }; });
     await p.click('[data-rk-act="hold"]'); await p.locator('[data-rk-key="57"]').first().click(); const held=await struck(); assert(held>0,'the key is heard'); const x0=(await place('LADDER')).x;
     await p.locator('[data-rk-title="LADDER"]').focus(); await p.keyboard.press('ArrowRight'); assert.equal((await place('LADDER')).x,x0+1); assert.equal(await struck(),held,'moved, and not struck again'); await p.keyboard.press('ArrowLeft');
-    await cord(jack('OSCILLATOR','SAW'),jack('VCA','IN 1')); assert(await struck()>held,'another patch is struck'); await p.click('[data-rk-act="undo"]'); await p.click('[data-rk-act="hold"]'); }
+    await cord(jack('OSCILLATOR','SAW'),jack('VCA','IN 1')); assert(await struck()>held,'another patch is struck'); await undo(); await p.click('[data-rk-act="hold"]'); }
   // a place with no room says so
   n=await steps(); await p.locator('[data-rk-title="LADDER"]').focus(); await p.keyboard.press('ArrowUp'); assert.equal(await steps(),n);
 

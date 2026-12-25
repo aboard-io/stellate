@@ -53,7 +53,7 @@ function placeAt(g, px, py) {
   const V = window.S88Surface, W = V.map, v = V.view, start = { kind: 'row', t: -1, bar: 0, box: null }, el = document.elementFromPoint(px, py), up = q => el && el.closest(q); if (!W || document.body.classList.contains('roomed')) return start;
   // the drawer has the cards of the sound in hand
   if (up('.dock')) { const t = g.U.t, tr = S().tracks[t], b = up('.padb'), card = up('[data-card]'), sound = g.U.tab === 'sound'; if (sound && tr.mode === 3 && (b || card)) return { kind: 'pad', t, pad: b ? +b.dataset.k.slice(3) : g.U.pad, box: (b || card).getBoundingClientRect() }; if (sound && tr.mode < 3 && card) { const m = /^model\d+\.(\d+)$/.exec(card.dataset.card); return { kind: 'sound', t, op: m ? +m[1] : -1, box: card.getBoundingClientRect() }; } return isRow(t) ? { ...start, t } : start; }
-  if (up('.bar, .finder, .hand, .foot')) return start;
+  if (up('.bar, .finder, .foot')) return start;
   const x = v.x + px / v.z, y = v.y + py / v.z, on = q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h, boxOf = q => ({ left: (q.x - v.x) * v.z, top: (q.y - v.y) * v.z, width: q.w * v.z, height: q.h * v.z });
   for (const it of W.items) { const p = PAD.exec(it.id), s = !p && SOUND.exec(it.id); if ((p || s) && on(it)) return p ? { kind: 'pad', t: +p[1], pad: +p[2], box: boxOf(it) } : { kind: 'sound', t: +s[1], op: s[3] == null ? -1 : +s[3], box: boxOf(it) }; }
   if (y < W.top || y > W.H + W.CH) return start;
