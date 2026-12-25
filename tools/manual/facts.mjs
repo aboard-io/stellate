@@ -32,6 +32,7 @@ export const COMMAND_PAGES = [
   ['words', 'Lyric commands', ['words']],
   ['sample', 'Sample commands', ['sample']],
   ['audio', 'Audio track commands', ['audio', 'aud', 'clip', 'comp', 'free']],
+  ['sung', 'Sung note commands', ['sung']],
   ['chord', 'Chord and progression commands', ['chord', 'chords', 'prog', 'pop']],
   ['arrange', 'Arrangement commands', ['arrange', 'scene', 'section', 'form', 'place', 'remix', 'marker']],
   ['automation', 'Automation commands', ['auto', 'lane']],

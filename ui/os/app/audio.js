@@ -22,6 +22,8 @@ const TOOLS = [{ op: 'CUT', icon: 'del', sel: true, tip: 'Cut the selection out,
   { op: 'GAIN', icon: 'speaker', tip: 'Change the level of the selection (or the take) by GAIN' }, { op: 'CROP', icon: 'ruler', sel: true, tip: 'Keep the selection, nothing else' },
   { op: 'STRETCH', icon: 'full', tip: () => 'Make the selection (or the take) ' + stretchBy() + ' times longer at its own pitch, its attacks dissolved' }];
 A.AUDIO_TOOLS = TOOLS;
+/** the edits that leave every sound where it was in the take, so the notes found in it still fit */
+const SAME_PLACES = new Set(['SILENCE', 'NORMALISE', 'FADE IN', 'FADE OUT', 'GAIN', 'EFFECT']);
 const FX_SRC = ['INSERT 1', 'INSERT 2', 'INSERT 3', 'EQ'];
 // STRETCH's window: how much of the sound each moment of it blurs together (frames; the engine's stretchTake)
 const WINDOWS = [4096, 16384, 65536], STRETCH_SECS = 1200;
@@ -72,6 +74,7 @@ async function edit(c, op, opts) {
   await M.refreshTakes();
   if (op === 'COPY') { Host.say('Copied ' + fmtSecs(to - from, rateOf(cl))); return []; }
   const n2 = takeFrames({ media: id }), T = ['tracks', c.t, 'clips', k], ops = [O.set(T.concat('media'), id)];
+  if (cl.sung && !SAME_PLACES.has(op)) ops.push(O.set(T.concat('sung'), undefined)); // (its notes were of the other take)
   if (op === 'CROP') { ops.push(O.set(T.concat('from'), 0), O.set(T.concat('len'), 0)); st().sel = null; }
   else if ((cl.len || 0) > 0 || (cl.from || 0) > 0) { const f2 = Math.min(cl.from || 0, Math.max(0, n2 - 1)); if (f2 !== cl.from) ops.push(O.set(T.concat('from'), f2)); if (cl.len && cl.len > 0 && f2 + cl.len > n2) ops.push(O.set(T.concat('len'), Math.max(0, n2 - f2))); }
   if (op === 'STRETCH') { if (cl.len && cl.len > 0) ops.push(O.set(T.concat('len'), Math.min(n2 - (cl.from || 0), cl.len + n2 - n))); if (s) st().sel = [from, to + n2 - n]; }

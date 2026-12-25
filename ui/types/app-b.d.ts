@@ -205,7 +205,7 @@ interface FilesParts {
  *  whole take), loops, fades (frames), gain (dB), lock (1: its bars kept at any tempo, at its bpm) */
 interface AudioClip {
   media: number; at?: number; from?: number; len?: number; loops?: number; fadeIn?: number; fadeOut?: number; gain?: number; lock?: number; bpm?: number;
-  mute?: number; rev?: number; pitch?: number; curve?: number; mode?: string; marks?: number[][]; hits?: number[]; passes?: number[]; name?: string; comp?: string;
+  mute?: number; rev?: number; pitch?: number; curve?: number; mode?: string; marks?: number[][]; hits?: number[]; passes?: number[]; name?: string; comp?: string; sung?: { v: number; notes: any[] };
 }
 /** a clip's field as AUDIO shows it: [label, min, max, default, step, tip] */
 type AudioClipField = [string, number, number, number, number, string];

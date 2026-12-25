@@ -400,6 +400,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `name` | text, up to 40 characters | empty | The name on the clip |
 | `col` | whole number, 0 to 7 | 0 | The colour of the clip: 0 blue, 1 green, 2 amber, 3 red, 4 violet, 5 cyan, 6 grey, 7 black. Left out, it is the colour of the track |
 | `comp` | text, up to 16 characters | empty | The comp that made the clip, by its `id`. Empty is none |
+| `sung` | object | none | The notes that were found in the recording, and what was done to them: see [Putting a voice in tune](sung-notes.md) |
 
 ### Comp
 

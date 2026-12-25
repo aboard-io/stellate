@@ -339,6 +339,9 @@ tree-add-a-frame = Add a frame
 # Mix > Bus
 tree-add-a-group = Add a group
 
+# Track > Clip
+tree-add-a-harmony = Add a harmony
+
 # Track > Sound > Path
 tree-add-a-path = Add a path
 
@@ -603,6 +606,9 @@ tree-as-a-script = As a script
 # Labs > Synth book
 tree-as-drawn = As drawn
 
+# Track > Clip
+tree-as-sung = As sung
+
 # Track > Pattern > Words
 tree-as-the-dictionary-has-it = As the dictionary has it
 
@@ -687,7 +693,7 @@ tree-axis = Axis
 # Track > Place in the room
 tree-az = Az
 
-# Choice for Resonator Note
+# Track > Clip > Sung > Note
 tree-b = B
 
 # Tape > Table
@@ -1103,6 +1109,9 @@ tree-chipmunk = Chipmunk
 
 # A layer of the kind Wild
 tree-chirp = Chirp
+
+# Track > Clip
+tree-choose-notes = Choose notes
 
 # Track > Clip > Takes
 tree-choose-take = Choose take
@@ -2283,6 +2292,9 @@ tree-find-clip = Find clip
 # Track > Sound > Layer > Sample
 tree-find-loop = Find loop
 
+# Track > Clip
+tree-find-the-notes = Find the notes
+
 # Track > Sound > Layer > Pitch
 tree-fine-tune = Fine tune
 
@@ -3327,6 +3339,9 @@ tree-join = Join
 # Track > Pattern > Chosen notes
 tree-join-notes = Join notes
 
+# Track > Clip
+tree-join-the-notes = Join the notes
+
 # Track > Pattern > Note
 tree-join-to-the-next = Join to the next
 
@@ -4020,6 +4035,9 @@ tree-marker = Marker
 # Picture
 tree-master = Master
 
+# Track > Clip
+tree-match-a-track = Match a track
+
 # Track > Sound > Player and body
 tree-material = Material
 
@@ -4272,6 +4290,9 @@ tree-move-effect = Move effect
 # Track > Free clip
 tree-move-free-clip = Move free clip
 
+# Track > Clip
+tree-move-in-time = Move in time
+
 # Track > Place in the room
 tree-move-it-round = Move it round
 
@@ -4316,6 +4337,9 @@ tree-move-the-frame-later = Move the frame later
 
 # Track > Effect
 tree-move-the-insert = Move the insert
+
+# Track > Clip
+tree-move-the-notes = Move the notes
 
 # Track > Sound > Layer > Table
 tree-move-the-operator-here = Move the operator here
@@ -4536,6 +4560,9 @@ tree-norm = Norm
 # Track > Sound > Layer > Mouth
 tree-nose = Nose
 
+# Track > Clip
+tree-not-a-note = Not a note
+
 # Choice for Filter
 tree-notch = Notch
 
@@ -4550,6 +4577,9 @@ tree-notes = Notes
 
 # Picture > Channel
 tree-notes-from = Notes from
+
+# Track > Clip
+tree-notes-to-the-grid = Notes to the grid
 
 # Choice for remix.quant
 tree-now = Now
@@ -7098,6 +7128,9 @@ tree-shakuhachi = Shakuhachi
 # Track > Sound > Filter > Envelope
 tree-shape = Shape
 
+# Track > Clip
+tree-shape-the-notes = Shape the notes
+
 # Track > Pattern
 tree-shaped = Shaped
 
@@ -7389,6 +7422,9 @@ tree-split-free-clip = Split free clip
 # Track > Pattern > Chosen notes
 tree-split-notes = Split notes
 
+# Track > Clip
+tree-split-the-note = Split the note
+
 # Choice for layer Style
 tree-spoken = Spoken
 
@@ -7557,7 +7593,7 @@ tree-stop-grid = Stop grid
 # Library > Kept
 tree-stop-hearing = Stop hearing
 
-# Play > Listen
+# Track > Clip
 tree-stop-listening = Stop listening
 
 # Loop
@@ -7686,7 +7722,7 @@ tree-subway-stop = Subway stop
 # Arrange > Section
 tree-suggest-transitions = Suggest transitions
 
-# Choice for layer Engine
+# Track > Clip
 tree-sung = Sung
 
 # Choice for oscillator waveform
@@ -8811,6 +8847,9 @@ tree-warp = Warp
 # Track > Free clip
 tree-warp-free-clip = Warp free clip
 
+# Track > Clip > Sung > Note
+tree-was = Was
+
 # The effect Aquarium
 tree-water = water
 
@@ -8985,7 +9024,7 @@ tree-wrap = Wrap
 # Choice for tracks.#.autoMode
 tree-write = Write
 
-# Track > Pattern > Notes
+# Track > Clip
 tree-write-the-notes = Write the notes
 
 # Track > Pattern > Words

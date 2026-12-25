@@ -461,6 +461,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Finding a thing](../library.md#finding-a-thing), The Library
 - [Finding a thing on the map](../library.md#finding-a-thing-on-the-map), The Library
 - [Finding a track](../spl-song.md#finding-a-track), The song in a script
+- [Finding the notes](../sung-notes.md#finding-the-notes), Putting a voice in tune
 - [Finding what moves](../scores.md#finding-what-moves), Taking scores apart
 - [Finishing on the master](../mixing.md#finishing-on-the-master), Mixing
 - [FIR ECHO](ref-inserts.md#fir-echo), Insert effects
@@ -594,6 +595,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Key zone](../song-format.md#key-zone), The song format
 - [Keyboard shortcuts](ref-keys.md)
 - [Keys](../recording.md#keys), Recording audio
+- [Keys](../sung-notes.md#keys), Putting a voice in tune
 - [KEYS WANTS A MAP](../spl-errors.md#keys-wants-a-map), Error messages
 - [Kinds of program](../spl-blocks.md#kinds-of-program), Blocks and other programs
 - [Knobs](../effects.md#knobs), The effect block
@@ -752,6 +754,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Moving a song between a phone and a computer](../phone.md#moving-a-song-between-a-phone-and-a-computer), STELLATE on a phone
 - [Moving about with a finger](../phone.md#moving-about-with-a-finger), STELLATE on a phone
 - [Moving and repeating](../timeline.md#moving-and-repeating), The page of the song
+- [Moving notes](../sung-notes.md#moving-notes), Putting a voice in tune
 - [Moving one voice of a chord](../chords.md#moving-one-voice-of-a-chord), Chords and voices
 - [Moving over the song](../access.md#moving-over-the-song), Using STELLATE by keyboard
 - [Moving over the song](../studio-window.md#moving-over-the-song), The window
@@ -923,7 +926,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Put the song together](../night-train.md#put-the-song-together), Night train
 - [Put the year together](../tree.md#put-the-year-together), A tree in four seasons
 - [Putting a sample on a track](../samples.md#putting-a-sample-on-a-track), Samples
+- [Putting a voice in tune](../sung-notes.md)
 - [Putting an effect on a track](../library.md#putting-an-effect-on-a-track), The Library
+- [Putting notes in tune](../sung-notes.md#putting-notes-in-tune), Putting a voice in tune
 - [PWM](ref-wavetables.md#pwm), Wave sets
 
 ## R
@@ -1125,6 +1130,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Studios and rooms](../studios.md)
 - [Sub](../song-format.md#sub), The song format
 - [SUM WANTS A LIST OF NUMBERS](../spl-errors.md#sum-wants-a-list-of-numbers), Error messages
+- [Sung note commands](cmd-sung.md)
 - [Swing](../spl-cookbook.md#swing), Recipes
 - [Sync](ref-wavetables.md#sync), Wave sets
 - [Syntax](../spl-tests.md#syntax), Tests

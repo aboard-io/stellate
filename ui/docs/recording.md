@@ -21,7 +21,7 @@ To open the room on a new track:
 3. Click its plus sign, and choose **Recordings**.
    [The Recording room](#room:recording/in) opens on the new track.
 
-To open the room on a track that has recordings, choose the track and press **Record and edit** in the drawer. You can also drop a sound file on the song: it makes a track by itself.
+To open the room on a track that has recordings, choose the track and press **Record and edit** in the drawer. A click on a clip opens [its notes](sung-notes.md), and **Waveform** there opens the room. You can also drop a sound file on the song: it makes a track by itself.
 
 **Close** in the bar, or the Escape key, returns to the song.
 
@@ -143,6 +143,8 @@ Table: The kinds of sound
 | **One voice** | One voice or one instrument that plays single notes. |
 | **Soft** | Noise and long sounds. The sound is made of short grains. |
 | **Like tape** | Any sound. The pitch moves with the speed. |
+
+To move single notes of a voice, or to put them in tune, see [Putting a voice in tune](sung-notes.md).
 
 ## Keys
 

@@ -606,6 +606,7 @@ interface S88AppApi {
   rollFit: { x: number; y: number; least: number };
   /** the command that puts a value at a place in the song, and a change made by it (os/app/shell.js) */
   /** what clip.set takes: each setting's range, or how it is kept */
+  sung: any; // (sung.js)
   CLIP_SETTINGS: Record<string, [number, number] | 'text' | 'word' | 'list'>;
   /** a page's loop of bars, for transport.loopBars: null ends it */
   barLoop?: { on(): boolean; set(loop: any): void };

@@ -2261,6 +2261,84 @@ surface-page-title = { $song }, a song in { -brand }
 surface-thing-of = { $of }, { $name }
 surface-this-did-not-open = This did not open: { $error }
 
+## Sung notes: the notes found in a recording, in the note editor
+
+sung-all-the-notes = All the notes
+sung-as-sung = Back to as sung
+sung-cannot = This version can’t listen for notes yet. The recording plays as it is, and its waveform can be edited.
+sung-chords = This sounds like chords. Only one note at a time can be put in tune: a voice, a flute, a bass.
+sung-chosen = { $count ->
+    [one] { $count } note chosen
+   *[other] { $count } notes chosen
+    }
+sung-drift = Drift
+sung-drift-help = How much of the slow wander of each note stays. At 0 it holds still
+sung-eraser-help = Press what is not a note. Its sound stays, as it was sung
+# Said when no note is chosen: the settings beside it are for every note.
+sung-every = { $count ->
+    [one] { $count } note
+   *[other] All { $count } notes
+    }
+sung-failed = The notes could not be found. { $why }
+sung-fifth-above = A fifth above
+sung-find = Find the notes
+sung-fourth-below = A fourth below
+sung-glue-help = Press a note to join it to the next one
+sung-grid-help = The notes sung in { $name }. Page Up and Page Down choose a note, the arrows move it, Enter puts it on the nearest right note
+sung-harmony = Add a harmony
+# How far a note is over the key it is nearest to. A cent is a hundredth of a semitone.
+sung-high = { $cents ->
+    [one] { $note }, { $cents } cent high
+   *[other] { $note }, { $cents } cents high
+    }
+sung-in-tune = { $note }, in tune
+sung-listen-again = Listen again
+sung-listening = Listening to { $name }
+sung-listening-short = Listening
+sung-loudness-help = Drag a note up or down to make it louder or softer
+# How far a note is under the key it is nearest to. A cent is a hundredth of a semitone.
+sung-low = { $cents ->
+    [one] { $note }, { $cents } cent low
+   *[other] { $note }, { $cents } cents low
+    }
+sung-making = Making the new sound
+sung-match = Match another sound
+sung-match-head = Follow the notes of
+sung-more = What to do with the notes
+sung-more-button = More
+# $now and $was are each a note and how far out it is, as "A3, 23 cents low".
+sung-moved = { $now }. Sung as { $was }
+sung-nearest = To the nearest right note
+sung-not-here = This recording is not here, so its notes can’t be shown.
+sung-notes = Sung notes
+sung-nothing = No notes were found. The pitch may be too unsteady, or there is only speech or noise.
+sung-octave-above = An octave above
+sung-octave-below = An octave below
+sung-of-a-comp = This part was chosen from several takes. Flatten them into one recording to put it in tune.
+sung-percent = { $value }%
+sung-pointer-help = Drag a note to move it. Double-click puts it in tune
+sung-scissors-help = Press a note to cut it in two there
+sung-seconds = { $count ->
+    [one] { $count } second
+   *[other] { $count } seconds
+    }
+sung-settings = The settings of the notes
+sung-start = Find the notes in this recording, then move them and put them in tune. The recording itself is never changed.
+sung-stop = Stop
+sung-stopped = Stopped. Nothing was changed
+sung-third-above = A third above
+sung-third-below = A third below
+sung-throat = Throat
+sung-throat-help = The size of the throat, in semitones. Less than 0 is a larger one
+sung-to-the-grid = Starts to the grid
+sung-tune = Tune
+sung-tune-help = From as sung to exactly in tune
+sung-vibrato = Vibrato
+sung-vibrato-help = How much of the vibrato stays. 100% is as sung
+sung-waveform = Waveform
+sung-waveform-help = The recording itself: trim, fades, takes and warp
+sung-write-notes = Write the notes on a new track
+
 ## Tabs
 
 tabs-arrange = Arrange
