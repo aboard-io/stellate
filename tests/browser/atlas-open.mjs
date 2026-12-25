@@ -59,7 +59,8 @@ try {
   assert.ok(await p.evaluate(() => /** @type {any} */ (window).states.every((/** @type {string} */ s) => s === 'locked')), 'it went out to the map and back');
   // (the bar is painted with the next frame)
   await p.waitForFunction(() => /ZUI-DESIGN\.md/.test(document.querySelector('.where')?.textContent || ''));
-  assert.match(await p.evaluate(() => decodeURIComponent(location.hash)), /ZUI-DESIGN\.md/);
+  // (and the address a moment after the bar)
+  await p.waitForFunction(() => /ZUI-DESIGN\.md/.test(decodeURIComponent(location.hash)));
   const was = await name();
   await p.keyboard.press('Alt+ArrowRight');
   await p.waitForFunction(q => map.model.L.n.name !== q, was);
