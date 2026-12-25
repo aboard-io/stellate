@@ -22,6 +22,9 @@ fxface-remove = Remove { $name }
 fxface-live = Live
 fxface-test = Test
 fxface-settings = Settings
+fxface-live-tip = Drawn from the sound that is playing.
+fxface-test-tip = Drawn from a test sound played through the effect.
+fxface-settings-tip = Drawn from the settings. Play the song to see its sound.
 fxface-the-beat = the beat
 fxface-the-hit = the hit
 # $time is a length of time, such as 500 ms.

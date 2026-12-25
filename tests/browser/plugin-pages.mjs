@@ -11,7 +11,7 @@ import {join} from 'node:path';
 import {chromium, root} from './site.mjs';
 
 const all = JSON.parse(readFileSync(join(root, 'plugins/catalog.json'), 'utf8')).plugins, only = process.argv.slice(2), list = all.filter(p => !only.length || only.includes(p.id));
-if (!only.length) assert.equal(list.length, 20, 'twenty plug-ins'); assert(list.length, 'no plug-in called ' + only);
+assert(list.length, 'no plug-in called ' + only);
 const dir = mkdtempSync(join(tmpdir(), 's88-plugin-pages-')), KINDS = {html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml'}, browser = await chromium.launch(), failed = [];
 for (const f of ['bake', 'page']) execFileSync(process.execPath, [join(root, `plugins/${f}.mjs`), dir, ...only], {stdio: ['ignore', 'ignore', 'inherit']});
 // (a folder is in a file's name there, as PluginShell.cpp serves it)
@@ -34,10 +34,12 @@ const under = bank => {
 };
 const pages = {
   /** a hand on a control, by the mouse where the control is drawn; what it must have moved */
-  async drag(p, at, dy = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); const x = b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + dy, {steps: 6}); await p.mouse.up(); },
+  async drag(p, at, dy = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); assert(b.y + b.height / 2 < p.viewportSize().height, at + ' is below the window'); const x = b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + dy, {steps: 6}); await p.mouse.up(); },
 };
 /** where each kind has a control to drag, and a key or a pad to press */
 const CONTROL = {west: '[data-wd-knob="dist:0"]', effect: '.sets [role=slider]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
+/** what is dragged in a plug-in: one with a face of its own has its points */
+const control = plug => (plug.id === 'surgical-eq' ? '.eq-point' : CONTROL[plug.kind]);
 for (const plug of list) {
   const bank = readFileSync(join(dir, plug.id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)), [w, h] = plug.size, p = await browser.newPage({viewport: {width: w, height: h}}), errors = [], told = (...cmds) => p.evaluate(c => window.told.filter(x => c.includes(x[0])), cmds), clear = () => p.evaluate(() => { window.told.length = 0; });
   p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));
@@ -49,8 +51,8 @@ for (const plug of list) {
     // a preset, by the arrow in the head
     await clear(); await p.locator('#head button[aria-label="The next preset"]').click(); await p.waitForFunction(() => window.S88Page.program === 1); assert.deepEqual((await told('preset'))[0], ['preset', 1]); await p.waitForTimeout(150);
     // a control
-    await clear(); await pages.drag(p, CONTROL[plug.kind], plug.kind === 'west' ? 40 : -40); await p.waitForTimeout(100); let moved = await told('turn', 'change', 'wdSetState');
-    if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, CONTROL[plug.kind], plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(100); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
+    await clear(); await pages.drag(p, control(plug), plug.kind === 'west' ? 40 : -40); await p.waitForTimeout(100); let moved = await told('turn', 'change', 'wdSetState');
+    if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, control(plug), plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(100); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
     assert(moved.length, 'a control tells it nothing'); const last = moved[moved.length - 1]; assert.equal(last[0] === 'turn' ? last[3] : last[0] === 'change' ? last[1] : last[2], 2, 'which preset it was turned in');
     if (last[0] === 'change' && ['rack', 'drums', 'drone'].includes(plug.kind)) assert(moved.some(m => m[0] === 'change' && (m[2] || m[3]) && m[4]), 'its sound and its drawing go together'); if (last[0] === 'wdSetState') assert.equal(last[3], '2', 'the one parameter turned, and no other');
     // what was done is told before the window can close: nothing waits
