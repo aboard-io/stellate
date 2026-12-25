@@ -1,34 +1,83 @@
-# TORCH BREAKS
+# TORCH BREAKS: a singer with a slow, wide-open song, and under her a drum machine that has lost its temper. The
+# beat stammers in sixteenths; the double bass and the strings stay with the voice; it goes from a whisper to
+# all of it.
 let genre = {
-  name: "TORCH BREAKS", from: "TRIP HOP", year: 1996, place: "Manchester", tempo: 82,
-  feel: {swing: 56},
+  name: "TORCH BREAKS", from: "TRIP HOP", year: 1996, place: "Manchester", tempo: [82, 92],
+  feel: {swing: 50, loose: false},
+  key: ["C", "A", "D"],
   harmony: {
-    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 1]], chorus: [[6, 7, 1, 3], [1, 6, 4, 5]],
-    bridge: [4, 3, 7, 1],
+    verse: [[1, 1, 6, 6], [1, 6, 4, 4]], chorus: [[6, 3, 7, 1], [1, 3, 7, 4], [4, 6, 3, 7]],
+    bridge: [4, 4, 6, 7],
+  },
+  form: {
+    sections: [{role: "verse", name: "Voice and bass", bars: 8, with: ["bass", "lead"]}, {role: "verse", name: "Beat breaks in", bars: 8, with: ["drums", "bass", "lead"]}, {role: "chorus", name: "Strings", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "texture"]}, {role: "chorus", name: "Strings", bars: 8}, {role: "verse", name: "Drums alone", bars: 4, with: ["drums", "percussion"]}, {role: "verse", name: "Only the voice", bars: 4, with: ["lead", "chords"]}, {role: "chorus", name: "Everything", bars: 16}, {role: "verse", name: "Bass and voice", bars: 4, with: ["bass", "lead"]}],
   },
   dials: {
-    slides: 10, room: 15, dropouts: none, ghosts: 20, chops: none, pocket: none, swells: 30,
-    contrast: 25, echo: none, wear: 25, bright: none,
+    melisma: 15, slides: 15, dropouts: none, chops: 40, pocket: none, swells: 45, contrast: 65,
+    echo: none, wear: none, bright: none,
   },
   drums: {
-    kick: [0, 3, 6, 9, 12],
-    snare: [4, 7, 10, 12],
-    hat: [0, 2, 4, 5, 6, 8, 10, 11, 12, 14],
+    kick: [0, 3, 6, 10],
+    snare: [4, {at: 7, chance: 60}, {at: 9, chance: 50}, 12, {at: 14, chance: 50}],
+    hat: [0, 1, 2, 4, 5, 6, 8, 10, 11, 12, 14, 15],
     open_hat: [],
-    then: [{kick: [0, 2, 10, 11], snare: [4, 9, 12, 14]}],
-    level: 1, dark: 1, reverb: 14,
+    then: [{kick: [0, 2, 10, 11], snare: [4, 9, 12, 13, 15]}, {kick: [0, 5, 6, 10], snare: [4, 7, 12]}, {kick: [0, 3, 8, 11], snare: [4, 6, 7, 12, 14]}],
+    rolls: true, kit: "Electronic kit, sampled", dark: 1, reverb: 8,
+    effect: {type: "crush", amount: 25, mix: 35},
   },
-  beat: {style: "drummer"},
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2},
+  beat: {style: "broken machine"},
+  bass: {
+    sound: "Double bass, model", player: "DOUBLE BASS", level: 4, effect: none,
+  },
   chords: {
-    sound: "Soft saw pad", player: "PAD", pan: -14, echo: 23, reverb: 43,
-    grows: {type: "FIR ECHO", low: 8, high: 22},
+    sound: "String section, sampled", player: "STRINGS", level: 1, pan: -10, echo: 0,
+    reverb: 45, moves: none,
   },
-  lead: {sound: "Lead singer, sung", level: -2, pan: 15, reverb: 48},
-  bassline: {style: "sub"},
-  comping: {style: "sampled chord"},
-  melody: {
-    style: "crooner", rests: 40, range: [-4, 7], shape: {falls: 4, arch: 1},
-    phrases: {abac: 2, aaba: 1},
+  lead: {sings: "BELT", level: 2, pan: 3, echo: 15, reverb: 35},
+  bassline: {style: "romantic"},
+  comping: {style: "film strings"},
+  melody: {style: "ballad", notes: [3, 7]},
+  percussion: {
+    sound: "Twelve-bit kit, sampled",
+    steps: {snare: [2, 7, 9, 15, 18, 23, 25, 30], hat: [0, 3, 6, 8, 11, 14, 16, 19, 22, 24, 27, 30]},
+    bars: 2, player: "BREAK", level: -8,
   },
+  texture: {
+    sound: "Tine piano, model", plays: "arpeggio", player: "TINES", level: -7,
+  },
+}
+
+let reading = {
+  defines: [
+    "A torch song over a broken, hurried beat",
+    "A large voice, with real feeling in it",
+    "Double bass and strings against the machine",
+    "Great changes of loudness",
+  ],
+  tempo: [78, 96],
+  meter: ["4/4"],
+  scale: ["minor", "penta minor"],
+  steps: {kick: [0]},
+  chords: "few",
+  has: ["double bass", "string section", "singer", "elec snare|snare", "break"],
+  lacks: ["guitar"],
+  rhythm: "The beat is written in sixteenths that trip over themselves, the speed of drum and bass counted at half; the singer keeps the slow count.",
+  melody: "Long arches that climb in the chorus.",
+  harmony: "Four minor-key chords, one to a bar, like an old ballad.",
+  instruments: "Programmed drums, double bass, strings, electric piano, one singer.",
+  form: "Voice and bass; the beat breaks in; strings open the chorus; all falls away to the voice, and then everything.",
+  production: "Dry, close, crushed drums; warm strings behind; the voice unhidden.",
+  who: "Lamb: Andy Barlow and Lou Rhodes",
+  where: "Manchester",
+  when: "From 1996",
+  from: ["trip hop", "drum and bass", "jazz", "folk singing"],
+  led_to: ["electronic singer-songwriters"],
+  hear: [
+    "Gorecki, Lamb, 1996",
+    "Cotton Wool, Lamb, 1996",
+    "Gabriel, Lamb, 2001",
+  ],
+  articles: ["Lamb (electronic band)", "Lamb (album)"],
+  sure: "fairly",
+  own: ["That the beat is counted at half speed", "The order of the sections"],
 }
