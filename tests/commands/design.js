@@ -46,7 +46,7 @@ module.exports = (H, assert) => {
         U.spl.src=top+body;
         const bad=await A.splRun(U.spl.src);
         assert(!bad.ok); assert.match(bad.error,detail);
-        assert.strictEqual(bad.line,line); assert.strictEqual(U.spl.line,line);
+        assert.strictEqual(bad.line,line);
         assert(!A.scriptPanel()); assert.strictEqual(json(M.song),song); assert.strictEqual(Doc.history.length,history);
       }
     } finally { A.closePanel(); Object.assign(U.spl,saved); }

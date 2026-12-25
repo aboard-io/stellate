@@ -1,11 +1,11 @@
-// STELLATE 88 core: PAINT's photos (docs/STELLATE88.md 43.18; os/app/paint.js says how a panel and a command are
+// STELLATE 88 core: PAINT's photos (docs/STELLATE88.md 43.18; os/app/paint.js says how commands are
 // added). A photo is brought in as the picture: cut and scaled to its 320 x 200, retouched (brightness and contrast,
 // posterised), then every pixel given one of the picture's 256 colours, with a dither or none: the picture's own
 // palette, or one made from the photo by median cut (PAINT's pictures each have a palette of their own, 256 of 4,096).
 // First the maths, pure (pixels in, new pixels out, integers wherever a pixel is decided, nothing read from the screen,
-// so node's tests load this file alone). Then the PHOTO panel's state and its commands: the photo held is the
-// session's (as the brush picked up is), the settings the screen's, and what is shown is made again from the photo at
-// each change until KEEP stores it as the frame: one undo step. Colour 0 is the key, so a photo never uses it.
+// so node's tests load this file alone). Then the commands: the photo held is the
+// session's (as the brush picked up is), with settings that can change until KEEP stores it as the frame:
+// one undo step. Colour 0 is the key, so a photo never uses it.
 // The drawing, and the file's decoding, are the screen's. Defines S88App.paint.photo
 // (and module.exports in node: the maths).
 (function (root) {
@@ -195,7 +195,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PH;
 // ======================================================================= the paint program's part (not node's)
 const A = root.S88App; if (!A || !A.paint) return;
 const C = root.S88C, PT = A.paint, vid = A.vid, Host = root.S88Host, clamp = Host.clamp;
-const PP = PT.photo = /** @type {PaintPhotoApi} */ ({ maths: PH, src: null, name: '', live: 0, decode: null });
+const PP = PT.photo = /** @type {PaintPhotoApi} */ ({ maths: PH, src: null, name: '', decode: null });
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 // ======================================================================= the settings (the screen's: U.paint.opt.PHOTO)
 PP.OWN = ['THE PICTURE\'S', 'ITS OWN'];
@@ -215,11 +215,10 @@ PP.SETTINGS = [
 const SET = /** @type {Record<string, PhotoSetting>} */ ({}); for (const q of PP.SETTINGS) SET[q.key] = q;
 const own = () => { const u = PT.ui(); if (!u.opt) u.opt = {}; return u.opt.PHOTO || (u.opt.PHOTO = {}); };
 PP.get = () => { const o = own(), out = /** @type {any} */ ({}); for (const q of PP.SETTINGS) out[q.key] = clamp(Math.round(+(o[q.key] == null ? /** @type {any} */ (PH.DEF)[q.key] : o[q.key]) || 0), q.min, q.max); return out; };
-PP.put = v => { Object.assign(own(), v); if (PP.src) PP.live = 1; };
+PP.put = v => { Object.assign(own(), v); };
 // ======================================================================= the photo held, and what it makes
-// a photo taken up (a file's, or a frame of the picture): the session's, as the brush picked up is. It is shown over
-// the canvas (live) as the settings make it, until it is kept or put away
-PP.hold = (name, img) => { PP.src = img; PP.name = String(name || 'PHOTO').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 24) || 'PHOTO'; PP.live = img ? 1 : 0; if (img) PT.ui().panel = 'PHOTO'; };
+// a photo taken up (a file's, or a frame of the picture): the session's, as the brush picked up is.
+PP.hold = (name, img) => { PP.src = img; PP.name = String(name || 'PHOTO').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 24) || 'PHOTO'; };
 // made in three steps, each kept while what it is made from is the same: the window scaled, the retouches, the colours
 /** @type {{ k: string, src: PhotoImage | null, v: Uint8ClampedArray | null }} */ let scaledWas = { k: '', src: null, v: null };
 /** @type {{ k: string, from: Uint8ClampedArray | null, v: Uint8ClampedArray | null }} */ let touchedWas = { k: '', from: null, v: null };
@@ -260,7 +259,6 @@ PP.importFile = async () => {
   PP.hold(f.name, img); Host.say(PP.name + ': ' + img.w + ' X ' + img.h + '. KEEP makes it the picture');
   return img;
 };
-PT.panel({ key: 'PHOTO', name: 'PHOTO', tip: 'A photo brought in, its colours chosen with a dither, retouched', order: 70 });
 // ======================================================================= the commands
 const has = (/** @type {CommandCtx} */ c) => !!PT.clip(c.s, PT.ui().slot);
 const can = (/** @type {CommandCtx} */ c) => has(c) || PT.room(c.s);
@@ -280,7 +278,7 @@ C.defs('vid', [
     run: (c, a) => { const q = SET[String(a.key)]; if (q) PP.put({ [q.key]: clamp(Math.round(+a.value || 0), q.min, q.max) }); } },
   { id: 'paint.photo.keep', needs: held, args: {}, label: 'KEEP THE PHOTO', short: 'KEEP', icon: 'check', tip: 'The photo as shown becomes this frame of the picture: one undo step',
     when: c => !!PP.src && can(c), whyNot: c => !PP.src ? NONE : 'The clip memory is full', gen: c => PP.src && can(c) ? {} : null,
-    run: c => { const ops = PP.keepOps(c.s); PP.live = 0; return ops; } },
+    run: c => PP.keepOps(c.s) },
   { id: 'paint.photo.drop', needs: held, args: {}, label: 'PUT THE PHOTO AWAY', short: 'CANCEL', icon: 'del', tip: 'The photo let go, the picture left as it is', writes: [],
     when: () => !!PP.src, whyNot: NONE, gen: () => PP.src ? {} : null, run: () => { PP.hold('', null); } },
 ]);

@@ -97,8 +97,6 @@ TX.why = (v = TX.get()) => !v.words.trim() ? 'Type the words first' : !PT.canTyp
 // the outline and the shadow in the background colour)
 PT.tool({ key: 'TEXT', name: 'TEXT', icon: 'shText', order: 75, kind: 'click', cursor: 'cross', tip: 'Press to put the words down, set in the TEXT panel\'s face',
   apply: (bm, pts, o) => { const p = pts[pts.length - 1], br = p && TX.brush(o.fg, o.bg); if (br) R.stamp(bm, br, p[0], p[1], 'MATTE', o.fg); } });
-PT.panel({ key: 'TEXT', name: 'TEXT', tip: 'Words in the type ROM\'s faces, outlined and shadowed', order: 20 });
-C.watchers.push((id, a) => { if (id === 'paint.tool' && a && a.key === 'TEXT') PT.ui().panel = 'TEXT'; });
 // ======================================================================= the commands
 /** @type {(id: string, key: 'size' | 'outline' | 'shadow', label: string, min: number, max: number, tip: string) => CommandSpec} */
 const num = (id, key, label, min, max, tip) => ({ id, args: { value: 'int' }, label, noIcon: 'a number', tip, writes: [], get: () => TX.get()[key], range: { min, max },

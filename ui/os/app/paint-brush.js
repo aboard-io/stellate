@@ -1,4 +1,4 @@
-// STELLATE 88 core: PAINT's brush you pick up, the colour picker and MAGNIFY (docs/STELLATE88.md 43.18), the model, the
+// STELLATE 88 core: PAINT's brush you pick up and the colour picker (docs/STELLATE88.md 43.18), the model, the
 // tools and the commands.
 // BRUSH: a box dragged over the picture is picked up as the brush (raster.js R.grab, its key the background colour, its
 // handle in the middle), then drawn with as any brush is: in MATTE its own colours, in COLOUR its shape in the colour.
@@ -6,7 +6,7 @@
 // The brush changes work on the brush picked up, each a new brush (the old one never written to): flipped either way,
 // turned a quarter, doubled, halved, all in the colour, outlined, and held by its middle or a corner. They are the
 // screen's, as the brush is: never in the song, never an undo step. PICK takes the colour under the pointer to draw
-// in. MAGNIFY shows the canvas 1, 2 or 4 times as big (U.paint.zoom), its corner zx, zy in picture pixels.
+// in.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -91,24 +91,11 @@ const boxOf = pts => {
 const pointOf = pts => { const l = Array.isArray(pts) ? pts : [], p = l[l.length - 1]; if (!Array.isArray(p)) return null; const x = Math.round(+p[0] || 0), y = Math.round(+p[1] || 0); return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null; };
 // the frame painted on now (null: the slot is empty)
 const frameNow = (/** @type {CommandCtx} */ c) => { const u = PT.ui(); return PT.frameOf(c.s, u.slot, u.frame); };
-// the magnifications, and the view's corner kept where the picture is: zx in 0..W - W/zoom, zy in 0..H - H/zoom
-PT.ZOOMS = [1, 2, 4];
-PT.zoomOf = () => { const z = PT.ui().zoom; return PT.ZOOMS.includes(z) ? z : 1; };
-// the view at magnification z with its middle on (cx, cy), in picture pixels
-PT.zoomTo = (z, cx, cy) => {
-  const u = PT.ui(), zz = PT.ZOOMS.includes(z) ? z : 1, vw = Math.round(W / zz), vh = Math.round(H / zz);
-  u.zoom = zz; u.zx = clamp(Math.round(cx - vw / 2), 0, W - vw); u.zy = clamp(Math.round(cy - vh / 2), 0, H - vh);
-};
-// the middle of the view now
-const mid = () => { const u = PT.ui(), z = PT.zoomOf(); return [(u.zx | 0) + W / z / 2, (u.zy | 0) + H / z / 2]; };
 // ======================================================================= the tools
 PT.tool({ key: 'BRUSH', name: 'BRUSH', icon: 'pickup', order: 80, kind: 'shape', band: 'box', cmd: 'paint.grab', cursor: 'cross', tip: 'Drag a box over the picture to pick that part up as your brush',
   opts: [{ key: 'frames', label: 'FRAMES', tip: 'Take this many frames starting here, up to the last frame', min: 1, def: 1, max: 64 },
     { key: 'cut', label: 'CUT OUT', tip: 'The box you pick up is left filled with the background colour', def: 0, max: 1, list: ['OFF', 'ON'] }] });
 PT.tool({ key: 'PICK', name: 'PICK', icon: 'dropper', order: 82, kind: 'click', cmd: 'paint.pick', cursor: 'cross', tip: 'Press on the picture to draw in the colour there' });
-PT.tool({ key: 'MAGNIFY', name: 'MAGNIFY', icon: 'magnifier', order: 84, kind: 'click', cmd: 'paint.magnify', cursor: 'cross', tip: 'Press to magnify twice as much about that point, and at 4X to see it all' });
-// ======================================================================= the panel
-PT.panel({ key: 'BRUSH', name: 'BRUSH', tip: 'Your brush, its changes, and how much the picture is magnified', order: 10 });
 // ======================================================================= the commands
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const mine = () => !!PT.custom;
@@ -160,17 +147,5 @@ C.defs('vid', CHANGES.concat([
     when: c => !!frameNow(c), whyNot: 'The slot is empty, so there is no colour to pick',
     gen: (c, r) => frameNow(c) ? { pts: [[rnd(r, W), rnd(r, H)]] } : null,
     run: (c, a) => { const f = frameNow(c), p = pointOf(a.pts); if (f && p) PT.ui().fg = f[p[1] * W + p[0]]; } },
-  { id: 'paint.zoom', args: { value: 'int' }, label: 'MAGNIFY', noIcon: 'a choice', on: (c, a) => PT.zoomOf() === a.value,
-    tip: (c, a) => a.value === 1 ? 'The whole picture, not magnified' : a.value === 2 ? 'The picture twice as big, about the middle of the view' : a.value === 4 ? 'The picture four times as big, about the middle of the view' : 'How much the picture is magnified',
-    get: () => PT.zoomOf(), opts: () => PT.ZOOMS.map(z => ({ label: z + 'X', value: z })), gen: (c, r) => ({ value: PT.ZOOMS[rnd(r, PT.ZOOMS.length)] }),
-    run: (c, a) => { const z = a.value | 0, m = mid(); PT.zoomTo(z >= 4 ? 4 : z >= 2 ? 2 : 1, m[0], m[1]); } },
-  { id: 'paint.magnify', args: { pts: 'list' }, label: 'MAGNIFY HERE', noIcon: 'a press on the picture', tip: 'Twice as big about the point pressed, and from 4X back to the whole picture',
-    gen: (c, r) => ({ pts: [[rnd(r, W), rnd(r, H)]] }),
-    run: (c, a) => { const p = pointOf(a.pts) || mid(), z = PT.zoomOf(); PT.zoomTo(z >= 4 ? 1 : z * 2, p[0], p[1]); } },
-  { id: 'paint.pan', args: { dx: 'int', dy: 'int' }, label: 'MOVE THE VIEW', icon: (c, a) => (a.dx | 0) < 0 ? 'left' : (a.dx | 0) > 0 ? 'right' : (a.dy | 0) < 0 ? 'up' : 'down',
-    tip: (c, a) => 'Move the magnified view ' + ((a.dx | 0) < 0 ? 'left' : (a.dx | 0) > 0 ? 'right' : (a.dy | 0) < 0 ? 'up' : 'down'),
-    when: () => PT.zoomOf() > 1, whyNot: 'At 1X the whole picture shows. Magnify it first', needs: () => PT.zoomOf() > 1 ? null : ['paint.zoom', { value: 2 }],
-    gen: (c, r) => PT.zoomOf() > 1 ? { dx: rnd(r, 81) - 40, dy: rnd(r, 51) - 25 } : null,
-    run: (c, a) => { const m = mid(); PT.zoomTo(PT.zoomOf(), m[0] + (a.dx | 0), m[1] + (a.dy | 0)); } },
 ]));
 })();

@@ -82,7 +82,7 @@ L.playBuffer = (chs, rate) => {
     const src = ctx.createBufferSource(), amp = ctx.createGain(); src.buffer = buf; amp.gain.value = 0.8; src.connect(amp); amp.connect(ctx.destination); src.start(); voice = src; return true;
   } catch (e) { return false; }
 };
-const audition = (/** @type {SampleGroup} */ g) => { const note = U.sample.last || 60, z = zoneFor(g, note); U.sample.audition = g.group; L.preview(z, note); };
+const audition = (/** @type {SampleGroup} */ g) => { const note = U.sample.last || 60, z = zoneFor(g, note); L.preview(z, note); };
 /** @param {SampleGroup | null | undefined} g @param {CommandArgs} [a] t, pad and op, where not the ones in hand @returns {Op[]} */
 function use(g, a = {}) {
   if (!g) return [];

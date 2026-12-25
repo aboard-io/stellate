@@ -342,7 +342,7 @@ A.runPanel = async src => {
   source = src;
   if (r.ok) try { current = {...readPanel(session.vars, t, p, pat, selected, inputs, order, session.origins),section,only,target}; }
   catch (e) { r.ok = false; r.error = String(/** @type {Error} */ (e).message); r.line=/** @type {{line?:number}} */ (e).line; }
-  U.spl.out = r.out.slice(-200); U.spl.err = r.error || ''; U.spl.line = r.line || 0; U.spl.ran = 0;
+  U.spl.out = r.out.slice(-200); U.spl.err = r.error || ''; U.spl.ran = 0;
   return r;
 };
 
@@ -461,7 +461,7 @@ C.defs('global', [
         if (idxs.every(i => i != null)) C.exec('sel.set', { idxs });
         else window.S88Host.say('The notes changed. Select the phrase again.');
       }
-      U.spl.src = panel.src; U.spl.name = 'SUB'; U.spl.out = []; U.spl.err = ''; U.spl.line = U.spl.ran = 0;
+      U.spl.src = panel.src; U.spl.name = 'SUB'; U.spl.out = []; U.spl.err = ''; U.spl.ran = 0;
       C.exec('design.tool', { value: A.DESIGN_TOOLS.findIndex(t => t.name === 'SCRIPT') });
       C.exec('go.design', {});
     } },

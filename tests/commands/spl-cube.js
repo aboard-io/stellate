@@ -179,7 +179,7 @@ module.exports = (H, assert) => {
       await line('drive(c, path(["glass", "1/4", "hum", "1/4"]))'); assert(!said().length && Doc.history.length === h + 1 && M.song.tracks[2].patch.ops[0].drive === 1, 'drive at the console: ' + said().join('|'));
       V.undo(); H.frames(1); assert.strictEqual(JSON.stringify(M.song.tracks[2].patch), before, 'one undo takes the statement back, path and drive');
       await line('lesson stop');
-    } finally { C.exec('transport.stop', {}); A.consoleReset(); U.console.cur = null; U.console.links = null; U.console.prefill = ''; A.setSong(start); H.frames(1); }
+    } finally { C.exec('transport.stop', {}); A.consoleReset(); U.console.cur = null; U.console.links = null; A.setSong(start); H.frames(1); }
   };
   return T;
 };

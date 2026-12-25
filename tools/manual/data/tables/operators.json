@@ -260,7 +260,6 @@
    },
    "see": [
     "fm.import",
-    "fm.op",
     "operators:FM4",
     "sound"
    ]
@@ -274,7 +273,6 @@
    },
    "see": [
     "fm.import",
-    "fm.op",
     "operators:FM6",
     "sound"
    ]

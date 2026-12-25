@@ -52,7 +52,7 @@ interface S88DveApi {
 declare var S88Dve: S88DveApi;
 
 /** PAINT's screen state (U.paint) */
-interface PaintUi { focus?: boolean; onion?: boolean; stencil?: number[]; slot: number; frame: number; tool: string; fg: number; bg: number; brush: number; mode: number; opt: Record<string, Record<string, any>>; zoom: number; zx: number; zy: number; guides: number; key: number; panel: string }
+interface PaintUi { stencil?: number[]; slot: number; frame: number; tool: string; fg: number; bg: number; brush: number; mode: number; opt: Record<string, Record<string, any>> }
 /** what a tool is given */
 interface PaintTrail { x?: number; y?: number; travel: number; stamps: number }
 interface PaintCtx { trail?: PaintTrail; sequence?: RasterBrush[]; fg: number; bg: number; brush: RasterBrush; mode: RasterMode; R: S88RasterApi; DV: S88DveApi; pal: number[]; opt: Record<string, any>; W: number; H: number; frame: number }
@@ -70,8 +70,6 @@ interface PaintTool {
 }
 /** a tool's setting */
 interface PaintOpt { key: string; label: string; tip: string; def: number; max: number; min?: number; list?: string[] }
-/** a panel of the right side (its drawing is the screen's) */
-interface PaintPanelSpec { key: string; name: string; tip: string; order?: number }
 /** window.S88App.paint */
 interface PaintApi {
   W: number; H: number; FRAME_BYTES: number;
@@ -101,7 +99,5 @@ interface PaintApi {
   ctx(s: Song, a?: CommandArgs): PaintCtx;
   protect(base: Uint8Array | null, pixels: Uint8Array): void;
   strokeOn(s: Song, a: CommandArgs): Uint8Array | null;
-  panels: PaintPanelSpec[];
-  panel(p: PaintPanelSpec): PaintPanelSpec;
   [k: string]: any;
 }

@@ -15,7 +15,6 @@ Table: Commands on this page
 | [`words.edit`](#words-edit) | Opens a field above one note for its word. |
 | [`words.flow`](#words-flow) | Writes a lyric over every pattern of the track, in the order the song plays them, one syllable for each note. |
 | [`words.open`](#words-open) | Opens a field for the words of the whole pattern, or of the selected notes. |
-| [`words.pick`](#words-pick) | Shows how the word of a note is sung, sound by sound. |
 | [`words.pron`](#words-pron) | Sets how a word is pronounced everywhere in the song. |
 | [`words.set`](#words-set) | Writes syllables onto notes, one for each note. |
 | [`words.unpron`](#words-unpron) | Removes a pronunciation that `words.pron` set. |
@@ -98,31 +97,6 @@ The song does not change.
 
 See also: [`words.set`](cmd-words.md#words-set), [`words.edit`](cmd-words.md#words-edit).
 
-## words.pick
-
-```text
-words.pick i=WHOLE
-```
-
-Shows how the word of a note is sung, sound by sound.
-
-Table: Arguments of words.pick
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. -1 puts the picture away. |
-
-```spl alone
-track.select t=6
-note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
-words.set idxs=[0, 1] syl=[{w: "hel-"}, {w: "lo"}]
-words.pick i=0
-```
-
-The song does not change.
-
-See also: [`words.pron`](cmd-words.md#words-pron), [`words.edit`](cmd-words.md#words-edit).
-
 ## words.pron
 
 ```text
@@ -146,7 +120,7 @@ words.pron word="live" value="L AY1 V"
 song.pron: added {"live":"L AY1 V"}
 ```
 
-See also: [`words.unpron`](cmd-words.md#words-unpron), [`words.pick`](cmd-words.md#words-pick).
+See also: [`words.unpron`](cmd-words.md#words-unpron).
 
 ## words.set
 

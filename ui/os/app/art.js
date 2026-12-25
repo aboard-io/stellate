@@ -12,9 +12,6 @@ const P64 = window.S88PNG;
 const vid = A.vid, PT = A.paint, clamp = Host.clamp;
 const ART = A.art = /** @type {ArtApi} */ ({});
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-// what LIBRARY shows (vid.ui().libKind)
-ART.KINDS = ['FILMS', 'PHOTOS'];
-ART.kind = () => clamp(vid.ui().libKind | 0, 0, ART.KINDS.length - 1);
 // its number on the disk's catalogue card
 const catNo = (/** @type {string} */ pre, /** @type {number} */ k) => pre + '-' + String(k + 1).padStart(3, '0');
 // ======================================================================= the photos
@@ -96,11 +93,6 @@ const NO_ROOM = 'The clip memory is full. Empty a slot first';
 const go = (/** @type {string} */ name) => { vid.ui().view = vid.VIEWS.indexOf(name); };
 const toPaint = () => go('PAINT');
 C.defs('vid', [
-  { id: 'vid.libKind', args: { value: 'int' }, label: 'LIBRARY', noIcon: 'a choice', tip: 'Show films or photos', get: () => ART.kind(), opts: () => ART.KINDS.slice(),
-    on: (c, a) => ART.kind() === (a.value | 0), gen: (c, r) => ({ value: rnd(r, ART.KINDS.length) }), run: (c, a) => { vid.ui().libKind = clamp(a.value | 0, 0, ART.KINDS.length - 1); } },
-  { id: 'vid.libOpen', args: { value: 'int' }, label: (c, a) => (a.value | 0) === 1 ? 'STOCK PHOTOS' : 'THE LIBRARY', icon: 'open',
-    tip: (c, a) => (a.value | 0) === 1 ? 'The photo disk on LIBRARY: a stock photo to put in a slot or retouch' : 'The film library',
-    gen: (c, r) => ({ value: rnd(r, ART.KINDS.length) }), run: (c, a) => { vid.ui().libKind = clamp(a.value | 0, 0, ART.KINDS.length - 1); go('LIBRARY'); } },
   // the photos
   { id: 'vid.photoCat', args: { value: 'int' }, label: 'CATEGORY', noIcon: 'a choice', tip: 'Which of the photo disk\'s drawers is shown', get: () => ART.photoCat(), opts: () => ART.photoCats().slice(),
     on: (c, a) => ART.photoCat() === (a.value | 0), gen: (c, r) => { const n = ART.photoCats().length; return n ? { value: rnd(r, n) } : null; },

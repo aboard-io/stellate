@@ -15,14 +15,8 @@ const MO = window.S88Motion, SO = window.S88Solid, LIB = window.S88SolidLib, vid
 const MA = A.motion = /** @type {MotionApp} */ ({});
 MA.core = MO; MA.solid = SO; MA.lib = LIB;
 // ======================================================================= the screen's state (not the song's)
-// scene: the scene shown (0..3); sel: its shape picked; at: the timeline's cursor, in sixteenths; tool: what a drag
-// on the stage does (MOVE the shape: a key; PATH: its path drawn; DRAW: a polygon's corners, a lathe's profile);
-// tab: what the panel's foot shows, the SCENE or the SHAPE, or CHANNEL: a channel of the chip moved whole (its place,
-// size and turn; the channel is VID's picked one, vid.ui().sel). MOTION is where anything on the picture moves: a
-// shape in a scene by its keys, a whole channel by CHANNEL (its controls once on the channel's card and its page).
-// SOLID's LIBRARY: lib (open, where the stage is), folder (its place in LIB.FOLDERS), q (the words found: every
-// folder), top (the first row of the items shown)
-const SHAPE = { scene: 0, sel: 0, at: 0, tool: 'MOVE', tab: 'SCENE', lib: 0, folder: 0, q: '', top: 0 };
+// scene: the scene shown (0..3); sel: its shape picked; at: the timeline's cursor, in sixteenths
+const SHAPE = { scene: 0, sel: 0, at: 0 };
 St.SHAPE.motion = SHAPE;
 if (!U.motion) U.motion = Object.assign({}, SHAPE);
 // Each draft owns a cursor. Only the synchronous command call sees it.
@@ -106,7 +100,6 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
   } catch (e) { result.ok=false; result.error=/** @type {Error} */ (e).message; result.line=/** @type {{line?:number}} */ (e).line; }
   return {result,song:ctx.s,colours,widgets:result.ok ? widgets : [],selection};
 };
-MA.TOOLS = [['MOVE', 'MOVE', 'A drag moves the shape: a key where the cursor is'], ['PATH', 'PATH', 'A drag draws the path the shape goes along'], ['DRAW', 'DRAW', 'A drag draws a POLY\'s corners, or a LATHE\'s profile']];
 // ======================================================================= the song's scenes
 MA.scenes = s => vid.of(s).motion || [];
 MA.scene = (s, k) => MA.scenes(s)[k == null ? MA.ui().scene | 0 : k] || null;
@@ -144,8 +137,6 @@ MA.sceneNames = s => Array.from({length:sceneCount(s)},(_,k)=>{
   const sc=MA.scene(s,k), name=sc ? MA.sceneTitle(sc) : 'EMPTY';
   return name==='SCENE '+(k+1) ? name : (k+1)+'  '+name;
 });
-// the panel's foot now: SHAPE only with a shape picked; CHANNEL with or without a scene
-MA.tabNow = s => { const t = MA.ui().tab; return t === 'CHANNEL' ? 'CHANNEL' : t === 'SHAPE' && MA.shape(s) ? 'SHAPE' : 'SCENE'; };
 // a channel away from the middle, its own size or facing you
 MA.moved = (s, i) => ['x', 'y', 'rotX', 'rotY', 'rotZ'].some(k => (vid.get(s, i, k) | 0) !== 0) || (vid.get(s, i, 'zoom') | 0) !== 256 || (vid.get(s, i, 'eye') | 0) !== 256;
 MA.shape = s => { const sc = MA.scene(s); return sc ? sc.shapes[clamp(MA.ui().sel | 0, 0, Math.max(0, sc.shapes.length - 1))] || null : null; };
@@ -573,16 +564,7 @@ C.defs('vid', [
     tip: (c, a) => a.item ? 'Add ' + itemName(a).toLowerCase() + (LIB.get(a.item) ? ', from ' + LIB.get(a.item).folder.toLowerCase() : '') : 'Add ' + (ADD_TIPS[String(a.kind)] || 'a solid to the stage'),
     when: (c, a) => room(c, String(a.kind || '').toUpperCase() === 'CHART' && a.item == null ? piecesOf(made('CHART', a), undefined) : 1) && (a.item != null ? !!solidOf(a) : a.kind == null || (SOLID.includes(String(a.kind).toUpperCase()) && String(a.kind).toUpperCase() !== 'MODEL')), whyNot: c => !has(c) ? NO_SCENE : NO_ROOM,
     gen: (c, r) => { if (!room(c)) return null; const ks = SOLID.filter(k => k !== 'MODEL' && (k !== 'CHART' || room(c, SO.CHART_MAX + 1))); return r() < 0.5 ? { kind: ks[rnd(r, ks.length)] } : { item: LIB.items()[rnd(r, LIB.items().length)].id }; },
-    run: (c, a) => { const sh = solidOf(a); if (!sh) return []; const u = MA.ui(); return edit(c.s, sc => { sc.shapes.push(sh); u.sel = sc.shapes.length - 1; u.lib = 0; }); } },
-  // the LIBRARY (43.34): its folders, the words found, a model of one's own brought in
-  { id: 'solid.lib', needs: needScene, args: { on: 'int?' }, label: 'LIBRARY', icon: 'folder', tip: 'Browse hundreds of 3D models. Click again to go back', when: has, whyNot: NO_SCENE,
-    on: () => !!MA.ui().lib, gen: c => has(c) ? {} : null, run: (c, a) => { const u = MA.ui(); u.lib = a.on != null ? (a.on ? 1 : 0) : u.lib ? 0 : 1; } },
-  { id: 'solid.folder', needs: needScene, args: { value: 'int' }, label: 'FOLDER', noIcon: 'a choice', tip: (c, a) => a.value != null && LIB.FOLDERS[a.value | 0] ? 'The library\'s ' + LIB.FOLDERS[a.value | 0].toLowerCase() : 'Which of the library\'s folders is shown',
-    when: has, whyNot: NO_SCENE, on: (c, a) => { const u = MA.ui(); return !u.q && (u.folder | 0) === (a.value | 0); }, get: () => MA.ui().folder | 0, opts: () => LIB.FOLDERS.slice(), range: { min: 0, max: LIB.FOLDERS.length - 1 },
-    gen: (c, r) => has(c) ? { value: rnd(r, LIB.FOLDERS.length) } : null, run: (c, a) => { const u = MA.ui(); u.folder = clamp(a.value | 0, 0, LIB.FOLDERS.length - 1); u.q = ''; u.top = 0; u.lib = 1; } },
-  { id: 'solid.find', needs: needScene, args: { value: 'str' }, label: 'FIND', noIcon: 'text', tip: 'Search every folder by name', when: has, whyNot: NO_SCENE,
-    get: () => MA.ui().q || '', gen: (c, r) => has(c) ? { value: ['STAR', 'CAR', 'TREE', 'KNOT', 'CHAIR', ''][rnd(r, 6)] } : null,
-    run: (c, a) => { const u = MA.ui(); u.q = String(a.value == null ? '' : a.value).toUpperCase().slice(0, 16); u.top = 0; u.lib = 1; } },
+    run: (c, a) => { const sh = solidOf(a); if (!sh) return []; const u = MA.ui(); return edit(c.s, sc => { sc.shapes.push(sh); u.sel = sc.shapes.length - 1; }); } },
   { id: 'solid.import', args: {}, label: 'IMPORT A MODEL', short: 'IMPORT', icon: 'import', tip: 'Import an OBJ or STL model (simplified to fit the chip)', writes: [], gen: () => ({}),
     run: () => { MA.importFile(); } },
   { id: 'motion.pick', needs: needShape, args: { value: 'int' }, label: 'SHAPE', noIcon: 'a choice', tip: 'The selected shape', when: picked, whyNot: NO_SHAPE, on: (c, a) => MA.sel((c || C.ctx()).s) === (a.value | 0),
@@ -635,15 +617,9 @@ C.defs('vid', [
     tip: 'A POLY\'s corners about its middle, or a LATHE\'s profile. None: its own', when: c => { const sh = MA.shape(c.s); return !!sh && (sh.kind === 'POLY' || sh.kind === 'LATHE'); }, whyNot: 'Pick a POLY shape or a LATHE solid first',
     gen: (c, r) => { const sh = MA.shape(c.s); return sh && (sh.kind === 'POLY' || sh.kind === 'LATHE') ? { pts: [[0, -40], [10 + rnd(r, 40), -20], [5 + rnd(r, 30), 10], [10 + rnd(r, 40), 30], [0, 40]] } : null; },
     run: (c, a) => editShape(c.s, sh => { const l = MA.thin(a.pts, sh.kind === 'LATHE' ? 16 : MO.MAX_PTS); sh.pts = l.length >= (sh.kind === 'LATHE' ? 2 : 3) ? l : []; }) },
-  { id: 'motion.tool', args: { key: 'str' }, label: (c, a) => { const t = MA.TOOLS.find(q => q[0] === a.key); return t ? t[1] : 'A TOOL'; }, icon: (c, a) => a.key === 'MOVE' ? 'bullseye' : a.key === 'PATH' ? 'shCurve' : 'pencil', tip: (c, a) => { const t = MA.TOOLS.find(q => q[0] === a.key); return t ? t[2] : 'What a drag on the stage does'; },
-    on: (c, a) => MA.ui().tool === a.key, when: (c, a) => MA.TOOLS.some(q => q[0] === a.key), gen: (c, r) => ({ key: MA.TOOLS[rnd(r, MA.TOOLS.length)][0] }), run: (c, a) => { MA.ui().tool = String(a.key); } },
-  { id: 'motion.tab', args: { key: 'str' }, label: (c, a) => a.key === 'SHAPE' ? 'SHAPE' : a.key === 'CHANNEL' ? 'LAYER' : 'SCENE', noIcon: 'its name',
-    tip: (c, a) => a.key === 'SHAPE' ? 'The picked shape\'s settings, and its pose at the cursor' : a.key === 'CHANNEL' ? 'Move, resize or turn the entire layer' : 'The scene: its length, where it plays, camera, lights, cost',
-    on: (c, a) => MA.tabNow((c || C.ctx()).s) === a.key, when: (c, a) => a.key === 'SCENE' || a.key === 'CHANNEL' || (a.key === 'SHAPE' && picked(c)), whyNot: NO_SHAPE, gen: (c, r) => ({ key: picked(c) && r() < 0.3 ? 'SHAPE' : r() < 0.5 ? 'CHANNEL' : 'SCENE' }),
-    run: (c, a) => { MA.ui().tab = a.key === 'SHAPE' ? 'SHAPE' : a.key === 'CHANNEL' ? 'CHANNEL' : 'SCENE'; } },
   // a channel moved whole (CHANNEL): from its card or its page, MOVE opens MOTION on it
   { id: 'motion.layer', args: { ch: 'int' }, label: 'MOVE', icon: 'right', tip: (c, a) => 'Move layer ' + ((a.ch | 0) + 1) + ': its place, size and turn, on MOTION', gen: (c, r) => ({ ch: rnd(r, 4) }),
-    run: (c, a) => { const u = vid.ui(); u.sel = clamp(a.ch | 0, 0, 3); u.view = vid.VIEWS.indexOf('MOTION'); MA.ui().tab = 'CHANNEL'; } },
+    run: (c, a) => { const u = vid.ui(); u.sel = clamp(a.ch | 0, 0, 3); u.view = vid.VIEWS.indexOf('MOTION'); } },
   { id: 'motion.home', args: { ch: 'int' }, label: 'RESET', icon: 'undo', tip: (c, a) => 'Channel ' + ((a.ch | 0) + 1) + ' back in the middle, its own size, facing you',
     when: (c, a) => MA.moved(c.s, a.ch | 0), whyNot: 'It is in the middle, its own size, facing you', gen: (c, r) => ({ ch: rnd(r, 4) }),
     run: (c, a) => { const i = clamp(a.ch | 0, 0, 3); let ops = /** @type {Op[]} */ ([]); for (const [k, v] of /** @type {[string, number][]} */ ([['x', 0], ['y', 0], ['zoom', 256], ['rotX', 0], ['rotY', 0], ['rotZ', 0], ['eye', 256]])) if (vid.get(c.s, i, k) !== v) ops = vid.then(c.s, ops, t => vid.ops(t, i, k, v)); return ops; } },
@@ -696,8 +672,6 @@ const LIGHT = { az: ['ANGLE', 'Light direction around the scene, in degrees (0 i
 MA.CAM = CAM; MA.LIGHT = LIGHT;
 MA.nameOf = sh => sh.kind === 'CHART' ? (SO.CHARTS.includes(sh.chart) ? sh.chart : 'PIE') + ' CHART' : sh.kind === 'TEXT' || sh.kind === 'LETTER' ? sh.kind + ' ' + String(sh.text || '').slice(0, 8) : sh.kind === 'MODEL' ? (sh.item === 'IMPORT' ? String(sh.text || 'MODEL') : (LIB.get(sh.item) || { name: 'MODEL' }).name) : sh.kind;
 // ======================================================================= the LIBRARY (solid-lib.js)
-// the items shown: the words found in every folder, or the folder's
-MA.libItems = () => { const u = MA.ui(); return u.q ? LIB.find(u.q, null) : LIB.inFolder(LIB.FOLDERS[clamp(u.folder | 0, 0, LIB.FOLDERS.length - 1)]); };
 // a model of one's own (an OBJ or an STL file: picked, or dropped on the machine, ui/os/shell/drop.js): read, thinned
 // to fit the chip (LIB.IMPORT), packed into the song, added to the scene shown (a new one, if there is none), SOLID shown
 MA.importMesh = (name, bytes) => {

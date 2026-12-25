@@ -40,7 +40,7 @@ interface MotionApp {
 interface S88SolidLibApi { [k: string]: any }
 interface Window { S88Motion: S88MotionApi; S88Solid: S88SolidApi; S88SolidLib: S88SolidLibApi }
 interface S88AppApi { motion: MotionApp }
-interface UiState { motion?: { scene: number; sel: number; at: number; tool: string; tab: string } }
+interface UiState { motion?: { scene: number; sel: number; at: number } }
 interface VidVideo { motion?: (MotionScene | null)[] }
 interface VidApi {
   /** the scene that plays into this slot (43.33): the clip under it (the slot's own, or a blank one), its scene list

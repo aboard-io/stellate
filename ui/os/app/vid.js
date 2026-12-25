@@ -173,8 +173,7 @@ vid.openScene=(ch,index,at)=>{
   if (!scene) return;
   const solid = scene.shapes.some((/** @type {MotionShape} */ shape) => A.motion.core.isSolid(shape.kind));
   C.exec('vid.sel', { ch }); C.exec('motion.scene', { value: index });
-  C.exec('motion.tab', { key: 'SCENE' }); C.exec('motion.at', { value: at });
-  if (solid) C.exec('solid.lib', { on: 0 });
+  C.exec('motion.at', { value: at });
   showEditor(solid?'SOLID':'MOTION');
 };
 // Backdrops are named chip presets. Only Place adds the finished settings
@@ -219,8 +218,7 @@ vid.newSceneMenu=()=>['PAINT','MOTION','SOLID'].map(kind=>({
     if (kind==='PAINT') C.exec('paint.new',{});
     else {
       C.exec('motion.scene',{value:A.motion.nextScene(M.song)});
-      C.exec('motion.new',{independent:1}); C.exec('motion.tab',{key:'SCENE'});
-      if (kind==='SOLID') C.exec('solid.lib',{on:0});
+      C.exec('motion.new',{independent:1});
     }
     showEditor(kind);
   }
@@ -491,8 +489,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       if (ui.scrubStopping) A.transport('STOP');
       if (a.step<0) delete ui.scrub; else ui.scrub=a.step | 0;
     } },
-  { id: 'vid.showMusic', args: {}, label: 'MUSIC', icon: 'pSong', tip: 'Show the music above the layers to line up cuts with notes.',
-    on: () => !!vid.ui().showMusic, gen: () => ({}), run: () => { const ui = vid.ui(); ui.showMusic = !ui.showMusic; } },
   { id: 'vid.sel', args: { ch: 'int' }, label: 'SELECT LAYER', noIcon: 'its strip', tip: (c, a) => 'Show the layer settings' + nth(a), on: (c, a) => vid.ui().sel === (a.ch | 0), gen: chGen, run: (c, a) => { vid.ui().sel = Host.clamp(a.ch | 0, 0, 3); } },
   { id:'vid.clipLength',label:'CLIP LENGTH',noIcon:'a number',args:{k:'int',value:'int'},
     tip:'Length in bars, up to the next cut or wipe, or open to play on',
@@ -571,7 +567,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
     run:(c,a)=>{
       const ui=vid.ui(), q=vid.cues(c.s)[a.k], bar=q?.bar??0;
       ui.view=vid.VIEWS.indexOf('TIMELINE'); ui.cue=a.k; ui.sel=a.ch;
-      ui.timelineStart=Math.max(0,bar-Math.floor((ui.timeBars || ui.scoreBars || 8)/2));
       const offset=q && (q.join || q.do==='WIPE IN') ? Math.min(15,q.beats*2) : 0;
       C.exec('vid.scrub',{step:bar*16+offset});
     } },
@@ -659,19 +654,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       vid.ui().sel=a.ch; vid.ui().cue=-1;
       return vid.setOps(c.s,['channels',a.ch],ch);
     } },
-  { id:'vid.timeZoom',args:{bars:'int',k:'int?'},label:'BARS IN VIEW',icon:'pVid',
-    tip:'Zoom around the selected cue or preview. Fit shows the whole sequence.',
-    when:(c,a)=>[0,8,16,32,64].includes(a.bars) && (a.k==null || !!vid.clipLength(c.s,a.k)), whyNot:()=> 'Choose Fit, 8, 16, 32 or 64 bars',
-    gen:()=>({bars:16}), run:(c,a)=>{
-      const ui=vid.ui(), clip=a.k==null ? null : vid.clipLength(c.s,a.k);
-      const bar=clip ? vid.cues(c.s)[a.k].bar+Math.min(clip.bars/2,a.bars/2-1)
-        : ui.scrub!=null ? ui.scrub/16 : vid.cues(c.s)[ui.cue]?.bar ?? ui.timelineStart ?? 0;
-      ui.timeBars=a.bars;
-      ui.timelineStart=a.bars ? Math.max(0,Math.floor(bar-a.bars/2)) : 0;
-    } },
-  { id:'vid.timeMenu',screen: 'It opens a list on the page', args:{open:'fn?'},label:'ZOOM',icon:'caret',tip:'Choose how many bars to show',gen:()=>({}),run:(c,a)=>a.open?.() },
-  { id:'vid.scenes',screen: 'It opens a list on the page', args:{open:'fn?'},label:'SCENES',icon:'filmMotion',tip:'Open a picture or start a new scene',gen:()=>({}),run:(c,a)=>a.open?.() },
-  { id:'vid.more',screen: 'It opens a list on the page', args:{open:'fn?'},label:'MORE',icon:'caret',tip:'Clip storage, cue list, generator settings and broadcast tools',gen:()=>({}),run:(c,a)=>a.open?.() },
   { id: 'vid.view', args: { value: 'int' }, label: 'VID VIEW', noIcon: 'a choice', tip: (c, a) => a.value != null ? 'Show ' + vid.viewLabel(vid.VIEWS[Host.clamp(a.value | 0, 0, NV - 1)]) : 'Choose a video view',
     get: () => vid.ui().view | 0, gen: (c, r) => ({ value: rnd(r, NV) }), run: (c, a) => { vid.ui().view = Host.clamp(a.value | 0, 0, NV - 1); } },
   // TYPE CARTRIDGE 1 (43.13): in or out of the card's slot (the machine's, not the song's)
@@ -680,13 +662,8 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   // FACES DISK 1 (43.32): in or out of the card's drive (the machine's, as the cartridge is)
   { id: 'vid.disk', args: {}, label: 'FACES DISK', icon: 'save', tip: 'Eight pixel faces for WORDS, on a disk. Out, they are drawn as SANS',
     on: () => vid.diskIn(), gen: () => ({}), run: () => { vid.setDisk(!vid.diskIn()); window.S88Host.say(vid.DISK.name + (vid.diskIn() ? ' in' : ' out')); } },
-  // the wipe sheet: its family, its page, the cue it picks for
-  { id: 'vid.wipeFam', args: { value: 'int' }, label: 'WIPE FAMILY', noIcon: 'a choice', tip: 'Which family of wipes the sheet shows', get: () => vid.ui().fam | 0,
-    gen: (c, r) => ({ value: rnd(r, vid.wipeFamilies()) }), run: (c, a) => { const u = vid.ui(); u.fam = Host.clamp(a.value | 0, 0, vid.wipeFamilies() - 1); u.page = 0; } },
-  { id: 'vid.wipePage', args: { value: 'int' }, label: 'WIPE PAGE', noIcon: 'a choice', tip: 'A page of the family\'s wipes', get: () => vid.ui().page | 0,
-    gen: (c, r) => ({ value: rnd(r, 4) }), run: (c, a) => { vid.ui().page = Host.clamp(a.value | 0, 0, 99); } },
   { id: 'vid.wipeSheet', args: { k: 'int' }, label: 'PICK A WIPE', noIcon: 'its name', tip: (c, a) => 'Pick cue ' + ((a.k | 0) + 1) + '\'s wipe from the sheet', gen: cueGen(() => ({})),
-    run: (c, a) => { const u = vid.ui(), q = vid.cues(c.s)[a.k | 0]; u.cue = a.k | 0; u.view = 4; if (q) { u.fam = vid.wipeFamily(q.wipe | 0); u.page = -1; } } },
+    run: (c, a) => { const u = vid.ui(); u.cue = a.k | 0; u.view = 4; } },
   // the master
   // PULSE (it was STROBE, a white flash: Paul found it dangerous): a soft swell, at most 3 a second
   { id: 'vid.pulse', args: { value: 'int' }, label: 'PULSE', noIcon: 'a choice', tip: 'A soft swell of light on the beat. Never a flash, at most 3 a second', get: c => vid.master(c.s).pulse | 0,
@@ -696,10 +673,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   // ANTIALIAS (43.36): the chip smooths the picture's edges (CHIP LOAD: half a cycle a pixel LOW, one HIGH)
   { id: 'vid.aa', args: { value: 'int' }, label: 'ANTIALIAS', noIcon: 'a choice', tip: 'Smooths the picture\'s jagged edges. HIGH smooths more and costs more chip', get: c => Math.max(0, vid.AAS.indexOf(vid.master(c.s).aa)),
     gen: (c, r) => ({ value: rnd(r, vid.AAS.length) }), run: (c, a) => vid.masterOps(c.s, 'aa', vid.AAS[Host.clamp(a.value | 0, 0, vid.AAS.length - 1)]) },
-  // FULL SCREEN: the picture alone, as big as it goes in whole pixels; the transport still on its keys
-  { id: 'vid.full', args: {}, label: 'FULL SCREEN', icon: 'full', keys: ['f'], shadows: ['keys.note'], tip: 'The picture alone, filling the screen. Escape leaves', on: () => !!vid.ui().full, gen: () => null, // (the walk leaves it: the screen it leaves is the picture alone)
-    run: () => { const u = /** @type {VidUi & { fullAt?: number }} */ (vid.ui()); u.full = u.full ? 0 : 1; u.fullAt = Host.now(); } },
-  { id: 'vid.fullOff', args: {}, shadows: ['aud.stop'], label: 'LEAVE FULL SCREEN', icon: 'left', keys: ['esc'], tip: 'Back to the VID page', when: () => !!vid.ui().full, gen: () => ({}), run: () => { vid.ui().full = 0; } },
   // the source's page: its own settings, its presets, RANDOM
   { id: 'vid.knob', args: { ch: 'int', j: 'int', value: 'num' }, label: 'GENERATOR SETTING', noIcon: 'a number', tip: (c, a) => { const d = vid.knobList(c.s, a.ch | 0)[a.j | 0]; return (d && d.tip ? d.tip : 'A setting of the source') + nth(a); },
     when: (c, a) => { const d = vid.knobList(c.s, a.ch | 0)[a.j | 0]; return !!d && !d.unused; }, get: (c, a) => vid.knobs(c.s, a.ch | 0)[a.j | 0],
@@ -826,14 +799,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       Host.say(f === 'OFF' ? 'Social crop guide off' : 'Social frame: ' + (f === '16:9' ? '16:9 YouTube' : f === '9:16' ? '9:16 Reels / Shorts' : '1:1 Square'));
       if (f === '16:9' && !vid.of(c.s).wide) C.exec('vid.wide', { value: 1 });
       return [];
-    } },
-  { id: 'vid.titleCard', args: {}, label: 'TITLE CARD', icon: 'vidType',
-    tip: 'Overlay song title, key, and BPM inside the social video frame',
-    when: () => true, on: () => !!(/** @type {any} */ (vid.ui()).titleCard), gen: () => ({}),
-    run: () => {
-      const ui = /** @type {any} */ (vid.ui());
-      ui.titleCard = ui.titleCard ? 0 : 1;
-      Host.say(ui.titleCard ? 'Video title card overlay on' : 'Video title card overlay off');
     } },
 ])));
 A.vidParts = { vid, barField, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL };

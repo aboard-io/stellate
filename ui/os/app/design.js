@@ -933,18 +933,16 @@ async function reviseEffect(src, i, original, only) {
 }
 // A draft belongs to the program being edited. A bank address can point at
 // another program after deletion, undo or opening a different song.
-/** @type {WeakMap<MicroProg, {text:string|null, terr:string, tline:number}>} */
+/** @type {WeakMap<MicroProg, string>} */
 const drafts = new WeakMap();
 /** @type {MicroProg | null} */
 let editing = null;
 A.designBuffer = p => {
   const d = U.design;
   if (editing !== p) {
-    if (editing && (d.text != null || d.terr)) drafts.set(editing, {text:d.text, terr:d.terr, tline:d.tline});
+    if (editing && d.text != null) drafts.set(editing, d.text);
     const saved = p && drafts.get(p);
-    d.text = saved?.text ?? null;
-    d.terr = saved?.terr || '';
-    d.tline = saved?.tline || 0;
+    d.text = saved ?? null;
     if (p) drafts.delete(p);
     editing = p;
   }
@@ -952,7 +950,7 @@ A.designBuffer = p => {
 };
 const hasDraft = (/** @type {CommandCtx} */ c) => {
   const p = A.designProg(c.s);
-  return !!p && (p === editing ? U.design.text : drafts.get(p)?.text) != null;
+  return !!p && (p === editing ? U.design.text : drafts.get(p)) != null;
 };
 /** the design open made again from its text, in its place (its name kept, what plays it still playing it): the script
  * run, the design it makes put where this one is, one undo step; a script that fails or makes no design changes nothing
@@ -996,7 +994,7 @@ C.defs('global', [
     run: (c, a) => editGraph(c, g => { g.look = String(a.value).toUpperCase(); }) },
   // the text edited (SPL view): kept as typed until APPLY makes the design from it
   { id: 'design.textDraft', args: { value: 'str' }, label: 'SPL', noIcon: 'typed', tip: 'The design as SPL', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
-    run: (c, a) => { A.designBuffer(A.designProg(c.s)); U.design.text = String(a.value).slice(0, 20000); U.design.terr = ''; U.design.tline = 0; } },
+    run: (c, a) => { A.designBuffer(A.designProg(c.s)); U.design.text = String(a.value).slice(0, 20000); } },
   { id: 'design.text', args: { value: 'str?', only: 'bool?' }, label: 'APPLY', icon: 'check', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Make the design from the text',
     gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: async (c, a) => {
@@ -1004,17 +1002,16 @@ C.defs('global', [
       const src = a.value != null ? String(a.value) : d.text ?? A.designText(program);
       const before = d.text, r = await A.designFromText(src,!!a.only);
       if (editing === program && d.text === before) {
-        d.terr = r.error; d.tline = r.line;
         d.text = r.ok ? null : src;
-      } else if (r.ok && program && drafts.get(program)?.text === before) drafts.delete(program);
+      } else if (r.ok && program && drafts.get(program) === before) drafts.delete(program);
       Host.say(r.ok ? 'Applied' : (r.line ? 'LINE ' + r.line + ': ' : '') + r.error);
       return null;
     } },
   { id: 'design.textRevert', args: {}, label: 'REVERT', icon: 'undo', when: hasDraft, needs: c => hasDraft(c) || !okText(c) ? null : ['design.textDraft', { value: A.designText(A.designProg(c.s)) }], whyNot: () => 'Nothing changed', tip: 'Back to the design', gen: () => ({}),
-    run: c => { const d = A.designBuffer(A.designProg(c.s)); d.text = null; d.terr = ''; d.tline = 0; } },
+    run: c => { const d = A.designBuffer(A.designProg(c.s)); d.text = null; } },
   // the patch as the SPL that makes it, put in SCRIPT to read, keep or change
   { id: 'design.script', args: {}, label: 'TO SCRIPT', icon: 'shText', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Open in SCRIPT',
-    gen: () => ({}), run: c => { const p = A.designProg(c.s); U.spl.src = A.designText(p).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.out = []; U.spl.name = ''; U.design.tool = TOOLS.findIndex(t => t.name === 'SCRIPT'); Host.say((p ? p.name : 'The patch') + ' in SCRIPT'); } },
+    gen: () => ({}), run: c => { const p = A.designProg(c.s); U.spl.src = A.designText(p).slice(0, 20000); U.spl.err = ''; U.spl.out = []; U.spl.name = ''; U.design.tool = TOOLS.findIndex(t => t.name === 'SCRIPT'); Host.say((p ? p.name : 'The patch') + ' in SCRIPT'); } },
 ]);
 function D_(/** @type {{ about: string }} */ t) { const s = t.about.toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
 

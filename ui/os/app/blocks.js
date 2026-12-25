@@ -10,11 +10,6 @@ const A = window.S88App;
 const B = A.channel = /** @type {BlocksChannel} */ ({}); // (filled in below)
 // ======================================================================= the boxes
 B.MAX = 24;
-// the tiles a page (three a row, two rows); the tile that adds a box is one more, so 6, 12 and 18 boxes leave it a page
-// of its own, which no box's tile can show: the page is the screen's (ui.boxPg; -1: the page of the box picked)
-B.PER = 6;
-B.pages = () => { const n = B.boxes().length; return Math.max(1, Math.ceil((n < B.MAX ? n + 1 : n) / B.PER)); };
-B.page = () => { const u = vid.ui(), pg = u.boxPg == null ? -1 : u.boxPg | 0; return Host.clamp(pg >= 0 ? pg : Math.floor(Host.clamp(u.box | 0, 0, Math.max(0, B.boxes().length - 1)) / B.PER), 0, B.pages() - 1); };
 B.KINDS = ['CARD', 'CLOCK', 'WEATHER', 'NONE', 'AD'];
 B.BACKS = ['PLASMA', 'BARS', 'CYCLE', 'TUNNEL', 'STARS', 'NOISE', 'CUBE', 'GRID', 'SWOOP', 'GLOBE', 'FLARE', 'LASER'];
 B.SECS = [2, 600];
@@ -251,18 +246,15 @@ B.musics = () => ['YOUR SONG'].concat(M.song.scenes.map((sc, i) => 'SCENE ' + (i
 // the boxes' commands
 /** @type {CommandSpec[]} */
 const BOX_DEFS = [
-  { id: 'vid.boxPick', args: { n: 'int' }, label: 'AN ITEM', noIcon: 'its tile', tip: (c, a) => 'Open item ' + ((a.n | 0) + 1), on: (c, a) => (vid.ui().box | 0) === (a.n | 0), gen: boxGen(), run: (c, a) => { vid.ui().box = Host.clamp(a.n | 0, 0, B.boxes().length - 1); vid.ui().boxPg = -1; } },
-  { id: 'vid.boxPage', needs: () => (B.pages() > 1 ? null : ['vid.boxAdd', {}]), args: { value: 'int' }, label: 'PAGE OF ITEMS', noIcon: 'its number', tip: (c, a) => a.value != null ? 'Page ' + ((a.value | 0) + 1) + ' of the items' : 'A page of the items',
-    get: () => B.page(), when: () => B.pages() > 1, gen: (c, r) => B.pages() > 1 ? { value: rnd(r, B.pages()) } : null, run: (c, a) => { vid.ui().boxPg = Host.clamp(a.value | 0, 0, B.pages() - 1); } },
   { id: 'vid.boxAdd', args: {}, label: 'ADD AN ITEM', icon: 'plus', tip: 'A new item at the end: a picture, words and music', when: () => B.boxes().length < B.MAX, gen: () => ({}),
-    run: () => { const l = B.boxes(), last = l[l.length - 1], n = l.length; l.push(box({ bg: B.BACKS[n % B.BACKS.length], seed: 1 + n * 7, text: '', music: last ? last.music : 'YOUR SONG' })); save(); vid.ui().box = n; vid.ui().boxPg = -1; } },
+    run: () => { const l = B.boxes(), last = l[l.length - 1], n = l.length; l.push(box({ bg: B.BACKS[n % B.BACKS.length], seed: 1 + n * 7, text: '', music: last ? last.music : 'YOUR SONG' })); save(); } },
   { id: 'vid.boxDup', args: { n: 'int' }, label: 'DUPLICATE', icon: 'dup', tip: 'A copy of the item, after it', when: () => B.boxes().length < B.MAX, gen: boxGen(),
-    run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n]) return; l.splice(n + 1, 0, box(JSON.parse(JSON.stringify(l[n])))); save(); vid.ui().box = n + 1; vid.ui().boxPg = -1; } },
+    run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n]) return; l.splice(n + 1, 0, box(JSON.parse(JSON.stringify(l[n])))); save(); } },
   { id: 'vid.boxDel', args: { n: 'int' }, label: 'DELETE ITEM', icon: 'del', tip: 'Delete the item', when: () => B.boxes().length > 1, gen: boxGen(),
-    run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n] || l.length < 2) return; l.splice(n, 1); save(); vid.ui().box = Math.min(n, l.length - 1); vid.ui().boxPg = -1; } },
+    run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n] || l.length < 2) return; l.splice(n, 1); save(); } },
   { id: 'vid.boxMove', args: { n: 'int', d: 'int' }, label: 'MOVE ITEM', noIcon: 'an arrow', tip: (c, a) => (a.d | 0) < 0 ? 'Move the item earlier' : 'Move the item later', gen: boxGen((c, r) => ({ d: r() < 0.5 ? -1 : 1 })),
     when: (c, a) => { const to = (a.n | 0) + ((a.d | 0) < 0 ? -1 : 1); return to >= 0 && to < B.boxes().length; },
-    run: (c, a) => { const l = B.boxes(), n = a.n | 0, to = n + ((a.d | 0) < 0 ? -1 : 1); if (!l[n] || to < 0 || to >= l.length) return; [l[n], l[to]] = [l[to], l[n]]; save(); vid.ui().box = to; vid.ui().boxPg = -1; } },
+    run: (c, a) => { const l = B.boxes(), n = a.n | 0, to = n + ((a.d | 0) < 0 ? -1 : 1); if (!l[n] || to < 0 || to >= l.length) return; [l[n], l[to]] = [l[to], l[n]]; save(); } },
   { id: 'vid.boxSkip', args: { n: 'int' }, label: 'SKIP', icon: 'vidSkip', tip: (c,a) => B.boxes()[a.n|0]?.skip ? 'Include this item in the loop again' : 'Skip this item without deleting it', on: (c, a) => !!(B.boxes()[a.n | 0] || {}).skip, gen: boxGen(),
     run: (c, a) => { edit(a.n | 0, b => { b.skip = b.skip ? 0 : 1; }); } },
   { id:'vid.boxBg',args:{n:'int',value:'int'},label:'SCENE',noIcon:'a choice',

@@ -437,9 +437,8 @@ vid.randomOps = (s, i, r) => {
 // the song uses the chip: it has video, or a track plays a channel
 vid.inUse = s => !!(s && (s.video || s.tracks.some(t => ((t.vid || 0) | 0) > 0)));
 // ======================================================================= the screen's state: the channel whose card shows, the view
-// (and WIPES: the wipe sheet, its family and page, the cue it picks for)
 /** @type {VidUi} */
-const VID_SHAPE = { sel: 0, view: 11, fam: 0, page: 0, cue: 0, full: 0, box: 0, boxPg: -1, clip: 0, lib: 0, libN: 0, libKind: 0, photoCat: 0, photo: 0 }; // (libKind on: os/app/art.js, 43.37)
+const VID_SHAPE = { sel: 0, view: 11, cue: 0, clip: 0, lib: 0, libN: 0, photoCat: 0, photo: 0 }; // (photos: os/app/art.js, 43.37)
 St.SHAPE.vid = VID_SHAPE;
 // (by number, as the songs and the tests keep them: SETUP was MASTER, BLOCKS was CABLE; SOURCE is the channel's page)
 const viewLabels=/** @type {Record<string,string>} */ ({
@@ -715,18 +714,6 @@ vid.cueState = (s, ch, pos) => {
 // A wipe's edge (43.10 on the screen): the cue's SOFT, BORDER (in one of eight colours) and REVERSE, while it runs
 vid.BCOLS = ['WHITE', 'BLACK', 'GOLD', 'RED', 'CYAN', 'MAGENTA', 'GREEN', 'BLUE'];
 vid.BCOL12 = [0xFFF, 0x000, 0xFC0, 0xF22, 0x0EF, 0xF0E, 0x2F4, 0x24F];
-// The two displays fit different numbers of tiles. Keep the chosen shape in view
-// when changing displays, and respect explicit page changes on either one.
-vid.wipeSlice = (list,picked,per) => {
-  const ui = vid.ui();
-  if (ui.page < 0 || (ui.wipePer && ui.wipePer !== per)) {
-    const index = list.indexOf(picked);
-    ui.page = Math.floor((index < 0 ? Math.max(0,ui.page)*(ui.wipePer || per) : index)/per);
-  }
-  ui.wipePer = per;
-  ui.page = Math.max(0,Math.min(ui.page|0,Math.ceil(list.length/per)-1));
-  return list.slice(ui.page*per,(ui.page+1)*per);
-};
 vid.wipeEdge = c => ({soft:c.soft|0, border:c.border|0, bcol:vid.BCOL12[c.bcol|0] ?? 0xFFF, rev:c.rev|0});
 vid.cueEdge = (s, ch, pos) => {
   const c = cueAt(s, ch, pos);

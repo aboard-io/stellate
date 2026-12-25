@@ -475,18 +475,6 @@ C.defs('mix', [
   { id: 'mix.smartUndo', needs: () => U.mix.smart || U.mix.busy ? null : ['mix.smart', {}], args: {}, whyNot: 'Nothing of SMART MIX to undo', label: 'UNDO SMART MIX', short: 'UNDO', icon: 'undo', when: () => !!U.mix.smart && Doc.canUndo(), tip: 'Undo every SMART MIX change', gen: () => ({}),
     run: () => { const h = Doc.history[Doc.history.length - 1]; if (h && /SMART MIX/.test(h.label || '')) A.undo(); U.mix.smart = null; } },
 ]);
-// the strips in order (section 35): each track's, a DRUMS track's pad strips after it when they are open, then the
-// GROUPs (before the master) and a + GROUP while there is room for one
-/** @param {Song} s */
-function mixCols(s) {
-  /** @type {MixCol[]} */
-  const cols = [];
-  s.tracks.forEach((tr, t) => { cols.push({ t }); if (tr.mode === 3 && U.mix.pads && U.mix.pads[t] && Array.isArray(tr.kit)) for (let p = 0; p < Math.min(M.MAX_PADS, tr.kit.length); ++p) cols.push({ t, pad: p }); });
-  (s.groups || []).forEach((g, i) => { cols.push({ g: i }); });
-  return cols;
-}
-A.mixCols = () => mixCols(M.song);
-
 // ======================================================================= the stage: a track's PLACE as a cube, its motion a path
 // (docs/HIG.md 13; PLACE, section 67) X AZIMUTH (round the head, wrapped), Y DISTANCE (in log: the ear hears 1 m to 2 m as
 // 10 m to 20 m), Z HEIGHT; each 0..127. A track's motion is a path: the pattern in front's three lanes, TRACK AZIMUTH,

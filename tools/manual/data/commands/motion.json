@@ -347,17 +347,6 @@
     "motion.set"
    ]
   },
-  "motion.tab": {
-   "about": "Chooses the panel of settings beside the stage on the motion page.",
-   "args": {
-    "key": "\"SCENE\" for the scene, \"SHAPE\" for the selected shape, or \"CHANNEL\" for the whole layer."
-   },
-   "errors": "\"SHAPE\" is refused when no shape is selected.",
-   "example": "motion.new\nmotion.add kind=\"BOX\"\nmotion.tab key=\"SHAPE\"",
-   "see": [
-    "motion.layer"
-   ]
-  },
   "motion.layer": {
    "about": "Selects a video layer and opens the motion page on it, where the layer moves, grows and turns as a whole.",
    "example": "motion.layer ch=1",

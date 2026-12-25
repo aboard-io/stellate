@@ -4,7 +4,7 @@
 // whole, by tools/spl.js, it makes the same song). `lesson` lists them, `lesson fugue` starts one. The runner runs a
 // step in the console's session, says what the step said, plays what it made (play("loop"): the scene looping;
 // play("song"): the song from its start; play("once"): the pattern once) and offers the way on as numbered links: NEXT,
-// AGAIN, BACK (the step undone), SHOW (the notes in the line to edit), LEAVE. A step is one undo step. Between steps the
+// AGAIN, BACK (the step undone), SHOW (the notes as text), LEAVE. A step is one undo step. Between steps the
 // machine is the learner's: what they change stays, and the next step builds on what is there. No drawing here: the
 // links are the console's.
 // Here too the words that choose a sound by ear: `sound` (what the track could play: the presets by kind) and `osc`
@@ -387,7 +387,7 @@ const DO = {
     L = null;
     K.out('Restored ' + M.song.name + '. Type undo to bring back the study.');
   },
-  show: () => { const l = L; if (!l) return noLesson(); K.WORDS.show(['all'], 'show all'); K.out('Edit the notes and press Return to hear your version.'); offer(); },
+  show: () => { const l = L; if (!l) return noLesson(); K.WORDS.show(['all'], 'show all'); K.out('Type = followed by your version of the notes and press Return to hear it.'); offer(); },
   stop: () => { const l = L; if (!l) return noLesson(); L = null; C.exec('transport.stop', {}); K.out('LEFT ' + l.title + ' AT STEP ' + (l.at + 1) + '. Your music stays here.'); },
 };
 K.WORDS.lesson = async (/** @type {string[]} */ ws) => {
@@ -420,7 +420,7 @@ K.WORDS.lesson = async (/** @type {string[]} */ ws) => {
   Doc.sync();
   follow = undefined;
   L = Object.assign(l, { guided, original: JSON.stringify(M.song), at: -1, marks: /** @type {(HistoryEntry | null)[]} */ ([]), promptAt: -1 }); U.console.at.length = 0; // (the lesson chooses its tracks: out of any part)
-  K.out(l.title + ': ' + l.steps.length + ' STEPS. Choose NEXT to continue or SHOW to edit the notes.');
+  K.out(l.title + ': ' + l.steps.length + ' STEPS. Choose NEXT to continue or SHOW to see the notes.');
   await runStep(0);
   if (copy) window.S88Host.say('Saved ' + copy + ' in Files');
 };

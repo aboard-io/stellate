@@ -128,7 +128,7 @@ A.fmImport = async (file, bytes) => {
   } else { Object.assign(U.files, { tab: 2, kind: 'patches', cat, q: '', feel: 'ALL', sel: -1 }); Host.go('files'); }
   if (r.voices.length > 1 || r.perfs.length || r.kept.length) { // (the bank page takes the file: its first kind's voices, what came with them)
     const kind = r.voices.length ? r.voices[0].kind : 'FM4', mine = r.voices.filter(v => v.kind === kind).slice(0, 32);
-    U.fmBank = { kind, name: cat, voices: Array.from({ length: 32 }, (_, i) => mine[i] ? mine[i].fm.slice() : F.INIT[kind].slice()), perfs: r.perfs, kept: r.kept }; U.fmSlot = 0;
+    U.fmBank = { kind, name: cat, voices: Array.from({ length: 32 }, (_, i) => mine[i] ? mine[i].fm.slice() : F.INIT[kind].slice()), perfs: r.perfs, kept: r.kept };
   }
   const t = (r.voices.length === 1 ? r.voices[0].name + ' read' : r.voices.length + ' voices read into ' + cat) + (r.perfs.length ? ', ' + r.perfs.length + (r.perfs.length === 1 ? ' performance' : ' performances') : '') + (r.errors.length ? '. ' + r.errors.length + ' not: ' + r.errors[0] : '');
   Host.say(t); return { ok: true, n: r.voices.length, text: t };
@@ -184,8 +184,6 @@ C.defs('fm', [
       def: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const o = opOf(c, a.k | 0); return o && isFm(o) ? F.INIT[o.type][a.i | 0] : 0; } },
     gen: (c, r) => { const k = fmK(c); if (k < 0) return null; const o = /** @type {Operator} */ (opOf(c, k)); // (any but the name's, and FM4's kept pitch envelope)
       let i = rnd(r, o.type === 'FM6' ? 145 : 100); if (o.type === 'FM4' && i >= 77) i += 16; return { k, i, value: rnd(r, F.MAX[o.type][i] + 1) }; } },
-  { id: 'fm.op', args: { k: 'int', op: 'int' }, label: (c, a) => 'OP ' + a.op, noIcon: 'its number', when: (c, a) => { const o = opOf(c, a.k | 0); return !!o && isFm(o) && a.op >= 1 && a.op <= (o.type === 'FM6' ? 6 : 4); }, needs: needFm,
-    on: (c, a) => (U.fmOp || 1) === a.op, tip: (c, a) => 'Show operator ' + a.op, gen: (c, r) => { const k = fmK(c); return k < 0 ? null : { k, op: 1 + rnd(r, 4) }; }, run: (c, a) => { U.fmOp = a.op; } },
   { id: 'fm.name', args: { k: 'int' }, label: 'VOICE NAME', noIcon: 'text', when: kOk, needs: needFm, tip: 'Name the voice: ten characters, as the file holds it',
     prompt: { title: 'THE VOICE\'S NAME', text: 'Ten characters:', value: c => { const k = fmK(c), o = k >= 0 ? opOf(c, k) : null; return o ? F.name(o.type, A.fmVoice(o)) : ''; }, max: 10, upper: true },
     gen: (c, r) => { const k = fmK(c); return k < 0 ? null : { k, value: 'VOICE ' + rnd(r, 99) }; },
@@ -203,12 +201,10 @@ C.defs('fm', [
   { id: 'fm.send', args: { k: 'int' }, label: 'SEND VOICE', short: 'SEND', icon: 'play', when: kOk, needs: needFm, tip: 'Send the voice out over MIDI, to a synth that reads it', gen: genK,
     run: (c, a) => { const o = /** @type {Operator} */ (opOf(c, a.k | 0)), b = F.single(o.type, A.fmVoice(o));
       return M.enableMidi().then(() => { const n = M.midiSysex(b, 0); Host.say(n ? 'Sent to ' + n + (n === 1 ? ' output' : ' outputs') : 'No MIDI output to send to'); return null; }); } },
-  // ---- the bank page: 32 slots, the slot picked (U.fmSlot); a slot heard, sent, moved, named, stored; the bank saved
-  { id: 'fm.slot', args: { i: 'int' }, label: (c, a) => { const b = A.fmBankNow(c), v = b.voices[a.i | 0]; return String((a.i | 0) + 1).padStart(2, '0') + ' ' + (v ? F.name(b.kind, v) : ''); }, noIcon: 'its name',
-    when: slotOk, on: (c, a) => (U.fmSlot | 0) === a.i, tip: 'Pick this slot of the bank', gen: genSlot, run: (c, a) => { U.fmSlot = a.i | 0; } },
+  // ---- the bank page: 32 slots; a slot heard, sent, moved, named, stored; the bank saved
   { id: 'fm.slotHear', args: { i: 'int' }, label: 'HEAR', icon: 'speaker', when: (c, a) => slotOk(c, a) && !c.drum, whyNot: 'A drum track has no sound to hear it on',
     tip: 'Put the slot\'s voice on the sound and play a note', gen: genSlot,
-    run: (c, a) => { const b = A.fmBankNow(c), n = Math.max(24, Math.min(96, 60 + (U.oct | 0) * 12)); U.fmSlot = a.i | 0;
+    run: (c, a) => { const b = A.fmBankNow(c), n = Math.max(24, Math.min(96, 60 + (U.oct | 0) * 12));
       if (!toTrack(c.t, b.kind, b.voices[a.i | 0], { label: 'FM HEAR', merge: 'fm.hear' })) return;
       if (M.start) M.start(); if (hearOff) { clearTimeout(hearOff); if (M.noteOff) M.noteOff(c.t, n); }
       if (M.noteOn) M.noteOn(c.t, n, 100); hearOff = setTimeout(() => { hearOff = null; if (M.noteOff) M.noteOff(c.t, n); }, 700); } },
@@ -218,7 +214,7 @@ C.defs('fm', [
     run: (c, a) => { const b = A.fmBankNow(c), t = a.t != null ? a.t : c.t, v = b.voices[a.i | 0]; if (toTrack(t, b.kind, v, { label: 'FM SEND' })) Host.say(F.name(b.kind, v) + ' to ' + (c.s.tracks[t].name || 'the track')); } },
   { id: 'fm.slotMove', args: { i: 'int', d: 'int' }, label: (c, a) => a.d < 0 ? 'UP' : 'DOWN', icon: (c, a) => a.d < 0 ? 'up' : 'down', when: (c, a) => slotOk(c, a) && (a.d === -1 || a.d === 1) && (a.i | 0) + a.d >= 0 && (a.i | 0) + a.d < 32,
     whyNot: 'The slot is at the end of the bank', tip: (c, a) => a.d < 0 ? 'Move the slot up the bank' : 'Move the slot down the bank', gen: (c, r) => ({ i: 1 + rnd(r, 30), d: r() < 0.5 ? -1 : 1 }),
-    run: (c, a) => { const b = A.fmBankNow(c), i = a.i | 0, j = i + a.d, v = b.voices; [v[i], v[j]] = [v[j], v[i]]; U.fmSlot = j; } },
+    run: (c, a) => { const b = A.fmBankNow(c), i = a.i | 0, j = i + a.d, v = b.voices; [v[i], v[j]] = [v[j], v[i]]; } },
   { id: 'fm.slotName', args: { i: 'int' }, label: 'NAME', icon: 'rename', when: slotOk, tip: 'Rename the slot\'s voice: ten characters',
     prompt: { title: 'THE VOICE\'S NAME', text: 'Ten characters:', value: (c, a) => { const b = A.fmBankNow(c); return F.name(b.kind, b.voices[a.i | 0] || []); }, max: 10, upper: true },
     gen: (c, r) => ({ i: rnd(r, 32), value: 'SLOT ' + rnd(r, 99) }), run: (c, a) => { const b = A.fmBankNow(c); F.setName(b.kind, b.voices[a.i | 0], String(a.value || '')); } },

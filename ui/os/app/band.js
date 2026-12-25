@@ -37,7 +37,7 @@ function aboutOf(rec) {
 }
 function select(/** @type {string} */ name) {
   if (name !== U.band.genre) { delete U.band.dice; delete U.band.hold; }
-  U.band.genre = name; U.band.reveal = name;
+  U.band.genre = name;
 }
 const amount = () => AMOUNTS.includes(U.band.amount) ? U.band.amount : 50;
 // NEW SONG's members (drums, bass, keys, lead: on or off), length (LOOP: the peak alone; SHORT: 32 bars at most; FULL)
@@ -88,7 +88,7 @@ function changed(before, after) {
 }
 // a line of at most 80 characters: the head, then as many of the parts as fit
 const line = (/** @type {string} */ head, /** @type {string[]} */ parts) => { const p = parts.slice(); let s = head + p.join(', ') + '.'; while (s.length > 80 && p.length > 1) { p.pop(); s = head + p.join(', ') + '.'; } return s.length > 80 ? s.slice(0, 79) + '…' : s; };
-const tell = (/** @type {string} */ s) => { U.band.said = s; Host.say(s); };
+const tell = (/** @type {string} */ s) => { Host.say(s); };
 // ======================================================================= the songs
 // SMART MIX on a song the band just made, before the screen takes it (so a song made is one undo step): the engine's
 // smartMix (src/stellate88/SmartMix.h) with the genre's lean (B.smartMixOpts: its profile, EQ, dynamics, loudness and

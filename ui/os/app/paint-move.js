@@ -5,8 +5,7 @@
 // the pixels are the DVE's (os/app/dve.js, pinned by tests/paint.test.mjs); TO HERE runs the same move backwards, so
 // the brush comes from far away and lands at HERE. The settings are the screen's (U.paint.opt.MOVE). DRAW THE MOVE draws
 // it into the slot's frames from the one shown on, adding the frames it needs (copies of the picture's last), as one
-// command and one undo step. The MOVE tool puts HERE with a press; the view draws every step's outline over the canvas
-// while the panel is open, and PLAY flips through the frames. No drawing here.
+// command and one undo step. The MOVE tool puts HERE with a press.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -139,20 +138,12 @@ MV.preset = i => {
   const k = clamp(i | 0, 0, MV.PRESETS.length - 1);
   MV.put(Object.assign({ dx: 0, dy: 0, dz: 0, ax: 0, ay: 0, az: 0, ease: 0, cyc: 0, trails: 0, still: 0, hold: 0, to: 0, eye: DV.EYE }, MV.PRESETS[k].set(PT.brush()), { pre: k }));
 };
-// PLAY: the picture's frames flipped through on the canvas (the view turns them, at the video's frame rate)
-MV.playing = false;
-// ======================================================================= the tool, the panel
+// ======================================================================= the tool
 // MOVE: a press on the picture puts HERE; while it is held, the brush is shown there as it rests (facing the eye on the
 // picture's plane, where the DVE's pose and a plain stamp are the same pixels). On release its command, not a stroke
 PT.tool({ key: 'MOVE', name: 'FLY', icon: 'bullseye', order: 200, kind: 'click', cmd: 'paint.move.place', tip: 'Press on the picture to put HERE, where the move starts or lands',
   apply: (bm, pts, o) => { const p = pts[pts.length - 1]; if (p) R.stamp(bm, o.brush, p[0], p[1], o.mode, o.fg); } });
-// (FLY: it was MOVE, which MOTION is: MOTION moves a shape or a channel as the song plays, FLY paints the brush flown into
-// the picture's frames)
-PT.panel({ key: 'MOVE', name: 'FLY', tip: 'The brush flown and turned over the frames, with trails', order: 30 });
-// choosing the tool shows its panel (the outlines, and the settings it places)
-C.watchers.push((id, a) => { if (id === 'paint.tool' && a && a.key === 'MOVE') PT.ui().panel = 'MOVE'; });
 // ======================================================================= the commands
-const slotFrames = (/** @type {CommandCtx} */ c) => PT.frames(c.s, PT.ui().slot);
 // (HERE and the ramp are where and in what colours, not the move: a ready-made move stays lit when they change)
 const KEEP = ['x', 'y', 'ramp'];
 /** @param {PaintMoveSetting} q @returns {CommandSpec} */
@@ -173,8 +164,5 @@ C.defs('vid', MV.SETTINGS.map(setting).concat([
   { id: 'paint.move.draw', args: {}, label: 'DRAW THE FLY', icon: 'scene', tip: 'The brush drawn at every step of the fly, a frame a step from this one', writes: ['video'],
     when: c => !MV.plan(c.s).why, whyNot: c => MV.plan(c.s).why, gen: c => MV.plan(c.s).why ? null : {},
     run: c => { const px = MV.render(c.s); return px ? PT.putManyOps(c.s, PT.ui().slot, px) : []; } },
-  { id: 'paint.move.play', needs: c => MV.playing || slotFrames(c) > 1 ? null : ['paint.addFrame', {}], args: {}, label: 'PLAY THE FRAMES', short: 'PLAY', icon: () => MV.playing ? 'stop' : 'play', tip: 'The picture\'s frames flipped through at the beat length or video frame rate', writes: [],
-    on: () => MV.playing, when: c => MV.playing || slotFrames(c) > 1, whyNot: 'The picture has one frame. DRAW THE MOVE makes more',
-    gen: c => MV.playing || slotFrames(c) > 1 ? {} : null, run: () => { MV.playing = !MV.playing; MV.playPanel = PT.ui().panel; } },
 ]));
 })();

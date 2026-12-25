@@ -1,14 +1,5 @@
 {
  "commands": {
-  "paint.onion": {
-   "about": "Shows the frame before in blue and the next frame in pink under the frame being painted, or stops showing them.",
-   "notes": "Only the paint page looks different. The picture does not change.",
-   "example": "paint.onion",
-   "see": [
-    "paint.frame",
-    "paint.addFrame"
-   ]
-  },
   "paint.beats": {
    "about": "Sets how long the picture takes to play all of its frames.",
    "args": {
@@ -78,8 +69,7 @@
    "see": [
     "paint.frame",
     "paint.delFrame",
-    "paint.beats",
-    "paint.onion"
+    "paint.beats"
    ]
   },
   "paint.delFrame": {
@@ -103,7 +93,7 @@
   "paint.tool": {
    "about": "Chooses the tool that draws.",
    "args": {
-    "key": "\"DRAW\", \"AIRBRUSH\", \"LINE\", \"CURVE\", \"BOX\", \"SOLIDBOX\", \"OVAL\", \"SOLIDOVAL\", \"SHAPE\", \"TEXT\", \"DITHER\", \"BRUSH\", \"PICK\", \"MAGNIFY\", \"GRADIENT\", \"FILL\" or \"MOVE\"."
+    "key": "\"DRAW\", \"AIRBRUSH\", \"LINE\", \"CURVE\", \"BOX\", \"SOLIDBOX\", \"OVAL\", \"SOLIDOVAL\", \"SHAPE\", \"TEXT\", \"DITHER\", \"BRUSH\", \"PICK\", \"GRADIENT\", \"FILL\" or \"MOVE\"."
    },
    "example": "paint.tool key=\"AIRBRUSH\"",
    "see": [
@@ -188,17 +178,6 @@
    "see": [
     "paint.grab",
     "paint.brush"
-   ]
-  },
-  "paint.panel": {
-   "about": "Chooses the panel that the paint page shows under the colors.",
-   "args": {
-    "key": "\"TOOL\", \"BRUSH\", \"TEXT\", \"MOVE\", \"PALETTE\", \"CYCLE\", \"TV\" or \"PHOTO\"."
-   },
-   "example": "paint.panel key=\"PALETTE\"",
-   "see": [
-    "paint.tool",
-    "paint.palette"
    ]
   },
   "paint.opt": {
@@ -326,38 +305,6 @@
    "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" fg=2\npaint.pick pts=[[75, 70]]",
    "see": [
     "paint.fg"
-   ]
-  },
-  "paint.zoom": {
-   "about": "Sets how large the paint page shows the picture.",
-   "args": {
-    "value": "1 for the whole picture, 2 for twice as large or 4 for four times as large."
-   },
-   "example": "paint.zoom value=2",
-   "see": [
-    "paint.magnify",
-    "paint.pan"
-   ]
-  },
-  "paint.magnify": {
-   "about": "Shows the picture twice as large around a point. From four times as large it goes back to the whole picture.",
-   "example": "paint.magnify pts=[[160, 100]]",
-   "see": [
-    "paint.zoom",
-    "paint.pan"
-   ]
-  },
-  "paint.pan": {
-   "about": "Moves the enlarged view over the picture.",
-   "args": {
-    "dx": "The number of pixels to the right. A number below 0 goes left.",
-    "dy": "The number of pixels down. A number below 0 goes up."
-   },
-   "needs": "a view that is enlarged.",
-   "example": "paint.zoom value=2\npaint.pan dx=40 dy=20",
-   "see": [
-    "paint.zoom",
-    "paint.magnify"
    ]
   },
   "paint.move.x": {
@@ -512,8 +459,7 @@
    },
    "example": "paint.move.cyclic value=1",
    "see": [
-    "paint.move.steps",
-    "paint.move.play"
+    "paint.move.steps"
    ]
   },
   "paint.move.trails": {
@@ -626,16 +572,7 @@
    "example": "paint.slot value=0\npaint.stroke pts=[[60, 60], [90, 80]] tool=\"SOLIDBOX\" fg=2\npaint.grab pts=[[55, 55], [95, 85]]\npaint.move.preset value=1\npaint.move.steps value=8\npaint.move.draw",
    "see": [
     "paint.move.preset",
-    "paint.move.play",
     "paint.grab"
-   ]
-  },
-  "paint.move.play": {
-   "about": "Plays the frames of the picture on the paint page, or stops them. The song stays where it is.",
-   "needs": "a picture with two frames or more.",
-   "example": "paint.slot value=0\npaint.stroke pts=[[40, 100], [280, 100]] tool=\"LINE\" fg=1\npaint.addFrame\npaint.move.play",
-   "see": [
-    "paint.beats"
    ]
   },
   "paint.gun": {
@@ -670,17 +607,6 @@
     "paint.palette"
    ]
   },
-  "paint.rampPreview": {
-   "about": "Shows on the paint page how a gradient between the drawing color and the background color looks, before `paint.spread` makes it.",
-   "args": {
-    "value": "0 hides it, 1 shows the gradient and 2 shows it moving as a color cycle."
-   },
-   "needs": "a drawing color and a background color at least two places apart.",
-   "example": "paint.fg value=48\npaint.bg value=32\npaint.rampPreview value=1",
-   "see": [
-    "paint.spread"
-   ]
-  },
   "paint.spread": {
    "about": "Fills the palette places between two colors with an even gradient from one to the other.",
    "args": {
@@ -691,7 +617,6 @@
    "needs": "two colors at least two places apart.",
    "example": "paint.slot value=0\npaint.colour k=32 value=0\npaint.colour k=47 value=15 * 256 + 12 * 16\npaint.spread from=32 to=47",
    "see": [
-    "paint.rampPreview",
     "paint.cycleAdd",
     "paint.colour"
    ],
@@ -745,7 +670,7 @@
    ]
   },
   "paint.cycleRange": {
-   "about": "Chooses which color cycle the cycle panel shows. The other cycle commands use it when `k` is left out.",
+   "about": "Selects a color cycle. The other cycle commands use it when `k` is left out.",
    "args": {
     "value": "The cycle, counted from 0."
    },
@@ -785,8 +710,7 @@
    "needs": "a picture with a color cycle.",
    "example": "paint.slot value=0\npaint.cycleAdd\npaint.cycleSet k=0 key=\"rate\" value=4",
    "see": [
-    "paint.cycleAdd",
-    "paint.cyclePreview"
+    "paint.cycleAdd"
    ]
   },
   "paint.cycleFrom": {
@@ -798,48 +722,12 @@
     "paint.cycleSet"
    ]
   },
-  "paint.cyclePreview": {
-   "about": "Runs the color cycles on the paint page while the song is stopped, or stops them.",
-   "example": "paint.slot value=0\npaint.cyclePreview",
-   "see": [
-    "paint.cycleAdd",
-    "paint.move.play"
-   ]
-  },
-  "paint.guides": {
-   "about": "Shows guide lines over the picture for the edges that a television hides.",
-   "args": {
-    "value": "0 OFF, 1 ACTION for the area where movement is seen, 2 TITLE for the smaller area where words are safe, or 3 BOTH."
-   },
-   "example": "paint.guides value=2",
-   "see": [
-    "paint.twitter",
-    "paint.makeSafe"
-   ]
-  },
-  "paint.key": {
-   "about": "Shows color 0 as a checker pattern on the paint page, to mark where the layer below shows through, or shows it as black again.",
-   "example": "paint.key",
-   "see": [
-    "vid.blend",
-    "paint.bg"
-   ]
-  },
-  "paint.twitter": {
-   "about": "Marks the rows where a line one pixel high flickers on an interlaced television, or removes the marks.",
-   "example": "paint.twitter",
-   "see": [
-    "paint.guides",
-    "paint.makeSafe"
-   ]
-  },
   "paint.makeSafe": {
    "about": "Moves each color that is too bright or too strong for television toward gray until it is legal.",
    "errors": "Refused when every color is legal already.",
    "example": "paint.slot value=0\npaint.makeSafe",
    "see": [
-    "paint.palette",
-    "paint.guides"
+    "paint.palette"
    ]
   },
   "paint.text.words": {
@@ -978,7 +866,7 @@
  ],
  "args": {
   "ch": "The video layer, counted from 0. There are four.",
-  "k": "The color cycle, counted from 0. Left out, the one the panel shows.",
+  "k": "The color cycle, counted from 0. Left out, the selected cycle.",
   "pts": "A list with one point, `[[x, y]]`, in pixels."
  }
 }

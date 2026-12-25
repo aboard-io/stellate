@@ -90,14 +90,13 @@ module.exports = (H, assert) => {
       await assert.rejects(() => A.roomRun(src('NOPE')), /No tuning called NOPE/, 'a tuning not known refused');
     } finally { if (U.room.id) C.exec('room.leave'); A.roomDropMine('my-rast'); A.roomDropTakes('my-rast'); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
-  T['rooms: OPEN IN EDITOR from ACID LINE keeps the line and opens it on NOTES, in view; LEAVE puts back the song you had'] = async () => {
+  T['rooms: OPEN IN EDITOR from ACID LINE keeps the line and opens it on NOTES; LEAVE puts back the song you had'] = async () => {
     const start = V.clone(M.song);
     try {
       await C.exec('room.open', { name: 'acid-line' }); const t = U.room.track, ns = A.roomPattern().notes.map(q => q.n);
       C.exec('room.edit'); H.frames(1);
       assert.strictEqual(U.page, 'notes', 'a line made: on to its notes'); assert.strictEqual(U.room.id, '', 'out of the studio');
       assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'the line kept in the song');
-      assert(Math.min(...ns) >= U.roll.scroll, 'the lowest note in view');
       await C.exec('room.open', { name: 'east-coast' }); C.exec('room.leave'); H.frames(1);
       assert.strictEqual(U.room.id, '', 'left'); assert(M.song.tracks[t].patterns.some(p => p.notes.length === ns.length), 'LEAVE puts back the song you had: the line still there');
     } finally { if (U.room.id) C.exec('room.leave'); for (const id of ['acid-line', 'east-coast', 'west-coast', 'modular']) A.roomDropTakes(id); A.setSong(JSON.stringify(start)); H.frames(1); }

@@ -97,13 +97,13 @@ C.defs('path', [
         places.push(M.place({ x: at[0], y: at[1], z: at[2], time: 1400 + Math.round(rand() * 1600), smooth: 1 })); }
       places.push(M.place({ x: home[0], y: home[1], z: home[2], time: 2000, smooth: 1 })); // (home again: the loop is seamless)
       const put = makeLaid(c, a.k | 0, { places, loop: 0, rel: -1 }, 'WANDER', true); if (!put) return [];
-      window.S88State.U.pathSel = put.i; Host.say(OPN(a.k) + ' wanders: ' + put.name + ', eight places, round and round'); return put.out;
+      Host.say(OPN(a.k) + ' wanders: ' + put.name + ', eight places, round and round'); return put.out;
     } },
   { id: 'cube.path', args: { k: 'int' }, label: 'A NEW PATH', short: 'NEW', icon: 'plus', when: (c, a) => !!cubeOp(c, a) && pathsOf(c).length < M.NUM_PATHS && libOf(c.s).length < M.LIB_PATHS,
     whyNot: (c, a) => cubeOp(c, a) ? 'Four paths already: remove one first' : 'A cube oscillator has a path',
     tip: 'Start a path where the point stands. Then each click in the cube adds a place', gen: (c, r) => ({ k: rnd(r, 4) }),
     run: (c, a) => { const o = /** @type {Operator} */ (cubeOp(c, a)), all = pathsOf(c), n = all.length, lp = M.libPath({ name: freeName(c.s, 'PATH'), col: libOf(c.s).length % 8, places: [M.place({ x: o.pos || 0, y: o.posY || 0, z: o.posZ || 0, time: 0 })], loop: -1 });
-      Host.say(OPN(a.k) + ' walks ' + lp.name + ': click in the cube to add places'); window.S88State.U.pathSel = libOf(c.s).length;
+      Host.say(OPN(a.k) + ' walks ' + lp.name + ': click in the cube to add places');
       return [O.set(['paths'], libOf(c.s).concat([lp])), O.set(PPATH(c), all.concat([toCopy(lp, bpmOf(c.s))])), O.set(opPath(c, a.k | 0).concat('drive'), n + 1)]; } },
   { id: 'cube.try', args: { name: 'str', lfo: 'bool?' }, label: (c, a) => a.name ? 'TRY ' + String(a.name) : 'TRY A CUBE', short: 'TRY', icon: 'play',
     when: (c, a) => !!c.tr && c.tr.mode !== 4 && (a.name === 'HARMONY' || !!setNamed(c, String(a.name))), whyNot: (c, a) => c.tr && c.tr.mode === 4 ? 'An AUDIO track has no sound to play a cube' : 'No set called ' + a.name,
@@ -197,7 +197,7 @@ const makeLaid = (c, k, lp, base, again) => {
   const all = libOf(c.s), i = keep ? li : all.length; if (!keep && all.length >= M.LIB_PATHS) return null;
   const np = M.libPath(Object.assign({ col: keep ? keep.col : all.length % 8 }, lp, { name: keep ? keep.name : freeName(c.s, base) }));
   const lay = layOn(c, k, np); if (!lay) return null;
-  return { i, n: lay.n, name: np.name, out: [O.set(['paths'], all.slice(0, i).concat([np], all.slice(i + 1)))].concat(keep ? libPut(c.s, i, np, PPATH(c, lay.n)).slice(1) : [], lay.out) }; };
+  return { name: np.name, out: [O.set(['paths'], all.slice(0, i).concat([np], all.slice(i + 1)))].concat(keep ? libPut(c.s, i, np, PPATH(c, lay.n)).slice(1) : [], lay.out) }; };
 // the maths of a path (places in, places out), in one place: the derive commands use it, and the SPL library's own
 // mirrors it (ui/spl/libraries/cube-paths.spl)
 const PM = {
@@ -256,8 +256,6 @@ const SUFFIX = /** @type {Record<string, string>} */ ({ mirror: 'M', reverse: 'R
 const CLOCK = /** @type {Record<string, [string, number, number, number, string]>} */ ({
   bars: ['BARS', 0, 64, 0, 'One round of the path in this many bars. 0: its times as drawn'],
   ratio: ['RATIO', 0.125, 8, 1, 'How fast it goes round: 2 twice as fast, 0.5 half'] });
-const libSel = () => { const U = window.S88State.U, n = libOf(M.song).length; return n ? clamp(U.pathSel | 0, 0, n - 1) : -1; };
-A.pathSel = libSel;
 const TOOLS = /** @type {Record<string, string>} */ ({ slower: 'SLOWER', faster: 'FASTER', smooth: 'SMOOTH', simpler: 'SIMPLER', even: 'EVEN' });
 const TOOL_ICON = /** @type {Record<string, string>} */ ({ slower: 'clipHalf', faster: 'clipDouble', smooth: 'smooth', simpler: 'noteJoin', even: 'ruler' });
 /** whether tool HOW has anything to do to a path (BARS: the bars its clock holds a round to, 0 none) @param {{ places: PathPlace[], loop?: number }} p @param {string} how @param {number} bpm @param {number} [bars] */
@@ -285,7 +283,7 @@ C.defs('paths', [
   { id: 'paths.new', args: { name: 'str?' }, label: 'NEW PATH', short: 'NEW', icon: 'plus', when: c => libOf(c.s).length < M.LIB_PATHS, whyNot: () => 'The library holds ' + M.LIB_PATHS + ' paths',
     tip: 'A new path in the library: drag it onto a cube, then click places in it', gen: (c, r) => ({ name: 'P' + rnd(r, 99) }),
     run: (c, a) => { const all = libOf(c.s), np = M.libPath({ name: freeName(c.s, a.name ? String(a.name) : 'PATH'), col: all.length % 8, places: [M.place({ x: 0, y: 0, z: 0, time: 1000, smooth: 1 }), M.place({ x: 127, y: 64, z: 64, time: 1000, smooth: 1 })] });
-      window.S88State.U.pathSel = all.length; Host.say(np.name + ': drag it onto a cube to lay it there'); return [O.set(['paths'], all.concat([np]))]; } },
+      Host.say(np.name + ': drag it onto a cube to lay it there'); return [O.set(['paths'], all.concat([np]))]; } },
   { id: 'paths.name', args: { i: 'int', value: 'str' }, label: 'NAME THE PATH', short: 'NAME', icon: 'rename', when: okLib, needs: needLib, tip: 'The path\'s name, on every cube it is laid on',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length), value: 'P' + rnd(r, 999) } : null, get: (c, a) => (libAt(c.s, a.i) || { name: '' }).name,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), v = String(a.value || '').toUpperCase().slice(0, 16).trim(); if (!v || v === lp.name || libIdx(c.s, v) >= 0) return [];
@@ -294,7 +292,7 @@ C.defs('paths', [
     value: { path: (c, a) => ['paths', a.i, 'col'], min: 0, max: 7, def: 0 }, gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length), value: rnd(r, 8) } : null },
   { id: 'paths.copy', args: { i: 'int' }, label: 'DUPLICATE THE PATH', short: 'DUP', icon: 'dup', when: (c, a) => okLib(c, a) && libOf(c.s).length < M.LIB_PATHS, needs: needLib, tip: 'A copy of the path, to change on its own',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
-    run: (c, a) => { const all = libOf(c.s), lp = /** @type {LibPath} */ (libAt(c.s, a.i)); window.S88State.U.pathSel = all.length; return [O.set(['paths'], all.concat([Object.assign({}, lp, { name: freeName(c.s, lp.name), col: (lp.col + 1) % 8 })]))]; } },
+    run: (c, a) => { const all = libOf(c.s), lp = /** @type {LibPath} */ (libAt(c.s, a.i)); return [O.set(['paths'], all.concat([Object.assign({}, lp, { name: freeName(c.s, lp.name), col: (lp.col + 1) % 8 })]))]; } },
   { id: 'paths.delete', args: { i: 'int' }, label: 'DELETE THE PATH', short: 'DEL', icon: 'trash', when: okLib, needs: needLib, tip: 'Take the path out of the library. Cubes it is laid on keep it',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)); Host.say(lp.name + ' is out of the library, and the sounds it was laid on keep it');
@@ -320,7 +318,7 @@ C.defs('paths', [
         : how === 'delay' ? PM.delay(pl, a.ms == null ? 60000 / bpm * 4 : +a.ms) : PM.quantise(pl, a.n == null ? 4 : clamp(a.n | 0, 2, 16));
       const all = libOf(c.s), np = Object.assign({}, lp, { name: freeName(c.s, lp.name.slice(0, 11) + ' ' + SUFFIX[how]), col: (lp.col + all.length) % 8, places: out,
         loop: how === 'reverse' ? (lp.loop >= 0 ? 0 : -1) : how === 'delay' && lp.loop > 0 && out.length > pl.length ? lp.loop + 1 : lp.loop, rel: how === 'reverse' ? -1 : how === 'delay' && lp.rel >= 0 && out.length > pl.length ? lp.rel + 1 : lp.rel });
-      window.S88State.U.pathSel = all.length; Host.say(np.name + ': ' + lp.name + ' ' + DERIVE[how].toLowerCase()); return [O.set(['paths'], all.concat([np]))]; } },
+      Host.say(np.name + ': ' + lp.name + ' ' + DERIVE[how].toLowerCase()); return [O.set(['paths'], all.concat([np]))]; } },
   // the tools that change a path where it is: SLOWER, FASTER, SMOOTH, SIMPLER, EVEN. One undo step, every copy laid again
   { id: 'paths.tool', args: { i: 'int', how: 'str' }, label: (c, a) => TOOLS[a.how] || 'CHANGE THE PATH', short: (c, a) => TOOLS[a.how] || 'PATH', icon: (c, a) => TOOL_ICON[a.how] || 'pencil',
     on: (c, a) => a.how === 'smooth' && okLib(c, a) && PM.eased(/** @type {LibPath} */ (libAt(c.s, a.i)).places),
@@ -348,7 +346,7 @@ C.defs('paths', [
       const q = M.place({ x: mix('x'), y: mix('y'), z: mix('z'), time: Math.max(1, Math.round(next ? T * f : T)), smooth: (next || prev).smooth || 0 });
       if (next) pl[at] = Object.assign({}, next, { time: Math.max(1, Math.round(T * (1 - f))), sync: 0 }); // (the leg split: what comes after stays where it was in time)
       pl.splice(at, 0, q); const up = (/** @type {number} */ v) => v >= at ? v + 1 : v;
-      window.S88State.U.pathPlace = at; return libPut(c.s, a.i | 0, Object.assign({}, lp, { places: pl, loop: up(lp.loop), rel: up(lp.rel) })); } },
+      return libPut(c.s, a.i | 0, Object.assign({}, lp, { places: pl, loop: up(lp.loop), rel: up(lp.rel) })); } },
   { id: 'paths.delPlace', args: { i: 'int', k: 'int' }, label: 'DELETE THE PLACE', short: 'DEL', icon: 'del',
     when: (c, a) => okLib(c, a) && a.k >= 0 && a.k < /** @type {LibPath} */ (libAt(c.s, a.i)).places.length && /** @type {LibPath} */ (libAt(c.s, a.i)).places.length > 2, needs: needLib,
     whyNot: () => 'A path keeps two places: where it starts and where it ends', tip: 'Take this place off the path. The rest keeps its time',
@@ -356,7 +354,7 @@ C.defs('paths', [
     run: (c, a) => { const lp = /** @type {LibPath} */ (libAt(c.s, a.i)), pl = lp.places.slice(), k = a.k | 0, bpm = bpmOf(c.s);
       if (k > 0 && pl[k + 1]) pl[k + 1] = Object.assign({}, pl[k + 1], { time: Math.round(legMs(pl[k + 1], bpm) + legMs(pl[k], bpm)), sync: 0 });
       pl.splice(k, 1); const fix = (/** @type {number} */ v) => v === k ? -1 : v > k ? v - 1 : v;
-      window.S88State.U.pathPlace = Math.min(k, pl.length - 1); return libPut(c.s, a.i | 0, Object.assign({}, lp, { places: pl, loop: fix(lp.loop), rel: fix(lp.rel) })); } },
+      return libPut(c.s, a.i | 0, Object.assign({}, lp, { places: pl, loop: fix(lp.loop), rel: fix(lp.rel) })); } },
   { id: 'paths.point', args: { i: 'int', key: 'str', k: 'int' }, label: (c, a) => a.key === 'rel' ? 'WAIT HERE' : 'LOOP FROM HERE', short: (c, a) => a.key === 'rel' ? 'WAIT' : 'LOOP', icon: (c, a) => a.key === 'rel' ? 'hand' : 'loop',
     on: (c, a) => okLib(c, a) && /** @type {any} */ (libAt(c.s, a.i))[a.key === 'rel' ? 'rel' : 'loop'] === a.k,
     when: (c, a) => okLib(c, a) && (a.key === 'loop' || a.key === 'rel') && a.k >= -1 && a.k < /** @type {LibPath} */ (libAt(c.s, a.i)).places.length, needs: needLib, whyNot: () => 'The path has no such place',
@@ -377,7 +375,7 @@ C.defs('paths', [
     gen: (c, r) => pathsOf(c).length ? { n: rnd(r, pathsOf(c).length) } : null,
     run: (c, a) => { const sp = /** @type {SoundPath} */ (pathAt(c, a.n)), all = libOf(c.s);
       const np = M.libPath({ name: freeName(c.s, 'KEPT'), col: all.length % 8, places: sp.places, loop: sp.loop == null ? -1 : sp.loop, rel: sp.rel == null ? -1 : sp.rel });
-      window.S88State.U.pathSel = all.length; Host.say(np.name + ' is in the library'); return [O.set(['paths'], all.concat([np])), O.set(PPATH(c, a.n, 'lib'), np.name), O.set(PPATH(c, a.n, 'scale'), 1)]; } },
+      Host.say(np.name + ' is in the library'); return [O.set(['paths'], all.concat([np])), O.set(PPATH(c, a.n, 'lib'), np.name), O.set(PPATH(c, a.n, 'scale'), 1)]; } },
   { id: 'paths.save', args: { name: 'str', places: 'list', loop: 'int?', rel: 'int?' }, label: 'SAVE A PATH', noIcon: 'a script', when: (c, a) => !!a.name && Array.isArray(a.places) && a.places.length > 0 && (libIdx(c.s, String(a.name).toUpperCase()) >= 0 || libOf(c.s).length < M.LIB_PATHS),
     whyNot: () => 'A name and its places (the library holds ' + M.LIB_PATHS + ')', tip: 'Save a path to the library by name from a script, over one of that name',
     gen: (c, r) => ({ name: 'SAVED', places: [{ x: rnd(r, 128) }, { x: rnd(r, 128), y: rnd(r, 128), time: 500 }], loop: 0 }),
@@ -395,7 +393,7 @@ C.defs('paths', [
     gen: (c, r) => ({ k: rnd(r, 4), places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 0, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: rnd(r, 128), z: 0, t: 1400 }] }),
     run: (c, a) => { const pl = takePlaces(/** @type {any[]} */ (a.places)); if (pl.length < 2) return [];
       const put = makeLaid(c, a.k | 0, { places: pl, loop: 0, rel: -1 }, a.name ? String(a.name) : 'TAKE', false); if (!put) return [];
-      window.S88State.U.pathSel = put.i; Host.say(put.name + ': ' + pl.length + ' places, round and round on ' + OPN(a.k)); return put.out; } },
+      Host.say(put.name + ': ' + pl.length + ' places, round and round on ' + OPN(a.k)); return put.out; } },
 ]);
 // the same tools on a sound's path (slot n): a copy of a library path changes the library's, and so every copy
 C.defs('path', [
@@ -439,7 +437,7 @@ const layFilter = (c, lp, base) => {
 /** a new library path from places on the filter's cube, laid on the filter @param {CommandCtx} c @param {PathPlace[]} pl @param {string} name @param {number} loop */
 const makeFilter = (c, pl, name, loop) => { const all = libOf(c.s); if (all.length >= M.LIB_PATHS) return null;
   const f = filterOf(pl), np = M.libPath({ name: freeName(c.s, name), col: all.length % 8, places: f.places, loop, rel: -1 }), lay = layFilter(c, np, f.base); if (!lay) return null;
-  window.S88State.U.pathSel = all.length; return { name: np.name, out: [O.set(['paths'], all.concat([np]))].concat(lay) }; };
+  return { name: np.name, out: [O.set(['paths'], all.concat([np]))].concat(lay) }; };
 const filterOk = (/** @type {CommandCtx} */ c) => !!c.tr && c.tr.mode !== 4 && ((patchOf(c).filter == null ? 1 : patchOf(c).filter) !== 0);
 const filterFull = (/** @type {CommandCtx} */ c) => libOf(c.s).length >= M.LIB_PATHS || filterPath(c) < 0 && pathsOf(c).length >= M.NUM_PATHS;
 const FWHY = (/** @type {CommandCtx} */ c) => !filterOk(c) ? 'The filter is OFF: choose a FILTER first' : 'Four paths or a full library: remove one first';
@@ -467,7 +465,7 @@ C.defs('path', [
     gen: (c, r) => ({ k: rnd(r, 4) }),
     run: (c, a) => { const pl = /** @type {PathPlace[]} */ (morphPath(c, a)), op = /** @type {Operator} */ (cubeOp(c, a)), loop = (op.morph.loop | 0) === 1 ? 0 : -1;
       const put = makeLaid(c, a.k | 0, { places: pl, loop, rel: -1 }, 'AUTOMORPH', false); if (!put) return [];
-      window.S88State.U.pathSel = put.i; Host.say(put.name + ': the automorph, kept; ' + OPN(a.k) + ' walks it'); return put.out.concat([O.set(opPath(c, a.k | 0).concat('morph', 'on'), 0)]); } },
+      Host.say(put.name + ': the automorph, kept; ' + OPN(a.k) + ' walks it'); return put.out.concat([O.set(opPath(c, a.k | 0).concat('morph', 'on'), 0)]); } },
   { id: 'filter.lay', args: { i: 'int' }, label: 'LAY ON THE FILTER', short: 'LAY', icon: 'link', when: (c, a) => okLib(c, a) && filterOk(c) && !(filterPath(c) < 0 && pathsOf(c).length >= M.NUM_PATHS), needs: needLib, whyNot: FWHY,
     tip: 'The filter walks the path, PATH n to CUTOFF, RESONANCE and ENV on MOD',
     gen: (c, r) => libOf(c.s).length ? { i: rnd(r, libOf(c.s).length) } : null,
@@ -502,7 +500,7 @@ const layLfo = (c, k, lp, base) => {
 const makeLfo = (c, k, pl, name) => { const all = libOf(c.s); if (all.length >= M.LIB_PATHS) return null;
   const lo = Math.min(...pl.map(q => q.x)), np = M.libPath({ name: freeName(c.s, name), col: all.length % 8, places: pl.map(q => M.place(Object.assign({}, q, { x: clamp(Math.round(q.x - lo), 0, 127), y: 0, z: 0 }))), loop: 0, rel: -1 });
   const lay = layLfo(c, k, np, lo); if (!lay) return null;
-  window.S88State.U.pathSel = all.length; return { name: np.name, out: [O.set(['paths'], all.concat([np]))].concat(lay) }; };
+  return { name: np.name, out: [O.set(['paths'], all.concat([np]))].concat(lay) }; };
 C.defs('path', [
   { id: 'lfo.record', args: { k: 'int', places: 'list', name: 'str?' }, label: 'RECORD THE LFO\'S SHAPE', short: 'RETRACE', icon: 'rec', when: (c, a) => lfoOk(c, a) && !lfoFull(c, a) && Array.isArray(a.places) && a.places.length >= 2, whyNot: LWHY,
     tip: (c, a) => 'A path of where LFO ' + ((a.k | 0) + 1) + '\'s point went, timed, for its shape to loop',

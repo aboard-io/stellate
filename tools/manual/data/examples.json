@@ -380,14 +380,8 @@
  "fm.name": {
   "src": "op.kind k=0 type=\"FM6\"\nfm.name k=0 value=\"VOICE 82\""
  },
- "fm.op": {
-  "src": "op.kind k=0 type=\"FM6\"\nfm.op k=0 op=4"
- },
  "fm.send": {
   "src": "op.kind k=0 type=\"FM6\"\nfm.send k=0"
- },
- "fm.slot": {
-  "src": "fm.slot i=26"
  },
  "fm.slotHear": {
   "src": "track.select t=7\ntrack.remove\nfm.slotHear i=26"
@@ -794,9 +788,6 @@
  "motion.slot": {
   "src": "motion.new\nmotion.slot value=6"
  },
- "motion.tab": {
-  "src": "motion.tab key=\"SCENE\""
- },
  "motion.text": {
   "src": "motion.new\nmotion.add kind=\"TEXT\"\nmotion.text value=\"NEWS AT 10\""
  },
@@ -929,9 +920,6 @@
  "paint.cycleFrom": {
   "src": "paint.cycleAdd\npaint.cycleFrom k=0"
  },
- "paint.cyclePreview": {
-  "src": "paint.cyclePreview"
- },
  "paint.cycleRange": {
   "src": "paint.cycleAdd\npaint.cycleRange value=0"
  },
@@ -949,9 +937,6 @@
  },
  "paint.gun": {
   "src": "paint.gun gun=2 value=10"
- },
- "paint.key": {
-  "src": "paint.key"
  },
  "paint.makeSafe": {
   "src": "paint.makeSafe"
@@ -1004,20 +989,11 @@
  "paint.move.y": {
   "src": "paint.move.y value=302"
  },
- "paint.onion": {
-  "src": "paint.onion"
- },
  "paint.opt": {
   "src": "paint.opt key=\"back\" value=2"
  },
  "paint.palette": {
   "src": "paint.palette value=2"
- },
- "paint.pan": {
-  "src": "paint.zoom value=2\npaint.pan dx=27 dy=9"
- },
- "paint.panel": {
-  "src": "paint.panel key=\"TV\""
  },
  "paint.photo.drop": {
   "src": "paint.clear\npaint.photo.take\npaint.photo.drop"
@@ -1033,9 +1009,6 @@
  },
  "paint.protect": {
   "src": "paint.protect"
- },
- "paint.rampPreview": {
-  "src": "paint.rampPreview value=0"
  },
  "paint.slot": {
   "src": "paint.slot value=6"
@@ -1057,12 +1030,6 @@
  },
  "paint.tool": {
   "src": "paint.tool key=\"GRADIENT\""
- },
- "paint.twitter": {
-  "src": "paint.twitter"
- },
- "paint.zoom": {
-  "src": "paint.zoom value=4"
  },
  "patch.value": {
   "src": "patch.value key=\"sympathy\" value=69"
@@ -1337,9 +1304,6 @@
  "roll.zoom": {
   "src": "roll.zoom axis=\"y\" d=1"
  },
- "room.counts": {
-  "src": "room.counts"
- },
  "room.mix.set": {
   "src": "room.mix.set value=50"
  },
@@ -1478,14 +1442,8 @@
  "solid.data": {
   "src": "motion.new\nsolid.add kind=\"CHART\"\nsolid.data value=\"5 3\""
  },
- "solid.folder": {
-  "src": "motion.new\nsolid.folder value=10"
- },
  "solid.import": {
   "src": "solid.import"
- },
- "solid.lib": {
-  "src": "motion.new\nsolid.lib"
  },
  "solid.light": {
   "src": "motion.new\nsolid.light n=1 key=\"level\" value=40"
@@ -1823,9 +1781,6 @@
  "vid.boxMusic": {
   "src": "vid.boxMusic n=0 value=360"
  },
- "vid.boxPick": {
-  "src": "vid.boxPick n=3"
- },
  "vid.boxPre": {
   "src": "vid.boxPre n=0 value=2"
  },
@@ -1964,9 +1919,6 @@
  "vid.libCat": {
   "src": "vid.libCat k=21 value=\"\""
  },
- "vid.libKind": {
-  "src": "vid.libKind value=1"
- },
  "vid.libLen": {
   "src": "vid.libLen value=4"
  },
@@ -2045,23 +1997,14 @@
  "vid.speed": {
   "src": "vid.speed ch=3 value=175"
  },
- "vid.timeZoom": {
-  "src": "vid.timeZoom bars=16"
- },
  "vid.title": {
   "src": "vid.title text=\"NIGHT WATCH\" font=\"WIDE\" look=\"CHROME\" speed=64 knobs=[1]"
- },
- "vid.titleCard": {
-  "src": "vid.titleCard"
  },
  "vid.trig": {
   "src": "vid.trig ch=3 value=1"
  },
  "vid.visible": {
   "src": "vid.visible ch=3 on=1"
- },
- "vid.wipeFam": {
-  "src": "vid.wipeFam value=14"
  },
  "vid.wipeTry": {
   "src": "vid.wipeTry value=26"
@@ -2317,9 +2260,6 @@
  },
  "words.open": {
   "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.open"
- },
- "words.pick": {
-  "src": "words.pick i=-1"
  },
  "words.set": {
   "src": "track.select t=1\nnote.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]\nwords.set idxs=[1, 0] syl=[{w: \"lu-\"}, {w: \"ly\"}, {w: \"-\"}, {w: \"_\"}, {w: \"oh\"}]"

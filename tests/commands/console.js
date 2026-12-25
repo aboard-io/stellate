@@ -156,14 +156,14 @@ module.exports = (H, assert) => {
       assert((await run('= c4 d e g')).ok && JSON.stringify(ns([0, 16])) === JSON.stringify([[0, 60, 4], [4, 62, 4], [8, 64, 4], [12, 67, 4]]), 'a bar written as four notes: ' + JSON.stringify(ns([0, 16])));
       assert(Doc.history.length === h + 1, 'one undo step');
       assert(said().some(s => /^BAR 1: c4? d e g$/.test(s)) && said().some(s => /^\[1\] HEAR/.test(s)), 'said back, and what next as links: ' + said().join('|'));
-      await run('sel bar 1'); await run('show'); assert(/^= c4? d e g$/.test(U.console.prefill), 'show puts the line in the field to edit: ' + U.console.prefill);
+      await run('sel bar 1'); await run('show'); assert(said().some(s => /: c4? d e g$/.test(s)), said().join('|'));
       await run('up 2'); assert(JSON.stringify(ns([0, 16]).map(x => x[1])) === '[62,64,66,69]', 'up 2: ' + JSON.stringify(ns([0, 16])));
       await run('undo'); assert(JSON.stringify(ns([0, 16]).map(x => x[1])) === '[60,62,64,67]', 'undone whole');
       await run('harm'); assert(ns([0, 16]).length === 8, 'harm: a voice a third above: ' + JSON.stringify(ns([0, 16])));
       await run('1'); assert(said().some(s => /^= hear/.test(s)) && said().some(s => /^HEARING BAR 1/.test(s)), 'a number follows its link: ' + said().join('|'));
       await run('undo'); await run('2'); assert(U.console.log.some(e => e.k === 'err'), 'a link is the last line\'s alone');
-      await run('style intervals'); await run('show'); assert(/^= c4? (\+2 \+2 \+3|\^1 \^1 \^2)$/.test(U.console.prefill), 'the same as intervals: ' + U.console.prefill);
-      await run('style tracker'); await run('show'); assert(/^= C-4 \.\.\. /.test(U.console.prefill), 'the same as a tracker\'s rows: ' + U.console.prefill);
+      await run('style intervals'); await run('show'); assert(said().some(s => /: c4? (\+2 \+2 \+3|\^1 \^1 \^2)$/.test(s)), said().join('|'));
+      await run('style tracker'); await run('show'); assert(said().some(s => /: C-4 \.\.\. /.test(s)), said().join('|'));
       await run('style notes');
       const pv = A.consolePreview('= c5 c c c');
       assert(pv && pv.notes.filter(x => x.s < 16).length === 4 && pv.to - pv.from >= 16 && pv.ghost.length === 4 && pv.ghost[0].n === 72 && !pv.error, 'the roll: the notes, and the line typed as ghosts over them: ' + JSON.stringify(pv));
@@ -173,7 +173,7 @@ module.exports = (H, assert) => {
       await run('sel bar 1'); await run('del'); assert(!ns([0, 16]).length, 'del empties the selection');
       const d = M.song.tracks.findIndex(x => x.mode === 3);
       if (d >= 0) { await run('in track ' + (d + 1)); await run('= c d'); assert(U.console.log.some(e => e.k === 'err' && /DRUM/.test(e.s)), 'a drum track is refused, saying why'); }
-    } finally { A.consoleReset(); U.console.cur = null; U.console.links = null; U.console.prefill = ''; A.setSong(start); H.frames(1); }
+    } finally { A.consoleReset(); U.console.cur = null; U.console.links = null; A.setSong(start); H.frames(1); }
   };
   T['console: fugue: a figure selected becomes a fugue, a voice a melodic track, one undo step; develop adds the mangles'] = async () => {
     const start = V.clone(M.song); A.consoleReset();
@@ -265,7 +265,7 @@ module.exports = (H, assert) => {
       await run('lesson three'); await run('lesson next'); await run('lesson show');
       const notes = () => M.song.tracks[3].patterns[0].notes;
       const original = V.clone(notes());
-      const line = (U.console.prefill || U.console.draft).replace(/g/g, 'a');
+      const line = ('= ' + said().find(s => s.includes(' (NOTES): ')).split(' (NOTES): ')[1]).replace(/g/g, 'a');
       const pv = A.consolePreview(line);
       assert.deepStrictEqual(pv.ghost.map(n => n.s), pv.notes.map(n => n.s));
       await run(line);

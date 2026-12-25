@@ -14,7 +14,6 @@ beat("PULSE", {K: "x...x...x...x..."}, 98, 66, 115, 1)
 paint.slot value=0
 paint.freeMask
 vid.fader ch=1 value=0
-paint.zoom value=1
 paint.tool key="DRAW"
 paint.mode value=0
 paint.fg value=1

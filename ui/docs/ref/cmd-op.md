@@ -23,9 +23,7 @@ Table: Commands on this page
 | [`fm.import`](#fm-import) | Opens the computer's file window to choose a `.syx` file, and puts its voices in the library as presets of your own. |
 | [`fm.listen`](#fm-listen) | Starts to wait for an FM voice or bank sent over MIDI, and reads it into the library. |
 | [`fm.name`](#fm-name) | Names an FM voice. |
-| [`fm.op`](#fm-op) | Shows one operator inside the FM voice on the page. |
 | [`fm.send`](#fm-send) | Sends an FM voice over MIDI to every connected output. |
-| [`fm.slot`](#fm-slot) | Selects a slot of the bank of FM voices. |
 | [`fm.slotHear`](#fm-slothear) | Puts the voice of a slot on the selected track and plays one note. |
 | [`fm.slotMove`](#fm-slotmove) | Moves a voice one slot up or down the bank. |
 | [`fm.slotName`](#fm-slotname) | Names the voice in a slot of the bank. |
@@ -329,33 +327,6 @@ and 6 more changes
 
 See also: [`fm.slotName`](cmd-op.md#fm-slotname), [`fm.export`](cmd-op.md#fm-export).
 
-## fm.op
-
-```text
-fm.op k=WHOLE op=WHOLE
-```
-
-Shows one operator inside the FM voice on the page.
-
-Table: Arguments of fm.op
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
-| `op` | whole number | Yes |  |  | The operator of the FM voice, counted from 1: up to 6 in FM6 and up to 4 in FM4. |
-
-Needs: an FM6 or FM4 operator.
-
-```spl alone
-track.select t=2
-op.kind k=0 type="FM6"
-fm.op k=0 op=2
-```
-
-The song does not change.
-
-See also: [`fm.value`](cmd-op.md#fm-value).
-
 ## fm.send
 
 ```text
@@ -381,29 +352,6 @@ fm.send k=0
 The song does not change.
 
 See also: [`fm.export`](cmd-op.md#fm-export), [`fm.listen`](cmd-op.md#fm-listen).
-
-## fm.slot
-
-```text
-fm.slot i=WHOLE
-```
-
-Selects a slot of the bank of FM voices.
-
-Table: Arguments of fm.slot
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The slot of the bank, counted from 0. There are 32. |
-
-```spl alone
-track.select t=2
-fm.slot i=4
-```
-
-The song does not change.
-
-See also: [`fm.slotHear`](cmd-op.md#fm-slothear), [`fm.slotStore`](cmd-op.md#fm-slotstore).
 
 ## fm.slotHear
 
@@ -432,7 +380,7 @@ song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].fm: added a list of 155
 ```
 
-See also: [`fm.slotSend`](cmd-op.md#fm-slotsend), [`fm.slot`](cmd-op.md#fm-slot).
+See also: [`fm.slotSend`](cmd-op.md#fm-slotsend).
 
 ## fm.slotMove
 
@@ -456,7 +404,7 @@ fm.slotMove i=0 d=1
 
 The song does not change.
 
-See also: [`fm.slot`](cmd-op.md#fm-slot), [`fm.slotName`](cmd-op.md#fm-slotname).
+See also: [`fm.slotName`](cmd-op.md#fm-slotname).
 
 ## fm.slotName
 
@@ -567,7 +515,7 @@ fm.value k=0 i=134 value=4
 song.tracks[2].patch.ops[0].fm[134]: was 0, now 4
 ```
 
-See also: [`fm.op`](cmd-op.md#fm-op), [`op.kind`](cmd-op.md#op-kind).
+See also: [`op.kind`](cmd-op.md#op-kind).
 
 ## op.chorus
 
