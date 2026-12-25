@@ -5730,6 +5730,10 @@ notes-scale-key = { $name }, on { $note }{ $way ->
 notes-guide = Guide
 notes-guide-about = Show where a clave or a bell falls, to write against. It makes no sound
 notes-guide-none = None
+notes-phrases = Phrases to write over
+notes-phrases-about = Show the phrases of { $name } behind the notes. They make no sound
+notes-phrases-all = All, one after another
+notes-phrases-none = None
 notes-pattern-rounds = { $count ->
     [one] One round
    *[other] { $count } rounds
