@@ -456,6 +456,9 @@ tree-adopt-chords = Adopt chords
 # Choice for layer Codec
 tree-adpcm-4 = Adpcm 4
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-advance-notice = Advance notice
+
 # A layer of the kind Wild
 tree-after = After
 
@@ -821,6 +824,9 @@ tree-bg = Bg
 
 # Loss
 tree-bias = Bias
+
+# Track > Copier
+tree-bin = Bin
 
 # Choice for tapeTable.things.#.kind
 tree-birch = Birch
@@ -1401,6 +1407,9 @@ tree-converter = Converter
 # Choice for tracks.#.patch.strip.insert.type
 tree-convolver = Convolver
 
+# Labs
+tree-copier = Copier
+
 # Track > Sound > Layer
 tree-copies = Copies
 
@@ -1481,6 +1490,9 @@ tree-crashed = Crashed
 
 # Track > Sound > Layer > Throat
 tree-creak = Creak
+
+# Labs > Copier
+tree-crooked = Crooked
 
 # Choice for Voice type
 tree-crooner = Crooner
@@ -1589,6 +1601,9 @@ tree-d = D
 
 # Track
 tree-dac = Dac
+
+# Labs > Notice
+tree-damage = Damage
 
 # A layer of the kind Phys
 tree-damp = Damp
@@ -1767,7 +1782,7 @@ tree-diode-clip = Diode clip
 # Picture > Paint > Move
 tree-direction = Direction
 
-# Tape > Table > Head > Set
+# Labs > Copier
 tree-dirt = Dirt
 
 # Choice for Phys model
@@ -2010,7 +2025,7 @@ tree-ear = Ear
 # Track > Pattern > Mangle
 tree-earlier = Earlier
 
-# The effect Room
+# Labs > Notice
 tree-early = Early
 
 # A layer of the kind Wild
@@ -2757,7 +2772,7 @@ tree-giant = Giant
 # A layer of the kind Wild
 tree-glance = Glance
 
-# Choice for tapeTable.things.#.kind
+# Track > Copier
 tree-glass = Glass
 
 # Track > Sound
@@ -3444,6 +3459,9 @@ tree-ja = Ja
 # Play
 tree-jam = Jam
 
+# Labs > Copier
+tree-jam-at = Jam at
+
 # A layer of the kind Wind
 tree-jet = Jet
 
@@ -3924,7 +3942,7 @@ tree-lips = Lips
 # Play
 tree-listen = Listen
 
-# Choice for tracks.#.extPlugins.#.state
+# Track > Shadow
 tree-live = Live
 
 # Track > Sound > Layer > Waves
@@ -4025,6 +4043,9 @@ tree-loss-send = Loss send
 
 # The effect Mail echo
 tree-lost = Lost
+
+# The effect Advance notice
+tree-loud = Loud
 
 # Track > Pattern > Tools
 tree-loudness = Loudness
@@ -4760,6 +4781,9 @@ tree-notes-from = Notes from
 
 # Track > Clip
 tree-notes-to-the-grid = Notes to the grid
+
+# Labs
+tree-notice = Notice
 
 # Choice for remix.quant
 tree-now = Now
@@ -7347,7 +7371,7 @@ tree-setting = Setting
 # Picture > Motion > Shape
 tree-shade = Shade
 
-# Picture > Paint > Text
+# Track
 tree-shadow = Shadow
 
 # A layer of the kind Phys
@@ -7569,8 +7593,11 @@ tree-so-long = So long
 # Picture
 tree-social = Social
 
-# Picture > Cue
+# Labs > Notice
 tree-soft = Soft
+
+# The effect Advance notice
+tree-soft-hits = Soft hits
 
 # Picture
 tree-solid = Solid
@@ -8811,6 +8838,9 @@ tree-use-a-note = Use a note
 # Song > Theory
 tree-use-a-thing-of-the-shelf = Use a thing of the shelf
 
+# Track > Copier
+tree-use-copier-settings = Use copier settings
+
 # Track > Fork
 tree-use-fork = Use fork
 
@@ -8828,6 +8858,9 @@ tree-use-on-song = Use on song
 
 # Track > Sound > Layer > Sample
 tree-use-sample = Use sample
+
+# Track > Shadow
+tree-use-shadow-settings = Use shadow settings
 
 # Program > Script
 tree-use-voice = Use voice
@@ -9186,8 +9219,8 @@ tree-was = Was
 # A layer of the kind Wild
 tree-wash = Wash
 
-# The effect Aquarium
-tree-water = water
+# Labs > Notice
+tree-water = Water
 
 # Track > Sound > LFO
 tree-wave = Wave

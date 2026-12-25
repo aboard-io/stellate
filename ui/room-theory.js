@@ -7,7 +7,7 @@
 const { t: msg, fromSource } = window.S88L10n;
 const M = window.S88, A = window.S88App, L = window.S88L, W = window.S88World, R = window.S88TheoryRing, P = window.S88Plain, { h, choice } = P, S = () => M.song;
 const NS = 'http://www.w3.org/2000/svg', s = (tag, o, ...kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(o || {})) if (v != null && v !== false) e.setAttribute(k, v); e.append(...kids.flat().filter(x => x != null)); return e; };
-const REGIONS = window.S88L10n.table(() => ({ Everywhere: msg('theory-region-everywhere'), Africa: msg('theory-region-africa'), 'West Asia': msg('theory-region-west-asia'), 'South Asia': msg('theory-region-south-asia'), 'Southeast Asia': msg('theory-region-southeast-asia'), 'East Asia': msg('theory-region-east-asia'), Europe: msg('theory-region-europe'), 'The Caribbean': msg('theory-region-caribbean'), 'North America': msg('theory-region-north-america'), 'South America': msg('theory-region-south-america'), Oceania: msg('theory-region-oceania'), New: msg('theory-region-new') }));
+const REGIONS = ['Everywhere', 'Africa', 'West Asia', 'South Asia', 'Southeast Asia', 'East Asia', 'Europe', 'The Caribbean', 'North America', 'South America', 'Oceania', 'New'];
 const FIRST = { rhythm: 'rhythm/north-india/tintal', scale: 'scale/north-india/bhimpalasi', tuning: 'tuning/java/slendro', example: 'harmony/united-states/twelve-bar-blues' };
 const KNOWN = window.S88L10n.table(() => ({ 'learn:ear': msg('theory-l-ear'), 'learn:cof': msg('theory-l-fifths'), 'learn:chords': msg('theory-l-chords'), 'learn:form': msg('theory-l-form'), 'course:drums': msg('theory-l-drums'), 'course:bass': msg('theory-l-bass'), 'course:harmony': msg('theory-l-harmony'), 'course:counterpoint': msg('theory-l-counterpoint'), 'room:score': msg('theory-l-score') }));
 const SUBJECT = window.S88L10n.table(() => ({ sound: [msg('theory-s-sound'), msg('theory-s-sound-about')], rhythm: [msg('theory-s-rhythm'), msg('theory-s-rhythm-about')], pitch: [msg('theory-s-pitch'), msg('theory-s-pitch-about')], melody: [msg('theory-s-melody'), msg('theory-s-melody-about')], harmony: [msg('theory-s-harmony'), msg('theory-s-harmony-about')], form: [msg('theory-s-form'), msg('theory-s-form-about')], colour: [msg('theory-s-colour'), msg('theory-s-colour-about')], words: [msg('theory-s-words'), msg('theory-s-words-about')], writing: [msg('theory-s-writing'), msg('theory-s-writing-about')], chance: [msg('theory-s-chance'), msg('theory-s-chance-about')] }));
@@ -158,7 +158,6 @@ window.S88Rooms.made.theory = async (el, g) => {
         Object.values(A.worldNow()).some(q => q?.id === x.id) ? msg('theory-again') : msg('theory-use')),
       h('button', { type: 'button', class: 'pl-b pl-q th-jump', 'data-k': 'jump', onclick: find },
         msg('theory-others'))));
-    const groups = () => kind === 'example' ? subjects.map(q => [SUBJECT[q.id][0], (st.find ? W.find(kind, st.find) : W.all(kind)).filter(x => W.subject(x) === q.id)]).filter(x => x[1].length) : Object.entries(REGIONS).map(([r, name]) => [name, (st.find ? W.find(kind, st.find) : W.all(kind)).filter(x => x.region === r)]).filter(x => x[1].length);
   const rhythmEl = x => { const ring = R.ring(x, { label: msg('theory-ring-said', { name: x.name, count: x.pulses, groups: x.groups.join(' + ') }) }), words = R.strokes(x), signs = new Set(W.marks(x).map(m => m.sign === 'sam' || m.sign === 'start' ? 'start' : m.sign === 'wave' ? 'wave' : m.sign === 'part' ? 'part' : 'clap')); pics = [ring, words].filter(Boolean);
     return h('article', { class: 'rcard th-one', 'data-id': x.id }, head(x), h('div', { class: 'th-pic' }, h('div', { class: 'th-ringbox' }, ring), h('div', { class: 'th-side' }, h('p', { class: 'th-sum' }, h('b', null, msg('theory-beats-round', { count: x.pulses })), ' ', x.groups.length > 1 ? x.groups.join(' + ') : ''), words,
       h('div', { class: 'th-key' }, W.rows(x).map((n, i) => !W.hits(x).some(q => q.n === i) ? null : h('span', null, h('i', { style: { background: R.colours[i % 8] } }), A.titleCase ? A.titleCase(n) : n[0] + n.slice(1).toLowerCase()))), h('div', { class: 'th-key' }, signs.has('start') && R.legend('start', x.ends ? msg('theory-sign-end') : msg('theory-sign-start')), signs.has('clap') && R.legend('clap', msg('theory-sign-clap')), signs.has('wave') && R.legend('wave', msg('theory-sign-wave')), signs.has('part') && R.legend('part', x.ends ? msg('theory-sign-part-end') : msg('theory-sign-part'))), ...facts(x)))); };
@@ -185,21 +184,6 @@ window.S88Rooms.made.theory = async (el, g) => {
   };
 
   // ================================================================= why does this work
-  const SAY = { cycle: 'theory-why-cycle', line: 'theory-why-line', backbeat: 'theory-why-backbeat', cross: 'theory-why-cross', late: 'theory-why-late', inside: 'theory-why-inside', outside: 'theory-why-outside', rests: 'theory-why-rests', five: 'theory-why-five', tuning: 'theory-why-tuning', swing: 'theory-why-swing' };
-  const whyEl = () => {
-    why = W.why(S());
-    const line = (f, i) => {
-      const raw = f.thing && get(f.thing), x = raw && display(raw), a = { ...f.a };
-      if (x && a.name) a.name = x.name;
-      if (a.part) a.part = String(a.part).split(', ').map(q => g.nice(q)).join(', ');
-      return h('li', null, h('p', null, msg(SAY[f.id], a)),
-        x && h('button', { type: 'button', class: 'pl-b', 'data-k': 'why' + i,
-          onclick: () => pick(W.sort(x), x.id) }, msg('theory-show', { name: x.name })));
-    };
-    return h('div', { class: 'rcard th-why' }, h('h3', null, msg('theory-why-title')),
-      why.length ? h('ul', null, why.map(line)) : h('p', { class: 'rnone' }, msg('theory-why-none')),
-      h('p', { class: 'th-soft' }, msg('theory-why-counted')));
-  };
   const SAY = {
     cycle: ({ name, n, groups }) => msg('theory-why-cycle', { name, n, groups }),
     line: ({ part, name }) => msg('theory-why-line', { part, name }),
@@ -212,7 +196,21 @@ window.S88Rooms.made.theory = async (el, g) => {
     five: ({ part }) => msg('theory-why-five', { part }),
     tuning: ({ name }) => msg('theory-why-tuning', { name }),
     swing: ({ ratio }) => msg('theory-why-swing', { ratio }),
-  const whyEl = () => { why = W.why(S()); return h('div', { class: 'rcard th-why' }, h('h3', null, msg('theory-why-title')), why.length ? h('ul', null, why.map((f, i) => { const x = f.thing && W.get(f.thing), a = Object.assign({}, f.a, f.a.part ? { part: String(f.a.part).split(', ').map(q => g.nice(q)).join(', ') } : {}); return h('li', null, h('p', null, SAY[f.id](a)), x && h('button', { type: 'button', class: 'pl-b', 'data-k': 'why' + i, onclick: () => pick(W.sort(x), x.id) }, msg('theory-show', { name: x.name }))); })) : h('p', { class: 'rnone' }, msg('theory-why-none')),
+  };
+  const whyEl = () => {
+    why = W.why(S());
+    const line = (f, i) => {
+      const raw = f.thing && get(f.thing), x = raw && display(raw), a = { ...f.a };
+      if (x && a.name) a.name = x.name;
+      if (a.part) a.part = String(a.part).split(', ').map(q => g.nice(q)).join(', ');
+      return h('li', null, h('p', null, SAY[f.id](a)),
+        x && h('button', { type: 'button', class: 'pl-b', 'data-k': 'why' + i,
+          onclick: () => pick(W.sort(x), x.id) }, msg('theory-show', { name: x.name })));
+    };
+    return h('div', { class: 'rcard th-why' }, h('h3', null, msg('theory-why-title')),
+      why.length ? h('ul', null, why.map(line)) : h('p', { class: 'rnone' }, msg('theory-why-none')),
+      h('p', { class: 'th-soft' }, msg('theory-why-counted')));
+  };
 
   const paint = () => {
     if (hearing && !get(hearing)) hush();

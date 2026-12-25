@@ -137,15 +137,13 @@ C.defs('global', [
       if (all || a.what === 'scale' || a.what === 'tuning') { th.tuning = ''; if (a.what !== 'tuning') th.scale = ''; if (c.s.tuning) ops.push(O.set(['tuning'], null)); }
       if (all) delete th.example;
       return ops.concat(c.s.theory ? [remember(th)] : []); } },
-  { id: 'theory.guide', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
+  { id: 'theory.guide', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
     when: (c, a) => !a.id || !W.all().length || (W.inSong(M.song, a.id) || { pulses: 0 }).pulses > 0, whyNot: 'It takes a rhythm of the shelf, as in id="rhythm/caribbean/son-clave-3-2"', gen: () => ({ id: 'rhythm/caribbean/son-clave-3-2' }),
     run: async (c, a) => {
       await A.worldReady();
       if (a.id && !W.inSong(M.song, a.id)?.pulses) { Host.say('The shelf has no ' + a.id); return []; }
       return [remember({ rhythm: '', scale: '', tuning: '', ...M.song.theory, guide: a.id || '' })];
     } },
-  { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'pitch', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',
-  { id: 'theory.guide', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
   { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'noteRowsScale', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',
     when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return !!tr && tr.mode < 2 && tr.patterns[tr.cur || 0].notes.length > 0; }, whyNot: 'There are no notes in this pattern', gen: () => ({}),
     run: (c, a) => { const t = a.t != null ? a.t : c.t, tr = c.s.tracks[t], p = tr.cur || 0, sc = W.now(c.s).scale, key = c.s.key || 0, notes = tr.patterns[p].notes, line = notes.map((n, i) => ({ n: n.n, s: n.s, i })).sort((x, y) => x.s - y.s || x.n - y.n);

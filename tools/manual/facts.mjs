@@ -38,7 +38,6 @@ export const COMMAND_PAGES = [
   ['arrange', 'Arrangement commands', ['arrange', 'scene', 'section', 'form', 'place', 'remix', 'marker']],
   ['automation', 'Automation commands', ['auto', 'lane']],
   ['mix', 'Mixer commands', ['mix', 'fx']],
-  ['insert', 'Insert commands', ['insert', 'post', 'weather', 'aquarium', 'moth']],
   ['tabletop', 'Table commands', ['tabletop']],
   ['insert', 'Insert commands', ['insert', 'post', 'weather', 'aquarium', 'moth', 'notice']],
   ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'tapeTable', 'loss', 'dj']],

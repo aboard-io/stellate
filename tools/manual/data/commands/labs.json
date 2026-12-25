@@ -1,7 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `hand`: [Handwriting](../studios.md#handwriting), strokes on a board that play as chalk, pencil or marker.\n- `fork`: [the Fork](../studios.md#fork), and the scale that suits a sound.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `hand`: [Handwriting](../studios.md#handwriting), strokes on a board that play as chalk, pencil or marker.\n- `fork`: [the Fork](../studios.md#fork), and the scale that suits a sound.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -1856,115 +1855,155 @@
    "see": [
     "copier.set"
    ]
+  },
   "hand.use": {
    "about": "Puts up a board on a track of its own, or gives the one there is another chalk.",
+   "args": {
     "preset": "`chalk`, `shaker`, `tops`, `dotted` or `bird`. What is written stays. An empty board gets an example.",
     "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board.",
-    "fresh": "`true` puts up another board.",
+    "fresh": "`true` puts up another board."
+   },
    "needs": "room for a track, for a new board",
    "changes": "the tracks, and the board's program and settings",
    "example": "hand.use preset=\"shaker\"",
+   "see": [
     "hand.write",
     "hand.set"
    ]
+  },
   "hand.write": {
    "about": "Writes strokes on the board, after those that are there. The board goes round in whole beats.",
+   "args": {
     "strokes": "A list of strokes. Each is a flat list of whole numbers, four for a point: across (0 to 1000), down (0 to 1600), pressure (0 to 100) and time in milliseconds.",
     "beats": "How many beats it takes to go round, 1 to 32. Without it, the nearest of 1, 2, 4, 8, 16 and 32.",
     "fresh": "`true` writes on another board.",
-    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board.",
+    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board."
+   },
    "needs": "room for a track, for a new board",
    "changes": "the board's drawing and its length",
    "errors": "Refused when a stroke has fewer than two points, when its times go back, or when the board is full (400 strokes, 6000 points).",
    "example": "hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]] beats=2",
+   "see": [
     "hand.wipe",
     "hand.notes"
    ]
+  },
   "hand.set": {
    "about": "Changes one setting of a board.",
+   "args": {
     "key": "`tool` (0 chalk, 1 pencil, 2 marker), `board` (0 slate, 1 paper, 2 glass), `angle` (degrees), `weight`, `squeal`, `taps` and `ruler` (percent), `size` (times), `level` (dB), `dots` (0 by hand, then 1 to 5 for more in a beat) or `beats`.",
     "value": "The value, in the setting's own unit.",
-    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board.",
+    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board."
+   },
    "needs": "a board",
    "changes": "the settings of the board's insert",
    "example": "hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]\nhand.set key=\"angle\" value=72",
+   "see": [
     "hand.use"
    ]
+  },
   "hand.wipe": {
    "about": "Wipes the board. An empty board is off and costs nothing.",
-    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board.",
+   "args": {
+    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board."
+   },
    "needs": "a board with something on it",
    "changes": "the board's drawing",
    "example": "hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]\nhand.wipe",
+   "see": [
     "hand.write"
    ]
+  },
   "hand.notes": {
    "about": "Writes the places where the chalk lands as notes of a drum track, each as early or late as it was.",
+   "args": {
     "to": "The drum track, counted from 0. Without it, the selected track if it is one, else the first.",
     "pad": "The pad, counted from 0. Without it, the first hat or shaker.",
     "p": "The pattern of the track, counted from 0. Without it, the open one.",
-    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board.",
+    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board."
+   },
    "needs": "a board with something on it, and a drum track",
    "changes": "the pad's notes in the pattern. A pattern shorter than the writing is repeated until it is as long.",
    "example": "hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]\nhand.notes",
+   "see": [
     "hand.lane"
    ]
+  },
   "hand.lane": {
    "about": "Writes the stroke as an automation lane that goes round in the board's own length.",
+   "args": {
     "dst": "What the lane moves, such as `CUTOFF` or `LEVEL`. Without it, `CUTOFF`.",
     "what": "`height`, `press`, `speed` or `place`. Without it, `height`.",
     "to": "The track that gets the lane, counted from 0. Without it, the selected one.",
     "p": "The pattern of the track, counted from 0. Without it, the open one.",
-    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board.",
+    "t": "The board's track, counted from 0. Without it, the selected track if it has a board, else the first board."
+   },
    "needs": "a board with something on it",
    "changes": "one lane of the pattern",
    "example": "hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]\nhand.lane to=2 dst=\"CUTOFF\" what=\"height\"",
+   "see": [
     "hand.notes"
    ]
+  },
   "fork.use": {
    "about": "Puts a fork on a track of its own, tuned to the notes that suit it, or changes the fork there is.",
+   "args": {
     "preset": "`dinner`, `salad`, `carving`, `bent` or `toy`.",
     "t": "The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork.",
-    "fresh": "`true` adds another fork.",
+    "fresh": "`true` adds another fork."
+   },
    "needs": "room for a track, for a new fork",
    "changes": "the fork's sound and the tuning of its track",
    "example": "fork.use preset=\"carving\"",
+   "see": [
     "fork.set",
     "fork.scale"
    ]
+  },
   "fork.set": {
    "about": "Changes one setting of a fork. The tuning of its track follows, unless somebody put another tuning there.",
+   "args": {
     "key": "`tine1` to `tine4` (millimetres, 36 to 70), `ring` (seconds, 0.2 to 8) or `hard` (percent).",
     "value": "The value, in the setting's own unit.",
-    "t": "The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork.",
+    "t": "The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork."
+   },
    "needs": "a fork",
    "changes": "the fork's sound and the tuning of its track",
    "example": "fork.use\nfork.set key=\"tine3\" value=41",
+   "see": [
     "fork.use"
    ]
+  },
   "fork.scale": {
    "about": "Writes the notes that suit a sound as the tuning of the song or of one track. Without `cents` they are a fork's own.",
+   "args": {
     "cents": "Rising distances from the first note, in cents. The first note, 0, is left out.",
     "period": "Where the scale begins again, in cents. Without it, 1200.",
     "where": "`song` or `track`. Without it, the song.",
     "t": "The track to tune, counted from 0. Without it, the selected one. With no `cents`, also the fork that is measured.",
     "part": "`tap` or `ring`: which part of a fork's sound the notes suit. Without it, the ring.",
     "weak": "`true` takes a fork's weak notes too.",
-    "name": "A word for the tuning's name, after FORK.",
+    "name": "A word for the tuning's name, after FORK."
+   },
    "needs": "a fork, or `cents`",
    "changes": "the tuning",
    "example": "fork.scale cents=[316, 386, 498, 702, 884] where=\"song\"",
+   "see": [
     "fork.chord",
     "tuning.set"
    ]
+  },
   "fork.chord": {
    "about": "Writes a chord at the start of the pattern of one track or several. Each note takes the nearest key and bends to its exact place.",
+   "args": {
     "cents": "The notes, in cents above middle C. 0 is middle C itself.",
     "to": "A list of tracks, counted from 0. Without it, the selected one.",
-    "l": "How long the notes are, in steps. Without it, the whole pattern.",
+    "l": "How long the notes are, in steps. Without it, the whole pattern."
+   },
    "needs": "a track with pitched notes",
    "changes": "the notes at the pattern's first step",
    "example": "fork.chord cents=[0, 435, 884] to=[2]",
+   "see": [
     "fork.scale"
    ]
   }
