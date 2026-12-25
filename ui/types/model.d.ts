@@ -218,6 +218,7 @@ interface S88Model {
   lfoPos: ((number[] | null)[] | null)[];
   lfoNow?: (number[][] | null)[];
   filtPos: (number[] | null)[];
+  postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
   patchCost(p: Partial<Patch> | null | undefined): number;
   /** CHIP (section 63): the engine's chip arithmetic (Chip.cpp) */

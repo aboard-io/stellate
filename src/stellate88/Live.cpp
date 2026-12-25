@@ -12,6 +12,8 @@ void Engine::pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int f
     liveQ[numLive++] = { at, type, int8_t(t), uint8_t(std::clamp(note, 0, 127)), uint8_t(std::clamp(vel, 0, 127)), uint8_t(flags), int8_t(lay) };
 }
 
+void Engine::testFill(int spare) { while (numLive < maxLive - spare) pushLive(sampleClock + uint64_t(3600 * sr), ev::OFF, 0, 0, 0, 0); }
+
 // live notes take the mangles of the pattern the track plays now
 const std::vector<MangleDef>& Engine::liveMangles(int t) const {
     const Track& tr = cur->song.tracks[size_t(t)];

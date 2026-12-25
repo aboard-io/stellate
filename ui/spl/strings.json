@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5454,
+ "count": 5459,
  "strings": [
   {
    "id": "001698d357",
@@ -56,7 +56,7 @@
    "id": "0085298ff0",
    "text": "Quarter-note slices that often drop in pitch.",
    "at": [
-    "presets/inserts:723 map:about"
+    "presets/inserts:755 map:about"
    ]
   },
   {
@@ -122,7 +122,7 @@
    "id": "00d802ff9d",
    "text": "A strong wow from a bent record.",
    "at": [
-    "presets/inserts:830 map:about"
+    "presets/inserts:862 map:about"
    ]
   },
   {
@@ -151,7 +151,7 @@
    "id": "0108de1516",
    "text": "A diode clipper, lightly driven.",
    "at": [
-    "presets/inserts:309 map:about"
+    "presets/inserts:341 map:about"
    ]
   },
   {
@@ -195,7 +195,7 @@
    "id": "0187637b08",
    "text": "The syncopated gate of trance chords.",
    "at": [
-    "presets/inserts:673 map:about"
+    "presets/inserts:705 map:about"
    ]
   },
   {
@@ -1597,7 +1597,7 @@
    "id": "0b4a5fa810",
    "text": "A recorded audience laughs when the beat comes back.",
    "at": [
-    "presets/inserts:737 map:about"
+    "presets/inserts:769 map:about"
    ]
   },
   {
@@ -3012,6 +3012,13 @@
    ]
   },
   {
+   "id": "1383a21a1e",
+   "text": "A plain echo on the beat, darker each time.",
+   "at": [
+    "presets/inserts:190 map:about"
+   ]
+  },
+  {
    "id": "138d16dd99",
    "text": "A hard kick and an open hat for four on the floor.",
    "at": [
@@ -4139,7 +4146,7 @@
    "id": "1b3d4cdf44",
    "text": "A high-pass filter that thins the sound out and brings it back.",
    "at": [
-    "presets/inserts:475 map:about"
+    "presets/inserts:507 map:about"
    ]
   },
   {
@@ -4212,7 +4219,7 @@
    "id": "1ba5327931",
    "text": "A few dB of slow compression to hold parts together.",
    "at": [
-    "presets/inserts:369 map:about"
+    "presets/inserts:401 map:about"
    ]
   },
   {
@@ -4567,7 +4574,7 @@
    "id": "1e1492675b",
    "text": "The amplifier just starting to break up.",
    "at": [
-    "presets/inserts:337 map:about"
+    "presets/inserts:369 map:about"
    ]
   },
   {
@@ -6752,7 +6759,7 @@
    "id": "2b94a9d2a8",
    "text": "The pitch moves, not the loudness.",
    "at": [
-    "presets/inserts:202 map:about"
+    "presets/inserts:234 map:about"
    ]
   },
   {
@@ -6807,7 +6814,7 @@
    "id": "2c0ce5cdaa",
    "text": "A quieter copy a fifth above.",
    "at": [
-    "presets/inserts:593 map:about"
+    "presets/inserts:625 map:about"
    ]
   },
   {
@@ -7127,7 +7134,7 @@
    "id": "2e142ec09e",
    "text": "The drive turned nearly all the way up.",
    "at": [
-    "presets/inserts:297 map:about"
+    "presets/inserts:329 map:about"
    ]
   },
   {
@@ -7600,7 +7607,7 @@
    "id": "30a4443abb",
    "text": "A tremolo locked to the beat.",
    "at": [
-    "presets/inserts:208 map:about"
+    "presets/inserts:240 map:about"
    ]
   },
   {
@@ -7650,7 +7657,7 @@
    "id": "310936de93",
    "text": "A quieter copy an octave above.",
    "at": [
-    "presets/inserts:569 map:about"
+    "presets/inserts:601 map:about"
    ]
   },
   {
@@ -7721,7 +7728,7 @@
    "id": "3152d244b8",
    "text": "A low-pass filter that opens and shuts slowly.",
    "at": [
-    "presets/inserts:457 map:about"
+    "presets/inserts:489 map:about"
    ]
   },
   {
@@ -7920,7 +7927,7 @@
    "id": "32d047217c",
    "text": "Adds harmonics in the upper middle.",
    "at": [
-    "presets/inserts:515 map:about"
+    "presets/inserts:547 map:about"
    ]
   },
   {
@@ -8007,7 +8014,7 @@
    "id": "3322c45537",
    "text": "Moves from side to side in time.",
    "at": [
-    "presets/inserts:184 map:about"
+    "presets/inserts:216 map:about"
    ]
   },
   {
@@ -8492,7 +8499,7 @@
    "id": "35e07ac5c0",
    "text": "Cuts a break into eighths and shuffles them.",
    "at": [
-    "presets/inserts:711 map:about"
+    "presets/inserts:743 map:about"
    ]
   },
   {
@@ -8513,7 +8520,7 @@
    "id": "36075eef10",
    "text": "Snaps every note at once to C major.",
    "at": [
-    "presets/inserts:647 map:about"
+    "presets/inserts:679 map:about"
    ]
   },
   {
@@ -9662,7 +9669,7 @@
    "id": "3d13995ba7",
    "text": "Makes any sound say eee.",
    "at": [
-    "presets/inserts:535 map:about"
+    "presets/inserts:567 map:about"
    ]
   },
   {
@@ -9857,7 +9864,7 @@
    "id": "3ee232009e",
    "text": "An ensemble chorus on this track alone.",
    "at": [
-    "presets/inserts:228 map:about"
+    "presets/inserts:260 map:about"
    ]
   },
   {
@@ -9981,7 +9988,7 @@
    "id": "3fd307b1d7",
    "text": "Evens out a bass, note by note.",
    "at": [
-    "presets/inserts:381 map:about"
+    "presets/inserts:413 map:about"
    ]
   },
   {
@@ -10420,7 +10427,7 @@
    "id": "42922a47c7",
    "text": "A quieter copy a third above, in key.",
    "at": [
-    "presets/inserts:587 map:about"
+    "presets/inserts:619 map:about"
    ]
   },
   {
@@ -11704,7 +11711,7 @@
    "id": "4b0eae1c71",
    "text": "A tape machine to bring to a halt.",
    "at": [
-    "presets/inserts:785 map:about"
+    "presets/inserts:817 map:about"
    ]
   },
   {
@@ -11976,7 +11983,7 @@
    "id": "4ca641798d",
    "text": "A video cassette's wobble, with a tick now and then.",
    "at": [
-    "presets/inserts:791 map:about"
+    "presets/inserts:823 map:about"
    ]
   },
   {
@@ -12043,7 +12050,7 @@
    "id": "4d2c411432",
    "text": "A second take a little late and out of tune.",
    "at": [
-    "presets/inserts:216 map:about"
+    "presets/inserts:248 map:about"
    ]
   },
   {
@@ -12144,7 +12151,7 @@
    "id": "4e225a4ebe",
    "text": "Turns down sharp S sounds.",
    "at": [
-    "presets/inserts:427 map:about"
+    "presets/inserts:459 map:about"
    ]
   },
   {
@@ -12311,7 +12318,7 @@
    "id": "4f452836cd",
    "text": "A flanger on this track alone.",
    "at": [
-    "presets/inserts:263 map:about"
+    "presets/inserts:295 map:about"
    ]
   },
   {
@@ -12814,7 +12821,7 @@
    "id": "52100cb36f",
    "text": "A sharp comb filter that rings like a pipe.",
    "at": [
-    "presets/inserts:561 map:about"
+    "presets/inserts:593 map:about"
    ]
   },
   {
@@ -13231,7 +13238,7 @@
    "id": "549be5588a",
    "text": "A frequency shift so small that it only moves.",
    "at": [
-    "presets/inserts:633 map:about"
+    "presets/inserts:665 map:about"
    ]
   },
   {
@@ -13268,7 +13275,7 @@
    "id": "54f740c983",
    "text": "Opens on the three hits of a tresillo.",
    "at": [
-    "presets/inserts:697 map:about"
+    "presets/inserts:729 map:about"
    ]
   },
   {
@@ -15840,7 +15847,7 @@
    "id": "64960dcbac",
    "text": "More attack, less tail.",
    "at": [
-    "presets/inserts:413 map:about"
+    "presets/inserts:445 map:about"
    ]
   },
   {
@@ -15988,7 +15995,7 @@
    "id": "651f258396",
    "text": "Light compression in separate bands.",
    "at": [
-    "presets/inserts:393 map:about"
+    "presets/inserts:425 map:about"
    ]
   },
   {
@@ -16297,7 +16304,7 @@
    "id": "6700e32fbe",
    "text": "A vowel that opens as the notes get louder.",
    "at": [
-    "presets/inserts:541 map:about"
+    "presets/inserts:573 map:about"
    ]
   },
   {
@@ -16340,7 +16347,7 @@
    "id": "67390fc472",
    "text": "A small amplifier with no break-up.",
    "at": [
-    "presets/inserts:331 map:about"
+    "presets/inserts:363 map:about"
    ]
   },
   {
@@ -17153,6 +17160,13 @@
    "text": "A small tom.",
    "at": [
     "presets/models:150 map:about"
+   ]
+  },
+  {
+   "id": "6bd321cfdc",
+   "text": "Quiet notes come back soon and loud ones late, and now and then something goes wrong.",
+   "at": [
+    "presets/inserts:196 map:about"
    ]
   },
   {
@@ -18736,7 +18750,7 @@
    "id": "759ca5a21a",
    "text": "A gentle lift for a dull voice.",
    "at": [
-    "presets/inserts:521 map:about"
+    "presets/inserts:553 map:about"
    ]
   },
   {
@@ -19485,14 +19499,14 @@
    "id": "7a405cd97c",
    "text": "A metallic sweep up and down.",
    "at": [
-    "presets/inserts:275 map:about"
+    "presets/inserts:307 map:about"
    ]
   },
   {
    "id": "7a4734557f",
    "text": "A small radio's band and noise.",
    "at": [
-    "presets/inserts:810 map:about"
+    "presets/inserts:842 map:about"
    ]
   },
   {
@@ -20258,7 +20272,7 @@
    "id": "806ecae3b3",
    "text": "Pushes the level up against the ceiling.",
    "at": [
-    "presets/inserts:449 map:about"
+    "presets/inserts:481 map:about"
    ]
   },
   {
@@ -20302,7 +20316,7 @@
    "id": "80a8bfc9cb",
    "text": "Brings the front of each hit forward.",
    "at": [
-    "presets/inserts:401 map:about"
+    "presets/inserts:433 map:about"
    ]
   },
   {
@@ -20423,7 +20437,7 @@
    "id": "81f5eca138",
    "text": "Opens in a galloping pattern.",
    "at": [
-    "presets/inserts:679 map:about"
+    "presets/inserts:711 map:about"
    ]
   },
   {
@@ -20534,6 +20548,13 @@
    "max": 180
   },
   {
+   "id": "825d3ed9b6",
+   "text": "Too many letters, all at once, and every mistake there is.",
+   "at": [
+    "presets/inserts:208 map:about"
+   ]
+  },
+  {
    "id": "8279a0895b",
    "text": "Orrery Glacier",
    "at": [
@@ -20561,7 +20582,7 @@
    "id": "82999d09a1",
    "text": "The fast rotary with its amplifier pushed.",
    "at": [
-    "presets/inserts:255 map:about"
+    "presets/inserts:287 map:about"
    ]
   },
   {
@@ -21943,7 +21964,7 @@
    "id": "8b54784a4c",
    "text": "The music ducks for a moment every four bars.",
    "at": [
-    "presets/inserts:435 map:about"
+    "presets/inserts:467 map:about"
    ]
   },
   {
@@ -22019,7 +22040,7 @@
    "id": "8c0863595b",
    "text": "A wah moved by hand.",
    "at": [
-    "presets/inserts:501 map:about"
+    "presets/inserts:533 map:about"
    ]
   },
   {
@@ -22324,7 +22345,7 @@
    "id": "8d668594af",
    "text": "Copies a few cents away on each side.",
    "at": [
-    "presets/inserts:581 map:about"
+    "presets/inserts:613 map:about"
    ]
   },
   {
@@ -24086,7 +24107,7 @@
    "id": "97a04381a6",
    "text": "A band-pass filter that moves with the beat.",
    "at": [
-    "presets/inserts:469 map:about"
+    "presets/inserts:501 map:about"
    ]
   },
   {
@@ -24230,7 +24251,7 @@
    "id": "98781c8506",
    "text": "Brings up what follows each hit.",
    "at": [
-    "presets/inserts:407 map:about"
+    "presets/inserts:439 map:about"
    ]
   },
   {
@@ -24733,7 +24754,7 @@
    "id": "9c12dacf1e",
    "text": "Evens out a voice.",
    "at": [
-    "presets/inserts:375 map:about"
+    "presets/inserts:407 map:about"
    ]
   },
   {
@@ -25165,7 +25186,7 @@
    "id": "9f19d10665",
    "text": "Soft saturation with the top a little rolled off.",
    "at": [
-    "presets/inserts:291 map:about"
+    "presets/inserts:323 map:about"
    ]
   },
   {
@@ -25391,7 +25412,7 @@
    "id": "a0b8e37c44",
    "text": "A good tape machine: soft top, a little saturation.",
    "at": [
-    "presets/inserts:773 map:about"
+    "presets/inserts:805 map:about"
    ]
   },
   {
@@ -25842,7 +25863,7 @@
    "id": "a3973f2259",
    "text": "A slow chorus that thickens a pad.",
    "at": [
-    "presets/inserts:235 map:about"
+    "presets/inserts:267 map:about"
    ]
   },
   {
@@ -26188,7 +26209,7 @@
    "id": "a598554bf5",
    "text": "Adds harmonics at the very top.",
    "at": [
-    "presets/inserts:509 map:about"
+    "presets/inserts:541 map:about"
    ]
   },
   {
@@ -26546,7 +26567,7 @@
    "id": "a7cc020883",
    "text": "Pushes the sound past the speakers. It vanishes in mono.",
    "at": [
-    "presets/inserts:283 map:about"
+    "presets/inserts:315 map:about"
    ]
   },
   {
@@ -26669,7 +26690,7 @@
    "id": "a8b0c5cf49",
    "text": "Lays the sound's movement over strings.",
    "at": [
-    "presets/inserts:607 map:about"
+    "presets/inserts:639 map:about"
    ]
   },
   {
@@ -27115,7 +27136,7 @@
    "id": "ac158cb773",
    "text": "A phaser on this track alone.",
    "at": [
-    "presets/inserts:269 map:about"
+    "presets/inserts:301 map:about"
    ]
   },
   {
@@ -27743,7 +27764,7 @@
    "id": "b05d427c09",
    "text": "A quicker, more resonant auto-wah.",
    "at": [
-    "presets/inserts:489 map:about"
+    "presets/inserts:521 map:about"
    ]
   },
   {
@@ -27898,7 +27919,7 @@
    "id": "b1a6bf9c70",
    "text": "A larger amplifier with a firm crunch.",
    "at": [
-    "presets/inserts:343 map:about"
+    "presets/inserts:375 map:about"
    ]
   },
   {
@@ -27933,7 +27954,7 @@
    "id": "b1c75b458d",
    "text": "The multiplying tone follows the note.",
    "at": [
-    "presets/inserts:627 map:about"
+    "presets/inserts:659 map:about"
    ]
   },
   {
@@ -27983,7 +28004,7 @@
    "id": "b23e7c9829",
    "text": "Turns a voice into a flat synthetic one.",
    "at": [
-    "presets/inserts:601 map:about"
+    "presets/inserts:633 map:about"
    ]
   },
   {
@@ -28020,7 +28041,7 @@
    "id": "b25c25a674",
    "text": "Wow, flutter and a dull top.",
    "at": [
-    "presets/inserts:779 map:about"
+    "presets/inserts:811 map:about"
    ]
   },
   {
@@ -28269,7 +28290,7 @@
    "text": "A rotating speaker at full speed.",
    "at": [
     "presets/fx:179 map:about",
-    "presets/inserts:249 map:about"
+    "presets/inserts:281 map:about"
    ]
   },
   {
@@ -28589,7 +28610,7 @@
    "id": "b51e6c6e5a",
    "text": "A frequency shift fed back on itself, rising for ever.",
    "at": [
-    "presets/inserts:639 map:about"
+    "presets/inserts:671 map:about"
    ]
   },
   {
@@ -28618,7 +28639,7 @@
    "id": "b546413714",
    "text": "Small high grains over the sound.",
    "at": [
-    "presets/inserts:745 map:about"
+    "presets/inserts:777 map:about"
    ]
   },
   {
@@ -28871,7 +28892,7 @@
    "id": "b69fe7e613",
    "text": "The loudness pulses strongly and quickly.",
    "at": [
-    "presets/inserts:190 map:about"
+    "presets/inserts:222 map:about"
    ]
   },
   {
@@ -29124,7 +29145,7 @@
    "id": "b853e608e4",
    "text": "Catches peaks and leaves the rest alone.",
    "at": [
-    "presets/inserts:443 map:about"
+    "presets/inserts:475 map:about"
    ]
   },
   {
@@ -29516,7 +29537,7 @@
    "id": "bb0fed6832",
    "text": "A fixed tone multiplied in: clangs like metal.",
    "at": [
-    "presets/inserts:621 map:about"
+    "presets/inserts:653 map:about"
    ]
   },
   {
@@ -30642,7 +30663,7 @@
    "id": "c299c1a0db",
    "text": "A heavy loss of bits and rate.",
    "at": [
-    "presets/inserts:765 map:about"
+    "presets/inserts:797 map:about"
    ]
   },
   {
@@ -31289,7 +31310,7 @@
    "id": "c6a0e3329a",
    "text": "The amplifier at full gain, for long notes.",
    "at": [
-    "presets/inserts:349 map:about"
+    "presets/inserts:381 map:about"
    ]
   },
   {
@@ -31385,7 +31406,7 @@
    "id": "c762f0dfee",
    "text": "Heavy compression mixed under the dry drums.",
    "at": [
-    "presets/inserts:363 map:about"
+    "presets/inserts:395 map:about"
    ]
   },
   {
@@ -31414,7 +31435,7 @@
    "id": "c7a6aba5dc",
    "text": "A telephone's narrow band.",
    "at": [
-    "presets/inserts:804 map:about"
+    "presets/inserts:836 map:about"
    ]
   },
   {
@@ -31472,7 +31493,7 @@
    "text": "A rotating speaker turning slowly.",
    "at": [
     "presets/fx:173 map:about",
-    "presets/inserts:243 map:about"
+    "presets/inserts:275 map:about"
    ]
   },
   {
@@ -31720,6 +31741,13 @@
     "racks/cabinet-15-bass:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c94fac6d8d",
+   "text": "A plain echo in straight eighths. Nobody makes a mistake.",
+   "at": [
+    "presets/inserts:184 map:about"
+   ]
   },
   {
    "id": "c95c5cf871",
@@ -31987,7 +32015,7 @@
    "id": "cb2fbf591b",
    "text": "A wah that shuts as you play harder.",
    "at": [
-    "presets/inserts:495 map:about"
+    "presets/inserts:527 map:about"
    ]
   },
   {
@@ -32117,7 +32145,7 @@
    "id": "cc1fb84382",
    "text": "Lows and highs pulse in turn.",
    "at": [
-    "presets/inserts:196 map:about"
+    "presets/inserts:228 map:about"
    ]
   },
   {
@@ -32501,7 +32529,7 @@
    "id": "ce51887170",
    "text": "Lays a rhythm's movement over a tone.",
    "at": [
-    "presets/inserts:613 map:about"
+    "presets/inserts:645 map:about"
    ]
   },
   {
@@ -32991,7 +33019,7 @@
    "id": "d14d06239c",
    "text": "Eighth-note pulses with rounded edges and some swing.",
    "at": [
-    "presets/inserts:691 map:about"
+    "presets/inserts:723 map:about"
    ]
   },
   {
@@ -33197,7 +33225,7 @@
    "id": "d24727f24c",
    "text": "Takes the edge off each hit.",
    "at": [
-    "presets/inserts:419 map:about"
+    "presets/inserts:451 map:about"
    ]
   },
   {
@@ -33247,7 +33275,7 @@
    "id": "d292d4e3ec",
    "text": "Opens and shuts on thirty-seconds.",
    "at": [
-    "presets/inserts:685 map:about"
+    "presets/inserts:717 map:about"
    ]
   },
   {
@@ -33319,7 +33347,7 @@
    "id": "d2e4a0ddf4",
    "text": "A low-pass filter that wobbles in eighths.",
    "at": [
-    "presets/inserts:463 map:about"
+    "presets/inserts:495 map:about"
    ]
   },
   {
@@ -33378,7 +33406,7 @@
    "id": "d367c08d56",
    "text": "Strings in the current chord that ring along.",
    "at": [
-    "presets/inserts:555 map:about"
+    "presets/inserts:587 map:about"
    ]
   },
   {
@@ -33451,7 +33479,7 @@
    "id": "d41651e547",
    "text": "Two stages of clipping turned up, with a full middle.",
    "at": [
-    "presets/inserts:317 map:about"
+    "presets/inserts:349 map:about"
    ]
   },
   {
@@ -33501,7 +33529,7 @@
    "id": "d442f3fa2d",
    "text": "The sound broken up and strewn about.",
    "at": [
-    "presets/inserts:751 map:about"
+    "presets/inserts:783 map:about"
    ]
   },
   {
@@ -33691,7 +33719,7 @@
    "id": "d535beaefe",
    "text": "A hard, narrow horn.",
    "at": [
-    "presets/inserts:816 map:about"
+    "presets/inserts:848 map:about"
    ]
   },
   {
@@ -33750,7 +33778,7 @@
    "id": "d57b00ff15",
    "text": "A copy of a copy: more wobble, ticks and dropouts.",
    "at": [
-    "presets/inserts:796 map:about"
+    "presets/inserts:828 map:about"
    ]
   },
   {
@@ -33778,7 +33806,7 @@
    "id": "d59c2eff5e",
    "text": "A quieter copy an octave below.",
    "at": [
-    "presets/inserts:575 map:about"
+    "presets/inserts:607 map:about"
    ]
   },
   {
@@ -34587,7 +34615,7 @@
    "id": "db1b6e7c6f",
    "text": "Compression that breathes with the beat.",
    "at": [
-    "presets/inserts:387 map:about"
+    "presets/inserts:419 map:about"
    ]
   },
   {
@@ -34644,7 +34672,7 @@
    "id": "db6537832b",
    "text": "A recorded audience laughs every four bars.",
    "at": [
-    "presets/inserts:731 map:about"
+    "presets/inserts:763 map:about"
    ]
   },
   {
@@ -34715,7 +34743,7 @@
    "id": "dbd08a7512",
    "text": "A bass amplifier and its big speaker.",
    "at": [
-    "presets/inserts:355 map:about"
+    "presets/inserts:387 map:about"
    ]
   },
   {
@@ -34805,7 +34833,7 @@
    "id": "dc2d1a8217",
    "text": "Strings in the song's key that ring along.",
    "at": [
-    "presets/inserts:549 map:about"
+    "presets/inserts:581 map:about"
    ]
   },
   {
@@ -35269,6 +35297,13 @@
    ]
   },
   {
+   "id": "ded2a95c7e",
+   "text": "Long waits, many returns and very little treble left.",
+   "at": [
+    "presets/inserts:202 map:about"
+   ]
+  },
+  {
    "id": "deeb2fcf35",
    "text": "The parts still share their notes. Give the second part its own tune.",
    "at": [
@@ -35640,7 +35675,7 @@
    "id": "e13bca1d92",
    "text": "Opens and shuts on every sixteenth.",
    "at": [
-    "presets/inserts:661 map:about"
+    "presets/inserts:693 map:about"
    ]
   },
   {
@@ -36375,7 +36410,7 @@
    "id": "e5f0f6c056",
    "text": "Fuzz with the middle taken out.",
    "at": [
-    "presets/inserts:323 map:about"
+    "presets/inserts:355 map:about"
    ]
   },
   {
@@ -36527,7 +36562,7 @@
    "id": "e696ccf928",
    "text": "Now and then repeats, reverses or drops a sixteenth.",
    "at": [
-    "presets/inserts:705 map:about"
+    "presets/inserts:737 map:about"
    ]
   },
   {
@@ -36891,7 +36926,7 @@
    "id": "e92079f26a",
    "text": "A turntable to switch off.",
    "at": [
-    "presets/inserts:842 map:about"
+    "presets/inserts:874 map:about"
    ]
   },
   {
@@ -37014,7 +37049,7 @@
    "id": "e9d0380bed",
    "text": "A narrow band and a steady hiss.",
    "at": [
-    "presets/inserts:836 map:about"
+    "presets/inserts:868 map:about"
    ]
   },
   {
@@ -37155,7 +37190,7 @@
    "id": "eaa4f6a53f",
    "text": "A wah that opens as you play harder.",
    "at": [
-    "presets/inserts:483 map:about"
+    "presets/inserts:515 map:about"
    ]
   },
   {
@@ -37520,7 +37555,7 @@
    "id": "ecd213afb9",
    "text": "Plays many of the slices backwards.",
    "at": [
-    "presets/inserts:717 map:about"
+    "presets/inserts:749 map:about"
    ]
   },
   {
@@ -37897,7 +37932,7 @@
    "id": "ef02f1e44a",
    "text": "Opens on the offbeats.",
    "at": [
-    "presets/inserts:667 map:about"
+    "presets/inserts:699 map:about"
    ]
   },
   {
@@ -37963,7 +37998,7 @@
    "id": "ef8ef515f5",
    "text": "A wide chorus that hardly moves.",
    "at": [
-    "presets/inserts:222 map:about"
+    "presets/inserts:254 map:about"
    ]
   },
   {
@@ -38114,7 +38149,7 @@
    "id": "f0732c5de1",
    "text": "A light loss of bits, as in an early sampler.",
    "at": [
-    "presets/inserts:759 map:about"
+    "presets/inserts:791 map:about"
    ]
   },
   {
@@ -39625,7 +39660,7 @@
    "id": "fab4d7bbc1",
    "text": "A light crackle and a slow wow.",
    "at": [
-    "presets/inserts:824 map:about"
+    "presets/inserts:856 map:about"
    ]
   },
   {
@@ -39795,7 +39830,7 @@
    "id": "fb8f7f549d",
    "text": "Makes any sound say aah.",
    "at": [
-    "presets/inserts:529 map:about"
+    "presets/inserts:561 map:about"
    ]
   },
   {
@@ -39852,7 +39887,7 @@
    "id": "fbfe8fb490",
    "text": "Pulls the pitch to the nearest of five notes.",
    "at": [
-    "presets/inserts:653 map:about"
+    "presets/inserts:685 map:about"
    ]
   },
   {
@@ -39976,7 +40011,7 @@
    "id": "fcfacb8b97",
    "text": "Enough drive to make a lead sing.",
    "at": [
-    "presets/inserts:303 map:about"
+    "presets/inserts:335 map:about"
    ]
   },
   {

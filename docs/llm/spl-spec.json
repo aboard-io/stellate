@@ -6218,6 +6218,44 @@
       "state",
       "value"
     ],
+    "post.bell": [
+      "t",
+      "value"
+    ],
+    "post.do": [
+      "id",
+      "t",
+      "value"
+    ],
+    "post.move": [
+      "row",
+      "col",
+      "toRow",
+      "toCol",
+      "t",
+      "value"
+    ],
+    "post.nextDoor": [
+      "track",
+      "t",
+      "value"
+    ],
+    "post.put": [
+      "row",
+      "col",
+      "t",
+      "value"
+    ],
+    "post.snail": [
+      "row",
+      "col",
+      "t",
+      "value"
+    ],
+    "post.use": [
+      "t",
+      "value"
+    ],
     "preset.delete": [
       "kind",
       "name",
@@ -8638,7 +8676,7 @@
       "value"
     ]
   },
-  "iconsCount": 397,
+  "iconsCount": 398,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -8695,6 +8733,7 @@
     "fx:PING-PONG",
     "fx:PING-PONG II",
     "fx:PLATE",
+    "fx:POST OFFICE",
     "fx:RESONATOR",
     "fx:REVERSE",
     "fx:RING MOD",

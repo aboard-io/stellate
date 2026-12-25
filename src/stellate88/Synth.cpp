@@ -306,7 +306,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     insHush[t] = false; groupHush = false; // (a note: the track's designs heard again, Engine::hushInserts)
     v.on = true;
     v.by = rt.nextBy >= 0 ? rt.nextBy : t;
-    v.pedalWaiting = v.laneCaught = false;
+    v.pedalWaiting = v.laneCaught = v.posted = false;
     v.held = !drum;
     v.released = false;
     v.note = note;
@@ -644,6 +644,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     if (v.gesture.slot>=0)
         v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0);
     v.note = note;
+    v.posted = false;
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;

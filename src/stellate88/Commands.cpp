@@ -375,6 +375,17 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     // ---- THE LOOPER (section 60)
     // ---- THE TAPE TABLE (StudioTape.cpp)
     if (cmd == "tableAct") { const int k = tableAct(a[0].str(""), D(1, 0)); if (k < 0) return "FULL"; return k > 0; }
+    if (cmd == "postAct") { // (track, slot, act, place, place): THE POST OFFICE (PostOffice.h): BELL, PUT hole, MOVE hole hole, SNAIL hole, DO mistake
+        static const char* const ACTS[] = { "BELL", "PUT", "MOVE", "SNAIL", "DO" };
+        const std::string what = a[2].str("");
+        for (int k = 0; k < post::ACTS; ++k) if (what == ACTS[k]) {
+            const int one = k == post::DO ? post::mistakeIndex(a[3].str("").c_str()) : I(3, 0);
+            if (one < 0) return false;
+            command({ C::Post, I(0, 0), I(1, 0), k, one, 0, float(I(4, 0)) });
+            return true;
+        }
+        return false;
+    }
     if (cmd == "tablePut") return tablePut(I(0, -1), long(D(1, 0)), D(2, 0));
     if (cmd == "tableSnapshot") { // (1: a little at a time, "MORE" until it is done)
         if (I(0, 0) == 0) { if (!syncTable(true)) return "FULL"; return tableTape(); }

@@ -1741,6 +1741,25 @@ std::string Studio::statusJson(bool withTape) const {
         o += "],\"place\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.place[k], 3); }
         o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += ",\"moved\":"; num(d.moved); o += ",\"blend\":"; num(d.blend); o += ",\"tick\":"; num(d.tick); o += ",\"open\":"; list(d.open, drone::VOICES); o += ",\"turns\":"; list(d.turns, drone::VOICES); o += '}';
     }
+    o += "],\"post\":["; // [t]: a POST OFFICE there (docs/POST-OFFICE.md), or null
+    for (int t = 0; t < nt; ++t) {
+        if (t) o += ',';
+        const post::Report& d = s.post[t];
+        if (!d.on) { o += "null"; continue; }
+        const auto more = [&](double v) { o += ','; num(v); };
+        const auto doing = [&](const char* who, const post::Report::Doing& a) { o += ",\""; o += who; o += "\":[\""; o += post::mistakeName(a.what); o += "\""; more(a.since); more(a.length); o += ']'; };
+        o += "{\"now\":"; num(d.now); o += ",\"hole\":"; num(d.hole);
+        o += ",\"letters\":[";
+        for (int k = 0; k < d.n; ++k) {
+            const auto& q = d.items[k];
+            if (k) o += ',';
+            o += '['; num(q.id); more(q.due); more(q.row); more(double(q.weight)); more(q.times); more(double(q.eaten)); more(q.flags); o += ']';
+        }
+        o += "],\"snail\":["; num(d.snailRow); more(d.snailCol); more(double(d.snailSize)); more(d.snailOut ? 1 : 0); o += "],\"ate\":"; num(d.ate);
+        doing("frith", d.frith); doing("len", d.len);
+        o += ",\"shut\":"; num(d.shut ? 1 : 0); o += ",\"weighed\":["; num(d.weighed); more(d.weighedAt); more(double(d.weight)); o += ']';
+        o += ",\"rung\":"; num(d.rungAt); o += ",\"lost\":"; num(d.lost ? 1 : 0); o += ",\"bar\":"; num(d.bar); o += ",\"quiet\":"; num(d.quiet); o += '}';
+    }
     o += "],\"filtPos\":[";
     for (int t = 0; t < nt; ++t) { // (the filter cube) [t]: [cut, res, env] where the newest voice's filter is now, or null
         if (t) o += ',';

@@ -177,6 +177,38 @@ push(presets, insert({
   insert: {type: "MAIL ECHO", p: [5, 70, 40, 40], mix: 40},
 }))
 
+# ---- Echo: the post office
+
+push(presets, insert({
+  name: "Plain eighths by post", cat: "Echo", group: "Odd echo",
+  about: "A plain echo in straight eighths. Nobody makes a mistake.",
+  insert: {type: "POST OFFICE", p: [0, 0, 60, 0, 20, 0, 0, 1, 1, 1, 1, 1, 1], mix: 40},
+}))
+
+push(presets, insert({
+  name: "Plain quarters by post", cat: "Echo", group: "Odd echo",
+  about: "A plain echo on the beat, darker each time.",
+  insert: {type: "POST OFFICE", p: [1, 0, 60, 0, 60, 0, 0, 1, 1, 1, 1, 1, 1], mix: 40},
+}))
+
+push(presets, insert({
+  name: "An ordinary day", cat: "Echo", group: "Odd echo",
+  about: "Quiet notes come back soon and loud ones late, and now and then something goes wrong.",
+  insert: {type: "POST OFFICE", p: [1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1], mix: 50},
+}))
+
+push(presets, insert({
+  name: "Dub by post", cat: "Echo", group: "Odd echo",
+  about: "Long waits, many returns and very little treble left.",
+  insert: {type: "POST OFFICE", p: [2, 60, 80, 20, 80, 30, 0, 1, 1, 1, 1, 1, 1], mix: 50},
+}))
+
+push(presets, insert({
+  name: "Christmas rush", cat: "Echo", group: "Odd echo",
+  about: "Too many letters, all at once, and every mistake there is.",
+  insert: {type: "POST OFFICE", p: [0, 100, 75, 60, 30, 100, 0, 1, 1, 1, 1, 1, 1], mix: 50},
+}))
+
 # ---- Modulation: tremolo and pan
 
 push(presets, insert({

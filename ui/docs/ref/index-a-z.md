@@ -906,6 +906,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing the examples](../about-manual.md#playing-the-examples), About this manual
 - [PLUCK](ref-operators.md#pluck), Operators
 - [POP WANTS A LIST](../spl-errors.md#pop-wants-a-list), Error messages
+- [POST OFFICE](ref-inserts.md#post-office), Insert effects
 - [Precedence](../spl-expressions.md#precedence), Expressions
 - [Processing for effects](../memory.md#processing-for-effects), Memory and the budget
 - [Programs inside a song](../spl.md#programs-inside-a-song), SPL, a tour
@@ -1276,6 +1277,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The plan](../grand-tour.md#the-plan), The grand tour
 - [The plane](ref-keys.md#the-plane), Keyboard shortcuts
 - [The players of a genre](../genres.md#the-players-of-a-genre), Genres and the composer
+- [The post office](../studios.md#the-post-office), Studios and rooms
 - [The presets library](lib-presets.md)
 - [The pro-compose library](lib-pro-compose.md)
 - [The racks library](lib-racks.md)

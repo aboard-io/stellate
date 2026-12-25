@@ -176,6 +176,7 @@ struct Engine::Voice {
     // Live slots bypass Machine::retune. Start at the patch and glide subsequent edits.
     float rackNow[12] = {}, rackGoal[12] = {};
     int rackLeft[12] = {};
+    bool posted = false; // (its key was pressed by another track's POST OFFICE: that letter's key up is the one that lets it go)
     bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato
     bool accent = false, slid = false, struck = true; // (slid, struck, played: Kinds.h, Ctl)
@@ -264,6 +265,7 @@ struct Engine::TrackRt : LiveRt {
     float hand[3] = { -1, -1, -1 }; // this track's own pedal lanes: SUSTAIN, SOSTENUTO, SOFT (the instrument's lane has them all together)
     bool quiet = false;             // its notes were muted at the last block
     int nextBy = -1;                // the track whose note is starting
+    StruckNotes struck;             // (for a POST OFFICE: this block's notes at their samples)
     Performer performer;
     std::vector<wood::State> wood;  // a body for each bowed operator (Wood.h), made with the engine
     float woodPan = 0;

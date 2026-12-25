@@ -16,6 +16,7 @@
 //               closed form through the omega function), at twice the rate
 //   GRANULAR    the track's last four seconds scattered as grains (GrainFx.cpp): position, size, density, pitch,
 //               spread, feedback, and a freeze that keeps what it has; it reads seven of the slot's settings
+//   POST OFFICE every note a letter: weighed, sorted, delivered late (PostOffice.h); seven settings
 //   AMP         a guitar amplifier and its cabinet (AmpFx.cpp): two triodes, the tone stack, a push-pull pair on a
 //               supply that sags, a loudspeaker in its box; it reads six of the slot's settings
 //
@@ -28,11 +29,12 @@
 #include <memory>
 
 namespace s88 {
+namespace post { struct Report; }
 namespace fxl {
 
-// the types of this library: INS_HALL16 .. INS_AMP
-inline bool isLib(int t) { return t >= INS_HALL16 && t <= INS_AMP; }
-constexpr int COUNT = INS_AMP - INS_HALL16 + 1;
+// the types of this library: INS_HALL16 .. INS_POST
+inline bool isLib(int t) { return t >= INS_HALL16 && t <= INS_POST; }
+constexpr int COUNT = INS_POST - INS_HALL16 + 1;
 
 struct Fx {
     virtual ~Fx() = default;
@@ -43,9 +45,13 @@ struct Fx {
     virtual void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) = 0;
     // the sound in, as late as the wet is, when the wet is late (it runs a curve: Shaper.h); a channel of up to 256
     virtual const float* lateDry(int) const { return nullptr; }
+    // (a POST OFFICE: what a hand does there, on the audio thread; and what its page draws)
+    virtual void act(int /*what*/, int /*a*/, int /*b*/) {}
+    virtual const post::Report* report() const { return nullptr; }
 };
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
 std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)
+std::unique_ptr<Fx> makePost();         // (PostOffice.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 
 // ---- for the tests: the parameters in their units
