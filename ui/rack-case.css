@@ -63,5 +63,5 @@
 @media (max-width: 720px) {
   .rk-mid:has(.rc-drawer) { flex-direction: column; }
   .rk-mid > .rk-view { min-height: 0; }
-  .rc-drawer, .rc-drawer.is-wide { flex: 0 0 56%; margin: 0 8px; }
+  .rc-drawer, .rc-drawer.is-wide { flex: 0 0 72%; margin: 0 8px; }
 }

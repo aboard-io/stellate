@@ -37,7 +37,7 @@
 .k-pick-hand { grid-area: hand; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: auto; padding: 10px; border: var(--b1); border-radius: var(--r); border-left: 0; background: var(--bg); }
 .k-pick-big { border: 1px solid var(--line); background: var(--screen-bg); }
 .k-pick-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font: 600 15px/1.25 var(--sans); }
-.k-pick-chosen { padding: 1px 5px; background: var(--amber); color: #111; font: 600 12px var(--sans); }
+.k-pick-chosen { padding: 1px 8px; border-radius: 8px; background: var(--pl-ink); color: #fff; font: 600 12px var(--sans); }
 .k-pick-line { margin: 4px 0 0; font: 400 13px/1.4 var(--sans); }
 .k-pick-do { display: flex; flex-wrap: wrap; gap: 6px; }
 .k-pick-facts { display: grid; gap: 0; margin: 0; }

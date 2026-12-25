@@ -10,7 +10,7 @@ try {
   // the controls themselves on a sheet over the room, drawn and given hands as a panel does it
   const sheet = async f => { await f.evaluate(() => { const H = window.S88HwControls, box = document.createElement('div'), K = (label,min,max,value,o={}) => H.renderKnobHtml({label,min,max,value,...o}), F = (label,min,max,value,o={}) => H.renderSliderHtml({label,min,max,value,...o});
     box.id = 'sheet'; box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;overflow:auto;display:flex;flex-wrap:wrap;gap:24px;padding:40px;align-content:flex-start';
-    box.innerHTML = K('CUTOFF',20,20000,880,{unit:'Hz',size:'lg',def:880}) + K('DRIVE',0,100,64,{unit:'%',def:50}) + K('PAN',-100,100,-30,{def:0}) + K('WAVE',1,4,2,{stepped:true}) + K('MIX',0,100,35,{unit:'%',disabled:true}) + F('SUSTAIN',0,100,62,{unit:'%'}) + '<div style="width:300px">' + F('A TO B',-50,50,-12,{vertical:false,def:0}) + '</div>';
+    box.innerHTML = K('CUTOFF',20,20000,880,{unit:'Hz',size:'lg',def:880}) + K('DRIVE',0,100,64,{unit:'%',def:50}) + K('PAN',-100,100,-30,{def:0}) + K('WAVE',1,4,2,{stepped:true}) + K('MIX',0,100,35,{unit:'%',disabled:true}) + F('SUSTAIN',0,100,62,{unit:'%'}) + '<div style="width:300px">' + F('A to B',-50,50,-12,{vertical:false,def:0}) + '</div>';
     document.body.append(box); H.bindControls(box, () => {}); }); };
   const p = await room(browser,'lab:racks',{errors,viewport:{width:1440,height:900}}); await sheet(p);
   const family = p.locator('#sheet');
@@ -86,7 +86,7 @@ try {
   await p.mouse.click(r.x+r.width/2,r.y+r.height*.75);
   assert(Math.abs(await now(sustain)-25)<=2);
   assert.equal(await sustain.getAttribute('aria-orientation'),'vertical');
-  const aToB = ctl('slider','A TO B'); await drag(aToB,(await aToB.locator('.hw-sl-rail').boundingBox()).width*.3,0,'.hw-sl-cap');
+  const aToB = ctl('slider','A to B'); await drag(aToB,(await aToB.locator('.hw-sl-rail').boundingBox()).width*.3,0,'.hw-sl-cap');
   assert((await now(aToB))>5,'an across slider goes across');
   await p.page.close();
 

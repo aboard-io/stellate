@@ -9797,6 +9797,13 @@
    ]
   },
   {
+   "id": "3e629bf0bc",
+   "text": "Tap cells to seed them",
+   "at": [
+    "studios/life-sequencer:16 draw_text(text)"
+   ]
+  },
+  {
    "id": "3e7499f7d4",
    "text": "A reverb that swells up after each note.",
    "at": [
@@ -11011,16 +11018,6 @@
     "racks/cabinet-55-bass:7 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "46726c3245",
-   "text": "BOUNCE PARTICLES + EUCLID POLYGONS · KEYS A/S/D/F/G · NOTE {midi}",
-   "at": [
-    "studios/gravity-arp:34 draw_text(text)"
-   ],
-   "vars": [
-    "midi"
-   ]
   },
   {
    "id": "46752f14ca",
@@ -21519,13 +21516,6 @@
    ]
   },
   {
-   "id": "8926a5cc8b",
-   "text": "CLICK CELLS TO SEED · EVOLVE GROWS NEW MELODIES · COMMIT WRITES TO SONG",
-   "at": [
-    "studios/life-sequencer:16 draw_text(text)"
-   ]
-  },
-  {
    "id": "892752ba01",
    "text": "A different rhythm",
    "at": [
@@ -21944,6 +21934,16 @@
    "text": "The music ducks for a moment every four bars.",
    "at": [
     "presets/inserts:435 map:about"
+   ]
+  },
+  {
+   "id": "8b65a3dde8",
+   "text": "Keys A S D F G · note {midi}",
+   "at": [
+    "studios/gravity-arp:34 draw_text(text)"
+   ],
+   "vars": [
+    "midi"
    ]
   },
   {

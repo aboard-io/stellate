@@ -31,7 +31,7 @@ let room = {
     jam_bar(),
     split_hw([
       panel_col("GRAVITY ARENA · BEAT {beat} · RMS {rms}", "amber", canvas_view("GRAVITY ARENA", [
-        draw_text(0.03, 0.06, "BOUNCE PARTICLES + EUCLID POLYGONS · KEYS A/S/D/F/G · NOTE {midi}", "amber"),
+        draw_text(0.03, 0.06, "Keys A S D F G · note {midi}", "amber"),
         euclid_poly(0.26, 0.40, 0.20, 8, 5, 0, 36, "play", "KICK"),
         euclid_poly(0.74, 0.40, 0.20, 12, 7, 1, 67, "mB", "ARP"),
         bounce_ball(0.32, 0.28, 0.045, 0.34, 0.42, "I", "amber", act_scale(1, 0, 4, 96)),

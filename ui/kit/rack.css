@@ -27,8 +27,7 @@
   .rkb { padding: 8px 14px 4px; } .rkb.rk-note { padding: 0 14px 6px; }
   .rkb-gap, .rkb-word, .rkb-pic { display: none; } /* (the menu says what it is: black, silver) */
   .rkb-patch { padding-left: 12px; } .rkb-lbl .p-field { max-width: 136px; }
-  .rk-tabs .k-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
-  .rk-tabs .k-seg-btn { padding: 4px; white-space: normal; }
+  .rk-page:has(.rkb-patch) .rk-tabs, .rk-page:has(.rc-drawer, .cu-drawer) .rk-note { display: none; } /* (the patch button's list has the cabinets) */
 }
 
 /* the racks' panels (ui/kit/rack-dress.js): what is printed on them, and the lamps */

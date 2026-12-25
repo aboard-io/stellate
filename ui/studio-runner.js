@@ -1009,7 +1009,7 @@ function renderSketch(container, spec, host, source) {
   paint();
   root.S88Songs.run(spec.src).then(r => {
     if (runtime.activeSpec !== spec) return;
-    if (r.ok) { st.song = r.song; st.say = msg('studio-runner-tracks', { n: r.song.tracks.length }) + ', ' + root.S88Units.bpm(r.song.bpm); } else st.say = (r.line ? 'Line ' + r.line + ': ' : '') + r.error;
+    if (r.ok) { st.song = r.song; st.say = msg('studio-runner-tracks', { n: r.song.tracks.length }) + ', ' + root.S88Units.bpm(r.song.bpm); } else st.say = (r.line ? 'Line ' + r.line + ': ' : '') + root.S88MusicLabels.sentence(r.error);
     paint();
   });
 }
