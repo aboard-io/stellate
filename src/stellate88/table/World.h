@@ -89,6 +89,23 @@ public:
     }
     int deep = 0;                        // how often the knock now being told of was passed on: knock(how, w.deep)
 
+    // ---- water: so many grams of it, come down at a place on the table. Whatever stands there gets it, and not what pours.
+    //      false if it only wets the table
+    bool pour(float x, float y, float grams) {
+        const int was = self;
+        bool met = false;
+        for (int i = 0; i < things && !met; ++i) {
+            if (i == was || !thing[i]) continue;
+            const float r = 0.5f * std::max(put[i].kind->w, put[i].kind->d), dx = put[i].x - x, dy = put[i].y - y;
+            if (dx * dx + dy * dy > r * r) continue;
+            self = i;
+            thing[i]->wetted(*this, grams);
+            met = true;
+        }
+        self = was;
+        return met;
+    }
+
     // ---- what falls: gives it away for good. False where sixteen are already loose
     bool letGo(const Loose& b) {
         for (Loose& q : loose) if (!q.on) { q = b; q.on = 1; q.from = self; q.still = 0; return true; }

@@ -87,6 +87,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `w.key`, `w.scale` | the song's key and scale |
 | `w.wind(p, w.self)` | the wind at a place, without your own body in the way. What stands between shelters |
 | `w.knock(how)` | you have struck the wood. The rest feel it, later and less |
+| `w.pour(x, y, grams)` | water comes down there. What stands there is `wetted`; `false` if nothing does |
 | `w.letGo(body)`, `w.takeBack(body)` | a loose thing goes to the table for good, or comes back. Sixteen at most, for everybody |
 | `w.hit(note, how, when)` | this could be written down as a note. `when` is samples into the step |
 | `w.dice(n)`, `w.drift(what, t)` | chance: the same number for the same question in the same song. There is no other |

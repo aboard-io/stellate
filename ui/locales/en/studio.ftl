@@ -5822,7 +5822,7 @@ tabletop-mic = Move a microphone
 tabletop-mic-tip = Move one of the Table’s two microphones. They hear what is tied to nothing, later and softer the farther off it is.
 tabletop-cloth = Tablecloth
 tabletop-cloth-tip = With a cloth on the Table no knock goes from one thing to another.
-tabletop-bars = Starts again every
+tabletop-bars = Starts again after (bars)
 tabletop-bars-tip = After so many bars everything stands as it was put, so the song is the same each time it is played.
 tabletop-level = Level
 tabletop-level-tip = How loud the whole Table is.
@@ -5891,10 +5891,6 @@ tabletop-cm = { $value } cm
 tabletop-at = { $x }, { $y } cm
 tabletop-first = What is sung into a thing comes out changed, and what stands near it feels it.
 tabletop-on-track = It plays what { $track } plays.
-tabletop-bar-count = { $count ->
-    [one] { $count } bar
-   *[other] { $count } bars
-}
 tabletop-turn-hold = Turn { $name }
 tabletop-lead-hold = Draw a string from here: { $end }
 tabletop-when-knocked = Knocked

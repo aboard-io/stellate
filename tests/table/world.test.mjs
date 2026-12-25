@@ -1,0 +1,38 @@
+// What is between the things on the Table (src/stellate88/Tabletop.cpp): belts, strings that go round, the two microphones,
+// knocks, cloth, water, and what rolls.
+//   node tests/table/world.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { start, change, table, rms, db, peak, SR } from './harness.mjs';
+const told = (e, slot) => e.status().tabletop.things[slot].slice(3), here = dirname(fileURLToPath(import.meta.url));
+
+test('a belt: what is switched off is turned by what is on, and stops when the belt is off', async () => {
+  const two = belt => table([['fan', -30, 0, { SPEED: 40, WEIGHT: 0 }, 180], ['fan', 30, 0, { SPEED: 0, WEIGHT: 0 }, 90]], belt ? [[0, 0, 1, 0, 100, 1]] : []);
+  const e = await start(two(true)); e.render(3); const a = told(e, 0)[1], b = told(e, 1)[1]; assert(a > 5 && Math.abs(a - b) < 0.2, `${a} and ${b}`);
+  change(e, two(false)); e.render(4); assert(told(e, 1)[1] < 0.3, 'let go, it runs down');
+});
+test('the microphones: farther is later and softer, and each side hears its own', async () => {
+  const at = async (x, y, mics) => { const e = await start(table([['in', x, y]], [], { mics }), { notes: [[4, 48, 30]] }); return e.render(1.5); }, first = b => b.findIndex(v => Math.abs(v) > 1e-3);
+  const both = [[0, 30, 20], [0, 30, 20]], near = await at(0, 0, both), far = await at(0, -300, both);
+  const fall = db(rms(near)) - db(rms(far)); assert(fall > 12 && fall < 26, `${fall} dB softer`); const late = (first(far.L) - first(near.L)) / SR * 1000; assert(late > 6 && late < 11, `${late} ms later`);
+  const s = await at(-60, 0, [[-60, 30, 20], [60, 30, 20]]); assert(db(rms({ L: s.L, R: s.L })) - db(rms({ L: s.R, R: s.R })) > 6, 'the left one is nearer');
+});
+test('strings that go round are bounded, however many there are', async () => {
+  const e = await start(table([['in', -60, 0], ['fan', 0, 0], ['fan', 40, 0], ['out', 80, 0]], [[0, 0, 1, 0], [1, 0, 2, 0], [2, 0, 1, 0], [1, 0, 1, 0], [2, 0, 3, 0]]), { note: 40 }); assert(peak(e.render(4)) < 4);
+});
+test('a knock comes through the wood, and not through a cloth', async () => {
+  const set = { BAT: 100, PUSH: 100 }, shake = async cloth => { const e = await start(table([['ball', 0, 0, set], ['fan', 28, 0, { SPEED: 0 }]], [], { cloth })); let most = 0; for (let i = 0; i < 60; ++i) { e.render(0.05); most = Math.max(most, told(e, 1)[3]); } return most; };
+  const bare = await shake(false), covered = await shake(true); assert(bare > 0.004, `felt ${bare}`); assert.equal(covered, 0);
+});
+test('what rolls is stopped by what stands in its way, and is the same twice', async () => {
+  const go = async () => { const e = await start(table([['ball', 0, 0, { BAT: 100, PUSH: 70 }], ['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }], ['fan', 70, 0, { SPEED: 0 }]], [[0, 0, 0, 0]], { bars: 16 })); e.render(9); return e.status().tabletop.loose; };
+  const a = await go(), b = await go(); assert.deepEqual(a, b); assert.equal(a.length, 1); const [, x, y] = a[0]; assert(Math.hypot(x - 70, y) > 11, 'not inside it: ' + [x, y]); assert(Math.abs(x) < 1000);
+});
+test('water goes to what stands under it', t => {
+  const at = mkdtempSync(join(tmpdir(), 'table-')); try { execFileSync('c++', ['-std=c++20', join(here, 'world.cpp'), '-o', join(at, 'world')]); assert.equal(String(execFileSync(join(at, 'world'))).trim(), 'ok'); } catch (e) { if (e.code === 'ENOENT') t.skip('there is no compiler here'); else throw e; } finally { rmSync(at, { recursive: true, force: true }); }
+});
