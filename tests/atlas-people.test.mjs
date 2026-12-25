@@ -29,6 +29,12 @@ assert.deepEqual(People.bundle(state, { quiet: true }).map(m => m.kind), ['note'
 const reading = People.bundle({ ...state, notes: [],
   news: [{ who: 'ada', id: on, verb: 'read', at }] }, { now: at });
 assert.deepEqual(reading.map(m => [m.kind, m.n]), [['person', 1]]);
+// One who talks is said to, in the words and by a sign of its own that is not a colour.
+const talkers = { ...state, notes: [], news: [], me: 'x', talking: new Set(['eve']) };
+const [both] = People.bundle(talkers, { now: at });
+assert.deepEqual([both.n, both.talk, /, 1 talking$/.test(both.words)], [2, 1, true], both.words);
+const [alone] = People.bundle({ ...talkers, presence: [talkers.presence[1]] }, { now: at });
+assert.match(alone.words, /^eve at .*, talking$/);
 const notes = Array.from({ length: 99 }, (_, i) => ({ id: String(i), on: 'f:' + i, by: 'ada' }));
 const many = People.bundle({ ...state, notes });
 assert(many.length <= 24);
@@ -74,6 +80,11 @@ function draw(w, u, group = company, h = 300, ground = 'paper') {
   return Marks.build([face], win, { list, measure, u, company: group, ground });
 }
 const labels = result => result.ops.filter(op => op.op === 'text').map(op => op.text);
+const person = talk => draw(300, 1, [{ id: on, kind: 'person', n: 1, color: '#0072b2', talk }]);
+const drawnAs = drawn => drawn.ops.filter(op => op.op === 'rect').slice(2);
+assert.deepEqual(labels(person(0)), ['1 person']);
+assert.deepEqual(labels(person(1)), ['talking']);
+assert.notDeepEqual(drawnAs(person(1)), drawnAs(person(0)), 'the sign is another');
 const words = ['7 edits', '2 notes', '1 person', '3 changes'];
 assert.deepEqual(labels(draw(149, 1)), ['7', '2', '1', '3']);
 assert.deepEqual(labels(draw(150, 1)), words);

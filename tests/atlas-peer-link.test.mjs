@@ -71,6 +71,12 @@ function page(opts = {}) {
       return ch;
     }
 
+    addTransceiver(kind, o) {
+      const t = { ...o, receiver: { track: { kind } } };
+      (this.places ||= []).push(t);
+      return t;
+    }
+
     async createOffer() { return { type: 'offer', sdp: 'o' }; }
 
     async createAnswer() { return { type: 'answer', sdp: 'a' }; }
@@ -335,6 +341,38 @@ const tests = {
     } finally {
       console.warn = warn;
     }
+  },
+
+  async 'voice and screens: what is said of them is a few words, and too much ends the line'() {
+    const mal = await someone('mal');
+    const told = [];
+    let line = null;
+    const p = page({ most: 6, media: {
+      open: (peer, l) => { line = l; told.push('open ' + peer); },
+      heard: (peer, msg) => told.push(msg),
+      gone: peer => told.push('gone ' + peer),
+    } });
+    await p.enter([mal]);
+    assert.equal(p.of('rtc.join')[0].most, 6);
+    const { pc } = await p.line(mal);
+    // (heard before its channel is open, it is nothing)
+    pc.media.onmessage({ data: '{"mic":"on"}' });
+    pc.media.readyState = 'open';
+    pc.media.onopen();
+    assert.deepEqual(pc.places.map(t => [t.receiver.track.kind, t.direction]),
+      [['audio', 'sendrecv'], ['video', 'sendrecv']]);
+    assert.ok(line.audio === pc.places[0] && line.video === pc.places[1]);
+    for (const d of ['', 'x', 'null', '7', JSON.stringify({ mic: 'on', junk: 'j'.repeat(300) })]) {
+      pc.media.onmessage({ data: d });
+    }
+    pc.media.onmessage({ data: '{"mic":"on"}' });
+    assert.deepEqual(told, ['open ' + mal.id, { mic: 'on' }]);
+    line.say({ mic: 'muted' });
+    assert.deepEqual(pc.media.got, [{ mic: 'muted' }]);
+    pc.media.onmessage({ data: new ArrayBuffer(8) });
+    assert.ok(pc.closed);
+    assert.equal(told.at(-1), 'gone ' + mal.id);
+    p.link.close();
   },
 
   async 'a room that is full, and hundreds of changes whose fate is not known, asked of a few at a time'() {

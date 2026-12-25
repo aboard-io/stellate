@@ -154,6 +154,27 @@ export const PERMISSIONS = Object.freeze({
   }),
 });
 
+/**
+ * The STUN and TURN servers a page may use: addresses with commas between, or JSON as RTCPeerConnection has it
+ * (`[{ "urls": "turn:...", "username": "...", "credential": "..." }]`). What is neither stops the server: a
+ * mistake here would only be seen as people who cannot hear each other.
+ * @param {string | any[] | undefined} said
+ */
+export function readIce(said) {
+  if (!said || !said.length) {
+    return [];
+  }
+  const list = typeof said !== 'string' ? said
+    : said.trim().startsWith('[') ? JSON.parse(said) : said.split(',').map(urls => ({ urls: urls.trim() }));
+  for (const s of list) {
+    const urls = [s && s.urls].flat();
+    if (!urls.every(u => typeof u === 'string' && /^(stuns?|turns?):[^\s]+$/.test(u))) {
+      throw new Error('Not a STUN or TURN address: ' + JSON.stringify(urls));
+    }
+  }
+  return list;
+}
+
 export const PERMISSION_VERBS = Object.freeze(Object.keys(PERMISSIONS.owner));
 
 // ------------------------------------------------------------------ text & validation helpers
@@ -599,6 +620,8 @@ export function createLive(opts) {
   const presenceTtlMs = opts.presenceTtlMs ?? PRESENCE_TTL_MS;
   const wsMaxQueueBytes = opts.wsMaxQueueBytes ?? DEFAULT_MAX_QUEUE_BYTES;
   const lingerMs = opts.lingerMs;
+  // (who pages may ask for a way to each other: nobody, unless whoever runs this server says so)
+  const iceServers = readIce(opts.iceServers ?? process.env.ATLAS_ICE);
   const allowedHosts = opts.allowedHosts
     ? new Set(opts.allowedHosts.map(s => s.toLowerCase()))
     : null;
@@ -2660,6 +2683,7 @@ export function createLive(opts) {
       presence: presence(),
       unread: unreadInfo.unread,
       last_seen_seq: unreadInfo.last_seen_seq,
+      ...(iceServers.length ? { ice: iceServers } : {}),
     });
 
     const rawAfter = url.searchParams.get('after') ?? req.headers['last-event-id'];

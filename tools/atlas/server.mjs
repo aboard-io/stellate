@@ -157,6 +157,7 @@ export function createAtlas(opts = {}) {
     keepaliveMs: opts.keepaliveMs,
     lingerMs: opts.lingerMs,
     mainBranch: opts.mainBranch,
+    iceServers: opts.iceServers,
     allowedHosts: opts.allowedHosts,
     allowedOrigins: opts.allowedOrigins,
     onLiveHeat: broadcastLive,
