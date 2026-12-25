@@ -1,41 +1,83 @@
-# ALT HIP-HOP
+# ALT HIP-HOP: anything may be a loop, the key is often major, the rappers joke, sing out of tune and finish
+# each other's lines.
 let genre = {
-  name: "ALT HIP-HOP", from: "BOOM BAP", year: 1992, place: "South Central", tempo: 96,
+  name: "ALT HIP-HOP", from: "BOOM BAP", year: 1992, place: "South Central", tempo: [92, 104],
   feel: {swing: 58},
   key: "E", scale: "major", tune_scale: "major",
   harmony: {
     verse: [[1, 4, 1, 6], [1, 6, 2, 5]], chorus: [[1, 4, 1, 6], [4, 3, 6, 5]],
     bridge: [4, 4, 5, 5],
   },
+  form: {
+    sections: [{role: "intro", name: "SILLY SKIT", bars: 2, with: ["chords", "voice"]}, {role: "chorus", name: "SING BADLY", bars: 8}, {role: "verse", name: "ONE STORY", bars: 12}, {role: "verse", name: "ANOTHER ONE", bars: 12}, {role: "chorus", name: "SING BADLY", bars: 8}, {role: "verse", name: "SAME GIRL", bars: 12}, {role: "break", name: "BEAT CHANGES", bars: 4, with: ["drums", "bass", "counter"]}, {role: "chorus", name: "SING BADLY", bars: 8, times: 2}, {role: "outro", name: "STILL TALKING", bars: 4}],
+  },
+  turns: [4, 4],
   dials: {
     room: 15, dropouts: 20, ghosts: none, half_time: 0, chops: 15, lilt: none, pocket: 60,
     wear: 25,
   },
   drums: {
-    kick: [0, 3, 6, 10, 14],
-    snare: [4, 12],
-    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
-    open_hat: [],
-    then: [{kick: [0, 3, 10, 11], snare: [4, 12, 15]}],
-    reverb: 5, effect: {type: "warm", amount: 50, mix: 90},
+    kick: [{at: 0, hard: true}, {at: 3, chance: 45}, {at: 6, chance: 30}, 10, {at: 14, chance: 40}],
+    open_hat: [{at: 10, chance: 35}],
+    then: [{kick: [{at: 0, hard: true}, 3, 10, 11], snare: [{at: 4, hard: true}, {at: 12, hard: true}, {at: 15, chance: 60}]}],
+    kit: "Lo-fi kit, sampled", level: 3, reverb: 5, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "Slap bass, sampled", player: "UPRIGHT", level: 1,
-    effect: {type: "warm", amount: 65, mix: 100},
+    sound: "Finger bass, model", level: 1, effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "Tine piano, model", dark: 1, pan: -9, reverb: 21,
+    sound: "Tine piano, model", level: 5, dark: 1, pan: -9, reverb: 21,
     effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", level: -1, pan: 0,
-    reverb: 21, effect: {type: "warm", amount: 60, mix: 90},
-    moves: {shape: "vibrato", depth: 1},
+    player: "MCS", phrases: "hold", level: 1, reverb: 10,
+    effect: {type: "warm", amount: 60, mix: 90}, grows: {type: "TAPE", low: 8, high: 22},
   },
-  melody: {
-    by: {riff: 2, recite: 1}, offbeat: 60, leaps: 42, phrases: {abab: 2, aabc: 1},
-  },
+  bassline: {style: "melodic pop"},
+  melody: {rests: 26, leaps: 30, repeats: 45},
   flow: {style: "storyteller"},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 18,
+  },
+  rhythm: {
+    sound: "Vibraphone, model", plays: "sampled chord", player: "ODD LOOP", level: -6,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "refrain", player: "EVERYBODY", level: -8,
+  },
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "Loops from anywhere: jazz, soul, rock, children's records",
+    "Bright, often major, with a sense of humour",
+    "Several rappers who hand lines to one another",
+    "A half-sung hook, not quite in tune",
+    "A loose groove with a tuneful bass",
+  ],
+  tempo: [88, 106],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {snare: [4, 12], kick: [0]},
+  chords: "few",
+  has: ["kick", "bass", "tine piano", "vibraphone", "singer", "tenor duet"],
+  lacks: ["boom kick", "synth", "siren"],
+  rhythm: "The usual backbeat, played with a skip: a busy kick, a shaker, swung sixteenths.",
+  melody: "Raps that jump up at the ends of lines, and a hook the whole group sings.",
+  harmony: "I and IV or a turning four-chord round in major, with sevenths.",
+  instruments: "Sampled electric piano, vibraphone, bass, drums and shaker; sometimes a live band.",
+  form: "Hook first, then a story each, short; jokes and talking are left in.",
+  production: "Soft-edged and colourful, less heavy below than its neighbours.",
+  who: "De La Soul, A Tribe Called Quest, Jungle Brothers; the Pharcyde, Souls of Mischief, Digital Underground",
+  where: "New York and California",
+  when: "From about 1988; the West Coast records from 1990 to 1995",
+  from: ["golden age hip-hop", "jazz", "funk", "psychedelic pop"],
+  led_to: ["underground hip-hop", "neo soul", "indie rap"],
+  hear: ["Bizarre Ride II the Pharcyde, 1992", "3 Feet High and Rising, De La Soul, 1989"],
+  articles: ["Alternative hip-hop", "The Pharcyde", "Native Tongues"],
+  sure: "fairly",
+  own: ["3 Feet High and Rising"],
+  cannot: ["A singer deliberately out of tune"],
 }

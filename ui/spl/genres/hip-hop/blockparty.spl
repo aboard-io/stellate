@@ -1,39 +1,86 @@
-# BLOCKPARTY
+# BLOCKPARTY: the bar where the band drops out and the drummer plays alone, kept going on two turntables while
+# somebody calls to the crowd over it.
 let genre = {
-  name: "BLOCKPARTY", from: "FUNK", group: "HIP-HOP", year: 1973, place: "Bronx", tempo: 112,
-  feel: {swing: 56},
-  key: "E", scale: "minor", tune_scale: "blues",
-  harmony: {
-    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[1, 6, 3, 7], [1, 4, 7, 5]],
-    bridge: [4, 6, 7, 1],
+  name: "BLOCKPARTY", from: "FUNK", group: "HIP-HOP", year: 1973, place: "Bronx",
+  tempo: [102, 116],
+  feel: {swing: 55},
+  key: "E", tune_scale: "blues",
+  harmony: {follow: "stay", chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1]},
+  form: {
+    sections: [{role: "intro", name: "NEEDLE DOWN", bars: 4, with: ["chords", "bass", "percussion"]}, {role: "break", name: "THE BREAK", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "CALLING OUT", bars: 16}, {role: "chorus", name: "CROWD ANSWERS", bars: 8}, {role: "break", name: "BREAK AGAIN", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "NAMES AND BLOCKS", bars: 16}, {role: "chorus", name: "ONE MORE TIME", bars: 8}, {role: "break", name: "BREAK, TWO COPIE", bars: 8, with: ["drums", "percussion", "voice"]}, {role: "outro", name: "PLUG PULLED", bars: 4}],
   },
-  form: {plan: "dance"},
+  turns: [2, 2],
   dials: {
-    bends: none, answers: 25, locked: none, dropouts: 15, stops: none, pushes: none, busy: none,
-    ghosts: 15, claps: 25, cross: 15, chops: 20, accents: none,
+    slides: 10, bends: none, answers: 10, locked: none, stops: none, strum: 0, pushes: none,
+    busy: none, ghosts: 25, fills: 15, pocket: 56, accents: none, wear: 25,
   },
   drums: {
-    kick: [0, 2, 6, 10, 13],
-    snare: [4, 7, 9, 12, 15],
-    hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
-    open_hat: [],
-    then: [{kick: [0, 2, 7, 10, 11], snare: [4, 9, 12, 14]}],
-    kit: "Boom kit, sampled", level: 0, reverb: 6,
+    kick: [{at: 0, hard: true}, 2, {at: 7, chance: 25}, 10, {at: 13, chance: 45}],
+    snare: [{at: 4, hard: true}, {at: 7, chance: 45}, {at: 9, chance: 55}, {at: 12, hard: true}, {at: 15, chance: 40}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [{at: 6, chance: 20}, {at: 14, chance: 25}],
+    then: [{kick: [{at: 0, hard: true}, 2, {at: 6, chance: 40}, 10, 11], snare: [{at: 4, hard: true}, {at: 9, chance: 60}, {at: 12, hard: true}, 14]}],
+    with_bass: false, kit: "Loud room kit, sampled", level: 2, reverb: 12,
+    effect: {type: "crush", amount: 25, mix: 35},
   },
-  beat: {style: "electro"},
-  bass: {sound: "Slap bass, sampled", player: "UPRIGHT", level: 1, reverb: 1},
+  beat: {style: "breaks"},
+  bass: {player: "BASS", level: 0, effect: {type: "warm", amount: 45, mix: 70}},
   chords: {
-    sound: "Clav, model", player: "PAD", amp: none, level: 1, pan: -11, reverb: 18,
+    sound: "Muted guitar, sampled", amp: none, level: -2, pan: -18, reverb: 12,
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", pan: 3, reverb: 23, grows: none,
+    sound: "Lead singer, sung", player: "MC", sings: "RAP", level: 0, pan: 3, echo: 45,
+    reverb: 18, grows: none,
   },
-  bassline: {style: "disco walk"},
-  comping: {style: "horn stabs"},
-  melody: {
-    style: "rap hook", by: {recite: 2, answer: 3}, triplets: 0, rests: 30, repeats: 60,
-  },
+  melody: {style: "rap hook", triplets: 0, rests: 34, repeats: 64},
   flow: {style: "old school"},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -9,
+  },
+  rhythm: {
+    sound: "Brass section, model", plays: "horn stabs", player: "HORNS", level: 4,
+  },
+  voice: {
+    sound: "Chanting crowd", plays: "refrain", player: "THE BLOCK", level: -6,
+  },
   style: {sound: "hip-hop", mix: "HIP HOP"},
+}
+
+let reading = {
+  defines: [
+    "The drum break of a funk record, repeated from two copies",
+    "Congas in the break beside the kit",
+    "A master of ceremonies who calls, and a crowd that answers",
+    "Few syllables to the line, every line ending on the beat",
+    "Hardly any harmony: the band is a riff, or is silent",
+  ],
+  tempo: [98, 120],
+  meter: ["4/4"],
+  scale: ["blues", "minor", "dorian"],
+  steps: {snare: [4, 12], kick: [0]},
+  chords: "one",
+  has: ["std kick|room kick|kick", "conga", "bass", "guitar", "brass", "singer", "crowd"],
+  lacks: ["boom kick", "synth", "piano"],
+  rhythm: "A live drummer's bar with the snare on two and four, small strokes round it and a kick that skips. The dancers wait for it, so it returns three times and lasts longer each time.",
+  melody: "Rhymes spoken on a few notes, with gaps left for shouts back.",
+  harmony: "One chord, as in the funk record the break is cut from.",
+  instruments: "Two turntables and a mixer, a microphone with echo; on the records, drums, congas, bass, scratched guitar and horns.",
+  form: "The break, some talking over it, the break again. No verse and refrain of its own: the crowd decides how long.",
+  production: "Records through big street loudspeakers: worn, loud below, an echo on the voice.",
+  who: "DJ Kool Herc and Coke La Rock; Grandmaster Flash; Afrika Bambaataa; Grandwizzard Theodore",
+  where: "The Bronx, New York: recreation rooms, parks and streets",
+  when: "From a party in August 1973; hardly any of it was on record before 1979",
+  from: ["funk", "Jamaican sound systems", "disco", "jive talk of radio hosts"],
+  led_to: ["old-school hip-hop", "electro", "boom bap", "breakbeat"],
+  hear: [
+    "Apache, Incredible Bongo Band, 1973",
+    "The Adventures of Grandmaster Flash on the Wheels of Steel, 1981",
+  ],
+  articles: ["Old-school hip-hop", "Hip-hop", "DJ Kool Herc", "Break (music)"],
+  sure: "fairly",
+  own: ["Which players are heard on the records"],
+  cannot: [
+    "There is no turntable: the cut from copy to copy and the scratch are missing (a scratched sound, played by hand movement, is wanted)",
+  ],
 }

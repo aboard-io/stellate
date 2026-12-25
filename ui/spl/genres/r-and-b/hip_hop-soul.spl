@@ -7,7 +7,7 @@ let genre = {
     verse: [[1, 4, 1, 4], [1, 6, 4, 5]], chorus: [[1, 4, 1, 4], [6, 7, 5, 5]],
     bridge: [4, 4, 5, 5], held: true, lean: true, split: true,
   },
-  form: {plan: "song", even: false},
+  form: {even: false, sections: none},
   dials: {
     melisma: 30, dropouts: 15, rich: 35, ghosts: none, chops: 15, lilt: none, pocket: 60,
     wear: 15,
@@ -18,7 +18,7 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     open_hat: [],
     then: [{kick: [0, 3, 10, 11], snare: [4, 12]}],
-    kit: "Boom kit, sampled", reverb: 19, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Boom kit, sampled", level: 0, reverb: 19, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     sound: "Finger bass, model", player: "UPRIGHT", level: 2,
@@ -30,9 +30,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", in_thirds: true,
-    sings: "SOUL", level: -2, dark: 1, pan: 13, chorus: 20, echo: 0, reverb: 52,
+    player: "SINGER", phrases: "hold", in_thirds: true, sings: "SOUL", level: -2, dark: 1,
+    pan: 13, chorus: 20, echo: 0, reverb: 52,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
+    grows: {type: "TAPE", low: 8, high: 22},
   },
   comping: {style: "smooth keys"},
   melody: {

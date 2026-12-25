@@ -1,33 +1,81 @@
-# INSTR HIP
+# INSTR HIP: a whole song made of other records and no rapper. The drummer is cut to pieces and put back; sad
+# pianos, organs and choirs drift over him.
 let genre = {
   name: "INSTR HIP", from: "BOOM BAP", group: "BEAT MUSIC", year: 1996, place: "San Francisco",
-  tempo: 88, scale: "minor", tune_scale: "minor",
+  tempo: [78, 92],
+  feel: {swing: 57},
+  scale: "minor", tune_scale: "minor",
   harmony: {
-    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 4]], chorus: [[1, 6, 3, 7], [1, 6, 4, 5]],
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 6, 6]], chorus: [[1, 6, 3, 7], [1, 6, 4, 5]],
     bridge: [4, 6, 7, 1],
   },
+  form: {
+    sections: [{role: "intro", name: "FOUND VOICE", bars: 4, with: ["chords", "voice", "texture"]}, {role: "verse", name: "LOOP ENTERS", bars: 16}, {role: "break", name: "DRUMS IN PIECES", bars: 8, with: ["drums", "bass"]}, {role: "chorus", name: "CHOIR RECORD", bars: 8}, {role: "build", name: "HALF OF IT GONE", bars: 8, with: ["chords", "texture", "percussion"]}, {role: "verse", name: "LOOP, DARKER", bars: 16}, {role: "chorus", name: "CHOIR RECORD", bars: 8, times: 2}, {role: "outro", name: "RUN-OUT GROOVE", bars: 8, with: ["chords", "texture", "voice"]}],
+  },
   dials: {
-    room: 15, dropouts: none, rich: 35, ghosts: 25, chops: 15, lilt: none, pocket: 65, wear: 30,
+    room: 15, dropouts: 15, rich: 35, ghosts: 30, fills: 30, chops: 35, lilt: none, pocket: 65,
+    space: 60, wear: 30,
   },
   drums: {
-    kick: [0, 3, 6, 9, 12],
-    snare: [4, 7, 12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
-    open_hat: [],
-    then: [{kick: [0, 7, 9], snare: [4, 12, 15]}, {kick: [0, 3, 6, 9, 12]}, {kick: [0, 10, 11], snare: [4, 7, 12, 14]}],
-    kit: "Room kit, sampled", dark: 1, reverb: 4,
+    kick: [{at: 0, hard: true}, {at: 3, chance: 50}, {at: 6, chance: 35}, 9, {at: 14, chance: 30}],
+    snare: [{at: 4, hard: true}, {at: 7, chance: 40}, {at: 12, hard: true}, {at: 15, chance: 35}],
+    open_hat: [{at: 6, chance: 25}],
+    then: [{kick: [{at: 0, hard: true}, 7, {at: 9, chance: 70}], snare: [{at: 4, hard: true}, {at: 12, hard: true}, 15]}, {kick: [{at: 0, hard: true}, 3, 10], snare: [{at: 4, hard: true}, {at: 12, hard: true}]}, {kick: [{at: 0, hard: true}, 2, 10, 11], snare: [{at: 4, hard: true}, 7, {at: 12, hard: true}, 14]}],
+    kit: "Loud room kit, sampled", effect: {type: "crush", amount: 70, mix: 55},
   },
-  bass: {sound: "Boom sub bass", player: "UPRIGHT", level: 2, reverb: 2},
+  beat: {style: "breaks"},
+  bass: {
+    sound: "Upright bass, model", player: "DOUBLE BASS", level: -8, reverb: 2,
+  },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -1, pan: -7, reverb: 23,
+    sound: "Grand piano, model", player: "PIANO RECORD", pan: -10, reverb: 30, moves: none,
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: "FM piano, sampled", player: "E.PIANO", level: 0, pan: 8, reverb: 26, grows: none,
+    sound: {"Cello, model": 3, "Flute, model": 3, "Electric guitar, model": 2},
+    player: "OLD RECORD", phrases: "long", sings: none, level: 9, pan: 14, echo: 30, reverb: 40,
+    moves: {shape: "vibrato", depth: 2},
   },
-  melody: {
-    notes: [3, 8],
-    rhythms: [[0, 3, 6, 10, 11], [0, 1, 3, 7, 10], [2, 5, 6, 10, 13], [0, 6, 7, 9, 14]],
-    offbeat: 60,
+  melody: {style: "sampled loop", rests: 36},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 10,
   },
+  texture: {
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -9,
+  },
+  voice: {
+    sound: "Wide choir, sung", plays: "held", player: "CHOIR RECORD", level: -3,
+  },
+}
+
+let reading = {
+  defines: [
+    "No rapper and hardly a word",
+    "Everything taken from records and put together in a sampler",
+    "Live drum breaks cut up, with fills no drummer planned",
+    "Melancholy: piano, organ, choir and strings in minor",
+    "Songs that change scene slowly, like film",
+  ],
+  tempo: [74, 94],
+  meter: ["4/4"],
+  scale: ["minor"],
+  steps: {kick: [0]},
+  chords: "few",
+  has: ["kick", "upright bass", "piano", "organ", "choir", "cello|flute|guitar"],
+  lacks: ["lead singer", "boom kick", "synth"],
+  rhythm: "A real drummer's break, heavy and slow, with its bars rearranged: extra kicks, a snare too many, a fill cut short.",
+  melody: "One short phrase from a record, left hanging and repeated.",
+  harmony: "Minor, a chord or two for a long while, then a round of four when the choir comes.",
+  instruments: "Sampler and turntables; what is heard is drums, double bass, piano, organ, choir, flute, cello.",
+  form: "Layers are put on and taken off; a drum passage stands where another song has a verse.",
+  production: "Old vinyl, crackle, long echo, drums much louder than the rest.",
+  who: "DJ Shadow, DJ Krush, RJD2, Blockhead, J Dilla in his last records",
+  where: "California, London and Tokyo",
+  when: "From about 1991; Endtroducing came in 1996",
+  from: ["boom bap", "breakbeat collecting", "ambient", "film music"],
+  led_to: ["trip hop's instrumentals", "lo-fi hip-hop", "beat scene"],
+  hear: ["Endtroducing....., DJ Shadow, 1996", "Meiso, DJ Krush, 1995"],
+  articles: ["Instrumental hip-hop", "Endtroducing.....", "Hip-hop production"],
+  sure: "well",
+  own: ["RJD2, Blockhead and Meiso"],
 }
