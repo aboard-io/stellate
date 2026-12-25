@@ -47,5 +47,9 @@ try {
     });
   });
   assert.equal(new Set(styles).size,3);
-  assert.ok(edges);assert.deepEqual(errors,[]);console.log('Film print, emulsion, glitch seam and wipe endpoints OK');
+  assert.ok(edges);
+  // (the lab opened by its address while the video is still on its way: it waits, and has it)
+  const late=await b.newPage({viewport:{width:1280,height:930}}); await late.route(/\/kit\/video\.js/,async r=>{await new Promise(ok=>setTimeout(ok,2500));await r.continue();});
+  const q=await room(b,'lab:glitch',{errors,page:late}); await q.locator('.ws-view').waitFor(); await late.close();
+  assert.deepEqual(errors,[]);console.log('Film print, emulsion, glitch seam and wipe endpoints OK');
 } catch(e){console.log(errors,await p.page.evaluate(()=>document.body.innerText.slice(-360)));throw e;}finally{await b.close();}

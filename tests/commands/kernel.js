@@ -357,6 +357,15 @@ module.exports = (H, assert) => {
     } finally { Doc.load(original); }
   };
 
+  T['section.remove: a section made with patterns of its own goes with them, and changes only what it says it may'] = () => {
+    const C = window.S88C, start = V.clone(M.song), first = M.song.scenes.find(x => x.id === M.song.sections[0].scene), t = M.song.tracks.findIndex((x, i) => first.pats[i] >= 0 && x.patterns[first.pats[i]]), said = C.writeErrors.length;
+    try {
+      const n = M.song.sections.length, scenes = M.song.scenes.length, pats = M.song.tracks[t].patterns.length, was = V.clone(M.song.sections);
+      assert(C.exec('section.own', { k: 0, tracks: [t] }) !== false); assert.strictEqual(M.song.tracks[t].patterns.length, pats + 1); assert.strictEqual(M.song.scenes.length, scenes + 1);
+      assert(C.exec('section.remove', { k: 1, own: true }) !== false); assert.strictEqual(M.song.sections.length, n); assert.strictEqual(M.song.tracks[t].patterns.length, pats); assert.strictEqual(M.song.scenes.length, scenes); assert.deepStrictEqual(M.song.sections, was);
+      assert.deepStrictEqual(C.writeErrors.slice(said), []);
+    } finally { window.S88App.setSong(start); H.frames(1); }
+  };
   T['a song that is refused: the one that was here stays, it is said why, and nothing says it was opened'] = async () => {
     const A = window.S88App, H0 = window.S88Host, say = H0.say, said = [], original = V.clone(M.song); H0.say = s => { said.push(String(s)); return say(s); };
     const bad = () => { const s = V.clone(M.song); s.name = 'BROKEN'; s.scenes.push({ ...s.scenes[0] }); return s; }; // (two scenes of one id)
