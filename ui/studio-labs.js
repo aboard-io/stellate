@@ -37,6 +37,12 @@ const APPS = [
   { id: 'moth', cat: 'LABS', col: 'violet',
     get title() { return msg('moth-title'); },
     get about() { return msg('moth-about'); } },
+  { id: 'third-copy', cat: 'LABS', col: 'green',
+    get title() { return msg('copier-title'); },
+    get about() { return msg('copier-about'); } },
+  { id: 'advance-notice', cat: 'LABS', col: 'violet',
+    get title() { return msg('notice-title'); },
+    get about() { return msg('notice-about'); } },
   { id: 'weather', cat: 'LABS', col: 'blue',
     get title() { return msg('weather-title'); },
     get about() { return msg('weather-about'); } },
@@ -256,6 +262,8 @@ function stopAll() {
   root.S88BadTranslator?.stop();
   root.S88Weather?.stop();
   root.S88Moth?.stop();
+  root.S88ThirdCopy?.stop();
+  root.S88AdvanceNotice?.stop();
   if (root.S88Goodnight) root.S88Goodnight.stop();
   if (root.S88PostOffice) root.S88PostOffice.stop();
   if (root.S88LifeLab) root.S88LifeLab.stop();
@@ -790,6 +798,8 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'aquarium') root.S88Aquarium?.stop();
     if (id !== 'bad-translator') root.S88BadTranslator?.stop();
     if (id !== 'moth') root.S88Moth?.stop();
+    if (id !== 'third-copy') root.S88ThirdCopy?.stop();
+    if (id !== 'advance-notice') root.S88AdvanceNotice?.stop();
     if (id !== 'weather') root.S88Weather?.stop();
     if (id !== 'controls') root.S88ControlsPanel?.stop();
     if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
@@ -815,6 +825,8 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
   else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
   else if (id === 'moth') root.S88Moth.mount(container, host);
+  else if (id === 'third-copy') root.S88ThirdCopy.mount(container, host);
+  else if (id === 'advance-notice') root.S88AdvanceNotice.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
   else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);

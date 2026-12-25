@@ -3,8 +3,8 @@
 // A sheet is { left, right, rate, lines }. lines: the scratches it already carries, in Hz.
 //   copy(sheet, how)         one copy. With nothing wrong it is the same samples
 //   lamp(sheet, sizes, how)  several sizes under one lamp, beginning together
-//   picture(sheet, w, h)     the dark marks: time across, Hz up, both evenly
-// Runs in ui/third-copy-worker.js and in node (tests/third-copy.test.mjs).
+//   picture(sheet, w, h, top) the dark marks: time across, Hz up to TOP, both evenly
+// Runs in ui/sheets-worker.js and in node (tests/third-copy.test.mjs).
 (function (root) {
 'use strict';
 const TAU = 2 * Math.PI, ROOT2 = Math.SQRT2;
@@ -543,7 +543,7 @@ function lamp(sheet, sizes, how = {}) {
 }
 
 /** how dark each place of the page is, 0..255, from the top left */
-function picture(sheet, w, h) {
+function picture(sheet, w, h, top = TOP) {
   const N = 2048, fft = Fft()(N), window = hann(N), out = new Uint8Array(w * h);
   const re = new Float64Array(N), im = new Float64Array(N), n = sheet.left.length;
   const page = [];
@@ -557,7 +557,7 @@ function picture(sheet, w, h) {
     fft.run(re, im, false);
     const col = new Float64Array(h), hz = sheet.rate / N;
     for (let r = 0; r < h; ++r) {
-      const lo = Math.max(1, (h - 1 - r) / h * TOP / hz), hi = Math.max(lo + 1, (h - r) / h * TOP / hz);
+      const lo = Math.max(1, (h - 1 - r) / h * top / hz), hi = Math.max(lo + 1, (h - r) / h * top / hz);
       let p = 0;
       for (let k = Math.floor(lo); k < hi; ++k) p = Math.max(p, re[k] ** 2 + im[k] ** 2 + re[N - k] ** 2 + im[N - k] ** 2);
       col[r] = p * Math.max(150, lo * hz) / 1000;
@@ -565,9 +565,9 @@ function picture(sheet, w, h) {
     }
     page.push(col);
   }
-  const top = db(most);
+  const black = db(most);
   for (let c = 0; c < w; ++c) for (let r = 0; r < h; ++r)
-    out[r * w + c] = Math.round(255 * clamp((db(page[c][r]) - top + 58) / 52, 0, 1));
+    out[r * w + c] = Math.round(255 * clamp((db(page[c][r]) - black + 58) / 52, 0, 1));
   return out;
 }
 
