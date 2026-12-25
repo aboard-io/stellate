@@ -104,6 +104,11 @@ constexpr CaptureShape CAPTURE_WIND[] = {
     { 60.f, 87.f, 0.5f, 0.52f, 0.109f, 0.09f, 0.389f, 0.09f, 0.109f, 0.4f, 0.389f, 0.19f }, // Pan pipes
     { 62.f, 91.f, 0.725f, 0.34f, 0.095f, 0.17f, 0.095f, 0.17f, 0.428f, 0.17f, 0.428f, 0.17f }, // Shakuhachi
     { 69.f, 89.f, 0.4f, 0.32f, 0.2f, 0.14f, 0.2f, 0.14f, 0.21f, 0.17f, 0.21f, 0.17f }, // Ocarina
+    { 68.f, 82.f, 0.54f, 0.34f, 0.45f, 0.17f, 0.45f, 0.17f, 0.313f, 0.17f, 0.313f, 0.17f }, // Bagpipe chanter
+    { 57.f, 81.f, 0.6f, 0.34f, 0.51f, 0.17f, 0.51f, 0.17f, 0.35f, 0.17f, 0.35f, 0.17f }, // Shehnai
+    { 36.f, 60.f, 1.056f, 0.34f, 0.928f, 0.17f, 0.928f, 0.17f, 0.624f, 0.17f, 0.624f, 0.17f }, // Bass drone
+    { 38.f, 76.f, 0.42f, 0.3f, 0.06f, 0.15f, 0.06f, 0.15f, 0.2f, 0.15f, 0.2f, 0.15f }, // Bottle
+    { 67.f, 105.f, 0.3f, 0.24f, 0.15f, 0.12f, 0.15f, 0.12f, 0.15f, 0.13f, 0.15f, 0.13f }, // Whistling lips
 };
 constexpr CaptureShape CAPTURE_BUILT[] = {
     { 36.f, 84.f, 0.84f, 0.4f, 0.615f, 0.2f, 0.615f, 0.2f, 0.492f, 0.21f, 0.492f, 0.21f }, // Struck string
