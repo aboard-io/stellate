@@ -44,9 +44,9 @@ assert(feedback && Math.max(...feedback.vals) <= Math.round(1.27 * 80));
 const acid = make('ACID HOUSE');
 assert(moving(acid.tracks[1], 'RESONANCE'));
 assert(moving(acid.tracks[acid.band.members[3]], 'SEND A'));
-const body = make('ELECTRO BODY'), track = body.tracks[2];
-assert.deepEqual(track.inserts.map(x => x.type), ['VOCODER', 'CRUSHER', 'FILTER']);
-assert(moving(track, 'INSERT 3 P1') && !moving(track, 'INSERT 2 P1'));
+const body = make('ELECTROPOP'), track = body.tracks[2];
+assert.deepEqual(track.inserts.map(x => x.type), ['VOCODER', 'FILTER', 'DRIVE']);
+assert(moving(track, 'INSERT 2 P1') && !moving(track, 'INSERT 1 P1'));
 const hp = acid.tracks[1].patterns.map(p => p.lanes.find(l => l.dst === 'INSERT 3 P1')).filter(Boolean);
 assert(hp.length > 1 && hp[0].vals.at(-1) === hp[1].vals[0] && hp[1].vals.at(-1) === 70);
 for (const [from, to] of [['ELECTRO BODY', 'HOUSE'], ['DUB', 'JAZZ'], ['HOUSE', 'PIANO SONATA'],
@@ -62,8 +62,8 @@ for (const [from, to] of [['ELECTRO BODY', 'HOUSE'], ['DUB', 'JAZZ'], ['HOUSE', 
 const saved = M.dspLoad;
 try {
   M.dspLoad = song => ({ bypassed: song.band.pack?.length ? 1 : 0 });
-  const reduced = make('ELECTRO BODY');
-  assert(moving(reduced.tracks[2], 'INSERT 2 P1'));
+  const reduced = make('ELECTROPOP');
+  assert(moving(reduced.tracks[2], 'INSERT 1 P1'));
   assert(!reduced.tracks[2].inserts.some(i => i.type === 'VOCODER'));
   M.dspLoad = saved;
   assert.deepEqual([...inspect(reduced).issues], []);

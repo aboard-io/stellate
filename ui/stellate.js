@@ -2828,6 +2828,15 @@ function followLane(tr, from, to, low, high) {
     setLane(p, to, values);
   }
 }
+// A part with no automation of its own to follow swells once in each pattern, from low to high and back, so that it goes round.
+/** @param {BandTrack} tr @param {string} to @param {number} low @param {number} high */
+function swellLane(tr, to, low, high) {
+  if (low >= high || tr.patterns.some(p => (p.lanes || []).some(l => l.dst === to && new Set(l.vals).size > 1))) return;
+  for (const p of tr.patterns) {
+    const vals = Array.from({ length: p.len }, (_, i) => Math.round(low + (high - low) * Math.sin(Math.PI * i / p.len) ** 2));
+    setLane(p, to, vals);
+  }
+}
 /** @param {BandBuiltSong} out @param {BandGenre} g */
 function mixMotion(out, g) {
   const st = packStyle(g), delay = out.fx?.[1];
@@ -2844,6 +2853,7 @@ function mixMotion(out, g) {
         const dst = 'INSERT ' + (i + 1) + ' MIX';
         followLane(tr, 'CUTOFF', dst, pct(spec.low), pct(spec.high));
         followLane(tr, 'LEVEL', dst, pct(spec.low), pct(spec.high));
+        swellLane(tr, dst, pct(spec.low), pct(spec.high));
       }
     }
     if (dance && (m === 1 || m === 3) && tr.patch?.filter && tr.sound !== 'Sub bass') {

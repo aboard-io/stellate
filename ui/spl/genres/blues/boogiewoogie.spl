@@ -23,7 +23,6 @@ let genre = {
   },
   chords: {
     sound: "Upright piano, model", player: "UPRIGHT PIANO", plays: "line", pan: -20, reverb: 23,
-    grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
     sound: "Upright piano, model", player: "UPRIGHT PIANO", in_thirds: true, sings: "BLUES",
