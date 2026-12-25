@@ -1,0 +1,97 @@
+{
+ "commands": {
+  "voices.sing": {
+   "about": "Sings the next note of your voice, or stops it. The lesson measures how early or late the note began.",
+   "args": {
+    "on": "`false` ends the note. Without it, the note begins.",
+    "at": "The place of the note in steps. Without it, the place that is heard now."
+   },
+   "needs": "an open lesson about voices",
+   "why": "It works only inside a lesson about voices, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "voices.hear": {
+   "about": "Lets a voice be heard or leaves it out.",
+   "args": {
+    "voice": "The name of the voice, as it stands beside the picture.",
+    "alone": "With `true`, only this voice is heard."
+   },
+   "needs": "an open lesson about voices",
+   "why": "It works only inside a lesson about voices, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "voices.move": {
+   "about": "Moves a whole voice along the scale.",
+   "args": {
+    "voice": "The name of the voice, as it stands beside the picture.",
+    "by": "How many notes of the scale. A number below 0 moves it down."
+   },
+   "needs": "an open lesson about voices",
+   "why": "It works only inside a lesson about voices, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "voices.enter": {
+   "about": "Says where a voice comes in.",
+   "args": {
+    "voice": "The name of the voice, as it stands beside the picture.",
+    "at": "The step it comes in at, counted from 0. Without it, the place that is heard now.",
+    "by": "How many beats later than now. A number below 0 brings it in sooner."
+   },
+   "needs": "an open lesson about voices",
+   "why": "It works only inside a lesson about voices, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "voices.write": {
+   "about": "Gives a voice a note at one place.",
+   "args": {
+    "voice": "The name of the voice, as it stands beside the picture.",
+    "place": "The place, counted from 0.",
+    "note": "The key number, where 60 is middle C. Without it, the voice rests there."
+   },
+   "needs": "an open lesson about voices",
+   "why": "It works only inside a lesson about voices, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "voices.tune": {
+   "about": "Tunes a voice up or down.",
+   "args": {
+    "voice": "The name of the voice, as it stands beside the picture.",
+    "value": "The tuning in cents, which are hundredths of a half step."
+   },
+   "needs": "an open lesson about voices",
+   "why": "It works only inside a lesson about voices, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "voices.use": {
+   "about": "Changes the lesson to another piece.",
+   "args": {
+    "id": "The name of the example on the shelf."
+   },
+   "needs": "an open lesson about voices",
+   "why": "It works only inside a lesson about voices, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "voices.keep": {
+   "about": "Puts the voices that you made in the song that you came from.",
+   "needs": "an open lesson about voices",
+   "why": "It works only inside a lesson about voices, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  }
+ }
+}

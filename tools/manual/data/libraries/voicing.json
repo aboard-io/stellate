@@ -1,0 +1,287 @@
+{
+ "about": "The `voicing` library makes the steps of a lesson about voices. Each function returns one step, or changes what a step starts from.",
+ "intro": "A lesson is a room with the surface `\"voices\"` and a list of these steps. An example from the shelf of [the music of the world](../theory.md) goes round, with a line for each voice. A voice has the name of its part. Places are counted in steps, sixteen to a bar.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "listening": {
+   "about": "Asks the learner to listen for a time, and then to press Next.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "secs": "(number) How many seconds.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = listening(\"Two voices\", \"Listen.\", 8, \"They move together.\")\nsay one.goal"
+  },
+  "leaving_only": {
+   "about": "Asks the learner to hear certain voices and no others.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "voices": "(list) The names of the voices.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = leaving_only(\"One alone\", \"Hear only the chant.\", [\"CHANT\"], \"That is the tune.\")\nsay one.goal"
+  },
+  "singing": {
+   "about": "Asks the learner to sing a voice on the pad. The pad sounds the voice's own notes, and the lesson counts the ones that start in time.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "voice": "(string) The name of the voice.",
+    "n": "(number) How many notes.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = singing(\"Sing it\", \"Tap each note.\", \"SECOND VOICE\", 6, \"You sang below the chant.\")\nsay one.goal"
+  },
+  "holding": {
+   "about": "Asks the learner to hold the note of a voice.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "voice": "(string) The name of the voice.",
+    "secs": "(number) How many seconds, counted while the music plays.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = holding(\"One note stays\", \"Hold the pad.\", \"DRONE\", 8, \"That is a drone.\")\nsay one.goal"
+  },
+  "entering": {
+   "about": "Asks the learner to say where voices come in. A press on the pad goes to the nearest beat.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "where": "(map) The name of each voice and the step it comes in at. A bar has 16 steps.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = entering(\"The second comes in\", \"Press at bar 3.\", {SECOND: 32}, \"That is a round.\")\nsay one.goal"
+  },
+  "shifting": {
+   "about": "Asks the learner to move a whole voice along the scale.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "voice": "(string) The name of the voice.",
+    "by": "(number) How many notes of the scale. A number under 0 goes down.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = shifting(\"A fifth\", \"Move it one note lower.\", \"SECOND VOICE\", -1, \"Now they are a fifth apart.\")\nsay one.goal"
+  },
+  "writing": {
+   "about": "Asks the learner to write the notes of a voice, a place at a time.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "voice": "(string) The name of the voice.",
+    "text": "(string) The notes, as a part of an example has them: `c4@8 d4@8 -@16`.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = writing(\"The end\", \"Write C, then D.\", \"BASS\", \"c3@8 d3@8\", \"It goes home.\")\nsay one.goal"
+  },
+  "opposing": {
+   "about": "Asks the learner to write a voice that goes up where another goes down, and down where it goes up.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "a": "(string) The voice that stays as it is.",
+    "b": "(string) The voice to write.",
+    "n": "(number) How many moves against the other.",
+    "answer": "(string) One way to do it, for Show me.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = opposing(\"Make it answer\", \"Give it two moves the other way.\", \"UPPER\", \"LOWER\", 2, \"c4@8 d4@8 c4@8\", \"They mirror each other.\")\nsay one.goal"
+  },
+  "rubbing": {
+   "about": "Asks the learner to write a voice that stands a second from another.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "a": "(string) The voice that stays as it is.",
+    "b": "(string) The voice to write.",
+    "n": "(number) In how many places.",
+    "answer": "(string) One way to do it, for Show me.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = rubbing(\"Closer\", \"Bring it to B.\", \"HELD\", \"LEAD\", 1, \"b4@8 a4@8\", \"They rub.\")\nsay one.goal"
+  },
+  "tuning_to": {
+   "about": "Asks the learner to tune one voice against another. The lesson says how many times a second the two beat.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "voice": "(string) The voice to tune.",
+    "other": "(string) The voice to tune it to.",
+    "ratio": "(list) How fast the first vibrates for the second: `[2, 1]` is an octave above.",
+    "lo": "(number) The lowest tuning that will do, in cents.",
+    "hi": "(number) The highest.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = tuning_to(\"Tune it\", \"Stop the beating.\", \"LOW\", \"HIGH\", [1, 2], -4, 4, \"A true octave.\")\nsay one.goal"
+  },
+  "choosing": {
+   "about": "Asks the learner to change to another piece.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) The pieces to choose from, by their names on the shelf.",
+    "piece": "(string) The one to choose.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = choosing(\"The other one\", \"Choose the organum that meets.\", [\"harmony/europe/parallel-organum\", \"harmony/europe/meeting-organum\"], \"harmony/europe/meeting-organum\", \"It starts on one note.\")\nsay one.goal"
+  },
+  "hurrying": {
+   "about": "Asks for a faster tempo.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "bpm": "(number) The tempo to go over, in beats a minute.",
+    "to": "(number) The tempo that Show me takes.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = hurrying(\"Faster\", \"Go over 120.\", 120, 140, \"Now it runs.\")\nsay one.goal"
+  },
+  "composing": {
+   "about": "Asks the learner to change the piece in their own way.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "voices": "(list) The voices that may be changed.",
+    "n": "(number) How many places.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = composing(\"Yours\", \"Change three places.\", [\"LOW\"], 3, \"Two versions of one tune.\")\nsay one.goal"
+  },
+  "taking": {
+   "about": "Makes the last step of a lesson, which puts the learner's voices in their song.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"voicing\"\nlet one = taking(\"Add it to your song.\", \"Two voices are yours.\")\nsay one.goal"
+  },
+  "from_piece": {
+   "about": "Says which piece a step starts from.",
+   "params": {
+    "s": "(map) A step.",
+    "piece": "(string or map) The name of an example on the shelf, or a record of an example written in the lesson."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = from_piece(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), \"harmony/europe/parallel-organum\")\nsay one.set.use"
+  },
+  "with_voices": {
+   "about": "Says which voices are heard as a step starts.",
+   "params": {
+    "s": "(map) A step.",
+    "voices": "(list) The names of the voices. An empty list brings back all of them."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = with_voices(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), [\"CHANT\"])\nsay one.set.hear"
+  },
+  "with_lines": {
+   "about": "Gives voices other notes as a step starts.",
+   "params": {
+    "s": "(map) A step.",
+    "lines": "(map) The name of each voice and its notes."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = with_lines(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), {BASS: \"c3@16\"})\nsay one.set.write"
+  },
+  "with_moves": {
+   "about": "Moves voices along the scale as a step starts.",
+   "params": {
+    "s": "(map) A step.",
+    "moves": "(map) The name of each voice and how many notes it moves."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = with_moves(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), {BASS: 4})\nsay one.set.move"
+  },
+  "with_entries": {
+   "about": "Lets voices come in later as a step starts.",
+   "params": {
+    "s": "(map) A step.",
+    "where": "(map) The name of each voice and the step it comes in at."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = with_entries(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), {SECOND: 32})\nsay one.set.enter"
+  },
+  "with_cents": {
+   "about": "Tunes voices as a step starts.",
+   "params": {
+    "s": "(map) A step.",
+    "cents": "(map) The name of each voice and its tuning in cents."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = with_cents(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), {BASS: 20})\nsay one.set.cents"
+  },
+  "at_speed": {
+   "about": "Sets the tempo as a step starts.",
+   "params": {
+    "s": "(map) A step.",
+    "bpm": "(number) Beats a minute."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = at_speed(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), 60)\nsay one.set.bpm"
+  },
+  "with_distances": {
+   "about": "Shows how far apart two voices are at each place. 1 is the same note, 5 a fifth and 8 an octave.",
+   "params": {
+    "s": "(map) A step.",
+    "a": "(string) The first voice.",
+    "b": "(string) The second voice."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = with_distances(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), \"CHANT\", \"SECOND VOICE\")\nsay one.ties"
+  },
+  "in_places": {
+   "about": "Sets how long one place of the picture is where notes are written.",
+   "params": {
+    "s": "(map) A step.",
+    "size": "(number) The length in steps. Without this it is 8."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = in_places(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), 4)\nsay one.slot"
+  },
+  "in_rounds": {
+   "about": "Says that the piece repeats, so a note written in one round is written in all of them.",
+   "params": {
+    "s": "(map) A step.",
+    "size": "(number) The length of a round in steps."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = in_rounds(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), 16)\nsay one.span"
+  },
+  "as_round": {
+   "about": "Makes all the voices sing one tune, so what is written in one voice is written in all.",
+   "params": {
+    "s": "(map) A step."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = as_round(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"))\nsay one.canon"
+  },
+  "on_notes": {
+   "about": "Sets which notes a voice may move on.",
+   "params": {
+    "s": "(map) A step.",
+    "scale": "(list) The notes, as half steps above C."
+   },
+   "returns": "the step",
+   "example": "use \"voicing\"\nlet one = on_notes(listening(\"Two voices\", \"Listen.\", 8, \"They move together.\"), [0, 2, 4, 7, 9])\nsay one.scale"
+  }
+ }
+}
