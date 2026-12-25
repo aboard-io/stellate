@@ -74,7 +74,7 @@ To make the song of a studio your open song:
 
 > **Note:** Undo in the bar brings back the song that was open before.
 
-A desk has no such button, because it plays the open song from the start. A study has **OPEN IN THE TIMELINE** instead, which does the same.
+A desk has no such button, because it plays the open song from the start.
 
 ## Playing a studio from a track
 
@@ -416,6 +416,40 @@ The bus in the street nears when nothing is played. After a bar it is at the sto
 Use **Tab** to find each part, and the arrow keys to go from hole to hole. Press **Enter** to pick up a letter and again to put it down.
 
 The room is the insert [POST OFFICE](ref/ref-inserts.md), and works without the room open. A script can do all of it with [the insert commands](ref/cmd-insert.md).
+
+## Weather
+
+[Weather](#lab:weather) puts a track outdoors. Ida, a duck with red boots and a very small umbrella, forecasts it.
+
+To hear a track in the rain:
+
+1. Open **Weather** and choose the track under **On**. On a phone, **On** is in **More**.
+2. Play the song.
+   Loud playing raises the wind, and dark notes bring fog.
+3. Press a boot to hold the umbrella over it.
+   New rain sounds on the other side. Press the boot again to let Ida choose.
+
+A loud hit makes lightning. It comes back as thunder after 1 or 2 seconds, at half speed. **Drops** sets the notes that the rain lands on.
+
+The room is the insert [WEATHER](ref/ref-inserts.md), and works without the room open. A script uses [the insert commands](ref/cmd-insert.md).
+
+## Ant Farm
+
+[Ant Farm](#lab:ant-farm) makes variations of a pattern. Each crumb is a note, each chamber is a pitch, and the ants carry one to the other in time with the song. Mr Pike is in charge.
+
+To make a variation of a pattern:
+
+1. Open **Ant Farm** and choose the track under **On** and the pattern under **Pattern**. On a phone, **Pattern** is in **More**.
+2. Play the song.
+   You hear the ants' plan, and the song keeps its own notes.
+3. Press **New plan** for another.
+4. Press **Original** to compare.
+5. Press **Keep**.
+   The plan is written into the pattern. Undo brings the old notes back.
+
+**Policy** sets how the ants work. A tea break is a rest.
+
+The ants stay in the scale of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
 
 ## Stellate 85
 

@@ -172,7 +172,7 @@ let tutorial = {
   about: "Write a short tune and hear it go round.",
   finish: "That is a loop. Change one note and play it again.",
   steps: [
-    {goal: "Hear it", ask: "Press PLAY.", at: "#/", focus: ["play"],
+    {goal: "Hear it", ask: "Press PLAY.", at: "top", focus: ["play"],
      check: {listen: 2}, recap: "The pattern goes round once in every bar."},
   ],
 }
@@ -192,7 +192,7 @@ Table: The fields of a step
 | Field | Meaning |
 | --- | --- |
 | `goal`, `ask` | A short heading, and the words that say what to do |
-| `at` | The address that **Show me where** goes to |
+| `at` | Where it happens: `top`, `mix`, `video`, `part 1`, `sound 2` or `notes 1 3`. **Show me** goes there |
 | `focus` | The places on the screen to mark |
 | `check` | What has to be true of the song, such as `{bpm: 124}` or `{track: 3, notes: 3}` |
 | `recap` | What doing the step showed |
