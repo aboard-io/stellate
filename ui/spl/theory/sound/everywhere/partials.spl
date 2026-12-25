@@ -1,0 +1,29 @@
+# @title The partials of a low C
+# @about The tones inside one low C, one after another.
+
+let example = {
+  name: "The partials of a low C",
+  said: "harmonics, overtones",
+  kind: "harmonic series",
+  place: "Everywhere",
+  region: "Everywhere",
+  who: "Anyone who plays a string, a horn or an overtone flute: the tones lie in the string and in the pipe",
+  bpm: 88,
+  parts: [
+    {name: "LOW C", sound: "Cello, model", text: "c2@32 | c2@32 | c2@32"},
+    {name: "ITS PARTIALS", sound: "Glass partials", text: "c2@8 c3@8 g3@8 c4@8 | e4@8 g4@8 a#4@8 c5@8 | d5@8 e5@8 [c4,e4,g4,c5]@16"},
+  ],
+  marks: [
+    {at: 0, len: 32, says: "Partials 1 to 4: C, C, G, C"},
+    {at: 32, len: 32, says: "5 to 8: E, G, B flat, C"},
+    {at: 64, len: 16, says: "9 and 10: D and E"},
+    {at: 80, len: 16, says: "4, 5, 6 and 8 together are a major chord"},
+  ],
+  use: "Listen for each upper note inside the held one. The first ones are far apart and the later ones close together. A bugle plays nothing but these.",
+  varies: "The upper notes here are those of a piano. True partials lie elsewhere: the third 2 cents higher, the fifth 14 cents lower and the seventh 31 cents lower.",
+  sure: "varies",
+  source: ["Wikipedia: Harmonic series (music)", "The cents: worked out from 1200 log2 n"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/everywhere/partials" thing=example play=true

@@ -1,0 +1,24 @@
+# @title Two tunes in one line
+# @about Two tunes take turns, note by note. Move one up and both come clear.
+
+let example = {
+  name: "Two tunes in one line",
+  kind: "interleaved tunes",
+  place: "Everywhere",
+  region: "Everywhere",
+  who: "Listeners in the experiments of W. J. Dowling",
+  bpm: 108,
+  parts: [
+    {name: "BOTH", sound: "Glass partials", text: "c4@1 c4@1 c4@1 d4@1 g4@1 e4@1 g4@1 c4@1 a4@1 c4@1 a4@1 d4@1 g4@1 e4@1 g4@1 c4@1 f4@1 e4@1 f4@1 f4@1 e4@1 g4@1 e4@1 g4@1 d4@1 e4@1 d4@1 f4@1 c4@1 g4@1 c4@1 g4@1 | c4@1 c5@1 c4@1 d5@1 g4@1 e5@1 g4@1 c5@1 a4@1 c5@1 a4@1 d5@1 g4@1 e5@1 g4@1 c5@1 f4@1 e5@1 f4@1 f5@1 e4@1 g5@1 e4@1 g5@1 d4@1 e5@1 d4@1 f5@1 c4@1 g5@1 c4@1 g5@1"},
+  ],
+  marks: [
+    {at: 0, len: 32, says: "In the same octave: a tangle"},
+    {at: 32, len: 32, says: "The second an octave up: Twinkle below, Frère Jacques above"},
+  ],
+  use: "Every other note belongs to the other tune. The notes are the same both times. Only the distance changes.",
+  sure: "sources",
+  source: ["W. J. Dowling, The perception of interleaved melodies, 1973", "The pair of tunes: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/everywhere/two-tunes-one-line" thing=example play=true

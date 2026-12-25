@@ -1,0 +1,100 @@
+# HEAR, part of SPL's standard library: the steps of a lesson about sound and hearing (ui/spl/studios/theory-sound). A few
+# exact sounds go on, and each step asks for one thing done to them. The surface "sound" (ui/os/app/sound-room.js) measures it.
+#   use "room"
+#   use "hear"
+#   let room = {title: "BEATS", surface: "sound", lesson: [ starts(setting("Slow them", "Bring the second tone closer.", "b", 220.3, 221, 220.5, "..."), "pair", {a: 220, b: 222}) ]}
+# A setting has a short name: a and b are two tones in Hz, noise and tone are levels in dB, gap is a distance in semitones.
+
+# ---- what a step asks
+# move the setting K until it stands between LO and HI. TO is where Show me takes it
+def setting(goal, ask, k, lo, hi, to, recap)
+  let there = {}
+  there[k] = to
+  return {set: {}, goal: goal, ask: ask, move: [k], to: there, show: [{do: "answer"}], check: {within: {k: k, lo: lo, hi: hi}}, recap: recap}
+end
+# the same, for a thing that is worked out from the settings: "beats", "apart", "fifth", "over", "third"
+def measuring(goal, ask, k, what, lo, hi, to, recap)
+  let there = {}
+  there[k] = to
+  return {set: {}, goal: goal, ask: ask, move: [k], to: there, show: [{do: "answer"}], check: {within: {k: what, lo: lo, hi: hi}}, recap: recap}
+end
+# leave these tones of the eight on, and no others
+def choosing(goal, ask, on, recap)
+  let p = []
+  for n in 1..8
+    push(p, has(on, n) ? 1 : 0)
+  end
+  return {set: {}, goal: goal, ask: ask, parts: true, to: {p: p}, show: [{do: "answer"}], check: {on: on}, recap: recap}
+end
+# put one tone of the eight in and out, N times
+def switching(goal, ask, part, n, recap)
+  return {set: {}, goal: goal, ask: ask, parts: true, show: [{do: "flips"}], check: {flips: {part: part, n: n}}, recap: recap}
+end
+# hear each of these ways once. A way is made with one_way
+def comparing(goal, ask, ways, recap)
+  return {set: {}, goal: goal, ask: ask, pick: ways, show: [{do: "picks"}], check: {tried: len(ways)}, recap: recap}
+end
+# bring the plain tone to the pitch you hear: any of these, in Hz
+def matching(goal, ask, hz, recap)
+  return {set: {}, goal: goal, ask: ask, move: ["probe"], to: {probe: hz[0]}, show: [{do: "answer"}], check: {match: hz}, recap: recap}
+end
+# tap N times as fast as what you hear comes: "beats", or "high" for the high notes of a line
+def pulsing(goal, ask, on, n, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "taps"}], check: {pulsed: {n: n, on: on}}, recap: recap}
+end
+# move the setting K, and hear what goes with it, over at least so much of its way
+def sweeping(goal, ask, k, by, to, recap)
+  let there = {}
+  there[k] = to
+  return {set: {}, goal: goal, ask: ask, move: [k], to: there, show: [{do: "answer"}], check: {swept: {k: k, by: by}}, recap: recap}
+end
+# your own: at least N of these settings changed
+def shaping(goal, ask, ks, n, recap)
+  return {set: {}, goal: goal, ask: ask, move: ks, show: [], check: {yours: n}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def carrying(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {carried: true}, recap: recap}
+end
+
+# ---- what a step starts from, and what else it lets you do
+# the sound it begins with: a scene ("tone", "pair", "mask", "mix", "near", "equal", "stream", "shelf", "ears", "endless") and its settings
+def starts(s, scene, v)
+  s.set = {scene: scene, v: v}
+  return s
+end
+# one of the ways of a comparison: its name, and its settings
+def one_way(label, v)
+  return {label: label, v: v}
+end
+# these settings may be moved too
+def also(s, ks)
+  let l = has(s, "move") ? s.move : []
+  for k in ks
+    push(l, k)
+  end
+  s.move = l
+  return s
+end
+# the eight tones may be put in and out too
+def with_tones(s)
+  s.parts = true
+  return s
+end
+# ways to choose from, beside the settings
+def with_ways(s, ways)
+  s.pick = ways
+  return s
+end
+# a setting goes only from LO to HI in this step
+def between(s, k, lo, hi)
+  let r = has(s, "range") ? s.range : {}
+  r[k] = [lo, hi]
+  s.range = r
+  return s
+end
+# what the picture shows of two tones: "waves" the loudness as it goes, "rough" how rough each distance is, "low" the tones the ear adds
+def showing(s, what)
+  s.see = what
+  return s
+end

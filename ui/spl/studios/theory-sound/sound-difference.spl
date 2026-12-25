@@ -1,0 +1,24 @@
+# @title Tones the ear adds
+# @icon T_FM
+# @order 8
+# @about Two tones make a third one, in an amplifier and in your own ear
+use "room"
+use "hear"
+
+def two(s, v)
+  return showing(starts(s, "pair", v), "low")
+end
+
+let room = {
+  title: "Tones the ear adds", surface: "sound",
+  lesson: [
+    two(setting("A third tone", "Push these two tones into an overloaded amplifier, until a low one joins them.", "drive", 40, 100, 65, "Two went in, and one more came out at 220 Hz. Guitarists know it: two strings and an overload, and the sound grows a bass."), {a: 440, b: 660}),
+    between(two(measuring("Send it down", "Raise the second tone until the new one is down at 110 Hz.", "b", "third", 100, 120, 770, "One went up and the other went down. The new tone lies as far below the lower one as the upper one lies above it."), {a: 440, b: 600, drive: 65}), "b", 560, 820),
+    between(two(matching("Find it by ear", "The two tones, then a plain one. Bring it to the lowest tone you hear.", [280], "280 Hz: twice 440, less 600. It is called a difference tone, or a combination tone."), {a: 440, b: 600, drive: 65, probe: 420}), "probe", 150, 640),
+    between(two(sweeping("Now with your ear", "The amplifier is clean now. Move the second tone slowly, and listen for a soft low one that goes the other way.", "b", 250, 2020, "No such tone is in the sound, so if you heard it, your ear made it. The violinist Giuseppe Tartini tuned his double stops by such tones, and wrote about them in 1754."), {a: 1600, b: 1760, db: -9}), "b", 1720, 2080),
+    two(comparing("One in each ear", "Put on headphones. Hear the pair in both ears, then one tone in each.", [one_way("Both ears", {split: 0}), one_way("One in each", {split: 1})], "The soft tone goes when each ear has only one of the two. It is made in the inner ear, before the two sides meet."), {a: 1600, b: 1900, db: -9}),
+    two(comparing("Two thirds", "Hear a pure third and the third of a piano, both overloaded.", [one_way("Pure, 550 Hz", {b: 550}), one_way("Piano, 554.4 Hz", {b: 554.4})], "In the pure one the added tones fit. In the other they lie beside it and growl, so loud guitars mostly play fifths."), {a: 440, b: 550, drive: 75}),
+    between(two(shaping("Your own pair", "Give the tune a companion and some overload. Change two things.", ["b", "drive"], 2, "You wrote two parts and got more than two."), {play: "tune", a: 220, b: 293.3, drive: 0}), "b", 220, 440),
+    between(two(carrying("Add it to your song.", "Listen for it when two flutes or two high voices sing close together. The third one is you."), {play: "tune", a: 220, b: 330, drive: 65}), "b", 220, 440)
+  ]
+}

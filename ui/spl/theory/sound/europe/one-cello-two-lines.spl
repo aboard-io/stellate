@@ -1,0 +1,26 @@
+# @title One cello, two lines
+# @about The opening of a prelude by Bach: a bass, a middle and a tune from one bow.
+
+let example = {
+  name: "One cello, two lines",
+  native: "Suite Nr. 1, Prélude",
+  said: "Suite in G, BWV 1007",
+  kind: "compound line",
+  place: "Köthen, Germany, about 1720",
+  region: "Europe",
+  who: "Cellists. Johann Sebastian Bach wrote it for one cello alone",
+  bpm: 72,
+  parts: [
+    {name: "CELLO", sound: "Cello, model", text: "g2@1 d3@1 b3@1 a3@1 b3@1 d3@1 b3@1 d3@1 g2@1 d3@1 b3@1 a3@1 b3@1 d3@1 b3@1 d3@1 | g2@1 e3@1 c4@1 b3@1 c4@1 e3@1 c4@1 e3@1 g2@1 e3@1 c4@1 b3@1 c4@1 e3@1 c4@1 e3@1 | g2@1 f#3@1 c4@1 b3@1 c4@1 f#3@1 c4@1 f#3@1 g2@1 f#3@1 c4@1 b3@1 c4@1 f#3@1 c4@1 f#3@1 | g2@1 g3@1 b3@1 a3@1 b3@1 g3@1 b3@1 g3@1 g2@1 g3@1 b3@1 a3@1 b3@1 g3@1 b3@1 g3@1"},
+  ],
+  marks: [
+    {at: 0, len: 64, says: "The G below never moves. The top goes B, C, C, B"},
+  ],
+  use: "There is one note at a time. Follow the lowest notes, then the highest, and you hear two parts that no one plays together.",
+  varies: "No copy in Bach's own hand is known, and the early copies differ in their bows and in some notes. Here the first four bars are given as they are usually printed, without the bows.",
+  sure: "varies",
+  source: ["Wikipedia: Cello Suites (Bach)", "The notes: the usual printed text, from general knowledge"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/europe/one-cello-two-lines" thing=example play=true

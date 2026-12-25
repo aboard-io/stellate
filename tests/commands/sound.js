@@ -1,0 +1,60 @@
+// The sound lessons (ui/os/app/sound-room.js, ui/spl/libraries/hear.spl): every step of every lesson done as a learner does it, by
+// the commands a slider, a button and a pad run. What is made is laid in a song of the person's own, and its programs find their place.
+'use strict';
+module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ assert) => {
+  const T = /** @type {Record<string, () => Promise<void>>} */ ({}), M = H.M, S = window.S88Schema;
+  /** one check, done by hand @param {any} s @param {any} c @param {string} where */
+  const perform = async (s, c, where) => {
+    const A = window.S88App, C = window.S88C, R = A.soundRoom, v = () => R.now().v;
+    if (c.on) for (let n = 1; n <= 8; ++n) if (!!v().p[n - 1] !== c.on.includes(n)) await C.exec('hear.part', { n });
+    if (c.flips) for (let k = 0; k < c.flips.n; ++k) await C.exec('hear.part', { n: c.flips.part });
+    if (c.tried) for (let i = 0; i < s.pick.length; ++i) await C.exec('hear.pick', { i });
+    if (c.within || c.match || c.swept) for (const k of s.move) if (s.to && typeof s.to[k] === 'number') await C.exec('hear.set', { k, value: s.to[k] });
+    if (c.pulsed) for (let k = 0; k <= c.pulsed.n; ++k) await C.exec('hear.tap', { at: 1000 + k * R.every() * 1000 });
+    if (c.yours) for (const k of s.move || []) { const r = R.range(k); await C.exec('hear.set', { k, value: R.along(k, v()[k]) > 0.5 ? r.lo : r.hi }); }
+    if (c.yours && s.parts) for (let n = 2; n <= 5; ++n) await C.exec('hear.part', { n });
+    if (c.yours && s.pick && !A.roomScore()?.ok) await C.exec('hear.pick', { i: s.pick.length - 1 });
+    if (c.carried) await C.exec('hear.keep'); assert(A.roomMet(), where + ' is done by doing it: ' + JSON.stringify([c, A.roomScore(), v()]));
+  };
+  T['theory: sound: each lesson can be done from its first step to its last, and no step is done before it is begun'] = async () => {
+    const A = window.S88App, C = window.S88C, U = window.S88State.U, R = A.soundRoom, start = JSON.stringify(M.song), names = (A.splRooms || []).filter((/** @type {string} */ n) => /^sound-/.test(n)), only = process.env.LESSON; assert(names.length, 'there are lessons');
+    try {
+      for (const name of only ? names.filter((/** @type {string} */ n) => n.includes(only)) : names) {
+        await C.exec('room.open', { name }); assert.strictEqual(U.room.id, name); const l = A.room().lesson; assert(l.length >= 7 && l.length <= 9, name + ' has 7 to 9 steps');
+        assert(l[l.length - 1].check.carried && l[l.length - 2].check.yours, name + ' ends with yours, and keeping it');
+        for (let k = 0; k < l.length; ++k) {
+          if (U.room.step !== k) await C.exec('room.step', { k }); const s = A.roomStep(), where = name + ' step ' + (k + 1) + ', ' + s.goal; assert(s.recap && s.recap.length > 20 && s.ask, where + ' says something');
+          assert((s.ask.match(/[.?!](\s|$)/g) || []).length <= 2, where + ' asks in two sentences at most'); assert(s.set && s.set.scene, where + ' says what it starts from');
+          for (const key of Object.keys(s.set.v || {})) assert(key in A.soundRoom.defaults(s.set.scene), where + ': the scene has no ' + key); assert(!A.roomMet(), where + ' is not done before it is begun: ' + JSON.stringify(A.roomScore()));
+          const sc = s.set.scene, own = { mask: 'NOISE BAND', ears: 'TWO EARS', endless: 'ENDLESS GLIDE' }[/** @type {'mask'} */ (sc)]; assert.strictEqual(R.now().scene, sc, where + ' is laid'); assert.strictEqual(((M.song.micro || [])[0] || {}).name, own, where + ' has its program'); assert(M.song.tracks.some((/** @type {any} */ t) => t.patterns[0].notes.length), where + ' sounds');
+          const bad = S.validate ? S.validate(JSON.parse(JSON.stringify(M.song))) : []; assert(!bad || bad === true || !bad.length, where + ': ' + JSON.stringify(bad).slice(0, 200));
+          for (const c of s.check.all || [s.check]) await perform(s, c, where); if (s.to) for (const c of s.check.all || [s.check]) if (c.within) { assert(A.roomScore()?.ok, where + ': Show me gets there'); }
+          await C.exec('room.next');
+        }
+        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.soundRoom.made(); assert(made.tracks.length && made.tracks.every((/** @type {any} */ t) => t.patterns[0].notes.length), name + ' leaves a sound'); C.exec('room.leave');
+        A.setSong(JSON.stringify(A.INIT.song())); const n = M.song.tracks.length; await C.exec('hear.add', { made }); assert.strictEqual(M.song.tracks.length, n + made.tracks.length); assert.strictEqual(M.song.bpm, Math.round(made.bpm), name + ' gives an empty song its tempo');
+        for (const x of M.song.tracks.slice(n).flatMap((/** @type {any} */ t) => t.inserts)) if (x.type === 'USER') assert(M.song.micro[x.prog], name + ': its program came with it'); A.undo(); assert.strictEqual(M.song.tracks.length, n, 'one undo takes it out');
+      }
+    } finally { if (U.room.id) C.exec('room.leave'); A.setSong(start); }
+  };
+  T['theory: sound: Show me puts everything back, and what you made goes on into the step that keeps it'] = async () => {
+    const A = window.S88App, C = window.S88C, start = JSON.stringify(M.song), R = A.soundRoom;
+    try {
+      await C.exec('room.open', { name: 'sound-partials' }); await C.exec('room.step', { k: 4 }); const v = JSON.stringify(R.now().v), song = JSON.stringify(M.song.tracks); const shown = C.exec('room.show');
+      for (let i = 0; i < 400 && window.S88State.U.room.phase === 'show'; ++i) { H.wait(250); await H.tick(1); } await shown; assert.strictEqual(JSON.stringify(R.now().v), v); assert.strictEqual(JSON.stringify(M.song.tracks), song); assert(!A.roomMet(), 'the step is still yours to do');
+      await C.exec('room.step', { k: 6 }); await C.exec('hear.set', { k: 'tilt', value: -15 }); await C.exec('room.step', { k: 7 }); assert.strictEqual(R.now().v.tilt, -15, 'the tone you made is the one you keep');
+      await C.exec('room.step', { k: 0 }); assert(!C.can || !C.can('hear.set', { k: 'tilt', value: 0 }), 'a step moves only what it is about');
+    } finally { if (window.S88State.U.room.id) C.exec('room.leave'); A.setSong(start); }
+  };
+  T['theory: sound: the numbers it shows are the numbers it plays'] = async () => {
+    const R = window.S88App.soundRoom; let at = 0, top = 0; for (let f = 441; f < 880; ++f) { const q = R.rough(440, f, false); if (q > top) { top = q; at = f - 440; } }
+    assert(at > 20 && at < 45, 'two plain tones from 440 are roughest near a quarter of a critical band apart: ' + at); assert(R.rough(110, 137.5, false) > R.rough(440, 550, false) * 3, 'the same third is rougher low down'); assert(R.rough(220, 330, true) < R.rough(220, 320, true), 'full tones have a smooth place at the fifth');
+  };
+  T['theory: sound: a time in one ear is that time, on either side'] = async () => {
+    const A = window.S88App, C = window.S88C, start = JSON.stringify(M.song), play = (/** @type {number} */ secs) => { const x = { L: /** @type {number[]} */ ([]), R: /** @type {number[]} */ ([]) }; H.engAudio(secs, 0, 220, (/** @type {any} */ l, /** @type {any} */ r) => { x.L.push(...l); x.R.push(...r); }); return x; }, delay = async (/** @type {number} */ k, /** @type {any} */ a) => {
+      await C.exec('room.step', { k }); await C.exec('hear.set', a); assert(H.eng('setSong', [M.songForEngine()])); play(0.4); H.eng('play'); const x = play(0.3), top = Math.max(...x.L.map(Math.abs)), on = (/** @type {number[]} */ q) => q.findIndex(v => Math.abs(v) > top * 0.3); H.eng('stop'); play(0.3); return (on(x.L) - on(x.R)) / 48; };
+    try { await C.exec('room.open', { name: 'sound-sides' }); const right = await delay(1, { k: 'time', value: 500 }), left = await delay(3, { k: 'echo', value: 18 }); assert(Math.abs(right - 0.5) < 0.05, 'the left ear later by 0.5 ms: ' + right); assert(Math.abs(left + 18) < 0.2, 'the right ear later by 18 ms: ' + left); }
+    finally { if (window.S88State.U.room.id) C.exec('room.leave'); A.setSong(start); }
+  };
+  return T;
+};

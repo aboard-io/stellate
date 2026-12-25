@@ -1,0 +1,77 @@
+{
+ "about": "The sound lessons play a few exact sounds and let you change them. These commands do what the sliders, buttons and pads of a lesson do, and bring the sound you made to your song.",
+ "intro": "Open a lesson with `room.open name=\"sound-partials\"`, or from [the room](#room:theory/in). Each step allows only what it is about.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "commands": {
+  "hear.set": {
+   "about": "Moves a setting of the sound that the step is about.",
+   "args": {
+    "k": "The short name of the setting, such as `b` for the second tone.",
+    "value": "The new value, in the unit of the setting."
+   },
+   "needs": "an open sound lesson",
+   "why": "It works only inside a sound lesson, which needs the screen.",
+   "see": [
+    "hear.part",
+    "hear.pick"
+   ]
+  },
+  "hear.part": {
+   "about": "Puts one of the eight tones inside a tone in, or takes it out.",
+   "args": {
+    "n": "The tone, 1 to 8.",
+    "on": "With `true` it is heard, with `false` it is not. Without it, the tone changes over."
+   },
+   "needs": "an open sound lesson",
+   "why": "It works only inside a sound lesson, which needs the screen.",
+   "see": [
+    "hear.set"
+   ]
+  },
+  "hear.pick": {
+   "about": "Plays the sound in one of the ways that the step offers.",
+   "args": {
+    "i": "The place of the way in the row, from 0."
+   },
+   "needs": "an open sound lesson",
+   "why": "It works only inside a sound lesson, which needs the screen.",
+   "see": [
+    "hear.set"
+   ]
+  },
+  "hear.tap": {
+   "about": "Taps in time with what is heard. The lesson measures how far apart the taps are.",
+   "args": {
+    "at": "The time of the tap in milliseconds. Without it, now."
+   },
+   "needs": "an open sound lesson",
+   "why": "It works only inside a sound lesson, which needs the screen.",
+   "see": [
+    "beat.tap"
+   ]
+  },
+  "hear.keep": {
+   "about": "Finishes the last step of a sound lesson.",
+   "needs": "an open sound lesson",
+   "why": "It works only inside a sound lesson, which needs the screen.",
+   "see": [
+    "hear.add"
+   ]
+  },
+  "hear.add": {
+   "about": "Adds the tracks that a sound lesson made to the song, with their effects.",
+   "args": {
+    "made": "What the lesson made: a map with `tracks`, `micro`, `bpm` and `len`."
+   },
+   "changes": "the tracks. An empty song takes the tempo too",
+   "why": "It takes what a sound lesson made, which needs the screen.",
+   "see": [
+    "hear.keep",
+    "theory.use"
+   ]
+  }
+ }
+}

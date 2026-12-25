@@ -1,0 +1,20 @@
+# @title The note that is not there
+# @icon ear
+# @order 2
+# @about Take the lowest tone out of a note, and hear it stay
+use "room"
+use "hear"
+
+let room = {
+  title: "The note that is not there", surface: "sound",
+  lesson: [
+    starts(choosing("Take out the lowest", "Hum this note. Then take out tone 1.", [2, 3, 4, 5, 6, 7, 8], "The note did not move. Your ear works it out from the tones that are left."), "tone", {}),
+    starts(choosing("Take out more", "Leave only 3, 4, 5 and 6.", [3, 4, 5, 6], "Still the same note, and nothing sounds at 110 Hz any more. The Dutch physicist J. F. Schouten called what you hear the residue, in 1940."), "tone", {p: [0, 1, 1, 1, 1, 1, 1, 1]}),
+    starts(matching("Find it", "A plain tone follows the note. Bring it to the pitch you hum.", [110, 220], "That is the pitch your ear made. With a plain tone it is easy to land an octave above, and that counts."), "tone", {p: [0, 0, 1, 1, 1, 1, 0, 0], probe: 400}),
+    starts(choosing("Only two left", "Leave 4 and 5 alone.", [4, 5], "Here people part. Some hear the low note, some hear two high tones. Adrianus Houtsma and Julius Goldstein showed in 1972 that two are enough to carry a tune."), "tone", {p: [0, 0, 1, 1, 1, 1, 0, 0]}),
+    starts(choosing("Only the even ones", "Now leave 2, 4, 6 and 8.", [2, 4, 6, 8], "The note jumped up an octave. All that is left are multiples of 220 Hz, so your ear says 220."), "tone", {}),
+    starts(setting("A small loudspeaker", "Cut off everything below 300 Hz, as a small loudspeaker does.", "cut", 300, 500, 350, "The tune is the same tune, with its lowest tones nearly gone. Telephones worked like this for most of a century."), "tone", {play: "tune"}),
+    starts(with_tones(shaping("Your own", "Take out what you like and keep the tune. Change three things.", ["cut", "tilt"], 3, "What you took out you can still follow. This effect is called the missing fundamental.")), "tone", {play: "tune"}),
+    starts(carrying("Add it to your song.", "Organ builders use it too: two pipes a fifth apart can give a note an octave below the lower one."), "tone", {play: "tune", p: [0, 0, 1, 1, 1, 1, 0, 0]})
+  ]
+}

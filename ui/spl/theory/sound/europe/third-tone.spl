@@ -1,0 +1,28 @@
+# @title The third tone
+# @about Two high notes, and a soft low one that your ear adds.
+
+let example = {
+  name: "The third tone",
+  native: "terzo suono",
+  said: "Tartini tone, combination tone",
+  kind: "combination tone",
+  place: "Padua, Italy",
+  region: "Europe",
+  who: "Violinists and flute players, who tune by it. Giuseppe Tartini wrote about it in 1754",
+  bpm: 60,
+  parts: [
+    {name: "UPPER", sound: "Piccolo, model", text: "e6@16 f6@16 | g6@16 e6@16"},
+    {name: "LOWER", sound: "Piccolo, model", text: "c6@16 c6@16 | c6@16 c6@16"},
+  ],
+  marks: [
+    {at: 0, len: 16, says: "C and E. Listen near 270 Hz, close to C sharp 4"},
+    {at: 16, len: 48, says: "The upper note moves, and the low one leaps"},
+  ],
+  use: "Turn it up a little, and listen for a hum far below the two notes. If you hear none, change the room or your place in it.",
+  varies: "With pure thirds the low tone would be C4. With a piano's third it is 272 Hz, nearly C sharp. How loud it is differs much from ear to ear.",
+  sure: "varies",
+  source: ["G. Tartini, Trattato di musica, 1754", "Wikipedia: Combination tone", "The 272 Hz: E6 less C6 at 1318.5 and 1046.5 Hz"],
+}
+
+# hear it: this puts it in the song
+theory.use id="sound/europe/third-tone" thing=example play=true

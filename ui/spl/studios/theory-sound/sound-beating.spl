@@ -1,0 +1,25 @@
+# @title Beats
+# @icon T_OSC
+# @order 3
+# @about Two tones almost the same, and the slow wave between them
+use "room"
+use "hear"
+
+def two(s, v)
+  return showing(starts(s, "pair", v), "waves")
+end
+
+let room = {
+  title: "Beats", surface: "sound",
+  lesson: [
+    two(pulsing("Feel the wave", "Two tones sound together, 220 and 222 Hz. Tap each time the sound swells.", "beats", 6, "Two swells a second, because the tones are 2 Hz apart. Musicians call them beats."), {b: 222}),
+    between(two(measuring("Slow it down", "Bring the second tone closer, until there is one beat a second or less.", "b", "beats", 0.2, 1, 220.5, "The closer the tones, the slower the beats."), {b: 224}), "b", 214, 226),
+    between(two(measuring("Stop it", "Now make the beats stop.", "b", "beats", 0, 0.1, 220, "The two are in tune. People who tune pianos and organs listen for this, not for the pitch."), {b: 218.2}), "b", 214, 226),
+    between(two(measuring("A shimmer", "Make 6 to 9 beats a second.", "b", "beats", 6, 9, 227, "In Bali, the instruments of a gamelan are tuned in pairs, some Hz apart, so that every note shimmers. The word is ombak, wave, and each gamelan has its own speed."), {b: 222}), "b", 210, 230),
+    between(two(setting("From below", "Go under the first tone, to between 215 and 217 Hz.", "b", 215, 217, 216, "The same beats as from above. They say how far apart two tones are, and never which is the higher."), {b: 224}), "b", 210, 230),
+    between(two(measuring("A fifth", "These two are full tones, a fifth apart. Find where the beats stop.", "b", "fifth", 0, 0.5, 330, "Here the third partial of one meets the second of the other, at 660 Hz. A piano leaves this fifth 0.4 Hz narrow, and it beats three times in four seconds."), {b: 332.5, rich: 1}), "b", 326, 334),
+    two(comparing("One in each ear", "Put on headphones. Hear the two tones in both ears, then one in each.", [one_way("Both ears", {split: 0}), one_way("One in each", {split: 1})], "The picture went flat, because the tones no longer meet in the air. Many people still hear a soft wave, made in the head: a binaural beat."), {b: 224}),
+    between(two(with_ways(shaping("Your own wave", "Give this tune a wave you like. Change two things.", ["b", "drive"], 2, "Two almost equal voices make a sound wide and alive. Accordions, twelve-string guitars and choirs do it."), [one_way("Plain tones", {rich: 0}), one_way("Full tones", {rich: 1})]), {play: "tune", b: 220}), "b", 214, 230),
+    two(carrying("Add your two tones to your song.", "Synthesizers call this detune. Now you can say how much, by counting."), {play: "tune", b: 221.5, rich: 1})
+  ]
+}
