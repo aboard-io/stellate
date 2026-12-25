@@ -142,7 +142,7 @@ say len(pakhawaj())
 ```
 
 ```result
-5
+6
 ```
 
 ## pakhawaj_strokes

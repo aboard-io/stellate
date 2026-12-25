@@ -39,7 +39,7 @@ let genre = {
     leaps: 30, chorus: "higher",
   },
   rhythm: {
-    sound: "Driven guitar, sampled", plays: "big chords", player: "GUITARS", level: -7,
+    sound: "Driven guitar, sampled", plays: "big chords", player: "GUITARS", level: -14,
   },
   texture: {
     sound: "String section, sampled", plays: "held", player: "STRINGS", level: -8,

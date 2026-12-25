@@ -37,7 +37,7 @@ let genre = {
   },
   texture: {sound: "Harp, model", plays: "varied", player: "HARP", level: -2},
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: 1},
-  voice: {sound: "Quena, model", plays: "answers", player: "QUENA", octave: 1, level: 11},
+  voice: {sound: "Quena, model", plays: "answers", player: "QUENA", level: 11},
   style: {sound: "latin", mix: "LATIN", air: true, glue: 3},
 }
 

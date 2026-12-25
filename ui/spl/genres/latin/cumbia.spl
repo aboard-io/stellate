@@ -55,7 +55,7 @@ let genre = {
     bars: 1,
     player: "GUACHARACA", level: 1,
   },
-  texture: {sound: "Clarinet, model", plays: "varied", player: "CLARINET", octave: 1, level: 4},
+  texture: {sound: "Clarinet, model", plays: "varied", player: "CLARINET", octave: 1, level: 12},
   counter: {sound: "Clarinet, model", plays: "sixths", player: "CLARINET 2", level: 0},
   voice: {sound: "Tenor duet, sung", plays: "sixths", player: "CORO", level: 0},
   style: {sound: "latin", mix: "LATIN"},

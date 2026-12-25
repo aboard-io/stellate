@@ -51,7 +51,7 @@ let genre = {
   texture: {sound: "Mandolin, model", plays: "varied", player: "PHIN", octave: 0, level: 4},
   rhythm: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -14},
   counter: {sound: "Trumpet, model", plays: "varied", player: "TRUMPETS", level: 0},
-  voice: {sound: "Khaen, model", plays: "sixths", player: "KHAEN", octave: 1, level: -1},
+  voice: {sound: "Khaen, model", plays: "fifths", player: "KHAEN", level: -1},
   style: {sound: "world", mix: "SE ASIAN", glue: 3},
 }
 

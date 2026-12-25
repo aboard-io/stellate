@@ -43,7 +43,7 @@ let genre = {
     line: [[0, 1, 2], [3, 5, 2], [6, 8, 2], [8, 5, 2], [11, 3, 2], [14, 5, 1]],
   },
   rhythm: {
-    sound: "Cavaquinho, model", player: "CAK", octave: 1, level: 0,
+    sound: "Cavaquinho, model", player: "CAK", pan: 14, level: -10,
     line: [[1, 5, 1], [3, 5, 1], [5, 5, 1], [7, 5, 1], [9, 5, 1], [11, 5, 1], [13, 5, 1], [15, 5, 1]],
   },
   texture: {

@@ -39,7 +39,7 @@ let genre = {
   },
   percussion: {sound: "Hand drum kit, model", plays: "tambourine", level: 0},
   rhythm: {
-    sound: "Steel guitar, model", plays: "strum", player: "ACOUSTIC", level: -9,
+    sound: "Steel guitar, model", plays: "strum", player: "ACOUSTIC", level: 7,
   },
   counter: {
     sound: "String section, sampled", plays: "counter", player: "STRINGS", level: -10,

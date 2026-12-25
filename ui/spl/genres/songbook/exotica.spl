@@ -48,7 +48,7 @@ let genre = {
   },
   drone: {sound: "Gong, sampled", plays: "pulse", player: "GONG"},
   texture: {
-    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -9,
+    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -1,
   },
   counter: {sound: "Marimba, model", plays: "own", player: "MARIMBA", level: 4},
   voice: {sound: "Night bird", plays: "skeleton", player: "BIRD CALLS", level: -8},

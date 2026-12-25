@@ -37,10 +37,10 @@ let genre = {
   },
   rhythm: {sound: "Guitar wall", plays: "held", player: "THIRD GTR", level: -4},
   texture: {
-    sound: "Driven guitar, sampled", plays: "tremolo", player: "ROAR", level: -6,
+    sound: "Driven guitar, sampled", plays: "tremolo", player: "ROAR", level: -22,
   },
   counter: {
-    sound: "Glockenspiel, model", plays: "skeleton", player: "GLOCKENSPIEL", level: -2,
+    sound: "Glockenspiel, model", plays: "skeleton", player: "GLOCKENSPIEL", level: 11,
   },
 }
 

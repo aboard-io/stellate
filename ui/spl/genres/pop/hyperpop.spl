@@ -48,7 +48,7 @@ let genre = {
   },
   rhythm: {sound: "FM bell", plays: "running", player: "METAL BELLS", level: -18},
   texture: {
-    sound: "Glockenspiel, model", plays: "arpeggio", player: "TOY BELLS", level: -20,
+    sound: "Glockenspiel, model", plays: "arpeggio", player: "TOY BELLS", level: -29,
   },
   counter: {sound: "Digital lead", plays: "answers", player: "BENT SYNTH"},
   style: {glue: 8},

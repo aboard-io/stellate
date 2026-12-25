@@ -40,7 +40,7 @@ let genre = {
   rhythm: {sound: "Harp, model", plays: "arpeggio", player: "HARPS", level: -5},
   texture: {sound: "Clarinet, model", plays: "held", player: "CLARINETS", level: -3},
   counter: {
-    sound: "French horn, model", plays: "counter", player: "HORN", octave: -1, level: -10,
+    sound: "French horn, model", plays: "counter", player: "HORN", octave: -1, level: -2,
   },
   voice: {sound: "Oboe, model", plays: "own", player: "OBOE", level: 2},
   style: {sound: "orchestral", glue: 1},

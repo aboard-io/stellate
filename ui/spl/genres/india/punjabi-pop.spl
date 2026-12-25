@@ -33,13 +33,13 @@ let genre = {
     sound: "Boom sub bass", player: "808", level: 8, reverb: 0,
     effect: {type: "warm", amount: 50, mix: 80},
   },
-  chords: {level: 1, pan: -8, echo: 16},
+  chords: {level: 9, pan: -8, echo: 16},
   lead: {
     phrases: "hold", sings: "RAGA", level: -3, pan: 0, echo: 20, reverb: 26,
     effect: {type: "chorus", amount: 30, mix: 40},
   },
   bassline: {style: "808"},
-  comping: {style: "bhangra"},
+  comping: {style: "bhangra", by: "riff"},
   melody: {
     by: "song", notes: [5, 9], held: 66, range: [-3, 8], shape: {falls: 2, wave: 2}, leaps: 20,
     repeats: 12, chorus: "new",
@@ -54,7 +54,7 @@ let genre = {
     player: "DHOL LOOP", level: -4,
   },
   texture: {sound: "Soft saw pad", plays: "held", player: "PAD", level: -15},
-  counter: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 2},
+  counter: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: -8},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "DOUBLE", level: -2},
   style: {sound: "hip-hop", glue: 6},
 }

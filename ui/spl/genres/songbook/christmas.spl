@@ -38,7 +38,7 @@ let genre = {
     player: "SLEIGH", level: 23,
   },
   rhythm: {
-    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -4,
+    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: 11,
   },
   texture: {sound: "String ensemble, model", plays: "held", player: "STRINGS"},
   counter: {

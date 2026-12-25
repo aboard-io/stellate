@@ -39,7 +39,7 @@ let genre = {
   },
   percussion: {sound: "Hand drum kit, model", plays: "congas", level: -7},
   rhythm: {
-    sound: "Upright piano, model", plays: "boogie", player: "PIANO", level: -9,
+    sound: "Upright piano, model", plays: "boogie", player: "PIANO", level: 2,
   },
   texture: {
     sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -14,

@@ -39,7 +39,7 @@ let genre = {
   rhythm: {
     sound: "Twelve-string, model", plays: "strum", player: "TWELVE", level: -10,
   },
-  texture: {sound: "Banjo, model", plays: "running", player: "BANJO", level: -14},
+  texture: {sound: "Banjo, model", plays: "running", player: "BANJO", level: -6},
   counter: {
     sound: "Pedal steel, model", plays: "answers", player: "STEEL", level: 6,
   },

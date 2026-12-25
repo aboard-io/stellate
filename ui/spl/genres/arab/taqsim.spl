@@ -30,7 +30,7 @@ let genre = {
   melody: {
     style: "maqam", by: {unfold: 5, song: 1}, notes: [4, 10], triplets: 10, rests: 42,
   },
-  drone: {sound: "Cello, model", plays: "drone", player: "CELLO", level: 4},
+  drone: {sound: "Cello, model", plays: "drone", player: "CELLO", level: -4},
 }
 
 let reading = {
