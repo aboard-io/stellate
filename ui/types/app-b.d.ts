@@ -643,4 +643,14 @@ interface S88AppApi {
   formTake(s: Song, list: { i: number; bar: number | null }[]): Op[];
   cubeScripts(): any[];
   cubeGallery(): any[];
+  slider: {
+    state(): {
+      genre: string; blendGenre: string; blendAmount: number; position: number; seed: number;
+      held: Record<string, number>; layers: Record<GenreSliderLayerId, number>;
+      account: GenreSliderAccountRow[]; summary: string;
+    };
+    original(): Song;
+    preview(pos?: number): GenreSliderResult;
+    seal(): void;
+  };
 }

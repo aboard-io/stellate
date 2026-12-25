@@ -7441,7 +7441,7 @@
   "group": "Libraries",
   "number": "7.36",
   "path": "ref/lib-genres",
-  "cells": 60,
+  "cells": 65,
   "heads": [
    {
     "id": "genre",
@@ -7682,6 +7682,26 @@
    {
     "id": "fromsong",
     "text": "fromsong"
+   },
+   {
+    "id": "slide-to",
+    "text": "slide_to"
+   },
+   {
+    "id": "slide-blend",
+    "text": "slide_blend"
+   },
+   {
+    "id": "slide-layer",
+    "text": "slide_layer"
+   },
+   {
+    "id": "slide-hold",
+    "text": "slide_hold"
+   },
+   {
+    "id": "slide-reset",
+    "text": "slide_reset"
    },
    {
     "id": "related-topics",
@@ -12013,7 +12033,7 @@
   "group": "Commands",
   "number": "7.89",
   "path": "ref/cmd-band",
-  "cells": 14,
+  "cells": 21,
   "heads": [
    {
     "id": "band-another",
@@ -12066,6 +12086,34 @@
    {
     "id": "band-seed",
     "text": "band.seed"
+   },
+   {
+    "id": "band-slider",
+    "text": "band.slider"
+   },
+   {
+    "id": "band-slidercommit",
+    "text": "band.sliderCommit"
+   },
+   {
+    "id": "band-sliderhold",
+    "text": "band.sliderHold"
+   },
+   {
+    "id": "band-sliderlayer",
+    "text": "band.sliderLayer"
+   },
+   {
+    "id": "band-sliderreset",
+    "text": "band.sliderReset"
+   },
+   {
+    "id": "band-sliderseed",
+    "text": "band.sliderSeed"
+   },
+   {
+    "id": "band-slidertarget",
+    "text": "band.sliderTarget"
    },
    {
     "id": "band-undo",

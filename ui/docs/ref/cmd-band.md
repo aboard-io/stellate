@@ -27,6 +27,13 @@ Table: Commands on this page
 | [`band.pick`](#band-pick) | Picks the genre that the other `band` commands use. |
 | [`band.play`](#band-play) | Makes a new song in a genre, with the seed that `band.seed` set. |
 | [`band.seed`](#band-seed) | Sets the number that chooses the song. |
+| [`band.slider`](#band-slider) | Moves the open song toward the target genre by crossing each musical layer in turn. |
+| [`band.sliderCommit`](#band-slidercommit) | Keeps the current slid song as the new starting song at 0 and releases all held layers. |
+| [`band.sliderHold`](#band-sliderhold) | Holds a slider layer where it stands so the main slider does not move it, or releases it back to follow the main slider. |
+| [`band.sliderLayer`](#band-sliderlayer) | Sets one layer of the genre slider to its own position and holds it there independently of the main slider. |
+| [`band.sliderReset`](#band-sliderreset) | Returns the genre slider to 0, releases all held layers and restores the starting song unchanged to the bit. |
+| [`band.sliderSeed`](#band-sliderseed) | Sets the seed used by the genre slider so the same song, target and seed always give the same result. |
+| [`band.sliderTarget`](#band-slidertarget) | Sets the target genre for the genre slider, and an optional second genre mixed into it. |
 | [`band.undo`](#band-undo) | Takes back the last new song or mix that the band made. |
 
 ## band.another
@@ -379,6 +386,201 @@ and 39 more changes
 ```
 
 See also: [`band.another`](cmd-band.md#band-another), [`band.newSong`](cmd-band.md#band-newsong), [Generative music](../generative.md).
+
+## band.slider
+
+```text
+band.slider value=WHOLE
+```
+
+Moves the open song toward the target genre by crossing each musical layer in turn. At 0 the original song comes back unchanged to the bit.
+
+Table: Arguments of band.slider
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes | 0 to 100 |  | The slider position, from 0 to 100. |
+
+Changes: the whole song in one undo step.
+
+```spl alone
+band.newSong genre="MINUET"
+band.sliderTarget genre="JAZZ" blend="DASTGAH" mix=50
+band.slider value=50
+say song.bpm
+```
+
+```result
+96
+```
+
+See also: [`band.sliderTarget`](cmd-band.md#band-slidertarget), [`band.sliderLayer`](cmd-band.md#band-sliderlayer), [`band.sliderHold`](cmd-band.md#band-sliderhold), [`band.sliderReset`](cmd-band.md#band-sliderreset).
+
+## band.sliderCommit
+
+```text
+band.sliderCommit
+```
+
+Keeps the current slid song as the new starting song at 0 and releases all held layers.
+
+Changes: the slider starting point, not the open song.
+
+```spl alone
+band.newSong genre="MINUET"
+band.sliderTarget genre="JAZZ"
+band.slider value=50
+band.sliderCommit
+```
+
+The song does not change.
+
+See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderReset`](cmd-band.md#band-sliderreset).
+
+## band.sliderHold
+
+```text
+band.sliderHold layer=TEXT [on=TRUE]
+```
+
+Holds a slider layer where it stands so the main slider does not move it, or releases it back to follow the main slider.
+
+Table: Arguments of band.sliderHold
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `layer` | string | Yes |  |  | The layer name: `"feel"`, `"drums"`, `"bass"`, `"harmony"`, `"scale"`, `"ornament"`, `"instruments"` or `"formMix"`. |
+| `on` | true or false | No |  |  | True to hold the layer, false to release it. Omitting it toggles the hold. |
+
+Changes: the held layer map, and the song when releasing moves the layer.
+
+```spl alone
+band.newSong genre="MINUET"
+band.sliderTarget genre="JAZZ"
+band.sliderHold layer="harmony" on=true
+band.slider value=75
+```
+
+```result
+song.bpm: was 120, now 94
+song.swing: was 50, now 61
+song.swingDiv: was 16, now 8
+song.scale: was "MAJOR", now "SHUR"
+and 197 more changes
+```
+
+See also: [`band.sliderLayer`](cmd-band.md#band-sliderlayer), [`band.slider`](cmd-band.md#band-slider).
+
+## band.sliderLayer
+
+```text
+band.sliderLayer layer=TEXT value=WHOLE
+```
+
+Sets one layer of the genre slider to its own position and holds it there independently of the main slider.
+
+Table: Arguments of band.sliderLayer
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `layer` | string | Yes |  |  | The layer name: `"feel"`, `"drums"`, `"bass"`, `"harmony"`, `"scale"`, `"ornament"`, `"instruments"` or `"formMix"`. |
+| `value` | whole number | Yes | 0 to 100 |  | The layer position, from 0 to 100. |
+
+Changes: the song in one undo step, and holds that layer.
+
+```spl alone
+band.newSong genre="MINUET"
+band.sliderTarget genre="JAZZ"
+band.sliderLayer layer="drums" value=80
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 1, now 14
+song.tracks[0].patterns[1].notes length: was 1, now 14
+song.tracks[0].patterns[2].notes length: was 2, now 14
+song.tracks[0].patterns[3].notes length: was 1, now 14
+and 10 more changes
+```
+
+See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderHold`](cmd-band.md#band-sliderhold), [`band.sliderReset`](cmd-band.md#band-sliderreset).
+
+## band.sliderReset
+
+```text
+band.sliderReset
+```
+
+Returns the genre slider to 0, releases all held layers and restores the starting song unchanged to the bit.
+
+Changes: the whole song in one undo step.
+
+```spl alone
+band.newSong genre="MINUET"
+band.sliderTarget genre="JAZZ"
+band.slider value=50
+band.sliderReset
+```
+
+```result
+song.bpm: was 96, now 120
+song.swing: was 60, now 50
+song.swingDiv: was 8, now 16
+song.tracks[0].patterns[0].len: was 16, now 12
+and 197 more changes
+```
+
+See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderCommit`](cmd-band.md#band-slidercommit).
+
+## band.sliderSeed
+
+```text
+band.sliderSeed value=WHOLE
+```
+
+Sets the seed used by the genre slider so the same song, target and seed always give the same result.
+
+Table: Arguments of band.sliderSeed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes | 1 to 9999 |  | The seed, from 1 to 9999. |
+
+Changes: the slider seed, and the song when the slider is above 0.
+
+```spl alone
+band.sliderSeed value=42
+```
+
+The song does not change.
+
+See also: [`band.slider`](cmd-band.md#band-slider), [`band.seed`](cmd-band.md#band-seed).
+
+## band.sliderTarget
+
+```text
+band.sliderTarget genre=TEXT [blend=TEXT] [mix=WHOLE]
+```
+
+Sets the target genre for the genre slider, and an optional second genre mixed into it.
+
+Table: Arguments of band.sliderTarget
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `genre` | string | Yes |  |  | The primary target genre, such as `"JAZZ"`. |
+| `blend` | string | No |  |  | An optional second genre to mix into the target, such as `"DASTGAH"`. Empty removes the second genre. |
+| `mix` | whole number | No | 0 to 100 |  | How much of the second genre to mix in, from 0 to 100. |
+
+Changes: the slider target, and the song when the slider is above 0.
+
+```spl alone
+band.newSong genre="MINUET"
+band.sliderTarget genre="JAZZ" blend="DASTGAH" mix=50
+```
+
+The song does not change.
+
+See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderLayer`](cmd-band.md#band-sliderlayer), [`band.sliderReset`](cmd-band.md#band-sliderreset).
 
 ## band.undo
 

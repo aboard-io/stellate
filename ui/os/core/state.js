@@ -21,6 +21,7 @@ const SHAPE = {
   mix: { insertTrack: -1, slot: 0, busy: 0, smart: null, sel: null, ab: null, view: 0 }, // view: the strips (0) or THE STAGE (1); smart: SMART MIX's report, open; busy: it is rendering; sel, ab: the desk's (desk.js)
   perform: { held: {}, targets: {}, remix: { mode: null, len: 2, hold: 0, target: -1, mix: 100, seed: 1, t0: 0, seen: 0, bars: 1, slice: 0, amount: 50, edit: 0 }, motion: null, set: 0, slide: 0, open: -1 }, // set: which bars a PERFORM row shows; open: the row opened to all
   band: { genre: null, seed: 1, amount: 50, sort: 'FAMILY', desc: 0, q: '', members: [1, 1, 1, 1], length: 'FULL', lyric: '' }, // amount: MIX IN's; members, length, lyric: NEW SONG's (28)
+  slider: { genre: 'JAZZ', blendGenre: '', blendAmount: 0, position: 0, seed: 1, held: {}, account: [], summary: '' }, // the genre slider (docs/GENRE-SLIDER.md)
   files: { tab: 0, kind: 'patches', cat: 'ALL', q: '', feel: 'ALL', sel: -1, songs: null, loading: false },
   // DESIGN (section 49): the tool on the left, the program (song.micro) being designed, the node selected, a cable being drawn
   design: { tool: 2, prog: 0, sel: '', wire: null, view: 1, text: null, g: null, gdirty: 0, gq: '', gsel: '', gview: 0, gt: 0, gv: 0, gz: 2, gseed: 1, gsec: 0, grow: 2, hear: 0, hearNote: 48 }, // g: GENRE DESIGN's genre being designed
