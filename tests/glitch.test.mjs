@@ -826,6 +826,38 @@ int main(int, char** argv) {
   }
 }
 
+// Wipe presets: three to five each, every setting given and in range, and no two alike mid-wipe.
+{
+  const steps = 10;
+  const from = Array.from({ length: steps + 1 }, (_, i) => drawPortrait(160, 96, i));
+  const to = Array.from({ length: steps + 1 }, (_, i) => drawCity(160, 96, i));
+  const middle = (spec, settings) => {
+    const inst = wipes.make(spec.id, settings, 77);
+    let out;
+    for (let i = 0; i <= steps; i++) out = inst.frame(from[i], to[i], i / (steps * 2), 1);
+    return out.data.slice();
+  };
+  for (const spec of wipes.SPECS) {
+    const list = wipes.PRESETS[spec.id];
+    assert.ok(list?.length >= 3 && list.length <= 5, `${spec.id}: three to five presets`);
+    assert.equal(list, spec.presets, `${spec.id}: the menu reads the same list`);
+    const seen = [['Default', middle(spec, null)]];
+    for (const { name, settings } of list) {
+      assert.deepEqual(Object.keys(settings).sort(), spec.controls.map(c => c.id).sort(), name);
+      for (const c of spec.controls) {
+        const v = settings[c.id];
+        assert.ok(c.choices ? c.choices.includes(v) : v >= c.min && v <= c.max, `${name}: ${c.id}=${v}`);
+      }
+      const picture = middle(spec, settings);
+      for (const [other, data] of seen) {
+        const apart = meanAbsDiff(picture, data);
+        assert.ok(apart > 2.5, `${spec.id}: ${name} looks like ${other} (${apart.toFixed(2)})`);
+      }
+      seen.push([name, picture]);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // 9. Fast vs slow byte-for-byte parity for all 4 JPEG wipes (moving A + still A)
 // ---------------------------------------------------------------------------

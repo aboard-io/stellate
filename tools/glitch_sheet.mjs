@@ -1,7 +1,8 @@
 // Contact sheet generator for all 16 glitch effects and 10 wipes at five
 // moments over two moving procedural test pictures (a face on a graded ground
 // and a city at night with lights). Writes .ppm (P6) or .png (pure zlib).
-// Usage: node tools/glitch_sheet.mjs OUT.ppm|OUT.png
+// Usage: node tools/glitch_sheet.mjs OUT.ppm|OUT.png [--presets]
+// --presets: the middle of every wipe with each of its presets instead.
 // MIT
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -528,16 +529,50 @@ export function buildSheet() {
   return { rgb, w: sheetW, h: sheetH };
 }
 
+/** The middle of every wipe: as it comes, then with each of its presets, the name over each picture. */
+export function buildPresetSheet() {
+  // Larger than the other sheet: a slip of a few pixels and a fine comb must be seen.
+  const tileW = 320;
+  const tileH = 180;
+  const nameH = 14;
+  const middle = 10;
+  const cols = 1 + Math.max(...wipes.SPECS.map(spec => spec.presets.length));
+  const sheetW = LABEL_W + cols * (tileW + GAP) + GAP;
+  const sheetH = GAP + wipes.SPECS.length * (nameH + tileH + GAP);
+  const rgb = new Uint8Array(sheetW * sheetH * 3);
+  rgb.fill(18);
+  const portraits = [];
+  const cities = [];
+  for (let f = 0; f <= middle; f++) {
+    portraits.push(drawPortrait(tileW, tileH, f));
+    cities.push(drawCity(tileW, tileH, f));
+  }
+  wipes.SPECS.forEach((spec, row) => {
+    const y = GAP + row * (nameH + tileH + GAP);
+    drawText(rgb, sheetW, sheetH, 8, y + nameH + tileH / 2, spec.name, 248, 224, 168);
+    [{ name: 'Default', settings: {} }, ...spec.presets].forEach((preset, col) => {
+      const x = LABEL_W + GAP + col * (tileW + GAP);
+      const inst = wipes.make(spec.id, preset.settings, 2026);
+      let out;
+      // Played from the start, since some wipes build on the frames before.
+      for (let s = 0; s <= middle; s++) out = inst.frame(portraits[s], cities[s], s / (middle * 2), 1);
+      drawText(rgb, sheetW, sheetH, x, y + 3, preset.name, 240, 244, 248);
+      blitTile(rgb, sheetW, x, y + nameH, out);
+    });
+  });
+  return { rgb, w: sheetW, h: sheetH };
+}
+
 // CLI entry point.
 const isMain = process.argv[1] && process.argv[1].endsWith('glitch_sheet.mjs');
 if (isMain) {
   const outPath = process.argv[2];
   if (!outPath) {
-    console.error('Usage: node tools/glitch_sheet.mjs OUT.ppm|OUT.png');
+    console.error('Usage: node tools/glitch_sheet.mjs OUT.ppm|OUT.png [--presets]');
     process.exit(1);
   }
   const t0 = performance.now();
-  const { rgb, w, h } = buildSheet();
+  const { rgb, w, h } = process.argv.includes('--presets') ? buildPresetSheet() : buildSheet();
   const buf = outPath.toLowerCase().endsWith('.ppm') ? encodePpm(rgb, w, h) : encodePng(rgb, w, h);
   fs.writeFileSync(outPath, buf);
   console.log(`Wrote ${outPath} (${w}x${h}, ${(buf.length / 1024).toFixed(1)} KB) in ${(performance.now() - t0).toFixed(0)} ms`);

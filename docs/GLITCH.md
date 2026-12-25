@@ -39,22 +39,24 @@ Every effect exposes control metadata in `effects.SPECS` and three plain-word me
 | `feedback` | Zooms, rotates and blends the delayed output back into input with soft ceiling | `return` 0–99% (68), `zoom` 90–110% (103.5), `turn` ±15° (2.5), `delay` 1–8f (2) | Soft trails / Echo spiral / Deep tunnel |
 | `dropout` | Replaces clustered tape-drop runs with shifted earlier scanlines plus RF comet heads | `length` 2–256px (128), `density` 0–100% (36), `lineOffset` 1–12 (5) | Light flecks / Tape comets / Torn oxide |
 
-## Ten wipes (`wipes.SPECS`)
+## Ten wipes (`wipes.SPECS` and `wipes.PRESETS`)
 
-Every wipe moves both A and B, returns bit-exact A at `t <= 0` and bit-exact B at `t >= 1`, and peaks damage near `t = 0.5`.
+Every wipe moves both A and B, returns bit-exact A at `t <= 0` and bit-exact B at `t >= 1`, and peaks damage near `t = 0.5`. Each has three to five menu presets beside its default, in `wipes.PRESETS[id]`: they differ in the way the picture goes, not only in how much. The video editor shows them in the wipe's Preset menu.
 
-| ID | How B replaces A | Settings (`range` / default) |
-|---|---|---|
-| `jpeg-collapse` | Re-encodes A harder across passes, swaps in B's coded MCUs, restores quality | `floor` 1–40 (8), `passes` 1–6 (3), `scatter` 0–100% (45) |
-| `table-swap` | Decodes A through mismatched B quantisation tables while replacing MCUs | `mismatch` 1–8× (4), `band` 1–64 (36), `spread` 0–100% (40) |
-| `dc-flood` | B's block DC averages invade A with drift before B's AC detail arrives | `bias` ±64 (26), `run` 1–64 (16), `detailLag` 0–100% (45) |
-| `restart-tear` | Splices independent restart intervals and corrupts seam entropy slices | `interval` 1–64 (14), `skips` 0–8 (3), `scatter` 0–100% (35) |
-| `motion-theft` | Measures B's motion vectors to warp A until B's residuals restore B | `gain` 0–4× (2.2), `residual` 0–100% (20), `refresh` 1–32f (8) |
-| `decoder-catch-up` | Holds stale A tiles in bursts while progressively refreshing tiles from B | `burst` 1–12f (5), `tile` 8–64px (24), `recovery` 0–100% (55) |
-| `field-change` | Replaces one interlaced field parity with B ahead of the other | `gap` 1–8f (3), `field` odd/even (`odd`), `comb` 0–100% (50) |
-| `tape-splice` | Sweeps a jittery head-switch boundary across the frame from A to B | `slip` ±96px (42), `band` 1–30% (14), `jitter` 0–32px (12) |
-| `colour-arrives-first` | Brings in B's shifted, blurred Cb/Cr channels ahead of B's luma | `lead` 0–100% (55), `delay` ±32px (12), `blur` 0–16px (4) |
-| `feedback-tunnel` | Recirculates zoomed/rotated A while admitting growing blocks of B | `return` 0–98% (78), `zoom` 90–115% (105), `turn` ±20° (4) |
+To see them, run `node tools/glitch_sheet.mjs OUT.png --presets`. It draws the middle of each wipe with each preset. A new preset gives every setting, and `tests/glitch.test.mjs` fails when two of a wipe look alike.
+
+| ID | How B replaces A | Settings (`range` / default) | Presets |
+|---|---|---|---|
+| `jpeg-collapse` | Re-encodes A harder across passes, swaps in B's coded MCUs, restores quality | `floor` 1–40 (7), `passes` 1–6 (3), `scatter` 0–100% (38) | Soft sweep / Loose blocks / Crushed sweep / Falls to bits |
+| `table-swap` | Decodes A through mismatched B quantisation tables while replacing MCUs | `mismatch` 1–8× (4.2), `band` 1–64 (36), `spread` 0–100% (42) | Soft ripple / Hard edges / Static / Patchwork |
+| `dc-flood` | B's block DC averages invade A with drift before B's AC detail arrives | `bias` ±64 (26), `run` 1–64 (20), `detailLag` 0–100% (48) | Dark flood / Bright flood / Fine stripes / Blocks first |
+| `restart-tear` | Splices independent restart intervals and corrupts seam entropy slices | `interval` 1–64 (12), `skips` 0–8 (2), `scatter` 0–100% (36) | Clean tear / Ragged edge / Long strips / Scraps |
+| `motion-theft` | Measures B's motion vectors to warp A until B's residuals restore B | `gain` 0–4× (2), `residual` 0–100% (35), `refresh` 1–32f (12) | Double picture / Slow ghost / Long smear / Quick settle |
+| `decoder-catch-up` | Holds stale A tiles in bursts while progressively refreshing tiles from B | `burst` 1–12f (4), `tile` 8–64px (24), `recovery` 0–100% (55) | Fine grain / Big tiles / Movement first |
+| `field-change` | Replaces one interlaced field parity with B ahead of the other | `gap` 1–8f (3), `field` odd/even (`odd`), `comb` 0–100% (45) | Soft fade / Wide comb / One field late / Torn fields |
+| `tape-splice` | Sweeps a jittery head-switch boundary across the frame from A to B | `slip` ±96px (48), `band` 1–30% (14), `jitter` 0–32px (12) | Clean splice / Long bend / Rough tape / Kink |
+| `colour-arrives-first` | Brings in B's shifted, blurred Cb/Cr channels ahead of B's luma | `lead` 0–100% (55), `delay` ±32px (14), `blur` 0–16px (6) | Tint first / Split colours / Worn cable / Faded colour |
+| `feedback-tunnel` | Recirculates zoomed/rotated A while admitting growing blocks of B | `return` 0–98% (76), `zoom` 90–115% (105), `turn` ±20° (5) | Straight in / Falling away / Whirlpool |
 
 ## How to add a new effect
 

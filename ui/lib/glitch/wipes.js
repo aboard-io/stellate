@@ -199,9 +199,75 @@ const SPECS = [
   },
 ];
 
-/** @type {Record<string, WipeSpec>} */
+/** @typedef {{ name: string, settings: Record<string, number | string> }} Preset */
+/** Menu presets beside the default, for every wipe. Each has a look of its own and not just more
+ * of the same: which way it goes, how coarse it is, and what is seen of A and B on the way.
+ * @type {Record<string, Preset[]>} */
+const PRESETS = {
+  'jpeg-collapse': [
+    { name: 'Soft sweep', settings: { floor: 30, passes: 1, scatter: 0 } },
+    { name: 'Loose blocks', settings: { floor: 14, passes: 2, scatter: 100 } },
+    { name: 'Crushed sweep', settings: { floor: 1, passes: 6, scatter: 0 } },
+    { name: 'Falls to bits', settings: { floor: 1, passes: 6, scatter: 100 } },
+  ],
+  'table-swap': [
+    { name: 'Soft ripple', settings: { mismatch: 2, band: 6, spread: 0 } },
+    { name: 'Hard edges', settings: { mismatch: 8, band: 12, spread: 0 } },
+    { name: 'Static', settings: { mismatch: 8, band: 64, spread: 100 } },
+    { name: 'Patchwork', settings: { mismatch: 2, band: 64, spread: 100 } },
+  ],
+  'dc-flood': [
+    { name: 'Dark flood', settings: { bias: -60, run: 48, detailLag: 80 } },
+    { name: 'Bright flood', settings: { bias: 60, run: 48, detailLag: 80 } },
+    { name: 'Fine stripes', settings: { bias: 64, run: 4, detailLag: 20 } },
+    { name: 'Blocks first', settings: { bias: 0, run: 1, detailLag: 100 } },
+  ],
+  'restart-tear': [
+    { name: 'Clean tear', settings: { interval: 24, skips: 0, scatter: 0 } },
+    { name: 'Ragged edge', settings: { interval: 6, skips: 8, scatter: 0 } },
+    { name: 'Long strips', settings: { interval: 40, skips: 3, scatter: 80 } },
+    { name: 'Scraps', settings: { interval: 2, skips: 8, scatter: 100 } },
+  ],
+  'motion-theft': [
+    { name: 'Double picture', settings: { gain: 1, residual: 0, refresh: 1 } },
+    { name: 'Slow ghost', settings: { gain: 1, residual: 0, refresh: 8 } },
+    { name: 'Long smear', settings: { gain: 4, residual: 0, refresh: 12 } },
+    { name: 'Quick settle', settings: { gain: 2, residual: 100, refresh: 4 } },
+  ],
+  'decoder-catch-up': [
+    { name: 'Fine grain', settings: { burst: 2, tile: 8, recovery: 0 } },
+    { name: 'Big tiles', settings: { burst: 8, tile: 64, recovery: 20 } },
+    { name: 'Movement first', settings: { burst: 4, tile: 16, recovery: 100 } },
+  ],
+  'field-change': [
+    { name: 'Soft fade', settings: { gap: 1, field: 'odd', comb: 0 } },
+    { name: 'Wide comb', settings: { gap: 1, field: 'odd', comb: 100 } },
+    { name: 'One field late', settings: { gap: 8, field: 'even', comb: 0 } },
+    { name: 'Torn fields', settings: { gap: 8, field: 'odd', comb: 100 } },
+  ],
+  'tape-splice': [
+    { name: 'Clean splice', settings: { slip: 8, band: 3, jitter: 0 } },
+    { name: 'Long bend', settings: { slip: 96, band: 30, jitter: 0 } },
+    { name: 'Rough tape', settings: { slip: 0, band: 30, jitter: 32 } },
+    { name: 'Kink', settings: { slip: -90, band: 8, jitter: 6 } },
+  ],
+  'colour-arrives-first': [
+    { name: 'Tint first', settings: { lead: 90, delay: 0, blur: 0 } },
+    { name: 'Split colours', settings: { lead: 90, delay: 32, blur: 0 } },
+    { name: 'Worn cable', settings: { lead: 90, delay: -32, blur: 8 } },
+    { name: 'Faded colour', settings: { lead: 0, delay: 0, blur: 16 } },
+  ],
+  'feedback-tunnel': [
+    { name: 'Straight in', settings: { return: 98, zoom: 115, turn: 0 } },
+    { name: 'Falling away', settings: { return: 98, zoom: 90, turn: 0 } },
+    { name: 'Whirlpool', settings: { return: 98, zoom: 100, turn: 20 } },
+  ],
+};
+
+/** @type {Record<string, WipeSpec & { presets: Preset[] }>} */
 const SPEC_BY_ID = Object.create(null);
 for (const s of SPECS) {
+  /** @type {any} */ (s).presets = PRESETS[s.id] || [];
   SPEC_BY_ID[s.id] = s;
 }
 
@@ -1286,6 +1352,7 @@ function make(name, settings, seed, opts) {
 const api = {
   SPECS,
   SPEC_BY_ID,
+  PRESETS,
   MAX_HISTORY,
   make,
   normId,
