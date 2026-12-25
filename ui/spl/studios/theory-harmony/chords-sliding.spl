@@ -1,0 +1,19 @@
+# @title Sliding chords
+# @icon slide
+# @order 10
+# @about A chord as one thick note, moved up and down whole
+use "room"
+use "changes"
+
+let room = {
+  title: "Sliding chords", surface: "changes", key: "C", manner: "still", bpm: 76, band: {chords: "Felt piano, sampled", bass: "Double bass, model"},
+  lesson: [
+    choosing("All at once", "Choose the one where all the notes move the same way together.", [{name: "First", chords: ["I", "IV", "V", "I"], shape: false}, {name: "Second", chords: ["I", "ii", "iii", "ii"], shape: true}], 2, "In the first, each note went to its nearest neighbour. In the second, the whole chord slid. French composers around 1900 loved that, and it is called planing."),
+    sliding("Slide on the white keys", "Move the second and fourth chords up one step, and the third up two.", ["I", "I", "I", "I"], "scale", ["I", "ii", "iii", "ii"], "The fingers kept their shape on the white keys, so some chords came out major and some minor."),
+    sliding("Keep its shape", "Now each press is one key. Slide the second chord up 2, the third up 4 and the fourth up 2.", ["I", "I", "I", "I"], "keys", ["I", "II", "III", "II"], "Every chord is major now. The key has gone soft: it is hard to say where home is."),
+    filling("A richer shape", "Put in ♭VII9, then ♭VI9, then ♭VII9.", ["I9", "", "", ""], ["I9", "bVI9", "bVII9"], ["I9", "bVII9", "bVI9", "bVII9"], "In a textbook of that time each of these had to resolve. Debussy and others let them float by, as colours."),
+    in_manner(filling("With an open hand", "Put in ♭III5, then IV5, then I5.", ["I5", "", "", ""], ["I5", "bIII5", "IV5", "bVII5"], ["I5", "bIII5", "IV5", "I5"], "Two notes only, a root and a fifth. A rock guitarist slides one hand shape along the neck, and it is the same idea."), "song"),
+    from_chords(making("Your own", "Slide it anywhere. Change three places or more.", ["Imaj7", "bIImaj7", "IImaj7", "bIIImaj7", "IVmaj7", "bVImaj7", "bVIImaj7"], 3, [], "It moves like a tune, because it is one: a tune with a thick line."), ["Imaj7", "Imaj7", "Imaj7", "Imaj7"]),
+    keeping("Add your sliding chords to your song.", "One hand, one shape, and no need to come home.")
+  ]
+}

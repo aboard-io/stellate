@@ -1,0 +1,24 @@
+# @title Four chords, round and round
+# @about Four chords, round and round: I, V, vi and IV.
+
+let example = {
+  name: "Four chords, round and round",
+  kind: "chord cycle",
+  place: "Popular music in many languages, above all since the 1980s",
+  region: "Everywhere",
+  who: "Pop, rock and worship bands",
+  bpm: 104,
+  parts: [
+    {name: "BASS", sound: "Finger bass, model", text: "d2@6 d2@2? a2@8 | a1@6 a1@2? e2@8 | b1@6 b1@2? f#2@8 | g1@6 g1@2? d2@8 | d2@6 d2@2? a2@8 | a1@6 a1@2? e2@8 | b1@6 b1@2? f#2@8 | g1@6 g1@2? d2@8"},
+    {name: "CHORDS", sound: "Grand piano, model", text: "[d4,f#4,a4]@6 [d4,f#4,a4]@6 [d4,f#4,a4]@4 | [c#4,e4,a4]@6 [c#4,e4,a4]@6 [c#4,e4,a4]@4 | [d4,f#4,b4]@6 [d4,f#4,b4]@6 [d4,f#4,b4]@4 | [d4,g4,b4]@6 [d4,g4,b4]@6 [d4,g4,b4]@4 | [d4,f#4,a4]@6 [d4,f#4,a4]@6 [d4,f#4,a4]@4 | [c#4,e4,a4]@6 [c#4,e4,a4]@6 [c#4,e4,a4]@4 | [d4,f#4,b4]@6 [d4,f#4,b4]@6 [d4,f#4,b4]@4 | [d4,g4,b4]@6 [d4,g4,b4]@6 [d4,g4,b4]@4"},
+    {name: "TUNE", sound: "Vibraphone, model", text: "f#4@6 f#4@2 e4@4 d4@4 | e4@12 -@4 | f#4@6 f#4@2 e4@4 d4@4 | b4@12 -@4 | a4@6 a4@2 f#4@4 d4@4 | e4@8 c#4@8 | d4@6 e4@2 f#4@8 | g4@8 -@8"},
+  ],
+  marks: [{at: 0, len: 16, says: "D"}, {at: 16, len: 16, says: "A"}, {at: 32, len: 16, says: "Bm"}, {at: 48, len: 16, says: "G"}, {at: 64, len: 16, says: "D"}, {at: 80, len: 16, says: "A"}, {at: 96, len: 16, says: "Bm"}, {at: 112, len: 16, says: "G"}],
+  use: "V seems to be going home, and vi comes instead. Then IV leads back to the start, so there is no end until you make one.",
+  varies: "The same four chords can begin at any of them. Starting on vi gives the whole round a darker face.",
+  sure: "varies",
+  source: ["Tagg, Everyday Tonality", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/everywhere/four-chords" thing=example play=true

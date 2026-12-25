@@ -1,0 +1,24 @@
+# @title Three chords
+# @about Three chords: I, IV and V, enough for a great many songs.
+
+let example = {
+  name: "Three chords",
+  kind: "chord cycle",
+  place: "Europe and the Americas, then wherever a guitar went",
+  region: "Everywhere",
+  who: "Singers with a guitar, an accordion or a piano",
+  bpm: 112,
+  parts: [
+    {name: "BASS", sound: "Upright bass, model", text: "g1@6 g1@2? d2@8 | c2@6 c2@2? g2@8 | g1@6 g1@2? d2@8 | d2@6 d2@2? a2@8 | g2@6 g2@2? d2@8 | c2@6 c2@2? g2@8 | d2@6 d2@2? a2@8 | g2@6 g2@2? d2@8"},
+    {name: "CHORDS", sound: "Steel guitar, model", text: "[b3,d4,g4]@6 [b3,d4,g4]@6 [b3,d4,g4]@4 | [c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [b3,d4,g4]@6 [b3,d4,g4]@6 [b3,d4,g4]@4 | [a3,d4,f#4]@6 [a3,d4,f#4]@6 [a3,d4,f#4]@4 | [b3,d4,g4]@6 [b3,d4,g4]@6 [b3,d4,g4]@4 | [c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [d4,f#4,a4]@6 [d4,f#4,a4]@6 [d4,f#4,a4]@4 | [b3,d4,g4]@6 [b3,d4,g4]@6 [b3,d4,g4]@4"},
+    {name: "TUNE", sound: "Fiddle, sampled", text: "b4@6 a4@2 g4@4 b4@4 | c5@6 b4@2 a4@4 g4@4 | b4@4 d5@4 b4@4 g4@4 | a4@12 -@4 | b4@6 c5@2 d5@4 b4@4 | e5@6 d5@2 c5@8 | a4@4 b4@4 c5@4 a4@4 | g4@12 -@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "G"}, {at: 16, len: 16, says: "C"}, {at: 32, len: 16, says: "G"}, {at: 48, len: 16, says: "D"}, {at: 64, len: 16, says: "G"}, {at: 80, len: 16, says: "C"}, {at: 96, len: 16, says: "D"}, {at: 112, len: 16, says: "G"}],
+  use: "Between them the three chords hold every note of the major scale, so nearly any tune in the key can be sung over them.",
+  varies: "IV before I makes a softer ending than V does. Hymns end so on the word amen.",
+  sure: "sources",
+  source: ["Piston, Harmony", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/everywhere/three-chords" thing=example play=true

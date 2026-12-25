@@ -1,0 +1,21 @@
+# @title Two, five, one
+# @icon right
+# @order 7
+# @about The three steps home that jazz is full of
+use "room"
+use "changes"
+
+let room = {
+  title: "Two, five, one", surface: "changes", key: "C", manner: "walk", bpm: 126, band: {chords: "Upright piano, model", bass: "Upright bass, model", tune: "Vibraphone, model"},
+  lesson: [
+    arriving("Hear it land", "Two chords lead home. Tap as home arrives.", ["ii7", "V7", "Imaj7", "Imaj7"], [3], 3, "One chord to get ready, one to push, one to rest: ii, V, I."),
+    filling("Put it together", "Put ii7 and V7 before home.", ["", "", "Imaj7", "Imaj7"], ["Imaj7", "ii7", "V7", "vi7"], ["ii7", "V7", "Imaj7", "Imaj7"], "The bass falls a fifth, or climbs a fourth, each time: D, G, C."),
+    with_keys(landing("The thread inside", "Play C over ii7, then B over V7 and home.", ["ii7", "V7", "Imaj7", "Imaj7"], ["A", "B", "C", "D"], [["C", 1], ["B", 2], ["B", 3]], 6, "One note moves by one key, and the chord has changed. Jazz pianists look for that thread first.")),
+    moving("Another key", "Press B flat. The band goes with you.", ["ii7", "V7", "Imaj7", "Imaj7"], ["C", "F", "Bb", "Eb"], "Bb", "Players practise this in all twelve keys, because one tune often visits several."),
+    filling("Home becomes ii", "Put in i7, IV7 and ♭VIImaj7.", ["ii7", "V7", "Imaj7", "Imaj7", "", "", "", "bVIImaj7"], ["i7", "IV7", "bVIImaj7", "Imaj7", "V7"], ["ii7", "V7", "Imaj7", "Imaj7", "i7", "IV7", "bVIImaj7", "bVIImaj7"], "Home turned minor and became the ii of a new home, a step lower. Many jazz tunes walk down like this."),
+    in_key(filling("Into a minor home", "Put ii7♭5 first, then V7.", ["", "", "i", "i"], ["ii7", "ii7b5", "V7", "i"], ["ii7b5", "V7", "i", "i"], "The first chord has a lowered fifth, which it takes from the minor key."), "A"),
+    filling("Another way in", "Put ♭II7 in place of V7.", ["ii7", "V7", "Imaj7", "Imaj7"], ["V7", "bII7"], ["ii7", "bII7", "Imaj7", "Imaj7"], "It shares two notes with V7, the restless pair. The bass now slides home by one key at a time."),
+    from_chords(making("Your own", "Change two places or more, and end at home.", ["Imaj7", "ii7", "V7", "bII7", "vi7", "VI7"], 2, ["Imaj7"], "However you get there, listen for the one note that moves least."), ["ii7", "V7", "Imaj7", "Imaj7"]),
+    keeping("Add your ii, V, I to your song.", "Get ready, push, rest.")
+  ]
+}
