@@ -43,7 +43,7 @@ constexpr double PI = 3.14159265358979323846;
 constexpr int legacyTracks = 16, legacyFx = 3;
 constexpr int numTracks = S88_TRACKS, numVoices = 32, numOps = 4; // tracks x 32 voices, and as many for the MANGLE operators' layers
 constexpr int minPads = 8, maxPads = 16; // a DRUMS track's kit: 8 pads, or as many as 16 (a pad is a voice, so maxPads <= numVoices)
-static_assert(numTracks >= 8 && numTracks <= 32, "bit masks over the tracks are ints");
+static_assert(numTracks >= 1 && numTracks <= 32, "bit masks over the tracks are ints"); // (1: one instrument by itself, move/)
 constexpr int numFx = 8;
 
 // the operator types (spec section 1), by their names in the song

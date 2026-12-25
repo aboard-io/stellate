@@ -948,3 +948,9 @@ option(S88_MAC_VSTS "Build individual self-contained Mac VST3/AU instrument plug
 if(S88_PLUGINS AND S88_MAC_VSTS)
   include(plugins/plugins.cmake)
 endif()
+
+# The instrument for the Ableton Move (move/), with no JUCE
+option(S88_MOVE "Build the Ableton Move module and its stand-in host" OFF)
+if(S88_MOVE)
+  include(move/move.cmake)
+endif()

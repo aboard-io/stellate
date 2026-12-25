@@ -1,6 +1,6 @@
 # Controls and Ableton Move
 
-Design for the **Controls** face ([TARGETS.md](TARGETS.md)): one menu tree driving N knobs, M pads, and a small screen or none, with **Ableton Move** via **Schwung** as its first real device. Step 1 is built: the tree, the contract and a panel in the browser. The rest is design.
+Design for the **Controls** face ([TARGETS.md](TARGETS.md)): one menu tree driving N knobs, M pads, and a small screen or none, with **Ableton Move** via **Schwung** as its first real device. Step 1 is built: the tree, the contract and a panel in the browser. Step 3 is built as far as it goes with no Move: our first instrument as a module. The rest is design.
 
 ## The panel in the browser (step 1)
 
@@ -19,13 +19,87 @@ Open the room **Controls**: on the shelf under Studios, or at `#lab:controls/in`
 
 **Where the design changed.** The module is `S88ControlSurface`, because `ui/kit/controls.js` already has the name `S88Controls`. A setting with no end to its range, or a list with no names, gets no knob. Pads that need a further answer, or run something destructive at one touch, are left out and stay in the menu. Choices inside lists use Fluent words from `ui/locales/en/tree.ftl`. Chord pads wait for step 6.
 
-**What step 3 needs next.** The small instrument on the Move has no command graph, so its screen code must make the same view from `plugin.json`: `path, title, page, pages, track, shows, rows, row, knobs, touched, pads, steps, bar, bars, bpm, playing`. `ui/controls-screen.js` can then draw it as it is. Its cost for each frame in QuickJS is not measured, and it uses `String.normalize` for letters with accents, which a small engine may lack. The lights want colours: `lights()` gives brightness from 0 to 3 and what changed, no more than the surface can take. An 8-knob MIDI box (step 2) needs pickup, so that a knob does not jump: `knobAbs` sets the value at once today.
+**What is left for step 2.** An 8-knob MIDI box needs pickup, so that a knob does not jump: `knobAbs` sets the value at once today.
+
+## The module for the Move (step 3)
+
+Silverfish as a Schwung sound generator. It is built and tried on a Mac, in a stand-in for Schwung that we wrote. **It has not run on a Move, and the library for the Move has not been compiled**: this machine has no compiler for it.
+
+    node tools/build.mjs move
+
+That bakes the instrument, builds the library for this machine, tries it, and puts the package in `dist/move/`. If a compiler for the Move is there it builds that library too, and `stellate-silverfish-module.tar.gz`. If not, it says what is missing.
+
+| File | What it does |
+| --- | --- |
+| `move/Module.cpp` | The module: the engine behind Schwung's calls, with no JUCE and no JavaScript |
+| `move/schwung.h` | The few declarations it needs of Schwung's, written by us |
+| `move/screen.js` | The screen, the knobs and the lights, in plain JavaScript. It makes the view; `ui/controls-screen.js` draws it |
+| `move/bake.mjs` | From the plug-in's `plugin.json` and `bank.txt`: a header for the library, `module.json`, `ui.js`, `ui_chain.js` |
+| `move/move.cmake`, `move/aarch64.cmake`, `move/Dockerfile` | The build, and the compiler for the Move |
+| `tests/move/host.cpp` | The stand-in host: it checks and measures. With `--time` it only measures, and that runs on a Move too |
+| `tests/move/screen.test.mjs`, `tests/move/parity.mjs` | The screen, sent what a Move sends; the sound beside the browser's engine |
+
+**How it works.** Schwung makes nearly every call from the audio callback, setting a knob included. So the calls only write numbers down, and a thread of ours, off the audio's core, puts them in the song. For another preset the sound falls silent over 6 ms, the song changes, and it comes back in 1.5 ms; a note played meanwhile waits. Knobs go to the host as 0 to 1. The saved state is the preset's name and each knob by its id.
+
+**On the screen.** It opens on the knobs. The wheel turns the page, a click opens the sounds, a click there takes one, and Back goes up. The Move keeps its own pads and steps, so we send no lights unless the host lends them to us.
+
+**Measured on a Mac** (M1 Ultra, one instance, one voice, every note an accent or a slide):
+
+| What | Result |
+| --- | --- |
+| A block of 128, which lasts 2902 µs | About 64 µs on average, 135 µs at the 99th percentile in one run |
+| Memory | 29 MiB for the first instance, 24 MiB more for a second, down from 67 and 60 MiB |
+| Loading | About 0.12 s, on its own thread |
+| Beside the engine used directly, and beside the browser's engine | The same, to the rounding: 0.5 of 32767 |
+| Allocations while playing | Zero observed on the Mac, including the first silent block |
+| A new picture | About 0.7 ms in the Node test, 166 rectangles, at most 23 a second |
+
+The fixed bank plays one track. The Move build skips the eight unused
+send processors, 30 seconds of capture, the remix history and the spare
+machines for user wave programs. It also skips building the sample and
+oscillator tables. The bake checks that every preset uses Silverfish alone.
+Other builds keep the full engine. The module reads
+only `bank.txt`, checked against the bake before loading. It writes no files
+and sends no logs. The host owns the state string buffer. Version 1 and
+older unversioned objects are accepted. Unknown versions leave state alone.
+
+The Move's processor is likely five to ten times slower than this Mac's at such work. That gives **0.3 to 0.65 ms a block of about 2.4 ms there is**. It is a guess from the kind of processor, not a measurement. A new picture may take 3 to 8 ms there, on a core the audio does not use.
+
+### Checked on the web, 2026-12-25
+
+Read, not copied, from the `main` branch of `github.com/charlesvestal/schwung`:
+
+- `src/host/plugin_api_v1.h`: the order of the fields in both structures, the entry `move_plugin_init_v2`, the sources of MIDI (0 Move, 2 USB, 3 host), 44100 Hz and 128 frames. Every call may be on the audio callback; loading and unloading are on an ordinary thread. About 2370 µs of each block are free.
+- `docs/MODULES.md`: the fields of `module.json` and its 8 KB limit, the name `dsp.so`, the folder, `chain_ui` with `handleBack` and `onSurfaceClaimed`, and that a synth must answer `ui_hierarchy` itself.
+- `docs/API.md`: the numbers of the knobs, wheel, buttons, pads and steps; relative turns; the drawing calls; about 60 lights a frame; Shift + volume touch + jog click as the way out.
+- `docs/REALTIME_SAFETY.md`: what an audio call may not do, and that core 3 is the audio's.
+- `scripts/install.sh`, `scripts/uninstall.sh` and [the manual](https://schwung.dev/manual.html): what step 4 below says they do.
+- `schwung-dx7`, `scripts/Dockerfile` and `build.sh`: its modules are built on Debian bookworm, with `-fno-gnu-unique` so that a library can be unloaded.
+- [Raspberry Pi's page](https://www.raspberrypi.com/products/compute-module-4/): the Compute Module 4 has four Cortex-A72 cores at 1.5 GHz. That the Move holds one is from [iFixit](https://www.ifixit.com/Guide/Disassembling+Ableton+Move+Backplate/178652).
+
+These pages were read through a tool that sums them up, so compare `move/schwung.h` with the real header once before the first load.
+
+### Assumptions to check on the day
+
+1. **glibc.** The Move's version is unknown. The Docker build targets glibc 2.35. Both ARM binaries must pass `readelf` checks for that ceiling and static C++ and GCC runtimes. Check actual requirements on the day.
+2. **Memory.** How much the Move has free is unknown. Measure it with the timing host before installing.
+3. **Time.** See above: a guess.
+4. **`host_module_get_param` and `host_module_set_param` in `ui_chain.js`** reach the slot's own sound, under our own names for the knobs. A comment in Schwung's source suggests it; the page does not say.
+5. **What reaches `onMidiMessageInternal` there:** the knobs (71 to 78), the wheel (14), its click (3), Shift (49) and the arrows (62, 63).
+6. **A finger on a knob** arrives as notes 0 to 7, with 127 and 0. We ask for them with `raw_midi`, which also switches off other changes Schwung makes to MIDI. If the pads play oddly, take it out: a knob then shows large when it is turned.
+7. **Drawing:** what `fill_rect` draws stays until it is cleared, and is shown without `host_flush_display`. We paint again every 100 ms in case something else has drawn.
+8. **Clock.** Without `Date.now()` the screen estimates elapsed time from 344 ticks a second.
+9. **`ui_hierarchy` and `chain_params`:** the exact fields for a list of presets (`list_param`, `count_param`, `name_param`, `children`) are pieced together from two pages.
+10. **State:** the host asks for `state` as text and gives the same text back, under 8 KB.
+11. **The tempo** comes from `get_bpm`, and whether it plays from `get_clock_status`. Only the screen uses them.
+12. **The lights' colours** (118 grey, 120 white, 125 blue) and their form, only if the host ever lends us the pads.
+13. **Running a program over SSH** from `/data/UserData` is allowed (step 4, part 4).
 
 ## Today in this repository
 
 - **Tree:** `ui/os/core/menu.js` (`S88Menu`) walks `ui/os/doc/schema.js`, `ui/os/doc/settings.js` (`S88Settings`), and `ui/os/core/commands.js` (`S88C`). `S88Menu.controls(path, { knobs, pads, page })` already pages controls for any N and M (`short` ≤ 8, `text` ≤ 10), tested in `tests/graph.test.mjs`.
 - **Host & MIDI:** `ui/os/host/host.js` (`S88Host`) holds `say`, `confirm`, `prompt`, `gesture`, `go`. `ui/os/app/midi-knobs.js` and `ui/midi-io.js` handle MIDI CC and clock. The surface contract is `ui/os/core/control-surface.js`.
-- **Engine & bake:** `CMakeLists.txt` builds JUCE-free `s88_engine` (`-DS88_PLUGINS=OFF`). `src/stellate88/Studio.h` and `WasmApi.cpp` drive audio via JSON commands, `setValues`, MIDI, and `setHostClock`. `plugins/bake.mjs` and `plugins/PluginShell.cpp` play presets as plain numbers with no JS. (`src/host/` hosts *other* makers' plug-ins inside Stellate.) Missing: an `aarch64` Schwung `api_version 2` `dsp.so`, QuickJS UI, and lower song RAM (420–690 MB in browsers today, [TARGETS.md](TARGETS.md)).
+- **Engine & bake:** `CMakeLists.txt` builds JUCE-free `s88_engine` (`-DS88_PLUGINS=OFF`). `src/stellate88/Studio.h` and `WasmApi.cpp` drive audio via JSON commands, `setValues`, MIDI, and `setHostClock`. `plugins/bake.mjs` and `plugins/PluginShell.cpp` play presets as plain numbers with no JS. (`src/host/` hosts *other* makers' plug-ins inside Stellate.) `move/` wraps the same bank for Schwung. Missing: lower song RAM (420–690 MB in browsers today, [TARGETS.md](TARGETS.md)).
 
 ## 1. The tree
 
@@ -66,7 +140,7 @@ All words, units, and cues resolve via Mozilla Fluent (`ui/lib/l10n/index.js`, `
 
 **Recommendation:** **Step 1 is a baked instrument (`sound_generator`) with no command graph in JavaScript.**
 
-`s88_engine` compiles without JUCE, and `plugins/bake.mjs` outputs `plugin.json` + `bank.txt` (played without JS in `plugins/PluginShell.cpp`). Wrapping `s88_engine` in Schwung's `api_version 2` C API (`move_plugin_init_v2`, `render_block` at 44100 Hz / 128 frames int16, `on_midi`, `set_param`/`get_param`) with a tiny QuickJS screen (< 20 KB) reading `plugin.json` proves audio on Move first, without betting on `ui/os` (6.8 MB JS) or 420–690 MB song RAM ([TARGETS.md](TARGETS.md)).
+`s88_engine` compiles without JUCE, and `plugins/bake.mjs` outputs `plugin.json` + `bank.txt` (played without JS in `plugins/PluginShell.cpp`). Wrapping `s88_engine` in Schwung's `api_version 2` C API (`move_plugin_init_v2`, `render_block` at 44100 Hz / 128 frames int16, `on_midi`, `set_param`/`get_param`) with a QuickJS screen baked from `plugin.json` proves audio on Move first, without betting on `ui/os` (6.8 MB JS) or 420–690 MB song RAM ([TARGETS.md](TARGETS.md)).
 
 *Runners-up lose:*
 - **Whole graph in QuickJS first:** QuickJS ticks ~344 Hz, warns against heavy per-tick work, and gives no RAM limit. Loading 6.8 MB JS plus `ui/samples.wav` (19 MB) and `ui/tables.wav` (18 MB) risks OOM or stalls.
@@ -76,7 +150,7 @@ All words, units, and cues resolve via Mozilla Fluent (`ui/lib/l10n/index.js`, `
 1. Free RAM (unknown), `dsp.so` RSS idle vs preset loaded, and QuickJS heap ceiling.
 2. Core-3 `render_block` median and p99 time (2.9 ms budget) for Silverfish, Piano, and 4–8 tracks.
 3. Parse time and 344 Hz tick jitter of stripped `ui/os` (no `video/`, `export/`, or `composer`).
-4. `glibc` version (assumed ≤ 2.35) and whether Schwung forwards MIDI clock/transport to `sound_generator` (*assumption*).
+4. `glibc` version (build ceiling 2.35) and whether Schwung forwards MIDI clock/transport to `sound_generator` (*assumption*).
 
 ## 4. Playing
 
@@ -116,16 +190,145 @@ Aligned with [TARGETS.md](TARGETS.md) (Steps 4 and 7); each step gives something
 
 1. **Tree polish + browser simulator** *(done; no device)* — Promote `S88Hosts.params`, localize labels via `S88L10n`, build `S88ControlSurface`, browser panel (N knobs, M pads, 128×64, ARIA), and tree/fuzz tests. *Proves:* one tree serves every layout. *Stopper:* `tools/l10n.mjs check` until catalogued.
 2. **8-knob MIDI controller on Mac/browser** *(owner's hands; Move untouched)* — Wire a MIDI box via `ui/midi-io.js` to `S88ControlSurface`. *Proves:* paging, pickup, and undo by hand. *Stopper:* jumps on absolute pots.
-3. **`aarch64` `dsp.so` + QuickJS UI in `schwung-wasm`** *(no device)* — Cross-compile `s88_engine` + `plugins/bake.mjs` bank into Schwung `api_version 2`; test in `schwung-wasm`. *Proves:* engine, baked params, and 128×64 UI under ≤ 60 LED msgs/frame. *Stopper:* `glibc ≤ 2.35` or C++20 `Scala.cpp` toolchain issues.
-4. **First baked instrument on Move + benchmarks** *(owner's hands; installs Schwung—modifies device software, DFU restore to revert)* — Deploy `/data/UserData/schwung/modules/sound_generators/stellate-silverfish/` (`module.json` ≤ 8 KB, `dsp.so`, `bank.txt`, UI); measure RAM, core-3 2.9 ms CPU, `glibc`, clock. *Proves:* glitch-free audio on Move. *Stopper:* underruns, RAM limit, or Ableton updates breaking Schwung.
+3. **The module, tried without a Move** *(built, but for the Move's own library; no device)* — See [The module for the Move](#the-module-for-the-move-step-3). *Proves:* the sound, the calls and the screen, in a stand-in host of ours. *Not yet:* the library for the Move, which needs a compiler; `schwung-wasm`, which needs a download.
+4. **Silverfish on the Move, measured** *(owner's hands)* — See [Step 4, in order](#step-4-in-order). *Proves:* sound without gaps on a Move. *Stopper:* gaps, memory, or an Ableton update that stops Schwung.
 5. **Memory diet + QuickJS graph probe** *(memory off-device; final probe on Move)* — Load only used samples/tables ([TARGETS.md](TARGETS.md) Step 4) and measure stripped `ui/os` RAM and 344 Hz tick jitter in Move's QuickJS. *Proves:* whether the full graph fits on-device. *Stopper:* QuickJS RAM/GC ceiling keeps Move on baked instruments or a computer-hosted graph.
 6. **Full `overtake` / `standalone` on Move** *(owner's hands; deploys to Move)* — Multi-track song, scale/drum/chord pads, 16-step sequencer, transport, and full `S88Menu`, leaving `Shift + Volume touch + Jog click` untouched. *Proves:* standalone Stellate on Move. *Stopper:* CPU/RAM under 4–8 tracks.
 
 *Runner-up loses:* Porting the full app first modifies Move before the tree, cross-compile, and memory budget are proven.
 
+### Step 4, in order
+
+**Optional, for the owner.** Silverfish can stop sound for the whole host if
+it fails. Schwung changes how the Move starts. You can stop after the Mac
+tests or the temporary timing test. Neither requires installing Schwung.
+If a check fails, stop there. Keep the Move on power, quiet and out of use.
+
+1. **Build on the Mac first.** Run `node tools/build.mjs move` from this
+   checkout. A successful local test alone gives you no installable module.
+   If you need a compiler, check Mac and Docker free space first. Allow
+   several GB for the base image, compiler, build cache and object files.
+   With Docker running, `docker build -t stellate-move move` downloads
+   Ubuntu and the tools. Run the build again. This changes only the Mac.
+   Remove an image you created with `docker image rm stellate-move`.
+   Docker may keep the build cache.
+
+   Look for **both** dependency reports, the ARM build and the archive.
+   Keep the highest GLIBC number from either report. Check the sizes in KiB
+   of the test files and the separate installation archive.
+
+       du -sk dist/move/move_host dist/move/stellate-silverfish
+       du -sk dist/move/stellate-silverfish-module.tar.gz
+
+2. **Protect your work.** Save and close Sets. Use Move Manager to copy
+   your Sets, recordings, samples and presets to the Mac. Keep separate
+   copies of anything used from outside a Set. Open the backups and check
+   the sounds are there. If you already use Schwung, back up its files and
+   settings too. Avoid replacing an existing installation in this trial.
+
+   Record the firmware version and MIDI settings. Have Ableton's recovery
+   instructions for that version, a data cable and a working restore path
+   ready before continuing. Recovery can erase your work. If you cannot
+   check the backup or recovery path, stop here.
+
+3. **Allow temporary access.** On a trusted local network, confirm that
+   `move.local` is your Move. At `http://move.local/development/ssh`, add
+   only the Mac's **public** key. Keep the private key on the Mac. Check
+   the host identity before accepting it. Stop on a changed or unexpected
+   identity. Remove just the key you added on the same page when finished,
+   including if a later step fails.
+
+       ssh ableton@move.local 'uname -m && ldd --version && df -k /data/UserData / /usr && free -m'
+
+   Expect `aarch64` and glibc at least as new as the highest number from
+   step 1. Check **Available** on the data volume against the sum of the
+   first two test sizes, leaving plenty of room for normal use. RAM is
+   separate. The test loads **two** instances. As a conservative trial
+   margin, leave at least 256 MiB of available RAM before running it.
+   If you cannot confirm the figures, stop before copying anything.
+
+4. **Time a temporary copy.** Run one command at a time from the Mac.
+   If the folder already exists, stop. Do not reuse or remove it.
+   Only continue after each command succeeds.
+
+       ssh ableton@move.local 'mkdir /data/UserData/stellate-try'
+       scp -r dist/move/move_host dist/move/stellate-silverfish \
+         ableton@move.local:/data/UserData/stellate-try/
+       ssh ableton@move.local 'cd /data/UserData/stellate-try &&
+         ./move_host stellate-silverfish/dsp.so stellate-silverfish --time'
+
+   This runs your code outside Schwung. You should hear nothing. Stop on
+   a permission, library or load error, a crash or any interruption to Move.
+   Leave system libraries and mount settings alone. Keep the results. Look
+   for a 99th percentile below 1200 µs, worst below the estimated 2370 µs
+   available per block and plenty of RAM left with two instances. The
+   real host still needs a playing test.
+
+   **Clean up even after a failed copy.** If you created this folder,
+   list its contents first. Remove only your test files, then the empty
+   folder. Stop if you see anything unexpected.
+
+       ssh ableton@move.local 'ls -laR /data/UserData/stellate-try'
+
+   From the Mac, run this as one command. It names only the trial files.
+   If a directory is still in use or contains other files, leave it alone.
+
+       ssh ableton@move.local '
+         cd /data/UserData/stellate-try || exit 1
+         rm -f move_host
+         if test -d stellate-silverfish; then
+           (cd stellate-silverfish &&
+             rm -f bank.txt dsp.so LICENSE module.json ui.js ui_chain.js)
+           rmdir stellate-silverfish
+         fi
+         cd .. && rmdir stellate-try'
+
+5. **Decide about Schwung.** This is the first system change. Schwung is
+   unofficial. Before installing, check the [manual](https://schwung.dev/manual.html),
+   firmware compatibility and the release's installer and uninstaller.
+   Compare its `src/host/plugin_api_v1.h` with `move/schwung.h`, including
+   field order, versions, signatures and string ownership. Stop on a mismatch.
+
+   Check free space again. Budget on each volume for the unpacked release,
+   staging files, original program, module **and** its archive, plus working
+   space. A compressed download size alone cannot tell you what will fit.
+   If you cannot confirm the requirements, stop. Keep the matching uninstall
+   tools on the Mac. Use the release's desktop installer and let it finish
+   restarting. Do not interrupt power.
+
+   The installer reviewed above replaces `/opt/move/Move`, keeps
+   `MoveOriginal`, adds a library under `/usr/lib`, a root helper and a
+   system setting, and creates `/data/UserData/schwung`. Check that stock
+   operation is available before proceeding. Back during “Loading Schwung”
+   offers Stock Move. That choice can persist and leaves Schwung installed.
+   If startup fails, use the release's recovery procedure. Treat a DFU
+   restore as a last resort with possible data loss.
+
+6. **Add Silverfish.** In Modules at `http://move.local:7700`, install
+   `dist/move/stellate-silverfish-module.tar.gz` and restart as directed.
+   Stop if Silverfish already exists. Expect one module folder under
+   `/data/UserData/schwung/modules/sound_generators/`. If it is missing or
+   reports a bank error, remove it through Modules. Keep the library,
+   screen and bank from the same build.
+
+7. **Play a disposable Set at low volume.** Hold a track button for half a
+   second. Select the middle of the chain with the wheel, click and choose
+   Silverfish. Match MIDI Out on the track to Receive Ch on the slot.
+   Check note releases, both knob pages, quick preset changes, Back and
+   Shift + volume touch + jog click. Save and reopen the trial Set to
+   check recall. Stop on stuck notes, gaps, wrong controls or a freeze.
+
+8. **Undo in reverse order.** Clear the slot, restore the MIDI settings
+   and close the trial Set. Remove Silverfish in Modules. If you installed
+   Schwung for this trial, use that release's `scripts/uninstall.sh` as
+   documented, then verify that the stock program starts and your Sets
+   open. Check for remaining user files before removing anything else.
+   Remove the temporary SSH key last. Keep the backups. After any firmware
+   update, recheck compatibility before enabling Schwung again.
+
 ## Questions for the owner
 
-1. **Modifying Move:** Willing to install Schwung for Step 4 (not for daily use; DFU restore to revert), or stop at `schwung-wasm` and USB-MIDI until a safer path exists?
+1. **Modifying Move:** Willing to install Schwung for Step 4, or stop at `schwung-wasm` and USB-MIDI until a safer path exists?
 2. **First Move instrument:** Start Step 4 with **Silverfish** (light rack, 11 knobs) or **Stellate Piano** (heavier model, harder 2.9 ms test)?
 3. **Final Move role:** Aim for **`sound_generator` instruments inside Move's sets**, or a **`standalone` / `overtake` Stellate groovebox**?
 4. **Speech on Move:** If Move has no OS TTS, wire `src/stellate88/Words.cpp` for optional spoken knob readouts, or keep speech on web/Mac/phone and use earcons on Move?

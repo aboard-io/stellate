@@ -316,7 +316,10 @@ int voicesWanted(const Song& s, const std::string& key) {
 } // namespace
 
 void Registry::provision(Song& s, double sr) {
-    registerPhysBridge();
+    // Shared by every instance. Never rewrite callbacks while another
+    // worker is provisioning a song or a voice is playing.
+    static std::once_flag registered;
+    std::call_once(registered, registerPhysBridge);
     std::vector<Pool*> wanted;
     auto each = [&](auto&& fn) {
         for (int t = 0; t < s.nTracks && t < numTracks; ++t) {

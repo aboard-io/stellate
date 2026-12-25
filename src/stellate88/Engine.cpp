@@ -14,15 +14,14 @@ namespace s88 {
 
 using namespace eng;
 
-namespace {
-constexpr double TAPE_SECS = 30;
-} // namespace
-
 Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numTracks * numGhosts)), trk(numTracks),
     scratch(std::make_unique<NoteList>()), scratch2(std::make_unique<NoteList>()), liveList(std::make_unique<NoteList>()) {
+#ifndef S88_MOVE_SILVERFISH
+    // The fixed Move bank has its own oscillator and no sample playback.
     sincTab(); // (its table made here, never on the audio thread)
     liveM.resize(voices.size());
     for (auto& m : liveM) { m = std::make_unique<mc::Machine>(); m->reserveLive(); }
+#endif
     for (int t = 0; t < numTracks; ++t) {
         for (int i = 0; i < numVoices; ++i) {
             Voice& v = voices[size_t(t * numVoices + i)];
@@ -35,7 +34,9 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
         for (int g = 0; g < numGhosts; ++g) ghosts[size_t(t * numGhosts + g)].t = t;
     }
     for (int t = 0; t < numTracks; ++t) { ladders[t] = isd::Ladder::make(t); ladders8[t] = isd::Ladder::make8(t); }
+#ifndef S88_MOVE_SILVERFISH
     (void)oscLib(); // (section 31: the library's cycles are made now, not on the first note)
+#endif
     for (int i = 0; i < numPerformTargets; ++i) { paramOut[i] = 0; paramDirty[i] = false; }
     seedStreams(1);
     for (int t = 0; t < numTracks; ++t) playsOn[t] = int8_t(t);
@@ -128,14 +129,18 @@ void Engine::prepare(double rate, int block) {
     sendBuf.assign(size_t(numFx * 2 * maxBlock), 0.f);
     fxOut.assign(size_t(numFx * 2 * maxBlock), 0.f);
     recMono.assign(size_t(maxBlock), 0.f);
+#ifndef S88_MOVE_SILVERFISH
     for (auto& f : fx) f.prepare(sr);
+#endif
     for (auto& tk : inserts) for (auto& f : tk) f.prepare(sr, true, true, true); // (the ring and the pack's programs made when a song asks: provisionRing, provisionPack)
     for (auto& e : eqs) e.prepare(sr);
     for (auto& p : places) p.prepare(sr); // (PLACE, section 67)
     outLimit.prepare(sr);
     led.prepare(sr);                       // (the LED low-pass, section 68)
     for (int t = 0; t < numTracks; ++t) { convs[t].prepare(sr, &ladders[t], t); convMode[t] = -1; }
+#ifndef S88_MOVE_SILVERFISH
     remixer.prepare(sr);
+#endif
     // ---- the MXA-88 desk (section 35)
     consoleControl.resize(size_t(maxBlock));
     consoleRamp = {};
@@ -185,7 +190,10 @@ void Engine::prepare(double rate, int block) {
     for (int t = 0; t < numTracks; ++t) { if (RackOuts* a = rackOuts[t].get()) readyOuts(*a, t); for (auto& q : pdcAux[t]) if (PdcLine* l = q.get()) l->reset(); }
     trim.prepare(sr); // ---- MXA-88
     master.prepare(sr);
+#ifndef S88_MOVE_SILVERFISH
+    constexpr double TAPE_SECS = 30;
     tape.assign(size_t(sr * TAPE_SECS), 0.f);
+#endif
     tapePos = 0;
     tapeWrite = 0;
     tapeLen = 0;

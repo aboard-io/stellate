@@ -26,7 +26,7 @@ const glyph = c => GLYPHS.get(c) || (c.normalize && GLYPHS.get(c.normalize('NFD'
 const letters = s => [...String(s).replace(/[\u2066-\u2069]/g, '')].map(glyph);
 const wide = (s, k = 1) => letters(s).reduce((n, g) => n + (g.length + 1) * k, -k);
 /** the text as it fits in ROOM dots: the end goes */
-function fit(s, room, k = 1) { let t = String(s); while (t && wide(t, k) > room) t = t.slice(0, -1); return t.trimEnd(); }
+function fit(s, room, k = 1) { let t = String(s); while (t && wide(t, k) > room) t = t.slice(0, -1); return t.replace(/\s+$/, ''); }
 
 /** a name for a narrow place: without its last vowels, not its last letters, while that is enough */
 function brief(s, room) {
@@ -72,9 +72,9 @@ function big(s, k) {
   if (k.enabled) s.bar(0, FOOT - 5, W, 5, k.at);
 }
 function knobs(s, list) {
-  const cols = list.length > 4 ? 4 : Math.max(1, Math.min(2, list.length)), rows = Math.max(1, Math.ceil(list.length / cols)), w = W / cols, h = rows > 1 ? 18 : 38;
+  const cols = list.length > 4 ? 4 : Math.max(1, Math.min(2, list.length)), rows = Math.max(1, Math.ceil(list.length / cols)), w = W / cols, h = rows > 1 ? 19 : 38;
   list.forEach((k, i) => {
-    if (!k) return; const x = i % cols * w, y = HEAD + 1 + Math.floor(i / cols) * h;
+    if (!k) return; const x = i % cols * w, y = HEAD + Math.floor(i / cols) * h;
     s.text(brief(k.short, w - 2), x, y); if (k.enabled) s.text(amount(k.text, w - 2), x, y + 8);
     if (k.enabled) s.box(x, y + 16, Math.max(1, Math.round((w - 3) * k.at)), 2); // (a short line is low, a long one high)
   });
@@ -86,12 +86,12 @@ function menu(s, v) {
     s.text(r.label, 2, y + 2, { on: here ? 0 : 1, room: W - 14 }); if (r.kind === 'place') s.text('>', W - 8, y + 2, { on: here ? 0 : 1 });
   });
 }
-/** The dots of a view. touched: the knob to show alone, -1 for none; toast: what was said, '' for nothing; none: words for an
+/** The dots of a view (track.t below 0: a place with no tracks). touched: the knob to show alone, -1 for none; toast: what was said, '' for nothing; none: words for an
  * empty place; tempo, bar: the tempo and the bar of the steps, in words. @returns {Uint8Array} 128 across, 64 down, 1 where it is lit */
 function draw(v, { touched = v.touched, toast = '', none = '', tempo = String(Math.round(v.bpm)), bar = v.bar + 1 + '/' + v.bars, out = null } = {}) {
   const s = sheet(out), listed = v.shows === 'menu' && !v.knobs[touched], pages = listed ? v.row + 1 + '/' + v.rows.length : v.pages > 1 ? v.page + 1 + '/' + v.pages : '', right = W - wide(pages) - 2;
   s.box(0, 0, W, HEAD - 1); if (pages) s.text(pages, right, 1, { on: 0 });
-  const x = s.text(v.track.t + 1 + ' ' + v.track.name, 2, 1, { on: 0, room: 52 }); s.text(v.title, x + 5, 1, { on: 0, room: (pages ? right : W) - x - 9 });
+  const x = s.text((v.track.t < 0 ? '' : v.track.t + 1 + ' ') + v.track.name, 2, 1, { on: 0, room: 52 }); s.text(v.title, x + 5, 1, { on: 0, room: (pages ? right : W) - x - 9 });
   const one = v.knobs[touched] || (v.knobs.length === 1 && v.knobs[0]);
   if (listed) menu(s, v); else if (one) big(s, one); else knobs(s, v.knobs);
   if (!v.knobs.some(Boolean) && v.shows !== 'menu') s.text(none, 0, HEAD + 14);

@@ -65,6 +65,9 @@ public:
         return true;
     }
     size_t room() const { return (rd.load(std::memory_order_acquire) + N - 1 - wr.load(std::memory_order_relaxed)) % N; } // (the writer's)
+    size_t available() const { // reader's snapshot of the published prefix
+        return (wr.load(std::memory_order_acquire) + N - rd.load(std::memory_order_relaxed)) % N;
+    }
     bool pop(T& v) {
         const size_t r = rd.load(std::memory_order_relaxed);
         if (r == wr.load(std::memory_order_acquire)) return false;
@@ -674,8 +677,14 @@ private:
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
     kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
+#ifdef S88_MOVE_SILVERFISH
+    // One track with no split pads. Avoid dynamic TLS on the host's render thread.
+    float* currentVoiceOut() const { return nullptr; }
+    std::vector<std::unique_ptr<VoiceBlock>>& currentVblocks() { return vblocks; }
+#else
     float* currentVoiceOut() const { return tlsVoiceOut; }
     std::vector<std::unique_ptr<VoiceBlock>>& currentVblocks() { return tlsVblocks ? *tlsVblocks : vblocks; }
+#endif
     VoiceBlock& blockScratch() { return *currentVblocks().back(); }
     bool laneable(const Voice& v) const; // VoiceSimd.cpp: this voice can run in a lane now
     bool simdOn = true; // the SIMD voice engine (off: the scalar reference, for tests)
