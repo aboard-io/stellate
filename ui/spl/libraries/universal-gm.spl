@@ -297,6 +297,28 @@ def neural9_core_voices(core_idx)
       {name: "Additive Glass Bell", sub: "Stretched inharmonic 32-partial chime",    matter: 72,  drive: 22, prog: 9}
     ]
   end
+  if c == 9
+    # pcm: which of the shipped recordings (ui/samples.json, by its place in it)
+    return [
+      {name: "Grand Piano Sample",  sub: "A recorded grand, middle of the keyboard",  matter: 0, drive: 100, prog: 0,  pcm: 2},
+      {name: "Tine Piano Sample",   sub: "A recorded electric piano",                 matter: 0, drive: 100, prog: 4,  pcm: 9},
+      {name: "Vibraphone Sample",   sub: "Recorded bars, struck",                     matter: 0, drive: 100, prog: 11, pcm: 42},
+      {name: "Nylon Guitar Sample", sub: "A recorded plucked string",                 matter: 0, drive: 100, prog: 24, pcm: 63},
+      {name: "String Section Sample", sub: "A recorded section, looped",              matter: 0, drive: 100, prog: 48, pcm: 110},
+      {name: "Choir Sample",        sub: "Recorded voices, looped",                   matter: 0, drive: 100, prog: 52, pcm: 194}
+    ]
+  end
+  if c == 11
+    # cube: which of the wave cubes (Tables.cpp, in order); matter, drive and unison are the place in it
+    return [
+      {name: "Vowel Cube Voice",    sub: "Spoken vowels from corner to corner",       matter: 48, drive: 40, prog: 52, cube: 35},
+      {name: "Analog Cube Lead",    sub: "Saw, pulse and triangle, blended",          matter: 64, drive: 64, prog: 81, cube: 36},
+      {name: "Digital Cube Pad",    sub: "Bright digital waves",                      matter: 40, drive: 72, prog: 90, cube: 37},
+      {name: "FM Cube Keys",        sub: "Two-operator tones from soft to clanging",  matter: 30, drive: 54, prog: 5,  cube: 38},
+      {name: "Organ Cube",          sub: "Drawbars, pulled in and out",               matter: 64, drive: 64, prog: 16, cube: 39},
+      {name: "Grand Cube",          sub: "A grand's own waves, by touch and time",    matter: 32, drive: 80, prog: 1,  cube: 58}
+    ]
+  end
   return []
 end
 

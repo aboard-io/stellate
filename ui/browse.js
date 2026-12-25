@@ -81,7 +81,7 @@ async function partOps(t, i, p, whole) {
 }
 /** a NEURON recipe as one layer */
 /** a recipe as one voice, with all it says of the singer too */
-async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi, Math.round(v ?? d))), inst = await root.S88SplBridge.neural9Instrument(n(r.ca, 11), n(r.cb, 11), n(r.pa, 182), n(r.pb, 182));
+async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi, Math.round(v ?? d))), inst = await root.S88SplBridge.neural9Of({ core: n(r.ca, 11), prog: n(r.pa, 182), cube: r.cube, pcm: r.pcm }, { core: n(r.cb, 11), prog: n(r.pb, 182), cube: r.cube, pcm: r.pcm });
   return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50, pos: n(r.morph, 127), posY: n(r.matter, 127, 64), posZ: n(r.drive, 127, 64), pw: n(r.matter_b ?? (r.matter ?? 64) * 100 / 127, 100), fb: n(r.drive_b ?? (r.drive ?? 64) * 100 / 127, 100), damp: n(r.uni, 100, 50), snap: n(r.strike, 100, 0), cons: n(r.bright, 100, 58), breath: n(r.space, 100, 40), env: { a: 5, d: 900, s: 80, r: 350, ...(r.env || {}) },
     ...(r.vt != null ? { voiceType: r.vt, style: r.style || 0, choir: r.choir || 1, harmony: r.harmony || 0, effort: r.effort ?? 58, singRing: r.ring ?? 30, growl: r.growl || 0, diction: 72, legato: 50 } : {}) }); }
 async function partHeard(i) {

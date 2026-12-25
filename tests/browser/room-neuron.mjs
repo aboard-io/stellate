@@ -14,7 +14,7 @@ try {
   const was = await tr(), box = await room.locator('.nv-pad').boundingBox(), X = f => box.x + box.width * f, Y = f => box.y + box.height * f;
   await p.mouse.move(X(.5), Y(.5)); await p.mouse.down(); await p.mouse.move(X(.7), Y(.3)); await p.mouse.move(X(.85), Y(.2)); await p.waitForFunction(() => Math.max(...(window.S88.status?.meters || [0]).flat(9).map(Number).filter(Number.isFinite)) > 0, null, { timeout: 8000 }); await p.mouse.up();
   let now = await tr(); assert.equal(now.vecOn, 1); assert.ok(now.vecX > 80 && now.vecY < 20, 'the point is where it was let go: ' + now.vecX + ', ' + now.vecY);
-  await undo(); assert.deepEqual(await tr(), was, 'one step of undo');
+  await undo(); assert.deepEqual(await tr(), was, 'one step of undo'); await p.waitForFunction(() => document.querySelector('.r-neuron [data-k=blend]')?.getAttribute('aria-valuenow') === '50'); // (the page is drawn again after the song is)
   await k('blend').focus(); await p.keyboard.press('ArrowRight'); assert.equal((await tr()).vecX, 52); await undo();
   await k('round').click(); now = await tr(); assert.equal(now.patch.mod.filter(r => /VEC/.test(r.dst) || r.src && ['VEC X', 'VEC Y'].includes(r.dst)).length, 2, 'two waves carry it'); await undo();
 
@@ -22,6 +22,13 @@ try {
   await k('v3').click(); await press('Shimmer grain cloud').click(); await p.waitForFunction(() => window.S88.song.tracks[3].patch.ops[3].type === 'BUILT', null, { timeout: 20000 });
   await p.keyboard.press('Escape'); assert.equal(await room.locator('.nv-sheet').count(), 0, 'Escape shuts the sheet, not the room'); assert.equal(await room.count(), 1);
   await k('drop').click(); assert.deepEqual(kinds(await tr()), kinds(was)); await undo(); await undo(); assert.deepEqual(await tr(), was);
+
+  // a recording and a wave cube are voices like any other, called what they are
+  for (const [name, core, says] of [['Choir Sample', 9, /^Choir aah/i], ['Vowel Cube Voice', 11, /^Vowel cube/i]]) {
+    await k('v3').click(); await room.locator('.nv-sheet').getByRole('button', { name: 'Engines', exact: true }).or(room.locator('.nv-sheet').getByRole('radio', { name: 'Engines', exact: true })).first().click(); await press(name).click();
+    await p.waitForFunction(c => { const o = window.S88.song.tracks[3].patch.ops[3]; return o.type === 'BUILT' && o.inst.parts.find(q => q.kind === 'ddsp').set.coreA === c; }, core, { timeout: 20000 }); await p.keyboard.press('Escape');
+    assert.match(await k('v3').getAttribute('title'), says); await undo(); assert.deepEqual(await tr(), was);
+  }
 
   // what moves what: two things chosen
   await k('addroute').click(); await press('How hard you play').click(); await press('Bright').click(); now = await tr();

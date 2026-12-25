@@ -980,6 +980,14 @@ struct DdspExciter : Exciter {
         // PCM Sample Mode inside Neural9 (standalone PCM, PCM<->PCM, or PCM coupling into ANY Neural9 core!)
         const int pAIdx = int(std::lround(pcmA));
         const int pBIdx = int(std::lround(pcmB));
+        // the sound beside a recording: whatever its core is
+        auto beside = [&](double core, double prog, double mCtrl, double dCtrl, int id, auto& phys) -> double {
+            const int c = std::clamp(int(std::lround(core)), 0, 11);
+            if (c == 10) return tickCoreAdd(prog, mCtrl, dCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm);
+            if (c == 11) return tickCoreCube(mCtrl, dCtrl, unisonCtrl, strikeCtrl, extPm);
+            if (id >= 0) return (phys && br.tick && (!br.done || !br.done(*phys))) ? double(br.tick(*phys)) * physGain(id) : 0.0;
+            return double(voice.tick(-1.f, excF, hasExtE, pmF));
+        };
         if (pAIdx >= 0 || pBIdx >= 0) {
             const double e = env.tick();
             if (e <= 0) return 0;
@@ -997,10 +1005,10 @@ struct DdspExciter : Exciter {
                 const double sA = tickPcm(pAIdx, pcmPhA, pcmDoneA, extPm);
                 if (cMode > 0) return double(voice.tick(-1.f, float(sA) + excF, true, pmF)) * e * level * drive;
                 if (std::fabs(mFrac) < 0.005f) return (sA + double(excF) * 0.35) * e * level * drive;
-                const double sB = double(voice.tick(-1.f, excF, hasExtE, pmF));
+                const double sB = beside(coreB, morphTarget, matterB, driveB, idB, physB);
                 return ((1.0 - mFrac) * sA + mFrac * sB) * e * level * drive;
             }
-            const double sA = double(voice.tick(-1.f, excF, hasExtE, pmF));
+            const double sA = beside(coreA, program, inharmCtrl, brassCtrl, idA, physA);
             const double sB = tickPcm(pBIdx, pcmPhB, pcmDoneB, extPm);
             return ((1.0 - mFrac) * sA + mFrac * sB) * e * level * drive;
         }

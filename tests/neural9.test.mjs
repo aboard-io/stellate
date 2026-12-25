@@ -105,6 +105,22 @@ const followed = peak({type:'OSC'}, false, false, true, true);
 assert.ok(Number.isFinite(followed) && followed > 1e-4);
 console.log('NEURON follows a pre-fader track feed');
 
+// every core has voices, and each sounds: a recording and a wave cube are the ones they name, alone and beside any other core
+spl.meta.n9CoreVoices.forEach((list, core) => { if (core) assert.ok(list.length, 'core ' + core + ' has voices'); });
+const of = (core, v) => ({ core, prog: v.prog, cube: v.cube, pcm: v.pcm }), own = [9, 11].flatMap(core => spl.meta.n9CoreVoices[core].map(v => [core, v])), knobs = v => ({ type: 'BUILT', posY: v.matter, posZ: v.drive, damp: 50, snap: 40 });
+const bank = JSON.parse(read('samples.json')), sets = JSON.parse(read('tables.json')).length;
+for (const [core, v] of own) {
+  const inst = await spl.neural9Of(of(core, v), of(core, v)), d = inst.parts.find(q => q.kind === 'ddsp').set, said = peak({ ...knobs(v), pos: 0, inst }, false, false);
+  assert.ok(core === 9 ? d.pcmA === v.pcm && bank[v.pcm].name : d.cubeIdx === v.cube && v.cube < sets, v.name + ' is there');
+  assert.ok(said > .01 && said < 4, v.name + ' sounds: ' + said);
+}
+const [tape, cube] = [own.find(([c]) => c === 9), own.find(([c]) => c === 11)];
+for (const other of [0, 1, 6, 8, 10, 11]) {
+  const v = other === 11 ? cube[1] : (spl.meta.n9CoreVoices[other] || [])[0] || { prog: 131, matter: 64, drive: 64 };
+  for (const [a, b, pos] of [[of(9, tape[1]), of(other, v), 127], [of(other, v), of(9, tape[1]), 0]]) { const said = peak({ ...knobs(v), pw: 50, fb: 50, pos, inst: await spl.neural9Of(a, b) }, false, false); assert.ok(said > .005, 'core ' + other + ' beside a recording: ' + said); }
+}
+console.log('NEURON recordings and wave cubes sound, alone and beside another core');
+
 const codec = createRequire(import.meta.url)('../ui/n9-pack.js');
 const patch = {
   ops: [{type:'BUILT',inst:graph},sample],
