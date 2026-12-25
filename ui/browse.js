@@ -66,7 +66,7 @@ let shelves = [], byId = new Map(), hay = new Map(), coming = null;
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
 // ---- what a sound needs before it can be put on a track
-const loud = i => (i.kind === 'patches' || i.kind === 'kits' ? null : i.kind === 'programs' ? ['spl-bridge.js'] : i.kind === 'models' ? ['spl-bridge.js', 'model-kit.js'] : i.kind === 'racks' ? ['rack-studio.js'] : i.kind === 'recordings' ? ['clip-ops.js', 'takes.js'] : null);
+const loud = i => (i.kind === 'patches' || i.kind === 'kits' ? null : i.kind === 'programs' ? ['spl-bridge.js'] : i.kind === 'models' ? ['spl-bridge.js', 'model-kit.js'] : i.kind === 'racks' ? ['rack-studio.js'] : null);
 async function readyFor(i) { const f = loud(i); if (f) await need(...f); if (i.kind === 'programs' || i.kind === 'models') await root.S88SplBridge.ensureReady(); await Promise.all(['patches', 'kits'].map(L.presetsReady)); }
 SK.connect({ act: () => {}, part: () => {}, say: g.say, changed: () => {}, hear: t => { if (!g.playing()) setTimeout(() => g.hearSoon(t), 150); }, kits: () => L.loadPresets('kits'), patches: () => L.loadPresets('patches'), ready: () => Promise.all([Lib.ready(), ...['patches', 'kits'].map(L.presetsReady)]),
   program: item => root.S88SplBridge.programPatch(root.S88SplBridge.meta.n9SoundPresets.find(p => p.name === item.name), null) });
@@ -110,6 +110,7 @@ async function partHeard(i) {
 /** what a tile is, for hearing and using it: an aging machine is named by its id alone */
 const itemOf = e => e.item || (/^aging:/.test(e.id) ? { kind: 'wear', ref: e.id.slice(6), name: e.name } : null);
 async function heardAs(e) {
+  if (e.hit) return Au.sample(() => [O.set(['tracks', 0, 'kit'], [M.patch({ note: 36, ...O.clone(e.hit) })])], { drums: { K: 'x.......x...x...' } }, { drums: true });
   if (e.saved) {
     const d = await root.S88Hosts.read(e.saved.src);
     if (d.error) throw new Error(d.error);
@@ -142,7 +143,7 @@ function watchHearing(tell) {
 }
 // A preview can supply its edited phrase. Give each press and each change
 // a fresh start, so even a change after the last note can be heard.
-async function hear(e, phrase) {
+async function hear(e, phrase, gain = 1) {
   if (!phrase && on === e.id) return stop();
   const mine = ++turn;
   clearTimeout(quiet);
@@ -153,7 +154,7 @@ async function hear(e, phrase) {
   try {
     const s = phrase || await heardAs(e);
     if (mine !== turn) return;
-    if (!await Au.page.play(e.id + '#' + mine, s) && mine === turn)
+    if (!await Au.page.play(e.id + '#' + mine, s, [], 0, gain) && mine === turn)
       throw new Error(msg('browse-will-not-play', { name: e.name }));
     if (mine === turn && e.shelf !== 'songs' && e.shelf !== 'genres')
       quiet = setTimeout(stop, 5200);
@@ -173,8 +174,41 @@ function stop() {
 }
 /** the studio a tile is, where a track can have it as its instrument (ui/os/core/host-studios.js), or null */
 const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
+/** the patch of a drum: a kit's, a recording played whole, or an instrument for one drum */
+async function drumOf(e) {
+  if (e.hit) return O.clone(e.hit);
+  const i = itemOf(e), root0 = i.kind === 'recordings' && (M.samples.find(q => q && (q.group || q.name) === i.ref) || {}).root;
+  if (root0) return { ...SK.hit(e.name, i.ref), note: root0 };
+  const p = (await heardAs(e)).tracks[0];
+  if (!p.patch || p.host) throw new Error(msg('browse-not-the-drums'));
+  return p.patch;
+}
+/** a drum put on a pad, or by itself on a track; a recording in the place of a clip. One step of undo */
+async function usePart(e, t, { pad, clip }) {
+  const tr = M.song.tracks[t], name = e.name.toUpperCase().slice(0, 24);
+  if (clip != null) {
+    const was = (tr.clips || [])[clip], i = itemOf(e);
+    if (!was || i?.kind !== 'recordings') throw new Error(msg('browse-not-in-a-clip', { name: e.name }));
+    await readyFor(i);
+    const { media } = await SK.clip(i), { off, len, hits, ...kept } = was;
+    void off; void len; void hits;
+    if (M.song.tracks[t]?.clips?.[clip] !== was) return false;
+    if (!g.edit([O.set(['tracks', t, 'clips', clip], root.S88Clips.tidy({ ...kept, media, name: e.name.slice(0, 40) }))], 'USE ' + name)) return false;
+    root.S88Takes.sync();
+    g.say(msg('browse-is-now', { track: was.name || g.nice(tr.name), name: e.name }));
+    return true;
+  }
+  if (tr.mode === 3 && pad == null) pad = g.U.pad || 0;
+  if (tr.mode === 3 ? !tr.kit[pad] : tr.mode === 4) throw new Error(msg('browse-not-the-drums'));
+  const patch = await drumOf(e), was = tr.mode === 3 ? g.padsOf(tr)[pad] : g.nice(tr.name);
+  if (C.exec('sound.put', { sound: { patch }, name }, { at: { track: t, ...(tr.mode === 3 ? { pad } : {}) }, label: 'USE ' + name }) === false) return false;
+  g.say(msg('browse-is-now', { track: was, name: e.name }));
+  g.hearSoon(t, tr.mode === 3 ? pad : undefined);
+  return true;
+}
 /** put on sound T, or opened as the song. One step of undo */
-async function use(e, t) {
+async function use(e, t, at = {}) {
+  if (at.clip != null || at.pad != null || e.hit) { stop(); return usePart(e, t, at).catch(x => { g.say(String(x.message || x)); return false; }); }
   stop(); const tr = M.song.tracks[t], i = itemOf(e);
   try {
     if (e.shelf === 'songs' || e.shelf === 'genres') { g.say(e.shelf === 'genres' ? msg('browse-writing-a-song') : msg('browse-opening', { name: e.name })); const s = e.shelf === 'genres' ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) : await songOf(e); if (!g.openSong(s, e.shelf === 'genres' ? g.nice(e.src.raw.name).slice(0, 24) : s.name)) return false; g.say(e.shelf === 'genres' ? msg('browse-new-song-is-open', { name: e.name }) : msg('files-is-open-undo-brings-the-last', { name: e.name })); return true; }
@@ -226,8 +260,13 @@ for (const k of ['saveUser', 'saveSongCopy']) { const was = L[k]; L[k] = async (
 root.S88Browse.recipeOp = recipeOp; // (NEURON's room cooks them the same way)
 // (the page asks by the commands too, so what is done here is done by name: ui/os/app/shelves.js. A thing the lists do not have as it is, a studio
 // with what is in it now, is used as it stands)
-const all = { ready: () => coming || (coming = make()), get: id => byId.get(id) || null, search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
-const listed = e => byId.get(e.id) === e, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t }) : use(e, t)), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
+/** a drum of a kit is not in the lists, and has an id all the same */
+function drum(id) {
+  const p = /^pad:/.test(id) && Lib.pad(id, L.loadPresets('kits') || []);
+  return p ? { id, shelf: 'sounds', family: 'Drum kits', name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
+}
+const all = { ready: () => coming || (coming = make()), get: id => byId.get(id) || drum(id), search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
+const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}) }) : use(e, t, { pad, clip })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };
 return {
   ready: all.ready, get shelves() { return shelves; }, get: all.get, search, ...byName,
   sample: heardAs, audition: hear, watchHearing, stop, circuitOps, again, get on() { return on; },

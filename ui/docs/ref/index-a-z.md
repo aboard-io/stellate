@@ -465,6 +465,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Finding a thing](../library.md#finding-a-thing), The Library
 - [Finding a thing on the map](../library.md#finding-a-thing-on-the-map), The Library
 - [Finding a track](../spl-song.md#finding-a-track), The song in a script
+- [Finding sounds like one](../library.md#finding-sounds-like-one), The Library
 - [Finding the notes](../sung-notes.md#finding-the-notes), Putting a voice in tune
 - [Finding what moves](../scores.md#finding-what-moves), Taking scores apart
 - [Finish the mix](../reference.md)

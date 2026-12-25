@@ -31,6 +31,7 @@ const place = { space: null, model: { set: { get type() { return type(); }, grou
 // ---- the page of it
 const field = W.S88L10n.el(h('input', { class: 'pl-in', type: 'search', spellcheck: 'false',
   autocomplete: 'off' }), 'finder-search');
+const likes = h('button', { type: 'button', class: 'pl-b pl-q likes', 'aria-haspopup': 'menu', onclick: ev => likeMenu(ev.currentTarget) });
 const closer = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => close() }, icon('close', 16));
 const back = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => up() }, icon('back1', 18));
 const way = h('nav', { class: 'way' });
@@ -40,14 +41,16 @@ const body = h('div', { class: 'space' }, list);
 const status = h('p', { class: 'said', role: 'status' });
 const edge = h('div', { class: 'widen', role: 'separator', 'aria-orientation': 'vertical', tabindex: 0 });
 const el = h('aside', { class: 'finder' },
-  h('div', { class: 'top' }, field, closer), top, body, status, edge);
+  h('div', { class: 'top' }, field, likes, closer), top, body, status, edge);
 
 /** the names that are said of its parts, in the language of the page */
 function name() {
   for (const [e, words] of [
     [el, msg('app-library')], [closer, msg('app-close-library')], [back, msg('library-back')],
-    [way, msg('app-shelf')], [list, msg('app-library')], [edge, msg('finder-width')]
+    [likes, msg('alike-find')], [way, msg('app-shelf')], [list, msg('app-library')], [edge, msg('finder-width')]
   ]) e.setAttribute('aria-label', words);
+  likes.title = msg('alike-find');
+  likes.replaceChildren(sign('alike', 20));
 }
 
 // ---- how wide it is
@@ -219,6 +222,10 @@ const redraw = () => draw();
 
 /** the way back and the path of folders (a thing has its name on its preview). The first list has neither */
 function heading() {
+  if (el.classList.contains('liking')) {
+    top.hidden = false;
+    return way.replaceChildren(h('b', { 'aria-current': 'true' }, near?.name ? msg('alike-sounds-like', { name: near.name }) : msg('alike-find')));
+  }
   const path = (view?.path || []).filter(n => !(n.more & 2));
   top.hidden = !!words || node === ROOT || path.length < 2;
   const steps = path.slice(0, -1).map(n => h('button', { type: 'button', class: 'pl-b pl-q',
@@ -250,6 +257,7 @@ async function load() {
     // (a change to the sound of a preview is the preview's own. No command of the song is made of it)
     edit: ops => previews.current()?.change(ops),
     open: (n, entry) => page.open(n, entry),
+    like: entry => like({ id: entry.id }),
     done({ whole, track }) {
       if (track != null && track >= 0) g.U.t = track;
       if (whole) { close(); put(null); }
@@ -346,6 +354,93 @@ async function reach(id, into) {
 }
 const stay = () => { reaching++; twice = ''; };
 
+// ---- the sounds like one, in the place of the lists (ui/alike-page.js). The lists stay as they are under it
+let near, nearing, before = null; // (before: what the way back does)
+const liking = () => !!near?.on;
+function nearReady() {
+  nearing ??= (async () => {
+    await W.S88Rooms.need('library-view.js');
+    await W.S88Rooms.need('alike-page.js');
+    near = W.S88AlikePage(g, {
+      leave: () => leaveNear(),
+      named: heading,
+      used(place) { g.U.t = place.t; page.done(false); }
+    });
+    body.after(near.el);
+    return near;
+  })().catch(e => { nearing = null; throw e; });
+  return nearing;
+}
+/** what: as S88AlikePage.open has it. from: what the way back does, when the lists are not it */
+async function like(what, from) {
+  if (!liking()) {
+    const was = shut;
+    before = from || (was ? close : null);
+    if (was) appear();
+  }
+  previews?.current()?.stop();
+  B.stop();
+  const it = await nearReady().catch(e => { g.say(msg('surface-this-did-not-open', { error: String(e.message || e) })); return null; });
+  if (!it) return false;
+  el.classList.add('liking');
+  const opened = it.open(what);
+  heading();
+  const r = await opened;
+  if (r && !shut && !el.querySelector('.pl-in:focus')) it.focus();
+  page.dirty();
+  return r;
+}
+function leaveNear(go = true) {
+  if (!el.classList.contains('liking')) return;
+  near?.close();
+  el.classList.remove('liking');
+  heading();
+  page.dirty();
+  const away = before;
+  before = null;
+  if (go && away) return away();
+  if (go) (list.hidden ? view?.focus() : (options().find(r => !r.tabIndex) || field).focus());
+}
+/** the sound that is chosen here, or else the one that the chosen track plays */
+const likeThis = () => like(chosen && canLike(chosen) ? { id: chosen.id } : trackLike());
+const canLike = e => !!e?.hear && (['sounds', 'racks'].includes(e.shelf) || e.item?.kind === 'waves' || e.item?.kind === 'recordings');
+function trackLike() {
+  const tr = g.track();
+  return tr.mode === 4 ? { t: g.U.t, clip: 0 } : { t: g.U.t };
+}
+const picker = h('input', { type: 'file', accept: 'audio/*', hidden: true, onchange() {
+  const [file] = picker.files;
+  picker.value = '';
+  if (file) like({ file });
+} });
+el.append(picker);
+function likeMenu(at) {
+  const tr = g.track(), t = g.U.t, name = g.nice(tr.name), row = (label, go) => ({ label, go });
+  menu(at, [{ head: msg('alike-find') },
+    chosen && canLike(chosen) && row(chosen.name, () => like({ id: chosen.id })),
+    ...(tr.mode === 4 ? (tr.clips || []).slice(0, 6).map((c, clip) => row(msg('alike-in-track', { name: c.name || msg('clips-recording'), track: name }), () => like({ t, clip })))
+      : [row(msg('alike-track-sound', { track: name }), () => like({ t }))]),
+    tr.mode === 3 && tr.kit[g.U.pad] && row(msg('alike-in-track', { name: g.padsOf(tr)[g.U.pad], track: name }), () => like({ t, pad: g.U.pad })),
+    row(msg('alike-file'), () => picker.click())], { label: msg('alike-find') });
+}
+// (a sound file dropped on the library is not put in the song: its neighbours are found)
+const holdsFile = ev => [...ev.dataTransfer?.types || []].includes('Files');
+el.addEventListener('dragover', ev => { if (holdsFile(ev)) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; el.classList.add('over'); } });
+el.addEventListener('dragleave', ev => { if (!el.contains(ev.relatedTarget)) el.classList.remove('over'); });
+el.addEventListener('drop', ev => {
+  el.classList.remove('over');
+  const file = [...ev.dataTransfer?.files || []].find(f => W.S88DawFiles.isSound(f));
+  if (!file) return;
+  ev.preventDefault();
+  like({ file });
+});
+el.addEventListener('contextmenu', ev => {
+  const row = ev.target.closest('.space [role=option]'), e = row && B.get(row.dataset.item);
+  if (!canLike(e)) return;
+  ev.preventDefault();
+  menu(row, [{ label: msg('app-hear'), go: () => B.hear(e) }, { label: msg('alike-sounds-like-this'), go: () => like({ id: e.id }) }], { label: e.name });
+});
+
 // ---- choosing
 /** what is chosen by hand is heard. A whole song is heard only when no other one plays */
 function choose(id, byHand) {
@@ -419,6 +514,7 @@ function put(x) {
 
 // ---- opening and closing
 function open(id, q) {
+  leaveNear(false);
   const was = shut;
   shut = false;
   document.body.classList.add('finding');
@@ -448,6 +544,7 @@ function open(id, q) {
   }));
 }
 function close() {
+  leaveNear(false);
   shut = true;
   auto = '';
   g.found = null;
@@ -458,8 +555,19 @@ function close() {
   page.room();
   if (el.contains(document.activeElement)) document.activeElement.blur();
 }
+/** it is on the page, with the lists as they were */
+function appear() {
+  shut = false;
+  document.body.classList.add('finding');
+  if (view) { measure(); view.update(node); }
+  draw(true);
+  if (!view) ready().catch(() => {});
+  page.dirty();
+  page.room();
+}
 /** one level up, and out of the search first */
 function up() {
+  if (el.classList.contains('liking')) return leaveNear();
   stay();
   if (words) { field.value = words = ''; draw(true); return field.focus(); }
   if (node === ROOT) return close();
@@ -505,6 +613,9 @@ el.addEventListener('keydown', ev => {
   ev.stopPropagation();
   if (ev.defaultPrevented) return;
   const here = document.activeElement, mine = here === field || list.contains(here);
+  if (ev.key !== 'Escape' && el.classList.contains('liking') && near?.key(ev)) return ev.preventDefault();
+  if (here !== field && W.S88Keymaps.match(ev) === 'library.alike') { ev.preventDefault(); return void (liking() ? near.again() : likeThis()); }
+  if (here !== field && ev.key === '/' && el.classList.contains('liking')) { ev.preventDefault(); return open(null, ''); }
   // (from the buttons of the preview, back to the list that is seen)
   if (ev.key === 'Escape' && words && view?.preview.contains(here)) options().find(r => !r.tabIndex)?.focus();
   else if (ev.key === 'Escape') up();
@@ -538,6 +649,7 @@ function anew() {
   if (held(anew)) return;
   name();
   renew();
+  near?.renew();
   draw();
 }
 
@@ -545,12 +657,14 @@ name();
 measure();
 return {
   el, open, close, put, get width() { return now; },
+  /** the sounds like one: { id }, { t }, { t, pad }, { t, clip } or { file } */
+  like, likeThis,
   /** drawn again: something is heard, or more of the lists is here */
   paint() { if (!shut) { if (!list.hidden) draw(); mark(); } },
   /** the things of the lists are others, or their language is */
   renew: anew,
   /** another track may be the chosen one */
-  refresh() { if (!shut) current?.refresh(); },
+  refresh() { if (!shut) { current?.refresh(); near?.refresh(); } },
   /** it comes back from the Map to where that was */
   follow(id) { if (id?.startsWith(ROOT)) { node = id; chosen = source?.entry(id) || null; if (view) reach(id).catch(() => {}); } },
   get shut() { return shut; },

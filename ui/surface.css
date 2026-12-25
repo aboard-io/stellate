@@ -99,6 +99,29 @@ body.finding .finder { display: flex }
   .finder .top .pl-in { min-height: 44px }
   .finder .way { padding-top: 0 }
 }
+/* the sounds like one (ui/alike-page.js), over the lists */
+.finder.liking :is(.space, .top .pl-in, .likes) { display: none }
+.finder.liking .top { position: absolute; inset-inline-end: 0; top: 0; padding: 6px 8px 0 }
+.finder.liking .where-in { flex: none; align-items: center; min-height: 38px; padding-block: 6px 4px; padding-inline: 8px 52px }
+.finder.liking .way { padding: 0 }
+.finder.over { box-shadow: inset 0 0 0 3px var(--focus) }
+.alike { flex: 1; min-height: 0; display: flex; flex-direction: column }
+.alike .steer { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 10px; border-bottom: 1px solid var(--soft) }
+.pl .alike .steer .pl-seg button { padding: 0 7px; font-size: .875rem }
+@media (pointer: coarse) { .pl .alike .steer .pl-seg button { min-height: 44px; min-width: 44px } }
+.alike .found { flex: 1; min-height: 0 }
+.finder .row.two { min-height: 3.1rem }
+.finder .row.start:not([aria-selected=true]) { background: var(--paper) }
+.finder .row.start { position: sticky; top: 0; z-index: 1; border-bottom: 1px solid var(--soft) }
+.alike .foot-of { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--soft) }
+/* (as the same buttons are in the preview of the library: ui/library-view.css) */
+.pl .alike .foot-of .go { background: var(--pl-ink); color: #fff }
+.pl .alike .foot-of .pl-q { padding-inline: 8px }
+.pl .alike .foot-of [data-k=hear] { min-width: 5.6em }
+.pl .alike .foot-of [data-k=hear][aria-pressed=true] { background: #3566bf; color: #fff }
+.alike .foot-of:empty { display: none }
+.alike .nothing { padding: 18px 16px; color: var(--pl-soft); text-align: center }
+@media (max-width: 820px) { .alike .foot-of { padding-bottom: calc(10px + var(--safe-b)) } }
 body.finding.docked .dock { inset-inline-start: calc(var(--finder-w) + 20px) } body.finding .foot { inset-inline-start: calc(var(--finder-w) + 28px) }
 .room { position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding-top: calc(var(--bar-h) + 14px + var(--safe-t)); box-sizing: border-box; z-index: 5; background: #e4e7e7; transition: clip-path .22s ease-out, opacity .2s; touch-action: pan-x pan-y; clip-path: inset(0 0 0 0) } .room.going { transition: clip-path .26s ease-in-out, opacity .26s ease-in }
 .letgo { position: absolute; left: 50%; top: calc(var(--bar-h) + 26px + var(--safe-t)); transform: translateX(-50%); z-index: 7; padding: 9px 16px; border-radius: 11px; background: var(--pl-ink); color: #fff; font-weight: 600; white-space: nowrap; pointer-events: none } .letgo[hidden] { display: none }

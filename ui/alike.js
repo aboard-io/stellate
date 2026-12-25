@@ -10,7 +10,8 @@
 //   nearest(point, how)           [{ id, far, words }], nearest first. how: { kind, toward, most, not, only }
 //   words(from, to)               how TO differs from FROM: [[word, how much]], the plainest first. 1 is clearly heard
 //   KINDS, WAYS                   what can be asked for: a kind of sound, and a way to go from it
-// A sort says how a sound is played: note (a key), hit (a drum or a noise, as it is) or kit.
+// A sort says how a sound is played: note (a key), hit (a drum or a noise, as it is) or kit. What is not of the library
+// may be any: a recording is compared with either as that one is.
 (function (root) {
 'use strict';
 
@@ -50,6 +51,8 @@ const both = (a, b) => ROLES.filter(r => a.pads[r] && b.pads[r]);
 function between(a, b) {
   if (a.pads && b.pads) return mean(both(a, b).map(r => between(a.pads[r], b.pads[r])));
   if (a.pads || b.pads) return Infinity;
+  const any = a.sort === 'any' ? b.sort : b.sort === 'any' ? a.sort : '';
+  if (any && any !== 'any') return apart(a.at, b.at, BY[any]);
   if (a.sort === b.sort) return apart(a.at, b.at, BY[a.sort]);
   return (apart(a.at, b.at, BY.note) + apart(a.at, b.at, BY.hit)) / 2 + ALIEN;
 }
@@ -75,7 +78,7 @@ const along = (at, axis) => axis.reduce((sum, w, i) => sum + w * at[i], 0);
 /** by how much TO has more of it than FROM */
 function more(from, to, axis) {
   if (from.pads) return to.pads ? mean(both(from, to).map(r => more(from.pads[r], to.pads[r], axis))) : 0;
-  return (along(to.at, AXES[axis]) - along(from.at, AXES[axis])) / usual[to.sort === from.sort ? to.sort : 'hit'][axis];
+  return (along(to.at, AXES[axis]) - along(from.at, AXES[axis])) / usual[to.sort === from.sort && usual[to.sort] ? to.sort : 'hit'][axis];
 }
 const words = (from, to) => Object.keys(SAYS).map(axis => [more(from, to, axis), axis])
   .filter(([v]) => Math.abs(v) >= HEARD).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0]))
@@ -129,7 +132,7 @@ function ready() {
 /** a place a step further along each of the ways asked for: what is near it is like the sound, but for that */
 function moved(from, ways) {
   if (from.pads) return kitOf(Object.fromEntries(ROLES.filter(r => from.pads[r]).map(r => [r, moved(from.pads[r], ways)])));
-  const at = from.at.slice(), sort = from.sort;
+  const at = from.at.slice(), sort = usual[from.sort] ? from.sort : 'hit';
   for (const [axis, sign] of ways) {
     const by = AXES[axis], step = sign * 0.8 * usual[sort][axis] / by.reduce((sum, w) => sum + w * w, 0);
     by.forEach((w, i) => { at[i] += w * step; });
@@ -151,7 +154,9 @@ function nearest(from, { kind = '', toward = [], most = 40, not = '', only } = {
     if (list.length >= most) break;
     if (!list.some(l => Math.abs(l.far - o.far) < 0.02 && between(l.x, o.x) < 0.02)) list.push(o);
   }
-  return list.map(({ id, far, x }) => ({ id, far: Math.round(far * 1000) / 1000, words: words(from, x) }));
+  // (what was asked for is said first)
+  const asked = w => toward.includes(w[0]) ? 0 : 1;
+  return list.map(({ id, far, x }) => ({ id, far: Math.round(far * 1000) / 1000, words: words(from, x).sort((a, b) => asked(a) - asked(b)) }));
 }
 
 const API = { NAMES, KINDS, WAYS, ROLES, ready, use, point, kitOf, packed, between, words, nearest, kindOf,

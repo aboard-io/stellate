@@ -1,7 +1,7 @@
 // How well "sounds like this one" finds its neighbours (ui/alike.js), over the whole library, in numbers:
 //   node tools/judge_alike.mjs            of ten found, how many are of the same kind, against chance and against the names;
 //                                         the same instrument in another library; strangers; what it gets wrong
-//   node tools/judge_alike.mjs --played   also plays changed copies of some presets: each must find the one it came from
+//   (tests/alike.test.mjs plays changed copies of some presets: each must find the one it came from)
 // A kind here is what the library files a sound under (its family, and its group), or what a drum is called. That is what
 // people named, not what they heard: a flute that sounds like a sine wave counts as a miss.
 import { readFileSync } from 'node:fs';

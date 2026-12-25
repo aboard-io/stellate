@@ -689,6 +689,55 @@ files-this-song-won-t-go-in = This song won’t go in a link: { $error }
 
 ## Finder
 
+alike-find = Find sounds like…
+alike-sounds-like-this = Sounds like this
+alike-kits-like-this = Kits like this
+alike-sounds-like = Sounds like { $name }
+alike-track-sound = The sound of { $track }
+alike-in-track = { $name }, on { $track }
+alike-file = A sound file…
+alike-a-file = File
+alike-started-from = Where you started
+alike-like-this-but = Like this, but
+alike-brighter = Brighter
+alike-darker = Darker
+alike-shorter = Shorter
+alike-longer = Longer
+alike-rougher = Rougher
+alike-smoother = Smoother
+alike-higher = Higher
+alike-lower = Lower
+alike-slower-start = Slower to start
+alike-quicker-start = Quicker to start
+alike-fuller = Fuller
+alike-thinner = Thinner
+alike-more-movement = More movement
+alike-steadier = Steadier
+alike-wider = Wider
+alike-narrower = Narrower
+alike-almost-the-same = Almost the same
+alike-kind = Kind of sound
+alike-all-kinds = All kinds
+alike-instruments = Instruments
+alike-drums = Drums
+alike-kits = Kits
+alike-recordings = Recordings
+alike-racks = Racks
+alike-replace = Replace { $name }
+alike-listening = Listening to the sound…
+alike-found = { $count ->
+    [one] { $count } sound like { $name }
+   *[other] { $count } sounds like { $name }
+}
+alike-none = No sound is like this one in that way
+alike-show-all = Show them all
+alike-silent = { $name } makes no sound to compare
+alike-not-measured = The sound could not be measured
+alike-cannot-read = { $name } could not be read as sound
+alike-no-sound = { $name } is not a sound that has others like it
+alike-no-track = There is no such track
+alike-no-recording = { $name } has no recording to compare
+browse-not-in-a-clip = { $name } is not a recording. Only a recording can take the place of a clip
 finder-is-gone = { $value } is gone
 finder-search =
     .aria-label = Find

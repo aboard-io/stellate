@@ -4,7 +4,9 @@
 //   sample(ops, phrase, more)   a short song of one track: OPS (song => ops) made on it, playing a phrase of the library's
 //   roles(kit)                  the numbers of a kit's kick, snare, closed hat and open hat
 //   plain(song)                 the same song with nothing on its way out that depends on how loud it is
-//   probe(ops, how)             the plain song of one note that a sound is measured by (ui/alike-worker.js). how: { note } or { pad }
+//   held(song, how)             a one-track song made into the plain song of one note that its sound is measured by
+//                               (ui/alike-worker.js). how: { note } or { pad }
+//   probe(ops, how)             the same of OPS
 (function (root) {
 'use strict';
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -26,6 +28,7 @@ function player() {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
     const go = p.on === id; if (!go) { fade(0); p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
+    for (const [name, bit] of Object.entries(root.S88.CARD_BITS)) if ((song.machine || {})[bit] && !p.sent.has(name)) { await e.card(name); p.sent.add(name); if (mine !== p.turn) return false; }
     if (!go) {
       await pause(60);
       if (mine !== p.turn) return false;
@@ -80,12 +83,14 @@ function plain(song) {
   return song;
 }
 const HELD = 10; // (steps at 120: the 1.25 seconds of ui/alike-worker.js)
-function probe(ops, { note = 60, pad = -1 } = {}) {
-  const drums = pad >= 0;
-  const song = sample(ops, { notes: [[0, note, HELD, 100]] }, { bpm: 120, drums });
-  if (drums) song.tracks[0].patterns[0].notes = [root.S88.note({ s: 0, n: pad, l: HELD, v: 100 })];
+function held(song, { note = 60, pad = -1 } = {}) {
+  const p = song.tracks[0].patterns[0];
+  song.bpm = 120;
+  p.len = 32;
+  p.notes = [root.S88.note({ s: 0, n: pad >= 0 ? pad : note, l: HELD, v: 100 })];
   return plain(song);
 }
+const probe = (ops, how = {}) => held(sample(ops, { notes: [[0, 60, HELD, 100]] }, { drums: how.pad >= 0 }), how);
 let one = null;
-root.S88Audition = { player, sample, plain, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return one || (one = player()); } };
+root.S88Audition = { player, sample, plain, held, probe, roles: kit => ['K', 'S', 'H', 'O'].map(padAt(kit)), /** the page's own, made the first time it is used */ get page() { return one || (one = player()); } };
 })(window);

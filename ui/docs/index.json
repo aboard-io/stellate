@@ -18857,6 +18857,10 @@
     "text": "go.zoom"
    },
    {
+    "id": "library-alike",
+    "text": "library.alike"
+   },
+   {
     "id": "library-find",
     "text": "library.find"
    },
@@ -20285,6 +20289,10 @@
    {
     "id": "finding-a-thing",
     "text": "Finding a thing"
+   },
+   {
+    "id": "finding-sounds-like-one",
+    "text": "Finding sounds like one"
    },
    {
     "id": "finding-a-thing-on-the-map",

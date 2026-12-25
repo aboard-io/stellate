@@ -18,6 +18,7 @@ Table: Commands on this page
 | [`go.to`](#go-to) | Goes to a place by its address. |
 | [`go.where`](#go-where) | Tells what the page is looking at. |
 | [`go.zoom`](#go-zoom) | Goes nearer or further. |
+| [`library.alike`](#library-alike) | The sounds of the library that are most like one: like id, or like what a track, a pad or a clip plays. toward: brighter, darker, shorter, longer, rougher, smoother, lower or higher. |
 | [`library.find`](#library-find) | Finds what the library has under some words: sounds, kits, effects, parts, songs, genres, racks, studios, lessons, scripts and commands. |
 | [`library.forget`](#library-forget) | Throws away a sound, a kit, a song or a script that you have kept. |
 | [`library.hear`](#library-hear) | Plays something from the library and leaves the song as it is. |
@@ -165,6 +166,28 @@ This command has no example here. It needs the page, which it moves.
 
 See also: [`go.all`](cmd-view.md#go-all).
 
+## library.alike
+
+```text
+library.alike [id=TEXT] [t=WHOLE] [pad=WHOLE] [clip=WHOLE] [toward=TEXT] [kind=TEXT] [max=WHOLE]
+```
+
+The sounds of the library that are most like one: like id, or like what a track, a pad or a clip plays. toward: brighter, darker, shorter, longer, rougher, smoother, lower or higher.
+
+Table: Arguments of library.alike
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | No |  |  |  |
+| `t` | whole number | No |  |  |  |
+| `pad` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
+| `toward` | string | No |  |  |  |
+| `kind` | string | No |  |  |  |
+| `max` | whole number | No |  |  |  |
+
+See also: [`library.find`](cmd-view.md#library-find), [`library.forget`](cmd-view.md#library-forget).
+
 ## library.find
 
 ```text
@@ -276,7 +299,7 @@ See also: [`groove.save`](cmd-transport.md#groove-save).
 ## library.use
 
 ```text
-library.use id=TEXT [t=WHOLE]
+library.use id=TEXT [t=WHOLE] [pad=WHOLE] [clip=WHOLE]
 ```
 
 Puts a sound, a kit or an effect from the library on a track. A song becomes the song, and a genre writes a new one.
@@ -287,6 +310,8 @@ Table: Arguments of library.use
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | Its id, as `library.find` gives it, or its name when only one thing has that name. |
 | `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `pad` | whole number | No |  |  |  |
+| `clip` | whole number | No |  |  |  |
 
 > **Note:** Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, shared effects, mangles and grooves. The rest are made by the page.
 

@@ -239,7 +239,7 @@ interface S88AppApi {
   /** the panels a script builds (os/app/sdk.js), where they are loaded */
   sdk?: { tickReactions(): void; [more: string]: any };
   /** (a page's, for shelves.js) the library: all there is, found, heard, used */
-  shelves?: { ready(): Promise<any>; get(id: string): any; search(words: string, shelf?: string): any[]; hear(e: any): any; stop(): void; use(e: any, t: number): any; remove(e: any): any; readonly on: string };
+  shelves?: { ready(): Promise<any>; get(id: string): any; search(words: string, shelf?: string): any[]; hear(e: any): any; stop(): void; use(e: any, t: number, at?: { pad?: number; clip?: number }): any; alike?(what: any): Promise<any>; remove(e: any): any; readonly on: string };
   /** (a page's, for shelves.js) what moves the page */
   nav?: any;
   /** a deep copy, by JSON */

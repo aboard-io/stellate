@@ -7407,6 +7407,9 @@ tree-soul-shouter = Soul shouter
 # Track
 tree-sound = Sound
 
+# Library > Kept
+tree-sounds-like-this = Sounds like this
+
 # Design
 tree-source = Source
 

@@ -6,13 +6,24 @@
 // As a worker: { id, roms?, song, sort, note } or { id, left, right, rate } -> { id, heard } or { id, error }. The roms are kept.
 (function (root) {
 'use strict';
-const inWorker = typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScope;
+const inWorker = typeof importScripts === 'function' && typeof document === 'undefined';
 if (inWorker) root.importScripts('s88engine.js?v=102', 'export-core.js', 'alike-ear.js');
 const Ear = () => root.S88AlikeEar, Export = () => root.S88Export;
 const RATE = 48000, BLOCK = 128, HELD = 1.25, LASTS = 2.75;
 
+// (how loud a sound is with one note says little of how loud a tune on it is)
+const TUNE = [[0, 48], [4, 55], [8, 60], [12, 64]];
+/** what is heard of a sound: its numbers from one note, and its loudness, for one with a key, from a few */
+async function play(factory, roms, job) {
+  const heard = await listen(factory, roms, job);
+  if (!heard || job.sort !== 'note') return heard;
+  const song = JSON.parse(JSON.stringify(job.song)), p = song.tracks[0].patterns[0], [one] = p.notes;
+  p.notes = TUNE.map(([s, n]) => ({ ...one, s, n, l: 4 }));
+  const tune = await listen(factory, roms, { ...job, song });
+  return { print: heard.print, loud: tune ? tune.loud : heard.loud };
+}
 /** a new engine for each sound: what the last one left ringing, or drew by chance, is not in it */
-async function play(factory, roms, { song, sort, note, media, samples }) {
+async function listen(factory, roms, { song, sort, note, media, samples }) {
   const engine = await Export().openEngine(factory, roms, RATE);
   Export().load(engine, { song, media, samples });
   const late = ((engine.status().mix || {}).latency || 0) / RATE;
