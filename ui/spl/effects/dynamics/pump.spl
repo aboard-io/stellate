@@ -1,4 +1,5 @@
 # @title Pump
+# @factory 24
 # @icon fx:PUMP
 # @about Drag the dip down, then make it longer. Turn on Only the lows to keep the top of the sound still.
 effect PUMP

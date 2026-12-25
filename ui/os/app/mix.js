@@ -202,6 +202,16 @@ const asType = (s, x, type) => { const n = newInsert(s, type); if (isEmpty(x)) r
 /** the song's program that an insert is to play: one it has (its number) or one to bring in. at -1: no room for it @param {Song} s @param {any} prog @returns {{ at: number, prog: any, isNew: boolean }} */
 const bringProg = (s, prog) => { const all = s.micro || []; if (typeof prog === 'number') return { at: all[prog] ? prog : -1, prog: all[prog], isNew: false };
   const i = all.findIndex(m => m && m.name === prog.name && m.spl === prog.spl); /* (one edited since is another program) */ return i >= 0 ? { at: i, prog: all[i], isNew: false } : { at: all.length < 64 ? all.length : -1, prog, isNew: true }; };
+/** the factory's Pump, as a song's own program */
+const pumpProg = () => O.clone(/** @type {any} */ (window.S88Micro).OWN?.PUMP || null);
+/** its settings when it makes room for a sound: the preset of that name. A whole kit is heard by its lowest sounds, so
+ * the kick sets it off and the cymbals do not @param {Song} s @param {CommandArgs} a @returns {number[] | null} */
+const pumpFor = (s, a) => {
+  const sheet = window.S88Effect.sheet(pumpProg()), set = sheet?.presets.find(p => p.name === 'Make room for the kick')?.values;
+  if (!sheet || !set) return null;
+  const kit = s.tracks[a.key]?.mode === 3 && !(Number(a.keyPad) >= 0);
+  return sheet.params.map(q => q.id === 'KEYTOP' && !kit ? q.def : set[q.k] ?? q.def);
+};
 /** what may play as an insert: a music effect that works, or a rack @param {any} p */
 const playsAsInsert = p => !!p && !p.error && (isEffect(p) || (p.tool === 'VOICE' && !!p.graph));
 /** old gear a track is played through, as inserts (the Library draws them), and the send effect that stands for it on the whole mix */
@@ -257,6 +267,16 @@ C.defs('mix', [
       const p = /** @type {number[]} */ ((whole || prog.defaults || []).slice()); while (p.length < 4) p.push(50); // (four always)
       const x = prog.tool === 'VOICE' ? HS().effectOf(isNew ? Object.assign({}, c.s, { micro: (c.s.micro || []).concat([prog]) }) : c.s, at) : A.userInsert(c.s, at, p);
       return /** @type {Op[]} */ (isNew ? [O.set(['micro'], (c.s.micro || []).concat([prog]))] : []).concat(putInsert(c, a, n, x)); } },
+  // the usual pump, in one press: the sound dips when another one hits (ui/spl/effects/dynamics/pump.spl)
+  { id: 'insert.makeRoom', args: { t: 'int?', key: 'int', keyPad: 'int?' }, writes: ['micro', 'tracks'], label: 'MAKE ROOM FOR A SOUND', short: 'MAKE ROOM', icon: 'fx:PUMP',
+    when: (c, a) => !!T(c, a) && a.key !== (a.t ?? c.t) && !!c.s.tracks[a.key] && !!pumpFor(c.s, a) && !(Number(a.keyPad) >= 0 && !A.programHearsPads) && bringProg(c.s, pumpProg()).at >= 0 && placeFor(c, a) >= 0,
+    whyNot: (c, a) => !T(c, a) ? 'Say which track: t=2' : !c.s.tracks[a.key] || a.key === (a.t ?? c.t) ? 'Choose another track to make room for' : Number(a.keyPad) >= 0 && !A.programHearsPads ? 'It hears a whole kit so far, not one drum' : placeFor(c, a) < 0 ? 'Three inserts at most' : 'This song has 64 programs of its own already',
+    tip: 'Dip this track (t) whenever another track (key) hits: a Pump, set to listen to it. A drum track is heard by its lowest sounds, or by one drum (keyPad)',
+    gen: (c, r) => { const n = c.s.tracks.length, t = tg(c, r); return n < 2 ? null : { t, key: (t + 1 + rnd(r, n - 1)) % n }; },
+    run: (c, a) => { const { at, prog, isNew } = bringProg(c.s, pumpProg()), n = placeFor(c, a), t = a.t ?? c.t;
+      A.selectTrack(t); U.mix.slot = n;
+      const x = Object.assign(A.userInsert(c.s, at, pumpFor(c.s, a) || undefined), { key: a.key, keyPad: a.keyPad ?? -1 });
+      return /** @type {Op[]} */ (isNew ? [O.set(['micro'], (c.s.micro || []).concat([prog]))] : []).concat(putInsert(c, { ...a, t }, n, x)); } },
   { id: 'mix.aging', args: { id: 'str', t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.insert', 'fx'], label: (c, a) => 'AGING: ' + String(a.id || '').toUpperCase(), short: 'AGING', noIcon: 'its name', when: (c, a) => !!agingOf(a) && (a.t == null || (!!T(c, a) && agingFit(c, a).length > 0)),
     whyNot: (c, a) => !agingOf(a) ? 'Aging is one of ' + A.AGING.map(x => x.id).join(', ') : !T(c, a) ? 'No such track' : 'Every insert is taken. Remove one first', tip: 'Play a track (t) through old gear, as inserts in its empty places. With no track, the first send effect becomes its room or its tape',
     gen: (c, r) => ({ id: A.AGING[rnd(r, A.AGING.length)].id, ...(r() < 0.8 ? { t: tg(c, r) } : {}) }),

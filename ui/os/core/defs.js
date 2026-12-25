@@ -112,6 +112,13 @@ D.INSERT_DEFS = (M.INSERT_TYPES && typeof M.INSERT_TYPES[0] === 'object') ? M.IN
   params: (/** @type {Record<string, string[]>} */ ({ OFF: [], 'TRANCE GATE': ['RATE', 'DEPTH', 'SMOOTH', 'SWING'], CHOPPER: ['SLICE', 'CHANCE', 'REVERSE', 'PITCH DOWN'], FILTER: ['FREQ', 'RES', 'SWEEP', 'RATE'], DRIVE: ['GAIN', 'TONE', 'BITE', 'LEVEL'], CRUSHER: ['BITS', 'RATE', 'DRIVE', 'TONE'], AUTOPAN: ['RATE', 'DEPTH', 'SHAPE', 'PHASE'], COMPRESSOR: ['THRESHOLD', 'RATIO', 'ATTACK', 'RELEASE'], TRANSIENT: ['ATTACK', 'SUSTAIN', 'SPEED', 'OUTPUT'] })[name]).map(l => ({ id: l.toLowerCase(), label: l, min: 0, max: 100, def: 50 })) }));
 D.INSERTS = D.INSERT_DEFS.map(t => t.name);
 D.insertDef = name => D.INSERT_DEFS.find(t => t.name === name) || D.INSERT_DEFS[0];
+/** what an insert declares of itself: its settings, picture, presets (S88Effect.sheet). Null where it has no SPL file
+ * @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s @returns {EffectSheet | null} */
+D.effectSheet = (x, s) => {
+  if (!x || !x.type || x.type === 'OFF' || !window.S88Effect) return null;
+  const own = x.type === 'USER' ? (s.micro || [])[x.prog ?? -1] : (window.S88Micro?.PORTED || {})[x.type];
+  return window.S88Effect.sheet(/** @type {any} */ (own));
+};
 /** an insert's settings as its card shows them: its type's, and a USER insert's knobs 5 to 16 past them where its design
  * has them (spec 72), each 0..100 with its name and initial value from the design @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s */
 D.insertParams = (x, s) => {
@@ -119,9 +126,11 @@ D.insertParams = (x, s) => {
   if (!x || x.type !== 'USER') return ps;
   const p = (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []))[x.prog == null ? -1 : x.prog], kn = (p && p.knobs) || [];
   if (!kn.length) return ps;
+  const list = D.effectSheet(x, s)?.params; // (its own words, tip and group, where its text declares them)
   return Array.from({length: Math.max(ps.length, kn.length)}, (_, k) => ({
     ...(ps[k] || { id: 'p' + (k + 1), min: 0, max: 100 }),
-    label: kn[k] || ps[k]?.label || 'P' + (k + 1), def: p.defaults?.[k] ?? ps[k]?.def ?? 50
+    label: kn[k] || ps[k]?.label || 'P' + (k + 1), def: p.defaults?.[k] ?? ps[k]?.def ?? 50,
+    ...(list?.[k] && { help: list[k].tip || undefined, group: list[k].group })
   }));
 };
 D.INSERT_PARAMS = {}; for (const t of D.INSERT_DEFS) D.INSERT_PARAMS[t.name] = (t.params || []).map(q => q.label);

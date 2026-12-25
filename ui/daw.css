@@ -281,3 +281,4 @@ body.pl { background: var(--pl-ground) }
 }
 /* the two ways to move a scene in the film, as its scenes stand: earlier to the left */
 .vid-order { display: inline-flex; gap: inherit }
+.g-two { display: flex; flex-direction: column; gap: 8px; height: 100% } .g-two > .g-add { flex: 1; min-height: 52px }

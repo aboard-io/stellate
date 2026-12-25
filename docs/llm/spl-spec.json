@@ -4575,6 +4575,12 @@
       "i",
       "value"
     ],
+    "insert.makeRoom": [
+      "t",
+      "key",
+      "keyPad",
+      "value"
+    ],
     "insert.mix": [
       "slot",
       "t",
@@ -8841,7 +8847,7 @@
       "value"
     ]
   },
-  "iconsCount": 398,
+  "iconsCount": 399,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -8899,6 +8905,7 @@
     "fx:PING-PONG II",
     "fx:PLATE",
     "fx:POST OFFICE",
+    "fx:PUMP",
     "fx:RESONATOR",
     "fx:REVERSE",
     "fx:RING MOD",

@@ -37,14 +37,17 @@ for (const [kind, names] of Object.entries({
 /** the picture a unit has. unit: {type, p, mode, sync, div, send, picture (an SPL effect's own line)} */
 function kindOf(u) {
   const t = u.type;
+  if (u.view && FACES.includes(u.view)) return u.view; // (the main picture of a face: ui/kit/fx-face.js)
   if (t === 'USER') return u.picture && KINDS.includes(u.picture) ? u.picture : 'hits';
   if (t === 'BBD') return u.mode === 3 ? 'taps' : 'field';
   if (t === 'TREMOLO' && Math.round(u.p[0]) === 2) return 'drift'; // (VIBRATO: the pitch moves, not the level)
   return KIND[t] || 'hits';
 }
+const FACES = ['dip', 'loudness'];
 const KINDS = ['taps', 'decay', 'response', 'transfer', 'level', 'cycle', 'drift', 'pitch', 'field', 'hits'];
 /** how many beats one round of its movement takes when it keeps the song's time, else 0 */
 function round(u) {
+  if (u.turn && !u.view) return u.turn; // (a picture of the dip, as an older card draws it)
   const p = u.p, r = k => RATE_BEATS[clamp(Math.round(p[k]), 0, 7)];
   if (u.send) return u.sync && /^(ENSEMBLE|FLANGER|PHASER)$/.test(u.type) ? RATE_BEATS[clamp(Math.round(u.div == null ? 2 : u.div), 0, 7)] : u.type === 'TREMOLO' && p[3] >= 1 ? r(3) : 0;
   switch (u.type) {
@@ -104,15 +107,19 @@ function bench(e) {
     const id = e.call('audioPut', 0, { name: 'TEST', rate: SR }, base64(new Uint8Array(x.buffer))); takes.set(name, { id, n }); return id;
   };
   const song = (u, bpm, job, id, n) => {
-    const ins = u && !u.send ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, steps: u.steps == null ? 0xffff : u.steps, on: 1, fir: u.fir, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
+    const ins = u && !u.send ? { type: u.type, p: u.p, mode: u.mode || 0, mix: u.mix == null ? 100 : u.mix, gain: u.gain || 0, steps: u.steps == null ? 0xffff : u.steps, on: 1, key: job.beat ? 1 : -1, keyPad: -1, fir: u.fir, ir: u.ir, prog: u.micro ? 0 : -1 } : null;
     return { v: 3, bpm, key: job.key || 0, scale: job.scale || 'MAJOR', master: 20, mix: MIX, micro: u && u.micro ? [u.micro] : [],
       scenes: [{ id: 'A', name: 'A', pats: [0] }], sections: [{ scene: 0, bars: 64, repeat: 1 }], fx: [u && u.send ? { type: u.type, ret: 100, feed: 0, p: u.p, sync: u.sync ? 1 : 0, div: u.div == null ? 3 : u.div } : { type: 'OFF' }],
-      tracks: [{ mode: 4, level: u && u.send ? 0 : 100, pan: 0, sends: [u && u.send ? 100 : 0, 0, 0], sendPre: [1, 0, 0], inserts: ins ? [ins] : [], clips: id > 0 ? [{ media: id, at: 0, len: n, lock: 0 }] : [] }] };
+      ...(job.beat && { scenes: [{ id: 'A', name: 'A', pats: [0, 0] }] }),
+      tracks: [{ mode: 4, level: u && u.send ? 0 : 100, pan: 0, sends: [u && u.send ? 100 : 0, 0, 0], sendPre: [1, 0, 0], inserts: ins ? [ins] : [], clips: id > 0 ? [{ media: id, at: 0, len: n, lock: 0 }] : [] },
+        ...(job.beat ? [{ mode: 4, level: 0, pan: 0, inserts: [], clips: id > 0 ? [{ media: job.beat, at: 0, len: n, lock: 0 }] : [] }] : [])] };
   };
   const run = n => { for (let i = 0; i < n; ++i) e.process(BLOCK); };
   const raw = (u, bpm, job, id, n) => {
     e.call('stop'); e.call('setSong', JSON.stringify(song(null, bpm, job, 0, 0))); e.call('allOff'); run(4); // (nothing of the last one is left ringing)
-    e.call('setSong', JSON.stringify(song(u, bpm, job, id, n))); run(24); e.call('transport', { mode: 'SONG' }); e.call('play');
+    e.call('setSong', JSON.stringify(song(u, bpm, job, id, n))); run(24); e.call('transport', { mode: 'SONG' });
+    if (u && u.view === 'dip') { e.call('play'); run(40); e.call('stop'); run(400); } // (a new insert fades in over its first sound: that is over before it is measured)
+    e.call('play');
     const N = n + LATE, L = new Float32Array(N + BLOCK), R = new Float32Array(N + BLOCK);
     for (let i = 0; i < N; i += BLOCK) { const o = e.process(BLOCK); L.set(o[0], i); R.set(o[1], i); }
     e.call('stop');
@@ -125,7 +132,7 @@ function bench(e) {
     for (let i = 0; i < n; ++i) { y.L[i] *= g; y.R[i] *= g; }
     return y;
   };
-  return (e.bench = { play });
+  return (e.bench = { play, take });
 }
 const SEND = 1;
 
@@ -135,6 +142,27 @@ const round3 = a => Array.from(a, v => Math.round(v * 1000) / 1000);
 function outline(x, n, from = 0, to = x.length) { const lo = [], hi = []; for (let c = 0; c < n; ++c) { let a = 0, b = 0; for (let i = Math.floor(from + (to - from) * c / n); i < from + (to - from) * (c + 1) / n; ++i) { if (x[i] < a) a = x[i]; if (x[i] > b) b = x[i]; } lo.push(a); hi.push(b); } return { lo: round3(lo), hi: round3(hi) }; }
 
 const MEASURE = {
+  /** a level that never changes, in; u.turn is how many beats one round is. What it is multiplied by, from just before a
+   *  note to just after the next. An effect that waits for a hit gets one on every note (u.hears), too quiet to be heard */
+  dip(play, u, job, R, take) {
+    const note = u.turn * 60 / job.bpm, wide = 1.2, from = -0.14, n = 360, secs = (u.odd ? 4 : 3) * note + 0.2, hz = 40;
+    const x = i => 0.5 * Math.sin(TAU * hz * i / SR + 1), N = Math.ceil(secs * SR / BLOCK) * BLOCK;
+    const beat = u.hears ? take('beat' + note.toFixed(5), i => { const t = i / SR % note; return 0.9 * Math.exp(-t / 0.02) * Math.cos(TAU * 60 * t); }, N) : 0;
+    const dry = play('low', x, secs, { ...u, p: u.p.map((v, k) => (k === u.depth ? 0 : v)) }, null, beat), wet = play('low', x, secs, u, null, beat);
+    const late = Math.max(0, dry.L.findIndex(v => Math.abs(v) > 0.02)); // (an effect that looks ahead makes the sound wait, and the song waits with it)
+    const start = late + (u.odd ? 2 : 1) * note * SR, g = []; // (the second round, or the third: the first has nothing before it)
+    for (let c = 0; c < n; ++c) { const a = Math.round(start + (from + wide * c / (n - 1)) * note * SR); let xx = 0, xy = 0; for (let i = a - 9; i <= a + 9; ++i) { const d = dry.L[i] || 0, w = wet.L[i] || 0; xx += d * d; xy += d * w; } g.push(xx > 1e-5 ? clamp(xy / xx, 0, 1.2) : null); }
+    for (let c = 1; c < n; ++c) if (g[c] == null) g[c] = g[c - 1]; // (the tone passes through nothing twice a turn: as just before)
+    return { from, wide, gain: round3(g.map(v => v ?? 1)) };
+  },
+  /** a bar of hits over a quiet tone: how loud before and after, and what it was multiplied by, all in dB */
+  loudness(play, u, job) {
+    const n = 240, f = hit(job.bpm), secs = 240 / job.bpm, x = i => f(i) * 0.9 + 0.004 * Math.sin(TAU * 700 * i / SR), y = play('loud' + job.bpm, x, secs);
+    const before = [], after = [], gain = [], N = y.L.length;
+    for (let c = 0; c < n; ++c) { let p = 0, q = 0, xx = 0, xy = 0; for (let i = Math.floor(N * c / n); i < N * (c + 1) / n; ++i) { const a = x(i), b = y.L[i]; p = Math.max(p, Math.abs(a)); q = Math.max(q, Math.abs(b)); xx += a * a; xy += a * b; } before.push(db(p)); after.push(db(q)); gain.push(db(Math.max(1e-6, xy / Math.max(1e-12, xx)))); }
+    const curve = MEASURE.level(play, u, job), up = curve.y[0] - curve.x[0]; // (what it adds when it turns nothing down)
+    return { x: curve.x, y: curve.y, before: round3(before), after: round3(after), gr: round3(gain.map(v => Math.min(0, v - up))), up: Math.round(up * 10) / 10, secs };
+  },
   taps(play, u, job) { // (after the click a hiss nobody hears: a slot with silence in and out for half a second is put to sleep, its echoes with it)
     const spb = 60 / job.bpm, first = u.type === 'FIR ECHO' ? 0 : ECHO_BEATS[clamp(Math.round(u.send ? (u.sync ? (u.div == null ? 3 : u.div) : 5) : /PING-PONG II/.test(u.type) ? u.p[1] : u.p[0]), 0, 8)] || 1;
     const beats = Math.min(16, Math.max(first >= 4 ? 16 : first >= 1.5 ? 8 : 4, 4)), secs = Math.min(8, beats * spb), n = 240;
@@ -241,9 +269,9 @@ function remembers(play) {
 /** job: { type, p, mode, mix, send, sync, div, steps, fir, micro, picture, bpm, key, scale } -> { kind, ... } */
 function measure(e, job) {
   const b = bench(e), u = Object.assign({}, job, { p: (job.p || []).map(Number) }), j = { bpm: clamp(+job.bpm || 120, 20, 300), key: job.key, scale: job.scale };
-  const play = (name, f, secs, v, bpm) => b.play(v || u, bpm || j.bpm, j, name, f, secs);
+  const play = (name, f, secs, v, bpm, beat) => b.play(v || u, bpm || j.bpm, beat ? { ...j, beat } : j, name, f, secs);
   let kind = kindOf(u); if (kind === 'transfer' && u.type === 'USER' && remembers(play)) kind = 'level';
-  return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u)));
+  return Object.assign({ kind }, MEASURE[kind](play, u, j, round(u), b.take));
 }
 root.S88FxMeasure = { measure, kindOf, round, KINDS, ECHO_BEATS, RATE_BEATS };
 if (typeof module !== 'undefined') module.exports = root.S88FxMeasure;

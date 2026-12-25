@@ -240,6 +240,15 @@
    "icon": "fx:NOISE GATE"
   },
   {
+   "id": "pump",
+   "name": "PUMP",
+   "path": "spl/effects/dynamics/pump.spl",
+   "about": "Drag the dip down, then make it longer. Turn on Only the lows to keep the top of the sound still.",
+   "folder": "dynamics",
+   "makes": "PUMP",
+   "icon": "fx:PUMP"
+  },
+  {
    "id": "smoother",
    "name": "SMOOTHER",
    "path": "spl/effects/dynamics/smoother.spl",

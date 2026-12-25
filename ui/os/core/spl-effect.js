@@ -3033,7 +3033,7 @@ end`);
     const alone = quiet(0.01), after = quiet(1);
     return alone > 1e-9 && after < alone * Math.pow(10, -3 / 20); // (3 dB quieter, or more)
   }
-  /** @type {Record<PictureKind, number>} */ const SR_OF = { taps: 8000, response: 32000, transfer: 16000, cycle: 4000, field: 8000 };
+  /** @type {Partial<Record<PictureKind, number>>} */ const SR_OF = { taps: 8000, response: 32000, transfer: 16000, cycle: 4000, field: 8000 };
   /** a cycle's period in beats: given, else a width handle's control in beats or Hz, else 0 (found from the gain)
    * @param {EffectFace | null} face @param {number[]} k @param {number} bpm @param {number} [given] */
   function periodOf(face, k, bpm, given) {
@@ -3064,7 +3064,7 @@ end`);
   }
   /** a noise, the same every time (a centred signal of every frequency) @param {number} n @param {number} a its peak */
   const noise = (n, a) => { const x = new Float32Array(n); let s = 0x2545f491; for (let i = 0; i < n; ++i) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; x[i] = a * (s / 2147483648 - 1); } return x; };
-  /** @type {Record<PictureKind, (p: ProbeRun) => any>} */
+  /** @type {Partial<Record<PictureKind, (p: ProbeRun) => any>>} */
   const MEASURE = {
     taps: ({ render, spb, beats }) => {
       // (a quarter beat past the window: a tap on its very end, as a delay of the whole window, still peaks inside)

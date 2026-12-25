@@ -378,6 +378,7 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `fx:TAPE ECHO` | a reel of tape, the tape wound on it |
 | `fx:SHIMMER` | a sparkle |
 | `fx:COMPRESSOR` | a spring squeezed between two plates: the compressor |
+| `fx:PUMP` | a level that drops on the beat and climbs back: the pump |
 | `fx:TRANSIENT` | the envelope of a hit on a screen, a sharp peak then falling away: the transient shaper |
 | `fx:NOISE GATE` | a garden gate shut between its posts, its latch: the noise gate, shut to the hiss, opened by the sound |
 | `fx:FUZZ` | a round fuzz pedal, its two knobs and its footswitch: fuzz |

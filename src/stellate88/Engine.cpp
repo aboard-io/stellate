@@ -1056,7 +1056,8 @@ bool Engine::keyTap(const InsertSlot& s, int& tr, int& pad) const {
     const bool voc = s.type == INS_VOCODER || s.type == INS_USER; // (section 37: its modulator, the whole track; a USER program's second input, 49.4)
     if (!(insertKeyed(s.type) || voc) || s.key < 0 || s.key >= S.nTracks) return false;
     tr = s.key;
-    pad = !voc && s.keyPad >= 0 && S.tracks[size_t(s.key)].mode == MODE_DRUMS ? std::min({ s.keyPad, S.tracks[size_t(s.key)].pads() - 1, padsMade(s.key) - 1 }) : -1;
+    // (a program hears one drum, as a compressor does. Its page offers the drums once an engine with this is built: A.programHearsPads)
+    pad = s.type != INS_VOCODER && s.keyPad >= 0 && S.tracks[size_t(s.key)].mode == MODE_DRUMS ? std::min({ s.keyPad, S.tracks[size_t(s.key)].pads() - 1, padsMade(s.key) - 1 }) : -1;
     return true;
 }
 

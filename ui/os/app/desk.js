@@ -56,13 +56,16 @@ A.deskSel = () => { const x = U.mix.sel, s = M.song; if (x && x.g != null && gro
 // ---- the KEY (section 35): what a COMPRESSOR or NOISE GATE listens to: itself, another track, a kit's pad
 // (a VOCODER's key, section 37, is the same field: the track whose voice it speaks with; NONE, no pads; and a USER
 // insert's, 49.4: its program's second input)
+/** whether an SPL program can listen to one drum of a kit. The engine's source can (Engine::keyTap); the one built into
+ *  ui/ is older and hears the whole kit, so this turns true when it is next built */
+A.programHearsPads = false;
 A.keyChoices = (s, a) => {
   const it = A.insList(s, a)[/** @type {number} */ (a.slot)], dyn = !it || A.keyed(it);
   const out = [{ key: -1, keyPad: -1, label: dyn ? 'ITSELF' : 'NONE' }];
   (s.tracks || []).forEach((tr, i) => {
     if (a.g == null && a.pad == null && i === a.t) return; // (a track keyed by itself is ITSELF)
     out.push({ key: i, keyPad: -1, label: tr.name });
-    if (dyn && isDrum(tr)) for (let p = 0; p < M.padsOf(tr); ++p) out.push({ key: i, keyPad: p, label: tr.name + ': ' + A.padName(tr, p) });
+    if ((dyn || (it?.type === 'USER' && A.programHearsPads)) && isDrum(tr)) for (let p = 0; p < M.padsOf(tr); ++p) out.push({ key: i, keyPad: p, label: tr.name + ': ' + A.padName(tr, p) });
   });
   return out;
 };

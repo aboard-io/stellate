@@ -73,6 +73,8 @@ interface S88DefsApi {
   INSERT_DEFS: InsertType[]; INSERTS: string[];
   insertDef(name: string): InsertType;
   /** an insert's settings: its type's, and a USER design's knobs 5 to 16 (spec 72) */
+  /** what an effect declares of itself, or null where it has no SPL file */
+  effectSheet(x: { type?: string; prog?: number } | null | undefined, s: Song): EffectSheet | null;
   insertParams(x: { type?: string; prog?: number } | null | undefined, s: Song): InsertType["params"];
   INSERT_PARAMS: Record<string, string[]>;
   /** an effect's sync kind: 'ECHO' or 'RATE' */
