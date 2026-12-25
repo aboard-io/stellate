@@ -292,6 +292,49 @@ Columns: **Net CPU %** and **Model CPU %** are 1-voice % of real time at 48 kHz 
 
 Covered by our own `Struck.cpp` fitted skins (18 of 47 GM notes): Acoustic/Electric Bass Drum (35, 36), Side Stick (37), Acoustic/Electric Snare (38, 40), Floor/Rack Toms (41, 43, 45, 47, 48, 50), Closed/Open Hi-Hat (42, 46), Crash (49, 57), Ride (51, 59), Tambourine (54), Cowbell (56), Hi/Low Bongo (60, 61), Mute/Open/Low Conga (62–64), Cabasa/Maracas/Shaker (69–70 via Shaker), Claves (75), Woodblock (76–77), Triangle (80–81). Missing dedicated fitted skins: Pedal Hi-Hat (44), Chinese/Splash Cymbal (52, 55), Ride Bell (53), Vibraslap (58), Timbales (65–66), Agogo (67–68), Whistle (71–72), Guiro (73–74), Cuica (78–79), Hand Clap (39 — covered by analog `Drums.cpp`).
 
+## Blown programs, second round
+
+Fifteen programs, all played by our models now. Scores are the fitter's loss on held-out notes, model against network, lower
+is better; CPU is one voice in WebAssembly as a share of real time, the lowest of three runs on a busy machine (model /
+network). Where a second set of recordings was found (another player, library or
+card) its score is given too. For the five fitted in this round (75, 77, 78, 109, 111) the first score counts only notes
+the fit never saw. The brass, oboe, piccolo and recorder were fitted in earlier rounds with another split of their notes,
+so some notes here may have been in those fits.
+
+| # | Program | Before | Now | CPU % | What changed |
+|---|---|---|---|---|---|
+| 57 | Trombone | 19.1 vs 14.3 | 12.4 vs 14.4; second player 14.8 vs 18.1 | 0.91 / 2.29 | blown less hard (BREATH 90 to 76), more air in the noise |
+| 58 | Tuba | 17.5 vs 22.6 | 17.1 vs 22.8 | 0.50 / 1.45 | whole keyboard, bend by tubing |
+| 59 | Muted Trumpet | not measured | 26.5 vs 22.7 (one note) | 0.80 / 1.40 | softer cut, so the low notes keep a fundamental; blown harder |
+| 60 | French Horn | 11.5 vs 21 | 12.4 vs 21 | 1.05 / 1.44 | whole keyboard, bend by tubing |
+| 61 | Brass Section | not measured | 21 vs 17.4; second set 16.7 vs 19.3 | 2.30 / 1.48 | seven players off two horns |
+| 68 | Oboe | 13.3 vs 15.7 | 13.4 vs 15.8 | 0.68 / 1.36 | whole keyboard |
+| 69 | English Horn | not measured | 17.1 vs 15.5 (means 16 vs 16.2); second note 13.8 vs 11.6 | 0.64 / 1.50 | more air |
+| 72 | Piccolo | 57.3 vs 57 | 57.3 vs 56.9 (means 48.7 vs 52.9) | 0.78 / 1.19 | in tune to the top |
+| 74 | Recorder | 24.4 vs 22.1 | 22 vs 22; second set 21 vs 22.3 | 0.61 / 1.40 | blown less hard |
+| 75 | Pan Flute | not measured | 15.1 vs 19.2 (six notes); second 7.6 vs 12.3 | 0.75 / 1.33 | fitted |
+| 76 | Blown Bottle | no model | 14.5 vs 20.9 (one note, and the model was set by it) | 0.60 / 1.49 | new |
+| 77 | Shakuhachi | not measured | 8.5 vs 20.3 (six notes); second 17.4 vs 19 | 0.64 / 1.41 | fitted |
+| 78 | Whistle | no model | 13 vs 38.6 (five notes); second 14.1 vs 31.7 | 0.60 / 1.33 | new |
+| 109 | Bagpipe | no model | chanter alone 12.7 vs 15.7 (two notes); second 13.1 vs 15.2 | 0.97 / 1.53 | new, with drones |
+| 111 | Shanai | no model | 11 vs 29.1 (two notes); second 21.6 vs 21.3 | 0.63 / 1.40 | new |
+
+- **Outside the range** the next size of the family carries on (WIND.md 16), so 21 to 108 plays, level and in tune.
+- **A chord on one horn** is a player a note (WIND.md 17). Before, every blown program, switched or not,
+  kept one note of a chord on a POLY track.
+- **Levels.** The rule moved the ends of the saxophones, bassoon, clarinet, trumpet, flute and ocarina, so their trims
+  were measured again; their scores did not get worse.
+- **BREATH was the largest error left.** Trombone and recorder presets were blown harder than the recordings, the
+  section and the muted trumpet softer. The breath was chosen on the held-out notes for these four, so their scores are
+  a little kind to them; the second sets were looked at in the same runs. The bands of the bagpipe and the whistle were
+  finished by hand, with their recordings in view.
+- **Not decided by the measure:** the muted trumpet (one note, of a mute that may not be a harmon), the brass section (the
+  two sets disagree) and the English horn (behind on the harmonics, 10.8 against 9.8 dB rms). They wait for an ear.
+- **The bagpipe** is scored without its drones: the recordings are of a chanter alone.
+- **Weak:** the section is a unison, where a studio section often plays in octaves; its loudest notes over B6 are up to 27
+  cents sharp. The drones are three steady pipes that do not start or stop with a squeal. No recordings of a bottle blown by a
+  player were found, only the note of a General MIDI card.
+
 ## The Plan: What Deserves a Model, in Order, by Family
 
 Every program falls into one of three buckets: **(1) Dedicated physical model** (wired directly into GM, sharing core parts across families), **(2) Ordinary synth patch** (VA/FM/wavetable/filter — faster, cleaner, and truer than either a physical model or a DDSP network), or **(3) Stay with the network** (complex one-shot/ambient acoustic textures where physical simulation costs more than it gains).
