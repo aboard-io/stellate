@@ -51,7 +51,7 @@ struct GVal {
 
 struct Note {
     std::string id, group = "fit";
-    int model = 0, key = 60;
+    int model = 0, wave = -1, key = 60;
     double frac = 0, f0 = 0, weight = 1, dur = 1.5;
     std::string file, modelFile; // modelFile: optional pre-rendered wav for score-wav
     double a = 0, b = 0;

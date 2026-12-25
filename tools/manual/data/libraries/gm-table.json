@@ -1,0 +1,68 @@
+{
+ "about": "The gm-table library exposes the single General MIDI table (generated from ui/os/doc/gm-table.js): for each of the 128 programs, whether it plays our physical model, an ordinary synth patch, or the Neural-DDSP network, together with its loudness trim and measured reason.",
+ "intro": "Every part of STELLATE that asks for a General MIDI program — the menu, library, MIDI and MusicXML import, repertoire, commands and SPL libraries — reads this one table.",
+ "guide": [
+  "models",
+  "sound"
+ ],
+ "functions": {
+  "gm_families_table": {
+   "about": "Lists the 16 General MIDI family names in order.",
+   "returns": "(list of strings) 16 family names",
+   "example": "use \"gm-table\"\nsay gm_families_table()[0]",
+   "see": [
+    "gm-table:gm_names_table",
+    "gm-table:gm_table"
+   ]
+  },
+  "_gm_rows": {
+   "about": "Returns the compact tuple rows backing the single General MIDI table.",
+   "returns": "(list of lists) 128 compact rows in program order",
+   "see": [
+    "gm-table:gm_table"
+   ]
+  },
+  "_gm_unpack": {
+   "about": "Unpacks one compact tuple row into a General MIDI table entry map.",
+   "params": {
+    "p": "(number) Program number, 0 to 127",
+    "r": "(list) One row from `_gm_rows`",
+    "fams": "(list of strings) The 16 family names from `gm_families_table`"
+   },
+   "returns": "(map) The unpacked entry map",
+   "see": [
+    "gm-table:gm_entry"
+   ]
+  },
+  "gm_names_table": {
+   "about": "Lists the 128 canonical General MIDI program names in order.",
+   "returns": "(list of strings) 128 names",
+   "example": "use \"gm-table\"\nsay gm_names_table()[73]",
+   "see": [
+    "gm-table:gm_families_table",
+    "gm-table:gm_entry"
+   ]
+  },
+  "gm_table": {
+   "about": "Returns all 128 entries of the single General MIDI table.",
+   "returns": "(list of maps) 128 maps, each with `prog`, `name`, `label`, `family`, `cat`, `group`, `source`, `preset`, `trim`, `reason`, `needs_hearing` and `refit`",
+   "example": "use \"gm-table\"\nlet models = filter(gm_table(), g => g.source == \"model\")\nsay str(len(models)) + \" physical models\"",
+   "see": [
+    "gm-table:gm_entry",
+    "universal-gm:universal_gm_entry"
+   ]
+  },
+  "gm_entry": {
+   "about": "Returns one entry of the single General MIDI table by program number.",
+   "params": {
+    "prog": "(number) Program number, 0 to 127. Numbers outside are clamped"
+   },
+   "returns": "(map) The entry for that program",
+   "example": "use \"gm-table\"\nlet e = gm_entry(0)\nsay e.source + \": \" + e.preset",
+   "see": [
+    "gm-table:gm_table",
+    "gm-table:gm_names_table"
+   ]
+  }
+ }
+}

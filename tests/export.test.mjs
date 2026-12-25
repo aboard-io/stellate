@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runInThisContext } from 'node:vm';
 const ui = f => new URL('../ui/' + f, import.meta.url), read = f => readFileSync(ui(f)), require = createRequire(import.meta.url);
-for (const f of ['os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(read(f).toString());
+for (const f of ['os/doc/gm-table.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(read(f).toString());
 const X = globalThis.S88Export, factory = require('../ui/s88engine.js');
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };

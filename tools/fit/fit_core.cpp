@@ -310,7 +310,7 @@ bool parseJobJson(const std::string& jsonText, Job& j, std::string* err) {
     for (const Json& n : J["notes"].items()) {
         Note N;
         N.id = n["id"].str(); N.group = n["group"].str("fit");
-        N.model = n["model"].integer(0); N.key = n["key"].integer(60);
+        N.model = n["model"].integer(0); N.wave = n.has("wave") ? n["wave"].integer(N.model) : N.model; N.key = n["key"].integer(60);
         N.frac = n["frac"].num(0);
         N.f0 = n["f0"].num(440 * std::pow(2.0, (N.key - 69) / 12.0));
         N.weight = n["weight"].num(1); N.dur = n["dur"].num(1.5);
@@ -587,7 +587,8 @@ void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, 
     }
     Op o;
     o.type = j.kind == "wind" ? OP_WIND : OP_BRASS;
-    o.wave = n.model;
+    const int wave = n.wave >= 0 ? n.wave : n.model;
+    o.wave = wave;
     o.pos = float(op("pos", 90)); o.posY = float(op("posY", 64)); o.posZ = float(op("posZ", 0));
     o.damp = float(op("damp", 50)); o.snap = float(op("snap", 0));
     o.cons = float(gval(n, P, "tongue", op("cons", 60)));
@@ -596,7 +597,7 @@ void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, 
     for (const auto& [k, v] : P) if (k == "play.attackx") atkX = v;
     o.env = Env(float(std::clamp(gval(n, P, "attack", op("a", 30)) * atkX, 1.0, 400.0)), float(op("d", 400)), float(op("s", 100)), float(op("r", 120)));
     kind::Ctl c;
-    c.op = &o; c.wave = n.model; c.sr = sr; c.note = n.key;
+    c.op = &o; c.wave = wave; c.sr = sr; c.note = n.key;
     c.vel = float(gval(n, P, "vel", 100) / 127.0);
     c.hz = 440.0 * std::pow(2.0, (n.key - 69) / 12.0);
     c.seed = 12345;

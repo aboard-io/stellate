@@ -914,6 +914,7 @@ interface NetUnitInput { name: string; unit: string; lo: number; hi: number; def
 interface NetUnit { name: string; tip: string; life: string; heard: boolean; slots: any; in: NetUnitInput[]; out: { name: string; tip: string }[]; port: { name: string; domain: string; role: string; tip: string }[] }
 declare var S88NetUnits: { get(name: string): NetUnit | null; all(): NetUnit[]; library: { v: number; name: string; slots: any[]; [more: string]: any }[] };
 declare var S88SongSpl: { write(song: any): string; build(data: any): any; alone(src: string): boolean; [more: string]: any };
+declare var S88GmTable: any;
 declare var S88Score: any;
 declare var S88MidiFile: any;
 declare var S88MusicXml: any;

@@ -20,6 +20,7 @@ const LIB_NAMES = [
   'step-compose',
   'pro-compose',
   'instrument',
+  'gm-table',
   'universal-gm',
 ];
 

@@ -2,15 +2,15 @@
 
 <!-- reference -->
 
-The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs.
+The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. Its GM program list comes from the single GM table (`gm-table`), which routes switched programs to our own physical models and ordinary synth patches.
 
 ```text
 use "universal-gm"
 ```
 
-It brings in [`instrument`](lib-instrument.md), and their functions work too.
+It brings in [`instrument`](lib-instrument.md), [`gm-table`](lib-gm-table.md), and their functions work too.
 
-The usual call is `neural9_instrument`, with a core and a program for sound A and the same for sound B. The MORPH knob goes from A to B. `universal_gm_instrument` is the short way to one General MIDI sound.
+The usual call is `neural9_instrument`, with a core and a program for sound A and the same for sound B. The MORPH knob goes from A to B. `universal_gm_instrument` is the short way to one General MIDI sound on the network, and `universal_gm_entry` reads the single GM table entry for a program.
 
 Every instrument from this library has the same seven knobs: MORPH, MATTER, DRIVE, UNISON, STRIKE, BRIGHT and SPACE. What MATTER and DRIVE change depends on the core. In a preset they are numbers from 0 to 127.
 
@@ -21,7 +21,8 @@ Table: Functions of universal-gm
 | Function | What it does |
 | --- | --- |
 | [`universal_gm_families`](#universal-gm-families) | Lists the names of the 16 families of programs, eight programs to each. |
-| [`universal_gm_names`](#universal-gm-names) | Lists the names of the 128 programs in order. |
+| [`universal_gm_names`](#universal-gm-names) | Lists the names of the 128 programs in order, from the single GM table. |
+| [`universal_gm_entry`](#universal-gm-entry) | Returns the single GM table entry for a General MIDI program: whether it plays our physical model, an ordinary synth patch, or the Neural-DDSP network, with its measured loudness trim and reason. |
 | [`_ugm_profile`](#ugm-profile) | Gives the envelope, vibrato and space that suit a program. |
 | [`neural9_cores`](#neural9-cores) | Lists the twelve cores, each a way of making sound. |
 | [`physical_model_presets`](#physical-model-presets) | Lists the modelled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs. |
@@ -66,7 +67,7 @@ See also: [`universal_gm_names`](lib-universal-gm.md#universal-gm-names).
 universal_gm_names()
 ```
 
-Lists the names of the 128 programs in order.
+Lists the names of the 128 programs in order, from the single GM table.
 
 Returns: (list of strings) 128 names.
 
@@ -80,7 +81,35 @@ say names[40] + " and " + names[42]
 Violin and Cello
 ```
 
-See also: [`universal_gm_families`](lib-universal-gm.md#universal-gm-families), [`gm_names`](lib-gm-bank.md#gm-names).
+See also: [`universal_gm_families`](lib-universal-gm.md#universal-gm-families), [`universal_gm_entry`](lib-universal-gm.md#universal-gm-entry), [`gm_table`](lib-gm-table.md#gm-table), [`gm_names`](lib-gm-bank.md#gm-names).
+
+## universal_gm_entry
+
+```text
+universal_gm_entry(prog)
+```
+
+Returns the single GM table entry for a General MIDI program: whether it plays our physical model, an ordinary synth patch, or the Neural-DDSP network, with its measured loudness trim and reason.
+
+Table: Parameters of universal_gm_entry
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `prog` | number | The program, 0 to 127. A number outside goes to the nearest end. |
+
+Returns: (map) `prog`, `name`, `label`, `family`, `cat`, `group`, `source`, `preset`, `trim`, `reason`, `needs_hearing` and `refit`.
+
+```spl alone
+use "universal-gm"
+let e = universal_gm_entry(12)
+say e.name + ": " + e.source + " (" + e.preset + ")"
+```
+
+```result
+Marimba: model (Marimba, model)
+```
+
+See also: [`gm_entry`](lib-gm-table.md#gm-entry), [`gm_table`](lib-gm-table.md#gm-table).
 
 ## _ugm_profile
 

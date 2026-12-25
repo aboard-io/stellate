@@ -39,6 +39,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `write(song, {about})`: the script that makes it, a line a bar.
   - `build(value)`: the song from what a script gives `song.put`, or an error in plain words.
   - `alone(src)`: true for a script that only puts a song. `plain(song)`: a song to compare.
+- **`S88GmTable`**: the single General MIDI table (programs 0..127 and drum kit 128): which sound plays each (`model`, `synth`, or `network`), its measured loudness trim and reason, and `patch(p, opts)`.
 - **`S88Score`**: notes from or for another program, as one plain score: `toSong(score, {patches, kits, into})`, `fromSong(song, {from, to})`, the General MIDI sounds and drums.
 - **`S88MidiFile`**: that score as a Standard MIDI File: `read(bytes, name)`, `write(score)`, `split(score)`.
 - **`S88MusicXml`**: that score as MusicXML: `open(bytes, name)` (an .mxl too), `read(text)`, `write(score)`.
@@ -56,6 +57,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `freeform.js`
 - `store.js`
 - `song-spl.js`
+- `gm-table.js`
 - `note-score.js`
 - `midi-file.js`
 - `musicxml.js`

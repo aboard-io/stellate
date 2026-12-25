@@ -797,6 +797,7 @@
     "gm-bank": {
       "uses": [
         "instrument",
+        "gm-table",
         "gm-bank-ext"
       ],
       "exports": [
@@ -824,6 +825,17 @@
         "_gm_reed_pipe",
         "_gm_synth_lead",
         "_gm_synth_pad"
+      ]
+    },
+    "gm-table": {
+      "uses": [],
+      "exports": [
+        "_gm_rows",
+        "_gm_unpack",
+        "gm_entry",
+        "gm_families_table",
+        "gm_names_table",
+        "gm_table"
       ]
     },
     "grooves": {
@@ -2263,7 +2275,8 @@
     },
     "universal-gm": {
       "uses": [
-        "instrument"
+        "instrument",
+        "gm-table"
       ],
       "exports": [
         "_n9_circuit",
@@ -2280,6 +2293,7 @@
         "physical_program",
         "universal_gm_chip",
         "universal_gm_continuum",
+        "universal_gm_entry",
         "universal_gm_families",
         "universal_gm_instrument",
         "universal_gm_names"

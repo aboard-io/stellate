@@ -26,10 +26,12 @@ const SR = 48000;
 const BLOCK = 128;
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
+const FROM_CACHE = process.argv.includes('--from-cache');
 const REF_DIR = resolve(ROOT, arg('ref', '../stellate-ref'));
 const OUT_MD = resolve(ROOT, arg('out', 'docs/GM-MODELS.md'));
 const CACHE_DIR = arg('cache', '/tmp/s88-gm-audit-cache');
 const OUT_JSON = arg('json', join(CACHE_DIR, 'audit-results.json'));
+const GM_TABLE = createRequire(import.meta.url)(join(ROOT, 'ui/os/doc/gm-table.js'));
 
 const r1 = x => Number.isFinite(x) ? Math.round(x * 10) / 10 : NaN;
 const r2 = x => Number.isFinite(x) ? Math.round(x * 100) / 100 : NaN;
@@ -382,6 +384,15 @@ function fitterScoreBatch(items) {
 mkdirSync(CACHE_DIR, { recursive: true });
 mkdirSync(join(CACHE_DIR, 'renders'), { recursive: true });
 
+let idlePct, rows, drumNetCpu, drumModCpu;
+if (FROM_CACHE && existsSync(OUT_JSON)) {
+  const cached = JSON.parse(readFileSync(OUT_JSON, 'utf8'));
+  idlePct = cached.idlePct;
+  rows = cached.rows;
+  drumNetCpu = cached.drumKit.netCpu;
+  drumModCpu = cached.drumKit.modCpu;
+  console.error(`Loaded cached audit measurements from ${OUT_JSON} (${rows.length} programs)`);
+} else {
 console.error('Booting WASM engine at 48 kHz + loading DDSP GM cards...');
 const env = makeSplEnv();
 const gmNames = await evalSplInst(env, 'use "universal-gm"\ndesign.instrument inst=json(universal_gm_names())');
@@ -391,7 +402,7 @@ const wasm = await bootWasm();
 
 // Idle baseline (empty track, 0 voices)
 const idlePatch = { name: 'idle', algo: 11, filter: 0, ops: [{ type: 'OFF' }] };
-const idlePct = Math.min(...[0, 1, 2].map(() => wasm.renderPatch(idlePatch, -1, 0, 1.0, 0.2).pct));
+idlePct = Math.min(...[0, 1, 2].map(() => wasm.renderPatch(idlePatch, -1, 0, 1.0, 0.2).pct));
 console.error(`Idle engine baseline: ${r2(idlePct)}% of real time at 48 kHz`);
 
 function resolveModelPatch(modelInfo) {
@@ -405,7 +416,7 @@ function resolveModelPatch(modelInfo) {
 }
 
 const modelCpuCache = new Map();
-const rows = [];
+rows = [];
 const scoreItems = []; // batched into one s88fit score-wav call
 
 for (let prog = 0; prog < 128; ++prog) {
@@ -472,9 +483,9 @@ for (let prog = 0; prog < 128; ++prog) {
 const drumInst = await evalSplInst(env, readFileSync(join(ROOT, 'ui/spl/instruments/gm-drums.spl'), 'utf8'));
 const drumPatch = builtPatch('GM Drum Kit', drumInst);
 const drumKeys = [36, 38, 42, 46, 48, 49, 51, 56]; // kick, snare, hats, tom, crash, ride, cowbell
-const drumNetCpu = r2(median(drumKeys.map(k => Math.max(0.01, wasm.renderPatch(drumPatch, k, 100, 0.8, 0.2).pct - idlePct))));
+drumNetCpu = r2(median(drumKeys.map(k => Math.max(0.01, wasm.renderPatch(drumPatch, k, 100, 0.8, 0.2).pct - idlePct))));
 const jazzKit = kits.find(k => k.name === 'Jazz kit, model');
-const drumModCpu = jazzKit
+drumModCpu = jazzKit
   ? r2(median(jazzKit.kit.map(p => Math.max(0.01, wasm.renderPatch(p, 60, 100, 0.8, 0.2).pct - idlePct))))
   : null;
 
@@ -487,26 +498,56 @@ for (const row of rows) {
 }
 
 writeFileSync(OUT_JSON, JSON.stringify({ sr: SR, idlePct: r2(idlePct), ddspRomKb: DDSP_ROM_KB, drumKit: { netCpu: drumNetCpu, modCpu: drumModCpu }, rows }, null, 2));
+}
+
+// Overlay live routing from the single GM table (ui/os/doc/gm-table.js)
+for (const row of rows) {
+  const g = GM_TABLE.entry(row.prog);
+  row.gmSource = g.source;
+  row.gmPreset = g.preset;
+  row.gmTrim = g.trim;
+  row.gmReason = g.reason;
+  row.gmUsesModel = g.source === 'model';
+}
 
 // ---- 7. Render docs/GM-MODELS.md (tables by family, worst first, + Plan + WASM readiness) -------------------------
 const fmtScore = (fit, rms) => Number.isFinite(fit) ? `${fit} / ${Number.isFinite(rms) ? rms + ' dB' : '—'}` : 'not measured';
 const fmtModel = m => !m ? 'none' : m.preset.startsWith('none') ? `${m.file} (unit only, no preset)` : `${m.file} (\`${m.preset}\`)`;
+const fmtGmUse = r => r.gmSource === 'model' ? `yes (model, ${r.gmTrim >= 0 ? '+' : ''}${r.gmTrim} dB)` : r.gmSource === 'synth' ? `yes (synth: \`${r.gmPreset}\`, ${r.gmTrim >= 0 ? '+' : ''}${r.gmTrim} dB)` : 'no (network)';
 
 const measured = rows.filter(r => Number.isFinite(r.netFitLoss));
 const worstTen = [...measured].sort((a, b) => b.netFitLoss - a.netFitLoss).slice(0, 10);
 const withModel = rows.filter(r => r.model && !r.model.preset.startsWith('none'));
 const bothMeasured = measured.filter(r => Number.isFinite(r.modFitLoss));
 const modelWins = bothMeasured.filter(r => r.modFitLoss < r.netFitLoss);
+const switchedModels = rows.filter(r => r.gmSource === 'model');
+const switchedSynths = rows.filter(r => r.gmSource === 'synth');
+const keptNetwork = rows.filter(r => r.gmSource === 'network');
+const unmeasuredToHear = GM_TABLE.entries.filter(e => e.hearingKind === 'unmeasured-model');
+const refitEntries = GM_TABLE.entries.filter(e => e.refit);
+const playFixEntries = GM_TABLE.entries.filter(e => e.playabilityFix);
 
 const md = [];
 md.push('# General MIDI Models: Audit and Plan', '');
 md.push(`Generated by \`node tools/fit/audit.mjs\`. Measured in the built WebAssembly engine (\`ui/s88engine.wasm\`) in Node at **48 kHz** (idle baseline ${r2(idlePct)}% of real time subtracted).`);
 md.push('');
 md.push('## Summary', '');
-md.push(`- **GM path today:** All 128 melodic programs in \`ui/spl/libraries/universal-gm.spl\` run on one trained Neural-DDSP network (\`ddsp-gm.bin\` 20.5 KB + 16 family cards \`ddsp-fam-0..15.bin\` 11.0 KB each = **${DDSP_ROM_KB} KB** ROM, ~${NET_VOICE_KB} KB RAM per voice). The Channel 10 drum kit (\`ui/spl/instruments/gm-drums.spl\`) uses simple oscillator/noise/FM graphs. **None** of the GM paths use our own fitted physical models yet (\`GM uses it? = no\` across all 128 programs and the kit).`);
-md.push(`- **Coverage today:** **${withModel.length} / 128** melodic programs already have a physical model of our own in \`src/stellate88/\` (plus **18 / 47** GM drum notes covered by \`Struck.cpp\` fitted skins and \`Drums.cpp\` circuits).`);
-md.push(`- **Measured on held-out recordings (\`../stellate-ref\`):** **${measured.length}** melodic programs have recordings and were scored on held-out notes (every 5th note in key order from the 2nd) using **both** \`s88fit\`'s objective (lower is better; default weights H 1, T 0.3, A 0.3, N 0.3, B 0.5, C 1, L 0.2) and \`tools/wind_measure.mjs\` (harmonic envelope RMS error in dB). Programs without recordings are marked \`not measured\`.`);
-md.push(`- **Network vs our own models:** Across the **${bothMeasured.length}** programs where both were measured on held-out notes, our own model beats the network on **${modelWins.length} / ${bothMeasured.length}** programs (median network loss **${r1(median(bothMeasured.map(r => r.netFitLoss)))}** vs median model loss **${r1(median(bothMeasured.map(r => r.modFitLoss)))}**; median network CPU **${r2(median(rows.map(r => r.netCpu)))}%** vs median model CPU **${r2(median(withModel.map(r => r.modelCpu)))}%** of real time for one voice at 48 kHz).`);
+md.push(`- **Single GM table (\`ui/os/doc/gm-table.js\`, mirrored to SPL as \`ui/spl/libraries/gm-table.spl\`):** Every GM consumer (menu, library, MIDI/MusicXML import, repertoire, commands, SPL) routes through this one table. **${switchedModels.length + switchedSynths.length} / 128** melodic programs are switched off the Neural-DDSP network: **${switchedModels.length} fitted physical models** (measured better on held-out notes, or matching and >2x cheaper, and passing all playability rails in \`tests/gm-models.test.mjs\`) and **${switchedSynths.length} ordinary SPL synth patches** (\`ui/spl/presets/patches/gm-synth.spl\`, ~3x cheaper than the network — **unheard by a person yet**). **${keptNetwork.length} / 128** programs stay on the Neural-DDSP network (\`ddsp-gm.bin\` + \`ddsp-fam-0..15.bin\`, **${DDSP_ROM_KB} KB** ROM).`);
+md.push(`- **Why the ${keptNetwork.length} stay on the network:** **${playFixEntries.length}** physical models won on held-out notes but failed playability rails in the current WASM build (${playFixEntries.map(e => `${e.prog} ${e.name}`).join(', ')}); **${refitEntries.length}** physical models scored worse on held-out notes and are on the refit list; **${unmeasuredToHear.length}** acoustic models have no recordings in \`../stellate-ref\` and are kept on the network for a person to hear rather than switched by cost alone; **${keptNetwork.length - playFixEntries.length - refitEntries.length - unmeasuredToHear.length}** acoustic/SFX programs have no physical model preset yet.`);
+md.push(`- **Refit pass (5 weak models with recordings):** Harpsichord (\`StruckKeys.cpp\`) improved held-out loss from **6.29 -> 6.24 dB** in the struck fitter (**23.23 -> 22.76** on audit WAVs) and was promoted to \`src/stellate88/StruckKeysTables.inc\` (still behind network **21.7**, so GM stays on network; \`ui/s88engine.*\` must be rebuilt to ship the updated table). Vibraphone (**5.29 -> 5.30 dB**), steel pan (**8.99 -> 9.07 dB**), piccolo (only 3 valid recordings; **9.32 -> 11.89**), and trombone (held-out dropped **22.66 -> 18.86**, but candidates failed attack/noise guard rails) were rejected.`);
+md.push(`- **Coverage & measurements (\`../stellate-ref\`):** **${withModel.length} / 128** melodic programs have a physical model preset in \`src/stellate88/\` (plus **18 / 47** GM drum notes covered by \`Struck.cpp\` fitted skins). Across the **${bothMeasured.length}** programs where both were measured on held-out notes, our own model beats the network on **${modelWins.length} / ${bothMeasured.length}** programs (median network loss **${r1(median(bothMeasured.map(r => r.netFitLoss)))}** vs median model loss **${r1(median(bothMeasured.map(r => r.modFitLoss)))}**; median network CPU **${r2(median(rows.map(r => r.netCpu)))}%** vs median model CPU **${r2(median(withModel.map(r => r.modelCpu)))}%**).`);
+md.push(`- **For a person to hear:** Render pairs with \`node tools/fit/gm_listen.mjs\` into \`build/gm-listen/index.html\` (65 switched programs, worst doubts first: the 32 unheard synth patches, then closest-margin models). Also audition the **${unmeasuredToHear.length}** unmeasured acoustic models listed below.`);
+md.push('');
+md.push('### Kept on Network: 16 Unmeasured Acoustic Models (For a Person to Hear)', '');
+md.push('| # | Program | Model preset | Reason |');
+md.push('|---|---|---|---|');
+for (const e of unmeasuredToHear) md.push(`| ${e.prog} | ${e.name} | \`${e.modelPreset}\` | ${e.reason} |`);
+md.push('');
+md.push('### Kept on Network: 13 Refit Models + 6 Playability-Rail Holdbacks', '');
+md.push('| # | Program | Bucket | Model preset | Reason |');
+md.push('|---|---|---|---|---|');
+for (const e of refitEntries) md.push(`| ${e.prog} | ${e.name} | Refit (worse held-out) | \`${e.modelPreset}\` | ${e.reason} |`);
+for (const e of playFixEntries) md.push(`| ${e.prog} | ${e.name} | Playability rail | \`${e.modelPreset}\` | ${e.reason} |`);
 md.push('');
 md.push('## Ten Worst Programs (Measured on Held-Out Notes)', '');
 md.push('Sorted by the network\'s held-out fitter loss (worst first). Score format: `fitter loss / wind_measure harmonic RMS dB` (lower is better).', '');
@@ -530,7 +571,7 @@ for (let fi = 0; fi < 16; ++fi) {
   md.push('| # | Program | Our model (file, preset) | GM uses it? | Net CPU % | Model CPU % | Memory (net / model) | Net quality | Model quality |');
   md.push('|---|---|---|---|---|---|---|---|---|');
   for (const r of famRows) {
-    md.push(`| ${r.prog} | ${r.name} | ${fmtModel(r.model)} | no | ${r.netCpu}% | ${r.modelCpu != null ? r.modelCpu + '%' : '—'} | ${r.netMem} / ${r.modelMem} | ${fmtScore(r.netFitLoss, r.netWindRms)} | ${fmtScore(r.modFitLoss, r.modWindRms)} |`);
+    md.push(`| ${r.prog} | ${r.name} | ${fmtModel(r.model)} | ${fmtGmUse(r)} | ${r.netCpu}% | ${r.modelCpu != null ? r.modelCpu + '%' : '—'} | ${r.netMem} / ${r.modelMem} | ${fmtScore(r.netFitLoss, r.netWindRms)} | ${fmtScore(r.modFitLoss, r.modWindRms)} |`);
   }
   md.push('');
 }

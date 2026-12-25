@@ -20,24 +20,9 @@ const r2 = (/** @type {number} */ x) => Math.round(x * 100) / 100, r4 = (/** @ty
 const many = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ more = one + 's') => n + ' ' + (n === 1 ? one : more);
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3], MAX = 16, COLORS = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RED'];
 
-// ======================================================================= sounds: General MIDI's 128 programs, and the library's sound for each
-// (name; the library's sound; a lighter one for a file of many parts, where there is one)
-const GM = `Acoustic grand piano|Grand piano, model|Grand piano, sampled;Bright piano|Upright piano, model|Upright piano, sampled;Electric grand|Electric grand, model|Upright piano, sampled;Honky-tonk piano|Honky-tonk piano;Electric piano 1|Tine piano, model;Electric piano 2|FM piano, sampled;Harpsichord|Harpsichord, model|Harpsichord, sampled;Clav|Clav, model|Clav, sampled;
-Celesta|Celesta, model;Glockenspiel|Glockenspiel, model;Music box|Music box, model;Vibraphone|Vibraphone, model;Marimba|Marimba, model|Marimba, sampled;Xylophone|Xylophone, model;Tubular bells|Tubular bells, model;Dulcimer|Dulcimer, model;
-Drawbar organ|Tonewheel organ, model|Rock organ, sampled;Percussive organ|Jazz organ, synth;Rock organ|Rock organ, sampled;Church organ|Pipe organ, model|Church organ, sampled;Reed organ|Harmonium, model|Harmonium, sampled;Accordion|Accordion, model|Accordion, sampled;Harmonica|Harmonica, model;Tango accordion|Bandoneon, model|Accordion, sampled;
-Nylon guitar|Nylon guitar, model;Steel guitar|Steel guitar, model|Steel guitar, sampled;Jazz guitar|Jazz guitar, sampled;Clean guitar|Clean guitar, sampled;Muted guitar|Muted guitar, sampled;Overdriven guitar|Crunch guitar, sampled;Distortion guitar|Driven guitar, sampled;Guitar harmonics|Long clean guitar;
-Acoustic bass|Upright bass, model;Finger bass|Finger bass, model|Finger bass, sampled;Picked bass|Picked bass, model|Picked bass, sampled;Fretless bass|Fretless bass, sampled;Slap bass 1|Slap bass, sampled;Slap bass 2|Slap bass, sampled;Synth bass 1|Synth bass, sampled;Synth bass 2|Fat saw bass;
-Violin|Violin, model|Violin, sampled;Viola|Viola, model|Violin, sampled;Cello|Cello, model|Cello, sampled;Contrabass|Double bass, model|Low cello, sampled;Tremolo strings|Tremolo strings, sampled;Pizzicato strings|Pizzicato, sampled;Harp|Harp, model;Timpani|Kettle drum, built;
-String ensemble 1|String section, cube|String section, sampled;String ensemble 2|Slow strings, sampled;Synth strings 1|String machine;Synth strings 2|Synth strings, sampled;Choir aahs|Aah choir, cube;Voice oohs|Ooh choir, cube;Synth choir|Choir, sampled;Orchestra hit|Orchestra hit, sampled;
-Trumpet|Trumpet, model|Trumpet, sampled;Trombone|Trombone, model;Tuba|Tuba, model|Tuba, sampled;Muted trumpet|Muted trumpet, model|Muted trumpet, sampled;French horn|French horn, model|French horn, sampled;Brass section|Brass section, model|Brass section, sampled;Synth brass 1|Synth brass, sampled;Synth brass 2|Poly brass;
-Soprano sax|Soprano sax, model|Alto sax, sampled;Alto sax|Alto sax, model|Alto sax, sampled;Tenor sax|Tenor sax, model|Tenor sax, sampled;Baritone sax|Baritone sax, model|Baritone sax, sampled;Oboe|Oboe, model|Oboe, sampled;English horn|English horn, model|Oboe, sampled;Bassoon|Bassoon, model;Clarinet|Clarinet, model|Clarinet, sampled;
-Piccolo|Piccolo, model|Flute, sampled;Flute|Flute, model|Flute, sampled;Recorder|Recorder, model|Recorder, sampled;Pan flute|Pan pipes, model|Pan flute, sampled;Blown bottle|Breath and sine;Shakuhachi|Shakuhachi, model;Whistle|Tin whistle, sampled;Ocarina|Ocarina, model;
-Square lead|Square lead;Saw lead|Saw lead;Calliope lead|Breath and sine;Chiff lead|Pulse lead;Charang lead|Sync lead;Voice lead|Aah soprano, synth;Fifths lead|Digital lead;Bass and lead|Soaring sync lead;
-New age pad|Bell and pad, sampled;Warm pad|Warm pad, sampled;Poly synth pad|Poly synth;Choir pad|Space choir pad, sampled;Bowed pad|Bowed glass, sampled;Metallic pad|Digital pad;Halo pad|Halo pad, sampled;Sweep pad|Vector pad;
-Rain|Glass ping pad;Soundtrack|Huge analog pad;Crystal|Crystal, sampled;Atmosphere|Glass pad;Brightness|Chorus pad;Goblins|Drifting formants;Echoes|Octave echo pluck;Sci-fi|Wavetable bells;
-Sitar|Sitar, model|Sitar, sampled;Banjo|Banjo, model;Shamisen|Shamisen, sampled;Koto|Koto, model;Kalimba|Kalimba, model;Bagpipe|Shehnai, sampled;Fiddle|Fiddle, sampled;Shanai|Shehnai, sampled;
-Tinkle bell|Crotales, model;Agogo|Bell plate, model;Steel drums|Steel pan, model;Woodblock|Log drum, sampled;Taiko drum|Kettle drum, built;Melodic tom|Kettle drum, built;Synth drum|Laser zap;Reverse cymbal|Riser;
-Guitar fret noise|Glitch;Breath noise|Whisper;Seashore|Seashore, sampled;Bird tweet|Birds, sampled;Telephone ring|Glass bell, 6-op;Helicopter|Steam engine;Applause|Ocean drum, sampled;Gunshot|Metal hit`.split(';').map(x => { const [name, sound, light] = x.trim().split('|'); return { name, sound, light: light || sound }; });
+// ======================================================================= sounds: General MIDI's 128 programs, from the single table (gm-table.js)
+const GMTable = root.S88GmTable || (typeof require === 'function' ? require('./gm-table.js') : null);
+const GM = GMTable ? GMTable.entries : [];
 X.GM = GM;
 // what an instrument is called -> its program, the closest names first
 const WORDS = /** @type {[RegExp, number][]} */ ([[/drum ?(set|kit)|percussion|^drums?$|schlagzeug|batter/i, 128], [/harpsi|cembalo|clavecin/i, 6], [/clav(i|\b)/i, 7], [/celest/i, 8], [/glocken/i, 9], [/music box/i, 10], [/vibra(ph|harp)|\bvibes/i, 11], [/marimba/i, 12], [/xylo/i, 13], [/tubular|chimes/i, 14], [/dulcimer|zither|santur/i, 15],
@@ -55,13 +40,14 @@ const PLAYS = new Map(); GM.forEach((x, p) => { for (const s of [x.sound, x.ligh
 /** the program nearest a track's sound: 0..127, or 128 for drums by their keys @param {any} tr */
 X.programOf = tr => {
   if (tr.mode === 3) return 128;
-  const p = tr.patch || {}, s = String(((p.ops || [])[0] || {}).sample || ''), m = /^GM (\d{3}) /.exec(s); if (m) return +m[1] - 1; if (s === 'GM DRUMS') return 128;
+  const p = tr.patch || {};
+  if (GMTable) { const got = GMTable.programOf(p); if (got >= 0) return got; }
   const own = String(p.name || ''), hit = PLAYS.get(own.toLowerCase()); if (hit !== undefined) return hit;
   for (const w of [own, tr.name]) { const g = X.guess(w); if (g >= 0 && g < 128) return g; }
   return tr.role === 'BASS' ? 38 : tr.role === 'PAD' ? 89 : tr.mode === 1 ? 81 : 90;
 };
 /** the library's sound for a program @param {number} p @param {boolean} [light] */
-X.soundOf = (p, light) => { const g = GM[clamp(p, 0, 127)]; return light ? g.light : g.sound; };
+X.soundOf = (p, light) => GMTable ? GMTable.soundOf(p, light) : (light ? GM[clamp(p, 0, 127)].light : GM[clamp(p, 0, 127)].sound);
 
 // ---- drums: General MIDI's drum keys, each with a name and the recording that plays it
 const DRUM = /** @type {Record<number, [string, string]>} */ ({ 27: ['High Q', 'STD RIM'], 28: ['Slap', 'SLAPSTICK'], 31: ['Sticks', 'STD RIM'], 32: ['Square click', 'STD RIM'], 33: ['Metronome click', 'STD RIM'], 34: ['Metronome bell', 'HAND BELL'], 35: ['Kick 2', 'STD KICK'], 36: ['Kick', 'STD KICK'], 37: ['Side stick', 'STD RIM'], 38: ['Snare', 'STD SNARE'], 39: ['Clap', 'STD CLAP'], 40: ['Snare 2', 'STD SNARE'],
@@ -217,10 +203,13 @@ X.toSong = (score, o) => {
   const tracks = parts.map((p, i) => {
     let name = String(p.name || (p.drums ? 'Drums' : GM[Math.max(0, p.program)].name)).trim().slice(0, 21); const n = (seen.get(name.toLowerCase()) || 0) + 1; seen.set(name.toLowerCase(), n); if (n > 1) name += ' ' + n;
     const known = p.program >= 0 && p.program < 128 ? p.program : X.guess(p.name), prog = known >= 0 && known < 128 ? known : 0, mean = p.notes.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / p.notes.length, words = p.notes.some((/** @type {any} */ x) => x.w);
-    const sung = words && [52, 53, 54, 85, 91].includes(prog), sound = sung ? mean > 68 ? 'Soprano, sung' : mean > 60 ? 'Alto, sung' : mean > 51 ? 'Cantor, sung' : 'Bass choir, sung' : X.soundOf(prog, heavy), rec = p.drums ? null : Lib(o.patches, sound) || o.patches.find(x => x.patch), level = p.level == null ? quiet : clamp(Math.round(p.level / 1.27), 0, 100);
-    report.notes += p.notes.length; report.parts.push({ name, sound: p.drums ? many(p.made.kit.length, 'pad') : rec.name, notes: p.notes.length });
+    const sung = words && [52, 53, 54, 85, 91].includes(prog), sound = sung ? mean > 68 ? 'Soprano, sung' : mean > 60 ? 'Alto, sung' : mean > 51 ? 'Cantor, sung' : 'Bass choir, sung' : X.soundOf(prog, heavy);
+    const rec = p.drums ? null : sung ? (Lib(o.patches, sound) || o.patches.find(x => x.patch)) : null;
+    const gmPatch = p.drums || sung ? null : (GMTable ? GMTable.patch(prog, { patches: o.patches, light: heavy }) : clone((Lib(o.patches, sound) || o.patches.find(x => x.patch)).patch));
+    const level = p.level == null ? quiet : clamp(Math.round(p.level / 1.27), 0, 100);
+    report.notes += p.notes.length; report.parts.push({ name, sound: p.drums ? many(p.made.kit.length, 'pad') : (sung ? rec.name : gmPatch.name), notes: p.notes.length });
     const c = { name, color: COLORS[(i + (into ? into.tracks.length : 0)) % 8], follow: 'OFF', level, pan: p.pan == null ? 0 : clamp(Math.round((p.pan - 64) / 63 * 100), -100, 100), sends: [0, 1, 2].map(k => p.sends && p.sends[k] != null ? clamp(Math.round(p.sends[k] / 1.27), 0, 100) : k === 2 ? p.drums ? 8 : 20 : 0), div: divs[i], patterns: pats[i] };
-    return p.drums ? { ...c, mode: 'DRUMS', kit: p.made.kit } : { ...c, mode: 'POLY', patch: clone(rec.patch) };
+    return p.drums ? { ...c, mode: 'DRUMS', kit: p.made.kit } : { ...c, mode: 'POLY', patch: sung ? clone(rec.patch) : gmPatch };
   });
   parts.forEach((p, i) => { const to = p.into ? parts.findIndex(q => q.id === p.into) : -1; if (to >= 0 && to !== i && !p.drums && !parts[to].into && !parts[to].drums) Object.assign(tracks[i], { playsInto: to, patch: clone(/** @type {any} */ (tracks[to]).patch) }); });
   if (told.doubled) report.left.push(many(told.doubled, 'doubled note') + ' played once');

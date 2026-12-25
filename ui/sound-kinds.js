@@ -39,7 +39,7 @@ const kindOf = (song, t) => {
 const HITS = ['DRUM', 'PERC', 'FOUND'];
 const LISTS = {
   patches: (i, o) => kindOfPatch(o.preset(i)), kits: (i, o) => kindOfKit(o.preset(i).kit),
-  programs: () => 'NEURON', recipes: () => 'NEURON', voices: () => 'VOICE', racks: () => 'STUDIO', drones: () => 'STUDIO', gm: () => 'SAMPLE', waves: () => 'CUBE',
+  programs: () => 'NEURON', recipes: () => 'NEURON', voices: () => 'VOICE', racks: () => 'STUDIO', drones: () => 'STUDIO', gm: () => 'NEURON', waves: () => 'CUBE',
   models: i => (/^classic/.test(i.ref) ? 'CUBE' : /^singer/.test(i.ref) ? 'VOICE' : 'NEURON'), recordings: (i, o) => (HITS.includes(o.cat(i.ref)) ? 'AUDIO' : 'SAMPLE'),
 };
 // The lists that are not sounds for a track: effects, phrases, and parts of a sound.
@@ -93,7 +93,7 @@ const make = {
   programs: i => studio.program(i), voices: i => ({ patch: { ...plain(i.name, sung(i)), width: i.op.choir > 1 ? 70 : 40 } }),
   models: async i => { models = models || root.S88ModelKit.build(root.S88SplBridge.meta, root.S88SplBridge.neural9Instrument); return { patch: plain(i.name, M().op(await models.models.find(m => m.id === i.ref).create())) }; },
   waves: i => ({ patch: plain(i.name, M().op({ type: 'TABLE', table: i.ref, pos: 64, posY: 64, posZ: 64, env: { a: 4, d: 500, s: 90, r: 300 } })) }),
-  gm: async i => { const g = await card(), p = g.programs[i.ref - 1]; return { patch: { ...plain(i.name, M().op({ type: 'SAMPLE', sample: p.group, rrMode: 0, env: { ...p.env } })) }, card: true }; },
+  gm: i => ({ patch: root.S88GmTable.patch(i.ref - 1, { patches: studio.patches(), name: i.name }) }),
   recordings: async i => (kindOfItem(i, look) === 'AUDIO' ? { clips: [await clip(i)], add: true }
     : { patch: plain(i.name, M().op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 1500, s: 90, r: 250 } })) }),
   drones: i => { const d = H().get('drone'); return { patch: null, host: { id: 'drone', v: d.v, name: i.name.slice(0, 24), notes: d.notes || 'KEYS', state: clone(root.S88DroneVoices.preset(i.ref)) } }; },

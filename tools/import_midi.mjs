@@ -31,6 +31,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import presetLibrary from '../ui/library.js';
+import gmTable from '../ui/os/doc/gm-table.js';
 const { named } = presetLibrary;
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -305,7 +306,13 @@ const SOUNDS = { 'Pipe organ, model': { level: 66, send: 45 }, 'Upright piano, m
 // (transcribed by hand, so not in the list of sources: what their one track plays)
 const EDITIONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire-editions.json'), 'utf8'));
 /** the patch a part plays */
-export const patchOf = (patches, p) => { const rec = named(patches, p.sound); if (!rec) throw new Error('no sound ' + p.sound);
+export const patchOf = (patches, p) => {
+  if (p.gm != null) {
+    const patch = gmTable.patch(p.gm, { patches });
+    if (p.trim) patch.gain = Math.max(-24, Math.min(24, Math.round(((patch.gain || 0) + p.trim) * 100) / 100));
+    return patch;
+  }
+  const rec = named(patches, p.sound); if (!rec) throw new Error('no sound ' + p.sound);
   const patch = JSON.parse(JSON.stringify(rec.patch)); if (p.trim) patch.gain = Math.max(-24, Math.min(24, Math.round(((patch.gain || 0) + p.trim) * 100) / 100));
   if (p.singers) { patch.speech.vib = 30; for (const o of patch.ops) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
 /** what a part's track is besides its notes: a sound and a strip, or the part whose instrument it plays */

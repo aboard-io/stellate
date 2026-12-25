@@ -184,7 +184,7 @@ export function jobFor(desc, notes, dims, opts) {
       const dur = Math.min(desc.dur ?? 1.6, n.end - n.start - 0.05);
       return {
         id: n.id ?? `${desc.modelNames[n.model]}-${n.key}-${n.dyn}-${n.source}`.replace(/[^A-Za-z0-9-]/g, ''),
-        model: n.model, key: n.key, frac: (n.key - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((n.key - 69) / 12), group: n.group, weight: n.weight ?? 1,
+        model: n.model, wave: (desc.waveOffset ?? 0) + n.model, key: n.key, frac: (n.key - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((n.key - 69) / 12), group: n.group, weight: n.weight ?? 1,
         dur: r2(dur), ref: n.file ? { file: n.file, start: Math.max(0, n.start - 0.05), end: n.start - 0.05 + dur } : undefined,
         op: ops[n.model] ?? {}, gesture: desc.gesture(n),
         ...(n.set ? { set: n.set } : {}),
@@ -192,7 +192,7 @@ export function jobFor(desc, notes, dims, opts) {
       };
     }).concat((desc.musts ?? []).map((m, i) => {
       const [lo, hi] = desc.range[m.model] ?? desc.tuneRange[m.model];
-      return { id: `must-${i}-${m.model}-${m.key}`, model: m.model, key: m.key, frac: (m.key - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((m.key - 69) / 12), group: 'must', must: m.minLevel, ...(m.brighterThan != null ? { brighterThan: notes.length + m.brighterThan, ratio: m.ratio } : m.brighterThanMust != null ? { brighterThan: notes.length + m.brighterThanMust, ratio: m.ratio } : {}), dur: 1.4, op: ops[m.model] ?? {}, gesture: { breath: m.breath, vel: 100, tongue: (ops[m.model] ?? {}).cons ?? 50, attack: m.attack ?? (ops[m.model] ?? {}).a ?? 30 } };
+      return { id: `must-${i}-${m.model}-${m.key}`, model: m.model, wave: (desc.waveOffset ?? 0) + m.model, key: m.key, frac: (m.key - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((m.key - 69) / 12), group: 'must', must: m.minLevel, ...(m.brighterThan != null ? { brighterThan: notes.length + m.brighterThan, ratio: m.ratio } : m.brighterThanMust != null ? { brighterThan: notes.length + m.brighterThanMust, ratio: m.ratio } : {}), dur: 1.4, op: ops[m.model] ?? {}, gesture: { breath: m.breath, vel: 100, tongue: (ops[m.model] ?? {}).cons ?? 50, attack: m.attack ?? (ops[m.model] ?? {}).a ?? 30 } };
     })),
   };
 }
@@ -452,7 +452,7 @@ function ruleMusts(desc, opts) {
       musts.push({ model: m, key: lo + 2, breath: 'play.breath.pp', attack: 150, minLevel: -70 }, { model: m, key: lo + 5, breath: 'play.breath.pp', attack: 150, minLevel: -70 });
       musts.push({ model: m, key: lo, breath: 'play.breath.ff', attack: 60, minLevel: -40 });
     }
-    const note = (id, key, b) => ({ id, model: m, key, frac: (key - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((key - 69) / 12), dur: 1.0, op, gesture: { breath: b, vel: 100, tongue: op.cons ?? 50, attack: op.a ?? 30 } });
+    const note = (id, key, b) => ({ id, model: m, wave: (desc.waveOffset ?? 0) + m, key, frac: (key - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((key - 69) / 12), dur: 1.0, op, gesture: { breath: b, vel: 100, tongue: op.cons ?? 50, attack: op.a ?? 30 } });
     for (const key of thirds(lo, hi)) for (const b of BR) probe.push(note(`probe-${m}-${key}-${b}`, key, b));
     for (const b of [60, 127]) probe.push(note(`bright-${m}-${b}`, Math.round((lo + hi) / 2), b));
   }
@@ -687,7 +687,7 @@ export function retune(desc, rows, table, opts) {
     for (const m of models) {
       const [lo, hi] = desc.tuneRange?.[m] ?? desc.range[m] ?? desc.range[desc.models[0]];
       const op = desc.op[m] ?? desc.op[desc.models[0]];
-      for (let k = lo; k <= Math.min(hi, lo + tune[m].length - 1); ++k) notes.push({ id: `${desc.modelNames[m]}-${k}-tune`, model: m, key: k, frac: (k - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((k - 69) / 12), dur: 1.0, op, set: { ...rowSet(desc, rows, (k - lo) / Math.max(1, hi - lo)), tune: tune[m][k - lo] ?? tune[m].at(-1) }, gesture: { breath: op.pos ?? 90, vel: 100, tongue: op.cons ?? 50, attack: op.a ?? 30 } });
+      for (let k = lo; k <= Math.min(hi, lo + tune[m].length - 1); ++k) notes.push({ id: `${desc.modelNames[m]}-${k}-tune`, model: m, wave: (desc.waveOffset ?? 0) + m, key: k, frac: (k - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((k - 69) / 12), dur: 1.0, op, set: { ...rowSet(desc, rows, (k - lo) / Math.max(1, hi - lo)), tune: tune[m][k - lo] ?? tune[m].at(-1) }, gesture: { breath: op.pos ?? 90, vel: 100, tongue: op.cons ?? 50, attack: op.a ?? 30 } });
     }
     const f = native('features', { kind: desc.kind, sr: 44100, threads: opts.threads, cache: opts.cache, dims: [], set: {}, notes });
     worst = 0;
@@ -734,7 +734,7 @@ export function releaseCheck(desc, rows, gesture, recNotes, opts) {
     const [lo, hi] = desc.tuneRange?.[m] ?? desc.range[m], key = Math.round((lo + hi) / 2), op = desc.op[m] ?? desc.op[desc.models[0]];
     for (const dyn of ['pp', 'mf', 'ff']) for (const [len, hold] of [['short', 0.3], ['long', 1.2], ['inattack', 0.03]]) {
       const breath = gesture['play.breath.' + dyn] ?? { pp: 45, mf: 85, ff: 125 }[dyn];
-      notes.push({ id: `rel-${desc.modelNames[m]}-${dyn}-${len}`, model: m, key, frac: (key - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((key - 69) / 12), dur: hold + 0.25, op, set: rowSet(desc, rows, (key - lo) / Math.max(1, hi - lo)), gesture: { breath, vel: 100, tongue: op.cons ?? 50, attack: op.a ?? 30, hold } });
+      notes.push({ id: `rel-${desc.modelNames[m]}-${dyn}-${len}`, model: m, wave: (desc.waveOffset ?? 0) + m, key, frac: (key - lo) / Math.max(1, hi - lo), f0: 440 * 2 ** ((key - 69) / 12), dur: hold + 0.25, op, set: rowSet(desc, rows, (key - lo) / Math.max(1, hi - lo)), gesture: { breath, vel: 100, tongue: op.cons ?? 50, attack: op.a ?? 30, hold } });
     }
   }
   if (!notes.length) return null;
