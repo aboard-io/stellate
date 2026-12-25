@@ -5,8 +5,8 @@ let genre = {
   feel: {loose: true},
   key: "G", scale: "minor", tune_scale: "blues",
   harmony: {
-    follow: "stay", verse: [[1, 6, 1, 1], [1, 1, 1, 2]],
-    chorus: [[1, 6, 1, 1], [1, 7, 1, 1]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    follow: "semitone", verse: [[1, 6, 1, 1], [1, 1, 1, 7]],
+    chorus: [[1, 6, 1, 1], [1, 7, 1, 1]], bridge: [1, 1, 6, 6],
   },
   form: {
     sections: [{role: "intro", name: "Beat", bars: 4, with: ["drums"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Riff", bars: 4, with: ["drums", "bass", "chords", "voice"]}, {role: "verse", name: "Verse", bars: 8}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Riff", bars: 4, with: ["drums", "bass", "chords", "voice"]}, {role: "break", name: "Beat", bars: 4, with: ["drums", "lead"]}, {role: "verse", name: "Verse", bars: 8}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"]}, {role: "tag", name: "End", bars: 2}],
