@@ -497,7 +497,7 @@
     // control too (held across the block); a time is in seconds or ms at 48 kHz, whatever the rate (as FOLLOW's), so an
     // envelope in a voice design lasts as long at any pitch; a Hz there is a harmonic, as LOWPASS's and LFO's
     VCO: { group: 'SOURCE', ins: [['hz', 'c'], ['pitch', 'a'], ['fm', 'a'], ['sync', 'a'], ['width', 'a']], outs: [['saw', 'a'], ['pulse', 'a'], ['tri', 'a']],
-      params: [['hz', 110, 0, 20000], ['width', 0.5, 0.02, 0.98], ['fmamt', 1, 0, 16]],
+      params: [['hz', 110, 0, 20000], ['width', 0.5, 0.02, 0.98], ['fmamt', 1, 0, 16], ['steady', 0, 0, 1]],
       about: 'AN OSCILLATOR WITHOUT ALIASING: SAW, PULSE (ITS WIDTH) AND TRIANGLE AT HZ, RAISED PITCH OCTAVES. SYNC STARTS ITS CYCLE OVER EACH TIME THAT SIGNAL RISES THROUGH 0; FM x FMAMT BENDS ITS FREQUENCY, THROUGH ZERO AND BACKWARDS' },
     LADDER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1.2], ['drive', 1, 0.1, 16]],
       about: 'THE LADDER FILTER: FOUR POLES, 24 dB AN OCTAVE, THE FEEDBACK SOFTLY CLIPPED. AT RES 1 IT SINGS ON ITS OWN AT HZ. HZ AND RES TAKE SIGNALS: AN ENVELOPE SWEEPS IT' },
@@ -1303,7 +1303,7 @@
           for (const o of used) {
             const k0 = kRun([0, 0, 0, hz ? 0 : P(n, 'hz'), P(n, 'fmamt')]), b = bTake();
             if (hz) emit('KMOV', k0 + 3, hz.c);
-            emit('BVCO', b, pit.a, k0, o + 16 * fm.a + 256 * sy.a + 4096 * (o === 1 && pw ? pw.a : 0));
+            emit('BVCO', b, pit.a, k0, o + (P(n, 'steady') >= 0.5 ? 4 : 0) + 16 * fm.a + 256 * sy.a + 4096 * (o === 1 && pw ? pw.a : 0));
             out(o, { a: b });
           }
           done(pit, fm, sy, pw); continue;

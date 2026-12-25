@@ -14862,7 +14862,7 @@
    "id": "38f822569d",
    "text": "Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, STAGE 1 to STAGE 16, PULSE OUT. Knobs: STAGES, A1 to B16.",
    "at": [
-    "libraries/west200-control:273 @module about"
+    "libraries/west200-control:274 @module about"
    ]
   },
   {
@@ -15079,7 +15079,7 @@
    "id": "39adfb0bd8",
    "text": "PITCH). Each pulse at PULSE IN moves it on a stage (a 281 cycling, a pulser), RESET back to the first, STAGES how",
    "at": [
-    "libraries/west200-control:263 @module about"
+    "libraries/west200-control:264 @module about"
    ]
   },
   {
@@ -20634,7 +20634,7 @@
    "id": "4fe875dc10",
    "text": "many it goes round. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 5 (a gate while each",
    "at": [
-    "libraries/west200-control:264 @module about"
+    "libraries/west200-control:265 @module about"
    ]
   },
   {
@@ -25165,7 +25165,7 @@
    "id": "60a8d1ea80",
    "text": "plays), PULSE OUT. Knobs: STAGES, A1 to C5.",
    "at": [
-    "libraries/west200-control:265 @module about"
+    "libraries/west200-control:266 @module about"
    ]
   },
   {
@@ -26623,7 +26623,7 @@
    "id": "65b0cbe9cd",
    "text": "The 246 sequential voltage source: sixteen stages, two rows (A1 to B16), moved on by a pulse as the 245 is.",
    "at": [
-    "libraries/west200-control:272 @module about"
+    "libraries/west200-control:273 @module about"
    ]
   },
   {
@@ -28929,7 +28929,7 @@
    "id": "6e54fa4381",
    "text": "and the sum slewed (RISE and FALL seconds a unit). OUT the voltage, INV it turned over (1 less it).",
    "at": [
-    "libraries/west200-control:291 @module about"
+    "libraries/west200-control:292 @module about"
    ]
   },
   {
@@ -29880,7 +29880,7 @@
    "id": "718f2f7d9e",
    "text": "WEST 256 CV MIX",
    "at": [
-    "libraries/west200-control:326 @module"
+    "libraries/west200-control:327 @module"
    ]
   },
   {
@@ -33410,7 +33410,7 @@
    "id": "7f2e309703",
    "text": "Out: OUT. Knobs: LEVEL 1 to LEVEL 4, OFFSET.",
    "at": [
-    "libraries/west200-control:328 @module about"
+    "libraries/west200-control:329 @module about"
    ]
   },
   {
@@ -39735,7 +39735,7 @@
    "id": "95cb588944",
    "text": "The 208's sequential voltage source: five stages, two rows, moved on by a pulse (the 208's pulser).",
    "at": [
-    "libraries/west200-control:280 @module about"
+    "libraries/west200-control:281 @module about"
    ]
   },
   {
@@ -42614,7 +42614,7 @@
    "id": "a13562b598",
    "text": "WEST 257 PROCESS",
    "at": [
-    "libraries/west200-control:289 @module"
+    "libraries/west200-control:290 @module"
    ]
   },
   {
@@ -44089,7 +44089,7 @@
    "id": "a6a3e33d62",
    "text": "The 256 control voltage mixer: four voltages, a level each, and an OFFSET, added. Jacks in: IN 1 to IN 4.",
    "at": [
-    "libraries/west200-control:327 @module about"
+    "libraries/west200-control:328 @module about"
    ]
   },
   {
@@ -49297,7 +49297,7 @@
    "id": "ba50563354",
    "text": "The 245 sequential voltage source: five stages, three rows of a knob a stage (A1 to C5, 0 to 1, or octaves into a",
    "at": [
-    "libraries/west200-control:262 @module about"
+    "libraries/west200-control:263 @module about"
    ]
   },
   {
@@ -54397,7 +54397,7 @@
    "id": "cddfc89136",
    "text": "The 257 dual voltage processor: in each half two inputs scaled (a negative SCALE turns one over), an OFFSET added,",
    "at": [
-    "libraries/west200-control:290 @module about"
+    "libraries/west200-control:291 @module about"
    ]
   },
   {
@@ -54535,7 +54535,7 @@
    "id": "ce6d34247e",
    "text": "Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, STAGE 1 to STAGE 5, PULSE OUT. Knobs: STAGES, A1 to B5.",
    "at": [
-    "libraries/west200-control:281 @module about"
+    "libraries/west200-control:282 @module about"
    ]
   },
   {
@@ -55608,7 +55608,7 @@
    "id": "d21ace1e53",
    "text": "WEST 245 SEQ",
    "at": [
-    "libraries/west200-control:261 @module"
+    "libraries/west200-control:262 @module"
    ]
   },
   {
@@ -56162,7 +56162,7 @@
    "id": "d4401fbf83",
    "text": "WEST 208 SEQ",
    "at": [
-    "libraries/west200-control:279 @module"
+    "libraries/west200-control:280 @module"
    ]
   },
   {
@@ -62657,7 +62657,7 @@
    "id": "ebb1f7fb18",
    "text": "WEST 246 SEQ",
    "at": [
-    "libraries/west200-control:271 @module"
+    "libraries/west200-control:272 @module"
    ]
   },
   {
@@ -66666,7 +66666,7 @@
    "id": "fb8215c211",
    "text": "Jacks in: IN 1A, IN 1B, IN 2A, IN 2B. Out: OUT 1, INV 1, OUT 2, INV 2.",
    "at": [
-    "libraries/west200-control:292 @module about"
+    "libraries/west200-control:293 @module about"
    ]
   },
   {
@@ -66949,7 +66949,7 @@
    "id": "fc7ba6f84b",
    "text": "Knobs: SCALE 1A, SCALE 1B, OFFSET 1, RISE 1, FALL 1, and the same for 2.",
    "at": [
-    "libraries/west200-control:293 @module about"
+    "libraries/west200-control:294 @module about"
    ]
   },
   {

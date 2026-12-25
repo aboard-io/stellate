@@ -632,6 +632,7 @@ Table: Parameters of VCO
 | `hz` | 0 to 20000 | 110 | Sets the frequency, in hertz. |
 | `width` | 0.02 to 0.98 | 0.5 | Sets the width of the pulse. |
 | `fmamt` | 0 to 16 | 1 | Sets how strongly the **fm** input bends the frequency. |
+| `steady` | 0 to 1 | 0 | At 1 it starts each note at the beginning of its wave and never drifts, as a counter must. |
 
 > **Note:** The **sync** input starts the wave again each time its signal rises through 0.
 
