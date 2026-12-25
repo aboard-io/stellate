@@ -9,7 +9,7 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, L = window.S88L, W = window.S88World;
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'pitch' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const PURE5 = 1200 * Math.log2(3 / 2), PURE3 = 1200 * Math.log2(5 / 4), BEAT = 100, MIDDLE = 261.6256;
 const LETTERS = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
 /** what is going on. id: the shelf's thing, or '' and the row is what PATH stacks up (u: up a fifth, d: down a pure third) */
@@ -93,7 +93,9 @@ function render(again) {
   put('bars', len, () => M.song.sections.map((_, k) => O.set(['sections', k, 'bars'], len / 16)));
   flush(ops); if (again && going()) { C.exec('transport.stop'); go(); }
 }
-const flush = (/** @type {Op[]} */ ops) => { if (ops.length) Doc.dispatch(ops, { label: 'THE LESSON', history: false }); };
+const flush = (/** @type {Op[]} */ ops) => {
+  if (ops.length) A.roomDispatch(ops, { label: 'THE LESSON', history: false });
+};
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING');
 const go = () => { if (going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
 const strike = (/** @type {number} */ t, /** @type {number} */ n, ms = 500) => { try { if (M.start) M.start(); M.noteOn(T[t], n, 104); setTimeout(() => { try { M.noteOff(T[t], n); } catch (e) { /* no engine */ } }, ms); } catch (e) { /* no engine */ } };
@@ -145,8 +147,42 @@ A.pitchRoom = {
       held: heldNow(), pairs: pairs().map(p => Object.assign(p, { beat: beats(p.a, p.b, st.held === 'odd' ? 1902 : 1200) })), chords: st.chords, chord: st.chord, line: st.line, shift: st.shift, told: did.told, hearing: st.tell < 0 ? -1 : st.tell ^ did.order, taken: did.taken }; },
   at: place, beats,
   /** what you made, as a tuning with your tune in it */
-  made: () => { const r = row(), n = r.steps.length, name = String((A.room() || {}).title || 'Mine'), fits = (/** @type {number} */ d) => Math.max(1 - n, Math.min(2 * n + 1, d + 1)), own = st.line.length ? st.line.some(q => q.d.length > 1) ? st.line.map(q => q.d.map(fits)) : [st.line.map(q => fits(q.d[0] + st.shift))] : [[1, Math.min(n, 3), n + 1]];
-    return { id: 'tuning/mine/' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), thing: /** @type {any} */ ({ name: r.name || name, kind: 'tuning', place: 'Your own', region: 'New', who: 'You, in a lesson', steps: r.steps.map(c => Math.round(c * 1000) / 1000), period: r.period, names: r.names.slice(), phrases: own, use: '', sure: 'own', source: ['A lesson of the program'] }), play: true }; },
+  made: () => {
+    const r = row(), per = r.period || 1200, name = String((A.room() || {}).title || 'Mine');
+    const round3 = (/** @type {number} */ c) => Math.round(c * 1000) / 1000;
+    const raw = r.steps.map((c, i) => {
+      let v = round3(((c % per) + per) % per);
+      if (v >= per) v = 0;
+      return { c: v, name: r.names[i] || String(i + 1) };
+    }).sort((a, b) => a.c - b.c);
+    const clean = /** @type {{ c: number, name: string }[]} */ ([]);
+    for (const q of raw) if (!clean.length || q.c - clean[clean.length - 1].c > 0.001) clean.push(q);
+    if (!clean.length || clean[0].c > 0.001) clean.unshift({ c: 0, name: '1' });
+    else clean[0].c = 0;
+    const steps = clean.map(q => q.c), names = clean.map(q => q.name), n = steps.length, oldN = r.steps.length || 1;
+    const remap = (/** @type {number} */ d) => {
+      const oct = Math.floor(d / oldN), idx = ((d % oldN) + oldN) % oldN;
+      let c = round3(((r.steps[idx] % per) + per) % per); if (c >= per) c = 0;
+      let best = 0; steps.forEach((v, i) => { if (Math.abs(v - c) < Math.abs(steps[best] - c)) best = i; });
+      return oct * n + best;
+    };
+    const fits = (/** @type {number} */ d) => Math.max(1 - n, Math.min(2 * n + 1, d + 1));
+    const own = st.line.length
+      ? [st.line.map(q => ({
+          d: q.d.map(d => fits(remap(d + (q.d.length === 1 ? st.shift : 0)))),
+          l: Math.max(1, Math.min(64, Math.round(q.l || 2)))
+        }))]
+      : [[1, Math.min(n, 3), n + 1]];
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mine';
+    return {
+      id: 'tuning/mine/' + slug,
+      thing: /** @type {any} */ ({
+        name: r.name || name, kind: 'tuning', place: 'Your own', region: 'New', who: 'You, in a lesson',
+        steps, period: per, names, phrases: own, use: '', sure: 'own', source: ['A lesson of the program']
+      }),
+      play: true
+    };
+  },
 };
 
 const live = () => mine() && U.room.phase !== 'show', no = () => 'Open a pitch lesson first';
@@ -203,6 +239,10 @@ A.roomKinds.pitch = /** @type {any} */ ({
     did.was = k; did.met = false; did.order = Math.random() < 0.5 ? 1 : 0; if (l[k].tell) st.tell = did.order; U.room.track = T[0]; render(true);
   },
   begin() { Object.assign(did, { went: [], rang: [], chords: [], told: 0, wrong: 0, moved: 0, since: 0, taken: false, lit: [] }); },
+  keep() {
+    const was = JSON.stringify(st), w = Object.assign({}, wrote), len0 = len, ear = Object.assign({}, did);
+    return () => { st = JSON.parse(was); wrote = w; len = len0; Object.assign(did, ear, { moved: 0, since: 0 }); };
+  },
   loop() { go(); },
   met(/** @type {any} */ c) {
     if (!mine()) return undefined; if (c.taken) return did.taken;
@@ -212,7 +252,7 @@ A.roomKinds.pitch = /** @type {any} */ ({
   score(/** @type {any} */ c) { if (!mine()) return undefined; if (c.chose || c.home != null || c.shifted != null || c.taken) return null; return scoreOf(c); },
   async act(/** @type {any} */ x) {
     if (!mine() || x.do !== 'answer') return false; go();
-    const s = step(), c = s && s.check, was = JSON.stringify(st), ear = Object.assign({}, did), here = () => mine() && step() === s; if (!c) return true;
+    const s = step(), c = s && s.check, here = () => mine() && step() === s; if (!c) return true;
     const slide = async (/** @type {(v: number) => void} */ put, /** @type {number} */ a, /** @type {number} */ b) => { for (let i = 1; i <= 24 && here(); ++i) { put(a + (b - a) * i / 24); await wait(110); } await wait(2400); };
     if (c.near) { await slide(act.move, st.move || 0, (c.near[0] + c.near[1]) / 2); }
     else if (c.stopped) await slide(act.finger, st.string || 1, c.stopped[0] / c.stopped[1]);
@@ -225,7 +265,7 @@ A.roomKinds.pitch = /** @type {any} */ ({
     else if (c.shifted != null) { while (st.shift !== c.shifted && here()) { await wait(1000); act.shift(st.shift + Math.sign(c.shifted - st.shift)); } await wait(3600); }
     else if (c.rung) for (const k of c.rung) { act.chord(k); await wait(2300); }
     else if (c.told) for (const k of [0, 1, 0]) { U.room.said = s.tell[k].says; st.tell = k; render(true); await wait(2300); }
-    if (here()) { st = JSON.parse(was); Object.assign(did, ear, { moved: 0, since: 0 }); render(true); } return true; // (your own, as it was)
+    return true;
   },
 });
 })();

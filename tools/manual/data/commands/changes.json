@@ -1,133 +1,139 @@
 {
- "changes.select": {
-  "about": "Chooses a place in a chord lesson. Where the step asks for a chord by ear, this is the answer.",
-  "args": {
-   "i": "The place, counted from 0."
+ "about": "In chord lessons you can change a progression, move a single voice and play along.",
+ "intro": "Open a chord lesson such as `chords-one`. The first chord is at position 0.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "args": {
+  "at": "The position in steps. Leave it out to use the moment you play.",
+  "i": "The chord position, counting from zero. Leave it out to use the selection."
+ },
+ "commands": {
+  "changes.select": {
+   "about": "Selects a chord. In a listening exercise, choosing its position gives your answer.",
+   "needs": "an open chord lesson",
+   "args": {
+    "i": "The chord position, counting from zero."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.put": {
-  "about": "Puts a chord in a place of a chord lesson, and goes on to the next empty one.",
-  "args": {
-   "word": "The chord as a numeral, such as `\"IV\"` or `\"V7\"`.",
-   "i": "The place, counted from 0. Without it, the chosen place."
+  "changes.put": {
+   "about": "Puts a chord in the progression and selects the next empty place if there is one.",
+   "needs": "an open chord lesson",
+   "args": {
+    "word": "A Roman numeral such as IV or V7."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.move": {
-  "about": "Moves one note of a chord by some keys, or the whole chord.",
-  "args": {
-   "voice": "Which note of the chord, counted from 0. Without it, the whole chord moves.",
-   "by": "How far, up or down.",
-   "i": "The place, counted from 0. Without it, the chosen place.",
-   "scale": "True to move the whole chord by steps of the key's own notes."
+  "changes.move": {
+   "about": "Moves the chord or one note in it.",
+   "needs": "an open chord lesson",
+   "args": {
+    "voice": "The note to move, counting from zero. Omit it to move the chord.",
+    "by": "How far to move, up to 12 semitones in either direction. Negative numbers move down.",
+    "scale": "Set to true to move a whole chord in scale steps."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.grow": {
-  "about": "Adds a note on top of the open chord, four keys over the highest.",
-  "args": {
-   "off": "True to take the top note off."
+  "changes.grow": {
+   "about": "Adds a note four semitones above the top note of the selected chord. The chord can have three to five notes.",
+   "needs": "an open chord lesson",
+   "args": {
+    "off": "Set to true to remove the highest note instead."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.tap": {
-  "about": "Taps in time with the chords. The lesson measures how early or late the tap was.",
-  "args": {
-   "at": "The place of the tap in steps. Without it, the place that is heard now."
+  "changes.tap": {
+   "about": "Measures how early or late you tap as the chord arrives.",
+   "needs": "an open chord lesson",
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.note": {
-  "about": "Plays a note of the row over the chords.",
-  "args": {
-   "name": "The name of the note, such as `\"F#\"`.",
-   "at": "The place of the note in steps. Without it, the place that is heard now."
+  "changes.note": {
+   "about": "Plays a note against the progression.",
+   "needs": "an open chord lesson",
+   "args": {
+    "name": "The note name shown on a pad in this step."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.hit": {
-  "about": "Puts a stroke of the fingers in the bossa lesson, or takes it out.",
-  "args": {
-   "s": "The step in two bars, an even number from 0 to 30."
+  "changes.hit": {
+   "about": "Adds or removes a stroke in the bossa nova pattern.",
+   "needs": "an open chord lesson",
+   "args": {
+    "s": "The step, from 0 to 31."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.partial": {
-  "about": "Adds a partial of the low note, or takes it out.",
-  "args": {
-   "k": "The number of the partial, from 1 to 16."
+  "changes.partial": {
+   "about": "Adds or removes a partial of the low note. At least one partial must sound.",
+   "needs": "an open chord lesson",
+   "args": {
+    "k": "The partial number, from 1 to 16."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.version": {
-  "about": "Plays one of the ways a step offers to compare.",
-  "args": {
-   "i": "Which way, counted from 0."
+  "changes.version": {
+   "about": "Plays another version so you can compare the chords.",
+   "needs": "an open chord lesson",
+   "args": {
+    "i": "The version to hear, counting from zero."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.answer": {
-  "about": "Answers with the way that plays now.",
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.key": {
-  "about": "Moves all the chords to another home note.",
-  "args": {
-   "key": "The home note, such as `\"Bb\"`."
+  "changes.answer": {
+   "about": "Chooses the version you are listening to as your answer after you have heard another version.",
+   "needs": "an open chord lesson",
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
   },
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
- },
- "changes.keep": {
-  "about": "Finishes a chord lesson by keeping its chords for the song.",
-  "needs": "an open chord lesson",
-  "why": "It works only inside a chord lesson, which needs the screen.",
-  "see": [
-   "theory"
-  ]
+  "changes.key": {
+   "about": "Moves the progression to a new key.",
+   "needs": "an open chord lesson",
+   "args": {
+    "key": "The new home note, such as C, Bb or F#."
+   },
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "changes.keep": {
+   "about": "Marks the chords you made as ready to add to your song.",
+   "needs": "an open chord lesson",
+   "why": "It works only inside a chord lesson, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  }
  }
 }

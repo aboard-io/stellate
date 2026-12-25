@@ -9,7 +9,7 @@
 //   form    the band's sections as big blocks (INTRO VERSE CHORUS BRIDGE SOLO OUTRO): a tap puts one at the end of
 //           the song, PLAY plays the song in that order. The song grows a step at a time until it is whole
 const A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const noteOn = (/** @type {number} */ t, /** @type {number} */ n, v = 100) => { try { if (M.start) M.start(); M.noteOn(t, n, v); } catch (e) { /* no engine */ } };
 const noteOff = (/** @type {number} */ t, /** @type {number} */ n) => { try { M.noteOff(t, n); } catch (e) { /* no engine */ } };
 const step = () => /** @type {any} */ (A.roomStep());
@@ -25,9 +25,12 @@ A.roomMixControl = () => {
   const st = step(); if (!st || st.track == null) return null;
   const t = st.track | 0, what = String(st.control || 'level');
   const get = () => what === 'pan' ? pan(t) : what === 'send' ? send(t) : lv(t);
-  const set = (/** @type {number} */ v) => what === 'pan' ? C.exec('track.pan', { t, value: Math.round(Math.max(-100, Math.min(100, v))) })
-    : what === 'send' ? C.exec('track.send', { t, k: spaceSend(), value: Math.round(Math.max(0, Math.min(100, v))) })
-    : C.exec('track.level', { t, value: Math.round(Math.max(0, Math.min(100, v))) });
+  const set = (/** @type {number} */ v) => {
+    const value = Math.round(Math.max(what === 'pan' ? -100 : 0, Math.min(100, v)));
+    if (what === 'pan') return A.roomExec('track.pan', { t, value });
+    if (what === 'send') return A.roomExec('track.send', { t, k: spaceSend(), value });
+    return A.roomExec('track.level', { t, value });
+  };
   return { t, what, get, set, min: what === 'pan' ? -100 : 0, max: 100, levels: [0, 1, 2, 3].map(lv), pans: [0, 1, 2, 3].map(pan), names: [0, 1, 2, 3].map(i => String(A.band.ROLES[i])) }; // (by role: the lesson says drums, bass, keys, lead)
 };
 A.roomKinds.mix = {
@@ -48,12 +51,12 @@ A.roomKinds.mix = {
     return undefined;
   },
   async act(x) {
-    if (x.do === 'level') { C.exec('track.level', { t: x.t | 0, value: +x.value || 0 }); return true; }
-    if (x.do === 'pan') { C.exec('track.pan', { t: x.t | 0, value: +x.value || 0 }); return true; }
-    if (x.do === 'space') { C.exec('track.send', { t: x.t | 0, k: spaceSend(), value: +x.value || 0 }); return true; }
+    if (x.do === 'level') { A.roomExec('track.level', { t: x.t | 0, value: +x.value || 0 }); return true; }
+    if (x.do === 'pan') { A.roomExec('track.pan', { t: x.t | 0, value: +x.value || 0 }); return true; }
+    if (x.do === 'space') { A.roomExec('track.send', { t: x.t | 0, k: spaceSend(), value: +x.value || 0 }); return true; }
     if (x.do === 'glide') { // (the control moved slowly to a value, heard as it goes)
       const st = step(), k = A.roomMixControl(); if (!k) return true;
-      if (!A.playing()) C.exec('room.play');
+      if (!A.playing()) A.roomExec('room.play');
       const from = k.get(), to = +x.value || 0;
       for (let i = 1; i <= 12; ++i) { k.set(from + (to - from) * i / 12); await wait(160); }
       U.room.said = st && st.said ? String(st.said) : U.room.said; return true;
@@ -90,6 +93,7 @@ const numIndex = (/** @type {string} */ n) => NUMS.indexOf(n);
 A.roomKinds.chords = {
   async open(room) { A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'SONGWRITER'), 1)), null, { label: 'CHORDS' }); U.room.track = 2; },
   step() { Object.assign(ch, { slots: [-1, -1, -1, -1], k: U.room.step }); },
+  keep() { const mine = ch.slots.slice(), k0 = ch.k; return () => { ch.busy = false; ch.slots = mine; ch.k = k0; }; },
   loop() { if (!ch.busy) playChords(Infinity); }, // (round and round: the places as they are)
   close() { ch.busy = false; },
   met(c) {
@@ -169,6 +173,7 @@ const ruleMet = (/** @type {any} */ r, /** @type {string[]} */ o) => {
 };
 A.roomKinds.form = {
   async open(room) { base = byRole(await A.bandMake(String(room.sound || 'RETRO-SOUL'), 1)); order = []; A.setSong(JSON.stringify(base), null, { label: 'THE FORM' }); },
+  keep() { const mine = order.slice(); return () => { order = mine; }; },
   met(c) { return c.form ? /** @type {any[]} */ (c.form).every(r => ruleMet(r, order)) : undefined; },
   score(c) { return !c.form ? undefined : c.form.length > 1 ? A.roomCount(/** @type {any[]} */ (c.form).filter(r => ruleMet(r, order)).length, c.form.length, 'RULES KEPT') : null; }, // (one rule: STILL TO DO says it)
   loop() { if (order.length && !A.playing()) playForm(); }, // (your song, in your order, round)
@@ -233,13 +238,24 @@ A.roomCube = () => {
     walk: walkLen(), swept: cb.hi - cb.lo, lfo: lfoOf(), bent: Math.round(Math.abs(lfoAt() - cb.lfo)) };
 };
 /** the keys' LFO 1 made to be heard: a shape that is a place, a slow quarter-note sync, a route to the filter's cutoff */
-const lfoReady = () => { const L = lfoOf(); if (!L) return;
-  if (!C.can('lfo.pos', { k: 0 })) C.exec('lfo.shape', { k: 0, value: 0 });
-  if (C.can('lfo.sync', { k: 0, value: 9 }) && (L.div | 0) === 0) C.exec('lfo.sync', { k: 0, value: 9 });
-  if (C.can('mod.wire', { src: 'LFO 1', dst: 'CUTOFF', amt: 45 })) C.exec('mod.wire', { src: 'LFO 1', dst: 'CUTOFF', amt: 45 }); };
+const lfoReady = () => {
+  const L = lfoOf();
+  if (!L) return;
+  const sync = { k: 0, value: 9 };
+  const route = { src: 'LFO 1', dst: 'CUTOFF', amt: 45 };
+  if (!C.can('lfo.pos', { k: 0 })) A.roomExec('lfo.shape', { k: 0, value: 0 });
+  if (C.can('lfo.sync', sync) && (L.div | 0) === 0) A.roomExec('lfo.sync', sync);
+  if (C.can('mod.wire', route)) A.roomExec('mod.wire', route);
+};
 const glide = async (/** @type {string} */ key, /** @type {number} */ to, ms = 1600) => {
-  const op = keysOp(); if (!op) return; const from = +(/** @type {any} */ (op))[key] || 0;
-  for (let i = 1; i <= 16; ++i) { C.exec('op.value', { k: 0, key, value: Math.round(from + (to - from) * i / 16) }, { merge: 'room.glide.' + key }); await wait(ms / 16); }
+  const op = keysOp();
+  if (!op) return;
+  const from = +(/** @type {any} */ (op))[key] || 0;
+  for (let i = 1; i <= 16; ++i) {
+    const value = Math.round(from + (to - from) * i / 16);
+    A.roomExec('op.value', { k: 0, key, value }, { merge: 'room.glide.' + key });
+    await wait(ms / 16);
+  }
 };
 A.roomKinds.cube = {
   async open(room) {
@@ -282,21 +298,50 @@ A.roomKinds.cube = {
   },
   async act(x) {
     if (x.do !== 'cube') return false;
-    if (!A.playing()) C.exec('room.play');
+    if (!A.playing()) A.roomExec('room.play');
     const w = String(x.what);
-    if (w === 'glide') { U.room.said = 'The point goes from corner to corner: listen to the wave change.'; await glide('pos', 127); await glide('posY', 127); await glide('pos', 0); }
-    else if (w === 'wander') { U.room.said = 'WANDER draws a path round the point: it walks it with every note.'; C.exec('cube.wander', { k: 0 }); await wait(4000); }
-    else if (w === 'wrap') { U.room.said = 'X becomes a circle: past the last wave it comes round to the first.'; C.exec('op.value', { k: 0, key: 'wrapX', value: 1 }); await glide('pos', 127, 2400); }
-    else if (w === 'step') { U.room.said = 'STEP: the nearest wave alone. The sweep comes in steps, not a blend.'; C.exec('op.value', { k: 0, key: 'rule', value: 1 }); await glide('pos', 127, 2400); }
-    else if (w === 'lfo') { U.room.said = 'LFO 1 goes from sine through every shape: listen to the wobble change.'; lfoReady();
-      for (let i = 1; i <= 16; ++i) { C.exec('lfo.pos', { k: 0, value: Math.round(127 * i / 16) }, { merge: 'room.glide.lfo' }); await wait(240); } }
-    else if (w === 'walk') { U.room.said = 'R, then L, then a fifth up: each chord keeps notes of the one before.';
-      for (const mv of ['R', 'L', 'UP']) { const pr = M.song.progs[0]; C.exec('chord.walk', { p: 0, i: pr.chords.length - 1, move: mv }); U.chords.sel = M.song.progs[0].chords.length - 1; await wait(1200); } }
-    else if (w === 'sweep') { U.room.said = 'The density goes up a hit at a time: the hits it had stay.';
-      for (let i = 0; i < 5; ++i) { if (C.can('rhythm.density', { d: 1 })) C.exec('rhythm.density', { d: 1 }); await wait(700); } }
-    else if (w === 'ticks') { U.room.said = 'The chip sets the point a tick at a time: a jump, no glide.';
-      if (C.can('chip.add', {})) C.exec('chip.add');
-      C.exec('chip.set', { mac: 5, v: [0, 127, 42, 85], loop: 0 }); C.exec('chip.set', { mac: 6, v: [0, 0, 127, 127], loop: 0 }); await wait(4000); }
+    if (w === 'glide') {
+      U.room.said = 'The point goes from corner to corner: listen to the wave change.';
+      await glide('pos', 127);
+      await glide('posY', 127);
+      await glide('pos', 0);
+    } else if (w === 'wander') {
+      U.room.said = 'WANDER draws a path round the point: it walks it with every note.';
+      A.roomExec('cube.wander', { k: 0 });
+      await wait(4000);
+    } else if (w === 'wrap') {
+      U.room.said = 'X becomes a circle: past the last wave it comes round to the first.';
+      A.roomExec('op.value', { k: 0, key: 'wrapX', value: 1 });
+      await glide('pos', 127, 2400);
+    } else if (w === 'step') {
+      U.room.said = 'STEP: the nearest wave alone. The sweep comes in steps, not a blend.';
+      A.roomExec('op.value', { k: 0, key: 'rule', value: 1 });
+      await glide('pos', 127, 2400);
+    } else if (w === 'lfo') {
+      U.room.said = 'LFO 1 goes from sine through every shape: listen to the wobble change.';
+      lfoReady();
+      for (let i = 1; i <= 16; ++i) {
+        A.roomExec('lfo.pos', { k: 0, value: Math.round(127 * i / 16) }, { merge: 'room.glide.lfo' });
+        await wait(240);
+      }
+    } else if (w === 'walk') { U.room.said = 'R, then L, then a fifth up: each chord keeps notes of the one before.';
+      for (const mv of ['R', 'L', 'UP']) {
+        const pr = M.song.progs[0];
+        A.roomExec('chord.walk', { p: 0, i: pr.chords.length - 1, move: mv });
+        U.chords.sel = M.song.progs[0].chords.length - 1;
+        await wait(1200);
+      }
+    } else if (w === 'sweep') { U.room.said = 'The density goes up a hit at a time: the hits it had stay.';
+      for (let i = 0; i < 5; ++i) {
+        if (C.can('rhythm.density', { d: 1 })) A.roomExec('rhythm.density', { d: 1 });
+        await wait(700);
+      }
+    } else if (w === 'ticks') { U.room.said = 'The chip sets the point a tick at a time: a jump, no glide.';
+      if (C.can('chip.add', {})) A.roomExec('chip.add');
+      A.roomExec('chip.set', { mac: 5, v: [0, 127, 42, 85], loop: 0 });
+      A.roomExec('chip.set', { mac: 6, v: [0, 0, 127, 127], loop: 0 });
+      await wait(4000);
+    }
     return true;
   },
 };

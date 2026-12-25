@@ -28,6 +28,26 @@ const changed = (why, ops = [], recorded = ops) => {
   for (const f of Doc.listeners) f(why, ops, recorded);
 };
 
+// A temporary song gets its own undo branches. Detach the entries so even a
+// merge cannot change them, and listeners still recognise the recorded ops.
+// A checkpoint is already valid. Restore it before notifying any listeners.
+Doc.checkpoint = () => {
+  Doc.sync();
+  const song = O.clone(M.song);
+  const undo = history.splice(0), redo = future.splice(0);
+  return () => {
+    M.song = song;
+    shadow = O.clone(song);
+    // Switching songs releases controls and seals the last gesture.
+    // Let those listeners finish on the temporary history.
+    try { changed('engine', [O.set([], song)], []); }
+    finally {
+      history.splice(0, history.length, ...undo);
+      future.splice(0, future.length, ...redo);
+    }
+  };
+};
+
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
   let s = S.migrate(song);
@@ -48,6 +68,7 @@ Doc.ensure = () => { if (!shadow && M.song) { M.song = S.migrate(M.song); shadow
 // consecutive dispatches with the same key are one undo step, a drag)}. Returns true when applied.
 Doc.dispatch = (ops, o = {}) => {
   if (!ops || !ops.length) return false;
+  if (o.source !== 'engine' && Doc.refuseEdit?.()) return false;
   Doc.ensure(); if (!quiet) Doc.sync();
   let d = M.song;
   for (const op of ops) {
@@ -138,8 +159,26 @@ Doc.cancelRun = (from, redo) => {
   future.splice(0,future.length,...redo);
   changed('undo',inv,ops);
 };
-Doc.undo = () => { Doc.sync(); const e = history.pop(); if (!e) return null; replay(e.inv); future.push(e); changed('undo', e.inv, e.ops); return e.label; };
-Doc.redo = () => { Doc.sync(); const e = future.pop(); if (!e) return null; replay(e.ops); history.push(e); changed('redo', e.ops); return e.label; };
+Doc.undo = () => {
+  if (Doc.refuseEdit?.()) return null;
+  Doc.sync();
+  const e = history.pop();
+  if (!e) return null;
+  replay(e.inv);
+  future.push(e);
+  changed('undo', e.inv, e.ops);
+  return e.label;
+};
+Doc.redo = () => {
+  if (Doc.refuseEdit?.()) return null;
+  Doc.sync();
+  const e = future.pop();
+  if (!e) return null;
+  replay(e.ops);
+  history.push(e);
+  changed('redo', e.ops);
+  return e.label;
+};
 Doc.canUndo = () => history.length > 0;
 Doc.canRedo = () => future.length > 0;
 Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; };

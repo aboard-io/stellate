@@ -8548,6 +8548,7 @@ theory-region-west-asia = West Asia
 theory-region-south-asia = South Asia
 theory-region-southeast-asia = Southeast Asia
 theory-region-east-asia = East Asia
+theory-region-central-and-north-asia = Central and North Asia
 theory-region-europe = Europe
 theory-region-caribbean = The Caribbean
 theory-region-north-america = North America
@@ -8987,6 +8988,9 @@ notice-account = { $hits ->
   [one] begins
  *[other] begin
 } up to { $early } before.
+theory-koto = A Japanese koto stands in for a Korean gayageum.
+theory-model = The sound you hear is an approximation made with the { $sound } preset.
+lesson-demonstrating = You can edit, undo or redo when the demonstration ends.
 `,
 `tree-1-16-dot = 1/16 dot
 tree-1-16-t = 1/16 t

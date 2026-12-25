@@ -10,7 +10,8 @@
 'use strict';
 const M = window.S88, A = window.S88App, C = window.S88C, U = window.S88State.U, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, L = window.S88L, W = window.S88World, X = window.S88Changes;
 const step = () => /** @type {any} */ (A.roomStep()), mine = () => { const r = A.room(); return !!r && r.surface === 'changes' && !!U.room.id; };
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms)), copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
+const copy = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const TAP = 7, PARTS = ['CHORDS', 'BASS', 'TUNE'];
 /** @typedef {{ word: string, notes?: number[], len: number }} Place */
 const blank = () => ({ key: 'C', manner: 'held', bpm: 100, shape: false, tune: '', places: /** @type {Place[]} */ ([]), hits: /** @type {number[]} */ ([]), partials: /** @type {number[]} */ ([]), exact: false, full: false, hide: false, sel: -1 });
@@ -20,7 +21,9 @@ const did = { found: /** @type {number[]} */ ([]), wrong: 0, landed: 0, last: ''
 let was = -1, first = '', count = 0, lag = 0, raw = /** @type {number[]} */ ([]), t0 = [0, 1, 2], drum = -1, size = 0;
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING'); // (asked to play counts: the engine says so a moment later)
 const go = () => { if (going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
-const write = (/** @type {Op[]} */ ops) => { if (ops.length) Doc.dispatch(ops, { label: 'CHORDS', history: false }); };
+const write = (/** @type {Op[]} */ ops) => {
+  if (ops.length) A.roomDispatch(ops, { label: 'CHORDS', history: false });
+};
 const band = () => Object.assign({ chords: 'Upright piano, model', bass: 'Upright bass, model', tune: 'Vibraphone, model' }, A.room() && A.room().band);
 
 // ---- the music: an example of the shelf, made from the places. (The bass comes first: a new song's first track plays one note at a time)
@@ -155,15 +158,20 @@ A.roomKinds.changes = /** @type {any} */ ({
     const k = U.room.step, l = A.room().lesson, whole = (/** @type {any} */ s) => s.set && (s.set.chords || s.set.partials); U.room.busy++; let again = !size;
     try { if (k !== was + 1 && k !== was || k === 0) { let f = k; while (f > 0 && !whole(l[f])) --f; for (let i = f; i < k; ++i) { set(l[i].set); done((l[i].check || {}).changes); } again = true; }
       if (k !== was || k === 0) { set(l[k].set); if (whole(l[k])) again = true; else { st.hide = false; st.tune = l[k].set && l[k].set.tune || ''; } if (st.sel < 0 || !l[k].set || !l[k].set.open) st.sel = l[k].set && l[k].set.open ? l[k].set.open - 1 : l[k].choose || l[k].slide ? Math.max(0, st.places.findIndex((p, i) => ((l[k].check.changes || {}).are || [])[i] && ((l[k].check.changes || {}).are || [])[i] !== p.word)) : -1; }
+      if (l[k].versions) { version(0); did.heard = [0]; }
       play(again); } finally { U.room.busy--; }
     was = k; U.room.track = t0[0]; first = same();
   },
-  begin() { Object.assign(did, { found: [], wrong: 0, landed: 0, last: '', pads: [], taps: [], version: did.version, answer: -1, kept: false, said: '', hint: -1 }); if (step() && step().versions) { version(0); did.heard = [0]; play(); } },
+  begin() { Object.assign(did, { found: [], wrong: 0, landed: 0, last: '', pads: [], taps: [], version: did.version, answer: -1, kept: false, said: '', hint: -1 }); },
+  keep() {
+    const saved = snap(), len0 = size;
+    return () => { back(saved); size = len0; did.hint = -1; };
+  },
   loop() { go(); },
   met(/** @type {any} */ c) { const q = c.changes; if (!q) return undefined; if (q.kept) return did.kept; if (q.answer) return did.answer === q.answer - 1; if (q.key) return st.key === q.key; const r = scoreOf(q); return !!r && r.ok; },
   score(/** @type {any} */ c) { return c.changes ? scoreOf(c.changes) : undefined; },
   async act(/** @type {any} */ x) {
-    if (!mine() || x.do !== 'changes') return false; go(); const q = check(), keep = snap(), bar = 15000 / (M.song.bpm || 120) * total(), loop = (max = 7000) => wait(Math.min(max, Math.max(2200, bar)));
+    if (!mine() || x.do !== 'changes') return false; go(); const q = check(), bar = 15000 / (M.song.bpm || 120) * total(), loop = (max = 7000) => wait(Math.min(max, Math.max(2200, bar)));
     if (q.are) { for (let i = 0; i < q.are.length; ++i) { const p = st.places[i]; if (!q.are[i] || p.word === q.are[i]) continue; st.sel = i; await wait(350); done({ are: st.places.map((_, j) => j === i ? q.are[i] : st.places[j].word) }); play(); await wait(350); } play(true); await loop(9000); }
     else if (q.tones) { const want = reach(q.tones), p = st.places[q.tones.at - 1], l = p.notes = p.notes || X.voices(p.word, st.key); await wait(700); while (l.length < want.length) { l.push(Math.max(...l) + 4); play(); await wait(900); } for (let v = 0; v < l.length; ++v) while (l[v] !== want[v]) { l[v] += Math.sign(want[v] - l[v]); play(); await wait(800); } await loop(); }
     else if (q.found) { play(true); const end = Date.now() + Math.min(20000, bar * 1.1); while (Date.now() < end && mine()) { const i = placeAt(time()); did.hint = q.found.includes(i + 1) ? i : -1; await wait(40); } did.hint = -1; }
@@ -173,7 +181,7 @@ A.roomKinds.changes = /** @type {any} */ ({
     else if (q.answer) { for (let i = 0; i < step().versions.length; ++i) { version(i); play(true); go(); await loop(6500); } version(q.answer - 1); play(true); go(); await loop(4000); }
     else if (q.hits || q.partials) { const k = q.hits ? 'hits' : 'partials'; for (const n of new Set([...st[k], ...q[k]])) { const on = q[k].includes(n); if (on === st[k].includes(n)) continue; st[k] = on ? st[k].concat(n).sort((a, b) => a - b) : st[k].filter(y => y !== n); play(); await wait(700); } await loop(5000); }
     else if (q.key) { await wait(500); done(q); play(true); go(); await loop(); }
-    back(keep); play(!!(q.key || q.answer || q.are)); go(); return true;
+    return true;
   },
 });
 })();

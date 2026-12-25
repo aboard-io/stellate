@@ -250,7 +250,7 @@ Host.go = (/** @type {string} */ k, /** @type {any[]} */ ...rest) => { const r =
 //   ["playing", k]      deck k is playing            ["one", tol]     B's bar within TOL beats of A's (dropped on the one)
 //   ["beat", tol]       both playing, beats within TOL of each other   ["tempo", tol]   tempos within TOL BPM
 //   ["low", k, lo, hi]  deck k's LOW between LO and HI                 ["xf", beats]    the crossfader gone to B, taking BEATS or more
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const T = { pending: false, dirty: false, records: ['', ''] };
 const rstep = () => /** @type {any} */ (A.roomStep && A.roomStep());
 /** one act of a step's setting out, or of a room's start @param {any} x */

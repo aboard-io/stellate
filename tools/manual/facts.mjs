@@ -52,6 +52,8 @@ export const COMMAND_PAGES = [
   ['lesson', 'Lesson commands', ['course', 'tutorial', 'beat', 'voices']],
   ['tune', 'Pitch lesson commands', ['tune']],
   ['line', 'Melody lesson commands', ['line']],
+  ['changes', 'Chord lesson commands', ['changes']],
+  ['colour', 'Form and colour lesson commands', ['colour']],
   ['chance', 'Commands for rules and chance', ['chance']],
   ['hear', 'Sound lesson commands', ['hear']],
   ['lesson-words', 'Word and sign commands', ['verse', 'signs']],

@@ -319,7 +319,7 @@ A.roomTape = () => {
 };
 
 // ---- SHOW ME: the step done once, slowly, by the room
-const wait = (/** @type {number} */ ms) => new Promise(res => setTimeout(res, ms));
+const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const say = (/** @type {string} */ t) => { U.room.said = t; };
 const glide = async (/** @type {(v: number) => void} */ set, /** @type {number} */ from, /** @type {number} */ to, n = 16, ms = 90) => { for (let i = 1; i <= n; ++i) { set(from + (to - from) * i / n); await wait(ms); } };
 const shows = /** @type {Record<string, () => Promise<void>>} */ ({

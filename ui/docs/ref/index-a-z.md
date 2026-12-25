@@ -263,6 +263,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chord](../song-format.md#chord), The song format
 - [CHORD](ref-mangles.md#chord), Mangles
 - [Chord and progression commands](cmd-chord.md)
+- [Chord lesson commands](cmd-changes.md)
 - [Chord qualities](../spl-notation.md#chord-qualities), Notation in strings
 - [Chord qualities](ref-chords.md)
 - [Chord sequence](../song-format.md#chord-sequence), The song format
@@ -500,6 +501,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [FOR X IN XS, OR FOR X IN XS AS I](../spl-errors.md#for-x-in-xs-or-for-x-in-xs-as-i), Error messages
 - [Fork](../studios.md#fork), Studios and rooms
 - [Form](../theory.md#form), Music of the world
+- [Form and colour lesson commands](cmd-colour.md)
 - [FORMANT](ref-inserts.md#formant), Insert effects
 - [FORMANT](ref-operators.md#formant), Operators
 - [FORMAT WANTS A STRING AND A MAP](../spl-errors.md#format-wants-a-string-and-a-map), Error messages
