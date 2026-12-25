@@ -943,6 +943,7 @@ window.S88App.splFiles = {
     "ping-pong",
     "pitch-ring",
     "plucked-string",
+    "pump",
     "ring-mod",
     "smoother",
     "sponsor-duck",
@@ -2771,6 +2772,7 @@ window.S88App.splPaths = {
   "effects/key-swell": "effects/dynamics/key-swell",
   "effects/look-comp": "effects/dynamics/look-comp",
   "effects/noise-gate": "effects/dynamics/noise-gate",
+  "effects/pump": "effects/dynamics/pump",
   "effects/smoother": "effects/dynamics/smoother",
   "effects/sponsor-duck": "effects/dynamics/sponsor-duck",
   "effects/transient": "effects/dynamics/transient",
@@ -3302,6 +3304,12 @@ window.S88App.splMetadata = {
     "insert": "NOISE GATE",
     "icon": "fx:NOISE GATE",
     "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade."
+  },
+  "effects/pump": {
+    "title": "Pump",
+    "factory": "24",
+    "icon": "fx:PUMP",
+    "about": "Drag the dip down, then make it longer. Turn on Only the lows to keep the top of the sound still."
   },
   "effects/smoother": {
     "title": "Smoother",

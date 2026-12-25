@@ -11,7 +11,8 @@
   const OPEN_KW = new Set(['if', 'repeat', 'for', 'while', 'def', 'dsp', 'effect', 'oversample', 'test']);
   // what an effect says of itself, in words and numbers side by side (control TRIM "Trim" linear -12 0): no sums in them,
   // so a minus there is a number's own
-  const FACE_LINES = new Set(['control', 'mark', 'scope', 'signal', 'meter', 'picture', 'handle', 'faceplate', 'about']);
+  const FACE_LINES = new Set(['control', 'mark', 'scope', 'signal', 'meter', 'picture', 'handle', 'faceplate', 'about',
+    'family', 'main', 'group', 'live', 'listen', 'preset', 'input', 'beside', 'switch']);
   const MID_KW = new Set(['else', 'elif']);
   const BIN_OPS = new Set(['+', '*', '/', '%', '==', '!=', '<', '<=', '>', '>=', '??', '|', '=>', '->']);
   const UNARY_PREV = new Set([',', ':', '=', '(', '[', '{', '?', '|', '..', '..=', '=>', '==', '!=', '<', '<=', '>', '>=', '+', '-', '*', '/', '%', '??', '...']);

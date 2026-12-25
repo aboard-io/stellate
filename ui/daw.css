@@ -298,3 +298,4 @@ body.pl { background: var(--pl-ground) }
   .sungbar { grid-template-columns: 1fr 1fr; gap: 2px 18px } .sungbar > :first-child { grid-column: 1 / -1 }
 }
 @media (pointer: coarse) { .sung-set .pl-sl { height: 44px; margin-block: -8px } .sung-set .pl-sl i { top: 20px } .sung-set .pl-sl u { top: 11px; width: 22px; height: 22px } }
+.g-two { display: flex; flex-direction: column; gap: 8px; height: 100% } .g-two > .g-add { flex: 1; min-height: 52px }

@@ -1,0 +1,133 @@
+/* The face and the strip of a built-in effect (ui/kit/fx-face.js), and the shapes on them (ui/kit/fx-shapes.js).
+   The picture takes the family's color, --f. A control keeps the color of its job. The strip carries the track's. */
+.ff, .fst { --f: #59626a }
+.fam-dynamics { --f: #a26c00 } .fam-eq { --f: #3a63cc } .fam-drive { --f: #c02a45 } .fam-echo { --f: #0f8193 } .fam-space { --f: #7d4cc2 }
+.fam-movement { --f: #22875a } .fam-stereo { --f: #59626a } .fam-pitch { --f: #bd3783 } .fam-grains { --f: #22875a } .fam-measure { --f: #59626a }
+.ff[hidden], .ff [hidden], .fst [hidden] { display: none !important }
+
+/* ---- the face, over the page */
+.ff {
+  position: fixed; z-index: 40; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); display: flex; flex-direction: column;
+  background: var(--pl-face); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(24,30,34,.08), 0 26px 80px rgba(24,30,34,.38);
+}
+.ff[data-more] { width: min(1180px, calc(100vw - 32px)) }
+.ff.inline { position: relative; left: auto; bottom: auto; transform: none; width: 100%; max-height: none; box-shadow: none; z-index: auto }
+.ff.inline > .ff-head > :is(.ff-icon, h2) { display: none } .ff.inline .ff-head { padding-inline-start: 8px } .picbox:empty { display: none }
+.ff.inline .ff-main > .ff-set { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 4px } .ff.inline .ff-c { min-width: 80px } .ff.inline .ff-seg button { padding: 0 9px }
+.ff.inline[data-more] .ff-body { flex-direction: column } .ff.inline .ff-more { flex: none; border: 0 } .ff.inline .ff-pic { flex: none; height: 250px }
+.ff-head { flex: none; display: flex; align-items: center; gap: 6px; padding: 10px 12px 8px 18px; min-height: 58px }
+.ff-head h2 { margin: 0 6px 0 4px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap }
+.ff-icon { color: var(--f); --accent: var(--f); flex: none }
+.ff-gap { flex: 1 }
+.pl .ff-preset { font-weight: 500 !important; color: var(--pl-soft); min-width: 0; overflow: hidden }
+.ff-preset > span:first-child { overflow: hidden; text-overflow: ellipsis }
+.pl .ff-listen[aria-pressed=true] { background: var(--f); color: #fff }
+.pl .ff-close { padding: 0 !important }
+.pl .ff-on { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border-radius: var(--pl-r); font-weight: 600 }
+.pl .ff-on:hover { background: rgba(28,30,33,.08) }
+.ff-on i { width: 11px; height: 11px; border-radius: 50%; background: #c3c8c8; box-shadow: var(--pl-sunk) }
+.ff-on[aria-pressed=true] i { background: #2fbf71; box-shadow: 0 0 0 3px rgba(47,191,113,.2) }
+.ff-on span { min-width: 24px; text-align: start }
+.ff-body { display: flex; min-height: 0; overflow: auto }
+.ff-main { flex: 1 1 auto; min-width: 0; padding: 0 22px 18px; display: flex; flex-direction: column }
+.ff-pic { flex: 1 0 clamp(210px, 38vh, 330px) }
+.ff-say { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin: 8px 0 14px; min-height: 22px; color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.ff-word { flex: none; font-weight: 700; color: var(--pl-ink) }
+.ff-word[data-w=live] { color: #1a7a47 }
+.ff-word[data-w=live]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: #2fbf71 }
+.ff-warn { margin: -6px 0 14px; font-weight: 600; color: #8a3c00 }
+.ff[data-off] :is(.ff-pic, .ff-say), .fst[data-off] .fst-pic { opacity: .38; filter: grayscale(1) }
+
+/* ---- a control: what is turned, its name, what moves it */
+.ff-set { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 18px }
+.ff-main > .ff-set { justify-content: space-between }
+.ff-c { display: flex; flex-direction: column; align-items: center; min-width: 92px }
+.ff-hold { display: grid; place-items: center; min-height: 78px }
+.ff-main > .ff-set .ff-hold { min-height: 102px }
+.ff-hold .pl-knob { width: auto !important } .ff-hold .pl-knob > b { display: none }
+.ff-hold .pl-pick { height: 40px; min-width: 104px; max-width: 160px }
+.pl .ff-name { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap }
+.ff-name > span:last-child { color: #8a9094 } .pl .ff-name:hover { background: rgba(28,30,33,.07) }
+.ff-by { min-height: 18px; display: flex; gap: 4px; margin-top: 4px }
+.pl .ff-by button { position: relative; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 18px; color: #fff; background: var(--pl-ink); white-space: nowrap }
+.pl .ff-by button::after { content: ""; position: absolute; inset: -13px 0 }
+.ff-reach { fill: none; stroke: var(--pl-ink); stroke-width: 3; stroke-linecap: round }
+.ff-seg { display: inline-flex; padding: 3px; border-radius: 12px; background: #e6e9e9 }
+.pl .ff-seg button { min-height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 600; white-space: nowrap; color: var(--pl-soft) }
+.pl .ff-seg button:is([aria-checked=true], [aria-pressed=true]) { background: #fff; color: var(--pl-ink); box-shadow: 0 1px 3px rgba(24,30,34,.22) }
+
+/* ---- more, in its groups: beside the picture where there is room, under it where there is not */
+.ff-more { display: none; flex: 0 0 324px; padding: 0 20px 18px 22px; border-inline-start: 1px solid var(--pl-line) }
+.ff[data-more] .ff-more { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px 0 }
+.ff-more section:has(.ff-set > :nth-child(3), .ff-seg) { flex: 0 0 100% }
+.ff-more h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700 }
+.ff-more .ff-set { justify-content: flex-start; gap: 4px 2px }
+.ff-more .ff-c { min-width: 90px; padding: 0 1px } .ff-more .ff-hold { min-height: 66px } .ff-more .pick { align-items: flex-start }
+
+/* ---- words that come up */
+.ff-bubble { position: absolute; z-index: 3; transform: translateX(-50%); padding: 5px 12px 6px; border-radius: 10px; background: var(--pl-ink); color: #fff; font-size: 17px; font-weight: 700; line-height: 1.2; text-align: center; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; box-shadow: 0 6px 18px rgba(24,30,34,.3) }
+.ff-bubble small { display: block; font-size: 12px; font-weight: 500; opacity: .75 }
+.ff-tip { margin: 6px 11px 8px; max-width: 280px; color: var(--pl-soft); font-size: 13px }
+.ff-type { display: grid; gap: 6px; padding: 8px 10px; font-weight: 600 } .ff-type small { font-weight: 500; color: var(--pl-soft) } .ff-type [aria-invalid] { box-shadow: 0 0 0 2px var(--pl-hot) }
+.ff-mover { display: grid; gap: 8px; padding: 8px 11px; min-width: 250px } .ff-mover label { display: flex; justify-content: space-between; color: var(--pl-soft) }
+
+/* ---- the shapes */
+.fs { position: relative; width: 100%; height: 100%; min-height: 0 }
+.fs-art, .fs-art svg { position: absolute; inset: 0; pointer-events: none }
+.fs path { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.fs .fs-grid { stroke: #dfe3e3; stroke-width: 1; stroke-dasharray: 2 4 }
+.fs .fs-floor { stroke: #c6cccc; stroke-width: 1 }
+.fs .fs-in { stroke: #a2a9ad; stroke-width: 2 }
+.fs .fs-came { fill: #cdd3d5; stroke: none }
+.fs .fs-does { fill: var(--f); fill-opacity: .14; stroke: none }
+.fs .fs-does.strong { fill-opacity: .5 }
+.fs .fs-out { stroke: var(--f); stroke-width: 3 } .fs .fs-out.thin { stroke-width: 2 }
+.fs .fs-rule { stroke: var(--f); stroke-width: 1.5; stroke-opacity: .4 }
+.fs .fs-beat, .fs .fs-limit { stroke: var(--pl-ink); stroke-width: 1.5; stroke-dasharray: 5 5 } .fs .fs-beat { stroke-opacity: .55 }
+.fs .fs-hit { stroke: #7d868b; stroke-width: 3 }
+.fs .fs-reach { fill: var(--pl-ink); fill-opacity: .13; stroke: none }
+.fs .fs-ball { fill: var(--f); stroke: #fff; stroke-width: 2 }
+.fs text { font: 500 12px "Avenir Next", system-ui, sans-serif; fill: var(--pl-soft); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--pl-card, #fcfcfa); stroke-width: 4px; stroke-linejoin: round }
+.fs-grip { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; border-radius: 50%; touch-action: none; cursor: grab }
+.fs-grip i { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 5px solid var(--f); box-shadow: 0 2px 7px rgba(24,30,34,.35); transition: transform .12s }
+.fs-grip:hover i, .fs-grip:active i { transform: scale(1.18) } .fs-grip:active { cursor: grabbing }
+.pl .fs-grip:focus-visible { outline-offset: -6px }
+.fs-small .fs-out { stroke-width: 2.5 }
+
+/* ---- the strip */
+.fst { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px 10px 14px; border-radius: 14px; background: var(--pl-face); box-shadow: inset 4px 0 0 var(--track); overflow: hidden }
+.fst-top { display: flex; align-items: center; gap: 2px; min-height: 36px }
+.pl .fst-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 36px; text-align: start; font-size: 15px; border-radius: 8px }
+.fst-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .fst-x { padding: 0 !important; color: var(--pl-soft) }
+.ff-listening { padding: 2px 8px; border-radius: 7px; background: var(--f); color: #fff; font-size: 12px; font-weight: 700 }
+.pl .ff-on.small { padding: 0 8px }
+.pl .fst-pic { cursor: pointer; position: relative; flex: 1 1 60px; min-height: 40px; width: 100%; padding: 0; border-radius: 8px }
+.fst-main { display: grid; grid-template-columns: auto minmax(50px, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; font-weight: 600 }
+.fst-main .pl-sl { min-width: 0 } .fst-main output { min-width: 40px; text-align: end }
+
+/* ---- a phone, or a page enlarged: laid out again, never shrunk */
+@media (max-width: 720px) {
+  .ff:not(.inline), .ff[data-more]:not(.inline) { left: 0; bottom: 0; transform: none; width: 100vw; max-height: 100dvh; border-radius: 18px 18px 0 0 }
+  .ff-head { flex-wrap: wrap; padding: 8px 8px 4px 16px; gap: 0 2px } .ff-gap { flex: 1 1 0 }
+  .ff-head h2 { font-size: 18px }
+  .ff-preset { order: 8; flex: 0 1 auto; margin-inline-start: -12px; padding-inline-start: 12px !important } .ff-ab { order: 9 } .ff-listen { order: 10; margin-inline-start: auto } .ff-wider { order: 11 }
+  .ff-head::after { content: ""; order: 7; flex: 0 0 100% }
+  .ff-body { flex-direction: column }
+  .ff-main { flex: none; padding: 0 16px 10px }
+  .ff-pic { flex: none; height: 236px } .ff-pic:has(.fs-loudness) { height: 400px }
+  .ff-set, .ff-main > .ff-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; align-items: end }
+  .ff-main > .ff-set .ff-hold, .ff-hold { min-height: 0 } .ff-c.pick .ff-hold { min-height: 48px }
+  .ff-more { flex: none; border: 0; border-top: 1px solid var(--pl-line); padding: 14px 16px 24px }
+  .ff[data-more] .ff-more { gap: 18px 0 } .ff-more section { flex: 0 0 100% !important }
+  .pl .ff :is(.pl-b, .ff-on), .pl .ff .ff-seg button, .pl .ff .ff-name, .pl .ff .pl-pick { min-height: 44px }
+  .ff-by { min-height: 22px }
+}
+.ff:focus { outline: none !important }
+@media (pointer: coarse) {
+  .pl .ff :is(.pl-b, .ff-on, .ff-name, .pl-pick), .pl .ff .ff-seg button, .pl .fst :is(.pl-b, .ff-on, .fst-name) { min-height: 44px; min-width: 44px }
+  .fst-main .pl-sl { height: 44px } .fst-main .pl-sl i { top: 20px } .fst-main .pl-sl u { top: 14px }
+}
+@media (prefers-contrast: more) { .fs .fs-grid { stroke: #8c9395 } .ff-name > span:last-child { color: var(--pl-ink) } }

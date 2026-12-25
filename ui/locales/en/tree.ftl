@@ -4002,6 +4002,9 @@ tree-make-cube = Make cube
 # Picture
 tree-make-independent = Make independent
 
+# Track > Effect
+tree-make-room-for-a-sound = Make room for a sound
+
 # Picture > Paint
 tree-make-safe = Make safe
 

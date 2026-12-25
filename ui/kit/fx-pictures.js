@@ -27,6 +27,7 @@ function snapped(u) {
 /** what the settings alone say, without asking the engine: null if they do not */
 function known(u) {
   if (u.type === 'AUTO-TALENT') { const key = keyOf(u); if (!kept.has(key)) kept.set(key, snapped(u)); return kept.get(key); }
+  if (u.view) return null;
   const d = start && start[u.type], t = d && !u.send && (M().INSERT_TYPES || []).find(q => q.name === u.type);
   if (!t || (u.mode | 0) || (u.mix != null && u.mix < 100 && d.kind !== 'decay') || (u.steps != null && u.steps !== 0xffff) || (u.bpm !== 120 && !ALIKE.includes(d.kind))) return null;
   return t.params.every((q, i) => Number(u.p[i]) === q.def) ? d : null;
@@ -37,7 +38,7 @@ function known(u) {
 /** @type {Map<string, any>} what is waited for: the unit */ const want = new Map();
 /** @type {Set<any>} the pictures on the page */ const views = new Set();
 let worker = null, busy = null, idle = 0, nextId = 1, lost = false;
-const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), u.send ? [u.sync ? 1 : 0, u.div] : 0, u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
+const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), u.send ? [u.sync ? 1 : 0, u.div] : 0, u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
 function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
@@ -199,11 +200,16 @@ const span = w => Math.max(1e-4, w.max - w.min);
 const placeX = t => { if (!t.on) return clamp((t.x.v - t.x.min) / span(t.x), 0, 1); const { q, axis: a } = t.on, v = q.at(t.x.v); return clamp(a.log ? Math.log(v / a.lo) / Math.log(a.hi / a.lo) : (v - a.lo) / (a.hi - a.lo), 0, 1); };
 const valueX = (t, f) => { if (!t.on) return t.x.min + f * span(t.x); const { q, axis: a } = t.on, v = a.log ? a.lo * Math.pow(a.hi / a.lo, f) : a.lo + f * (a.hi - a.lo); return clamp(q.exp ? 100 * Math.log(v / q.a) / Math.log(q.b / q.a) : 100 * (v - q.a) / (q.b - q.a), 0, 100); };
 
+/** how many beats one round of a dip takes: by the note its EVERY stands on */
+function turnOf(prog, p, s) {
+  const Q = root.S88FxShapes, sheet = Q && root.S88Effect && root.S88Effect.sheet(prog);
+  return sheet ? Q.dip(sheet, p || [], Number(s.bpm) || 120).beats : 1;
+}
 /** the effect as it is in the song now, and the two ways of its handle */
 function read(o) {
   const s = o.song(), x = o.get(), m = M(), type = String((x && x.type) || 'OFF'); if (!x || type === 'OFF') return null;
   const u = { type, mode: x.mode | 0, mix: o.send || x.mix == null ? 100 : Number(x.mix), bpm: Number(s.bpm) || 120, key: s.key || 0, scale: s.scale || 'MAJOR' };
-  if (type === 'USER') { const prog = (s.micro || [])[x.prog == null ? -1 : x.prog]; if (!prog) return null; u.micro = prog; const t = String(prog.spl || ''), k = /^\s*picture\s+(\w+)/m.exec(t); u.picture = k ? k[1] : null; u.handles = [...t.matchAll(/^\s*handle\s+(\w+)\s+(\w+)/gm)].map(q => q[1] + ' ' + q[2]).join(' '); }
+  if (type === 'USER') { const prog = (s.micro || [])[x.prog == null ? -1 : x.prog]; if (!prog) return null; u.micro = prog; const t = String(prog.spl || ''), k = /^\s*picture\s+(\w+)/m.exec(t); u.picture = k ? { dip: 'cycle', loudness: 'level' }[k[1]] || k[1] : null; if (k && k[1] === 'dip') u.turn = turnOf(prog, x.p, s); u.handles = [...t.matchAll(/^\s*handle\s+(\w+)\s+(\w+)/gm)].map(q => q[1] + ' ' + q[2]).join(' '); }
   const defs = o.send ? (m.FX_PARAM_DEFS || {})[type] || ((m.FX_PARAMS || {})[type] || []).map(l => ({ id: String(l).toLowerCase().replace(/[^a-z]/g, ''), label: l, min: 0, max: 100, def: 50 })) : root.S88D.insertParams(x, s);
   u.p = Array.isArray(x.p) ? x.p.map(Number) : [50, 50, 50, 50]; while (u.p.length < Math.max(4, defs.length)) u.p.push(defs[u.p.length] ? defs[u.p.length].def ?? 50 : 50);
   if (o.send) { u.send = true; u.sync = !!x.sync; u.div = x.div == null ? 3 : Math.round(x.div); } if (x.steps != null) u.steps = x.steps; if (x.fir) u.fir = x.fir; if (x.ir) u.ir = x.ir;
@@ -274,5 +280,14 @@ function view(o) {
   return el;
 }
 
-root.S88FxPictures = { view, draw, ready, kindOf, snapped };
+/** another's picture, drawn by them (ui/kit/fx-shapes.js): show() is called as often as these are. see(u) is what the
+ *  test of a unit gave, or null and it is on its way. o: { el, show(), end() } */
+function track(o) {
+  const me = { el: o.el, key: '', seen: false, show: o.show, end() { views.delete(me); o.end(); } };
+  views.add(me);
+  if (!looking) looking = root.setTimeout(look, 0);
+  return { see(u) { me.key = keyOf(u); const d = dataFor(u, me.key); return d && d.kind === u.view ? d : null; }, close: () => me.end() };
+}
+
+root.S88FxPictures = { track, view, draw, ready, kindOf, snapped };
 })(typeof window !== 'undefined' ? window : globalThis);

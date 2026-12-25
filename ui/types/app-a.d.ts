@@ -670,6 +670,8 @@ interface S88AppApi {
   groups(): Group[];
   trackListen(s: Song, tr: Track): {silent:boolean; label:string; reason:string};
   /** an insert the KEY is for: a COMPRESSOR or NOISE GATE's (keyed), or a VOCODER's */
+  /** whether an SPL program can listen to one drum of a kit */
+  programHearsPads: boolean;
   hasKey(it: { type: string } | null | undefined): boolean;
   insList(s: Song, a: InsWhere): Insert[];
   /** the first empty place in a list of inserts: an OFF, else past the last */

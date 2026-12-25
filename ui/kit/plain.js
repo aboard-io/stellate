@@ -107,7 +107,8 @@ function menu(at, items, o = {}) {
     const all = [...box.querySelectorAll('button')], d = { ArrowDown: 1, ArrowUp: -1 }[ev.key];
     if (d) { ev.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); }
   };
-  setTimeout(() => document.addEventListener('pointerdown', away, true)); box.addEventListener('keydown', key);
+  // (closed again before this runs, it must not listen: it would shut every menu after it)
+  setTimeout(() => { if (box.isConnected) document.addEventListener('pointerdown', away, true); }); box.addEventListener('keydown', key);
   shut = () => { shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); };
   const first = box.querySelector('input, [aria-checked=true], button'); if (first) first.focus({ preventScroll: false });
   return box;

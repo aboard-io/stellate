@@ -868,9 +868,17 @@ Table: The lines that describe the front
 | `control KNOB "LABEL" SCALE LOW HIGH "UNIT" "TIP"` | A label of 1 to 16 characters, a scale, a unit of at most 5 characters and a tip of at most 140. |
 | `switch KNOB "LABEL" "TIP"` | The knob as a switch, which is on from 50. |
 | `mark KNOB 50 "TEXT"` | A word of at most 8 characters, shown when the knob is at that place. |
+| `family KIND` | The kind of effect, which gives the picture its colour: `dynamics`, `eq`, `drive`, `echo`, `space`, `movement`, `stereo`, `pitch`, `grains` or `measure`. |
+| `main KNOB` | The knob that the small box shows, and the largest one on the face. |
 | `group "TEXT"` | A heading over the controls that follow it. |
+| `group "TEXT" KNOB KNOB` | The knobs that wait under **More**, with a heading over them. |
+| `preset "TEXT" { KNOB: VALUE }` | A starting point. A value is a number from 0 to 100, a mark, or a text in the unit of the knob, such as `"5ms"`. |
+| `input B optional "TEXT"` | The name of the menu that chooses what the effect listens to. |
+| `listen KNOB` | A switch that plays only what the effect does. |
+| `live KIND KIND` | What the picture asks the engine for while the song plays: `gain`, `level`, `spectrum` or `hits`. |
+| `beside KIND` | A second picture beside the main one. |
 | `meter level` | A level meter beside the power button. |
-| `picture KIND` | A drawing of what the effect does: `taps`, `response`, `transfer`, `cycle` or `field`. |
+| `picture KIND` | A drawing of what the effect does: `taps`, `response`, `transfer`, `cycle`, `field`, `dip` or `loudness`. |
 | `handle KNOB ROLE` | A knob that you drag in the picture. The role is `across`, `up`, `shade` or `width`. |
 | `cube KNOB RULE KNOB RULE KNOB RULE` | Three knobs as a cube. The rule says how each is spaced: `step`, `oct`, `db`, `time`, `decay`, `slope` or `lin`. |
 | `signal hit 8 beats from beat 1` | The test sound: `hit` for a burst or `buzz` for a steady tone. The beats, 1 to 16, and the first beat can be left out. |

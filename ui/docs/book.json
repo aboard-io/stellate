@@ -7,7 +7,7 @@
    {"title": "The Window", "chapters": ["studio-window", "making-changes", "timeline", "tracks"]},
    {"title": "Notes", "chapters": ["notes", "rhythm", "score", "scores", "mangles", "tunings"]},
    {"title": "Recording and Playing", "chapters": ["recording", "sung-notes", "midi", "live"]},
-   {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "aging"]},
+   {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "pump", "aging"]},
    {"title": "Pictures", "chapters": ["pictures", "video"]},
    {"title": "Finishing", "chapters": ["exporting"]}
   ]},

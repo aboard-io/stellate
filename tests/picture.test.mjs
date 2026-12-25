@@ -35,13 +35,13 @@ const withLines = (src, lines) => src.replace('  line echoL = 2', lines + '\n  l
 // each mistake, said plainly at its line (the line's own text given)
 const fails = [
   ['  picture taps\n  picture cycle\n  handle TIME across', 'Choose one picture.', 'picture cycle'],
-  ['  picture radar\n  handle TIME across', 'Use picture taps, picture response, picture transfer, picture cycle or picture field.', 'picture radar'],
+  ['  picture radar\n  handle TIME across', 'Use picture taps, response, transfer, cycle, field, dip or loudness.', 'picture radar'],
   ['  picture taps\n  handle TIME sideways', 'Use handle KNOB across, up, shade or width.', 'handle TIME sideways'],
   ['  picture taps\n  handle TIME', 'Use handle KNOB across, up, shade or width.', 'handle TIME'],
   ['  picture taps\n  handle SPEED across', 'Declare knob SPEED first.', 'handle SPEED across'],
   ['  picture taps\n  handle TIME across\n  handle MIX across', 'Give each role one handle. across is taken.', 'handle MIX across'],
   ['  picture taps\n  handle TIME across\n  handle TIME up', 'Give TIME one handle.', 'handle TIME up'],
-  ['  handle TIME across', 'Add a picture line for the handles: picture taps, response, transfer, cycle or field.', 'handle TIME across'],
+  ['  handle TIME across', 'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip or loudness.', 'handle TIME across'],
   ['  picture taps', 'Add one to three handle lines, like handle TIME across.', 'picture taps'],
 ];
 for (const [lines, want, text] of fails) {
@@ -209,7 +209,9 @@ const read = name => E.from(splRead('effects', name));
     const src = splRead('effects', name);
     if (!/^\s*(picture|handle)\s/m.test(src)) continue;
     let r; try { r = E.from(src); } catch (e) { check(false, name + ': its picture lines read: line ' + e.line + ': ' + e.message); continue; }
-    const pic = r.face.picture, defs = Array.from(r.prog.defaults).slice(0, r.knobs.length), base = E.probe(r, defs, pic.kind);
+    // (drawn from the settings and the sound as it plays: nothing to probe, ui/kit/fx-dip.js. The one beside it may be)
+    const pic = E.DRAWN.includes(r.face.picture.kind) ? r.face.beside : r.face.picture; if (!pic || E.DRAWN.includes(pic.kind)) continue;
+    const defs = Array.from(r.prog.defaults).slice(0, r.knobs.length), base = E.probe(r, defs, pic.kind);
     if (!(vec(base).every(Number.isFinite) && there(base))) { check(false, name + ': a ' + pic.kind + ' picture at its defaults'); continue; }
     for (const h of pic.handles) {
       // (two settings at least of four away from the default: a crush finer than the picture's 65 points, or a choice

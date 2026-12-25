@@ -33,6 +33,7 @@ Table: Commands on this page
 | [`insert.key`](#insert-key) | Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down. |
 | [`insert.keyHp`](#insert-keyhp) | Takes the low sounds out of the control sound of an insert, so that bass does not set it off. |
 | [`insert.lay`](#insert-lay) | Moves the first three settings of an insert along a path that the song keeps. |
+| [`insert.makeRoom`](#insert-makeroom) | Dip this track (t) whenever another track (key) hits: a Pump, set to listen to it. A drum track is heard by its lowest sounds, or by one drum (keyPad). |
 | [`insert.mix`](#insert-mix) | Sets how much of the effect you hear against the sound that came in. |
 | [`insert.mode`](#insert-mode) | Chooses the mode of an insert that has several, such as low pass or high pass for a FILTER. |
 | [`insert.move`](#insert-move) | Moves an insert to another place or another track. |
@@ -426,6 +427,24 @@ song.tracks[2].patterns[0].lanes length: was 0, now 3
 ```
 
 See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md#prog-keep), [Cubes](../cubes.md).
+
+## insert.makeRoom
+
+```text
+insert.makeRoom [t=WHOLE] key=WHOLE [keyPad=WHOLE]
+```
+
+Dip this track (t) whenever another track (key) hits: a Pump, set to listen to it. A drum track is heard by its lowest sounds, or by one drum (keyPad).
+
+Table: Arguments of insert.makeRoom
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. |
+| `key` | whole number | Yes |  |  |  |
+| `keyPad` | whole number | No |  |  |  |
+
+See also: [`insert.keyHp`](cmd-insert.md#insert-keyhp), [`insert.lay`](cmd-insert.md#insert-lay), [`insert.mix`](cmd-insert.md#insert-mix), [`insert.mode`](cmd-insert.md#insert-mode).
 
 ## insert.mix
 

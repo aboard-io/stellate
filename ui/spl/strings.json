@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5465,
+ "count": 5468,
  "strings": [
   {
    "id": "001698d357",
@@ -15085,6 +15085,14 @@
    ]
   },
   {
+   "id": "5fafad56f7",
+   "text": "Drag the dip down, then make it longer. Turn on Only the lows to keep the top of the sound still.",
+   "at": [
+    "effects/pump:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5fd5d7bd9b",
    "text": "West Cabinet Arcs",
    "at": [
@@ -22788,6 +22796,13 @@
    "text": "Drive it from the chip",
    "at": [
     "studios/cubes:42 cubestep(goal)"
+   ]
+  },
+  {
+   "id": "906b8b85b5",
+   "text": "Dip the sound on every beat, or when another track hits.",
+   "at": [
+    "effects/pump:6 about"
    ]
   },
   {
@@ -36942,6 +36957,14 @@
    "at": [
     "presets/drones:59 map:about"
    ]
+  },
+  {
+   "id": "e8bd820147",
+   "text": "Pump",
+   "at": [
+    "effects/pump:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e8c3f366d5",

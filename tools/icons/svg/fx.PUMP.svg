@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:PUMP</title>
+  <path d="M7 2.500v3M7 21.500v-1"/>
+  <path d="M2.5 6c2.500 0 2.500 13 4.500 13 5 0 5-13 14.500-13" style="stroke:var(--accent,#888)"/>
+</svg>

@@ -274,7 +274,7 @@ function rewriteLineExpr(code, stats, kws) {
   const body = code.slice(lead.length);
   if (!body) return code;
   // Never rewrite def/dsp/export signatures or command lines (`a.b k=v`)
-  if (/^(?:export\s+)?(?:def|dsp|effect|use|knob|line|state|about|control|switch|mark|cube|picture|handle|scope|signal|faceplate|group|meter|automation|lookahead)\b/.test(body)) {
+  if (/^(?:export\s+)?(?:def|dsp|effect|use|knob|line|state|about|control|switch|mark|cube|picture|handle|scope|signal|faceplate|group|meter|automation|lookahead|family|main|live|listen|preset|input|beside)\b/.test(body)) {
     return code;
   }
   let c = rewriteCall(body, stats, kws);

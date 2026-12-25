@@ -648,6 +648,13 @@
   // a picture's kinds and its handles' roles (docs/PICTURES.md)
   /** @type {PictureKind[]} */ const PICTURES = ['taps', 'response', 'transfer', 'cycle', 'field'];
   /** @type {PictureRole[]} */ const ROLES = ['across', 'up', 'shade', 'width'];
+  // the kinds a face draws from the sound as it plays, or from the settings: nothing is probed for these
+  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness'];
+  // the jobs of the built-in effects (docs/PLUGIN-STANDARD.md, 5): a picture takes its family's color
+  const FAMILIES = ['dynamics', 'eq', 'drive', 'echo', 'space', 'movement', 'stereo', 'pitch', 'grains', 'measure'];
+  // what the engine can be asked to measure while a face is on the screen (M.watch)
+  const LIVE = ['gain', 'level', 'spectrum', 'hits'];
+  const PRESETS = 24, OUT = 6; // (settings on the face itself; More holds the rest)
   // what a body reads: the chunk's (K4 SR, K5 BPM, K7 POS) and the sample's
   const READS = /** @type {Record<string, number>} */ ({ sr: 4, bpm: 5, pos: 7 });
   const IO = ['left', 'right'];
@@ -761,6 +768,7 @@
     let group = '';
     /** @type {PictureHandle[]} */ const pictured = []; // (handles written before the picture line)
     let pictureLine = 0, handleLine = 0;
+    /** @type {{line:number, names:string[], put:(k:number[])=>void}[]} */ const named = []; // (lines that name knobs: read when all are known)
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
@@ -820,13 +828,14 @@
       }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
-      if (/^(faceplate|meter|control|switch|group|signal|scope|mark|cube|picture|handle)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
+      if (/^(faceplate|meter|control|switch|group|signal|scope|mark|cube|picture|beside|handle|family|main|live|listen|preset|input)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
         const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
         const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|choice|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
         if (title && !face.title) face.title = title[1];
+        else if (faceLine(t, l.line, face, named)) { /* (what the standard asks of a face) */ }
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
         else if (/^signal\b/i.test(t)) {
           if (face.signal) throw bad(l.line,'Choose one preview signal.');
@@ -861,9 +870,16 @@
           // the still, measured face (docs/PICTURES.md): what the effect does, its handles on it
           const kind=/^picture\s+(\w+)$/i.exec(t)?.[1]?.toLowerCase();
           if (face.picture) throw bad(l.line,'Choose one picture.');
-          if (!kind || !PICTURES.includes(/** @type {PictureKind} */ (kind))) throw bad(l.line,'Use picture taps, picture response, picture transfer, picture cycle or picture field.');
+          if (!kind || !PICTURES.concat(DRAWN).includes(/** @type {PictureKind} */ (kind))) throw bad(l.line,'Use picture taps, response, transfer, cycle, field, dip or loudness.');
           face.picture={kind:/** @type {PictureKind} */ (kind),handles:pictured.splice(0)};
           pictureLine=l.line;
+        }
+        else if (/^beside\b/i.test(t)) { // (a second, smaller picture: the handles after it are its own)
+          const kind=/** @type {PictureKind} */ (/^beside\s+(\w+)$/i.exec(t)?.[1]?.toLowerCase());
+          if (!face.picture?.handles.length) throw bad(l.line,'Write the picture and its handles first, then beside.');
+          if (face.beside) throw bad(l.line,'One picture stands beside the first.');
+          if (!PICTURES.concat(DRAWN).includes(kind) || kind===face.picture.kind) throw bad(l.line,'Use beside with another kind of picture, like beside transfer.');
+          face.beside={kind,handles:[]};
         }
         else if (/^handle\b/i.test(t)) {
           const hand=/^handle\s+(\w+)\s+(\w+)$/i.exec(t), role=hand?.[2]?.toLowerCase();
@@ -872,7 +888,7 @@
           if (k<0) throw bad(l.line,'Declare knob '+hand[1]+' first.');
           if (!assigned.has(k)) throw bad(l.line,'Declare a control for '+hand[1]+' before its handle.');
           if (control.scale==='switch') throw bad(l.line,'A handle moves a number. Use a control for '+hand[1]+', not a switch.');
-          const list=face.picture ? face.picture.handles : pictured;
+          const list=face.beside ? face.beside.handles : face.picture ? face.picture.handles : pictured;
           if (list.some(q=>q.role===role)) throw bad(l.line,'Give each role one handle. '+role+' is taken.');
           if (list.some(q=>q.k===k)) throw bad(l.line,'Give '+hand[1]+' one handle.');
           if (list.length>=3) throw bad(l.line,'Use one to three handles.');
@@ -939,7 +955,12 @@
       if (t) started = true;
       body.push(l.text);
     }
-    if (handleLine && !face.picture) throw bad(handleLine,'Add a picture line for the handles: picture taps, response, transfer, cycle or field.');
+    for (const n of named) n.put(n.names.map(name=>{
+      const k=knobs.indexOf(name);
+      if (k<0) throw bad(n.line,'Declare knob '+name+' first.');
+      return k;
+    }));
+    if (handleLine && !face.picture) throw bad(handleLine,'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip or loudness.');
     if (face.picture && !face.picture.handles.length) throw bad(pictureLine,'Add one to three handle lines, like handle '+(knobs[0]||'KNOB')+' across.');
     let look;
     if (ahead) {
@@ -1027,6 +1048,120 @@
     // (the lines as parsed, for the drawing of the path: spl-path.js)
     const tree = { body: r.prog || [], defs: allDefs, at: lines.map(l=>l.line), fast: Object.fromEntries(fast) };
     return { tree, parts, owns: lowered.size>0 || copied, ssaStats, face, sourceLines, registers, knobLines, knobUses, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
+  }
+
+  /** What a face says of itself beside its controls (docs/PLUGIN-STANDARD.md, 2): its family, the main setting, the named
+   * groups behind More, what is measured while it plays, what Listen turns on, what it hears, and its presets. True when
+   * the line was one of these @param {string} t @param {number} line @param {EffectFace} face
+   * @param {{line:number, names:string[], put:(k:number[])=>void}[]} named */
+  function faceLine(t, line, face, named) {
+    const [word, ...rest] = t.split(/\s+/), w = word.toLowerCase();
+    const one = (/** @type {'main'|'listen'} */ key, /** @type {string} */ say) => {
+      if (rest.length !== 1) throw bad(line, say);
+      if (face[key] != null) throw bad(line, 'Choose one ' + key + ' setting.');
+      face[key] = -1;
+      named.push({ line, names: rest, put: ([k]) => { face[key] = k; } });
+      return true;
+    };
+    if (w === 'family') {
+      const kind = rest.length === 1 ? rest[0].toLowerCase() : '';
+      if (!FAMILIES.includes(kind)) throw bad(line, 'Use one family: ' + FAMILIES.join(', ') + '.');
+      if (face.family) throw bad(line, 'Choose one family.');
+      face.family = kind;
+      return true;
+    }
+    if (w === 'main') return one('main', 'Name the one setting that matters most, like main DEPTH.');
+    if (w === 'listen') return one('listen', 'Name the switch that plays only what the effect does, like listen SOLO.');
+    if (w === 'live') {
+      const kinds = rest.map(x => x.toLowerCase());
+      if (!kinds.length || kinds.some((x, i) => !LIVE.includes(x) || kinds.indexOf(x) !== i) || face.live)
+        throw bad(line, 'Use live once, with gain, level, spectrum or hits.');
+      face.live = kinds;
+      return true;
+    }
+    if (w === 'input') {
+      const m = /^input\s+B(\s+optional)?(?:\s+"([^"]{1,16})")?$/i.exec(t);
+      if (!m || face.input) throw bad(line, 'Use input B "Hears" once. Add optional after B if it works without one.');
+      face.input = { label: m[2] || '', optional: !!m[1] };
+      return true;
+    }
+    if (w === 'group') { // (group "Name" alone heads the controls under it; with knobs it is a group behind More)
+      const m = /^group\s+"([^"]{1,16})"((?:\s+\w+)+)$/i.exec(t);
+      if (!m) return false;
+      const groups = face.groups ??= [], label = m[1].trim();
+      if (!label || groups.some(g => g.label === label)) throw bad(line, 'Give each group its own name.');
+      const g = { label, knobs: /** @type {number[]} */ ([]) };
+      groups.push(g);
+      named.push({ line, names: m[2].trim().split(/\s+/), put: ks => {
+        for (const k of ks) {
+          if (groups.some(o => o.knobs.includes(k))) throw bad(line, 'Put each setting in one group.');
+          g.knobs.push(k);
+        }
+      } });
+      return true;
+    }
+    if (w === 'preset') {
+      const m = /^preset\s+"([^"]{1,28})"\s*\{([^}]*)\}$/i.exec(t), presets = face.presets ??= [];
+      if (!m || !m[1].trim()) throw bad(line, 'Use preset "Name" { DEPTH: 70, LENGTH: "55%" }.');
+      if (presets.some(q => q.name === m[1])) throw bad(line, 'Give each preset its own name.');
+      if (presets.length >= PRESETS) throw bad(line, PRESETS + ' presets at most.');
+      const pairs = [...m[2].matchAll(/\s*(\w+)\s*:\s*(?:"([^"]*)"|(-?[\d.]+))\s*(?:,|$)/g)];
+      if (pairs.map(q => q[0]).join('').trim() !== m[2].trim()) throw bad(line, 'Write a preset as { DEPTH: 70, LENGTH: "55%" }.');
+      const preset = { name: m[1], values: /** @type {Record<number,number>} */ ({}) };
+      presets.push(preset);
+      named.push({ line, names: pairs.map(q => q[1]), put: ks => ks.forEach((k, i) => {
+        const [, name, words, number] = pairs[i], c = face.controls[k];
+        const given = words == null ? { value: Number(number) } : markValue(c, words) ?? window.S88Spl.knobValue(c, words);
+        if (preset.values[k] != null) throw bad(line, name + ' is there twice.');
+        if (given.error || !(Number(given.value) >= 0 && Number(given.value) <= 100)) throw bad(line, name + ': ' + (given.error || 'Use a number from 0 to 100.'));
+        preset.values[k] = Math.round(Number(given.value));
+      }) });
+      return true;
+    }
+    return false;
+  }
+  /** a choice by the word on it: "1/8" @param {FaceControl} c @param {string} words */
+  const markValue = (c, words) => {
+    const at = Object.keys(c.marks || {}).find(k => c.marks?.[+k] === words);
+    return at == null ? null : { value: Number(at), error: undefined };
+  };
+
+  // ---- the one list of settings (docs/PLUGIN-STANDARD.md, 3). The face, the strip, the commands, the routes, the
+  // automation and the manual read this; none guesses from a label. Read once from a program's own text.
+  /** @type {Map<string, EffectSheet|null>} */ const sheets = new Map();
+  /** @param {{spl?:string, knobs?:string[], defaults?:number[], about?:string, name?:string}|null|undefined} prog */
+  function sheet(prog) {
+    const text = prog?.spl;
+    if (!text) return null;
+    const kept = sheets.get(text);
+    if (kept !== undefined) return kept;
+    /** @type {EffectSheet|null} */ let made = null;
+    try { made = sheetOf(from(text)); } catch { /* (its own text does not read: it has no face of its own) */ }
+    if (sheets.size > 200) sheets.clear();
+    sheets.set(text, made);
+    return made;
+  }
+  /** @param {S88EffectRead} read @returns {EffectSheet} */
+  function sheetOf(read) {
+    const { face, knobs, prog } = read, handles = face.picture?.handles || [];
+    const main = face.main ?? handles[0]?.k ?? 0, order = knobs.map((_, k) => k).filter(k => k !== face.listen);
+    const placed = (/** @type {number} */ k) => face.groups?.find(g => g.knobs.includes(k))?.label;
+    // out: what is in no group, the main one first. With no groups written, the ones on the picture and then in order
+    let out = order.filter(k => !placed(k));
+    if (!face.groups) out.sort((a, b) => Number(handles.some(h => h.k === b)) - Number(handles.some(h => h.k === a)) || a - b);
+    out = [main, ...out.filter(k => k !== main)].slice(0, OUT);
+    /** @type {{label:string, knobs:number[]}[]} */ const groups = [];
+    for (const k of order) if (!out.includes(k)) {
+      const label = placed(k) || face.controls[k].group || '', g = groups.find(q => q.label === label);
+      if (g) g.knobs.push(k); else groups.push({ label, knobs: [k] });
+    }
+    groups.sort((a, b) => at(a) - at(b));
+    function at(/** @type {{label:string}} */ g) { const i = (face.groups || []).findIndex(q => q.label === g.label); return i < 0 ? 99 : i; }
+    const params = knobs.map((id, k) => ({ id, k, ...face.controls[k], def: prog.defaults?.[k] ?? 50, out: out.includes(k),
+      group: out.includes(k) ? '' : groups.find(g => g.knobs.includes(k))?.label || '' }));
+    return { name: face.title || read.name, about: read.about, family: face.family || '', main, out, groups, params,
+      picture: face.picture || null, beside: face.beside || null, live: face.live || [], listen: face.listen ?? null,
+      input: face.input || null, presets: face.presets || [] };
   }
 
   /**
@@ -2898,7 +3033,7 @@ end`);
     const alone = quiet(0.01), after = quiet(1);
     return alone > 1e-9 && after < alone * Math.pow(10, -3 / 20); // (3 dB quieter, or more)
   }
-  /** @type {Record<PictureKind, number>} */ const SR_OF = { taps: 8000, response: 32000, transfer: 16000, cycle: 4000, field: 8000 };
+  /** @type {Partial<Record<PictureKind, number>>} */ const SR_OF = { taps: 8000, response: 32000, transfer: 16000, cycle: 4000, field: 8000 };
   /** a cycle's period in beats: given, else a width handle's control in beats or Hz, else 0 (found from the gain)
    * @param {EffectFace | null} face @param {number[]} k @param {number} bpm @param {number} [given] */
   function periodOf(face, k, bpm, given) {
@@ -2929,7 +3064,7 @@ end`);
   }
   /** a noise, the same every time (a centred signal of every frequency) @param {number} n @param {number} a its peak */
   const noise = (n, a) => { const x = new Float32Array(n); let s = 0x2545f491; for (let i = 0; i < n; ++i) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; x[i] = a * (s / 2147483648 - 1); } return x; };
-  /** @type {Record<PictureKind, (p: ProbeRun) => any>} */
+  /** @type {Partial<Record<PictureKind, (p: ProbeRun) => any>>} */
   const MEASURE = {
     taps: ({ render, spb, beats }) => {
       // (a quarter beat past the window: a tap on its very end, as a delay of the whole window, still peaks inside)
@@ -3073,12 +3208,12 @@ end`);
     return read(m[1] != null ? m[1] : m[2], lines, i + 1, ls.slice(a, n + 1).map(l => l.replace(/\s+$/, '')).join('\n'), { lib: opts?.lib, imports: headerImports });
   }
 
-  window.S88Effect = { signatures, validControl, panelControl, FNS, READS, read, from, reference, probe, PICTURES, ROLES, ssaOptimize, setLibResolver: (/** @type {((n: string) => string | null) | null} */ fn) => { libResolver = fn; } };
+  window.S88Effect = { signatures, validControl, panelControl, FNS, READS, read, from, reference, probe, sheet, PICTURES, DRAWN, ROLES, FAMILIES, LIVE, ssaOptimize, setLibResolver: (/** @type {((n: string) => string | null) | null} */ fn) => { libResolver = fn; } };
   // SPL's block: effect NAME ... end, its body SPL
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'handle', ...PICTURES, ...ROLES, 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'beside', 'handle', ...PICTURES, ...DRAWN, ...ROLES, 'family', ...FAMILIES, 'main', 'live', ...LIVE, 'listen', 'preset', 'input', 'optional', 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text, /** @type {any[]} */ imports) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text, imports ? { imports } : undefined).prog]] };
