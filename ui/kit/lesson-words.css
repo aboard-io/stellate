@@ -35,3 +35,6 @@
   .lr:has(.wl) .lr-learned.is-empty { display: none; }
 }
 .wl .ry-row > .p-btn { min-height: 44px; }
+.wl-b .is-sign { height: 13px; font: 700 20px/16px var(--sans); }
+.wl-dial { display: flex; gap: 12px; margin: 0 0 4px; font: 600 14px var(--sans); } .wl-dial b { color: var(--mut); font-variant-numeric: tabular-nums; }
+.wl-strip .ry-drum { justify-content: center; text-align: center; }

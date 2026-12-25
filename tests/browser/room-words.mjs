@@ -24,7 +24,7 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
     // a syllable raised with the arrow keys, and the focus stays on it
     await to(3); await page.waitForTimeout(300); await f.locator('.wl-b[data-k="3"]').first().focus(); await page.keyboard.press('ArrowUp'); await f.waitForFunction(() => window.S88LessonRoom.kernel.S88App.roomScore() && window.S88LessonRoom.kernel.S88App.roomScore().ok || window.S88LessonRoom.kernel.S88State.U.room.won); assert.equal(await K(() => document.activeElement.dataset.k), '3');
     await to(6); await f.locator('.wl-b[data-k="1"]').first().click(); await f.locator('.wl-word').fill('wa-'); await page.keyboard.press('Enter'); await f.waitForFunction(() => window.S88LessonRoom.kernel.S88App.lineRooms.words.now().voices[0].cells[1].w === 'wa-');
-    await to(7); await f.locator('.wl button', { hasText: 'Add to my song' }).click(); await page.waitForFunction(() => window.S88.song.tracks.some(t => t.name === 'VOICE' && t.patterns[0].notes.some(n => n.w))); void step;
+    await to(7); await f.locator('.wl button', { hasText: 'Add to my song' }).click(); await page.waitForFunction(() => window.S88.song.tracks.some(t => t.patterns.some(p => p.notes.some(n => n.w === 'wa-'))), null, { timeout: 8000 }).catch(async () => { throw new Error('not in the song: ' + await page.evaluate(() => JSON.stringify(window.S88.song.tracks.map(t => [t.name, t.patterns.map(p => p.notes.slice(0, 3).map(n => n.w))])))); }); void step;
   }
   assert.deepEqual(errors, []); await context.close();
 }

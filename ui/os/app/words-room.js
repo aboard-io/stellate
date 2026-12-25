@@ -32,7 +32,7 @@ function voiceOf(p) {
   got.notes.forEach((n, i) => { const w = words[i] == null ? '' : words[i], last = cells[cells.length - 1];
     if (w === '-' && last) { last.notes.push({ n: n.n, l: n.l }); return; } ++k; const strong = w[0] === '\'', word = strong ? w.slice(1) : w, bare = word.replace(/-$/, '');
     cells.push({ w: word, s: n.s, notes: [{ n: n.n, l: n.l }], ...(strong ? { strong: 1 } : {}), ...(p.say && p.say[bare] ? { ph: p.say[bare] } : {}), ...(tones[k] ? { tone: tones[k] } : {}), ...(weights[k] ? { weight: +weights[k] } : {}), ...(regs[k] ? { reg: regs[k] } : {}), ...(rhymes[k] && rhymes[k] !== '0' ? { rhyme: rhymes[k] } : {}) }); });
-  return { name: p.name, sound: p.sound, lang: p.lang || 'EN', len: got.len, cells, ...(p.rows ? { rows: p.rows.map((/** @type {string} */ x) => W.voice(x + '@1').notes[0].n), labels: p.labels || [] } : {}), ...(p.grid ? { grid: p.grid } : {}), ...(p.flat ? { flat: 1 } : {}) };
+  return { name: p.name, sound: p.sound, lang: p.lang || 'EN', len: got.len, cells, ...(p.rows ? { rows: p.rows.map((/** @type {string} */ x) => W.voice(x + '@1').notes[0].n), labels: p.labels || [] } : {}), ...(p.grid ? { grid: p.grid } : {}), ...(p.flat ? { flat: 1 } : {}), ...(p.bar ? { bar: p.bar } : {}) };
 }
 const lenOf = (/** @type {any} */ c) => c.notes.reduce((/** @type {number} */ a, /** @type {any} */ n) => a + n.l, 0);
 const SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -46,7 +46,7 @@ A.lineRoom = (NAME, KEY, own) => {
   const st = { v: /** @type {any} */ (null), laid: /** @type {any} */ (null), was: -1, kept: false, lag: 0, run: { n: 0, last: -1 }, taps: /** @type {any[]} */ ([]), raw: /** @type {number[]} */ ([]), flash: 0, count: 0, first: '', seen: /** @type {Set<string>} */ (new Set()) };
   /** the lines a song has been made from, by its notes: undo and redo find theirs */
   const known = /** @type {Map<string, string>} */ (new Map());
-  const sig = () => M.song.tracks.map((t, i) => i ? t.patterns[0].notes.map(n => [n.s, n.n, n.l, n.w, n.o].join()).join(';') + (t.patch ? t.patch.name : '') : '').join('|') + M.song.bpm + JSON.stringify(M.song.tuning || 0);
+  const sig = () => M.song.tracks.map((t, i) => i ? t.patterns[0].notes.map(n => [n.s, n.n, n.l, n.w, n.o].join()).join(';') + (t.patch ? t.patch.name : '') : t.name).join('|') + M.song.bpm + JSON.stringify(M.song.tuning || 0);
   /** the line as the song stands */
   const now = () => { if (st.laid !== M.song.tracks && st.v) { st.laid = M.song.tracks; const l = known.get(sig()); if (l) st.v = JSON.parse(l); } return st.v; };
   const dispatch = (/** @type {Op[]} */ ops, /** @type {string} */ label, keep = true) => { if (ops.length) Doc.dispatch(ops, { label, history: keep }); };
@@ -64,7 +64,9 @@ A.lineRoom = (NAME, KEY, own) => {
         ops.push(O.set(P.concat('lang'), q.lang || 'EN'), O.set(P.concat('level'), q.level || 80), O.set(P.concat('sends'), [0, 0, q.hall == null ? 16 : q.hall]), O.set(P.concat('div'), q.div || 1)); }
       if (q || t.patterns[0].notes.length) { const plen = q && q.div === 3 ? len * 3 / 4 : len; ops.push(O.set(P.concat('patterns', 0, 'notes'), []), O.set(P.concat('patterns', 0, 'len'), plen), O.set(P.concat('patterns', 0, 'notes'), notes.map((/** @type {any} */ n) => M.note(n)))); } });
     const beat = v.o.beat || '', hits = []; for (let b = 0; b * 4 < len; ++b) { if (beat === 'pulse') hits.push({ s: b * 4, n: BEATS[0], l: 1, v: b % 4 ? 46 : 74 }); if (beat === 'backbeat') { if (b % 2 === 0) hits.push({ s: b * 4, n: BEATS[1], l: 1, v: 92 }); else hits.push({ s: b * 4, n: BEATS[2], l: 1, v: 78 }); if (b % 4 === 2) hits.push({ s: b * 4 + 2, n: BEATS[1], l: 1, v: 70 }); } }
-    ops.push(O.set(['tracks', 0, 'patterns', 0, 'notes'], []), O.set(['tracks', 0, 'patterns', 0, 'len'], len), O.set(['tracks', 0, 'patterns', 0, 'notes'], hits.map(n => M.note(n))), O.set(['bpm'], v.bpm), O.set(['sections', 0, 'bars'], len / 16), O.set(['tuning'], plan.tuning || null));
+    // (the counting track is named after the line, so undo finds a change that is only on paper)
+    let id = 7; for (const x of JSON.stringify(v)) id = (id * 31 + x.charCodeAt(0)) >>> 0;
+    ops.push(O.set(['tracks', 0, 'name'], 'COUNT ' + id.toString(36).toUpperCase()), O.set(['tracks', 0, 'patterns', 0, 'notes'], []), O.set(['tracks', 0, 'patterns', 0, 'len'], len), O.set(['tracks', 0, 'patterns', 0, 'notes'], hits.map(n => M.note(n))), O.set(['bpm'], v.bpm), O.set(['sections', 0, 'bars'], len / 16), O.set(['tuning'], plan.tuning || null));
     dispatch(ops, label, keep); st.laid = M.song.tracks; known.set(sig(), JSON.stringify(v));
   }
   /** what is done to a line, by name. A change that comes to nothing makes no song */
@@ -103,7 +105,7 @@ A.lineRoom = (NAME, KEY, own) => {
   const live = () => mine() && U.room.phase !== 'show';
   const score = (/** @type {any} */ c0) => { const c = c0[KEY]; if (!c) return undefined; const n = A.roomCount, v = now(); if (!v) return n(0, 1, '');
     if (c.tap) return n(st.run.n, c.tap.n, 'IN TIME');
-    if (c.between) { const x = c.between, q = c.between.what === 'bpm' ? v.bpm : v.o[x.what] || 0, lo = x.lo, hi = x.hi, a = x.from || 0, z = x.to; return A.roomMeter(q + ' ' + (x.unit || '') + ', WANT ' + lo + ' TO ' + hi, (q - a) / (z - a), (lo - a) / (z - a), (hi - a) / (z - a), q >= lo && q <= hi); }
+    if (c.between) { const x = c.between, q = c.between.what === 'bpm' ? v.bpm : v.o[x.what] || 0, lo = x.lo, hi = x.hi, a = x.from || 0, z = x.to; return A.roomMeter(q + (x.unit ? ' ' + x.unit : '') + ', WANT ' + lo + ' TO ' + hi, (q - a) / (z - a), (lo - a) / (z - a), (hi - a) / (z - a), q >= lo && q <= hi); }
     if (c.both) { const got = c.both.values.filter((/** @type {any} */ x) => st.seen.has(c.both.what + ':' + x)).length; return n(got, c.both.values.length, c.both.word || 'HEARD'); }
     if (c.made) { const a = JSON.parse(st.first || 'null'); return n(a ? own.apart(a, v, api) : 0, c.made, c.made === 1 ? 'CHANGE' : 'CHANGES'); }
     if (c.is || c.use || c.kept) return null; return own.score(c, v, api); };
@@ -118,7 +120,7 @@ A.lineRoom = (NAME, KEY, own) => {
     },
     step() {
       const k = U.room.step, l = A.room().lesson; U.room.busy++;
-      try { if (k !== st.was + 1 && k !== st.was || k === 0) { let from = k; while (from > 0 && !(l[from].set && l[from].set.use)) --from; for (let i = from; i < k; ++i) { set(l[i].set); if (!done(l[i])) moves(l[i]); } }
+      try { if (k !== st.was + 1 && k !== st.was || k === 0 || k === st.was + 1 && l[k - 1].moves && !done(l[k - 1]) && !(l[k].set && l[k].set.use)) { let from = k; while (from > 0 && !(l[from].set && l[from].set.use)) --from; for (let i = from; i < k; ++i) { set(l[i].set); if (!done(l[i])) moves(l[i]); } }
         if (k !== st.was || k === 0) set(l[k].set); } finally { U.room.busy--; }
       st.was = k; ready();
     },
@@ -137,6 +139,9 @@ A.lineRoom = (NAME, KEY, own) => {
   const done = (/** @type {any} */ s) => { const c = s.check; return !!c && !!c[KEY] && !c[KEY].tap && !c[KEY].kept && !c[KEY].made && !c[KEY].both && /** @type {any} */ (A.roomKinds[NAME]).met(c); };
   return { live, now, change, use, press, step, mine, keep: () => { st.kept = true; } };
 };
+
+/** what the lessons on writing use too */
+A.lineHelp = { soft, voiceOf, lenOf, list };
 
 // ======================================================================= the words
 const VEL = { strong: 74, weak: 60 };
@@ -222,7 +227,7 @@ C.defs('studios', [
   { id: 'verse.pitch', args: { k: 'int', by: 'int', j: 'int?', t: 'int?' }, label: (c, a) => a.by < 0 ? 'LOWER' : 'HIGHER', icon: 'up', tip: 'Sing a syllable, or one of its notes, higher or lower', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('pitch', a, 'A SYLLABLE HIGHER OR LOWER'); } },
   { id: 'verse.long', args: { k: 'int', by: 'int', t: 'int?' }, label: (c, a) => a.by < 0 ? 'SHORTER' : 'LONGER', icon: 'ruler', tip: 'Hold a syllable longer or shorter. The ones after it make room', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('long', a, 'A SYLLABLE LONGER OR SHORTER'); } },
   { id: 'verse.notes', args: { k: 'int', by: 'int', t: 'int?' }, label: (c, a) => a.by < 0 ? 'A NOTE FEWER' : 'A NOTE MORE', icon: 'plus', tip: 'Spread a syllable over more notes, or fewer. It stays as long as it was', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('notes', a, 'NOTES TO A SYLLABLE'); } },
-  { id: 'verse.flip', args: { k: 'int', t: 'int?' }, label: 'THE OTHER VOICE', icon: 'pitch', tip: 'Turn a syllable from the chest voice to the head voice, or back', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0 }), run: (c, a) => { R.change('flip', a, 'THE OTHER VOICE'); } },
+  { id: 'verse.flip', args: { k: 'int', t: 'int?' }, label: 'THE OTHER VOICE', icon: 'flip', tip: 'Turn a syllable from the chest voice to the head voice, or back', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0 }), run: (c, a) => { R.change('flip', a, 'THE OTHER VOICE'); } },
   { id: 'verse.weigh', args: { k: 'int', to: 'int?', t: 'int?' }, label: 'SHORT OR LONG', icon: 'ruler', tip: 'Make a syllable short or long. A long one lasts two short ones', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0 }), run: (c, a) => { R.change('weigh', a, 'SHORT OR LONG'); } },
   { id: 'verse.say', args: { k: 'int', word: 'str', t: 'int?' }, label: 'ANOTHER WORD', icon: 'pencil', tip: 'Sing another syllable here, in English. End it with - when the word goes on', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, word: 'la' }), run: (c, a) => { R.change('say', a, 'ANOTHER WORD'); } },
   { id: 'verse.set', args: { what: 'str', value: 'any' }, label: 'HOW IT IS SUNG', noIcon: 'a choice', tip: 'Set how the line is sung: its tempo, its key, how far apart the singers are', when: R.live, whyNot: () => 'Open a lesson on words first', gen: () => ({ what: 'bpm', value: 90 }), run: (c, a) => { R.change('set', a, 'HOW IT IS SUNG'); } },
@@ -231,10 +236,10 @@ C.defs('studios', [
 ]);
 
 // ---- an example of the shelf whose parts have words is sung with them, by the softer singers (os/app/theory.js lays its notes)
-const plain = A.worldExampleOps;
+const plain = A.worldExampleOps, notesOf = (/** @type {any} */ tr) => JSON.stringify(tr.patterns[tr.cur || 0].notes);
 A.worldExampleOps = (s, x) => {
   const got = plain(s, x), parts = /** @type {any[]} */ (x.parts || []); if (!got || !parts.some(p => p.words)) return got; let d = O.applyAll(s, got.ops); const ops = got.ops.slice();
-  parts.forEach(p => { if (!p.words) return; const t = d.tracks.findIndex((tr, i) => tr.name === p.name && !(s.tracks[i] && s.tracks[i].name === p.name && s.tracks[i].patterns[0].notes.length)); if (t < 0) return; const tr = d.tracks[t], cur = tr.cur || 0, words = list(p.words), v = voiceOf(p), say = new Map(v.cells.map((/** @type {any} */ c) => [c.s, c])), patch = soft(p.sound), strong = new Set(v.cells.filter((/** @type {any} */ c) => c.strong).map((/** @type {any} */ c) => c.s));
+  parts.forEach(p => { if (!p.words) return; const t = d.tracks.findIndex((tr, i) => tr.name === p.name && notesOf(tr) !== '[]' && (!s.tracks[i] || notesOf(tr) !== notesOf(s.tracks[i]))); if (t < 0) return; const tr = d.tracks[t], cur = tr.cur || 0, words = list(p.words), v = voiceOf(p), say = new Map(v.cells.map((/** @type {any} */ c) => [c.s, c])), patch = soft(p.sound), strong = new Set(v.cells.filter((/** @type {any} */ c) => c.strong).map((/** @type {any} */ c) => c.s));
     const more = [O.set(['tracks', t, 'patterns', cur, 'notes'], tr.patterns[cur].notes.map((n, i) => { const c = /** @type {any} */ (say.get(n.s)); return M.note(Object.assign({}, n, { v: strong.has(n.s) ? VEL.strong : VEL.weak, w: c ? c.w : words[i] ? '-' : '' }, c && c.ph ? { ph: c.ph } : {})); })), O.set(['tracks', t, 'mode'], 1), O.set(['tracks', t, 'lang'], p.lang || 'EN'), O.set(['tracks', t, 'sends'], [0, 0, 16]), ...(patch ? [O.set(['tracks', t, 'patch'], patch)] : [])];
     ops.push(...more); d = O.applyAll(d, more); });
   return Object.assign({}, got, { ops });
