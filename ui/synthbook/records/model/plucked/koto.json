@@ -1,0 +1,105 @@
+{
+  "id": "model/plucked/koto",
+  "title": "Koto",
+  "sentence": "Long strings on a hollow board, each over a small bridge that can be moved.",
+  "sound": "patches:koto-model",
+  "chain": {
+    "makes": "Picks worn on the thumb and two fingers snap the string, very near its end.",
+    "shapes": "A long shell of paulownia wood, hollowed and closed underneath.",
+    "stands": "Heard from in front and above, where the player's own ears are."
+  },
+  "play": {
+    "keys": ["D3", "A4", "D5"],
+    "riff": "D5 A4, G4, D4- D4, D#4, G4 A4 D5- A#4, A4, G4 D4-",
+    "bpm": 66,
+    "how": "Leave the strings to ring. Silence after a note belongs to it."
+  },
+  "question": "What do you hear in the first instant, before the note itself?",
+  "defines": [
+    {
+      "what": "A hard pick on the hand",
+      "listen": "Each note opens with a dry snap. The pick, a tsume, was ivory once and is mostly plastic now.",
+      "on": "makes",
+      "at": [0.93, 0.4],
+      "remove": { "pick": 0 },
+      "then": "The bare finger plays. The snap is gone, and the note begins round.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "Long strings, played at the very end",
+      "listen": "The tone is thin, bright and clear. The pluck is close to the end, where the high partials are strong.",
+      "on": "makes",
+      "at": [0.6, 0.5],
+      "remove": { "model": "nylon" },
+      "then": "A guitar's short soft strings and small box. The brightness folds up.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
+    },
+    {
+      "what": "Strings that are let ring",
+      "listen": "The notes hang over one another like ink in water.",
+      "on": "shapes",
+      "at": [0.4, 0.6],
+      "remove": { "decay": 0 },
+      "then": "Every string is damped as soon as it speaks.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Never damped",
+      "say": "The strings lose almost nothing.",
+      "set": { "decay": 100 }
+    },
+    {
+      "name": "Struck with a nail",
+      "say": "The hardest pick there is.",
+      "set": { "pick": 127 }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/harpsichord",
+      "why": "a pick near the end of the string, worked by keys"
+    },
+    { "to": "patches:koto-sampled", "why": "a recorded one, to hear beside this" },
+    { "to": "patches:harp-model", "why": "a string for every note, without the bridge" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The koto came to Japan from China with the court orchestra by the 700s. It is a child of the zheng.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Yatsuhashi Kengyō, a blind musician who died in 1685, made it an instrument for solo music, and is held to have fixed the tuning called hirajoshi.",
+        "sure": "likely",
+        "from": [0]
+      },
+      {
+        "say": "For two centuries the teaching belonged to a guild of blind musicians, and kengyō was its highest rank.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "William P. Malm",
+        "title": "Traditional Japanese Music and Musical Instruments",
+        "year": 2000,
+        "where": "Kodansha International, revised edition"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The fit is to recordings of a modern koto with synthetic strings. Pressing a string behind its bridge, which players do all the time, is not modelled."
+  },
+  "care": {
+    "whose": "The Ikuta and Yamada schools, and the musicians of the court, who keep an older way of playing.",
+    "say": "The riff is our own, in a scale near the common tuning. It quotes no piece."
+  }
+}

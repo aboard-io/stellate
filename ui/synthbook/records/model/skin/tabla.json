@@ -1,0 +1,113 @@
+{
+  "id": "model/skin/tabla",
+  "title": "Tabla, right hand",
+  "sentence": "A small drum with a black spot, and the spot is what lets it sing.",
+  "sound": "models:tabla-dayan",
+  "chain": {
+    "makes": "The fingers of the right hand strike a goatskin, on the rim, the ring or the spot.",
+    "shapes": "The spot is a paste of iron and flour, laid on in layers and rubbed until it cracks. Its weight pulls the ringing of the skin into tune.",
+    "stands": "Heard from above, where the player listens."
+  },
+  "play": {
+    "keys": ["C4", "E4", "G4"],
+    "riff": "D4! D4, D4?, D4! D4? D4, D4, D4! D4, D4? D4! D4,",
+    "bpm": 96,
+    "how": "One pitch, tuned to the singer's home note. The music is in where the finger lands."
+  },
+  "question": "Most drums make a thud. Why does this one have a note?",
+  "defines": [
+    {
+      "what": "A spot of iron paste",
+      "listen": "It rings like a string, with partials at two and three times the note. A plain skin has nothing of the kind.",
+      "on": "shapes",
+      "at": [0.22, 0.5],
+      "remove": { "model": "conga" },
+      "then": "A plain skin on a tall shell. The row of partials scatters and it is only a drum.",
+      "measure": { "name": "partial", "of": 3, "goes": "down" }
+    },
+    {
+      "what": "Struck off the middle",
+      "listen": "The open stroke is clear and high, with its octave ringing in it.",
+      "on": "makes",
+      "at": [0.22, 0.68],
+      "remove": { "place": 127 },
+      "then": "The finger lands dead in the middle. The octave stands still there and drops out.",
+      "measure": { "name": "evens", "goes": "down" }
+    },
+    {
+      "what": "A finger that leaves at once",
+      "listen": "The hand springs back and lets the skin sing.",
+      "on": "makes",
+      "at": [0.22, 0.85],
+      "remove": { "damp": 100 },
+      "then": "The hand stays where it fell. This is a stroke too, a closed one, and it has no note.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Rolled",
+      "say": "Strokes too fast to count.",
+      "set": { "roll": 100 }
+    },
+    {
+      "name": "Leaned on",
+      "say": "The heel of the hand presses into the skin and the pitch climbs.",
+      "set": { "press": 127 }
+    },
+    {
+      "name": "On the very rim",
+      "say": "The finger strikes the edge, and hardly any of the note is left.",
+      "set": { "place": 0 }
+    }
+  ],
+  "relatives": [
+    { "to": "models:tabla-bayan", "why": "its other half, the low drum of the left hand" },
+    { "to": "model/skin/djembe", "why": "a skin without a spot: three sounds and no note" },
+    { "to": "model/plucked/sitar", "why": "who it plays with" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The pair of drums came together in and around Delhi in the first half of the 1700s, with parts taken from older drums of South Asia, the pakhavaj and the kettledrum among them.",
+        "sure": "likely",
+        "from": [1]
+      },
+      {
+        "say": "A story tells of Amir Khusrau cutting a long drum in two in the 1200s. No record supports it.",
+        "sure": "told",
+        "from": [1]
+      },
+      {
+        "say": "C. V. Raman and Sivakali Kumar showed in 1920 that the loaded skin gives partials in a row. Few drums anywhere do.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "C. V. Raman and Sivakali Kumar",
+        "title": "Musical Drums with Harmonic Overtones",
+        "year": 1920,
+        "where": "Nature 104"
+      },
+      {
+        "by": "James Kippen",
+        "title": "The Tabla of Lucknow: A Cultural Analysis of a Musical Tradition",
+        "year": 1988,
+        "where": "Cambridge University Press"
+      },
+      {
+        "by": "Thomas D. Rossing",
+        "title": "Science of Percussion Instruments",
+        "year": 2000,
+        "where": "World Scientific"
+      }
+    ],
+    "inferred": "The model has one skin and one hand. A player has ten fingers and a named stroke for every place, and none of the names is given here, because the match was not checked with a player."
+  },
+  "care": {
+    "whose": "The gharanas of tabla: Delhi, Ajrada, Lucknow, Farrukhabad, Benares and Punjab.",
+    "say": "The strokes have names that are spoken before they are played, and are learned that way from a teacher. The riff here is a pulse of our own. It is no tala and no composition."
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "model/wind/shakuhachi",
+  "title": "Shakuhachi",
+  "sentence": "A length of root bamboo, blown across a cut in its end.",
+  "sound": "patches:shakuhachi-model",
+  "also": ["models:shakuhachi"],
+  "chain": {
+    "makes": "The breath crosses a slanted edge cut in the rim. The chin and the lips are the rest of the mouthpiece.",
+    "shapes": "A thick bamboo tube, open at both ends, with only five holes.",
+    "stands": "Heard close, where the wind at the edge is as loud as the tone."
+  },
+  "play": {
+    "keys": ["D4", "A4", "D5"],
+    "riff": "D4= F4- G4, A4?, G4- F4, D4=",
+    "bpm": 60,
+    "how": "Slowly, one breath to a phrase. Let the end of each note go to wind."
+  },
+  "question": "Where does the wind end and the note begin?",
+  "defines": [
+    {
+      "what": "The wind in the tone",
+      "listen": "A rush of air runs through the whole note. Players value it; it is not a flaw to be practised away.",
+      "on": "makes",
+      "at": [0.13, 0.5],
+      "remove": { "noise": 0 },
+      "then": "The wind stops and a plain pipe is left, correct and empty.",
+      "measure": { "name": "hiss", "goes": "down" }
+    },
+    {
+      "what": "An edge shaped by the lips",
+      "listen": "The note does not start so much as arrive, out of the wind, as the lips find the edge.",
+      "on": "makes",
+      "at": [0.17, 0.5],
+      "remove": { "model": "recorder" },
+      "then": "A fixed windway aims the breath instead, as a recorder does. Notes start at once, all alike.",
+      "measure": { "name": "attack", "goes": "down" }
+    },
+    {
+      "what": "A slow shake",
+      "listen": "Held notes sway widely. The player moves the head, and the edge moves with it.",
+      "on": "makes",
+      "at": [0.11, 0.42],
+      "remove": { "pulse": 0 },
+      "then": "The head is held still and the note lies flat.",
+      "measure": { "name": "sway", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Nearly all wind",
+      "say": "The bamboo is only a colour in the air.",
+      "set": { "noise": 100 }
+    },
+    {
+      "name": "Covered",
+      "say": "The lips close down over the edge until the note all but drowns.",
+      "set": { "lip": 127 }
+    },
+    {
+      "name": "Flutter",
+      "say": "The tongue or the throat rattles the breath.",
+      "set": { "flutter": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/wind/flute", "why": "the same idea in metal, and side on" },
+    { "to": "patches:recorder-model", "why": "what the second pin turns it into" },
+    { "to": "patches:shakuhachi-sampled", "why": "a recorded one, to hear beside this" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "End blown flutes came to Japan from China with court music by the 700s. The thick instrument cut from the root end of the bamboo took its form much later, in the 1600s.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Until 1871 it belonged by law to the komusō, wandering Zen monks of the Fuke sect, who played it with their faces hidden in basket hats. They called it a tool of religion, not a musical instrument.",
+        "sure": "known",
+        "from": [0, 1]
+      },
+      {
+        "say": "Kurosawa Kinko, in the 1700s, gathered and ordered some thirty of the pieces that the temples played. The school that carries his name still teaches them.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "William P. Malm",
+        "title": "Traditional Japanese Music and Musical Instruments",
+        "year": 2000,
+        "where": "Kodansha International, revised edition"
+      },
+      {
+        "by": "Riley Kelly Lee",
+        "title": "Yearning for the Bell: A Study of Transmission in the Shakuhachi Honkyoku Tradition",
+        "year": 1993,
+        "where": "University of Sydney"
+      }
+    ],
+    "inferred": "The size and the wide mouth are the instrument's. How far the head moves was guessed by ear, and one setting cannot hold what a player does with it."
+  },
+  "care": {
+    "whose": "Players and teachers of the Japanese schools, and the temples of the Fuke tradition.",
+    "say": "Its oldest pieces, the honkyoku, are a practice of breath and meditation. This page plays a small tune of our own, and none of theirs."
+  }
+}

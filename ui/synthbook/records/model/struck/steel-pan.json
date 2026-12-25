@@ -1,0 +1,107 @@
+{
+  "id": "model/struck/steel-pan",
+  "title": "Steel pan",
+  "sentence": "The end of an oil drum, sunk and hammered until each dent sings a note.",
+  "sound": "patches:steel-pan-model",
+  "chain": {
+    "makes": "A stick tipped with rubber taps an oval dent in a bowl of steel.",
+    "shapes": "The dent swells and shrinks as it moves, and so wakes its own octave and twelfth. The notes around it join in.",
+    "stands": "Heard from above the bowl."
+  },
+  "play": {
+    "keys": ["C4", "G4", "C5"],
+    "riff": "G4, C5, _; G4; C5, E5, D5, C5, A4 G4, C5, _; G4; A4, G4, E4, D4, C4",
+    "bpm": 116,
+    "how": "Light, and just off the beat. Long notes are rolled."
+  },
+  "question": "What happens in the moment after the stick has left?",
+  "defines": [
+    {
+      "what": "One bowl for all the notes",
+      "listen": "The whole pan answers. Every dent is part of one sheet of steel, and its neighbours murmur when it is struck.",
+      "on": "shapes",
+      "at": [0.5, 0.5],
+      "remove": { "model": "marimba" },
+      "then": "Each note gets a wooden bar to itself. The murmur stops, and the note stands alone.",
+      "measure": { "name": "hiss", "goes": "down" }
+    },
+    {
+      "what": "Steel left to ring",
+      "listen": "The note opens after the stick has gone, as the octave and the twelfth come up.",
+      "on": "makes",
+      "at": [0.25, 0.55],
+      "remove": { "decay": 0 },
+      "then": "The steel is stopped at once. There is a tap, and no pan.",
+      "measure": { "name": "ring", "goes": "down" }
+    },
+    {
+      "what": "A stick tipped with rubber",
+      "listen": "The touch is soft, and still the note is bright: the brightness is the steel's own.",
+      "on": "makes",
+      "at": [0.2, 0.48],
+      "remove": { "mallet": 127 },
+      "then": "The rubber is taken off the stick. Every note gets a hard white edge.",
+      "measure": { "name": "strike", "of": [3500, 9000], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Never stopping",
+      "say": "A steel band in a cathedral.",
+      "set": { "decay": 100 }
+    },
+    {
+      "name": "Struck at the rim",
+      "say": "The stick lands at the edge of the dent.",
+      "set": { "place": 0 }
+    },
+    {
+      "name": "Bare sticks",
+      "say": "Wood on steel, before anyone thought of rubber.",
+      "set": { "mallet": 127, "noise": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/struck/marimba", "why": "what the first pin turns it into" },
+    { "to": "patches:steel-pans-sampled", "why": "recorded ones, to hear beside this" },
+    { "to": "model/struck/vibraphone", "why": "metal again, with a bar to every note" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The pan was made in Port of Spain, Trinidad, in the late 1930s and the 40s, by young men of the poorest districts. Skin drums and then bamboo had been banned at Carnival, and they beat biscuit tins, car parts and at last oil drums.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Winston \"Spree\" Simon is often said to have hammered out the first tune. Ellie Mannette is credited with sinking the drum into a bowl and with the rubber tip. Many hands did it, and few were written down.",
+        "sure": "told",
+        "from": [0]
+      },
+      {
+        "say": "Trinidad and Tobago named it the national instrument in 1992.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Stephen Stuempfle",
+        "title": "The Steelband Movement: The Forging of a National Art in Trinidad and Tobago",
+        "year": 1995,
+        "where": "University of Pennsylvania Press"
+      },
+      {
+        "by": "Thomas D. Rossing",
+        "title": "Science of Percussion Instruments",
+        "year": 2000,
+        "where": "World Scientific"
+      }
+    ],
+    "inferred": "How the octave swells up was fitted to a few recordings, all of them of high pans. The low ones are a guess."
+  },
+  "care": {
+    "whose": "The steelbands of Trinidad and Tobago.",
+    "say": "It was made by people whose drums had been taken from them. Say pan, not steel drum, and say where it is from."
+  }
+}

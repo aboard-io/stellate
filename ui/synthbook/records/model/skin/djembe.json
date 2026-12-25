@@ -1,0 +1,100 @@
+{
+  "id": "model/skin/djembe",
+  "title": "Djembe",
+  "sentence": "A goatskin stretched very tight over a wooden goblet, and two bare hands.",
+  "sound": "models:djembe",
+  "chain": {
+    "makes": "A bare hand strikes a thin, tight goatskin: flat in the middle, or with the fingers at the edge.",
+    "shapes": "A goblet carved from one log. The bowl and the narrow foot hum together like a bottle.",
+    "stands": "Heard from in front and above."
+  },
+  "play": {
+    "keys": ["G3", "C4", "E4"],
+    "riff": "C4! C4?, C4, C4! C4, C4, C4! C4?, C4, C4! C4! C4! _",
+    "bpm": 112,
+    "how": "Relaxed hands that bounce. The loud ones are not hit harder, only cleaner."
+  },
+  "question": "How many different drums do you hear in this one?",
+  "defines": [
+    {
+      "what": "A thin skin, very tight",
+      "listen": "It cracks. The skin is goat, pulled much tighter than a cow skin would stand, and it speaks high and at once.",
+      "on": "makes",
+      "at": [0.18, 0.35],
+      "remove": { "model": "conga" },
+      "then": "A thick skin on a barrel. The crack goes and a round, brown note comes in its place.",
+      "measure": { "name": "bright", "goes": "down" }
+    },
+    {
+      "what": "Fingers near the edge",
+      "listen": "The hand strikes the outer part of the skin, where the high voices live.",
+      "on": "makes",
+      "at": [0.18, 0.72],
+      "remove": { "place": 127 },
+      "then": "The palm comes down in the middle. Only the hum of the bowl is left.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
+    },
+    {
+      "what": "A hand that bounces",
+      "listen": "The skin is left free the moment it is struck.",
+      "on": "makes",
+      "at": [0.18, 0.88],
+      "remove": { "damp": 100 },
+      "then": "The hand stays down and the drum closes its mouth.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Rolled",
+      "say": "Many hands at once.",
+      "set": { "roll": 100 }
+    },
+    {
+      "name": "Leaned on",
+      "say": "An elbow in the skin, and the pitch goes up.",
+      "set": { "press": 127 }
+    }
+  ],
+  "relatives": [
+    { "to": "models:conga", "why": "what the first pin turns it into" },
+    { "to": "model/skin/tabla", "why": "a skin that was given a note" },
+    {
+      "to": "recordings:darbuka",
+      "why": "a goblet too, of clay or metal, played with the fingertips"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The djembe comes from the Mande lands of West Africa, now Guinea and Mali above all. Its makers were the numu, the smiths, and it is often linked to the time of the Mali empire, though nothing written proves the date.",
+        "sure": "likely",
+        "from": [0]
+      },
+      {
+        "say": "The national ballets of Guinea and Mali carried it round the world after 1952. In the villages it is played for a purpose, at a wedding or a harvest or a circumcision, and with other drums.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Eric Charry",
+        "title": "Mande Music: Traditional and Modern Music of the Maninka and Mandinka of Western Africa",
+        "year": 2000,
+        "where": "University of Chicago Press"
+      },
+      {
+        "by": "Thomas D. Rossing",
+        "title": "Science of Percussion Instruments",
+        "year": 2000,
+        "where": "World Scientific"
+      }
+    ],
+    "inferred": "The skin was fitted to recordings of one drum at a few strokes. What lies between those strokes is the model's guess."
+  },
+  "care": {
+    "whose": "The Maninka and Susu players of Guinea and Mali, and the smiths who carve the drums.",
+    "say": "Many of its rhythms belong to an occasion. The riff here is a plain pattern of our own and carries no such name."
+  }
+}

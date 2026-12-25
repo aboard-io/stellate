@@ -1,0 +1,108 @@
+{
+  "id": "model/struck/grand-piano",
+  "title": "Grand piano",
+  "sentence": "A felt hammer thrown at two or three strings, over a board as large as a table.",
+  "sound": "patches:grand-piano-model",
+  "also": ["models:grand-piano"],
+  "chain": {
+    "makes": "A hammer of pressed felt is thrown at the strings and falls back. The harder it hits, the harder the felt becomes.",
+    "shapes": "Two or three steel strings for a note pass their shaking to a soundboard of spruce.",
+    "stands": "Heard from the open side. Its microphones can be moved over the drawing, bass to treble and tail to keys."
+  },
+  "play": {
+    "keys": ["C2", "G3", "E5"],
+    "riff": "C3, G3, E4, G3, C3, A3, F4, A3, D3, B3, F4, B3, C3, G3, E4-",
+    "bpm": 88,
+    "how": "With the pedal, and with more weight in the top line than in the rest."
+  },
+  "question": "Is a loud note the same note made louder?",
+  "defines": [
+    {
+      "what": "Felt that hardens as it hits",
+      "listen": "Played harder, a piano gets brighter and not only louder. The felt is soft to a slow touch and nearly wood to a fast one.",
+      "on": "makes",
+      "at": [0.5, 0.7],
+      "remove": { "hammer": 0 },
+      "then": "The felt is made soft all through. The edge goes, and everything is said in a murmur.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
+    },
+    {
+      "what": "Steel that never quite agrees",
+      "listen": "There is a slight shimmer, most of all in the bass. Thick steel is stiff, so each partial lies a little higher than it should, and the three strings of a key are never quite one.",
+      "on": "makes",
+      "at": [0.3, 0.45],
+      "remove": { "stiff": 0, "detune": 0 },
+      "then": "Limp strings, tuned dead together. The partials fall into line, and the bass turns into an organ's.",
+      "measure": { "name": "stretch", "of": 8, "goes": "down" }
+    },
+    {
+      "what": "Strings that ring on",
+      "listen": "The note falls quickly at first and then lingers, for the strings of one key soon stop pulling together.",
+      "on": "shapes",
+      "at": [0.45, 0.3],
+      "remove": { "decay": 0 },
+      "then": "The strings are robbed of half their time, and the lingering part never comes.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Three strings, three opinions",
+      "say": "The strings of each key are tuned far apart, as in a saloon.",
+      "set": { "detune": 100 }
+    },
+    {
+      "name": "The lid shut",
+      "say": "The wood closes over it.",
+      "set": { "lid": 100 }
+    },
+    {
+      "name": "Hammers of wood",
+      "say": "No felt at all.",
+      "set": { "hammer": 127 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/plucked/harpsichord", "why": "what it was made to replace" },
+    { "to": "patches:upright-piano-model", "why": "the same idea stood against a wall" },
+    {
+      "to": "model/electric/tine-piano",
+      "why": "a hammer and a key, and a coil in place of the board"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Bartolomeo Cristofori, keeper of instruments to the Medici in Florence, had made a keyboard with hammers by 1700. An inventory of that year lists it, and says that it plays soft and loud.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "In the century after 1820 it was made of iron. Alpheus Babcock of Boston cast a frame in one piece in 1825, and by 1859 a firm in New York had crossed the bass strings over the rest in a grand.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Stewart Pollens",
+        "title": "The Early Pianoforte",
+        "year": 1995,
+        "where": "Cambridge University Press"
+      },
+      {
+        "by": "Cyril Ehrlich",
+        "title": "The Piano: A History",
+        "year": 1990,
+        "where": "Oxford University Press, revised edition"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "Hammers and strings were fitted key by key to recordings of one grand. The soundboard is a set of ringing places spread by chance, in the right number."
+  }
+}

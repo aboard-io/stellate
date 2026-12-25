@@ -1,0 +1,107 @@
+{
+  "id": "model/electric/tonewheel-organ",
+  "title": "Tonewheel organ",
+  "sentence": "Ninety one steel wheels that never stop turning, and a horn that spins.",
+  "sound": "patches:tonewheel-organ-model",
+  "also": ["models:tonewheel-organ"],
+  "chain": {
+    "makes": "Toothed wheels spin beside magnets, one for each pitch. A key only opens the way for some of them.",
+    "shapes": "Nine drawbars mix the wheels. A valve amplifier warms them, and a spinning horn throws them round the room.",
+    "stands": "Heard before the speaker, as its horn goes by. Its microphones stand at the cabinet."
+  },
+  "play": {
+    "keys": ["C3", "G4", "C5"],
+    "riff": "C4+E4+G4 _, C4+E4+G4, D4+F4+A4 C4+E4+G4 A#3+D4+F4 _, A#3+D4+F4, C4+E4+G4-",
+    "bpm": 120,
+    "how": "Joined, since the keys know nothing of touch. The foot does the loud and the soft."
+  },
+  "question": "No key here can be played louder than another. So what is the player doing?",
+  "defines": [
+    {
+      "what": "An amplifier pushed a little",
+      "listen": "The tone has fur on it. The valves are driven until they round the wave off, and that grows new partials.",
+      "on": "shapes",
+      "at": [0.2, 0.2],
+      "remove": { "drive": 0 },
+      "then": "The amplifier has room to spare. The wheels are heard as they are, clean sines, polite as a chapel.",
+      "measure": { "name": "partial", "of": 10, "goes": "down" }
+    },
+    {
+      "what": "A chorus of its own",
+      "listen": "The sound is wide awake. A scanner reads the signal a little early and a little late by turns, and mixes it with itself.",
+      "on": "shapes",
+      "at": [0.3, 0.12],
+      "remove": { "scanner": 0 },
+      "then": "The scanner is switched off. The top of the sound goes still, and it dries out.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
+    },
+    {
+      "what": "A horn that spins",
+      "listen": "The note leans near and away. The horn comes round, and its pitch and its level come round with it.",
+      "on": "stands",
+      "at": [0.86, 0.2],
+      "remove": { "rotary": 0 },
+      "then": "The horn stops, turned aside. The middle of the sound goes with it, and the organ sits against the wall.",
+      "measure": { "name": "band", "of": [600, 1500], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Everything out",
+      "say": "Every drawbar, all the way.",
+      "set": { "drawbars": 127 }
+    },
+    {
+      "name": "Driven to the end",
+      "say": "The amplifier has nothing more to give, and says so.",
+      "set": { "drive": 100 }
+    },
+    {
+      "name": "Fast horn",
+      "say": "The switch is thrown, and the horn runs.",
+      "set": { "rotary": 127 }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "synth/prehistory/tonewheel",
+      "why": "the same machine, drawn, with its nine drawbars to pull"
+    },
+    { "to": "patches:pipe-organ-model", "why": "what it was sold to replace" },
+    { "to": "patches:combo-organ-synth", "why": "what came after, with no wheels at all" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Thaddeus Cahill had sent music down telephone lines from spinning wheels in the 1900s, with a machine of some two hundred tons. Laurens Hammond, a maker of clocks in Chicago, fitted the idea into a desk and patented it in 1934.",
+        "sure": "known",
+        "from": [0, 1]
+      },
+      {
+        "say": "He sold it to churches. Don Leslie of Los Angeles thought it sounded flat and built it a speaker with a turning horn about 1940. Hammond never approved.",
+        "sure": "known",
+        "from": [1]
+      },
+      {
+        "say": "Gospel took it up first, and jazz followed. In 1956 Jimmy Smith made the drawbars and the click of the keys into a style.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Reynold Weidenaar",
+        "title": "Magic Music from the Telharmonium",
+        "year": 1995,
+        "where": "Scarecrow Press"
+      },
+      {
+        "by": "Scott Faragher",
+        "title": "The Hammond Organ: An Introduction to the Instrument and the Players Who Made It Famous",
+        "year": 2011,
+        "where": "Hal Leonard"
+      }
+    ],
+    "inferred": "The wheels, their levels and their leaking neighbours follow published measurements. The room round the horn is only sketched."
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "model/wind/flute",
+  "title": "Flute",
+  "sentence": "A sheet of breath blown across a hole, into a tube open at both ends.",
+  "sound": "patches:flute-model",
+  "also": ["models:flute", "models:flute-fitted"],
+  "chain": {
+    "makes": "The breath strikes the far edge of the hole and flips in and out of the tube, once for every wave.",
+    "shapes": "A tube open at both ends, so that every partial can sound, and few do.",
+    "stands": "Heard a little way off, from the mouth hole and the first open finger hole."
+  },
+  "play": {
+    "keys": ["D4", "A4", "G5"],
+    "riff": "A4- D5, E5, F#5 E5, D5, B4 A4- _, A4, B4 D5 A4-",
+    "bpm": 88,
+    "how": "Joined, with room to breathe. It is quiet at the bottom and brilliant at the top."
+  },
+  "question": "Is the breath beside the note, or is it part of the note?",
+  "defines": [
+    {
+      "what": "A tube open at both ends",
+      "listen": "The second partial, an octave over the note, rings clearly. It gives the low flute its silver.",
+      "on": "shapes",
+      "at": [0.6, 0.5],
+      "remove": { "model": "pan-pipes" },
+      "then": "The far end is stopped, as a pan pipe is. The octave drops out and the note goes round and hollow.",
+      "measure": { "name": "partial", "of": 2, "goes": "down" }
+    },
+    {
+      "what": "Breath that misses the tube",
+      "listen": "A veil of wind goes with every note. Not all the breath finds its way in.",
+      "on": "makes",
+      "at": [0.1, 0.42],
+      "remove": { "noise": 0 },
+      "then": "The wind is gone. What is left is so clean that it could be a test tone.",
+      "measure": { "name": "hiss", "goes": "down" }
+    },
+    {
+      "what": "A pulse in the breath",
+      "listen": "Held notes beat gently, five or six times a second. A flute player makes vibrato with the breath, not with the hand.",
+      "on": "makes",
+      "at": [0.04, 0.42],
+      "remove": { "pulse": 0 },
+      "then": "Held notes stand perfectly still, and the player seems to leave the room.",
+      "measure": { "name": "sway", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Flutter tongue",
+      "say": "The tongue rolls an R while the breath goes on.",
+      "set": { "flutter": 100 }
+    },
+    {
+      "name": "Lips over the hole",
+      "say": "The hole is nearly covered, and the note chokes and jumps.",
+      "set": { "lip": 127 }
+    },
+    {
+      "name": "More wind than flute",
+      "say": "Nearly all the breath misses.",
+      "set": { "noise": 100 }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/wind/shakuhachi",
+      "why": "the same edge, blown from the end, with far more wind"
+    },
+    { "to": "patches:pan-pipes-model", "why": "what the first pin turns it into" },
+    { "to": "patches:piccolo-model", "why": "the same tube, half as long" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Pipes blown at an edge are among the oldest instruments known. Flutes of vulture bone from caves in southern Germany are more than 35,000 years old.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The flute of today is the work of one man. In 1847 Theobald Boehm of Munich made the tube a straight cylinder, put the taper in the head, and set the holes where the sound wants them, with keys to reach them.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Nicholas J. Conard and others",
+        "title": "New flutes document the earliest musical tradition in southwestern Germany",
+        "year": 2009,
+        "where": "Nature 460"
+      },
+      {
+        "by": "Theobald Boehm",
+        "title": "Die Flöte und das Flötenspiel",
+        "year": 1871,
+        "where": "Munich"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The tube is a real flute's. How wide the breath is at the lips and how much of it misses were fitted to recordings."
+  }
+}

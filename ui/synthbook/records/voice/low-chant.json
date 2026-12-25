@@ -1,0 +1,99 @@
+{
+  "id": "voice/low-chant",
+  "title": "Low chant",
+  "sentence": "Several men on one low note, not quite together.",
+  "sound": "patches:low-chant-sung",
+  "chain": {
+    "makes": "Heavy vocal folds, slack and slow, about a hundred times a second.",
+    "shapes": "Long throats. The vowel picks out a few of the many partials, as light picks out a grain.",
+    "stands": "Heard from the middle of the group. This voice has no drawing of its own, and no microphones to move."
+  },
+  "play": {
+    "keys": ["G2", "C3", "F3"],
+    "riff": "G2= A2- G2- F2- G2= _",
+    "bpm": 60,
+    "how": "One held line, slow to come and slow to go. Nobody leads."
+  },
+  "question": "How many men are singing, and how do you know?",
+  "defines": [
+    {
+      "what": "Several men",
+      "listen": "The sound has a width. They stand apart, and no two begin or tune quite alike.",
+      "on": "makes",
+      "remove": { "singers": 1 },
+      "then": "All but one fall silent. The sound shrinks to a point in front of you.",
+      "measure": { "name": "width", "goes": "down" }
+    },
+    {
+      "what": "An open vowel",
+      "listen": "There is a glow over the low note, high up, where the open mouths let it through.",
+      "on": "shapes",
+      "remove": { "vowel": 100 },
+      "then": "The lips round to an oo. The glow goes out.",
+      "measure": { "name": "bright", "goes": "down" }
+    },
+    {
+      "what": "A long throat",
+      "listen": "The sound is thick in the middle and full of chest.",
+      "on": "shapes",
+      "remove": { "patch.speech.size": 60 },
+      "then": "The throats are made longer than any man's. The middle sinks, and it is the singing of giants.",
+      "measure": { "name": "band", "of": [600, 1500], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Growled",
+      "say": "The folds above the vocal folds join in. Some traditions use this on purpose, and train for years.",
+      "set": { "growl": 100 }
+    },
+    {
+      "name": "Creaking",
+      "say": "The voice falls through its own floor.",
+      "set": { "creak": 100 }
+    },
+    {
+      "name": "Whistled",
+      "say": "Only the wind in the throat.",
+      "set": { "whistle": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "voice/soprano", "why": "the other end of the human voice" },
+    { "to": "patches:schola-sung", "why": "tenors and basses, as in plainchant" },
+    { "to": "patches:chant-and-organ-drone", "why": "the same voices over an organ" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Singing one line together, low and slow, is part of worship in many places that never heard of one another. No one invented it.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The chant of the Latin church was written down with signs over the words from the 800s, and on lines from about 1030, when Guido of Arezzo set out to teach in weeks what had taken years.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "David Hiley",
+        "title": "Western Plainchant: A Handbook",
+        "year": 1993,
+        "where": "Oxford University Press"
+      },
+      {
+        "by": "Johan Sundberg",
+        "title": "The Science of the Singing Voice",
+        "year": 1987,
+        "where": "Northern Illinois University Press"
+      }
+    ],
+    "inferred": "These are copies of one modelled throat, each a little different in time and tune. A real choir is less alike and listens to itself, which these do not."
+  },
+  "care": {
+    "whose": "No tradition is modelled here. The chant of a church, a monastery or a temple belongs to those who sing it there.",
+    "say": "The words are whatever you type. The line is our own, and it is not a prayer."
+  }
+}

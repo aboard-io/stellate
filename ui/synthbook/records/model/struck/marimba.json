@@ -1,0 +1,109 @@
+{
+  "id": "model/struck/marimba",
+  "title": "Marimba",
+  "sentence": "Bars of rosewood, carved from below until they agree, each over a tube of air.",
+  "sound": "patches:marimba-model",
+  "also": ["models:marimba"],
+  "chain": {
+    "makes": "A ball of yarn drops on a wooden bar and leaves again.",
+    "shapes": "The bar is carved thin in the middle, so that its second sound falls two octaves over the first. A tube of air underneath takes up the note.",
+    "stands": "Heard from above and in front, across all the bars."
+  },
+  "play": {
+    "keys": ["C3", "G3", "E4"],
+    "riff": "C4; E4; G4; E4; C4; E4; A4; E4; C4; F4; A4; F4; B3; D4; G4; D4; C4; E4; G4; E4; C4; E4; A4; E4; G3; D4; F4; D4; C4-",
+    "bpm": 100,
+    "how": "Rolling, both hands even. It is all in the wrists."
+  },
+  "question": "Is the warmth in the wood, or in the air below it?",
+  "defines": [
+    {
+      "what": "A bar carved from below",
+      "listen": "The note is sweet and sure of itself. Thinning the middle of the bar puts its second sound exactly two octaves up.",
+      "on": "makes",
+      "at": [0.42, 0.75],
+      "remove": { "model": "xylophone" },
+      "then": "The bars of a xylophone, carved to another rule: their second sound is a twelfth up. It turns dry and knocks.",
+      "measure": { "name": "evens", "goes": "down" }
+    },
+    {
+      "what": "A tube of air",
+      "listen": "Under every bar hangs a tube cut to its note. It takes the note up and makes it round.",
+      "on": "shapes",
+      "at": [0.6, 0.6],
+      "remove": { "tube": 0 },
+      "then": "The tubes are shut. The bar sounds alone, thin and wooden.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "up" }
+    },
+    {
+      "what": "Yarn, not wood",
+      "listen": "The note begins without a tick, as the yarn gives before the bar does.",
+      "on": "makes",
+      "at": [0.42, 0.83],
+      "remove": { "mallet": 127 },
+      "then": "Hard mallets, and every note has a nail in the front of it.",
+      "measure": { "name": "strike", "of": [1200, 5000], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Bars that never stop",
+      "say": "Wood does not do this.",
+      "set": { "decay": 100 }
+    },
+    {
+      "name": "Struck at the end",
+      "say": "The mallet lands near the tip of the bar, and its high voices take over.",
+      "set": { "place": 0 }
+    },
+    {
+      "name": "All knock",
+      "say": "The stroke is louder than the note.",
+      "set": { "noise": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "patches:xylophone-model", "why": "what the first pin turns it into" },
+    { "to": "model/struck/vibraphone", "why": "the same build in metal, with a motor" },
+    { "to": "model/plucked/kalimba", "why": "tongues of steel under two thumbs" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The marimba came to Central America with enslaved Africans. Guatemala, where it is first mentioned in 1680, made it a national instrument; Chiapas in Mexico holds it as dear.",
+        "sure": "likely",
+        "from": [0, 1]
+      },
+      {
+        "say": "The older ones had gourds under the bars, with a scrap of membrane over a hole to make them buzz. A row for the black keys was added in Guatemala and Chiapas in the 1890s, and factories in Chicago gave it metal tubes after 1910.",
+        "sure": "known",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "James Blades",
+        "title": "Percussion Instruments and Their History",
+        "year": 1970,
+        "where": "Faber and Faber"
+      },
+      {
+        "by": "Laurence Kaptain",
+        "title": "The Wood That Sings: The Marimba in Chiapas, Mexico",
+        "year": 1992,
+        "where": "HoneyRock"
+      },
+      {
+        "by": "Thomas D. Rossing",
+        "title": "Science of Percussion Instruments",
+        "year": 2000,
+        "where": "World Scientific"
+      }
+    ],
+    "inferred": "This is the concert instrument, fitted to recordings. The buzz of the older one is not here, and it is missed."
+  },
+  "care": {
+    "whose": "Marimba makers and families of Guatemala, Chiapas and the Pacific coast of Colombia and Ecuador.",
+    "say": "The model is the factory instrument of the concert hall. The older marimbas are tuned in their own way, and buzz on purpose."
+  }
+}

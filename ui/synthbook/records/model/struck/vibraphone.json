@@ -1,0 +1,105 @@
+{
+  "id": "model/struck/vibraphone",
+  "title": "Vibraphone",
+  "sentence": "Bars of aluminium over tubes, with a pedal to stop them and a motor to make them sway.",
+  "sound": "patches:vibraphone-model",
+  "also": ["models:vibraphone"],
+  "chain": {
+    "makes": "A cord wound mallet strikes a bar of aluminium.",
+    "shapes": "Tubes hang under the bars. Small discs can turn in the mouths of the tubes, and open and close them.",
+    "stands": "Heard from above, across all the bars, with the motor off."
+  },
+  "play": {
+    "keys": ["F3", "C4", "C5"],
+    "riff": "D4+F4+A4+C5- _, F4, G4, A4, G3+F4+A4+B4- D4 C4 C4+E4+G4+B4=",
+    "bpm": 96,
+    "how": "Pedal down for a chord, up before the next."
+  },
+  "question": "How long will this note last if nobody stops it?",
+  "defines": [
+    {
+      "what": "Aluminium, not wood",
+      "listen": "The note stays. Metal takes many seconds to give its energy up, and this is why the instrument needs a pedal.",
+      "on": "makes",
+      "at": [0.42, 0.75],
+      "remove": { "model": "marimba" },
+      "then": "Rosewood bars. The notes are over almost before they have begun.",
+      "measure": { "name": "ring", "goes": "down" }
+    },
+    {
+      "what": "A tube for every bar",
+      "listen": "The bottom of the note is round and close, for the tube below gives it a body.",
+      "on": "shapes",
+      "at": [0.6, 0.6],
+      "remove": { "tube": 0 },
+      "then": "The tubes are shut, and the bar is left bare. It sounds like cutlery.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "up" }
+    },
+    {
+      "what": "A mallet wound with cord",
+      "listen": "The start is a soft bump. The mallet gives, and keeps the high clang of the metal asleep.",
+      "on": "makes",
+      "at": [0.4, 0.83],
+      "remove": { "mallet": 127 },
+      "then": "A hard mallet wakes everything in the bar, clang and all.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Motor on",
+      "say": "The discs turn, and the note swells and fades. This gave the instrument its name.",
+      "set": { "motor": 100 }
+    },
+    {
+      "name": "Without the blow",
+      "say": "The mallet makes no noise, and the notes appear out of nothing.",
+      "set": { "noise": 0 }
+    },
+    {
+      "name": "No end",
+      "say": "The pedal is nailed to the floor.",
+      "set": { "decay": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/struck/marimba", "why": "what the first pin turns it into" },
+    { "to": "patches:vibraphone-fm", "why": "the same sound made from three operators" },
+    { "to": "patches:celesta-model", "why": "steel plates, worked by a keyboard" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "In 1921 a maker of drums in Indianapolis fitted a motor to a steel marimba, for effects on the variety stage. A rival in Chicago made it of aluminium in 1927 and gave it the pedal.",
+        "sure": "known",
+        "from": [0, 1]
+      },
+      {
+        "say": "Lionel Hampton found one in a radio studio in 1930, at a recording session with Louis Armstrong, and it has belonged to jazz ever since.",
+        "sure": "told",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "James Blades",
+        "title": "Percussion Instruments and Their History",
+        "year": 1970,
+        "where": "Faber and Faber"
+      },
+      {
+        "by": "Lionel Hampton with James Haskins",
+        "title": "Hamp: An Autobiography",
+        "year": 1989,
+        "where": "Warner Books"
+      },
+      {
+        "by": "Thomas D. Rossing",
+        "title": "Science of Percussion Instruments",
+        "year": 2000,
+        "where": "World Scientific"
+      }
+    ],
+    "inferred": "Bars and tubes were fitted to recordings. The motor is off here, so the sway its name comes from is found among the strange states."
+  }
+}

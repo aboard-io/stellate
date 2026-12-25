@@ -1,0 +1,106 @@
+{
+  "id": "model/free-reed/accordion",
+  "title": "Accordion",
+  "sentence": "Two small steel tongues to each note, a hair out of tune, and a bellows.",
+  "sound": "patches:accordion-model",
+  "also": ["models:accordion"],
+  "chain": {
+    "makes": "Air from the bellows makes a steel tongue swing through a slot that it almost fills.",
+    "shapes": "Almost nothing: a small wooden cell and a grille. The tongue chooses the pitch by itself.",
+    "stands": "Heard from in front, both banks of reeds together."
+  },
+  "play": {
+    "keys": ["C3", "G4", "C5"],
+    "riff": "E4, A4, C5 B4, A4, E4 F4, A4, D5 C5, B4, A4",
+    "bpm": 126,
+    "how": "Lean into the start of each bar, as an arm on a bellows does. Chords are welcome."
+  },
+  "question": "Is that shimmer a vibrato, or is it two notes that do not quite agree?",
+  "defines": [
+    {
+      "what": "Two tongues, a hair apart",
+      "listen": "A held note shimmers. Two reeds sound for every key, tuned a little apart, and they beat against each other.",
+      "on": "makes",
+      "at": [0.35, 0.35],
+      "remove": { "bank": 0 },
+      "then": "One bank alone. The note stands still and is suddenly small.",
+      "measure": { "name": "tremble", "goes": "down" }
+    },
+    {
+      "what": "A tongue that starts late",
+      "listen": "Each note leans in for a moment, while the tongue gathers its swing.",
+      "on": "makes",
+      "at": [0.65, 0.35],
+      "remove": { "gap": 0 },
+      "then": "The tongue lies closer to its slot and catches the air at once. The lean is gone.",
+      "measure": { "name": "attack", "goes": "down" }
+    },
+    {
+      "what": "Small, quick steel",
+      "listen": "The front of the note is full: a small tongue in a small cell reaches its whole tone early.",
+      "on": "shapes",
+      "at": [0.5, 0.6],
+      "remove": { "model": "reed-organ" },
+      "then": "Broad brass tongues take their place, as in a harmonium. The front of the note goes hollow.",
+      "measure": { "name": "strike", "of": [200, 600], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "No sway, no gap",
+      "say": "One bank, set close: as plain as this instrument can be.",
+      "set": { "bank": 0, "gap": 0 }
+    },
+    {
+      "name": "Wide gap",
+      "say": "The tongue stands far off its slot and is slow to be caught.",
+      "set": { "gap": 127 }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/free-reed/harmonica",
+      "why": "the same tongue, with a mouth in place of a bellows"
+    },
+    {
+      "to": "patches:bandoneon-model",
+      "why": "its cousin from the tango, with octaves in place of the shimmer"
+    },
+    { "to": "patches:harmonium-model", "why": "what the third pin turns it into" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Cyrill Demian, an Armenian organ and piano maker in Vienna, patented an instrument called the Accordion in May 1829. Each key played a whole chord.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The free reed itself is far older. The sheng of China and the khaen of Laos and north east Thailand have had it for well over two thousand years.",
+        "sure": "likely",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Pierre Monichon",
+        "title": "L'Accordéon",
+        "year": 1985,
+        "where": "Van de Velde and Payot"
+      },
+      {
+        "by": "Terry E. Miller",
+        "title": "Traditional Music of the Lao: Kaen Playing and Mawlum Singing",
+        "year": 1985,
+        "where": "Greenwood Press"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "How far apart the two banks are tuned is a choice, and every region has its own. This one is mild."
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "model/wind/oboe",
+  "title": "Oboe",
+  "sentence": "Two thin blades of cane, tied face to face, on a narrow cone.",
+  "sound": "patches:oboe-model",
+  "also": ["models:oboe"],
+  "chain": {
+    "makes": "Two blades of cane beat against each other and let through very little breath, at high pressure.",
+    "shapes": "A narrow cone of wood. A cone answers to every partial, odd and even.",
+    "stands": "Heard a little way off, from the holes more than from the bell."
+  },
+  "play": {
+    "keys": ["C4", "G4", "E5"],
+    "riff": "A4- B4, C5, D5- C5, B4, A4 G4, E4, A4-",
+    "bpm": 72,
+    "how": "Long, joined lines. An oboe player has too much air left over, never too little."
+  },
+  "question": "Why does a sound this small carry over a whole orchestra?",
+  "defines": [
+    {
+      "what": "A narrow cone",
+      "listen": "The sound is full and nasal at once. Every partial is there, and the second is often stronger than the note itself.",
+      "on": "shapes",
+      "at": [0.55, 0.5],
+      "remove": { "model": "clarinet" },
+      "then": "The cone becomes a straight tube shut at one end. The even partials fall away and the voice turns hollow.",
+      "measure": { "name": "evens", "goes": "down" }
+    },
+    {
+      "what": "A narrow, lively reed",
+      "listen": "There is a hard bright edge high in the sound: this is what carries.",
+      "on": "makes",
+      "at": [0.1, 0.5],
+      "remove": { "reed": 100 },
+      "then": "The reed turns stiff and closes less sharply. The edge goes dull and the oboe steps back into the room.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "The tongue",
+      "listen": "A note starts with a clean tick, as the tip of the tongue leaves the reed.",
+      "on": "makes",
+      "at": [0.13, 0.5],
+      "remove": { "tongue": 0 },
+      "then": "The notes ooze in on breath, with no front to them.",
+      "measure": { "name": "strike", "of": [1200, 5000], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Crushed",
+      "say": "The lips squeeze the blades together, and the note breaks into a squeal.",
+      "set": { "lip": 127 }
+    },
+    {
+      "name": "Wind in the reed",
+      "say": "A leaking reed, with as much hiss as tone.",
+      "set": { "noise": 100 }
+    },
+    {
+      "name": "Growled into",
+      "say": "The voice hums into the pipe: an old trick of shawm players and of jazz.",
+      "set": { "growl": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/wind/clarinet", "why": "a reed as well, on a tube that is no cone" },
+    {
+      "to": "patches:english-horn-model",
+      "why": "the same cone a fifth lower, with a bulb for a bell"
+    },
+    { "to": "patches:bassoon-model", "why": "the double reed again, on eight feet of folded cone" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The oboe was made out of the loud outdoor shawm in France in the middle of the 1600s, for indoor music at the court of Louis XIV. The Hotteterre family and the Philidors are usually named; nobody signed the change.",
+        "sure": "likely",
+        "from": [0, 1]
+      },
+      {
+        "say": "An orchestra tunes to the oboe. Its pitch is hard for the player to move, and its edge is easy for everybody to hear.",
+        "sure": "told",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Geoffrey Burgess and Bruce Haynes",
+        "title": "The Oboe",
+        "year": 2004,
+        "where": "Yale University Press"
+      },
+      {
+        "by": "Anthony Baines",
+        "title": "Woodwind Instruments and Their History",
+        "year": 1957,
+        "where": "Faber and Faber"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "The cone is a real oboe's. The stiffness of the reed and the pressure in the mouth were set by matching recorded notes."
+  }
+}

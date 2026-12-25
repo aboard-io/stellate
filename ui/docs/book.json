@@ -11,7 +11,7 @@
    {"title": "Pictures", "chapters": ["pictures", "video"]},
    {"title": "Finishing", "chapters": ["reference", "exporting"]}
   ]},
-  {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["sound", "filters", "modulation", "models", "cubes", "samples", "drum-kits", "chips"]},
+  {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["sound", "filters", "modulation", "models", "synth-book", "cubes", "samples", "drum-kits", "chips"]},
   {"id": "rack", "title": "Rack", "about": "Join modules with cables.", "chapters": ["racks", "walnut"]},
   {"id": "voice", "title": "Voice", "about": "Type words, and get a singer or a speaker.", "chapters": ["voices"]},
   {"id": "spl", "title": "SPL", "about": "Music as code: the language, the command line, documents, tutorials and lessons.", "groups": [

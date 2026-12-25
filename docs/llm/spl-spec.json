@@ -7752,6 +7752,15 @@
       "from",
       "value"
     ],
+    "synthbook.hear": [
+      "value"
+    ],
+    "synthbook.hold": [
+      "value"
+    ],
+    "synthbook.hush": [
+      "value"
+    ],
     "synthbook.keep": [
       "t",
       "riff",
@@ -7767,10 +7776,20 @@
     "synthbook.play": [
       "value"
     ],
+    "synthbook.record": [
+      "value",
+      "stay"
+    ],
     "synthbook.reset": [
       "value"
     ],
     "synthbook.stop": [
+      "value"
+    ],
+    "synthbook.strange": [
+      "value"
+    ],
+    "synthbook.whole": [
       "value"
     ],
     "table.addFrame": [

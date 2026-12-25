@@ -97,6 +97,10 @@
       document.head.append(link);
     }
   };
+  if (id === 'lab:synthbook') {
+    style('synthbook/page.css');
+    DRAWN.splice(DRAWN.indexOf('synthbook.js'), 0, 'synthbook/page.js');
+  }
   if (id === 'lab:post-office') {
     style('kit/plain.css', 'post-office.css');
     DRAWN.push('goodnight-ink.js', 'post-office-art.js', 'post-office.js');

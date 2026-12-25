@@ -5,6 +5,7 @@
 //   S88ModelPictures.open(track)                         the instrument large, in a window, with its settings beside it
 //   S88ModelPictures.mics(track)                         the pair on or off
 //   S88ModelPictures.draw(op, patch, w, h, more)         one picture as SVG text, anywhere
+//                                                        (more: { key, dry, bare, still }: still, nothing in it is a control)
 //   S88ModelPictures.facts(track)                        where it is played and its sizes, in words
 // svg[data-mp="TRACK"] is a picture on the page. L and R are dragged, and so is what plays it; the arrow
 // keys move what has the focus. Moving a microphone turns the pair on.
@@ -40,7 +41,7 @@ const words = (z, patch) => ({ how: z.t.say(z.now), mics: z.on ? 'Microphones ' 
 /** the picture, SVG text */
 function draw(op, patch, w, h, more) {
   patch = ready(op, patch);   const z = scene(op, patch, w, h, more); if (!z) return ''; const { s, c, v, t } = z, hit = t.at(z.now), size = Math.max(t.size, 26 / v.k), say = words(z, patch), rule = RULES.filter(r => r * v.k < w * .3 && r * v.k >= 14).slice(-1)[0] || RULES[0], label = rule >= 1 ? root.S88Units.metres(rule,{upTo:2}) : msg('unit-centimetres-short',{value:root.S88Units.number(Math.round(rule * 100))});
-  const grab = (id, name, at, inner, extra = '') => `<g class="mp-grab${extra}" data-g="${id}" tabindex="0" role="slider" aria-label="${esc(name)}" aria-valuenow="0" aria-valuetext="${esc(at)}">${inner}</g>`;
+  const grab = (id, name, at, inner, extra = '') => more && more.still ? `<g class="mp-still${extra}">${inner}</g>` : `<g class="mp-grab${extra}" data-g="${id}" tabindex="0" role="slider" aria-label="${esc(name)}" aria-valuenow="0" aria-valuetext="${esc(at)}">${inner}</g>`;
   const [px, py] = v.to(hit), hand = `<g transform="${v.at}">${X.hand[t.kind](hit[0], hit[1], size)}</g>`;
   const ears = ['L', 'R'].map(e => { const m = place(s, patch, e), [x, y] = v.to(m); return grab(e, (e === 'L' ? 'Left' : 'Right') + ' microphone', X.cm(m[0]) + ' across, ' + X.cm(m[1]) + ' down', `<circle class="mp-ring" cx="${f1(x)}" cy="${f1(y)}" r="15"/><circle class="mp-mic" cx="${f1(x)}" cy="${f1(y)}" r="9"/><text class="mp-ltr" x="${f1(x)}" y="${f1(y + 4)}">${e}</text>`, z.on ? '' : ' mp-off'); }).join('');
   return `<g transform="${v.at}">${s.draw(c)}</g>` + (t.field ? grab('touch', 'Where it is played', say.how, `<circle class="mp-ring" cx="${f1(px)}" cy="${f1(py)}" r="15"/>${hand}`) : hand) + (more && more.dry ? '' : ears)
@@ -129,5 +130,9 @@ function open(t) {
   root.S88Window.open({ id: 'model', title: s.name, icon: 'T_' + op.type, track: t, mount(body) { const box = K.h('div.mpw'); body.append(box); win = { t, box, kind: op.type + ':' + op.wave }; build(); return { resize() { looked = 0; }, close() { win = null; } }; } });
   host.render();
 }
-root.S88ModelPictures = { host(x) { if (!host && doc) { host = x; bind(); } }, tick, open, mics, draw, beside, facts: factsOf };
+/** where a point of the instrument, in parts of its own width and depth, comes in a picture W by H */
+const spot = (op, [x, y], w, h) => { const s = X.of(op); return s ? lie(s, w, h).to([x * s.w, y * s.d]) : null; };
+/** how it is played at its settings, in words */
+const how = (op, patch, key) => { const z = scene(op, patch, 600, 400, { key }); return z ? words(z, patch).how : ''; };
+root.S88ModelPictures = { spot, how, host(x) { if (!host && doc) { host = x; bind(); } }, tick, open, mics, draw, beside, facts: factsOf };
 })(typeof window !== 'undefined' ? window : globalThis);

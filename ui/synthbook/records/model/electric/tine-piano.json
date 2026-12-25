@@ -1,0 +1,105 @@
+{
+  "id": "model/electric/tine-piano",
+  "title": "Tine piano",
+  "sentence": "A hammer strikes a thin steel rod, and a coil of wire listens to it.",
+  "sound": "patches:tine-piano-model",
+  "also": ["models:tine-piano"],
+  "chain": {
+    "makes": "A hammer tipped with rubber strikes a steel tine, tuned like a fork by the heavier bar above it.",
+    "shapes": "A magnet and a coil sit at the end of the tine. How the tine passes them bends the wave.",
+    "stands": "Heard through a loudspeaker, since the thing itself is nearly silent. Its microphones stand before the cabinet."
+  },
+  "play": {
+    "keys": ["C2", "G3", "E4"],
+    "riff": "C3+G3+A#3+D#4- _, A#2+F3+G#3+D4 G2+F3+A3+C4, _, G2+F3+B3+D#4 C3+G3+A#3+D#4=",
+    "bpm": 78,
+    "how": "Chords in the middle, soft, with one hard note now and then."
+  },
+  "question": "At what point does a harder touch stop being louder and begin to bark?",
+  "defines": [
+    {
+      "what": "The coil off to one side",
+      "listen": "Played hard, the note barks. The tine swings across the magnet and not straight at it, and the wave comes out lopsided.",
+      "on": "shapes",
+      "at": [0.32, 0.38],
+      "remove": { "pickup": 127 },
+      "then": "The coil is moved to another line. The tine passes it evenly, and the growl under the note thins out.",
+      "measure": { "name": "partial", "of": 5, "goes": "down" }
+    },
+    {
+      "what": "A ping on the front",
+      "listen": "A tiny bell strikes with each note: the high voice of a rod held at one end.",
+      "on": "makes",
+      "at": [0.25, 0.44],
+      "remove": { "noise": 0 },
+      "then": "The bell is taken away. What is left is smooth from the first moment, like a flute in cotton.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A tine that rings",
+      "listen": "The note stays under the hand, almost unchanged, for as long as it is held.",
+      "on": "makes",
+      "at": [0.18, 0.4],
+      "remove": { "decay": 0 },
+      "then": "The tine is damped as it is struck, and the piano turns into a set of wood blocks.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Shaken",
+      "say": "The level swings from side to side. Stage pianos had a switch for it.",
+      "set": { "tremolo": 100 }
+    },
+    {
+      "name": "All bell",
+      "say": "The ping comes to the front and stays there.",
+      "set": { "noise": 100 }
+    },
+    {
+      "name": "A hammer of cloth",
+      "say": "So soft that only the low voice of the tine wakes.",
+      "set": { "hammer": 0 }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "patches:reed-piano-model",
+      "why": "a steel reed in place of the tine, and a rougher bark"
+    },
+    { "to": "patches:tine-piano-fm", "why": "the same sound drawn with four operators" },
+    {
+      "to": "model/electric/tonewheel-organ",
+      "why": "steel and a coil once more, without a hammer"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Harold Rhodes taught wounded airmen to play during the Second World War, on small pianos he built from the tubes of scrapped aircraft. The struck tine grew out of those.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The stage model of 1970 was heard on so many records of that decade that its bark became the sound of the decade itself.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Alan S. Lenhoff and David E. Robertson",
+        "title": "Classic Keys: Keyboard Sounds That Launched Rock Music",
+        "year": 2019,
+        "where": "University of North Texas Press"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "Where the coil stands was fitted by ear to recordings of one piano. On a real one every coil has been moved by somebody."
+  }
+}

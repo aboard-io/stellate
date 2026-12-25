@@ -1,0 +1,102 @@
+{
+  "id": "model/plucked/sitar",
+  "title": "Sitar",
+  "sentence": "A wire plucked with a wire, on a bridge that grazes it as it moves.",
+  "sound": "patches:sitar-model",
+  "chain": {
+    "makes": "A wire plectrum on the first finger, the mizrab, strikes a long thin string.",
+    "shapes": "A wide, almost flat bridge. The string rolls against it, and the touch throws the energy up into the high partials.",
+    "stands": "Heard from in front of the gourd."
+  },
+  "play": {
+    "keys": ["C3", "G3", "C4"],
+    "riff": "C3 E3, F3, G3 _, C3, F3 E3, C3, D3- C3-",
+    "bpm": 72,
+    "how": "Slowly. Let each note open before the next."
+  },
+  "question": "After the pluck, does the note fade, or does it open?",
+  "defines": [
+    {
+      "what": "A bridge that grazes the string",
+      "listen": "The note buzzes and blooms. The bridge is shaped by hand until the string only just leaves it. Players call the result jawari.",
+      "on": "shapes",
+      "at": [0.88, 0.5],
+      "remove": { "model": "steel" },
+      "then": "A narrow guitar bridge, which holds the string at one point. The buzz stops.",
+      "measure": { "name": "partial", "of": 8, "goes": "down" }
+    },
+    {
+      "what": "A plectrum of wire",
+      "listen": "A thin, exact click opens each note.",
+      "on": "makes",
+      "at": [0.83, 0.42],
+      "remove": { "pick": 0 },
+      "then": "The soft of a finger does the plucking. The front of the note goes to wool.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
+    },
+    {
+      "what": "A string that rings long",
+      "listen": "The note goes on for seconds, changing as it goes.",
+      "on": "makes",
+      "at": [0.5, 0.5],
+      "remove": { "decay": 0 },
+      "then": "The string is choked at once, and the bridge has nothing left to work on.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "High on the neck",
+      "say": "The same notes on a thicker string, far along.",
+      "set": { "neck": 127 }
+    },
+    {
+      "name": "Ringing without end",
+      "say": "Hardly anything is lost to the wood.",
+      "set": { "decay": 100 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/plucked/koto", "why": "long strings again, on a bridge that lets go cleanly" },
+    { "to": "patches:sitar-sampled", "why": "a recorded one, to hear beside this" },
+    { "to": "model/skin/tabla", "why": "who it plays with" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The sitar took shape in Delhi in the 1700s, out of long necked lutes of Persian family. The bridge that buzzes is older and Indian.",
+        "sure": "likely",
+        "from": [0]
+      },
+      {
+        "say": "Many books give the invention to Amir Khusrau, a poet of the 1200s. Nothing written in his time or for centuries after mentions it.",
+        "sure": "told",
+        "from": [0]
+      },
+      {
+        "say": "C. V. Raman, later a Nobel laureate in physics, showed in 1921 that this bridge wakes partials that, by the usual rule, the pluck should have left silent.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Allyn Miner",
+        "title": "Sitar and Sarod in the 18th and 19th Centuries",
+        "year": 1993,
+        "where": "Florian Noetzel"
+      },
+      {
+        "by": "C. V. Raman",
+        "title": "On some Indian stringed instruments",
+        "year": 1921,
+        "where": "Proceedings of the Indian Association for the Cultivation of Science 7"
+      }
+    ],
+    "inferred": "How the string rolls on the bridge follows the published idea, and was tuned by ear. The strings that ring in sympathy are few here, and a real sitar has eleven or more."
+  },
+  "care": {
+    "whose": "The gharanas, the houses of players and teachers of Hindustani music, and the makers who shape the bridges.",
+    "say": "The riff is a plain walk over a few notes and claims no raga. A raga is a way of moving that is learned from a teacher, and no setting here stands for one."
+  }
+}
