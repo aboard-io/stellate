@@ -5,8 +5,6 @@
 // HLC convergent op log with causal order and monotonic deletes, vector-clock catch-up,
 // offline-first exactly-once server upload, and server-vouched signature verification.
 // MIT
-(function (root) {
-'use strict';
 
 /** @typedef {{ ts: number, c: number }} Hlc */
 /** @typedef {{ who: string, clock: Hlc, view?: any, locked?: string, point?: any }} PresenceEntry */
@@ -1829,11 +1827,6 @@ function create(opts) {
   };
 }
 
-const api = {
+export {
   create, cmpHlc, cmpOp, canonicalOpBody, hashOp, defaultSign, defaultVerify, DEFAULTS,
 };
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = api;
-}
-/** @type {any} */ (root).S88AtlasPeers = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,9 +1,7 @@
 // @ts-check
 // ALL THAT CAN BE DONE TO THE MAP, once each (docs/ZUI.md, 8). A finger, a key, a screen reader, a script, an agent and a fuzz test do these and nothing else. A
 // command says what it takes (a JSON Schema), when it can be done, and what it did. The keys, the help and an agent's tools are made from this list. MIT
-(function (root) {
-'use strict';
-const A = typeof module !== 'undefined' && module.exports ? require('./math.js') : /** @type {any} */ (root).S88AtlasMath;
+import * as A from './math.js';
 /** @typedef {import('./index').Command} Command */
 const num = (/** @type {any} */ q = {}) => ({ type: 'number', ...q }), str = (/** @type {any} */ q = {}) => ({ type: 'string', maxLength: 400, ...q }), bool = { type: 'boolean' }, obj = (/** @type {any} */ p, /** @type {string[]} */ need = []) => ({ type: 'object', properties: p, required: need, additionalProperties: false });
 const free = (/** @type {any} */ m) => m.lock.state === 'free' || m.lock.state === 'approach' || 'something is open: close it first', here = (/** @type {any} */ m) => !m.ready ? 'the map is not here yet' : free(m), inLock = (/** @type {any} */ m) => m.lock.state !== 'free' && m.lock.state !== 'approach' || 'nothing is open';
@@ -120,15 +118,20 @@ function made(s, rnd, word = () => 'x', name = '') {
   if (s.type === 'array') return Array.from({ length: Math.floor(rnd() * Math.min(4, s.maxItems ?? 4)) }, () => made(s.items, rnd, word, name)); if (s.type === 'string') return word(name).slice(0, s.maxLength ?? 400) || 'x'; if (s.type === 'boolean') return rnd() < 0.5;
   const lo = s.minimum ?? s.exclusiveMinimum ?? -2000, hi = s.maximum ?? 2000, x = s.exclusiveMinimum === 0 ? Math.exp((rnd() - 0.5) * 6) : lo + rnd() * (hi - lo); return s.type === 'integer' ? Math.round(x) : Math.min(hi, x);
 }
-/** @param {any[]} [more] a host's own, or ones in place of these */
-const all = more => new Map([...LIST, ...(more || [])].map(c => [c.id, c]));
+/** @param {any[]} [more] a host's own. An id that is there already is an error, unless the command says `replaces: true` */
+function all(more) {
+  const l = new Map(LIST.map(c => [c.id, c]));
+  for (const c of more || []) {
+    if (l.has(c.id) && !c.replaces) throw Error(`There are two commands ${c.id}. Give yours another id, or write replaces: true in it to put it in place of the other`);
+    if (!l.has(c.id) && c.replaces) throw Error(`${c.id} replaces a command that is not there. Leave replaces out, or give the id of one that is`);
+    l.set(c.id, c);
+  }
+  return l;
+}
 /** one key as it is written in a list: Mod is Ctrl, and Command on a Mac @param {{ key: string, ctrlKey?: boolean, metaKey?: boolean, altKey?: boolean }} e */
 const keyOf = e => (e.ctrlKey || e.metaKey ? 'Mod+' : '') + (e.altKey ? 'Alt+' : '') + (e.key.length === 1 ? e.key.toUpperCase() : e.key);
 /** the command a key runs @param {Map<string, Command>} list @param {string} key */
 const byKey = (list, key) => { for (const c of list.values()) if (c.keys && c.keys.split(' / ').includes(key)) return c; return null; };
 /** as tools for an agent @param {Map<string, Command>} list */
 const tools = list => [...list.values()].map(c => ({ name: c.id.replace(/\./g, '_'), description: c.doc, inputSchema: c.input || obj({}) }));
-const api = { LIST, all, wrong, made, keyOf, byKey, tools, TYPE };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasCommands = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { LIST, all, wrong, made, keyOf, byKey, tools, TYPE };

@@ -11,9 +11,9 @@
 //   words             the words of the view, by the names in WORDS
 //   one               the widest place, in px, that has a single column
 //   keep              the name the height of the preview is kept by
-(function (root) {
-'use strict';
-const Columns = root.S88AtlasColumns;
+import * as Columns from './columns.js';
+import { count as brief, PARTS } from './scene.js';
+import { tops } from './text-view.js';
 const HEIGHT = 's88.atlas.preview';
 const WORDS = {
   back: 'Back', path: 'Path', open: 'Open in map', columns: 'Columns', height: 'Preview height',
@@ -22,7 +22,7 @@ const WORDS = {
   again: name => 'Try loading ' + name + ' again', loading: name => 'Loading ' + name,
   failed: name => 'Could not load ' + name
 };
-const coarse = () => root.matchMedia?.('(pointer: coarse)').matches ?? true;
+const coarse = () => globalThis.matchMedia?.('(pointer: coarse)').matches ?? true;
 const clamp = n => Math.max(20, Math.min(80, Math.round(n)));
 
 // What holds several kinds has the color of each, as much of it as there is.
@@ -90,7 +90,7 @@ function list(box, select, options, say) {
         icon.setAttribute('aria-hidden', 'true');
         const image = n.like && sign?.(n.like, '#1c1e21');
         // As on the map: a thing has its kind's color and sign, and a part of a file its letter.
-        const part = root.S88AtlasScene?.PARTS[n.kind];
+        const part = PARTS[n.kind];
         if (part) {
           icon.className = 'part';
           icon.textContent = part[0];
@@ -104,8 +104,7 @@ function list(box, select, options, say) {
         row.style.setProperty('--c', part ? part[1] : n.color || '');
         words.textContent = item.name;
         // The number alone is the map's way of saying it; the words are in the label.
-        const brief = root.S88AtlasScene?.count;
-        fact.textContent = unit && n.size && brief
+        fact.textContent = unit && n.size
           ? brief(n.size) + (n.note === 'KB' ? ' KB' : '') : count;
         row.replaceChildren(icon, words, fact);
         row.setAttribute('aria-label', label);
@@ -144,7 +143,7 @@ function list(box, select, options, say) {
       if (size !== minimum || next.length !== col?.length || width !== box.clientWidth) {
         minimum = size;
         width = box.clientWidth;
-        heights = root.S88AtlasText.tops(next.length);
+        heights = tops(next.length);
         for (const row of rows.values()) row.remove();
         rows.clear();
         reveal = true;
@@ -453,7 +452,4 @@ function mount(parent, map, options) {
     }
   };
 }
-const api = { mount };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-root.S88AtlasColumnsView = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { mount };

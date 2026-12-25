@@ -1,24 +1,24 @@
 /* A document as TinyLittleOffice sets one: the paper is the page, edge to edge, and the words keep the measure of a sheet with its margins */
 .dp { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; background: var(--dp-paper); color: var(--dp-ink); outline-offset: -3px;
-  --dp-paper: #fff; --dp-ink: #18181b; --dp-soft: #52525b; --dp-line: #d4d4d8; --dp-shade: #f4f4f5; --dp-accent: #4338ca; --dp-mark: #fde68a }
-[data-ground=black] .dp { --dp-paper: #000; --dp-ink: #f4f4f5; --dp-soft: #c4c4cc; --dp-line: #52525b; --dp-shade: #1c1c20; --dp-accent: #a5b4fc; --dp-mark: #5b4708 }
+  --dp-paper: var(--za-color-surface); --dp-ink: var(--za-color-ink); --dp-soft: var(--za-color-soft); --dp-line: var(--za-color-line);
+  --dp-shade: var(--za-color-ground); --dp-accent: var(--za-color-accent); --dp-mark: var(--za-color-mark) }
 .dp-page { box-sizing: border-box; max-width: calc(51rem * min(var(--atlas-u, 1), 1.6)); margin: 0 auto; padding: clamp(1.25rem, 5vw, 4rem) clamp(1rem, 6vw, 6rem) 30vh; overflow-wrap: anywhere;
-  font: 400 calc(17px * var(--atlas-u, 1))/1.6 "IBM Plex Sans", "Avenir Next", system-ui, sans-serif }
+  font: var(--za-type-weight-note) calc(var(--za-type-size-title) * var(--atlas-u, 1))/1.6 var(--za-type-text) }
 .dp-page > * { content-visibility: auto; contain-intrinsic-size: auto 60px }
-.dp-page :is(h1, h2, h3, h4, h5, h6) { margin: 1.6em 0 .5em; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; scroll-margin-top: 24px }
+.dp-page :is(h1, h2, h3, h4, h5, h6) { margin: 1.6em 0 .5em; font-weight: var(--za-type-weight-heading); line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; scroll-margin-top: 24px }
 .dp-page h1 { font-size: 2.1em; line-height: 1.1; letter-spacing: -.02em } .dp-page h2 { font-size: 1.45em } .dp-page h3 { font-size: 1.18em } .dp-page :is(h4, h5, h6) { font-size: 1em }
 .dp-page > :first-child { margin-top: 0 }
 .dp-page .hot { box-shadow: -14px 0 0 var(--dp-paper), -18px 0 0 var(--dp-accent) }
 .dp-page p { margin: 0 0 .9em } .dp-page :is(ul, ol) { margin: 0 0 .9em; padding-inline-start: 1.6em } .dp-page li { margin: 0 0 .35em } .dp-page li > :is(ul, ol) { margin: .35em 0 0 } .dp-page li::marker { color: var(--dp-accent) }
 .dp-page li.task { list-style: none; margin-inline-start: -1.4em } .dp-page li.done { color: var(--dp-soft) }
-.dp-page blockquote { margin: 0 0 .9em; padding: .1em 0 .1em 1em; border-inline-start: 3px solid var(--dp-line); color: var(--dp-soft) }
+.dp-page blockquote { margin: 0 0 .9em; padding: .1em 0 .1em 1em; border-inline-start: calc(3 * var(--za-shape-edge)) solid var(--dp-line); color: var(--dp-soft) }
 .dp-page a { color: var(--dp-accent); text-underline-offset: .15em } .dp-page mark { background: var(--dp-mark); color: inherit }
-.dp-page code { padding: .1em .35em; border-radius: 5px; background: var(--dp-shade); font: .88em/1.4 ui-monospace, "SF Mono", Menlo, monospace }
-.dp-page pre { margin: 0 0 1.1em; padding: .9em 1.1em; border-radius: 10px; background: var(--dp-shade); overflow: auto; font: .82em/1.55 ui-monospace, "SF Mono", Menlo, monospace } .dp-page pre code { padding: 0; background: none; font: inherit }
+.dp-page code { padding: .1em .35em; border-radius: var(--za-shape-corner-small); background: var(--dp-shade); font: .88em/1.4 var(--za-type-code) }
+.dp-page pre { margin: 0 0 1.1em; padding: .9em 1.1em; border-radius: var(--za-shape-corner-large); background: var(--dp-shade); overflow: auto; font: .82em/1.55 var(--za-type-code) } .dp-page pre code { padding: 0; background: none; font: inherit }
 .dp-wide { margin: 0 0 1.2em; overflow-x: auto } .dp-page table { border-collapse: collapse; font-size: .92em; line-height: 1.45; overflow-wrap: normal }
-.dp-page th { text-align: start; font-size: .85em; font-weight: 600; color: var(--dp-soft); border-bottom: 2px solid var(--dp-line) } .dp-page :is(th, td) { padding: .5em .9em .5em 0; vertical-align: top } .dp-page td { border-bottom: 1px solid var(--dp-line) } .dp-page td.n { text-align: end; font-variant-numeric: tabular-nums }
-.dp-page img { max-width: 100%; height: auto; border-radius: 8px } .dp-page .gone { color: var(--dp-soft); font-style: italic } .dp-page hr { margin: 2em 0; border: 0; border-top: 1px solid var(--dp-line) } .dp-page figure { margin: 0 0 1.1em }
-.dp :focus-visible, .dp:focus-visible { outline: 3px solid #1d5bff }
+.dp-page th { text-align: start; font-size: .85em; font-weight: var(--za-type-weight-opens); color: var(--dp-soft); border-bottom: var(--za-shape-edge-strong) solid var(--dp-line) } .dp-page :is(th, td) { padding: .5em .9em .5em 0; vertical-align: top } .dp-page td { border-bottom: var(--za-shape-edge) solid var(--dp-line) } .dp-page td.n { text-align: end; font-variant-numeric: tabular-nums }
+.dp-page img { max-width: 100%; height: auto; border-radius: var(--za-shape-corner) } .dp-page .gone { color: var(--dp-soft); font-style: italic } .dp-page hr { margin: 2em 0; border: 0; border-top: var(--za-shape-edge) solid var(--dp-line) } .dp-page figure { margin: 0 0 1.1em }
+.dp :focus-visible, .dp:focus-visible { outline: var(--za-shape-focus) solid var(--za-color-focus) }
 
 /* A narrow window: nothing is read sideways. Code is wrapped, with a sign before what goes on; a table of many columns is records */
 .dp { container-type: inline-size }
@@ -30,7 +30,7 @@
     -webkit-mask: var(--wrap-sign) 0 0 / 1.7ch 1.55em repeat-y; mask: var(--wrap-sign) 0 0 / 1.7ch 1.55em repeat-y }
   .dp-wide { overflow: visible } .dp-wide table { width: 100%; overflow-wrap: break-word } .dp-wide :is(code, a) { overflow-wrap: anywhere }
   .dp-wide.many :is(table, tbody, tr, td) { display: block } .dp-wide.many thead, .dp-wide.many tr:has(> th) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-  .dp-wide.many tr { padding: .7em 0; border-bottom: 1px solid var(--dp-line) }
-  .dp-page .dp-wide.many td { padding: 0 0 .3em; border: 0; text-align: start } .dp-wide.many td:first-child { font-weight: 600 } .dp-wide.many td:empty { display: none }
-  .dp-wide.many td:not(:first-child)[data-head]::before { content: attr(data-head) "  "; white-space: pre; color: var(--dp-soft); font-size: .85em; font-weight: 600 }
+  .dp-wide.many tr { padding: .7em 0; border-bottom: var(--za-shape-edge) solid var(--dp-line) }
+  .dp-page .dp-wide.many td { padding: 0 0 .3em; border: 0; text-align: start } .dp-wide.many td:first-child { font-weight: var(--za-type-weight-opens) } .dp-wide.many td:empty { display: none }
+  .dp-wide.many td:not(:first-child)[data-head]::before { content: attr(data-head) "  "; white-space: pre; color: var(--dp-soft); font-size: .85em; font-weight: var(--za-type-weight-opens) }
 }

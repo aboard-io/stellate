@@ -5,9 +5,7 @@
 //   - cursor-anchored zooming and rectangle framing with insets
 //   - discrete mouse-wheel vs trackpad gesture discrimination
 //   - viewport culling and auto-fitting scaled DOM boxes
-// Works as a classic browser <script>, CommonJS require(), or side-effect import in ESM.
-(function (root) {
-'use strict';
+// It needs no page.
 
 /** @param {number} value @param {number} min @param {number} max */
 function clamp(value, min, max) {
@@ -233,7 +231,7 @@ function fitScaledBox(item, box, inner, opts) {
   return hi;
 }
 
-const api = {
+export {
   clamp,
   holdRect,
   zoomAtPoint,
@@ -243,6 +241,3 @@ const api = {
   fitScaledBox,
 };
 
-root.S88SurfaceCore = api;
-if (typeof module === 'object' && module.exports) module.exports = api;
-})(typeof globalThis !== 'undefined' ? globalThis : window);

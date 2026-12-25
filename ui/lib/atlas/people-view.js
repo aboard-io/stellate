@@ -1,7 +1,10 @@
 // @ts-check
 // People, threads and news on the system map. The exporter also runs in Node. MIT
-(function (root) {
-'use strict';
+import * as Doc from './doc-view.js';
+import * as palette from './marks.js';
+import * as Rich from './rich.js';
+import * as Talk from './talk.js';
+import * as TalkView from './talk-view.js';
 /** @typedef {import('./index').Note} Note */
 /** @typedef {import('./index').Doing} Doing */
 /** @typedef {Doing | {id:string, at:number, who:''}} Work */
@@ -20,9 +23,13 @@
 /** @typedef {import('./index').Source & Required<import('./index').MoreSource> &
  *   Record<string,any>} Live */
 /** @typedef {{source:Live, me:string|Person, goTo:(id:string)=>unknown,
- *   placeOf:()=>Place|string, nameOf:(id:string)=>string, say:(text:string)=>void}} Options */
-const host = /** @type {any} */ (root);
-const palette = typeof module === 'undefined' ? host.S88AtlasMarks : require('./marks.js');
+ *   placeOf:()=>Place|string, nameOf:(id:string)=>string, say:(text:string)=>void,
+ *   parts?:Partial<Parts>}} Options */
+/** what the panel is made with. A test, or a page with no voices, says otherwise. talk: null for none
+ * @typedef {{ rich: any, doc: any, talk: any, talkView: any }} Parts */
+const PARTS = /** @type {Parts} */ ({ rich: Rich, doc: Doc, talk: Talk, talkView: TalkView });
+/** TinyLittleOffice's reader, once rich.js has brought it */
+const reader = () => /** @type {any} */ (globalThis).TLODoc;
 
 /** @param {Note[]} notes */
 function threads(notes) {
@@ -308,7 +315,8 @@ const fact = text => el('small', text);
 /** @param {string} value */
 const bytes = value => new TextEncoder().encode(value).length;
 /** @param {Options} options */
-function create({ source, me, goTo, placeOf, nameOf, say }) {
+function create({ source, me, goTo, placeOf, nameOf, say, parts }) {
+  const use = { ...PARTS, ...parts };
   /** @type {State} */
   const state = { me: typeof me === 'string' ? me : me.id,
     notes: [], people: [], news: [], presence: [] };
@@ -358,7 +366,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   const composer = el('div', '', 'pp-compose');
   const heading = el('strong');
   const quote = el('blockquote');
-  const input = host.S88AtlasRich.create({ oninput: written, onsend: submit });
+  const input = use.rich.create({ oninput: written, onsend: submit });
   const tools = el('div', '', 'pp-tools');
   const send = action('Send', submit, 'pp-send');
   const cancel = action('Cancel reply', () => compose());
@@ -406,8 +414,8 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   /** @type {any} */ let talk = null;
   /** @type {any} */ let voices = null;
   function newTalk() {
-    if (!host.S88AtlasTalk || !host.S88AtlasTalkView) return;
-    talk = host.S88AtlasTalk.create({
+    if (!use.talk) return;
+    talk = use.talk.create({
       send: (/** @type {any} */ m) => connection ? connection.send(m).catch(() => {}) : null,
       change: showVoices, level: showVoices, refused: giveBack,
       missed: (/** @type {any} */ what) => {
@@ -415,7 +423,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       }
     });
     voices?.el.remove();
-    voices = host.S88AtlasTalkView.create({ talk, name: who, say });
+    voices = use.talkView.create({ talk, name: who, say });
     head.after(voices.el);
     showVoices();
   }
@@ -630,9 +638,9 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   }
   /** What someone wrote, with its formatting @param {string} text */
   function words(text) {
-    const { S88AtlasRich: rich, S88AtlasDoc: view, TLODoc: reader } = host;
-    const node = el(reader && view ? 'div' : 'p', reader && view ? '' : text, reader && view ? 'pp-words' : '');
-    if (reader && view) node.innerHTML = rich.toHtml(view, reader, text);
+    const read = reader();
+    const node = el(read ? 'div' : 'p', read ? '' : text, read ? 'pp-words' : '');
+    if (read) node.innerHTML = use.rich.toHtml(use.doc, read, text);
     return node;
   }
   /** @param {Message} m @param {HTMLElement} row */
@@ -1034,7 +1042,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       }
     });
   }
-  let pulse = 0;
+  let pulse = 0, begun = false;
   async function start() {
     if (await source.liveMode?.() === 'static') {
       button.hidden = true;
@@ -1042,14 +1050,20 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     }
     connect();
     sync();
+    begun = true;
+    beat();
+  }
+  /** While the page is seen it says now and then where one is, and how long ago the others were heard. Hidden, nothing runs */
+  function beat() {
     clearInterval(pulse);
-    pulse = window.setInterval(() => {
+    pulse = !begun || document.hidden ? 0 : window.setInterval(() => {
       lastPlace = '';
       publish();
       if (tab === 'Now') render();
     }, 30000);
   }
   window.addEventListener('pagehide', () => {
+    begun = false;
     clearInterval(pulse);
     clearTimeout(expires);
     // (first the voices, which say goodbye over the connection)
@@ -1069,7 +1083,9 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
       lastPlace = '';
       publish();
       sync();
+      if (begun && tab === 'Now') render();
     }
+    beat();
   });
   start();
 
@@ -1100,7 +1116,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     status.textContent = '';
     compose(tab === 'Notes' ? reply : undefined);
     input.ready();
-    if (!host.TLODoc) host.S88AtlasRich.reader().then(render, () => { /* (as it was typed, then) */ });
+    if (!reader()) use.rich.reader().then(render, () => { /* (as it was typed, then) */ });
     render();
     if (opening) announceWidth();
     next.focus();
@@ -1126,8 +1142,8 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
 }
 
 // Adapter for atlas-page. Keep coordinates in the map. The sheet receives stable ids only.
-/** @param {any} map @param {Live} source @param {()=>string} where */
-function mount(map, source, where) {
+/** @param {any} map @param {Live} source @param {()=>string} where @param {Partial<Parts>} [parts] */
+function mount(map, source, where, parts) {
   /** @type {Place|undefined} */
   let selection;
   /** @returns {Place} */
@@ -1140,6 +1156,7 @@ function mount(map, source, where) {
     return { id: id.split('~tall')[0].replace(/^system~kind$/, 'system'), locked };
   }
   const view = create({
+    parts,
     source, me: 'owner', placeOf,
     nameOf(id) {
       const shown = map.scene.of(id)?.name;
@@ -1370,7 +1387,4 @@ function outline(runs, paths, rootId, now, rows = []) {
   return text;
 }
 
-const api = { create, mount, bundle, summary, outline, exportNotes };
-if (typeof module !== 'undefined' && module.exports) Object.assign(module, { exports: api });
-host.S88AtlasPeople = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { create, mount, bundle, summary, outline, exportNotes };

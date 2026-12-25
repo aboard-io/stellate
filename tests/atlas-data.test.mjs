@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs, { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import data from '../ui/lib/atlas/data-view.js';
+import * as data from '../ui/lib/atlas/data-view.js';
+import { lookNamed } from '../ui/lib/atlas/src/look/compile.js';
+import { variables } from '../ui/lib/atlas/src/look/css.js';
 
 const { shape, heights, average, lines, codeLike } = data;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -167,12 +169,9 @@ function luminance(hex) {
   return 0.05 + 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 for (const ground of ['paper', 'white', 'black']) {
-  const overrides = css.split(`.dv[data-ground="${ground}"]`)[1]?.split('}')[0] || '';
-  const palette = new Map();
-  const source = css.split('}')[0] + overrides;
-  for (const [, key, hex] of source.matchAll(/--dv-(\w+): #([a-f0-9]+);/g)) {
-    palette.set(key, luminance(hex));
-  }
+  const all = variables(lookNamed(ground)), palette = new Map();
+  for (const [, key, name] of css.split('}')[0].matchAll(/--dv-(\w+): var\((--za-color-[\w-]+)\);/g))
+    palette.set(key, luminance(all[name].slice(1)));
   let min = Infinity;
   for (const ink of ['ink', 'text', 'num', 'muted']) {
     for (const fill of ['bg', 'head', 'selected']) {
@@ -180,6 +179,6 @@ for (const ground of ['paper', 'white', 'black']) {
       min = Math.min(min, Math.max(ratio, 1 / ratio));
     }
   }
-  assert(min >= 4.5);
+  assert(min >= 7);
   console.log(ground, 'minimum palette contrast', min.toFixed(2));
 }

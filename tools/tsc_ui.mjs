@@ -23,9 +23,11 @@ try { out = execFileSync(process.execPath, [TSC, '-p', 'tsconfig.ui.json'], { cw
 const STRICT = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'tsconfig.json'), 'utf8').replace(/^\s*\/\/.*$/gm, '')).files);
 // The Studio's own scripts (the files at the top of ui/) carry no types yet: of what the checker finds in them, only a
 // name that does not exist counts, a crash waiting for its line.
+// The map's library is checked in its own repository, by its own rules (tools/atlas-vendor.mjs).
+const COPIED = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/lib/atlas/RELEASE.json'), 'utf8')).files;
 const studio = (/** @type {string} */ f) => /^ui\/[^/]+\.js$/.test(f);
 const missing = (/** @type {string} */ k) => /: TS(2304|2552): Cannot find name '(?!GPU)/.test(k);
-const found = out.split('\n').map(l => /^(\S+?)\(\d+,\d+\): error (TS\d+): (.*)$/.exec(l)).filter(m => m && !STRICT.has(m[1])).map(m => /** @type {RegExpExecArray} */ (m)[1] + ': ' + /** @type {RegExpExecArray} */ (m)[2] + ': ' + /** @type {RegExpExecArray} */ (m)[3]).filter(k => !studio(k.split(':')[0]) || missing(k));
+const found = out.split('\n').map(l => /^(\S+?)\(\d+,\d+\): error (TS\d+): (.*)$/.exec(l)).filter(m => m && !STRICT.has(m[1]) && !COPIED[m[1]]).map(m => /** @type {RegExpExecArray} */ (m)[1] + ': ' + /** @type {RegExpExecArray} */ (m)[2] + ': ' + /** @type {RegExpExecArray} */ (m)[3]).filter(k => !studio(k.split(':')[0]) || missing(k));
 const count = list => list.reduce((m, k) => m.set(k, (m.get(k) || 0) + 1), new Map());
 if (process.argv.includes('--write')) { fs.writeFileSync(BASE, found.sort().join('\n') + '\n'); console.log(found.length + ' findings -> tools/tsc-ui-baseline.txt'); process.exit(0); }
 const base = count(fs.existsSync(BASE) ? fs.readFileSync(BASE, 'utf8').split('\n').filter(Boolean) : []), now = count(found);

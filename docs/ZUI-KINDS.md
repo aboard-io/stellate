@@ -3,7 +3,7 @@
 A file of a known kind is shown as what it says and not as its text. A package manifest is its scripts and dependencies; a workflow is its triggers and jobs. On the map, in the
 filmstrip and in the browser's preview it is set in the room there is; opened, it is a page. **Source** has the text as it is written.
 
-A kind is a plugin. There may be thousands, so each is in a namespace, and none is loaded before a file of its kind is looked at.
+A kind is a plugin. There may be thousands, so each is in a namespace, and none is loaded before a file of its kind is looked at. A program that uses the library keeps kinds of its own in a folder of its own, made in the same way, and names that folder in the `kinds` of its adapter (`tools/atlas/adapters`).
 
     ui/lib/atlas/kinds/NAMESPACE/kinds.json     which files its kinds are for
     ui/lib/atlas/kinds/NAMESPACE/KIND.mjs       reads one kind

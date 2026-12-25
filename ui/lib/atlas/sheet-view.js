@@ -1,7 +1,5 @@
 // @ts-check
 // A sheet as a page: headings, lists and tables that can be read out, copied and made larger. What it says is sheet.js's to tell. MIT
-(function (root) {
-'use strict';
 const SVG = 'http://www.w3.org/2000/svg';
 /** @param {string} tag @param {Record<string, string>} [set] @param {...any} kids @returns {any} */
 function h(tag, set = {}, ...kids) {
@@ -95,5 +93,4 @@ function mount(box, o) {
   watch.observe(el);
   return { close() { watch.disconnect(); el.remove(); }, get top() { return el.scrollTop; } };
 }
-/** @type {any} */ (root).S88AtlasSheetView = { mount };
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { mount };

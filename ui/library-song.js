@@ -7,7 +7,7 @@
 // edited (part, track), so an address keeps its meaning. MIT
 (function (root) {
 'use strict';
-/** @typedef {import('./index').Chunk} Chunk @typedef {import('./index').Source} Source */
+/** @typedef {import('./lib/atlas/index').Chunk} Chunk @typedef {import('./lib/atlas/index').Source} Source */
 const HUE = /** @type {Record<string, string>} */ ({ RED: '#e52521', ORANGE: '#f06a00', YELLOW: '#ffb800', GREEN: '#00a859', SKY: '#0099cc', BLUE: '#1d5bff', PURPLE: '#7b2cbf', PINK: '#e5488a', GRAY: '#8a8a80' });
 const hue = (/** @type {string} */ c) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : HUE[String(c || '').toUpperCase()] || HUE.GRAY;
 const hash = (/** @type {string} */ s) => { let h = 2166136261; for (let i = 0; i < s.length; ++i) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
@@ -62,7 +62,7 @@ function create(song, o = {}) {
   /** @type {Set<(ids: string[]) => void>} */ const ears = new Set(); /** @type {Map<string, string>} */ const told = new Map();
   return /** @type {Source & { touch: () => string[] }} */ ({ root: 'song', async chunk(id) { const c = get(id); told.set(id, c.rev); return c; },
     async content(id) { const m = /^song\/p(\d+)\/t(\d+)$/.exec(id), p = m && parts()[+m[1]], tr = m && song().tracks[+m[2]], q = p && tr && plays(p, tr, +(m || [])[2]), lines = q ? q.notes.map((/** @type {any} */ n) => `${String(n.s).padStart(4)}  ${pitch(n.n).padEnd(4)} ${String(n.l).padStart(3)}  ${n.v == null ? 100 : n.v}${n.w ? '  ' + n.w : ''}`) : []; return { id, rev: hash(lines.join()), type: 'text', lines, from: 0, total: lines.length, spans: [], classes: [] }; },
-    async search(q, limit = 20) { const w = q.toLowerCase(), out = /** @type {import('./index').Hit[]} */ ([]), s = song(); for (const p of parts()) { const n = p.scene.name || 'Part'; if (n.toLowerCase().includes(w)) out.push({ id: 'song/p' + p.i, name: n, kind: 'section', path: [s.name], score: 1 }); s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ j) => { const q2 = plays(p, t, j); if (q2 && q2.notes.length && (t.name + ' ' + q2.name).toLowerCase().includes(w)) out.push({ id: `song/p${p.i}/t${j}`, name: t.name, kind: 'region', path: [s.name, n], score: 0.8 }); }); } return out.sort((a, b) => b.score - a.score).slice(0, limit); },
+    async search(q, limit = 20) { const w = q.toLowerCase(), out = /** @type {import('./lib/atlas/index').Hit[]} */ ([]), s = song(); for (const p of parts()) { const n = p.scene.name || 'Part'; if (n.toLowerCase().includes(w)) out.push({ id: 'song/p' + p.i, name: n, kind: 'section', path: [s.name], score: 1 }); s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ j) => { const q2 = plays(p, t, j); if (q2 && q2.notes.length && (t.name + ' ' + q2.name).toLowerCase().includes(w)) out.push({ id: `song/p${p.i}/t${j}`, name: t.name, kind: 'region', path: [s.name, n], score: 0.8 }); }); } return out.sort((a, b) => b.score - a.score).slice(0, limit); },
     async path(id) { const p = id.split('/'), out = []; for (let i = 1; i < p.length; ++i) out.push(p.slice(0, i).join('/')); return out.length ? out : ['song']; },
     watch(changed) { ears.add(changed); return () => { ears.delete(changed); }; },
     /** the song was changed: only the chunks that are different are said, so moving one note asks for one region again and not for the song */

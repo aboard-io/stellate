@@ -1,28 +1,28 @@
 /* A sheet, opened (sheet-view.js). Its colors are the map's */
-.sv { height: 100%; overflow: auto; box-sizing: border-box; padding: 22px clamp(14px, 3vw, 32px) 40px; font: 500 calc(15px * var(--sv-u, 1))/1.45 var(--ui, inherit); color: var(--sv-ink, #1c1e21); --soft: #55585c; --track: #e7e8e6; --accent: #2456b8; }
-.sv[data-ground=black] { background: #000; color: #fff; --soft: #c4c6c8; --track: #333638; --accent: #8db4ff; }
-.sv h2 { font-size: 1.55em; line-height: 1.2; font-weight: 700; margin: 0 0 4px; }
-.sv h3 { font-size: 1em; font-weight: 700; margin: 0 0 6px; }
+.sv { height: 100%; overflow: auto; box-sizing: border-box; padding: 22px clamp(14px, 3vw, 32px) 40px; font: var(--za-type-weight-leaf) calc(var(--za-type-size-read) * var(--sv-u, 1))/1.45 var(--za-type-text); color: var(--za-color-ink); --soft: var(--za-color-soft); --track: var(--za-color-track); --accent: var(--za-color-accent); }
+.sv[data-ground] { background: var(--za-color-ground); }
+.sv h2 { font-size: 1.55em; line-height: 1.2; font-weight: var(--za-type-weight-heading); margin: 0 0 4px; }
+.sv h3 { font-size: 1em; font-weight: var(--za-type-weight-heading); margin: 0 0 6px; }
 .sv p { margin: 0; max-width: 68ch; white-space: pre-line; overflow-wrap: anywhere; }
-.sv .sv-about, .sv dt, .sv th, .sv .sv-soft { color: var(--soft); font-weight: 500; }
+.sv .sv-about, .sv dt, .sv th, .sv .sv-soft { color: var(--soft); font-weight: var(--za-type-weight-leaf); }
 .sv .sv-facts { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 12px 0 0; }
 .sv .sv-facts > div { display: flex; gap: 7px; align-items: baseline; }
 .sv dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
-.sv .sv-facts dd { font-weight: 600; }
+.sv .sv-facts dd { font-weight: var(--za-type-weight-opens); }
 .sv .sv-parts { columns: 24em auto; column-gap: 34px; margin-top: 24px; }
 .sv section { break-inside: avoid; margin: 0 0 26px; }
 .sv section.long { break-inside: auto; }
 .sv .sv-list { display: grid; grid-template-columns: fit-content(42%) 1fr; gap: 2px 14px; margin: 0; }
 .sv ul { margin: 0; padding: 0; list-style: none; }
-.sv li + li { margin-top: 4px; }
 .sv li { overflow-wrap: anywhere; }
+.sv li + li { margin-top: 4px; }
 .sv table { border-collapse: collapse; width: 100%; }
 .sv th, .sv td { text-align: left; vertical-align: top; padding: 3px 14px 3px 0; overflow-wrap: break-word; }
 .sv section { overflow-x: clip; }
 .sv .sv-date { white-space: nowrap; }
 /* A table that is wider than its place breaks its long words, then any word, and loses no column */
 .sv table.sv-tight .sv-long, .sv table.sv-tighter td { overflow-wrap: anywhere; }
-.sv thead th { border-bottom: 1px solid var(--soft); }
+.sv thead th { border-bottom: var(--za-shape-edge) solid var(--soft); }
 .sv .num { text-align: right; font-variant-numeric: tabular-nums; }
 .sv .sv-bars { display: grid; grid-template-columns: fit-content(42%) 1fr auto; gap: 2px 12px; align-items: center; }
 .sv .sv-bar { height: 5px; background: var(--track); }
@@ -31,13 +31,13 @@
 .sv .sv-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
 .sv section { container-type: inline-size; }
 @container (min-width: 27em) { .sv .sv-cells { grid-template-columns: repeat(8, 1fr); } }
-.sv .sv-cells b { background: var(--track); text-align: center; font-weight: 600; padding: 2px 3px; }
+.sv .sv-cells b { background: var(--track); text-align: center; font-weight: var(--za-type-weight-opens); padding: 2px 3px; }
 .sv svg { display: block; width: 100%; }
 .sv .sv-ends { display: flex; justify-content: space-between; }
 .sv .sv-steps { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; }
 .sv .sv-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(12em, 1fr)); gap: 6px 14px; }
 .sv .sv-colors li { display: flex; gap: 8px; align-items: center; }
-.sv .sv-colors i { flex: none; width: 1.6em; height: 1.6em; border: 1px solid var(--soft); box-sizing: border-box; }
+.sv .sv-colors i { flex: none; width: 1.6em; height: 1.6em; border: var(--za-shape-edge) solid var(--soft); box-sizing: border-box; }
 .sv button.sv-to { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; cursor: pointer; }
-.sv button.sv-to:focus-visible, .sv:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sv button.sv-to:focus-visible, .sv:focus-visible { outline: var(--za-shape-focus) solid var(--accent); outline-offset: 2px; }
 @media (max-width: 600px) { .sv { padding: 14px 12px 30px; } .sv button.sv-to { padding: 11px 0; margin: -11px 0; } .sv .sv-parts { columns: 1; } .sv th, .sv td { padding-right: 8px; } }

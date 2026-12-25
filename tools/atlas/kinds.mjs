@@ -3,9 +3,9 @@
 // there can be thousands. A kind that fails, or says what cannot be set, is passed over, and the file is shown as the text it is. MIT
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-const Sheet = createRequire(import.meta.url)('../../ui/lib/atlas/sheet.js');
+import * as Sheet from '../../ui/lib/atlas/sheet.js';
+import { extraKinds } from './adapters.mjs';
 
 const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../ui/lib/atlas/kinds');
 /** no longer text than this is read, and `has` is looked for in the first part of it */
@@ -18,13 +18,14 @@ const WORD = /^[a-z][a-z0-9-]*$/;
  * @typedef {{ id: string, name: string, ends?: string[], names?: string[], path?: string, has?: string, whole?: boolean }} Rule */
 /** @typedef {{ id: string, name: string, rule: Rule, way: RegExp | null, weight: number, file: string, made: Promise<any> | null }} Kind */
 
-/** @param {{ dirs?: string[], tell?: (what: string) => void }} [o] dirs: folders of namespaces. A later one adds to those before it */
+/** @param {{ dirs?: string[], tell?: (what: string) => void }} [o] dirs: folders of namespaces. A later one adds to those before it.
+ * Without it, this library's own and then those that the adapters name */
 export function createKinds(o = {}) {
   /** @type {Map<string, Kind>} */ const all = new Map();
   /** by the end of a name, and by a whole name, so that a file is held to few @type {Map<string, Kind[]>} */ const byEnd = new Map();
   /** @type {Kind[]} */ const any = [];
   const tell = o.tell || (what => console.warn(what));
-  for (const dir of o.dirs || [HERE]) for (const ns of fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort()) {
+  for (const dir of o.dirs || [HERE, ...extraKinds]) for (const ns of fs.readdirSync(dir, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort()) {
     const at = path.join(dir, ns, 'kinds.json');
     if (!fs.existsSync(at)) continue;
     let l;

@@ -1,0 +1,88 @@
+// @ts-check
+// THE WAY OUT BY PINCHING (docs/ZUI.md, 4). A place that grew out of the map gives while two fingers come together, says when
+// letting go will leave, and leaves then. Before that it springs back. One finger is the body's own, and a pinch in a body that
+// has a scale of its own is that body's, until its scale is all the way out. MIT
+import { h } from './dom.js';
+const OUT = 0.6, OWN = 0.45, GIVES = 0.12, REST = 180;
+
+/** @param {HTMLElement} root @param {{ frame: (e: EventTarget | null) => any, zooms: (f: any) => boolean, close: (id: string) => void,
+ *   under: (f: any, on: boolean) => void, still: () => boolean, words: (k: string) => string }} o
+ * frame: the open place that an element is in, if pinching leaves it. under: shows what the place lies over */
+function createPinch(root, o) {
+  /** the gesture. from: how far apart the fingers were. free: the body's own scale does not take it
+   * @type {{ f: any, from: number, k: number, free: boolean, line: number } | null} */ let now = null;
+  let rest = 0;
+  const hint = h('div', { class: 'za-letgo', hidden: true, 'aria-hidden': 'true' });
+  root.append(hint);
+  const apart = (/** @type {TouchList} */ t) => Math.max(1, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY));
+
+  /** @param {any} f @param {number} from */
+  function begin(f, from) {
+    const end = f.body?.atEdge?.('zoom'), own = o.zooms(f);
+    now = { f, from, k: 1, free: own ? end === 'start' || end === 'both' : end == null || end === 'start' || end === 'both', line: own ? OWN : OUT };
+    if (now.free) o.under(f, true);
+  }
+  /** @param {number} k how far apart they are now, of what they were */
+  function pull(k) {
+    if (!now?.free) return;
+    now.k = Math.min(1, k);
+    const s = now.f.el.style, b = now.f.box0, gives = GIVES * Math.min(1, (1 - now.k) / (1 - now.line));
+    s.transition = '';
+    s.transformOrigin = `${b.x + b.w / 2}px ${b.y + b.h / 2}px`;
+    s.scale = o.still() ? '' : String(1 - gives);
+    hint.hidden = now.k >= now.line;
+    hint.textContent = o.words('letGo');
+    hint.style.top = b.y + 12 + 'px';
+  }
+  /** @param {boolean} [taken] the browser has taken the gesture: nothing is done with it */
+  function end(taken = false) {
+    clearTimeout(rest);
+    rest = 0;
+    if (!now) return;
+    const { f, k, line, free } = now, s = f.el.style;
+    now = null;
+    hint.hidden = true;
+    if (!free) return;
+    const leaves = !taken && k < line && f.el.isConnected, was = s.scale;
+    s.scale = '';
+    s.transformOrigin = '';
+    // (it may ask about work that is not saved: then it stays, and is whole again)
+    if (leaves) o.close(f.place);
+    if (f.el.isConnected && was && !o.still()) {
+      const b = f.box0, origin = `${b.x + b.w / 2}px ${b.y + b.h / 2}px`;
+      f.el.animate([{ scale: was, transformOrigin: origin }, { scale: '1', transformOrigin: origin }], { duration: 160, easing: 'ease-out' }).finished.then(() => { if (now?.f !== f) o.under(f, false); }, () => {});
+    } else o.under(f, false);
+  }
+
+  const start = (/** @type {TouchEvent} */ e) => {
+    if (e.touches.length > 2) { end(true); return; }
+    if (e.touches.length !== 2 || now) return;
+    const f = o.frame(e.touches[0].target);
+    if (f && f === o.frame(e.touches[1].target)) begin(f, apart(e.touches));
+  };
+  const move = (/** @type {TouchEvent} */ e) => {
+    if (!now || e.touches.length !== 2) return;
+    if (now.free && e.cancelable) e.preventDefault();
+    pull(apart(e.touches) / now.from);
+  };
+  const up = (/** @type {TouchEvent} */ e) => { if (now && !rest && e.touches.length < 2) end(); };
+  const lost = () => { if (!rest) end(true); };
+  // (a wheel with Ctrl is a pinch on a trackpad. It has ended when it rests)
+  const wheel = (/** @type {WheelEvent} */ e) => {
+    if (!e.ctrlKey) return;
+    const f = now ? now.f : o.frame(e.target);
+    if (!f) return;
+    e.preventDefault();
+    if (!now) begin(f, 1);
+    if (now?.free) pull(now.k * Math.exp(-e.deltaY * 0.01));
+    clearTimeout(rest);
+    rest = window.setTimeout(end, REST);
+  };
+  const HANDS = /** @type {[string, any][]} */ ([['touchstart', start], ['touchmove', move], ['touchend', up], ['touchcancel', lost], ['wheel', wheel]]);
+  for (const [t, f] of HANDS) root.addEventListener(t, f, { passive: false });
+  return {
+    /** the place is gone, or another has come */ stop() { if (now && !now.f.el.isConnected) { clearTimeout(rest); rest = 0; now = null; hint.hidden = true; } },
+    close() { clearTimeout(rest); for (const [t, f] of HANDS) root.removeEventListener(t, f); hint.remove(); },
+  };
+}
+export { createPinch };

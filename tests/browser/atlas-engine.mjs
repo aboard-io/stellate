@@ -12,7 +12,39 @@ const down = async p => { for (let i = 0; i < 6; ++i) { const f = await file(p);
 try {
   for (const q of ['', '?canvas']) { const p = await open({}, q), why = (q || 'webgl') + ': ', kind = await p.evaluate(() => map.draw.stats.kind); assert.equal(kind, q ? 'canvas' : 'webgl2');
     // what is under the pointer stays there, through a wheel, a pinch on a trackpad and a turn back
-    const at = [500, 380], w0 = await p.evaluate(([x, y]) => S88AtlasMath.toWorld(map.view, x, y), at); await p.mouse.move(...at); let off = 0; for (let i = 0; i < 60; ++i) { await p.evaluate(([x, y, d]) => document.querySelector('.atlas').dispatchEvent(new WheelEvent('wheel', { deltaY: d, ctrlKey: true, clientX: x, clientY: y, bubbles: true, cancelable: true })), [...at, i < 40 ? -7 : 9]); off = Math.max(off, await p.evaluate(([w, a]) => { const s = S88AtlasMath.toScreen(map.view, w.x, w.y); return Math.hypot(s.x - a[0], s.y - a[1]); }, [w0, at])); } assert(off < 0.5, why + 'the anchor moves ' + off); say.push(why + 'anchor ' + off.toExponential(1) + ' px'); await p.waitForTimeout(250); if ((await state(p)).s !== 'free') await p.keyboard.press('Escape'); await rest(p); await p.keyboard.press('0'); await rest(p);
+    // Each step is measured against what is loaded at that step: headings keep a size to be read at, so a deeper level that
+    // arrives half way changes the coordinate, and never the picture. Then the thing itself, as it was drawn.
+    const at = [500, 380];
+    await p.mouse.move(...at);
+    let off = 0, drawn = 0;
+    for (let i = 0; i < 60; ++i) {
+      const r = await p.evaluate(([x, y, d, look]) => new Promise(done => {
+        const under = () => map.scene.shown
+          .filter(s => s.id && s.x <= x && s.x + s.w >= x && s.y <= y && s.y + s.h >= y)
+          .sort((a, b) => b.depth - a.depth)[0];
+        const step = () => {
+          const u = look && under(), w = S88AtlasMath.toWorld(map.view, x, y);
+          const share = u && [(x - u.x) / u.w, (y - u.y) / u.h];
+          document.querySelector('.atlas').dispatchEvent(new WheelEvent('wheel', {
+            deltaY: d, ctrlKey: true, clientX: x, clientY: y, bubbles: true, cancelable: true,
+          }));
+          const s = S88AtlasMath.toScreen(map.view, w.x, w.y), step = Math.hypot(s.x - x, s.y - y);
+          if (!u) return done({ step, drawn: 0 });
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            const n = map.scene.shown.find(s => s.id === u.id);
+            const moved = n ? Math.hypot(n.x + share[0] * n.w - x, n.y + share[1] * n.h - y) : 0;
+            done({ step, drawn: moved });
+          }));
+        };
+        if (look) requestAnimationFrame(step); else step();
+      }), [...at, i < 40 ? -7 : 9, i % 4 === 3]);
+      off = Math.max(off, r.step);
+      drawn = Math.max(drawn, r.drawn);
+    }
+    assert(off < 0.01, why + 'the anchor moves ' + off);
+    assert(drawn < 0.5, why + 'the thing under the finger moves ' + drawn);
+    say.push(why + 'anchor ' + off.toExponential(1) + ' px, the thing drawn ' + drawn.toFixed(2) + ' px');
+    await p.waitForTimeout(250); if ((await state(p)).s !== 'free') await p.keyboard.press('Escape'); await rest(p); await p.keyboard.press('0'); await rest(p);
     // a tour: the work of a frame, no hole, no more held than allowed
     const t = await p.evaluate(async () => { const M = map, st = M.stats; st.work.length = 0; st.holes = 0; let seed = 3; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647, glyphs = [], calls = []; for (let i = 0; i < 24; ++i) { const l = M.scene.shown.filter(s => s.depth && s.w > 40 && s.kind === 'folder'), s = l[Math.floor(R() * l.length)]; if (i % 4 === 3 || !s) M.home(); else M.go(s.id); await new Promise(r => setTimeout(r, 60)); while (M.moving) { glyphs.push(M.draw.stats.glyphs || 0); calls.push(M.draw.stats.calls); await new Promise(r => requestAnimationFrame(r)); } } const w = [...st.work].sort((a, b) => a - b); return { n: w.length, mid: w[w.length >> 1], p95: w[Math.floor(w.length * 0.95)], max: w[w.length - 1], holes: st.holes, held: M.space.size, glyphs: Math.max(...glyphs), calls: Math.max(...calls) }; });
     say.push(why + JSON.stringify(t)); assert(t.p95 < 16.7, why + 'a frame is ' + t.p95 + ' ms of work'); assert.equal(t.holes, 0, why + 'frames with a hole'); assert(t.held.chunks <= 401); if (!q) assert(t.calls < 250, why + t.calls + ' calls'); await rest(p);

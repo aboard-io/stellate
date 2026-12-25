@@ -1,4 +1,4 @@
-// Stellate component audit, surface-map kinds, the atlas's palette contrast, and library-index checks. MIT
+// Stellate component audit, surface-map kinds, and library-index checks. MIT
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -50,29 +50,12 @@ const declared = new Set(), built = new Set();
     G: { PF: { fields: { lfo: {} } }, FILT: [], COL: [] }, bars: () => 4,
     X: { top: () => [{ id: 'tempo', h: 32 }] }, Z: { shapeOf: () => true }, moves: { lanes: () => [] },
     chordName: String, nice: String, color: () => '#111111', secName: String, secStart: () => 0, secBars: q => q.bars,
-    sceneAt: () => ({ prog: 0 }), patAt: () => 0, padsOf: () => ['Pad'], clipSpans: () => [{ from: 0, to: 4 }],
+    sceneAt: () => ({ prog: 0 }), patAt: () => 0, padsOf: () => ['Pad'], onFace: () => false, clipSpans: () => [{ from: 0, to: 4 }],
   };
   for (const item of window.S88SurfaceMap(g).build().items) built.add(item.kind);
 }
 for (const kind of new Set([...declared, ...built])) assert.ok(Object.hasOwn(T, kind), 'Missing surface kind ' + kind);
 assert.deepEqual(built, declared);
-
-// The atlas's own palette (ui/atlas-page.css) has the contrast docs/ZUI-DESIGN.md says.
-const raw = read('ui/atlas-page.css'), design = read('docs/ZUI-DESIGN.md');
-function light(token) {
-  const hex = raw.match(new RegExp('--' + token + ': *(#[a-f0-9]{3,6})', 'i'))[1].replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3');
-  const [r, g, b] = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16) / 255)
-    .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-for (const [fg, backgrounds, min] of [['ink', ['surf', 'bg', 'rec'], 4.5],
-  ['mut', ['surf', 'bg', 'rec'], 4.5], ['blue', ['surf', 'bg', 'rec'], 3]]) {
-  for (const bg of backgrounds) {
-    const a = light(fg), b = light(bg), ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-    assert.ok(ratio >= min, fg + '/' + bg);
-    assert.ok(design.includes(ratio.toFixed(2)), 'Update contrast in design for ' + fg + '/' + bg);
-  }
-}
 
 // Component audit (docs/ZUI-COMPONENTS.md) against ui/daw*, ui/kit*, and ui/library-index.json.
 const audit = read('docs/ZUI-COMPONENTS.md');

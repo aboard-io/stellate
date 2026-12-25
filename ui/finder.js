@@ -9,8 +9,7 @@
 'use strict';
 const W = window, msg = W.S88L10n.t;
 const { h, icon, menu } = W.S88Plain;
-const FILES = ['columns', 'text-view', 'columns-view'].map(f => 'lib/atlas/' + f + '.js')
-  .concat('lib/atlas/columns-view.css');
+const FILES = ['lib/atlas/look.css', 'lib/atlas/columns-view.css'];
 const ROOT = 'lib', KEEP = 's88.library.width';
 const FEW = 6, MOST = 200; // (of a group of what was found, at first and when it is opened)
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));

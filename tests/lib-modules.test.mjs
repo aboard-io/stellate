@@ -144,3 +144,7 @@ unsub();
 assert(events.length >= 6);
 
 console.log('lib-modules: ok (exports, surface, music, ops)');
+
+// 6. The map's library is a copy of a release: nothing in it is changed here (tools/atlas-vendor.mjs)
+const { changed } = await import('../tools/atlas-vendor.mjs');
+assert.deepEqual(changed(), [], 'mend the library in its own repository, and copy it again');

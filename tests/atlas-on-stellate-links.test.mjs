@@ -68,7 +68,7 @@ ok(symbolTargets > 20, `certain symbol-level command links extracted (count=${sy
 
 ok(hasEdge(repoAll, 'f:tools/atlas/index.mjs', 'f:tools/atlas/tokens.mjs', 'import'), 'index.mjs -> tokens.mjs import');
 ok(hasEdge(repoAll, 'f:tools/atlas/index.mjs', 'f:ui/lib/atlas/math.js', 'import'), 'index.mjs -> math.js require');
-ok(hasEdge(repoAll, 'f:ui/atlas.html', 'f:ui/lib/atlas/math.js', 'script'), 'atlas.html -> math.js script');
+ok(hasEdge(repoAll, 'f:ui/atlas.html', 'f:ui/lib/atlas/bridge.js', 'script'), 'atlas.html -> bridge.js script');
 ok(hasEdge(repoAll, 'f:ui/export-page.js', 'f:ui/export-worker.js', 'script'), 'export-page.js -> export-worker.js');
 ok(hasEdge(repoAll, 'f:ui/export-worker.js', 'f:ui/export-core.js', 'script'), 'export-worker.js -> export-core.js');
 ok(hasEdge(repoAll, 'f:ui/web-backend.js', 'f:ui/worklet.js', 'script'), 'web-backend.js -> worklet.js');

@@ -593,7 +593,7 @@ const GIT_BIN = resolveGitBin();
 
 function execGit(args, cwd, timeoutMs = 4000) {
   return new Promise((resolve, reject) => {
-    execFile(GIT_BIN, args, {
+    execFile(GIT_BIN, ['--no-optional-locks', ...args], {
       cwd,
       encoding: 'utf8',
       maxBuffer: 1 << 23,
@@ -678,6 +678,10 @@ export function createLive(opts) {
   const wtWatchers = new Map();
   const dirtyWorktrees = new Set();
   const worktreeCache = new Map();
+  const wtIndexPaths = new Map();
+  let gitCommonDir = null;
+  let lastCommonSig = '';
+  let worktreeSweepTick = 0;
   let awaitingRoots = opts.watchWorktrees;
   let roots = [{ path: index.realRoot || index.root, branch: '' }];
   /** where each worktree left the main branch: `head main` -> commit */
@@ -914,6 +918,7 @@ export function createLive(opts) {
   function detachSse(client) {
     if (sseClients.delete(client)) {
       scheduleScan();
+      scheduleWorktrees();
       detachWho(client.who);
     }
   }
@@ -921,6 +926,7 @@ export function createLive(opts) {
   function detachWs(client) {
     if (wsClients.delete(client)) {
       scheduleScan();
+      scheduleWorktrees();
       signals.gone(client);
       detachWho(client.actor.id);
     }
@@ -1013,6 +1019,7 @@ export function createLive(opts) {
     };
     sseClients.add(client);
     scheduleScan();
+    scheduleWorktrees();
     res.on('drain', () => client.slow.drained());
     const onClose = () => {
       client.slow.stop();
@@ -1386,7 +1393,7 @@ export function createLive(opts) {
     } finally {
       busy = false;
       const cost = performance.now() - start;
-      nextLook = start + Math.max(3000, Math.min(60000, cost * 10));
+      nextLook = start + Math.max(3000, Math.min(60000, Math.max(cost * 10, Math.min(50000, cost * 120))));
       scheduleScan();
     }
   }
@@ -2349,12 +2356,83 @@ export function createLive(opts) {
     return index.rootId || 'system';
   }
 
+  async function statSig(filePath) {
+    try {
+      const st = await fsp.stat(filePath);
+      return `${Math.round(st.mtimeMs)}:${Math.round(st.ctimeMs)}:${st.size}`;
+    } catch {
+      return '';
+    }
+  }
+
+  async function gitDirOf(wtPath) {
+    const dotGit = path.join(wtPath, '.git');
+    try {
+      const st = await fsp.stat(dotGit);
+      if (st.isDirectory()) return dotGit;
+      const txt = await fsp.readFile(dotGit, 'utf8');
+      const m = /^gitdir:\s*(.+)$/m.exec(txt);
+      return m ? path.resolve(wtPath, m[1].trim()) : '';
+    } catch {
+      return '';
+    }
+  }
+
+  async function indexPathOf(wtPath) {
+    if (wtIndexPaths.has(wtPath)) return wtIndexPaths.get(wtPath);
+    const gd = await gitDirOf(wtPath);
+    const p = gd ? path.join(gd, 'index') : '';
+    if (p) wtIndexPaths.set(wtPath, p);
+    return p;
+  }
+
+  async function commonGitDir() {
+    if (gitCommonDir !== null) return gitCommonDir;
+    const gd = await gitDirOf(index.root);
+    if (!gd) return (gitCommonDir = '');
+    try {
+      const c = (await fsp.readFile(path.join(gd, 'commondir'), 'utf8')).trim();
+      gitCommonDir = c ? path.resolve(gd, c) : gd;
+    } catch {
+      gitCommonDir = gd;
+    }
+    return gitCommonDir;
+  }
+
+  async function commonDirSig() {
+    const dir = await commonGitDir();
+    if (!dir) return '';
+    const parts = await Promise.all([
+      statSig(path.join(dir, 'worktrees')),
+      statSig(path.join(dir, 'refs', 'heads')),
+      statSig(path.join(dir, 'packed-refs')),
+      statSig(path.join(dir, 'HEAD')),
+    ]);
+    return parts.join('|');
+  }
+
+  async function filesUnchanged(wtPath, files) {
+    if (!files.size) return true;
+    const checks = await Promise.all([...files].map(async ([rel, entry]) => {
+      try {
+        const st = await fsp.stat(path.join(wtPath, rel));
+        return Math.round(st.mtimeMs) === entry.mtimeMs && st.size === entry.size;
+      } catch {
+        return entry.mtimeMs === 0;
+      }
+    }));
+    return checks.every(Boolean);
+  }
+
+  const IGNORE_WT_WATCH = /(^|[\\/])(\.git|\.atlas)([\\/]|$)/;
+
   function ensureWorktreeWatch(wtPath) {
     if (!opts.watchWorktrees || closed || wtWatchers.has(wtPath)) {
       return;
     }
     try {
-      const w = fs.watch(wtPath, { recursive: true }, () => {
+      const w = fs.watch(wtPath, { recursive: true }, (_event, filename) => {
+        if (filename && IGNORE_WT_WATCH.test(String(filename))) return;
         dirtyWorktrees.add(wtPath);
       });
       w.on('error', () => {});
@@ -2370,6 +2448,13 @@ export function createLive(opts) {
     }
     worktreePolling = true;
     try {
+      if (pollOpts.onlyDirty && worktreeCache.size > 0 && dirtyWorktrees.size === 0) {
+        const allWatched = [...worktreeCache.keys()].every(p => wtWatchers.has(p));
+        if (allWatched) {
+          const sig = await commonDirSig();
+          if (sig && sig === lastCommonSig) return worktrees();
+        }
+      }
       let wtOut;
       try {
         wtOut = await execGit(['worktree', 'list', '--porcelain'], index.root);
@@ -2386,32 +2471,40 @@ export function createLive(opts) {
       roots = wts.map(w => ({ path: w.path, branch: w.branch || 'detached' }))
         .sort((a, b) => b.path.length - a.path.length);
       const mainBranch = await detectMainBranch(wts);
-      // (asked once for all of them, and only when one is looked at: each question is a program started)
-      let mainHead = '';
+      // (read mainHead straight from porcelain output when main has a worktree; saves 1 git spawn)
+      let mainHead = wts.find(w => w.branch === mainBranch)?.head || '';
+      if (!mainHead && wts.some(w => (w.branch || path.basename(w.path) || 'detached') !== mainBranch)) {
+        try { mainHead = (await execGit(['rev-parse', mainBranch], index.root)).trim(); } catch { /* ignore */ }
+      }
       const seenPaths = new Set();
       const tNow = now();
 
-      for (const wt of wts) {
-        if (closed) {
-          break;
-        }
-        seenPaths.add(wt.path);
+      async function pollOne(wt) {
+        if (closed) return;
         ensureWorktreeWatch(wt.path);
         const prev = worktreeCache.get(wt.path);
-        if (pollOpts.onlyDirty && prev && wtWatchers.has(wt.path) && !dirtyWorktrees.has(wt.path)) {
-          continue;
+        const wasDirty = dirtyWorktrees.has(wt.path);
+        if (pollOpts.onlyDirty && prev && wtWatchers.has(wt.path) && !wasDirty) {
+          return;
         }
         dirtyWorktrees.delete(wt.path);
         const branch = wt.branch || path.basename(wt.path) || 'detached';
         const isMain = branch === mainBranch;
         let baseRef = 'HEAD';
-        if (!isMain) {
+        if (!isMain && mainHead) {
           try {
-            mainHead = mainHead || (await execGit(['rev-parse', mainBranch], index.root)).trim();
             baseRef = await forkOf(wt, mainHead) || 'HEAD';
           } catch {
             // No commit in common: what is not committed, then.
           }
+        }
+        const idxPath = await indexPathOf(wt.path);
+        const indexSig = idxPath ? await statSig(idxPath) : '';
+        if (prev && wtWatchers.has(wt.path) && !wasDirty
+          && prev.head === wt.head && prev.branch === branch && prev.baseRef === baseRef
+          && prev.indexSig && prev.indexSig === indexSig
+          && await filesUnchanged(wt.path, prev.files)) {
+          return;
         }
         const workerId = 'wt:' + cleanName(branch, MAX_NAME_LEN - 3);
 
@@ -2422,7 +2515,7 @@ export function createLive(opts) {
           try {
             numOut = await execGit(['diff', '--numstat', 'HEAD'], wt.path);
           } catch {
-            continue;
+            return;
           }
         }
 
@@ -2430,16 +2523,20 @@ export function createLive(opts) {
         const fileEntries = new Map();
         let anyChanged = !prev || prev.numstatKey !== numOut || prev.branch !== branch;
 
-        for (const [rel, counts] of numMap) {
-          let mtimeMs = 0;
+        const statList = await Promise.all([...numMap].map(async ([rel, counts]) => {
+          let mtimeMs = 0, size = 0;
           try {
             const st = await fsp.stat(path.join(wt.path, rel));
             mtimeMs = Math.round(st.mtimeMs);
+            size = st.size;
           } catch {
             // Deleted in worktree.
           }
+          return [rel, counts, mtimeMs, size];
+        }));
+        for (const [rel, counts, mtimeMs, size] of statList) {
           const prevEntry = prev && prev.files.get(rel);
-          if (!prevEntry || prevEntry.mtimeMs !== mtimeMs
+          if (!prevEntry || prevEntry.mtimeMs !== mtimeMs || prevEntry.size !== size
             || prevEntry.added !== counts.added || prevEntry.deleted !== counts.deleted) {
             anyChanged = true;
           }
@@ -2447,6 +2544,7 @@ export function createLive(opts) {
             added: counts.added,
             deleted: counts.deleted,
             mtimeMs,
+            size,
             ranges: prevEntry ? prevEntry.ranges : [],
           });
         }
@@ -2522,12 +2620,21 @@ export function createLive(opts) {
           }, { fromWorktree: true, skipRate: true });
         }
 
-        worktreeCache.set(wt.path, { baseRef, branch, workerId, isMain, numstatKey: numOut, files: fileEntries });
+        worktreeCache.set(wt.path, { head: wt.head, indexSig, baseRef, branch, workerId, isMain, numstatKey: numOut, files: fileEntries });
       }
+
+      for (const wt of wts) seenPaths.add(wt.path);
+      const limit = Math.min(4, wts.length);
+      let nextIdx = 0;
+      await Promise.all(Array.from({ length: limit }, async () => {
+        while (nextIdx < wts.length && !closed) await pollOne(wts[nextIdx++]);
+      }));
+      lastCommonSig = await commonDirSig();
 
       for (const oldPath of [...worktreeCache.keys()]) {
         if (!seenPaths.has(oldPath)) {
           worktreeCache.delete(oldPath);
+          wtIndexPaths.delete(oldPath);
           const w = wtWatchers.get(oldPath);
           if (w) {
             try {
@@ -2595,22 +2702,34 @@ export function createLive(opts) {
     return out;
   }
 
-  if (opts.watchWorktrees) {
+  function scheduleWorktrees() {
+    if (!opts.watchWorktrees) return;
+    if (closed || !(sseClients.size || wsClients.size)) {
+      if (worktreeTimer) {
+        clearTimeout(worktreeTimer);
+        clearInterval(worktreeTimer);
+        worktreeTimer = null;
+      }
+      return;
+    }
+    if (worktreeTimer) return;
     const pollMs = Math.max(1000, opts.worktreePollMs ?? DEFAULT_WORKTREE_POLL_MS);
-    let sweepTick = 0;
     worktreeTimer = setTimeout(() => {
-      if (closed) {
+      if (closed || !(sseClients.size || wsClients.size)) {
+        worktreeTimer = null;
         return;
       }
-      pollWorktrees().catch(() => {});
+      pollWorktrees({ onlyDirty: worktreeCache.size > 0 }).catch(() => {});
       worktreeTimer = setInterval(() => {
-        if (closed) {
+        if (closed || !(sseClients.size || wsClients.size)) {
+          clearInterval(worktreeTimer);
+          worktreeTimer = null;
           return;
         }
-        pollWorktrees({ onlyDirty: (++sweepTick % 4) !== 0 }).catch(() => {});
+        pollWorktrees({ onlyDirty: (++worktreeSweepTick % 4) !== 0 }).catch(() => {});
       }, pollMs);
       worktreeTimer.unref();
-    }, 250);
+    }, 50);
     worktreeTimer.unref();
   }
 
@@ -2770,6 +2889,7 @@ export function createLive(opts) {
     client.ws = ws;
     wsClients.add(client);
     scheduleScan();
+    scheduleWorktrees();
 
     const curSeq = store.latestSeq();
     const unreadInfo = actor.id ? store.countUnread(actor.id) : { last_seen_seq: 0, unread: 0 };

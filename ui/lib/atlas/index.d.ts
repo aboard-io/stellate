@@ -1,6 +1,43 @@
 // The contract of the atlas: a zoomable space of things. docs/ZUI.md says why. (MIT)
 // Pure parts (space, camera, lock) run in node. Only gl.js and atlas.js touch the page.
 
+// the parts, as index.js gives them out
+export * as camera from '../surface/camera.js';
+export * as math from './math.js';
+export * as reading from './reading.js';
+export * as sheet from './sheet.js';
+export * as lock from './lock.js';
+export * as space from './space.js';
+export * as scene from './scene.js';
+export * as commands from './commands.js';
+export * as model from './model.js';
+export * as gl from './gl.js';
+export * as atlas from './atlas.js';
+export * as columns from './columns.js';
+export * as columnsView from './columns-view.js';
+export * as access from './access.js';
+export * as docView from './doc-view.js';
+export * as strip from './strip.js';
+export * as dataView from './data-view.js';
+export * as sheetView from './sheet-view.js';
+export * as links from './links.js';
+export * as ties from './ties.js';
+export * as scope from './scope.js';
+export * as sourceHttp from './source-http.js';
+export * as textView from './text-view.js';
+export * as marks from './marks.js';
+export * as rich from './rich.js';
+export * as peers from './peers.js';
+export * as peerLink from './peer-link.js';
+export * as talk from './talk.js';
+export * as talkView from './talk-view.js';
+export * as peopleView from './people-view.js';
+export * as term from './term.js';
+export * as time from './time.js';
+export * as when from './when.js';
+export * as library from './src/index.js';
+export * as core from './src/core.js';
+
 /** A rectangle in its chunk's unit space: 0..1 across the chunk's own width AND 0..1 down its own height. */
 export type UnitRect = [x: number, y: number, w: number, h: number];
 
@@ -135,10 +172,22 @@ export type LockEvent =
   | { type: 'zoom'; factor: number; facing: string | null; cover: number; ended: boolean; edge?: boolean };
 
 // ------------------------------------------------------------------ what the core gives a renderer (docs/ZUI-MATH.md, 12)
+/** One mark. color: '#rrggbb', '#rgb', 'rgb(…)', or the name of a paint in the look, such as 'ink' */
 export type Op =
-  | { op: 'rect'; x: number; y: number; w: number; h: number; r: number; color: string; a: number; id?: string }
-  | { op: 'text'; x: number; y: number; size: number; weight: number; color: string; a: number; text: string; most: number; id?: string; role: 'face' | 'heading' | 'line' | 'note' }
-  | { op: 'image'; x: number; y: number; w: number; h: number; a: number; src: string; id?: string }
+  /** r: its corner. line: only its edge, so thick, all of it inside the box */
+  | { op: 'rect'; x: number; y: number; w: number; h: number; r: number; color: string; a: number; id?: string; line?: number }
+  /** y: the line that its letters stand on. weight 0 is the font of code */
+  | { op: 'text'; x: number; y: number; size: number; weight: number; color: string; a: number; text: string; most: number;
+    id?: string; role: 'face' | 'heading' | 'line' | 'note' | 'sign' }
+  /** say: what it is, where no picture can be shown */
+  | { op: 'image'; x: number; y: number; w: number; h: number; a: number; src: string; id?: string; say?: string }
+  /** through x, y, x, y… Its ends and its corners are round */
+  | { op: 'line'; points: readonly number[]; width: number; color: string; a: number; id?: string }
+  /** a path in a square of 24, drawn as a line. x and y are its top left. say: a letter or a word for it in a terminal */
+  | { op: 'sign'; path: string; x: number; y: number; size: number; color: string; a: number; say?: string; id?: string }
+  /** what a pen drew, kept and moved: its marks are in px at type 1 from x, y, and what is outside w and h is cut off.
+   * unit: how large such a px is now */
+  | { op: 'drawing'; marks: readonly Op[]; x: number; y: number; w: number; h: number; unit: number; a: number; id?: string }
   | { op: 'clip'; x: number; y: number; w: number; h: number } | { op: 'unclip' };
 /** Anything that can draw: WebGL, a canvas, Metal, a terminal, pads. */
 export interface Renderer {

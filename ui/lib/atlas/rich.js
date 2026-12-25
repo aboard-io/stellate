@@ -2,8 +2,6 @@
 // WORDS WITH FORMATTING, FOR A NOTE OR A MESSAGE: TinyLittleOffice's editor (ui/vendor/tlo/text.js) in a box with its
 // buttons above it. What is written is kept as text, Markdown and a little more, so a note can be read anywhere and given
 // to a model as it is. Until the editor has come, or if it never does, the box is a plain one that takes the same text. MIT
-(() => {
-'use strict';
 /** @typedef {{ blocks: any[] }} Doc */
 /** @typedef {{ oninput?: () => void, onsend?: () => void, load?: () => Promise<any>, say?: (text: string) => void }} Options */
 
@@ -241,10 +239,6 @@ function load() {
 }
 /** What reads the text that is kept */
 const reader = () => bring('doc.js', 'TLODoc');
-const here = typeof document !== 'undefined' && document.currentScript instanceof HTMLScriptElement ? document.currentScript.src : '';
-const home = here ? new URL('../../vendor/tlo/', here).href : 'vendor/tlo/';
+const home = new URL('../../vendor/tlo/', import.meta.url).href;
 
-const api = { create, toHtml, textOf, names, reader };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-else /** @type {any} */ (globalThis).S88AtlasRich = api;
-})();
+export { create, toHtml, textOf, names, reader };

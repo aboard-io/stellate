@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Atlas</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="atlas.css"><style>html, body { margin: 0; height: 100% } #map { position: fixed; inset: 0 }</style>
 <div id="map"></div>
-<script src="../surface/camera.js"></script><script src="math.js"></script><script src="lock.js"></script><script src="space.js"></script><script src="scene.js"></script><script src="commands.js"></script><script src="model.js"></script><script src="gl.js"></script><script src="atlas.js"></script>
 <script>
+function demo() {
 // A made-up space of three million things, to try the map with nothing behind it: ?canvas draws with no WebGL, ?slow answers late.
 const A = S88AtlasMath, q = new URLSearchParams(location.search), hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }, late = () => new Promise(r => setTimeout(r, q.has('slow') ? 150 + hash(String(Math.random())) % 300 : 4));
 const WORDS = 'filter envelope chorus session voice pattern bridge mixer tape reverb cube matrix score lesson engine'.split(' ');
@@ -13,4 +13,13 @@ const source = { root: 'r', async chunk(id, stop) { await late(); if (stop && st
   async search() { return []; }, async path(id) { const p = id.split('.'), out = []; for (let i = 1; i < p.length; ++i) out.push(p.slice(0, i).join('.')); return out; } };
 window.map = S88Atlas.create(document.getElementById('map'), { source, address: true, plain: q.has('canvas'), code: { keyword: '#7c3aed' }, traits: n => n.kind === 'file' ? { width: 900, height: 700, scroll: 'both', zoom: 'none' } : null,
   mount(n, box) { const pre = document.createElement('pre'); pre.style.cssText = 'margin:0;padding:56px 24px 24px;font:13px/1.5 ui-monospace,Menlo,monospace'; pre.textContent = n.name; box.append(pre); source.content(n.id).then(c => { pre.textContent = c.lines.join('\n'); }); return {}; } });
-</script></html>
+}
+// A page opened as a file has no modules in some browsers, so it takes them made into one script.
+function asFile() {
+  const s = document.createElement('script');
+  s.src = '../../../.plain/atlas.js';
+  s.onload = demo;
+  s.onerror = () => { document.getElementById('map').textContent = 'To open this page as a file, first run: node tools/atlas/plain.mjs'; };
+  document.head.append(s);
+}
+</script><script type="module" src="bridge.js" onload="demo()" onerror="asFile()"></script></html>

@@ -1,6 +1,4 @@
 // A browser over the chunks already held by the map. MIT
-(function (root) {
-'use strict';
 
 // The outer chunk owns a name, even if the parts come from another chunk.
 function node(space, held, i) {
@@ -140,7 +138,4 @@ function visible(state, width, type, one) {
   return state.columns.slice(start, start + capacity);
 }
 
-const api = { read, move, count, room, visible };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-root.S88AtlasColumns = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { read, move, count, room, visible };

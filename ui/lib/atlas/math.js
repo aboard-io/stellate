@@ -1,8 +1,7 @@
 // @ts-check
 // THE MATH OF THE ZOOMABLE INTERFACE (docs/ZUI-MATH.md; the numbers of the sections are its). No page, no pixels, no clock: numbers in,
 // numbers out. A port is right when it gives tests/atlas-vectors.json the same answers. MIT
-(function (root) {
-'use strict';
+import { classOf, fair, rows, step, strips } from './src/plugins/layouts.js';
 /** @typedef {{ x: number, y: number, z: number, mapPoint?: MapPoint }} View */
 /** @typedef {(x: number, y: number, from: number, to: number) => { x: number, y: number }} MapPoint */
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
@@ -201,52 +200,7 @@ const inSight = (s, win) => s.x < win.w && s.y < win.h && s.x + s.w > 0 && s.y +
 function cost(s, win) { const cx = win.w / 2, cy = win.h / 2, dx = Math.max(s.x - cx, 0, cx - s.x - s.w), dy = Math.max(s.y - cy, 0, cy - s.y - s.h); return Math.hypot(dx, dy) / Math.sqrt(Math.max(1, s.w * s.h)); }
 
 // ---- 9: where things go
-/** a size as ground: damped, so that small things can be read beside large ones, and in steps of a half power of 2, so that an edit seldom moves anything @param {number} w */
-const step = w => Math.pow(2, Math.round(1.4 * Math.log2(Math.max(w, 1))) / 2);
-/** which of a few classes a step is in: the large come first, and in a class the caller's order stays @param {number} s */
-const classOf = s => Math.round(Math.log2(s) / 2);
-/** an ordered treemap in strips. The rectangles come in the caller's order @param {number[]} weights @param {Rect} box @returns {Rect[]} */
-function strips(weights, box) {
-  const n = weights.length, g = weights.map(step), order = g.map((_, i) => i).sort((a, b) => classOf(g[b]) - classOf(g[a]) || a - b), w = order.map(i => g[i]), sum = w.reduce((a, b) => a + b, 0);
-  /** @type {Rect[]} */ const out = new Array(n); let done = 0, left = { x: box.x, y: box.y, w: box.w, h: box.h }, rest = sum;
-  // (a strip is laid along the shorter side of the ground that is left, as many things in it as keep them squarest)
-  while (done < n) {
-    const down = left.w >= left.h, len = down ? left.h : left.w, k = left.w * left.h / rest;
-    const bad = (/** @type {number} */ j) => { let a = 0; for (let q = done; q < j; ++q) a += w[q] * k; const t = a / len; let s = 0; for (let q = done; q < j; ++q) { const l = w[q] * k / t; s += Math.max(l / t, t / l); } return s / (j - done); };
-    let j = done + 1, was = bad(j); while (j < n) { const next = bad(j + 1); if (next > was) break; was = next; ++j; }
-    let a = 0; for (let q = done; q < j; ++q) a += w[q]; const t = j === n ? (down ? left.w : left.h) : a * k / len; let p = 0;
-    for (let q = done; q < j; ++q) { const l = w[q] / a * len; out[order[q]] = down ? { x: left.x, y: left.y + p, w: t, h: l } : { x: left.x + p, y: left.y, w: l, h: t }; p += l; }
-    left = down ? { x: left.x + t, y: left.y, w: left.w - t, h: left.h } : { x: left.x, y: left.y + t, w: left.w, h: left.h - t }; rest -= a; done = j;
-  }
-  return out;
-}
-/** what has an order of its own (the parts of a file, chapters, bars), laid as words are on a page: in rows, from the left, and from the top.
- * Where the rows end is chosen so that all of them together come nearest to boxes a little wider than high
- * @param {number[]} weights @param {Rect} box @returns {Rect[]} */
-function rows(weights, box) {
-  const WIDE = 1.7, n = weights.length, before = [0];
-  for (const w of weights) before.push(before[before.length - 1] + Math.max(w, 1e-9));
-  const all = before[n] || 1, high = (/** @type {number} */ a, /** @type {number} */ b) => (before[b] - before[a]) / all * box.h;
-  const bad = (/** @type {number} */ a, /** @type {number} */ b) => {
-    const h = high(a, b), row = before[b] - before[a]; let s = 0;
-    for (let i = a; i < b; ++i) { const r = (before[i + 1] - before[i]) / row * box.w / h / WIDE; s += Math.max(r, 1 / r); }
-    return s;
-  };
-  // (the best rows for the first so many are the best for fewer and one row more. A row has 40 at the most)
-  const least = [0], from = [0];
-  for (let b = 1; b <= n; ++b) {
-    least[b] = Infinity;
-    for (let a = b - 1; a >= 0 && a >= b - 40; --a) { const s = least[a] + bad(a, b); if (s < least[b]) { least[b] = s; from[b] = a; } }
-  }
-  /** @type {Rect[]} */ const out = new Array(n);
-  for (let b = n; b > 0; b = from[b]) {
-    const a = from[b], row = before[b] - before[a], y = box.y + before[a] / all * box.h;
-    for (let i = a; i < b; ++i) out[i] = { x: box.x + (before[i] - before[a]) / row * box.w, y, w: (before[i + 1] - before[i]) / row * box.w, h: high(a, b) };
-  }
-  return out;
-}
-/** weights brought nearer to each other, so that small things have room for their names: the power 0.6, and none under a quarter of an even share. The order of sizes stays @param {number[]} weights @returns {number[]} */
-const fair = weights => { const p = weights.map(w => Math.pow(Math.max(0, w), 0.6)), least = p.reduce((a, b) => a + b, 0) / Math.max(1, p.length) / 4; return p.map(w => Math.max(w, least, 1e-9)); };
+// (how much ground each has, strips and rows are in src/plugins/layouts.js)
 /** how much of the top of a thing is its heading's. The layout keeps it free and the drawing keeps to it @param {{ w: number, h: number }} r */
 const head = r => Math.min(0.12 * r.h, 0.08 * r.w);
 /** the ground inside a thing, under its heading @param {Rect} r @returns {Rect} */
@@ -273,10 +227,7 @@ const give = (f, line) => f >= 1 ? 1 : 1 - 0.12 * Math.min(1, (1 - f) / (1 - lin
 /** the next thing that way, or -1 @param {Rect} from @param {Rect[]} all @param {number} dx @param {number} dy */
 function nextTo(from, all, dx, dy) { const cx = from.x + from.w / 2, cy = from.y + from.h / 2; let best = -1, least = Infinity; all.forEach((r, i) => { const x = r.x + r.w / 2 - cx, y = r.y + r.h / 2 - cy, along = x * dx + y * dy; if (along <= 1e-9 * Math.max(from.w, from.h)) return; const c = along + 2 * Math.hypot(x - along * dx, y - along * dy); if (c < least) { least = c; best = i; } }); return best; }
 
-const api = { inner, child, camera, FAR, BACK, clamp, smooth, toScreen, toWorld, place,
+export { inner, child, camera, FAR, BACK, clamp, smooth, toScreen, toWorld, place,
   zoomTo, pinch, wheelFactor, notch, coast, hold, flight, into, outOf, deep, past, extent,
   isNear, opening, faceOf, underOf, inSight, cost, step, classOf, strips, rows, fair, head,
   ground, inset, movedBy, between, cover, faced, give, nextTo };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasMath = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);

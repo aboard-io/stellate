@@ -48,7 +48,7 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | Pinch exit, surface.js:322–326 | Parent bounds | Return point | Owner, release | F2. Exits during motion after an extra 80 px or wheel sum 110. Use the shared release machine. |
 | Song path and arrows, surface.js:236, :347 | Location | Current bar | Owner, header | Pass for the song. Atlas owns navigation on Map. |
 | Dropped elements and selection, surface.js:111, :160, :333 | Corner | Selected id | Owner, restored focus | F1. Removing an element destroys uncommitted DOM state. Flush drafts to the host on input. |
-| `track` in the live song, lib/atlas/source-song.js:40 | Instrument stripe | Regions | Song | Pass for entry to the editor through the live song. |
+| `track` in the live song, library-song.js:40 | Instrument stripe | Regions | Song | Pass for entry to the editor through the live song. |
 | `head` mounts track actions, surface.js:82, daw.js:117 | Speaker tab | Level, mute, solo | Form, track actions | F1. Scaled live head. Expose actions only after opening. |
 | `row` and `rowhead` reuse row DOM, surface-map.js:39, surface.js:74 | Trace and flag | Values and units | Time and Form respectively | F1. Split drawing from editable rows and head menus. |
 | `part` resizes and opens menu, surface.js:75, :96 | Repeat bracket | Span and repeat | Form, length and copy | F1. Replace live grip by end tick. |

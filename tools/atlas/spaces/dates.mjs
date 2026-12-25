@@ -2,9 +2,8 @@
 // not known of a date is kept as its
 // length: "1789" is all of 1789, and "18th century" is a hundred years, so that nothing says more than its
 // source. MIT
-import { createRequire } from 'node:module';
 
-const W = createRequire(import.meta.url)('../../../ui/lib/atlas/when.js');
+import * as W from '../../../ui/lib/atlas/when.js';
 const MONTH = '(January|February|March|April|May|June|July|August|September|October|November|December)';
 const MONTH_NO = new Map(W.MONTHS.map((/** @type {string} */ m, /** @type {number} */ i) => [m, i]));
 const ERA = '(?:\\s*(BC|BCE|AD|CE)\\b)?', DASH = '[\\u2013\\u2014-]';

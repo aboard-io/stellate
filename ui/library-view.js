@@ -28,8 +28,8 @@ async function load(g, files = []) {
   const [songs, films, photos, book] = await Promise.all([
     json('songs'), json('clips'), json('photos'), g.bookReady, g.browse.ready(),
     W.S88L.presetsReady('patches'),
-    need('lib/atlas/space.js', ...files, 'lib/atlas/source-song.js', 'library-source.js',
-      'library-preview.js', 'library-view.css')
+    need('atlas-parts.mjs', ...files, 'library-song.js', 'library-source.js',
+      'library-preview.js', 'lib/atlas/look.css', 'library-view.css')
   ]);
   W.S88App.vid.setLibrary(films);
   W.S88App.art.setPhotos(photos);
@@ -103,8 +103,8 @@ function catalog(options, pictures, own = {}) {
     if (n.kind === 'genre') {
       const page = W.S88LibraryPreview.genre(n, data, msg, options.g.nice);
       try {
-        const [{ reading }, { script }, text] = await Promise.all([import('./lib/atlas/kinds/stellate/genre.mjs'),
-          import('./lib/atlas/kinds/stellate/spl.mjs'), fetch(W.S88LibraryPreview.script(data)).then(r => r.ok ? r.text() : '')]);
+        const [{ reading }, { script }, text] = await Promise.all([import('./library-kinds/stellate/genre.mjs'),
+          import('./library-kinds/stellate/spl.mjs'), fetch(W.S88LibraryPreview.script(data)).then(r => r.ok ? r.text() : '')]);
         page.parts.unshift(...reading(script(text).lets.reading, k => msg(READING[k])));
       } catch { /* What the catalog says of it still works offline. */ }
       return page;
@@ -112,7 +112,7 @@ function catalog(options, pictures, own = {}) {
     const path = n.disk ? 'songs/' + n.disk.file : n.entry?.src?.path;
     if (!path || !/\.(json|spl)$/.test(path)) return;
     try {
-      const reader = await import('./lib/atlas/kinds/stellate/' + n.kind + '.mjs');
+      const reader = await import('./library-kinds/stellate/' + n.kind + '.mjs');
       if (!reader.read) return;
       const r = await fetch(path);
       if (!r.ok) return;
@@ -147,7 +147,7 @@ function previews(host) {
   let current; // the sound that can be changed now, or null
 
   async function documentView(n, box, focus) {
-    await need('vendor/tlo/doc.js', 'lib/atlas/doc-view.js', 'lib/atlas/doc-view.css');
+    await need('vendor/tlo/doc.js', 'lib/atlas/doc-view.css');
     const part = await source.content(n.id);
     const id = part.of || n.id;
     const page = part.of ? await source.content(id) : part;
@@ -315,7 +315,7 @@ function previews(host) {
       const data = live(n.id) ? {} : await source.content(n.id);
       if (!active()) return;
       if (data.sheet) {
-        await need('lib/atlas/sheet-view.js', 'lib/atlas/sheet-view.css');
+        await need('lib/atlas/sheet-view.css');
         if (!active()) return;
         const { type: u, ground } = host.look();
         return W.S88AtlasSheetView.mount(content, { sheet: data.sheet, u, ground, focus: !!how.focus });

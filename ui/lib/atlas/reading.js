@@ -2,8 +2,6 @@
 // DATA SET TO BE READ, in so many letters across and so many lines down (docs/ZUI-DESIGN.md, "The form of data").
 // Letters keep the size at which they are read, and what they say is fitted to the box: it is wrapped, set beside itself in columns, or cut with
 // a last line that says how much is left. It is never made smaller until nobody can read it. No page in it. MIT
-(function (root) {
-'use strict';
 /** single values, each with its name: [name, value, class]
  * @typedef {{ record: Array<[string, string, string]> }} RecordForm */
 /** like things: what the columns are called, whether they are numbers, and the cells
@@ -15,7 +13,10 @@
  * @typedef {{ lines: string[], spans: Array<[number, number, number, string]>, more: number, of: number }} Laid */
 
 const GAP = 2, LEAST = 6, NAMES = 24, WORDS = 'comment';
-const cut = (/** @type {string} */ s, /** @type {number} */ n) => s.length > n ? s.slice(0, Math.max(0, n - 1)).trimEnd() + '\u2026' : s;
+/** where a text can be cut, at n or one before: never between the two halves of a letter @param {string} s @param {number} n */
+const joint = (s, n) => n > 1 && /[\ud800-\udbff]/.test(s[n - 1] || '') ? n - 1 : n;
+const cut = (/** @type {string} */ s, /** @type {number} */ n) =>
+  s.length > n ? s.slice(0, joint(s, Math.max(0, n - 1))).trimEnd() + '\u2026' : s;
 
 /** a text in lines of n letters at the most, broken between words, and in a word when it is longer than a line
  * @param {string} text @param {number} n @returns {string[]} */
@@ -26,8 +27,9 @@ function wrap(text, n) {
     for (let word of part.split(/\s+/)) {
       while (word.length > n) {
         if (line) { out.push(line); line = ''; }
-        out.push(word.slice(0, n));
-        word = word.slice(n);
+        const at = joint(word, n);
+        out.push(word.slice(0, at));
+        word = word.slice(at);
       }
       if (line && line.length + 1 + word.length > n) { out.push(line); line = word; }
       else line = line ? line + ' ' + word : word;
@@ -126,7 +128,4 @@ function lay(form, across, down) {
   const a = Math.max(4, Math.floor(across)), d = Math.max(1, Math.floor(down));
   return 'record' in form ? record(form.record, a, d) : 'table' in form ? table(form.table, a, d) : list(form, a, d);
 }
-const api = { lay, wrap };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasReading = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { lay, wrap };

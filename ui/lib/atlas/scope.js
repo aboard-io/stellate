@@ -5,10 +5,8 @@
 //                                          chunked within contract limits (<= 600 nodes, <= 64 KB JSON),
 //                                          each item carrying its path as its note.
 // MIT
-(function (root) {
-'use strict';
 
-const A = /** @type {any} */ (root).S88AtlasMath || (typeof require !== 'undefined' ? require('./math.js') : null);
+import * as A from './math.js';
 /** @typedef {import('./index').Chunk} Chunk */
 /** @typedef {import('./index').Content} Content */
 /** @typedef {import('./index').Found} Found */
@@ -611,7 +609,4 @@ function only(source, found, opts = {}) {
   return { root: rootId, chunk, content, search, path: pathOf };
 }
 
-const api = { MAX_CHUNK_NODES, MAX_CHUNK_BYTES, matchStatic, only };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasScope = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { MAX_CHUNK_NODES, MAX_CHUNK_BYTES, matchStatic, only };

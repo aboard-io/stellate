@@ -1,41 +1,58 @@
 // @ts-check
 // THE MAP ON A PAGE: a canvas, a clock and hands. Everything that is decided is in model.js, and everything a hand does is one of commands.js; this turns a page's
 // events into those, draws what the model gives, and puts a locked thing's elements over the canvas, at a scale of 1 and on whole pixels. MIT
-//   const map = S88Atlas.create(el, { source, traits: s => ({ width, height, scroll, zoom }), mount: (node, box) => ({ close() }) })
-(function (root) {
-'use strict';
-const R = /** @type {any} */ (root), A = R.S88AtlasMath, REST = 180, C = R.S88AtlasCommands;
+//   const map = create(el, { source, traits: s => ({ width, height, scroll, zoom }), mount: (node, box) => ({ close() }) })
+import { createWheelClassifier } from '../surface/camera.js';
+import * as C from './commands.js';
+import * as GL from './gl.js';
+import * as A from './math.js';
+import * as Model from './model.js';
+const REST = 180;
 /** @typedef {import('./index').View} View */
-/** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, code?: Record<string, string>, top?: number, foot?: () => number, address?: boolean | ((hash: string) => void), plain?: boolean, layer?: string,
- *   moved?: (m: any) => void, ground?: string, icon?: (like: string, ink: string) => string, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
- * icon: the picture of a kind of thing. told: hears what is said. over: more to draw, over the map (marks.js) */
+/** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, top?: number, foot?: () => number, address?: boolean | ((hash: string) => void), plain?: boolean, draw?: (canvas: HTMLCanvasElement, o: any) => any, layer?: string,
+ *   moved?: (m: any) => void, ground?: string, icon?: (like: string) => string, look?: any, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, hosted?: boolean, history?: { readonly canUndo: boolean, undo(): void }, looks?: (now: any, failed: boolean) => void, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o
+ * hosted: the page shows what is opened, in elements of its own, over the map. The map only goes there and back, and takes no focus. mount says that it has arrived.
+ * looks, history: the page keeps what is shown and how, and what was changed (model.js)
+ * icon: the sign of a kind of thing, a path in a square of 24. look: a theme made ready (src/look/compile.js); without one, ground says which. told: hears what is said. over: more to draw, over the map (marks.js) */
 function create(el, o) {
   const words = Object.assign({ close: 'Close', letGo: 'Let go to leave', map: 'Map' }, o.words), top = o.top || 0, still = matchMedia('(prefers-reduced-motion: reduce)');
   const cv = document.createElement('canvas'), box = document.createElement('div'), say = document.createElement('div'), hint = document.createElement('div');
   el.classList.add('atlas'); cv.className = 'atlas-cv'; cv.setAttribute('aria-hidden', 'true'); box.className = 'atlas-lock'; box.hidden = true; say.className = 'atlas-say'; say.setAttribute('role', 'status'); hint.className = 'atlas-hint'; hint.hidden = true; el.tabIndex = 0; el.setAttribute('role', 'application'); el.setAttribute('aria-label', words.map); el.append(cv, box, hint, say);
-  const draw = R.S88AtlasGL.create(cv, { woke: () => wake(), plain: o.plain }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
-  let asked = false, shut = false, begun = false, due = false, start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
-  const wake = () => { if (!asked && !shut) { asked = true; requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
-  const m = R.S88AtlasModel.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, code: o.code, ground: o.ground, icon: o.icon, likes: o.likes, commands: o.commands, only: o.only, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
-    lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
+  const draw = (o.draw || GL.create)(cv, { woke: () => wake(), measured: () => m.forget(), plain: o.plain, look: o.look && { paints: o.look.names, type: o.look.type } }), stats = { frames: 0, work: /** @type {number[]} */ ([]), holes: 0, ops: 0 };
+  let asked = false, next = 0, shut = false, begun = false, due = false, drawn = /** @type {any[]} */ ([]), start = /** @type {any} */ (null); /** what is mounted in the lock @type {any} */ let mounted = null;
+  const wake = () => { if (!asked && !shut) { asked = true; next = requestAnimationFrame(frame); } }, size = () => ({ w: Math.max(1, el.clientWidth), h: Math.max(1, el.clientHeight) });
+  const m = Model.create({ source: o.source, measure: draw.measure, traits: o.traits, top, foot: o.foot, ground: o.ground, icon: o.icon, look: o.look, likes: o.likes, commands: o.commands, only: o.only, history: o.history, looks: o.looks, still: () => still.matches, woke: () => wake(), moved: () => { due = true; wake(); if (o.moved) o.moved(api); }, say: (/** @type {string} */ t) => { say.textContent = t; if (o.told) o.told(t); },
+    lock: { begin(/** @type {any} */ L) { unmount(); box.replaceChildren(); el.classList.remove('locked'); el.classList.add('locking'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', L.n.name); put(L.a); }, move: put, arrive, swap(/** @type {any} */ L) { unmount(); box.setAttribute('aria-label', L.n.name); arrive(L); }, leave() { unmount(); box.replaceChildren(); box.style.transition = ''; hint.hidden = true; el.classList.remove('locked'); el.classList.add('locking'); if (!o.hosted) el.focus({ preventScroll: true }); }, land() { unmount(); box.hidden = true; box.replaceChildren(); hint.hidden = true; el.classList.remove('locking', 'locked'); }, pull, edge: () => !(mounted && mounted.scale) || mounted.scale() } });
+  /** what the canvas has now @type {any} */ let worn = o.look;
+  /** The look of the frame that is to be drawn. Its fonts change the widths of words, so that frame is made again
+   * @param {any} look */
+  function wear(look) {
+    if (look === worn) return;
+    worn = look;
+    draw.look?.({ paints: look.names, type: look.type });
+  }
   const run = (/** @type {string} */ id, /** @type {any} */ a) => {
     if (id === 'eye.zoom' && typeof o.address === 'function') due = true;
     return m.run(id, a, performance.now());
   };
 
   // ---- the box of a locked thing. While it goes in or out only its edge is moved, over the map's own drawing, and what is in it is not seen until it is still
-  /** @param {any} r */ function put(r) { box.hidden = false; box.style.clipPath = ''; box.style.transition = ''; box.style.transform = `translate(${r.x}px, ${r.y}px)`; box.style.width = r.w + 'px'; box.style.height = r.h + 'px'; }
+  /** @param {any} r */ function put(r) { if (o.hosted) return; box.hidden = false; box.style.clipPath = ''; box.style.transition = ''; box.style.transform = `translate(${r.x}px, ${r.y}px)`; box.style.width = r.w + 'px'; box.style.height = r.h + 'px'; }
   function unmount() { const q = mounted; mounted = null; if (q && q.close) q.close(); }
-  function arrive(/** @type {any} */ L) { const b = m.box(); put({ x: 0, y: b.y, w: Math.round(b.w), h: Math.round(b.h) }); const x = document.createElement('button'), inn = document.createElement('div'), body = document.createElement('div'); x.type = 'button'; x.className = 'atlas-x'; x.textContent = words.close; x.onclick = () => run('lock.close'); inn.className = 'atlas-in'; body.className = 'atlas-body'; inn.append(x, body); box.replaceChildren(inn); mounted = (o.mount && o.mount(L.n, body, api)) || {}; el.classList.remove('locking'); el.classList.add('locked'); if (!inn.contains(document.activeElement)) x.focus({ preventScroll: true }); }
-  function pull(/** @type {number} */ k, /** @type {boolean} */ goes) { const b = m.box(); hint.hidden = !goes; hint.textContent = words.letGo; box.style.transition = k === 1 && !still.matches ? 'transform 160ms ease-out' : ''; box.style.transformOrigin = '50% 50%'; box.style.transform = `translate(${b.x}px, ${b.y}px)` + (k === 1 ? '' : ` scale(${k})`); }
+  function arrive(/** @type {any} */ L) { if (o.hosted) { mounted = o.mount?.(L.n, box, api) || {}; el.classList.remove('locking'); el.classList.add('locked'); return; } const b = m.box(); put({ x: 0, y: b.y, w: Math.round(b.w), h: Math.round(b.h) }); const x = document.createElement('button'), inn = document.createElement('div'), body = document.createElement('div'); x.type = 'button'; x.className = 'atlas-x'; x.textContent = words.close; x.onclick = () => run('lock.close'); inn.className = 'atlas-in'; body.className = 'atlas-body'; inn.append(x, body); box.replaceChildren(inn); mounted = (o.mount && o.mount(L.n, body, api)) || {}; el.classList.remove('locking'); el.classList.add('locked'); if (!inn.contains(document.activeElement)) x.focus({ preventScroll: true }); }
+  function pull(/** @type {number} */ k, /** @type {boolean} */ goes) { if (o.hosted) return; const b = m.box(); hint.hidden = !goes; hint.textContent = words.letGo; box.style.transition = k === 1 && !still.matches ? 'transform 160ms ease-out' : ''; box.style.transformOrigin = '50% 50%'; box.style.transform = `translate(${b.x}px, ${b.y}px)` + (k === 1 ? '' : ` scale(${k})`); }
 
   // ---- a frame
   function frame(/** @type {number} */ now) {
-    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? f.list.concat(o.over(m.scene.shown, s, api, f.list)) : f.list; draw.draw(l, s.w, s.h, m.set.ground === 'paper' ? o.ground : m.set.ground === 'white' ? '#ffffff' : '#000000'); stats.ops = l.length; }
+    asked = false; if (shut) return; const t0 = performance.now(), s = size(), f = m.tick(Math.max(now, m.now), s); if (f.list) { const l = o.over ? f.list.concat(o.over(m.scene.shown, s, api, f.list)) : f.list; wear(m.scene.look); draw.draw(l, s.w, s.h, m.scene.look.colors.ground); stats.ops = l.length; drawn = l; }
     stats.holes += m.holes; m.holes = 0; ++stats.frames; stats.work.push(performance.now() - t0); if (stats.work.length > 4000) stats.work.shift();
     if (m.ready && !begun) { begun = true; if (o.layer) run('see.layer', { name: o.layer }); if (start) goTo(start, true); el.dispatchEvent(new CustomEvent('atlas-ready')); wake(); }
     if (f.more) wake(); else if (due) { due = false; address(); } // (written when it rests: before that, what is under the eye has not been drawn)
+    for (const f of [...watchers]) f(now);
   }
+  /** Told after each frame. There are frames while anything moves, comes or changes, and none after, so nobody has to look now and then
+   * @type {Set<(now: number) => void>} */ const watchers = new Set();
+  const watch = (/** @type {(now: number) => void} */ f) => { watchers.add(f); return () => { watchers.delete(f); }; };
 
   // ---- the hands
   /** @type {Map<number, { x: number, y: number }>} */ const fingers = new Map(); /** @type {any} */ let two = null, one = null, wheelT = 0, wheelF = 1, edge = /** @type {boolean | null} */ (null); /** @type {Array<[number, number, number]>} */ let trail = [];
@@ -100,7 +117,7 @@ function create(el, o) {
     if (!e.ctrlKey && !mouse && !e.metaKey) { run('eye.pan', { dx: e.deltaX * k, dy: e.deltaY * k }); clearTimeout(wheelT); wheelT = +setTimeout(address, REST); return; }
     const f = mouse && !e.ctrlKey ? A.notch(-Math.sign(e.deltaY)) : A.wheelFactor(e.deltaY * k); wheelF *= f; clearTimeout(wheelT); wheelT = +setTimeout(() => { const g = wheelF; wheelF = 1; zoomed(g, true); address(); }, REST);
     if (!inn) { if (mouse) run('eye.notch', { n: -Math.sign(e.deltaY), ...p }); else run('eye.zoom', { factor: f, ...p }); } zoomed(wheelF, false); };
-  const classify = R.S88SurfaceCore ? R.S88SurfaceCore.createWheelClassifier() : { isMouseWheel: (/** @type {WheelEvent} */ e) => e.deltaMode === 1 || Math.abs(e.deltaY) >= 100 && e.deltaX === 0 };
+  const classify = createWheelClassifier();
   /** a key does the command that says it is its key. In a locked thing only Escape is the map's */
   const key = (/** @type {KeyboardEvent} */ e) => { if (e.defaultPrevented || /** @type {HTMLElement} */ (e.target).closest('input, textarea, select') && e.key !== 'Escape') return; if ((m.isLocked() || m.going()) && e.key !== 'Escape') return; if (e.target instanceof HTMLButtonElement && (e.key === 'Enter' || e.key === ' ')) return; const c = C.byKey(m.commands, C.keyOf(e)); if (!c || m.L && e.key !== 'Escape') return; e.preventDefault(); if (run(c.id) === false && m.why) say.textContent = m.why; };
 
@@ -183,20 +200,19 @@ function create(el, o) {
   const sized = new ResizeObserver(() => { if (m.L && !m.L.going) { const b = m.box(), s = size(); box.style.width = Math.round(s.w) + 'px'; box.style.height = Math.round(s.h - b.y) + 'px'; } wake(); });
   const noTouch = (/** @type {TouchEvent} */ e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, HANDS = /** @type {any[]} */ ([['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', cancel], ['wheel', wheel, { passive: false }], ['keydown', key], ['touchmove', noTouch, { passive: false }]]); for (const [t, f, q] of HANDS) el.addEventListener(t, f, q); sized.observe(el); if (o.address === true) { start = read(); addEventListener('popstate', popped); }
 
-  const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving); ++i) await new Promise(r => requestAnimationFrame(r)); };
-  const api = { model: m, setBrowser, wake, run, stats, draw,
+  const settle = async () => { for (let i = 0; i < 900 && (asked || m.moving) && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); };
+  const api = { /** the marks of the last picture */ get drawn() { return drawn; }, model: m, setBrowser, wake, watch, run, stats, draw,
     restore(/** @type {string} */ hash) {
       const a = read(hash);
       if (a) goTo(a, true);
       return !!a;
     },
     lock: m.lock, commands: m.commands, el,
-    /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving; ++i) await new Promise(r => requestAnimationFrame(r)); return !!m.scene.of(id) || m.lock.id === id; },
+    /** goes to a thing, and is there when this is @param {string} id @param {{ now?: boolean, lock?: boolean, share?: number, ms?: number }} [q] */ async go(id, q = {}) { if (run('eye.go', { id, now: q.now || q.ms === 0, open: q.lock, share: q.share }) === false) return false; for (let i = 0; i < 900 && m.moving && !shut; ++i) await new Promise(r => requestAnimationFrame(r)); return !shut && !!m.scene.of(id) || m.lock.id === id; },
     fly: (/** @type {View} */ v) => m.fly(v), home: () => run('eye.home'), out: () => run('back'), act: (/** @type {any} */ e) => { if (e.type === 'close') return run('lock.close'); return m.send(e); }, look: (/** @type {View} */ v) => run('eye.look', v), settle,
     stay() { stay = true; }, get space() { return m.space; }, get scene() { return m.scene; }, get view() { return m.view; }, get size() { return m.size; }, get ready() { return m.ready && begun; }, get moving() { return m.moving || asked; }, get chosen() { return m.chosen; }, heat: m.heat,
     find: (/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) => m.find(ids, under), color: (/** @type {string} */ n) => run('see.layer', { name: n }), facing: () => m.facing(),
-    close() { shut = true; unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
+    close() { shut = true; cancelAnimationFrame(next); clearTimeout(wheelT); watchers.clear(); unmount(); sized.disconnect(); m.close(); draw.close(); removeEventListener('popstate', popped); for (const [t, f] of HANDS) el.removeEventListener(t, f); el.replaceChildren(); } };
   wake(); return api;
 }
-R.S88Atlas = { create };
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { create };

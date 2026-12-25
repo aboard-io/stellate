@@ -1,0 +1,49 @@
+// @ts-check
+// WHERE ONE IS, AS AN ADDRESS: #/in/song/t3/notes?with=song/mix&set=acme/review:mine=true. `in` is open, `at` is only chosen.
+// set: the settings that a link is to give to others. MIT
+const code = (/** @type {string} */ s) => encodeURIComponent(s).replace(/%2F/g, '/').replace(/%3A/g, ':');
+const round = (/** @type {number} */ n) => String(Math.round(n * 10000) / 10000);
+/** @param {import('../../../../../types/shell.js').Place} p @param {Record<string, any>} [set] */
+function write(p, set = {}) {
+  const eye = !p.open && p.eye && Number.isFinite(p.eye.x) && Number.isFinite(p.eye.y) && Number.isFinite(p.eye.wide) && p.eye.wide > 0
+    ? [`eye=${round(p.eye.x)},${round(p.eye.y)},${round(p.eye.wide)}`] : [];
+  const more = [...p.with.map(w => 'with=' + code(w)), ...eye,
+    ...Object.entries(set).map(([k, v]) => `set=${code(k)}=${code(JSON.stringify(v))}`)];
+  return (p.id || p.with.length ? `#/${p.open ? 'in' : 'at'}/${code(p.id)}` : '#/') + (more.length ? '?' + more.join('&') : '');
+}
+const MOST_WITH = 32;
+/** null: it is not an address of ours @param {string} s
+ * @returns {{ id: string, open: boolean, with: string[], eye?: { x: number, y: number, wide: number }, set: Record<string, any> } | null} */
+function read(s) {
+  if (s === '' || s === '#') return { id: '', open: false, with: [], set: {} };
+  const m = /^#\/(?:(in|at)\/([^?]*))?(?:\?(.*))?$/.exec(s);
+  if (!m) return null;
+  const of = (/** @type {string} */ name) => (m[3] || '').split('&').filter(q => q.startsWith(name)).map(q => q.slice(name.length));
+  try {
+    const id = decodeURIComponent(m[2] || ''), withAll = of('with=').map(decodeURIComponent);
+    const seen = new Set(), withList = [];
+    for (const w of withAll) {
+      if (!w || seen.has(w)) continue;
+      seen.add(w);
+      withList.push(w);
+      if (withList.length >= MOST_WITH) break;
+    }
+    /** @type {Record<string, any>} */ const set = {};
+    for (const q of of('set=')) {
+      const i = q.indexOf('=');
+      if (i <= 0) continue;
+      try {
+        const k = decodeURIComponent(q.slice(0, i)), v = JSON.parse(decodeURIComponent(q.slice(i + 1)));
+        if (k !== '__proto__' && k !== 'constructor' && k !== 'prototype') set[k] = v;
+      } catch { /* ignore one malformed setting */ }
+    }
+    let eye;
+    const rawEye = of('eye=').at(-1);
+    if (rawEye && m[1] !== 'in') {
+      const parts = decodeURIComponent(rawEye).split(',').map(Number);
+      if (parts.length === 3 && parts.every(Number.isFinite) && parts[2] > 0) eye = { x: parts[0], y: parts[1], wide: parts[2] };
+    }
+    return { id, open: m[1] === 'in', with: withList, ...(eye ? { eye } : {}), set };
+  } catch { return null; }
+}
+export { read, write };

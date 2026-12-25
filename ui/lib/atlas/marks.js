@@ -1,32 +1,22 @@
 // News and company on the map. Same window units and measure as scene.js. MIT
-(function (root) {
-'use strict';
-const grounds = { paper: '#f4f3ee', white: '#ffffff', black: '#000000' };
-const first = ['#0072b2', '#e69f00', '#009e73', '#cc79a7',
-  '#56b4e9', '#d55e00', '#f0e442', '#000000'];
-const channels = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-const hex = a => '#' + a.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
-function luminance(c) {
-  const a = channels(c).map(n => n / 255)
-    .map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
-  return .2126 * a[0] + .7152 * a[1] + .0722 * a[2];
-}
-function contrast(a, b) {
-  const x = luminance(a), y = luminance(b);
-  return (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
-}
+import { hex as channels, mix, ratio, text as hex } from './src/look/color.js';
+import { lookNamed } from './src/look/compile.js';
+import { default as first } from './src/themes/people.js';
+/** the grounds that a setting names */
+const grounds = Object.fromEntries(['paper', 'white', 'black'].map(g => [g, lookNamed(g).colors.ground]));
 // Keep roster order independent of arrival order. Move only as far towards
 // ink as the rounded sRGB bytes require. Words on the pill always use ink.
+/** ground: its name, or a look (src/look/compile.js) */
 function color(index, ground = 'paper') {
-  const bg = grounds[ground], h = (index - first.length) * 137.507764 / 30;
+  const look = lookNamed(ground), bg = look.colors.ground, h = (index - first.length) * 137.507764 / 30;
   const base = first[index] || hex([0, 8, 4].map(n => {
     const k = (n + h) % 12;
     return 128 - 96 * Math.max(-1, Math.min(k - 3, 9 - k, 1));
   }));
-  const a = channels(base), end = ground === 'black' ? 255 : 0;
+  const a = channels(base), end = look.dark ? 255 : 0;
   for (let i = 0; i < 100; ++i) {
     const c = hex(a.map(v => v + (end - v) * i / 100));
-    if (contrast(c, bg) >= 4.5) return c;
+    if (ratio(c, bg) >= 4.5) return c;
   }
   return hex([end, end, end]);
 }
@@ -108,8 +98,7 @@ function sign(kind, bar, ink, bg, weight) {
 function build(shown, win, o) {
   const { list, measure, people = [], doing = [], presence = [], notes = [], joined = [],
     found, calm = 'lit', ground = 'paper', quiet, now } = o;
-  const u = clamp(o.u || 1, 1, 4), bg = grounds[ground];
-  const ink = ground === 'black' ? '#ffffff' : '#111111';
+  const u = clamp(o.u || 1, 1, 4), { ground: bg, ink } = lookNamed(ground).colors;
   const nodes = new Map(shown.map(s => [s.id, s])), hidden = new Set(), pale = new Set();
   const match = new Set(found?.ids), top = o.top || 0, marks = [], ops = [], blocked = [];
   const roster = new Map(people.map((p, i) => [p.id, i]));
@@ -135,14 +124,13 @@ function build(shown, win, o) {
     if (pale.has(id)) {
       if (calm === 'sparse') {
         if (q.op === 'rect' && q.id === id) {
-          base.push({ ...q, color: bg, a: 1 }, { ...q, r: -2, color: ink, a: 1 });
+          base.push({ ...q, color: bg, a: 1 }, { ...q, line: 2, color: ink, a: 1 });
         }
         continue;
       }
       // Wash the field only. Fading the letters would lose their contrast.
       if (q.op === 'rect') {
-        const b = channels(bg);
-        base.push({ ...q, color: hex(channels(q.color).map((v, i) => .1 * v + .9 * b[i])) });
+        base.push({ ...q, color: mix(q.color, bg, .9) });
       } else if (q.op === 'text') base.push({ ...q, color: ink, a: 1 });
       else base.push(q);
     } else base.push(q);
@@ -151,7 +139,7 @@ function build(shown, win, o) {
       below(id, bottom(q) + 4);
       blocked.push(q);
     }
-    if (q.op === 'image' && q.id?.endsWith(' sign')) blocked.push(q);
+    if (q.op === 'sign') blocked.push({ x: q.x, y: q.y, w: q.size, h: q.size });
     if (q.op === 'text') {
       const pad = 4 * u;
       const box = { x: q.x - pad, y: q.y - q.size - pad,
@@ -293,7 +281,4 @@ function build(shown, win, o) {
   }
   return { list: base.concat(ops), ops, marks, more, missed };
 }
-const api = { grounds, color, build, program };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-root.S88AtlasMarks = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { grounds, color, build, program };

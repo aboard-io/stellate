@@ -5,8 +5,6 @@
 // apart, and at 13.8 billion years ago
 // it tells minutes. Dates are read in the calendar that is written now; an old one is put where its own day
 // and month say. No page in it. MIT
-(function (root) {
-'use strict';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September',
   'October', 'November', 'December'];
 const LONG = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], DAY_MIN = 1440;
@@ -136,7 +134,4 @@ function span(from, to) {
     : `${clock(a.min)} to ${clock(b.min + 1)}, ${a.d} ${MONTHS[a.m]} ${year(a.y)}`;
 }
 
-const api = { MONTHS, UNITS, at, of, floor, next, year, label, said, span, leap, monthDays };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasWhen = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { MONTHS, UNITS, at, of, floor, next, year, label, said, span, leap, monthDays };

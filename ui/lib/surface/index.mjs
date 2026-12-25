@@ -1,11 +1,7 @@
 // Stellate 88 — Standalone Zoomable UI Library Entry (MIT)
-import './camera.js';
 import './layout.js';
 
-const core = globalThis.S88SurfaceCore;
-const layout = globalThis.S88SurfaceLayout;
-
-export const {
+export {
   clamp,
   holdRect,
   zoomAtPoint,
@@ -13,7 +9,9 @@ export const {
   createWheelClassifier,
   isVisible,
   fitScaledBox,
-} = core;
+} from './camera.js';
+
+const layout = globalThis.S88SurfaceLayout;
 
 export const {
   packStrips,

@@ -10,25 +10,25 @@
 .tk {
   position: fixed; z-index: 4; inset: var(--bar) 0 auto; height: var(--row); box-sizing: border-box;
   display: flex; align-items: center; gap: 4px; padding: 0 12px; background: var(--surf);
-  border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none;
+  border-bottom: var(--za-shape-edge) solid var(--line); overflow-x: auto; scrollbar-width: none;
 }
 .tk button {
-  flex: none; height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; cursor: pointer; white-space: nowrap;
-  font: 500 14px/20px var(--sans);
+  flex: none; height: 44px; padding: 0 10px; border: 0; border-radius: var(--r); background: none; cursor: pointer; white-space: nowrap;
+  font: var(--za-type-weight-leaf) 14px/20px var(--sans);
 }
 .tk select {
-  display: none; flex: 1 1 0; min-width: 0; height: 40px; padding: 0 8px; border: 1px solid var(--line);
-  border-radius: 8px; background: var(--surf); font: inherit; color: inherit;
+  display: none; flex: 1 1 0; min-width: 0; height: 40px; padding: 0 8px; border: var(--za-shape-edge) solid var(--line);
+  border-radius: var(--r); background: var(--surf); font: inherit; color: inherit;
 }
 @media (hover: hover) { .tk button:hover { background: var(--rec) } }
 .tk :focus-visible, #time :focus-visible, .tl :focus-visible {
-  outline: 3px solid var(--blue); outline-offset: -3px;
+  outline: var(--za-shape-focus) solid var(--blue); outline-offset: -3px;
 }
 .tf {
   position: fixed; z-index: 5; inset: auto 0 0; height: var(--foot); box-sizing: border-box;
   padding: 0 12px env(safe-area-inset-bottom) 6px; display: flex; align-items: center; gap: 12px;
-  background: var(--surf); border-top: 1px solid var(--line); color: var(--mut);
-  font: 500 12px/20px var(--sans); white-space: nowrap;
+  background: var(--surf); border-top: var(--za-shape-edge) solid var(--line); color: var(--mut);
+  font: var(--za-type-weight-leaf) 12px/20px var(--sans); white-space: nowrap;
 }
 .tf #credit { flex: 1 1 auto; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis }
 .tf #credit b { font-weight: 500 }
@@ -37,44 +37,44 @@
 .tx { position: absolute; left: 0; top: 0; width: var(--axis); z-index: 3; pointer-events: none }
 .tx span {
   position: absolute; left: 0; right: 0; padding: 4px 8px 0 12px; box-sizing: border-box;
-  border-top: 1px solid #b9b6aa; font: 600 calc(13px * var(--u))/calc(16px * var(--u)) var(--sans);
+  border-top: var(--za-shape-edge) solid var(--za-color-edge); font: var(--bold) calc(13px * var(--u))/calc(16px * var(--u)) var(--sans);
   font-variant-numeric: tabular-nums;
 }
 .tx span.held { border-top-color: transparent; background: var(--bg); padding-bottom: 4px; z-index: 1 }
-.tx span.now { border-top: 2px solid #c2330f; color: #a82a0a; width: 100vw; right: auto }
+.tx span.now { border-top: var(--za-shape-edge-strong) solid var(--za-color-bad); color: var(--za-color-bad); width: 100vw; right: auto }
 /* the subjects, over their columns: held at the top, and again where there come to be more of them */
 .th { position: absolute; left: var(--axis); right: 8px; top: 0; z-index: 4 }
 .ths { position: absolute; left: 0; right: 0; display: flex; background: var(--bg); border-bottom: 2px solid var(--ink); box-sizing: border-box; height: calc(32px * var(--u)) }
 .ths button, .tn {
   display: flex; align-items: center; gap: 6px; min-width: 0; padding: 0 6px 0 10px; border: 0; background: none; color: inherit;
-  text-align: left; cursor: pointer; font: 700 calc(13px * var(--u))/calc(16px * var(--u)) var(--sans);
+  text-align: left; cursor: pointer; font: var(--za-type-weight-heading) calc(13px * var(--u))/calc(16px * var(--u)) var(--sans);
 }
 .ths i, .tn i { flex: none; width: 12px; height: 12px; border-radius: 3px }
 .ths span, .tn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.ths [aria-pressed=true] { background: var(--ink); color: #fff }
+.ths [aria-pressed=true] { background: var(--ink); color: var(--surf) }
 .tn { position: absolute; left: 0; top: 0; height: calc(22px * var(--u)) }
 /* a step of the calendar */
 .tb {
   position: absolute; left: var(--axis); right: 8px; box-sizing: border-box; border-radius: 6px;
-  background: #fcfbf7; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden;
+  background: var(--surf); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden;
 }
 .tb.one { background: none; box-shadow: none }
-.tb > h2 { position: absolute; left: 1px; right: 1px; top: 0; z-index: 2; margin: 0; background: #fcfbf7; border-radius: 5px }
+.tb > h2 { position: absolute; left: 1px; right: 1px; top: 0; z-index: 2; margin: 0; background: var(--surf); border-radius: 5px }
 .tb > h2 button {
   width: 100%; height: calc(28px * var(--u)); padding: 0 10px; border: 0; background: none; color: var(--mut);
-  text-align: left; font: 600 calc(13px * var(--u))/calc(20px * var(--u)) var(--sans); white-space: nowrap;
+  text-align: left; font: var(--bold) calc(13px * var(--u))/calc(20px * var(--u)) var(--sans); white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; cursor: pointer;
 }
 .te {
   position: absolute; left: 0; top: 0; box-sizing: border-box; padding: calc(3px * var(--u)) 10px; border: 0; border-radius: 4px;
   background: none; color: var(--ink); text-align: left; overflow: hidden; cursor: pointer;
-  font: 500 calc(13px * var(--u))/calc(17px * var(--u)) var(--sans);
+  font: var(--za-type-weight-leaf) calc(13px * var(--u))/calc(17px * var(--u)) var(--sans);
 }
 .te span { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere }
 .te time { margin-right: 6px; color: var(--mut); font-variant-numeric: tabular-nums }
 .te time:empty { display: none }
-.te.on { background: var(--ink); color: #fff } .te.on time { color: #fff }
-.te.rest { color: var(--mut); font-weight: 600; padding-block: 0; white-space: nowrap }
+.te.on { background: var(--ink); color: var(--surf) } .te.on time { color: var(--surf) }
+.te.rest { color: var(--mut); font-weight: var(--bold); padding-block: 0; white-space: nowrap }
 @media (hover: hover) { .te:not(.on):hover, .tb > h2 button:hover, .ths button:not([aria-pressed=true]):hover { background: var(--rec) } }
 /* what is known only to its year, or its century, beside the days of it: in the foot, so that it covers nothing */
 .tl {
@@ -82,16 +82,16 @@
   gap: 2px;
 }
 .tl > button {
-  flex: 0 1 auto; min-width: 0; height: 44px; padding: 0 8px; border: 0; border-radius: 8px;
-  background: none; color: var(--ink); font: 600 13px/20px var(--sans); cursor: pointer;
+  flex: 0 1 auto; min-width: 0; height: 44px; padding: 0 8px; border: 0; border-radius: var(--r);
+  background: none; color: var(--ink); font: var(--bold) 13px/20px var(--sans); cursor: pointer;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tl > button[aria-expanded=true] { background: var(--rec) }
 .tl ul {
   position: absolute; left: 0; bottom: 48px; margin: 0; padding: 6px; list-style: none;
   width: min(560px, calc(100vw - 12px)); box-sizing: border-box; max-height: 46vh; overflow: auto;
-  background: var(--surf); border-radius: 10px;
-  box-shadow: 0 0 0 1px var(--line), 0 8px 28px rgba(0, 0, 0, .16);
+  background: var(--surf); border-radius: var(--za-shape-corner-large);
+  box-shadow: 0 0 0 1px var(--line), var(--za-shape-lift);
 }
 .tl li button {
   color: var(--ink); position: static; width: 100%; height: auto; min-height: 40px; white-space: normal;

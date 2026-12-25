@@ -2,8 +2,6 @@
 // A TEXT, TO READ. Only the lines in sight are elements, so a file of any length opens at once. In a narrow window every
 // line is wrapped: what goes on hangs under its own line, with a sign before it, and nothing is read sideways. How tall
 // a line is is guessed from its length, and known when it has been drawn; the line at the top stays where it is. MIT
-(function (root) {
-'use strict';
 
 /** Narrower than this, lines are wrapped */
 const NARROW = 760;
@@ -285,7 +283,4 @@ function mount(box, o) {
   };
 }
 
-const api = { mount, tops, rowsOf, hangOf };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasText = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { mount, tops, rowsOf, hangOf };

@@ -8,9 +8,8 @@
 //   summary(links, chosen, opts?)            -> phone-first words summary ("Uses 4, used by 9")
 //   over(shown, win, links, opts?)           -> pure Op[] list for S88Atlas.create({ over })
 // MIT
-(function (root) {
-'use strict';
 
+import { lookNamed } from './src/look/compile.js';
 /** @typedef {import('./index').Links} Links */
 /** @typedef {import('./index').Joined} Joined */
 /** @typedef {import('./index').Op} Op */
@@ -1998,11 +1997,10 @@ function route(joined, rects, win, opts = {}) {
 // PHONE-FIRST SUMMARY AND PURE SCENE OP EMITTER FOR S88Atlas.create({ over })
 // =========================================================================
 
-// Colorblind-safe, high-contrast palettes across all three grounds (paper, white, black).
-const PALETTE = {
-  paper: { bg: '#f4f3ee', ink: '#111111', in: '#005a9c', out: '#b54708', against: '#b42318' },
-  white: { bg: '#ffffff', ink: '#111111', in: '#005a9c', out: '#b54708', against: '#b42318' },
-  black: { bg: '#000000', ink: '#ffffff', in: '#6ec1ff', out: '#ffb067', against: '#ff6b6b' },
+// Out and in are apart for every sort of sight, and each has its own dashes.
+const paletteOn = (/** @type {any} */ ground) => {
+  const { ground: bg, ink, code, bad } = lookNamed(ground).colors;
+  return { bg, ink, in: code.name, out: code.number, against: bad };
 };
 
 const defaultMeasure = (/** @type {string} */ t) => t.length * 0.58;
@@ -2126,7 +2124,7 @@ function emitPolylineOps(ops, pts, width, color, dashLen, gapLen, id) {
 function over(shown, win, links, options = {}) {
   if (!links || !Array.isArray(shown) || !shown.length || !win || win.w <= 0 || win.h <= 0) return [];
   const u = clamp(options.unit || 1, 1, 4);
-  const pal = PALETTE[options.ground || 'paper'] || PALETTE.paper;
+  const pal = paletteOn(options.ground);
   const measure = options.measure || defaultMeasure;
   const top = options.top || 0;
   const bottom = options.bottom || 0;
@@ -2290,9 +2288,9 @@ function over(shown, win, links, options = {}) {
   return ops;
 }
 
-const api = {
-  LIMIT: DEFAULT_LIMIT,
-  PER_MODULE: DEFAULT_PER_MODULE,
+export {
+  DEFAULT_LIMIT as LIMIT,
+  DEFAULT_PER_MODULE as PER_MODULE,
   PHONE_WIDTH,
   PHONE_LINES,
   ROUTE_BACK,
@@ -2307,6 +2305,3 @@ const api = {
   over,
   segHitsRect,
 };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasLinks = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);

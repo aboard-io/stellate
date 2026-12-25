@@ -35,7 +35,7 @@ const LIST = {
   learn: { get name() { return msg('rooms-learn'); }, files: ['room-learn.js'], for: ['course:', 'learn:', 'tut:', 'tutorial:'] },
 };
 const loaded = new Map(), made = {};
-const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(window.S88L10n.t('browse-did-not-load', { name: f }))); }; (css ? document.head : document.body).append(e); })), loaded.get(f));
+const load = f => loaded.get(f) || (loaded.set(f, new Promise((ok, no) => { const css = /\.css$/.test(f), e = document.createElement(css ? 'link' : 'script'); if (css) { e.rel = 'stylesheet'; e.href = f; } else { if (/\.mjs$/.test(f)) e.type = 'module'; e.src = f; e.async = false; } e.onload = ok; e.onerror = () => { loaded.delete(f); no(new Error(window.S88L10n.t('browse-did-not-load', { name: f }))); }; (css ? document.head : document.body).append(e); })), loaded.get(f));
 /** files loaded once, in order */
 const need = (...files) => files.reduce((p, f) => p.then(() => load(f)), Promise.resolve());
 /** the room an address means, or null */

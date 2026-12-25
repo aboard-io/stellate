@@ -2,7 +2,7 @@
 // Voice and screens between the people in one map, on the direct lines of peer-link.js (docs/ZUI-LIVE.md). It has
 // no part in notes, chat or who is here: those are the server's, and go on whatever happens to a line.
 //
-//   const talk = S88AtlasTalk.create({ send: m => live.send(m), change: draw, level: drawLevels });
+//   const talk = create({ send: m => live.send(m), change: draw, level: drawLevels });
 //   const live = source.connectLive({ '*': talk.hear, ...handlers });
 //   talk.talk();   // asks for the microphone, and only then
 //
@@ -12,8 +12,7 @@
 //
 // One tab of a browser has the lines (a lock in the browser says which), or one voice would be heard twice.
 // MIT
-(function (root) {
-'use strict';
+import * as Link from './peer-link.js';
 
 /** @typedef {'off' | 'asking' | 'on' | 'muted'} Mic */
 /** @typedef {{ peer: string, who: string, mine: boolean, mic: Mic, speaking: boolean,
@@ -47,8 +46,7 @@ const SCREEN_BITS = 2500000;
 
 /** @param {TalkOpts} opts */
 function create(opts) {
-  const w = opts.root || root;
-  const { S88AtlasPeerLink: Link } = w;
+  const w = opts.root || globalThis;
   const media = w.navigator && w.navigator.mediaDevices;
   const change = () => { if (opts.change) opts.change(); };
 
@@ -57,7 +55,7 @@ function create(opts) {
   let greeting = /** @type {any} */ (null);
   let joined = false;
   /** @type {Why} */ let why = w.isSecureContext === false ? 'insecure'
-    : !w.RTCPeerConnection || !Link || !w.crypto || !w.crypto.subtle ? 'browser' : 'connecting';
+    : !w.RTCPeerConnection || !w.crypto || !w.crypto.subtle ? 'browser' : 'connecting';
   const never = why === 'insecure' || why === 'browser';
   let closed = false;
 
@@ -646,9 +644,4 @@ function create(opts) {
   };
 }
 
-const api = { create, MOST };
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = api;
-}
-/** @type {any} */ (root).S88AtlasTalk = api;
-})(/** @type {any} */ (typeof globalThis !== 'undefined' ? globalThis : this));
+export { create, MOST };

@@ -4,7 +4,7 @@
 // the WebSocket the page has already (tools/atlas/signals.mjs), keys and signatures by Web Crypto, and what
 // was written kept in this browser until the server has it.
 //
-//   const link = S88AtlasPeerLink.create({ send: m => live.send(m), change: () => draw(link.items()) });
+//   const link = create({ send: m => live.send(m), change: () => draw(link.items()) });
 //   const live = source.connectLive({ '*': link.hear, ...handlers });
 //   link.write({ kind: 'create', place: 'f:src/app.js', text: 'Look here' });
 //
@@ -20,8 +20,9 @@
 // Nothing outside is asked for anything: `iceServers` is empty unless the page sets it, so peers find each
 // other on this machine and this network only.
 // MIT
-(function (root) {
-'use strict';
+import * as Peers from './peers.js';
+/** the page, or what stands for one in a test */
+const page = /** @type {any} */ (globalThis);
 
 /** @typedef {{
  *   kind: 'create' | 'edit' | 'delete' | 'resolve' | 'reopen',
@@ -82,7 +83,7 @@ const FRESH_AFTER_OPS = 500;
 
 const utf8 = new TextEncoder();
 const bytesOf = (/** @type {string} */ s) => utf8.encode(s).length;
-const subtle = () => /** @type {SubtleCrypto} */ (root.crypto.subtle);
+const subtle = () => /** @type {SubtleCrypto} */ (page.crypto.subtle);
 
 /** @param {ArrayBuffer | Uint8Array} buf */
 function toText64(buf) {
@@ -157,7 +158,7 @@ function browserStore() {
  * @returns {Promise<(() => void) | null>}
  */
 function hold(name) {
-  const locks = root.navigator && root.navigator.locks;
+  const locks = page.navigator && page.navigator.locks;
   // (without locks two tabs could both think they are the same one: then a tab is always a new one)
   if (!locks) {
     return Promise.resolve(null);
@@ -175,8 +176,8 @@ function hold(name) {
 
 /** @param {LinkOpts} opts */
 function create(opts) {
-  const P = opts.peers || root.S88AtlasPeers;
-  const Rtc = opts.RTCPeerConnection || root.RTCPeerConnection;
+  const P = opts.peers || Peers;
+  const Rtc = opts.RTCPeerConnection || page.RTCPeerConnection;
   if (!P || !P.create) {
     throw new Error('peer-link needs peers.js');
   }
@@ -1063,7 +1064,7 @@ function create(opts) {
     const { type } = msg;
     if (type === 'hello') {
       role = msg.role;
-      if (!Rtc || !root.crypto || !root.crypto.subtle || !msg.who) {
+      if (!Rtc || !page.crypto || !page.crypto.subtle || !msg.who) {
         say('unable');
         return;
       }
@@ -1237,8 +1238,8 @@ function create(opts) {
 
   // (a page that goes says so, or the others would wait for it)
   const bye = () => handle.close();
-  if (typeof root.addEventListener === 'function' && root.document) {
-    root.addEventListener('pagehide', bye);
+  if (typeof page.addEventListener === 'function' && page.document) {
+    page.addEventListener('pagehide', bye);
   }
 
   const handle = {
@@ -1291,8 +1292,8 @@ function create(opts) {
         drop(line);
       }
       closed = true;
-      if (typeof root.removeEventListener === 'function') {
-        root.removeEventListener('pagehide', bye);
+      if (typeof page.removeEventListener === 'function') {
+        page.removeEventListener('pagehide', bye);
       }
       for (const t of timers.values()) {
         clearTimeout(t);
@@ -1305,9 +1306,4 @@ function create(opts) {
   return handle;
 }
 
-const api = { create, peerName, whoOf, authorOf, browserStore };
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = api;
-}
-/** @type {any} */ (root).S88AtlasPeerLink = api;
-})(/** @type {any} */ (typeof globalThis !== 'undefined' ? globalThis : this));
+export { create, peerName, whoOf, authorOf, browserStore };

@@ -2,8 +2,6 @@
 // A DOCUMENT, SET AS A PAGE: Markdown read by TinyLittleOffice's own reader (ui/vendor/tlo) and set as its document view
 // sets it. What that reader has no word for, because its documents have no files round them, is lifted out before it reads
 // and put back after: code, links to other files, and pictures. `toHtml` has no page in it. MIT
-(function (root) {
-'use strict';
 
 /** @typedef {{ href: string, id?: string }} Link  id: a place on the map */
 /** @typedef {{ link?: (href: string) => Link | null, picture?: (src: string) => string | null, code?: (text: string, lang: string) => string }} Ways */
@@ -171,7 +169,4 @@ function mount(box, o) {
   return { get top() { return el.scrollTop; }, close() { el.remove(); } };
 }
 
-const api = { toHtml, headingAt, mount };
-if (typeof module !== 'undefined' && module.exports) module.exports = api;
-/** @type {any} */ (root).S88AtlasDoc = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+export { toHtml, headingAt, mount };

@@ -10,7 +10,7 @@
 (function (root) {
 'use strict';
 const Atlas = root.S88AtlasMath || require('./lib/atlas/math.js');
-const Song = root.S88AtlasSong || require('./lib/atlas/source-song.js');
+const Song = root.S88AtlasSong || require('./library-song.js');
 const natural = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const byName = (a, b) => natural.compare(a.name, b.name);
 const named = e => e.name?.trim();

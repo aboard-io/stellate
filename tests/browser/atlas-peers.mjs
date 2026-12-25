@@ -19,8 +19,7 @@ writeFileSync(join(dir, 'README.md'), '# A small place\n');
 const PLACE = 'f:src/a.js';
 
 const PAGE = `<!doctype html><meta charset="utf-8"><title>peer</title>
-<script src="lib/atlas/source-http.js"></script><script src="lib/atlas/peers.js"></script>
-<script src="lib/atlas/peer-link.js"></script><script>
+<script type="module" src="lib/atlas/bridge.js"></script><script type="module">
 window.states = []; window.refused = []; window.heard = [];
 const q = new URLSearchParams(location.search);
 window.go = () => {

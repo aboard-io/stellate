@@ -1,4 +1,0 @@
-node_modules
-.atlas/
-.made
-.DS_Store

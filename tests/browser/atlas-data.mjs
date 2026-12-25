@@ -1,7 +1,8 @@
-// A locked Atlas reader, using the production CSS and UMD script in Chromium. MIT
+// A locked Atlas reader, using the production CSS and script in Chromium. MIT
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
+import { BRIDGE, plain } from '../../tools/atlas/plain.mjs';
 import { fileURLToPath } from 'node:url';
 
 // Like site.mjs, but importing that helper also starts a server.
@@ -31,8 +32,8 @@ try {
   const style = '<style>body{margin:0}main{height:100vh}</style>';
   await p.setContent('<!doctype html>' + style + '<main></main>');
   const lib = join(root, 'ui/lib/atlas');
-  await p.addStyleTag({ path: join(lib, 'data-view.css') });
-  await p.addScriptTag({ path: join(lib, 'data-view.js') });
+  for (const file of ['look.css', 'data-view.css']) await p.addStyleTag({ path: join(lib, file) });
+  await p.addScriptTag({ content: plain(BRIDGE) });
   await p.evaluate(() => {
     window.copied = [];
     window.start = options => {

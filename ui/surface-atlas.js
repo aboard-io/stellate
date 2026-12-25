@@ -12,12 +12,9 @@ const button = (name, onclick, label) =>
   h('button', { type: 'button', onclick, 'aria-label': label }, name);
 
 async function load(g) {
-  const files = ['reading', 'sheet', 'scene', 'commands', 'model',
-    'gl', 'atlas', 'columns', 'columns-view', 'access', 'text-view']
-    .map(f => 'lib/atlas/' + f + '.js');
-  const styles = ['atlas', 'access', 'columns-view'].map(f => 'lib/atlas/' + f + '.css');
+  const styles = ['look', 'atlas', 'access', 'columns-view'].map(f => 'lib/atlas/' + f + '.css');
   await W.S88Rooms.need('library-view.js');
-  return W.S88LibraryView.load(g, files.concat(styles, 'surface-atlas.css'));
+  return W.S88LibraryView.load(g, styles.concat('surface-atlas.css'));
 }
 
 let preferences = { type: 1.2, ground: 'paper' };
