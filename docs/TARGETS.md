@@ -50,6 +50,7 @@ Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names
 
 - `plugins/bake.mjs` runs the app without a screen and writes down each preset as the song the engine plays, and each parameter as the numbers in that song it moves. The plug-in runs no commands and no SPL.
 - `plugins/page.mjs` puts the page together: `plugins/ui` and only the files of `ui/` it needs. The sound never waits for the page. With the window shut, the engine plays on.
+- `plugins/param-ids.json` is the id of every parameter, which a saved project points at. An id never changes what it means: a parameter that goes keeps its line, and a new one gets a new line at the end (`node plugins/param-ids.mjs`). `tests/plugin-ids.test.mjs` compares the table with the last commit and with what the plug-ins are made of.
 - `plugins/icons.mjs` cuts each icon from the plug-in's own face. Run it again when a face changes.
 
 **To build them all:**
@@ -58,7 +59,15 @@ Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names
 
 That builds each one for Apple silicon and Intel, checks it, and packs it into `dist/plugins/`: a disk image with the installer, a remover and the source, a package for each plug-in, and `index.html`, a page to download them from. `S88_PLUGINS=bucket,walnut` builds only those. `JUCE_DIR` names a copy of JUCE that is there already. Nothing is installed.
 
-**The check** (`plugins/check.mm`) opens each built plug-in as a music program does. It plays every preset and says how loud each is, and that no two are the same. It turns every parameter and says which cannot be heard. It saves, opens again and compares the sound. For an effect, it checks that the sound passes unchanged with the mix at 0, and that the delay told to the host is the true one. With `--picture DIR` it opens the window and keeps a picture of it.
+It replaces `dist/plugins/` only if it made what is there. If the folder holds anything else, it stops and changes nothing. The same goes for any folder given with `--out`.
+
+**Accents on the drum machines.** A MIDI note at velocity 112 or more is an accent, and the Accent knob says how much louder and sharper it is. On the page, press a pad near its top, hold Shift, or turn on the panel's accent button. `tests/s88accent.cpp` checks it in the engine (`Engine::hardAccent`, which only the drum machines set).
+
+**The check** (`plugins/check.mm`) opens each built plug-in as a music program does. It plays every preset and says how loud each is, and that no two are the same. It turns every parameter and says which cannot be heard. It saves, opens again and compares the sound. For an effect, it checks that the sound passes unchanged with the mix at 0, and that the delay told to the host is the true one. With `--picture DIR` it opens the window and keeps a picture of it. On a drum machine it also plays accents, offline and live, in blocks of 1, 64 and 517, and presses each pad to see that it plays the drum its MIDI note plays.
+
+It then plays each one live, with the sound on a second thread: blocks of changing length, a note and a pedal let go while bypassed, 2,000 notes in one block, and presets and parameters changed while it plays. A bypassed effect gives back what came in, as late as the delay it tells the host.
+
+**The other checks.** `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the 20 pages in a browser and uses a control, a preset and a key on each.
 
 **The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) asks for the formats once, then lists the plug-ins by kind, with a line about each. A plug-in is installed in every format that is on. Apps are off until chosen. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
 
@@ -68,13 +77,21 @@ That builds each one for Apple silicon and Intel, checks it, and packs it into `
 | Audio Unit | `/Library/Audio/Plug-Ins/Components` |
 | App | `/Applications/Stellate` |
 
-**The source goes with them.** JUCE is under the AGPL, so the plug-ins as a whole are too, and whoever has them must be able to have their source. `Stellate plug-ins source.zip` is this repository at the last commit, and JUCE as it was used. It is on the disk image and beside it. Commit before you pack: a signed build stops if there are changes.
+**Installing over what is there.** An older version of ours is replaced. A newer one is left as it is, and so is another maker's plug-in of the same name.
 
-**Signing** is ad hoc, which is enough for this Mac only. To give them to other people, name the two certificates and then have Apple check the disk image:
+**Taking them off.** `Remove Stellate plug-ins.command`, on the disk image, goes by the installer's own records. It removes a plug-in only if a record names it at that place, and it is still ours, unchanged, not a link, and of the owner that place has. It lists them and asks first. Those in your home folder go to the Trash. Those for everyone are deleted, which needs a password. Folders stay, and it says what it left and why.
 
-    APPLE_SIGN_IDENTITY="Developer ID Application: ..." APPLE_INSTALLER_IDENTITY="Developer ID Installer: ..." node tools/package_mac_vsts.mjs
-    xcrun notarytool submit "dist/plugins/Stellate plug-ins.dmg" --keychain-profile NAME --wait
-    xcrun stapler staple "dist/plugins/Stellate plug-ins.dmg"
+**The source goes with them.** JUCE is under the AGPL, so the plug-ins as a whole are too, and whoever has them must be able to have their source. `Stellate plug-ins source.zip` is this repository at the last commit, and JUCE as it was used. It is on the disk image, beside it, and beside the packages for one plug-in. Each package's licence page names the file and the commit. Commit before you pack: a signed build stops if there are changes.
+
+**Signing** is ad hoc, which is enough for this Mac only, and nothing is sent anywhere. For other people's Macs, name the certificates and how to reach Apple (`tools/mac-sign.mjs`), and pack:
+
+    APPLE_SIGN_IDENTITY="Developer ID Application: ..." APPLE_INSTALLER_IDENTITY="Developer ID Installer: ..." \
+      NOTARY_PROFILE=NAME node tools/package_mac_vsts.mjs
+
+An App Store Connect key does in place of the profile: `APPLE_API_KEY_PATH`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`. None of these is ever printed. It then signs each plug-in from the inside out with the hardened runtime and a timestamp, sends them to Apple, fastens Apple's answer to each, and does the same for the packages and the disk image. An effect's app may use the microphone. Nothing else has an entitlement.
+
+- An installer needs both certificates. Without the "Developer ID Installer" one it says so before it starts, and makes one zip of the signed plug-ins, to be put in their folders by hand.
+- `--rehearse` goes through every step signed ad hoc, and prints what it would send to Apple instead of sending it.
 
 - **Formats to come:** CLAP if it proves cheap. AUv3 comes with iOS. AAX needs Avid's agreement, so it waits.
 - **Automation:** the settings a music program can automate come from the graph, in its order of importance. Their ids can never change after a release, because saved projects point at them.

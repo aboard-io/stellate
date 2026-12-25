@@ -2,8 +2,9 @@
 // each of its knobs as the numbers in that song the host's parameter moves (docs/TARGETS.md, The plug-ins).
 //   node plugins/bake.mjs OUT [ID ...]     OUT/ID/plugin.json (what it is, its parameters, its presets' names) and
 //                                          OUT/ID/bank.txt (one preset a line: {song, doc?, p: [where each parameter stands, 0..1]})
-// A parameter: { name, unit, min, max, curve, names?, sets: [{ path, sub?, t }] }. T is the value in the song at even steps from 0 to 1.
+// A parameter: { id, since (plugins/param-ids.json), name, unit, min, max, curve, names?, sets: [{ path, sub?, t }] }. T is the value in the song at even steps from 0 to 1.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
+import { idOf, meaning, table } from './param-ids.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(HERE), UI = path.join(ROOT, 'ui');
 const [out, ...only] = process.argv.slice(2); if (!out) { console.error('node plugins/bake.mjs OUT [ID ...]'); process.exit(2); }
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8'));
@@ -68,8 +69,8 @@ const KINDS = {
   drums(e) {
     const DM = W.S88DrumMachines, songs = e.kits.map(([name, from]) => { const k = kits.get(from); if (!k) throw new Error('No kit called ' + from); let s = single({ name: e.name.toUpperCase().slice(0, 14), mode: 3, kit: clone(k.kit || k.pads || k.patches) }); for (const p of DM.params(s.tracks[0])) if (p.label === 'LEVEL' && p.pad >= 0) s = O.applyAll(s, DM.ops(s, 0, p.key, p.value).ops); return { name, song: s }; });
     const base = songs[0].song, leaves = (a, b, p = []) => (b && typeof b === 'object' ? Object.keys(b).flatMap(k => leaves(a && a[k], b[k], [...p, Array.isArray(b) ? +k : k])) : a === b ? [] : [[p, b]]);
-    const params = DM.params(base.tracks[0]).filter(p => p.pad >= 0).map(p => { const N = 40, sets = new Map(); for (let i = 0; i <= N; ++i) for (const o of DM.ops(base, 0, p.key, p.min + (p.max - p.min) * i / N).ops) for (const [q, v] of leaves(null, o.value, o.path)) { if (typeof v !== 'number') continue; const k = q.join('.'); if (!sets.has(k)) sets.set(k, { path: q, t: [] }); sets.get(k).t[i] = v; }
-      return { name: nice(p.name), key: p.key, unit: '', min: 0, max: 10, sets: [...sets.values()].filter(s => new Set(s.t).size > 1) }; });
+    const params = DM.params(base.tracks[0]).filter(p => p.pad >= 0 || p.key === 'ACCENT.LEVEL').map(p => { const N = 40, sets = new Map(); for (let i = 0; i <= N; ++i) for (const o of DM.ops(base, 0, p.key, p.min + (p.max - p.min) * i / N).ops) for (const [q, v] of leaves(null, o.value, o.path)) { if (typeof v !== 'number') continue; const k = q.join('.'); if (!sets.has(k)) sets.set(k, { path: q, t: [] }); sets.get(k).t[i] = v; }
+      return { name: p.pad < 0 ? 'Accent' : nice(p.name), key: p.key, unit: '', min: 0, max: 10, sets: [...sets.values()].filter(s => new Set(s.t).size > 1) }; });
     return { params, presets: bank(params, songs) };
   },
   effect(e) {
@@ -83,9 +84,11 @@ const KINDS = {
 };
 const NAMES = { ENV2_RELEA: 'Release', ENV1_DECAY: 'Filter decay', LFO1_RATE: 'Slow rate', ENV_CUT: 'Contour', FM1_SH: 'Random pitch', VCF_ENV: 'Filter contour', VCF_SINE: 'Filter wobble', VOL1: 'Oscillator 1', VOL2: 'Oscillator 2', VOL3: 'Oscillator 3', FREQ1: 'Oscillator 1', FREQ2: 'Oscillator 2', FREQ3: 'Oscillator 3', FREQ_A: 'Frequency A', WIDTH_A: 'Width A', MIX_B: 'Oscillator B', ENV_AMOUNT: 'Contour', POLY_ENV: 'Envelope to pitch', POLY_B: 'B to pitch', LFO: 'Slow rate', FM: 'FM', ENV: 'Contour', WIDE: 'Width' };
 
+const IDS = table();
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const b = await KINDS[e.kind](e), dir = path.join(out, e.id); fs.mkdirSync(dir, { recursive: true });
   const names = new Set(); for (const p of b.params) { if (names.has(p.name)) throw new Error(e.id + ': two knobs called ' + p.name); names.add(p.name); } const { presets: _p, racks: _r, rackPrefix: _x, kits: _k, drones: _d, assign: _a, names: _n, without: _o, ...about } = e;
+  if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
   const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
   for (const [f, t] of [['plugin.json', meta], ['bank.txt', lines]]) { const to = path.join(dir, f); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== t) fs.writeFileSync(to, t); }
   console.log(e.id.padEnd(18), String(b.params.length).padStart(3), 'knobs', String(b.presets.length).padStart(3), 'presets', String(Math.round(lines.length / 1024)).padStart(5), 'KB');

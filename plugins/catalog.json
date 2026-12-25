@@ -1113,7 +1113,7 @@
         416
       ],
       "tagline": "Sixteen drum sounds and a very long kick",
-      "about": "Each drum is a circuit, calculated when it is struck. Change its tuning, length and snap.",
+      "about": "Each drum is a circuit, calculated when it is struck. Change its tuning, length and snap. A note at velocity 112 or more is an accent.",
       "kits": [
         [
           "Boom",
@@ -1154,7 +1154,7 @@
         424
       ],
       "tagline": "Eleven drum sounds for dance music",
-      "about": "A hard kick, a sharp snare and bright hats. Change the tuning, attack and length of each.",
+      "about": "A hard kick, a sharp snare and bright hats. Change the tuning, attack and length of each. A note at velocity 112 or more is an accent.",
       "kits": [
         [
           "Club",

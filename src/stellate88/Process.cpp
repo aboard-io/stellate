@@ -1533,36 +1533,31 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     struct OutScope { Engine& e; explicit OutScope(Engine& x) : e(x) { if (e.procDepth++ == 0) { e.nMout = 0; e.outBase = 0; e.outLate = e.pdcTotal.load(std::memory_order_relaxed); } } ~OutScope() { if (--e.procDepth == 0) e.outFinish(); } } outScope(*this);
     const int outBase0 = outBase;
     if (procDepth == 1) clockInBlock(midi, numMidi, n); // (60.4: MIDI clock in, the engine's, for the whole block)
-    // long blocks run in pieces
+    // long blocks run in pieces. Each is given its own events where they are, still counted from the start of the whole block
+    // (outBase is how far into it the piece begins), so none is copied and none can be left out for want of room
     int done = 0, mi = 0;
     while (n - done > maxBlock) {
         const int end = done + maxBlock;
         const int m0 = mi;
-        while (mi < numMidi && midi[mi].offset < end) ++mi;
-        MidiEvent local[256];
-        int nl = 0;
-        for (int k = m0; k < mi && nl < 256; ++k) { local[nl] = midi[k]; local[nl++].offset -= done; }
+        while (mi < numMidi && midi[mi].offset - outBase0 < end) ++mi;
         float* to[2 * numTracks];
         if (trackOuts != nullptr) for (int c = 0; c < 2 * numTracks; ++c) to[c] = trackOuts[c] != nullptr ? trackOuts[c] + done : nullptr;
         const float* const iL = inL; const float* const iR = inR;
         if (iL != nullptr) { inL = iL + done; inR = iR + done; }
         outBase = outBase0 + done;
-        process(mainL + done, mainR + done, trackOuts != nullptr ? to : nullptr, maxBlock, local, nl);
+        process(mainL + done, mainR + done, trackOuts != nullptr ? to : nullptr, maxBlock, midi + m0, mi - m0);
         outBase = outBase0;
         inL = iL; inR = iR;
         done = end;
         if (host.valid) host.pos16 += maxBlock / s16();
     }
     if (done > 0) {
-        MidiEvent local[256];
-        int nl = 0;
-        for (int k = mi; k < numMidi && nl < 256; ++k) { local[nl] = midi[k]; local[nl++].offset -= done; }
         float* to[2 * numTracks];
         if (trackOuts != nullptr) for (int c = 0; c < 2 * numTracks; ++c) to[c] = trackOuts[c] != nullptr ? trackOuts[c] + done : nullptr;
         const float* const iL = inL; const float* const iR = inR;
         if (iL != nullptr) { inL = iL + done; inR = iR + done; }
         outBase = outBase0 + done;
-        process(mainL + done, mainR + done, trackOuts != nullptr ? to : nullptr, n - done, local, nl);
+        process(mainL + done, mainR + done, trackOuts != nullptr ? to : nullptr, n - done, midi + mi, numMidi - mi);
         outBase = outBase0;
         inL = iL; inR = iR;
         return;
@@ -1583,18 +1578,15 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                 const int k = int(std::floor(left)); // (the first part ends within a sample of the edge: its notes not yet due)
                 if (k > 0 && k < n) {
                     int m1 = 0;
-                    while (m1 < numMidi && midi[m1].offset < k) ++m1;
+                    while (m1 < numMidi && midi[m1].offset - outBase0 < k) ++m1;
                     float* to[2 * numTracks];
                     process(mainL, mainR, trackOuts, k, midi, m1);
-                    MidiEvent local[256];
-                    int nl = 0;
-                    for (int q = m1; q < numMidi && nl < 256; ++q) { local[nl] = midi[q]; local[nl++].offset -= k; }
                     if (trackOuts != nullptr) for (int c = 0; c < 2 * numTracks; ++c) to[c] = trackOuts[c] != nullptr ? trackOuts[c] + k : nullptr;
                     if (host.valid) host.pos16 += k / sps;
                     const float* const iL = inL; const float* const iR = inR;
                     if (iL != nullptr) { inL = iL + k; inR = iR + k; }
                     outBase = outBase0 + k;
-                    process(mainL + k, mainR + k, trackOuts != nullptr ? to : nullptr, n - k, local, nl);
+                    process(mainL + k, mainR + k, trackOuts != nullptr ? to : nullptr, n - k, midi + m1, numMidi - m1);
                     outBase = outBase0;
                     inL = iL; inR = iR;
                     return;
@@ -1611,6 +1603,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const Song& S = cur->song;
     blockPos = 0;
     Command c;
+    if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
     while (commands.pop(c)) runCommand(c);
     if (loopWantPlay) { loopWantPlay = false; if (!playing && !(host.valid && syncToHost.load(std::memory_order_relaxed))) play(); }
 
@@ -1746,7 +1739,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
     for (;;) {
         const int nextDue = di < nd ? due[di].off : n;
-        const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset, 0, n - 1) : n;
+        const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset - outBase0, 0, n - 1) : n;
         const int nextFf = fi < nFf ? std::clamp(ffMidiBuf[size_t(fi)].offset, 0, n - 1) : n;
         int li = -1;
         uint64_t la = end;

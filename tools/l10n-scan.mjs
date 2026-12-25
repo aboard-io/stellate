@@ -244,6 +244,9 @@ export function inventory() {
   const files = fs.readdirSync(ui, { recursive: true }).sort()
     .filter(f => /\.(?:m?js|html)$/.test(f) && !excluded.test(f) && !kit.test(f));
   const result = files.map(f => scan(f, fs.readFileSync(new URL(f, ui), 'utf8')));
+  // the Mac plug-ins' own pages
+  const own = new URL('../plugins/ui/', import.meta.url);
+  for (const f of fs.readdirSync(own).sort().filter(f => /\.(?:js|html)$/.test(f))) result.push(scan('plugins/' + f, fs.readFileSync(new URL(f, own), 'utf8')));
   // (the film engine is not in the pass, but it says two messages)
   result.push({ found: [], uses: scan('video-engine.js', fs.readFileSync(new URL('video-engine.js', ui), 'utf8')).uses });
   return { found: result.flatMap(x => x.found), uses: result.flatMap(x => x.uses) };

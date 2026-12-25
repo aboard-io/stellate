@@ -1,0 +1,34 @@
+// The Mac plug-ins' parameter ids mean the same for good (plugins/param-ids.json): every parameter has one, none is shared, and none that
+// the table has ever held is gone from it or says something else.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { meaning, table, FILE } from '../plugins/param-ids.mjs';
+
+const ROOT = path.resolve(import.meta.dirname, '..'), all = table(), git = (/** @type {string[]} */ ...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+
+test('every parameter of every plug-in has an id, and the id says what the parameter is', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plugin-ids-'));
+  try {
+    execFileSync(process.execPath, [path.join(ROOT, 'plugins/bake.mjs'), dir], { stdio: ['ignore', 'ignore', 'inherit'] }); // (it stops at one with no id)
+    for (const which of fs.readdirSync(dir)) {
+      const params = JSON.parse(fs.readFileSync(path.join(dir, which, 'plugin.json'), 'utf8')).params, ids = params.map(p => p.id);
+      assert.equal(new Set(ids).size, ids.length, which + ': an id twice');
+      for (const p of params) { assert.equal(all[which][p.id].is, meaning(p), which + ' ' + p.id); assert.equal(all[which][p.id].since, p.since); }
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('no two ids of a plug-in are one number to a host', () => { // (JUCE gives a VST3 and an Audio Unit the id's hash)
+  for (const [which, mine] of Object.entries(all)) { const seen = new Map(); for (const id of Object.keys(mine)) { let h = 0; for (const c of id) h = (Math.imul(h, 31) + /** @type {number} */ (c.codePointAt(0))) | 0; h &= 0x7fffffff; assert(!seen.has(h), `${which}: ${id} and ${seen.get(h)}`); seen.set(h, id); } }
+});
+
+test('the table has only grown', t => {
+  const rel = path.relative(ROOT, FILE); let past = []; try { past = git('log', '--format=%H', '--', rel).split('\n').filter(Boolean); } catch { /* no git here */ }
+  if (!past.length) return t.skip('no history of it here');
+  for (const c of past) { let was; try { was = JSON.parse(git('show', c + ':' + rel)); } catch { continue; }
+    for (const [which, mine] of Object.entries(was)) for (const [id, x] of Object.entries(mine)) assert.deepEqual(all[which] && all[which][id], x, `${which} ${id} was “${x.is}” in ${c.slice(0, 9)}`); }
+});

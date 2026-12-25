@@ -2,6 +2,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstdio>
+#include <thread>
 #include <vector>
 
 int main() {
@@ -61,6 +62,34 @@ int main() {
     // 5. Telemetry JSON non-empty
     const std::string tel = wd.telemetryJson();
     assert(tel.find("leadVolt") != std::string::npos);
+
+    // 6. A phrase is the same whatever the pieces it is rendered in, each note at its own sample
+    const auto phrase = [](int piece) {
+        s88::WestDistributor w; w.setPower(false); w.prepare(48000.0);
+        std::vector<float> a(24000), b(24000);
+        const int at[3] = { 700, 701, 9000 }, key[3] = { 48, 60, 55 };
+        for (int i = 0, k = 0; i < 24000;) {
+            while (k < 3 && at[k] == i) { w.setPower(true); w.noteNow(key[k++], 0.9f); }
+            const int to = std::min({ 24000, i + piece, k < 3 ? at[k] : 24000 });
+            w.process(&a[size_t(i)], &b[size_t(i)], to - i); i = to;
+        }
+        return a;
+    };
+    const auto one = phrase(1), many = phrase(517);
+    assert(one == many && "the same in pieces of any size");
+    assert(std::all_of(one.begin(), one.begin() + 700, [](float x) { return x == 0; }) && std::any_of(one.begin() + 700, one.begin() + 900, [](float x) { return x != 0; }) && "a note starts at its sample");
+
+    // 7. reset(): silent, and then the same again
+    { s88::WestDistributor w; w.setPower(false); w.prepare(48000.0); std::vector<float> a(4096), b(4096), c(4096);
+      w.setPower(true); w.noteNow(48, 0.9f); w.process(a.data(), c.data(), 4096); w.reset(); w.process(b.data(), c.data(), 4096);
+      assert(std::all_of(b.begin(), b.end(), [](float x) { return x == 0; }));
+      w.setPower(true); w.noteNow(48, 0.9f); w.process(b.data(), c.data(), 4096); assert(a == b); }
+
+    // 8. The page and the audio at once (built with -fsanitize=thread, this says whether they share anything unguarded)
+    { s88::WestDistributor w; w.prepare(48000.0); std::atomic<bool> on { true };
+      std::thread page([&] { for (int i = 0; i < 400; ++i) { w.loadStateJson(i % 2 ? leftJson : rightJson); (void) w.stateJson(); w.setParam(i % 12, 0.5f); w.noteOn(40 + i % 30, 0.9f); (void) w.telemetryJson(); } on = false; });
+      while (on) { w.noteNow(50, 0.9f); w.process(l.data(), r.data(), 64); for (int i = 0; i < 64; ++i) assert(std::isfinite(l[i])); }
+      page.join(); }
 
     std::printf("PASS s88_west_distributor (rmsOn=%.4f, eR/eL=%.2f)\n", rmsOn, eR / std::max(1e-9f, eL));
     return 0;

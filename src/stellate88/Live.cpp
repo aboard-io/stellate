@@ -100,13 +100,19 @@ void Engine::liveIn(int t, int note, int vel, uint64_t at) {
     for (int j = 0; j < maxLayers; ++j) if (liveLayer(t, j) != nullptr) liveInTo(t, j, note, vel, at);
 }
 
+int Engine::handFlags(int t, int vel) const {
+    const int hard = hardAccent.load(std::memory_order_relaxed);
+    return hard > 0 && vel >= hard && cur->song.tracks[size_t(t)].mode == MODE_DRUMS ? NOTE_ACCENT : 0;
+}
+
 void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at) {
     TrackRt& rt = trk[size_t(t)];
     LiveRt& L = liveRt(t, lay);
     note &= 127;
     const int n = liveCount(t, lay);
     if (n == 0) {
-        if (lay < 0) noteOn(t, note, vel); else noteOnLayer(t, lay, note, vel);
+        const int fl = handFlags(t, vel);
+        if (lay < 0) noteOn(t, note, vel, fl); else noteOnLayer(t, lay, note, vel, fl);
         L.outs[note][0] = { int16_t(note), at }; L.nouts[note] = 1;
         return;
     }
@@ -116,6 +122,7 @@ void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at) {
     list.clear();
     MNote x;
     x.t = 0; x.len = -1; x.n = int16_t(note); x.v = uint8_t(std::clamp(vel, 1, 127));
+    if (handFlags(t, vel) & NOTE_ACCENT) x.flags |= MNote::A;
     list.add(x);
     ++L.keysDown;
     for (int i = 0; i < n; ++i) {

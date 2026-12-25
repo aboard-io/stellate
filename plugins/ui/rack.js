@@ -2,6 +2,7 @@
 // plug-in's song (song.js). The steps along a panel's foot are the app's: here the host plays the notes, so a panel ends above them.
 (function (root) {
 'use strict';
+const msg = root.S88L10n.t;
 const page = root.S88Page, face = root.S88Face, S = root.S88PluginSong, { h } = root.S88Plain, about = page.about, drums = about.kind === 'drums', none = () => {}, defs = root.S88Classics.defs; let box = null;
 root.S88ClassicLine.lane = () => ''; root.S88ClassicLine.bind = root.S88ClassicLine.tick = none;
 
@@ -17,12 +18,17 @@ if (defs.walnut) { // (its peg board is its steps: a keyboard stands there, and 
   q.print = P => print({ ...P, word: (t, x, y, o) => (t === 'THE WHEEL MOVES' ? P.word(t, 306, 404, o) : P.word(t, x, y, o)) });
 }
 
-// ---- a drum's button strikes it, and so does a pad along the foot, which says the key that plays it
+// ---- a drum's button strikes it, and so does a pad along the foot, which says the key that plays it. A hard note is an accent (the shell):
+// a pad pressed near its top, a press with Shift held, or any press while the panel's accent button is on
 if (drums) {
-  const D = root.S88ClassicDrums, hit = k => { page.note(36 + k, 110); setTimeout(() => page.note(36 + k, 0), 80); }; let last = null;
-  D.lane = () => ''; D.tick = none; D.bind = (el, o) => { last = el; o.pick = k => { if (k < 0) return; D.state.voice = k; hit(k); D.voices(el); }; };
-  const N = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-  root.addEventListener('load', () => { const m = root.S88DrumMachines.defs[about.id.replace('-machine', '')]; document.getElementById('foot').append(h('div', { class: 'pads', role: 'group', 'aria-label': 'Drums' }, m.voices.map((v, k) => h('button', { type: 'button', class: 'pad', onpointerdown: ev => { ev.preventDefault(); D.state.voice = k; hit(k); if (last) D.voices(last); } }, h('b', null, v[0][0] + v[0].slice(1).toLowerCase()), h('small', null, N[(36 + k) % 12] + (Math.floor((36 + k) / 12) - 1)))))); });
+  const D = root.S88ClassicDrums, SOFT = 100, HARD = 120; let last = null, accent = false, shift = false;
+  const lit = () => { if (!last) return; D.voices(last); const b = last.querySelector(`[data-cl-voice="${D.ACCENT}"]`); if (b) { b.classList.toggle('is-on', accent); b.setAttribute('aria-pressed', accent); b.title = msg('plugin-accent-about'); b.setAttribute('aria-label', msg('plugin-accent')); } };
+  const hit = (k, hard) => { D.state.voice = k; page.note(36 + k, hard || accent ? HARD : SOFT); setTimeout(() => page.note(36 + k, 0), 80); lit(); };
+  for (const t of ['pointerdown', 'click', 'keydown', 'keyup']) root.addEventListener(t, ev => { shift = ev.shiftKey; }, true);
+  D.lane = () => ''; D.tick = none; D.bind = (el, o) => { last = el; o.pick = k => { if (k === D.ACCENT) { accent = !accent; lit(); } else hit(k, shift); }; setTimeout(lit, 0); };
+  const N = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], key = k => N[(36 + k) % 12] + (Math.floor((36 + k) / 12) - 1);
+  const press = (ev, k) => { ev.preventDefault(); const r = ev.currentTarget.getBoundingClientRect(); hit(k, ev.shiftKey || (ev.clientY - r.top) / r.height < 0.3); };
+  root.addEventListener('load', () => { const m = root.S88DrumMachines.defs[about.id.replace('-machine', '')]; document.getElementById('foot').append(h('div', { class: 'pads', role: 'group', 'aria-label': msg('plugin-drums') }, m.voices.map((v, k) => h('button', { type: 'button', class: 'pad', title: msg('plugin-pad-accent'), onpointerdown: ev => press(ev, k), onclick: ev => { if (ev.detail === 0) hit(k, ev.shiftKey); } }, h('b', null, v[0][0] + v[0].slice(1).toLowerCase()), h('small', null, key(k)))))); });
 } else root.S88RackStudio.mountRack = async id => { const i = about.ids.indexOf(id); if (i >= 0) await page.pick(i); return i >= 0; };
 
 const draw = () => { if (drums) root.S88ClassicDrums.mount(box, 0); else { root.S88RackStudio.state.fit = 'all'; root.S88RackStudio.mountTrack(box, 0, {}); } };

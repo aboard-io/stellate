@@ -1,27 +1,71 @@
-// The native plug-ins' lab pages (plugins/ui/*.html), put together from the files plugins/plugins.cmake gives them, with no song and
-// no commands there: each opens, draws, and gives its state to the plug-in when a hand changes it.
+// The Mac plug-ins' pages (plugins/ui), each put together from the files the build gives it (plugins/bake.mjs, plugins/page.mjs), with a
+// stand-in for the plug-in under it. Each of them opens, draws, fits its window and has no errors; and a control, a preset and a key each
+// tell the plug-in, sound and drawing in one message that says which preset it belongs to.
+//   node tests/browser/plugin-pages.mjs [ID ...]
 import assert from 'node:assert/strict';
-import {mkdtempSync, mkdirSync, copyFileSync, readFileSync, rmSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {existsSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
-import {dirname, join} from 'node:path';
-import {chromium, root, serve} from './site.mjs';
-const cmake = readFileSync(join(root, 'plugins/plugins.cmake'), 'utf8'), dir = mkdtempSync(join(tmpdir(), 's88-plugin-')), browser = await chromium.launch();
-/** a plug-in's page, its files where the plug-in serves them */
-const page = async (target, html) => {
-  const at = join(dir, target), block = cmake.slice(cmake.indexOf('s88_add_instrument_plugin(' + target + ' ')); for (const [, from, to] of block.slice(0, block.indexOf('\n\n')).matchAll(/"\$\{CMAKE_SOURCE_DIR\}\/(.+?)::(.+?)"/g)) { mkdirSync(dirname(join(at, to)), {recursive: true}); copyFileSync(join(root, from), join(at, to)); }
-  const p = await browser.newPage({viewport: {width: 1160, height: 820}}), errors = []; p.on('pageerror', e => errors.push(e.message)); const url = await serve(at);
-  await p.addInitScript(() => { window.told = []; window.__JUCE__ = {backend: {emitEvent: (_, e) => { window.told.push(e.params || e); }, addEventListener: () => {}}, initialisationData: {}}; });
-  await p.goto(url.replace(/\/$/, '') + '/' + html); return {p, errors, told: name => p.evaluate(n => window.told.filter(x => JSON.stringify(x).includes(n)).length, name)};
+import {join} from 'node:path';
+import {chromium, root} from './site.mjs';
+
+const all = JSON.parse(readFileSync(join(root, 'plugins/catalog.json'), 'utf8')).plugins, only = process.argv.slice(2), list = all.filter(p => !only.length || only.includes(p.id));
+if (!only.length) assert.equal(list.length, 20, 'twenty plug-ins'); assert(list.length, 'no plug-in called ' + only);
+const dir = mkdtempSync(join(tmpdir(), 's88-plugin-pages-')), KINDS = {html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml'}, browser = await chromium.launch(), failed = [];
+for (const f of ['bake', 'page']) execFileSync(process.execPath, [join(root, `plugins/${f}.mjs`), dir, ...only], {stdio: ['ignore', 'ignore', 'inherit']});
+// (a folder is in a file's name there, as PluginShell.cpp serves it)
+const missing = new Set(), server = createServer((q, r) => { const [, id, ...rest] = decodeURIComponent(new URL(q.url, 'http://x').pathname).split('/'), f = rest.join('/'), at = join(dir, id, 'page', f.replaceAll('/', '__')); if (!existsSync(at)) { if (f !== 'favicon.ico') missing.add(`${id}: ${f}`); r.writeHead(404).end(); return; } r.writeHead(200, {'Content-Type': KINDS[f.split('.').pop()] || 'application/octet-stream'}); r.end(readFileSync(at)); });
+await new Promise(ok => server.listen(0, '127.0.0.1', ok)); server.unref(); const address = 'http://127.0.0.1:' + server.address().port;
+
+/** the plug-in's side, in the page: it has the bank, answers as the shell does, and keeps what it was told */
+const under = bank => {
+  const told = window.told = [], heard = [], S = window.shell = {program: 0, changes: 1, p: bank[0].p.slice(), song: bank[0].song, doc: bank[0].doc || null, west: false};
+  const answer = (cmd, a, b, c, d) => {
+    if (cmd === 'look') return {p: S.p, program: S.program, changes: S.changes, loud: 0, hold: false};
+    if (cmd === 'open') return {song: JSON.stringify(S.song), doc: S.doc ? JSON.stringify(S.doc) : '', p: S.p, program: S.program, changes: S.changes};
+    if (cmd === 'preset') { Object.assign(S, {program: a, changes: S.changes + 1, p: bank[a].p.slice(), song: bank[a].song, doc: bank[a].doc || null}); return true; }
+    if (cmd === 'turn') { if (c === S.changes) S.p[a] = b; return true; }
+    if (cmd === 'change') { if (a !== S.changes) return false; if (d) S.doc = JSON.parse(d); return true; }
+    if (cmd === 'wdGetState') return JSON.stringify(S.song); if (cmd === 'wdSetState') { if (b !== S.changes) return false; S.song = JSON.parse(a); return true; }
+    if (cmd === 'wdPower') S.west = !!a; if (cmd === 'wdNote' || cmd === 'wdStrike') S.west = true; if (cmd === 'wdTelemetry') return JSON.stringify({power: S.west, vu: 0, leadVolt: [], outLevel: [], lpg: [], pulseFlash: [], compass: []});
+    return cmd === 'status' ? 'null' : ''; };
+  window.__JUCE__ = {backend: {emitEvent: (_, {params, resultId}) => { if (!['look', 'heard', 'status', 'wdTelemetry'].includes(params[0])) told.push(params); const result = answer(...params); setTimeout(() => heard.forEach(f => f({promiseId: resultId, result})), 0); }, addEventListener: (_, f) => heard.push(f)}, initialisationData: {}};
 };
-try {
-  { const {p, errors, told} = await page('DroneLab', 'drone-plugin.html'); await p.waitForSelector('.dl', {timeout: 20000}); assert.deepEqual(errors, []); assert.equal(await p.evaluate(() => !!window.S88C), false);
-    await p.evaluate(() => { const l = window.S88DroneLab.runtime; l.page.run('set', {control: 'space', value: 12}); }); assert.equal(await p.evaluate(() => window.S88DroneLab.runtime.state.space), 12); assert(await told('droneSetState') > 0, 'the plug-in is told'); await p.locator('.dl-prog').click(); await p.locator('.dl-pop [data-v=tanpura]').click(); assert.equal(await p.evaluate(() => window.S88DroneLab.runtime.state.preset), 'tanpura', 'a program'); assert.deepEqual(errors, []); }
-  { const {p, errors, told} = await page('WestDistributor', 'west-plugin.html'); await p.waitForSelector('.wd-svg'); const st = () => p.evaluate(() => JSON.parse(JSON.stringify(window.S88WestDistributor.runtime.state))), sent = () => p.evaluate(() => { const l = window.told.filter(x => x.params ? x.params[0] === 'wdSetState' : x[0] === 'wdSetState'), x = l[l.length - 1]; return JSON.parse((x.params || x)[1]); });
-    await p.locator('.wd-mbtn[data-wd-btn=power]').click(); await p.waitForTimeout(80); assert.equal((await st()).power, true); assert.equal((await sent()).power, true, 'the plug-in is told of the power');
-    await p.locator('[data-wd-preset=tides]').click(); assert.equal((await st()).preset, 'tides'); const k = await p.locator('[data-wd-knob="dist:0"]').boundingBox(), was = (await st()).distLevel[0]; await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2); await p.mouse.down(); await p.mouse.move(k.x + k.width / 2, k.y + k.height / 2 + 40, {steps: 4}); await p.mouse.up();
-    await p.waitForTimeout(80); assert((await st()).distLevel[0] < was - 0.1, 'a knob'); assert.equal((await sent()).distLevel[0], (await st()).distLevel[0]);
-    await p.locator('[data-wd-src="0:4"]').click(); await p.locator('[data-wd-target="mix:1:1"]').click(); await p.waitForTimeout(80); const l = (await sent()).leads.find(x => x.fromCh === 0 && x.fromOut === 4); assert.deepEqual([l.toKind, l.toCh, l.toIdx], ['mix', 1, 1], 'a lead'); assert.equal((await sent()).power, true);
-    await p.locator('[data-wd-plate]').nth(1).click(); assert(await told('wdNote') > 0, 'a touch plate'); await p.locator('.wd-mbtn[data-wd-btn=strike]').click(); assert(await told('wdStrike') >= 4, 'struck'); assert.deepEqual(errors, []); }
-  console.log('ok');
-} finally { await browser.close(); rmSync(dir, {recursive: true, force: true}); }
-process.exit(0);
+const pages = {
+  /** a hand on a control, by the mouse where the control is drawn; what it must have moved */
+  async drag(p, at, dy = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); const x = b.x + b.width / 2, y = b.y + b.height / 2; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x, y + dy, {steps: 6}); await p.mouse.up(); },
+};
+/** where each kind has a control to drag, and a key or a pad to press */
+const CONTROL = {west: '[data-wd-knob="dist:0"]', effect: '.sets [role=slider]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
+for (const plug of list) {
+  const bank = readFileSync(join(dir, plug.id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)), [w, h] = plug.size, p = await browser.newPage({viewport: {width: w, height: h}}), errors = [], told = (...cmds) => p.evaluate(c => window.told.filter(x => c.includes(x[0])), cmds), clear = () => p.evaluate(() => { window.told.length = 0; });
+  p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  try {
+    await p.addInitScript(under, bank); await p.goto(`${address}/${plug.id}/plugin.html`); await p.waitForFunction(() => window.S88Ready, null, {timeout: 20000}); await p.waitForTimeout(300);
+    // it draws: more than a few colours, a name, the presets, and nothing over the window's edge
+    await p.waitForFunction(() => !window.S88Cut().length, null, {timeout: 3000}).catch(() => {}); // (a big panel fits itself once its parts are measured)
+    assert.equal(await p.locator('#head h1').textContent(), plug.name); const drawn = await p.locator('#face').evaluate(f => f.querySelectorAll('svg *, canvas, img, [role=slider], button').length); assert(drawn > 5, 'its face is empty'); assert((await p.screenshot()).length > 20000, 'it draws nothing'); assert.deepEqual(await p.evaluate(() => window.S88Cut()), [], 'it runs over its window');
+    // a preset, by the arrow in the head
+    await clear(); await p.locator('#head button[aria-label="The next preset"]').click(); await p.waitForFunction(() => window.S88Page.program === 1); assert.deepEqual((await told('preset'))[0], ['preset', 1]); await p.waitForTimeout(150);
+    // a control
+    await clear(); await pages.drag(p, CONTROL[plug.kind], plug.kind === 'west' ? 40 : -40); await p.waitForTimeout(100); let moved = await told('turn', 'change', 'wdSetState');
+    if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, CONTROL[plug.kind], plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(100); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
+    assert(moved.length, 'a control tells it nothing'); const last = moved[moved.length - 1]; assert.equal(last[0] === 'turn' ? last[3] : last[0] === 'change' ? last[1] : last[2], 2, 'which preset it was turned in');
+    if (last[0] === 'change' && ['rack', 'drums', 'drone'].includes(plug.kind)) assert(moved.some(m => m[0] === 'change' && (m[2] || m[3]) && m[4]), 'its sound and its drawing go together'); if (last[0] === 'wdSetState') assert.equal(last[3], '2', 'the one parameter turned, and no other');
+    // what was done is told before the window can close: nothing waits
+    if (['rack', 'drums'].includes(plug.kind)) { await clear(); const now = await p.evaluate(() => { const S = window.S88, was = S.song; window.S88C.exec('track.mode', {v: was.tracks[0].mode === 1 ? 0 : 1}); return window.told.filter(x => x[0] === 'change').length; }); assert.equal(now, 1, 'an edit waits'); await p.evaluate(() => window.S88C.exec('edit.undo')); }
+    // a key, or a pad
+    if (KEY[plug.kind]) {
+      const e = p.locator(KEY[plug.kind]), n = await e.count(); let b = null; for (let i = 0; i < n && !b; ++i) b = await e.nth(i).boundingBox();
+      if (plug.kind !== 'drone') { assert(b, 'it draws no key'); await clear(); await p.mouse.move(b.x + b.width / 2, b.y + b.height * 0.8); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); await p.waitForTimeout(150); const n = await told('note', 'wdNote', 'wdStrike'); assert(n.length, 'a key tells it nothing'); if (n[0][0] === 'note') assert(n.length > 1 && n[0][2] > 0 && n[n.length - 1][2] === 0, 'a key goes down and up: ' + JSON.stringify(n)); }
+      else { await clear(); await p.locator('#head .play').click(); await p.waitForTimeout(100); assert.deepEqual((await told('hold'))[0], ['hold', 1], 'Play holds the drone'); }
+      // (the computer's own keys play too)
+      if (plug.kind !== 'drums') { await clear(); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('a'); await p.waitForTimeout(100); const n = await told('note', 'wdNote'); assert(n.length, 'a typed key tells it nothing'); } }
+    assert.deepEqual(await p.evaluate(() => [...window.S88L10n.missing.keys()]), [], 'words it has not got');
+    assert.deepEqual(errors, []); assert.deepEqual(await p.evaluate(() => window.S88Errors || []), []); console.log('ok   ' + plug.name);
+  } catch (e) { failed.push(plug.name); console.log(`FAIL ${plug.name}: ${e.message.split('\n').slice(0, 6).join(' | ')} ${errors.slice(0, 2).join(' | ')}`); }
+  await p.close();
+}
+await browser.close(); rmSync(dir, {recursive: true, force: true}); if (missing.size) { console.log('not among its files: ' + [...missing].join(', ')); failed.push('files'); }
+console.log(failed.length ? failed.length + ' failed' : 'ok'); process.exit(failed.length ? 1 : 0);

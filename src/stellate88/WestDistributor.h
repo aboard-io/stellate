@@ -3,6 +3,9 @@
 // 4 coupled vactrol LPGs, 4x5 spatial matrix (A..E folded to stereo + rear LP +
 // spring reverb tank), 4x5 quincunx pots, 4 compass orbits, and 20 patchable leads.
 // Zero audio-thread heap allocations; state/telemetry serialize via s88::Json.
+// Two sides. The message side (JSON, the page's notes) works on state_ under mu_, and publishes a finished Live. The audio side
+// (process, noteNow, stopNow) takes no lock: it picks up the newest Live, and what it works with is its own. The twelve
+// parameters and the power are single atomics, set from either side.
 #pragma once
 #include "Maths.h"
 #include "Json.h"
@@ -16,7 +19,21 @@
 
 namespace s88 {
 
-class WestDistributor {
+struct WestMotion { // where a West Distributor's dials, oscillators and noise are (the audio thread's)
+    int ctrlCounter_ = 0;
+    uint32_t rng_ = 0x19660828u;
+    float driftPhase_ = 0.0f;
+    float angle_[4] = { 0.6f, 2.1f, 3.8f, 5.1f };
+    int quad_[4] = { 0, 1, 2, 3 };
+    float lpg_[4] = { 0.5f, 0.4f, 0.5f, 0.3f };
+    float flash_[4] = {};
+    float pitch_[4] = { 48.0f, 55.0f, 63.0f, 43.0f };
+    float hz_[4] = { 130.8f, 196.0f, 311.1f, 98.0f };
+    float ph_[4][2] = {};
+    float distGain_[4][5] = {};
+};
+
+class WestDistributor : private WestMotion {
 public:
     struct Lead {
         int fromCh = 0;
@@ -27,7 +44,6 @@ public:
     };
 
     struct State {
-        bool power = true;
         bool running = true;
         std::string preset = "sf1966";
         std::string scale = "PENT";
@@ -65,99 +81,61 @@ public:
         }
     };
 
+    static constexpr int PARAMS = 12; // master, spring, four levels, four rates, 259 fold, 259 FM
+
     WestDistributor() {
-        applyStateToAudio(state_);
+        takeParams();
+        publish();
     }
 
     void prepare(double sampleRate) {
         sr_ = std::max(8000.0, sampleRate);
         invSr_ = 1.0 / sr_;
-        // Clear spring comb & allpass buffers
-        for (auto& d : comb_) d.fill(0.0f);
-        for (auto& d : ap_) d.fill(0.0f);
-        combPos_.fill(0);
-        apPos_.fill(0);
-        rearLpL_ = rearLpR_ = 0.0f;
-        lpgLpState_.fill(0.0f);
-        c2Bp1_ = c2Bp2_ = c3Nlp_ = 0.0f;
-        ctrlCounter_ = 0;
+        begin();
     }
 
-    void setPower(bool on) {
-        std::lock_guard<std::mutex> lk(mu_);
-        state_.power = on;
-        activePower_.store(on, std::memory_order_relaxed);
+    /** silent and back at the start, from the next process() on (any thread) */
+    void reset() {
+        activePower_.store(false, std::memory_order_relaxed);
+        reset_.store(true, std::memory_order_release);
     }
 
-    void setParam(int index, float val) {
-        std::lock_guard<std::mutex> lk(mu_);
-        const float v = std::clamp(val, 0.0f, 1.0f);
-        switch (index) {
-            case 0: state_.master = v; break;
-            case 1: state_.spring = v; break;
-            case 2: state_.distLevel[0] = v; break;
-            case 3: state_.distLevel[1] = v; break;
-            case 4: state_.distLevel[2] = v; break;
-            case 5: state_.distLevel[3] = v; break;
-            case 6: state_.rates[0] = v; break;
-            case 7: state_.rates[1] = v; break;
-            case 8: state_.rates[2] = v; break;
-            case 9: state_.rates[3] = v; break;
-            case 10: state_.mixer[0][1] = v; break; // 259 Wavefold
-            case 11: state_.mixer[0][2] = v; break; // 259 FM Mod
-            default: break;
-        }
-        applyStateToAudio(state_);
+    void setPower(bool on) { activePower_.store(on, std::memory_order_relaxed); } // (any thread)
+    bool power() const { return activePower_.load(std::memory_order_relaxed); }
+
+    void setParam(int index, float val) { // (any thread)
+        if (index >= 0 && index < PARAMS) param_[index].store(std::clamp(val, 0.0f, 1.0f), std::memory_order_relaxed);
     }
 
-    float getParam(int index) const {
-        std::lock_guard<std::mutex> lk(mu_);
-        switch (index) {
-            case 0: return state_.master;
-            case 1: return state_.spring;
-            case 2: return state_.distLevel[0];
-            case 3: return state_.distLevel[1];
-            case 4: return state_.distLevel[2];
-            case 5: return state_.distLevel[3];
-            case 6: return state_.rates[0];
-            case 7: return state_.rates[1];
-            case 8: return state_.rates[2];
-            case 9: return state_.rates[3];
-            case 10: return state_.mixer[0][1];
-            case 11: return state_.mixer[0][2];
-            default: return 0.0f;
-        }
-    }
+    float getParam(int index) const { return index >= 0 && index < PARAMS ? param_[index].load(std::memory_order_relaxed) : 0.0f; }
 
+    // Notes from the message side: each waits its turn, and is heard from the next process() on
     void strikeChannel(int ch, int midi = -1) {
         if (ch < 0 || ch > 3) return;
-        strikeMask_.fetch_or(1 << ch, std::memory_order_relaxed);
-        if (midi >= 0 && midi <= 127)
-            midiNote_[ch].store(midi, std::memory_order_relaxed);
+        Strike s;
+        s.on[ch] = true;
+        s.note[ch] = midi >= 0 && midi <= 127 ? midi : -1;
+        push(s);
     }
 
-    void noteOn(int midi, float vel) {
-        const float v = std::clamp(vel, 0.0f, 1.0f);
-        midiVel_.store(v, std::memory_order_relaxed);
-        midiNote_[0].store(std::clamp(midi, 24, 96), std::memory_order_relaxed);
-        midiNote_[1].store(std::clamp(midi + 7, 24, 96), std::memory_order_relaxed);
-        midiNote_[2].store(std::clamp(midi + 12, 24, 104), std::memory_order_relaxed);
-        midiNote_[3].store(std::clamp(midi - 12, 24, 84), std::memory_order_relaxed);
-        strikeMask_.fetch_or(0x07, std::memory_order_relaxed);
-        if (v > 0.72f) strikeMask_.fetch_or(0x08, std::memory_order_relaxed);
-    }
+    void noteOn(int midi, float vel) { push(strikeOf(midi, vel)); }
+
+    // The audio thread's own: at once, so before the next sample that process() makes
+    void noteNow(int midi, float vel) noexcept { settle(); strike(strikeOf(midi, vel)); }
+    void stopNow() noexcept { activePower_.store(false, std::memory_order_relaxed); }
 
     void noteOff(int /*midi*/) {
         // Vactrol LPGs naturally ring out exponentially
     }
 
-    // Lock-free parameter snapshot copy into audio thread at control rate
-    void loadStateJson(const std::string& jsonStr) {
+    /** a state, whole; WITHPOWER: whether it plays too, or that stays as it is */
+    void loadStateJson(const std::string& jsonStr, bool withPower = true) {
         bool ok = false;
         const Json j = Json::parse(jsonStr, &ok);
         if (!ok || !j.isObject()) return;
         std::lock_guard<std::mutex> lk(mu_);
-        if (j.has("power")) state_.power = j["power"].num() != 0;
+        giveParams(); // (what the state does not say stays as it is)
+        if (withPower && j.has("power")) setPower(j["power"].num() != 0);
         if (j.has("running")) state_.running = j["running"].num() != 0;
         if (j.has("preset")) state_.preset = j["preset"].str(state_.preset);
         if (j.has("scale")) state_.scale = j["scale"].str(state_.scale);
@@ -191,7 +169,7 @@ public:
         }
         if (j.has("rates") && j["rates"].isArray()) {
             for (int ch = 0; ch < 4 && ch < int(j["rates"].size()); ++ch)
-                state_.rates[ch] = std::clamp(float(j["rates"][ch].num()), 0.0f, 2.0f);
+                state_.rates[ch] = std::clamp(float(j["rates"][ch].num()), 0.0f, 1.0f);
         }
         if (j.has("matrixBias") && j["matrixBias"].isArray()) {
             for (int ch = 0; ch < 4 && ch < int(j["matrixBias"].size()); ++ch)
@@ -208,13 +186,15 @@ public:
                 state_.leads[i].toIdx = std::clamp(ld["toIdx"].integer(i % 5), 0, 4);
             }
         }
-        applyStateToAudio(state_);
+        takeParams();
+        publish();
     }
 
-    std::string stateJson() const {
+    std::string stateJson() {
         std::lock_guard<std::mutex> lk(mu_);
+        giveParams();
         Json j = Json::object();
-        j.set("power", state_.power);
+        j.set("power", power());
         j.set("running", state_.running);
         j.set("preset", state_.preset);
         j.set("scale", state_.scale);
@@ -293,25 +273,23 @@ public:
         constexpr int baseOct[4] = { 0, 0, 12, -12 };
 
         const bool pwr = activePower_.load(std::memory_order_relaxed);
-        const bool run = activeRunning_.load(std::memory_order_relaxed);
-        const float master = activeMaster_.load(std::memory_order_relaxed);
-        const float springAmt = activeSpring_.load(std::memory_order_relaxed);
-        const int rootMidi = activeRoot_.load(std::memory_order_relaxed);
-        const int scaleId = activeScale_.load(std::memory_order_relaxed);
+        if (fresh_.load(std::memory_order_relaxed) & 4) front_ = fresh_.exchange(front_, std::memory_order_acq_rel) & 3;
+        const Live& now = live_[front_];
+        const bool run = now.running;
+        const float master = getParam(0), springAmt = getParam(1);
+        const float dist[4] = { getParam(2), getParam(3), getParam(4), getParam(5) }, rates[4] = { getParam(6), getParam(7), getParam(8), getParam(9) };
+        float mix[4][3];
+        for (int ch = 0; ch < 4; ++ch) for (int k = 0; k < 3; ++k) mix[ch][k] = now.mix[ch][k];
+        mix[0][1] = now.fold ? getParam(10) : 0.0f;
+        mix[0][2] = now.fm ? getParam(11) : 0.0f;
+        const int rootMidi = now.root;
+        const int scaleId = now.scale;
         const int* sc = scaleId == 1 ? scaleJust : scaleId == 2 ? scaleDor : scaleId == 3 ? scaleLyd : scaleId == 4 ? scaleChr : scalePent;
 
-        // Drain any pending MIDI / UI strike triggers
-        const int sm = strikeMask_.exchange(0, std::memory_order_relaxed);
-        if (sm) {
-            for (int ch = 0; ch < 4; ++ch) {
-                if (sm & (1 << ch)) {
-                    lpg_[ch] = 0.96f;
-                    flash_[ch] = 1.0f;
-                    const int mn = midiNote_[ch].load(std::memory_order_relaxed);
-                    if (mn > 0) pitch_[ch] = float(mn);
-                }
-            }
-        }
+        settle();
+        if (pwr && !sounding_) hush(); // (on again: not with the end of what was cut off)
+        sounding_ = pwr;
+        for (uint32_t at = read_.load(std::memory_order_relaxed); at != written_.load(std::memory_order_acquire); read_.store(++at, std::memory_order_release)) strike(waiting_[at % WAITING]);
 
         if (!pwr) {
             float decay = 0.992f;
@@ -334,9 +312,9 @@ public:
                 driftPhase_ += dt * 0.45f;
                 float vsMat[4][5];
                 for (int ch = 0; ch < 4; ++ch) {
-                    const float rate = activeRate_[ch].load(std::memory_order_relaxed);
-                    float cx = activeCompX_[ch].load(std::memory_order_relaxed);
-                    float cy = activeCompY_[ch].load(std::memory_order_relaxed);
+                    const float rate = rates[ch];
+                    float cx = now.compX[ch];
+                    float cy = now.compY[ch];
                     if (run && rate > 0.005f) {
                         angle_[ch] = std::fmod(angle_[ch] + dt * rate * twoPi, twoPi);
                         const float rMod = 0.72f + 0.18f * s88m::sin(driftPhase_ * (0.7f + ch * 0.37f) + float(ch));
@@ -345,7 +323,7 @@ public:
                         const int quad = int(std::fmod(angle_[ch] + twoPi, twoPi) / (twoPi * 0.25f)) & 3;
                         if (quad != quad_[ch]) {
                             quad_[ch] = quad;
-                            lpg_[ch] = std::clamp(0.68f + 0.32f * activeDist_[ch].load(std::memory_order_relaxed), 0.35f, 1.0f);
+                            lpg_[ch] = std::clamp(0.68f + 0.32f * dist[ch], 0.35f, 1.0f);
                             flash_[ch] = 1.0f;
                             const int idx = (ch == 3 ? int(rngNext() & 7u) : (quad + ch * 2)) & 7;
                             pitch_[ch] = float(std::clamp(rootMidi + baseOct[ch] + sc[idx], 28, 92));
@@ -366,14 +344,14 @@ public:
                         const float rad = q == 4 ? 0.92f : 1.48f;
                         const float p = std::clamp(1.0f - std::sqrt(dx * dx + dy * dy) / rad, 0.0f, 1.0f);
                         const float smth = p * p * (3.0f - 2.0f * p);
-                        vsMat[ch][q] = smth * activeVs_[ch][q].load(std::memory_order_relaxed);
+                        vsMat[ch][q] = smth * now.vs[ch][q];
                     }
                 }
                 for (int ch = 0; ch < 4; ++ch)
                     for (int o = 0; o < 5; ++o)
-                        distGain_[ch][o] = activeBias_[ch][o].load(std::memory_order_relaxed);
+                        distGain_[ch][o] = now.bias[ch][o];
                 for (int li = 0; li < 20; ++li) {
-                    const Lead ld = activeLeads_[li];
+                    const Lead ld = now.leads[li];
                     const float v = std::clamp(vsMat[ld.fromCh][ld.fromOut], 0.0f, 1.0f);
                     telLead_[li].store(v, std::memory_order_relaxed);
                     if (ld.toKind == 0 && ld.toCh >= 0 && ld.toCh < 4 && ld.toIdx >= 0 && ld.toIdx < 5)
@@ -389,17 +367,17 @@ public:
             float chOut[4];
             // Ch 0: 259 Complex Oscillator (sine + FM + sine wavefolder)
             const float f0 = hz_[0];
-            const float fmIdx = activeMix_[0][2].load(std::memory_order_relaxed) * (0.6f + 1.8f * lpg_[0]);
+            const float fmIdx = mix[0][2] * (0.6f + 1.8f * lpg_[0]);
             const float m0 = s88m::sin(ph_[0][1] * twoPi);
             ph_[0][1] = wrap01(ph_[0][1] + f0 * (1.5f + 0.5f * telCompX_[0].load(std::memory_order_relaxed)) * float(invSr_));
             const float s0 = s88m::sin(ph_[0][0] * twoPi + m0 * fmIdx * 2.2f);
             ph_[0][0] = wrap01(ph_[0][0] + f0 * float(invSr_));
-            const float foldAmt = 1.0f + activeMix_[0][1].load(std::memory_order_relaxed) * 4.2f;
+            const float foldAmt = 1.0f + mix[0][1] * 4.2f;
             const float f0w = s88m::sin(s0 * foldAmt * 1.9f) * 0.85f;
-            const float raw0 = s0 * activeMix_[0][0].load(std::memory_order_relaxed) * 0.35f +
-                               f0w * activeMix_[0][1].load(std::memory_order_relaxed) * 0.35f +
-                               m0 * activeMix_[0][2].load(std::memory_order_relaxed) * 0.22f;
-            chOut[0] = applyLpg(0, raw0, lpg_[0]) * activeDist_[0].load(std::memory_order_relaxed);
+            const float raw0 = s0 * mix[0][0] * 0.35f +
+                               f0w * mix[0][1] * 0.35f +
+                               m0 * mix[0][2] * 0.22f;
+            chOut[0] = applyLpg(0, raw0, lpg_[0]) * dist[0];
 
             // Ch 1: 258 Dual Oscillator + Ring Mod
             const float f1 = hz_[1];
@@ -407,10 +385,10 @@ public:
             const float b1 = ph_[1][1] < 0.5f ? 1.0f : -1.0f;
             ph_[1][0] = wrap01(ph_[1][0] + f1 * float(invSr_));
             ph_[1][1] = wrap01(ph_[1][1] + f1 * (1.498f + 0.25f * telCompY_[1].load(std::memory_order_relaxed)) * float(invSr_));
-            const float raw1 = a1 * activeMix_[1][0].load(std::memory_order_relaxed) * 0.28f +
-                               b1 * activeMix_[1][1].load(std::memory_order_relaxed) * 0.22f +
-                               (a1 * b1) * activeMix_[1][2].load(std::memory_order_relaxed) * 0.34f;
-            chOut[1] = applyLpg(1, raw1, lpg_[1]) * activeDist_[1].load(std::memory_order_relaxed);
+            const float raw1 = a1 * mix[1][0] * 0.28f +
+                               b1 * mix[1][1] * 0.22f +
+                               (a1 * b1) * mix[1][2] * 0.34f;
+            chOut[1] = applyLpg(1, raw1, lpg_[1]) * dist[1];
 
             // Ch 2: 292 Mallet / Resonant Bandpass
             const float f2 = hz_[2];
@@ -422,10 +400,10 @@ public:
             const float bpErr = t2 - c2Bp1_ - 0.24f * c2Bp2_;
             c2Bp2_ += bpCut * bpErr;
             c2Bp1_ += bpCut * c2Bp2_;
-            const float raw2 = t2 * activeMix_[2][0].load(std::memory_order_relaxed) * 0.36f +
-                               p2 * activeMix_[2][1].load(std::memory_order_relaxed) * 0.26f +
-                               c2Bp2_ * activeMix_[2][2].load(std::memory_order_relaxed) * 0.48f;
-            chOut[2] = applyLpg(2, raw2, lpg_[2]) * activeDist_[2].load(std::memory_order_relaxed);
+            const float raw2 = t2 * mix[2][0] * 0.36f +
+                               p2 * mix[2][1] * 0.26f +
+                               c2Bp2_ * mix[2][2] * 0.48f;
+            chOut[2] = applyLpg(2, raw2, lpg_[2]) * dist[2];
 
             // Ch 3: 266 Uncertainty (Noise + Fluctuating Sub + Quantized Chime)
             const float nz = (float(int32_t(rngNext())) / 2147483648.0f);
@@ -436,10 +414,10 @@ public:
             const float st3 = s88m::sin(ph_[3][1] * twoPi);
             ph_[3][0] = wrap01(ph_[3][0] + f3 * (1.0f + 0.03f * s88m::sin(driftPhase_)) * float(invSr_));
             ph_[3][1] = wrap01(ph_[3][1] + f3 * 4.0f * float(invSr_));
-            const float raw3 = c3Nlp_ * activeMix_[3][0].load(std::memory_order_relaxed) * 0.36f +
-                               fl3 * activeMix_[3][1].load(std::memory_order_relaxed) * 0.32f +
-                               st3 * activeMix_[3][2].load(std::memory_order_relaxed) * 0.22f;
-            chOut[3] = applyLpg(3, raw3, lpg_[3]) * activeDist_[3].load(std::memory_order_relaxed);
+            const float raw3 = c3Nlp_ * mix[3][0] * 0.36f +
+                               fl3 * mix[3][1] * 0.32f +
+                               st3 * mix[3][2] * 0.22f;
+            chOut[3] = applyLpg(3, raw3, lpg_[3]) * dist[3];
 
             // Route 4 channels through 4x5 Distributor matrix into A..E spatial buses
             float busL = 0.0f, busR = 0.0f, wetIn = 0.0f;
@@ -525,26 +503,80 @@ private:
         return out;
     }
 
-    void applyStateToAudio(const State& s) {
-        activePower_.store(s.power, std::memory_order_relaxed);
-        activeRunning_.store(s.running, std::memory_order_relaxed);
-        activeMaster_.store(s.master, std::memory_order_relaxed);
-        activeSpring_.store(s.spring, std::memory_order_relaxed);
-        activeRoot_.store(s.rootMidi, std::memory_order_relaxed);
-        const int scId = s.scale == "JUST" ? 1 : s.scale == "DOR" ? 2 : s.scale == "LYD" ? 3 : s.scale == "CHR" ? 4 : 0;
-        activeScale_.store(scId, std::memory_order_relaxed);
+    // ---- the message side
+    struct Live { // (a State made ready to play: the parameters are not in it)
+        bool running = true, fold = true, fm = true;
+        int root = 48, scale = 0;
+        float mix[4][3] = {}, compX[4] = {}, compY[4] = {}, vs[4][5] = {}, bias[4][5] = {};
+        Lead leads[20];
+    };
+    static float* paramOf(State& s, int i) {
+        return i == 0 ? &s.master : i == 1 ? &s.spring : i < 6 ? &s.distLevel[i - 2] : i < 10 ? &s.rates[i - 6] : &s.mixer[0][i - 9];
+    }
+    void giveParams() { for (int i = 0; i < PARAMS; ++i) *paramOf(state_, i) = getParam(i); }
+    void takeParams() { for (int i = 0; i < PARAMS; ++i) setParam(i, *paramOf(state_, i)); }
+
+    /** state_ to the audio side (with mu_ held): written where nobody reads, then exchanged for the one in the middle */
+    void publish() {
+        const State& s = state_;
+        Live& a = live_[back_];
+        a.running = s.running;
+        a.fold = !s.inputMute[0][1];
+        a.fm = !s.inputMute[0][2];
+        a.root = s.rootMidi;
+        a.scale = s.scale == "JUST" ? 1 : s.scale == "DOR" ? 2 : s.scale == "LYD" ? 3 : s.scale == "CHR" ? 4 : 0;
         for (int ch = 0; ch < 4; ++ch) {
-            for (int k = 0; k < 3; ++k) activeMix_[ch][k].store(s.inputMute[ch][k] ? 0.0f : s.mixer[ch][k], std::memory_order_relaxed);
-            activeDist_[ch].store(s.distLevel[ch], std::memory_order_relaxed);
-            activeRate_[ch].store(s.rates[ch], std::memory_order_relaxed);
-            activeCompX_[ch].store(s.compassX[ch], std::memory_order_relaxed);
-            activeCompY_[ch].store(s.compassY[ch], std::memory_order_relaxed);
-            for (int o = 0; o < 5; ++o) {
-                activeVs_[ch][o].store(s.vsKnobs[ch][o], std::memory_order_relaxed);
-                activeBias_[ch][o].store(s.matrixBias[ch][o], std::memory_order_relaxed);
-            }
+            for (int k = 0; k < 3; ++k) a.mix[ch][k] = s.inputMute[ch][k] ? 0.0f : s.mixer[ch][k];
+            a.compX[ch] = s.compassX[ch];
+            a.compY[ch] = s.compassY[ch];
+            for (int o = 0; o < 5; ++o) { a.vs[ch][o] = s.vsKnobs[ch][o]; a.bias[ch][o] = s.matrixBias[ch][o]; }
         }
-        for (int i = 0; i < 20; ++i) activeLeads_[i] = s.leads[i];
+        for (int i = 0; i < 20; ++i) a.leads[i] = s.leads[i];
+        back_ = fresh_.exchange(back_ | 4, std::memory_order_acq_rel) & 3;
+    }
+
+    struct Strike { bool on[4] = {}; int note[4] = { -1, -1, -1, -1 }; };
+    static Strike strikeOf(int midi, float vel) noexcept {
+        Strike s;
+        s.on[0] = s.on[1] = s.on[2] = true;
+        s.on[3] = std::clamp(vel, 0.0f, 1.0f) > 0.72f;
+        s.note[0] = std::clamp(midi, 24, 96);
+        s.note[1] = std::clamp(midi + 7, 24, 96);
+        s.note[2] = std::clamp(midi + 12, 24, 104);
+        s.note[3] = std::clamp(midi - 12, 24, 84);
+        return s;
+    }
+    void push(const Strike& s) {
+        std::lock_guard<std::mutex> lk(mu_); // (one writer at a time)
+        const uint32_t at = written_.load(std::memory_order_relaxed);
+        if (at - read_.load(std::memory_order_acquire) >= WAITING) return; // (nothing is being played: it would all come at once)
+        waiting_[at % WAITING] = s;
+        written_.store(at + 1, std::memory_order_release);
+    }
+
+    // ---- the audio side
+    void strike(const Strike& s) noexcept {
+        for (int ch = 0; ch < 4; ++ch) if (s.on[ch]) {
+            lpg_[ch] = 0.96f;
+            flash_[ch] = 1.0f;
+            if (s.note[ch] > 0) { pitch_[ch] = float(s.note[ch]); hz_[ch] = 440.0f * s88m::pow(2.0f, (pitch_[ch] - 69.0f) / 12.0f); }
+        }
+    }
+    void settle() noexcept { if (reset_.exchange(false, std::memory_order_acquire)) begin(); }
+    /** what still rings, gone */
+    void hush() noexcept {
+        for (auto& d : comb_) d.fill(0.0f);
+        for (auto& d : ap_) d.fill(0.0f);
+        combPos_.fill(0);
+        apPos_.fill(0);
+        rearLpL_ = rearLpR_ = 0.0f;
+        lpgLpState_.fill(0.0f);
+        c2Bp1_ = c2Bp2_ = c3Nlp_ = 0.0f;
+    }
+    /** and the dials, the oscillators and the noise where they first were: the same again each time */
+    void begin() noexcept {
+        hush();
+        static_cast<WestMotion&>(*this) = WestMotion {};
     }
 
     mutable std::mutex mu_;
@@ -553,37 +585,17 @@ private:
     double sr_ = 48000.0;
     double invSr_ = 1.0 / 48000.0;
 
-    std::atomic<bool> activePower_ { true };
-    std::atomic<bool> activeRunning_ { true };
-    std::atomic<float> activeMaster_ { 0.72f };
-    std::atomic<float> activeSpring_ { 0.42f };
-    std::atomic<int> activeRoot_ { 48 };
-    std::atomic<int> activeScale_ { 0 };
-    std::atomic<float> activeMix_[4][3];
-    std::atomic<float> activeDist_[4];
-    std::atomic<float> activeRate_[4];
-    std::atomic<float> activeCompX_[4];
-    std::atomic<float> activeCompY_[4];
-    std::atomic<float> activeVs_[4][5];
-    std::atomic<float> activeBias_[4][5];
-    Lead activeLeads_[20];
+    std::atomic<bool> activePower_ { true }, reset_ { false };
+    std::atomic<float> param_[PARAMS] = {};
+    Live live_[3];               // the writer's, the newest finished one, the reader's
+    int back_ = 0, front_ = 2;
+    std::atomic<int> fresh_ { 1 }; // (the middle one; | 4: not yet picked up)
 
-    std::atomic<int> strikeMask_ { 0 };
-    std::atomic<int> midiNote_[4] = {};
-    std::atomic<float> midiVel_ { 0.8f };
+    static constexpr uint32_t WAITING = 64;
+    std::array<Strike, WAITING> waiting_ {};
+    std::atomic<uint32_t> written_ { 0 }, read_ { 0 };
+    bool sounding_ = false;
 
-    // Audio-thread state
-    int ctrlCounter_ = 0;
-    uint32_t rng_ = 0x19660828u;
-    float driftPhase_ = 0.0f;
-    float angle_[4] = { 0.6f, 2.1f, 3.8f, 5.1f };
-    int quad_[4] = { 0, 1, 2, 3 };
-    float lpg_[4] = { 0.5f, 0.4f, 0.5f, 0.3f };
-    float flash_[4] = {};
-    float pitch_[4] = { 48.0f, 55.0f, 63.0f, 43.0f };
-    float hz_[4] = { 130.8f, 196.0f, 311.1f, 98.0f };
-    float ph_[4][2] = {};
-    float distGain_[4][5] = {};
     std::array<float, 4> lpgLpState_ = {};
     float c2Bp1_ = 0.0f, c2Bp2_ = 0.0f, c3Nlp_ = 0.0f;
     float rearLpL_ = 0.0f, rearLpR_ = 0.0f;

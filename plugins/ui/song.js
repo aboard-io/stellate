@@ -18,7 +18,7 @@ function between(a, b) {
   return walk(a, b, []) ? out : null;
 }
 function tell() {
-  const page = root.S88Page, next = played(M.song), edits = sent && between(sent, next); sent = next; page.keep(M.song); if (edits) page.edit(edits); else page.ask('song', JSON.stringify(next));
+  const page = root.S88Page, next = played(M.song), edits = sent && between(sent, next); sent = next; if (edits) page.edit(edits, M.song); else page.replace(next, M.song);
 }
 function set(doc, how = {}) {
   if (doc === M.song) return; const t = performance.now(), same = how.merge && how.merge === last.merge && t - last.at < 1500; if (how.history !== false && !same) { Doc.history.push(M.song); if (Doc.history.length > 100) Doc.history.shift(); } last = { merge: how.merge, at: t };
