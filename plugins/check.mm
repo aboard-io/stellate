@@ -188,7 +188,9 @@ struct Check {
                 quiet(*p, "after 2000 events in a block"); }
             if (west) { // it plays on by itself, until the host stops or resets it
                 struct Head : juce::AudioPlayHead { std::atomic<bool> on { true }; juce::Optional<PositionInfo> getPosition() const override { PositionInfo i; i.setIsPlaying(on); i.setBpm(120.); i.setPpqPosition(0.); i.setTimeInSamples(juce::int64(0)); return i; } } head;
-                for (const bool stop : { true, false }) { auto p = playing(&first); p->setPlayHead(&head); head.on = true; const double before = level(thread(*p, 48000, { BLOCK }, once(juce::MidiMessage::noteOn(1, 48, juce::uint8(100)), 0))); if (stop) head.on = false; else p->reset(); const double after = level(thread(*p, 9600, { BLOCK })); p->setPlayHead(nullptr); if (before < .001 || after > 0) wrong(stop ? "it plays on when the host has stopped" : "it plays on after a reset"); }
+                // (JUCE, as a host, does not pass a reset on to an Audio Unit: it is asked for as a music program asks)
+                const auto reset = [](juce::AudioPluginInstance& p) { if (auto* au = p.getAudioUnitClient()) AudioUnitReset(au->getAudioUnitHandle(), kAudioUnitScope_Global, 0); else p.reset(); };
+                for (const bool stop : { true, false }) { auto p = playing(&first); p->setPlayHead(&head); head.on = true; const double before = level(thread(*p, 48000, { BLOCK }, once(juce::MidiMessage::noteOn(1, 48, juce::uint8(100)), 0))); if (stop) head.on = false; else reset(*p); const double after = level(thread(*p, 9600, { BLOCK })); p->setPlayHead(nullptr); if (before < .001 || after > 0) wrong(stop ? "it plays on when the host has stopped" : "it plays on after a reset"); }
                 said.add("it stops with the host");
             }
         } else { // bypassed: what goes in, as late as it says
