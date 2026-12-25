@@ -31,8 +31,9 @@ class PianoField {
     // down and coming up
     static constexpr double NOISE_HZ = 500, THUMP_HZ = 60, THUMP_Q = 1.5, DOWN_S = 0.15, UP_S = 0.12;
     // (THE MERGE, 9.14: all five x 0.43, -7.3 dB. THE STRING made a mf C4's first second 7 dB quieter, and the levels are
-    // SECOND GRAND's against that note)
-    static constexpr float LEVEL = 0.43f;
+    // SECOND GRAND's against that note. x 0.70 since GRAND 3 is the grand played: its mf C4 is the louder, and the noises had
+    // fallen to -35 and -46 dB)
+    static constexpr float LEVEL = 0.70f;
     static constexpr float DOWN_NOISE = 0.0009f * LEVEL, UP_NOISE = 0.002f * LEVEL, DOWN_RUMBLE = 0.022f * LEVEL, UP_RUMBLE = 0.006f * LEVEL, DOWN_STRINGS = 0.02f * LEVEL;
     // (THE PEDALS: the undamped top strings and the duplex segments driven at this share. THIRD GRAND's releases fall 40 dB in 0.25 s at D5
     // to E5, whose fourth partials sit on D7 to E7 and on their own duplex: at the bank's coupling these held them 0.2 s

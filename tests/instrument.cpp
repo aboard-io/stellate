@@ -78,7 +78,7 @@ int main(int argc, char** argv) {
     std::printf("\nDescriptions refused:\n");
     const char* badOnes[][2] = {
         { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"a\",\"kind\":\"kazoo\"}]}", "no kind" },
-        { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\",\"set\":{\"mass\":5}},{\"id\":\"s\",\"kind\":\"string.modes\"}],\"joins\":[{\"excite\":\"h\",\"on\":\"s\"}],\"play\":{\"exciters\":[\"h\"]}}", "outside" },
+        { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\",\"set\":{\"weight\":500}},{\"id\":\"s\",\"kind\":\"string.modes\"}],\"joins\":[{\"excite\":\"h\",\"on\":\"s\"}],\"play\":{\"exciters\":[\"h\"]}}", "outside" },
         { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\",\"fit\":[\"colour\"]},{\"id\":\"s\",\"kind\":\"string.modes\"}],\"joins\":[{\"excite\":\"h\",\"on\":\"s\"}],\"play\":{\"exciters\":[\"h\"]}}", "no parameter" },
         { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\"},{\"id\":\"s\",\"kind\":\"string.modes\"}],\"joins\":[{\"excite\":\"h\",\"on\":\"s.3\"}],\"play\":{\"exciters\":[\"h\"]}}", "no such port" },
         { "{\"instrument\":\"X\",\"parts\":[{\"id\":\"h\",\"kind\":\"hammer\"},{\"id\":\"a\",\"kind\":\"tube\"},{\"id\":\"b\",\"kind\":\"tube\"}],\"joins\":[{\"excite\":\"h\",\"between\":[\"a\",\"b\"]}],\"play\":{\"exciters\":[\"h\"]}}", "two sides" },

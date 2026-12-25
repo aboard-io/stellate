@@ -117,5 +117,8 @@ difference('hammer wash', felt, clean);
 const treble = await strike(32, 38, false, 0, 84);
 const highFelt = await strike(32, 38, false, 56, 84);
 const highResidual = highFelt.map((x, i) => x - treble[i]);
-assert(power(highResidual) > 0 && power(highResidual) / power(treble) < power(residual) / power(clean),
-  'the hammer wash recedes in the treble');
+// (against its own note as it is struck, the first 50 ms: a treble string dies sooner than the wash does, so over the whole
+// note the ratio is the string's decay)
+const struck = a => power(a.subarray(0, 2400)), drop = 10 * Math.log10(struck(residual) / struck(clean) / (struck(highResidual) / struck(treble)));
+console.log('hammer wash, key 48 against key 84, as struck', drop.toFixed(1), 'dB;', (10 * Math.log10(power(residual) / power(highResidual))).toFixed(1), 'dB in all');
+assert(power(highResidual) > 0 && drop > 1.5 && power(residual) > 4 * power(highResidual), 'the hammer wash recedes in the treble');

@@ -90,7 +90,7 @@ function reader(graph, probes, { note = 60, vel = 0.8 } = {}) {
     SLEW: (n, inp, p, w, out) => { const a = inp(0), rise = inp(1), fall = inp(2), t = v => (v > 0 ? STEP / v : Infinity); let y = 0, first = !w(0) || (by.get(into.get(n.id + ':0').from) || {}).type === 'NUMBER'; return () => { const v = a(); if (first) { y = v; first = false; } y += Math.max(-t(fall()), Math.min(t(rise()), v - y)); out[0] = y; }; },
     SH: (n, inp, p, w, out) => { const a = inp(0), t = inp(1); let h = 0, was = 0; return () => { const g = t(); if (Number.isNaN(g)) h = NaN; else if (g > 0.5 && !(was > 0.5)) h = a(); was = g; out[0] = h; }; },
     FUNC: (n, inp, p, w, out) => {
-      const trig = inp(0), rise = inp(1), fall = inp(2), mode = Math.round(p('mode')), bend = p('shape'); let y = 0, st = 0, was = 0;
+      const trig = inp(0), rise = inp(1), fall = inp(2), mode = Math.round(p('mode')), bend = 2 ** (4 * p('shape')) - 1; let y = 0, st = 0, was = 0;
       return () => {
         const t = trig(); if (Number.isNaN(t) && mode !== 1) { out[0] = NaN; return; }
         const hi = t > 0.5; if (hi && !(was > 0.5)) st = 1; else if (mode === 1 && !st) st = 1; was = t;
