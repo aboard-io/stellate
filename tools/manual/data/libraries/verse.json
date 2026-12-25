@@ -1,0 +1,205 @@
+{
+ "about": "The `verse` library makes the steps of a lesson on words and singing. Each function returns one step, or changes a step that you give it.",
+ "intro": "A lesson is a room with the surface `\"words\"` and a list of these steps. A line from the shelf of [the music of the world](../theory.md) is sung round and round while the learner works. Syllables are counted from 0, and four steps make a beat.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "beating": {
+   "about": "Asks for a number of taps in time.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "on": "(string or list) Where to tap: `\"beats\"`, `\"strong\"`, `\"syllables\"`, `\"heavy\"`, `\"flips\"`, `\"rhymes\"`, `\"enter\"`, or a list of steps.",
+    "n": "(number) How many taps.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\")\nsay one.goal"
+  },
+  "changing": {
+   "about": "Asks for a change to the line.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "can": "(list) What the learner can change, such as `\"pitch\"`.",
+    "check": "(map) What must be so for the step to be done.",
+    "moves": "(list) One way to do it, for Show me.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = changing(\"Move it\", \"Move the line onto the beat.\", [\"slide\"], {made: 1}, [{do: \"slide\", by: 1}], \"Now it fits.\")\nsay one.goal"
+  },
+  "choosing": {
+   "about": "Asks for the right one of several choices.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) The choices, from `choice`.",
+    "want": "(number) The right choice, counted from 0.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = choosing(\"Which is slow?\", \"Choose the slow one.\", [choice(\"bpm\", 70, \"Slow\"), choice(\"bpm\", 110, \"Fast\")], 0, \"That is slow.\")\nsay one.goal"
+  },
+  "comparing": {
+   "about": "Asks the learner to hear each of several choices.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) The choices, from `choice`.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = comparing(\"Two speeds\", \"Hear both.\", [choice(\"bpm\", 70, \"Slow\"), choice(\"bpm\", 110, \"Fast\")], \"The words are the same.\")\nsay one.goal"
+  },
+  "sliding": {
+   "about": "Asks for a slider to be put between two values.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "d": "(map) A slider, from `slider`.",
+    "lo": "(number) The lowest value that is right.",
+    "hi": "(number) The highest value that is right.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = sliding(\"Faster\", \"Raise the tempo.\", slider(\"bpm\", \"Tempo\", 60, 160, \"BPM\"), 110, 140, \"The words run together.\")\nsay one.goal"
+  },
+  "listening": {
+   "about": "Asks the learner to listen for some seconds.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "secs": "(number) How many seconds.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = listening(\"Listen\", \"Hear it round once.\", 8, \"That was the line.\")\nsay one.goal"
+  },
+  "writing": {
+   "about": "Asks for a line of the learner's own.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "can": "(list) What the learner can change, such as `\"pitch\"`.",
+    "n": "(number) How many things to change.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = writing(\"Your own\", \"Change three things.\", [\"pitch\", \"long\"], 3, \"That is yours.\")\nsay one.goal"
+  },
+  "taking": {
+   "about": "Makes the last step, which puts the line in the song.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = taking(\"Add your line to your song.\", \"It is in your song.\")\nsay one.goal"
+  },
+  "choice": {
+   "about": "Makes a button for one choice.",
+   "params": {
+    "what": "(string) What it sets: `use` for a line of the shelf, `bpm`, or a way of performing.",
+    "value": "(any) The value that it sets.",
+    "label": "(string) What stands on it."
+   },
+   "returns": "a map for the list of choices of a step",
+   "example": "use \"verse\"\nlet one = choice(\"bpm\", 70, \"Slow\")\nsay one.label"
+  },
+  "slider": {
+   "about": "Makes a slider.",
+   "params": {
+    "what": "(string) What it sets: `use` for a line of the shelf, `bpm`, or a way of performing.",
+    "label": "(string) What stands on it.",
+    "lo": "(number) The lowest value.",
+    "hi": "(number) The highest value.",
+    "unit": "(string) The unit after the number."
+   },
+   "returns": "a map for `sliding` or `turning`",
+   "example": "use \"verse\"\nlet one = slider(\"bpm\", \"Tempo\", 60, 160, \"BPM\")\nsay one.label"
+  },
+  "starting": {
+   "about": "Makes a step start from a line of the shelf.",
+   "params": {
+    "s": "(map) A step.",
+    "id": "(string) The name of the line on the shelf."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = starting(beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\"), \"words/everywhere/strong-on-the-beat\")\nsay one.goal"
+  },
+  "after": {
+   "about": "Makes a step start with changes already made to the line.",
+   "params": {
+    "s": "(map) A step.",
+    "moves": "(list) The changes, each a map with `do`."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = after(beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\"), [{do: \"slide\", by: 1}])\nsay one.goal"
+  },
+  "sungwith": {
+   "about": "Makes a step start with a way of singing.",
+   "params": {
+    "s": "(map) A step.",
+    "o": "(map) The choices and their values."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = sungwith(beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\"), {beat: \"pulse\"})\nsay one.goal"
+  },
+  "attempo": {
+   "about": "Makes a step start at a tempo.",
+   "params": {
+    "s": "(map) A step.",
+    "bpm": "(number) The tempo in beats a minute."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = attempo(beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\"), 80)\nsay one.goal"
+  },
+  "onlythese": {
+   "about": "Lets only some syllables or signs change.",
+   "params": {
+    "s": "(map) A step.",
+    "cells": "(list) The numbers of the syllables or signs, counted from 0."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = onlythese(writing(\"Your own\", \"Change one word.\", [\"pitch\"], 1, \"That is yours.\"), [0, 1])\nsay one.goal"
+  },
+  "padsays": {
+   "about": "Sets the words on the pad.",
+   "params": {
+    "s": "(map) A step.",
+    "words": "(string) The words on the pad."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = padsays(beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\"), \"Strong\")\nsay one.goal"
+  },
+  "offering": {
+   "about": "Adds choices beside the task of a step.",
+   "params": {
+    "s": "(map) A step.",
+    "among": "(list) The choices, from `choice`."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = offering(beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\"), [choice(\"bpm\", 70, \"Slow\"), choice(\"bpm\", 110, \"Fast\")])\nsay one.goal"
+  },
+  "turning": {
+   "about": "Adds sliders beside the task of a step.",
+   "params": {
+    "s": "(map) A step.",
+    "dials": "(list) The sliders, from `slider`."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = turning(beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\"), [slider(\"bpm\", \"Tempo\", 60, 160, \"BPM\")])\nsay one.goal"
+  },
+  "heardout": {
+   "about": "Keeps a finished step open until the learner presses Next.",
+   "params": {
+    "s": "(map) A step."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"verse\"\nlet one = heardout(beating(\"Find it\", \"Tap the strong words.\", \"strong\", 8, \"Those are the strong words.\"))\nsay one.goal"
+  }
+ }
+}

@@ -27,7 +27,7 @@ const slendro = (/** @type {any} */ v) => W.get('tuning/java/' + (v.o.set || 'sl
 
 /** everything the ear gets, from the signs and who reads them. Each cell has its place and its notes after this @param {any} v */
 function read(v) {
-  const q = v.voices[0], o = v.o, key = o.key || 0, sys = q.system; let s = 0;
+  const q = v.voices[0], o = v.o, key = o.key || 0, sys = q.system; if (o.script) q.script = o.script; let s = 0;
   if (sys === 'drawn') { q.cells.sort((/** @type {any} */ a, /** @type {any} */ b) => a.x - b.x); for (const c of q.cells) { c.s = c.x; c.notes = [{ n: 60 + deg5(o.turn ? 11 - c.y : c.y), l: c.wide }]; } return; }
   q.cells.forEach((/** @type {any} */ c, /** @type {number} */ k) => {
     c.s = s;
@@ -45,7 +45,7 @@ const guess = (/** @type {any} */ c, /** @type {number} */ k) => { const at = [3
 
 /** what plays @param {any} v */
 function plan(v) {
-  const q = v.voices[0], o = v.o, sys = q.system, parts = /** @type {any[]} */ ([]), part = (/** @type {string} */ name, /** @type {string} */ sound, /** @type {any[]} */ notes, /** @type {any} */ more) => parts.push({ name, sound, lang: 'IPA', mode: 0, div: 1, notes: notes.filter(n => n.s < v.len).map(n => ({ v: 84, ...n, n: Math.max(0, Math.min(127, n.n)), l: Math.max(0.5, Math.min(n.l, v.len - n.s)) })), patch: () => soft(sound), hall: 14, ...(more || {}) });
+  const q = v.voices[0], o = v.o, sys = q.system, parts = /** @type {any[]} */ ([]), part = (/** @type {string} */ name, /** @type {string} */ sound, /** @type {any[]} */ notes, /** @type {any} */ more = {}) => parts.push({ name, sound, lang: 'IPA', mode: 0, div: 1, notes: notes.filter(n => n.s < v.len).map(n => ({ v: 84, ...n, n: Math.max(0, Math.min(127, n.n)), l: Math.max(0.5, Math.min(n.l, v.len - n.s)) })), patch: () => soft(sound), hall: 14, ...(more || {}) });
   if (sys === 'drawn') { drawn(v, part); return { parts, tuning: null }; }
   if (sys === 'chart') { q.cells.forEach((/** @type {any} */ c) => { c.x = chord(c.sign); }); const key = o.key || 0, all = /** @type {any[]} */ ([]), low = /** @type {any[]} */ ([]), who = o.reader || 'piano';
     q.cells.forEach((/** @type {any} */ c) => { const { root, tones } = c.x, base = 60 + key; let l = tones.map((/** @type {number} */ t) => { let n = base + root + t; while (n > 72) n -= 12; return n; }).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b); if (who === 'guitar') l = l.concat(l.map((/** @type {number} */ n) => n - 12)).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b);
@@ -99,7 +99,7 @@ const signOf = (/** @type {any} */ v, /** @type {any} */ c) => { const s = v.voi
 const bare = (/** @type {any} */ c) => { const { ink, blank, notes, s, rest, on, ...x } = c; void ink; void blank; void notes; void s; void rest; void on; return JSON.stringify(x); };
 
 const R = A.lineRoom('writing', 'written', {
-  ops, plan,
+  ops, plan, read,
   start(/** @type {any} */ v, /** @type {any} */ r) {
     const p = (r.parts || [])[0], q = v.voices[0]; q.system = p.system; q.script = p.script || ''; q.pent = p.pent ? 1 : 0; q.cells = list(p.signs).map(w => cellOf(p.system, w)); v.voices.length = 1; if (p.gongs) for (const k of p.gongs) q.cells[k].gong = 1; if (p.marks) for (const k of p.marks) q.cells[k].mark = 1; delete q.rows; delete q.labels;
     read(v); v.goal = q.cells.map(bare);

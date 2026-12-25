@@ -12,7 +12,8 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       for (let k = 0; k < spec.lesson.length; ++k) {
         const s = spec.lesson[k], where = name + ' step ' + (k + 1) + ' (' + s.goal + ')', c = s.check[key]; assert.strictEqual(U.room.step, k, where); assert(s.recap && s.ask, where + ' asks, and says what was learned');
         if (s.check.listened) { await C.exec('room.next'); continue; }
-        assert(!A.roomMet(), where + ' is not done as it opens');
+        assert(!A.roomMet(), where + ' is not done as it opens'); if (s.set.o && s.set.o.script) assert.strictEqual(Room().now().voices[0].script, s.set.o.script, where + ' is in its script');
+        if ((s.can || []).includes('write')) assert(s.pens && s.pens.length, where + ' has signs to write with'); for (const m of s.moves || []) if (m.do === 'write') assert(s.pens.some((/** @type {any} */ p) => p.sign === m.sign), where + ' offers ' + m.sign);
         for (const x of s.choose || []) if (x.what === 'use') assert(W.get(x.value), where + ' offers ' + x.value);
         if (c.tap) { const g = Room().targets(c.tap.on); assert(g.at.length, where + ' has something to tap'); for (let i = 0; i < c.tap.n; ++i) await C.exec(verb + '.tap', { at: g.at[i % g.at.length] + Math.floor(i / g.at.length) * g.len }); }
         for (const m of s.moves || []) { const { do: op, wait, ...a } = m; void wait; await C.exec(verb + '.' + op, a); }

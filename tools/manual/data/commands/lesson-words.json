@@ -1,0 +1,330 @@
+{
+ "about": "These commands change the line of words or the page of signs in a lesson on music theory.",
+ "intro": "The `verse` commands work in a lesson on words and singing, and the `signs` commands in a lesson on writing music down. Each change is heard the next time the line comes round, and is one step of undo.",
+ "guide": [
+  "theory"
+ ],
+ "commands": {
+  "verse.tap": {
+   "about": "Taps in time with the words. The lesson measures how early or late the tap was.",
+   "args": {
+    "at": "The place of the tap in steps. Without it, the place that is heard now."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.slide": {
+   "about": "Starts the whole line sooner or later.",
+   "args": {
+    "by": "How many steps later. A number below 0 is sooner."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.move": {
+   "about": "Starts one syllable sooner or later. The syllable before it makes room.",
+   "args": {
+    "k": "The syllable, counted from 0.",
+    "by": "How many steps later. A number below 0 is sooner.",
+    "t": "The singer, counted from 0. Without it, the first."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.pitch": {
+   "about": "Sings a syllable, or one of its notes, higher or lower.",
+   "args": {
+    "k": "The syllable, counted from 0.",
+    "by": "How many keys higher. A number below 0 is lower.",
+    "j": "The note of the syllable, counted from 0. Without it, all its notes move.",
+    "t": "The singer, counted from 0. Without it, the first."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.long": {
+   "about": "Holds a syllable longer or shorter. The syllables after it make room.",
+   "args": {
+    "k": "The syllable, counted from 0.",
+    "by": "How many steps longer. A number below 0 is shorter.",
+    "t": "The singer, counted from 0. Without it, the first."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.notes": {
+   "about": "Spreads a syllable over more notes, or fewer. The syllable stays as long as it was.",
+   "args": {
+    "k": "The syllable, counted from 0.",
+    "by": "How many notes more. A number below 0 is fewer.",
+    "t": "The singer, counted from 0. Without it, the first."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.flip": {
+   "about": "Changes a syllable from the chest voice to the head voice, or back.",
+   "args": {
+    "k": "The syllable, counted from 0.",
+    "t": "The singer, counted from 0. Without it, the first."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.weigh": {
+   "about": "Makes a syllable short or long. A long syllable lasts as long as two short ones.",
+   "args": {
+    "k": "The syllable, counted from 0.",
+    "to": "1 for short, 2 for long, 3 for overlong in a line that has them. Without it, the syllable changes.",
+    "t": "The singer, counted from 0. Without it, the first."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.say": {
+   "about": "Sings another syllable in this place.",
+   "args": {
+    "k": "The syllable, counted from 0.",
+    "word": "The syllable, in English. End it with `-` when the word goes on.",
+    "t": "The singer, counted from 0. Without it, the first."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.set": {
+   "about": "Sets how the line is sung.",
+   "args": {
+    "what": "`bpm` for the tempo, or the name of a choice that the step offers.",
+    "value": "The value of the choice."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.use": {
+   "about": "Changes the lesson to another line of words.",
+   "args": {
+    "id": "The name of the line on the shelf, such as `words/iran/ramal`."
+   },
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "verse.keep": {
+   "about": "Puts the line that you made in the song that you came from.",
+   "needs": "an open lesson on words and singing",
+   "why": "It works only inside a lesson on words, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.tap": {
+   "about": "Taps in time with the signs as they are read. The lesson measures how early or late the tap was.",
+   "args": {
+    "at": "The place of the tap in steps. Without it, the place that is heard now."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.write": {
+   "about": "Writes a sign in a place on the page.",
+   "args": {
+    "k": "The sign, counted from 0.",
+    "sign": "The sign, as the notation has it: a number, a letter, a fret, a shape or a chord."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.long": {
+   "about": "Makes a sign half as long, or twice as long.",
+   "args": {
+    "k": "The sign, counted from 0.",
+    "by": "1 for twice as long, -1 for half as long.",
+    "to": "The length in steps, in place of `by`."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.octave": {
+   "about": "Puts a sign an octave higher or lower.",
+   "args": {
+    "k": "The sign, counted from 0.",
+    "by": "1 for higher, -1 for lower."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.across": {
+   "about": "Moves a note of a tablature to the string beside it, at the fret where it sounds the same.",
+   "args": {
+    "k": "The sign, counted from 0.",
+    "by": "1 for the string below, -1 for the string above."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.lift": {
+   "about": "Writes a neume higher or lower on its lines.",
+   "args": {
+    "k": "The sign, counted from 0.",
+    "by": "How many places higher. A number below 0 is lower."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.mark": {
+   "about": "Marks a sign as the strong beat or the gong, or takes the mark away.",
+   "args": {
+    "k": "The sign, counted from 0."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.split": {
+   "about": "Splits a bar of a chart between two chords.",
+   "args": {
+    "k": "The bar, counted from 0.",
+    "sign": "The second chord, such as `5`. Without it, the lesson gives one."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.draw": {
+   "about": "Draws a shape on the page of a drawn score.",
+   "args": {
+    "kind": "`line`, `dots` or `block`.",
+    "x": "Where it starts, in steps.",
+    "y": "How high it is on the page.",
+    "w": "How wide it is, in steps.",
+    "to": "How high a line ends."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.shift": {
+   "about": "Moves a drawn shape along the page, or up and down.",
+   "args": {
+    "k": "The drawn shape, counted from 0.",
+    "x": "How many steps later. A number below 0 is sooner.",
+    "y": "How far up. A number below 0 is down."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.tilt": {
+   "about": "Raises or lowers the end of a drawn line.",
+   "args": {
+    "k": "The drawn shape, counted from 0.",
+    "by": "How far up. A number below 0 is down."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.rub": {
+   "about": "Takes a drawn shape off the page.",
+   "args": {
+    "k": "The drawn shape, counted from 0."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.set": {
+   "about": "Sets how the page is read or written.",
+   "args": {
+    "what": "`bpm` for the tempo, or the name of a choice that the step offers, such as `reader` or `script`.",
+    "value": "The value of the choice."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.use": {
+   "about": "Changes the lesson to another page of signs.",
+   "args": {
+    "id": "The name of the page on the shelf, such as `writing/china/jianpu`."
+   },
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "signs.keep": {
+   "about": "Puts the line that you made in the song that you came from.",
+   "needs": "an open lesson on writing music down",
+   "why": "It works only inside a lesson on writing, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  }
+ }
+}

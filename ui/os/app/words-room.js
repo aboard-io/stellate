@@ -91,7 +91,7 @@ A.lineRoom = (NAME, KEY, own) => {
   const press = (/** @type {number | null} */ at) => { knock(); tap(at == null ? place() : at); };
 
   // ---- what a step starts from, and its answer, for one that comes after it
-  const set = (/** @type {any} */ x) => { if (!x) return; if (x.use) use(x.use, false); const v = st.v; if (!v) return; const was = JSON.stringify(v); st.v = JSON.parse(was); if (x.bpm) st.v.bpm = x.bpm; Object.assign(st.v.o, x.o || {}); for (const m of x.moves || []) own.ops[m.do](st.v, m, api); if (JSON.stringify(st.v) !== was) lay('THE STEP', false); };
+  const set = (/** @type {any} */ x) => { if (!x) return; if (x.use) use(x.use, false); const v = st.v; if (!v) return; const was = JSON.stringify(v); st.v = JSON.parse(was); if (x.bpm) st.v.bpm = x.bpm; Object.assign(st.v.o, x.o || {}); if (own.read) own.read(st.v); for (const m of x.moves || []) own.ops[m.do](st.v, m, api); if (JSON.stringify(st.v) !== was) lay('THE STEP', false); };
   const moves = (/** @type {any} */ s, keep = false) => { for (const m of (s && s.moves) || []) if (m.do === 'use') use(m.id, keep); else change(m.do, m, 'THE ANSWER', keep); };
   const api = { rowsOf, lenOf, copy, step };
 
