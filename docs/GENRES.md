@@ -140,6 +140,14 @@ A dial does one thing and leaves the rest of the song as it was. More is what th
 | Loudness | `swells` `accents` `echoes` `contrast` `touch` |
 | Sound | `space` `echo` `dirt` `wear` `bright` |
 
+### Inside the instrument
+
+A player beside the four plays where the seat lies, a drone low and a voice high, and never past the ends of the instrument (`B.RANGES`). `octave` moves the seat, not the instrument. One model of a saron stands for every size, so there an octave is the next size. `tests/genre-ranges.test.mjs` builds every genre to check.
+
+One horn has one note at a time; players with a plural name, `TRUMPETS` or `REEDS`, share a chord. A mouth organ that `plays: "fifths"` sounds two or three pipes at once.
+
+A kit whose second pad is not a snare, a tabla or a gamelan, plays only the strokes its genre writes. It has no fills, no crash and no drummer's bridge.
+
 ### Models first
 
 The factory's genres play the model of an instrument wherever there is one. `B.MODELLED` in `ui/stellate.js` lists each recording and the model that takes its place, and `tests/genre-models.test.mjs` builds every genre to check. Instruments with no model yet stay recorded: a string section, a slapped bass, a guitar through an amp, a tin whistle, a shamisen. A genre of your own can name any sound.

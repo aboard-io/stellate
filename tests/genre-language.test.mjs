@@ -61,9 +61,9 @@ const bad = async (src, re) => { const r = await run(src); assert.match(r.errors
   await bad('form: {sections: [{role: "verse", with: ["flute"]}]}', /players from/); await bad('drums: {kick: [0]}, percussion: {sound: "World kit, sampled", steps: {gong: [0]}}', /no drum called gong/);
   ok('cycles as written, and sections with their own players and speed'); }
 { // ---- an octave up or down, and who plays along with a tune its leader sits out
-  const src = o => PLAIN + ', chords: {sound: "Vibraphone, model", octave: ' + o + '}, comping: {style: "strum"}, counter: {sound: "Vibraphone, model", plays: "skeleton", octave: ' + o + '}, form: {even: true, sections: [{role: "verse", bars: 8, with: ["counter", "chords"]}, {role: "verse", bars: 8}]}';
+  const src = o => PLAIN + ', chords: {sound: "Vibraphone, model", octave: ' + o + '}, comping: {style: "strum"}, counter: {sound: "Harp, model", plays: "skeleton", octave: ' + o + '}, form: {even: true, sections: [{role: "verse", bars: 8, with: ["counter", "chords"]}, {role: "verse", bars: 8}]}';
   const mid = bars => { const l = bars.flat(); return l.reduce((a, n) => a + n.n, 0) / l.length; }, a = await make(src(0)), b = await make(src(-2));
-  assert(mid(a.bars(2)) - mid(b.bars(2)) > 18, 'the chords are two octaves down'); assert(mid(a.seat('COUNTER')) - mid(b.seat('COUNTER')) > 18, 'and so is the seat');
+  assert(mid(a.bars(2)) - mid(b.bars(2)) > 18, 'the chords are two octaves down'); assert(mid(a.seat('COUNTER')) - mid(b.seat('COUNTER')) >= 12, 'the seat goes down as far as a harp has room'); assert(b.seat('COUNTER').flat().every(n => n.n >= 36), 'and no further');
   assert(a.bars(3).slice(0, 8).every(l => !l.length)); assert(a.seat('COUNTER').slice(0, 8).some(l => l.length), 'the tune is there without its leader');
   await bad(PLAIN + ', lead: {octave: 9}', /octave/); ok('octaves, and the tune played while its leader is out'); }
 { // ---- a beat's own turns leave a cycle alone

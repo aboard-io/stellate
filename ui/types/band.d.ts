@@ -75,7 +75,7 @@ interface BandGenre {
   extras?: (BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, pan?: number, echo?: number, reverb?: number, mute?: number, loop?: number, written?: [number, number | string, number][], opens?: number, round?: number, lanes?: Record<string, { at: number, hard?: boolean, chance?: number }[]> })[];
   /** no beat (meter: none); the lead's line where it is played as written; who is muted; the beats of a part that goes round on its own; the bars a filter takes to open; how often a syllable is chopped */
   free?: number; writes?: number; written?: [number, number | string, number][]; mutes?: Record<number, number>; loops?: Record<number, number>; opens?: Record<number, number>; chop?: number;
-  octaves?: Record<number, number>; turns?: [number, number]; timeline?: { steps?: number[], follow?: number }; /** ids of the theory shelf (ui/spl/theory) */ theory?: { rhythm?: string, step?: number, player?: string, scale?: string, tuning?: string }; /** its rhythm, ready to play: B.rollGenre */ cycle?: BandCycle; chant?: BandChant; /** an exciter on the lead and the chords */ air?: number; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
+  /** a player beside the four */ extra?: boolean; octaves?: Record<number, number>; turns?: [number, number]; timeline?: { steps?: number[], follow?: number }; /** ids of the theory shelf (ui/spl/theory) */ theory?: { rhythm?: string, step?: number, player?: string, scale?: string, tuning?: string }; /** its rhythm, ready to play: B.rollGenre */ cycle?: BandCycle; chant?: BandChant; /** an exciter on the lead and the chords */ air?: number; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
   /** how it is played, 0 to 100 each (genre-dials.js) */
   dials?: Record<string, number>;
   /** its cycles where a bar has more than a degree, and the drummer's bars after the first (the lanes that differ) */
@@ -325,7 +325,7 @@ interface BandRecord extends Partial<BandKept> {
   budget?: { peak: number; pool: number; thinned: string[] };
   arranged?: { lanes: number; throws: number; mangles: number; hp: number };
   sung?: { track: number; bank: string; lang: string; notes: number; rap: boolean };
-  added?: { role: BandMemberRole; genre: string; track: number; seed: number; seat?: string }[];
+  added?: { role: BandMemberRole; genre: string; track: number; seed: number; seat?: string; plays?: string }[];
   moreLike?: BandMoreLikeInfo;
   palette?: string;
   /** the line a printed score was arranged by (B.arrangeStudy), and what it was arranged for */
@@ -527,6 +527,9 @@ interface BandApi {
   FORMS: Record<string, [BandRole, number | 'F' | 'H' | '2F', number][]>;
   RANGES: Record<string, number[]>; HIGH: Set<string>;
   rangeFor(sound: string, m: number): number[];
+  /** ranges for the players beside the four, in addition to RANGES */ REACH: Record<string, number[]>;
+  /** models that stand for several sizes of an instrument */ SIZES: Set<string>;
+  drumSet(g: BandGenre): boolean;
   // the producer
   kindsOf(g: BandGenre): BandKinds;
   canHear(patch: Patch | null | undefined, dst: string): boolean;

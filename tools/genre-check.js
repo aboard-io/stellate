@@ -41,7 +41,9 @@ function players(B, song) {
     const bars = barsOf(B, song, t), notes = bars.flat(), kit = !!tr.kit && tr.mode === 3 || kits.some(k => k.name === tr.sound), used = [...new Set(notes.map(n => n.n))];
     const pads = kit ? used.map(n => padOf(tr, n) || String(kits.find(k => k.name === tr.sound)?.pads[n] || '').toLowerCase()) : [];
     const sung = !!tr.patch?.ops?.some(o => o.type === 'VOICE' && o.level > 0), at = new Map(); if (!kit) for (const [b, l] of bars.entries()) for (const n of l) { const k = b + ':' + n.s; at.set(k, (at.get(k) || new Set()).add(n.n)); }
-    const chords = [...at.values()].filter(s => s.size > 2).length / Math.max(1, at.size), words = [tr.sound, tr.name, ...pads, ...pads.map(from)].filter(Boolean).map(s => String(s).toLowerCase());
+    // (a mouth organ's fifths and octaves double the tune: they are no chord)
+    const doubles = song.band.added?.some(a => a.track === t && a.plays === 'fifths');
+    const chords = doubles ? 0 : [...at.values()].filter(s => s.size > 2).length / Math.max(1, at.size), words = [tr.sound, tr.name, ...pads, ...pads.map(from)].filter(Boolean).map(s => String(s).toLowerCase());
     if (sung) words.push('singer'); if (chords > 0.1) words.push('chords'); if (M[1] === t) words.push('bass'); if (kit && pads.includes('kick') && pads.some(p => /snare/.test(p))) words.push('drum kit');
     return { t, name: tr.name, sound: tr.sound, seat: M.indexOf(t), bars, notes, kit, sung, chords, words, tr };
   }).filter(p => p.notes.length);

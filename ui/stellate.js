@@ -426,6 +426,15 @@ B.MODELLED = { 'Grand piano, sampled': 'Grand piano, model', 'Layered grand, sam
   'Vibraphone, FM': 'Vibraphone, model', 'Marimba, sampled': 'Marimba, model', 'Tubular bells, sampled': 'Tubular bells, model', 'Music box, sampled': 'Music box, model',
   'Kalimba, sampled': 'Kalimba, model', 'Steel pans, sampled': 'Steel pan, model', 'Tin whistle, sampled': 'Tin whistle, model', 'Erhu, synth': 'Erhu, model' };
 // the kit a genre names; one that names none has hand drums where its drummer has them, else a plain kit
+/** whether a kit's pads are a drum set's: the second a snare. A drummer's fills, crashes and bridges are written for those,
+ * by pad: on a tabla, a gamelan or a washboard the same pads are other strokes @param {BandGenre} g */
+B.drumSet = g => { const k = named(PRESETS.kits, B.kitFor(g)); return !k || /SNARE/.test(k.kit[1]?.name || 'SNARE'); };
+/** on such a kit, the pads a dial may add to the genre's own strokes: the low one a foot stamps, and claps and a bell where
+ * the kit has them where a drum set does @param {BandGenre} g */
+const strokesOf = g => {
+  const kit = named(PRESETS.kits, B.kitFor(g))?.kit;
+  return B.drumSet(g) ? null : [0, ...(/CLAP/.test(kit?.[2]?.name || '') ? [2] : []), ...(/BELL|AGOGO/.test(kit?.[7]?.name || '') ? [7] : [])];
+};
 B.kitFor = g => (g.sounds?.[0]?.startsWith('KIT:') ? g.sounds[0].slice(4) : g.kit === 'PERC' || g.sounds?.[0] === 'DRUM:PERC KIT' ? 'Hand drum kit, sampled' : 'Standard kit, sampled');
 // a chair's sound: the one the genre names (PATCH:), else what its player and its older sound words stand for
 /** @param {BandGenre} g @param {number} m */
@@ -491,7 +500,30 @@ const CAST_SOLO = /^(Lead singer|Soprano|Cantor), sung$/, CAST_CHOIR = /^(Alto|T
 const castable = snd => CAST_SOLO.test(snd || '') || CAST_CHOIR.test(snd || '');
 // where the genre's lead sings, its line in the singer's register (else the instrument's own range)
 /** @param {BandGenre} g @param {number} m @returns {number[]} */
-B.castRange = (g, m) => { const o = 12 * (g.octaves?.[m] || 0), r = registerOf(g, m); return o ? r.map(n => clamp(n + o, 0, 127)) : r; };   // (an octave up or down, where the genre says so)
+B.castRange = (g, m) => { if (g.extra) return extraRange(g, m); const o = 12 * (g.octaves?.[m] || 0), r = registerOf(g, m); return o ? r.map(n => clamp(n + o, 0, 127)) : r; };   // (an octave up or down, where the genre says so)
+// instruments with one note at a time
+const ONE_NOTE = /^(?:.*trumpet|Cornett?|Flugelhorn|French horn|Trombone|Tuba|.*sax|.*clarinet|Oboe|.*[Bb]assoon|Flute|Piccolo|Recorder|Tin whistle|Quena|Ney|Kaval|Shakuhachi|Tumbi|Erhu)\b/i;
+/** a bar's notes for a player who has one at a time: the top one, or the lowest on a low horn. TRUMPETS, HORNS and REEDS are
+ * several players, and share a chord @param {BandNote[][]} bars @param {string} sound @param {string} name @returns {BandNote[][]} */
+function oneAtATime(bars, sound, name) {
+  if (!ONE_NOTE.test(sound) || /S$/i.test(name)) return bars;
+  const low = /^(?:Tuba|Trombone|Baritone|Bass|Contrabass)/.test(sound);
+  return bars.map(l => l.filter((x, i) => !l.some((y, k) => y.s === x.s && (y.n === x.n ? k < i : low === y.n < x.n))));
+}
+// An extra player stays inside the instrument, in the part of it that suits the seat: low for a drone, high for a voice.
+// The seat's octave moves that window, and never takes the instrument past its own notes. Where window and instrument
+// hardly meet, the end of the instrument that is nearer. A sound with no range of its own goes where the seat is.
+const ROOM = [0, 14, 19, 19];   // (the least a seat needs: a drone a ninth, a tune an octave and a half)
+/** @param {BandGenre} g @param {number} m @returns {number[]} */
+function extraRange(g, m) {
+  const snd = B.soundFor(g, m), by = 12 * (g.octaves?.[m] || 0), seat = RANGE[m].map(n => clamp(n + by, 0, 127));
+  const own = B.RANGES[snd] || B.REACH[snd];
+  if (!own) return seat;
+  if (B.SIZES.has(snd)) return own.map(n => n + by);
+  const lo = Math.max(own[0], seat[0]), hi = Math.min(own[1], seat[1]), room = Math.min(ROOM[m], own[1] - own[0]);
+  if (hi - lo >= room) return [lo, hi];
+  return seat[0] + seat[1] < own[0] + own[1] ? [own[0], own[0] + room] : [own[1] - room, own[1]];
+}
 const registerOf = (/** @type {BandGenre} */ g, /** @type {number} */ m) => {
   const snd = B.soundFor(g, m), own = B.rangeFor(snd, m);
   if (m !== 3 || !castable(snd)) return own;
@@ -563,7 +595,7 @@ function castPlaying(bars, form, H, K) {
   const BN = K.BN;
   form.secs.forEach((s, si) => {
     const g = s.gx.g;
-    if (si > 0 && s.role !== 'BREAK' && B.crashOf(g) && !s.gx.flags.has('CYCLE')) {
+    if (si > 0 && s.role !== 'BREAK' && B.crashOf(g) && !s.gx.flags.has('CYCLE') && B.drumSet(g)) {
       const d = bars[0][s.start];
       if (d && d.length && !d.some(x => x.s === 0 && x.n === 2)) d.push({ s: 0, n: 2, l: 1, v: 112 });
     }
@@ -1267,6 +1299,18 @@ Object.assign(B.RANGES, {
   'Plunger trumpet, model': [54, 82], 'Plunger trombone, model': [40, 72],
   'Saron, model': [60, 79], 'Kenong, model': [55, 76], 'Gong ageng, model': [31, 55],
 });
+// one model that stands for several sizes, or sounds an octave up in its harmonics: a seat's octave is the next size
+B.SIZES = new Set(['Saron, model', 'Kenong, model', 'Guqin, model']);
+// more instruments an extra player holds (the four keep to their chairs' ranges with these)
+B.REACH = {
+  'Viola, model': [48, 84], 'Viola section, model': [48, 84], 'Violin section, model': [55, 91], 'Cello section, model': [36, 76],
+  'Bass section, model': [28, 55], 'Fiddle, model': [55, 88], 'Mandolin, model': [55, 88], 'Twelve-string, model': [40, 84],
+  'Ukulele, model': [60, 88], 'Dulcimer, model': [48, 88], 'Tanpura, synth': [36, 60], 'Harmonica, model': [60, 93],
+  'Soprano sax, model': [56, 87], 'Growl tenor sax, model': [44, 75], 'Funk alto sax, model': [49, 80],
+  'Muted trumpet, model': [54, 82], 'Flugelhorn, model': [52, 82], 'Piccolo, model': [74, 102], 'Bassoon, model': [34, 74],
+  'Bass clarinet, model': [34, 75], 'Contrabassoon, model': [22, 55], 'Bandoneon, model': [48, 88],
+  'Glockenspiel, model': [72, 103], 'Celesta, model': [60, 100], 'Kettle drum, built': [36, 60],
+};
 B.RANGES['Layered grand, sampled'] = [21, 108];
 B.RANGES['Upright piano, sampled'] = B.RANGES['Grand piano, sampled'];
 for (const [was, now] of Object.entries(B.MODELLED)) if (B.RANGES[was]) B.RANGES[now] ||= B.RANGES[was]; // (the instrument is the same, and so is its range)
@@ -1595,7 +1639,15 @@ function composer(K, form, H, seed) {
     const t0 = /** @type {BandDrumMask} */ (seqAt(s0, 0, inn)), tw = t0.bars ? t0.bars[inn % t0.bars.length] : t0, gr = gx.beat && !gx.flags.has('CYCLE') && ['VERSE', 'CHORUS', 'HEAD', 'DROP', 'SOLO', 'BRIDGE'].includes(s.role) ? grooved(gx, t0, s, inn) : null, t = gr ? { ...tw, hit: gr.hit } : tw, hit = t.hit.slice(0, BN), acc = t.acc.slice(0, BN), rat = new Array(BN).fill(null);   // (the bar's drum variation, or the drums)
     while (hit.length < BN) { hit.push(0); acc.push(0); }
     if (!hit.some(Boolean)) return { notes: [], w: 'OUT' };
-    const cycle = gx.flags.has('CYCLE') || K.free;   // (a cycle is played as it is written, whatever the section: no fill, no crash, no other feel)
+    // (hands on drums, sticks on gongs: the genre's strokes and no others, with a silent break and one stroke to end on)
+    const set = B.drumSet(gx.g);
+    if (!set) {
+      const own = (t0.bars || [t0]).reduce((/** @type {number} */ all, /** @type {BandDrumMask} */ b) => b.hit.reduce((x, h) => x | h, all), 0);
+      for (let i = 0; i < BN; ++i) { hit[i] &= own; if (s.role === 'OUTRO' && inn + 1 >= s.bars && i && !gx.flags.has('CYCLE')) hit[i] = 0; }
+      if (gr && !(own & LS)) gr.soft = [];
+      if (s.role === 'BREAK' && !gx.flags.has('CYCLE')) return { notes: [], w: 'OUT' };
+    }
+    const cycle = gx.flags.has('CYCLE') || K.free || !set;   // (a cycle is played as it is written, whatever the section: no fill, no crash, no other feel)
     let fill = !cycle && last && (s.fill || s.stop === 'BREAK'), w = 'GROOVE', ghosts = !cycle;
     /** @param {string} c */
     const L = c => 1 << LANES.indexOf(c);
@@ -1724,7 +1776,7 @@ function composer(K, form, H, seed) {
     if (inn + 1 !== s.bars || si + 1 >= secs.length || !s.stop || s.gx.flags.has('CYCLE')) return part;
     const st = s.stop;
     if (st === 'HUSH' || (st === 'DROP' && (m === 0 || m === 2)) || (st === 'BREAK' && m !== 0) || (st === 'TAIL' && m === 0)) {
-      return { notes: st === 'HUSH' && m === 0 && !(s.gx.flags.has('NOKIT') && !s.gx.forceKit) ? [{ s: BN - 1, n: 4, l: 1, v: 100 }] : [], w: 'STOPS' };
+      return { notes: st === 'HUSH' && m === 0 && B.drumSet(s.gx.g) && !(s.gx.flags.has('NOKIT') && !s.gx.forceKit) ? [{ s: BN - 1, n: 4, l: 1, v: 100 }] : [], w: 'STOPS' };
     }
     if (st === 'CUT') return { notes: part.notes.filter(x => x.s < BN - BT).map(x => ({ ...x, l: Math.min(x.l, BN - BT - x.s) })), w: 'STOPS' };
     return part;
@@ -3728,7 +3780,7 @@ B.build = (song, o) => {
   // the genre's dials (genre-dials.js): how these players play what they wrote, before the key change and the patterns
   const dials = Object.assign({}, g.dials, o.dials), turning = dials88();
   /** @param {BandNote[][][]} bars @param {(m: number) => number[]} range */
-  const dialled = (bars, range) => ({ bars, H, secs: form.secs, total: form.total, key: K.key, BN: K.BN, BT: K.BT, free: K.free, six: ['68', '98', '38'].includes(g.meter), scale: ch ? gx.mode : gx.subj, seed, range, sung: !!ch, always: g.always, never: g.never });
+  const dialled = (bars, range) => ({ bars, H, secs: form.secs, total: form.total, key: K.key, BN: K.BN, BT: K.BT, free: K.free, six: ['68', '98', '38'].includes(g.meter), scale: ch ? gx.mode : gx.subj, seed, range, sung: !!ch, always: g.always, never: g.never, strokes: strokesOf(g) });
   /** a player's range, and no lead above C6 but the high ones, the key change to come counted @param {BandGenre} g @returns {(m: number) => number[]} */
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
   turning.play(dialled(res.bars, reach(g)), dials);
@@ -3771,6 +3823,7 @@ B.build = (song, o) => {
     const tr = out.tracks[t]; tr.patterns = []; tr.cur = 0; tr.div = g.meter === '128' ? 3 : 1;
     // (the blues, section 28: the bass and the chords follow by semitone, the lead on the blues scale as it sounds)
     const how = m === 1 && g.practice === 'DRONE' ? null : gx.blue ? (m === 1 || m === 2 ? 'SEMITONE' : null) : sameScale ? 'DEGREE' : null;
+    if (m === 2) res.bars[2] = oneAtATime(res.bars[2], B.soundFor(g, 2).replace('PATCH:', ''), g.who?.[1] || '');
     const written = m > 0 && how && !o.literal ? againstHome(K, units, H, progs, ofSec, res.bars[m], K.key, scale, how, part) : null;
     tr.follow = written ? /** @type {string} */ (how) : 'OFF';   // (written: a how)
     perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, whole: opening(SEATED4[m], g.opens?.[m]) ? all : lanesAt, drum: m === 0, part, cycle: m || g.cycle?.by ? undefined : g.cycle }));
@@ -3787,8 +3840,8 @@ B.build = (song, o) => {
     // Each player gets a separate theme and random stream. Adding one leaves earlier lines intact.
     const sd = [...player.name].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, seed);
     const themes = gx.texts.slice(); if (player.theme) themes[m] = player.theme;
-    const pg = m && player.sound ? { ...g, sounds: g.sounds.map((x, i) => i === m ? /** @type {string} */ (player.sound) : x) } : { ...g };   // (written for its own sound's range)
-    const keeps = g.cycle?.by && g.cycle.by === player.name.toLowerCase() ? { ...g.cycle, by: '' } : undefined; pg.cycle = keeps;
+    const pg = player.sound ? { ...g, sounds: g.sounds.map((x, i) => i === m ? (m ? 'PATCH:' : 'KIT:') + player.sound : x) } : { ...g };   // (written for its own sound's range)
+    const keeps = g.cycle?.by && g.cycle.by === player.name.toLowerCase() ? { ...g.cycle, by: '' } : undefined; pg.cycle = keeps; pg.extra = true;
     pg.written = player.written; pg.writes = player.written ? m : undefined;   // (his own line, note for note; the leader's is not his)
     pg.octaves = m && player.octave ? { [m]: player.octave } : undefined;
     const company = generators().company, seat = company.SEATS[player.name.toLowerCase()], way = seat && (!player.theme || player.plays === 'refrain') ? player.plays || (player.pattern || keeps ? 'timeline' : seat.plays) : '', listens = way && !['own', 'as written'].includes(way) && company.WAYS[player.role.toUpperCase()][way];
@@ -3809,6 +3862,7 @@ B.build = (song, o) => {
       const cut = (/** @type {any[]} */ l) => l.slice(s.start, s.start + s.bars), only = { secs: [{ ...s, start: 0 }], total: s.bars, peak: -1 };
       playing(K, only, cut(H), before.map(cut), own, cut(soloing)).forEach((/** @type {BandNote[]} */ l, /** @type {number} */ k) => { music.bars[m][s.start + k] = l; });
     }
+    if (m === 2) music.bars[2] = oneAtATime(music.bars[2], player.sound || '', player.who || player.name);
     if (keeps && !m && listens) music.bars[0] = cycled(music.bars[0], keeps, form.secs, K.BN);
     music.bars[m] = generators().ensemble.seated(music.bars[m], form.secs, player.name.toLowerCase());
     if (!listens) turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
@@ -3829,9 +3883,9 @@ B.build = (song, o) => {
     dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound);
     if (player.reverb != null) tr.sends[0] = Math.round(player.reverb * 0.8); if (player.echo != null) tr.sends[1] = Math.round(player.echo * 0.8);   // (asked of this player alone: no ceiling but the slider's)
     tracks.set(player.name.toLowerCase(), [t, player.opens]);
-    tr.name = keeps && keeps.name || player.who || player.name; tr.follow = written ? 'DEGREE' : 'OFF'; if (seat && !tr.pan && player.pan == null) tr.pan = seat.pan;
+    tr.name = keeps && keeps.name || player.who || player.name; tr.follow = written ? 'DEGREE' : 'OFF'; if (way === 'fifths') tr.mode = 0; if (seat && !tr.pan && player.pan == null) tr.pan = seat.pan;
     tr.cur = Math.max(0, line.find(p => p >= 0) || 0);
-    added.push({ role: player.role, genre: g.name, track: t, seed: sd, seat: seatName });
+    added.push({ role: player.role, genre: g.name, track: t, seed: sd, seat: seatName, ...(way === 'fifths' ? { plays: way } : {}) });
   }
   if (form.secs.some(s => s.own?.riser)) perTrack.set(out.tracks.length, risers(/** @type {BandBuiltSong} */ (out), K, units, g, gx, o));
   if (!out.tracks.length) throw Error('Every part is silent. Give at least one player a phrase.');
@@ -4777,7 +4831,7 @@ B.arrangeSong = arrangeSong;
 // hats marked NOT FILL rest) over the last beat of the verses and choruses
 /** @param {BandBuiltSong} out @param {BandGx} gx @param {BandUnits} units */
 function fillOnCall(out, gx, units) {
-  const t = out.band.members[0]; if (t < 0 || gx.chant || gx.flags.has('CYCLE')) return;
+  const t = out.band.members[0]; if (t < 0 || gx.chant || gx.flags.has('CYCLE') || !B.drumSet(gx.g)) return;
   const tr = out.tracks[t], BN = /** @type {number} */ (units.BN), seen = new Set(), f = FILLS[(gx.dr.fills || ['SNARE8'])[0]] || FILLS.SNARE8;
   out.sections.forEach((x, i) => {
     const u = units.secs[i]; if (!['VERSE', 'CHORUS', 'DROP', 'HEAD'].includes(u.role)) return;
