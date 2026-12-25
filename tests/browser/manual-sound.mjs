@@ -1,5 +1,5 @@
 // THE MANUAL'S EXAMPLES SOUND: Hear is pressed as a person presses it, in a browser that lets nothing sound before a press, and what
-// reaches the speakers is measured. A song, a rack, a kit, an effect, a recording, a modelled flute, chords and a list of notes; in a chapter and on the map. An example with nothing
+// reaches the speakers is measured. A song, a rack, a kit, an effect, a recording, a modelled flute, chords and a list of notes; in a chapter. An example with nothing
 // to hear says Run. Every one of them: tools/manual/heard.mjs finds which can be heard.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ try {
     await p.evaluate(n => S88Surface.visit('manual.' + n + '/in'), name); for (const c of can.slice(0, 2)) await press(p, name + ':' + c.i);
     const not = l.find(c => !heard[name].includes(c.key)); if (not) assert.equal(await p.locator('[data-cell="' + name + ':' + not.i + '"] button').first().textContent(), 'Run', name + ' ' + (not.i + 1) + ' has nothing to hear');
   }
-  await p.close(); const m = await open('#map/manual.first-song'); await press(m, 'first-song:1'); assert.deepEqual(errors, []);
+  await p.close(); assert.deepEqual(errors, []);
 } finally { await b.close(); }
 async function cells() { globalThis.window = globalThis; await import('../../ui/doc-cells.js'); return globalThis; }
 process.exit(0);

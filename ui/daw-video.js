@@ -144,12 +144,48 @@ function pictures(g) {
 }
 /** what a picture script shows, drawn once it is looked at: one moment of it, kept while the page is open */
 const drawn = new Map(), waiting = []; let going = false, drawing = false; // (one drawing at a time: a loop being made comes first)
-const watch = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { watch.unobserve(e.target); waiting.push(e.target); next(); } });
-function seen(item) { const img = h('img', { alt: '', style: { display: 'block', width: '100%', height: '52px', 'object-fit': 'cover', background: '#24272b' } }); img.item = item; if (drawn.has(item.id)) { img.src = drawn.get(item.id) || BLANK; return img; } img.src = BLANK; watch.observe(img); return img; }
+const watch = new IntersectionObserver(list => {
+  for (const { target, isIntersecting } of list) if (isIntersecting) {
+    watch.unobserve(target);
+    poster(target.item, target).then(url => { if (url) target.src = url; });
+  }
+});
+function seen(item) {
+  const img = h('img', { alt: '', style: {
+    display: 'block', width: '100%', height: '52px', 'object-fit': 'cover', background: '#24272b'
+  } });
+  img.item = item;
+  img.src = drawn.get(item.id) || BLANK;
+  if (!drawn.has(item.id)) watch.observe(img);
+  return img;
+}
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+// Atlas asks for a URL without mounting a thumbnail. Share the same queue
+// and give rendering a loop priority over both kinds of preview.
+function poster(item, img) {
+  return new Promise(resolve => {
+    waiting.push({ item, img, resolve });
+    next();
+  });
+}
 async function next() {
-  if (going || drawing) return; going = true;
-  try { for (let img; !drawing && (img = waiting.shift());) { if (!img.isConnected || drawn.has(img.item.id)) { if (drawn.get(img.item.id)) img.src = drawn.get(img.item.id); continue; } let url = ''; try { const c = await frame(await script(img.item), 20); url = c.toDataURL('image/jpeg', 0.8); } catch { /* (left dark) */ } drawn.set(img.item.id, url); if (url) img.src = url; } } finally { going = false; }
+  if (going || drawing) return;
+  going = true;
+  try {
+    while (!drawing && waiting.length) {
+      const { item, img, resolve } = waiting.shift();
+      if (img && !img.isConnected) { resolve(''); continue; }
+      if (!drawn.has(item.id)) {
+        let url = '';
+        try {
+          const c = await frame(await script(item), 20);
+          url = c.toDataURL('image/jpeg', 0.8);
+        } catch { /* Keep the name if the script cannot be drawn. */ }
+        drawn.set(item.id, url);
+      }
+      resolve(drawn.get(item.id));
+    }
+  } finally { going = false; }
 }
 /** a picture script run, as the song that draws it, and one step of it on a canvas */
 async function script(item) {
@@ -169,16 +205,16 @@ async function photo(g, url, name, turn) {
   g.say(ok ? msg('video-added-to-the-video-in-scene', { index: (now().i + 1) }) : msg('video-the-scene-is-full-take-something')); g.paint(); return ok;
 }
 /** a picture script drawn once round, four bars, and put in as a clip that goes round in time: a picture each sixteenth */
-async function loop(g, item, over) {
+async function loop(g, item, over, put) {
   if (drawing) return false; if (!await there(g)) { g.say(msg('video-the-video-did-not-load')); return false; } drawing = true;
   try {
     g.say(msg('video-drawing', { name: item.name })); const song = await script(item), sheet = h('canvas', { width: 1536, height: 864 }), c = sheet.getContext('2d'); c.imageSmoothingQuality = 'high';
     for (let k = 0; k < 64; k++) { const f = await frame(song, k), cut = Math.min(f.height, f.width * 9 / 16); c.drawImage(f, 0, (f.height - cut) / 2, f.width, cut, (k % 8) * 192, (k >> 3) * 108, 192, 108); if (k % 8 === 7) g.say(msg('video-drawing-progress', { name: item.name, done: Units.percent((k + 1) / 0.64) })); }
-    const clip = VE().makeObject('CLIP', 3, { name: String(item.name).slice(0, 28), tapePrint: sheet.toDataURL('image/jpeg', 0.82), clipLook: 'RAW', fit: 16 }), n = now(), ok = over ? run('film.thingSwap', { i: n.i, id: ref(n.i, over.id), thing: clip }) : run('film.put', { i: n.i, thing: clip });
+    const clip = VE().makeObject('CLIP', 3, { name: String(item.name).slice(0, 28), tapePrint: sheet.toDataURL('image/jpeg', 0.82), clipLook: 'RAW', fit: 16 }), n = now(), ok = over ? run('film.thingSwap', { i: n.i, id: ref(n.i, over.id), thing: clip }) : put ? put(n.i, clip) : run('film.put', { i: n.i, thing: clip });
     if (ok && !over) { const l = now().sc.objects; VA({ do: 'video_pick', scene: n.i, id: l[l.length - 1].id }); } g.say(ok ? msg('video-is-in-scene', { name: item.name, index: (n.i + 1) }) : msg('video-the-scene-is-full-take-something')); g.paint(); return ok;
   } catch (e) { g.say(msg('video-that-could-not-be-drawn', { error: String((e && e.message || e)) })); return false; } finally { drawing = false; next(); }
 }
 
 window.S88Daw.plug('video', g => (now() ? [scenes(g), place(g), layers(g), pictures(g)] : []));
-window.S88DawVideo = { photo, loop, run, ref, now };
+window.S88DawVideo = { photo, loop, run, ref, now, poster };
 })();

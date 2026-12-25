@@ -12,7 +12,10 @@ try {
   const to = await p.evaluate(() => { const a = [...document.querySelectorAll('.words.page a')].find(a => /^[\w-]+\.md$/.test(a.getAttribute('href')) && a.getAttribute('href') !== 'mixing.md'); a.click(); return a.getAttribute('href').slice(0, -3); });
   await p.waitForFunction(t => location.hash.includes('manual.' + t), to);
   // a word that no title or heading has
-  await up('#map'); await p.keyboard.press('/'); await p.keyboard.type('sidechain'); await p.waitForFunction(() => [...(window.S88Surface.page.g.found || [])].some(x => x.startsWith('manual.')));
+  await up('#map');
+  await p.locator('#library-map .map-tools button').filter({ hasText: 'Find' }).click();
+  await p.getByRole('searchbox', { name: 'Find on the map' }).fill('sidechain');
+  await p.locator('.map-results button').filter({ hasText: /Manual/ }).first().waitFor();
   await up(''); await p.locator('button', { hasText: 'Library' }).first().click(); await p.keyboard.type('sidechain'); await p.locator('.pl', { hasText: /Glossary/ }).first().waitFor();
   assert.deepEqual(errors, []); console.log('the manual\'s chapters: ok');
 } finally { await b.close(); }

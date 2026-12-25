@@ -1,4 +1,4 @@
-// Studio's library as an Atlas Source. Pass the ready S88Browse, S88SurfaceFolders,
+// Studio's library as an Atlas Source. Pass the ready S88Browse, S88LibraryFamilies,
 // patchOf(entry), l10n, song() and the indexes for songs, films, photos, docs
 // and the manual's book. Recreate on a change of lists or language. The live
 // song has its own watch/touch. No page, file system or command registry here.
@@ -252,10 +252,10 @@ function columns(parent, kids, pictures) {
     c.names.push(n.name);
     c.kind.push(pick(c.kinds, n.kind));
     c.color.push(pick(c.colors, color(n.id)));
-    c.size.push(n.doc && !n.anchor ? n.doc.heads.length : 1);
+    c.size.push(n.doc && !n.anchor ? n.doc.heads.length : 0);
     c.notes.push(n.note || '');
-    const picture = n.file || (pictures && n.entry);
-    c.more.push((n.children ? 1 : 0) | (n.doc || n.file || n.entry ? 2 : 0)
+    const picture = n.file || (pictures && n.entry && n.kind !== 'genre');
+    c.more.push((n.children ? 1 : 0) | (n.doc || n.file || n.entry || n.id === 'song' ? 2 : 0)
       | (picture ? 8 : 0));
   }
   add(parent, [0, 0, 1, 1], -1);
@@ -354,7 +354,10 @@ async function readNode(n, from, options) {
     return textPage(id, lines.slice(at, to), from, { of: chapter(doc), at, to });
   }
   const data = n.disk || entry?.item || entry?.src?.raw || entry?.src;
-  return textPage(id, [n.name, n.note], from, { data });
+  const url = options.picture?.(entry) || await options.poster?.(entry);
+  if (url) return { id, rev: revision(id), type: 'image', url, note: n.note };
+  const sheet = options.sheet && await options.sheet(n, data);
+  return textPage(id, [n.name, n.note], from, { data, sheet });
 }
 
 function create(options) {
@@ -362,7 +365,7 @@ function create(options) {
   const msg = l10n.t;
   const song = options.song && Song.create(options.song, { wide: 1.8 });
   const top = folder('lib', msg('app-title'), () => shelves(options, msg));
-  top.aspect = 1.8;
+  top.aspect = options.aspect || 1.8;
   const nodes = new Map([[top.id, top]]);
   const byEntry = new Map();
   let searchable;
@@ -453,6 +456,22 @@ function create(options) {
     return out;
   }
 
+  // The Finder and old links use catalog ids. Index only on demand,
+  // just as for a search. Folder ids from the old packing need no table.
+  function place(id) {
+    if (isSong(id) || id === 'lib' || id.startsWith('lib/')) return id;
+    if (id.startsWith('manual.')) return 'lib/manual/' + id.slice(7);
+    if (/^sounds\/[a-z]+$/.test(id)) return 'lib/sounds/@' + id.slice(7);
+    const shelf = id.split('.')[0];
+    if (children(top).some(n => n.id === 'lib/' + shelf)) {
+      const base = 'lib/' + shelf;
+      if (id === shelf) return base;
+      return children(find(base)).find(n => n.id === base + '/@' + id)?.id || base;
+    }
+    searchable ??= index(top);
+    return byEntry.get(id)?.id;
+  }
+
   async function search(q, limit = 20) {
     const words = q.trim().toLowerCase().split(/\s+/);
     if (!words[0] || limit <= 0) return [];
@@ -462,6 +481,9 @@ function create(options) {
       if (!n || hits.has(n.id)) return;
       const path = ancestors(n).map(a => a.name);
       hits.set(n.id, { id: n.id, name: n.name, kind: n.kind, path });
+    }
+    for (const n of children(top)) {
+      if (words.every(w => n.name.toLowerCase().includes(w))) add(n);
     }
     for (const e of browse.search(q)) add(byEntry.get(e.id));
     if (song) {
@@ -485,12 +507,13 @@ function create(options) {
   }
 
   return {
-    root: top.id, chunk, path, search, content, watch: song?.watch, touch: song?.touch,
+    root: top.id, chunk, path, place, search, content, watch: song?.watch, touch: song?.touch,
     commands(id, context) {
       return isSong(id) ? both(command('go.song')) : actions(find(id), context);
     },
     entry(id) { return find(id).entry; },
     picture(id, rev) {
+      if (isSong(id)) return '';
       const n = find(id);
       return n.file ? poster(n.file) : picture?.(n.entry, rev) || '';
     }

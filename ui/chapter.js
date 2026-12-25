@@ -76,7 +76,5 @@ async function search(q, index) {
   const S = await (engine || (engine = Promise.all([root.S88Rooms.need('doc-search.js'), fetch('docs/search.json').then(r => r.json())]).then(([, s]) => root.S88DocSearch.make(index, s)).catch(e => { engine = null; throw e; })));
   return S.find(q, { limit: 60 }).list.map(x => ({ name: index[x.at].name, title: x.title, head: x.head, at: x.id }));
 }
-/** each figure stands for a dozen lines */
-const lines = md => md.split('\n').reduce((a, l) => a + (/^!\[/.test(l) ? 12 : l.trim() ? Math.max(1, Math.ceil(l.length / 58)) + (/^#/.test(l) ? 1.4 : /^[\w[*`]/.test(l) ? 0.5 : 0.1) : 0), 3);
-root.S88Chapter = { ready, prose, inline, follow, show, search, lines };
+root.S88Chapter = { ready, prose, inline, follow, show, search, leads };
 })(typeof window !== 'undefined' ? window : globalThis);

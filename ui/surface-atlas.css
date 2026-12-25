@@ -1,0 +1,67 @@
+/* Search takes the same space. Keep the canvas sized so that clearing
+   the search leaves the eye exactly where it was. */
+#library-map {
+  position: fixed;
+  inset: var(--safe-t, 0px) 0 var(--safe-b, 0px);
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  background: #f4f3ee;
+  color: #171b1e;
+  font: 500 max(15px, 12.5px * var(--map-type, 1))/1.3 system-ui, sans-serif;
+}
+#library-map[data-ground=black] { background: black; color: white; color-scheme: dark }
+#library-map[data-ground=white] { background: white }
+#library-map [hidden] { display: none }
+#library-plane, .map-results { grid-area: 2 / 1 }
+#library-plane[inert] { visibility: hidden }
+#library-map > header, .map-search {
+  grid-area: 1 / 1;
+  max-height: 40dvh;
+  overflow: auto;
+  padding: 4px;
+  border-bottom: 1px solid currentColor;
+}
+.map-switch, .map-tools, .map-search, .map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.map-switch .pl-seg { display: flex; margin-inline-end: auto }
+.map-tools strong {
+  flex: 1 1 4ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#library-map :is(header, .map-search, .map-results, .map-actions) button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font: inherit;
+  min-width: 44px;
+  min-height: 44px;
+  height: auto;
+  padding: 4px 7px;
+  cursor: pointer;
+}
+#library-map header button[aria-pressed=true] { background: #214e99; color: white }
+#library-map :is(button, input):focus-visible { outline: 3px solid currentColor; outline-offset: -4px }
+.map-search input { font: inherit; min-width: 0; flex: 1; min-height: 44px }
+.map-results { overflow: auto; padding: 8px }
+.map-results button { display: block; width: 100%; text-align: start; margin-bottom: 6px }
+.map-results small { display: block; font-size: .93em }
+.map-preview { display: flex; flex-direction: column; height: 100% }
+.map-actions { padding-inline: 8px; max-height: 40%; overflow: auto }
+.map-content { position: relative; flex: 1; min-height: 0; overflow: auto }
+.map-content > :is(h2, p) { margin: .6em 12px }
+.map-content > img { width: 100%; height: auto !important; object-fit: contain !important }
+@media (min-width: 900px) {
+  #library-map > header { display: flex; flex-wrap: wrap; gap: 12px }
+  .map-tools { flex: 1 }
+}
+.map-content > .fxp { height: clamp(140px, 55%, 420px) }
+.map-content > .fxp u { display: none }
+/* The page already has view buttons. Tab goes straight into the outline. */
+#library-plane .atlas-access[data-view=map] > .access-bar { display: none }

@@ -41,6 +41,6 @@ Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
 
 - `node tools/os_packages.mjs --check`
 - `node tests/lib-modules.test.mjs`
-- `node tests/surface-folders.test.mjs`
+- `node tests/library-source.test.mjs`
 - `cmake -S . -B build/engine -G Ninja -DS88_PLUGINS=OFF && cmake --build build/engine --target s88_dsp_core s88_micro vse88 s88_engine s88micro s88test`
 - `ctest --test-dir build/engine -R '^(s88micro|s88test|vse88)$' --output-on-failure`

@@ -29,29 +29,27 @@ assert.equal(T.region.lock.zoom, 'both');
 assert.equal(T.clip.lock.zoom, 'x');
 assert.equal(T.mixing.lock.zoom, 'none');
 
-// Run both layouts. The helpers supply song data only. Constructing the map must not need a DOM.
+// Run the song layout. The helpers supply song data only. Constructing the map must not need a DOM.
 const patch = { name: 'Test', filter: 0, ops: [{ type: 'OSC' }] };
 const tracks = [{ mode: 0, patch, inserts: [{ type: 'TEST' }] }, { mode: 3, kit: [patch] }, { mode: 4 },
   ...['AUDIO', 'MIDI'].map(freeKind => ({ mode: 0, free: true, freeKind, freeClips: [{}], patch }))];
 const song = { tracks, sections: [{ bars: 4 }], progs: [{ id: 0, chords: [] }], fx: [{ type: 'OFF' }], mix: {} };
 const icon = () => ({ id: 'test' });
-const window = { S88: { song, MAX_INSERTS: 4, FILTERS: ['Low'], INSERT_TYPES: [] }, S88App: { maxTracks: () => 16 },
+const window = { S88L10n: { t: String }, S88: { song, MAX_INSERTS: 4, FILTERS: ['Low'], INSERT_TYPES: [] }, S88App: { maxTracks: () => 16 },
   S88Plain: {}, S88Controls: {}, S88Schema: {}, S88SynthIcons: { of: icon, ofPatch: icon, ofOp: icon } };
 const declared = new Set(), built = new Set();
-for (const file of ['lib/surface/layout', 'surface-folders', 'surface-land', 'surface-map']) {
-  const source = read('ui/' + file + '.js');
+{
+  const file = 'ui/surface-map.js', source = read(file);
   vm.runInNewContext(source, { window, globalThis: window }, { filename: file });
   // Catch literal kinds in conditional paths the sample song never takes as well.
-  if (['surface-map', 'surface-land'].includes(file))
-    for (const [, kind] of source.matchAll(/\bkind\s*:\s*['"]([^'"]+)['"]/g)) declared.add(kind);
+  for (const [, kind] of source.matchAll(/\bkind\s*:\s*['"]([^'"]+)['"]/g)) declared.add(kind);
 }
-for (const mapped of [false, true]) for (const tall of [false, true]) {
-  const g = { mapped, tall, G: { PF: { fields: { lfo: {} } }, FILT: [], COL: [] }, bars: () => 4,
+{
+  const g = { G: { PF: { fields: { lfo: {} } }, FILT: [], COL: [] }, bars: () => 4,
     X: { top: () => [{ id: 'tempo', h: 32 }] }, Z: { shapeOf: () => true }, moves: { lanes: () => [] },
     chordName: String, nice: String, color: () => '#111111', secName: String, secStart: () => 0, secBars: q => q.bars,
     sceneAt: () => ({ prog: 0 }), patAt: () => 0, padsOf: () => ['Pad'], clipSpans: () => [{ from: 0, to: 4 }],
-    browse: { shelves: [{ id: 'effects', name: 'Effects', families: [{ name: 'Space', items: [{ id: 'test', name: 'Test' }] }] }] },
-    book: { parts: [{ id: 'start', chapters: ['one'] }] }, chapter: () => ({ cols: 1, title: 'One' }) };
+  };
   for (const item of window.S88SurfaceMap(g).build().items) built.add(item.kind);
 }
 for (const kind of new Set([...declared, ...built])) assert.ok(Object.hasOwn(T, kind), 'Missing surface kind ' + kind);

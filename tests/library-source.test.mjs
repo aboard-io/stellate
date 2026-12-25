@@ -12,10 +12,10 @@ const H = need('./headless').boot();
 await H.ready;
 const l10n = need('../ui/lib/l10n');
 need('../ui/doc-search');
-need('../ui/surface-folders');
+need('../ui/library-families');
 need('../ui/sound-kinds');
 need('../ui/browse');
-const { S88C: graph, S88SurfaceFolders: folders, S88Library: library } = globalThis;
+const { S88C: graph, S88LibraryFamilies: folders, S88Library: library } = globalThis;
 
 // Browse loads its four catalog helpers through script tags. Do the same
 // requires here, then take even the stand-in document away before measuring.
@@ -289,3 +289,84 @@ console.log(`library: ${got.length} items, ${chunks.length} chunks, ${calls} com
 console.log(`first ${initial.toFixed(2)} ms, whole ${elapsed.toFixed(2)} ms`);
 if (globalThis.gc) console.log(`heap first +${firstHeap} B, retained after walk ${heap} B`);
 console.log(`JSON first ${Buffer.byteLength(JSON.stringify(first))}, largest ${largest}, total ${bytes} B`);
+
+const preview = need('../ui/library-preview.js');
+const sheet = need('../ui/lib/atlas/sheet.js');
+for (const data of json('genres').genres) {
+  const page = preview.genre({ name: data.name }, data, l10n.t);
+  assert.equal(sheet.wrong(page), '', data.name);
+  const beat = page.parts.find(p => p.name === l10n.t('notes-beat'));
+  assert.equal(beat.steps?.rows.length || 0, Object.keys(data.drums).length, data.name);
+  if (!beat.steps) assert.equal(beat.text, l10n.t('library-no-drums'));
+}
+const actions = [];
+const pair = src.commands('lib/genres/genre:house', { t: 2 });
+const page = {
+  keep: async () => { actions.push('keep'); },
+  active: () => true,
+  exec: (id, args, o) => actions.push([id, args, o])
+};
+await preview.perform(pair, false, page);
+assert.deepEqual(actions, ['keep', ['library.use', { id: 'genre:house', t: 2 }, { confirmed: true }]]);
+await preview.perform(pair, false, { ...page, active: () => false });
+await assert.rejects(preview.perform(pair, false, {
+  ...page, keep: async () => { throw Error('save failed'); }
+}), /save failed/);
+assert.deepEqual(actions.slice(2), ['keep']);
+assert.equal(src.place('genres'), 'lib/genres');
+assert.equal(src.place('studio:acid'), 'lib/studios/studio:acid');
+assert.equal(src.commands('lib/studios/studio:acid').press.args.address, '#studio:acid/in');
+assert.equal(src.place('sounds/keys'), 'lib/sounds/@keys');
+assert((await src.search('flute model', 40)).some(x => x.id === 'lib/sounds/patches:flute-model'));
+assert((await src.search('sidechain', 40)).some(x => x.id.startsWith('lib/manual/')));
+assert.equal(src.place('manual.first-song'), 'lib/manual/first-song');
+assert.equal(src.place('patches:flute-model'), 'lib/sounds/patches:flute-model');
+const tracks = [{ mode: 3 }, { mode: 0 }, { mode: 0 }];
+const flute = src.entry(src.place('patches:flute-model'));
+assert.equal(preview.target(flute, tracks, 2), 2);
+assert.equal(preview.target(flute, tracks, 0), 1);
+assert.equal(preview.target(flute, tracks.slice(0, 1), 0), -1);
+
+const model = need('../ui/lib/atlas/model.js');
+const commands = need('../ui/lib/atlas/commands.js');
+const math = need('../ui/lib/atlas/math.js');
+for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
+  const aspect = size.w < size.h ? .56 : 1.8;
+  const catalog = source.create({ ...options, aspect });
+  const m = model.create({
+    source: catalog, measure: t => t.length * .56, still: () => true,
+    commands: [preview.gesture(commands, math)],
+    traits: n => n.more & 2 || n.id.startsWith('song') ? { zoom: 'none' } : null
+  });
+  let time = 0;
+  const run = (id, args) => m.run(id, args, time);
+  async function paint() {
+    let list;
+    for (let i = 0; i < 12; i++) {
+      time += 20;
+      list = m.tick(time, size).list || list;
+      await new Promise(resolve => setImmediate(resolve));
+    }
+    return list;
+  }
+  run('type.size', { times: 1.2 });
+  const list = await paint();
+  for (const name of first.names.slice(1)) {
+    const label = list.find(x => x.op === 'text' && x.text === name);
+    assert(label?.size >= 14 && label.a > .9, name + ' at ' + size.w);
+  }
+  for (const id of ['lib/sounds/patches:flute-model', 'song']) {
+    run('eye.go', { id, share: .55, now: true });
+    await paint();
+    assert.equal(m.spot().id, id);
+    run('eye.zoom', { factor: 2.3, x: size.w / 2, y: size.h / 2 });
+    await paint();
+    run('lock.gesture', { factor: 2.3, ended: true });
+    await paint();
+    assert.equal(m.lock.id, id);
+    assert.equal(m.lock.state, 'locked');
+    run('back');
+    await paint();
+  }
+  m.close();
+}

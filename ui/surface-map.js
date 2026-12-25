@@ -1,6 +1,6 @@
 // WHAT IS ON THE SURFACE AND WHERE (ui/surface.js draws and moves; docs/SURFACE.md). The song's signal runs left to right, a row
-// a sound: its notes, its source, filter, shape, colour, effects, tone, level, then the shared effects and the master. On the map
-// (g.mapped) the controls of a sound are under its notes, and ui/surface-land.js adds all the rest there is. An item is {id, name, of, x, y, w, h, c, sig, pic, main, all, ...}: places are
+// a sound: its notes, its source, filter, shape, colour, effects, tone, level, then the shared effects and the master.
+// An item is { id, name, of, x, y, w, h, c, sig, pic, main, all, ... }. Places are in
 // the world's own units; pic draws small, main() its first controls, all() every setting it has, read from the song's schema, so
 // a setting added there is here too. Defines window.S88SurfaceMap: a function of the page's helpers (g).
 (function () {
@@ -12,7 +12,7 @@ const M = window.S88, O = window.S88Ops, A = window.S88App, P = window.S88Plain,
 const GREY = '#4d5358', INK = '#1c1e21', BAR = 90, CH = 300, LANE = 2.2, MOVE = 84, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), deep = (o, p) => p.reduce((x, k) => x == null ? x : x[k], o);
 
 window.S88SurfaceMap = g => {
-const land = window.S88SurfaceLand(g), S = () => M.song, { nice, color, tint, edit, act, K, U } = g, { pad, pick, one, BY, group, every, PF, OPF, MIXF, FXF, TF, FILT, COL, layer, tones } = g.G;
+const S = () => M.song, { nice, color, tint, edit, act, K, U } = g, { pad, pick, one, BY, group, every, PF, OPF, MIXF, FXF, TF, FILT, COL, layer, tones } = g.G;
 
 // ======================================================================= pictures, in a box 100 by 50
 const svg = (d, c, more = '') => h('span', { class: 'pic', html: `<svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${more}<path d="${d}" fill="none" stroke="${c}" stroke-width="1.800" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>` });
@@ -29,12 +29,12 @@ const fxSymbol = (type, c) => { const s = Icons.svg('fx:' + type, 60); return h(
 
 // ======================================================================= the items
 function build() {
-  const mapped = !!g.mapped, s = S(), items = [], bars = g.bars(), songW = bars * BAR, add = o => { items.push(o); return o; }, dist = [];
+  const s = S(), items = [], bars = g.bars(), songW = bars * BAR, add = o => { items.push(o); return o; }, dist = [];
   const slots = Math.max(1, ...s.tracks.map(t => Math.min(M.MAX_INSERTS, (t.inserts || []).filter(x => x && x.type !== 'OFF').length + 1)));
-  const X = {}; let x = mapped ? 0 : songW + 200; // (on the map a sound's controls are under its notes, here they are after them)
+  const X = {}; let x = songW + 200;
   for (const [k, w] of [['play', 230], ['source', 480], ['filter', 330], ['shape', 330], ['colour', 260], ['fx', slots * 290 - 30], ['tone', 330], ['strip', 230]]) { X[k] = { x, w }; x += w + 60; }
-  const rowY = []; let H = 0; s.tracks.forEach((_, t) => { rowY[t] = H; H += CH + 12 + MOVE + (mapped ? 16 + CH + 110 : 60); }); // (its notes, and under them what moves it)
-  const y = t => rowY[t], busX = (mapped ? Math.max(x + 2700, songW, tools()) : x) + (mapped ? 640 : 340), masX = busX + 620 + 340, hear = t => () => { if (!g.playing()) g.hearSoon(t); };
+  const rowY = []; let H = 0; s.tracks.forEach((_, t) => { rowY[t] = H; H += CH + 12 + MOVE + 60; }); // (its notes, and under them what moves it)
+  const y = t => rowY[t], busX = x + 340, masX = busX + 620 + 340, hear = t => () => { if (!g.playing()) g.hearSoon(t); };
   /** what a change of the song must match for an item to stay as it is drawn */
   const sig = (...paths) => () => paths.map(p => JSON.stringify(deep(S(), p))).join('|');
   // ---- over the song: its parts, and the rows that change all of it, the ones of the DAW page (ui/daw-rows.js)
@@ -46,7 +46,7 @@ function build() {
   const cy0 = -PART - 28 - overH - 340 - 30; let cx0 = 0; const met = new Set(); s.sections.forEach((q, k) => { const pr = (g.sceneAt(k) || {}).prog; if (met.has(pr) || !s.progs.length) return; met.add(pr); const p = s.progs.find(z => z.id === pr) || s.progs[0]; const cw = Math.max(620, 390 + p.chords.length * 122); add({ id: 'chords' + (k + 1), prog: pr, name: msg('surface-map-chords-of', { part: g.secName(k) }), about: '', of: msg('districts-song'), kind: 'drawer', k, c: '#3566bf', x: cx0, y: cy0, w: cw, h: 340, words: p.chords.map(g.chordName).join('  '), sig: () => JSON.stringify([S().progs, S().key, S().scale, S().sections.map(z => z.scene)]), fill: body => { U.k = k; g.D.lay(body, g.withPlugs(g.chords(), 'chords')); } }); cx0 += cw + 40; });
   add({ id: 'video', name: msg('surface-map-video'), of: msg('districts-song'), kind: 'drawer', c: '#1c1e21', x: cx0, y: cy0, w: 1010, h: 340, words: msg('surface-map-the-pictures-that-play-with-it'), symbol: 'video', sig: () => g.tick, fill: body => g.D.lay(body, g.withPlugs(g.X.videoMods(), 'video')) });
   s.tracks.forEach((tr, t) => {
-    const c = color(t), T = ['tracks', t], Q = T.concat('patch'), nm = nice(tr.name), row = y(t), top = mapped ? row + CH + 12 + MOVE + 16 : row, base = { c, t, of: nm, y: row, h: CH }, line = { ...base, y: top };
+    const c = color(t), T = ['tracks', t], Q = T.concat('patch'), nm = nice(tr.name), row = y(t), top = row, base = { c, t, of: nm, y: row, h: CH }, line = { ...base, y: top };
     const isFree = !!tr.free, isAudioLike = tr.mode === 4 || (isFree && tr.freeKind === 'AUDIO');
     if (isFree) {
       const FF = window.S88FreeForm, tb = tr.timeBase || 'SECONDS', secPerBar = Math.max(0.05, FF ? FF.beatsToSeconds(4, s) : 2);
@@ -58,7 +58,7 @@ function build() {
         add({ ...base, id: `t${t}.c${i}`, kind: 'clip', free: true, name: fc.name || (isAudioLike ? msg('map-audio') : 'MIDI'), x: x0, w: w0, i, sig: () => JSON.stringify((S().tracks[t].freeClips || [])[i] || {}), press: () => { U.t = t; U.tab = 'sound'; U.shut = false; g.paint(); } });
       });
     } else if (tr.mode === 4) { g.clipSpans(t).forEach((q, i) => add({ ...base, id: `t${t}.c${i}`, kind: 'clip', name: q.name, x: q.from * BAR + 3, w: Math.max(40, (q.to - q.from) * BAR - 6), i, sig: () => { const c = (S().tracks[t].clips || [])[i]; return c ? JSON.stringify(c) + window.S88DawClips.picture.state(c) : ''; }, press: () => { U.t = t; g.enter('room:recording'); } }));
-      if (!mapped) add({ ...base, id: `t${t}.rec`, name: msg('surface-map-record-and-edit'), kind: 'plus', x: X.source.x, w: X.source.w, sig: () => '', press: () => { U.t = t; g.enter('room:recording'); } }); }
+      add({ ...base, id: `t${t}.rec`, name: msg('surface-map-record-and-edit'), kind: 'plus', x: X.source.x, w: X.source.w, sig: () => '', press: () => { U.t = t; g.enter('room:recording'); } }); }
     else s.sections.forEach((q, k) => { const p = g.patAt(k, t); add({ ...base, id: `t${t}.p${k}`, kind: 'region', name: g.secName(k), x: g.secStart(k) * BAR + 3, w: g.secBars(q) * BAR - 6, k, p, sig: () => { const p1 = g.patAt(k, t); return p1 + '|' + JSON.stringify(p1 < 0 ? 0 : [S().tracks[t].patterns[p1].notes, S().tracks[t].mode, (S().tracks[t].kit || []).length]); } }); });
     if (!isAudioLike) { const Lf = PF.fields.lfo.item, lists = { shape: M.LFO_SHAPES, div: M.LFO_DIVS }, P0 = () => S().tracks[t].patch || {};
       add({ ...base, id: `t${t}.move`, name: msg('districts-movement'), about: g.moves.lanes(t).map(q => q.name).join(', '), kind: 'moves', x: 0, y: row + CH + 12, w: songW, h: MOVE, sig: () => g.tick,
@@ -79,14 +79,14 @@ function build() {
       add({ ...line, id: `t${t}.colour`, name: msg('districts-colour'), kind: 'card', x: X.colour.x, w: X.colour.w, sig: sig(...COL.map(k => Q.concat(k))), pic: () => bent(S().tracks[t].patch.drive, c), main: () => [[msg('map-drive'), 'drive', 127], [msg('map-grit'), 'grit', 127], [msg('map-age'), 'age', 127], [msg('map-width'), 'width', 100]].map(([a, k, max]) => K(a, Q.concat(k), { max, color: c, hear: hear(t) })), all: () => every(Q, PF, c, msg('map-colour'), { only: COL, lists: { rate: M.DAC_RATES } }) }); }
     const I = T.concat('inserts'), ins = (tr.inserts || []); let at = 0;
     ins.forEach((q, i) => { if (!q || q.type === 'OFF') return; add(effect({ ...line, id: `t${t}.fx${i}`, x: X.fx.x + at++ * 290, w: 260 }, I.concat(i), q, c, () => act('insert.remove', { t, slot: i }), { t, slot: i })); });
-    if (at < M.MAX_INSERTS) add({ ...line, id: `t${t}.add`, name: msg('districts-add-effect'), x: X.fx.x + at * 290, w: 260, sig: () => '', ...(mapped ? { kind: 'pick', groups: () => effectsFor(I) } : { kind: 'plus', press: el => menu(el, effectsFor(I).flatMap(([k, l]) => [{ head: k }, ...l]), { label: msg('surface-map-effects') }) }) });
+    if (at < M.MAX_INSERTS) add({ ...line, id: `t${t}.add`, name: msg('districts-add-effect'), x: X.fx.x + at * 290, w: 260, sig: () => '', kind: 'plus', press: el => menu(el, effectsFor(I).flatMap(([k, l]) => [{ head: k }, ...l]), { label: msg('surface-map-effects') }) });
     add({ ...line, id: `t${t}.tone`, name: msg('surface-map-tone'), kind: 'card', x: X.tone.x, w: X.tone.w, sig: sig(T.concat('eq')), pic: () => eqPic(S().tracks[t].eq, c), main: () => tones(T, c, ['low', 'mid', 'high']), all: () => [group(msg('surface-map-tone'), tones(T, c, ['low', 'lowF', 'mid', 'midF', 'midQ', 'mid2', 'mid2F', 'mid2Q', 'high', 'highF', 'cut', 'top']), BY.eq)] });
     add({ ...line, id: `t${t}.strip`, name: msg('surface-map-level'), kind: 'card', x: X.strip.x, w: X.strip.w, meter: () => M.meters[t], sig: sig(T.concat('level'), T.concat('pan'), T.concat('sends'), T.concat('mute'), T.concat('solo')), pic: () => h('span', { class: 'lvl', style: { '--c': c, '--v': tr.level + '%' } }, h('i'), h('em')),
       main: () => [K(msg('surface-map-level'), T.concat('level'), { color: c, def: 80, shape: 'fader', meter: true }), K(msg('surface-map-place'), T.concat('pan'), { min: -100, max: 100, mid: true, def: 0, color: c, format: g.panText }), ...onoff(T, tr)], all: () => [group(msg('surface-map-level'), [K(msg('surface-map-level'), T.concat('level'), { color: c, def: 80, shape: 'fader', meter: true }), K(msg('surface-map-place'), T.concat('pan'), { min: -100, max: 100, mid: true, def: 0, color: c, format: g.panText }), one(T.concat('width'), TF.fields.width, c), ...onoff(T, tr)]), ...(tr.mode < 3 ? every(Q, PF, c, msg('map-before-the-effects'), { only: ['level', 'gain', 'panMode'] }) : []), group(msg('surface-map-sends'), (s.fx || []).map((f, i) => K(f.type === 'OFF' ? msg('surface-map-send', { index: (i + 1) }) : msg('surface-map-to', { name: nice(f.type) }), T.concat('sends', i), { color: c })))] });
   });
   const NEW = [{ label: msg('surface-map-drums'), go: () => g.addTrack(3) }, { label: msg('surface-map-bass'), go: () => g.addTrack(1) }, { label: msg('surface-map-keys-strings-voices-synths'), go: () => g.addTrack(0) }, { label: msg('surface-map-recordings'), note: msg('surface-map-a-voice-an-instrument-a-file'), go: () => g.addTrack(4) }, { label: msg('surface-map-free-form-midi'), note: msg('surface-map-continuous-timeline-notes'), go: () => window.S88C.exec('track.addFree', { freeKind: 'MIDI', timeBase: 'SECONDS' }) }, { label: msg('surface-map-free-form-audio'), note: msg('surface-map-continuous-timeline-audio'), go: () => window.S88C.exec('track.addFree', { freeKind: 'AUDIO', timeBase: 'BEATS' }) }];
-  if (s.tracks.length < A.maxTracks()) add({ id: 'sound.add', name: msg('districts-add-sound'), of: msg('districts-song'), c: GREY, x: mapped ? 0 : X.source.x, y: H, w: X.source.w, h: mapped ? 200 : 90, sig: () => '', ...(mapped ? { kind: 'pick', groups: () => [[msg('districts-a-sound-of-your-choice'), NEW]] } : { kind: 'plus', press: el => menu(el, NEW, { label: msg('districts-add-sound') }) }) });
-  const deepest = mapped ? Math.min(H, 1500) : H, nFx = Math.max(3, (s.fx || []).length), fh = Math.max(CH / Math.max(1, nFx / 3), (deepest - 60 - (nFx - 1) * 60) / nFx), bw = 620;
+  if (s.tracks.length < A.maxTracks()) add({ id: 'sound.add', name: msg('districts-add-sound'), of: msg('districts-song'), c: GREY, x: X.source.x, y: H, w: X.source.w, h: 90, sig: () => '', kind: 'plus', press: el => menu(el, NEW, { label: msg('districts-add-sound') }) });
+  const deepest = H, nFx = Math.max(3, (s.fx || []).length), fh = Math.max(CH / Math.max(1, nFx / 3), (deepest - 60 - (nFx - 1) * 60) / nFx), bw = 620;
   (s.fx || []).forEach((f, i) => { const F = ['fx', i]; add({ id: 'bus' + i, name: f.type === 'OFF' ? msg('surface-map-empty') : nice(f.type), of: msg('districts-shared-effects'), kind: 'card', bus: i, c: GREY, x: busX, y: i * (fh + 60), w: bw, h: fh, sig: sig(F), pic: L => L === 1 || f.type === 'OFF' ? fxSymbol(f.type, GREY) : g.fxPic({ fx: i }, GREY), meter: () => (M.fxMeters || [])[i],
     main: () => [...g.sharedKnobs(i, { color: GREY }), K(msg('surface-map-level'), F.concat('ret'), { color: GREY })], all: () => [group(msg('surface-map-which-effect'), [pick(msg('surface-map-effect'), M.FX_TYPES, M.FX_TYPES.indexOf(f.type), j => { act('fx.type', { k: i, value: j }); })]), group(msg('surface-map-its-settings'), [...g.sharedKnobs(i, { color: GREY }), one(F.concat('ret'), FXF.fields.ret, GREY), one(F.concat('feed'), FXF.fields.feed, GREY)])] }); });
   const mh = Math.min(deepest - 60, 620), my = (deepest - 60 - mh) / 2, DEF = Sch.def ? Sch.def(MIXF) || {} : {}, mix = s.mix || DEF; let mx = masX;
@@ -99,7 +99,7 @@ function build() {
   const W = mx + 330;
   dist.push({ id: 'song', name: msg('districts-song'), x: 0, y: cy0, w: Math.max(songW, cx0 + 1010), h: H - 60 - cy0 }, { id: 'sound', name: msg('districts-sound'), x: X.play.x, y: 0, w: X.colour.x + X.colour.w - X.play.x, h: H - 60 }, { id: 'inserts', name: msg('districts-effects'), x: X.fx.x, y: 0, w: X.strip.x + X.strip.w - X.fx.x, h: H - 60 }, { id: 'shared', name: msg('districts-shared'), x: busX, y: 0, w: bw, h: H - 60 }, { id: 'master', name: msg('districts-master'), x: masX, y: 0, w: W - masX, h: H - 60 });
   const w = { items, dist, x0: 0, W, songEnd: W, H, OVER: PART + 28 + overH, foot: H, MOVE, top: cy0, low: 0, X, songW, BAR, rowY, CH, busX, bw, masX, my, mh, stages: [[msg('districts-notes'), 0, songW], [msg('districts-playing'), X.play.x, X.play.w], [msg('districts-source'), X.source.x, X.source.w], [msg('districts-filter'), X.filter.x, X.filter.w], [msg('districts-shape'), X.shape.x, X.shape.w], [msg('districts-colour'), X.colour.x, X.colour.w], [msg('districts-effects'), X.fx.x, X.fx.w], [msg('districts-tone'), X.tone.x, X.tone.w], [msg('districts-level'), X.strip.x, X.strip.w], [msg('districts-shared-effects'), busX, bw], [msg('districts-master'), masX, W - masX]] };
-  return mapped ? land(w) : w; // (and on the map, all the rest there is)
+  return w;
 }
 /** a modelled instrument as it stands in the room (ui/kit/model-pictures.js) */
 const modelPic = (op, p) => { const d = window.S88ModelPictures.draw(op, p, 360, 210, { bare: true, dry: !p.micPair }); return d ? h('span', { class: 'mpic', html: `<svg class="mp" viewBox="0 0 360 210" width="100%" height="100%">${d.replace(/tabindex="0" role="slider"/g, '')}</svg>` }) : null; };
@@ -110,8 +110,6 @@ function effect(o, path, q, c, remove, at) { const def = M.INSERT_TYPES.find(y =
 function padFx(t, pad, c) { const m = g.padEffect(t, pad); if (m.el) return group(msg('surface-map-its-effect'), [m.el]); const s = m.sections[0], set = (...l) => h('section', { class: 'pc-mod' }, l); return h('section', { class: 'pc-mods', role: 'group', 'aria-label': m.name }, h('h3', null, m.name), h('div', null, set(h('div', { class: 'padfx' }, s.body())), set(h('div', { class: 'kn' }, s.list, m.acts)))); }
 /** every effect that can be put after a sound, by its kind: [[kind, [{label, go}]]] */
 function effectsFor(I) { const put = (n, k) => g.addEffect(I[1], n, k), known = new Set(g.GOOD.flatMap(q => q[1])); return g.GOOD.map(([k, l]) => [k, l.filter(n => M.INSERT_TYPES.some(y => y.name === n)).map(n => ({ label: nice(n), go: () => put(n, k) }))]).concat([[msg('map-all-the-others'), M.INSERT_TYPES.filter(y => !known.has(y.name) && !['OFF', 'USER', 'CONVOLVER', 'VOCODER'].includes(y.name)).map(y => ({ label: nice(y.name), go: () => put(y.name) }))]]); }
-/** how far right the tools over the song reach on the map */
-const tools = () => 660 + 7 * ((g.tall ? 350 : 900) + 40) + 40 + 1500;
-return { build, pics: { modelPic, wavePic, fxSymbol }, shape: () => { const s = S(); return JSON.stringify([g.bars(), s.sections.map(x => [x.scene, x.bars, x.repeat]), s.scenes.map(x => [x.name, x.pats, x.prog]), s.tracks.map(t => [t.name, t.mode, (t.kit || []).map(p => p.name), t.patch && [t.patch.name, t.patch.filter, (t.patch.ops || []).map(o => o.type + o.wave), (t.patch.mod || []).filter(r => r.src).length], (t.inserts || []).map(x => x && x.type)]), (s.fx || []).map(f => f.type), !!s.mix, (s.automation || []).map(l => l.target), s.progs.map(p => [p.id, p.chords.length])]); } };
+return { build, wavePic, shape: () => { const s = S(); return JSON.stringify([g.bars(), s.sections.map(x => [x.scene, x.bars, x.repeat]), s.scenes.map(x => [x.name, x.pats, x.prog]), s.tracks.map(t => [t.name, t.mode, (t.kit || []).map(p => p.name), t.patch && [t.patch.name, t.patch.filter, (t.patch.ops || []).map(o => o.type + o.wave), (t.patch.mod || []).filter(r => r.src).length], (t.inserts || []).map(x => x && x.type)]), (s.fx || []).map(f => f.type), !!s.mix, (s.automation || []).map(l => l.target), s.progs.map(p => [p.id, p.chords.length])]); } };
 };
 })();
