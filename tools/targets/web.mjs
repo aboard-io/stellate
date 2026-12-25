@@ -87,7 +87,7 @@ export function build({ root: ROOT, out: OUT }) {
     const page = read(rel).toString('utf8'), stamped = page.replaceAll('@BUILD@', version).replace('data-build="dev"', 'data-build="' + version + '"');
     if (stamped !== page) fs.writeFileSync(path.join(OUT, rel), stamped);
   }
-  const assets = ['./', ...files.filter(f => !/^cards\/(gm|archive)\./.test(f))]; // (the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
+  const assets = ['./', ...files.filter(f => !/^cards\/(gm|archive)\.|^lib\/rapier\//.test(f))]; // (the Table's physics is fetched when the Table is opened; the sample cards, 9 and 4 MB, are fetched when they are put in, then kept; the small ones, the voice's and the players' models, install with the rest)
   const packs = offline(OUT, assets.filter(f => f !== './' && !/^(samples|tables)\.wav(\.bin)?$/.test(f))); // (the two sound ROMs: the worker keeps the copy the engine has just fetched)
   const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
     .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)

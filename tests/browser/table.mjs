@@ -36,6 +36,9 @@ try {
     await p.waitForFunction(() => S88TableHands.ready()); const before = (await state()).things.map(t => [t.x, t.y]); await p.evaluate(() => { const c = document.querySelector('.tb canvas'); c.focus(); S88Table.page.choose('g1'); }); for (let i = 0; i < 4; ++i) await p.keyboard.press('Shift+ArrowRight');
     const shoved = await state(); assert(shoved.things[1].x > 35 && shoved.things[2].x > 48, 'the fan pushed the box before it: ' + JSON.stringify(shoved.things.map(t => [t.kind, t.x, t.y])));
     assert(await p.evaluate(() => { const l = S88Tabletop.bodies(S88App.tabletop()); return l.every((a, i) => l.slice(i + 1).every(b => S88TableSolid.gap(a, b) > -0.05)); })); await undo(); assert.deepEqual((await state()).things.map(t => [t.x, t.y]), before, 'one undo'); await settled();
+    // ---- nothing is drawn while nothing moves, and what is changed is seen at once
+    await p.evaluate(() => S88C.exec('tabletop.set', { slot: 1, key: 'SPEED', value: 0 })); const at = () => p.evaluate(() => S88Table.page.room.state.at), rests = async () => { const a = await at(); await p.waitForTimeout(500); return await at() === a; };
+    let still = false; for (let i = 0; i < 40 && !still; ++i) still = await rests(); assert(still, 'it rests'); await p.evaluate(() => S88C.exec('tabletop.move', { slot: 1, x: 6, y: 4 })); assert(!await rests(), 'and wakes'); await undo(); await undo(); await settled();
     // ---- the keys
     await p.locator('.tb canvas').focus(); await p.keyboard.press('ArrowRight'); s = await state(); assert(s.things[1].x > was.x); await p.keyboard.press('PageUp'); assert(speed(await state()) > v0); await p.keyboard.press('Escape'); await p.keyboard.press('0');
     // ---- the list: all of it, with nothing to look at
