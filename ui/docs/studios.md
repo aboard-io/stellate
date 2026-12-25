@@ -453,6 +453,23 @@ To make a variation of a pattern:
 
 The ants stay in the scale of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
 
+## Controls
+
+[Controls](#lab:controls) is a panel of knobs, pads and steps for the track that you choose. It is how STELLATE 88 works on a small box with a few knobs, and you can try it here first.
+
+To turn a sound with eight knobs:
+
+1. Open **Controls** and choose a track under **Track**.
+   The knobs show the settings of the sound that matter most.
+2. Turn a knob.
+   The screen shows its name and its value. One turn is one step of undo.
+3. Press the arrow beside **Page** for the next eight.
+4. Press **Menu** to go further in, and **Back** to come out.
+
+The button beside **Menu** says the track, the place and the page. The steps add or remove notes of the pattern. The pads play notes, or do things such as **Add track**.
+
+Choose **4 knobs** or **1 knob** to see the same places on a smaller box. A script uses [the lab commands](ref/cmd-labs.md).
+
 ## Stellate 85
 
 [Stellate 85](#lab:stellate-85/in) is a small 8-bit studio on one blue screen. It has four tracks: a chip, FM, speech and drums. Every sound is eight digits from 0 to F, such as `14031873`, so a sound can be written on paper or typed in.

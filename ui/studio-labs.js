@@ -19,6 +19,9 @@ const APPS = [
   { id: 'graphical', get title() { return msg('studio-labs-graphical-sound'); }, cat: 'Play', col: 'violet', get about() { return msg('studio-labs-draw-a-score-play-a-bank'); } },
   { id: 'videotape', get title() { return msg('studio-labs-videotape-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-play-a-scene-through-two-heads'); } },
   { id: 'tape-table', get title() { return msg('studio-labs-tape-table'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-a-loop-of-tape-strung-over'); } },
+  { id: 'controls', cat: 'Play', col: 'blue',
+    get title() { return msg('controls-title'); },
+    get about() { return msg('controls-about'); } },
   { id: 'ant-farm', cat: 'LABS', col: 'violet',
     get title() { return msg('ants-title'); },
     get about() { return msg('ants-about'); } },
@@ -246,6 +249,7 @@ function stopAll() {
   if (root.S88ModelD) root.S88ModelD.stop();
   if (root.S88Synthbook) root.S88Synthbook.stop();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
+  root.S88ControlsPanel?.stop();
   runtime.solar.playing = false;
   runtime.gravity.playing = runtime.garden.playing = false;
 }
@@ -768,6 +772,7 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
     if (id !== 'ant-farm') root.S88AntFarm?.stop();
     if (id !== 'weather') root.S88Weather?.stop();
+    if (id !== 'controls') root.S88ControlsPanel?.stop();
     if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
     if (id !== 'post-office' && root.S88PostOffice) root.S88PostOffice.stop();
     if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
@@ -788,6 +793,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
   else if (id === 'ant-farm') root.S88AntFarm.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
+  else if (id === 'controls') root.S88ControlsPanel.mount(container);
   else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);
   else if (id === 'post-office') root.S88PostOffice.mount(container, host);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)

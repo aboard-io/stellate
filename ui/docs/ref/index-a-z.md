@@ -297,6 +297,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [contact](ref-articulations.md#contact), Articulations
 - [CONTINUE OUTSIDE A LOOP](../spl-errors.md#continue-outside-a-loop), Error messages
 - [Continuing a statement on the next line](../spl-lexical.md#continuing-a-statement-on-the-next-line), Lexical structure
+- [Controls](../studios.md#controls), Studios and rooms
 - [Controls](ref-controls.md)
 - [Controls and scales](../effects.md#controls-and-scales), The effect block
 - [Controls from a loop](../panels.md#controls-from-a-loop), Panels and controls
