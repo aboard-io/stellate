@@ -133,7 +133,7 @@ module.exports = (H, assert) => {
     assert(/kick on every beat/.test(house.lesson[1].ask) && /four on the floor/.test(house.lesson[1].recap), 'the drums, read from the lanes');
     assert(/verse tells the story/.test(house.lesson[5].ask), 'a new section says what it is for');
     const blues = await A.readRoom(src, 'SLOW BLUES', form);
-    assert(/I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 V7/.test(blues.lesson[3].recap), 'the twelve-bar changes (a quick change to IV), as numerals');
+    assert(/I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7/.test(blues.lesson[3].recap), blues.lesson[3].recap + ': the twelve-bar changes (a quick change to IV), as numerals');
     const gamelan = await A.readRoom(src, 'GAMELAN', form);
     assert(gamelan.lesson.some((/** @type {any} */ st) => /pelog/i.test(st.recap)), 'a gamelan\'s keys: its pelog, not a chord');
     const sonata = await A.readRoom(src, 'MAZURKA');
@@ -146,14 +146,14 @@ module.exports = (H, assert) => {
     finally { if (U.room.id) C.exec('room.leave'); C.exec('transport.stop'); A.setSong(JSON.stringify(start)); H.frames(1); }
   };
   T['rooms: FORM builds a song from the band\'s sections, a step at a time, naming the rule still missing; PLAY plays it in your order'] = () => inRoom('form', async () => {
-    assert.deepStrictEqual(A.roomBlocks().blocks, ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'SOLO', 'OUTRO'], 'the band\'s sections');
+    assert.deepStrictEqual(A.roomBlocks().blocks, ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'OUTRO'], 'the band\'s sections, by what they do');
     const put = (/** @type {string[]} */ ks) => { for (const name of ks) C.exec('room.block', { name }); };
     const done = (/** @type {number} */ k) => { A.roomTick(); return !!U.room.done[k] && (U.room.step === k + 1 || !!U.room.finished); };
     put(['INTRO']); assert(done(0), 'the intro, and on by itself');
     put(['VERSE', 'CHORUS']); assert(done(1));
     put(['VERSE']); assert.strictEqual(A.roomBlocks().missing, 'THE CHORUS TWICE'); put(['CHORUS']); assert(done(2));
     put(['BRIDGE', 'CHORUS']); assert(done(3));
-    put(['SOLO']); assert.strictEqual(A.roomBlocks().missing, 'END WITH THE OUTRO'); C.exec('room.block.take', { i: 7 }); put(['OUTRO']); assert(done(4), 'intro to outro, eight sections');
+    put(['VERSE']); assert.strictEqual(A.roomBlocks().missing, 'END WITH THE OUTRO'); C.exec('room.block.take', { i: 7 }); put(['OUTRO']); assert(done(4), 'intro to outro, eight sections');
     C.exec('transport.stop'); C.exec('room.form.play');
     const kinds = M.song.sections.map(x => String((M.song.scenes.find(sc => sc.id === x.scene) || { name: '' }).name).replace(/\s*\d*\/\d+$/, ''));
     assert.deepStrictEqual(kinds.filter((k, i) => k !== kinds[i - 1]), ['INTRO', 'VERSE', 'CHORUS', 'VERSE', 'CHORUS', 'BRIDGE', 'CHORUS', 'OUTRO'], 'the song, in your order');

@@ -386,19 +386,24 @@ push(presets, patch({
   },
 }))
 
-# The whole orchestra on one short note, struck once and played back by the key, as a record is (docs/WILD.md, TUTTI).
-# It is ours: tools/wild/tutti.mjs has our own models play it. Nothing is a recording of anybody.
+# A whole orchestra on one stroke, scored from contrabassoon to piccolo and played back by the key, as the first samplers did it
+# (docs/WILD.md, TUTTI). It is ours: tools/wild/tutti.mjs has our own models play it. Nothing is a recording of anybody.
+def stroke(knobs)
+  let op = fill({type: "WILD", wave: 21, level: 100, pos: 127, cons: 100}, knobs)
+  return {
+    filter: 0, slop: 0, width: 100, ops: [op, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    mod: [{src: 7, dst: "OP A TABLE Y", amt: 40}, {src: 7, dst: "OP A TABLE Z", amt: 40}],
+  }
+end
 push(presets, patch({
-  name: "Orchestra hit, model", cat: "Texture", group: "Hits and sweeps", tags: ["hit", "wide"], home: 60,
-  about: "An orchestra struck all at once, made of our own instruments. The key is its speed, as on the first samplers.",
-  patch: {
-    filter: 0, slop: 0, width: 100,
-    ops: [
-      {type: "WILD", wave: 21, level: 100, vel: 60, pos: 104, posY: 64, posZ: 22, cons: 20, dens: 50, damp: 78, breath: 50, env: {a: 0, d: 200, s: 100, r: 240}},
-      {type: "OFF"}, {type: "OFF"}, {type: "OFF"},
-    ],
-    mod: [{src: 7, dst: "OP A TABLE Y", amt: 40}, {src: 7, dst: "OP A TABLE Z", amt: 50}],
-  },
+  name: "Orchestra hit, model", cat: "Texture", group: "Hits and sweeps", tags: ["hit"], home: 60,
+  about: "A great orchestra strikes a minor chord, on an old record in an old sampler. Low keys are long and dark.",
+  patch: stroke({vel: 55, posY: 70, posZ: 76, dens: 62, damp: 44, snap: 90, breath: 56, env: {a: 0, d: 200, s: 100, r: 160}}),
+}))
+push(presets, patch({
+  name: "Hall stab, model", cat: "Texture", group: "Hits and sweeps", tags: ["hit", "wide"], home: 60,
+  about: "The same stroke before any sampler had it: clean, wide, and the hall rings after it.",
+  patch: stroke({vel: 60, posY: 64, posZ: 0, dens: 60, damp: 100, snap: 0, breath: 56, env: {a: 0, d: 200, s: 100, r: 400}}),
 }))
 
 push(presets, patch({

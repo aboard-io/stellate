@@ -504,7 +504,7 @@ The other eleven have no pitched recordings here, so they rest on published phys
 
 | # | Program | Before | Now | Model | Network | CPU | Trim |
 |---|---|---|---|---|---|---|---|
-| 55 | Orchestra hit | network | `Orchestra hit, model` | | | 0.6% | 4.4 |
+| 55 | Orchestra hit | network | `Orchestra hit, model` | | | 0.6% | 10.0 |
 | 113 | Agogo | network | `Agogo, model` | 37.5 | 53.9 (50.7 an octave down) | 0.7% | 8.5 |
 | 114 | Steel drums | network | `Steel pan, model` | 22.4 hard, 29.0 middling, 56.6 soft | 39.1, 36.2, 62.4 | 0.6% | 6.8 |
 | 115 | Woodblock | network | `Woodblock, model` | 45.5 | 59.9 (45.1 an octave down) | 0.6% | 17.9 |
@@ -513,7 +513,7 @@ The other eleven have no pitched recordings here, so they rest on published phys
 | 119 | Reverse cymbal | network | `Reverse cymbal, model` | | | 1.3 to 2.3% | 10.2 |
 | 120 | Fret noise | network | `Fret noise, model` | | | 0.8% | 3.4 |
 | 121 | Breath noise | network | `Breath noise, model` | | | 0.7% | 3.0 |
-| 122 | Seashore | network | `Seashore, model` | | | 0.8% | 5.3 |
+| 122 | Seashore | network | `Seashore, model` | | | 0.8% | 5.8 |
 | 123 | Bird tweet | network | `Bird tweet, model` | | | 0.8% | 10.4 |
 | 124 | Telephone | network | `Telephone, model` | | | 0.7% | 1.2 |
 | 125 | Helicopter | network | `Helicopter, model` | | | 0.8% | 11.0 |
@@ -522,15 +522,10 @@ The other eleven have no pitched recordings here, so they rest on published phys
 
 What each is, and what a listener knows it by:
 
-- **Orchestra hit.** Remade after the owner called the first one anemic. That was four players on one note: little under it (60 to 250 Hz
-  was 16 dB weaker than now once the drum's blow was over), and 20 dB down in 0.32 s. Now 52 of our own instruments and sections play it once,
-  in five octaves, and the engine plays that back by key (docs/WILD.md, "The orchestra hit").
-- **Agogo.** A folded iron cone: a few partials that do not line up, one of them ringing on. Fitted (`tools/pluck/fitted/agogo.json`).
-- **Steel pan.** A dented steel dish whose octave and twelfth swell in after the strike (docs/STRUCK.md).
-- **Woodblock.** The kit's block, tuned, sounding two octaves over the key.
-- **Taiko.** A nagado-daiko worked out from its hides, its barrel and its air: no recording. The two hides move together and against
-  each other (Suzuki and Hwang 2008), so the low note beats. The wheel moves the stick out to the wooden rim.
-- **Melodic tom.** A fitted tom on the key, whose note falls as the skin settles.
+- **Orchestra hit.** Remade twice. The first was four players on one note, and the owner called it anemic. The second was a tidy chord of octaves and a fifth
+  in a small hall, and he wanted it to hit a lot harder, as the famous sampled one did. Now a whole orchestra strikes a scored minor chord as hard as it can,
+  and an old record and an old sampler flatten it (docs/WILD.md, "The orchestra hit"). It stands 5 to 8 dB over its neighbours on purpose:
+  the test's `OVER` allows this one program 8 dB.
 - **Applause.** Remade too. The crowd behind the first twenty people was filtered noise, and it hid them: its unevenness was that of plain
   hiss (kurtosis 3.2). Now all of it is claps, each with a place (docs/WILD.md, "Things that happen").
 - **The effects** are eight models of the WILD kind and the syrinx (docs/WILD.md, "Things that happen").
@@ -544,5 +539,5 @@ an earlier table's 43.1 against 38.9 was measured on other strokes.
 **Weak.** The pan's softest notes, one of five of which scored 126. The woodblock, level with the network when that is played an octave down;
 some of its strokes were in its skin's own fit, so 45.5 is not wholly held out. The agogo's recordings are nearly all loud, so its soft notes
 are set by hand, as are the taiko's. Nothing over 8 kHz in the applause could be compared,
-because the audiences held are from old film. The orchestra hit's chord is octaves and a fifth, which fits any harmony; the famous ones were
-fuller chords, and CHORD has them.
+because the audiences held are from old film. The orchestra hit's minor chord will clash
+in a major song played straight from a MIDI file; CHORD has plainer ones.

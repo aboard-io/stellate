@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9037,
+ "count": 9038,
  "strings": [
   {
    "id": "001698d357",
@@ -11256,13 +11256,6 @@
    "text": "Eight rows and home. Ringers call it a plain hunt.",
    "at": [
     "studios/chance-bells:13 counting(recap)"
-   ]
-  },
-  {
-   "id": "2cd38abbe8",
-   "text": "An orchestra struck all at once, made of our own instruments. The key is its speed, as on the first samplers.",
-   "at": [
-    "presets/texture:393 map:about"
    ]
   },
   {
@@ -25436,7 +25429,7 @@
    "id": "62a97b51e7",
    "text": "A digital table read too fast: a chirp, then echoes.",
    "at": [
-    "presets/texture:406 map:about"
+    "presets/texture:411 map:about"
    ]
   },
   {
@@ -39221,6 +39214,13 @@
     "loss/tape:88 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "95e9f812ce",
+   "text": "The same stroke before any sampler had it: clean, wide, and the hall rings after it.",
+   "at": [
+    "presets/texture:405 map:about"
+   ]
   },
   {
    "id": "9601986603",
@@ -63336,6 +63336,13 @@
    "text": "Wider ×2",
    "at": [
     "libraries/transform-lanes:69 map:title"
+   ]
+  },
+  {
+   "id": "f1cea91878",
+   "text": "A great orchestra strikes a minor chord, on an old record in an old sampler. Low keys are long and dark.",
+   "at": [
+    "presets/texture:400 map:about"
    ]
   },
   {

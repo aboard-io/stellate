@@ -125,6 +125,22 @@ const putChord = async d => {
 let base = /** @type {any} */ (null), order = /** @type {string[]} */ ([]), playingAt = -1;
 const groupOf = (/** @type {unknown} */ n) => String(n || '').replace(/\/\d+$/, '').trim();
 const kindOf = (/** @type {unknown} */ n) => groupOf(n).replace(/\s+\d+$/, '') || 'SECTION';
+/** a genre may name its sections after its own story: here each goes by what it does, as the lesson says it */
+const byRole = (/** @type {any} */ song) => {
+  const form = song.band.form, named = new Map(), count = /** @type {Record<string, number>} */ ({});
+  let bar = 0;
+  for (const x of song.sections) {
+    const sc = song.scenes.find((/** @type {any} */ q) => q.id === x.scene);
+    const at = form.find((/** @type {any} */ f) => bar >= f.start && bar < f.start + f.bars);
+    bar += x.bars;
+    if (!sc || !at || named.has(sc.id)) continue;
+    const [name, part] = String(sc.name).split(/(?=\/\d+$)/), key = at.role + '|' + name;
+    if (![...named.values()].includes(key)) count[at.role] = (count[at.role] || 0) + 1;
+    named.set(sc.id, key);
+    sc.name = at.role + (count[at.role] > 1 ? ' ' + count[at.role] : '') + (part || '');
+  }
+  return song;
+};
 /** the blocks: each kind of section the band's song has, in its first order */
 const blocks = () => { const out = /** @type {string[]} */ ([]); for (const sc of (base ? base.scenes : [])) { const k = kindOf(sc.name); if (!out.includes(k)) out.push(k); } return out; };
 /** the band's song in your order: each block the scenes of its kind's first group, with their bars */
@@ -152,7 +168,7 @@ const ruleMet = (/** @type {any} */ r, /** @type {string[]} */ o) => {
   return true;
 };
 A.roomKinds.form = {
-  async open(room) { base = await A.bandMake(String(room.sound || 'GIRL GROUP'), 1); order = []; A.setSong(JSON.stringify(base), null, { label: 'THE FORM' }); },
+  async open(room) { base = byRole(await A.bandMake(String(room.sound || 'RETRO-SOUL'), 1)); order = []; A.setSong(JSON.stringify(base), null, { label: 'THE FORM' }); },
   met(c) { return c.form ? /** @type {any[]} */ (c.form).every(r => ruleMet(r, order)) : undefined; },
   score(c) { return !c.form ? undefined : c.form.length > 1 ? A.roomCount(/** @type {any[]} */ (c.form).filter(r => ruleMet(r, order)).length, c.form.length, 'RULES KEPT') : null; }, // (one rule: STILL TO DO says it)
   loop() { if (order.length && !A.playing()) playForm(); }, // (your song, in your order, round)

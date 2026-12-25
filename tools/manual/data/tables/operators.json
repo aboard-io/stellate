@@ -593,7 +593,16 @@
     "SIZE (BODY)": "Sets the size of the body.",
     "STUFF (BODY)": "Sets what the body is made of, from rubber to glass.",
     "RING (BODY)": "Sets how long the body rings.",
-    "MELT (BODY)": "Sets how fast the body changes its shape while it rings."
+    "MELT (BODY)": "Sets how fast the body changes its shape while it rings.",
+    "WHOOPS (CLAPS)": "Sets how often someone in the crowd calls out.",
+    "FORCE (TUTTI)": "Sets how the chord lands, from played together to thrown. Turned up, the brass and the drums come forward and the sound opens.",
+    "SEATS (TUTTI)": "Sets who plays. At the bottom, strings and winds alone. In the middle, everybody. At the top, brass alone.",
+    "CHORD (TUTTI)": "Chooses the chord: octaves, a fifth, major, minor, a fourth, diminished, two fourths, or the great minor stroke.",
+    "WEIGHT (TUTTI)": "Sets how much basses, tuba, kettledrums and big drum stand under the chord.",
+    "LENGTH (TUTTI)": "Sets the length, from a stab to the whole hall. Low keys are longer.",
+    "AIR (TUTTI)": "Sets how much cymbal is over the chord.",
+    "GRIT (TUTTI)": "Sets how coarse the sampler's steps are, and how slow it runs.",
+    "AGE (TUTTI)": "Goes from a clean hall to an old record in an old sampler, which is flat, loud and nearly in one ear."
    },
    "see": [
     "lib-birdsong",

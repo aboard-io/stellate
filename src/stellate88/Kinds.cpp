@@ -417,11 +417,12 @@ const Field WILD_FIELDS[] = {
     { "breath", "WASH", "The hiss of the bronze against its notes", 0x100000 },
     { "pos", "FORCE", "Together, or thrown: the brass and drums come forward and it opens", 0x200000 },
     { "posY", "SEATS", "Strings and winds alone, everybody, brass alone", 0x200000 },
-    { "posZ", "GRIT", "The converter: twelve bits down to five, and slower", 0x200000 },
-    { "cons", "CHORD", "Octaves, a fifth, major, minor, a fourth, diminished, two fourths", 0x200000 },
+    { "posZ", "GRIT", "The converter: coarser steps, and slower", 0x200000 },
+    { "cons", "CHORD", "Octaves, a fifth, major, minor, a fourth, diminished, two fourths, and the great minor stroke", 0x200000 },
     { "dens", "WEIGHT", "Basses, tuba, kettledrums and the big drum under it", 0x200000 },
-    { "damp", "LENGTH", "A stab to the whole hall. High keys are shorter", 0x200000 },
+    { "damp", "LENGTH", "A stab to the whole hall. Low keys are longer", 0x200000 },
     { "breath", "AIR", "The cymbal over it", 0x200000 },
+    { "snap", "AGE", "A clean hall, to an old record in an old sampler: one ear, flat and loud", 0x200000 },
 };
 
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }

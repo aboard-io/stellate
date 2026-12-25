@@ -8,7 +8,7 @@ use "room"
 let room = {
   title: "FORM",
   surface: "form",
-  sound: "GIRL GROUP",
+  sound: "RETRO-SOUL",
   lesson: [
     formstep("Start", "A song starts by setting the scene. Tap INTRO.", ["INTRO"], [starts("INTRO")],
       "The intro tells you where you are: the tempo, the sound, the key. Then the song can begin."),
