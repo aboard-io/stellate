@@ -6,7 +6,7 @@
  },
  "commands": {
   "fourth.use": {
-   "about": "Puts in one of the three starts, with its pins and settings. The volume stays.",
+   "about": "Puts in one of the three starts, with its pins and settings. If you had turned the volume down, the new one is down as far.",
    "args": {
     "value": "`tune`, `beat` or `three`."
    },

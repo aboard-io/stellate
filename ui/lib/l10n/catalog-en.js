@@ -9087,6 +9087,7 @@ fourth-do-print-tip = Write what it plays as notes on new tracks, as late and as
 fourth-why-no-start = There is no start called { $name }
 fourth-why-wheel = The wheels are 1 and 2
 fourth-why-full = A wheel holds { $most } pins
+fourth-why-number = A place, a tongue and a height are numbers.
 fourth-why-no-pin = There is no such pin
 fourth-why-bare = There are no pins in it
 fourth-why-track = That track does not have it as its instrument

@@ -1124,7 +1124,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             uint64_t best = 0;
             for (int i = 0; i < numVoices; ++i) {
                 const Voice& v = voices[size_t(t * numVoices + i)];
-                if (v.on && v.held && v.fadeStep <= 0) tctx.held = true;
+                if (v.on && v.held && v.fadeStep <= 0) { tctx.held = true; if (tctx.lowest < 0 || v.note < tctx.lowest) tctx.lowest = v.note; }
                 if (v.age > best) {
                     best = v.age;
                     tctx.note = v.note;

@@ -31,7 +31,7 @@ if (F) {
   const cards = (/** @type {any} */ s) => Object.entries(F.SET).map(([key, x]) => ({ key, name: x.name, unit: '', min: x.lo, max: x.hi, step: x.step, def: x.def, value: get(s, x.path.join('.')) }));
   H.define({ id: 'fourth', get title() { return root.S88L10n.t('fourth-title'); }, get about() { return root.S88L10n.t('fourth-about'); }, face: 'fourth', parts: 1, notes: 'OWN',
     fresh: () => F.start('tune'), presets: () => F.START.map((/** @type {any} */ p) => ({ name: p.name, state: F.start(p.id) })),
-    params: (/** @type {any} */ state) => cards(F.read(state)), set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { Object.assign(s, F.read(s)); const x = F.SET[key]; if (x) put(s, x.path.join('.'), x.int ? Math.round(v) : v); },
+    params: (/** @type {any} */ state) => cards(F.read(state)), set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { Object.assign(s, F.read(s)); const x = F.SET[key], is = x && root.S88LabStore.kept(x, v); if (is !== undefined) put(s, x.path.join('.'), is); },
     slots: [],
     build: (/** @type {any} */ state, /** @type {any} */ o) => {
       const tr = F.track(F.read(state)); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));

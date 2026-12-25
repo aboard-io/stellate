@@ -10,7 +10,7 @@ const st = (/** @type {number | undefined} */ t = undefined) => Store.state('fou
 const words = (/** @type {string} */ id) => ({ label: () => msg('fourth-do-' + id), tip: () => msg('fourth-do-' + id + '-tip') });
 const some = (/** @type {Rnd} */ r, /** @type {(q: number, p: any, w: any) => any} */ f) => { const q = st().wheels[0].pins.length ? 0 : 1, w = st().wheels[q], p = w.pins[n(r, w.pins.length)]; return p ? f(q + 1, p, w) : null; };
 
-/** what the wheels do between two sixteenths of the song: [{ at, meant, how, wheel, pin (its id), lane, kind }], kind 2 a pluck, 3 a miss, 4 a blow
+/** what the wheels do between two sixteenths of the song: [{ at, meant, how, wheel, pin (its id), lane, kind }], kind 2 a pluck, 3 a miss, 4 a blow, 5 its rattle
  * @param {any} s @param {number} from @param {number} to */
 const happens = (s, from, to) => Promise.resolve(M.call('fourthHits', F.spec(s), from, to)).then((/** @type {any} */ l) => {
   const out = []; for (let i = 0; i + 6 < (l?.length || 0); i += 7) if (l[i + 6] >= 2) out.push({ at: l[i], meant: l[i + 1], how: l[i + 2], wheel: l[i + 3] + 1, pin: (s.wheels[l[i + 3]].pins[l[i + 4]] || {}).id, lane: l[i + 5], kind: l[i + 6] }); return out; });
@@ -38,7 +38,7 @@ A.labCommands('fourth', { track: true, what: msg('fourth-the') }, [
         if (M.song !== song) throw new Error(msg('fourth-why-changed'));
         /** @type {any[][]} */ const lists = [[], []];
         for (const e of all) {
-          if (e.kind === 3 || e.meant < -1e-6) continue; const q = Math.floor(Math.max(0, e.at) + 0.5), drum = e.kind === 4; if (q >= len || (drum && e.how < 60)) continue; // (a rattle after the blow is left out)
+          if (e.kind === 3 || e.kind === 5 || e.meant < -1e-6) continue; const q = Math.floor(Math.max(0, e.at) + 0.5), drum = e.kind === 4; if (q >= len) continue;
           lists[drum ? 1 : 0].push(M.note({ s: q, o: Math.max(-50, Math.min(50, Math.round((e.at - q) * 100))), n: drum ? 36 : s.low + e.lane, l: drum ? 1 : 2, v: Math.round(Math.max(1, Math.min(127, drum ? 18 + e.how / 4 : 20 + 360 * e.how))) }));
         }
         if (!lists.some(l => l.length)) throw new Error(msg('fourth-why-silent'));

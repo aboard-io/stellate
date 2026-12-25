@@ -18,6 +18,12 @@ module.exports = (H, assert) => {
       C.exec('fourth.set', { control: 'comb.held', value: 1 }); assert.equal(now().comb.held, 1);
       for (const s of [null, 7, { wheels: [null, { teeth: 1e9, pins: [null, 4, { id: 2, turn: 'x', high: -3 }, { id: 2, turn: -0.25, drum: 1 }] }], comb: 'x', low: NaN }]) { const q = F.read(s); assert.deepEqual(F.read(q), q); assert.equal(new Set(q.wheels[1].pins.map(p => p.id)).size, q.wheels[1].pins.length); }
     },
+    'fourth: a place that is no number is refused, on the lab and on a track'() {
+      run('use', { value: 'tune' }); const was = JSON.stringify(now()), p = now().wheels[0].pins[0].id;
+      for (const at of [NaN, Infinity, -Infinity]) { assert(!C.can('fourth.pin', { wheel: 1, at }), 'pin ' + at); assert(!C.can('fourth.move', { wheel: 1, pin: p, at }), 'move ' + at); }
+      for (const more of [{ high: NaN }, { tongue: Infinity }]) assert(!C.can('fourth.move', { wheel: 1, pin: p, ...more }), JSON.stringify(more)); assert.equal(JSON.stringify(now()), was);
+      const H = window.S88Hosts.get ? window.S88Hosts.get('fourth') : window.S88Hosts.HOSTS.fourth, s = F.start('tune'); for (const [k, v] of [['comb.gap', 9], ['drive.fly', -5], ['low', 1e9], ['felt', NaN]]) H.set(s, k, v); assert.deepEqual([s.comb.gap, s.drive.fly, s.low, s.felt], [0.3, 0, 84, 0]);
+    },
     'fourth: what a page did to its copy is done by the commands, in one step'() {
       run('use', { value: 'tune' }); const page = Store.page('fourth', { moved() {} }), was = JSON.stringify(now()), s = page.now();
       s.wheels[0].pins[3].turn = 0.4; s.wheels[0].pins[3].high = 0.3; s.drive.fly = 12; s.wheels[1].pins.splice(1, 1);
@@ -32,9 +38,9 @@ module.exports = (H, assert) => {
     async 'fourth: written as notes, as late and as loud as it plays, the hammer on a track of its own'() {
       run('use', { value: 'beat' }); const n = M.song.tracks.length, call = M.call, asked = [];
       // [at, meant, how, wheel, pin, lane, kind]: a pluck, a miss, a pluck a little late, a blow, its rattle, and one after the end
-      M.call = async (...a) => { asked.push(a); return [0.02, 0, 0.2, 1, 0, 4, 2, 0.02, 0, 0.01, 1, 1, 12, 3, 3.21, 3, 0.1, 1, 2, 3, 2, 4.05, 4, 400, 0, 2, 25, 4, 4.1, 4, 50, 0, 2, 25, 4, 15.9, 16, 0.2, 1, 0, 4, 2]; };
+      M.call = async (...a) => { asked.push(a); return [0.02, 0, 0.2, 1, 0, 4, 2, 0.02, 0, 0.01, 1, 1, 12, 3, 3.21, 3, 0.1, 1, 2, 3, 2, 4.05, 4, 400, 0, 2, 25, 4, 4.1, 4, 120, 0, 2, 25, 5, 8.05, 8, 40, 0, 2, 25, 4, 15.9, 16, 0.2, 1, 0, 4, 2]; };
       try { await run('print'); } finally { M.call = call; }
-      assert.equal(asked[0][0], 'fourthHits'); assert.deepEqual(M.song.tracks[n].patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[0, 2, 52], [3, 21, 51]]); assert.equal(M.song.tracks[n + 1].mode, 3); assert.deepEqual(M.song.tracks[n + 1].patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[4, 5, 36]]);
+      assert.equal(asked[0][0], 'fourthHits'); assert.deepEqual(M.song.tracks[n].patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[0, 2, 52], [3, 21, 51]]); assert.equal(M.song.tracks[n + 1].mode, 3); assert.deepEqual(M.song.tracks[n + 1].patterns[0].notes.map(q => [q.s, q.o || 0, q.n]), [[4, 5, 36], [8, 5, 36]]);
       assert.deepEqual(Schema.validate(M.song), []); doc.undo(); assert.equal(M.song.tracks.length, n, 'one step');
     },
     async 'fourth: a script builds it'() {

@@ -15,6 +15,7 @@ const clamp = (/** @type {any} */ v, /** @type {number} */ lo, /** @type {number
 const round = (/** @type {number} */ v, k = 1e7) => Math.round(v * k) / k, turned = (/** @type {number} */ v) => ((v % 1) + 1) % 1;
 
 // ---------------------------------------------------------------- three starts
+// (their volumes are set so that one is as loud as another: tests/fourth-hand.test.mjs)
 // a pin: [the sixteenth it speaks on, a tongue from the lowest or 'd' for the hammer, how high in mm]
 const pins = (/** @type {number} */ teeth, /** @type {any[][]} */ list) =>
   list.map(([at, lane, high], i) => ({ id: i + 1, turn: round(at / teeth), high, ...(lane === 'd' ? { drum: 1 } : { tongue: lane }) }));
@@ -24,12 +25,12 @@ const START = [
       { teeth: 32, pins: pins(32, [[0, 16, .34], [0, 12, .13], [3, 19, .2], [4, 21, .26], [6, 19, .18], [8, 16, .32], [8, 11, .12], [10, 14, .18], [12, 12, .26], [14, 14, .18],
         [16, 17, .34], [16, 14, .13], [19, 21, .2], [20, 24, .28], [22, 21, .18], [24, 19, .32], [24, 16, .12], [26, 17, .18], [28, 16, .24], [30, 14, .18]]) },
       { teeth: 16, pins: pins(16, [[0, 0, .3], [4, 7, .15], [6, 4, .12], [8, 9, .22], [8, 5, .13], [12, 7, .15], [14, 4, .12]]) }],
-    drive: { fly: 60 }, low: 60 }) },
+    drive: { fly: 60 }, low: 60, level: 51 }) },
   { id: 'beat', get name() { return msg('fourth-start-beat'); }, make: () => ({
     wheels: [
-      { teeth: 16, pins: pins(16, [[0, 'd', .36], [3, 'd', .13], [4, 'd', .22], [8, 'd', .34], [10, 'd', .15], [12, 'd', .22], [15, 'd', .12], [2, 24, .2], [6, 24, .28], [10, 24, .2], [14, 24, .3]]) },
+      { teeth: 16, pins: pins(16, [[0, 'd', .31], [3, 'd', .13], [4, 'd', .21], [8, 'd', .3], [10, 'd', .15], [12, 'd', .21], [15, 'd', .12], [2, 24, .26], [6, 24, .34], [10, 24, .26], [14, 24, .36]]) },
       { teeth: 16, pins: pins(16, [[0, 0, .36], [0, 12, .13], [3, 3, .2], [6, 0, .24], [7, 10, .13], [10, 7, .28], [11, 12, .13], [13, 3, .2], [14, 5, .24]]) }],
-    drive: { fly: 20, error: 90 }, hammer: { skin: 58, pad: 25 }, felt: 62, low: 48 }) },
+    drive: { fly: 20, error: 90 }, hammer: { skin: 58, pad: 25 }, felt: 52, low: 48, level: 90 }) },
   { id: 'three', get name() { return msg('fourth-start-three'); }, make: () => ({
     wheels: [
       { teeth: 16, pins: pins(16, [[0, 0, .36], [0, 'd', .3], [4, 7, .3], [8, 12, .33], [8, 'd', .14], [12, 7, .3]]) },
@@ -97,14 +98,16 @@ const lane = (/** @type {any} */ p, /** @type {any} */ a) => { if (a.drum) { del
 const put = (/** @type {any} */ w, /** @type {any} */ p, /** @type {any} */ a) => {
   if (a.at != null) p.turn = round(turned(a.at / w.teeth + w.start)); if (a.high != null) p.high = round(clamp(a.high, HIGH[0], HIGH[1], 0.2), 1000); lane(p, a);
 };
+/** a place, a tongue or a height that is no number. (One out of range is brought into it, as a setting is) */
+const odd = (/** @type {any} */ a) => [a.at, a.tongue, a.high].some(v => v != null && !Number.isFinite(v));
 /** @type {Record<string, (s: any, a: any) => any>} */
 const acts = {
-  use: (s, a) => { const p = START.find(x => x.id === a.value); if (!p) return msg('fourth-why-no-start', { name: String(a.value) }); const level = s.level; Object.assign(s, start(p.id), { level }); },
+  use: (s, a) => { const p = START.find(x => x.id === a.value); if (!p) return msg('fourth-why-no-start', { name: String(a.value) }); const to = start(p.id), was = start(s.preset).level; Object.assign(s, to, { level: Math.round(clamp(to.level * s.level / was, 0, 100, to.level)) }); } /* (turned down by half, the next is down by half) */,
   pin: (s, a) => {
-    const w = wheel(s, a); if (!w) return msg('fourth-why-wheel'); if (w.pins.length >= PINS) return msg('fourth-why-full', { most: PINS });
+    const w = wheel(s, a); if (!w) return msg('fourth-why-wheel'); if (odd(a)) return msg('fourth-why-number'); if (w.pins.length >= PINS) return msg('fourth-why-full', { most: PINS });
     const p = { id: w.next++, turn: 0, high: 0.2, tongue: 0 }; put(w, p, a); w.pins.push(p);
   },
-  move: (s, a) => { const p = pinOf(s, a); if (!p) return msg('fourth-why-no-pin'); put(wheel(s, a), p, a); },
+  move: (s, a) => { const p = pinOf(s, a); if (!p) return msg('fourth-why-no-pin'); if (odd(a)) return msg('fourth-why-number'); put(wheel(s, a), p, a); },
   unpin: (s, a) => { const w = wheel(s, a), p = pinOf(s, a); if (!p) return msg('fourth-why-no-pin'); w.pins.splice(w.pins.indexOf(p), 1); },
   bare: (s, a) => { const l = a.wheel == null ? s.wheels : [wheel(s, a)]; if (!l[0]) return msg('fourth-why-wheel'); if (!l.some((/** @type {any} */ w) => w.pins.length)) return msg('fourth-why-bare'); for (const w of l) w.pins = []; },
 };
@@ -128,7 +131,7 @@ const CRANK = 0; // (held, the wheels turn: any note under 12)
 /** one track, silent itself, whose first insert is the machine @param {any} s @param {number} [i] */
 const track = (s, i = 0) => {
   const m = M(), env = { a: 0, d: 100, s: 100, r: 1400 }, name = msg('fourth-track');
-  const tr = m.newTrack(i, { name, mode: 1, patch: m.patch({ name, filter: 0, cut: 127, res: 0, level: 0, glide: 0, ops: [m.op({ type: 'OSC', level: 0, vel: 0, env })] }), out: 0, follow: 'OFF',
+  const tr = m.newTrack(i, { name, mode: 0, patch: m.patch({ name, filter: 0, cut: 127, res: 0, level: 0, glide: 0, ops: [m.op({ type: 'OSC', level: 0, vel: 0, env })] }), out: 0, follow: 'OFF',
     inserts: [Object.assign(m.insert({ type: 'USER' }), { p: Array(16).fill(50), mix: 100, on: 1, prog: -1, fourth: spec(s) }), m.insert({ type: 'OFF' }), m.insert({ type: 'OFF' })] });
   tr.level = 80; tr.pan = 0; tr.sends = [0, 0, 0]; return tr;
 };

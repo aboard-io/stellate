@@ -49,6 +49,7 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (!lazyPack || packAsked.load(std::memory_order_acquire)) { if (!pks) pks.reset(new PackSet()); pks->prepare(sr, ring); }
     else pks.reset();
     if (host) host->prepare(sr);
+    if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->prepare(sr);
     if (FxSlotProc* sp = spare.load()) sp->prepare(sr);
     if (mcm) mcm->prepare(sr);
     if (mc::Machine* m = mcNew.load()) m->prepare(sr);

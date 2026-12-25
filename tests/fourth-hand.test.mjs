@@ -44,14 +44,23 @@ function wav({ L, R }, name) {
 }
 const hits = (e, s, from, to) => { const l = e.call('fourthHits', F.spec(s), from, to), out = []; for (let i = 0; i < l.length; i += 7) out.push({ at: l[i], meant: l[i + 1], how: l[i + 2], wheel: l[i + 3], pin: l[i + 4], lane: l[i + 5], kind: l[i + 6] }); return out; };
 
+// as loud as it is heard (BS.1770: weighted, and the quiet parts left out)
+function loudness({ L, R }) {
+  const pass = (b, a, x) => { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return Float64Array.from(x, v => { const y = b[0] * v + b[1] * x1 + b[2] * x2 - a[0] * y1 - a[1] * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; return y; }); };
+  const [l, r] = [L, R].map(v => pass([1, -2, 1], [-1.99004745483398, 0.99007225036621], pass([1.53512485958697, -2.69169618940638, 1.19839281085285], [-1.69065929318241, 0.73248077421585], v)));
+  const n = SR * 0.4, all = [], db = v => -0.691 + 10 * Math.log10(v), mean = a => a.reduce((p, q) => p + q, 0) / a.length;
+  for (let s = 0; s + n <= l.length; s += n / 4) { let e = 0; for (let i = s; i < s + n; ++i) e += l[i] ** 2 + r[i] ** 2; all.push(e / n); }
+  const some = all.filter(v => db(v) > -70), floor = db(mean(some)) - 10; return db(mean(some.filter(v => db(v) > floor)));
+}
+
 test('the three starts are heard, near one loudness, inside the limiter', async () => {
-  const at = [];
+  const at = [], heard = [];
   for (const p of F.START) {
-    const { e, ...x } = await played(F.start(p.id), 18); at.push(level(x)); console.log(`     ${p.name}: ${level(x).toFixed(1)} dB, peak ${(20 * Math.log10(peak(x))).toFixed(1)}`);
+    const { e, ...x } = await played(F.start(p.id), 18); at.push(level(x)); heard.push(loudness(x)); console.log(`     ${p.name}: ${heard.at(-1).toFixed(1)} LUFS, ${level(x).toFixed(1)} dB, peak ${(20 * Math.log10(peak(x))).toFixed(1)}`);
     assert.ok(peak(x) < 0.92 && level(x) > -30, p.id); const n = e.status().fourth[0]; assert.equal(n.on, 1); assert.equal(n.ring.length, 50); assert.ok(n.frames.length >= 4 && n.events.length >= 7); assert.ok(n.frames.every(Number.isFinite));
     if (process.env.WAV) wav(x, 'fourth-' + p.id);
   }
-  assert.ok(Math.max(...at) - Math.min(...at) < 5, 'near one loudness');
+  for (const l of [heard, at]) assert.ok(Math.max(...l) - Math.min(...l) < 1, 'within 1 dB: ' + l);
 });
 test('the comb gives: held in a clamp, notes that were missing come back', async () => {
   for (const id of ['tune', 'three']) {
@@ -78,4 +87,13 @@ test('a setting turned as it plays makes no click', async () => {
   const quiet = F.read({ ...F.start('tune'), wheels: [{ teeth: 32, pins: [] }, { teeth: 16, pins: [] }] }); e.call('setValues', F.told(quiet)); e.render(0.3);
   for (let i = 0; i < 40; ++i) { e.call('setValues', F.told(F.read({ ...quiet, felt: i, board: 100 - i, level: 80 - i, comb: { stiff: 1 + i / 4 } }))); const { L } = e.render(0.03); for (const v of L) { most = Math.max(most, Math.abs(v - was)); was = v; } }
   assert.ok(most < 0.05, 'the largest step ' + most);
+});
+test('a key plucks a tongue and the machine goes on', async () => {
+  const e = await engine(F.song(F.start('tune'))); e.call('play'); e.render(1); e.call('noteOn', 0, 64, 100); e.render(0.3); assert.equal(e.status().fourth[0].on, 1); e.call('noteOff', 0, 64, 64); e.render(0.6); assert.equal(e.status().fourth[0].on, 1, 'and when the key is let go');
+});
+test('the block that starts it, with every pin there can be, is made in time', async () => {
+  const wheels = [0, 1].map(() => ({ teeth: 5, pins: Array.from({ length: 48 }, (_, i) => ({ turn: i / 48, high: 0.4, ...(i % 9 ? { tongue: i % 25 } : { drum: 1 }) })) })), s = F.read({ wheels, drive: { fly: 100 } }), e = await engine(F.song(s));
+  const block = f => { let best = 1e9; for (let k = 0; k < 15; ++k) { f(); const t = performance.now(); e.render(N / SR); best = Math.min(best, performance.now() - t); } return best; }; // (the quickest: other work may be running)
+  e.call('play'); e.render(1); const plain = block(() => {}), start = block(() => { e.call('stop'); e.render(0.05); e.call('play'); });
+  console.log(`     a block of ${(N / SR * 1000).toFixed(2)} ms takes ${plain.toFixed(2)} ms, the one that starts ${start.toFixed(2)}`); assert.ok(start < N / SR * 1000);
 });

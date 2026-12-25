@@ -41,6 +41,7 @@ class Unit {
 public:
     Unit(); ~Unit();
     void provision(const Spec& s, double sr); // off the audio thread
+    void prepare(double sr);                  // another sample rate, while the audio thread is not here
     void process(const Spec& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
     void reset();

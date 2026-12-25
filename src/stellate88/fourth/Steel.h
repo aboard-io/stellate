@@ -25,8 +25,11 @@ struct Mode {
     }
     float run() { const float a = re * c - im * s; im = re * s + im * c; re = a; return im; }
     float power() const { return re * re + im * im; }
+    // (what has died away is nothing, not a number too small to be quick)
+    void rest() { if (power() < SILENT * SILENT) re = im = 0; }
     // n samples on, at once
     void skip(double n, double sr) {
+        n = std::max(0., n);
         const float k = s88m::exp(float(-6.9077553 * n / (double(std::max(ring, 0.002f)) * sr)));
         const float a = float(6.283185307179586 * std::fmod(double(hz) * n / sr, 1.0));
         const float x = k * s88m::cos(a), y = k * s88m::sin(a), r = re * x - im * y;
@@ -34,6 +37,19 @@ struct Mode {
         re = r;
     }
 };
+
+// what a mode answers to a steady push at `hz`, added to x + iy: p / (1 - p z) and its mirror, p the mode's own turn
+inline void answer(const Mode& m, float weight, float hz, double sr, float& x, float& y) {
+    const float a = TURN * hz / float(sr), zr = s88m::cos(a), zi = -s88m::sin(a);
+    const auto part = [&](float im, float sign) {
+        const float dr = 1 - (m.c * zr - im * zi), di = -(m.c * zi + im * zr), d = 0.5f * sign * weight / (dr * dr + di * di);
+        const float r = m.c * dr + im * di, i = im * dr - m.c * di; // (p / (1 - p z), then / 2i)
+        x += i * d;
+        y -= r * d;
+    };
+    part(m.s, 1);
+    part(-m.s, -1);
+}
 
 struct Tongue {
     static constexpr int MODES = 6;
@@ -75,15 +91,19 @@ struct Tongue {
     // steel on steel: it stops what rings, with a small tick
     void touch() {
         held = true;
-        if (power() < 1e-9f) return;
-        for (int i = 2; i < used; ++i) mode[i].re += 0.006f * weight[i];
+        const float rings = std::sqrt(power());
+        if (rings < 1e-6f) return;
+        const float tick = 0.006f * rings / (rings + 0.003f); // (less of one the less it rings: no edge to fall either side of)
+        for (int i = 2; i < used; ++i) mode[i].re += tick * weight[i];
         awake = true;
     }
     float power() const { float p = 0; for (int i = 0; i < used; ++i) p += mode[i].power(); return p; }
     float run(float shaken, float stop) {
         if (!awake) {
             mode[0].re += shaken;
-            return used ? mode[0].run() : 0;
+            const float out = mode[0].run();
+            if (held) { mode[0].re *= stop; mode[0].im *= stop; }
+            return out;
         }
         float out = 0;
         mode[0].re += shaken;
@@ -94,10 +114,11 @@ struct Tongue {
         return out;
     }
     void rest() {
-        if (!awake) { if (used && mode[0].power() < SILENT * SILENT) mode[0].re = mode[0].im = 0; return; }
+        mode[0].rest();
+        if (!awake) return;
         float high = 0;
         for (int i = 1; i < used; ++i) high += mode[i].power();
-        if (high > SILENT * SILENT || held) return;
+        if (high > SILENT * SILENT) return;
         for (int i = 1; i < used; ++i) mode[i].re = mode[i].im = 0;
         awake = false;
     }
@@ -120,13 +141,20 @@ struct Board {
         for (int i = 0; i < MODES; ++i) { mode[i].re += force * weight[i]; out += mode[i].run(); }
         return out;
     }
+    // how much of a steady sound at `hz` it gives back
+    float gain(float hz, double sr) const {
+        float x = 0, y = 0;
+        for (int i = 0; i < MODES; ++i) answer(mode[i], weight[i], hz, sr, x, y);
+        return std::sqrt(x * x + y * y);
+    }
+    void rest() { for (Mode& m : mode) m.rest(); }
     float power() const { float p = 0; for (const Mode& m : mode) p += m.power(); return p; }
 };
 
 struct Skin {
     static constexpr int MODES = 8;
     Mode mode[MODES];
-    float weight[MODES] = {}, hz = 62, tight = 0, slack = 1, slap = 0, slapBy = 0, low = 0;
+    float weight[MODES] = {}, hz = 62, tight = 0, slack = 1, slap = 0, slapBy = 0, low = 0, dull = 0.29f, grain = 1;
     uint32_t dice = 1;
     double rate = 48000;
     void make(float f, float pad, double sr) {
@@ -142,6 +170,9 @@ struct Skin {
         }
         slack = s88m::exp(float(-1 / (0.028 * sr)));
         slapBy = s88m::exp(float(-1 / (0.011 * sr)));
+        // (as much noise in what can be heard, at any rate)
+        dull = 1 - s88m::pow(1 - 14000 / 48000.f, float(48000 / sr));
+        grain = std::sqrt(float(sr / 48000));
     }
     // struck at `v` mm/s. A hard blow is a short one: it reaches the high modes, and stretches the skin
     void strike(float v, uint32_t seed) {
@@ -151,6 +182,7 @@ struct Skin {
             mode[i].re += 0.62f * how * weight[i] / (1 + x * x);
         }
         tight = std::min(1.2f, tight + how);
+        if (slap <= 1e-6f) low = 0;
         slap += 0.17f * how * how;
         dice = seed | 1;
     }
@@ -172,14 +204,20 @@ struct Skin {
         if (slap > 1e-6f) {
             dice = dice * 1664525u + 1013904223u;
             const float x = float(int32_t(dice)) * 4.6566e-10f;
-            low += (x - low) * std::min(1.f, 14000 / float(rate));
-            out += (x - low) * slap;
+            low += (x - low) * dull;
+            out += (x - low) * slap * grain;
             slap *= slapBy;
         }
         return out;
     }
+    void rest() {
+        for (Mode& m : mode) m.rest();
+        if (tight < 1e-6f) tight = 0;
+        if (slap < 1e-6f) slap = 0;
+    }
     // n samples on, at once: the falling pitch adds up to a turn that can be known
     void skip(double n) {
+        n = std::max(0., n);
         const float left = s88m::exp(float(-n / (0.028 * rate)));
         const float turned = TURN * hz * 0.75f * tight * tight * (1 - left * left) / (1 - slack * slack) / float(rate);
         const float c = s88m::cos(turned), s = s88m::sin(turned);

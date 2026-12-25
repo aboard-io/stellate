@@ -30,7 +30,11 @@ constexpr double WEIGHT = 1000;          // mm/s2: what is left of the hammer's 
 constexpr double STOCK_SPRING = 40000;   // mm/s2: the hammer's spring as it comes
 constexpr double HEARD = 0.004;          // a tongue bent less than this is not heard
 
-struct Pin { float turn = 0, high = 0.2f; int lane = 0; };
+struct Pin {
+    float turn = 0, high = 0.2f;
+    int lane = 0;
+    bool operator==(const Pin& o) const { return turn == o.turn && high == o.high && lane == o.lane; }
+};
 struct Wheel { int teeth = 16, pins = 0; float start = 0; Pin pin[PINS]; };
 struct Works {
     Wheel wheel[WHEELS];
@@ -40,13 +44,21 @@ struct Works {
     double fly = 14;                     // how fast the flywheel swings on its spring, rad/s: heavy is slow
     double late = 0;                     // how late every second release is, in releases (beat error)
     double spring = STOCK_SPRING;        // the hammer's
+    // the same movement: whatever else was turned, it need not be worked out again
+    bool operator==(const Works& o) const {
+        for (int q = 0; q < WHEELS; ++q) {
+            const Wheel &a = wheel[q], &b = o.wheel[q];
+            if (a.teeth != b.teeth || a.start != b.start || a.pins != b.pins || !std::equal(a.pin, a.pin + a.pins, b.pin)) return false;
+        }
+        return gap == o.gap && stiff == o.stiff && clamped == o.clamped && direct == o.direct && fly == o.fly && late == o.late && spring == o.spring;
+    }
 };
 
-enum Kind : uint8_t { TOUCH, LIFTED, PLUCK, MISS, STRIKE }; // LIFTED: the comb took the tongue off its pin
+enum Kind : uint8_t { TOUCH, LIFTED, PLUCK, MISS, STRIKE, RATTLE }; // LIFTED: the comb took the tongue off its pin. RATTLE: the hammer's bounce
 struct Event {
     double at = 0;                       // releases from the start of the song
     double meant = 0;                    // where the pin stands on an even wheel
-    float how = 0;                       // PLUCK: mm. MISS: mm it was short by. STRIKE: mm/s
+    float how = 0;                       // PLUCK: mm. MISS: mm it was short by. STRIKE, RATTLE: mm/s
     int16_t pin = 0, lane = 0;
     uint8_t wheel = 0;
     Kind kind = PLUCK;
@@ -71,16 +83,30 @@ class Train {
 public:
     // everything that happens in releases number * 4 .. number * 4 + 4
     static void solve(const Works& w, long number, Piece& out) {
+        pieces(w, number, number, [&](long) -> Piece& { return out; }, [](const Piece&) {});
+    }
+    // several in one go, which warm up once: `place` says where each is put, `done` has it when it is there
+    template <class P, class D> static void pieces(const Works& w, long first, long last, P&& place, D&& done) {
         Train t(w);
-        const long from = number * PIECE, lead = t.warm();
-        out.number = number;
-        out.events = 0;
+        const long from = first * PIECE, lead = t.warm();
         t.begin(from - lead);
         for (long k = from - lead; k < from; ++k) t.release(k, nullptr, nullptr);
-        for (int k = 0; k < PIECE; ++k) t.release(from + k, &out, out.frame + k * STEPS / EVERY);
-        out.frame[SEEN] = t.frame(double(from + PIECE));
-        // (a hammer's blow is found after the pins of its step)
-        std::stable_sort(out.event, out.event + out.events, [](const Event& a, const Event& b) { return a.at < b.at; });
+        for (long number = first; number <= last; ++number) {
+            Piece& out = place(number);
+            out.number = number;
+            out.events = 0;
+            for (int k = 0; k < PIECE; ++k) t.release(number * PIECE + k, &out, out.frame + k * STEPS / EVERY);
+            out.frame[SEEN] = t.frame(double((number + 1) * PIECE));
+            // (a hammer's blow is found after the pins of its step, so one may be a place or two late. In place: the
+            // library's stable sort asks for memory, and this is the audio thread)
+            for (int i = 1; i < out.events; ++i) {
+                const Event e = out.event[i];
+                int k = i;
+                for (; k > 0 && e.at < out.event[k - 1].at; --k) out.event[k] = out.event[k - 1];
+                out.event[k] = e;
+            }
+            done(static_cast<const Piece&>(out));
+        }
     }
     // the same with no pieces: from a release to another in one go, to compare
     template <class F> static void through(const Works& w, long from, long to, Piece& scratch, F&& tell) {
@@ -97,7 +123,7 @@ public:
     int warm() const { return w.direct ? 4 : std::clamp(int(std::ceil(20 / (w.fly * SECONDS))), 6, 24); }
 
 private:
-    struct Near { const Pin* pin; int16_t index; uint8_t wheel; bool on, done; double meant, edge, high; };
+    struct Near { const Pin* pin; int16_t index; uint8_t wheel; bool on, done; double meant, edge, high, from; };
 
     explicit Train(const Works& works) : w(works) {
         const double k = w.stiff;
@@ -135,20 +161,23 @@ private:
         speed = 1 / SECONDS;
         comb = combSpeed = hammer = hammerSpeed = 0;
         many = 0;
+        for (auto& row : given) std::fill(row, row + PINS, -1e300);
     }
-    double shaft(double t) const { // the released shaft: one tooth a release, half of it either side
+    double shaft(double t) { // the released shaft: one tooth a release, half of it either side
         const double k = std::floor(t + 0.5);
-        double at = k - 0.5;
-        for (int i = -1; i <= 1; ++i) {
-            const double n = k + i, when = n + (std::fmod(std::fabs(n), 2) > 0.5 ? w.late : 0);
+        if (k != tooth) {
+            tooth = k;
+            for (int i = 0; i < 3; ++i) falls[i] = k + i - 1 + (std::fmod(std::fabs(k + i - 1), 2) > 0.5 ? w.late : 0);
+        }
+        double at = k - 1.5;
+        for (const double when : falls) {
             const double x = std::clamp((t - when) / DROP + 0.5, 0., 1.);
-            if (i < 0) at = n - 0.5;
             at += x * x * (3 - 2 * x);
         }
         return at;
     }
     double wheelAt() const { return turned + set; }
-    Frame frame(double t) const { return { float(wheelAt() - t), float(shaft(t + lag) - t), float(comb), float(hammer) }; }
+    Frame frame(double t) { return { float(wheelAt() - t), float(shaft(t + lag) - t), float(comb), float(hammer) }; }
 
     // the pins that may reach the comb while the wheel goes from here to two releases on
     void gather() {
@@ -156,22 +185,35 @@ private:
         int kept = 0;
         for (int i = 0; i < many; ++i) if (!near[i].done) near[kept++] = near[i];
         many = kept;
+        reached = 0;
+        soonest = 1e300;
         for (int q = 0; q < WHEELS; ++q) {
             const Wheel& g = w.wheel[q];
             for (int i = 0; i < g.pins; ++i) {
                 const Pin& p = g.pin[i];
                 const double early_ = p.lane == DRUM ? early : 0;
                 const double first = (double(p.turn) - double(g.start)) * g.teeth;
-                for (double n = std::floor((here - first) / g.teeth); ; n += 1) {
+                for (double n = std::max(given[q][i] + 1, std::floor((here - first) / g.teeth)); ; n += 1) {
                     const double meant = first + n * g.teeth, edge = meant - early_;
                     if (edge > to) break;
                     if (edge <= here) continue; // (it has let go)
-                    bool have = false;
-                    for (int j = 0; j < many && !have; ++j)
-                        have = near[j].wheel == q && near[j].index == i && std::fabs(near[j].meant - meant) < 1e-6;
-                    if (!have && many < NEAR) near[many++] = { &p, int16_t(i), uint8_t(q), false, false, meant, edge, double(p.high) };
+                    if (many == NEAR) break;
+                    given[q][i] = n;
+                    near[many++] = { &p, int16_t(i), uint8_t(q), false, false, meant, edge, double(p.high), edge - double(p.high) / (SLOPE * PITCH) };
                 }
             }
+        }
+        reach(here);
+    }
+    // the pins whose faces have come to the tongues, in their order: the rest need no looking at till the next does
+    void reach(double here) {
+        if (here < soonest && reached > 0) return;
+        reached = 0;
+        soonest = 1e300;
+        for (int i = 0; i < many; ++i) {
+            if (near[i].done) continue;
+            if (near[i].from <= here) live[reached++] = int16_t(i);
+            else soonest = std::min(soonest, near[i].from);
         }
     }
     void say(Piece* out, double at, const Near& n, Kind kind, double how) const {
@@ -192,8 +234,8 @@ private:
         const double was = wheelAt();
         double push = 0, lift = 0, top = -1;
         // what each pin bears on, with the wheel and the comb where they are
-        for (int i = 0; i < many; ++i) {
-            Near& n = near[i];
+        for (int i = 0; i < reached; ++i) {
+            Near& n = near[live[i]];
             if (n.done) continue;
             const double x = (was - n.edge) * PITCH;
             if (x < -n.high / SLOPE) continue;
@@ -210,6 +252,7 @@ private:
         if (top > 0 && hammer <= top) {
             hammerSpeed = std::max(0., (top - hammer) / dt);
             hammerSpeed = std::min(hammerSpeed, 200.);
+            bounced = false;
             hammer = top;
             lift = LEVER * force * HAMMER_LOAD;
         } else if (hammer > 0 || hammerSpeed != 0) {
@@ -219,9 +262,10 @@ private:
             if (hammer <= 0) {
                 const double f = std::clamp(before / std::max(1e-12, before - hammer), 0., 1.), v = -hammerSpeed;
                 Near n = last;
-                if (v > 15) say(out, t + f / STEPS, n, STRIKE, v);
+                if (v > 15) say(out, t + f / STEPS, n, bounced ? RATTLE : STRIKE, v);
                 hammer = 0;
                 hammerSpeed = v * BOUNCE > 95 ? v * BOUNCE : 0; // (a stiff spring rattles)
+                bounced = true;
             }
         }
         // the comb
@@ -237,15 +281,17 @@ private:
         else {
             // The pins' pull winds the drive's spring back. The spring stiffens as it winds: a third of a tooth at most, or
             // a full chord would keep a light wheel waiting for the next release
-            const double heavy = w.fly * w.fly, held = MOST_HELD * (1 - s88m::exp(-LOAD * SLOPE * (push + lift) / MOST_HELD));
+            const double heavy = w.fly * w.fly, pull = push + lift;
+            const double held = pull > 0 ? MOST_HELD * (1 - s88m::exp(-LOAD * SLOPE * pull / MOST_HELD)) : 0;
             speed += (heavy * (shaft(t + lag) - turned) - drag * speed - heavy * held) * dt;
             speed = std::max(0., speed);
             turned += speed * dt;
         }
         // what a pin let go of on the way
         const double is = wheelAt();
-        for (int i = 0; i < many; ++i) {
-            Near& n = near[i];
+        if (is >= soonest) reach(is);
+        for (int i = 0; i < reached; ++i) {
+            Near& n = near[live[i]];
             if (n.done || n.edge > is) continue;
             const double f = is > was ? std::clamp((n.edge - was) / (is - was), 0., 1.) : 1;
             n.done = true;
@@ -263,7 +309,10 @@ private:
     double mass = 0, loss = 0, drag = 0, lag = 0, set = 0, early = 0;
     double turned = 0, speed = 0, comb = 0, combSpeed = 0, hammer = 0, hammerSpeed = 0;
     Near near[NEAR], last {};
-    int many = 0;
+    int many = 0, reached = 0;
+    int16_t live[NEAR];
+    double soonest = 0, tooth = -1e300, falls[3] = {}, given[WHEELS][PINS]; // given: the last turn of each pin that is in `near`
+    bool bounced = false;
 };
 
 } // namespace fourth
