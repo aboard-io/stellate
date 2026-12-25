@@ -49,7 +49,7 @@ let genre = {
     sound: "Lute, synth", plays: "arpeggio", player: "LUTE", level: 5, pan: 14,
   },
   counter: {
-    sound: "Flute, model", plays: "thirds", player: "FLUTE", level: -1, pan: 8,
+    sound: "Flute, model", plays: "thirds", player: "FLUTE", level: 8, pan: 8,
   },
   voice: {
     sound: "Recorder, model", plays: "running", player: "DIVISIONS", level: -2,

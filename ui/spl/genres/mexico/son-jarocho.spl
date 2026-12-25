@@ -22,7 +22,7 @@ let genre = {
     snare: [{at: 2, chance: 40}],
     tom: [{at: 4, hard: true}, 8, {at: 10, chance: 60}],
     then: [{kick: [0, 4, 8], tom: [2, 6, 10]}],
-    cycle: true, kit: "Hand drum kit, model", level: 2, reverb: 12,
+    cycle: true, kit: "Hand drum kit, model", level: 14, reverb: 12,
   },
   beat: {style: "cycle"},
   bass: {

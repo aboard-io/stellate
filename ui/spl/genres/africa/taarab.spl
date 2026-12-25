@@ -27,7 +27,7 @@ let genre = {
   beat: {style: "cycle"},
   bass: {sound: "Double bass, model", player: "BASS", level: 4, reverb: 12},
   chords: {
-    sound: "Oud, model", player: "UDI", plays: "line", level: 5, pan: -20, reverb: 16,
+    sound: "Oud, model", player: "UDI", plays: "line", level: 12, pan: -20, reverb: 16,
   },
   lead: {
     sound: "Alto, sung", player: "SINGER", phrases: "pairs", sings: "TARAB", level: 4, pan: 0,
@@ -50,7 +50,7 @@ let genre = {
     sound: "Accordion, model", plays: "varied", player: "ACCORDION", level: 0, pan: 12,
   },
   counter: {
-    sound: "Violin section, model", plays: "answers", player: "VIOLINS", level: 3, pan: -10,
+    sound: "Violin section, model", plays: "answers", player: "VIOLINS", level: 17, pan: -10,
   },
   voice: {sound: "Alto trio, sung", plays: "refrain", player: "CHORUS", level: 1},
   style: {sound: "world", mix: "ARABIC", glue: 2},

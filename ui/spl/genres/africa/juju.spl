@@ -25,7 +25,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     tom: [{at: 7, chance: 40}, {at: 15, chance: 50}],
     rim: [4, 12],
-    kit: "Room kit, model", level: -2, reverb: 12,
+    kit: "Room kit, model", level: 4, reverb: 12,
   },
   beat: {style: "hand drums"},
   bass: {sound: "Finger bass, model", player: "BASS", level: 2, reverb: 4},

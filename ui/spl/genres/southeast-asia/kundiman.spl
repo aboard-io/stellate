@@ -38,7 +38,7 @@ let genre = {
     sound: "Grand piano, model", plays: "arpeggio", player: "PIANO", level: -5,
   },
   texture: {
-    sound: "Mandolin, model", plays: "held", player: "BANDURRIAS", level: -4, pan: 20,
+    sound: "Mandolin, model", plays: "held", player: "BANDURRIAS", level: 8, pan: 20,
   },
   counter: {
     sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 1, reverb: 36,

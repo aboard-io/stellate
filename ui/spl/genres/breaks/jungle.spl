@@ -25,7 +25,7 @@ let genre = {
   beat: {style: "breaks", kicks: 30, turns: 60},
   bass: {sound: "Sub bass", player: "BASS", level: 6, reverb: 0},
   chords: {
-    sound: "Combo organ, synth", player: "SKANK", level: -4, pan: -14, echo: 40, reverb: 25,
+    sound: "Combo organ, synth", player: "SKANK", level: 10, pan: -14, echo: 40, reverb: 25,
   },
   lead: {
     sound: "Lead singer, sung", player: "TOASTER", phrases: "vary", chop: "often",

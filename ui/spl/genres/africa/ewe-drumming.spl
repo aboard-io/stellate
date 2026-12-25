@@ -34,7 +34,7 @@ let genre = {
     style: "afropop voice", by: "answer", notes: [4, 7], rests: 35, range: [-2, 6],
     shape: "falls",
   },
-  percussion: {sound: "World kit, model", player: "GANKOGUI", level: 8, pan: 14},
+  percussion: {sound: "World kit, model", player: "GANKOGUI", level: 20, pan: 14},
   drone: {
     sound: "Kettle drum, built", plays: "kettledrums", player: "ATSIMEVU", level: -6,
     reverb: 10,

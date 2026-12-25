@@ -34,7 +34,7 @@ let genre = {
   melody: {
     style: "clave song", by: {answer: 2, song: 1}, notes: [4, 8], rests: 36, shape: "falls",
   },
-  percussion: {sound: "World kit, model", player: "MADERA", level: 6, pan: 14},
+  percussion: {sound: "World kit, model", player: "MADERA", level: 18, pan: 14},
   counter: {
     sound: "Alto trio, sung", plays: "refrain", player: "COMPARSA", level: 0,
   },

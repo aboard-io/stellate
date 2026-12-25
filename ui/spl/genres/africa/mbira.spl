@@ -16,7 +16,7 @@ let genre = {
   dials: {leaps: 10, varies: 18, swells: 10, accents: 15, touch: 72},
   drums: {
     hat: [{at: 0, hard: true}, 1, {at: 2, chance: 60}, {at: 3, hard: true}, 4, {at: 5, chance: 60}, {at: 6, hard: true}, 7, {at: 8, chance: 60}, {at: 9, hard: true}, 10, {at: 11, chance: 60}],
-    steady: true, cycle: true, kit: "Hand drum kit, model", level: 2, pan: 16, reverb: 14,
+    steady: true, cycle: true, kit: "Hand drum kit, model", level: 10, pan: 16, reverb: 14,
   },
   beat: {style: "cycle"},
   lead: {

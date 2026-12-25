@@ -21,14 +21,14 @@ let genre = {
     snare: [{at: 3, chance: 50}, 6],
     hat: [4, 12, 14, 15],
     then: [{kick: [{at: 0, hard: true}, 6], hat: [4, 10, 12, 14]}],
-    cycle: true, kit: "World kit, model", level: 4, pan: 6, reverb: 16,
+    cycle: true, kit: "World kit, model", level: 22, pan: 6, reverb: 16,
   },
   beat: {style: "cycle"},
   bass: {
     sound: "Oud, model", player: "OUD", octave: -1, level: 0, pan: -4, reverb: 20,
   },
   chords: {
-    sound: "Banjo, model", player: "TAR", plays: "line", level: 5, pan: -18, reverb: 22,
+    sound: "Banjo, model", player: "TAR", plays: "line", level: 16, pan: -18, reverb: 22,
   },
   lead: {
     sound: "Lead singer, sung", player: "KHANANDE", phrases: "long", sings: "MAQAM", level: 5,

@@ -23,7 +23,7 @@ let genre = {
     sound: "Cello, model", player: "BASS VIOL", level: -1, pan: 14, reverb: 24,
   },
   chords: {
-    sound: "Lute, synth", player: "LUTE", plays: "line", level: 8, pan: -8, reverb: 20,
+    sound: "Lute, synth", player: "LUTE", plays: "line", level: 26, pan: -8, reverb: 20,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG", level: 3,

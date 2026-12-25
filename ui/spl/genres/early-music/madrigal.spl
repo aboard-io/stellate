@@ -24,7 +24,7 @@ let genre = {
     sound: "Bass choir, sung", player: "BASSO", level: 1, pan: 14, reverb: 26,
   },
   chords: {
-    sound: "Tenor duet, sung", player: "QUINTO", plays: "line", octave: -1, level: 0, pan: -6,
+    sound: "Tenor duet, sung", player: "QUINTO", plays: "line", octave: -1, level: 20, pan: -6,
     reverb: 26,
   },
   lead: {
@@ -38,7 +38,7 @@ let genre = {
     chromatic: 6, phrases: {abcd: 3, aabc: 1}, chorus: "new",
   },
   texture: {
-    sound: "Soprano quartet, sung", plays: "running", player: "CANTO 2", level: -6,
+    sound: "Soprano quartet, sung", plays: "running", player: "CANTO 2", level: 4,
   },
   counter: {sound: "Alto, sung", plays: "alto", player: "ALTO", level: 1, pan: 6},
   voice: {

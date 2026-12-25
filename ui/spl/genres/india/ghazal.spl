@@ -23,7 +23,7 @@ let genre = {
   beat: {style: "cycle"},
   bass: {sound: "Upright bass, model", player: "BASS", level: -4, reverb: 12},
   chords: {
-    sound: "Harmonium, model", player: "HARMONIUM", plays: "chords", level: 0, pan: -16,
+    sound: "Harmonium, model", player: "HARMONIUM", plays: "chords", level: -6, pan: -16,
     reverb: 16,
   },
   lead: {
@@ -37,7 +37,7 @@ let genre = {
     phrases: {aaba: 3, aaca: 1}, chorus: "higher",
   },
   rhythm: {
-    sound: "Nylon guitar, model", plays: "fingerpicked", player: "GUITAR", level: -2, pan: 20,
+    sound: "Nylon guitar, model", plays: "fingerpicked", player: "GUITAR", level: 6, pan: 20,
   },
   texture: {
     sound: "Dulcimer, model", plays: "running", player: "SANTOOR", level: 2, pan: 24,

@@ -94,9 +94,8 @@ for (const { name, practice, tuning, themes, dials = {}, style } of genres.filte
         assert(bars.flat().every(x => (x.n - song.key) % 12 === 0), name);
       if (m >= 2 && practice === 'RESPONSE' && style !== 'chant')   // (a chant's voices answer by sections)
         assert(bars.every((b, i) => !b.length || (i + m) % 2 === 1), name);
-      if (m >= 2 && practice === 'INTERLOCK')
-        // (whoever is named to solo in a section plays free of it)
-        assert(bars.filter((_, i) => !song.band.form.find(f => i >= f.start && i < f.start + f.bars).own?.lead).flat().every(x => Math.floor(x.s / (song.band.meter === '128' ? 1 : 2)) % 2 === m - 2), name);
+      if (m >= 2 && practice === 'INTERLOCK' && !B.genre(name).timeline)   // (who leans on a bell, or is named to solo, leaves his own half of the beat)
+        assert(bars.flat().every(x => Math.floor(x.s / (song.band.meter === '128' ? 1 : 2)) % 2 === m - 2), name);
       if (m === 3 && practice === 'FLEXIBLE' && style !== 'chant')
         assert(song.tracks[t].patterns.some(p => p.notes.some(x => x.o)), name);
     }
