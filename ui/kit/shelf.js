@@ -34,7 +34,7 @@ const STUDIO = lists({
   'studios.beats': 'studio:acid studio:acid-line studio:pulse studio:loss studio:drum-and-bass studio:breaks-resample studio:dj studio:perform-desk studio:dub-cartridge studio:synth-drop-lab',
   'studios.tunes': 'studio:melody studio:harmony-lab studio:chord-compass studio:tonnetz-lattice studio:genres studio:genre-ears studio:sing-a-line studio:piano-pedals studio:horns lab:chord-harp',
   'studios.sound': 'lab:synthbook studio:build-instrument studio:cabinet studio:east-coast studio:west-200 studio:west-coast lab:west-distributor lab:model-d lab:buchla-100 studio:cubes studio:tool-oscillator-bank studio:tool-ring-modulator studio:tool-wobbulator studio:tool-octave-filters studio:oscillator-study',
-  'studios.tape': 'lab:racks lab:tape-table lab:tape-mountain lab:videotape lab:radiophonic studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
+  'studios.tape': 'lab:racks lab:table lab:tape-table lab:tape-mountain lab:videotape lab:radiophonic studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
   'studios.mix': 'studio:mix studio:tool-echo-chamber studio:tool-plate',
   'studios.experiments': 'lab:stoats lab:ant-farm lab:bad-translator lab:post-office lab:weather lab:aquarium lab:moth',
 });
@@ -74,7 +74,7 @@ function place(it) {
 // ================================================================== its icon, its name, its picture
 const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 'song:trance-gate': 'fx:TRANCE GATE', 'song:choir': 'singer', 'song:hymn': 'singer', 'song:euclid': 'mg:EUCLID', 'song:necklaces': 'mg:EUCLID', 'song:fifty-hertz': 'pVid',
   'song:channel-88': 'pVid', 'song:karaoke-mall': 'singer', 'song:fugue': 'studioFux', 'song:fugue-stellate': 'studioFux', 'song:quarterly-results': 'eqBands', 'song:general-midi': 'ex:midi', 'song:init': 'newdoc',
-  'lab:tape-mountain': 'fx:TAPE ECHO', 'lab:post-office': 'fx:POST OFFICE',
+  'lab:tape-mountain': 'fx:TAPE ECHO', 'lab:table': 'fx:SPACE', 'lab:post-office': 'fx:POST OFFICE',
   'lab:ant-farm': 'noteRepeat', 'lab:stoats': 'stoat',
   'lab:weather': 'fx:CLOUD', 'lab:aquarium': 'fx:TANK', 'lab:moth': 'fx:FILTER',
   'lab:bad-translator': 'singer',

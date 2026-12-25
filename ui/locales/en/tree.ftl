@@ -1113,6 +1113,9 @@ tree-chipmunk = Chipmunk
 # A layer of the kind Wild
 tree-chirp = Chirp
 
+# Labs > The Table
+tree-choose = Choose
+
 # Track > Clip
 tree-choose-notes = Choose notes
 
@@ -1250,6 +1253,9 @@ tree-clock-out = Clock out
 
 # Keyboards > MIDI
 tree-clock-source = Clock source
+
+# Labs > The Table
+tree-cloth = Cloth
 
 # Choice for tracks.#.patch.strip.insert.type
 tree-cloud = Cloud
@@ -2466,6 +2472,9 @@ tree-foot-cc = Foot cc
 # Loop
 tree-footswitch = Footswitch
 
+# Labs > The Table
+tree-forget = Forget
+
 # Mix
 tree-forget-my-changes = Forget my changes
 
@@ -2663,6 +2672,9 @@ tree-genre = Genre
 
 # Design > Genre
 tree-genre-tuning = Genre tuning
+
+# Labs > The Table
+tree-gesture = Gesture
 
 # Choice for Voice type
 tree-ghost-choir = Ghost choir
@@ -7725,6 +7737,9 @@ tree-stride = Stride
 # Labs > West
 tree-strike = Strike
 
+# Labs > The Table
+tree-string = String
+
 # Choice for video.channels.#.font
 tree-stripes = Stripes
 
@@ -8073,6 +8088,9 @@ tree-the-splice-s-angle = The splice's angle
 # Track > Sound > Rack
 tree-the-studio-s-state = The studio's state
 
+# Labs
+tree-the-table = The Table
+
 # Choice for layer Out
 tree-the-track = The track
 
@@ -8156,6 +8174,9 @@ tree-tick = Tick
 
 # The effect VHS
 tree-ticks = Ticks
+
+# Labs > The Table
+tree-tie = Tie
 
 # Tape > Table
 tree-tilt = Tilt
@@ -8552,6 +8573,9 @@ tree-unplug = Unplug
 
 # Tape > Table > Head > Set
 tree-unsteady = Unsteady
+
+# Labs > The Table
+tree-untie = Untie
 
 # Track > Sound > Layer > Voice
 tree-unvoiced = Unvoiced

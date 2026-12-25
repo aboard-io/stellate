@@ -18,6 +18,7 @@ const APPS = [
   { id: 'chord-harp', get title() { return msg('studio-labs-chord-harp'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-hold-a-chord-and-sweep-across'); } },
   { id: 'graphical', get title() { return msg('studio-labs-graphical-sound'); }, cat: 'Play', col: 'violet', get about() { return msg('studio-labs-draw-a-score-play-a-bank'); } },
   { id: 'videotape', get title() { return msg('studio-labs-videotape-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-play-a-scene-through-two-heads'); } },
+  { id: 'table', cat: 'LABS', col: 'red', get title() { return msg('tabletop-title'); }, get about() { return msg('tabletop-about'); } },
   { id: 'tape-table', get title() { return msg('studio-labs-tape-table'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-a-loop-of-tape-strung-over'); } },
   { id: 'controls', cat: 'Play', col: 'blue',
     get title() { return msg('controls-title'); },
@@ -790,6 +791,7 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'aquarium') root.S88Aquarium?.stop();
     if (id !== 'bad-translator') root.S88BadTranslator?.stop();
     if (id !== 'moth') root.S88Moth?.stop();
+    if (id !== 'table') root.S88Table?.stop();
     if (id !== 'weather') root.S88Weather?.stop();
     if (id !== 'controls') root.S88ControlsPanel?.stop();
     if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
@@ -815,6 +817,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
   else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
   else if (id === 'moth') root.S88Moth.mount(container, host);
+  else if (id === 'table') root.S88Table.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
   else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);

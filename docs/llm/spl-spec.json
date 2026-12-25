@@ -7866,6 +7866,16 @@
     "table.use": [
       "value"
     ],
+    "tabletop.off": [
+      "t",
+      "value"
+    ],
+    "tabletop.use": [
+      "t",
+      "preset",
+      "notes",
+      "value"
+    ],
     "tape.cut": [
       "strip",
       "at",

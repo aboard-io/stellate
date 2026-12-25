@@ -1,0 +1,37 @@
+'use strict';
+// The Table's commands (ui/os/app/tabletop.js, ui/os/core/tabletop.js)
+module.exports = (H, assert) => {
+  const { S88C: C, S88App: A, S88: M, S88Doc: doc, S88Tabletop: T } = window;
+  const run = (id, a = {}) => C.exec('tabletop.' + id, a), now = () => A.tabletop();
+  const apart = s => s.things.every((a, i) => s.things.every((b, j) => j <= i || Math.hypot(a.x - b.x, a.y - b.y) >= T.reach(T.kind(a.kind)) + T.reach(T.kind(b.kind)) - 0.2));
+  return {
+    'tabletop: put on a track, taken off, and one undo for each'() {
+      const was = JSON.stringify(M.song.tracks); run('use', { t: 1 }); assert.equal(A.tabletopTrack(), 1); assert.equal(now().things.length, 3);
+      assert.deepEqual(window.S88Schema.validate(M.song), []);
+      run('use', { t: 2, preset: 'air' }); assert.equal(A.tabletopTrack(), 2, 'a song has one'); assert(!M.song.tracks[1].host);
+      doc.undo(); assert.equal(A.tabletopTrack(), 1); doc.undo(); assert.equal(JSON.stringify(M.song.tracks), was);
+      run('use', { t: 1 }); run('off'); assert.equal(now(), null);
+    },
+    'tabletop: nothing stands in anything else, and there is an end to it'() {
+      run('use', { t: 1 }); for (let i = 0; i < T.MOST - 3; ++i) run('add', { kind: 'fan', x: 0, y: 0 });
+      assert.equal(now().things.length, T.MOST); assert(apart(now())); assert(!C.can('tabletop.add', { kind: 'fan' })); assert(C.whyNot('tabletop.add', { kind: 'fan' }).includes(String(T.MOST)));
+      run('move', { slot: 5, x: now().things[1].x, y: now().things[1].y }); assert(apart(now()));
+      assert(!C.can('tabletop.add', { kind: 'in' }) && !C.can('tabletop.add', { kind: 'nothing' }));
+    },
+    'tabletop: only ends that fit are tied; what was led through is led on'() {
+      run('use', { t: 1 }); assert(!C.can('tabletop.tie', { from: 2, to: 1 })); assert(!C.can('tabletop.tie', { from: 1, to: 1 })); assert(!C.can('tabletop.tie', { from: 0, to: 1, belt: true }));
+      run('take', { slot: 1 }); assert.deepEqual(now().strings, [[0, 0, 2, 0, 100, 0]]);
+      run('add', { kind: 'fan' }); run('add', { kind: 'fan', x: 80 }); run('tie', { from: 1, to: 3, belt: true }); assert(now().strings.some(q => q[5])); doc.undo(); assert(!now().strings.some(q => q[5]));
+    },
+    'tabletop: a drag is one undo, a kept move stays, any junk is a table'() {
+      run('use', { t: 1 }); const at = () => T.value(T.at(now(), 1), 'SPEED'), was = at();
+      for (const value of [10, 20, 30]) C.exec('tabletop.set', { slot: 1, key: 'SPEED', value }, { merge: 'drag' }); assert.equal(at(), 30); doc.undo(); assert.equal(at(), was);
+      run('gesture', { slot: 1, key: 'SPEED', list: [0, 10, 4, 90] }); run('gesture', { slot: 1, key: 'SPEED', list: [2, 50, 3, 60] }); assert.deepEqual(now().gestures[0][2], [0, 10, 2, 50, 3, 60, 4, 90]); run('forget'); assert(!now().gestures);
+      for (const s of [null, 7, { things: [null, { slot: 0, kind: 'x' }, { slot: 0, kind: 'fan', x: 'q', set: { SPEED: 1e9 } }, { slot: 0, kind: 'fan' }], strings: [[0, 0, 0, 0], 4, null], mics: 'x', gestures: [[9]] }]) { const q = T.state(s); assert(q.things.length <= 1); assert.equal(q.strings.length, 0); assert.deepEqual(T.state(q), q); }
+    },
+    async 'tabletop: a script sets it up'() {
+      const r = await window.S88Spl.run('tabletop.use t=1\ntabletop.add kind="fan" x=60 y=0\ntabletop.set slot=3 key="SPEED" value=12\ntabletop.tie from=1 to=3', A.splHost); assert(r.ok, r.error && r.error.message);
+      assert.equal(T.value(T.at(now(), 3), 'SPEED'), 12); assert(JSON.parse(T.spec(now(), M.song)).strings.some(q => q[0] === 1 && q[2] === 3));
+    },
+  };
+};

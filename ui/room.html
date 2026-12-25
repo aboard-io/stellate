@@ -109,6 +109,10 @@
     style('kit/plain.css', 'ant-farm.css');
     DRAWN.push('ant-farm-art.js', 'ant-farm.js');
   }
+  if (id === 'lab:table') {
+    style('kit/plain.css', 'tape-table.css', 'table/table.css');
+    DRAWN.push('table/stand.js', ...window.S88Tabletop.THINGS.map(t => `table/things/${t.id}/look.js`), 'table/page.js');
+  }
   if (id === 'lab:moth') {
     style('kit/plain.css', 'moth.css');
     DRAWN.push('moth-art.js', 'moth.js');

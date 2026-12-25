@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
-const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['ring', 'top', 'lift', 'lever'];
+const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['up', 'across'];
 export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
 
 /** one line of a declaration in words, and what stands in quotes whole */
@@ -110,6 +110,9 @@ export function check(name) {
       for (const s of page.strange || []) if (!t.presets.some(([p]) => p === s.name)) say(`page.json: ${s.name} is no preset of it`);
     }
   }
+  // ---- a whole table to start from, if it brings one
+  const table = read(here('start.json'));
+  if (table) try { const q = JSON.parse(table), all = names(); if (!q.id || !q.name) say('start.json has an id and a name'); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); } catch (e) { say('start.json does not read: ' + e.message); }
   // ---- its half of the engine
   if (t.native) {
     const file = `${WOOD}/${upper(t.native)}.h`, c = read(path.join(root, file));
@@ -127,7 +130,8 @@ export function check(name) {
 /** the three files, as they should be */
 export function written() {
   const list = names().map(n => load(n).thing), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
-  const data = WAY + `(function () {\n'use strict';\nconst root = typeof window !== 'undefined' ? window : globalThis;\nroot.S88TableThings = [\n${list.map(t => '  ' + js(t) + ',').join('\n')}\n];\n})();\n`;
+  const starts = names().map(n => read(path.join(FOLDER, n, 'start.json'))).filter(Boolean).map(s => JSON.parse(s));
+  const data = WAY + `(function () {\n'use strict';\nconst root = typeof window !== 'undefined' ? window : globalThis;\nroot.S88TableThings = [\n${list.map(t => '  ' + js(t) + ',').join('\n')}\n];\nroot.S88TableStarts = [\n${starts.map(q => '  ' + js(q) + ',\n').join('')}];\n})();\n`;
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
   const dials = WAY + `#pragma once\n#include "Thing.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace dials {\n` + own.map(t => `struct ${cId(t.id)} {\n    enum { ${t.dials.map(d => d.id).join(', ')} };\n    static constexpr Dial LIST[] = {\n${t.dials.map(d => `        { "${d.id}", ${d.curve.toUpperCase()}, ${f(d.lo)}, ${f(d.hi)}, ${f(d.rest)} },`).join('\n')}\n    };\n};\n`).join('') + '} // namespace dials\n} // namespace tabletop\n} // namespace s88\n';
