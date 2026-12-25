@@ -123,7 +123,7 @@ struct Model { const char* name; Start start; Block block; Tick tick; bool uni =
 // a field of the editor: the operator's value it sets (its JSON key), the label and tip, and the models that have it
 // (bit m: model m; 0: all)
 // PHYS's models past the percussion (KindVoice.cpp and FreeReed.cpp name them)
-constexpr int PHYS_MELODICA = 32, PHYS_TONEWHEEL = 33, PHYS_PIPES = 34;
+constexpr int PHYS_MELODICA = 32, PHYS_TONEWHEEL = 33, PHYS_PIPES = 34, PHYS_AGOGO = 35;
 // models: a bit a model, 0 all of them (over 32 models in PHYS: 64 bits; the screens read it as a number, exact to bit 52)
 struct Field { const char* key; const char* label; const char* tip; uint64_t models; };
 struct Def {
@@ -187,7 +187,7 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 // the models, each in its own file
 extern const Model MATERIAL_VOICE;
 extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
-extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE; // HandPercussion.cpp (past MATERIAL)
+extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, AGOGO, TAIKO, TOM; // HandPercussion.cpp (past MATERIAL)
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
 double bowedWaves(Mem); // what those have on the string now, in squares of its waves
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
