@@ -1,6 +1,5 @@
-// FREE-FORM LINEAR TRACKS EDITOR & MASTERING METERS (ui/daw-freeform.js).
-// Plugs into S88Daw ('sound' when a free-form track is selected, 'mix' for LUFS / True Peak / Correlation
-// and Group VCA / extended send bus controls). Resilient to pre-merge WASM when new status fields are absent.
+// FREE-FORM LINEAR TRACKS EDITOR (ui/daw-freeform.js).
+// Plugs into S88Daw ('sound' when a free-form track is selected, 'mix' for Group VCA / extended send bus controls). Resilient to pre-merge WASM when new status fields are absent.
 // Defines window.S88DawFreeForm.
 (function () {
 'use strict';
@@ -146,96 +145,10 @@ function markerMenu(el, atSec, paint) {
   ], { label: msg('freeform-markers') });
 }
 
-// ======================================================================= mastering loudness & correlation meters
-const fmtLufs = v => (typeof v === 'number' && Number.isFinite(v) && v > -69.5 ? Units.number(v, { places: 1 }) : '—');
-const fmtDb = v => (typeof v === 'number' && Number.isFinite(v) && v > -69.5 ? Units.number(v, { places: 1, sign: true }) : '—');
-const fmtCorr = v => (typeof v === 'number' && Number.isFinite(v) ? Units.number(v, { places: 2, sign: true }) : '—');
-
-let meterRaf = 0;
-function updateMeters() {
-  const roots = document.querySelectorAll('.ff-meters');
-  if (!roots.length) return;
-  const st = M.status || {};
-  const mx = st.mix || {};
-  const lufsM = typeof mx.lufsM === 'number' ? mx.lufsM : null;
-  const lufsS = typeof mx.lufsS === 'number' ? mx.lufsS : null;
-  const lufsI = typeof mx.lufsI === 'number' ? mx.lufsI : null;
-  const tp = typeof mx.truePeak === 'number' ? mx.truePeak : null;
-  const corr = typeof st.corr === 'number' ? st.corr : (typeof mx.corr === 'number' ? mx.corr : null);
-  const mid = typeof st.mid === 'number' ? st.mid : (typeof mx.mid === 'number' ? mx.mid : null);
-  const side = typeof st.side === 'number' ? st.side : (typeof mx.side === 'number' ? mx.side : null);
-  const lufsPct = v => (v == null || !Number.isFinite(v) ? 0 : clamp((v + 60) / 60, 0, 1));
-  const corrPos = v => (v == null || !Number.isFinite(v) ? 50 : clamp((v + 1) * 50, 0, 100));
-
-  for (const r of roots) {
-    const set = (k, txt) => { const e = r.querySelector(`[data-ffm="${k}"]`); if (e && e.textContent !== txt) e.textContent = txt; };
-    set('lufsM', fmtLufs(lufsM));
-    set('lufsS', fmtLufs(lufsS));
-    set('lufsI', fmtLufs(lufsI));
-    set('tp', fmtDb(tp));
-    set('corr', fmtCorr(corr));
-    set('mid', fmtDb(mid));
-    set('side', fmtDb(side));
-    const tpEl = r.querySelector('[data-ffm="tp"]');
-    if (tpEl) tpEl.classList.toggle('hot', tp != null && tp > 0);
-    const barM = r.querySelector('[data-ffb="lufsM"]');
-    if (barM) barM.style.transform = `scaleX(${lufsPct(lufsM).toFixed(3)})`;
-    const barS = r.querySelector('[data-ffb="lufsS"]');
-    if (barS) barS.style.transform = `scaleX(${lufsPct(lufsS).toFixed(3)})`;
-    const barI = r.querySelector('[data-ffb="lufsI"]');
-    if (barI) barI.style.transform = `scaleX(${lufsPct(lufsI).toFixed(3)})`;
-    const dot = r.querySelector('[data-ffb="corr"]');
-    if (dot) {
-      dot.style.left = corrPos(corr).toFixed(1) + '%';
-      dot.classList.toggle('warn', corr != null && corr < 0);
-    }
-    const hint = r.querySelector('[data-ffm="hint"]');
-    if (hint) hint.hidden = lufsM != null || corr != null;
-  }
-}
-
-function startMeterLoop() {
-  if (meterRaf) return;
-  const tick = () => {
-    if (document.querySelector('.ff-meters')) updateMeters();
-    meterRaf = requestAnimationFrame(tick);
-  };
-  meterRaf = requestAnimationFrame(tick);
-}
-
-function meterStrip() {
-  const row = (label, key, bar) => h('div', { class: 'ff-mrow' },
-    h('span', { class: 'ff-mlbl' }, label),
-    bar ? h('span', { class: 'ff-mbar' }, h('i', { 'data-ffb': key })) : h('span', { class: 'ff-msep' }),
-    h('b', { class: 'ff-mval', 'data-ffm': key }, '—'));
-  const el = h('div', { class: 'ff-meters', role: 'group', 'aria-label': msg('freeform-mastering-loudness-and-phase-meters') },
-    row('M LUFS', 'lufsM', true),
-    row('S LUFS', 'lufsS', true),
-    row('I LUFS', 'lufsI', true),
-    row('True Peak dBTP', 'tp', false),
-    h('div', { class: 'ff-mrow' },
-      h('span', { class: 'ff-mlbl' }, msg('freeform-phase')),
-      h('span', { class: 'ff-corr', 'aria-hidden': 'true' }, h('em'), h('u', { 'data-ffb': 'corr' })),
-      h('b', { class: 'ff-mval', 'data-ffm': 'corr' }, '—')),
-    h('div', { class: 'ff-msrow' },
-      h('span', null, msg('freeform-meter-mid'), h('b', { 'data-ffm': 'mid' }, '—')),
-      h('span', null, msg('freeform-meter-side'), h('b', { 'data-ffm': 'side' }, '—'))),
-    h('p', { class: 'ff-mhint', 'data-ffm': 'hint', hidden: true }, msg('freeform-live-metering-awaits-wasm-rebuild')));
-  queueMicrotask(updateMeters);
-  startMeterLoop();
-  return el;
-}
-
-// ======================================================================= Mix plug: Mastering meters + Group VCA / extended send buses
+// ======================================================================= Mix plug: Group VCA / extended send buses
 if (window.S88Daw && window.S88Daw.plug) {
   window.S88Daw.plug('mix', g => {
     const s = S(), gs = s.groups || [], tr = s.tracks[g.U.t], mods = [];
-    mods.push({
-      id: 'ff-loudness',
-      name: msg('freeform-loudness'),
-      before: 'master',
-      sections: [{ w: [3, 3, 4], body: () => meterStrip() }],
-    });
     const maxFx = M.MAX_FX || 8;
     const hasExtended = gs.length > 0 || (s.fx || []).length > 3 || (tr && (tr.sends || []).length > 3);
     if (hasExtended || (s.fx && s.fx.length < maxFx)) {
@@ -571,8 +484,6 @@ if (window.S88Daw && window.S88Daw.plug) {
 window.S88DawFreeForm = {
   timeBaseBadge,
   clipPicture,
-  meterStrip,
-  updateMeters,
   rulerMode,
   setRulerMode,
   markerMenu,

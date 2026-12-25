@@ -82,13 +82,20 @@ function plan(source, o, tools = root.S88Automation) {
  * @param {any} opts SMART MIX's (its genre's profile, its target) @returns {Promise<any>} { ops, report } */
 async function listen(opts = {}) {
   const job = { song: JSON.parse(M.songForEngine ? M.songForEngine(M.song) : JSON.stringify(M.song)), opts };
-  await carry(job);
+  return listenWorker({ smart: job });
+}
+
+async function listenWorker(request, signal = undefined) {
+  await carry(request.job || request.smart);
+  if (signal?.aborted) return null;
   const roms = await root.S88Web.exportRoms(), w = new Worker('export-worker.js');
   try {
     return await new Promise((ok, no) => {
       w.onmessage = e => { if (e.data.done) ok(e.data.done); else no(new Error(e.data.error)); };
       w.onerror = e => no(new Error(e.message || 'the listening stopped'));
-      w.postMessage({ roms, smart: job });
+      if (signal?.aborted) return ok(null);
+      signal?.addEventListener('abort', () => ok(null), { once: true });
+      w.postMessage({ roms, ...request });
     });
   } finally { w.terminate(); }
 }
@@ -147,7 +154,14 @@ async function printTake(source,t,from,to) {
     return id;
   } finally { w.terminate(); }
 }
-if (root.S88App) root.S88App.printTake = printTake;
+if (root.S88App) {
+  root.S88App.printTake = printTake;
+  root.S88App.measureMix = (source, signal) => {
+    const job = plan(source, { format: '32f' });
+    if (job.error) throw new Error(job.error);
+    return listenWorker({ job, measure: true }, signal);
+  };
+}
 
 function save(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');

@@ -17,6 +17,13 @@ self.onmessage = async e => {
       return;
     }
     const X = /** @type {any} */ (self).S88Export, eng = await X.openEngine(/** @type {any} */ (self).S88Engine, d.roms, d.job.rate);
+    if (d.measure) {
+      importScripts('os/app/reference-math.js');
+      const meter = /** @type {any} */ (self).referenceMath.meter(eng.rate);
+      await X.render(eng, { ...d.job, mix: false }, { samples: meter.push });
+      self.postMessage({ done: meter.finish() });
+      return;
+    }
     let last = 0, breath = Date.now();
     const r = await X.render(eng, d.job, {
       sum: true, stopped: () => stop,

@@ -203,7 +203,7 @@ function load(eng, job) {
 
 /** Plays the job. io.progress(0..1), io.stopped() -> true to give up, io.rest() -> a promise: a moment for messages.
  * Resolves to null when stopped, else { files: [{name, parts, size, crc, peak, over, frames}], midi, stems, seconds, info }
- * @param {any} eng @param {ExportJob} job @param {{progress?:(p:number)=>void, stopped?:()=>boolean, rest?:()=>Promise<void>, sum?:boolean}} [io] */
+ * @param {any} eng @param {ExportJob} job @param {{samples?:(l:Float32Array,r:Float32Array)=>void, progress?:(p:number)=>void, stopped?:()=>boolean, rest?:()=>Promise<void>, sum?:boolean}} [io] */
 async function render(eng, job, io = {}) {
   load(eng, job);
   const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = Math.round(secs * rate);
@@ -244,7 +244,11 @@ async function render(eng, job, io = {}) {
   let mixN = 0, stemN = 0;
   // `late` samples of the mix and `pdc` of the stems go before the first that counts
   let mixSkip = single == null ? late : pdc, stemSkip = pdc, quiet = 0;
-  const flushMix = () => { if (mixN && mixW) mixW.add(mixB[0].slice(0, mixN), mixB[1].slice(0, mixN)); mixN = 0; };
+  const flushMix = () => {
+    if (mixN && io.samples) io.samples(mixB[0].subarray(0, mixN), mixB[1].subarray(0, mixN));
+    if (mixN && mixW) mixW.add(mixB[0].slice(0, mixN), mixB[1].slice(0, mixN));
+    mixN = 0;
+  };
   const flushStems = () => { if (stemN) { labels.forEach((l, i) => w.get(l).add(stemB[i][0].slice(0, stemN), stemB[i][1].slice(0, stemN))); if (pre && rest) { pre.add(preB[0].slice(0, stemN), preB[1].slice(0, stemN)); rest.add(restB[0].slice(0, stemN), restB[1].slice(0, stemN)); } } stemN = 0; };
   // one block, up to n frames; returns its peak
   const block = (/** @type {number} */ n, /** @type {number} */ done, /** @type {number} */ endMix, /** @type {number} */ endStem) => {

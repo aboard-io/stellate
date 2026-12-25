@@ -111,6 +111,7 @@ function post(msg, transfer) {
 }
 
 const B = window.S88Boot; // the start-up log (ui/model.js): what loads here, when, and what it found
+let unplugged = false;
 async function boot() {
   const AC = window.AudioContext || window.webkitAudioContext;
   B.begin('audio', 'AUDIO OUT');
@@ -134,7 +135,6 @@ async function boot() {
   // I reload the page it loads and then plays a second of audio ... from the song that was playing before": Safari
   // ran the old page's worklet on while the new one loaded.) The engine is taken off the speakers there and then and
   // its clock stopped; a page Safari keeps to come back to (the back button) is put back as it was.
-  let unplugged = false;
   window.addEventListener('pagehide', e => {
     if (!ctx) return;
     if (node && !unplugged) { try { node.disconnect(); unplugged = true; } catch (err) { /* not connected */ } }
@@ -233,16 +233,39 @@ async function loadBanks(tables) {
 // filters, and one channel where that place has one. Only what is heard here: an export comes from the engine
 /** @type {AudioNode | null} */
 let place = null;
-const speakers = (/** @type {AudioContext} */ ac) => place || ac.destination;
+// Insert a temporary comparison bus before Listen on. The engine output
+// and all taps remain untouched, including the one used for recording.
+const destination = (/** @type {AudioContext} */ ac) => place || ac.destination;
+let comparison = /** @type {{mine:GainNode, output:GainNode, reset:()=>void} | null} */ (null);
+const speakers = (/** @type {AudioContext} */ ac) => comparison?.mine || destination(ac);
+function compare(/** @type {()=>void} */ reset) {
+  const ac = ctx;
+  if (!node || !ac || comparison) return null;
+  const mine = ac.createGain(), reference = ac.createGain(), output = ac.createGain();
+  reference.gain.value = 0;
+  node.disconnect(destination(ac));
+  node.connect(mine).connect(output).connect(destination(ac));
+  reference.connect(output);
+  comparison = { mine, output, reset };
+  return { mine, reference, output, release() {
+    if (comparison?.mine !== mine) return;
+    comparison = null;
+    output.disconnect();
+    if (!node || unplugged) return;
+    node.disconnect(mine);
+    node.connect(destination(ac));
+  } };
+}
 /** @type {any} */ (M).listenOn = (/** @type {{ mono?: number, gain?: number, bands: { type: BiquadFilterType, hz: number, q?: number, db?: number }[] } | null} */ x) => {
   const ac = ctx; if (!ac || !node) return;
-  try { node.disconnect(speakers(ac)); } catch (e) { /* not connected */ } if (place) place.disconnect(); place = null;
+  const endNode = comparison?.output || node;
+  try { endNode.disconnect(destination(ac)); } catch (e) { /* not connected */ } if (place) place.disconnect(); place = null;
   if (x) {
     const g = new GainNode(ac, { gain: Math.pow(10, (x.gain || 0) / 20), channelCount: x.mono ? 1 : 2, channelCountMode: 'explicit' }); /** @type {AudioNode} */ let end = g;
     for (const b of x.bands) { /* (a pass filter's Q is in dB here) */ const f = new BiquadFilterNode(ac, { type: b.type, frequency: b.hz, Q: /pass/.test(b.type) ? 20 * Math.log10(b.q ?? Math.SQRT1_2) : 1, gain: b.db || 0 }); end.connect(f); end = f; }
     end.connect(ac.destination); place = g;
   }
-  node.connect(speakers(ac));
+  endNode.connect(destination(ac));
 };
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
 /** @type {ArrayBuffer | null} */
@@ -562,6 +585,7 @@ const offThread = (/** @type {string} */ cmd, /** @type {any[]} */ args) => { //
 };
 /** @type {EngineCall} */
 async function call(cmd, ...args) {
+  if (cmd === 'play' || cmd === 'stop') comparison?.reset();
   await (booted || (booted = boot()));
   if (cmd === 'sungFind') return sungWork({ media: args[0]?.media, from: args[0]?.from, len: args[0]?.len }, node);
   if (platform[cmd]) return platform[cmd](...args);
@@ -755,7 +779,7 @@ window.S88Web = {
       sampleRate: ctx.sampleRate || 48000,
     };
   },
-  offline, exportRoms,
+  offline, exportRoms, compare,
   budgetRaw: null, // (the memory budget as the screen last read it: os/app/budget.js puts it in; the engine calls up to no screen)
   call,
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },

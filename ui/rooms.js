@@ -10,7 +10,12 @@
 'use strict';
 const msg = window.S88L10n.t;
 
+root.S88App.reference.open = () => root.S88Surface.page.enter('room:reference');
 const LIST = {
+  reference: {
+    get name() { return msg('ref-title'); },
+    files: ['room-reference.css', 'room-reference-audio.js', 'room-reference.js']
+  },
   remix: { get name() { return msg('rooms-remix'); }, files: ['room-remix.js'] },
   decks: { get name() { return msg('rooms-decks'); }, files: ['room-decks.js'] },
   video: { get name() { return msg('rooms-video'); }, files: ['room-video.js'] },

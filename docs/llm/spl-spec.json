@@ -6666,6 +6666,19 @@
     "radiophonic.wav": [
       "value"
     ],
+    "reference.measure": [
+      "value"
+    ],
+    "reference.open": [
+      "value"
+    ],
+    "reference.reach": [
+      "value"
+    ],
+    "reference.target": [
+      "purpose",
+      "value"
+    ],
     "remix.amount": [
       "value"
     ],
@@ -8870,7 +8883,7 @@
       "value"
     ]
   },
-  "iconsCount": 399,
+  "iconsCount": 400,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
