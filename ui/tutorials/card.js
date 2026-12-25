@@ -4,6 +4,7 @@
 // Loaded by ui/room-learn.js when one is opened. Defines window.S88TutorialCard: open(id, g, source), close(), now, read(source), problems(t).
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const doc = root.document, KEEP = 's88.tutorials', TICK = 150, STEADY = 450; // (ms: a slider on its way past the right number is not there yet)
 const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SCALE = { MAJOR: [0, 2, 4, 5, 7, 9, 11], MINOR: [0, 2, 3, 5, 7, 8, 10] };
 /** @type {any} */ let T = null; // the tutorial that is open: {id, t, p (its progress), phase, learned, okAt, fresh, score, was}
@@ -164,12 +165,12 @@ function look() {
 
 // ================================================================ THE CARD
 function build() {
-  const head = H('header', { title: 'Drag to move it' }), body = H('div', { class: 'tbody', 'aria-live': 'polite' }), foot = H('footer'), el = H('section', { class: 'pl tcard', role: 'region', 'aria-label': 'Tutorial' }, head, body, foot), ring = H('div', { class: 'tring', 'aria-hidden': 'true', hidden: true }); doc.body.append(ring, el); C = { el, head, body, foot, ring };
+  const head = H('header', { title: msg('card-drag-to-move-it') }), body = H('div', { class: 'tbody', 'aria-live': 'polite' }), foot = H('footer'), el = H('section', { class: 'pl tcard', role: 'region', 'aria-label': msg('card-tutorial') }, head, body, foot), ring = H('div', { class: 'tring', 'aria-hidden': 'true', hidden: true }); doc.body.append(ring, el); C = { el, head, body, foot, ring };
   for (const k of ['keydown', 'wheel', 'pointerdown']) el.addEventListener(k, e => { if (k !== 'keydown' || e.target.closest('button') && [' ', 'Enter'].includes(e.key)) e.stopPropagation(); });
   head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; head.setPointerCapture(e.pointerId); const move = q => Object.assign(el.style, { left: Math.max(4, Math.min(root.innerWidth - r.width - 4, q.clientX - x)) + 'px', top: Math.max(4, Math.min(root.innerHeight - 50, q.clientY - y)) + 'px', right: 'auto', bottom: 'auto', width: r.width + 'px' }); head.addEventListener('pointermove', move); const off = () => head.removeEventListener('pointermove', move); head.addEventListener('pointerup', off, { once: true }); head.addEventListener('pointercancel', off, { once: true }); });
 }
 const button = (label, k, go, o = {}) => H('button', { type: 'button', class: 'pl-b' + (o.go ? ' go' : ''), 'data-k': k, disabled: o.off || null, onclick: go }, label);
-const meter = () => { const p = T.p, sc = T.score || { have: 0, need: 1, say: '' }, box = C.body.querySelector('.tfar'), done = p.done[p.at]; if (!box) return; box.replaceChildren(H('div', { role: 'progressbar', 'aria-label': 'This step', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(sc.have / sc.need * 100) }, H('i', { style: { width: sc.have / sc.need * 100 + '%' } })), H('span', null, done ? 'Done' : sc.say)); const n = C.foot.querySelector('[data-k=tnext]'); if (n) { n.textContent = done ? 'Next' : 'Skip'; n.classList.toggle('go', !!done); } };
+const meter = () => { const p = T.p, sc = T.score || { have: 0, need: 1, say: '' }, box = C.body.querySelector('.tfar'), done = p.done[p.at]; if (!box) return; box.replaceChildren(H('div', { role: 'progressbar', 'aria-label': msg('card-this-step'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(sc.have / sc.need * 100) }, H('i', { style: { width: sc.have / sc.need * 100 + '%' } })), H('span', null, done ? 'Done' : sc.say)); const n = C.foot.querySelector('[data-k=tnext]'); if (n) { n.textContent = done ? msg('card-next') : msg('card-skip'); n.classList.toggle('go', !!done); } };
 // One introduction for every tutorial. Its diagram never edits the open song.
 const HIDE_BASICS = 's88.tutorials.hideBasics';
 let hiddenHere = false;
@@ -203,8 +204,8 @@ function basics() {
   if (T.phase === 'offer') {
     C.body.replaceChildren(H('h3', null, 'New to Stellate?'),
       H('p', null, 'Try a quick tour of tracks, bars, patterns and sections before this tutorial. Your song stays as it is.'),
-      button('Take the tour', 'ttour', () => basicsPage(0), { go: true }));
-    C.foot.replaceChildren(button('Skip for now', 'tskip', startLesson), button('Dismiss and don’t show again', 'tdismiss', dismissBasics));
+      button(msg('card-take-the-tour'), 'ttour', () => basicsPage(0), { go: true }));
+    C.foot.replaceChildren(button(msg('card-skip-for-now'), 'tskip', startLesson), button(msg('card-dismiss-and-don-t-show-again'), 'tdismiss', dismissBasics));
     return;
   }
   const i = T.page, tried = T.tried;
@@ -214,7 +215,7 @@ function basics() {
     ['Patterns repeat', 'A pattern is a short set of notes or drum hits on one track. Here the same one-bar drum pattern, A, repeats in bar 2.', 'Change pattern A', 'Both bars changed because they share a pattern. In Notes, choose Make this one different to edit just one.'],
     ['Sections shape the song', 'A section is a stretch of the song that includes all tracks. Here the verse lasts two bars. Add a chorus after it.', 'Add a chorus', 'The chorus uses the same drum pattern and brings in bass. Read across for what changes, down for what plays together.']
   ][i];
-  const row = (name, cells, kind) => H('div', { class: 'tour-row ' + kind }, H('b', null, name), cells.map(x => H('span', x === '–' ? { class: 'silent', 'aria-label': 'Silent' } : null, x)));
+  const row = (name, cells, kind) => H('div', { class: 'tour-row ' + kind }, H('b', null, name), cells.map(x => H('span', x === '–' ? { class: 'silent', 'aria-label': msg('card-silent') } : null, x)));
   const chart = H('div', { class: 'tour-chart' });
   if (i === 1) {
     chart.append(row('Bar', ['1', '2'], 'labels'), row('Beat', Array(2).fill(tried ? '1  2  3' : '1  2  3  4'), 'drums'));
@@ -228,9 +229,9 @@ function basics() {
     if (!i && !tried) chart.append(row('Bass', ['B', 'B'], 'bass'));
   }
   C.body.replaceChildren(H('h3', null, title), H('p', null, tried ? result : detail), chart,
-    button(tried ? 'Reset example' : action, 'ttry', () => { T.tried = !tried; draw(); }));
-  C.foot.replaceChildren(button('Back', 'tprev', () => { if (i) basicsPage(i - 1); else { T.phase = 'offer'; draw(); } }),
-    H('span', { class: 'sp' }), button(i === 3 ? 'Start tutorial' : 'Next', 'tforward', i === 3 ? startLesson : () => basicsPage(i + 1), { go: true }));
+    button(tried ? msg('card-reset-example') : action, 'ttry', () => { T.tried = !tried; draw(); }));
+  C.foot.replaceChildren(button(msg('card-back'), 'tprev', () => { if (i) basicsPage(i - 1); else { T.phase = 'offer'; draw(); } }),
+    H('span', { class: 'sp' }), button(i === 3 ? msg('card-start-tutorial') : msg('card-next'), 'tforward', i === 3 ? startLesson : () => basicsPage(i + 1), { go: true }));
 }
 
 const study = {
@@ -244,17 +245,17 @@ const study = {
 };
 function draw() {
   if (!T) return; if (!C) build(); const { t, p, phase } = T, name = phase === 'basics' ? 'Stellate basics' : t ? t.title : 'Tutorial', shut = C.el.classList.contains('shut'), focused = doc.activeElement && C.el.contains(doc.activeElement) ? doc.activeElement.dataset.k : ''; T.said = '';
-  C.head.replaceChildren(H('b', null, name), H('span', null, phase === 'basics' ? T.page + 1 + ' of 4' : phase === 'step' ? p.at + 1 + ' of ' + t.steps.length : ''), H('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'tfold', 'aria-expanded': String(!shut), 'aria-label': shut ? 'Open the card' : 'Fold the card', onclick: () => { C.el.classList.toggle('shut'); draw(); } }, root.S88Plain.icon(shut ? 'down' : 'up', 16)), H('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'tclose', 'aria-label': 'Close the tutorial', title: 'It opens again where you left it', onclick: close }, root.S88Plain.icon('close', 16)));
+  C.head.replaceChildren(H('b', null, name), H('span', null, phase === 'basics' ? T.page + 1 + ' of 4' : phase === 'step' ? p.at + 1 + ' of ' + t.steps.length : ''), H('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'tfold', 'aria-expanded': String(!shut), 'aria-label': shut ? msg('card-open-the-card') : msg('card-fold-the-card'), onclick: () => { C.el.classList.toggle('shut'); draw(); } }, root.S88Plain.icon(shut ? 'down' : 'up', 16)), H('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'tclose', 'aria-label': msg('card-close-the-tutorial'), title: msg('card-it-opens-again-where-you-left'), onclick: close }, root.S88Plain.icon('close', 16)));
   C.el.classList.toggle('tour-offer', phase === 'offer');
   if (phase === 'offer' || phase === 'basics') basics();
   else if (phase === 'bad') { C.body.replaceChildren(H('h3', null, 'It did not open'), H('p', { class: 'bad' }, T.err)); C.foot.replaceChildren(); }
   else if (phase === 'ask' && T.id === 'bigger') {
     C.body.replaceChildren(H('h3', null, 'Start with A big drop'), H('p', null, 'Part 2 builds on the kick, snare roll and bass line from part 1. Finish that lesson or open its saved disk from the song menu.'));
-    C.foot.replaceChildren(button('Go to part 1', 'tfirst', () => open('drop', g), { go: true }));
+    C.foot.replaceChildren(button(msg('card-go-to-part-1'), 'tfirst', () => open('drop', g), { go: true }));
   }
-  else if (phase === 'ask') { C.body.replaceChildren(H('p', null, t.about), H('p', null, p ? 'Its song is not open now.' : 'It starts a new song. Undo brings this one back.')); C.foot.replaceChildren(H('span', { class: 'sp' }), button('Start in a new song', 'tstart', begin, { go: true })); }
-  else if (phase === 'end') { const r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, 'That is the end'), H('p', null, t.finish)].filter(Boolean)); if (T.id === 'drop') C.body.append(button('Part 2 · Make the drop much bigger', 'tbigger', () => open('bigger', g), { go: true }));
-    C.foot.replaceChildren(button('Save as a disk', 'tsave', () => root.S88DawFiles.save(g)), button('Again', 'tagain', () => { T.p = null; offerBasics(); }), H('span', { class: 'sp' }), button('Close', 'tdone', close, { go: true })); }
+  else if (phase === 'ask') { C.body.replaceChildren(H('p', null, t.about), H('p', null, p ? 'Its song is not open now.' : 'It starts a new song. Undo brings this one back.')); C.foot.replaceChildren(H('span', { class: 'sp' }), button(msg('card-start-in-a-new-song'), 'tstart', begin, { go: true })); }
+  else if (phase === 'end') { const r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, 'That is the end'), H('p', null, t.finish)].filter(Boolean)); if (T.id === 'drop') C.body.append(button(msg('card-part-2-make-the-drop-much'), 'tbigger', () => open('bigger', g), { go: true }));
+    C.foot.replaceChildren(button(msg('card-save-as-a-disk'), 'tsave', () => root.S88DawFiles.save(g)), button(msg('card-again'), 'tagain', () => { T.p = null; offerBasics(); }), H('span', { class: 'sp' }), button(msg('app-close'), 'tdone', close, { go: true })); }
   else { const st = step(), r = T.learned >= 0 ? t.steps[T.learned].recap : ''; C.body.replaceChildren(...[r && H('p', { class: 'got' }, r), H('h3', null, st.goal), H('p', null, st.ask), st.do && H('p', null, button(st.do.say, 'tdo', () => { const [w, a, b] = st.at.split(' ');
     if (w === 'notes') {
       if (!song().sections[a - 1] || !song().tracks[b - 1]) return;
@@ -264,7 +265,7 @@ function draw() {
       where();
     } else g.act(st.do.run, st.do.args || {});
     g.paint(); })), H('div', { class: 'tfar' })].filter(Boolean)); C.body.scrollTop = 0;
-    C.foot.replaceChildren(button('Back', 'tback', () => at(p.at - 1), { off: !p.at }), button('Show me', 'tshow', where), H('span', { class: 'sp' }), button('Skip', 'tnext', () => { if (p.at + 1 < t.steps.length) at(p.at + 1); else end(-1); })); meter(); }
+    C.foot.replaceChildren(button(msg('card-back'), 'tback', () => at(p.at - 1), { off: !p.at }), button(msg('card-show-me'), 'tshow', where), H('span', { class: 'sp' }), button(msg('card-skip'), 'tnext', () => { if (p.at + 1 < t.steps.length) at(p.at + 1); else end(-1); })); meter(); }
   if (study[T.id] && (phase === 'step' || phase === 'end')) {
     const [tip,label,path] = study[T.id];
     C.body.append(H('details',null,H('summary',null,'Listening tip and further reading'), H('p',null,tip),

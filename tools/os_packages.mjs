@@ -15,7 +15,7 @@ import { loadList, packages } from './os_files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui'), OS = path.join(UI, 'os');
-const ENV = new Set(['S88Blitter', 'S88Trouble', 'S88Engine', 'S88Probe']); // (ui/script.html, the tests)
+const ENV = new Set(['S88Blitter', 'S88L10n', 'S88Trouble', 'S88Engine', 'S88Probe']); // (ui/script.html, the tests)
 const pkgs = packages, byName = new Map(pkgs.map(p => [p.name, p]));
 const fileOf = (p, f) => path.join(OS, p.dir, f);
 const rel = f => path.relative(UI, f).split(path.sep).join('/');

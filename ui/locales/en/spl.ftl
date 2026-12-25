@@ -1009,83 +1009,161 @@ repl-amount-on = { $amount ->
 repl-at-pattern = { $track } · { $pattern } · { $tempo } BPM
 # Where the typed commands act: a track and the tempo.
 repl-at-track = { $track } · { $tempo } BPM
+# What the typed command abc does.
 repl-cmd-abc = Export active pattern to ABC or import ABC notes
+# What the typed command accent does.
 repl-cmd-accent = Accent the notes on these steps (numbered from 0, as rows shows them)
+# What the typed command add does.
 repl-cmd-add = Append a single MIDI note to active pattern
+# What the typed command alias does.
 repl-cmd-alias = List or define custom command shortcuts
+# What the typed command append does.
 repl-cmd-append = Append a phrase on the next bar boundary
+# What the typed command bars does.
 repl-cmd-bars = Resize active section length in bars
+# What the typed command bpm does.
 repl-cmd-bpm = Set song tempo in beats per minute
+# What the typed command cascade does.
 repl-cmd-cascade = Each note sets off later ones, each from the one before: scale steps, semitones, steps later, softer
+# What the typed command chord does.
 repl-cmd-chord = Set the active scene chord progression
+# What the typed command clear does.
 repl-cmd-clear = Clear the REPL output log
+# What the typed command clip does.
 repl-cmd-clip = Edit an audio clip on the active track
+# What the typed command clips does.
 repl-cmd-clips = Open the recordings, or list the track's clips
+# What the typed command cloud does.
 repl-cmd-cloud = Notes at random in the key, inside bounds that move: two values go from the first to the last. again: another draw
+# What the typed command copy does.
 repl-cmd-copy = Copy active pattern notes to REPL clipboard
+# What the typed command cutoff does.
 repl-cmd-cutoff = Hold the filter cutoff, or sweep it through several values, over the pattern or measures
+# What the typed command def does.
 repl-cmd-def = Define a reusable SPL function
+# What the typed command del does.
 repl-cmd-del = Clear all notes from active pattern
+# What the typed command down does.
 repl-cmd-down = Transpose active pattern down by semitones
+# What the typed command drums does.
 repl-cmd-drums = Write drum rows by name (x a hit, X a hard one, . a rest); the pads not named stay. Alone: show the rows
+# What the typed command euclid does.
 repl-cmd-euclid = Generate an evenly-spaced Euclidean rhythm or motif
+# What the typed command export does.
 repl-cmd-export = Save the song as sound files, stems, a MIDI file, or all of them in a zip
+# What the typed command for does.
 repl-cmd-for = Iterate over a list in SPL
+# What the typed command gate does.
 repl-cmd-gate = How much of its length each note you write sounds, in percent
+# What the typed command genre does.
 repl-cmd-genre = Pick a genre, change a field of its script, hear a song of it
+# What the typed command harm does.
 repl-cmd-harm = Add a diatonic harmony voice (default 2 = third)
+# What the typed command hear does.
 repl-cmd-hear = Audition the active pattern immediately
+# What the typed command help does.
 repl-cmd-help = Show console help or a focused topic
+# What the typed command history does.
 repl-cmd-history = Show recent commands (rerun with !N)
+# What the typed command hold does.
 repl-cmd-hold = How long the notes sound, in steps or as 1/8, filled in from the first to the last
+# What the typed command in does.
 repl-cmd-in = Enter a track, section, measure range, or compound scope
+# What the typed command inv does.
 repl-cmd-inv = Invert melody intervals around first note
+# What the typed command key does.
 repl-cmd-key = Set song root key and optional scale
+# What the typed command kind does.
 repl-cmd-kind = Show or change the kind of sound on this track. It comes back to the last sound it had of that kind
+# What the typed command len does.
 repl-cmd-len = Show or set active pattern length in steps (1..256)
+# What the typed command let does.
 repl-cmd-let = Bind a variable in the persistent SPL session
+# What the typed command ls does.
 repl-cmd-ls = List tracks, scenes, or available presets
+# What the typed command mangle does.
 repl-cmd-mangle = Add or change what plays on top of the pattern: ACID, ARP, ROLL, ECHO, HUMANIZE ...
+# What the typed command master does.
 repl-cmd-master = Set final mix master output level (0..100)
+# What the typed command meter does.
 repl-cmd-meter = Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)
+# What the typed command mono does.
 repl-cmd-mono = One note at a time on this track, so slides glide
+# What the typed command mute does.
 repl-cmd-mute = Toggle mute on active or specified track
+# What the typed command = does.
 repl-cmd-notes = Write a phrase directly to the active pattern
+# What the typed command oct does.
 repl-cmd-oct = Shift active pattern by octaves (e.g. 1 or -1)
+# What the typed command out does.
 repl-cmd-out = Pop back up one context level (or all to song root)
+# What the typed command pan does.
 repl-cmd-pan = Set track stereo pan (-50 L .. 50 R)
+# What the typed command paste does.
 repl-cmd-paste = Paste REPL clipboard into active pattern
+# What the typed command pitch does.
 repl-cmd-pitch = The pitch of the notes, filled in from the first to the last in the key; their rhythm stays
+# What the typed command play does.
 repl-cmd-play = Start song playback
+# What the typed command poly does.
 repl-cmd-poly = Chords on this track
+# What the typed command preset does.
 repl-cmd-preset = Load a sound by its name, or a part of it
+# What the typed command redo does.
 repl-cmd-redo = Redo the previously undone edit
+# What the typed command repeat does.
 repl-cmd-repeat = Run an SPL block n times
+# What the typed command rev does.
 repl-cmd-rev = Reverse pattern note order (retrograde)
+# What the typed command rows does.
 repl-cmd-rows = Display active pattern as step-grid rows
+# What the typed command say does.
 repl-cmd-say = Print an SPL expression to the REPL log
+# What the typed command scale does.
 repl-cmd-scale = Set song scale for composition & transforms
+# What the typed command section does.
 repl-cmd-section = List the sections, or change the one you are in
+# What the typed command show does.
 repl-cmd-show = Print active pattern as phrase text & prefill editor
+# What the typed command slide does.
 repl-cmd-slide = Glide into the notes on these steps (numbered from 0, as rows shows them)
+# What the typed command solo does.
 repl-cmd-solo = Toggle solo on active or specified track
+# What the typed command stats does.
 repl-cmd-stats = Show SPL runtime stats and loaded libraries
+# What the typed command step does.
 repl-cmd-step = Move notes diatonically within song scale
+# What the typed command stop does.
 repl-cmd-stop = Stop song playback
+# What the typed command style does.
 repl-cmd-style = Switch phrase display/input notation mode
+# What the typed command sub does.
 repl-cmd-sub = Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it
+# What the typed command swing does.
 repl-cmd-swing = Set global groove swing amount (50 straight .. 75 hard)
+# What the typed command tempo does.
 repl-cmd-tempo = Bend the tempo: a point at a bar and how it goes on to the next, or a swell in every bar
+# What the typed command test does.
 repl-cmd-test = Write a test, or run the ones you wrote or the machine's own
+# What the typed command track does.
 repl-cmd-track = Select a track by number or name; add, rename or remove one
+# What the typed command tuning does.
 repl-cmd-tuning = Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)
+# What the typed command undo does.
 repl-cmd-undo = Undo the last edit
+# What the typed command unit does.
 repl-cmd-unit = Give every note you write one length, over as many bars as it takes. off: a bar is shared by what is in it
+# What the typed command up does.
 repl-cmd-up = Transpose active pattern up by semitones
+# What the typed command vel does.
 repl-cmd-vel = How loud the notes are, filled in from the first to the last. slow: most of the change comes late; fast: early
+# What the typed command view does.
 repl-cmd-view = Switch workstation room
+# What the typed command vol does.
 repl-cmd-vol = Set track mixer level (0..100)
+# What the typed command where does.
 repl-cmd-where = Show active song, track, pattern, BPM & key
+# What the typed command write does.
 repl-cmd-write = Replace active pattern notes with a phrase
 repl-engine-audition-active-pattern = Audition active pattern
 repl-engine-browse-compose-mix-or-spl-help = Browse compose, mix, or spl help
@@ -1141,105 +1219,286 @@ repl-track-number = Track #{ $index } (add s <n> / m <a-b>)
 
 ## Words of SPL
 
+# What the SPL word about does.
 spl-word-about = Short summary displayed in FX picker and inspector.
+# What the SPL word abs does.
 spl-word-abs = Absolute value of a number.
+# What the SPL word all does.
 spl-word-all = True if every element in list is truthy.
+# What the SPL word allpass does.
 spl-word-allpass = Phase-shifting all-pass filter stage.
+# What the SPL word and does.
 spl-word-and = Short-circuit logical AND.
+# What the SPL word any does.
 spl-word-any = True if at least one element in list is truthy.
+# What the SPL word as does.
 spl-word-as = Bind the 0-based loop counter in repeat.
+# What the SPL word atan2 does.
 spl-word-atan2 = Arc tangent of y / x in radians.
+# What the SPL word bandpass does.
 spl-word-bandpass = 2-pole band-pass filter.
+# What the SPL word beatPhase does.
 spl-word-beat-phase = Song-synced ramp 0..1 repeating every N beats.
+# What the SPL word break does.
 spl-word-break = Exit the innermost loop immediately.
+# What the SPL word call does.
 spl-word-call = Invoke a function value with arguments.
+# What the SPL word ceil does.
 spl-word-ceil = Round number up to the nearest integer.
+# What the SPL word clamp does.
 spl-word-clamp = Restrict x to the inclusive range [lo, hi].
+# What the SPL word continue does.
 spl-word-continue = Skip to the next iteration of the innermost loop.
+# What the SPL word control does.
 spl-word-control = Define faceplate display curve and unit for a knob.
+# What the SPL word copy does.
 spl-word-copy = Deep copy a list or map.
+# What the SPL word cos does.
 spl-word-cos = Cosine of angle in radians.
+# What the SPL word cosTurns does.
 spl-word-cos-turns = Cosine evaluated in normalized cycles (0..1 = 2π rad).
+# What the SPL word def does.
 spl-word-def = Define a function. Last expression or return value is returned.
+# What the SPL word delay does.
 spl-word-delay = Single-line delay helper.
+# What the SPL word effect does.
 spl-word-effect = Declare a stereo effect, compiled to run in the engine.
+# What the SPL word elif does.
 spl-word-elif = Else-if branch inside an if block. SPL rejects "else if".
+# What the SPL word else does.
 spl-word-else = Fallback branch inside an if block.
+# What the SPL word end does.
 spl-word-end = Close def, if, for, while, repeat, or effect block.
+# What the SPL word exp does.
 spl-word-exp = Natural exponential e^x.
+# What the SPL word faceplate does.
 spl-word-faceplate = Set effect unit faceplate title.
+# What the SPL word fail does.
 spl-word-fail = Abort execution with an explicit error message.
+# What the SPL word false does.
 spl-word-false = Boolean false literal.
+# What the SPL word fill does.
 spl-word-fill = Create a list of length n filled with val.
+# What the SPL word filter does.
 spl-word-filter = Keep elements where fn(item) is truthy.
+# What the SPL word find does.
 spl-word-find = Index of first substring match, or -1.
+# What the SPL word float32 does.
 spl-word-float32 = Round number to IEEE-754 32-bit float precision.
+# What the SPL word floor does.
 spl-word-floor = Round number down to the nearest integer.
+# What the SPL word for does.
 spl-word-for = Iterate over each element of a list (or range).
+# What the SPL word format does.
 spl-word-format = Format string with placeholders.
+# What the SPL word handle does.
 spl-word-handle = Bind a graph drag axis (up, width, etc.) to a knob.
+# What the SPL word has does.
 spl-word-has = True if map contains key.
+# What the SPL word here does.
 spl-word-here = Current editing context map (track, pattern, notes).
+# What the SPL word highpass does.
 spl-word-highpass = 2-pole resonant high-pass filter.
+# What the SPL word if does.
 spl-word-if = Conditional branch. Use elif (never "else if").
+# What the SPL word in does.
 spl-word-in = Membership / iteration keyword used with for.
+# What the SPL word index does.
 spl-word-index = Index of val in list, or -1.
+# What the SPL word join does.
 spl-word-join = Join list items into a string separated by sep.
+# What the SPL word keys does.
 spl-word-keys = List of all keys in a map.
+# What the SPL word knob does.
 spl-word-knob = Declare a control knob (default value 0..100).
+# What the SPL word knobvalue does.
 spl-word-knobvalue = Parse a knob literal string into a numeric 0..100 value.
+# What the SPL word left does.
 spl-word-left = Output sample for the left stereo channel.
+# What the SPL word len does.
 spl-word-len = Length of a list, string, or map.
+# What the SPL word let does.
 spl-word-let = Declare a local variable in the current block scope.
+# What the SPL word line does.
 spl-word-line = Allocate a delay line buffer (max 25.6s total).
+# What the SPL word list does.
 spl-word-list = Construct a list from arguments or copy a sequence.
+# What the SPL word log does.
 spl-word-log = Natural logarithm ln(x).
+# What the SPL word log2 does.
 spl-word-log2 = Base-2 logarithm log₂(x).
+# What the SPL word lower does.
 spl-word-lower = Convert string to lowercase.
+# What the SPL word lowpass does.
 spl-word-lowpass = 2-pole resonant low-pass filter.
+# What the SPL word map does.
 spl-word-map = Transform each element via fn(item).
+# What the SPL word max does.
 spl-word-max = Largest of the given numbers.
+# What the SPL word meter does.
 spl-word-meter = Attach a level/GR meter to the faceplate.
+# What the SPL word min does.
 spl-word-min = Smallest of the given numbers.
+# What the SPL word none does.
 spl-word-none = Empty / null sentinel value (use with ?? fallback).
+# What the SPL word not does.
 spl-word-not = Logical negation.
+# What the SPL word num does.
 spl-word-num = Convert string or value to a number.
+# What the SPL word or does.
 spl-word-or = Short-circuit logical OR.
+# What the SPL word oversample does.
 spl-word-oversample = In an effect: run these lines 2, 4 or 8 times as fast, so a curve does not fold back.
+# What the SPL word pick does.
 spl-word-pick = Choose one element using the deterministic RNG.
+# What the SPL word picture does.
 spl-word-picture = Select faceplate graph visualizer (cycle, taps, space, transfer, response).
+# What the SPL word pop does.
 spl-word-pop = Remove and return the last element of list.
+# What the SPL word pow does.
 spl-word-pow = Raise a to the power b.
+# What the SPL word push does.
 spl-word-push = Append val to list in place.
+# What the SPL word rand does.
 spl-word-rand = Deterministic uniform random float in [0, 1).
+# What the SPL word randint does.
 spl-word-randint = Deterministic random integer in [lo, hi].
+# What the SPL word range does.
 spl-word-range = List of integers from a up to b (exclusive).
+# What the SPL word read does.
 spl-word-read = Read interpolated sample from a delay line.
+# What the SPL word repeat does.
 spl-word-repeat = Repeat a block n times.
+# What the SPL word return does.
 spl-word-return = Return immediately from the enclosing def.
+# What the SPL word reverse does.
 spl-word-reverse = Return a reversed copy of list.
+# What the SPL word right does.
 spl-word-right = Output sample for the right stereo channel.
+# What the SPL word round does.
 spl-word-round = Round number to the nearest integer.
+# What the SPL word say does.
 spl-word-say = Emit a value/message to the REPL output log.
+# What the SPL word scaled does.
 spl-word-scaled = Read a knob mapped through its declared control() curve.
+# What the SPL word scope does.
 spl-word-scope = Attach a stereo or mono mini oscilloscope.
+# What the SPL word seed does.
 spl-word-seed = Seed the deterministic RNG for reproducible output.
+# What the SPL word sign does.
 spl-word-sign = Return -1, 0, or 1 according to the sign of x.
+# What the SPL word signal does.
 spl-word-signal = Choose audition signal when testing in isolation.
+# What the SPL word sin does.
 spl-word-sin = Sine of angle in radians.
+# What the SPL word sinTurns does.
 spl-word-sin-turns = Sine evaluated in normalized cycles (0..1 = 2π rad).
+# What the SPL word slice does.
 spl-word-slice = Sub-list or substring from index a to b.
+# What the SPL word song does.
 spl-word-song = Current song map in console/script execution.
+# What the SPL word sort does.
 spl-word-sort = Return a sorted copy of list.
+# What the SPL word split does.
 spl-word-split = Split string s into a list on separator sep.
+# What the SPL word sqrt does.
 spl-word-sqrt = Square root of x.
+# What the SPL word str does.
 spl-word-str = Convert any value to a string.
+# What the SPL word sum does.
 spl-word-sum = Sum all numeric values in list.
+# What the SPL word tan does.
 spl-word-tan = Tangent of angle in radians.
+# What the SPL word trim does.
 spl-word-trim = Strip leading and trailing whitespace.
+# What the SPL word true does.
 spl-word-true = Boolean true literal.
+# What the SPL word type does.
 spl-word-type = Type name: "number", "string", "bool", "list", "map", "none".
+# What the SPL word upper does.
 spl-word-upper = Convert string to uppercase.
+# What the SPL word use does.
 spl-word-use = Import a library from spl/libraries/ into this module.
+# What the SPL word while does.
 spl-word-while = Loop while condition stays true (bounded by step limit).
+# What the SPL word write does.
 spl-word-write = Write one sample into a delay line (once per sample).
+
+## Tutorial card
+
+# Do the tutorial again.
+card-again = Again
+card-back = Back
+card-close-the-tutorial = Close the tutorial
+card-dismiss-and-don-t-show-again = Dismiss and don’t show again
+card-drag-to-move-it = Drag to move it
+card-fold-the-card = Fold the card
+card-go-to-part-1 = Go to part 1
+card-it-opens-again-where-you-left = It opens again where you left it
+card-next = Next
+card-open-the-card = Open the card
+card-part-2-make-the-drop-much = Part 2 · Make the drop much bigger
+card-reset-example = Reset example
+card-save-as-a-disk = Save as a disk
+card-show-me = Show me
+card-silent = Silent
+card-skip = Skip
+card-skip-for-now = Skip for now
+card-start-in-a-new-song = Start in a new song
+card-start-tutorial = Start tutorial
+card-take-the-tour = Take the tour
+card-this-step = This step
+card-tutorial = Tutorial
+tutorial-back = Back
+tutorial-close-it-opens-again-where-you = Close. It opens again where you left it
+tutorial-close-the-tutorial = Close the tutorial
+# How much of a step is done, as 3 of 8 notes.
+tutorial-count-of = { $count } of { $all }
+tutorial-go-there-and-mark-it = Go there and mark it
+tutorial-show-me-where = Show me where
+tutorial-skip = Skip
+tutorial-start-again = Start again
+tutorial-start-in-a-new-song = Start in a new song
+# Which step of the tutorial this is.
+tutorial-step-of = { $step } of { $count }
+tutorial-tutorial = Tutorial
+tutorial-finish = Finish
+tutorial-next = Next
+
+## Pictures in the manual
+
+# A place in a cube, by its three directions.
+doc-views-cube-at = { $name }{ "  " }X { $x }{ "  " }Y { $y }{ "  " }Z { $z }
+# $number is what a double click brings back.
+doc-views-drag-a-number = Drag up or down. Double-click: { $number }
+doc-views-drag-in-the-cube-for-x = Drag in the cube for X and Y. Pull past its edge, or drag the rail, for Z
+# Read aloud for a drawing of the parts of a sound. $wires is a list of which part goes to which.
+doc-views-feeds = What feeds what in { $name }: { $wires }
+doc-views-notes-of = { $name }: { $count ->
+    [one] { $count } note
+   *[other] { $count } notes
+    }
+# Read aloud for a small chart. $low and $high are its least and its greatest number.
+doc-views-numbers = { $count ->
+    [one] { $count } number
+   *[other] { $count } numbers
+    } from { $low } to { $high }
+# One square of a row of a pattern. $name is the row, as Kick.
+doc-views-step-of = { $name }, step { $step }
+doc-views-there-are-no-pitched-notes-to = There are no pitched notes to write down.
+doc-views-these-notes-cannot-be-written-on = These notes cannot be written on a staff
+# One part of a sound goes to another, in a list of them.
+doc-views-wire = { $from } to { $to }
+
+## Examples in the manual
+
+# Read aloud for the text of an example in the manual. Escape is the key.
+doc-cells-example = Example { $index }. Escape leaves the text
+doc-cells-hear-example = Hear example { $index }
+doc-cells-plane-it-could-not-be-played = It could not be played.
+doc-cells-plane-it-is-your-song-now-undo = It is your song now. Undo brings yours back
+doc-cells-plane-take-out-what-you-changed-here = Take out what you changed here
+doc-cells-plane-that-has-no-place-on-this = That has no place on this page yet
+doc-cells-plane-the-picture-this-makes = The picture this makes
+doc-cells-run-example = Run example { $index }
+doc-cells-stop-example = Stop example { $index }

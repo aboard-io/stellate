@@ -3,32 +3,33 @@
 // Racks, Micro-FX, Genres, and Video Pictures inside the SYS drawer.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 
 // (the kinds as buildCatalog files them. How they stand on the page, and the groups in each, is ui/kit/shelf.js's TREE)
 const BUILTIN_GENRES = [
-  { id: 'house', name: 'House', bpm: 124, scale: 'MINOR', family: 'ELECTRONIC', about: 'Four-on-the-floor kick, off-beat hats, warm minor 7th stabs.' },
-  { id: 'acid-house', name: 'Acid House', bpm: 128, scale: 'MINOR', family: 'ELECTRONIC', about: 'Squelchy resonant 303 bassline twisting over punchy drums.' },
-  { id: 'boom-bap', name: 'Boom Bap', bpm: 92, scale: 'MINOR', family: 'HIP-HOP', about: 'Swung breakbeat, deep sub bass, dusty jazz tine EP chords.' },
-  { id: 'dub', name: 'Dub Reggae', bpm: 78, scale: 'MINOR', family: 'DUB', about: 'One-drop space, skank chords, long tape echo throws.' },
-  { id: 'dnb', name: 'Drum & Bass', bpm: 172, scale: 'MINOR', family: 'BREAKBEAT', about: 'Fast chopped breaks over rolling sub and reese bass.' },
-  { id: 'electro', name: 'Electro', bpm: 126, scale: 'MINOR', family: 'ELECTRONIC', about: 'Broken syncopated 808 beats and robotic FM arpeggios.' },
-  { id: 'techno', name: 'Techno', bpm: 132, scale: 'MINOR', family: 'ELECTRONIC', about: 'Hypnotic warehouse pulse, industrial textures, driving rumble.' },
-  { id: 'jazz', name: 'Jazz', bpm: 118, scale: 'DORIAN', family: 'ACOUSTIC', about: 'Swing ride cymbal, walking bass, extended 9th/13th voicings.' },
-  { id: 'funk', name: 'Funk', bpm: 108, scale: 'MIXOLYDIAN', family: 'GROOVE', about: 'Tight syncopated snare, slap bass pocket, brass stabs.' },
-  { id: 'ambient', name: 'Ambient', bpm: 74, scale: 'LYDIAN', family: 'EXPERIMENTAL', about: 'Slow evolving pads, long reverb tails, sparse harmonic drift.' },
-  { id: 'synthwave', name: 'Synthwave', bpm: 110, scale: 'MINOR', family: 'RETRO', about: 'Gated snare, arpeggiated analog bass, bright nostalgic leads.' },
-  { id: 'lofi', name: 'Lo-Fi Beats', bpm: 82, scale: 'MAJOR', family: 'HIP-HOP', about: 'Warm tape wow, soft dusty drums, relaxed seventh chords.' },
+  { id: 'house', name: 'House', bpm: 124, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-four-on-the-floor-kick-off'); } },
+  { id: 'acid-house', name: 'Acid House', bpm: 128, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-squelchy-resonant-303-bassline-twisting-over'); } },
+  { id: 'boom-bap', name: 'Boom Bap', bpm: 92, scale: 'MINOR', family: 'HIP-HOP', get about() { return msg('sys-modules-swung-breakbeat-deep-sub-bass-dusty'); } },
+  { id: 'dub', name: 'Dub Reggae', bpm: 78, scale: 'MINOR', family: 'DUB', get about() { return msg('sys-modules-one-drop-space-skank-chords-long'); } },
+  { id: 'dnb', name: 'Drum & Bass', bpm: 172, scale: 'MINOR', family: 'BREAKBEAT', get about() { return msg('sys-modules-fast-chopped-breaks-over-rolling-sub'); } },
+  { id: 'electro', name: 'Electro', bpm: 126, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-broken-syncopated-808-beats-and-robotic'); } },
+  { id: 'techno', name: 'Techno', bpm: 132, scale: 'MINOR', family: 'ELECTRONIC', get about() { return msg('sys-modules-hypnotic-warehouse-pulse-industrial-textures-driving'); } },
+  { id: 'jazz', name: 'Jazz', bpm: 118, scale: 'DORIAN', family: 'ACOUSTIC', get about() { return msg('sys-modules-swing-ride-cymbal-walking-bass-extended'); } },
+  { id: 'funk', name: 'Funk', bpm: 108, scale: 'MIXOLYDIAN', family: 'GROOVE', get about() { return msg('sys-modules-tight-syncopated-snare-slap-bass-pocket'); } },
+  { id: 'ambient', name: 'Ambient', bpm: 74, scale: 'LYDIAN', family: 'EXPERIMENTAL', get about() { return msg('sys-modules-slow-evolving-pads-long-reverb-tails'); } },
+  { id: 'synthwave', name: 'Synthwave', bpm: 110, scale: 'MINOR', family: 'RETRO', get about() { return msg('sys-modules-gated-snare-arpeggiated-analog-bass-bright'); } },
+  { id: 'lofi', name: 'Lo-Fi Beats', bpm: 82, scale: 'MAJOR', family: 'HIP-HOP', get about() { return msg('sys-modules-warm-tape-wow-soft-dusty-drums'); } },
 ];
 
 // what each puts on the track (ui/browse.js puts it there)
 const AGING_CHAINS = [ // (the inserts each is: S88App.AGING, ui/os/app/mix.js)
-  { id: 'tape', title: 'TAPE', about: 'Warm saturation, wow/flutter, gentle high roll-off & hiss.' },
-  { id: 'film', title: 'FILM', about: 'Optical soundtrack compression, flutter & nostalgic grain.' },
-  { id: 'disc', title: 'DISC', about: 'Vinyl crackle, warm bass contour & subtle surface noise.' },
-  { id: 'digital', title: 'DIGITAL', about: 'Early 12-bit sampler grit, aliasing & punchy crunch.' },
-  { id: 'machines', title: 'MACHINES', about: 'Analog desk coloration & soft transformer drive.' },
-  { id: 'motion', title: 'MOTION', about: 'Drifting chorus modulation & tape wobble.' },
-  { id: 'room', title: 'ROOM', about: 'Natural studio ambience & acoustic air.' },
+  { id: 'tape', get title() { return msg('sys-modules-tape'); }, get about() { return msg('sys-modules-warm-saturation-wow-flutter-gentle-high'); } },
+  { id: 'film', get title() { return msg('sys-modules-film'); }, get about() { return msg('sys-modules-optical-soundtrack-compression-flutter-nostalgic-grain'); } },
+  { id: 'disc', get title() { return msg('sys-modules-disc'); }, get about() { return msg('sys-modules-vinyl-crackle-warm-bass-contour-subtle'); } },
+  { id: 'digital', get title() { return msg('sys-modules-digital'); }, get about() { return msg('sys-modules-early-12-bit-sampler-grit-aliasing'); } },
+  { id: 'machines', get title() { return msg('sys-modules-machines'); }, get about() { return msg('sys-modules-analog-desk-coloration-soft-transformer-drive'); } },
+  { id: 'motion', get title() { return msg('sys-modules-motion'); }, get about() { return msg('sys-modules-drifting-chorus-modulation-tape-wobble'); } },
+  { id: 'room', get title() { return msg('sys-modules-room'); }, get about() { return msg('sys-modules-natural-studio-ambience-acoustic-air'); } },
 ];
 
 function studioBadge(id) {
@@ -75,10 +76,10 @@ function buildCatalog(sources) {
     cat: 'studios',
     kind: 'eurorack',
     id: 'eurorack',
-    title: 'EURORACK',
+    title: msg('sys-modules-eurorack'),
     badge: 'RACK',
     sub: 'Build a modular in a case of your own',
-    about: 'Choose a case, put modules in it, patch them with cords, and play it from a track. Fifty modules, and your own in SPL.',
+    about: msg('sys-modules-choose-a-case-put-modules-in'),
     path: '',
     splCat: 'racks',
     tone: 'red',
@@ -122,8 +123,8 @@ function buildCatalog(sources) {
   // (Loss has no script of its own: it records the other loops)
   byCat.studios.push({
     uid: 'studio:loss', cat: 'studios', kind: 'studio', icon: 'studioLoss', id: 'loss',
-    name: 'Loss', title: 'LOSS', badge: 'LOOP',
-    sub: 'Four loops', about: 'Record a song into four loops and listen as each copy changes.',
+    name: 'Loss', title: msg('sys-modules-loss'), badge: 'LOOP',
+    sub: 'Four loops', about: msg('sys-modules-record-a-song-into-four-loops'),
     path: '', splCat: 'studios', tone: 'blue',
   });
 
@@ -173,7 +174,7 @@ function buildCatalog(sources) {
       name: String(cg.name), title: String(cg.name).toUpperCase(),
       badge: 'CUSTOM',
       sub: (cg.bpm || 124) + ' BPM · ' + (cg.scale || 'MINOR'),
-      about: 'Saved custom genre profile (' + (cg.family || 'CUSTOM') + ').',
+      about: msg('sys-saved-genre',{family:cg.family || 'CUSTOM'}),
       path: '',
       tone: 'amber',
       raw: cg,
@@ -225,15 +226,15 @@ function buildCatalog(sources) {
 
   // 4. Learn & Tutorials
   for(const [id,name,sub] of [['notebook','Anna Magdalena Bach','1725 notebook selections'],['hanon','Hanon exercises','The Virtuoso Pianist']])
-    byCat.learn.push({uid:'learn:'+id,cat:'learn',kind:'learn_studio',id,name,title:name.toUpperCase(),badge:'ROOM',sub,about:sub+' · Practise at your own speed with a MIDI keyboard.',tone:'green'});
+    byCat.learn.push({uid:'learn:'+id,cat:'learn',kind:'learn_studio',id,name,title:name.toUpperCase(),badge:'ROOM',sub,about:msg('sys-practise-own-speed',{what:sub}),tone:'green'});
   byCat.learn.push({uid:'learn:sight',cat:'learn',kind:'learn_studio',id:'sight',name:'Piano sight-reading',
-    title:'PIANO SIGHT-READING',badge:'ROOM',sub:'Play a moving score',about:'Practise piano with MIDI at 1 bpm up to performance tempo.',tone:'green'});
+    title:msg('sys-modules-piano-sight-reading'),badge:'ROOM',sub:'Play a moving score',about:msg('sys-modules-practise-piano-with-midi-at-1'),tone:'green'});
   byCat.learn.push({uid:'learn:notation',cat:'learn',kind:'learn_studio',id:'notation',name:'Read music',
-    title:'READ MUSIC',badge:'ROOM',sub:'Notation and quizzes',about:'Read treble and bass clefs, rhythm, rests, accidentals and chords.',tone:'green'});
+    title:msg('sys-modules-read-music'),badge:'ROOM',sub:'Notation and quizzes',about:msg('sys-modules-read-treble-and-bass-clefs-rhythm'),tone:'green'});
   byCat.learn.push({uid:'learn:theory', cat:'learn', kind:'learn_studio', id:'theory', name:'Build a chord',
-    title:'BUILD A CHORD', badge:'ROOM', sub:'Intervals and chords', about:'Build intervals, triads, inversions and sevenths by hand and ear.', tone:'violet'});
+    title:msg('sys-modules-build-a-chord'), badge:'ROOM', sub:'Intervals and chords', about:msg('sys-modules-build-intervals-triads-inversions-and-sevenths'), tone:'violet'});
   byCat.learn.push({uid:'learn:first', cat:'learn', kind:'learn_studio', id:'first', name:'Write my first song',
-    title:'WRITE MY FIRST SONG', badge:'ROOM', sub:'One note to a whole song', about:'Choose a genre and write a melody, chords, bass and contrasting sections.', tone:'green'});
+    title:msg('sys-modules-write-my-first-song'), badge:'ROOM', sub:'One note to a whole song', about:msg('sys-modules-choose-a-genre-and-write-a'), tone:'green'});
   for (const c of courses) {
     byCat.learn.push({
       uid: 'course:' + c.id,
@@ -243,7 +244,7 @@ function buildCatalog(sources) {
       name: String(c.title || c.id), title: String(c.title || c.id).toUpperCase(),
       badge: 'COURSE',
       sub: 'Guided SPL music course',
-      about: 'Interactive lessons with live keyboard/grid checks and model answers.',
+      about: msg('sys-modules-interactive-lessons-with-live-keyboard-grid'),
       path: 'spl/courses/' + c.id + '.spl',
       splCat: 'courses',
       tone: 'blue',
@@ -274,10 +275,10 @@ function buildCatalog(sources) {
       cat: 'learn',
       kind: 'learn_studio',
       id: 'chords',
-      title: 'CHORDS STUDIO',
+      title: msg('sys-modules-chords-studio'),
       badge: 'ROOM',
       sub: 'Interactive progression builder',
-      about: 'Hands-on diatonic chord room with progression playback.',
+      about: msg('sys-modules-hands-on-diatonic-chord-room-with'),
       path: 'spl/studios/chords.spl',
       splCat: 'studios',
       tone: 'violet',
@@ -287,10 +288,10 @@ function buildCatalog(sources) {
       cat: 'learn',
       kind: 'learn_studio',
       id: 'form',
-      title: 'SONG FORM STUDIO',
+      title: msg('sys-modules-song-form-studio'),
       badge: 'ROOM',
       sub: 'Interactive song structure builder',
-      about: 'Arrange verses, choruses, bridges, and energy arcs.',
+      about: msg('sys-modules-arrange-verses-choruses-bridges-and-energy'),
       path: 'spl/studios/form.spl',
       splCat: 'studios',
       tone: 'violet',
@@ -300,10 +301,10 @@ function buildCatalog(sources) {
       cat: 'learn',
       kind: 'ear',
       id: 'ear',
-      title: 'EAR LAB',
+      title: msg('sys-modules-ear-lab'),
       badge: 'EAR',
       sub: 'Guided interval & chord trainer',
-      about: 'Train intervals, triads, and chord progressions by ear.',
+      about: msg('sys-modules-train-intervals-triads-and-chord-progressions'),
       path: 'spl/studios/ear.spl',
       splCat: 'studios',
       tone: 'cyan',
@@ -313,10 +314,10 @@ function buildCatalog(sources) {
       cat: 'learn',
       kind: 'cof',
       id: 'cof',
-      title: 'CIRCLE OF FIFTHS & TONNETZ',
+      title: msg('sys-modules-circle-of-fifths-tonnetz'),
       badge: 'HARMONY',
       sub: 'Interactive harmonic wheel & lattice',
-      about: 'Open the full Circle of Fifths, Tonnetz lattice, and voice-leading editor.',
+      about: msg('sys-modules-open-the-full-circle-of-fifths'),
       path: '',
       tone: 'blue',
     }
@@ -367,7 +368,7 @@ function buildCatalog(sources) {
       kind: 'aging',
       units: (((window.S88App || {}).AGING || []).find(x => x.id === ls.id) || {}).units,
       id: ls.id,
-      name: (AGING_CHAINS.find(x => x.id === ls.id) || ls).title, title: String(ls.title || ls.id).toUpperCase() + ' AGING',
+      name: (AGING_CHAINS.find(x => x.id === ls.id) || ls).title, title: msg('sys-aging',{name:String(ls.title || ls.id).toUpperCase()}),
       badge: 'AGING',
       sub: 'Generation-loss FX chain',
       about: String(ls.about || 'Double-click to apply this aging chain to the active track.'),
@@ -386,7 +387,7 @@ function buildCatalog(sources) {
       title: cn.toUpperCase(),
       badge: '90S CD',
       sub: 'Local Sample CD folder',
-      about: 'Click to filter and audition WAV samples from this CD.',
+      about: msg('sys-modules-click-to-filter-and-audition-wav'),
       path: '',
       tone: 'amber',
     });

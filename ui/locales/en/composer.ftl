@@ -430,3 +430,467 @@ lesson-notes-what-the-part-needs = What the part needs
 lesson-notes-wrap-x = Wrap X
 lesson-notes-wrong = It was { $answer }. You hear it once more, then the next.
 lesson-notes-your-note-then-one-that-keeps = Your note, then one that keeps the rules. Your line stays as it is
+
+## Ways to play
+
+# What an extra player does: counter.
+band-extra-counter = Another line against the tune
+# What an extra player does: drone.
+band-extra-drone = A note held under everything
+# What an extra player does: percussion.
+band-extra-percussion = A second drummer: small instruments over the groove
+# What an extra player does: rhythm.
+band-extra-rhythm = More chords: a second guitar or keyboard
+# What an extra player does: texture.
+band-extra-texture = A layer behind the band
+# What an extra player does: voice.
+band-extra-voice = Another voice beside the lead
+# What a way to play the bass is: 808.
+bass-style-808 = The kick drum as a bass, long and tuned
+# What a way to play the bass is: acid.
+bass-style-acid = Sixteenths that jump octaves
+# What a way to play the bass is: afrobeat.
+bass-style-afrobeat = A short figure repeated for minutes
+# What a way to play the bass is: arab pop.
+bass-style-arab-pop = The low drum's part of a maqsum, on root and fifth
+# What a way to play the bass is: asymmetric.
+bass-style-asymmetric = A note to each long and short beat
+# What a way to play the bass is: baiao.
+bass-style-baiao = One, and the sixteenth before two
+# What a way to play the bass is: ballad.
+bass-style-ballad = Long roots with a note that leads on
+# What a way to play the bass is: bhangra.
+bass-style-bhangra = Root and seventh with the big drum
+# What a way to play the bass is: blues shuffle.
+bass-style-blues-shuffle = A shuffle on root, fifth and sixth
+# What a way to play the bass is: bolero.
+bass-style-bolero = One, three and four, slow
+# What a way to play the bass is: boogie.
+bass-style-boogie = Up and down the chord with its sixth, in eighths or quarters
+# What a way to play the bass is: boom bap.
+bass-style-boom-bap = A sampled bass player, a little late, with the kick
+# What a way to play the bass is: bossa.
+bass-style-bossa = Root and fifth, dotted, quiet
+# What a way to play the bass is: busy soul.
+bass-style-busy-soul = Running sixteenths around the chord, with passing notes
+# What a way to play the bass is: calypso.
+bass-style-calypso = Root, fifth and octave around the second beat
+# What a way to play the bass is: classical.
+bass-style-classical = Repeated or broken chords, then a step to the close
+# What a way to play the bass is: cumbia.
+bass-style-cumbia = Root, then fifth and octave
+# What a way to play the bass is: deep house.
+bass-style-deep-house = Round low notes with room, and one that slides away
+# What a way to play the bass is: dembow.
+bass-style-dembow = With the drums: one, the four of one, the and of two
+# What a way to play the bass is: digital.
+bass-style-digital = A dancehall figure of three against the bar
+# What a way to play the bass is: disco.
+bass-style-disco = Octaves, root on the beat and its octave between
+# What a way to play the bass is: disco walk.
+bass-style-disco-walk = Octaves broken by scale runs
+# What a way to play the bass is: drill.
+bass-style-drill = An 808 that slides across the bar
+# What a way to play the bass is: drone.
+bass-style-drone = The tonic, held
+# What a way to play the bass is: drone and pulse.
+bass-style-drone-and-pulse = The tonic, struck again, and its fifth
+# What a way to play the bass is: dub.
+bass-style-dub = A few heavy notes and a lot of space
+# What a way to play the bass is: electro.
+bass-style-electro = Syncopated notes from a drum machine's bass
+# What a way to play the bass is: film low.
+bass-style-film-low = Long low strings, now and then a push
+# What a way to play the bass is: fragments.
+bass-style-fragments = Single notes and wide gaps
+# What a way to play the bass is: funk.
+bass-style-funk = The one, then holes and sixteenths
+# What a way to play the bass is: gallop.
+bass-style-gallop = One long and two short, all on the root
+# What a way to play the bass is: garage.
+bass-style-garage = Short notes that dodge the beat
+# What a way to play the bass is: gong.
+bass-style-gong = The great gong at the start, a smaller one between
+# What a way to play the bass is: ground bass.
+bass-style-ground-bass = A line that steps down and comes round
+# What a way to play the bass is: habanera.
+bass-style-habanera = The habanera: one, the four of one, the and of two
+# What a way to play the bass is: hard riff.
+bass-style-hard-riff = Low repeated notes and a step up
+# What a way to play the bass is: highlife.
+bass-style-highlife = Up the chord, light on the beat
+# What a way to play the bass is: house.
+bass-style-house = A short figure that keeps off the kick
+# What a way to play the bass is: hymn.
+bass-style-hymn = A note to each chord of the hymn, by step or fifth
+# What a way to play the bass is: jazz waltz.
+bass-style-jazz-waltz = Dotted, or three walking
+# What a way to play the bass is: jig.
+bass-style-jig = The first of each three
+# What a way to play the bass is: log drum.
+bass-style-log-drum = A tuned drum that talks across the bar
+# What a way to play the bass is: low voices.
+bass-style-low-voices = The slowest of the voices, in long notes by step
+# What a way to play the bass is: mbaqanga.
+bass-style-mbaqanga = A leaping tune in eighths, out in front
+# What a way to play the bass is: melodic pop.
+bass-style-melodic-pop = A second tune under the voice
+# What a way to play the bass is: merengue.
+bass-style-merengue = Root and fifth, two to the bar
+# What a way to play the bass is: minimal.
+bass-style-minimal = A cell that slowly fills
+# What a way to play the bass is: off the kick.
+bass-style-off-the-kick = The note between every two kicks
+# What a way to play the bass is: oompah.
+bass-style-oompah = The low note of a march: root, fifth
+# What a way to play the bass is: ostinato.
+bass-style-ostinato = A short low figure that does not let go
+# What a way to play the bass is: pop bass.
+bass-style-pop-bass = With the kick, a fifth and an octave for colour
+# What a way to play the bass is: post-punk.
+bass-style-post-punk = A tune high on the neck over eighths
+# What a way to play the bass is: punk eighths.
+bass-style-punk-eighths = Fast eighths, one note to a chord
+# What a way to play the bass is: reese.
+bass-style-reese = Long low notes under fast drums
+# What a way to play the bass is: rock eighths.
+bass-style-rock-eighths = Driving eighths on the root
+# What a way to play the bass is: rock riff.
+bass-style-rock-riff = A riff with the kick, played with the guitar
+# What a way to play the bass is: rockabilly.
+bass-style-rockabilly = Slapped quarters up the chord
+# What a way to play the bass is: rocksteady.
+bass-style-rocksteady = A busy tune that skips the second beat
+# What a way to play the bass is: rolling.
+bass-style-rolling = Sixteenths around the kick on one note
+# What a way to play the bass is: romantic.
+bass-style-romantic = Wide low notes, held
+# What a way to play the bass is: roots reggae.
+bass-style-roots-reggae = A tune in the bass with silence on some beats
+# What a way to play the bass is: samba.
+bass-style-samba = Root on one, fifth on two, each led into by a sixteenth
+# What a way to play the bass is: sequencer.
+bass-style-sequencer = A row of notes from the chord, over and over
+# What a way to play the bass is: slap funk.
+bass-style-slap-funk = Thumb on the root, popped octaves
+# What a way to play the bass is: slow heavy.
+bass-style-slow-heavy = Long low notes that move by step
+# What a way to play the bass is: smooth soul.
+bass-style-smooth-soul = Long notes and a slide of three before the bar
+# What a way to play the bass is: soca.
+bass-style-soca = With a quick kick on every beat
+# What a way to play the bass is: song.
+bass-style-song = Root and fifth in an easy rhythm
+# What a way to play the bass is: soukous.
+bass-style-soukous = A rolling figure in the low guitar's place
+# What a way to play the bass is: soul.
+bass-style-soul = Room on the backbeat, a run at the end of the line
+# What a way to play the bass is: spy vamp.
+bass-style-spy-vamp = Root, then up by half steps and back
+# What a way to play the bass is: sub.
+bass-style-sub = One or two low notes a bar, mostly root
+# What a way to play the bass is: synth eighths.
+bass-style-synth-eighths = A sequencer in eighths, octaves now and then
+# What a way to play the bass is: synth funk.
+bass-style-synth-funk = A keyboard bass with bends of a step into the root
+# What a way to play the bass is: synth octaves.
+bass-style-synth-octaves = Root and octave by turns, from a machine
+# What a way to play the bass is: tango.
+bass-style-tango = Marked fours, or three, three and two
+# What a way to play the bass is: techno.
+bass-style-techno = Two or three pitches that never stop
+# What a way to play the bass is: tresillo.
+bass-style-tresillo = Three, three and two on root and fifth
+# What a way to play the bass is: tumbao.
+bass-style-tumbao = The two offbeats that lead into the next bar
+# What a way to play the bass is: twelve eight.
+bass-style-twelve-eight = A slow blues or ballad in twelve: root, then a lift
+# What a way to play the bass is: two beat.
+bass-style-two-beat = Root and fifth, one and three
+# What a way to play the bass is: two beat walks.
+bass-style-two-beat-walks = Root and fifth, with walks up to the next chord
+# What a way to play the bass is: two then walk.
+bass-style-two-then-walk = Two to a bar for the tune, four for the solos
+# What a way to play the bass is: vocal bass.
+bass-style-vocal-bass = A bass singer, up the chord and back
+# What a way to play the bass is: walk.
+bass-style-walk = Four notes to a bar, on the way to the next chord
+# What a way to play the bass is: walking continuo.
+bass-style-walking-continuo = Even eighths or quarters by step under a tune
+# What a way to play the bass is: waltz.
+bass-style-waltz = One note on one, root and then fifth
+# What a way to play the bass is: wobble.
+bass-style-wobble = Half-time notes with a gap for the snare
+# What a way to play the drums is: boom bap.
+beat-style-boom-bap = A sampled drummer, chopped again
+# What a way to play the drums is: breaks.
+beat-style-breaks = A break cut up and put back in another order
+# What a way to play the drums is: broken machine.
+beat-style-broken-machine = A programmed beat whose kick skips
+# What a way to play the drums is: brushes.
+beat-style-brushes = Quiet and even
+# What a way to play the drums is: cycle.
+beat-style-cycle = A long cycle that nobody changes
+# What a way to play the drums is: dance.
+beat-style-dance = A country dance: the pulse, with small ornaments
+# What a way to play the drums is: drummer.
+beat-style-drummer = A steady player who changes a kick here and there
+# What a way to play the drums is: dub.
+beat-style-dub = The same with holes in it
+# What a way to play the drums is: electro.
+beat-style-electro = Kicks off the beat around a fixed clap
+# What a way to play the drums is: funk.
+beat-style-funk = Quiet snares between everything, a kick that dances
+# What a way to play the drums is: hand drums.
+beat-style-hand-drums = The strokes of the cycle stay, the small ones between them change
+# What a way to play the drums is: hard and simple.
+beat-style-hard-and-simple = The same bar, loud
+# What a way to play the drums is: jazz.
+beat-style-jazz = The ride keeps going, kick and snare talk under it
+# What a way to play the drums is: latin.
+beat-style-latin = The bell and the clave stay, the drums under them answer
+# What a way to play the drums is: machine.
+beat-style-machine = A programmed beat: the hats and small sounds move, the kick stays
+# What a way to play the drums is: march.
+beat-style-march = As written, a roll into the next line
+# What a way to play the drums is: metal.
+beat-style-metal = Kicks in runs under a plain backbeat
+# What a way to play the drums is: reggae.
+beat-style-reggae = The kick and rim together, hats that shuffle
+# What a way to play the drums is: rock.
+beat-style-rock = Backbeat, with kicks that push
+# What a way to play the drums is: soul.
+beat-style-soul = A light hand and a few quiet snares
+# What a way to play the drums is: sparse.
+beat-style-sparse = Little, and never quite the same
+# What a way to play the drums is: trap.
+beat-style-trap = Kicks placed anew in every song, hats in runs
+# What a way to play the chords is: afrobeat.
+chord-style-afrobeat = Two guitars' worth of short figures
+# What a way to play the chords is: alberti bass.
+chord-style-alberti-bass = The chord broken: low, high, middle, high
+# What a way to play the chords is: arab strings.
+chord-style-arab-strings = Unison answers in the gaps
+# What a way to play the chords is: arpeggiator.
+chord-style-arpeggiator = The notes of the chord, one after another, from a machine
+# What a way to play the chords is: asymmetric.
+chord-style-asymmetric = The chord after each low note, long and short
+# What a way to play the chords is: bhangra.
+chord-style-bhangra = Offbeat chords and a plucked figure
+# What a way to play the chords is: big chords.
+chord-style-big-chords = Wide synth chords pushed off the beat
+# What a way to play the chords is: boogie.
+chord-style-boogie = The right hand's chords over a rolling left
+# What a way to play the chords is: boom chick.
+chord-style-boom-chick = Off the bass: the backbeat, or bass and chord
+# What a way to play the chords is: bossa.
+chord-style-bossa = The guitar of a bossa nova, across the beat
+# What a way to play the chords is: clav.
+chord-style-clav = A two-handed riff in sixteenths
+# What a way to play the chords is: cold synth.
+chord-style-cold-synth = A bare line of single notes, or a held chord
+# What a way to play the chords is: continuo.
+chord-style-continuo = A chord where the bass moves, sometimes spread
+# What a way to play the chords is: counterpoint.
+chord-style-counterpoint = A second voice with a rhythm of its own
+# What a way to play the chords is: cumbia.
+chord-style-cumbia = Chords off the beat
+# What a way to play the chords is: dancehall.
+chord-style-dancehall = Short chords in threes
+# What a way to play the chords is: deep chords.
+chord-style-deep-chords = Soft ninths, late and long
+# What a way to play the chords is: dembow.
+chord-style-dembow = A plucked chord or figure against the drums
+# What a way to play the chords is: disco.
+chord-style-disco = Choked guitar in sixteenths, strings above
+# What a way to play the chords is: drone.
+chord-style-drone = Root and fifth held without end
+# What a way to play the chords is: dub chords.
+chord-style-dub-chords = One chord, left to the echo
+# What a way to play the chords is: eighth notes.
+chord-style-eighth-notes = The chord again on every eighth
+# What a way to play the chords is: fast riff.
+chord-style-fast-riff = Sixteenths on the low string with jumps
+# What a way to play the chords is: film pulse.
+chord-style-film-pulse = Short strings in eighths, the accent moving
+# What a way to play the chords is: film strings.
+chord-style-film-strings = Strings that answer or hold
+# What a way to play the chords is: fingerpicked.
+chord-style-fingerpicked = The thumb keeps time, the fingers go round
+# What a way to play the chords is: four to the bar.
+chord-style-four-to-the-bar = A rhythm guitar: a chord on each beat
+# What a way to play the chords is: fragments.
+chord-style-fragments = Chords and single notes with no pulse
+# What a way to play the chords is: funk.
+chord-style-funk = Scratched sixteenths, a few let ring
+# What a way to play the chords is: gamelan.
+chord-style-gamelan = The middle voices: steady, stepping round the scale
+# What a way to play the chords is: gospel.
+chord-style-gospel = Full chords that walk between the beats
+# What a way to play the chords is: grime stab.
+chord-style-grime-stab = Square strings and brass in short hits
+# What a way to play the chords is: guitar bolero.
+chord-style-guitar-bolero = The chord broken in eighths
+# What a way to play the chords is: gypsy pump.
+chord-style-gypsy-pump = A chord on each beat, short on two and four
+# What a way to play the chords is: heavy riff.
+chord-style-heavy-riff = Muted low notes and a chord that opens
+# What a way to play the chords is: heterophony.
+chord-style-heterophony = The tune's outline again, with fewer notes
+# What a way to play the chords is: highlife.
+chord-style-highlife = Guitars in thirds that turn round each other
+# What a way to play the chords is: horn stabs.
+chord-style-horn-stabs = One or two hits together, then nothing
+# What a way to play the chords is: house piano.
+chord-style-house-piano = Pushed chords in threes across the bar
+# What a way to play the chords is: house stab.
+chord-style-house-stab = One chord between the kicks, again and again
+# What a way to play the chords is: inner voices.
+chord-style-inner-voices = The middle of a choir, moving with the tune
+# What a way to play the chords is: jangle.
+chord-style-jangle = Broken chords on ringing strings
+# What a way to play the chords is: jazz comping.
+chord-style-jazz-comping = Short chords where the soloist leaves room
+# What a way to play the chords is: jazz waltz.
+chord-style-jazz-waltz = Chords around three, lightly
+# What a way to play the chords is: jig.
+chord-style-jig = Long and short, long and short
+# What a way to play the chords is: mbira.
+chord-style-mbira = Interlocking single notes that never rest
+# What a way to play the chords is: minimal.
+chord-style-minimal = A cell repeated while its top note moves
+# What a way to play the chords is: modal chords.
+chord-style-modal-chords = Two chords, high, over one
+# What a way to play the chords is: montuno.
+chord-style-montuno = A piano figure in two bars, broken against the clave
+# What a way to play the chords is: nocturne hand.
+chord-style-nocturne-hand = A wide broken chord under a song
+# What a way to play the chords is: oompah.
+chord-style-oompah = The chord between two low notes
+# What a way to play the chords is: pads.
+chord-style-pads = A chord held through the bar
+# What a way to play the chords is: piano ballad.
+chord-style-piano-ballad = Quarters, or the chord broken upward
+# What a way to play the chords is: plucked drone.
+chord-style-plucked-drone = The strings of a drone, one after another
+# What a way to play the chords is: polka.
+chord-style-polka = The chord on the second half of each beat
+# What a way to play the chords is: pop piano.
+chord-style-pop-piano = Chords on every beat, or pushed ahead of it
+# What a way to play the chords is: post-punk guitar.
+chord-style-post-punk-guitar = Thin scratches and single notes with gaps
+# What a way to play the chords is: punk chords.
+chord-style-punk-chords = Eighths, all downstrokes
+# What a way to play the chords is: rave stab.
+chord-style-rave-stab = A sampled chord moved whole, in jumps
+# What a way to play the chords is: reggae organ.
+chord-style-reggae-organ = The offbeat, doubled and shuffled
+# What a way to play the chords is: rock and roll guitar.
+chord-style-rock-and-roll-guitar = Two strings, fifth to sixth and back, in eighths
+# What a way to play the chords is: rock chords.
+chord-style-rock-chords = Chords that ring, pushed into the next bar
+# What a way to play the chords is: romantic chords.
+chord-style-romantic-chords = Repeated chords, or a wide roll
+# What a way to play the chords is: samba.
+chord-style-samba = The small guitar: sixteenths with accents
+# What a way to play the chords is: sampled chord.
+chord-style-sampled-chord = A chop from an old record, the same each time
+# What a way to play the chords is: skank.
+chord-style-skank = The chord on every offbeat
+# What a way to play the chords is: slow doom.
+chord-style-slow-doom = One chord, and wait
+# What a way to play the chords is: slow pads.
+chord-style-slow-pads = A chord held, its top note hardly moving
+# What a way to play the chords is: smooth keys.
+chord-style-smooth-keys = Electric piano: a chord early, then a small answer
+# What a way to play the chords is: soca.
+chord-style-soca = Offbeats and a horn-like push
+# What a way to play the chords is: song.
+chord-style-song = A strummed or struck chord, a few to a bar
+# What a way to play the chords is: soukous.
+chord-style-soukous = A second guitar in quick broken chords
+# What a way to play the chords is: soul.
+chord-style-soul = Chords around the backbeat
+# What a way to play the chords is: sparse.
+chord-style-sparse = A chord now and then
+# What a way to play the chords is: stride.
+chord-style-stride = A low note, then the chord, all the way
+# What a way to play the chords is: strum.
+chord-style-strum = Down on the beat, up between
+# What a way to play the chords is: surf strum.
+chord-style-surf-strum = Fast strums with an accent of three
+# What a way to play the chords is: synth pop.
+chord-style-synth-pop = Short figures of the chord from a small synth
+# What a way to play the chords is: tango.
+chord-style-tango = Marked fours, or three, three and two
+# What a way to play the chords is: techno stab.
+chord-style-techno-stab = One short chord with a cycle of its own
+# What a way to play the chords is: trance arpeggio.
+chord-style-trance-arpeggio = The chord in sixteenths, up and round
+# What a way to play the chords is: trance gate.
+chord-style-trance-gate = A held chord cut into a rhythm
+# What a way to play the chords is: trap keys.
+chord-style-trap-keys = A few bell-like notes, dark, repeated
+# What a way to play the chords is: tremolo.
+chord-style-tremolo = A chord as fast repeated strokes
+# What a way to play the chords is: tremolo strings.
+chord-style-tremolo-strings = Held strings, or strings that shake
+# What a way to play the chords is: twelve eight.
+chord-style-twelve-eight = Triplets, all the way
+# What a way to play the chords is: waltz.
+chord-style-waltz = Two chords after the low note
+# What a way to play the chords is: wash.
+chord-style-wash = Guitars held until they blur
+# What a way to rap is: boom bap.
+rap-style-boom-bap = Across the beat, rhymes on the fourth
+# What a way to rap is: double time.
+rap-style-double-time = Sixteenths without a break
+# What a way to rap is: drill.
+rap-style-drill = Bursts that start after the beat
+# What a way to rap is: grime.
+rap-style-grime = Quick eighths and sixteenths, straight ahead
+# What a way to rap is: half sung.
+rap-style-half-sung = A short tune said more than sung
+# What a way to rap is: laid back.
+rap-style-laid-back = Few words, late
+# What a way to rap is: old school.
+rap-style-old-school = On the beat, in couplets
+# What a way to rap is: shouted.
+rap-style-shouted = Four or five words, all together
+# What a way to rap is: spoken.
+rap-style-spoken = Talk, free of the beat
+# What a way to rap is: storyteller.
+rap-style-storyteller = Long lines that run past the bar
+# What a way to rap is: triplets.
+rap-style-triplets = Three to a beat, then a stop
+
+## Genres as scripts
+
+# Beside the name of a genre in a list of words to type.
+genre-a-genre = Genre
+# Follows the name of a field, in a script of a genre: here the field is name.
+genre-needs-a-name = needs a name
+# Follows the name of a field, in a script of a genre.
+genre-needs-its-fields = needs its fields in { "{" } { "}" }
+# What the dial Complexity moves.
+genre-quality-complexity = Note density, ornaments & ghost hits
+# What the dial Energy moves.
+genre-quality-energy = Velocity lift, drum drive & filter opening
+# What the dial Groove moves.
+genre-quality-groove = Swing, syncopation & micro-timing pocket
+# What the dial Space moves.
+genre-quality-space = Legato vs staccato, rests & FX send depth
+# What the dial Tension moves.
+genre-quality-tension = 7th/9th color tones, leading pull & resonance
+# What the dial Warmth moves.
+genre-quality-warmth = Analog drive warmth vs crisp top end
+# Follows the name of a field, in a script of a genre.
+genre-unknown-field = is not a field of a genre
+# Follows the name of a field, in a script of a genre. $group is the field it is written in.
+genre-unknown-field-in = is not a field of { $group }
+# Follows the name of a field, in a script of a genre. $group is the field it is written in, $word a field with nearly that name.
+genre-unknown-field-in-try = is not a field of { $group }. Try { $word }
+# Follows the name of a field, in a script of a genre. $word is a field with nearly that name.
+genre-unknown-field-try = is not a field of a genre. Try { $word }
+# The part after the colon is typed as it stands.
+genre-write-as = Write a genre as: let genre = { "{" }name: "MINE", from: "HOUSE"{ "}" }

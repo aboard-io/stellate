@@ -577,6 +577,12 @@ export-mp4 = MP4
 export-musicxml = MusicXML
 export-one = One
 export-one-each = One for each sound too
+export-page-arpeggios-chords-swing-and-chance-are = Arpeggios, chords, swing and chance are in the notes.
+export-page-each-stem-is-after-its-fader = Each stem is after its fader. Together they are the mix before the master.
+export-page-export = Export
+export-page-in-a-plugin-the-host-records = In a plugin the host records the sound. The MIDI is as written.
+export-page-loading = Loading
+export-page-the-notes-of-the-patterns-on = The notes of the patterns, on the grid, before arpeggios and other changes.
 # What is being made now, and how much of it is done.
 export-progress = { $doing }, { $done }
 export-quality = Quality
@@ -2335,6 +2341,8 @@ tabs-whole-song = Whole song
 tuning-a-scala-file = A Scala file
 tuning-cents = { $cents } cents
 tuning-custom = Custom
+# The name of a note in a tuning with no letters: d, then its place in the scale. $cents is how far it is from the nearest key, or nothing.
+tuning-degree-name = d{ $degree }{ $cents }
 tuning-each-step = Each step
 tuning-gamelan = Gamelan
 tuning-hear = { $last ->
@@ -3971,12 +3979,185 @@ optical-labs-wipe-into = Wipe into { $name }
 
 ## Changes over the song
 
+# One setting has a different use in each kind of modelled instrument; the uses are listed. Pos is the place struck, Stops are those of an organ, Cube X is a direction in a cube of sounds.
 song-lane-expression-1 = Pos / Stops / Cube X
 song-lane-expression-2 = Bow / Snare / Cube Y
 song-lane-expression-3 = Open / Vibrato / Cube Z
 song-lane-expression-4 = Stick / Chiff / Attack
 song-lane-expression-5 = Swell / Brightness
 song-lane-expression-6 = Room / Hall / Rotary
+# A setting of a sound that changes over the song: roughness.
 song-lane-grit = Grit
+# A setting of a sound that changes over the song: how high it is.
 song-lane-pitch = Tune / Pitch
 song-lane-width = Width
+
+## Controls
+
+control-cube-hint = Drag the point. Past the sheet’s edge, the sheet comes too
+# Read aloud for a list of choices that has no other name.
+control-menu = Menu
+# One letter on a rail beside a cube: the third direction.
+control-z = Z
+# $choice is what is chosen now.
+hw-controls-click-to-cycle = { $choice } (click to cycle)
+# Read aloud for the field where the number of a knob is typed.
+hw-controls-value-of = { $name } value
+
+## The shelf
+
+# How a recording was made to sound old. $name is what aged it, as TAPE.
+sys-aging = { $name } AGING
+sys-modules-analog-desk-coloration-soft-transformer-drive = Analog desk coloration & soft transformer drive.
+sys-modules-arrange-verses-choruses-bridges-and-energy = Arrange verses, choruses, bridges, and energy arcs.
+sys-modules-broken-syncopated-808-beats-and-robotic = Broken syncopated 808 beats and robotic FM arpeggios.
+sys-modules-build-a-chord = BUILD A CHORD
+sys-modules-build-intervals-triads-inversions-and-sevenths = Build intervals, triads, inversions and sevenths by hand and ear.
+sys-modules-choose-a-case-put-modules-in = Choose a case, put modules in it, patch them with cords, and play it from a track. Fifty modules, and your own in SPL.
+sys-modules-choose-a-genre-and-write-a = Choose a genre and write a melody, chords, bass and contrasting sections.
+sys-modules-chords-studio = CHORDS STUDIO
+sys-modules-circle-of-fifths-tonnetz = CIRCLE OF FIFTHS & TONNETZ
+sys-modules-click-to-filter-and-audition-wav = Click to filter and audition WAV samples from this CD.
+sys-modules-digital = DIGITAL
+# A way to make a recording sound old: a gramophone record.
+sys-modules-disc = DISC
+sys-modules-drifting-chorus-modulation-tape-wobble = Drifting chorus modulation & tape wobble.
+sys-modules-ear-lab = EAR LAB
+sys-modules-early-12-bit-sampler-grit-aliasing = Early 12-bit sampler grit, aliasing & punchy crunch.
+sys-modules-eurorack = EURORACK
+sys-modules-fast-chopped-breaks-over-rolling-sub = Fast chopped breaks over rolling sub and reese bass.
+# A way to make a recording sound old: the sound track of a film.
+sys-modules-film = FILM
+sys-modules-four-on-the-floor-kick-off = Four-on-the-floor kick, off-beat hats, warm minor 7th stabs.
+sys-modules-gated-snare-arpeggiated-analog-bass-bright = Gated snare, arpeggiated analog bass, bright nostalgic leads.
+sys-modules-hands-on-diatonic-chord-room-with = Hands-on diatonic chord room with progression playback.
+sys-modules-hypnotic-warehouse-pulse-industrial-textures-driving = Hypnotic warehouse pulse, industrial textures, driving rumble.
+sys-modules-interactive-lessons-with-live-keyboard-grid = Interactive lessons with live keyboard/grid checks and model answers.
+# The name of a machine of four loops that wear out.
+sys-modules-loss = LOSS
+sys-modules-machines = MACHINES
+# A way to make a recording sound old: its pitch wavers.
+sys-modules-motion = MOTION
+sys-modules-natural-studio-ambience-acoustic-air = Natural studio ambience & acoustic air.
+sys-modules-one-drop-space-skank-chords-long = One-drop space, skank chords, long tape echo throws.
+sys-modules-open-the-full-circle-of-fifths = Open the full Circle of Fifths, Tonnetz lattice, and voice-leading editor.
+sys-modules-optical-soundtrack-compression-flutter-nostalgic-grain = Optical soundtrack compression, flutter & nostalgic grain.
+sys-modules-piano-sight-reading = PIANO SIGHT-READING
+sys-modules-practise-piano-with-midi-at-1 = Practise piano with MIDI at 1 bpm up to performance tempo.
+sys-modules-read-music = READ MUSIC
+sys-modules-read-treble-and-bass-clefs-rhythm = Read treble and bass clefs, rhythm, rests, accidentals and chords.
+sys-modules-record-a-song-into-four-loops = Record a song into four loops and listen as each copy changes.
+# The sound of a room, added to a recording.
+sys-modules-room = ROOM
+sys-modules-slow-evolving-pads-long-reverb-tails = Slow evolving pads, long reverb tails, sparse harmonic drift.
+sys-modules-song-form-studio = SONG FORM STUDIO
+sys-modules-squelchy-resonant-303-bassline-twisting-over = Squelchy resonant 303 bassline twisting over punchy drums.
+sys-modules-swing-ride-cymbal-walking-bass-extended = Swing ride cymbal, walking bass, extended 9th/13th voicings.
+sys-modules-swung-breakbeat-deep-sub-bass-dusty = Swung breakbeat, deep sub bass, dusty jazz tine EP chords.
+# A way to make a recording sound old.
+sys-modules-tape = TAPE
+sys-modules-tight-syncopated-snare-slap-bass-pocket = Tight syncopated snare, slap bass pocket, brass stabs.
+sys-modules-train-intervals-triads-and-chord-progressions = Train intervals, triads, and chord progressions by ear.
+sys-modules-vinyl-crackle-warm-bass-contour-subtle = Vinyl crackle, warm bass contour & subtle surface noise.
+sys-modules-warm-saturation-wow-flutter-gentle-high = Warm saturation, wow/flutter, gentle high roll-off & hiss.
+sys-modules-warm-tape-wow-soft-dusty-drums = Warm tape wow, soft dusty drums, relaxed seventh chords.
+sys-modules-write-my-first-song = WRITE MY FIRST SONG
+# $what says which pieces the book has.
+sys-practise-own-speed = { $what } · Practise at your own speed with a MIDI keyboard.
+# $family is the kind of music, as HOUSE.
+sys-saved-genre = Saved custom genre profile ({ $family }).
+
+## Files of notes
+
+note-files-add-instead = Add to { $song } instead
+note-files-added-to = Added to { $song }
+# What was in a file of notes. A sound here is one instrument of it. The space at the end is wanted.
+note-files-counts = { $sounds ->
+    [one] { $sounds } sound
+   *[other] { $sounds } sounds
+    }, { $notes ->
+    [one] { $notes } note
+   *[other] { $notes } notes
+    }, { $bars ->
+    [one] { $bars } bar
+   *[other] { $bars } bars
+    }.{ " " }
+note-files-full = { $song } has { $count } sounds, the most there can be
+note-files-its-own-song-stays-with-these = Its own song stays, with these sounds beside it
+note-files-not-added = Not added. { $reason }
+note-files-not-quite-the-same = Not quite the same
+note-files-reading = Reading { $file }
+note-files-sounds = Sounds
+note-files-undo-brings-back = Undo brings { $song } back
+note-files-undo-takes-them-out-again = Undo takes them out again
+note-files-what-came-in = What came in
+note-files-cannot-read = Stellate can’t read { $file }
+note-files-too-big = { $file } is too big to be notes
+
+## Studio scripts
+
+studio-runner-building-the-song = Building the song…
+studio-runner-closed-here = { $name } closed here, because another studio was opened.
+studio-runner-four-on-the-floor-with-off = Four on the floor with off-beat hats and warm chords
+studio-runner-one-drop-space-skank-chords-and = One-drop space, skank chords, and long tape echo throws
+studio-runner-open-it-here = Open it here
+studio-runner-rapid-chopped-breakbeat-riding-over-a = Rapid chopped breakbeat riding over a deep rolling sub
+studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant 303 bassline twisting over punchy drum machines
+studio-runner-swung-golden-era-break-with-dusty = Swung golden-era break with dusty minor jazz chords
+studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated 808 rhythms with icy machine arpeggios
+studio-runner-this-studio-opens-as-shipped-without = This studio opens as shipped, without your edits
+
+## Life lab
+
+life-lab-a-new-picture-each-time-the = A new picture each time the grid comes round
+life-lab-a-pattern-with-a-life-sub = A pattern with a LIFE Sub in it: it goes on growing in the song
+# A new picture each time the grid has been played through.
+life-lab-every-time-round = EVERY TIME ROUND
+# Shows the next picture of cells that live and die.
+life-lab-grow = GROW
+# A Sub is a part of a pattern that changes each time it plays.
+life-lab-keep-as-sub = KEEP AS SUB
+# Puts the picture into the song as a pattern of notes.
+life-lab-keep-notes = KEEP NOTES
+life-lab-picture = Picture { $index }
+life-lab-the-next-picture = The next picture
+life-lab-this-picture-as-a-pattern-of = This picture as a pattern of ordinary notes
+
+## Knobs of a keyboard
+
+midi-knobs-follow-a-controller = Follow a controller
+midi-knobs-follow-another-controller = Follow another controller
+# A controller is one knob of a keyboard, known by its number, $index.
+midi-knobs-follows = { $knob } follows controller { $index }
+midi-knobs-follows-nothing = { $knob } follows nothing now
+midi-knobs-midi = MIDI
+midi-knobs-no-longer-teaching-knobs = No longer teaching knobs
+# A controller is one knob of a keyboard, known by its number, $index.
+midi-knobs-stop-following = Stop following controller { $index }
+midi-knobs-will-follow = Move a knob on your controller: { $knob } will follow it
+
+## Kinds of sound
+
+sound-kinds-models-fm-grains-and-four-voices = Models, FM, grains, and four voices mixed
+# $kind is a way to make a sound, as CUBE.
+sound-kinds-no-drum-kits = { $kind } has no drum kits
+sound-kinds-racks-and-studios-each-with-a = Racks and studios, each with a page of its own
+sound-kinds-recordings-and-sound-files-on-the = Recordings and sound files on the timeline. The notes stay, and wait
+sound-kinds-recordings-played-by-the-notes = Recordings played by the notes
+sound-kinds-singers-and-speakers-for-the-words = Singers and speakers, for the words of the track
+sound-kinds-waves-and-cubes-of-waves-to = Waves, and cubes of waves to move through
+
+## Pictures
+
+picture-page-drawing-it = Drawing it
+# $name is the script that draws it.
+picture-page-made-by = The picture { $name } makes
+picture-page-pause = Pause
+# Which pictures of the video this one is laid over.
+picture-page-shown-on = Shown on
+picture-page-where-in-the-picture = Where in the picture
+
+## Recordings kept
+
+takes-could-not-keep = A recording could not be kept in this browser: { $reason }. Save the song as a file.
+takes-could-not-read = A recording could not be read back: { $reason }

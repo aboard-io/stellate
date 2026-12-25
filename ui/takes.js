@@ -3,6 +3,7 @@
 // A recording the program comes with (ui/os/doc/recordings.js) is read from its file instead, and never kept. Defines window.S88Takes. A take goes in and out in parts of 65536 frames, so the music goes on.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const M = root.S88, PART = 65536, FILE_MOST = 300 << 20;
 const web = () => root.S88Web && root.S88Web.takePart ? root.S88Web : null;
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
@@ -98,7 +99,7 @@ function sync() {
         const why = info(id) ? 'keep' : 'bring'; // (given up on only for the reason it failed: a take just recorded is in the song before it is known here)
         if (busy.get(id) === why) continue;
         try { if (!info(id)) { if (await bring(id)) got = true; else busy.set(id, why); } else if (!kept.has(id) && !shipped(id)) await keepOne(id); }
-        catch (e) { trouble = String(e && e.message || e); busy.set(id, why); root.S88Host.say(info(id) ? 'A recording could not be kept in this browser: ' + trouble + '. Save the song as a file.' : 'A recording could not be read back: ' + trouble); }
+        catch (e) { trouble = String(e && e.message || e); busy.set(id, why); root.S88Host.say(info(id) ? msg('takes-could-not-keep',{reason:trouble}) : msg('takes-could-not-read',{reason:trouble})); }
       }
       if (got) await M.refreshTakes();
     } while (again);

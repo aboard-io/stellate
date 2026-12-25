@@ -146,6 +146,7 @@ rack-cube-that-track-has-three-effects-already = That track has three effects al
 
 ## Hundred
 
+# A stage is one step of the sequencer. Row B sets how loud each one is.
 hundred-all-at-rest = Every stage is at rest in row B
 hundred-could-not-make = That could not be made: { $reason }
 hundred-loop-name = Loop name

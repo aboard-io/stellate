@@ -8,6 +8,7 @@
 // Defines window.S88DroneVoices.
 'use strict';
 (function (root) {
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const T = root.S88DroneTunings || (typeof require === 'function' ? require('./drone-tunings.js') : null);
 const M = () => root.S88;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = x => JSON.parse(JSON.stringify(x));
@@ -106,7 +107,7 @@ D.label = id => { const m = /^([vfip])(\d+)$/.exec(id); return m ? ({ v: 'VOICE 
 D.control = (s, id) => {
   if (id === 'weight') return make(s, 'weight', id, '', ['WEIGHT', 0, D.HEAVIEST, 1, D.span, 0, measured(TIME, 0, D.HEAVIEST, t => t)]);
   if (id === 'travel.time') return make(s, 'secs', id, '', ['TRAVEL TIME', 1, D.LONGEST, 1, D.span, 60, measured(TIME, 1, D.LONGEST, t => t)]);
-  if (id === 'travel.to' || id === 'travel.store') { const go = id === 'travel.to'; return { id, name: go ? 'TRAVEL TO' : 'STORE AS', label: go ? 'TO' : 'STORE', lo: 0, hi: 4, step: 1, fine: 0, def: 0, show: v => D.STOPS[Math.round(v) - 1] || 'NONE', read: oneOf(['NONE', ...D.STOPS]), get: () => (go && s.travel ? D.STOPS.indexOf(s.travel.to) + 1 : 0), set: v => { const k = D.STOPS[Math.round(v) - 1]; if (!k) return; if (go) { if (!s.travel || s.travel.to !== k) D.go(s, k); } else D.store(s, k); } }; }
+  if (id === 'travel.to' || id === 'travel.store') { const go = id === 'travel.to'; return { id, name: go ? 'TRAVEL TO' : 'STORE AS', label: go ? msg('drone-travel-to') : msg('drone-travel-store'), lo: 0, hi: 4, step: 1, fine: 0, def: 0, show: v => D.STOPS[Math.round(v) - 1] || 'NONE', read: oneOf(['NONE', ...D.STOPS]), get: () => (go && s.travel ? D.STOPS.indexOf(s.travel.to) + 1 : 0), set: v => { const k = D.STOPS[Math.round(v) - 1]; if (!k) return; if (go) { if (!s.travel || s.travel.to !== k) D.go(s, k); } else D.store(s, k); } }; }
   if (ALL[id]) return make(s, id, id, '', ALL[id]);
   const line = /^(\w+)([>:])(\w+)$/.exec(id);
   if (line) { const x = (line[2] === '>' ? lineOf : wireOf)(s, line[1], line[3]); return x ? make(x, 'amt', id, '', [D.label(line[1]) + ' TO ' + D.label(line[3]), 0, 100, 1, pct, 60]) : null; }
