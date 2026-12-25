@@ -128,10 +128,11 @@ for (const [preset, lo, hi] of MODELS) {
   check('no click at the release', wj[1] < 6 && wh[2] < 6, `${worst.length} releases, the sharpest corner ${wj[1]} dB (${wj[0]}), the most highs ${wh[2]} dB (${wh[0]})`);
 }
 
-// 4. A note repeated is not the same twice (the seed varies the hand: level, the pluck's place and corner, the angle)
+// 4. A note repeated is not the same twice (the seed varies the hand: level, the pluck's place and corner, the angle).
+// Not from 0 s: a patch just loaded takes 0.3 s to glide to its own level
 for (const [preset, lo, hi] of MODELS) {
-  const key = Math.round((lo + hi) / 2), x = await play({ preset, notes: [{ t: 0, key, off: 0.5 }, { t: 1, key, off: 1.5 }], secs: 2 });
-  const a = x.subarray(0, Math.round(0.4 * sr)), b = x.subarray(sr, sr + Math.round(0.4 * sr));
+  const key = Math.round((lo + hi) / 2), x = await play({ preset, notes: [{ t: 0.5, key, off: 1 }, { t: 1.5, key, off: 2 }], secs: 2.5 });
+  const at = t => x.subarray(Math.round(t * sr), Math.round((t + 0.4) * sr)), a = at(0.5), b = at(1.5);
   let same = 0, diff = 0; for (let i = 0; i < a.length; ++i) { if (a[i] === b[i]) ++same; diff += (a[i] - b[i]) ** 2; }
   const rel = 10 * Math.log10(diff / a.reduce((s, v) => s + v * v, 0));
   check(preset + ': a repeated note varies', same < a.length / 2 && rel > -60 && rel < 0, `the second against the first: ${rel.toFixed(1)} dB of difference`);
