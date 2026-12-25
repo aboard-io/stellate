@@ -130,10 +130,11 @@ function drawn(face, o) {
 }
 /** the knobs a lane, a controller or an undo has moved, brought to where they are */
 function followed(box, track) {
-  const S = root.S88, drums = S.song.tracks[track].mode === 3, of = tr => tr && (drums ? tr.kit : tr.patch.rack), more = tr => (drums ? [tr.shuffle, S.song.bpm, tr.patterns[tr.cur || 0]] : []); let seen = of(S.song.tracks[track]), also = more(S.song.tracks[track]);
+  const S = root.S88, drums = S.song.tracks[track].mode === 3, of = tr => tr && (drums ? tr.kit : tr.patch.rack), rack = () => { const at = root.S88Hosts.at && root.S88Hosts.at(S.song, track); return at && S.song.micro && S.song.micro[at.design]; }, more = tr => (drums ? [tr.shuffle, S.song.bpm, tr.patterns[tr.cur || 0]] : [rack()]); let seen = of(S.song.tracks[track]), also = more(S.song.tracks[track]);
+  const at = new Map([...box.querySelectorAll('[data-rk-node][data-rk-param]')].map(el => [el.dataset.rkNode + '|' + el.dataset.rkParam, el]));
   return () => {
     const tr = S.song.tracks[track], now = of(tr); if (!now) return; const rest = more(tr); if (now === seen && rest.every((x, i) => x === also[i])) return; seen = now; also = rest;
-    for (const p of root.S88Hosts.params(S.song, track)) { const w = box.querySelector(`[data-cl-wheel="${p.key}"]`); if (w) { if (!w.classList.contains('is-dragging')) turnWheel(w, p.value); continue; } if (box.querySelector(`[data-cl-pick="${p.key}"]`)) { showPicked(box, p.key, p.value); continue; } if (p.slot < 0 && !drums) continue; const el = box.querySelector(`[data-rk-node="${drums ? p.module : p.node}"][data-rk-param="${drums ? p.label : p.param}"]`); if (el && el.dataset.hwMin != null && !el.classList.contains('is-dragging')) HW().updateKnobElement(el, p.value, read(el, p.value)); }
+    for (const p of root.S88Hosts.params(S.song, track)) { const w = box.querySelector(`[data-cl-wheel="${p.key}"]`); if (w) { if (!w.classList.contains('is-dragging')) turnWheel(w, p.value); continue; } if (box.querySelector(`[data-cl-pick="${p.key}"]`)) { showPicked(box, p.key, p.value); continue; } const el = at.get((drums ? p.module : p.node) + '|' + (drums ? p.label : p.param)); if (el && !drums && +el.getAttribute('aria-valuenow') === p.value) continue; if (el && el.dataset.hwMin != null && !el.classList.contains('is-dragging')) HW().updateKnobElement(el, p.value, read(el, p.value)); }
   };
 }
 let live = null, pause = null, frame = 0, read = () => null;

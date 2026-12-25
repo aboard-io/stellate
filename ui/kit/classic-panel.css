@@ -131,6 +131,22 @@
 .or-orbit.is-used { stroke: rgba(214, 184, 118, 0.45); }
 .or-star { fill: rgba(220, 230, 255, 0.55); }
 .or-ray { fill: none; stroke-linecap: round; }
+/* what can be taken hold of in the glass has an ivory ring; what cannot has none, and is dimmer */
+.or-grip { cursor: grab; }
+.or-glass .or-grip:focus-visible { outline: none !important; } /* (its ring says so) */
+.or-reach { fill: transparent; touch-action: none; }
+.or-ring { fill: none; stroke: #f6ecd2; stroke-width: 1.5; }
+.or-grip.is-near .or-ring { stroke-width: 2.4; }
+.or-grip:focus-visible .or-ring { stroke: #fff; stroke-width: 3; }
+.or-grip.is-held .or-ring { stroke: #fff; stroke-width: 3; }
+.or-glass.is-held, .or-glass.is-held .or-grip { cursor: grabbing; }
+.or-body.is-hand .or-halo { opacity: 0.5; }
+.or-body:not(.or-grip) { opacity: 0.75; }
+.or-way { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0.22; }
+.or-gone { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0.4; }
+.or-gone.is-hand { opacity: 1; }
+.or-times text { font: 600 6px var(--sans); fill: rgba(236, 224, 190, 0.62); }
+.or-tag { position: absolute; z-index: 6; transform: translate(-50%, -100%); padding: 4px 9px; border-radius: 7px; background: #fff; color: #10172c; font: 600 14px/1.25 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 9px rgb(0 0 0 / 0.55); }
 .or-word path { fill: none; stroke: rgba(236, 224, 190, 0.92); stroke-width: 0.85; stroke-linecap: round; stroke-linejoin: round; }
 .or-mover { position: absolute; width: 38px; height: 38px; margin: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation; background: var(--pt-at, radial-gradient(circle, var(--cap) 10px, transparent 10.6px)) 0 0 / 76px 38px no-repeat; filter: brightness(0.5) saturate(0.75); }
 .or-mover.is-used { filter: none; }

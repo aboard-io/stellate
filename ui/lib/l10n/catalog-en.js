@@ -1741,6 +1741,17 @@ scope-full-level = 0dB
 scope-left = L
 scope-middle = M
 scope-right = R
+orrery-glass = The movers, and what they move
+orrery-seconds = { $n } s
+orrery-milliseconds = { $n } ms
+orrery-hertz = { $n } Hz
+orrery-depth = depth { $n }%
+orrery-up = up { $n }%
+orrery-speed-and-depth = { $name }: up and down for its speed, left and right for its depth
+orrery-length-and-depth = { $name }: up and down for its length, left and right for its depth
+orrery-length = { $name }: its length
+orrery-wheel = { $name }: how far it is up
+orrery-moves = { $from } moves { $to }
 `,
 `plugin-play = Play
 plugin-stop = Stop

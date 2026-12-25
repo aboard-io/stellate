@@ -242,8 +242,12 @@ five LFOs, four ramps, three tracks that bend one thing into another, a lag, vib
 any of 38 things, twenty at a time. An envelope's length and an LFO's speed are among the things that can be moved. STACK puts up
 to six circuits on a key.
 
-The glass in the middle shows it: the movers that are at work go round as fast as they really do, with a thread to each thing they
-move. It runs the same movers from the same numbers, for the key struck last. Press a mover's stone and it is in the hand: its
+The glass in the middle is a map of it, and can be set there. Each mover at work is a planet. How far it is from the sun is how long it
+takes: near is quick, far is slow, from a hundredth of a second to a hundred. Pull it in and an LFO goes faster, or an envelope gets
+shorter and keeps its shape. How far it is along the arc on its orbit is its depth. A thread goes from it to each thing it moves, and the
+bead on the thread is how far: none in the middle, all of it by the thing, the other way by the planet. What has an ivory ring can be
+moved, and the knobs go with it. Shift is ten times finer; press twice, or Home, to put it back; the arrows do it all. TOUCH, KEY, DICE
+and the others the hand makes have no setting, so no ring. The sun is the last strike that was measured. Press a mover's stone and it is in the hand: its
 settings are shown, and the bead beside each knob is how far it moves that knob. The list has every route, the ones without a bead too.
 In a script: `orrery(rack("X"), {cutoff: 400}, [["lfo1", "width1", 0.5]])`. Forty-eight programs, in six banks.
 
