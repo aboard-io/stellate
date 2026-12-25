@@ -841,7 +841,15 @@ interface Layer {
 }
 interface Route { id?: string; kind?: string; is?: Is; to: string }
 /** `under` is px at type 1. It also comes when the bodies cannot have their `least` */
-interface Narrow { under: number; fold?: readonly string[]; shell?: string }
+/** What gives way. One of `under` and `lower` is enough */
+interface Narrow {
+  /** in a window narrower than this, in px at type 1 */
+  under?: number;
+  /** in a window lower than this, such as a phone on its side */
+  lower?: number;
+  fold?: readonly string[];
+  shell?: string;
+}
 /** What a person has done to a shell. Each shell keeps its own */
 interface ShellNow {
   /** The visible shell after narrow rules. name is the requested shell. */

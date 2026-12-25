@@ -94,17 +94,19 @@ const classic = {
     room: { over: ['main', 'work'], size: 'all' },
   },
   routes: [{ kind: 'library', to: 'side' }, ...['room', 'world'].map(kind => ({ kind, to: 'room' })), { id: 'song', to: 'main' }, { to: 'work' }],
-  narrow: [{ under: 1000, fold: ['side'] }, { under: PHONE, shell: 'stellate/studio:phone' }],
+  narrow: [{ under: 1000, fold: ['side'] }, { under: PHONE, lower: LOW, shell: 'stellate/studio:phone' }],
 };
 const phone = {
   name: 'phone',
   about: 'The song, and one place at a time over it.',
-  area: ['bar bar', 'side main'], columns: [280, '*'], rows: [108, '*'],
+  area: ['bar bar', 'side main'], columns: [280, '*'], rows: [60, '*'],
   regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false } },
   layers: { screen: { over: 'main', size: 'all', from: 'end', tabs: 'siblings' }, room: { over: 'main', size: 'all', from: 'end' } },
   routes: [{ id: 'song', to: 'main' }, ...ALONE, { to: 'screen' }],
-  narrow: [{ under: 100000, fold: ['side'] }],
+  narrow: [{ under: ONE_ROW, shell: 'stellate/studio:phonerows' }, { under: 100000, fold: ['side'] }],
 };
+/** the same, with the bar in two rows */
+const phonerows = { ...phone, name: 'phonerows', rows: [108, '*'], narrow: [{ under: 100000, fold: ['side'] }] };
 const map = {
   name: 'map',
   about: 'Everything on one map to zoom. What is opened grows from where it is.',
@@ -112,21 +114,18 @@ const map = {
   regions: { bar: BAR, main: { shows: 'all', view: 'map' } },
   layers: { lock: { over: 'main', size: 'all', from: 'place', tabs: 'siblings' }, room: { over: 'main', size: 'all', from: 'place' } },
   routes: [...ALONE, { to: 'lock' }],
-  narrow: [{ under: PHONE, shell: 'stellate/studio:mapsmall' }],
+  narrow: [{ under: ONE_ROW, shell: 'stellate/studio:maprows' }],
 };
-const mapsmall = { ...map, name: 'mapsmall', rows: [108, '*'], narrow: [] };
+const maprows = { ...map, name: 'maprows', rows: [108, '*'], narrow: [] };
 
-/** what the shape of a window decides */
-const fits = (wide, high) => (high < LOW ? 'low ' : '') + (wide < ONE_ROW ? 'rows' : '');
-/** the shells. The library makes a region larger with the type, but the bar and the editors only grow as far as they fit (grown). wide, high:
- *  the window, by the size of its type. In a language that is read from right to left, what is at the side is at the other one */
-function shells({ turned = false, type = 1, grown = 1, wide = 1280, high = 800 } = {}) {
+/** the shells. The library makes a region larger with the type, but the bar and the editors only grow as far as they fit (grown). In
+ *  a language that is read from right to left, what is at the side is at the other one */
+function shells({ turned = false, type = 1, grown = 1 } = {}) {
   const turn = row => turned ? [...row].reverse() : row;
-  return Object.fromEntries(Object.entries({ classic, phone, map, mapsmall }).map(([name, s]) => [name, { ...s,
+  return Object.fromEntries(Object.entries({ classic, phone, phonerows, map, maprows }).map(([name, s]) => [name, { ...s,
     area: s.area.map(row => turn(row.split(' ')).join(' ')), columns: turn(s.columns),
-    narrow: s.narrow.map(q => q.shell && high < LOW ? { ...q, under: 100000 } : q),
-    rows: s.rows.map((q, i) => q === '*' ? q : Math.round((!i && wide >= ONE_ROW ? 60 : q) * grown / type)) }]));
+    rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
 }
 
-root.S88SurfacePlaces = { OF_TRACK, OF_SONG, editor, meaning, tree, address, shells, fits, ONE_ROW };
+root.S88SurfacePlaces = { OF_TRACK, OF_SONG, editor, meaning, tree, address, shells, ONE_ROW };
 })(window);

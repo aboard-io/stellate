@@ -269,7 +269,7 @@ function enter(e) {
   if (small() && !finder.shut) close('library');
   if (!open(e.id, before)) asked = null;
 }
-const small = () => !app || /phone|small|map/.test(app.shell.effective);
+const small = () => !app || /phone|map/.test(app.shell.effective);
 /** out of the room that is open */
 const leave = () => !!room && close(room.id);
 
@@ -880,8 +880,7 @@ function plugin() {
       world: kind(msg('studio-library-map'), '#dbe6d3', 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', worldBody),
     },
     views: { bar: { name: msg('studio-bar'), mount: barView } },
-    shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown(),
-      wide: innerWidth / type(), high: innerHeight / type() }),
+    shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown() }),
     start(host) { atlasHost = host; },
   };
 }
@@ -995,8 +994,7 @@ function sized() {
 /** the window or the type is another size: the bar's place is made for it */
 let size = '';
 addEventListener('resize', () => {
-  // (a phone that is turned has another shell, and a bar with another number of rows)
-  const now = [type(), grown(), Places.fits(innerWidth / type(), innerHeight / type())].join(' ');
+  const now = type() + ' ' + grown();
   if (!app || now === size) return;
   size = now;
   sized();

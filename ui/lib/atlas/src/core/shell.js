@@ -19,7 +19,7 @@ import { plain } from './json.js';
 
 const NAMES = { shell: ['name', 'about', 'area', 'columns', 'rows', 'regions', 'layers', 'routes', 'narrow'],
   region: ['shows', 'follows', 'tabs', 'view', 'head', 'drag', 'folds', 'key', 'opened'],
-  layer: ['over', 'size', 'from', 'side', 'shade', 'outside', 'holds', 'tabs'], route: ['id', 'kind', 'is', 'to'], narrow: ['under', 'fold', 'shell'] };
+  layer: ['over', 'size', 'from', 'side', 'shade', 'outside', 'holds', 'tabs'], route: ['id', 'kind', 'is', 'to'], narrow: ['under', 'lower', 'fold', 'shell'] };
 /** px at type 1: under this a sheet or a dialog has the whole window */
 const SMALL = 600;
 /** px at type 1: a bar with nothing said of its size, and the head of a place */
@@ -131,7 +131,7 @@ function resolve({ shells, tree, state, size }) {
     /** @type {string[]} */ let shut = [];
     let got = lay(shell, name, shut), next = '';
     for (const q of shell.narrow || []) {
-      if (W / type >= q.under && fits(got.boxes)) continue;
+      if (W / type >= (q.under || 0) && H / type >= (q.lower || 0) && fits(got.boxes)) continue;
       if (q.fold) { shut = [...new Set([...shut, ...q.fold])]; got = lay(shell, name, shut); }
       if (q.shell && shells[q.shell] && !been.includes(q.shell)) { next = q.shell; break; }
     }
