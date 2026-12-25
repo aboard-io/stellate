@@ -118,7 +118,7 @@ const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':'
 async function use(e, t) {
   stop(); const tr = M.song.tracks[t], i = itemOf(e);
   try {
-    if (e.shelf === 'songs' || e.shelf === 'genres') { g.say(e.shelf === 'genres' ? 'Writing a song\u2026' : 'Opening ' + e.name + '\u2026'); const s = e.shelf === 'genres' ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) : await songOf(e); g.openSong(s, e.shelf === 'genres' ? g.nice(e.src.raw.name).slice(0, 24) : s.name); g.say(e.name + (e.shelf === 'genres' ? ': a new song, yours to change' : ' is open') + '. Undo brings the last one back'); return true; }
+    if (e.shelf === 'songs' || e.shelf === 'genres') { g.say(e.shelf === 'genres' ? 'Writing a song\u2026' : 'Opening ' + e.name + '\u2026'); const s = e.shelf === 'genres' ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) : await songOf(e); if (!g.openSong(s, e.shelf === 'genres' ? g.nice(e.src.raw.name).slice(0, 24) : s.name)) return false; g.say(e.name + (e.shelf === 'genres' ? ': a new song, yours to change' : ' is open') + '. Undo brings the last one back'); return true; }
     if (e.shelf === 'commands') { if (!C.can(e.src.id, {})) { g.say(C.whyNot(e.src.id, {}) || 'Not here'); return false; } C.exec(e.src.id, {}); return true; }
     // (a studio, with what is in it now when it is open; and one of your own instruments. It is opened there, on the track)
     if (e.host) { const was = g.nice(tr.name); if (C.exec('track.studio', { t, id: e.host.id, name: e.host.title, ...(e.now ? { state: e.now() } : {}) }) === false) return false; g.U.t = t; g.enter('room:face'); g.say(was + ' is now ' + e.name); return true; }

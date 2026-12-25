@@ -85,7 +85,8 @@ const exportMenu = el => menu(el, [{ label: 'The whole song', note: 'WAV', go: (
 const exportSong = async o => { try { say('Making the file\u2026'); const r = await window.S88ExportPage.ask(o, { progress: p => { const e = $('.say'); if (e) { clearTimeout(sayTimer); e.textContent = 'Making the file, ' + Math.round(p * 100) + '%'; } } }); say(r.error ? r.line : r.name ? 'Saved ' + r.name : r.line); } catch (e) { say('It couldn\u2019t be exported: ' + e.message); } };
 const STYLES = ['HOUSE', 'TECHNO', 'BOSSA', 'JAZZ', 'AMBIENT', 'FUNK', 'HIP HOP', 'DRUM & BASS', 'REGGAE', 'POP', 'SOUL', 'DUB'];
 let songs = [], styles = [];
-const open = (song, name) => { if (playing()) C.exec('transport.stop'); A.setSong(song, name, { label: 'OPEN' }); Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0 }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); };
+/** a song opened. False when it was refused: it has been said why, and the song that was here stays */
+const open = (song, name) => { if (playing()) C.exec('transport.stop'); if (!A.setSong(song, name, { label: 'OPEN' })) { paint(); return false; } Object.assign(U, { t: 0, k: 0, sel: [], live: null, pad: 0 }); A.U.arrange.at = 0; home(); setTimeout(home, 200); paint(); return true; };
 /** back to bar 1, once the engine has stopped */
 const home = () => { if (playing()) return; at = from = 0; A.U.arrange.stopBar = null; C.exec('transport.locate', { bar: 0 }); };
 const songMenu = el => U.host && window.S88DawFiles ? menu(el, window.S88DawFiles.items(LENT, el), { label: 'Song' }) : menu(el, [

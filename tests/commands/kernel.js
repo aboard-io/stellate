@@ -357,6 +357,19 @@ module.exports = (H, assert) => {
     } finally { Doc.load(original); }
   };
 
+  T['a song that is refused: the one that was here stays, it is said why, and nothing says it was opened'] = async () => {
+    const A = window.S88App, H0 = window.S88Host, say = H0.say, said = [], original = V.clone(M.song); H0.say = s => { said.push(String(s)); return say(s); };
+    const bad = () => { const s = V.clone(M.song); s.name = 'BROKEN'; s.scenes.push({ ...s.scenes[0] }); return s; }; // (two scenes of one id)
+    try {
+      const was = JSON.stringify(M.song), steps = Doc.history.length, refused = () => { const n = Doc.errors.splice(0).length; assert(n, 'the kernel refused it'); assert.strictEqual(JSON.stringify(M.song), was); assert.strictEqual(Doc.history.length, steps); };
+      assert.strictEqual(A.setSong(bad(), null, { label: 'OPEN' }), false); refused();
+      assert.match(said.pop(), /^BROKEN cannot be opened: scenes\.\d+: the id .* twice/);
+      assert.strictEqual(A.setSong(bad(), null, { quiet: true }), false); assert.strictEqual(said.length, 0); assert.match(A.songNo, /twice/); refused();
+      assert.strictEqual(A.replaceSong(bad(), 'MIX IN'), false); refused();
+      assert.strictEqual(A.setSong(V.clone(M.song)), true); Doc.undo();
+    } finally { H0.say = say; Doc.errors.length = 0; H.errors.length = 0; Doc.load(original); }
+  };
+
   T['song.edit: a page\'s change to the song is made by the command that has it, and by song.edit when none has'] = async () => {
     const A = window.S88App, M0 = window.S88, original = V.clone(M.song), ran = f => { const n = C.ran.length ? C.ran[C.ran.length - 1] : null; f(); const out = []; for (let i = C.ran.length - 1; i >= 0 && C.ran[i] !== n; --i) out.unshift(C.ran[i].id); return out; };
     try {

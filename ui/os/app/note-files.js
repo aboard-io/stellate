@@ -24,6 +24,6 @@ C.defs('files', [
   { id: 'song.import', args: { data: 'str?', text: 'str?', name: 'str?', add: 'bool?' }, label: 'IMPORT NOTES', short: 'IMPORT', icon: 'open', tip: 'A MIDI or MusicXML file as a new song, or its parts added to this one (add)',
     when: (c, a) => !!(a.data || a.text) && !(a.add && c.s.tracks.length >= 16), whyNot: (c, a) => a.data || a.text ? 'This song has 16 sounds already, the most there can be' : 'Give it a file: its text, or its bytes in base 64',
     gen: () => ({ name: 'Scale.mid', data: 'TVRoZAAAAAYAAAABAGBNVHJrAAAAFACQPGRggDwAAJBAZGCAQAAA/y8A' }),
-    run: async (c, a) => { const was = JSON.stringify(M.song.id || ''), sc = await read(bytesOf(a), a.name || ''), { song, report } = S.toSong(sc, { ...await library(), ...(a.add ? { into: M.song } : {}) }); if (a.add && JSON.stringify(M.song.id || '') !== was) throw new Error('Another song was opened meanwhile'); A.setSong(song, null, { label: a.add ? 'ADD PARTS' : 'IMPORT' }); return report; } },
+    run: async (c, a) => { const was = JSON.stringify(M.song.id || ''), sc = await read(bytesOf(a), a.name || ''), { song, report } = S.toSong(sc, { ...await library(), ...(a.add ? { into: M.song } : {}) }); if (a.add && JSON.stringify(M.song.id || '') !== was) throw new Error('Another song was opened meanwhile'); if (!A.setSong(song, null, { label: a.add ? 'ADD PARTS' : 'IMPORT', quiet: true })) throw new Error(A.songNo); return report; } },
 ]);
 })();

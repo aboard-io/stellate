@@ -121,7 +121,7 @@ function mixIn(/** @type {string} */ name) {
       const before = M.song;
       let out = band.moreLike(JSON.parse(JSON.stringify(M.song)), { genre: name, amount: amt, seed: U.band.seed });
       out = await smartMixBuilt(out, name);
-      A.replaceSong(out, 'MIX IN ' + name + ' ' + amt + '%');
+      if (!A.replaceSong(out, 'MIX IN ' + name + ' ' + amt + '%')) throw Error(A.songNo);
       if (A.chart().state === 'STOPPED') A.transport('PLAY'); else if (M.flush) M.flush();
       tell(line('Pushed ' + amt + '% toward ' + name + ': ', changed(before, M.song)));
     } catch (e) { tell("Couldn't: " + /** @type {Error} */ (e).message); }

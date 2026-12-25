@@ -11,7 +11,7 @@
 const M = window.S88, L = window.S88L, O = window.S88Ops;
 const I18n = () => window.S88I18n, KM = () => window.S88Keymaps, trT = (k, fb) => I18n() ? I18n().t(k) : fb;
 const need = (...f) => window.S88Rooms.need(...f);
-const put = (g, song, name) => { g.openSong(song, name); g.say(g.nice(M.song.name) + ' is open. Undo brings the last one back'); };
+const put = (g, song, name) => { if (g.openSong(song, name)) g.say(g.nice(M.song.name) + ' is open. Undo brings the last one back'); };
 /** a film. (A .webm is as often a recording of sound: it is a film only when it is dropped on the video editor) */
 const isFilm = f => /\.(mp4|m4v|mov)$/i.test(f.name || '') || /^video\/(?!webm)/.test(f.type || '');
 const isSound = f => !isFilm(f) && (/\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|caf)$/i.test(f.name || '') || /^audio\/(?!.*midi?$)/.test(f.type || ''));

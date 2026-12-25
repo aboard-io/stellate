@@ -138,7 +138,7 @@ function newSong(name, o = {}) {
       } else song = await makeSong(name, seed, options, o.staff);
       const comparison = game ? '' : seedMessage(M.song, song);
       if (o.play !== false && A.chart().state !== 'STOPPED') A.transport('STOP');
-      A.setSong(song, null, { label: 'NEW ' + name + ' SONG' });
+      if (!A.setSong(song, null, { label: 'NEW ' + name + ' SONG', quiet: true })) throw Error(A.songNo);
       U.arrange.at = 0;
       if (o.play !== false) { if (M.flush) M.flush(); if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY'); }
       if (o.arrange) A.toArrange();

@@ -784,7 +784,7 @@ interface S88MicroApi {
   /** a voice design's frames: 256 points each, -1..1 (16 along SHAPE when it reads KNOB 1, else one) */
   voiceFrames(p: Partial<MicroProg>, shape: boolean, knobs?: number[], raw?: boolean): Float32Array[];
   /** (52, LIVE) the gain a print scales the design by */
-  voiceGain(p: Partial<MicroProg>, shape: boolean, knobs?: number[]): number;
+  voiceGain(p: Partial<MicroProg>, shape: boolean, knobs?: number[], rack?: boolean): number;
   /** THE BLOCKS: a sound block's own small patch round the test sound (none for NATIVE), and its sound */
   /** a graph with its BLOCKs opened into the nodes inside them, or what is wrong */
   flatten(graph: MicroGraph): MicroGraph | string;
