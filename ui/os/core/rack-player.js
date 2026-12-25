@@ -19,7 +19,9 @@ const make = (/** @type {any} */ o) => {
     const L = root.S88L; if (o.kit && o.kit()) { if (L.presetsReady) await L.presetsReady('kits'); return { kit: true }; }
     const { path, name } = o.rack(), src = await L.fetchText(path); if (!src) throw new Error('Its rack could not be read');
     const r = await root.S88Racks.run(src, { lib: (/** @type {string} */ n) => L.fetchText('spl/libraries/' + n + '.spl') }); if (!r.ok || !r.built.length) throw new Error(r.error || 'Its rack made no voice');
-    const b = r.built[0], g = Store.clone(b.graph); if (o.dial) o.dial(g); const e = root.S88Racks.entry(g, name, b.about, b.entry && b.entry.gain); if (e.error) throw new Error(e.error); // (as loud as it was written: a level turned down stays down)
+    const b = r.built[0]; let g = Store.clone(b.graph);
+    if (o.dial) { o.dial(g); g = root.S88Racks.retire(g); } // (a control the lab sets is no longer a knob of the instrument's)
+    const e = root.S88Racks.entry(g, name, b.about, b.entry && b.entry.gain); if (e.error) throw new Error(e.error); // (as loud as it was written: a level turned down stays down)
     return Object.assign({}, b, { graph: g, entry: e, name });
   };
   const off = () => { const l = down; down = []; P.held = null; for (const h of l) root.S88.noteOff(h.t, h.n); };

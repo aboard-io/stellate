@@ -290,6 +290,19 @@ const auxOps = (song, t, k, to) => {
   const O = window.S88Ops, m = window.S88, gs = song.groups || [], out = [0, 1, 2, 3].map(i => i === k ? to : (song.tracks[t].auxOut || [])[i] || 0);
   return [...(to === gs.length + 1 && to <= m.MAX_GROUPS ? [O.set(['groups'], gs.concat([m.GROUP_DEFAULTS(gs.length)]))] : []), O.set(['tracks', t, 'auxOut'], out)];
 };
+/** Losing a module, wiring its input or releasing its last target retires an instrument's knob.
+ * @param {any} graph @returns {any} */
+function retire(graph) {
+  if (!graph.instrument) return graph;
+  const moves = (graph.moves || []).filter((/** @type {any} */ m) =>
+    P().movable(graph, m.node, m.param).ok);
+  const live = new Set(moves.map((/** @type {any} */ m) => m.slot));
+  const slots = graph.instrument.slots.filter((/** @type {any} */ s) => live.has(s.slot));
+  const next = { ...graph, moves };
+  if (slots.length) next.instrument = { ...graph.instrument, slots };
+  else delete next.instrument;
+  return next;
+}
 /** Give a voice its own table reference. Only the design owns the display name.
  * @param {any} song @param {any} entry @param {Op[]} ops @param {any} [old] */
 function install(song, entry, ops, old) {
@@ -299,7 +312,9 @@ function install(song, entry, ops, old) {
   const other = (song.tables || []).filter((/** @type {any} */ _, /** @type {number} */ j) =>
     j !== k);
   const taken = new Set(D().romTables().concat(other).map((/** @type {any} */ x) => x.name));
-  const base = entry.graph.instrument && old ? song.tables[k].name : entry.name;
+  // (the same instrument put back keeps its reference; another one in its place brings its own name)
+  const same = old && entry.graph.instrument && song.micro[i].name === entry.name;
+  const base = same ? song.tables[k].name : entry.name;
   let name = base;
   for (let n = 2; taken.has(name); ++n) name = base.slice(0, 20) + ' ' + n;
   const table = { name, frames: print(entry) || [], design: i };
@@ -386,18 +401,7 @@ const rackAt = (song, t) => {
 /** what writes an edited patch back: the design compiled (at the same loudness for a knob), and its set printed again
  * @param {Song} song @param {{ design: number, table: number }} at @param {MicroGraph} g @param {{ gain?: boolean, quick?: boolean }} [o] */
 const editOps = (song, at, g, o = {}) => {
-  // Losing a module, wiring its input or releasing its last target retires the knob.
-  const graph = /** @type {any} */ (g);
-  if (graph.instrument) {
-    const moves = (graph.moves || []).filter((/** @type {any} */ m) =>
-      P().movable(g, m.node, m.param).ok);
-    const live = new Set(moves.map((/** @type {any} */ m) => m.slot));
-    const slots = graph.instrument.slots.filter((/** @type {any} */ s) => live.has(s.slot));
-    const next = { ...graph, moves };
-    if (slots.length) next.instrument = { ...graph.instrument, slots };
-    else delete next.instrument;
-    g = next;
-  }
+  g = retire(g);
   const O = window.S88Ops, S = /** @type {any} */ (song), p = S.micro[at.design], e = entry(g, p.name, p.about, o.gain ? p.gain : undefined), ops = /** @type {Op[]} */ ([]);
   if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops };
   if (e.wave.code.length > MC().MAXLIVE) return { error: 'Longer than a voice runs: ' + e.wave.code.length + ' of ' + MC().MAXLIVE + ' instructions', ops };
@@ -407,7 +411,7 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { install, follow, auxOps, JUICE, juiceOf, rackOf, dial,
+window.S88Racks = { install, retire, follow, auxOps, JUICE, juiceOf, rackOf, dial,
   lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param,
   wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule,
   mountOps, useOps, rackAt, editOps };
