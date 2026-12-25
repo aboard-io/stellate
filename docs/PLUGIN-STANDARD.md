@@ -62,6 +62,7 @@ The words for `family`, `main`, `group`, `live` and `preset` are added to the la
 
 - A new effect or instrument is written in SPL first. Its sound goes to C++ only when the language cannot say it, or a measurement shows it costs too much. The reason is written in its file.
 - One with its sound in C++ still has its SPL file, with everything else. The face does not show the difference.
+- That file says `native` and the engine's name for the sound, after its settings: `native "PITCH FIX"`. Code after it is refused. The file of an effect stands with the other effects. That of an instrument's unit is in `ui/spl/faces/`, under the unit's name, and its settings are the unit's own inputs, so the face turns the same knobs as the panel.
 - A setting that is not a number (a recording, a drawing, a map of zones, a patch) is declared too, with its kind.
 
 ## 3. Every setting is open
@@ -140,7 +141,7 @@ A figure that is late or missing is shown as missing. Nothing is moved by chance
 | Several bands | the spectrum, cut by upright lines, with each band's reduction | | the lines, each band's threshold |
 | Pump | one dip on its beat, over the real hits of what it hears | | depth, length, bend |
 | EQ, filters | the curve over the live spectrum | | each point, up, across and wide |
-| Drive, fuzz | the curve of in to out, with where the sound now lies on it | one wave before and after | how hard, how bent, how lopsided |
+| Drive, fuzz | the curve of in to out, with where the sound now lies on it | one low note and the harmonics it gains | how hard, how lopsided; where the top goes, on the harmonics |
 | Crusher | one wave as steps | | the height and the length of a step |
 | Echo | the repeats on the beats, left up and right down | | the first repeat, the fall, the tone |
 | Rooms, plates, springs, recordings of rooms | the sound dying away over time, highs and lows apart, as measured | | the wait before it, its length, how soon the highs go |
@@ -148,7 +149,7 @@ A figure that is late or missing is shown as missing. Nothing is moved by chance
 | Chorus | the copies: how far behind, and how they drift | | spread, depth, speed |
 | Phaser, flanger | the notches among the frequencies, moving | | where, how deep, how far they sweep |
 | Pan, width | the two speakers from above and the sound between them, with a sign when mono loses something | | the middle and the edges |
-| Pitch fix | the piano's lines over time: the pitch that came in, the pitch that goes out | | the lines allowed, how fast |
+| Pitch fix | the piano's lines over time: the pitch that came in, the pitch that goes out | | how fast, how much. The lines allowed are chosen below it |
 | Harmony, shift | the voices as lines above and below the one that came in | | each one's distance and level |
 | Ring and frequency shift | the spectrum, before and after | | the frequency |
 | Vocoder | the bands of the voice, over the bands of what it plays through | | the band edges, the shift |
@@ -161,7 +162,7 @@ Drawn as the sound travels, left to right: **what makes it, what shapes it, wher
 
 | Kind | What makes it | What shapes it |
 | --- | --- | --- |
-| Synthesizer | each oscillator's wave | the filter's curve; the envelope over a note, on a line of time of its own |
+| Synthesizer | each oscillator's wave (on Walnut, still only on its panel) | the filter's curve; the envelope over a note, on a line of time of its own |
 | FM | the operators and the lines between them; the one in hand has its ratio, level and envelope | the same |
 | Wave cube | the cube, its sides named, the point in it, and the wave that comes out | the same |
 | Modelled instrument | the instrument, where it is played, and the microphone, from above and from the side | the body: what it rings with |
