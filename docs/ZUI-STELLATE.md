@@ -56,3 +56,13 @@ The module reports; the page acts, always by a command of the graph, so that a s
 4. Phone, keyboard, screen reader and the budget for the first picture: no slower than the map it replaces.
 
 Not done here: the song's own page stays as it is. It is where music is made, and it is not a map.
+
+## Stellate's own adapter, roles, and audit
+
+The standalone zooming map knows nothing of Stellate. Everything specific to this repository lives behind one plug (`tools/atlas/adapters/stellate.mjs` and `tools/atlas/adapters/traits.js`, plus `ui/lib/atlas/kinds/stellate/` and `ui/lib/atlas/source-song.js`), left out by `tools/atlas/release.mjs`:
+
+- **Products and five roles:** `products/products.json` supplies the top-level products, with five fixed roles per product (`Interface`, `Engine`, `Tools`, `Tests`, `Docs`) laid out with Interface and Engine on top and Tools, Tests and Docs along the bottom.
+- **Commands, globals, and SPL:** `ui/os/packages.json`, `ui/os/app/` command declarations (`C.def`, `C.defs`, `labCommands`), `S88*` global ownership, C++ include roots (`src/stellate88`, `src/vse88`, `src/host`), and `.spl` symbol scanning and syntax highlighting.
+- **Component audit and palette:** [docs/ZUI-COMPONENTS.md](ZUI-COMPONENTS.md) audits Stellate's DAW, rack, library and surface views (`ui/surface.js`, `ui/daw*.js`, `ui/kit/*.js`) against `ui/raw.css` and `tools/atlas/adapters/traits.js`, verified by `tests/atlas-on-stellate-traits.test.mjs`.
+- **Three spaces inside Stellate:** the song (tracks, parts, devices along bars), the library (sounds, effects, genres, studios, the manual), and the system (products, folders, files, symbols, code and assets). See [docs/SURFACE.md](SURFACE.md) for the current page.
+

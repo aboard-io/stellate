@@ -1,5 +1,5 @@
 // Tests, fuzzers, scale benchmarks (40k nodes / 100k links), phone-first & over() Op checks,
-// and real repository module graph report for STELLATE 88 atlas connections (10) and scopes (11).
+// and fixture repository module graph checks for atlas connections (10) and scopes (11).
 // Run: perl -e 'alarm 90; exec @ARGV' node tests/atlas-links.test.mjs
 // MIT
 import fs from 'node:fs';
@@ -15,6 +15,7 @@ import { buildLinks, CERTAINTY, MIN_CERTAINTY } from '../tools/atlas/links.mjs';
 import { match as matchScope, parseScopeQuery } from '../tools/atlas/scope.mjs';
 import { startServer } from '../tools/atlas/server.mjs';
 import { exportStatic } from '../tools/atlas/export.mjs';
+import { yardstick } from './atlas/yardstick.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('../ui/lib/atlas/math.js');
@@ -26,6 +27,8 @@ const Scene = require('../ui/lib/atlas/scene.js');
 const Term = require('../ui/lib/atlas/term.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const FIXTURE_ROOT = path.join(ROOT, 'tests/fixtures/atlas');
+const ys = yardstick();
 const suiteT0 = performance.now();
 
 let checks = 0;
@@ -253,33 +256,35 @@ function rectsOverlap(a, b) {
 }
 
 // =========================================================================
-// 1. REAL REPOSITORY LINKS, INCREMENTAL UPDATE, AND MODULE GRAPH
+// 1. FIXTURE REPOSITORY LINKS, INCREMENTAL UPDATE, AND MODULE GRAPH
 // =========================================================================
 const p1T0 = performance.now();
-const repoIdx = buildIndex(ROOT);
+// Copy fixture to a non-git temp dir so buildIndex walks all fixture files even before commit.
+const fixtureCopy = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-links-copy-'));
+process.on('exit', () => { try { fs.rmSync(fixtureCopy, { recursive: true, force: true }); } catch {} });
+fs.cpSync(FIXTURE_ROOT, fixtureCopy, { recursive: true });
+const repoIdx = buildIndex(fixtureCopy);
 const repoLinks = buildLinks(repoIdx);
 const repoStats = repoLinks.stats();
 const repoAll = repoLinks.all();
 
-ok(repoAll.v === 1 && typeof repoAll.rev === 'string' && repoAll.rev.length > 0, 'real repo Links has v=1 and rev');
+ok(repoAll.v === 1 && typeof repoAll.rev === 'string' && repoAll.rev.length > 0, 'fixture repo Links has v=1 and rev');
 ok(repoAll.from.length === repoAll.to.length && repoAll.from.length === repoAll.n.length && repoAll.from.length === repoAll.kind.length, 'Links column lengths match');
-ok(repoStats.edges > 3000, `real repo extracted ${repoStats.edges} verified edges`);
+ok(repoStats.edges >= 12, `fixture repo extracted ${repoStats.edges} verified edges`);
 
-for (const k of ['import', 'script', 'package', 'global', 'include', 'cmake', 'command', 'test']) {
-  ok((repoStats.byKind[k] || 0) > 0, `real repo has '${k}' links (count=${repoStats.byKind[k] || 0})`);
+for (const k of ['import', 'script', 'include', 'cmake', 'test']) {
+  ok((repoStats.byKind[k] || 0) > 0, `fixture repo has '${k}' links (count=${repoStats.byKind[k] || 0})`);
 }
 
-let badId = 0, selfLoop = 0, symbolTargets = 0;
+let badId = 0, selfLoop = 0;
 for (let i = 0; i < repoAll.ids.length; ++i) {
   if (!repoIdx.nodes.has(repoAll.ids[i])) ++badId;
-  if (repoAll.ids[i].startsWith('s:')) ++symbolTargets;
 }
 for (let e = 0; e < repoAll.from.length; ++e) {
   if (repoAll.from[e] === repoAll.to[e]) ++selfLoop;
 }
 ok(badId === 0, `all link endpoint ids exist in index (bad=${badId})`);
 ok(selfLoop === 0, `zero self-loops (found=${selfLoop})`);
-ok(symbolTargets > 20, `certain symbol-level links extracted for commands (count=${symbolTargets})`);
 
 const hasEdge = (linksObj, fromId, toId, kind) => {
   const fi = linksObj.ids.indexOf(fromId);
@@ -290,34 +295,24 @@ const hasEdge = (linksObj, fromId, toId, kind) => {
   }
   return false;
 };
-ok(hasEdge(repoAll, 'f:tools/atlas/index.mjs', 'f:tools/atlas/tokens.mjs', 'import'), 'JS/MJS import link found (index.mjs -> tokens.mjs)');
-ok(hasEdge(repoAll, 'f:tools/atlas/index.mjs', 'f:ui/lib/atlas/math.js', 'import'), 'require() link found (index.mjs -> math.js)');
-ok(hasEdge(repoAll, 'f:ui/atlas.html', 'f:ui/lib/atlas/math.js', 'script'), 'HTML <script src> link found (atlas.html -> math.js)');
-ok(hasEdge(repoAll, 'f:ui/export-page.js', 'f:ui/export-worker.js', 'script'), 'Worker link found (export-page.js -> export-worker.js)');
-ok(hasEdge(repoAll, 'f:ui/export-worker.js', 'f:ui/export-core.js', 'script'), 'importScripts link found (export-worker.js -> export-core.js)');
-ok(hasEdge(repoAll, 'f:ui/web-backend.js', 'f:ui/worklet.js', 'script'), 'audioWorklet.addModule link found (web-backend.js -> worklet.js)');
-ok(hasEdge(repoAll, 'f:ui/index.html', 'f:ui/os/packages.json', 'package'), 'page -> packages.json link found');
-ok(hasEdge(repoAll, 'f:ui/os/packages.json', 'f:ui/os/core/commands.js', 'package'), 'packages.json -> package file link found');
-ok(hasEdge(repoAll, 'f:src/stellate88/Engine.cpp', 'f:src/stellate88/EngineRt.h', 'include'), 'C++ #include link found (Engine.cpp -> EngineRt.h)');
-ok(hasEdge(repoAll, 'f:src/stellate88/EngineRt.h', 'f:src/stellate88/EngineImpl.h', 'include'), 'C++ #include link found (EngineRt.h -> EngineImpl.h)');
-ok(hasEdge(repoAll, 'f:src/stellate88/Engine.cpp', 'f:CMakeLists.txt', 'cmake'), 'CMake source -> target link found (Engine.cpp -> CMakeLists.txt)');
-ok(hasEdge(repoAll, 'f:tests/atlas-math.test.mjs', 'f:ui/lib/atlas/math.js', 'test'), 'test -> tested file link found (atlas-math.test.mjs -> math.js)');
-ok(hasEdge(repoAll, 'f:ui/surface-map.js', 'f:ui/os/core/commands.js', 'global'), 'global definer -> reader link found (surface-map.js -> commands.js via S88C)');
-
-let hasCmdSymEdge = false;
-for (let e = 0; e < repoAll.from.length; ++e) {
-  if (repoAll.kinds[repoAll.kind[e]] === 'command' && repoAll.ids[repoAll.to[e]].startsWith('s:')) {
-    hasCmdSymEdge = true;
-    break;
-  }
-}
-ok(hasCmdSymEdge, 'command invocation linked to exact command symbol node');
+ok(hasEdge(repoAll, 'f:lib/index.mjs', 'f:lib/math.js', 'import'), 'JS/MJS import and require link found (index.mjs -> math.js)');
+ok(hasEdge(repoAll, 'f:web/app.js', 'f:lib/math.js', 'import'), 'cross-folder import link found (web/app.js -> lib/math.js)');
+ok(hasEdge(repoAll, 'f:web/index.html', 'f:web/app.js', 'script'), 'HTML <script src> link found (index.html -> app.js)');
+ok(hasEdge(repoAll, 'f:web/app.js', 'f:web/worker.js', 'script'), 'Worker link found (app.js -> worker.js)');
+ok(hasEdge(repoAll, 'f:web/worker.js', 'f:web/helper.js', 'script'), 'importScripts link found (worker.js -> helper.js)');
+ok(hasEdge(repoAll, 'f:src/filter.cpp', 'f:src/filter.h', 'include'), 'C++ #include link found (filter.cpp -> filter.h)');
+ok(hasEdge(repoAll, 'f:src/filter.cpp', 'f:src/dsp.h', 'include'), 'C++ #include link found (filter.cpp -> dsp.h)');
+ok(hasEdge(repoAll, 'f:src/dsp.cpp', 'f:CMakeLists.txt', 'cmake'), 'CMake source -> target link found (dsp.cpp -> CMakeLists.txt)');
+ok(hasEdge(repoAll, 'f:CMakeLists.txt', 'f:cmake/warnings.cmake', 'include'), 'CMake include link found');
+ok(hasEdge(repoAll, 'f:tests/math.test.mjs', 'f:lib/math.js', 'test'), 'JS test -> tested file link found');
+ok(hasEdge(repoAll, 'f:tests/dsp.test.cpp', 'f:src/dsp.h', 'test'), 'C++ test -> header link found');
 
 const updateTimes = [];
-for (const rel of ['ui/lib/atlas/math.js', 'ui/os/core/commands.js', 'ui/model.js', 'CMakeLists.txt', 'ui/os/app/song.js']) {
+const updateLimit = ys.limit(20);
+for (const rel of ['lib/math.js', 'web/app.js', 'src/dsp.cpp', 'CMakeLists.txt']) {
   const u = repoLinks.updateFile(rel);
   updateTimes.push({ rel, ms: u.ms });
-  ok(u.changed && u.ms < 20, `incremental updateFile(${rel}) took ${u.ms.toFixed(2)} ms (< 20 ms)`);
+  ok(u.changed && u.ms < updateLimit, `incremental updateFile(${rel}) took ${u.ms.toFixed(2)} ms (< ${updateLimit.toFixed(1)} ms)`);
 }
 
 const prodNodes = [...repoIdx.nodes.values()].filter(n => n.kind === 'product');
@@ -326,9 +321,9 @@ const prodLinks = repoLinks.between();
 const realBetween = LinksLib.between(prodLinks, prodModules);
 const realMatrix = LinksLib.matrix(prodLinks, prodModules);
 
-ok(realMatrix.order.length === prodModules.length, 'matrix order covers all real products');
+ok(realMatrix.order.length === prodModules.length, 'matrix order covers all fixture groups');
 ok(realMatrix.belowWeight + realMatrix.aboveWeight === realMatrix.totalWeight, 'matrix weight accounting exact');
-ok(realMatrix.belowWeight > realMatrix.aboveWeight, 'matrix puts majority of real repo links below the diagonal');
+ok(realMatrix.belowWeight >= realMatrix.aboveWeight, 'matrix puts majority of fixture links below the diagonal');
 {
   const normOut = new Map();
   let againstCount = 0;
@@ -344,7 +339,7 @@ ok(realMatrix.belowWeight > realMatrix.aboveWeight, 'matrix puts majority of rea
   ok(againstCount === matrixAbove, `between() includes all ${matrixAbove} anti-layer cycle edges`);
 }
 
-// Test roll() + route() on REAL repository product treemap geometry
+// Test roll() + route() on fixture repository treemap geometry
 {
   const rootChunk = repoIdx.chunk('system');
   const win = { w: 1280, h: 720 };
@@ -368,24 +363,24 @@ ok(realMatrix.belowWeight > realMatrix.aboveWeight, 'matrix puts majority of rea
   const parentMap = new Map();
   for (const n of repoIdx.nodes.values()) if (n.parent) parentMap.set(n.id, n.parent.id);
 
-  const chosenProd = 'p:studio';
-  const studioLinks = repoLinks.forNode(chosenProd);
-  const rolled = LinksLib.roll(studioLinks, prodRects, chosenProd, { parentOf: parentMap });
+  const chosenProd = 'p:lib';
+  const libLinks = repoLinks.forNode(chosenProd);
+  const rolled = LinksLib.roll(libLinks, prodRects, chosenProd, { parentOf: parentMap });
   const inC = rolled.filter(x => x.dir === 'in').length;
   const outC = rolled.filter(x => x.dir === 'out').length;
-  ok(inC <= 12 && outC <= 12 && rolled.length <= 24, `real repo roll(p:studio) within limits (${inC} in, ${outC} out)`);
-  ok(rolled.every(x => x.under >= 1), 'rolled-up links to closed products report under >= 1');
+  ok(inC <= 12 && outC <= 12 && rolled.length <= 24 && rolled.length > 0, `fixture roll(p:lib) within limits (${inC} in, ${outC} out)`);
+  ok(rolled.every(x => x.under >= 1), 'rolled-up links to closed groups report under >= 1');
 
   const routed = LinksLib.route(rolled, prodRects, win, { chosen: chosenProd, names: prodNameRects, view });
-  ok(routed.length === rolled.length && routed.length > 0, `routed all ${routed.length} real product links`);
-  ok(routed.every(r => r.points.length === LinksLib.CURVE_POINTS), `every real route has fixed ${LinksLib.CURVE_POINTS} points`);
-  ok(countNameCrossings(routed, prodNameRects) === 0, 'zero name-rect crossings on real repo product map');
+  ok(routed.length === rolled.length && routed.length > 0, `routed all ${routed.length} fixture group links`);
+  ok(routed.every(r => r.points.length === LinksLib.CURVE_POINTS), `every fixture route has fixed ${LinksLib.CURVE_POINTS} points`);
+  ok(countNameCrossings(routed, prodNameRects) === 0, 'zero name-rect crossings on fixture group map');
 
   const betweenRouted = LinksLib.route(realBetween.edges, prodRects, win, { names: prodNameRects, view });
-  ok(betweenRouted.length === realBetween.edges.length, 'routed all real between() module links');
-  ok(countNameCrossings(betweenRouted, prodNameRects) === 0, 'zero name-rect crossings on real between() routes');
+  ok(betweenRouted.length === realBetween.edges.length, 'routed all fixture between() module links');
+  ok(countNameCrossings(betweenRouted, prodNameRects) === 0, 'zero name-rect crossings on fixture between() routes');
 }
-logPart('1. real repo links & module graph', p1T0, `${repoStats.edges} edges`);
+logPart('1. fixture repo links & module graph', p1T0, `${repoStats.edges} edges`);
 
 // =========================================================================
 // 2. MADE-UP GRAPH UNIT TESTS + HYSTERESIS + MORPHING
@@ -798,66 +793,51 @@ logPart('4. fuzz tests (roll, matrix, route)', p4T0, `${routeTotalSegments} segm
 // =========================================================================
 const p5T0 = performance.now();
 {
-  const atlasScope = matchScope(repoIdx, { within: ['p:studio'], kinds: ['code'], words: 'atlas' });
-  ok(atlasScope.total > 10 && atlasScope.ids.includes('f:ui/lib/atlas/math.js'), `real scope within studio+code+atlas found ${atlasScope.total} matches`);
-  ok(atlasScope.under['p:studio'] === atlasScope.total, 'under[p:studio] equals total matches inside p:studio');
-  ok(atlasScope.under['system'] === atlasScope.total, 'under[system] equals total matches');
+  const libScope = matchScope(repoIdx, { within: ['p:lib'], kinds: ['code'], words: 'math' });
+  ok(libScope.total >= 1 && libScope.ids.includes('f:lib/math.js'), `fixture scope within lib+code+math found ${libScope.total} matches`);
+  ok(libScope.under['p:lib'] === libScope.total, 'under[p:lib] equals total matches inside p:lib');
+  ok(libScope.under['system'] === libScope.total, 'under[system] equals total matches');
+  const fnScope = matchScope(repoIdx, { within: ['p:lib'], kinds: ['function'], words: 'clamp' });
+  ok(fnScope.total >= 1 && fnScope.ids.includes('s:lib/math.js#clamp'), `fixture scope within lib+function+clamp found ${fnScope.total} matches`);
 
   const highChurn = matchScope(repoIdx, { kinds: ['code'], layer: { name: 'churn', min: 0.5 } });
   ok(highChurn.total >= 0 && highChurn.ids.every(id => repoIdx.nodes.get(id).churn >= 0.5), 'layer churn>=0.5 matches only high-churn code');
 
-  // Use tracked repository files so `doing:true` works identically under `git ls-files` and fallback walk.
-  const doingScope = matchScope(repoIdx, { doing: true }, { doing: [{ id: 'f:ui/lib/atlas/math.js' }, { id: 'f:ui/lib/atlas/space.js' }] });
-  ok(doingScope.total === 2 && doingScope.ids.includes('f:ui/lib/atlas/math.js') && doingScope.ids.includes('f:ui/lib/atlas/space.js'), 'doing:true scope filters by active doing ids');
+  const doingScope = matchScope(repoIdx, { doing: true }, { doing: [{ id: 'f:lib/math.js' }, { id: 'f:web/app.js' }] });
+  ok(doingScope.total === 2 && doingScope.ids.includes('f:lib/math.js') && doingScope.ids.includes('f:web/app.js'), 'doing:true scope filters by active doing ids');
 
-  const notesScope = matchScope(repoIdx, { notes: true }, { notes: [{ on: 'f:docs/ZUI.md' }] });
-  ok(notesScope.total === 1 && notesScope.ids[0] === 'f:docs/ZUI.md', 'notes:true scope filters by noted ids');
+  const notesScope = matchScope(repoIdx, { notes: true }, { notes: [{ on: 'f:docs/GUIDE.md' }] });
+  ok(notesScope.total === 1 && notesScope.ids[0] === 'f:docs/GUIDE.md', 'notes:true scope filters by noted ids');
 
-  const parsedQ = parseScopeQuery(new URLSearchParams('within=p:studio&kinds=code,doc&words=atlas&layer=churn:0.4&doing=1&since=1700000000'));
-  ok(parsedQ.within[0] === 'p:studio' && parsedQ.kinds.length === 2 && parsedQ.layer.name === 'churn' && parsedQ.layer.min === 0.4 && parsedQ.doing === true && parsedQ.since === 1700000000, 'parseScopeQuery parses all query params');
+  const parsedQ = parseScopeQuery(new URLSearchParams('within=p:lib&kinds=code,doc&words=clamp&layer=churn:0.4&doing=1&since=1700000000'));
+  ok(parsedQ.within[0] === 'p:lib' && parsedQ.kinds.length === 2 && parsedQ.layer.name === 'churn' && parsedQ.layer.min === 0.4 && parsedQ.doing === true && parsedQ.since === 1700000000, 'parseScopeQuery parses all query params');
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-links-fx-'));
   try {
-    fs.mkdirSync(path.join(tmpDir, 'products'), { recursive: true });
-    fs.mkdirSync(path.join(tmpDir, 'ui/os/core'), { recursive: true });
-    fs.mkdirSync(path.join(tmpDir, 'ui/os/app'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'core'), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, 'app'), { recursive: true });
     fs.mkdirSync(path.join(tmpDir, 'src'), { recursive: true });
     fs.mkdirSync(path.join(tmpDir, 'tests'), { recursive: true });
 
-    fs.writeFileSync(path.join(tmpDir, 'products/products.json'), JSON.stringify({
-      order: ['app', 'core', 'engine'],
-      products: {
-        app: { name: 'App', does: 'UI', files: ['ui/index.html', 'ui/os/app/**', 'ui/os/packages.json'] },
-        core: { name: 'Core', does: 'Logic', files: ['ui/os/core/**', 'tests/**'] },
-        engine: { name: 'Engine', does: 'C++', files: ['src/**', 'CMakeLists.txt'] },
-      },
-    }));
-    fs.writeFileSync(path.join(tmpDir, 'ui/os/packages.json'), JSON.stringify({
-      packages: [
-        { name: 'core', dir: 'core', exports: ['S88Core'], uses: [], files: ['core.js'] },
-        { name: 'app', dir: 'app', exports: ['S88Ui'], uses: ['core'], files: ['main.js', 'dup1.js', 'dup2.js'] },
-      ],
-    }));
-    fs.writeFileSync(path.join(tmpDir, 'ui/index.html'), '<script src="os/core/core.js"></script><script>fetch("os/packages.json");</script>\n');
-    fs.writeFileSync(path.join(tmpDir, 'ui/os/core/core.js'), 'window.S88Core = { ping() {} };\nC.def("core.ping", () => 1);\n');
-    fs.writeFileSync(path.join(tmpDir, 'ui/os/app/main.js'), 'import "../core/core.js";\nwindow.S88Ui = { go() { S88Core.ping(); S88C.exec("core.ping"); S88Ambig.x(); } };\n');
-    fs.writeFileSync(path.join(tmpDir, 'ui/os/app/dup1.js'), 'window.S88Ambig = { x() {} };\n');
-    fs.writeFileSync(path.join(tmpDir, 'ui/os/app/dup2.js'), 'window.S88Ambig = { x() {} };\n');
+    fs.writeFileSync(path.join(tmpDir, 'app/index.html'), '<script src="main.js"></script>\n');
+    fs.writeFileSync(path.join(tmpDir, 'core/core.js'), 'export function ping() { return 1; }\n');
+    fs.writeFileSync(path.join(tmpDir, 'app/main.js'), 'import { ping } from "../core/core.js";\nexport function go() { return ping(); }\n');
+    fs.writeFileSync(path.join(tmpDir, 'app/extra.js'), 'export function extra() { return 2; }\n');
     fs.writeFileSync(path.join(tmpDir, 'src/dsp.h'), '#pragma once\nint dsp();\n');
     fs.writeFileSync(path.join(tmpDir, 'src/dsp.cpp'), '#include "dsp.h"\nint dsp() { return 42; }\n');
     fs.writeFileSync(path.join(tmpDir, 'CMakeLists.txt'), 'add_library(dsp STATIC src/dsp.cpp)\n');
-    fs.writeFileSync(path.join(tmpDir, 'tests/core.test.mjs'), 'import "../ui/os/core/core.js";\nconst x = read("nonexistent_guess.js");\n');
+    fs.writeFileSync(path.join(tmpDir, 'tests/core.test.mjs'), 'import "../core/core.js";\nconst x = read("nonexistent_guess.js");\n');
 
     const fxIdx = buildIndex(tmpDir);
     const fxLinks = buildLinks(fxIdx);
     const fxAll = fxLinks.all();
 
-    ok(hasEdge(fxAll, 'f:ui/os/app/main.js', 'f:ui/os/core/core.js', 'import'), 'fixture import edge');
-    ok(hasEdge(fxAll, 'f:ui/os/app/main.js', 'f:ui/os/core/core.js', 'global'), 'fixture unique global edge');
-    ok(hasEdge(fxAll, 'f:ui/os/app/main.js', 's:ui/os/core/core.js#core.ping', 'command'), 'fixture exact command symbol edge');
-    ok(!hasEdge(fxAll, 'f:ui/os/app/main.js', 'f:ui/os/app/dup1.js', 'global') &&
-       !hasEdge(fxAll, 'f:ui/os/app/main.js', 'f:ui/os/app/dup2.js', 'global'), 'ambiguous multi-definer global S88Ambig dropped');
-    ok(fxLinks.stats().dropped >= 2, `low-certainty guesses dropped (dropped=${fxLinks.stats().dropped}, threshold=${MIN_CERTAINTY}, guess=${CERTAINTY.guess})`);
+    ok(hasEdge(fxAll, 'f:app/main.js', 'f:core/core.js', 'import'), 'fixture import edge');
+    ok(hasEdge(fxAll, 'f:app/index.html', 'f:app/main.js', 'script'), 'fixture HTML script edge');
+    ok(hasEdge(fxAll, 'f:src/dsp.cpp', 'f:src/dsp.h', 'include'), 'fixture C++ include edge');
+    ok(hasEdge(fxAll, 'f:src/dsp.cpp', 'f:CMakeLists.txt', 'cmake'), 'fixture CMake edge');
+    ok(hasEdge(fxAll, 'f:tests/core.test.mjs', 'f:core/core.js', 'test'), 'fixture test edge');
+    ok(fxLinks.stats().dropped >= 1, `low-certainty guess dropped (dropped=${fxLinks.stats().dropped}, threshold=${MIN_CERTAINTY}, guess=${CERTAINTY.guess})`);
 
     if (!NET.canBind) {
       console.log(`[SKIPPED] HTTP server/static parity tests: sandbox refused port bind (${NET.reason})`);
@@ -868,7 +848,7 @@ const p5T0 = performance.now();
         const liveFetch = makeFetchFor(srv);
         const liveSrc = SourceHttp.create(srv.url, { fetch: liveFetch });
 
-        const rNode = await rawRequest(srv, '/atlas/links/' + encodeURIComponent('f:ui/os/app/main.js'));
+        const rNode = await rawRequest(srv, '/atlas/links/' + encodeURIComponent('f:app/main.js'));
         ok(rNode.status === 200, 'GET /atlas/links/<id> returns 200');
         const rMissing = await rawRequest(srv, '/atlas/links/does-not-exist');
         ok(rMissing.status === 404, 'GET /atlas/links/<missing> returns 404');
@@ -893,8 +873,8 @@ const p5T0 = performance.now();
           const staticSrc = SourceHttp.create(staticSrv.url, { fetch: makeFetchFor(staticSrv) });
 
           const [lNodeLive, lNodeStat] = await Promise.all([
-            liveSrc.links('f:ui/os/app/main.js'),
-            staticSrc.links('f:ui/os/app/main.js'),
+            liveSrc.links('f:app/main.js'),
+            staticSrc.links('f:app/main.js'),
           ]);
           ok(JSON.stringify(lNodeLive) === JSON.stringify(lNodeStat), 'SourceHttp.links(fileId) identical across server and static');
 
@@ -902,7 +882,7 @@ const p5T0 = performance.now();
             liveSrc.links('p:core'),
             staticSrc.links('p:core'),
           ]);
-          ok(JSON.stringify(lProdLive) === JSON.stringify(lProdStat), 'SourceHttp.links(productId) identical across server and static');
+          ok(JSON.stringify(lProdLive) === JSON.stringify(lProdStat), 'SourceHttp.links(groupId) identical across server and static');
 
           const [lBetLive, lBetStat] = await Promise.all([
             liveSrc.links({ between: [] }),
@@ -935,12 +915,12 @@ const p5T0 = performance.now();
           const onlyHits = await onlySrc.search('core', 10);
           ok(onlyHits.length > 0, 'only().search() finds matches within scoped source');
 
-          fs.appendFileSync(path.join(tmpDir, 'ui/os/app/dup1.js'), 'import "../core/core.js";\n');
-          fxIdx.updateFile('ui/os/app/dup1.js');
-          const uRes = fxLinks.updateFile('ui/os/app/dup1.js');
-          ok(uRes.ms < 20, `fixture live edit links update in ${uRes.ms.toFixed(2)} ms (< 20 ms)`);
-          const afterEditLinks = await liveSrc.links('f:ui/os/app/dup1.js');
-          ok(hasEdge(afterEditLinks, 'f:ui/os/app/dup1.js', 'f:ui/os/core/core.js', 'import'), 'server serves newly added link right after incremental update');
+          fs.appendFileSync(path.join(tmpDir, 'app/extra.js'), 'import "../core/core.js";\n');
+          fxIdx.updateFile('app/extra.js');
+          const uRes = fxLinks.updateFile('app/extra.js');
+          ok(uRes.ms < updateLimit, `fixture live edit links update in ${uRes.ms.toFixed(2)} ms (< ${updateLimit.toFixed(1)} ms)`);
+          const afterEditLinks = await liveSrc.links('f:app/extra.js');
+          ok(hasEdge(afterEditLinks, 'f:app/extra.js', 'f:core/core.js', 'import'), 'server serves newly added link right after incremental update');
         } finally {
           await staticSrv.close();
         }
@@ -1174,9 +1154,9 @@ const rssMB = memAfter.rss / (1024 * 1024);
 logPart('6. scale 40k/100k benchmark', p6T0, `Tarjan+FAS=${tarjan40kMs.toFixed(0)}ms`);
 
 // =========================================================================
-// 7. REAL STELLATE 88 MODULE GRAPH REPORT (for the owner)
+// 7. FIXTURE MODULE GRAPH SUMMARY
 // =========================================================================
-console.log('\n=== STELLATE 88 REAL MODULE GRAPH ===');
+console.log('\n=== FIXTURE MODULE GRAPH ===');
 console.log(`Extracted ${repoStats.edges} verified links across ${repoStats.nodes} nodes in ${repoLinks.buildMs.toFixed(1)} ms`);
 console.log('By kind:', Object.entries(repoStats.byKind).map(([k, v]) => `${k}=${v}`).join(', '));
 

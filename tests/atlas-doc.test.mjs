@@ -1,6 +1,5 @@
-// The document view (ui/lib/atlas/doc-view.js) over TinyLittleOffice's reader, on every Markdown file here, and the cells of a CSV. MIT
+// The document view (ui/lib/atlas/doc-view.js) over TinyLittleOffice's reader, on the map's Markdown docs and fixture tables. MIT
 import assert from 'node:assert/strict';
-import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -35,8 +34,27 @@ for (const bad of ['<script>alert(1)</script>', '<img src=x onerror=alert(1)>', 
 const l = ['# a', 'x', '```', '# no', '```', '## b', 'y'];
 assert.deepEqual([0, 1, 3, 4, 5, 6].map(i => headingAt(l, i)), [0, 0, 0, 0, 1, 1]);
 
-// ---- every document here: read, with its words all there
-const files = execSync("git ls-files '*.md'", { cwd: root }).toString().trim().split('\n').filter(f => fs.existsSync(path.join(root, f)));
+// ---- every map document and fixture markdown file: read, with its words all there
+function walkExt(dirs, exts) {
+  const out = [];
+  const walk = dir => {
+    if (!fs.existsSync(dir)) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const abs = path.join(dir, e.name);
+      if (e.isDirectory()) walk(abs);
+      else if (e.isFile() && exts.some(ext => e.name.endsWith(ext))) {
+        out.push(path.relative(root, abs).split(path.sep).join('/'));
+      }
+    }
+  };
+  for (const d of dirs) walk(path.join(root, d));
+  return out.sort();
+}
+const files = [
+  ...fs.readdirSync(path.join(root, 'docs')).filter(f => /^ZUI.*\.md$/.test(f)).map(f => 'docs/' + f),
+  ...walkExt(['tests/fixtures/atlas', 'tests/fixtures/kinds'], ['.md']),
+].sort();
+assert.ok(files.length >= 8, 'expected ZUI docs and fixture markdown files');
 let all = 0, lost = 0, heads = 0, off = 0, worst = 0, slow = '';
 for (const f of files) {
   const text = fs.readFileSync(path.join(root, f), 'utf8'), t = performance.now(), out = html(text), ms = performance.now() - t;
@@ -50,9 +68,11 @@ for (const f of files) {
 assert.ok(lost / all < 0.002, `${lost} of ${all} words are lost`);
 assert.ok(off / heads < 0.01, `${off} of ${heads} headings do not match`);
 
-// ---- CSV
+// ---- CSV / TSV
 assert.deepEqual(cells('a,b\n"x, ""y""\nz",2\r\n,\n', ','), [['a', 'b'], ['x, "y"\nz', '2'], ['', '']]);
-for (const f of execSync("git ls-files '*.tsv' '*.csv'", { cwd: root }).toString().trim().split('\n')) {
+const tables = walkExt(['tests/fixtures/atlas', 'tests/fixtures/kinds'], ['.csv', '.tsv']);
+assert.ok(tables.length >= 2, 'expected fixture CSV and TSV files');
+for (const f of tables) {
   const rows = cells(fs.readFileSync(path.join(root, f), 'utf8'), f.endsWith('.tsv') ? '\t' : ',');
   assert.ok(rows.length > 1 && rows.every(r => r.length === rows[0].length), f + ' has uneven rows');
 }

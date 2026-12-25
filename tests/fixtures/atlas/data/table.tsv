@@ -1,0 +1,5 @@
+id	kind	weight	label
+alpha	core	12	Alpha entry
+beta	core	28	Beta entry
+gamma	web	19	Gamma entry
+delta	engine	41	Delta entry

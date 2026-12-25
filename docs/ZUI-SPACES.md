@@ -1,7 +1,6 @@
 # Other spaces on the map
 
-The map (docs/ZUI.md) was made for this repository. These are three spaces that are not it, to find out what was not general.
-All three are served by one program, on this machine only, and nothing that is downloaded for them is in the repository.
+The map (docs/ZUI.md) works on any tree of things. These are three spaces that are served by one program, on this machine only, and nothing that is downloaded for them is in the repository.
 
     node tools/atlas/spaces/serve.mjs repo --root <a clone>
     node tools/atlas/spaces/serve.mjs religions --zim <file.zim> --from <folder>
@@ -18,7 +17,7 @@ All three are served by one program, on this machine only, and nothing that is d
 
 ## A repository
 
-Without `products/products.json` the first level is the top folders. The largest is opened into its own until none has more than a third
+Without a repository layout adapter the first level is the top folders. The largest is opened into its own until none has more than a third
 of the files, and there are never more than 24. The kinds are code, third party, settings and data, tests, and docs, told from the paths.
 
 ## Religions

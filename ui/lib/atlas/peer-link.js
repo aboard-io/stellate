@@ -6,7 +6,7 @@
 //
 //   const link = S88AtlasPeerLink.create({ send: m => live.send(m), change: () => draw(link.items()) });
 //   const live = source.connectLive({ '*': link.hear, ...handlers });
-//   link.write({ kind: 'create', place: 'f:ui/surface.js', text: 'Look here' });
+//   link.write({ kind: 'create', place: 'f:src/app.js', text: 'Look here' });
 //
 // The server is where a note is kept. What goes directly is quicker, and goes on when the server cannot be
 // reached; each change still goes to the server from the page that made it, once. An item says
@@ -122,7 +122,7 @@ function browserStore() {
   let opened = null;
   const db = () => {
     opened = opened || new Promise((ok, no) => {
-      const q = indexedDB.open('stellate-atlas-peers', 1);
+      const q = indexedDB.open('zoom-atlas-peers', 1);
       q.onupgradeneeded = () => q.result.createObjectStore('me');
       q.onsuccess = () => ok(q.result);
       q.onerror = () => no(q.error);

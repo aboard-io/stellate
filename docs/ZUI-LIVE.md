@@ -8,7 +8,7 @@ The system atlas talks over one local server (`tools/atlas/server.mjs` on `127.0
 SQLite file (`.atlas/atlas.sqlite`), and one WebSocket (`/atlas/ws`, with SSE + POST fallback
 for agents and proxies that refuse upgrades). Up to 6 browsers in a room may also talk directly
 over WebRTC data channels governed by the pure state machine in `ui/lib/atlas/peers.js`
-(model-checked by `tools/atlas/check-peers.mjs` and specified in `docs/peers.tla`). Above 6
+(model-checked by `tools/atlas/check-peers.mjs`). Above 6
 people, `peers.js` switches `mode` to `'server'` and closes peer connections so bandwidth stays
 linear instead of quadratic.
 
@@ -18,7 +18,7 @@ Only three cases justify adding ICE, DTLS, and peer connection state:
 
 1. **Low-latency presence and voice while looking at the same place.** Unreliable pointers and
    voice audio benefit from UDP without TCP head-of-line blocking.
-2. **Screen or window sharing.** Live video frames from a DAW window or a locked editor belong
+2. **Screen or window sharing.** Live video frames from a screen or a locked editor belong
    on an RTP media track with congestion control, never inside `/atlas/ws` JSON frames.
 3. **Two people with no server both can reach, or working offline together.** Up to 6 peers
    exchange signed ops directly and upload them to the server once each when a server returns.
@@ -117,7 +117,7 @@ frames above. Sound is played only of one who says that their microphone is on.
   the others who are in; before that browsers hide them behind made-up names.
 - A screen is sent at 15 pictures a second, 1920 by 1200 at most, 2.5 Mbit a second to each. Its sound is not sent.
 
-**An invitation** is opened as `atlas.html?key=<token>` (`POST /atlas/people`, `{ "action": "invite", "name": "Ada" }`). The page
+**An invitation** is opened as `atlas.html?key=<token>` (`POST /atlas/people`, `{ "action": "invite", "name": "guest" }`). The page
 takes the key out of the address and keeps it for that tab. With no key, at the server's own computer, one is the owner.
 
 **What it needs.** `https`, or `localhost`: browsers give no microphone to any other page, and the panel says so. And a
@@ -167,7 +167,7 @@ const live = source.connectLive({ '*': link.hear, ...handlers });
 
 Load `peers.js`, then `peer-link.js`. `iceServers` is empty unless given: peers find each other on this machine
 and this network, and nobody outside is asked. The key pair (not extractable) and the machine's snapshot are in
-IndexedDB, `stellate-atlas-peers`; Web Locks keep two tabs from being the same peer.
+IndexedDB, `zoom-atlas-peers`; Web Locks keep two tabs from being the same peer.
 
 **Nothing written is lost without a word.** What the page must listen to:
 

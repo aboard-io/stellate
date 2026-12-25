@@ -1,23 +1,38 @@
-// Atlas JSON detection on the repository and generated records. MIT
+// Atlas JSON detection on map fixtures and generated records. MIT
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import fs, { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import data from '../ui/lib/atlas/data-view.js';
 
 const { shape, heights, average, lines, codeLike } = data;
-const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', '*.json'])
-  .toString().split('\0').filter(Boolean);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+function walkJson(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const abs = path.join(dir, e.name);
+    if (e.isDirectory()) walkJson(abs, out);
+    else if (e.isFile() && e.name.endsWith('.json')) out.push(path.relative(root, abs).split(path.sep).join('/'));
+  }
+  return out;
+}
+const files = [
+  'package.json',
+  ...walkJson(path.join(root, 'tests/fixtures/atlas')),
+  ...walkJson(path.join(root, 'tests/fixtures/kinds')),
+  ...walkJson(path.join(root, 'ui/lib/atlas/kinds')),
+].filter(f => fs.existsSync(path.join(root, f))).sort();
 const counts = { table: 0, tree: 0, value: 0 };
 const groups = new Map();
 for (const file of files) {
-  const text = readFileSync(file, 'utf8');
+  const text = readFileSync(path.join(root, file), 'utf8');
   let value;
   try {
     value = JSON.parse(text);
   } catch {
     if (/(^|\/)tsconfig[^/]*$/.test(file)) value = JSON.parse(text.replace(/^\s*\/\/.*$/gm, ''));
     else {
-      assert.equal(file, 'tests/fuzz/regressions/json/nan-inf-overflow.json');
+      assert.equal(file, 'tests/fixtures/atlas/data/broken.json');
       value = text;
     }
   }
@@ -34,7 +49,8 @@ for (const file of files) {
   const keys = new Set(rows.flatMap(Object.keys));
   assert.deepEqual(new Set(result.columns.map(c => c.key)), keys, file);
 }
-console.log(files.length, 'repository files', counts);
+assert(files.length >= 10 && counts.table > 0 && counts.tree > 0 && counts.value > 0, 'fixtures cover table, tree, and invalid-JSON fallback');
+console.log(files.length, 'fixture JSON files', counts);
 if (process.env.DETAIL) {
   for (const [k, g] of groups) console.log(g.n, k, g.file, g.reason);
 }

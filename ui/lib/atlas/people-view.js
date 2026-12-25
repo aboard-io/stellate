@@ -1148,7 +1148,7 @@ function mount(map, source, where) {
         // A turned or phone layout holds the same root under a different chunk id.
         const root = map.space.source?.root || source.root;
         return map.scene.of(root)?.name || map.space.peek?.(root)?.c.names[0]
-          || map.space.peek?.(source.root)?.c.names[0] || 'STELLATE 88';
+          || map.space.peek?.(source.root)?.c.names[0] || 'Atlas';
       }
       return id.replace(/^[fsj]:/, '');
     },

@@ -1,4 +1,4 @@
-// Scope matcher over the STELLATE 88 system atlas index (docs/ZUI.md, 11).
+// Scope matcher over the system atlas index (docs/ZUI.md, 11).
 // Evaluates Scope predicates (within, kinds, words, layer, doing, running, notes, since) and returns
 // Found { total, ids, under } with exact descendant match counts under every container.
 // MIT

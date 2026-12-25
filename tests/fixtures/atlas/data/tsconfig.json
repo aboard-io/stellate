@@ -1,0 +1,9 @@
+{
+  // Fixture TypeScript config with line comments for comment-stripping JSON checks.
+  "compilerOptions": {
+    "target": "es2022",
+    "strict": true,
+    "noEmit": true
+  },
+  "include": ["../lib/**/*.js", "../web/**/*.js"]
+}
