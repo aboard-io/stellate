@@ -98,6 +98,38 @@ push(presets, patch({
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
 }))
 
+# No frets: the string is stopped by the finger on bare wood, and grazes the wood as it swings (OneSided.h).
+push(presets, patch({
+  name: "Fretless bass, model", cat: "Bass", group: "Electric bass", tags: ["finger"],
+  about: "No frets: the string sings against the bare wood.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: a finger's end, not a fret, holds the string"},
+}))
+
+# The thumb knocks the string down on the last frets; the finger hooks it up and lets it snap back on them (OneSided.h).
+push(presets, patch({
+  name: "Slap bass, model", cat: "Bass", group: "Electric bass", tags: ["slap"],
+  about: "The thumb knocks the string down on the frets.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 17, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: the frets take the first swings, then it rings"},
+}))
+
+push(presets, patch({
+  name: "Popped bass, model", cat: "Bass", group: "Electric bass", tags: ["slap"],
+  about: "A finger hooks the string and lets it snap on the frets.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "GUITAR", wave: 18, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: the frets take the first swings, then it rings"},
+}))
+
 # ---- synth bass
 
 push(presets, patch({

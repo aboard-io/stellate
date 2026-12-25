@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5508,
+ "count": 5519,
  "strings": [
   {
    "id": "001698d357",
@@ -2195,6 +2195,13 @@
    ]
   },
   {
+   "id": "0eca212f26",
+   "text": "the model shapes its own decay: the skin takes the string's energy quickly",
+   "at": [
+    "presets/guitar:476 plucked(about)"
+   ]
+  },
+  {
    "id": "0ed1050e8b",
    "text": "CABINET 960 SEQUENCER",
    "at": [
@@ -2607,7 +2614,7 @@
    "id": "110c315bea",
    "text": "A square through the acid filter, short and rubbery.",
    "at": [
-    "presets/bass:355 map:about"
+    "presets/bass:387 map:about"
    ]
   },
   {
@@ -3387,7 +3394,7 @@
    "id": "15e9ddd409",
    "text": "Gut-like strings on a deep bowl with no frets.",
    "at": [
-    "presets/guitar:445 map:about"
+    "presets/guitar:480 map:about"
    ]
   },
   {
@@ -5213,7 +5220,7 @@
    "id": "220722676c",
    "text": "A string that buzzes on a curved bridge over ringing strings.",
    "at": [
-    "presets/guitar:435 map:about"
+    "presets/guitar:465 map:about"
    ]
   },
   {
@@ -6073,7 +6080,7 @@
    "id": "2703cd6b95",
    "text": "A recorded hammered dulcimer that rings into the next note.",
    "at": [
-    "presets/guitar:481 map:about"
+    "presets/guitar:516 map:about"
    ]
   },
   {
@@ -6613,7 +6620,7 @@
    "id": "2a89cfed90",
    "text": "the model shapes its own decay: a short ring from a small box",
    "at": [
-    "presets/guitar:426 plucked(about)"
+    "presets/guitar:456 plucked(about)"
    ]
   },
   {
@@ -7067,7 +7074,7 @@
    "id": "2d846cc882",
    "text": "A concert harp; every string rings until the key lets go.",
    "at": [
-    "presets/guitar:491 map:about"
+    "presets/guitar:526 map:about"
    ]
   },
   {
@@ -7292,7 +7299,7 @@
    "id": "2ee9ed7b5d",
    "text": "A synthesised string with the recorded nylon guitar's attack.",
    "at": [
-    "presets/guitar:380 map:about"
+    "presets/guitar:410 map:about"
    ]
   },
   {
@@ -9406,6 +9413,13 @@
    ]
   },
   {
+   "id": "3ac2138b69",
+   "text": "The thumb knocks the string down on the frets.",
+   "at": [
+    "presets/bass:115 map:about"
+   ]
+  },
+  {
    "id": "3ac8209b87",
    "text": "Drag the REC head away from PLAY for a longer echo. Then turn FEEDBACK up until it almost runs away.",
    "at": [
@@ -9525,7 +9539,7 @@
    "id": "3b8f19cdd0",
    "text": "Three detuned oscillators through a 24 dB ladder: warm and solid.",
    "at": [
-    "presets/bass:159 map:about"
+    "presets/bass:191 map:about"
    ]
   },
   {
@@ -9672,7 +9686,7 @@
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
-    "presets/guitar:501 map:about"
+    "presets/guitar:536 map:about"
    ]
   },
   {
@@ -10687,7 +10701,7 @@
    "id": "43a7d82e82",
    "text": "A bent cosine that opens like a resonant filter and closes.",
    "at": [
-    "presets/bass:243 map:about"
+    "presets/bass:275 map:about"
    ]
   },
   {
@@ -10732,6 +10746,13 @@
    "text": "HARMONY",
    "at": [
     "courses/harmony:10 course(title)"
+   ]
+  },
+  {
+   "id": "43f8a29283",
+   "text": "The string touched at its middle: a clear, bell-like octave.",
+   "at": [
+    "presets/guitar:324 map:about"
    ]
   },
   {
@@ -11269,7 +11290,7 @@
    "id": "47584dc4e9",
    "text": "A hollow square with a sine under it.",
    "at": [
-    "presets/bass:146 map:about"
+    "presets/bass:178 map:about"
    ]
   },
   {
@@ -11571,7 +11592,7 @@
    "id": "4941921020",
    "text": "A sine that falls into its note like a long kick drum and rings on.",
    "at": [
-    "presets/bass:105 map:about"
+    "presets/bass:137 map:about"
    ]
   },
   {
@@ -14172,7 +14193,7 @@
    "id": "5a04feba34",
    "text": "A saw through a diode ladder with a short envelope; accents bite and slides glide.",
    "at": [
-    "presets/bass:333 map:about"
+    "presets/bass:365 map:about"
    ]
   },
   {
@@ -15950,7 +15971,7 @@
    "id": "64465f4219",
    "text": "Two sines and nothing above them: weight under a mix.",
    "at": [
-    "presets/bass:118 map:about"
+    "presets/bass:150 map:about"
    ]
   },
   {
@@ -16320,7 +16341,7 @@
    "id": "665ee9d393",
    "text": "the model shapes its own decay: three strings a key, undamped",
    "at": [
-    "presets/guitar:502 plucked(about)"
+    "presets/guitar:537 plucked(about)"
    ]
   },
   {
@@ -17047,7 +17068,7 @@
    "id": "6aa6a0feac",
    "text": "Three oscillators an octave apart through a closed filter.",
    "at": [
-    "presets/bass:131 map:about"
+    "presets/bass:163 map:about"
    ]
   },
   {
@@ -17747,7 +17768,7 @@
    "id": "6ea4d7174a",
    "text": "A recorded harp with a synthesised string to ring on.",
    "at": [
-    "presets/guitar:452 map:about"
+    "presets/guitar:487 map:about"
    ]
   },
   {
@@ -18356,7 +18377,7 @@
    "id": "71ea347dcb",
    "text": "A sine bent by a curve: clean when soft, buzzing when hard.",
    "at": [
-    "presets/bass:290 map:about"
+    "presets/bass:322 map:about"
    ]
   },
   {
@@ -18508,7 +18529,7 @@
    "id": "72bc3f8a3a",
    "text": "Two detuned saws beating slowly against each other.",
    "at": [
-    "presets/bass:224 map:about"
+    "presets/bass:256 map:about"
    ]
   },
   {
@@ -18529,7 +18550,7 @@
    "id": "72ea3a32e2",
    "text": "Pairs of short steel strings under a pick.",
    "at": [
-    "presets/guitar:440 map:about"
+    "presets/guitar:470 map:about"
    ]
   },
   {
@@ -18592,7 +18613,7 @@
    "id": "738d631f44",
    "text": "A recorded koto with a long release.",
    "at": [
-    "presets/guitar:465 map:about"
+    "presets/guitar:500 map:about"
    ]
   },
   {
@@ -20661,6 +20682,13 @@
    ]
   },
   {
+   "id": "8222d87647",
+   "text": "The palm on the strings by the bridge: a short, dark thud.",
+   "at": [
+    "presets/guitar:318 map:about"
+   ]
+  },
+  {
    "id": "822947f5da",
    "text": "{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.",
    "at": [
@@ -21180,7 +21208,7 @@
    "id": "857442ded7",
    "text": "Four short nylon strings on a small box.",
    "at": [
-    "presets/guitar:425 map:about"
+    "presets/guitar:455 map:about"
    ]
   },
   {
@@ -21997,7 +22025,7 @@
    "id": "8aec66d777",
    "text": "A saw with a fast FM edge that rattles at the front of the note.",
    "at": [
-    "presets/bass:273 map:about"
+    "presets/bass:305 map:about"
    ]
   },
   {
@@ -22041,7 +22069,7 @@
    "id": "8b1c534627",
    "text": "More resonance and a deeper sweep: every accent squelches.",
    "at": [
-    "presets/bass:344 map:about"
+    "presets/bass:376 map:about"
    ]
   },
   {
@@ -24477,6 +24505,13 @@
    ]
   },
   {
+   "id": "98bf2aca93",
+   "text": "Three silk strings and a skin, struck by one broad plectrum.",
+   "at": [
+    "presets/guitar:475 map:about"
+   ]
+  },
+  {
    "id": "98d391f3ea",
    "text": "Clover",
    "at": [
@@ -24861,7 +24896,7 @@
    "id": "9b311f2fbf",
    "text": "A sung vowel over a sine: the note opens like a mouth.",
    "at": [
-    "presets/bass:204 map:about"
+    "presets/bass:236 map:about"
    ]
   },
   {
@@ -26255,7 +26290,7 @@
    "id": "a4b98c93bd",
    "text": "Two synthesised strings, open and buzzing, for a drone that never stops.",
    "at": [
-    "presets/guitar:409 map:about"
+    "presets/guitar:439 map:about"
    ]
   },
   {
@@ -26485,6 +26520,13 @@
    "text": "Fill the hats. Emphasize each beat. Kick on one, snare on two and four.",
    "at": [
     "courses/drums:74 guide(prompt)"
+   ]
+  },
+  {
+   "id": "a5c8133731",
+   "text": "A small valve amplifier turned up: clean when soft, rough when hard.",
+   "at": [
+    "presets/guitar:339 amplified(about)"
    ]
   },
   {
@@ -26869,7 +26911,7 @@
    "id": "a87219176c",
    "text": "the model shapes its own decay: pairs of strings beating as they fall",
    "at": [
-    "presets/guitar:441 plucked(about)"
+    "presets/guitar:471 plucked(about)"
    ]
   },
   {
@@ -28648,7 +28690,7 @@
    "id": "b43f703dbf",
    "text": "A stepped digital wavetable, bright and nasal.",
    "at": [
-    "presets/bass:189 map:about"
+    "presets/bass:221 map:about"
    ]
   },
   {
@@ -29014,7 +29056,7 @@
    "id": "b5fae1c377",
    "text": "Four operators, a hard knock and a hollow body.",
    "at": [
-    "presets/bass:174 map:about"
+    "presets/bass:206 map:about"
    ]
   },
   {
@@ -30103,7 +30145,7 @@
    "id": "bcb0093fb7",
    "text": "the model shapes its own decay: the head takes the string's energy quickly",
    "at": [
-    "presets/guitar:431 plucked(about)"
+    "presets/guitar:461 plucked(about)"
    ]
   },
   {
@@ -30499,6 +30541,13 @@
    "text": "Choir breath shimmer",
    "at": [
     "instruments/glass-choir-pluck:18 control(tip)"
+   ]
+  },
+  {
+   "id": "bfb35da015",
+   "text": "Every valve flat out into four big speakers. It sings and sustains.",
+   "at": [
+    "presets/guitar:342 amplified(about)"
    ]
   },
   {
@@ -30921,7 +30970,7 @@
    "id": "c284597afe",
    "text": "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
    "at": [
-    "presets/guitar:361 map:about"
+    "presets/guitar:391 map:about"
    ]
   },
   {
@@ -31349,7 +31398,7 @@
    "id": "c4f80fffdd",
    "text": "A synthesised plucked string an octave down, bright at the pluck.",
    "at": [
-    "presets/bass:253 map:about"
+    "presets/bass:285 map:about"
    ]
   },
   {
@@ -31364,7 +31413,7 @@
    "id": "c50f2059db",
    "text": "A recorded sitar with a long buzzing ring.",
    "at": [
-    "presets/guitar:319 map:about"
+    "presets/guitar:349 map:about"
    ]
   },
   {
@@ -31721,7 +31770,7 @@
    "id": "c7c800b82c",
    "text": "A recorded banjo, short and bright.",
    "at": [
-    "presets/guitar:335 map:about"
+    "presets/guitar:365 map:about"
    ]
   },
   {
@@ -33232,7 +33281,7 @@
    "id": "d09c9a57fc",
    "text": "Steel strings over a tight skin: loud and soon gone.",
    "at": [
-    "presets/guitar:430 map:about"
+    "presets/guitar:460 map:about"
    ]
   },
   {
@@ -33584,6 +33633,13 @@
    "at": [
     "libraries/parts:95 fail",
     "libraries/parts:463 fail"
+   ]
+  },
+  {
+   "id": "d2bd0fa716",
+   "text": "No frets: the string sings against the bare wood.",
+   "at": [
+    "presets/bass:104 map:about"
    ]
   },
   {
@@ -35327,7 +35383,7 @@
    "id": "dd16a94c59",
    "text": "the model shapes its own decay: pairs of strings stopped by the finger alone",
    "at": [
-    "presets/guitar:446 plucked(about)"
+    "presets/guitar:481 plucked(about)"
    ]
   },
   {
@@ -36075,7 +36131,7 @@
    "id": "e1b4a74465",
    "text": "Long silk-like strings on a hollow board; notes ring on.",
    "at": [
-    "presets/guitar:496 map:about"
+    "presets/guitar:531 map:about"
    ]
   },
   {
@@ -36749,6 +36805,13 @@
    ]
   },
   {
+   "id": "e60079bdc2",
+   "text": "A finger hooks the string and lets it snap on the frets.",
+   "at": [
+    "presets/bass:125 map:about"
+   ]
+  },
+  {
    "id": "e604daac90",
    "text": "A motif is the seed of a tune: a few notes and a rhythm you can hum after one hearing.",
    "at": [
@@ -36759,7 +36822,7 @@
    "id": "e6061da1e9",
    "text": "A band of a saw driven hard, then closed down again, so it growls low in the throat.",
    "at": [
-    "presets/bass:306 map:about"
+    "presets/bass:338 map:about"
    ]
   },
   {
@@ -37467,7 +37530,7 @@
    "id": "ea4d1973f7",
    "text": "the model shapes its own decay: the flat bridge keeps the high partials alive",
    "at": [
-    "presets/guitar:436 plucked(about)"
+    "presets/guitar:466 plucked(about)"
    ]
   },
   {
@@ -37650,7 +37713,7 @@
    "id": "eb4625de6c",
    "text": "A recorded shamisen: a hard plectrum on skin.",
    "at": [
-    "presets/guitar:345 map:about"
+    "presets/guitar:375 map:about"
    ]
   },
   {
@@ -38297,8 +38360,8 @@
    "id": "ef2818c656",
    "text": "the model shapes its own decay: each partial dies at its own rate, the highs first",
    "at": [
-    "presets/guitar:492 plucked(about)",
-    "presets/guitar:497 plucked(about)"
+    "presets/guitar:527 plucked(about)",
+    "presets/guitar:532 plucked(about)"
    ]
   },
   {
@@ -38441,7 +38504,7 @@
    "id": "f031c26426",
    "text": "Resonance and drive turned up until the filter sings over the note.",
    "at": [
-    "presets/bass:377 map:about"
+    "presets/bass:409 map:about"
    ]
   },
   {
@@ -38751,6 +38814,13 @@
    ]
   },
   {
+   "id": "f266e62936",
+   "text": "the model shapes its own decay: the palm takes the highs first, then the note",
+   "at": [
+    "presets/guitar:319 plucked(about)"
+   ]
+  },
+  {
    "id": "f26ca79a0d",
    "text": "Lips on a mouthpiece and a bore: brassier the harder it is blown.",
    "at": [
@@ -38874,7 +38944,7 @@
    "id": "f304b0fc8f",
    "text": "The acid filter nearly shut, so the line stays low and round.",
    "at": [
-    "presets/bass:366 map:about"
+    "presets/bass:398 map:about"
    ]
   },
   {
@@ -39497,7 +39567,7 @@
    "id": "f7551522b8",
    "text": "A recorded synthesiser bass, short and round.",
    "at": [
-    "presets/bass:263 map:about"
+    "presets/bass:295 map:about"
    ]
   },
   {
@@ -40199,6 +40269,13 @@
    ]
   },
   {
+   "id": "fbb33819a7",
+   "text": "the model shapes its own decay: few partials, and they ring long",
+   "at": [
+    "presets/guitar:325 plucked(about)"
+   ]
+  },
+  {
    "id": "fbc4e2eddb",
    "text": "Drag SPEED down to half. Listen as it drops an octave and takes twice as long.",
    "at": [
@@ -40325,7 +40402,7 @@
    "id": "fcd004576a",
    "text": "A recorded mandolin, high double strings.",
    "at": [
-    "presets/guitar:393 map:about"
+    "presets/guitar:423 map:about"
    ]
   },
   {
@@ -40412,7 +40489,7 @@
    "id": "fd6389f4d0",
    "text": "Two resonant bands moving against each other with the drive between them, like a mouth.",
    "at": [
-    "presets/bass:320 map:about"
+    "presets/bass:352 map:about"
    ]
   },
   {
