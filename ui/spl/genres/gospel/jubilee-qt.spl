@@ -1,23 +1,31 @@
-# JUBILEE QT: four men, a walking bass voice for a drum, the inner two in clipped rhythm and a lead that rides
-# over.
+# JUBILEE QT: four men in a line. The bass voice walks like a string bass, two in the middle clip the words
+# short, and the lead rides over the top, half singing and half telling it.
 let genre = {
-  name: "JUBILEE QT", from: "SPIRITUALS", year: 1909, tempo: [108, 136],
-  feel: {swing: 60},
+  name: "JUBILEE QT", from: "SPIRITUALS", year: 1909, tempo: [126, 146],
+  feel: {swing: 62},
+  key: ["G", "A", "F"],
   harmony: {
-    verse: [[1, 4, 7, 1], [1, 1, 5, 1]], chorus: [[4, 4, 1, 1], [1, 6, 2, 5]],
-    bridge: [4, 7, 3, 6],
+    verse: [1, 1, 1, 1, 4, 4, 1, 1],
+    chorus: [1, {chord: 1, as: "7"}, 4, 1, 1, {chord: 6, as: "7"}, {chord: 2, as: "7", then: {chord: 5, as: "7"}}, 1],
+    bridge: [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5], settle: true,
+    lean: true,
   },
-  practice: "response",
+  form: {
+    energy: "rise",
+    sections: [{role: "verse", name: "Bass and middle", bars: 4, with: ["bass", "chords"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Story", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Story", bars: 8}, {role: "bridge", name: "Close harmony", bars: 8}, {role: "verse", name: "Story", bars: 8, with: ["bass", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "Amen", bars: 2}],
+    key_change: 1,
+  },
+  turns: none,
   dials: {
-    melisma: none, slides: 15, bends: none, answers: 0, stops: 15, walking: 25, claps: 15,
-    lilt: 20, rubato: none, pauses: none, hurries: 10, slows: none, swells: none,
+    melisma: none, slides: 12, bends: none, varies: 15, answers: 15, stops: 12, rubato: none,
+    pauses: none, slows: 12, swells: 12, accents: 25, touch: 42,
   },
-  drums: {reverb: 14},
-  bass: {reverb: 16},
-  chords: {pan: -11, reverb: 36, grows: {type: "HALL 16", low: 5, high: 14}},
+  bass: {player: "BASS", level: 5, pan: 6, reverb: 12},
+  chords: {
+    sound: "Tenor duet, sung", player: "MIDDLE", level: 0, pan: -12, reverb: 14,
+  },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "BASS LEAD", pan: 1, reverb: 42,
-    grows: none,
+    player: "LEAD", phrases: "hold", pan: 0, reverb: 16, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "vocal bass"},
   melody: {
@@ -25,4 +33,38 @@ let genre = {
     rests: 24,
   },
   style: {air: true},
+  comping: {rhythms: [[0, 6, 10], [2, 6, 10, 14], [0, 4, 6, 12]]},
+  melody: {style: "gospel", by: {answer: 3, song: 1}, notes: [5, 8], rests: 24},
+}
+
+let reading = {
+  defines: [
+    "Four men's voices and no instruments",
+    "A bass voice that does the work of a string bass",
+    "Inner voices in short clipped chords",
+    "A lead who tells a Bible story over them",
+    "Close harmony, rehearsed to the last breath",
+  ],
+  tempo: [120, 150],
+  meter: ["4/4"],
+  scale: ["penta major", "major"],
+  chords: "many",
+  has: ["singer", "tenor duet", "bass choir", "bass"],
+  lacks: ["drum kit", "piano", "organ", "guitar", "shaker"],
+  rhythm: "Swung, with the middle voices on the off-beats and the bass on all of them. The voices are the drums.",
+  melody: "A short refrain of five notes and a verse near to speech.",
+  harmony: "Four parts, barbershop-close, with a chain of dominants before the end of the chorus.",
+  instruments: "First tenor, second tenor, baritone, bass; the lead passes among them.",
+  form: "A chorus, a verse of the story, the chorus again, a slower page of harmony, one verse with only the bass, the chorus twice.",
+  production: "Four men round one radio microphone, near enough to touch.",
+  who: "The Fisk Jubilee Quartet, the Golden Gate Quartet, the Norfolk Jubilee Quartet, the Heavenly Gospel Singers",
+  where: "Fisk University in Nashville, then Norfolk and the Tidewater of Virginia",
+  when: "On record from 1909; the swung style here is of the 1930s",
+  from: ["spirituals", "barbershop harmony", "minstrel-show quartets"],
+  led_to: ["hard gospel quartets", "doo-wop", "soul groups"],
+  hear: ["Golden Gate Gospel Train, Golden Gate Quartet", "Swing Low, Sweet Chariot, Fisk Jubilee Quartet"],
+  articles: ["Jubilee quartet", "Golden Gate Quartet", "Fisk Jubilee Singers"],
+  sure: "well",
+  own: ["Tempos, and which voice sings what"],
+  cannot: ["No train whistles, no words: the quartets' vocal tricks need both"],
 }

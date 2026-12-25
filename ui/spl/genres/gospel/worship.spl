@@ -1,40 +1,75 @@
-# WORSHIP
+# WORSHIP: a song built for a thousand people who have not rehearsed. Piano and a pad, a tune within reach of
+# anyone, and a chorus that comes round again bigger each time.
 let genre = {
-  name: "WORSHIP", from: "CCM", year: 1993, place: "Sydney", tempo: 100,
+  name: "WORSHIP", from: "CCM", year: 1993, place: "Sydney", tempo: [68, 78],
   feel: {loose: true},
-  key: "G",
+  key: ["A", "G", "B"], tune_scale: "major",
   harmony: {
-    follow: "semitone", verse: [[4, 6, 5, 1], [1, 4, 1, 5]],
-    chorus: [[1, 4, 7, 1], [1, 5, 6, 4]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
-    held: false,
+    verse: [1, 5, {chord: 6, as: "minor"}, 5, 4, 1, 4, 5],
+    chorus: [1, {chord: 6, as: "minor"}, 4, 5, 1, {chord: 6, as: "minor"}, 4, 5],
+    bridge: [{chord: 6, as: "minor"}, 5, 4, 4, {chord: 6, as: "minor"}, 5, 4, 5],
+  },
+  form: {
+    energy: "wave",
+    sections: [{role: "verse", name: "Pad", bars: 4, with: ["chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "texture", "lead", "bass", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["chords", "texture", "lead", "voice"]}, {role: "build", name: "Rise", bars: 4}, {role: "chorus", name: "Everyone", bars: 8}, {role: "chorus", name: "Everyone", bars: 8}, {role: "chorus", name: "Voices alone", bars: 8, with: ["lead", "voice", "texture"]}, {role: "outro", name: "Pad", bars: 4, with: ["chords", "texture"]}],
+    key_change: -1,
   },
   dials: {
-    room: 10, thirds: none, layers: 40, fills: none, slows: 20, swells: 35, contrast: 40,
-    space: 68,
+    room: 15, layers: 30, fills: none, slows: 20, swells: 35, contrast: 40, touch: none,
+    space: 60,
   },
   drums: {
-    kick: [0, 6, 8, 14],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    open_hat: [6, 14],
-    level: 1, reverb: 27, effect: {type: "warm", amount: 35, mix: 70},
+    hat: [0, 4, 8, 12],
+    kit: "Loud room kit, sampled", level: -2, reverb: 26,
   },
-  bass: {
-    sound: "Fat saw bass", reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
-  },
+  beat: {style: "soul"},
+  bass: {reverb: 4},
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: -2,
-    chorus: 15, echo: 0, effect: none, grows: none,
+    sound: "Grand piano, model", player: "PIANO", pan: -8, chorus: 0, reverb: 28,
   },
-  lead: {
-    pan: 2, echo: 15, reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 5, high: 14},
-  },
+  lead: {sound: "Lead singer, sung", player: "LEADER", octave: 0, reverb: 32},
   bassline: {style: "song"},
-  comping: {style: "wash"},
-  melody: {
-    style: "anthem", notes: [3, 6],
-    rhythms: [[0, 6, 8, 12], [2, 4, 6, 8, 12], [0, 3, 6, 8], [0, 6, 10, 12]], offbeat: 34,
-    leaps: 24, repeats: 32,
+  melody: {style: "anthem", range: [1, 8], leaps: 18, repeats: 36},
+  rhythm: {
+    sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: -12,
   },
+  texture: {sound: "Warm pad, sampled", plays: "held", player: "PAD", level: -8},
+  counter: {
+    sound: "Alto trio, sung", plays: "thirds", player: "BACKING", level: -10,
+  },
+  voice: {sound: "Wide choir, sung", plays: "unison", player: "PEOPLE", level: 3},
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "Everybody sings the tune, not only the leader",
+    "A tune inside one octave, easy to pick up the first time",
+    "A band led from a piano or a guitar",
+    "The chorus comes back again and again, louder and then nearly bare",
+    "A pad that fills every silence",
+  ],
+  tempo: [64, 82],
+  meter: ["4/4"],
+  scale: ["major", "penta major"],
+  steps: {snare: [4, 12], kick: [0]},
+  chords: "few",
+  has: ["singer", "wide choir", "grand piano", "pad", "steel guitar", "finger bass", "snare"],
+  lacks: ["organ", "brass", "upright bass", "sax"],
+  rhythm: "A slow power-ballad beat with plenty of space, held back until the first chorus.",
+  melody: "Steps and repeated notes, long notes at the ends of lines so that a crowd can breathe.",
+  harmony: "First, fifth, sixth and fourth in one order or another.",
+  instruments: "A leader, singers, piano or keyboard, guitars, bass, drums, a pad, and the congregation.",
+  form: "Verse and chorus with no fixed end: the leader repeats, drops to voices alone, or starts the chorus again.",
+  production: "Recorded live in the church, the people loud in the mix.",
+  who: "Darlene Zschech and Hillsong, Matt Redman, Chris Tomlin, Graham Kendrick, Israel Houghton",
+  where: "Sydney, Britain and the United States; now churches all over the world",
+  when: "From the 1960s in guitar form; this kind of ballad from the early 1990s",
+  from: ["Jesus music", "contemporary Christian music", "power ballads"],
+  led_to: ["arena worship"],
+  hear: ["Shout to the Lord, Darlene Zschech and Hillsong", "Here I Am to Worship, Tim Hughes"],
+  articles: ["Contemporary worship music", "Shout to the Lord", "Hillsong Music"],
+  sure: "fairly",
+  own: ["Tempo and form", "The people named, beyond Zschech"],
+  cannot: ["A real crowd is late, early and out of tune together; this choir is not"],
 }

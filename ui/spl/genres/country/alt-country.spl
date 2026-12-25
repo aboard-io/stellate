@@ -1,34 +1,74 @@
-# ALT COUNTRY
+# ALT COUNTRY: a country song recorded in a kitchen by people who own punk records. The verse barely holds
+# together, the chorus is too loud, and nobody fixed it.
 let genre = {
   name: "ALT COUNTRY", from: "COUNTRY ROCK", group: "COUNTRY", year: 1996, place: "Chicago",
+  tempo: [84, 100], key: ["G", "D", "C"],
   harmony: {
-    follow: "degree", verse: [[1, 1, 4, 4, 5, 5, 1, 1], [1, 1, 6, 6, 4, 4, 5, 5]],
-    chorus: [[1, 1, 4, 4, 5, 5, 1, 1], [4, 1, 4, 1, 6, 4, 5, 5]], bridge: [4, 4, 5, 5],
-    held: true, lean: true,
+    verse: [1, 1, {chord: 6, as: "minor"}, {chord: 6, as: "minor"}, 4, 4, 1, 1],
+    chorus: [4, 4, 1, 1, 4, {chord: 6, as: "minor"}, 5, 5],
+    bridge: [{chord: 2, as: "minor"}, {chord: 2, as: "minor"}, 4, 4, {chord: 6, as: "minor"}, {chord: 6, as: "minor"}, 5, 5],
+  },
+  form: {
+    sections: [{role: "verse", name: "Acoustic", bars: 4, with: ["rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["rhythm", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["rhythm", "lead", "bass", "drums"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Harmonica", bars: 4, with: ["rhythm", "bass", "drums", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["rhythm", "lead", "bass", "drums"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "solo", name: "Noise", bars: 8, with: ["drums", "bass", "chords", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "outro", name: "Alone", bars: 4, with: ["rhythm", "lead"]}],
   },
   dials: {
-    trills: none, room: 15, thirds: none, walking: none, broken: none, pocket: 57, swells: 15,
-    dirt: 12,
+    slides: none, bends: none, varies: 15, room: 12, layers: none, strum: none, fills: none,
+    pocket: 60, slows: 15, swells: none, contrast: 40, dirt: 15,
   },
   drums: {
-    kick: [0, 6, 8],
-    hat: [0, 2, 4, 6, 7, 8, 10, 12, 14, 15],
-    rim: [],
+    kick: [0, 8, {at: 10, chance: 50}],
+    hat: [0, 4, 8, 12],
     then: none,
-    dark: 1, reverb: 20, effect: none,
+    reverb: 10,
   },
-  bass: {sound: "Upright bass, model", level: 1, reverb: 1, effect: none},
+  bass: {sound: "Finger bass, model", reverb: 1},
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, dark: 1, pan: 9,
-    chorus: 0, reverb: 7, grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Crunch guitar, sampled", level: -4, pan: 14, reverb: 8, effect: none,
   },
-  lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, level: -2, dark: 1, pan: 22,
-    reverb: 30, effect: none, moves: {shape: "vibrato", depth: 1},
+  lead: {reverb: 10},
+  bassline: {style: "rock eighths"},
+  comping: {style: "rock chords"},
+  melody: {style: "quiet song", repeats: 22, chorus: {higher: 3, new: 1}},
+  rhythm: {
+    sound: "Steel guitar, model", plays: "strum", player: "ACOUSTIC", level: -4,
   },
-  comping: {style: "fingerpicked"},
-  melody: {
-    style: "quiet song", held: 80, leaps: 28, repeats: 22, figures: [[1, -1, -2], [-1, -1, -2]],
-    chorus: {higher: 3, new: 1},
+  counter: {
+    sound: "Harmonica, model", plays: "varied", player: "HARMONICA", level: -4,
   },
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "HARMONY", level: -10,
+  },
+}
+
+let reading = {
+  defines: [
+    "Country songs played with punk's impatience",
+    "A quiet acoustic verse against a loud, distorted chorus",
+    "A tired, untrained voice",
+    "Bleak words about work, drink and small towns",
+    "Records that sound unpolished on purpose",
+  ],
+  tempo: [80, 104],
+  meter: ["4/4", "3/4"],
+  scale: ["penta major", "major"],
+  steps: {snare: [4, 12], kick: [0, 8]},
+  chords: "few",
+  has: ["singer", "steel guitar", "crunch guitar", "harmonica", "finger bass", "room snare"],
+  lacks: ["string", "upright bass", "synth", "choir"],
+  rhythm: "Slow and a little ragged, the drummer behind the beat; or twice as fast, with the same chords.",
+  melody: "Narrow and downcast, five notes, cracked at the top.",
+  harmony: "Plain major chords with the sixth's minor for bad news.",
+  instruments: "Acoustic guitar, distorted electric guitar, bass, drums, harmonica, and a pedal steel or a fiddle borrowed from an older record.",
+  form: "A verse nearly alone, a chorus with everything, a noisy turn, and the song left as it began.",
+  production: "Cheap or made to seem so: one room, little reverberation, the amplifier's hum left in.",
+  who: "Uncle Tupelo, Son Volt, Wilco, Whiskeytown, the Jayhawks, Lucinda Williams, Neko Case",
+  where: "Belleville, Illinois, St. Louis, Minneapolis, Chicago and Raleigh",
+  when: "From about 1987; its best-known records are from 1990 to 2002",
+  from: ["country rock", "punk rock", "the Carter Family", "Neil Young"],
+  led_to: ["Americana", "indie folk"],
+  hear: ["No Depression, Uncle Tupelo", "Windfall, Son Volt"],
+  articles: ["Alternative country", "Uncle Tupelo", "No Depression (album)", "Son Volt"],
+  sure: "well",
+  own: ["Tempos"],
+  cannot: ["The singer is in tune and in good health; the style's singers often are not"],
 }

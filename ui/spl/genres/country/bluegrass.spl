@@ -1,27 +1,28 @@
-# BLUEGRASS
+# BLUEGRASS: old-time music with an engine in it. Banjo rolls, a mandolin chop on the off-beat, a high lonesome
+# tenor over the lead, and each player stepping up to the microphone for a turn.
 let genre = {
-  name: "BLUEGRASS", from: "OLD-TIME", year: 1946, place: "Nashville", tempo: [136, 176],
+  name: "BLUEGRASS", from: "OLD-TIME", year: 1946, place: "Nashville", tempo: [144, 168],
   feel: {swing: 52, on: 8},
-  key: "G",
+  key: ["G", "A", "B"], tune_scale: "penta major",
   harmony: {
-    verse: [[1, 1, 4, 1], [1, 4, 5, 1], [1, 7, 1, 5]], chorus: [1, 5, 6, 4],
-    bridge: [1, 4, 5, 5], settle: false, lean: false,
+    verse: [1, 1, 4, 4, 1, 1, 5, 5], chorus: [4, 4, 1, 1, 5, 5, 1, 1],
+    bridge: [1, 1, 4, 1, 1, 5, 1, 1], settle: false, lean: false,
   },
-  form: {even: true},
+  form: {
+    sections: [{role: "verse", name: "Banjo kick-off", bars: 8, with: ["bass", "chords", "rhythm", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Fiddle break", bars: 8, with: ["bass", "chords", "rhythm", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "solo", name: "Mandolin break", bars: 8, with: ["bass", "chords", "rhythm"]}, {role: "verse", name: "Banjo break", bars: 8, with: ["bass", "chords", "rhythm", "counter"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "tag", name: "Tag", bars: 4}],
+  },
+  practice: none,
   dials: {
-    trills: 5, graces: none, runs: 20, slides: 25, varies: none, thirds: 25, answers: 15,
-    unison: none, drone: none, broken: 45, stomp: none, lilt: none, hurries: 10,
+    graces: none, runs: 10, slides: 15, unison: none, stops: 8, lilt: none, accents: 15,
   },
   drums: {level: -1, dark: 1, reverb: 0},
-  bass: {player: "UPRIGHT BASS", level: 0, reverb: 20},
+  bass: {player: "UPRIGHT BASS"},
   chords: {
-    sound: {"Mandolin, model": 4, "Steel guitar, model": 3}, player: "STEEL GUITAR",
-    plays: "chords", level: 2, dark: 1, pan: -14, reverb: 25, grows: none,
+    sound: "Mandolin, model", player: "MANDOLIN", plays: "chords", level: 0, pan: -14,
+    reverb: 12,
   },
   lead: {
-    sound: {"Banjo, model": 4, "Violin, model": 4, "Mandolin, model": 2}, player: "BANJO",
-    level: 1, dark: 2, pan: 14, echo: 0, reverb: 25, moves: none,
-    grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", level: 3, pan: 0, reverb: 16,
   },
   bassline: {style: "two beat walks"},
   comping: {style: "boom chick"},
@@ -33,4 +34,45 @@ let genre = {
   counter: {sound: "Banjo, model", plays: "running", level: -7},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: 1},
   style: {air: false, glue: 2},
+  comping: {style: "strum", by: "offbeats"},
+  melody: {style: "country", range: [1, 9]},
+  rhythm: {
+    sound: "Steel guitar, model", plays: "boom chick", player: "GUITAR", level: -4,
+  texture: {
+    sound: "Violin, model", plays: "unison", player: "FIDDLE", octave: 1, level: 2,
+  counter: {sound: "Banjo, model", plays: "running", player: "BANJO", level: 6},
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "TENOR", octave: 1, level: -6,
+}
+
+let reading = {
+  defines: [
+    "Only acoustic instruments, and no drums",
+    "A banjo picked with three fingers in rolling patterns of eight",
+    "A mandolin that strikes the off-beat like a snare",
+    "Voices stacked high, the tenor above the lead",
+    "Players who take turns in front while the rest keep time",
+  ],
+  tempo: [140, 172],
+  meter: ["4/4"],
+  scale: ["penta major", "major", "mixolydian"],
+  chords: "few",
+  has: ["singer", "tenor", "banjo", "mandolin", "violin", "steel guitar", "upright bass"],
+  lacks: ["drum kit", "electric", "harmonica", "piano"],
+  rhythm: "Fast, pushed a hair ahead of the beat. Bass on one and three, mandolin on two and four, banjo on everything.",
+  melody: "A plain ballad tune with a flat third or seventh from the blues; the breaks wrap it in rolls and runs.",
+  harmony: "First, fourth, fifth, and now and then the chord a whole step below home. Three voices: lead, tenor above, baritone below.",
+  instruments: "Fiddle, five-string banjo, mandolin, guitar, double bass, and later the dobro.",
+  form: "An instrument kicks it off, then verse, chorus, a break, and round again with a different break each time.",
+  production: "One good microphone and everyone moving in and out of it.",
+  who: "Bill Monroe, Lester Flatt, Earl Scruggs, the Stanley Brothers, the Osborne Brothers, Alison Krauss",
+  where: "Kentucky, Tennessee and the Carolinas, by way of the Grand Ole Opry",
+  when: "Its sound was set in 1945 and 1946; played everywhere now",
+  from: ["old-time music", "brother duets", "blues", "gospel quartets"],
+  led_to: ["newgrass", "country rock"],
+  hear: ["Blue Moon of Kentucky, Bill Monroe and his Blue Grass Boys", "Foggy Mountain Breakdown, Flatt and Scruggs"],
+  articles: ["Bluegrass music", "Bill Monroe", "Scruggs style", "Earl Scruggs"],
+  sure: "well",
+  own: ["Tempos"],
+  cannot: ["The banjo runs in even eighths round the tune: a real roll puts thumb and fingers on set strings"],
 }

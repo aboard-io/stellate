@@ -1,32 +1,68 @@
-# BOOGIEWOOGIE
+# BOOGIEWOOGIE: a train at a piano. The left hand plays eight to the bar and never stops; the right hand finds
+# one small figure for each chorus and worries at it.
 let genre = {
   name: "BOOGIEWOOGIE", group: "PIANO BLUES", tags: ["BOOGIE WOOGIE"], year: 1928,
-  place: "Chicago", tempo: 126,
-  feel: {swing: 66, on: 8},
-  scale: "mixolydian", tune_scale: "blues",
+  place: "Chicago", tempo: [148, 176],
+  feel: {swing: 64, on: 8},
+  key: ["C", "G", "F"], scale: "mixolydian", tune_scale: "blues",
   harmony: {
-    voicing: "dominant", follow: "semitone", verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
-    chorus: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    voicing: "dominant", follow: "semitone",
+    verse: [{chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}],
+    chorus: [{chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}],
+    bridge: [{chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}],
     lean: true, blues: true,
   },
-  form: {plan: "blues", bars: 12, even: true},
-  dials: {
-    trills: 15, graces: 25, runs: 15, hands: 15, walking: 20, hurries: 5, accents: 15,
+  form: {
+    energy: "rise", 
+    sections: [{role: "verse", name: "Left hand", bars: 4, with: ["bass"]}, {role: "verse", name: "First chorus", bars: 12}, {role: "verse", name: "Second chorus", bars: 12}, {role: "bridge", name: "High chorus", bars: 12}, {role: "chorus", name: "Riff chorus", bars: 12}, {role: "verse", name: "Left hand", bars: 4, with: ["bass"]}, {role: "solo", name: "Tremolos", bars: 12, with: ["bass", "lead"]}, {role: "chorus", name: "Last chorus", bars: 12}, {role: "tag", name: "Stop", bars: 2}],
   },
+  dials: {graces: 14, rolls: 10, varies: 20, stops: 8, octaves: 15, accents: 15},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 12},
   bass: {
-    sound: "Upright piano, model", player: "UPRIGHT PIANO", level: 1, reverb: 17,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", level: 3, pan: -14, reverb: 14,
   },
   chords: {
-    sound: "Upright piano, model", player: "UPRIGHT PIANO", pan: -20, reverb: 23,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", plays: "line", pan: -20, reverb: 23,
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Upright piano, model", player: "UPRIGHT PIANO", phrases: "pairs", sings: "BLUES",
-    level: -1, pan: -6, reverb: 20,
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", in_thirds: true, sings: "BLUES",
+    pan: 10, reverb: 16,
   },
-  bassline: {style: "boogie"},
-  comping: {style: "boogie"},
-  melody: {style: "boogie"},
+  bassline: {
+    style: "boogie", notes: [8, 8], rhythms: [[0, 2, 4, 6, 8, 10, 12, 14]], change: 0,
+  },
+  melody: {style: "boogie", range: [2, 14]},
   style: {sound: "vintage", mix: "BLUES", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Eight notes to the bar in the left hand, the same figure moved to each chord",
+    "One piano that does the work of a band",
+    "Twelve-bar blues",
+    "A new figure in the right hand for each chorus",
+    "The sound of a train",
+  ],
+  tempo: [140, 184],
+  meter: ["4/4"],
+  scale: ["blues", "mixolydian", [0, 3, 4, 5, 6, 7, 10]],
+  chords: "few",
+  has: ["piano", "bass"],
+  lacks: ["drum kit", "singer", "guitar"],
+  rhythm: "Swung eighths, all eight struck, while the right hand plays across them in threes and in held-back beats.",
+  melody: "Short figures repeated, crushed notes a half step below, tremolos high up.",
+  harmony: "The three chords of the blues with flat sevenths. The left hand carries them alone.",
+  instruments: "An upright piano. Later two or three pianos, or a swing band built round one.",
+  form: "Four bars of left hand, then as many choruses as the dancers want, with a break or two.",
+  production: "A tired upright in a bar or a rented room, close enough to hear the hammers.",
+  who: "Pinetop Smith, Meade Lux Lewis, Albert Ammons, Pete Johnson, Jimmy Yancey, Cow Cow Davenport",
+  where: "The logging camps and railway towns of Texas, then Chicago and Kansas City",
+  when: "Played by the 1870s or not long after; on record in the 1920s; a national craze from 1938",
+  from: ["blues", "ragtime", "the noise of steam trains"],
+  led_to: ["jump blues", "rock and roll", "rockabilly"],
+  hear: ["Pinetop's Boogie Woogie, Pinetop Smith", "Honky Tonk Train Blues, Meade Lux Lewis"],
+  articles: ["Boogie-woogie", "Pinetop Smith", "Honky Tonk Train Blues"],
+  sure: "well",
+  own: ["Tempos and the left-hand figure, one of many in use"],
 }

@@ -1,17 +1,22 @@
-# RAGTIME
+# RAGTIME: one piano. The left hand marches, low note and chord; the right hand is always a little ahead of it.
+# Three tunes of sixteen bars, the third in a new key, and then the first again.
 let genre = {
-  name: "RAGTIME", group: "RAGTIME", year: 1899, place: "Sedalia", tempo: 100,
-  feel: {swing: 58, on: 8},
+  name: "RAGTIME", group: "RAGTIME", year: 1899, place: "Sedalia", tempo: [84, 96],
+  meter: "2/4",
+  feel: {on: 8},
+  key: ["G#", "D#", "C", "F"],
   harmony: {
     voicing: "jazz",
-    verse: [[1, 6, 4, 5], [{chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1]],
-    chorus: [[1, 5, 6, 4], [1, 1, 5, 5, 5, 5, 1, 1], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
-    bridge: [4, 4, 5, 5], lean: true,
+    verse: [1, 1, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1, 1, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, {chord: 2, as: "7", then: {chord: 5, as: "7"}}, 1, 1],
+    chorus: [{chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, {chord: 6, as: "7"}, 2, 2, 1, 1, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1],
+    bridge: [4, 4, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, 4, 4, 4, {chord: 2, as: "7"}, {chord: 5, as: "m7"}, {chord: 1, as: "7"}, 4, {chord: 1, as: "7"}, 4, 4],
+    lean: true,
   },
-  form: {even: true},
-  dials: {
-    trills: 10, graces: 20, hands: 10, stops: 10, octaves: 0, pushes: 10, lilt: 10, accents: 20,
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "Introduction", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "First strain", bars: 16}, {role: "verse", name: "First strain", bars: 16}, {role: "chorus", name: "Second strain", bars: 16}, {role: "chorus", name: "Second strain", bars: 16}, {role: "bridge", name: "Trio", bars: 16}, {role: "bridge", name: "Trio", bars: 16}, {role: "verse", name: "First strain", bars: 16}],
   },
+  dials: {graces: 12, rolls: 10, varies: 20, octaves: 15, slows: 15, accents: 20},
   drums: {plays: false, kit: "Hand drum kit, sampled"},
   bass: {
     sound: "Upright piano, model", player: "UPRIGHT PIANO", level: -1, reverb: 25,
@@ -20,11 +25,43 @@ let genre = {
     sound: "Upright piano, model", player: "UPRIGHT PIANO", pan: -8, reverb: 25,
   },
   lead: {
-    sound: "Upright piano, model", player: "UPRIGHT PIANO", phrases: "pairs",
-    sings: "CROONER", level: -1, pan: 8, reverb: 25, grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Upright piano, model", player: "UPRIGHT PIANO", phrases: "pairs", level: -1, pan: 8,
+    reverb: 25, grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "oompah"},
   comping: {style: "stride"},
   melody: {style: "ragtime"},
   style: {sound: "vintage", mix: "RAGTIME", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A right hand that plays off the beat against a left hand that keeps it",
+    "A left hand that goes low note, chord, low note, chord, like a march",
+    "Several tunes of sixteen bars, each played twice",
+    "A third tune a fourth higher",
+    "Written down, to be played as written",
+  ],
+  tempo: [80, 100],
+  meter: ["2/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["piano", "bass", "chords"],
+  lacks: ["jazz", "sax", "singer"],
+  rhythm: "Two to the bar and even. The right hand cuts the beat in four and leaves the strong places out, so its accents fall between those of the left.",
+  melody: "Broken chords and short steps in sixteenths, tied over the middle of the bar, with octaves for weight.",
+  harmony: "Major keys, with a chain of dominants, sixth to second to fifth, before the close. The third tune moves to the key a fourth up.",
+  instruments: "One piano. Bands, banjos and piano rolls carried the same pieces.",
+  form: "Four bars to begin, then tunes of sixteen bars. AABBACCDD and AABBCCA are both common; this one is the second.",
+  production: "Sold as sheet music and as paper rolls, so there is no first recording to match. An upright in a parlour.",
+  who: "Scott Joplin, James Scott, Joseph Lamb, Tom Turpin",
+  where: "Missouri: Sedalia and St. Louis",
+  when: "In print from 1897, and in fashion until about 1917",
+  from: ["marches", "the cakewalk", "jigs played by Black string bands"],
+  led_to: ["stride piano", "early jazz", "novelty piano"],
+  hear: ["Maple Leaf Rag, Scott Joplin", "Frog Legs Rag, James Scott"],
+  articles: ["Ragtime", "Maple Leaf Rag"],
+  sure: "well",
+  own: ["The tempo. Joplin only warns against playing fast"],
+  cannot: ["Only three tunes: a genre has three sets of chords, so a fourth strain would have to borrow one", "The trio borrows the chords of its new key and is still written in the old one"],
 }

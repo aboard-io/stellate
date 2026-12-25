@@ -1,38 +1,76 @@
-# OUTLAW CTRY
+# OUTLAW CTRY: the singer brought his own band. A bass that pumps, a kick that marches, an electric guitar
+# swimming in a phaser, a harmonica somewhere at the back, and no strings.
 let genre = {
-  name: "OUTLAW CTRY", from: "HONKY-TONK", year: 1973, place: "Austin", tempo: 111,
-  feel: {swing: 52},
-  key: "G",
+  name: "OUTLAW CTRY", from: "HONKY-TONK", year: 1973, place: "Austin", tempo: [100, 116],
+  feel: {swing: 50},
+  key: ["E", "A", "G"], tune_scale: "penta major",
   harmony: {
-    follow: "semitone", verse: [[1, 4, 1, 5, 4, 1, 5, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
-    chorus: [[1, 4, 1, 5, 4, 1, 5, 1], [4, 1, 1, 5, 4, 1, 5, 1]],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], settle: false, lean: false,
+    verse: [1, 1, 1, 1, 4, 4, 1, 1], chorus: [5, 5, 4, 4, 1, 1, 1, 1],
+    bridge: [1, 1, 4, 4, 1, 1, 5, 5], settle: false, lean: false,
+  },
+  form: {
+    even: false,
+    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "solo", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["lead", "rhythm", "bass"]}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Harmonica", bars: 8, with: ["drums", "bass", "chords", "rhythm", "voice"]}, {role: "outro", name: "Fade", bars: 4}],
   },
   dials: {
-    graces: none, slides: none, walking: 10, strum: 25, fills: 10, lilt: none, pocket: 60,
+    slides: 10, stops: 5, walking: none, strum: 15, pocket: 62, swells: none, accents: none,
   },
   drums: {
-    kick: [0, 6, 8],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
-    rim: [2, 6, 10, 14],
-    reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [],
+    always: none,
+    level: 4, reverb: 10,
   },
-  beat: {style: "drummer"},
-  bass: {
-    sound: "Finger bass, model", player: "BASS", reverb: 3,
-    effect: {type: "warm", amount: 30, mix: 60},
-  },
+  bass: {sound: "Finger bass, model", player: "BASS", level: 5, reverb: 2},
   chords: {
-    sound: "Grand piano, model", player: "PIANO", plays: "chords", amp: none, level: -1,
-    dark: 0, pan: -15, chorus: 15, reverb: 29,
+    sound: "Electric guitar, model", player: "ELECTRIC", level: 2, pan: -12, reverb: 12,
+    effect: {type: "phaser", amount: 55, mix: 60},
   },
-  lead: {
-    phrases: "vary", level: -1, pan: 18, echo: 15, reverb: 37,
-    effect: {type: "warm", amount: 45, mix: 60},
+  lead: {phrases: "vary", reverb: 16, grows: {type: "TAPE", low: 4, high: 12}},
+  bassline: {style: "two beat"},
+  comping: {style: "rock and roll guitar"},
+  melody: {rests: 36, range: [-5, 5], shape: {falls: 4, level: 1}},
+  rhythm: {
+    sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: -8,
   },
-  comping: {style: "strum"},
-  melody: {
-    style: "country", offbeat: 24, rests: 38, range: [-5, 5], shape: {falls: 4, level: 1},
+  counter: {
+    sound: "Electric guitar, model", plays: "answers", player: "LEAD GTR", level: 2,
+  },
+  voice: {
+    sound: "Harmonica, model", plays: "varied", player: "HARMONICA", level: -4,
   },
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "A singer with his own band in place of the studio regulars",
+    "No strings and no choir",
+    "A bass drum on every beat and a bass that pumps",
+    "An electric guitar through a phaser",
+    "Rock's weight under honky-tonk songs",
+  ],
+  tempo: [96, 120],
+  meter: ["4/4"],
+  scale: ["penta major", "major", "mixolydian"],
+  steps: {kick: [0, 4, 8, 12], snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "electric guitar", "steel guitar", "harmonica", "finger bass", "room kick"],
+  lacks: ["string", "choir", "violin", "piano", "banjo"],
+  rhythm: "Four thumps to the bar, dry and level, everything a little behind.",
+  melody: "Low in the voice, half spoken, late on the beat, a few notes that fall.",
+  harmony: "Two or three chords, each held longer than Nashville would dare.",
+  instruments: "Electric guitar, acoustic guitar, bass, drums, harmonica, steel guitar, a singer who plays.",
+  form: "Verses and a hook, a guitar solo over the verse, a verse with half the band gone, a fade.",
+  production: "Bare and dry, recorded with the road band, mistakes left in.",
+  who: "Waylon Jennings, Willie Nelson, Jessi Colter, Billy Joe Shaver, Kris Kristofferson, Mickey Raphael",
+  where: "Nashville and Austin, on bad terms with each other",
+  when: "About 1972 to 1980",
+  from: ["honky-tonk", "rock", "Texas dance bands"],
+  led_to: ["alternative country", "red dirt"],
+  hear: ["Honky Tonk Heroes, Waylon Jennings", "Whiskey River, Willie Nelson"],
+  articles: ["Outlaw country", "Waylon Jennings", "Honky Tonk Heroes", "Willie Nelson"],
+  sure: "well",
+  own: ["Tempos"],
 }
