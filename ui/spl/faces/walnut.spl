@@ -1,0 +1,64 @@
+# The face of Walnut, the wooden machine with three oscillators and a ladder. Its sound is in the engine
+# (src/stellate88/UnitWalnut.cpp), and its whole panel is under this face, in its room.
+# @title Walnut
+# @icon T_OSC
+# @about Open the filter with Contour, then make Decay short for a pluck and long for a swell.
+effect walnut
+  about "Three oscillators into a filter that sings, opened by each note."
+  knob CUTOFF = 40
+  knob EMPHASIS = 20
+  knob CONTOUR = 40
+  knob ATTACK = 8
+  knob DECAY = 56
+  knob SUSTAIN = 20
+  knob LOUD_ATTACK = 7
+  knob LOUD_DECAY = 59
+  knob LOUD_SUSTAIN = 80
+  knob LET_GO = 0
+  knob VOL1 = 80
+  knob VOL2 = 70
+  knob VOL3 = 0
+  knob NOISE = 0
+  knob FEEDBACK = 0
+  knob KEYS = 33
+  faceplate "Walnut"
+  native walnut
+  family synth
+  control CUTOFF "Cutoff" exp 27.5 28160 "Hz" "Where the filter starts to take the top away."
+  control EMPHASIS "Emphasis" linear 0 10 "" "Bring out what is at the cutoff. From about 7 it sings by itself."
+  control CONTOUR "Contour" linear 0 10 "oct" "How far each note opens the filter."
+  control ATTACK "Attack" exp 0.001 9 "s" "How long the filter takes to open."
+  control DECAY "Decay" exp 0.004 30 "s" "How long it takes to close to where it holds."
+  control SUSTAIN "Sustain" linear 0 100 "%" "How open it stays while the key is down."
+  control LOUD_ATTACK "Attack" exp 0.001 14 "s" "How long a note takes to come up."
+  control LOUD_DECAY "Decay" exp 0.004 30 "s" "How long it takes to fall to where it holds."
+  control LOUD_SUSTAIN "Sustain" linear 0 100 "%" "How loud a note stays while the key is down."
+  switch LET_GO "Ring on" "A key let go falls as slowly as Decay says. Without it the note stops."
+  control VOL1 "Oscillator 1" linear 0 10 "" "Past the middle the filter starts to bend."
+  control VOL2 "Oscillator 2" linear 0 10 "" "Past the middle the filter starts to bend."
+  control VOL3 "Oscillator 3" linear 0 10 "" "Past the middle the filter starts to bend."
+  control NOISE "Noise" linear 0 10 "" "Air and breath, through the same filter."
+  control FEEDBACK "Feedback" linear 0 10 "" "The sound sent round again: thick, then torn."
+  control KEYS "Follows keys" choice 0 3 "" "How much higher notes open the filter."
+  mark KEYS 0 "Off"
+  mark KEYS 33 "1/3"
+  mark KEYS 67 "2/3"
+  mark KEYS 100 "All"
+  main CUTOFF
+  group "Loudness" LOUD_ATTACK LOUD_DECAY LOUD_SUSTAIN LET_GO
+  group "What goes in" VOL1 VOL2 VOL3 NOISE FEEDBACK
+  group "Keys" KEYS
+  picture filter
+  handle CUTOFF across
+  handle EMPHASIS up
+  handle CONTOUR width
+  beside contour
+  handle ATTACK width
+  handle DECAY across
+  handle SUSTAIN up
+  live spectrum
+  preset "Round bass" { CUTOFF: "110Hz", EMPHASIS: 10, CONTOUR: "2.8oct", ATTACK: "0.006s", DECAY: "1.1s", SUSTAIN: 0, KEYS: 100, VOL3: 65 }
+  preset "Short pluck" { CUTOFF: "160Hz", EMPHASIS: 30, CONTOUR: "4.5oct", ATTACK: "0.001s", DECAY: "0.2s", SUSTAIN: 0, LOUD_DECAY: "0.5s", LOUD_SUSTAIN: 0, LET_GO: 100 }
+  preset "Slow brass" { CUTOFF: "300Hz", EMPHASIS: 10, CONTOUR: "3.5oct", ATTACK: "0.12s", DECAY: "1.5s", SUSTAIN: 70, LOUD_ATTACK: "0.06s", LOUD_SUSTAIN: 90 }
+  preset "Singing lead" { CUTOFF: "1200Hz", EMPHASIS: 55, CONTOUR: "1.5oct", ATTACK: "0.02s", DECAY: "0.8s", SUSTAIN: 60, LOUD_SUSTAIN: 100, KEYS: 67 }
+end

@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 const UI = join(dirname(fileURLToPath(import.meta.url)), '..', 'ui');
 const PORTS = [];
 const OWN = [];
+const FACES = []; // (the faces of the effects whose sound is in the engine: `native`)
 const SHELF = { delay: 'echo' }; // (a folder that the inserts call something else: ui/model.js, INSERT_TYPES kind)
 
 // ---------------------------------------------------------------- written out
@@ -22,6 +23,12 @@ for (const name of ['micro','spl','spl-bands','spl-effect']) {
   const filename=join(UI,'os/core',name+'.js');
   runInContext(readFileSync(filename,'utf8'),chip,{filename});
 }
+// the instruments whose sound is the engine's: their faces are in ui/spl/faces, under the unit's own name
+for (const file of splNames('faces')) {
+  const read=chip.window.S88Effect.from(splRead('faces',file),true), name=read.face.native;
+  if (name!==file) throw Error('faces/'+file+'.spl: write native '+file+', the unit of the engine it is the face of');
+  FACES.push({ ...read.prog, name });
+}
 const slots=new Map(), kinds={};
 const taken=new Set(chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)));
 for (const file of splNames('effects').map(n=>n+'.spl')) {
@@ -31,9 +38,16 @@ for (const file of splNames('effects').map(n=>n+'.spl')) {
   if (!factory && !insert) continue;
   const slot=Number(factory);
   if (factory && (!/^[1-9]\d*$/.test(factory) || slots.has(slot))) fail('Choose a unique positive @factory number');
-  let p;
-  try { p=chip.window.S88Effect.from(src,true).prog; }
+  let p, native;
+  try { const read=chip.window.S88Effect.from(src,true); p=read.prog; native=read.face.native; }
   catch (e) { fail('line '+e.line+' — '+e.message); }
+  if (native) {
+    if (factory || native!==(insert || native) || p.name!==native || !chip.window.S88Micro.NATIVES.some(([name])=>name===native))
+      fail('Use the exact name of the engine\'s effect in effect, @insert and native, without @factory');
+    if (FACES.some(other=>other.name===native) || PORTS.some(other=>other.name===native)) fail('Duplicate insert '+native);
+    FACES.push(p);
+    continue;
+  }
   if (insert) {
     if (factory || p.name!==insert || !chip.window.S88Micro.NATIVES.some(([name])=>name===insert))
       fail('Use the exact insert name in @insert and effect, without @factory');
@@ -74,6 +88,10 @@ const js = `// S88Micro.PORTED: the machine's own effects ported to its microcod
   const MC = window.S88Micro;
   MC.PORTED = {
 ${all.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',').join('\n')}
+  };
+  // the effects whose sound stays in the engine: only what their files say of them, for their faces (docs/PLUGIN-STANDARD.md, 2)
+  MC.NATIVE_FACES = {
+${FACES.map(({ name, knobs, defaults, about, spl }) => '    ' + JSON.stringify(name) + ': ' + JSON.stringify({ name, knobs, defaults, about, spl }) + ',').join('\n')}
   };
   // (49.4) the factory's own: effects the machine never had, on the KEY, the song's clock and the band bank
   MC.OWN = {

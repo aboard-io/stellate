@@ -72,7 +72,8 @@
    "uses": ["song", "engine", "presets", "design", "spl", "composer", "voice", "rack", "modeler", "play", "commands"],
    "files": [
       "docs/video-studies/**", "tests/fx-pictures.test.mjs", "tests/fx-face.test.mjs", "tests/pump.test.mjs",
-      "tests/commands/pump.js", "tests/browser/fx-face.mjs", "tests/browser/fake-taps.mjs", "tools/make_fx_pictures.mjs",
+      "tests/commands/pump.js", "tests/browser/fx-face.mjs", "tests/browser/fx-face-more.mjs", "tests/walnut-face.test.mjs",
+      "tests/browser/fake-taps.mjs", "tools/make_fx_pictures.mjs",
       "ui/daw.*", "ui/controls-*", "tests/browser/controls.mjs", "ui/midi-knobs.js",
       "ui/track-studio.js", "tests/browser/midi-studios.mjs", "ui/daw-*", "ui/surface.*",
       "ui/surface-*", "docs/SURFACE.md", "docs/MOVE.md", "ui/browse.js",

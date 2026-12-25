@@ -9,6 +9,7 @@ effect DRIVE
   knob BITE = 20
   knob LEVEL = 60
   faceplate "Drive"
+  family drive
   meter level
   signal buzz
   scope wave 16 ms
@@ -16,9 +17,18 @@ effect DRIVE
   control TONE "Tone" linear 800 16800 "Hz" "Lower the cutoff to soften the new harmonics."
   control BITE "Bite" linear 0 0.4 "" "Shift the wave up before clipping to bring out even harmonics."
   control LEVEL "Level" linear 0 1.6 "x" "Match the loudness of the original for comparison."
-  picture transfer
+  main DRIVE
+  picture curve
   handle DRIVE across
   handle BITE up
+  beside harmonics
+  handle TONE across
+  live level spectrum
+  preset "Warm a voice" { DRIVE: "3x", TONE: "9000Hz", BITE: 30, LEVEL: "0.45x" }
+  preset "Bite on the bass" { DRIVE: "7x", TONE: "4500Hz", BITE: 50, LEVEL: "0.35x" }
+  preset "Thicken the drums" { DRIVE: "5x", TONE: "12000Hz", BITE: 12, LEVEL: "0.4x" }
+  preset "A small loudspeaker" { DRIVE: "12x", TONE: "2600Hz", BITE: 75, LEVEL: "0.35x" }
+  preset "Wall of guitar" { DRIVE: "22x", TONE: "6500Hz", BITE: 25, LEVEL: "0.4x" }
 
   let gain = scaled(DRIVE)
   let bias = scaled(BITE)

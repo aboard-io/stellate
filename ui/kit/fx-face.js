@@ -9,6 +9,8 @@
 //   S88FxFace.wants()                 whether a person last chose the face, not the strip
 //
 // host: { id, at: {t, slot} | {g, slot} | {t, pad}, color, song(), get() the insert, run(command, args, merge, label),
+//   whole: it is an instrument, so it has no amount and no switch. fine: its settings keep a tenth of a step.
+//   dest(k): what a wave would move, where that is not the insert's own setting
 //   paint(), remove(), nice(name), sound() goes to where the sources are (or none) }
 // A setting is moved by the song's own commands, so one drag is one step of undo.
 (function (root) {
@@ -34,21 +36,23 @@ function sheetOf(x, s) {
 }
 /** the job a control does, which is its color: by its unit, then by its name */
 const jobOf = q => ({ ms: 'time', s: 'time', dB: 'level', ':1': 'level', Hz: 'tone', kHz: 'tone', st: 'pitch', ct: 'pitch' })[q.unit] || (/^(LENGTH|HOLD|BEND|AHEAD)$/.test(q.id) ? 'time' : /^(DEPTH)$/.test(q.id) ? 'level' : undefined);
+/** a number with no unit that is only a place on its knob: how much bite, say, and not 0 to 10 as on a panel */
+const bare = q => !q.unit && q.scale !== 'exp' && !(q.low === 0 && q.high === 10);
 /** a setting's value in words */
 function valueOf(q, v, nice) {
   if (q.list) return nice(String(q.list[Math.round(v)] ?? ''));
   if (q.scale === 'switch') return v >= 50 ? msg('fxface-on') : msg('fxface-off');
   if (q.marks) return X().markAt(q, v);
-  if (q.scale === 'plain' || !q.unit && q.scale !== 'exp') return String(Math.round(v));
-  const r = X().real(q, v), big = q.unit === 'Hz' && r >= 1000 ? r / 1000 : r, size = Math.abs(big);
-  const t = String(+big.toFixed(q.unit === '%' || size >= (q.unit === 'dB' ? 100 : 10) && big === r ? 0 : size >= 1 ? 1 : 2)).replace('-', '−');
-  return q.unit === '%' || q.unit === ':1' ? t + q.unit : t + ' ' + (big === r ? q.unit : 'kHz');
+  if (q.scale === 'plain' || bare(q)) return String(Math.round(v));
+  const r = X().real(q, v), more = q.unit === 'Hz' && r >= 1000 ? 'kHz' : q.unit === 's' && r < 0.9995 ? 'ms' : '', big = more === 'kHz' ? r / 1000 : more ? r * 1000 : r, size = Math.abs(big);
+  const t = String(+big.toFixed(q.unit === '%' || size >= (q.unit === 'dB' ? 100 : 10) && more !== 'kHz' ? 0 : size >= 1 ? 1 : 2)).replace('-', '−');
+  return q.unit === '%' || q.unit === ':1' || q.unit === 'x' ? t + q.unit : (t + ' ' + (more || q.unit)).trim();
 }
 /** what a person typed, as a place for its knob. null: it cannot be read */
 function typed(q, text) {
   const m = /^\s*([+\-−]?[\d.,]+)\s*(k?)[a-z%:1]*\s*$/i.exec(text); if (!m) return null;
   const n = Number(m[1].replace('−', '-').replace(',', '.')) * (m[2] && q.unit === 'Hz' ? 1000 : 1); if (!Number.isFinite(n)) return null;
-  return q.scale === 'plain' || !q.unit ? clamp(n, q.min, q.max) : X().knobAt(q, clamp(n, q.low, q.high));
+  return q.scale === 'plain' || bare(q) ? clamp(n, q.min, q.max) : X().knobAt(q, clamp(q.unit === 's' && /ms\s*$/i.test(text) ? n / 1000 : n, q.low, q.high));
 }
 const same = (sheet, x, p) => Object.entries(p.values).every(([k, v]) => Math.round(x.p[+k] ?? sheet.params[+k].def) === Math.round(v))
   && sheet.params.every(q => q.k in p.values || q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === q.def);
@@ -59,7 +63,7 @@ const sourceName = src => { const s = SOURCES.find(q => q[0] === src); return s 
 function movers(host) {
   const at = host.at, tr = at.t != null && host.song().tracks[at.t];
   const why = at.g != null ? 'fxface-cannot-move-group' : at.pad != null ? 'fxface-cannot-move-pad' : tr && tr.mode === 4 ? 'fxface-cannot-move-audio' : '';
-  const dest = k => (why ? null : A().destFor(k === 'mix' ? 'insert.mix' : 'insert.param', { t: at.t, slot: at.slot, k }));
+  const dest = k => (why ? null : host.dest ? host.dest(k) : A().destFor(k === 'mix' ? 'insert.mix' : 'insert.param', { t: at.t, slot: at.slot, k }));
   const routes = k => { const d = dest(k); return d ? A().routesTo(d) : []; };
   const go = (id, args, merge) => root.S88C.exec(id, args, { at: { track: at.t, pad: tr && tr.mode === 3 ? root.S88State.U.pad : null }, ...(merge && { merge }) });
   /** where the routes can take it, low and high. A wave goes both ways, the rest one way */
@@ -91,7 +95,7 @@ function control(ctx, k, big) {
   const by = h('div', { class: 'ff-by' }), el = h('div', { class: 'ff-c' + (big === true ? ' big' : '') + (pick ? ' pick' : ''), oncontextmenu: e => { e.preventDefault(); menu(label); } }, h('div', { class: 'ff-hold' }, ctl), label, by);
   /** the number, typed */
   function type() {
-    const box = h('input', { class: 'pl-in', inputmode: 'decimal', value: valueOf(q, read(), nice), 'aria-label': name, onkeydown: e => { if (e.key !== 'Enter') return; const v = typed(q, box.value); if (v == null) { box.setAttribute('aria-invalid', 'true'); return; } P().closeMenu(); ctx.put(k, Math.round(v), once()); host.paint(); ctl.focus({ preventScroll: true }); } });
+    const box = h('input', { class: 'pl-in', inputmode: 'decimal', value: valueOf(q, read(), nice), 'aria-label': name, onkeydown: e => { if (e.key !== 'Enter') return; const v = typed(q, box.value); if (v == null) { box.setAttribute('aria-invalid', 'true'); return; } P().closeMenu(); ctx.put(k, v, once()); host.paint(); ctl.focus({ preventScroll: true }); } });
     P().menu(ctl, [h('label', { class: 'ff-type' }, h('span', null, name), box, h('small', null, msg('fxface-from-to', { low: valueOf(q, q.min, nice), high: valueOf(q, q.max, nice) })))], { label: name }); box.select();
   }
   function menu(under) {
@@ -128,7 +132,7 @@ const nameOf = (q, nice) => (/[a-z]/.test(q.label) ? q.label : nice(q.label));
 function context(host) {
   let sheet = sheetOf(host.get(), host.song());
   const ctx = { host, get sheet() { return sheet; }, x: () => host.get(), get moves() { return movers(host); }, refresh() {},
-    put(k, v, merge) { host.run(k === 'mix' ? 'insert.mix' : 'insert.param', k === 'mix' ? { value: Math.round(v) } : { k, value: Math.round(v) }, merge, sheet.name.toUpperCase()); ctx.refresh(k, v); },
+    put(k, v, merge) { host.run(k === 'mix' ? 'insert.mix' : 'insert.param', k === 'mix' ? { value: Math.round(v) } : { k, value: host.fine ? Math.round(v * 10) / 10 : Math.round(v) }, merge, sheet.name.toUpperCase()); ctx.refresh(k, v); },
     many(p, merge) { p.forEach((v, k) => { if (k !== sheet.listen && Math.round(v) !== Math.round(ctx.x().p[k] ?? sheet.params[k].def)) host.run('insert.param', { k, value: Math.round(v) }, merge, sheet.name.toUpperCase()); }); },
     full: () => sheet.params.map(q => ctx.x().p[q.k] ?? q.def) };
   return ctx;
@@ -139,7 +143,9 @@ function picture(ctx, small, say) {
   if (!sheet.picture || !X().SHAPES[sheet.picture.kind]) return host.picture ? host.picture() : null;
   return X().view({ id: host.id, sheet, small, place: host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
     p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def),
-    unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: 0, scale: 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
+    unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
+    probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
+    key: () => { const s = host.song(), tones = M().SCALES[s.scale] || M().SCALES.MAJOR; return { root: s.key || 0, tones: tones.reduce((a, k) => a | 1 << (k % 12), 0) }; },
     put: ctx.put, done: host.paint, value: (k, v) => valueOf(sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
 }
 const onLamp = (ctx, small) => { const { h } = P(), b = h('button', { type: 'button', class: 'ff-on' + (small ? ' small' : ''), 'data-k': ctx.host.id + '.on', 'aria-label': msg('fxface-switch', { name: ctx.sheet.name }), onclick: () => { ctx.host.run('insert.bypass', {}, once()); ctx.host.paint(); ctx.refresh(); } }, h('i'), h('span')); b.show = () => { const on = ctx.x().on !== 0; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? msg('fxface-on') : msg('fxface-off'); }; b.show(); return b; };
@@ -163,10 +169,10 @@ function face(host, o = {}) {
   const listen = sheet.listen != null && h('button', { type: 'button', class: 'pl-b pl-q ff-listen', 'data-k': host.id + '.listen', title: sheet.params[sheet.listen].tip, onclick: () => { ctx.put(sheet.listen, ctx.x().p[sheet.listen] >= 50 ? 0 : 100, once()); host.paint(); } }, msg('fxface-listen'));
   const wider = h('button', { type: 'button', class: 'pl-b pl-q ff-wider', 'data-k': host.id + '.more', 'aria-expanded': 'false', onclick: () => { more = !more; el.toggleAttribute('data-more', more); wider.setAttribute('aria-expanded', String(more)); wider.firstChild.textContent = more ? msg('fxface-less') : msg('fxface-more'); o.moved?.(); if (more) aside.querySelector('[data-k]')?.scrollIntoView({ block: 'nearest' }); } }, h('span', null, msg('fxface-more')));
   const word = h('b', { class: 'ff-word' }), text = h('span'), say = h('p', { class: 'ff-say' }, text, word), hush = h('p', { class: 'ff-warn', role: 'status', hidden: true });
-  const groups = sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice(), })).concat({ label: msg('fxface-blend'), knobs: ['mix'] }); // (how much of it is heard: every effect has it)
+  const groups = sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice(), })).concat(host.whole ? [] : { label: msg('fxface-blend'), knobs: ['mix'] }); // (how much of it is heard: every effect has it)
   const row = h('div', { class: 'ff-set' }, sheet.out.map((k, i) => add(control(ctx, k, i === 0))), add(hears(ctx)));
   const aside = h('div', { class: 'ff-more' }, groups.map(g => h('section', { 'aria-label': g.label || msg('fxface-more') }, g.label && h('h3', null, g.label), h('div', { class: 'ff-set' }, g.knobs.map(k => add(control(ctx, k, 'S')))))));
-  const head = h('header', { class: 'ff-head' }, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), sheet.presets.length || sheet.declared ? preset : null, ab, h('span', { class: 'ff-gap' }), listen, add(onLamp(ctx)), wider, !o.inline && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
+  const head = h('header', { class: 'ff-head' }, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), sheet.presets.length || sheet.declared ? preset : null, ab, h('span', { class: 'ff-gap' }), listen, !host.whole && add(onLamp(ctx)), wider, !o.inline && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
   pic = picture(ctx, false, (w, t) => { const s = t || ''; const d = { live: msg('fxface-live'), test: msg('fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
   const el = h('section', { class: 'ff fam-' + (sheet.family || 'none') + (o.inline ? ' inline' : ''), role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice), style: { '--track': host.color } }, head, h('div', { class: 'ff-body' }, h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), say, hush, row), aside), bubble);

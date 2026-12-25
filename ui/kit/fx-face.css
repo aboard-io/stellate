@@ -2,7 +2,7 @@
    The picture takes the family's color, --f. A control keeps the color of its job. The strip carries the track's. */
 .ff, .fst { --f: #59626a }
 .fam-dynamics { --f: #a26c00 } .fam-eq { --f: #3a63cc } .fam-drive { --f: #c02a45 } .fam-echo { --f: #0f8193 } .fam-space { --f: #7d4cc2 }
-.fam-movement { --f: #22875a } .fam-stereo { --f: #59626a } .fam-pitch { --f: #bd3783 } .fam-grains { --f: #22875a } .fam-measure { --f: #59626a }
+.fam-movement { --f: #22875a } .fam-stereo { --f: #59626a } .fam-pitch { --f: #bd3783 } .fam-grains { --f: #22875a } .fam-measure { --f: #59626a } .fam-synth { --f: #8a5a34 }
 .ff[hidden], .ff [hidden], .fst [hidden] { display: none !important }
 
 /* ---- the face, over the page */
@@ -83,9 +83,11 @@
 .fs .fs-came { fill: #cdd3d5; stroke: none }
 .fs .fs-does { fill: var(--f); fill-opacity: .14; stroke: none }
 .fs .fs-does.strong { fill-opacity: .5 }
-.fs .fs-out { stroke: var(--f); stroke-width: 3 } .fs .fs-out.thin { stroke-width: 2 }
+.fs .fs-out { stroke: var(--f); stroke-width: 3 } .fs .fs-out.thin { stroke-width: 2 } .fs .fs-out.fat { stroke-width: 6 }
 .fs .fs-rule { stroke: var(--f); stroke-width: 1.5; stroke-opacity: .4 }
 .fs .fs-beat, .fs .fs-limit { stroke: var(--pl-ink); stroke-width: 1.5; stroke-dasharray: 5 5 } .fs .fs-beat { stroke-opacity: .55 }
+.fs .fs-note { stroke: #c6cccc; stroke-width: 1.5 }
+.fs .fs-stem { stroke: var(--f); stroke-width: 3; stroke-linecap: butt } .fs .fs-stem.was { stroke: #a2a9ad } .fs .fs-between { stroke: var(--pl-ink); stroke-opacity: .13; stroke-width: 4; stroke-linecap: butt }
 .fs .fs-hit { stroke: #7d868b; stroke-width: 3 }
 .fs .fs-reach { fill: var(--pl-ink); fill-opacity: .13; stroke: none }
 .fs .fs-ball { fill: var(--f); stroke: #fff; stroke-width: 2 }
@@ -117,7 +119,7 @@
   .ff-head::after { content: ""; order: 7; flex: 0 0 100% }
   .ff-body { flex-direction: column }
   .ff-main { flex: none; padding: 0 16px 10px }
-  .ff-pic { flex: none; height: 236px } .ff-pic:has(.fs-loudness) { height: 400px }
+  .ff-pic { flex: none; height: 236px } .ff-pic:has(.fs-loudness, .fs-two) { height: 420px }
   .ff-set, .ff-main > .ff-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; align-items: end }
   .ff-main > .ff-set .ff-hold, .ff-hold { min-height: 0 } .ff-c.pick .ff-hold { min-height: 48px }
   .ff-more { flex: none; border: 0; border-top: 1px solid var(--pl-line); padding: 14px 16px 24px }

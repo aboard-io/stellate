@@ -132,6 +132,25 @@ const params = (/** @type {any} */ s, /** @type {number} */ t) =>
 const knob = (/** @type {any} */ song, /** @type {number} */ t, /** @type {string} */ key) =>
   params(song, t).find(p => p.key === key || (p.main && p.name === key));
 
+/** The first machine in track T's rack that has a face of its own (S88Micro.NATIVE_FACES, from ui/spl/faces): its unit's name,
+ * where each of the face's settings stands (0 to 100), and the rack's own knob for each. Null where there is none
+ * @param {any} song @param {number} t */
+const nativeFace = (song, t) => {
+  const a = at(song, t), faces = root.S88Micro?.NATIVE_FACES;
+  if (a?.kind !== 'rack' || !faces) return null;
+  const n = song.micro[a.design].graph.nodes.find((/** @type {any} */ q) => q.type === 'MODEL' && Object.hasOwn(faces, q.unit || ''));
+  if (!n) return null;
+  const list = panelParams(song, t).filter(p => p.module === n.mod);
+  const place = (/** @type {any} */ q) => (isLog(q) ? Math.log(q.value / q.min) / Math.log(q.max / q.min) : (q.value - q.min) / (q.max - q.min));
+  // (a program keeps ten letters of a knob's name)
+  const knobs = faces[n.unit].knobs.map((/** @type {string} */ id) => list.find(p => {
+    const name = p.node.split('.i_').pop().toUpperCase();
+    return name === id || id.length === 10 && name.startsWith(id);
+  }));
+  if (knobs.some((/** @type {any} */ p) => !p)) return null;
+  return { type: n.unit, knobs, p: knobs.map((/** @type {any} */ p) => Math.round(place(p) * 1000) / 10) };
+};
+
 /** A range as printed on the panel. @param {any} p @param {any} [move] */
 const target = (p, move) => {
   const round = (/** @type {number} */ n) => +n.toPrecision(10);
@@ -751,7 +770,7 @@ function store(/** @type {any[]} */ list) {
 }
 
 root.S88Hosts = {
-  knob, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
+  knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
   saved, save, saveState, forget, SLOTS,
   rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps,
   takeOffOps, stateOps, soundOps, brought, params, assignOps, releaseOps, setOps, fromNorm,

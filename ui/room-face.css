@@ -33,3 +33,8 @@
   box-sizing: border-box;
 }
 .r-face:has(.fc-main) .rbar { flex-wrap: wrap; height: auto; overflow: visible }
+/* a machine's shared face in its room: the picture as tall as there is room for, its six settings in one row */
+.r-face .fc-main > .ff.inline { max-width: 1240px; margin: auto }
+.r-face .fc-main > .ff.inline .ff-pic { height: clamp(250px, 44vh, 420px) }
+@media (min-width: 900px) { .r-face .fc-main > .ff.inline .ff-main > .ff-set { grid-template-columns: repeat(6, minmax(0, 1fr)) } }
+@media (max-width: 720px) { .r-face .fc-main > .ff.inline .ff-pic { height: 420px } }

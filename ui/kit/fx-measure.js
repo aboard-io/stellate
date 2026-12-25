@@ -13,6 +13,7 @@
 //   cycle     a steady tone in: gain left and right in time         drift   a steady tone in: its pitch in cents, its level
 //   pitch     440 Hz in: the tones that come out, in semitones      hits    a bar of hits in: before and after
 //   field     a centred noise in: width and side, an octave a step
+//   harmonics one low note in: every harmonic of it that comes out   notes   a voice that sings a phrase: the notes it comes out on
 // AUTO-TALENT is not here: it follows the track's notes, not its sound (fx-pictures.js draws its map of notes).
 (function (root) {
 'use strict';
@@ -43,7 +44,7 @@ function kindOf(u) {
   if (t === 'TREMOLO' && Math.round(u.p[0]) === 2) return 'drift'; // (VIBRATO: the pitch moves, not the level)
   return KIND[t] || 'hits';
 }
-const FACES = ['dip', 'loudness'];
+const FACES = ['dip', 'loudness', 'transfer', 'harmonics', 'notes'];
 const KINDS = ['taps', 'decay', 'response', 'transfer', 'level', 'cycle', 'drift', 'pitch', 'field', 'hits'];
 /** how many beats one round of its movement takes when it keeps the song's time, else 0 */
 function round(u) {
@@ -162,6 +163,38 @@ const MEASURE = {
     for (let c = 0; c < n; ++c) { let p = 0, q = 0, xx = 0, xy = 0; for (let i = Math.floor(N * c / n); i < N * (c + 1) / n; ++i) { const a = x(i), b = y.L[i]; p = Math.max(p, Math.abs(a)); q = Math.max(q, Math.abs(b)); xx += a * a; xy += a * b; } before.push(db(p)); after.push(db(q)); gain.push(db(Math.max(1e-6, xy / Math.max(1e-12, xx)))); }
     const curve = MEASURE.level(play, u, job), up = curve.y[0] - curve.x[0]; // (what it adds when it turns nothing down)
     return { x: curve.x, y: curve.y, before: round3(before), after: round3(after), gr: round3(gain.map(v => Math.min(0, v - up))), up: Math.round(up * 10) / 10, secs };
+  },
+  /** one low note at half the full level: how loud each of its harmonics comes out, in dB (as S88Effect.probe has it) */
+  harmonics(play) {
+    const N = 4096, TURNS = 10, A = 0.5, y = play('low10', i => A * Math.sin(TAU * TURNS * i / N), 0.4), at = y.L.length - N, re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < N; ++i) re[i] = (y.L[at + i] + y.R[at + i]) / 2;
+    fft(re, im);
+    const count = Math.floor(19845 * N / SR / TURNS);
+    return { base: TURNS * SR / N, came: db(A), db: round3(Array.from({ length: count }, (_, i) => Math.max(-120, 20 * Math.log10(Math.hypot(re[(i + 1) * TURNS], im[(i + 1) * TURNS]) * 2 / N + 1e-9)))) };
+  },
+  /** a voice that sings u.phrase (a note number every 5 ms, 0 for none): the notes that come out, every 10 ms, set back by
+   *  how late the effect is */
+  notes(play, u) {
+    const F = 0.005, sung = u.phrase, secs = sung.length * F + 0.1, N = Math.ceil(secs * SR), x = new Float32Array(N); let ph = 0, loud = 0;
+    const note = t => { const q = t / F, i = Math.floor(q), a = sung[i] || 0, b = sung[i + 1] || a; return a ? a + (q - i) * (b - a) : 0; };
+    for (let i = 0; i < N; ++i) {
+      const n = note(i / SR), hz = n ? 440 * Math.pow(2, (n - 69) / 12) : 0; ph += hz / SR; ph -= Math.floor(ph);
+      loud += ((n ? 1 : 0) - loud) * 0.004;
+      let v = 0; for (let k = 1; k <= 14 && hz; ++k) v += Math.sin(TAU * k * ph) / k / (1 + (k * hz / 1800) ** 2); // (a voice's many harmonics, softer as they rise)
+      x[i] = 0.3 * v * loud;
+    }
+    const y = play('sung' + sung.filter((_, i) => i % 20 === 0).map(v => v.toFixed(2)).join(), i => x[i] || 0, secs);
+    const first = q => { let i = 0; while (i < N && Math.abs(q[i]) < 0.03) ++i; return i; }, late = Math.max(0, first(y.L) - first(x));
+    const step = 0.01, W = 900, given = [];
+    for (let t = 0; t < sung.length * F; t += step) {
+      const n = note(t), at = Math.round(t * SR) + late - (W >> 1); if (!n || !note(t - 0.012) || !note(t + 0.012) || at < 0 || at + 2 * W > y.L.length) { given.push(0); continue; }
+      const mid = SR / (440 * Math.pow(2, (n - 69) / 12)), a = Math.floor(mid / 1.13), b = Math.ceil(mid * 1.13), c = [];
+      for (let q = a - 1; q <= b + 1; ++q) { let xy = 0, xx = 0, yy = 0; const o = at - (q >> 1); for (let i = 0; i < W; ++i) { const v = y.L[o + i] || 0, w = y.L[o + i + q] || 0; xy += v * w; xx += v * v; yy += w * w; } c.push(xy / Math.sqrt(xx * yy + 1e-12)); }
+      let m = 1; for (let i = 1; i < c.length - 1; ++i) if (c[i] > c[m]) m = i;
+      const per = a - 1 + m + (c[m - 1] - c[m + 1]) / (2 * (c[m - 1] - 2 * c[m] + c[m + 1]) || 1);
+      given.push(c[m] > 0.5 ? 69 + 12 * Math.log2(SR / per / 440) : 0);
+    }
+    return { step, given: round3(given), late: Math.round(late / SR * 1000) };
   },
   taps(play, u, job) { // (after the click a hiss nobody hears: a slot with silence in and out for half a second is put to sleep, its echoes with it)
     const spb = 60 / job.bpm, first = u.type === 'FIR ECHO' ? 0 : ECHO_BEATS[clamp(Math.round(u.send ? (u.sync ? (u.div == null ? 3 : u.div) : 5) : /PING-PONG II/.test(u.type) ? u.p[1] : u.p[0]), 0, 8)] || 1;

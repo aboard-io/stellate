@@ -1,0 +1,37 @@
+# @title Pitch fix
+# @insert PITCH FIX
+# @icon fx:AUTO-TALENT
+# @about Sing one long note. Bring Speed down until the slide into each note becomes a step, then ease it back.
+effect "PITCH FIX"
+  about "Listen to one voice and move each note to the nearest one in the scale."
+  knob ROOT = 0
+  knob SCALE = 0
+  knob FOLLOW = 0
+  knob SPEED = 20
+  knob AMOUNT = 85
+  knob EASE = 30
+  knob FORMANT = 50
+  knob LIVE = 0
+  faceplate "Pitch fix"
+  native "PITCH FIX"
+  family pitch
+  control ROOT "Key" linear 0 100 "" "The note the scale starts on. Song uses the song's own key."
+  control SCALE "Scale" linear 0 100 "" "The notes it may move the voice to. Song uses the song's own scale."
+  control FOLLOW "Follow" linear 0 100 "" "Sing the notes of another track. The scale is not used then."
+  control SPEED "Speed" linear 0 400 "ms" "How long it takes to reach the note. At 0 it jumps."
+  control AMOUNT "Strength" linear 0 100 "%" "How much of the way to the note it goes."
+  control EASE "Ease" linear 0 100 "%" "Leave the vibrato of a held note as it was sung."
+  control FORMANT "Formant" linear -12 12 "st" "Make the voice sound smaller or larger without changing its notes."
+  control LIVE "Live" linear 0 100 "" "For singing now. Choose where the voice is: a high voice waits the least."
+  main AMOUNT
+  group "Another track" FOLLOW
+  group "Voice" FORMANT
+  picture notes
+  handle SPEED across
+  handle AMOUNT up
+  live pitch
+  preset "Gently in tune" { SPEED: "160ms", AMOUNT: 70, EASE: 60, LIVE: 0 }
+  preset "Hard and robotic" { SPEED: "0ms", AMOUNT: 100, EASE: 0, LIVE: 0 }
+  preset "Live singing, least late" { SPEED: "40ms", AMOUNT: 85, EASE: 30, LIVE: 1 }
+  preset "Bass" { SPEED: "80ms", AMOUNT: 90, EASE: 20, LIVE: 0 }
+end

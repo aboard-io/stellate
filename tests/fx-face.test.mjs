@@ -50,3 +50,34 @@ assert.equal(loud.kind, 'loudness'); assert.equal(loud.before.length, loud.gr.le
 const none = X.measure(e, { type: 'COMPRESSOR', p: [100, 46, 50, 50], mix: 100, bpm: 120, view: 'loudness' }); assert.ok(Math.min(...none.gr) > -2.5, 'at 0 dB it leaves the hits alone: ' + Math.min(...none.gr));
 ok('the test of loudness: turned down ' + (-Math.min(...loud.gr)).toFixed(1) + ' dB, and hardly at all with the threshold at the top');
 
+// ---- Drive: the curve it draws, and what it says it adds, are the program's own. Held here to the engine
+const drive = PORTED.DRIVE, HANDS = [[40, 60, 20, 60], [0, 60, 0, 60], [100, 30, 100, 60], [20, 10, 50, 100], [75, 100, 0, 40]]; let bent = 0, added = 0;
+for (const p of HANDS) {
+  const c = E.probe(drive, p, 'transfer'), hz = 3, turn = 44100 / hz, sung = i => 0.98 * Math.sin(2 * Math.PI * hz * i / 44100), y = e.bench.play({ type: 'DRIVE', p, mix: 100 }, 120, {}, 'slow', sung, 1);
+  // (a filter lags, so a place on the curve is the mean of the way up through it and the way down)
+  for (let q = 0.25; q < 0.75; q += 0.002) {
+    const i = Math.round((1 + q) * turn), j = Math.round((1.5 - q + (q < 0.5 ? 0 : 1)) * turn), v = sung(i), f = (v + 1) * 32, k = Math.min(63, Math.floor(f)), drawn = c.y[k] + (f - k) * (c.y[k + 1] - c.y[k]);
+    if (Math.abs(drawn) > 0.03 && Math.abs(v) > 0.05) bent = Math.max(bent, Math.abs(20 * Math.log10(Math.abs((y.L[i] + y.L[j]) / 2 / drawn))));
+  }
+  const h = E.probe(drive, p, 'harmonics'), g = X.measure(e, { type: 'DRIVE', p, mix: 100, bpm: 120, view: 'harmonics' });
+  h.db.forEach((v, i) => { if (v > -60) added = Math.max(added, Math.abs(v - g.db[i])); });
+}
+assert.ok(bent < 0.5, 'the curve: ' + bent.toFixed(2) + ' dB off'); assert.ok(added < 0.5, 'the harmonics: ' + added.toFixed(2) + ' dB off');
+ok('Drive bends as it is drawn, within ' + bent.toFixed(2) + ' dB, and adds what it says, within ' + added.toFixed(2) + ' dB');
+
+// ---- Pitch fix: the line it draws is the line that comes out
+const may = k => !!(0xab5 >> (k % 12) & 1), phrase = S.sungPhrase(may);
+for (const [speed, amount, ease] of [[20, 85, 30], [0, 100, 0], [60, 60, 80]]) for (const live of [0, 1]) {
+  const drawn = S.tuned(phrase, may, { speed: speed * 4, amount: amount / 100, ease: ease / 100 }), got = X.measure(e, { type: 'PITCH FIX', p: [0, 0, 0, speed, amount, ease, 50, live], mix: 100, bpm: 120, key: 0, scale: 'MAJOR', view: 'notes', phrase }), off = [];
+  got.given.forEach((v, i) => { if (v && drawn[i * 2]) off.push(Math.abs(v - drawn[i * 2]) * 100); }); off.sort((a, b) => a - b);
+  assert.ok(off.length > 250 && off[off.length >> 1] < 2 && off[Math.floor(off.length * 0.9)] < 8, `${speed} ${amount} ${ease}: ${off[off.length >> 1]} cents, ${off[Math.floor(off.length * 0.9)]} for nine in ten`);
+  assert.ok(Math.abs(got.late - (live ? 6 : 55)) < 5, 'late by ' + got.late + ' ms');
+}
+ok('Pitch fix gives the notes it draws, within 2 cents, 8 where it slides');
+
+// ---- a sound that is the engine's: its file has words and settings, and no sound
+const { NATIVE_FACES } = globalThis.S88Micro, face = `effect T\n  about "A test."\n  knob A = 10\n  faceplate "T"\n  native t\n  family pitch\n  control A "First" linear 0 100 "%" "One."\n`;
+assert.equal(E.sheet({ spl: face + 'end' }).native, 't'); assert.throws(() => E.from(face + '  left = left * 2\nend'), /in the engine/);
+assert.deepEqual(Object.keys(NATIVE_FACES).sort(), ['PITCH FIX', 'walnut']);
+for (const [n, q] of Object.entries(NATIVE_FACES)) { const s = E.sheet(q); assert.ok(s.family && s.picture && s.presets.length >= 4 && s.out.length <= 6, n); }
+ok('a native effect has a file of words, and code in it is refused');

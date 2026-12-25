@@ -649,11 +649,12 @@
   /** @type {PictureKind[]} */ const PICTURES = ['taps', 'response', 'transfer', 'cycle', 'field'];
   /** @type {PictureRole[]} */ const ROLES = ['across', 'up', 'shade', 'width'];
   // the kinds a face draws from the sound as it plays, or from the settings: nothing is probed for these
-  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness'];
+  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes'];
+  const kindsSaid = PICTURES.concat(DRAWN).slice(0, -1).join(', ') + ' or ' + DRAWN[DRAWN.length - 1];
   // the jobs of the built-in effects (docs/PLUGIN-STANDARD.md, 5): a picture takes its family's color
-  const FAMILIES = ['dynamics', 'eq', 'drive', 'echo', 'space', 'movement', 'stereo', 'pitch', 'grains', 'measure'];
+  const FAMILIES = ['dynamics', 'eq', 'drive', 'echo', 'space', 'movement', 'stereo', 'pitch', 'grains', 'measure', 'synth'];
   // what the engine can be asked to measure while a face is on the screen (M.watch)
-  const LIVE = ['gain', 'level', 'spectrum', 'hits'];
+  const LIVE = ['gain', 'level', 'spectrum', 'hits', 'pitch'];
   const PRESETS = 24, OUT = 6; // (settings on the face itself; More holds the rest)
   // what a body reads: the chunk's (K4 SR, K5 BPM, K7 POS) and the sample's
   const READS = /** @type {Record<string, number>} */ ({ sr: 4, bpm: 5, pos: 7 });
@@ -830,7 +831,7 @@
       }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
-      if (/^(faceplate|meter|control|switch|group|signal|scope|mark|cube|picture|beside|handle|family|main|live|listen|preset|input)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
+      if (/^(faceplate|meter|control|switch|group|signal|scope|mark|cube|picture|beside|handle|native|family|main|live|listen|preset|input)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
         if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
@@ -879,7 +880,7 @@
           // the still, measured face (docs/PICTURES.md): what the effect does, its handles on it
           const kind=/^picture\s+(\w+)$/i.exec(t)?.[1]?.toLowerCase();
           if (face.picture) throw bad(l.line,'Choose one picture.');
-          if (!kind || !PICTURES.concat(DRAWN).includes(/** @type {PictureKind} */ (kind))) throw bad(l.line,'Use picture taps, response, transfer, cycle, field, dip or loudness.');
+          if (!kind || !PICTURES.concat(DRAWN).includes(/** @type {PictureKind} */ (kind))) throw bad(l.line,'Use picture '+kindsSaid+'.');
           face.picture={kind:/** @type {PictureKind} */ (kind),handles:pictured.splice(0)};
           pictureLine=l.line;
         }
@@ -969,7 +970,7 @@
       if (k<0) throw bad(n.line,'Declare knob '+name+' first.');
       return k;
     }));
-    if (handleLine && !face.picture) throw bad(handleLine,'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip or loudness.');
+    if (handleLine && !face.picture) throw bad(handleLine,'Add a picture line for the handles: picture '+kindsSaid+'.');
     if (face.picture && !face.picture.handles.length) throw bad(pictureLine,'Add one to three handle lines, like handle '+(knobs[0]||'KNOB')+' across.');
     let look;
     if (ahead) {
@@ -1044,6 +1045,8 @@
     }
     const hasLiveDecl = !!(liveDecl.gain || liveDecl.hits);
     const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast, hasLiveDecl ? liveDecl : null);
+    if (face.native && started)
+      throw bad(at, 'The sound of a native effect is in the engine. Write only its settings, its words and its picture.');
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
       throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
     if (text) prog.spl = text.slice(0, 20000);
@@ -1081,6 +1084,12 @@
       face.family = kind;
       return true;
     }
+    if (w === 'native') { // its sound is the engine's own: what is written here is its settings, its words and its picture
+      const m = /^native\s+(?:"([^"]{1,32})"|(\w{1,32}))$/i.exec(t);
+      if (!m || face.native) throw bad(line, 'Use native "NAME" once, with the name the engine has for it.');
+      face.native = m[1] || m[2];
+      return true;
+    }
     if (w === 'main') return one('main', 'Name the one setting that matters most, like main DEPTH.');
     if (w === 'listen') return one('listen', 'Name the switch that plays only what the effect does, like listen SOLO.');
     if (w === 'live') { // what is read while it plays; gain and hits may name what the engine reads: live gain dip hits fire
@@ -1088,14 +1097,14 @@
       for (let i = 0; i < rest.length; ++i) {
         const kind = rest[i].toLowerCase(), next = rest[i + 1];
         const again = kinds.includes(kind) && !(kind === 'gain' && face.meter && !reads.gain);
-        if (!LIVE.includes(kind) || again) throw bad(line, 'Use live with gain, level, spectrum or hits, each once.');
+        if (!LIVE.includes(kind) || again) throw bad(line, 'Use live with gain, level, spectrum, hits or pitch, each once.');
         if (!kinds.includes(kind)) kinds.push(kind);
         if (!next || LIVE.includes(next.toLowerCase())) continue;
         if (kind !== 'gain' && kind !== 'hits') throw bad(line, 'Use live ' + kind + ' without a variable name.');
         reads[kind] = { name: next, line };
         ++i;
       }
-      if (!rest.length) throw bad(line, 'Use live with gain, level, spectrum or hits, each once.');
+      if (!rest.length) throw bad(line, 'Use live with gain, level, spectrum, hits or pitch, each once.');
       return true;
     }
     if (w === 'input') {
@@ -1180,7 +1189,7 @@
       group: out.includes(k) ? '' : groups.find(g => g.knobs.includes(k))?.label || '' }));
     return { name: face.title || read.name, about: read.about, family: face.family || '', main, out, groups, params,
       picture: face.picture || null, beside: face.beside || null, live: face.live || [], listen: face.listen ?? null,
-      input: face.input || null, presets: face.presets || [] };
+      input: face.input || null, presets: face.presets || [], native: face.native || '' };
   }
 
   /**
@@ -3018,10 +3027,10 @@ end`);
   /** @type {WeakMap<object, Map<string, PictureData>>} */ const probed = new WeakMap();
   /** @type {WeakMap<object, { ok: boolean, cost: number, memory?: boolean }>} */ const verified = new WeakMap();
   /** @param {S88EffectRead | MicroProg} r @param {ArrayLike<number> | null | undefined} knobs 0..100 each, in knob order @param {PictureKind} kind
-   * @param {{ bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean }} [o] @returns {PictureData} */
+   * @param {{ bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean, mix?: number }} [o] @returns {PictureData} */
   function probe(r, knobs, kind, o = {}) {
     const prog = /** @type {MicroProg} */ ('prog' in r && r.prog ? r.prog : r), face = 'face' in r ? r.face : null;
-    if (!PICTURES.includes(kind)) throw new Error('A picture is taps, response, transfer, cycle or field.');
+    if (!MEASURE[kind]) throw new Error('A picture is taps, response, transfer, cycle, field or harmonics.');
     let v = verified.get(prog); if (!v) { const w = MC.verify(prog); v = { ok: w.ok, cost: w.cost || 0 }; verified.set(prog, v); }
     const bpm = Math.min(400, Math.max(20, +(o.bpm || 0) || 120)), beats = Math.min(16, Math.max(1, +(o.beats || 0) || 4));
     const most = v.ok ? Math.max(256, Math.floor(PROBE_WORK / (o.draft ? 4 : 1) / Math.max(16, v.cost))) : 0;
@@ -3030,7 +3039,8 @@ end`);
     const sr = Math.round(Math.min(96000, Math.max(2000, +(o.sr || 0) || sr0)));
     const k = Array.from({ length: MC.NKNOB }, (_, i) => { const x = knobs && knobs[i] != null ? +knobs[i] : prog.defaults && prog.defaults[i] != null ? +prog.defaults[i] : 50; return Math.min(100, Math.max(0, Number.isFinite(x) ? x : 50)); });
     const period = periodOf(face, k, bpm, o.period);
-    const key = [kind, bpm, sr, beats, period, o.draft ? 'draft' : '', k.join(',')].join('|');
+    const mix = Math.min(1, Math.max(0, o.mix == null ? 1 : +o.mix / 100)), late = mix < 1 ? MC.lateSamples(prog, k, sr) : 0; // (o.mix: how much of it is heard over what came in)
+    const key = [kind, bpm, sr, beats, period, mix, o.draft ? 'draft' : '', k.join(',')].join('|');
     let memo = probed.get(prog); if (!memo) { memo = new Map(); probed.set(prog, memo); }
     const hit = memo.get(key); if (hit) { memo.delete(key); memo.set(key, hit); return hit; } // (used last: kept longest)
     if (o.peek) return /** @type {PictureData} */ (/** @type {unknown} */ (null)); // (o.peek: what is kept, or null; nothing measured)
@@ -3044,6 +3054,7 @@ end`);
         const e = Math.min(n, i + 1024), out = m.run(inL.subarray(i, e), inR.subarray(i, e), k, bpm, inc * i, inc);
         for (let j = i; j < e; ++j) { const a = out.L[j - i], b = out.R[j - i]; L[j] = Number.isFinite(a) ? Math.max(-1e3, Math.min(1e3, a)) : 0; R[j] = Number.isFinite(b) ? Math.max(-1e3, Math.min(1e3, b)) : 0; }
       }
+      if (mix < 1) for (let i = 0; i < n; ++i) { L[i] = L[i] * mix + (inL[i - late] || 0) * (1 - mix); R[i] = R[i] * mix + (inR[i - late] || 0) * (1 - mix); }
       return { L, R };
     };
     // (a transfer's axes, linear or in dB, chosen once an effect, at its defaults: they stay put while a knob moves)
@@ -3072,7 +3083,7 @@ end`);
     const alone = quiet(0.01), after = quiet(1);
     return alone > 1e-9 && after < alone * Math.pow(10, -3 / 20); // (3 dB quieter, or more)
   }
-  /** @type {Partial<Record<PictureKind, number>>} */ const SR_OF = { taps: 8000, response: 32000, transfer: 16000, cycle: 4000, field: 8000 };
+  /** @type {Partial<Record<PictureKind, number>>} */ const SR_OF = { taps: 8000, response: 32000, transfer: 16000, cycle: 4000, field: 8000, harmonics: 44100 };
   /** a cycle's period in beats: given, else a width handle's control in beats or Hz, else 0 (found from the gain)
    * @param {EffectFace | null} face @param {number[]} k @param {number} bpm @param {number} [given] */
   function periodOf(face, k, bpm, given) {
@@ -3149,13 +3160,14 @@ end`);
     },
     transfer: ({ render, sr, lag, memory }) => {
       if (!memory) {
-        const pre = 256, ramp = 2048, N = pre + ramp + lag + 64, x = new Float32Array(N);
-        for (let i = 0; i < N; ++i) x[i] = i < pre ? -0.5 + 0.5 * Math.cos(Math.PI * i / pre) : Math.min(1, -1 + 2 * (i - pre) / (ramp - 1));
+        // (up and down again: a filter in the effect lags a little, one way and then the other)
+        const pre = 256, ramp = 2048, both = 2 * ramp, N = pre + both + lag + 64, x = new Float32Array(N);
+        for (let i = 0; i < N; ++i) x[i] = i < pre ? -0.5 + 0.5 * Math.cos(Math.PI * i / pre) : Math.max(-1, 1 - 2 * Math.abs(i - pre - ramp + 0.5) / (ramp - 0.5));
         const { L, R } = render(x), sum = new Float64Array(65), cnt = new Float64Array(65);
-        for (let i = pre; i < pre + ramp && i + lag < L.length; ++i) { const b = Math.round((x[i] + 1) * 32); sum[b] += (L[i + lag] + R[i + lag]) / 2; ++cnt[b]; }
+        for (let i = pre; i < pre + both && i + lag < L.length; ++i) { const b = Math.round((x[i] + 1) * 32); sum[b] += (L[i + lag] + R[i + lag]) / 2; ++cnt[b]; }
         const xs = Array.from({ length: 65 }, (_, i) => -1 + i / 32), y = xs.map((_, i) => cnt[i] ? sum[i] / cnt[i] : 0);
         for (let i = 1; i < 65; ++i) if (!cnt[i]) y[i] = y[i - 1]; // (cut short: the last point measured held)
-        return { x: xs, y, short: L.length < pre + ramp + lag };
+        return { x: xs, y, short: L.length < pre + both + lag };
       }
       // a level-against-level curve, in dB: steady tones (a sixteenth of the rate) stepping up 2 dB at a time from -60 dB,
       // each held 30 ms and read over its last half
@@ -3166,6 +3178,17 @@ end`);
         return c ? Math.max(-96, Math.min(48, 10 * Math.log10(Math.max(1e-12, 2 * e / c)))) : NaN; });
       for (let i = 0; i < steps; ++i) if (Number.isNaN(dby[i])) dby[i] = i ? dby[i - 1] : -96;
       return { x: dbx, y: dby, scale: 'db', short: L.length < steps * hold + lag };
+    },
+    // one low note in at half the full level, ten whole turns of it: how loud each of its harmonics comes out, in dB
+    harmonics: ({ render, sr, lag }) => {
+      const N = 4096, TURNS = 10, A = 0.5, settle = 2048 + lag, x = new Float32Array(settle + N), w = 2 * Math.PI * TURNS / N;
+      for (let i = 0; i < x.length; ++i) x[i] = A * Math.sin(w * i);
+      const { L, R } = render(x), re = new Float64Array(N), im = new Float64Array(N);
+      for (let i = 0; i < N; ++i) re[i] = ((L[settle + i] || 0) + (R[settle + i] || 0)) / 2;
+      fft(re, im);
+      const count = Math.floor(Math.min(20000, sr * 0.45) * N / sr / TURNS);
+      const db = Array.from({ length: count }, (_, i) => Math.max(-120, 20 * Math.log10(Math.hypot(re[(i + 1) * TURNS], im[(i + 1) * TURNS]) * 2 / N + 1e-9)));
+      return { base: TURNS * sr / N, came: 20 * Math.log10(A), db, short: L.length < x.length };
     },
     cycle: ({ render, sr, spb, period, most }) => {
       const hz = 200, fr = Math.round(sr / hz); // (a frame a period of the tone)
@@ -3252,7 +3275,7 @@ end`);
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'beside', 'handle', ...PICTURES, ...DRAWN, ...ROLES, 'family', ...FAMILIES, 'main', 'live', ...LIVE, 'listen', 'preset', 'input', 'optional', 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'beside', 'handle', ...PICTURES, ...DRAWN, ...ROLES, 'native', 'family', ...FAMILIES, 'main', 'live', ...LIVE, 'listen', 'preset', 'input', 'optional', 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text, /** @type {any[]} */ imports) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text, imports ? { imports } : undefined).prog]] };
