@@ -12,6 +12,13 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`beat.keep`](#beat-keep) | Puts the rhythm that you made in the song that you came from. |
+| [`beat.late`](#beat-late) | Moves every hit of a drum behind the beat. |
+| [`beat.put`](#beat-put) | Puts a hit of a drum on a pulse, or takes it out. |
+| [`beat.row`](#beat-row) | Lets a drum be heard or leaves it out. |
+| [`beat.tap`](#beat-tap) | Taps in time with the music in a rhythm lesson. |
+| [`beat.turn`](#beat-turn) | Starts the same pattern from another place in it. |
+| [`beat.use`](#beat-use) | Changes the lesson to another rhythm. |
 | [`course.back`](#course-back) | Goes back to the phase before. |
 | [`course.cantus`](#course-cantus) | Changes to the next cantus of the phase, so that you can write a line against another tune. |
 | [`course.card`](#course-card) | Opens the card with the words of the phase, or folds it into a strip. |
@@ -31,6 +38,145 @@ Table: Commands on this page
 | [`course.skip`](#course-skip) | Goes to the next phase without the check. |
 | [`course.stop`](#course-stop) | Leaves the course. |
 | [`course.visit`](#course-visit) | Goes to a phase and a cantus of the counterpoint course. |
+
+## beat.keep
+
+```text
+beat.keep
+```
+
+Puts the rhythm that you made in the song that you came from.
+
+Needs: an open rhythm lesson.
+
+This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## beat.late
+
+```text
+beat.late row=TEXT value=WHOLE
+```
+
+Moves every hit of a drum behind the beat.
+
+Table: Arguments of beat.late
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `row` | string | Yes |  |  | The name of the drum, as it stands beside its ring. |
+| `value` | whole number | Yes |  |  | How late, in hundredths of a step. |
+
+Needs: an open rhythm lesson.
+
+This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## beat.put
+
+```text
+beat.put row=TEXT pulse=WHOLE [on=TRUE]
+```
+
+Puts a hit of a drum on a pulse, or takes it out.
+
+Table: Arguments of beat.put
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `row` | string | Yes |  |  | The name of the drum, as it stands beside its ring. |
+| `pulse` | whole number | Yes |  |  | The pulse, counted from 0. |
+| `on` | true or false | No |  |  | `true` puts the hit there and `false` takes it out. Without it, the hit changes. |
+
+Needs: an open rhythm lesson.
+
+This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## beat.row
+
+```text
+beat.row row=TEXT [alone=TRUE]
+```
+
+Lets a drum be heard or leaves it out.
+
+Table: Arguments of beat.row
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `row` | string | Yes |  |  | The name of the drum, as it stands beside its ring. |
+| `alone` | true or false | No |  |  | With `true`, only this drum is heard. |
+
+Needs: an open rhythm lesson.
+
+This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## beat.tap
+
+```text
+beat.tap [pad=WHOLE] [at=NUMBER]
+```
+
+Taps in time with the music in a rhythm lesson. The lesson measures how early or late the tap was.
+
+Table: Arguments of beat.tap
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `pad` | whole number | No |  |  | 0 for the first hand, 1 for the second. |
+| `at` | number | No |  |  | The place of the tap in steps. Without it, the place that is heard now. |
+
+Needs: an open rhythm lesson.
+
+This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## beat.turn
+
+```text
+beat.turn by=WHOLE
+```
+
+Starts the same pattern from another place in it.
+
+Table: Arguments of beat.turn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | How many pulses to turn it. A number below 0 turns it back. |
+
+Needs: an open rhythm lesson.
+
+This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
+
+## beat.use
+
+```text
+beat.use id=TEXT
+```
+
+Changes the lesson to another rhythm.
+
+Table: Arguments of beat.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The name of the rhythm on the shelf. |
+
+Needs: an open rhythm lesson.
+
+This command has no example here. It works only inside a rhythm lesson, which needs the screen.
+
+See also: [Music of the world](../theory.md).
 
 ## course.back
 

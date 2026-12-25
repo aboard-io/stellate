@@ -1,0 +1,21 @@
+# @title Swing
+# @icon metro
+# @order 2
+# @about Move every second note a little later, and hear a straight beat start to dance
+use "room"
+use "beat"
+
+let room = {
+  title: "Swing", surface: "rhythm",
+  lesson: [
+    begins(tapping("Even notes", "The cymbal cuts each beat in two equal halves. Tap the beat.", "parts", 8, "Long and short are the same here: one to one."), "rhythm/united-states/even-eights"),
+    swinging("Lean", "Raise the swing over 56%. Listen to every second cymbal note.", "above", 56, 58, "The second half of each beat now comes a little late. You may feel it before you can say what changed."),
+    swinging("Two to one", "Raise the swing over 65%.", "above", 65, 67, "At 67% the first note is twice as long as the second. That is the shuffle."),
+    swinging("Not too much", "Bring it back under 60%.", "below", 60, 57, "Many drummers sit between even and two to one. There is no right number: it moves with the tempo and the player."),
+    begins(changing("In threes", "Choose Shuffle. Each beat is now cut in three, and the middle one is left out.", ["rhythm/united-states/even-eights", "rhythm/united-states/shuffle", "rhythm/united-states/swing-ride"], "rhythm/united-states/shuffle", "The same feel, written another way: three small notes to a beat, the second silent."), "rhythm/united-states/even-eights"),
+    changing("The jazz ride", "Choose Swing ride.", ["rhythm/united-states/even-eights", "rhythm/united-states/shuffle", "rhythm/united-states/swing-ride"], "rhythm/united-states/swing-ride", "Long, long, short: the cymbal of a jazz band. The foot closes the hat on two and four."),
+    tapping("Tap the hat", "Tap with the hat, on two and four.", "HAT", 6, "Jazz listeners click their fingers here, not on one and three."),
+    making("Your own ride", "Change three hits of the ride or the hat.", ["RIDE", "HAT"], 3, "Keep the short note close to the beat after it, and it still swings."),
+    keeping("Add it to your song.", "Swing is a length: how long the first half of the beat is, against the second.")
+  ]
+}

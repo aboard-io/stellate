@@ -426,6 +426,28 @@
     }
   },
   "libraries": {
+    "beat": {
+      "uses": [],
+      "exports": [
+        "at_tempo",
+        "begins",
+        "changing",
+        "emptied",
+        "hearing",
+        "keeping",
+        "lagging",
+        "leaving",
+        "making",
+        "placing",
+        "speeding",
+        "swinging",
+        "tapping",
+        "turning",
+        "twohands",
+        "with_only",
+        "with_words"
+      ]
+    },
     "birdsong": {
       "uses": [
         "pitch"
@@ -2311,6 +2333,25 @@
         "xypad"
       ]
     },
+    "world": {
+      "uses": [],
+      "exports": [
+        "clave_drums",
+        "drum",
+        "drum_kit",
+        "gamelan_drums",
+        "goblet_drum",
+        "goblet_strokes",
+        "palmas",
+        "tabla",
+        "tabla_strokes",
+        "tapan",
+        "tapan_strokes",
+        "timeline_drums",
+        "tuned_drum",
+        "two_hands"
+      ]
+    },
     "writing": {
       "uses": [
         "course",
@@ -2606,6 +2647,37 @@
       "value"
     ],
     "band.undo": [
+      "value"
+    ],
+    "beat.keep": [
+      "value"
+    ],
+    "beat.late": [
+      "row",
+      "value"
+    ],
+    "beat.put": [
+      "row",
+      "pulse",
+      "on",
+      "value"
+    ],
+    "beat.row": [
+      "row",
+      "alone",
+      "value"
+    ],
+    "beat.tap": [
+      "pad",
+      "at",
+      "value"
+    ],
+    "beat.turn": [
+      "by",
+      "value"
+    ],
+    "beat.use": [
+      "id",
       "value"
     ],
     "cell.copyNotes": [
@@ -7426,6 +7498,7 @@
       "groups",
       "unmetered",
       "cycleName",
+      "step",
       "value"
     ],
     "song.mode": [
@@ -8190,6 +8263,30 @@
     "tempo.shape": [
       "index",
       "to",
+      "value"
+    ],
+    "theory.clear": [
+      "what",
+      "value"
+    ],
+    "theory.fit": [
+      "t",
+      "value"
+    ],
+    "theory.guide": [
+      "id",
+      "value"
+    ],
+    "theory.use": [
+      "id",
+      "thing",
+      "play",
+      "tempo",
+      "notes",
+      "swing",
+      "value"
+    ],
+    "theory.why": [
       "value"
     ],
     "track.add": [

@@ -1,0 +1,25 @@
+# @title Shuffle
+# @about The long and short of the blues: each beat a long note and a short one.
+use "world"
+
+let rhythm = {
+  name: "Shuffle",
+  kind: "feel",
+  place: "United States",
+  region: "North America",
+  who: "Blues, jump and rock and roll drummers",
+  pulses: 12,
+  groups: [3, 3, 3, 3],
+  step: 1,
+  triple: true,
+  tempo: 330,
+  lines: {HAT: "x.xx.xx.xx.x", SNARE: "...x.....x..", KICK: "x.....x....."},
+  kit: drum_kit(),
+  use: "Two to one is the written ratio. Played, it is seldom that exact: fast swing is nearly even, slow swing can be longer still.",
+  varies: "The ratio of long to short changes with the player and the tempo. There is no one value.",
+  sure: "sources",
+  source: ["Wikipedia: Swing (jazz performance style)", "Wikipedia: Shuffle"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/united-states/shuffle" thing=rhythm play=true

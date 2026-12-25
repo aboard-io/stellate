@@ -1,0 +1,23 @@
+# @title Hirajōshi
+# @about Hirajōshi: a koto tuning that guitarists took for a scale.
+
+let scale = {
+  name: "Hirajōshi",
+  native: "平調子",
+  kind: "scale",
+  place: "Japan",
+  region: "East Asia",
+  who: "Koto players, for whom it is a way to tune the strings",
+  steps: [0, 200, 300, 700, 800],
+  names: ["D", "E", "F", "A", "B flat"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 2, 1], [5, 4, 3, 2, 1]],
+  use: "Yatsuhashi Kengyō adapted it from shamisen music for the koto.",
+  varies: "Western books print three different scales under this name. All are the same row begun from another note.",
+  sure: "sources",
+  source: ["Wikipedia: Hirajōshi scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/japan/hirajoshi" thing=scale play=true

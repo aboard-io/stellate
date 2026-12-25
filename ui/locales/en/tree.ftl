@@ -8133,6 +8133,9 @@ tree-theme = Theme
 # Track > Pattern > Note > Line
 tree-then = Then
 
+# Song
+tree-theory = Theory
+
 # Tape > Walk
 tree-there-and-back = There and back
 

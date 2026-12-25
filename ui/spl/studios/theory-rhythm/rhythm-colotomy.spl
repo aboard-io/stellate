@@ -1,0 +1,21 @@
+# @title Gongs of Java
+# @icon bullseye
+# @order 10
+# @about A cycle that ends on its strongest beat, marked by gongs of every size
+use "room"
+use "beat"
+
+let room = {
+  title: "Gongs of Java", surface: "rhythm",
+  lesson: [
+    with_only(begins(tapping("The great gong", "Only the largest gong sounds. Tap when you hear it.", "GONG", 3, "One stroke in sixteen beats. It closes the round: the strongest beat is the last one, not the first."), "rhythm/java/lancaran"), ["GONG"]),
+    with_only(tapping("The kenong", "Now the kenong joins. Tap with it, four times a round.", "KENONG", 8, "It cuts the round in four, and its last stroke falls with the gong."), ["GONG", "KENONG"]),
+    with_only(tapping("The kempul", "Tap with the hanging gong between them, the kempul.", "KEMPUL", 6, "It falls half way between kenong strokes, and stays silent the first time, just after the great gong."), ["GONG", "KENONG", "KEMPUL"]),
+    with_only(tapping("The kethuk", "All of them play. Tap with the small dry one, the kethuk.", "KETHUK", 8, "The smaller the gong, the more often it plays. This layering is what writers call colotomic structure."), []),
+    emptied(placing("Hang the kempul", "Put the kempul on 6, 10 and 14.", "KEMPUL", [6, 10, 14], "That is lancaran, whole."), "KEMPUL"),
+    changing("Another form", "Choose Ketawang. Count the kenong strokes.", ["rhythm/java/lancaran", "rhythm/java/ketawang", "rhythm/java/ladrang"], "rhythm/java/ketawang", "Two kenong strokes now, not four, and only one kempul. The pattern of gongs is what names the form."),
+    tapping("Aim at the gong", "Tap only on the gong.", "GONG", 2, "The melody of a piece leads to this stroke. Musicians feel each group of four toward its last note."),
+    begins(making("Your own form", "Change four strokes of any gong but the largest.", ["KETHUK", "KENONG", "KEMPUL"], 4, "Keep the great gong at the end, and it still closes."), "rhythm/java/lancaran"),
+    keeping("Add it to your song.", "Time here is a circle within a circle, and each gong keeps one of them.")
+  ]
+}

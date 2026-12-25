@@ -1,0 +1,20 @@
+# @title Late on purpose
+# @icon noteLater
+# @order 12
+# @about Move a snare by hundredths of a second, and hear a machine relax
+use "room"
+use "beat"
+
+let room = {
+  title: "Late on purpose", surface: "rhythm",
+  lesson: [
+    begins(tapping("How exact are you", "Tap the beat. The dots show how early or late you are.", "parts", 12, "Nobody lands on the line. Most people tap a little early and do not know it."), "rhythm/united-states/backbeat"),
+    lagging("A lazy snare", "Move the snare behind the beat, to about 20 to 35 thousandths of a second.", "SNARE", 15, 26, "It does not sound late. It sounds relaxed, and a little heavier."),
+    lagging("Too far", "Push it further, to more than 50 thousandths.", "SNARE", 40, 55, "Now it is a second hit after the beat. The line between feel and mistake is somewhere in the middle, and it moves with the tempo."),
+    lagging("Bring it back", "Find the place where it feels good, between 10 and 30 thousandths.", "SNARE", 8, 22, "Soul and hip-hop drummers sit here. Your place may be another."),
+    begins(changing("All of it, pushed and pulled", "Choose Late beat. The snare is late and the kick is early.", ["rhythm/united-states/backbeat", "rhythm/united-states/late-beat"], "rhythm/united-states/late-beat", "Each drum has a place of its own against the beat, and keeps it. That is what makes it a feel and not a mess."), "rhythm/united-states/backbeat"),
+    lagging("Now the hat", "Move the hat late as well.", "HAT", 12, 30, "When everything is late, nothing is. Late needs something to be late against."),
+    begins(making("Your own pocket", "Change three hits of the kick or the snare.", ["KICK", "SNARE"], 3, "In the drum editor, each hit can be moved off the line by itself."), "rhythm/united-states/late-beat"),
+    keeping("Add it to your song.", "A grid is a map. Players live a little to one side of it.")
+  ]
+}

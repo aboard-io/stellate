@@ -1,0 +1,13 @@
+/* A rhythm as a ring and as its words (ui/theory-ring.js): the theory room and the rhythm lessons */
+.tr-ring { width: 100%; height: auto; display: block; overflow: visible; direction: ltr }
+.tr-part { fill: none; stroke: #aeb6b7; stroke-width: 5; stroke-linecap: round } .tr-part.odd { stroke: #7d8789 }
+.tr-row { fill: none; stroke: #d9dcdc; stroke-width: 1.5 } .tr-pulse { stroke: #e3e7e7; stroke-width: 1.2 } .tr-pulse.first { stroke: #a7afb0; stroke-width: 1.8 }
+.tr-clap, .tr-clap circle { fill: var(--pl-ink) } .tr-clap .tr-halo { fill: none; stroke: var(--pl-ink); stroke-width: 1.8 } .tr-wave { fill: #fff; stroke: var(--pl-ink); stroke-width: 2.6 }
+.tr-n { font: 600 12px "Avenir Next", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: var(--pl-soft) }
+.tr-hit { stroke: #fff; stroke-width: 1.2; pointer-events: none; transform-box: fill-box; transform-origin: center } .tr-hit.on { stroke: var(--pl-ink); stroke-width: 2.4; transform: scale(1.28) }
+.tr-hand { stroke: var(--pl-hot); stroke-width: 2.5; stroke-linecap: round; pointer-events: none } .tr-pin { fill: var(--pl-ink); pointer-events: none }
+.tr-spot { cursor: pointer; outline: none } .tr-near { fill: transparent } .tr-seed { fill: #b9c0c1 } .tr-spot:hover .tr-near { fill: rgba(28, 30, 33, .09) } .tr-spot:focus-visible .tr-near { stroke: #3566bf; stroke-width: 3 }
+.tr-words { display: flex; flex-wrap: wrap; gap: 6px 10px } .tr-group { display: flex; gap: 3px; background: var(--pl-well); border-radius: 9px; padding: 3px }
+.tr-group span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 42px; padding: 2px 5px 4px; border-radius: 7px; background: #fff } .tr-group span.none { background: transparent }
+.tr-group small { font-size: 11px; color: var(--pl-soft); line-height: 1.2 } .tr-group b { font-size: 14px; line-height: 1.25 } .tr-group span.on { background: var(--pl-ink); color: #fff } .tr-group span.on small { color: rgba(255, 255, 255, .85) }
+@media (max-width: 820px) { .tr-group span { min-width: 33px; padding: 2px 3px 4px } .tr-group b { font-size: 13px } }

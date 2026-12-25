@@ -1,0 +1,23 @@
+# @title Habanera
+# @about A tresillo with one hit more, on the middle beat.
+use "world"
+
+let rhythm = {
+  name: "Habanera",
+  kind: "timeline",
+  place: "Cuba",
+  region: "The Caribbean",
+  who: "Contradanza bands of the 19th century, then tango and early jazz pianists",
+  pulses: 8,
+  groups: [3, 1, 2, 2],
+  step: 2,
+  tempo: 150,
+  lines: {CLAVE: "x..xx.x.", BEAT: "x...x..."},
+  kit: clave_drums(),
+  use: "The left hand of the piano plays it under the tune, unchanged from start to end.",
+  sure: "sources",
+  source: ["Wikipedia: Tresillo (rhythm)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/caribbean/habanera" thing=rhythm play=true

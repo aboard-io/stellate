@@ -1,0 +1,19 @@
+# @title Clave
+# @icon drumRim
+# @order 3
+# @about Five strokes from Cuba that a whole band leans on
+use "room"
+use "beat"
+
+let room = {
+  title: "Clave", surface: "rhythm",
+  lesson: [
+    with_only(begins(tapping("The beat first", "Two wooden sticks play the clave over a steady drum. Tap with the drum.", "BEAT", 8, "The clave and the beat meet only sometimes. That pull is the point."), "rhythm/caribbean/son-clave-3-2"), []),
+    at_tempo(tapping("Now the clave", "Tap with the sticks: three strokes, then two.", "CLAVE", 10, "Three strokes push against the beat. Two strokes agree with it."), 84),
+    at_tempo(emptied(placing("Write it", "The sticks are gone. Put them on 1, 4, 7, 11 and 13.", "CLAVE", [1, 4, 7, 11, 13], "This is son clave, three side first. Musicians call it 3-2."), "CLAVE"), 96),
+    turning("Start on the two side", "Press One later until the round starts with the two strokes: eight times.", 8, "The same loop, entered at its other half: 2-3. The band agrees on a side, and the clave does not turn round in the middle of a song."),
+    begins(changing("One stroke later", "Choose Rumba clave. Listen to the third stroke.", ["rhythm/caribbean/son-clave-3-2", "rhythm/caribbean/rumba-clave-3-2"], "rhythm/caribbean/rumba-clave-3-2", "One stroke moved by one place, and it is another music."), "rhythm/caribbean/son-clave-3-2"),
+    making("Answer the clave", "Put a drum around it. Change four hits of the beat.", ["BEAT"], 4, "Hits that land with the clave feel at home. Hits that miss it feel crossed, and players hear that at once."),
+    keeping("Add your clave to your song.", "Five strokes, two sides, and everyone in the band knows which side they are on.")
+  ]
+}

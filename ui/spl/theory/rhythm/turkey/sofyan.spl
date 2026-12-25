@@ -1,0 +1,25 @@
+# @title Sofyan
+# @about Sofyan: an usul of 4 beats.
+use "world"
+
+let rhythm = {
+  name: "Sofyan",
+  kind: "usul",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Learners who strike the knees in lessons, and players of the bendir, kudüm and darbuka",
+  pulses: 4,
+  groups: [2, 1, 1],
+  step: 4,
+  tempo: 100,
+  strokes: "düm - | te | ke",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Four beats: a low stroke held for two, then two light ones.",
+  varies: "This is the plain form. Players fill it with smaller strokes, called velvele.",
+  sure: "own",
+  source: ["Wikipedia: Usul", "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/turkey/sofyan" thing=rhythm play=true

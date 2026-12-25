@@ -1,0 +1,27 @@
+# @title Dadra
+# @about Dadra: a cycle of 6 beats, 3 + 3.
+use "world"
+
+let rhythm = {
+  name: "Dadra",
+  native: "दादरा",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players, in light songs and ghazals",
+  pulses: 6,
+  groups: [3, 3],
+  step: 4,
+  tempo: 180,
+  hands: ["sam", "wave"],
+  strokes: "dha dhi na | dha ti na",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "A lilt of six. The song form dadra takes its name from it.",
+  varies: "Books differ on the second half: dha ti na, or na ti na.",
+  sure: "sources",
+  source: ["Wikipedia: Dadra"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/dadra" thing=rhythm play=true

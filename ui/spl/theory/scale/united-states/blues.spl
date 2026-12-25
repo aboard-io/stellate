@@ -1,0 +1,22 @@
+# @title Blues
+# @about Blues: the minor pentatonic with one more note.
+
+let scale = {
+  name: "Blues",
+  kind: "scale",
+  place: "United States",
+  region: "North America",
+  who: "Blues singers and guitarists, and all who learned from them",
+  steps: [0, 300, 500, 600, 700, 1000],
+  names: ["1", "flat 3", "4", "flat 5", "5", "flat 7"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 2, 1], [6, 5, 4, 3, 2, 1]],
+  use: "The third, fifth and seventh are sung between the keys, and bent. The row came later, from teachers: Jamey Aebersold printed it in 1970.",
+  varies: "Books print six, seven and nine note blues scales. The blue notes have no fixed place.",
+  sure: "sources",
+  source: ["Wikipedia: Blues scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/united-states/blues" thing=scale play=true

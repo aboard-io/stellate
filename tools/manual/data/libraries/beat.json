@@ -1,0 +1,196 @@
+{
+ "about": "The `beat` library makes the steps of a rhythm lesson. Each function returns one step, which says what the learner does and how the lesson checks it.",
+ "intro": "A lesson is a room with the surface `\"rhythm\"` and a list of these steps. A cycle from the shelf of [the music of the world](../theory.md) goes round while the learner works. A drum has the name that stands beside its ring, and pulses are counted from 1.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "tapping": {
+   "about": "Asks for a number of taps in time.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "on": "(string or list) Where to tap: `\"beats\"`, `\"parts\"`, `\"claps\"`, `\"one\"`, the name of a drum, or a list of pulses.",
+    "n": "(number) How many taps.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = tapping(\"Find the beat\", \"Tap with the beat.\", \"beats\", 8, \"That is the beat.\")\nsay one.goal"
+  },
+  "twohands": {
+   "about": "Asks for taps with two hands at once.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "right": "(string or list) Where the first hand taps, as for `tapping`.",
+    "left": "(string or list) Where the second hand taps.",
+    "n": "(number) How many taps for each hand.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = twohands(\"Both\", \"Tap both.\", \"THREE\", \"TWO\", 6, \"Two counts at once.\")\nsay one.goal"
+  },
+  "placing": {
+   "about": "Asks for the hits of one drum on certain pulses, and on no others.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "row": "(string) The name of the drum.",
+    "at": "(list) The pulses.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = placing(\"The backbeat\", \"Put the snare on 5 and 13.\", \"SNARE\", [5, 13], \"The crowd claps here.\")\nsay one.goal"
+  },
+  "hearing": {
+   "about": "Asks the learner to listen for a time.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "secs": "(number) How many seconds.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = hearing(\"Listen\", \"Hear it go round.\", 6, \"It came round twice.\")\nsay one.goal"
+  },
+  "leaving": {
+   "about": "Asks for some drums to be heard and the others left out.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "rows": "(list) The names of the drums that are heard.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = leaving(\"The bell alone\", \"Leave out all but the bell.\", [\"BELL\"], \"The bell holds it together.\")\nsay one.goal"
+  },
+  "changing": {
+   "about": "Asks for a change to another rhythm of the shelf.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "among": "(list) The names of the rhythms to choose from.",
+    "to": "(string) The one that is asked for.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = changing(\"Another\", \"Choose rupak.\", [\"rhythm/north-india/tintal\", \"rhythm/north-india/rupak\"], \"rhythm/north-india/rupak\", \"Seven beats.\")\nsay one.goal"
+  },
+  "turning": {
+   "about": "Asks for the same pattern, started from another place.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "k": "(number) How many pulses further on.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = turning(\"Turn it\", \"Start it 8 pulses later.\", 8, \"The two halves changed places.\")\nsay one.goal"
+  },
+  "lagging": {
+   "about": "Asks for a drum to be moved behind the beat.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "row": "(string) The name of the drum.",
+    "lo": "(number) The least that passes, in hundredths of a step.",
+    "hi": "(number) The most that passes.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = lagging(\"Late\", \"Move the snare back.\", \"SNARE\", 15, 35, \"It leans back.\")\nsay one.goal"
+  },
+  "swinging": {
+   "about": "Asks for a swing above or below a percentage.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "way": "(string) `\"over\"` or `\"under\"`.",
+    "percent": "(number) The percentage. 50 is straight.",
+    "to": "(number) The value that **Show me** sets.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = swinging(\"Swing\", \"Turn the swing up.\", \"over\", 58, 64, \"It starts to dance.\")\nsay one.goal"
+  },
+  "speeding": {
+   "about": "Asks for a tempo above or below a number of beats a minute.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "way": "(string) `\"over\"` or `\"under\"`.",
+    "bpm": "(number) The tempo.",
+    "to": "(number) The value that **Show me** sets.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = speeding(\"Faster\", \"Raise the tempo.\", \"over\", 140, 150, \"The small beats join.\")\nsay one.goal"
+  },
+  "making": {
+   "about": "Asks the learner to change a number of hits, in any way.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "rows": "(list) The names of the drums that can change.",
+    "n": "(number) How many hits.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = making(\"Yours\", \"Change three hits.\", [\"KICK\"], 3, \"That one is yours.\")\nsay one.goal"
+  },
+  "keeping": {
+   "about": "Asks the learner to put the result in a song. It is the last step of a lesson.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = keeping(\"Add it to your song.\", \"It is on a drum track.\")\nsay one.goal"
+  },
+  "begins": {
+   "about": "Makes a step start with a rhythm of the shelf.",
+   "params": {
+    "s": "(map) A step.",
+    "id": "(string) The name of the rhythm."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = begins(tapping(\"Find the beat\", \"Tap with the beat.\", \"beats\", 8, \"That is the beat.\"), \"rhythm/north-india/tintal\")\nsay one.goal"
+  },
+  "with_only": {
+   "about": "Makes a step start with only some drums heard.",
+   "params": {
+    "s": "(map) A step.",
+    "rows": "(list) The names of the drums. An empty list brings them all back."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = with_only(tapping(\"Find the beat\", \"Tap with the beat.\", \"beats\", 8, \"That is the beat.\"), [\"BELL\"])\nsay one.goal"
+  },
+  "emptied": {
+   "about": "Makes a step start with one drum empty.",
+   "params": {
+    "s": "(map) A step.",
+    "row": "(string) The name of the drum."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = emptied(tapping(\"Find the beat\", \"Tap with the beat.\", \"beats\", 8, \"That is the beat.\"), \"SNARE\")\nsay one.goal"
+  },
+  "at_tempo": {
+   "about": "Makes a step start at a tempo.",
+   "params": {
+    "s": "(map) A step.",
+    "bpm": "(number) The tempo in beats a minute."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = at_tempo(tapping(\"Find the beat\", \"Tap with the beat.\", \"beats\", 8, \"That is the beat.\"), 90)\nsay one.goal"
+  },
+  "with_words": {
+   "about": "Shows the spoken name of each stroke under the ring.",
+   "params": {
+    "s": "(map) A step."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"beat\"\nlet one = with_words(tapping(\"Find the beat\", \"Tap with the beat.\", \"beats\", 8, \"That is the beat.\"))\nsay one.goal"
+  }
+ }
+}

@@ -1,0 +1,25 @@
+# @title Swing ride
+# @about The ride cymbal line jazz is built on: ding, ding-a-ding.
+use "world"
+
+let rhythm = {
+  name: "Swing ride",
+  kind: "feel",
+  place: "United States",
+  region: "North America",
+  who: "Jazz drummers",
+  pulses: 12,
+  groups: [3, 3, 3, 3],
+  step: 1,
+  triple: true,
+  tempo: 480,
+  lines: {RIDE: "x..x.xx..x.x", HAT: "...x.....x.."},
+  kit: drum_kit(),
+  use: "The hat closes on two and four with the foot. The short note leans on the beat that follows it.",
+  varies: "How late the short note comes depends on the drummer and the tempo.",
+  sure: "sources",
+  source: ["Wikipedia: Swing time", "Wikipedia: Swing (jazz performance style)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/united-states/swing-ride" thing=rhythm play=true

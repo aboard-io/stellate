@@ -1,0 +1,28 @@
+# @title Keherwa
+# @about Keherwa: a cycle of 8 beats, 4 + 4.
+use "world"
+
+let rhythm = {
+  name: "Keherwa",
+  native: "कहरवा",
+  said: "also Kaherva",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla and dholak players in film, folk, bhajan and qawwali",
+  pulses: 8,
+  groups: [4, 4],
+  step: 4,
+  tempo: 200,
+  hands: ["sam", "wave"],
+  strokes: "dha ge na ti | na ka dhi na",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "The everyday eight. Players fill and turn it all the time.",
+  varies: "Schools and players change the strokes. This is one usual form of the theka.",
+  sure: "sources",
+  source: ["Wikipedia: Keherwa"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/keherwa" thing=rhythm play=true

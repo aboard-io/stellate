@@ -1,0 +1,25 @@
+# @title Late beat
+# @about A straight hat, a late snare and an early kick, in one bar: the loose feel hip-hop producers play by hand.
+use "world"
+
+let rhythm = {
+  name: "Late beat",
+  kind: "feel",
+  place: "Detroit, United States",
+  region: "North America",
+  who: "Producers after J Dilla, who left his drum machine's timing correction off, and the bands that learned from them",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 1,
+  tempo: 352,
+  lines: {HAT: "x.x.x.x.x.x.x.x.", SNARE: "....x.......x...", KICK: "x......x..x....."},
+  late: {HAT: [0, 0, 14, 0], SNARE: [22], KICK: [-8, 0, 0, 0]},
+  kit: drum_kit(),
+  use: "Each drum has its own clock. The friction is between them, so moving all of them together does nothing.",
+  varies: "The amounts here are ours, to show the idea. No record is measured.",
+  sure: "varies",
+  source: ["Wikipedia: J Dilla"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/united-states/late-beat" thing=rhythm play=true

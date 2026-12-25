@@ -1,0 +1,20 @@
+# @title Three against two
+# @icon fold
+# @order 5
+# @about One hand in threes and one in twos, until they turn into one rhythm
+use "room"
+use "beat"
+
+let room = {
+  title: "Three against two", surface: "rhythm",
+  lesson: [
+    with_only(begins(tapping("Three", "Hear one hand play three. Tap with it.", "RIGHT", 9, "Three even strokes a round."), "rhythm/everywhere/three-against-two"), ["RIGHT"]),
+    with_only(tapping("Two", "Now the other hand, alone. Tap two a round.", "LEFT", 8, "Two even strokes in the same time."), ["LEFT"]),
+    with_only(tapping("Hold two against three", "Both play. Keep tapping the two.", "LEFT", 8, "Your ear may want to follow the three. Staying with the two is the skill."), []),
+    at_tempo(twohands("Both hands", "Right hand on three, left hand on two. Say: together, right, left, right.", "RIGHT", "LEFT", 6, "It is one rhythm now, not two: together, right, left, right."), 60),
+    changing("Four against three", "Choose Four against three.", ["rhythm/everywhere/three-against-two", "rhythm/everywhere/four-against-three", "rhythm/everywhere/five-against-four"], "rhythm/everywhere/four-against-three", "Six places in the round now have a stroke, where three against two had four."),
+    tapping("Hold the three", "Tap the three, the ring with fewer dots.", "LEFT", 6, "The strokes meet once a round, at the top. In between they pull apart and come back."),
+    making("Break it", "Change three hits of either hand.", ["RIGHT", "LEFT"], 3, "Take one stroke out and the ear still hears both counts."),
+    keeping("Add it to your song.", "Two even counts in one round: a cross-rhythm. Much music of West and Central Africa, and of the Caribbean, is built on this one.")
+  ]
+}

@@ -1,0 +1,27 @@
+# @title Ayyub
+# @about Ayyub: an iqa' of 4.
+use "world"
+
+let rhythm = {
+  name: "Ayyub",
+  native: "أيوب",
+  said: "also Zar",
+  kind: "iqa'",
+  place: "Egypt, the Levant and beyond",
+  region: "West Asia",
+  who: "Players of the darbuka and the riqq",
+  pulses: 4,
+  groups: [4],
+  step: 2,
+  tempo: 200,
+  strokes: "dum -.ka dum tak",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Short and driving. It is heard in Sufi gatherings and in zar, and it can speed up for a long time.",
+  varies: "This is the skeleton. The drummer fills between the strokes and never plays it bare for long.",
+  sure: "sources",
+  source: ["Wikipedia: Dumbek rhythms"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/arab/ayyub" thing=rhythm play=true

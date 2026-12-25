@@ -1,0 +1,21 @@
+# @title Dorian
+# @about Dorian: a minor scale with a major sixth.
+
+let scale = {
+  name: "Dorian",
+  kind: "mode",
+  place: "Europe",
+  region: "Europe",
+  who: "Singers and players of church, court and folk music",
+  steps: [0, 200, 300, 500, 700, 900, 1000],
+  names: ["re", "mi", "fa", "sol", "la", "ti", "do"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Folk song in Ireland and Britain, modal jazz and funk vamps live here.",
+  sure: "sources",
+  source: ["Wikipedia: Dorian mode"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/dorian" thing=scale play=true

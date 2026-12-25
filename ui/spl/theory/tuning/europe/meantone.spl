@@ -1,0 +1,19 @@
+# @title Quarter-comma meantone
+# @about Quarter-comma meantone: pure major thirds, bought with slightly narrow fifths.
+
+let tuning = {
+  name: "Quarter-comma meantone",
+  kind: "tuning",
+  place: "Europe",
+  region: "Europe",
+  who: "Organ and harpsichord builders of the 16th and 17th centuries",
+  steps: [0, 76.049, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 772.627, 889.735, 1006.843, 1082.892],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  use: "Keys near home are sweet. One fifth, between G sharp and E flat, howls and is called the wolf.",
+  phrases: [[1, 5, 8, 13]],
+  sure: "sources",
+  source: ["Wikipedia: Meantone temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/meantone" thing=tuning play=true

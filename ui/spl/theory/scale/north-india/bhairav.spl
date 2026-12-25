@@ -1,0 +1,27 @@
+# @title Bhairav
+# @about Bhairav: grave and slow, with a low second and a low sixth.
+
+let scale = {
+  name: "Bhairav",
+  native: "भैरव",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 100, 400, 500, 700, 800, 1100],
+  names: ["Sa", "re", "Ga", "Ma", "Pa", "dha", "Ni"],
+  up: [1, 2, 3, 4, 5, 6, 7],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  king: 6,
+  second: 2,
+  rests: [1, 2, 6],
+  phrases: [[3, 4, 6, 6, 5], [3, 4, 2, 2, 1]],
+  time: "Early morning",
+  use: "re and dha are held and swung slowly from above. They are the two notes that say its name.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side.",
+  sure: "sources",
+  source: ["Wikipedia: Bhairav (raga)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/bhairav" thing=scale play=true

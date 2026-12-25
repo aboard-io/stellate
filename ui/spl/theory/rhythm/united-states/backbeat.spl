@@ -1,0 +1,23 @@
+# @title Backbeat
+# @about Kick on one and three, snare on two and four.
+use "world"
+
+let rhythm = {
+  name: "Backbeat",
+  kind: "cycle",
+  place: "United States",
+  region: "North America",
+  who: "Rock, soul, funk and pop drummers",
+  pulses: 8,
+  groups: [2, 2, 2, 2],
+  step: 2,
+  tempo: 224,
+  lines: {HAT: "xxxxxxxx", SNARE: "..x...x.", KICK: "x...x..."},
+  kit: drum_kit(),
+  use: "The loud hits are on the beats that are weak on paper. That is what makes people clap.",
+  sure: "sources",
+  source: ["Wikipedia: Beat (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/united-states/backbeat" thing=rhythm play=true

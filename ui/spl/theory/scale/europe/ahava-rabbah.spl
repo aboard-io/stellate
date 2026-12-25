@@ -1,0 +1,23 @@
+# @title Ahava rabbah
+# @about Ahava rabbah: a prayer mode with a wide step between its second and third notes.
+
+let scale = {
+  name: "Ahava rabbah",
+  native: "אהבה רבה",
+  said: "also Freygish",
+  kind: "mode",
+  place: "Jewish communities of Eastern Europe",
+  region: "Europe",
+  who: "Cantors, and klezmer players",
+  steps: [0, 100, 400, 500, 700, 800, 1000],
+  names: ["D", "E flat", "F sharp", "G", "A", "B flat", "C"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4], [4, 3, 2, 1]],
+  use: "It takes its name from a prayer. The row is that of maqam Hijaz; the phrases are its own.",
+  sure: "sources",
+  source: ["Wikipedia: Phrygian dominant scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/ahava-rabbah" thing=scale play=true

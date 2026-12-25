@@ -176,7 +176,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (issue) fail('line '+issue.line+' — '+issue.error);
   for (const lib of parsed.uses) imports.push({ lib, fail });
   // The genre and preset builders own their display order and compiled data.
-  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores' || kind === 'faces') continue; // (faces: what an instrument of the engine's says of itself, tools/make_micro_ports.mjs reads them; repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
+  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores' || kind === 'faces' || kind === 'theory') continue; // (theory: tools/spl_world.mjs checks and gathers it; faces: what an instrument of the engine's says of itself, tools/make_micro_ports.mjs reads them; repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
   // Alternate graph implementations live beside the direct mangle formulas.
   if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
   if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/CONTRIBUTING.md'); continue; }
@@ -521,7 +521,9 @@ const racksText=JSON.stringify({
 },null,1)+'\n';
 // (SYS > MODULES lists the same racks, and the tutorials, from ui/library-index.json; its other lists have their own tools)
 const libraryFile=join(ui,'library-index.json'), library=read(libraryFile);
-const libraryText=JSON.stringify(Object.assign(JSON.parse(library),{racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about})),tutorials}));
+// (and the lessons in folders, ui/spl/studios/theory-SUBJECT: the studios that stand by themselves are listed there by hand)
+const shelf=JSON.parse(library), inFolders=files.studios.filter(id=>/^studios\/theory-/.test(paths['studios/'+id]||'')).map(id=>({id,path:'spl/'+paths['studios/'+id]+'.spl',name:(metadata['studios/'+id]||{}).title||id,kind:'studio',about:(metadata['studios/'+id]||{}).about||''}));
+const libraryText=JSON.stringify(Object.assign(shelf,{studios:shelf.studios.filter(x=>!/^spl\/studios\/theory-/.test(x.path)).concat(inFolders),racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about})),tutorials}));
 if (process.argv.includes('--check')) {
   if (libraryText!==library.trimEnd()) { console.error('The racks or tutorials in the module list are stale. Run npm run spl:index and include ui/library-index.json.'); process.exit(1); }
   if (racksText!==read(racksFile)) { console.error('The rack page\'s list is stale. Run npm run spl:index and include ui/spl/racks.json.'); process.exit(1); }

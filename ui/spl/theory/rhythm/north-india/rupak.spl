@@ -1,0 +1,27 @@
+# @title Rupak
+# @about Rupak: a cycle of 7 beats, 3 + 2 + 2.
+use "world"
+
+let rhythm = {
+  name: "Rupak",
+  native: "रूपक",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players",
+  pulses: 7,
+  groups: [3, 2, 2],
+  step: 4,
+  tempo: 120,
+  hands: ["wave", "clap", "clap"],
+  strokes: "tin tin na | dhin na | dhin na",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "The first beat is a wave and not a clap, which is rare: the cycle opens on its light side.",
+  varies: "Schools and players change the strokes. This is one usual form of the theka.",
+  sure: "sources",
+  source: ["Wikipedia: Rupak tala"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/rupak" thing=rhythm play=true

@@ -1,0 +1,19 @@
+# @title Two metres at once
+# @icon laneLoop
+# @order 11
+# @about A line of three and a line of four that start together and drift
+use "room"
+use "beat"
+
+let room = {
+  title: "Two metres at once", surface: "rhythm",
+  lesson: [
+    with_only(begins(tapping("A line of three", "Three pulses, then again. Tap its loud first note.", [1, 4, 7, 10, 13, 16, 19, 22], 8, "One, two, three, round and round."), "rhythm/everywhere/three-with-four"), ["RIGHT"]),
+    with_only(tapping("A line of four", "The same pulse in fours. Tap its loud first note.", [1, 5, 9, 13, 17, 21], 6, "The pulse has not changed speed. Only the length of the line has."), ["LEFT"]),
+    with_only(tapping("Both", "Both play. Tap where the two loud notes fall together.", [1, 13], 4, "Three fours are twelve, and four threes are twelve. After twelve pulses they meet again."), []),
+    tapping("Hold the four", "Keep the four while the three drifts across it.", [1, 5, 9, 13, 17, 21], 9, "The three starts in a new place each time you come round."),
+    begins(tapping("Not the same as this", "Here is three against two. Tap the two.", "LEFT", 6, "There the round is one length and the pulses differ. Here the pulse was one and the rounds differed. The first is a polyrhythm, the second a polymetre."), "rhythm/everywhere/three-against-two"),
+    begins(making("Change one line", "Go back to the two lines. Change two hits.", ["RIGHT", "LEFT"], 2, "A small change repeats at once, because the line is short."), "rhythm/everywhere/three-with-four"),
+    keeping("Add it to your song.", "In the drum editor each row can have a length of its own. That is all it takes.")
+  ]
+}

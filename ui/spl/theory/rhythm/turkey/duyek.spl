@@ -1,0 +1,25 @@
+# @title Düyek
+# @about Düyek: an usul of 8 beats.
+use "world"
+
+let rhythm = {
+  name: "Düyek",
+  kind: "usul",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Learners who strike the knees in lessons, and players of the bendir, kudüm and darbuka",
+  pulses: 8,
+  groups: [4, 4],
+  step: 2,
+  tempo: 210,
+  strokes: "düm tek - tek | düm - tek -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Eight beats. The second stroke comes early and the third falls after the middle, so the line leans forward. The Arab maqsum has the same skeleton.",
+  varies: "This is the plain form. Players fill it with smaller strokes, called velvele.",
+  sure: "own",
+  source: ["Wikipedia: Usul", "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/turkey/duyek" thing=rhythm play=true

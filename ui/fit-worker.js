@@ -73,7 +73,7 @@ function answers(fit) {
 if (typeof module !== 'undefined') { require('./fit-notes.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
 w.importScripts('s88fit.js?1', 'fit-notes.js?2');
-const ready = w.S88Fit({ locateFile: () => 's88fit.wasm?1' }).then(answers);
+const ready = w.S88Fit({ locateFile: () => 's88fit.wasm?2' }).then(answers);
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {
   try {
     const value = (await ready)[ask](rest);

@@ -1,0 +1,27 @@
+# @title Ektal
+# @about Ektal: a cycle of 12 beats, 2 + 2 + 2 + 2 + 2 + 2.
+use "world"
+
+let rhythm = {
+  name: "Ektal",
+  native: "एकताल",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players",
+  pulses: 12,
+  groups: [2, 2, 2, 2, 2, 2],
+  step: 4,
+  tempo: 120,
+  hands: ["sam", "wave", "clap", "wave", "clap", "clap"],
+  strokes: "dhin dhin | dha.ge ti.ra.ki.ta | tu na | kat tin | dha.ge ti.ra.ki.ta | dhin na",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "Twelve beats. In slow khayal each may last several seconds, and the drummer fills the space between.",
+  varies: "Schools and players change the strokes. This is one usual form of the theka.",
+  sure: "sources",
+  source: ["Wikipedia: Ektal"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/ektal" thing=rhythm play=true

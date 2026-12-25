@@ -743,6 +743,9 @@ interface S88AppApi {
   progOfScene(s: Song, sc: Scene | null | undefined): Prog;
   /** which tuning choice is on: 0 none, a built-in's, or after them an imported one */
   tuningAt(t: Tuning | null | undefined): number;
+  // theory.js: the theory shelf in the song
+  worldReady(): Promise<WorldThing[]>; worldKit(r: WorldThing): any[]; worldPattern(r: WorldThing): Pattern; worldNow(): ReturnType<S88WorldApi['now']>; worldSound(x: WorldThing): string; worldSong(x: WorldThing): Promise<Song>; worldExampleOps(s: Song, x: WorldThing): { ops: Op[]; t: number } | null;
+  worldRhythmOps(s: Song, r: WorldThing, keepTempo?: boolean, made?: Note[]): { ops: Op[]; t: number } | null; worldScaleOps(s: Song, x: WorldThing, tuningOnly?: boolean): Op[];
   tuningOpts(t: Tuning | null | undefined, first?: TuningOpt | null): TuningOpt[];
   // (common.js)
   /** the pages' old names (and hash routes) */

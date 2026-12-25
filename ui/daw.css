@@ -327,3 +327,4 @@ body.pl { background: var(--pl-ground) }
   .sung-set .pl-sl u { top: 11px; width: 22px; height: 22px }
 }
 .g-two { display: flex; flex-direction: column; gap: 8px; height: 100% } .g-two > .g-add { flex: 1; min-height: 52px }
+.pl .nekey.rest { box-shadow: inset 4px 0 0 #3566bf }

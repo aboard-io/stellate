@@ -1,0 +1,19 @@
+# @title West African bell
+# @icon drumBell
+# @order 4
+# @about Seven strokes on an iron bell that hold a drum ensemble together, among the Ewe and their neighbours
+use "room"
+use "beat"
+
+let room = {
+  title: "West African bell", surface: "rhythm",
+  lesson: [
+    with_only(begins(tapping("The bell alone", "Tap with the bell: seven strokes in a round of twelve.", "BELL", 14, "Long, long, short, long, long, long, short. Some call it the standard pattern, and it is the same shape as a major scale."), "rhythm/west-africa/standard-bell"), ["BELL"]),
+    with_only(tapping("Where dancers step", "The drum marks four beats. Tap them against the bell.", "BEAT", 12, "Dancers feel these four. The bell does not count them for you."), []),
+    tapping("The same bell in threes", "Tap on 1, 5 and 9: three slow beats in the same round.", [1, 5, 9], 9, "Four beats and three beats fit the same bell. In Ewe music both can be felt at once."),
+    turning("Another way in", "Press One later twice, so the round starts at the bell's second stroke.", 2, "The strokes have not changed, only where you begin. Different dances enter the same bell at different places."),
+    begins(changing("Five strokes", "Choose the five-stroke bell. Listen for what was left out.", ["rhythm/west-africa/standard-bell", "rhythm/west-africa/five-stroke-bell"], "rhythm/west-africa/five-stroke-bell", "Five of the seven strokes are left. Rumba in Cuba has close relatives of this line."), "rhythm/west-africa/standard-bell"),
+    making("A drum that talks to it", "Change four hits of the drum.", ["BEAT"], 4, "The bell stays as it is. In an ensemble the lead drum has all the freedom, and the bell has none."),
+    keeping("Add it to your song.", "A timeline: a short line that never changes, and that everyone else is measured by.")
+  ]
+}

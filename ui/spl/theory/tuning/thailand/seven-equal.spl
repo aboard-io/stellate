@@ -1,0 +1,20 @@
+# @title Seven equal
+# @about Seven equal: seven nearly even steps, each narrower than a whole tone.
+
+let tuning = {
+  name: "Seven equal",
+  kind: "tuning",
+  place: "Thailand",
+  region: "Southeast Asia",
+  who: "Tuners of the ranat, the wooden xylophone",
+  steps: [0, 171.429, 342.857, 514.286, 685.714, 857.143, 1028.571],
+  names: ["1", "2", "3", "4", "5", "6", "7"],
+  use: "No step is a half step, so a tune can begin on any bar and keep its shape.",
+  varies: "Real instruments come near to even steps and are not exact.",
+  phrases: [[1, 2, 3, 5, 6, 8]],
+  sure: "own",
+  source: ["From general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/thailand/seven-equal" thing=tuning play=true

@@ -725,6 +725,25 @@ interface S88RhythmApi {
 }
 declare var S88Rhythm: S88RhythmApi;
 
+// ======================================================================= world.js: window.S88World, the theory shelf
+/** a rhythm, a scale or a tuning of ui/spl/theory (docs/THEORY-PLAN.md has every field) */
+interface WorldThing {
+  id: string; name: string; native?: string; said?: string; kind: string; place: string; region: string; who: string; use: string; varies?: string; sure: string; source: string[];
+  pulses?: number; groups?: number[]; step?: number; triple?: boolean; ends?: boolean; tempo?: number; hands?: string[]; counts?: string[]; strokes?: string; hits?: Record<string, string[]>; lines?: Record<string, string>; late?: Record<string, number[]>; kit?: { name: string; from: string; level: number; by?: number }[];
+  steps?: number[]; period?: number; names?: string[]; up?: number[]; down?: number[]; king?: number; second?: number; rests?: number[]; parts?: any[]; /** an example: its tempo, and what happens where */ bpm?: number; marks?: { at: number; len: number; says: string }[]; phrases?: number[][]; time?: string; ratios?: string[];
+}
+interface WorldHit { s: number; n: number; v: number; o: number; word?: string }
+interface S88WorldApi {
+  put(list: WorldThing[]): void; get(id?: string): WorldThing | null; all(kind?: string): WorldThing[]; find(kind: string, text: string): WorldThing[]; sort(x: Partial<WorldThing>): 'rhythm' | 'scale' | 'tuning' | 'example'; EXAMPLES: string[]; subject(x: Partial<WorldThing>): string; voice(text?: string): { notes: { s: number; n: number; l: number; v: number }[]; len: number; bad: string }; score(x: WorldThing): { parts: { name: string; sound: string; notes: { s: number; n: number; l: number; v: number }[]; len: number; bad: string }[]; len: number; marks: { at: number; len: number; says: string }[] };
+  pulsesOf(text?: string): string[][]; steps(r: WorldThing): number; rows(r: WorldThing): string[]; hits(r: WorldThing): WorldHit[]; lengths(r: WorldThing): number[] | null; line(r: WorldThing, row: string): number[];
+  marks(r: WorldThing): { step: number; pulse: number; len: number; sign: string }[]; meter(r: WorldThing): any; bpm(r: WorldThing): number;
+  keys(x: WorldThing): number[]; fits(x: WorldThing): boolean; tuning(x: WorldThing): any; nearest(x: WorldThing, scales: Record<string, number[]>): string; degree(x: WorldThing, d: number): number; degreeOf(x: WorldThing, semis: number): number;
+  say(x: WorldThing, semis: number): { degree: number; in: boolean; up: boolean; down: boolean; rest: boolean; king: boolean; name: string; off: number };
+  phrase(x: WorldThing, root?: number): { s: number; n: number; l: number; v: number }[];
+  now(song: any): { rhythm: WorldThing | null; scale: WorldThing | null; tuning: WorldThing | null }; why(song: any): { id: string; a: Record<string, any>; thing?: string }[]; trackOf(song: any): number; trackName(r: WorldThing): string;
+}
+declare var S88World: S88WorldApi;
+
 // ======================================================================= micro.js: window.S88Micro, the DSP-88's microcode (section 49)
 /** a node of DESIGN's graph */
 interface MicroNode { slider?: [string,number,number]; id: string; type: string; x?: number; y?: number; p?: Record<string, number>; /** a FORMULA's (EXPR) formula */ f?: string; /** (49.6) a CONV's impulse: a sample's name */ ir?: string; /** a BLOCK's: the design inside it */ block?: { name: string; graph: MicroGraph } }

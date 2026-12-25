@@ -1,0 +1,23 @@
+# @title Three with four
+# @about A bar of three and a bar of four at the same beat: their starts meet every twelve beats.
+use "world"
+
+let rhythm = {
+  name: "Three with four",
+  kind: "polymetre",
+  place: "Many places",
+  region: "Everywhere",
+  who: "Bands, minimalists and machines whose patterns have different lengths",
+  pulses: 24,
+  groups: [8, 8, 8],
+  step: 2,
+  tempo: 240,
+  lines: {RIGHT: "X.o.o.", LEFT: "X.o.o.o."},
+  kit: two_hands(),
+  use: "Unlike three against two, the beat is shared and only the bars differ. The two lines drift apart and come home.",
+  sure: "sources",
+  source: ["Wikipedia: Metre (music)", "Wikipedia: Polyrhythm"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/everywhere/three-with-four" thing=rhythm play=true

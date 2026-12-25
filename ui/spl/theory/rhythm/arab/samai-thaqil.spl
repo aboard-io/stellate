@@ -1,0 +1,27 @@
+# @title Sama'i thaqil
+# @about Sama'i thaqil: an iqa' of 10.
+use "world"
+
+let rhythm = {
+  name: "Sama'i thaqil",
+  native: "سماعي ثقيل",
+  kind: "iqa'",
+  place: "Egypt, the Levant and beyond",
+  region: "West Asia",
+  who: "Players of the darbuka and the riqq",
+  pulses: 10,
+  groups: [3, 2, 2, 3],
+  step: 2,
+  tempo: 200,
+  strokes: "dum - - | tak - | dum dum | tak - -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Ten beats in uneven pieces. The instrumental form sama'i is built on it, and changes to a quick six or three in its last part.",
+  varies: "This is the skeleton. The drummer fills between the strokes and never plays it bare for long.",
+  sure: "own",
+  source: ["Wikipedia: Rhythm in Arabic music",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/arab/samai-thaqil" thing=rhythm play=true

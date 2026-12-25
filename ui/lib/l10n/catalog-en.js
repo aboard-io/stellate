@@ -2744,22 +2744,55 @@ lesson-text-write-your-own-line-in-any = Write your own line in any rhythm. Come
 lesson-text-write-your-own-piece = Write your own piece
 lesson-text-you-wrote-a-two-voice-piece = You wrote a two-voice piece by the rules students have kept for 300 years.
 lesson-text-your-own = Your own
+lesson-room-all-lessons = All lessons
 lesson-room-back = Back
 lesson-room-edit-spl = Edit SPL
+lesson-room-finish = Finish
 lesson-room-finished = That is { $name }
 lesson-room-getting-the-instruments-ready = Getting the instruments ready
 lesson-room-keep-as-my-song = Keep as my song
 lesson-room-keep-playing-or-start-again-from = Keep playing, or start again from the first step.
+lesson-room-next = Next
 lesson-room-replace-the-open-song-with-the = Replace the open song with the music made here. Undo brings yours back
 lesson-room-show-me = Show me
 lesson-room-skip = Skip
+lesson-room-start-again = Start again
 lesson-room-step = Step { $index }: { $goal }
 lesson-room-step-of = { $step } of { $steps }
 lesson-room-steps = Steps
+lesson-room-the-next-lesson = Next: { $name }
 lesson-room-the-lesson-s-script = The lesson's script
 lesson-room-the-samples-are-still-loading = The samples are still loading
 lesson-room-watch-and-listen = Watch and listen.
 lesson-room-watch-and-listen-while-this-step = Watch and listen while this step is done once
+lesson-beat-add = Add to my song
+lesson-beat-added = It is in your song.
+lesson-beat-behind = { $drum } behind the beat
+lesson-beat-early = { $ms } ms early
+lesson-beat-hear = Heard
+lesson-beat-key = { $key } key
+lesson-beat-late = { $ms } ms late
+lesson-beat-left = Left hand: { $what }
+lesson-beat-ms = { $ms } ms
+lesson-beat-on-time = On time
+lesson-beat-one-later = One later
+lesson-beat-one-sooner = One sooner
+lesson-beat-right = Right hand: { $what }
+lesson-beat-ring = { $name }, { $n } pulses
+lesson-beat-rhythms = Rhythms
+lesson-beat-spot = { $drum }, pulse { $n }
+lesson-beat-straight = even
+lesson-beat-swing = Swing
+lesson-beat-tap-again = Tap { $what }
+lesson-beat-tempo = Tempo
+lesson-beat-what-beats = the beat
+lesson-beat-what-claps = the claps
+lesson-beat-what-left = the left hand
+lesson-beat-what-list = pulses { $list }
+lesson-beat-what-one = the one
+lesson-beat-what-parts = the start of each part
+lesson-beat-what-right = the right hand
+lesson-beat-yours = Press a place on the ring to put a hit there or take it out.
 lesson-views-add-a-section = Add a section
 lesson-views-empty = Empty
 lesson-views-nothing-yet-add-a-section-below = Nothing yet. Add a section below.
@@ -3811,6 +3844,7 @@ folder-experiments = Experiments
 folder-modelled-instruments = Modelled instruments
 folder-modulation = Modulation
 folder-movement = Movement
+folder-music-theory-lessons = Music theory lessons
 folder-neural-cubes = Neural cubes
 folder-neural-parts = Neural parts
 folder-notes = Notes
@@ -7739,6 +7773,118 @@ ref-to = To (s)
 ref-apply = Set loop
 ref-record = { $name } · { $time } s
 ref-looped = { $name } · { $time } s · Loop on
+theory-title = Music of the world
+theory-map = Lessons
+theory-rhythms = Rhythms
+theory-scales = Scales
+theory-tunings = Tunings
+theory-examples = Examples
+theory-example-said = { $name }, drawn as notes. Its parts: { $parts }
+theory-this-song = This song
+theory-more-rhythms = More rhythms…
+theory-more-scales = More scales…
+theory-all-rhythms = All rhythms
+theory-all-scales = All scales
+theory-all-tunings = All tunings
+theory-lessons-of = Lessons on { $name }
+theory-done-of = { $done } of { $count } done
+theory-find = Find by name or place
+theory-none = Nothing has that name.
+theory-hear = Hear
+theory-stop = Stop
+theory-use = Use in the song
+theory-again = Put in again
+theory-in-the-song = { $name } is in the song
+theory-it-varies = Musicians differ
+theory-where-from = Where this comes from
+theory-ring-said = { $name }: a cycle of { $count } beats, { $groups }
+theory-beats-round = { $count ->
+    [one] { $count } beat
+   *[other] { $count } beats
+  }
+theory-sign-start = The first beat
+theory-sign-end = Where the cycle closes
+theory-sign-clap = Clap
+theory-sign-wave = Wave
+theory-sign-part = A part starts
+theory-sign-part-end = A part ends
+theory-others = Others
+theory-note-said = { $rest ->
+    [yes] { $name }, { $cents } cents, a note to rest on
+   *[other] { $name }, { $cents } cents
+  }
+theory-notes-of = The notes of { $name }
+theory-going-up = Going up
+theory-coming-down = Coming down
+theory-cents = Cents
+theory-ratio = Ratio
+theory-each-step = { $count } steps of { $cents } cents each.
+theory-time = Time of day:
+theory-parts = Built from:
+theory-rests-said = The dark note is the strongest. The next darkest are places to rest.
+theory-step-a-key = On the keyboard, each key is one step.
+theory-show = Show { $name }
+theory-why-title = What this song is made of
+theory-why-none = Nothing here yet. Write some notes or a beat, then look again.
+theory-why-counted = This lists only what can be counted in the notes. Whether it works is for your ears.
+theory-why-cycle = It goes round in { $name }: { $n } beats, felt as { $groups }.
+theory-why-line = { $part } plays the line of { $name }.
+theory-why-backbeat = { $part } hits two and four. Those are the beats people clap on.
+theory-why-cross = { $part } has { $a } against { $b }: two even counts that meet only at the start.
+theory-why-late = { $part } has { $n ->
+    [one] one hit
+   *[other] { $n } hits
+  } moved off the grid. That is where some of the feel comes from.
+theory-why-inside = Every note is in { $name }: { $part }.
+theory-why-outside = { $part } spends { $share }% of its time on notes outside { $name }. They will stand out.
+theory-why-rests = Long notes stand where this scale rests: { $part }.
+theory-why-five = { $part } uses five notes with no half steps, so no two of them clash.
+theory-why-tuning = It is tuned to { $name }, so some notes fall between the piano’s keys.
+theory-why-swing = Every second step comes late. The long step is { $ratio } times the short one.
+notes-scale-key = { $name }, on { $note }{ $way ->
+    [up] , going up only
+    [down] , coming down only
+   *[no] { "" }
+  }{ $rest ->
+    [yes] . A note to rest on
+   *[no] { "" }
+  }
+notes-guide = Guide
+notes-guide-about = Show where a clave or a bell falls, to write against. It makes no sound
+notes-guide-none = None
+notes-pattern-rounds = { $count ->
+    [one] One round
+   *[other] { $count } rounds
+  }
+theory-l-ear = Ear training
+theory-l-fifths = The circle of fifths
+theory-l-chords = Chords
+theory-l-form = Song form
+theory-l-drums = Drums
+theory-l-bass = Bass lines
+theory-l-harmony = Four voices
+theory-l-counterpoint = Two voices
+theory-l-score = The score
+theory-s-sound = Sound and hearing
+theory-s-sound-about = What a note is, and what the ear does with it
+theory-s-rhythm = Rhythm
+theory-s-rhythm-about = Beats, cycles, and what falls between
+theory-s-pitch = Pitch and tuning
+theory-s-pitch-about = Which notes there are, and where they stand
+theory-s-melody = Melody
+theory-s-melody-about = How a line moves, turns and rests
+theory-s-harmony = Harmony and voices
+theory-s-harmony-about = More than one note at a time
+theory-s-form = Form
+theory-s-form-about = What comes back, and what does not
+theory-s-colour = Sound colour
+theory-s-colour-about = Which instruments, and how they blend
+theory-s-words = Words and singing
+theory-s-words-about = Speech, verse and the voice
+theory-s-writing = Writing music down
+theory-s-writing-about = Staffs, letters, numbers and drawings
+theory-s-chance = Rules and chance
+theory-s-chance-about = Music that makes some choices itself
 `,
 `tree-1-16-dot = 1/16 dot
 tree-1-16-t = 1/16 t
@@ -10450,6 +10596,7 @@ tree-the-wavetable-set = The wavetable set
 tree-the-whole-eq = The whole EQ
 tree-theme = Theme
 tree-then = Then
+tree-theory = Theory
 tree-there-and-back = There and back
 tree-they-sing = They sing
 tree-thing = Thing
