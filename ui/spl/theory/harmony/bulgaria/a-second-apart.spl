@@ -11,7 +11,7 @@ let example = {
   bpm: 84,
   parts: [
     {name: "LEAD", sound: "Lead singer, sung", text: "a4@8 b4@8 | a4@4 b4@4 c5@8 | b4@8 a4@4 b4@4 | a4@16 | c5@8 b4@8 | a4@4 g4@4 a4@8 | b4@16 | a4@16"},
-    {name: "HELD", sound: "Aah soprano, synth", text: "a4@16 | a4@16 | a4@16 | a4@16 | a4@16 | g4@8 a4@8 | a4@16 | a4@16"},
+    {name: "DRONE", sound: "Aah soprano, synth", text: "a4@16 | a4@16 | a4@16 | a4@16 | a4@16 | g4@8 a4@8 | a4@16 | a4@16"},
   ],
   marks: [{at: 8, len: 8, says: "A second"}, {at: 96, len: 16, says: "The second, held"}, {at: 112, len: 16, says: "One note"}],
   use: "The voices stand so close that they shake against each other. That is the sound the singers are after: they compare it to a bell.",
