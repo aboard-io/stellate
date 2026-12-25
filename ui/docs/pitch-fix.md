@@ -24,13 +24,13 @@ To tune a voice:
 
 To sing through Pitch fix and hear yourself:
 
-1. Open Pitch fix, click **Preset**, and choose **Live singing, least late**.
-2. Under **Live**, choose where your voice lies.
+1. Open Pitch fix, click **Preset**, and choose **Sing with less delay**.
+2. Under **Singing now**, choose where your voice lies.
    You hear the tuned voice, late by the time in the table.
 
 Table: How late the voice is
 
-| Live | Lowest note it hears | Late by |
+| Singing now | Lowest note it hears | Late by |
 | --- | --- | --- |
 | Off | 50 Hz | 55 ms |
 | High voice | 160 Hz | 6.4 ms |
@@ -63,7 +63,7 @@ Table: Settings of Pitch fix
 | **Scale** | Chooses the notes the voice may have. |
 | **Speed** | Sets how long the voice takes to reach the note. At 0 ms it jumps. |
 | **Ease** | Leaves the vibrato of a held note as it was sung. |
-| **Live** | Makes the voice less late, for singing now. |
+| **Singing now** | Makes the voice less late, for singing now. |
 | **Follow** | Uses the notes of another track, and not the scale. |
 | **Formant** | Makes the voice sound smaller or larger without changing its notes. |
 
@@ -73,7 +73,7 @@ Table: Presets of Pitch fix
 | --- | --- |
 | Gently in tune | A singer who should still sound like one. |
 | Hard and robotic | A voice that jumps from note to note. |
-| Live singing, least late | Singing through it. |
+| Sing with less delay | Singing through it. |
 | Bass | A bass guitar, or a low voice down to 50 Hz. |
 
 ## Related topics

@@ -97,6 +97,7 @@ void InsertProc::provisionLib(int t) {
 InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); }
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
+    if (insertCanLate(s, song, sr)) bypassLine.make(2);
     if (s.type == INS_USER && s.drone) {
         drone::Unit* k_ = droneU.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new drone::Unit();
         k_->provision(*s.drone, sr); droneU.store(k_, std::memory_order_release); return;
@@ -233,6 +234,47 @@ bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
     if (s.type != INS_USER || s.prog < 0 || s.prog >= int(song.micro.size())) return false;
     const mc::Prog& p = song.micro[size_t(s.prog)];
     return p.ok && (p.late.k >= 0 || p.late.lo > 0 || p.late.samples > 0); // (a knob turned from none later: the lines there already)
+}
+
+// Monitor dry minus the final, mixed output. Never pass monitor state to a program or snapshot.
+// One shared scratch block. Only late slots need a history, made on the control thread.
+void InsertProc::routed(float* scratch, int delay, const InsertSlot& s, float* L, float* R, int n,
+                        const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key, TapGrSink* sink) {
+    if (!delay && !difference && listening == 0 && bypass == 0 && s.on) {
+        process(s, L, R, n, clk, seed, ctx, key, sink);
+        return;
+    }
+    float *dl = scratch, *dr = scratch + n;
+    std::copy_n(L, n, dl);
+    std::copy_n(R, n, dr);
+    if (auto* line = bypassLine.get()) line->hold(dl, dr, n, delay);
+    if (s.on) {
+        process(s, L, R, n, clk, seed, ctx, key, sink);
+        // A sleeping USER program at zero Mix still owes its delay to the rest of the mix.
+        if (delay && s.type == INS_USER && s.mix <= 0 && wet == 0) {
+            std::copy_n(dl, n, L);
+            std::copy_n(dr, n, R);
+        }
+    }
+    else if (bypass < 1 || s.type == INS_PITCHFIX) {
+        // Pitch fix keeps tracking even in bypass. Its analysis needs continuous history.
+        InsertSlot active = s;
+        active.on = 1;
+        process(active, L, R, n, clk, seed, ctx, key, sink);
+    }
+    else prime = delay; // wait for a sleeping insert to refill its delay before fading it back in
+    const float step = float(1 / (0.005 * sr));
+    for (int i = 0; i < n; ++i) {
+        if (s.on && prime > 0) --prime;
+        else bypass += std::clamp((s.on ? 0.f : 1.f) - bypass, -step, step);
+        listening += std::clamp((difference && s.on ? 1.f : 0.f) - listening, -step, step);
+        auto out = [&](float dry, float mix) {
+            const float heard = listening == 1 ? dry - mix : mix + listening * (dry - 2 * mix);
+            return bypass == 1 ? dry : heard + bypass * (dry - heard);
+        };
+        L[i] = out(dl[i], L[i]);
+        R[i] = out(dr[i], R[i]);
+    }
 }
 
 void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key, TapGrSink* tapSink) {
@@ -484,7 +526,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     case INS_COMPRESSOR: {
         // Feed-forward, stereo-linked. The detector: half a peak follower (instant up, down over the release) and half a
         // 5 ms mean square, in dB; the gain computer (dyn::compGainDb: a 6 dB soft knee); the reduction smoothed with
-        // the attack going down and the release coming back; auto makeup (what it takes off a -18 dBFS level); the
+        // the attack going down and the release coming back; auto makeup (what it takes off a -12.6 dBFS level); the
         // slot's MIX is the dry/wet: parallel ("New York") compression. Parameters glide across the block when they
         // move: the curve every sample, the times every 16.
         float thr = dyn::thresholdDb(p[0]), rat = dyn::ratio(p[1]);
@@ -860,14 +902,13 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
             const float a = std::isfinite(yl[j]) ? clampf(yl[j], -4, 4) : 0.f, b = std::isfinite(yr[j]) ? clampf(yr[j], -4, 4) : 0.f;
             wet += (target - wet) * wk;
             if (std::fabs(target - wet) < 1e-4f) wet = target;
-            thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
             if (tapSink && i0 + j < tapSink->grCount && wet < 0.9999f) {
                 auto& db = tapSink->gr[size_t(i0 + j)].db;
                 for (int ch = 0; ch < 3; ++ch) db[ch] = TapGrSink::mixedDb(s88m::exp2(db[ch] * 0.166096405f), wet);
             }
             const float dl = dryLine ? dryL[j] : xl[j], dr = dryLine ? dryR[j] : xr[j];
-            xl[j] += (dl - xl[j]) * thru + (a - dl) * wet;
-            xr[j] += (dr - xr[j]) * thru + (b - dr) * wet;
+            xl[j] = dl + (a - dl) * wet;
+            xr[j] = dr + (b - dr) * wet;
         }
     }
     for (int q = 0; q < mc::NKNOB; ++q) uLast[q] = s.p[q];

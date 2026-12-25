@@ -2292,7 +2292,8 @@ sung-high = { $cents ->
    *[other] { $note }, { $cents } cents high
     }
 sung-in-tune = { $note }, in tune
-sung-listen-again = Listen again
+sung-listen-again = Find notes again — replaces edits
+sung-selected-note = Selected note · { $note }
 sung-listening = Listening to { $name }
 sung-listening-short = Listening
 sung-loudness-help = Drag a note up or down to make it louder or softer
@@ -5306,7 +5307,7 @@ pitchfix-speed = SPEED
 pitchfix-amount = STRENGTH
 pitchfix-ease = EASE
 pitchfix-formant = FORMANT
-pitchfix-live = LIVE
+pitchfix-singing = SINGING NOW
 ## Tempo, recent playing and track takes
 tap-beats = Tap the beat or press F8
 tap-type = Type a tempo

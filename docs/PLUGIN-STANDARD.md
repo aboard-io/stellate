@@ -18,8 +18,8 @@ A classic machine is a built-in with a second view. It opens on the standard fac
 **Sound**
 
 1. Its starting settings suit its job, and every setting is useful from end to end.
-2. An effect that is off gives back what came in, bit for bit, as late as the effect is. Off and on cross over without a click.
-3. On, at its starting settings, music at a usual level comes out within 1 dB as loud, unless the job is to take sound away.
+2. An effect that is off gives back what came in, bit for bit, as late as the effect is. Off and on cross over without a click. When switched off during playback it keeps the same reported delay and delays the dry signal by that many samples until transport stops. Test a cold, disabled slot separately.
+3. On, at its starting settings, music at a usual level comes out within 1 dB as loud, unless the job is to take sound away. Check the same passages through the native and SPL versions with monitoring aids off. A listening trim cannot fix a quiet starting sound.
 4. No click when a setting moves or a sound is changed.
 5. Tails ring for as long as they say they do. After that it sleeps and costs nothing.
 6. It tells the mixer how late it is, and keeps to its price in the budget. If there is no room and it is passed over, the face says so.
@@ -80,7 +80,7 @@ The words for `family`, `main`, `group`, `live` and `preset` are added to the la
 
 It has two sizes, and a person's choice of size is remembered.
 
-**The strip** is for forty tracks at once: the name, on, the main setting, and one small honest meter of what it is doing. Pressing it opens the face.
+**The strip** is for forty tracks at once: the name, on, the main setting, and one small honest meter of what it is doing. Pressing it opens the face. If the meter is unavailable, name the source of the substitute picture. A still drawing never stands in for a meter without a label.
 
 **The face** has three parts, always in this order.
 
@@ -94,7 +94,13 @@ It has two sizes, and a person's choice of size is remembered.
     |  Main one      two   three   four                            |  the settings
     +--------------------------------------------------------------+
 
-**The head** is the same on all of them. The preset menu also holds *Compare*, which keeps two versions and flips between them at the same loudness. *Listen* plays only what the thing is doing: what a compressor takes away, or the sound that sets it off. Where that means nothing it is not there.
+**The head** belongs to the shared face. Every new effect gets the same preset menu, *Compare*, *Listen*, On and More. The face and the mixer supply the following behavior once. A program needs no audition parameter.
+
+- **Listen** plays the input, delayed to the output clock, minus the complete output after **Mix**. At 0% it is silent. Adding it back to the output reconstructs the delayed input, including at partial Mix and with makeup. Test this on both channels. An instrument without an input omits this button.
+- **Compare two versions** starts B as a copy of A. Each owns all its controls, Mix, On and the whole trigger choice, including the drum. Measure integrated loudness over identical audio, clock and seed. Align each output by its reported delay. Use [the reference meter and match rule](../ui/os/app/reference-math.js) to attenuate only the louder version. Show **Loudness matched** and both corrections in dB. Play both on one clock and crossfade when switching. An edit invalidates both the measurement and the audio. Silence, missing audio or an unavailable monitor must never claim a match.
+- Monitor state, trim and drafts stay out of the song, Undo, automation, recordings and exports. **Keep this one** writes just the chosen settings in one undoable edit. Discard, close and interruption release the monitor and leave the song alone.
+- Use **Mix** for the dry and processed balance. Call a trigger **Hears** or use its declared name, such as **Ducked by**, everywhere including Order. A shortcut promising a kick selects a kick pad. Say **No trigger signal** when its meter stays silent during playback. Show **Clipping** at overload, and say when a processor was bypassed for lack of budget.
+- Reserve **Live** for measured sound. A setting describes a task, such as **Singing now**. Include the technical term in the tip. A one-note editor says **Selected note** immediately and keeps **Tune this note** and **Restore this note** together. Finding notes again warns that it replaces edits.
 
 **The picture** is the largest thing on the face. There is one main picture that is changed by hand. A second, smaller one may stand beside it only when the first cannot answer "what is it doing to my sound now". The job is done on the picture wherever it can be.
 
@@ -129,9 +135,11 @@ Every axis is named and has its unit. Two things on one axis have one scale. Whe
 | **Test** | what it does to a known sound | the engine, run on a test sound ([PICTURES.md](PICTURES.md)) |
 | **Settings** | a drawing of the settings | the settings, by an exact rule that a test checks |
 
-A figure that is late or missing is shown as missing. Nothing is moved by chance or guessed from the loudness.
+Label each independent picture separately. A measured history can stand beside a **Settings** curve. Test that rule against the sound across the range, including knee, makeup, trigger mode and Mix. Give both axes units and marks.
 
-**What it costs to look.** The engine measures only for a face that is on the screen, at most 30 times a second, into memory made beforehand. A closed face costs nothing.
+Every continuous measurement used by **Live** must be fresh. Events such as hits can have gaps. Discard old traces on a route change. **Test** must belong to these settings, tempo, tuning and program. A previous result cannot fill a gap. Say **Live meter unavailable. Showing a test.** only when that test is displayed. Otherwise say what is missing.
+
+**What it costs to look.** The engine measures only for a face that is on the screen, at most 30 times a second, into memory made beforehand. Release all subscriptions on refusal, close, invisibility or leaving the viewport, even if the element stays in the page. With reduced motion, show a still picture and redraw on a change. A closed face costs nothing.
 
 ### Effects
 
@@ -208,7 +216,15 @@ A reviewer writes faults, not opinions: what was done, what happened, which line
 
 ## 8. What is first
 
-The standard is tried before it is asked of everything.
+The standard is tried before it is asked of everything. For each addition extend the declaration and measurement cases in [fx-face](../tests/fx-face.test.mjs) and the phone and keyboard jobs in [the face tests](../tests/browser/fx-face.mjs) and [the other faces](../tests/browser/fx-face-more.mjs). These are the first five cases.
+
+| Face | Distinguishing check |
+| --- | --- |
+| Pump | Choose a drum under Hears, silence it, then add Listen back at partial Mix with lookahead. |
+| Compressor | Check Ducked by, input level, reduction, attack and release. Verify the transfer curve independently of the measured history. |
+| Drive | Check the transfer and harmonics separately, then interrupt Compare. |
+| Pitch fix | Change Singing now between versions and check alignment. Live belongs only to the pitch trace. |
+| Walnut | Keep the two drawings distinct, audition the rack settings, then open the full panel. No input difference is available. |
 
 1. The shared parts: the face, the strip, the taps in the engine, the one list.
 2. **Pump**, all of it in SPL.

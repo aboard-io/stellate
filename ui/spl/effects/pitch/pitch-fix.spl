@@ -11,7 +11,7 @@ effect "PITCH FIX"
   knob AMOUNT = 85
   knob EASE = 30
   knob FORMANT = 50
-  knob LIVE = 0
+  knob SINGING = 0
   faceplate "Pitch fix"
   native "PITCH FIX"
   family pitch
@@ -22,7 +22,7 @@ effect "PITCH FIX"
   control AMOUNT "Strength" linear 0 100 "%" "How much of the way to the note it goes."
   control EASE "Ease" linear 0 100 "%" "Leave the vibrato of a held note as it was sung."
   control FORMANT "Formant" linear -12 12 "st" "Make the voice sound smaller or larger without changing its notes."
-  control LIVE "Live" linear 0 100 "" "For singing now. Choose where the voice is: a high voice waits the least."
+  control SINGING "Singing now" linear 0 100 "" "For singing now. Choose where the voice is: a high voice waits the least."
   main AMOUNT
   group "Another track" FOLLOW
   group "Voice" FORMANT
@@ -30,8 +30,8 @@ effect "PITCH FIX"
   handle SPEED across
   handle AMOUNT up
   live pitch
-  preset "Gently in tune" { SPEED: "160ms", AMOUNT: 70, EASE: 60, LIVE: 0 }
-  preset "Hard and robotic" { SPEED: "0ms", AMOUNT: 100, EASE: 0, LIVE: 0 }
-  preset "Live singing, least late" { SPEED: "40ms", AMOUNT: 85, EASE: 30, LIVE: 1 }
-  preset "Bass" { SPEED: "80ms", AMOUNT: 90, EASE: 20, LIVE: 0 }
+  preset "Gently in tune" { SPEED: "160ms", AMOUNT: 70, EASE: 60, SINGING: 0 }
+  preset "Hard and robotic" { SPEED: "0ms", AMOUNT: 100, EASE: 0, SINGING: 0 }
+  preset "Sing with less delay" { SPEED: "40ms", AMOUNT: 85, EASE: 30, SINGING: 1 }
+  preset "Bass" { SPEED: "80ms", AMOUNT: 90, EASE: 20, SINGING: 0 }
 end

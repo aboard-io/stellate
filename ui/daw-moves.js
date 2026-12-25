@@ -95,6 +95,6 @@ function grown(root) {
     const c = sized(cv, w, ht); r.regions(c, ny, nh); c.globalAlpha = 0.5 * e; c.fillStyle = '#fff'; S().sections.forEach((q, k) => { const x = r.x + g.secStart(k) * r.U; if (k && x > 0 && x < w) c.fillRect(x - 1, y1, 2, ht); }); c.globalAlpha = 1; }
   return { el, get HEAD() { return headW(); }, show, hide: () => { if (!el.hidden) { el.hidden = true; it = null; made = ''; body.replaceChildren(); } }, scroll: d => { body.scrollTop += d; } };
 }
-return { lanes, far, grown, row, addWave };
+return { lanes, far, grown, row, addWave, hands };
 };
 })();

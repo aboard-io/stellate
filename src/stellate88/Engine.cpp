@@ -162,6 +162,7 @@ void Engine::prepare(double rate, int block) {
     busT.assign(size_t(numTracks * maxBlock), 0.f);
     for (auto& d : busDc) d[0] = d[1] = 0;
     pdcSendBuf.assign(size_t(numGroups * numFx * 2 * maxBlock), 0.f); // ---- PDC (section 69)
+    insertDry.assign(size_t(2 * maxBlock), 0.f);
     pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f);
     {
         auto clear = [](PdcSlot& q) { if (PdcLine* l = q.get()) l->reset(); };

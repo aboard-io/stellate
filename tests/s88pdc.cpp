@@ -128,6 +128,18 @@ std::string level0(std::string s) { const size_t k = s.find(",\"level\":80"); if
 
 int main() {
     const std::string A = sineTrack("A", 45, ",\"phase\":1"), B = sineTrack("B", 45);
+    // Active bypass holds the delay and delivers exactly the delayed dry signal.
+    {
+        const auto track = sineTrack("A", 45, R"(,"phase":1,"inserts":[{"type":"PITCH FIX","on":1,"mix":100,"p":[0,0,0,20,85,30,50,0]}])");
+        int delay = 0;
+        const auto result = play(song({track, B}), 160, {}, true, [](Engine& e) { e.command({ Command::Play }); },
+            [&](Engine& e, int block) {
+                if (block == 20) delay = e.pdcDelay();
+                if (block == 40) e.command({Command::SetMix, MIX_TRK_INS_ON, 0, 0});
+                if (block == 140) check(delay > 0 && delay == e.pdcDelay(), "bypass keeps its reported latency");
+            });
+        check(db(rms(result.L, 100 * BLOCK)) < -100, "delayed dry cancels after bypass");
+    }
     // ---------------------------------------------------------------- nothing late: the plain pair cancels as it is
     {
         const Out o = render(song({ A, B }), 1.5, {});
@@ -201,6 +213,35 @@ int main() {
         for (size_t i = at - 10; i < at + 4 * PDC_FADE; ++i) worst = std::max(worst, std::fabs(o.t[1][i] - o.t[1][i - 1]));
         check(worst < still * 2 + 0.004f, "A's delay from " + std::to_string(N) + " to 300 while B plays: B's compensation crossfades (largest step " + std::to_string(worst) + ", the sine's own " + std::to_string(still) + ")");
         check(o.st.pdcTotal == 300, "and the PDC follows it (" + std::to_string(o.st.pdcTotal) + ")");
+    }
+    // The comparison dry path includes Pump's lookahead even at zero Mix.
+    for (const float mix : {0.f, 35.f, 100.f}) {
+        Song song;
+        song.micro.push_back(mc::fromJson(Json::parse(slurp(std::string(S88_UI_DIR) + "/micro/pump.json"))));
+        InsertSlot s;
+        s.type = INS_USER; s.prog = 0; s.mix = mix; s.on = 1;
+        s.p[0] = 70; s.p[1] = 74; s.p[2] = 40; s.p[5] = 50; s.p[7] = 10;
+        const int delay = insertLatency(s, song, SR);
+        InsertProc normal, monitor;
+        for (auto* ip : {&normal, &monitor}) { ip->prepare(SR); ip->provisionMicro(s, song); }
+        monitor.listen(true);
+        float dry[2*BLOCK], a[BLOCK], b[BLOCK], c[BLOCK], d[BLOCK], error = 0;
+        auto tone = [](int i) { return .3f * std::sin(.04f * float(i)); };
+        Clock clk;
+        clk.bpm = 120; clk.inc16 = 8 / SR; clk.running = true;
+        for (int k = 0; k < 120; ++k) {
+            clk.pos16 = k * BLOCK * clk.inc16;
+            for (int i = 0; i < BLOCK; ++i) { a[i] = c[i] = tone(k*BLOCK+i); b[i] = d[i] = -a[i]; }
+            normal.routed(dry, delay, s, a, b, BLOCK, clk, 1);
+            monitor.routed(dry, delay, s, c, d, BLOCK, clk, 1);
+            if (k < 30) continue;
+            for (int i = 0; i < BLOCK; ++i) {
+                float x = tone(k*BLOCK+i-delay);
+                error = std::max({error, std::abs(a[i]+c[i]-x), std::abs(b[i]+d[i]+x)});
+                if (mix == 0) error = std::max(error, std::abs(c[i]));
+            }
+        }
+        check(delay > 0 && error < 1e-6f, "Pump Listen + mixed = delayed input at Mix " + std::to_string(mix));
     }
     // ---------------------------------------------------------------- a USER knob stepped: a ramp, not a step
     {

@@ -1950,6 +1950,14 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"masterEq\":"; o += m.masterEq ? "true" : "false";
         o += ",\"dyn\":[";
         for (int t = 0; t < nt; ++t) { if (t) o += ','; num(std::round(m.dynGr[t] * 10) / 10); }
+        o += "],\"insertNow\":[";
+        for (int i = 0; i < s.insertNowCount; ++i) {
+            const auto& now = s.insertNow[i];
+            if (i) o += ',';
+            o += '['; num(now.track); o += ','; num(now.slot); o += ','; num(now.mix);
+            for (float v : now.p) { o += ','; num(std::round(v * 10) / 10); }
+            o += ']';
+        }
         o += "],\"userLevels\":[";
         bool firstLevel = true;
         for (int t = 0; t < nt; ++t) for (int k = 0; k < maxInserts; ++k) {

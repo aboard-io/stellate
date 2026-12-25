@@ -207,7 +207,7 @@ async function desktop() {
   await typeValues(p);
   const hist = await steps(p);
   // a press chooses a note, and it says how far out it is
-  let q = await show(p, 3); await p.mouse.click(q.x, q.y); assert.deepEqual(await chosen(p), [3]); await wait(p); assert.match(await word.textContent(), /^D4, 8 cents high$/); const said = await word.textContent(); await shot(p, 'chosen-1280');
+  let q = await show(p, 3); await p.mouse.click(q.x, q.y); assert.deepEqual(await chosen(p), [3]); await wait(p); assert.match(await word.textContent(), /^Selected note · D4, 8 cents high$/); const said = await word.textContent(); await shot(p, 'chosen-1280');
   // up a step of the scale: the note lands on the key, by one step of undo, and comes back
   await previewOnRelease(p, await show(p, 3));
   const up = await pitch(p, 3); assert(up > found[3].was + 1 && Number.isInteger(up), 'it went up to a key: ' + up); assert.equal(await steps(p), hist + 1, 'a drag is one step'); assert.match(await word.textContent(), /in tune\. Sung as /); await shot(p, 'moved-1280');
@@ -248,7 +248,7 @@ async function phone() {
   const original = await notes(p);
   const first = await show(p, 0);
   await send('touchStart', [first.x, first.y]);
-  assert.match(await word.textContent(), /^A3, 23 cents low$/);
+  assert.match(await word.textContent(), /^Selected note · A3, 23 cents low$/);
   assert.deepEqual(await chosen(p), [0]);
   await send('touchEnd');
   await room.getByRole('button', { name: 'Tune this note' }).tap();
@@ -261,7 +261,7 @@ async function phone() {
   const second = await show(p, 1);
   await p.touchscreen.tap(second.x, second.y);
   await wait(p);
-  assert.match(await word.textContent(), /^B3, 12 cents high$/);
+  assert.match(await word.textContent(), /^Selected note · B3, 12 cents high$/);
   assert.equal(await room.getByRole('button', { name: 'Restore this note' }).count(), 0);
   await room.getByRole('button', { name: 'Tune this note' }).tap();
   await wait(p);

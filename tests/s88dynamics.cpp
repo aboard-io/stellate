@@ -56,6 +56,31 @@ void compP(float* p, double thr, double ratio, double atkMs, double relMs) {
 } // namespace
 
 int main() {
+    for (const float mix : {0.f, 25.f, 100.f}) {
+        InsertProc normal, listen;
+        normal.prepare(SR); listen.prepare(SR); listen.listen(true);
+        InsertSlot slot;
+        slot.type = INS_COMPRESSOR; slot.mix = mix; slot.on = 1;
+        compP(slot.p, -24, 4, 5, 100);
+        float dry[2 * BLOCK], a[BLOCK], b[BLOCK], c[BLOCK], d[BLOCK];
+        float error = 0;
+        for (int k = 0; k < 100; ++k) {
+            for (int i = 0; i < BLOCK; ++i) { a[i] = c[i] = .4f; b[i] = d[i] = -.2f; }
+            normal.routed(dry, 0, slot, a, b, BLOCK, Clock{}, 1);
+            listen.routed(dry, 0, slot, c, d, BLOCK, Clock{}, 1);
+            if (k > 30) for (int i = 0; i < BLOCK; ++i)
+                error = std::max({error, std::abs(a[i]+c[i]-.4f), std::abs(b[i]+d[i]+.2f)});
+        }
+        check(error < 1e-6f, "Listen + output = input at Mix " + f1(mix));
+    }
+    for (double level : {-13.1, -11.1, -9.1}) {
+        const auto input = sine(2, [level](double) { return std::pow(10., level / 20); });
+        const auto output = run(INS_COMPRESSOR, input, 100, [](double, float* p) {
+            p[0] = 60; p[1] = 20; p[2] = p[3] = 50;
+        });
+        const double change = rmsDb(output, 1, 2) - rmsDb(input, 1, 2);
+        check(std::abs(change) < 1, "Compressor starting gain on " + f1(level) + " dB sine: " + f1(change) + " dB");
+    }
     // ---- 1. the gain computer
     {
         double worst = 0;
@@ -66,7 +91,7 @@ int main() {
         }
         check(worst < 1e-4, "the gain computer is its formula (a 6 dB soft knee): within " + f1(worst) + " dB");
         // in steady state: a sine at levels across the threshold (-30 dB, 4:1); the detector reads a sine 1.5 dB under its
-        // peak (half its peak, half its mean square); auto makeup adds what it takes off -18 dBFS
+        // peak (half its peak, half its mean square); auto makeup adds what it takes off -12.6 dBFS
         double wst = 0;
         for (double lv : { -50.0, -36.0, -30.0, -24.0, -12.0, -3.0 }) {
             const double a = std::pow(10.0, lv / 20);

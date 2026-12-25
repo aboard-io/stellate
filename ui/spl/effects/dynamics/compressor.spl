@@ -1,11 +1,13 @@
 # @title Compressor
 # @insert COMPRESSOR
 # @icon fx:COMPRESSOR
-# @about Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through.
+# @about Start gently. Raise Ratio, then lengthen Attack to let the start of the hit through.
+# The native insert uses the mixer's keyed detector and suppresses makeup when ducking.
+# The SPL twin below has no way to distinguish an unplugged key from a silent one.
 effect COMPRESSOR
   about "Tame loud peaks on both channels together. A soft knee eases into compression."
   knob THRESHOLD = 60
-  knob RATIO = 46
+  knob RATIO = 20
   knob ATTACK = 50
   knob RELEASE = 50
   faceplate "Compressor"
@@ -24,6 +26,7 @@ effect COMPRESSOR
   handle ATTACK width
   handle RELEASE across
   beside transfer
+  handle THRESHOLD across
   handle RATIO up
   live level gain change
   preset "Even out a voice" { THRESHOLD: "-24dB", RATIO: "3:1", ATTACK: "5ms", RELEASE: "120ms" }
@@ -50,7 +53,7 @@ effect COMPRESSOR
 
   # The gain falls during attack and rises during release.
   let change = follow(target, release, scaled(ATTACK))
-  let rawMakeup = -knee(-18 - threshold) * slope
+  let rawMakeup = -knee(-12.6 - threshold) * slope
   if mkOn < 1
     mk = rawMakeup
     mkOn = 1

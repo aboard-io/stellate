@@ -81,7 +81,7 @@ to **Restore all notes** the clip plays.
 Use Undo to take back a cut, join or removal. Each drag or key press
 is one step of undo, even when you hold the key down.
 
-**Listen again** in **More** finds the notes afresh. It replaces edits,
+**Find notes again — replaces edits** in **More** finds the notes afresh. It replaces edits,
 including cuts, joins and removals. If you have made changes, press
 **Replace edits** to go ahead or **Cancel** to keep them.
 

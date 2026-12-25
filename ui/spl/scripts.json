@@ -189,7 +189,7 @@
    "id": "compressor",
    "name": "COMPRESSOR",
    "path": "spl/effects/dynamics/compressor.spl",
-   "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through.",
+   "about": "Start gently. Raise Ratio, then lengthen Attack to let the start of the hit through.",
    "folder": "dynamics",
    "makes": "COMPRESSOR",
    "icon": "fx:COMPRESSOR"

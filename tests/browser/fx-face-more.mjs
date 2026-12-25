@@ -67,12 +67,24 @@ try {
   for (const [slot, name] of [[0, 'drive'], [1, 'pitch']]) {
     await d.face(slot); await rest(800); await tidy(p, name); await d.shot(name);
     assert(['Settings', 'Test'].includes(await word(p)), name + ' is not live while nothing plays: ' + await word(p));
+    assert.equal(await p.locator('.ff-listen').count(), 1);
+    if (name === 'drive') assert.match(await p.locator('.ff-side').textContent(), /Test|Settings/);
     const n = await handles(d, async () => (await d.song(slot)).p, name); assert(n >= 2);
     await p.locator('.ff-preset').click(); const items = await p.locator('[role^=menuitem]').allTextContents(); assert(items.length >= 6, items.join()); await d.shot(name + '-presets'); await p.keyboard.press('Escape'); await rest();
     if (!await p.locator('.ff').count()) await d.face(slot);
-    await p.locator('.ff-wider').click(); await rest(400); await tidy(p, name + ', More'); await d.shot(name + '-more'); await p.locator('.ff-close').click(); await rest();
+    await p.locator('.ff-wider').click(); await rest(400); await tidy(p, name + ', More'); await d.shot(name + '-more');
+    if (name === 'pitch') {
+      assert.equal(await p.locator('.ff-name').filter({ hasText: 'Singing now' }).count(), 1);
+      assert.equal(await p.locator('.ff-name').filter({ hasText: /^Live$/ }).count(), 0);
+    }
+    await p.locator('.ff-close').click(); await rest();
   }
   // the preset that is hard and robotic, and its picture
+  const original = await d.song(1);
+  await d.face(1); await p.locator('.ff-preset').click(); await p.getByText('Compare two versions').click();
+  await p.locator('.ff-preset').click(); await p.getByText('Hard and robotic').click(); await rest();
+  await d.shot('pitch-comparing'); await p.locator('.ff-close').click(); await rest();
+  assert.deepEqual(await d.song(1), original, 'closing discards both versions');
   await d.face(1); await p.locator('.ff-preset').click(); await p.getByText('Hard and robotic').click(); await rest(900);
   assert.deepEqual((await d.song(1)).p.slice(3, 6), [0, 100, 0]); await d.shot('pitch-hard'); await p.locator('.ff-close').click();
   // as they look while it plays, from a stand-in
@@ -105,7 +117,10 @@ try {
     });
     assert.equal(wrong, ''); await q.locator('.ff').waitFor(); await rest(700);
     if (SHOTS) await q.page.screenshot({ path: SHOTS + '/' + name + '.png' });
-    await tidy(q.page, name); assert.equal(await word(q.page), 'Settings'); assert.equal(await q.locator('.ff-on').count(), 0, 'an instrument has no switch here');
+    await tidy(q.page, name); assert.equal(await word(q.page), 'Settings');
+    assert.match(await q.locator('.ff-side').textContent(), /Settings/);
+    assert.equal(await q.locator('.ff-listen').count(), 0);
+    assert.equal(await q.locator('.ff-on').count(), 0, 'an instrument has no switch here');
     if (more.isMobile) { assert.deepEqual(await small(q.page), [], '44 px for a finger'); await q.page.close(); continue; }
     const read = () => q.evaluate(() => S88Hosts.nativeFace(S88.song, 0).p);
     assert.equal(await handles({ p: q.page, rest, undo: () => q.evaluate(() => S88Doc.undo()) }, read, name), 6);

@@ -139,7 +139,9 @@ const part = (body, t) => {
   A.sung.curve(x0).then(fresh => { if (fresh) paint(); });
   const curve = () => A.sung.of(x0.media).curve, sel = () => A.sung.chosen(ctx(), at), pick = idxs => {
     preview = null;
-    return run('sung.select', { notes: idxs });
+    const result = run('sung.select', { notes: idxs });
+    sync();
+    return result;
   };
   const nearKey = p => { let n = 60; for (let i = 0; i < 128; ++i) if (keys[i] != null && Math.abs(keys[i] - p) < Math.abs((keys[n] ?? 1e9) - p)) n = i; return n; };
   // the notes as the editor's own kind: a key, a step and a length, so that its rows, its box and its scrolling need nothing new
@@ -409,7 +411,7 @@ const part = (body, t) => {
       if (previous === all && window.S88Ops.equal(selected, chosen)) return;
       previous = all; selected = chosen;
       const notes = scope().map(i => all[i]), count = notes.length;
-      words.textContent = chosen.length === 1 ? about(t, notes[0])
+      words.textContent = chosen.length === 1 ? msg('sung-selected-note', { note: about(t, notes[0]) })
         : chosen.length ? msg('sung-chosen', { count }) : msg('sung-every', { count });
       tune.textContent = tuneWord();
       restore.textContent = restoreWord();

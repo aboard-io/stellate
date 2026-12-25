@@ -1185,7 +1185,7 @@
     }
     groups.sort((a, b) => at(a) - at(b));
     function at(/** @type {{label:string}} */ g) { const i = (face.groups || []).findIndex(q => q.label === g.label); return i < 0 ? 99 : i; }
-    const params = knobs.map((id, k) => ({ id, k, ...face.controls[k], def: prog.defaults?.[k] ?? 50, out: out.includes(k),
+    const params = knobs.map((id, k) => ({ id, k, ...face.controls[k], movable: k !== face.listen && !['switch', 'choice'].includes(face.controls[k].scale), def: prog.defaults?.[k] ?? 50, out: out.includes(k),
       group: out.includes(k) ? '' : groups.find(g => g.knobs.includes(k))?.label || '' }));
     return { name: face.title || read.name, about: read.about, family: face.family || '', main, out, groups, params,
       picture: face.picture || null, beside: face.beside || null, live: face.live || [], listen: face.listen ?? null,

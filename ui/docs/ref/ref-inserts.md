@@ -161,14 +161,14 @@ See also: [`TREMOLO`](ref-inserts.md#tremolo), [`ROTARY`](ref-inserts.md#rotary)
 
 ## COMPRESSOR
 
-Turns down the loud parts, so that the level is more even. It raises its output by the amount it takes from a sound at -18 dB, so a lower threshold does not make the track quieter. A lower **MIX** blends in the uncompressed sound.
+Turns down the loud parts, so that the level is more even. It raises its output by the amount it takes from a sound at -12.6 dB, so a lower threshold does not make the track quieter. A lower **MIX** blends in the uncompressed sound.
 
 Table: Controls of COMPRESSOR
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **THRESHOLD** | 0 to 100 | 60 | Sets the level over which the compressor works, from -60 dB at 0 to 0 dB at 100. |
-| **RATIO** | 0 to 100 | 46 | Sets how much is turned down over the threshold, from 1:1 at 0 to 20:1 at 100. |
+| **RATIO** | 0 to 100 | 20 | Sets how much is turned down over the threshold, from 1:1 at 0 to 20:1 at 100. |
 | **ATTACK** | 0 to 100 | 50 | Sets how long the level takes to go down, from 0.1 to 100 ms. A long attack lets the start of a hit through. |
 | **RELEASE** | 0 to 100 | 50 | Sets how long the level takes to come back, from 10 to 1000 ms. |
 
@@ -1624,7 +1624,7 @@ See also: [`moth.use`](cmd-insert.md#moth-use), [`moth.set`](cmd-insert.md#moth-
 
 ## PITCH FIX
 
-Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay. To sing through it, set LIVE.
+Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay. To sing through it, set SINGING NOW.
 
 Table: Controls of PITCH FIX
 
@@ -1637,7 +1637,7 @@ Table: Controls of PITCH FIX
 | **STRENGTH** | 0 to 100 | 85 | Sets how far to pull each note, in percent. |
 | **EASE** | 0 to 100 | 30 | Leaves a held note more of its own vibrato. The middle of the note is still tuned. |
 | **FORMANT** | 0 to 100 | 50 | Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave. |
-| **LIVE** | OFF, HIGH VOICE, MIDDLE VOICE, LOW VOICE | OFF | While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording. |
+| **SINGING NOW** | OFF, HIGH VOICE, MIDDLE VOICE, LOW VOICE | OFF | While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording. |
 
 ```spl alone
 track.select t=2

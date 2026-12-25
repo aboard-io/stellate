@@ -3279,7 +3279,7 @@ window.S88App.splMetadata = {
     "title": "Compressor",
     "insert": "COMPRESSOR",
     "icon": "fx:COMPRESSOR",
-    "about": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through."
+    "about": "Start gently. Raise Ratio, then lengthen Attack to let the start of the hit through."
   },
   "effects/de-esser": {
     "title": "De-esser",

@@ -299,7 +299,7 @@ constexpr double Cloud::AP_MS[2][4];
 // (Q 0.707), so low + mid + high is that allpass at f1 times the one at f2: flat. SPLIT sets f1 (60 .. 480 Hz) and f2
 // (14 x f1). Each band a peak detector (stereo-linked: the larger side), THRESHOLD -50 .. 0 dB, RATIO 1 .. 20, a 6 dB
 // knee (Insert.h dyn::compGainDb), SPEED: attack 30 .. 1 ms, release 600 .. 40 ms (the low band's twice as long, the
-// high's half), one makeup for the three (dyn::makeupDb).
+// high's half), one makeup for the three (the original -18 dB reference).
 namespace {
 class Multiband final : public Fx {
 public:
@@ -324,7 +324,7 @@ public:
         const double SLOW[3] = { 2, 1, 0.5 };
         double ka[3], kr[3];
         for (int b = 0; b < 3; ++b) { ka[b] = 1 - s88m::exp(-1 / (att * 1e-3 * sr * SLOW[b])); kr[b] = 1 - s88m::exp(-1 / (rel * 1e-3 * sr * SLOW[b])); }
-        const float mk = s88m::pow(10.f, dyn::makeupDb(t, r) / 20);
+        const float mk = s88m::pow(10.f, (-dyn::compGainDb(-18.f, t, r)) / 20);
         const float floorLin = s88m::pow(10.f, (t - dyn::KNEE_DB / 2 - 0.5f) / 20); // (under the knee: no reduction, no logarithm)
         for (int j = 0; j < n; ++j) {
             float bl[3], br[3];
