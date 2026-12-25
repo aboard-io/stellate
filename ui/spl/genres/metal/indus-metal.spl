@@ -1,12 +1,15 @@
-# INDUS METAL
+# INDUS METAL: a riff on a loop, a drum machine that hits like a press, metal struck for its own sake, and a
+# voice through a broken speaker.
 let genre = {
   name: "INDUS METAL", from: "THRASH METAL", group: "INDUSTRIAL", year: 1988, place: "Chicago",
-  tempo: 126,
+  tempo: [106, 132],
   harmony: {
     follow: "degree", verse: [[1, 1, 2, 2, 1, 1, 5, 5], [1, 1, 1, 1, 2, 2, 7, 7]],
     chorus: [[1, 1, 2, 2, 1, 1, 5, 5], [1, 1, 6, 6, 7, 7, 2, 2]], bridge: [1, 5, 6, 4],
   },
-  form: {sections: none},
+  form: {
+    sections: [{role: "intro", name: "Machine", bars: 4, with: ["drums", "texture"]}, {role: "intro", name: "Loop", bars: 4, with: ["drums", "bass", "texture", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Machine", bars: 8, with: ["drums", "bass", "texture", "rhythm"]}, {role: "bridge", name: "Riff", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Machine", bars: 4, with: ["drums", "texture"]}],
+  },
   dials: {
     locked: 30, chugs: 40, gallop: none, half_time: none, double_time: none, accents: 25,
     contrast: 25, dirt: 45,
@@ -16,19 +19,56 @@ let genre = {
     snare: [4, 12],
     hat: [0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15],
     rim: [15],
-    level: 1, reverb: 1,
+    kit: "Electronic kit, sampled", level: 3, reverb: 1,
   },
-  bass: {player: "ACID", slides: true},
+  bass: {slides: true},
   chords: {
-    sound: "Fuzz guitar, sampled", plays: "chords", amp: "fuzz", level: 1, pan: -28, reverb: 19,
-    grows: {type: "HALL 16", low: 8, high: 22},
+    level: 2, pan: -28, reverb: 19, grows: {type: "HALL 16", low: 8, high: 22},
   },
-  lead: {level: -1, pan: 16, reverb: 23},
-  bassline: {style: "gallop"},
+  lead: {
+    sings: "SCREAM", level: -1, pan: 16, reverb: 23,
+    effect: {type: "hard", amount: 80, mix: 90},
+  },
+  bassline: {style: "rock eighths"},
   comping: {style: "heavy riff"},
   melody: {
     style: "harsh voice", by: {recite: 3, riff: 2}, notes: [4, 8], offbeat: 20, held: 54,
     chromatic: 20,
   },
+  rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SEQUENCER", level: -2},
+  texture: {sound: "Metal hit", plays: "stabs", player: "METAL", level: -10},
   style: {air: false},
+}
+
+let reading = {
+  defines: [
+    "A metal riff that repeats like a loop",
+    "A drum machine or a drummer like one",
+    "Samples and struck metal",
+    "A distorted voice",
+    "A sequencer running beside the guitars",
+  ],
+  tempo: [98, 142],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  steps: {kick: [0, 4, 8, 12], snare: [4, 12]},
+  chords: "many",
+  has: ["driven guitar", "metal hit", "pulse lead", "bass", "singer", "elec|std"],
+  lacks: ["organ", "piano"],
+  rhythm: "Kick on every beat, nothing late, nothing loose.",
+  melody: "A bark on a few notes.",
+  harmony: "Two chords a half step apart, for as long as it takes.",
+  instruments: "Drum machine, guitars, bass, sampler, sequencer, a voice through distortion.",
+  form: "The machine first, the loop, the song on top of it, and the machine last.",
+  production: "Hard and compressed, everything through a damaged circuit.",
+  who: "Ministry, Godflesh, KMFDM, Fear Factory, Rammstein, White Zombie",
+  where: "Chicago, Birmingham, Hamburg, Berlin",
+  when: "From about 1988",
+  from: ["industrial music", "thrash metal", "EBM"],
+  led_to: ["Neue Deutsche Härte", "cyber metal"],
+  hear: ["Stigmata, Ministry, 1988", "Streetcleaner, Godflesh, 1989"],
+  articles: ["Industrial metal"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["Spoken samples off films"],
 }

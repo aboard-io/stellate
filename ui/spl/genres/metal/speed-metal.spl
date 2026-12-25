@@ -1,11 +1,14 @@
-# SPEED METAL
+# SPEED METAL: the fastest there was before thrash, and cleaner: a real tune on top, and guitars that break in
+# between the lines.
 let genre = {
   name: "SPEED METAL", from: "THRASH METAL", year: 1986, place: "Huntington Park",
-  tempo: [196, 224],
+  tempo: [196, 224], scale: "minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 1, 1, 1], [1, 1, 3, 2]], chorus: [1, 2, 1, 7], bridge: [2, 7, 1, 2],
   },
-  form: {sections: none},
+  form: {
+    sections: [{role: "intro", name: "Riff", bars: 4, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Guitars", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "solo", name: "Solo", bars: 16, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Guitars", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "End", bars: 1}],
+  },
   dials: {
     runs: 20, thirds: 15, stops: none, chugs: none, gallop: 45, half_time: none,
     double_time: 25, hurries: 5, dirt: 20,
@@ -17,13 +20,48 @@ let genre = {
     reverb: 1,
   },
   chords: {
-    sound: "Fuzz guitar, sampled", amp: "fuzz", level: 1, pan: -8, reverb: 18,
+    sound: "Crunch guitar, sampled", amp: "crunch", level: 17, pan: -8, reverb: 18,
   },
-  lead: {level: -1, pan: 4},
+  lead: {sings: "METAL TENOR", level: 0, pan: 4},
   bassline: {style: "rock eighths"},
   melody: {
     style: "metal song", by: {song: 3, sequence: 1}, notes: [5, 9], offbeat: 14, range: [1, 11],
     repeats: 30,
   },
+  counter: {
+    sound: "Driven guitar, sampled", plays: "running", player: "LEAD GUITAR", level: -9,
+  },
   style: {air: false},
+}
+
+let reading = {
+  defines: [
+    "Extremely fast",
+    "More tune than thrash, and a voice that sings",
+    "Guitar breaks between the lines of the verse",
+    "Virtuoso solos",
+    "Tight, muted riffs",
+  ],
+  tempo: [185, 232],
+  meter: ["4/4"],
+  scale: ["minor", "phrygian"],
+  chords: "few",
+  has: ["crunch guitar", "lead guitar", "bass", "singer"],
+  lacks: ["organ", "synth"],
+  rhythm: "Eighths at the limit of what a hand can do, kick on the beat and snare off it.",
+  melody: "Long lines over the rush, in the high voice of the older metal.",
+  harmony: "Fifths in minor, with the odd half step.",
+  instruments: "Two guitars, bass, drums, voice.",
+  form: "Verse, guitars, verse, chorus, a long solo, and the same again.",
+  production: "Dry and sharp.",
+  who: "Motörhead first; Exciter, Agent Steel, Savage Grace, Helloween and Accept in their early records",
+  where: "Canada, California and Germany",
+  when: "From the late 1970s to about 1987",
+  from: ["NWOBHM", "hardcore punk"],
+  led_to: ["thrash metal", "power metal"],
+  hear: ["Fast as a Shark, Accept, 1982", "Overkill, Motörhead, 1979"],
+  articles: ["Speed metal"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "Some of the bands", "The records to hear"],
+  cannot: ["A shredded solo: we have no sweep picking"],
 }

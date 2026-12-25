@@ -1,4 +1,5 @@
-# HEAVY METAL: slow and low, a single guitar line in unison with the bass, a flat second close by.
+# HEAVY METAL: slow and low, one riff for guitar and bass together, a flat second close by, and a fast part that
+# comes from nowhere.
 let genre = {
   name: "HEAVY METAL", group: "METAL", year: 1969, place: "Workington", tempo: [72, 100],
   feel: {loose: true},
@@ -6,6 +7,9 @@ let genre = {
   harmony: {
     voicing: "dominant", follow: "stay", verse: [[1, 1, 7, 1], [1, 1, 6, 7], [1, 1, 1, 1]],
     chorus: [[1, 1, 6, 7], [1, 7, 6, 7]], bridge: [2, 7, 1, 2],
+  },
+  form: {
+    sections: [{role: "intro", name: "Riff", bars: 4, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Verse", bars: 8}, {role: "intro", name: "Riff", bars: 4, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Fast part", bars: 8, with: ["drums", "bass", "chords", "counter"], tempo: 158}, {role: "solo", name: "Solo", bars: 16, with: ["drums", "bass", "chords"], tempo: 160}, {role: "intro", name: "Riff", bars: 4, with: ["chords", "bass", "drums"], tempo: 100}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "tag", name: "End", bars: 2, tempo: [90, 70]}],
   },
   dials: {trills: 15, bends: 20, stops: 15, chugs: 30, gallop: 25, dirt: 25},
   drums: {
@@ -18,24 +22,58 @@ let genre = {
   },
   beat: {style: "metal"},
   bass: {
-    sound: "Picked bass, model", player: "UPRIGHT", level: 3,
-    effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, model", level: 3, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
     sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 2, pan: -23,
     chorus: 15, reverb: 32, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "METAL TENOR", level: -1, pan: 21,
-    echo: 15, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
+    sound: "Lead singer, sung", player: "SINGER", sings: "METAL TENOR", pan: 21, echo: 15,
+    reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "gallop"},
+  bassline: {style: "rock riff"},
   comping: {style: "heavy riff"},
   melody: {
     style: "metal song", by: {song: 2, riff: 1}, range: [-1, 8],
     shape: {falls: 2, late: 1, arch: 1}, repeats: 28,
   },
-  counter: {sound: "Driven guitar, sampled", plays: "thirds", level: -18},
+  counter: {
+    sound: "Driven guitar, sampled", plays: "thirds", player: "GUITAR 3", level: -10,
+  },
   style: {sound: "metal", mix: "METAL", air: true},
+}
+
+let reading = {
+  defines: [
+    "A slow, heavy riff played by guitar and bass together",
+    "Very loud distorted guitar",
+    "The flat second and the flat fifth: a sound of menace",
+    "A high voice over it",
+    "A sudden fast part with a long solo",
+  ],
+  tempo: [65, 108],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["fuzz guitar", "picked bass", "singer", "power snare"],
+  lacks: ["synth", "organ"],
+  rhythm: "Slow and ponderous, short muted notes between the big ones, the drums loose behind the riff.",
+  melody: "High falling lines that follow the riff.",
+  harmony: "Fifths on home, the seventh and the sixth under it; the half step above.",
+  instruments: "One loud guitar (a second laid over it), bass, drums, voice.",
+  form: "Riff and verse in turn, a chorus, then another speed altogether and a solo, and the riff back.",
+  production: "Recorded in days, dry and near; the weight comes from the amplifier.",
+  who: "Black Sabbath, Led Zeppelin, Deep Purple; Blue Cheer and Iron Butterfly before them",
+  where: "Birmingham and London; the United States",
+  when: "From 1968 to the early 1970s",
+  from: ["blues rock", "psychedelic rock", "acid rock"],
+  led_to: ["doom metal", "NWOBHM", "punk rock", "stoner rock"],
+  hear: ["Black Sabbath, Black Sabbath, 1970", "War Pigs, Black Sabbath, 1970"],
+  articles: ["Heavy metal music", "Black Sabbath"],
+  sure: "well",
+  own: ["Tempo in numbers"],
+  cannot: ["The amplified guitars are recordings: there is no model of one yet"],
 }

@@ -1,10 +1,13 @@
-# GOTHIC METAL
+# GOTHIC METAL: slow guitars under strings, a man who growls the verse and a woman who sings the refrain.
 let genre = {
   name: "GOTHIC METAL", from: "DOOM METAL", group: "METAL", year: 1991, place: "Halifax",
-  tempo: 88, scale: "harmonic minor", tune_scale: "minor",
+  tempo: [74, 98], scale: "harmonic minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 1, 1, 1], [1, 1, 6, 5]], chorus: [[1, 5, 6, 5], [1, 6, 4, 5]],
     bridge: [6, 4, 5, 1],
+  },
+  form: {
+    sections: [{role: "intro", name: "Strings", bars: 4, with: ["texture", "rhythm"]}, {role: "verse", name: "The beast", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "The beauty", bars: 8, with: ["drums", "bass", "chords", "voice", "texture"]}, {role: "verse", name: "The beast", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "The beauty", bars: 8, with: ["drums", "bass", "chords", "voice", "texture"]}, {role: "break", name: "Piano", bars: 4, with: ["rhythm", "voice"]}, {role: "bridge", name: "Riff", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Both", bars: 8}, {role: "chorus", name: "Both", bars: 8}, {role: "outro", name: "Strings", bars: 4, with: ["texture", "rhythm"]}],
   },
   dials: {
     room: none, drone: 10, broken: 20, half_time: none, pocket: none, slows: none, swells: 20,
@@ -18,14 +21,49 @@ let genre = {
     reverb: 21,
   },
   bass: {level: 2, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
-  chords: {
-    player: "STRINGS", level: -2, pan: -15, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
-  },
-  lead: {sings: "METAL TENOR", level: -1, pan: 22, reverb: 31, grows: none},
+  chords: {level: 2, pan: -15, reverb: 28, grows: {type: "TAPE", low: 5, high: 16}},
+  lead: {player: "GROWL", sings: "GROWL", pan: 22, reverb: 31, grows: none},
   comping: {style: "heavy riff"},
   melody: {
     style: "metal song", notes: [2, 5], range: [-5, 6], shape: {arch: 3, falls: 1}, leaps: 24,
   },
-  texture: {sound: "String section, sampled", plays: "held", level: -15},
+  rhythm: {
+    sound: "Grand piano, model", plays: "arpeggio", player: "PIANO", level: -14,
+  },
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -10,
+  },
+  voice: {sound: "Soprano, sung", plays: "own", player: "SOPRANO", level: 0},
   style: {sound: "metal"},
+}
+
+let reading = {
+  defines: [
+    "A growling man and a clear-voiced woman in turn",
+    "Slow heavy guitars",
+    "Strings and piano",
+    "Romance and gloom",
+    "Minor with a leading note",
+  ],
+  tempo: [66, 106],
+  meter: ["4/4"],
+  scale: ["minor", "harmonic minor"],
+  chords: "few",
+  has: ["driven guitar", "singer", "soprano", "string section", "piano", "bass"],
+  lacks: ["organ"],
+  rhythm: "Slow and even, less crushing than doom.",
+  melody: "The growl keeps to a few low notes; the soprano has the tune.",
+  harmony: "Minor with a major fifth chord.",
+  instruments: "Guitars, bass, drums, strings and piano from a keyboard, two voices.",
+  form: "Beast, beauty, beast, beauty, a hush, both together.",
+  production: "Spacious and dark; keyboards as loud as guitars.",
+  who: "Paradise Lost, My Dying Bride, Anathema, Type O Negative, Theatre of Tragedy, Tristania, Moonspell",
+  where: "Yorkshire and Liverpool; then Norway, Brooklyn, Portugal",
+  when: "From 1991",
+  from: ["doom metal", "death metal", "gothic rock"],
+  led_to: ["symphonic metal"],
+  hear: ["Gothic, Paradise Lost, 1991", "Velvet Darkness They Fear, Theatre of Tragedy, 1996"],
+  articles: ["Gothic metal"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

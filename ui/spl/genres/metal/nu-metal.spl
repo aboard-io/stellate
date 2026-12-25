@@ -1,23 +1,31 @@
-# NU METAL
+# NU METAL: guitars tuned below the bass, a bounce from hip hop, a muttered verse over an eerie clean line, a
+# roared chorus, no solo.
 let genre = {
-  name: "NU METAL", from: "RAP ROCK", group: "EXTREME-METAL", year: 2000, place: "Los Angeles",
-  tempo: 110, scale: "phrygian", tune_scale: "phrygian",
+  name: "NU METAL", from: "RAP ROCK", group: "EXTREME-METAL", year: 1996, place: "Los Angeles",
+  tempo: [84, 110], scale: "phrygian", tune_scale: "phrygian",
   harmony: {
     follow: "degree", verse: [[1, 2, 1, 2], [1, 1, 1, 2]], chorus: [[1, 2, 1, 2], [1, 6, 7, 2]],
     bridge: [1, 5, 6, 4],
+  },
+  form: {
+    energy: [80, 35, 100, 40, 100, 20, 60, 100, 100, 90],
+    sections: [{role: "intro", name: "Riff", bars: 4, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Muttered", bars: 8, with: ["drums", "bass", "texture", "lead"]}, {role: "chorus", name: "Roared", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Muttered", bars: 8, with: ["drums", "bass", "texture", "lead"]}, {role: "chorus", name: "Roared", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Eerie", bars: 8, with: ["texture", "bass", "lead"]}, {role: "build", name: "Climb", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Roared", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Roared", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "tag", name: "Riff", bars: 2, with: ["drums", "bass", "chords"]}],
   },
   dials: {locked: 40, stops: 25, chugs: 25, contrast: 50, dirt: 35},
   drums: {
     kick: [0, 2, 5, 6, 8, 10, 13, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 3, 6, 8, 11, 14]}],
-    level: 0, dark: 1, reverb: 9, effect: {type: "hard", amount: 55, mix: 70},
+    kit: "Power kit, sampled", level: 0, dark: 1, reverb: 9,
+    effect: {type: "hard", amount: 55, mix: 70},
   },
   beat: {style: "metal"},
-  bass: {level: 1, effect: {type: "warm", amount: 40, mix: 70}},
+  bass: {
+    sound: "Slap bass, sampled", effect: {type: "warm", amount: 40, mix: 70},
+  },
   chords: {
-    sound: "Saw lead", player: "SYNTH", amp: none, level: 0, pan: -4, chorus: 0, reverb: 17,
-    effect: {type: "hard", amount: 75, mix: 100}, grows: {type: "TAPE", low: 5, high: 16},
+    octave: -1, level: 3, pan: -4, chorus: 0, reverb: 17,
+    effect: {type: "hard", amount: 50, mix: 60},
   },
   lead: {
     sings: "THRASH", dark: 1, pan: 12, reverb: 24, effect: {type: "warm", amount: 50, mix: 60},
@@ -28,5 +36,44 @@ let genre = {
     style: "rap hook", by: {recite: 3, song: 2}, range: [-3, 5], chromatic: 14,
     chorus: {higher: 3, simpler: 2},
   },
+  texture: {
+    sound: "Electric guitar, model", plays: "arpeggio", player: "CLEAN GUITAR", level: -8,
+  },
   style: {sound: "extreme-metal", glue: 6},
+}
+
+let reading = {
+  defines: [
+    "Very low, syncopated guitar riffs",
+    "The bounce of hip hop in the drums",
+    "Muttered or rapped verse, roared chorus",
+    "No solo",
+    "An eerie clean guitar in the quiet parts",
+  ],
+  tempo: [76, 118],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["fuzz guitar", "slap bass", "clean guitar", "singer"],
+  lacks: ["organ", "strings"],
+  rhythm: "Kick and guitar on the same broken pattern, a slack heavy backbeat.",
+  melody: "Talked low, then cried out a fifth higher.",
+  harmony: "Home and the half step above it, back and forth.",
+  instruments: "Seven-string guitars, a clicking slapped bass, drums, voice; a disc jockey in many bands.",
+  form: "Quiet and loud by turns, a hushed middle, a climb, the chorus twice.",
+  production: "Heavy, bass-rich and modern.",
+  who: "Korn, Deftones, Limp Bizkit, Slipknot, Coal Chamber, System of a Down, Linkin Park",
+  where: "California: Bakersfield, Sacramento, Los Angeles",
+  when: "From about 1994, everywhere by 1999",
+  from: ["groove metal", "hip hop", "funk metal", "grunge"],
+  led_to: ["metalcore", "rap metal"],
+  hear: ["Blind, Korn, 1994", "My Own Summer, Deftones, 1997"],
+  articles: ["Nu metal"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
+  cannot: [
+    "Record scratching: there is no player for it",
+    "A guitar tuned below the low E: ours stops there",
+  ],
 }

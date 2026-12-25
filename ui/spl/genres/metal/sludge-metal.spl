@@ -1,11 +1,14 @@
-# SLUDGE METAL
+# SLUDGE METAL: doom with a hangover and hardcore's temper. Filthy, bent, screamed, and suddenly fast.
 let genre = {
-  name: "SLUDGE METAL", from: "DOOM METAL", year: 1991, place: "New Orleans", tempo: 74,
+  name: "SLUDGE METAL", from: "DOOM METAL", year: 1991, place: "New Orleans", tempo: [60, 80],
   scale: "phrygian", tune_scale: "phrygian",
   harmony: {
     follow: "semitone", verse: [[1, 1, 1, 1, 2, 2, 1, 1], [1, 1, 1, 1, 7, 7, 2, 2]],
     chorus: [[1, 1, 1, 1, 2, 2, 1, 1], [1, 7, 2, 1]],
     bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  form: {
+    sections: [{role: "intro", name: "Feedback", bars: 2, with: ["chords"]}, {role: "verse", name: "Crawl", bars: 8}, {role: "verse", name: "Crawl", bars: 8}, {role: "bridge", name: "Fast", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 212}, {role: "break", name: "Riff", bars: 4, with: ["chords", "bass", "drums"], tempo: 84}, {role: "chorus", name: "Slower", bars: 8, tempo: 84}, {role: "chorus", name: "Slower", bars: 8, tempo: [78, 66]}],
   },
   dials: {
     bends: 20, room: none, drone: 15, half_time: 15, pocket: 66, slows: 15, swells: none,
@@ -19,10 +22,45 @@ let genre = {
     then: [{kick: [0, 3, 10, 11], snare: [8]}],
     reverb: 11,
   },
-  bass: {level: 2, reverb: 0},
-  chords: {pan: -21, reverb: 24, grows: {type: "TAPE", low: 5, high: 16}},
-  lead: {pan: 3, reverb: 28, grows: none},
+  bass: {level: 2, reverb: 0, effect: {type: "fuzz", amount: 60, mix: 70}},
+  chords: {
+    sound: "Fuzz guitar, sampled", amp: "fuzz", level: 4, pan: -21, reverb: 24,
+    grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {sings: "SCREAM", pan: 3, reverb: 28, grows: none},
   melody: {
     style: "harsh voice", notes: [2, 5], held: 95, rests: 36, range: [-3, 4], shape: "falls",
   },
+}
+
+let reading = {
+  defines: [
+    "Doom's slowness with hardcore's fury",
+    "Fuzz on the guitar and on the bass too",
+    "A scream, not a song",
+    "Sudden fast parts",
+    "Bent notes and Southern blues underneath",
+  ],
+  tempo: [52, 88],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  chords: "few",
+  has: ["fuzz guitar", "bass", "singer"],
+  lacks: ["organ", "synth", "piano"],
+  rhythm: "Dragging, snare on the third beat; then twice as fast for a moment; then slower than before.",
+  melody: "Screamed on a few falling notes.",
+  harmony: "Home and the half step above it.",
+  instruments: "Very dirty guitar and bass, drums, a torn voice.",
+  form: "Crawl, crawl, a burst, a riff, slower and slower.",
+  production: "Filthy on purpose, feedback left in.",
+  who: "Melvins, Eyehategod, Crowbar, Acid Bath, Buzzov'en, Neurosis",
+  where: "New Orleans; the Melvins in Washington State",
+  when: "From the late 1980s",
+  from: ["doom metal", "hardcore punk", "Southern rock"],
+  led_to: ["post-metal", "sludgecore"],
+  hear: ["Take as Needed for Pain, Eyehategod, 1993", "Bullhead, Melvins, 1991"],
+  articles: ["Sludge metal"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
+  cannot: ["Feedback: the guitar cannot howl by itself between notes"],
 }

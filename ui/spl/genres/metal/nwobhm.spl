@@ -1,35 +1,67 @@
 # NWOBHM: a gallop, eighth and two sixteenths, under two guitars in thirds and a high voice.
 let genre = {
   name: "NWOBHM", from: "METAL", year: 1980, place: "London", dated: "stellate",
-  tempo: [148, 172], key: "G", scale: "minor", tune_scale: "minor",
+  tempo: [148, 172], key: "E",
   harmony: {
     follow: "stay", verse: [[1, 1, 6, 7], [1, 6, 7, 1]], chorus: [[6, 7, 1, 1], [4, 6, 7, 1]],
     bridge: [6, 4, 3, 7],
   },
+  form: {
+    sections: [{role: "intro", name: "Gallop", bars: 8, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Half time", bars: 8, with: ["drums", "bass", "chords", "counter"], tempo: 72}, {role: "solo", name: "Guitars", bars: 16, with: ["drums", "bass", "chords"], tempo: 102}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "End", bars: 2}],
+  },
   dials: {
     runs: 15, bends: none, tremolo: none, thirds: 30, stops: 15, chugs: none, gallop: 50,
-    fills: 25, double_time: none, dirt: 20,
+    fills: 25, dirt: 20,
   },
   drums: {
     kick: [0, 2, 3, 8, 10, 11],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    dark: 1, reverb: 10, effect: {type: "hard", amount: 55, mix: 70},
+    kit: "Room kit, sampled", dark: 1, reverb: 10, effect: {type: "hard", amount: 55, mix: 70},
   },
-  bass: {
-    player: "UPRIGHT", reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
-  },
-  chords: {
-    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -1, pan: -20, reverb: 22,
-    effect: {type: "hard", amount: 75, mix: 100},
-  },
+  bass: {reverb: 3, effect: {type: "warm", amount: 30, mix: 60}},
+  chords: {pan: -20, reverb: 22, effect: {type: "hard", amount: 75, mix: 100}},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, level: -1, dark: 1, pan: 20,
-    echo: 15, reverb: 29, effect: {type: "warm", amount: 50, mix: 60},
+    in_thirds: true, level: -1, dark: 1, pan: 20, reverb: 29,
+    effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
   },
+  bassline: {style: "gallop"},
+  comping: {style: "heavy riff"},
   melody: {
     style: "metal song", by: {song: 3, sequence: 2}, solo: {line: 3, sequence: 1},
     notes: [4, 8],
   },
-  counter: {sound: "Driven guitar, sampled", plays: "thirds", level: -20},
+  counter: {
+    sound: "Driven guitar, sampled", plays: "thirds", player: "GUITAR 3", level: -10,
+  },
+}
+
+let reading = {
+  defines: [
+    "A gallop: an eighth and two sixteenths",
+    "Two lead guitars in thirds",
+    "A high voice that tells a story",
+    "Fast, and played by the young and unpolished",
+    "Riffs on fifths, with the sixth and seventh chords",
+  ],
+  tempo: [138, 182],
+  meter: ["4/4"],
+  scale: ["minor"],
+  chords: "few",
+  has: ["driven guitar", "guitar 3", "bass", "singer"],
+  lacks: ["organ", "synth"],
+  rhythm: "The bass drum and the bass gallop under an even cymbal; a middle part at a lower speed.",
+  melody: "A real tune, up high, with the guitars repeating it in thirds.",
+  harmony: "Minor: one, six, seven, and back.",
+  instruments: "Two guitars, a busy bass, drums, voice.",
+  form: "Gallop, verses, chorus, a slower middle, guitars for sixteen bars, and out.",
+  production: "Raw and cheap at first, on small labels.",
+  who: "Iron Maiden, Saxon, Diamond Head, Angel Witch, Girlschool, Tygers of Pan Tang, Venom, Def Leppard",
+  where: "England",
+  when: "About 1976 to 1983; named in Sounds in May 1979",
+  from: ["heavy metal", "punk rock", "progressive rock"],
+  led_to: ["speed metal", "thrash metal", "power metal"],
+  hear: ["Phantom of the Opera, Iron Maiden, 1980", "Am I Evil?, Diamond Head"],
+  articles: ["New wave of British heavy metal", "Iron Maiden"],
+  sure: "well",
+  own: ["Tempo in numbers", "The gallop as its mark", "The records to hear"],
 }
