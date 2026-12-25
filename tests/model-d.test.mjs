@@ -86,26 +86,21 @@ test('kbdTrackRatio and filterResponseCurve reflect tracking, cutoff & emphasis'
   assert.ok(Math.max(...res) > Math.max(...flat), 'high emphasis adds resonant ladder peak');
 });
 
-test('stepTick settles when powered off and animates riff, envelopes & VU when powered on', () => {
-  const dsp = loadDsp();
-  const s = dsp.createState('funk');
-  const rt = dsp.createRuntime();
-  rt.vu = 0.8;
-  rt.ampEnv = 0.7;
-  s.power = false;
-  for (let i = 0; i < 30; i++) dsp.stepTick(s, rt, 0.02);
-  assert.ok(rt.vu < 0.02, 'VU should decay when powered off');
-  assert.ok(rt.ampEnv < 0.02, 'ampEnv should decay when powered off');
-
-  s.power = true;
+test('stepTick plays the riff and the held keys, and nothing while the power is off', () => {
+  const dsp = loadDsp(), s = dsp.createState('funk'), rt = dsp.createRuntime();
   s.riff = true;
-  let sawNote = false;
-  for (let i = 0; i < 40; i++) {
-    dsp.stepTick(s, rt, 0.02);
-    if (rt.pendingNoteOn != null) sawNote = true;
-  }
-  assert.equal(sawNote, true, 'demo riff should trigger notes when powered on');
-  assert.ok(rt.oscLevels[0] > 0.1, 'osc1 level should glow');
-  assert.ok(rt.extLevel > 0.05, 'red ext overload loop should light up');
-  assert.ok(rt.vu > 0.05, 'VU meter should deflect');
+  for (let i = 0; i < 30; i++) { dsp.stepTick(s, rt, 0.02); assert.equal(rt.pendingNoteOn, null); }
+  s.power = true; let notes = 0;
+  for (let i = 0; i < 40; i++) { dsp.stepTick(s, rt, 0.02); if (rt.pendingNoteOn != null) notes++; }
+  assert.ok(notes > 0, 'the demo riff plays');
+  assert.equal(rt.vu, 0, 'and moves no needle by itself');
+});
+
+test('readings: its lights are what it is heard to do, at the height of its own knobs', () => {
+  const dsp = loadDsp(), s = dsp.createState('funk'), rt = dsp.createRuntime(), wave = Float32Array.from({ length: 2048 }, (_, i) => 0.4 * Math.sin(i / 2048 * 2 * Math.PI * 16 + 1));
+  dsp.readings(s, rt, true, 0.5, wave);
+  assert.equal(rt.vu, 0.5); assert.equal(rt.oscLevels[0], s.mix.osc1On ? s.mix.osc1 : 0);
+  assert.ok(Math.abs(rt.scope[0]) < 0.03, 'drawn from where it climbs through nothing'); assert.ok(Math.max(...rt.scope) > 0.35);
+  dsp.readings(s, rt, true, 0.5, null); assert.ok(rt.scope.every(v => v === 0), 'what is not known is not drawn');
+  dsp.readings(s, rt, false, 0, wave); assert.ok([...rt.oscLevels, rt.extLevel, rt.noiseLevel, rt.modLevel, ...rt.scope].every(v => v === 0), 'dark when it does not sound');
 });

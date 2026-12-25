@@ -242,6 +242,13 @@ D.beats = (f1, f2) => {
   for (let a = 1; a <= 8; ++a) for (let b = 1; b <= 8; ++b) { const d = Math.abs(a * f1 - b * f2), c = 1200 * Math.abs(Math.log2(a * f1 / (b * f2))); if (c < 45 && (!best || a + b < best.a + best.b)) best = { a, b, hz: d }; }
   return best;
 };
+/** how strong the strongest partial of each of the thirteen bands is, 1 for a full wave: DB(i) is point I of N in decibels, HZ(i) its
+ * frequency, FULL what a full wave measures there as a factor (0.21 in a browser's analyser, for its window) */
+D.bandLevels = (n, db, hz, full = 1) => {
+  const out = D.BANDS.map(() => 0); let b = 0;
+  for (let i = 0; i < n; ++i) { const f = hz(i); if (f < 20) continue; while (b < 12 && f >= Math.sqrt(D.BANDS[b] * D.BANDS[b + 1])) ++b; if (f > 8000) break; const q = db(i); if (q > -110) out[b] = Math.max(out[b], Math.pow(10, q / 20) / full); }
+  return out;
+};
 // the strongest partials in a spectrum (dB, one value a bin): peaks above the floor, their frequency between the bins
 D.partials = (db, binHz, n = 10, floor = -78) => {
   const out = [];

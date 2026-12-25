@@ -263,17 +263,12 @@ function filterResponseCurve(cutoffNorm, emphasisNorm, envVal, contourAmt, nPts)
 // ---------------------------------------------------------------- Visual / Control Runtime
 function createRuntime() {
   return {
-    time: 0,
-    lfoPhase: 0,
     riffIdx: 0,
     riffTimer: 0,
     gate: false,
-    envTime: 0,
-    releaseTime: 0,
     activeMidi: 60,
     manualKeys: [], // held MIDI notes from mouse / keyboard
-    filterEnv: 0,
-    ampEnv: 0,
+    on: false, // it sounds, as whatever plays it says
     oscLevels: [0, 0, 0],
     extLevel: 0,
     noiseLevel: 0,
@@ -285,31 +280,13 @@ function createRuntime() {
   };
 }
 
+/** the demo riff and the held keys: which note is to start or end now. It draws nothing and guesses nothing about the sound */
 function stepTick(state, rt, dt) {
   const d = Math.max(0, Math.min(0.1, Number.isFinite(dt) ? dt : 0.016));
-  rt.time += d;
   rt.pendingNoteOn = null;
   rt.pendingNoteOff = null;
 
-  if (!state.power) {
-    rt.gate = false;
-    rt.filterEnv *= Math.exp(-d * 10);
-    rt.ampEnv *= Math.exp(-d * 10);
-    rt.oscLevels[0] *= Math.exp(-d * 10);
-    rt.oscLevels[1] *= Math.exp(-d * 10);
-    rt.oscLevels[2] *= Math.exp(-d * 10);
-    rt.extLevel *= Math.exp(-d * 10);
-    rt.noiseLevel *= Math.exp(-d * 10);
-    rt.modLevel *= Math.exp(-d * 10);
-    rt.vu *= Math.exp(-d * 10);
-    for (let i = 0; i < rt.scope.length; i++) rt.scope[i] *= Math.exp(-d * 12);
-    return rt;
-  }
-
-  // Advance LFO phase (Osc 3 rate when LO, else ~4.5 Hz gentle vibrato fallback)
-  const osc3Hz = state.osc[2].range === 0 ? oscFreqHz(state, 2, rt.activeMidi) : 4.6;
-  rt.lfoPhase = (rt.lfoPhase + d * Math.min(18, Math.max(0.25, osc3Hz))) % 1;
-  const lfoWave = Math.sin(rt.lfoPhase * Math.PI * 2);
+  if (!state.power) { rt.gate = false; return rt; }
 
   // Automatic demo riff when RIFF is on and no manual keys are held
   if (state.riff && !rt.manualKeys.length && !state.hold) {
@@ -321,12 +298,10 @@ function stepTick(state, rt, dt) {
       const midi = Math.max(41, Math.min(72, step.midi + state.octave * 12));
       rt.activeMidi = midi;
       rt.gate = true;
-      rt.envTime = 0;
       rt.riffTimer = step.len;
       rt.pendingNoteOn = midi;
     } else if (rt.gate && rt.riffTimer < 0.065) {
       rt.gate = false;
-      rt.releaseTime = 0;
       rt.pendingNoteOff = rt.activeMidi;
     }
   } else if (state.hold || rt.manualKeys.length > 0) {
@@ -336,51 +311,19 @@ function stepTick(state, rt, dt) {
     rt.pendingNoteOff = rt.activeMidi;
   }
 
-  // Advance visual filter & loudness ADS contours
-  const fA = 0.008 + clamp01(state.fAtk) * 0.9;
-  const fD = 0.04 + clamp01(state.fDec) * 1.4;
-  const aA = 0.006 + clamp01(state.aAtk) * 0.8;
-  const aD = 0.04 + clamp01(state.aDec) * 1.6;
+  return rt;
+}
 
-  if (rt.gate) {
-    rt.envTime += d;
-    if (rt.envTime < fA) rt.filterEnv += (1 - rt.filterEnv) * Math.min(1, d / (fA * 0.35 + 0.01));
-    else rt.filterEnv += (clamp01(state.fSus) - rt.filterEnv) * Math.min(1, d / (fD * 0.55 + 0.02));
-
-    if (rt.envTime < aA) rt.ampEnv += (1 - rt.ampEnv) * Math.min(1, d / (aA * 0.35 + 0.01));
-    else rt.ampEnv += (clamp01(state.aSus) - rt.ampEnv) * Math.min(1, d / (aD * 0.55 + 0.02));
-  } else {
-    rt.releaseTime += d;
-    const fRel = state.decayOn ? Math.max(0.08, fD * 0.55) : 0.035;
-    const aRel = state.decayOn ? Math.max(0.09, aD * 0.65) : 0.035;
-    rt.filterEnv *= Math.exp(-d / fRel);
-    rt.ampEnv *= Math.exp(-d / aRel);
-  }
-
-  // Bus telemetry for live marker-ink glow
-  const m = state.mix;
-  const eAmp = Math.max(0.18, rt.ampEnv);
-  rt.oscLevels[0] = m.osc1On ? clamp01(m.osc1) * eAmp : 0;
-  rt.oscLevels[1] = m.osc2On ? clamp01(m.osc2) * eAmp : 0;
-  rt.oscLevels[2] = m.osc3On ? clamp01(m.osc3) * eAmp : 0;
-  rt.noiseLevel = m.noiseOn ? clamp01(m.noise) * eAmp : 0;
-  rt.modLevel = clamp01(state.modWheel * (0.45 + 0.55 * Math.abs(lfoWave)) * (state.oscMod || state.filterMod ? 1 : 0.35));
-
-  const mixSum = (rt.oscLevels[0] + rt.oscLevels[1] + rt.oscLevels[2] + rt.noiseLevel) * 0.42;
-  const outLvl = Math.min(1, mixSum * clamp01(state.volume) * (0.35 + 0.65 * rt.ampEnv) + (state.a440 ? 0.32 : 0));
-  rt.extLevel = m.extOn ? clamp01(m.ext * (0.28 + outLvl * 0.95)) : 0;
-  rt.vu += (Math.min(1, outLvl * (1 + rt.extLevel * 0.35)) - rt.vu) * Math.min(1, d * 14);
-
-  // Synthetic scope fallback when audio isn't running or muted
-  const phBase = rt.time * 18;
-  for (let i = 0; i < rt.scope.length; i++) {
-    const t = i / (rt.scope.length - 1);
-    const s1 = Math.sin(t * Math.PI * 4 + phBase) * rt.oscLevels[0];
-    const s2 = Math.sin(t * Math.PI * 6 + phBase * 1.03) * rt.oscLevels[1] * 0.7;
-    const s3 = (Math.sin(t * Math.PI * 2 + phBase * 0.5) >= 0 ? 1 : -1) * rt.oscLevels[2] * 0.45;
-    const drive = 1 + rt.extLevel * 1.6;
-    rt.scope[i] = Math.tanh((s1 + s2 + s3) * 0.55 * drive) * clamp01(state.volume) * (0.25 + 0.75 * rt.ampEnv);
-  }
+/** what its lights show: ON, it sounds, VU, where its needle has come to, WAVE, what comes out of it or null where nobody says.
+ * While it sounds each part is as bright as its own knob is turned up; how loud the whole is, the needle says */
+function readings(state, rt, on, vu, wave) {
+  const m = state.mix, at = (yes, v) => (on && yes ? clamp01(v) : 0);
+  rt.on = !!on; rt.vu = vu;
+  rt.oscLevels[0] = at(m.osc1On, m.osc1); rt.oscLevels[1] = at(m.osc2On, m.osc2); rt.oscLevels[2] = at(m.osc3On, m.osc3);
+  rt.noiseLevel = at(m.noiseOn, m.noise); rt.extLevel = at(m.extOn, m.ext); rt.modLevel = at(true, state.modWheel);
+  // (from where the wave next climbs through nothing, so a held note stands still)
+  let from = 0; if (wave) for (let i = 1; i < wave.length / 2; i++) if (wave[i - 1] <= 0 && wave[i] > 0) { from = i; break; }
+  for (let i = 0; i < rt.scope.length; i++) rt.scope[i] = on && wave ? wave[from + Math.round(i / (rt.scope.length - 1) * (wave.length / 2 - 1))] || 0 : 0;
   return rt;
 }
 
@@ -630,17 +573,11 @@ function createWebAudioEngine() {
     nodes.vca.gain.setTargetAtTime(0.0001, t, aRel * 0.35);
   }
 
-  function readScope(outArr) {
-    if (!nodes || !outArr) return false;
+  /** the last of what came out of it, or null */
+  function readScope() {
+    if (!nodes) return null;
     nodes.analyser.getFloatTimeDomainData(nodes.timeBuf);
-    const step = nodes.timeBuf.length / outArr.length;
-    let energy = 0;
-    for (let i = 0; i < outArr.length; i++) {
-      const v = nodes.timeBuf[Math.floor(i * step)] || 0;
-      outArr[i] = v;
-      energy += v * v;
-    }
-    return energy > 1e-6;
+    return nodes.timeBuf;
   }
 
   function stop() {
@@ -671,6 +608,7 @@ root.S88ModelDDsp = {
   filterResponseCurve,
   createRuntime,
   stepTick,
+  readings,
   createWebAudioEngine,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -258,6 +258,10 @@ function createRuntime() {
     outLevel: [0, 0, 0, 0, 0],
     outColor: ['#555555', '#555555', '#555555', '#555555', '#555555'],
     trails: [[], [], [], []],
+    hand: [null, null, null, null], // where each dial's hand is, once something has said: { x, y }
+    volts: [[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]],
+    turns: [0, 0, 0, 0],
+    fast: [false, false, false, false], // a dial that goes round too fast to be seen: a ring, and what it comes to on the whole
     vu: 0,
     simTime: 0,
   };
@@ -306,6 +310,101 @@ function pickScaleMidi(state, ch, seed) {
   return clamp(state.rootMidi + CHANNELS[ch].baseOct * 12 + sc[idx], 28, 92);
 }
 
+/** what comes of the dials' voltages (rt.volts) and the four gates (rt.lpg): the leads, the pins, each channel and each output.
+ * RACK: as the rack adds them up, a lead in full and the mixer opened by it, not as the page's own small sound does */
+function through(state, rt, rack) {
+  // Evaluate all control leads (source voltage -> distributor matrix / mixer mod)
+  for (let ch = 0; ch < 4; ch++) {
+    for (let o = 0; o < 5; o++) {
+      rt.distGain[ch][o] = clamp((state.matrixBias[ch] && state.matrixBias[ch][o]) || 0, 0, 1);
+    }
+  }
+  const leads = state.leads || [];
+  rt.leadVolt = new Array(leads.length).fill(0);
+  const chMod = [0, 0, 0, 0];
+  for (let i = 0; i < leads.length; i++) {
+    const ld = leads[i];
+    const v = clamp((rt.volts[ld.fromCh] && rt.volts[ld.fromCh][ld.fromOut]) || 0, 0, 1);
+    rt.leadVolt[i] = v;
+    if (ld.toKind === 'dist' && ld.toCh >= 0 && ld.toCh < 4 && ld.toIdx >= 0 && ld.toIdx < 5) {
+      rt.distGain[ld.toCh][ld.toIdx] = clamp(rt.distGain[ld.toCh][ld.toIdx] + v * (rack ? 1 : 0.95), 0, 1);
+    } else if (ld.toKind === 'mix' && ld.toCh >= 0 && ld.toCh < 4) {
+      chMod[ld.toCh] += rack ? v : v * 0.35;
+    }
+  }
+
+  // Channel levels (mixer sum * distributor knob * vactrol envelope)
+  for (let ch = 0; ch < 4; ch++) {
+    let mixSum = 0;
+    for (let k = 0; k < 3; k++) {
+      if (!state.inputMute[ch][k]) mixSum += clamp(state.mixer[ch][k] || 0, 0, 1);
+    }
+    const normMix = clamp(rack ? mixSum / 2 * (1 + chMod[ch]) : mixSum / 2.0 + chMod[ch], 0, 1);
+    rt.chLevel[ch] = clamp(normMix * clamp(state.distLevel[ch] || 0, 0, 1) * rt.lpg[ch], 0, 1);
+  }
+
+  // Spatial output levels & blended RGB ink color
+  let totalOut = 0;
+  for (let o = 0; o < 5; o++) {
+    const contrib = [0, 0, 0, 0];
+    let sum = 0;
+    for (let ch = 0; ch < 4; ch++) {
+      const c = rt.chLevel[ch] * rt.distGain[ch][o];
+      contrib[ch] = c;
+      sum += c;
+    }
+    rt.outLevel[o] = clamp(sum * clamp(state.master || 0, 0, 1), 0, 1);
+    rt.outColor[o] = blendOutputColor(contrib);
+    totalOut += rt.outLevel[o];
+  }
+  return totalOut;
+}
+
+/** nothing sounds: every lamp is out, and each hand stands where it was put, to start from there */
+function rest(state, rt) {
+  for (let ch = 0; ch < 4; ch++) {
+    rt.turns[ch] = rt.lpg[ch] = rt.pulseFlash[ch] = rt.chLevel[ch] = 0; rt.fast[ch] = false; rt.trails[ch] = []; rt.hand[ch] = { ...state.compass[ch] };
+    rt.volts[ch] = [0, 0, 0, 0, 0]; rt.distGain[ch] = [0, 0, 0, 0, 0];
+  }
+  rt.leadVolt = (state.leads || []).map(() => 0); rt.outLevel = [0, 0, 0, 0, 0]; rt.outColor = rt.outColor.map(() => '#4A463E');
+  return rt;
+}
+
+/** SECS on in the note that sounds, as the rack plays it (ui/spl/racks/west-distributor.spl, set by ui/os/core/lab-west.js): each dial
+ * goes round from where its hand was put, its five voltages follow its place, and its gate falls over each quarter turn. The same
+ * sums as the rack's own control side, which tests/true-lamps.test.mjs holds it to. PER: how many turns a second a rate of 1 is. Over
+ * three turns a second no picture can follow a dial (it would seem to stand or to go backwards): it is shown as what it comes to on
+ * the whole, as a lamp or an eye would take it */
+function rackTick(state, rt, secs, per = 1) {
+  const TURN = Math.PI * 2;
+  for (let ch = 0; ch < 4; ch++) {
+    const { x, y } = state.compass[ch], rate = state.running && state.rates[ch] > 0.005 ? state.rates[ch] : 0, far = Math.min(1, Math.hypot(x, y)), knobs = state.vsKnobs[ch], low = !rate ? 0.65 : ch === 2 ? 0.08 : 0.22;
+    rt.turns[ch] += Math.max(0, secs) * rate * per; const fast = rt.fast[ch] = rate * per > 3;
+    const from = (Math.atan2(y, x) / TURN + 1) % 1, at = rate ? (from + rt.turns[ch]) % 1 : from, a = far * Math.sin(TURN * (at + 0.125)), b = far * Math.sin(TURN * (at + 0.375)), near = v => (fast ? 0.25 + 0.125 * far * far : (0.5 + 0.5 * v) ** 2);
+    rt.volts[ch] = [near(-a) * knobs[0], near(b) * knobs[1], near(a) * knobs[2], near(-b) * knobs[3], knobs[4] * Math.max(0, 1 - 1.18 * (x * x + y * y))];
+    const left = 1 - at * 4 % 1, deep = fast ? (ch === 2 ? 0.2 : 1 / 3) : ch === 2 ? left ** 4 : left ** 2;
+    rt.pulseFlash[ch] = rate ? deep : 0; rt.lpg[ch] = low + (rate ? deep * (1 - low) : 0);
+    rt.hand[ch] = { x: far * Math.cos(TURN * at), y: far * Math.sin(TURN * at) };
+    // (behind it the way it has come, up to half a turn; round too fast to be seen, a ring)
+    const back = fast ? 1 : Math.min(0.5, rt.turns[ch]);
+    rt.trails[ch] = rate && back ? Array.from({ length: 25 }, (_, i) => { const q = TURN * (at - back * (1 - i / 24)); return [far * Math.cos(q), far * Math.sin(q)]; }) : [];
+  }
+  through(state, rt, true);
+  return rt;
+}
+
+/** what the plug-in's own engine says of itself (WestDistributor.h, telemetryJson) */
+function telemetry(state, rt, t) {
+  for (let ch = 0; ch < 4; ch++) {
+    const c = t.compass && t.compass[ch]; if (c) { rt.hand[ch] = { x: c.x, y: c.y }; rt.volts[ch] = computeCompassWeights(c.x, c.y, state.vsKnobs[ch]); const tr = rt.trails[ch], last = tr[tr.length - 1]; if (!last || Math.hypot(c.x - last[0], c.y - last[1]) > 0.04) { tr.push([c.x, c.y]); if (tr.length > 18) tr.shift(); } }
+    if (Array.isArray(t.lpg)) rt.lpg[ch] = t.lpg[ch]; if (Array.isArray(t.pulseFlash)) rt.pulseFlash[ch] = t.pulseFlash[ch];
+  }
+  through(state, rt);
+  if (Array.isArray(t.leadVolt)) rt.leadVolt = t.leadVolt; if (Array.isArray(t.outLevel)) rt.outLevel = t.outLevel;
+  return rt;
+}
+
+/** the dials of the page's own sound, where it has no engine (createAudioEngine plays what this says) */
 function stepControlTick(state, rt, dtRaw, rngFn) {
   const dt = clamp(dtRaw, 0, 0.1);
   const rand = rngFn || Math.random;
@@ -370,51 +469,9 @@ function stepControlTick(state, rt, dtRaw, rngFn) {
     vsMatrix[ch] = computeCompassWeights(cx, cy, state.vsKnobs[ch]);
   }
 
-  // 2. Evaluate all control leads (source voltage -> distributor matrix / mixer mod)
-  for (let ch = 0; ch < 4; ch++) {
-    for (let o = 0; o < 5; o++) {
-      rt.distGain[ch][o] = clamp((state.matrixBias[ch] && state.matrixBias[ch][o]) || 0, 0, 1);
-    }
-  }
-  const leads = state.leads || [];
-  rt.leadVolt = new Array(leads.length).fill(0);
-  const chMod = [0, 0, 0, 0];
-  for (let i = 0; i < leads.length; i++) {
-    const ld = leads[i];
-    const v = clamp((vsMatrix[ld.fromCh] && vsMatrix[ld.fromCh][ld.fromOut]) || 0, 0, 1);
-    rt.leadVolt[i] = v;
-    if (ld.toKind === 'dist' && ld.toCh >= 0 && ld.toCh < 4 && ld.toIdx >= 0 && ld.toIdx < 5) {
-      rt.distGain[ld.toCh][ld.toIdx] = clamp(rt.distGain[ld.toCh][ld.toIdx] + v * 0.95, 0, 1);
-    } else if (ld.toKind === 'mix' && ld.toCh >= 0 && ld.toCh < 4) {
-      chMod[ld.toCh] += v * 0.35;
-    }
-  }
-
-  // 3. Channel levels (mixer sum * distributor knob * vactrol envelope)
-  for (let ch = 0; ch < 4; ch++) {
-    let mixSum = 0;
-    for (let k = 0; k < 3; k++) {
-      if (!state.inputMute[ch][k]) mixSum += clamp(state.mixer[ch][k] || 0, 0, 1);
-    }
-    const normMix = clamp(mixSum / 2.0 + chMod[ch], 0, 1);
-    rt.chLevel[ch] = clamp(normMix * clamp(state.distLevel[ch] || 0, 0, 1) * rt.lpg[ch], 0, 1);
-  }
-
-  // 4. Spatial output levels & blended RGB ink color
-  let totalOut = 0;
-  for (let o = 0; o < 5; o++) {
-    const contrib = [0, 0, 0, 0];
-    let sum = 0;
-    for (let ch = 0; ch < 4; ch++) {
-      const c = rt.chLevel[ch] * rt.distGain[ch][o];
-      contrib[ch] = c;
-      sum += c;
-    }
-    rt.outLevel[o] = clamp(sum * clamp(state.master || 0, 0, 1), 0, 1);
-    rt.outColor[o] = blendOutputColor(contrib);
-    totalOut += rt.outLevel[o];
-  }
-
+  for (let ch = 0; ch < 4; ch++) { rt.volts[ch] = vsMatrix[ch]; rt.hand[ch] = { ...state.compass[ch] }; }
+  const totalOut = through(state, rt);
+  // (this page's own sound, where it has no engine, is made from this: the needle is that sound's level, ui/west-distributor.js)
   const targetVu = clamp(totalOut * 0.38, 0, 1);
   rt.vu += (targetVu - rt.vu) * clamp(dt * 12, 0, 1);
   return rt;
@@ -830,6 +887,9 @@ root.S88WestDistributorDsp = {
   createRuntime,
   computeCompassWeights,
   stepControlTick,
+  rackTick,
+  rest,
+  telemetry,
   repatchLead,
   resetLeads,
   toggleMatrixPin,
