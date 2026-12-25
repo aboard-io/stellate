@@ -1,0 +1,75 @@
+# MEMPHIS RAP: a tape copied too often: a cowbell plays the tune, a choir from a horror film hums behind, and
+# the words come in threes, twice as fast as the drums.
+let genre = {
+  name: "MEMPHIS RAP", from: "BOOM BAP", group: "SOUTHERN RAP", year: 1991, place: "Memphis",
+  tempo: [68, 78],
+  feel: {swing: 50},
+  key: ["C#", "D", "F"], scale: "harmonic minor", tune_scale: "minor",
+  harmony: {verse: [1, 1, 1, 1], chorus: [1, 1, 6, 5], bridge: [6, 6, 5, 5]},
+  form: {
+    sections: [{role: "intro", name: "FILM STARTS", bars: 4, with: ["texture", "chords"]}, {role: "chorus", name: "ONE LINE, LOOPED", bars: 8}, {role: "verse", name: "WORDS IN THREES", bars: 16, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "ONE LINE, LOOPED", bars: 8}, {role: "break", name: "BELL AND KICK", bars: 4, with: ["drums", "counter"]}, {role: "verse", name: "THREES AGAIN", bars: 16, with: ["drums", "bass", "lead", "counter", "texture"]}, {role: "chorus", name: "ONE LINE, LOOPED", bars: 8}, {role: "outro", name: "TAPE STOPS", bars: 4, with: ["chords", "texture", "counter"], tempo: [100, 60]}],
+  },
+  dials: {
+    dropouts: none, ghosts: none, hat_rolls: 20, chops: 10, lilt: none, pocket: none, echo: 20,
+    dirt: 25, wear: 55, bright: 38,
+  },
+  drums: {
+    kick: [{at: 0, hard: true}, {at: 5, chance: 40}, {at: 7, hard: true}, 10, {at: 13, chance: 30}],
+    open_hat: [{at: 10, chance: 25}],
+    then: [{kick: [{at: 0, hard: true}, 3, {at: 7, hard: true}, 10]}],
+    kit: "Boom kit, sampled", level: 0, dark: 2, reverb: 14,
+    effect: {type: "crush", amount: 50, mix: 50},
+  },
+  beat: {style: "machine"},
+  bass: {level: 0, effect: {type: "hard", amount: 45, mix: 60}},
+  chords: {
+    sound: "Upright piano, model", player: "FILM PIANO", plays: "line", level: -8, dark: 2,
+    pan: -10, reverb: 30, effect: none,
+  },
+  lead: {
+    player: "MASKED MC", level: 0, dark: 1, echo: 14,
+    effect: {type: "crush", amount: 35, mix: 35},
+  },
+  melody: {rests: 20, repeats: 80},
+  flow: {style: "triplets"},
+  texture: {sound: "Wide choir, sung", plays: "held", player: "CHOIR", level: -8},
+  counter: {
+    sound: "FM bell",
+    line: [[0, 5, 1], [3, 5, 1], [6, 6, 1], [8, 5, 1], [11, 3, 1], [14, 2, 1], [16, 1, 1], [19, 1, 1], [22, 3, 1], [24, 2, 2], [28, -1, 2]],
+    player: "COWBELL", level: 0,
+  },
+  voice: {sound: "Whisper", plays: "refrain", player: "WHISPER", level: -6},
+}
+
+let reading = {
+  defines: [
+    "Tuned cowbells of the 808 carry the tune",
+    "Triplet rap at double speed over a slow beat",
+    "Samples or copies of horror-film music",
+    "Cassette sound: dull, distorted, hissing",
+    "A hook of one line repeated many times",
+  ],
+  tempo: [64, 84],
+  meter: ["4/4"],
+  scale: ["minor", "harmonic minor"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "few",
+  has: ["boom kick", "bass", "bell", "upright piano", "choir", "singer", "whisper"],
+  lacks: ["guitar", "brass", "organ", "std snare"],
+  rhythm: "Slow boom machine with a thudding kick before three, plain hats; the voice moves in triplet sixteenths above it.",
+  melody: "A cowbell riff of a few falling notes, and a hook on one pitch.",
+  harmony: "One minor chord, with VI and V for the hook.",
+  instruments: "TR-808 with cowbell, cheap sampler and keyboard, four-track cassette machine.",
+  form: "Hook, long verse, hook; loops, hardly any change.",
+  production: "Made at home and copied from tape to tape: muffled, overdriven, voices doubled.",
+  who: "DJ Spanish Fly, DJ Squeeky, DJ Zirk, Three 6 Mafia with DJ Paul and Juicy J, Tommy Wright III, Playa Fly, Gangsta Boo, Al Kapone",
+  where: "Memphis, Tennessee",
+  when: "From the middle 1980s; at its height 1991 to 1997",
+  from: ["electro-funk", "Southern hip-hop", "horror film scores"],
+  led_to: ["crunk", "trap", "phonk"],
+  hear: ["Mystic Stylez, Three 6 Mafia, 1995", "On the Run, Tommy Wright III, 1996"],
+  articles: ["Memphis rap", "Three 6 Mafia", "Phonk"],
+  sure: "fairly",
+  own: ["Both records' dates", "The cowbell as the tune"],
+  cannot: ["A tuned 808 cowbell: an FM bell stands for it"],
+}
