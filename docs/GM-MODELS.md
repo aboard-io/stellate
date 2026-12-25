@@ -345,3 +345,50 @@ Every program falls into one of three buckets: **(1) Dedicated physical model** 
 3. **Remove `thread_local` from `Fit.h` under `__EMSCRIPTEN__`:** In single-threaded Web Workers, `Fit.h`'s `thread_local` degrades cleanly if guarded with `#ifdef __EMSCRIPTEN__` -> plain storage (avoids TLS emulation overhead in wasm).
 4. **Browser worker coordinator (JS):** Main thread holds one `CmaSession`, sends each dropped recording `ArrayBuffer` once to workers to compute/cache `Feat` (or computes `Feat` in IndexedDB), then dispatches `askCheap()` / `promote` slices to `N` Web Workers (`navigator.hardwareConcurrency - 1`) via `postMessage` and reports progress + live audition WAV/preset back to the UI.
 5. **Expose `StruckKeys.cpp`, `Guitar.cpp`, `Piano.cpp`, `Bowed.cpp` kinds in `renderModel()`:** Currently `fit_core.cpp` renders `brass`, `wind`, and `synth`; adding `bowed`, `flue`, `freereed`, `guitar`, `struck`, and `piano` (~20 lines each) lets browser workers fit every acoustic family through the same wasm module.
+
+## Struck things and effects (55, 113 to 117, 119 to 127)
+
+2026-12-25. All fifteen play models of ours. Four of them (113, 114, 115, 117) could be measured against recordings that were
+not fitted, by the audit's own objective (`s88fit score-wav`, lower is better), the network beside it with its better octave named.
+The other eleven have no pitched recordings here, so they rest on published physics, on the rails and on their spectrograms.
+**Nobody has listened to them yet.** CPU is one voice at 48 kHz in the WebAssembly engine, on a busy machine.
+
+| # | Program | Before | Now | Model | Network | CPU | Trim |
+|---|---|---|---|---|---|---|---|
+| 55 | Orchestra hit | network | `Orchestra hit, model` | | | 4 to 5% | -1.3 |
+| 113 | Agogo | network | `Agogo, model` | 37.5 | 53.9 (50.7 an octave down) | 0.7% | 8.5 |
+| 114 | Steel drums | network | `Steel pan, model` | 22.4 hard, 29.0 middling, 56.6 soft | 39.1, 36.2, 62.4 | 0.6% | 6.8 |
+| 115 | Woodblock | network | `Woodblock, model` | 45.5 | 59.9 (45.1 an octave down) | 0.6% | 17.9 |
+| 116 | Taiko | network | `Taiko, model` | | | 0.7% | 8.3 |
+| 117 | Melodic tom | network | `Melodic tom, model` | 24.7 | 52.1 (48.3 an octave down) | 0.7% | 3.6 |
+| 119 | Reverse cymbal | network | `Reverse cymbal, model` | | | 1.3 to 2.3% | 10.2 |
+| 120 | Fret noise | network | `Fret noise, model` | | | 0.8% | 3.4 |
+| 121 | Breath noise | network | `Breath noise, model` | | | 0.7% | 3.0 |
+| 122 | Seashore | network | `Seashore, model` | | | 0.8% | 5.3 |
+| 123 | Bird tweet | network | `Bird tweet, model` | | | 0.8% | 10.4 |
+| 124 | Telephone | network | `Telephone, model` | | | 0.7% | 1.2 |
+| 125 | Helicopter | network | `Helicopter, model` | | | 0.8% | 11.0 |
+| 126 | Applause | network | `Applause, model` | | | 0.8% | 10.0 |
+| 127 | Gunshot | network | `Gunshot, model` | | | 0.8% | 8.2 |
+
+What each is, and what a listener knows it by:
+
+- **Orchestra hit.** Bowed strings, a trombone, a kettledrum two octaves down and a struck cymbal, all started by one key.
+- **Agogo.** A folded iron cone: a few partials that do not line up, one of them ringing on. Fitted (`tools/pluck/fitted/agogo.json`).
+- **Steel pan.** A dented steel dish whose octave and twelfth swell in after the strike (docs/STRUCK.md).
+- **Woodblock.** The kit's block, tuned, sounding two octaves over the key.
+- **Taiko.** A nagado-daiko worked out from its hides, its barrel and its air: no recording. The two hides move together and against
+  each other (Suzuki and Hwang 2008), so the low note beats. The wheel moves the stick out to the wooden rim.
+- **Melodic tom.** A fitted tom on the key, whose note falls as the skin settles.
+- **The effects** are eight models of the WILD kind and the syrinx (docs/WILD.md, "Things that happen").
+
+Two equal blows differ: by 6 to 17 dB below the sound itself on the struck ones, and wholly on the effects.
+
+**How the pan was put right.** It was behind the network at first (48.6 against 32.3 hard). The fit had read only half the recordings,
+and its upper partials were 15 to 20 dB too loud. The table's numbers for it are for the recordings now read, five keys never fitted;
+an earlier table's 43.1 against 38.9 was measured on other strokes.
+
+**Weak.** The pan's softest notes, one of five of which scored 126. The woodblock, level with the network when that is played an octave down;
+some of its strokes were in its skin's own fit, so 45.5 is not wholly held out. The agogo's recordings are nearly all loud, so its soft notes
+are set by hand, as are the taiko's. The applause is spikier than six recorded audiences (its level over 5 ms spreads 16 to 32 dB, theirs 3 to 11)
+and brighter by 3 dB or more at 8 kHz. Orchestra hit costs up to 74% of real time with sixteen keys down.
