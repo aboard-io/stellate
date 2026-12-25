@@ -334,7 +334,7 @@
     "t": "The track of the post office. Without it, the selected track, or the first track that has one."
    },
    "needs": "a post office on a track",
-   "notes": "`SAW`, `RETURN` and `NEXTDOOR` act on the newest note that waits on the wall. Without one, nothing happens.",
+   "notes": "`SAW`, `RETURN` and `NEXTDOOR` act on the newest note that waits on the wall. Without one, nothing happens. `LOST` needs a letter that has fallen behind the wall, which takes a while.",
    "example": "post.use t=0\npost.bell\npost.do id=\"SAW\"",
    "see": [
     "post.nextDoor",

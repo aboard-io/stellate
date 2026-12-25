@@ -1,0 +1,72 @@
+/* The room has the song's bar and Close already. The office has the rest. */
+.po {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--pl-ground);
+  font-size: max(14px, 1rem);
+}
+.po [hidden] { display: none !important }
+.po .rbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px }
+.po .rbar > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100% }
+.po .pl-b, .po .pl-pop > button { min-width: 44px; min-height: 44px }
+.po .pl-b { white-space: normal; overflow-wrap: anywhere }
+.po .rbar .pl-sl {
+  height: auto;
+  min-height: 44px;
+  min-width: 104px;
+  padding: 1px 4px 23px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.po .pl-sl i { top: auto; bottom: 10px }
+.po .pl-sl u { top: auto; bottom: 4px }
+.po .pl-sl span { pointer-events: none }
+.po-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 12px;
+  background: #8fb0ab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.po canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none }
+.po-wall, .po-wall > div { display: contents }
+.po-spot { position: absolute; padding: 0; border: 0; background: none; pointer-events: none; border-radius: 3px }
+.po .po-spot:focus-visible { outline: 3px solid #fffaf0; outline-offset: -2px; box-shadow: 0 0 0 5px #1e2d48 }
+/* what the office has to say, printed, on the front of the counter */
+.po-card {
+  position: absolute;
+  left: 50%;
+  max-width: min(330px, 92%);
+  width: max-content;
+  transform: translate(-50%, -50%) rotate(-0.8deg);
+  padding: 7px 16px 8px;
+  background: #fffaf0;
+  color: #1e2d48;
+  border-top: 5px solid #1e2d48;
+  box-shadow: 0 3px 6px rgb(38 22 12 / 40%);
+  font: 600 max(15px, 1rem)/1.28 "Gill Sans", "Gill Sans MT", Cabin, sans-serif;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.po-read { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
+@media (max-width: 480px) {
+  .po { padding: 6px; gap: 4px }
+  .po .rbar { font-size: max(13px, 1rem); gap: 4px }
+  .po .rbar > div { width: 100%; gap: 4px }
+  .po .rbar .pl-b { flex: 1 1 auto; padding: 0 5px !important; gap: 3px }
+  .po .rbar .pl-sl { flex: 1 0 30%; min-width: 90px }
+}
+@media (max-height: 560px) and (min-width: 700px) {
+  .po .rbar .pl-sl { min-width: 84px }
+}

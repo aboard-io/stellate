@@ -5765,6 +5765,86 @@ tape-table-view = View
 tape-table-what-it-is-counted-from = What it is counted from
 tape-table-what-it-records = What it records
 tape-table-whole-bars = Whole bars
+post-office-title = The post office
+post-office-about = Every note is posted and delivered later. Miss Frith does it correctly, Len is in a hurry, and there is no snail.
+post-office-sign = POST OFFICE
+post-office-stage = The post office. Miss Frith at the counter, Len on his round, and a wall of pigeonholes
+post-office-controls = Post office settings
+post-office-bell = Ring the bell
+post-office-bell-help = The bell is posted like anything else, and comes back later
+post-office-rang = The bell is in the post
+post-office-make = Make a mistake
+post-office-make-help = Have something go wrong now, by hand
+post-office-setting = { $name }: { $value }
+post-office-amount = { $name } { $value }
+post-office-on = On
+post-office-on-help = The track whose notes are posted
+post-office-track = Track { $index }
+post-office-round = Round
+post-office-round-help = How long Len takes along the wall
+post-office-half-bar = 1/2 bar
+post-office-next-door = Next door
+post-office-next-door-help = Whose instrument plays the notes Len leaves with the wrong neighbour
+post-office-nobody = Nobody
+post-office-sorting = Sorting
+post-office-sorting-help = How much the weight of a note decides its wait. Light ones come back sooner
+post-office-again = Again
+post-office-again-help = How much of a note is posted again each time it is delivered
+post-office-stamp = Stamp
+post-office-stamp-help = How hard Miss Frith stamps what has been out before
+post-office-wear = Wear
+post-office-wear-help = How much of the highs handling and teeth take away
+post-office-mistakes = Mistakes
+post-office-mistakes-help = How often something goes wrong. At 0 nothing does
+post-office-mix = Mix
+post-office-mix-help = The post against the track as it is played
+post-office-do-saw = Saw the last letter into four
+post-office-do-return = Return the last letter to sender
+post-office-do-nextdoor = Leave the last letter next door
+post-office-do-snail = Post the snail
+post-office-do-closing = Last collection: take everything now
+post-office-do-lost = Find a letter behind the wall
+post-office-card-saw =
+    Too long for the hole.
+    Now it is four.
+post-office-card-return =
+    Occupied.
+    Returned to sender.
+post-office-card-nextdoor =
+    You were in. He was quicker.
+    Left with next door.
+post-office-card-snail =
+    An item without an address
+    has been sent on.
+post-office-card-closing =
+    Last collection.
+    He has a bus.
+post-office-card-lost =
+    Found behind the wall. Posted in bar { $bar }.
+    We apologise for the delay.
+post-office-card-no-snail =
+    There is no snail. Some items
+    may be shorter than posted.
+post-office-wall = Pigeonholes. High notes are in the top row and come from the right. Len goes along the holes in time
+post-office-wall-help = Arrow keys go from hole to hole. Enter puts the last note in an empty hole, or picks up the letter in a full one. Enter again puts it down
+post-office-hole = Row { $row }, hole { $hole }, { $count ->
+    [0] empty
+    [one] { $count } letter
+   *[other] { $count } letters
+    }
+post-office-put = The last note is in row { $row }, hole { $hole }
+post-office-picked = Picked up. Choose a hole
+post-office-moved = Moved to row { $row }, hole { $hole }
+post-office-put-back = Put back
+post-office-went = Len has taken it
+post-office-len = Len: last collection
+post-office-snail = The snail
+post-office-snail-help = Arrow keys move it. It eats the highs of the letter it is on
+post-office-try-again = That did not work. Try again
+post-office-no-room = Every track has three inserts. Remove one to open a post office
+post-office-no-engine =
+    Closed for improvements. This copy
+    of the engine has no post office yet.
 goodnight-after-record = { $beats } · { $count ->
     [one] { $seconds } second
    *[other] { $seconds } seconds

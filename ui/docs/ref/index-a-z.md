@@ -1277,6 +1277,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The plan](../grand-tour.md#the-plan), The grand tour
 - [The plane](ref-keys.md#the-plane), Keyboard shortcuts
 - [The players of a genre](../genres.md#the-players-of-a-genre), Genres and the composer
+- [The post office](../studios.md#the-post-office), Studios and rooms
 - [The presets library](lib-presets.md)
 - [The pro-compose library](lib-pro-compose.md)
 - [The racks library](lib-racks.md)

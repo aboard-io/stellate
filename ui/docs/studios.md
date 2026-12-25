@@ -20,7 +20,7 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [A very long goodnight](#a-very-long-goodnight), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [A very long goodnight](#a-very-long-goodnight), [The post office](#the-post-office), [Stellate 85](#stellate-85) |
 
 Table: The groups on the shelf Studios
 
@@ -392,6 +392,28 @@ Choose **Stay** to keep both rabbits still while you move things. Under **Tricks
 Use **Tab** to find each part. Press **Enter** on the knocker. Use the arrow keys to move a part. Hold **Shift** for bigger steps.
 
 The kitchen clock goes on a minute each lap. At five, Bert brings his lunch out.
+
+## The post office
+
+[The post office](#lab:post-office/in) is a delay in which every note of a track is a letter. Miss Frith weighs it at the counter and puts it in a pigeonhole. Len walks along the holes in time with the song, and a letter is heard when he takes it out.
+
+To hear a track come back by post:
+
+1. Open **The post office** in **Tape and grain**.
+2. Tap the brass bell.
+   The ring goes into a hole and comes back when Len gets there.
+3. Choose the track to post under **On**, and play the song.
+   Quiet notes come back sooner than loud ones. Low notes are in the bottom row and come from the left.
+4. Press an empty hole to put the last note in it too.
+5. Drag a letter to another hole to hear it then.
+
+Things go wrong, each for a reason. A long note is sawn into four. A note whose hole is taken is turned round and plays backwards. When three are due at once, one is left next door. Turn **Mistakes** down for fewer of them. Choose **Make a mistake** to hear one now. **Next door** chooses the track whose instrument plays the notes left with the wrong neighbour, and nobody is chosen to begin with.
+
+Press Len for the last collection: everything on the wall, one sixteenth apart. Drag the snail to what you want duller.
+
+Use **Tab** to find each part, and the arrow keys to go from hole to hole. Press **Enter** to pick up a letter and again to put it down.
+
+The room is the insert [POST OFFICE](ref/ref-inserts.md), and works without the room open. A script can do all of it with [the insert commands](ref/cmd-insert.md).
 
 ## Stellate 85
 

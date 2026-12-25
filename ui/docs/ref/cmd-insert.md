@@ -697,7 +697,7 @@ Table: Arguments of post.do
 
 Needs: a post office on a track.
 
-> **Note:** `SAW`, `RETURN` and `NEXTDOOR` act on the newest note that waits on the wall. Without one, nothing happens.
+> **Note:** `SAW`, `RETURN` and `NEXTDOOR` act on the newest note that waits on the wall. Without one, nothing happens. `LOST` needs a letter that has fallen behind the wall, which takes a while.
 
 ```spl alone
 post.use t=0
