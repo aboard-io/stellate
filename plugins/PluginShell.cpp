@@ -233,7 +233,7 @@ public:
         {
             const std::lock_guard<std::recursive_mutex> lock(mu);
             const Json j = Json::parse(std::string(is.bank[size_t(i)].first, is.bank[size_t(i)].second));
-            const bool on = west && Json::parse(west->stateJson())["power"].num() != 0; // (another preset while it plays: it plays on)
+            const bool on = playing(); // (another preset while it plays: it plays on)
             take(j["song"], j["doc"]);
             if (on) west->setPower(true);
             for (size_t k = 0; k < params.size(); ++k) stand(k, float(j["p"][k].num()));
@@ -256,6 +256,7 @@ public:
         }
     }
     void setSong(const std::string& song) { const std::lock_guard<std::recursive_mutex> lock(mu); if (studio) studio->setSong(song); }
+    bool playing() const { return west && Json::parse(west->telemetryJson())["power"].num() != 0; }
     void setWest(const std::string& state) {
         west->loadStateJson(state);
         for (size_t k = 0; k < params.size(); ++k) hand(k, west->getParam(int(k)));
@@ -453,7 +454,8 @@ private:
         }
         if (proc.west) { // (the paper page's own words: ui/west-distributor.js)
             if (cmd == "wdGetState") return utf8(proc.west->stateJson());
-            if (cmd == "wdSetState") { proc.setWest(text(1)); return true; }
+            if (cmd == "wdSetState") { const bool on = proc.playing(); proc.setWest(text(1)); proc.west->setPower(on); return true; } // (the page's copy may be older than the last note: whether it plays is asked for by itself)
+            if (cmd == "wdPower") { proc.west->setPower(num(1, 0) != 0); return true; }
             if (cmd == "wdStrike") { proc.west->setPower(true); proc.west->strikeChannel(int(num(1, 0)), int(num(2, -1))); return true; }
             if (cmd == "wdNote") { proc.west->setPower(true); proc.west->noteOn(int(num(1, 48)), float(num(2, 0.85))); return true; }
             if (cmd == "wdTelemetry") return utf8(proc.west->telemetryJson());

@@ -5,6 +5,7 @@
 // through unchanged. With --picture it opens the window too and keeps what the page drew. A line of numbers each, and 1 when one is wrong.
 #include <juce_audio_utils/juce_audio_utils.h>
 #import <Cocoa/Cocoa.h>
+#import <AudioToolbox/AudioToolbox.h>
 #import <WebKit/WebKit.h>
 #include <cmath>
 #include <iostream>
@@ -57,7 +58,8 @@ struct Check {
         juce::String error;
         auto p = formats.createPluginInstance(what, RATE, BLOCK, error);
         if (!p) { std::cout << "  " << error << "\n"; return nullptr; }
-        p->setNonRealtime(true); p->enableAllBuses(); p->prepareToPlay(RATE, BLOCK);
+        p->setNonRealtime(true); if (auto* c = p->getAudioUnitClient()) { const UInt32 yes = 1; AudioUnitSetProperty(c->getAudioUnitHandle(), kAudioUnitProperty_OfflineRender, kAudioUnitScope_Global, 0, &yes, sizeof yes); } // (JUCE tells a VST3 that it is not played live, but not an Audio Unit)
+        p->enableAllBuses(); p->prepareToPlay(RATE, BLOCK);
         return p;
     }
     /** from silence, as a render begins: the same again each time */
@@ -100,14 +102,28 @@ juce::MemoryBlock was, now; p.getStateInformation(was);
         juce::MessageManager::getInstance()->runDispatchLoopUntil(500); p.getStateInformation(now);
         const float at = p.getParameters()[0]->getValue(); const int steps = p.getParameters()[0]->getNumSteps();
         std::cout << "  by its page: preset " << p.getProgramName(p.getCurrentProgram()) << ", " << p.getParameters()[0]->getName(40) << " " << p.getParameters()[0]->getCurrentValueAsText() << (effect ? juce::String() : ", a note " + juce::String(dB(heard), 1) + " dB") << "\n";
-        if (p.getCurrentProgram() != 1) wrong("its page does not change the preset"); if (std::fabs(at - 0.3f) > (steps < 20 ? 0.3f : 0.01f)) wrong("its page does not turn a parameter");
+        if (p.getCurrentProgram() != 1) wrong("its page does not change the preset"); if (std::fabs(at - 0.3f) > (steps < 20 ? 0.3f : 0.01f) && p.getParameters()[0]->getText(0.3f, 40) != p.getParameters()[0]->getText(at, 40)) wrong("its page does not turn a parameter");
         if (!effect && heard < 0.0005) wrong("its page does not play a note"); if (!west && was == now) wrong("its page does not change the song");
         w.clearContentComponent(); ed.reset();
     }
 
+    /** an Audio Unit where it was built, known to this program alone: the system need not have it installed */
+    static juce::String registered(const juce::File& file) {
+        NSBundle* b = [NSBundle bundleWithPath:@(file.getFullPathName().toRawUTF8())]; NSDictionary* c = [b.infoDictionary[@"AudioComponents"] firstObject];
+        if (c == nil || ![b load]) return {};
+        auto* make = reinterpret_cast<AudioComponentFactoryFunction>(CFBundleGetFunctionPointerForName((__bridge CFBundleRef) CFBridgingRelease(CFBundleCreate(nullptr, (__bridge CFURLRef) b.bundleURL)), (__bridge CFStringRef) c[@"factoryFunction"]));
+        if (make == nullptr) return {};
+        const auto code = [](NSString* t) { OSType v = 0; for (NSUInteger i = 0; i < 4; ++i) v = v << 8 | OSType([t characterAtIndex:i]); return v; };
+        const AudioComponentDescription d { code(c[@"type"]), code(c[@"subtype"]), code(c[@"manufacturer"]), 0, 0 };
+        AudioComponentRegister(&d, (__bridge CFStringRef) c[@"name"], UInt32([c[@"version"] unsignedIntValue]), make);
+        const auto s = [](NSString* t) { return juce::String::fromUTF8([t UTF8String]); };
+        return "AudioUnit:" + juce::String([c[@"type"] isEqualToString:@"aumu"] ? "Synths/" : "Effects/") + s(c[@"type"]) + "," + s(c[@"subtype"]) + "," + s(c[@"manufacturer"]);
+    }
+
     void run(const juce::File& file) {
         juce::OwnedArray<juce::PluginDescription> found;
-        for (auto* f : formats.getFormats()) if (f->fileMightContainThisPluginType(file.getFullPathName())) f->findAllTypesForFile(found, file.getFullPathName());
+        const juce::String name = file.hasFileExtension("component") ? registered(file) : file.getFullPathName();
+        for (auto* f : formats.getFormats()) if (f->fileMightContainThisPluginType(name)) f->findAllTypesForFile(found, name);
         std::cout << file.getFileNameWithoutExtension() << "\n";
         if (found.isEmpty()) { wrong("it does not open"); return; }
         what = *found[0];

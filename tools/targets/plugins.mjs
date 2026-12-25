@@ -14,6 +14,6 @@ export async function build({ root, out }) {
   const list = JSON.parse(fs.readFileSync(path.join(root, 'plugins/catalog.json'), 'utf8')).plugins.filter((/** @type {any} */ p) => !only || only.split(',').includes(p.id)); if (!list.length) throw new Error('No plug-in called ' + only);
   go('cmake', ['-S', root, '-B', dir, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DS88_MAC_VSTS=ON', '-DS88_LTO=OFF', '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64', '-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0', ...(process.env.JUCE_DIR ? ['-DFETCHCONTENT_SOURCE_DIR_JUCE=' + path.resolve(process.env.JUCE_DIR)] : [])]);
   go('cmake', ['--build', dir, '-j', jobs, '--target', ...(only ? [...list.map((/** @type {any} */ p) => p.target + '_All'), 'PluginCheck'] : ['plugins'])]);
-  go(path.join(dir, 'PluginCheck_artefacts/Release/PluginCheck'), list.map((/** @type {any} */ p) => path.join(dir, `${p.target}_artefacts/Release/VST3/${p.name}.vst3`)));
+  go(path.join(dir, 'PluginCheck_artefacts/Release/PluginCheck'), list.flatMap((/** @type {any} */ p) => ['VST3/' + p.name + '.vst3', 'AU/' + p.name + '.component'].map(f => path.join(dir, `${p.target}_artefacts/Release`, f))));
   return pack({ build: dir, out, only });
 }
