@@ -3666,6 +3666,7 @@ video-scene-bars = { $count ->
        *[other] Scene { $index }, { $name }, { $count } bars
     }
 video-scene-name = Name
+video-scene-numbered = { $index } { $name }
 video-scenes-first-to-last = Scenes, first to last
 video-send-it-back = Send it back
 video-set-as = Set as
@@ -3687,6 +3688,204 @@ video-where-it-is = Where it is
 video-which-end-of-the-scene = Which end of the scene
 video-words = Words
 video-your-own = Your own
+video-room-across = Across
+video-room-add = Add
+video-room-add-an-effect = Add an effect
+video-room-add-footage = Add footage
+video-room-add-footage-help = Bring in a film from this device
+video-room-add-named = Add { $name }
+video-room-amount = Amount
+video-room-another-way = Another way
+video-room-another-way-effect = The same effect, broken in other places
+video-room-another-way-wipe = Broken in other places
+video-room-at-its-end = At its end
+video-room-at-the-edge = At the edge of the scene. Trim the clip to move it farther
+video-room-backwards = Backwards
+video-room-bar-and-beat = Bar { $bar }, beat { $beat }
+video-room-choose-a-clip = Choose a clip
+video-room-choose-a-clip-help = Choose a clip below. Drag its ends to trim, or use Cut. Use Blend for a clip wipe or the diamond for a scene wipe. For words, choose { video-room-shelf-titles } on the shelf.
+video-room-choose-a-video-file = Choose a video file, such as an MP4
+video-room-choose-to-split = Choose a clip to split
+video-room-choose-to-take-out = Choose a clip to take out
+video-room-clip = { $name }, { $scene }, { $layer ->
+        [front] front
+        [second] second
+        [third] third
+       *[back] back
+    }, from beat { $from } for { $count ->
+        [one] { $count } beat
+       *[other] { $count } beats
+    }
+video-room-clip-at = { $name } · beat { $beat }
+video-room-clip-changed = The clip changed. Choose its sound again
+video-room-clip-fx = fx
+video-room-clip-help = Choose to edit. Use the arrows to move the line and S to split.
+video-room-clip-list = Clip list
+video-room-clips-did-not-load = Clips did not load. Add footage from your device
+video-room-clips-overlap = Clips overlap. Use the clip list to choose either one
+video-room-clock = Bar { $place }
+video-room-close-the-gap = Close the gap
+video-room-close-the-gap-help = Move it up to what comes before it
+video-room-comes-in-by = Comes in by
+video-room-damage = Damage
+video-room-down = Down
+video-room-drag-beginning = Drag its beginning
+video-room-drag-end = Drag its end
+video-room-drive-bar = On the bar
+video-room-drive-beat = On the beat
+video-room-drive-fall = Fades
+video-room-drive-held = Stays
+video-room-drive-rise = Grows
+video-room-drive-sound = With the sound
+video-room-earlier-key = Earlier key
+video-room-earlier-key-help = To the key before
+video-room-ease-jumps = Jumps
+video-room-effect = Effect
+video-room-effect-colour = Colour
+video-room-effect-not-here = Choose another effect or take this one off
+video-room-effect-on = On
+video-room-export-help = Choose Video in Export to save the film
+video-room-export-how = Choose Video. Turn off The song for just the film
+video-room-film = Film
+video-room-film-has-no-sound = Choose a film with sound or add a recording in Song
+video-room-film-in-use = { $name } is in this song. Take its clips out first
+video-room-film-lost = Add this film again from your device
+video-room-film-not-here = This film is not here. Try another clip
+video-room-find =
+    .aria-label = Find footage
+    .placeholder = Find
+video-room-footage =
+    .aria-label = Footage
+video-room-frames = { $value }f
+video-room-from = From
+video-room-goes-on = Goes on
+video-room-grade-colour = Colour
+video-room-grade-contrast = Contrast
+video-room-grade-fade = Faded
+video-room-grade-grain = Grain
+video-room-grade-hue = Hue
+video-room-grade-light = Light
+video-room-grade-warm = Warmth
+video-room-hide-this-layer = Hide this layer
+video-room-how-much = How much
+video-room-in-time = In time
+video-room-into = Into { $scene }
+video-room-into-by = Into { $scene } by { $change }
+video-room-its-own-time = Its own time
+video-room-key-here = Key here
+video-room-keys-full = Take a key away before adding one
+video-room-lasts = Lasts
+video-room-later-key = Later key
+video-room-later-key-help = To the key after
+video-room-layer = Layer
+video-room-line-after-start = Put the line after the start of the clip
+video-room-line-before-end = Put the line before the end of the clip
+video-room-line-in-scene = Put the line in this scene first
+video-room-line-inside-clip = Put the line inside the clip first
+video-room-loop-hold = Holds its last picture
+video-room-loop-once = Stops showing
+video-room-loop-ping = There and back
+video-room-loop-round = Goes round
+video-room-move-to-line = Move to line
+video-room-moves-help = Set a key at the line. Turning { video-moves } off clears the keys and keeps this pose
+video-room-no-films-yet = Your films will be here. Add footage, or drop a film on this page
+video-room-no-room-at-line = Move the line left or choose the next scene
+video-room-no-such-part = Choose a part of the film that still plays. Try another clip
+video-room-no-track-free = Remove a track to make room for the sound
+video-room-not-kept = { $count ->
+        [one] This browser will not keep { $name }. It plays until you close the page. Save the song to a file to keep it
+       *[other] This browser will not keep these films. They play until you close the page. Save the song to a file to keep them
+    }
+video-room-not-opened = { $more ->
+        [0] Could not open { $name }. Try an MP4 or check device space
+       *[other] Could not open { $name } and { $more } more. Try an MP4 or check device space
+    }
+video-room-nothing-found = Try another name or clear Find
+video-room-once-in = { $count ->
+    [one] Once in { $count } beat
+   *[other] Once in { $count } beats
+    }
+video-room-opacity = Opacity
+video-room-others-in-yours = Choose the other films from { video-room-shelf-yours }
+video-room-part-too-short = Choose a longer part of the film. Try another clip
+video-room-picture =
+    .aria-label = The film at the line
+video-room-pixels = { $value }px
+video-room-playhead = Playhead in beats
+video-room-preset = Preset
+video-room-preset-custom = Custom
+video-room-preset-default = Default
+video-room-put-sound-in-song = Put its sound in the song
+video-room-reading = Reading { $name }
+video-room-reading-sound = Reading its sound
+video-room-remove = Remove
+video-room-remove-a-track = Remove a track first to make room for the sound. Try another clip
+video-room-remove-film = Remove { $name } from this browser
+video-room-remove-from-browser = Remove from this browser
+video-room-remove-sure = Remove?
+video-room-ripple = Ripple
+video-room-ripple-help = What comes after a clip moves up when it is taken out or made shorter
+video-room-ripple-no-room = Turn { video-room-ripple } off or shorten the next clip first
+video-room-row-bars = Bars
+video-room-row-scenes = Scenes
+video-room-settings = Settings
+video-room-settings-group =
+    .aria-label = { video-room-settings }
+video-room-shelf =
+    .aria-label = Shelf
+video-room-shelf-titles = Titles and lyrics
+video-room-shelf-yours = Yours
+video-room-slip = Slip
+video-room-slip-help = Move the film inside the clip. The cut stays put
+video-room-snap-bar = A bar
+video-room-snap-beat = A beat
+video-room-snap-half = Half a beat
+video-room-snap-nothing = Nothing
+video-room-snap-quarter = A quarter beat
+video-room-snap-to = Snap to
+video-room-sound-added = Sound added on its own track at the original speed
+video-room-sound-failed = { $error }. Try another clip
+video-room-sound-help = Copy the first pass to its own track at the original speed. Later edits stay separate.
+video-room-sound-needs-film = Choose a film to use its sound
+video-room-sound-not-added = Could not add the sound. Try another clip
+video-room-speed = Speed
+video-room-speed-needs-own-time = Choose { video-room-its-own-time } to set the speed
+video-room-split = Split
+video-room-split-help = Cut the chosen clip in two at the line
+video-room-spread = Spread
+video-room-tab-blend = Blend
+video-room-tab-colour = Colour
+video-room-tab-cut = Cut
+video-room-tab-effects = Effects
+video-room-tab-motion = Motion
+video-room-tab-sound = Sound
+video-room-take-it-off = Take it off
+video-room-take-key-away = Take key away
+video-room-take-out = Take out
+video-room-time =
+    .aria-label = The song’s bars
+video-room-times-over = { $value }x
+video-room-title = Video
+video-room-to = To
+video-room-to-the-end = To the end
+video-room-trim-end = Trim end
+video-room-trim-start = Trim start
+video-room-wipe-blinds = Blinds
+video-room-wipe-down = From above
+video-room-wipe-help = { $count ->
+    [one] Overlap another clip behind this one for { $count } beat to wipe between them.
+   *[other] Overlap another clip behind this one for { $count } beats to wipe between them.
+    }
+video-room-wipe-in = Wipe in
+video-room-wipe-iris = Iris
+video-room-wipe-left = From left
+video-room-wipe-none = None
+video-room-wipe-right = From right
+video-room-wipe-up = From below
+video-room-zoom = How wide the bars are
+video-room-zoom-bars = Bars
+video-room-zoom-closer = Bars closer together
+video-room-zoom-wider = Bars wider apart
 writing-a-new-first-picture-at-random = A new first picture at random
 writing-a-ramp = A ramp
 writing-a-rule-changes-what-plays-each = A rule changes what plays each time round. The notes you wrote

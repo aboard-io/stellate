@@ -8,13 +8,16 @@
 .r-video .v-what { flex: none; max-width: 150px; font-size: 1rem; overflow-wrap: anywhere }
 .r-video .v-row { flex: 1 1 36rem; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 2px 0 }
 .r-video .v-row > * { flex: none; max-width: 100% }
+/* earlier and later stand as they do on the bars below, in any language */
+.r-video .v-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; direction: ltr }
 .r-video .v-tools .pl-seg { flex-wrap: wrap; max-width: 100% }
 .r-video .v-row .v-none { flex: 1 1 16rem }
 .r-video .v-tools .pl-b, .r-video .v-tools .pl-seg button { white-space: normal; overflow-wrap: anywhere }
 .r-video .pl-pick, .r-video .pl-in { min-width: 0; max-width: 100%; height: auto; min-height: max(36px, 1.8em) }
 .r-video .v-pick, .r-video .v-snap { min-width: 0; max-width: 100% }
 .r-video .pl-knob.look b { font-size: .8125rem; overflow-wrap: anywhere; max-width: 100% }
-.r-video .pl-knob.look { min-width: min(4.75rem, 100%) }
+/* (a long name in another language makes its dial's place wider before it breaks in two) */
+.r-video .pl-knob.look { width: max-content !important; min-width: min(4.75rem, 100%); max-width: min(8rem, 100%) }
 .r-video .v-pick { display: flex; flex-direction: column; gap: 4px; font-size: .8125rem }
 .r-video .v-pick b { font-weight: 600; color: var(--pl-soft) }
 .r-video .v-none { margin: 0; color: var(--pl-soft); font-size: .875rem }
@@ -26,7 +29,7 @@
 .r-video .v-grid { flex: 1 1 0; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr)); gap: 8px; align-content: start; grid-auto-rows: max-content; padding: 3px }
 .r-video .v-zoom { display: flex; align-items: center; gap: 6px; font-weight: 600 }
 .r-video .v-grid .v-none { grid-column: 1 / -1; padding: 18px 6px; text-align: center }
-.pl .r-video .v-card { padding: 0; border-radius: 8px; overflow: hidden; background: #eef0f0; box-shadow: 0 1px 3px rgba(24, 30, 34, .3); text-align: left }
+.pl .r-video .v-card { padding: 0; border-radius: 8px; overflow: hidden; background: #eef0f0; box-shadow: 0 1px 3px rgba(24, 30, 34, .3); text-align: start }
 .r-video .v-card img, .r-video .v-card canvas { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover }
 .r-video .v-card span { display: block; padding: 4px 7px 5px; font-size: .75rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .r-video .v-view { min-width: 0; min-height: 0; display: grid; place-items: center; background: #101214; border-radius: 12px; overflow: hidden; container-type: size }
@@ -34,7 +37,7 @@
 .r-video .v-time { padding: 0; overflow: auto; overscroll-behavior-x: contain; touch-action: pan-x pan-y }
 .r-video .v-time [data-k] { scroll-margin-inline: var(--head) 10px }
 .r-video .v-lanes { position: relative; min-width: 100%; user-select: none; -webkit-user-select: none }
-.r-video .v-name { position: sticky; left: 0; z-index: 4; display: flex; align-items: center; width: calc(var(--head) - 6px); padding-left: 12px; box-sizing: border-box; font-size: .75rem; font-weight: 650; background: #fff; pointer-events: none }
+.r-video .v-name { position: sticky; left: 0; z-index: 4; display: flex; align-items: center; width: calc(var(--head) - 6px); padding-left: 12px; box-sizing: border-box; font-size: .75rem; font-weight: 650; background: #fff; pointer-events: none; overflow: hidden; white-space: nowrap }
 .pl .r-video .v-ruler:focus-visible { outline-offset: -3px }
 .r-video .v-ruler { position: relative; height: max(28px, 1.5rem); cursor: col-resize; touch-action: none; border-bottom: 1px solid var(--pl-line) }
 .r-video .v-ruler .v-name { height: max(28px, 1.5rem) }

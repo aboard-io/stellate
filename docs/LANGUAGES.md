@@ -129,10 +129,11 @@ Excluded from this pass are `ui/video*`, `ui/vse88*`, `ui/atlas*`, `ui/lib/atlas
 `tests/spl*` and the older pixel interface in `ui/os/` and `ui/kit/`. The scan skips all of
 `ui/os/` and reads only plain, controls, cube, fx-measure and model-pictures in `ui/kit/`.
 Vendor code, the generated engine and the localization runtime are skipped. The Studio's
-`ui/daw-video.js` is part of the DAW pass.
+`ui/daw-video.js` and the video editor `ui/room-video.js` are in the pass. What their lists show from
+the library stays as the library has it: names of films, shelves, effects, wipes, their controls and presets.
 
 ## Coverage
 
 `node tools/l10n.mjs coverage` counts, for each file, the texts found, the Fluent calls and the raw texts.
-At the last count there were 3946 calls and 2558 raw texts. Most of the raw ones are in lessons, instruments
+At the last count there were 4161 calls and 2561 raw texts. Most of the raw ones are in lessons, instruments
 and data (`model.js`, `synthbook-pages.js`, `studio-labs.js`, `generators/`), not in the page itself.

@@ -4,7 +4,7 @@ import { parseSync } from 'rolldown/utils';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const excluded = /^(?:video|vse88|atlas|vendor\/|room-video|lib\/(?:atlas|glitch|l10n)\/|spl\/|os\/|s88engine\.js)/;
+const excluded = /^(?:video|vse88|atlas|vendor\/|lib\/(?:atlas|glitch|l10n)\/|spl\/|os\/|s88engine\.js)/;
 const kit = /^kit\/(?!plain\.js$|controls\.js$|cube\.js$|fx-measure\.js$|model-pictures\.js$)/;
 const attr = /^(aria-(label|description|valuetext)|ariaLabel|placeholder|title|alt|innerText|textContent)$/;
 const copy = /^(label|tip|tooltip|head|about|caption|recap|feel|rhythm|ask|say|says|words|desc|text)$/;

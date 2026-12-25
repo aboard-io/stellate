@@ -54,7 +54,7 @@ try {
   const files = p.locator('.v-top input[type=file]');
   const [picker] = await Promise.all([
     p.page.waitForEvent('filechooser'),
-    key('Add footage').click(),
+    key('footage').click(),
   ]);
   await picker.setFiles({ name: 'Broken.mp4', mimeType: 'video/mp4', buffer: Buffer.from('bad') });
   await p.page.locator('.say', { hasText: 'Try an MP4' }).waitFor({ timeout: 20000 });
@@ -84,21 +84,21 @@ try {
   await p.page.waitForTimeout(700);
   await shot(p, 'editor-cut');
   await fits(p);
-  assert.ok(await key('Clip list').locator('option').count() >= 2);
-  await key('Clip list').selectOption({ index: 0 });
+  assert.ok(await key('stack').locator('option').count() >= 2);
+  await key('stack').selectOption({ index: 0 });
   assert.notEqual(await p.locator('.v-clip.on').getAttribute('data-id'), id);
-  await key('Clip list').selectOption({ index: 1 });
+  await key('stack').selectOption({ index: 1 });
   assert.equal(await p.locator('.v-clip.on').getAttribute('data-id'), id);
   await reversible('slip', () => key('slip').press('ArrowRight'));
   assert.ok((await get()).skip > 0);
   assert.equal((await get()).len, o.len);
   await reversible('speed', () => key('rate').press('ArrowUp'));
   assert.ok((await get()).rate > 1);
-  await reversible('fit', () => key('In time').selectOption({ index: 2 }));
+  await reversible('fit', () => key('fit').selectOption({ index: 2 }));
   assert.equal(await key('rate').count(), 0);
   await reversible('slip in beats', () => key('slip').press('ArrowRight'));
   assert.ok((await get()).skipB > 0);
-  await key('In time').selectOption({ index: 0 });
+  await key('fit').selectOption({ index: 0 });
 
   // by hand: its end, then all of it, to the beat (a beat is 16 pixels here)
   const beat = 16,
@@ -126,13 +126,13 @@ try {
   assert.equal(await steps(p), beforeCancel, 'cancelled drag leaves the clip in place');
   assert.equal(await p.locator('.v-clip.held').count(), 0);
   await key('ruler').press('ArrowRight');
-  await one('trim start at the line', () => key('Trim start').click());
+  await one('trim start at the line', () => key('trimStart').click());
   assert.equal((await get()).at, 1);
   await undo();
-  await one('move to the line', () => key('Move to line').click());
+  await one('move to the line', () => key('toLine').click());
   assert.equal((await get()).at, 1);
   await undo();
-  await one('trim end at the line', () => key('Trim end').click());
+  await one('trim end at the line', () => key('trimEnd').click());
   assert.equal((await get()).len, 1);
   await undo();
   await one('dragged past the end', () => drag(clip, 20 * beat));
@@ -150,7 +150,7 @@ try {
   assert.equal((await get()).at, 3);
   await key('ruler').press('ArrowRight');
   const beforeSplit = await steps(p);
-  await key('Split').click();
+  await key('split').click();
   assert.equal(await steps(p), beforeSplit, 'a split before the clip changes nothing');
 
   // cut in two at the line, and the second taken out
@@ -159,38 +159,38 @@ try {
   const first = (await film(p)).scenes[0].bars;
   await p.page.mouse.click(at(first + 5 / 4) + 3, ruler.y + 14);
   assert.equal(await key('ruler').getAttribute('aria-valuetext'), 'Bar ' + (first + 2) + ', beat 2');
-  f = await one('a split', () => key('Split').click());
+  f = await one('a split', () => key('split').click());
   assert.equal(f.scenes[1].objects.length, had + 2);
   assert.deepEqual([(await get()).at, (await get()).len], [3, 2]);
   const secondId = await clip.getAttribute('data-id');
   await p.locator('.v-clip[data-id="' + id + '"]').press('Enter');
   const beforeRipple = await steps(p);
-  await key('Lasts').selectOption({ label: 'To the end' });
+  await key('lasts').selectOption({ label: 'To the end' });
   assert.equal(await steps(p), beforeRipple, 'a ripple cannot push the second half out');
   await p.locator('.v-clip[data-id="' + secondId + '"]').press('Enter');
-  await one('taken out', () => key('Take out').click());
+  await one('taken out', () => key('takeOut').click());
 
   // its settings: each group opens, and what is changed is kept
   await p.locator('.v-clip[data-id="' + id + '"]').press('Enter');
   await p.locator('[data-k="Settings:effects"]').click();
-  await key('Add an effect').click();
+  await key('addFx').click();
   await one('an effect', () => p.locator('.pl-pop button', { hasText: 'Bit rot' }).click());
   assert.equal((await get()).fx[0].type, 'JPEG');
   await p.page.waitForTimeout(700);
   await shot(p, 'editor-effects');
-  await key('Add an effect').click();
+  await key('addFx').click();
   await reversible('JPEG crush', () =>
     p.locator('.pl-pop button', { hasText: 'JPEG crush' }).click());
   // Undo selected the remaining slot. Pick the restored one again.
   await p.locator('[data-k="Effect:1"]').click();
-  await reversible('JPEG preset', () => key('Preset').selectOption({ label: 'Deep fried' }));
+  await reversible('JPEG preset', () => key('preset').selectOption({ label: 'Deep fried' }));
   assert.deepEqual((await get()).fx[1].set, { quality: 2, passes: 7, chroma: '420' });
   await fits(p);
   await reversible('custom JPEG', () => key('xquality').press('ArrowRight'));
-  assert.equal(await key('Preset').inputValue(), 'Custom');
-  await reversible('default JPEG', () => key('Preset').selectOption({ label: 'Default' }));
+  assert.equal(await key('preset').inputValue(), 'Custom');
+  await reversible('default JPEG', () => key('preset').selectOption({ label: 'Default' }));
   await tab('blend');
-  await reversible('clip wipe', () => key('Wipe in').selectOption({ label: 'Iris' }));
+  await reversible('clip wipe', () => key('wipeIn').selectOption({ label: 'Iris' }));
   assert.equal((await get()).wipeIn, 'IRIS');
   await tab('colour');
   await reversible('warmth', () => key('gwarm').press('ArrowUp'));
@@ -201,14 +201,14 @@ try {
   );
   assert.equal(new Set(marks).size, 5, 'each Motion dial has its own icon');
   await p.getByRole('slider', { name: 'Playhead in beats' }).press('ArrowLeft');
-  await reversible('key at the new beat', () => key('Key here').click());
+  await reversible('key at the new beat', () => key('key').click());
   assert.ok((await get()).keys.some(k => k.at === 1));
   await reversible('move that key', () => key('x').press('ArrowRight'));
-  await key('Earlier key').click();
-  assert.equal(await key('Earlier key').isDisabled(), true);
-  await key('Later key').click();
-  assert.equal(await key('Take key away').count(), 1);
-  await reversible('remove this key', () => key('Take key away').click());
+  await key('keyBefore').click();
+  assert.equal(await key('keyBefore').isDisabled(), true);
+  await key('keyAfter').click();
+  assert.equal(await key('key').textContent(), 'Take key away');
+  await reversible('remove this key', () => key('key').click());
   assert.ok(!(await get()).keys.some(k => k.at === 1));
   for (const tab of ['motion', 'blend', 'colour', 'sound', 'cut']) {
     await p.locator('[data-k="Settings:' + tab + '"]').click();
@@ -216,7 +216,7 @@ try {
     await shot(p, 'editor-' + tab);
   }
   await p.locator('[data-k="Settings:cut"]').click();
-  await one('backwards', () => key('Backwards').click());
+  await one('backwards', () => key('backwards').click());
   assert.equal((await get()).rev, true);
 
   // how a scene comes in
@@ -229,6 +229,9 @@ try {
     p.locator('.pl-pop button', { hasText: 'JPEG collapse' }).click());
   await reversible('wipe quality', () => key('tfloor').press('ArrowUp'));
   assert.equal((await film(p)).scenes[1].trans.set.floor, 8);
+  assert.equal(await key('preset').inputValue(), 'Custom');
+  await reversible('wipe preset', () => key('preset').selectOption({ label: 'Falls to bits' }));
+  assert.deepEqual((await film(p)).scenes[1].trans.set, { floor: 1, passes: 6, scatter: 100 });
   await key('ruler').press('ArrowRight');
   await p.page.waitForTimeout(900);
   await shot(p, 'editor-seam');
@@ -253,7 +256,7 @@ try {
     await p.page.waitForTimeout(300);
   });
   assert.equal(await p.locator('.v-what').textContent(), 'My holiday');
-  assert.equal(await key('shelf').inputValue(), 'Yours');
+  assert.equal(await key('shelf').inputValue(), 'own');
   assert.equal(await p.locator('.v-card').count(), 2);
   // one that is in the song stays; another goes, on the second press
   const own = p.locator('.v-own'), forget = name => own.filter({ hasText: name }).locator('.v-forget');
@@ -265,7 +268,7 @@ try {
   await p.waitForFunction(() => document.querySelectorAll('.v-own').length === 1);
   assert.equal(f.scenes[1].objects.filter(x => x.clip?.startsWith('own:')).length, 1);
   await reversible('source end', () => key('to').press('PageDown'));
-  await reversible('reverse sound with picture', () => key('Backwards').click());
+  await reversible('reverse sound with picture', () => key('backwards').click());
   const end = (await film(p)).scenes[1].objects.at(-1).to;
   assert.ok(end > 0);
   await p.page.waitForTimeout(900);
@@ -274,7 +277,7 @@ try {
   const rows = await p.evaluate(() => window.S88.song.tracks.length);
   await p.locator('[data-k="Settings:sound"]').click();
   await one('its sound', async () => {
-    await key('Put its sound in the song').click();
+    await key('sound').click();
     await p.waitForFunction(n => window.S88.song.tracks.length > n, rows, { timeout: 20000 });
     await p.page.waitForTimeout(300);
   });
@@ -290,7 +293,7 @@ try {
   // A typed shortcut belongs to the title, even when an edit is pending.
   await key('shelf').selectOption({ label: 'Titles and lyrics' });
   await one('title', () => p.locator('.v-card').first().click());
-  const title = key('It says');
+  const title = key('text');
   await title.focus();
   await p.evaluate(() => window.S88Surface.page.g.paint());
   await p.page.waitForTimeout(80);
@@ -405,13 +408,13 @@ try {
     },
     'a press on empty bars ends the typing': async () => {
       await show([{ things: [word()] }]);
-      await ed('It says').fill('Typed');
+      await ed('text').fill('Typed');
       const rows = await r.locator('.v-rows').boundingBox();
       await mouse.click(rows.x + 76 + 200, rows.y + rows.height - 10);
       await r.page.waitForTimeout(150);
       assert.equal((await thing()).text, 'Typed');
       assert.equal(await r.locator('.v-what').textContent(), 'Choose a clip');
-      assert.equal(await ed('It says').count(), 0, 'its settings go with it');
+      assert.equal(await ed('text').count(), 0, 'its settings go with it');
     },
     'a short section keeps what a long one has': async () => {
       await r.evaluate(() => {
@@ -433,7 +436,7 @@ try {
       const drawn = i => r.locator('.v-clip[data-k^="ed.clip.' + i + '."]').count();
       assert.deepEqual([await drawn(0), await drawn(1)], [1, 2], 'nothing drawn past the end of the first');
       await turned('blend');
-      await ed('Layer').selectOption({ index: 2 });
+      await ed('layer').selectOption({ index: 2 });
       const o = await thing(1);
       assert.deepEqual([o.at, o.len, o.layer], [14, 4, 2]);
     },
@@ -466,10 +469,10 @@ try {
       await show([{ things: [word({ len: 8, keys })] }, {}]);
       await turned('motion');
       await ed('ruler').press('Home');
-      await ed('Later key').click();
-      await ed('Later key').click();
+      await ed('keyAfter').click();
+      await ed('keyAfter').click();
       assert.equal(await r.locator('.v-clock').textContent(), 'Bar 2.4');
-      assert.equal(await ed('Take key away').count(), 1, 'and on its key');
+      assert.equal(await ed('key').textContent(), 'Take key away', 'and on its key');
       await ed('x').press('ArrowRight');
       assert.deepEqual((await thing()).keys.map(k => k.at), [0, 4, 8]);
     },
@@ -500,7 +503,7 @@ try {
       const had = await now();
       await turned('sound');
       try {
-        await ed('Put its sound in the song').click();
+        await ed('sound').click();
         await r.page.locator('.say', { hasText: 'Could not add' }).waitFor({ timeout: 20000 });
       } finally {
         await r.evaluate(() => { window.S88C.exec = window.wasExec; });
@@ -511,7 +514,7 @@ try {
       await show([{ bars: 32, things: [reel({ loop: 'HOLD', skip: -2, to: 999 })] }]);
       await turned('sound');
       const n = await r.evaluate(() => window.S88.song.tracks.length);
-      await ed('Put its sound in the song').click();
+      await ed('sound').click();
       await r.waitForFunction(k => window.S88.song.tracks.length > k, n, { timeout: 20000 });
       const [at, secs, long, bpm] = await r.evaluate(ref => {
         const s = window.S88.song, c = s.tracks.at(-1).clips[0];
@@ -527,7 +530,7 @@ try {
         const F = window.S88Footage, blobOf = F.blobOf;
         F.blobOf = async () => { F.blobOf = blobOf; return null; };
       });
-      await ed('Put its sound in the song').click();
+      await ed('sound').click();
       await r.page.waitForTimeout(300);
       assert.match(await says(), /This film is not here/);
     },
@@ -540,7 +543,7 @@ try {
         V.act({ do: 'video_pick', scene: 0, id: V.project().scenes[0].objects[0].id });
       });
       await r.enter('room:video');
-      assert.equal(await ed('Split').isDisabled(), false);
+      assert.equal(await ed('split').isDisabled(), false);
       assert.notEqual(await r.locator('.v-what').textContent(), 'Choose a clip');
     },
     'the picture gives a hand only what is seen': async () => {
@@ -594,6 +597,22 @@ try {
   }
   await r.page.close();
 
+  // From right to left the page turns, and what is drawn along time does not. Every word is a message.
+  const t = await browser.newPage({ viewport: { width: 1300, height: 900 } });
+  t.on('pageerror', e => errors.push(String(e.stack || e)));
+  await t.goto(home('?lang=ar-XB#room:video/in'));
+  await whole(t);
+  await t.waitForSelector('.v-clip');
+  const way = await t.evaluate(() => Object.fromEntries(['.v-time', '.v-view', '.v-tools', '.v-top']
+    .map(k => [k, getComputedStyle(document.querySelector(k)).direction])));
+  assert.deepEqual(way, { '.v-time': 'ltr', '.v-view': 'ltr', '.v-tools': 'rtl', '.v-top': 'rtl' });
+  // Setting the language again tells the parts that stay their words, without the room being made again.
+  await t.evaluate(() => window.S88L10n.setLang('en', false));
+  await t.getByRole('button', { name: 'Add footage' }).waitFor();
+  assert.equal(await t.locator('[data-k="ed.find"]').getAttribute('aria-label'), 'Find footage');
+  assert.equal(await t.locator('.v-clock').textContent(), 'Bar 1.1');
+  await t.close();
+
   // a film dropped on the song opens the editor with it
   const d = await browser.newPage({ viewport: { width: 1200, height: 800 } });
   d.on('pageerror', e => errors.push(String(e.stack || e)));
@@ -620,7 +639,7 @@ try {
     });
     assert.equal(await d.locator('.v-what').textContent(), 'Dropped');
     // Follow Export all the way to a one-bar movie on disk.
-    await d.locator('[data-k="ed.Export"]').click();
+    await d.locator('[data-k="ed.export"]').click();
     const ex = id => d.locator('[data-k="ex' + id + '"]');
     await ex('-mix').click();
     await ex('-video').click();
@@ -647,7 +666,7 @@ try {
   await q.waitForSelector('.v-clip');
   await q.page.waitForTimeout(1200);
   await shot(q, 'phone-open');
-  await q.locator('[data-k="ed.Add"]').tap();
+  await q.locator('[data-k="ed.add"]').tap();
   await q.page.waitForTimeout(500);
   await shot(q, 'phone-add');
   await q.locator('.v-card').nth(3).tap();
@@ -715,7 +734,7 @@ try {
   await touch('touchEnd');
   await q.page.waitForTimeout(200);
   assert.equal(await steps(q), n + 1, 'held, it is moved');
-  await q.locator('[data-k="ed.Add"]').tap();
+  await q.locator('[data-k="ed.add"]').tap();
   const [mobilePicker] = await Promise.all([
     q.page.waitForEvent('filechooser'),
     q.locator('.v-add').tap(),

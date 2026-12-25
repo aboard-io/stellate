@@ -350,8 +350,8 @@ const units = {
   cents: n => msg('unit-cents', { value: units.number(n, { sign: true }) }),
   /** @param {number} n @param {How} [how] */
   semitones: (n, how = { places: 1, sign: true }) => msg('unit-semitones', { value: units.number(n, how) }),
-  /** @param {number} n */
-  degrees: n => msg('unit-degrees', { value: units.number(n) }),
+  /** @param {number} n @param {How} [how] */
+  degrees: (n, how = {}) => msg('unit-degrees', { value: units.number(n, how) }),
   /** @param {number} n Metres, written in cm under one. */
   metres: n => n < 1 ? msg('unit-cm', { value: units.number(n * 100) })
     : msg('unit-m', { value: units.number(n, { upTo: 1 }) }),

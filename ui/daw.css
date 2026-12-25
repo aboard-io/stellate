@@ -217,6 +217,8 @@ body.pl { background: var(--pl-ground) }
 [dir="rtl"] .ruler,
 [dir="rtl"] .track,
 [dir="rtl"] .curve,
+[dir="rtl"] .vid-strip,
+[dir="rtl"] .vid-order,
 [dir="rtl"] .grid-lay { direction: ltr; unicode-bidi: isolate }
 [dir="rtl"] .pl .nebar { direction: ltr }
 [dir="rtl"] .nemid { direction: ltr }
@@ -277,3 +279,5 @@ body.pl { background: var(--pl-ground) }
   direction: ltr;
   unicode-bidi: isolate;
 }
+/* the two ways to move a scene in the film, as its scenes stand: earlier to the left */
+.vid-order { display: inline-flex; gap: inherit }

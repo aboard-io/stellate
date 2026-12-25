@@ -15,6 +15,7 @@
   .w-scroll, .w-blocks, .w-shape, .w-bars,
   .h-line, .h-circle, .h-net,
   .nv-blend, .nv-time,
+  .r-video .v-time, .r-video .v-view,
   .r-learn .groll, .r-learn .drums, .r-learn .first-grid, .r-learn .form, .r-learn .lab-keys, .r-learn .nt-paper, .r-learn .wheel,
   .r-score .paper, .sr-view, .sr-piano,
   .r-script .ed) { direction: ltr; unicode-bidi: isolate }

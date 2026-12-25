@@ -2543,6 +2543,8 @@ video-scene-bars = { $count ->
        *[other] Scene { $index }, { $name }, { $count } bars
     }
 video-scene-name = Name
+# Under a scene's picture, in the order of the film.
+video-scene-numbered = { $index } { $name }
 video-scenes-first-to-last = Scenes, first to last
 video-send-it-back = Send it back
 video-set-as = Set as
@@ -2566,6 +2568,291 @@ video-where-it-is = Where it is
 video-which-end-of-the-scene = Which end of the scene
 video-words = Words
 video-your-own = Your own
+
+## Video room
+##
+## The video editor. A clip is one picture, film or title on the time line. A scene is a stretch of the film,
+## as long as a part of the song. The line is the playhead: the upright line at the moment shown.
+
+video-room-across = Across
+# Opens the shelf of footage on a phone.
+video-room-add = Add
+video-room-add-an-effect = Add an effect
+video-room-add-footage = Add footage
+video-room-add-footage-help = Bring in a film from this device
+# Puts a picture or film of the shelf on the time line.
+video-room-add-named = Add { $name }
+# How strong an effect is.
+video-room-amount = Amount
+# Breaks the picture in other places, by chance. Not "another path".
+video-room-another-way = Another way
+video-room-another-way-effect = The same effect, broken in other places
+video-room-another-way-wipe = Broken in other places
+# What a clip does when its film is over and the clip is not: goes round, holds its last picture.
+video-room-at-its-end = At its end
+video-room-at-the-edge = At the edge of the scene. Trim the clip to move it farther
+# A film played from its end to its beginning. A switch.
+video-room-backwards = Backwards
+# Bars of music. $beat is 1 to 4, or a part of a beat: 2.25.
+video-room-bar-and-beat = Bar { $bar }, beat { $beat }
+video-room-choose-a-clip = Choose a clip
+# Cut and Blend are the names of two groups of settings. The diamond is the mark between two scenes.
+video-room-choose-a-clip-help = Choose a clip below. Drag its ends to trim, or use Cut. Use Blend for a clip wipe or the diamond for a scene wipe. For words, choose { video-room-shelf-titles } on the shelf.
+video-room-choose-a-video-file = Choose a video file, such as an MP4
+video-room-choose-to-split = Choose a clip to split
+video-room-choose-to-take-out = Choose a clip to take out
+# Read by a screen reader: one clip of the time line. $layer says what is in front of what. $from counts from 1.
+video-room-clip = { $name }, { $scene }, { $layer ->
+        [front] front
+        [second] second
+        [third] third
+       *[back] back
+    }, from beat { $from } for { $count ->
+        [one] { $count } beat
+       *[other] { $count } beats
+    }
+# One line of the list of clips that lie over each other.
+video-room-clip-at = { $name } · beat { $beat }
+video-room-clip-changed = The clip changed. Choose its sound again
+# Short for effects. A small mark on a clip that has some.
+video-room-clip-fx = fx
+# S is the S key and stays S.
+video-room-clip-help = Choose to edit. Use the arrows to move the line and S to split.
+# Which of the clips that lie over each other is chosen.
+video-room-clip-list = Clip list
+video-room-clips-did-not-load = Clips did not load. Add footage from your device
+video-room-clips-overlap = Clips overlap. Use the clip list to choose either one
+# Where the line is. $place is the bar of the song and the beat in it, from 1: 5.3. Room for about nine letters.
+video-room-clock = Bar { $place }
+video-room-close-the-gap = Close the gap
+video-room-close-the-gap-help = Move it up to what comes before it
+# Before a button that has the name of the change between two scenes: Crossfade, Wipe left.
+video-room-comes-in-by = Comes in by
+video-room-damage = Damage
+video-room-down = Down
+video-room-drag-beginning = Drag its beginning
+video-room-drag-end = Drag its end
+# How strong an effect is as the song plays: strong on each bar of music, then less.
+video-room-drive-bar = On the bar
+video-room-drive-beat = On the beat
+# The effect gets weaker to the end of the clip.
+video-room-drive-fall = Fades
+# The effect is as strong all through.
+video-room-drive-held = Stays
+# The effect gets stronger to the end of the clip.
+video-room-drive-rise = Grows
+video-room-drive-sound = With the sound
+# A key is a moment at which a clip's place and size are set. This goes to the one before the line.
+video-room-earlier-key = Earlier key
+# A key is a moment at which a clip's place and size are set.
+video-room-earlier-key-help = To the key before
+# How a clip gets from one key to the next: all at once.
+video-room-ease-jumps = Jumps
+# One of the effects on a clip. The names of its effects follow.
+video-room-effect = Effect
+# The colour that an effect uses or takes away.
+video-room-effect-colour = Colour
+video-room-effect-not-here = Choose another effect or take this one off
+# A switch: this effect is working.
+video-room-effect-on = On
+video-room-export-help = Choose Video in Export to save the film
+# Video and The song are the names of two choices in the Export room.
+video-room-export-how = Choose Video. Turn off The song for just the film
+# The name given to a film that has none.
+video-room-film = Film
+video-room-film-has-no-sound = Choose a film with sound or add a recording in Song
+video-room-film-in-use = { $name } is in this song. Take its clips out first
+video-room-film-lost = Add this film again from your device
+video-room-film-not-here = This film is not here. Try another clip
+# A box to type in, over the footage.
+video-room-find =
+    .aria-label = Find footage
+    .placeholder = Find
+video-room-footage =
+    .aria-label = Footage
+# A number of frames of film, on a dial: 12f. Keep it to a letter or two.
+video-room-frames = { $value }f
+# The second at which the part used of a film begins.
+video-room-from = From
+# What the clip does from this key to the next: moves steadily, jumps.
+video-room-goes-on = Goes on
+video-room-grade-colour = Colour
+video-room-grade-contrast = Contrast
+# How far the colours are washed out, as in an old print.
+video-room-grade-fade = Faded
+# The grain of film, not of wood or corn.
+video-room-grade-grain = Grain
+video-room-grade-hue = Hue
+# How light or dark the picture is.
+video-room-grade-light = Light
+video-room-grade-warm = Warmth
+video-room-hide-this-layer = Hide this layer
+# How the strength of an effect follows the song: stays, on the beat, grows.
+video-room-how-much = How much
+# How the length of a film is fitted to the beats.
+video-room-in-time = In time
+# The heading of the settings of a change between scenes: into the scene of this name.
+video-room-into = Into { $scene }
+# $change is the name of the change: Crossfade, Wipe left.
+video-room-into-by = Into { $scene } by { $change }
+video-room-its-own-time = Its own time
+# Sets a key at the line: a moment at which the clip's place and size are set.
+video-room-key-here = Key here
+# Keys are moments at which a clip's place and size are set. A clip holds 128.
+video-room-keys-full = Take a key away before adding one
+# How long the clip is, before a list of lengths in beats.
+video-room-lasts = Lasts
+# A key is a moment at which a clip's place and size are set. This goes to the one after the line.
+video-room-later-key = Later key
+# A key is a moment at which a clip's place and size are set.
+video-room-later-key-help = To the key after
+# Which of the four layers a clip is on: what is in front of what.
+video-room-layer = Layer
+video-room-line-after-start = Put the line after the start of the clip
+video-room-line-before-end = Put the line before the end of the clip
+video-room-line-in-scene = Put the line in this scene first
+video-room-line-inside-clip = Put the line inside the clip first
+video-room-loop-hold = Holds its last picture
+video-room-loop-once = Stops showing
+# The film plays forwards, then backwards, and so on.
+video-room-loop-ping = There and back
+# The film starts again at its end.
+video-room-loop-round = Goes round
+video-room-move-to-line = Move to line
+video-room-moves-help = Set a key at the line. Turning { video-moves } off clears the keys and keeps this pose
+video-room-no-films-yet = Your films will be here. Add footage, or drop a film on this page
+video-room-no-room-at-line = Move the line left or choose the next scene
+video-room-no-such-part = Choose a part of the film that still plays. Try another clip
+# Tracks are the song's instruments and recordings. There are as many as the song can have.
+video-room-no-track-free = Remove a track to make room for the sound
+# $count films were read, but the browser will not store them. $name is the first.
+video-room-not-kept = { $count ->
+        [one] This browser will not keep { $name }. It plays until you close the page. Save the song to a file to keep it
+       *[other] This browser will not keep these films. They play until you close the page. Save the song to a file to keep them
+    }
+# $more is how many other files failed beside $name.
+video-room-not-opened = { $more ->
+        [0] Could not open { $name }. Try an MP4 or check device space
+       *[other] Could not open { $name } and { $more } more. Try an MP4 or check device space
+    }
+# Find has nothing to show. Find is the name of the box.
+video-room-nothing-found = Try another name or clear Find
+# The film plays once in this many beats, faster or slower as needed.
+video-room-once-in = { $count ->
+    [one] Once in { $count } beat
+   *[other] Once in { $count } beats
+    }
+video-room-opacity = Opacity
+video-room-others-in-yours = Choose the other films from { video-room-shelf-yours }
+video-room-part-too-short = Choose a longer part of the film. Try another clip
+video-room-picture =
+    .aria-label = The film at the line
+# Pixels, on a dial.
+video-room-pixels = { $value }px
+# Read by a screen reader: the slider that is the line on the time line.
+video-room-playhead = Playhead in beats
+# A list of settings with names, for an effect or a wipe.
+video-room-preset = Preset
+# Settings that are no preset's.
+video-room-preset-custom = Custom
+video-room-preset-default = Default
+video-room-put-sound-in-song = Put its sound in the song
+video-room-reading = Reading { $name }
+video-room-reading-sound = Reading its sound
+# On a small button under a film of the person's own.
+video-room-remove = Remove
+# Tracks are the song's instruments and recordings.
+video-room-remove-a-track = Remove a track first to make room for the sound. Try another clip
+video-room-remove-film = Remove { $name } from this browser
+video-room-remove-from-browser = Remove from this browser
+# The same button once it was pressed: a second press removes the film for good.
+video-room-remove-sure = Remove?
+# An editor's word: what comes after a clip moves up when the clip gets shorter or goes.
+video-room-ripple = Ripple
+video-room-ripple-help = What comes after a clip moves up when it is taken out or made shorter
+video-room-ripple-no-room = Turn { video-room-ripple } off or shorten the next clip first
+# Bars of music. The name of the row of bar numbers. The column grows to about twice its width for a long word.
+video-room-row-bars = Bars
+# The name of the row of scenes. The column grows to about twice its width for a long word.
+video-room-row-scenes = Scenes
+# What is set for the chosen clip.
+video-room-settings = Settings
+video-room-settings-group =
+    .aria-label = { video-room-settings }
+# A list of kinds of footage: Clips, Photos.
+video-room-shelf =
+    .aria-label = Shelf
+video-room-shelf-titles = Titles and lyrics
+# The shelf of the person's own films.
+video-room-shelf-yours = Yours
+# An editor's word: another part of the film is shown, and the clip stays where it is.
+video-room-slip = Slip
+video-room-slip-help = Move the film inside the clip. The cut stays put
+# One bar of music, a measure. Follows Snap to.
+video-room-snap-bar = A bar
+video-room-snap-beat = A beat
+video-room-snap-half = Half a beat
+video-room-snap-nothing = Nothing
+video-room-snap-quarter = A quarter beat
+# Before a list: a bar, a beat, half a beat. What is dragged stops at the nearest one.
+video-room-snap-to = Snap to
+video-room-sound-added = Sound added on its own track at the original speed
+# $error is the browser's own words for what went wrong.
+video-room-sound-failed = { $error }. Try another clip
+video-room-sound-help = Copy the first pass to its own track at the original speed. Later edits stay separate.
+video-room-sound-needs-film = Choose a film to use its sound
+video-room-sound-not-added = Could not add the sound. Try another clip
+video-room-speed = Speed
+video-room-speed-needs-own-time = Choose { video-room-its-own-time } to set the speed
+# Cuts the clip in two.
+video-room-split = Split
+video-room-split-help = Cut the chosen clip in two at the line
+# How widely the damage is scattered over the picture.
+video-room-spread = Spread
+video-room-tab-blend = Blend
+video-room-tab-colour = Colour
+# A group of settings: where a clip begins and ends, its speed. An editor's cut.
+video-room-tab-cut = Cut
+video-room-tab-effects = Effects
+video-room-tab-motion = Motion
+video-room-tab-sound = Sound
+video-room-take-it-off = Take it off
+# Removes the key at the line: a moment at which the clip's place and size are set.
+video-room-take-key-away = Take key away
+# Removes the chosen clip from the film.
+video-room-take-out = Take out
+# Bars of music. Read by a screen reader: the whole time line.
+video-room-time =
+    .aria-label = The song’s bars
+# How many times as much, on a dial: 2.50x.
+video-room-times-over = { $value }x
+video-room-title = Video
+# The second at which the part used of a film ends.
+video-room-to = To
+# The clip lasts to the end of its scene.
+video-room-to-the-end = To the end
+video-room-trim-end = Trim end
+video-room-trim-start = Trim start
+video-room-wipe-blinds = Blinds
+video-room-wipe-down = From above
+video-room-wipe-help = { $count ->
+    [one] Overlap another clip behind this one for { $count } beat to wipe between them.
+   *[other] Overlap another clip behind this one for { $count } beats to wipe between them.
+    }
+# The clip appears through a growing edge. A list follows: from left, iris.
+video-room-wipe-in = Wipe in
+# A round opening that grows, as in a camera.
+video-room-wipe-iris = Iris
+video-room-wipe-left = From left
+video-room-wipe-none = None
+video-room-wipe-right = From right
+video-room-wipe-up = From below
+# Bars of music.
+video-room-zoom = How wide the bars are
+# Bars of music. Before the buttons − and +, which draw them narrower and wider.
+video-room-zoom-bars = Bars
+video-room-zoom-closer = Bars closer together
+video-room-zoom-wider = Bars wider apart
 
 ## Writing
 
