@@ -454,7 +454,11 @@ struct Driver {
 // trade); keyPad -1 the whole track, 0..15 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
 // on the LOW CUT's scale, 20..500 Hz), so the bass does not pump the detector. Missing: -1, -1, 0: as ever.
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
-constexpr int insertCapacity = 80;
+// Surgical EQ follows eight ten-knob bands with parallel switch and slope banks.
+namespace surgical {
+constexpr int bypass = 80, trim = 88, zoom = 91, slope = 92;
+}
+constexpr int insertCapacity = surgical::slope + 8;
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on a library insert's wet: its preset's loudness trim (s88level inserts)
@@ -474,6 +478,8 @@ inline float insertUnset(int type, int q) {
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
     if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
     if (type == INS_SURGICAL && q >= 0 && q < insertCapacity) {
+        if (q == surgical::zoom) return 67;
+        if (q >= surgical::bypass) return q == surgical::trim ? 50 : 0;
         constexpr float defaults[] = { 0, 50, 30, 0, 0, 60, 50, 50, 50, 100 };
         return q % 10 ? defaults[q % 10] : float(6 + 12 * (q / 10));
     }

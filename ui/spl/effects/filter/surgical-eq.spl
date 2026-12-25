@@ -23,17 +23,13 @@ effect "SURGICAL EQ"
   control FREQ1 "Frequency 1" exp 20 18000 "Hz" "Where the band sits."
   control GAIN1 "Gain 1" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
   control WIDTH1 "Width 1" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
-  control SHAPE1 "Shape 1" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  control SHAPE1 "Shape 1" choice 0 6 "" "Choose a curve. Slope sets the steepness of either cut."
   mark SHAPE1 0 "Bell"
-  mark SHAPE1 10 "Lo shelf"
-  mark SHAPE1 20 "Hi shelf"
-  mark SHAPE1 30 "Lo cut12"
-  mark SHAPE1 40 "Lo cut24"
-  mark SHAPE1 50 "Lo cut48"
-  mark SHAPE1 60 "Hi cut12"
-  mark SHAPE1 70 "Hi cut24"
-  mark SHAPE1 80 "Hi cut48"
-  mark SHAPE1 90 "Notch"
+  mark SHAPE1 17 "Lo shelf"
+  mark SHAPE1 33 "Hi shelf"
+  mark SHAPE1 50 "Lo cut"
+  mark SHAPE1 67 "Hi cut"
+  mark SHAPE1 83 "Notch"
   mark SHAPE1 100 "Tilt"
   control CHANNEL1 "Channel 1" choice 0 4 "" "Middle is shared. Side is the difference."
   mark CHANNEL1 0 "Stereo"
@@ -48,7 +44,6 @@ effect "SURGICAL EQ"
   control TRIGGER1 "Trigger 1" choice 0 1 "" "Use the track under Hears or always follow this band."
   mark TRIGGER1 0 "This"
   mark TRIGGER1 100 "Hears"
-  group "Band 1" THRESH1 ATTACK1 RELEASE1 TRIGGER1
 
   knob FREQ2 = 18
   knob GAIN2 = 50
@@ -63,17 +58,13 @@ effect "SURGICAL EQ"
   control FREQ2 "Frequency 2" exp 20 18000 "Hz" "Where the band sits."
   control GAIN2 "Gain 2" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
   control WIDTH2 "Width 2" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
-  control SHAPE2 "Shape 2" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  control SHAPE2 "Shape 2" choice 0 6 "" "Choose a curve. Slope sets the steepness of either cut."
   mark SHAPE2 0 "Bell"
-  mark SHAPE2 10 "Lo shelf"
-  mark SHAPE2 20 "Hi shelf"
-  mark SHAPE2 30 "Lo cut12"
-  mark SHAPE2 40 "Lo cut24"
-  mark SHAPE2 50 "Lo cut48"
-  mark SHAPE2 60 "Hi cut12"
-  mark SHAPE2 70 "Hi cut24"
-  mark SHAPE2 80 "Hi cut48"
-  mark SHAPE2 90 "Notch"
+  mark SHAPE2 17 "Lo shelf"
+  mark SHAPE2 33 "Hi shelf"
+  mark SHAPE2 50 "Lo cut"
+  mark SHAPE2 67 "Hi cut"
+  mark SHAPE2 83 "Notch"
   mark SHAPE2 100 "Tilt"
   control CHANNEL2 "Channel 2" choice 0 4 "" "Middle is shared. Side is the difference."
   mark CHANNEL2 0 "Stereo"
@@ -88,7 +79,6 @@ effect "SURGICAL EQ"
   control TRIGGER2 "Trigger 2" choice 0 1 "" "Use the track under Hears or always follow this band."
   mark TRIGGER2 0 "This"
   mark TRIGGER2 100 "Hears"
-  group "Band 2" FREQ2 GAIN2 WIDTH2 SHAPE2 CHANNEL2 THRESH2 RANGE2 ATTACK2 RELEASE2 TRIGGER2
 
   knob FREQ3 = 30
   knob GAIN3 = 50
@@ -103,17 +93,13 @@ effect "SURGICAL EQ"
   control FREQ3 "Frequency 3" exp 20 18000 "Hz" "Where the band sits."
   control GAIN3 "Gain 3" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
   control WIDTH3 "Width 3" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
-  control SHAPE3 "Shape 3" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  control SHAPE3 "Shape 3" choice 0 6 "" "Choose a curve. Slope sets the steepness of either cut."
   mark SHAPE3 0 "Bell"
-  mark SHAPE3 10 "Lo shelf"
-  mark SHAPE3 20 "Hi shelf"
-  mark SHAPE3 30 "Lo cut12"
-  mark SHAPE3 40 "Lo cut24"
-  mark SHAPE3 50 "Lo cut48"
-  mark SHAPE3 60 "Hi cut12"
-  mark SHAPE3 70 "Hi cut24"
-  mark SHAPE3 80 "Hi cut48"
-  mark SHAPE3 90 "Notch"
+  mark SHAPE3 17 "Lo shelf"
+  mark SHAPE3 33 "Hi shelf"
+  mark SHAPE3 50 "Lo cut"
+  mark SHAPE3 67 "Hi cut"
+  mark SHAPE3 83 "Notch"
   mark SHAPE3 100 "Tilt"
   control CHANNEL3 "Channel 3" choice 0 4 "" "Middle is shared. Side is the difference."
   mark CHANNEL3 0 "Stereo"
@@ -128,7 +114,6 @@ effect "SURGICAL EQ"
   control TRIGGER3 "Trigger 3" choice 0 1 "" "Use the track under Hears or always follow this band."
   mark TRIGGER3 0 "This"
   mark TRIGGER3 100 "Hears"
-  group "Band 3" FREQ3 GAIN3 WIDTH3 SHAPE3 CHANNEL3 THRESH3 RANGE3 ATTACK3 RELEASE3 TRIGGER3
 
   knob FREQ4 = 42
   knob GAIN4 = 50
@@ -143,17 +128,13 @@ effect "SURGICAL EQ"
   control FREQ4 "Frequency 4" exp 20 18000 "Hz" "Where the band sits."
   control GAIN4 "Gain 4" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
   control WIDTH4 "Width 4" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
-  control SHAPE4 "Shape 4" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  control SHAPE4 "Shape 4" choice 0 6 "" "Choose a curve. Slope sets the steepness of either cut."
   mark SHAPE4 0 "Bell"
-  mark SHAPE4 10 "Lo shelf"
-  mark SHAPE4 20 "Hi shelf"
-  mark SHAPE4 30 "Lo cut12"
-  mark SHAPE4 40 "Lo cut24"
-  mark SHAPE4 50 "Lo cut48"
-  mark SHAPE4 60 "Hi cut12"
-  mark SHAPE4 70 "Hi cut24"
-  mark SHAPE4 80 "Hi cut48"
-  mark SHAPE4 90 "Notch"
+  mark SHAPE4 17 "Lo shelf"
+  mark SHAPE4 33 "Hi shelf"
+  mark SHAPE4 50 "Lo cut"
+  mark SHAPE4 67 "Hi cut"
+  mark SHAPE4 83 "Notch"
   mark SHAPE4 100 "Tilt"
   control CHANNEL4 "Channel 4" choice 0 4 "" "Middle is shared. Side is the difference."
   mark CHANNEL4 0 "Stereo"
@@ -168,7 +149,6 @@ effect "SURGICAL EQ"
   control TRIGGER4 "Trigger 4" choice 0 1 "" "Use the track under Hears or always follow this band."
   mark TRIGGER4 0 "This"
   mark TRIGGER4 100 "Hears"
-  group "Band 4" FREQ4 GAIN4 WIDTH4 SHAPE4 CHANNEL4 THRESH4 RANGE4 ATTACK4 RELEASE4 TRIGGER4
 
   knob FREQ5 = 54
   knob GAIN5 = 50
@@ -183,17 +163,13 @@ effect "SURGICAL EQ"
   control FREQ5 "Frequency 5" exp 20 18000 "Hz" "Where the band sits."
   control GAIN5 "Gain 5" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
   control WIDTH5 "Width 5" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
-  control SHAPE5 "Shape 5" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  control SHAPE5 "Shape 5" choice 0 6 "" "Choose a curve. Slope sets the steepness of either cut."
   mark SHAPE5 0 "Bell"
-  mark SHAPE5 10 "Lo shelf"
-  mark SHAPE5 20 "Hi shelf"
-  mark SHAPE5 30 "Lo cut12"
-  mark SHAPE5 40 "Lo cut24"
-  mark SHAPE5 50 "Lo cut48"
-  mark SHAPE5 60 "Hi cut12"
-  mark SHAPE5 70 "Hi cut24"
-  mark SHAPE5 80 "Hi cut48"
-  mark SHAPE5 90 "Notch"
+  mark SHAPE5 17 "Lo shelf"
+  mark SHAPE5 33 "Hi shelf"
+  mark SHAPE5 50 "Lo cut"
+  mark SHAPE5 67 "Hi cut"
+  mark SHAPE5 83 "Notch"
   mark SHAPE5 100 "Tilt"
   control CHANNEL5 "Channel 5" choice 0 4 "" "Middle is shared. Side is the difference."
   mark CHANNEL5 0 "Stereo"
@@ -208,7 +184,6 @@ effect "SURGICAL EQ"
   control TRIGGER5 "Trigger 5" choice 0 1 "" "Use the track under Hears or always follow this band."
   mark TRIGGER5 0 "This"
   mark TRIGGER5 100 "Hears"
-  group "Band 5" FREQ5 GAIN5 WIDTH5 SHAPE5 CHANNEL5 THRESH5 RANGE5 ATTACK5 RELEASE5 TRIGGER5
 
   knob FREQ6 = 66
   knob GAIN6 = 50
@@ -223,17 +198,13 @@ effect "SURGICAL EQ"
   control FREQ6 "Frequency 6" exp 20 18000 "Hz" "Where the band sits."
   control GAIN6 "Gain 6" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
   control WIDTH6 "Width 6" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
-  control SHAPE6 "Shape 6" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  control SHAPE6 "Shape 6" choice 0 6 "" "Choose a curve. Slope sets the steepness of either cut."
   mark SHAPE6 0 "Bell"
-  mark SHAPE6 10 "Lo shelf"
-  mark SHAPE6 20 "Hi shelf"
-  mark SHAPE6 30 "Lo cut12"
-  mark SHAPE6 40 "Lo cut24"
-  mark SHAPE6 50 "Lo cut48"
-  mark SHAPE6 60 "Hi cut12"
-  mark SHAPE6 70 "Hi cut24"
-  mark SHAPE6 80 "Hi cut48"
-  mark SHAPE6 90 "Notch"
+  mark SHAPE6 17 "Lo shelf"
+  mark SHAPE6 33 "Hi shelf"
+  mark SHAPE6 50 "Lo cut"
+  mark SHAPE6 67 "Hi cut"
+  mark SHAPE6 83 "Notch"
   mark SHAPE6 100 "Tilt"
   control CHANNEL6 "Channel 6" choice 0 4 "" "Middle is shared. Side is the difference."
   mark CHANNEL6 0 "Stereo"
@@ -248,7 +219,6 @@ effect "SURGICAL EQ"
   control TRIGGER6 "Trigger 6" choice 0 1 "" "Use the track under Hears or always follow this band."
   mark TRIGGER6 0 "This"
   mark TRIGGER6 100 "Hears"
-  group "Band 6" FREQ6 GAIN6 WIDTH6 SHAPE6 CHANNEL6 THRESH6 RANGE6 ATTACK6 RELEASE6 TRIGGER6
 
   knob FREQ7 = 78
   knob GAIN7 = 50
@@ -263,17 +233,13 @@ effect "SURGICAL EQ"
   control FREQ7 "Frequency 7" exp 20 18000 "Hz" "Where the band sits."
   control GAIN7 "Gain 7" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
   control WIDTH7 "Width 7" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
-  control SHAPE7 "Shape 7" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  control SHAPE7 "Shape 7" choice 0 6 "" "Choose a curve. Slope sets the steepness of either cut."
   mark SHAPE7 0 "Bell"
-  mark SHAPE7 10 "Lo shelf"
-  mark SHAPE7 20 "Hi shelf"
-  mark SHAPE7 30 "Lo cut12"
-  mark SHAPE7 40 "Lo cut24"
-  mark SHAPE7 50 "Lo cut48"
-  mark SHAPE7 60 "Hi cut12"
-  mark SHAPE7 70 "Hi cut24"
-  mark SHAPE7 80 "Hi cut48"
-  mark SHAPE7 90 "Notch"
+  mark SHAPE7 17 "Lo shelf"
+  mark SHAPE7 33 "Hi shelf"
+  mark SHAPE7 50 "Lo cut"
+  mark SHAPE7 67 "Hi cut"
+  mark SHAPE7 83 "Notch"
   mark SHAPE7 100 "Tilt"
   control CHANNEL7 "Channel 7" choice 0 4 "" "Middle is shared. Side is the difference."
   mark CHANNEL7 0 "Stereo"
@@ -288,7 +254,6 @@ effect "SURGICAL EQ"
   control TRIGGER7 "Trigger 7" choice 0 1 "" "Use the track under Hears or always follow this band."
   mark TRIGGER7 0 "This"
   mark TRIGGER7 100 "Hears"
-  group "Band 7" FREQ7 GAIN7 WIDTH7 SHAPE7 CHANNEL7 THRESH7 RANGE7 ATTACK7 RELEASE7 TRIGGER7
 
   knob FREQ8 = 90
   knob GAIN8 = 50
@@ -303,17 +268,13 @@ effect "SURGICAL EQ"
   control FREQ8 "Frequency 8" exp 20 18000 "Hz" "Where the band sits."
   control GAIN8 "Gain 8" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
   control WIDTH8 "Width 8" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
-  control SHAPE8 "Shape 8" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  control SHAPE8 "Shape 8" choice 0 6 "" "Choose a curve. Slope sets the steepness of either cut."
   mark SHAPE8 0 "Bell"
-  mark SHAPE8 10 "Lo shelf"
-  mark SHAPE8 20 "Hi shelf"
-  mark SHAPE8 30 "Lo cut12"
-  mark SHAPE8 40 "Lo cut24"
-  mark SHAPE8 50 "Lo cut48"
-  mark SHAPE8 60 "Hi cut12"
-  mark SHAPE8 70 "Hi cut24"
-  mark SHAPE8 80 "Hi cut48"
-  mark SHAPE8 90 "Notch"
+  mark SHAPE8 17 "Lo shelf"
+  mark SHAPE8 33 "Hi shelf"
+  mark SHAPE8 50 "Lo cut"
+  mark SHAPE8 67 "Hi cut"
+  mark SHAPE8 83 "Notch"
   mark SHAPE8 100 "Tilt"
   control CHANNEL8 "Channel 8" choice 0 4 "" "Middle is shared. Side is the difference."
   mark CHANNEL8 0 "Stereo"
@@ -328,7 +289,122 @@ effect "SURGICAL EQ"
   control TRIGGER8 "Trigger 8" choice 0 1 "" "Use the track under Hears or always follow this band."
   mark TRIGGER8 0 "This"
   mark TRIGGER8 100 "Hears"
-  group "Band 8" FREQ8 GAIN8 WIDTH8 SHAPE8 CHANNEL8 THRESH8 RANGE8 ATTACK8 RELEASE8 TRIGGER8
+
+  knob BYPASS1 = 0
+  control BYPASS1 "Bypass 1" choice 0 1 "" "Leave the band out without changing its settings."
+  mark BYPASS1 0 "In"
+  mark BYPASS1 100 "Out"
+
+  knob BYPASS2 = 0
+  control BYPASS2 "Bypass 2" choice 0 1 "" "Leave the band out without changing its settings."
+  mark BYPASS2 0 "In"
+  mark BYPASS2 100 "Out"
+
+  knob BYPASS3 = 0
+  control BYPASS3 "Bypass 3" choice 0 1 "" "Leave the band out without changing its settings."
+  mark BYPASS3 0 "In"
+  mark BYPASS3 100 "Out"
+
+  knob BYPASS4 = 0
+  control BYPASS4 "Bypass 4" choice 0 1 "" "Leave the band out without changing its settings."
+  mark BYPASS4 0 "In"
+  mark BYPASS4 100 "Out"
+
+  knob BYPASS5 = 0
+  control BYPASS5 "Bypass 5" choice 0 1 "" "Leave the band out without changing its settings."
+  mark BYPASS5 0 "In"
+  mark BYPASS5 100 "Out"
+
+  knob BYPASS6 = 0
+  control BYPASS6 "Bypass 6" choice 0 1 "" "Leave the band out without changing its settings."
+  mark BYPASS6 0 "In"
+  mark BYPASS6 100 "Out"
+
+  knob BYPASS7 = 0
+  control BYPASS7 "Bypass 7" choice 0 1 "" "Leave the band out without changing its settings."
+  mark BYPASS7 0 "In"
+  mark BYPASS7 100 "Out"
+
+  knob BYPASS8 = 0
+  control BYPASS8 "Bypass 8" choice 0 1 "" "Leave the band out without changing its settings."
+  mark BYPASS8 0 "In"
+  mark BYPASS8 100 "Out"
+
+  knob TRIM = 50
+  control TRIM "Output trim" linear -18 18 "dB" "Adjust the filtered signal before Mix."
+  group "Output" TRIM
+
+  knob FREEZE = 0
+  knob HOLD = 0
+  control FREEZE "Freeze" choice 0 1 "" "Pause the spectrum while the bands keep working."
+  mark FREEZE 0 "Off"
+  mark FREEZE 100 "On"
+  control HOLD "Peak hold" choice 0 1 "" "Keep the highest output level at each frequency."
+  mark HOLD 0 "Off"
+  mark HOLD 100 "On"
+  knob ZOOM = 67
+  control ZOOM "Gain scale" choice 0 3 "dB" "Zoom the gain axis without changing the sound."
+  mark ZOOM 0 "±3 dB"
+  mark ZOOM 33 "±6 dB"
+  mark ZOOM 67 "±12 dB"
+  mark ZOOM 100 "±24 dB"
+  group "Spectrum" FREEZE HOLD ZOOM
+
+  knob SLOPE1 = 0
+  control SLOPE1 "Slope 1 dB/oct" choice 0 2 "dB/oct" "How fast a low or high cut falls, in dB per octave."
+  mark SLOPE1 0 "12"
+  mark SLOPE1 50 "24"
+  mark SLOPE1 100 "48"
+  group "Band 1" THRESH1 ATTACK1 RELEASE1 TRIGGER1 BYPASS1 SLOPE1
+
+  knob SLOPE2 = 0
+  control SLOPE2 "Slope 2 dB/oct" choice 0 2 "dB/oct" "How fast a low or high cut falls, in dB per octave."
+  mark SLOPE2 0 "12"
+  mark SLOPE2 50 "24"
+  mark SLOPE2 100 "48"
+  group "Band 2" FREQ2 GAIN2 WIDTH2 SHAPE2 CHANNEL2 THRESH2 RANGE2 ATTACK2 RELEASE2 TRIGGER2 BYPASS2 SLOPE2
+
+  knob SLOPE3 = 0
+  control SLOPE3 "Slope 3 dB/oct" choice 0 2 "dB/oct" "How fast a low or high cut falls, in dB per octave."
+  mark SLOPE3 0 "12"
+  mark SLOPE3 50 "24"
+  mark SLOPE3 100 "48"
+  group "Band 3" FREQ3 GAIN3 WIDTH3 SHAPE3 CHANNEL3 THRESH3 RANGE3 ATTACK3 RELEASE3 TRIGGER3 BYPASS3 SLOPE3
+
+  knob SLOPE4 = 0
+  control SLOPE4 "Slope 4 dB/oct" choice 0 2 "dB/oct" "How fast a low or high cut falls, in dB per octave."
+  mark SLOPE4 0 "12"
+  mark SLOPE4 50 "24"
+  mark SLOPE4 100 "48"
+  group "Band 4" FREQ4 GAIN4 WIDTH4 SHAPE4 CHANNEL4 THRESH4 RANGE4 ATTACK4 RELEASE4 TRIGGER4 BYPASS4 SLOPE4
+
+  knob SLOPE5 = 0
+  control SLOPE5 "Slope 5 dB/oct" choice 0 2 "dB/oct" "How fast a low or high cut falls, in dB per octave."
+  mark SLOPE5 0 "12"
+  mark SLOPE5 50 "24"
+  mark SLOPE5 100 "48"
+  group "Band 5" FREQ5 GAIN5 WIDTH5 SHAPE5 CHANNEL5 THRESH5 RANGE5 ATTACK5 RELEASE5 TRIGGER5 BYPASS5 SLOPE5
+
+  knob SLOPE6 = 0
+  control SLOPE6 "Slope 6 dB/oct" choice 0 2 "dB/oct" "How fast a low or high cut falls, in dB per octave."
+  mark SLOPE6 0 "12"
+  mark SLOPE6 50 "24"
+  mark SLOPE6 100 "48"
+  group "Band 6" FREQ6 GAIN6 WIDTH6 SHAPE6 CHANNEL6 THRESH6 RANGE6 ATTACK6 RELEASE6 TRIGGER6 BYPASS6 SLOPE6
+
+  knob SLOPE7 = 0
+  control SLOPE7 "Slope 7 dB/oct" choice 0 2 "dB/oct" "How fast a low or high cut falls, in dB per octave."
+  mark SLOPE7 0 "12"
+  mark SLOPE7 50 "24"
+  mark SLOPE7 100 "48"
+  group "Band 7" FREQ7 GAIN7 WIDTH7 SHAPE7 CHANNEL7 THRESH7 RANGE7 ATTACK7 RELEASE7 TRIGGER7 BYPASS7 SLOPE7
+
+  knob SLOPE8 = 0
+  control SLOPE8 "Slope 8 dB/oct" choice 0 2 "dB/oct" "How fast a low or high cut falls, in dB per octave."
+  mark SLOPE8 0 "12"
+  mark SLOPE8 50 "24"
+  mark SLOPE8 100 "48"
+  group "Band 8" FREQ8 GAIN8 WIDTH8 SHAPE8 CHANNEL8 THRESH8 RANGE8 ATTACK8 RELEASE8 TRIGGER8 BYPASS8 SLOPE8
 
   native "SURGICAL EQ"
   main GAIN1
@@ -337,7 +413,7 @@ effect "SURGICAL EQ"
   handle GAIN1 up
   handle WIDTH1 width
   live spectrum level
-  preset "Clean a vocal" { SHAPE1: "Lo cut12", FREQ1: "80Hz", FREQ3: "320Hz", GAIN3: "-3dB" }
+  preset "Clean a vocal" { SHAPE1: "Lo cut", FREQ1: "80Hz", FREQ3: "320Hz", GAIN3: "-3dB" }
   preset "Make room for the kick" { FREQ1: "75Hz", RANGE1: "-6dB", THRESH1: "-32dB", ATTACK1: "3ms" }
   preset "Tame a harsh guitar" { FREQ6: "3200Hz", WIDTH6: 55, RANGE6: "-5dB", THRESH6: "-30dB" }
   preset "Widen only the top" { SHAPE8: "Hi shelf", FREQ8: "8000Hz", CHANNEL8: "Side", GAIN8: "3dB" }

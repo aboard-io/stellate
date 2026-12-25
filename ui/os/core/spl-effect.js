@@ -628,7 +628,7 @@
   /** @param {FaceControl} c */
   const validControl = ({ label, tip, scale, low, high, unit }) =>
     typeof label === 'string' && !!label.trim() && label.length <= 16 &&
-    typeof tip === 'string' && tip.length <= 140 && typeof unit === 'string' && unit.length <= 5 &&
+    typeof tip === 'string' && tip.length <= 140 && typeof unit === 'string' && unit.length <= 6 &&
     !/[\r\n]/.test(label + tip + unit) && ['linear','exp','steps','choice','powers','switch'].includes(scale) &&
     Number.isFinite(low) && Number.isFinite(high) && Number.isFinite(high - low) && (scale==='powers'?high!==low:high>low) &&
     (scale !== 'exp' || (low > 0 && Number.isFinite(high / low))) &&
@@ -839,7 +839,7 @@
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
         const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
-        const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|choice|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,5})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
+        const spec = /^(control|switch)\s+(\w+)\s+"([^"]{1,16})"(?:\s+(linear|exp|steps|choice|powers)\s+(-?[\d.]+)\s+(-?[\d.]+)\s+"([^"]{0,6})")?(?:\s+"([^"]{1,140})")?$/i.exec(t);
         const meterVar = /^meter\s+(?:gain\s+)?(\w+)$/i.exec(t);
         if (title && !face.title) face.title = title[1];
         else if (faceLine(t, l.line, face, named, liveDecl)) { /* (what the standard asks of a face) */ }
@@ -948,7 +948,7 @@
         if (started) throw bad(l.line, 'THE KNOBS, LINES AND STATES COME FIRST');
         const kind = m[1].toLowerCase(), n = word(m[2], l.line), v = m[3] == null ? NaN : +m[3];
         if (kind === 'knob') {
-          if (knobs.length >= 80) throw bad(l.line, '80 KNOBS AT MOST');
+          if (knobs.length >= 100) throw bad(l.line, '100 KNOBS AT MOST');
           const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A KNOB STARTS AT 0 TO 100');
           knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
           face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });

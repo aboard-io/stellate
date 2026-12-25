@@ -129,7 +129,7 @@ function build(M) {
     name: str(40, ''), color: str(16, '') }, { req: ['start', 'dur'] });
   S.marker = obj({ id: str(32, 'mk1'), name: str(40, 'MARKER'), timeBase: oneOf(M.FREE_TIME_BASES || ['SECONDS', 'BEATS', 'SMPTE'], 'BEATS'),
     at: num(0, 1e6, 0), color: str(16, '') }, { req: ['id', 'at'] });
-  const insert = obj({ type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, 80), steps: int(0, 0xFFFF, 0xFFFF), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
+  const insert = obj({ type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), steps: int(0, 0xFFFF, 0xFFFF), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
     key: int(-1, maxT - 1, -1), keyPad: int(-1, 15, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
     fir: arr(int(-128, 127, 0), 0, 8), // (section 62: FIR ECHO's OWN taps)

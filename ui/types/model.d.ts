@@ -265,6 +265,7 @@ interface S88Model {
   FIR_MODES: string[];
   firTaps(x: { mode?: number, fir?: number[] } | null | undefined): number[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
+  INSERT_CAPACITY: number;
   INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;
   MAX_INSERTS: number; MAX_GROUPS: number;
   PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; insert: null; eq: null };

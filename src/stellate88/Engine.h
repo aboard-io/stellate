@@ -288,7 +288,7 @@ struct Status {
     int dspLoad = 0, dspBypassed = 0;
     float feedNow[numFx] = {};
     // The positions actually sent to watched, modulated inserts, one row per watched place.
-    struct InsertNow { int track, slot, count; float mix, p[insertCapacity + 8]; } insertNow[8] = {};
+    struct InsertNow { int track, slot, count; float mix, p[insertCapacity + 16]; } insertNow[8] = {};
     int insertNowCount = 0;
     // ---- PDC (section 69): each track's latency through its pads and inserts (samples), each GROUP's (its latest
     // track's and its own inserts'), the delay the PDC adds to the output now (0 when off), and whether it is on

@@ -146,7 +146,13 @@ public:
         difference = mode == 1;
         audition = mode >= 2 && mode <= 9 ? mode - 2 : -1;
     }
-    float bandMove(int i) const { return surgical ? surgical->move(i) : 0; }
+    // A watched EQ row ends with eight gain changes and eight detector peaks (dBFS).
+    void bandMeters(float* dst) const {
+        for (int b = 0; b < 8; ++b) {
+            dst[b] = surgical ? surgical->move(b) : 0;
+            dst[8 + b] = surgical ? surgical->level(b) : -120;
+        }
+    }
     void routed(float* scratch, int delay, const InsertSlot& s, float* L, float* R, int n, const Clock& clk,
                 uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* sink = nullptr);
     void tapGlass() { tapped = true; }

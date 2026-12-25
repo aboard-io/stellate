@@ -728,13 +728,18 @@ const parted = kind => face => {
 // The digital transfer of one band, including phase for parallel Mix.
 // The same sampled roots and causal correction as SurgicalEq.cpp.
 function surgicalBand(p, b, sr, move = 0) {
-  const k = 10 * b, kind = Math.round(p[k + 3] / 10);
-  const gain = (p[k + 1] - 50) * .36 + move;
+  const k = 10 * b, shape = Math.round(p[k + 3] * .06);
+  const kind = shape === 3 || shape === 4
+    ? (shape === 3 ? 3 : 6) + Math.round(p[92 + b] / 50)
+    : shape < 3 ? shape : shape + 4;
+  const bypass = p[80 + b] >= 50;
+  const gain = (p[k + 1] - 50) * .36 + (bypass ? 0 : move);
   let hz = 20 * 900 ** (p[k] / 100), q = .35 * (20 / .35) ** (p[k + 2] / 100);
   const channel = Math.round(p[k + 4] / 25);
   if (kind >= 3 && kind <= 8)
     hz = clamp(hz * 2 ** ((kind < 6 ? -gain : gain) / 12), 20, 18000);
   if (kind === 9) q = clamp(q * 2 ** (gain / 12), .1, 80);
+  if (bypass) return { hz, channel, active: false, response: () => [1, 0] };
   const w = 2 * Math.PI * hz / sr;
   const div = (x, y, a, c) => {
     const d = a * a + c * c;
@@ -825,7 +830,9 @@ function surgicalBand(p, b, sr, move = 0) {
 
 // Display the selected component. A change of basis between successive
 // filters rotates both complex channels, preserving phase through the chain.
-function surgicalCurve(filters, channel, mix, sr) {
+function surgicalCurve(filters, channel, mix, sr, trim = 50) {
+  const dry = 1 - mix / 100;
+  const wet = mix / 100 * 10 ** ((trim - 50) * .36 / 20);
   const active = filters.filter(b => b.active);
   const read = (t, ct, st, side) => {
     let l = side ? 0 : 1, r = side ? 1 : 0, a = 0, b = 0;
@@ -843,9 +850,8 @@ function surgicalCurve(filters, channel, mix, sr) {
       if (!(ch % 2)) [r, b] = [x * r - y * b, x * b + y * r];
     }
     if (ms !== (channel === 1 || channel === 2)) rotate();
-    const wet = mix / 100;
-    return (l * wet + (side ? 0 : 1 - wet)) ** 2 + (a * wet) ** 2
-      + (r * wet + (side ? 1 - wet : 0)) ** 2 + (b * wet) ** 2;
+    return (l * wet + (side ? 0 : dry)) ** 2 + (a * wet) ** 2
+      + (r * wet + (side ? dry : 0)) ** 2 + (b * wet) ** 2;
   };
   return hz => {
     const t = 2 * Math.PI * hz / sr, ct = Math.cos(t), st = Math.sin(t);
@@ -854,8 +860,38 @@ function surgicalCurve(filters, channel, mix, sr) {
   };
 }
 
+// The detector reads dBFS on the spectrum axis. Its threshold is independent
+// of the gain axis, including when the moving band shifts a cut or a notch.
+function surgicalMeter(x, y, right, level, threshold, range, band) {
+  const at = x + (x > right - 35 ? -22 : 22);
+  const tick = y(threshold);
+  const caption = msg('surgical-range', {
+    n: band, arrow: range < 0 ? '↓' : '↑', db: f1(Math.abs(range))
+  });
+  const parts = [
+    draw('path', { class: 'eq-rail', d: line([[at, y(-90)], [at, y(0)]]) }),
+    words(clamp(at, 94, right - 58), 12, caption, 'text-anchor="middle"')
+  ];
+  if (Number.isFinite(level)) {
+    parts.push(draw('path', { class: 'eq-level', d: line([[at, y(-90)], [at, y(level)]]) }));
+  }
+  parts.push(draw('path', { class: 'eq-threshold', d: line([[at - 8, tick], [at + 8, tick]]) }));
+  return parts.join('');
+}
+
+const gainScale = p => 3 * 2 ** Math.round(p[91] * .03);
+
 function surgicalShape(face) {
   let spectrum, other, release, source = -1, drag, last, held;
+  let lastRow, rowTime;
+  let frozen, peaks, cleared, newFrame = false;
+  // Tap buffers are reused. A frozen frame and a peak trace must own their samples.
+  function hear(kind, data) {
+    if (kind !== 'spectrum') return;
+    spectrum = data;
+    newFrame = true;
+    if (!frozen) specDirty = true;
+  }
   let fresh = -Infinity, retry = 0, specDirty = true, specKey = '', specHtml = '';
   const grips = [], { h } = root.S88Plain;
   const stop = () => {
@@ -866,7 +902,8 @@ function surgicalShape(face) {
   const reset = () => {
     release?.();
     source = -1;
-    release = spectrum = other = null;
+    release = spectrum = other = frozen = peaks = null;
+    newFrame = false;
     specDirty = true;
     stop();
   };
@@ -953,7 +990,8 @@ function surgicalShape(face) {
           if (axis === 2) change(k, p[k] - dy * scale, id);
           else {
             change(k, p[k] + dx * 100 * scale / spanW, id);
-            change(k + 1, p[k + 1] - dy * 100 * scale / spanH, id);
+            const perPixel = 2 * gainScale(p) / (.36 * spanH);
+            change(k + 1, p[k + 1] - dy * perPixel * scale, id);
           }
           e.dataset.read = axis === 2 ? face.value(k) : face.value(k) + ' · ' + face.value(k + 1);
         };
@@ -973,33 +1011,69 @@ function surgicalShape(face) {
   let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
   function look(w, ht, word) {
     const small = face.small, selected = face.selected(), k = selected * 10;
-    const row = word === 'live' && face.place && root.S88.status?.mix?.insertNow?.find(
+    let row = (word === 'live' || word === 'test') && face.place && root.S88.status?.mix?.insertNow?.find(
       r => r[0] === (face.place.t ?? -1 - face.place.group) &&
-        r[1] === face.place.slot && r.length >= 91);
+        r[1] === face.place.slot && r.length >= 3 + face.sheet.params.length + 16);
+    if (row && row !== lastRow) {
+      lastRow = row;
+      rowTime = performance.now();
+    }
+    if (row && performance.now() - rowTime >= 200) row = null;
     const settings = face.p(), sr = RATE();
     const mix = row && face.modulated?.('mix') ? row[2] : face.mix();
     // Only pull parameter values from the engine meter where a route or lane
     // is moving them, so live edits never snap back to a stale meter row.
     const p = row ? settings.map((v, i) =>
       face.modulated?.(i) && Math.abs(row[i + 3] - v) > .05001 ? row[i + 3] : v) : settings;
-    const motion = row ? row.slice(83) : [];
+    const meters = 3 + settings.length;
+    const motion = row ? row.slice(meters, meters + 8).map((v, i) => p[80 + i] >= 50 ? 0 : v) : [];
     const left = small ? 2 : 32, right = w - left;
     const top = small ? 2 : 22, bottom = ht - (small ? 2 : 36);
     const X = f => left + (right - left) * Math.log(f / 20) / Math.log(900);
-    const Y = v => bottom - (bottom - top) * clamp((v + 18) / 36, 0, 1);
-    const spec = d => bands(d, X, v => top + (bottom - top) * clamp(-v / 90, 0, 1));
+    const zoom = gainScale(p);
+    const Y = v => bottom - (bottom - top) * clamp(.5 + v / (2 * zoom), 0, 1);
+    const levelY = v => top + (bottom - top) * clamp(-v / 90, 0, 1);
+    const spec = d => bands(d, X, levelY);
+    const range = (p[k + 6] - 50) * .36;
+    const dynamic = !small && range && p[80 + selected] < 50;
     if (!small) {
       overlay(word ? face.other() : -1);
       if (other && performance.now() - fresh >= 200) { other = null; specDirty = true; }
-      const sk = `${w}|${ht}|${word}|${!!spectrum}|${!!other}`;
+      const freeze = p[89] >= 50, hold = p[90] >= 50;
+      const clear = face.cleared?.();
+      if (!hold || cleared !== clear) {
+        if (peaks) specDirty = true;
+        peaks = null;
+        cleared = clear;
+      }
+      if (!freeze && frozen) { frozen = null; specDirty = true; }
+      if (word && spectrum && !frozen) {
+        if (hold && newFrame) {
+          const bins = spectrum.out;
+          if (!peaks || peaks.length !== bins.length) peaks = bins.slice();
+          else for (let i = 0; i < bins.length; ++i) peaks[i] = Math.max(peaks[i], bins[i]);
+        }
+        if (freeze) {
+          frozen = { in: spectrum.in.slice(), out: spectrum.out.slice(), other: other?.slice(), source };
+          specDirty = true;
+        }
+      }
+      newFrame = false;
+      const frame = frozen || (word && spectrum);
+      const overlap = frozen ? (source === frozen.source && frozen.other) : other;
+      const sk = `${w}|${ht}|${!!frame}|${!!overlap}|${!!peaks}|${!!dynamic}`;
       if (specDirty || sk !== specKey) {
         specDirty = false;
         specKey = sk;
         const out = [];
-        if (word && spectrum) {
-          out.push(draw('path', { class: 'fs-came', d: under(spec(spectrum.in), bottom) }),
-            draw('path', { class: 'fs-does strong', d: under(spec(spectrum.out), bottom) }));
-          if (other) out.push(draw('path', { class: 'eq-overlap', d: under(spec(other), bottom) }));
+        if (frame) {
+          out.push(draw('path', { class: 'fs-came', d: under(spec(frame.in), bottom) }),
+            draw('path', { class: 'fs-does strong', d: under(spec(frame.out), bottom) }));
+          if (overlap) out.push(draw('path', { class: 'eq-overlap', d: under(spec(overlap), bottom) }));
+        }
+        if (peaks) out.push(draw('path', { class: 'eq-peak', d: line(spec(peaks)) }));
+        if (frame || peaks || dynamic) {
+          out.push(words(w - 1, 11, 'dBFS', 'text-anchor="end"'));
           for (const v of [0, -45, -90])
             out.push(words(right + 3, top + (bottom - top) * v / -90 + 4, v));
         }
@@ -1014,9 +1088,9 @@ function surgicalShape(face) {
       const shape = [], indices = Array.from({ length: 8 }, (_, i) => i);
       const filters = indices.map(i => surgicalBand(p, i, sr, motion[i]));
       const component = filters[selected].channel;
-      const response = surgicalCurve(filters, component, mix, sr);
+      const response = surgicalCurve(filters, component, mix, sr, p[88]);
       if (!small) {
-        for (const v of [18, 9, 0, -9, -18]) {
+        for (const v of [zoom, zoom / 2, 0, -zoom / 2, -zoom]) {
           shape.push(words(left - 5, Y(v) + 4, v, 'text-anchor="end"'),
             draw('path', { class: v ? 'fs-grid' : 'fs-floor', d: line([[left, Y(v)], [right, Y(v)]]) }));
         }
@@ -1041,20 +1115,20 @@ function surgicalShape(face) {
           baseKey = bk;
           baseFilters = indices.map(i => surgicalBand(settings, i, sr));
         }
-        const base = surgicalCurve(baseFilters, component, face.mix(), sr);
+        const base = surgicalCurve(baseFilters, component, face.mix(), sr, settings[88]);
         const before = trace(base);
         shape.push(draw('path', { class: 'fs-does', d: line(pts.concat(before.reverse())) + 'Z' }),
           draw('path', { class: 'fs-limit', d: line(before) }));
       }
       positions = filters.map((b, i) => {
         const x = X(b.hz), y = Y(response(b.hz));
-        if (!small && i === selected) {
+        if (!small && i === selected && p[80 + i] < 50) {
           const range = (settings[k + 6] - 50) * .36;
           const extent = reach || [settings[k + 1], settings[k + 1] + range / .36];
           const ends = extent.map(v => {
             const next = filters.slice();
             next[i] = surgicalBand(settings, i, sr, (v - settings[k + 1]) * .36);
-            return [X(next[i].hz), Y(surgicalCurve(next, component, mix, sr)(next[i].hz))];
+            return [X(next[i].hz), Y(surgicalCurve(next, component, mix, sr, p[88])(next[i].hz))];
           });
           if (range || reach) shape.push(draw('path', { class: 'fs-limit', d: line(ends) }));
         }
@@ -1069,22 +1143,33 @@ function surgicalShape(face) {
       const active = selected === i;
       e.dataset.selected = String(active);
       e.dataset.channel = ch;
+      e.dataset.bypass = String(p[80 + i] >= 50);
       e.style.left = clamp(x, 22, w - 22) + 'px';
       e.style.top = (axis === 2 ? y + (y > ht / 2 ? -45 : 45) : y) + 'px';
       const mark = axis === 2 ? 'Q' : ['', 'M', 'S', 'L', 'R'][ch] + (i + 1);
       if (e.firstChild.textContent !== mark) e.firstChild.textContent = mark;
       e.setAttribute('aria-valuenow', settings[idx]);
-      e.setAttribute('aria-valuetext', face.value(idx) + ' · ' + face.value(i * 10 + 4));
+      e.setAttribute('aria-valuetext', face.value(idx) + ' · ' + face.value(i * 10 + 4)
+        + (p[80 + i] >= 50 ? ' · ' + msg('surgical-bypassed') : ''));
     });
-    const info = word ? msg('surgical-spectrum') : msg('surgical-hold');
-    const amount = row && mix > 0 && settings[k + 6] !== 50 ?
-      msg('surgical-movement', { n: selected + 1, db: f1(motion[selected]) }) : '';
+    const info = frozen ? msg('surgical-frozen') : word ? msg('surgical-spectrum') : msg('surgical-hold');
+    const peakLabel = peaks ? msg('surgical-peak') : '';
+    let meter = '', amount = '';
+    if (dynamic) {
+      const level = row && mix > 0 && row[2] > 0 ? row[meters + 8 + selected] : null;
+      const threshold = p[k + 5] * .6 - 60;
+      meter = surgicalMeter(positions[selected][0], levelY, right, level, threshold, range, selected + 1);
+      amount = msg('surgical-threshold', { n: selected + 1, db: f1(threshold), range: f1(range) });
+      if (Number.isFinite(level)) {
+        amount += ' · ' + msg('surgical-movement', { level: f1(level), db: f1(motion[selected]) });
+      } else if (word && mix > 0) amount += ' · ' + msg('surgical-no-meter');
+    }
     const wait = word && source >= 0 && !other ? msg('surgical-wait') : '';
-    return { html: specHtml + curve, at: {}, word: word || 'settings',
-      text: [face.value(k + 4), info, amount, wait].filter(Boolean).join(' · ') };
+    const measured = !frozen || (dynamic && row && mix > 0);
+    return { html: specHtml + curve + meter, at: {}, word: measured && word || 'settings',
+      text: [face.value(k + 4), info, peakLabel, amount, wait].filter(Boolean).join(' · ') };
   }
-  return { mount, reset, stop, handles: [], look, kinds: ['spectrum'],
-    hear(kind, data) { if (kind === 'spectrum') { spectrum = data; specDirty = true; } } };
+  return { mount, reset, stop, handles: [], look, hear, kinds: ['spectrum'] };
 }
 
 

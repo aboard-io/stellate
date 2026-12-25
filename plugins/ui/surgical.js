@@ -36,7 +36,10 @@ Object.assign(root.S88Face, {
   opened() { pane?.show(); },
   measured(o) {
     rate = o.rate;
-    root.S88.status = { mix: { insertNow: o.row ? [o.row] : [] } };
+    // Settings, then eight movements and eight detector levels.
+    const row = o.row;
+    const complete = row?.length === 3 + pane.sheet.params.length + 16;
+    root.S88.status = { mix: { insertNow: complete ? [row] : [] } };
     pane?.show();
   }
 });

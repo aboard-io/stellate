@@ -149,7 +149,7 @@ const KINDS = {
         return { name, song };
       });
       const params = sheet.params.map(q => ({
-        key: q.id, name: q.label, group: 'Band ' + (1 + Math.floor(q.k / 10)),
+        key: q.id, name: q.label, group: q.group || 'Band 1',
         unit: q.unit, min: q.low, max: q.high,
         ...(q.scale === 'exp' && { curve: 'log' }),
         ...(q.marks && { names: Object.values(q.marks) }),

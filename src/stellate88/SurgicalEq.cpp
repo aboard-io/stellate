@@ -15,6 +15,15 @@ double norm(float p) { return std::clamp(double(p) * .01, 0., 1.); }
 double freq(double p) { return 20 * s88m::pow(900., p); }
 double width(double p) { return .35 * s88m::pow(20 / .35, p); }
 
+// The design numbers reserve three adjacent orders for each cut.
+// Only cuts need to consult the slope setting.
+int designKind(float shapeKnob, float slopeKnob) {
+    const int shape = int(norm(shapeKnob) * 6 + .5);
+    if (shape == 3 || shape == 4)
+        return (shape == 3 ? 3 : 6) + int(norm(slopeKnob) * 2 + .5);
+    return shape < 3 ? shape : shape + 4;
+}
+
 constexpr double cosine[] = { 1, .951056516295154, .809016994374947,
     .587785252292473, .309016994374947, 0, -.309016994374947,
     -.587785252292473, -.809016994374947, -.951056516295154, -1 };
@@ -236,8 +245,9 @@ struct Node {
     Path path, old;
     double fade = 1, frequency = 0, gain = 0, wide = 0, depth = 0, peak = 0, nextPeak = 0;
     int hold = 0;
+    double levelDb = -120;
     Integrator sense[2];
-    bool active = false;
+    bool active = false, leaving = false;
     void apply(Stereo* audio, int n, double sr) {
         if (!path.flat || path.moving || fade < 1) {
             const bool hadFade = fade < 1;
@@ -255,9 +265,23 @@ struct Node {
         path.finish();
     }
 
-    void run(const float* p, double sr, Stereo* audio, const Stereo* input,
+    // Finish any crossover already in progress before fading to a dry path.
+    // Once dry, retire the detector and resonators until the band returns.
+    void bypass(Stereo* audio, int n, double sr) {
+        if (!active) return;
+        if (fade >= 1) {
+            old = path;
+            path = Path{};
+            fade = 0;
+            leaving = true;
+        }
+        apply(audio, n, sr);
+        if (fade >= 1 && leaving) *this = Node{};
+    }
+
+    void run(const float* p, int kind, double sr, Stereo* audio, const Stereo* input,
              const float* key, int n, bool cold) {
-        const int kind = int(norm(p[3]) * 10 + .5), ch = int(norm(p[4]) * 4 + .5);
+        const int ch = int(norm(p[4]) * 4 + .5);
         const double range = (norm(p[6]) - .5) * 36;
         if (!active && !range && p[1] == 50 && (kind < 3 || kind == 10)) return;
         const bool changed = path.shape != kind || path.channel != ch;
@@ -297,7 +321,8 @@ struct Node {
             peak = flushZero(peak);
             nextPeak = flushZero(nextPeak);
             const double threshold = norm(p[5]) * 60 - 60;
-            const double over = 20 * s88m::log10(std::max(peak, 1e-12)) - threshold;
+            levelDb = 20 * s88m::log10(std::max(peak, 1e-12));
+            const double over = levelDb - threshold;
             const double goal = range * std::clamp(over / 6, 0., 1.);
             const double ms = std::abs(goal) > std::abs(depth)
                 ? s88m::pow(100., norm(p[7])) : 10 * s88m::pow(100., norm(p[8]));
@@ -326,12 +351,35 @@ struct SurgicalEq::State {
     Integrator monitor[2];
     int heard = -1;
     double wet = -1, solo = 0;
-    bool quiet = true;
+    bool quiet = true, idle = true;
+    float trimKnob = 50;
+    double trim = 1, target = 1, increment = 0;
+    int remaining = 0;
+
+    void setTrim(float value, double rate) {
+        if (value == trimKnob) return;
+        trimKnob = value;
+        target = value == 50 ? 1 : ratio((norm(value) - .5) * 36);
+        remaining = quiet ? 0 : std::max(1, int(.005 * rate));
+        if (remaining) increment = (target - trim) / remaining;
+        else trim = target;
+    }
+    void applyTrim(Stereo* audio, int n) {
+        for (int i = 0; i < n; ++i) {
+            if (remaining) trim = --remaining ? trim + increment : target;
+            audio[i].l *= trim;
+            audio[i].r *= trim;
+        }
+    }
 };
 SurgicalEq::SurgicalEq() : state(new State) {}
 SurgicalEq::~SurgicalEq() = default;
 void SurgicalEq::reset() { *state = State{}; }
 float SurgicalEq::move(int b) const { return float(state->bands[b].depth); }
+float SurgicalEq::level(int b) const {
+    const auto& band = state->bands[b];
+    return band.peak ? float(std::max(-120., band.levelDb)) : -120.f;
+}
 bool SurgicalEq::wet() const { return state->wet > 1e-6; }
 
 void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float* right,
@@ -343,12 +391,41 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
         if (!s.quiet) { reset(); s.wet = 0; }
         return;
     }
-    bool flat = solo < 0 && !s.solo;
-    for (int b = 0; flat && b < 8; ++b) {
-        const float* p = slot.p + 10 * b;
-        flat = !s.bands[b].active && p[1] == 50 && p[6] == 50 && (p[3] < 25 || p[3] >= 95);
+    // Neutral bells need neither slope nor bypass checks. Keep this path
+    // separate from the list of active filters, even while music is playing.
+    if (s.idle && solo < 0 && !s.solo && slot.p[surgical::trim] == 50 && s.trimKnob == 50
+        && !s.remaining) {
+        bool neutral = true;
+        for (int b = 0; b < 8; ++b) {
+            const float* p = slot.p + 10 * b;
+            if (p[1] != 50 || p[6] != 50 || p[3] != 0) { neutral = false; break; }
+        }
+        if (neutral) { s.wet = mix; s.quiet = false; return; }
     }
-    if (flat) { s.wet = mix; s.quiet = false; return; }
+    if (s.quiet && solo < 0 && !s.solo) {
+        int i = 0;
+        while (i < frames && !left[i] && !right[i] && !(key && key[i])) ++i;
+        if (i == frames) { s.wet = mix; return; }
+    }
+    const float trim = slot.type == INS_SURGICAL ? slot.p[surgical::trim] : s.trimKnob;
+    s.setTrim(trim, rate);
+    // Resolve choices once per block. Idle bands cost nothing inside the quanta.
+    int running[8], kinds[8], count = 0;
+    for (int b = 0; b < 8; ++b) {
+        const float* p = slot.p + 10 * b;
+        const bool off = slot.p[surgical::bypass + b] >= 50;
+        const int kind = off ? -1 : designKind(p[3], slot.p[surgical::slope + b]);
+        const bool flat = p[1] == 50 && p[6] == 50 && (kind < 3 || kind == 10);
+        if (!s.bands[b].active && (off || flat)) continue;
+        running[count++] = b;
+        kinds[b] = kind;
+    }
+    if (!count && solo < 0 && !s.solo && s.trim == 1 && !s.remaining) {
+        s.idle = true;
+        s.wet = mix;
+        s.quiet = false;
+        return;
+    }
     for (int at = 0; at < frames; at += quantum) {
         const int n = std::min(frames - at, quantum);
         Stereo input[quantum], audio[quantum];
@@ -359,9 +436,18 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
         }
         if (silent && s.quiet && solo < 0 && !s.solo) { s.wet = mix; continue; }
         const bool cold = s.quiet;
+        s.idle = !count;
         s.quiet = false;
-        for (int b = 0; b < 8; ++b)
-            s.bands[b].run(slot.p + 10 * b, rate, audio, input, key ? key + at : nullptr, n, cold);
+        for (int i = 0; i < count; ++i) {
+            const int b = running[i];
+            auto& band = s.bands[b];
+            if (kinds[b] < 0 || band.leaving)
+                band.bypass(audio, n, rate);
+            else
+                band.run(slot.p + 10 * b, kinds[b], rate, audio, input,
+                         key ? key + at : nullptr, n, cold);
+        }
+        if (s.remaining || s.trim != 1) s.applyTrim(audio, n);
         if (!s.solo && solo != s.heard) {
             s.heard = solo;
             s.monitor[0] = s.monitor[1] = {};
@@ -371,7 +457,7 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
         int channel = 0;
         if (s.heard >= 0) {
             const float* p = slot.p + 10 * s.heard;
-            const int kind = int(norm(p[3]) * 10 + .5);
+            const int kind = designKind(p[3], slot.p[surgical::slope + s.heard]);
             double f = freq(norm(p[0]));
             if (kind >= 3 && kind <= 8) {
                 const double db = (norm(p[1]) - .5) * 36 + s.bands[s.heard].depth;
@@ -401,7 +487,7 @@ void SurgicalEq::process(const InsertSlot& slot, double rate, float* left, float
         if (s.heard >= 0) { s.monitor[0].flush(); if (!channel) s.monitor[1].flush(); }
         if (quiet && !s.solo && solo < 0) {
             for (auto& b : s.bands) quiet &= !b.depth && b.peak < 1e-6 && b.nextPeak < 1e-6;
-            if (quiet) { reset(); s.wet = mix; }
+            if (quiet) { reset(); s.wet = mix; s.setTrim(trim, rate); }
         }
     }
 }
