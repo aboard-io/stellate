@@ -4,7 +4,7 @@ There are two sets. The manual is for a person who uses STELLATE. The engineerin
 
 ## The manual
 
-The manual opens in the app: choose LIBRARY, then MANUAL, or go to `#/docs`. There it has a search, a tree of its chapters, and examples that run. Its files are plain Markdown in [`ui/docs`](../ui/docs), and [`ui/docs/book.json`](../ui/docs/book.json) sets their order.
+The manual opens in the app: switch to **Map** and open **Manual** (`#map/at/lib%2Fmanual`), search in **Library** (`/`), or go directly to a chapter such as `#manual.about-manual/in`. There it has a search, a tree of its chapters, and examples that run. Its files are plain Markdown in [`ui/docs`](../ui/docs), and [`ui/docs/book.json`](../ui/docs/book.json) sets their order.
 
 | Part | Start at |
 | --- | --- |

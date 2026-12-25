@@ -10,21 +10,21 @@ Nothing old is kept. Every song uses the same oscillators, the same limits and t
 - Audio is 32-bit float throughout. Oscillator phases are 64-bit. Blocks are up to the host's size, with control steps inside them.
 - Voices run four at a time (NEON, SSE2, wasm SIMD), and match a scalar reference exactly.
 - The audio callback allocates nothing and takes no lock.
-- Each track has three inserts, a strip EQ and trim, three shared sends, and two groups. Late inserts are compensated.
+- Each track has three inserts, a strip EQ and trim, up to eight shared sends, and up to four groups (with VCA). Late inserts are compensated.
 
 ## Against a current DAW
 
 | | A current DAW | Before | Now |
 | --- | --- | --- | --- |
 | Mix path | 32 or 64-bit float | Float, residue −128.8 dB | The same |
-| Tracks | Hundreds | 8 | 16, and 32 measured |
+| Tracks | Hundreds | 8 | 32 (`S88_TRACKS` in `Tracks.h`; 16 and 32 measured below) |
 | Limits | The computer | 256 operator slots, 2 MB, 1536 effect cycles, in every song | None. Each can be set |
 | Saw aliasing under 20 kHz, worst note | −60 to −100 dB | −28.5 dB | −87.8 dB |
 | Saw at 15 kHz | Flat | −4.0 dB | 0.0 dB |
 | FM feedback at full, worst note | Oversampled | +5.8 dB of alias | The same. See the plan |
 | An imported sample | Its own rate | 32 kHz, straight lines between samples | Its own rate up to 48 kHz |
 | Per-note expression | MPE | Channel bend and pressure | MPE, recorded and played back |
-| Cores | Several | One | One. See the plan |
+| Cores | Several | One | Optional parallel DAG track rendering in native (`Engine::setParallelTracks`); single-threaded in WebAssembly |
 
 "Residue" is what is left of a sine once the sine is taken away (`s88survey`). Aliasing is energy off the harmonics against the harmonics, C3 to C8 (`s88edge`, `s88measure`).
 

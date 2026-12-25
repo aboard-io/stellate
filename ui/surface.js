@@ -460,6 +460,7 @@ function openMap(hash) {
   flying++;
   if (F) { F = null; grown.hide(); layer.inert = false; }
   mapped = true;
+  mapUpright = upright();
   $('#daw').hidden = true;
   const host = h('main', { id: 'library-map' },
     h('p', { role: 'status' }, msg('surface-opening')));
@@ -468,6 +469,23 @@ function openMap(hash) {
   opening = loadMap(host, hash);
   return opening;
 }
+
+// A phone was turned: the boxes are laid out again for the new shape, at the place they were showing. What is open
+// stays open, and typing (a keyboard takes height too) is left alone.
+let mapUpright, turning = 0;
+const upright = () => innerWidth < innerHeight;
+function turned() {
+  if (!mapped || upright() === mapUpright) return;
+  const busy = !atlas || atlas.where().open || atlas.map.model.L
+    || document.activeElement?.matches('input, textarea');
+  if (busy) return turnSoon();
+  openMap(location.hash.replace(/@[^&]*/, ''));
+}
+function turnSoon() {
+  clearTimeout(turning);
+  turning = setTimeout(turned, 250);
+}
+addEventListener('resize', turnSoon);
 
 function view1(on, id) {
   if (on) {

@@ -145,7 +145,7 @@ The editor writes a new take part by part. A paste between takes of different ra
 
 The browser keeps takes in IndexedDB (`ui/takes.js`), and a saved song file carries them, up to 300 MB.
 
-Tests: `tests/s88clips.cpp`, `tests/s88audio.cpp`, `tests/clips.test.mjs`, `tests/browser/studio-clips.mjs`.
+Tests: `tests/s88clips.cpp`, `tests/s88audio.cpp`, `tests/clips.test.mjs`, `tests/browser/clip-cards.mjs`.
 
 ## 60. MIDI out and the clock
 

@@ -65,7 +65,7 @@ So against THE DIRECTION:
 **JET** is a flute: a bore of a wave and a half, a jet delay of 0.30 to 0.34 of it, and the cubic `pd (pd^2 - 1)`.
 It is outside this work.
 
-**The sample presets.** TENOR SAX PLAYED and ALTO SAX PLAYED (commit e4d51e0a, `ui/spl/presets/patches/lead.spl`) are
+**The sample presets.** TENOR SAX PLAYED and ALTO SAX PLAYED (commit e4d51e0a, now in `ui/spl/presets/patches/woodwind.spl`) are
 one recorded note per region, with an LFO on pitch (vibrato, delayed 420 ms) and velocity routed to cutoff, drive and
 a buzz oscillator's level. What they measure as (part 5): their brightness rises with velocity through the filter
 (TENOR SAX PLAYED key 49: +6.9 harmonics a 10 dB, r 0.98) but every harmonic grows more slowly than the first
@@ -646,7 +646,7 @@ breath (the presets route PRESSURE to TABLE X, which is BREATH). The mod wheel: 
 AMOUNT; LFO 1 to PITCH and to TABLE Y, the LIP). Pitch bend: the model reads a bend as the lip and the throat,
 looser and lower down. Legato: a MONO track slurs held notes.
 
-**Presets** (`ui/spl/presets/patches/lead.spl`, no samples): MODEL SOPRANO, MODEL ALTO, MODEL TENOR, MODEL BARI,
+**Presets** (`ui/spl/presets/patches/woodwind.spl`, no samples): MODEL SOPRANO, MODEL ALTO, MODEL TENOR, MODEL BARI,
 MODEL TENOR SUBTONE (a ballad: loose lip, soft breath, more air, breathed attacks), MODEL TENOR GROWL (rock: the hum,
 hard breath, tongued), MODEL ALTO FUNK (a firm lip, a hard reed, every note hit with the tongue and stopped short).
 Operator presets, category WIND, in `ui/spl/presets/ops/kinds.spl`. The sampled saxophones are kept.

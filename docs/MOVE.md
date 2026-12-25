@@ -13,11 +13,10 @@ Left out on purpose:
 | Theme choices | One look |
 | The voice's listening test | The lines it used are in `tools/vox2_train/refit/check.js` |
 
-Not on the new page yet:
+Not on the new page yet (the lyrics field was restored in `ui/daw-voice.js`):
 
 | Where | What |
 | --- | --- |
-| Voices | The words a singer sings are set by the command `track.lyric` or a script. No field shows them |
 | Pictures | A picture's script cannot be read or changed from the library |
 | NEURON | The figure-of-eight orbits, **Make cube**, and zones that learn from a key or pass notes through |
 | Composing | **Rewrite** and **grow** have no command |

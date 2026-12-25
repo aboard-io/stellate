@@ -2798,7 +2798,7 @@ the beat rate, beat depth and the two decay rates. Fit those by analysis, as Ben
 levels and spectra: felt, mass, speed, strike point, knock and board. Score the beats with a loss on each partial's
 envelope over the whole ring, not on window averages.
 
-**In `tools/piano_fit` now.** CMA-ES on `S + L/2 + D/2 + A/4` (section 9.2). `B` and the tuning are already fixed
+**In `tools/piano_fit.mjs` / `tools/piano_fit.cpp` now.** CMA-ES on `S + L/2 + D/2 + A/4` (section 9.2). `B` and the tuning are already fixed
 from the survey, as the literature advises. The detune is fitted through S, L and D, which cannot see a 0.2 Hz beat
 (L.3). The loss averages windows of 1 to 15 s, so beats, swells and the aftersound's onset are invisible to it.
 

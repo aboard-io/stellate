@@ -95,7 +95,9 @@ function catalog(options, pictures) {
       if (r.ok) return reader.read({ text: await r.text(), name: path.split('/').pop(), path });
     } catch { /* The catalog description still works offline. */ }
   }
-  const aspect = innerWidth < innerHeight ? 0.56 : 1.8;
+  // (held upright, the boxes take the shape of the room under the bar; a phone that unfolds is wider than most)
+  const upright = innerWidth / Math.max(1, innerHeight - 108);
+  const aspect = innerWidth < innerHeight ? Math.min(0.9, Math.max(0.5, upright)) : 1.8;
   const arrangement = box => W.S88LibraryPreview.arrangement(song(), options.g, box);
   return W.S88LibrarySource.create({
     ...options, aspect, patchOf, picture, poster, sheet, arrangement

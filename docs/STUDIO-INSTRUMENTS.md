@@ -79,7 +79,7 @@ Not instruments, and why:
 
 ## Limits
 
-- The engine plays 16 tracks. A studio of four parts takes four of them. Parts that do not fit are not heard, and the
+- The engine plays 32 tracks. A studio of four parts takes four of them. Parts that do not fit are not heard, and the
   room says how many. The limit belongs to the engine; raising it raises this.
 - A song has 4 buses. A studio that brings a bus and finds none free plays without its bus effects, and says so.
 - A studio of several parts keeps its own mixer: the track's level, pan, mute, solo and sends apply; its EQ and inserts

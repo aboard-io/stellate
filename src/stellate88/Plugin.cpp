@@ -17,7 +17,7 @@
 
 void (*s88AppOpened)() = nullptr; // set by AppInput.cpp, which only the app has
 #if JUCE_IOS
-bool s88TuneIosWebView(void* view); // IosWebView.mm
+#include "IosWebView.h"
 #endif
 
 namespace {
@@ -568,7 +568,12 @@ public:
     void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xffe4e7e7)); } // (the page's colour, until it is up)
 
     void resized() override {
+#if JUCE_IOS
+        web.setBounds(getLocalBounds().withTrimmedLeft(juce::roundToInt(edges.left))
+                                      .withTrimmedRight(juce::roundToInt(edges.right)));
+#else
         web.setBounds(getLocalBounds());
+#endif
         proc.editorSize = { getWidth(), getHeight() };
     }
 
@@ -839,10 +844,33 @@ private:
         return toVar(r);
     }
 
+#if JUCE_IOS
+    // the phone was turned, folded or opened: the page's sides, and the room its top bar leaves for a camera
+    void keepClear() {
+        auto* peer = getPeer();
+        if (peer == nullptr) return;
+        const bool app = proc.wrapperType == juce::AudioProcessor::wrapperType_Standalone;
+        const auto now = s88IosEdges(peer->getNativeHandle(), app);
+        if (!now.sameAs(edges)) {
+            edges = now;
+            edgesSent = false;
+            resized();
+        }
+        // A page that was loaded again has forgotten: it is told again every two seconds or so.
+        if (!pageReady || (edgesSent && edgeTick % 64 != 0)) return;
+        edgesSent = true;
+        const auto set = [](const char* name, float px) {
+            return "document.documentElement.style.setProperty('" + juce::String(name) + "','" + juce::String(px, 1) + "px');";
+        };
+        web.evaluateJavascript(set("--cam-l", edges.camLeft) + set("--cam-r", edges.camRight));
+    }
+#endif
+
     void timerCallback() override {
 #if JUCE_IOS
         if (!webViewTuned)
             if (auto* peer = getPeer()) webViewTuned = s88TuneIosWebView(peer->getNativeHandle());
+        if (++edgeTick % 8 == 0) keepClear(); // (four times a second is soon enough for a turned phone)
 #endif
         // nothing to send before the page has loaded (WebKit would be asked to run it on an empty page)
         if (!pageReady) return;
@@ -862,6 +890,9 @@ private:
     bool pageReady = false;
 #if JUCE_IOS
     bool webViewTuned = false;
+    S88IosEdges edges;
+    bool edgesSent = false;
+    unsigned edgeTick = 0;
 #endif
 };
 

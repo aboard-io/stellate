@@ -60,7 +60,7 @@ The song version is 4, in `v`. `S.migrate` in the schema and `migrateSong` in th
 | no version | taken as version 2; version 1 is not read |
 | 2 | clips become scenes and sections; the track's mangles are copied to each of its patterns; a pattern's one lane, a track's one insert and the song's one chord line become the first of a list |
 | 3 | a MANGLE operator's chain moves to the operator on its left, and its socket is OFF |
-| more than 8 tracks | folded into 8 ([22.1](#221-eight-tracks)) |
+| more than 32 tracks | folded into 32 ([22.1](#221-eight-tracks)) |
 | older names | read under the current ones: sound types, effects, destinations, sample and preset names |
 
 The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold` and `tests/fixtures/names.json`. `tests/commands/kernel.js` checks the JavaScript side and `tests/s88arrange.cpp` the engine's.
@@ -102,7 +102,7 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `automation` | list | 64 | | curves the length of the arrangement, below |
 | `video` | object | [section 43](video.md#43-the-video-chip) | | |
 | `band` | any | | null | what the composer made the song from |
-| `fold` | list | | | what the eight track fold did ([22.1](#221-eight-tracks)) |
+| `fold` | list | | | what the track fold did ([22.1](#221-eight-tracks)) |
 
 The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN, PENTA MAJOR, PENTA MINOR, BLUES, HIJAZ, SHUR, HOMAYUN, CHAHARGAH, PELOG and CHROMATIC. The engine reads a song with no scale at all as MAJOR.
 
@@ -136,7 +136,7 @@ Echo times are 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. Th
 
 ### Track
 
-A song has one to eight tracks. The Studio and the machine show the same ones.
+A song has one to 32 tracks (`S88_TRACKS` in `src/stellate88/Tracks.h`, `M.MAX_TRACKS` in `ui/model.js`). The page and the engine show the same ones.
 
 | Field | Range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -455,16 +455,16 @@ The commands in `ui/os/app/perform.js` include `perform.stop` to stop moves and 
 
 ### Host parameters
 
-The plugin shows 153 parameters to its host. Their order is fixed.
+The plugin shows 522 parameters to its host (`numParams` in `src/stellate88/Model.h`). Their order is fixed: the first 273 cover tracks 1–16, song/returns A–C, 4 groups and master EQ, and the remaining 249 append tracks 17–32, returns D–H and 4 group VCAs so existing automation stays aligned.
 
 | Parameters | For | Range (default) |
 | --- | --- | --- |
-| level, pan, cutoff, res, drive, env, decay, age, send A, B, C | each of 8 tracks | level 0 to 100 (80); pan -100 to 100; cutoff 0 to 127 (110); res (10), drive, age 0 to 127; env -127 to 127; decay 0 to 100 (50); sends 0 to 100 |
-| master, return A, B, C | the song | 0 to 100 |
+| level, pan, cutoff, res, drive, env, decay, age, send A, B, C | each of 32 tracks (1–16 first, 17–32 appended) | level 0 to 100 (80); pan -100 to 100; cutoff 0 to 127 (110); res (10), drive, age 0 to 127; env -127 to 127; decay 0 to 100 (50); sends 0 to 100 |
+| master, return A–H | the song (A–C first, D–H appended) | 0 to 100 |
 | stutter, stutter length | the song | on or off; 1/4, 1/8, 1/16, 1/32, SHRINK (1/16) |
 | transition mode, length, mix | the song | the transitions by name; 1/4 BAR to 8 BARS (1 BAR); 0 to 100 (100) |
-| EQ low, mid, mid frequency, high | each of 8 tracks | 0 to 127 |
-| level, pan, send A, B, C | each of 4 groups | as a track's |
+| EQ low, mid, mid frequency, high | each of 32 tracks | 0 to 127 |
+| level, pan, send A, B, C, VCA | each of 4 groups (VCA appended, 0 to 200) | as a track's |
 | EQ low, mid, mid frequency, high | the main mix | 0 to 127 |
 
 Each track's mute is a target for a move too, but not a host parameter. The names and ranges are in `paramInfo` in `src/stellate88/Model.cpp`, and `M.PARAMS` on the screen. `src/stellate88/Perform.cpp` runs the moves.
@@ -691,7 +691,7 @@ The machine has a fixed number of voices, a fixed memory and a fixed amount of e
 
 ### 22.1 Eight tracks
 
-A song has at most eight tracks. One with more is folded when it is read. Each extra track goes, in this order:
+A song has at most 32 tracks (`S88_TRACKS` in `src/stellate88/Tracks.h`; older 8-track builds folded above eight). One with more is folded when it is read. Each extra track goes, in this order:
 
 | How | What happens |
 | --- | --- |
@@ -752,7 +752,7 @@ The songs that come with it have eight tracks or fewer, and RIVER has a ninth of
 
 ### 22.8 The effects' budget
 
-`song.limits.effects` sets the cycles a sample the effects may take; without it they are free. The three sends are paid first, then the groups' inserts, then the tracks' inserts in order. An insert that does not fit is passed over and marked.
+`song.limits.effects` sets the cycles a sample the effects may take; without it they are free. The shared sends (up to eight) are paid first, then the groups' inserts, then the tracks' inserts in order. An insert that does not fit is passed over and marked.
 
 | Send | Cycles | Send | Cycles |
 | --- | --- | --- | --- |

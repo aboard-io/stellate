@@ -61,7 +61,7 @@ The answer depends only on the program, the knobs and the tempo, and the last 64
 
 ## Where it is drawn
 
-Beside the effect's own knobs, wherever the effect is: on a track, on one drum of a kit, on a group, on a channel's gate and compressor, and in the three shared effects. On the map and in the Library it is on the effect's card from close to. The master has no effects to add, and so no such picture.
+Beside the effect's own knobs, wherever the effect is: on a track, on one drum of a kit, on a group, on a channel's gate and compressor, and in the shared effects. On the map and in the Library it is on the effect's card from close to. The master has no effects to add, and so no such picture.
 
 [fx-pictures.js](../ui/kit/fx-pictures.js) draws it and holds the handle. [fx-measure.js](../ui/kit/fx-measure.js) measures it: a test sound is played through the effect in an engine of its own, in a Worker, never the one that plays. So a picture is the engine's answer, for the built-in effects and for yours. AUTO-TALENT alone is drawn from its settings. What each effect looks like at the settings it starts with is kept in `ui/kit/fx-start.json`. Make it again with `node tools/make_fx_pictures.mjs` when an effect, its starting settings or the measuring changes.
 
