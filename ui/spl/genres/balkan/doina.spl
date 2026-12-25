@@ -1,35 +1,60 @@
-# DOINA: a lament without a beat. A held high note, a tumble of ornaments, and a drone that waits.
+# DOINA: one shepherd's flute, then one voice, and never anybody under them. No beat. A line starts high, hangs on the
+# fourth or the fifth, shakes there, and pours down to the home note.
 let genre = {
-  name: "DOINA", group: "BALKAN", year: 1912, place: "Maramureș", tempo: [48, 62],
-  feel: {swing: 52},
-  key: "G", scale: "harmonic minor", tune_scale: "harmonic minor",
+  name: "DOINA", group: "BALKAN", tags: ["HORA LUNGA", "MARAMURES", "SOLO"], year: 1912,
+  place: "Maramureș", tempo: [50, 62], key: ["G", "A"], scale: "nikriz", tune_scale: "nikriz",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
-    settle: true, lean: true,
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  form: {even: true},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Flute", bars: 8, with: ["counter"]}, {role: "verse", name: "Voice", bars: 16, with: ["lead"]}, {role: "bridge", name: "Flute", bars: 4, with: ["counter"]}, {role: "verse", name: "Voice", bars: 8, with: ["lead"], tempo: [100, 80]}],
+    key_change: -1,
+  },
   practice: "flexible",
-  dials: {
-    trills: 30, turns: 20, melisma: 30, drone: 25, rubato: 60, pauses: 35, slows: 25,
-  },
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 6},
-  bass: {
-    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 26,
-  },
-  chords: {
-    sound: "Accordion, model", player: "ACCORDION", plays: "line", level: -2, pan: -24,
-    reverb: 41,
-  },
+  dials: {graces: 15, turns: 14, melisma: 18, slides: 12, rubato: 60, pauses: 45},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {sound: "Flute, model", player: "NOBODY"},
+  chords: {sound: "Flute, model", player: "NOBODY"},
   lead: {
-    sound: {"Lead singer, sung": 3, "Pan pipes, model": 2}, player: "SINGER", in_thirds: true,
-    sings: "MAQAM", level: -1, pan: 16, chorus: 10, reverb: 44,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Alto, sung", player: "SINGER", phrases: "hold", sings: "THROAT", level: 4,
+    reverb: 34,
   },
-  bassline: {style: "drone"},
-  comping: {style: "drone"},
   melody: {
-    style: "slow air", by: {unfold: 3, song: 2}, range: [1, 11], shape: {falls: 4, late: 1},
-    leaps: 16,
+    style: "slow air", by: {unfold: 2, song: 2, recite: 1}, notes: [3, 7],
+    rhythms: [[0, 6, 8, 9, 10, 12], [0, 8, 10, 12], [0, 2, 3, 4, 8], [0, 4, 6, 7, 8, 10, 12]],
+    offbeat: 20, held: 92, rests: 26, range: [-1, 8], starts: [5, 8, 4], ends: [1],
+    shape: {falls: 6, arch: 1}, leaps: 8, repeats: 22, phrases: {abcd: 2, "ab-c": 1},
+    chorus: "same",
   },
-  style: {sound: "world", mix: "BALKAN", glue: 2},
+  counter: {
+    sound: "Flute, model", plays: "varied", player: "SHEPHERD", octave: 0, level: 4,
+  },
+  style: {sound: "folk", mix: "FOLK", glue: 0},
+}
+
+let reading = {
+  defines: [
+    "One player or one singer, with no accompaniment",
+    "No beat: notes as long as the player likes",
+    "Made up as it goes, on a pattern that mostly falls",
+    "The fourth or fifth note above home, held and shaken",
+    "Many notes to a syllable",
+  ],
+  tempo: [44, 66], meter: ["4/4"], scale: ["nikriz"], chords: "none",
+  has: ["flute", "alto"], lacks: ["chords", "bass", "drum kit"],
+  rhythm: "Free. The bar lines here are only for counting.",
+  melody: "Starts high, stays on the fourth or fifth, then runs down with turns to the home note and waits. The next line does it again another way.",
+  harmony: "None in the villages. Town bands put slow chords under it.",
+  instruments: "A voice alone, or a flute, bagpipe, violin, even a leaf or a fish scale held to the lips.",
+  form: "As many lines as the feeling needs. Here the flute, the voice, the flute, the voice.",
+  production: "One person outdoors, with a hill to answer.",
+  who: "Shepherds and women at work; Bela Bartok wrote it down in 1912. Later Gheorghe Zamfir and Grigore Lese",
+  where: "Maramures in northern Romania, where it is the hora lunga; other kinds all over the country",
+  when: "Old when Bartok found it. On UNESCO's list since 2009",
+  led_to: ["The slow opening of lautari and klezmer sets"],
+  hear: ["Hora lunga from Bartok's cylinders of 1913", "Doina de jale, Gheorghe Zamfir, with an organ"],
+  articles: ["Doina"], sure: "well",
+  own: ["This mode, minor with a raised fourth, is one of several", "Zamfir, Lese, and the leaf and the scale"],
+  cannot: ["The sob of the voice's throat at the end of a hora lunga line", "The tune comes from a list of figures: a singer would wait for her own reasons"],
 }

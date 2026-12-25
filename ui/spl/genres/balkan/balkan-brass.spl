@@ -1,41 +1,80 @@
-# BALKAN BRASS
+# BALKAN BRASS: a cocek for a wedding or for Guca. One trumpet alone over held horns, then the big drum in threes and a
+# two, tubas under, tenor horns on every off-beat, and two trumpets a third apart who never stop shaking the tune.
 let genre = {
-  name: "BALKAN BRASS", group: "BALKAN", year: 1985, place: "Guča", tempo: 152,
-  feel: {swing: 52, loose: true},
-  key: "F", scale: "harmonic minor", tune_scale: "minor",
+  name: "BALKAN BRASS", group: "BALKAN", tags: ["TRUBA", "COCEK", "GUCA"], year: 1985,
+  place: "Guča", tempo: [144, 162], key: ["D", "F", "G"], scale: "hijaz", tune_scale: "hijaz",
   harmony: {
-    voicing: "jazz", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 5, 1]],
-    chorus: [[1, 4, 5, 1], [4, 1, 5, 1]], bridge: [6, 4, 5, 1], settle: true, lean: true,
-    split: true,
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[4, 1, 7, 1], [1, 2, 7, 1]],
+    bridge: [[4, 4, 1, 1]], settle: true,
   },
-  form: {plan: "head"},
-  dials: {
-    trills: 30, graces: 25, runs: 10, thirds: 25, unison: 15, hurries: 15, accents: 25,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Trumpet alone", bars: 4, with: ["lead", "texture"], tempo: 58}, {role: "verse", name: "Cocek", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "All horns", bars: 16}, {role: "solo", name: "Clarinet", bars: 16, with: ["drums", "bass", "chords", "percussion", "voice", "lead"]}, {role: "verse", name: "Cocek", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Faster", bars: 16, tempo: [104, 116]}],
+    key_change: -1,
   },
+  dials: {trills: 6, graces: 22, slides: 8, hurries: 20, accents: 30, touch: 46},
   drums: {
-    kick: [0, 8],
-    snare: [2, 3, 4, 6, 7, 10, 11, 12, 14, 15],
-    tom: [14],
-    level: -1, reverb: 26,
+    kick: [{at: 0, hard: true}, 6, 12],
+    snare: [{at: 2, chance: 70}, 4, 7, 8, 10, {at: 12, hard: true}, 14, 15],
+    then: [{kick: [{at: 0, hard: true}, 6, 12], snare: [2, 4, 8, 10, 12, 13, 14, 15]}],
+    kit: "Room kit, model", level: 1, reverb: 18,
   },
   beat: {style: "hand drums"},
   bass: {
-    sound: "Tuba, model", player: "TUBA", level: 1,
-    effect: {type: "warm", amount: 25, mix: 50},
+    sound: "Tuba, model", player: "TUBAS",
+    line: [[[0, 1, 5], [6, 5, 4], [12, 1, 3], [16, 1, 5], [22, 5, 4], [28, 3, 2], [30, 2, 2]], [[0, 1, 5], [6, 5, 4], [12, 3, 3], [16, 1, 5], [22, 5, 4], [28, 1, 3]]],
+    level: 3,
   },
   chords: {
-    sound: "Trumpet, model", player: "TRUMPET", pan: -11, reverb: 31,
-    effect: {type: "chorus", amount: 35, mix: 50},
+    sound: "Brass section, model", player: "TENOR HORNS", level: 3, pan: -18, reverb: 18,
   },
   lead: {
-    sound: "Trumpet, model", player: "TRUMPET", sings: "THROAT", level: -2, pan: -1, echo: 15,
-    reverb: 40, moves: {shape: "vibrato", depth: 2},
+    sound: "Trumpet, model", player: "TRUMPET", phrases: "pairs", level: 8, pan: 10, reverb: 22,
   },
-  bassline: {style: "oompah"},
   comping: {style: "polka"},
-  melody: {style: "brass dance"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "second drum", level: -1},
-  counter: {sound: "Trumpet, model", plays: "thirds", level: -9},
-  voice: {sound: "Clarinet, model", plays: "answers", level: -2},
-  style: {sound: "world", mix: "BALKAN", glue: 3},
+  melody: {
+    style: "brass dance", by: {song: 2, sequence: 1, line: 1}, solo: {line: 2, unfold: 2},
+    notes: [6, 11],
+    rhythms: [[0, 2, 3, 4, 6, 8, 10, 12], [0, 3, 6, 8, 9, 10, 12, 14], [0, 2, 4, 6, 7, 8, 12], [0, 2, 3, 4, 6, 8, 9, 10, 12, 14]],
+    rests: 6, range: [1, 8], starts: [5, 1, 4], ends: [1], shape: {falls: 3, arch: 2},
+    leaps: 10, repeats: 26, phrases: {aabb: 3, abab: 1}, chorus: {higher: 2, busier: 1},
+  },
+  percussion: {
+    sound: "World kit, model", steps: {snare: [0, 6, 12], hat: [2, 3, 4, 8, 10, 11, 14, 15]},
+    player: "DARBUKA", level: 0,
+  },
+  texture: {sound: "French horn, model", plays: "held", player: "HORNS", level: -6},
+  counter: {
+    sound: "Trumpet, model", plays: "thirds", player: "SECOND TRPT", level: -2,
+  },
+  voice: {
+    sound: "Clarinet, model", plays: "answers", player: "CLARINET", level: 12,
+  },
+  style: {sound: "world", mix: "BALKAN"},
+}
+
+let reading = {
+  defines: [
+    "Trumpets in front, two of them a third apart",
+    "Tubas on the beat and tenor horns between, all evening long",
+    "A big drum with cymbal, and a snare that never rests",
+    "Dance tunes shaken with quick ornaments, in modes with a wide step near the bottom",
+    "A slow opening by one trumpet, then the dance",
+  ],
+  tempo: [130, 180], meter: ["4/4"], scale: ["hijaz"], steps: {kick: [0, 6, 12]}, chords: "few",
+  has: ["trumpet", "tuba", "brass", "clarinet", "darbuka"], lacks: ["accordion|guitar|piano"],
+  rhythm: "Here a cocek in four, struck three, three and two. Others go in nine, two, two, two and three, or in seven. The kolo is a plain fast two.",
+  melody: "Eight-bar strains, each played twice, falling to the home note through its flat second. Trills and turns on nearly every held note.",
+  harmony: "Few chords: home, the one below it and the fourth, and long stretches on one.",
+  instruments: "Three or four trumpets, tenor and baritone horns, tuba, big drum and snare; clarinet or saxophone in many Romani bands.",
+  form: "A free opening for the first trumpet, the dance, a turn for the clarinet, and faster to the end.",
+  production: "Loud and close, as if walking among them.",
+  who: "Boban Markovic, the Bakija brothers, Fejat Sejdic, Fanfare Ciocarlia, Kocani Orkestar",
+  where: "Serbia, North Macedonia, Bulgaria, Romanian Moldavia; the festival is at Guca",
+  when: "Army bands of the 19th century played folk tunes; Guca has met every August since 1961",
+  from: ["Military band", "Kolo and cocek", "Ottoman mehter"], led_to: ["Balkan beats"],
+  hear: ["Mesecina, Goran Bregovic", "Asfalt Tango, Fanfare Ciocarlia", "Khelipe e Cheasa, Boban Markovic"],
+  articles: ["Balkan brass", "Čoček", "Guča trumpet festival"], sure: "fairly",
+  own: ["The three, three, two of the drum in a cocek in four", "Sejdic and the Bakija brothers"],
+  cannot: ["The trumpets are piston trumpets; the bands play rotary flugelhorns, which are rounder"],
 }

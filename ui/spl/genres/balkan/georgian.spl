@@ -1,34 +1,68 @@
-# GEORGIAN
+# GEORGIAN: a table song of Kakheti. The basses hold one vowel on one note, and two soloists turn round each other above
+# it, fourths and seconds and all, till everybody meets on a bare unison. No instrument.
 let genre = {
-  name: "GEORGIAN", group: "GEORGIAN VOCAL", year: 1966, place: "Tbilisi", tempo: 76, key: "G",
-  scale: "mixolydian", tune_scale: "mixolydian",
+  name: "GEORGIAN", group: "GEORGIAN VOCAL", tags: ["TABLE SONG", "KAKHETI", "THREE VOICES"],
+  year: 1966, place: "Kakheti", tempo: [54, 66], key: ["F", "G", "A"], scale: "mixolydian",
+  tune_scale: "mixolydian",
   harmony: {
-    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 7, 1, 4, 5, 1, 7, 1]],
-    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 4, 7, 1, 5, 4, 7, 1]], bridge: [1, 5, 6, 4],
-    settle: true, lean: true,
+    verse: [[{chord: 1, as: "sus4"}, 1, 7, {chord: 1, as: "5"}], [1, {chord: 1, as: "sus4"}, {chord: 7, as: "sus2"}, {chord: 1, as: "5"}]],
+    chorus: [[4, 7, {chord: 1, as: "sus4"}, {chord: 1, as: "5"}]],
+    bridge: [[2, 2, 7, {chord: 1, as: "5"}]], held: true,
   },
-  form: {plan: "arc", even: true},
-  dials: {
-    slides: 20, leaps: 15, drone: 25, clusters: 30, pauses: 10, swells: 25, touch: 65,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First soloist", bars: 4, with: ["lead"]}, {role: "verse", name: "Over the drone", bars: 16, with: ["lead", "voice", "bass"]}, {role: "bridge", name: "Full table", bars: 8}, {role: "verse", name: "Two soloists", bars: 16, with: ["lead", "voice", "bass"]}, {role: "chorus", name: "Full table", bars: 8, tempo: [100, 82]}],
+    key_change: -1,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 23},
+  dials: {melisma: 16, slides: 12, rubato: 22, pauses: 25, swells: 25, touch: 68},
+  drums: {plays: false, kit: "World kit, model"},
   bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS", level: -1, reverb: 41,
+    sound: "Bass choir, sung", player: "BASSES",
+    line: [[0, 1, 16]],
+    level: 4, reverb: 34,
   },
   chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR 4", level: -1, reverb: 52,
+    sound: "Tenor duet, sung", player: "TENORS", level: -1, pan: -14, reverb: 34,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
-    sings: "BASS LEAD", level: -2, pan: 1, chorus: 10, reverb: 59,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Lead singer, sung", player: "MTKMELI", phrases: "long", sings: "THROAT", level: 3,
+    pan: 14, reverb: 30,
   },
-  bassline: {style: "drone"},
-  comping: {style: "inner voices"},
+  comping: {style: "drone"},
   melody: {
-    style: "shape note", notes: [3, 6], held: 98, range: [-1, 6], shape: {arch: 2, falls: 3},
-    leaps: 20,
+    style: "slow air", by: {song: 3, sequence: 1}, notes: [3, 7],
+    rhythms: [[0, 4, 6, 8, 10, 11, 12], [0, 6, 8, 12], [0, 2, 4, 8, 10, 12], [4, 6, 7, 8, 12]],
+    held: 96, rests: 16, range: [1, 8], starts: [5, 4, 7], ends: [1, 5],
+    shape: {falls: 4, arch: 2}, leaps: 16, repeats: 18, phrases: {abac: 2, abcd: 1},
+    chorus: "same",
   },
-  drone: {sound: "Bass choir, sung", plays: "held", level: -1},
-  style: {sound: "choral", mix: "BALKAN", glue: 2},
+  voice: {
+    sound: "Tenor duet, sung", plays: "counter", player: "BANI", octave: -1, level: 1,
+  },
+  style: {sound: "choral", mix: "FOLK", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Three voices, each with its own line",
+    "Chords of a fourth and a second, sweet to the singers",
+    "In the east a long held bass with two free soloists above",
+    "Every ending on a unison or a bare fifth",
+    "Nobody plays anything",
+  ],
+  tempo: [48, 70], meter: ["4/4"], scale: ["mixolydian"], chords: "few",
+  has: ["bass choir", "tenor", "singer"], lacks: ["drum kit", "guitar|piano|accordion"],
+  rhythm: "Free in the soloists, who wait for one another; still in the basses.",
+  melody: "Falls from the fifth or the seventh in small ornaments. The two soloists take turns to move.",
+  harmony: "Home, the step below and back. A chord of root, fourth and fifth needs no resolving. The scale is built of fifths, and its steps are not a piano's.",
+  instruments: "Men's voices, one on each upper part and all the others on the bass.",
+  form: "One voice begins, the basses come in, the soloists trade; the whole table takes the end.",
+  production: "Men round a table in a stone room.",
+  who: "Hamlet Gonashvili, the Rustavi Ensemble, the Erkomaishvili family of Guria",
+  where: "Kakheti in the east of Georgia. In Guria, in the west, three quick lines cross and one of them yodels",
+  when: "Written of since the Middle Ages, sung today; on UNESCO's list since 2001",
+  hear: ["Chakrulo, which went into space on Voyager in 1977", "Tsintskaro, Hamlet Gonashvili", "Khasanbegura, for the west"],
+  articles: ["Music of Georgia (country)", "Chakrulo"], sure: "well",
+  own: ["The names of the singers and of the songs but Chakrulo"],
+  cannot: ["The neutral thirds and wide seconds of the old singers", "No Georgian words, and no krimanchuli, the yodel"],
 }
