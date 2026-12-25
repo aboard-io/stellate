@@ -442,6 +442,7 @@
     "jam.js",
     "room-surfaces.js",
     "rhythm-room.js",
+    "sound-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",
