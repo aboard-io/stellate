@@ -1,25 +1,77 @@
-# INDO JAZZ
+# INDO JAZZ: a jazz saxophone and a sitar share one raga over a drone. Tabla for a drummer, ten beats to the
+# cycle, and no chords for anyone to hide behind.
 let genre = {
   name: "INDO JAZZ", from: "MODAL JAZZ", group: "JAZZ FUSION", year: 1966, place: "London",
-  tempo: 116,
-  feel: {swing: 64},
+  tempo: [112, 128], meter: "5/4",
+  feel: {swing: 50},
+  key: ["D", "C"],
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+  },
+  form: {
+    sections: [{role: "verse", name: "Alap", bars: 4, with: ["drone", "chords"], tempo: 70}, {role: "head", name: "Theme", bars: 8}, {role: "head", name: "Theme", bars: 8}, {role: "verse", name: "Sitar", bars: 8, with: ["drums", "drone", "bass", "chords"]}, {role: "solo", name: "Alto", bars: 16, with: ["drums", "drone", "bass", "lead"]}, {role: "break", name: "Tabla", bars: 4, with: ["drums", "drone"]}, {role: "head", name: "Trading", bars: 8, tempo: [104, 120]}, {role: "tag", name: "Three times", bars: 3}],
+  },
+  practice: "heterophony",
   dials: {
-    trills: 15, slides: 35, varies: none, room: none, answers: 25, drone: 20, fours: 10,
-    walking: none, comping: none, rich: 30,
+    graces: 6, runs: 8, slides: 20, varies: 30, room: none, unison: 25, walking: none,
+    comping: none, hurries: 10, swells: 15, space: none,
   },
   drums: {
-    kick: [0, 10],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: [2, 5, 10, 13],
-    kit: "Standard kit, sampled", reverb: 21,
+    kick: none,
+    snare: none,
+    hat: none,
+    rim: [0, 2, 4, {at: 8, hard: true}, 10, 12, {at: 14, chance: 60}, 16, 18],
+    bell: [{at: 0, hard: true}, 4, 8, {at: 16}],
+    then: [{bell: [{at: 0, hard: true}, 4, 16], rim: [0, 4, 6, {at: 8, hard: true}, 10, 12, 14, 16, 18, {at: 19, chance: 50}]}],
+    cycle: true, kit: "World kit, model", level: 4, dark: 1, reverb: 16,
   },
-  bass: {reverb: 0},
-  chords: {sound: "Tine piano, model", player: "TINE EP", pan: -26, reverb: 29},
-  lead: {sound: "Sitar, model", player: "SITAR", phrases: "vary", pan: 19},
+  beat: {style: "cycle"},
+  bass: {level: 2},
+  chords: {
+    sound: "Sitar, model", player: "SITAR", plays: "line", level: 20, pan: -18, reverb: 24,
+    effect: none,
+  },
+  lead: {
+    sound: "Alto sax, model", player: "ALTO SAX", phrases: "vary", level: 2, pan: 12,
+    reverb: 26,
+  },
   bassline: {style: "drone and pulse"},
-  melody: {
-    style: "raga", by: {unfold: 2, line: 2}, notes: [4, 11], rests: 36, leaps: 28,
+  comping: {style: "heterophony"},
+  melody: {style: "raga", by: {unfold: 2, line: 2}, notes: [4, 10], rests: 30},
+  drone: {
+    sound: "Tanpura, synth", plays: "drone and fifth", player: "TANPURA", level: 6,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: 1},
-  drone: {sound: "Sitar, model", plays: "drone and fifth", level: -17},
+}
+
+let reading = {
+  defines: [
+    "Improvising on a raga, with a drone and no chord changes",
+    "A sitar and a jazz horn on the same tune, each in its own manner",
+    "Tabla in the place of a drum set",
+    "A long cycle, counted out and landed on together",
+    "A slow opening without drums",
+  ],
+  tempo: [108, 132],
+  meter: ["5/4", "7/4", "4/4"],
+  scale: ["dorian"],
+  steps: {bell: [0, 20], rim: [8, 28]},
+  chords: "none",
+  has: ["sitar", "tanpura", "alto sax", "upright bass", "dayan", "bayan"],
+  lacks: ["piano", "jazz ride", "singer"],
+  rhythm: "Ten beats in groups of two, three, two and three, as in jhaptal, over two bars of five. The low drum is lifted where the second half begins.",
+  melody: "The raga is opened a few notes at a time, then faster, with slides between the notes from the sitar and blues inflections from the horn.",
+  harmony: "None: a key note and its fifth, always there.",
+  instruments: "Sitar, tanpura, tabla with alto saxophone, flute or violin, double bass, sometimes piano and drums. Shakti used guitar, violin, tabla and ghatam.",
+  form: "A free opening, a composed theme, turns for each player, a passage of quick exchanges and a figure said three times to end.",
+  production: "Acoustic and close, the drone low in the mix.",
+  who: "Joe Harriott and John Mayer, Shakti with John McLaughlin, L. Shankar and Zakir Hussain, Trilok Gurtu",
+  where: "London, then California and India",
+  when: "Joe Harriott and John Mayer recorded in 1966; Shakti from 1973; still growing",
+  from: ["Hindustani and Carnatic music", "modal jazz", "free jazz"],
+  led_to: ["Asian underground", "world fusion"],
+  hear: ["Overture, Joe Harriott and John Mayer Double Quintet", "Joy, Shakti"],
+  articles: ["Indo jazz", "Shakti (band)", "John Mayer (composer)", "Jhaptal"],
+  sure: "fairly",
+  own: ["Tempos, and choosing jhaptal: Mayer used several cycles"],
+  cannot: ["The drums keep the theka and cannot answer the soloist phrase by phrase"],
 }
