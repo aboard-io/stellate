@@ -3,32 +3,33 @@
 // kick, opens a hat, drops in quiet notes, turns the fourth bar round. The backbeat, and a kick on every beat, stay put.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('../lib/l10n/' + 'index.js')).t; // (in two parts so that the type check of stellate.js does not follow it)
 const { dice, pick, some, one, generator } = root.S88Generators || require('./core.js');
 const CHORUS = { same: 'As in the verse', busier: 'More hats and kicks', simpler: 'Only the bones' };
 const PLAIN = { kicks: 35, ghosts: 15, hats: 25, open: 20, hands: 30, turns: 35, phrases: { aaab: 3, abab: 2 }, chorus: { same: 3, busier: 1 } };
 const STYLES = {
-  drummer: { about: 'A steady player who changes a kick here and there' },
-  machine: { about: 'A programmed beat: the hats and small sounds move, the kick stays', kicks: 12, ghosts: 0, hats: 45, open: 35, hands: 50, turns: 25, phrases: { aaaa: 2, aaab: 3 } },
-  'broken machine': { about: 'A programmed beat whose kick skips', kicks: 70, ghosts: 12, hats: 50, open: 30, hands: 50, turns: 45, phrases: { abab: 3, aaab: 2 } },
-  electro: { about: 'Kicks off the beat around a fixed clap', kicks: 60, ghosts: 0, hats: 45, open: 30, hands: 40, turns: 35, phrases: { abab: 3, aaab: 1 } },
-  'hard and simple': { about: 'The same bar, loud', kicks: 15, ghosts: 0, hats: 15, open: 25, hands: 10, turns: 25, phrases: { aaaa: 1, aaab: 2 } },
-  rock: { about: 'Backbeat, with kicks that push', kicks: 45, ghosts: 10, hats: 15, open: 30, hands: 20, turns: 40, chorus: { same: 2, busier: 2 } },
-  metal: { about: 'Kicks in runs under a plain backbeat', kicks: 60, ghosts: 0, hats: 15, open: 20, hands: 15, turns: 45, phrases: { abab: 2, aaab: 2 } },
-  soul: { about: 'A light hand and a few quiet snares', kicks: 45, ghosts: 35, hats: 20, open: 25, hands: 25, turns: 40 },
-  funk: { about: 'Quiet snares between everything, a kick that dances', kicks: 65, ghosts: 65, hats: 35, open: 45, hands: 30, turns: 45, phrases: { abab: 3, aaab: 2, abac: 1 } },
-  'boom bap': { about: 'A sampled drummer, chopped again', kicks: 75, ghosts: 30, hats: 20, open: 20, hands: 15, turns: 40, phrases: { abab: 3, aaab: 2 } },
-  trap: { about: 'Kicks placed anew in every song, hats in runs', kicks: 80, ghosts: 0, hats: 60, open: 30, hands: 35, turns: 45, phrases: { abab: 3, abac: 1 } },
-  breaks: { about: 'A break cut up and put back in another order', kicks: 65, ghosts: 60, hats: 30, open: 30, hands: 20, turns: 60, phrases: { abac: 3, abab: 2 } },
-  jazz: { about: 'The ride keeps going, kick and snare talk under it', kicks: 40, ghosts: 60, hats: 10, open: 5, hands: 30, turns: 45, phrases: { abac: 2, abcd: 3 } },
-  brushes: { about: 'Quiet and even', kicks: 20, ghosts: 20, hats: 10, open: 5, hands: 15, turns: 20 },
-  latin: { about: 'The bell and the clave stay, the drums under them answer', kicks: 25, ghosts: 10, hats: 15, open: 15, hands: 60, turns: 40, phrases: { abab: 3, aaab: 1 } },
-  'hand drums': { about: 'The strokes of the cycle stay, the small ones between them change', kicks: 15, ghosts: 25, hats: 25, open: 10, hands: 55, turns: 45, phrases: { aaab: 2, abac: 2 } },
-  reggae: { about: 'The kick and rim together, hats that shuffle', kicks: 15, ghosts: 20, hats: 40, open: 35, hands: 40, turns: 40 },
-  dub: { about: 'The same with holes in it', kicks: 15, ghosts: 15, hats: 45, open: 40, hands: 40, turns: 50, phrases: { aaab: 2, abac: 2 }, chorus: 'same' },
-  march: { about: 'As written, a roll into the next line', kicks: 5, ghosts: 25, hats: 0, open: 0, hands: 10, turns: 30, phrases: 'aaab', chorus: 'same' },
-  dance: { about: 'A country dance: the pulse, with small ornaments', kicks: 10, ghosts: 15, hats: 15, open: 0, hands: 35, turns: 25, chorus: 'same' },
-  cycle: { about: 'A long cycle that nobody changes', kicks: 0, ghosts: 0, hats: 10, open: 0, hands: 15, turns: 10, phrases: 'aaaa', chorus: 'same' },
-  sparse: { about: 'Little, and never quite the same', kicks: 25, ghosts: 10, hats: 25, open: 10, hands: 35, turns: 30, phrases: { aaab: 1, abac: 2 }, chorus: 'same' },
+  drummer: { get about() { return msg('beat-style-drummer'); } },
+  machine: { get about() { return msg('beat-style-machine'); }, kicks: 12, ghosts: 0, hats: 45, open: 35, hands: 50, turns: 25, phrases: { aaaa: 2, aaab: 3 } },
+  'broken machine': { get about() { return msg('beat-style-broken-machine'); }, kicks: 70, ghosts: 12, hats: 50, open: 30, hands: 50, turns: 45, phrases: { abab: 3, aaab: 2 } },
+  electro: { get about() { return msg('beat-style-electro'); }, kicks: 60, ghosts: 0, hats: 45, open: 30, hands: 40, turns: 35, phrases: { abab: 3, aaab: 1 } },
+  'hard and simple': { get about() { return msg('beat-style-hard-and-simple'); }, kicks: 15, ghosts: 0, hats: 15, open: 25, hands: 10, turns: 25, phrases: { aaaa: 1, aaab: 2 } },
+  rock: { get about() { return msg('beat-style-rock'); }, kicks: 45, ghosts: 10, hats: 15, open: 30, hands: 20, turns: 40, chorus: { same: 2, busier: 2 } },
+  metal: { get about() { return msg('beat-style-metal'); }, kicks: 60, ghosts: 0, hats: 15, open: 20, hands: 15, turns: 45, phrases: { abab: 2, aaab: 2 } },
+  soul: { get about() { return msg('beat-style-soul'); }, kicks: 45, ghosts: 35, hats: 20, open: 25, hands: 25, turns: 40 },
+  funk: { get about() { return msg('beat-style-funk'); }, kicks: 65, ghosts: 65, hats: 35, open: 45, hands: 30, turns: 45, phrases: { abab: 3, aaab: 2, abac: 1 } },
+  'boom bap': { get about() { return msg('beat-style-boom-bap'); }, kicks: 75, ghosts: 30, hats: 20, open: 20, hands: 15, turns: 40, phrases: { abab: 3, aaab: 2 } },
+  trap: { get about() { return msg('beat-style-trap'); }, kicks: 80, ghosts: 0, hats: 60, open: 30, hands: 35, turns: 45, phrases: { abab: 3, abac: 1 } },
+  breaks: { get about() { return msg('beat-style-breaks'); }, kicks: 65, ghosts: 60, hats: 30, open: 30, hands: 20, turns: 60, phrases: { abac: 3, abab: 2 } },
+  jazz: { get about() { return msg('beat-style-jazz'); }, kicks: 40, ghosts: 60, hats: 10, open: 5, hands: 30, turns: 45, phrases: { abac: 2, abcd: 3 } },
+  brushes: { get about() { return msg('beat-style-brushes'); }, kicks: 20, ghosts: 20, hats: 10, open: 5, hands: 15, turns: 20 },
+  latin: { get about() { return msg('beat-style-latin'); }, kicks: 25, ghosts: 10, hats: 15, open: 15, hands: 60, turns: 40, phrases: { abab: 3, aaab: 1 } },
+  'hand drums': { get about() { return msg('beat-style-hand-drums'); }, kicks: 15, ghosts: 25, hats: 25, open: 10, hands: 55, turns: 45, phrases: { aaab: 2, abac: 2 } },
+  reggae: { get about() { return msg('beat-style-reggae'); }, kicks: 15, ghosts: 20, hats: 40, open: 35, hands: 40, turns: 40 },
+  dub: { get about() { return msg('beat-style-dub'); }, kicks: 15, ghosts: 15, hats: 45, open: 40, hands: 40, turns: 50, phrases: { aaab: 2, abac: 2 }, chorus: 'same' },
+  march: { get about() { return msg('beat-style-march'); }, kicks: 5, ghosts: 25, hats: 0, open: 0, hands: 10, turns: 30, phrases: 'aaab', chorus: 'same' },
+  dance: { get about() { return msg('beat-style-dance'); }, kicks: 10, ghosts: 15, hats: 15, open: 0, hands: 35, turns: 25, chorus: 'same' },
+  cycle: { get about() { return msg('beat-style-cycle'); }, kicks: 0, ghosts: 0, hats: 10, open: 0, hands: 15, turns: 10, phrases: 'aaaa', chorus: 'same' },
+  sparse: { get about() { return msg('beat-style-sparse'); }, kicks: 25, ghosts: 10, hats: 25, open: 10, hands: 35, turns: 30, phrases: { aaab: 1, abac: 2 }, chorus: 'same' },
 };
 
 /** c: {seed, kind, N, BT, bars: the groove as written, a bar or more of {lane: steps}}: four bars of {lane: steps, soft: steps of quiet snares} */

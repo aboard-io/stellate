@@ -8,13 +8,14 @@
 // Defines window.S88SoundKinds (and module.exports in node).
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const KINDS = [
-  { id: 'NEURON', icon: 'T_PHYS', tip: 'Models, FM, grains, and four voices mixed', first: 'programs:tine-piano-neural', drums: 'kits:boom-kit' },
-  { id: 'CUBE', icon: 'T_TABLE', tip: 'Waves, and cubes of waves to move through', first: 'waves:analog-cube' },
-  { id: 'SAMPLE', icon: 'T_SAMPLE', tip: 'Recordings played by the notes', first: 'patches:grand-piano-sampled', drums: 'kits:standard-kit-sampled' },
-  { id: 'AUDIO', icon: 'T_AUDIO', tip: 'Recordings and sound files on the timeline. The notes stay, and wait', first: 'recordings:seashore', drums: 'recordings:seashore' },
-  { id: 'STUDIO', icon: 'T_RACK', tip: 'Racks and studios, each with a page of its own', first: 'racks:cabinet-15' },
-  { id: 'VOICE', icon: 'T_VOICE', tip: 'Singers and speakers, for the words of the track', first: 'voices:vox-ml-tenor' },
+  { id: 'NEURON', icon: 'T_PHYS', get tip() { return msg('sound-kinds-models-fm-grains-and-four-voices'); }, first: 'programs:tine-piano-neural', drums: 'kits:boom-kit' },
+  { id: 'CUBE', icon: 'T_TABLE', get tip() { return msg('sound-kinds-waves-and-cubes-of-waves-to'); }, first: 'waves:analog-cube' },
+  { id: 'SAMPLE', icon: 'T_SAMPLE', get tip() { return msg('sound-kinds-recordings-played-by-the-notes'); }, first: 'patches:grand-piano-sampled', drums: 'kits:standard-kit-sampled' },
+  { id: 'AUDIO', icon: 'T_AUDIO', get tip() { return msg('sound-kinds-recordings-and-sound-files-on-the'); }, first: 'recordings:seashore', drums: 'recordings:seashore' },
+  { id: 'STUDIO', icon: 'T_RACK', get tip() { return msg('sound-kinds-racks-and-studios-each-with-a'); }, first: 'racks:cabinet-15' },
+  { id: 'VOICE', icon: 'T_VOICE', get tip() { return msg('sound-kinds-singers-and-speakers-for-the-words'); }, first: 'voices:vox-ml-tenor' },
 ];
 const IDS = KINDS.map(k => k.id), get = id => KINDS.find(k => k.id === id) || null;
 
@@ -138,7 +139,7 @@ async function run(t, label, get) {
 const can = (tr, kind) => !isDrums(tr) || !!get(kind).drums;
 async function pick(t, kind) {
   const tr = song().tracks[t], k = get(kind); if (!tr || !k || kindOf(song(), t) === kind) return false;
-  if (!can(tr, kind)) { studio.say(kind + ' has no drum kits'); return false; }
+  if (!can(tr, kind)) { studio.say(msg('sound-kinds-no-drum-kits',{kind})); return false; }
   const drums = isDrums(tr), was = tr.kindWas && tr.kindWas[kind];
   const ok = await run(t, kind, async () => {
     if (was) return s => ({ sound: clone(was), kept: keeping(s, t, kind), ...(was.name ? { name: was.name } : {}) });

@@ -32,6 +32,7 @@ const FAMILIES = {
   filter:  { word: 'Filter',     colour: 'var(--fx-filter)', picture: 'response' },
   drive:   { word: 'Distortion', colour: 'var(--fx-drive)',  picture: 'transfer' },
   pitch:   { word: 'Pitch',      colour: 'var(--magenta)',   picture: 'pitch' },
+  out:     { word: 'Hardware',   colour: 'var(--fx-util)',   picture: 'response' },
   width:   { word: 'Width',      colour: 'var(--fx-util)',   picture: 'field' },
 };
 const MEMBERS = {
@@ -42,6 +43,7 @@ const MEMBERS = {
   filter: 'FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER',
   drive: 'DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP|VHS|VINYL|LO-FI',
   pitch: 'HARMONIZER|AUTO-TALENT|FREQ SHIFT|RING MOD',
+  out: 'EXT HW',
   width: 'WIDTH|WIDER|DOUBLER|SPACE',
 };
 /** @type {Record<string, string>} */ const FAMILY_OF = {};

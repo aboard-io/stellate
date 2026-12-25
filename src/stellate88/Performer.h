@@ -52,7 +52,7 @@ struct Gesture {
     float bowPath(float time) const {return travel+time*speed;}
     float bowPosition(float time) const {
         const float x=bowPath(time);
-        const float pos=(int(x)%2)?1-(x-int(x)):x-int(x);
+        const float pos=(int(x)%2)?1-(x-float(int(x))):x-float(int(x));
         return stroke>0?pos:1-pos;
     }
     uint64_t start = 0;
@@ -73,20 +73,20 @@ struct Performer {
         float best=1e6f;
         for(int h=0;h<2;++h){
             const Hand& hand=hands[h];
-            const bool active=hand.last>=0 && now-hand.when<1.2*sr;
+            const bool active=hand.last>=0 && double(now-hand.when)<1.2*sr;
             const float center=active?hand.center:(h?67.f:49.f);
-            int lo=key,hi=key,count=0;
+            int lo=key,hi=key,count_=0;
             for(auto& k:down)if(k.hand==h && k.finger>=0){
                 lo=std::min(lo,k.key);hi=std::max(hi,k.key);
-                ++count;
+                ++count_;
             }
-            const bool outside=count>=5 || hi-lo>12;
-            float cost=std::abs(key-center)+.25f*(hi-lo)+(outside?1000.f:0.f);
-            if(active)cost+=.18f*std::abs(hand.last-key);
+            const bool outside=count_>=5 || hi-lo>12;
+            float cost=std::abs(float(key)-center)+.25f*(float(hi-lo))+(outside?1000.f:0.f);
+            if(active)cost+=.18f*float(std::abs(hand.last-key));
             if(cost>=best)continue;
             best=cost;g.hand=h;g.finger=outside?-1:2;
             g.previous=active?hand.last:-1;
-            g.connection=active?std::max(0.f,1-float((now-hand.when)/sr)/.65f):0;
+            g.connection=active?std::max(0.f,1-float((double(now-hand.when))/sr)/.65f):0;
             g.reach=std::min(1.f,float(hi-lo)/12);
         }
         auto& hand=hands[g.hand];
@@ -101,13 +101,13 @@ struct Performer {
             order[j]=i;
         }
         const int low=down[order[0]].key, high=down[order[n-1]].key;
-        if(n>1)hand.center=.5f*(low+high);
-        else if(hand.last<0 || now-hand.when>=sr*1.2)hand.center=key;
+        if(n>1)hand.center=.5f*(float(low+high));
+        else if(hand.last<0 || double(now-hand.when)>=sr*1.2)hand.center=float(key);
         else hand.center=std::clamp(hand.center,float(key-5),float(key+5));
         int next=0;
         for(int i=0;i<n;++i){
             auto& k=down[order[i]];
-            const int finger=std::clamp(int(2.5f+(k.key-hand.center)/2.6f),next,5-n+i);
+            const int finger=std::clamp(int(2.5f+(float(k.key)-hand.center)/2.6f),next,5-n+i);
             next=finger+1;
             k.finger=g.hand?finger:4-finger;
         }
@@ -121,11 +121,11 @@ struct Performer {
     float speed() const { return .29f+.22f*effort; }
 
     float seconds(uint64_t now, double sr) const {
-        return now > changed ? float((now-changed)/sr) : 0.f;
+        return now > changed ? float((double(now-changed))/sr) : 0.f;
     }
     // how long since the last key was let go, 0 while one is held; a stroke goes on over a gap no longer than a bow's lift
     bool flows(uint64_t now,double sr,int pg,int key) const {
-        return pg==sound && last>=0 && key!=last && now-attack>=.03*sr && (held || seconds(now,sr)<=.03f);
+        return pg==sound && last>=0 && key!=last && double(now-attack)>=.03*sr && (held || seconds(now,sr)<=.03f);
     }
     float air(float dt) const {
         return held ? std::min(1.f,spent+dt*(.07f+.09f*effort)) : std::max(0.f,spent-1.8f*dt);
@@ -133,7 +133,7 @@ struct Performer {
     float chest(float dt) const {
         unsigned keys = 0;
         for (unsigned m=held;m;m &= m-1) ++keys;
-        const float target = .018f*std::min(keys,6u);
+        const float target = .018f*float(std::min(keys,6u));
         const float x = dt / (held ? .065f : .13f);
         return target+(drop-target)/(1+x*(1+.5f*x));
     }
@@ -148,7 +148,7 @@ struct Performer {
         const float gap=held ? 0.f : seconds(now,sr);
         advance(now,sr);
         const bool fresh=last<0 || gap>.55f;
-        const bool chord=!fresh && !slur && now-attack<.03*sr;
+        const bool chord=!fresh && !slur && double(now-attack)<.03*sr;
         if (fresh) { stroke=1; travel=0; count=0; }
         else if (!chord && !slur) {
             if (int(travel)%2==0) stroke=-stroke;
@@ -166,7 +166,7 @@ struct Performer {
         g.touch=float(h>>24)/127.5f-1;
         if (!chord) {
             if(fresh){intensity=vel;pace=0;}
-            const float rate=std::max(0.f,1-float((now-attack)/sr)/.5f);
+            const float rate=std::max(0.f,1-float((double(now-attack))/sr)/.5f);
             // Follow accents and changes in pace without changing event times.
             accent=fresh?0.f:std::clamp(1.6f*(vel-intensity)+.35f*(rate-pace),-1.f,1.f);
             intensity+=.26f*(vel-intensity);

@@ -193,7 +193,7 @@ const entry = (g, name, about, gain) => {
   if (err) { e.error = err; e.cost = 0; delete e.wave; }
   // (52, LIVE: played as loud as the print. A rack no more than twice as loud as it is: its cords carry about 1, and one whose
   // filter is shut for the printed cycle was turned up by hundreds, into the engine's clamp)
-  else if (e.wave) { const loud = mc.voiceGain(e.wave, mc.readsShape(g), e.defaults.slice(1)); e.gain = gain || +(g.nodes.some(n => n.mod) ? Math.min(2, loud) : loud).toPrecision(6); }
+  else if (e.wave) { const loud = mc.voiceGain(e.wave, mc.readsShape(g), e.defaults.slice(1), true); e.gain = gain || +(g.nodes.some(n => n.mod) ? Math.min(2, loud) : loud).toPrecision(6); }
   return e;
 };
 /** the wavetable set printed from a voice: its frames as the song keeps them @param {MicroProg} e */

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import S88L10n from '../ui/lib/l10n/index.js';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
@@ -15,6 +16,7 @@ function loadScript(ctx, rel) {
 // Create browser-like global sandbox
 const storage = new Map();
 const sandbox = {
+  S88L10n,
   console,
   Math,
   Number,

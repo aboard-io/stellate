@@ -70,56 +70,6 @@
   "tracks": 7
  },
  {
-  "file": "band-bossa.json",
-  "name": "BOSSA BAND",
-  "kind": "band",
-  "about": "Built by the band from BOSSA.",
-  "bpm": 142,
-  "bars": 56,
-  "length": "1:35",
-  "tracks": 6
- },
- {
-  "file": "band-afrobeat.json",
-  "name": "AFROBEAT BAND",
-  "kind": "band",
-  "about": "Built by the band from AFROBEAT.",
-  "bpm": 119,
-  "bars": 88,
-  "length": "2:57",
-  "tracks": 8
- },
- {
-  "file": "band-jazz.json",
-  "name": "JAZZ HEAD",
-  "kind": "band",
-  "about": "A jazz head built by the band: head, traded solos, head, tag.",
-  "bpm": 161,
-  "bars": 80,
-  "length": "1:59",
-  "tracks": 5
- },
- {
-  "file": "band-acid-house.json",
-  "name": "ACID HOUSE BAND",
-  "kind": "band",
-  "about": "A dance plan from ACID HOUSE: builds, drops and an acid line that slides.",
-  "bpm": 121,
-  "bars": 112,
-  "length": "3:42",
-  "tracks": 4
- },
- {
-  "file": "chant-beat.json",
-  "name": "CHANT + BEAT",
-  "kind": "band",
-  "about": "GREGORIAN chant over a drone, with a TRIP HOP drummer and a DUB bass added.",
-  "bpm": 66,
-  "bars": 25,
-  "length": "1:31",
-  "tracks": 4
- },
- {
   "file": "fifty-hertz.json",
   "name": "FIFTY HERTZ",
   "kind": "showcase",
@@ -258,6 +208,56 @@
   "bars": 40,
   "length": "1:36",
   "tracks": 8
+ },
+ {
+  "file": "band-bossa.json",
+  "name": "BOSSA BAND",
+  "kind": "band",
+  "about": "Built by the band from BOSSA.",
+  "bpm": 142,
+  "bars": 56,
+  "length": "1:35",
+  "tracks": 6
+ },
+ {
+  "file": "band-afrobeat.json",
+  "name": "AFROBEAT BAND",
+  "kind": "band",
+  "about": "Built by the band from AFROBEAT.",
+  "bpm": 119,
+  "bars": 88,
+  "length": "2:57",
+  "tracks": 8
+ },
+ {
+  "file": "band-jazz.json",
+  "name": "JAZZ HEAD",
+  "kind": "band",
+  "about": "A jazz head built by the band: head, traded solos, head, tag.",
+  "bpm": 161,
+  "bars": 80,
+  "length": "1:59",
+  "tracks": 5
+ },
+ {
+  "file": "band-acid-house.json",
+  "name": "ACID HOUSE BAND",
+  "kind": "band",
+  "about": "A dance plan from ACID HOUSE: builds, drops and an acid line that slides.",
+  "bpm": 121,
+  "bars": 112,
+  "length": "3:42",
+  "tracks": 4
+ },
+ {
+  "file": "chant-beat.json",
+  "name": "CHANT + BEAT",
+  "kind": "band",
+  "about": "GREGORIAN chant over a drone, with a TRIP HOP drummer and a DUB bass added.",
+  "bpm": 66,
+  "bars": 25,
+  "length": "1:31",
+  "tracks": 4
  },
  {
   "file": "band-river-road.json",

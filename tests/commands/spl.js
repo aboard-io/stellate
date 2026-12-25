@@ -1,5 +1,5 @@
 // The machine written in SPL (docs/STELLATE88.md 54): each ported part run as a script through the app's host, from
-// an empty machine, and held to what the JavaScript made. A demo song: ui/spl/songs/NAME.spl, against ui/songs/NAME.json,
+// an empty machine. A demo song: ui/spl/songs/NAME.spl, against the file made from it, ui/songs/NAME.json,
 // both opened as the FILES page opens a song (A.setSong: the schema's defaults filled in), then compared on what plays:
 // the song's settings, each track's sound, feel and mix, each pattern's notes and mangles, the sections in order.
 'use strict';
@@ -26,10 +26,10 @@ module.exports = (H, assert) => {
   const apart = (x, y, p = '') => {
     if (canon(x) === canon(y)) return null; // (the same values: a field's place in its object plays no part)
     if (x && y && typeof x === 'object' && typeof y === 'object') { for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { const d = apart(x[k], y[k], p + '.' + k); if (d) return d; } }
-    return p + ': ' + String(JSON.stringify(x)).slice(0, 120) + ' (SPL) against ' + String(JSON.stringify(y)).slice(0, 120) + ' (JS)';
+    return p + ': ' + String(JSON.stringify(x)).slice(0, 120) + ' (the script) against ' + String(JSON.stringify(y)).slice(0, 120) + ' (the file)';
   };
   for (const name of fs.readdirSync(path.join(root, 'spl', 'songs')).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')))
-    T['spl: the demo song ' + name.toUpperCase().replace(/-/g, ' ') + ', written in SPL, plays as the one the JavaScript made'] = async () => {
+    T['spl: the demo song ' + name.toUpperCase().replace(/-/g, ' ') + ': its script and its file (tools/make_songs.js) play the same'] = async () => {
       const start = V.clone(M.song);
       try {
         await C.exec('song.init', {}, { confirmed: true }); H.frames(1);

@@ -135,5 +135,6 @@ the library stays as the library has it: names of films, shelves, effects, wipes
 ## Coverage
 
 `node tools/l10n.mjs coverage` counts, for each file, the texts found, the Fluent calls and the raw texts.
-At the last count there were 4161 calls and 2561 raw texts. Most of the raw ones are in lessons, instruments
-and data (`model.js`, `synthbook-pages.js`, `studio-labs.js`, `generators/`), not in the page itself.
+At the last count there were 6267 calls and 670 raw texts, of which 354 are data. The rest are the names of
+settings and the tips in `model.js`, which the commands in `ui/os/` say and which move with them, and the pages that show the
+libraries in `ui/lib/`.

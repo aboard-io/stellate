@@ -52,5 +52,6 @@ test('the commands reach every pad of the kit, and no further', () => {
 test('the destinations: a lane for every pad', () => {
   const ids = M.DESTS.map(d => d.id), pad = k => ids.filter(x => x.startsWith('PAD ' + k + ' ')).sort();
   for (let k = 1; k <= 16; ++k) assert.deepEqual(pad(k).map(x => x.replace(/^PAD \d+ /, '')), ['DECAY', 'LEVEL', 'MUTE', 'PAN', 'SEND A', 'SEND B', 'SEND C', 'SNAP', 'TONE', 'TUNE'], 'pad ' + k);
-  assert.equal(ids.at(-1), 'PAD 16 DECAY'); assert.equal(ids.indexOf('PAD 9 MUTE'), ids.indexOf('RACK 12') + 1, 'appended: the ones before keep their places');
+  assert.equal(ids.indexOf('PAD 9 MUTE'), ids.indexOf('RACK 12') + 1, 'appended: the ones before keep their places');
+  const own = ids.map((x, i) => (/^PAD (9|1\d) /.test(x) ? i : -1)).filter(i => i >= 0); assert.equal(own.length, 80); assert.equal(ids[own.at(-1)], 'PAD 16 DECAY');
 });

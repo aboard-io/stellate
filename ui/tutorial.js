@@ -5,6 +5,7 @@
 // Defines window.S88Tutorial: open({id, source}), close(), host({...}: ui/lesson-room.js), read(source), problems(tutorial).
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const doc = root.document, K = () => root.S88Kit, h = (what, attrs, ...kids) => K().h(what, attrs, ...kids);
 const KEEP = 's88.tutorial', TICK = 150, STEADY = 450; // (ms: a slider on its way past the right number is not there yet)
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], SCALE = { MAJOR: [0, 2, 4, 5, 7, 9, 11], MINOR: [0, 2, 3, 5, 7, 8, 10] };
@@ -218,9 +219,9 @@ function end(i) { T.p.end = true; T.phase = 'end'; T.learned = i; T.ring = false
 const live = (el, key, fn) => { if (el._live !== key) { el._live = key; fn(); } };
 function build() {
   const k = root.S88LabKit, name = h('h2.tut-name'), count = h('span.tut-count'), dots = h('ol.tut-dots', { 'aria-hidden': 'true' }), goal = h('h3.tut-goal'), ask = h('p.tut-ask'), learned = h('p.tut-learned'), say = h('span.tut-say'), bar = h('i'), meter = h('div.tut-meter', { role: 'meter', 'aria-valuemin': 0 }, bar), far = h('div.tut-far', null, meter, say);
-  const show = k.button('Show me where', where, { title: 'Go there and mark it' }), back = k.button('Back', () => at(Math.max(0, T.p.at - 1))), next = k.button('Skip', () => { if (T.phase === 'ask') return begin(); if (T.phase === 'end') { T.p = null; T.phase = 'open'; if (T.t.song === 'yours' || !hasNotes()) begin(); else { T.phase = 'ask'; draw(); } return; } if (T.p.at + 1 < T.t.steps.length) at(T.p.at + 1); else end(-1); }, { main: true });
-  const shut = h('button.p-btn.ico-only.tut-x', { type: 'button', title: 'Close. It opens again where you left it', 'aria-label': 'Close the tutorial', onclick: close, html: root.S88Icons ? root.S88Icons.svg('del', 14) : 'x' });
-  const el = h('section.tut', { 'aria-label': 'Tutorial', 'aria-keyshortcuts': 'F8', tabindex: '-1' }, h('header.tut-head', null, name, count, dots, shut), h('div.tut-body', null, learned, goal, ask, far), h('footer.tut-foot', null, back, show, next));
+  const show = k.button(msg('tutorial-show-me-where'), where, { title: msg('tutorial-go-there-and-mark-it') }), back = k.button(msg('tutorial-back'), () => at(Math.max(0, T.p.at - 1))), next = k.button(msg('tutorial-skip'), () => { if (T.phase === 'ask') return begin(); if (T.phase === 'end') { T.p = null; T.phase = 'open'; if (T.t.song === 'yours' || !hasNotes()) begin(); else { T.phase = 'ask'; draw(); } return; } if (T.p.at + 1 < T.t.steps.length) at(T.p.at + 1); else end(-1); }, { main: true });
+  const shut = h('button.p-btn.ico-only.tut-x', { type: 'button', title: msg('tutorial-close-it-opens-again-where-you'), 'aria-label': msg('tutorial-close-the-tutorial'), onclick: close, html: root.S88Icons ? root.S88Icons.svg('del', 14) : 'x' });
+  const el = h('section.tut', { 'aria-label': msg('tutorial-tutorial'), 'aria-keyshortcuts': 'F8', tabindex: '-1' }, h('header.tut-head', null, name, count, dots, shut), h('div.tut-body', null, learned, goal, ask, far), h('footer.tut-foot', null, back, show, next));
   const mark = h('div.tut-ring', { 'aria-hidden': 'true', hidden: true });
   doc.body.append(el, mark); doc.body.classList.add('has-tut');
   const size = () => { const v = el.offsetHeight; if (v !== C.h) { C.h = v; doc.documentElement.style.setProperty('--tut-h', v + 'px'); if (!doc.querySelector('.raw-deep-menu')) root.dispatchEvent(new Event('resize')); } }; // (a menu closes when the window changes)
@@ -230,7 +231,7 @@ function draw() {
   if (!T) return; if (!C) build();
   const { t, p, phase } = T, stepping = phase === 'step', st = stepping ? step() : null, done = stepping && p.done[p.at], sc = stepping ? T.score || { have: 0, need: 1, say: '' } : null;
   live(C.name, t ? t.title : T.id, () => { C.name.textContent = t ? t.title : ''; });
-  live(C.count, phase + (p ? p.at : ''), () => { C.count.textContent = stepping ? (p.at + 1) + ' of ' + t.steps.length : ''; });
+  live(C.count, phase + (p ? p.at : ''), () => { C.count.textContent = stepping ? msg('tutorial-step-of',{step:p.at + 1,count:t.steps.length}) : ''; });
   live(C.dots, phase + (p ? p.at + ':' + p.done.join() : ''), () => C.dots.replaceChildren(...(stepping ? t.steps.map((s, i) => h('li' + (p.done[i] ? '.is-done' : '') + (i === p.at ? '.is-at' : ''))) : [])));
   const words = phase === 'bad' ? ['It did not open', T.err] : phase === 'wait' ? ['A new song', 'One moment.'] : phase === 'end' ? ['That is the end', t.finish]
     : phase === 'ask' ? [p ? 'Its song is not open' : 'Start in a new song?', (p ? 'This tutorial goes on in the song it began with. You can start again in a new one. ' : t.about + ' It begins in a new, empty song. ') + 'Undo brings the open song back.'] : st ? [st.goal, st.ask] : ['', ''];
@@ -239,9 +240,9 @@ function draw() {
   live(C.learned, (done ? 'd' : '') + recap, () => { C.learned.hidden = !recap; C.learned.textContent = recap; });
   C.el.classList.toggle('is-done', !!done); C.el.classList.toggle('is-bad', phase === 'bad');
   C.far.hidden = !stepping || done;
-  live(C.say, sc ? [sc.have, sc.need, sc.say].join() : '', () => { if (!sc) return; C.say.textContent = sc.say; C.bar.style.width = 100 * sc.have / sc.need + '%'; C.meter.hidden = !(sc.need > 1); C.meter.setAttribute('aria-valuemax', String(sc.need)); C.meter.setAttribute('aria-valuenow', String(sc.have)); C.meter.setAttribute('aria-valuetext', sc.say || sc.have + ' of ' + sc.need); });
+  live(C.say, sc ? [sc.have, sc.need, sc.say].join() : '', () => { if (!sc) return; C.say.textContent = sc.say; C.bar.style.width = 100 * sc.have / sc.need + '%'; C.meter.hidden = !(sc.need > 1); C.meter.setAttribute('aria-valuemax', String(sc.need)); C.meter.setAttribute('aria-valuenow', String(sc.have)); C.meter.setAttribute('aria-valuetext', sc.say || msg('tutorial-count-of',{count:sc.have,all:sc.need})); });
   C.show.hidden = !stepping || done; C.show.setAttribute('aria-pressed', String(!!T.ring)); C.back.hidden = !stepping || !p.at;
-  C.next.hidden = phase === 'bad' || phase === 'wait' || phase === 'open'; const label = phase === 'ask' ? 'Start in a new song' : phase === 'end' ? 'Start again' : done ? (p.at + 1 < t.steps.length ? 'Next' : 'Finish') : 'Skip';
+  C.next.hidden = phase === 'bad' || phase === 'wait' || phase === 'open'; const label = phase === 'ask' ? msg('tutorial-start-in-a-new-song') : phase === 'end' ? msg('tutorial-start-again') : done ? (p.at + 1 < t.steps.length ? msg('tutorial-next') : msg('tutorial-finish')) : msg('tutorial-skip');
   live(C.next, label, () => { C.next.set(label); C.next.classList.toggle('is-won', !!done || phase === 'ask'); });
 }
 

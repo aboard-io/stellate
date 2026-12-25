@@ -8,7 +8,8 @@
 if (/[?&]sound/.test(location.search)) delete document.body.dataset.script; // (it is played: the samples and the tables come too)
 (async () => {
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
-  await load('model.js'); await load('midi-io.js'); await load('web-backend.js'); await load('bridge.js');
+  for (const f of ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js']) await load('lib/l10n/' + f); // (the commands' own words)
+  await load('music-labels.js'); await load('model.js'); await load('midi-io.js'); await load('web-backend.js'); await load('bridge.js');
   const built = null; /* @FILES */
   const man = built || await (await fetch('os/packages.json')).json();
   const files = built ? built.os : man.packages.filter(p => !p.bootstrap && !p.lazy).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));

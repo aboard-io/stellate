@@ -4,6 +4,7 @@
 //   dress(g)      listens to the page and to the controllers      teaching, teach(on)      the lamp
 (function () {
 'use strict';
+const msg = (window.S88L10n || require('./lib/l10n/index.js')).t;
 const M = window.S88, A = window.S88App, C = window.S88C, P = window.S88Plain, { h } = P; let g = null, wait = null, going = false, shown = [];
 const slider = e => e && e.closest && e.closest('[role=slider]');
 /** where in the song a control's number is, '' where it is of the page or a drawing */
@@ -12,8 +13,8 @@ const nameOf = at => { const m = /^tracks\.(\d+)\./.exec(at), k = A.knobAt(at); 
 const lit = () => { for (const e of shown) e.classList.remove('teaching'); shown = wait ? [...document.querySelectorAll('[role=slider]')].filter(e => (e.dataset.song || e.dataset.k) === wait) : []; for (const e of shown) e.classList.add('teaching'); };
 const stop = () => { wait = null; lit(); };
 async function ready() { if (C.when('midi.web') && !A.U.zones.midi) await C.exec('midi.web'); }
-async function ask(at) { wait = at; lit(); await ready(); if (wait === at && (M.plugin || A.U.zones.midi)) g.say('Move a knob on your controller: ' + nameOf(at) + ' will follow it'); }
-function learned(cc) { const at = wait; stop(); if (!A.knobAt(at)) return; if (C.exec('midi.learn', { at, cc }) !== false) { g.say(nameOf(at) + ' follows controller ' + cc); g.paint(); } }
+async function ask(at) { wait = at; lit(); await ready(); if (wait === at && (M.plugin || A.U.zones.midi)) g.say(msg('midi-knobs-will-follow',{knob:nameOf(at)})); }
+function learned(cc) { const at = wait; stop(); if (!A.knobAt(at)) return; if (C.exec('midi.learn', { at, cc }) !== false) { g.say(msg('midi-knobs-follows',{knob:nameOf(at),index:cc})); g.paint(); } }
 /** the newest place of each controller, once a frame: a knob sends far more than can be drawn */
 const news = new Map(); let due = 0; const flush = () => { due = 0; for (const [cc, v] of news) A.midiKnob(cc, v); news.clear(); g.paint(); };
 function heard(st, d1, d2) {
@@ -26,9 +27,9 @@ function heard(st, d1, d2) {
 function dress(page) {
   g = page; M.onMidiIn = heard;
   addEventListener('contextmenu', e => { const k = slider(e.target); if (!k) return; const at = placeOf(k); if (!at) return; e.preventDefault(); e.stopPropagation(); const cc = ccOf(at);
-    P.menu(k, [{ head: nameOf(at) }, { label: cc < 0 ? 'Follow a controller' : 'Follow another controller', note: 'MIDI', go: () => ask(at) }, cc >= 0 && { label: 'Stop following controller ' + cc, go: () => { C.exec('midi.learn', { at, cc: -1 }); g.say(nameOf(at) + ' follows nothing now'); g.paint(); } }], { label: 'MIDI' }); }, true);
+    P.menu(k, [{ head: nameOf(at) }, { label: cc < 0 ? msg('midi-knobs-follow-a-controller') : msg('midi-knobs-follow-another-controller'), note: 'MIDI', go: () => ask(at) }, cc >= 0 && { label: msg('midi-knobs-stop-following',{index:cc}), go: () => { C.exec('midi.learn', { at, cc: -1 }); g.say(msg('midi-knobs-follows-nothing',{knob:nameOf(at)})); g.paint(); } }], { label: msg('midi-knobs-midi') }); }, true);
   addEventListener('pointerdown', e => { if (!going || e.button) return; const k = slider(e.target), at = k && placeOf(k); if (at) ask(at); }, true);
-  addEventListener('keydown', e => { if (e.key !== 'Escape' || !wait && !going) return; e.preventDefault(); e.stopPropagation(); teach(false); g.say('No longer teaching knobs'); g.paint(); }, true);
+  addEventListener('keydown', e => { if (e.key !== 'Escape' || !wait && !going) return; e.preventDefault(); e.stopPropagation(); teach(false); g.say(msg('midi-knobs-no-longer-teaching-knobs')); g.paint(); }, true);
 }
 const teach = on => { going = on; stop(); if (on) ready().then(() => g.paint()); };
 window.S88MidiKnobs = { dress, teach, get teaching() { return going; }, get waiting() { return wait; } };

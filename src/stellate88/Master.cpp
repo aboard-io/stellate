@@ -10,9 +10,7 @@ constexpr double GLUE_F1 = 200, GLUE_F2 = 2500;
 // the cubic soft clip, scaled to clip at S * 2/3 (unity for small signals), and the antiderivatives for ADAA
 constexpr float S = 1.5f;
 inline float clip(float u) { const float v = u / S; return v >= 1 ? S * 2 / 3.f : v <= -1 ? -S * 2 / 3.f : S * (v - v * v * v / 3); }
-inline float clipF(float u) { const float v = std::fabs(u / S); return S * S * (v <= 1 ? v * v / 2 - v * v * v * v / 12 : 2.f / 3 * v - 0.25f); }
 inline float resid(float u) { return clip(u) - u; }
-inline float residF(float u) { return clipF(u) - u * u / 2; }
 inline float lk(double ms) { return ms > 1e-20 ? float(-0.691 + 10 * s88m::log10(ms)) : -100.f; }
 } // namespace
 

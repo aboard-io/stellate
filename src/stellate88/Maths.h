@@ -3,6 +3,7 @@
 // std::sin would be: the same overloads (float in, float out; double or an integer in, double out). sqrt, fabs, floor,
 // fmod and the rest that IEEE rounds exactly stay std::.
 #pragma once
+#include <complex>
 #include <type_traits>
 
 extern "C" {
@@ -84,4 +85,5 @@ inline float hypot(float a, float b) { return s88m_hypotf(a, b); }
 inline double hypot(double a, double b) { return s88m_hypot(a, b); }
 template <class A, class B, std::enable_if_t<std::is_arithmetic_v<A> && std::is_arithmetic_v<B>, int> = 0>
 inline double hypot(A a, B b) { return s88m_hypot(double(a), double(b)); }
+inline std::complex<double> polar(double r, double a) { return { r * cos(a), r * sin(a) }; }
 } // namespace s88m

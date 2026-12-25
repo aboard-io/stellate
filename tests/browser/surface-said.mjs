@@ -29,6 +29,17 @@ try {
     for (const text of said) assert.match(text, /, track \d+\. Plays /);
     assert.match(said.join(), /Singer, track \d+\. Plays in .*Verse/);
 
+    // A track of recordings plays too; choosing a thing is told, and leaves the page's heading as it was.
+    assert.doesNotMatch(said.at(-1), /nothing/);
+    assert.equal(await p.locator('[aria-label=null]').count(), 0);
+    const title = await p.locator('h1').textContent();
+    await p.evaluate(() => document.activeElement?.blur());
+    await p.keyboard.press('ArrowRight');
+    await p.waitForFunction(() => document.querySelector('[aria-live].where').textContent.length > 3);
+    assert.equal(await p.locator('h1').textContent(), title);
+    await run('go.song');
+    await p.waitForFunction(() => document.querySelectorAll('.erow, .ehead .name').length > 3);
+
     // A part and a chord say their bar.
     if (width > 820) {
       const part = await p.locator('.rsec').nth(2).getAttribute('aria-label');

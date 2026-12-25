@@ -102,7 +102,7 @@ for (const cmd of replSpecs) {
     }
     continue;
   }
-  const re = new RegExp(`cmd === '${cmd}'|'${cmd}'\\s*\\|\\||\\|\\|\\s*cmd === '${cmd}'|case '${cmd}'`);
+  const re = new RegExp(`\\[[^\\]\\n]*'${cmd}'[^\\]\\n]*\\]\\.includes\\(cmd\\)|cmd === '${cmd}'|'${cmd}'\\s*\\|\\||\\|\\|\\s*cmd === '${cmd}'|case '${cmd}'`);
   if (re.test(runBody)) {
     replBreakdown.native++;
   } else {

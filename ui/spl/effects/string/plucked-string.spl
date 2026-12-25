@@ -31,7 +31,7 @@ effect "PLUCKED STRING"
   end
   let hz = 440 * pow(2, (pitch - 69) * (1 / 12))
   let sustain = 1 - 0.05 * pow(2, log2(0.01) * DECAY)
-  let gain = 6 * sqrt(1 - sustain)
+  let gain = 2 * sqrt(1 - sustain)
 
   # Blending in the previous sample delays the result by its share.
   # Shorten each string by that fraction to keep it in tune.
@@ -47,6 +47,7 @@ effect "PLUCKED STRING"
   previousR = tapR
   write(stringL, ringL)
   write(stringR, ringR)
-  left = ringL * gain
-  right = ringR * gain
+  # A note in tune with the string rings up far past the hit that set it off: rounded, it stays in reach.
+  left = saturate(ringL * gain)
+  right = saturate(ringR * gain)
 end

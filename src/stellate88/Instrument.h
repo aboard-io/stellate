@@ -9,6 +9,7 @@
 //   v.reset() / v.noteOn(hz, velocity) / v.noteOff() / v.tick() / v.setControl(k, 0..1) / v.control(name, 0..1):
 //   nothing allocates after the constructor
 #pragma once
+#include "Maths.h"
 #include "Json.h"
 #include "PartsMore.h"
 #include "PortNet.h"
@@ -579,7 +580,7 @@ struct Voice {
         v = std::max(0.0, std::min(1.0, v));
         ctl[k] = v;
         for (const MoveRt& r : moves[k]) {
-            const double x = r.exp ? r.lo * std::pow(r.hi / r.lo, v) : r.lo + (r.hi - r.lo) * v;
+            const double x = r.exp ? r.lo * s88m::pow(r.hi / r.lo, v) : r.lo + (r.hi - r.lo) * v;
             if (r.lane >= 0) lanePos[size_t(r.lane)] = v;
             else *r.v = x;
         }
@@ -624,7 +625,7 @@ struct Voice {
     // the note: f the pitch asked; the tuning pass's correction for its key, the controls as they stand
     void noteOn(double f, double vel) {
         if (!zoneVoices.empty()) {
-            const int note = int(std::lround(69.0 + 12.0 * std::log2(std::max(1.0, f) / 440.0)));
+            const int note = int(std::lround(69.0 + 12.0 * s88m::log2(std::max(1.0, f) / 440.0)));
             int pick = 0;
             for (size_t i = 0; i < I.zones.size(); ++i) {
                 if (note >= I.zones[i].lo && note <= I.zones[i].hi) { pick = int(i); break; }
@@ -635,9 +636,9 @@ struct Voice {
             zoneVoices[size_t(pick)]->noteOn(useHz, vel);
             return;
         }
-        const double key = 69 + 12 * std::log2(std::max(1.0, f) / 440);
-        f *= std::pow(2.0, -I.centsAt(key) / 1200);
-        keyGain = std::pow(10.0, -I.dbAt(key) / 20);
+        const double key = 69 + 12 * s88m::log2(std::max(1.0, f) / 440);
+        f *= s88m::pow(2.0, -I.centsAt(key) / 1200);
+        keyGain = s88m::pow(10.0, -I.dbAt(key) / 20);
         for (size_t k = 0; k < moves.size(); ++k) setControl(k, ctl[k]);
         hz = f; t = 0; sinceOff = -1; damped = false;
         for (auto& p : parts) if (p) p->refresh(); // (a part no note tunes takes what its controls moved here)

@@ -21,6 +21,7 @@ if (!process.argv.includes('--score')) {
   fs.writeFileSync(path.join(R, 'ui/spl/next.json'), text); console.log('ui/spl/next.json: ' + Object.keys(b.next).length + ' runs of words from ' + files.length + ' files, ' + Math.round(text.length / 1024) + ' KB');
 } else {
   const test = files.filter((f, i) => i % 10 === 0), known = files.filter((f, i) => i % 10); N.use(learn(known)); delete window.S88SplNext; // (the editor's own list, as it was without this)
+  window.S88L10n = (await import('../ui/lib/l10n/index.js')).default;
   for (const f of ['ui/os/core/spl.js', 'ui/wb-ide.js']) (0, eval)(read(f));
   const libs = known.filter(f => f.includes('/libraries/')); window.S88SplBridge = { LIB_NAMES: libs.map(f => path.basename(f, '.spl')), getLibSource: n => { const f = libs.find(x => path.basename(x, '.spl') === n); return f ? read(f) : ''; } };
   const groups = { 'every kind': () => true, 'without genres and scores': f => !/\/(genres|scores)\//.test(f) };

@@ -9,7 +9,7 @@
    * @param {string} id @param {Record<string, any>} args @param {string} english */
   const words = (id, args, english) => {
     const l10n = typeof window !== 'undefined' && /** @type {any} */ (window).S88L10n;
-    return l10n ? l10n.msg(id, args) : english;
+    return l10n ? l10n.t(id, args) : english;
   };
 
 

@@ -9,6 +9,7 @@
 // bridge join). Every join below is lossless (its efforts times flows sum to zero), so the whole net's energy can only
 // be what the players put in, less the losses: Net::check() books it.
 #pragma once
+#include "Maths.h"
 #include "Port.h"
 #include "PortFast.h"
 #include "Glottis.h"
@@ -86,8 +87,8 @@ struct WString2 : Part {
     Domain domain(int) const override { return Domain::Mech; }
     void prepare(double s) override { sr = s; nut.size(int(sr / 15) + 8); br.size(int(sr / 15) + 8); bl.size(int(sr / 15) + 8); nutF.damp = nutF.dampT = brF.damp = brF.dampT = 1; } // (a damper on the last note is off this one)
     void tune(double hz0, End) override {
-        const double hz = hz0 * std::pow(2.0, detune / 1200);
-        const double L = std::min(2.0, std::max(0.05, 0.62 * std::pow(262.0 / hz0, 0.85)));
+        const double hz = hz0 * s88m::pow(2.0, detune / 1200);
+        const double L = std::min(2.0, std::max(0.05, 0.62 * s88m::pow(262.0 / hz0, 0.85)));
         mu = T / sq(2 * L * hz0);
         Z = std::sqrt(T * mu);
         nut.w = br.w = bl.w = Z / sr;
@@ -134,8 +135,8 @@ struct WString2 : Part {
         else { refl = brF.run(vin); bl.push(refl); lastF = (vin - refl) * Z * 0.25; }
         if (listen > 0) { // the waves both ways at the pickup: the one arriving at the bridge in d samples, the one that left it d ago
             const int d = std::max(1, std::min(br.len - 1, int(listen * br.len)));
-            const double v = br.buf[size_t((br.pos + d) % br.len)] + bl.buf[size_t(((bl.pos - d) % bl.len + bl.len) % bl.len)];
-            xP = xP * (1 - 20.0 / sr) + v / sr;
+            const double v_ = br.buf[size_t((br.pos + d) % br.len)] + bl.buf[size_t(((bl.pos - d) % bl.len + bl.len) % bl.len)];
+            xP = xP * (1 - 20.0 / sr) + v_ / sr;
         }
     }
     double out() const override { return listen > 0 ? xP : lastF; }
@@ -143,7 +144,7 @@ struct WString2 : Part {
     double Ynom(int p) const override { return p == 0 ? 1 / (2 * Z) : 1 / Z; }
     void damp(bool on) override {
         brF.dampT = nutF.dampT = on ? 0.97 : 1;
-        brF.dampK = nutF.dampK = 1 - std::exp(-1 / (0.005 * sr));
+        brF.dampK = nutF.dampK = 1 - s88m::exp(-1 / (0.005 * sr));
     }
     int params(Param* p) override {
         p[0] = { "tension", "N", 100, 1200, &T }; p[1] = { "strike", "of L", 0.02, 0.5, &x0 };
@@ -189,11 +190,11 @@ struct Board : Part {
     void clear() { for (int k = 0; k < MAXK; ++k) x[k] = v[k] = vf[k] = 0; vout = 0; }
     void build() {
         for (int k = 0; k < K; ++k) {
-            const double om = 2 * PI * fk[k], wc = 2 / dt * std::tan(om * dt / 2);
+            const double om = 2 * PI * fk[k], wc = 2 / dt * s88m::tan(om * dt / 2);
             m[k] = mk[k]; kk[k] = m[k] * wc * wc; rr[k] = m[k] * om / qk[k];
             const double D = 2 * m[k] + kk[k] * dt * dt / 2 + rr[k] * dt;
             a[k] = 2 * m[k] / D; b[k] = dt * kk[k] / D; cD[k] = dt / D;
-            for (int p = 0; p < P; ++p) phi[k][p] = horiz[p] ? std::sin(ang[k]) : std::cos(ang[k]);
+            for (int p = 0; p < P; ++p) phi[k][p] = horiz[p] ? s88m::sin(ang[k]) : s88m::cos(ang[k]);
         }
         for (int p = 0; p < P; ++p) G[p] = horiz[p] ? Gh : Gv;
         for (int p = 0; p < P; ++p)
@@ -302,14 +303,14 @@ struct Duct : Part {
                 double lo = 0.5 * PI + 1e-6, hi = PI - 1e-6;
                 for (int it = 0; it < 28; ++it) {
                     const double mid = 0.5 * (lo + hi);
-                    if (std::tan(mid) + mid / (fEff - 1.0) < 0.0) lo = mid; else hi = mid;
+                    if (s88m::tan(mid) + mid / (fEff - 1.0) < 0.0) lo = mid; else hi = mid;
                 }
                 waveFrac = 0.5 * (lo + hi) / PI;
             } else if (fEff < 0.999) {
                 double lo = 1e-4, hi = 0.5 * PI - 1e-6;
                 for (int it = 0; it < 28; ++it) {
                     const double mid = 0.5 * (lo + hi);
-                    if (std::tan(mid) + mid / (fEff - 1.0) < 0.0) hi = mid; else lo = mid;
+                    if (s88m::tan(mid) + mid / (fEff - 1.0) < 0.0) hi = mid; else lo = mid;
                 }
                 waveFrac = 0.5 * (lo + hi) / PI;
             }
@@ -325,7 +326,7 @@ struct Duct : Part {
             const double denom = std::max(1.0, double(N - 1));
             for (int k = 0; k < N; ++k) {
                 const double x = double(k) / denom;
-                const double rk = radius * std::max(0.25, 1.0 + (flare - 1.0) * std::pow(x, flareCurve));
+                const double rk = radius * std::max(0.25, 1.0 + (flare - 1.0) * s88m::pow(x, flareCurve));
                 A[k] = PI * rk * rk;
             }
         }
@@ -407,7 +408,7 @@ struct Duct : Part {
         for (int q = 0; q < nb_; ++q) {
             Branch& b = br[q];
             for (int j = 1; j < b.n; ++j) rot(b.A[j - 1] * (j - 1 == 0 ? b.scale : 1), b.A[j], g * b.fo[j - 1], g * b.bo[j], b.nf[j], b.nb[j - 1]);
-            b.open += (b.openT - b.open) * (1 - std::exp(-1 / (b.glide * sr)));
+            b.open += (b.openT - b.open) * (1 - s88m::exp(-1 / (b.glide * sr)));
             const double in = g * b.fo[b.n - 1];
             const double ro = b.end.run(in);
             b.nb[b.n - 1] = b.open * ro + (1 - b.open) * in;
@@ -431,7 +432,7 @@ struct Duct : Part {
         return E / sr;
     }
     double Ynom(int) const override { return A[0] / (RHO * C_AIR); }
-    void damp(bool on) override { endF.dampT = on ? 0.85 : 1; endF.dampK = 1 - std::exp(-1 / (0.005 * sr)); }
+    void damp(bool on) override { endF.dampT = on ? 0.85 : 1; endF.dampK = 1 - s88m::exp(-1 / (0.005 * sr)); }
     int params(Param* p) override {
         p[0] = { "radius", "m", 0.002, 0.05, &radius }; p[1] = { "wall loss", "", 0.98, 1, &g };
         p[2] = { "end loss", "", 0, 1, &endGain }; p[3] = { "end cutoff", "Hz", 300, 12000, &endFc };
@@ -483,7 +484,7 @@ struct VocalTract : Duct {
     }
     void begin(bool att) override {
         if (cnt++ % 16 == 0) {
-            const double k = 1 - std::exp(-16 / (glideS * sr));
+            const double k = 1 - s88m::exp(-16 / (glideS * sr));
             q1 += float((tq1 - q1) * k); q2 += float((tq2 - q2) * k);
             velum += (velumT - velum) * k;
             setTract(q1, q2);
@@ -560,7 +561,7 @@ struct SlideTube : Resonator {
         return E / (Z * sr);
     }
     double Ynom() const override { return 1 / Z; }
-    void damp(bool on) override { endF.dampT = on ? 0.9 : 1; endF.dampK = 1 - std::exp(-1 / (0.005 * sr)); }
+    void damp(bool on) override { endF.dampT = on ? 0.9 : 1; endF.dampK = 1 - s88m::exp(-1 / (0.005 * sr)); }
     int params(Param* p) override { p[0] = { "radius", "m", 0.002, 0.05, &radius }; p[1] = { "end cutoff", "Hz", 300, 12000, &fc }; return 2; }
 };
 
@@ -573,7 +574,7 @@ inline double besselJ(int mm, double xx) {
     double s = 0;
     for (int i = 0; i <= n; ++i) {
         const double t = PI * i / n, w = (i == 0 || i == n) ? 0.5 : 1;
-        s += w * std::cos(mm * t - xx * std::sin(t));
+        s += w * s88m::cos(mm * t - xx * s88m::sin(t));
     }
     return s / n;
 }
@@ -633,18 +634,18 @@ struct Drum : Resonator {
             for (int k = 1; k <= 6 && n < MAXM; ++k) {
                 const double j = besselZero(mmo, k);
                 double f = f01 * j / j01;
-                if (harmonic > 0 && mmo >= 1 && k == 1) f *= std::pow(f11 * R[mmo] / f, harmonic);
+                if (harmonic > 0 && mmo >= 1 && k == 1) f *= s88m::pow(f11 * R[mmo] / f, harmonic);
                 if (f > 0.45 * sr || f > 12 * f01) continue;
                 const double w = 2 * PI * f;
                 const double jn1 = besselJ(mmo + 1, j);
                 const double M = sigma * radius * radius * (mmo == 0 ? 2 * PI : PI) * 0.5 * jn1 * jn1;
                 m[n] = M; fq[n] = f; mm_[n] = mmo;
-                const double wc = 2 / dt * std::tan(w * dt / 2);
+                const double wc = 2 / dt * s88m::tan(w * dt / 2);
                 kk[n] = M * wc * wc;
                 rr[n] = 2 * M * (b1 + b3 * w * w + (mmo == 0 ? rad0 : 0));
                 ph1[n] = besselJ(mmo, j * r0);
                 ph2[n] = mmo == 0 ? 2 * PI * radius * radius * jn1 / j : 0; // the volume a unit of the mode moves
-                wo[n] = besselJ(mmo, j * 0.45) * std::cos(mmo * 0.7) * w;
+                wo[n] = besselJ(mmo, j * 0.45) * s88m::cos(mmo * 0.7) * w;
                 ++n;
             }
         Cc = volume / (RHO * C_AIR * C_AIR);
@@ -720,9 +721,9 @@ struct Plate : ModalBank {
         n = std::min(int(md.size()), MAXM);
         const double M = rhoh * ax * by / 4;
         for (int k = 0; k < n; ++k) {
-            const double tt = t60 * std::pow(hz / md[size_t(k)].f, 0.5);
-            setMode(k, md[size_t(k)].f, 6.91 / tt, M, std::sin(md[size_t(k)].i * PI * x0) * std::sin(md[size_t(k)].j * PI * y0),
-                    std::sin(md[size_t(k)].i * PI * 0.31) * std::sin(md[size_t(k)].j * PI * 0.43) * 2 * PI * md[size_t(k)].f);
+            const double tt = t60 * s88m::pow(hz / md[size_t(k)].f, 0.5);
+            setMode(k, md[size_t(k)].f, 6.91 / tt, M, s88m::sin(md[size_t(k)].i * PI * x0) * s88m::sin(md[size_t(k)].j * PI * y0),
+                    s88m::sin(md[size_t(k)].i * PI * 0.31) * s88m::sin(md[size_t(k)].j * PI * 0.43) * 2 * PI * md[size_t(k)].f);
         }
         yn = 1 / (2 * PI * hz * M);
         outGain = 1 / (2 * PI * hz * 0.0004);
@@ -743,8 +744,8 @@ struct Plate : ModalBank {
 // (energy exact, as the hammer's): the compression's step r solves r + bY F(r) = a, F(r) = (V(c + r) - V(c)) / r
 struct Contact {
     double K = 1000, p = 1;
-    double V(double c) const { return c > 0 ? K * std::pow(c, p + 1) / (p + 1) : 0; }
-    double dV(double c) const { return c > 0 ? K * std::pow(c, p) : 0; }
+    double V(double c) const { return c > 0 ? K * s88m::pow(c, p + 1) / (p + 1) : 0; }
+    double dV(double c) const { return c > 0 ? K * s88m::pow(c, p) : 0; }
     double solve(double c0, double a, double bY, double& r) const {
         if (c0 <= 0 && c0 + a <= 0) { r = a; return 0; }
         const double V0 = V(c0);
@@ -1001,7 +1002,7 @@ struct Bell : Radiator {
     double b0 = 0, b1 = 0, b2 = 0, a1 = 0, a2 = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0;
     void prepare(double s) override {
         sr = s;
-        const double w = 2 * PI * fc / sr, al = std::sin(w) / (2 * Q), c = std::cos(w), a0 = 1 + al;
+        const double w = 2 * PI * fc / sr, al = s88m::sin(w) / (2 * Q), c = s88m::cos(w), a0 = 1 + al;
         b0 = (1 + c) / 2 / a0; b1 = -(1 + c) / a0; b2 = (1 + c) / 2 / a0; a1 = -2 * c / a0; a2 = (1 - al) / a0;
         x1 = x2 = y1 = y2 = 0;
     }
@@ -1021,8 +1022,8 @@ struct Pickup : Radiator {
     double prev = 0, b0 = 0, a1 = 0, a2 = 0, y1 = 0, y2 = 0;
     void prepare(double s) override {
         sr = s;
-        const double w = 2 * PI * fres / sr, r = std::exp(-w / (2 * Q));
-        a1 = 2 * r * std::cos(w); a2 = r * r; b0 = 1 - a1 + a2;
+        const double w = 2 * PI * fres / sr, r = s88m::exp(-w / (2 * Q));
+        a1 = 2 * r * s88m::cos(w); a2 = r * r; b0 = 1 - a1 + a2;
         prev = flux(0); y1 = y2 = 0; // (the string at rest over it: no step of flux at the first sample)
     }
     double flux(double y) const { return sq(d0) / (sq(d0 - y) + sq(wd)) ; }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx</title>
+  <path d="M10 3l1.900 5.100l5.100 1.900l-5.100 1.900l-1.900 5.100l-1.900-5.100l-5.100-1.900l5.100-1.900z" style="fill:var(--accent,#c6f)"/>
+  <path d="M18 15v6M15 18h6"/>
+</svg>

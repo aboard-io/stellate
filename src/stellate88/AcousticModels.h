@@ -9,6 +9,7 @@
 //
 // Every voice struct fits strictly inside PhysSlot::st (2048 bytes) and runs live with zero heap allocations.
 #pragma once
+#include "Maths.h"
 #include "AcousticFitTables.h"
 #include "SynthParts.h"
 #include <algorithm>
@@ -62,7 +63,7 @@ struct MiniSvf {
     float a1 = 0.f, a2 = 0.f, a3 = 0.f, k = 1.f;
     void set(double hz, double q, double sr) {
         const double fc = std::clamp(hz, 20.0, sr * 0.43);
-        const double g = std::tan(3.14159265358979323846 * fc / sr);
+        const double g = s88m::tan(3.14159265358979323846 * fc / sr);
         k = float(1.0 / std::max(0.25, q));
         a1 = float(1.0 / (1.0 + g * (g + double(k))));
         a2 = float(g) * a1;
@@ -104,13 +105,13 @@ struct AcousticDrumVoice {
         for(int i=0;i<12;++i){
             const float u=float(i)/11;
             if(bandTune!=tuneRatio){
-                const double center=f.p[0]*(crash?4.6:5.2)*std::pow(tuneRatio,.48)
-                    *std::pow(crash?10.5:6.1,double(u*spread))*mRatio[i];
+                const double center=f.p[0]*(crash?4.6:5.2)*s88m::pow(tuneRatio,.48)
+                    *s88m::pow(crash?10.5:6.1,double(u*spread))*mRatio[i];
                 bands[i].set(center,3.0+2.1*u,sr);
             }
             // High bands fade earlier. Keep a floor under the hiss until
             // the remaining bands have also fallen below audibility.
-            mDecay[i]=std::exp(-float(dt)*(1+.84f*u*u)/tau);
+            mDecay[i]=s88m::exp(-float(dt)*(1+.84f*u*u)/tau);
         }
         bandTune=tuneRatio;
         bandOpen=openAmt;
@@ -189,8 +190,8 @@ struct AcousticDrumVoice {
                     mAmp[i]=vel*(1+.28f*(vel-.5f)*float(i)/11);
                 }
                 tipEnv=rise=1;
-                tipDecay=std::exp(-float(dt)/.0028f);
-                riseDecay=std::exp(-float(dt)/(id==42?.019f:.002f));
+                tipDecay=s88m::exp(-float(dt)/.0028f);
+                riseDecay=s88m::exp(-float(dt)/(id==42?.019f:.002f));
                 tuneWash(f);
                 return;
             }
@@ -204,12 +205,12 @@ struct AcousticDrumVoice {
             const float baseTau = std::max(0.015f, f.p[2] * 0.001f) * (0.35f + 1.3f * openAmt);
             for (int m = 0; m < 12; ++m) {
                 ph[m] = double((nextNoise(rng) * 0.5f + 0.5f));
-                mRatio[m] = std::pow(CYM_RATIOS[m], spread) * (1.f + 0.012f * nextNoise(rng));
+                mRatio[m] = s88m::pow(CYM_RATIOS[m], spread) * (1.f + 0.012f * nextNoise(rng));
                 const float posW = (m < 4) ? (0.45f + 0.75f * bellMix) : (0.95f - 0.35f * bellMix);
-                const float velW = std::pow(vel, 0.75f + 0.06f * float(m));
+                const float velW = s88m::pow(vel, 0.75f + 0.06f * float(m));
                 mAmp[m] = posW * velW * (1.f / (1.f + 0.14f * float(m)));
                 const float tauM = baseTau / (1.f + 0.18f * float(m));
-                mDecay[m] = std::exp(-float(dt) / std::max(0.006f, tauM));
+                mDecay[m] = s88m::exp(-float(dt) / std::max(0.006f, tauM));
             }
         } else {
             // 6 coupled circular membrane Bessel eigenmodes: (0,1), (1,1), (2,1), (0,2), (3,1), (1,2)
@@ -228,9 +229,9 @@ struct AcousticDrumVoice {
             for (int m = 0; m < 6; ++m) {
                 ph[m] = 0.0;
                 mRatio[m] = MEM_RATIOS[m];
-                mAmp[m] = weights[m] * std::pow(vel, 0.85f + 0.07f * float(m));
+                mAmp[m] = weights[m] * s88m::pow(vel, 0.85f + 0.07f * float(m));
                 const float tauM = baseTau / (1.f + 0.42f * float(m) * (isBrush ? 1.4f : 1.f));
-                mDecay[m] = std::exp(-float(dt) / std::max(0.004f, tauM));
+                mDecay[m] = s88m::exp(-float(dt) / std::max(0.004f, tauM));
             }
         }
     }
@@ -254,22 +255,22 @@ struct AcousticDrumVoice {
                 if (freq > sr * 0.44) { mAmp[m] *= 0.5f; continue; }
                 ph[m] += freq * dt;
                 if (ph[m] >= 1.0) ph[m] -= 1.0;
-                sum += std::sin(float(TAU_2PI * ph[m])) * mAmp[m];
+                sum += s88m::sin(float(TAU_2PI * ph[m])) * mAmp[m];
                 mAmp[m] *= mDecay[m];
                 energy += mAmp[m];
             }
             // Nonlinear B20 shimmer bloom + stick tip transient
             const float shim = std::clamp(f.p[3] * (0.4f + 0.9f * vel), 0.f, 1.5f);
-            const float bronze = sum + 0.35f * shim * std::tanh(sum * 1.9f);
-            const float washN = nextNoise(rng) * std::exp(-float(age) / std::max(0.015f, f.p[2] * 0.00055f * (0.35f + 1.3f * openAmt))) * (0.22f + 0.38f * shim) * vel;
-            const float click = nextNoise(rng) * std::exp(-float(age) / 0.0028f) * (0.25f + 0.85f * stickHard) * f.p[6] * vel;
+            const float bronze = sum + 0.35f * shim * s88m::tanh(sum * 1.9f);
+            const float washN = nextNoise(rng) * s88m::exp(-float(age) / std::max(0.015f, f.p[2] * 0.00055f * (0.35f + 1.3f * openAmt))) * (0.22f + 0.38f * shim) * vel;
+            const float click = nextNoise(rng) * s88m::exp(-float(age) / 0.0028f) * (0.25f + 0.85f * stickHard) * f.p[6] * vel;
             float lp, bp, hp;
             brightF.step(bronze * 0.42f + washN + click, lp, bp, hp);
             out = hp * (0.85f + 0.25f * bright) + bp * (0.42f * (0.6f + 0.8f * strikePos));
             out *= (0.44f + 0.20f * roomAmt);
             if (energy < 1e-4f && age > 0.08) done = true;
         } else {
-            const float bend = f.p[1] * (0.5f + 0.8f * vel) * std::exp(-float(age) / std::max(0.003f, f.p[2] * 0.001f));
+            const float bend = f.p[1] * (0.5f + 0.8f * vel) * s88m::exp(-float(age) / std::max(0.003f, f.p[2] * 0.001f));
             const double f0 = double(f.p[0]) * tuneRatio * (1.0 + double(bend));
             float mem = 0.f;
             for (int m = 0; m < 6; ++m) {
@@ -277,7 +278,7 @@ struct AcousticDrumVoice {
                 if (fm > sr * 0.44) continue;
                 ph[m] += fm * dt;
                 if (ph[m] >= 1.0) ph[m] -= 1.0;
-                mem += std::sin(float(TAU_2PI * ph[m])) * mAmp[m];
+                mem += s88m::sin(float(TAU_2PI * ph[m])) * mAmp[m];
                 mAmp[m] *= mDecay[m];
                 energy += mAmp[m];
             }
@@ -286,12 +287,12 @@ struct AcousticDrumVoice {
             shellF.step(mem, slp, sbp, shp);
             const float body = mem * 0.68f + (slp * 0.45f + sbp * 0.38f);
             // Stick / beater click
-            const float click = nextNoise(rng) * std::exp(-float(age) / (id == 38 ? 0.0018f : 0.0032f)) * f.p[6] * (0.3f + 0.9f * stickHard) * vel;
+            const float click = nextNoise(rng) * s88m::exp(-float(age) / (id == 38 ? 0.0018f : 0.0032f)) * f.p[6] * (0.3f + 0.9f * stickHard) * vel;
             // Nonlinear coupled snare wire bed / brush swish
             float wire = 0.f;
             if (f.p[4] > 0.01f) {
                 const float wTau = isBrush ? (0.14f + 0.22f * openAmt) : (0.045f + 0.11f * openAmt);
-                const float wEnv = std::exp(-float(age) / wTau);
+                const float wEnv = s88m::exp(-float(age) / wTau);
                 const float wExc = nextNoise(rng) * wEnv * (isBrush ? 1.1f : (0.55f + 0.75f * std::fabs(mem)));
                 float wlp, wbp, whp;
                 wireF.step(wExc, wlp, wbp, whp);
@@ -299,7 +300,7 @@ struct AcousticDrumVoice {
                 energy += wEnv * f.p[4] * 0.25f;
             }
             out = (body + click * 0.55f + wire * 0.78f) * (0.55f + 0.18f * roomAmt);
-            out = std::tanh(out * 1.15f) * 0.85f;
+            out = s88m::tanh(out * 1.15f) * 0.85f;
             if (energy < 1e-4f && age > 0.06) done = true;
         }
         return std::isfinite(out) ? out : 0.f;
@@ -349,7 +350,7 @@ struct AcousticEpVoice {
         if (done) return 0.f;
         const ModelFitRow& f = fitOf(id);
         age += dt;
-        const float relMul = held ? 1.f : std::exp(-float(dt) / 0.055f);
+        const float relMul = held ? 1.f : s88m::exp(-float(dt) / 0.055f);
         float out = 0.f;
         const float decScale = 0.4f + 1.4f * p3;
         const float tineTau = std::max(0.02f, f.p[2] * 0.001f) * decScale;
@@ -370,27 +371,27 @@ struct AcousticEpVoice {
             if (fi >= sr * 0.44) { env[i] = 0.f; continue; }
             ph[i] += fi * dt;
             if (ph[i] >= 1.0) ph[i] -= 1.0;
-            env[i] *= std::exp(-float(dt) / std::max(0.01f, taus[i])) * relMul;
+            env[i] *= s88m::exp(-float(dt) / std::max(0.01f, taus[i])) * relMul;
         }
-        const float bellW = f.p[1] * (0.4f + 1.1f * p1) * std::pow(vel, 0.7f);
-        const float hammerClick = nextNoise(rng) * std::exp(-float(age) / 0.0045f) * f.p[4] * (0.25f + 0.9f * p4) * vel;
-        float sig = std::sin(float(TAU_2PI * ph[0])) * env[0] * 0.78f
-                  + std::sin(float(TAU_2PI * ph[1])) * env[1] * (id == 45 ? 0.52f : 0.22f)
-                  + std::sin(float(TAU_2PI * ph[2])) * env[2] * bellW
-                  + std::sin(float(TAU_2PI * ph[3])) * env[3] * (bellW * 0.28f * vel)
-                  + std::sin(float(TAU_2PI * ph[4])) * env[4] * (id == 44 ? 0.34f : 0.12f)
+        const float bellW = f.p[1] * (0.4f + 1.1f * p1) * s88m::pow(vel, 0.7f);
+        const float hammerClick = nextNoise(rng) * s88m::exp(-float(age) / 0.0045f) * f.p[4] * (0.25f + 0.9f * p4) * vel;
+        float sig = s88m::sin(float(TAU_2PI * ph[0])) * env[0] * 0.78f
+                  + s88m::sin(float(TAU_2PI * ph[1])) * env[1] * (id == 45 ? 0.52f : 0.22f)
+                  + s88m::sin(float(TAU_2PI * ph[2])) * env[2] * bellW
+                  + s88m::sin(float(TAU_2PI * ph[3])) * env[3] * (bellW * 0.28f * vel)
+                  + s88m::sin(float(TAU_2PI * ph[4])) * env[4] * (id == 44 ? 0.34f : 0.12f)
                   + hammerClick * 0.22f;
         if (id == 45) {
             // Clav pickup comb notch based on strike/pickup position p1
-            sig *= 0.85f + 0.25f * std::sin(float(TAU_2PI * ph[0] * (1.0 + 3.0 * p1)));
+            sig *= 0.85f + 0.25f * s88m::sin(float(TAU_2PI * ph[0] * (1.0 + 3.0 * p1)));
         }
         // Asymmetric magnetic / electrostatic pickup bark nonlinearity
         const float drv = f.p[3] * (0.35f + 1.35f * p2) * (0.55f + 0.95f * vel);
-        const float driven = (std::tanh((sig + 0.09f * drv * sig * sig) * (1.f + drv * 0.65f))) / std::tanh(1.f + drv * 0.65f);
+        const float driven = (s88m::tanh((sig + 0.09f * drv * sig * sig) * (1.f + drv * 0.65f))) / s88m::tanh(1.f + drv * 0.65f);
         // Classic suitcase tremolo / vibrato
         tremPh += (id == 44 ? 5.6 : 4.2) * dt;
         if (tremPh >= 1.0) tremPh -= 1.0;
-        const float trem = 1.f - f.p[6] * p6 * 0.55f * (0.5f + 0.5f * std::sin(float(TAU_2PI * tremPh)));
+        const float trem = 1.f - f.p[6] * p6 * 0.55f * (0.5f + 0.5f * s88m::sin(float(TAU_2PI * tremPh)));
         float lp, bp, hp;
         toneF.step(driven * trem, lp, bp, hp);
         out = lp * 0.78f + driven * trem * 0.22f;
@@ -423,7 +424,7 @@ struct AcousticOrganVoice {
         p5 = std::clamp(pp.p5, 0.f, 1.f);
         p6 = std::clamp(pp.p6, 0.f, 1.f);
         const ModelFitRow& f = fitOf(id);
-        swellF.set(350.0 + double(f.p[5]) * std::pow(double(p5), 1.35) * 1.65, 0.68, sr);
+        swellF.set(350.0 + double(f.p[5]) * s88m::pow(double(p5), 1.35) * 1.65, 0.68, sr);
         chiffF.set(std::clamp(hz * 2.5, 450.0, 6200.0), 1.4, sr);
     }
 
@@ -444,10 +445,10 @@ struct AcousticOrganVoice {
         // Pipe speech attack (cathedral pipes speak over ~22..45 ms; B3 is instant)
         const float atkTau = (id == 46) ? (0.018f + 0.025f * (1.f - p4)) : 0.0025f;
         gate += (1.f - gate) * float(dt / std::max(0.001, double(atkTau)));
-        if (!held) relEnv *= std::exp(-float(dt) / (id == 46 ? 0.14f : 0.018f));
+        if (!held) relEnv *= s88m::exp(-float(dt) / (id == 46 ? 0.14f : 0.018f));
 
         // Windchest pressure sag / bloom on pipe organ attack
-        const float sag = 1.f - f.p[1] * p2 * 0.022f * std::exp(-float(age) / 0.09f);
+        const float sag = 1.f - f.p[1] * p2 * 0.022f * s88m::exp(-float(age) / 0.09f);
         const double f0 = hz * double(sag);
 
         float sum = 0.f;
@@ -473,13 +474,13 @@ struct AcousticOrganVoice {
                 if (fr >= sr * 0.44) continue;
                 ph[r] += fr * dt;
                 if (ph[r] >= 1.0) ph[r] -= 1.0;
-                const float pSin = std::sin(float(TAU_2PI * ph[r]));
+                const float pSin = s88m::sin(float(TAU_2PI * ph[r]));
                 // Principal & reed ranks carry harmonic edge, Bourdon stays round
-                const float tone = (r == 2) ? pSin : (r >= 8 ? std::tanh(pSin * 2.1f) * 0.7f : (pSin + 0.22f * std::sin(float(TAU_2PI * 2.0 * ph[r]))));
+                const float tone = (r == 2) ? pSin : (r >= 8 ? s88m::tanh(pSin * 2.1f) * 0.7f : (pSin + 0.22f * s88m::sin(float(TAU_2PI * 2.0 * ph[r]))));
                 sum += tone * stopG[r];
             }
             // Air-jet pipe speech chiff burst at note onset
-            const float chiff = nextNoise(rng) * std::exp(-float(age) / 0.032f) * f.p[0] * (0.3f + 1.3f * p4);
+            const float chiff = nextNoise(rng) * s88m::exp(-float(age) / 0.032f) * f.p[0] * (0.3f + 1.3f * p4);
             float clp, cbp, chp;
             chiffF.step(chiff, clp, cbp, chp);
             sum = sum * 0.38f + cbp * 0.55f;
@@ -501,20 +502,20 @@ struct AcousticOrganVoice {
                 ph[d] += fd * dt;
                 if (ph[d] >= 1.0) ph[d] -= 1.0;
                 const float g = B3_REGS[i0][d] + (B3_REGS[i0 + 1][d] - B3_REGS[i0][d]) * fr;
-                sum += std::sin(float(TAU_2PI * ph[d])) * g;
+                sum += s88m::sin(float(TAU_2PI * ph[d])) * g;
             }
             // Classic 2nd/3rd harmonic percussion decay + key click
-            const float perc = std::sin(float(TAU_2PI * ph[id == 48 ? 4 : 3])) * std::exp(-float(age) / 0.19f) * (0.25f + 0.75f * p3) * (id == 47 ? 0.58f : 0.38f);
-            const float click = nextNoise(rng) * std::exp(-float(age) / 0.0022f) * f.p[0] * (0.3f + 1.2f * p4);
+            const float perc = s88m::sin(float(TAU_2PI * ph[id == 48 ? 4 : 3])) * s88m::exp(-float(age) / 0.19f) * (0.25f + 0.75f * p3) * (id == 47 ? 0.58f : 0.38f);
+            const float click = nextNoise(rng) * s88m::exp(-float(age) / 0.0022f) * f.p[0] * (0.3f + 1.2f * p4);
             sum = (sum * 0.28f + perc * 0.42f + click * 0.32f);
             const float drv = 1.f + f.p[3] * p2 * 3.2f;
-            sum = std::tanh(sum * drv) / std::tanh(drv);
+            sum = s88m::tanh(sum * drv) / s88m::tanh(drv);
         }
 
         // Rotary horn and drum modulation (tonewheel, combo) or gentle cathedral air shimmer
         lesliePh += ((id == 46 ? 0.85 : (1.1 + 5.6 * p6))) * dt;
         if (lesliePh >= 1.0) lesliePh -= 1.0;
-        const float mod = 1.f + f.p[6] * p6 * 0.22f * std::sin(float(TAU_2PI * lesliePh));
+        const float mod = 1.f + f.p[6] * p6 * 0.22f * s88m::sin(float(TAU_2PI * lesliePh));
 
         float lp, bp, hp;
         swellF.step(sum * gate * relEnv * mod, lp, bp, hp);
@@ -576,7 +577,7 @@ struct AcousticBowedVoice {
         const float vibAmt = f.p[5] * (0.25f + 1.5f * p3) * std::min(1.f, float(age) / 0.32f) * 0.0085f;
         vibPh += (id == 50 ? 5.1 : 5.7) * dt;
         if (vibPh >= 1.0) vibPh -= 1.0;
-        const double f0 = hz * (1.0 + double(vibAmt * std::sin(float(TAU_2PI * vibPh))));
+        const double f0 = hz * (1.0 + double(vibAmt * s88m::sin(float(TAU_2PI * vibPh))));
 
         // Helmholtz stick-slip sawtooth-harmonic ensemble (4 detuned voices for chamber richness)
         const int nV = (id == 51) ? 4 : 1;
@@ -590,7 +591,7 @@ struct AcousticBowedVoice {
             const float bp = 0.18f + 0.55f * (1.f - p1);
             const float helm = (x < bp) ? (x / bp) : (1.f - (x - bp) / (1.f - bp));
             const float saw = (2.f * helm - 1.f);
-            bow += std::tanh(saw * (1.2f + f.p[0] * (0.4f + 1.8f * p2)));
+            bow += s88m::tanh(saw * (1.2f + f.p[0] * (0.4f + 1.8f * p2)));
         }
         bow /= float(nV);
         const float rosin = nextNoise(rng) * f.p[4] * (0.25f + 0.8f * p2) * 0.24f;
@@ -658,7 +659,7 @@ struct AcousticFluteMalletVoice {
             gate += ((held ? 1.f : 0.f) - gate) * float(dt / (held ? double(atk) : 0.09));
             vibPh += 5.2 * dt;
             if (vibPh >= 1.0) vibPh -= 1.0;
-            const double f0 = hz * (1.0 + 0.0065 * double(p3) * std::min(1.0, age / 0.28) * std::sin(TAU_2PI * vibPh));
+            const double f0 = hz * (1.0 + 0.0065 * double(p3) * std::min(1.0, age / 0.28) * s88m::sin(TAU_2PI * vibPh));
             ph[0] += f0 * dt;
             ph[1] += f0 * 2.0 * dt;
             ph[2] += f0 * 3.0 * dt;
@@ -666,10 +667,10 @@ struct AcousticFluteMalletVoice {
             if (ph[1] >= 1.0) ph[1] -= 1.0;
             if (ph[2] >= 1.0) ph[2] -= 1.0;
             const float over = 0.14f + 0.42f * p2 * vel;
-            const float pipe = std::sin(float(TAU_2PI * ph[0])) * 0.85f
-                             + std::sin(float(TAU_2PI * ph[1])) * over
-                             + std::sin(float(TAU_2PI * ph[2])) * (0.08f + 0.14f * p1);
-            const float breathEnv = (0.28f + 0.72f * std::exp(-float(age) / 0.045f));
+            const float pipe = s88m::sin(float(TAU_2PI * ph[0])) * 0.85f
+                             + s88m::sin(float(TAU_2PI * ph[1])) * over
+                             + s88m::sin(float(TAU_2PI * ph[2])) * (0.08f + 0.14f * p1);
+            const float breathEnv = (0.28f + 0.72f * s88m::exp(-float(age) / 0.045f));
             const float chiff = nextNoise(rng) * breathEnv * f.p[1] * (0.3f + 1.1f * p4);
             float alp, abp, ahp;
             airF.step(chiff, alp, abp, ahp);
@@ -679,7 +680,7 @@ struct AcousticFluteMalletVoice {
             // Arch-tuned Marimba / Motor Vibraphone bars
             const float ratios[4] = { 1.0f, f.p[3], (id == 53 ? 9.96f : 9.88f), 17.8f };
             const float baseTau = std::max(0.08f, f.p[2] * 0.001f) * (0.45f + 1.15f * p3);
-            const float relMul = held ? 1.f : std::exp(-float(dt) / (id == 54 ? 0.35f : 0.14f));
+            const float relMul = held ? 1.f : s88m::exp(-float(dt) / (id == 54 ? 0.35f : 0.14f));
             float sum = 0.f;
             for (int m = 0; m < 4; ++m) {
                 const double fm = hz * double(ratios[m]);
@@ -687,14 +688,14 @@ struct AcousticFluteMalletVoice {
                 ph[m] += fm * dt;
                 if (ph[m] >= 1.0) ph[m] -= 1.0;
                 const float tauM = baseTau / (1.f + 2.4f * float(m * m));
-                env[m] *= std::exp(-float(dt) / std::max(0.005f, tauM)) * relMul;
+                env[m] *= s88m::exp(-float(dt) / std::max(0.005f, tauM)) * relMul;
                 const float w = (m == 0) ? 0.92f : (m == 1 ? f.p[4] * (0.35f + 1.1f * p4) : (0.12f * p4));
-                sum += std::sin(float(TAU_2PI * ph[m])) * env[m] * w;
+                sum += s88m::sin(float(TAU_2PI * ph[m])) * env[m] * w;
             }
-            const float mallet = nextNoise(rng) * std::exp(-float(age) / 0.0028f) * f.p[1] * (0.25f + 1.1f * p4) * vel;
+            const float mallet = nextNoise(rng) * s88m::exp(-float(age) / 0.0028f) * f.p[1] * (0.25f + 1.1f * p4) * vel;
             vibPh += (id == 54 ? (3.5 + 4.0 * p6) : 0.0) * dt;
             if (vibPh >= 1.0) vibPh -= 1.0;
-            const float fan = (id == 54) ? (1.f - f.p[6] * p6 * 0.55f * (0.5f + 0.5f * std::sin(float(TAU_2PI * vibPh)))) : 1.f;
+            const float fan = (id == 54) ? (1.f - f.p[6] * p6 * 0.55f * (0.5f + 0.5f * s88m::sin(float(TAU_2PI * vibPh)))) : 1.f;
             float lp, bp, hp;
             toneF.step((sum + mallet * 0.25f) * fan * vel, lp, bp, hp);
             out = lp * 0.85f + sum * fan * vel * 0.15f;

@@ -8,6 +8,7 @@
 // Defines window.S88DroneVoices.
 'use strict';
 (function (root) {
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const T = root.S88DroneTunings || (typeof require === 'function' ? require('./drone-tunings.js') : null);
 const M = () => root.S88;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = x => JSON.parse(JSON.stringify(x));
@@ -53,7 +54,7 @@ D.peg = (v, i, high) => { if (v.shut < 1) { v.pegs = v.pegs.map(() => 0); v.shut
 const voice = (o, i = 0) => Object.assign({}, ORBIT[i], { still: 0, shut: 0, fall: 45, holes: 8, pegs: null, mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
 D.module = (o, i = 0) => Object.assign({ kind: D.MODULE_KINDS[i % 7][0], tune: 0, tone: 60, level: 50 }, o);
 D.insert = (type, id, o) => { const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0]; return Object.assign({ id, type, gear: 1, mode: 0, on: 1, mix: t.mix ?? 100, p: t.params.map(q => q.def) }, clone(o || {})); };
-D.EFFECTS = () => M().INSERT_TYPES.map(t => t.name).filter(n => !['OFF', 'USER', 'VOCODER', 'NOISE GATE', 'COMPRESSOR', 'DE-ESSER', 'TRANSIENT', 'LAUGH TRACK', 'SPONSOR DUCK', 'AUTO-TALENT', 'EXT HW'].includes(n));
+D.EFFECTS = () => M().INSERT_TYPES.filter(t => !t.idle).map(t => t.name).filter(n => !['OFF', 'USER', 'VOCODER', 'NOISE GATE', 'COMPRESSOR', 'DE-ESSER', 'TRANSIENT', 'LAUGH TRACK', 'SPONSOR DUCK', 'AUTO-TALENT'].includes(n));
 
 // ---------------------------------------------------------------- the tuning
 D.tuning = s => T.get(s.tuning);
@@ -106,7 +107,7 @@ D.label = id => { const m = /^([vfip])(\d+)$/.exec(id); return m ? ({ v: 'VOICE 
 D.control = (s, id) => {
   if (id === 'weight') return make(s, 'weight', id, '', ['WEIGHT', 0, D.HEAVIEST, 1, D.span, 0, measured(TIME, 0, D.HEAVIEST, t => t)]);
   if (id === 'travel.time') return make(s, 'secs', id, '', ['TRAVEL TIME', 1, D.LONGEST, 1, D.span, 60, measured(TIME, 1, D.LONGEST, t => t)]);
-  if (id === 'travel.to' || id === 'travel.store') { const go = id === 'travel.to'; return { id, name: go ? 'TRAVEL TO' : 'STORE AS', label: go ? 'TO' : 'STORE', lo: 0, hi: 4, step: 1, fine: 0, def: 0, show: v => D.STOPS[Math.round(v) - 1] || 'NONE', read: oneOf(['NONE', ...D.STOPS]), get: () => (go && s.travel ? D.STOPS.indexOf(s.travel.to) + 1 : 0), set: v => { const k = D.STOPS[Math.round(v) - 1]; if (!k) return; if (go) { if (!s.travel || s.travel.to !== k) D.go(s, k); } else D.store(s, k); } }; }
+  if (id === 'travel.to' || id === 'travel.store') { const go = id === 'travel.to'; return { id, name: go ? 'TRAVEL TO' : 'STORE AS', label: go ? msg('drone-travel-to') : msg('drone-travel-store'), lo: 0, hi: 4, step: 1, fine: 0, def: 0, show: v => D.STOPS[Math.round(v) - 1] || 'NONE', read: oneOf(['NONE', ...D.STOPS]), get: () => (go && s.travel ? D.STOPS.indexOf(s.travel.to) + 1 : 0), set: v => { const k = D.STOPS[Math.round(v) - 1]; if (!k) return; if (go) { if (!s.travel || s.travel.to !== k) D.go(s, k); } else D.store(s, k); } }; }
   if (ALL[id]) return make(s, id, id, '', ALL[id]);
   const line = /^(\w+)([>:])(\w+)$/.exec(id);
   if (line) { const x = (line[2] === '>' ? lineOf : wireOf)(s, line[1], line[3]); return x ? make(x, 'amt', id, '', [D.label(line[1]) + ' TO ' + D.label(line[3]), 0, 100, 1, pct, 60]) : null; }

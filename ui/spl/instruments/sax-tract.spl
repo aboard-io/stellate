@@ -10,4 +10,5 @@ between(i, "reed", "tract", "bore")
 radiate(i, "bore", "bell")
 play(i, ["reed"], [], 0.6, 0.85, 0)
 lane(i, "TONGUE", "tract", [[0, "OW", 0], [0.2, "IY", 0], [0.4, "AA", 0]])
+i.gain = 200
 design.instrument inst=i

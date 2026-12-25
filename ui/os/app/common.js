@@ -85,22 +85,28 @@ A.canUndo = Doc.canUndo;
 A.canRedo = Doc.canRedo;
 A.resetHistory = () => Doc.clearHistory();
 A.dispatch = (ops, label) => Doc.dispatch(ops, { label });
-// replace the whole song (new, open, build): one undo step brings the old one back (o.label: the step's name)
+// a song in, as one undo step. One the kernel refuses leaves the song that was here, and says why (with o.quiet, the caller does: A.songNo)
+A.songNo = '';
+const songIn = (/** @type {any} */ s, /** @type {string} */ label, /** @type {boolean | undefined} */ quiet) => {
+  const n = Doc.errors.length; A.songNo = ''; if (Doc.load(s, { undoable: true, label })) return true;
+  A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused'; if (!quiet) window.S88Host.say((s.name || 'That song') + ' cannot be opened: ' + A.songNo); return false;
+};
+// replace the whole song (new, open, build): one undo step brings the old one back (o.label: the step's name). False when it was refused
 A.setSong = (json, name, o = {}) => {
   const was = A.playing(); if (was && M.stop) M.stop();
   let s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
   if (name) s.name = name;
   if (!s.tracks || !s.tracks.length) s.tracks = [M.newTrack(0)];
-  Doc.load(s, { undoable: true, label: o.label || 'NEW SONG' });
-  U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = [];
+  if (!songIn(s, o.label || 'NEW SONG', o.quiet)) return false;
+  U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; return true;
 };
 // replace the whole song without stopping (COMPOSE's MIX IN): playing, the engine takes it at the next bar, the
 // arrangement's place kept (replaceSong, docs/STELLATE88.md 34); one undo step, undone the same way
 A.replaceSong = (json, label) => {
   const s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
   if (!s.tracks || !s.tracks.length) return false;
-  if (M.replaceSoon) M.replaceSoon();
-  Doc.load(s, { undoable: true, label: label || 'SONG' });
+  if (!songIn(s, label || 'SONG', true)) return false;
+  if (M.replaceSoon) M.replaceSoon(); // (it is sent a moment from now, not by the edit itself)
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = [];
   return true;
 };

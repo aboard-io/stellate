@@ -72,12 +72,12 @@ InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     if (s.type == INS_USER && s.drone) {
-        drone::Unit* k = droneU.load(std::memory_order_acquire); if (k == nullptr) k = new drone::Unit();
-        k->provision(*s.drone, sr); droneU.store(k, std::memory_order_release); return;
+        drone::Unit* k_ = droneU.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new drone::Unit();
+        k_->provision(*s.drone, sr); droneU.store(k_, std::memory_order_release); return;
     }
     if (s.type == INS_USER && s.net) {
-        NetInsert* k = net.load(std::memory_order_acquire); if (k == nullptr) k = new NetInsert();
-        k->provision(s, sr); net.store(k, std::memory_order_release); return;
+        NetInsert* k_ = net.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new NetInsert();
+        k_->provision(s, sr); net.store(k_, std::memory_order_release); return;
     }
     if (s.type != INS_USER || s.prog < 0 || s.prog >= int(song.micro.size())) return;
     const mc::Prog& p = song.micro[size_t(s.prog)];
@@ -115,7 +115,7 @@ void InsertProc::provision(int t) {
 }
 
 void InsertProc::reset() {
-    if (drone::Unit* k = droneU.load(std::memory_order_acquire)) k->reset();
+    if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->reset();
     type = INS_OFF;
     wet = 0;
     lat = 0;
@@ -480,13 +480,13 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             const float ex = fzEnv >= thr ? 1.f : (fzEnv / thr) * (fzEnv / thr); // 1:3 below: 2 dB down for each dB under
             wet += (target - wet) * wk;
             thru += ((target > 0 ? 1.f : 0.f) - thru) * wk;
-            float io[2] = { L[i], R[i] }, a1[2], a2[2], dry[2];
-            for (int c = 0; c < 2; ++c) a1[c] = fzHp1.run(io[c] * ex, c);
-            bend[0].run(curve::Diode(), a1, io, g, 0, a2, dry);
-            for (int c = 0; c < 2; ++c) a1[c] = fzHp2.run(fzLp1.run(a2[c], c), c);
-            bend[1].run(curve::Diode(), a1, dry, g, 0, a2, dry);
+            float io[2] = { L[i], R[i] }, a1_[2], a2_[2], dry[2];
+            for (int c = 0; c < 2; ++c) a1_[c] = fzHp1.run(io[c] * ex, c);
+            bend[0].run(curve::Diode(), a1_, io, g, 0, a2_, dry);
+            for (int c = 0; c < 2; ++c) a1_[c] = fzHp2.run(fzLp1.run(a2_[c], c), c);
+            bend[1].run(curve::Diode(), a1_, dry, g, 0, a2_, dry);
             for (int c = 0; c < 2; ++c) {
-                const float x = fzLp2.run(a2[c], c);
+                const float x = fzLp2.run(a2_[c], c);
                 fzTl[c] += (x - fzTl[c]) * kLo;
                 fzTh[c] += (x - fzTh[c]) * kHi;
                 const float lo = fzTl[c], hi = x - fzTh[c], mid = fzMid.run(x - lo, c);
@@ -641,12 +641,12 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
 // USER (section 49): the song's program on the track, in pieces of 256, against the track by MIX. The engine owns the
 // output: a NaN or an infinity is silence, and the level is held to +-4 (+12 dBFS), whatever the program does.
 void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c) {
-    if (s.drone) { if (drone::Unit* k = droneU.load(std::memory_order_acquire)) k->process(*s.drone, s.p, L, R, n, clk, c); return; }
+    if (s.drone) { if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->process(*s.drone, s.p, L, R, n, clk, c); return; }
     if (s.net) {
-        NetInsert* k = net.load(std::memory_order_acquire); if (k == nullptr) return;
+        NetInsert* k_ = net.load(std::memory_order_acquire); if (k_ == nullptr) return;
         for (int i0 = 0; i0 < n; i0 += 256) {
             const int m = std::min(256, n - i0); Clock at = clk; at.pos16 += clk.inc16 * i0; FxCtx cc = c; if (cc.side) cc.side += i0;
-            if (!k->process(s, L + i0, R + i0, tw[0], tw[1], m, at, cc)) return;
+            if (!k_->process(s, L + i0, R + i0, tw[0], tw[1], m, at, cc)) return;
             for (int j = 0; j < m; ++j) { wet += (target - wet) * wk; L[i0 + j] += (clampf(tw[0][j], -4, 4) - L[i0 + j]) * wet; R[i0 + j] += (clampf(tw[1][j], -4, 4) - R[i0 + j]) * wet; }
         }
         return;

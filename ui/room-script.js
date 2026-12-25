@@ -102,7 +102,7 @@ function consoleHost(g) {
     applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.set(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.set(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND'), go: id => g.enter(id),
     // (genre house, genre tempo [120, 126], genre hear: ui/genre-book.js, fetched the first time it is asked for)
     genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); root.S88GenreBook.load(await (await fetch('genres.json')).json()); }
-      await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { g.openSong(clone(s), n); if (hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
+      await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
 }
 let repl = null; const lines = [];
 function consoleBox(g) {
@@ -126,7 +126,7 @@ function notesPicture(view) {
 
 root.S88Rooms.made.script = async (el, g, id) => {
   await root.S88Rooms.need(CSS, 'spl-bridge.js', 'spl-next.js', 'wb-ide.js', 'repl-engine.js', 'kernel.js', 'song-runner.js', 'doc-cells.js'); await root.S88SplBridge.ensureReady().catch(() => {});
-  const player = root.S88Audition.player(), mine = /^spl:mine\//.test(id) ? id.slice(9) : null, e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : 'New script'), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
+  const player = root.S88Audition.player(), mine = /^spl:mine\//.test(id) ? id.slice(9) : null, e = g.browse.get(id), path = e && e.src && e.src.path; let name = mine || (e ? e.name : msg('script-new-script')), first = mine ? own.get(mine) || EMPTY : EMPTY, busy = '', hearing = false, last = null, made = null, values = {}, result = null, timer = 0, gone = false;
   if (path) { const r = await fetch(path); if (!r.ok) throw new Error(msg('script-its-file-is-not-here')); first = (await r.text()).replace(/\r/g, ''); }
   const draft = read(DRAFT)[id], bar = h('div', { class: 'rbar' }), side = h('div', { class: 'beside', 'data-scroll': 'side' }), con = consoleBox(g); let keepIt = 0;
   const ed = editor({ src: draft != null ? draft : first, run: () => run(), changed: src => { clearTimeout(keepIt); keepIt = setTimeout(save, 400); values = {}; if (result && !hearing) { result = null; draw(); } else if (tested() !== !!bar.querySelector('[data-k=script-test]')) draw(); } }), panels = () => (P().parse(ed.value).uses || []).includes('panels');

@@ -7,6 +7,7 @@
 // Defines window.S88LifeLab: mount(container, host), stop(), current() the life here, runtime.
 'use strict';
 (function (root) {
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const A = root.S88Automata, L = root.S88SubLife, Store = root.S88LabStore, P = root.S88LifePlay;
 const state = () => Store.state('life'), box = () => P.box(state());
 let page = null, opened = false;
@@ -30,7 +31,7 @@ function mount(container, host) {
   const names = h('div.lf-keys', { 'aria-hidden': 'true' }), count = h('span.lab-say');
   const grow = () => { page.run('grow', command('life.grow') ? {} : { from: P.gen() }); tell(); };
   const play = K.button('', () => { if (P.on) halt(); else { const C = command('life.play'); if (C) C.exec('life.play', { t: track() }); else P.start(track()); } tell(); }, { main: true });
-  const auto = K.button('EVERY TIME ROUND', () => { page.run('set', { control: 'auto', value: state().auto ? 0 : 1 }); tell(); }, { icon: 'loop', pressed: !!state().auto, title: 'A new picture each time the grid comes round' });
+  const auto = K.button(msg('life-lab-every-time-round'), () => { page.run('set', { control: 'auto', value: state().auto ? 0 : 1 }); tell(); }, { icon: 'loop', pressed: !!state().auto, title: msg('life-lab-a-new-picture-each-time-the') });
   const keep = (name, list, subs) => host.commitNotes(name, list, state().len, { subs, track: track() });
   const size = (label, key, opts) => K.group(label, K.seg(label, opts.map(n => [n, String(n)]), state()[key], n => { page.run('choose', { control: key, value: String(n) }); tell(); }));
   const panels = { rules: F.rules(o), first: F.first(o), how: F.notes(o, false), grows: F.grows(o, false) };
@@ -38,14 +39,14 @@ function mount(container, host) {
   let was = '';
   const tell = P.changed = () => {
     if (!page) return; if (P.on && !board.isConnected) return void setTimeout(stop, 0);
-    play.set(P.on ? 'STOP GRID' : 'PLAY GRID', P.on ? 'stop' : 'play', P.on); auto.set('EVERY TIME ROUND', 'loop', !!state().auto); count.textContent = 'Picture ' + (P.gen() + 1);
+    play.set(P.on ? 'STOP GRID' : 'PLAY GRID', P.on ? 'stop' : 'play', P.on); auto.set('EVERY TIME ROUND', 'loop', !!state().auto); count.textContent = msg('life-lab-picture',{index:P.gen() + 1});
     const g = grid(), now = g.keys.join(); if (now !== was) { was = now; names.replaceChildren(...g.keys.slice().reverse().map(n => h('span', null, K.noteName(n)))); }
     for (const p of Object.values(panels)) p.set(); if (!board.busy()) board.draw();
   };
   container.replaceChildren(h('div.lab.lf-lab', null,
-    K.bar(play, K.button('GROW', grow, { icon: 'right', title: 'The next picture' }), auto, h('span.lab-gap'), count,
-      K.button('KEEP AS SUB', () => keep(A.nameOf(state().life.rule), [], [box()]), { icon: 'sub', title: 'A pattern with a LIFE Sub in it: it goes on growing in the song' }),
-      K.button('KEEP NOTES', () => keep(A.nameOf(state().life.rule), notes(), undefined), { icon: 'noteKeep', title: 'This picture as a pattern of ordinary notes' })),
+    K.bar(play, K.button(msg('life-lab-grow'), grow, { icon: 'right', title: msg('life-lab-the-next-picture') }), auto, h('span.lab-gap'), count,
+      K.button(msg('life-lab-keep-as-sub'), () => keep(A.nameOf(state().life.rule), [], [box()]), { icon: 'sub', title: msg('life-lab-a-pattern-with-a-life-sub') }),
+      K.button(msg('life-lab-keep-notes'), () => keep(A.nameOf(state().life.rule), notes(), undefined), { icon: 'noteKeep', title: msg('life-lab-this-picture-as-a-pattern-of') })),
     h('div.lf-wrap', null, names, board), full('Rule', panels.rules), full('Start from', panels.first),
     h('div.lf-line', null, size('Keys high', 'rows', [8, 12, 16]), size('Steps long', 'len', [16, 32]), panels.grows, panels.how)));
   if (root.ResizeObserver) new ResizeObserver(() => { if (!board.busy()) board.draw(); }).observe(board);

@@ -13,7 +13,7 @@ test "a kit of eight pads, each on a drum circuit" for pad in neural9_drum_kit_d
   end
 end
 
-test "voices of core {core}: settings on their knobs, no name twice" for core in [1, 2, 3, 4, 5, 6, 7, 8, 10]
+test "voices of core {core}: settings on their knobs, no name twice" for core in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
   let voices = neural9_core_voices(core)
   expect len(voices) > 0
   let names = map(voices, v => v.name)
@@ -21,6 +21,12 @@ test "voices of core {core}: settings on their knobs, no name twice" for core in
     expect v.matter between 0 and 127
     expect v.drive between 0 and 127
     expect index(names, v.name) is i
+    if core == 9
+      expect v.pcm between 0 and 497
+    end
+    if core == 11
+      expect v.cube between 0 and 92
+    end
   end
 end
 

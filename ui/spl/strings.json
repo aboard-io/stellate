@@ -4226,7 +4226,7 @@
    "id": "1bc4a1ed76",
    "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
    "at": [
-    "libraries/universal-gm:527 control(tip)"
+    "libraries/universal-gm:549 control(tip)"
    ]
   },
   {
@@ -10044,7 +10044,7 @@
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
-    "libraries/universal-gm:530 control(tip)"
+    "libraries/universal-gm:552 control(tip)"
    ]
   },
   {
@@ -22895,7 +22895,7 @@
    "id": "911dcb3aff",
    "text": "MATRIX ROOM: ",
    "at": [
-    "songs/matrix-room:116 say"
+    "songs/matrix-room:117 say"
    ]
   },
   {
@@ -24898,8 +24898,8 @@
     "songs/fifty-hertz:199 say",
     "songs/fugue-stellate:64 say",
     "songs/fugue:172 say",
-    "songs/matrix-motor:110 say",
-    "songs/matrix-room:116 say",
+    "songs/matrix-motor:111 say",
+    "songs/matrix-room:117 say",
     "songs/necklaces:214 say",
     "songs/six-in-a-room:108 say",
     "songs/trance-gate:100 say"
@@ -26800,7 +26800,7 @@
    "id": "a9e83f4349",
    "text": "Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold",
    "at": [
-    "libraries/universal-gm:529 control(tip)"
+    "libraries/universal-gm:551 control(tip)"
    ]
   },
   {
@@ -27792,7 +27792,7 @@
    "id": "b099d8154b",
    "text": "Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping",
    "at": [
-    "libraries/universal-gm:531 control(tip)"
+    "libraries/universal-gm:553 control(tip)"
    ]
   },
   {
@@ -27912,7 +27912,7 @@
    "id": "b1b8799624",
    "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
    "at": [
-    "libraries/universal-gm:528 control(tip)"
+    "libraries/universal-gm:550 control(tip)"
    ]
   },
   {
@@ -31703,7 +31703,7 @@
    "id": "c92e26153b",
    "text": "MATRIX MOTOR: ",
    "at": [
-    "songs/matrix-motor:110 say"
+    "songs/matrix-motor:111 say"
    ]
   },
   {
@@ -36795,7 +36795,7 @@
    "id": "e8116e0ba8",
    "text": "Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff",
    "at": [
-    "libraries/universal-gm:532 control(tip)"
+    "libraries/universal-gm:554 control(tip)"
    ]
   },
   {
@@ -37911,7 +37911,7 @@
    "id": "ef0a194f52",
    "text": "Lid/Sympathy/Air/Chamber + stereo chorus",
    "at": [
-    "libraries/universal-gm:533 control(tip)"
+    "libraries/universal-gm:555 control(tip)"
    ]
   },
   {

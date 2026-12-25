@@ -46,6 +46,7 @@ neuron-a-drum-plays-its-voices-at = A drum plays its voices at their own levels
 neuron-a-sound = A sound
 neuron-a-walk-through-the-cube-or = A walk through the cube, or about the sound
 neuron-a-wave-and-what-it-moves = A wave, and what it moves
+neuron-a-recording = Recording
 neuron-across-to-its-second-sound-up = Across to its second sound, up its body
 neuron-add = Add
 neuron-add-a-point = Add a point
@@ -301,3 +302,21 @@ settings-the-stick = The stick
 settings-the-whole-cube-moved-by = The whole cube moved by
 settings-x = X
 settings-y = Y
+
+## Pictures of instruments
+
+# An LFO is a slow wave that moves a setting.
+model-picture-moved-by = { $setting } moved by an LFO
+# Read aloud for a drawing of an instrument. $microphones says where they are.
+model-picture-side = From the side. { $microphones }
+model-pictures-an-lfo-moves-it = An LFO moves it
+# A slow wave that moves a setting.
+model-pictures-lfo = LFO
+model-pictures-microphones = Microphones
+# Heading over the settings of how an instrument is played.
+model-pictures-playing = Playing
+model-pictures-reset = RESET
+model-pictures-swap-l-and-r = SWAP L AND R
+model-pictures-this-one-is-heard-through-a = This one is heard through a speaker, so that is what they stand in front of.
+# On the ruler of a drawing. $value is a number of centimetres.
+unit-centimetres-short = { $value } cm

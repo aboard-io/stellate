@@ -1,4 +1,5 @@
 // The Tape Table's motion: TapeMotion.h says what it is.
+#include "Maths.h"
 #include "TapeMotion.h"
 #include <cstring>
 
@@ -36,11 +37,11 @@ void TapePath::make(const TapeThing* t, const TapeHead* heads, const int* way, i
     }
     if (n < 2) return;
     const auto wide = [&](const Bend& b) { return tapeHangs(t[b.k].kind) ? 0. : t[b.k].r + b.l * THICK; };
-    const auto foot = [&](const Bend& b, double a, double& x, double& y) { const double r = wide(b) * b.s; x = t[b.k].x + std::sin(a) * r; y = t[b.k].y - std::cos(a) * r; };
+    const auto foot = [&](const Bend& b, double a, double& x, double& y) { const double r = wide(b) * b.s; x = t[b.k].x + s88m::sin(a) * r; y = t[b.k].y - s88m::cos(a) * r; };
     for (int i = 0; i < n; ++i) {
         const Bend &a = v[i], &b = v[(i + 1) % n];
-        const double dx = double(t[b.k].x) - t[a.k].x, dy = double(t[b.k].y) - t[a.k].y, d = std::max(1e-6, std::hypot(dx, dy));
-        v[i].dir = std::atan2(dy, dx) - std::asin(std::clamp((b.s * wide(b) - a.s * wide(a)) / d, -0.9999, 0.9999));
+        const double dx = double(t[b.k].x) - t[a.k].x, dy = double(t[b.k].y) - t[a.k].y, d = std::max(1e-6, s88m::hypot(dx, dy));
+        v[i].dir = s88m::atan2(dy, dx) - s88m::asin(std::clamp((b.s * wide(b) - a.s * wide(a)) / d, -0.9999, 0.9999));
     }
     for (int i = 0; i < n; ++i) {
         const double in = v[(i + n - 1) % n].dir, a = turned(v[i].s * (v[i].dir - in));
@@ -48,7 +49,7 @@ void TapePath::make(const TapeThing* t, const TapeHead* heads, const int* way, i
         v[i].begins = v[i].s > 0 ? in - TAU / 4 : in + TAU / 4 - v[i].arc;
     }
     double x[tapeLines][4], run[tapeLines]; // the straights
-    for (int i = 0; i < n; ++i) { foot(v[i], v[i].dir, x[i][0], x[i][1]); foot(v[(i + 1) % n], v[i].dir, x[i][2], x[i][3]); run[i] = std::hypot(x[i][2] - x[i][0], x[i][3] - x[i][1]); }
+    for (int i = 0; i < n; ++i) { foot(v[i], v[i].dir, x[i][0], x[i][1]); foot(v[(i + 1) % n], v[i].dir, x[i][2], x[i][3]); run[i] = s88m::hypot(x[i][2] - x[i][0], x[i][3] - x[i][1]); }
     // the heights: as each holds it, and evenly between
     int first = -1; for (int i = 0; i < n && first < 0; ++i) if (v[i].own) first = i;
     if (first < 0) for (int i = 0; i < n; ++i) v[i].z0 = v[i].z1 = 5.3;
@@ -58,10 +59,10 @@ void TapePath::make(const TapeThing* t, const TapeHead* heads, const int* way, i
         for (int i = (a + 1) % n; i != b; i = (i + 1) % n, ++done) { const double l = v[i].arc * wide(v[i]); v[i].z0 = za + (zb - za) * d / std::max(1e-9, way_); v[i].z1 = za + (zb - za) * (d + l) / std::max(1e-9, way_); d += l + run[i]; }
         a = b;
     }
-    for (int i = 0; i < n; ++i) v[i].len = std::hypot(v[i].arc * wide(v[i]), v[i].z1 - v[i].z0);
+    for (int i = 0; i < n; ++i) v[i].len = s88m::hypot(v[i].arc * wide(v[i]), v[i].z1 - v[i].z0);
     double from = v[0].len / 2; v[0].from = -from;
     for (int i = 0; i < n; ++i) {
-        const int j = (i + 1) % n; const double len = std::hypot(run[i], v[j].z0 - v[i].z1);
+        const int j = (i + 1) % n; const double len = s88m::hypot(run[i], v[j].z0 - v[i].z1);
         line[lines++] = { float(x[i][0]), float(x[i][1]), float(x[i][2]), float(x[i][3]), float(run[i]), from, from + len, float(v[i].z1), float(v[j].z0) };
         if ((tapeHangs(t[v[i].k].kind) || tapeHangs(t[v[j].k].kind)) && len > 4 && hungs < tapeHung) hung[hungs++] = { from + len / 2, float(len), std::clamp(0.0044f * float(len * len) / (8 * 30 * pull), 0.f, 0.7f * std::max(0.f, float(v[i].z1 + v[j].z0) / 2 - 5.3f)) };
         from += len; if (j) { v[j].from = from; from += v[j].len; } else from += v[0].len / 2;
@@ -136,17 +137,17 @@ void TapeMotion::roll(int k, const Step& s, const TapeThing* t, const TapePath& 
     }
     // the floor under it
     float ax = 0, ay = 0;
-    if (f.tilt > 0) { const double a = TAU * leans; const float w = float(981 * 5 / 7. * std::sin(f.tilt * TAU / 360)); ax += w * float(std::cos(a)); ay += w * float(std::sin(a)); }
-    if (f.dish > 0) { const float w = 9.f * f.dish; float dx = p.cx - m.x, dy = p.cy - m.y; const float d = std::hypot(dx, dy), most = d > 60 ? 60 / d : 1.f; ax += w * dx * most; ay += w * dy * most; }
-    const float v0 = std::hypot(m.vx, m.vy), drag = 1.6f + 0.02f * v0;
+    if (f.tilt > 0) { const double a = TAU * leans; const float w = float(981 * 5 / 7. * s88m::sin(f.tilt * TAU / 360)); ax += w * float(s88m::cos(a)); ay += w * float(s88m::sin(a)); }
+    if (f.dish > 0) { const float w = 9.f * f.dish; float dx = p.cx - m.x, dy = p.cy - m.y; const float d = s88m::hypot(dx, dy), most = d > 60 ? 60 / d : 1.f; ax += w * dx * most; ay += w * dy * most; }
+    const float v0 = s88m::hypot(m.vx, m.vy), drag = 1.6f + 0.02f * v0;
     m.vx += ax * dt; m.vy += ay * dt;
-    const float v1 = std::hypot(m.vx, m.vy);
+    const float v1 = s88m::hypot(m.vx, m.vy);
     if (v1 > 0) { const float keep = std::max(0.f, v1 - drag * dt) / v1 * (v1 > 160 ? 160 / v1 : 1.f); m.vx *= keep; m.vy *= keep; }
     m.x += m.vx * dt; m.y += m.vy * dt;
     if (!(std::fabs(m.x) < 1e5f && std::fabs(m.y) < 1e5f)) { m = Of {}; m.x = g.x; m.y = g.y; }
     m.phase += v1 * dt / R;
     for (int o = 0; o < k; ++o) if (t[o].kind == TT_MARBLE) { // (two marbles)
-        Of& e = of[o]; const float dx = m.x - e.x, dy = m.y - e.y, d = std::hypot(dx, dy), least = R + t[o].r;
+        Of& e = of[o]; const float dx = m.x - e.x, dy = m.y - e.y, d = s88m::hypot(dx, dy), least = R + t[o].r;
         if (d >= least || d < 1e-6f) continue;
         const float nx = dx / d, ny = dy / d, in = (m.vx - e.vx) * nx + (m.vy - e.vy) * ny, wa = heavy, wb = 0.4f + 5 * t[o].press, half = (least - d) / 2;
         m.x += nx * half; m.y += ny * half; e.x -= nx * half; e.y -= ny * half; rt[o].clear = q.clear = 0;
@@ -155,7 +156,7 @@ void TapeMotion::roll(int k, const Step& s, const TapeThing* t, const TapePath& 
     if (q.clear > 0) { q.clear -= v1 * dt; if (q.clear > 0) return; }
     float room = 40;
     for (int i = 0; i < p.discs; ++i) {
-        const auto& c = p.disc[i]; const float dx = m.x - c.x, dy = m.y - c.y, d = std::hypot(dx, dy), gap = d - R - c.r;
+        const auto& c = p.disc[i]; const float dx = m.x - c.x, dy = m.y - c.y, d = s88m::hypot(dx, dy), gap = d - R - c.r;
         room = std::min(room, gap);
         if (gap >= 0 || d < 1e-6f) continue;
         const float nx = dx / d, ny = dy / d, in = m.vx * nx + m.vy * ny; const int kind = c.thing >= 0 ? t[c.thing].kind : TT_IRON;
@@ -178,7 +179,7 @@ void TapeMotion::roll(int k, const Step& s, const TapeThing* t, const TapePath& 
         const uint64_t bit = 1ull << (i & 63); uint64_t& of_ = q.side[i >> 6];
         if (l.z0 + (l.z1 - l.z0) * std::clamp(along / l.len, 0.f, 1.f) > 2.7f + 2 * R) continue; // (over its head)
         const float past = std::max({ 0.f, -along, along - l.len }); // (beyond its ends there is a post, not the tape)
-        room = std::min(room, std::hypot(past, std::max(0.f, std::fabs(off) - R)));
+        room = std::min(room, s88m::hypot(past, std::max(0.f, std::fabs(off) - R)));
         if (past > 0 || std::fabs(off) >= R) { if (off > 0) of_ |= bit; else of_ &= ~bit; continue; }
         const float sd = of_ & bit ? 1.f : -1.f, deep = R - sd * off;
         if (deep > deepest) { deepest = deep; touch = i; where = along; side = sd; }
@@ -245,7 +246,7 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
             // (the tape drags it round, slipping, so it wobbles with no motor on it)
             q.phase = float(q.phase + (s.rests ? 0 : (g.spin / 60 + 0.3 * way * cm / (TAU * std::max(1.f, g.r))) * s.dt)); q.phase -= std::floor(q.phase);
             const double a = TAU * (g.turn + q.phase);
-            want = s.rests ? 0.f : 0.8f * g.rough * float(std::sin(a) + 0.35 * std::sin(2 * a + 1)); break; }
+            want = s.rests ? 0.f : 0.8f * g.rough * float(s88m::sin(a) + 0.35 * s88m::sin(2 * a + 1)); break; }
         case TT_CAM: { // a round wheel with a lump on it: up quickly, and down slowly
             const float turns = g.every > 0 ? 1 / std::max(0.05f, float(g.every * s.sixteenth)) : std::fabs(g.spin) / 60; // (a second)
             if (!s.rests) q.phase += turns * dt;

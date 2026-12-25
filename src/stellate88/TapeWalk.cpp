@@ -92,9 +92,9 @@ WalkSpot TapeWalk::place(int slot, int i) const {
     double t = 0;
     const WalkLeg* l = used[slot] ? legOf(slot, i, t) : nullptr;
     if (!l) return set->home[slot];
-    const int n = int(l->rows.size() / 4), k = rowOf(*l, t);
+    const int n_ = int(l->rows.size() / 4), k = rowOf(*l, t);
     const float* a = l->rows.data() + size_t(k) * 4;
-    if (k + 1 >= n || t <= a[0]) return { a[1], a[2], a[3] };
+    if (k + 1 >= n_ || t <= a[0]) return { a[1], a[2], a[3] };
     const float* b = a + 4;
     const float f = b[0] > a[0] ? float((t - a[0]) / (b[0] - a[0])) : 1.f;
     return { a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f };
@@ -107,7 +107,7 @@ void TapeWalk::headsAt(int i, float* shift) const {
         double t = 0;
         const WalkLeg* l = legOf(s, i, t);
         if (!l || l->heads.size() != l->rows.size()) continue;
-        const int n = int(l->rows.size() / 4), k = rowOf(*l, t), m = std::min(k + 1, n - 1);
+        const int n_ = int(l->rows.size() / 4), k = rowOf(*l, t), m = std::min(k + 1, n_ - 1);
         const double t0 = l->rows[size_t(k) * 4], t1 = l->rows[size_t(m) * 4];
         const float f = t1 > t0 ? float(std::clamp((t - t0) / (t1 - t0), 0., 1.)) : 0.f;
         for (int h = 0; h < walkHeads; ++h) { const float a = l->heads[size_t(k * 4 + h)], b = l->heads[size_t(m * 4 + h)]; shift[h] += a + (b - a) * f; }

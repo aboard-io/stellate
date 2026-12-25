@@ -3,21 +3,22 @@
 // The pitch stays near one note and moves by a step where a voice would lift or drop.
 (function (root) {
 'use strict';
+const msg = (root.S88L10n || require('../lib/l10n/' + 'index.js')).t; // (in two parts so that the type check of stellate.js does not follow it)
 const { dice, pick, some, one, generator, cells, threes } = root.S88Generators || require('./core.js');
 const ENDS = { four: 'On the fourth beat, with a breath', over: 'Into the next bar', early: 'On the third beat, then silence' };
 const PLAIN = { notes: [8, 11], offbeat: 55, triplets: 5, breath: 35, lifts: 20, change: 60, ends: { four: 4, over: 1 }, phrases: { abab: 2, aabb: 2, abac: 2 } };
 const STYLES = {
-  'boom bap': { about: 'Across the beat, rhymes on the fourth', rhythms: [[0, 2, 3, 4, 6, 8, 10, 11, 12, 14], [0, 1, 3, 4, 6, 7, 9, 11, 12], [2, 3, 4, 6, 7, 8, 10, 12, 13]] },
-  'old school': { about: 'On the beat, in couplets', notes: [7, 9], offbeat: 25, change: 35, rhythms: [[0, 2, 4, 6, 8, 10, 12], [0, 2, 4, 5, 6, 8, 10, 12], [0, 1, 2, 4, 6, 8, 10, 12]], phrases: 'aabb', breath: 45 },
-  'laid back': { about: 'Few words, late', notes: [5, 8], offbeat: 60, rhythms: [[2, 4, 6, 7, 10, 12], [1, 3, 6, 8, 11, 12, 14], [0, 3, 6, 7, 10, 12]], breath: 50, lifts: 30 },
-  storyteller: { about: 'Long lines that run past the bar', notes: [10, 13], offbeat: 60, ends: { over: 3, four: 1 }, breath: 20, phrases: { abcd: 3, abac: 1 } },
-  triplets: { about: 'Three to a beat, then a stop', notes: [7, 11], triplets: 75, rhythms: [[0, 4, 8, 12], [0, 2, 4, 8, 10, 12], [0, 3, 4, 8, 11, 12]], ends: { early: 2, four: 2 }, lifts: 25 },
-  'half sung': { about: 'A short tune said more than sung', notes: [5, 9], offbeat: 50, triplets: 20, lifts: 60, breath: 45, phrases: { abab: 3, aaab: 2 }, rhythms: [[0, 3, 6, 8, 11, 12], [0, 2, 3, 6, 8, 10, 12], [2, 3, 6, 8, 10, 11]] },
-  shouted: { about: 'Four or five words, all together', notes: [3, 6], offbeat: 25, change: 30, rhythms: [[0, 4, 8, 12], [0, 3, 4, 8, 12], [0, 2, 4, 8, 10, 12]], phrases: { aaab: 2, abab: 2 }, breath: 55, lifts: 10 },
-  drill: { about: 'Bursts that start after the beat', notes: [7, 11], offbeat: 75, triplets: 15, rhythms: [[1, 2, 3, 6, 7, 10, 11, 14], [2, 3, 5, 6, 9, 10, 12, 13], [0, 3, 5, 6, 8, 11, 13, 14]], ends: { over: 2, four: 2 } },
-  grime: { about: 'Quick eighths and sixteenths, straight ahead', notes: [9, 13], offbeat: 60, change: 40, rhythms: [[0, 2, 3, 4, 6, 7, 8, 10, 11, 12], [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 14]], phrases: { aaab: 3, aabb: 1 } },
-  'double time': { about: 'Sixteenths without a break', notes: [13, 16], offbeat: 80, breath: 15, change: 40 },
-  spoken: { about: 'Talk, free of the beat', notes: [4, 9], offbeat: 75, breath: 55, change: 90, lifts: 35, ends: { early: 1, over: 1, four: 1 }, phrases: 'abcd' },
+  'boom bap': { get about() { return msg('rap-style-boom-bap'); }, rhythms: [[0, 2, 3, 4, 6, 8, 10, 11, 12, 14], [0, 1, 3, 4, 6, 7, 9, 11, 12], [2, 3, 4, 6, 7, 8, 10, 12, 13]] },
+  'old school': { get about() { return msg('rap-style-old-school'); }, notes: [7, 9], offbeat: 25, change: 35, rhythms: [[0, 2, 4, 6, 8, 10, 12], [0, 2, 4, 5, 6, 8, 10, 12], [0, 1, 2, 4, 6, 8, 10, 12]], phrases: 'aabb', breath: 45 },
+  'laid back': { get about() { return msg('rap-style-laid-back'); }, notes: [5, 8], offbeat: 60, rhythms: [[2, 4, 6, 7, 10, 12], [1, 3, 6, 8, 11, 12, 14], [0, 3, 6, 7, 10, 12]], breath: 50, lifts: 30 },
+  storyteller: { get about() { return msg('rap-style-storyteller'); }, notes: [10, 13], offbeat: 60, ends: { over: 3, four: 1 }, breath: 20, phrases: { abcd: 3, abac: 1 } },
+  triplets: { get about() { return msg('rap-style-triplets'); }, notes: [7, 11], triplets: 75, rhythms: [[0, 4, 8, 12], [0, 2, 4, 8, 10, 12], [0, 3, 4, 8, 11, 12]], ends: { early: 2, four: 2 }, lifts: 25 },
+  'half sung': { get about() { return msg('rap-style-half-sung'); }, notes: [5, 9], offbeat: 50, triplets: 20, lifts: 60, breath: 45, phrases: { abab: 3, aaab: 2 }, rhythms: [[0, 3, 6, 8, 11, 12], [0, 2, 3, 6, 8, 10, 12], [2, 3, 6, 8, 10, 11]] },
+  shouted: { get about() { return msg('rap-style-shouted'); }, notes: [3, 6], offbeat: 25, change: 30, rhythms: [[0, 4, 8, 12], [0, 3, 4, 8, 12], [0, 2, 4, 8, 10, 12]], phrases: { aaab: 2, abab: 2 }, breath: 55, lifts: 10 },
+  drill: { get about() { return msg('rap-style-drill'); }, notes: [7, 11], offbeat: 75, triplets: 15, rhythms: [[1, 2, 3, 6, 7, 10, 11, 14], [2, 3, 5, 6, 9, 10, 12, 13], [0, 3, 5, 6, 8, 11, 13, 14]], ends: { over: 2, four: 2 } },
+  grime: { get about() { return msg('rap-style-grime'); }, notes: [9, 13], offbeat: 60, change: 40, rhythms: [[0, 2, 3, 4, 6, 7, 8, 10, 11, 12], [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 14]], phrases: { aaab: 3, aabb: 1 } },
+  'double time': { get about() { return msg('rap-style-double-time'); }, notes: [13, 16], offbeat: 80, breath: 15, change: 40 },
+  spoken: { get about() { return msg('rap-style-spoken'); }, notes: [4, 9], offbeat: 75, breath: 55, change: 90, lifts: 35, ends: { early: 1, over: 1, four: 1 }, phrases: 'abcd' },
 };
 /** c: {seed, nth, N, BT}: eight bars of {at, len, deg, o} */
 function compose(m, c) {

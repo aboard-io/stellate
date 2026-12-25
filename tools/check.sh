@@ -38,11 +38,7 @@ tidy() { # clang-tidy's bugprone and performance checks on the engine and the VS
 songs_and_levels() {
   step "songs and levels"
   node tools/presets.js --check || fail "ui/presets is not what its scripts make (ui/spl/presets: node tools/presets.js)"
-  node tools/make_songs.js >/dev/null 2>&1 || fail make_songs
-  build/s88level songs --write >/dev/null 2>&1 || fail "s88level songs"
-  # (the levels pass drifts choir and hymn every run, a known fault: put them back, so the goldens see the songs as committed)
-  git checkout -- ui/songs/choir.json ui/songs/hymn.json tools/levels.json 2>/dev/null; node tools/make_songs.js >/dev/null 2>&1
-  git diff --stat -- ui/songs tools/levels.json | tail -2
+  node tools/make_songs.js --check || fail "ui/songs is not what its scripts make (ui/spl/songs: node tools/make_songs.js)"
 }
 ctest_run() { # ctest_run <args...>: the summary and what failed
   ctest --test-dir build "$@" --output-on-failure 2>&1 | grep -E "tests passed|\*\*\*|FAIL|differ" | head -30
@@ -82,7 +78,7 @@ quick)
   echo "changed: $(echo "$CH" | grep -c .) files"
   ENGINE=0; has '^(src/stellate88/|wasm/|tests/[^/]+\.(cpp|h)$|CMakeLists.txt)' && ENGINE=1
   UI=0;     has '^(ui/|tests/commands/|tsconfig[.a-z]*json|tools/icons/|tools/cache)' && UI=1
-  SONGS=0;  has '^(src/stellate88/|ui/presets/|ui/songs/|tools/make_songs|tools/levels.json|tools/genres|tools/presets|ui/spl/presets|ui/os/band)' && SONGS=1
+  SONGS=0;  has '^(src/stellate88/|ui/presets/|ui/songs/|ui/spl/songs/|tools/make_songs|tools/levels.json|tools/genres|tools/presets|ui/spl/presets|ui/os/band)' && SONGS=1
   echo "engine=$ENGINE ui=$UI songs=$SONGS"
   [ $ENGINE = 1 ] && build_all
   [ $SONGS = 1 ] && songs_and_levels

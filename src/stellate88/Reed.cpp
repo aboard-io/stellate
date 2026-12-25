@@ -116,7 +116,6 @@ struct Sax {
 };
 static_assert(sizeof(Sax) <= stateBytes, "the saxophone's state fits an operator's");
 
-inline float lerp(float a, float b, float x) { return a + (b - a) * x; }
 // the bore's correction (cents) by size and semitone over the size's lowest note, 0 .. 34: what the reed's own flow, the
 // lip's give and the filters' phase move the note by, measured at each size's preset (MODEL SOPRANO .. MODEL BARI,
 // velocity 100) and taken off (tools: docs/WIND.md 7). Over the table the last entry holds
@@ -496,8 +495,8 @@ float tick(Mem m, float pm) {
     if (S.paired) {
         // Different compliance on the two sides. Contact dissipates relative
         // velocity at a closed gap while allowing the pair to move together.
-        const float k = .88f*S.om2, friction = 1.12f*qh;
-        float lower = ((2-k)*S.lower-(1-friction)*S.lower1+k*(yr-1.045f*dp))/(1+friction);
+        const float k_ = .88f*S.om2, friction = 1.12f*qh;
+        float lower = ((2-k_)*S.lower-(1-friction)*S.lower1+k_*(yr-1.045f*dp))/(1+friction);
         lower = clip(lower,-1,4);
         if (lower+yn < 0) {
             S.y = yn = .5f*(yn-lower);
@@ -572,7 +571,7 @@ float tick(Mem m, float pm) {
     { // (over 2, rounded off toward 2.5 and never past it: only the loudest notes, fully blown, come near it; the engine
       // takes a voice down well under that)
         const float ao = o < 0 ? -o : o;
-        if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); }
+        if (ao > 2) { const float x_ = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x_ / (1 + x_)); }
     }
     S.quiet = (!S.held && S.env < 1e-4f && o < 1e-5f && o > -1e-5f) ? S.quiet + 1 : 0;
     return o;

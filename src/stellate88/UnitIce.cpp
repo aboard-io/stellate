@@ -19,7 +19,7 @@ struct Ice : Unit {
     void start(const NoteOn&) override {}
     void control(const Block& c) override {
         const float to = .30f + .62f * std::sqrt(c.in[Depth]);
-        da = (to - a) / c.n; n = std::max(8, std::min(most, int(c.in[Far] * most / wide) * wide)); shore = c.in[Shore];
+        da = (to - a) / float(c.n); n = std::max(8, std::min(most, int(c.in[Far] * most / wide) * wide)); shore = c.in[Shore];
         g = float(tanPi(std::min(.4, c.hz / sr))); k = float(1 / (3 + 200 * c.in[Ring]));
         for (int i = 0; i < most; ++i) for (auto& v : mem[i]) if (std::fabs(v) < 1e-15f) v = 0;
         if (std::fabs(ringA) < 1e-15f) ringA = 0;

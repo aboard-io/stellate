@@ -3,6 +3,7 @@
 // print() makes the clip, the sheet or the movie with no page open: the commands ask the labs' store for it.
 (function(root) {
 'use strict';
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const {builders,h,canvas,row,button,range,pick,panel} = root.S88Workshop;
 const V = root.S88VideoEngine, Store = root.S88LabStore, Takes = root.S88LabTakes, Lab = root.S88OpticalLab;
 const mod = (a,b) => ((a%b)+b)%b;
@@ -142,12 +143,12 @@ function bench(el, film, id, page, st) {
       range('Frames',1,64,l.length,set('length')),range('Slip',-16,16,l.shift,set('shift')),
       range('Exposure',0,100,l.exposure,set('exposure')),range('Registration',-28,28,l.x,set('x')));
   }
-  const play=button('Pause',()=>playing(!run)), counter=h('output',{}), scrub=h('input',{type:'range',min:0,max:63,value:0,'aria-label':'Print frame',oninput:e=>seek(+e.target.value)});
+  const play=button(msg('optical-labs-pause'),()=>playing(!run)), counter=h('output',{}), scrub=h('input',{type:'range',min:0,max:63,value:0,'aria-label':msg('optical-labs-print-frame'),oninput:e=>seek(+e.target.value)});
   let track=Takes.named(st.soundtrack),ac,voice,epoch;
   const duration=()=>track.data.length/48000;
   function playing(on) {
     voice?.stop(); voice=null;
-    run=on; play.textContent=on?'Pause':'Run';
+    run=on; play.textContent=on?msg('optical-labs-pause'):msg('optical-labs-run');
     if(on && track){
       ac??=new AudioContext();
       ac.resume();
@@ -163,7 +164,7 @@ function bench(el, film, id, page, st) {
   const soundtrack=pick('Soundtrack',[Lab.SILENT,...Takes.list.map(t=>t.name)].map((n,i)=>[n,i?n:'Projector only']),st.soundtrack,name=>{
     put(s=>{s.soundtrack=name;}); track=Takes.named(name);
     at=0;playing(true);
-    info.textContent=track?'64 frames over '+duration().toFixed(2)+' s':'';
+    info.textContent=track?msg('optical-labs-frames-over',{count:64,time:root.S88Units.seconds(duration(),{places:2})}):'';
   });
   function seek(n) { playing(false); at=mod(n,64); }
   const thumbs=Array.from({length:8},(_,i)=>{
@@ -192,7 +193,7 @@ function bench(el, film, id, page, st) {
       if(track && shown===at && !dirty)return;
     }
     refresh(); shown=p.draw(at,g)?at:-1;
-    counter.textContent='Frame '+(at+1)+' / 64'; scrub.value=at;
+    counter.textContent=msg('optical-labs-frame-of',{index:at+1,count:64}); scrub.value=at;
     thumbs.forEach(({b},i)=>b.setAttribute('aria-pressed',String(i===at%8)));
   }
   const point=e=>{const r=frame.getBoundingClientRect(),[x,y]=p.weave(at,active,st.weave);return [(e.clientX-r.left)*384/r.width-st.layers[active].x-x,(e.clientY-r.top)*216/r.height-y];};
@@ -215,32 +216,32 @@ function bench(el, film, id, page, st) {
     fields.forEach(x=>x.disabled=true);
     try {
       page.push(st);
-      if (C && C.get(id+'.keep') && what==='clip') { info.textContent='Printing 64 frames'; if (await C.exec(id+'.keep',{})===false) throw Error(C.whyNot(id+'.keep')); }
+      if (C && C.get(id+'.keep') && what==='clip') { info.textContent=msg('optical-labs-printing',{count:64}); if (await C.exec(id+'.keep',{})===false) throw Error(C.whyNot(id+'.keep')); }
       else { const made=await print(id,what,st,{said:t=>{info.textContent=t;},gone:()=>closed}); if (!made || closed) return; if (what==='clip') root.S88Video.keepClip(st.to-1,made); }
-      if (what==='clip') { again(); info.textContent='Kept in '+scenes[st.to-1].name; }
+      if (what==='clip') { again(); info.textContent=msg('optical-labs-kept-in',{name:scenes[st.to-1].name}); }
     } catch(e) { info.textContent=e.message; }
     finally { mine=false; shown=-1;busy=false;fields.forEach(x=>x.disabled=false); }
   }
-  const keep=button('Keep clip',()=>make('clip'),'hot');
+  const keep=button(msg('optical-labs-keep-clip'),()=>make('clip'),'hot');
   const screen=h('div',{class:'ws-monitor'},frame,row(play,button('−1',()=>seek(at-1)),button('+1',()=>seek(at+1)),counter,scrub),
     h('div',{class:'ws-frames'},thumbs.map(q=>q.b)),range('Projector · frames / sec',1,24,st.fps,x=>put(s=>{s.fps=x;})));
   const tools=film?panel('Emulsion',pick('Work on',[['0','Strip A'],['1','Strip B']],'0',x=>active=+x),
     pick('Tool',Lab.TOOLS.map(x=>[x,x[0]+x.slice(1).toLowerCase()]),pen,x=>pen=x),
-    range('Width',1,16,width,x=>width=x),button('Undo stroke',()=>{ if (act('unmark',{strip:'ab'[active]})!==false) { st=page.now();dirty=true; } }),
+    range('Width',1,16,width,x=>width=x),button(msg('optical-labs-undo-stroke'),()=>{ if (act('unmark',{strip:'ab'[active]})!==false) { st=page.now();dirty=true; } }),
     pick('Print through',[['screen','Double exposure'],['multiply','Contact'],['difference','Difference'],['lighter','Add light']],st.blend,x=>put(s=>{s.blend=x;})),
-    range('Gate weave',0,8,st.weave,x=>put(s=>{s.weave=x;})),h('span',{},'Draw on the picture. A scratch returns with its frame.')):
+    range('Gate weave',0,8,st.weave,x=>put(s=>{s.weave=x;})),h('span',{},msg('optical-labs-draw-on-the-picture-a-scratch'))):
     panel('Signal path',pick('Processor',Lab.FAULTS.map(x=>[x,x]),st.mode,x=>put(s=>{s.mode=x;})),
       pick('Mode',[['1','Wipe A into B'],['0','Damage A']],String(st.wipe),x=>put(s=>{s.wipe=+x;})),
       ...st.layers.map((l,i)=>pick('Source '+(i?'B':'A'),choices,l.source,x=>put(s=>{s.layers[i].source=x;}))),
       range('Damage',0,100,st.depth,x=>put(s=>{s.depth=x;})),
       range('Wipe beats',.25,8,st.beats,x=>put(s=>{s.beats=x;}),.25),
-      button('Set incoming wipe',()=>{
+      button(msg('optical-labs-set-incoming-wipe'),()=>{
         const [a,b]=st.layers.map(l=>+l.source), C=root.S88C;
-        if (!(b===a+1) || !st.wipe) { info.textContent='Choose wipe mode and two consecutive scenes.'; return; }
+        if (!(b===a+1) || !st.wipe) { info.textContent=msg('optical-labs-choose-wipe-mode-and-two-consecutive'); return; }
         put(()=>{}); if (C && C.get('glitchLab.setWipe')) C.exec('glitchLab.setWipe',{}); else root.S88Video.wipe(b-1,st.mode,st.beats,st.depth/100);
-        info.textContent='Wipe into '+scenes[b-1].name;
+        info.textContent=msg('optical-labs-wipe-into',{name:scenes[b-1].name});
       }));
-  if(Takes.list.length)el.append(row(soundtrack,button('Print movie',()=>make('movie'),'hot'),h('span',{},'One print per loop · Print movie includes the soundtrack')));
+  if(Takes.list.length)el.append(row(soundtrack,button(msg('optical-labs-print-movie'),()=>make('movie'),'hot'),h('span',{},msg('optical-labs-one-print-per-loop-print-movie'))));
   el.append(h('div',{class:'ws-split'},screen,tools));
   if (film) el.append(h('div',{class:'ws-split ws-strips'},...st.layers.map(strip)));
   // the prints of this lab in the film, and a new one
@@ -252,7 +253,7 @@ function bench(el, film, id, page, st) {
   }), again=()=>recall.querySelector('select').replaceChildren(new Option('New print','',false,!st.print),...prints().map(({o,name},k)=>new Option(name+' · '+o.name+' '+(k+1),o.id,false,o.id===st.print)));
   const reopen=()=>{ shut(); el.replaceChildren(); next=bench(el,film,id,page,page.now()); };
   let next=null; again();
-  el.append(row(recall,pick('Print to',scenes.map((s,i)=>[String(i+1),(i+1)+' · '+s.name]),String(st.to),x=>put(s=>{s.to=+x;})),keep,button('Print PNG sheet',()=>make('sheet')),info,button('Open video',()=>location.hash='#/video/'+st.to)));
+  el.append(row(recall,pick('Print to',scenes.map((s,i)=>[String(i+1),(i+1)+' · '+s.name]),String(st.to),x=>put(s=>{s.to=+x;})),keep,button(msg('optical-labs-print-png-sheet'),()=>make('sheet')),info,button(msg('optical-labs-open-video'),()=>location.hash='#/video/'+st.to)));
   raf=requestAnimationFrame(loop);
   const shut=()=>{closed=true;voice?.stop();voice=null;ac?.close();ac=null;cancelAnimationFrame(raf);};
   return is=>next ? next(is) : is ? mine : (shut(),false);

@@ -467,10 +467,10 @@ struct Side {
         float y = 0;
         switch (m.kind) {
         case STRING: case ECHO: {
-            const int N = int(m.line.size()); m.line[size_t(m.w)] = x;
+            const int N_ = int(m.line.size()); m.line[size_t(m.w)] = x;
             const float d = m.len + (m.len1 - m.len) * u; const int i = int(d); const float f = d - float(i);
-            int a = m.w - i; if (a < 0) a += N; int b = a - 1; if (b < 0) b += N;
-            y = m.line[size_t(a)] + (m.line[size_t(b)] - m.line[size_t(a)]) * f; if (++m.w >= N) m.w = 0; break;
+            int a = m.w - i; if (a < 0) a += N_; int b = a - 1; if (b < 0) b += N_;
+            y = m.line[size_t(a)] + (m.line[size_t(b)] - m.line[size_t(a)]) * f; if (++m.w >= N_) m.w = 0; break;
         }
         case HOWL: { constexpr float k = 0.04f; const float a1 = 1 / (1 + m.g * (m.g + k)), v3 = x - m.ic2, v1 = a1 * (m.ic1 + m.g * v3), v2 = m.ic2 + m.g * v1; m.ic1 = 2 * v1 - m.ic1; m.ic2 = 2 * v2 - m.ic2; y = bend(v1 * k * 1.1f); break; }
         case FOLD: y = s88m::sin(x * m.fold); break;
@@ -570,8 +570,8 @@ struct Side {
         for (int ch = 0; ch < 2; ++ch) {
             for (int j = 0; j < n; ++j) {
                 const float u = float(at0 + j + 1) * (1.f / BLOCK), y = clampf(sum[ch][j], -8, 8);
-                float z = 0, open[BANDS]; for (int b = 0; b < BANDS; ++b) open[b] = loud(w[b] + (v[b] - w[b]) * u);
-                for (int b = 0; b < FILTERS; ++b) { Band& B = band[b]; float* ic = B.ic[ch]; const float v3 = y - ic[1], v1 = B.a1 * ic[0] + B.a2 * v3, v2 = ic[1] + B.a2 * ic[0] + B.a3 * v3; ic[0] = 2 * v1 - ic[0]; ic[1] = 2 * v2 - ic[1]; z += v1 * B.k * open[bandOf(b)]; }
+                float z = 0, open_[BANDS]; for (int b = 0; b < BANDS; ++b) open_[b] = loud(w[b] + (v[b] - w[b]) * u);
+                for (int b = 0; b < FILTERS; ++b) { Band& B = band[b]; float* ic = B.ic[ch]; const float v3 = y - ic[1], v1 = B.a1 * ic[0] + B.a2 * v3, v2 = ic[1] + B.a2 * ic[0] + B.a3 * v3; ic[0] = 2 * v1 - ic[0]; ic[1] = 2 * v2 - ic[1]; z += v1 * B.k * open_[bandOf(b)]; }
                 sum[ch][j] = z;
             }
         }
@@ -704,10 +704,10 @@ struct Unit::State {
     }
     float bpm = 120; int pulseDiv = 0; double beat = 0; int64_t tick = -1; // (beat: ticks since the note began)
     float inTicks(int d) const { return float(s88m::log2(double(bpm) / LFO_DIV_BEATS[d] / 5) / s88m::log2(60.0)); }
-    float inBeats(int d) const { double beat = LFO_DIV_BEATS[d] * 60 / std::max(1.0, double(bpm)); while (beat > ECHO_MOST - 0.1) beat /= 2; return float(s88m::log2(beat / 0.02) / s88m::log2(300.0)); } // (the delay in the song's time)
+    float inBeats(int d) const { double beat_ = LFO_DIV_BEATS[d] * 60 / std::max(1.0, double(bpm)); while (beat_ > ECHO_MOST - 0.1) beat_ /= 2; return float(s88m::log2(beat_ / 0.02) / s88m::log2(300.0)); } // (the delay in the song's time)
 
     void control(const Spec& s, const Clock& clk, const FxCtx& c, const float* host) {
-        const float dt = float(BLOCK / sr); bpm = clk.bpm;
+        const float dt = float(BLOCK / sr); bpm = float(clk.bpm);
         if (Side* o = other()) if (!two && o->dirty) o->clean();
         if (s.serial != seen && apply(s)) seen = s.serial;
         // how far the move has come, and the fade
@@ -779,44 +779,44 @@ struct Unit::State {
         if (left == 0 && two) { if (w >= 1) release(); else if (dropping && w <= 0) { swap(); release(); } }
     }
     void echoControl() {
-        Echo& e = echo; const float* v = outs;
-        const double secs = 0.02 * s88m::pow(300.0, double(now[N_TIME]) + timeBy); // (timeBy: what an LFO adds)
-        const double want = std::clamp(secs, 0.01, ECHO_MOST - 0.01) * sr;
-        if (!begun) { e.len1 = want; e.speed = 0; }
-        e.speed += (std::clamp((want - e.len1) * 0.01 * 48000 / sr, -0.75 * BLOCK, 0.75 * BLOCK) - e.speed) * 0.1;
-        e.len = e.len1; e.len1 = std::clamp(e.len + e.speed, 0.01 * sr, (ECHO_MOST - 0.01) * sr);
+        Echo& e_ = echo; const float* v = outs;
+        const double secs_ = 0.02 * s88m::pow(300.0, double(now[N_TIME]) + timeBy); // (timeBy: what an LFO adds)
+        const double want = std::clamp(secs_, 0.01, ECHO_MOST - 0.01) * sr;
+        if (!begun) { e_.len1 = want; e_.speed = 0; }
+        e_.speed += (std::clamp((want - e_.len1) * 0.01 * 48000 / sr, -0.75 * BLOCK, 0.75 * BLOCK) - e_.speed) * 0.1;
+        e_.len = e_.len1; e_.len1 = std::clamp(e_.len + e_.speed, 0.01 * sr, (ECHO_MOST - 0.01) * sr);
         const float back = v[O_BACK] * 0.96f * (0.7f + 0.3f * amp), k = float(1 - s88m::exp(-TAU * std::min(sr * 0.45, 300 * s88m::pow(50.0, double(v[O_TONE]))) / sr)); // (the key let go, it dies sooner)
-        e.back = begun ? e.back1 : back; e.back1 = back; e.lpK = begun ? e.lpK1 : k; e.lpK1 = k;
+        e_.back = begun ? e_.back1 : back; e_.back1 = back; e_.lpK = begun ? e_.lpK1 : k; e_.lpK1 = k;
     }
     void delay(int n, int at0) { // over mix, in place
-        Echo& e = echo; const int N = int(e.line[0].size());
+        Echo& e_ = echo; const int N_ = int(e_.line[0].size());
         const float m0 = outs0[O_ECHO], m1 = outs[O_ECHO];
         for (int j = 0; j < n; ++j) {
-            const float u = float(at0 + j + 1) * (1.f / BLOCK), m = m0 + (m1 - m0) * u, dry = std::min(1.f, 2 - 2 * m), wet = std::min(1.f, 2 * m), back = e.back + (e.back1 - e.back) * u, k = e.lpK + (e.lpK1 - e.lpK) * u;
-            const double d = e.len + (e.len1 - e.len) * double(u); const int i = int(d); const float f = float(d - i);
+            const float u = float(at0 + j + 1) * (1.f / BLOCK), m = m0 + (m1 - m0) * u, dry = std::min(1.f, 2 - 2 * m), wet = std::min(1.f, 2 * m), back = e_.back + (e_.back1 - e_.back) * u, k = e_.lpK + (e_.lpK1 - e_.lpK) * u;
+            const double d = e_.len + (e_.len1 - e_.len) * double(u); const int i = int(d); const float f = float(d - i);
             float y[2];
             for (int ch = 0; ch < 2; ++ch) {
-                const float* l = e.line[ch].data(); const auto at = [&](int back_) { int q = e.w - back_; if (q < 0) q += N; return l[q]; };
-                const float a = at(i - 1), b = at(i), c = at(i + 1), g = at(i + 2), c1 = 0.5f * (c - a), c3 = 0.5f * (g - a) + 1.5f * (b - c), c2 = a - b + c1 - c3;
-                const float x = ((c3 * f + c2) * f + c1) * f + b;
-                e.lp[ch] += (x - e.lp[ch]) * k; e.dc[ch] += (e.lp[ch] - e.dc[ch]) * 0.005f; y[ch] = e.lp[ch] - e.dc[ch]; // (and no low end that piles up)
+                const float* l = e_.line[ch].data(); const auto at_ = [&](int back_) { int q = e_.w - back_; if (q < 0) q += N_; return l[q]; };
+                const float a = at_(i - 1), b = at_(i), c = at_(i + 1), g = at_(i + 2), c1 = 0.5f * (c - a), c3 = 0.5f * (g - a) + 1.5f * (b - c), c2 = a - b + c1 - c3;
+                const float x_ = ((c3 * f + c2) * f + c1) * f + b;
+                e_.lp[ch] += (x_ - e_.lp[ch]) * k; e_.dc[ch] += (e_.lp[ch] - e_.dc[ch]) * 0.005f; y[ch] = e_.lp[ch] - e_.dc[ch]; // (and no low end that piles up)
             }
-            for (int ch = 0; ch < 2; ++ch) { const float x = mix[ch][j]; e.line[ch][size_t(e.w)] = 1.5f * bend((x + y[1 - ch] * back) / 1.5f); mix[ch][j] = x * dry + y[ch] * wet; }
-            if (++e.w >= N) e.w = 0;
+            for (int ch = 0; ch < 2; ++ch) { const float x_ = mix[ch][j]; e_.line[ch][size_t(e_.w)] = 1.5f * bend((x_ + y[1 - ch] * back) / 1.5f); mix[ch][j] = x_ * dry + y[ch] * wet; }
+            if (++e_.w >= N_) e_.w = 0;
         }
     }
 
     void output(float* L, float* R, int n, int at0, const Clock& clk, const FxCtx& c) {
-        const float *v = outs, *w = outs0;
+        const float *v = outs, *w_ = outs0;
         delay(n, at0);
         hallSlot.mix = v[O_SPACE] * 60;
         if (InsertProc* h = hall.load(std::memory_order_acquire)) h->process(hallSlot, mix[0], mix[1], n, clk, 0xD0Eu, &c);
-        const auto back = [](float d) { return 1.6f * s88m::pow(1 + 14 * d * d, -0.4f); }; const float back0 = back(w[O_DRIVE]), back1 = back(v[O_DRIVE]); // (the drive's own loudness, given back)
-        if (v[O_DRIVE] > 0 || w[O_DRIVE] > 0) for (int j = 0; j < n; ++j) { const float u = float(at0 + j + 1) * (1.f / BLOCK), d = w[O_DRIVE] + (v[O_DRIVE] - w[O_DRIVE]) * u, g = 1 + 14 * d * d; for (int ch = 0; ch < 2; ++ch) { const float x = mix[ch][j]; mix[ch][j] = x + (bend(x * g) * (back0 + (back1 - back0) * u) - x) * std::min(1.f, d * 2.5f); } }
-        float pk = 0; const float slow = float(1 - s88m::exp(-TAU * 2 / sr));
+        const auto back = [](float d) { return 1.6f * s88m::pow(1 + 14 * d * d, -0.4f); }; const float back0 = back(w_[O_DRIVE]), back1 = back(v[O_DRIVE]); // (the drive's own loudness, given back)
+        if (v[O_DRIVE] > 0 || w_[O_DRIVE] > 0) for (int j = 0; j < n; ++j) { const float u = float(at0 + j + 1) * (1.f / BLOCK), d = w_[O_DRIVE] + (v[O_DRIVE] - w_[O_DRIVE]) * u, g = 1 + 14 * d * d; for (int ch = 0; ch < 2; ++ch) { const float x_ = mix[ch][j]; mix[ch][j] = x_ + (bend(x_ * g) * (back0 + (back1 - back0) * u) - x_) * std::min(1.f, d * 2.5f); } }
+        float pk = 0; const float slow_ = float(1 - s88m::exp(-TAU * 2 / sr));
         for (int j = 0; j < n; ++j) {
-            const float u = float(at0 + j + 1) * (1.f / BLOCK), g = loud(w[O_LEVEL] + (v[O_LEVEL] - w[O_LEVEL]) * u) * 1.1f;
-            for (int ch = 0; ch < 2; ++ch) { float* dc = still[ch]; dc[0] += (mix[ch][j] - dc[0]) * slow; float x = (mix[ch][j] - dc[0]) * g; const float a = std::fabs(x); if (a > 0.6f) x = std::copysign(0.6f + 0.35f * bend((a - 0.6f) / 0.35f), x); dc[1] += (x - dc[1]) * slow; x -= dc[1]; mix[ch][j] = x; pk = std::max(pk, std::fabs(x)); }
+            const float u = float(at0 + j + 1) * (1.f / BLOCK), g = loud(w_[O_LEVEL] + (v[O_LEVEL] - w_[O_LEVEL]) * u) * 1.1f;
+            for (int ch = 0; ch < 2; ++ch) { float* dc = still[ch]; dc[0] += (mix[ch][j] - dc[0]) * slow_; float x_ = (mix[ch][j] - dc[0]) * g; const float a = std::fabs(x_); if (a > 0.6f) x_ = std::copysign(0.6f + 0.35f * bend((a - 0.6f) / 0.35f), x_); dc[1] += (x_ - dc[1]) * slow_; x_ -= dc[1]; mix[ch][j] = x_; pk = std::max(pk, std::fabs(x_)); }
         }
         if (!std::isfinite(pk) || !std::isfinite(mix[0][n - 1] + mix[1][n - 1])) { empty(); return; }
         for (int j = 0; j < n; ++j) { L[j] += mix[0][j]; R[j] += mix[1][j]; }

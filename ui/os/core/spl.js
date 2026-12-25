@@ -2109,6 +2109,21 @@
     return mark(async (/** @type {any} */ v) => { for (let i = 0; i < S.length; ++i) { one(i); const f = S[i]; const r = f.w ? await f(v) : f(v); if (isRet(r)) return r; } });
   }
 
+  // A block that is compiled as it is read (an effect) may call what a library has, and reading does not wait: so the
+  // libraries a script with one names are fetched first, with the ones they use, and kept here by name
+  const SOURCES = /** @type {Map<string, string>} */ (new Map());
+  const USES = /^\s*use\s+"([^"]+)"/gm;
+  async function fetchFor(/** @type {string} */ src, /** @type {SplHost} */ host) {
+    if (!host.lib || !/^\s*effect\s/m.test(src)) return;
+    const todo = [...src.matchAll(USES)].map(m => m[1]), seen = new Set();
+    for (let name; (name = todo.pop()) !== undefined;) {
+      if (seen.has(name) || seen.size >= MAX_LIBS) continue; seen.add(name);
+      const text = await host.lib(name); if (typeof text !== 'string') continue; // (run says which is missing, at its line)
+      if (SOURCES.get(name) !== text) { SOURCES.set(name, text); PARSED.clear(); } // (what was compiled against the last one is stale)
+      for (const m of text.matchAll(USES)) todo.push(m[1]);
+    }
+  }
+
   /**
    * @param {string | SplProgram} from a script, or one already read (a test: its file's lines, then its own)
    * @param {SplHost} host
@@ -2118,6 +2133,7 @@
    */
   async function run(from, host, sess) {
     const src = typeof from === 'string' ? from : from.src;
+    if (typeof from === 'string') await fetchFor(src, host);
     let pr = typeof from === 'string' ? PARSED.get(src) : from; if (!pr) { pr = parse(src); if (PARSED.size >= 256) PARSED.clear(); PARSED.set(src, pr); }
     const out = /** @type {string[]} */ ([]);
     const file = host.file || '<script>';
@@ -2614,6 +2630,6 @@
   };
   /** a function's value called, by a function the host adds @param {any} R @param {number} line @param {any} f @param {any[]} args */
   const callValue = (R, line, f, args) => H.dc(R, line, f, args, null);
-  window.S88Spl = { callValue, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
   if (window.S88SongSpl) window.S88SongSpl.reserved = [...(window.S88Spl.KEYWORDS || []), ...(window.S88Spl.FUNCS || [])]; // (a script it writes names nothing after them)
 })();

@@ -160,6 +160,12 @@ assert.equal(issues.length, 0, 'schema issues: ' + JSON.stringify(issues));
 // Clean remove bus & plugin
 exec('io.bus.remove', { dir: 'in', index: 1 });
 assert.equal(M.song.io.inputBuses.length, 1);
+// (a track sent out of a later bus stays on that bus when one before it goes, and one whose bus goes comes out of the main one)
+exec('io.track.outputBus', { t: 0, value: 3 }); exec('io.track.outputBus', { t: 1, value: 1 });
+exec('io.bus.remove', { dir: 'out', index: 1 });
+assert.deepEqual([M.song.tracks[0].outputBus, M.song.tracks[1].outputBus], [2, 0]);
+assert.equal(M.song.io.outputBuses[2].name, 'Ext HW 7-8');
+assert.deepEqual(M.song.io.cues.map(q => q.outBus), [0, 1], 'and the headphone cues follow');
 exec('plugin.remove', { t: 0, slot: 0 });
 assert.equal(M.song.tracks[0].extPlugins.length, 0);
 

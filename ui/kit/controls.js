@@ -4,6 +4,7 @@
 // lies down, a place in a cube is a pad, partials are bars, and the rest turns. Defines window.S88Controls.
 (function (root) {
 'use strict';
+const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice(9); // (a page with no catalog of words has the English ones, which are in the ids)
 const P = root.S88Plain, { h, valued } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), NS = 'http://www.w3.org/2000/svg';
 
 /** what a setting does to the sound, as a colour */
@@ -76,7 +77,7 @@ function nodes(set) { const old = lit.get(set.name); if (old && old.of === set.f
 function cube(o) {
   const lo = o.lo ?? 0, hi = o.hi ?? 127, to = v => (v - lo) / (hi - lo), back = v => Math.round(lo + v * (hi - lo)), dims = o.set ? o.set.dims || [8, 1, 1] : [2, 2, 2], hasY = (dims[1] || 1) > 1, hasZ = (dims[2] || 1) > 1, c = o.color || HUES.move;
   let v = o.point.map(to), seen = null, trail = [], G = null, painted = '';
-  const cv = h('canvas'), e = h('div', { class: 'pc-cube' + (o.still ? ' still' : ''), title: o.still ? null : 'Drag the point. Past the sheet\u2019s edge, the sheet comes too' }, cv);
+  const cv = h('canvas'), e = h('div', { class: 'pc-cube' + (o.still ? ' still' : ''), title: o.still || !root.S88L10n ? null : msg('control-cube-hint') }, cv);
   const paint = () => { const w = cv.clientWidth, ht = cv.clientHeight; if (!w || !ht) return; const d = w < 200 ? 2.5 : 3, W = Math.round(w * d), H = Math.round(ht * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, ht);
     const strip = o.wave && !o.still ? Math.min(52, ht * 0.2) : 0, rail = hasZ && !o.still ? 34 : 0, S = CB().shape(w - rail, ht - strip, { pad: 14, padY: o.still ? 12 : 40, mid: 0.5 }), P = S.at, p = seen || v, at = [p[0], hasY ? p[1] : 0.5, hasZ ? p[2] : 0.5], face = (q, fill) => { g.beginPath(); q.forEach((a, i) => { const z = P(...a); g[i ? 'lineTo' : 'moveTo'](z[0], z[1]); }); g.closePath(); g.fillStyle = fill; g.fill(); }, line = (a, b) => { const s = P(...a), t = P(...b); g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(t[0], t[1]); g.stroke(); }, mix = (n, k = '#fff') => `color-mix(in srgb, ${c} ${n}%, ${k})`; G = { S, rail, w, box: ht - strip };
     g.lineJoin = g.lineCap = 'round'; face([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]], mix(30)); face([[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]], mix(17)); face([[0, 0, 0], [0, 1, 0], [0, 1, 1], [0, 0, 1]], mix(10));
@@ -91,7 +92,7 @@ function cube(o) {
     if (seen && !o.still) { const s = P(v[0], hasY ? v[1] : 0.5, hasZ ? v[2] : 0.5); g.strokeStyle = '#1c1e21'; g.lineWidth = 1.5; g.beginPath(); g.arc(s[0], s[1], R * 0.8, 0, 7); g.stroke(); }
     g.strokeStyle = mix(75, '#1c1e21'); g.lineWidth = Math.max(1, S.sz / 90); for (const [a, b] of [[[1, 0, 0], [1, 1, 0]], [[1, 1, 0], [0, 1, 0]], [[0, 0, 1], [1, 0, 1]], [[1, 0, 1], [1, 1, 1]], [[1, 1, 1], [0, 1, 1]], [[0, 1, 1], [0, 0, 1]], [[1, 0, 0], [1, 0, 1]], [[1, 1, 0], [1, 1, 1]], [[0, 1, 0], [0, 1, 1]]]) line(a, b);
     if (!o.still) { g.fillStyle = '#1c1e21'; g.font = '700 12px "Avenir Next", system-ui, sans-serif'; g.textAlign = 'center'; for (const [n, a, dx, dy] of [['X', [1, 0, 0], 9, 6], ['Y', [0, 1, 0], -9, 6], ['Z', [0, 0, 1], 0, -5]]) { if (n === 'Y' && !hasY || n === 'Z' && !hasZ) continue; const s = P(...a); g.fillText(n, s[0] + dx, s[1] + dy); } }
-    if (rail) { const x = w - 19, t0 = 16, t1 = G.box - 16, y = t1 - at[2] * (t1 - t0); g.lineWidth = 9; g.strokeStyle = mix(22, '#dfe3e3'); g.beginPath(); g.moveTo(x, t0); g.lineTo(x, t1); g.stroke(); g.strokeStyle = c; g.beginPath(); g.moveTo(x, t1); g.lineTo(x, y); g.stroke(); g.fillStyle = c; g.beginPath(); g.roundRect(x - 13, y - 9, 26, 18, 6); g.fill(); g.fillStyle = '#fff'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText('Z', x, y + 4); }
+    if (rail) { const x = w - 19, t0 = 16, t1 = G.box - 16, y = t1 - at[2] * (t1 - t0); g.lineWidth = 9; g.strokeStyle = mix(22, '#dfe3e3'); g.beginPath(); g.moveTo(x, t0); g.lineTo(x, t1); g.stroke(); g.strokeStyle = c; g.beginPath(); g.moveTo(x, t1); g.lineTo(x, y); g.stroke(); g.fillStyle = c; g.beginPath(); g.roundRect(x - 13, y - 9, 26, 18, 6); g.fill(); g.fillStyle = '#fff'; g.font = '700 11px system-ui'; g.textAlign = 'center'; g.fillText(msg('control-z'), x, y + 4); }
     if (strip) { const y = ht - strip / 2, full = p.map(back); g.strokeStyle = c; g.lineWidth = 2.6; g.beginPath(); for (let i = 0; i <= 160; ++i) g.lineTo(10 + i / 160 * (w - 20), y - clamp(o.wave(full, i / 80), -1, 1) * strip * 0.4); g.stroke(); } };
   const show = () => { cv.setAttribute('aria-valuetext', ['X', 'Y', 'Z'].slice(0, hasZ ? 3 : hasY ? 2 : 1).map((n, i) => n + ' ' + back(v[i])).join(', ')); paint(); }, put = (n, id) => { v = n; seen = null; trail = []; show(); o.set3(v.map(back), id); };
   if (!o.still) { Object.entries({ role: 'slider', tabindex: 0, 'aria-label': o.label, 'aria-valuemin': lo, 'aria-valuemax': hi, 'aria-valuenow': back(v[0]), 'data-k': o.id }).forEach(([k, z]) => cv.setAttribute(k, z)); let hand = false;
@@ -109,8 +110,7 @@ const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = tru
 const control = o => tag(make(o), o.k, o.label), make = o => { const l = look(o); if (typeof o.size === 'string' && o.size.length > 1) l.size = o.size === 'big' ? 'L' : 'S'; return l.shape === 'fader' ? stand(o, l) : l.shape === 'slider' ? lie(o, l) : round(o, l); };
 /** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */
 const tag = (e, k, label) => { if (e) e.pcFor = { k: String(k ?? ''), hue: Object.keys(HUES).find(q => HUES[q] === look({ k, label }).hue) }; return e; };
-// (a page with no catalog of words has the English ones, which are in the ids)
-const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice(9), FEW = 6;
+const FEW = 6;
 const jobs = () => ({
   level: msg('control-level'), tone: msg('control-tone'), pitch: msg('control-pitch'), time: msg('control-time'), space: msg('control-space'),
   grit: msg('control-dirt'), move: msg('control-modulation'), voice: msg('control-voice'), plain: msg('control-options')

@@ -218,7 +218,7 @@ struct OpenStrings : Ringing {
         fresh = false; for (int i = 1; i < 5; ++i) seen[i] = c.in[i];
         const double damp = (1 - c.in[Pedal]) * 45;
         for (int s = 0; s < strings; ++s) {
-            const double f1 = 440 * semis(low + s - 69 + c.in[Tune]), B = 4e-4 * s88m::exp2((low + s - 60) / 9.0 * (low + s > 52 ? 1 : -.4));
+            const double f1 = 440 * semis(float(low + s - 69) + c.in[Tune]), B = 4e-4 * s88m::exp2((low + s - 60) / 9.0 * (low + s > 52 ? 1 : -.4));
             const double Z = 12 * s88m::exp2(-(low + s - 60) / 40.0);
             for (int k = 0; k < each; ++k) {
                 const double m = k + 1, f = f1 * m * std::sqrt(1 + B * m * m); const int i = s * each + k;

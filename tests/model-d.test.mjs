@@ -3,12 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import S88L10n from '../ui/lib/l10n/index.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const DSP_SRC = fs.readFileSync(path.join(ROOT, 'ui', 'model-d-dsp.js'), 'utf8');
 
 function loadDsp() {
-  const ctx = { Math, Number, Float32Array, Array, Object, JSON, console };
+  const ctx = { S88L10n, Math, Number, Float32Array, Array, Object, JSON, console };
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.runInNewContext(DSP_SRC, ctx, { filename: 'model-d-dsp.js' });

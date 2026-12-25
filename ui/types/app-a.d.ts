@@ -809,7 +809,9 @@ interface S88AppApi {
   resetHistory(): void;
   sectionAtBar(bar: number): number;
   sectionOfScene(i: number): number;
-  setSong(json: string | RawSong, name?: string | null, o?: { label?: string }): void;
+  /** false when the song was refused: the one that was here stays, and songNo is why */
+  setSong(json: string | RawSong, name?: string | null, o?: { label?: string; quiet?: boolean }): boolean;
+  songNo: string;
   song(): Song;
   transport(ev: TransportEvent | TransportSimpleEvent): TransportState;
   arrangeParts: ArrangeParts;

@@ -31,8 +31,14 @@ function facts(s) {
   const onBeats = (bars, pad) => { let a = 0, n = 0; bars.forEach(b => { for (const i of starts) { n++; if (b.some(x => x.s === i && x.n === pad)) a++; } }); return n ? a / n : 0; };
   const keysOn = [].concat(...Array.from(keys).map((b, i) => ['THEME', 'AGAIN', 'GROWS', 'LANDS', 'CARRIES', 'SPARSER', 'ANSWER'].includes((words[i] || [])[2]) ? b || [] : [])).map(x => x.s);
   const stacks = []; keys.forEach(b => { const at = {}; (b || []).forEach(x => (at[x.s] = at[x.s] || []).push(x.n)); Object.values(at).forEach(v => { if (v.length > 1) stacks.push(v.sort((p, q) => p - q)); }); });
-  return { g, s, BN, BT, chords, seq, lead, bass, keys, drums, groove, words,
-    leadPcs: lead.map(x => mod(x.n - s.key - (s.band.lift && x.bar >= s.band.lift.bar ? s.band.lift.by : 0), 12)),
+  // the chord under each bar of the song, as its dominant seventh's notes in the key
+  const under = []; (s.sections || []).forEach(x => { const sc = s.scenes.find(q => q.id === x.scene), p = sc && (s.progs || []).find(q => q.id === sc.prog), bars = [];
+    if (p) p.chords.forEach(c => { for (let b = 0; b < Math.max(1, (c.beats || 4) / 4); b++) bars.push(c); });
+    for (let b = 0; b < x.bars; b++) { const c = bars.length ? bars[b % bars.length] : null, root = c ? [0, 2, 4, 5, 7, 9, 11]['I II III IV V VI VII'.split(' ').indexOf(String(c.deg).toUpperCase())] : undefined; under.push(root == null ? [] : [0, 4, 7, 10].map(n => mod(root + n, 12))); } });
+  const pcOf = x => mod(x.n - s.key - (s.band.lift && x.bar >= s.band.lift.bar ? s.band.lift.by : 0), 12);
+  return { g, s, BN, BT, chords, seq, lead,
+    bluesLead: lead.length ? lead.filter(x => BLUE.includes(pcOf(x)) || (under[x.bar] || []).includes(pcOf(x))).length / lead.length : 1, bass, keys, drums, groove, words,
+    leadPcs: lead.map(pcOf),
     sevenths: chords.length ? chords.filter(c => SEVENTHS.has(String(c.q).toUpperCase()) || c.q === '7').length / chords.length : 0,
     degs: new Set(chords.map(c => String(c.deg).toUpperCase())),
     has: (deg, q) => chords.some(c => c.deg === deg && (!q || c.q === q)),
@@ -53,7 +59,8 @@ const RULES = [
     ['every chord a dominant seventh', f => f.chords.every(c => c.q === '7')],
     ['the twelve-bar: I7 IV7 V7', f => f.has('I', '7') && f.has('IV', '7') && f.has('V', '7')],
     ['the song in the BLUES scale', f => f.s.scale === 'BLUES'],
-    ['the lead on the blues scale or the minor pentatonic', f => share(f.leadPcs, BLUE.concat(PENT)) >= 0.9],
+    // (a boogie's right hand is crushed and rolled on the chords, their major thirds and all)
+    ['the lead on the blues scale or the chord under it', f => f.bluesLead >= 0.9],
     ['a shuffle', f => f.swing]]],
   ['jazz', (st, n) => (st === 'jazz' || st === 'vintage') && /JAZZ|BEBOP|BOP|SWING|BIG BAND|HEAD|STANDARD/.test(n) && !/ACID|NU JAZZ|ETHIO|INDO|MODAL|FUSION|SMOOTH|LATIN|JAZZ-FUNK|JAZZ RAP|CRIME|NORDIC|CAPE|J JAZZ/.test(n), [
     ['extended chords (sevenths, ninths)', f => f.sevenths >= 0.7], ['ii-V motion', f => f.iiV], ['swing', f => f.swing]]],

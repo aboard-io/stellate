@@ -1,6 +1,7 @@
 // What the manual has to cover, taken from the program and from nowhere else: every command, SPL word, library function,
 // effect, insert, filter, operator, wave, mangle, transition, tuning, destination, lane, table and page. ref.mjs prints
 // it, coverage.mjs counts it.
+import S88L10n from '../../ui/lib/l10n/index.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -113,5 +114,5 @@ const groupsOf = l => byKey(l, x => x.group).map(([g, xs]) => ({ name: g, tip: '
 const modelsOf = (bits, models, all) => { const l = models.filter((_, i) => Math.floor(bits / 2 ** i) % 2); return all ? l : '(' + (l.length > 3 ? l.slice(0, 3).join(', ') + ' ...' : l.join(', ')) + ')'; };
 const dedupe = f => f;
 const chordTones = (M, q) => { try { return (M.CHORD_TONES || M.QUALITY || {})[q] || null; } catch (e) { return null; } };
-const replOf = () => { try { globalThis.window.eval ? 0 : 0; const src = readFileSync(join(root, 'ui/repl-engine.js'), 'utf8'), i = src.indexOf('const CMD_SPECS = ['), j = src.indexOf('\n];', i); return { CMD_SPECS: new Function('return ' + src.slice(i + 18, j + 2))() }; } catch (e) { return null; } };
+const replOf = () => { try { globalThis.window.eval ? 0 : 0; const src = readFileSync(join(root, 'ui/repl-engine.js'), 'utf8'), i = src.indexOf('const CMD_SPECS = ['), j = src.indexOf('\n];', i); return { CMD_SPECS: new Function('msg', 'return ' + src.slice(i + 18, j + 2))(S88L10n.t) }; } catch (e) { return null; } };
 const genresOf = w => { const G = w.S88Genres || w.S88Band || null; return G ? Object.keys(G) : []; };

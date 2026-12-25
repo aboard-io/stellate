@@ -14,6 +14,7 @@
 // Defines window.S88DroneMachine {mount(parent, api), state}.
 'use strict';
 (function (root) {
+const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const D = root.S88DroneVoices, T = root.S88DroneTunings, E = root.S88Engrave, TAU = 2 * Math.PI, N = 96, { INK, WHITE } = E;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), mix = (a, b, x) => a + (b - a) * x, ease = x => x * x * (3 - 2 * x), LONG = 600; // (the longest the weight here goes to; the panel's goes on to an hour)
 const calm = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -324,7 +325,7 @@ function keys(over) {
 }
 /** api: { st(), shown() (on its way, during a move), now() (what the engine says), push() (its copy was changed), run(act, args) (one command), bpm(), voice(k) (its card), add(tray, x, y, k: whose), tell(text), progress() (0..1 of a move), again() (push, and the page drawn over) } */
 function mount(parent, api) {
-  m.api = api; m.drag = null; desk = desk || root.S88DroneDesk(m, { slowly, quick, ghost, dashed, words, set, read, wait, train, SIZE }); if (!m.box) { const box = m.box = document.createElement('div'); box.className = 'dm'; const cvs = m.cvs = document.createElement('canvas'); cvs.className = 'dm-plate'; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', 'The drone as a machine'); const over = document.createElement('div'); over.className = 'dm-keys'; const said = m.said = document.createElement('p'); said.className = 'dm-say'; said.setAttribute('role', 'status'); said.textContent = REST; const frame = document.createElement('div'); frame.className = 'dm-frame'; frame.append(cvs, over); box.append(said, frame); keys(over); hands(cvs); }
+  m.api = api; m.drag = null; desk = desk || root.S88DroneDesk(m, { slowly, quick, ghost, dashed, words, set, read, wait, train, SIZE }); if (!m.box) { const box = m.box = document.createElement('div'); box.className = 'dm'; const cvs = m.cvs = document.createElement('canvas'); cvs.className = 'dm-plate'; cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', msg('drone-machine-the-drone-as-a-machine')); const over = document.createElement('div'); over.className = 'dm-keys'; const said = m.said = document.createElement('p'); said.className = 'dm-say'; said.setAttribute('role', 'status'); said.textContent = REST; const frame = document.createElement('div'); frame.className = 'dm-frame'; frame.append(cvs, over); box.append(said, frame); keys(over); hands(cvs); }
   parent.append(m.box); return draw;
 }
 root.S88DroneMachine = { mount, state: m };

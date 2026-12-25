@@ -79,12 +79,28 @@ function clamp(v, lo = 0, hi = 100) { return Math.max(lo, Math.min(hi, v)); }
 function avg(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0; }
 function round1(v) { return Math.round(v * 10) / 10; }
 
+// the three tunes of a genre (bass, chords, lead), as played at the first seed: a genre names a style and the generators
+// write them, so what it has of its own is in the song and not in its record. The part of each that says most, two bars
+// of it, a letter a step: how far above the key, or a rest
+const songOne = new Map(), tunes = new Map();
+function tuneOf(song, t) {
+  const pats = t >= 0 && song.tracks[t] ? song.tracks[t].patterns : [], most = [...pats].sort((a, b) => b.notes.length - a.notes.length)[0];
+  if (!most) return '';
+  const steps = Array(Math.min(32, most.len || 32)).fill('.');
+  for (const n of [...most.notes].sort((a, b) => b.n - a.n)) if (n.s < steps.length) steps[Math.floor(n.s)] = (((n.n - (song.key || 0)) % 12 + 12) % 12).toString(12);
+  return steps.join('');
+}
+for (const g of genres) {
+  try { const song = B.build(null, { genre: g.name, seed: seeds[0] }); songOne.set(g.name, song); tunes.set(g.name, [1, 2, 3].map(m => tuneOf(song, song.band.members[m]))); }
+  catch { tunes.set(g.name, ['', '', '']); } // (it is counted where it is built again)
+}
+
 // Collision maps across the catalogue
 const themeFreq = new Map();
 const drumFreq = new Map();
 const cycleFreq = new Map();
 for (const g of genres) {
-  const tk = JSON.stringify(g.themes || []);
+  const tk = JSON.stringify(tunes.get(g.name));
   const dk = JSON.stringify(g.drums || {});
   const ck = JSON.stringify(g.cycles || []);
   themeFreq.set(tk, (themeFreq.get(tk) || 0) + 1);
@@ -119,9 +135,9 @@ function featureVec(g) {
     mode: g.mode || 'ION',
     chord: g.chord || 'PLAIN',
     cycles: JSON.stringify(g.cycles || []),
-    themes: JSON.stringify(g.themes || []),
+    themes: JSON.stringify(tunes.get(g.name)),
     drums: drumSignature(g.drums),
-    themeStr: (g.themes || []).join('|'),
+    themeStr: tunes.get(g.name).join('|'),
     motion: (g.motion || []).map(x => `${x.m}:${x.type}`).sort().join(','),
     pan: (Number(c2[9] || 0) - Number(c3[9] || 0)) / 100,
     arch: classifyArchetype(g),
@@ -167,7 +183,6 @@ for (const g of genres) {
 
 const VALID_MODES = new Set(Object.keys(B.MODES || {}));
 const VALID_METERS = new Set((B.meters || []).map(m => m.id));
-const VALID_THEME_RE = /^[1-8ab.\-]*$/;
 const LUSH_ARCHS = new Set(['JAZZ_BOSSA', 'SOUL_FUNK_RNB', 'AMBIENT_DREAM']);
 
 let idiomMissCount = 0;
@@ -195,7 +210,7 @@ for (const g of genres) {
   for (const seed of seeds) {
     let song = null;
     try {
-      song = B.build(null, { genre: g.name, seed });
+      song = (seed === seeds[0] && songOne.get(g.name)) || B.build(null, { genre: g.name, seed });
       builtOk++;
       builtSongs.push(song);
     } catch (e) {
@@ -275,12 +290,9 @@ for (const g of genres) {
   d2 = clamp(d2);
 
   // D3: Melodic & Bass Theme Identity (0-100)
-  const themes = Array.isArray(g.themes) ? g.themes : [];
+  const themes = tunes.get(g.name);
   let d3 = 82;
-  if (themes.length !== 3) { d3 -= 35; issues.push('bad_theme_count'); }
-  else {
-    const invalid = themes.some(t => !VALID_THEME_RE.test(String(t || '')));
-    if (invalid) { d3 -= 30; issues.push('bad_theme_chars'); }
+  {
     const noteLists = themes.map(parseThemeNotes);
     if (noteLists.some(ns => ns.length === 0)) { d3 -= 20; issues.push('empty_theme'); }
     // Rhythmic & pitch variety reward

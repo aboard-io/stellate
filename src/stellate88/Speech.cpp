@@ -115,7 +115,7 @@ constexpr float RING_SRC[SE_COUNT] = { 3.5f, 3.2f, 2.5f, 1.1f, 1.2f, 0.f }, RING
 // the ring's fall above RING_HI Hz (the sopranos' high notes ring little; it was 350, the women short at forte), its
 // fall with EFFORT (octaves over 50), TWANG's share of the ring's bands
 constexpr float RING_HI = 450, RING_EFF = 0.3f, TWANG_RING = 0.35f;
-constexpr float PREP_ST = 0.3f, PREP_MS = 45, DIP = 0.3f, DIP_MS = 110;
+constexpr float PREP_ST = 0.3f, DIP = 0.3f, DIP_MS = 110;
 // the second pass (docs/VOICE-MEASURED.md, section 7):
 //  - a straight tone is not dead straight: the singers' "straight" long tones hold a small irregular wobble at the
 //    vibrato's rate, 6 cents (half peak to peak, median over 19 singers): STRAIGHT_ST semitones, the classic types';
@@ -361,6 +361,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     frameAt = 0;
     ageMs = legato ? ageMs : 0;
     if (!legato) ++notesSung;
+    const double lastNoteMs = noteMs;
     noteMs = 0;
     type = std::clamp(su.voiceType, 0, VT_COUNT - 1);
     const VoiceTypeInfo& ti = su.voice != nullptr ? *su.voice : voiceTypeInfo(type);
@@ -678,7 +679,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
             for (int k = 0; k < 4; ++k) g.cg[k] = keep.cg[k];
             for (int q = 0; q < 3; ++q) g.ringR[q] = keep.ringR[q]; g.ringG = keep.ringG; g.vibCyc = keep.vibCyc; g.vibRc = keep.vibRc;
             g.vEnv = keep.vEnv; g.tuneOff = keep.tuneOff; g.raspPh = keep.raspPh; g.raspRw = keep.raspRw;
-            g.consC = keep.consC; g.slope = keep.slope; for (int k = 0; k < 2; ++k) { g.wA[k] = keep.wA[k]; g.wF[k] = keep.wF[k]; g.wP[k] = keep.wP[k]; } // (one breath, one drift)
+            g.consC = keep.consC; g.slopeFrom = slopeAt(keep, float(lastNoteMs / 1000)); for (int k = 0; k < 2; ++k) { g.wA[k] = keep.wA[k]; g.wF[k] = keep.wF[k]; g.wP[k] = keep.wP[k]; } // (one breath, one wander; the slope the new note's own, let go of the last one's: kept, a whole legato phrase sat where its first note had sagged to, 10 cents off)
             // the frame it is at now (between its last two targets): the new word's first sound glides from it
             const float k0 = float(frameAt / std::max(1.0, frameLen));
             ChoirFrame& c0 = g.carry;
@@ -712,6 +713,9 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     effortNow = clampf(c.effort + sty->effort + (su.vel * 127 - 100) * 0.5f, 0, 100);
 }
 
+float Choir::slopeAt(const Singer& s, float sec) const {
+    return s.slopeFrom * float(s88m::exp(-sec / 0.12f)) + driftT * s.slope * SLOPE_S * s88m::tanh(sec / SLOPE_S);
+}
 ChoirFrame Choir::eval(const Singer& s, int idx, double t, float shiftNow) const {
     ChoirFrame F;
     const Seg& g = segs[idx];
@@ -1132,7 +1136,7 @@ void Choir::period(Singer& s) {
     const float depth = robot ? 0.f : c.vibDepth * vibD * sty->vibK * (s.engine == SE_SUNG ? 1 - SUNG_VIB_BREATH * s.sungBr : 1.f) * (0.5f + c.shape / 100) * std::max(0.f, (1 + 0.3f * s.vibDw) * cyc) * s.vEnv;
     const float regK = 0.35f + 1.625f * clampf(1 - c.vibReg / 100, 0, 0.6f), at = float(ageMs / 1000);
     const float wander = robot ? 0.f : regK * (wanderT * (s.wA[0] * s88m::sin(float(2 * PI) * s.wF[0] * at + s.wP[0]) + s.wA[1] * s88m::sin(float(2 * PI) * s.wF[1] * at + s.wP[1]))
-                                               + driftT * s.slope * SLOPE_S * std::tanh(at / SLOPE_S));
+                                               + slopeAt(s, float(noteMs / 1000)));
     // (a classic singer's straight tone keeps a small uneven wobble at the vibrato's rate: STRAIGHT_ST, in over 150 ms;
     // less as JUST has the singers listening to the chord, its beats gone only as their pitch holds)
     const float resid = classicT && !robot ? STRAIGHT_ST * sty->straightK * (1 - c.just / 100) * std::max(0.f, (1 + 0.5f * s.vibDw) * s.vibCyc) * smoothstep(float(ageMs / 150)) : 0.f;
@@ -1347,7 +1351,9 @@ void Choir::control(int count, const ChoirCtl& ctl) {
     if (released) relAge += float(dt * 1000);
     // the pitch's dynamics: OVERSHOOT sets the damping (1 none .. 0.3 a lot), LEGATO how slowly the pitch moves
     const bool robot = buzz;
-    const double zeta = robot ? 1.0 : std::max(0.74, 1.0 - 0.32 * c.overshoot / 100);
+    // (as voiced to 40, the default; from there the knob goes on down to 0.45, Saitou's measured singers and past them. It
+    // stopped at 0.74 and OVERSHOOT 80 was 6 cents, 0 was 3)
+    const double zeta = robot ? 1.0 : c.overshoot <= 40 ? 1.0 - 0.32 * c.overshoot / 100 : std::max(0.45, 0.872 - 0.422 * (c.overshoot - 40) / 40);
     const double wn = 2 * PI * (robot ? 20.0 : 18.0 * s88m::exp2(-c.legato / 100 * 1.45));
     const double base = 12 * s88m::log2(std::max(1.0, c.hz) / 440);
     const float jk = float(1 - s88m::exp(-dt / 0.2)), sq = robot ? 0.f : 1.f;
@@ -1501,9 +1507,9 @@ void Choir::control(int count, const ChoirCtl& ctl) {
     // JUST: singers tuning to each other listen to each other, and their slow drift goes together (the ensemble's
     // pitch wanders, its intervals don't); the fast flutter stays each one's own
     if (c.just > 0 && n > 1) {
-        float m = 0;
-        for (int i = 0; i < n; ++i) m += sg[i].drift / float(n);
-        for (int i = 0; i < n; ++i) sg[i].drift += (m - sg[i].drift) * c.just / 100;
+        float m = 0, sl = 0;
+        for (int i = 0; i < n; ++i) { m += sg[i].drift / float(n); sl += sg[i].slope / float(n); }
+        for (int i = 0; i < n; ++i) { sg[i].drift += (m - sg[i].drift) * c.just / 100; sg[i].slope += (sl - sg[i].slope) * c.just / 100; }
     }
     const float k = float(frameAt / frameLen);
     for (int i = 0; i < n; ++i) {
@@ -1920,7 +1926,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     const pnet::Vox4Model& v4 = pnet::registry().vox4;
     if (v4.loaded && vox4Count > 0) {
         int pIdx = 0;
-        float pProg = prog, lenMs = 0;
+        float pProg = prog, lenMs_ = 0;
         if (spoken && hold < 0) {
             pIdx = std::clamp(s.vox4Idx, 0, vox4Count - 1);
             pProg = clampf(float(s.vox4T / std::max(18.0, double(vox4Ph[pIdx].durMs))), 0.f, 1.f);
@@ -1933,7 +1939,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
                 tot += segs[k].dur;
             }
             pProg = clampf((bef + float(s.t)) / std::max(1.f, tot), 0.f, 1.f);
-            lenMs = tot;
+            lenMs_ = tot;
         }
         const Vox4Phone& vp = vox4Ph[pIdx];
         const int PD = v4.projDim;
@@ -1952,7 +1958,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         if (v4.version == 5) {
             x[PD + 7] = 0.f; // (no card of this version has heard singing)
             if (vp.isStop) { // the closure, then the burst: how far off it is, and its dying away
-                const float ms = (pProg - vp.burst) * (lenMs > 0 ? lenMs : std::max(18.f, vp.durMs));
+                const float ms = (pProg - vp.burst) * (lenMs_ > 0 ? lenMs_ : std::max(18.f, vp.durMs));
                 x[PD + 8] = clampf(ms / 40.f, -1.f, 1.f);
                 x[PD + 9] = ms >= 0 ? float(s88m::exp(-double(ms) / 12.0)) : 0.f;
             }
@@ -2011,7 +2017,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             dp.noiseAmp = 0.f;
         } else {
             const float velK = 0.72f + 0.28f * vel;
-            const float totalAmp = (vp.isPause ? predAmp * 0.15f : std::pow(std::max(0.f, predAmp), 0.90f)) * velK * (v4.version == 5 && !vp.isPause && !vowelish(sgN.kind) && sgN.kind != 'S' && sgN.kind != 'N' ? v4.cal[0] : 1.f);
+            const float totalAmp = (vp.isPause ? predAmp * 0.15f : s88m::pow(std::max(0.f, predAmp), 0.90f)) * velK * (v4.version == 5 && !vp.isPause && !vowelish(sgN.kind) && sgN.kind != 'S' && sgN.kind != 'N' ? v4.cal[0] : 1.f);
             const float voShare = std::sqrt(std::max(0.f, 1.f - predAp * 0.72f)) * vuvGate;
             const float noiseShare = std::sqrt(std::max(0.01f, std::max(predAp, 1.f - vuvGate)));
             // Normalize harmonic+noise split power so total RMS stays matched to totalAmp (exact v4 Python match)
@@ -2101,7 +2107,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             dp.noiseAmp = 0.f;
         } else {
             // Soft power curve lifts quiet vowel/nasal transitions cleanly (lowers dead silence & spiky crest!)
-            const float envShape = std::pow(std::max(0.f, predAmp), 0.88f);
+            const float envShape = s88m::pow(std::max(0.f, predAmp), 0.88f);
             const float voScale = std::sqrt(std::max(0.f, 1.f - predAp * 0.65f)) * vuvGate;
             dp.amp = clampf(envShape * voScale, 0.f, 1.15f) * (0.68f + 0.32f * vel);
             const float nMix = std::sqrt(std::max(0.015f, std::max(predAp * 0.75f, 1.f - vuvGate)));
@@ -2405,7 +2411,7 @@ void Choir::sungAim(Singer& s, const ChoirFrame& F) {
     s.sung.noiseGains();
 }
 
-float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float ab, float k) {
+float Choir::sungRun(Singer& s, float src, float aspN, float in, float av, float ah, float af, float, float k) {
     const float vw = s.cubeV;
     // SUNG sings all of it (docs/VOICE.md 5.5): the vowel and its breath, the consonants' voice and frication, the H,
     // a stop's burst and aspiration, a whisper, the breath let out after a note. KLATT sounds only for another

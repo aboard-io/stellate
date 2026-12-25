@@ -155,10 +155,8 @@ export function loadProjectContext(rootDir) {
   const svgJs = path.join(rootDir, 'ui/kit/iconsvg.js');
   if (fs.existsSync(svgJs)) {
     const src = fs.readFileSync(svgJs, 'utf8');
-    const im = /icons:\s*(\{[\s\S]*?\}),\s*pointers:/.exec(src);
-    if (im) {
-      try { for (const k of Object.keys(JSON.parse(im[1]))) icons.add(k); } catch { /* ignore */ }
-    }
+    const page = {};
+    try { new Function('window', src)(page); for (const k of Object.keys(page.S88IconSvgs.icons)) icons.add(k); } catch { /* no icons to check against */ }
   }
 
   const ctx = { rootDir, libs, resolvedExports, commands, instrumentParts, allInstrumentParts, effectOps, icons };

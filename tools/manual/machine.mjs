@@ -13,14 +13,14 @@ export function machine() {
     H.M.offline = require('../spl-engine.js'); // (a test in a cell may listen: docs/SPL-TESTS.md)
     const w = globalThis.window, A = w.S88App, C = w.S88C, Doc = w.S88Doc, Spl = w.S88Spl;
     const quiet = async f => { const e = console.error; console.error = () => {}; try { return await f(); } finally { console.error = e; } };
-    /** a script from an empty song: { ok, out, error, line, before, after }; `last` lines are run apart, and what they change is told */
+    /** a script from an empty song: { ok, out, error, line, before, after }; `script`: run as a file is, not as lines at a console (its limits, and a name made twice) */
     const run = (src, o = {}) => quiet(async () => {
       const U = w.S88State.U; w.S88Doc.load(w.S88App.clone(blank)); Object.assign(U, { track: 0, page: 'notes', pad: 0, op: 0 }); U.arrange.at = 0;
       for (const name of ['counterpoint', 'harmony', 'bass', 'drums']) await C.exec('course.forget', { name }, { confirmed: true }); // (a course keeps its drafts from one run to the next)
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
       const before = JSON.stringify(w.S88.song); let r, timer; Doc.begin();
-      const host = { ...A.splHost, ...(o.host || {}) }, sess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
-      const all = async () => { const one = await Spl.run(src, host, sess); return one.ok && Spl.parse(src).tests?.length ? w.S88SplTest.typed(src, host, sess, one) : one; }; // (a test in it is run too)
+      const host = { ...A.splHost, ...(o.host || {}) }, tested = !!Spl.parse(src).tests?.length, sess = o.script && !tested ? undefined : { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
+      const all = async () => { const one = await Spl.run(src, host, sess); return one.ok && tested ? w.S88SplTest.typed(src, host, sess, one) : one; }; // (a test in it is run too, and finds in the session what the script made)
       try { r = await Promise.race([all(), new Promise(f => { timer = setTimeout(() => f({ ok: false, error: 'it did not end in ' + LIMIT / 1000 + ' seconds', line: 0 }), LIMIT); })]); } finally { clearTimeout(timer); Doc.end(); }
       return { ok: r.ok, out: r.out || [], error: r.error || '', line: r.line || 0, before, after: JSON.stringify(w.S88.song) };
     });

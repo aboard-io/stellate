@@ -1,6 +1,7 @@
 // BUILT (Built.h; docs/INSTRUMENT.md 11): the modelled instrument as an operator kind. The descriptions checked and
 // priced, the library, the pools, and the kind's three functions over a pooled voice.
 #define S88_BUILT_LIB_TEXT
+#include "Maths.h"
 #include "Built.h"
 #include "Performer.h"
 #include "Struck.h"
@@ -57,7 +58,7 @@ const kind::Model* physModelOf(int id) {
     return (id >= 0 && id < 19) ? MODELS[id] : nullptr;
 }
 void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
-    const int note = std::clamp(int(std::lround(69.0 + 12.0 * std::log2(std::max(pp.hz, 20.0) / 440.0))), 21, 108);
+    const int note = std::clamp(int(std::lround(69.0 + 12.0 * s88m::log2(std::max(pp.hz, 20.0) / 440.0))), 21, 108);
     op = Op {};
     c = kind::Ctl {};
     c.op = &op;
@@ -394,7 +395,7 @@ static_assert(sizeof(St) <= stateBytes, "BUILT's note state fits a kind's state"
 // the card's seven knobs: each at its middle (64 of 127, 50 of 100) is the control at the value its description gives
 // (the instrument as it was built and tuned), down to the control's low end at 0 and up to its high end at the top
 float around(double x, double mid, double value) {
-    x = clip(x, 0, 1);
+    x = clip(float(x), 0, 1);
     return float(x <= mid ? value * x / mid : value + (1 - value) * (x - mid) / (1 - mid));
 }
 void fields(const Ctl& c, const inst::Instrument& I, float* v) {
@@ -409,16 +410,16 @@ void applyEnv(inst::Voice* v, const Ctl& c) {
         // MSEG active on Neural9 OP_BUILT: keep internal exciter wide open so Synth.cpp's msegStep shapes the voice
         v->setEnvelope(0.002, 0.01, 1.0, 30.0);
     } else {
-        const double sus = c.drum ? 0.0 : clip(double(e.s) / 100.0, 0.0, 1.0);
-        const double att = c.drum ? clip(double(e.a) / 1000.0, 0.001, 5.0) : clip(double(e.a) / 1000.0, 0.001, 20.0);
-        const double dec = c.drum ? clip(double(e.d) / 1000.0, 0.005, 1.2) : clip(double(e.d) / 1000.0, 0.005, 30.0);
-        const double rel = c.drum ? clip(double(e.r) / 1000.0, 0.005, 0.5) : clip(double(e.r) / 1000.0, 0.005, 30.0);
+        const double sus = c.drum ? 0.0 : clip(float(e.s / 100.0), 0.0, 1.0);
+        const double att = c.drum ? clip(float(e.a / 1000.0), 0.001f, 5.0) : clip(float(e.a / 1000.0), 0.001f, 20.0);
+        const double dec = c.drum ? clip(float(e.d / 1000.0), 0.005f, 1.2f) : clip(float(e.d / 1000.0), 0.005f, 30.0);
+        const double rel = c.drum ? clip(float(e.r / 1000.0), 0.005f, 0.5) : clip(float(e.r / 1000.0), 0.005f, 30.0);
         v->setEnvelope(att, dec, sus, rel);
     }
     // Independent Core B Sculpt parameters carried on Op::pw (MATTER B) and Op::fb (DRIVE B)
     v->setCoreB(
-        clip(double(c.op->pw) / 100.0, 0.0, 1.0),
-        clip(double(c.op->fb) / 100.0, 0.0, 1.0));
+        clip(float(c.op->pw / 100.0), 0.0, 1.0),
+        clip(float(c.op->fb / 100.0), 0.0, 1.0));
 }
 inst::Voice* voiceOf(St& S) { return S.slot != nullptr && !S.dead && S.slot->gen == S.gen ? S.slot->v : nullptr; }
 
@@ -432,8 +433,8 @@ void begin(St& S, const Ctl& c, bool fresh) {
     // the voice is played at its key's own pitch, as the tuning pass played it (a jet near the edge of a register
     // answers a hair's difference with another note); what the engine asks besides, a bend or a tuning, is the rate
     S.hz0 = c.hz < 8 ? 8 : c.hz > 8000 ? 8000 : c.hz;
-    const double key = std::round(69 + 12 * std::log2(S.hz0 / 440)), at = 440 * std::pow(2.0, (key - 69) / 12);
-    if (std::fabs(1200 * std::log2(S.hz0 / at)) < 20) S.hz0 = at;
+    const double key = std::round(69 + 12 * s88m::log2(S.hz0 / 440)), at = 440 * s88m::pow(2.0, (key - 69) / 12);
+    if (std::fabs(1200 * s88m::log2(S.hz0 / at)) < 20) S.hz0 = at;
     S.ratio = c.hz / S.hz0; S.ph = 0; S.o0 = S.o1 = 0;
     applyEnv(v, c);
     // More jet pressure alone can reduce output near the register break.

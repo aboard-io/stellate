@@ -139,7 +139,7 @@ Tells what the page is looking at.
 
 Needs: the page, open.
 
-> **Note:** It says it. A program that runs the command gets a map: `view` is `map` or `song`, `at` the id of the thing in front, `name` its name, `open` whether it has the window, and `zoom` how near it is.
+> **Note:** It says it. A program that runs the command gets a map. Its `view` is `map` or `song`. Its `at` is the id of the thing in front, and `name` its name. Its `open` says whether it has the window, and `zoom` how near it is.
 
 This command has no example here. It needs the page, which it moves.
 
@@ -181,7 +181,7 @@ Table: Arguments of library.find
 | `shelf` | string | No |  |  | Look on one shelf only: `sounds`, `effects`, `parts`, `songs`, `genres`, `racks`, `studios`, `pictures`, `learn`, `scripts` or `commands`. |
 | `max` | whole number | No |  |  | How many to give, 20 when it is left out. |
 
-> **Note:** It says how many there are and names the first five, each with its id. A program that runs the command gets a map: `n`, and `items`, each with its `id`, `name`, `shelf`, `family`, `about` and `address`, and `hear`, `use` and `open` for what can be done with it. Without the page it finds sounds, effects and parts only.
+> **Note:** It says how many there are and names the first five, each with its id. A program that runs the command gets a map: `n` and `items`. An item has its `id`, `name`, `shelf`, `family`, `about` and `address`. It has `hear`, `use` and `open` for what can be done with it. Without the page it finds sounds, effects and parts only.
 
 ```spl alone
 library.find text="marimba"

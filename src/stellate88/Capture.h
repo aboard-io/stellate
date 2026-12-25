@@ -36,7 +36,7 @@ struct Capture {
     }
     void prepare(const Patch& p, int type, int wave, int key, float sr) {
         const CaptureShape& s = captureShape(type, wave);
-        const float t = std::clamp((key-s.lo)/(s.hi-s.lo), 0.f, 1.f);
+        const float t = std::clamp((float(key)-s.lo)/(s.hi-s.lo), 0.f, 1.f);
         const float px[2] = { s.ax0+t*(s.ax1-s.ax0), s.bx0+t*(s.bx1-s.bx0) };
         const float py[2] = { s.ay0+t*(s.ay1-s.ay0), s.by0+t*(s.by1-s.by0) };
         const float h = .12f + .009f*p.micHeight;
@@ -79,7 +79,7 @@ struct Capture {
                 q.gain+=rate*(e.to[j].gain-q.gain);
                 const int n=int(q.delay);
                 const float a=history[j][(at-n)&(captureLine-1)], b=history[j][(at-n-1)&(captureLine-1)];
-                sum+=q.gain*(a+(b-a)*(q.delay-n));
+                sum+=q.gain*(a+(b-a)*(q.delay-float(n)));
             }
             e.air+=rate*(e.target-e.air);
             e.low+=e.air*(sum-e.low);

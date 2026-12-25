@@ -123,7 +123,7 @@ async function example() {
     const response = await fetch('songs/river.json');
     if (!response.ok) throw Error();
     const song = await response.json();
-    g.openSong(song);
+    if (!g.openSong(song)) return;
     const voice = song.tracks.findIndex(t=>t.mode===4 && t.clips?.length);
     g.U.t = Math.max(0,voice); g.U.tab = 'sound'; g.paint();
     save();

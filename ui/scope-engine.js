@@ -4,6 +4,7 @@
 // and crisp theme-aware HiDPI rendering for both the Final Mix mini-bay and expanded modal.
 (function () {
 'use strict';
+const msg = (globalThis.S88L10n || require('./lib/l10n/index.js')).t;
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const LOG_MIN_HZ = 20;
@@ -437,7 +438,7 @@ function drawWaveform(g, rect, data, info, pal, compact) {
     g.font = '600 9px ui-monospace, SFMono-Regular, Menlo, monospace';
     g.fillStyle = pal.muted;
     g.textBaseline = 'middle';
-    g.fillText('0dB', x + 4, midY - ampY + 6);
+    g.fillText(msg('scope-full-level'), x + 4, midY - ampY + 6);
     g.fillText('-6', x + 4, midY - ampY * 0.5);
     g.fillText('-6', x + 4, midY + ampY * 0.5);
   }
@@ -690,9 +691,9 @@ function drawGoniometer(g, rect, data, info, pal, compact) {
   g.fillStyle = pal.muted;
   g.textBaseline = 'middle';
   g.textAlign = 'center';
-  g.fillText('L', cx - rad * 0.84, cy - rad * 0.78);
-  g.fillText('R', cx + rad * 0.84, cy - rad * 0.78);
-  if (!compact) g.fillText('M', cx, Math.max(y + 5, cy - rad - 6));
+  g.fillText(msg('scope-left'), cx - rad * 0.84, cy - rad * 0.78);
+  g.fillText(msg('scope-right'), cx + rad * 0.84, cy - rad * 0.78);
+  if (!compact) g.fillText(msg('scope-middle'), cx, Math.max(y + 5, cy - rad - 6));
 
   // 45° rotated M/S Lissajous trace
   const l = data && (data.l || data.mono);
@@ -740,7 +741,7 @@ function drawGoniometer(g, rect, data, info, pal, compact) {
     g.textAlign = 'left';
     g.fillText('-1', barX, barY + barH + 1);
     g.textAlign = 'center';
-    g.fillText((cVal >= 0 ? '+' : '') + cVal.toFixed(2) + ' · W ' + Math.round(info.widthPct) + '%', midX, barY + barH + 1);
+    g.fillText(msg('scope-correlation',{value:window.S88Units.number(cVal,{places:2,sign:true}),width:window.S88Units.percent(info.widthPct)}), midX, barY + barH + 1);
     g.textAlign = 'right';
     g.fillText('+1', barX + barW, barY + barH + 1);
   }

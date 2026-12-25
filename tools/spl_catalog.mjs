@@ -5,6 +5,7 @@ import { join, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clipPanel } from './clip_panel.mjs';
 import { iconNames } from './make_icon_svgs.mjs';
+import { createRequire } from 'node:module';
 import { createContext, runInContext } from 'node:vm';
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
@@ -439,7 +440,7 @@ if (picks.length !== 12) errors.push('ui/spl/first.txt: choose twelve starting p
 // These slots have no native fallback. Moving them would change saved cues.
 for (let i=0;i<372;i++) if (!wipeCode[i]) errors.push('Missing wipe '+i);
 // The guided tutorials, each read as the page reads it
-{ const filename=join(ui,'tutorials/card.js'); runInContext(read(filename),ctx,{filename}); }
+{ const filename=join(ui,'tutorials/card.js'); ctx.window.S88L10n=createRequire(import.meta.url)('../ui/lib/l10n/index.js'); runInContext(read(filename),ctx,{filename}); }
 for (const file of readdirSync(tutorialsDir).filter(f=>f.endsWith('.spl')).sort()) {
   const id=file.slice(0,-4), fail=message=>errors.push('ui/tutorials/'+file+': '+message);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) { fail('Use lowercase letters, digits and hyphens'); continue; }

@@ -215,7 +215,8 @@ int main() {
         const auto& D = dests();
         int from = 0;
         for (const auto& d : D) from += d.field == F_OP_FROM;
-        check(from == 12 && D.back().id == "OP D FROM C", "twelve matrix destinations, appended");
+        const int last = destIndex("OP D FROM C"); // (what came later, a rack's and the rest, is after them: numbers in old songs hold)
+        check(from == 12 && last >= 12 && D[size_t(last - 11)].field == F_OP_FROM && destIndex("RACK 1") == last + 1, "twelve matrix destinations in a row, and later ones after them");
     }
     // ---------------------------------------------------------------- the mangles: a chord made of one key
     {
