@@ -105,6 +105,7 @@ assert(!Alike.nearest(Alike.of('patches:poly-synth'), { not: 'patches:poly-synth
 const { numbers, ranks } = judge(Alike);
 // (4 times by chance while General MIDI was recordings, near its recorded twins; 3.9 now that it is models and a network)
 assert(numbers['note family'] > 3.5 * numbers['note chance'] && numbers['hit family'] > 7 * numbers['hit chance'], JSON.stringify(numbers));
-assert(part(ranks, 10) > 0.7, 'the same instrument in another library');
+// (0.7 while General MIDI's were the same recordings as their namesakes)
+assert(part(ranks, 10) > 0.55, 'the same instrument in another library');
 console.log('alike: ' + Alike.ids().length + ' sounds; of ten found, of the same family: ' + Math.round(numbers['note family'] * 100) + '% (chance ' + Math.round(numbers['note chance'] * 100) + '%), drums ' + Math.round(numbers['hit family'] * 100) + '% (' + Math.round(numbers['hit chance'] * 100) + '%)');
 process.exit(0);

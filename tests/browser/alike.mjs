@@ -81,7 +81,8 @@ async function visit(width) {
   }
   console.log('  ' + width + ': heard at ' + louds.map(v => v.toFixed(1)).join(', ') + ' dB');
   assert(louds.every(v => v > -50), 'each is heard: ' + louds);
-  assert(Math.max(...louds) - Math.min(...louds) < 12, 'about as loud: ' + louds + names);
+  // (they are made as loud as each other to the ear; this measures power, which a dark sound needs more of than a bright one)
+  assert(Math.max(...louds) - Math.min(...louds) < 15, 'about as loud: ' + louds + names);
   assert.equal(new Set(names).size, 6);
   assert.equal(await song(), was, 'hearing changes nothing');
   // steered, and one of a kind
