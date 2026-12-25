@@ -1,31 +1,80 @@
-# DANCE-POP
+# DANCE-POP: a pop song with a club’s drums under it. Short verse, a lift, a chorus a child can sing, a bass
+# like a bouncing ball, bright synthesizer brass, and the last chorus a step higher.
 let genre = {
-  name: "DANCE-POP", from: "DISCO", group: "CLUB POP", year: 1983, tempo: 116,
+  name: "DANCE-POP", from: "DISCO", group: "CLUB POP", year: 1983, tempo: [112, 122],
   feel: {swing: 52},
-  scale: "major", tune_scale: "major",
+  key: ["C", "F", "G"], scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[1, 6, 4, 5], [1, 5, 6, 4]], chorus: [[1, 6, 4, 5], [4, 1, 6, 5]],
+    voicing: "triads", verse: [[1, 1, 4, 5], [6, 4, 1, 5], [1, 5, 4, 4]],
+    chorus: [[1, 5, 6, 4], [4, 5, 3, 6], [4, 5, 1, 1]], bridge: [6, 6, 4, 5], held: false,
+  },
+  form: {
+    sections: [{role: "intro", name: "Hook", bars: 4}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Middle", bars: 8}, {role: "break", name: "Drums", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus again", bars: 8}, {role: "outro", name: "Hook", bars: 4}],
+    key_change: 1,
   },
   dials: {
-    thirds: 15, layers: 25, dropouts: 15, octaves: 20, strum: none, pushes: none, fills: 20,
-    swells: none,
+    thirds: 25, octaves: 20, strum: none, pushes: none, fills: 35, claps: 25, swells: none,
+    contrast: 35, bright: 62,
   },
   drums: {
-    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    clap: [{at: 12, chance: 40}],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     open_hat: [],
-    tom: [],
-    then: [{clap: [4, 12, 15]}],
-    kit: "Club kit", level: 1, dark: 1, reverb: 9,
+    tom: [{at: 15, chance: 20}],
+    kit: "Electronic kit, sampled", dark: 1, reverb: 20,
   },
-  bass: {sound: "Finger bass, model", player: "UPRIGHT", level: 1},
+  beat: {style: "machine"},
+  bass: {sound: "Digital bass, 4-op", player: "SYNTH BASS", effect: none},
   chords: {
-    sound: "String machine", player: "PAD", level: 0, pan: -7, echo: 8, reverb: 37, grows: none,
+    sound: {"Poly synth": 3, "Bell piano, FM": 2}, player: "SYNTH", level: 2, pan: -12,
+    chorus: 30, reverb: 22,
   },
-  lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: 0, pan: 21, echo: 23, reverb: 32,
-    grows: {type: "DIODE CLIP", low: 4, high: 16},
-  },
+  lead: {phrases: "vary", sings: "POP", level: 2, pan: 0, echo: 18, reverb: 28},
   bassline: {style: "pop bass"},
-  comping: {style: "big chords"},
+  comping: {style: "synth pop"},
   melody: {style: "dance pop"},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: -11,
+  },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "funk", player: "GUITAR", level: -2,
+  },
+  counter: {sound: "Poly brass", plays: "answers", player: "SYNTH BRASS", level: -8},
+  voice: {sound: "Alto trio, sung", plays: "thirds", player: "BACKING", level: -7},
+}
+
+let reading = {
+  defines: [
+    "A pop song first, short and with a chorus",
+    "Club drums under it",
+    "Hooks in every part",
+    "Made by producers, around a singer",
+  ],
+  tempo: [108, 132],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {kick: [0, 4, 8, 12], snare: [4, 12]},
+  chords: "many",
+  has: ["singer", "synth", "brass", "snare", "guitar", "bass"],
+  lacks: ["acid"],
+  rhythm: "Even kicks and a big snare on two and four, with a sequenced bass that bounces in eighths and sixteenths.",
+  melody: "Clear, narrow and memorable; the chorus goes up and stays there.",
+  harmony: "Major-key pop: one, five, six and four in some order.",
+  instruments: "Drum machine, synthesizers for bass, brass and bells, rhythm guitar, singer and backing singers.",
+  form: "Verse, chorus, middle, a few bars of drums, and a last chorus moved up a key.",
+  production: "Bright and full, voice on top, gated reverb on the snare.",
+  who: "Madonna, Kylie Minogue, Whitney Houston, Pet Shop Boys; the producers Jellybean Benitez and Stock Aitken Waterman",
+  where: "New York and London",
+  when: "From about 1982",
+  from: ["disco", "post-disco", "synth-pop", "hi-NRG"],
+  led_to: ["teen pop", "electropop", "Eurodance"],
+  hear: [
+    "Holiday, Madonna, 1983",
+    "Into the Groove, Madonna, 1985",
+    "Never Too Late, Kylie Minogue, 1989",
+  ],
+  articles: ["Dance-pop"],
+  sure: "well",
+  own: ["Jellybean Benitez and the records to hear"],
 }

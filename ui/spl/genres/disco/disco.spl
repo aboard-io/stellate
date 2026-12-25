@@ -1,49 +1,90 @@
-# DISCO: a played four on the floor, open hats between, octaves in the bass, scratch guitar in sixteenths and a
-# string line over it.
+# DISCO: a played four on the floor with the hats open in between, a bass in octaves, a scratch guitar in
+# sixteenths, strings that swoop and a singer with a choir. In the middle all of them leave but the drums and
+# the congas, and come back one at a time.
 let genre = {
-  name: "DISCO", group: "DISCO", year: 1977, place: "New York", tempo: [112, 126],
+  name: "DISCO", group: "DISCO", year: 1977, place: "New York", tempo: [114, 124],
   feel: {swing: 51},
-  key: "D", scale: "dorian", tune_scale: "dorian",
+  key: ["D", "C", "E"], scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "sevenths", verse: [[1, 4, 1, 4], [2, 5, 1, 1], [1, 7, 6, 5]],
-    chorus: [[1, 4, 7, 3], [1, 7, 4, 5]], bridge: [2, 5, 1, 1], held: true,
+    voicing: "sevenths", verse: [[1, 4, 1, 4], [2, 5, 1, 1], [1, 7, 4, 7]],
+    chorus: [[4, 7, 1, 1], [1, 7, 4, 5], [4, 5, 1, 1]], bridge: [4, 5, 1, 1], held: true,
   },
-  form: {plan: "dance", bars: 16},
+  form: {
+    sections: [{role: "intro", name: "Strings in", bars: 8}, {role: "verse", name: "Verse", bars: 16}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 16}, {role: "verse", name: "Drums, congas", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Bass back", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "Guitar, strings", bars: 8, with: ["drums", "percussion", "bass", "chords", "counter"]}, {role: "chorus", name: "Chorus", bars: 16}, {role: "outro", name: "Fade", bars: 8}],
+  },
   dials: {
-    layers: 15, octaves: 45, strum: 20, pushes: 20, fills: 25, claps: 25, swells: 15,
+    thirds: 15, octaves: 40, strum: 20, pushes: 15, fills: 25, claps: 20, swells: 20,
   },
   drums: {
     kick: [0, 4, 8, 12],
-    clap: [4, 12],
-    hat: [0, {at: 1, chance: 80}, 2, {at: 3, chance: 80}, 4, {at: 5, chance: 80}, 6, {at: 7, chance: 80}, 8, {at: 9, chance: 80}, 10, {at: 11, chance: 80}, 12, {at: 13, chance: 80}, 14, {at: 15, chance: 80}],
+    snare: [4, 12],
+    hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15],
     open_hat: [2, 6, 10, 14],
     tom: [{at: 14, chance: 12}, {at: 15, chance: 12}],
-    then: [{tom: [13, 14, 15], open_hat: [2, 6, 10, 14, 15]}],
-    reverb: 15, effect: {type: "warm", amount: 35, mix: 80},
+    then: [{}, {}, {tom: [13, 14, 15]}],
+    kit: "Room kit, model", reverb: 12, effect: {type: "warm", amount: 35, mix: 80},
   },
-  beat: {style: "machine"},
+  beat: {style: "dance", ghosts: 0, hands: 20},
   bass: {
-    sound: {"Finger bass, model": 5, "Slap bass, sampled": 2}, player: "FINGER BASS",
-    effect: {type: "warm", amount: 45, mix: 90},
+    player: "BASS GUITAR", level: 1, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: {"String section, sampled": 4, "Electric guitar, model": 3, "Tine piano, model": 2},
-    player: "STRINGS", level: -1, pan: -10, chorus: 30, reverb: 40,
-    effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "BBD", low: 6, high: 20},
+    sound: "Electric guitar, model", player: "GUITAR", level: 3, pan: -20, reverb: 12,
   },
   lead: {
-    sound: {"Brass section, model": 3, "Lead singer, sung": 4, "String section, sampled": 2},
-    player: "BRASS", phrases: "hold", in_thirds: true, sings: "DIVA", level: 1, pan: 8,
-    echo: 20, reverb: 30, effect: {type: "warm", amount: 50, mix: 80},
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "DIVA", level: 1,
+    pan: 2, echo: 20, reverb: 35,
   },
   bassline: {style: "disco"},
   comping: {style: "disco"},
-  melody: {
-    style: "strings", by: {song: 3, sequence: 1}, rests: 25, chorus: {new: 3, higher: 2},
+  melody: {style: "soul", notes: [4, 8], held: 60, chorus: {new: 3, higher: 2}},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -6,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -8},
-  counter: {sound: "String section, sampled", plays: "answers", level: -16},
-  voice: {sound: "Alto trio, sung", plays: "answers", level: -5},
+  rhythm: {
+    sound: "Brass section, model", plays: "horn stabs", player: "HORNS", level: -3,
+  },
+  texture: {sound: "Tine piano, model", plays: "soul", player: "TINES", level: -11},
+  counter: {
+    sound: "String section, sampled", plays: "counter", player: "STRINGS", level: -2,
+  },
+  voice: {sound: "Alto trio, sung", plays: "answers", player: "CHOIR", level: -6},
   style: {sound: "dance-pop", mix: "DISCO", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "A kick on every beat and an open hat between",
+    "A bass that jumps in octaves",
+    "Scratched guitar, strings and horns, a full band",
+    "A soaring voice with a choir behind it",
+    "A stretch of drums and percussion, then the build back up",
+  ],
+  tempo: [110, 130],
+  meter: ["4/4"],
+  scale: ["dorian", "minor", "penta minor"],
+  steps: {kick: [0, 4, 8, 12], open_hat: [2, 6, 10, 14]},
+  chords: "few",
+  has: ["room kick", "finger bass", "guitar", "string section", "singer", "brass", "conga"],
+  lacks: ["synth"],
+  rhythm: "Four even kicks played by a drummer, snare on two and four, sixteenths on the hat that open on the off-beat. Bass and guitar supply the syncopation.",
+  melody: "A big voice, long notes, answered by strings and choir.",
+  harmony: "Minor sevenths that move by fourths; it seldom rests for long.",
+  instruments: "Drums, bass, one or two guitars, electric piano, congas, strings, horns, singers.",
+  form: "A song, opened up in the middle for the dancers: down to the drums, then one instrument after another.",
+  production: "Dozens of tracks, smooth and full, with a dry drum sound and strings in a hall. Mixed long, for the 12-inch single.",
+  who: "Donna Summer, Chic, Gloria Gaynor, the Trammps, MFSB, Sylvester; Earl Young on drums; Tom Moulton at the desk",
+  where: "New York and Philadelphia; clubs of Black, Latino and gay dancers",
+  when: "About 1973 to 1980",
+  from: ["Philadelphia soul", "funk", "salsa", "soul"],
+  led_to: ["house", "hi-NRG", "boogie", "Italo disco", "dance-pop"],
+  hear: [
+    "Never Can Say Goodbye, Gloria Gaynor, 1974",
+    "Good Times, Chic, 1979",
+    "Bad Luck, Harold Melvin and the Blue Notes, 1975",
+  ],
+  articles: ["Disco"],
+  sure: "well",
+  own: ["The chord movement by fourths"],
+  cannot: ["Guitar and strings do not have the forty players of a record: one section stands for them"],
 }
