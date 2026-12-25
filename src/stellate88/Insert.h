@@ -141,6 +141,7 @@ public:
     void postAct(int what, int a, int b) { if (type == INS_POST && libs[INS_POST - INS_HALL16]) libs[INS_POST - INS_HALL16]->act(what, a, b); }
     const post::Report* postReport() const { return type == INS_POST && libs[INS_POST - INS_HALL16] ? libs[INS_POST - INS_HALL16]->report() : nullptr; }
     const mc::Machine* machine() const { return mcm.get(); }
+    bool resting() const { return uRested.load(std::memory_order_relaxed) > 0; } // (USER: its program asleep, 49.13)
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
     const tabletop::Unit* tabletopUnit() const { return tabletopU.load(std::memory_order_acquire); }
     bool hosting() const { return hosted.load(std::memory_order_acquire); }
@@ -207,6 +208,7 @@ private:
     // USER (1r): the knobs as the last block left them; a change glides there a chunk (mc::CHUNK) at a time
     float uLast[16] = {};
     bool uHave = false;
+    std::atomic<int> uRested { 0 }; // samples asleep, to PDC_CAP
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;
     std::unique_ptr<intone::Fix> fix;
@@ -282,7 +284,7 @@ public:
                  float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre = 0,
                  const float* drive = nullptr, bool source = true);
     float peak = 0;
-    void reset() { gl = gr = gm = -1; wHp = 0; for (auto& g : gs) g = -1; }
+    void reset() { settled = false; gl = gr = gm = -1; wHp = 0; for (auto& g : gs) g = -1; }
     // WIDTH (section 3.1), before the level and pan: the side (L-R)/2 times width/100 up to 100; past it, the side above
     // 150 Hz is raised (to twice at 200), so the lows stay where they were and the mono sum (L+R) never changes
     void width(float* L, float* R, float width, int n, double sr);
@@ -294,7 +296,8 @@ public:
 private:
     float wNow = 1, wHp = 0;
     float gl = -1, gr = -1, gm = -1, gs[numFx] = { -1, -1, -1, -1, -1, -1, -1, -1 };
-    float tl0 = 0, tr0 = 0, ts0[numFx] = {}; // the last block's targets: this block's glide from them
+    float tl0 = 0, tr0 = 0, ts0[numFx] = {}, mt0 = -1; // the last block's targets: this block's glide from them
+    bool settled = false; // every glide stood still through the last block: with silence in, there is nothing to do
 };
 
 } // namespace s88

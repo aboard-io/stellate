@@ -2,6 +2,7 @@
 // WasmApi.cpp both come here; they add only what is theirs (files, dialogs, decoding audio files).
 #include "Mangles.h"
 #include "Micro.h"
+#include "MicroRest.h"
 #include "Kinds.h"
 #include "Built.h"
 #include "Studio.h"
@@ -761,6 +762,23 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         return r;
     }
+    if (cmd == "microRest") { // (49.13: the tests) may this program rest: { can, why, key, runs, still, pos, kept (instructions that go on) }
+        const mc::Prog p = mc::fromJson(a[0]);
+        const mc::Rest q = mc::restOf(p);
+        int kept = 0;
+        for (const mc::Ins& in : q.code) kept += in.op != mc::NOP;
+        Json r = Json::object();
+        r.set("ok", Json(p.ok)); r.set("can", Json(q.can)); r.set("why", Json(mc::whyWords(q.why))); r.set("key", Json(q.key)); r.set("settles", Json(q.settles)); r.set("free", Json(double(q.free.size())));
+        r.set("runs", Json(q.runs)); r.set("still", Json(q.still)); r.set("pos", Json(q.pos)); r.set("kept", Json(double(kept))); r.set("of", Json(double(p.code.size())));
+        return r;
+    }
+    if (cmd == "restingNow") { // (the tests) the inserts of a track whose program is asleep: [slot...]
+        const int t = std::clamp(I(0, 0), 0, numTracks - 1);
+        Json r = Json::array();
+        for (int k = 0; k < maxInserts; ++k) if (eng->insertResting(t, k)) r.push(Json(double(k)));
+        return r;
+    }
+    if (cmd == "restOn") { mc::Machine::restOn = I(0, 1) != 0; return Json(true); } // (the tests: nothing rests, to compare)
     if (cmd == "microVerify") { // (49.6: the tests) a program as the engine verifies it: { ok, cost, error, latency, late }
         const mc::Prog p = mc::fromJson(a[0]);
         Json r = Json::object();

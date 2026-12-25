@@ -57,11 +57,21 @@ std::unique_ptr<Native> makeNative(const std::string& name, double sr);
 // a program loaded and running: its registers and memory, made in load() (never in run())
 class Machine {
 public:
+    Machine();
+    ~Machine();
     bool load(const Prog& p, double sr); // a verified program; false (and silent) otherwise
     void prepare(double sr);             // the lines remade at a new rate, the state reset
     void reset();
     // one block: in and out may be the same buffers. p: the slot's sixteen knobs (0..100). pos16, inc16: the song's clock.
     void run(const float* inL, const float* inR, float* outL, float* outR, int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16);
+    // the same, and it may rest (MicroRest.h): silence in, and nothing left in it that sounds, only what goes on by itself is
+    // run, and nothing at all once that stands still. True if it did: what comes out is silence. letRest: after load, off
+    // the audio thread, works out whether it may (never a voice's machine)
+    bool process(const float* inL, const float* inR, float* outL, float* outR, int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16);
+    void letRest();
+    bool canRest() const;
+    bool resting() const;
+    static bool restOn; // (tests: off, to compare)
     // (four knobs, as before version 4: P5..P16 at 50, as a slot's start)
     void run4(const float* inL, const float* inR, float* outL, float* outR, int n, const float* p, double bpm, double pos16, double inc16) {
         float q[NKNOB];
@@ -133,6 +143,18 @@ public:
     static size_t decSize();
 
 private:
+    struct Nap;
+    std::unique_ptr<Nap> nap;
+    void decodeRest();
+    void swapLists();
+    bool memoryQuiet() const;
+    void fallAsleep();
+    void linesHeard();
+    void noteStand();
+    bool stands() const;
+    bool tell(const float (&p)[NKNOB], double bpm, double pos16, double inc16);
+    void restFor(int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16);
+
     static constexpr uint16_t NO_CACHE = 0xFFFFu;
     static constexpr size_t CACHE_STRIDE = 7;
     static constexpr uint8_t FLAG_DISJOINT = 1u << 0; // d does not alias a, b, or x[0]
