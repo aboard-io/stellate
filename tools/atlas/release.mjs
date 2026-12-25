@@ -12,14 +12,19 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const TAKE = [
   'LICENSE', 'ui/lib/atlas/', 'ui/lib/surface/camera.js', 'ui/vendor/tlo/',
   'ui/atlas.html', 'ui/atlas-page.', 'ui/atlas-time.', 'tools/atlas/',
-  'tests/atlas', 'tests/browser/atlas-',
-  'docs/ZUI.md', 'docs/ZUI-COMPONENTS.md', 'docs/ZUI-DESIGN.md', 'docs/ZUI-KINDS.md',
+  'tests/atlas', 'tests/browser/atlas-', 'tests/fixtures/atlas/', 'tests/fixtures/kinds/',
+  'docs/ZUI.md', 'docs/ZUI-DESIGN.md', 'docs/ZUI-KINDS.md',
   'docs/ZUI-LINKS.md', 'docs/ZUI-LIVE.md', 'docs/ZUI-MATH.md', 'docs/ZUI-SPACES.md'
 ];
-// (what reads this repository's own files, or tests them)
+// (what reads this repository's own files, adapts to Stellate, or tests it)
 const LEAVE = [
-  'ui/lib/atlas/kinds/stellate/', 'tests/atlas-kinds-stellate.test.mjs',
+  'ui/lib/atlas/kinds/stellate/', 'tests/fixtures/kinds/stellate/',
+  'tests/atlas-kinds-stellate.test.mjs', 'tests/atlas-on-stellate',
   'ui/lib/atlas/source-song.js', 'tests/atlas-song.test.mjs',
+  'tools/atlas/adapters/',
+  // (these look for places in Stellate)
+  'tests/browser/atlas-address.mjs', 'tests/browser/atlas-open.mjs',
+  'tests/browser/atlas-page.mjs', 'tests/browser/atlas-ways.mjs',
   'tools/atlas/release.mjs', 'tools/atlas/release/'
 ];
 
@@ -31,8 +36,29 @@ if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(LIST)) {
   throw Error(out + ' has files that this did not make');
 }
 
-const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8 })
-  .split('\0').filter(Boolean);
+function listRepoFiles() {
+  try {
+    const raw = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {
+      cwd: ROOT, encoding: 'utf8', maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore']
+    });
+    return [...new Set(raw.split('\0').filter(Boolean))].filter(f => fs.existsSync(path.join(ROOT, f)));
+  } catch {
+    const out = [];
+    const skip = new Set(['.git', 'node_modules', '.atlas', 'dist', '__pycache__']);
+    const walk = dir => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (skip.has(e.name) || (dir === ROOT && e.name.startsWith('build')) || e.name === '.DS_Store') continue;
+        const abs = path.join(dir, e.name);
+        if (e.isDirectory()) walk(abs);
+        else if (e.isFile()) out.push(path.relative(ROOT, abs).split(path.sep).join('/'));
+      }
+    };
+    walk(ROOT);
+    return out.sort();
+  }
+}
+
+const tracked = listRepoFiles();
 const files = tracked.filter(f => TAKE.some(t => f.startsWith(t)) && !LEAVE.some(t => f.startsWith(t)));
 const made = new Map(files.map(f => [f, fs.readFileSync(path.join(ROOT, f))]));
 for (const [f, from] of [['README.md', 'readme.txt'], ['.gitignore', 'gitignore.txt']]) {

@@ -1,6 +1,6 @@
-// Tiny, fast CLI and tool-hook reporter for the STELLATE 88 live atlas (docs/ZUI.md §9).
+// Tiny, fast CLI and tool-hook reporter for the live atlas (docs/ZUI.md §9).
 // Usage:
-//   node tools/atlas/say.mjs edit ui/surface.js --who worker-1 --what "the pinch" --lines 40-90
+//   node tools/atlas/say.mjs edit src/app.js --who worker-1 --what "the pinch" --lines 40-90
 //   node tools/atlas/say.mjs --print-hook
 //   <hook-json> | node tools/atlas/say.mjs --hook
 // Uses raw node:net instead of node:http to save ~20 ms of startup latency so it always stays

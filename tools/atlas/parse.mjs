@@ -3,6 +3,7 @@
 // cut line by line instead (scanSymbols, in index.mjs). MIT
 import { API } from 'typescript/sync';
 import * as ast from 'typescript/ast';
+import { parseExtraNode } from './adapters.mjs';
 
 const CODE = new Set(['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx']);
 const K = ast.SyntaxKind;
@@ -137,28 +138,17 @@ export function parts(text, ext) {
         break;
       }
       case K.ObjectLiteralExpression: {
-        // (`{ id: 'song.play', run: … }`: a list of commands)
-        const id = node.properties[0];
-        const said = id?.kind === K.PropertyAssignment && nameOf(id.name) === 'id' && id.initializer;
-        if (said && said.kind === K.StringLiteral && /^[a-z]\w*(\.[\w-]+)+$/i.test(nameOf(said))) {
-          into.push(part(nameOf(said), 'command', node));
-          return;
-        }
+        if (parseExtraNode(node, { K, nameOf, part, within, into })) return;
         break;
       }
       case K.CallExpression: {
         // (a call that begins with a name, and has a function or an object, is called by that name:
-        // `C.def('song.play', …)` declares a command, `test('it loops', …)` is a test)
+        // e.g. `test('it loops', …)` is a test; adapters may recognize domain-specific calls)
+        if (parseExtraNode(node, { K, nameOf, part, within, into })) return;
         const [first, ...others] = node.arguments || [];
         const named = first && (first.kind === K.StringLiteral || first.kind === K.NoSubstitutionTemplateLiteral);
         if (!named || !others.length) break;
         const what = nameOf(node.expression).split('.').pop() || '';
-        if (what === 'def' || what === 'labCommands') {
-          const command = part(nameOf(first) + (what === 'def' ? '' : '.*'), 'command', node);
-          into.push(command);
-          for (const o of others) within(o, command.parts, false);
-          return;
-        }
         const last = bare(others[others.length - 1]);
         if (isFunction(last) || last.kind === K.ObjectLiteralExpression) {
           return take(nameOf(first), /^(test|it|describe)$/.test(what) ? 'test' : 'call', node, last);

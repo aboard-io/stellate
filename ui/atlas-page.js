@@ -13,7 +13,7 @@ const READ = 'M3 18L8 6l5 12M5 14h6M15 18l3-7 3 7M16 16h4';
 const MORE = 'M5 12h.01M12 12h.01M19 12h.01';
 const TURN = 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4';
 /** the sign of each kind of thing, the same wherever it is: a window, a wave, a wrench, a tick, a page */
-const SIGNS = /** @type {Record<string, string>} */ ({ ui: 'M4 5h16v14H4zM4 9.500h16', engine: 'M3 12h3l3-7 5 14 3-7h4', tools: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', tests: 'M5 12.500l4.500 4.500L19 7', docs: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6' }), signs = new Map();
+const SIGNS = /** @type {Record<string, string>} */ ({ ui: 'M4 5h16v14H4zM4 9.500h16', code: 'M4 5h16v14H4zM4 9.500h16', engine: 'M3 12h3l3-7 5 14 3-7h4', vendor: 'M3 12h3l3-7 5 14 3-7h4', tools: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', data: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', tests: 'M5 12.500l4.500 4.500L19 7', docs: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6' }), signs = new Map();
 const icon = (/** @type {string} */ like, /** @type {string} */ ink) => { if (!SIGNS[like]) return ''; const k = like + ink; let u = signs.get(k); if (!u) signs.set(k, u = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${SIGNS[like]}"/></svg>`)); return u; };
 const FROM = new URLSearchParams(location.search).get('from') || 'atlas/', KEY = invitation(), source = W.S88AtlasSourceHttp.create({ base: FROM, token: KEY });
 /** The key of an invitation (`atlas.html?key=...`). It is taken out of the address at once and kept for this tab, so that
@@ -29,13 +29,14 @@ function invitation() {
   return given;
 }
 /** what the space says of itself: its name, what its sizes count, whose it is, how it can be coloured and turned
- * @type {{ title?: string, unit?: string, credit?: string, layers?: string[], turns?: boolean }} */
+ * @type {{ title?: string, unit?: string, credit?: string, layers?: string[], turns?: boolean, langs?: Record<string, string> }} */
 let about = {};
 /** the ways this space can be coloured. One that says nothing of it has them all */
 const layers = () => LAYERS.filter(([v]) => !v || !about.layers || about.layers.includes(v));
 fetch(FROM.replace(/\/?$/, '/manifest.json'), KEY ? { headers: { Authorization: 'Bearer ' + KEY } } : undefined).then(r => r.json()).then(q => {
   source.likes = q.likes || [];
   about = q.about || {};
+  if (about.langs) Object.assign(LANG, about.langs);
   if (reads?.mode === 'browser') reads.update();
   if (about.title) document.title = about.title;
   key = keyNow = '';
@@ -179,7 +180,7 @@ reads = W.S88AtlasAccess.mount(map.el, map, {
   bar: true,
   preview: (/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {any} */ map, /** @type {(id: string) => void} */ choose) => n.more & 2 ? viewer(n, box, map, true) : small(n, box, choose)
 });
-const LANG = /** @type {Record<string, string>} */ ({ js: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript', ts: 'TypeScript', css: 'CSS', json: 'JSON', md: 'Markdown', html: 'HTML', py: 'Python', cpp: 'C++', hpp: 'C++', cc: 'C++', h: 'C++', c: 'C', mm: 'Objective-C++', spl: 'SPL', sh: 'Shell', cmake: 'CMake', yml: 'YAML', txt: 'text' });
+const LANG = /** @type {Record<string, string>} */ ({ js: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript', ts: 'TypeScript', css: 'CSS', json: 'JSON', md: 'Markdown', html: 'HTML', py: 'Python', cpp: 'C++', hpp: 'C++', cc: 'C++', h: 'C++', c: 'C', mm: 'Objective-C++', sh: 'Shell', cmake: 'CMake', yml: 'YAML', txt: 'text' });
 /** the file a thing is, or is in */ const fileOf = (/** @type {string} */ id) => /^(?:f:|s:|j:)([^#]+)/.exec(id)?.[1] || '';
 /** the language of what a thing is in, by its file */ const langOf = (/** @type {any} */ n) => LANG[(/^(?:f:|s:|j:)([^#]+)/.exec(n.id)?.[1].split('.').pop() || '').toLowerCase()] || 'a file';
 /** the kinds, as the key to the colors: pressing one lights it everywhere */

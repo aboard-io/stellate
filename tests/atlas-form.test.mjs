@@ -13,11 +13,12 @@ const root = new URL('..', import.meta.url).pathname, dir = fs.mkdtempSync(path.
 const no = (/** @type {string} */ rule, /** @type {string} */ eg) => { const q = bad.get(rule); if (q) ++q.n; else bad.set(rule, { n: 1, eg }); };
 let views = 0, read = 0;
 try {
-  const files = ['ui/docs/index.json', 'products/products.json', 'package.json'];
-  for (const f of files) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.copyFileSync(path.join(root, f), path.join(dir, f)); }
+  const fixtureRoot = path.join(root, 'tests/fixtures/atlas');
+  const files = ['data/index.json', 'data/modules.json', 'package.json'];
+  for (const f of files) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.copyFileSync(path.join(fixtureRoot, f), path.join(dir, f)); }
   const x = buildIndex(dir);
   const source = { root: 'system', chunk: async (/** @type {string} */ id) => x.chunk(id), content: (/** @type {string} */ id, from = 0) => x.readContent(id, from) };
-  const places = ['f:package.json', 'j:package.json#/scripts', 'j:ui/docs/index.json#/[0]', 'j:ui/docs/index.json#/[0]/0', 'j:ui/docs/index.json#/[0]/0/heads', 'f:products/products.json', 'j:products/products.json#/products', 'j:products/products.json#/products/studio'];
+  const places = ['f:package.json', 'j:package.json#/scripts', 'j:data/index.json#/[0]', 'j:data/index.json#/[0]/0', 'j:data/index.json#/[0]/0/heads', 'f:data/modules.json', 'j:data/modules.json#/modules', 'j:data/modules.json#/modules/web'];
   for (const [win, unit] of /** @type {Array<[{ w: number, h: number }, number]>} */ ([[{ w: 1300, h: 800 }, 1], [{ w: 390, h: 700 }, 1], [{ w: 1300, h: 800 }, 2]])) {
     const space = Space.create(source, { most: 300 }), scene = Scene.create({ space, measure: (/** @type {string} */ t) => t.length * 0.56, unit });
     const build = async (/** @type {any} */ v) => { let o; for (let i = 0; i < 14; ++i) { o = scene.build(v, win, 16, { still: true }); await new Promise(r => setTimeout(r, 1)); } return o; };

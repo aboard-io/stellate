@@ -1,0 +1,7 @@
+[
+  { "id": "alpha", "name": "Alpha", "group": "core", "weight": 12, "color": "#4f738a", "active": true },
+  { "id": "beta", "name": "Beta", "group": "core", "weight": 28, "color": "#86bf98", "active": true },
+  { "id": "gamma", "name": "Gamma", "group": "web", "weight": 19, "color": "#cdb565", "active": false },
+  { "id": "delta", "name": "Delta", "group": "engine", "weight": 41, "color": "#e29a72", "active": true },
+  { "id": "epsilon", "name": "Epsilon", "group": "docs", "weight": 15, "color": "#b59dcf", "active": true }
+]

@@ -1,4 +1,4 @@
-// The inventory and the design decisions one can check without a page.
+// The map's own traits, design contrast ratios, and lock gesture traces (without a page). MIT
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -24,42 +24,23 @@ for (const [kind, t] of Object.entries(T)) {
   assert.ok(['none', 'x', 'both'].includes(l.zoom), kind);
 }
 assert.equal(T.folder.lock, null);
-assert.equal(T.track.lock, null);
-assert.equal(T.region.lock.zoom, 'both');
-assert.equal(T.clip.lock.zoom, 'x');
-assert.equal(T.mixing.lock.zoom, 'none');
+assert.equal(T.symbol.lock, null);
+assert.equal(T.asset.lock.zoom, 'both');
+assert.equal(T.component.lock.zoom, 'none');
+assert.equal(T.file.lock.zoom, 'none');
+console.log('traits:', kinds.length, 'kinds,', kinds.filter(k => T[k].lock).length, 'lockable');
 
-// Run the song layout. The helpers supply song data only. Constructing the map must not need a DOM.
-const patch = { name: 'Test', filter: 0, ops: [{ type: 'OSC' }] };
-const tracks = [{ mode: 0, patch, inserts: [{ type: 'TEST' }] }, { mode: 3, kit: [patch] }, { mode: 4 },
-  ...['AUDIO', 'MIDI'].map(freeKind => ({ mode: 0, free: true, freeKind, freeClips: [{}], patch }))];
-const song = { tracks, sections: [{ bars: 4 }], progs: [{ id: 0, chords: [] }], fx: [{ type: 'OFF' }], mix: {} };
-const icon = () => ({ id: 'test' });
-const window = { S88L10n: { t: String }, S88: { song, MAX_INSERTS: 4, FILTERS: ['Low'], INSERT_TYPES: [] }, S88App: { maxTracks: () => 16 },
-  S88Plain: {}, S88Controls: {}, S88Schema: {}, S88SynthIcons: { of: icon, ofPatch: icon, ofOp: icon } };
-const declared = new Set(), built = new Set();
-{
-  const file = 'ui/surface-map.js', source = read(file);
-  vm.runInNewContext(source, { window, globalThis: window }, { filename: file });
-  // Catch literal kinds in conditional paths the sample song never takes as well.
-  for (const [, kind] of source.matchAll(/\bkind\s*:\s*['"]([^'"]+)['"]/g)) declared.add(kind);
-}
-{
-  const g = { G: { PF: { fields: { lfo: {} } }, FILT: [], COL: [] }, bars: () => 4,
-    X: { top: () => [{ id: 'tempo', h: 32 }] }, Z: { shapeOf: () => true }, moves: { lanes: () => [] },
-    chordName: String, nice: String, color: () => '#111111', secName: String, secStart: () => 0, secBars: q => q.bars,
-    sceneAt: () => ({ prog: 0 }), patAt: () => 0, padsOf: () => ['Pad'], clipSpans: () => [{ from: 0, to: 4 }],
-  };
-  for (const item of window.S88SurfaceMap(g).build().items) built.add(item.kind);
-}
-for (const kind of new Set([...declared, ...built])) assert.ok(Object.hasOwn(T, kind), 'Missing surface kind ' + kind);
-assert.deepEqual(built, declared);
-console.log('traits:', kinds.length, 'kinds,', kinds.filter(k => T[k].lock).length, 'lockable,', built.size, 'surface kinds built');
-
-// Use the palette in the page, so a palette change can invalidate the design.
-const raw = read('ui/raw.css'), design = read('docs/ZUI-DESIGN.md');
+// Verify the palette contrast ratios documented in docs/ZUI-DESIGN.md.
+const design = read('docs/ZUI-DESIGN.md');
+const palette = {
+  surf: '#FFFFFF', bg: '#F4F3EE', rec: '#E8E6DE',
+  ink: '#111111', mut: '#4A4A44', blue: '#1D5BFF',
+  amber: '#FFB800', green: '#00A859', cyan: '#0099CC',
+  orange: '#F06A00', violet: '#7B2CBF', red: '#E52521',
+};
 function light(token) {
-  const hex = raw.match(new RegExp('--' + token + ': *(#[a-f0-9]{6})', 'i'))[1];
+  const hex = palette[token];
+  assert.ok(design.toUpperCase().includes(hex), 'Token hex missing in docs/ZUI-DESIGN.md: ' + token);
   const [r, g, b] = hex.slice(1).match(/../g).map(pair => parseInt(pair, 16) / 255)
     .map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -75,6 +56,7 @@ for (const [fg, backgrounds, min] of [['ink', ['surf', 'bg', 'rec', 'green', 'am
 }
 
 // Stress the boundary with the actual lock machine. These are gesture traces, not user timing measurements.
+// `component` has zoom:'none' (desk), `asset` has zoom:'both' (grid).
 const create = () => Lock.create({ traits: id => T[id].lock });
 const zoom = (factor, cover, ended, facing, edge) => ({ type: 'zoom', factor, cover, ended, facing, edge });
 function enter(id) {
@@ -93,11 +75,11 @@ function exit(id, factor, edge = true) {
   return goes;
 }
 const pinch = start => A.pinch({ x: 0, y: 0, z: 1 }, [0, 0], [start, 0], [0, 0], [1, 0]).z;
-for (const id of ['mixing', 'region']) {
+for (const id of ['component', 'asset']) {
   const first = scale => Array.from({ length: 120 }, (_, i) => i + 1).find(n => exit(id, scale(n)));
   const fingers = first(pinch), wheel = first(n => A.wheelFactor(50) ** n), ticks = first(n => A.notch(-n));
   console.log(id, 'first exit: start gap', fingers, 'px, +50 Ctrl samples', wheel, 'or outward notch factors', ticks);
-  assert.deepEqual([fingers, wheel, ticks], id === 'mixing' ? [41, 2, 3] : [54, 2, 4]);
+  assert.deepEqual([fingers, wheel, ticks], id === 'component' ? [41, 2, 3] : [54, 2, 4]);
   assert.equal(exit(id, enter(id).line()), false);
   const l = enter(id);
   for (let i = 0; i < 3; ++i) l.send(zoom(0.65, 1, true, id, true));
@@ -105,63 +87,32 @@ for (const id of ['mixing', 'region']) {
   l.send({ type: 'close' });
   assert.equal(l.state, 'leaving');
 }
-assert.equal(exit('region', 0.2, false), false);
+assert.equal(exit('asset', 0.2, false), false);
 const win = { w: 390, h: 800 }, strip = { x: 0, y: 380, w: 368, h: 40 };
 const c = A.cover(strip, win), area = strip.w * strip.h / (win.w * win.h);
 const look = create();
-look.send(zoom(1.01, A.faced(strip, win), false, 'region'));
+look.send(zoom(1.01, A.faced(strip, win), false, 'asset'));
 console.log('phone strip: cover', (100 * c).toFixed(2), '%, area', (100 * area).toFixed(2), '%, state', look.state);
 assert.equal(look.state, 'free'); // (a row is read, not entered)
 const key = create();
 key.send({ type: 'key', key: 'Enter' });
 assert.equal(key.state, 'free');
 console.log('Enter from free:', key.state);
-key.send(zoom(1, 0.5, true, 'region'));
+key.send(zoom(1, 0.5, true, 'asset'));
 key.send({ type: 'key', key: 'Enter' });
 assert.equal(key.state, 'locking');
 key.send({ type: 'arrived' });
 key.send({ type: 'key', key: 'Escape' });
 assert.equal(key.state, 'leaving');
 const wheel = create();
-wheel.send(zoom(A.notch(1), 0.62 * A.notch(1), true, 'region'));
+wheel.send(zoom(A.notch(1), 0.62 * A.notch(1), true, 'asset'));
 console.log('one inward notch from 62%:', 62 * A.notch(1), '%, state', wheel.state);
 assert.equal(wheel.state, 'approach'); // (the notch after leaving is for looking)
-wheel.send(zoom(A.notch(2), 0.62 * A.notch(2), true, 'region'));
+wheel.send(zoom(A.notch(2), 0.62 * A.notch(2), true, 'asset'));
 assert.equal(wheel.state, 'locking');
 
-const reversed = enter('mixing');
-reversed.send(zoom(A.wheelFactor(50) ** 2, 1, false, 'mixing'));
+const reversed = enter('component');
+reversed.send(zoom(A.wheelFactor(50) ** 2, 1, false, 'component'));
 assert.ok(reversed.goes);
-reversed.send(zoom(A.wheelFactor(50), 1, true, 'mixing'));
+reversed.send(zoom(A.wheelFactor(50), 1, true, 'component'));
 assert.equal(reversed.state, 'locked');
-
-// The audit is of one day (docs/ZUI-COMPONENTS.md). A file added since needs no row in it, but its kinds need traits.
-const audit = read('docs/ZUI-COMPONENTS.md');
-const files = dir => fs.readdirSync(new URL('../ui/' + dir, import.meta.url)).map(name => dir + name);
-const sources = [...files('').filter(f => /^(daw|room|surface|rack-|studio-|.*-studio).*\.js$/.test(f)),
-  ...files('kit/').filter(f => /\.(js|css)$/.test(f)), ...files('kit/classics/').filter(f => f.endsWith('.js'))];
-const registered = new Set();
-for (const file of sources) {
-  if (file.startsWith('kit/') && file.endsWith('.js'))
-    for (const [, kind] of read('ui/' + file).matchAll(/^(?:K\.)?define\('([^']+)'/gm)) registered.add(kind);
-}
-for (const kind of registered) assert.ok(Object.hasOwn(T, kind), 'Missing kit kind ' + kind);
-for (const kind of kinds) assert.ok(audit.includes('`' + kind + '`'), 'Missing audit kind ' + kind);
-const rows = audit.split('\n').filter(line => /^\| .* \| (?:Pass|F[123])\b/.test(line));
-for (const line of rows) {
-  assert.equal(line.split('|').length, 7, line);
-  assert.match(line.split('|')[1], /\.(?:js|css|md):\d+/, line);
-}
-console.log('audit:', sources.length, 'source files referenced,', registered.size, 'registered kit kinds,', rows.length, 'graded rows');
-
-// Catalogue entries share renderers. A new renderer kind needs its own row and traits.
-const catalogue = JSON.parse(read('ui/library-index.json'));
-for (const shelf of ['studios', 'racks']) {
-  const ids = new Set();
-  for (const { id, kind } of catalogue[shelf]) {
-    assert.ok(T[kind]?.lock && audit.includes('`' + kind + '`'), shelf + '/' + id);
-    ids.add(id);
-  }
-  assert.ok(ids.size > 0);
-  console.log(shelf, ids.size, 'distinct catalogue ids with an audited renderer kind');
-}

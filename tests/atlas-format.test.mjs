@@ -1,18 +1,19 @@
-// Tests for tools/atlas/format.mjs: token & AST law on all tracked repo files,
+// Tests for tools/atlas/format.mjs: token & AST law on map & fixture files,
 // line-length reduction, monotonic source line maps, folds, regions, speed,
 // dataOf extraction, hand-made nasty cases, and 3,000 random damaged inputs.
 // Run: perl -e 'alarm 90; exec @ARGV' node tests/atlas-format.test.mjs
 // MIT
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 import { format, dataOf, rest } from '../tools/atlas/format.mjs';
 import { parts } from '../tools/atlas/parse.mjs';
+import { yardstick } from './atlas/yardstick.mjs';
 
 const CHECK_EXTS = new Set(['js', 'mjs', 'ts', 'css', 'json']);
 const MAX_LINE_BYTES = 200 * 1024;
 const KNOWN_INVALID_FIXTURES = new Set([
-  'tests/fuzz/regressions/json/nan-inf-overflow.json',
+  'tests/fixtures/atlas/data/broken.json',
 ]);
 
 function checkInvariants(r, srcText, label) {
@@ -130,10 +131,24 @@ try {
   assert.equal(dataOf('export default { ["__proto__"]: {} };', 'mjs'), null);
   assert.equal(dataOf('const a = 1; export default { a };', 'mjs'), null);
 
-  // 4. Law + speed + line stats + regions + dataOf across ALL tracked repo files.
-  const tracked = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' })
-    .split('\0')
-    .filter(Boolean);
+  // 4. Law + speed + line stats + regions + dataOf across map and fixture files (no git needed).
+  const ys = yardstick();
+  const candidates = [];
+  const walk = dir => {
+    if (!fs.existsSync(dir)) return;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const rel = path.join(dir, e.name).split(path.sep).join('/');
+      if (e.isDirectory()) {
+        if (rel === 'ui/vendor' || rel === 'tools/atlas/adapters') continue;
+        walk(rel);
+      } else if (e.isFile()) candidates.push(rel);
+    }
+  };
+  for (const d of ['ui/lib/atlas', 'tools/atlas', 'tests/fixtures/atlas', 'tests/fixtures/kinds']) walk(d);
+  for (const f of ['ui/atlas-page.js', 'ui/atlas-page.css', 'ui/atlas-time.js', 'ui/atlas-time.css', 'package.json']) {
+    if (fs.existsSync(f)) candidates.push(f);
+  }
+  candidates.sort();
 
   let checked = 0;
   let skipped = 0;
@@ -145,7 +160,7 @@ try {
   const timings = [];
   const dataFiles = [];
 
-  for (const rel of tracked) {
+  for (const rel of candidates) {
     const m = /\.([^./]+)$/.exec(rel);
     const ext = m ? m[1].toLowerCase() : '';
     if (!CHECK_EXTS.has(ext)) continue;
@@ -184,7 +199,7 @@ try {
 
     checkInvariants(r, text, rel);
     if (ext === 'js' || ext === 'mjs' || ext === 'ts') {
-      if (rel === 'ui/surface.js' || rel === 'ui/lib/atlas/scene.js' || rel === 'ui/daw-notes.js') {
+      if (rel === 'ui/lib/atlas/scene.js' || rel === 'ui/atlas-page.js' || rel === 'tests/fixtures/atlas/lib/math.js') {
         checkRegions(r.regions, parts(text, ext), r.lines.length, rel);
       }
       const d = dataOf(text, ext);
@@ -203,12 +218,15 @@ try {
     for (const l of r.lines) if (l.length > 100) afterOver++;
   }
 
+  assert.ok(checked >= 50, `Expected at least 50 map/fixture files checked, got ${checked}`);
+  assert.ok(dataFiles.some(d => d.rel === 'tests/fixtures/atlas/lib/data.mjs'), 'dataOf() must extract fixture data module');
+
   timings.sort((a, b) => b.ms - a.ms);
   const slowest = timings[0];
   const median = timings[Math.floor(timings.length / 2)];
   const p95 = timings[Math.floor(timings.length * 0.05)];
 
-  console.log(`Checked ${checked} tracked files (skipped ${skipped}).`);
+  console.log(`Checked ${checked} map & fixture files (skipped ${skipped}, yardstick ${ys.scale.toFixed(2)}x).`);
   console.log(
     `Lines > 100 BEFORE: ${beforeOver}/${beforeLines} (${((100 * beforeOver) / beforeLines).toFixed(2)}%)`
   );
@@ -226,8 +244,9 @@ try {
   console.log(`\ndataOf() matches (${dataFiles.length} files):`);
   for (const d of dataFiles) console.log(`  ${d.rel} (${d.shape})`);
 
-  assert.ok(slowest.ms < 300, `Slowest file ${slowest.rel} took ${slowest.ms.toFixed(1)} ms (>= 300 ms)`);
-  assert.ok(median.ms < 30, `Median file took ${median.ms.toFixed(2)} ms (>= 30 ms)`);
+  const slowLim = ys.limit(300), medLim = ys.limit(30);
+  assert.ok(slowest.ms < slowLim, `Slowest file ${slowest.rel} took ${slowest.ms.toFixed(1)} ms (>= ${slowLim.toFixed(0)} ms)`);
+  assert.ok(median.ms < medLim, `Median file took ${median.ms.toFixed(2)} ms (>= ${medLim.toFixed(1)} ms)`);
 
   // 5. 3,000 random damaged files: must neither throw nor hang.
   let seed = 0x51e11a7e;
@@ -238,13 +257,13 @@ try {
   const pick = arr => arr[Math.floor(rand() * arr.length)];
 
   const seeds = [
-    ['js', fs.readFileSync('ui/surface.js', 'utf8').slice(0, 6000)],
+    ['js', fs.readFileSync('ui/atlas-page.js', 'utf8').slice(0, 6000)],
     ['js', fs.readFileSync('ui/lib/atlas/scene.js', 'utf8').slice(0, 6000)],
-    ['js', fs.readFileSync('ui/daw-notes.js', 'utf8').slice(0, 6000)],
+    ['js', fs.readFileSync('tests/fixtures/atlas/web/app.js', 'utf8')],
     ['ts', 'export interface X<T> { a: T; b?: Array<Map<string, T>>; }\nexport const f = (x: X<number>) => x.a! as any;\n'],
     ['jsx', 'export const C = ({ a }) => <div x={a}>hi {a ? <b/> : null}</div>;'],
-    ['css', fs.readFileSync('ui/surface.css', 'utf8').slice(0, 4000)],
-    ['json', fs.readFileSync('package.json', 'utf8')],
+    ['css', fs.readFileSync('ui/atlas-page.css', 'utf8').slice(0, 4000)],
+    ['json', fs.readFileSync('tests/fixtures/atlas/package.json', 'utf8')],
   ];
   const junk = [
     '/*', '*/', '//', '`', '${', '}', '{', '(', ')', '[', ']', "'", '"', '\\', '/',

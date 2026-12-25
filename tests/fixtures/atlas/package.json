@@ -1,0 +1,29 @@
+{
+  "name": "atlas-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Small multi-language fixture repository for Zoom Atlas tests.",
+  "license": "MIT",
+  "exports": {
+    "./math": "./lib/math.js",
+    "./data": "./lib/data.mjs"
+  },
+  "scripts": {
+    "build": "cmake -B build && cmake --build build",
+    "test": "node tests/math.test.mjs",
+    "lint": "node tools/check.mjs --lint",
+    "format": "node tools/check.mjs --format",
+    "typecheck": "tsc -p data/tsconfig.json --noEmit",
+    "docs": "node tools/docs.mjs --build",
+    "clean": "rm -rf build dist",
+    "dev": "node web/server.mjs --port 8080",
+    "bench": "node tests/math.test.mjs --bench",
+    "check": "npm run lint && npm run test"
+  },
+  "dependencies": {
+    "example-core": "^2.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.0"
+  }
+}

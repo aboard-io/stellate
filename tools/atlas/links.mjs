@@ -1,11 +1,12 @@
-// Repository dependency link extractor for the STELLATE 88 system atlas (docs/ZUI.md, 10).
-// Extracts verified file-to-file links (and symbol-level links only where exact, e.g. commands)
+// Repository dependency link extractor for the system atlas (docs/ZUI.md, 10).
+// Extracts verified file-to-file links (and symbol-level links only where exact)
 // from an index built by tools/atlas/index.mjs, with per-kind certainty filtering and < 20 ms
 // single-file incremental updates.
 // MIT
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { adapters, extraCppIncludeRoots } from './adapters.mjs';
 
 export const MIN_CERTAINTY = 0.7;
 
@@ -27,9 +28,9 @@ const HTML_EXTS = new Set(['html', 'htm']);
 const CPP_EXTS = new Set(['c', 'cc', 'cpp', 'cxx', 'h', 'hh', 'hpp', 'hxx', 'mm', 'inc']);
 const CMAKE_EXTS = new Set(['cmake']);
 const RESOLVE_JS_SUFFIXES = ['', '.js', '.mjs', '.cjs', '.ts', '.json', '/index.js', '/index.mjs'];
-const CPP_INCLUDE_ROOTS = ['', 'src', 'src/stellate88', 'src/vse88', 'src/host', 'tests', 'third_party'];
-const ENV_GLOBALS = new Set(['S88Blitter', 'S88Trouble', 'S88Engine', 'S88Probe']);
+const CPP_INCLUDE_ROOTS = ['', 'src', 'include', 'tests', 'third_party', ...extraCppIncludeRoots];
 const MAX_SCAN_BYTES = 4 * 1024 * 1024;
+const LINK_ADAPTERS = adapters.filter(a => a.links);
 
 function extOf(rel) {
   const base = path.posix.basename(rel);
@@ -112,35 +113,6 @@ function resolveInclude(fromRel, inc, isAngle, fileSet) {
     if (!cand.startsWith('..') && fileSet.has(cand)) return cand;
   }
   return '';
-}
-
-/**
- * Parse ui/os/packages.json if present in the repo.
- * Returns { pkgFiles: Map<pkgName, string[]>, allFiles: string[], fileOrder: Map<relPath, number> }.
- */
-function parsePackagesManifest(text, fileSet) {
-  const pkgFiles = new Map();
-  const allFiles = [];
-  const fileOrder = new Map();
-  let parsed;
-  try { parsed = JSON.parse(text); } catch { return { pkgFiles, allFiles, fileOrder }; }
-  const list = Array.isArray(parsed && parsed.packages) ? parsed.packages : [];
-  let ord = 0;
-  for (const p of list) {
-    if (!p || typeof p.name !== 'string' || !Array.isArray(p.files)) continue;
-    const dir = typeof p.dir === 'string' ? p.dir : p.name;
-    const files = [];
-    for (const f of p.files) {
-      const rel = path.posix.normalize(path.posix.join('ui/os', dir, f));
-      if (fileSet.has(rel)) {
-        files.push(rel);
-        allFiles.push(rel);
-        if (!fileOrder.has(rel)) fileOrder.set(rel, ord++);
-      }
-    }
-    pkgFiles.set(p.name, files);
-  }
-  return { pkgFiles, allFiles, fileOrder };
 }
 
 /**
@@ -261,7 +233,7 @@ function parseCMake(text, rel, fileSet, allRelPaths) {
  * - dropped: number (uncertain candidates intentionally dropped)
  */
 function scanFile(rel, text, env) {
-  const { fileSet, allRelPaths, pkgInfo, nodeExists } = env;
+  const { fileSet, allRelPaths, adapterStates, nodeExists } = env;
   const ext = extOf(rel);
   const fid = 'f:' + rel;
   const testFile = isTestFile(rel);
@@ -287,12 +259,25 @@ function scanFile(rel, text, env) {
     }
   };
 
-  // Special manifest: ui/os/packages.json
-  if (rel === 'ui/os/packages.json') {
-    for (const f of pkgInfo.allFiles) {
-      addDirect('f:' + f, 'package', CERTAINTY.package);
+  const runAdapters = (noComments, cleanHtml) => {
+    for (let i = 0; i < LINK_ADAPTERS.length; ++i) {
+      const la = LINK_ADAPTERS[i].links;
+      if (typeof la.scanFile !== 'function') continue;
+      const done = la.scanFile({
+        rel, ext, text, noComments, cleanHtml, fileSet, testFile, isTestFile,
+        addDirect, definedGlobals, readGlobals, definedCmds, calledCmds,
+        stripJsComments, stripCommentsAndStrings, resolveRelative, CERTAINTY,
+      }, adapterStates[i]);
+      if (done) return true;
     }
-    return { directEdges, definedGlobals, readGlobals, definedCmds, calledCmds, cmakeSources, dropped };
+    return false;
+  };
+
+  // Adapter-handled special files (e.g. manifest files)
+  if (LINK_ADAPTERS.some(a => a.links.handlesFile && a.links.handlesFile(rel))) {
+    if (runAdapters(null, null)) {
+      return { directEdges, definedGlobals, readGlobals, definedCmds, calledCmds, cmakeSources, dropped };
+    }
   }
 
   // CMake files
@@ -322,7 +307,7 @@ function scanFile(rel, text, env) {
     return { directEdges, definedGlobals, readGlobals, definedCmds, calledCmds, cmakeSources, dropped };
   }
 
-  // HTML pages: script tags, inline loaders, workers, package manifest loads, globals
+  // HTML pages: script tags, inline loaders, adapter hooks
   if (HTML_EXTS.has(ext)) {
     const cleanHtml = stripHtmlComments(text);
     const scriptTagRx = /<script\b[^>]*\bsrc\s*=\s*['"]([^'"]+)['"]/gi;
@@ -336,22 +321,14 @@ function scanFile(rel, text, env) {
     const inlineRx = /<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi;
     while ((m = inlineRx.exec(cleanHtml))) {
       const body = stripJsComments(m[1]);
-      // load('a.js'), ['a.js', 'b.js'].map(load), import('...'), fetch('os/packages.json')
-      if (body.includes('packages.json') && fileSet.has('ui/os/packages.json')) {
-        addDirect('f:ui/os/packages.json', 'package', CERTAINTY.package);
-      }
       const strRx = /['"]([^'"\n]+\.(?:js|mjs|cjs))(?:\?[^'"]*)?['"]/g;
       let sm;
       while ((sm = strRx.exec(body))) {
         const target = resolveRelative(rel, sm[1], fileSet, false);
         if (target) addDirect('f:' + target, 'script', 0.9);
       }
-      const stripped = stripCommentsAndStrings(body);
-      for (const gm of stripped.matchAll(/\b(S88[A-Z][A-Za-z0-9_]*)\b/g)) {
-        const g = gm[1];
-        if (!ENV_GLOBALS.has(g)) readGlobals.set(g, (readGlobals.get(g) || 0) + 1);
-      }
     }
+    runAdapters(null, cleanHtml);
     return { directEdges, definedGlobals, readGlobals, definedCmds, calledCmds, cmakeSources, dropped };
   }
 
@@ -379,13 +356,13 @@ function scanFile(rel, text, env) {
     }
   }
 
-  // 2. Workers, importScripts, audioWorklet.addModule, lazy script loaders (need / loadExportFiles)
+  // 2. Workers, importScripts, audioWorklet.addModule, lazy script loaders
   const workerRx = /\b(?:new\s+Worker|audioWorklet\.addModule)\s*\(\s*['"]([^'"\n]+)['"]/g;
   while ((m = workerRx.exec(noComments))) {
     const target = resolveRelative(rel, m[1], fileSet, false);
     if (target) addDirect('f:' + target, 'script', CERTAINTY.script);
   }
-  const multiLoadRx = /\b(?:importScripts|need|loadExportFiles)\s*\(([^)]+)\)/g;
+  const multiLoadRx = /\b(?:importScripts|need)\s*\(([^)]+)\)/g;
   while ((m = multiLoadRx.exec(noComments))) {
     const argStr = m[1];
     const srx = /['"]([^'"\n]+)['"]/g;
@@ -399,21 +376,7 @@ function scanFile(rel, text, env) {
     }
   }
 
-  // 3. ui/os/packages.json manifest references & named package loads (e.g. pk('music'))
-  if (noComments.includes('packages.json') && fileSet.has('ui/os/packages.json')) {
-    addDirect('f:ui/os/packages.json', 'package', CERTAINTY.package);
-    const pkNameRx = /\bpk\(\s*['"]([a-z0-9_-]+)['"]\s*\)/g;
-    while ((m = pkNameRx.exec(noComments))) {
-      const files = pkgInfo.pkgFiles.get(m[1]);
-      if (files) {
-        for (const pf of files) {
-          addDirect('f:' + pf, testFile ? 'test' : 'package', CERTAINTY.package);
-        }
-      }
-    }
-  }
-
-  // 4. Test file explicit repo-path references (e.g. new URL('../ui/export-core.js', ...) or read('ui/os/...'))
+  // 3. Test file explicit repo-path references
   if (testFile) {
     const urlRx = /new\s+URL\(\s*['"]([^'"\n]+\.[a-z0-9]+)['"]/g;
     while ((m = urlRx.exec(noComments))) {
@@ -421,66 +384,24 @@ function scanFile(rel, text, env) {
       if (!target && fileSet.has(m[1].replace(/^\.\//, ''))) target = m[1].replace(/^\.\//, '');
       if (target && !isTestFile(target)) addDirect('f:' + target, 'test', CERTAINTY.test);
     }
-    const repoPathRx = /['"]((?:ui|src|tools|products|wasm)\/[A-Za-z0-9_./-]+\.(?:js|mjs|cjs|ts|cpp|c|h|hpp|spl|json|html|css))['"]/g;
+    const repoPathRx = /['"]((?:ui|src|lib|app|tools|docs)\/[A-Za-z0-9_./-]+\.(?:js|mjs|cjs|ts|cpp|c|h|hpp|json|html|css))['"]/g;
     while ((m = repoPathRx.exec(noComments))) {
       const cand = m[1];
       if (fileSet.has(cand) && !isTestFile(cand)) {
         addDirect('f:' + cand, 'test', CERTAINTY.test);
       }
     }
-    // Check for ambiguous bare filename strings that are NOT resolved by path — count as dropped guesses.
+  }
+
+  // 4. Adapter-specific extractors (manifests, commands, domain globals, conventions)
+  runAdapters(noComments, null);
+
+  // Ambiguous bare filename reads in tests that no adapter resolved count as dropped guesses.
+  if (testFile && !LINK_ADAPTERS.length) {
     const bareRx = /\bread\(\s*['"]([A-Za-z0-9_-]+\.(?:js|mjs))['"]\s*\)/g;
     while ((m = bareRx.exec(noComments))) {
-      const uiCand = 'ui/' + m[1];
-      if (fileSet.has(uiCand) && !isTestFile(uiCand)) {
-        addDirect('f:' + uiCand, 'test', 0.85);
-      } else {
-        addDirect('f:' + m[1], 'test', CERTAINTY.guess); // below threshold -> dropped
-      }
+      addDirect('f:' + m[1], 'test', CERTAINTY.guess);
     }
-  }
-
-  // 5. Command definitions (C.def, C.defs, { id: 'a.b' }) and command invocations (C.exec, S88C.exec, etc.)
-  const isCmdDefFile = rel.startsWith('ui/os/app/') || noComments.includes('C.def') || noComments.includes('C.defs');
-  if (isCmdDefFile) {
-    const defRx = /\b(?:C|S88C)\.def\(\s*['"]([a-zA-Z][\w.-]*)['"]/g;
-    while ((m = defRx.exec(noComments))) definedCmds.add(m[1]);
-    const objIdRx = /\{\s*id:\s*['"]([a-zA-Z][\w]*\.[a-zA-Z][\w.-]*)['"]/g;
-    while ((m = objIdRx.exec(noComments))) definedCmds.add(m[1]);
-  }
-  const execRx = /\b(?:S88C|C)\.(?:exec|can|get|whyNot|run|act)\(\s*['"]([a-zA-Z][\w]*\.[a-zA-Z][\w.-]*)['"]/g;
-  while ((m = execRx.exec(noComments))) {
-    calledCmds.set(m[1], (calledCmds.get(m[1]) || 0) + 1);
-  }
-  if (rel.startsWith('tests/commands/')) {
-    const testCmdRx = /\b(?:act|run|ok|no|go|doCmd)\(\s*['"]([a-zA-Z][\w]*\.[a-zA-Z][\w.-]*)['"]/g;
-    while ((m = testCmdRx.exec(noComments))) {
-      calledCmds.set(m[1], (calledCmds.get(m[1]) || 0) + 1);
-    }
-  }
-
-  // 6. Globals defined and read (window.S88X, root.S88X, globalThis.S88X, self.S88X, g.S88X)
-  const stripped = stripCommentsAndStrings(text);
-  const defGlobRx = /\b(?:window|root|globalThis|self|g)\.(S88[A-Za-z0-9_]*)\s*=(?!=)\s*((?:window|root|globalThis|self|g)\.\1\s*\|\|)?/g;
-  while ((m = defGlobRx.exec(stripped))) {
-    const gName = m[1];
-    if (ENV_GLOBALS.has(gName)) continue;
-    const isCond = !!m[2];
-    const prev = definedGlobals.get(gName);
-    if (!prev || (!isCond && prev.conditional)) {
-      definedGlobals.set(gName, { conditional: isCond });
-    }
-  }
-  const readGlobRx = /\b(S88[A-Z][A-Za-z0-9_]*)\b/g;
-  while ((m = readGlobRx.exec(stripped))) {
-    const gName = m[1];
-    if (ENV_GLOBALS.has(gName)) continue;
-    readGlobals.set(gName, (readGlobals.get(gName) || 0) + 1);
-  }
-  // Track `S88` itself (exported by ui/model.js) only when referenced explicitly as `window.S88` / `root.S88` / `S88.`
-  const s88Rx = /\b(?:window|root|globalThis)\.(S88)\b(?!\s*=(?!=))/g;
-  while ((m = s88Rx.exec(stripped))) {
-    readGlobals.set('S88', (readGlobals.get('S88') || 0) + 1);
   }
 
   void nodeExists;
@@ -499,21 +420,12 @@ export function buildLinks(index, opts = {}) {
   const fileSet = new Set(index.fileNodes.keys());
   const allRelPaths = [...fileSet].sort();
 
-  // Parse ui/os/packages.json once for package resolution & deterministic global ownership tie-breaks.
-  let pkgInfo = { pkgFiles: new Map(), allFiles: [], fileOrder: new Map() };
-  const reloadPackagesInfo = () => {
-    if (!fileSet.has('ui/os/packages.json')) {
-      pkgInfo = { pkgFiles: new Map(), allFiles: [], fileOrder: new Map() };
-      return;
-    }
-    try {
-      const txt = fs.readFileSync(path.join(root, 'ui/os/packages.json'), 'utf8');
-      pkgInfo = parsePackagesManifest(txt, fileSet);
-    } catch {
-      pkgInfo = { pkgFiles: new Map(), allFiles: [], fileOrder: new Map() };
+  const adapterStates = LINK_ADAPTERS.map(a => (a.links.init ? a.links.init(root, fileSet) : null));
+  const reloadAdapters = norm => {
+    for (let i = 0; i < LINK_ADAPTERS.length; ++i) {
+      if (LINK_ADAPTERS[i].links.reload) LINK_ADAPTERS[i].links.reload(norm, root, fileSet, adapterStates[i]);
     }
   };
-  reloadPackagesInfo();
 
   // Per-file extracted facts and inverted indexes for O(degree) incremental updates.
   /** @type {Map<string, ReturnType<typeof scanFile>>} */
@@ -547,7 +459,7 @@ export function buildLinks(index, opts = {}) {
   const makeEnv = () => ({
     fileSet,
     allRelPaths,
-    pkgInfo,
+    adapterStates,
     minCertainty,
     nodeExists: id => index.nodes.has(id),
   });
@@ -567,25 +479,18 @@ export function buildLinks(index, opts = {}) {
       globalOwner.set(gName, unconditional[0]);
       return unconditional[0];
     }
-    if (unconditional.length > 1) {
-      // Several files define it. The one that the main page loads is meant; else it is a guess, and dropped.
-      const loaded = unconditional.filter(rel => pkgInfo.fileOrder.has(rel));
-      const owner = loaded.length === 1 ? loaded[0] : '';
-      globalOwner.set(gName, owner);
-      return owner;
-    }
-    // Only conditional (`X = X || {}`) definers: pick the earliest in ui/os/packages.json load order if unique.
-    let bestRel = '';
-    let bestOrd = Infinity;
-    for (const rel of defs.keys()) {
-      const ord = pkgInfo.fileOrder.get(rel);
-      if (ord !== undefined && ord < bestOrd) {
-        bestOrd = ord;
-        bestRel = rel;
+    for (let i = 0; i < LINK_ADAPTERS.length; ++i) {
+      const tie = LINK_ADAPTERS[i].links.resolveGlobalTieBreak;
+      if (typeof tie === 'function') {
+        const owner = tie(gName, defs, unconditional, adapterStates[i]);
+        if (owner) {
+          globalOwner.set(gName, owner);
+          return owner;
+        }
       }
     }
-    globalOwner.set(gName, bestRel);
-    return bestRel;
+    globalOwner.set(gName, '');
+    return '';
   }
 
   /** Resolve target node id for a command `cmdId`: exact symbol node if indexed, else defining file. */
@@ -763,7 +668,8 @@ export function buildLinks(index, opts = {}) {
   for (let i = 0; i < allRelPaths.length; ++i) {
     const rel = allRelPaths[i];
     const ext = extOf(rel);
-    if (rel !== 'ui/os/packages.json' && !isCMakeFile(rel) && !JS_EXTS.has(ext) && !HTML_EXTS.has(ext) && !CPP_EXTS.has(ext)) {
+    const handledByAdapter = LINK_ADAPTERS.some(a => a.links.handlesFile && a.links.handlesFile(rel));
+    if (!handledByAdapter && !isCMakeFile(rel) && !JS_EXTS.has(ext) && !HTML_EXTS.has(ext) && !CPP_EXTS.has(ext)) {
       continue;
     }
     const abs = path.join(root, rel);
@@ -790,7 +696,7 @@ export function buildLinks(index, opts = {}) {
     const norm = String(relPath || '').split(path.sep).join('/');
     if (!fileSet.has(norm)) return { changed: false, ms: performance.now() - u0, rev: cachedRev };
 
-    if (norm === 'ui/os/packages.json') reloadPackagesInfo();
+    reloadAdapters(norm);
     const { affectedGlobals, affectedCmds, affectedSrcs } = unregisterFacts(norm);
 
     const abs = path.join(root, norm);

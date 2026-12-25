@@ -1,20 +1,40 @@
-// EVERY KIND OF FILE THAT IS TOLD (docs/ZUI-KINDS.md): each reads real files, gives what can be set, stays in its box at every size, and is not
+// EVERY BUILT-IN KIND OF FILE (docs/ZUI-KINDS.md): each reads fixture files, gives what can be set, stays in its box at every size, and is not
 // put out by a broken file. node tests/atlas-kinds.test.mjs [NAMESPACE or NAMESPACE/KIND]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createKinds } from '../tools/atlas/kinds.mjs';
+import { yardstick } from './atlas/yardstick.mjs';
+
 const Sheet = createRequire(import.meta.url)('../ui/lib/atlas/sheet.js');
 const root = fileURLToPath(new URL('..', import.meta.url)), only = process.argv[2] || '', here = path.join(root, 'ui/lib/atlas/kinds');
 /** @type {string[]} */ const said = [];
-const kinds = createKinds({ tell: w => said.push(w) }), list = kinds.list.filter(k => !only || k.id === only || k.id.startsWith(only + '/'));
+const kinds = createKinds({ tell: w => said.push(w) });
+const BUILTIN = new Set(['build', 'data', 'text', 'web']);
+const list = kinds.list.filter(k => only ? (k.id === only || k.id.startsWith(only + '/')) : BUILTIN.has(k.id.split('/')[0]));
 assert.deepEqual(said, [], 'every kinds.json can be read');
 assert(list.length, 'there are kinds');
-const fixtures = path.join(root, 'tests/fixtures/kinds');
-const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).trim().split('\n');
+
+function walkFiles(entries) {
+  const out = [];
+  const walk = p => {
+    if (!fs.existsSync(p)) return;
+    const st = fs.statSync(p);
+    if (st.isFile()) { out.push(path.relative(root, p).split(path.sep).join('/')); return; }
+    for (const e of fs.readdirSync(p, { withFileTypes: true })) {
+      const abs = path.join(p, e.name);
+      if (e.isDirectory()) walk(abs);
+      else if (e.isFile()) out.push(path.relative(root, abs).split(path.sep).join('/'));
+    }
+  };
+  for (const d of entries) walk(path.join(root, d));
+  for (const top of ['package.json', 'LICENSE']) if (fs.existsSync(path.join(root, top))) out.push(top);
+  return out.sort();
+}
+const files = walkFiles(['tests/fixtures/kinds', 'tests/fixtures/atlas', 'ui/atlas.html', 'ui/atlas-page.css']);
 /** @type {Map<string, string[]>} */ const of = new Map(list.map(k => [k.id, []]));
 const textOf = (/** @type {string} */ f) => fs.readFileSync(path.join(root, f), 'utf8');
 for (const f of files) {
@@ -25,6 +45,7 @@ for (const f of files) {
   if (first && of.has(first.id)) of.get(first.id)?.push(f);
 }
 const wide = (/** @type {string} */ t) => t.length * 0.52;
+const ys = yardstick(), fileLimit = ys.limit(250), brokenLimit = ys.limit(1000);
 let read = 0, views = 0;
 /** a sheet stays in its box, and no two of its texts are on one another @param {any} s @param {string} what */
 function set(s, what) {
@@ -53,7 +74,7 @@ for (const k of list) {
   let got = 0;
   for (const f of l) {
     const text = textOf(f), name = path.basename(f), t0 = performance.now(), s = await mod.read({ text, name, path: f });
-    if (performance.now() - t0 > 250) slow.push(k.id + ' on ' + f);
+    if (performance.now() - t0 > fileLimit) slow.push(k.id + ' on ' + f);
     if (!s) continue;
     ++got;
     assert.equal(Sheet.wrong(s), '', `${k.id} on ${f}`);
@@ -73,19 +94,34 @@ for (const k of list) {
     const t0 = performance.now();
     let s = null;
     try { s = await mod.read({ text: t, name: path.basename(l[0]), path: l[0] }); } catch (e) { assert.fail(`${k.id} throws on ${JSON.stringify(t.slice(0, 60))}: ${e instanceof Error ? e.stack : e}`); }
-    assert(performance.now() - t0 < 1000, k.id + ' takes too long on a broken file');
+    assert(performance.now() - t0 < brokenLimit, k.id + ' takes too long on a broken file');
     if (s && Sheet.wrong(s) !== 'nothing is in it') { assert.equal(Sheet.wrong(s), '', `${k.id} on ${JSON.stringify(t.slice(0, 60))}`); set(Sheet.short(s), k.id + ' on a broken file'); }
   }
 }
 assert.deepEqual(slow, [], 'none is slow');
 if (!only) {
-  // what is told of a sheet that cannot be set, and which kind is asked first
+  // what is told of a sheet that cannot be set, which kind is asked first, and link filtering
   assert.equal(Sheet.wrong({ name: 'A', parts: [] }), 'nothing is in it');
   assert.equal(Sheet.wrong({ name: 'A', parts: [{ name: 'B', list: ['c'], text: 'd' }] }), 'B has more than one form');
   assert.equal(Sheet.wrong({ name: 'A', parts: [{ name: 'B', bars: [['c', 2, 'd']] }] }), 'B: its bars cannot be read');
-  assert.equal(kinds.of('ui/spl/genres/a.spl', 'let genre = {}')[0].id, 'stellate/genre');
-  assert(!kinds.of('ui/spl/songs/a.spl', 'let genre = {}').some(k => k.id === 'stellate/genre'));
-  const s = await kinds.read({ path: 'ui/spl/genres/a.spl', text: 'let genre = {name: "A TUNE", from: "NOBODY", tempo: 90}' }, () => false);
-  assert.deepEqual([s.kind, s.facts], ['Genre', [['From', 'Nobody'], ['Tempo', '90 bpm']]], 'what is not there is no link');
+  assert.equal(kinds.of('.github/workflows/ci.yml', 'name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n')[0].id, 'build/github-workflow');
+  assert.equal(kinds.of('config/app.yml', 'name: App\nport: 8080\n')[0].id, 'data/yaml');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-kind-link-'));
+  try {
+    fs.mkdirSync(path.join(tmp, 'demo'), { recursive: true });
+    fs.writeFileSync(path.join(tmp, 'demo/kinds.json'), JSON.stringify({
+      kinds: [{ id: 'note', name: 'Note', ends: ['note'], has: 'title:' }]
+    }));
+    fs.writeFileSync(path.join(tmp, 'demo/note.mjs'), `export function read() {
+      return { name: 'A', facts: [['Ref', 'Target', 'missing/file.txt'], ['Count', '2']], parts: [{ name: 'Body', list: ['one'] }] };
+    }\n`);
+    const custom = createKinds({ dirs: [tmp] });
+    const stripped = await custom.read({ path: 'a.note', text: 'title: A' }, () => false);
+    assert.deepEqual([stripped.kind, stripped.facts], ['Note', [['Ref', 'Target'], ['Count', '2']]], 'what is not there is no link');
+    const kept = await custom.read({ path: 'b.note', text: 'title: B' }, p => p === 'missing/file.txt');
+    assert.deepEqual(kept.facts[0], ['Ref', 'Target', 'missing/file.txt'], 'what is there stays a link');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 }
-console.log(`${list.length} kinds, ${read} files read, set ${views} times: all in their boxes`);
+console.log(`${list.length} kinds, ${read} files read, set ${views} times (yardstick ${ys.scale.toFixed(2)}x): all in their boxes`);

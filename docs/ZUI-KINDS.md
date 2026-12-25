@@ -1,6 +1,6 @@
 # Kinds: what a file says
 
-A file of a known kind is shown as what it says and not as its text. A genre is its harmony, its beat, its players and its dials. On the map, in the
+A file of a known kind is shown as what it says and not as its text. A package manifest is its scripts and dependencies; a workflow is its triggers and jobs. On the map, in the
 filmstrip and in the browser's preview it is set in the room there is; opened, it is a page. **Source** has the text as it is written.
 
 A kind is a plugin. There may be thousands, so each is in a namespace, and none is loaded before a file of its kind is looked at.
@@ -11,13 +11,13 @@ A kind is a plugin. There may be thousands, so each is in a namespace, and none 
 
 ## Which files
 
-    { "id": "genre", "name": "Genre", "ends": ["spl"], "path": "(^|/)genres/", "has": "let genre", "whole": true }
+    { "id": "github-workflow", "name": "Workflow", "ends": ["yml", "yaml"], "path": "(^|/)\\.github/workflows/", "has": "jobs:", "whole": true }
 
 | Field | Says |
 |---|---|
 | `id` | the kind's name in its namespace, and its module's: small letters, digits and hyphens |
 | `name` | what people call it |
-| `ends` | the end of the file's name, after a dot: `spl`, `tar.gz` |
+| `ends` | the end of the file's name, after a dot: `yml`, `tar.gz` |
 | `names` | the whole name: `package.json`, `Dockerfile` |
 | `path` | a pattern for the way to it, from the top of the project |
 | `has` | words that are in its first 8 KB |
@@ -33,9 +33,9 @@ and `ends`. When it gives null, the next is asked.
 It gets the text and gives a **sheet**, which is only data. It draws nothing, and does not know how large the box is. It does not run what it reads,
 and asks nothing of the disk or of the net. Null says that the file is not of this kind after all, and so does a sheet with nothing in it.
 
-    { name: 'Barcarolle', about: 'Rock gently between the two main beats',
-      facts: [['Tempo', '76 bpm'], ['From', 'Grand opera', 'ui/spl/genres/grand-opera.spl']],
-      parts: [{ name: 'Dials', bars: [['Lilt', 0.15, '15']] }] }
+    { name: 'CI', about: 'Run tests on every push',
+      facts: [['Triggers', 'push, pull_request'], ['Config', 'package.json', 'package.json']],
+      parts: [{ name: 'Jobs', bars: [['test', 0.6, '3 steps']] }] }
 
 - `name` is the thing's own name, and not the file's when it has a better one. `about` is what it says of itself, in its words.
 - `facts` are the few single values one looks for first: six or so. A third entry is the path of a file it names. It is a link when that file is there.

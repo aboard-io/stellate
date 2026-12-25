@@ -1,5 +1,6 @@
 // Small syntax tokenizer for atlas text content: emits [line, start, end, class] spans
 // with absolute line indices matching ui/lib/atlas/space.js and scene.js. MIT
+import { extraTokenModes } from './adapters.mjs';
 
 export const CLASSES = ['keyword', 'string', 'comment', 'number', 'name'];
 const KW = 0, STR = 1, COM = 2, NUM = 3, NAME = 4;
@@ -24,10 +25,10 @@ const CPP_KW = new Set([
   'int32_t', 'int64_t',
 ]);
 
-const SPL_KW = new Set([
+const HASH_KW = new Set([
   'and', 'as', 'break', 'continue', 'def', 'elif', 'else', 'end', 'false', 'fn', 'for',
-  'from', 'if', 'import', 'in', 'let', 'not', 'null', 'or', 'pass', 'return', 'say',
-  'then', 'true', 'use', 'while', 'with', 'yield', 'do', 'done', 'fi', 'local', 'export',
+  'from', 'if', 'import', 'in', 'let', 'not', 'null', 'or', 'pass', 'return',
+  'then', 'true', 'while', 'with', 'yield', 'do', 'done', 'fi', 'local', 'export',
 ]);
 
 const GO_KW = new Set([
@@ -44,11 +45,13 @@ const isIdent = c => isIdentStart(c) || (c >= 48 && c <= 57);
 const isDigit = c => c >= 48 && c <= 57;
 
 function modeFor(ext) {
+  const extra = extraTokenModes.get(ext);
+  if (extra) return extra.mode;
   switch (ext) {
     case 'js': case 'mjs': case 'cjs': case 'ts': case 'tsx': case 'jsx': return 'js';
     case 'cpp': case 'cc': case 'cxx': case 'c': case 'h': case 'hpp': case 'mm': case 'inc': case 'java': case 'cs': case 'proto': return 'cpp';
     case 'go': case 'rs': case 'kt': case 'swift': return 'go';
-    case 'spl': case 'py': case 'sh': case 'cmake': case 'yml': case 'yaml': return 'hash';
+    case 'py': case 'sh': case 'cmake': case 'yml': case 'yaml': return 'hash';
     case 'json': case 'webmanifest': return 'json';
     case 'css': return 'css';
     case 'md': return 'md';
@@ -105,7 +108,8 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
     }
   }
 
-  const kwSet = mode === 'js' ? JS_KW : mode === 'cpp' ? CPP_KW : mode === 'go' ? GO_KW : mode === 'hash' ? SPL_KW : null;
+  const extraSpec = extraTokenModes.get(ext);
+  const kwSet = extraSpec?.keywords || (mode === 'js' ? JS_KW : mode === 'cpp' ? CPP_KW : mode === 'go' ? GO_KW : mode === 'hash' ? HASH_KW : null);
 
   for (let li = start; li < end; ++li) {
     const s = lines[li];

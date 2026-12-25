@@ -1,6 +1,6 @@
 # Connections
 
-*Proposed section for `docs/ZUI-MATH.md` (covering `ui/lib/atlas/links.js` and a matching C++17 port in `src/atlas/`). Numbers in, numbers out; nothing about a web page, pixels or fonts. MIT.*
+*Section for `docs/ZUI-MATH.md` (covering `ui/lib/atlas/links.js` and any native C++17 port). Numbers in, numbers out; nothing about a web page, pixels or fonts. MIT.*
 
 ## 13. Connections
 
@@ -92,7 +92,7 @@ On narrow viewports ($W < 600$, e.g. a phone at $390 \times 844$, §13), there i
 - Every count or summary label uses size $\ge 11$ px (scaled by `unit`) and is placed only where its bounding box overlaps zero drawn names; if no clear slot exists, it is omitted rather than drawn on a name.
 - All lines, dashes, caps, and badges emit only `rect` and `text` `Op`s (short dash for `in`, long dash for `out`, solid thick stroke for cycle back-edges), so WebGL2 (`gl.js`), Canvas, terminal (`term.js`), and native Metal/CoreGraphics renderers draw them without new op types.
 
-### 13.6 C++17 implementation notes (`src/atlas/`)
+### 13.6 Native C++17 implementation notes
 
 - All constants ($\eta, \tau, \varepsilon, \gamma, \beta, \text{BACK}, M$) are dimensionless `double`s / integers.
 - For interactive caps ($24$ desktop / $5$ phone routes), corridor grids stay bounded ($N_X, N_Y \le 120$), so Dijkstra scratch arrays fit in caller-provided buffers with zero per-frame heap allocations, matching `atlas.hpp`.
