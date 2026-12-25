@@ -40,8 +40,12 @@ alone? "Nothing" is an answer, but it is said in the declaration. So things work
 
 **Hearing.** A thing tied to the way out keeps its level wherever it stands. An untied thing sounds through the air.
 The two microphones and any listening thing hear it later and more softly from farther away. Hold a string to hear what it carries.
+A Harp answers the average of the other untied sources at its strings’ fundamentals. Each string loses part of
+its vibration every sample and takes in at most that much from the room. At full HEARS the combined answer
+returns at most three quarters of the strongest sound that arrived. A wired signal still drives the bridge directly.
 
 **Water.** Choose Pour water on a thing to pour 20 grams there at the start of each round.
+With the song stopped, setting or moving the pour wets the spot immediately.
 The water stays over that spot when you move the thing. The highest solid beneath it gets wet.
 Choose Stop pouring on the Table to clear the spot.
 
@@ -52,6 +56,9 @@ sound are solved at the audio rate. What misses rolls on the floor and can be pi
 **Time.** The song decides the events, physics what is between them. A thing bends its own physics slightly to land on
 the beat, or says that it cannot. The start, the seed and the dated gestures are kept, with checkpoints for a jump in
 the song, so what is heard live and what is exported are the same.
+When the song plays into the next round, the movement starts again while the instruments and the room ring on.
+A held key stays down. A fresh strike on the downbeat starts the voice again.
+Looping back, seeking, playing from stopped or starting a new Table clears the sound first.
 
 **Space.** The Tape Table's floor, rails, light and centimetres (ui/tape-room.js, ui/tape-studio.js). Nothing stands
 in anything else; the nearest free place is shown while a thing is moved. Drag it by its foot; play it above. `0` or a

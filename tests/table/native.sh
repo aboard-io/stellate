@@ -1,0 +1,24 @@
+# Run from the repository root with sh tests/table/native.sh [stress].
+# Exercise the actual Unit, including its round clock, without rebuilding wasm.
+set -eu
+export LC_ALL=C
+dir=tests/table/build-native
+mkdir -p "$dir"
+(
+    cd "$dir"
+    math=../../../third_party/musl-math
+    cc -c -std=gnu99 -O2 -ffp-contract=off -fno-builtin -w \
+        -U__FP_FAST_FMA -U__FP_FAST_FMAF -I"$math" \
+        -include "$math/s88m_prefix.h" "$math"/*.c
+    cc -c ../../../third_party/yyjson/yyjson.c
+)
+src=src/stellate88
+# Only the shared maths is needed from the unit registry.
+sed -n '/^double tanPi(/,/^}/p' "$src"/Unit.cpp > "$dir"/tan.inc
+c++ -std=c++20 -O2 -ffp-contract=off -D_GLIBCXX_ASSERTIONS \
+    -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_EXTENSIVE \
+    tests/table/native.cpp "$src"/Tabletop.cpp "$src"/Json.cpp \
+    "$src"/Piano.cpp "$src"/FreeReed.cpp "$src"/Brass.cpp \
+    "$dir"/[a-z_]*.o -o "$dir"/check
+"$dir"/check high
+"$dir"/check "$@"

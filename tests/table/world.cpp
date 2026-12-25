@@ -37,6 +37,14 @@ int main() {
     w.silent = true;
     assert(w.heard(ear)[5] == 0);
 
+    w.silent = false;
+    for (int i = 2; i < 12; ++i) {
+        w.things = i + 1;
+        w.put[i] = w.put[1];
+        w.air[i] = air;
+        assert(std::fabs(w.heard(ear)[5] - pulse[5]) < 1e-6f);
+    }
+
     Contact hit;
     const Solid rail { Solid::CAPSULE, 0, 0, 4, 1, 20, 0, 90 };
     rail.touch({ 0, 12, 5 }, 2, hit);
@@ -46,6 +54,15 @@ int main() {
     assert(hit.normal.z == 1 && hit.depth == 2);
     const Solid ramp { Solid::BOX, 0, 0, 0, 20, 4, 2, 0, 45 };
     assert(std::fabs(ramp.roof({ 2, 0, 0 }) - ramp.roof({ -2, 0, 0 }) - 4) < 0.001f);
+    const Solid drum { Solid::CYLINDER, 0, 0, 0, 5, 10, 0, 90, 60 };
+    for (Vec axis : {Vec {1, 0, 0}, Vec {0, 0, 1}}) {
+        Contact inside;
+        const Vec out = drum.normal(axis);
+        drum.touch(drum.centre + out * 4, 1, inside);
+        std::fprintf(stderr, "normal dot %.6f\n", dot(inside.normal, out));
+        assert(dot(inside.normal, out) > 0.9999f);
+        assert(std::fabs(inside.depth - 2) < 0.001f);
+    }
     std::puts(ok ? "ok" : "wrong");
     return ok ? 0 : 1;
 }

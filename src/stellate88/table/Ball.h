@@ -38,7 +38,12 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double sr_) override { sr = float(sr_); }
-    void reset() override { for (int m = 0; m < MODES; ++m) re[m] = im[m] = 0; for (Push& p : push) p.left = 0; loud = 0; dc[0] = dc[1] = 0; }
+    void reset() override {
+        b.down = 0;
+        for (int m = 0; m < MODES; ++m) re[m] = im[m] = 0;
+        for (Push& p : push) p.left = 0;
+        loud = dc[0] = dc[1] = 0;
+    }
 
     // ---- movement
     void begin(World& w) override {
