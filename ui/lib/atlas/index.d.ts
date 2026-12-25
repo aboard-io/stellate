@@ -96,6 +96,16 @@ export interface Source {
   search(q: string, limit?: number, signal?: AbortSignal): Promise<Hit[]>;
   /** where the picture of a thing is (a waveform, notes, letters, a picture), or '' when it has none. A chunk's `more` has 8 for what has one */
   picture?(id: string, rev?: string): string;
+  /** Optional local summaries, without loading another chunk. */
+  inside?(id: string): string[] | undefined;
+  more?(count: number): string;
+  /** Draw a preview in place of the children at this scale. */
+  face?(id: string, box: Rect, win: { w: number; h: number }, chosen?: string | null):
+    ((body: Rect & {
+      unit: number; ink: string; a: number;
+      measure(text: string, weight: number): number;
+      wrap(text: string, width: number, height: number): string[];
+    }) => Op[]) | undefined;
   /** the chunk ids from the root to the one that holds this node, to fly to a thing that is not loaded */
   path(id: string, signal?: AbortSignal): Promise<string[]>;
   /** told when chunks change: their ids. Returns the way to stop */

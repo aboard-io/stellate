@@ -30,7 +30,7 @@ A guided tutorial ([tutorial.js](../ui/tutorial.js)) works on the open song. In 
 
 | Part | Code |
 | --- | --- |
-| The plane, both views, the finder, addresses | [surface.js](../ui/surface.js), with what is where in `surface-map.js`, `surface-land.js` and `surface-folders.js` |
+| The plane, both views, the finder, addresses | [surface.js](../ui/surface.js), with the editor in `surface-map.js` and the library in `surface-atlas.js` and `library-source.js` |
 | The rows of the song, the bar and the drawer | `ui/daw.js` and `ui/daw-*.js` ([DAW.md](DAW.md)) |
 | What the library lists, and hearing and using each thing | [browse.js](../ui/browse.js), [audition.js](../ui/audition.js) |
 | Rooms drawn on the page: chords, score, scripts, recording, export, decks | [rooms.js](../ui/rooms.js) and `ui/room-*.js` |
@@ -51,7 +51,7 @@ Everything has one, written after the `#`. [surface.js](../ui/surface.js) reads 
 | Address | Shows |
 | --- | --- |
 | nothing, or `#song` | The song |
-| `#map` and `#map/sounds/keys` | The map, at a folder |
+| `#map` and `#map/at/lib%2Fsounds` | The map, at a folder |
 | `#room:recording/in`, `#studio:acid/in`, `#rack:eurorack-plucks/in` | A room, open |
 | `#manual.first-song/in` | A chapter of the manual |
 | `#s=…` and `#p=…` | A song or a sound carried in the link itself |

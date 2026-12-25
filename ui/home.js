@@ -33,10 +33,10 @@ window.S88Host.use({
   say: t => g().say(t), frame: () => ++frame, confirm: (q, yes) => question(q || {}, yes), prompt: (q, answer) => question(q || {}, answer, true),
   download: (name, bytes, mime) => { const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true; },
   go: key => {
-    if (/^#/.test(key)) { location.hash = key; return; }
+    if (/^#/.test(key)) { if (!window.S88Surface.route(key)) location.hash = key; return; }
     const k = String(key).toLowerCase(), nav = window.S88App.nav, tab = TABS[k];
     if (k === 'table') g().U.t = window.S88State.U.track; // (its cube is a track's: the one the command chose)
-    if (tab) { g().U.tab = tab; g().U.shut = false; g().paint(); return; }
+    if (tab) { if (window.S88Surface.mapped) nav.song(); g().U.tab = tab; g().U.shut = false; g().paint(); return; }
     if (k === 'arrange' || k === 'song') nav.song();
     if (k === 'studios' || k === 'files') { nav.song(); nav.library(k === 'files' ? 'songs' : k); }
   },

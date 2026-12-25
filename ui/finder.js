@@ -1,4 +1,4 @@
-// THE FINDER: the tree of ui/browse.js as a list beside the plane, which has the same tree laid out (ui/surface-map.js). A shelf,
+// THE FINDER: the tree of ui/browse.js as a list beside the song. A shelf,
 // its families, their things; or whatever a few words find, by shelf. What is chosen stands at the foot, with what can be done
 // with it, whether it was chosen here or on the plane. Defines S88Finder: a function of the page's helpers and what the page does.
 (function () {
@@ -21,7 +21,7 @@ const P = window.S88Plain, { h, icon } = P;
 
 const shelfLbl = s => s ? shelves[s.id]?.name() || s.name : '';
 const shelfAbout = s => s ? shelves[s.id]?.about() || s.about : '';
-const famLbl = name => window.S88SurfaceFolders.title(name);
+const famLbl = name => window.S88LibraryFamilies.title(name);
 window.S88Finder = (g, page) => {
 const B = g.browse, Icons = window.S88Icons, pic = (e, size) => /^synth:/.test(e.icon || '') ? h('span', { class: 'ic' }, icon(e.icon, size + 2)) : h('span', { class: 'ic', html: (e.icon && Icons.svg(e.icon, size)) || '' });
 let q = '', at = '', e = null, shut = true, more = '';
@@ -42,15 +42,15 @@ function paint(top) {
     else out = B.shelves.map(x => h('button', { type: 'button', class: 'row shelf', 'data-id': x.id, onclick: () => to(x.id) }, pic(x, 22), h('span', null, h('b', null, shelfLbl(x)), h('em', null, shelfAbout(x))), h('small', null, x.n))).concat(h('button', { type: 'button', class: 'row shelf', onclick: () => page.fly('manual') }, pic({ icon: 'studyCode' }, 22), h('span', null, h('b', null, msg('app-manual')), h('em', null, msg('app-manual-about'))), h('small', null, page.chapters('').length || ''))); }
   list.replaceChildren(...out); list.scrollTop = top ? 0 : was; if (had) { const b = list.querySelector('[data-id="' + CSS.escape(had) + '"]'); if (b) b.focus({ preventScroll: true }); } page.dirty();
 }
-function to(id, still) { at = id; q = field.value = ''; more = ''; paint(true); if (!still) page.look(id); }
+function to(id) { at = id; q = field.value = ''; more = ''; paint(true); }
 /** chosen: it is at the foot, and heard if it can be */
-function pick(x, quiet) { if (x.go) return x.go(); e = x; g.shown = x.id; if (!quiet && x.hear && B.on !== x.id) B.hear(x); page.chosen(x, quiet); paint(); paintHand(); }
+function pick(x, quiet) { if (x.go) return x.go(); e = x; if (!quiet && x.hear && B.on !== x.id) B.hear(x); page.chosen(x, quiet); paint(); paintHand(); }
 const act = x => { if (x.go) return x.go(); if (x.open) return page.enter(x); if (x.use) return B.use(x, g.U.t); };
 function paintHand() { if (!e || shut) { hand.replaceChildren(); hand.hidden = true; el.style.setProperty('--hand-h', '0px'); return; } hand.hidden = false; const on = B.on === e.id, t = g.track(), whole = e.shelf === 'songs' || e.shelf === 'genres' || e.shelf === 'commands';
   hand.replaceChildren(h('header', null, pic(e, 30), h('span', null, h('b', null, e.name), h('small', null, [shelfLbl(shelfOf(e.shelf)), famLbl(e.family)].filter(Boolean).join(', '))), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('app-put-away'), onclick: () => put(null) }, icon('close', 15))), e.about && h('p', null, e.about),
     h('div', { class: 'acts' }, e.hear && h('button', { type: 'button', class: 'pl-b', 'data-k': 'hear', 'aria-pressed': String(on), onclick: () => B.hear(e) }, on ? h('i', { class: 'sq' }) : icon('audio', 17), on ? msg('app-stop') : msg('app-hear')), e.use && h('button', { type: 'button', class: 'pl-b go', 'data-k': 'use', onclick: () => B.use(e, g.U.t) }, whole ? e.verb : msg('app-use-on', { name: g.nice(t.name) })), e.open && h('button', { type: 'button', class: 'pl-b' + (e.use ? '' : ' go'), 'data-k': 'open', onclick: () => page.enter(e) }, e.shelf === 'learn' ? msg('app-start') : msg('app-open')), e.shelf === 'genres' && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'change', onclick: () => g.enter('room:compose?genre=' + e.src.raw.name) }, msg('app-change-it-first')), e.del && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'del', title: msg('app-throw-away'), 'aria-label': msg('finder-throw-away', { name: e.name }), onclick: ev => window.S88Plain.menu(ev.currentTarget, [{ head: msg('finder-throw-away-for-good', { name: e.name }) }, { label: msg('app-throw-away'), bad: true, go: async () => { const n = e.name; await B.remove(e); put(null); g.say(msg('finder-is-gone', { value: n })); } }], { label: msg('app-throw-away') }) }, icon('bin', 16)), h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'show', title: msg('finder-where-it-stands-on-the-plane'), onclick: () => page.show(e) }, icon('search', 16), msg('app-show'))));
   requestAnimationFrame(() => { if (!hand.hidden && hand.offsetHeight) el.style.setProperty('--hand-h', hand.offsetHeight + 22 + 'px'); }); }
-const put = x => { e = x; g.shown = x ? x.id : ''; if (!x) B.stop(); paint(); paintHand(); page.dirty(); };
+const put = x => { e = x; if (!x) B.stop(); paint(); paintHand(); page.dirty(); };
 function open(id, words) { shut = false; document.body.classList.add('finding'); if (id != null) at = id; if (words != null) field.value = q = words; paint(true); paintHand(); field.focus({ preventScroll: true }); field.select(); page.dirty(); page.room(); }
 function close() { shut = true; g.found = null; hand.hidden = true; el.style.setProperty('--hand-h', '0px'); document.body.classList.remove('finding'); page.dirty(); page.room(); if (el.contains(document.activeElement)) document.activeElement.blur(); }
 let wait = 0; field.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(() => { q = field.value.trim(); more = ''; paint(true); }, 70); });

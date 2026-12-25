@@ -134,7 +134,7 @@ export function scan(file, src) {
         if (/^(label|title|hint|placeholder|tooltip|message)$/.test(n.id.name)) display(n.init, n.id.name);
       }
       // Also show likely prose in the screen's lesson and option tables for manual review.
-      if (screen.test(file) && file !== 'surface-folders.js' && literal(n) && parent.key !== n &&
+      if (screen.test(file) && literal(n) && parent.key !== n &&
           !parent.operator &&
           /[A-Z][a-z]+ [a-z]{2}/.test(n.value) && !/[#<>{}\n/]/.test(n.value)) prose.push(n);
       if (n.type === 'VariableDeclarator' && n.init?.type === 'ArrayExpression') {

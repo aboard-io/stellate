@@ -178,16 +178,22 @@ function mount(el, map, look = {}) {
   const modes = { map: 'Map', tree: 'Outline', card: 'One at a time' }, switches = {};
   const Columns = globalThis.S88AtlasColumnsView;
   if (Columns) modes.browser = 'Browser';
-  for (const [k, name] of Object.entries(modes)) switches[k] = button(bar, name, () => show(k));
+  const words = look.words || {};
+  if (look.navigation) bar.hidden = true;
+  else for (const [k, name] of Object.entries(modes))
+    switches[k] = button(bar, name, () => show(k));
   const actions = add(nav, 'div');
   nav.insertBefore(actions, items);
   actions.className = 'access-bar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'How to look'); actions.setAttribute('role', 'toolbar'); actions.setAttribute('aria-label', 'Outline');
   const crumbs = add(nav, 'nav'); nav.insertBefore(crumbs, items); crumbs.className = 'access-trail'; crumbs.hidden = true; crumbs.setAttribute('aria-label', 'Zoomed in on'); items.setAttribute('aria-multiselectable', 'true');
-  button(actions, 'Zoom in', () => zoomTo(current));
-  button(actions, 'Zoom out', zoomOut);
-  button(actions, 'Fold all', () => foldAll(true));
-  button(actions, 'Unfold a level', () => foldAll(false));
-  button(actions, 'Open', enter);
+  function zoom(by) { return by > 1 ? zoomTo(current) : zoomOut(); }
+  if (!look.navigation) {
+    button(actions, 'Zoom in', () => zoom(2));
+    button(actions, 'Zoom out', zoomOut);
+  }
+  button(actions, words.fold || 'Fold all', () => foldAll(true));
+  button(actions, words.unfold || 'Unfold a level', () => foldAll(false));
+  button(actions, words.open || 'Open', enter);
   const outlineTools = [...actions.children];
   function resize(delta) {
     if (map.run) return map.run(delta > 0 ? 'type.larger' : 'type.smaller');
@@ -195,10 +201,13 @@ function mount(el, map, look = {}) {
     update({ u }); announce({ message: 'Type ' + u + ' of 4' });
   }
   add(actions, 'span').className = 'access-gap';
-  button(actions, 'Type −', () => resize(-1));
-  button(actions, 'Type +', () => resize(1));
+  const typeButtons = [
+    button(actions, words.smaller || 'Type −', () => resize(-1)),
+    button(actions, words.larger || 'Type +', () => resize(1))
+  ];
+  const grounds = {};
   for (const ground of ['paper', 'white', 'black'])
-    button(actions, ground[0].toUpperCase() + ground.slice(1), e => {
+    grounds[ground] = button(actions, words[ground] || ground[0].toUpperCase() + ground.slice(1), e => {
       if (map.run) return map.run('type.ground', { name: ground });
       update({ ground }); announce({ message: e.currentTarget.textContent + ' ground' });
     });
@@ -214,7 +223,8 @@ function mount(el, map, look = {}) {
   }
   function show(k, take = true) {
     mode = nav.dataset.view = el.dataset.view = k;
-    for (const key in modes) switches[key].setAttribute('aria-pressed', String(key === mode));
+    look.navigation?.(mode);
+    for (const key in switches) switches[key].setAttribute('aria-pressed', String(key === mode));
     actions.hidden = mode === 'map'; article.hidden = mode !== 'card';
     const browsing = mode === 'browser';
     nav.classList.toggle('barred', !!look.bar);
@@ -496,16 +506,15 @@ function mount(el, map, look = {}) {
     el.dataset.ground = data.ground || 'paper';
     const u = size(data.u).u;
     el.style.setProperty('--atlas-u', u);
-    for (const b of actions.children) {
-      const name = b.textContent.toLowerCase(); if (b.localName !== 'button') continue;
-      if (['white', 'paper', 'black'].includes(name)) b.setAttribute('aria-pressed', String(name === el.dataset.ground));
-      if (name.startsWith('type')) b.setAttribute('aria-label', b.textContent + ', now ' + u + ' of 4');
-    }
+    for (const [key, b] of Object.entries(grounds))
+      b.setAttribute('aria-pressed', String(key === el.dataset.ground));
+    for (const b of typeButtons) b.setAttribute('aria-label',
+      words.type?.(b.textContent, u) || b.textContent + ', now ' + u + ' of 4');
     refresh();
   }
   update(); show('map', false); tick();
   return {
-    show, get mode() { return mode; },
+    show, zoom, get mode() { return mode; },
     /** the way to what is chosen in the browser */ get path() { return browser ? browser.path : null; },
      update, announce, close() {
     if (browser) {

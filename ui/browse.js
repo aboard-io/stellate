@@ -1,7 +1,7 @@
 // ONE PLACE FOR EVERYTHING THERE IS: sounds, effects, parts, racks, songs, genres, rooms, pictures, lessons, scripts, commands
 // and the manual, each one entry in one tree. Nothing is listed here: the entries are read from the lists the app has
 // (S88Library, S88SysModules.buildCatalog, ui/spl/scripts.json, S88C, the manual's index), and where an entry stands is
-// theirs to say too (S88Shelf.place). It draws nothing: the surface lays the tree out (ui/surface-map.js), and its finder
+// theirs to say too (S88Shelf.place). It draws nothing: Atlas lays the tree out (ui/library-source.js), and its finder
 // lists the same tree (ui/finder.js). Defines S88Browse, a function of the page's helpers (g):
 //   await ready()              the lists, loaded once
 //   shelves                    [{ id, name, icon, about, n, families: [{ id, name, items }] }]

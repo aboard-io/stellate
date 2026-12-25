@@ -30,7 +30,12 @@ const known = async (/** @type {any} */ w) => {
   Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w); return null; };
 const told = (/** @type {any} */ e) => ({ id: e.id, address: '#' + e.id + (e.open ? '/in' : ''), name: e.name, shelf: e.shelf, family: e.family, about: e.about || '', hear: !!e.hear, use: !!e.use, open: !!e.open });
 /** a list found: said, for a script or a line typed, and given back */
-const list = (/** @type {any[]} */ l, /** @type {number} */ max) => { const items = l.slice(0, max); Host.say(l.length ? l.length + ' found: ' + items.slice(0, 5).map(x => x.name + ' (' + x.id + ')').join(', ') + (l.length > 5 ? '…' : '') : 'Nothing found'); return { n: l.length, items }; };
+const list = (/** @type {any[]} */ l, /** @type {number} */ max) => {
+  const items = l.slice(0, max);
+  const names = items.slice(0, 5).map(x => x.name).join(', ') + (l.length > 5 ? '…' : '');
+  Host.say(A.nav?.found?.(l.length, names) ?? (l.length ? l.length + ' found: ' + names : 'Nothing found'));
+  return { n: l.length, items };
+};
 const noPage = 'This needs the page', page = 'It moves the page', seen = () => !!A.nav;
 const go = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string} */ tip, /** @type {any} */ run, /** @type {any} */ args = {}, /** @type {any} */ gen = () => ({})) => ({ id, args, label, icon, tip, screen: page, when: seen, whyNot: noPage, writes: [], gen, run });
 
@@ -46,12 +51,19 @@ C.defs('files', [
     confirm: { title: 'THROW IT AWAY', text: (c, a) => 'Throw ' + ((A.shelves && A.shelves.get(a.id)) || { name: a.id }).name + ' away for good?', ok: 'THROW AWAY' }, gen: () => null, run: (c, a) => shelves().remove(shelves().get(a.id)) },
 ]);
 C.defs('ui', [
-  go('go.map', 'MAP', 'vidGlobe', 'Everything there is, on one map to zoom', () => { A.nav.view(true); }),
+  go('go.map', 'MAP', 'vidGlobe', 'Everything there is, on one map to zoom', () => A.nav.view(true)),
   go('go.song', 'SONG', 'pSong', 'The song’s own page, with its editor and its library', () => { A.nav.view(false); }),
   go('go.back', 'BACK', 'left', 'Close what is open, or go out one', () => { A.nav.back(); }),
-  go('go.all', 'EVERYTHING', 'vidGlobe', 'All of it in the window', () => { A.nav.all(); }),
-  go('go.zoom', 'ZOOM', 'magnifier', 'Nearer, over 1, or further, under 1: 2 is twice as near', (/** @type {any} */ c, /** @type {any} */ a) => { A.nav.zoom(a.by); }, { by: 'num' }, () => ({ by: 1.5 })),
-  go('go.places', 'PLACES', 'magnifier', 'The places of the song with those words in them, and their ids', (/** @type {any} */ c, /** @type {any} */ a) => { return list(A.nav.places(a.text || '').map((/** @type {any} */ x) => ({ address: '#' + x.id, ...x })), 40); }, { text: 'str?' }, () => ({ text: 'bass' })),
+  go('go.all', 'EVERYTHING', 'vidGlobe', 'All of it in the window', () => A.nav.all()),
+  go('go.zoom', 'ZOOM', 'magnifier', 'Nearer, over 1, or further, under 1: 2 is twice as near', (/** @type {any} */ c, /** @type {any} */ a) => A.nav.zoom(a.by), { by: 'num' }, () => ({ by: 1.5 })),
+  go('go.places', 'PLACES', 'magnifier', 'The places of the song with those words in them, and their ids',
+    (/** @type {any} */ c, /** @type {any} */ a) => {
+      // The editor already has its list. Atlas may need to read a chapter.
+      const places = A.nav.places(a.text || '');
+      const show = (/** @type {any[]} */ items) =>
+        list(items.map(x => ({ address: '#' + x.id, ...x })), 40);
+      return Array.isArray(places) ? show(places) : Promise.resolve(places).then(show);
+    }, { text: 'str?' }, () => ({ text: 'bass' })),
   go('go.where', 'WHERE', 'magnifier', 'What the page is looking at', () => { const w = A.nav.where(); Host.say((w.name || w.at || 'Everything') + (w.open ? ', open' : '') + ', on the ' + w.view); return w; }),
 ]);
 })();

@@ -33,8 +33,8 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | --- | --- | --- | --- | --- |
 | Song, rows and drawer, docs/DAW.md:10–18 | Part stripes | Aligned notes | Time, Arrange | F2. A permanent drawer takes away song space. Open the selected editor alone. |
 | Values and gestures, docs/HIG.md:189 | Value tick | True position | Owner, keyboard steps | F2. Wheel edits conflict with scrolling. Keep arrow and drag edits and give plain wheel to scroll. |
-| Pictures and links, docs/HIG.md:253–267 | Family mark | Measured state | Owner, named controls and list | Pass. Preserve measured pictures and the equivalent list. |
-| Sizes and keys, docs/HIG.md:232–234 and :274–280 | Mark only | Focus ring | Owner, normal size | Pass as locked guidance. Keep group navigation and 44 px touch targets. |
+| Pictures and links, docs/HIG.md:252–253 | Family mark | Measured state | Owner, named controls and list | Pass. Preserve measured pictures and the equivalent list. |
+| Sizes and keys, docs/HIG.md:231–233 and :273–274 | Mark only | Focus ring | Owner, normal size | Pass as locked guidance. Keep group navigation and 44 px touch targets. |
 | Controls at intermediate distances, docs/SURFACE.md:29–38 | Stage mark | Readout | Form | F1. Controls appear while navigating. Retire those levels. |
 | One press, docs/SURFACE.md:64–75 | Shelf mark | Preview | Page, explicit action | F1. Replace instant application with opening the item. |
 | Snapping, docs/SURFACE.md:51–56 | Tool mark | Subject | Declared editor | F2. Local zoom is excluded. Delegate pinch by traits. |
@@ -46,9 +46,9 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | Camera, dock and Find use window insets, surface.js:15–36 | Space mark | Work area | Owner, host | Pass for host measurement only. Publish insets once. |
 | Handlers and editor entry, surface.js:300–308, :349 | Edge cue | Facing item | Owner, switch once | F2. Hardcoded eligible kinds, size and 700 ms guard. Use traits, visible cover and gesture lifetime. |
 | Pinch exit, surface.js:322–326 | Parent bounds | Return point | Owner, release | F2. Exits during motion after an extra 80 px or wheel sum 110. Use the shared release machine. |
-| Path, ruler, minimap, search and arrows, surface.js:203, :256, :265, :341, :395 | Location | Current bar and match | Owner, fixed header | F2. Multiple navigation surfaces compete for space. Replace minimap and drawer with Where and inline Find. |
+| Song path and arrows, surface.js:236, :347 | Location | Current bar | Owner, header | Pass for the song. Atlas owns navigation on Map. |
 | Dropped elements and selection, surface.js:111, :160, :333 | Corner | Selected id | Owner, restored focus | F1. Removing an element destroys uncommitted DOM state. Flush drafts to the host on input. |
-| `track` frames a row, surface-land.js:30, surface.js:273 | Instrument stripe | Regions above devices | Map | F3. Skipped in small-item pass at surface.js:186. Draw a continuous named track. |
+| `track` in the live song, lib/atlas/source-song.js:40 | Instrument stripe | Regions | Song | Pass for entry to the editor through the live song. |
 | `head` mounts track actions, surface.js:82, daw.js:117 | Speaker tab | Level, mute, solo | Form, track actions | F1. Scaled live head. Expose actions only after opening. |
 | `row` and `rowhead` reuse row DOM, surface-map.js:39, surface.js:74 | Trace and flag | Values and units | Time and Form respectively | F1. Split drawing from editable rows and head menus. |
 | `part` resizes and opens menu, surface.js:75, :96 | Repeat bracket | Span and repeat | Form, length and copy | F1. Replace live grip by end tick. |
@@ -58,17 +58,12 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | `clip` is a recording button even on free tracks, surface-map.js:56–58, surface.js:80 | Cut wave | Peaks or MIDI events | Time, trim | F2. Free clip sends the user to Sound. Route by clip and media type. |
 | `moves` grows a lane over the song, surface.js:45, :253 | Wave over dots | Aligned lanes | Time, edit points | F2. A second expansion state competes with lock. Keep its bar anchor in one lock. |
 | `card` shows live settings, surface-map.js:64–83 | Dial arc | Stage values | Form, settings | F1 C. Replace generic coloured blocks at surface.js:194 with stage marks. |
-| `drawer` fills a module grid, surface-land.js:16, :35–41 | Module stack | Active modules | Desk, selected tab | F2 D. Remove temporary tab switching and layout probes from preview. |
-| `place` points to a room, surface-land.js:32, :39 | Door and tool | Selected subject | Desk by default | F3 R. Resolve the room key before choosing traits. |
-| `folder` constructs groups and packs them, surface-folders.js:53, :66, surface-land.js:49 | Tabbed outline | Children and count | Map, fit | Pass for grouping and packing. Keep the tree separate from rendering. |
-| Folder painter and opening, surface.js:127, :144 | Shelf outline | Pinned heading | Map | F3. Uses child size and phone thresholds. Use the shared area and cover thresholds. |
-| `tile` opens a shelf entry, surface-land.js:54, surface.js:286–291 | Shelf tag | Facts and target | Page by default | F1 T. End direct use and automatic audition on entry. |
-| `chapter` lays out manual columns, surface-land.js:63, surface.js:103, :280 | Folded page | Headings and text | Page, reading position | F2. Current fit can run sideways. Reflow to one readable column and remember section. |
-| `preset` edits a copy, surface-near.js:13–18, :36–42 | Patch contour | Draft and target | Page, hear and apply | F1 C. Keep the copy outside the tile. Remove first-compatible fallback when the chosen track vanishes. |
-| `genre` and `project` replace song, surface.js:288 | Rhythm fan and bound tracks | Pattern facts and arrangement | Page, Write or Open | F1. Show the saved song or genre before replacing anything. |
-| `command` runs or asks, surface.js:289, surface-near.js:47 | Return hook | Effect and availability | Form, arguments and Run | F1. Never dispatch from a map hit. Preserve typed arguments by id. |
-| `picture` adds a scene, surface.js:290 | Framed landscape | Still and scene | Page, Insert | F1. Separate viewing and inserting. |
-| Saved item actions, surface-near.js:48–50 | Ownership dot | Changed flag | Owner, add and delete | F1. Confirmation lives on a button. Keep it inside the locked action and cancel on exit. |
+| `drawer` opens the song's chords or video, surface-map.js:46–47 | Module stack | Active modules | Desk | Pass for access through the song. |
+| `place` and `folder`, library-source.js:186, :242 | Name | Held heading | Map | Pass for shared geometry in Map and Outline. |
+| `tile` and `preset`, surface-atlas.js:274 | Name | Wave | Page | Pass for explicit Use with a named target. |
+| `chapter`, surface-atlas.js:235 | Title | Headings | Reader | Pass for links and heading addresses. |
+| `genre` and `project`, library-preview.js:5, library-source.js:281 | Title | Sheet | Page | Pass for keeping a copy before replacing the song. |
+| `command` and `picture`, library-source.js:281 | Name | Preview | Page | Pass for routing through the command graph. |
 
 ## Song editors and devices
 
@@ -76,25 +71,25 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | --- | --- | --- | --- | --- |
 | `song` Arrange sizes rows to screen, daw.js:136–139 | Stacked timelines | Tracks and loop | Time, arrange | F2. Compute row density from allocated box. |
 | `transport` bar, tempo, key, undo and export, daw.js:59–84 | Triangle | Position and run state | Owner, play and undo | F2. Bar menus use global popup. Keep status on map and put settings in Files. |
-| `files` opens, shares, saves and handles drops, daw-files.js:16, :79–82, :98, surface-land.js:20 | Binding rings | Save state, tempo and key | Form, name and files | F1. Live name field and drop overlay. Stage imports at named destination and keep rename draft. |
-| Module grid, More and schema fields, daw-grid.js:33–39, daw-settings.js:14–27, daw.js:198 | Stack | Enabled groups | Owner, More | F2 D. Keep schema and column packing, build controls once in allocated space. |
+| `files` opens, shares, saves and handles drops, daw-files.js:16, :79–82, :98 | Binding rings | Save state, tempo and key | Form, name and files | F1. Live name field and drop overlay. Stage imports at named destination and keep rename draft. |
+| Module grid, More and schema fields, daw-grid.js:33–39, daw-settings.js:14–27, daw.js:200 | Stack | Enabled groups | Owner, More | F2 D. Keep schema and column packing, build controls once in allocated space. |
 | Sound browser, daw.js:363–371 | Shelf | Selected track and matches | Page, preview | F2. Aside duplicates library. Go to Sounds with target. |
 | `chords` lane and progression, daw-rows.js:43, daw.js:303, surface-map.js:44 | Key stack | Runs, voicing and links | Time, progression | F1 D. Filling a drawer sets the part. Read by id until open. |
-| `transitions` and `feel`, daw-rows.js:58–80 | Wedges and contours | Span, amount and curves | Time, edit boundary or rewrite | F1. Row menus and rewrite controls are live. Require locked edit. |
+| `transitions` and `feel`, daw-rows.js:58–79 | Wedges and contours | Span, amount and curves | Time, edit boundary or rewrite | F1. Row menus and rewrite controls are live. Require locked edit. |
 | `tempo` and automation, daw-rows.js:89–110 | Pendulum and trace | Ramp and points | Time, point editing | F1. Isolate curve input from pan. Preserve units and selection. |
 | Waves and lanes, daw-moves.js:39, :63, :74 | Wave | Source and depth | Time, add wave | F2. Reads window twice. Use host bounds and keep the far trace. |
 | Notes, drum hits, tools and velocity, daw-notes.js:18, :145, :181–199 | Note steps | Length and velocity | Grid, tools | F1. Editable canvases need exclusive input. Consume the opening contact before binding tools. |
 | Note changes, transforms, repeated plays and SUB boxes, daw-writing.js:186–218 | Linked points | Selected ranges and links | Owner, Notes More | F1. Box drags conflict with map panning. Restore tool and selected range in roll. |
 | Recording picture and trim module, daw-clips.js:12–41 | Wave | Real peaks and trim | Owner, clip | Pass for peak data. Cache by source and trim and mount edits in Time. |
-| Free ruler, markers and clips, daw-freeform.js:133, :304–345 | Cut strip | Time base and marker ticks | Time, move and trim | F1. Clip drag writes timeline state. Gate it on lock and preserve snap. |
-| `meter` mastering and extended sends, daw-freeform.js:153, :204, :229–241 | Segmented stem | Loudness, peak and routing | Owner, Mix | F3 D. Publish numeric values and routes to the map without mounting the meter loop. |
+| Free ruler, markers and clips, daw-freeform.js:135, :304–345 | Cut strip | Time base and marker ticks | Time, move and trim | F1. Clip drag writes timeline state. Gate it on lock and preserve snap. |
+| `meter` mastering and extended sends, daw-freeform.js:155, :204, :229–241 | Segmented stem | Loudness, peak and routing | Owner, Mix | F3 D. Publish numeric values and routes to the map without mounting the meter loop. |
 | `playing` and `pad` settings, surface-map.js:64–69, daw.js:252 | Offset ticks and hit square | Groove, pad tuning and shape | Form, play settings or pad | F1 C. Suppress hits on approach and isolate pad effects. |
 | `sound` and `operator`, surface-map.js:71–74, daw.js:227 | Cone and cycle | Patch, layers and pitch | Page and Form | F3 C. The surrogate wave at surface-map.js:21 is synthetic. Show actual parameters until measured. |
 | Voice settings, lyrics and language, daw-voice.js:13–39 | Voice mark | Tuning and syllable count | Owner, Sound | F1. Textarea draft can disappear. Keep draft and language with track. |
 | `filter`, `shape`, `colour`, surface-map.js:75–77 | Slope, peak, clipped crest | Cutoff, envelope stages, drive and grit | Form each | F1 C. Use labelled settings for illustrative curves and remove live knobs. |
 | `modulation` and drawn envelopes, daw-moving.js:28–32, :73 | Paired arrows | Destinations and range | Page, draw or type | F2. Popup sized in vh. Put the curve in flow. |
 | `effect` and chain order, surface-map.js:105–108, daw.js:287, daw-mixing.js:91–103 | Family glyph | Response, order and bypass | Form, edit or remove | F1 C. Show order as data. Gate reorder and removal. |
-| `plugin` status and picker, daw-plugins.js:42, :106, :122 | Plug pins | Device and status | Page, choose and adjust | F3 D. Expose missing and bypassed states without mounting a device. |
+| `plugin` status and picker, daw-plugins.js:43, :107, :123 | Plug pins | Device and status | Page, choose and adjust | F3 D. Expose missing and bypassed states without mounting a device. |
 | `tone` and `strip`, surface-map.js:81–83, daw-parts.js:38–59 | Bands and rails | EQ, gate, compression and level | Form each | F1 C. Replace mute, solo and lamps with driven readouts. |
 | `bus` and `master`, surface-map.js:88–96 | Return and funnel | Return, desk gain, EQ, compressor, glue, tape, limiter, out | Form and Page | F1 C. Remove Balance and Export from map. Use actual ceiling instead of example wave. |
 | `mixing` desk, groups and sidechains, daw.js:330–345, daw-mixing.js:12–31 | Fader bank | Pan, group and routing lines | Desk, channels | F2 D. Keep bank scroll and selected channel outside drawer. |
@@ -105,6 +100,7 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 
 | Today and evidence | Far | Near | Locked | Result and change |
 | --- | --- | --- | --- | --- |
+| Video timeline, room-video.js:1–6 | Film | Cuts | Desk | Pass for access through the song's video drawer. |
 | Room registry, lazy load and door buttons, rooms.js:11–35 | Door | Subject and availability | Owner, route | F2. Prefix routes bypass kind lookup. Resolve to the same id as the map before mounting. |
 | Frame host, room-host.js:41–52 | Tool mark | Session summary | Owner, one frame | F2. Keys cross the frame but there is no shared gesture boundary. Route Escape after menus and pass start-edge state to host. |
 | `compose` genre, draft and idea grid, room-compose.js:69–86, :140 | Sprouting bars | Draft form and idea | Page, compose | F3 R. Project draft before generating or playing. |
@@ -113,9 +109,9 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | `score` engraving and writing, room-score.js:48, :68, :94 | Staff | Measures and voices | Grid, read and edit | F3 R. Supply staff geometry without mounting writer. Keep observer cleanup. |
 | `remix` launches parts, room-remix.js:8, daw.js:177–186 | Launch matrix | Queued and playing cells | Desk, launch and take | F2. Uses window dimensions. Size cells against container and retain launch state in engine. |
 | `decks` waves and fader, room-decks.js:8, :64–67 | Two discs | Positions, tempos and blend | Desk, cue and crossfade | F3 R. Keep chosen decks and show cue positions even while stopped. |
-| `export` ranges and job, room-export.js:18–25, :116 | Exit arrow | Format and progress | Form, render | F3 R. Job already outlives the room. Feed that job to the preview and reconnect on entry. |
+| `export` ranges and job, room-export.js:26–27, :116 | Exit arrow | Format and progress | Form, render | F3 R. Job already outlives the room. Feed that job to the preview and reconnect on entry. |
 | `face` instrument panel, room-face.js:17–21, :66 | Profile | Contact and microphones | Desk, play and move | F3 R. Retain element sizing. Use instrument geometry before mounting. |
-| `neuron` voice, envelope and routing, room-neuron.js:22, :124, :169–170 | Four lobes | Active voices and routes | Desk, edit layers | F2. Lane, selected slot and picker live in the room. Save by track and close sheet before leaving. |
+| `neuron` voice, envelope and routing, room-neuron.js:22, :123, :169–170 | Four lobes | Active voices and routes | Desk, edit layers | F2. Lane, selected slot and picker live in the room. Save by track and close sheet before leaving. |
 | `recording` clips and zoom, room-recording.js:26, :202 | Reel | Active take, clips and range | Time, cut and fit | F2. Wheel handler consumes Ctrl. Send local minimum at gesture start and restore time origin. |
 | `io` devices and bus names, room-io.js:58–68 | Opposed sockets | Connected ports | Desk, route | F1. New input name is local. Save drafts separately from device refresh. |
 | `script` editor, results and console, room-script.js:67, :101, :125 | Prompt | Draft lines and errors | Text, edit and run | F3 T. Use saved draft for preview. Keep console, caret and pending input with script. |
@@ -150,7 +146,7 @@ Rows starting with kit/ refer to the shared implementation even when multiple ro
 | `patch` graph and list, kit/patch.js:44–51, :111, kit/patch.css:1 | Linked diamonds | Directed cables and joints | Grid, map and list | F2. Chosen part and view on element. Restore both externally. Keep container observation. |
 | Unit network `net` and corner pad, kit/net.js:139–148, :177–184, kit/net.css:1, kit/net-sample.js:1 | Unit cluster | Active paths and corner | Grid, patch | F1. Local corner and pending connection disappear on drop. Save selection and commit completed edits. Keep sample data out of previews. |
 | SUB links `sub-lines`, kit/sub-lines.js:37, :60–78, kit/sub-lines.css:1 | Linked notes | Conditional edges | Owner, Notes | F2. Global move listeners need cancellation on handoff. Keep keyboard endpoint selection. |
-| `life` rule panel `sub-life` and cell board `sub-life-grid`, kit/life.js:51, :130–151, :194, :215, kit/life.css:24, :39 | Cell cluster | Actual generation | Grid, rule and cells | F1. Canvas captures presses. Show frozen generation until entry, store seed externally and replace viewport sizing. |
+| `life` rule panel `sub-life` and cell board `sub-life-grid`, kit/life.js:51, :130–151, :194, :215, kit/life.css:23, :39 | Cell cluster | Actual generation | Grid, rule and cells | F1. Canvas captures presses. Show frozen generation until entry, store seed externally and replace viewport sizing. |
 | Course boards for notes, drums, chords and form, kit/course.js:171, :219, :242, :251, kit/course.css:1 | Exercise mark | Attempt and verdict | Owner, Learn | F3 T. Expose board data without mounting exercise. |
 | Video timeline `video-row`, `video-desk` and previews, kit/video.js:189, :250, :393, kit/video.css:71, kit/video-pictures.js:67, :100 | Film edge | Last matching frame | Owner, Video | F2. Window width directs scroll. Use container width and keep stills keyed to revision. |
 | Timeline squares, kit/timeline.css:7–9 | Lane flag | Mute and modulation | Owner, row controls | F2. Fixed 24 px squares are too small for touch. Expand in locked row. |

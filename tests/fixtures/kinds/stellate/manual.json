@@ -1,0 +1,8 @@
+{
+  "key": "map",
+  "title": "Map",
+  "areas": [
+    { "name": "Outline", "where": "Top bar", "text": "Lists the folders in the library." },
+    { "name": "Columns", "where": "Top bar", "text": "Shows a preview beside the list." }
+  ]
+}

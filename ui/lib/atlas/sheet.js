@@ -212,7 +212,7 @@ function set(s, w, h, wide, z) {
   const top = make();
   let y = 0;
   const big = z + 5;
-  if (big * 1.4 <= h) { top.text(fit(s.name, w, NAME, big), 0, 0, 'ink', NAME, big); y = big * 1.5; }
+  if (s.name && big * 1.4 <= h) { top.text(fit(s.name, w, NAME, big), 0, 0, 'ink', NAME, big); y = big * 1.5; }
   if (s.about) for (const l of wrap(s.about, Math.min(w, z * 44), Math.max(1, Math.min(4, Math.floor((h - y) / LH * 0.4))))) { if (y + LH > h) break; top.text(l, 0, y, 'soft'); y += LH; }
   const facts = s.facts || [];
   let x = 0;

@@ -27,7 +27,7 @@ function table(id, name, aspect, color, size, note) {
 function create(song, o = {}) {
   /** the parts in order, with where they start, in bars */
   const parts = () => { const s = song(), byId = new Map((s.scenes || []).map((/** @type {any} */ q, /** @type {number} */ i) => [q.id, { q, i }])); let at = 0; return (s.sections || []).map((/** @type {any} */ sec, /** @type {number} */ i) => { const f = /** @type {any} */ (byId.get(sec.scene)) || { q: { name: '?', pats: [] } }, bars = Math.max(1, +sec.bars || 1), r = { i, bars, at, scene: f.q, sec }; at += bars; return r; }); };
-  const steps = (/** @type {any} */ s) => +s.barSteps || 16, asp = () => { const l = parts(), bars = l.length ? l[l.length - 1].at + l[l.length - 1].bars : 1; return Math.min(40, Math.max(1.6, o.wide || bars / 24)); };
+  const steps = (/** @type {any} */ s) => +s.barSteps || 16, asp = () => { const l = parts(), bars = l.length ? l[l.length - 1].at + l[l.length - 1].bars : 1; return o.wide || Math.min(40, Math.max(1.6, bars / 24)); };
   /** the pattern a track plays in a part */
   const plays = (/** @type {any} */ p, /** @type {any} */ t, /** @type {number} */ i) => { const n = (p.scene.pats || [])[i]; return n >= 0 && t.patterns ? t.patterns[n] || null : null; };
   /** the inside of a thing under its heading */

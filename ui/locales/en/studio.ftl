@@ -72,7 +72,6 @@ app-loading = Loading the instruments…
 app-manual = Manual
 app-manual-about = Every chapter
 app-map = Map
-app-map-of-everything = Map of everything
 app-more = More
 app-name = Name
 app-nearer = Nearer
@@ -507,7 +506,6 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 
 ## Districts
 
-districts-a-sound-of-your-choice = A sound of your choice
 districts-add-effect = Add an effect
 districts-add-part = Add a part
 districts-add-sound = Add a sound
@@ -757,7 +755,6 @@ folder-for-strings = For strings
 # Music written for singers.
 folder-for-voices = For voices
 # A folder that holds things from one letter, name or year to another: A to F.
-folder-from-to = { $first } to { $last }
 folder-grooves = Grooves
 folder-guitar = Guitar
 folder-hip-hop = Hip-hop
@@ -790,7 +787,6 @@ folder-old-machines = Old machines
 folder-operators = Operators
 folder-optical-toys = Optical toys
 folder-organs-and-reeds = Organs and reeds
-folder-own = Your { $shelf }
 folder-panels = Panels
 folder-patterns = Patterns
 folder-pianos-and-keys = Pianos and keys
@@ -1151,16 +1147,7 @@ io-up-to-32-physical-input-output = { $value }. Up to 32 physical input & output
 
 ## Land
 
-land-and-what-moves-them = And what moves them
-land-as-large-as-life = As large as life
-land-its-tempo-and-key-and-new-open-and-keep = Its tempo and key, and new, open and keep
 # How many notes a sound can play at once.
-land-its-voices = Its voices
-land-moves-to-hold-while-it-plays-and-the-keys = Moves to hold while it plays, and the keys
-land-perform = Perform
-land-record-and-edit = Record and edit
-land-take-it-cut-it-fit-it-to-the-bars = Take it, cut it, fit it to the bars
-land-the-instrument = The instrument
 
 ## Map
 
@@ -1449,13 +1436,6 @@ moving-which-ticks = Which ticks
 
 ## Near
 
-near-bright = Bright
-near-colour = Colour
-near-filter = Filter
-near-how-it-plays = How it plays
-near-level = Level
-near-shape = Shape of { $name }
-near-tune = Tune
 
 ## Notes
 
@@ -2195,40 +2175,12 @@ surface-chapter = Chapter
 surface-drag-to-make-longer-or-shorter = Drag to make { $name } longer or shorter
 surface-drag-to-resize-editor-double-click = Drag to resize editor (double-click to reset)
 surface-fill-the-window-with-it-f = Fill the window with it (F)
-surface-found-in = { $found } of { $count }
-surface-found-now = { $name }, { $index } of { $count }
 surface-hear-it-and-see-the-chords = Hear it, and see the chords of { $name }
 surface-in-this-chapter = In this chapter
 surface-it-becomes-the-instrument-of-this = It becomes the instrument of this sound, with what you have
     made in it
 # The key the music is in, such as D minor.
-surface-land-key = Key
-surface-land-manual = Manual
-surface-land-mix = Mix
-surface-land-mixing = Mixing
-surface-land-name = Name
 # A musical scale, such as major.
-surface-land-scale = Scale
-surface-land-song = Song
-surface-land-song-name = Song name
-surface-land-swing = Swing
-surface-land-tempo = Tempo
-surface-land-the-console-groups-and-what-listens = The console, groups, and what listens to what
-surface-land-tools-all-the-chords = All the chords
-surface-land-tools-decks = Decks
-surface-land-tools-every-chord-and-what-could-come = Every chord, and what could come next
-surface-land-tools-export = Export
-surface-land-tools-from-a-genre-or-an-idea = From a genre or an idea of your own
-surface-land-tools-its-parts-started-by-hand = Its parts, started by hand
-surface-land-tools-remix = Remix
-surface-land-tools-score = Score
-surface-land-tools-sound-notes-or-video-as-a = Sound, notes or video, as a file
-surface-land-tools-the-notes-between-the-notes = The notes between the notes
-surface-land-tools-the-song-on-staves = The song on staves
-surface-land-tools-tuning = Tuning
-surface-land-tools-two-songs-and-a-fader = Two songs and a fader
-surface-land-tools-write-a-song = Write a song
-surface-land-tuning-drawn-envelopes-and-the-order = Tuning, drawn envelopes, and the order of its effects
 surface-map-a-voice-an-instrument-a-file = a voice, an instrument, a file
 surface-map-all-of-it = All of it
 surface-map-amount = Amount
@@ -2282,29 +2234,6 @@ surface-marker = Marker
 # $base is the clock it keeps: BEATS, SECONDS or SMPTE.
 surface-marker-in = { $name } ({ $base })
 surface-marker-mark = M
-surface-near-add-it-to-the-song = Add it to the song
-surface-near-amount = Amount
-surface-near-bright = Bright
-surface-near-do-it = Do it
-surface-near-drive = Drive
-surface-near-edge = Edge
-surface-near-hear = Hear
-surface-near-is-gone = { $name } is gone
-surface-near-is-in-the-song = { $name } is in the song
-surface-near-is-on = { $name } is on { $track }
-surface-near-its-settings = Its settings
-surface-near-level = Level
-surface-near-make-a-song-of-it = Make a song of it
-surface-near-not-here = Not here
-surface-near-open-it = Open it
-surface-near-press-again-to-throw-it-away = Press again to throw it away
-surface-near-put-it-on = Put it on { $name }
-surface-near-stop = Stop
-surface-near-this-song-has-nothing-it-can = This song has nothing it can go on
-surface-near-this-sound-has-all-the-effects = This sound has all the effects it can hold
-surface-near-throw-it-away = Throw it away
-surface-near-width = Width
-surface-not-here = Not here
 surface-opening = Opening…
 # One part of a kit or of the song, and its number.
 # Said by a screen reader: a part of the song, where it starts and how long it is.
@@ -2327,8 +2256,6 @@ surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
 # The heading of the page, said by a screen reader: the song that is open.
 surface-page-title = { $song }, a song in { -brand }
 # This sound is being heard now.
-surface-playing-now = Playing
-surface-that-has-no-place-on-the = That has no place on the map
 # One thing and what it belongs to: Bass, Filter.
 surface-thing-of = { $of }, { $name }
 surface-this-did-not-open = This did not open: { $error }
@@ -4752,3 +4679,31 @@ picture-page-where-in-the-picture = Where in the picture
 
 takes-could-not-keep = A recording could not be kept in this browser: { $reason }. Save the song as a file.
 takes-could-not-read = A recording could not be read back: { $reason }
+
+## The Map
+
+library-map-help = Map. Use the arrows to choose, Enter to open, Escape to go back and / to find.
+library-back = Back
+library-columns = Columns
+library-outline = Outline
+library-no-drums = No drum pattern
+library-meter = Time signature
+library-dorian = Dorian
+library-phrygian = Phrygian
+library-lydian = Lydian
+library-mixolydian = Mixolydian
+library-harmonic-minor = Harmonic minor
+library-major-pentatonic = Major pentatonic
+library-items = { $count ->
+    [one] { $count } item
+   *[other] { $count } items
+    }
+library-found = { $count } found: { $names }
+library-fold = Fold all
+library-unfold = Unfold a level
+library-smaller = Type −
+library-larger = Type +
+library-type = { $name }, now { $value } of 4
+library-paper = Paper
+library-white = White
+library-black = Black

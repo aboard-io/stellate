@@ -1,5 +1,5 @@
 // THE LIBRARY'S ORDER: where each thing belongs (TREE, place), its icon, its name as a person reads it and the photograph a
-// room has. ui/sys-modules.js says what there is (buildCatalog); the page draws it (ui/browse.js, ui/surface-map.js).
+// room has. ui/sys-modules.js says what there is (buildCatalog); the page draws it (ui/browse.js, ui/library-source.js).
 // tests/shelf.test.mjs holds every entry of the real indexes to an icon, a place and, for a room, its photograph.
 (function (root) {
 'use strict';
