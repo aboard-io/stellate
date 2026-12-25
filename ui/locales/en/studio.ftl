@@ -5592,3 +5592,117 @@ ref-to = To (s)
 ref-apply = Set loop
 ref-record = { $name } · { $time } s
 ref-looped = { $name } · { $time } s · Loop on
+
+## Music of the world: the theory shelf, its map and what a song is made of
+theory-title = Music of the world
+theory-map = Lessons
+theory-rhythms = Rhythms
+theory-scales = Scales
+theory-tunings = Tunings
+theory-this-song = This song
+theory-more-rhythms = More rhythms…
+theory-more-scales = More scales…
+theory-all-rhythms = All rhythms
+theory-all-scales = All scales
+theory-all-tunings = All tunings
+# $name: a subject, such as Rhythm
+theory-lessons-of = Lessons on { $name }
+theory-done-of = { $done } of { $count } done
+theory-find = Find by name or place
+theory-none = Nothing has that name.
+theory-hear = Hear
+theory-stop = Stop
+theory-use = Use in the song
+theory-again = Put in again
+theory-in-the-song = { $name } is in the song
+theory-it-varies = Musicians differ
+theory-where-from = Where this comes from
+# $groups: the parts of the cycle, such as 4 + 4 + 4 + 4
+theory-ring-said = { $name }: a cycle of { $count } beats, { $groups }
+theory-beats-round = { $count ->
+    [one] { $count } beat
+   *[other] { $count } beats
+  }
+theory-sign-start = The first beat
+theory-sign-end = Where the cycle closes
+theory-sign-clap = Clap
+theory-sign-wave = Wave
+theory-sign-part = A part starts
+theory-sign-part-end = A part ends
+theory-others = Others
+# $name: a note's name. $rest: yes when a melody can stop on it
+theory-note-said = { $rest ->
+    [yes] { $name }, { $cents } cents, a note to rest on
+   *[other] { $name }, { $cents } cents
+  }
+theory-notes-of = The notes of { $name }
+theory-going-up = Going up
+theory-coming-down = Coming down
+theory-cents = Cents
+theory-ratio = Ratio
+theory-each-step = { $count } steps of { $cents } cents each.
+theory-time = Time of day:
+theory-parts = Built from:
+theory-rests-said = The dark note is the strongest. The next darkest are places to rest.
+theory-step-a-key = On the keyboard, each key is one step.
+theory-show = Show { $name }
+theory-why-title = What this song is made of
+theory-why-none = Nothing here yet. Write some notes or a beat, then look again.
+theory-why-counted = This lists only what can be counted in the notes. Whether it works is for your ears.
+theory-why-cycle = It goes round in { $name }: { $n } beats, felt as { $groups }.
+theory-why-line = { $part } plays the line of { $name }.
+theory-why-backbeat = { $part } hits two and four. Those are the beats people clap on.
+theory-why-cross = { $part } has { $a } against { $b }: two even counts that meet only at the start.
+theory-why-late = { $part } has { $n ->
+    [one] one hit
+   *[other] { $n } hits
+  } moved off the grid. That is where some of the feel comes from.
+# $part: one part, or several with commas
+theory-why-inside = Every note is in { $name }: { $part }.
+theory-why-outside = { $part } spends { $share }% of its time on notes outside { $name }. They will stand out.
+theory-why-rests = Long notes stand where this scale rests: { $part }.
+theory-why-five = { $part } uses five notes with no half steps, so no two of them clash.
+theory-why-tuning = It is tuned to { $name }, so some notes fall between the piano’s keys.
+theory-why-swing = Every second step comes late. The long step is { $ratio } times the short one.
+# $name: what the scale calls the note, such as Ga. $note: the key. $way: whether the scale has it only going up or coming down
+notes-scale-key = { $name }, on { $note }{ $way ->
+    [up] , going up only
+    [down] , coming down only
+   *[no] { "" }
+  }{ $rest ->
+    [yes] . A note to rest on
+   *[no] { "" }
+  }
+notes-pattern-rounds = { $count ->
+    [one] One round
+   *[other] { $count } rounds
+  }
+theory-l-ear = Ear training
+theory-l-fifths = The circle of fifths
+theory-l-chords = Chords
+theory-l-form = Song form
+theory-l-drums = Drums
+theory-l-bass = Bass lines
+theory-l-harmony = Four voices
+theory-l-counterpoint = Two voices
+theory-l-score = The score
+theory-s-sound = Sound and hearing
+theory-s-sound-about = What a note is, and what the ear does with it
+theory-s-rhythm = Rhythm
+theory-s-rhythm-about = Beats, cycles, and what falls between
+theory-s-pitch = Pitch and tuning
+theory-s-pitch-about = Which notes there are, and where they stand
+theory-s-melody = Melody
+theory-s-melody-about = How a line moves, turns and rests
+theory-s-harmony = Harmony and voices
+theory-s-harmony-about = More than one note at a time
+theory-s-form = Form
+theory-s-form-about = What comes back, and what does not
+theory-s-colour = Sound colour
+theory-s-colour-about = Which instruments, and how they blend
+theory-s-words = Words and singing
+theory-s-words-about = Speech, verse and the voice
+theory-s-writing = Writing music down
+theory-s-writing-about = Staffs, letters, numbers and drawings
+theory-s-chance = Rules and chance
+theory-s-chance-about = Music that makes some choices itself

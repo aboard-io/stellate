@@ -65,10 +65,22 @@ export async function gather() {
   }
   return { list, errors, text: '[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n' };
 }
+// ---- the lessons: ui/spl/studios/theory-SUBJECT/NAME.spl, each with an @order line, and the lessons there were before
+export const SUBJECTS = ['sound', 'rhythm', 'pitch', 'melody', 'harmony', 'form', 'colour', 'words', 'writing', 'chance'];
+const ALSO = { sound: ['learn:ear', 'studio:oscillator-study'], rhythm: ['course:drums', 'studio:pulse', 'studio:drum-and-bass'], pitch: ['learn:cof', 'studio:tonnetz-lattice'], melody: ['course:counterpoint', 'studio:melody', 'studio:fux'], harmony: ['learn:chords', 'course:harmony', 'course:bass', 'studio:chord-compass'],
+  form: ['learn:form', 'studio:form'], colour: ['studio:mix', 'studio:horns'], words: ['studio:sing-a-line'], writing: ['room:score'], chance: ['studio:life-sequencer', 'studio:gravity-arp'] };
+const nice = t => { const l = t.toLowerCase(); return l[0].toUpperCase() + l.slice(1); };
+export function lessons(errors) {
+  const base = join(UI, 'spl/studios'), tag = (text, t) => (new RegExp('^#\\s*@' + t + '\\s+(.+)$', 'm').exec(text) || [])[1] || '';
+  return SUBJECTS.map(id => { const dir = join(base, 'theory-' + id); let names = []; try { names = readdirSync(dir).filter(f => f.endsWith('.spl')).sort(); } catch { /* none yet */ }
+    const own = names.map(f => { const text = readFileSync(join(dir, f), 'utf8'), o = +tag(text, 'order'); if (!o) errors.push('studios/theory-' + id + '/' + f + ' has no # @order'); return { id: 'studio:' + f.slice(0, -4), title: tag(text, 'title'), about: tag(text, 'about'), order: o }; }).sort((a, b) => a.order - b.order);
+    const also = ALSO[id].map(a => { const m = /^studio:(.+)$/.exec(a); return m ? { id: a, title: nice(tag(readFileSync(join(base, m[1] + '.spl'), 'utf8'), 'title') || m[1].replace(/-/g, ' ')) } : { id: a }; });
+    return { id, lessons: own.map(({ order, ...x }) => x), also }; });
+}
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { list, errors, text } = await gather();
+  const { list, errors, text } = await gather(), less = '[\n' + lessons(errors).map(x => JSON.stringify(x)).join(',\n') + '\n]\n', LESS = join(DIR, 'lessons.json');
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
   const n = k => list.filter(x => x.id.startsWith(k)).length, said = n('rhythm') + ' rhythms, ' + n('scale') + ' scales, ' + n('tuning') + ' tunings';
-  if (process.argv.includes('--check')) { let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ } if (was !== text) { console.error('ui/spl/theory/index.json is out of date: node tools/spl_world.mjs'); process.exit(1); } console.log('ui/spl/theory/index.json: up to date (' + said + ')'); }
-  else { writeFileSync(OUT, text); console.log(said); }
+  if (process.argv.includes('--check')) { let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ } let said2 = ''; try { said2 = readFileSync(LESS, 'utf8'); } catch { /* none yet */ } if (was !== text || said2 !== less) { console.error('ui/spl/theory/index.json or lessons.json is out of date: node tools/spl_world.mjs'); process.exit(1); } console.log('ui/spl/theory/index.json: up to date (' + said + ')'); }
+  else { writeFileSync(OUT, text); writeFileSync(LESS, less); console.log(said); }
 }

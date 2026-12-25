@@ -67,6 +67,7 @@ W.say = (x, semis) => { const d = W.degreeOf(x, semis), n = (x.steps || []).leng
 W.phrase = (x, root0 = 60) => {
   const n = (x.steps || []).length, full = Array.from({ length: n }, (_, i) => i + 1), out = /** @type {{ s: number, n: number, l: number, v: number }[]} */ ([]); let s = 0;
   const say = (/** @type {number[]} */ l, /** @type {number} */ each, /** @type {number} */ last) => { l.forEach((d, i) => { const end = i === l.length - 1, len = end ? last : each; out.push({ s, n: Math.max(0, Math.min(127, root0 + W.degree(x, d))), l: len, v: end ? 100 : 88 }); s += len; }); };
+  if (W.sort(x) === 'tuning') { for (const p of x.phrases || [[1]]) { say(p, 2, 4); const at = s; for (const d of p) out.push({ s: at, n: Math.max(0, Math.min(127, root0 + W.degree(x, d))), l: 10, v: 84 }); s = at + 12; } return out; } // (one by one, then together)
   if (n > 12) { say(x.phrases && x.phrases[0] || [1], 4, 8); return out; }
   say((x.up || full).concat(n + 1), 2, 4); say((x.down || full).slice().reverse().reduce((/** @type {number[]} */ l, d) => l.concat(d), [n + 1]), 2, 4);
   for (const p of x.phrases || []) say(p, 2, 6);
@@ -99,6 +100,9 @@ W.why = song => {
       if (rest.length > 1 && on / rest.length > 0.6) add('rests', { part: tr.name }); }
     else if (p.notes.length > 5) { const used = w.map((x, k) => x ? k : -1).filter(k => k >= 0); if (used.length === 5 && !used.some((k, i) => used.includes((k + 1) % 12))) add('five', { part: tr.name }); }
   });
+  // (what several parts do is said once; of those outside, the three that are most)
+  for (const id of ['inside', 'rests']) { const l = out.filter(f => f.id === id); if (l.length > 1) { l[0].a.part = l.map(f => f.a.part).join(', '); for (const f of l.slice(1)) out.splice(out.indexOf(f), 1); } }
+  const far = out.filter(f => f.id === 'outside').sort((a, b) => b.a.share - a.a.share); for (const f of far.slice(3)) out.splice(out.indexOf(f), 1);
   const dt = song.tuning; if (dt && dt.name) add('tuning', { name: now.tuning ? now.tuning.name : sc ? sc.name : dt.name }, (now.tuning || sc || {}).id || '');
   if ((song.swing || 50) > 52) add('swing', { ratio: (/** @type {number} */ (song.swing) / (100 - /** @type {number} */ (song.swing))).toFixed(1) });
   return out;

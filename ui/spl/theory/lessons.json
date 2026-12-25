@@ -1,0 +1,12 @@
+[
+{"id":"sound","lessons":[],"also":[{"id":"learn:ear"},{"id":"studio:oscillator-study","title":"Oscillator study"}]},
+{"id":"rhythm","lessons":[],"also":[{"id":"course:drums"},{"id":"studio:pulse","title":"Pulse"},{"id":"studio:drum-and-bass","title":"Drum and bass"}]},
+{"id":"pitch","lessons":[],"also":[{"id":"learn:cof"},{"id":"studio:tonnetz-lattice","title":"Tonnetz lattice"}]},
+{"id":"melody","lessons":[],"also":[{"id":"course:counterpoint"},{"id":"studio:melody","title":"Melody"},{"id":"studio:fux","title":"Fux"}]},
+{"id":"harmony","lessons":[],"also":[{"id":"learn:chords"},{"id":"course:harmony"},{"id":"course:bass"},{"id":"studio:chord-compass","title":"Chord compass"}]},
+{"id":"form","lessons":[],"also":[{"id":"learn:form"},{"id":"studio:form","title":"Form"}]},
+{"id":"colour","lessons":[],"also":[{"id":"studio:mix","title":"Mix"},{"id":"studio:horns","title":"Horns & breath"}]},
+{"id":"words","lessons":[],"also":[{"id":"studio:sing-a-line","title":"Sing a line"}]},
+{"id":"writing","lessons":[],"also":[{"id":"room:score"}]},
+{"id":"chance","lessons":[],"also":[{"id":"studio:life-sequencer","title":"Life sequencer"},{"id":"studio:gravity-arp","title":"Gravity arp"}]}
+]

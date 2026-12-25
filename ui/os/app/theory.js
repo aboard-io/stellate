@@ -53,6 +53,18 @@ const phraseOps = (s, x) => {
   if (d.tracks.every((tr, i) => i === t || empty(tr))) go(d.sections.map((_, k) => O.set(['sections', k, 'bars'], len / 16)));
   return ops;
 };
+// what a scale or a tuning is heard on: the nearest instrument we have to one that plays it
+const SOUND = /** @type {[RegExp, string][]} */ ([[/india/, 'Sitar, model'], [/arab|iran|turkey/, 'Oud, model'], [/japan/, 'Koto, model'], [/china/, 'Flute, model'], [/java/, 'Gamelan, FM'], [/ethiopia/, 'Harp, model'], [/zimbabwe/, 'Kalimba, model'], [/thailand/, 'Marimba, model'], [/bohlen/, 'Clarinet, model'], [/^tuning/, 'Pipe organ, model']]);
+A.worldSound = x => (SOUND.find(q => q[0].test(x.id)) || [null, 'Grand piano, model'])[1];
+/** a song of its own that plays a thing, to hear it with the open song left alone @param {WorldThing} x */
+A.worldSong = async x => {
+  await Promise.all([L.presetsReady('kits'), L.presetsReady('patches')]); let s = /** @type {Song} */ (JSON.parse(JSON.stringify(A.INIT.song()))); const was = A.U.track; A.U.track = 0;
+  try {
+    if (W.sort(x) === 'rhythm') { const r = A.worldRhythmOps(s, x); if (r) s = O.applyAll(s, r.ops); }
+    else { s = O.applyAll(s, A.worldScaleOps(s, x, W.sort(x) === 'tuning')); s.bpm = 96; s = O.applyAll(s, phraseOps(s, x)); const t = s.tracks.findIndex(q => q.name === W.trackName(x)), p = L.presetNamed('patches', A.worldSound(x)); if (p && L.patchFrom) s = O.apply(s, O.set(['tracks', t, 'patch'], L.patchFrom(p))); }
+  } finally { A.U.track = was; }
+  return s;
+};
 /** the scale the song keeps to, or null */
 A.worldNow = () => W.now(M.song);
 
