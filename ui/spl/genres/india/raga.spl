@@ -1,36 +1,82 @@
-# RAGA
+# RAGA: a sitar and a raga of the late morning, Todi. Alone at first and without a beat; then a pulse, then a
+# gallop; then the tabla comes in with ten beats and the two of them play a chase.
 let genre = {
-  name: "RAGA", group: "HINDUSTANI", year: 1200, place: "Varanasi", dated: "common", tempo: 80,
-  feel: {swing: 52, loose: true},
-  key: "D", scale: "lydian", tune_scale: "lydian",
+  name: "RAGA", group: "HINDUSTANI",
+  about: "Listen for three doors: the pulse beginning, the strumming that makes it gallop, and the first stroke of the tabla, long after",
+  year: 1200, place: "Varanasi", dated: "common", tempo: [70, 84], meter: "5/4",
+  key: ["C", "C#", "D"], scale: "todi", tune_scale: "todi",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  form: {plan: "arc"},
-  practice: "drone",
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Alap", bars: 8, with: ["bass", "chords", "lead"], tempo: [56, 60]}, {role: "bridge", name: "Jor", bars: 6, with: ["bass", "chords", "lead"], tempo: [84, 96]}, {role: "chorus", name: "Jhala", bars: 4, with: ["bass", "chords", "lead", "rhythm"], tempo: [108, 126]}, {role: "verse", name: "Gat", bars: 8, tempo: 96}, {role: "bridge", name: "Todas", bars: 8, tempo: [98, 106]}, {role: "verse", name: "Gat", bars: 4, tempo: 108}, {role: "chorus", name: "Fast gat, jhala", bars: 8, tempo: [122, 150]}, {role: "outro", name: "Tihai", bars: 2, tempo: [150, 110]}],
+  },
   dials: {
-    trills: 20, runs: 20, slides: 45, tremolo: 15, varies: 25, answers: 15, drone: 45,
-    hurries: 30,
+    graces: 14, runs: 12, slides: 45, tremolo: 8, varies: 25, pauses: 10, touch: 66,
   },
   drums: {
-    tom: [0, 3, 7, 9, 13],
-    rim: [0, 6, 14],
-    then: [{tom: [1, 4, 8, 12], rim: [0, 6, 10, 14]}, {tom: [0, 3, 6, 9, 12, 14]}, {tom: [0, 5, 8, 11, 13], rim: [0, 4, 8, 12]}],
-    kit: "Hand drum kit, sampled", reverb: 25,
+    rim: [{at: 0, hard: true}, 4, {at: 6, chance: 25}, {at: 8, hard: true}, 12, 16, {at: 18, chance: 35}],
+    bell: [{at: 0, hard: true}, 8, 12],
+    then: [{rim: [0, 4, {at: 8, hard: true}, 12, 16, {at: 14, chance: 30}, {at: 18, chance: 40}], bell: [8, 12]}],
+    cycle: true, kit: "World kit, model", pan: 12, reverb: 16,
   },
   beat: {style: "hand drums"},
-  bass: {sound: "Tanpura, synth", player: "TANPURA", level: 1, reverb: 40},
+  bass: {sound: "Tanpura, synth", player: "TANPURA", pan: -4, reverb: 34},
   chords: {
-    sound: "Swelling string drone", player: "DRONE", plays: "line", level: 1, pan: -14,
-    chorus: 20, reverb: 45,
+    sound: "Tanpura, synth", player: "SYMPATHETIC", plays: "line", octave: 1, level: -5,
+    pan: 14, reverb: 40,
   },
   lead: {
-    sound: "Sitar, model", player: "SITAR", phrases: "long", sings: "RAGA", level: 2, dark: 2,
-    pan: 12, echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 2},
+    sound: "Sitar, model", player: "SITAR", phrases: "long", level: 34, pan: 4, reverb: 30,
   },
-  bassline: {style: "drone"},
-  comping: {style: "plucked drone"},
-  melody: {style: "raga"},
-  drone: {sound: "Harmonium, model", plays: "drone and fifth", level: -21},
+  bassline: {
+    style: "drone and pulse", notes: [5, 5], rhythms: [[0, 4, 8, 12, 16]], change: 0,
+    chorus: "same",
+  },
+  comping: {style: "plucked drone", notes: [2, 3]},
+  melody: {
+    style: "raga", by: {unfold: 3, line: 2}, notes: [4, 9], triplets: 6, rests: 26, leaps: 10,
+    chorus: "busier",
+  },
+  rhythm: {
+    sound: "Sitar, model", plays: "arpeggio", player: "CHIKARI", octave: 1, level: 0,
+  },
   style: {sound: "world", mix: "INDIAN", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "One melody instrument, a tabla and a drone",
+    "A long opening without beat, then a pulse, then a gallop",
+    "A composed tune in a tala, which the tabla joins",
+    "The raga's own notes and no others",
+    "Notes bent sideways on the string",
+  ],
+  tempo: [66, 88],
+  meter: ["5/4"],
+  scale: ["todi"],
+  steps: {rim: [0, 4, 8, 12, 16], bell: [8, 12]},
+  chords: "none",
+  has: ["sitar", "tanpura", "dayan", "bayan"],
+  lacks: ["singer", "chords", "harmonium"],
+  rhythm: "Jhaptal: ten beats as two, three, two and three, two bars here. The low drum is out at the sixth and seventh.",
+  melody: "From the home note outward, low first; then rows of quick notes, repeated strokes, and a phrase said three times to end.",
+  harmony: "None but the drone.",
+  instruments: "Sitar, tabla, tanpura.",
+  form: "Alap, jor, jhala; gat; variations; a fast gat; jhala; tihai.",
+  production: "The strings close, their ring left in.",
+  who: "Ravi Shankar, Vilayat Khan, Nikhil Banerjee; tabla: Alla Rakha, Zakir Hussain",
+  where: "North India; here Varanasi",
+  when: "The idea of raga is over a thousand years old; this concert form is of the last two or three centuries",
+  from: ["dhrupad", "been playing"],
+  led_to: ["fusion of the 1960s"],
+  hear: ["Raga Todi, Nikhil Banerjee", "Raga Yaman, Vilayat Khan"],
+  articles: ["Raga", "Sitar", "Alap", "Todi (raga)"],
+  sure: "well",
+  own: ["Players, records, and jhaptal rather than tintal, to stand apart from khyal"],
+  cannot: [
+    "Which notes to pass over going up",
+    "The composed end: a phrase three times that lands on beat one",
+  ],
 }

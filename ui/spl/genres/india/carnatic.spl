@@ -1,23 +1,82 @@
-# CARNATIC: a concert piece after the song itself: one line of words varied over and over, then runs of note
-# names traded with the violin and the drum.
+# CARNATIC: the middle of an evening's concert. The raga alone; a song's best line; that line taken apart; then
+# note names thrown to the violin and thrown back, shorter and shorter; and then the drums are left to
+# themselves.
 let genre = {
-  name: "CARNATIC", from: "KRITI", year: 1935, place: "Chennai", tempo: [92, 116],
-  scale: "lydian", tune_scale: "lydian",
-  form: {plan: "arc", even: false},
-  practice: "response",
+  name: "CARNATIC", from: "KRITI",
+  about: "Listen for singer and violin trading, and for how every flight, however wild, ends by falling into the same few words on the same beat",
+  year: 1935, place: "Chennai", tempo: [84, 104],
+  feel: {swing: 52, loose: true},
+  key: ["E", "D", "F"], scale: "phrygian", tune_scale: "phrygian",
+  form: {
+    energy: "rise",
+    sections: [{role: "verse", name: "Alapana", bars: 8, with: ["bass", "chords", "lead"], tempo: [62, 68]}, {role: "verse", name: "Pallavi", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "bridge", name: "Niraval", bars: 12, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"], tempo: 104}, {role: "chorus", name: "Kalpanaswaram", bars: 16, with: ["drums", "bass", "lead", "percussion", "drone", "rhythm", "texture", "counter", "voice"], tempo: [108, 118]}, {role: "break", name: "Tani avartanam", bars: 12, with: ["drums", "percussion", "bass"], tempo: [116, 126]}, {role: "verse", name: "Pallavi", bars: 4, tempo: 118}, {role: "outro", name: "Close", bars: 2, tempo: [112, 80]}],
+  },
+  turns: [2, 2],
   dials: {
-    varies: none, answers: 0, unison: none, fours: 10, cross: 25, hurries: 10,
+    graces: 14, turns: none, melisma: none, runs: 8, slides: 34, fours: 5, touch: 62,
   },
   drums: {
-    hat: [8, 12],
-    reverb: 18,
+    rim: [0, 2, 3, 4, 6, {at: 8, hard: true}, 10, 11, {at: 12, hard: true}, 14],
+    bell: [{at: 0, hard: true}, 6, 8, 12],
+    always: {clap: [0, 8, 12]},
+    then: [{rim: [0, 1, 2, 4, 5, 6, 8, 10, 12, 13, 14], bell: [0, 4, 8, 12]}, {rim: [0, 3, 6, 8, 9, 11, 12, 14, 15], bell: [0, 3, 6, 8, 11]}, {rim: [0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15], bell: [0, 5, 8, 11, 14]}],
+    level: 34,
   },
-  chords: {pan: -13, reverb: 17},
-  lead: {phrases: "vary", pan: 5, reverb: 33},
+  bass: {player: "TANPURA", level: 1, pan: 0, reverb: 0},
+  chords: {level: 2, dark: 1, pan: -13, reverb: 17},
+  lead: {
+    phrases: "vary", level: 5, dark: 1, pan: 5, echo: 15, reverb: 33,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  bassline: {style: "drone and pulse"},
+  comping: {style: "plucked drone"},
   melody: {
-    by: {unfold: 3, line: 1}, notes: [4, 13], rests: 30, phrases: {abcd: 2, "ab-c": 1},
+    style: "kriti", by: {line: 2, song: 2}, notes: [5, 10], triplets: 6, rests: 28,
+    phrases: {abcd: 2, "ab-c": 1}, chorus: "new",
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "claps", level: 4},
-  drone: {sound: "Sitar, model", plays: "drone and fifth", level: -10},
-  counter: {sound: "Violin, model", plays: "answers", level: -8},
+  percussion: {
+    sound: "Hand drum kit, model",
+    steps: {clap: [0, 3, 4, 6, 8, 11, 12, 14, 15], tom: [0, 8], snare: [{at: 6, chance: 50}, 14]},
+    player: "GHATAM", level: 8,
+  },
+  counter: {
+    sound: "Violin, model", plays: "refrain", player: "VIOLIN", octave: 1, level: 3,
+  },
+  style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "A singer and a violin that answer each other",
+    "Improvised runs of note names that end on one line",
+    "A raga unfolded alone before the song",
+    "A solo for the drums",
+    "Hands that count the tala",
+  ],
+  tempo: [80, 108],
+  meter: ["4/4"],
+  scale: ["phrygian"],
+  steps: {clap: [0, 8, 12]},
+  chords: "none",
+  has: ["singer", "violin", "tanpura", "dayan", "bongo", "woodblock"],
+  lacks: ["harmonium", "chords", "sitar"],
+  rhythm: "Adi tala, with the drummer free inside it and the clay pot beside him.",
+  melody: "Long shaken notes, then the words of one line on ever new notes, then syllables of the scale, traded.",
+  harmony: "None.",
+  instruments: "Voice, violin, mridangam, ghatam, tambura.",
+  form: "Alapana, the line, niraval, kalpanaswaram, tani avartanam, the line.",
+  production: "A Chennai hall in the December season.",
+  who: "Ariyakudi Ramanuja Iyengar, who set the concert's order; M. S. Subbulakshmi, Semmangudi Srinivasa Iyer; Palghat Mani Iyer",
+  where: "Chennai",
+  when: "The concert form from about 1930",
+  from: ["kriti", "temple and court music", "harikatha"],
+  led_to: ["Indian fusion"],
+  hear: ["Bhavayami Gopalabalam, M. S. Subbulakshmi", "A tani avartanam by Palghat Mani Iyer"],
+  articles: ["Carnatic music", "Raga", "Mridangam", "Tala (music)"],
+  sure: "well",
+  own: ["Names, Todi as the raga, the order of parts in so short a song"],
+  cannot: [
+    "Mridangam: a tabla. The ghatam: bongos",
+    "A flight planned to end exactly on the line",
+  ],
 }
