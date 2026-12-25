@@ -32,5 +32,5 @@ let genre = {
   comping: {style: "dembow"},
   melody: {style: "dembow voice"},
   voice: {sound: "Alto, sung", plays: "answers", level: 8},
-  style: {sound: "reggae", mix: "REGGAETON", glue: 5},
+  style: {sound: "reggae", mix: "REGGAETON", air: true, glue: 5},
 }

@@ -36,5 +36,5 @@ let genre = {
     leaps: 32, chromatic: 16,
   },
   flow: {style: "grime"},
-  style: {sound: "hip-hop", mix: "HIP HOP", glue: 6},
+  style: {sound: "hip-hop", mix: "HIP HOP", air: true, glue: 6},
 }

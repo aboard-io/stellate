@@ -12,6 +12,10 @@ let genre = {
     trills: 20, graces: 20, melisma: 10, slides: 15, rubato: 35, pauses: 30, swells: 25,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled"},
+  chant: {
+    kind: "plain", plan: "solo",
+    words: ["Avinu malkenu", "shema kolenu", "chanenu vaanenu", "ki en banu maasim", "ase imanu tsedaka"],
+  },
   bass: {sound: "Low chant, sung", player: "BASSES", level: -1, reverb: 50},
   chords: {
     sound: "Schola, sung", player: "ORGAN",

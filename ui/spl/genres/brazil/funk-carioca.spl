@@ -36,5 +36,5 @@ let genre = {
     rhythms: [[0, 3, 6, 10, 12], [0, 2, 3, 6, 8, 10, 12], [3, 4, 6, 7, 10, 12, 14]],
     offbeat: 74, triplets: 0,
   },
-  style: {sound: "breakbeat", mix: "HIP HOP", glue: 6},
+  style: {sound: "breakbeat", mix: "HIP HOP", air: true, glue: 6},
 }

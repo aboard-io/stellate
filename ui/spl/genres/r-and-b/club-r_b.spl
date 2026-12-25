@@ -32,4 +32,5 @@ let genre = {
     style: "dance pop", notes: [6, 11], triplets: 20, leaps: 16,
     figures: [[-1, -1, -1], [1, -1, -1]],
   },
+  style: {air: false},
 }

@@ -37,5 +37,5 @@ let genre = {
     style: "synth hook", notes: [3, 6], offbeat: 22, held: 84, leaps: 28,
     phrases: {abab: 2, aaba: 2},
   },
-  style: {sound: "synthpop", mix: "SYNTHPOP"},
+  style: {sound: "synthpop", mix: "SYNTHPOP", air: true},
 }

@@ -25,11 +25,11 @@ const bad = async (src, re) => { const r = await run(src); assert.match(r.errors
   for (const id of Object.keys(S.NAMED)) { const l = S.steps('=' + id), k = S.keys('=' + id), t = S.tuning('=' + id); assert.equal(new Set(k).size, l.length, id + ' has a key for each step'); assert(k.every(x => x < 12), id);
     if (t) { assert.equal(t.scale.length, 12); assert(t.scale.every((x, i) => !i || x >= t.scale[i - 1]), id + ' goes up'); l.forEach((x, i) => assert(Math.abs((k[i] ? t.scale[k[i] - 1] : 0) - x * 100) < 0.01, id + ' sounds as written')); } }
   const a = await make(PLAIN + ', scale: "rast", tune_scale: "rast", harmony: {follow: "stay", verse: [1], chorus: [1], bridge: [1]}');
-  assert.equal(a.song.tuning.name, 'RAST'); assert.equal(a.song.tuning.scale[3], 350);
+  assert.equal(a.song.tuning.name, 'Rast'); assert.equal(a.song.tuning.scale[3], 350);
   const pcs = new Set(a.bars(3).flat().map(n => n.n % 12)); assert([...pcs].every(p => [0, 2, 4, 5, 7, 9, 11].includes(p)), [...pcs].join()); assert(pcs.size > 3);
   const b = await make(PLAIN + ', tune_scale: [0, 1.5, 3, 5, 7, 8, 10]'); assert.equal(b.song.tuning.scale[1], 150);
   const c = await make(PLAIN + ', scale: "slendro", tune_scale: "slendro", harmony: {follow: "stay", verse: [1], chorus: [1], bridge: [1]}'); assert([...new Set(c.bars(3).flat().map(n => n.n % 12))].every(p => [0, 2, 5, 7, 10].includes(p)));
-  await bad('scale: [0, 1, 1.4, 5]', /two steps on one key/); await bad('scale: "rust"', /needs/);
+  await bad('scale: [0, 1, 1.4, 5]', /two steps on one key/); await bad('scale: "rust"', /no scale called rust/);
   ok('scales by name or by their half steps, and the tuning they need'); }
 { // ---- uneven bars
   const a = await make('meter: "2+3+2+3/8", tempo: 160, melody: {style: "song"}, bassline: {style: "rock eighths"}, drums: {kick: [0, 14], rim: [4, 8, 18]}');
@@ -69,3 +69,22 @@ const bad = async (src, re) => { const r = await run(src); assert.match(r.errors
 { // ---- a beat's own turns leave a cycle alone
   for (const seed of [1, 7, 88]) { const a = await make('drums: {kick: [0, 6], bell: [0, 10, 12], cycle: true}, beat: {style: "cycle"}, form: {even: true, sections: [{role: "verse", bars: 16}]}', seed); assert.equal(new Set(a.bars(0).map(b => b.map(n => n.s + '.' + n.n).join())).size, 1, 'seed ' + seed); assert.deepEqual([...new Set(a.bars(0).flat().filter(n => n.n === 7).map(n => n.s))], [0, 10, 12]); }
   ok('a cycle is the same at every seed'); }
+{ // ---- the theory shelf: its scales by id, and its cycles on the drums of the record
+  const World = require('../ui/os/music/world.js'), Shelf = require('../ui/generators/shelf.js'); World.put(JSON.parse(readFileSync(new URL('../ui/spl/theory/index.json', import.meta.url), 'utf8')));
+  for (const [word, l] of Object.entries(S.WAITING)) assert(!S.IDS[word] || !Shelf.get(S.IDS[word]), word + ' is on the shelf now: take it out of WAITING (generators/scales.js), ' + l.join(' '));
+  const one = await make(PLAIN + ', scale: "scale/arab/rast", tune_scale: "scale/arab/rast"'), two = await make(PLAIN + ', scale: "rast", tune_scale: "rast"'); assert.deepEqual(one.song.tuning, two.song.tuning, 'an id and its short name are one scale');
+  const stay = ', harmony: {follow: "stay", verse: [1], chorus: [1], bridge: [1]}';
+  let played = 0; for (const r of Shelf.list.filter(x => World.sort(x) === 'rhythm' && x.kind !== 'timeline' && x.kind !== 'feel')) for (const step of [1, 2]) {
+    const meter = [...Array(7)].map((_, i) => ['4/4', '3/4', '7/8', '5/4', '9/8', '6/8', '5/8'][i]).find(m => !G.make({ ...G.PLAIN, name: 'X', meter: m, theory: { rhythm: r.id, step } }).errors?.length); if (!meter) continue; ++played;
+    const a = await make('tempo: 100, meter: "' + meter + '", melody: {style: "song"}, drums: {cycle: true}, beat: {style: "cycle"}, theory: {rhythm: "' + r.id + '", step: ' + step + '}' + stay), now = World.now(a.song);
+    assert.equal(a.song.theory.rhythm, r.id); assert.equal(now.rhythm?.id, r.id, r.id + ': the song still knows its rhythm'); const t = World.trackOf(a.song); assert(t >= 0, r.id + ' has its track');
+    const N = B.pulse(a.song.band.meter).steps, x = now.rhythm, len = World.steps(x), rows = World.rows(x), bars = B.flatten(a.song, t), first = a.song.band.form.find(f => bars[f.start]?.length); assert(first, r.id + ' is played');
+    for (const h of World.hits(x)) if (h.s < first.bars * N) assert(bars[first.start + Math.floor(h.s / N)].some(n => n.s === h.s % N && a.song.tracks[t].kit[n.n].name === rows[h.n]), r.id + ' in ' + meter + ': ' + rows[h.n] + ' at ' + h.s + ' of ' + len);
+  }
+  assert(played > 40, played + ' cycles at one speed or another');
+  const bell = await make(PLAIN + ', comping: {style: "strum"}, theory: {rhythm: "rhythm/caribbean/son-clave-3-2"}'); assert.equal(bell.song.theory.guide, 'rhythm/caribbean/son-clave-3-2'); assert.equal(bell.song.theory.rhythm, ''); assert(!bell.song.meter?.cycleName);
+  await bad(PLAIN + ', theory: {rhythm: "rhythm/nowhere/none"}', /no rhythm called/); await bad(PLAIN + ', theory: {rhythm: "scale/arab/rast"}', /no rhythm called/); await bad(PLAIN + ', theory: {rhythm: "rhythm/balkans/rachenitsa"}', /2\+2\+3\/8/);
+  ok('a genre plays the cycle of the shelf, on its drums, and the song knows it'); }
+{ // ---- chant, by its script
+  const a = await make('tempo: 80, chant: {kind: "ison", plan: "verses", words: ["Agios o Theos", "eleison imas"]}, lead: {sound: "Cantor, sung"}'); assert(!a.song.tracks.some(t => t.mode === 3)); assert(B.chantKind('TRY') === 'ison');
+  await bad('chant: {kind: "loud"}', /needs/); ok('a chant is one because its script says so'); }

@@ -37,5 +37,5 @@ let genre = {
     shape: {falls: 2, late: 1, arch: 1}, repeats: 28,
   },
   counter: {sound: "Driven guitar, sampled", plays: "thirds", level: -18},
-  style: {sound: "metal", mix: "METAL"},
+  style: {sound: "metal", mix: "METAL", air: true},
 }

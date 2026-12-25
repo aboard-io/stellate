@@ -32,5 +32,5 @@ let genre = {
   rhythm: {sound: "Mandolin, model", plays: "skank", level: -21},
   counter: {sound: "Banjo, model", plays: "running", level: -7},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: 1},
-  style: {glue: 2},
+  style: {air: false, glue: 2},
 }

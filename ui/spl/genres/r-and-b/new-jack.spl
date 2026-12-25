@@ -38,5 +38,5 @@ let genre = {
     style: "dance pop", by: {song: 2, riff: 2}, triplets: 12, held: 54,
     shape: {falls: 3, level: 1}, figures: [[1, -1, -1], [-1, -1]],
   },
-  style: {mix: "R&B", glue: 6},
+  style: {mix: "R&B", air: true, glue: 6},
 }

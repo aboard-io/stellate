@@ -35,5 +35,5 @@ let genre = {
   melody: {style: "arab pop", by: {riff: 2, song: 3}, notes: [5, 9], repeats: 34},
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -7},
   counter: {sound: "String section, sampled", plays: "answers", level: -16},
-  style: {sound: "dance-pop", glue: 5},
+  style: {sound: "dance-pop", air: true, glue: 5},
 }

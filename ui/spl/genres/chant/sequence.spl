@@ -9,6 +9,10 @@ let genre = {
     melisma: none, unison: 0, drone: none, lilt: 10, rubato: none, pauses: 20, slows: 15,
     swells: 10, accents: 15, echoes: none, space: none,
   },
+  chant: {
+    plan: "couplets",
+    words: ["Veni Sancte Spiritus", "Veni pater pauperum", "Consolator optime", "O lux beatissima", "Da virtutis meritum"],
+  },
   chords: {
     line: [[0, 1, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]],
     pan: -13,

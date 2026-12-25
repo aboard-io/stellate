@@ -269,7 +269,7 @@ band.mixIn genre="KWAITO"
 ```
 
 ```result
-song.bpm: was 120, now 113
+song.bpm: was 125, now 115
 song.swing: was 55, now 54
 song.tracks[0].kit[1].strip.level: was 50.1, now 25.1
 song.tracks[0].kit[2].strip.level: was 50.1, now 25.1
@@ -353,7 +353,7 @@ say song.bpm
 ```
 
 ```result
-124
+127
 ```
 
 See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.pick`](cmd-band.md#band-pick).
@@ -381,10 +381,10 @@ band.newSong genre="HOUSE"
 
 ```result
 song.name: was "UNTITLED", now "HOUSE 88"
-song.bpm: was 120, now 125
+song.bpm: was 120, now 121
 song.swing: was 50, now 55
 song.key: was 0, now 9
-and 39 more changes
+and 40 more changes
 ```
 
 See also: [`band.another`](cmd-band.md#band-another), [`band.newSong`](cmd-band.md#band-newsong), [Generative music](../generative.md).
@@ -545,10 +545,10 @@ band.sliderLayer layer="drums" value=80
 ```
 
 ```result
-song.tracks[0].patterns[0].notes length: was 1, now 14
-song.tracks[0].patterns[1].notes length: was 2, now 14
-song.tracks[0].patterns[2].notes length: was 1, now 14
-song.tracks[0].patterns[3].notes length: was 1, now 14
+song.tracks[0].patterns[0].notes length: was 1, now 16
+song.tracks[0].patterns[1].notes length: was 2, now 16
+song.tracks[0].patterns[2].notes length: was 1, now 16
+song.tracks[0].patterns[3].notes length: was 1, now 16
 and 10 more changes
 ```
 
@@ -649,10 +649,10 @@ band.undo
 
 ```result
 song.name: was "HOUSE 88", now "UNTITLED"
-song.bpm: was 125, now 120
+song.bpm: was 121, now 120
 song.swing: was 55, now 50
 song.key: was 9, now 0
-and 39 more changes
+and 40 more changes
 ```
 
 See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.mixIn`](cmd-band.md#band-mixin).

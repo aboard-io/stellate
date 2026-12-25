@@ -26,5 +26,5 @@ let genre = {
   bassline: {style: "gong"},
   comping: {style: "sparse"},
   melody: {style: "long string"},
-  style: {sound: "world", mix: "EAST ASIAN", glue: 2},
+  style: {sound: "world", mix: "EAST ASIAN", air: true, glue: 2},
 }

@@ -17,8 +17,8 @@ let genre = {
   },
   bass: {sound: "Cello, model", player: "GONG", level: 0, reverb: 18},
   chords: {
-    sound: {"Violin, model": 3, "Oud, model": 3}, pan: -11, chorus: 20, echo: 10,
-    reverb: 31, moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: {"Violin, model": 3, "Oud, model": 3}, pan: -11, chorus: 20, echo: 10, reverb: 31,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
     sound: "Soprano quartet, sung", player: "CHOIR", phrases: "pairs", level: -1, dark: 2,
@@ -31,5 +31,5 @@ let genre = {
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
   counter: {sound: "Violin, model", plays: "unison", level: -1},
   voice: {sound: "Bass choir, sung", plays: "answers", level: 1},
-  style: {glue: 2},
+  style: {air: false, glue: 2},
 }

@@ -22,4 +22,5 @@ let genre = {
   chords: {sound: "Saw lead", player: "SYNTH", pan: -16, reverb: 38, grows: none},
   lead: {pan: 15, reverb: 42, grows: {type: "TAPE", low: 4, high: 12}},
   melody: {by: {recite: 2, riff: 2}, offbeat: 34, rests: 24, leaps: 28},
+  style: {air: true},
 }

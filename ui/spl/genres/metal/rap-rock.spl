@@ -36,5 +36,5 @@ let genre = {
     style: "rap hook", solo: {riff: 2, line: 1}, triplets: 4, repeats: 60,
     chorus: {simpler: 2, new: 2},
   },
-  style: {sound: "hard-rock", mix: "METAL"},
+  style: {sound: "hard-rock", mix: "METAL", air: true},
 }

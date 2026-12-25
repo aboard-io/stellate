@@ -33,4 +33,5 @@ let genre = {
   },
   rhythm: {sound: "Dulcimer, model", plays: "arpeggio", level: -9},
   counter: {sound: "Flute, model", plays: "unison", level: 1},
+  style: {air: false},
 }

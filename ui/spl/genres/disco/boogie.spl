@@ -30,4 +30,5 @@ let genre = {
   bassline: {style: "synth funk"},
   comping: {style: "clav"},
   melody: {style: "smooth soul", notes: [4, 8], triplets: 8, held: 58, repeats: 34},
+  style: {air: true},
 }

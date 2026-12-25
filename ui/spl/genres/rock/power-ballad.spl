@@ -41,5 +41,5 @@ let genre = {
   },
   texture: {sound: "String section, sampled", plays: "held", level: -27},
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: -6},
-  style: {glue: 4},
+  style: {air: true, glue: 4},
 }

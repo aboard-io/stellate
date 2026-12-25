@@ -7,7 +7,7 @@ let genre = {
     voicing: "triads", verse: [[1, 6, 4, 5, 1, 6, 4, 5], [1, 1, 7, 7, 4, 4, 4, 4]],
     chorus: [[1, 6, 4, 5, 1, 6, 4, 5], [1, 6, 3, 7, 4, 4, 5, 5]], bridge: [1, 1, 6, 5],
   },
-  timeline: {steps: none, follow: none},
+  timeline: {follow: none},
   dials: {
     layers: 50, dropouts: 20, octaves: 20, broken: 30, claps: none, stomp: none, pocket: none,
     swells: 20, space: none, echo: 20,
@@ -37,4 +37,5 @@ let genre = {
     style: "trance lead", by: {riff: 3, sequence: 1}, notes: [5, 9], held: 60, leaps: 28,
     repeats: 34,
   },
+  style: {air: false},
 }

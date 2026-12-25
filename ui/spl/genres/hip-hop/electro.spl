@@ -40,5 +40,5 @@ let genre = {
   melody: {
     style: "machine pattern", notes: [4, 9], held: 44, range: [-2, 7], leaps: 34, repeats: 42,
   },
-  style: {sound: "breakbeat", mix: "ELECTRO", glue: 6},
+  style: {sound: "breakbeat", mix: "ELECTRO", air: true, glue: 6},
 }

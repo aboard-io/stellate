@@ -38,5 +38,5 @@ let genre = {
     style: "trap hook", notes: [2, 6], triplets: 20, held: 100, rests: 34, chromatic: 20,
   },
   flow: {style: "half sung"},
-  style: {sound: "trap", mix: "INDUSTRIAL", glue: 5},
+  style: {sound: "trap", mix: "INDUSTRIAL", air: true, glue: 5},
 }

@@ -30,5 +30,5 @@ let genre = {
     shape: {arch: 2, rises: 2, falls: 1}, repeats: 34, phrases: {aabc: 2, abab: 2},
   },
   counter: {sound: "Accordion, model", plays: "answers", level: -3},
-  style: {sound: "folk", mix: "CHANSON", glue: 3},
+  style: {sound: "folk", mix: "CHANSON", air: true, glue: 3},
 }

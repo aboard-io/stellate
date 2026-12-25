@@ -34,5 +34,5 @@ let genre = {
   melody: {
     style: "spy theme", by: {song: 3, riff: 2}, notes: [3, 7], held: 82, leaps: 44,
   },
-  style: {sound: "jazz", mix: "SCORE"},
+  style: {sound: "jazz", mix: "SCORE", air: true},
 }

@@ -39,5 +39,5 @@ let genre = {
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -6},
   voice: {sound: "Trumpet, model", plays: "answers", level: -9},
-  style: {sound: "world", mix: "ARABIC", glue: 5},
+  style: {sound: "world", mix: "ARABIC", air: true, glue: 5},
 }

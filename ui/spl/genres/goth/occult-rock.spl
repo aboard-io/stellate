@@ -36,5 +36,5 @@ let genre = {
     style: "rock song", by: {song: 2, riff: 1}, held: 88, shape: {falls: 2, dips: 1, arch: 1},
     chromatic: 10,
   },
-  style: {sound: "goth", mix: "GOTH", glue: 6},
+  style: {sound: "goth", mix: "GOTH", air: false, glue: 6},
 }

@@ -40,5 +40,5 @@ let genre = {
     style: "pop hook", offbeat: 54, shape: {falls: 2, level: 1, wave: 1}, leaps: 24,
     repeats: 38, chorus: {new: 3, higher: 2},
   },
-  style: {sound: "dance-pop", mix: "POP", glue: 5},
+  style: {sound: "dance-pop", mix: "POP", air: true, glue: 5},
 }

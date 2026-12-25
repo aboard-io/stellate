@@ -18,6 +18,9 @@ let genre = {
     tom: [{at: 3, chance: 30}, {at: 14, chance: 40}],
     kit: "World kit, model", level: -1,
   },
+  chant: {
+    kind: "plain", plan: "grows", words: ["Kidus Egziabiher", "Kidus Hayal", "Kidus Hiyaw"],
+  },
   bass: {sound: "Low chant, sung", player: "BASSES", level: -1, reverb: 50},
   chords: {
     sound: "Schola, sung", player: "ORGAN",

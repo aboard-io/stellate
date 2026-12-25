@@ -35,5 +35,5 @@ let genre = {
   melody: {style: "bhangra"},
   percussion: {sound: "Hand drum kit, sampled", plays: "second drum", level: -5},
   voice: {sound: "Tenor duet, sung", plays: "answers", level: -6},
-  style: {sound: "world", mix: "INDIAN"},
+  style: {sound: "world", mix: "INDIAN", air: true},
 }

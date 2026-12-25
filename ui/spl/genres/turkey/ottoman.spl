@@ -38,5 +38,5 @@ let genre = {
   },
   drone: {sound: "Double bass, model", plays: "drone", level: -12},
   counter: {sound: "Violin, model", plays: "unison", level: 2},
-  style: {sound: "world", mix: "ARABIC", glue: 2},
+  style: {sound: "world", mix: "ARABIC", air: true, glue: 2},
 }

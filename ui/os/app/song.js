@@ -54,6 +54,7 @@ const meterOf = (/** @type {Song} */ s) => {
   if (m.unmetered) out.unmetered = 1;
   if (m.cycleName) out.cycleName = m.cycleName;
   if (m.step) out.step = m.step;
+  if (m.turned) out.turned = 1;
   return out;
 };
 const meterLabel = (/** @type {any} */ m) => m.unmetered ? 'Free' : (Array.isArray(m.groups) && m.groups.length ? m.groups.join('+') : m.num) + '/' + m.den;
@@ -84,6 +85,7 @@ C.defs('global', [
       if (cycleName) to.cycleName = cycleName;
       const step = a.step != null ? a.step : kept && a.groups == null ? m.step || 0 : 0;
       if (step) to.step = Math.min(8, step);
+      if (m.turned && kept && a.groups == null && cycleName === m.cycleName) to.turned = 1;
       return O.equal(c.s.meter, to) ? [] : [O.set(['meter'], to)];
     } },
   // the tempo curve: song.tempo's points over the bars, each with how the tempo goes on from it

@@ -24,4 +24,5 @@ let genre = {
     style: "gospel", by: {answer: 3, song: 1}, notes: [5, 8], offbeat: 34, triplets: 12,
     rests: 24,
   },
+  style: {air: true},
 }

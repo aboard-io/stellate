@@ -30,4 +30,5 @@ let genre = {
     style: "harsh voice", by: {recite: 3, riff: 2}, notes: [4, 8], offbeat: 20, held: 54,
     chromatic: 20,
   },
+  style: {air: false},
 }

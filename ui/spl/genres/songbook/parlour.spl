@@ -27,5 +27,5 @@ let genre = {
     style: "ballad", by: "song", offbeat: 6, triplets: 0, leaps: 38,
     phrases: {aaba: 2, abab: 2}, chorus: {same: 1, new: 2},
   },
-  style: {sound: "vintage", mix: "CLASSICAL", glue: 2},
+  style: {sound: "vintage", mix: "CLASSICAL", air: true, glue: 2},
 }

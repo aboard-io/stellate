@@ -36,5 +36,5 @@ let genre = {
   melody: {
     by: {song: 3, riff: 1}, notes: [2, 5], offbeat: 20, held: 98, shape: {arch: 2, late: 2},
   },
-  style: {glue: 4},
+  style: {air: false, glue: 4},
 }

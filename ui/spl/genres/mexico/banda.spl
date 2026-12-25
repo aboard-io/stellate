@@ -39,5 +39,5 @@ let genre = {
   },
   counter: {sound: "Clarinet, model", plays: "thirds", level: -6},
   voice: {sound: "Trombone, model", plays: "answers", level: -8},
-  style: {sound: "latin", mix: "MEXICAN"},
+  style: {sound: "latin", mix: "MEXICAN", air: true},
 }

@@ -28,5 +28,5 @@ let genre = {
     phrases: {abab: 2, abac: 2},
   },
   drone: {sound: "Harmonium, model", plays: "drone and fifth", level: -11},
-  style: {sound: "early", mix: "EARLY MUSIC", glue: 2},
+  style: {sound: "early", mix: "EARLY MUSIC", air: true, glue: 2},
 }

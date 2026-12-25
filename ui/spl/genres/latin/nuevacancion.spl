@@ -10,8 +10,8 @@ let genre = {
   },
   form: {even: false, sections: none, key_change: 0},
   dials: {
-    varies: none, graces: none, slides: none, thirds: 15, broken: 30, strum: 40, stomp: none, rubato: 10, swells: 25,
-    accents: none, contrast: 20,
+    graces: none, slides: none, varies: none, thirds: 15, broken: 30, strum: 40, stomp: none,
+    rubato: 10, swells: 25, accents: none, contrast: 20,
   },
   drums: {
     kick: [],

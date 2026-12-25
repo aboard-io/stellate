@@ -1,16 +1,18 @@
 // The theory shelf (docs/THEORY-PLAN.md): every rhythm, scale and tuning of ui/spl/theory/{rhythm,scale,tuning}/PLACE/NAME.spl, and every example of ui/spl/theory/SUBJECT/PLACE/NAME.spl,
-// run, checked, and written as one file the program reads, ui/spl/theory/index.json.
+// run, checked, and written as one file the program reads, ui/spl/theory/index.json. What a genre's composer needs of the
+// rhythms, scales and tunings, their steps and strokes without the words about them, goes to ui/generators/shelf.js too.
 //   node tools/spl_world.mjs           write it
 //   node tools/spl_world.mjs --check   say if it is out of date, or if a value is wrong
 // What is checked: a name, a place, who plays it, how it is used, a source and how sure (sources, varies, own); a rhythm's
 // groups add up to its pulses, there is a stroke or nothing for every pulse, every stroke is one its drums have, every
 // drum is a pad of a kit the program has; a scale's steps climb inside its period, and its ways, rests and phrases
 // name notes it has; an example's parts are the same length, no longer than a pattern, each on a sound the program has.
+import { createRequire } from 'node:module';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-const UI = fileURLToPath(new URL('../ui/', import.meta.url)), DIR = join(UI, 'spl/theory'), OUT = join(DIR, 'index.json');
+const UI = fileURLToPath(new URL('../ui/', import.meta.url)), DIR = join(UI, 'spl/theory'), OUT = join(DIR, 'index.json'), SHELF = join(UI, 'generators/shelf.js');
 const read = f => readFileSync(join(UI, f), 'utf8');
 const box = vm.createContext({ window: { S88: {} }, console });
 for (const f of ['os/core/spl.js', 'os/music/world.js']) vm.runInContext(read(f), box, { filename: f });
@@ -74,6 +76,24 @@ export async function gather() {
   }
   return { list, errors, text: '[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n' };
 }
+// ---- the composer's part of it: a script, since a genre is composed at once, in the page and in node, with nothing to wait for
+const NEEDS = { rhythm: ['name', 'kind', 'pulses', 'groups', 'step', 'triple', 'ends', 'tempo', 'hands', 'strokes', 'hits', 'lines', 'late', 'kit'], scale: ['name', 'kind', 'steps', 'period'], tuning: ['name', 'kind', 'steps', 'period'] };
+export function shelf(list) {
+  const line = x => { const o = { id: x.id }; for (const k of NEEDS[W.sort(x)]) if (x[k] !== undefined) o[k] = x[k];
+    if (o.hits) { const used = new Set(W.pulsesOf(o.strokes).flat()); o.hits = Object.fromEntries(Object.entries(o.hits).filter(([w]) => used.has(w))); } return JSON.stringify(o); };
+  return `// Made by tools/spl_world.mjs from ui/spl/theory: change the record there, then run it. The rhythms, scales and tunings of the
+// theory shelf as a genre's composer needs them. The rest of each record is in ui/spl/theory/index.json.
+(function (/** @type {any} */ root) {
+'use strict';
+const LIST = [
+${list.filter(x => NEEDS[W.sort(x)]).map(line).join(',\n')}
+];
+const AT = new Map(LIST.map(x => [x.id, x]));
+const API = { list: LIST, get: (/** @type {string | undefined} */ id) => AT.get(String(id || '')) || null };
+root.S88Shelf = API;
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+`; }
 // ---- the lessons: ui/spl/studios/theory-SUBJECT/NAME.spl, each with an @order line, and the lessons there were before
 export const SUBJECTS = ['sound', 'rhythm', 'pitch', 'melody', 'harmony', 'form', 'colour', 'words', 'writing', 'chance'];
 const ALSO = { sound: ['learn:ear', 'studio:oscillator-study'], rhythm: ['course:drums', 'studio:pulse', 'studio:drum-and-bass'], pitch: ['learn:cof', 'studio:tonnetz-lattice'], melody: ['course:counterpoint', 'studio:melody', 'studio:fux'], harmony: ['learn:chords', 'course:harmony', 'course:bass', 'studio:chord-compass'],
@@ -90,6 +110,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { list, errors, text } = await gather(), less = '[\n' + lessons(errors).map(x => JSON.stringify(x)).join(',\n') + '\n]\n', LESS = join(DIR, 'lessons.json');
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
   const n = k => list.filter(x => x.id.startsWith(k)).length, said = n('rhythm') + ' rhythms, ' + n('scale') + ' scales, ' + n('tuning') + ' tunings, ' + list.filter(x => W.sort(x) === 'example').length + ' examples';
-  if (process.argv.includes('--check')) { let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ } let said2 = ''; try { said2 = readFileSync(LESS, 'utf8'); } catch { /* none yet */ } if (was !== text || said2 !== less) { console.error('ui/spl/theory/index.json or lessons.json is out of date: node tools/spl_world.mjs'); process.exit(1); } console.log('ui/spl/theory/index.json: up to date (' + said + ')'); }
-  else { writeFileSync(OUT, text); writeFileSync(LESS, less); console.log(said); }
+  if (process.argv.includes('--check')) { let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ } let said2 = ''; try { said2 = readFileSync(LESS, 'utf8'); } catch { /* none yet */ } let made = ''; try { made = readFileSync(SHELF, 'utf8'); } catch { /* none yet */ } if (was !== text || said2 !== less || made !== shelf(list)) { console.error('ui/spl/theory/index.json, lessons.json or ui/generators/shelf.js is out of date: node tools/spl_world.mjs'); process.exit(1); } console.log('ui/spl/theory/index.json: up to date (' + said + ')'); }
+  else { writeFileSync(OUT, text); writeFileSync(LESS, less); writeFileSync(SHELF, shelf(list)); console.log(said); }
+  // (the scales a genre may name that had no record yet: each goes from generators/scales.js when it has one)
+  const { WAITING, IDS } = createRequire(import.meta.url)('../ui/generators/scales.js'), here = Object.keys(WAITING).filter(k => list.some(x => x.id === IDS[k]));
+  if (here.length) console.log('Now on the shelf, so take them out of WAITING in ui/generators/scales.js: ' + here.join(', '));
 }

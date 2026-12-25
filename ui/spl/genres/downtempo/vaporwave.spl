@@ -36,5 +36,5 @@ let genre = {
     style: "sampled loop", notes: [2, 5], offbeat: 34, held: 100, shape: {falls: 3, arch: 1},
     phrases: {aaaa: 2, abab: 2},
   },
-  style: {sound: "chill", mix: "LO-FI", glue: 2},
+  style: {sound: "chill", mix: "LO-FI", air: true, glue: 2},
 }

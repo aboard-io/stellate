@@ -30,4 +30,5 @@ let genre = {
   },
   percussion: {sound: "World kit, sampled", plays: "clave", level: 8},
   voice: {sound: "Violin, model", plays: "thirds", level: -2},
+  style: {air: false},
 }

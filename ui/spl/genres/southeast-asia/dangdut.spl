@@ -42,5 +42,5 @@ let genre = {
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -8},
   voice: {sound: "Flute, model", plays: "answers", level: -18},
-  style: {glue: 6},
+  style: {air: false, glue: 6},
 }

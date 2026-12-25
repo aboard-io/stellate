@@ -27,5 +27,5 @@ let genre = {
   comping: {style: "oompah"},
   melody: {style: "aria"},
   counter: {sound: "Flute, model", plays: "answers"},
-  style: {sound: "opera", mix: "OPERA", glue: 3},
+  style: {sound: "opera", mix: "OPERA", air: true, glue: 3},
 }

@@ -1,7 +1,8 @@
 # THRASH METAL: the snare on every off-beat, a muted low string between stabs, and a slower middle.
 let genre = {
   name: "THRASH METAL", from: "NWOBHM", group: "EXTREME-METAL", year: 1983,
-  place: "San Francisco", tempo: [164, 200], scale: "phrygian", tune_scale: "phrygian",
+  place: "San Francisco", tempo: [164, 200],
+  theory: {scale: "scale/europe/phrygian"},
   harmony: {
     verse: [[1, 1, 1, 1], [1, 1, 2, 1], [1, 5, 1, 2]], chorus: [[1, 2, 1, 5], [1, 6, 5, 2]],
     bridge: [4, 2, 1, 7],

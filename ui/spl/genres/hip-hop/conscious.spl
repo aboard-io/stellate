@@ -30,4 +30,5 @@ let genre = {
     style: "rap hook", by: {recite: 2, song: 2}, notes: [5, 9], held: 64, repeats: 40,
   },
   flow: {style: "storyteller"},
+  style: {air: false},
 }

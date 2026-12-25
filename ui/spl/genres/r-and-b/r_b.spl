@@ -29,4 +29,5 @@ let genre = {
     sings: "SOUL", pan: 17, reverb: 48, grows: {type: "HALL 16", low: 5, high: 14},
   },
   melody: {style: "smooth soul"},
+  style: {air: true},
 }
