@@ -287,8 +287,10 @@ const MEASURE = {
     return { voices: one.sort((a, b) => b.level - a.level).slice(0, 8) };
   },
   field(play) {
-    const F = 4096, x = flatNoise(), y = play('flat', i => x[i % F], 1.2), bands = Array.from({ length: 10 }, () => ({ ll: 0, rr: 0, lr: 0 }));
-    for (let t = 0; t < 6; ++t) { const at = y.L.length - F * (1 + t), re = new Float64Array(F), im = new Float64Array(F); for (let i = 0; i < F; ++i) { re[i] = y.L[at + i]; im[i] = y.R[at + i]; } fft(re, im);
+    // (six seconds: a chorus sways from side to side, and part of a sway looks like a lean that is not there)
+    const F = 4096, SECS = 6, x = flatNoise(), y = play('flat', i => x[i % F], SECS);
+    const windows = Math.floor((SECS - 0.3) * SR / F), bands = Array.from({ length: 10 }, () => ({ ll: 0, rr: 0, lr: 0 }));
+    for (let t = 0; t < windows; ++t) { const at = y.L.length - F * (1 + t), re = new Float64Array(F), im = new Float64Array(F); for (let i = 0; i < F; ++i) { re[i] = y.L[at + i]; im[i] = y.R[at + i]; } fft(re, im);
       for (let k = 2; k < F / 2; ++k) { const f = k * SR / F, b = Math.floor(Math.log2(f / 20)); if (b < 0 || b > 9) continue; const j = F - k, lr = (re[k] + re[j]) / 2, li = (im[k] - im[j]) / 2, rr = (im[k] + im[j]) / 2, ri = (re[j] - re[k]) / 2, B = bands[b]; B.ll += lr * lr + li * li; B.rr += rr * rr + ri * ri; B.lr += lr * rr + li * ri; } }
     return { hz: bands.map((_, b) => Math.round(28 * Math.pow(2, b))), width: round3(bands.map(b => clamp((1 - b.lr / Math.sqrt(b.ll * b.rr + 1e-18)) / 2, 0, 1))), pan: round3(bands.map(b => { const l = Math.sqrt(b.ll), r = Math.sqrt(b.rr); return (r - l) / (r + l + 1e-9); })) };
   },

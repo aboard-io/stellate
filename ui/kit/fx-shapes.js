@@ -199,7 +199,7 @@ function view(face) {
   made.mount?.(el);
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = ''; show(); });
   ro.observe(el);
-  const track = root.S88FxPictures ? root.S88FxPictures.track({ el, show, end() {
+  const track = root.S88FxPictures ? root.S88FxPictures.track({ el, show, id: 'face.' + face.id, end() {
     ended = true; made.stop?.(); ro.disconnect(); io?.disconnect(); doc.removeEventListener('visibilitychange', visibility); release();
   } }) : { see: () => null, close() {} };
   el.close = () => { track.close(); };
