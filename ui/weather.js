@@ -326,9 +326,8 @@ function mount(el, host) {
     const live = M.status?.weather?.[t];
     const report = live && live.slot === k && slot?.on !== 0 && slot?.mix ? live : quiet;
     const manual = slot?.mode === 1 ? -1 : slot?.mode === 2 ? 1 : 0;
-    const s = report === quiet && manual
-      ? { ...quiet, forecast: manual, manual }
-      : manual ? { ...report, manual } : report;
+    // A chosen boot shows at once, even while the engine is still.
+    const s = manual ? { ...report, forecast: manual, manual } : report;
     const strikeNow = !!(s.seconds && !s.hat);
     if (strikeNow && (!lastScene?.seconds || lastScene.hat || s.elapsed < lastScene.elapsed))
       boltSide = -s.forecast;

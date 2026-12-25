@@ -375,8 +375,8 @@
    "about": "Sets one control of the weather on a track.",
    "args": {
     "t": "The track, counted from 0. Without it, the selected track.",
-    "key": "The control: `wind`, `rain`, `fog`, `thunder`, `distance` or `mix`.",
-    "value": "0 to 100, or for `distance` 1 or 2 seconds."
+    "key": "The control: `wind`, `rain`, `fog`, `thunder`, `distance`, `step` or `mix`.",
+    "value": "0 to 100. For `distance` it is 1 or 2 seconds, and for `step` it is 4, 8 or 16, a note length."
    },
    "needs": "a WEATHER on the track",
    "changes": "the insert",

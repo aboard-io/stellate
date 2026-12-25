@@ -1557,10 +1557,11 @@ Table: Controls of WEATHER
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **Wind** | 0 to 100 | 26 | Sets how far louder playing pulls the pitch and the place between left and right. At 0 there is no wind. |
-| **Rain** | 0 to 100 | 60 | Sets the level of the short pieces of the last half beat that land on eighth notes, left or right. |
+| **Rain** | 0 to 100 | 60 | Sets the level of the short pieces of the last half beat that land in time, left or right. |
 | **Fog** | 0 to 100 | 42 | Sets how much of the highs is lost while dark notes play. Bright notes clear it. |
 | **Thunder** | 0 to 100 | 48 | Sets the level of a loud hit when it comes back at half speed, an octave down. |
 | **Distance** | 1 s, 2 s | 2 s | Chooses how long after the lightning the thunder comes: 1 or 2 seconds. |
+| **Drops** | 1/4, 1/8, 1/16 | 1/8 | Chooses the notes that the rain lands on: quarters, eighths or sixteenths. |
 
 ```spl alone
 track.select t=2

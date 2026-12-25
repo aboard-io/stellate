@@ -873,8 +873,8 @@ Table: Arguments of weather.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
-| `key` | string | Yes |  |  | The control: `wind`, `rain`, `fog`, `thunder`, `distance` or `mix`. |
-| `value` | whole number | Yes |  |  | 0 to 100, or for `distance` 1 or 2 seconds. |
+| `key` | string | Yes |  |  | The control: `wind`, `rain`, `fog`, `thunder`, `distance`, `step` or `mix`. |
+| `value` | whole number | Yes |  |  | 0 to 100. For `distance` it is 1 or 2 seconds, and for `step` it is 4, 8 or 16, a note length. |
 
 Needs: a WEATHER on the track. Changes: the insert.
 
