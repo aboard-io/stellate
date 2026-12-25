@@ -1,31 +1,70 @@
-# APPALACHIAN: an old story sung straight, on five notes, with a banjo or nobody.
+# APPALACHIAN: a porch in Madison County. A banjo knocked with the back of the nail, a fiddle on two strings at once, and
+# a voice, high and straight, that flips up at the ends of the lines. The ballads came from Britain and the banjo from Africa.
 let genre = {
-  name: "APPALACHIAN", from: "BALLAD", group: "STRING BAND", year: 1916, place: "Hot Springs",
-  tempo: [76, 100], scale: "mixolydian", tune_scale: "penta minor",
+  name: "APPALACHIAN", group: "STRING BAND", tags: ["OLD-TIME", "CLAWHAMMER", "MOUNTAIN MUSIC"],
+  year: 1916, place: "Hot Springs", tempo: [98, 114], key: ["A", "G", "D"], scale: "mixolydian",
+  tune_scale: "penta minor",
   harmony: {
-    voicing: "triads", follow: "stay", verse: [[1, 1, 7, 1], [1, 1, 1, 1]],
-    chorus: [4, 5, 1, 6], bridge: [4, 1, 2, 5],
+    follow: "stay",
+    verse: [[{chord: 1, as: "5"}, {chord: 1, as: "5"}, {chord: 7, as: "major"}, {chord: 1, as: "5"}]],
+    chorus: [[{chord: 1, as: "5"}, {chord: 7, as: "major"}, {chord: 1, as: "5"}, {chord: 1, as: "5"}]],
+    bridge: [[{chord: 1, as: "5"}]],
   },
-  dials: {
-    graces: 20, melisma: 15, bends: 10, leaps: 10, varies: none, drone: 0, rubato: 20,
-    pauses: 10, slows: none,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Banjo", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 8, with: ["chords", "lead"]}, {role: "bridge", name: "Fiddle", bars: 8, with: ["chords", "counter", "percussion"]}, {role: "verse", name: "Second verse", bars: 8, with: ["chords", "lead", "texture"]}, {role: "bridge", name: "Fiddle", bars: 8, with: ["chords", "counter", "percussion", "texture"]}, {role: "chorus", name: "Last verse", bars: 8, with: ["chords", "lead", "counter", "texture", "percussion"], tempo: [102, 98]}],
+    key_change: -1,
   },
-  drums: {
-    kick: [],
-    rim: [],
-    reverb: 19,
+  dials: {graces: 14, slides: 15, varies: 15, hurries: 5, touch: 54},
+  drums: {plays: false, kit: "Hand drum kit, model"},
+  bass: {sound: "Banjo, model", player: "NOBODY"},
+  chords: {
+    sound: "Banjo, model", player: "BANJO",
+    line: [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 8, 1], [7, 8, 1], [8, 5, 2], [10, 4, 2], [12, 3, 2], [14, 8, 1], [15, 8, 1], [16, 1, 2], [18, 3, 1], [19, 4, 1], [20, 5, 2], [22, 8, 1], [23, 8, 1], [24, 4, 2], [26, 3, 2], [28, 1, 2], [30, 8, 1], [31, 8, 1], [32, 7, 2], [34, 5, 2], [36, 4, 2], [38, 8, 1], [39, 8, 1], [40, 7, 2], [42, 5, 2], [44, 4, 2], [46, 8, 1], [47, 8, 1], [48, 3, 2], [50, 4, 1], [51, 3, 1], [52, 1, 2], [54, 8, 1], [55, 8, 1], [56, 1, 4], [60, 5, 2], [62, 8, 1], [63, 8, 1]],
+    plays: "line", level: 4, pan: -16, reverb: 10,
   },
-  bass: {
-    sound: "Upright bass, model", player: "UPRIGHT BASS",
-    line: [],
-    reverb: 3,
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "COUNTRY", level: 4,
+    reverb: 12,
   },
-  chords: {sound: "Banjo, model", player: "BANJO", pan: 2, reverb: 22},
-  lead: {pan: 16, reverb: 29, grows: {type: "TAPE", low: 4, high: 12}},
-  comping: {style: "plucked drone"},
   melody: {
-    style: "folk song", held: 94, range: [-3, 7], leaps: 34, figures: [[-1, -2], [1, -1]],
-    phrases: {abcd: 3, abba: 1},
+    style: "folk song", by: "song", notes: [4, 7],
+    rhythms: [[0, 4, 6, 8, 12], [0, 2, 4, 6, 8], [2, 4, 6, 8, 12], [0, 4, 8, 10, 12]],
+    rests: 10, range: [1, 7], starts: [4, 1, 6], ends: [1], shape: {falls: 3, arch: 2},
+    leaps: 30, repeats: 18, phrases: {abab: 1, abac: 2}, chorus: "same",
   },
-  counter: {sound: "Banjo, model", plays: "running", level: -6},
+  percussion: {
+    sound: "World kit, model", steps: {kick: [0, 8]}, player: "FOOT", level: 0,
+  },
+  texture: {
+    sound: "Dulcimer, model", plays: "plucked drone", player: "DULCIMER", level: 2,
+  },
+  counter: {sound: "Violin, model", plays: "varied", player: "FIDDLE", level: 3},
+  style: {sound: "folk", mix: "COUNTRY", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "Fiddle and banjo together, both on the tune",
+    "Five-note tunes over an open string that never stops",
+    "A banjo struck downward with a nail, the thumb on the short string",
+    "A high, straight voice with a catch at the end of the line",
+    "Old British ballads and black American songs in one repertory",
+  ],
+  tempo: [88, 126], meter: ["4/4"], scale: ["penta minor"], chords: "few",
+  has: ["banjo", "violin", "dulcimer", "singer"], lacks: ["drum kit", "electric", "piano", "bass"],
+  rhythm: "Bum-ditty: a long and two shorts, the last on the thumb string. A foot on the boards.",
+  melody: "Five notes, by leaps as often as by steps. The voice flips up at a line's end, which is called feathering.",
+  harmony: "Hardly any: the open fifth of home and the chord a step below.",
+  instruments: "Five-string banjo, fiddle, lap dulcimer; a guitar came with the mail-order catalogue.",
+  form: "Banjo, a verse, the fiddle's turn, a verse.",
+  production: "A porch and one microphone.",
+  who: "Jean Ritchie, Dock Boggs, Clarence Ashley, Jane Hicks Gentry of Hot Springs, who sang for Cecil Sharp; Joe Thompson and the black string bands",
+  where: "The southern Appalachians: North Carolina, Kentucky, Virginia, Tennessee",
+  when: "Cecil Sharp and Maud Karpeles collected from 1916, and the first records are of the 1920s",
+  from: ["British ballads and fiddle tunes", "The banjo of enslaved Africans", "Hymns"], led_to: ["Country", "Bluegrass", "Folk revival"],
+  hear: ["Shady Grove, Jean Ritchie", "The Coo Coo Bird, Clarence Ashley", "Pretty Polly, Dock Boggs"],
+  articles: ["Appalachian music", "Clawhammer"], sure: "well",
+  own: ["Hicks Gentry's meeting with Sharp", "The three recordings"],
+  cannot: ["The dulcimer here is struck; a mountain dulcimer is plucked on the lap", "The voice cannot feather"],
 }

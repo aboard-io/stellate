@@ -1,25 +1,69 @@
-# NURSERY
+# NURSERY: Twinkle, twinkle, over a cot. A French tune of the 1760s with an English girl's poem to it. One small voice,
+# a music box, the plainest bass there is; then everybody, then nearly nobody, because somebody has gone to sleep.
 let genre = {
-  name: "NURSERY", from: "BALLAD", group: "FOLK", year: 1744, tempo: 92,
-  tune_scale: "penta major",
+  name: "NURSERY", group: "FOLK", tags: ["LULLABY", "TWINKLE", "CHILDREN"], year: 1744,
+  place: "London", tempo: [84, 98], key: ["C", "D"],
   harmony: {
-    follow: "stay", verse: [[1, 4, 1, 5], [1, 1, 5, 1]], chorus: [[4, 1, 5, 1], [1, 5, 1, 1]],
-    bridge: [6, 4, 1, 5],
+    follow: "stay", verse: [[1, {chord: 4, then: 1}, {chord: 4, then: 1}, {chord: 5, then: 1}]],
+    chorus: [[{chord: 1, then: 4}, {chord: 1, then: 5}, {chord: 1, then: 4}, {chord: 1, then: 5}]],
+    bridge: [[1, {chord: 4, then: 1}, {chord: 4, then: 1}, {chord: 5, then: 1}]],
   },
-  dials: {
-    trills: 0, graces: none, melisma: none, leaps: 0, varies: none, thirds: 10, drone: none,
-    broken: 25, rubato: none, pauses: none, touch: 45,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Twinkle", bars: 4, with: ["chords", "bass"]}, {role: "chorus", name: "Up above", bars: 4, with: ["texture", "bass"]}, {role: "head", name: "Twinkle", bars: 4, with: ["chords", "bass", "rhythm"]}, {role: "bridge", name: "Music box", bars: 8, with: ["lead", "bass", "rhythm"]}, {role: "drop", name: "Up above", bars: 4, with: ["texture", "bass", "rhythm", "percussion"]}, {role: "verse", name: "Asleep", bars: 4, with: ["chords", "bass", "rhythm"], tempo: [96, 74]}],
+    key_change: -1,
   },
-  drums: {
-    kick: [],
-    rim: [],
-    reverb: 14,
+  dials: {slows: 30, touch: 62, bright: 40},
+  drums: {plays: false, kit: "Hand drum kit, model"},
+  bass: {sound: "Bassoon, model", player: "BEAR", level: -4, reverb: 16},
+  chords: {
+    sound: "Soprano, sung", player: "CHILD",
+    line: [[0, 1, 4], [4, 1, 4], [8, 5, 4], [12, 5, 4], [16, 6, 4], [20, 6, 4], [24, 5, 8], [32, 4, 4], [36, 4, 4], [40, 3, 4], [44, 3, 4], [48, 2, 4], [52, 2, 4], [56, 1, 8]],
+    plays: "line", level: 4, reverb: 18,
   },
-  bass: {sound: "Finger bass, model"},
-  chords: {sound: "Grand piano, model", pan: -11, reverb: 27},
   lead: {
-    sings: "CHILD", pan: -3, reverb: 33, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Music box, model", player: "MUSIC BOX", octave: 1, level: 3, pan: 16, reverb: 26,
   },
   bassline: {style: "two beat"},
-  melody: {style: "nursery"},
+  melody: {
+    style: "nursery", by: "song", notes: [6, 8],
+    rhythms: [[0, 4, 8, 12], [0, 2, 4, 6, 8, 12], [0, 2, 4, 8, 10, 12], [0, 4, 6, 8]], rests: 2,
+    range: [1, 8], starts: [5, 1, 3], ends: [1], shape: {arch: 2, falls: 2}, leaps: 14,
+    repeats: 34, phrases: {aaba: 1, abac: 2},
+  },
+  percussion: {
+    sound: "Hand drum kit, model", steps: {hat: [4, 12]}, player: "RATTLE", level: 24,
+  },
+  rhythm: {sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: 0},
+  texture: {
+    sound: "Alto, sung",
+    line: [[0, 5, 4], [4, 5, 4], [8, 4, 4], [12, 4, 4], [16, 3, 4], [20, 3, 4], [24, 2, 8], [32, 5, 4], [36, 5, 4], [40, 4, 4], [44, 4, 4], [48, 3, 4], [52, 3, 4], [56, 2, 8]],
+    player: "MOTHER", level: 6,
+  },
+  style: {sound: "folk", mix: "FOLK", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A tune a small child can sing: five or six notes, mostly by step",
+    "Even beats and short lines that rhyme",
+    "The first line comes back at the end",
+    "Sung by one person to another, often to put them to sleep",
+  ],
+  tempo: [70, 112], meter: ["4/4"], scale: ["major"], chords: "few",
+  has: ["soprano", "alto", "music box", "bassoon"], lacks: ["drum kit", "electric", "brass"],
+  rhythm: "Two notes to each step of a walk, a longer one to end the line.",
+  melody: "Up a fifth, one more, and down by step with every note sung twice.",
+  harmony: "Home, fourth and fifth.",
+  instruments: "A voice. The music box, the celesta and the bassoon are guests.",
+  form: "One line, a middle line twice, the first line again.",
+  production: "Beside a bed: soft, close, a little sparkle.",
+  who: "Nobody knows who made most of them. Jane Taylor wrote The Star; Mozart wrote variations on its tune",
+  where: "England for the printed ones; every country has its own",
+  when: "Tommy Thumb's Pretty Song Book came out about 1744; this tune in 1761, its words in 1806",
+  from: ["Street cries", "Ballads", "Lullabies"],
+  hear: ["Twinkle, Twinkle, Little Star", "London Bridge Is Falling Down", "Baa, Baa, Black Sheep, to the same tune"],
+  articles: ["Nursery rhyme", "Twinkle, Twinkle, Little Star"], sure: "well",
+  own: ["The date of the words"],
+  cannot: ["No children among our singers: a grown soprano sings the child", "No words, so no rhyme"],
 }

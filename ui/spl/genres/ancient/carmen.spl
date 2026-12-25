@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "All", bars: 8, with: ["chords", "texture", "bass", "rhythm"]}, {role: "chorus", name: "Girls", bars: 8, with: ["chords", "bass", "lead"]}, {role: "head", name: "Boys", bars: 8, with: ["texture", "bass", "rhythm"]}, {role: "solo", name: "Pipe", bars: 4, with: ["counter", "bass"]}, {role: "drop", name: "All", bars: 8, tempo: [100, 84]}],
+    sections: [{role: "verse", name: "All", bars: 8, with: ["chords", "texture", "bass", "rhythm"]}, {role: "chorus", name: "Girls", bars: 8, with: ["chords", "bass", "lead"]}, {role: "head", name: "Boys", bars: 8, with: ["texture", "bass", "rhythm"]}, {role: "bridge", name: "Pipe", bars: 4, with: ["counter", "bass"]}, {role: "drop", name: "All", bars: 8, tempo: [100, 84]}],
     key_change: -1,
   },
   dials: {varies: 0, slows: 35, accents: 15, touch: 58},

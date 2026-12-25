@@ -1,27 +1,70 @@
-# HARDINGFELE: a fiddle alone, its under-strings ringing, in a three whose beats are not equal, stamped by the
-# player's feet.
+# HARDINGFELE: a springar from Telemark. A fiddle with a second set of strings that nobody touches and that never stop
+# ringing, two strings bowed at once, a foot on the floor, and three beats of which the first is long.
 let genre = {
-  name: "HARDINGFELE", from: "SCOTSFIDDLE", year: 1849, place: "Oslo", tempo: [112, 136],
-  meter: "3/4",
-  feel: {swing: 52},
-  scale: "lydian", tune_scale: "lydian",
+  name: "HARDINGFELE", group: "FIDDLE MUSIC",
+  tags: ["SPRINGAR", "HARDANGER FIDDLE", "TELEMARK"], year: 1849, place: "Bø",
+  tempo: [168, 188], meter: "4+3+3/8", key: ["A", "B"], scale: [0, 2, 4, 6, 7, 9, 11],
+  tune_scale: [0, 2, 4, 6, 7, 9, 11],
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
-    lean: false,
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  dials: {
-    trills: 40, graces: 25, rolls: none, slides: none, varies: 20, drone: 50, stomp: 0,
-    lilt: 55, hurries: none, accents: none,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Tuning up", bars: 4, with: ["bass", "drone"], tempo: 70}, {role: "verse", name: "First vek", bars: 16, with: ["lead", "bass", "drone", "percussion"]}, {role: "chorus", name: "High vek", bars: 16, with: ["lead", "bass", "drone", "percussion", "counter"]}, {role: "bridge", name: "Low vek", bars: 8, with: ["lead", "bass", "drone", "percussion"]}, {role: "chorus", name: "High vek", bars: 16, with: ["lead", "bass", "drone", "percussion", "counter"], tempo: [100, 92]}],
+    key_change: -1,
   },
-  drums: {kit: "Hand drum kit, sampled", reverb: 4},
-  bass: {sound: "Swelling string drone", player: "DRONE STRING", reverb: 9},
-  chords: {
-    sound: "Violin, model", player: "FIDDLE", plays: "line", pan: -20, reverb: 22,
+  dials: {trills: 6, graces: 26, turns: 12, varies: 20, touch: 62},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {
+    sound: "Viola, model", player: "OPEN STRING",
+    line: [[0, 1, 8], [8, 5, 6], [14, 1, 6]],
+    octave: 1, level: -2, pan: 4, reverb: 26,
   },
-  lead: {phrases: "long", sings: "THROAT", pan: 7, reverb: 35, grows: none},
-  bassline: {style: "drone"},
-  comping: {style: "drone"},
-  melody: {style: "drone fiddle", notes: [4, 8]},
-  drone: {sound: "Violin, model", plays: "drone and fifth", level: -6},
-  style: {mix: "NORDIC"},
+  chords: {sound: "Violin, model", player: "NOBODY"},
+  lead: {
+    sound: "Violin, model", player: "FIDDLE", phrases: "pairs", level: 5, reverb: 28,
+  },
+  melody: {
+    style: "drone fiddle", by: {riff: 2, song: 1, sequence: 1}, notes: [6, 9],
+    rhythms: [[0, 2, 4, 6, 8, 10, 14, 16], [0, 4, 6, 8, 10, 12, 14], [0, 3, 4, 8, 10, 14, 16, 18], [0, 2, 4, 8, 11, 12, 14, 18]],
+    rests: 0, range: [1, 9], starts: [5, 3, 8], ends: [1, 5], shape: {wave: 3, falls: 2},
+    leaps: 24, repeats: 16, phrases: {aabb: 2, abab: 2}, chorus: {higher: 3, new: 1},
+  },
+  percussion: {
+    sound: "World kit, model", steps: {kick: [0, 14]}, bars: 1, player: "FOOT", level: 0,
+  },
+  drone: {
+    sound: "Tanpura, synth", plays: "drone and fifth", player: "UNDERSTRINGS", octave: 1,
+    level: -2,
+  },
+  counter: {
+    sound: "Violin, model", plays: "skeleton", player: "SECOND STRNG", level: -2,
+  },
+  style: {sound: "folk", mix: "NORDIC", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A fiddle with four or five strings under the four that are bowed, and they ring by themselves",
+    "Two strings bowed nearly always, so that the tune carries its own drone",
+    "One fiddler plays for the whole dance and stamps the beat",
+    "Three beats of unequal length, and each valley has its own three",
+    "Short motives turned over and over, changed a little each time",
+  ],
+  tempo: [150, 200], meter: ["4+3+3/8"], scale: ["lydian"], chords: "none",
+  has: ["violin", "understrings"], lacks: ["guitar", "accordion", "drum kit", "singer"],
+  rhythm: "Telemark's springar: long, middling, short. We write it four, three and three. The foot falls on the first and the third.",
+  melody: "Two-bar motives, the fourth raised, with quick turns. Then the same up a string.",
+  harmony: "The open strings. The fiddle has more than twenty tunings, and each colours its tunes.",
+  instruments: "Hardanger fiddle alone. The bridge is flatter than a violin's to reach two strings.",
+  form: "Each vek two or four times, higher, lower and higher again.",
+  production: "A timber room with dancers in it.",
+  who: "Myllarguten of Telemark, whom Ole Bull brought to a concert in Christiania in 1849; Knut Dahle, Hauk Buen, Annbjorg Lien",
+  where: "Western and southern Norway: Hardanger, Telemark, Setesdal, Valdres, Voss",
+  when: "The oldest known fiddle is dated 1651; its present shape is of about 1850",
+  from: ["Baroque violin and viola d'amore", "Halling and springar"], led_to: ["Grieg's Slatter, opus 72"],
+  hear: ["Fanitullen", "Myllarguten's bridal march, Knut Dahle", "Springar from Telemark, any fiddler from Bo"],
+  articles: ["Hardanger fiddle", "Springar"], sure: "well",
+  own: ["How long the three beats are, which differs by player", "Bull's concert, and the players"],
+  cannot: ["One fiddle is played here by four: tune, second string, open string, and a tanpura for the understrings"],
 }

@@ -9,7 +9,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Trumpet alone", bars: 4, with: ["lead", "texture"], tempo: 58}, {role: "verse", name: "Cocek", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "All horns", bars: 16}, {role: "solo", name: "Clarinet", bars: 16, with: ["drums", "bass", "chords", "percussion", "voice", "lead"]}, {role: "verse", name: "Cocek", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Faster", bars: 16, tempo: [104, 116]}],
+    sections: [{role: "verse", name: "Trumpet alone", bars: 4, with: ["lead", "texture"], tempo: 58}, {role: "verse", name: "Cocek", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "All horns", bars: 16}, {role: "bridge", name: "Clarinet", bars: 16, with: ["drums", "bass", "chords", "percussion", "voice", "lead"]}, {role: "verse", name: "Cocek", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Faster", bars: 16, tempo: [104, 116]}],
     key_change: -1,
   },
   dials: {trills: 6, graces: 22, slides: 8, hurries: 20, accents: 30, touch: 46},
@@ -47,9 +47,7 @@ let genre = {
   counter: {
     sound: "Trumpet, model", plays: "thirds", player: "SECOND TRPT", level: -2,
   },
-  voice: {
-    sound: "Clarinet, model", plays: "answers", player: "CLARINET", level: 12,
-  },
+  voice: {sound: "Clarinet, model", plays: "varied", player: "CLARINET", level: 6},
   style: {sound: "world", mix: "BALKAN"},
 }
 

@@ -1,39 +1,70 @@
-# POLKA
+# POLKA: a village band in Bohemia. One tuba, one after-beat, and a clarinet that skips: two short notes and a long one,
+# hop. Two strains, then a trio a fourth higher, broad enough to sing to a glass of beer.
 let genre = {
-  name: "POLKA", group: "SOCIAL DANCE", year: 1837, place: "Prague", tempo: 126, meter: "2/4",
-  feel: {loose: true},
-  key: "A#",
+  name: "POLKA", group: "SOCIAL DANCE", tags: ["BOHEMIAN", "DECHOVKA", "TRIO"], year: 1837,
+  place: "Prague", tempo: [108, 122], meter: "2/4", key: ["F", "A#", "D#"],
   harmony: {
-    verse: [[1, 1, 5, 5], [1, 5, 5, 1]], chorus: [[1, 5, 5, 1], [4, 1, 5, 5]],
-    bridge: [4, 4, 5, 5],
+    verse: [[1, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1]],
+    chorus: [[{chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1]],
+    bridge: [[4, 4, 4, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, 4], [4, 4, 4, 4, {chord: 1, as: "7"}, {chord: 1, as: "7"}, 4, 4]],
   },
-  form: {plan: "strophic", even: true},
-  dials: {
-    trills: 20, graces: 15, thirds: 20, pauses: 5, hurries: 10, accents: 30, echoes: 10,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First strain", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Brass strain", bars: 16, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "verse", name: "First strain", bars: 16, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "bridge", name: "Trio", bars: 16, with: ["bass", "chords", "lead", "voice"]}, {role: "bridge", name: "Trio, all", bars: 16, tempo: [100, 106]}],
+    key_change: -1,
   },
+  dials: {trills: 5, graces: 20, accents: 25, touch: 40},
   drums: {
-    kick: [0],
-    snare: [4],
-    kit: "Room kit, sampled", reverb: 15,
+    kick: [{at: 0, hard: true}, 4],
+    snare: [2, 6, {at: 7, chance: 40}],
+    then: [{kick: [{at: 0, hard: true}, 4], snare: [2, 3, 6]}],
+    kit: "Room kit, model", level: -7, reverb: 14,
   },
-  beat: {style: "dance"},
-  bass: {
-    sound: "Tuba, model", player: "TUBA", level: 1,
-    effect: {type: "warm", amount: 30, mix: 50},
-  },
-  chords: {
-    sound: "Accordion, model", player: "SQUEEZE", level: -1, pan: -10, reverb: 20,
-    effect: {type: "chorus", amount: 40, mix: 60},
-    moves: {shape: "tremolo", depth: 16, every: "1/8"},
-    grows: {type: "HALL 16", low: 5, high: 14},
-  },
+  bass: {sound: "Tuba, model", player: "TUBA", level: 3, reverb: 14},
+  chords: {sound: "Accordion, model", player: "ACCORDION", pan: -18, reverb: 14},
   lead: {
-    sound: "Clarinet, model", player: "REEDS", phrases: "pairs", in_thirds: true,
-    sings: "FOLK", dark: 2, pan: 10, echo: 10, reverb: 30, moves: {shape: "vibrato", depth: 1},
+    sound: "Clarinet, model", player: "CLARINET", phrases: "pairs", level: 5, pan: 10,
+    reverb: 16,
   },
   bassline: {style: "oompah"},
   comping: {style: "polka"},
-  melody: {style: "polka"},
-  counter: {sound: "Clarinet, model", plays: "thirds", level: -8},
-  style: {sound: "folk", mix: "POLKA"},
+  melody: {
+    style: "polka", by: {song: 3, sequence: 2}, notes: [3, 6],
+    rhythms: [[0, 1, 2, 4, 5, 6], [0, 1, 2, 4, 6], [0, 2, 3, 4, 6], [0, 2, 4]], rests: 3,
+    range: [1, 9], starts: [5, 3, 1], ends: [1, 3], shape: {arch: 2, wave: 2}, leaps: 28,
+    repeats: 14, chromatic: 6, phrases: {abab: 2, abac: 2}, chorus: {new: 2, higher: 1},
+  },
+  counter: {
+    sound: "Trumpet, model", plays: "thirds", player: "FLUGELHORN", level: 0,
+  },
+  voice: {
+    sound: "Trombone, model", plays: "counter", player: "TENOR HORN", level: 4,
+  },
+  style: {sound: "folk", mix: "POLKA", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Two in a bar, quick, with a hop before the step",
+    "Bass on the beat and chord after it",
+    "Two sixteenths and an eighth, over and over, in the tune",
+    "Two strains and a trio in the key of the fourth",
+    "A cheerful major key",
+  ],
+  tempo: [96, 136], meter: ["2/4"], scale: ["major"], steps: {kick: [0, 4]}, chords: "few",
+  has: ["clarinet", "tuba", "accordion", "trombone|horn"], lacks: ["electric", "guitar", "piano"],
+  rhythm: "Bass, chord, bass, chord, and the snare with the chords. The tune ends its phrases on three stamps.",
+  melody: "Skips up and down the chord. The trio is slower-moving, for the horns to sing.",
+  harmony: "Home and the fifth, and the same two again in the trio's key.",
+  instruments: "Clarinets, flugelhorns, tenor horn, tuba, drum; accordion alone in many places, and in Texas and Slovenia with its own style.",
+  form: "First strain, second, first, trio, trio with everyone.",
+  production: "A bandstand in a beer garden.",
+  who: "Frantisek Hilmar, Bedrich Smetana, the Strauss family; Jaromir Vejvoda, Frankie Yankovic, Flaco Jimenez",
+  where: "Bohemia, then every ballroom in Europe, and Mexico, Texas, Wisconsin and Ohio",
+  when: "In Prague by 1835 and in Paris by 1840, where it was a mania. It has a Grammy category no longer",
+  from: ["Bohemian peasant dances", "Ecossaise and galop"], led_to: ["Norteno", "Humppa", "Ragtime's two-beat"],
+  hear: ["Skoda lasky, Jaromir Vejvoda, known as the Beer Barrel Polka", "Tritsch-Tratsch-Polka, Johann Strauss II"],
+  articles: ["Polka"], sure: "well",
+  own: ["The trio's place, the instruments of a Czech band, and the end of the Grammy"],
+  cannot: ["No flugelhorn or tenor horn of the rotary kind: trumpet and trombone play their parts"],
 }

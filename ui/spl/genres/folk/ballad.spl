@@ -1,33 +1,63 @@
-# BALLAD: a story told to one plain tune, verse after verse, by a voice with a lute or with nothing.
+# BALLAD: a story in four-line verses to one short tune. Barbara Allen's kind: a girl, a death-bed, a rose and a briar.
+# Sung first with nothing, then with a lute, and never slower or louder because somebody dies.
 let genre = {
-  name: "BALLAD", group: "POPULAR SONG", year: 1666, place: "London", tempo: 72,
-  feel: {swing: 52, on: 8, loose: true},
-  key: "D#",
+  name: "BALLAD", group: "POPULAR SONG", tags: ["CHILD BALLAD", "BARBARA ALLEN", "BROADSIDE"],
+  year: 1666, place: "London", tempo: [84, 100], meter: "3/4", key: ["D", "E", "C"],
+  scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "sevenths", verse: [[1, 5, 6, 4], [1, 4, 6, 5]],
-    chorus: [[1, 6, 4, 5], [4, 1, 5, 5]], bridge: [4, 4, 5, 5], held: true, lean: true,
+    verse: [[1, 7, 1, 1, 3, 4, 1, 1], [1, 1, 7, 1, 3, 7, 1, 1]],
+    chorus: [[1, 7, 1, 1, 3, 4, 1, 1]], bridge: [[3, 7, 1, 1]],
   },
-  form: {plan: "strophic"},
-  dials: {
-    graces: 15, melisma: 10, varies: 20, drone: 5, rubato: 30, pauses: 15, slows: 20,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "First verse", bars: 16, with: ["lead"]}, {role: "verse", name: "Second verse", bars: 16, with: ["lead", "chords"]}, {role: "bridge", name: "Recorder", bars: 8, with: ["chords", "counter", "bass"]}, {role: "verse", name: "Third verse", bars: 16, with: ["lead", "chords", "bass"]}, {role: "verse", name: "Last verse", bars: 16, with: ["lead", "chords", "bass", "counter"], tempo: [100, 82]}],
+    key_change: -1,
   },
-  drums: {
-    kick: [0, 8],
-    rim: [4, 12],
-    plays: false, kit: "Brush kit, sampled", reverb: 18,
+  dials: {graces: 10, melisma: 5, varies: 15, pauses: 10, slows: 30, touch: 60},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {
+    sound: "Cello, model", player: "BASS VIOL", level: -3, pan: 10, reverb: 18,
   },
-  bass: {sound: "Cello, model", level: 2},
-  chords: {
-    sound: "Lute, synth", player: "PIANO", plays: "line", level: -1, pan: -8, echo: 10,
-    reverb: 26,
-  },
+  chords: {sound: "Lute, synth", player: "LUTE", level: 5, pan: -16, reverb: 18},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: -2,
-    dark: 1, pan: 6, chorus: 20, echo: 20, reverb: 32, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "BBD", low: 8, high: 24},
+    sound: "Alto, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: 3, reverb: 20,
   },
-  bassline: {style: "drone and pulse"},
-  comping: {style: "sparse"},
-  melody: {style: "folk song", offbeat: 6, held: 90, leaps: 28, chorus: "same"},
-  style: {sound: "folk", mix: "FOLK", glue: 3},
+  bassline: {style: "waltz"},
+  comping: {style: "fingerpicked"},
+  melody: {
+    style: "folk song", by: "song", notes: [3, 5],
+    rhythms: [[0, 8], [0, 4, 8], [0, 6, 8], [0, 4, 6, 8]], held: 92, rests: 8, range: [1, 9],
+    starts: [1, 5, 3], ends: [1], shape: {arch: 4, falls: 1}, leaps: 26, repeats: 14,
+    phrases: {abcd: 3, abca: 1}, chorus: "same",
+  },
+  counter: {
+    sound: "Recorder, model", plays: "varied", player: "RECORDER", level: -2,
+  },
+  style: {sound: "folk", mix: "FOLK", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A story told in song, with speech in it and few reasons given",
+    "Verses of four lines, the second and fourth rhyming, four stresses and three by turns",
+    "One tune for all the verses",
+    "Nothing underneath, or very little",
+    "No two singers have the same words or the same tune",
+  ],
+  tempo: [72, 112], meter: ["3/4"], scale: ["dorian"], chords: "few",
+  has: ["alto", "lute", "recorder"], lacks: ["drum kit", "electric", "brass"],
+  rhythm: "The verse's own: weak, strong, weak, strong. Here in an easy three.",
+  melody: "Four lines, all different, climbing in the middle; low at both ends. Often a mode, often five notes.",
+  harmony: "None at first. The lute has home, the step below it and the third.",
+  instruments: "A voice. The printed sheets named a tune to sing it to and no instrument.",
+  form: "As many verses as the story has.",
+  production: "Someone at the other side of the hearth.",
+  who: "Nobody signed them. Samuel Pepys heard Barbara Allen in 1666; Francis James Child numbered 305 of them",
+  where: "Scotland and England, and from there Ireland and North America; the Danes have as many",
+  when: "From the late Middle Ages; on printed broadsides from the 16th century to the 19th",
+  from: ["Medieval romance", "Dance song"], led_to: ["Appalachian ballad", "Murder ballad", "Folk revival"],
+  hear: ["Barbara Allen, Jean Ritchie", "Lord Randall", "The Unquiet Grave"],
+  articles: ["Ballad", "Barbara Allen (song)", "Child Ballads"], sure: "well",
+  own: ["The lute, the viol and the recorder: what a London house had, not what a ballad needs"],
+  cannot: ["No words, and so no story"],
 }

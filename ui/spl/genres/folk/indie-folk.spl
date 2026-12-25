@@ -1,35 +1,79 @@
-# INDIE FOLK
+# INDIE FOLK: it starts as a man alone and ends as a barn on fire. One kick drum on every beat, a banjo in sixteenths, a
+# double bass, everybody singing the last word as if it were a goal. Then silence, and one voice.
 let genre = {
-  name: "INDIE FOLK", from: "FOLK ROCK", year: 2009, place: "London", tempo: 110,
-  scale: "major", tune_scale: "major",
+  name: "INDIE FOLK", group: "FOLK ROCK", tags: ["STOMP CLAP", "BANJO", "BUILD"], year: 2009,
+  place: "London", tempo: [122, 136], key: ["C", "D", "E"],
   harmony: {
-    follow: "degree", verse: [[1, 4, 1, 4, 1, 4, 1, 5], [1, 1, 6, 6, 4, 4, 1, 1]],
-    chorus: [[1, 4, 1, 4, 1, 4, 1, 5], [4, 1, 6, 5, 4, 1, 5, 5]], bridge: [4, 4, 5, 5],
-    held: true, lean: true,
+    verse: [[1, 1, 4, 1], [1, 6, 4, 1]], chorus: [[6, 4, 1, 1, 6, 4, 1, 5], [6, 4, 1, 5]],
+    bridge: [[6, 6, 4, 4]],
   },
-  dials: {
-    thirds: 15, layers: 30, strum: none, pushes: none, fills: none, claps: 15, stomp: 20,
-    swells: 25,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Alone", bars: 8, with: ["lead", "rhythm"], tempo: 88}, {role: "verse", name: "Kick", bars: 8, with: ["lead", "rhythm", "drums", "bass"]}, {role: "chorus", name: "Shout", bars: 16, with: ["lead", "rhythm", "drums", "bass", "chords", "voice", "percussion"]}, {role: "verse", name: "Down", bars: 8, with: ["lead", "rhythm", "bass"]}, {role: "bridge", name: "Climb", bars: 8, with: ["rhythm", "drums", "bass", "chords", "counter"]}, {role: "chorus", name: "Shout", bars: 16, tempo: [102, 106]}, {role: "verse", name: "Alone", bars: 4, with: ["lead", "rhythm"], tempo: [90, 76]}],
+    key_change: -1,
   },
+  dials: {hurries: 10, swells: 20, accents: 30, touch: 54},
   drums: {
-    kick: [0, 4, 8, 12],
-    clap: [4, 12],
-    hat: [],
-    rim: [],
-    dark: 1, reverb: 21, effect: none,
+    kick: [{at: 0, hard: true}, 4, 8, 12],
+    kit: "Room kit, model", level: 3, reverb: 20,
   },
-  beat: {style: "dance"},
   bass: {
-    sound: "Upright bass, model", player: "UPRIGHT", reverb: 0, effect: none,
+    sound: "Upright bass, model", player: "DOUBLE BASS", level: 3, reverb: 12,
   },
-  chords: {player: "PAD", level: 0, dark: 1, chorus: 0, reverb: 14},
+  chords: {
+    sound: "Banjo, model", player: "BANJO",
+    line: [[0, 5, 1], [1, 3, 1], [2, 1, 1], [3, 5, 1], [4, 3, 1], [5, 1, 1], [6, 5, 1], [7, 3, 1], [8, 6, 1], [9, 5, 1], [10, 3, 1], [11, 5, 1], [12, 1, 1], [13, 3, 1], [14, 5, 1], [15, 8, 1]],
+    plays: "line", level: 4, pan: 18, reverb: 12,
+  },
   lead: {
-    in_thirds: true, dark: 1, reverb: 31, effect: none, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "FOLK", level: 3,
+    reverb: 24,
   },
-  bassline: {style: "ballad"},
-  comping: {style: "fingerpicked"},
+  bassline: {style: "two beat"},
   melody: {
-    style: "quiet song", held: 86, rests: 28, range: [-4, 7], leaps: 30,
-    chorus: {higher: 3, simpler: 1},
+    style: "folk song", by: {song: 2, recite: 1, riff: 1}, notes: [4, 7],
+    rhythms: [[0, 4, 6, 8, 12], [2, 4, 6, 8, 10, 12], [0, 2, 4, 8, 10], [4, 6, 8, 12, 14]],
+    rests: 16, range: [-2, 8], starts: [1, 3, 5], ends: [1, 5],
+    shape: {arch: 2, falls: 2, late: 1}, leaps: 24, repeats: 28, phrases: {abab: 2, aabb: 2},
+    chorus: {higher: 5},
   },
+  percussion: {
+    sound: "Hand drum kit, model",
+    steps: {open_hat: [2, 6, 10, 14], snare: [{at: 4, hard: true}, {at: 12, hard: true}], kick: [0, 8]},
+    player: "STOMP CLAP", level: 2,
+  },
+  rhythm: {
+    sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: 8,
+  },
+  counter: {sound: "Trumpet, model", plays: "counter", player: "TRUMPET", level: -2},
+  voice: {
+    sound: "Wide choir, sung", plays: "unison", player: "EVERYBODY", level: 2,
+  },
+  style: {sound: "folk", mix: "FOLK"},
+}
+
+let reading = {
+  defines: [
+    "Banjo, acoustic guitar and double bass played with a rock band's force",
+    "A kick drum on every beat, stamped by the singer",
+    "From one quiet voice to everyone shouting",
+    "Wordless or one-line choruses for a crowd",
+    "Stamp, clap, hey",
+  ],
+  tempo: [96, 150], meter: ["4/4"], scale: ["major"], steps: {kick: [0, 4, 8, 12]}, chords: "few",
+  has: ["banjo", "steel guitar", "double bass", "choir", "trumpet"], lacks: ["synth", "electric", "organ"],
+  rhythm: "Four on the floor from one drum, the banjo in sixteenths, a clap on two and four.",
+  melody: "A verse in a narrow range, nearly spoken; the chorus an octave of lungs above.",
+  harmony: "Home, sixth, fourth, fifth.",
+  instruments: "Banjo, guitars, upright bass, one kick drum and a tambourine, piano or accordion, brass late.",
+  form: "Alone, kick, shout, down, climb, shout, alone.",
+  production: "Big and roomy, as if a field were a church.",
+  who: "Mumford and Sons, the Lumineers, Of Monsters and Men; the quiet side is Bon Iver, Fleet Foxes, Iron and Wine",
+  where: "West London, Denver, Reykjavik, Seattle",
+  when: "Quiet from the late 1990s; loud from Sigh No More in 2009 until the middle of the 2010s",
+  from: ["Folk rock", "Indie rock", "Bluegrass"], led_to: ["Stomp and holler pop", "Advertising"],
+  hear: ["Little Lion Man, Mumford and Sons", "Ho Hey, the Lumineers", "White Winter Hymnal, Fleet Foxes"],
+  articles: ["Indie folk", "Mumford & Sons"], sure: "well",
+  own: ["Where the claps fall", "The songs named"],
+  cannot: ["The clap is a slapped drum: the hand drum kit has no hands", "Nobody can shout: the choir sings"],
 }
