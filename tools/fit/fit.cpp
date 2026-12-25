@@ -57,6 +57,11 @@ bool loadFeat(const std::string& path, Feat& F) {
     f.read(reinterpret_cast<char*>(F.early), sizeof F.early);
     f.read(reinterpret_cast<char*>(F.att), sizeof F.att);
     f.read(reinterpret_cast<char*>(F.band), sizeof F.band);
+    size_t L = 0;
+    f.read(reinterpret_cast<char*>(&L), sizeof L);
+    if (L > size_t(NLONG)) return false;
+    F.fall.resize(L);
+    f.read(reinterpret_cast<char*>(F.fall.data()), std::streamsize(sizeof(double) * L));
     F.ok = bool(f);
     return F.ok;
 }
@@ -70,6 +75,9 @@ void saveFeat(const std::string& path, const Feat& F) {
     f.write(reinterpret_cast<const char*>(F.early), sizeof F.early);
     f.write(reinterpret_cast<const char*>(F.att), sizeof F.att);
     f.write(reinterpret_cast<const char*>(F.band), sizeof F.band);
+    const size_t L = F.fall.size();
+    f.write(reinterpret_cast<const char*>(&L), sizeof L);
+    f.write(reinterpret_cast<const char*>(F.fall.data()), std::streamsize(sizeof(double) * L));
     f.close();
     std::rename((path + ".tmp").c_str(), path.c_str());
 }

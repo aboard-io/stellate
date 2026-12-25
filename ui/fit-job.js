@@ -1,0 +1,114 @@
+// WHAT IS FITTED, WHEN A MODEL IS MADE FROM A RECORDING (docs/FIT.md, "In the browser"). An instrument's preset is one
+// physical model and its settings; the search moves those settings, and the two filters after the voice, and nothing
+// else, so what it finds is an ordinary preset that the engine already plays. No screen, no workers, no recordings here.
+//   S88FitJob.catalog(presets)              the library's modelled instruments the fitter can render: [{ name, group, op, patch }]
+//   S88FitJob.job(model, notes, held, o)    the fitter's job (tools/fit/fit_core.h) for one instrument
+//   S88FitJob.ranking(models, notes)        jobs that play several instruments as they are, to choose where to begin
+//   S88FitJob.preset(model, values, o)      the preset with the values found
+//   S88FitJob.distance(parts, job)          how far a note is from its recording, dB: 0 is the same
+(function (root) {
+'use strict';
+const RATE = 48000, PARTS = 15;
+// a score's numbers, in fit_wasm.cpp's order
+const PART = { H: 0, T: 1, A: 2, N: 3, B: 4, C: 5, L: 6, D: 7, total: 8, dCents: 9, level: 10 };
+const TILT = 11, PEAK = 10; // (ui/model.js FILTERS)
+// Every setting that is part of the instrument and not of one performance: [setting, least, most, for these models]
+const SETTINGS = {
+  WIND: [['pos', 62, 126], ['posY', 8, 118], ['damp', 8, 92], ['posZ', 0, 110, w => w < 10], ['cons', 0, 100], ['breath', 0, 90]],
+  BRASS: [['pos', 62, 126], ['posY', 48, 80], ['damp', 4, 98], ['cons', 0, 100]],
+  GUITAR: [['pos', 4, 124], ['posY', 4, 124], ['damp', 12, 90], ['snap', 2, 98], ['cons', 0, 100], ['posZ', 0, 118, w => ![6, 12, 13].includes(w)]],
+  STRUCK: [['pos', 4, 124], ['posY', 6, 122], ['damp', 10, 90], ['snap', 0, 100], ['posZ', 4, 122, w => [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 16, 17].includes(w)]],
+  PIANO: [['pos', 4, 124], ['posY', 10, 118], ['posZ', 20, 108], ['damp', 14, 90], ['snap', 4, 98], ['sub', 0, 100]],
+  PHYS: [['pos', 18, 124], ['posY', 8, 120], ['posZ', 12, 124, w => w >= 9 && w <= 12], ['damp', 4, 90], ['dens', 4, 120, w => w >= 9 && w <= 12], ['breath', 0, 100, w => w >= 9 && w <= 12]]
+};
+const FITTED = { WIND: w => w < 16, BRASS: w => w < 5, GUITAR: w => w < 14, STRUCK: w => w < 18, PIANO: w => w === 0,
+  PHYS: w => w === 3 || w >= 9 && w <= 15 || w >= 32 && w <= 34 };
+const BARS = new Set([6, 7, 8, 9, 10, 11, 12, 13, 14, 15]); // STRUCK's, whose partials are not harmonics
+const sounding = patch => (patch?.ops || []).filter(o => o && o.type && o.type !== 'OFF');
+const inharmonic = op => op.type === 'STRUCK' && BARS.has(op.wave) || op.type === 'PHYS' && op.wave === 3;
+/** The fitter can render this operator. */
+const fits = op => !!FITTED[op?.type]?.(op.wave);
+const catalog = presets => (presets || []).flatMap(p => {
+  const ops = sounding(p.patch);
+  return ops.length === 1 && fits(ops[0]) && !p.patch.filter ? [{ name: p.name.replace(/, model$/, ''), full: p.name, group: p.group || p.cat, cat: p.cat, op: ops[0], patch: p.patch }] : [];
+});
+/** what each part of the difference weighs: a bar's harmonics say little, its bands and its ringing much */
+function weights(op) {
+  return inharmonic(op) ? { H: 0.25, T: 0.1, A: 0.3, N: 0.1, B: 1, C: 0.2, L: 0.1, D: 0.8 }
+    : { H: 1, T: 0.25, A: 0.25, N: 0.2, B: 0.8, C: 0.3, L: 0.15, D: 0.5 };
+}
+const COUNTED = ['H', 'T', 'A', 'N', 'B', 'D'];
+function distance(parts, w, at = 0) {
+  if (!parts[at + 14]) return 60;
+  let sum = 0, all = 0;
+  for (const k of COUNTED) { sum += w[k] * parts[at + PART[k]]; all += w[k]; }
+  return sum / all;
+}
+/** the operator's settings and envelope, and the player's hand, by the fitter's names */
+function fixed({ op, patch }) {
+  const set = { 'play.player': patch.player || 0, 'play.handling': patch.handling ?? 50 };
+  for (const k of ['pos', 'posY', 'posZ', 'damp', 'snap', 'cons', 'breath', 'dens', 'detune', 'sub', 'vel', 'level']) if (Number.isFinite(op[k])) set['op.' + k] = op[k];
+  for (const k of ['a', 'd', 's', 'r']) if (Number.isFinite(op.env?.[k])) set['env.' + k] = op.env[k];
+  return set;
+}
+/** How hard each note was played, from how loud it is among the others: nobody wrote it down. */
+function touch(notes) {
+  const by = notes.map(n => n.level).sort((a, b) => a - b), mid = by[by.length >> 1] ?? 0;
+  return notes.map(n => Math.round(Math.max(56, Math.min(122, 96 + 1.6 * (n.level - mid)))));
+}
+const seconds = n => Math.round(Math.max(0.45, Math.min(n.sustained ? 1.6 : 2.4, n.end - n.start)) * 1000) / 1000;
+function lines(notes, held) {
+  const vel = touch(notes);
+  return notes.map((n, i) => ({ id: String(i), group: held.includes(i) ? 'held' : 'fit', key: n.key, dur: seconds(n), gesture: { vel: vel[i] } }));
+}
+/** Where a search may go: [setting, least, most, start], the start always inside. */
+function dims(op) {
+  const out = SETTINGS[op.type].filter(d => !d[3] || d[3](op.wave)).map(([k, lo, hi]) => ({ param: 'op.' + k, lo, hi, x0: op[k] ?? (/^pos/.test(k) ? 64 : 50) }));
+  if (op.type === 'PHYS') out.push({ param: 'env.a', lo: 1, hi: 260, x0: Math.max(1, op.env?.a || 1), log: 1 });
+  if (op.type === 'PHYS' && op.wave === 3) out.push({ param: 'env.d', lo: 300, hi: 9000, x0: op.env?.d || 3000, log: 1 });
+  // The colour of the instrument that was recorded, its room and its microphone: a tilt, and one broad rise or dip.
+  out.push({ param: 'tone.tilt', lo: 14, hi: 114, x0: 64.5 }, { param: 'tone.pivot', lo: 44, hi: 96, x0: 68 },
+    { param: 'tone.peak', lo: 20, hi: 108, x0: 64.5 }, { param: 'tone.at', lo: 46, hi: 118, x0: 84 }, { param: 'tone.wide', lo: 0, hi: 60, x0: 14 });
+  for (const d of out) d.x0 = Math.min(d.hi, Math.max(d.lo, d.x0));
+  return out;
+}
+function job(model, notes, held = [], { evals = 3000, seed = 1, stale = 3, pull = 2 } = {}) {
+  const w = weights(model.op);
+  // threads is fixed: the search's first step depends on it, and the same recording is to give the same model anywhere
+  return { kind: 'op', type: model.op.type, sr: RATE, threads: 12, seed, sigma0: 0.22, budget: 1, gens: 60, maxEvals: evals, stale, pull, cDead: 15,
+    weights: w, dims: dims(model.op), set: fixed(model), notes: lines(notes, held).map(n => ({ ...n, model: model.op.wave })) };
+}
+/** Several instruments as they are, by type: each job's `who` says which instrument and note a line of it is. */
+function ranking(models, notes) {
+  const by = new Map();
+  models.forEach((m, k) => { const l = by.get(m.op.type) || []; l.push([m, k]); by.set(m.op.type, l); });
+  const plain = lines(notes, []);
+  return [...by].map(([type, l]) => ({ who: l.flatMap(([, k]) => notes.map((_, i) => [k, i])),
+    job: { kind: 'op', type, sr: RATE, threads: 12, dims: [], weights: { H: 0.8, T: 0.2, A: 0.4, N: 0.4, B: 1, C: 0, L: 0, D: 1 },
+      set: {}, notes: l.flatMap(([m]) => plain.map(n => ({ ...n, model: m.op.wave, set: fixed(m) }))) } }));
+}
+/** What the ear knows at once: something held is not a plucked thing, nor the other way. dB added when they disagree. */
+function unlike(op, notes) {
+  const holds = op.type === 'WIND' || op.type === 'BRASS' || op.type === 'PHYS' && op.wave !== 3, kept = notes.filter(n => n.sustained).length / Math.max(1, notes.length);
+  return 3 * (holds ? 1 - kept : kept);
+}
+/** The library's preset with what was found in it: an ordinary patch of one voice. */
+function preset(model, values, { name = model.name, from = '' } = {}) {
+  const patch = JSON.parse(JSON.stringify(model.patch)), op = patch.ops.find(o => o.type === model.op.type), tone = {};
+  const round = v => Math.round(v * 10) / 10;
+  if (values) dims(model.op).forEach((d, i) => {
+    const [where, k] = d.param.split('.'), v = round(values[i]);
+    if (where === 'op') op[k] = v;
+    else if (where === 'env') op.env = { ...op.env, [k]: v };
+    else tone[k] = v;
+  });
+  if (values) Object.assign(patch, { filter: TILT, cut: tone.pivot, res: 0, fshape: tone.tilt, fenv: 0, keytrack: 0,
+    filter2: PEAK, cut2: tone.at, res2: tone.wide, fshape2: tone.peak, fenv2: 0 });
+  patch.name = name;
+  if (from) patch.from = from;
+  return patch;
+}
+const api = { RATE, PARTS, PART, catalog, fits, inharmonic, job, ranking, preset, distance, dims, weights, seconds, touch, unlike };
+root.S88FitJob = api;
+if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

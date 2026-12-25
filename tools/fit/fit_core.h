@@ -3,10 +3,12 @@
 // <thread>, OS clocks, or stdio.
 #pragma once
 #include "Kinds.h"
+#include "Wood.h"
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -18,7 +20,8 @@ constexpr int NEARLY = 5;
 constexpr int NEH = 12;
 constexpr int NATT = 63;
 constexpr int NBAND = 24;
-constexpr int FEAT_VERSION = 3;
+constexpr int NLONG = 60; // points of the whole note's loudness, 50 ms apart
+constexpr int FEAT_VERSION = 4;
 extern const double EARLY_T[NEARLY];
 
 struct Audio {
@@ -34,6 +37,7 @@ struct Feat {
     double early[NEARLY][NEH] = {};   // early frames' harmonics, dB against steady power (floor -60)
     double att[NATT] = {};            // attack envelope, dB against steady level (floor -40)
     double band[NBAND] = {};          // steady third-octave bands, dB against total (floor -70)
+    std::vector<double> fall;         // the whole note's loudness every 50 ms, dB against its loudest (floor -45)
 };
 
 struct Dim {
@@ -63,7 +67,7 @@ struct Note {
     std::map<std::string, GVal> gesture;
     Feat ref;
     // precomputed per-note weights (reused across candidates)
-    double wH = 0, wT = 0, wA = 0, wN = 0, wB = 0, wL = 0;
+    double wH = 0, wT = 0, wA = 0, wN = 0, wB = 0, wL = 0, wD = 0;
     bool isFit = true, isHeld = false, isMust = false;
 };
 
@@ -71,9 +75,12 @@ using Vals = std::vector<double>;
 using ParamList = std::vector<std::pair<std::string, double>>;
 
 struct Job {
-    std::string kind = "brass";
+    std::string kind = "brass"; // brass, wind, synth; or op: any model of Kinds.h, its operator's own settings fitted
+    int type = 0;               // op: the operator's type (OP_GUITAR ..), its models the notes' models
     double sr = 44100, budget = 0, sigma0 = 0.2, cDead = 15;
     int threads = 8, seed = 1, gens = 400, maxEvals = 0;
+    double pull = 0;  // what a dimension's distance from its start costs (0: nothing)
+    int stale = 1;    // restarts that find nothing before the search gives up
     bool fast = true; // cheap-first + skip-good + early-stop during CMA-ES search
     std::string cache;
     std::map<std::string, double> w { { "H", 1 }, { "T", 0.3 }, { "A", 0.3 }, { "N", 0.3 }, { "B", 0.5 }, { "C", 1 }, { "L", 0.2 } };
@@ -89,7 +96,7 @@ struct Job {
 };
 
 struct Parts {
-    double H = 0, T = 0, A = 0, N = 0, B = 0, C = 0, L = 0, total = 0;
+    double H = 0, T = 0, A = 0, N = 0, B = 0, C = 0, L = 0, D = 0, total = 0;
     double dCents = 0, level = 0, cents = 0, centroid = 0, nhr = 0;
     bool ok = false;
     bool evaluated = false;
@@ -106,6 +113,9 @@ struct Scratch {
     alignas(16) float voiceBuf[kind::memLen] = {};
     kind::State voiceSt;
     std::map<int, Plan*> plans;
+    std::unique_ptr<wood::Voicing> woods[4]; // the bowed strings' bodies, made when first played
+    double woodRate = 0;
+    wood::State body;
     std::vector<double> fftBuf, power, amp;
     std::vector<char> lobe;
     std::vector<float> audio;
