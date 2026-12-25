@@ -201,6 +201,31 @@ await test('there and back', async () => {
   assert.equal(await hash(p), '#rack:west-208/in');
   await p.close();
 });
+// The browser changes an address first and says so a moment later. Whatever the page does every moment is done just then
+await test('a link that is followed is never undone', async () => {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await p.addInitScript(() => {
+    const every = window.setInterval;
+    window.often = [];
+    window.setInterval = (f, ms, ...rest) => {
+      if (ms <= 250) window.often.push(f);
+      return every(f, ms, ...rest);
+    };
+  });
+  await p.goto(home('#t1.sound'));
+  await p.waitForFunction(() => window.S88Surface?.whole);
+  await p.evaluate(() => addEventListener('popstate', () => window.often.forEach(f => f())));
+  for (const to of ['t2.notes', 't3.notes', 't1.notes']) {
+    // (a hand has gone somewhere, so the address is the page's to write)
+    await p.getByRole('tab', { name: 'Effects' }).click();
+    await p.waitForFunction(() => /effects/.test(location.hash));
+    await still(p);
+    await p.evaluate(to => { location.hash = '#' + to; }, to);
+    await p.waitForFunction(id => S88Surface.app.state.open.some(q => q.id === id), to, { timeout: 5000 })
+      .catch(() => assert.fail(to + ' was not gone to'));
+  }
+  await p.close();
+});
 assert.deepEqual(errors, []);
 await browser.close();
 process.exit();

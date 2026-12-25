@@ -464,7 +464,7 @@ function address() {
 let looked = '', landed = null;
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
 function settled() {
-  if (document.hidden || still || waiting || world || !ready || unwinding || goals.size) return;
+  if (document.hidden || still || waiting || world || !ready || unwinding || arriving || goals.size) return;
   if (room) named();
   const now = '#' + Where.join(here());
   if (now !== looked) { looked = now; return; }
@@ -502,7 +502,16 @@ function look(to = {}) {
 }
 /** a card open in the library is the address while it is open */
 const cardAt = () => !finder.shut && finder.chosen?.id || '';
+// (the browser changes the address first and says so a moment later. What is written in between would undo a link that was
+// followed. A step to the same address is never said, so it is not waited for long)
+let arriving = 0;
+addEventListener('popstate', () => {
+  clearTimeout(arriving);
+  arriving = setTimeout(() => { arriving = 0; }, 1000);
+});
 addEventListener('hashchange', () => {
+  clearTimeout(arriving);
+  arriving = 0;
   if (unwinding) { unwinding = false; return address(); }
   pushed = !!history.state?.room;
   arrive(location.hash.slice(1));
