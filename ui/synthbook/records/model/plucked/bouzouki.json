@@ -42,22 +42,22 @@
       }
     },
     {
-      "what": "Plucked near the bridge",
-      "listen": "The pick stays where the strings are stiff, and the middle of the tone barks.",
+      "what": "A stiff little pick",
+      "listen": "A click of horn or plastic begins each stroke and sets the thin strings glittering.",
       "on": "makes",
       "at": [
         0.66,
         0.5
       ],
       "remove": {
-        "pluck": 127
+        "pick": 0
       },
-      "then": "Over the neck instead. The bark becomes a hum.",
+      "then": "Flesh and no pick. The glitter does not start.",
       "measure": {
         "name": "band",
         "of": [
-          600,
-          1500
+          3500,
+          9000
         ],
         "goes": "down"
       }
@@ -82,10 +82,10 @@
   ],
   "strange": [
     {
-      "name": "A slack hand",
-      "say": "Flesh and no pick.",
+      "name": "Over the neck",
+      "say": "The bark becomes a hum.",
       "set": {
-        "pick": 0
+        "pluck": 127
       }
     },
     {

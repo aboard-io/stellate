@@ -21,8 +21,8 @@
   "question": "Is the instrument the shoe or the floor?",
   "defines": [
     {
-      "what": "Metal, screwed on a little loose",
-      "listen": "A bright tick with a chatter in it.",
+      "what": "A weight that comes down on boards",
+      "listen": "Under each bright tick there is a thump, low and short.",
       "on": "makes",
       "at": [
         0.35,
@@ -31,9 +31,13 @@
       "remove": {
         "model": "claps"
       },
-      "then": "Palms. The chatter goes, and there is flesh.",
+      "then": "Palms in the air. No floor, and no thump.",
       "measure": {
-        "name": "bright",
+        "name": "strike",
+        "of": [
+          60,
+          200
+        ],
         "goes": "down"
       }
     },
@@ -48,7 +52,7 @@
       "remove": {
         "damp": 100
       },
-      "then": "A stone floor. Nothing comes back.",
+      "then": "A stone floor. Nothing comes back but the tick.",
       "measure": {
         "name": "band",
         "of": [

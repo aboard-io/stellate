@@ -48,10 +48,10 @@
       "remove": {
         "damp": 100
       },
-      "then": "Packed with cloth. The note under the rasp sinks.",
+      "then": "Packed with cloth. The round note is gone, and only a wide rasp is left.",
       "measure": {
-        "name": "ground",
-        "goes": "down"
+        "name": "width",
+        "goes": "up"
       }
     },
     {

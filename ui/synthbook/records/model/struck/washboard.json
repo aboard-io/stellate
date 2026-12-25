@@ -33,10 +33,10 @@
       },
       "then": "A gourd and a stick. The roof goes.",
       "measure": {
-        "name": "strike",
+        "name": "band",
         "of": [
-          200,
-          600
+          60,
+          200
         ],
         "goes": "down"
       }

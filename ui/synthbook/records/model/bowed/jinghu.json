@@ -93,10 +93,10 @@
       }
     },
     {
-      "name": "Feather light",
-      "say": "A bow with hardly any weight.",
+      "name": "Creeping",
+      "say": "The bow drawn as slowly as it will go.",
       "set": {
-        "bow": 0
+        "speed": 10
       }
     }
   ],

@@ -55,22 +55,22 @@
       }
     },
     {
-      "what": "Plucked at the edge",
-      "listen": "The picks work close to the bridge, on the hard end of the string.",
+      "what": "Picks on both forefingers",
+      "listen": "A dry tick stands in front of each note, and the tremolo is made of them.",
       "on": "makes",
       "at": [
         0.66,
         0.5
       ],
       "remove": {
-        "pluck": 127
+        "pick": 0
       },
-      "then": "Plucked in the open middle. The tone is rounder and says less.",
+      "then": "Bare fingers, as a harpist would do it. The tick is gone.",
       "measure": {
         "name": "band",
         "of": [
-          1500,
-          3500
+          3500,
+          9000
         ],
         "goes": "down"
       }
@@ -85,10 +85,10 @@
       }
     },
     {
-      "name": "Bare fingers",
-      "say": "No picks, as a harpist would do it.",
+      "name": "In the open middle",
+      "say": "Plucked far from the edge, rounder, and it says less.",
       "set": {
-        "pick": 0
+        "pluck": 127
       }
     }
   ],

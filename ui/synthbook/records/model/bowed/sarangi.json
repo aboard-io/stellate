@@ -21,8 +21,8 @@
   "question": "Who is humming along?",
   "defines": [
     {
-      "what": "Skin and thick gut",
-      "listen": "Dark, warm, and in the throat.",
+      "what": "A skin in place of a top",
+      "listen": "Nasal and near, a voice sung through a half-shut mouth.",
       "on": "shapes",
       "at": [
         0.8,
@@ -31,10 +31,10 @@
       "remove": {
         "model": "violin"
       },
-      "then": "A wooden top and a thin string. The voice turns into a violin.",
+      "then": "A top of spruce, at the same low notes. The nose goes, and it is dark and polite.",
       "measure": {
         "name": "bright",
-        "goes": "up"
+        "goes": "down"
       }
     },
     {

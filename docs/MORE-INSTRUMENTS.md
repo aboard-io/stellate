@@ -64,6 +64,10 @@ The uilleann preset adds the engine's drones on the song's key. It has no regula
 
 The gaida and other bagpipes (the BAGPIPE model stands nearest), the sanxian, the yueqin, the ruan, the sheng apart from the sho and the khaen, the tambora and the zabumba, the slide on a wooden guitar as a model of its own (a glide on STEEL does it), and the kick of the pedals of a pedal steel, which bend one string while the others stay.
 
+## Where they go
+
+`docs/GENRES-SOUNDS-MAP.tsv` lists each seat of a genre, and each part of the theory shelf, that now plays a stand-in for one of these: where, which player, the preset to put there, what it plays now, and a note. A pad of a kit is written KIT/PAD. Gongs and the drum of a gamelan are in Gamelan kit, model.
+
 ## To hear them
 
     python3 tools/listen/phrases.py pipa erhu ney     a phrase, a soft note and a loud one, in build/more

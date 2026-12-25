@@ -21,8 +21,8 @@
   "question": "Where do the ornaments come from, if the breath never stops?",
   "defines": [
     {
-      "what": "A pure high voice",
-      "listen": "One strong tone, and very little above it.",
+      "what": "A narrow tube",
+      "listen": "High up it still has two or three strong partials, and they make it sing out.",
       "on": "shapes",
       "at": [
         0.4,
@@ -31,27 +31,31 @@
       "remove": {
         "model": "flute"
       },
-      "then": "The concert flute, wider and richer. There is more in the note.",
+      "then": "The concert flute at the same height: a wider tube, and hardly more than a pure tone.",
       "measure": {
         "name": "partial",
         "of": 3,
-        "goes": "up"
+        "goes": "down"
       }
     },
     {
-      "what": "An edge that is always aimed",
-      "listen": "The jet falls just to one side of the edge, and so the even partials speak too.",
+      "what": "An edge that is always near",
+      "listen": "The slot holds the breath a few millimetres from the edge, and nobody can get it wrong.",
       "on": "makes",
       "at": [
         0.17,
         0.5
       ],
       "remove": {
-        "lip": 0
+        "jet": 100
       },
-      "then": "Aimed dead on, as no whistle is. It goes hollow.",
+      "then": "The edge set too far off. The note loses its shine and its footing.",
       "measure": {
-        "name": "evens",
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
         "goes": "down"
       }
     },

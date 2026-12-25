@@ -69,13 +69,9 @@
       "remove": {
         "strike": 0
       },
-      "then": "Softer hands. The low thud comes up as the crack goes.",
+      "then": "Softer hands. The crack spreads out and loses its point.",
       "measure": {
-        "name": "strike",
-        "of": [
-          60,
-          200
-        ],
+        "name": "width",
         "goes": "up"
       }
     }

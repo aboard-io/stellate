@@ -157,6 +157,12 @@ push(presets, hands("Dhol kit, model", "A dhol with hands clapping round it.",
 push(presets, hands("Kendang kit, model", "The strokes that lead a gamelan, and its great gong.",
   [stroke("DAH", KENDANG, 1, {}), stroke("TAK", KENDANG, 3, {}), stroke("NDANG", KENDANG, 8, {}), stroke("KET", KENDANG, 2, {}),
     stroke("TUNG", KENDANG, 4, {}), stroke("DHUNG", KENDANG, 5, {}), stroke("TOK", KENDANG, 7, {}), at(31, stroke("GONG", 15, 0, {}))]))
+let KENONG = 14
+let GONG = 15
+push(presets, hands("Gamelan kit, model", "What marks a Javanese cycle, from the great gong to the kempyang, with the drum's two plainest strokes.",
+  [at(31, stroke("GONG", GONG, 0, {})), at(67, stroke("KENONG", KENONG, 0, {})), at(50, stroke("KEMPUL", GONG, 0, {damp: 58})),
+    at(62, stroke("KETHUK", KENONG, 0, {damp: 88})), at(74, stroke("KEMPYANG", KENONG, 0, {damp: 80})), at(38, stroke("SUWUKAN", GONG, 0, {})),
+    stroke("DHUNG", KENDANG, 5, {}), stroke("TAK", KENDANG, 3, {})]))
 push(presets, hands("Samba kit, model", "Surdos open and muted, a cuica, a tambourine, an agogo and hands.",
   [stroke("SURDO", SURDO, 1, {}), stroke("SURDO MUTED", SURDO, 2, {}), stroke("CLAPS", CLAPS, 1, {dens: 60, posZ: 34}), struck("SHAKER", 22, 60, 64, 0),
     at(67, stroke("CUICA", 16, 0, {pos: 72, posY: 50})), at(65, stroke("SURDO HIGH", SURDO, 1, {})), struck("TAMBOURINE", 23, 60, 64, 0), struck("AGOGO", 43, 77, 110, 0)]))

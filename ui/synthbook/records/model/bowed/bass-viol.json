@@ -4,7 +4,7 @@
   "sentence": "Six gut strings and tied frets, held between the knees and bowed from underneath.",
   "sound": "patches:bass-viol-model",
   "chain": {
-    "makes": "A light bow, the palm turned up, draws gut strings.",
+    "makes": "A light bow, the palm turned up, draws strings of gut.",
     "shapes": "A thin flat-backed box, arched only a little, and seven gut frets tied round the neck.",
     "stands": "Heard from a few steps in front."
   },
@@ -21,8 +21,8 @@
   "question": "Why does this fade where a cello would sing on?",
   "defines": [
     {
-      "what": "No bite",
-      "listen": "The stroke begins with air and a little rosin. Nothing takes hold of the ear.",
+      "what": "Light gut that answers at once",
+      "listen": "The front of each stroke is dry and reedy, and there is no wait for it.",
       "on": "shapes",
       "at": [
         0.8,
@@ -31,14 +31,14 @@
       "remove": {
         "model": "cello"
       },
-      "then": "The cello's heavy strings and arched top: the start of each stroke steps forward.",
+      "then": "The cello's heavier strings and arched top. The front of the stroke goes round and dark.",
       "measure": {
         "name": "strike",
         "of": [
           1500,
           3500
         ],
-        "goes": "up"
+        "goes": "down"
       }
     },
     {

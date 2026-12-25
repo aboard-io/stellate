@@ -22,7 +22,7 @@
   "defines": [
     {
       "what": "Bars that are not in tune with themselves",
-      "listen": "The second note of the bar is no octave and no fifth, but far above and off to one side.",
+      "listen": "There is no octave in the bar. Its second note is far above and off to one side.",
       "on": "shapes",
       "at": [
         0.55,
@@ -35,7 +35,7 @@
       "measure": {
         "name": "partial",
         "of": 2,
-        "goes": "down"
+        "goes": "up"
       }
     },
     {

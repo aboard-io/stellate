@@ -55,20 +55,23 @@
       }
     },
     {
-      "what": "Nails near the bridge",
-      "listen": "Plucked a few centimetres from the end, where the tenth partial is as lively as the first few.",
+      "what": "Nails taped to the fingers",
+      "listen": "Each note has a small hard glint at the front.",
       "on": "makes",
       "at": [
         0.66,
         0.5
       ],
       "remove": {
-        "pluck": 127
+        "pick": 0
       },
-      "then": "Plucked further in. The very high partials sink.",
+      "then": "Fingertips and no nails. The glint is gone.",
       "measure": {
-        "name": "partial",
-        "of": 10,
+        "name": "strike",
+        "of": [
+          3500,
+          9000
+        ],
         "goes": "down"
       }
     }
@@ -82,10 +85,10 @@
       }
     },
     {
-      "name": "Soft hands",
-      "say": "Fingertips and no nails.",
+      "name": "Far from the bridge",
+      "say": "Plucked over the open string, hollow as a flute.",
       "set": {
-        "pick": 0
+        "pluck": 127
       }
     }
   ],

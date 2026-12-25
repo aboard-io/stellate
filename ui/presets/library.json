@@ -556,6 +556,7 @@
 {"id":"kits:mridangam-kit-model","kind":"kits","name":"Mridangam kit, model","family":"Drums","group":"Percussion kit","tags":["physical"],"about":"The mridangam's strokes, a pad each, tuned to the song's key."},
 {"id":"kits:dhol-kit-model","kind":"kits","name":"Dhol kit, model","family":"Drums","group":"Percussion kit","tags":["physical"],"about":"A dhol with hands clapping round it."},
 {"id":"kits:kendang-kit-model","kind":"kits","name":"Kendang kit, model","family":"Drums","group":"Percussion kit","tags":["physical"],"about":"The strokes that lead a gamelan, and its great gong."},
+{"id":"kits:gamelan-kit-model","kind":"kits","name":"Gamelan kit, model","family":"Drums","group":"Percussion kit","tags":["physical"],"about":"What marks a Javanese cycle, from the great gong to the kempyang, with the drum's two plainest strokes."},
 {"id":"kits:samba-kit-model","kind":"kits","name":"Samba kit, model","family":"Drums","group":"Percussion kit","tags":["physical"],"about":"Surdos open and muted, a cuica, a tambourine, an agogo and hands."},
 {"id":"kits:salsa-kit-model","kind":"kits","name":"Salsa kit, model","family":"Drums","group":"Percussion kit","tags":["physical"],"about":"Congas, bongo, timbales with their shell and bell, and a guiro."},
 {"id":"kits:clap-and-tap-kit-model","kind":"kits","name":"Clap and tap kit, model","family":"Drums","group":"Percussion kit","tags":["physical"],"about":"Claps, snaps, tap shoes and a stamp on a wooden floor."},
