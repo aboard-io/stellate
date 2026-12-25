@@ -1131,6 +1131,55 @@
     "text": "Taking a rhythm lesson"
    },
    {
+    "id": "taking-a-lesson-of-another-kind",
+    "text": "Taking a lesson of another kind"
+   },
+   {
+    "id": "sound-and-hearing",
+    "text": "Sound and hearing",
+    "sub": 1
+   },
+   {
+    "id": "pitch-and-tuning",
+    "text": "Pitch and tuning",
+    "sub": 1
+   },
+   {
+    "id": "melody",
+    "text": "Melody",
+    "sub": 1
+   },
+   {
+    "id": "harmony-and-voices",
+    "text": "Harmony and voices",
+    "sub": 1
+   },
+   {
+    "id": "form",
+    "text": "Form",
+    "sub": 1
+   },
+   {
+    "id": "sound-colour",
+    "text": "Sound colour",
+    "sub": 1
+   },
+   {
+    "id": "words-and-singing",
+    "text": "Words and singing",
+    "sub": 1
+   },
+   {
+    "id": "writing-music-down",
+    "text": "Writing music down",
+    "sub": 1
+   },
+   {
+    "id": "rules-and-chance",
+    "text": "Rules and chance",
+    "sub": 1
+   },
+   {
     "id": "in-spl",
     "text": "In SPL"
    },

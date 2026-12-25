@@ -781,7 +781,7 @@ See also: [`design.net`](cmd-design.md#design-net), [`BUILT`](ref-operators.md#b
 
 Computes people who shout, birds, machines, insects, ice and strange bodies, and things that happen: a sea, a helicopter, a shot, applause, a telephone, a hand on a string, a breath and a cymbal backwards.
 
-Models: SHOUT, CROWD, ANSWER, SYRINX, GEARS, PRESS, STEAM, BRAKE, SWARM, SCRAPE, ICE, WHISTLER, BODY, SEA, HELICOPTER, SHOT, CLAPS, TELEPHONE, FRET, BREATH, SWELL.
+Models: SHOUT, CROWD, ANSWER, SYRINX, GEARS, PRESS, STEAM, BRAKE, SWARM, SCRAPE, ICE, WHISTLER, BODY, SEA, HELICOPTER, SHOT, CLAPS, TELEPHONE, FRET, BREATH, SWELL, TUTTI.
 
 Table: Controls of WILD
 
@@ -881,6 +881,7 @@ Table: Controls of WILD
 | **TOGETHER** (CLAPS) | 0 to 127 | Moves the claps from each person's own pace to the beat. |
 | **HALL** (CLAPS) | 0 to 127 | Sets how much of the hall is heard. |
 | **WHISTLES** (CLAPS) | 0 to 127 | Adds people who whistle through their fingers. |
+| **WHOOPS** (CLAPS) | 0 to 127 | Someone calls out, now and then. |
 | **HARD** (TELEPHONE) | 0 to 127 | Sets how hard the clapper strikes the bells. |
 | **APART** (TELEPHONE) | 0 to 127 | Sets the interval between the two bells, from nearly the same note to an octave. |
 | **LOOSE** (TELEPHONE) | 0 to 127 | Makes the receiver rattle on its hook. |
@@ -909,6 +910,13 @@ Table: Controls of WILD
 | **LANDS** (SWELL) | 0 to 127 | Sets how many beats pass before the cymbal arrives: none, 1/2, 1, 1 1/2, 2, 3, 4, 6 or 8. With none it is struck at once. |
 | **AFTER** (SWELL) | 0 to 127 | Sets how long the cymbal rings after it arrives. At 0 it stops dead. |
 | **WASH** (SWELL) | 0 to 127 | Sets the hiss of the cymbal against its notes. |
+| **FORCE** (TUTTI) | 0 to 127 | Together, or thrown: the brass and drums come forward and it opens. |
+| **SEATS** (TUTTI) | 0 to 127 | Strings and winds alone, everybody, brass alone. |
+| **GRIT** (TUTTI) | 0 to 127 | The converter: twelve bits down to five, and slower. |
+| **CHORD** (TUTTI) | 0 to 127 | Octaves, a fifth, major, minor, a fourth, diminished, two fourths. |
+| **WEIGHT** (TUTTI) | 0 to 127 | Basses, tuba, kettledrums and the big drum under it. |
+| **LENGTH** (TUTTI) | 0 to 127 | A stab to the whole hall. High keys are shorter. |
+| **AIR** (TUTTI) | 0 to 127 | The cymbal over it. |
 
 ```spl alone
 track.select t=2

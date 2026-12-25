@@ -4527,13 +4527,6 @@
    ]
   },
   {
-   "id": "11d8413019",
-   "text": "A pleased audience: each pair of hands its own. They stop one by one. Up the keys the crowd thins to one slow clapper.",
-   "at": [
-    "presets/wild:285 effect(about)"
-   ]
-  },
-  {
    "id": "11e09260ec",
    "text": "Singers in Cairo, Aleppo and Tunis put the third in different places, and all of them are right.",
    "at": [
@@ -11263,6 +11256,13 @@
    "text": "Eight rows and home. Ringers call it a plain hunt.",
    "at": [
     "studios/chance-bells:13 counting(recap)"
+   ]
+  },
+  {
+   "id": "2cd38abbe8",
+   "text": "An orchestra struck all at once, made of our own instruments. The key is its speed, as on the first samplers.",
+   "at": [
+    "presets/texture:393 map:about"
    ]
   },
   {
@@ -18480,13 +18480,6 @@
    "max": 180
   },
   {
-   "id": "4820ff266c",
-   "text": "Strings, brass, a kettledrum and a cymbal on one short note, made of our own instruments. Light enough for chords.",
-   "at": [
-    "presets/texture:392 map:about"
-   ]
-  },
-  {
    "id": "482372500e",
    "text": "Who is with the horn?",
    "at": [
@@ -25443,7 +25436,7 @@
    "id": "62a97b51e7",
    "text": "A digital table read too fast: a chirp, then echoes.",
    "at": [
-    "presets/texture:407 map:about"
+    "presets/texture:406 map:about"
    ]
   },
   {
@@ -58270,6 +58263,13 @@
    "text": "Keep the voices in order. Avoid crossing a neighbor or moving past the note your neighbor just sang.",
    "at": [
     "courses/harmony:68 card(text)"
+   ]
+  },
+  {
+   "id": "deb6119b02",
+   "text": "A pleased house, every pair of hands its own. Low keys fill a hall, high ones a club. Let go and they stop one by one.",
+   "at": [
+    "presets/wild:285 effect(about)"
    ]
   },
   {
