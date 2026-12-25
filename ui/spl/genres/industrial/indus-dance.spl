@@ -1,38 +1,80 @@
-# INDUS DANCE
+# INDUS DANCE: what American clubs called it. The sequenced bass and kick of the Belgians with a metal guitar, a
+# sampler and a voice through distortion.
 let genre = {
-  name: "INDUS DANCE", from: "ELECTRO BODY", year: 1981, tempo: 122, key: "D", scale: "minor",
-  tune_scale: "minor",
+  name: "INDUS DANCE", from: "ELECTRO BODY", year: 1988, place: "Chicago", tempo: [116, 134],
+  key: "D", scale: "minor", tune_scale: "minor",
   harmony: {
     follow: "degree", verse: [[1, 7, 6, 5], [1, 1, 7, 7]], chorus: [[1, 7, 6, 5], [1, 6, 7, 5]],
     bridge: [4, 4, 5, 5],
   },
-  form: {plan: "song", bars: 8},
+  form: {
+    bars: 8,
+    sections: [{role: "intro", name: "Sampler", bars: 4, with: ["drums", "texture"]}, {role: "build", name: "Bass", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "texture"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "break", name: "Guitar", bars: 8, with: ["drums", "chords"]}, {role: "bridge", name: "Machine", bars: 8, with: ["drums", "bass", "texture", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Machine", bars: 8, with: ["drums", "bass"]}],
+  },
   dials: {
     locked: none, layers: 25, dropouts: 20, stops: none, octaves: 20, claps: 15, accents: none,
     touch: none, wear: 15,
   },
   drums: {
-    kick: [0, 6, 8, 14],
-    hat: [0, 2, 4, 6, 8, 10, 11, 12, 14],
     open_hat: [10],
     then: none,
-    level: 1, dark: 1, reverb: 20, effect: {type: "warm", amount: 40, mix: 80},
+    kit: "Bright club machine kit", level: 1, dark: 1, reverb: 20,
+    effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
     sound: "Ladder bass", level: 0, reverb: 1, effect: {type: "warm", amount: 40, mix: 90},
-    moves: none,
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "chords", pan: -3, chorus: 30,
-    echo: 28, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
+    sound: "Driven guitar, sampled", player: "GUITAR", amp: "drive", level: -2, pan: -3,
+    echo: 0, reverb: 10, effect: none,
   },
   lead: {
-    pan: 19, reverb: 35, effect: {type: "warm", amount: 40, mix: 70},
-    grows: {type: "VHS", low: 10, high: 28},
+    player: "SINGER", sings: "RASP", level: 0, pan: 19, echo: 15, reverb: 16,
+    effect: {type: "hard", amount: 70, mix: 90}, moves: {shape: "vibrato", depth: 1},
   },
   comping: {style: "heavy riff"},
   melody: {
     style: "harsh voice", by: {recite: 2, riff: 2}, notes: [5, 9], held: 60, range: [-1, 6],
     chorus: {simpler: 2, higher: 2},
   },
+  rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SYNTH", level: -16},
+  texture: {
+    sound: "Orchestra hit, model", plays: "stabs", player: "SAMPLER", level: -12,
+  },
+}
+
+let reading = {
+  defines: [
+    "EBM's bass and kick on an American dance floor",
+    "Metal guitar cut into it",
+    "Samples stabbed from a keyboard",
+    "A distorted, angry voice",
+    "Verse and refrain, more than in Europe",
+  ],
+  tempo: [108, 142],
+  meter: ["4/4"],
+  scale: ["minor"],
+  steps: {kick: [0, 4, 8, 12]},
+  chords: "few",
+  has: ["driven guitar", "ladder bass", "orchestra hit", "singer"],
+  lacks: ["organ", "piano"],
+  rhythm: "Kick on every beat, hat between, a backbeat on top.",
+  melody: "Barked lines that repeat, a little higher in the refrain.",
+  harmony: "Minor, stepping down from home to the fifth.",
+  instruments: "Sequencer, drum machine, sampler, guitar, voice.",
+  form: "Verse and refrain with a guitar break and a long machine part to mix on.",
+  production: "Loud and glossy for a club system, voice and guitar broken up on purpose.",
+  who: "Ministry about 1986, Front Line Assembly, KMFDM, Revolting Cocks, My Life with the Thrill Kill Kult, Die Warzau",
+  where: "Chicago, round the label Wax Trax!; Vancouver",
+  when: "About 1986 to 1994",
+  from: ["EBM", "industrial music", "post-punk"],
+  led_to: ["industrial metal", "industrial rock"],
+  hear: ["Everyday Is Halloween, Ministry", "Beers, Steers, and Queers, Revolting Cocks"],
+  articles: ["Electronic body music", "Industrial rock"],
+  sure: "little",
+  own: [
+    "Tempo in numbers",
+    "That it differs from EBM at all: the article gives it as the American name for the same thing, and we take the Chicago side of it",
+    "The records to hear",
+  ],
 }

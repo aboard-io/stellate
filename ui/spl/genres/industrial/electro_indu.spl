@@ -1,9 +1,13 @@
-# ELECTRO-INDU
+# ELECTRO-INDU: layer on layer of broken machine, horror film and rasp. No guitar, hardly a tune, and a beat
+# that limps.
 let genre = {
-  name: "ELECTRO-INDU", from: "ELECTRO BODY", year: 1986, place: "Vancouver", tempo: 112,
+  name: "ELECTRO-INDU", from: "ELECTRO BODY", year: 1986, place: "Vancouver", tempo: [98, 122],
   key: "D",
   harmony: {
     verse: [[1, 1, 1, 1], [1, 1, 2, 1]], chorus: [[1, 2, 7, 1], [1, 6, 7, 2]],
+  },
+  form: {
+    sections: [{role: "intro", name: "Film", bars: 8, with: ["texture", "chords"]}, {role: "build", name: "Machine", bars: 8, with: ["drums", "texture"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "lead", "chords"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "break", name: "Film", bars: 4, with: ["texture", "chords"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "lead", "chords", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Machine", bars: 16, with: ["drums", "bass", "counter", "chords", "texture"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Film", bars: 8, with: ["texture", "chords"]}],
   },
   dials: {
     locked: none, stops: none, clusters: 15, half_time: 10, accents: none, touch: none,
@@ -14,22 +18,57 @@ let genre = {
     snare: [4, 7, 10, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     then: [{kick: [0, 3, 8, 10, 14]}],
-    reverb: 14, effect: {type: "warm", amount: 40, mix: 80},
+    kit: "Driven boom machine kit", reverb: 14, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "Ladder bass", effect: {type: "warm", amount: 40, mix: 90}, moves: none,
+    sound: "Ladder bass", player: "SYNTH BASS", level: 1,
+    effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "Bowed metal, sampled", plays: "chords", level: 1, pan: -28, chorus: 30, echo: 28,
-    reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
+    sound: "Bowed metal, sampled", player: "BOWED METAL", level: 0, pan: -28, chorus: 30,
+    echo: 28, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
     grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", level: -1, pan: -2, reverb: 36,
-    effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+    player: "SINGER", sings: "RASP", level: 0, pan: -2, echo: 30, reverb: 24,
+    effect: {type: "crush", amount: 60, mix: 80}, moves: {shape: "vibrato", depth: 1},
   },
   comping: {style: "cold synth"},
   melody: {
-    style: "synth hook", held: 56, range: [-2, 7], leaps: 24, repeats: 34, chromatic: 22,
+    style: "harsh voice", held: 56, range: [-2, 7], leaps: 24, repeats: 34, chromatic: 22,
   },
+  texture: {sound: "Frozen choir", plays: "held", player: "CHOIR", level: -12},
+  counter: {sound: "Chaos lead", plays: "own", player: "SYNTH", level: -12},
+}
+
+let reading = {
+  defines: [
+    "Many layers of synthesizer and noise",
+    "A beat that limps and breaks",
+    "A rasping voice, treated",
+    "Horror film atmosphere",
+    "No guitars, as a rule",
+  ],
+  tempo: [90, 130],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  chords: "few",
+  has: ["bowed metal", "frozen choir", "chaos lead", "ladder bass", "singer"],
+  lacks: ["guitar", "organ", "piano"],
+  rhythm: "Harder and more broken than EBM, kicks and snares off the beat.",
+  melody: "Rasped near one note; the high lines belong to the machines.",
+  harmony: "Dim and unsettled, half steps rubbing.",
+  instruments: "Synthesizers, sampler, drum machines, a voice through boxes.",
+  form: "It opens and closes like a film; long verses, a short refrain, a long passage of machines.",
+  production: "Dense and deep, echo on everything.",
+  who: "Skinny Puppy, Front Line Assembly, Numb, Mentallo and the Fixer, yelworC, :wumpscut:",
+  where: "Vancouver; then Germany and Texas",
+  when: "From the middle 1980s",
+  from: ["EBM", "industrial music", "post-punk"],
+  led_to: ["dark electro", "aggrotech"],
+  hear: ["Assimilate, Skinny Puppy, 1985", "Mindphaser, Front Line Assembly, 1992"],
+  articles: ["Electro-industrial", "Skinny Puppy"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "Some of the bands", "The records to hear"],
+  cannot: ["Spoken samples off films"],
 }

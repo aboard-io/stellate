@@ -1,10 +1,15 @@
-# INDUS ROCK
+# INDUS ROCK: a pop song wearing machinery. Sequencer and a near-whisper in the verse; guitars, noise and a
+# scream in the chorus.
 let genre = {
-  name: "INDUS ROCK", from: "INDUS METAL", year: 1989, place: "Cleveland", tempo: 115, key: "E",
-  scale: "minor", tune_scale: "minor",
+  name: "INDUS ROCK", from: "INDUS METAL", year: 1989, place: "Cleveland", tempo: [96, 130],
+  key: "E", scale: "minor", tune_scale: "minor",
   harmony: {
     follow: "semitone", verse: [[1, 4, 1, 5], [1, 1, 7, 1]],
     chorus: [[1, 4, 1, 5], [1, 6, 7, 5]], bridge: [4, 4, 5, 5],
+  },
+  form: {
+    energy: [40, 30, 40, 95, 40, 95, 60, 15, 100, 100, 10],
+    sections: [{role: "intro", name: "Machine", bars: 4, with: ["drums", "rhythm"]}, {role: "verse", name: "Close", bars: 8, with: ["drums", "bass", "rhythm", "lead"]}, {role: "verse", name: "Close", bars: 8, with: ["drums", "bass", "rhythm", "lead", "texture"]}, {role: "chorus", name: "Loud", bars: 8}, {role: "verse", name: "Close", bars: 8, with: ["drums", "bass", "rhythm", "lead"]}, {role: "chorus", name: "Loud", bars: 8}, {role: "break", name: "Noise", bars: 8, with: ["drums", "texture", "rhythm"]}, {role: "bridge", name: "Piano", bars: 4, with: ["rhythm", "lead"]}, {role: "chorus", name: "Loud", bars: 8}, {role: "chorus", name: "Loud", bars: 8}, {role: "outro", name: "Machine", bars: 4, with: ["rhythm", "texture"]}],
   },
   dials: {
     locked: none, dropouts: 15, stops: none, chugs: 25, half_time: 10, accents: none,
@@ -14,25 +19,59 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14],
     rim: [],
     then: [{kick: [0, 4, 8, 10, 12, 14]}],
-    with_bass: true, kit: "Electronic kit, sampled", level: 0, dark: 0, reverb: 17,
-    effect: {type: "hard", amount: 45, mix: 60},
+    with_bass: true, level: 0, dark: 0, reverb: 17, effect: {type: "hard", amount: 45, mix: 60},
   },
   beat: {style: "rock"},
-  bass: {level: 0, effect: {type: "fuzz", amount: 55, mix: 60}},
+  bass: {
+    sound: "Ladder bass", player: "SYNTH BASS", level: 0,
+    effect: {type: "fuzz", amount: 55, mix: 60},
+  },
   chords: {
-    sound: "Ladder bass", player: "SYNTH", amp: none, level: 0, pan: -16, chorus: 40,
-    reverb: 20, effect: {type: "warm", amount: 75, mix: 100},
-    moves: {shape: "tremolo", depth: 30, every: "1/8"},
+    sound: "Fuzz guitar, sampled", amp: "fuzz", pan: -16, reverb: 20,
+    effect: {type: "warm", amount: 75, mix: 100},
   },
   lead: {
-    sings: "GOTH", level: 0, dark: 0, pan: 24, echo: 35, reverb: 30,
+    sings: "GRUNGE", level: 0, dark: 0, pan: 24, echo: 35, reverb: 30,
     effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "synth eighths"},
-  comping: {style: "cold synth"},
   melody: {
     style: "quiet song", by: {song: 2, riff: 2}, range: [-5, 6], chromatic: 18,
     chorus: {higher: 3, busier: 1},
   },
+  rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SEQUENCER", level: -14},
+  texture: {sound: "Tuned noise", plays: "held", player: "NOISE", level: -16},
   style: {sound: "hard-rock", mix: "INDUSTRIAL"},
+}
+
+let reading = {
+  defines: [
+    "Pop songs built out of machines and noise",
+    "Sequenced synthesizer in the verse",
+    "Guitars and noise in the chorus",
+    "A voice that goes from close and quiet to a scream",
+    "Verse and chorus with a hook",
+  ],
+  tempo: [88, 140],
+  meter: ["4/4"],
+  scale: ["minor", "penta minor"],
+  steps: {kick: [0, 4, 8, 12]},
+  chords: "few",
+  has: ["fuzz guitar", "pulse lead", "noise", "bass", "singer", "elec|std"],
+  lacks: ["organ", "brass"],
+  rhythm: "A dance beat with a rock backbeat.",
+  melody: "Low and narrow in the verse, a step from speech; high and simple in the chorus.",
+  harmony: "Minor, with four, five and seven.",
+  instruments: "Drum machine, synthesizers, distorted guitar, voice, noise.",
+  form: "Verse, verse, chorus; a wall of noise in the middle, then one voice and a sequencer.",
+  production: "Clean parts and ruined parts next to each other.",
+  who: "Nine Inch Nails, Killing Joke, Big Black, Swans, Foetus, Stabbing Westward, Filter",
+  where: "Cleveland, Chicago, London, New York",
+  when: "From the early 1980s; the song form from 1989",
+  from: ["industrial music", "post-punk", "noise rock", "synth-pop"],
+  led_to: ["industrial metal"],
+  hear: ["Head Like a Hole, Nine Inch Nails, 1989", "Closer, Nine Inch Nails, 1994"],
+  articles: ["Industrial rock", "Pretty Hate Machine"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

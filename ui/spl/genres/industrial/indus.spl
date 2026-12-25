@@ -1,23 +1,79 @@
-# INDUS
+# INDUS: not a dance and hardly a song. A loop of tape, struck metal, a low hum, noise that comes and goes, and
+# someone reading aloud.
 let genre = {
-  name: "INDUS", from: "ELECTRO BODY", place: "Swindon",
-  harmony: {chorus: [[1, 2, 7, 1], [1, 1, 6, 1]]},
+  name: "INDUS", from: "ELECTRO BODY", year: 1977, place: "London", tempo: [84, 112],
+  harmony: {verse: [1, 1, 1, 1], chorus: [1, 1, 2, 2], bridge: [1, 1, 1, 1]},
+  form: {
+    energy: [10, 30, 45, 75, 55, 90, 80, 40, 10],
+    sections: [{role: "intro", name: "Hum", bars: 4, with: ["drone"]}, {role: "verse", name: "Loop", bars: 8, with: ["drone", "drums"]}, {role: "verse", name: "Reading", bars: 16, with: ["drone", "drums", "bass", "lead"]}, {role: "bridge", name: "Metal", bars: 8, with: ["drums", "texture", "drone", "chords"]}, {role: "verse", name: "Reading", bars: 16, with: ["drone", "drums", "bass", "lead", "chords"]}, {role: "break", name: "Noise", bars: 8, with: ["chords", "rhythm", "drone"]}, {role: "verse", name: "Metal and loop", bars: 16, with: ["drums", "texture", "bass", "chords", "rhythm"]}, {role: "verse", name: "Reading", bars: 8, with: ["drone", "lead", "chords"]}, {role: "outro", name: "Hum", bars: 4, with: ["drone", "rhythm"]}],
+  },
   dials: {
     locked: none, dropouts: 20, stops: none, clusters: 15, half_time: 0, touch: none, dirt: 45,
     wear: 25,
   },
   drums: {
-    kick: [0, 3, 9, 14],
-    snare: [4, 7, 10, 12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    then: [{kick: [0, 3, 6, 9, 14], snare: [4, 10, 12, 13]}],
-    dark: 1, reverb: 9,
+    kick: [0, 6, 8],
+    snare: [10],
+    hat: [],
+    tom: [3, 14],
+    then: none,
+    kit: "Rhythm box kit", dark: 1, reverb: 9, effect: {type: "hard", amount: 70, mix: 80},
   },
-  bass: {reverb: 1},
-  chords: {sound: "String section, sampled", player: "STRINGS", reverb: 17},
+  beat: {style: "broken machine"},
+  bass: {
+    player: "OSCILLATOR", level: 0, reverb: 1, effect: {type: "hard", amount: 50, mix: 70},
+    moves: {shape: "wobble", depth: 30, every: "2 bars"},
+  },
+  chords: {
+    sound: "Bowed metal, sampled", player: "BOWED METAL", level: 0, pan: -1, echo: 30,
+    reverb: 30, effect: {type: "crush", amount: 50, mix: 50},
+  },
   lead: {
-    sound: "Sync lead", player: "SYNTH", pan: 3, reverb: 39,
-    grows: {type: "DIODE CLIP", low: 8, high: 23},
+    player: "READER", sings: "DEADPAN", level: 0, pan: 3, echo: 35, reverb: 25,
+    effect: {type: "flanger", amount: 60, mix: 80}, moves: {shape: "vibrato", depth: 1},
   },
-  melody: {style: "machine pattern", held: 60, rests: 40, leaps: 34, chromatic: 26},
+  comping: {style: "wash"},
+  melody: {
+    style: "harsh voice", by: {recite: 4}, notes: [3, 7], held: 70, rests: 44, leaps: 6,
+    chromatic: 4,
+  },
+  drone: {sound: "Sub bass", plays: "drone", player: "HUM", level: -14},
+  rhythm: {sound: "Tuned noise", plays: "held", player: "NOISE", level: -14},
+  texture: {sound: "Metal hit", plays: "stabs", player: "METAL", level: -8},
+}
+
+let reading = {
+  defines: [
+    "Loops of tape instead of a rhythm section",
+    "Noise and distortion as the material itself",
+    "Struck and bowed metal",
+    "A flat voice, reading, through a machine",
+    "No tune, no cadence, no wish to please",
+  ],
+  tempo: [76, 120],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  chords: "one",
+  has: ["bowed metal", "metal hit", "noise", "square bass", "singer", "sub bass"],
+  lacks: ["organ", "piano", "guitar"],
+  rhythm: "A stark machine pattern going round, never quite where a dancer would want it.",
+  melody: "Words on one note, long gaps.",
+  harmony: "None on purpose: one hum from first to last.",
+  instruments: "Tape, home-made electronics, oscillators, metal, treated guitar and voice.",
+  form: "Things are switched on and off. It ends when the tape does.",
+  production: "Raw; very low and very high at once, everything through a distortion box.",
+  who: "Throbbing Gristle, Cabaret Voltaire, Monte Cazazza, NON, SPK, Einstürzende Neubauten, Nurse with Wound",
+  where: "London, Sheffield, San Francisco, Berlin",
+  when: "From 1976, when the word was coined for Industrial Records",
+  from: ["musique concrète", "krautrock", "performance art", "William Burroughs's cut-ups"],
+  led_to: ["EBM", "industrial rock", "noise music", "dark ambient"],
+  hear: [
+    "20 Jazz Funk Greats, Throbbing Gristle, 1979",
+    "Hamburger Lady, Throbbing Gristle",
+    "Nag Nag Nag, Cabaret Voltaire, 1979",
+  ],
+  articles: ["Industrial music", "Throbbing Gristle"],
+  sure: "well",
+  own: ["Tempo in numbers", "Some of the bands", "The records to hear"],
+  cannot: ["Found sound on tape, cut and looped", "Music with no bar at all: ours keeps one"],
 }
