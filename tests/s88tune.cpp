@@ -337,7 +337,7 @@ int main(int argc, char** argv) {
         // standard errors of the note (300 seeds: +0.07, +0.01, -0.01 cents for 1, 2, 4 singers)
         // (the renders above all draw from one engine seed: their average is one draw, printed)
         for (int n : { 1, 2, 4 }) std::printf("     %d singers, the renders above: %+.2f cents on average\n", n, sum[n] / cnt[n]);
-        for (int n : { 1, 2, 4 }) {
+        for (int eng : { int(SE_CUBE), int(SE_SUNG) }) for (int n : { 1, 2, 4 }) {
             const uint32_t SEEDS = std::getenv("S88_SEEDS") ? uint32_t(std::atoi(std::getenv("S88_SEEDS"))) : 120;
             Seg ah2;
             phoneme("AH", ah2);
@@ -349,6 +349,7 @@ int main(int argc, char** argv) {
                 Choir ch;
                 ChoirSetup su;
                 su.singers = n; su.voiceType = VT_TENOR; su.note = 57; su.seed = seed;
+                for (int& x : su.engines) x = eng;
                 ch.start(&ah2, 1, 0, false, su, SR);
                 ChoirCtl cc;
                 cc.hz = midiHz(57); cc.vibDepth = 0.15f;
@@ -366,7 +367,7 @@ int main(int argc, char** argv) {
             sd = std::sqrt(sd);
             char b[200];
             const double se = sd / std::sqrt(double(means.size())), tol = 0.3 + 3 * se; // (three standard errors: no bias)
-            std::snprintf(b, sizeof b, "%d singers: in tune on average over %u seeds, by their periods (%+.2f cents, within %.2f; a seed's mean wanders %.1f cents SD)", n, SEEDS, mu, tol, sd);
+            std::snprintf(b, sizeof b, "%s, %d singers: in tune on average over %u seeds, by their periods (%+.2f cents, within %.2f; a seed's mean wanders %.1f cents SD)", eng == SE_SUNG ? "SUNG" : "CUBE", n, SEEDS, mu, tol, sd);
             // (10: a TENOR's held note has its own slope and wander, as the singers measured; it was 8 before them)
             check(std::fabs(mu) <= tol && sd < 10, b);
         }
@@ -376,7 +377,7 @@ int main(int argc, char** argv) {
             Json p = base;
             Json* op = &p.find("ops")->at(0);
             // (VIB DELAY 600: the vibrato grows in from a third of it, 210 ms, so 150..240 ms is still; no scoop to settle)
-            op->set("voiceType", Json(1)); op->set("vibReg", Json(100)); op->set("vibDelay", Json(600)); op->set("scoop", Json(0));
+            op->set("engine", Json(3)); op->set("voiceType", Json(1)); op->set("vibReg", Json(100)); op->set("vibDelay", Json(600)); op->set("scoop", Json(0));
             p.find("speech")->set("vib", Json(60));
             p.set("slop", Json(0));
             for (auto& m : p.find("mod")->items()) { m.set("src", Json(0)); m.set("amt", Json(0)); }
