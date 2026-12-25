@@ -17,8 +17,10 @@ let genre = {
     swells: 25, contrast: none, touch: 58, space: 58,
   },
   drums: {
+    snare: [],
     clap: [4, 12],
     hat: [0, 4, 6, 8, 12, 14],
+    rim: [],
     level: -2, reverb: 24,
   },
   beat: {style: "brushes"},

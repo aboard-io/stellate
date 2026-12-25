@@ -9,9 +9,11 @@ let genre = {
     verse: [1, {chord: 6, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "sus4"}, 1, {chord: 6, as: "m7"}, {chord: 4, as: "maj7"}, {chord: 5, as: "sus4"}],
     chorus: [{chord: 4, as: "maj7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "sus4"}, 1, 1],
     bridge: [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "sus4"}],
+    held: false,
     settle: false, lean: false, split: false,
   },
   form: {
+    even: false,
     sections: [{role: "verse", name: "Keys", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["chords", "lead", "texture", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "drop", name: "Vamp", bars: 8}, {role: "drop", name: "Vamp", bars: 8}, {role: "tag", name: "Everybody", bars: 2}],
   },
   dials: {

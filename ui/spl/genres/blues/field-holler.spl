@@ -8,9 +8,9 @@ let genre = {
     settle: true, lean: true,
   },
   form: {
-    even: none,
+    even: false,
     sections: [{role: "verse", name: "Cry", bars: 4, with: ["lead"]}, {role: "verse", name: "Cry again", bars: 4, with: ["lead"]}, {role: "bridge", name: "Low", bars: 8, with: ["lead"]}, {role: "chorus", name: "Answered", bars: 8, with: ["lead", "voice"]}, {role: "bridge", name: "Low", bars: 4, with: ["lead"]}, {role: "chorus", name: "Answered", bars: 4, with: ["lead", "voice"]}, {role: "outro", name: "Away", bars: 4, with: ["lead"]}],
-    key_change: none,
+    key_change: 0,
   },
   practice: "flexible", turns: none,
   dials: {

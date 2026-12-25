@@ -7,10 +7,10 @@ let genre = {
   harmony: {
     verse: [1, 1, 4, 1, 1, 1, 5, 5, 1, 1, 4, 1, 1, 5, 1, 1],
     chorus: [1, 1, 4, 1, 1, 1, 5, 5, 1, {chord: 1, as: "7"}, 4, 1, 1, 5, 1, 1],
-    bridge: [1, 1, 1, 1, 4, 1, 5, 1], settle: none, lean: none,
+    bridge: [1, 1, 1, 1, 4, 1, 5, 1], 
   },
   form: {
-    plan: none, bars: none, energy: "wave", even: true,
+    energy: "wave", even: true,
     sections: [{role: "verse", name: "Leader", bars: 4, with: ["lead"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "bridge", name: "Verse", bars: 8, with: ["lead", "voice"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "bridge", name: "Verse", bars: 8, with: ["lead", "voice", "bass"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "tag", name: "Last line", bars: 4}],
     key_change: -1,
   },
@@ -19,17 +19,8 @@ let genre = {
     melisma: 12, slides: 8, bends: 12, rubato: 30, pauses: 15, slows: 30, swells: 35,
   },
   drums: {
-    kick: none,
-    snare: none,
-    clap: none,
-    hat: none,
-    open_hat: none,
-    tom: none,
-    rim: none,
-    bell: none,
-    plays: false, rolls: none, steady: none, cycle: none, with_bass: none,
-    kit: "Hand drum kit, model", level: none, dark: none, pan: none, chorus: none, echo: none,
-    reverb: none,
+    plays: false, 
+    kit: "Hand drum kit, model", 
   },
   bass: {sound: "Bass choir, sung", player: "BASS SINGERS", reverb: 26},
   chords: {

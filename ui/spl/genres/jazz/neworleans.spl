@@ -20,9 +20,7 @@ let genre = {
   },
   drums: {
     kick: [0, 8],
-    snare: none,
     clap: [0, 4, 6, 8, 12, 14],
-    rim: none,
     plays: true, kit: "World kit, model", level: 8, reverb: 5,
   },
   beat: {style: "drummer"},

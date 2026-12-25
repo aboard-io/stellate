@@ -10,7 +10,6 @@ let genre = {
     verse: [{chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 4, as: "7"}],
     chorus: [{chord: 6, as: "maj7"}, {chord: 5, as: "7"}, {chord: 1, as: "m9"}, {chord: 3, as: "maj7"}, {chord: 6, as: "maj7"}, {chord: 5, as: "7"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}],
     bridge: [{chord: 4, as: "m9"}, {chord: 4, as: "m9"}, {chord: 3, as: "maj7"}, {chord: 3, as: "maj7"}, {chord: 2, as: "m7b5"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}],
-    lean: none, split: none,
   },
   form: {
     sections: [{role: "intro", name: "Tines", bars: 4}, {role: "head", name: "Theme", bars: 8}, {role: "chorus", name: "Second theme", bars: 8}, {role: "head", name: "Theme", bars: 8}, {role: "solo", name: "Keyboard", bars: 16, with: ["drums", "bass", "chords", "percussion"]}, {role: "solo", name: "Synth", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "break", name: "Drums", bars: 4, with: ["drums", "percussion"]}, {role: "bridge", name: "Quiet", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Second theme", bars: 8}, {role: "head", name: "Theme", bars: 8}, {role: "tag", name: "Unison", bars: 2}],

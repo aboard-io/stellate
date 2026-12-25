@@ -24,7 +24,6 @@ let genre = {
     kick: [0, 8],
     snare: [4, 12],
     hat: [0, 4, 6, 8, 12, 14],
-    rim: none,
     always: {kick: [0, 8]},
     plays: true, kit: "Room kit, model", level: 6, reverb: 9,
   },

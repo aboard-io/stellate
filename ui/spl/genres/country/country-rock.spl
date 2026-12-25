@@ -10,7 +10,7 @@ let genre = {
     bridge: [4, 4, 1, 1, {chord: 2, as: "minor"}, {chord: 2, as: "minor"}, 5, 5],
   },
   form: {
-    plan: none, bars: none, energy: "wave", even: none,
+    energy: "wave", 
     sections: [{role: "verse", name: "Guitars", bars: 4, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "bridge", name: "Middle", bars: 8, with: ["bass", "chords", "lead", "voice", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "tag", name: "Last chord", bars: 2}],
     key_change: -1,
   },
@@ -21,7 +21,6 @@ let genre = {
     kick: [0, 8, 10],
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: none,
     then: [{kick: [0, 7, 8, 10]}],
     kit: "Room kit, model", level: 5, reverb: 14,
   },

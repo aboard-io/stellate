@@ -10,7 +10,9 @@ let genre = {
     settle: false, lean: false,
   },
   form: {
+    even: false,
     sections: [{role: "verse", name: "Harmonica", bars: 4, with: ["drums", "bass", "rhythm", "chords", "counter"]}, {role: "verse", name: "First verse", bars: 12}, {role: "verse", name: "Second verse", bars: 12}, {role: "solo", name: "Guitar", bars: 12, with: ["drums", "bass", "rhythm", "chords"]}, {role: "chorus", name: "Third verse", bars: 12}, {role: "bridge", name: "Stop time", bars: 12}, {role: "chorus", name: "Last verse", bars: 12}, {role: "tag", name: "Turnaround", bars: 2}],
+    key_change: 0,
   },
   dials: {
     graces: none, slides: 10, bends: 35, varies: none, drone: none, stops: 18, pocket: 58,

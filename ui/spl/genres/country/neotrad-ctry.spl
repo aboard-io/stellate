@@ -18,6 +18,7 @@ let genre = {
     bends: 12, varies: 12, stops: none, walking: 15, strum: none, fills: 12, contrast: none,
   },
   drums: {
+    snare: [],
     clap: [],
     hat: [0, 4, 6, 8, 12, 14],
     rim: [4, 12],

@@ -6,22 +6,20 @@ let genre = {
   key: ["A", "D", "E"], scale: "minor", tune_scale: "minor",
   harmony: {
     voicing: "ninths", verse: [1, 1, 6, 6, 3, 3, 7, 7], chorus: [6, 7, 1, 1, 4, 3, 7, 1],
-    bridge: [4, 4, 1, 1, 6, 6, 7, 7], held: none, settle: false, lean: false, split: false,
+    bridge: [4, 4, 1, 1, 6, 6, 7, 7], settle: false, lean: false, split: false,
   },
   form: {
-    plan: none, bars: none, energy: "wave", even: none,
+    plan: "song", energy: "wave", 
     sections: [{role: "intro", name: "Cymbals", bars: 4}, {role: "head", name: "Hymn", bars: 8, with: ["chords", "lead"]}, {role: "head", name: "Hymn", bars: 8}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "bass", "chords"]}, {role: "bridge", name: "Open water", bars: 8}, {role: "chorus", name: "Cry", bars: 8}, {role: "verse", name: "Hymn", bars: 8, with: ["bass", "chords", "lead"]}, {role: "outro", name: "Silence", bars: 4}],
-    key_change: none,
   },
   dials: {
     slides: 12, varies: none, room: 35, walking: none, comping: none, rubato: 20, swells: 30,
     touch: 62, space: 70,
   },
   drums: {
-    snare: none,
-    hat: none,
+    snare: [],
+    hat: [],
     tom: [{at: 10, chance: 15}],
-    rim: none,
     bell: [0, {at: 6, chance: 60}, {at: 12, chance: 70}, {at: 15, chance: 25}],
     level: 14, reverb: 45,
   },

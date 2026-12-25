@@ -13,9 +13,8 @@ let genre = {
     lean: true, blues: true,
   },
   form: {
-    plan: none, bars: none, energy: "rise", even: none,
+    energy: "rise", 
     sections: [{role: "verse", name: "Left hand", bars: 4, with: ["bass"]}, {role: "verse", name: "First chorus", bars: 12}, {role: "verse", name: "Second chorus", bars: 12}, {role: "bridge", name: "High chorus", bars: 12}, {role: "chorus", name: "Riff chorus", bars: 12}, {role: "verse", name: "Left hand", bars: 4, with: ["bass"]}, {role: "solo", name: "Tremolos", bars: 12, with: ["bass", "lead"]}, {role: "chorus", name: "Last chorus", bars: 12}, {role: "tag", name: "Stop", bars: 2}],
-    key_change: none,
   },
   dials: {graces: 14, rolls: 10, varies: 20, stops: 8, octaves: 15, accents: 15},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 12},

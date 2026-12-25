@@ -9,22 +9,18 @@ let genre = {
     verse: [{chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 4, as: "9"}],
     chorus: [{chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 4, as: "9"}],
     bridge: [{chord: 6, as: "m7b5"}, {chord: 5, as: "m7"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}],
-    held: none,
   },
   form: {
-    plan: none, bars: none, energy: "wave", even: none,
+    energy: "wave", 
     sections: [{role: "verse", name: "Beat", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Bass in", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "Keys in", bars: 8, with: ["drums", "percussion", "bass", "chords"]}, {role: "verse", name: "Trumpet", bars: 16}, {role: "break", name: "Air", bars: 8, with: ["chords", "lead"]}, {role: "solo", name: "Keys", bars: 16, with: ["drums", "percussion", "bass", "chords"]}, {role: "chorus", name: "Trumpet", bars: 16}, {role: "outro", name: "Beat", bars: 8, with: ["drums", "percussion", "bass"]}],
-    key_change: none,
   },
   dials: {
     bends: 10, layers: 25, dropouts: 10, comping: 35, rich: 45, space: 62, echo: 45,
   },
   drums: {
     kick: [0, 4, 8, 12],
-    snare: none,
     clap: [4, 12],
     hat: [{at: 0, chance: 40}],
-    open_hat: none,
     rim: [{at: 11, chance: 60}],
     bell: [2, 6, {at: 7, chance: 50}, 10, 14, {at: 15, chance: 50}],
     kit: "Jazz kit, model", level: 6, reverb: 10, effect: {type: "warm", amount: 45, mix: 70},

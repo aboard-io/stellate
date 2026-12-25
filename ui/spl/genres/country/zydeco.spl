@@ -11,9 +11,9 @@ let genre = {
     bridge: [{chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}],
   },
   form: {
-    energy: "rise", even: none,
+    energy: "rise", even: false,
     sections: [{role: "verse", name: "Rubboard", bars: 4, with: ["percussion", "drums"]}, {role: "verse", name: "Accordion", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "solo", name: "Accordion", bars: 16, with: ["drums", "bass", "chords", "percussion", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "break", name: "Rubboard", bars: 4, with: ["drums", "percussion", "bass"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "chorus", name: "Hook", bars: 8}, {role: "tag", name: "Out", bars: 2}],
-    key_change: none,
+    key_change: 0,
   },
   practice: none,
   dials: {

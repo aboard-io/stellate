@@ -6,10 +6,9 @@ let genre = {
   key: ["D", "A", "G"],
   harmony: {
     verse: [1, 1, 1, 5, 1, 1, 5, 1], chorus: [1, 1, 4, 1, 1, 1, 5, 1], bridge: [1, 1, 5, 1],
-    settle: none, lean: none,
   },
   form: {
-    plan: none, bars: none, energy: "rise", even: true,
+    energy: "rise", even: true,
     sections: [{role: "verse", name: "Low part", bars: 8, with: ["lead", "drone"]}, {role: "verse", name: "Low part", bars: 8, with: ["lead", "chords", "drone"]}, {role: "chorus", name: "High part", bars: 8}, {role: "chorus", name: "High part", bars: 8}, {role: "verse", name: "Low part", bars: 8}, {role: "verse", name: "Low part", bars: 8}, {role: "chorus", name: "High part", bars: 8}, {role: "chorus", name: "High part", bars: 8}, {role: "verse", name: "Low part", bars: 8}, {role: "verse", name: "Low part", bars: 8}, {role: "tag", name: "Last strain", bars: 2}],
     key_change: -1,
   },

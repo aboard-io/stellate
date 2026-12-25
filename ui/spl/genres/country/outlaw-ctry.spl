@@ -9,7 +9,7 @@ let genre = {
     bridge: [1, 1, 4, 4, 1, 1, 5, 5], settle: false, lean: false,
   },
   form: {
-    even: none,
+    even: false,
     sections: [{role: "verse", name: "Guitar", bars: 4, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "solo", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["lead", "rhythm", "bass"]}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "verse", name: "Harmonica", bars: 8, with: ["drums", "bass", "chords", "rhythm", "voice"]}, {role: "outro", name: "Fade", bars: 4}],
   },
   dials: {
@@ -18,7 +18,7 @@ let genre = {
   drums: {
     kick: [0, 4, 8, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    open_hat: none,
+    rim: [],
     always: none,
     level: 4, reverb: 10,
   },

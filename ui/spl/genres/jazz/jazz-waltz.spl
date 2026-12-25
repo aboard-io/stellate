@@ -9,7 +9,7 @@ let genre = {
     verse: [1, 6, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, 6, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "m7", then: {chord: 6, as: "7"}}, {chord: 2, as: "m7", then: {chord: 5, as: "7"}}, 1],
     chorus: [{chord: 4, as: "maj7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, {chord: 1, as: "7"}, {chord: 4, as: "maj7"}, {chord: 4, as: "minor"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, 1],
     bridge: [{chord: 6, as: "m7"}, {chord: 2, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}],
-    split: none,
+    split: false,
   },
   form: {
     sections: [{role: "intro", name: "Piano", bars: 8, with: ["bass", "chords"]}, {role: "head", name: "Tune", bars: 16}, {role: "head", name: "Tune", bars: 16}, {role: "chorus", name: "Second half", bars: 16}, {role: "solo", name: "Piano", bars: 32, with: ["drums", "bass", "chords"]}, {role: "solo", name: "Soprano", bars: 32, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "Tune", bars: 16}, {role: "chorus", name: "Second half", bars: 16}, {role: "tag", name: "Tag", bars: 4}],
@@ -59,7 +59,7 @@ let reading = {
   from: ["bebop", "show tunes in three", "the waltz"],
   led_to: ["jazz in five and seven"],
   hear: ["Waltz for Debby, Bill Evans", "Bluesette, Toots Thielemans"],
-  articles: ["Waltz for Debby (1962 album)", "Bluesette", "My Favorite Things (composition)", "Triple metre"],
+  articles: ["Waltz for Debby (1962 album)", "Bluesette", "My Favorite Things (John Coltrane song)", "Triple metre"],
   sure: "fairly",
   own: ["The reading as a whole: there is no article on the jazz waltz itself", "Tempos"],
 }

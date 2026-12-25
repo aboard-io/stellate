@@ -16,10 +16,11 @@ let genre = {
     slides: none, bends: 12, varies: 20, stops: none, fours: 10, walking: 15, swells: 15,
   },
   drums: {
-    kick: [{at: 0}, {at: 4, chance: 40}, {at: 8}, {at: 12, chance: 40}],
+    kick: [0, {at: 4, chance: 40}, 8, {at: 12, chance: 40}],
     snare: [4, 12],
-    clap: none,
+    clap: [],
     hat: [4, 12],
+    rim: [],
     bell: [0, 4, 6, 8, 12, 14],
     kit: "Jazz kit, model", level: 4, reverb: 14,
   },

@@ -19,10 +19,9 @@ let genre = {
   },
   drums: {
     kick: [{at: 3, chance: 60}, {at: 11, chance: 30}],
-    snare: none,
+    snare: [],
     hat: [4, 12],
     tom: [{at: 14, chance: 50}, {at: 15, chance: 30}],
-    rim: none,
     bell: [0, 2, 3, 5, 7, 8, 10, 12, 13, 15],
     level: 7, reverb: 18,
   },

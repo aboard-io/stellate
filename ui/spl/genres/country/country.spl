@@ -6,7 +6,7 @@ let genre = {
   key: ["G", "C", "D"], tune_scale: "penta major",
   harmony: {
     verse: [[1, 1, 4, 1, 1, 1, 5, 5], [1, 4, 1, 5, 1, 4, 5, 1]],
-    chorus: [[4, 4, 1, 1, 4, 1, 5, 1], [4, 1, 5, 1, 4, 1, 5, 1]], held: none, settle: none,
+    chorus: [[4, 4, 1, 1, 4, 1, 5, 1], [4, 1, 5, 1, 4, 1, 5, 1]], settle: false,
   },
   form: {
     sections: [{role: "verse", name: "Guitar", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Fiddle", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Last verse", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "tag", name: "Tag", bars: 2}],
@@ -16,9 +16,10 @@ let genre = {
     slides: 18, bends: none, stops: 6, walking: none, strum: 25, accents: none, contrast: 15,
   },
   drums: {
-    snare: none,
+    snare: [],
     clap: [0, 2, {at: 4, hard: true}, 6, 8, 10, {at: 12, hard: true}, 14, {at: 15, chance: 40}],
-    hat: none,
+    hat: [],
+    rim: [],
     always: none,
     kit: "Jazz kit, model", level: 2, reverb: 14,
   },

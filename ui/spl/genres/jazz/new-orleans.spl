@@ -9,7 +9,7 @@ let genre = {
     verse: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
     chorus: [{chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
     bridge: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
-    lean: none, blues: none,
+    lean: false, blues: false,
   },
   form: {
     energy: "auto",
@@ -23,7 +23,6 @@ let genre = {
     kick: [0, 3, 6, 10],
     snare: [4, 7, {at: 9, chance: 60}, 12, 15],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: none,
     then: [{kick: [0, 3, 7, 10, 13], snare: [2, 4, 8, 10, 12, 15]}],
     plays: true, with_bass: true, kit: "Room kit, model", level: 9, reverb: 8,
   },

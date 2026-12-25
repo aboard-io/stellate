@@ -19,8 +19,9 @@ let genre = {
   drums: {
     kick: [0, 4, 8, 12],
     snare: [{at: 12, chance: 30}, {at: 14, chance: 20}],
-    clap: none,
+    clap: [],
     hat: [0, 4, 6, 8, 12, 14],
+    rim: [],
     kit: "Jazz kit, model", level: 4, reverb: 12,
   },
   beat: {style: "jazz"},

@@ -2,7 +2,7 @@
 # answers it. Nothing is allowed to startle.
 let genre = {
   name: "SMOOTH JAZZ", from: "JAZZ FUSION", year: 1986, tempo: [88, 102],
-  feel: {swing: 54, loose: none},
+  feel: {swing: 54, loose: false},
   key: ["F", "A#", "D#"], scale: "major", tune_scale: "penta major",
   harmony: {
     voicing: "ninths",

@@ -7,7 +7,7 @@ let genre = {
   key: ["G", "A", "C"], tune_scale: "penta major",
   harmony: {
     verse: [1, 1, 4, 1, 1, 1, 5, 1], chorus: [4, 1, 4, 1, 4, 1, 5, 5],
-    bridge: [4, 4, 1, 1, 4, 4, 5, 5], held: none, lean: true,
+    bridge: [4, 4, 1, 1, 4, 4, 5, 5], lean: true,
   },
   form: {
     energy: "arc",
@@ -20,16 +20,7 @@ let genre = {
     hurries: none, slows: 15, swells: 20, contrast: 15,
   },
   drums: {
-    kick: none,
-    snare: none,
-    clap: none,
-    hat: none,
-    open_hat: none,
-    tom: none,
-    rim: none,
-    bell: none,
-    rolls: none, steady: none, cycle: none, with_bass: none, kit: "Room kit, model",
-    level: none, dark: none, pan: none, chorus: none, echo: none, reverb: none,
+    kit: "Room kit, model",
   },
   bass: {level: 1},
   chords: {
