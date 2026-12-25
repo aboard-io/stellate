@@ -1,39 +1,42 @@
-# AMAPIANO: the shaker never stops, the kick is soft, and the log drum is both the drum and the bass, mostly off
-# the beat.
+# AMAPIANO: a shaker that never stops, a kick so soft you could miss it, jazz chords on a piano, and then the
+# log drum, which is the drum and the bass at once.
 let genre = {
-  name: "AMAPIANO", group: "SA CLUB", year: 2020, place: "Johannesburg", tempo: [110, 115],
+  name: "AMAPIANO", group: "SA CLUB",
+  about: "Wait for the log drum. It can be a minute away, and everything before it is there to make you want it",
+  year: 2016, place: "Johannesburg", tempo: [110, 115],
   feel: {swing: 55},
-  key: "F", scale: "dorian", tune_scale: "dorian",
+  key: ["F", "C", "G"], scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "ninths", verse: [[1, 1, 4, 4], [6, 5, 1, 1]], chorus: [1, 6, 4, 5],
-    bridge: [4, 4, 5, 5], held: true, split: true,
+    voicing: "ninths", verse: [[1, 1, 4, 4], [6, 5, 1, 1]],
+    chorus: [[1, 6, 4, 5], [4, 5, 6, 1]], bridge: [4, 4, 5, 5], held: true, split: true,
   },
-  form: {plan: "dance", bars: 16, energy: "rise"},
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "Shaker", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Piano", bars: 16, with: ["drums", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "build", name: "Hold back", bars: 4, with: ["percussion", "chords", "texture"]}, {role: "drop", name: "Log drum", bars: 16, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Voice", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "break", name: "Piano", bars: 8, with: ["chords", "percussion", "texture", "lead"]}, {role: "drop", name: "Log drum", bars: 16}, {role: "outro", name: "Shaker", bars: 8, with: ["drums", "percussion", "bass"]}],
+  },
   dials: {
-    slides: 20, room: 20, layers: 50, rich: 40, busy: 60, cross: 15, pocket: 60,
+    slides: 20, room: 20, layers: 30, rich: 45, busy: 58, cross: 10, pocket: 60, space: 56,
   },
   drums: {
     kick: [0, 4, 8, 12],
-    clap: [{at: 4, chance: 50}, {at: 12, chance: 50}],
-    hat: [0, {at: 1, hard: true}, 2, 3, 4, {at: 5, hard: true}, 6, 7, 8, {at: 9, hard: true}, 10, 11, 12, {at: 13, hard: true}, 14, 15],
+    clap: [{at: 4, chance: 35}, {at: 12, chance: 35}],
     rim: [3, {at: 6, chance: 60}, 11, {at: 14, chance: 60}],
-    then: [{clap: [4, 12], rim: [2, 6, 9, 11, 14]}, {rim: [3, 6, 11, 14]}, {kick: [0, 4, 8], rim: [3, 6, 8, 10, 12, 13, 14]}],
-    with_bass: true, kit: "Club kit", reverb: 20, effect: {type: "warm", amount: 30, mix: 60},
+    then: [{rim: [2, 6, 9, 11, 14]}, {rim: [3, 6, 11, 14]}, {kick: [0, 4, 8], rim: [3, 6, 8, 10, 12, 13, 14]}],
+    kit: "Club kit", level: 28, dark: 1, reverb: 18,
+    effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "broken machine"},
   bass: {
-    sound: "Log drum, sampled", player: "LOG DRUM", level: -1, reverb: 10,
+    sound: "Log drum, sampled", player: "LOG DRUM", reverb: 10,
     effect: {type: "warm", amount: 50, mix: 80},
-    moves: {shape: "wobble", depth: 15, every: "1/4"},
   },
   chords: {
-    sound: {"Grand piano, model": 3, "Tine piano, model": 3}, player: "PIANO", level: -1,
-    pan: -12, chorus: 20, echo: 20, reverb: 40, grows: {type: "BBD", low: 6, high: 20},
+    sound: {"Grand piano, model": 3, "Tine piano, model": 3}, player: "PIANO", level: -6,
+    pan: -12, chorus: 15, echo: 18, reverb: 36,
   },
   lead: {
-    sound: {"Lead singer, sung": 5, "Flute, model": 2, "Tin whistle, sampled": 1},
-    player: "SINGER", phrases: "hold", sings: "AFRO", pan: 10, chorus: 20, echo: 25, reverb: 45,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "AFRO", pan: 4,
+    echo: 25, reverb: 40,
   },
   bassline: {style: "log drum"},
   comping: {style: "deep chords"},
@@ -41,6 +44,50 @@ let genre = {
     style: "club voice", by: {riff: 2, song: 2}, notes: [4, 8], offbeat: 70, held: 60,
     rests: 36, leaps: 28,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 1},
+  percussion: {
+    sound: "Hand drum kit, model",
+    steps: {hat: [0, {at: 1, hard: true}, 2, 3, 4, {at: 5, hard: true}, 6, 7, 8, {at: 9, hard: true}, 10, 11, 12, {at: 13, hard: true}, 14, 15], tom: [{at: 7, chance: 50}, 14]},
+    player: "SHAKER", level: -9,
+  },
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -60,
+  },
+  counter: {sound: "Flute, model", plays: "own", player: "FLUTE", level: -3},
+  voice: {
+    sound: "Alto trio, sung", plays: "answers", player: "FRIENDS", level: -3,
+  },
   style: {sound: "house", mix: "HOUSE", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "The log drum: a wide, tuned drum that is also the bass",
+    "A shaker that runs all through",
+    "Piano with jazz's chords",
+    "A soft kick and a slow house tempo",
+    "Long waits before the log drum enters",
+  ],
+  tempo: [108, 117],
+  meter: ["4/4"],
+  scale: ["dorian"],
+  steps: {kick: [0, 4, 8]},
+  chords: "few",
+  has: ["log drum", "piano", "shaker", "singer", "flute"],
+  lacks: ["guitar", "sub bass"],
+  rhythm: "A kick kept low, sixteen even shakes with a push off the beat, rim strokes that change over four bars, and the log drum across it all.",
+  melody: "Short lines for a voice or a flute, with long rests; the log drum has the best tune.",
+  harmony: "Minor ninths and their neighbours, two bars each, moving late.",
+  instruments: "Log drum from a synthesizer, piano, electric piano, shaker, strings, flute, voices.",
+  form: "Shaker, piano, a pause, then the log drum; voice; the piano alone; the log drum again.",
+  production: "Wide and deep with air at the top; six minutes and more.",
+  who: "Kabza De Small, DJ Maphorisa, MFR Souls, JazziDisciples, Kelvin Momo, Focalistic",
+  where: "The townships of Johannesburg and Pretoria, which both claim it",
+  when: "From the early 2010s; everywhere from 2019",
+  from: ["deep house", "kwaito", "jazz", "Bacardi house"],
+  led_to: ["private school piano", "afropiano"],
+  hear: ["Love You Tonight, MFR Souls", "Emcimbini, Kabza De Small and DJ Maphorisa"],
+  articles: ["Amapiano", "Kwaito"],
+  sure: "well",
+  own: ["The records and Kelvin Momo"],
+  cannot: ["The log drum's long slide in pitch, which it only half has"],
 }

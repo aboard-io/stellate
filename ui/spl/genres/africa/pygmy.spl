@@ -1,36 +1,83 @@
-# PYGMY: four parts, each a short pattern of its own that is sung round and varied, fitting into the gaps of the
-# others, with yodelled leaps and hand claps.
+# PYGMY: the outsiders' word for many peoples; this is after the Mbuti of the Ituri forest. Voices and hands
+# only. Four short parts of the same length, each different, are sung round and round and through one another,
+# and nobody leads.
 let genre = {
-  name: "PYGMY", group: "CENTRAL AFRICAN", year: 1958, place: "Epulu", tempo: [92, 116],
-  meter: "12/8", key: "A#", tune_scale: "penta major",
+  name: "PYGMY", group: "CENTRAL AFRICAN",
+  about: "Pick one voice and follow it: it fits the holes in the others, and when it changes a note, they move",
+  year: 1958, place: "Epulu", tempo: [92, 112], meter: "12/8", key: ["A#", "A", "G"],
+  tune_scale: "penta major",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     settle: true, lean: true,
   },
-  form: {plan: "dance", even: true},
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "One voice", bars: 4, with: ["lead"]}, {role: "verse", name: "Two voices", bars: 8, with: ["lead", "bass", "drums"]}, {role: "verse", name: "Three voices", bars: 8, with: ["lead", "bass", "chords", "drums"]}, {role: "chorus", name: "All the parts", bars: 16}, {role: "verse", name: "Thinning", bars: 8, with: ["drums", "chords", "voice", "counter"]}, {role: "chorus", name: "All the parts", bars: 16}, {role: "outro", name: "Into the trees", bars: 4, with: ["bass", "chords", "voice"]}],
+  },
   practice: "interlock",
-  dials: {leaps: 45, varies: 25, imitation: 30, layers: 35, claps: 25, cross: 40},
+  dials: {leaps: 35, varies: 30, imitation: 20, layers: 0, cross: 0, touch: 62},
   drums: {
     clap: [0, 3, 6, 9],
-    tom: [{at: 2, chance: 60}, 5, {at: 8, chance: 60}, 11],
-    kit: "Hand drum kit, model", level: -1, reverb: 20,
+    rim: [2, {at: 5, chance: 70}, 8, {at: 11, chance: 70}],
+    always: {clap: [0, 3, 6, 9]},
+    steady: true, cycle: true, kit: "Hand drum kit, model", level: 29, reverb: 26,
   },
   beat: {style: "sparse"},
   bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS", level: -1, reverb: 31,
+    sound: "Bass choir, sung", player: "LOW PART",
+    line: [[0, 1, 4], [5, 5, 3], [9, 6, 3], [12, 1, 4], [17, 3, 3], [21, 5, 3]],
+    level: 7, reverb: 34,
   },
   chords: {
-    sound: "Alto trio, sung", player: "CHOIR", plays: "line", level: -3, pan: 2, reverb: 41,
+    sound: "Alto trio, sung", player: "MIDDLE PART",
+    line: [[1, 5, 2], [4, 6, 3], [8, 5, 2], [11, 3, 2], [14, 5, 2], [16, 6, 3], [20, 8, 3]],
+    plays: "line", level: 7, pan: -22, reverb: 38,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", sings: "SACRED HARP", level: -2, pan: 24,
-    reverb: 37, moves: {shape: "vibrato", depth: 1},
+    sound: "Soprano, sung", player: "YODEL", sings: "SACRED HARP", level: 12, pan: 18,
+    reverb: 36,
   },
-  bassline: {style: "drone"},
-  comping: {style: "mbira"},
   melody: {style: "forest voices"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -14},
-  counter: {sound: "Alto, sung", plays: "running", level: -9},
-  voice: {sound: "Soprano, sung", plays: "answers", level: -13},
+  counter: {
+    sound: "Tenor duet, sung", plays: "own", player: "NAMED PART", level: -1,
+  },
+  voice: {
+    sound: "Soprano quartet, sung", plays: "own", player: "HIGH PART", level: 0,
+  },
   style: {sound: "choral", mix: "AFRO", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Voices and hands, no instruments needed",
+    "Several short parts of one length, each different, sung through each other",
+    "Every singer varies a part as the song goes round",
+    "Yodelling, with wide leaps",
+    "No leader and no soloist",
+  ],
+  tempo: [88, 118],
+  meter: ["12/8"],
+  scale: ["penta major"],
+  steps: {clap: [0, 3, 6, 9]},
+  chords: "none",
+  has: ["low part", "middle part", "high part", "yodel", "bongo"],
+  lacks: ["guitar", "bass guitar", "kick", "flute"],
+  rhythm: "A period of twenty-four quick pulses, clapped in threes; sticks between the claps; each voice cuts it another way.",
+  melody: "Five notes, leaping by fourths, fifths and more between chest and head voice.",
+  harmony: "What sounds together comes from the parts meeting, not from chords.",
+  instruments: "Voices, hand claps, sticks. Among various peoples also a whistle in turn with the voice, water drums, bows and drums.",
+  form: "One voice, then another, until all are in; the parts thin out and gather again.",
+  production: "Open air, in a clearing.",
+  who: "Communities rather than names: the Mbuti and Efe of the Ituri, the Aka and Baka to the west",
+  where: "The forests of the Congo basin; here the Ituri",
+  when: "Very old; first recorded in the 1930s to 1950s",
+  led_to: ["quoted, often without credit, in jazz, pop and new music"],
+  hear: [
+    "Mbuti Pygmies of the Ituri Rainforest, recorded by Colin Turnbull",
+    "Aka recordings by Simha Arom, for the western forest",
+  ],
+  articles: ["Pygmy music", "Mbuti people", "Aka people"],
+  sure: "fairly",
+  own: ["The two sets of recordings, and that the word is not the peoples' own"],
+  cannot: ["The break from chest to head voice inside a yodel"],
 }

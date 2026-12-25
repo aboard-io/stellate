@@ -1,26 +1,93 @@
-# BENGA
+# BENGA: a lyre's tune put on a guitar. The singer gives a line, the guitar says it back quicker, the bass picks
+# like a third guitar, and near the end the guitars are left alone to race.
 let genre = {
-  name: "BENGA", from: "SOUKOUS", group: "KENYAN POP", year: 1972, place: "Nairobi", tempo: 140,
+  name: "BENGA", from: "SOUKOUS", group: "KENYAN POP",
+  about: "Listen for the guitar that repeats what the singer has just sung, quicker, and for a bass that is never still",
+  year: 1972, place: "Nairobi", tempo: [134, 150],
+  feel: {loose: true},
+  key: ["D", "E", "G"], tune_scale: "penta major",
   harmony: {
-    voicing: "sevenths", verse: [[1, 1, 5, 5], [1, 4, 5, 1]],
-    chorus: [[1, 1, 5, 5], [1, 4, 5, 5]],
+    verse: [[1, 1, 5, 5], [1, 1, 1, 5]], chorus: [[1, 1, 5, 5], [1, 4, 5, 1]],
+  },
+  form: {
+    sections: [{role: "intro", name: "Guitar", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "counter"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "counter", "voice"]}, {role: "solo", name: "Guitar", bars: 8}, {role: "chorus", name: "Refrain", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "counter", "voice"]}, {role: "break", name: "Bass", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "chorus", name: "The climax", bars: 24, with: ["drums", "bass", "chords", "texture", "rhythm", "percussion"], tempo: [102, 106]}, {role: "outro", name: "Stop", bars: 4}],
   },
   practice: none,
   dials: {
-    runs: 10, varies: none, thirds: none, answers: 25, octaves: 15, broken: 45, busy: 58,
-    double_time: none,
+    runs: 0, varies: none, thirds: none, octaves: 10, broken: 20, hurries: none, touch: 40,
   },
   drums: {
-    kick: [0, 8],
-    snare: [4, 12],
-    open_hat: [],
-    rim: [0, 2, 4, 6, 8, 10, 12, 14],
-    then: none,
-    dark: 0, reverb: 16,
+    snare: [{at: 4, chance: 50}, {at: 12, hard: true}],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    then: [{kick: [0, 4, 8, 12], snare: [4, {at: 12, hard: true}, 14]}],
+    kit: "Jazz kit, model", level: 19, reverb: 12,
   },
   beat: {style: "hand drums"},
-  chords: {plays: "chords", pan: -14, reverb: 13},
-  lead: {pan: 17, reverb: 27},
-  melody: {by: {riff: 2, sequence: 2}, notes: [9, 15], range: [1, 11], leaps: 34},
-  counter: {sound: "Electric guitar, model", plays: "answers", level: -10},
+  bass: {
+    sound: "Picked bass, model", player: "BASS GUITAR", level: -6,
+    effect: {type: "warm", amount: 45, mix: 80},
+  },
+  chords: {player: "SECOND GTR", level: 25, pan: -20, reverb: 12},
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", sings: "AFRO", level: 0, pan: 0, echo: 8,
+    effect: none,
+  },
+  bassline: {
+    style: "mbaqanga", notes: [8, 13],
+    rhythms: [[0, 2, 3, 4, 6, 8, 10, 11, 12, 14], [0, 3, 4, 6, 7, 8, 11, 12, 14]], offbeat: 55,
+    held: 50,
+  },
+  melody: {
+    style: "afropop voice", by: {answer: 3, song: 1}, notes: [6, 10], held: 60, range: [-2, 7],
+    repeats: 30,
+  },
+  percussion: {
+    sound: "Hand drum kit, model",
+    steps: {bell: [0, 4, 6, 8, 12, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14]},
+    player: "RING, GOURD", level: 6,
+  },
+  texture: {
+    sound: "Electric guitar, model", plays: "running", player: "LEAD GUITAR", octave: 1,
+    level: 8,
+  },
+  counter: {
+    sound: "Electric guitar, model", plays: "answers", player: "LEAD GUITAR", octave: 1,
+    level: 28,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "BAND SINGS", level: 0,
+  },
+}
+
+let reading = {
+  defines: [
+    "A guitar that plays as a nyatiti lyre is played",
+    "The guitar repeats the singer's line, quicker",
+    "A bass as busy as the guitars",
+    "A guitar race near the end",
+    "Quick, and on one or two chords",
+  ],
+  tempo: [130, 155],
+  meter: ["4/4"],
+  scale: ["major", "penta major"],
+  steps: {kick: [0, 4, 8, 12]},
+  chords: "few",
+  has: ["lead guitar", "second gtr", "picked bass", "singer", "cowbell"],
+  lacks: ["brass", "keyboard", "synth"],
+  rhythm: "A steady kick and quick hats; ring and gourd from the lyre player's foot and band; the bass makes the syncopation.",
+  melody: "Five notes, in short lines the guitar answers; voices in thirds.",
+  harmony: "Home and the fifth, with the fourth now and then.",
+  instruments: "Lead and second guitar, bass guitar, kit, singer with one or two beside him.",
+  form: "Song and answer, refrain, bass alone, and then the climax, where guitars go on without the words.",
+  production: "Quick sessions for singles sold up-country: dry and trebly.",
+  who: "D. O. Misiani and Shirati Jazz, George Ramogi, Victoria Jazz, Okatch Biggy, Princess Jully",
+  where: "Nairobi and the Luo country by Lake Victoria",
+  when: "From the 1950s; the great years are the 1970s",
+  from: ["nyatiti songs", "Congolese rumba", "twist"],
+  led_to: ["ohangla pop", "Kikuyu and Kamba benga"],
+  hear: ["Piny Ose Mer, D. O. Misiani and Shirati Jazz", "Helena Wang'e Dongo, Okatch Biggy"],
+  articles: ["Benga music", "Luo people"],
+  sure: "fairly",
+  own: ["The five notes, the guitar race and the songs"],
+  cannot: ["The nyatiti itself, whose player beats it with a toe ring", "Words in Dholuo"],
 }

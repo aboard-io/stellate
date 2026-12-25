@@ -1,31 +1,74 @@
-# KWELA
+# KWELA: a boy with a tin whistle on a street corner, a strummed guitar and a box for a bass. The round of
+# marabi, quick and swung, with a second whistle in thirds.
 let genre = {
-  name: "KWELA", from: "TSABA-TSABA", year: 1955, place: "Johannesburg",
+  name: "KWELA", from: "TSABA-TSABA",
+  about: "Listen for the whistle bending its notes: the player tips it in his mouth and covers half the hole",
+  year: 1954, place: "Johannesburg", tempo: [132, 160],
+  feel: {swing: 62, on: 16},
+  key: ["G", "A#", "C"],
   harmony: {
-    voicing: "ninths", verse: [[1, 4, 1, 5], [1, 4, 5, 1]],
-    chorus: [[1, 4, 1, 5], [1, 1, 5, 5]],
+    chorus: [[1, 4, 1, 5], [1, 4, 5, 1]], bridge: [2, 5, 1, 1], settle: true, split: true,
   },
-  dials: {
-    graces: 15, slides: 25, bends: none, answers: 15, walking: 10, strum: 20, claps: none,
-    cross: none, lilt: 20,
+  form: {
+    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "bass", "drums"]}, {role: "head", name: "Whistle", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "head", name: "Two whistles", bars: 16}, {role: "solo", name: "Guitar", bars: 8}, {role: "solo", name: "Whistle", bars: 16}, {role: "head", name: "Two whistles", bars: 16}, {role: "tag", name: "Police!", bars: 4}],
   },
+  dials: {graces: 12, slides: 30, bends: 15, walking: none, strum: 35, lilt: 20},
   drums: {
-    kick: [0, 8],
-    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    kick: [],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    clap: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
-    level: 0, dark: 1, reverb: 25,
+    level: 14, reverb: 10,
   },
-  bass: {reverb: 2},
+  bass: {
+    sound: "Double bass, model", player: "TEA-CHEST BASS", level: 5, reverb: 4, effect: none,
+  },
   chords: {
-    sound: "Steel guitar, model", player: "STEEL GUITAR", level: -3, pan: -26, reverb: 28,
+    sound: "Steel guitar, model", player: "GUITAR", level: 4, pan: -16, reverb: 10,
   },
   lead: {
-    sound: "Tin whistle, sampled", player: "TIN WHISTLE", level: -2, pan: 12, reverb: 36,
+    sound: "Tin whistle, sampled", player: "PENNYWHISTLE", sings: "AFRO", level: 12, reverb: 16,
+    effect: none, moves: none,
   },
-  comping: {style: "four to the bar"},
+  bassline: {notes: [2, 4]},
   melody: {
-    style: "mbaqanga", by: {riff: 3, line: 1}, offbeat: 40, triplets: 14, range: [1, 12],
-    figures: [[1, -1, -1], [2, -1, -1]],
+    style: "mbaqanga", by: {riff: 3, answer: 1}, notes: [6, 10], offbeat: 42, triplets: 10,
+    range: [1, 11], figures: [[1, -1, -1], [2, -1, -1]],
   },
-  counter: {sound: "Tin whistle, sampled", plays: "thirds", level: -12},
+  counter: {
+    sound: "Tin whistle, sampled", plays: "thirds", player: "2ND WHISTLE", level: -1,
+  },
+}
+
+let reading = {
+  defines: [
+    "A tin whistle with the tune",
+    "A strummed guitar and a home-made bass",
+    "Marabi's round of chords, swung",
+    "Whistles in twos, in thirds",
+    "Street music, quick and cheerful",
+  ],
+  tempo: [126, 166],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["tin whistle", "steel guitar", "double bass", "snare"],
+  lacks: ["singer", "piano", "sax", "electric"],
+  rhythm: "A shuffle on guitar and brushes, with a hard two and four.",
+  melody: "A bright riff of two bars, bent and slid, that is changed a little each time round.",
+  harmony: "One, four, one, five, a bar each.",
+  instruments: "One or more pennywhistles, acoustic guitar, a tea-chest bass, light drums.",
+  form: "The riff, two whistles on it, a solo, the riff, and a quick stop.",
+  production: "Boys brought in from the street; dry, thin and lively.",
+  who: "Spokes Mashiyane, Lemmy Mabaso, Elias Lerole and his Zig-Zag Jive Flutes, Donald Kachamba in Malawi",
+  where: "Johannesburg's streets; also Malawi",
+  when: "The 1950s",
+  from: ["marabi", "tsaba-tsaba", "swing"],
+  led_to: ["sax jive", "mbaqanga"],
+  hear: ["Tom Hark, Elias and his Zig-Zag Jive Flutes, 1958", "Ace Blues, Spokes Mashiyane"],
+  articles: ["Kwela", "Tin whistle"],
+  sure: "well",
+  own: ["Ace Blues and the brushes"],
+  cannot: ["The whistle turned in the mouth, which gives it a fuller note"],
 }
