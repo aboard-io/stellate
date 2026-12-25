@@ -9,6 +9,15 @@
       "build": "tools/targets/web.mjs",
       "out": "dist/web",
       "checks": ["pwa-startup.mjs", "pwa-studio.mjs"]
+    },
+    "plugins": {
+      "name": "Mac plug-ins",
+      "does": "Every plug-in in plugins/catalog.json as VST3, Audio Unit and app, with one installer",
+      "face": "each its own window",
+      "needs": ["ui/s88engine.js", "ui/s88engine.wasm"],
+      "build": "tools/targets/plugins.mjs",
+      "out": "dist/plugins",
+      "checks": []
     }
   }
 }
