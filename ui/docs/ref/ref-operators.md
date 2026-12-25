@@ -952,7 +952,7 @@ Table: Controls of HAND
 | **TONGUE** (JAW HARP) | 0 to 127 | At 0, the tongue of the jaw harp stands on the key of the song, and the key you play chooses one of its overtones. Over 50, each key is a harp of its own. |
 | **PEOPLE** (CLAPS, SNAPS) | 0 to 127 | Sets how many people clap or snap, from one to six. |
 | **APART** (CLAPS, SNAPS) | 0 to 127 | Sets how far apart in time their hands land. |
-| **ROOM** (CLAPS, SNAPS, TAP SHOES) | 0 to 127 | Sets the room around the claps, the snaps and the shoes, from none through a small bright room at 64 to a hall. |
+| **ROOM** (CLAPS, SNAPS, TAP SHOES) | 0 to 127 | Sets the room around the claps, the snaps and the shoes, from none, through a small room at 64, to a large live one. |
 | **SPEED** (GUIRO, WASHBOARD, SLEIGH BELLS) | 0 to 127 | Sets how fast the stick moves along the ridges, or how fast the arm shakes the bells. |
 | **PLACE** (7 models) | 0 to 127 | Moves each stroke from where it is usually played: nearer the rim below 64, nearer the middle above. |
 | **PLACE** (GONG) | 0 to 127 | Sets where the club lands: on the boss at 64, off it to either side. |
