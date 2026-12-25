@@ -2,6 +2,7 @@
 #include "Maths.h"
 #include "FxPack.h"
 #include "S88Fft.h"
+#include "Taps.h"
 
 namespace s88::intone {
 namespace {
@@ -427,6 +428,7 @@ void Fix::reset() {
     open = -1;
     target = -1;
     lost = 0;
+    quiet = 0;
     locked = idle = false;
 }
 
@@ -495,7 +497,8 @@ void Fix::aim(const InsertSlot& s, const FxCtx& c, int follow) {
     ratio = s88m::exp2(pull / 12);
 }
 
-void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n) {
+void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n, TapGrSink* sink) {
+    const bool told = sink && sink->beginPitch(n);
     const int sr = ear.rate, wanted = delay(sr, s.p[7]);
     const float step = 200.f / float(sr);
     int track = int(std::clamp(s.p[2], 0.f, 100.f) + .5f) - 1;
@@ -512,9 +515,13 @@ void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n
         ear.range(voiceRange(s.p[7]).lowest);
         late = wanted;
     }
+    const int sleepAfter = late + 2 * ear.half + ear.hop;
     for (int i = 0; i < n; ++i, ++now) {
         int follow = notes ? notes->newest(c.struckFrom + i).note : -1;
-        const Pair in{l[i], r[i]};
+        const float il = std::isfinite(l[i]) ? std::clamp(l[i], -1e6f, 1e6f) : 0.f;
+        const float ir = std::isfinite(r[i]) ? std::clamp(r[i], -1e6f, 1e6f) : 0.f;
+        const Pair in{il, ir};
+        const float earIn = std::clamp(.5f * (il + ir), -16.f, 16.f);
         line[size_t(now & mask)] = {in, follow};
         open += std::clamp((s.on ? 1.f : 0.f) - open, -step, step);
         hush += std::clamp((wanted == late ? 1.f : 0.f) - hush, -step, step);
@@ -523,24 +530,46 @@ void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n
             ear.range(voiceRange(s.p[7]).lowest);
             late = wanted;
             idle = true;
+            quiet = 0;
             std::fill_n(history, 32, Point{});
             sh = {};
             point = {};
         }
         if (open <= 0) {
-            ear.hold(.5f * (in.l + in.r));
+            ear.hold(earIn);
             idle = true;
+            quiet = 0;
             sh = {};
             point = {};
             if (now % ear.hop == 0) history[(now / ear.hop) & 31] = {};
+            l[i] = il;
+            r[i] = ir;
             continue;
+        }
+        if (open >= 1.f && hush >= 1.f && wanted == late && std::fabs(il) < 1e-7f && std::fabs(ir) < 1e-7f) {
+            if (quiet >= sleepAfter) {
+                ear.hold(0.f);
+                l[i] = r[i] = 0.f;
+                continue;
+            }
+            if (++quiet == sleepAfter) {
+                std::fill_n(history, 32, Point{});
+                sh = {};
+                point = {};
+                target = -1;
+                held = pull = 0;
+                ratio = 1;
+            }
+        } else {
+            if (quiet >= sleepAfter) idle = true;
+            quiet = 0;
         }
         if (idle) {
             // Its decisions fall on whole frames again.
             ear.left = 1 + int((now / ear.hop * ear.hop + 8 * ear.hop + ear.half - 1 - now) % ear.hop);
             idle = false;
         }
-        if (ear.push(.5f * (in.l + in.r))) history[((now + 1 - ear.half) / ear.hop) & 31] = ear.last;
+        if (ear.push(earIn)) history[((now + 1 - ear.half) / ear.hop) & 31] = ear.last;
         int64_t frame = now - late;
         if (frame < 0) {
             l[i] = r[i] = 0;
@@ -565,6 +594,7 @@ void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n
         };
         float mix = distance(pull) < .005f && throat == 1 ? 0.f : std::clamp(s.mix * .01f, 0.f, 1.f);
         Pair x = sh.run(t, t, point.period, ratio, throat, mix, step, read, nearest);
+        if (told && point.period > 0) sink->pitchAt(i, point.semis, point.semis + (s.mix > 0 ? pull : 0.f));
         float g = open * hush, dry = 1 - open;
         l[i] = g == 1 ? x.l : g * x.l + dry * in.l;
         r[i] = g == 1 ? x.r : g * x.r + dry * in.r;

@@ -24,11 +24,13 @@ It goes on a track, a send or a rack like any other insert, and a rack module co
 | KEY, SCALE | the notes allowed: the song's key by itself, or one you choose, or all twelve. The song's tuning is respected |
 | FOLLOW | instead of a scale, the notes played on another track |
 | SPEED | how fast a note is pulled in, 0 to 400 ms. 0 is the robot |
-| AMOUNT | how far: all the way, or part of it |
+| AMOUNT (Strength on its face) | how far: all the way, or part of it |
 | EASE | leaves long notes more of their own movement. The middle of the note is still brought to pitch |
 | FORMANT | moves the size of the throat, apart from the pitch, 12 semitones either way. 0 keeps the singer the singer |
 | LIVE | for singing through it. OFF is for a recording. HIGH, MIDDLE and LOW VOICE say how low the voice goes |
 | MIX | dry against fixed, lined up in time |
+
+Its words, presets and picture are in `ui/spl/effects/pitch/pitch-fix.spl`, and its face is the shared one. The engine reports the note it heard and the note it gave (`src/stellate88/Taps.h`, the fifth kind), and the face says Live only where the engine does.
 
 | LIVE | Lowest note | Late by |
 | --- | --- | --- |

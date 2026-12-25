@@ -290,7 +290,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Comments that belong to a block](../spl-blocks.md#comments-that-belong-to-a-block), Blocks and other programs
 - [Comments that people read](../libraries.md#comments-that-people-read), Writing a library
 - [Comp](../song-format.md#comp), The song format
-- [Compare a recording](../reference.md#compare-a-recording), Finish the mix
 - [Comparing and removing](../effects-rack.md#comparing-and-removing), The effects rack
 - [Comparison](../spl-expressions.md#comparison), Expressions
 - [Compose](ref-repl.md#compose), REPL commands
@@ -361,6 +360,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drawing the dip](../pump.md#drawing-the-dip), Pump
 - [Drawing the notes of a song](../pictures.md#drawing-the-notes-of-a-song), Pictures
 - [Drawing with a formula](../pictures.md#drawing-with-a-formula), Pictures
+- [Drive](../drive.md)
 - [DRIVE](ref-effects.md#drive), Send effects
 - [DRIVE](ref-inserts.md#drive), Insert effects
 - [DRIVER](ref-destinations.md#driver), Modulation destinations
@@ -466,7 +466,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Finding a track](../spl-song.md#finding-a-track), The song in a script
 - [Finding the notes](../sung-notes.md#finding-the-notes), Putting a voice in tune
 - [Finding what moves](../scores.md#finding-what-moves), Taking scores apart
-- [Finish the mix](../reference.md)
 - [Finishing on the master](../mixing.md#finishing-on-the-master), Mixing
 - [FIR ECHO](ref-inserts.md#fir-echo), Insert effects
 - [Fitting reports](../engineering.md#fitting-reports), Engineering notes
@@ -695,6 +694,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a song from a genre](../library.md#making-a-song-from-a-genre), The Library
 - [Making a song smaller](../memory.md#making-a-song-smaller), Memory and the budget
 - [Making a song with no page](../access.md#making-a-song-with-no-page), Using STELLATE by keyboard
+- [Making a sound](../walnut.md#making-a-sound), Walnut
 - [Making a SUB](../notes.md#making-a-sub), Notes and the note editor
 - [Making a tuning of your own](../tunings.md#making-a-tuning-of-your-own), Tunings and scales
 - [Making a word of your own](../commands.md#making-a-word-of-your-own), Commands and the console
@@ -719,7 +719,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Maps](../spl.md#maps), SPL, a tour
 - [Marbles](../studios.md#marbles), Studios and rooms
 - [Master strip](../song-format.md#master-strip), The song format
-- [Measure loudness](../reference.md#measure-loudness), Finish the mix
 - [Measuring which distances fit](../scores.md#measuring-which-distances-fit), Taking scores apart
 - [Memory and the budget](../memory.md)
 - [Memory for recordings](../memory.md#memory-for-recordings), Memory and the budget
@@ -908,6 +907,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PING-PONG](ref-inserts.md#ping-pong), Insert effects
 - [PING-PONG II](ref-inserts.md#ping-pong-ii), Insert effects
 - [Pitch and harmony](../effects-rack.md#pitch-and-harmony), The effects rack
+- [Pitch fix](../pitch-fix.md)
 - [PITCH FIX](ref-inserts.md#pitch-fix), Insert effects
 - [Place](../song-format.md#place), The song format
 - [Places and numbers of bars](../spl-time.md#places-and-numbers-of-bars), Time in a script
@@ -950,13 +950,15 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
-- [Read the tone](../reference.md#read-the-tone), Finish the mix
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Cubes
 - [Reading a part](../spl-expressions.md#reading-a-part), Expressions
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
 - [Reading and changing a script](../library.md#reading-and-changing-a-script), The Library
 - [Reading the manual by keyboard](../access.md#reading-the-manual-by-keyboard), Using STELLATE by keyboard
+- [Reading the picture](../drive.md#reading-the-picture), Drive
 - [Reading the picture](../effects-rack.md#reading-the-picture), The effects rack
+- [Reading the picture](../pitch-fix.md#reading-the-picture), Pitch fix
+- [Reading the pictures](../walnut.md#reading-the-pictures), Walnut
 - [Reading this chapter](../grand-tour.md#reading-this-chapter), The grand tour
 - [Reading what a command has done](../spl-evaluation.md#reading-what-a-command-has-done), How a script runs
 - [Ready grooves](../drum-kits.md#ready-grooves), Drum kits
@@ -1054,7 +1056,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Setting limits on a song](../memory.md#setting-limits-on-a-song), Memory and the budget
 - [Setting the meter and swing](../rhythm.md#setting-the-meter-and-swing), Rhythm from numbers
 - [Setting up](../setting-up.md)
+- [Settings](../drive.md#settings), Drive
+- [Settings](../pitch-fix.md#settings), Pitch fix
 - [Settings](../pump.md#settings), Pump
+- [Settings](../walnut.md#settings), Walnut
 - [SHAPER](ref-operators.md#shaper), Operators
 - [Shapes that move](../spl-pictures.md#shapes-that-move), Picture programs
 - [Shaping a note with an envelope](../sound.md#shaping-a-note-with-an-envelope), The sound of a track
@@ -1068,6 +1073,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Simple expressions](../spl-expressions.md#simple-expressions), Expressions
 - [Sing the words](../night-train.md#sing-the-words), Night train
 - [SINGER](ref-destinations.md#singer), Modulation destinations
+- [Singing through it](../pitch-fix.md#singing-through-it), Pitch fix
 - [Singing voices](ref-voices.md)
 - [skin](ref-articulations.md#skin), Articulations
 - [SLICE WANTS A LIST OR A STRING](../spl-errors.md#slice-wants-a-list-or-a-string), Error messages
@@ -1407,6 +1413,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Trying a function before it has a file](../libraries.md#trying-a-function-before-it-has-a-file), Writing a library
 - [Tuning](../song-format.md#tuning), The song format
 - [Tuning](../studios.md#tuning), Studios and rooms
+- [Tuning a voice](../pitch-fix.md#tuning-a-voice), Pitch fix
 - [Tunings](ref-tunings.md)
 - [Tunings and scales](../tunings.md)
 - [Turn a branch into a note](../tree.md#turn-a-branch-into-a-note), A tree in four seasons
@@ -1489,8 +1496,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [WAH](ref-inserts.md#wah), Insert effects
 - [Waiting](../spl-evaluation.md#waiting), How a script runs
+- [Walnut](../walnut.md)
 - [WANTED A NAME OR [ AFTER ?.](../spl-errors.md#wanted-a-name-or-after), Error messages
 - [WANTED X](../spl-errors.md#wanted-x), Error messages
+- [Warming a sound](../drive.md#warming-a-sound), Drive
 - [Watching the film](../video.md#watching-the-film), Video
 - [Wave sets](ref-wavetables.md)
 - [Wavetable](../song-format.md#wavetable), The song format

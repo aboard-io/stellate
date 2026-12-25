@@ -147,6 +147,7 @@ public:
     bool waiting() const { return fxl::isLib(type) && libs[type - INS_HALL16] && libs[type - INS_HALL16]->waiting(); }
     // (INS_TEST_DELAY: its line, made off the audio thread, Engine::setSnapshot; the type passes dry until it is there)
     void provisionTest(int insType) { if (insType == INS_TEST_DELAY) testLine.make(2); }
+    bool fading() const { return type != INS_OFF && wet > 1e-4f; }
     float reduction() const { return type == INS_COMPRESSOR ? -cGr * wet : type == INS_NGATE ? -20 * s88m::log10(std::max(1e-5f, gGain)) * wet : 0.f; } // dB, >= 0
 
 private:
@@ -188,7 +189,7 @@ private:
     std::atomic<bool> hosted { false };
     float tw[2][256] = {};
     int lat = 0;
-    PdcSlot testLine;
+    PdcSlot testLine, userDry;
     // USER (1r): the knobs as the last block left them; a change glides there a chunk (mc::CHUNK) at a time
     float uLast[16] = {};
     bool uHave = false;
@@ -220,7 +221,7 @@ private:
     float hold[2] = {};
     int holdN = 0;
     // COMPRESSOR: the detector (a peak and a mean square, stereo-linked), the gain reduction (dB) and its coefficients
-    float cPk = 0, cMs = 0, cGr = 0;
+    float cPk = 0, cMs = 0, cGr = 0, cMk = -1.f;
     bool cHitArmed = true;
     // NOISE GATE: the detector (a peak follower), its gain (0..1), the hold left, open or closed
     float gPk = 0, gGain = 1;

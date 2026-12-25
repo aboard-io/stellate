@@ -70,11 +70,13 @@ A.keyChoices = (s, a) => {
 };
 // Group only the displayed choices. Keep the command index in the
 // original order so a saved action always addresses the same pad.
-A.keyLabel=it=>it?.type==='USER'?'INPUT B':it?.type==='VOCODER'?'VOICE':'SIDECHAIN';
+/** what an effect calls its second input: its own word, where its file has one */
+const inputWord=(/** @type {Song} */ s,/** @type {Insert | null | undefined} */ it)=>(it ? window.S88D.effectSheet(it,s)?.input?.label : '') || '';
+A.keyLabel=(s,it)=>inputWord(s,it).toUpperCase() || (it?.type==='USER'?'INPUT B':it?.type==='VOCODER'?'VOICE':'SIDECHAIN');
 // A saved route survives effect changes. Trace it only while in use.
 const idleB=(/** @type {Song} */ s, /** @type {Insert} */ it)=>
   it.type==='USER' && !window.S88Micro.readsSide(s.micro?.[it.prog ?? -1]);
-A.keyCaption=(s,it)=>idleB(s,it)?'B UNUSED':A.keyLabel(it);
+A.keyCaption=(s,it)=>idleB(s,it)?'B UNUSED':A.keyLabel(s,it);
 A.activeKey=(s,it)=>!!it && it.on!==0 && it.key>=0 && A.hasKey(it) && !idleB(s,it);
 A.keyOptions=(s,a)=>A.keyChoices(s,a).map(({key,keyPad,label})=>{
   if (key<0) return {label,icon:label==='ITSELF'?'mixThrough':'del'};
@@ -368,9 +370,9 @@ C.defs('mix', [
   { id: 'pad.reset', args: { pad: 'int', t: 'int' }, writes: ['tracks.*.kit.*.strip'], label: 'RESET THE PAD STRIP', icon: 'init', when: (c, a) => okPad(c, a) && !!((c.s.tracks[a.t].kit || [])[a.pad] || {}).strip, tip: (c, a) => 'Put ' + A.padName(c.s.tracks[a.t], a.pad) + "'s strip back as it came (it plays into the kit as ever)",
     gen: (c, r) => { const x = padGen(c, r); return x && (c.s.tracks[x.t].kit || [])[x.pad].strip ? x : null; }, run: (c, a) => [O.set(['tracks', a.t, 'kit', a.pad, 'strip'], undefined)] },
   // ---- the KEY of a COMPRESSOR or NOISE GATE (section 35), and a VOCODER's (section 37: the track it speaks with)
-  { id: 'insert.key', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label:(c,a)=>A.keyLabel(insAt(c,a)), icon:'mixSidechain', when: (c, a) => A.insOwner(c, a) && A.hasKey(insAt(c, a)),
+  { id: 'insert.key', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?' }, label:(c,a)=>A.keyLabel(c.s,insAt(c,a)), icon:'mixSidechain', when: (c, a) => A.insOwner(c, a) && A.hasKey(insAt(c, a)),
     tip: (c, a) => { const x = insAt(c, a) || {}; if (idleB(c.s,x)) return 'This effect ignores Input B. '+(x.key>=0 ? A.keyText(c.s,x)+' stays connected for other effects.' : 'You can choose a source for another effect.');
-      return x.type === 'USER' ? (x.key >= 0 ? 'Second input: ' + A.keyText(c.s, x) : 'Second input: choose a track to feed Input B') // (49.4: BSIDE)
+      return x.type === 'USER' ? ((q) => q + ': ' + (x.key >= 0 ? A.keyText(c.s, x) : 'choose a track to feed it'))(inputWord(c.s, x) || 'Second input') // (49.4: BSIDE)
       : !A.keyed(x) ? (x.key >= 0 ? 'Speaks with the voice of ' + A.keyText(c.s, x) : 'No key yet: pick the track that speaks through it')
       : (x.type || 'It') + ' listens to ' + (x.key >= 0 ? A.keyText(c.s, x) + ', ducking or opening with it' : 'its own track'); },
     opts: (c, a) => A.keyChoices(c.s, a).map(q => q.label), get: (c, a) => A.keyIndex(c.s, a, insAt(c, a)), gen: (c, r) => { const x = insArgsGen(c, r); return x ? Object.assign(x, { value: rnd(r, A.keyChoices(c.s, x).length) }) : null; },

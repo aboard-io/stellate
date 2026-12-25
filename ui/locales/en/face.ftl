@@ -48,6 +48,29 @@ fxface-now = now
 fxface-bars-ago = { $count } bars ago
 # $index is the number of a beat in the bar.
 fxface-beat = beat { $index }
+# $level is a number of decibels, below zero.
+fxface-curve = Bends what is louder than { $level } dB
+fxface-curve-lopsided = Bends what is louder than { $level } dB, one side sooner
+fxface-curve-straight = Bends nothing yet
+fxface-what-it-adds = what it adds
+# $hz is a frequency, such as 108 Hz.
+fxface-one-low-note = from one note, { $hz }
+# $hz and $open are frequencies.
+fxface-filter = Lets through what is below { $hz }
+fxface-filter-opens = Lets through what is below { $hz }, and up to { $open } as a note starts
+fxface-filter-sings = It sings by itself at { $hz }
+fxface-as-a-note-starts = as a note starts
+fxface-key-down = the key is down
+fxface-let-go = let go
+fxface-loudness = loudness
+# $cents is a number, hundredths of a semitone. $time is a length of time.
+fxface-tunes = Moves it { $cents } cents at most, over { $time }
+fxface-tunes-at-once = Moves it { $cents } cents at most, at once
+fxface-leaves-notes = Leaves the notes as they were sung
+fxface-follows-notes = Goes to the notes the other track plays
+fxface-hears-no-note = It hears no single note yet
+# $count is a number of seconds.
+fxface-seconds-ago = { $count } s ago
 fxface-in-db = in
 fxface-out-db = out
 fxface-nothing = Nothing

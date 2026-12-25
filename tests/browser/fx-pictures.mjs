@@ -43,16 +43,22 @@ try {
   // one written in SPL: its own picture and its own two handles
   await strip(keys); await ev(() => window.S88C.exec('design.new', { factory: 0 })); await settle(); await run('insert.program', { t: keys, prog: 0 }); await tab('effects', keys); assert.equal(await ev(t => window.S88.song.tracks[t].inserts[0].type, keys), 'USER'); await drawn(F, 'a written one');
   // on one drum, on a group, on a channel, and shared
-  await run('insert.add', { t: drums, pad: 0, type: 'DRIVE' }); await tab('sound', drums, { pad: 0 }); const P = `tracks.${drums}.kit.0.strip.insert`; await dragged(P, await drawn(P, 'a drum\'s'), 'a drum\'s');
+  await run('insert.add', { t: drums, pad: 0, type: 'TREMOLO' }); await tab('sound', drums, { pad: 0 }); const P = `tracks.${drums}.kit.0.strip.insert`; await dragged(P, await drawn(P, 'a drum\'s'), 'a drum\'s');
   await run('group.add', {}); await run('insert.add', { g: 0, type: 'TREMOLO' }); await ev(() => window.S88Surface.page.g.U.open.add('group0')); await tab('mix', drums); await dragged('groups.0.inserts.0', await drawn('groups.0.inserts.0', 'a group\'s'), 'a group\'s');
   for (let i = 0; i < 3; ++i) if (await ev(i => window.S88.song.fx[i].type !== 'OFF', i)) await dragged('fx.' + i, await drawn('fx.' + i, 'a shared one'), 'a shared one, ' + i);
   await run('fx.type', { k: 0, value: await ev(() => window.S88.FX_TYPES.indexOf('ECHO')) }); await run('fx.div', { k: 0, value: 3 }); await settle(); await dragged('fx.0', await drawn('fx.0', 'an echo in time'), 'an echo in time');
   // on the map, its card from close to, drawn larger than it is
-  await ev(t => { const S = window.S88Surface; S.page.g.U.shut = true; S.page.g.paint(); S.visit('t' + t + '.fx0', 0); }, keys); await p.waitForTimeout(1200); await strip(keys); await run('insert.add', { t: keys, type: 'DRIVE' }); await ev(t => window.S88Surface.visit('t' + t + '.fx0', 0), keys); await p.waitForTimeout(1200); await dragged(F, await drawn(F, 'on the map'), 'on the map');
+  await ev(t => { const S = window.S88Surface; S.page.g.U.shut = true; S.page.g.paint(); S.visit('t' + t + '.fx0', 0); }, keys); await p.waitForTimeout(1200); await strip(keys); await run('insert.add', { t: keys, type: 'TREMOLO' }); await ev(t => window.S88Surface.visit('t' + t + '.fx0', 0), keys); await p.waitForTimeout(1200); await dragged(F, await drawn(F, 'on the map'), 'on the map');
   await ev(t => window.S88Surface.visit('t' + t + '.pad0', 0), drums); await p.waitForTimeout(1200); assert.equal(await p.locator('[data-k$="strip.insert.steps"]').count(), 0, 'its settings are there once'); await drawn(P, 'a drum\'s, on the map');
   // in the Library: the effect is tried on a song of its own, and yours is as it was
-  const yours = await state('tracks'), id = await ev(() => { window.S88Surface.go(true); return new Promise(r => { const look = () => { const x = window.S88Surface.map.items.find(i => i.kind === 'tile' && i.e?.shelf === 'effects' && i.e.item); x ? r(x.id) : setTimeout(look, 200); }; look(); }); });
-  await ev(id => window.S88Surface.visit(id, 0), id); await p.waitForTimeout(1500); const lib = p.locator('[data-k^="pic.near."]').first(); await lib.waitFor({ timeout: 20000 }); const at = () => lib.getAttribute('aria-valuetext'), a0 = await at(), [lx, ly] = await middle(lib);
+  const yours = await state('tracks');
+  await ev(() => window.S88Surface.go(true)); await p.waitForFunction(() => window.S88Surface.atlas?.ready, null, { timeout: 30000 });
+  const { items } = await ev(() => window.S88C.exec('go.places', { text: 'tremolo' })), found = items.find(x => x.id.startsWith('lib/effects/inserts:'));
+  assert(found, 'the Library has a tremolo'); await ev(address => window.S88C.exec('go.to', { address }), found.address);
+  await p.waitForFunction(id => { const m = window.S88Surface.atlas; return m?.ready && !m.moving && m.chosen === id; }, found.id, { timeout: 30000 });
+  await p.getByRole('button', { name: 'Columns' }).click();
+  const lib = p.locator('.browser-preview [data-k^="pic.preview."]').first(); await lib.waitFor({ timeout: 20000 });
+  const at = () => lib.getAttribute('aria-valuetext'), a0 = await at(), [lx, ly] = await middle(lib);
   await p.mouse.move(lx, ly); await p.mouse.down(); await p.mouse.move(lx - 30, ly + 20, { steps: 5 }); await p.mouse.move(lx + 30, ly - 20, { steps: 5 }); await settle(); await p.mouse.up(); await settle(); assert.notEqual(await at(), a0, 'in the Library'); assert.equal(await state('tracks'), yours); await p.close();
 
   // a phone: with a finger, one step of undo, and the page does not scroll away under it

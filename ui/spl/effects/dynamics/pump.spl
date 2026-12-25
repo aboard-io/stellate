@@ -76,11 +76,17 @@ effect PUMP
   state fast = 0
   state slow = 0
   state rest = 1
+  state aheadAt = -1
+  state gapL = 0
+  state gapR = 0
+  state prevL = 0
+  state prevR = 0
 
   # The sound waits for AHEAD, so a dip that starts now is at the bottom when the beat is heard.
   let beats = [8, 4, 2, 1.5, 1, 0.75, 0.6666666667, 0.5, 0.3333333333, 0.25, 0.125][scaled(EVERY)]
   let note = beats * 60 * sr / bpm
-  let ahead = floor(scaled(AHEAD) * 0.001 * sr + 0.5) / note
+  let aheadSmp = floor(scaled(AHEAD) * 0.001 * sr + 0.5)
+  let ahead = aheadSmp / note
   let fall = min(ahead, 0.5)
   let wait = ahead - fall
   let back = LENGTH * 0.95 + 0.05
@@ -151,7 +157,7 @@ effect PUMP
   let depth = lag(DEPTH, 0.01)
   let dip = toDb(max(0.001, 1 - cut * depth))
   let lows = lag(LOWS, 0.005)
-  let low = LOWS > 0
+  let low = lows > 0.0001
   let hz = scaled(BELOW)
   let halfL = highpassWhen(low, float32(delayedLeft), hz, 0.541)
   let halfR = highpassWhen(low, float32(delayedRight), hz, 0.541)
@@ -160,6 +166,25 @@ effect PUMP
   let takenL = (delayedLeft - topL * lows) * cut * depth
   let takenR = (delayedRight - topR * lows) * cut * depth
   let solo = lag(SOLO, 0.005)
-  left = delayedLeft - takenL + (2 * takenL - delayedLeft) * solo
-  right = delayedRight - takenR + (2 * takenR - delayedRight) * solo
+  let outL = delayedLeft - takenL + (2 * takenL - delayedLeft) * solo
+  let outR = delayedRight - takenR + (2 * takenR - delayedRight) * solo
+  # Smooth a jump in lookahead delay so presets and Ahead moves never click.
+  if aheadAt >= 0 and aheadSmp != aheadAt
+    gapL = prevL - outL
+    gapR = prevR - outR
+  end
+  aheadAt = aheadSmp
+  let gapK = exp(-250 / sr)
+  gapL = gapL * gapK
+  gapR = gapR * gapK
+  if abs(gapL) < 0.000000000001
+    gapL = 0
+  end
+  if abs(gapR) < 0.000000000001
+    gapR = 0
+  end
+  left = outL + gapL
+  right = outR + gapR
+  prevL = left
+  prevR = right
 end
