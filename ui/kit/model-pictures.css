@@ -24,19 +24,23 @@
 /* WHAT MOVES: one blue, and a grip. The part itself, its rail with a stop at each end, and its capsule */
 .mp .mp-tool:not(.mp-stays) :is(.mp-bow, .mp-stick) { stroke: var(--mp-move); }
 .mp .mp-tool:not(.mp-stays) .mp-hit { fill: var(--mp-move); stroke: #fff; }
-.mp .mp-has-lid .mp-lid { stroke: var(--mp-move); stroke-width: 2.5; }
+.mp .mp-has-lid .mp-lid { stroke: var(--mp-move); stroke-width: 1.75; }
 .mp .mp-has-pickup .mp-pickup { fill: var(--mp-move); stroke: #fff; }
 .mp .mp-rail-edge { stroke: #fff; stroke-width: 6; opacity: .85; }
-.mp .mp-rail { stroke: var(--mp-move); stroke-width: 2.5; }
+.mp .mp-rail { stroke: var(--mp-move); stroke-width: 3; }
 .mp .mp-stem { stroke: var(--mp-move); stroke-width: 1.5; }
 .mp .mp-dot { fill: var(--mp-move); stroke: #fff; stroke-width: 1.5; }
-.mp-grab { cursor: grab; touch-action: none; }
+.mp .mp-rail-hit { stroke: transparent; stroke-width: 26; }
+/* what moves is taken by its grip, its rail or itself */
+.mp-grab, .mp [data-of], .mp .mp-has-lid .mp-lid, .mp .mp-has-pickup .mp-pickup { cursor: grab; touch-action: none; }
+.mp .mp-lid { pointer-events: none; }
+.mp .mp-has-lid .mp-lid { pointer-events: stroke; }
 .mp-grab:focus { outline: none; }
 .mp .mp-ring { fill: transparent; stroke: none; }
 .mp .mp-cap { fill: var(--mp-move); stroke: #fff; stroke-width: 2; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .35)); }
-.mp .mp-arrow { stroke: #fff; stroke-width: 1.75; }
+.mp .mp-arrow { stroke: #fff; stroke-width: 2; }
 .mp .mp-grab:hover .mp-cap { fill: #0A44B3; }
-.mp .mp-grab:focus-visible .mp-cap { stroke: var(--ink); stroke-width: 3; }
+.mp :is(.mp-grab:focus-visible, .mp-down:focus + .mp-grab) .mp-cap { stroke: var(--ink); stroke-width: 3; }
 .mp.mp-moving, .mp.mp-moving .mp-grab { cursor: grabbing; }
 .mp .mp-held .mp-cap { fill: #0A3A99; filter: drop-shadow(0 4px 6px rgb(0 0 0 / .4)); }
 .mp.mp-moving .mp-grab:not(.mp-held) { opacity: .45; }

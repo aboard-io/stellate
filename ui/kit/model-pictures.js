@@ -10,8 +10,9 @@
 // goes, and a rail for how far. Nothing else is that blue, and nothing that stays has a grip. Press what stays and the grips
 // show themselves. The list of what moves is S88ModelShapes.moves: a part gets its grip by being in it.
 //
-// svg[data-mp="TRACK"] is a picture on the page; with data-mp-side, the one from the side. A grip is dragged, or moved by the
-// arrow keys (Shift: finely); two quick taps, or Backspace, put it back where a new sound has it.
+// svg[data-mp="TRACK"] is a picture on the page; with data-mp-side, the one from the side. A part is dragged by its grip, its
+// rail or itself, or moved by the arrow keys (Shift: finely); two quick taps, or Backspace, put it back where a new sound has
+// it. A microphone goes two ways, so a screen reader has a slider for each: the grip is across, and data-g="Ly" or "Ry" down.
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('../lib/l10n/index.js')).t;
@@ -64,10 +65,10 @@ const words = (z, patch) => ({ how: z.t.say(z.now),
   mics: z.on ? msg('model-pictures-mics-away', { far: X.cm(far(patch)) }) : msg('model-pictures-no-mics') });
 
 // ================================================================== a grip
-const TALL = 26, REACHED = 44, wide = name => 36 + String(name).length * 8.5;
+const TALL = 26, REACHED = 44, NEXT = 40 /* (as near as two of them come, one over the other) */, wide = name => 36 + String(name).length * 8.5;
 /** arrows for the ways it goes: along one line, or anywhere */
 function arrows(x, y, turn) {
-  const one = a => `<path class="mp-arrow" transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})" d="M-7 0H7M-4-3L-7 0L-4 3M4-3L7 0L4 3"/>`;
+  const one = a => `<path class="mp-arrow" transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})" d="M-8 0H8M-4.5-3.5L-8 0L-4.5 3.5M4.5-3.5L8 0L4.5 3.5"/>`;
   return turn == null ? one(0) + one(90) : one(turn);
 }
 /** g: {id, name, x, y: the middle of its capsule, turn, say, value, held} */
@@ -75,32 +76,51 @@ function grip(g) {
   const w = wide(g.name), h = TALL, W = Math.max(REACHED, w), left = g.x - w / 2;
   return `<g class="mp-grab${g.held ? ' mp-held' : ''}" data-g="${g.id}" tabindex="0" role="slider" aria-label="${esc(g.label || g.name)}"`
     + ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(g.value)}" aria-valuetext="${esc(g.say)}">`
+    + (g.stem ? `<path class="mp-stem" d="M${f1(g.stem[0])} ${f1(g.stem[1])}L${f1(g.x)} ${f1(g.y)}"/><circle class="mp-dot" cx="${f1(g.stem[0])}" cy="${f1(g.stem[1])}" r="4"/>` : '')
     + `<rect class="mp-ring" x="${f1(g.x - W / 2)}" y="${f1(g.y - REACHED / 2)}" width="${f1(W)}" height="${REACHED}"/>`
     + `<rect class="mp-cap" x="${f1(left)}" y="${f1(g.y - h / 2)}" width="${f1(w)}" height="${h}" rx="${h / 2}"/>`
     + arrows(left + 15, g.y, g.turn)
     + `<text class="mp-name" x="${f1(left + 26)}" y="${f1(g.y + 4.5)}">${esc(g.name)}</text></g>`;
 }
+/** a microphone's second way, for a screen reader: down. It is not a stop of the Tab key, since the arrows go both ways */
+const down = (id, label, value, say) => `<g class="mp-grab mp-down" data-g="${id}y" tabindex="-1" role="slider" aria-orientation="vertical" aria-label="${esc(label)}"`
+  + ` aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(value)}" aria-valuetext="${esc(say)}"/>`;
 /** a rail: how far a part goes, with a stop at each end */
 function rail(points) {
+  const long = Math.hypot(points[points.length - 1][0] - points[0][0], points[points.length - 1][1] - points[0][1]), tick = long < 40 ? 4 : 6;
   const d = points.map((p, i) => (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join('');
-  const stop = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = -(q[1] - p[1]) / l * 6, y = (q[0] - p[0]) / l * 6;
+  const stop = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, x = -(q[1] - p[1]) / l * tick, y = (q[0] - p[0]) / l * tick;
     return `M${f1(p[0] - x)} ${f1(p[1] - y)}L${f1(p[0] + x)} ${f1(p[1] + y)}`; };
   const ends = stop(points[0], points[1]) + stop(points[points.length - 1], points[points.length - 2]);
-  return `<path class="mp-rail-edge" d="${d}${ends}"/><path class="mp-rail" d="${d}${ends}"/>`;
+  return `<path class="mp-rail-edge" d="${d}${ends}"/><path class="mp-rail" d="${d}${ends}"/><path class="mp-rail-hit" d="${d}"/>`;
 }
 /** where a part's capsule stands off from the part: a side with room, clear of the others */
-function standOff(at, name, w, h, taken) {
-  const W = wide(name) / 2 + 4, H = TALL / 2 + 4, ways = [[0, 46], [0, -46], [0, 76], [0, -76], [W + 26, 0], [-W - 26, 0]];
-  const hits = p => taken.filter(q => Math.abs(q.x - p[0]) < q.w + W && Math.abs(q.y - p[1]) < H * 2).length;
-  const out = p => (p[0] < W || p[0] > w - W || p[1] < H || p[1] > h - H ? 10 : 0);
-  const cost = o => { const p = [at[0] + o[0], at[1] + o[1]]; return hits(p) + out(p); };
+function standOff(at, name, w, h, taken, first = []) {
+  const W = wide(name) / 2 + 4, H = TALL / 2 + 4, X1 = W + 26;
+  const ways = [...first, [0, 46], [0, -46], [X1, 0], [-X1, 0], [X1, 40], [-X1, 40], [X1, -40], [-X1, -40], [0, 86], [0, -86]];
+  // (what is over the edge is brought in, so it is judged where it will be; and how much of another it would hide)
+  const over = (p, q) => Math.max(0, 1 - Math.abs(q.x - p[0]) / (q.w + W)) * Math.max(0, 1 - Math.abs(q.y - p[1]) / NEXT);
+  const cost = o => {
+    const x = at[0] + o[0], y = at[1] + o[1], p = [clamp(x, W, w - W), clamp(y, H, h - H)];
+    return taken.reduce((n, q) => n + over(p, q) * 10, 0) + (Math.abs(p[0] - x) + Math.abs(p[1] - y)) / 100;
+  };
   return ways.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+}
+/** The microphones' capsules, each on its microphone unless the other's is there or the picture ends: then it stands off, on a stem */
+function pair(z, patch, w, h, offs = {}, taken = []) {
+  if (!z.on) return [];
+  return ['L', 'R'].map(e => {
+    const at = z.v.to(place(z.s, patch, e)), off = offs[e] = offs[e] || standOff(at, e, w, h - footOf(w), taken, [[0, 0]]), W = wide(e) / 2 + 4;
+    const x = clamp(at[0] + off[0], W, w - W), y = clamp(at[1] + off[1], TALL / 2 + 3, h - TALL / 2 - 2);
+    taken.push({ x, y, w: W });
+    return { id: e, part: at, x, y, stem: Math.hypot(x - at[0], y - at[1]) > 6 ? at : null };
+  });
 }
 /** Every part that moves: its value, its rail, the part itself and its capsule, in the picture's own pixels.
  * offs: where each capsule stood off its part, kept while something is held so that none of them jumps to another side */
 function parts(z, patch, w, h, offs = {}) {
-  const to = z.v.to, low = h - footOf(w);
-  const taken = !z.on ? [] : ['L', 'R'].map(e => { const p = to(place(z.s, patch, e)); return { x: p[0], y: p[1], w: wide(e) / 2 }; });
+  const to = z.v.to, low = h - footOf(w), taken = [];
+  pair(z, patch, w, h, offs, taken);
   return X.moves(z.s, z.c).map(m => {
     const t = z.c.v(m.field), line = Array.from({ length: 25 }, (_, i) => to(m.at(i / 24))), at = to(m.at(t));
     const a = line[0], b = line[24], W = wide(m.name) / 2 + 4;
@@ -129,17 +149,20 @@ function draw(op, patch, w, h, more = {}) {
   const { s, c, v, t } = z, hit = t.at(z.now), size = Math.max(t.size, 26 / v.k);
   const own = more.still ? [] : parts(z, patch, w, h, more.offs), held = more.held, moves = own.some(m => m.id === 'touch');
   const lit = own.map(m => ' mp-has-' + m.id).join('');
-  const tool = `<g class="${moves ? 'mp-tool' : 'mp-tool mp-stays'}" transform="${v.at}">${X.hand[t.kind](hit[0], hit[1], size)}</g>`;
-  const stems = own.map(m => rail(m.line)
-    + `<path class="mp-stem" d="M${f1(m.part[0])} ${f1(m.part[1])}L${f1(m.x)} ${f1(m.y)}"/><circle class="mp-dot" cx="${f1(m.part[0])}" cy="${f1(m.part[1])}" r="4"/>`).join('');
-  const spotOf = e => { const m = place(s, patch, e); return msg('model-pictures-mic-at', { across: X.cm(m[0]), down: X.cm(m[1]) }); };
+  const tool = `<g ${moves ? 'class="mp-tool" data-of="touch"' : 'class="mp-tool mp-stays"'} transform="${v.at}">${X.hand[t.kind](hit[0], hit[1], size)}</g>`;
+  const stems = own.map(m => `<g data-of="${m.id}">` + rail(m.line)
+    + `<path class="mp-stem" d="M${f1(m.part[0])} ${f1(m.part[1])}L${f1(m.x)} ${f1(m.y)}"/><circle class="mp-dot" cx="${f1(m.part[0])}" cy="${f1(m.part[1])}" r="4"/></g>`).join('');
+  // (as it lies in the picture: a piano on its side has its own width going down)
+  const onIt = e => { const m = place(s, patch, e); return v.turn ? [s.d - m[1], m[0]] : m; }, over = v.turn ? [s.d, s.w] : [s.w, s.d];
+  const spotOf = e => { const m = onIt(e); return msg('model-pictures-mic-at', { across: X.cm(m[0]), down: X.cm(m[1]) }); };
   const taken = own.find(m => m.id === held), say = taken ? taken.say : held === 'L' || held === 'R' ? spotOf(held) : t.say(z.now);
-  const ears = more.dry || !z.on ? '' : ['L', 'R'].map(e => {
-    const [x, y] = v.to(place(s, patch, e));
-    if (more.still) return `<circle class="mp-mic" cx="${f1(x)}" cy="${f1(y)}" r="9"/><text class="mp-ltr" x="${f1(x)}" y="${f1(y + 4)}">${e}</text>`;
-    return grip({ id: e, name: e, label: msg(e === 'L' ? 'model-pictures-left-mic' : 'model-pictures-right-mic'), x, y, value: mic(patch, 'mic' + e + 'X'),
-      say: spotOf(e), held: held === e });
-  }).join('');
+  const still = ([x, y], e) => `<circle class="mp-mic" cx="${f1(x)}" cy="${f1(y)}" r="9"/><text class="mp-ltr" x="${f1(x)}" y="${f1(y + 4)}">${e}</text>`;
+  const ears = more.dry || !z.on ? '' : more.still ? ['L', 'R'].map(e => still(v.to(place(s, patch, e)), e)).join('')
+    : pair(z, patch, w, h, more.offs).map(p => {
+      const e = p.id, m = onIt(e), name = msg(e === 'L' ? 'model-pictures-left-mic' : 'model-pictures-right-mic');
+      return down(e, msg('model-pictures-down', { name }), m[1] / over[1] * 100, msg('model-pictures-from-top', { far: X.cm(m[1]) }))
+        + grip({ ...p, name: e, label: msg('model-pictures-across', { name }), value: m[0] / over[0] * 100, say: msg('model-pictures-from-left', { far: X.cm(m[0]) }), held: held === e });
+    }).join('');
   return `<g class="mp-body${lit}" transform="${v.at}">${s.draw(c)}</g>${tool}${stems}`
     + own.map(m => grip({ ...m, held: held === m.id })).join('') + ears + (more.bare ? '' : foot(z, w, h, say));
 }
@@ -169,13 +192,13 @@ function beside(op, patch, w, h, more = {}) {
   const one = q => lobe(mic(patch, 'micPattern'), x, y + q, r)
     + `<path class="mp-shaft" d="M${f1(x)} ${f1(y + q - 5)}h${f1(r * 1.4)}v10H${f1(x)}a5 5 0 0 1 0-10Z"/>`;
   const name = msg('model-pictures-distance'), W = wide(name) / 2 + 3;
-  return body + one(-r * 1.15) + one(r * 1.15) + rail(line) + `<path class="mp-stem" d="M${f1(x)} ${f1(y + r * 2.3)}V${f1(low)}"/>`
+  return body + `<g data-of="far">` + one(-r * 1.15) + one(r * 1.15) + rail(line) + `<path class="mp-stem" d="M${f1(x)} ${f1(y + r * 2.3)}V${f1(low)}"/></g>`
     + grip({ id: 'far', name, x: clamp(x, W, w - W), y: low, turn: 0, value: mic(patch, 'micHeight'), say: X.cm(d), held: more.held === 'far' })
     + `<text class="mp-say" x="${f1(w / 2)}" y="${h - 8}" text-anchor="middle">${esc(msg('model-pictures-off-it', { far: X.cm(d) }))}</text>`;
 }
 
 // ================================================================== on the page
-let host = null, looked = 0, drag = null, tapped = { at: 0 };
+let host = null, looked = 0, drag = null, pressed = null, tapped = { at: -1e9 };
 const said = new WeakMap(), middles = new WeakMap(), stood = new WeakMap() /* (where the capsules of a picture are) */;
 const trackOf = t => { const s = host && host.song(); return s && s.tracks && s.tracks[t]; };
 const patchOf = t => { const tr = trackOf(t); return tr && tr.mode !== 3 && tr.patch; };
@@ -190,7 +213,8 @@ function keyOf(t) {
 const LOOKS = ['pos', 'posY', 'posZ', 'damp', 'snap', 'cons', 'sub', 'breath', 'dens', 'detune'];
 const stamp = (t, op, p) => [op.type, op.wave, keyOf(t), ...LOOKS.map(k => op[k]), ...Object.keys(MIC).map(k => mic(p, k))].join();
 
-/* (each drag is a step of undo of its own, and a run of arrow keys is one) */ let turn = 0;
+/* Steps of undo: one for each drag and each putting back, and one for a run of arrow keys on one part. `turn` parts them */
+let turn = 0, nudged = { id: '', at: 0 };
 /** settings of the track's sound: its microphones', or its model's own */
 function put(t, set, label, quiet) {
   const fields = [], p = patchOf(t);
@@ -240,19 +264,16 @@ function to(svg, t, id, x, y) {
   }
   if (m) put(t, { [m.field]: best }, m.name.toUpperCase(), true);
 }
-/** where a new sound of its kind has a setting */
-function usual(op, field) {
-  const own = (root.S88.OP_TYPE_DEFAULTS || {})[op.type];
-  return own && own[field] != null ? own[field] : Math.round(X.most(field) / 2);
-}
 /** back to where a new sound has it */
 function back(svg, t, id) {
   const q = now(svg, t);
   if (!q) return;
   const s0 = start(q.z.s), m = q.part(id);
+  turn++;
   if (id === 'L' || id === 'R') put(t, { micPair: 1, ['mic' + id + 'X']: s0['mic' + id + 'X'], ['mic' + id + 'Y']: s0['mic' + id + 'Y'] }, MICS);
   else if (id === 'far') put(t, { micPair: 1, micHeight: MIC.micHeight }, MICS);
-  else if (m) put(t, { [m.field]: usual(q.op, m.field) }, m.name.toUpperCase());
+  else if (m) put(t, { [m.field]: root.S88.op({ type: q.op.type })[m.field] }, m.name.toUpperCase());
+  turn++;
   host.render();
 }
 
@@ -268,7 +289,7 @@ function paint(svg, t) {
   if (!side && !held) stood.set(svg, offs);
   const z = scene(op, p, w, h, more);
   if (z) { const q = words(z, p); svg.setAttribute('aria-label', side ? msg('model-picture-side', { microphones: q.mics }) : z.s.name + '. ' + q.how + '. ' + q.mics); }
-  const g = had && svg.querySelector('[data-g="' + had + '"]');
+  const g = had && gripOf(svg, had);
   if (g) g.focus({ preventScroll: true });
 }
 function tick(at) {
@@ -277,27 +298,34 @@ function tick(at) {
   looked = when;
   for (const svg of doc.querySelectorAll('svg[data-mp]')) paint(svg, Number(svg.getAttribute('data-mp')) || 0);
 }
-/** the picture an event is in, and the grip, if it is on one */
+/** The picture an event is in, and what in it can be moved, if it is on that: by its grip, its rail, or the part as drawn */
 function under(ev) {
-  const svg = ev.target && ev.target.closest && ev.target.closest('svg[data-mp]'), g = svg && ev.target.closest('.mp-grab');
-  return svg ? { svg, id: g ? g.getAttribute('data-g') : '', g, t: Number(svg.getAttribute('data-mp')) || 0 } : null;
+  const e = ev.target, svg = e && e.closest && e.closest('svg[data-mp]');
+  if (!svg) return null;
+  const own = e.closest('.mp-grab, [data-of], .mp-has-lid .mp-lid, .mp-has-pickup .mp-pickup');
+  const id = !own ? '' : own.getAttribute('data-g') || own.getAttribute('data-of') || (own.matches('.mp-lid') ? 'lid' : 'pickup');
+  return { svg, id, t: Number(svg.getAttribute('data-mp')) || 0 };
 }
-/** what stays was pressed: what moves shows itself, and says its name */
+const gripOf = (svg, id) => svg.querySelector(`.mp-grab[data-g="${id}"]`);
+/** what stays was tapped: what moves shows itself, and it is said how to tell */
 function tell(svg) {
-  const grips = [...svg.querySelectorAll('.mp-grab')], say = svg.querySelector('.mp-say');
-  if (!grips.length) return;
-  svg.classList.remove('mp-look'); void svg.getBoundingClientRect(); svg.classList.add('mp-look');
-  if (say) say.textContent = msg('model-pictures-this-stays', { parts: grips.map(g => g.querySelector('.mp-name').textContent).join(', ') });
+  const any = !!svg.querySelector('.mp-grab'), say = svg.querySelector('.mp-say');
+  svg.classList.remove('mp-look'); void svg.getBoundingClientRect(); svg.classList.toggle('mp-look', any);
+  if (say) { say.setAttribute('role', 'status'); say.textContent = msg(any ? 'model-pictures-drag-the-blue' : 'model-pictures-nothing-moves'); }
   clearTimeout(tell.wait);
   tell.wait = setTimeout(() => { svg.classList.remove('mp-look'); said.delete(svg); }, 2400);
 }
 const STEP = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 /** an arrow key: the part goes the way the arrow points, as it lies in the picture */
 function nudge(q, d, by) {
+  const when = root.performance.now();
+  if (nudged.id !== q.t + q.id || when - nudged.at > 1000) turn++;
+  nudged = { id: q.t + q.id, at: when };
   const here = now(q.svg, q.t), at = k => mic(here.p, k), pc = v => clamp(v, 0, 100);
   if (q.id === 'far') return put(q.t, { micPair: 1, micHeight: pc(Math.round(at('micHeight')) + (d[0] - d[1]) * by) }, MICS);
-  if (q.id === 'L' || q.id === 'R') {
-    const m = here.z.v.turn ? [d[1], -d[0]] : d, x = 'mic' + q.id + 'X', y = 'mic' + q.id + 'Y';
+  if (q.id[0] === 'L' || q.id[0] === 'R') {
+    if (q.id[1]) d = [0, d[1] - d[0]]; // (the slider that goes down only: every arrow is up or down)
+    const e = q.id[0], m = here.z.v.turn ? [d[1], -d[0]] : d, x = 'mic' + e + 'X', y = 'mic' + e + 'Y';
     return put(q.t, { micPair: 1, [x]: pc(at(x) + m[0] * by), [y]: pc(at(y) + m[1] * by) }, MICS);
   }
   const m = here.part(q.id), a = m.line[0], b = m.line[24], most = X.most(m.field), along = (b[0] - a[0]) * d[0] + (b[1] - a[1]) * d[1];
@@ -307,32 +335,42 @@ function nudge(q, d, by) {
 }
 function bind() {
   const go = ev => { const g = drag.gear; to(drag.svg, drag.t, drag.id, drag.from[0] + (ev.clientX - drag.x) * g, drag.from[1] + (ev.clientY - drag.y) * g); };
+  const slack = ev => (ev.pointerType === 'touch' ? 8 : 2); // (a finger that taps is never quite still)
   doc.addEventListener('pointerdown', ev => {
     const q = under(ev);
-    if (!q || ev.button) return;
-    if (!q.id) { tapped = { at: 0 }; tell(q.svg); return; }
+    if (!q || ev.button || drag) return;
+    const at = q.id && hold(q.svg, q.t, q.id), one = { ...q, pid: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false };
+    // (what stays takes nothing from the page: a finger on it scrolls, and only a tap is answered)
+    if (!at) { pressed = one; return; }
     ev.preventDefault(); ev.stopPropagation();
-    const when = root.performance.now(), twice = tapped.id === q.id && tapped.t === q.t && when - tapped.at < 350;
-    tapped = twice ? { at: 0 } : { at: when, id: q.id, t: q.t };
-    q.g.focus({ preventScroll: true }); turn++;
-    if (twice) { back(q.svg, q.t, q.id); return; }
-    const at = hold(q.svg, q.t, q.id);
-    if (at) drag = { ...q, ...at, offs: stood.get(q.svg) || {}, pid: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false };
+    gripOf(q.svg, q.id)?.focus({ preventScroll: true });
+    drag = { ...one, ...at, offs: stood.get(q.svg) || {} };
+    turn++;
   }, true);
   root.addEventListener('pointermove', ev => {
     if (!drag || ev.pointerId !== drag.pid) return;
-    if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 2) {
-      drag.moved = true; tapped = { at: 0 };
+    if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > slack(ev)) {
+      drag.moved = true;
       try { drag.svg.setPointerCapture(ev.pointerId); } catch { /* it has gone */ }
     }
     if (drag.moved) { ev.preventDefault(); go(ev); }
   });
+  /** two taps are two that ended, near each other and with no drag between */
+  function tap(q, ev) {
+    const when = root.performance.now(), twice = tapped.id === q.id && tapped.t === q.t && when - tapped.at < 400;
+    tapped = twice || ev.type !== 'pointerup' ? { at: -1e9 } : { at: when, id: q.id, t: q.t };
+    if (twice && ev.type === 'pointerup') back(q.svg, q.t, q.id);
+  }
   const end = ev => {
+    if (pressed && ev.pointerId === pressed.pid) {
+      if (ev.type === 'pointerup' && Math.hypot(ev.clientX - pressed.x, ev.clientY - pressed.y) <= 8) tell(pressed.svg);
+      pressed = null;
+    }
     if (!drag || ev.pointerId !== drag.pid) return;
-    if (drag.moved && ev.type === 'pointerup') go(ev);
-    const moved = drag.moved;
-    drag = null; looked = 0;
-    if (moved) host.render();
+    const was = drag;
+    if (was.moved && ev.type === 'pointerup') go(ev);
+    drag = null; looked = 0; turn++;
+    if (was.moved) { tapped = { at: -1e9 }; host.render(); } else tap(was, ev);
   };
   root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
   doc.addEventListener('keydown', ev => {
@@ -341,7 +379,7 @@ function bind() {
     const q = under(ev);
     if (!q || !q.id) return;
     ev.preventDefault(); ev.stopPropagation();
-    if (away) back(q.svg, q.t, q.id); else nudge(q, d, ev.shiftKey ? 1 : 5);
+    if (away) back(q.svg, q.t, q.id[0] === 'L' || q.id[0] === 'R' ? q.id[0] : q.id); else nudge(q, d, ev.shiftKey ? 1 : 5);
     tick(root.performance.now() + 100); host.render();
   }, true);
 }

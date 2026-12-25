@@ -21,7 +21,7 @@ test('every model of the kinds the microphones know is drawn, at any setting and
 });
 test('what moves has a grip and what stays has none', () => {
   for (const type of X.TYPES) M.KINDS[type].models.forEach((name, wave) => {
-    const op = {type, wave, posY: 64}, s = X.of(op), list = X.moves(s, X.look(op, X.middle(s))), ids = art => [...art.matchAll(/data-g="(\w+)"/g)].map(m => m[1]);
+    const op = {type, wave, posY: 64}, s = X.of(op), list = X.moves(s, X.look(op, X.middle(s))), ids = art => [...art.matchAll(/data-g="(\w+)"/g)].map(m => m[1]).filter(id => !/^[LR]y$/.test(id));
     assert.deepEqual(ids(P.draw(op, {}, 600, 300)), list.map(m => m.id), name + ': no microphones until they are up');
     assert.deepEqual(ids(P.draw(op, {micPair: 1}, 600, 300)), [...list.map(m => m.id), 'L', 'R'], name);
     assert.deepEqual(ids(P.draw(op, {micPair: 1}, 600, 300, {still: true})), [], name + ' in a picture that is only looked at');
