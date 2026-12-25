@@ -42,7 +42,7 @@ const MEMBERS = {
   space: 'HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING|CONVOLVER|HALL 16|TANK|SHOEBOX|GRANULAR',
   mod: 'ENSEMBLE|FLANGER|PHASER|TREMOLO|AUTOPAN|ROTARY|TRANCE GATE|CHOPPER|SPONSOR DUCK|LAUGH TRACK',
   dyn: 'COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER|TRANSIENT',
-  filter: 'FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER',
+  filter: 'FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER|MOTH',
   drive: 'DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP|VHS|VINYL|LO-FI',
   pitch: 'HARMONIZER|AUTO-TALENT|FREQ SHIFT|RING MOD',
   out: 'EXT HW',
@@ -54,7 +54,8 @@ for (const [f, names] of Object.entries(MEMBERS)) for (const n of names.split('|
 /** an effect by its name; `own` an SPL effect's icon (its @icon line), whose family is that of the icon it borrows */
 function effect(name, own = '') {
   const n = String(name || 'OFF').toUpperCase();
-  const id = n === 'AQUARIUM' ? 'fx:TANK' : n === 'WEATHER' ? 'fx:CLOUD' : 'fx:' + n;
+  const id = n === 'MOTH' ? 'fx:FILTER' : n === 'AQUARIUM' ? 'fx:TANK'
+    : n === 'WEATHER' ? 'fx:CLOUD' : 'fx:' + n;
   const icon = own || (ICONS && !ICONS[id] ? 'fx:USER' : id);
   const family = FAMILY_OF[n] || FAMILY_OF[icon.replace(/^fx:/, '')] || 'width', known = FAMILIES[family];
   return { name: n, icon: n === 'OFF' || n === 'NO FX' ? 'fx:OFF' : icon, family, colour: known.colour, word: known.word, picture: known.picture };

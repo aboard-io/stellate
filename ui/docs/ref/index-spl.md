@@ -1515,6 +1515,9 @@ This index lists every function, library function, command and block word of SPL
 - [morph.sync](cmd-sound.md#morph-sync), Sound commands
 - [morph.time](cmd-sound.md#morph-time), Sound commands
 - [mostleast](lib-euro-tools.md#mostleast), The euro-tools library
+- [moth.lamp](cmd-insert.md#moth-lamp), Insert commands
+- [moth.set](cmd-insert.md#moth-set), Insert commands
+- [moth.use](cmd-insert.md#moth-use), Insert commands
 - [motif_apply_op](lib-motif-ops.md#motif-apply-op), The motif-ops library
 - [motif_at_midi](lib-motif-scale.md#motif-at-midi), The motif-scale library
 - [motif_ct_above](lib-motif-scale.md#motif-ct-above), The motif-scale library

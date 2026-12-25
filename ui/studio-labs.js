@@ -31,6 +31,9 @@ const APPS = [
   { id: 'bad-translator', cat: 'LABS', col: 'amber',
     get title() { return msg('mishear-title'); },
     get about() { return msg('mishear-about'); } },
+  { id: 'moth', cat: 'LABS', col: 'violet',
+    get title() { return msg('moth-title'); },
+    get about() { return msg('moth-about'); } },
   { id: 'weather', cat: 'LABS', col: 'blue',
     get title() { return msg('weather-title'); },
     get about() { return msg('weather-about'); } },
@@ -249,6 +252,7 @@ function stopAll() {
   root.S88Aquarium?.stop();
   root.S88BadTranslator?.stop();
   root.S88Weather?.stop();
+  root.S88Moth?.stop();
   if (root.S88Goodnight) root.S88Goodnight.stop();
   if (root.S88PostOffice) root.S88PostOffice.stop();
   if (root.S88LifeLab) root.S88LifeLab.stop();
@@ -781,6 +785,7 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'ant-farm') root.S88AntFarm?.stop();
     if (id !== 'aquarium') root.S88Aquarium?.stop();
     if (id !== 'bad-translator') root.S88BadTranslator?.stop();
+    if (id !== 'moth') root.S88Moth?.stop();
     if (id !== 'weather') root.S88Weather?.stop();
     if (id !== 'controls') root.S88ControlsPanel?.stop();
     if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
@@ -804,6 +809,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'ant-farm') root.S88AntFarm.mount(container, host);
   else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
   else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
+  else if (id === 'moth') root.S88Moth.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
   else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);

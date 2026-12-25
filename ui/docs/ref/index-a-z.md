@@ -741,6 +741,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [MORE THAN 50000000 STEPS](../spl-errors.md#more-than-50000000-steps), Error messages
 - [MORE THAN WANTED](../spl-errors.md#more-than-wanted), Error messages
 - [Morph](../song-format.md#morph), The song format
+- [MOTH](ref-inserts.md#moth), Insert effects
 - [Motion commands](cmd-motion.md)
 - [Motion scene](../song-format.md#motion-scene), The song format
 - [Move everything to another key](../spl-cookbook.md#move-everything-to-another-key), Recipes
@@ -1257,6 +1258,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of a part](../timeline.md#the-menu-of-a-part), The page of the song
 - [The menu of a track](../tracks.md#the-menu-of-a-track), Tracks
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
+- [The moth](../studios.md#the-moth), Studios and rooms
 - [The motif-ops library](lib-motif-ops.md)
 - [The motif-pitch library](lib-motif-pitch.md)
 - [The motif-scale library](lib-motif-scale.md)

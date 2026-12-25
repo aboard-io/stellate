@@ -6,6 +6,8 @@
 - One page (`ui/index.html`) with Song and the standalone zooming Map ([SURFACE.md](SURFACE.md), [ZUI-STELLATE.md](ZUI-STELLATE.md)).
 - Make this an instrument: save any rack with eight knobs, MIDI CC, and automation ([RACKS.md](RACKS.md)).
 - The Post Office: a delay run by two postal workers and a snail ([POST-OFFICE.md](POST-OFFICE.md)).
+- Five little worlds join the Post Office. [Weather](WEATHER.md), [Ant Farm](ANT-FARM.md),
+  [The Aquarium](AQUARIUM.md), [Bad Translator](BAD-TRANSLATOR.md) and [The Moth](MOTH.md).
 - Genre Slider: move a song across eight musical layers with live comparison ([GENRE-SLIDER.md](GENRE-SLIDER.md)).
 - Thirty-two tracks, eight sends, four VCA groups, parallel track rendering, and 1.36 s delay compensation.
 - Twenty Mac plug-ins (VST3, AU, app) with packager, remover, rehearsal signing; Mac and iPhone builds compile again ([TARGETS.md](TARGETS.md)).
@@ -18,7 +20,6 @@
 
 - One look for every room: move framed studios, labs, racks, and lessons onto the page's controls ([HIG.md](HIG.md)).
 - Every effect as a Eurorack module in the [Eurorack](EURORACK.md) drawer.
-- New little worlds that are also effects: Weather, then Ant Farm, The Aquarium, Bad Translator and The Moth.
 
 ## Next
 

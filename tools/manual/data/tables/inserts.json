@@ -881,6 +881,20 @@
     "aquarium.tap",
     "inserts:WEATHER"
    ]
+  },
+  "MOTH": {
+   "about": "[The moth](#lab:moth) circles the brightest partial and chews a narrow hole in the sound. The lamp follows the sound unless you hold it. Old holes stay at their original frequencies and mend on their own.",
+   "params": {
+    "flutter": "Sets how far Kit flies round the lamp and how much the level and pitch flutter in that narrow band.",
+    "appetite": "Sets how deep and how often Kit bites. At zero only the flutter remains.",
+    "fray": "Takes out a little more sound just beside each cut, in time with the wings.",
+    "mending": "Sets the time for a hole to close, from about five seconds at 0 to less than half a second at 100."
+   },
+   "see": [
+    "moth.use",
+    "moth.set",
+    "moth.lamp"
+   ]
   }
  },
  "about": "An insert effect is an effect on one track, one drum pad or one group. The whole sound passes through it before the fader and the sends. A track holds up to three inserts in a chain, and each one works on what the one before it gives out.",

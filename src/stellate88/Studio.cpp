@@ -1779,6 +1779,37 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"hat\":"; num(w.hat);
         o += '}';
     }
+    o += "],\"moth\":[";
+    for (int t = 0; t < nt; ++t) {
+        if (t) o += ',';
+        const auto& m = s.moth[t];
+        if (m.slot < 0) { o += "null"; continue; }
+        o += "{\"slot\":"; num(m.slot);
+        o += ",\"light\":"; num(m.light);
+        o += ",\"lamp\":"; num(m.lamp);
+        o += ",\"flight\":"; num(m.flight);
+        o += ",\"wing\":"; num(m.wing);
+        o += ",\"awake\":"; num(m.awake);
+        o += ",\"wild\":"; num(m.wild);
+        o += ",\"chew\":"; num(m.chew);
+        o += ",\"fray\":"; num(m.fray);
+        o += ",\"bites\":"; num(m.bites);
+        o += ",\"starts\":"; num(m.starts);
+        o += ",\"wool\":[";
+        for (int j = 0; j < MothReport::ribs; ++j) {
+            if (j) o += ',';
+            num(m.wool[j]);
+        }
+        o += "],\"holes\":[";
+        bool comma = false;
+        for (const auto& h : m.holes) {
+            if (h.depth < 0.001f) continue;
+            if (comma) o += ',';
+            comma = true;
+            o += '['; num(h.hz); o += ','; num(h.depth); o += ']';
+        }
+        o += "]}";
+    }
     o += "],\"drone\":["; // [t]: the Drone Lab sounding there, or null: lfo [place, its value for each voice], cube [x, y, z] 0..1, hz, node and insert levels
     for (int t = 0; t < nt; ++t) {
         if (t) o += ',';

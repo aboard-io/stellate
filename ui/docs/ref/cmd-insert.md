@@ -43,6 +43,9 @@ Table: Commands on this page
 | [`insert.remove`](#insert-remove) | Takes an insert out. |
 | [`insert.type`](#insert-type) | Changes an insert to another kind in the same place. |
 | [`insert.wander`](#insert-wander) | Moves the first three settings of an insert along a random path, once in each pass of the pattern. |
+| [`moth.lamp`](#moth-lamp) | Leads the first working moth to a frequency. |
+| [`moth.set`](#moth-set) | Adjusts the first working moth. |
+| [`moth.use`](#moth-use) | Adds MOTH or switches it on. |
 | [`post.bell`](#post-bell) | Rings the bell on the counter. |
 | [`post.do`](#post-do) | Makes one of the six mistakes now, whatever MISTAKES is set to. |
 | [`post.move`](#post-move) | Moves what is in one pigeonhole to another, which changes when it is heard and from which side. |
@@ -741,6 +744,88 @@ song.tracks[2].patterns[0].lanes length: was 0, now 3
 ```
 
 See also: [`insert.path`](cmd-insert.md#insert-path), [`insert.lay`](cmd-insert.md#insert-lay).
+
+## moth.lamp
+
+```text
+moth.lamp [t=WHOLE] hz=WHOLE
+```
+
+Leads the first working moth to a frequency. Release the lamp to follow the sound again. This leaves the song unchanged.
+
+Table: Arguments of moth.lamp
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `hz` | whole number | Yes |  |  | A whole number from 63 to 16000 Hz. Send 0 to release. |
+
+Needs: a track with MOTH switched on.
+
+```spl alone
+moth.use t=0
+moth.lamp t=0 hz=2400
+```
+
+The song does not change.
+
+See also: [`moth.use`](cmd-insert.md#moth-use), [`moth.set`](cmd-insert.md#moth-set).
+
+## moth.set
+
+```text
+moth.set [t=WHOLE] key=TEXT value=WHOLE
+```
+
+Adjusts the first working moth. If all are off, adjusts the first one.
+
+Table: Arguments of moth.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `key` | string | Yes |  |  | Choose `flutter`, `appetite`, `fray`, `mending` or `mix`. |
+| `value` | whole number | Yes |  |  | A whole number from 0 to 100. |
+
+Needs: a MOTH on the track. Changes: the insert.
+
+```spl alone
+moth.use t=0
+moth.set t=0 key="appetite" value=72
+```
+
+```result
+song.tracks[0].inserts[0].p[1]: was 62, now 72
+```
+
+See also: [`moth.use`](cmd-insert.md#moth-use), [`insert.param`](cmd-insert.md#insert-param).
+
+## moth.use
+
+```text
+moth.use [t=WHOLE] [preset=TEXT]
+```
+
+Adds MOTH or switches it on. A preset replaces its settings.
+
+Table: Arguments of moth.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `preset` | string | No |  |  | Choose `brushed`, `best`, `night` or `lace`. Omit it to keep the settings or start with Best jumper. |
+
+Needs: a free place or a MOTH on the track. Changes: the inserts on the track.
+
+```spl alone
+moth.use t=0 preset="lace"
+```
+
+```result
+song.tracks[0].inserts length: was 0, now 1
+```
+
+See also: [`moth.set`](cmd-insert.md#moth-set), [`moth.lamp`](cmd-insert.md#moth-lamp), [`MOTH`](ref-inserts.md#moth).
 
 ## post.bell
 
