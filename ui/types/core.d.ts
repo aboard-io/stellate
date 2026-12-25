@@ -1045,7 +1045,7 @@ interface FaceControl {
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'choice' | 'powers' | 'switch'; low: number; high: number;
 }
 /** an effect's picture (docs/PICTURES.md): the five kinds, and what a handle does on one */
-type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field';
+type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness';
 type PictureRole = 'across' | 'up' | 'shade' | 'width';
 /** a handle line: the knob (its name and its place in the knob list) and its role */
 interface PictureHandle { knob: string; k: number; role: PictureRole }
@@ -1061,7 +1061,14 @@ interface PictureData {
   /** cycle: each side's gain over the period (number[]); field: each side's level (a number) */ left: any; right: any;
   /** field: the left and right levels (as numbers), the pan (-1 to 1) and the width (0 the sides alike, 0.5 unrelated, 1 opposite) */ pan: number; width: number;
 }
-interface EffectFace { /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[]; picture?: { kind: PictureKind; handles: PictureHandle[] }; beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
+/** an effect's settings and all a face says of them, from its SPL (S88Effect.sheet): the one list */
+interface EffectParam extends FaceControl { id: string; k: number; def: number; out: boolean; group: string }
+interface EffectSheet {
+  name: string; about: string; family: string; main: number; out: number[]; groups: { label: string; knobs: number[] }[]; params: EffectParam[];
+  picture: { kind: PictureKind; handles: PictureHandle[] } | null; beside: { kind: PictureKind; handles: PictureHandle[] } | null;
+  live: string[]; listen: number | null; input: { label: string; optional: boolean } | null; presets: { name: string; values: Record<number, number> }[];
+}
+interface EffectFace { family?: string; main?: number; listen?: number; live?: string[]; input?: { label: string; optional: boolean }; groups?: { label: string; knobs: number[] }[]; presets?: { name: string; values: Record<number, number> }[]; beside?: { kind: PictureKind; handles: PictureHandle[] }; /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[]; picture?: { kind: PictureKind; handles: PictureHandle[] }; beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
 /** an effect's signal path (ui/os/core/spl-path.js) */
 interface PathBox { id: number; line: number; name: string; op: string; kind: string; knobs: string[]; keeps: boolean; group: number }
 interface PathWire { from: number; to: number; back: boolean }
@@ -1072,7 +1079,7 @@ interface PathSpot { x: number; y: number; w: number; h: number }
 interface PathLayout { h: number; wires: { from: number; to: number; back: boolean; points: [number, number][] }[]; boxes: (PathBox & PathSpot)[]; groups: (PathGroup & PathSpot)[] }
 interface S88PathApi { graph(read: S88EffectRead): PathGraph; layout(g: PathGraph, width: number, most?: number): PathLayout }
 interface S88EffectRead { tree: { body: any[]; defs: Record<string, any>; at: number[]; fast: Record<number, number> }; owns: boolean; parts: any[]; registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
-interface S88EffectApi { /** the effect compiler's clean-up of its code: constants, copies, what a sample need not work out again, what nothing reads */ ssaOptimize(pre: (string|number)[][], preLines: number[], body: (string|number)[][], bodyLines: number[], post: (string|number)[][], olds: Set<number>, moved: {r:number,value:any}[]): { before: number, after: number, folded: number, propagated: number, lifted: number, eliminated: number }; /** what finds a library an effect USEs */ setLibResolver(fn: ((name: string) => string | null) | null): void; signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean, opts?: { lib?: (name: string) => string | null }): S88EffectRead;
+interface S88EffectApi { /** the effect compiler's clean-up of its code: constants, copies, what a sample need not work out again, what nothing reads */ ssaOptimize(pre: (string|number)[][], preLines: number[], body: (string|number)[][], bodyLines: number[], post: (string|number)[][], olds: Set<number>, moved: {r:number,value:any}[]): { before: number, after: number, folded: number, propagated: number, lifted: number, eliminated: number }; /** what finds a library an effect USEs */ setLibResolver(fn: ((name: string) => string | null) | null): void; signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; sheet(prog: { spl?: string } | null | undefined): EffectSheet | null; DRAWN: PictureKind[]; FAMILIES: string[]; LIVE: string[]; from(src: string, alone?:boolean, opts?: { lib?: (name: string) => string | null }): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string;
   /** the effect's own program run offline on its picture's test signal (docs/PICTURES.md); cached by the knobs */
   probe(r: S88EffectRead | MicroProg, knobs: ArrayLike<number> | null | undefined, kind: PictureKind, o?: { bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean }): PictureData;

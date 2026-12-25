@@ -1,0 +1,162 @@
+# @title Pump
+# @icon fx:PUMP
+# @about Drag the dip down, then make it longer. Turn on Only the lows to keep the top of the sound still.
+effect PUMP
+  about "Dip the sound on every beat, or when another track hits."
+  knob DEPTH = 70
+  knob LENGTH = 74
+  knob EVERY = 40
+  knob ON = 0
+  knob LOWS = 0
+  knob BEND = 50
+  knob HOLD = 0
+  knob AHEAD = 10
+  knob PATTERN = 0
+  knob BELOW = 48
+  knob HEAR = 50
+  knob KEYTOP = 100
+  knob SOLO = 0
+  faceplate "Pump"
+  family dynamics
+  input B optional "Hears"
+  signal buzz
+  control DEPTH "Depth" linear 0 100 "%" "How far the sound dips. At 100% it goes silent."
+  control LENGTH "Length" linear 5 100 "%" "How much of the note the dip lasts, from its lowest point until the sound is back."
+  control EVERY "Every" choice 0 10 "" "The note that one dip belongs to. When it dips on hits, this sets how long 100% is."
+  mark EVERY 0 "2 bars"
+  mark EVERY 10 "1 bar"
+  mark EVERY 20 "1/2"
+  mark EVERY 30 "1/4 dot"
+  mark EVERY 40 "1/4"
+  mark EVERY 50 "1/8 dot"
+  mark EVERY 60 "1/4 trip"
+  mark EVERY 70 "1/8"
+  mark EVERY 80 "1/8 trip"
+  mark EVERY 90 "1/16"
+  mark EVERY 100 "1/32"
+  control ON "Dips on" choice 0 1 "" "Follow the beat, or wait for what it hears to hit."
+  mark ON 0 "The beat"
+  mark ON 100 "Hits"
+  switch LOWS "Only the lows" "Move just the bass and leave the rest where it is."
+  control BEND "Bend" linear -100 100 "%" "Below 0 the sound comes back early and settles. Above 0 it stays down, then rushes back."
+  control HOLD "Hold" linear 0 90 "%" "How much of the length it stays all the way down."
+  control AHEAD "Ahead" linear 1 50 "ms" "How long before the beat or the hit the dip begins. It reaches the bottom exactly on it."
+  control PATTERN "Pattern" choice 0 2 "" "Which of the notes get a dip."
+  mark PATTERN 0 "All"
+  mark PATTERN 50 "Off beat"
+  mark PATTERN 100 "Gallop"
+  control BELOW "Lows below" exp 40 600 "Hz" "Where the lows end, when only the lows dip."
+  control HEAR "Hears above" linear -60 0 "dB" "How loud a hit has to be. Engineers call this the threshold."
+  control KEYTOP "Hears below" exp 60 20000 "Hz" "Turn this down to hear only the kick in a whole drum track."
+  switch SOLO "Listen" "Play only what the dip takes away."
+  main DEPTH
+  group "Shape" BEND HOLD AHEAD
+  group "Rhythm" PATTERN
+  group "What it hears" HEAR KEYTOP
+  group "The lows" BELOW
+  picture dip
+  handle DEPTH up
+  handle LENGTH across
+  handle BEND shade
+  live gain hits
+  listen SOLO
+  preset "Four on the floor" { DEPTH: 70, LENGTH: "75%", EVERY: "1/4", ON: "The beat", LOWS: 0, BEND: 50, HOLD: 0, AHEAD: "6ms", PATTERN: "All" }
+  preset "Make room for the kick" { DEPTH: 60, LENGTH: "60%", EVERY: "1/8", ON: "Hits", LOWS: 0, BEND: 40, HOLD: 10, AHEAD: "4ms", PATTERN: "All", KEYTOP: 13 }
+  preset "Only the bass moves" { DEPTH: 85, LENGTH: "65%", EVERY: "1/4", ON: "The beat", LOWS: 100, BEND: 50, HOLD: 5, AHEAD: "8ms", PATTERN: "All", BELOW: 48 }
+  preset "Slow breath" { DEPTH: 55, LENGTH: "100%", EVERY: "1 bar", ON: "The beat", LOWS: 0, BEND: 62, HOLD: 0, AHEAD: "50ms", PATTERN: "All" }
+  preset "Gallop" { DEPTH: 75, LENGTH: "85%", EVERY: "1/16", ON: "The beat", LOWS: 0, BEND: 50, HOLD: 0, AHEAD: "3ms", PATTERN: "Gallop" }
+  preset "Push the off beat" { DEPTH: 80, LENGTH: "90%", EVERY: "1/8", ON: "The beat", LOWS: 0, BEND: 60, HOLD: 20, AHEAD: "5ms", PATTERN: "Off beat" }
+  preset "Clear the hit" { DEPTH: 45, LENGTH: "25%", EVERY: "1/4", ON: "The beat", LOWS: 0, BEND: 40, HOLD: 20, AHEAD: "2ms", PATTERN: "All" }
+  lookahead AHEAD
+  state from = 0
+  state cut = 0
+  state was = 0
+  state run = 1
+  state fast = 0
+  state slow = 0
+  state rest = 1
+
+  # The sound waits for AHEAD, so a dip that starts now is at the bottom when the beat is heard.
+  let beats = [8, 4, 2, 1.5, 1, 0.75, 0.6666666667, 0.5, 0.3333333333, 0.25, 0.125][scaled(EVERY)]
+  let note = beats * 60 * sr / bpm
+  let ahead = floor(scaled(AHEAD) * 0.001 * sr + 0.5) / note
+  let fall = min(ahead, 0.5)
+  let wait = ahead - fall
+  let back = LENGTH * 0.95 + 0.05
+  let length = back * (1 - fall)
+  let hold = scaled(HOLD) * 0.01
+  let bend = pow(2, scaled(BEND) * 0.04)
+  let pattern = scaled(PATTERN)
+  let hits = scaled(ON)
+
+  # A hit is a jump well above what came just before it.
+  let heard = lowpass(inputB, scaled(KEYTOP), 0.707)
+  fast = max(abs(heard), fast * exp(-50 / sr))
+  rest = min(1, rest + 25 / sr)
+  run = min(1, run + 1 / note)
+  if fast > fromDb(scaled(HEAR)) and fast > slow * 2 and rest >= 1
+    slow = fast
+    rest = 0
+    run = 0
+  end
+  if fast > slow
+    slow = slow + (fast - slow) * (100 / sr)
+  else
+    slow = slow + (fast - slow) * (16 / sr)
+  end
+
+  # Where the song is inside the note, counted from the song's place, never by itself.
+  let place = songPhase(beats * 4)
+  let turn = place * 4 - wait
+  if turn < 0
+    turn = turn + 4
+  end
+  let step = floor(turn)
+  let at = turn - step
+  let dips = 1
+  if pattern == 1 and step % 2 < 1
+    dips = 0
+  end
+  if pattern == 2 and step == 1
+    dips = 0
+  end
+  if place < 0
+    dips = 0
+  end
+  if hits > 0
+    at = run - wait
+    dips = 1
+    if run >= 1
+      dips = 0
+    end
+  end
+  if at < was
+    from = cut
+  end
+  was = at
+
+  # Down to the bottom, a hold, and back along a curve.
+  let down = clamp(at / fall, 0, 1)
+  let part = clamp(((at - fall) / length - hold) / (1 - hold), 0, 1)
+  let shape = 1 - part / (part + (1 - part) * bend)
+  if at < fall
+    shape = from + (1 - from) * down * down * (3 - 2 * down)
+  end
+  # A jump in the song may not click: the level never moves faster than the shortest dip.
+  let most = 1600 / sr
+  cut = cut + clamp(shape * dips - cut, -most, most)
+
+  let depth = lag(DEPTH, 0.01)
+  let lows = lag(LOWS, 0.005)
+  let low = LOWS > 0
+  let hz = scaled(BELOW)
+  let halfL = highpassWhen(low, float32(delayedLeft), hz, 0.541)
+  let halfR = highpassWhen(low, float32(delayedRight), hz, 0.541)
+  let topL = highpassWhen(low, halfL, hz, 1.307)
+  let topR = highpassWhen(low, halfR, hz, 1.307)
+  let takenL = (delayedLeft - topL * lows) * cut * depth
+  let takenR = (delayedRight - topR * lows) * cut * depth
+  let solo = lag(SOLO, 0.005)
+  left = delayedLeft - takenL + (2 * takenL - delayedLeft) * solo
+  right = delayedRight - takenR + (2 * takenR - delayedRight) * solo
+end
