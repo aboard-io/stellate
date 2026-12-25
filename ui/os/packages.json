@@ -52,7 +52,9 @@
     "S88Rhythm",
     "S88Abc",
     "S88Automata",
-    "S88World"
+    "S88World",
+    "S88Changes",
+    "S88ChordHelp"
    ],
    "uses": [
     "engine"
@@ -67,7 +69,9 @@
     "rhythm.js",
     "abc.js",
     "automata.js",
-    "world.js"
+    "world.js",
+    "changes.js",
+    "chord-help.js"
    ]
   },
   {
@@ -442,6 +446,7 @@
     "jam.js",
     "room-surfaces.js",
     "rhythm-room.js",
+    "chords-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",

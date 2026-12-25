@@ -918,6 +918,42 @@ lesson-room-the-samples-are-still-loading = The samples are still loading
 lesson-room-watch-and-listen = Watch and listen.
 lesson-room-watch-and-listen-while-this-step = Watch and listen while this step is done once
 
+## Lesson chords
+
+lesson-chords-add-note = Add a note on top
+lesson-chords-choose = Chords to put in place { $n }
+lesson-chords-chosen = Place { $n } is chosen. Press another to choose it.
+lesson-chords-down = Slide down
+lesson-chords-finger = Fingers, eighth { $n } of 16
+lesson-chords-fingers = Where the fingers play
+lesson-chords-homes = The home note
+lesson-chords-keys = Piano keys: { $notes }
+lesson-chords-lower = Lower
+lesson-chords-lower-note = Lower { $note } by one key
+lesson-chords-not-here = Not on this chord. Wait for its place.
+lesson-chords-not-that = Not that one. Hear them again.
+lesson-chords-not-there = Not there. Listen once more.
+lesson-chords-off = The small number is how far it lies from the piano's key, in hundredths.
+lesson-chords-partial = Partial { $n }, { $note }, { $off } hundredths off
+lesson-chords-partials = Partials of the low note
+lesson-chords-place = Place { $n }: { $chord }, { $name }
+lesson-chords-place-empty = Place { $n }: empty
+lesson-chords-place-hidden = Place { $n }
+lesson-chords-places = The chords
+lesson-chords-raise = Raise
+lesson-chords-raise-note = Raise { $note } by one key
+lesson-chords-row = Notes to play
+lesson-chords-slide = Slide the chord in place { $n }
+lesson-chords-take-note = Take it off
+lesson-chords-tap = Tap
+lesson-chords-there = That lands.
+lesson-chords-this-one = This one
+lesson-chords-thumb = The thumb plays where there is a dark line: 1, 5, 9 and 13.
+lesson-chords-up = Slide up
+lesson-chords-voices = The notes of the chord
+lesson-chords-ways = Ways to hear it
+lesson-chords-yes = Yes, that is it.
+
 ## Lesson views
 
 lesson-beat-add = Add to my song

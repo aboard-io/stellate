@@ -144,6 +144,46 @@ browse-will-not-play = { $name } will not play
 browse-write-a-song = Write a song
 browse-writing-a-song = Writing a song…
 
+## Chord help
+
+# What a chord does where it stands (os/music/chord-help.js). Each names the practice it speaks of.
+chord-help-amen = IV, going home. Many hymns end so, on the word amen.
+chord-help-away = IV: a step away from home, broad and calm. It often goes on to V.
+chord-help-back-door = Jazz players call this the back door: home, reached from a step below.
+chord-help-blues-five = V, in a blues: the start of the last line. It often steps down to IV on its way home.
+chord-help-blues-four = IV, in a blues: where the second line begins. Its flat seventh is part of the sound.
+chord-help-blues-home = Home, in a blues. Its flat seventh is at rest here.
+chord-help-borrowed = Borrowed from the minor key of the same home. Rock and film music like its lift.
+chord-help-borrowed-four = IV with a low third, borrowed from the minor key. One voice falls by single keys to home.
+chord-help-bright-four = IV with a high third, in minor: the bright sound of the dorian scale. Funk and folk both use it.
+chord-help-bright-two = II with a high third. Bossa nova lets one note of it fall, and it becomes ii.
+chord-help-five-of-three = The middle of a two, five, one. It leans on home, and jazz players colour it freely.
+chord-help-five-soft = V with a low third. In a minor key it is softer, and it hardly pulls.
+chord-help-flat-two = It stands in for V: the same restless pair of notes, and a bass that slides down one key to home.
+chord-help-for-five = It has the notes of V7 without its root, and it leans on home in the same way.
+chord-help-four-minor = IV, in a minor key: away from home, and still dark.
+chord-help-home-major = Home. In a major key everything else is heard as near to it or far from it.
+chord-help-home-minor = Home, in a minor key.
+chord-help-home-softly = Home, by way of IV: a soft landing, with no pull before it.
+chord-help-leading = V with a high third: that note lies one key under home, and pulls up to it.
+chord-help-leans = It leans on the chord a fifth below, as V leans on home.
+chord-help-not-home = V, with home expected next. It goes somewhere else, and that is the surprise.
+chord-help-outside = From outside the key. Listen for the note that does not belong, and where it wants to go.
+chord-help-prepares = ii. In a major key it often gets V ready.
+chord-help-pulls = V. In a major key it leaves home open and pulls you back there.
+chord-help-relative = The major chord of the same notes: the sun comes out, and home has not moved.
+chord-help-sidestep = vi in the place of home. It shares two notes with it, and the music goes on.
+chord-help-six = vi: the minor chord that shares two notes with home.
+chord-help-six-minor = A broad major chord in a minor key. It often climbs to home by way of the chord above it.
+chord-help-slides = The same shape as its neighbour, slid whole. It is a colour here and has nothing to resolve.
+chord-help-slides-hand = The same hand shape, slid along the neck. Rock bands build whole songs of it.
+chord-help-stays = One chord all the way. The bass, the beat and the tune do the moving.
+chord-help-three = iii: between home and V, with two notes of each. It often goes on to vi.
+chord-help-to-four = Home with a flat seventh. In jazz and gospel it leans on to IV.
+chord-help-two = The start of a two, five, one. In jazz it opens the way home.
+chord-help-two-minor = The start of a two, five, one in a minor key. Its low fifth makes it uneasy.
+chord-help-whole-step = A step below home, in minor. It comes home with no sharp pull, as in much folk and rock.
+
 ## Clip
 
 clip-control-fade-in = Fade in
