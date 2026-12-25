@@ -27,19 +27,19 @@ It goes on a track, a send or a rack like any other insert, and a rack module co
 | AMOUNT (Strength on its face) | how far: all the way, or part of it |
 | EASE | leaves long notes more of their own movement. The middle of the note is still brought to pitch |
 | FORMANT | moves the size of the throat, apart from the pitch, 12 semitones either way. 0 keeps the singer the singer |
-| LIVE | for singing through it. OFF is for a recording. HIGH, MIDDLE and LOW VOICE say how low the voice goes |
+| SINGING NOW | for singing through it. OFF is for a recording. HIGH, MIDDLE and LOW VOICE say how low the voice goes |
 | MIX | dry against fixed, lined up in time |
 
 Its words, presets and picture are in `ui/spl/effects/pitch/pitch-fix.spl`, and its face is the shared one. The engine reports the note it heard and the note it gave (`src/stellate88/Taps.h`, the fifth kind), and the face says Live only where the engine does.
 
-| LIVE | Lowest note | Late by |
+| SINGING NOW | Lowest note | Late by |
 | --- | --- | --- |
 | OFF | 50 Hz | 55 ms |
 | HIGH VOICE | 160 Hz | 6.4 ms |
 | MIDDLE VOICE | 100 Hz | 10.1 ms |
 | LOW VOICE | 70 Hz | 14.4 ms |
 
-A live voice is late by one period of its lowest note and no more. OFF uses the longer wait to look ahead: a jump or a gap of up to 15 ms is taken for a flaw in the voice and passed over. Changing LIVE is silent for 10 ms.
+A live voice is late by one period of its lowest note and no more. OFF uses the longer wait to look ahead: a jump or a gap of up to 15 ms is taken for a flaw in the voice and passed over. Changing SINGING NOW is silent for 10 ms.
 
 It reports its delay to the mixer, so the track stays in time. What is unpitched passes as it came. In tune already and with nothing to move, it does not colour the sound. No allocation, lock or file on the audio thread. It must not click when a note, a setting or voicing changes.
 

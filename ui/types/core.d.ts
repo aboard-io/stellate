@@ -1071,7 +1071,7 @@ interface PictureData {
   /** field: the left and right levels (as numbers), the pan (-1 to 1) and the width (0 the sides alike, 0.5 unrelated, 1 opposite) */ pan: number; width: number;
 }
 /** an effect's settings and all a face says of them, from its SPL (S88Effect.sheet): the one list */
-interface EffectParam extends FaceControl { id: string; k: number; def: number; out: boolean; group: string }
+interface EffectParam extends FaceControl { movable: boolean; id: string; k: number; def: number; out: boolean; group: string }
 interface EffectSheet {
   name: string; about: string; family: string; main: number; out: number[]; groups: { label: string; knobs: number[] }[]; params: EffectParam[];
   picture: { kind: PictureKind; handles: PictureHandle[] } | null; beside: { kind: PictureKind; handles: PictureHandle[] } | null;

@@ -28,7 +28,7 @@ function sheetOf(x, s) {
   const plain = (q, k, more) => ({ id: String(q.id).toUpperCase(), k, label: q.label, tip: q.help || '', def: q.def ?? 50, min: q.min ?? 0, max: q.max ?? 100, list: q.list, unit: '', scale: 'plain', ...more });
   if (own) {
     const params = own.params.map((q, k) => { const d = defs[k]; return d && (d.list || (d.min ?? 0) !== 0 || (d.max ?? 100) !== 100)
-      ? plain(d, k, { label: q.label, tip: q.tip, out: q.out, group: q.group }) : { min: 0, max: 100, ...q, def: d?.def ?? q.def }; });
+      ? plain(d, k, { label: q.label, tip: q.tip, movable: false, out: q.out, group: q.group }) : { min: 0, max: 100, ...q, def: d?.def ?? q.def }; });
     return { ...own, params, declared: !!own.family };
   }
   const params = defs.map((q, k) => plain(q, k, { out: k < 6, group: '' })), out = params.filter(q => q.out && used(q)).map(q => q.k), rest = params.filter(q => !q.out && used(q)).map(q => q.k);
@@ -102,6 +102,7 @@ function control(ctx, k, big) {
     const mv = ctx.moves, list = q.pick ? [] : mv.routes(k), items = [h('p', { class: 'ff-tip' }, q.tip || name)];
     if (!pick) items.push({ label: msg('fxface-type-a-number'), note: valueOf(q, read(), nice), go: type });
     if (Math.round(read()) !== Math.round(q.def)) items.push({ label: msg('fxface-back-to-start'), note: valueOf(q, q.def, nice), go: () => { ctx.put(k, q.def, once()); host.paint(); } });
+    if (ctx.drafts || q.movable === false) return P().menu(under, items, { label: name });
     items.push('-', { head: msg('fxface-move-this') });
     if (mv.why) items.push(h('p', { class: 'ff-tip' }, msg(mv.why)));
     else if (k !== 'mix' && !mv.dest(k)) items.push(h('p', { class: 'ff-tip' }, msg('fxface-cannot-move')));
@@ -112,28 +113,69 @@ function control(ctx, k, big) {
   function mover(under, i) {
     const mv = ctx.moves, r = (mv.routes(k).find(([, n]) => n === i) || [])[0]; if (!r) return;
     const out = h('output', null, r.amt + '%'), s = P().slider({ id: 'move.' + id, label: msg('fxface-reach'), value: r.amt, min: -100, max: 100, def: 25, color: '#1c1e21', format: v => Math.round(v) + '%', set: (v, m) => { out.textContent = Math.round(v) + '%'; mv.amount(i, Math.round(v), m); ctx.refresh(); }, done: host.paint });
-    P().menu(under, [h('div', { class: 'ff-mover' }, h('b', null, msg('fxface-moves', { source: sourceName(r.src), name })), h('label', null, h('span', null, msg('fxface-reach')), out), s), '-', host.sound && { label: msg('fxface-go-to', { source: sourceName(r.src) }), go: () => { close(); host.sound(r.src); } }, { label: msg('fxface-take-it-off'), bad: true, go: () => { mv.off(i); host.paint(); ctx.refresh(); } }], { label: msg('fxface-move-this') });
+    P().menu(under, [h('div', { class: 'ff-mover' }, h('b', null, msg('fxface-moves', { source: sourceName(r.src), name })), h('label', null, h('span', null, msg('fxface-reach')), out), s), '-', host.sound && { label: msg('fxface-go-to', { source: sourceName(r.src) }), go: () => {
+      const wave = SOURCES.find(q => q[0] === r.src)?.[2], moves = root.S88Surface?.page.g.moves;
+      if (wave != null && moves?.hands && host.song().tracks[host.at.t]?.patch?.lfo?.[wave])
+        return P().menu(under, [{ head: sourceName(r.src) }, h('div', { class: 'mvpop' }, moves.hands(host.at.t, wave))], { label: sourceName(r.src) });
+      close(); host.sound(r.src);
+    } }, { label: msg('fxface-take-it-off'), bad: true, go: () => { mv.off(i); host.paint(); ctx.refresh(); } }], { label: msg('fxface-move-this') });
   }
   let drawn = '';
   function show() {
     const v = read(), reach = pick ? null : ctx.moves.reach(k, v), list = ctx.moves.routes(k), key = JSON.stringify([list.map(([r, i]) => [r.src, r.amt, i]), reach]);
     sees(v); if (key === drawn) return; drawn = key;
-    by.replaceChildren(...list.map(([r, i]) => h('button', { type: 'button', 'data-k': id + '.by.' + i, 'aria-label': msg('fxface-moves', { source: sourceName(r.src), name }), onclick: e => mover(e.currentTarget, i) }, sourceName(r.src))));
+    by.replaceChildren(...list.map(([r, i]) => h('button', { type: 'button', 'data-k': id + '.by.' + i, 'aria-label': msg('fxface-moves', { source: sourceName(r.src), name }), onclick: e => { if (!ctx.drafts) mover(e.currentTarget, i); } }, sourceName(r.src))));
     const svg = !pick && ctl.querySelector('svg'); if (!svg) return; svg.querySelector('.ff-reach')?.remove();
     if (reach) { const pt = f => { const a = Math.PI * (0.75 + f * 1.5); return (50 + Math.cos(a) * 52).toFixed(2) + ' ' + (50 + Math.sin(a) * 52).toFixed(2); }, a = reach[0] / 100, b = Math.max(a + 0.005, reach[1] / 100), arc = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
       arc.setAttribute('class', 'ff-reach'); arc.setAttribute('d', `M${pt(a)}A52 52 0 ${b - a > 2 / 3 ? 1 : 0} 1 ${pt(b)}`); svg.append(arc); }
   }
+  el.position = row => {
+    if (pick) return;
+    const svg = ctl.querySelector('svg');
+    if (!svg) return;
+    let dot = svg.querySelector('.ff-position');
+    const v = row?.[k === 'mix' ? 2 : k + 3];
+    if (!Number.isFinite(v) || !svg.querySelector('.ff-reach')) { dot?.remove(); return; }
+    if (!dot) {
+      dot = doc.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      dot.setAttribute('class', 'ff-position'); dot.setAttribute('r', '5');
+      svg.append(dot);
+    }
+    const a = Math.PI * (0.75 + clamp(v / 100, 0, 1) * 1.5);
+    dot.setAttribute('cx', String(50 + Math.cos(a) * 52));
+    dot.setAttribute('cy', String(50 + Math.sin(a) * 52));
+  };
   el.show = show; show(); return el;
 }
 const MIX = () => ({ id: 'MIX', k: 'mix', label: msg('fxface-amount'), tip: msg('fxface-amount-tip'), min: 0, max: 100, low: 0, high: 100, unit: '%', scale: 'linear', def: 100 });
 const nameOf = (q, nice) => (/[a-z]/.test(q.label) ? q.label : nice(q.label));
 
 // ================================================================== what the head, the picture and the strip share
+const overBudget = host => host.at.slot != null && host.at.t != null && host.get()?.on !== 0 &&
+  M().dspLoad?.(host.song()).fits[host.at.t]?.[host.at.slot] === false;
 function context(host) {
   let sheet = sheetOf(host.get(), host.song());
-  const ctx = { host, get sheet() { return sheet; }, x: () => host.get(), get moves() { return movers(host); }, refresh() {},
-    put(k, v, merge) { host.run(k === 'mix' ? 'insert.mix' : 'insert.param', k === 'mix' ? { value: Math.round(v) } : { k, value: host.fine ? Math.round(v * 10) / 10 : Math.round(v) }, merge, sheet.name.toUpperCase()); ctx.refresh(k, v); },
-    many(p, merge) { p.forEach((v, k) => { if (k !== sheet.listen && Math.round(v) !== Math.round(ctx.x().p[k] ?? sheet.params[k].def)) host.run('insert.param', { k, value: Math.round(v) }, merge, sheet.name.toUpperCase()); }); },
+  const ctx = { host, sheet, drafts: null,
+    x: () => ctx.drafts ? { ...host.get(), ...ctx.drafts[ctx.drafts.on] } : host.get(),
+    get moves() { return movers(host); }, refresh() {},
+    change(cmd, args, merge) {
+      const c = ctx.drafts;
+      if (!c) return host.run(cmd, args, merge, sheet.name.toUpperCase());
+      const x = c[c.on];
+      if (cmd === 'insert.key') {
+        const { key, keyPad } = A().keyChoices(host.song(), host.at)[args.value];
+        Object.assign(x, { key, keyPad });
+      } else if (cmd === 'insert.bypass') x.on = x.on === 0 ? 1 : 0;
+      else if (cmd === 'insert.mix') x.mix = args.value;
+      else x.p[args.k] = args.value;
+      c.audio.changed();
+    },
+    put(k, v, merge) {
+      const value = host.fine ? Math.round(v * 10) / 10 : Math.round(v);
+      ctx.change(k === 'mix' ? 'insert.mix' : 'insert.param', { ...(k !== 'mix' && { k }), value }, merge);
+      ctx.refresh();
+    },
+    many(p, merge) { p.forEach((v, k) => { if (k !== sheet.listen && v !== (ctx.x().p[k] ?? sheet.params[k].def)) ctx.change('insert.param', { k, value: v }, merge); }); },
     full: () => sheet.params.map(q => ctx.x().p[q.k] ?? q.def) };
   return ctx;
 }
@@ -141,41 +183,222 @@ function context(host) {
 function picture(ctx, small, say) {
   const { host, sheet } = ctx, x = ctx.x;
   if (!sheet.picture || !X().SHAPES[sheet.picture.kind]) return host.picture ? host.picture() : null;
-  return X().view({ id: host.id, sheet, small, place: host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
+  return X().view({ id: host.id, sheet, small, measuring: () => !ctx.drafts && !!host.get() && x().on !== 0 && !overBudget(host), trigger: () => [x().key, x().keyPad], needsKey: () => {
+      const on = sheet.params.find(q => q.id === 'ON');
+      return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
+    }, place: host.at.g != null ? { group: host.at.g, slot: host.at.slot } : host.at.pad != null ? null : { t: host.at.t, slot: host.at.slot },
     p: ctx.full, bpm: () => Number(host.song().bpm) || 120, mix: () => x().mix ?? 100, duck: () => (x().key ?? -1) >= 0, ghost: k => ctx.moves.reach(k, x().p[k] ?? sheet.params[k].def),
     unit: more => { const p = ctx.full(); if (sheet.listen != null) p[sheet.listen] = 0; return { type: x().type, p, mode: x().mode | 0, mix: x().mix ?? 100, bpm: Number(host.song().bpm) || 120, key: host.song().key || 0, scale: host.song().scale || 'MAJOR', ...(x().type === 'USER' && { micro: host.song().micro[x().prog] }), ...more }; },
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
     key: () => { const s = host.song(), tones = M().SCALES[s.scale] || M().SCALES.MAJOR; return { root: s.key || 0, tones: tones.reduce((a, k) => a | 1 << (k % 12), 0) }; },
     put: ctx.put, done: host.paint, value: (k, v) => valueOf(sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
 }
-const onLamp = (ctx, small) => { const { h } = P(), b = h('button', { type: 'button', class: 'ff-on' + (small ? ' small' : ''), 'data-k': ctx.host.id + '.on', 'aria-label': msg('fxface-switch', { name: ctx.sheet.name }), onclick: () => { ctx.host.run('insert.bypass', {}, once()); ctx.host.paint(); ctx.refresh(); } }, h('i'), h('span')); b.show = () => { const on = ctx.x().on !== 0; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? msg('fxface-on') : msg('fxface-off'); }; b.show(); return b; };
+const onLamp = (ctx, small) => { const { h } = P(), b = h('button', { type: 'button', class: 'ff-on' + (small ? ' small' : ''), 'data-k': ctx.host.id + '.on', 'aria-label': msg('fxface-switch', { name: ctx.sheet.name }), onclick: () => { ctx.change('insert.bypass', {}, once()); ctx.host.paint(); ctx.refresh(); } }, h('i'), h('span')); b.show = () => { const on = ctx.x().on !== 0; b.setAttribute('aria-pressed', String(on)); b.lastChild.textContent = on ? msg('fxface-on') : msg('fxface-off'); }; b.show(); return b; };
 const sign = (ctx, size) => { const s = root.S88Icons, { h } = P(), own = ctx.x().type === 'USER' ? (ctx.host.song().micro[ctx.x().prog] || {}) : { name: ctx.x().type }; return h('span', { class: 'ff-icon', 'aria-hidden': 'true', html: s ? s.svg(s.effect(own.name, own.icon).icon, size) : '' }); };
 /** what it listens to, for an effect that hears another track */
 function hears(ctx) {
   const { h, icon } = P(), { host, sheet } = ctx; if (!sheet.input) return null;
-  const choices = () => A().keyChoices(host.song(), host.at), sel = h('select', { class: 'pl-pick', 'data-k': host.id + '.key', 'aria-label': sheet.input.label, onchange: e => { host.run('insert.key', { value: e.target.selectedIndex }, once()); host.paint(); ctx.refresh(); } });
+  const choices = () => A().keyChoices(host.song(), host.at), sel = h('select', { class: 'pl-pick', 'data-k': host.id + '.key', 'aria-label': sheet.input.label, onchange: e => { ctx.change('insert.key', { value: e.target.selectedIndex }, once()); host.paint(); ctx.refresh(); } });
   const el = h('div', { class: 'ff-c pick hears' }, h('div', { class: 'ff-hold' }, sel), h('span', { class: 'ff-name still' }, sheet.input.label), h('div', { class: 'ff-by' })); let was = '';
   el.show = () => { const l = choices(), key = l.map(c => c.label).join('|'); if (key !== was) { was = key; sel.replaceChildren(...l.map((c, i) => h('option', null, i ? c.label.split(': ').map(host.nice).join(', ') : c.label === 'ITSELF' ? msg('fxface-itself') : msg('fxface-nothing')))); } sel.selectedIndex = A().keyIndex(host.song(), host.at, ctx.x()); };
   el.show(); void icon; return el;
 }
 
 // ================================================================== the face
-const compares = new Map(); // (two versions of an insert, while they are compared: { a, b, on })
+// Both the preview and Keep use exactly these song operations. The preview applies them to a
+// private song. Only Keep dispatches, once, with no monitoring trim or audition state.
+function versionOps(host, version) {
+  const { t, slot = 0 } = host.at;
+  let s = host.song();
+  if (!host.whole) return A().insOps(s, host.at, list => {
+    list[slot] = { ...list[slot], ...version, p: version.p.slice() };
+    return list;
+  });
+  const H = root.S88Hosts, ops = [];
+  version.p.forEach((value, k) => {
+    const x = H.nativeFace(s, t), q = x.knobs[k];
+    if (value === x.p[k]) return;
+    const change = H.setOps(s, t, q.key, H.fromNorm(q, value / 100));
+    if (change.error) throw new Error(change.error);
+    ops.push(...change.ops);
+    s = root.S88Ops.applyAll(s, change.ops);
+  });
+  return ops;
+}
+function snapshot(x) {
+  const { p, mix, key, keyPad, keyHp, on } = x;
+  return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on }).filter(([, v]) => v != null)) };
+}
+function matchPair(math, buffers) {
+  const levels = buffers.map(buffer => {
+    const m = math.meter(buffer.sampleRate, false);
+    m.push(buffer.getChannelData(0), buffer.getChannelData(1));
+    return m.finish().lufsI;
+  });
+  return levels.every(Number.isFinite) ? math.match(levels[0], levels[1]) : null;
+}
+// Render the same passage twice from rest, with the same takes, clock, and song seed.
+// Throw away each rendering's own reported latency before metering or looping it.
+async function passage(web, ac, song, media, bar, frames, valid) {
+  const rate = ac.sampleRate, e = await web.offline(rate);
+  try {
+    if (!valid()) return null;
+    for (const take of media) for (const [meta, pcm] of M().mediaPuts(take))
+      if (e.call('audioPut', take.id, meta, pcm) !== take.id) throw new Error('audioPut');
+    if (e.call('setSong', JSON.stringify(song)) !== true) throw new Error('setSong');
+    const buffer = ac.createBuffer(2, frames, rate);
+    let started = performance.now();
+    async function run(n, write) {
+      for (let i = 0; i < n; i += 128) {
+        const pair = e.process(Math.min(128, n - i));
+        if (write) for (let ch = 0; ch < 2; ch++) buffer.getChannelData(ch).set(pair[ch], i);
+        if (performance.now() - started > 10) {
+          await new Promise(resolve => root.setTimeout(resolve, 0));
+          if (!valid()) throw new Error('cancelled');
+          started = performance.now();
+        }
+      }
+    }
+    await run(rate, false);
+    const latency = e.status().mix.latency;
+    if (!Number.isInteger(latency) || latency < 0) throw new Error('latency');
+    e.call('transport', { mode: 'SONG', rec: false, metro: false });
+    e.call('locate', { bar });
+    e.call('play');
+    await run(latency, false);
+    await run(frames, true);
+    return buffer;
+  } finally { e.free(); }
+}
+function monitor(host, drafts, status) {
+  const web = root.S88Web, s = host.song();
+  let ac = web?.context?.();
+  const bar = Math.max(0, Math.floor((M().heardSteps?.() || 0) / 16));
+  const map = M().tempoMap?.(s);
+  const seconds = map ? map.at(16 * (bar + 2)) - map.at(16 * bar) : 480 / s.bpm;
+  let bus, pair, trim, voices = [], ticket = 0, timer, release, poll, closed = false;
+  const fade = (param, value) => {
+    const t = ac.currentTime;
+    if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(t);
+    else { const v = param.value; param.cancelScheduledValues(t); param.setValueAtTime(v, t); }
+    param.linearRampToValueAtTime(value, t + 0.018);
+  };
+  function stop() {
+    if (!bus || !voices.length) return;
+    fade(bus.mine.gain, 1);
+    for (const { source, gain } of voices) {
+      fade(gain.gain, 0);
+      source.stop(ac.currentTime + 0.025);
+    }
+    voices = [];
+    release = root.setTimeout(() => { bus.release(); bus = null; }, 40);
+  }
+  function flip() {
+    if (!trim) return;
+    const chosen = drafts.on === 'a' ? 0 : 1;
+    status(msg('fxface-matched', { a: trim[0].toFixed(1), b: trim[1].toFixed(1) }));
+    if (!A().playing() || doc.hidden) return stop();
+    if (!voices.length) {
+      clearTimeout(release);
+      bus ||= web.compare(stop);
+      if (!bus) { status(msg('fxface-busy')); return; }
+      bus.reference.gain.value = 1;
+      const when = ac.currentTime + 0.005;
+      voices = pair.map(buffer => {
+        const source = ac.createBufferSource(), gain = ac.createGain();
+        gain.gain.value = 0;
+        source.buffer = buffer;
+        source.loop = true;
+        source.connect(gain).connect(bus.reference);
+        source.onended = () => gain.disconnect();
+        source.start(when);
+        return { source, gain };
+      });
+      fade(bus.mine.gain, 0);
+    }
+    voices.forEach(({ gain }, i) => fade(gain.gain, chosen === i ? 10 ** (trim[i] / 20) : 0));
+  }
+  async function measure(id) {
+    const valid = () => !closed && id === ticket;
+    try {
+      if (M().plugin || !web?.offline || !web.compare || web.native) { status(msg('fxface-web-only')); return; }
+      if (!ac) { status(msg('fxface-busy')); return; }
+      const frames = Math.round(ac.sampleRate * clamp(seconds || 4, 0.5, 8));
+      const songs = [drafts.a, drafts.b].map(v => M().songForEngine(root.S88Ops.applyAll(host.song(), versionOps(host, v))));
+      const { song, media } = await root.S88L.songWithMedia(songs[0]);
+      if (!valid()) return;
+      if (media.length !== root.S88L.mediaOf(song).length) throw new Error('media');
+      const other = JSON.parse(songs[1]);
+      for (const k of ['loops', 'table']) if (song[k]) other[k] = song[k];
+      const buffers = [];
+      for (const version of [song, other]) {
+        buffers.push(await passage(web, ac, version, media, bar, frames, valid));
+        if (!valid()) return;
+      }
+      pair = buffers;
+      trim = matchPair(A().referenceMath, buffers);
+      if (!trim) { status(msg('fxface-unmatched')); return; }
+      flip();
+    } catch { if (valid()) { stop(); status(msg('fxface-busy')); } }
+  }
+  function changed() {
+    stop();
+    trim = pair = null;
+    clearTimeout(timer);
+    const id = ++ticket;
+    status(msg('fxface-working'));
+    timer = root.setTimeout(() => measure(id), 220);
+  }
+  changed();
+  poll = root.setInterval(() => {
+    if (!ac && web?.context?.()) { ac = web.context(); changed(); }
+    if (!A().playing() || doc.hidden) stop();
+    else if (trim && !voices.length) flip();
+  }, 100);
+  return { changed, flip, close() { closed = true; clearInterval(poll); clearTimeout(timer); stop(); } };
+}
+
 function face(host, o = {}) {
   const { h, icon, menu } = P(), ctx = context(host), { sheet } = ctx, shown = []; let pic = null, more = false;
   const add = e => { if (e && e.show) shown.push(e); return e; };
   const preset = h('button', { type: 'button', class: 'pl-b pl-q ff-preset', 'data-k': host.id + '.preset', 'aria-haspopup': 'menu', onclick: e => presets(e.currentTarget) }, h('span'), icon('down', 13));
   const ab = h('div', { class: 'ff-seg ff-ab', role: 'group', 'aria-label': msg('fxface-compare') }, ['a', 'b'].map(v => h('button', { type: 'button', 'data-k': host.id + '.' + v, onclick: () => flip(v) }, v.toUpperCase())));
-  const listen = sheet.listen != null && h('button', { type: 'button', class: 'pl-b pl-q ff-listen', 'data-k': host.id + '.listen', title: sheet.params[sheet.listen].tip, onclick: () => { ctx.put(sheet.listen, ctx.x().p[sheet.listen] >= 50 ? 0 : 100, once()); host.paint(); } }, msg('fxface-listen'));
+  let listening = false, sequence = 0;
+  const info = h('p', { class: 'ff-info', role: 'status', hidden: true });
+  const status = s => { info.hidden = !s; info.textContent = s; };
+  function hear(on) {
+    if (!listen || listening === on) return;
+    if (on) { status(''); watch(); }
+    listening = on;
+    listen.setAttribute('aria-pressed', String(on));
+    const { t, g, slot, pad } = host.at, id = ++sequence;
+    Promise.resolve(M().call('insertListen', g ?? t, pad ?? slot, g != null ? 1 : pad != null ? 2 : 0, +on))
+      .catch(() => false).then(ok => {
+        if (!on || id !== sequence || ok === true) return;
+        listening = false;
+        listen.setAttribute('aria-pressed', 'false');
+        status(msg('fxface-listen-unavailable'));
+      });
+  }
+  const listen = !host.whole && h('button', { type: 'button', class: 'pl-b pl-q ff-listen', 'data-k': host.id + '.listen', title: msg('fxface-difference'), onclick: () => hear(!listening) }, msg('fxface-listen'));
   const wider = h('button', { type: 'button', class: 'pl-b pl-q ff-wider', 'data-k': host.id + '.more', 'aria-expanded': 'false', onclick: () => { more = !more; el.toggleAttribute('data-more', more); wider.setAttribute('aria-expanded', String(more)); wider.firstChild.textContent = more ? msg('fxface-less') : msg('fxface-more'); o.moved?.(); if (more) aside.querySelector('[data-k]')?.scrollIntoView({ block: 'nearest' }); } }, h('span', null, msg('fxface-more')));
-  const word = h('b', { class: 'ff-word' }), text = h('span'), say = h('p', { class: 'ff-say' }, text, word), hush = h('p', { class: 'ff-warn', role: 'status', hidden: true });
-  const groups = sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice(), })).concat(host.whole ? [] : { label: msg('fxface-blend'), knobs: ['mix'] }); // (how much of it is heard: every effect has it)
+  const side = h('b', { class: 'ff-side', hidden: true }), warning = h('p', { class: 'ff-warn', hidden: true }), word = h('b', { class: 'ff-word' }), text = h('span'), say = h('p', { class: 'ff-say' }, text, word, side), hush = h('p', { class: 'ff-warn', role: 'status', hidden: true });
+  const groups = sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice(), })).concat(host.whole ? [] : { label: '', knobs: ['mix'] }); // (how much of it is heard: every effect has it)
   const row = h('div', { class: 'ff-set' }, sheet.out.map((k, i) => add(control(ctx, k, i === 0))), add(hears(ctx)));
   const aside = h('div', { class: 'ff-more' }, groups.map(g => h('section', { 'aria-label': g.label || msg('fxface-more') }, g.label && h('h3', null, g.label), h('div', { class: 'ff-set' }, g.knobs.map(k => add(control(ctx, k, 'S')))))));
   const head = h('header', { class: 'ff-head' }, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), sheet.presets.length || sheet.declared ? preset : null, ab, h('span', { class: 'ff-gap' }), listen, !host.whole && add(onLamp(ctx)), wider, !o.inline && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
-  pic = picture(ctx, false, (w, t) => { const s = t || ''; const d = { live: msg('fxface-live'), test: msg('fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
+  pic = picture(ctx, false, (w, t, other, alerts = []) => {
+    const row = w === 'live' && M().status?.mix?.insertNow?.find(r => r[0] === host.at.t && r[1] === host.at.slot);
+    for (const e of shown) e.position?.(row);
+    side.hidden = !other;
+    const caption = { transfer: 'fxface-transfer', harmonics: 'fxface-harmonics', contour: 'fxface-contour' }[sheet.beside?.kind];
+    const label = other ? msg(caption || 'fxface-side') + ' · ' + msg('fxface-' + other) : '';
+    if (side.textContent !== label) side.textContent = label;
+    const note = alerts.join(' · ');
+    if (note !== warning.textContent) { warning.hidden = !note; warning.textContent = note; }
+    const s = t || ''; const d = { live: msg('fxface-live'), test: msg('fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
-  const el = h('section', { class: 'ff fam-' + (sheet.family || 'none') + (o.inline ? ' inline' : ''), role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice), style: { '--track': host.color } }, head, h('div', { class: 'ff-body' }, h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), say, hush, row), aside), bubble);
+  const el = h('section', { class: 'ff fam-' + (sheet.family || 'none') + (o.inline ? ' inline' : ''), role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice), style: { '--track': host.color } }, head, h('div', { class: 'ff-body' }, h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), say, info, warning, hush, row), aside), bubble);
   // ---- the value over the finger, while anything is dragged
   el.addEventListener('pointerdown', e => { const s = e.target.closest('[role=slider]'); if (!s) return; let moved = false;
     const at = q => { if (!moved && Math.hypot(q.clientX - e.clientX, q.clientY - e.clientY) < 3) return; moved = true; const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1; bubble.hidden = false; bubble.replaceChildren(h('small', null, s.getAttribute('aria-label')), s.getAttribute('aria-valuetext') || ''); const w = bubble.offsetWidth / 2; bubble.style.left = clamp((q.clientX - r.left) / z, w + 6, el.offsetWidth - w - 6) + 'px'; bubble.style.top = Math.max(6, (q.clientY - r.top) / z - (q.pointerType === 'touch' ? 92 : 66)) + 'px'; };
@@ -183,23 +406,72 @@ function face(host, o = {}) {
     root.addEventListener('pointermove', late, true); root.addEventListener('pointerup', end, true); root.addEventListener('pointercancel', end, true); }, true);
   /** the presets, and two versions side by side */
   function presets(at) {
-    const x = ctx.x(), c = compares.get(host.id);
+    const x = ctx.x(), c = ctx.drafts;
     menu(at, [...sheet.presets.map(p => ({ label: p.name, on: same(sheet, x, p), go: () => { ctx.many(sheet.params.map(q => p.values[q.k] ?? q.def), once()); host.paint(); show(); } })),
       { label: msg('fxface-as-it-starts'), on: sheet.params.every(q => q.k === sheet.listen || Math.round(x.p[q.k] ?? q.def) === q.def), go: () => { ctx.many(sheet.params.map(q => q.def), once()); host.paint(); show(); } }, '-',
-      c ? { label: msg('fxface-stop-comparing'), note: c.on.toUpperCase(), go: () => { compares.delete(host.id); show(); } } : { label: msg('fxface-compare'), note: 'A  B', go: () => { compares.set(host.id, { a: ctx.full(), b: ctx.full(), on: 'b' }); show(); } }], { label: msg('fxface-preset') });
+      ...(c ? [
+        { label: msg('fxface-stop-comparing'), note: c.on.toUpperCase(), go: () => finish(true) },
+        { label: msg('fxface-cancel'), go: () => finish(false) }
+      ] : [{ label: msg('fxface-compare'), note: 'A  B', go: () => {
+        hear(false);
+        watch();
+        const drafts = ctx.drafts = { original: snapshot(x), a: snapshot(x), b: snapshot(x), on: 'b' };
+        drafts.audio = monitor(host, drafts, status);
+        show();
+      } }])], { label: msg('fxface-preset') });
   }
-  function flip(v) { const c = compares.get(host.id); if (!c || c.on === v) return; c[c.on] = ctx.full(); c.on = v; ctx.many(c[v], once()); host.paint(); show(); }
+  function finish(keep) {
+    const c = ctx.drafts;
+    if (!c) return;
+    c.audio.close();
+    ctx.drafts = null;
+    status('');
+    if (keep && !root.S88Ops.equal(snapshot(host.get()), c[c.on])) {
+      A().editBy(versionOps(host, c[c.on]), sheet.name.toUpperCase());
+      host.paint();
+    }
+    show();
+  }
+  function flip(v) {
+    const c = ctx.drafts;
+    if (!c || c.on === v) return;
+    c.on = v;
+    c.audio.flip();
+    show();
+  }
   function show() {
-    const x = ctx.x(); if (!x) return; const p = sheet.presets.find(q => same(sheet, x, q)), c = compares.get(host.id);
+    if (ctx.drafts && host.get() && !root.S88Ops.equal(snapshot(host.get()), ctx.drafts.original)) return finish(false);
+    const x = ctx.x(); if (!x) return; const p = sheet.presets.find(q => same(sheet, x, q)), c = ctx.drafts;
     preset.firstChild.textContent = p ? p.name : msg('fxface-preset'); preset.setAttribute('aria-label', msg('fxface-preset') + (p ? ': ' + p.name : ''));
     ab.hidden = !c; if (c) [...ab.children].forEach((b, i) => b.setAttribute('aria-pressed', String(c.on === 'ab'[i])));
-    if (listen) listen.setAttribute('aria-pressed', String(x.p[sheet.listen] >= 50));
+    const budget = overBudget(host);
+    if (listen) {
+      listen.disabled = !!c || x.on === 0 || budget;
+      if (listen.disabled) hear(false);
+      listen.setAttribute('aria-pressed', String(listening));
+    }
     el.toggleAttribute('data-off', x.on === 0); for (const e of shown) e.show(); pic?.show?.();
     const on = sheet.params.find(q => q.id === 'ON'), deaf = sheet.input && on && X().real(on, x.p[on.k] ?? on.def) > 0 && !(x.key >= 0);
-    hush.hidden = !deaf; if (deaf) hush.textContent = msg('fxface-hears-nothing');
+    hush.hidden = !(budget || deaf); if (!hush.hidden) hush.textContent = msg(budget ? 'fxface-budget' : 'fxface-hears-nothing');
   }
   ctx.refresh = show; el.show = show; el.sheet = sheet;
-  el.end = () => { pic?.close?.(); if (listen && ctx.x() && ctx.x().p[sheet.listen] >= 50) ctx.put(sheet.listen, 0, once()); };
+  const leave = () => { hear(false); if (ctx.drafts) finish(false); };
+  const visibility = () => { if (doc.hidden) leave(); };
+  // An inline face may be removed when the map zooms or its rack changes.
+  let life;
+  function watch() {
+    if (life) return;
+    life = new MutationObserver(() => { if (!el.isConnected) el.end(); });
+    life.observe(doc.body, { childList: true, subtree: true });
+    doc.addEventListener('visibilitychange', visibility);
+    root.addEventListener('pagehide', leave);
+  }
+  el.end = () => {
+    life?.disconnect();
+    doc.removeEventListener('visibilitychange', visibility);
+    root.removeEventListener('pagehide', leave);
+    hear(false); ctx.drafts?.audio.close(); ctx.drafts = null; pic?.close?.();
+  };
   show(); return el;
 }
 
@@ -227,17 +499,21 @@ function follow() { if (!now) return; const x = now.host.get(); if (!x || x.type
 // ================================================================== the strip
 function strip(host) {
   const { h, icon } = P(), ctx = context(host), { sheet } = ctx, q = sheet.params[sheet.main], name = nameOf({ label: sheet.name }, host.nice), go = () => open(host, { over: host.over });
-  const lamp = onLamp(ctx, true), out = h('output'), pic = picture(ctx, true), listening = h('span', { class: 'ff-listening' }, msg('fxface-listening'));
+  const lamp = onLamp(ctx, true), out = h('output'), listening = h('span', { class: 'ff-listening' }), pic = picture(ctx, true, (word, _, other, alerts = []) => {
+    const name = overBudget(host) ? msg('fxface-bypassed') : msg('fxface-' + word);
+    listening.title = alerts.join(' · ');
+    if (listening.textContent !== name) listening.textContent = name;
+  });
   const main = P().slider({ id: host.id + '.p.' + q.k, label: nameOf(q, host.nice), value: ctx.x().p[q.k] ?? q.def, min: q.min, max: q.max, def: q.def, color: host.color, format: v => valueOf(q, v, host.nice), set: (v, m) => ctx.put(q.k, v, m), done: host.paint });
   const el = h('div', { class: 'fst fam-' + (sheet.family || 'none'), style: { '--track': host.color } },
     h('div', { class: 'fst-top' }, h('button', { type: 'button', class: 'fst-name', 'data-k': host.id + '.open', 'aria-label': msg('fxface-open', { name }), onclick: go }, sign(ctx, 18), h('b', null, name)), listening, lamp, h('button', { type: 'button', class: 'pl-b pl-q fst-x', 'data-k': host.id + '.remove', 'aria-label': msg('fxface-remove', { name }), onclick: () => host.remove() }, icon('close', 14))),
     h('button', { type: 'button', class: 'fst-pic', tabindex: -1, 'aria-hidden': 'true', onclick: go }, pic), h('div', { class: 'fst-main' }, h('span', null, nameOf(q, host.nice)), main, out));
-  ctx.refresh = () => { const x = ctx.x(); if (!x) return; const v = x.p[q.k] ?? q.def; main.sees(v); out.textContent = valueOf(q, v, host.nice); lamp.show(); el.toggleAttribute('data-off', x.on === 0); listening.hidden = !(sheet.listen != null && x.p[sheet.listen] >= 50); pic?.show?.(); };
+  ctx.refresh = () => { const x = ctx.x(); if (!x) return; const v = x.p[q.k] ?? q.def; main.sees(v); out.textContent = valueOf(q, v, host.nice); lamp.show(); el.toggleAttribute('data-off', x.on === 0); pic?.show?.(); };
   el.show = ctx.refresh; ctx.refresh(); return el;
 }
 
 /** the picture alone, with nothing to take hold of: for a card */
 const small = host => picture(context(host), true);
 
-root.S88FxFace = { small, sheetOf, valueOf, typed, jobOf, face, strip, open, close, follow, wants, get now() { return now; } };
+root.S88FxFace = { monitor, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, typed, jobOf, face, strip, open, close, follow, wants, get now() { return now; } };
 })(typeof window !== 'undefined' ? window : globalThis);

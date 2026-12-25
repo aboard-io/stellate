@@ -61,13 +61,13 @@ function dipDown(d, x) {
 }
 const dipGain = (d, x) => 1 - dipDown(d, x) * d.depth;
 
-/** static compressor transfer curve in dB: soft 6 dB knee, auto-makeup at -18 dBFS (unless ducked), and parallel mix */
+/** static compressor transfer curve in dB: soft 6 dB knee, auto-makeup at -12.6 dBFS (unless ducked), and parallel mix */
 function compOut(sheet, p, v, mix = 100, duck = false) {
   const by = id => sheet.params.find(x => x.id === id), T = by('THRESHOLD'), R = by('RATIO');
   const t = T ? real(T, p[T.k] ?? T.def) : -24, ratio = R ? real(R, p[R.k] ?? R.def) : 4;
   const s = 1 - 1 / ratio;
   const cut = x => { const o = x - t; return o <= -3 ? 0 : o >= 3 ? -s * o : -s * (o + 3) * (o + 3) / 12; };
-  const gr = cut(v), mk = duck ? 0 : -cut(-18), w = clamp(mix, 0, 100) / 100;
+  const gr = cut(v), mk = duck ? 0 : -cut(-12.6), w = clamp(mix, 0, 100) / 100;
   const g = 1 + w * (Math.pow(10, (gr + mk) / 20) - 1);
   return v + db(Math.max(1e-6, g));
 }
@@ -76,17 +76,49 @@ function compOut(sheet, p, v, mix = 100, duck = false) {
 /** the taps a picture asks for. `on` is called with (kind, what came). It says 'live', 'test' (a stand-in) or ''. The
  *  engine measures a few things at a time: `refused` is when it had no room for this one, to ask again later */
 function taps(face, kinds, on) {
-  const M = root.S88 || {}, stops = [];
-  let seen = 0, refused = 0;
-  if (typeof M.watch !== 'function' || !face.place) return { word: () => '', refused: 0, stop() {} };
-  for (const kind of kinds) {
+  const M = root.S88 || {}, stops = [], fresh = new Map(), start = performance.now();
+  let refused = 0, active = true, input = -Infinity, key = -Infinity, clip = -Infinity, peak = -120;
+  const stop = () => { active = false; fresh.clear(); for (const f of stops.splice(0)) f(); };
+  // Hits are events, never a clock. A gap between hits is normal. A refused subscription
+  // or one missing continuous stream invalidates the whole reading.
+  const streams = kinds.filter(k => k !== 'hits');
+  if (typeof M.watch === 'function' && face.place) for (const kind of kinds) {
     try {
-      const stop = M.watch(face.place, kind, d => { if (d.live) { seen = performance.now(); on(kind, d); } }, { hz: 30 });
-      if (typeof stop === 'function') stops.push(stop);
-    } catch { refused = performance.now(); }
+      const release = M.watch(face.place, kind, d => {
+        if (!active) return;
+        if (!d.live) { fresh.delete(kind); return; }
+        const time = performance.now();
+        if (kind === 'level') {
+          if (!d.in?.length || d.in.length !== d.out?.length) { fresh.delete(kind); return; }
+          peak = Math.max(...d.in);
+          if (peak > -90) input = time;
+          if (d.key?.some(v => v > -90)) key = time;
+          if (d.out.some(v => v >= 0)) clip = time;
+        }
+        if ((kind === 'gain' && !d.gr?.length) || (kind === 'pitch' && (!d.heard?.length || d.heard.length !== d.given?.length)) ||
+            (kind === 'spectrum' && (!d.in?.length || !d.out?.length))) { fresh.delete(kind); return; }
+        fresh.set(kind, time);
+        on(kind, d);
+      }, { hz: 30 });
+      if (typeof release === 'function') stops.push(release);
+      else throw new Error('watch');
+    } catch { refused = performance.now() || 1; stop(); break; }
   }
-  return { refused, stop() { for (const f of stops.splice(0)) f(); },
-    word: () => (performance.now() - seen < 300 ? (/** @type {any} */ (M.watch).fake ? 'test' : 'live') : '') };
+  const word = () => active && streams.length && streams.every(k => performance.now() - (fresh.get(k) ?? -Infinity) < 200)
+    ? (M.watch.fake ? 'test' : 'live') : '';
+  function alerts(test) {
+    const time = performance.now(), out = [];
+    if (!word()) return refused || time - start > 300 ? [msg(test ? 'fxface-unavailable' : 'fxface-missing')] : [];
+    if (!fresh.has('level')) return [];
+    if (time - clip < 1200) out.push(msg('fxface-clipping'));
+    if (face.needsKey?.() && M.transport?.playing && time - Math.max(start, key) > 1500) out.push(msg('fxface-no-trigger'));
+    if (!face.small && face.sheet.picture.kind === 'loudness') {
+      if (time - Math.max(start, input) > 600) out.push(msg('fxface-no-input'));
+      else if (peak > -90) out.push(msg('fxface-input', { level: f1(peak) }));
+    }
+    return out;
+  }
+  return { refused, stop, word, alerts };
 }
 const RATE = () => { const f = root.S88 && root.S88.sampleRate; return (typeof f === 'function' ? f() : 0) || 48000; };
 /** how long one point of a tap is, in sixteenths */
@@ -105,10 +137,25 @@ function view(face) {
   const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = SHAPES[kind](face);
   const art = h('div', { class: 'fs-art', 'aria-hidden': 'true' });
   const el = h('div', { class: 'fs fs-' + kind + ' fam-' + (face.sheet.family || 'none') + (face.small ? ' fs-small' : '') + (made.two ? ' fs-two' : '') }, art);
-  let w = 0, ht = 0, was = '', tap = null, drawnAt = 0;
+  let w = 0, ht = 0, was = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';
+  let levels = null, frozen = '';
+  const release = () => {
+    if (tap) { tap.stop(); made.reset?.(); }
+    tap = levels = null;
+  };
+  const visibility = () => {
+    if (doc.hidden || !visible) { release(); track.pause?.(); } else show(true);
+  };
+  const doc = root.document;
+  const io = root.IntersectionObserver && new root.IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    visibility();
+  });
+  io?.observe(el);
+  doc.addEventListener('visibilitychange', visibility);
   // each handle is a slider of its own, so a keyboard has one for every setting
   const grips = face.small ? [] : made.handles.map(n => {
-    const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id });
+    const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : '') });
     e.append(h('i'));
     P.valued(e, { label: q.label, value: face.p()[n.k], min: 0, max: 100, def: q.def, format: v => face.value(n.k, v),
       set: (v, id) => { face.put(n.k, v, id); show(); }, done: face.done,
@@ -117,14 +164,28 @@ function view(face) {
     el.append(e);
     return { ...n, e };
   });
-  function show() {
-    if (w < 24 || ht < 24) return;
-    if (tap?.refused && performance.now() - tap.refused > 1000) { tap.stop(); tap = null; }
-    if (!tap) tap = taps(face, face.sheet.live.filter(k => made.kinds.includes(k)), made.hear);
-    const word = tap.word(), time = performance.now();
-    if (word && still.matches && time - drawnAt < 700) return; // (a person who asked for less motion: a figure now and then)
-    drawnAt = time;
-    const now = made.look(w, ht, word, track);
+  function show(force = false) {
+    if (ended || !visible || doc.hidden || !el.isConnected || w < 24 || ht < 24) { release(); return; }
+    if (still.matches) {
+      const key = JSON.stringify([w, ht, face.p(), face.mix(), face.bpm(), face.key(), face.trigger()]);
+      if (!force && key === frozen) return;
+      frozen = key;
+    } else frozen = '';
+    const measuring = !still.matches && face.measuring(), route = face.trigger().join('.');
+    if (!measuring || trigger !== route || (tap?.refused && performance.now() - tap.refused > 1000)) release();
+    trigger = route;
+    if (!tap && measuring) {
+      const kinds = face.small ? ['level'] : [...new Set([...face.sheet.live.filter(k => made.kinds.includes(k)), 'level'])];
+      tap = taps(face, kinds, (kind, d) => {
+        if (face.small) levels = [Math.max(...d.in), Math.max(...d.out)];
+        else made.hear(kind, d);
+      });
+    }
+    const word = tap?.word() || '';
+    const now = face.small && word && levels ? {
+      at: {}, word, html: levels.map((v, i) => draw('rect', { class: i ? 'fs-meter-out' : 'fs-meter-in',
+        x: 4, y: ht * (i ? 0.55 : 0.25), width: (w - 8) * clamp(1 + v / 60, 0, 1), height: ht * 0.2 })).join('')
+    } : made.look(w, ht, word, track);
     if (now.html !== was) { was = now.html; art.innerHTML = `<svg xmlns="${NS}" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}">${now.html}</svg>`; }
     for (const g of grips) {
       const at = now.at[g.role + g.k];
@@ -133,13 +194,15 @@ function view(face) {
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }
     el.dataset.word = now.word;
-    face.say?.(now.word, now.text);
+    face.say?.(now.word, now.text, now.side, tap?.alerts(now.word === 'test') || []);
   }
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = ''; show(); });
   ro.observe(el);
-  const track = root.S88FxPictures ? root.S88FxPictures.track({ el, show, end() { ro.disconnect(); tap?.stop(); tap = null; } }) : { see: () => null, close() {} };
+  const track = root.S88FxPictures ? root.S88FxPictures.track({ el, show, end() {
+    ended = true; ro.disconnect(); io?.disconnect(); doc.removeEventListener('visibilitychange', visibility); release();
+  } }) : { see: () => null, close() {} };
   el.close = () => { track.close(); };
-  el.show = show;
+  el.show = () => show(true);
   return el;
 }
 
@@ -161,8 +224,10 @@ function dipShape(face) {
   // ---- what is heard: the gains and the hits, each at its place in the song (in sixteenths)
   let ring = [], hits = [], clock = -1e9;
   function hear(kind, got) {
+    if (kind === 'level') return;
     if (got.at < clock - 0.5) { ring = []; hits = []; } // (it was started again, or went round)
     clock = got.at;
+    if (ring.length > 20000) ring.splice(0, ring.length - 20000);
     if (kind === 'hits') hits = hits.concat(got.hits.map(q => [q.at, q.level])).slice(-24);
     if (kind !== 'gain' || !got.gr) return;
     const step = STEP(face.bpm()), n = got.gr.length;
@@ -201,7 +266,9 @@ function dipShape(face) {
       const a = now({ [n.k]: reach[0] }), b = now({ [n.k]: reach[1] });
       out.push(draw('path', { class: 'fs-reach', d: line(xs.map(x => [X(x), Y(dipGain(a, x))])) + line(xs.slice().reverse().map(x => [X(x), Y(dipGain(b, x))])).replace('M', 'L') + 'Z' }));
     }
+    if (d.hits && (!hits.length || clock - hits[hits.length - 1][0] > Math.max(8, 4 * d.beats))) word = '';
     const u = face.unit({ view: 'dip', turn: d.beats, hears: d.hits, odd: d.pattern > 1, depth: k('DEPTH') }), test = small || word ? null : track.see(u);
+
     if (word === 'live' || word === 'test') {
       const cols = heard(d, word === 'live'), far = Math.max(3, N / WIDE * STEP(face.bpm()) / 4 / d.beats * 1.6), runs = []; let run = null;
       cols.forEach((g, c) => { if (g == null) return; if (!run || c - run.c > far) runs.push(run = { c, pts: [] }); run.c = c; run.pts.push([X(xs[c]), Y(clamp(g, 0, 1))]); });
@@ -229,7 +296,7 @@ function dipShape(face) {
     const text = d.depth < 0.005 ? msg('fxface-does-nothing') : msg(d.lows ? 'fxface-dip-lows' : 'fxface-dip', { deep, time: secs(d.length * d.note) });
     return { html: out.join(''), at, text, word: word || (test ? 'test' : 'settings') };
   }
-  return { handles, hear, look, kinds: ['gain', 'hits'] };
+  return { handles, hear, look, kinds: ['gain', 'hits'], reset() { ring = []; hits = []; clock = -1e9; } };
 }
 
 // ================================================================== the last bars of loudness, and the curve beside them
@@ -237,9 +304,10 @@ function loudShape(face) {
   const { sheet } = face, by = id => sheet.params.find(q => q.id === id), T = by('THRESHOLD'), R = by('RATIO'), LOW = -60, MADE = 60;
   const pic = sheet.picture.handles.map(q => ({ k: q.k, role: q.role })), side = (sheet.beside?.handles || []).map(q => ({ k: q.k, role: q.role + '.side' }));
   const handles = pic.concat(side), BARS = 2, val = (q, more = {}) => real(q, more[q.k] ?? face.p()[q.k] ?? q.def);
-  let main = 1, H = 1, box = 1;
+  let main = 1, H = 1, box = 1, curveWidth = 1;
   for (const n of handles) n.drag = (dx, dy, v) => {
     const q = sheet.params[n.k];
+    if (n.role === 'across.side') return knobAt(q, real(q, v) + dx / curveWidth * -LOW);
     if (n.k === T?.k) return knobAt(q, real(q, v) - dy / H * -LOW);
     if (n.role === 'up.side') {
       const p0 = face.p().slice(); p0[n.k] = v;
@@ -248,7 +316,7 @@ function loudShape(face) {
       for (let i = 0; i < 16; ++i) { const mid = (lo + hi) / 2; p0[n.k] = mid; if (compOut(sheet, p0, 0, mix, duck) > yWant) lo = mid; else hi = mid; }
       return (lo + hi) / 2;
     }
-    return v + dx / Math.max(120, main * 0.45) * 100; // (a time is felt by its ratio, so its handle runs along its scale)
+    return v + dx / Math.max(1, main * 0.32) * 100; // (a time is felt by its ratio, so its handle runs along its scale)
   };
   // ---- the ring of what was heard: [place, in, out, reduction]
   let ring = [], clock = 0;
@@ -258,11 +326,14 @@ function loudShape(face) {
     clock = Math.max(got.at, got.at < clock - 0.5 ? 0 : clock); const s = STEP(face.bpm()), span = 16 * BARS;
     if (kind === 'gain' && got.gr) for (let i = 0; i < got.gr.length; ++i) reds.push([got.at - (got.gr.length - 1 - i) * s, got.gr[i]]);
     if (kind === 'level') for (let i = 0; i < got.in.length; ++i) ring.push([got.at - (got.in.length - 1 - i) * s, got.in[i], got.out[i]]);
-    while (ring.length && ring[0][0] < clock - span) ring.shift();
-    while (reds.length && reds[0][0] < clock - span) reds.shift();
+    for (const list of [ring, reds]) {
+      let first = Math.max(0, list.length - 32000);
+      while (first < list.length && list[first][0] < clock - span) ++first;
+      if (first) list.splice(0, first);
+    }
   }
   /** the points of a ring at the width it is drawn: the loudest of each three pixels */
-  const thin = (list, i, x, most) => { const o = []; let c = -1; for (const q of list) { const a = Math.round(x(q[0]) / 3); if (a !== c) { c = a; o.push([a * 3, q[i]]); } else if (most ? q[i] > o[o.length - 1][1] : q[i] < o[o.length - 1][1]) o[o.length - 1][1] = q[i]; } return o; };
+  const thin = (list, i, x, most) => { const o = []; let c = null; for (const q of list) { const a = Math.round(x(q[0]) / 3); if (a !== c) { c = a; o.push([a * 3, q[i]]); } else if (most ? q[i] > o[o.length - 1][1] : q[i] < o[o.length - 1][1]) o[o.length - 1][1] = q[i]; } return o; };
   function look(w, ht, word, track) {
     const small = face.small, foot = small ? 4 : AXIS, top = small ? 6 : 12, left = small ? 4 : 40, gap = 34;
     const two = !small && sheet.beside && w > 520, stack = !small && sheet.beside && !two;
@@ -270,7 +341,7 @@ function loudShape(face) {
     if (stack) H = ht - top - foot - box - gap - 6;
     main = two ? w - left - box - gap - 16 : w - left - (small ? 4 : 16);
     const X = f => left + f * main, Y = v => top + clamp(v / LOW, 0, 1) * H, out = [], at = {}, t = T ? val(T) : null;
-    const u = face.unit({ view: 'loudness' }), live = word === 'live' || word === 'test', d = track.see(u) || (face.lastTest ?? null); if (d) face.lastTest = d;
+    const u = face.unit({ view: 'loudness' }), live = word === 'live' || word === 'test', d = live || face.duck?.() ? null : track.see(u);
     if (!small) for (const v of [0, -20, -40, -60]) { out.push(draw('path', { class: 'fs-grid', d: `M${left} ${f1(Y(v))}H${f1(left + main)}` })); out.push(words(left - 7, Y(v) + 4, v ? '−' + -v : '0 dB', 'text-anchor="end"')); }
     let a = [], b = [], g = [];
     if (live) { const x = p => X(1 - (clock - p) / (16 * BARS)); a = thin(ring, 1, x, true); b = thin(ring, 2, x, true); g = thin(reds, 1, x, false); }
@@ -289,11 +360,11 @@ function loudShape(face) {
     if (!small) {
       const foots = live ? [[0, msg('fxface-bars-ago', { count: BARS }), 'start'], [1, msg('fxface-now'), 'end']] : [[0, msg('fxface-beat', { index: 1 }), 'start'], ...[1, 2, 3].map(i => [i / 4, String(i + 1), 'start'])];
       for (const [x, s, how] of foots) out.push(words(X(x), top + H + 17, s, `text-anchor="${how}"`));
-      if (!live && d) { // (the slope of the first hit: how soon it is down, how long it takes to come back)
-        const low = g.slice(0, 50).reduce((m, q, i) => (q[1] < g[m][1] ? i : m), 0), ms = x => x / 1000 / d.secs * main, A = by('ATTACK'), Z = by('RELEASE');
-        const xa = X(0) + Math.max(12, ms(A ? val(A) : 0)), xr = xa + Math.max(34, ms(Z ? val(Z) : 0)), near = x => g.reduce((m, q) => (Math.abs(q[0] - x) < Math.abs(m[0] - x) ? q : m), g[low]);
-        if (A) at[pic.find(n => n.k === A.k)?.role + A.k] = [xa, hang(near(xa)[1])];
-        if (Z) at[pic.find(n => n.k === Z.k)?.role + Z.k] = [Math.min(xr, X(1)), hang(near(xr)[1])];
+      if (g.length) {
+        // A time handle always lands on a measured reduction. Keep the two grips apart.
+        const a = by('ATTACK'), z = by('RELEASE'), y = x => hang(g.reduce((m, q) => Math.abs(q[0] - x) < Math.abs(m[0] - x) ? q : m)[1]);
+        const x = q => X(0.06 + (q === z ? 0.43 : 0) + (face.p()[q.k] ?? q.def) * 0.32 / 100);
+        for (const q of [a, z]) if (q) at[pic.find(n => n.k === q.k)?.role + q.k] = [x(q), y(x(q))];
       }
     }
     if ((two || stack) && T && R) {
@@ -302,13 +373,23 @@ function loudShape(face) {
       out.push(draw('path', { class: 'fs-floor', d: `M${f1(x0)} ${f1(y0)}V${f1(y0 + box)}H${f1(x0 + wide)}` }), draw('path', { class: 'fs-in', d: `M${f1(px(LOW))} ${f1(py(LOW))}L${f1(px(0))} ${f1(py(0))}` }));
       out.push(draw('path', { class: 'fs-does', d: line(vs.map(v => [px(v), py(knee(v))])) + `L${f1(px(0))} ${f1(py(0))}Z` }), draw('path', { class: 'fs-out', d: line(vs.map(v => [px(v), py(knee(v))])) }), draw('path', { class: 'fs-limit', d: `M${f1(px(t))} ${f1(y0)}V${f1(y0 + box)}` }));
       const last = live && ring[ring.length - 1]; if (last && last[1] > LOW) out.push(draw('circle', { class: 'fs-ball', cx: f1(px(last[1])), cy: f1(py(last[2])), r: 5 }));
-      out.push(words(x0, y0 + box + 17, msg('fxface-in-db')), words(x0 + 6, y0 + 12, msg('fxface-out-db')));
-      at['up.side' + R.k] = [px(0), py(knee(0))];
+      for (const v of [-60, -30, 0]) {
+        const x = px(v), y = py(v);
+        out.push(draw('path', { class: 'fs-grid', d: 'M' + x + ' ' + (y0 + box) + 'v4M' + x0 + ' ' + y + 'h-4' }));
+        out.push(words(x0 - 6, y + 4, String(v), 'text-anchor="end"'));
+        if (v !== -30) out.push(words(x, y0 + box + 17, String(v), 'text-anchor="' + (v ? 'start' : 'end') + '"'));
+      }
+      out.push(words(px(-30), y0 + box + 17, msg('fxface-in-db'), 'text-anchor="middle"'), words(x0 + 6, y0 + 12, msg('fxface-out-db')));
+      curveWidth = wide;
+      // The knee is centred on Threshold. Keep its grip away from the ratio grip at the top right.
+      const kx = px(t), ky = py(knee(t)), ry = py(knee(0));
+      if (Math.hypot(px(0) - kx, ry - ky) >= 44) at['across.side' + T.k] = [kx, ky];
+      at['up.side' + R.k] = [px(0), ry];
     }
     const text = !g.length ? '' : most > -0.1 ? msg('fxface-nothing-loud-enough') : msg('fxface-loud', { level: f1(-most), attack: T && by('ATTACK') ? face.value(by('ATTACK').k) : '', release: by('RELEASE') ? face.value(by('RELEASE').k) : '' });
-    return { html: out.join(''), at, text, word: word || (d ? 'test' : 'settings') };
+    return { html: out.join(''), at, text, side: (two || stack) ? 'settings' : '', word: word || (d ? 'test' : 'settings') };
   }
-  return { handles, hear, look, kinds: ['level', 'gain'] };
+  return { handles, hear, look, kinds: ['level', 'gain'], reset() { ring = []; reds.length = clock = 0; } };
 }
 // ================================================================== a picture made of parts
 // One part is one drawing in a box of its own, with its handles. A picture is one part, or two side by side (one over the
@@ -378,7 +459,7 @@ function curvePart(face, lay) {
     loud = Math.max(top, loud - 24 * secs); // (the loudest of the last moment, falling as a meter does)
   }
   function look(box, word, track) {
-    const out = [], spots = {}, small = face.small, d = at() || (face.lastCurve = track.see(face.unit({ view: 'transfer' })) || face.lastCurve);
+    const out = [], spots = {}, small = face.small, d = at() || track.see(face.unit({ view: 'transfer' }));
     if (!d) return { html: out, at: spots, text: '', word: 'settings' };
     const tall = d.y.reduce((a, v) => Math.max(a, Math.abs(v)), 0), top = [1, 1.5, 2, 3].find(v => v >= tall) || 3;
     X = x => box.x + (x + 1) / 2 * box.w; Y = y => box.y + (1 - clamp(y / top, -1, 1)) / 2 * box.h;
@@ -405,7 +486,7 @@ function curvePart(face, lay) {
     for (const n of handles) { const q = n.role === 'across' ? shoulderOf(d) : [1, d.y[d.y.length - 1]]; spots[n.role + n.k] = [X(q[0]), Y(q[1])]; }
     const bend = bendOf(d), end = d.y[d.y.length - 1], low = -d.y[0], odd = Math.abs(end - low) > 0.04 * Math.max(end, low);
     const text = bend == null ? msg('fxface-curve-straight') : msg(odd ? 'fxface-curve-lopsided' : 'fxface-curve', { level: '−' + Math.round(-db(bend)) });
-    return { html: out, at: spots, text, word: live ? word : 'settings' };
+    return { html: out, at: spots, text, word: live ? word : d.sr ? 'test' : 'settings' };
   }
   return { handles, hear, look, kinds: ['level'] };
 }
@@ -585,7 +666,7 @@ function notesPart(face, lay) {
     if (got.at < clock - 0.5) ring = [];
     clock = got.at; const s = STEP(face.bpm()), n = got.heard.length, span = SECS * face.bpm() / 15;
     for (let i = 0; i < n; i += 4) ring.push([got.at - (n - 1 - i) * s, got.heard[i], got.given[i]]);
-    while (ring.length && ring[0][0] < clock - span) ring.shift();
+    while (ring.length > 32000 || ring.length && ring[0][0] < clock - span) ring.shift();
   }
   /** the voice as it is heard. With the song stopped and nobody singing, the settings are shown */
   function look(box, word, track) {
@@ -623,7 +704,7 @@ function notesPart(face, lay) {
     const time = face.value(by('SPEED')?.k), text = !may ? msg('fxface-follows-notes') : live && !ring.some(q => q[1]) ? msg('fxface-hears-no-note') : far < 0.02 ? msg('fxface-leaves-notes') : msg(set().speed > 0 ? 'fxface-tunes' : 'fxface-tunes-at-once', { cents: String(Math.round(far * 100)), time });
     return { html: out, at: spots, text, word: live ? word : test ? 'test' : 'settings' };
   }
-  return { handles, hear, look, kinds: ['pitch'] };
+  return { handles, hear, look, kinds: ['pitch'], reset() { ring = []; low = clock = 0; } };
 }
 
 const PARTS = { curve: curvePart, harmonics: harmonicsPart, filter: filterPart, contour: contourPart, notes: notesPart };
@@ -631,7 +712,7 @@ const PARTS = { curve: curvePart, harmonics: harmonicsPart, filter: filterPart, 
 const parted = kind => face => {
   const { sheet, small } = face, a = PARTS[kind](face, sheet.picture), other = !small && sheet.beside && PARTS[sheet.beside.kind];
   const b = other ? other(face, sheet.beside) : null, sides = b ? b.handles.map(n => ({ ...n, role: n.role + '.side' })) : [];
-  const RANK = ['settings', 'test', 'live'];
+
   function look(w, ht, word, track) {
     const left = small ? 4 : 44, right = small ? 4 : 18, top = small ? 6 : 12, foot = small ? 4 : AXIS, gap = 40, row = b && w > 520;
     const H = b && !row ? (ht - top - 2 * foot - 22) : ht - top - foot;
@@ -639,10 +720,9 @@ const parted = kind => face => {
     const two = row ? { x: left + one.w + gap, y: top, w: (w - left - right - gap) * 0.44, h: H } : { x: left, y: top + one.h + foot + 22, w: one.w, h: H * 0.42 };
     const p = a.look(one, word, track), q = b && b.look(two, word, track), at = { ...p.at };
     if (q) for (const [k, v] of Object.entries(q.at)) { const n = b.handles.find(z => z.role + z.k === k); at[n.role + '.side' + n.k] = v; }
-    const said = q ? RANK[Math.min(RANK.indexOf(p.word), RANK.indexOf(q.word))] : p.word;
-    return { html: p.html.concat(q ? q.html : []).join(''), at, text: p.text, word: said };
+    return { html: p.html.concat(q ? q.html : []).join(''), at, text: p.text, word: p.word, side: q?.word };
   }
-  return { two: !!b, handles: a.handles.concat(sides), hear: (kind, d) => { a.hear(kind, d); b?.hear(kind, d); }, look, kinds: a.kinds.concat(b ? b.kinds : []) };
+  return { two: !!b, reset() { a.reset?.(); b?.reset?.(); }, handles: a.handles.concat(sides), hear: (kind, d) => { a.hear(kind, d); b?.hear(kind, d); }, look, kinds: a.kinds.concat(b ? b.kinds : []) };
 };
 const SHAPES = { dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
 

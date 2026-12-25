@@ -110,6 +110,10 @@ async function partHeard(i) {
 /** what a tile is, for hearing and using it: an aging machine is named by its id alone */
 const itemOf = e => e.item || (/^aging:/.test(e.id) ? { kind: 'wear', ref: e.id.slice(6), name: e.name } : null);
 async function heardAs(e) {
+  if (e.program) return Au.sample(s => [
+    O.set(['micro'], [e.program]),
+    O.set(['tracks', 0, 'inserts'], [{ type: 'USER', prog: 0, on: 1, mix: 100, p: e.program.defaults.slice() }])
+  ], { notes: [[0, 48, 16, 100], [16, 55, 16, 100]] });
   if (e.saved) {
     const d = await root.S88Hosts.read(e.saved.src);
     if (d.error) throw new Error(d.error);
@@ -209,7 +213,7 @@ async function make() {
     const r = it.kind === 'rack' && racks.get(it.id), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
   for (const i of worn) if (byId.has('aging:' + i.ref)) byId.set(i.id, byId.get('aging:' + i.ref));
   const S = { lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
-  for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); add('scripts', S[k], { id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
+  for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const program = k === 'effects' && root.S88Micro.OWN?.[x.id.toUpperCase()]; add('scripts', S[k], { program, hear: !!program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
       says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: !Object.keys(c.args || {}).length && !c.danger, verb: msg('browse-do-it') }); }
   shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });

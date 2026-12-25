@@ -171,7 +171,7 @@ Both are ordinary inserts. Their settings are 0 to 100.
 | insert | setting | default | range |
 |---|---|---|---|
 | COMPRESSOR | THRESHOLD | 60 | -60 to 0 dB |
-| | RATIO | 46 | 1:1 to 20:1 |
+| | RATIO | 20 | 1:1 to 20:1 |
 | | ATTACK | 50 | 0.1 to 100 ms |
 | | RELEASE | 50 | 10 to 1000 ms |
 | TRANSIENT | ATTACK | 70 | 50 is no change, under softens, over sharpens |
@@ -179,7 +179,7 @@ Both are ordinary inserts. Their settings are 0 to 100.
 | | SPEED | 50 | half to twice as fast |
 | | OUTPUT | 50 | -12 to +12 dB |
 
-The COMPRESSOR has a 6 dB soft knee and turns both channels down together. It makes up its gain for a signal at -18 dBFS, except when it is keyed by another track or a pad, where it only ducks. MIX under 100 blends the dry signal back in.
+The COMPRESSOR has a 6 dB soft knee and turns both channels down together. It makes up its gain for a signal at -12.6 dBFS, except when it is keyed by another track or a pad, where it only ducks. MIX under 100 blends the dry signal back in.
 
 TRANSIENT compares fast and slow followers, so it needs no threshold. It moves the level 18 dB at most.
 
@@ -446,7 +446,7 @@ Code: `src/stellate88/Insert.cpp`, `FxPack.cpp`. Tests: `tests/s88fxpack.cpp`, `
 | LAUGH TRACK | ON 4 BARS, CROWD 50, CHANCE 60, LEVEL 50 | a crowd of 1 to 16 laughs on every bar, every 4 bars or at drops |
 | VHS | TRACKING 40, TICKS 30, DROPOUTS 20, TONE 40 | a worn video tape's sound; ticks 29.97 times a second, tone 5 to 14 kHz |
 | AUTO-TALENT | KEY C, SCALE MAJOR, RETUNE 5, AMOUNT 100 | follows the track's newest played note and pulls it to its own scale |
-| PITCH FIX | KEY SONG, SCALE SONG, FOLLOW OFF, SPEED 20, AMOUNT 85, EASE 30, FORMANT 50, LIVE OFF | listens to one voice and tunes it to the song or another track's notes, 55 ms late. LIVE is for singing through it, 6, 10 or 14 ms late for a high, middle or low voice |
+| PITCH FIX | KEY SONG, SCALE SONG, FOLLOW OFF, SPEED 20, AMOUNT 85, EASE 30, FORMANT 50, SINGING NOW OFF | listens to one voice and tunes it to the song or another track's notes, 55 ms late. SINGING NOW is for singing through it, 6, 10 or 14 ms late for a high, middle or low voice |
 | SHOEBOX, mix 60 | SIZE 60, SWELL 30, RISE 60, DAMPING 40 | a small room that swells over 0.2 to 3 s and rises up to 12 dB |
 
 The demo songs [Channel 88](../../ui/spl/songs/channel-88.spl) and [Karaoke mall](../../ui/spl/songs/karaoke-mall.spl) use them. Code: `src/stellate88/Doomed.cpp`. Test: `tests/s88doomed.cpp`.

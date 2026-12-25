@@ -38,7 +38,7 @@ function known(u) {
 /** @type {Map<string, any>} what is waited for: the unit */ const want = new Map();
 /** @type {Set<any>} the pictures on the page */ const views = new Set();
 let worker = null, busy = null, idle = 0, nextId = 1, lost = false;
-const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), u.send ? [u.sync ? 1 : 0, u.div] : 0, u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
+const keyOf = u => JSON.stringify([u.type, u.p, u.mode | 0, u.mix == null ? 100 : Math.round(u.mix), u.send ? [u.sync ? 1 : 0, u.div] : 0, u.type === 'TRANCE GATE' ? u.steps : 0, u.fir || 0, u.ir || 0, u.micro ? [u.micro.name, u.micro.spl, u.micro.code && u.micro.code.length, u.picture] : 0, u.bpm, u.view ? [u.view, u.turn, u.hears, u.odd] : u.turn || 0, u.view === 'notes' || u.type === 'RESONATOR' || u.type === 'HARMONIZER' || u.type === 'RING MOD' ? [u.key, u.scale] : 0]);
 function hire() {
   if (worker || lost) return worker;
   if (typeof Worker === 'undefined' || root.__JUCE__) { lost = true; return null; } // (an app or a plug-in has no engine for the page)
@@ -47,7 +47,7 @@ function hire() {
   worker.onerror = e => { console.warn('pictures', e.message); worker = null; lost = true; if (busy) want.set(busy.key, busy.u); busy = null; next(); };
   return worker;
 }
-function keep(key, data) { kept.delete(key); kept.set(key, data); if (kept.size > 300) kept.delete(kept.keys().next().value); for (const v of views) if (v.key === key) v.show(); }
+function keep(key, data) { kept.delete(key); kept.set(key, data); if (kept.size > 300) kept.delete(kept.keys().next().value); for (const v of views) if (v.key === key) v.show(true); }
 function next() {
   clearTimeout(idle); if (busy) return;
   for (const key of want.keys()) if (![...views].some(v => v.key === key)) want.delete(key); // (a place a drag has gone past is not measured)
@@ -221,12 +221,16 @@ function read(o) {
 }
 
 // ================================================================== on the page
-const still = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }, last = new Map();
+const still = root.matchMedia ? root.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const beatNow = () => { const m = M(), tr = m.transport; return tr && tr.playing && !still.matches ? (typeof m.heardSteps === 'function' ? m.heardSteps() : tr.posSteps || 0) / 4 : -1; };
 let drags = 0, looking = 0;
 /** while there are pictures: each frame while it plays or something is dragged, ten times a second otherwise */
 function look() {
-  looking = 0; for (const v of views) if (v.el.isConnected) { v.seen = true; v.show(); } else if (v.seen) v.end();
+  looking = 0;
+  for (const v of views) {
+    if (v.el.isConnected) { v.seen = true; v.show(); }
+    else if (v.seen) v.end();
+  }
   if (!views.size) { next(); return; } const quick = root.S88Plain.dragging || beatNow() >= 0;
   looking = quick ? root.requestAnimationFrame(look) : root.setTimeout(look, 100);
 }
@@ -234,7 +238,13 @@ function view(o) {
   const { h } = root.S88Plain, nice = o.nice || (s => s), art = h('div', { class: 'fxp-art', 'aria-hidden': 'true' }), out = h('output'), dot = h('u', { role: 'slider', tabindex: 0, 'data-k': 'pic.' + o.id }), el = h('div', { class: 'fxp', style: { '--c': o.color || '#4d5358' } }, art, dot, out);
   let w = 0, ht = 0, g = null, drawn = null, t = null, text = '', nowAt = null, held = null;
   const named = q => { const s = nice(q.name); return s + ' ' + (q.list ? nice(String(q.list[Math.round(q.v)] ?? '')) : inUnits(t.u, q.def, q.v)); };
-  const me = { el, key: '', seen: false, show, end() { ro.disconnect(); views.delete(me); } };
+  let visible = !root.IntersectionObserver;
+  const io = root.IntersectionObserver && new root.IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].isIntersecting;
+    if (visible) show(); else me.key = '';
+  });
+  const me = { el, key: '', seen: false, show, end() { io?.disconnect(); ro.disconnect(); views.delete(me); } };
+  io?.observe(el);
   const ro = new ResizeObserver(() => { const a = el.clientWidth, b = el.clientHeight; if (a !== w || b !== ht) { w = a; ht = b; drawn = null; show(); } });
   function place() {
     const x = g.x0 + placeX(t) * (g.x1 - g.x0), y = g.y1 - clamp((t.y.v - t.y.min) / span(t.y), 0, 1) * (g.y1 - g.y0);
@@ -243,9 +253,11 @@ function view(o) {
     for (const [k, v] of Object.entries({ 'aria-label': nice(t.u.type) + ': ' + nice(t.x.name) + ' across, ' + nice(t.y.name) + ' up', 'aria-valuemin': t.x.min, 'aria-valuemax': t.x.max, 'aria-valuenow': t.x.v, 'aria-valuetext': n })) dot.setAttribute(k, String(v));
   }
   function show() {
+    if (!visible || doc.hidden) { me.key = ''; return; }
     const r = read(o); if (!r) { me.key = ''; return; } t = r; const key = keyOf(r.u); me.key = key; if (w < 20 || ht < 20) return;
-    const d = dataFor(r.u, key) || last.get(o.id);
-    if (d && d !== drawn) { drawn = d; last.delete(o.id); last.set(o.id, d); if (last.size > 60) last.delete(last.keys().next().value); g = draw(d, w, ht); art.innerHTML = `<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}"><g class="fx-art">${g.html}</g><g class="fx-now"></g></svg>`; nowAt = null; el.dataset.kind = d.kind; }
+    const d = dataFor(r.u, key);
+    if (!d && g) { drawn = g = null; art.replaceChildren(); }
+    if (d && d !== drawn) { drawn = d; g = draw(d, w, ht); art.innerHTML = `<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}"><g class="fx-art">${g.html}</g><g class="fx-now"></g></svg>`; nowAt = null; el.dataset.kind = d.kind; }
     el.toggleAttribute('data-wait', !g); el.toggleAttribute('data-old', !!g && d !== kept.get(key) && d !== known(r.u)); if (!g) return; place(); beat();
   }
   /** where the song is, on a picture that goes round with it */
@@ -263,8 +275,8 @@ function view(o) {
   dot.addEventListener('pointerdown', ev => {
     if (ev.button || !t || !g || held) return; ev.preventDefault(); ev.stopPropagation(); dot.focus({ preventScroll: true }); dot.setPointerCapture(ev.pointerId); root.S88Plain.dragging = true; el.dataset.held = '';
     // (the page may be drawn larger or smaller than it is: the hand's way is measured in the picture's own size)
-    const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1; held = { id: ev.pointerId, merge: 'picture' + performance.now() + '.' + (++drags), x: ev.clientX, y: ev.clientY, vx: t.x.v, fx: placeX(t), fy: (t.y.v - t.y.min) / span(t.y), z };
-    const move = q => { if (q.pointerId !== held.id) return; const slow = q.shiftKey ? 0.1 : 1, fx = clamp(held.fx + (q.clientX - held.x) / held.z / Math.max(1, g.x1 - g.x0) * slow, 0, 1), fy = clamp(held.fy - (q.clientY - held.y) / held.z / Math.max(1, g.y1 - g.y0) * slow, 0, 1); put(q.clientX === held.x ? held.vx : valueX(t, fx), t.y.min + fy * span(t.y), held.merge); };
+    const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1; held = { width: g.x1 - g.x0, height: g.y1 - g.y0, id: ev.pointerId, merge: 'picture' + performance.now() + '.' + (++drags), x: ev.clientX, y: ev.clientY, vx: t.x.v, fx: placeX(t), fy: (t.y.v - t.y.min) / span(t.y), z };
+    const move = q => { if (q.pointerId !== held.id) return; const slow = q.shiftKey ? 0.1 : 1, fx = clamp(held.fx + (q.clientX - held.x) / held.z / Math.max(1, held.width) * slow, 0, 1), fy = clamp(held.fy - (q.clientY - held.y) / held.z / Math.max(1, held.height) * slow, 0, 1); put(q.clientX === held.x ? held.vx : valueX(t, fx), t.y.min + fy * span(t.y), held.merge); };
     const end = q => { if (q.pointerId !== held.id) return; dot.removeEventListener('pointermove', move); dot.removeEventListener('pointerup', end); dot.removeEventListener('pointercancel', end); held = null; delete el.dataset.held; root.S88Plain.dragging = false; if (o.done) o.done(); };
     dot.addEventListener('pointermove', move); dot.addEventListener('pointerup', end); dot.addEventListener('pointercancel', end);
   });
@@ -286,7 +298,7 @@ function track(o) {
   const me = { el: o.el, key: '', seen: false, show: o.show, end() { views.delete(me); o.end(); } };
   views.add(me);
   if (!looking) looking = root.setTimeout(look, 0);
-  return { see(u) { me.key = keyOf(u); const d = dataFor(u, me.key); return d && d.kind === u.view ? d : null; }, close: () => me.end() };
+  return { pause() { me.key = ''; }, see(u) { me.key = keyOf(u); const d = dataFor(u, me.key); return d && d.kind === u.view ? d : null; }, close: () => me.end() };
 }
 
 root.S88FxPictures = { track, view, draw, ready, kindOf, snapped };

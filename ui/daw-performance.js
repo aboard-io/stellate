@@ -51,17 +51,18 @@ function tempoItems() {
   }];
 }
 const frozen = tr => tr.freeze ? msg(tr.freeze.stale ? 'print-stale' : 'print-frozen') : '';
+async function printTrack(g,t,id,range = {}) {
+  g.say(msg('print-wait'));
+  try {
+    if (await C.exec(id,{ t,...range }) === false) return g.say(msg('print-failed'));
+    g.paint();
+    g.say(id === 'track.freeze' ? msg('print-frozen') : msg('print-done'));
+  } catch { g.say(msg('print-failed')); }
+}
 function trackItems(g,t) {
   const tr = M.song.tracks[t], sec = M.song.sections[g.U.k];
   const from = g.secStart(g.U.k) + 1;
-  async function run(id,range = {}) {
-    g.say(msg('print-wait'));
-    try {
-      if (await C.exec(id,{ t,...range }) === false) return g.say(msg('print-failed'));
-      g.paint();
-      g.say(id === 'track.freeze' ? msg('print-frozen') : msg('print-done'));
-    } catch { g.say(msg('print-failed')); }
-  }
+  const run = (id, range) => printTrack(g,t,id,range);
   return [
     tr.freeze && { head:frozen(tr) },
     tr.freeze && { label:msg('print-thaw'), go:() => g.act('track.unfreeze',{ t }) },
@@ -73,5 +74,6 @@ function trackItems(g,t) {
       go:() => run('track.bounceInPlace',{ from,to:from + g.secBars(sec) - 1 }) }, '-'
   ];
 }
-window.S88Performance = { controls, tempoItems, trackItems, frozen };
+window.S88Performance = { controls, tempoItems, trackItems, frozen,
+  bounce: (g,t) => printTrack(g,t,'track.bounceInPlace') };
 })();

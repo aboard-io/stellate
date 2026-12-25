@@ -3,6 +3,7 @@
 // Run it when an insert, its starting settings or the measuring changes. --times prints how long each took.
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url)), require = createRequire(import.meta.url);
@@ -12,7 +13,8 @@ const M = globalThis.S88, X = require(root + 'ui/kit/fx-measure.js');
 
 /** an engine in node, as the Worker has one */
 export async function engine() {
-  const m = await require(root + 'ui/s88engine.js')({ wasmBinary: readFileSync(root + 'ui/s88engine.wasm'), print() {}, printErr() {} });
+  const base = resolve(process.env.S88_ENGINE_DIR || root + 'ui', 's88engine');
+  const m = await require(base + '.js')({ wasmBinary: readFileSync(base + '.wasm'), print() {}, printErr() {} });
   m._s88_init(44100, 128);
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   return { call(cmd, ...args) { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } },

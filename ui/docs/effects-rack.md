@@ -112,7 +112,11 @@ To hear a track with and without an effect:
 4. If the effect does not help, click the cross.
    The box goes away, and the place is free again.
 
-> **Tip:** An effect often seems better only because it is louder. Lower its level setting until both states are equally loud, and then compare.
+On a face with **Listen**, press it to hear the difference between the input and the sound at the current **Mix**. Close the face to stop listening.
+
+To compare settings in the web app, choose **Preset** then **Compare two versions**. Change B, including Mix or the trigger. Press Play. The app measures the same passage twice, starting at the current bar. It plays up to two bars in a loop, with an eight-second limit. **Loudness matched** shows how much the louder version was turned down. Switch between **A** and **B**. If there is no match, the song keeps playing as it was.
+
+Choose **Keep this one, stop comparing** for one Undo step, or close the face to discard both versions. The listening level stays out of the song.
 
 ## Choosing an effect
 
@@ -524,7 +528,7 @@ Table: Effects for pitch and harmony
 | [FREQ SHIFT](ref/ref-inserts.md#freq-shift) | Moves every part of the sound by the same number of hertz. | SHIFT, FEEDBACK, SPREAD, CARRIER |
 | [RESONATOR](ref/ref-inserts.md#resonator) | Adds tuned strings that ring with the sound. | MODE, NOTE, FEEDBACK, DAMPING |
 | [AUTO-TALENT](ref/ref-inserts.md#auto-talent) | Follows the newest note played on the track. | KEY, SCALE, RETUNE, AMOUNT |
-| [PITCH FIX](pitch-fix.md) | Listens to one voice and tunes it. | KEY, SCALE, FOLLOW, SPEED, STRENGTH, EASE, FORMANT, LIVE |
+| [PITCH FIX](pitch-fix.md) | Listens to one voice and tunes it. | KEY, SCALE, FOLLOW, SPEED, STRENGTH, EASE, FORMANT, SINGING NOW |
 
 This cell plays them in the order of the table, after one plain bar. Listen to the pitch and not to the tone.
 

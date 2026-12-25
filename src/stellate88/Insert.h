@@ -37,7 +37,7 @@ inline float thresholdDb(float p) { return -60 + clampf(p, 0, 100) * 0.6f; }    
 inline float ratio(float p) { return s88m::pow(20.f, clampf(p, 0, 100) / 100); }                    // 1:1 .. 20:1
 inline float attackMs(float p) { return 0.1f * s88m::pow(1000.f, clampf(p, 0, 100) / 100); }        // 0.1 .. 100 ms
 inline float releaseMs(float p) { return 10 * s88m::pow(100.f, clampf(p, 0, 100) / 100); }          // 10 .. 1000 ms
-constexpr float KNEE_DB = 6, MAKEUP_REF_DB = -18; // the knee's width; auto makeup gives back the reduction at -18 dBFS
+constexpr float KNEE_DB = 6, MAKEUP_REF_DB = -12.6f; // the knee's width; auto makeup gives back the reduction at -12.6 dBFS
 // the gain (dB, <= 0) for a level x (dB) at threshold t (dB), ratio r, knee k (dB)
 inline float compGainDb(float x, float t, float r, float k = KNEE_DB) {
     const float o = x - t;
@@ -123,6 +123,14 @@ public:
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[insType - INS_HALL16] || libNew[insType - INS_HALL16].load(std::memory_order_acquire)); }
     AquariumReport aquariumNow() const { return aquarium ? aquarium->report() : AquariumReport{}; }
     bool hasAquarium() const { return aquarium != nullptr || aqStore.load(std::memory_order_acquire) != nullptr; }
+    // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
+    bool inPath(const InsertSlot& s, bool running) {
+        if (s.on || !running || s.type != heldType) heldType = s.on ? s.type : INS_OFF;
+        return s.on || (heldType != INS_OFF && bypassLine.get());
+    }
+    void listen(bool on) { difference = on; }
+    void routed(float* scratch, int delay, const InsertSlot& s, float* L, float* R, int n, const Clock& clk,
+                uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* sink = nullptr);
     void tapGlass() { tapped = true; }
     MothReport mothNow() const { return moth ? moth->view : MothReport{}; }
     void lamp(int hz) { hand = hz; }
@@ -189,7 +197,10 @@ private:
     std::atomic<bool> hosted { false };
     float tw[2][256] = {};
     int lat = 0;
-    PdcSlot testLine, userDry;
+    PdcSlot testLine, userDry, bypassLine;
+    int heldType = INS_OFF, prime = 0;
+    bool difference = false;
+    float listening = 0, bypass = 0;
     // USER (1r): the knobs as the last block left them; a change glides there a chunk (mc::CHUNK) at a time
     float uLast[16] = {};
     bool uHave = false;

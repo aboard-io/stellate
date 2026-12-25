@@ -4,12 +4,13 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 import vm from 'node:vm';
 import { splRead } from '../tools/spl_files.mjs';
 
-const require = createRequire(import.meta.url);
-const factory = require('../ui/s88engine.js');
-const wasmBuf = readFileSync(new URL('../ui/s88engine.wasm', import.meta.url));
+const engine = resolve(process.env.S88_ENGINE_DIR || 'ui', 's88engine');
+const factory = createRequire(import.meta.url)(engine + '.js');
+const wasmBuf = readFileSync(engine + '.wasm');
 const wasm = wasmBuf.buffer.slice(wasmBuf.byteOffset, wasmBuf.byteOffset + wasmBuf.byteLength);
 const ok = t => console.log('ok   ' + t);
 
@@ -105,7 +106,7 @@ function render(e, inserts, media, frames, micro = [], o = {}) {
 }
 
 const pumpIns = (p = pumpProg.defaults.slice(), more = {}) => ({ type: 'USER', prog: 0, on: 1, mix: 100, p, ...more });
-const compNat = (p = [60, 46, 50, 50], more = {}) => ({ type: 'COMPRESSOR', on: 1, mix: 100, p, ...more });
+const compNat = (p = [60, 20, 50, 50], more = {}) => ({ type: 'COMPRESSOR', on: 1, mix: 100, p, ...more });
 const compSpl = (p = compProg.defaults.slice(), more = {}) => ({ type: 'USER', prog: 0, on: 1, mix: 100, p, ...more });
 const pitchIns = (p = [0, 0, 0, 20, 85, 30, 50, 0], more = {}) => ({ type: 'PITCH FIX', on: 1, mix: 100, p, ...more });
 
@@ -163,12 +164,12 @@ const eng48 = await openEng(48000, 128);
     const b = render(eng48, [ins], mSt, N, micro);
     const ratio = rms(b.L, N >> 1) / rms(b.R, N >> 1);
     assert.ok(Math.abs(ratio - 2.0) < 0.03, `${name} stereo L/R ratio ${ratio}`);
-    if (name === 'Pitch Fix') {
+    if (name === 'Pitch Fix' || name.startsWith('Comp')) {
       const dbDiff = 20 * Math.log10(rms(b.L, N >> 1) / rms(refSt.L, N >> 1));
-      assert.ok(Math.abs(dbDiff) < 1.0, `Pitch Fix loudness ${dbDiff.toFixed(2)} dB`);
+      assert.ok(Math.abs(dbDiff) < 1.0, `${name} loudness ${dbDiff.toFixed(2)} dB`);
     }
   }
-  ok('mono L==R, stereo image preserved, and Pitch Fix within 1 dB at starting settings');
+  ok('mono L==R, stereo image preserved, and both Compressors and Pitch fix within 1 dB at starting settings');
 }
 
 // ---- 3. No click on parameter jumps and preset switches (repaired SPL & Pitch Fix)
@@ -189,6 +190,21 @@ const eng48 = await openEng(48000, 128);
     for (let i = 10000; i < N - 512; ++i) for (const X of [out.L, out.R]) md2 = Math.max(md2, Math.abs(X[i] - 2 * X[i - 1] + X[i - 2]));
     return md2;
   };
+  // Exercise the monitor command all the way through the engine and back out through the track stems.
+  const input = render(eng48, [], mSin, N);
+  for (const [ins, programs] of [[pumpIns(undefined, { mix: 37 }), [pumpProg]], [compNat(undefined, { mix: 55 }), []]]) {
+    const out = render(eng48, [ins], mSin, N, programs);
+    const heard = render(eng48, [ins], mSin, N, programs, { each: i => {
+      if (!i) assert.equal(eng48.call('insertListen', 0, 0, 0, 1), true);
+    } });
+    assert.equal(eng48.call('insertListen', 0, 0, 0, 0), true);
+    const delay = out.st.mix.pdc.tracks[0];
+    let diff = 0;
+    for (let i = 8000; i < N; ++i) for (const ch of ['L', 'R'])
+      diff = Math.max(diff, Math.abs(heard[ch][i] + out[ch][i] - input[ch][i - delay]));
+    assert.ok(diff < 0.00001, ins.type + ' monitored difference ' + diff);
+  }
+  ok('Listen reconstructs both channels at partial Mix, including lookahead');
   const p0 = pumpIns();
   assert.ok(measureD2(p0, [pumpProg], i => i === 16384 ? pumpIns(p0.p.map((v, k) => k === 4 ? 100 : v)) : i === 24576 ? p0 : null) < 0.01, 'Pump LOWS jump');
   assert.ok(measureD2(p0, [pumpProg], i => i === 16384 ? pumpIns(p0.p.map((v, k) => k === 7 ? 100 : v)) : i === 24576 ? p0 : null) < 0.02, 'Pump AHEAD jump');
@@ -212,8 +228,8 @@ const eng48 = await openEng(48000, 128);
   }) < 0.02, 'Comp SPL presets');
   const pf0 = pitchIns([0, 0, 0, 10, 100, 0, 50, 0]);
   assert.ok(measureD2(pf0, [], i => i === 16384 ? { ...pf0, on: 0 } : i === 24576 ? pf0 : null) < 0.01, 'Pitch Fix on/off');
-  assert.ok(measureD2(pf0, [], i => i === 16384 ? pitchIns([0, 0, 0, 10, 100, 0, 100, 2]) : i === 24576 ? pf0 : null) < 0.01, 'Pitch Fix FORMANT+LIVE');
-  ok('no clicks on Pump LOWS/AHEAD/presets, Comp SPL THRESHOLD/presets, and Pitch Fix on/off/LIVE');
+  assert.ok(measureD2(pf0, [], i => i === 16384 ? pitchIns([0, 0, 0, 10, 100, 0, 100, 2]) : i === 24576 ? pf0 : null) < 0.01, 'Pitch Fix Formant + Singing now');
+  ok('no clicks on Pump LOWS/AHEAD/presets, Comp SPL THRESHOLD/presets, and Pitch Fix on/off/Singing now');
 }
 
 // ---- 4. Silence -> exact zero, denormals and 1e25 spike recovery
@@ -327,10 +343,11 @@ const eng48 = await openEng(48000, 128);
     return worst;
   };
   const ePump = checkTap('Pump mix100', pumpIns(), [pumpProg], mDc, 0);
-  // Compressor at thr=-12 dB (p[0]=80) has 0 dB auto-makeup; at default thr=-24 dB (p[0]=60) auto-makeup is +4.488 dB
-  const eComp0 = checkTap('Comp native 0mk', compNat([80, 46, 50, 50]), [], mBurst, 0);
-  const eCompMk = checkTap('Comp native default', compNat([60, 46, 50, 50]), [], mBurst, 4.488);
-  const eCompSpl = checkTap('Comp SPL default', compSpl([60, 46, 50, 50]), [compProg], mBurst, 4.488);
+  // At -6 dB the reference is below the knee. At -24 dB it is 11.4 dB above threshold.
+  const makeup = 11.4 * (1 - 20 ** -0.2);
+  const eComp0 = checkTap('Comp native 0mk', compNat([90, 46, 50, 50]), [], mBurst, 0);
+  const eCompMk = checkTap('Comp native default', compNat([60, 20, 50, 50]), [], mBurst, makeup);
+  const eCompSpl = checkTap('Comp SPL default', compSpl([60, 20, 50, 50]), [compProg], mBurst, makeup);
   ok(`M.watch gain matches true GR within ${Math.max(ePump, eComp0, eCompMk, eCompSpl).toFixed(3)} dB at 0-sample lag`);
 }
 

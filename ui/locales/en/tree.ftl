@@ -2925,7 +2925,7 @@ tree-high-24 = High 24
 # Track > Sound > Pad strip > Tone > High
 tree-high-cut = High cut
 
-# Choice for Pitch fix Live
+# Choice for Pitch fix Singing now
 tree-high-voice = High voice
 
 # Track > Sound > Pad strip > Tone > High
@@ -3804,7 +3804,7 @@ tree-lip = Lip
 # Play
 tree-listen = Listen
 
-# The effect Pitch fix
+# Choice for tracks.#.extPlugins.#.state
 tree-live = Live
 
 # Track > Sound > Layer > Waves
@@ -3936,7 +3936,7 @@ tree-low-latency-limit-ms = Low latency limit ms
 # Song > Inputs and outputs
 tree-low-latency-mode = Low latency mode
 
-# Choice for Pitch fix Live
+# Choice for Pitch fix Singing now
 tree-low-voice = Low voice
 
 # Track > Sound > Pad strip > Tone > Low
@@ -4146,7 +4146,7 @@ tree-middle-below = Middle below
 # Track > Sound > Pad strip > Tone > Middle
 tree-middle-how-wide = Middle, how wide
 
-# Choice for Pitch fix Live
+# Choice for Pitch fix Singing now
 tree-middle-voice = Middle voice
 
 # Track > Sound > Pad strip > Tone > Middle
@@ -7262,6 +7262,9 @@ tree-singer-engine = Singer engine
 
 # Track > Sound > Layer
 tree-singers = Singers
+
+# The effect Pitch fix
+tree-singing-now = Singing now
 
 # The effect Aquarium
 tree-sink = sink

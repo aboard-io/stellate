@@ -21,8 +21,8 @@ effect PUMP
   family dynamics
   input B optional "Hears"
   signal buzz
-  control DEPTH "Depth" linear 0 100 "%" "How far the sound dips. At 100% it goes silent."
-  control LENGTH "Length" linear 5 100 "%" "How much of the note the dip lasts, from its lowest point until the sound is back."
+  control DEPTH "Depth" linear 0 100 "%" "Gain reduction. How far the sound dips. At 100% it goes silent."
+  control LENGTH "Length" linear 5 100 "%" "Release time. How much of the note the dip lasts, from its lowest point until the sound is back."
   control EVERY "Every" choice 0 10 "" "The note that one dip belongs to. When it dips on hits, this sets how long 100% is."
   mark EVERY 0 "2 bars"
   mark EVERY 10 "1 bar"
@@ -39,16 +39,16 @@ effect PUMP
   mark ON 0 "The beat"
   mark ON 100 "Hits"
   switch LOWS "Only the lows" "Move just the bass and leave the rest where it is."
-  control BEND "Bend" linear -100 100 "%" "Below 0 the sound comes back early and settles. Above 0 it stays down, then rushes back."
+  control BEND "Bend" linear -100 100 "%" "Release curve. Below 0 the sound comes back early and settles. Above 0 it stays down, then rushes back."
   control HOLD "Hold" linear 0 90 "%" "How much of the length it stays all the way down."
-  control AHEAD "Ahead" linear 1 50 "ms" "How long before the beat or the hit the dip begins. It reaches the bottom exactly on it."
+  control AHEAD "Ahead" linear 1 50 "ms" "Lookahead. How long before the beat or the hit the dip begins. It reaches the bottom exactly on it."
   control PATTERN "Pattern" choice 0 2 "" "Which of the notes get a dip."
   mark PATTERN 0 "All"
   mark PATTERN 50 "Off beat"
   mark PATTERN 100 "Gallop"
-  control BELOW "Lows below" exp 40 600 "Hz" "Where the lows end, when only the lows dip."
-  control HEAR "Hears above" linear -60 0 "dB" "How loud a hit has to be. Engineers call this the threshold."
-  control KEYTOP "Hears below" exp 60 20000 "Hz" "Turn this down to hear only the kick in a whole drum track."
+  control BELOW "Lows below" exp 40 600 "Hz" "Crossover frequency. Where the lows end, when only the lows dip."
+  control HEAR "Threshold" linear -60 0 "dB" "How loud a hit has to be. Engineers call this the threshold."
+  control KEYTOP "Kick filter" exp 60 20000 "Hz" "Lower the sidechain low-pass cutoff to favour the kick in a whole kit."
   switch SOLO "Listen" "Play only what the dip takes away."
   main DEPTH
   group "Shape" BEND HOLD AHEAD
@@ -59,7 +59,7 @@ effect PUMP
   handle DEPTH up
   handle LENGTH across
   handle BEND shade
-  live gain dip hits fire
+  live gain dip hits fire level
   listen SOLO
   preset "Four on the floor" { DEPTH: 70, LENGTH: "75%", EVERY: "1/4", ON: "The beat", LOWS: 0, BEND: 50, HOLD: 0, AHEAD: "6ms", PATTERN: "All" }
   preset "Make room for the kick" { DEPTH: 60, LENGTH: "60%", EVERY: "1/8", ON: "Hits", LOWS: 0, BEND: 40, HOLD: 10, AHEAD: "4ms", PATTERN: "All", KEYTOP: 13 }

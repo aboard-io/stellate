@@ -21185,7 +21185,7 @@
    "id": "864144e9ba",
    "text": "Tame loud peaks on both channels together. A soft knee eases into compression.",
    "at": [
-    "effects/compressor:6 about"
+    "effects/compressor:8 about"
    ]
   },
   {
@@ -33120,14 +33120,6 @@
    ]
   },
   {
-   "id": "d15119485c",
-   "text": "Start at 1:1. Raise Ratio, then lengthen Attack to let the start of the hit through.",
-   "at": [
-    "effects/compressor:4 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "d1514d8454",
    "text": "EACH NOTE SETS OFF MORE, EACH SOME SCALE STEPS ON, LATER AND SOFTER THAN THE ONE BEFORE",
    "at": [
@@ -35420,6 +35412,14 @@
    "at": [
     "libraries/cabinet-filters:227 @module about"
    ]
+  },
+  {
+   "id": "df02e11e50",
+   "text": "Start gently. Raise Ratio, then lengthen Attack to let the start of the hit through.",
+   "at": [
+    "effects/compressor:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "df0a6ad6ff",

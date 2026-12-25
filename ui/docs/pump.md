@@ -23,7 +23,7 @@ To make a sound dip for the kick:
 5. Play the song.
    The bass goes down each time the kick hits.
 
-This is one step of **Undo**. From a drum track, Pump listens only to the lowest sounds, so that the kick sets it off and the hi-hat does not. To let other drums set it off, open **More** and turn up **Hears below**.
+This is one step of **Undo**. When the menu says **its kick**, Pump listens to that pad alone. Choose the whole kit under **Hears** to let other drums set it off too.
 
 ## Drawing the dip
 
@@ -55,11 +55,13 @@ Table: Settings of Pump
 | **Hold** | Sets how much of the length the sound stays all the way down. |
 | **Ahead** | Sets how long before the beat the dip begins. The lowest point is on the beat. |
 | **Pattern** | Gives a dip to every note, to the off beats, or to three notes of four. |
-| **Hears above** | Sets how loud a hit has to be. Engineers call this the threshold. |
-| **Hears below** | Leaves out the high part of what it hears. |
+| **Threshold** | Sets how loud a hit has to be. Engineers call this the threshold. |
+| **Kick filter** | Leaves out the high part of what it hears. |
 | **Lows below** | Sets where the bass ends, for **Only the lows**. |
 
-**Listen** plays only what the dip takes away. It stops when you close Pump.
+**Listen** plays only what the dip takes away. It follows **Mix** and stops when you close Pump. It leaves the song and Undo alone.
+
+In the web app, choose **Compare two versions** under **Preset**. B starts with the sound of A. Change either version, including Mix and Hears. Wait for **Loudness matched**, then switch between A and B to hear the same passage. The quieter version sets the listening level. Keep one version to write it into the song in one step, without the listening adjustment. Closing the face discards both drafts.
 
 Table: Presets of Pump
 

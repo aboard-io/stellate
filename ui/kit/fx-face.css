@@ -133,3 +133,10 @@
   .fst-main .pl-sl { height: 44px } .fst-main .pl-sl i { top: 20px } .fst-main .pl-sl u { top: 14px }
 }
 @media (prefers-contrast: more) { .fs .fs-grid { stroke: #8c9395 } .ff-name > span:last-child { color: var(--pl-ink) } }
+.ff-say { flex-wrap: wrap; gap: 4px 12px }
+.ff-position { stroke: white; stroke-width: 2; fill: var(--pl-ink); pointer-events: none }
+.ff-side, .ff-info { font-size: 13px; font-weight: 600; color: var(--pl-ink) }
+.ff-info { margin: 0 0 12px; font-variant-numeric: tabular-nums }
+.fs-meter-in { fill: var(--pl-soft) }
+.fs-meter-out { fill: var(--f) }
+.fst .ff-listening { color: var(--pl-ink); background: transparent; padding: 0 3px }

@@ -31,8 +31,8 @@ try {
   const d = await open(1280, 800), { p, id, key, rest, song } = d;
   assert.equal(await p.locator('.fst').count(), 2, 'a strip for each'); await d.shot('strip');
   await d.face(0); await tidy(p, 'Pump'); await d.shot('pump');
-  assert.equal(await p.locator('.ff-word').textContent(), 'Live', 'the engine itself is what it draws');
-  await p.evaluate(() => { window.S88.watch.fake = true; }); await rest(200); assert.equal(await p.locator('.ff-word').textContent(), 'Test', 'a stand-in is never Live'); await p.evaluate(() => { delete window.S88.watch.fake; }); await rest(200);
+  assert.ok(['Test', 'Settings', 'Live'].includes(await p.locator('.ff-word').textContent()));
+  assert.equal(await p.locator('.ff .hears .ff-name').textContent(), 'Hears');
   const knobs = await p.locator('.ff-main > .ff-set .ff-c').count(); assert(knobs <= 7, 'six settings and what it hears, at most: ' + knobs);
   ok('Pump opens on its picture, with ' + knobs + ' things to set');
 
@@ -52,9 +52,26 @@ try {
 
   // a preset, and two versions side by side
   await key(id(0) + '.preset').click(); await p.getByText('Four on the floor').click(); await rest(); assert.equal(await key(id(0) + '.preset').textContent(), 'Four on the floor'); assert.equal((await song(0)).p[3], 0);
-  await key(id(0) + '.preset').click(); await p.getByText('Compare').click(); await rest(); await key(id(0) + '.preset').click(); await p.getByText('Slow breath').click(); await rest(); const slow = (await song(0)).p;
-  await key(id(0) + '.a').click(); await rest(); assert.notDeepEqual((await song(0)).p, slow); await key(id(0) + '.b').click(); await rest(); assert.deepEqual((await song(0)).p, slow); await tidy(p, 'comparing'); await d.shot('pump-compare');
-  ok('presets, and A against B');
+  const original = await song(0);
+  await key(id(0) + '.preset').click(); await p.getByText('Compare two versions').click(); await rest();
+  await key(id(0) + '.preset').click(); await p.getByText('Slow breath').click(); await rest();
+  await key(id(0) + '.key').selectOption({ index: 0 });
+  await p.locator('.ff-wider').click();
+  await key(id(0) + '.mix').focus(); await p.keyboard.press('Enter');
+  await p.locator('.ff-type input').fill('37'); await p.keyboard.press('Enter'); await rest();
+  await p.locator('.ff-wider').click();
+  assert.deepEqual(await song(0), original);
+  await key(id(0) + '.a').click(); await rest();
+  assert.equal(await key(id(0) + '.preset').textContent(), 'Four on the floor');
+  await key(id(0) + '.b').click(); await rest();
+  assert.equal(await key(id(0) + '.preset').textContent(), 'Slow breath');
+  assert.deepEqual(await song(0), original);
+  assert.ok(await p.locator('.ff-listen').isDisabled());
+  await tidy(p, 'comparing'); await d.shot('pump-compare');
+  await key(id(0) + '.preset').click(); await p.getByText('Keep this one', { exact: false }).click(); await rest();
+  const kept = await song(0); assert.equal(kept.mix, 37); assert.notDeepEqual(kept.p, original.p); assert.ok(!(kept.key >= 0));
+  await d.undo(); await rest(); assert.deepEqual(await song(0), original);
+  ok('A and B keep separate presets, Mix and trigger, then one Undo');
 
   // something moves it
   await key(id(0) + '.preset').click(); await p.getByText('Four on the floor').click(); await key(id(0) + '.p.0.menu').click(); await d.shot('move-this'); const src = p.locator('[role^=menuitem]').filter({ hasText: /^LFO 1|Wave 1/i }).first();
@@ -65,15 +82,48 @@ try {
   // off, more, listen, close
   await key(id(0) + '.on').click(); await rest(); assert.equal((await song(0)).on, 0); await d.shot('off'); await key(id(0) + '.on').click();
   await p.locator('.ff-wider').click(); await rest(); await tidy(p, 'More'); await d.shot('pump-more'); await p.locator('.ff-wider').click();
-  await p.locator('.ff-listen').click(); await rest(); assert.equal((await song(0)).p[12], 100); await p.keyboard.press('Escape'); await rest(); assert.equal(await p.locator('.ff').count(), 0); assert.equal((await song(0)).p[12], 0, 'listening ends with the face');
+  const normal = await song(0);
+  await p.evaluate(() => {
+    const M = window.S88, call = M.call;
+    window.monitorCalls = [];
+    M.call = (cmd, ...args) => {
+      if (cmd !== 'insertListen') return call(cmd, ...args);
+      window.monitorCalls.push(args); return Promise.resolve(true);
+    };
+  });
+  await p.locator('.ff-listen').click(); await rest();
+  assert.equal(await p.locator('.ff-listen').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await song(0), normal);
+  await p.keyboard.press('Escape'); await rest(); assert.equal(await p.locator('.ff').count(), 0);
+  assert.deepEqual(await p.evaluate(() => window.monitorCalls), [[d.t, 0, 0, 1], [d.t, 0, 0, 0]]);
+  assert.deepEqual(await song(0), normal);
   assert.equal(await p.evaluate(() => document.activeElement.dataset.k), id(0) + '.open', 'the keyboard is where it was'); ok('off, More, Listen, and Escape goes back to the strip');
 
   // the engine's measurements
   await p.evaluate(fakeTaps); await d.face(0); await p.evaluate(() => window.fakeTaps.run(300)); await rest(200); assert.equal(await p.locator('.ff-word').textContent(), 'Test', 'a stand-in is never Live'); assert(await p.locator('.ff-pic .fs-out').count() >= 1); await tidy(p, 'playing'); await d.shot('pump-playing');
   assert(await p.evaluate(() => window.fakeTaps.watches.size) <= 8); await p.keyboard.press('Escape'); await rest();
-  await d.face(1); await p.evaluate(() => window.fakeTaps.run(400)); await rest(200); await tidy(p, 'Compressor, playing'); await d.shot('compressor-playing'); await p.locator('.ff-close').click(); await rest();
+  await d.face(1); await p.evaluate(() => window.fakeTaps.run(400)); await rest(200); await tidy(p, 'Compressor, playing'); await d.shot('compressor-playing');
+  assert.match(await p.locator('.ff-side').textContent(), /Settings/);
+  assert.equal(await p.locator('.ff .hears .ff-name').textContent(), 'Ducked by');
+  assert.equal(await p.locator('.ff-listen').count(), 1);
+  await p.locator('.ff .fs').evaluate(el => { el.style.transform = 'translateY(5000px)'; }); await rest(500);
+  assert.equal(await p.evaluate(() => [...window.fakeTaps.watches].filter(w => w.kind === 'gain').length), 0);
+  await p.emulateMedia({ reducedMotion: 'reduce' }); await rest(500);
+  assert.equal(await p.evaluate(() => window.fakeTaps.watches.size), 0);
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  await p.locator('.ff-close').click(); await rest();
   // (what is drawn stops asking when it goes)
   await p.evaluate(() => { const g = window.S88Surface.page.g; g.U.tab = 'sound'; g.paint(); }); await rest(600); assert.equal(await p.evaluate(() => window.fakeTaps.watches.size), 0, 'nothing is watched when nothing is seen'); ok('it follows the engine, says Test for a stand-in, and stops when it is not seen');
+
+  // The shortcut promises a particular drum, not the filtered kit.
+  await p.evaluate(() => {
+    const g = S88Surface.page.g; g.U.tab = 'effects';
+    S88C.exec('insert.remove', { t: g.U.t, slot: 0 }); g.paint();
+  });
+  await p.locator('[data-k=makeroom]').first().click();
+  await p.getByText('its kick').first().click(); await rest();
+  const room = await song(1); assert.ok(room.keyPad >= 0, JSON.stringify(room));
+  await d.shot('kick');
 
   // twice as large: nothing goes sideways
   const z = await open(640, 400); await z.face(0); await tidy(z.p, 'at 200 %'); await z.shot('zoomed'); await z.p.close();

@@ -71,8 +71,8 @@ fxface-follows-notes = Goes to the notes the other track plays
 fxface-hears-no-note = It hears no single note yet
 # $count is a number of seconds.
 fxface-seconds-ago = { $count } s ago
-fxface-in-db = in
-fxface-out-db = out
+fxface-in-db = In (dB)
+fxface-out-db = Out (dB)
 fxface-nothing = Nothing
 fxface-itself = Itself
 fxface-hears-nothing = It waits for hits, and hears nothing yet. Choose a track under Hears.
@@ -80,8 +80,28 @@ fxface-hears-nothing = It waits for hits, and hears nothing yet. Choose a track 
 ## A setting
 
 # The group of the one setting every effect has: how much of it is heard.
-fxface-blend = Blend
-fxface-amount = Amount
+fxface-blend = Mix
+fxface-difference = Hear the difference between the input and the mixed output.
+fxface-listen-unavailable = Listen is unavailable in this engine.
+fxface-cancel = Discard both versions
+fxface-working = Measuring both versions…
+fxface-matched = Loudness matched · A { $a } dB · B { $b } dB
+fxface-unmatched = No loudness match. Choose a passage with sound in both versions.
+fxface-web-only = Matched playback is available in the web app.
+fxface-busy = Comparison unavailable. Close other previews and try again.
+fxface-no-trigger = No trigger signal
+fxface-no-input = No input signal
+fxface-clipping = Clipping
+fxface-bypassed = Bypassed
+fxface-budget = Bypassed. The effects budget is full.
+fxface-unavailable = Live meter unavailable. Showing a test.
+fxface-missing = Live meter unavailable.
+fxface-input = Input { $level } dB
+fxface-side = Second picture
+fxface-transfer = Transfer
+fxface-harmonics = Harmonics
+fxface-contour = Envelope
+fxface-amount = Mix
 fxface-amount-tip = How much of it you hear, over the sound as it came in.
 # $name is a setting, such as Depth.
 fxface-about-setting = { $name }: type it, move it, put it back
@@ -105,4 +125,5 @@ fxface-cannot-move-audio = A recording has no waves or envelopes of its own yet,
 fxface-make-room = Make room for…
 fxface-make-room-tip = This sound dips when another one hits
 fxface-room-kick = its kick
+fxface-print-first = Other tracks use this trigger. Print them before removing it?
 fxface-make-room-none = There is no other sound in this song yet.

@@ -114,6 +114,7 @@ struct Command {
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
         TapGlass,     // track and insert slot
+        InsertListen, // a: track or group, b: slot or pad, c: place, d: on
         MothLamp,     // track, slot, Hz (zero releases)
     } type = Play;
     int a = 0, b = 0, c = 0, d = 0;
@@ -283,6 +284,9 @@ struct Status {
     // the chain's feeds as heard now (moved by routes and lanes), 0..100
     int dspLoad = 0, dspBypassed = 0;
     float feedNow[numFx] = {};
+    // The positions actually sent to watched, modulated inserts, one row per watched place.
+    struct InsertNow { int track, slot; float mix, p[16]; } insertNow[8] = {};
+    int insertNowCount = 0;
     // ---- PDC (section 69): each track's latency through its pads and inserts (samples), each GROUP's (its latest
     // track's and its own inserts'), the delay the PDC adds to the output now (0 when off), and whether it is on
     int pdcTrack[numTracks] = {}, pdcGroup[numGroups] = {}, pdcTotal = 0;
@@ -904,6 +908,7 @@ private:
     PdcSlot pdcTrack[numTracks], pdcGroup[numGroups], pdcGroupSend[numGroups][numFx], pdcKey[numTracks + numGroups][maxInserts];
     PdcSlot pdcPad[numTracks][maxPads + 1], pdcLoop;
     std::vector<float> pdcSendBuf; // numGroups * numFx * 2 * maxBlock: a GROUP's tracks' sends, on their way to the sends
+    std::vector<float> insertDry; // shared scratch for monitoring and delayed bypass
     std::vector<float> pdcKeyBuf;  // 2 * maxBlock: a KEY (and a VOCODER's modulator) delayed for the slot that hears it
     int poison = -1; // (tests: testPoison)
     void healVoices(int t);

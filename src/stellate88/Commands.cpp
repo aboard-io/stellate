@@ -378,6 +378,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     // ---- THE LOOPER (section 60)
     // ---- THE TAPE TABLE (StudioTape.cpp)
     if (cmd == "tableAct") { const int k = tableAct(a[0].str(""), D(1, 0)); if (k < 0) return "FULL"; return k > 0; }
+    if (cmd == "insertListen") {
+        const int owner = I(0, -1), slot = I(1, -1), place = I(2, -1);
+        if (place < 0 || place > 2 || owner < 0 || owner >= (place == 1 ? numGroups : numTracks)
+            || slot < 0 || slot >= (place == 2 ? maxPads : maxInserts)) return false;
+        command({ C::InsertListen, owner, slot, place, I(3, 0) });
+        return true;
+    }
     if (cmd == "mothLamp") {
         const int track = I(0, -1), slot = I(1, -1), hz = I(2, -1);
         if (track < 0 || track >= numTracks || slot < 0 || slot >= maxInserts) return false;
