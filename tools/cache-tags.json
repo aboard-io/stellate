@@ -3,33 +3,41 @@
     "tag": "1",
     "hash": "5abab128fca41b53"
   },
+  "fit-guess-net.js": {
+    "tag": "1",
+    "hash": "bc62b5b2f97cc643"
+  },
+  "fit-guess.js": {
+    "tag": "1",
+    "hash": "0147b54d5f0125e3"
+  },
   "fit-job.js": {
-    "tag": "2",
-    "hash": "98de5e494dfa8188"
+    "tag": "3",
+    "hash": "c615c6a9c11b4c38"
   },
   "fit-notes.js": {
-    "tag": "2",
-    "hash": "5f3b00908df7d413"
+    "tag": "3",
+    "hash": "12747c5ad63e5a1a"
   },
   "fit-recorder.js": {
-    "tag": "1",
-    "hash": "6abe2e1216b09d79"
+    "tag": "2",
+    "hash": "4f86a126c193c7c5"
   },
   "fit-search.js": {
-    "tag": "3",
-    "hash": "e8a6c73a88d4a06d"
+    "tag": "4",
+    "hash": "b289d93df49a977a"
   },
   "fit-worker.js": {
-    "tag": "2",
-    "hash": "8ee432fb4f78c775"
+    "tag": "3",
+    "hash": "f18ce2288af0a047"
   },
   "s88fit.js": {
-    "tag": "2",
-    "hash": "3fbb55a8c5a19a90"
+    "tag": "3",
+    "hash": "a5b804bb3a2fad0c"
   },
   "s88fit.wasm": {
-    "tag": "3",
-    "hash": "fb8f03a400f53d5f"
+    "tag": "4",
+    "hash": "fad3c65895d8bbc5"
   },
   "worklet.js": {
     "tag": "12",

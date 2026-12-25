@@ -68,10 +68,10 @@ function shape(x, note, W, H) {
 }
 
 window.S88Rooms.made.model = async (el, g) => {
-  await window.S88Rooms.need('fit-notes.js?2', 'fit-job.js?2', 'fit-search.js?3');
+  await window.S88Rooms.need('fit-notes.js?3', 'fit-job.js?3', 'fit-search.js?4');
   const J = window.S88FitJob, still = matchMedia('(prefers-reduced-motion: reduce)');
   state.tools ||= { job: J, notes: window.S88FitNotes, search: () => window.S88FitSearch(), shapes: window.S88ModelShapes };
-  let gone = false, models = [], sample = 0, frame = 0, wake = [];
+  let gone = false, models = [], sample = 0, frame = 0, wake = [], takeId = 0;
   const waves = new WeakMap();
   const audio = window.S88Rooms.modelAudio(() => paint());
   state.catalog().then(l => { models = l; paint(); });
@@ -114,10 +114,12 @@ window.S88Rooms.made.model = async (el, g) => {
   // ================================================================ what the person gives it
   async function take(file) {
     if (!file) return;
+    const id = ++takeId;
     audio.play({ on: false });
+    if (audio.recording) await audio.finish(true);
     let x = null;
     try { x = await audio.read(file); } catch { /* not a sound file */ }
-    if (gone) return;
+    if (gone || id !== takeId) return;
     if (!x) { state.error = 'unreadable'; paint(); return; }
     await state.load(x);
   }
@@ -126,17 +128,22 @@ window.S88Rooms.made.model = async (el, g) => {
   state.room = {
     choose() { picker.click(); return true; },
     async record() {
-      if (audio.recording) { const x = await audio.finish(); paint(); if (x) state.load(x); return true; }
+      if (audio.starting) return true;
+      if (audio.recording) { const x = await audio.finish(); if (gone) return true; paint(); if (x) state.load(x); return true; }
+      ++takeId;
+      audio.play({ on: false });
+      state.discard?.();
       state.error = '';
       try { await audio.record((peak, s) => { record.style.setProperty('--level', Math.min(1, Math.max(0, 1 + 20 * Math.log10(Math.max(1e-4, peak)) / 60)).toFixed(3)); sample = Math.floor(s); label(); }); }
-      catch { state.error = 'microphone'; }
+      catch { if (!gone) state.error = 'microphone'; }
+      if (gone) return true;
       sample = 0;
       paint();
       return !state.error;
     },
     play: a => audio.play(a), compare: a => audio.compare(a),
     advanced() { bar.value = Math.round(100 * state.progress); },
-    closer() { model(); says(); }, trying: () => model()
+    closer() { model(); says(); }
   };
 
   // ================================================================ painting
@@ -158,9 +165,10 @@ window.S88Rooms.made.model = async (el, g) => {
     else if (n) {
       const now = places(n.now), was = places(n.was), gain = n.was - n.now;
       if (state.busy === 'fitting') line = msg('mfr-fitting', { near: near(n.now), now, was });
+      else if (!state.made && state.unsure()) line = msg('mfr-unsure');
       else if (!state.made) line = msg('mfr-begins', { near: near(n.now), name: m, now });
       else line = msg('mfr-result', { near: near(n.now), better: gain > 0.3 ? 'yes' : gain < -0.3 ? 'no' : 'same', name: m, now, was });
-      more = n.judged ? msg('mfr-judged', { count: held }) : msg('mfr-unjudged');
+      more = !state.made && state.unsure() ? '' : n.judged ? msg('mfr-judged', { count: held }) : msg('mfr-unjudged');
       const cents = state.usable().map(q => q.cents).sort((a, b) => a - b), off = cents[cents.length >> 1];
       if (state.kept && !state.busy) more = msg('mfr-kept', { name: state.kept });
       else if (Math.abs(off) > 12) more += ' ' + msg('mfr-tuning', { way: off > 0 ? 'sharp' : 'flat', cents: Math.abs(off) });
@@ -171,14 +179,14 @@ window.S88Rooms.made.model = async (el, g) => {
   }
   /** the instrument and the curves: again with each improvement */
   function model() {
-    const m = state.model || state.trying, note = front(), i = index(), heard = state.heard?.[i], best = state.best;
+    const m = state.model, note = front(), i = index(), heard = state.heard?.[i], best = state.best;
     if (m) {
       const patch = best ? J.preset(m, best.values) : m.patch, op = patch.ops.find(o => o.type === m.op.type);
       const W = Math.round(stands.clientWidth) || 480, H = Math.round(stands.clientHeight) || 210;
       stands.innerHTML = instrument(m, patch, W, H, note?.key ?? undefined);
       const s = window.S88ModelShapes.of(op), c = window.S88ModelShapes.look(op, note?.key ?? 60), t = s?.touch(c), how = t ? t.say(c.v(t.field || 'posY')) : '';
-      put(name, state.model ? m.name : msg('mfr-trying', { name: m.name }));
-      put(played, state.model ? how : '');
+      put(name, m.name);
+      put(played, how);
       stands.setAttribute('aria-label', m.name + '. ' + how);
     } else { put(name, msg('mfr-instrument')); put(played, ''); stands.replaceChildren(); stands.setAttribute('aria-label', msg('mfr-ask')); }
     const bars = !!m && J.inharmonic(m.op), mine = best?.played[i]?.features;
@@ -220,7 +228,7 @@ window.S88Rooms.made.model = async (el, g) => {
     // (the same control keeps the focus when it was pressed)
     const had = edit.contains(document.activeElement) ? document.activeElement.dataset.mf : null;
     edited = n;
-    const set = a => run('note', { n: i, ...a }), time = (id, words, v) => h('label', null, words, h('input', { type: 'number', class: 'pl-in', step: 0.05, min: 0, value: v.toFixed(2), 'data-mf': id, onchange: e => { if (run('note', { n: i, [id]: e.target.valueAsNumber }) === false) e.target.value = v.toFixed(2); } }));
+    const set = a => run('note', { n: i, ...a }), time = (id, words, v) => h('label', null, words, h('input', { type: 'number', class: 'pl-in', step: 0.05, min: 0, value: v.toFixed(2), 'data-mf': id, onchange: e => { const x = e.target.valueAsNumber; if (!Number.isFinite(x) || run('note', { n: i, [id]: x }) === false) e.target.value = v.toFixed(2); } }));
     const pitch = (d, words) => button(d > 0 ? '+' : '−', d > 0 ? 'up' : 'down', () => set({ key: (n.key ?? 60) + d }), { 'aria-label': words, title: words });
     const octave = (d, words) => button(words, d > 0 ? 'octave-up' : 'octave-down', () => set({ key: (n.key ?? 60) + d }));
     edit.replaceChildren(...[
@@ -235,8 +243,10 @@ window.S88Rooms.made.model = async (el, g) => {
     const l = state.guesses.map(q => q.model);
     if (state.model && !l.some(m => m.name === state.model.name)) l.splice(3, 1, state.model);
     const key = l.map(m => m.name).join();
-    if (tiles !== key) { tiles = key; guesses.replaceChildren(...l.map(m => h('button', { type: 'button', class: 'mf-tile', onclick: () => run('begin', { name: m.name }) }, h('span', { html: instrument(m, m.patch, 132, 66) }), h('b', null, m.name)))); }
-    [...guesses.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(l[i].name === state.model?.name)); b.disabled = state.busy === 'fitting'; });
+    if (tiles !== key) { tiles = key; guesses.replaceChildren(...l.map(m => h('button', { type: 'button', class: 'mf-tile', onclick: () => run('begin', { name: m.name }) }, h('span', { html: instrument(m, m.patch, 132, 66) }), h('b', null, m.name), h('small')))); }
+    [...guesses.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(l[i].name === state.model?.name)); b.disabled = state.busy === 'fitting';
+      const q = state.guesses.find(x => x.model === l[i]);
+      put(b.lastChild, q ? msg('mfr-likely', { percent: Math.max(1, Math.round(100 * q.p)) }) : ''); });
     guesses.hidden = thing.querySelector('.mf-ask').hidden = !l.length;
   }
   function paint() {
@@ -244,6 +254,7 @@ window.S88Rooms.made.model = async (el, g) => {
     const has = !!state.samples, busy = state.busy, color = g.color(g.U.t);
     page.style.setProperty('--mine', color);
     page.classList.toggle('has', has);
+    page.classList.toggle('asks', has && !busy && !state.made && state.unsure());
     empty.hidden = has; work.hidden = controls.hidden = !has;
     if (!has && models.length && !samples.children.length) samples.replaceChildren(...KINDS.map(([n, words]) => [models.find(m => m.name === n), words]).filter(k => k[0]).map(([m, words]) => h('figure', null, h('span', { html: instrument(m, m.patch, 180, 92) }), h('figcaption', null, words()))));
     label();
@@ -254,7 +265,7 @@ window.S88Rooms.made.model = async (el, g) => {
     // (once there is a result, keeping it is the main thing to do)
     make.classList.toggle('mf-main', !state.made); keep.classList.toggle('mf-main', state.made);
     keep.hidden = !state.made || seeking;
-    if (busy === 'finding') bar.removeAttribute('value'); else bar.value = Math.round(100 * state.progress);
+    if (busy !== 'fitting') bar.removeAttribute('value'); else bar.value = Math.round(100 * state.progress);
     others.disabled = busy === 'fitting' || !models.length;
     put(hear, audio.round ? msg('mfr-play-stop') : msg('mfr-play'));
     hear.setAttribute('aria-pressed', String(audio.round));
@@ -273,14 +284,21 @@ window.S88Rooms.made.model = async (el, g) => {
     if (gone || document.hidden || still.matches || audio.playing !== state.at || !state.heard) { line?.remove(); return; }
     const heard = state.heard[index()], s = fallBox.querySelector('svg');
     if (s && heard?.fall) {
-      const W = fallBox.clientWidth, x = LEFT + (W - LEFT - 8) * Math.min(1, audio.seconds() / (0.05 * (heard.fall.length - 1))), p = line || s.appendChild(Object.assign(document.createElementNS(NS, 'path'), {}));
+      const W = fallBox.clientWidth, x = LEFT + (W - LEFT - 8) * Math.min(1, audio.seconds() / (0.05 * Math.max(1, heard.fall.length - 1))), p = line || s.appendChild(Object.assign(document.createElementNS(NS, 'path'), {}));
       p.setAttribute('class', 'mf-now');
       p.setAttribute('d', `M${x.toFixed(1)} 6V${fallBox.clientHeight - FOOT}`);
     }
     frame = requestAnimationFrame(follow);
   }
   // Nothing goes on while nobody is looking: the notes stop, and the search waits.
-  state.hold = () => (document.hidden ? new Promise(ok => wake.push(ok)) : undefined);
+  state.hold = stop => {
+    if (!document.hidden || stop?.aborted) return;
+    return new Promise(ok => {
+      const done = () => { const k = wake.indexOf(done); if (k >= 0) wake.splice(k, 1); stop?.removeEventListener('abort', done); ok(); };
+      wake.push(done);
+      stop?.addEventListener('abort', done, { once: true });
+    });
+  };
   const look = () => { if (document.hidden) { if (audio.playing >= 0) audio.play({ on: false }); } else { const l = wake; wake = []; l.forEach(f => f()); paint(); } };
   document.addEventListener('visibilitychange', look);
   const size = new ResizeObserver(() => { if (state.samples) model(); });
@@ -301,7 +319,7 @@ window.S88Rooms.made.model = async (el, g) => {
     P.closeMenu();
     state.hold = null;
     wake.forEach(f => f());
-    state.stop?.abort();
+    state.discard?.();
     state.room = null;
     state.changed = () => {};
     audio.close();

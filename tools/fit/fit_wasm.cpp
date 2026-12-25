@@ -14,6 +14,7 @@ CmaSession session;
 std::string text;
 std::vector<float> audio;
 std::vector<double> flat;
+Parts lastHear;
 constexpr int NPART = 15; // a note's score in numbers: Parts, in its order, then ok
 
 void pack(const Parts& p, double* o) {
@@ -42,6 +43,7 @@ int s88fit_parts() { return NPART; }
 int s88fit_open(const char* json) { session = CmaSession(); return parseJobJson(json, job) ? int(job.notes.size()) : -1; }
 // The recording of a note, already cut to it. 1: it can be measured.
 int s88fit_recording(int note, const float* x, int n) {
+    if (note < 0 || size_t(note) >= job.notes.size()) return 0;
     Note& nt = job.notes[size_t(note)];
     nt.ref = features(x, size_t(n), job.sr, nt.f0, scratch, false, true);
     return nt.ref.ok ? 1 : 0;
@@ -49,14 +51,15 @@ int s88fit_recording(int note, const float* x, int n) {
 const char* s88fit_features(int note) { text = featJson(job.notes[size_t(note)].ref); return text.c_str(); }
 // A worker's part: one candidate against one note.
 void s88fit_eval(const double* v, int note, int cheap, double* out) { pack(evalNote(job, values(v), size_t(note), scratch, cheap != 0), out); }
-// The same with what was heard: its audio stays in s88fit_audio.
+// The same with what was heard: its audio stays in s88fit_audio, its parts in s88fit_hear_parts.
 const char* s88fit_hear(const double* v, int note) {
     Feat F;
-    evalNote(job, values(v), size_t(note), scratch, false, &F);
+    lastHear = evalNote(job, values(v), size_t(note), scratch, false, &F);
     audio = scratch.audio;
     text = featJson(F);
     return text.c_str();
 }
+void s88fit_hear_parts(double* out) { pack(lastHear, out); }
 const float* s88fit_audio() { return audio.data(); }
 int s88fit_audio_length() { return int(audio.size()); }
 // Every note's parts for one candidate, summed as the search sums them.

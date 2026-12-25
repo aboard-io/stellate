@@ -5,9 +5,10 @@ module.exports = (H, assert) => {
   const { S88C: C, S88Doc: D, S88App: A, S88: M, S88L: L } = window, state = A.modelFrom, run = (name, args) => C.exec('model.' + name, args);
   const notes = [48, 55, 60, 64].map((key, i) => ({ key, start: i, end: i + 0.9, level: -20, cents: 0, why: key === 64 ? 'short' : '', dropped: false }));
   const away = (fit, held) => ({ notes: [fit, held, fit], fit, held });
+  let likely = 0.9; // (how sure the guess says it is)
   async function room(fit, test) {
     const job = require('../../ui/fit-job.js'), seen = { fits: 0 };
-    const start = { values: null, away: away(6, 7), played: [] }, search = { find: async () => notes.map(n => ({ ...n })), close() {}, nearest: async models => models.map((model, i) => ({ model, near: i })),
+    const start = { values: null, away: away(6, 7), played: [] }, search = { find: async () => notes.map(n => ({ ...n })), close() {}, guess: async (samples, rate, notes, names) => names.map((name, i) => ({ name, p: i ? 0.1 : likely })),
       fit: async (model, l, held, recordings, how) => { seen.held = held; seen.recordings = recordings.length; if (how.look) return { start, best: start, heard: [] }; ++seen.fits; return fit(model, start, how); } };
     state.tools = { job, notes: { held: l => (l.length < 3 ? [] : [1]), judge: (x, sr, n) => ({ ...n, why: '' }) }, search: () => search, shapes: { of: () => null } };
     try { assert.equal(await state.load(new Float32Array(48000 * 4)), true); await test(seen); }
@@ -54,6 +55,19 @@ module.exports = (H, assert) => {
       C.exec('edit.undo');
       assert.equal(JSON.stringify(M.song), song);
     }),
+    'model: a guess that is not sure asks, with four to press, until the person says': async () => {
+      likely = 0.4;
+      try {
+        await room(better, async () => {
+          assert.equal(state.guesses.length, 4);
+          assert.equal(state.model, state.guesses[0].model);
+          assert.equal(state.unsure(), true);
+          await run('begin', { name: state.guesses[2].model.name });
+          assert.deepEqual([state.model.name, state.unsure()], [state.guesses[2].model.name, false]);
+        });
+      } finally { likely = 0.9; }
+      await room(better, async () => assert.equal(state.unsure(), false));
+    },
     'model: a corrected or dropped note starts the judging again': () => room(better, async () => {
       await run('make');
       assert.equal(state.made, true);
@@ -82,6 +96,81 @@ module.exports = (H, assert) => {
         assert.equal(await run('make'), false);
         assert.deepEqual([state.error, state.notes[2].why], ['note', 'unpitched']);
       });
+    },
+    'model: held-out note protects the library setting, and Stop/Keep cannot race': async () => {
+      // If the search result is worse on the held-out note, the library setting wins.
+      await room((model, start, how) => {
+        const worse = { values: state.tools.job.dims(model.op).map(d => d.x0), away: away(1, 9), played: [] };
+        how.better({ ...worse, heard: [] });
+        return { start, best: worse, heard: [] };
+      }, async () => {
+        assert.equal(await run('make'), true);
+        assert.equal(state.best.values, null);
+        assert.deepEqual(state.nearness(), { judged: true, now: 7, was: 7 });
+      });
+      // state.made and state.best are committed before state.busy clears on Stop/finish.
+      await room(better, async () => {
+        let sawRace = false;
+        const was = state.changed;
+        state.changed = () => { if (state.busy === '' && !state.made) sawRace = true; was(); };
+        await run('make');
+        state.changed = was;
+        assert.equal(sawRace, false);
+        // Whitespace-only name falls back to state.name().
+        await run('keep', { name: '   ' });
+        assert.ok(state.kept.startsWith('My '));
+      });
+    },
+    'model: bad trim, pitch re-detection, wrong-note index in guess, and worker cleanup': async () => {
+      const job = require('../../ui/fit-job.js');
+      let closed = 0, workersAsked = [];
+      const perm = [64, 72, 48, 55].map((key, i) => ({ key, start: i, end: i + 0.9, level: -20, cents: 0, why: '', dropped: false }));
+      const start = { values: null, away: away(6, 7), played: [] };
+      const judged = [];
+      const search = {
+        find: async () => perm.map(n => ({ ...n })),
+        close() { ++closed; },
+        guess: async () => [{ name: 'Nylon guitar', p: 1 }],
+        fit: async () => { throw new Error('note 1'); }
+      };
+      state.tools = {
+        job,
+        notes: { held: l => (l.length < 3 ? [] : [1]), judge: (x, sr, n) => { judged.push(n.key); return { ...n, key: n.key ?? 60, why: '' }; } },
+        search: w => { workersAsked.push(w); return search; },
+        shapes: { of: () => null }
+      };
+      try {
+        // 'note 1' is the second of the notes that were sent
+        assert.equal(await state.load(new Float32Array(48000 * 5)), false);
+        assert.equal(workersAsked[0], 1, 'finding uses one worker');
+        assert.equal(state.notes[1].why, 'unpitched', 'the note the fitter named');
+        assert.equal(state.notes[2].why, '');
+        // NaN trim is rejected; normal trim on auto-detected note passes key=null to judge; hand-set pitch is kept.
+        assert.equal(C.get('model.note').run(C.ctx(), { n: 0, start: Number.NaN }), false);
+        assert.equal(run('note', { n: 0, end: 0.7 }), true);
+        assert.equal(judged.at(-1), null);
+        assert.equal(run('note', { n: 0, key: 62 }), true);
+        assert.equal(run('note', { n: 0, end: 0.6 }), true);
+        assert.equal(judged.at(-1), 62);
+        // discard/clear immediately closes active workers and stops playback.
+        let stoppedAudio = false, rejectFit;
+        state.room = { play: a => { if (a?.on === false) stoppedAudio = true; } };
+        search.fit = () => new Promise((_, no) => { rejectFit = no; });
+        search.close = () => { ++closed; rejectFit?.(new DOMException('Stopped', 'AbortError')); };
+        closed = 0;
+        const going = run('begin', { name: 'Nylon guitar' });
+        await Promise.resolve();
+        await Promise.resolve();
+        assert.equal(state.busy, 'looking');
+        run('clear');
+        assert.ok(closed >= 1, 'active workers closed immediately on clear');
+        assert.equal(stoppedAudio, true);
+        assert.equal(await going, false);
+      } finally {
+        state.room = null;
+        run('clear');
+        state.tools = null;
+      }
     }
   };
 };

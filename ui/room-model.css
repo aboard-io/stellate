@@ -37,9 +37,12 @@
 .r-model .mf-stands .mp { height: 100% }
 .r-model .mf-played { text-align: center }
 .r-model .mf-ask { font-weight: 600 }
+/* not sure which it is: the question comes before the drawing */
+.r-model .asks :is(.mf-ask, .mf-guesses) { order: -1 }
 .r-model .mf-guesses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px }
 .r-model .mf-tile, .r-model .mf-note { border: 0; border-radius: var(--pl-r); background: #f3f5f5; padding: 6px; display: grid; gap: 2px; justify-items: center; align-content: end; min-width: 0; cursor: pointer; text-align: center; color: var(--pl-ink) }
 .r-model .mf-tile span { width: 100% }
+.r-model .mf-tile small { font-size: 12px; color: var(--pl-soft); min-height: 1.3em }
 .r-model .mf-tile b { font-size: 13px; line-height: 1.2; min-height: 2.4em; display: grid; align-content: center }
 .r-model :is(.mf-tile, .mf-note)[aria-pressed=true] { background: var(--pl-up); box-shadow: 0 0 0 2px var(--pl-ink) }
 

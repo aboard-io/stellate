@@ -490,6 +490,7 @@ settings an instrument has on the page. So what it finds is an ordinary preset.
 | --- | --- |
 | `wasm/build_fit.sh` | builds `ui/s88fit.js` and `ui/s88fit.wasm` from `fit_core.cpp` and `fit_wasm.cpp`: 709 KB, 303 KB compressed. It is a file of its own, loaded when a search begins |
 | `ui/fit-notes.js` | cuts a recording into notes, finds each pitch, and says why a note cannot be used |
+| `ui/fit-guess.js`, `ui/fit-guess-net.js` | which instrument the notes are most like, and how likely; the weights, 13 KB, written by `tools/fit/guess.mjs` |
 | `ui/fit-job.js` | the job for one instrument: which settings move and how far, the weights, the preset at the end |
 | `ui/fit-worker.js`, `ui/fit-search.js` | workers that score candidates, and the search shared out among them. No shared memory, so no special headers. One fewer than half the processors, at most eight |
 | `ui/os/app/model-from.js` | what is known and the `model.*` commands |
@@ -506,10 +507,13 @@ figures the native tool prints. It also plays the preset through the shipped eng
 for a violin, whose hand never makes the same stroke twice.
 
 **The distance** on the page is a weighted mean of the parts of the loss, in dB, without pitch or level. Notes held back are
-scored and never searched on.
+scored and never searched on, and the point of the search where they were nearest is what is kept: later on it only learns the
+notes it hears. The library's own setting is judged as a candidate on those held-out notes (or the fitted notes
+when fewer than three are usable) and wins if the search does not beat it, so the result is never worse than what one began with.
 
 **How it does.** A guitar with four settings changed, five notes: 5.3 dB from the library's guitar on the note held back, 0.8
-after. On recordings (`../stellate-ref`), five notes each, one held back, beginning from the right instrument:
+after. On recordings (`../stellate-ref`), five notes each, one held back, beginning from the right instrument (measured before
+the held-out guard kept the library's setting when the search could not beat it):
 
 | Recording | Library, held back | After | On the notes it heard |
 | --- | --- | --- | --- |
@@ -520,12 +524,39 @@ after. On recordings (`../stellate-ref`), five notes each, one held back, beginn
 | Clarinet | 4.2 | 4.4 | 4.3 to 3.5 |
 | Alto saxophone | 3.7 | 4.5 | 4.8 to 4.0 |
 
-The last two are worse: the library's models were fitted to these very recordings (section 5), and four notes can only
-teach them those four notes. The page says so in words. One note is a thin judge, and more notes make a better one.
+On the last two the library's models were fitted to these very recordings (section 5). What holds a sax back is the model, not the
+search: one note alone comes to 2.2 to 4.2 dB, three together stop at 4.4, and neither more tries nor a freer search moves that. The
+harmonics differ from key to key in a way that one setting for all keys cannot follow. Keeping the point nearest on the note held
+back gains what was thrown away before (six notes, 2400 tries: 5.6 dB to 4.2 where nothing was kept). With another note held back it
+still gains nothing. One note is a thin judge.
 
-**What it cannot do.** Drums, voices and chords. A long room in the recording is copied by nothing here. The guess at the
-instrument is a hint: of six recordings it put the right one first for the clarinet, the marimba and the cello, and its
-rules were adjusted while looking at those same six.
+**The guess** is a network of one hidden layer that hears each note as 88 numbers: how it begins in four parts of the spectrum, how it
+and its partials die away, third octaves, harmonics, stretch, what is between the harmonics, how the pitch and loudness waver, and the
+key. The notes vote. Rendering the library beside the recording and taking the nearest failed for a plain reason: a model is further
+from a real instrument of its own kind than two kinds of model are from each other. The network learns what real ones share instead,
+each note also heard in made-up rooms, by other microphones, cut short or without its beginning; the models themselves are half of
+what it learns, and all there is for fourteen instruments with no recording there.
+
+    STELLATE_REF=... node tools/fit/guess.mjs hear      # measure the recordings (ten minutes on three processes: hear 0 3, 1 3, 2 3)
+    node tools/fit/guess.mjs cross --table              # each library guessed by a network that never heard it: choose by this
+    node tools/fit/guess.mjs learn                      # write the weights
+    node tools/fit/guess.mjs judge --table              # another maker's library, never learned from
+
+| Four notes a trial, means over the instruments | First | Among four | Right family |
+| --- | --- | --- | --- |
+| Before (render and compare), 114 trials of `judge`, 9 s on one thread | 33 % | 54 % | 61 % |
+| Now, the same 114, 0.03 s a note | 67 % | 91 % | 89 % |
+| Now, all 684 trials of `judge`, 48 instruments | 63 % | 88 % | 89 % |
+| Now, `cross`, 804 trials, 24 instruments with two libraries or more | 72 % | 90 % | 95 % |
+
+Said to be 70 % likely or more on `judge`, it was right 85 % of the time; under that, 41 %, and there the page asks, with four to
+press. `judge` was looked at three times while this was made. Its mistakes prompted two of the changes, though `cross` chose every number, so
+take it as a little kind.
+Still wrong on `judge`: the alto saxophone (a harmonium), the shakuhachi, pan pipes and English horn (never among the four), and
+sisters: trumpet and horn as trombone, oud as nylon guitar, a grand as an upright. More libraries would help the winds most: nearly
+all have one.
+
+**What it cannot do.** Drums, voices and chords. A long room in the recording is copied by nothing here.
 
 ## Sources
 
