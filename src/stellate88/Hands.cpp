@@ -24,7 +24,10 @@ constexpr int PEDAL[3] = { LD_SUSTAIN, LD_SOSTENUTO, LD_SOFT };
 int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, int lead) {
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
     const int vi = shared(t) ? handOn(t, -1, note, vel, flags, snd, u, ut, lead) : press(t, note, vel, flags, snd, u, ut, lead);
-    if (const int in = playsOn[t]; vi >= 0) trk[size_t(in)].struck.add(std::max(0, blockPos), voices[size_t(in * numVoices + vi)].note, false);
+    if (const int in = playsOn[t]; vi >= 0) {
+        trk[size_t(in)].struck.add(std::max(0, blockPos), voices[size_t(in * numVoices + vi)].note, false);
+        if (tapBank.trackWatched(in)) tapBank.recordTrackHit(in, clock16(), clampf(float(vel) / 127.f, 0.f, 1.f));
+    }
     return vi;
 }
 

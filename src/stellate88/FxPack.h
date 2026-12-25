@@ -28,6 +28,7 @@
 #include "Maths.h"
 
 namespace s88 {
+struct TapGrSink;
 
 // What a program may know of the song as it plays: its clock, its key and scale, the chord track now, the track's newest
 // note, the key (the modulator a VOCODER hears), the dice
@@ -212,7 +213,7 @@ class PackInsert {
 public:
     void prepare(double sr, std::vector<int16_t>* ring); // ring: the insert's own (the CHOPPER's), for TAPE
     void reset();
-    void process(int type, const float* p, float* L, float* R, int n, const FxCtx& c, float wetTarget, float& wet);
+    void process(int type, const float* p, float* L, float* R, int n, const FxCtx& c, float wetTarget, float& wet, TapGrSink* tapSink = nullptr);
     float tapeSpeed() const { return tSpeed; } // (TAPE: the transport's speed, 0..1, for the tests)
     float vinylSpeed() const { return vSpeed; } // (VINYL: the platter's speed, 0..1, for the tests)
     float deessReductionDb() const { return dsGr; }
@@ -222,7 +223,7 @@ private:
     void tremolo(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
     void exciter(const float* p, float* L, float* R, int n, float wt, float& wet);
     void formant(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    void deesser(const float* p, float* L, float* R, int n, float wt, float& wet);
+    void deesser(const float* p, float* L, float* R, int n, float wt, float& wet, TapGrSink* tapSink = nullptr);
     void ringmod(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
     void tape(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
     void lofi(const float* p, float* L, float* R, int n, float wt, float& wet);
@@ -248,6 +249,7 @@ private:
     // DE-ESSER
     Biquad dsHp, dsDet;
     float dsHz = -1, dsEnv = 0, dsGr = 0, dsShelfDb = 1;
+    bool dsHitArmed = true;
     // RING MOD
     double rmPh = 0, rmHz = -1, rmLfo = 0;
     // TAPE

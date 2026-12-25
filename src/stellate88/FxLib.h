@@ -29,6 +29,7 @@
 #include <memory>
 
 namespace s88 {
+struct TapGrSink;
 namespace post { struct Report; }
 namespace fxl {
 
@@ -50,6 +51,8 @@ struct Fx {
     virtual const post::Report* report() const { return nullptr; }
     // is there more to come of it, however long it has been silent
     virtual bool waiting() const { return false; }
+    // optional live tap sink (nullptr when unwatched)
+    virtual void setTapSink(TapGrSink* /*sink*/, int /*sampleOff*/ = 0) {}
 };
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
 std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)

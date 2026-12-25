@@ -33,6 +33,7 @@
 #include "Mangles.h"
 #include "Model.h"
 #include "Samples.h"
+#include "Taps.h"
 #include <atomic>
 #include <cstdint>
 #include <memory>
@@ -475,6 +476,8 @@ public:
     void setRec(bool r) { rec = r; }
     void setFill(bool f) { fill = f; }
     const Snapshot* current() const { return cur; }
+    TapBank& taps() { return tapBank; }
+    const TapBank& taps() const { return tapBank; }
     // tests (section 69): slot k of track t (t < 0: GROUP -1 - t) made a pure delay of `samples` (INS_TEST_DELAY) in
     // the song playing, its lines made as setSnapshot makes them (not thread safe against process()); the PDC's delay now
     void testLatency(int t, int k, int samples);
@@ -970,6 +973,7 @@ private:
     std::atomic<int> rsTrack { -1 };
 
     // status: a triple buffer, written by the audio thread, read by the message thread
+    TapBank tapBank;
     Status st;
     mutable Status sbuf[3];
     int sBack = 0;

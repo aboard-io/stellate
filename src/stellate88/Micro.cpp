@@ -1,5 +1,6 @@
 // The DSP-88's microcode: its instructions, the verifier and the interpreter (Micro.h; docs/STELLATE88.md section 49).
 #include "Micro.h"
+#include "Taps.h"
 #include "FxMath.h"
 #include "Json.h"
 #include "Maths.h"
@@ -797,6 +798,10 @@ bool verify(Prog& p, int capacity) {
     for (const Ins& in : p.code) if (in.op == BSEND && in.imm >= 8) p.aux |= 1u << (int(in.imm) - 8);
     p.hash = h;
     p.latency = frameLatency(p);
+    if (p.tapGainK >= nk) p.tapGainK = -1;
+    if (p.tapGainB >= NBUF) p.tapGainB = -1;
+    if (p.tapHitK >= nk) p.tapHitK = -1;
+    if (p.tapHitB >= NBUF) p.tapHitB = -1;
     p.error.clear();
     p.ok = true;
     return true;
@@ -863,6 +868,13 @@ Prog fromJson(const Json& j) {
             p.code.push_back(in);
         }
     }
+    const Json& liveJ = j["live"];
+    if (liveJ.isObject()) {
+        p.tapGainK = liveJ["gainK"].integer(-1);
+        p.tapGainB = liveJ["gainB"].integer(-1);
+        p.tapHitK = liveJ["hitK"].integer(-1);
+        p.tapHitB = liveJ["hitB"].integer(-1);
+    }
     verify(p);
     return p;
 }
@@ -927,6 +939,7 @@ void Machine::reset() {
     for (Dec& x : dec) if (x.ci != NO_CACHE) opCache[x.ci] = std::numeric_limits<double>::quiet_NaN(); // (nothing worked out yet)
     fresh = true;
     since = 0;
+    tapHitPrev = 0.f;
 }
 
 namespace {
@@ -3127,6 +3140,31 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         else if (m == 1 && !hasOs) exec<1>(from, to, m, bpm, pos16, inc16, i0);
         else exec<0>(from, to, m, bpm, pos16, inc16, i0);
         for (int i = 0; i < m; ++i) { outL[i0 + i] = float(B[0][i]); outR[i0 + i] = float(B[1][i]); }
+        if (tapSink != nullptr) {
+            if (pr.tapGainB >= 0 && pr.tapGainB < NBUF) {
+                float lo = 0.f;
+                for (int i = 0; i < m; ++i) {
+                    const float v = float(B[pr.tapGainB][i]);
+                    if (v < lo) lo = v;
+                }
+                tapSink->pushChunk1(lo, m);
+            } else if (pr.tapGainK >= 0 && pr.tapGainK < NK) {
+                tapSink->pushChunk1(float(K[pr.tapGainK]), m);
+            }
+            if (tapSink->wantHits) {
+                if (pr.tapHitB >= 0 && pr.tapHitB < NBUF) {
+                    for (int i = 0; i < m; ++i) {
+                        const float v = float(B[pr.tapHitB][i]);
+                        if (tapHitPrev <= 0.5f && v > 0.5f) tapSink->pushHit(tapOff + i0 + i, v);
+                        tapHitPrev = v;
+                    }
+                } else if (pr.tapHitK >= 0 && pr.tapHitK < NK) {
+                    const float v = float(K[pr.tapHitK]);
+                    if (tapHitPrev <= 0.5f && v > 0.5f) tapSink->pushHit(tapOff + i0, v);
+                    tapHitPrev = v;
+                }
+            }
+        }
         tick = (tick + uint32_t(m)) & 7;
     }
     // (what a program keeps, kept finite: a NaN or an infinity in a register or a biquad's memory starts it over at 0,

@@ -42,6 +42,89 @@ const held = new Map(), page = { about, p: about.params.map(() => 0), song: null
   choice(i, label, told) { const q = about.params[i], box = h('div', { class: 'pick' }); const draw = () => box.replaceChildren(...(told ? [told] : []), P.choice(label || q.name, q.names.map((n, k) => [k, n]), Math.round(page.p[i] * (q.names.length - 1)), k => { page.turn(i, k / (q.names.length - 1)); draw(); })); box.sees = draw; box.param = i; controls.add(box); draw(); return box; } };
 const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Face || {}; root.S88Page = page;
 
+// ---- engine taps (M.watch) for a plug-in window (plugins/PluginShell.cpp)
+{
+  const TAP_MAX = 8, TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3 };
+  const byLocal = new Map(), byEngine = new Map();
+  let nextLocal = 1, pollTimer = null, polling = false;
+  const fromB64 = s => { const raw = atob(s), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; ++i) u[i] = raw.charCodeAt(i); return u; };
+  const parsePlace = pl => {
+    if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object.');
+    if (pl.master) return [3, 0, -1];
+    if (pl.fx != null) return [2, pl.fx | 0, -1];
+    if (pl.group != null) return [1, pl.group | 0, pl.slot == null ? -1 : pl.slot | 0];
+    if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
+    throw new Error('Tap place must name t, group, fx, or master.');
+  };
+  const makeState = kd => {
+    if (kd === 0) { const buf = new Float32Array(3072); return { buf, payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } }; }
+    if (kd === 1) { const inB = new Float32Array(1024), outB = new Float32Array(1024), keyB = new Float32Array(1024); return { inB, outB, keyB, payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: null } }; }
+    if (kd === 2) { const inB = new Float32Array(96).fill(-120), outB = new Float32Array(96).fill(-120); return { inB, outB, payload: { at: 0, live: false, in: inB, out: outB } }; }
+    const pool = Array.from({ length: 256 }, () => ({ at: 0, level: 0 })); return { pool, payload: { at: 0, live: false, hits: [] } };
+  };
+  const decode = (bytes, len) => {
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, len), now = performance.now();
+    for (let off = 0; off + 24 <= len;) {
+      const id = dv.getUint32(off, true), kind = bytes[off + 4], bands = bytes[off + 5] || 1, flags = bytes[off + 6];
+      const fresh = (flags & 1) !== 0, hasKey = (flags & 2) !== 0, count = dv.getUint32(off + 8, true), padded = dv.getUint32(off + 12, true), at = dv.getFloat64(off + 16, true);
+      const pOff = off + 24; off = pOff + padded; if (off > len) break;
+      const w = byEngine.get(id); if (!w || w.stopped || w.kind !== kind || !fresh) continue;
+      w.lastFresh = now; const pay = w.state.payload; pay.at = at; pay.live = true;
+      if (kind === 0) { const tot = Math.min(bands * count, w.state.buf.length); for (let i = 0; i < tot; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true); pay.gr = w.state.buf.subarray(0, tot); pay.bands = bands; }
+      else if (kind === 1) { const n = Math.min(count, w.state.inB.length); for (let i = 0; i < n; ++i) { w.state.inB[i] = dv.getFloat32(pOff + i * 4, true); w.state.outB[i] = dv.getFloat32(pOff + (count + i) * 4, true); } pay.in = w.state.inB.subarray(0, n); pay.out = w.state.outB.subarray(0, n); if (hasKey) { for (let i = 0; i < n; ++i) w.state.keyB[i] = dv.getFloat32(pOff + (count * 2 + i) * 4, true); pay.key = w.state.keyB.subarray(0, n); } else pay.key = null; }
+      else if (kind === 2) { const n = Math.min(96, count); for (let i = 0; i < n; ++i) { w.state.inB[i] = dv.getFloat32(pOff + i * 4, true); w.state.outB[i] = dv.getFloat32(pOff + (n + i) * 4, true); } }
+      else if (kind === 3) { const n = Math.min(count, w.state.pool.length); pay.hits.length = n; for (let i = 0; i < n; ++i) { const s = w.state.pool[i]; s.at = dv.getFloat64(pOff + i * 16, true); s.level = dv.getFloat32(pOff + i * 16 + 8, true); pay.hits[i] = s; } }
+      if (kind === 3 || now - w.lastEmit >= w.intervalMs - 1) { w.lastEmit = now; try { w.fn(pay); } catch (e) { root.S88Errors.push(String(e)); } }
+    }
+  };
+  const poll = async () => {
+    if (polling || byLocal.size === 0) return; polling = true;
+    try {
+      if (byEngine.size > 0 && native) {
+        const b64 = await ask('tapPoll');
+        if (b64) { const u = fromB64(b64); decode(u, u.byteLength); }
+      }
+      const now = performance.now();
+      for (const w of byLocal.values()) if (!w.stopped && w.state.payload.live && now - w.lastFresh >= 200) {
+        const pay = w.state.payload; pay.live = false;
+        if (w.kind === 0) pay.gr = w.state.buf.subarray(0, 0);
+        else if (w.kind === 1) { pay.in = w.state.inB.subarray(0, 0); pay.out = w.state.outB.subarray(0, 0); pay.key = null; }
+        else if (w.kind === 3) pay.hits.length = 0;
+        try { w.fn(pay); } catch (e) { root.S88Errors.push(String(e)); }
+      }
+    } finally { polling = false; }
+  };
+  const syncTimer = () => {
+    if (byLocal.size > 0 && !pollTimer) pollTimer = setInterval(poll, 33);
+    else if (byLocal.size === 0 && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  };
+  const watch = (place, kind, fn, opts) => {
+    if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
+    const [pk, idx, slot] = parsePlace(place);
+    const kd = TAP_KINDS[String(kind)];
+    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, or hits.');
+    if (byLocal.size >= TAP_MAX) throw new Error('At most eight taps can be watched at once.');
+    const hz = Math.max(1, Math.min(120, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
+    const localId = nextLocal++;
+    const w = { localId, engineId: -1, kind: kd, fn, intervalMs: 1000 / hz, lastFresh: 0, lastEmit: -1e9, stopped: false, state: makeState(kd) };
+    byLocal.set(localId, w); syncTimer();
+    if (native) {
+      ask('tapWatch', pk, idx, slot, kd).then(res => {
+        const id = res && typeof res.id === 'number' ? res.id : -1;
+        if (w.stopped) { if (id >= 0) ask('tapStop', id); return; }
+        if (id >= 0) { w.engineId = id; byEngine.set(id, w); }
+      });
+    }
+    return () => {
+      if (w.stopped) return; w.stopped = true; byLocal.delete(localId);
+      if (w.engineId >= 0) { byEngine.delete(w.engineId); if (native) ask('tapStop', w.engineId); }
+      syncTimer();
+    };
+  };
+  root.S88 = root.S88 || {};
+  root.S88.watch = page.watch = watch;
+}
+
 // ---- the head
 const which = h('button', { type: 'button', class: 'pl-b which', 'aria-haspopup': 'menu', title: msg('plugin-presets') }), loud = h('i'), step = d => pick((page.program + d + about.presets.length) % about.presets.length);
 const pick = page.pick = async i => { page.off(); await ask('preset', i); await open(); };

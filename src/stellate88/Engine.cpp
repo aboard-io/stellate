@@ -190,6 +190,7 @@ void Engine::prepare(double rate, int block) {
     for (int t = 0; t < numTracks; ++t) { if (RackOuts* a = rackOuts[t].get()) readyOuts(*a, t); for (auto& q : pdcAux[t]) if (PdcLine* l = q.get()) l->reset(); }
     trim.prepare(sr); // ---- MXA-88
     master.prepare(sr);
+    tapBank.prepare(sr, maxBlock);
 #ifndef S88_MOVE_SILVERFISH
     constexpr double TAPE_SECS = 30;
     tape.assign(size_t(sr * TAPE_SECS), 0.f);

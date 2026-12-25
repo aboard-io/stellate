@@ -565,6 +565,11 @@ public:
         startTimerHz(30);
     }
 
+    ~Editor() override {
+        const std::lock_guard<std::mutex> lock(proc.studioLock);
+        proc.studio.engine().taps().stopAll();
+    }
+
     void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xffe4e7e7)); } // (the page's colour, until it is up)
 
     void resized() override {
@@ -875,14 +880,23 @@ private:
         // nothing to send before the page has loaded (WebKit would be asked to run it on an empty page)
         if (!pageReady) return;
         std::string s;
+        bool hasTaps = false;
         {
             const std::lock_guard<std::mutex> lock(proc.studioLock);
             s = proc.studio.statusJson(true);
+            if (proc.studio.engine().taps().activeCount() > 0) {
+                proc.studio.engine().taps().packAll(tapPackBuf);
+                hasTaps = !tapPackBuf.empty();
+            }
         }
         web.emitEventIfBrowserIsVisible("s88status", juce::var(juce::String(s)));
+        if (hasTaps) {
+            web.emitEventIfBrowserIsVisible("s88tap", juce::var(juce::Base64::toBase64(tapPackBuf.data(), tapPackBuf.size())));
+        }
     }
 
     Processor& proc;
+    std::vector<uint8_t> tapPackBuf;
     juce::ComponentBoundsConstrainer constrainer;
     juce::WebBrowserComponent web;
     std::unique_ptr<juce::FileChooser> chooser;

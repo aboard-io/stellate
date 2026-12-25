@@ -26,6 +26,75 @@ let mic = null;
 // MIDI out and clock in (section 60): Web MIDI's side (ui/midi-io.js), made with the worklet
 /** @type {any} */
 let midiIO = null;
+// Engine taps transport: SharedArrayBuffer when cross-origin isolated, otherwise reusable transferable ArrayBuffers.
+const TAP_SAB_BYTES = 64 + 32768 * 2;
+const canTapSab = () => typeof SharedArrayBuffer !== 'undefined' && typeof Atomics !== 'undefined' && !!(/** @type {any} */ (globalThis).crossOriginIsolated);
+/** @type {SharedArrayBuffer | null} */
+let tapSab = null;
+/** @type {Int32Array | null} */
+let tapSabHdr = null;
+/** @type {Uint8Array | null} */
+let tapSabData = null;
+/** @type {Uint8Array | null} */
+let tapSabCopy = null;
+let tapSabSeq = 0;
+let tapPoolSent = false;
+let tapActive = 0;
+/** @type {ReturnType<typeof setInterval> | null} */
+let tapPollTimer = null;
+/** @type {Set<(bytes: Uint8Array, len: number) => void>} */
+const tapByteListeners = new Set();
+
+function emitTapBytes(/** @type {Uint8Array} */ bytes, /** @type {number} */ len) {
+  for (const fn of tapByteListeners) fn(bytes, len);
+}
+function ensureTapTransport() {
+  if (!node) return;
+  if (canTapSab()) {
+    if (!tapSab) {
+      tapSab = new SharedArrayBuffer(TAP_SAB_BYTES);
+      tapSabHdr = new Int32Array(tapSab, 0, 16);
+      tapSabData = new Uint8Array(tapSab, 64);
+      tapSabCopy = new Uint8Array(32768);
+      tapSabSeq = 0;
+      node.port.postMessage({ type: 'tapSab', sab: tapSab });
+    }
+  } else if (!tapPoolSent) {
+    tapPoolSent = true;
+    const bufs = [new ArrayBuffer(32768), new ArrayBuffer(32768), new ArrayBuffer(32768)];
+    node.port.postMessage({ type: 'tapPool', bufs }, bufs);
+  }
+}
+function pollTapSab() {
+  if (!tapSabHdr || !tapSabData || !tapSabCopy || tapActive <= 0) return;
+  const seq = Atomics.load(tapSabHdr, 0);
+  if (seq === tapSabSeq) return;
+  const slot = seq & 1, slotBytes = tapSabCopy.byteLength;
+  const len = Atomics.load(tapSabHdr, 1 + slot);
+  if (len <= 0 || len > slotBytes) { tapSabSeq = seq; return; }
+  tapSabCopy.set(tapSabData.subarray(slot * slotBytes, slot * slotBytes + len), 0);
+  if (Atomics.load(tapSabHdr, 0) !== seq) {
+    // Re-read once if producer rotated while copying.
+    const seq2 = Atomics.load(tapSabHdr, 0);
+    const slot2 = seq2 & 1, len2 = Atomics.load(tapSabHdr, 1 + slot2);
+    if (len2 > 0 && len2 <= slotBytes) {
+      tapSabCopy.set(tapSabData.subarray(slot2 * slotBytes, slot2 * slotBytes + len2), 0);
+      tapSabSeq = seq2;
+      emitTapBytes(tapSabCopy, len2);
+    }
+    return;
+  }
+  tapSabSeq = seq;
+  emitTapBytes(tapSabCopy, len);
+}
+function syncTapPoll() {
+  if (tapActive > 0 && tapSabHdr && !tapPollTimer) {
+    tapPollTimer = setInterval(pollTapSab, 16);
+  } else if ((tapActive <= 0 || !tapSabHdr) && tapPollTimer) {
+    clearInterval(tapPollTimer);
+    tapPollTimer = null;
+  }
+}
 
 const toBase64 = (/** @type {ArrayBufferView} */ buf) => { const u = new Uint8Array(/** @type {ArrayBufferLike} */ (buf.buffer || buf), buf.byteOffset || 0, buf.byteLength); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, /** @type {number[]} */ (/** @type {unknown} */ (u.subarray(i, i + 0x8000)))); return btoa(s); }; // (apply reads the bytes as a list)
 const fromBase64 = (/** @type {string} */ b64) => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; ++i) u[i] = s.charCodeAt(i); return u; };
@@ -79,7 +148,7 @@ async function boot() {
     ctx.audioWorklet.addModule('s88engine.js?v=99')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
-  await ctx.audioWorklet.addModule('worklet.js?10'); // (a changed file needs a new tag: tools/cache_tags.mjs. ?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
+  await ctx.audioWorklet.addModule('worklet.js?11'); // (a changed file needs a new tag: tools/cache_tags.mjs. ?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
   wasmBytes = wasm;
   const ready = plug();
   const IO = /** @type {any} */ (window).S88MidiIO, ac0 = ctx;
@@ -184,6 +253,12 @@ function plug() {
     n.port.onmessage = e => {
       const d = e.data;
       if (d.type === 'status') { for (const fn of listeners.s88status) fn(d.json); return; }
+      if (d.type === 'tap') {
+        const buf = d.buf, len = d.len | 0;
+        if (buf && len > 0) emitTapBytes(new Uint8Array(buf, 0, len), len);
+        if (buf && node) node.port.postMessage({ type: 'tapReturn', buf }, [buf]);
+        return;
+      }
       if (d.type === 'midiout' || d.type === 'clockin') { if (midiIO) midiIO.fromWorklet(d); return; }
       if (d.type === 'result') { const done = pending.get(d.id); if (done) { pending.delete(d.id); done(d.data || JSON.parse(d.json)); } return; }
       if (d.type === 'ready') resolve();
@@ -206,6 +281,7 @@ async function revive() {
     try { /** @type {AudioWorkletNode} */ (node).disconnect(); } catch (e) { /* not connected */ }
     for (const done of pending.values()) done(null);
     pending.clear();
+    tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
     await plug();
     if (roms.lib) await post({ type: 'library', json: roms.lib.json, bytes: roms.lib.buf.slice(0) });
     if (roms.tables) { const b = roms.tables.buf.slice(0); await post({ type: 'tables', json: roms.tables.json, bytes: b }, [b]); }
@@ -634,6 +710,22 @@ window.S88Web = {
   midiSetup: (/** @type {any} */ c) => (midiIO ? midiIO.setup(c) : null),
   midiClock: () => (midiIO ? midiIO.clock() : null),
   midiSysex: (/** @type {ArrayLike<number>} */ b, /** @type {number} */ port) => (midiIO ? midiIO.sysex(b, port) : 0),
+  tapMode: () => (canTapSab() ? 'sab' : 'transfer'),
+  onTapBytes: (/** @type {(bytes: Uint8Array, len: number) => void} */ fn) => { tapByteListeners.add(fn); },
+  async tapWatch(placeKind, index, slot, kind, hz) {
+    if (booted) await booted.catch(() => {});
+    if (!node) return { id: -1, error: 'The audio engine is not ready.' };
+    ensureTapTransport();
+    const res = await post({ type: 'tapWatch', placeKind, index, slot, kind, hz });
+    if (res && typeof res.id === 'number' && res.id >= 0) { tapActive++; syncTapPoll(); }
+    return res || { id: -1, error: 'Engine taps did not respond.' };
+  },
+  tapStop(id) {
+    if (!node) return;
+    tapActive = Math.max(0, tapActive - 1);
+    syncTapPoll();
+    node.port.postMessage({ type: 'tapStop', tapId: id });
+  },
 };
 if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
 booted = boot();

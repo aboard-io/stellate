@@ -1,5 +1,6 @@
 // The DSP-88's library inserts (FxLib.h; docs/STELLATE88.md section 71).
 #include "FxLib.h"
+#include "Taps.h"
 #include "Shaper.h"
 #include "Antialias.h"
 #include "Insert.h"
@@ -303,10 +304,12 @@ namespace {
 class Multiband final : public Fx {
 public:
     void prepare(double rate) override { sr = rate; f1Now = -1; reset(); }
+    void setTapSink(TapGrSink* sink, int off = 0) override { tapSink = sink; tapOff = off; }
     void reset() override {
         for (Biquad* b : { &lp1a, &lp1b, &hp1a, &hp1b, &ap2, &lp2a, &lp2b, &hp2a, &hp2b }) b->reset();
         for (double& e : env) e = 0;
         for (double& g : gr) g = 0;
+        hitArmed = true;
     }
     void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx&) override {
         const float t = -50 + 0.5f * clampf(p[0], 0, 100), r = s88m::pow(20.f, u01(p[1])), sp = u01(p[2]);
@@ -341,6 +344,18 @@ public:
                 const float g = s88m::pow(10.f, float(gr[b]) / 20);
                 ol += bl[b] * g; orr += br[b] * g;
             }
+            if (tapSink) {
+                tapSink->pushSample3(float(gr[0]), float(gr[1]), float(gr[2]));
+                if (tapSink->wantHits) {
+                    const float worst = float(std::min(gr[0], std::min(gr[1], gr[2])));
+                    if (hitArmed && worst < -1.f) {
+                        tapSink->pushHit(tapOff + j, clampf(-worst / 24.f, 0.f, 1.f));
+                        hitArmed = false;
+                    } else if (!hitArmed && worst > -0.3f) {
+                        hitArmed = true;
+                    }
+                }
+            }
             yl[j] = ol * mk;
             yr[j] = orr * mk;
         }
@@ -351,6 +366,9 @@ private:
     double sr = 48000, f1Now = -1;
     Biquad lp1a, lp1b, hp1a, hp1b, ap2, lp2a, lp2b, hp2a, hp2b;
     double env[3] = {}, gr[3] = {};
+    TapGrSink* tapSink = nullptr;
+    int tapOff = 0;
+    bool hitArmed = true;
 };
 } // namespace
 
@@ -373,11 +391,13 @@ public:
         L = -1;
         reset();
     }
+    void setTapSink(TapGrSink* sink, int off = 0) override { tapSink = sink; tapOff = off; }
     void reset() override {
         for (auto& d : dly) std::fill(d.begin(), d.end(), 0.f);
         for (auto& h : hist) h.reset();
         restart(L < 1 ? 1 : L);
         rel = 1;
+        hitArmed = true;
     }
     void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx&) override {
         const float gin = s88m::pow(10.f, 0.24f * clampf(p[0], 0, 100) / 20), ceil = s88m::pow(10.f, limiterCeilingDb(p[1]) / 20);
@@ -406,6 +426,18 @@ public:
             if (++bw >= L) bw = 0;
             const float g = std::min(1.f, float(boxSum / L));
             rel = g < rel ? g : rel + (g - rel) * kRel;
+            if (tapSink) {
+                const float grDb = rel < 0.99999f ? 20.f * s88m::log10(std::max(1e-5f, rel)) : 0.f;
+                tapSink->pushSample1(grDb);
+                if (tapSink->wantHits) {
+                    if (hitArmed && grDb < -0.5f) {
+                        tapSink->pushHit(tapOff + j, clampf(-grDb / 18.f, 0.f, 1.f));
+                        hitArmed = false;
+                    } else if (!hitArmed && grDb > -0.15f) {
+                        hitArmed = true;
+                    }
+                }
+            }
             // the line: L + 15 samples late
             dly[0][size_t(dw)] = a; dly[1][size_t(dw)] = b;
             int rd = dw - L - LATE; if (rd < 0) rd += D;
@@ -438,6 +470,9 @@ private:
     std::vector<int> qi;
     double boxSum = 1;
     float rel = 1;
+    TapGrSink* tapSink = nullptr;
+    int tapOff = 0;
+    bool hitArmed = true;
 };
 } // namespace
 

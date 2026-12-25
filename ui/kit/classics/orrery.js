@@ -123,9 +123,17 @@ function alive(box, track) {
   box.addEventListener('keydown', ev => { const b = ev.target.closest('[data-or-mover]'), by = b && { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!by) return; const q = box.querySelector(`[data-or-mover="${+b.dataset.orMover + by}"]`); if (q) q.focus({ preventScroll: true }); ev.preventDefault(); ev.stopPropagation(); });
 
   // ===================================================================== the glass
-  // It runs the engine's own movers for the key struck last, from the same numbers, so a planet turns as fast as what it stands for
-  const part = k => box.querySelector(`[data-or="${k}"]`), from = Array(FROM.length).fill(0), to = Array(TO.length).fill(0), env = Array.from({ length: 5 }, () => ({ at: 0, v: 0, t: 0, a: 0 })), lfo = Array.from({ length: 6 }, () => ({ ph: 0, hold: 0, next: 0, over: false }));
-  let threads = [], bodies = [], ends = [], age = 9, down = '', voice = 0, glow = 0, last = 0;
+  // Deterministic movers follow the settings; hits come from a real engine tap (M.watch). No chance or guessed velocity.
+  const part = k => box.querySelector(`[data-or="${k}"]`), from = Array(FROM.length).fill(0), to = Array(TO.length).fill(0), env = Array.from({ length: 5 }, () => ({ at: 0, v: 0, t: 0, a: 0 })), lfo = Array.from({ length: 6 }, () => ({ ph: 0, over: false }));
+  let threads = [], bodies = [], ends = [], age = 9, down = '', voice = 0, glow = 0, last = 0, hitLevel = 0;
+  let stopHits = null;
+  if (root.S88 && typeof root.S88.watch === 'function') {
+    try {
+      stopHits = root.S88.watch({ t: track }, 'hits', d => {
+        if (d.live && d.hits.length) hitLevel = d.hits[d.hits.length - 1].level;
+      }, { hz: 30 });
+    } catch (e) { stopHits = null; }
+  }
   function layout() {
     const live = routes.filter(q => used(q) && q.amount), goals = [...new Set(live.map(q => q.to))].sort((a, b) => a - b), shownBy = new Set([...live.map(q => q.from), hand]), fixed = [...shownBy].filter(i => i >= KEY);
     ends = goals.map((d, i) => { const a = (i + 0.5) / goals.length * 6.2832 - 1.5708; return { d, x: 163 * Math.cos(a), y: 163 * Math.sin(a), a }; });
@@ -142,12 +150,21 @@ function alive(box, track) {
     if (e.at === 1) { e.t += dt; e.a = 0.02; if (e.t >= g('delay') * times) e.at = 2; } if (e.at === 2) { e.v = 1.3 - (1.3 - e.v) * Math.exp(-dt * 1.466 / Math.max(3e-4, A)); e.a = 0.05 + 0.3 * e.v; if (e.v >= 1) { e.v = 1; e.at = 3; } }
     else if (e.at === 3) { e.v = S + (e.v - S) * Math.exp(-4 * dt / Math.max(1e-3, D)); e.a = 0.35 + 0.3 * (1 - (e.v - S) / Math.max(0.02, 1 - S)); if (val[`env${k}_loop`] >= 0.5 && Math.abs(e.v - S) < 0.02) { e.at = 1; e.t = 0; } } else if (e.at === 4) { e.v *= Math.exp(-4 * dt / Math.max(1e-3, R)); e.a = Math.min(1, 0.65 + 0.35 * (1 - e.v)); if (e.v < 1e-3) { e.at = 0; e.v = 0; e.a = 0; } }
   }
-  const wave = (l, w) => { const p = l.over ? 0 : l.ph; return w === 0 ? (p < 0.25 ? 4 * p : p < 0.75 ? 2 - 4 * p : 4 * p - 4) : w === 1 ? 2 * p - 1 : w === 2 ? 1 - 2 * p : w === 3 ? (p < 0.5 ? 1 : -1) : w === 4 ? l.hold : l.hold + (l.next - l.hold) * p * p * (3 - 2 * p); }, dice = () => Math.random() * 2 - 1;
+  // Waves 0..3 (triangle, ramp up/down, square) follow the settings; random waves (4..5) stay at 0 without inventing steps.
+  const wave = (l, w) => { const p = l.over ? 0 : l.ph; return w === 0 ? (p < 0.25 ? 4 * p : p < 0.75 ? 2 - 4 * p : 4 * p - 4) : w === 1 ? 2 * p - 1 : w === 2 ? 1 - 2 * p : w === 3 ? (p < 0.5 ? 1 : -1) : 0; };
   function step(dt, held) {
-    const now = held.join(), fresh = held.filter(n => !down.split(',').includes(String(n))); if (now !== down) { down = now; if (fresh.length) { for (const e of env) { e.at = 1; e.t = 0; } for (let i = 0; i < 5; ++i) if (Math.round(val[`lfo${i + 1}_start`])) Object.assign(lfo[i], { ph: 0, over: false, hold: dice(), next: dice() }); age = 0; from[KEY] = Math.max(-1, Math.min(1, (fresh[0] - 60) / 60)); from[KEY + 1] = 0.75; from[KEY + 5] = dice(); voice = (voice + 1) % 12; from[KEY + 6] = voice / 5.5 - 1; } else if (!held.length) for (const e of env) if (e.at) e.at = 4; }
+    const now = held.join(), fresh = held.filter(n => !down.split(',').includes(String(n)));
+    if (now !== down) {
+      down = now;
+      if (fresh.length) {
+        for (const e of env) { e.at = 1; e.t = 0; }
+        for (let i = 0; i < 5; ++i) if (Math.round(val[`lfo${i + 1}_start`])) Object.assign(lfo[i], { ph: 0, over: false });
+        age = 0; from[KEY] = Math.max(-1, Math.min(1, (fresh[0] - 60) / 60)); from[KEY + 1] = hitLevel; from[KEY + 5] = 0; voice = (voice + 1) % 12; from[KEY + 6] = voice / 5.5 - 1;
+      } else if (!held.length) for (const e of env) if (e.at) e.at = 4;
+    }
     age += dt; const times = d => 2 ** (-4 * Math.max(-2, Math.min(2, to[d])));
     for (let i = 0; i < 5; ++i) { runEnv(env[i], dt, i + 1, times(TIME + i)); from[ENVF + i] = env[i].v * Math.max(0, val[`env${i + 1}_depth`] + to[EDEPTH + i]); }
-    for (let i = 0; i < 6; ++i) { const l = lfo[i], hz = i < 5 ? Math.min(200, val[`lfo${i + 1}_rate`] * 2 ** (5 * to[SPEED + i])) : val.vib_rate; l.ph += Math.min(0.5, hz * dt); if (l.ph >= 1) { l.ph -= Math.floor(l.ph); l.hold = l.next; l.next = dice(); if (i < 5 && Math.round(val[`lfo${i + 1}_start`]) === 2) l.over = true; } from[i < 5 ? LFOF + i : VIB] = wave(l, i < 5 ? Math.round(val[`lfo${i + 1}_wave`]) : 0) * (i < 5 ? Math.max(0, val[`lfo${i + 1}_depth`] + to[DEPTH + i]) : 1); }
+    for (let i = 0; i < 6; ++i) { const l = lfo[i], hz = i < 5 ? Math.min(200, val[`lfo${i + 1}_rate`] * 2 ** (5 * to[SPEED + i])) : val.vib_rate; l.ph += Math.min(0.5, hz * dt); if (l.ph >= 1) { l.ph -= Math.floor(l.ph); if (i < 5 && Math.round(val[`lfo${i + 1}_start`]) === 2) l.over = true; } from[i < 5 ? LFOF + i : VIB] = wave(l, i < 5 ? Math.round(val[`lfo${i + 1}_wave`]) : 0) * (i < 5 ? Math.max(0, val[`lfo${i + 1}_depth`] + to[DEPTH + i]) : 1); }
     for (let i = 0; i < 4; ++i) from[RAMP + i] = Math.min(1, age / Math.max(1e-3, val['ramp' + (i + 1)])); from[KEY + 3] = val.wheel; from[KEY + 4] = val.bend / 7;
     for (let i = 1; i <= 3; ++i) from[TRACK + i - 1] = at([1, 2, 3, 4, 5].map(j => val[`track${i}_${j}`]), Math.max(-1, Math.min(1, from[Math.round(val[`track${i}_from`])] || 0))); from[LAG] += ((from[Math.round(val.lag_from)] || 0) - from[LAG]) * Math.min(1, 3 * dt / Math.max(1e-3, val.lag_time));
     to.fill(0); for (const q of routes) if (used(q)) to[q.to] += q.amount * from[q.from];
@@ -155,6 +172,7 @@ function alive(box, track) {
   const still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
   look(); shown();
   return () => {
+    if (!box.isConnected) { if (stopHits) { stopHits(); stopHits = null; } return; }
     look(); if (val.shape == null) return; const t = root.performance.now(), dt = Math.min(0.1, (t - last) / 1000); if (still && t - last < 500) return; last = t;
     const held = (root.S88.status && root.S88.status.heldNotes && root.S88.status.heldNotes[track]) || []; step(dt, held); glow += ((held.length ? 1 : 0) - glow) * Math.min(1, dt * 6); part('sun').setAttribute('r', (17 + 8 * glow + 5 * glow * from[2]).toFixed(1));
     for (const b of bodies) {

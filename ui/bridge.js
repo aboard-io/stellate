@@ -1060,6 +1060,191 @@ M.io = {
   pingHardware: (/** @type {number} */ sendBus, /** @type {number} */ returnBus) => safeHostCall('io.pingHardware', { sendBus, returnBus }, { ok: true, sendBus, returnBus, latencySamples: 0, latencyMs: 0, simulated: true }),
 };
 
+// ------------------------------------------------------------------ engine taps (M.watch)
+// Contract: M.watch(place, kind, fn, { hz = 30 }) -> stop()
+// One reused payload object per watcher; `live` false after 200 ms without data; at most 8 active.
+{
+  const TAP_MAX = 8;
+  const TAP_FULL = 'At most eight taps can be watched at once.';
+  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3 };
+  const tapNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+  /** @type {Map<number, any>} */
+  const watchersByLocal = new Map();
+  /** @type {Map<number, any>} */
+  const watchersByEngine = new Map();
+  let nextLocalId = 1;
+  let tapWired = false;
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let staleTimer = null;
+
+  const parsePlace = (/** @type {any} */ pl) => {
+    if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object describing a track, group, send, or master.');
+    if (pl.master) return [3, 0, -1];
+    if (pl.fx != null) return [2, pl.fx | 0, -1];
+    if (pl.group != null) return [1, pl.group | 0, pl.slot == null ? -1 : pl.slot | 0];
+    if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
+    throw new Error('Tap place must name t, group, fx, or master.');
+  };
+
+  const makePayload = (/** @type {number} */ kind) => {
+    if (kind === 0) {
+      const buf = new Float32Array(1024 * 3);
+      return { buf, payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } };
+    }
+    if (kind === 1) {
+      const inB = new Float32Array(1024), outB = new Float32Array(1024), keyB = new Float32Array(1024);
+      return { inB, outB, keyB, payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: /** @type {Float32Array | null} */ (null) } };
+    }
+    if (kind === 2) {
+      const inB = new Float32Array(96).fill(-120), outB = new Float32Array(96).fill(-120);
+      return { inB, outB, payload: { at: 0, live: false, in: inB, out: outB } };
+    }
+    const pool = Array.from({ length: 256 }, () => ({ at: 0, level: 0 }));
+    return { pool, payload: { at: 0, live: false, hits: /** @type {{ at: number, level: number }[]} */ ([]) } };
+  };
+
+  const dispatchPacket = (/** @type {Uint8Array} */ bytes, /** @type {number} */ len) => {
+    if (!bytes || len < 24 || watchersByEngine.size === 0) return;
+    const dv = new DataView(bytes.buffer, bytes.byteOffset, len);
+    const now = tapNow();
+    let off = 0;
+    while (off + 24 <= len) {
+      const id = dv.getUint32(off, true);
+      const kind = bytes[off + 4];
+      const bands = bytes[off + 5] || 1;
+      const flags = bytes[off + 6];
+      const fresh = (flags & 1) !== 0;
+      const hasKey = (flags & 2) !== 0;
+      const count = dv.getUint32(off + 8, true);
+      const padded = dv.getUint32(off + 12, true);
+      const at = dv.getFloat64(off + 16, true);
+      const pOff = off + 24;
+      off = pOff + padded;
+      if (off > len) break;
+      const w = watchersByEngine.get(id);
+      if (!w || w.stopped || w.kind !== kind) continue;
+      if (!fresh) continue;
+      w.lastFresh = now;
+      const pay = w.state.payload;
+      pay.at = at;
+      pay.live = true;
+      if (kind === 0) {
+        const total = Math.min(bands * count, w.state.buf.length);
+        for (let i = 0; i < total; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true);
+        pay.gr = w.state.buf.subarray(0, total);
+        pay.bands = bands;
+      } else if (kind === 1) {
+        const n = Math.min(count, w.state.inB.length);
+        for (let i = 0; i < n; ++i) {
+          w.state.inB[i] = dv.getFloat32(pOff + i * 4, true);
+          w.state.outB[i] = dv.getFloat32(pOff + (count + i) * 4, true);
+        }
+        pay.in = w.state.inB.subarray(0, n);
+        pay.out = w.state.outB.subarray(0, n);
+        if (hasKey) {
+          for (let i = 0; i < n; ++i) w.state.keyB[i] = dv.getFloat32(pOff + (count * 2 + i) * 4, true);
+          pay.key = w.state.keyB.subarray(0, n);
+        } else pay.key = null;
+      } else if (kind === 2) {
+        const n = Math.min(96, count);
+        for (let i = 0; i < n; ++i) {
+          w.state.inB[i] = dv.getFloat32(pOff + i * 4, true);
+          w.state.outB[i] = dv.getFloat32(pOff + (n + i) * 4, true);
+        }
+      } else if (kind === 3) {
+        const n = Math.min(count, w.state.pool.length);
+        pay.hits.length = n;
+        for (let i = 0; i < n; ++i) {
+          const slot = w.state.pool[i];
+          slot.at = dv.getFloat64(pOff + i * 16, true);
+          slot.level = dv.getFloat32(pOff + i * 16 + 8, true);
+          pay.hits[i] = slot;
+        }
+      }
+      if (kind === 3 || now - w.lastEmit >= w.intervalMs - 1) {
+        w.lastEmit = now;
+        try { w.fn(pay); } catch (e) { console.error('STELLATE 88 tap watcher:', e); }
+      }
+    }
+  };
+
+  const checkStale = () => {
+    const now = tapNow();
+    for (const w of watchersByLocal.values()) {
+      if (w.stopped) continue;
+      const pay = w.state.payload;
+      if (pay.live && now - w.lastFresh >= 200) {
+        pay.live = false;
+        if (w.kind === 0) pay.gr = w.state.buf.subarray(0, 0);
+        else if (w.kind === 1) { pay.in = w.state.inB.subarray(0, 0); pay.out = w.state.outB.subarray(0, 0); pay.key = null; }
+        else if (w.kind === 3) pay.hits.length = 0;
+        try { w.fn(pay); } catch (e) { console.error('STELLATE 88 tap watcher:', e); }
+      }
+    }
+  };
+
+  const syncStaleTimer = () => {
+    if (watchersByLocal.size > 0 && !staleTimer) staleTimer = setInterval(checkStale, 50);
+    else if (watchersByLocal.size === 0 && staleTimer) { clearInterval(staleTimer); staleTimer = null; }
+  };
+
+  const wireTaps = () => {
+    if (tapWired) return;
+    tapWired = true;
+    if (web && typeof web.onTapBytes === 'function') {
+      web.onTapBytes(dispatchPacket);
+    } else {
+      onEvent('s88tap', (/** @type {string} */ b64) => {
+        if (!b64 || watchersByEngine.size === 0) return;
+        const bytes = new Uint8Array(fromBase64(b64));
+        dispatchPacket(bytes, bytes.byteLength);
+      });
+    }
+  };
+
+  M.watch = (place, kind, fn, opts) => {
+    if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
+    const [pk, idx, slot] = parsePlace(place);
+    const kd = /** @type {Record<string, number>} */ (TAP_KINDS)[String(kind)];
+    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, or hits.');
+    if (watchersByLocal.size >= TAP_MAX) throw new Error(TAP_FULL);
+    wireTaps();
+    const hz = Math.max(1, Math.min(120, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
+    const localId = nextLocalId++;
+    const w = { localId, engineId: -1, kind: kd, fn, hz, intervalMs: 1000 / hz, lastFresh: 0, lastEmit: -1e9, stopped: false, state: makePayload(kd) };
+    watchersByLocal.set(localId, w);
+    syncStaleTimer();
+    const startP = web && typeof web.tapWatch === 'function'
+      ? web.tapWatch(pk, idx, slot, kd, hz)
+      : call('tapWatch', pk, idx, slot, kd);
+    Promise.resolve(startP).then(res => {
+      const id = res && typeof res.id === 'number' ? res.id : -1;
+      if (w.stopped) {
+        if (id >= 0) {
+          if (web && typeof web.tapStop === 'function') web.tapStop(id);
+          else call('tapStop', id).catch(() => {});
+        }
+        return;
+      }
+      if (id >= 0) {
+        w.engineId = id;
+        watchersByEngine.set(id, w);
+      }
+    }).catch(() => {});
+    return () => {
+      if (w.stopped) return;
+      w.stopped = true;
+      watchersByLocal.delete(localId);
+      if (w.engineId >= 0) {
+        watchersByEngine.delete(w.engineId);
+        if (web && typeof web.tapStop === 'function') web.tapStop(w.engineId);
+        else call('tapStop', w.engineId).catch(() => {});
+      }
+      syncStaleTimer();
+    };
+  };
+}
+
 // ------------------------------------------------------------------ start
 // (each step written to the start-up log, ui/model.js's S88Boot: the start-up screen shows it as it happens)
 M.ready = (async () => {

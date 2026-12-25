@@ -183,6 +183,10 @@ interface S88WebApi {
   /** MIDI out and clock in (section 60): the devices, the setup, the clock in's state */
   midiPorts?: () => { inputs: { id: string, name: string }[], outputs: { id: string, name: string }[] };
   midiSetup?: (c: object) => unknown;
+  tapWatch?: (placeKind: number, index: number, slot: number, kind: number, hz: number) => Promise<{ id: number; error?: string }>;
+  tapStop?: (id: number) => Promise<boolean> | void;
+  onTapBytes?: (fn: (bytes: Uint8Array, len: number) => void) => void;
+  tapMode?: () => 'sab' | 'transfer';
   midiClock?: () => { lock: boolean, bpm: number, playing: boolean } | null;
   midiSysex?: (b: ArrayLike<number>, port: number) => number;
   /** the memory budget as the screen last read it (os/app/budget.js puts it in) */
