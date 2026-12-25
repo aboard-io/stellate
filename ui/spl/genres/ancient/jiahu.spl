@@ -2,13 +2,13 @@
 # answers with the same few notes, and at the end they play together.
 let genre = {
   name: "JIAHU", group: "ANCIENT", tags: ["GUDI", "BONE FLUTE", "HENAN"], year: -6000,
-  place: "Jiahu", tempo: [84, 100], key: ["G", "A"], tune_scale: "penta major",
+  place: "Jiahu", tempo: [116, 132], key: ["G", "A"], tune_scale: "penta major",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Call", bars: 8, with: ["lead", "voice"]}, {role: "verse", name: "Rattle", bars: 8, with: ["lead", "voice", "percussion"]}, {role: "bridge", name: "High", bars: 8, with: ["lead", "voice", "percussion"]}, {role: "verse", name: "Together", bars: 8, with: ["lead", "counter", "percussion"], tempo: [104, 90]}],
+    sections: [{role: "verse", name: "Call", bars: 4, with: ["lead", "voice"]}, {role: "verse", name: "Rattle", bars: 8, with: ["lead", "voice", "percussion"]}, {role: "bridge", name: "High", bars: 8, with: ["lead", "voice", "percussion"]}, {role: "verse", name: "Together", bars: 8, with: ["lead", "counter", "percussion"], tempo: [104, 90]}],
     key_change: -1,
   },
   turns: [2, 2],
@@ -28,8 +28,8 @@ let genre = {
   },
   percussion: {
     sound: "Hand drum kit, model",
-    steps: {hat: [0, {at: 6, chance: 50}, 8, {at: 14, chance: 35}]}, player: "RATTLE",
-    level: 20,
+    steps: {hat: [{at: 0, hard: true}, 4, 6, {at: 8, hard: true}, 12, {at: 14, chance: 50}]},
+    player: "RATTLE", level: 20,
   },
   counter: {
     sound: "Recorder, model", plays: "varied", player: "FLUTE TWO", octave: 0, level: 0,
@@ -47,9 +47,9 @@ let reading = {
     "Two registers, one an octave above the other",
     "Two flutes that answer each other, since many were found together",
   ],
-  tempo: [80, 104], meter: ["4/4"], scale: ["penta major"], chords: "none",
+  tempo: [104, 138], meter: ["4/4"], scale: ["penta major"], chords: "none",
   has: ["shakuhachi", "recorder"], lacks: ["chords", "drum kit", "bass", "singer"],
-  rhythm: "Not known. Here an easy walk, with a rattle on the first and the third beat.",
+  rhythm: "Not known. Here a dance step, long, short-short, with a rattle.",
   melody: "Ours: five notes, high and clear, two bars to a call, falling at the end.",
   harmony: "None.",
   instruments: "The gudi, a flute from the leg bone of a red-crowned crane; short bone whistles too.",
