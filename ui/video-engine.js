@@ -5,6 +5,13 @@
 // with Start->End keyframe animation and 21 feathered/bordered scene-to-scene fades & wipes.
 (function (root) {
 'use strict';
+  /** a word drawn on the picture. (the engine also runs with no page, where there is only the English)
+   * @param {string} id @param {Record<string, any>} args @param {string} english */
+  const words = (id, args, english) => {
+    const l10n = typeof window !== 'undefined' && /** @type {any} */ (window).S88L10n;
+    return l10n ? l10n.msg(id, args) : english;
+  };
+
 
 const W = 384;
 const H = 216;
@@ -1293,10 +1300,10 @@ function drawClipObject(g, obj, p, audio, nowMs) {
       g.fillStyle = 'rgba(255,255,255,0.82)';
       g.font = '600 9px ui-sans-serif, system-ui, sans-serif';
       g.textAlign = 'center';
-      g.fillText('Missing film: ' + (obj.name || ''), 0, -5, dw * 0.9);
+      g.fillText(words('video-film-missing', { name: obj.name || '' }, 'Missing film: ' + (obj.name || '')), 0, -5, dw * 0.9);
       g.fillStyle = 'rgba(255,255,255,0.6)';
       g.font = '500 8px ui-sans-serif, system-ui, sans-serif';
-      g.fillText('Drop the file in again', 0, 7, dw * 0.9);
+      g.fillText(words('video-film-drop-again', {}, 'Drop the file in again'), 0, 7, dw * 0.9);
     }
     return;
   }

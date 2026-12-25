@@ -2574,6 +2574,9 @@ video-your-own = Your own
 ## The video editor. A clip is one picture, film or title on the time line. A scene is a stretch of the film,
 ## as long as a part of the song. The line is the playhead: the upright line at the moment shown.
 
+# Drawn on the picture where a film's file is not in this browser. $name is what the person called the film.
+video-film-missing = Missing film: { $name }
+video-film-drop-again = Drop the file in again
 video-room-across = Across
 # Opens the shelf of footage on a phone.
 video-room-add = Add

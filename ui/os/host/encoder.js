@@ -419,7 +419,7 @@ window.S88Host.use({
           const rawParts = mp4Parts.map(p => p.data);
           mp4Parts.length = 0;
           if (o.asBlob) {
-            const blob = new Blob(rawParts, { type: 'video/mp4' });
+            const blob = new Blob(/** @type {BlobPart[]} */ (rawParts), { type: 'video/mp4' });
             return { blob, bytes: new Uint8Array(0), mime: 'video/mp4', ext: 'mp4', frames, packets };
           }
           const bytes = joinParts(rawParts);
