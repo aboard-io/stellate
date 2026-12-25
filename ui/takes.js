@@ -126,8 +126,7 @@ async function open(song) {
   if (!song || !Array.isArray(song.media)) return song;
   await first;
   const map = await M.audioIn(song.media), { media, ...s } = song; void media;
-  for (const t of sounding(s)) { for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (map[l.media]) l.media = map[l.media]; }
-  for (const t of s.tracks) if (t.freeze && map[t.freeze.media]) t.freeze.media = map[t.freeze.media];
+  for (const t of sounding(s)) { if (t.freeze && map[t.freeze.media]) t.freeze.media = map[t.freeze.media]; for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0 && map[l.media]) l.media = map[l.media]; }
   for (const c of s.cubes || []) if (map[c.media]) c.media = map[c.media];
   for (const l of s.loops || []) for (const k of ['media', 'firstMedia', 'latestMedia']) if (map[l[k]]) l[k] = map[l[k]];
   const tape = s.tapeTable && s.tapeTable.tape; if (tape) for (const k of ['media', 'worn']) if (map[tape[k]]) tape[k] = map[tape[k]];

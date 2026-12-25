@@ -344,8 +344,8 @@ const withGrooves = (k, v) => {
 const playedSong = (/** @type {any} */ whole) => {
   const current = whole === M.song;
   // A bar tempo lands in one block. An ordinary fader edit glides for
-  // two seconds. This constant map exists only in the playback copy.
-  if (current && M.tappedBpm && whole.bpm === M.tappedBpm && !whole.tempo?.length) {
+  // two seconds. This constant map exists only in the live playback copy.
+  if (current && T.playing && M.tappedBpm && whole.bpm === M.tappedBpm && !whole.tempo?.length) {
     whole = { ...whole, tempo:[{ bar:0, bpm:whole.bpm }] };
   }
   if (M.playFrozen) whole = M.playFrozen(whole);
@@ -954,11 +954,12 @@ M.stop = () => call('stop');
 const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
 M.noteOn = (t, note, vel = 100) => toParts('noteOn', t, note, vel);
 M.noteOff = (t, note) => toParts('noteOff', t, note);
-M.liveNoteOn = (t, note, vel = 100) => { M.playedKey?.(t, note, vel); return toParts('liveNoteOn', t, note, vel); };
-M.liveNoteOff = (t, note) => { M.playedKey?.(t, note, 0); return toParts('liveNoteOff', t, note); };
+M.liveNoteOn = (t, note, vel = 100) => { const r = toParts('liveNoteOn', t, note, vel); M.playedKey?.(t, note, vel); return r; };
+M.liveNoteOff = (t, note) => { const r = toParts('liveNoteOff', t, note); M.playedKey?.(t, note, 0); return r; };
 M.keyIn = (t, key, vel = 100, captured = false) => {
+  const r = toParts('keyIn', t, key, vel, 64);
   if (!captured) M.playedKey?.(t, key, vel, true);
-  return toParts('keyIn', t, key, vel, 64);
+  return r;
 };
 M.allOff = () => call('allOff');
 M.allOffSoft = () => call('allOffSoft');

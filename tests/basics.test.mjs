@@ -122,3 +122,88 @@ assert.equal(A.capture.recent(t),null);
 assert.equal(A.capture.recent(dest).notes[0].rv,42);
 D.dispatch(window.S88Edits.removeTrack(M.song,0));
 assert.equal(A.capture.recent(dest-1).notes[0].v,95);
+
+// Freezing a track routed through a group with a latent insert (LIMITER) must stay aligned.
+const grpSong = A.INIT.song();
+grpSong.sections[0].bars = 1;
+grpSong.mix = { ...M.MIX_DEFAULTS(), monoBass:0 };
+D.load(grpSong);
+C.exec('group.add');
+D.dispatch([
+  window.S88Ops.set(['groups',0,'inserts'],[{ type:'LIMITER',on:1,mix:100,p:[50,50,50,50] }]),
+  window.S88Ops.set(['tracks',2,'out'],1),
+  window.S88Ops.set(['tracks',2,'patterns',0,'notes'],[{ s:0,n:60,l:2,v:100 }])
+]);
+const grpLive = new Float32Array(await render(M.song));
+const grpPcm = await render(A.printSource(M.song,2),2);
+const grpMedia = [{ id:1, rate, name:'Print', bpm:120, pcm:Buffer.from(grpPcm).toString('base64') }];
+A.printTake = async () => 1;
+assert.ok(await C.exec('track.freeze',{ t:2 }));
+const grpFrozen = new Float32Array(await render(M.song,undefined,grpMedia));
+let grpPeak = 0;
+for (let i = 0; i < grpLive.length; ++i) grpPeak = Math.max(grpPeak,Math.abs(grpLive[i] - grpFrozen[i]));
+assert.equal(grpPeak,0);
+
+// Seeded 36-phrase tempo guesser benchmark at 15 ms and 30 ms human unevenness.
+function seeded(seed) {
+  return () => {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function phraseNotes(bpm, beats, jitter, seed, chord) {
+  const r = seeded(seed), beatMs = 60000 / bpm, out = [];
+  for (const item of beats) {
+    const [b, v] = Array.isArray(item) ? item : [item, 90];
+    const base = b * beatMs + (r() * 2 - 1) * jitter;
+    if (chord) for (let k = 0; k < 3; ++k) out.push({ ms:Math.max(0,base + k * 8 + (r() * 2 - 1) * 4), v });
+    else out.push({ ms:Math.max(0,base), v });
+  }
+  return out.sort((a,b) => a.ms - b.ms);
+}
+const phrases = [
+  [120,[0,1,2,3,4,5,6,7]], [90,[0,1,2,3,4,5,6,7]], [72,[0,1,2,3,4,5,6,7]],
+  [64,[0,1,2,3,4,5,6,7]], [140,[0,1,2,3,4,5,6,7]], [168,[0,1,2,3,4,5,6,7]],
+  [120,[0,.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5]],
+  [96,[0,.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5]],
+  [136,[0,.5,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5]],
+  [110,Array.from({ length:16 },(_,i) => i * .25)],
+  [128,Array.from({ length:16 },(_,i) => i * .25)],
+  [160,Array.from({ length:16 },(_,i) => i * .25)],
+  [118,[0,1,1.5,2,3,3.5,4,5,5.5,6,7]], [92,[0,.5,1,2,2.5,3,4,4.5,5,6,7]],
+  [105,[0,.5,1,2,2.5,4,4.5,5,6,7.5,8]], [132,[0,.5,1,1.5,2,3,4,4.5,5,5.5,6,7]],
+  [120,[0,.75,1,1.75,2,2.75,3,3.75,4,4.75,5,5.75,6]],
+  [95,[0,.75,1,1.75,2,2.75,3,3.75,4,4.75,5]],
+  [100,[0,.75,1.5,2,2.75,3.5,4,4.75,5.5,6,6.75,7.5]],
+  [124,[0,.75,1.5,2,2.75,3.5,4,4.75,5.5,6,6.75,7.5]],
+  [112,[0,.75,1.5,2.5,3,4,4.75,5.5,6.5,7]],
+  [108,[0,1.5,2,3.5,4,5.5,6,7.5,8]],
+  [115,[0,.5,.75,1.5,2,2.5,3.25,4,4.5,4.75,5.5,6,7]],
+  [120,[0,2/3,1,5/3,2,8/3,3,11/3,4,14/3,5,17/3,6]],
+  [100,[0,2/3,1,5/3,2,8/3,3,11/3,4,14/3,5,17/3,6]],
+  [116,[0,.6,1,1.6,2,2.6,3,3.6,4,4.6,5,5.6,6]],
+  [88,[0,.6,1,1.6,2,2.6,3,3.6,4,4.6,5,5.6,6]],
+  [120,[0,1/3,2/3,1,4/3,5/3,2,7/3,8/3,3,4]],
+  [110,[0,1,2,7/3,8/3,3,4,5,6,19/3,20/3,7]],
+  [120,[[0,60],[.5,110],[1.5,95],[2.5,95],[3.5,95],[4.5,105],[5.5,95]]],
+  [98,[[0,60],[.5,110],[1.5,95],[2.5,95],[3.5,95],[4.5,105],[5.5,95]]],
+  [104,[0,1,2,3,4,5,6,7],true], [84,[0,2,4,6,8,10],true],
+  [126,[0,1.5,2,3.5,4,5.5,6,7.5],true],
+  [125,[[0,110],[.5,70],[1,105],[1.5,70],[2,110],[2.5,70],[3,105],[3.5,70],[4,110]]],
+  [114,[[0,110],[1,75],[2,75],[3,110],[4,75],[5,75],[6,110],[7,75],[8,75]]]
+];
+for (const jitter of [15, 30]) {
+  const c = { right:0, half:0, double:0, wrong:0 };
+  phrases.forEach(([bpm, beats, chord], i) => {
+    const got = A.capture.guess(phraseNotes(bpm, beats, jitter, 1000 + i * 31 + jitter, !!chord)).bpm;
+    if (Math.abs(got - bpm) / bpm <= .04) c.right++;
+    else if (Math.abs(got - bpm / 2) / (bpm / 2) <= .04) c.half++;
+    else if (Math.abs(got - bpm * 2) / (bpm * 2) <= .04) c.double++;
+    else c.wrong++;
+  });
+  console.log('guess ' + jitter + 'ms:', c);
+  assert.ok(c.right >= 30,'tempo guess too weak at ' + jitter + 'ms: ' + JSON.stringify(c));
+  assert.ok(c.wrong <= 3,'too many wrong guesses at ' + jitter + 'ms: ' + JSON.stringify(c));
+}

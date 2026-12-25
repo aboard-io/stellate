@@ -354,7 +354,7 @@ const LANE_STEP = 1 / 2000;
  * moves, what live play sends there (setOps, then the bridge's edits). { song: as it starts, auto: [[sixteenth, command, ...]] }
  * @param {any} song @param {number} from @param {number} to @param {(lane: any, bar: number) => number | null} height */
 const automation = (song, from, to, height) => {
-  const lanes = (song.automation || []).filter((/** @type {any} */ l) => l && l.on !== 0 && l.on !== false && l.target && String(l.target.param).startsWith('host:')).map((/** @type {any} */ l) => ({ l, t: l.target.track | 0, key: String(l.target.param).slice(5), at: /** @type {number | null} */ (null), last: /** @type {number | null} */ (null) }));
+  const lanes = (song.automation || []).filter((/** @type {any} */ l) => l && l.on !== 0 && l.on !== false && l.target && String(l.target.param).startsWith('host:') && !song.tracks?.[l.target.track | 0]?.freeze).map((/** @type {any} */ l) => ({ l, t: l.target.track | 0, key: String(l.target.param).slice(5), at: /** @type {number | null} */ (null), last: /** @type {number | null} */ (null) }));
   const auto = /** @type {any[][]} */ ([]); if (!lanes.length) return { song, auto };
   let s = song, played = /** @type {any} */ (null); const texts = new Map();
   for (let q = from * 64; q < to * 64; ++q) {

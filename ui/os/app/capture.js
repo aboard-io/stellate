@@ -7,19 +7,21 @@ let memory = [];
 const held = new Set(), pedal = new Set(), expression = new Map();
 const limit = 300000;
 let taps = [], run = 0, pad = null;
-const median = a => a.slice().sort((a,b) => a-b)[a.length >> 1];
 const tempo = ms => H.clamp(Math.round(60000 / ms), 20, 300);
 function tap() {
+  const s = M.song;
+  if (!s) return;
   const now = H.now(), gap = now - taps.at(-1);
   const period = (taps.at(-1) - taps[0]) / (taps.length - 1);
-  if (gap < 170) return;
+  // 300 BPM is 200 ms; anything faster is a double-hit, not a beat.
+  if (gap < 195) return;
   if (!taps.length || gap > 3100 || gap > 1.55 * period || gap < .6 * period) {
     taps = [now]; ++run; return;
   }
   taps.push(now);
   if (taps.length > 9) taps.shift();
   const bpm = tempo((now - taps[0]) / (taps.length - 1));
-  const s = M.song, points = s.tempo || [];
+  const points = s.tempo || [];
   const here = M.tempoMap(s)?.bpm(M.heardSteps()) || s.bpm;
   if (bpm === s.bpm && (!points.length || Math.round(here) === bpm)) return;
   const ops = [O.set(['bpm'],bpm)];
@@ -30,14 +32,27 @@ function tap() {
   M.flush();
 }
 function expire(list, now) {
-  while (list.length && (list[0].ms < now - limit || list.length > 16384)) {
-    held.delete(list.shift());
+  const oldest = now - limit;
+  let cut = Math.max(0, list.length - 16384);
+  while (cut < list.length && list[cut].ms < oldest) ++cut;
+  if (!cut) return;
+  for (let i = 0; i < cut; ++i) held.delete(list[i]);
+  list.splice(0, cut);
+}
+function flushExpr(n) {
+  if (!n.xl) return;
+  for (const [k, pt] of Object.entries(n.xl)) {
+    const line = n.x[k];
+    if (!line || line[line.length - 2] === pt[0]) continue;
+    if (line.length >= 256) { line[line.length - 2] = pt[0]; line[line.length - 1] = pt[1]; }
+    else line.push(pt[0], pt[1]);
   }
 }
 function finish(n, rv = 64) {
   n.end = H.now();
   n.off = M.heardSteps();
   n.rv = rv;
+  flushExpr(n);
   held.delete(n);
 }
 function key(t, key, v, zones, ch = 0, route = ch, rv = 64) {
@@ -71,9 +86,10 @@ function key(t, key, v, zones, ch = 0, route = ch, rv = 64) {
     used.add(id);
     const list = memory[z.t] ||= [], loop = A.captureLoop?.();
     const n = { key, input:t, pitch, ch, route, v, ms:now, pedal:z.pedal !== 0,
-      playing:A.playing(), at:M.heardSteps(), loop, x:{} };
+      playing:A.playing(), at:M.heardSteps(), loop, x:{}, xs:{}, xc:{}, xl:{} };
     for (const [k,value] of Object.entries(expression.get(ch) || {})) n.x[k] = [0,value];
     list.push(n); held.add(n); expire(list, now);
+    if (held.size > 64) for (const h of held) if (h.ms < now - limit) held.delete(h);
   }
 }
 M.playedKey = key;
@@ -97,48 +113,86 @@ function midi(st, a, b, t) {
     const range = route === ch ? m.masterBend : m.bend;
     const value = k === 'b' ? ((b * 128 + a) - 8192) * range / 8192 : k === 'p' ? a : b;
     expression.set(ch, { ...expression.get(ch), [k]:value });
+    const now = H.now();
     for (const n of held) if (ch === n.ch || ch === n.route) {
-      const line = n.x[k] ||= [0, k === 'y' ? 64 : 0];
+      const dt = now - n.ms, line = n.x[k] ||= [0, k === 'y' ? 64 : 0];
+      n.xl[k] = [dt, value];
+      const stride = n.xs[k] || 1, count = (n.xc[k] = (n.xc[k] || 0) + 1);
+      if (count % stride) continue;
       if (line.length >= 256) {
         const sparse = line.filter((_,i) => i % 4 < 2);
         line.splice(0,line.length,...sparse);
+        n.xs[k] = stride * 2;
       }
-      line.push(H.now() - n.ms,value);
+      line.push(dt,value);
     }
   }
   return false;
 }
 
-// Simultaneous fingers count once. Fit the phase to the strongest cluster
-// of attacks, keeping any pickup before it.
+// Simultaneous fingers count once. Score candidate tempos by pairwise beat
+// alignment, then fit the phase to the strongest cluster of attacks.
 function guess(notes) {
-  const hits = [], gaps = [];
+  const fallback = M.song?.bpm || 120;
+  if (!notes.length) return { bpm:fallback, first:0 };
+  const hits = [];
   for (const n of notes) {
-    const gap = n.ms - hits.at(-1)?.ms;
-    if (gap < 95) continue;
-    if (gap <= 3000) gaps.push(gap);
-    hits.push(n);
+    const prev = hits.at(-1);
+    if (prev && n.ms - prev.t0 < 45) { prev.w += n.v; continue; }
+    hits.push({ ms:n.ms, t0:n.ms, v:n.v, w:n.v });
   }
-  let beat = median(gaps) || 60000 / M.song.bpm;
-  while (beat < 333) beat *= 2;
-  while (beat > 800) beat /= 2;
-  const start = notes[0].ms;
+  if (hits.length < 2) return { bpm:fallback, first:0 };
+  const sample = hits.slice(-64), start = hits[0].ms;
+  let bestBpm = fallback, bestScore = 0;
+  for (let bpm = 55; bpm <= 195; ++bpm) {
+    const beat = 60000 / bpm, sigma = H.clamp(beat * .06, 16, 30);
+    const inv2s2 = -.5 / (sigma * sigma);
+    const prior = Math.exp(-.5 * Math.pow(Math.log2(bpm / 115) / .78, 2));
+    let score = 0;
+    for (let i = 0; i < sample.length; ++i) {
+      for (let j = i + 1; j < sample.length; ++j) {
+        const dt = sample[j].ms - sample[i].ms;
+        if (dt > 4.2 * beat || dt > 4800) break;
+        const q = Math.round((dt / beat) * 4);
+        if (q < 1 || q > 16) continue;
+        const err = dt - (q / 4) * beat, g = Math.exp(err * err * inv2s2);
+        const mod = q % 4;
+        const kw = mod === 0 ? [0,1.8,1.3,.85,.9][q / 4]
+          : mod === 2 ? (q <= 6 ? .32 : .18) : (q <= 4 ? .1 : .04);
+        score += Math.sqrt(sample[i].w * sample[j].w) * g * kw;
+      }
+    }
+    const span = Math.max(1, (sample.at(-1).ms - sample[0].ms) / beat);
+    const total = (score / Math.sqrt(span)) * prior;
+    if (total > bestScore) { bestScore = total; bestBpm = bpm; }
+  }
+  const beat = 60000 / bestBpm;
   let best = -1, phase = 0;
   for (const hit of hits.slice(0,24)) {
     let score = 0;
     for (const n of hits) {
       const d = (n.ms - hit.ms) / beat;
-      score += n.v * Math.max(0,1 - 6 * Math.abs(d - Math.round(d)));
+      score += n.w * Math.max(0,1 - 6 * Math.abs(d - Math.round(d)));
     }
-    if (score > best) { best = score; phase = (hit.ms - start) % beat; }
+    if (score > best) { best = score; phase = ((hit.ms - start) % beat + beat) % beat; }
   }
-  return { bpm:tempo(beat), first:phase < 50 || beat - phase < 50 ? 0 : Math.round(phase) };
+  return { bpm:bestBpm, first:phase < 50 || beat - phase < 50 ? 0 : Math.round(phase) };
 }
 const REST = 8000; // ms
+const sameLoop = (a,b) => a === b || (!!a && !!b && a.start === b.start && a.length === b.length && a.origin === b.origin);
+function loopDurationMs(s, loop, length) {
+  if (!loop) {
+    const secs = M.tempoMap(s)?.secs;
+    if (secs > 0) return secs * 1000;
+  }
+  return length * 15000 / (s?.bpm || 120);
+}
 /** The track that was played last, or -1. */
 function latest() {
   let t = -1, ms = -Infinity;
   memory.forEach((list,i) => {
+    const tr = M.song?.tracks[i];
+    if (!tr || tr.mode === 4) return;
     const n = list && list.at(-1);
     if (n && n.ms > ms && recent(i)) { t = i; ms = n.ms; }
   });
@@ -153,41 +207,61 @@ function recent(t) {
   // (a phrase played while the song is stopped begins after a long rest)
   const joined = j => last.playing || list[j].ms - (list[j-1].end ?? list[j].ms) < REST;
   while (i && list[i-1].playing === last.playing && joined(i) &&
-    (!last.playing || JSON.stringify(list[i-1].loop) === JSON.stringify(last.loop))) i--;
+    (!last.playing || sameLoop(list[i-1].loop,last.loop))) i--;
   let notes = list.slice(i);
   if (!last.playing) return { notes, ...guess(notes) };
-  const length = last.loop?.length || E.songBars(M.song) * 16;
+  const length = Math.max(16, last.loop?.length || E.songBars(M.song) * 16);
+  const loopMs = loopDurationMs(M.song, last.loop, length);
   const pass = n => Math.floor((n.at - (n.loop?.origin || 0)) / length);
+  const wraps = (dtMs, dAt) => {
+    if (dAt < 0) return 1;
+    if (last.loop || dtMs <= loopMs * .75) return 0;
+    const est = (dtMs / loopMs) * length;
+    return est - dAt > length * .5 ? Math.max(1, Math.round((est - dAt) / length)) : 0;
+  };
   let wrap = 0;
   const passes = notes.map((n,j) => {
-    if (j && n.at < notes[j-1].at && pass(n) === pass(notes[j-1])) ++wrap;
+    if (j && pass(n) === pass(notes[j-1])) wrap += wraps(n.ms - notes[j-1].ms, n.at - notes[j-1].at);
     return pass(n) + wrap;
   });
-  const current = A.playing() ? pass({ ...last, at:M.heardSteps() }) + wrap : passes.at(-1);
+  const nowAt = M.heardSteps();
+  const curWrap = A.playing() && pass({ ...last, at:nowAt }) === pass(last)
+    ? wraps(H.now() - last.ms, nowAt - last.at) : 0;
+  const current = A.playing() ? pass({ ...last, at:nowAt }) + wrap + curWrap : passes.at(-1);
   const full = Math.max(...passes.filter(p => p < current));
   const keep = Number.isFinite(full) ? full : passes.at(-1);
   notes = notes.filter((_,j) => passes[j] === keep);
   return { notes, length, bpm:undefined, first:undefined };
 }
 function placed(q, bpm, bar, first) {
-  const speed = bpm / 15000;
+  const speed = bpm / 15000, now = H.now(), live = A.playing(), nowAt = M.heardSteps();
   return q.notes.map(n => {
-    const elapsed = (n.end ?? H.now()) - n.ms;
+    const elapsed = (n.end ?? now) - n.ms;
     let at = bar * 16 + (n.ms - q.notes[0].ms - first) * speed + (first ? 16 : 0);
     let duration = elapsed * speed;
     if (n.playing) {
       at = (n.loop?.start || 0) + ((n.at - (n.loop?.origin || 0)) % q.length + q.length) % q.length;
-      const span = (n.off ?? M.heardSteps()) - n.at;
-      if (span > 0) duration = span;
+      if (n.off != null || live) {
+        let span = (n.off ?? nowAt) - n.at;
+        if (span <= 0 && elapsed > 0 && !n.loop) span = ((span % q.length) + q.length) % q.length;
+        if (span > 0) duration = span;
+      }
     }
     return { n, at, duration, rate:elapsed > 0 ? duration / elapsed : speed };
   });
 }
-function writeNote({ n, at, duration, rate }, start, div) {
-  const step = (at - start) / div, s = Math.floor(step);
-  const note = { s, o:Math.round((step - s)*100), n:n.pitch, v:n.v, rv:n.rv ?? 64,
-    l:H.clamp(duration / div, .01, 256) };
-  for (const [k,line] of Object.entries(n.x)) {
+function writeNote({ n, at, duration, rate }, start, div, len) {
+  const step = Math.max(0, (at - start) / div);
+  let s = Math.floor(step), o = Math.round((step - s) * 100);
+  if (o >= 100) { if (s + 1 < len) { ++s; o = 0; } else o = 99; }
+  s = H.clamp(s, 0, Math.max(0, len - 1));
+  const note = { s, o, n:n.pitch, v:n.v, rv:n.rv ?? 64, l:H.clamp(duration / div, .01, 256) };
+  for (const [k, raw] of Object.entries(n.x)) {
+    const line = raw.slice(), last = n.xl?.[k];
+    if (last && line[line.length - 2] !== last[0]) {
+      if (line.length >= 256) { line[line.length - 2] = last[0]; line[line.length - 1] = last[1]; }
+      else line.push(last[0], last[1]);
+    }
     note.x ||= {};
     note.x[k] = line.map((v,i) => i % 2 ? v : Math.min(1023,v * rate / div));
   }
@@ -198,22 +272,25 @@ function writeNote({ n, at, duration, rate }, start, div) {
 function insert(s, t, notes) {
   const tr = s.tracks[t], div = [2,1,.5,4/3,2/3][tr.div ?? 1];
   const patterns = tr.patterns.slice(), scenes = s.scenes.slice(), sections = [];
+  const uses = new Map();
+  for (const sec of s.sections) uses.set(sec.scene, (uses.get(sec.scene) || 0) + 1);
   let start = 0;
-  const part = (sec,bars) => {
+  const part = (sec,bars,tpl = null) => {
     const end = start + bars * 16;
     const here = notes.filter(n => n.at >= start && n.at < end);
-    if (!here.length) sections.push(sec);
+    if (!here.length) { if (!tpl) sections.push(sec); }
     else if (bars * 16 / div > 256) {
       const size = Math.floor(16 * div);
       for (let left = bars; left > 0; left -= size) {
         const n = Math.min(left,size);
-        part({ ...sec,bars:n,repeat:1 }, n);
+        part({ ...sec,bars:n,repeat:1 }, n, tpl);
       }
       return;
     } else {
-      const sc = scenes.find(x => x.id === sec.scene), pats = sc.pats.slice();
+      const scIdx = tpl ? -1 : scenes.findIndex(x => x.id === sec.scene);
+      const sc = tpl || scenes[scIdx], pats = sc.pats.slice();
       const p = patterns[pats[t]] || M.newPattern('A'), len = Math.round(bars * 16 / div);
-      const added = here.map(n => writeNote(n,start,div));
+      const added = here.map(n => writeNote(n,start,div,len));
       for (let i = 0; i < len; i += p.len) {
         for (const x of p.notes) if (i + x.s < len) added.push({ ...x, s:i+x.s });
       }
@@ -221,18 +298,24 @@ function insert(s, t, notes) {
       pats[t] = patterns.length;
       const lanes = (p.lanes || []).map(l => ({ ...l, steps:l.steps || p.len }));
       patterns.push({ ...p, len, lanes, notes:added.sort((a,b) => a.s-b.s) });
-      const id = E.newSceneId({ ...s,scenes });
-      scenes.push({ ...sc, id, pats });
-      sections.push({ ...sec, scene:id });
+      let id = sc.id;
+      if (!tpl && scenes.length >= 64 && uses.get(sc.id) === 1 && sec.bars * (sec.repeat || 1) === bars) {
+        scenes[scIdx] = { ...sc, pats };
+      } else {
+        id = E.newSceneId({ ...s,scenes });
+        scenes.push({ ...sc, id, pats });
+      }
+      const out = sec.repeat > 1 ? { ...sec, scene:id, bars, repeat:1 } : { ...sec, scene:id };
+      sections.push(out);
     }
     start = end;
   };
   for (const sec of s.sections) part(sec,sec.bars * (sec.repeat || 1));
   const end = Math.max(...notes.map(x => x.at + x.duration));
   if (start < end && notes.some(n => n.at >= start)) {
-    const bars = Math.max(1,Math.ceil((end - start)/16)), id = E.newSceneId({ ...s,scenes });
-    scenes.push({ id, name:'Capture', pats:Array(s.tracks.length).fill(-1) });
-    part({ scene:id, bars }, bars);
+    const bars = Math.max(1,Math.ceil((end - start)/16));
+    const tpl = { id:'', name:'Capture', pats:Array(s.tracks.length).fill(-1) };
+    part({ scene:'', bars }, bars, tpl);
   }
   if (patterns.length > 64 || scenes.length > 64 || sections.length > 512 ||
       patterns.some(p => p.notes.length > 4096)) return false;
