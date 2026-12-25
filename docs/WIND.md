@@ -1302,12 +1302,16 @@ go by and take the next one. LIP still bends and cracks the note the old way.
 ## 17. A section (`Players.h`)
 
 PLAYERS on BRASS sounds two, three or four on one line for the price of one horn and a few reads of a delay line. Each
-further player is the first read back 6 to 18 ms late, with a drift of his own (3 to 7 cents), a vibrato of his own that
+further player is the first read back 2 to 19 ms late, with a drift of his own (3 to 8 cents), a vibrato of his own that
 comes when the note is settled, two all-passes so that his partials are not in step, and a tone a little darker. The delay
 is a late entry; the drift, not the delay, is what the ear takes for more than one. The section preset is a trumpet with
 three beside it on the left and a trombone with two beside it on the right: seven players for two simulated horns.
-Measured on G4 as each harmonic's level in the steady tone, dB rms about its mean: 4 to 6 dB for every harmonic, against 1
+Measured on G4 as each harmonic's level in the steady tone, dB rms about its mean: 4 to 7 dB for every harmonic, against 1
 to 3 for the four simulated horns it replaced, which agreed with each other above the fourth harmonic.
+
+**A chord on one horn.** A POLY track with one blown instrument on it used to keep one note of a chord. Now notes struck
+together (within 30 ms) are that many players, and while two or more are held a new note is another player. A note over
+one held is still a slur, and the note under it comes back when it ends (`Engine.cpp`, noteOn).
 
 ## 18. The bagpipe, the shehnai, the bottle and the whistle
 

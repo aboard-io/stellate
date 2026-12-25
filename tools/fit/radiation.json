@@ -422,7 +422,7 @@
   },
   {
    "name": "bagpipe",
-   "gain": 1.8735000000000002,
+   "gain": 1.221,
    "bands": [
     [
      1,
@@ -464,7 +464,7 @@
   },
   {
    "name": "shehnai",
-   "gain": 1.152,
+   "gain": 1.92,
    "bands": [
     [
      1,
@@ -772,7 +772,7 @@
   },
   {
    "name": "panpipes",
-   "gain": 2.041,
+   "gain": 1.406,
    "bands": [
     [
      1,
@@ -814,7 +814,7 @@
   },
   {
    "name": "shakuhachi",
-   "gain": 2.839,
+   "gain": 2.482,
    "bands": [
     [
      1,
@@ -898,7 +898,7 @@
   },
   {
    "name": "bottle",
-   "gain": 1.6,
+   "gain": 0.9964,
    "bands": [
     [
      1,
@@ -940,7 +940,7 @@
   },
   {
    "name": "whistle",
-   "gain": 1.7098,
+   "gain": 0.8,
    "bands": [
     [
      1,

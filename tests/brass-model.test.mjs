@@ -5,7 +5,7 @@
 // next slot) and, moved slowly, lip the note down and up before it jumps; a slur on a MONO track; the trombone's slide
 // follows a bend where the trumpet's lips cannot; the wave steepens more for the trombone and trumpet than the
 // flugelhorn at the same pitch, and BRASS sets how much; the mutes and the horn's hand; the half valve chokes and
-// hisses; the flutter; the tongue; the section of four; the same at 44.1 and 96 kHz with every control at its end;
+// hisses; the flutter; the tongue; a chord on one horn; the section; the same at 44.1 and 96 kHz with every control at its end;
 // and what a voice costs.
 //   node tests/brass-model.test.mjs
 import assert from 'node:assert/strict';
@@ -220,6 +220,23 @@ for (const [preset, lo, hi] of MODELS) {
   const rise = x => { const held = rmsDb(x, 0.8, 1.2); for (let t = 0; t < 1; t += 0.005) if (rmsDb(x, t, t + 0.005) > held - 6) return Math.round(t * 1000); return 1000; };
   const t = rise(await note(65, { op: { cons: 100 } })), b = rise(await note(65, { op: { cons: 0 } }));
   check('tongued attack faster than breathed', t < b * 0.8, `TONGUE 100: ${t} ms, TONGUE 0: ${b} ms to within 6 dB`);
+}
+
+// 11b. A chord struck on one horn (a POLY track) is a player a note; a note over one held is that player's slur
+{
+  const at = (x, key, a, b) => {
+    const n = Math.round((b - a) * sr), from = Math.round(a * sr), w = 2 * Math.PI * hz(key) / sr;
+    let c = 0, q = 0;
+    for (let i = 0; i < n; ++i) { const h = 1 - Math.cos(2 * Math.PI * i / n), v = x[from + i] * h; c += v * Math.cos(w * i); q += v * Math.sin(w * i); }
+    return 20 * Math.log10(2 * Math.hypot(c, q) / n + 1e-12);
+  };
+  const preset = 'Trombone, model', keys = [50, 57, 61];
+  const x = await play({ preset, notes: keys.map(key => ({ t: 0, key, off: 1 })), secs: 1.2 });
+  const chord = keys.map(key => at(x, key, .5, .8));
+  check('a chord on one horn sounds every note', Math.min(...chord) > -48, chord.map(v => v.toFixed(0)).join(', ') + ' dB');
+  const y = await play({ preset, notes: [{ t: 0, key: 50, off: 1 }, { t: .4, key: 57, off: 1 }], secs: 1.2 });
+  const [low, high] = [at(y, 50, .7, .9), at(y, 57, .7, .9)];
+  check('a note over a held one is a slur', high > low + 30, `the held note ${low.toFixed(0)}, the new one ${high.toFixed(0)} dB`);
 }
 
 // 12. The section: seven players on one line, two of them simulated (Players.h); the PLAYERS beside one horn make its

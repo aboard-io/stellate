@@ -33,7 +33,7 @@ struct Players {
         for (int i = 0; i < n; ++i) {
             One& w = who[i];
             w = One {};
-            w.swing = (1.3f + .8f * dice.uni()) * ms; // (at .25 to .45 turns a second: 4 to 10 cents either way, and as much again from the quicker swing)
+            w.swing = (1.0f + .6f * dice.uni()) * ms; // (at .25 to .45 turns a second: 3 to 8 cents either way, and as much again from the quicker swing)
             const float edge = 1.5f * w.swing;        // (far enough from both ends of the line to drift)
             w.base = edge + (span - 2 * edge) * (float(i) + .7f * dice.uni()) / float(n);
             w.r1 = (.25f + .20f * dice.uni()) * t16; w.r2 = (.61f + .35f * dice.uni()) * t16; w.rv = (4.6f + 1.2f * dice.uni()) * t16;

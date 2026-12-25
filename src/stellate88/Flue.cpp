@@ -23,16 +23,18 @@ enum { OPEN, STOPPED, CAVITY };
 // low, hi: the range (MIDI); fc: the tone holes' or the open end's cutoff (Hz); radius: the bore's (m); end: OPEN ..;
 // vib: the pulse's rate (Hz); bend: its reach in pitch, wide open (cents). Recorded (25 keys at three dynamics, a flutist's vibrato): 5 a
 // second, 25 cents from top to bottom and 4 dB, the pitch highest where the note is loudest
-struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; };
+struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; double wind; };
+// (wind: past its low end a pipe grows, and its player gives it more air: the gain, a power of the size. It matters most
+// to the pure tones, which an ear hardly hears down there)
 const FlueDef DEFS[8] = {
-    { 59, 98, 2600, .0095, OPEN, 5.1f, 40 },     // flute
-    { 74, 110, 4200, .0055, OPEN, 5.6f, 36 },    // piccolo
-    { 53, 98, 3200, .0080, OPEN, 5.0f, 25 },     // recorder, bass to soprano: the bore scaled with the note
-    { 55, 91, 5000, .0065, STOPPED, 5.3f, 25 },  // pan pipes
-    { 62, 89, 2000, .0100, OPEN, 4.6f, 60 },     // shakuhachi
-    { 72, 98, 6000, .0200, CAVITY, 5.2f, 45 },   // ocarina
-    { 38, 76, 6000, .0200, CAVITY, 4.4f, 20 },   // a blown bottle, from a flagon to a phial
-    { 67, 105, 6000, .0200, CAVITY, 5.7f, 70 },  // whistled, between the lips
+    { 59, 98, 2600, .0095, OPEN, 5.1f, 40, 0 },   // flute
+    { 74, 110, 4200, .0055, OPEN, 5.6f, 36, 0 },   // piccolo
+    { 53, 98, 3200, .0080, OPEN, 5.0f, 25, 0 },   // recorder, bass to soprano: the bore scaled with the note
+    { 55, 91, 5000, .0065, STOPPED, 5.3f, 25, 0 },  // pan pipes
+    { 62, 89, 2000, .0100, OPEN, 4.6f, 60, .5 },   // shakuhachi
+    { 72, 98, 6000, .0200, CAVITY, 5.2f, 45, .4 },  // ocarina
+    { 38, 76, 6000, .0200, CAVITY, 4.4f, 20, .4 },  // a blown bottle, from a flagon to a phial
+    { 67, 105, 6000, .0200, CAVITY, 5.7f, 70, .4 },  // whistled, between the lips
 };
 const Line PIPE { 0, 2047 }, JET { 2048, 511 };
 
@@ -49,6 +51,7 @@ struct Flue {
     AirJet pipe;
     float mixE = 0.4f, nj = 0, nd = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1;
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
+    float puff = 0; double puffHz = 0; // (a cavity's first push)
     float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
     float vPh = 0, fPh = 0, vHz = 5, bend = 0, pulse = 0, vibEnv = 0, kVib = 0.0001f;
     Biquad cav, air, small, hiss;
@@ -122,7 +125,7 @@ void control(Mem m, const Ctl& c, bool first) {
     // (the eddies are the jet's own size and no smaller: above that their noise falls away)
     S.small.lowpass(std::min(FITP("nlp", row == 2 ? 2500 : 6000), .4 * sr), 0.6, sr);
     S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
-    S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", fit(fitted::FLUE_EVEN)) * s88m::log2(hz / 440)));
+    S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", fit(fitted::FLUE_EVEN)) * s88m::log2(hz / 440)) * (size > 1 ? s88m::pow(size, H.wind) : 1));
     if (first) {
         S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG;
@@ -134,6 +137,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.chiff = float(fCh) * TG * (0.4f + 0.6f * vel);
         S.chiffK = float(s88m::exp(-1 / (std::min(0.035, 12 * size / hz) * rt)));
         S.vPh = 0.25f * S.rng.uni();
+        S.puff = float(FITP("puff", 4)); S.puffHz = 2 * hz / size; // (half a cycle long)
     }
     S.note = c.note;
 }
@@ -176,7 +180,10 @@ float core(Flue& S, float* b, float pm) {
     // ---- the air column answers
     float v, tx = 0;
     if (H.end == CAVITY) {
-        v = S.cav.run(dp * 9) * S.rel;
+        // (the first puff of the breath strikes the air inside: without it a low note grew from the hiss alone, .3 s)
+        const double at = (S.t - S.tHold) * S.puffHz;
+        const float puff = at > 0 && at < 1 ? S.puff * s88m::sin(float(PI) * float(at)) : 0.f;
+        v = S.cav.run(dp * 9 + puff) * S.rel;
         v = v / (1 + S.pipe.kv * (v < 0 ? -v : v)); // (the eddies' loss)
     } else v = S.pipe.column(b, S.w, dp, S.rel, tx);
     if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;

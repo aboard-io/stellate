@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5508,
+ "count": 5512,
  "strings": [
   {
    "id": "001698d357",
@@ -1257,7 +1257,7 @@
    "text": "A double reed on a narrow cone.",
    "at": [
     "presets/models:22 map:about",
-    "presets/woodwind:263 map:about"
+    "presets/woodwind:285 map:about"
    ]
   },
   {
@@ -5306,7 +5306,7 @@
    "id": "22a8746404",
    "text": "A double reed on a long folded cone.",
    "at": [
-    "presets/woodwind:287 map:about"
+    "presets/woodwind:332 map:about"
    ]
   },
   {
@@ -6972,7 +6972,7 @@
    "id": "2d02de5f9f",
    "text": "A recorded shehnai, the loud North Indian oboe.",
    "at": [
-    "presets/woodwind:246 map:about"
+    "presets/woodwind:268 map:about"
    ]
   },
   {
@@ -7977,7 +7977,7 @@
    "id": "32c61ef2fd",
    "text": "A recorded baritone saxophone, broad and rough.",
    "at": [
-    "presets/woodwind:343 map:about"
+    "presets/woodwind:388 map:about"
    ]
   },
   {
@@ -8306,7 +8306,7 @@
    "id": "34824676a1",
    "text": "A recorded tenor saxophone, full and reedy.",
    "at": [
-    "presets/woodwind:311 map:about"
+    "presets/woodwind:356 map:about"
    ]
   },
   {
@@ -8670,7 +8670,7 @@
    "id": "368af65800",
    "text": "A recorded oboe, narrow and penetrating.",
    "at": [
-    "presets/woodwind:230 map:about"
+    "presets/woodwind:252 map:about"
    ]
   },
   {
@@ -9981,6 +9981,13 @@
    ]
   },
   {
+   "id": "3f52965301",
+   "text": "Someone whistling, a little breath and a little sway.",
+   "at": [
+    "presets/woodwind:196 map:about"
+   ]
+  },
+  {
    "id": "3f5422813a",
    "text": "Nine drawbars, percussion, key click, and a speaker that turns.",
    "at": [
@@ -10409,7 +10416,7 @@
    "id": "41f816cdcd",
    "text": "A recorded alto that scoops up into each note and falls off it; vibrato comes late.",
    "at": [
-    "presets/woodwind:381 map:about"
+    "presets/woodwind:426 map:about"
    ]
   },
   {
@@ -10608,6 +10615,13 @@
    "text": "A drawn wave that steps through several shapes.",
    "at": [
     "presets/chip:276 map:about"
+   ]
+  },
+  {
+   "id": "430fad0624",
+   "text": "A short wide cone and a small reed, loud and nasal.",
+   "at": [
+    "presets/woodwind:320 map:about"
    ]
   },
   {
@@ -12007,7 +12021,7 @@
    "id": "4c70bb6a3f",
    "text": "A recorded alto saxophone, bright and vocal.",
    "at": [
-    "presets/woodwind:327 map:about"
+    "presets/woodwind:372 map:about"
    ]
   },
   {
@@ -12257,6 +12271,13 @@
     "racks/quintet-meteor:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "4e7cd5acd8",
+   "text": "Four trumpets and three trombones on one line, never quite agreeing.",
+   "at": [
+    "presets/brass:212 map:about"
+   ]
   },
   {
    "id": "4e86649c36",
@@ -14520,7 +14541,7 @@
    "id": "5c0ea30836",
    "text": "A recorded tenor that scoops up into each note and falls off it; vibrato comes late.",
    "at": [
-    "presets/woodwind:361 map:about"
+    "presets/woodwind:406 map:about"
    ]
   },
   {
@@ -16256,7 +16277,7 @@
    "id": "66015c0c64",
    "text": "Dark and woody, slow to speak at the bottom.",
    "at": [
-    "presets/woodwind:218 map:about"
+    "presets/woodwind:240 map:about"
    ]
   },
   {
@@ -16675,13 +16696,6 @@
    "text": "How wide the pipe is. A wide one is mellower",
    "at": [
     "instruments/slap-tube:8 knob(tip)"
-   ]
-  },
-  {
-   "id": "686d868d3c",
-   "text": "Two trumpets, a flugelhorn and a trombone on one line, never quite agreeing.",
-   "at": [
-    "presets/brass:212 map:about"
    ]
   },
   {
@@ -18480,7 +18494,7 @@
    "id": "7298b06831",
    "text": "A recorded clarinet with a hollow wave under it.",
    "at": [
-    "presets/woodwind:186 map:about"
+    "presets/woodwind:208 map:about"
    ]
   },
   {
@@ -18627,7 +18641,7 @@
    "id": "73f1def259",
    "text": "A reed on a narrow cone, bright and close.",
    "at": [
-    "presets/woodwind:405 map:about"
+    "presets/woodwind:450 map:about"
    ]
   },
   {
@@ -20515,7 +20529,7 @@
    "id": "80f8e5ef9d",
    "text": "A fifth under the oboe, rounder at the bell.",
    "at": [
-    "presets/woodwind:275 map:about"
+    "presets/woodwind:297 map:about"
    ]
   },
   {
@@ -24504,7 +24518,7 @@
    "id": "990ffd5e75",
    "text": "An octave under the bassoon; the reed's beats can be heard.",
    "at": [
-    "presets/woodwind:299 map:about"
+    "presets/woodwind:344 map:about"
    ]
   },
   {
@@ -26021,7 +26035,7 @@
    "id": "a2f54d2b5d",
    "text": "A firm lip on a hard reed, every note tongued and stopped short.",
    "at": [
-    "presets/woodwind:484 map:about"
+    "presets/woodwind:529 map:about"
    ]
   },
   {
@@ -26990,6 +27004,13 @@
    "max": 80
   },
   {
+   "id": "a981711fa3",
+   "text": "A chanter that never stops for breath, over three drones on the song's key.",
+   "at": [
+    "presets/woodwind:308 map:about"
+   ]
+  },
+  {
    "id": "a98946cd97",
    "text": "A small throat, a big noise.",
    "at": [
@@ -27619,7 +27640,7 @@
    "id": "add51b354e",
    "text": "A reed on a straight tube, so the low notes are hollow.",
    "at": [
-    "presets/woodwind:206 map:about"
+    "presets/woodwind:228 map:about"
    ]
   },
   {
@@ -29455,6 +29476,13 @@
    "text": "A low saw through a ladder filter.",
    "at": [
     "presets/programs:45 map:about"
+   ]
+  },
+  {
+   "id": "b8c44b0448",
+   "text": "Breath across the neck of a bottle: a hollow note and the air around it.",
+   "at": [
+    "presets/woodwind:185 map:about"
    ]
   },
   {
@@ -32438,7 +32466,7 @@
    "id": "cc21dad677",
    "text": "The reed, the cone, the player's breath and tongue.",
    "at": [
-    "presets/woodwind:418 map:about"
+    "presets/woodwind:463 map:about"
    ]
   },
   {
@@ -33276,7 +33304,7 @@
    "id": "d0dbb1aeea",
    "text": "A loose lip and soft breath, more air than reed: a ballad tenor.",
    "at": [
-    "presets/woodwind:458 map:about"
+    "presets/woodwind:503 map:about"
    ]
   },
   {
@@ -33845,7 +33873,7 @@
    "id": "d44d14d93c",
    "text": "A modelled tenor: blow harder for a brighter, louder note.",
    "at": [
-    "presets/woodwind:431 map:about"
+    "presets/woodwind:476 map:about"
    ]
   },
   {
@@ -39652,7 +39680,7 @@
    "id": "f840464fa7",
    "text": "The widest cone; its lowest notes honk.",
    "at": [
-    "presets/woodwind:444 map:about"
+    "presets/woodwind:489 map:about"
    ]
   },
   {
@@ -40530,7 +40558,7 @@
    "id": "fdd410a716",
    "text": "The player hums into the horn, blows hard and tongues each note.",
    "at": [
-    "presets/woodwind:471 map:about"
+    "presets/woodwind:516 map:about"
    ]
   },
   {

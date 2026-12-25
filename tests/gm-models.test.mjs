@@ -194,14 +194,15 @@ for (const e of switched) {
   if (min80 < -62) failures.push(`prog ${e.prog} (${e.name}): silent/near-silent note in 24..108 at vel 80 (${min80.toFixed(1)} dB)`);
   if (maxJump > 18) failures.push(`prog ${e.prog} (${e.name}): octave loudness jump ${maxJump.toFixed(1)} dB > 18 dB`);
   // Skip sub-fundamental alias check for fifths/sub-octave synths (87 has sub-octave, 97 has sub-octave, 118 pitch-drops)
-  if (![38, 39, 87, 97, 118].includes(e.prog) && alias96 > 6) {
+  // (109's drones are really there)
+  if (![38, 39, 87, 97, 109, 118].includes(e.prog) && alias96 > 6) {
     failures.push(`prog ${e.prog} (${e.name}): aliasing at note 96 (${alias96.toFixed(1)} dB above fundamental)`);
   }
 
   // Natural register tuning (within +-5 cents)
   let tuneNote = 60;
-  if ([32, 34, 38, 39, 47, 67, 70].includes(e.prog)) tuneNote = 48;
-  if ([9, 13, 73, 79, 112].includes(e.prog)) tuneNote = 72;
+  if ([32, 34, 38, 39, 47, 58, 67, 70].includes(e.prog)) tuneNote = 48;
+  if ([9, 13, 72, 73, 78, 79, 112].includes(e.prog)) tuneNote = 72;
   const mult = e.prog === 14 ? 2 : 1; // Tubular bells strike tone is 2x partial
   resetVoice();
   ev(0x90, tuneNote, 90);
@@ -246,7 +247,7 @@ for (const e of switched) {
   const bBend = render(144);
   const bendErr = measureCents(bBend, 4096, 12288, tuneNote + 2, mult).cents;
   const bendDelta = 200 + bendErr - cents;
-  const minBend = e.prog === 56 ? 60 : 150; // Valved trumpet lip-bends ~89c; all others bend ~200c
+  const minBend = 150; // (every horn's bend is its tubing now: docs/WIND.md 16)
   if (bendDelta < minBend) failures.push(`prog ${e.prog} (${e.name}): pitch bend delta ${bendDelta.toFixed(1)}c < ${minBend}c`);
 
   // Mod wheel (CC 1)
