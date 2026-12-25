@@ -5674,6 +5674,9 @@ notes-scale-key = { $name }, on { $note }{ $way ->
     [yes] . A note to rest on
    *[no] { "" }
   }
+notes-guide = Guide
+notes-guide-about = Show where a clave or a bell falls, to write against. It makes no sound
+notes-guide-none = None
 notes-pattern-rounds = { $count ->
     [one] One round
    *[other] { $count } rounds

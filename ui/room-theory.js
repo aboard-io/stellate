@@ -23,7 +23,7 @@ const drawn = id => { const p = (d, o = {}) => s('path', { d, fill: 'none', stro
 const mark = on => s('svg', { width: 14, height: 14, viewBox: '0 0 24 24', 'aria-hidden': 'true' }, s('path', { fill: 'currentColor', d: on ? 'M5 5h14v14H5z' : 'M6 4l14 8-14 8z' }));
 
 /** a note's name as it is drawn: E half-flat as E and its sign */
-const short = n => String(n).replace(/ half-flat$/, '\u{1D133}').replace(/ koron$/, '\u1d4f').replace(/ flat$/, '\u266d').replace(/ sharp$/, '\u266f').replace(/^flat /, '\u266d');
+const short = n => String(n).replace(/ half-flat$/, '\u00bd\u266d').replace(/ koron$/, '\u00bd\u266d').replace(/ flat$/, '\u266d').replace(/ sharp$/, '\u266f').replace(/^flat /, '\u266d');
 
 window.S88Rooms.made.theory = async (el, g) => {
   await window.S88Rooms.need('room-theory.css'); await A.worldReady(); const subjects = (await L.fetchJSON('spl/theory/lessons.json')) || [];

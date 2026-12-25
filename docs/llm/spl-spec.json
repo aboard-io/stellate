@@ -8197,6 +8197,10 @@
       "t",
       "value"
     ],
+    "theory.guide": [
+      "id",
+      "value"
+    ],
     "theory.use": [
       "id",
       "thing",

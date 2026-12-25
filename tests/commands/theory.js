@@ -69,5 +69,10 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       await C.exec('room.step', { k: 0 }); await C.exec('beat.tap', { at: 0 }); await C.exec('beat.tap', { at: 5.4 }); const l = A.rhythmRoom.taps(); assert(l[0].ok && !l[1].ok && l[1].ms > 100, JSON.stringify(l));
     } finally { if (U.room.id) C.exec('room.leave'); window.S88App.playing = heard; A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); }
   };
+  T['theory: a clave stands behind the drums as a guide, and is let go with no name'] = async () => {
+    const start = JSON.stringify(H.M.song), C = window.S88C; try {
+      await C.exec('theory.guide', { id: 'rhythm/caribbean/son-clave-3-2' }); assert.strictEqual(H.M.song.theory.guide, 'rhythm/caribbean/son-clave-3-2'); assert(!H.M.song.meter || !H.M.song.meter.cycleName, 'the metre is left alone');
+      await C.exec('theory.use', { id: 'rhythm/north-india/tintal' }); assert.strictEqual(H.M.song.theory.guide, 'rhythm/caribbean/son-clave-3-2', 'kept beside a rhythm'); await C.exec('theory.guide', {}); assert.strictEqual(H.M.song.theory.guide, '');
+    } finally { window.S88App.setSong(start); } };
   return T;
 };

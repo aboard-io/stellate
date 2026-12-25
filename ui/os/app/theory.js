@@ -82,10 +82,13 @@ C.defs('global', [
     } },
   { id: 'theory.clear', args: { what: 'str?' }, label: 'LET GO OF THE THEORY', icon: 'trash', tip: 'Leave a rhythm\'s cycle, a scale or a tuning: rhythm, scale, tuning, or all of them. The notes stay', requires: undefined,
     when: (c, a) => a.what == null || ['rhythm', 'scale', 'tuning'].includes(a.what), whyNot: 'It lets go of a rhythm, a scale or a tuning', gen: (c, r) => ({ what: ['rhythm', 'scale', 'tuning'][Math.floor(r() * 3)] }),
-    run: (c, a) => { const th = Object.assign({ rhythm: '', scale: '', tuning: '' }, c.s.theory || {}), all = !a.what, ops = /** @type {Op[]} */ ([]);
+    run: (c, a) => { const th = Object.assign({ rhythm: '', scale: '', tuning: '', guide: '' }, c.s.theory || {}), all = !a.what, ops = /** @type {Op[]} */ ([]);
       if (all || a.what === 'rhythm') { th.rhythm = ''; if (c.s.meter) ops.push(O.set(['meter'], null)); }
       if (all || a.what === 'scale' || a.what === 'tuning') { th.tuning = ''; if (a.what !== 'tuning') th.scale = ''; if (c.s.tuning) ops.push(O.set(['tuning'], null)); }
-      return ops.concat(c.s.theory ? [O.set(['theory'], th.rhythm || th.scale || th.tuning ? th : null)] : []); } },
+      return ops.concat(c.s.theory ? [O.set(['theory'], th.rhythm || th.scale || th.tuning || th.guide ? th : null)] : []); } },
+  { id: 'theory.guide', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
+    when: (c, a) => !a.id || !W.all().length || (W.get(a.id) || { pulses: 0 }).pulses > 0, whyNot: 'It takes a rhythm of the shelf, as in id="rhythm/caribbean/son-clave-3-2"', gen: () => ({ id: 'rhythm/caribbean/son-clave-3-2' }),
+    run: async (c, a) => { await A.worldReady(); if (a.id && !W.get(a.id)) { Host.say('The shelf has no ' + a.id); return []; } const th = Object.assign({ rhythm: '', scale: '', tuning: '', guide: '' }, M.song.theory || {}, { guide: a.id || '' }); return [O.set(['theory'], th.rhythm || th.scale || th.tuning || th.guide ? th : null)]; } },
   { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'pitch', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',
     when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return !!tr && tr.mode < 2 && tr.patterns[tr.cur || 0].notes.length > 0; }, whyNot: 'There are no notes in this pattern', gen: () => ({}),
     run: (c, a) => { const t = a.t != null ? a.t : c.t, tr = c.s.tracks[t], p = tr.cur || 0, sc = W.now(c.s).scale, key = c.s.key || 0, notes = tr.patterns[p].notes, line = notes.map((n, i) => ({ n: n.n, s: n.s, i })).sort((x, y) => x.s - y.s || x.n - y.n);
