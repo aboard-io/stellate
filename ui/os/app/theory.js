@@ -99,7 +99,7 @@ C.defs('global', [
       if (all || a.what === 'rhythm') { th.rhythm = ''; if (c.s.meter) ops.push(O.set(['meter'], null)); }
       if (all || a.what === 'scale' || a.what === 'tuning') { th.tuning = ''; if (a.what !== 'tuning') th.scale = ''; if (c.s.tuning) ops.push(O.set(['tuning'], null)); }
       return ops.concat(c.s.theory ? [O.set(['theory'], th.rhythm || th.scale || th.tuning || th.guide ? th : null)] : []); } },
-  { id: 'theory.guide', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
+  { id: 'theory.guide', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
     when: (c, a) => !a.id || !W.all().length || (W.get(a.id) || { pulses: 0 }).pulses > 0, whyNot: 'It takes a rhythm of the shelf, as in id="rhythm/caribbean/son-clave-3-2"', gen: () => ({ id: 'rhythm/caribbean/son-clave-3-2' }),
     run: async (c, a) => { await A.worldReady(); if (a.id && !W.get(a.id)) { Host.say('The shelf has no ' + a.id); return []; } const th = Object.assign({ rhythm: '', scale: '', tuning: '', guide: '' }, M.song.theory || {}, { guide: a.id || '' }); return [O.set(['theory'], th.rhythm || th.scale || th.tuning || th.guide ? th : null)]; } },
   { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'noteRowsScale', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',

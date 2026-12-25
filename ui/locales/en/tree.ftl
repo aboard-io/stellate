@@ -177,6 +177,9 @@ tree-a-genre = A genre
 # Track > Pattern > Drums
 tree-a-hit = A hit
 
+# Studios > Rhythm lesson
+tree-a-hit-in-or-out = A hit in or out
+
 # Track > Sound > Rack
 tree-a-knob-of-the-rack = A knob of the rack
 
@@ -417,6 +420,9 @@ tree-add-scene = Add scene
 # Arrange > Section
 tree-add-section = Add section
 
+# Studios > Rhythm lesson
+tree-add-to-my-song = Add to my song
+
 # Picture > Film
 tree-add-to-the-scene = Add to the scene
 
@@ -549,6 +555,9 @@ tree-answer = Answer
 # Studios > Play
 tree-answer-me = Answer me
 
+# Track
+tree-ant-farm = Ant farm
+
 # Picture
 tree-antialias = Antialias
 
@@ -573,7 +582,7 @@ tree-apply-spl = Apply spl
 # Track > Clip
 tree-apply-the-effect = Apply the effect
 
-# Choice for tracks.#.patch.strip.insert.type
+# Track
 tree-aquarium = Aquarium
 
 # Song > Machine
@@ -708,6 +717,9 @@ tree-backtrack = Backtrack
 # Track > Sound > Layer > Which recording
 tree-backwards = Backwards
 
+# Track
+tree-bad-translator = Bad translator
+
 # The effect Rotary
 tree-balance = Balance
 
@@ -773,6 +785,9 @@ tree-beats = Beats
 
 # Track > Sound > From a recording
 tree-begin-from-an-instrument = Begin from an instrument
+
+# Studios > Rhythm lesson
+tree-behind-the-beat = Behind the beat
 
 # Choice for Phys model
 tree-bell = Bell
@@ -3432,6 +3447,9 @@ tree-keep = Keep
 # Tape > Loop
 tree-keep-a-piece-of-the-tape = Keep a piece of the tape
 
+# Track > Bad translator
+tree-keep-all = Keep all
+
 # Chords
 tree-keep-as-a-path = Keep as a path
 
@@ -3713,6 +3731,9 @@ tree-length = Length
 
 # Studios > Room
 tree-lesson = Lesson
+
+# Song > Theory
+tree-let-go-of-the-theory = Let go of the theory
 
 # Choice for video.motion.#.shapes.#.kind
 tree-letter = Letter
@@ -4403,6 +4424,9 @@ tree-move-node = Move node
 
 # Studios > Course
 tree-move-note = Move note
+
+# Song > Theory
+tree-move-notes-into-the-scale = Move notes into the scale
 
 # Chords > Chord
 tree-move-on-the-circle = Move on the circle
@@ -6117,6 +6141,9 @@ tree-places = Places
 # Choice for Net model
 tree-plain = Plain
 
+# Track > Ant farm
+tree-plan = Plan
+
 # Choice for video.channels.#.gen
 tree-plasma = Plasma
 
@@ -6824,6 +6851,9 @@ tree-reverse-notes = Reverse notes
 
 # Design
 tree-revert = Revert
+
+# Studios
+tree-rhythm-lesson = Rhythm lesson
 
 # Labs > Drawn sound
 tree-rhythmicon = Rhythmicon
@@ -8004,6 +8034,9 @@ tree-tank = Tank
 # The effect Spring
 tree-tanks = Tanks
 
+# Track > Aquarium
+tree-tap = Tap
+
 # Song
 tree-tap-tempo = Tap tempo
 
@@ -8640,6 +8673,9 @@ tree-use = Use
 # Track > Sound > From a recording
 tree-use-a-note = Use a note
 
+# Song > Theory
+tree-use-a-thing-of-the-shelf = Use a thing of the shelf
+
 # Library > Kept
 tree-use-it = Use it
 
@@ -9098,6 +9134,9 @@ tree-whole-song = Whole song
 
 # Design > Genre
 tree-whose-idioms-it-keeps = Whose idioms it keeps
+
+# Song > Theory
+tree-why-does-this-work = Why does this work
 
 # Picture
 tree-wide = Wide
