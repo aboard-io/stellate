@@ -1095,6 +1095,9 @@ tree-chahargah = Chahargah
 # Choice for Joined as
 tree-chain-and-carrier = Chain and carrier
 
+# Track > Handwriting
+tree-chalk-hits-to-notes = Chalk hits to notes
+
 # Track > Free clip > Note
 tree-chan = Chan
 
@@ -2541,6 +2544,9 @@ tree-forget-progress = Forget progress
 # Track > Sound > From a recording
 tree-forget-the-recording = Forget the recording
 
+# Track
+tree-fork = Fork
+
 # Studios > Room
 tree-form = Form
 
@@ -2918,6 +2924,9 @@ tree-hand = Hand
 
 # Picture > Paint
 tree-handle = Handle
+
+# Track
+tree-handwriting = Handwriting
 
 # A layer of the kind Phys
 tree-hard = Hard
@@ -7362,6 +7371,9 @@ tree-shaped = Shaped
 # Choice for tracks.#.patch.ops.#.type
 tree-shaper = Shaper
 
+# Track > Fork
+tree-shared-chord = Shared chord
+
 # Track > Sound > Layer > Voice
 tree-sharp = Sharp
 
@@ -7919,6 +7931,9 @@ tree-stripes = Stripes
 
 # Picture > Master
 tree-strobe = Strobe
+
+# Track > Handwriting
+tree-stroke-to-lane = Stroke to lane
 
 # Choice for Built model
 tree-struck = Struck
@@ -8661,6 +8676,9 @@ tree-tune = Tune
 # Track > Sound > Layer > Singers
 tree-tune-the-singers = Tune the singers
 
+# Track > Fork
+tree-tune-to-sound = Tune to sound
+
 # Choice for layer Style
 tree-tuned = Tuned
 
@@ -8792,6 +8810,12 @@ tree-use-a-note = Use a note
 
 # Song > Theory
 tree-use-a-thing-of-the-shelf = Use a thing of the shelf
+
+# Track > Fork
+tree-use-fork = Use fork
+
+# Track > Handwriting
+tree-use-handwriting = Use handwriting
 
 # Library > Kept
 tree-use-it = Use it
@@ -9297,6 +9321,9 @@ tree-wing = Wing
 # Picture > Cue
 tree-wipe = Wipe
 
+# Track > Handwriting
+tree-wipe-board = Wipe board
+
 # Choice for video.cues.#.do
 tree-wipe-in = Wipe in
 
@@ -9347,6 +9374,9 @@ tree-wrap = Wrap
 
 # Choice for tracks.#.autoMode
 tree-write = Write
+
+# Track > Handwriting
+tree-write-on-board = Write on board
 
 # Track > Clip
 tree-write-the-notes = Write the notes

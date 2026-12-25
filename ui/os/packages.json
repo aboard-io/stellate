@@ -339,7 +339,8 @@
     "S88Dve",
     "S88Motion",
     "S88Solid",
-    "S88SolidLib"
+    "S88SolidLib",
+    "S88ForkEar"
    ],
    "uses": [
     "engine",
@@ -434,6 +435,8 @@
     "notice.js",
     "games.js",
     "stoats.js",
+    "sketches.js",
+    "handwriting.js", "fork-ear.js", "fork.js",
     "labs.js",
     "lab-drone.js",
     "lab-west.js",

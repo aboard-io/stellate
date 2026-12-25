@@ -308,6 +308,8 @@ interface S88AppApi {
   runPanel(src: string): Promise<SplResult>;
   transitionScript(p: ReturnType<S88SplApi['parse']>): boolean;
   listenTransition(draft: boolean): Promise<void>;
+  /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
+  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; fork: any;
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
   scriptAudition(src:string):EffectDraft|null;

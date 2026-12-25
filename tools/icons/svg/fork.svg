@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fork</title>
+  <path d="M6 9.500h12c0 4-2.500 5-4.500 5.500v6.500h-3V15C8.500 14.500 6 13.500 6 9.500z" style="fill:var(--accent,#9fc3d6)"/>
+  <path d="M6 9.500V2.500M10 9.500V4M14 9.500V5.500M18 9.500V7"/>
+</svg>

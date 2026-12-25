@@ -989,6 +989,10 @@ This index lists every function, library function, command and block word of SPL
 - [follow.none](cmd-transport.md#follow-none), Transport and performance commands
 - [follower](lib-euro-control.md#follower), The euro-control library
 - [follower912](lib-cabinet.md#follower912), The cabinet library
+- [fork.chord](cmd-labs.md#fork-chord), Lab commands
+- [fork.scale](cmd-labs.md#fork-scale), Lab commands
+- [fork.set](cmd-labs.md#fork-set), Lab commands
+- [fork.use](cmd-labs.md#fork-use), Lab commands
 - [form](lib-genres.md#form), The genres library
 - [form.go](cmd-arrange.md#form-go), Arrangement commands
 - [form.take](cmd-arrange.md#form-take), Arrangement commands
@@ -1134,6 +1138,12 @@ This index lists every function, library function, command and block word of SPL
 
 - [hammer](lib-euro-units.md#hammer), The euro-units library
 - [hammer](lib-parts.md#hammer), The parts library
+- [hand.lane](cmd-labs.md#hand-lane), Lab commands
+- [hand.notes](cmd-labs.md#hand-notes), Lab commands
+- [hand.set](cmd-labs.md#hand-set), Lab commands
+- [hand.use](cmd-labs.md#hand-use), Lab commands
+- [hand.wipe](cmd-labs.md#hand-wipe), Lab commands
+- [hand.write](cmd-labs.md#hand-write), Lab commands
 - [handdown](lib-euro-tools.md#handdown), The euro-tools library
 - [handing](lib-scoring.md#handing), The scoring library
 - [harmonics](lib-cube-frames.md#harmonics), The cube-frames library

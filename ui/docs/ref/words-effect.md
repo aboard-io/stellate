@@ -80,6 +80,7 @@ Table: words in an effect block
 | `cubicTap` | `line`, `samples` | Returns the same as `tapSamples`, read on a curve. It is smoother for a line that moves or rings. |
 | `blockTap` | `line`, `samples` | Returns the line as it was before this block, at a lower cost, for a long delay. |
 | `write` | `line`, `signal` | Puts the signal on the line. Write each line once a sample, and never inside an `if`. |
+| `drawn` | `drawing`, `line`, `turns` | Returns the height of a line drawn by hand, `turns` of the way along it, 0 to 1. The drawing comes from `drawing NAME = LINES`. |
 | `svfLow` | `signal`, `cutoffHz`, `resonance` | Returns the signal below the cutoff. The cutoff can move on every sample, and `resonance` goes from 0 to 1. |
 | `svfBand` | `signal`, `cutoffHz`, `resonance` | Returns the signal around the cutoff, with the arguments of `svfLow`. |
 | `svfHigh` | `signal`, `cutoffHz`, `resonance` | Returns the signal above the cutoff, with the arguments of `svfLow`. |

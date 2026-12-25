@@ -498,6 +498,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [FOR WANTS A NAME](../spl-errors.md#for-wants-a-name), Error messages
 - [FOR X IN XS](../spl-errors.md#for-x-in-xs), Error messages
 - [FOR X IN XS, OR FOR X IN XS AS I](../spl-errors.md#for-x-in-xs-or-for-x-in-xs-as-i), Error messages
+- [Fork](../studios.md#fork), Studios and rooms
 - [FORMANT](ref-inserts.md#formant), Insert effects
 - [FORMANT](ref-operators.md#formant), Operators
 - [FORMAT WANTS A STRING AND A MAP](../spl-errors.md#format-wants-a-string-and-a-map), Error messages
@@ -554,6 +555,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [HALL 16](ref-inserts.md#hall-16), Insert effects
 - [hand](ref-articulations.md#hand), Articulations
 - [Hand transition](../song-format.md#hand-transition), The song format
+- [Handwriting](../studios.md#handwriting), Studios and rooms
 - [Hang the tape](../studios.md#hang-the-tape), Studios and rooms
 - [HARMONIZER](ref-effects.md#harmonizer), Send effects
 - [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
@@ -971,6 +973,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Read the result](../model-recording.md#read-the-result), Model a recording
 - [Read the tone](../reference.md#read-the-tone), Finish the mix
 - [Reading a cube another way](../cubes.md#reading-a-cube-another-way), Cubes
+- [Reading a drawing](../effects.md#reading-a-drawing), The effect block
 - [Reading a part](../spl-expressions.md#reading-a-part), Expressions
 - [Reading a rhythm](../theory.md#reading-a-rhythm), Music of the world
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console

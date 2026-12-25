@@ -32,7 +32,7 @@ Table: The groups on the shelf Studios
 | Melody and harmony | Tunes, chords and lines. |
 | Beats and lines | Drums and bass. |
 | Mixing and parts | Whole songs with their levels down. |
-| Experiments | Rooms that work like nothing else here, such as [Stoats](#stoats) and [Ant Farm](#ant-farm). |
+| Experiments | Rooms that work like nothing else here, such as [Handwriting](#handwriting), [Fork](#fork) and [Stoats](#stoats). |
 
 ## Opening a studio
 
@@ -453,6 +453,52 @@ To hear the fish on a track:
 The sign says **Please do not tap**. Tap the glass, or press Enter or Space on it. The glass rings, the fish dive and Pearl shuts up.
 
 The insert [AQUARIUM](ref/ref-inserts.md) plays with the room closed. A script uses [the insert commands](ref/cmd-insert.md).
+
+## Handwriting
+
+[Handwriting](#lab:handwriting) is a blackboard. Write your name and hear it: scrape, tap, tap, squeal.
+Lift the chalk and the board writes it again, in time.
+
+To make a shaker with a hand in it:
+
+1. Write something quick, such as a zigzag. Let go.
+   The board plays it round and round, in the nearest whole number of beats. Press play and it keeps to the song.
+2. Turn up **Angle**.
+   The chalk stutters, as a teacher's does, and draws a dotted line. Each dot is a hit.
+3. Under **More**, on a phone, choose **Dots** to put them in time: two, three, four, six or eight in a beat.
+   **Ruler** pulls the taps to the sixteenths.
+4. Take the pencil for a hat, or the marker for a bird. **Squeal** says how loud it may get.
+5. Under **Use it**, send the hits to a drum track, or the height of the stroke to the cutoff of a synth.
+
+**Another board** starts a second line on a track of its own. A pen presses as hard as you do. With a finger or a mouse,
+a slow stroke counts as a heavy one.
+
+By keyboard, hold an arrow key to draw and press Space to tap.
+
+The board plays on with the room closed. A script uses [the lab commands](ref/cmd-labs.md).
+
+## Fork
+
+[Fork](#lab:fork) is a dinner fork with four unequal tines. Tap it, then slide its sound over itself.
+At most distances the two rub, and the window steams up. At some, it clears.
+
+To find the notes that suit a sound:
+
+1. Choose the sound at the top left: the fork, a track, a recording or any instrument of the library.
+2. Drag to the right, slowly.
+   The sill shows how much the two rub at each distance. An orange drop marks a clear place.
+3. Slide your thumb along the keys. They are the clear places, counted in hundredths of a semitone.
+   **Weak ones** adds the places that are only a little clear. **About** is said where the place cannot be told exactly.
+4. Try **The tap** and **The ring**, or **In turn**. Many sounds suit one chord when they start and another as they ring.
+5. Under **Use it**, tune the track or the whole song to these notes. Each key is then one of them.
+
+Pull a tine of the fork up or down and its notes move.
+
+With a second sound beside the first, **The chord both rest on** plays the three notes that rub least between the two.
+
+By keyboard, press Space to tap, the arrow keys to slide and N for the next clear place.
+
+A noise, a drum or one plain tone suits no scale, and the Fork says so. A script uses [the lab commands](ref/cmd-labs.md).
 
 ## The moth
 

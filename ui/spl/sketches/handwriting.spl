@@ -1,0 +1,201 @@
+# @title Handwriting
+# @icon pencil
+# @about Write a word on a blackboard and hear the chalk. It writes it again, in time.
+#
+# One hand, one stick, one board. HAND holds what was written, as four lines over one turn
+# of the loop: how hard, how fast, where across the board, and how far a ruler would move it.
+# A stick that is dragged either slides, sticks and lets go, or leaves the board and lands
+# again. The scrape, the squeal, the dots and the taps below are those three things.
+effect HANDWRITING
+  about "Write a word on a blackboard and hear the chalk. It writes it again, in time."
+  drawing HAND = 4
+  knob TOOL = 0
+  knob BOARD = 0
+  knob ANGLE = 40
+  knob WEIGHT = 50
+  knob SQUEAL = 45
+  knob DOTS = 0
+  knob TAPS = 60
+  knob RULER = 0
+  knob BEATS = 10
+  knob SIZE = 50
+  knob LEVEL = 70
+  knob ONWARD = 0
+  knob LIVE = 0
+  knob PEN = 0
+  knob PACE = 0
+  knob PLACE = 50
+  faceplate "Handwriting"
+  family movement
+  signal hit 4 beats
+  scope 1000 ms
+  control TOOL "Writes with" choice 0 2 "" "What is in the hand. Chalk crumbles, a pencil hisses, a marker sings."
+  mark TOOL 0 "Chalk"
+  mark TOOL 50 "Pencil"
+  mark TOOL 100 "Marker"
+  control BOARD "Writes on" choice 0 2 "" "What it is written on, and so what rings."
+  mark BOARD 0 "Slate"
+  mark BOARD 50 "Paper"
+  mark BOARD 100 "Glass"
+  control ANGLE "Angle" linear 0 90 "deg" "How steeply it is held. Flat, it slides. Past 55 degrees it skips, and a line comes out dotted."
+  control WEIGHT "Weight" linear 0 200 "%" "How hard the hand leans, against how hard you leaned."
+  control SQUEAL "Squeal" linear 0 100 "%" "How loud the stick may sing. It is held down however it is written."
+  control DOTS "Dots" choice 0 5 "" "How often it lands when it skips: by distance, as chalk does, or in time."
+  mark DOTS 0 "By hand"
+  mark DOTS 20 "1/8"
+  mark DOTS 40 "1/8 trip"
+  mark DOTS 60 "1/16"
+  mark DOTS 80 "1/16 tri"
+  mark DOTS 100 "1/32"
+  control TAPS "Taps" linear 0 100 "%" "How loud it lands, beside the scrape."
+  control RULER "Ruler" linear 0 100 "%" "How far each stroke is moved to its nearest sixteenth. 0 is as you wrote it."
+  control BEATS "Length" steps 1 32 "beats" "How long it takes to write it once."
+  control SIZE "Board size" exp 0.5 2 "x" "A bigger board rings lower."
+  control LEVEL "Level" linear -40 12 "dB" "How loud the writing is."
+  switch ONWARD "Go on" "Write it again and again while the song is stopped. The room turns it on; a song leaves it off."
+  switch LIVE "Hand" "Somebody is at the board now, so what was written waits."
+  control PEN "Press now" linear 0 100 "%" "How hard the hand at the board presses."
+  control PACE "Speed now" linear 0 200 "cm/s" "How fast the hand at the board moves."
+  control PLACE "Place now" linear 0 100 "%" "Where across the board the hand is."
+  main ANGLE
+  group "The board" BOARD SIZE
+  group "The hand" WEIGHT TAPS RULER
+  group "Live" ONWARD LIVE PEN PACE PLACE
+
+  state mine = 0
+  state hop = 0
+  state down = 0
+  state landed = 0
+  state path = 0
+  state blow = 0
+  state soft = 0
+  state bend = 0
+  state swing = 0
+  state rub = 0
+
+  # ---- where in the writing we are: the song's clock, or the room's own while the song is stopped
+  let beats = scaled(BEATS)
+  let turns = bpm / (60 * beats * sr)
+  let clock = songPhase(beats)
+  let going = scaled(ONWARD)
+  mine = (mine + turns) % 1 * going
+  let place = mine
+  if clock >= 0
+    place = clock
+    going = 1
+  end
+  let at = place + drawn(HAND, 3, place) * 0.0001 * RULER
+
+  # ---- the hand: what it wrote, or what it is writing now
+  let penNow = glide(PEN, 0.02)
+  let paceNow = glide(scaled(PACE), 0.004)
+  let placeNow = glide(PLACE, 0.004)
+  let press = drawn(HAND, 0, at) * 0.01 * going
+  let pace = drawn(HAND, 1, at) * turns * sr
+  let across = drawn(HAND, 2, at) * 0.01
+  if scaled(LIVE) > 0
+    press = penNow
+    pace = paceNow
+    across = placeNow
+  end
+  press = clamp(press * 2 * WEIGHT, 0, 1.5)
+
+  # ---- stick, slip and leave: held steeply, the stick is pushed until it jumps, and lands one step on
+  let steep = clamp((90 * ANGLE - 50) / 30, 0, 1)
+  let many = [0, 2, 3, 4, 6, 8][scaled(DOTS)]
+  let touching = press > 0.02
+  let stride = pace / (0.8 + 1.2 * press + 0.8 * steep)
+  let every = bpm / 60 * many
+  if many > 0
+    stride = every
+  end
+  if touching
+    hop = (hop + stride / sr) % 1
+    if many > 0 and scaled(LIVE) < 0.5
+      hop = (place * beats * many) % 1
+    end
+  else
+    hop = 0
+  end
+  let on = 0
+  if touching and (steep <= 0 or (hop < 1 - 0.62 * steep and pace > 1.5))
+    on = 1
+  end
+
+  # ---- landing: a blow as long as the stick is soft. A dot and a tap are the same thing
+  let fresh = on > 0.5 and down < 0.5
+  if fresh
+    blow = blow + 0.35 + press
+  end
+  if touching and landed < 0.5
+    path = across * 60
+  end
+  landed = 0
+  if touching
+    landed = 1
+  end
+  down = on
+  let dies = [0.965, 0.9, 0.985][scaled(TOOL)]
+  let gives = [0.35, 0.7, 0.12][scaled(TOOL)]
+  blow = blow * dies
+  soft = soft + (blow - soft) * gives
+  let knock = soft * TAPS * [8, 5, 7][scaled(TOOL)]
+
+  # ---- the scrape: the grain of the board, read where the stick is. The same stroke always
+  # crosses the same grains, so it makes the same sound. Faster is higher, as it should be
+  path = path + pace / sr * on
+  rub = rub + (on - rub) * 0.03
+  let fine = [420, 1100, 260][scaled(TOOL)] * [1, 1.15, 0.6][scaled(BOARD)]
+  let grit = grain(path * fine)
+  let coarse = [0.8, 0.25, 0.1][scaled(TOOL)]
+  let haste = pace / (pace + 30)
+  let tone = [2300, 5600, 1500][scaled(TOOL)] * (0.45 + haste)
+  let slow = lag(grit, 0.06)
+  let hiss = svfBand(grit + slow * coarse * 5, tone, 0.15)
+  let bright = svfHigh(grit, tone * 0.8, 0.1)
+  let dust = [0.25, 0.7, 0.05][scaled(TOOL)]
+  let scrape = 0.7 * (hiss + bright * dust) * rub * sqrt(press) * haste
+
+  # ---- the squeal: a stiff thing on a spring, rubbed. Friction that falls as it slides faster
+  # feeds it, so it sings only between too slow and too fast
+  let base = [2350, 4900, 1750][scaled(TOOL)]
+  let slides = [0.12, 0.05, 1.1][scaled(TOOL)]
+  let hz = base * exp2(slides * (haste * 1.6 - 0.75 + 0.35 * press))
+  let turn = 6.2831853 * hz / sr
+  let slip = pace / 24 - swing
+  let sticks = slip * 2 / (1 + 6 * slip * slip)
+  let grips = [0.3, 0.12, 0.4][scaled(TOOL)] * [1, 0.35, 1.5][scaled(BOARD)]
+  let lean = 0.35 + 0.65 * clamp(90 * ANGLE / 45, 0, 1.4)
+  swing = swing * (1 - 0.012) + grips * lean * press * on * sticks - turn * bend
+  bend = bend + turn * swing
+  swing = clamp(swing, -3, 3)
+  let sings = softLimit(bend * 1.5) * SQUEAL * SQUEAL
+
+  # ---- the board. What it is pushed by, and the notes it has
+  let push = knock + scrape * 0.5 + sings * 0.35
+  let big = scaled(SIZE)
+  let b1 = bandpass(push, [205, 138, 740][scaled(BOARD)] / big, [9, 2.5, 45][scaled(BOARD)])
+  let b2 = bandpass(push, [452, 305, 1690][scaled(BOARD)] / big, [12, 3, 60][scaled(BOARD)])
+  let b3 = bandpass(push, [905, 640, 2930][scaled(BOARD)] / big, [14, 3, 70][scaled(BOARD)])
+  let b4 = bandpass(push, [1530, 1340, 4610][scaled(BOARD)] / big, [16, 3, 70][scaled(BOARD)])
+  let ring = b1 * 1.3 + b2 + b3 * 0.8 + b4 * 0.6
+  let loud = [1.6, 1.9, 5][scaled(BOARD)]
+  let all = ring * loud + scrape * 0.9 + sings * 0.25 + knock * 0.12
+  let out = softLimit(all) * 0.9 * fromDb(scaled(LEVEL))
+  let side = (across - 0.5) * 0.7
+  left = left + out * (1 - max(0, side))
+  right = right + out * (1 + min(0, side))
+
+  # a number between -1 and 1 for each place on the board, always the same one
+  def grain(x)
+    let n = floor(x)
+    let f = x - n
+    let a = pebble(n % 8192)
+    let b = pebble((n + 1) % 8192)
+    return a + (b - a) * f
+  end
+  def pebble(n)
+    let v = n * n * 0.6180339887 + n * 0.3247179572
+    return (v - floor(v)) * 2 - 1
+  end
+end

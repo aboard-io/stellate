@@ -9,6 +9,8 @@
 - Five little worlds join the Post Office. [Weather](WEATHER.md), [Ant Farm](ANT-FARM.md),
   [The Aquarium](AQUARIUM.md), [Bad Translator](BAD-TRANSLATOR.md) and [The Moth](MOTH.md).
 - Two effects that work on a picture of the sound: [Third Copy](THIRD-COPY.md) and [Advance Notice](ADVANCE-NOTICE.md).
+- Two sketches: [Handwriting](HANDWRITING.md), a blackboard that writes it again in time, and [Fork](FORK.md), which finds the
+  scale that suits any sound.
 - Genre Slider: move a song across eight musical layers with live comparison ([GENRE-SLIDER.md](GENRE-SLIDER.md)).
 - Thirty-two tracks, eight sends, four VCA groups, parallel track rendering, and 1.36 s delay compensation.
 - Twenty Mac plug-ins (VST3, AU, app) with packager, remover, rehearsal signing; Mac and iPhone builds compile again ([TARGETS.md](TARGETS.md)).

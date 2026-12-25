@@ -20,6 +20,8 @@ Every lab has the same four commands to begin with. `set` puts a control at a nu
 - `chordHarp`: the Chord Harp, a chord on sixteen strings.
 - `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.
 - `life`: Life Lab, cells that live by a rule and play as notes.
+- `hand`: [Handwriting](../studios.md#handwriting), strokes on a board that play as chalk, pencil or marker.
+- `fork`: [the Fork](../studios.md#fork), and the scale that suits a sound.
 - `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.
 
 The undo of the song takes back each command.
@@ -106,6 +108,10 @@ Table: Commands on this page
 | [`filmLab.sheet`](#filmlab-sheet) | Prints the 64 frames as one PNG picture file, eight across. |
 | [`filmLab.source`](#filmlab-source) | Puts a picture on a strip of the Film Lab. |
 | [`filmLab.unmark`](#filmlab-unmark) | Takes the last mark off a strip. |
+| [`fork.chord`](#fork-chord) | Writes a chord at the start of the pattern of one track or several. |
+| [`fork.scale`](#fork-scale) | Writes the notes that suit a sound as the tuning of the song or of one track. |
+| [`fork.set`](#fork-set) | Changes one setting of a fork. |
+| [`fork.use`](#fork-use) | Puts a fork on a track of its own, tuned to the notes that suit it, or changes the fork there is. |
 | [`game.make`](#game-make) | Gives Stoats the levels of a [game block](../spl-games.md). |
 | [`glitchLab.choose`](#glitchlab-choose) | Gives one control of the Glitch Lab one of its kinds. |
 | [`glitchLab.clear`](#glitchlab-clear) | Takes the Glitch Lab out of the song. |
@@ -127,6 +133,12 @@ Table: Commands on this page
 | [`graphical.rhythmicon`](#graphical-rhythmicon) | Draws eight harmonics. |
 | [`graphical.stop`](#graphical-stop) | Stops the picture. |
 | [`graphical.wipe`](#graphical-wipe) | Takes every mark off the picture. |
+| [`hand.lane`](#hand-lane) | Writes the stroke as an automation lane that goes round in the board's own length. |
+| [`hand.notes`](#hand-notes) | Writes the places where the chalk lands as notes of a drum track, each as early or late as it was. |
+| [`hand.set`](#hand-set) | Changes one setting of a board. |
+| [`hand.use`](#hand-use) | Puts up a board on a track of its own, or gives the one there is another chalk. |
+| [`hand.wipe`](#hand-wipe) | Wipes the board. |
+| [`hand.write`](#hand-write) | Writes strokes on the board, after those that are there. |
 | [`life.cell`](#life-cell) | Makes one cell of the first picture, or takes it away. |
 | [`life.cells`](#life-cells) | Sets each cell of the first picture. |
 | [`life.choose`](#life-choose) | Gives one control of the Life Lab one of its kinds. |
@@ -2073,6 +2085,127 @@ song.labs: added a map
 
 See also: [`filmLab.mark`](cmd-labs.md#filmlab-mark).
 
+## fork.chord
+
+```text
+fork.chord cents=LIST [to=LIST] [l=NUMBER]
+```
+
+Writes a chord at the start of the pattern of one track or several. Each note takes the nearest key and bends to its exact place.
+
+Table: Arguments of fork.chord
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cents` | list | Yes |  |  | The notes, in cents above middle C. 0 is middle C itself. |
+| `to` | list | No |  |  | A list of tracks, counted from 0. Without it, the selected one. |
+| `l` | number | No |  |  | How long the notes are, in steps. Without it, the whole pattern. |
+
+Needs: a track with pitched notes. Changes: the notes at the pattern's first step.
+
+```spl alone
+fork.chord cents=[0, 435, 884] to=[2]
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 3
+```
+
+See also: [`fork.scale`](cmd-labs.md#fork-scale).
+
+## fork.scale
+
+```text
+fork.scale [cents=LIST] [period=NUMBER] [where=TEXT] [t=WHOLE] [part=TEXT] [weak=TRUE] [name=TEXT]
+```
+
+Writes the notes that suit a sound as the tuning of the song or of one track. Without `cents` they are a fork's own.
+
+Table: Arguments of fork.scale
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cents` | list | No |  |  | Rising distances from the first note, in cents. The first note, 0, is left out. |
+| `period` | number | No |  |  | Where the scale begins again, in cents. Without it, 1200. |
+| `where` | string | No |  |  | `song` or `track`. Without it, the song. |
+| `t` | whole number | No |  |  | The track to tune, counted from 0. Without it, the selected one. With no `cents`, also the fork that is measured. |
+| `part` | string | No |  |  | `tap` or `ring`: which part of a fork's sound the notes suit. Without it, the ring. |
+| `weak` | true or false | No |  |  | `true` takes a fork's weak notes too. |
+| `name` | string | No |  |  | A word for the tuning's name, after FORK. |
+
+Needs: a fork, or `cents`. Changes: the tuning.
+
+```spl alone
+fork.scale cents=[316, 386, 498, 702, 884] where="song"
+```
+
+```result
+song.tuning: added a map
+```
+
+See also: [`fork.chord`](cmd-labs.md#fork-chord), [`tuning.set`](cmd-track.md#tuning-set).
+
+## fork.set
+
+```text
+fork.set key=TEXT value=NUMBER [t=WHOLE]
+```
+
+Changes one setting of a fork. The tuning of its track follows, unless somebody put another tuning there.
+
+Table: Arguments of fork.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `key` | string | Yes |  |  | `tine1` to `tine4` (millimetres, 36 to 70), `ring` (seconds, 0.2 to 8) or `hard` (percent). |
+| `value` | number | Yes |  |  | The value, in the setting's own unit. |
+| `t` | whole number | No |  |  | The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork. |
+
+Needs: a fork. Changes: the fork's sound and the tuning of its track.
+
+```spl alone
+fork.use
+fork.set key="tine3" value=41
+```
+
+```result
+song.tracks[8].patch.ops[2].fine: was 442.62, now 687.13
+song.tracks[8].patch.ops[2].env.d: was 2323, now 2017
+song.tracks[8].patch.ops[2].env.r: was 697, now 605
+song.tracks[8].tuning.scale length: was 4, now 2
+```
+
+See also: [`fork.use`](cmd-labs.md#fork-use).
+
+## fork.use
+
+```text
+fork.use [preset=TEXT] [t=WHOLE] [fresh=TRUE]
+```
+
+Puts a fork on a track of its own, tuned to the notes that suit it, or changes the fork there is.
+
+Table: Arguments of fork.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `preset` | string | No |  |  | `dinner`, `salad`, `carving`, `bent` or `toy`. |
+| `t` | whole number | No |  |  | The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork. |
+| `fresh` | true or false | No |  |  | `true` adds another fork. |
+
+Needs: room for a track, for a new fork. Changes: the fork's sound and the tuning of its track.
+
+```spl alone
+fork.use preset="carving"
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+```
+
+See also: [`fork.set`](cmd-labs.md#fork-set), [`fork.scale`](cmd-labs.md#fork-scale).
+
 ## game.make
 
 ```text
@@ -2518,6 +2651,188 @@ song.labs: added a map
 ```
 
 See also: [`graphical.cell`](cmd-labs.md#graphical-cell).
+
+## hand.lane
+
+```text
+hand.lane [dst=TEXT] [what=TEXT] [to=WHOLE] [p=WHOLE] [t=WHOLE]
+```
+
+Writes the stroke as an automation lane that goes round in the board's own length.
+
+Table: Arguments of hand.lane
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `dst` | string | No |  |  | What the lane moves, such as `CUTOFF` or `LEVEL`. Without it, `CUTOFF`. |
+| `what` | string | No |  |  | `height`, `press`, `speed` or `place`. Without it, `height`. |
+| `to` | whole number | No |  |  | The track that gets the lane, counted from 0. Without it, the selected one. |
+| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+
+Needs: a board with something on it. Changes: one lane of the pattern.
+
+```spl alone
+hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]
+hand.lane to=2 dst="CUTOFF" what="height"
+```
+
+```result
+song.tracks[2].patterns[0].lanes length: was 0, now 1
+```
+
+See also: [`hand.notes`](cmd-labs.md#hand-notes).
+
+## hand.notes
+
+```text
+hand.notes [to=WHOLE] [pad=WHOLE] [p=WHOLE] [t=WHOLE]
+```
+
+Writes the places where the chalk lands as notes of a drum track, each as early or late as it was.
+
+Table: Arguments of hand.notes
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | whole number | No |  |  | The drum track, counted from 0. Without it, the selected track if it is one, else the first. |
+| `pad` | whole number | No |  |  | The pad, counted from 0. Without it, the first hat or shaker. |
+| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+
+Needs: a board with something on it, and a drum track. Changes: the pad's notes in the pattern. A pattern shorter than the writing is repeated until it is as long.
+
+```spl alone
+hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]
+hand.notes
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 0, now 8
+```
+
+See also: [`hand.lane`](cmd-labs.md#hand-lane).
+
+## hand.set
+
+```text
+hand.set key=TEXT value=NUMBER [t=WHOLE]
+```
+
+Changes one setting of a board.
+
+Table: Arguments of hand.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `key` | string | Yes |  |  | `tool` (0 chalk, 1 pencil, 2 marker), `board` (0 slate, 1 paper, 2 glass), `angle` (degrees), `weight`, `squeal`, `taps` and `ruler` (percent), `size` (times), `level` (dB), `dots` (0 by hand, then 1 to 5 for more in a beat) or `beats`. |
+| `value` | number | Yes |  |  | The value, in the setting's own unit. |
+| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+
+Needs: a board. Changes: the settings of the board's insert.
+
+```spl alone
+hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]
+hand.set key="angle" value=72
+```
+
+```result
+song.tracks[8].inserts[0].p[2]: was 40, now 80
+```
+
+See also: [`hand.use`](cmd-labs.md#hand-use).
+
+## hand.use
+
+```text
+hand.use [preset=TEXT] [t=WHOLE] [fresh=TRUE]
+```
+
+Puts up a board on a track of its own, or gives the one there is another chalk.
+
+Table: Arguments of hand.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `preset` | string | No |  |  | `chalk`, `shaker`, `tops`, `dotted` or `bird`. What is written stays. An empty board gets an example. |
+| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+| `fresh` | true or false | No |  |  | `true` puts up another board. |
+
+Needs: room for a track, for a new board. Changes: the tracks, and the board's program and settings.
+
+```spl alone
+hand.use preset="shaker"
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+song.micro: added a list of 1
+```
+
+See also: [`hand.write`](cmd-labs.md#hand-write), [`hand.set`](cmd-labs.md#hand-set).
+
+## hand.wipe
+
+```text
+hand.wipe [t=WHOLE]
+```
+
+Wipes the board. An empty board is off and costs nothing.
+
+Table: Arguments of hand.wipe
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+
+Needs: a board with something on it. Changes: the board's drawing.
+
+```spl alone
+hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]
+hand.wipe
+```
+
+```result
+song.tracks[8].inserts[0].on: was 1, now 0
+song.micro[0].tables[0].data length: was 4096, now 8
+song.micro[0].hand.strokes length: was 2, now 0
+```
+
+See also: [`hand.write`](cmd-labs.md#hand-write).
+
+## hand.write
+
+```text
+hand.write strokes=LIST [beats=WHOLE] [fresh=TRUE] [t=WHOLE]
+```
+
+Writes strokes on the board, after those that are there. The board goes round in whole beats.
+
+Table: Arguments of hand.write
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `strokes` | list | Yes |  |  | A list of strokes. Each is a flat list of whole numbers, four for a point: across (0 to 1000), down (0 to 1600), pressure (0 to 100) and time in milliseconds. |
+| `beats` | whole number | No |  |  | How many beats it takes to go round, 1 to 32. Without it, the nearest of 1, 2, 4, 8, 16 and 32. |
+| `fresh` | true or false | No |  |  | `true` writes on another board. |
+| `t` | whole number | No |  |  | The board's track, counted from 0. Without it, the selected track if it has a board, else the first board. |
+
+Needs: room for a track, for a new board. Changes: the board's drawing and its length.
+
+Errors: Refused when a stroke has fewer than two points, when its times go back, or when the board is full (400 strokes, 6000 points).
+
+```spl alone
+hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]] beats=2
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+song.micro: added a list of 1
+```
+
+See also: [`hand.wipe`](cmd-labs.md#hand-wipe), [`hand.notes`](cmd-labs.md#hand-notes).
 
 ## life.cell
 

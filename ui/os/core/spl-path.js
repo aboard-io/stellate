@@ -8,7 +8,7 @@
   const WORK = [
     ['filter', ['lowpass', 'highpass', 'bandpass', 'allpass', 'lowpassWhen', 'highpassWhen', 'bandpassWhen', 'allpassWhen', 'svfLow', 'svfBand', 'svfHigh', 'svfNotch', 'lag']],
     ['delay', ['feedbackDelay', 'delaySamples', 'tap', 'tapSamples', 'cubicTap', 'blockTap', 'write']],
-    ['source', ['noise', 'noiseHz', 'noiseBlock', 'phaseHz', 'phaseFrom', 'phaseStep', 'blockPhaseHz', 'syncPhase', 'beatPhase', 'songPhase', 'blockPhase', 'beatCycle', 'tickHz']],
+    ['source', ['noise', 'noiseHz', 'noiseBlock', 'phaseHz', 'phaseFrom', 'phaseStep', 'blockPhaseHz', 'syncPhase', 'beatPhase', 'songPhase', 'blockPhase', 'beatCycle', 'tickHz', 'drawn']],
     ['level', ['follow', 'peakHold', 'sampleHold', 'levelled', 'bandLevels']],
     ['bands', ['bands', 'keyBands', 'rotateBands', 'multiplyBands', 'mixBands', 'bandState', 'sawPair']],
     ['shape', ['saturate', 'cubicSat', 'softClip', 'waveFold', 'softLimit', 'clamp', 'sinTurns', 'cosTurns', 'fastSinTurns', 'round', 'floor', 'sign', 'sqrt', 'pow', 'abs', 'max', 'min', 'mono']],

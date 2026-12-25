@@ -7,6 +7,8 @@
 //     knob CUTOFF = 50                   a knob (16 at most, in order) and where it starts, 0 to 100; read as 0 to 1
 //     state y = 0                        a number kept from one sample to the next, and where it starts
 //     line echo = 0.5                    a delay line of so many seconds (8 at most, 25.6 seconds in all)
+//     drawing HAND = 4                   something drawn by hand, as so many lines (4 drawings at most). The program is made
+//                                        with it empty; a command fills it. drawn(HAND, 0, turns) reads its first line
 //     let c = 1 - exp(-6.283 * 20 * pow(1000, CUTOFF) / sr)
 //     y = y + c * (left - y)             left and right: the sample coming in, and what goes out
 //     left = y
@@ -46,7 +48,7 @@
     saturate:['signal'],prewarp:['cutoffHz'],scaled:['knob'],softClip:['gain','bias','rate'],waveFold:['gain','bias','rate'],
     sinTurns:['turns'],cosTurns:['turns'],exp2:['exponent'],nextSeed:['seed'],seedNoise:['seed'],
     toDb:['amplitude'],fromDb:['decibels'],peakHold:['signal','releaseMs'],follow:['signal','attackMs','releaseMs'],mono:[],
-    tap:['line','seconds'],delaySamples:['line','signal','samples'],feedbackDelay:['line','signal','samples','feedback','damping'],tapSamples:['line','samples'],cubicTap:['line','samples'],blockTap:['line','samples'],write:['line','signal'],
+    tap:['line','seconds'],delaySamples:['line','signal','samples'],feedbackDelay:['line','signal','samples','feedback','damping'],tapSamples:['line','samples'],cubicTap:['line','samples'],blockTap:['line','samples'],write:['line','signal'],drawn:['drawing','line','turns'],
     ...Object.fromEntries(sweeps.map(name=>[name,['signal','cutoffHz','resonance']])),
     ...Object.fromEntries([...gatedFilters.keys()].map(name=>[name,['gate','signal','frequency','Q']])),
     ...Object.fromEntries([...filters.keys()].map(name=>[name,['frequency','Q']]))};
@@ -759,6 +761,7 @@
     const SP = window.S88Spl;
     /** @type {string[]} */ const knobs = []; /** @type {number[]} */ const defaults = [], knobLines = [];
     /** @type {[string, number][]} */ const lns = []; /** @type {[string, number][]} */ const states = [];
+    /** @type {[string, number][]} */ const drawings = [];
     /** @type {{name:string,line:number}|undefined} */ let ahead;
     let about = '', started = false;
     /** @type {number|'step'} */ let automation = 0;
@@ -772,7 +775,7 @@
     /** @type {PictureHandle[]} */ const pictured = []; // (handles written before the picture line)
     let pictureLine = 0, handleLine = 0;
     /** @type {{line:number, names:string[], put:(k:number[])=>void}[]} */ const named = []; // (lines that name knobs: read when all are known)
-    const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || states.some(s => s[0] === n);
+    const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || drawings.some(d => d[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
       if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
       if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || LOOK.includes(n) || SIDE.includes(n) || TRACK.includes(n) || chipOps.includes(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
@@ -940,7 +943,7 @@
         } else throw bad(l.line, 'Check the title, meter, signal or control. Use signal hit or signal buzz.');
         body.push(''); continue;
       }
-      m = /^(knob|line|state)\s+(\S+)\s*(?:=\s*(-?[0-9.]+(?:e[+-]?\d+)?))?$/i.exec(t);
+      m = /^(knob|line|state|drawing)\s+(\S+)\s*(?:=\s*(-?[0-9.]+(?:e[+-]?\d+)?))?$/i.exec(t);
       if (m) {
         if (started) throw bad(l.line, 'THE KNOBS, LINES AND STATES COME FIRST');
         const kind = m[1].toLowerCase(), n = word(m[2], l.line), v = m[3] == null ? NaN : +m[3];
@@ -949,6 +952,10 @@
           const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A KNOB STARTS AT 0 TO 100');
           knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
           face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });
+        } else if (kind === 'drawing') {
+          if (drawings.length >= MC.NTAB) throw bad(l.line, 'An effect has four drawings at most.');
+          if (!Number.isInteger(v) || v < 1 || v > 16) throw bad(l.line, 'Say how many lines are drawn, like drawing '+n+' = 4 (1 to 16).');
+          drawings.push([n, v]);
         } else if (kind === 'line') {
           if (lns.length >= MAX_LINES) throw bad(l.line, MAX_LINES + ' LINES AT MOST');
           if (!(v > 0)) throw bad(l.line, 'LINE NAME = SECONDS');
@@ -960,7 +967,7 @@
         }
         body.push(''); continue;
       }
-      if (!started && /^(knob|line|state)\s+[A-Za-z_]/i.test(t)) throw bad(l.line, ({ knob: 'KNOB NAME = 0 TO 100', line: 'LINE NAME = SECONDS', state: 'STATE NAME = A NUMBER' })[/** @type {'knob'} */ (t.split(/\s/)[0].toLowerCase())]);
+      if (!started && /^(knob|line|state|drawing)\s+[A-Za-z_]/i.test(t)) throw bad(l.line, ({ drawing: 'Say how many lines are drawn, like drawing HAND = 4 (1 to 16).', knob: 'KNOB NAME = 0 TO 100', line: 'LINE NAME = SECONDS', state: 'STATE NAME = A NUMBER' })[/** @type {'knob'} */ (t.split(/\s/)[0].toLowerCase())]);
       if (!started && /^about(\s|$)/i.test(t)) throw bad(l.line, 'ABOUT "WHAT IT IS"');
       if (t) started = true;
       body.push(l.text);
@@ -1044,7 +1051,7 @@
       }
     }
     const hasLiveDecl = !!(liveDecl.gain || liveDecl.hits);
-    const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast, hasLiveDecl ? liveDecl : null);
+    const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, drawings, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast, hasLiveDecl ? liveDecl : null);
     if (face.native && started)
       throw bad(at, 'The sound of a native effect is in the engine. Write only its settings, its words and its picture.');
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
@@ -1060,7 +1067,7 @@
     }
     // (the lines as parsed, for the drawing of the path: spl-path.js)
     const tree = { body: r.prog || [], defs: allDefs, at: lines.map(l=>l.line), fast: Object.fromEntries(fast) };
-    return { tree, parts, owns: lowered.size>0 || copied, ssaStats, face, sourceLines, registers, knobLines, knobUses, name: prog.name, about, prog, knobs, lines: lns, states, main, defs };
+    return { tree, parts, owns: lowered.size>0 || copied, ssaStats, face, sourceLines, registers, knobLines, knobUses, name: prog.name, about, prog, knobs, lines: lns, drawings, states, main, defs };
   }
 
   /** What a face says of itself beside its controls (docs/PLUGIN-STANDARD.md, 2): its family, the main setting, the named
@@ -1196,7 +1203,7 @@
    * The body compiled: the program. Each value is a constant ({ c }) or a scalar register ({ r, ch }: ch, known once a
    * chunk); b marks a comparison's (SPL keeps those apart from numbers).
    * @param {string} name @param {string} about @param {string[]} knobs @param {number[]} defaults @param {[string, number][]} lns
-   * @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {Map<string, Record<string, any>>} namespaces @param {(k: number) => number} lineOf @param {number} at
+   * @param {[string, number][]} drawings @param {[string, number][]} states @param {any[]} prog @param {Record<string, any>} defs @param {Map<string, Record<string, any>>} namespaces @param {(k: number) => number} lineOf @param {number} at
    * @param {{k:number,lo:number,hi:number,line:number}|undefined} look
    * @param {FaceControl[]} controls
    * @param {number|'step'} automation
@@ -1204,7 +1211,7 @@
    * @param {{ gain?: { name: string, line: number }, hits?: { name: string, line: number } } | null} [liveDecl]
    * @returns {{prog:MicroProg, parts:FastPart[], sourceLines:number[], knobUses:number[][], registers:{used:number,capacity:number}, ssaStats:any}}
    */
-  function compile(name, about, knobs, defaults, lns, states, prog, defs, namespaces, lineOf, at, look, controls, automation, fast, liveDecl = null) {
+  function compile(name, about, knobs, defaults, lns, drawings, states, prog, defs, namespaces, lineOf, at, look, controls, automation, fast, liveDecl = null) {
     /** @type {Val[]} */ const pipeVals = [];
     // A rate change runs shorter chunks, so its samples fit a block register
     const shift=fastest(prog,fast);
@@ -1391,6 +1398,7 @@
           if (n?.kind==='delayed') readsDelay=true;
           if (!n && LOOK.includes(e.n)) throw bad(line,'Declare lookahead LOOK before using '+e.n+'.');
           if (!n) throw bad(line, 'NO NAME ' + e.n.toUpperCase());
+          if (n.kind === 'drawing') throw bad(line, 'Read a drawing with drawn('+e.n+', 0, turns).');
           if (n.kind === 'line') throw bad(line, 'A LINE IS READ BY TAP(' + e.n.toUpperCase() + ', SECONDS)');
           if (n.kind === 'track') {
             // One read per chunk, shared across branches and both channels.
@@ -1617,6 +1625,15 @@
             const d = reg(e.f==='tap' ? mul(delay, { r: READS.sr, ch: true }) : delay), r = alloc();
             emit(false, 'BK', 4, d.r); emit(false, e.f==='cubicTap'?'DCUBIC':'DTAP', 5, 4, /** @type {number} */ (ln.at)); emit(false, 'KLAST', r, 5); return { r, ch: false };
           }
+          if (e.f === 'drawn') {
+            const of = e.args[0]?.k === 'var' ? env.get(e.args[0].n) : null, lane = e.args[1]?.k === 'lit' ? e.args[1].v : NaN;
+            if (e.args.length !== 3 || of?.kind !== 'drawing' || !Number.isInteger(lane) || lane < 0 || lane >= drawings[/** @type {number} */ (of.at)][1])
+              throw bad(line, 'Use drawn(DRAWING, 0, turns): a drawing of the effect, the number of one of its lines, and how far along it, 0 to 1.');
+            if (part) throw bad(line, 'Read a drawing outside the faster block.');
+            const turns = reg(want(ex(e.args[2], env), e.f)), rows = drawings[/** @type {number} */ (of.at)][1], row = reg({ c: rows > 1 ? lane / (rows - 1) : 0 }), r = alloc();
+            emit(false, 'BK', 4, turns.r); emit(false, 'BK', 5, row.r); emit(false, 'TREAD', 4, 4, 5, of.at); emit(false, 'KLAST', r, 4);
+            return { r, ch: false };
+          }
           if (e.f === 'write') throw bad(line, 'WRITE(LINE, X) ON A LINE OF ITS OWN');
           return inline(e, env);
         }
@@ -1652,7 +1669,7 @@
         const entry = arg.k === 'var' ? env.get(arg.n) : null;
         // A line argument names the original hardware slot, even through
         // nested calls. All callers share the same write check.
-        own.set(p, entry?.kind === 'line' ? entry : { kind: 'let', v: ex(arg, env) });
+        own.set(p, entry?.kind === 'line' || entry?.kind === 'drawing' ? entry : { kind: 'let', v: ex(arg, env) });
       });
       const last = d.body[d.body.length - 1];
       if (!last || last.k !== 'return' || !last.e) throw bad(d.lib ? d.line : lineOf(d.line), 'A FUNCTION OF AN EFFECT ENDS IN RETURN AND A VALUE');
@@ -2052,7 +2069,7 @@
             break;
           case 'set': {
             const n = env.get(s.n); if (!n) throw bad(line, 'NO NAME ' + s.n.toUpperCase());
-            if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, s.n.toUpperCase() + ' IS ' + (n.kind === 'knob' ? 'A KNOB' : n.kind === 'line' ? 'A LINE' : 'READ ONLY') + ': NOT SET');
+            if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, s.n.toUpperCase() + ' IS ' + (n.kind === 'knob' ? 'A KNOB' : n.kind === 'line' ? 'A LINE' : n.kind === 'drawing' ? 'A DRAWING' : 'READ ONLY') + ': NOT SET');
             if (n.kind==='state') atHome(s.n,n);
             env.set(s.n, Object.assign({}, n, { assigned:line, v: ex(s.e, env) })); break;
           }
@@ -2190,6 +2207,7 @@
     for (const k of SIDE) env.set(k, { kind: 'side', v: { c: 0 } });
     for (const k of Object.keys(READS)) env.set(k, { kind: 'read', v: { r: READS[k], ch: true } });
     lns.forEach(([n], i) => env.set(n, { kind: 'line', v: { c: 0 }, at: i+(look?2:0) }));
+    drawings.forEach(([n], i) => env.set(n, { kind: 'drawing', v: { c: 0 }, at: i }));
     /** @type {Map<string, number>} */ const sreg = new Map();
     for (const [n, v] of states) {
       const r = /** @type {number} */ (free.pop());
@@ -2357,6 +2375,8 @@
       p.lines.unshift(look.hi*0.001,look.hi*0.001);
     }
     if (samples) p.late=Object.assign({},p.late,{samples});
+    // (a drawing starts empty: a program must have a table to read)
+    if (drawings.length) p.tables = drawings.map(([, rows]) => ({ frames: rows, data: Array(rows * 2).fill(0) }));
     if (automation) p.automation = automation;
     if (about) p.about = about;
     if (liveMeta) p.live = liveMeta;
@@ -2862,6 +2882,12 @@ end`);
       '    return -1', '  end', '  return beatPhase(clock_, beats)', 'end');
     r.knobs.forEach((k,i)=>out.push('let '+k+' = '+num(knobAt(i))));
     for (const [n, s] of r.lines) out.push('let ' + n + ' = {b: list(' + (Math.max(Math.floor(s * sr), MC.CHUNK) + 4) + ', 0), old: list('+interval+', 0), count: 0, w: 0, z: 0, sr: sr}');
+    for (const [i, [n, rows]] of r.drawings.entries()) {
+      const { data } = r.prog.tables[i], w = data.length / rows;
+      out.push('let ' + n + ' = [' + Array.from({ length: rows }, (_, k) => '[' + data.slice(k * w, k * w + w).map(num).join(', ') + ']').join(', ') + ']');
+    }
+    if (r.drawings.length) out.push('def drawn(rows, k, turns)', '  let row = rows[k]', '  let x = (turns - floor(turns)) * len(row)',
+      '  let i = floor(x)', '  return row[i] + (row[(i + 1) % len(row)] - row[i]) * (x - i)', 'end');
     for (const [n, v] of r.states) out.push('let ' + n + ' = ' + num(v));
     const phases=r.main.filter(s=>/^\s*let\s+\w+\s*=\s*(phaseStep|phaseHz|phaseFrom|blockPhaseHz|syncPhase)\s*\(/.test(s)).length;
     if (phases || owns) out.push('let phases_ = list('+phases+', 0)',
@@ -3275,7 +3301,7 @@ end`);
   if (window.S88Spl && window.S88Spl.block) window.S88Spl.block('effect', {
     nests: true,
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
-      words: ['about', 'knob', 'line', 'state', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'beside', 'handle', ...PICTURES, ...DRAWN, ...ROLES, 'native', 'family', ...FAMILIES, 'main', 'live', ...LIVE, 'listen', 'preset', 'input', 'optional', 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
+      words: ['about', 'knob', 'line', 'state', 'drawing', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'beside', 'handle', ...PICTURES, ...DRAWN, ...ROLES, 'native', 'family', ...FAMILIES, 'main', 'live', ...LIVE, 'listen', 'preset', 'input', 'optional', 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text, /** @type {any[]} */ imports) => {
       if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text, imports ? { imports } : undefined).prog]] };

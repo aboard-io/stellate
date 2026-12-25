@@ -35,6 +35,12 @@ const APPS = [
   { id: 'bad-translator', cat: 'LABS', col: 'amber',
     get title() { return msg('mishear-title'); },
     get about() { return msg('mishear-about'); } },
+  { id: 'handwriting', cat: 'LABS', col: 'green',
+    get title() { return msg('hand-title'); },
+    get about() { return msg('hand-about'); } },
+  { id: 'fork', cat: 'LABS', col: 'blue',
+    get title() { return msg('fork-title'); },
+    get about() { return msg('fork-about'); } },
   { id: 'moth', cat: 'LABS', col: 'violet',
     get title() { return msg('moth-title'); },
     get about() { return msg('moth-about'); } },
@@ -798,6 +804,8 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'stoats') root.S88Stoats?.stop();
     if (id !== 'aquarium') root.S88Aquarium?.stop();
     if (id !== 'bad-translator') root.S88BadTranslator?.stop();
+    if (id !== 'handwriting') root.S88Handwriting?.stop();
+    if (id !== 'fork') root.S88Fork?.stop();
     if (id !== 'moth') root.S88Moth?.stop();
     if (id !== 'table') root.S88Table?.stop();
     if (id !== 'third-copy') root.S88ThirdCopy?.stop();
@@ -826,6 +834,8 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'stoats') root.S88Stoats.mount(container, host);
   else if (id === 'aquarium') root.S88Aquarium.mount(container, host);
   else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
+  else if (id === 'handwriting') root.S88Handwriting.mount(container, host);
+  else if (id === 'fork') root.S88Fork.mount(container, host);
   else if (id === 'moth') root.S88Moth.mount(container, host);
   else if (id === 'table') root.S88Table.mount(container, host);
   else if (id === 'third-copy') root.S88ThirdCopy.mount(container, host);
