@@ -1623,6 +1623,13 @@ export function buildIndex(rootDir) {
   }
 
   /** What is in a thing. Code comes laid out for a person; with `~written` after the id, as it is in the file */
+  /** A file laid out for reading, and which of its lines are a part's: for an export, which has no server to ask
+   * @param {{ relPath: string, fileRev: string }} node @param {string} text */
+  function layOut(node, text) {
+    const laid = easy(node.relPath, node.fileRev, text);
+    return laid && { laid, regionOf: (/** @type {any} */ part) => regionOf(laid, part) };
+  }
+
   async function readContent(id0, from = 0, signal = undefined) {
     const written = id0.endsWith('~written'), id = written ? id0.slice(0, -8) : id0, node = nodes.get(id);
     if (!node) { const n = partsOf(id)?.nodes.get(id); if (!n || n.value === undefined) return null; if (n.face && !written) { const f = n.face, l = f.lines.slice(from, from + 2000); return { id, rev: inside.get(relOf(id)).rev, type: 'text', lines: l, from, total: f.lines.length, spans: f.spans.filter(q => q[0] >= from && q[0] < from + l.length).map(q => [q[0], q[1], q[2], CLASSES.indexOf(q[3])]), classes: CLASSES, ...(from ? {} : { form: f.form }), ...whereIn(id, n) }; } const t = typeof n.value === 'string' ? n.value : JSON.stringify(n.value, null, 2), tok = tokenizeLines(t.split('\n'), typeof n.value === 'string' ? 'txt' : 'json', from, 2000); return { id, rev: inside.get(relOf(id)).rev, type: 'text', lines: tok.lines, from: tok.from, total: tok.total, spans: tok.spans, classes: tok.classes, ...whereIn(id, n) }; }
@@ -1740,6 +1747,7 @@ export function buildIndex(rootDir) {
     search,
     updateFile,
     readContent,
+    layOut,
     assetPath,
     picture: pictureOf,
     resolveLiveId,
