@@ -1,34 +1,76 @@
-# DELTA BLUES
+# DELTA BLUES: one person, one guitar. The thumb keeps the bass going, a slide finishes each line the voice
+# leaves open, and a verse is as long as the singer needs it.
 let genre = {
-  name: "DELTA BLUES", from: "FIELD HOLLER", year: 1929, place: "Clarksdale", tempo: 84,
-  feel: {swing: 73, loose: true},
-  key: "E", scale: "mixolydian",
+  name: "DELTA BLUES", from: "FIELD HOLLER", year: 1929, place: "Clarksdale", tempo: [96, 112],
+  feel: {swing: 66, loose: true},
+  key: ["E", "G", "A"], scale: "mixolydian",
   harmony: {
     voicing: "dominant", follow: "semitone",
-    verse: [[1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], [{chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}]],
-    chorus: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    verse: [{chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}],
+    chorus: [{chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}],
+    bridge: [{chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}],
     blues: true,
   },
-  form: {plan: "blues", bars: 12, even: false},
+  form: {
+    plan: "blues", energy: "rise",
+    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["bass", "chords", "percussion"]}, {role: "verse", name: "First verse", bars: 12}, {role: "bridge", name: "Second verse", bars: 13}, {role: "verse", name: "Third verse", bars: 12, tempo: 103}, {role: "chorus", name: "Slide", bars: 11, with: ["bass", "percussion", "counter", "chords"], tempo: 105}, {role: "verse", name: "Fourth verse", bars: 12, tempo: 108}, {role: "tag", name: "Last line", bars: 2, tempo: 104}],
+  },
   practice: none,
   dials: {
-    melisma: none, slides: 35, leaps: none, answers: 25, drone: 15, stomp: 0, rubato: 25,
-    pauses: none, hurries: 10,
+    graces: 8, melisma: none, slides: 18, bends: 30, leaps: none, varies: 20, drone: 15,
+    rubato: none, pauses: 8, hurries: 12, space: none,
   },
   drums: {reverb: 9},
-  bass: {sound: "Finger bass, model", player: "BASS", level: 1, reverb: 11},
+  bass: {sound: "Steel guitar, model", player: "THUMB", level: 3, reverb: 12},
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", level: 2, dark: 1, pan: -16, reverb: 24,
-    grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 10, pan: -8,
+    reverb: 14,
   },
   lead: {
-    phrases: "long", in_thirds: false, level: -2, pan: -3, chorus: 0, echo: 10, reverb: 29,
-    moves: {shape: "vibrato", depth: 2},
+    phrases: "long", level: 3, reverb: 16, moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "boogie"},
-  comping: {style: "boom chick"},
+  bassline: {style: "two beat"},
+  comping: {style: "fingerpicked"},
   melody: {
     style: "blues", by: {riff: 2, answer: 2}, held: 70, range: [-5, 6], repeats: 34,
   },
+  percussion: {
+    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: -10,
+  },
+  counter: {
+    sound: "Steel guitar, model", plays: "answers", player: "SLIDE", level: 24,
+  },
   style: {glue: 3},
+}
+
+let reading = {
+  defines: [
+    "One singer who plays for himself or herself",
+    "A thumb on the bass strings that does not stop",
+    "A slide that answers the end of each sung line",
+    "A line, the same line again, and a third that rhymes",
+    "Verses that are not all twelve bars long",
+  ],
+  tempo: [90, 118],
+  meter: ["4/4"],
+  scale: ["blues", "mixolydian", [0, 3, 4, 5, 6, 7, 10]],
+  chords: "few",
+  has: ["singer", "steel guitar", "slide"],
+  lacks: ["drum kit", "electric", "piano", "harmonica", "finger bass"],
+  rhythm: "A thumb on the beat or on every other beat, a foot on the floor, and the voice falling where it likes. Records often end faster than they start.",
+  melody: "Falls from a high first note to a low last one. Thirds, fifths and sevenths are bent.",
+  harmony: "Three chords at the most and sometimes one, with a flat seventh. The change comes when the words are finished.",
+  instruments: "An acoustic guitar, often tuned to an open chord and played with a knife or a bottleneck. Harmonica or a second guitar at times.",
+  form: "Five or six verses of three lines, one of them for the guitar, a verse of eleven or thirteen bars being no mistake.",
+  production: "One microphone, one take, cut straight to a 78 that held about three minutes.",
+  who: "Charley Patton, Son House, Robert Johnson, Skip James, Willie Brown, Memphis Minnie",
+  where: "The Mississippi Delta, between Memphis and Vicksburg",
+  when: "Recorded from the late 1920s; the songs are older",
+  from: ["field hollers", "work songs", "spirituals", "songster ballads"],
+  led_to: ["Chicago blues", "rock and roll", "blues rock"],
+  hear: ["Cross Road Blues, Robert Johnson", "Pony Blues, Charley Patton"],
+  articles: ["Delta blues", "Robert Johnson", "Charley Patton", "Rollin' and Tumblin'"],
+  sure: "well",
+  own: ["Tempos and the lengths of the verses here"],
+  cannot: ["The slide is the steel guitar with slides on it: there is no bottleneck sound", "Voice and guitar are timed apart, so the guitar does not wait for the singer"],
 }

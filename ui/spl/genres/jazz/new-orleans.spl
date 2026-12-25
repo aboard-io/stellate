@@ -12,13 +12,12 @@ let genre = {
     lean: none, blues: none,
   },
   form: {
-    plan: none, bars: none, even: none,
+    energy: "auto",
     sections: [{role: "verse", name: "Drums", bars: 2, with: ["drums"]}, {role: "verse", name: "Figure", bars: 8, with: ["drums", "bass", "counter", "chords"]}, {role: "head", name: "Tune", bars: 8}, {role: "chorus", name: "Turn", bars: 4}, {role: "head", name: "Tune", bars: 8}, {role: "solo", name: "Organ", bars: 8, with: ["drums", "bass", "counter", "chords"]}, {role: "break", name: "Second line", bars: 4, with: ["drums", "percussion"]}, {role: "chorus", name: "Turn", bars: 4}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "counter", "chords", "lead"]}, {role: "head", name: "Tune", bars: 8}, {role: "chorus", name: "Turn", bars: 4}, {role: "tag", name: "Stop", bars: 2}],
-    key_change: none,
   },
   dials: {
-    trills: none, graces: none, runs: none, bends: 20, hands: none, unison: 15, stops: 20,
-    walking: none, broken: 20, ghosts: 35, fills: 20, pocket: 60, hurries: none, accents: none,
+    graces: none, rolls: none, bends: 20, varies: none, unison: 15, stops: 20, octaves: none,
+    broken: 20, ghosts: 35, fills: 20, pocket: 60, accents: none,
   },
   drums: {
     kick: [0, 3, 6, 10],
@@ -32,15 +31,15 @@ let genre = {
   bass: {
     sound: "Finger bass, model", player: "BASS",
     line: [[0, 1, 2], [3, 1, 1], [6, 3, 2], [10, 5, 1], [11, 4, 1], [13, 3, 1], [14, 1, 1]],
-    level: 5, reverb: 0, effect: {type: "warm", amount: 35, mix: 60},
+    level: 5, pan: 0, reverb: 0, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "Tonewheel organ, model", player: "ORGAN", level: 3, pan: -10, reverb: 10,
-    moves: {shape: "tremolo", depth: 15, every: "1/8"}, grows: none,
+    sound: "Tonewheel organ, model", player: "ORGAN", plays: "chords", level: 3, pan: -10,
+    reverb: 10, moves: {shape: "tremolo", depth: 15, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: "Electric guitar, model", player: "LEAD GTR", phrases: "hold", sings: none, level: 3,
-    pan: 14, reverb: 12, effect: {type: "warm", amount: 35, mix: 60},
+    sound: "Electric guitar, model", player: "LEAD GTR", phrases: "hold", in_thirds: false,
+    sings: none, level: 3, pan: 14, reverb: 12, effect: {type: "warm", amount: 35, mix: 60},
     moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 5, high: 14},
   },
   comping: {style: "funk"},
