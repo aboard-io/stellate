@@ -243,7 +243,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         clean=false;
         lat = s.on ? intone::Fix::delay(sr, s.p[7]) : 0;
         const FxCtx empty;
-        fix->process(s,ctx ? *ctx : empty,L,R,n);
+        fix->process(s, ctx ? *ctx : empty, L, R, n, tapSink);
         return;
     }
     if (s.type == INS_MOTH || (type == INS_MOTH && s.type == INS_OFF)) {

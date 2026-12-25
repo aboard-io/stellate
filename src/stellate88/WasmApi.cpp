@@ -206,7 +206,7 @@ S88_API int s88_tap_watch(int placeKind, int index, int slot, int kind) {
     if (!studio) { tapErr = "Engine is not ready."; return -1; }
     tapErr.clear();
     const s88::TapPlace pl { uint8_t(placeKind < 0 ? 3 : placeKind > 3 ? 3 : placeKind), int8_t(index), int8_t(slot) };
-    const s88::TapKind kd = s88::TapKind(kind < 0 ? 0 : kind > 3 ? 3 : kind);
+    const s88::TapKind kd = s88::TapKind(kind < 0 ? 0 : kind > 4 ? 4 : kind);
     return studio->engine().taps().watch(pl, kd, &tapErr);
 }
 S88_API int s88_tap_stop(int id) {

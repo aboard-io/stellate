@@ -349,6 +349,18 @@ bool TapBank::readLocked(int id, TapReadout& out) {
         return true;
     }
 
+    if (s.kind == TAP_PITCH) {
+        out.values.resize(size_t(2) * size_t(avail));
+        for (uint32_t i = 0; i < avail; ++i) {
+            const uint32_t idx = (r + i) & RING_MASK;
+            out.values[i] = s.d0[idx];
+            out.values[size_t(avail) + i] = s.d1[idx];
+            out.at = s.at[idx];
+        }
+        s.rd.store(w, std::memory_order_release);
+        return true;
+    }
+
     if (s.kind == TAP_LEVEL) {
         bool hasKey = false;
         for (uint32_t i = 0; i < avail; ++i) {
@@ -473,6 +485,7 @@ void TapBank::beginBlock(double pos16, double inc16) {
             s.grAccN = 0;
             s.grAcc[0] = s.grAcc[1] = s.grAcc[2] = 0.f;
             s.grAccBands = 1;
+            s.pitchAccN = 0;
         }
         blockSlots[nBlockSlots++] = idx;
         markPlace(s.place);
@@ -553,6 +566,17 @@ bool TapBank::placeNeedsHits(TapPlace place) const {
     return false;
 }
 
+bool TapBank::placeNeedsPitch(TapPlace place) const {
+    if (!blockActive) return false;
+    Pool* p = poolPtr.load(std::memory_order_relaxed);
+    if (!p) return false;
+    for (int i = 0; i < nBlockSlots; ++i) {
+        const Slot& s = p->slots[blockSlots[i]];
+        if (s.kind == TAP_PITCH && s.place == place) return true;
+    }
+    return false;
+}
+
 void TapBank::pushGainPoint(Slot& s, int bands, float g0, float g1, float g2, double at16) {
     const uint32_t w = s.wr.load(std::memory_order_relaxed);
     const uint32_t next = (w + 1u) & RING_MASK;
@@ -591,6 +615,19 @@ void TapBank::pushHitPoint(Slot& s, double at16, float level) {
         return;
     }
     s.hits[w] = { at16, level };
+    s.wr.store(next, std::memory_order_release);
+}
+
+void TapBank::pushPitchPoint(Slot& s, float heard, float given, double at16) {
+    const uint32_t w = s.wr.load(std::memory_order_relaxed);
+    const uint32_t next = (w + 1u) & RING_MASK;
+    if (next == s.rd.load(std::memory_order_acquire)) {
+        s.overflow.store(true);
+        return;
+    }
+    s.d0[w] = heard;
+    s.d1[w] = given;
+    s.at[w] = at16;
     s.wr.store(next, std::memory_order_release);
 }
 
@@ -720,6 +757,15 @@ void TapBank::capturePair(TapPlace place, const float* inL, const float* inR,
                     const auto& hit = grSink->hits[size_t(h)];
                     pushHitPoint(s, hit.at, hit.level);
                 }
+            }
+        } else if (s.kind == TAP_PITCH) {
+            // (nothing there listens for a note: no points, and so never fresh)
+            if (!grSink || grSink->pitchCount != n) continue;
+            for (int j = 0; j < n; ++j) {
+                if (++s.pitchAccN < HOP) continue;
+                s.pitchAccN = 0;
+                const auto& q = grSink->pitch[size_t(j)];
+                pushPitchPoint(s, q.heard, q.given, blockPos16 + blockInc16 * double(j + 1));
             }
         }
     }

@@ -35,13 +35,24 @@ end
 | `field` | Where the sound is between the speakers, and how wide | Doublers, wideners |
 | `dip` | One dip on its beat, over the hits it hears | Pumps |
 | `loudness` | The last two bars: as it came in, what went out, and how far it was turned down | Compressors, limiters, gates |
+| `curve` | What comes out for what goes in, with where the sound now lies on it | Drives, fuzzes, clippers |
+| `harmonics` | One low note, and what the effect adds above it | Beside a `curve` |
+| `filter` | What a filter lets through at rest and as a note starts, over the live spectrum | Synthesizers |
+| `contour` | One note over time: how the filter opens, and how loud it is | Beside a `filter` |
+| `notes` | Pitch over time: the line that came in and the line that goes out, over the notes allowed | Tuning |
 
-`dip` and `loudness` are drawn by [fx-shapes.js](../ui/kit/fx-shapes.js) for the face of an effect ([the standard](PLUGIN-STANDARD.md), 4). They find their settings by name.
+`dip`, `loudness` and the five after them are drawn by [fx-shapes.js](../ui/kit/fx-shapes.js) for the face of an effect ([the standard](PLUGIN-STANDARD.md), 4). They find their settings by name.
 
 | Picture | Needs | Takes, where the effect has them |
 | --- | --- | --- |
 | `dip` | `DEPTH`, `LENGTH`, `EVERY` | `BEND`, `HOLD`, `AHEAD`, `ON`, `PATTERN`, `LOWS` |
 | `loudness` | `THRESHOLD` | `RATIO`, `ATTACK`, `RELEASE` |
+| `curve`, `harmonics` | nothing: the effect's own program is run | |
+| `filter` | `CUTOFF` in Hz, `EMPHASIS` from 0 to 10, `CONTOUR` in octaves | |
+| `contour` | `ATTACK` and `DECAY` in seconds, `SUSTAIN` in % | `LOUD_ATTACK`, `LOUD_DECAY`, `LOUD_SUSTAIN`, `LET_GO` |
+| `notes` | `SPEED` in ms, `AMOUNT` in % | `EASE`, `ROOT`, `SCALE`, `FOLLOW` |
+
+A second picture goes `beside` the first, with handles of its own: `beside harmonics`, and then `handle TONE across`. The word at the side is the lesser of the two.
 
 While the engine measures the sound itself, the picture says Live. With a test sound it says Test, and drawn from the settings alone, Settings.
 

@@ -4,6 +4,7 @@
 #pragma once
 #include "Maths.h"
 #include "S88Fft.h"
+#include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
@@ -27,6 +28,7 @@ enum TapKind : uint8_t {
     TAP_LEVEL = 1,
     TAP_SPECTRUM = 2,
     TAP_HITS = 3,
+    TAP_PITCH = 4,
 };
 
 struct TapPlace {
@@ -58,35 +60,41 @@ struct TapReadout {
     int count = 0;
     // Gain: bands * count floats (row-major); Level: in[count], out[count], key[count] if hasKey;
     // Spectrum: in[96], out[96] (count = 96).
+    // Pitch: heard[count], given[count], as note numbers with cents after the point. 0 where there is no note.
     std::vector<float> values;
     std::vector<TapHit> hits;
 };
 
 // Scratch sink passed to dynamics effects ONLY when a place is watched (nullptr when unwatched).
-// Collects internal gain reduction (dB <= 0), aligned key peaks, and internal trigger hits.
+// Collects internal gain reduction (dB <= 0), aligned key peaks, internal trigger hits, and the pitch an effect
+// heard and the one it gave.
 struct TapGrSink {
     // Each reader can start on a different sample. Combine stages per sample
     // before taking the peak in that reader's 64-frame window.
     struct Gain { float db[3]; };
+    struct Pitch { float heard, given; };
     std::vector<Gain> gr;
     std::vector<float> key;
     std::vector<TapHit> hits;
-    int grCount = 0, keyCount = 0, nHits = 0, bands = 1;
+    std::vector<Pitch> pitch;
+    int grCount = 0, keyCount = 0, nHits = 0, pitchCount = 0, bands = 1;
     int cursor = 0;
-    bool wantKey = false, wantHits = false;
+    bool wantKey = false, wantHits = false, wantPitch = false;
     double pos16 = 0, inc16 = 0;
 
     void prepare(int n) {
         gr.resize(size_t(n));
         key.resize(size_t(n));
         hits.resize(size_t(n));
+        pitch.resize(size_t(n));
     }
 
-    void reset(double p16, double d16, bool keyed, bool triggers) {
-        grCount = keyCount = nHits = cursor = 0;
+    void reset(double p16, double d16, bool keyed, bool triggers, bool pitched = false) {
+        grCount = keyCount = nHits = pitchCount = cursor = 0;
         bands = 1;
         wantKey = keyed;
         wantHits = triggers;
+        wantPitch = pitched;
         pos16 = p16;
         inc16 = d16;
     }
@@ -120,6 +128,15 @@ struct TapGrSink {
     void pushKeySample(float v) {
         if (wantKey && size_t(keyCount) < key.size()) key[size_t(keyCount++)] = v;
     }
+    // An effect that listens for a note opens the block, then says which
+    // samples had one. The rest stay 0.
+    bool beginPitch(int n) {
+        if (!wantPitch || size_t(n) > pitch.size()) return false;
+        std::fill_n(pitch.begin(), n, Pitch { 0, 0 });
+        pitchCount = n;
+        return true;
+    }
+    void pitchAt(int i, float heard, float given) { pitch[size_t(i)] = { heard, given }; }
     void pushHit(int i, float level) {
         if (!wantHits || size_t(nHits) >= hits.size()) return;
         hits[size_t(nHits++)] = { pos16 + inc16 * i, level < 0 ? 0.f : level > 1 ? 1.f : level };
@@ -192,6 +209,11 @@ public:
     bool placeNeedsGr(TapPlace place) const;
     bool placeNeedsKey(TapPlace place) const;
     bool placeNeedsHits(TapPlace place) const;
+    bool placeNeedsPitch(TapPlace place) const;
+    // Whether anything watched there reads the sink.
+    bool placeNeedsSink(TapPlace place) const {
+        return placeNeedsGr(place) || placeNeedsKey(place) || placeNeedsHits(place) || placeNeedsPitch(place);
+    }
 
     void setClock(double pos16, double inc16) { blockPos16 = pos16; blockInc16 = inc16; }
 
@@ -245,6 +267,7 @@ private:
         int grAccN = 0;
         float grAcc[MAX_BANDS] = {};
         int grAccBands = 1;
+        int pitchAccN = 0;
 
         // SPSC ring (producer: audio thread, consumer: control thread)
         std::atomic<bool> overflow { false };
@@ -319,6 +342,7 @@ private:
     void pushGainPoint(Slot& s, int bands, float g0, float g1, float g2, double at16);
     void pushLevelPoint(Slot& s, float pkIn, float pkOut, float pkKey, bool hasKey, double at16);
     void pushHitPoint(Slot& s, double at16, float level);
+    void pushPitchPoint(Slot& s, float heard, float given, double at16);
     void pushSpectrum(SpecPipe& sp, const float* inL, const float* inR,
                       const float* outL, const float* outR, int n);
 

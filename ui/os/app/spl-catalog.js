@@ -941,6 +941,7 @@ window.S88App.splFiles = {
     "patch-tremolo",
     "patch-whisper-robot",
     "ping-pong",
+    "pitch-fix",
     "pitch-ring",
     "plucked-string",
     "pump",
@@ -2801,6 +2802,7 @@ window.S88App.splPaths = {
   "effects/trance-gate": "effects/modulation/trance-gate",
   "effects/tremolo": "effects/modulation/tremolo",
   "effects/vhs": "effects/modulation/vhs",
+  "effects/pitch-fix": "effects/pitch/pitch-fix",
   "effects/diffuser": "effects/space/diffuser",
   "effects/mid-side": "effects/space/mid-side",
   "effects/patch-fdn-4": "effects/space/patch-fdn-4",
@@ -3470,6 +3472,12 @@ window.S88App.splMetadata = {
     "insert": "VHS",
     "icon": "fx:VHS",
     "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch."
+  },
+  "effects/pitch-fix": {
+    "title": "Pitch fix",
+    "insert": "PITCH FIX",
+    "icon": "fx:AUTO-TALENT",
+    "about": "Sing one long note. Bring Speed down until the slide into each note becomes a step, then ease it back."
   },
   "effects/diffuser": {
     "title": "Diffuser",

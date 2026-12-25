@@ -115,6 +115,7 @@ function makeMockWasm() {
         else if (s.kd === 1) recs.push({ id: s.id, kind: 1, bands: 1, fresh: true, hasKey: true, count: 4, at: stepAt, values: [-6, -6, -6, -6, -12, -12, -12, -12, -9, -9, -9, -9] });
         else if (s.kd === 2) recs.push({ id: s.id, kind: 2, bands: 1, fresh: true, count: 96, at: stepAt, values: Array.from({ length: 192 }, (_, i) => i === 48 ? -3 : -80) });
         else if (s.kd === 3) recs.push({ id: s.id, kind: 3, bands: 1, fresh: true, count: 1, at: stepAt, hits: [{ at: stepAt, level: 0.75 }] });
+        else if (s.kd === 4) recs.push({ id: s.id, kind: 4, bands: 1, fresh: true, count: 2, at: stepAt, values: [57.25, 0, 57, 0] });
       }
       const pkt = buildPacket(recs);
       lastTapPtr = 2048;
@@ -232,7 +233,9 @@ async function testWorkletAndWebBackend(useSab) {
   ];
 
   // Test 8-watcher cap & 9th refusal with a sentence
-  for (let i = 0; i < 4; ++i) stops.push(M.watch({ t: i + 1 }, 'level', () => {}));
+  for (let i = 0; i < 3; ++i) stops.push(M.watch({ t: i + 1 }, 'level', () => {}));
+  let sung = null;
+  stops.push(M.watch({ t: 0, slot: 1 }, 'pitch', d => { sung ??= [d.live, [...d.heard], [...d.given]]; }));
   assert.throws(() => M.watch({ master: true }, 'gain', () => {}), /At most eight taps can be watched at once\./);
   // A second picture of a thing that is watched takes no place of its own, and the first may go before it.
   let twice = 0;
@@ -266,6 +269,7 @@ async function testWorkletAndWebBackend(useSab) {
   assert.equal(seen.spectrum[0].peak, -3);
   assert.ok(seen.hits.length >= 2);
   assert.equal(seen.hits[0].lv, 0.75);
+  assert.deepEqual(sung, [true, [57.25, 0], [57, 0]], 'the note heard and the note given');
 
   if (useSab) {
     assert.equal(tapPostsFromWorklet.length, 0, 'SAB mode must not postMessage tap buffers during playback');

@@ -688,7 +688,7 @@ interface S88AppApi {
   userInsert(song: Song, prog: number, defaults?: number[]): Insert;
   insModes(type: string | undefined): { label: string; group?: string; tip?: string }[];
   insOwner(c: CommandCtx, a: InsWhere): boolean;
-  keyLabel(it:Insert|undefined):string;
+  keyLabel(s:Song,it:Insert|undefined):string;
   keyOptions(s:Song,a:InsWhere):{label:string;icon:string;group?:string;hint?:string}[];
   activeKey(s:Song,it:Insert|undefined):boolean;
   keyCaption(s:Song,it:Insert):string;

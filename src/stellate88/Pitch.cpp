@@ -2,6 +2,7 @@
 #include "Maths.h"
 #include "FxPack.h"
 #include "S88Fft.h"
+#include "Taps.h"
 
 namespace s88::intone {
 namespace {
@@ -496,7 +497,8 @@ void Fix::aim(const InsertSlot& s, const FxCtx& c, int follow) {
     ratio = s88m::exp2(pull / 12);
 }
 
-void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n) {
+void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n, TapGrSink* sink) {
+    const bool told = sink && sink->beginPitch(n);
     const int sr = ear.rate, wanted = delay(sr, s.p[7]);
     const float step = 200.f / float(sr);
     int track = int(std::clamp(s.p[2], 0.f, 100.f) + .5f) - 1;
@@ -592,6 +594,7 @@ void Fix::process(const InsertSlot& s, const FxCtx& c, float* l, float* r, int n
         };
         float mix = distance(pull) < .005f && throat == 1 ? 0.f : std::clamp(s.mix * .01f, 0.f, 1.f);
         Pair x = sh.run(t, t, point.period, ratio, throat, mix, step, read, nearest);
+        if (told && point.period > 0) sink->pitchAt(i, point.semis, point.semis + (s.mix > 0 ? pull : 0.f));
         float g = open * hush, dry = 1 - open;
         l[i] = g == 1 ? x.l : g * x.l + dry * in.l;
         r[i] = g == 1 ? x.r : g * x.r + dry * in.r;

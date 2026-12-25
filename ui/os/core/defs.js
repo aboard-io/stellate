@@ -112,11 +112,13 @@ D.INSERT_DEFS = (M.INSERT_TYPES && typeof M.INSERT_TYPES[0] === 'object') ? M.IN
   params: (/** @type {Record<string, string[]>} */ ({ OFF: [], 'TRANCE GATE': ['RATE', 'DEPTH', 'SMOOTH', 'SWING'], CHOPPER: ['SLICE', 'CHANCE', 'REVERSE', 'PITCH DOWN'], FILTER: ['FREQ', 'RES', 'SWEEP', 'RATE'], DRIVE: ['GAIN', 'TONE', 'BITE', 'LEVEL'], CRUSHER: ['BITS', 'RATE', 'DRIVE', 'TONE'], AUTOPAN: ['RATE', 'DEPTH', 'SHAPE', 'PHASE'], COMPRESSOR: ['THRESHOLD', 'RATIO', 'ATTACK', 'RELEASE'], TRANSIENT: ['ATTACK', 'SUSTAIN', 'SPEED', 'OUTPUT'] })[name]).map(l => ({ id: l.toLowerCase(), label: l, min: 0, max: 100, def: 50 })) }));
 D.INSERTS = D.INSERT_DEFS.map(t => t.name);
 D.insertDef = name => D.INSERT_DEFS.find(t => t.name === name) || D.INSERT_DEFS[0];
-/** what an insert declares of itself: its settings, picture, presets (S88Effect.sheet). Null where it has no SPL file
+/** what an insert declares of itself: its settings, picture, presets (S88Effect.sheet). Null where it has no SPL file.
+ * One whose sound is the engine's own has a file that says the rest (MC.NATIVE_FACES)
  * @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s @returns {EffectSheet | null} */
 D.effectSheet = (x, s) => {
   if (!x || !x.type || x.type === 'OFF' || !window.S88Effect) return null;
-  const own = x.type === 'USER' ? (s.micro || [])[x.prog ?? -1] : (window.S88Micro?.PORTED || {})[x.type];
+  const own = x.type === 'USER' ? (s.micro || [])[x.prog ?? -1]
+    : (window.S88Micro?.PORTED || {})[x.type] || (window.S88Micro?.NATIVE_FACES || {})[x.type];
   return window.S88Effect.sheet(/** @type {any} */ (own));
 };
 /** an insert's settings as its card shows them: its type's, and a USER insert's knobs 5 to 16 past them where its design

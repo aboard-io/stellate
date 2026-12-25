@@ -1561,12 +1561,78 @@
   ]
  },
  {
+  "name": "drive",
+  "title": "Drive",
+  "about": "Drive pushes a sound into a limit, so that its loud parts bend. Bending adds harmonics, which are new sounds above each note. A little makes a voice warm, and a lot makes a guitar growl.",
+  "part": "studio",
+  "group": "Mixing",
+  "number": "2.19",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "warming-a-sound",
+    "text": "Warming a sound"
+   },
+   {
+    "id": "reading-the-picture",
+    "text": "Reading the picture"
+   },
+   {
+    "id": "settings",
+    "text": "Settings"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
+  "name": "pitch-fix",
+  "title": "Pitch fix",
+  "about": "Pitch fix listens to one voice and moves each note to the nearest note of a scale. It can do this so gently that nobody notices, or so hard that the voice sounds like a robot.",
+  "part": "studio",
+  "group": "Mixing",
+  "number": "2.20",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "tuning-a-voice",
+    "text": "Tuning a voice"
+   },
+   {
+    "id": "singing-through-it",
+    "text": "Singing through it"
+   },
+   {
+    "id": "reading-the-picture",
+    "text": "Reading the picture"
+   },
+   {
+    "id": "settings",
+    "text": "Settings"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
   "name": "aging",
   "title": "Ageing and loss",
   "about": "Ageing adds the faults of recording equipment to a sound: the hiss of tape, the crackle of a record, the lost high notes of a copy. An effect on a track adds one fault, and a loop can copy its recording again and again.",
   "part": "studio",
   "group": "Mixing",
-  "number": "2.19",
+  "number": "2.21",
   "cells": 13,
   "heads": [
    {
@@ -1636,7 +1702,7 @@
   "about": "A picture is a drawing made by a script and shown in time with the song. This chapter covers the pictures of the Library, shapes that move, pictures from a formula, and the picture of an effect.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.20",
+  "number": "2.22",
   "cells": 8,
   "heads": [
    {
@@ -1685,7 +1751,7 @@
   "about": "Video is the picture that goes with a song. It is made of scenes, which play one after another with the bars of the song. A script can also give the song a picture of its own, with four layers and cues.",
   "part": "studio",
   "group": "Pictures",
-  "number": "2.21",
+  "number": "2.23",
   "cells": 11,
   "heads": [
    {
@@ -1774,7 +1840,7 @@
   "about": "Exporting is saving a song, or a part of it, as files for other programs. The Export room makes a sound file of the song, a file of each sound, the notes as MIDI or MusicXML, and a video.",
   "part": "studio",
   "group": "Finishing",
-  "number": "2.22",
+  "number": "2.24",
   "cells": 1,
   "heads": [
    {
@@ -2398,6 +2464,37 @@
    {
     "id": "in-spl",
     "text": "In SPL"
+   },
+   {
+    "id": "related-topics",
+    "text": "Related topics"
+   }
+  ]
+ },
+ {
+  "name": "walnut",
+  "title": "Walnut",
+  "about": "Walnut is an instrument with three oscillators, which make the tone, and one filter, which takes the high part away. Each note opens the filter and lets it close again. Most of its character is in that movement.",
+  "part": "rack",
+  "group": "Rack",
+  "number": "4.2",
+  "cells": 0,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "making-a-sound",
+    "text": "Making a sound"
+   },
+   {
+    "id": "reading-the-pictures",
+    "text": "Reading the pictures"
+   },
+   {
+    "id": "settings",
+    "text": "Settings"
    },
    {
     "id": "related-topics",

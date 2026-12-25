@@ -60,6 +60,18 @@ window.S88Rooms.made.face = async (el, g) => {
   const strip = () => { low.hidden = wide; if (wide) return; const x = low.scrollLeft; low.replaceChildren(); low.className = 'fc-strip'; low.removeAttribute('style'); g.D.lay(low, modules(knobs(), 'fk')); low.scrollLeft = x; };
   let detail = g.U.rackDetail ?? -1, source = null;
   delete g.U.rackDetail;
+  /** what the face of a machine in a rack asks of this page (ui/kit/fx-face.js): its settings are the rack's own knobs */
+  const native = window.S88Hosts?.nativeFace, faceHost = T => ({ id: 'tracks.' + T + '.rack', at: { t: T }, whole: true, fine: true, color: g.color(T), song: S, nice: g.nice, paint: g.paint,
+    get: () => native(S(), T), remove() {}, sound: () => { Object.assign(g.U, { t: T, tab: 'sound' }); g.paint(); },
+    dest: k => { const p = native(S(), T)?.knobs[k]; return p && p.slot >= 0 ? { id: 'RACK ' + (p.slot + 1), t: T } : null; },
+    run: (cmd, { k, value }, merge, label) => { const p = native(S(), T)?.knobs[k]; if (!p) return; A.U.track = T; window.S88C.exec('track.knob', { t: T, key: p.key, value: window.S88Hosts.fromNorm(p, value / 100) }, { ...(merge && { merge }), label }); hear(); } });
+  let stand = null; // (the face that is up: { key, el })
+  const away = () => { stand?.el.end(); stand = null; };
+  function standing(T) {
+    const x = native && native(S(), T); if (!x) { away(); return null; }
+    const key = T + '.' + x.type; if (stand?.key !== key) { away(); stand = { key, el: window.S88FxFace.face(faceHost(T), { inline: true }) }; } else stand.el.show();
+    return stand.el;
+  }
   function instrument(T, a, b) {
     stop();
     low.hidden = true;
@@ -80,6 +92,8 @@ window.S88Rooms.made.face = async (el, g) => {
     });
     if (source?.t !== T) {
       bar.replaceChildren(title, open, hearIt, code);
+      const whole = standing(T);
+      if (whole) { top.append(whole); return; }
       top.append(h('div', { class: 'fc-bank', role: 'group', 'aria-label': a.name },
         CT.instrument(g, T)));
       return;
@@ -102,6 +116,7 @@ window.S88Rooms.made.face = async (el, g) => {
     const made = kind === 'rack' && window.S88Hosts.face(S(), T);
     if (detail !== T || !made) detail = -1;
     if (made && detail < 0) { instrument(T, a, b); return; }
+    away();
     bar.replaceChildren(...[h('h2', null, g.nice(a && a.name || (tr.patch && kind === 'model' ? tr.patch.name : '') || tr.name)), S().tracks.some((q, i) => faceOf(g, i) && i !== T) && h('select', { class: 'pl-pick', 'aria-label': msg('face-which-sound'), 'data-k': 'which', onchange: e => { g.U.t = +e.target.value; g.paint(); } }, S().tracks.map((q, i) => (faceOf(g, i) || i === T) && h('option', { value: i, selected: i === T }, g.nice(q.name))).filter(Boolean)), h('span', { class: 'sp' }),
       ...(kind === 'studio' ? studio(T, a) : []), (kind === 'rack' || kind === 'drums' || kind === 'studio' && window.S88Hosts.params(S(), T).length) && h('button', { type: 'button', class: 'pl-b lamp', 'data-k': 'knobs', style: { '--l': '#ffd023' }, 'aria-pressed': String(!wide), title: msg('face-every-knob-of-it-by-the'), onclick: () => { wide = !wide; g.paint(); } }, msg('face-all-its-knobs')), kind && b(msg('face-hear-it'), 'hearit', () => g.heard(T, tr.mode === 3 ? g.U.pad : g.homeNote(tr), 100, 1200)), (kind === 'rack' || kind === 'studio') && b(msg('face-keep-as-my-own'), 'keephost', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(a.name), v => { const no = window.S88Hosts.save(S(), T, v.slice(0, 24)); g.say(no || msg('face-is-kept-under-sounds-yours', { value: v })); if (!no) g.browse.again(); })), kind === 'model' && b(msg('face-shape-its-sound'), 'neuron', () => g.enter('room:neuron')), kind === 'model' && b(msg('face-keep-as-my-own'), 'keep', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(tr.patch.name || tr.name).slice(0, 14), v => { A.U.track = T; g.act('sound.keep', { value: v.slice(0, 14) }); }))].filter(Boolean));
     if (made) {
@@ -123,7 +138,7 @@ window.S88Rooms.made.face = async (el, g) => {
   }
   let size = ''; const ro = new ResizeObserver(() => { const n = el.clientWidth + 'x' + el.clientHeight; if (size && n !== size && !P.dragging && !gone) g.keep(paint); size = n; }); ro.observe(el);
   const frame = () => { if (gone) return; if (top.querySelector('.mp')) window.S88ModelPictures.tick(); requestAnimationFrame(frame); }; frame(); // (the drawings follow the song: the page draws only the drawer's)
-  return { paint, close: () => { gone = true; ro.disconnect(); stop(); }, keys: () => false };
+  return { paint, close: () => { gone = true; away(); ro.disconnect(); stop(); }, keys: () => false };
 };
 window.S88Rooms.made.face.of = faceOf;
 })();
