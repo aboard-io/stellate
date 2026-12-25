@@ -21,6 +21,7 @@
 #include <cstring>
 #include <memory>
 #include <mutex>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -113,6 +114,7 @@ struct Product {
     std::vector<Knob> knobs;
     juce::StringArray presets;
     std::vector<std::pair<const char*, size_t>> bank; // (a line of the bank each)
+    std::vector<std::vector<float>> stands;           // (and where each parameter stands in it: the end of the line)
     Product() {
         int size = 0;
         const char* d = embedded("plugin.json", size);
@@ -134,6 +136,13 @@ struct Product {
         for (const auto& n : j["presets"].items()) presets.add(juce::String::fromUTF8(n.str().c_str()));
         d = embedded("bank.txt", size);
         for (const char *p = d, *end = d + size; p < end;) { const char* q = std::find(p, end, '\n'); if (q > p) bank.push_back({ p, size_t(q - p) }); p = q + 1; }
+        for (const auto& b : bank) {
+            const std::string_view line(b.first, b.second);
+            const size_t from = line.rfind("\"p\":") + 4, to = line.rfind(']') + 1;
+            stands.emplace_back(knobs.size(), 0.f);
+            const Json p = Json::parse(std::string(line.substr(from, to - from)));
+            for (size_t k = 0; k < knobs.size(); ++k) stands.back()[k] = float(p[k].num());
+        }
     }
     bool west() const { return kind == "west"; }
     bool effect() const { return kind == "effect"; }
@@ -142,27 +151,25 @@ const Product& product() { static const Product p; return p; }
 } // namespace
 
 // =============================================================================== the processor
-class ShellProcessor : public juce::AudioProcessor, private juce::Timer, private juce::AudioProcessorParameter::Listener {
+class ShellProcessor : public juce::AudioProcessor, private juce::Timer {
 public:
     ShellProcessor() : AudioProcessor(product().effect() ? BusesProperties().withInput("Input", juce::AudioChannelSet::stereo(), true).withOutput("Output", juce::AudioChannelSet::stereo(), true)
                                                          : BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)), is(product()) {
-        const Json first = Json::parse(std::string(is.bank[0].first, is.bank[0].second));
+        done.assign(is.knobs.size(), 0.f); held.assign(is.knobs.size(), 0); moved = std::vector<Moved>(is.knobs.size());
         for (size_t i = 0; i < is.knobs.size(); ++i) {
             const Knob& k = is.knobs[i];
             auto range = juce::NormalisableRange<float>(0.f, 1.f, k.names.size() > 1 ? 1.f / float(k.names.size() - 1) : 0.f);
-            auto* p = new juce::AudioParameterFloat(juce::ParameterID { k.id, k.since }, k.name, range, float(first["p"][i].num()),
+            auto* p = new Param(*this, i, juce::ParameterID { k.id, k.since }, k.name, range, is.stands[0][i],
                 juce::AudioParameterFloatAttributes().withLabel(k.unit).withStringFromValueFunction([&k](float x, int) { return k.text(x); })
                     .withValueFromStringFunction([&k](const juce::String& s) { const int n = k.names.indexOf(s.trim(), true); return float(k.norm(n >= 0 ? k.lo + n : s.getDoubleValue())); }));
             params.push_back(p);
             addParameter(p);
-            p->addListener(this);
         }
-        done.assign(params.size(), 0.f); held.assign(params.size(), 0); moved = std::vector<Moved>(params.size());
         if (is.west()) { west = std::make_unique<s88::WestDistributor>(); west->setPower(false); } else studio = std::make_unique<s88::Studio>();
         load(0, ++clock);
         startTimerHz(60);
     }
-    ~ShellProcessor() override { stopTimer(); for (auto* p : params) p->removeListener(this); }
+    ~ShellProcessor() override { stopTimer(); }
 
     const juce::String getName() const override { return is.name; }
     bool acceptsMidi() const override { return !is.effect(); }
@@ -174,7 +181,10 @@ public:
     void setCurrentProgram(int i) override {
         if (i < 0 || i >= getNumPrograms() || asked.exchange(i) == i) return;
         const uint32_t now = ++clock;
-        if (juce::MessageManager::existsAndIsCurrentThread() || isNonRealtime()) load(i, now); else wanted.store(uint64_t(now) << 32 | uint32_t(i + 1));
+        const bool here = juce::MessageManager::existsAndIsCurrentThread() || isNonRealtime();
+        if (!here) wanted.store(uint64_t(now) << 32 | uint32_t(i + 1));
+        aim(i, now);
+        if (here) load(i, now);
     }
     const juce::String getProgramName(int i) override { return is.presets[i]; }
     void changeProgramName(int, const juce::String&) override {}
@@ -190,7 +200,7 @@ public:
         room = std::max(64, block);
         input.setSize(2, room);
         for (auto& d : dry) d.assign(DRY, 0.f);
-        dryAt = 0; wet = -1; rolling = false; late.clear();
+        dryAt = 0; wet = -1; rolling = false; late.clear(); early = 0;
         if (west) { west->prepare(rate); return; }
         studio->prepare(rate, room);
         if (is.kind == "drums") studio->engine().hardAccent.store(112); // (a hard note is an accent, as in other drum plug-ins: how much, the ACCENT knob says)
@@ -217,6 +227,10 @@ public:
         was told it would be */
     void processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override { play(buffer, midi, true); }
 
+    /** the host's ears. We keep them too, and tell them ourselves (say) */
+    void addListener(juce::AudioProcessorListener* l) override { AudioProcessor::addListener(l); const std::lock_guard<std::mutex> lock(earsMu); if (std::find(ears.begin(), ears.end(), l) == ears.end()) ears.push_back(l); }
+    void removeListener(juce::AudioProcessorListener* l) override { AudioProcessor::removeListener(l); const std::lock_guard<std::mutex> lock(earsMu); ears.erase(std::remove(ears.begin(), ears.end(), l), ears.end()); }
+
     // ---------------------------------------------------------------- the song and its knobs
     /** A preset of the bank, whole, as it was asked for at WHEN. One asked for since is not overridden, and a parameter the host has moved
         since stays where the host put it */
@@ -228,7 +242,7 @@ public:
             const Json j = Json::parse(std::string(is.bank[size_t(i)].first, is.bank[size_t(i)].second));
             take(j["song"], j["doc"]);
             for (size_t k = 0; k < params.size(); ++k) {
-                const float v = float(j["p"][k].num());
+                const float v = is.stands[size_t(i)][k];
                 if (since(k, when)) done[k] = v; else stand(k, v);
                 if (since(k, when)) own(k, moved[k].to.load()); // (moved while it was being put there, perhaps: the host's word is the later)
             }
@@ -237,7 +251,7 @@ public:
         }
         updateHostDisplay(ChangeDetails().withProgramChanged(true));
     }
-    void pick(int i) { asked.store(i); load(i, ++clock); }
+    void pick(int i) { asked.store(i); const uint32_t now = ++clock; aim(i, now); load(i, now); }
     /** What the page changed, all at once: numbers in the song (or the song whole), and the page's own copy of it. OF is the count of
         `changes` the page last saw: what it did to a song that is no longer here is not done to this one */
     bool change(int of, const Json& edits, const std::string& song, const std::string& copy) {
@@ -258,7 +272,7 @@ public:
         return true;
     }
     /** a knob turned on the page: the host is told a hand is on it, until it has been still for a moment */
-    void turn(int of, size_t k, float v) { if (k < params.size() && of == changes.load()) { touch(k); params[k]->setValueNotifyingHost(v); } }
+    void turn(int of, size_t k, float v) { if (k < params.size() && of == changes.load()) { touch(k); set(k, v); say(k, v); } }
 
     void getStateInformation(juce::MemoryBlock& dest) override {
         settle(); // (a preset asked for a moment ago is the one to save)
@@ -300,13 +314,17 @@ public:
     }
 
     // ---------------------------------------------------------------- the page's
+    /** While a host plays nothing the engine's queue may be full: a note is left out then, but one let go is not (lift) */
     void note(int key, int velocity) {
+        if (key < 0 || key > 127) return;
         const std::lock_guard<std::recursive_mutex> lock(mu); // (the engine's commands come from one thread at a time)
         if (west) { if (velocity > 0) { west->setPower(true); west->noteOn(key, float(velocity) / 127.f); } return; }
         const bool drums = is.kind == "drums"; // (a drum's key counts from 36, as a MIDI note's does)
         s88::Command c { velocity > 0 ? drums ? s88::Command::LiveNoteOn : s88::Command::NoteOn : drums ? s88::Command::LiveNoteOff : s88::Command::NoteOff };
         c.b = key; c.c = velocity > 0 ? velocity : 64;
-        studio->command(c);
+        lift();
+        if (velocity > 0) { if (ups[size_t(key)] == 0 && !studio->command(c) && holding.load() && key == is.root) again.store(true); }
+        else if (ups[size_t(key)] > 0 || !studio->command(c)) ++ups[size_t(key)];
     }
     /** the drone's own note, held with no key down */
     void hold(bool on) { if (is.kind != "drone" || holding.exchange(on) == on) return; note(is.root, on ? 100 : 0); }
@@ -335,10 +353,37 @@ private:
     /** what the host was told last, or a page's hand: a knob moved by us alone is not in it */
     struct Moved { std::atomic<uint32_t> at { 0 }; std::atomic<float> to { 0 }; Moved() = default; Moved(const Moved&) {} };
     static bool& ours() { static thread_local bool b = false; return b; }
-    void parameterValueChanged(int k, float v) override { if (!ours() && size_t(k) < moved.size()) { moved[size_t(k)].to.store(v); moved[size_t(k)].at.store(++clock); } }
-    void parameterGestureChanged(int, bool) override {}
+    struct Param : juce::AudioParameterFloat {
+        template <typename... A> Param(ShellProcessor& p, size_t i, A&&... a) : AudioParameterFloat(std::forward<A>(a)...), proc(p), k(i) {}
+        void valueChanged(float v) override { if (!ours()) { proc.moved[k].to.store(v); proc.moved[k].at.store(++proc.clock); } }
+        ShellProcessor& proc; const size_t k;
+    };
+    /** JUCE's own setValueNotifyingHost holds a lock of the parameter's for as long as the host takes to hear of it, and the audio thread
+        takes that lock for each automated value. So a value is set by itself, and the host is told with no lock held. */
+    void set(size_t k, float v) { static_cast<juce::AudioProcessorParameter*>(params[k])->setValue(v); }
+    template <typename F> void tell(F&& f) { std::vector<juce::AudioProcessorListener*> to; { const std::lock_guard<std::mutex> lock(earsMu); to = ears; } for (auto* l : to) f(*l); }
+    void say(size_t k, float v) { tell([&](auto& l) { l.audioProcessorParameterChanged(this, int(k), v); }); }
     bool since(size_t k, uint32_t when) const { const uint32_t at = moved[k].at.load(); return at != 0 && int32_t(at - when) > 0; }
-    void own(size_t k, float v) { const bool was = ours(); ours() = true; params[k]->setValueNotifyingHost(v); ours() = was; }
+    void own(size_t k, float v) { const bool was = ours(); ours() = true; set(k, v); say(k, v); ours() = was; }
+    /** The parameters at once where preset I has them, though it is loaded later: a wrapper passes on only a value that is another than the
+        parameter has, so what the host says next is measured against this preset. Any thread, and no lock */
+    void aim(int i, uint32_t when) {
+        const bool was = ours(); ours() = true;
+        for (size_t k = 0; k < params.size() && int32_t(when - loadedAt.load()) > 0; ++k) {
+            if (!since(k, when)) set(k, is.stands[size_t(i)][k]);
+            if (since(k, when)) set(k, moved[k].to.load());
+        }
+        ours() = was;
+    }
+    /** the notes let go that the queue had no room for (with mu) */
+    void lift() {
+        for (size_t k = 0; k < ups.size(); ++k) while (ups[k] > 0) {
+            s88::Command c { is.kind == "drums" ? s88::Command::LiveNoteOff : s88::Command::NoteOff };
+            c.b = int(k); c.c = 64;
+            if (!studio->command(c)) return;
+            --ups[k];
+        }
+    }
     /** a knob put where the song has it already */
     void stand(size_t k, float v) { own(k, v); done[k] = v; }
     /** the number in the song that a knob moves, or no number */
@@ -364,7 +409,7 @@ private:
             hand(k, float(m.where(v->num())));
         }
     }
-    void touch(size_t k) { if (held[k] == 0) params[k]->beginChangeGesture(); held[k] = 20; }
+    void touch(size_t k) { if (held[k] == 0) tell([&](auto& l) { l.audioProcessorParameterChangeGestureBegin(this, int(k)); }); held[k] = 20; }
     void hand(size_t k, float v) { if (std::fabs(params[k]->get() - v) < 1e-5f) { done[k] = v; return; } touch(k); stand(k, v); }
     /** the knobs a host has moved, put in the song (with the lock held) */
     void follow() {
@@ -391,11 +436,12 @@ private:
     void report(int samples) { told.store(samples); if (samples != getLatencySamples()) setLatencySamples(samples); }
     void timerCallback() override {
         settle();
-        for (size_t k = 0; k < held.size(); ++k) if (held[k] > 0 && --held[k] == 0) params[k]->endChangeGesture();
+        for (size_t k = 0; k < held.size(); ++k) if (held[k] > 0 && --held[k] == 0) tell([&](auto& l) { l.audioProcessorParameterChangeGestureEnd(this, int(k)); });
         if (!studio) return;
         const std::lock_guard<std::recursive_mutex> lock(mu);
         follow();
         studio->idle();
+        lift();
         if (again.exchange(false) && holding.load()) note(is.root, 100);
         report(studio->engine().latencySamples());
     }
@@ -420,20 +466,30 @@ private:
         return true;
     }
 
+    void forget() { clean.store(false); for (auto& d : dry) std::fill(d.begin(), d.end(), 0.f); late.clear(); early = 0; }
     /** One block, of any length: it is played in pieces no longer than the host said they would be, each with its own events. */
     void play(juce::AudioBuffer<float>& buffer, const juce::MidiBuffer& midi, bool bypassed) {
         juce::ScopedNoDenormals noDenormals;
         const int n = buffer.getNumSamples();
-        if (n == 0 || buffer.getNumChannels() < 2) return;
-        const bool drone = is.kind == "drone";
+        const bool drone = is.kind == "drone", nothing = n == 0 || buffer.getNumChannels() < 2;
         if (room == 0) { buffer.clear(); return; } // (never prepared)
+        if (nothing) { // (a host may give notes with no sound to make: they are the next block's)
+            if (clean.load()) forget();
+            for (const auto m : midi) if (s88::MidiEvent e; read(m, e)) {
+                e.offset = 0;
+                if (early < int(first.size())) { first[size_t(early++)] = e; continue; }
+                for (int i = 0; i < early; ++i) late.add(first[size_t(i)]); // (too many: what was let go is kept)
+                early = 0; late.add(e);
+            }
+            return;
+        }
         if (isNonRealtime()) {
             settle();
             const std::lock_guard<std::recursive_mutex> lock(mu);
             follow();
-            if (studio) { studio->idle(); if (again.exchange(false) && holding.load()) note(is.root, 100); }
+            if (studio) { studio->idle(); lift(); if (again.exchange(false) && holding.load()) note(is.root, 100); }
         }
-        if (clean.exchange(false)) { for (auto& d : dry) std::fill(d.begin(), d.end(), 0.f); late.clear(); }
+        if (clean.load()) forget();
         if (wet < 0) wet = bypassed ? 0.f : 1.f; // (it begins as it is; after that a bypass takes a moment, and does not click)
         bool rolls = false; double bpm = 0, sixteenth = 0;
         if (auto* head = getPlayHead()) if (const auto pos = head->getPosition()) { rolls = pos->getIsPlaying(); bpm = pos->getBpm().orFallback(0); sixteenth = pos->getPpqPosition().orFallback(0) * 4; }
@@ -452,6 +508,8 @@ private:
                     for (size_t i = 0; i < 3; ++i) if (late.pedal[i] >= 0) events[size_t(nm++)] = { 0, 0xB0, uint8_t(64 + int(i) + (i > 0)), uint8_t(late.pedal[i]) };
                     late.clear();
                 }
+                for (int i = 0; i < early; ++i) events[size_t(nm++)] = first[size_t(i)];
+                early = 0;
                 for (s88::MidiEvent ev; next != last; ++next) {
                     if (!read(*next, ev)) continue;
                     ev.offset = std::max(0, ev.offset - at);
@@ -482,13 +540,17 @@ private:
         for (size_t k = 0; k < params.size(); ++k) west->setParam(int(k), params[k]->get());
         if (stopped) west->stopNow();
         int at = 0;
-        s88::MidiEvent e;
-        for (const auto m : midi) if (read(m, e)) {
+        const auto take = [&](const s88::MidiEvent& e) {
             const bool on = e.status == 0x90 && e.d2 > 0, off = e.status == 0xB0 && (e.d1 == 120 || e.d1 == 123);
-            if (!on && !off) continue;
+            if (!on && !off) return;
             if (const int to = std::clamp(e.offset, at, n); to > at) { west->process(l + at, r + at, to - at); at = to; }
             if (on) { west->setPower(true); west->noteNow(e.d1, float(e.d2) / 127.f); } else west->stopNow();
-        }
+        };
+        if (late.all) west->stopNow();
+        late.clear();
+        for (int i = 0; i < early; ++i) take(first[size_t(i)]);
+        early = 0;
+        for (const auto m : midi) if (s88::MidiEvent e; read(m, e)) take(e);
         if (at < n) west->process(l + at, r + at, n - at);
     }
     /** what comes out, or while it is bypassed what came in, as late (an instrument: nothing) */
@@ -517,14 +579,19 @@ private:
     std::vector<int> held;    // how many ticks more a hand is taken to be on it
     std::vector<Moved> moved; // when each was last moved by the host or a hand, and to what
     std::atomic<uint32_t> clock { 0 }; // (counts what was asked for and moved, to tell which came later)
-    uint32_t loadedAt = 0;    // when the song that is in was asked for (with mu)
+    std::atomic<uint32_t> loadedAt { 0 }; // when the song that is in was asked for (written with mu)
     std::atomic<uint64_t> wanted { 0 }; // a preset asked for on another thread: when, and which + 1
+    std::mutex earsMu;
+    std::vector<juce::AudioProcessorListener*> ears; // (who hears of a parameter)
+    std::array<int, 128> ups {}; // how often the page let each key go that the engine has not heard of yet (with mu)
     std::atomic<bool> again { false }, clean { false };
     std::atomic<int> told { 0 }; // the latency the host was told
     // the audio thread's own
     static constexpr int EVENTS = 4096;
     std::array<s88::MidiEvent, EVENTS> events {};
     Late late;
+    std::array<s88::MidiEvent, 1024> first {}; // what came with no samples to play it in
+    int early = 0;
     juce::AudioBuffer<float> input;
     static constexpr uint32_t DRY = 65536; // (samples kept of what came in, for the bypass)
     std::array<std::vector<float>, 2> dry;

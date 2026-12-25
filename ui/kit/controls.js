@@ -102,7 +102,10 @@ function cube(o) {
     e.held = () => hand; }
   /** follow the engine: the point where it reads now, with where it has been */
   e.follow = () => { if (!o.live || (e.held && e.held())) return; const n = o.live(); if (!n) { if (seen) { seen = null; trail = []; paint(); } return; } const q = n.map(to), key = q.map(a => a.toFixed(3)).join(); if (key === painted && seen) return; painted = key; seen = q; trail.push(q); if (trail.length > 26) trail.shift(); paint(); };
-  const ro = new ResizeObserver(() => paint()); ro.observe(cv); cubes.add(e); show(); return e;
+  const ro = new ResizeObserver(() => paint()); ro.observe(cv);
+  if (o.live) cubes.add(e);
+  show();
+  return e;
 }
 /** called each frame by a page that has cubes: those on it follow the engine */
 const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = true; e.follow(); } else if (e.was) cubes.delete(e); } };

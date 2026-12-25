@@ -13,16 +13,17 @@
 //   node tools/guitar_measure.mjs --wav note.wav --key 52 [--t0 0]      one note, printed
 //
 // The sets (--set) and their folders are in SETS below: the recordings are outside the repository
-// (/Users/ford/dev/stellate-ref/guitars, its README.txt says which is trustworthy for what), never copied in. Per-note
-// results go to --out (default the fit cache, /Users/ford/dev/stellate-ref/fit-cache/guitar-<set>.json); the targets
+// (~/dev/stellate-ref/guitars, its README.txt says which is trustworthy for what), never copied in. Per-note
+// results go to --out (default the fit cache, ~/dev/stellate-ref/fit-cache/guitar-<set>.json); the targets
 // the model is fitted to are made from them by tools/guitar_fit.mjs. FLAC is read through ffmpeg into the cache.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
 import { dirname, join, basename } from 'node:path';
 import { readAudio, fft } from './wind_measure.mjs';
 
-const REF = '/Users/ford/dev/stellate-ref/guitars', CACHE = '/Users/ford/dev/stellate-ref/fit-cache';
+const REF = join(homedir(), 'dev/stellate-ref/guitars'), CACHE = join(homedir(), 'dev/stellate-ref/fit-cache');
 const NAMES = { c: 0, 'c#': 1, db: 1, d: 2, 'd#': 3, eb: 3, e: 4, f: 5, 'f#': 6, gb: 6, g: 7, 'g#': 8, ab: 8, a: 9, 'a#': 10, bb: 10, b: 11 };
 /** A note name (C4, Db3, c#2, Bb5) as a MIDI key, C4 = 60. */
 export function keyOf(name) {

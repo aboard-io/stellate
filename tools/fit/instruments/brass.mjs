@@ -3,6 +3,7 @@
 // BRASS rows (each a line over the instrument's keys, or a constant); how a recorded note is played is the gesture:
 // the breath (BREATH) a dynamic, the tongue, the breath's attack from the recording's own (times one fitted factor).
 import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { root } from '../fit.mjs';
 import presetLibrary from '../../../ui/library.js';
@@ -37,7 +38,7 @@ export function brass({ model, preset, match, rails = {}, maxNotes = 44 }) {
   return {
     name: NAMES[model], kind: 'brass', table: 'BRASS', modelNames: NAMES, models: [model],
     range: { [model]: RANGE[model] }, op: { [model]: op },
-    ref: '/Users/ford/dev/stellate-ref/winds-iowa',
+    ref: join(homedir(), 'dev/stellate-ref/winds-iowa'),
     tuneRange: { [model]: [RANGE[model][0], RANGE[model][1] + 7] }, // (BrassTune.h's tables run seven over the top: retuned there too)
     recordings: [{ match, model }],
     params: [

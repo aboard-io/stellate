@@ -2,8 +2,10 @@
 // and nothing is sent anywhere. All of it is read from the environment, and none of it is printed.
 //   APPLE_SIGN_IDENTITY       "Developer ID Application: ..." (or the certificate's SHA-1): the plug-ins, the apps and the disk image
 //   APPLE_INSTALLER_IDENTITY  "Developer ID Installer: ...": the packages. An installer cannot be made for others without it
-//   NOTARY_PROFILE            a keychain profile (xcrun notarytool store-credentials); or, in its place, an App Store Connect key:
-//   APPLE_API_KEY_PATH, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID
+//   NOTARY_PROFILE            a keychain profile (xcrun notarytool store-credentials). Use this: the key and its ids stay in the keychain
+//   APPLE_API_KEY_PATH, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID   an App Store Connect key, for a machine with no such profile. notarytool
+//                             takes these only as arguments, so whoever can list this machine's processes sees them while it runs (the
+//                             key's path, not the key)
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +44,9 @@ export function signer({ env = process.env, run: call = run, rehearse = false, s
   const hard = real || rehearse, stamp = real ? ['--timestamp'] : [], apple = (/** @type {string[]} */ a) => { if (rehearse) { say('  would run: xcrun ' + a.map(x => (path.isAbsolute(x) ? path.basename(x) : x)).join(' ')); return 'status: Accepted'; } return go('xcrun', a); };
   const sign = (/** @type {string} */ at, /** @type {string[]} */ more = []) => go('codesign', ['--force', '--sign', app, ...stamp, ...more, at]);
   return {
-    real, hard, installer, notary: !!notary, pkg: pkg ? ['--sign', pkg, '--timestamp'] : [], sign,
+    real, hard, installer, notary: !!notary, sign,
+    /** an installer, signed if there is a certificate for one: productbuild with ARGS, into FILE @param {string[]} args @param {string} file */
+    product(args, file) { go('productbuild', [...args, ...(pkg ? ['--sign', pkg, '--timestamp'] : []), file]); },
     word: real ? notary ? 'Developer ID, checked by Apple' : 'Developer ID' : 'ad hoc',
     /** a plug-in or an app: what is inside it first, then itself with the entitlements it needs
      * @param {string} at @param {string} [entitlements] a file */

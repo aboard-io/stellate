@@ -83,6 +83,14 @@ export async function exportStatic(opts) {
   // 2. Write file content pages (images copied to assets/; text tokenized in 2000-line pages).
   // Symbols share their parent file's content pages via line ranges in search.json to avoid duplicating text.
   const files = [...index.fileNodes.values()].filter(n => n.hasContent);
+  /** the parts of each file that have lines of their own @type {Map<string, any[]>} */
+  const partsIn = new Map();
+  for (const n of index.nodes.values()) if (n.relPath && n.endLine > n.startLine && !n.isGroup) {
+    if (!partsIn.has(n.relPath)) partsIn.set(n.relPath, []);
+    partsIn.get(n.relPath).push(n);
+  }
+  /** @type {Map<string, [number, number]>} */
+  const laidRange = new Map();
   let contentFiles = 0;
   let assetFiles = 0;
   const pics = {}; // where each picture is, by what it is of
@@ -115,7 +123,13 @@ export async function exportStatic(opts) {
     const abs = path.join(index.root, node.relPath);
     let text;
     try { text = await fsp.readFile(abs, 'utf8'); } catch { return; }
-    const allLines = text.split('\n');
+    // (laid out for reading, as the server gives it. Its parts are then other lines than in the file)
+    const easy = index.layOut(node, text), laid = easy && easy.laid;
+    if (easy) for (const s of partsIn.get(node.relPath) || []) {
+      const at = easy.regionOf(s);
+      if (at) laidRange.set(s.id, at);
+    }
+    const allLines = laid ? laid.lines : text.split('\n');
     const ext = path.extname(node.relPath).slice(1).toLowerCase();
     const pages = Math.max(1, Math.ceil(allLines.length / PAGE_LINES));
     for (let p = 0; p < pages; ++p) {
@@ -130,6 +144,8 @@ export async function exportStatic(opts) {
         total: tok.total,
         spans: tok.spans,
         classes: tok.classes,
+        ...(laid ? { nums: laid.from.slice(tok.from, tok.from + tok.lines.length) } : {}),
+        ...(laid && laid.data && !p ? { data: laid.data } : {}),
       };
       await fsp.writeFile(path.join(contentDir, `${key}.${p}.json`), JSON.stringify(payload));
       ++contentFiles;
@@ -177,7 +193,7 @@ export async function exportStatic(opts) {
     const fileTsMs = n.relPath ? (tsMap.get(n.relPath) || 0) : 0;
     ts.push(fileTsMs ? Math.floor(fileTsMs / 1000) : 0);
     if (n.endLine > n.startLine) {
-      ranges.push(itemIdx, n.startLine, n.endLine);
+      ranges.push(itemIdx, ...(laidRange.get(n.id) || [n.startLine, n.endLine]));
     }
   }
 

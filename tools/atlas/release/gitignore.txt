@@ -1,0 +1,3 @@
+node_modules/
+.atlas/
+.DS_Store

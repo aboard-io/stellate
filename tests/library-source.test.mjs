@@ -14,6 +14,7 @@ const l10n = need('../ui/lib/l10n');
 need('../ui/doc-search');
 need('../ui/library-families');
 need('../ui/sound-kinds');
+need('../ui/audition.js');
 need('../ui/browse');
 const { S88C: graph, S88LibraryFamilies: folders, S88Library: library } = globalThis;
 
@@ -464,4 +465,45 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
     await paint();
   }
   m.close();
+}
+
+// A phrase is only a carrier for the sound. Its notes must never come
+// along, even when making a new track. Effects take the same undo path.
+const original = structuredClone(H.M.song);
+const history = globalThis.S88Doc.history;
+const steps = history.length;
+const destination = preview.target(flute, original.tracks, 1);
+function undoOne() {
+  assert.equal(history.length, steps + 1);
+  graph.exec('edit.undo');
+  assert.deepEqual(H.M.song, original);
+}
+const phrase = await browse.sample(flute);
+const cut = phrase.tracks[0].patch.cut - 10;
+const altered = globalThis.S88Ops.apply(phrase,
+  globalThis.S88Ops.set(['tracks', 0, 'patch', 'cut'], cut));
+assert.notEqual(phrase.tracks[0].patch.cut, cut);
+assert.deepEqual(H.M.song, original);
+for (const add of [false, true]) {
+  assert(preview.put(flute, altered, destination, add));
+  const track = H.M.song.tracks.at(add ? -1 : destination);
+  assert.equal(track.patch.cut, cut);
+  if (add) assert.equal(track.patterns[0].notes.length, 0);
+  else assert.deepEqual(track.patterns, original.tracks[destination].patterns);
+  undoOne();
+}
+for (const kind of ['inserts', 'fx']) {
+  const e = entries.find(e => e.item?.kind === kind);
+  const sample = structuredClone(await browse.sample(e));
+  const shared = kind === 'fx';
+  const unit = shared ? sample.fx[2] : sample.tracks[0].inserts[0];
+  unit[shared ? 'ret' : 'mix'] = 37;
+  assert(preview.put(e, sample, destination, false));
+  const track = H.M.song.tracks[destination];
+  if (shared) {
+    const k = original.fx.findIndex(x => x.type === 'OFF' || x.type === unit.type);
+    assert.deepEqual(H.M.song.fx[Math.max(0, k)], unit);
+    assert(track.sends[Math.max(0, k)] > 0);
+  } else assert.deepEqual(track.inserts.at(-1), unit);
+  undoOne();
 }

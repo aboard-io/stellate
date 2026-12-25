@@ -79,32 +79,51 @@ Table: The keys of the finder
 
 ## Finding a thing on the map
 
-The map has the same things in folders, and you can use a thing where it stands. The more things a folder has, the larger it is. The number is beside its name when you are near.
+Click **Map** in the bar. **This song** stands beside the folders of the Library. Click a folder to go nearer. To go straight to a thing, click **Find**, type its name and choose it from the list. Return opens it.
 
-To change a sound of the Library and use it:
+The map keeps the parts of a sound with **Sounds** and the effect circuits with **Effects**. Racks and lessons are in **Studios and rooms**. To look up a command, use the finder in the song.
 
-1. Click **Map** in the bar.
-2. Click **Sounds**.
-3. Click folders until you see the sound.
-4. Click the sound.
-   It plays. Its layers, its filter and the rest of its controls stand in it. A modelled instrument is drawn over them.
-5. Turn a knob.
-   You hear the sound with the change. The sound in the Library stays as it was.
-6. Click **Put it on**, which has the name of the chosen track after it.
-   The track has the changed sound. **Add it to the song** makes a new track for it.
+To try a sound on a track:
+
+1. Choose the track in the song.
+2. Click **Map**.
+3. Click **Sounds**.
+4. Follow the folders to the sound.
+5. Click the sound.
+   It plays. A modelled instrument is drawn above its controls. Each layer has its own settings and shape. The filters and colour follow.
+6. Turn a knob.
+   You hear the change. The sound in the Library and the song both stay as they were.
+7. Click **Put it on** followed by the name of the track.
+   The track gets the sound as you set it. One **Undo** puts the old sound back.
+
+To keep both sounds, click **Add it to the song** instead. It makes a new track if there is room. A drum kit goes on a drum track. Each pad has its own level, tuning and brightness. If the chosen track does not fit, the button names the first one that does. If none fits, only the new track can take the sound.
+
+A drone has controls for all four voices together and a set for each voice. You can also change a wave, a recording or a layer. If you change one of these parts, **Put it on** gives the track the whole sound you heard.
+
+Try an effect in the same way. An effect for one track goes at the end of its effects. A shared effect has a level of its own. **Put it on** sends the track to it. Other tracks that use that effect hear the change too.
+
+The buttons stay at the top as you scroll down. **Stop** ends the phrase. **Hear it** plays it again. To leave without keeping the changes, click **Close**, press Escape or zoom out. The sound stops.
+
+In **Columns**, choose a sound to see its controls below the lists. Press Tab to reach the preview and Return to go to its buttons. Use Tab to reach a knob and the arrow keys to turn it. Escape goes back to the lists. Choosing another thing stops the sound and discards the changes.
 
 Table: What a click does on the map
 
 | Thing | Effect of a click |
 | --- | --- |
-| A folder | Goes into it. |
-| A sound | Goes to it, and plays it. |
-| A genre, a song | Makes it the open song. |
-| A studio, a rack, a lesson, a script | Opens it. |
-| A picture | Puts it in the [video](video.md) of the song. |
-| A command | Runs it, or shows a place to write what it needs. |
+| A folder | Moves nearer, or back out if it fills the window. |
+| **This song** or a part of it | Returns to the song. |
+| A sound or a kit | Plays it and shows its controls. |
+| An instrument you kept from a studio | Puts it on the track. |
+| A part of a sound or a pattern | Plays an example. |
+| An effect | Plays an example. Single effects and shared effects have controls. |
+| A song or a score | Keeps a copy of the open song, then opens this one. |
+| A genre | Keeps a copy of the open song, then writes a song in this genre. |
+| A studio, a rack, a lesson or a script | Opens it. |
+| A film or a photo | Selects it. **Put in a clip slot** adds it to the [video](video.md). |
+| A moving picture | Draws it and adds it to the scene. |
+| A chapter or a heading | Opens the manual there. |
 
-> **Note:** A sound can be larger than the window. Drag the map to reach the buttons at its right end, or press **−**.
+To see a thing without playing it or putting it in the song, zoom in on it or choose it in **Columns**. Click a button when you want to use it.
 
 ## Hearing a song before you open it
 
@@ -113,9 +132,9 @@ To hear a song and keep the one that is open:
 1. Open the finder, and click **Songs**.
 2. Click a group, such as **Demo songs**.
 3. Press the down arrow until you reach a song.
-4. Click **Hear**.
-   The song plays, and the button becomes **Stop**. The open song does not change.
-5. Click **Stop**.
+   The song plays. The open song does not change.
+4. Click **Stop**.
+   Click **Hear** to play it again.
 
 ## Putting an effect on a track
 
@@ -126,7 +145,7 @@ To put an effect from the Library on a track:
    The list shows the families, such as Echo and Space.
 3. Click an effect.
 4. Click **Use on**, which has the name of the track after it.
-   The effect is the last one of the track. The tab **Effects** shows it.
+   An effect for this track comes last in its row of effects. A shared effect receives sound from the track.
 
 A track has a fixed number of places for effects. When all of them are taken, remove one first. [Effects](effects-rack.md) describes them.
 
@@ -137,9 +156,8 @@ To make a song in a genre:
 1. Open the finder, and click **Genres**.
 2. Click a family.
 3. Press the down arrow until you reach a genre.
-   Its players are named at the foot.
-4. Click **Hear** to hear an example.
-5. Click **Write a song**.
+   You hear an example.
+4. Click **Write a song**.
    A new song in that genre replaces the open one.
 
 [Genres](genres.md) describes the Compose room and how to change a genre.

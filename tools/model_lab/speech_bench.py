@@ -23,7 +23,7 @@ S88VS = os.path.join(ROOT, "build", "s88voicesung")
 
 
 def _setup_whisper_path():
-    cache = "/Users/ford/.cache/uv/archive-v0"
+    cache = os.path.expanduser("~/.cache/uv/archive-v0")
     if os.path.isdir(cache):
         dirs = [
             d for d in sorted(glob.glob(os.path.join(cache, "*")))
@@ -35,7 +35,7 @@ def _setup_whisper_path():
 def load_whisper(model_name="small"):
     _setup_whisper_path()
     from faster_whisper import WhisperModel
-    hub = f"/Users/ford/.cache/huggingface/hub/models--Systran--faster-whisper-{model_name}/snapshots"
+    hub = os.path.expanduser(f"~/.cache/huggingface/hub/models--Systran--faster-whisper-{model_name}/snapshots")
     snaps = sorted(os.listdir(hub))
     return WhisperModel(os.path.join(hub, snaps[-1]), device="cpu", compute_type="int8", local_files_only=True)
 

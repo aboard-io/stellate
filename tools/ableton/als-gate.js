@@ -1461,7 +1461,7 @@ export async function runGates(file, { genre = null, song = null, score: scorePa
   else if (newAbs.length) ok = fail("gate 3", "authored an absolute path: " + newAbs[0]);
   else pass("gate 3", "no new sample references (" + after + ", the donor's own) · no authored absolute paths");
   // The donor's own hazard, printed EVERY run rather than filed in a README:
-  // the M4L device on 1-MIDI names /Users/ford/... and one Simple Delay preset
+  // the M4L device on 1-MIDI names ~/... and one Simple Delay preset
   // names /Users/nsh/... . Both travel with every export and both are a missing
   // device on any machine but the one that saved them.
   const abs = [...new Set(paths.filter((p) => /^\/Users\//.test(p)))];
