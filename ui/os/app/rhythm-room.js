@@ -152,6 +152,10 @@ A.roomKinds.rhythm = /** @type {any} */ ({
     st.was = k; U.room.track = st.t; st.first = keys();
   },
   begin() { st.run = []; st.taps = []; st.raw = []; st.kept = false; },
+  keep() {
+    const was = JSON.parse(JSON.stringify({ id: st.id, t: st.t, away: st.away, first: st.first, turn: st.turn }));
+    return () => { Object.assign(st, was); U.room.track = st.t; };
+  },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.cycle) return st.id === c.cycle; if (c.turned != null) return st.turn === c.turned; if (c.kept) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ c) { if (c.cycle || c.turned != null || c.kept) return null; return scoreOf(c); },
@@ -163,10 +167,9 @@ A.roomKinds.rhythm = /** @type {any} */ ({
       return true; }
     if (x.do === 'puts') { for (const k of x.at || []) { put(rowOf(x.row), k - 1, true); await wait(320); } return true; }
     if (x.do === 'answer') {
-      const c = step()?.check, before = heardRows();
+      const c = step()?.check;
       if (c) done(c);
       await wait(Math.min(8000, Math.max(3000, total() * msStep() * unit())));
-      if (mine() && (c?.all || [c]).some((/** @type {any} */ q) => Array.isArray(q?.heard))) hear(before, false);
       return true;
     }
     if (x.do === 'lates') { for (let v = lateOf(rowOf(x.row)); v < x.value; v += 5) { late(rowOf(x.row), v); await wait(150); } late(rowOf(x.row), x.value); await wait(2500); return true; }

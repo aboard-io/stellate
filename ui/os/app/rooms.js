@@ -125,12 +125,33 @@ const withExamples = (k, part) => {
 };
 // ---- the band's own song, playing while a step only listens (the first: hear the genre before you write it): its
 // parts written in for as long as the step lasts, yours put back as the lesson moves on
-let bandOn = -1; // (the history's length before the band's parts went in; -1: yours is the song)
+/** Keep the song, undo/redo history, and selected track as they stand, and return a function that puts them back. */
+function keepSong() {
+  Doc.sync();
+  const song = JSON.stringify(M.song);
+  const history = Doc.history.slice(), future = Doc.future.slice();
+  const top = history[history.length - 1], merge = top ? top.merge : null;
+  const track = U.track;
+  Doc.seal();
+  return () => {
+    if (JSON.stringify(M.song) !== song) {
+      const saved = JSON.parse(song);
+      if (!Doc.dispatch([window.S88Ops.set([], saved)], { label: 'RESTORE', history: false, source: 'engine' })) {
+        Doc.load(saved, { keepHistory: true });
+      }
+    }
+    Doc.history.splice(0, Doc.history.length, ...history);
+    Doc.future.splice(0, Doc.future.length, ...future);
+    if (top) top.merge = merge;
+    U.track = Math.max(0, Math.min(track, M.song.tracks.length - 1));
+  };
+}
+let bandBack = /** @type {(() => void) | null} */ (null); // (non-null while the band's parts are in place)
 const hearsBand = (/** @type {any} */ st) => !!spec && spec.surface === 'band' && !spec.listen && !!st && !st.section && !!st.check && st.check.listened != null && (st.show || []).some((/** @type {any} */ x) => x.do === 'example');
-const bandIn = () => { if (bandOn >= 0 || !form.length) return; bandOn = Doc.history.length; U.room.busy++;
+const bandIn = () => { if (bandBack || !form.length) return; bandBack = keepSong(); U.room.busy++;
   try { C.exec('transport.stop'); A.setSong(JSON.stringify(withExamples()), null, { label: 'THE EXAMPLE' }); } finally { U.room.busy--; } };
-const bandOut = () => { if (bandOn < 0) return; U.room.busy++;
-  try { C.exec('transport.stop'); while (Doc.history.length > bandOn && Doc.canUndo()) A.undo(); } finally { bandOn = -1; U.room.busy--; } };
+const bandOut = () => { if (!bandBack) return; const put = bandBack; bandBack = null; U.room.busy++;
+  try { C.exec('transport.stop'); put(); } finally { U.room.busy--; } };
 /** bring a part of a section up on NOTES: its track, its pattern, its section @param {string} k @param {number} part */
 const focusPart = (k, part) => {
   const m = mineOf(k, part); if (!m.f || m.p < 0) return;
@@ -595,7 +616,7 @@ function flowTick() {
   U.room.done[k] = true;
   U.room.praise = String(st.recap || '');
   Host.say('GOOD: ' + String(st.goal).toUpperCase());
-  if (spec.surface === 'counterpoint' || heardIt) { U.room.won = 1; if (bandOn < 0) save(); return; } // (to hear round and round, as long as you like: nothing moves until NEXT)
+  if (spec.surface === 'counterpoint' || heardIt) { U.room.won = 1; if (!bandBack) save(); return; } // (to hear round and round, as long as you like: nothing moves until NEXT)
   if (k >= spec.lesson.length - 1) { U.room.finished = 1; save(); return; }
   goStep(k + 1); // (not awaited: a rack room's step is set at once)
 }
@@ -838,15 +859,20 @@ C.defs('studios', [
     run: async () => {
       const s = A.roomStep(); if (!s || !spec) return null;
       if (spec.surface === 'counterpoint') { if (A.fuxDemo) A.fuxDemo(); return null; } // (FUX: the example once round, the loop going on)
+      const kind = A.roomKinds[spec.surface];
+      const restoreSong = keepSong(), restoreKind = kind && kind.keep ? kind.keep() : null;
       U.room.phase = 'show'; U.room.busy++;
       try {
-        const h0 = Doc.history.length;
         for (const x of s.show || []) { await act(x); await wait(450); }
         await wait(500);
-        while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); // (put back what the demonstration changed)
         U.room.focus = [];
-        if (s.section && s.part != null) { if (!flowing()) C.exec('transport.stop'); focusPart(s.section, s.part); } // (and your part back on NOTES)
-      } finally { U.room.busy--; }
+        if (s.section && s.part != null && !flowing()) C.exec('transport.stop');
+      } finally {
+        restoreSong();
+        if (restoreKind) restoreKind();
+        if (s.section && s.part != null) focusPart(s.section, s.part);
+        U.room.busy--;
+      }
       beginDo(); return null; } },
   { id: 'room.ear.play', args: {}, label: 'PLAY IT', icon: 'play', tip: 'Hear the question (again)', when: () => !!(A.roomStep() && A.roomStep().choices) && !ear.busy, whyNot: () => 'Nothing to hear here', gen: () => ({}),
     run: async () => { if (U.room.phase === 'goal') C.exec('room.try'); await earAsk(); } },
@@ -879,12 +905,12 @@ C.defs('studios', [
       picked = String(a.name); try { localStorage.setItem(GENRE, picked); } catch (e) { /* private mode */ }
       const id = U.room.id, prev = U.room.prev; spec = null; U.room.id = ''; await open(id, true); U.room.prev = prev; return null; } },
   { id: 'room.example', args: {}, label: 'HEAR THE BAND', icon: 'play', tip: () => 'Hear the band\'s own ' + U.room.genre + ' song for a few bars, then yours comes back',
-    when: () => !!spec && spec.surface === 'band' && !U.room.busy && form.length > 0 && bandOn < 0, whyNot: () => bandOn >= 0 ? 'The band is playing now' : 'No genre studio open', gen: () => ({}),
+    when: () => !!spec && spec.surface === 'band' && !U.room.busy && form.length > 0 && !bandBack, whyNot: () => bandBack ? 'The band is playing now' : 'No genre studio open', gen: () => ({}),
     run: async () => {
       if (U.room.phase === 'do' && !U.room.ran.includes('room.example')) U.room.ran.push('room.example');
-      const h0 = Doc.history.length, s = A.roomStep(), f = s && s.section ? formOf(s.section) : null; U.room.busy++;
+      const restoreSong = keepSong(), s = A.roomStep(), f = s && s.section ? formOf(s.section) : null; U.room.busy++;
       try { await act({ do: 'example', ms: 8000 }); if (f) C.exec('section.launch', { k: Math.max(0, f.k) }); }
-      finally { C.exec('transport.stop'); while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); if (s && s.section && s.part != null) focusPart(s.section, s.part); U.room.busy--; }
+      finally { C.exec('transport.stop'); restoreSong(); if (s && s.section && s.part != null) focusPart(s.section, s.part); U.room.busy--; }
       return null; } },
   { id: 'room.another', args: {}, label: 'ANOTHER', icon: 'dice', tip: () => 'Another ' + U.room.genre + ' song from the same rules, yours stays',
     when: () => !!spec && spec.surface === 'band' && !U.room.busy, whyNot: () => 'No genre studio open', gen: () => ({}),

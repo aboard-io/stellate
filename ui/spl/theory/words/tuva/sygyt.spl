@@ -7,7 +7,7 @@ let example = {
   said: "sih-git",
   kind: "overtone singing",
   place: "Tuva, in southern Siberia, and Mongolia",
-  region: "East Asia",
+  region: "Central and North Asia",
   who: "Singers in Tuva, where the whole art is called khoomei",
   bpm: 80,
   parts: [

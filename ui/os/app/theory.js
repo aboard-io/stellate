@@ -45,38 +45,142 @@ A.worldRhythmOps = (s, r, keepTempo, made) => {
 A.worldScaleOps = (s, x, tuningOnly) => [...(tuningOnly ? [] : [O.set(['scale'], W.nearest(x, M.SCALES))]), O.set(['tuning'], W.tuning(x)),
   remember({ rhythm: '', scale: '', ...s.theory,
     ...(tuningOnly ? { tuning: x.id } : { scale: x.id, tuning: '' }) }, x)];
-/** an example's parts, each on a track of its own, with its sound @param {Song} s @param {WorldThing} x */
+// ---- softened singers and sung syllables for examples with words
+const SINGERS = /** @type {Record<string, { cons: number, vib: number, cut: number }>} */ ({
+  'Alto, sung': { cons: 50, vib: 16, cut: 80 },
+  'Cantor, sung': { cons: 50, vib: 14, cut: 82 },
+  'Soprano, sung': { cons: 45, vib: 30, cut: 76 },
+  'Low chant, sung': { cons: 45, vib: 12, cut: 78 },
+});
+const VEL = { strong: 74, weak: 60 };
+/** a sung preset, softened @param {string} name @param {Record<string, any>} [more] */
+const soft = (name, more) => {
+  const p = L.presetNamed('patches', name), s = SINGERS[name];
+  if (!p || !L.patchFrom) return null;
+  const q = L.patchFrom(p);
+  if (!s) return q;
+  const op = q.ops.find((/** @type {any} */ o) => o && o.type === 'VOICE');
+  if (!op) return q;
+  Object.assign(op, { style: 0, choir: 1, harmony: 0, cons: s.cons, breath: 50 }, more || {});
+  delete q.lyric;
+  Object.assign(q, { filter: 1, cut: s.cut, res: 0, speech: Object.assign({}, q.speech, { vib: s.vib, glide: 50 }) });
+  return q;
+};
+A.worldSingers = SINGERS;
+A.worldSoft = soft;
+
+/** map a part's sung words and phonetic overrides onto its notes @param {any} raw @param {any[]} notes */
+function wordNotes(raw, notes) {
+  const words = String(raw.words || '').split(/\s+/).filter(w => w && w !== '|');
+  const say = new Map(), strong = new Set();
+  notes.forEach((n, i) => {
+    const w = words[i] == null ? '' : words[i];
+    if (w === '-') return;
+    const isStrong = w[0] === '\'', word = isStrong ? w.slice(1) : w, bare = word.replace(/-$/, '');
+    say.set(n.s, { w: word, ph: raw.say && raw.say[bare] || '' });
+    if (isStrong) strong.add(n.s);
+  });
+  return notes.map((n, i) => {
+    const c = say.get(n.s);
+    return M.note(Object.assign({}, n, {
+      v: strong.has(n.s) ? VEL.strong : VEL.weak,
+      w: c ? c.w : words[i] ? '-' : '',
+    }, c && c.ph ? { ph: c.ph } : {}));
+  });
+}
+
+/** an example's parts, each on a track of its own, keeping notes, bends, scale, tuning and words @param {Song} s @param {WorldThing} x */
 A.worldExampleOps = (s, x) => {
-  const q = W.score(x), alone = s.tracks.every(empty), /** @type {Op[]} */ ops = [], go = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); }; let d = s, first = -1;
-  for (const part of q.parts) {
-    let t = d.tracks.findIndex((tr, i) => tr.mode < 2 && i > first && empty(tr)); if (t < 0) { if (d.tracks.length >= A.maxTracks()) return null; t = d.tracks.length; go(E.addTrack(d, { name: part.name, mode: 0 })); }
+  const q = W.score(x), y = /** @type {any} */ (x), rawParts = Array.isArray(y.parts) ? y.parts : [];
+  const alone = s.tracks.every(empty), /** @type {Op[]} */ ops = [];
+  const go = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); };
+  let d = s, first = -1;
+  const baseScale = y.scale ? (W.inSong(s, y.scale) || W.get(y.scale)) : null;
+  const ownScale = y.scale || y.steps ? Object.assign({}, baseScale || x, y.steps ? { steps: y.steps } : {}) : null;
+  const sameShelf = !!baseScale && baseScale === W.get(baseScale.id) &&
+    (!y.steps || JSON.stringify(y.steps) === JSON.stringify(baseScale.steps));
+  const scaleRec = sameShelf ? baseScale : ownScale;
+  const bendTune = ownScale && ownScale.steps ? W.tuning(ownScale) : null;
+  const key = y.bends || y.keyed ? ((s.key || 0) > 6 ? s.key - 12 : s.key || 0) : 0;
+  const off = (/** @type {number} */ n) => {
+    const k = ((n % 12) + 12) % 12;
+    return alone || !bendTune || !k ? 0 : (bendTune.scale[k - 1] - k * 100) / 100;
+  };
+  for (let pi = 0; pi < q.parts.length; ++pi) {
+    const part = q.parts[pi], raw = rawParts[pi] || {}, hasWords = !!raw.words;
+    let t = d.tracks.findIndex((tr, i) => tr.mode < 2 && i > first && empty(tr));
+    if (t < 0) {
+      if (d.tracks.length >= A.maxTracks()) return null;
+      t = d.tracks.length;
+      go(E.addTrack(d, { name: part.name, mode: 0 }));
+    }
     first = t;
+    const trOps = [O.set(['tracks', t, 'name'], part.name), O.set(['tracks', t, 'mode'], hasWords ? 1 : 0), O.set(['tracks', t, 'div'], 1)];
+    const lvl = raw.set && raw.set.level != null ? raw.set.level : raw.level;
+    if (lvl != null) trOps.push(O.set(['tracks', t, 'level'], lvl));
+    if (hasWords) trOps.push(O.set(['tracks', t, 'lang'], raw.lang || 'EN'), O.set(['tracks', t, 'sends'], [0, 0, 16]));
+    go(trOps);
     const p = L.presetNamed('patches', part.sound);
-    go([O.set(['tracks', t, 'name'], part.name), O.set(['tracks', t, 'div'], 1)]);
-    if (p && L.patchFrom) {
-      const patch = L.patchFrom(p);
+    const patch = hasWords ? soft(part.sound) : p && L.patchFrom ? L.patchFrom(p) : null;
+    if (patch) {
       // Keep the intervals between the operators, and leave the preset alone.
-      if (part.tune) for (const op of patch.ops) {
-        if (op.type !== 'OFF') op.fine = (op.fine || 0) + part.tune;
-      }
+      const fine = (part.tune || 0) + (raw.set && raw.set.fine || 0);
+      if (fine) for (const op of patch.ops) if (op.type !== 'OFF') op.fine = (op.fine || 0) + fine;
       go([O.set(['tracks', t, 'patch'], patch)]);
     }
-    go(E.replacePattern(d, t, d.tracks[t].cur || 0, /** @type {any} */ ({ len: q.len, notes: part.notes })));
+    let notes = hasWords ? wordNotes(raw, part.notes) : part.notes;
+    const bends = y.bends && y.bends[part.name];
+    if (bends || key) {
+      notes = notes.map((n, i) => {
+        const [late, b] = (bends && bends[i]) || [0, null], v = off(n.n);
+        const out = /** @type {any} */ ({ ...n, n: Math.max(0, Math.min(127, n.n + key)) });
+        if (late) out.o = late;
+        const bend = b ? b.map((/** @type {number} */ z, /** @type {number} */ k) => k % 2 ? Math.round((z + v) * 100) / 100 : z) : v ? [0, v] : null;
+        if (bend) out.x = { ...(out.x || {}), b: bend };
+        return out;
+      });
+    }
+    go(E.replacePattern(d, t, d.tracks[t].cur || 0, /** @type {any} */ ({ len: q.len, notes })));
   }
-  if (alone) go([O.set(['bpm'], x.bpm), ...d.sections.map((_, k) => O.set(['sections', k, 'bars'], q.len / 16))]);
+  if (alone) {
+    go([O.set(['bpm'], x.bpm), ...d.sections.map((_, k) => O.set(['sections', k, 'bars'], Math.max(1, Math.ceil(q.len / 16))))]);
+    if (scaleRec && scaleRec.steps) go(A.worldScaleOps(d, scaleRec, W.sort(scaleRec) === 'tuning'));
+    else if (typeof y.tuning === 'string') {
+      const tn = W.inSong(d, y.tuning) || W.get(y.tuning);
+      if (tn) go(A.worldScaleOps(d, tn, true));
+    } else if (y.tuning && typeof y.tuning === 'object') go([O.set(['tuning'], y.tuning)]);
+  }
   return { ops, t: first };
 };
 /** a scale's own way up and down, and its phrases, on a track of its own @param {Song} s @param {WorldThing} x */
 const phraseOps = (s, x) => {
-  let t = s.tracks.findIndex(tr => tr.mode < 2 && (tr.name === W.trackName(x) || empty(tr))), d = s; const /** @type {Op[]} */ ops = [], go = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); };
+  let t = s.tracks.findIndex(tr => tr.mode < 2 && tr.name === W.trackName(x));
+  if (t < 0) t = s.tracks.findIndex(tr => tr.mode < 2 && empty(tr));
+  let d = s; const /** @type {Op[]} */ ops = [], go = (/** @type {Op[]} */ l) => { ops.push(...l); d = O.applyAll(d, l); };
   if (t < 0) { if (s.tracks.length >= A.maxTracks()) return []; t = s.tracks.length; go(E.addTrack(s, { name: W.trackName(x), mode: 0 })); }
-  const notes = W.phrase(x, 60 + (W.fits(x) ? s.key || 0 : 0)), last = notes[notes.length - 1], len = Math.min(256, Math.ceil((last.s + last.l) / 16) * 16);
-  go([O.set(['tracks', t, 'name'], W.trackName(x)), O.set(['tracks', t, 'div'], 1)]); go(E.replacePattern(d, t, d.tracks[t].cur || 0, /** @type {any} */ ({ len, notes: notes.filter(n => n.s < len) })));
+  const notes = W.phrase(x, 60 + (W.fits(x) ? s.key || 0 : 0));
+  const end = Math.max(16, ...notes.map(n => n.s + n.l)), len = Math.min(256, Math.ceil(end / 16) * 16);
+  go([O.set(['tracks', t, 'name'], W.trackName(x)), O.set(['tracks', t, 'mode'], 0), O.set(['tracks', t, 'div'], 1)]);
+  go(E.replacePattern(d, t, d.tracks[t].cur || 0, /** @type {any} */ ({ len, notes: notes.filter(n => n.s < len) })));
   if (d.tracks.every((tr, i) => i === t || empty(tr))) go(d.sections.map((_, k) => O.set(['sections', k, 'bars'], len / 16)));
   return ops;
 };
 // what a scale or a tuning is heard on: the nearest instrument we have to one that plays it
-const SOUND = /** @type {[RegExp, string][]} */ ([[/india/, 'Sitar, model'], [/arab|iran|turkey/, 'Oud, model'], [/japan/, 'Koto, model'], [/china/, 'Flute, model'], [/java/, 'Gamelan, FM'], [/ethiopia/, 'Harp, model'], [/zimbabwe/, 'Kalimba, model'], [/thailand/, 'Marimba, model'], [/bohlen/, 'Clarinet, model'], [/^tuning/, 'Pipe organ, model']]);
+const SOUND = /** @type {[RegExp, string][]} */ ([
+  [/india/, 'Sitar, model'],
+  [/arab|iran|turkey/, 'Oud, model'],
+  [/japan|korea/, 'Koto, model'],
+  [/china/, 'Flute, model'],
+  [/java|bali/, 'Gamelan, FM'],
+  [/ethiopia/, 'Harp, model'],
+  [/west-africa\/gyil/, 'Marimba, model'],
+  [/west-africa/, 'Harp, model'],
+  [/zimbabwe/, 'Kalimba, model'],
+  [/uganda/, 'Xylophone, model'],
+  [/thailand|mozambique/, 'Marimba, model'],
+  [/bohlen/, 'Clarinet, model'],
+  [/^tuning/, 'Pipe organ, model'],
+]);
 A.worldSound = x => (SOUND.find(q => q[0].test(x.id)) || [null, 'Grand piano, model'])[1];
 /** a song of its own that plays a thing, to hear it with the open song left alone @param {WorldThing} x */
 A.worldSong = async x => {
@@ -108,7 +212,8 @@ function got(a) {
   if (!a.thing) return W.inSong(M.song, a.id);
   const r = a.thing;
   const kind = r.pulses ? 'rhythm' : r.bpm ? 'melody' : r.kind === 'tuning' ? 'tuning' : 'scale';
-  const id = a.id || kind + '/mine/' + String(r.name || 'mine').toLowerCase();
+  const slug = String(r.name || 'mine').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'mine';
+  const id = a.id || kind + '/mine/' + slug;
   return { ...r, id };
 }
 C.defs('global', [
@@ -122,7 +227,7 @@ C.defs('global', [
       else if (kind === 'example') { const r = A.worldExampleOps(s, x); if (!r) { Host.say(A.maxTracks() + ' tracks is the most'); return []; } ops = r.ops; }
       else { ops = A.worldScaleOps(s, x, kind === 'tuning'); if (a.play) ops = ops.concat(phraseOps(O.applyAll(s, ops), x)); }
       if (kind === 'example' && a.thing) {
-        const th = { rhythm: '', scale: '', tuning: '', ...s.theory, example: x.id };
+        const th = { rhythm: '', scale: '', tuning: '', ...O.applyAll(s, ops).theory, example: x.id };
         ops.push(remember(th, x));
       }
       Host.say(kind === 'example' ? x.name + ' is in the song' : 'The song is in ' + x.name); if (a.play) setTimeout(() => { if (!A.playing || !A.playing()) C.exec('transport.play'); }, 0);

@@ -90,6 +90,7 @@ const numIndex = (/** @type {string} */ n) => NUMS.indexOf(n);
 A.roomKinds.chords = {
   async open(room) { A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'SONGWRITER'), 1)), null, { label: 'CHORDS' }); U.room.track = 2; },
   step() { Object.assign(ch, { slots: [-1, -1, -1, -1], k: U.room.step }); },
+  keep() { const mine = ch.slots.slice(), k0 = ch.k; return () => { ch.busy = false; ch.slots = mine; ch.k = k0; }; },
   loop() { if (!ch.busy) playChords(Infinity); }, // (round and round: the places as they are)
   close() { ch.busy = false; },
   met(c) {
@@ -153,6 +154,7 @@ const ruleMet = (/** @type {any} */ r, /** @type {string[]} */ o) => {
 };
 A.roomKinds.form = {
   async open(room) { base = await A.bandMake(String(room.sound || 'GIRL GROUP'), 1); order = []; A.setSong(JSON.stringify(base), null, { label: 'THE FORM' }); },
+  keep() { const mine = order.slice(); return () => { order = mine; }; },
   met(c) { return c.form ? /** @type {any[]} */ (c.form).every(r => ruleMet(r, order)) : undefined; },
   score(c) { return !c.form ? undefined : c.form.length > 1 ? A.roomCount(/** @type {any[]} */ (c.form).filter(r => ruleMet(r, order)).length, c.form.length, 'RULES KEPT') : null; }, // (one rule: STILL TO DO says it)
   loop() { if (order.length && !A.playing()) playForm(); }, // (your song, in your order, round)

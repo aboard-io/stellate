@@ -88,22 +88,26 @@ A.roomKinds.chance = /** @type {any} */ ({
     if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]);
     // (what you did is there to be heard until you press Next: the next step often starts the machine from somewhere else)
     for (const x of room.lesson) if (x.check && !x.keep && x.check.listened == null) x.check = { ...x.check, waits: true };
-    Object.assign(st, { kind: '', v: null, laid: '', was: -1, kept: false, before: null, wait: [], seeds: [], title: room.title }); A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title });
+    Object.assign(st, { kind: '', v: null, laid: '', was: -1, kept: false, wait: [], seeds: [], title: room.title }); A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title });
   },
   step() {
-    const k = U.room.step, l = A.room().lesson; U.room.busy++; st.before = null;
+    const k = U.room.step, l = A.room().lesson; U.room.busy++;
     try { if (k !== st.was + 1 && k !== st.was || k === 0) { let from = k; while (from > 0 && !(l[from].set && l[from].set.start)) --from; for (let i = from; i < k; ++i) { begin(l[i].set); (l[i].show || []).forEach(doing); } }
       if (k !== st.was || k === 0) begin(l[k].set);
       // (the last step left with nothing of yours in it, the one before it skipped: then there is what it would have shown)
       if (l[k].keep && k === st.was + 1 && !U.room.done[k - 1]) (l[k - 1].show || []).forEach(doing); if (l[k].keep && st.v.parts) { st.v.one = 0; lay(); } } finally { U.room.busy--; }
     st.was = k;
   },
-  begin() { if (st.before) { st.v = st.before.v; st.seeds = st.before.seeds; st.before = null; st.wait = []; lay(); } st.did = {}; st.seen = {}; st.kept = false; if (st.v) { if (st.v.was !== undefined) st.v.was = null; for (const k of Object.keys(machine().knobs(st.v))) seen(k); } },
+  begin() { st.did = {}; st.seen = {}; st.kept = false; if (st.v) { if (st.v.was !== undefined) st.v.was = null; for (const k of Object.keys(machine().knobs(st.v))) seen(k); } },
+  keep() {
+    const was = copy({ kind: st.kind, v: st.v, laid: st.laid, len: st.len, tracks: st.tracks, seeds: st.seeds });
+    return () => { Object.assign(st, was); st.wait = []; if (st.tracks.length) U.room.track = st.tracks[0]; };
+  },
   loop() { go(); },
   met(/** @type {any} */ x) { const c = x.chance; if (!c) return undefined; if (st.wait.length) bar(); if (c.is) return facts()[c.is.fact] === c.is.value; if (c.kept) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ x) { const c = x.chance; if (!c) return undefined; const s = c.is || c.kept ? null : scoreOf(c); return s && s.need < 2 ? null : s; },
   async act(/** @type {any} */ x) {
-    if (!mine() || (x.do !== 'set' && x.do !== 'rule')) return false; if (!st.before) st.before = copy({ v: st.v, seeds: st.seeds }); go(); await wait(350); doing(x); await wait(x.ms || 500); return true;
+    if (!mine() || (x.do !== 'set' && x.do !== 'rule')) return false; go(); await wait(350); doing(x); await wait(x.ms || 500); return true;
   },
 });
 })();

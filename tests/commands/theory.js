@@ -169,5 +169,99 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       await C.exec('theory.guide', { id: 'rhythm/caribbean/son-clave-3-2' }); assert.strictEqual(H.M.song.theory.guide, 'rhythm/caribbean/son-clave-3-2'); assert(!H.M.song.meter || !H.M.song.meter.cycleName, 'the metre is left alone');
       await C.exec('theory.use', { id: 'rhythm/north-india/tintal' }); assert.strictEqual(H.M.song.theory.guide, 'rhythm/caribbean/son-clave-3-2', 'kept beside a rhythm'); await C.exec('theory.guide', {}); assert.strictEqual(H.M.song.theory.guide, '');
     } finally { window.S88App.setSong(start); } };
+  T['theory: tuning phrases keep note lengths, filled tracks use mode 0, and a learner tuning saves and can be used again'] = async () => {
+    const start = JSON.stringify(M.song), Room = A.pitchRoom, wasPatience = Room.patience;
+    Room.patience = 0;
+    try {
+      await A.worldReady();
+      // Shelf tuning with play=true sets mode 0 even when filling Track 1 (BASS, mode 1)
+      blank();
+      assert.strictEqual(M.song.tracks[1].mode, 1, 'BASS starts mono');
+      await C.exec('theory.use', { id: 'tuning/europe/just-seven', play: true });
+      const jt = M.song.tracks.find((/** @type {any} */ t) => t.name === 'JUST MAJOR');
+      assert(jt && jt.mode === 0, 'tuning track gets mode 0');
+      // Example with chords also sets mode 0 on filled tracks
+      blank();
+      await C.exec('theory.use', { id: 'harmony/united-states/twelve-bar-blues' });
+      const bt = M.song.tracks.filter((/** @type {any} */ t) => t.patterns[0].notes.length > 0);
+      assert(bt.length > 0 && bt.every((/** @type {any} */ t) => t.mode === 0), 'example tracks get mode 0');
+      // Learner tuning with mixed note lengths keeps exact rhythm, saves, reloads, and can be used again by id
+      const custom = {
+        id: 'tuning/mine/rhythm-check',
+        thing: {
+          name: 'Rhythm check', kind: 'tuning', place: 'Your own', region: 'New', who: 'You',
+          steps: [0, 204, 386, 498, 702, 884, 1088], period: 1200, names: ['C', 'D', 'E', 'F', 'G', 'A', 'B'],
+          phrases: [[{ d: 1, l: 2 }, { d: 3, l: 6 }, { d: [1, 3, 5], l: 8 }]],
+          use: '', sure: 'own', source: ['Your own']
+        },
+        play: true
+      };
+      blank();
+      await C.exec('theory.use', custom);
+      const tr = M.song.tracks.find((/** @type {any} */ t) => t.name === 'RHYTHM CHECK');
+      assert(tr && tr.mode === 0, 'learner tuning track gets mode 0');
+      assert.deepStrictEqual(tr.patterns[0].notes.map((/** @type {any} */ n) => [n.s, n.l]), [[0, 2], [2, 6], [8, 8], [8, 8], [8, 8]], 'each note keeps its length');
+      // Save, reload, clear notes, and reuse by id alone
+      const saved = JSON.stringify(M.song);
+      blank(); A.setSong(saved);
+      assert.strictEqual(W.inSong(M.song, custom.id)?.name, 'Rhythm check');
+      M.song.tracks.forEach((/** @type {any} */ t) => { t.patterns[0].notes = []; });
+      await C.exec('theory.use', { id: custom.id, play: true });
+      const tr2 = M.song.tracks.find((/** @type {any} */ t) => t.name === 'RHYTHM CHECK');
+      assert(tr2 && tr2.mode === 0 && tr2.patterns[0].notes.length === 5, 'saved learner tuning can be used again');
+      // Pitch lesson with closed fifths (duplicate 0 in raw stack) produces a valid tuning that saves and reuses
+      await C.exec('room.open', { name: 'pitch-comma' });
+      await C.exec('room.step', { k: 6 });
+      const made = Room.made();
+      await C.exec('room.step', { k: 0 });
+      C.exec('room.leave');
+      assert(W.valid(Object.assign({ id: made.id }, made.thing)), 'pitch-comma step 7 made() is valid');
+      blank();
+      await C.exec('theory.use', made);
+      assert.strictEqual(W.now(M.song).tuning?.id, made.id, 'pitch-comma tuning saved in song');
+      const saved2 = JSON.stringify(M.song);
+      blank(); A.setSong(saved2);
+      await C.exec('theory.use', { id: made.id, play: true });
+      assert.strictEqual(W.now(M.song).tuning?.id, made.id, 'pitch-comma tuning reused after reload');
+    } finally {
+      Room.patience = wasPatience;
+      if (window.S88State.U.room.id) C.exec('room.leave');
+      A.setSong(start);
+      if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms');
+    }
+  };
+  T['theory: worldSound chooses existing presets for Bali, Korea, West Africa, Uganda and Mozambique, and Central and North Asia holds Tuva'] = async () => {
+    await Promise.all([A.worldReady(), window.S88L.presetsReady('patches')]);
+    const want = [
+      ['scale/bali/gender-wayang', 'Gamelan, FM'],
+      ['scale/korea/pyeongjo', 'Koto, model'],
+      ['scale/west-africa/gyil', 'Marimba, model'],
+      ['scale/west-africa/kora-sauta', 'Harp, model'],
+      ['tuning/uganda/amadinda', 'Xylophone, model'],
+      ['tuning/mozambique/timbila', 'Marimba, model'],
+    ];
+    for (const [id, sound] of want) {
+      const x = W.get(id);
+      assert(x, id + ' on shelf');
+      assert.strictEqual(A.worldSound(x), sound, id + ' sound');
+      assert(window.S88L.presetNamed('patches', sound), sound + ' exists in presets');
+    }
+    assert.strictEqual(W.get('words/tuva/sygyt')?.region, 'Central and North Asia');
+    // worldExampleOps keeps notes, bends, scale, tuning and words in one function (no wrappers)
+    const ex = {
+      id: 'melody/mine/combined', name: 'Combined', kind: 'melody', bpm: 96, keyed: 1,
+      scale: 'scale/arab/rast', bends: { VOICE: [[12, [0, 0.5, 4, 0]]] },
+      parts: [{ name: 'VOICE', sound: 'Alto, sung', text: 'c4@4 d4@4', words: "'sun- shine", lang: 'EN' }],
+      marks: []
+    };
+    blank();
+    await C.exec('theory.use', { id: ex.id, thing: ex });
+    const tr = M.song.tracks.find((/** @type {any} */ t) => t.name === 'VOICE');
+    assert(tr, 'combined example track');
+    assert.strictEqual(tr.patterns[0].notes[0].w, 'sun-');
+    assert.strictEqual(tr.patterns[0].notes[0].o, 12);
+    assert.deepStrictEqual(tr.patterns[0].notes[0].x?.b, [0, 0.5, 4, 0]);
+    assert.strictEqual(W.now(M.song).scale?.id, 'scale/arab/rast', 'scale and tuning kept alongside words and bends');
+  };
   return T;
 };

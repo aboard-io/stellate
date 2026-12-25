@@ -19,7 +19,7 @@ const fresh = () => ({ id: '', line: /** @type {LineNote[]} */ ([]), other: /** 
 /** everything of the lesson that you change */
 let st = fresh();
 /** and what is only of the moment */
-const now = { track: 0, was: -1, kept: false, sung: /** @type {number[]} */ ([]), flash: /** @type {Record<string, number>} */ ({}), first: '', shown: /** @type {any} */ (null), len: 0 };
+const now = { track: 0, was: -1, kept: false, sung: /** @type {number[]} */ ([]), flash: /** @type {Record<string, number>} */ ({}), first: '', len: 0 };
 /** the scale, with the notes you have moved */
 const thing = () => { const r = W.get(st.id); if (!r) return null; const l = Object.entries(st.exact); return l.length ? Object.assign({}, r, { steps: (r.steps || []).map((c, i) => st.exact[i + 1] == null ? c : st.exact[i + 1]) }) : r; };
 const msStep = () => 15000 / (M.song.bpm || 120);
@@ -141,17 +141,6 @@ A.lineRoom = {
     return { id: 'melody/mine/' + title.toLowerCase().replace(/[^a-z]+/g, '-'), thing: N.example({ name: title, kind: 'melody', place: 'Your lesson', region: 'New', who: 'You', use: 'The line you made in the lesson ' + title + '.', sure: 'own', source: ['Your own'] }, l, len, M.song.bpm, x) }; },
 };
 
-// ---- a line in the open song. theory.use takes an example of the shelf; one with bends and a scale of its own keeps them here:
-// alone in a song it brings its scale, and beside other music the song's tuning stays and each note is bent to its place
-const plain = A.worldExampleOps;
-A.worldExampleOps = (s, x) => {
-  const r = plain(s, x), y = /** @type {any} */ (x); if (!r || !y.bends) return r; let d = O.applyAll(s, r.ops); const alone = s.tracks.every(t => t.patterns.every(p => !p.notes.length)), scale = W.get(y.scale) || x, own = Object.assign({}, scale, { steps: y.steps || scale.steps }), tune = W.tuning(own), key = (s.key || 0) > 6 ? s.key - 12 : s.key || 0, used = new Set();
-  const go = (/** @type {Op[]} */ l) => { r.ops.push(...l); d = O.applyAll(d, l); }, off = (/** @type {number} */ n) => { const k = ((n % 12) + 12) % 12; return alone || !tune || !k ? 0 : (tune.scale[k - 1] - k * 100) / 100; };
-  for (const [name, list] of Object.entries(y.bends)) { let t = -1; d.tracks.forEach((q, i) => { if (q.name === name && !used.has(i) && r.ops.some((/** @type {any} */ o) => o.path && o.path[0] === 'tracks' && o.path[1] === i)) t = i; }); if (t < 0) t = d.tracks.findIndex((q, i) => q.name === name && !used.has(i)); if (t < 0) continue; used.add(t);
-    const c = d.tracks[t].cur || 0, notes = d.tracks[t].patterns[c].notes; go([O.set(['tracks', t, 'patterns', c, 'notes'], notes.map((n, i) => { const [late, b] = /** @type {any[]} */ (list)[i] || [0, null], v = off(n.n), q = { ...n, n: Math.max(0, Math.min(127, n.n + key)) }; if (late) q.o = late; const bend = b ? b.map((/** @type {number} */ z, /** @type {number} */ k) => k % 2 ? Math.round((z + v) * 100) / 100 : z) : v ? [0, v] : null; if (bend) q.x = { ...(q.x || {}), b: bend }; return q; }))]); }
-  if (alone) go(A.worldScaleOps(d, own)); return r;
-};
-
 const live = () => mine() && U.room.phase !== 'show', shut = () => 'Open a melody lesson first', first = () => (st.line.findIndex(n => !n.rest) + 1) || 1;
 C.defs('studios', [
   { id: 'line.play', args: { d: 'int' }, label: 'PLAY A NOTE', noIcon: 'its name', tip: 'Play a note of the scale, counted from 1', when: (c, a) => live() && Math.abs(a.d) < 40, whyNot: shut, gen: () => ({ d: 1 }), run: (c, a) => { hear(a.d); now.sung.push(a.d); if (now.sung.length > 64) now.sung.shift(); } },
@@ -173,20 +162,25 @@ A.roomKinds.line = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
     if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
-    A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title }); st = fresh(); Object.assign(now, { was: -1, kept: false, len: 0, shown: null, sung: [] }); build(); set((room.lesson.find((/** @type {any} */ s) => s.set && s.set.scale) || { set: {} }).set); lay('THE LINE', false); U.room.track = now.track;
+    A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title }); st = fresh(); Object.assign(now, { was: -1, kept: false, len: 0, sung: [] }); build(); set((room.lesson.find((/** @type {any} */ s) => s.set && s.set.scale) || { set: {} }).set); lay('THE LINE', false); U.room.track = now.track;
   },
   step() {
-    const k = U.room.step, l = A.room().lesson; U.room.busy++; now.shown = null;
+    const k = U.room.step, l = A.room().lesson; U.room.busy++;
     try { if (k !== now.was + 1 && k !== now.was || k === 0) { let from = k; while (from > 0 && !(l[from].set && l[from].set.scale)) --from; st = Object.assign(fresh(), { id: st.id, hear: PARTS.slice() }); for (let i = from; i < k; ++i) { set(l[i].set); quietly(l[i]); } }
       if (k !== now.was || k === 0) set(l[k].set); st.picked = ''; if ((l[k].pieces || []).length && !(l[k].set || {}).keepLaid) { st.laid = ((l[k].set || {}).laid || []).slice(); if (st.laid.length || !(l[k].set || {}).line) st.line = st.laid.flatMap(name => { const p = piece(name); return words(p.text, p.scale).map(n => Object.assign(n, { of: name })); }); } lay('THE LINE', false); } finally { U.room.busy--; }
     now.was = k; U.room.track = now.track; now.first = mark();
   },
-  begin() { now.sung = []; now.kept = false; if (now.shown) { st = now.shown; now.shown = null; lay('THE LINE', false); } },
+  begin() { now.sung = []; now.kept = false; },
+  keep() {
+    const was = copy(st), len0 = now.len;
+    was.line.forEach((/** @type {any} */ n) => { if (n.in) n.in = W.get(n.in.id); });
+    return () => { st = was; now.len = len0; };
+  },
   loop() { go(); },
   met(/** @type {any} */ c) { return c.line ? metOf(c.line) : undefined; },
   score(/** @type {any} */ c) { if (!c.line) return undefined; const q = c.line; return q.low || q.scale || q.graced || q.picked || q.kept ? null : scoreOf(q); },
   async act(/** @type {any} */ x) {
-    if (!mine() || x.do !== 'line') return false; const s = step(), c = s && s.check; if (!s) return true; if (!now.shown) { now.shown = copy(st); now.shown.line.forEach((/** @type {any} */ n) => { if (n.in) n.in = W.get(n.in.id); }); } go();
+    if (!mine() || x.do !== 'line') return false; const s = step(), c = s && s.check; if (!s) return true; go();
     const sung = ((c && c.all) || [c]).map((/** @type {any} */ y) => y && y.line && y.line.sung).find(Boolean); if (sung) { for (const d of sung) { hear(d, 380); await wait(460); } return true; }
     const l = answer(c, s), each = Math.max(180, Math.min(620, 4200 / Math.max(1, l.length))); for (const f of l) { f(); await wait(each); } await wait(Math.min(7000, Math.max(2500, now.len * msStep()))); return true;
   },

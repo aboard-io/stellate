@@ -266,27 +266,31 @@ A.roomKinds.sound = /** @type {any} */ ({
     if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
     const s = copy(A.INIT.song()); empty = copy(s.tracks.find((/** @type {any} */ t) => t.mode === 0)); Object.assign(empty, { name: 'EMPTY', patterns: [pattern(16, [])], cur: 0, inserts: [] });
     s.tracks = Array.from({ length: SLOTS }, () => copy(empty)); s.scenes.forEach((/** @type {any} */ q) => { q.pats = s.tracks.map(() => 0); if (q.padMute) q.padMute = q.padMute.slice(0, SLOTS); }); A.setSong(JSON.stringify(s), null, { label: room.title }); empty = copy(M.song.tracks[0]);
-    Object.assign(st, { scene: '', v: {}, was: -1, kept: false, keep: null }); set(room.lesson[0].set); U.room.track = 0;
+    Object.assign(st, { scene: '', v: {}, was: -1, kept: false }); set(room.lesson[0].set); U.room.track = 0;
   },
   step() {
-    const k = U.room.step, l = A.room().lesson; U.room.busy++; st.keep = null;
+    const k = U.room.step, l = A.room().lesson; U.room.busy++;
     try { if (!l[k].set || !l[k].set.scene) { if (k !== st.was + 1 && k !== st.was) { let from = k; while (from > 0 && !(l[from].set && l[from].set.scene)) --from; for (let i = from; i < k; ++i) { set(l[i].set); if (l[i].to) put(l[i].to); } } }
       if (!(l[k].keep && k === st.was + 1 && changes() && l[k].set && l[k].set.scene === st.scene)) set(l[k].set); // (what you made goes on into the step that keeps it)
     } finally { U.room.busy--; }
     st.was = k; st.from = copy(st.v); U.room.track = 0;
   },
-  begin() { if (st.keep) { st.v = st.keep; st.keep = null; lay(); } Object.assign(st, { from: copy(st.v), kept: false, tried: new Set(), flips: 0, raw: [], good: 0, near: null }); const w = ((step() || {}).check || {}).swept; st.lo = st.hi = w ? st.v[w.k] : 0; },
+  begin() { Object.assign(st, { from: copy(st.v), kept: false, tried: new Set(), flips: 0, raw: [], good: 0, near: null }); const w = ((step() || {}).check || {}).swept; st.lo = st.hi = w ? st.v[w.k] : 0; },
+  keep() {
+    const was = copy({ scene: st.scene, v: st.v });
+    return () => { Object.assign(st, was); };
+  },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.carried) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ c) { return c.carried ? null : scoreOf(c); },
   async act(/** @type {any} */ x) {
-    if (!mine() || !['answer', 'picks', 'taps', 'flips'].includes(x.do)) return false; go(); const s = step(); if (!st.keep) st.keep = copy(st.v);
+    if (!mine() || !['answer', 'picks', 'taps', 'flips'].includes(x.do)) return false; go(); const s = step();
     if (x.do === 'picks') { for (const q of s.pick || []) { U.room.said = q.label; set({ v: q.v }); await wait(x.ms || 3200); if (!mine()) return true; } return true; }
     if (x.do === 'flips') { const i = s.check.flips.part - 1; for (let k = 0; k < 4; ++k) { const p = st.v.p.slice(); p[i] = p[i] ? 0 : 1; put({ p }); await wait(900); } return true; }
     if (x.do === 'taps') { const T = every(s.check.pulsed.on) * 1000, n = Math.max(4, Math.min(10, Math.round(5000 / T))); for (let k = 0; k < n && mine(); ++k) { st.flash = Date.now(); await wait(T); } return true; }
     const to = s.to || {}, from = copy(st.v), nums = Object.keys(to).filter(k => K[k] && typeof to[k] === 'number'); // (the settings go there slowly, the rest at once, one by one)
     if (to.p) for (let i = 7; i >= 0; --i) if (to.p[i] !== st.v.p[i]) { const p = st.v.p.slice(); p[i] = to.p[i]; put({ p }); await wait(450); }
-    if (nums.length) for (let q = 1; q <= 40 && mine(); ++q) { put(Object.fromEntries(nums.map(k => { const r = range(k), f = q / 40, u = r.log ? from[k] * (to[k] / from[k]) ** f : from[k] + (to[k] - from[k]) * f; return [k, u]; }))); await wait(70); }
+    if (nums.length) for (let q = 1; q <= 40 && mine(); ++q) { put(Object.fromEntries(nums.map(k => { const r = range(k), f = q / 40, u = r.log ? from[k] * (to[k] / from[k]) ** f : from[k] + (to[k] - from[k]) * f; return [k, r.by ? Math.round(u / r.by) * r.by : u]; }))); await wait(70); }
     put(copy(to)); await wait(x.ms || 2800); return true;
   },
 });

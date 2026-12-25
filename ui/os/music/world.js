@@ -140,11 +140,32 @@ W.say = (x, semis) => { const d = W.degreeOf(x, semis), n = (x.steps || []).leng
 // how it goes: up, down again, then its phrases, as notes in steps of a quarter beat
 W.phrase = (x, root0 = 60) => {
   const n = (x.steps || []).length, full = Array.from({ length: n }, (_, i) => i + 1), out = /** @type {{ s: number, n: number, l: number, v: number }[]} */ ([]); let s = 0;
-  const say = (/** @type {number[]} */ l, /** @type {number} */ each, /** @type {number} */ last) => { l.forEach((d, i) => { const end = i === l.length - 1, len = end ? last : each; out.push({ s, n: Math.max(0, Math.min(127, root0 + W.degree(x, d))), l: len, v: end ? 100 : 88 }); s += len; }); };
-  if (W.sort(x) === 'tuning') { for (const p of x.phrases || [[1]]) { say(p, 2, 4); const at = s; for (const d of p) out.push({ s: at, n: Math.max(0, Math.min(127, root0 + W.degree(x, d))), l: 10, v: 84 }); s = at + 12; } return out; } // (one by one, then together)
-  if (n > 12) { say(x.phrases && x.phrases[0] || [1], 4, 8); return out; }
+  const put = (/** @type {number} */ d, /** @type {number} */ at, /** @type {number} */ l, /** @type {number} */ v) =>
+    out.push({ s: at, n: Math.max(0, Math.min(127, root0 + W.degree(x, d))), l, v });
+  const say = (/** @type {number[]} */ l, /** @type {number} */ each, /** @type {number} */ last) => {
+    l.forEach((d, i) => { const end = i === l.length - 1, len = end ? last : each; put(d, s, len, end ? 100 : 88); s += len; });
+  };
+  const timed = (/** @type {any[]} */ p) => p.length > 0 && typeof p[0] === 'object' && p[0] !== null;
+  const sayTimed = (/** @type {any[]} */ p) => {
+    for (const q of p) {
+      const ds = Array.isArray(q.d) ? q.d : [q.d];
+      for (const d of ds) put(d, s, q.l, ds.length > 1 ? 84 : 92);
+      s += q.l;
+    }
+  };
+  if (W.sort(x) === 'tuning') {
+    for (const p of x.phrases || [[1]]) {
+      if (timed(p)) { sayTimed(p); continue; }
+      say(/** @type {number[]} */ (p), 2, 4);
+      const at = s;
+      for (const d of /** @type {number[]} */ (p)) put(d, at, 10, 84);
+      s = at + 12;
+    }
+    return out;
+  }
+  if (n > 12) { const p = x.phrases && x.phrases[0] || [1]; if (timed(p)) sayTimed(p); else say(/** @type {number[]} */ (p), 4, 8); return out; }
   say((x.up || full).concat(n + 1), 2, 4); say((x.down || full).slice().reverse().reduce((/** @type {number[]} */ l, d) => l.concat(d), [n + 1]), 2, 4);
-  for (const p of x.phrases || []) say(p, 2, 6);
+  for (const p of x.phrases || []) { if (timed(p)) sayTimed(p); else say(/** @type {number[]} */ (p), 2, 6); }
   return out;
 };
 
@@ -226,9 +247,12 @@ W.valid = x => {
     if (k in x && (!Array.isArray(x[k]) || !x[k].every(d => integer(d, 1, n)))) return false;
   }
   for (const k of ['king', 'second']) if (k in x && !integer(x[k], 1, n)) return false;
+  const okDeg = (/** @type {any} */ d) => integer(d, 1 - n, 2 * n + 1);
+  const okStep = (/** @type {any} */ q) => okDeg(q) || (dict(q) && integer(q.l, 1, 64) &&
+    (Array.isArray(q.d) ? q.d.length > 0 && q.d.length <= 12 && q.d.every(okDeg) : okDeg(q.d)));
   return (!('parts' in x) || words(x.parts)) && (!('phrases' in x) ||
-    Array.isArray(x.phrases) && x.phrases.length > 0 && x.phrases.every((/** @type {number[]} */ p) => Array.isArray(p) && p.length &&
-      p.every(d => integer(d, 1 - n, 2 * n + 1))));
+    Array.isArray(x.phrases) && x.phrases.length > 0 &&
+    x.phrases.every((/** @type {any} */ p) => Array.isArray(p) && p.length > 0 && p.every(okStep)));
 };
 
 // what of the shelf a song still keeps to: another scale, tuning or metre chosen since, and it is let go

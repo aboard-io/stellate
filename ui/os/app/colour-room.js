@@ -178,7 +178,7 @@ function scoreOf(c) {
   return undefined;
 }
 /** everything you have made, to be put back when a step has been shown */
-const KEEP = ['order', 'off', 'quiet', 'sound', 'oct', 'level', 'fine', 'own', 'letters', 'secret', 'n', 'last', 'taps', 'guessed', 'wrong'];
+const KEEP = ['order', 'off', 'quiet', 'sound', 'oct', 'level', 'fine', 'own', 'letters', 'secret', 'n', 'last', 'taps', 'guessed', 'wrong', 'view'];
 A.roomKinds.colour = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
@@ -192,24 +192,27 @@ A.roomKinds.colour = /** @type {any} */ ({
       if (k !== st.was || k === 0) set(l[k].set); if (asks(l[k]) && asks(l[k]).letters) blank(); } finally { U.room.busy--; }
     st.was = k; U.room.track = Math.max(0, st.t[0]); st.first = keys();
   },
-  begin() { st.n = 0; st.last = -1; st.taps = []; st.raw = []; st.kept = false; st.guessed = 0; st.wrong = ''; st.secret = ''; if (asked()) ask(); },
+  begin() { st.n = 0; st.last = -1; st.taps = []; st.raw = []; st.kept = false; st.guessed = 0; st.wrong = ''; if (asked() && !st.secret) ask(); },
+  keep() {
+    const was = clone(Object.fromEntries(KEEP.map(k => [k, /** @type {any} */ (st)[k]])));
+    return () => { Object.assign(st, was); };
+  },
   loop() { go(); },
   met(/** @type {any} */ q) { const c = q.piece; if (!c) return undefined; if (c.kept) return st.kept; if (c.sound) { const p = st.view && st.view.parts[partOf(c.sound.part)]; return !!p && c.sound.any.includes(p.sound); } const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ q) { const c = q.piece; if (!c) return undefined; if (c.kept || c.sound) return null; return scoreOf(c); },
   async act(/** @type {any} */ x) {
-    if (!mine() || !['taps', 'answer'].includes(x.do)) return false; const c = asks(step()) || {}, was = clone(Object.fromEntries(KEEP.map(k => [k, /** @type {any} */ (st)[k]]))); go();
-    const back = () => { Object.assign(st, was); if (mine()) { send('AS IT WAS', true); if (c && c.order) again(); } };
+    if (!mine() || !['taps', 'answer'].includes(x.do)) return false; const c = asks(step()) || {}; go();
     if (x.do === 'taps') { // (the hand taps by itself, as the music comes to each place)
       const w = want(), end = Date.now() + 9000, g = w && targets(w.on); let last = /** @type {number | null} */ (null); while (g && Date.now() < end && mine()) { const at = place(); if (at != null) { if (last != null && at !== last) for (const q of g.at) if (last <= at ? q > last && q <= at : q > last || q <= at) { st.flash = Date.now(); knock(); } last = at; } await wait(8); } return true; }
-    try { const slow = async (/** @type {() => void} */ f, ms = 420) => { if (!mine()) return; f(); await wait(ms); };
-      if (c.letters) for (let i = 1; i < c.letters.length; ++i) await slow(() => { st.letters = c.letters.slice(0, i + 1).concat(Array(c.letters.length - i - 1).fill('')); }, 700);
-      else if (c.order) { await slow(() => { st.order = []; st.off = {}; send(); }, 200); for (let i = 1; i <= c.order.length; ++i) await slow(() => { st.order = c.order.slice(0, i).map(blockNamed); blank(); send(); }, 350); again(); }
-      else if (c.layers) for (const [name, l] of Object.entries(c.layers)) { for (let k = 0; k < st.order.length; ++k) if (hasNotes(name, k) && layerOn(name, k) !== /** @type {number[]} */ (l).includes(k + 1)) await slow(() => layer(name, k, !layerOn(name, k)), 260); }
-      else if (c.beats) for (let v = st.fine[c.beats.part] || 0, to = centsFor((c.beats.lo + c.beats.hi) / 2); v !== to;) { v += Math.sign(to - v) * Math.min(4, Math.abs(to - v)); await slow(() => { st.fine[c.beats.part] = v; send('SHOWN'); write(patchOps(st.view.parts[partOf(c.beats.part)]), 'SHOWN'); }, 500); }
-      else if (c.handed) for (let i = 0; i < line().length; ++i) await slow(() => give(i, i % c.handed.using), 260);
-      else if (c.guessed != null) { for (const q of step().guess.among) await slow(() => { st.secret = q; U.room.said = q.split(',')[0]; write(patchOps(st.view.parts[partOf(asked())]), 'SHOWN'); }, 2600); return true; }
-      else done(c);
-      await wait(Math.min(7000, Math.max(3000, (st.view.total || 16) * msStep()))); } finally { back(); }
+    const slow = async (/** @type {() => void} */ f, ms = 420) => { if (!mine()) return; f(); await wait(ms); };
+    if (c.letters) for (let i = 1; i < c.letters.length; ++i) await slow(() => { st.letters = c.letters.slice(0, i + 1).concat(Array(c.letters.length - i - 1).fill('')); }, 700);
+    else if (c.order) { await slow(() => { st.order = []; st.off = {}; send(); }, 200); for (let i = 1; i <= c.order.length; ++i) await slow(() => { st.order = c.order.slice(0, i).map(blockNamed); blank(); send(); }, 350); again(); }
+    else if (c.layers) for (const [name, l] of Object.entries(c.layers)) { for (let k = 0; k < st.order.length; ++k) if (hasNotes(name, k) && layerOn(name, k) !== /** @type {number[]} */ (l).includes(k + 1)) await slow(() => layer(name, k, !layerOn(name, k)), 260); }
+    else if (c.beats) for (let v = st.fine[c.beats.part] || 0, to = centsFor((c.beats.lo + c.beats.hi) / 2); v !== to;) { v += Math.sign(to - v) * Math.min(4, Math.abs(to - v)); await slow(() => { st.fine[c.beats.part] = v; send('SHOWN'); write(patchOps(st.view.parts[partOf(c.beats.part)]), 'SHOWN'); }, 500); }
+    else if (c.handed) for (let i = 0; i < line().length; ++i) await slow(() => give(i, i % c.handed.using), 260);
+    else if (c.guessed != null) { for (const q of step().guess.among) await slow(() => { st.secret = q; U.room.said = q.split(',')[0]; write(patchOps(st.view.parts[partOf(asked())]), 'SHOWN'); }, 2600); return true; }
+    else done(c);
+    await wait(Math.min(7000, Math.max(3000, (st.view.total || 16) * msStep())));
     return true;
   },
 });

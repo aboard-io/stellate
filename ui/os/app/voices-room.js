@@ -183,20 +183,24 @@ A.roomKinds.voices = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
     if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
-    Object.assign(st, { was: -1, taken: false, lag: 0, snap: null }); const f = room.lesson.find((/** @type {any} */ s) => s.set && s.set.use); use(f.set.use);
+    Object.assign(st, { was: -1, taken: false, lag: 0 }); const f = room.lesson.find((/** @type {any} */ s) => s.set && s.set.use); use(f.set.use);
   },
   step() {
-    const k = U.room.step, l = A.room().lesson; U.room.busy++; sing(false, null); st.snap = null;
+    const k = U.room.step, l = A.room().lesson; U.room.busy++; sing(false, null);
     try { if (k !== st.was + 1 && k !== st.was || k === 0) { let from = k; while (from > 0 && !(l[from].set && l[from].set.use)) --from; for (let i = from; i < k; ++i) { set(l[i].set); done(l[i].check); } }
       if (k !== st.was || k === 0) set(l[k].set); yours(); } finally { U.room.busy--; }
     st.was = k; U.room.track = st.at[0]; st.first = keys();
   },
-  begin() { sing(false, null); if (st.snap) { const was = st.snap, other = was.id !== st.m.id; st.snap = null; st.m = was; if (other) lay(); else { sync(); tempo(was.bpm); } } Object.assign(st, { taps: [], raw: [], run: 0, last: -1, held: 0, heldAt: 0, got: {}, taken: false }); },
+  begin() { sing(false, null); Object.assign(st, { taps: [], raw: [], run: 0, last: -1, held: 0, heldAt: 0, got: {}, taken: false }); },
+  keep() {
+    const was = clone(st.m), at = st.at.slice();
+    return () => { sing(false, null); st.m = was; st.at = at; U.room.track = st.at[0]; };
+  },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.piece) return st.m.id === c.piece; if (c.taken) return st.taken; const s = scoreOf(c); return s ? s.ok : undefined; },
   score(/** @type {any} */ c) { if (c.piece || c.taken) return null; return scoreOf(c); },
   async act(/** @type {any} */ x) {
-    if (!mine()) return false; if (!st.snap) { st.m.bpm = M.song.bpm; st.snap = clone(st.m); } go(); const round = st.m.len * msStep(), end = (/** @type {number} */ most) => Date.now() + Math.min(most, Math.max(4000, round * 1.05));
+    if (!mine()) return false; go(); const round = st.m.len * msStep(), end = (/** @type {number} */ most) => Date.now() + Math.min(most, Math.max(4000, round * 1.05));
     if (x.do === 'sings') { // (the pad works by itself, in time, long enough to be followed)
       const w = want(), v = w && voice(w.on); if (!w || !v) return true; const l = heardOf(v), stop = end(11000); let was = /** @type {number | null} */ (null), till = 0; await wait(200);
       while (Date.now() < stop && mine()) { const at = place(); if (at != null) { if (w.kind === 'held') { if (!st.down) sing(true, at); } else { const q = l.find(y => was != null && (was <= at ? y.s > was && y.s <= at : y.s > was || y.s <= at)); if (q) { sing(true, q.s); till = Date.now() + q.l * msStep() * 0.9; } else if (st.down && Date.now() > till) sing(false, null); } was = at; } await wait(8); }

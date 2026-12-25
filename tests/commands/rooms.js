@@ -168,5 +168,65 @@ module.exports = (H, assert) => {
       C.exec('transport.stop');
     }
   });
+  T['rooms: Show me puts the song and undo history back on every step of every lesson'] = async () => {
+    const Doc = window.S88Doc, O = window.S88Ops, start = V.clone(M.song);
+    const realNow = Date.now, t0 = realNow(), opened = [];
+    Date.now = () => t0 + performance.now();
+    const runShow = async (/** @type {string} */ where) => {
+      let done = false;
+      const p = Promise.resolve(C.exec('room.show')).then(() => { done = true; });
+      for (let i = 0; !done && i < 600; ++i) { H.wait(250); await H.tick(2); }
+      assert(done, where + ': Show me finishes');
+      await p;
+    };
+    let lessons = 0, steps = 0;
+    try {
+      await A.worldReady();
+      for (const id of A.splRooms) {
+        await C.exec('room.open', { name: id });
+        const spec = A.room();
+        if (!spec || !Array.isArray(spec.lesson) || !spec.lesson.some((/** @type {any} */ s) => (s.show || []).length)) {
+          if (U.room.id) C.exec('room.leave');
+          continue;
+        }
+        opened.push(id);
+        ++lessons;
+        for (let k = 0; k < spec.lesson.length; ++k) {
+          const s = spec.lesson[k];
+          if (!(s.show || []).length) continue;
+          await C.exec('room.step', { k });
+          // Seed undo/redo history on each checked step (and fill history to 200 on pulse step 5)
+          // to verify Show me preserves both undo and redo stacks even under merged or trimmed history.
+          Doc.clearHistory();
+          const seed = id === 'rhythm-pulse' && k === 4 ? 200 : 1;
+          for (let j = 0; j < seed; ++j) Doc.dispatch([O.set(['name'], 'WORK ' + j)], { label: 'WORK', merge: j === seed - 1 ? 'drag' : undefined });
+          if (seed === 1) {
+            Doc.dispatch([O.set(['name'], 'UNDO ME')], { label: 'UNDO ME' });
+            Doc.undo();
+          }
+          const beforeSong = JSON.stringify(M.song);
+          const beforeHist = JSON.stringify(Doc.history);
+          const beforeFut = JSON.stringify(Doc.future);
+          const where = id + ' step ' + (k + 1) + ' (' + s.goal + ')';
+          await runShow(where);
+          assert.strictEqual(JSON.stringify(M.song), beforeSong, where + ': song put back exactly');
+          assert.strictEqual(JSON.stringify(Doc.history), beforeHist, where + ': undo history left as it was');
+          assert.strictEqual(JSON.stringify(Doc.future), beforeFut, where + ': redo history left as it was');
+          C.exec('transport.stop');
+          ++steps;
+        }
+        await C.exec('room.step', { k: 0 });
+        C.exec('room.leave');
+      }
+      assert(lessons >= 50 && steps >= 200, 'walked all lessons with show: ' + lessons + ' lessons, ' + steps + ' steps');
+    } finally {
+      Date.now = realNow;
+      if (U.room.id) C.exec('room.leave');
+      for (const id of opened) A.roomDropTakes(id);
+      C.exec('transport.stop');
+      A.setSong(JSON.stringify(start));
+      if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms');
+    }
+  };
   return T;
 };

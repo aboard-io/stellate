@@ -5913,6 +5913,7 @@ theory-region-west-asia = West Asia
 theory-region-south-asia = South Asia
 theory-region-southeast-asia = Southeast Asia
 theory-region-east-asia = East Asia
+theory-region-central-and-north-asia = Central and North Asia
 theory-region-europe = Europe
 theory-region-caribbean = The Caribbean
 theory-region-north-america = North America
