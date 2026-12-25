@@ -108,7 +108,9 @@ double arrival(const std::vector<pitch::Frame>& fr, double t0, int note, double 
     int run = 0;
     for (const auto& f : fr) {
         if (f.t < t0) continue;
-        run = f.hz > 0 && std::fabs(pitch::cents(f.hz, ref)) <= tol ? run + 1 : 0;
+        // (by its note's name: the tracker reads a hard-sync sweep an octave or two up for a few frames, its pitch arrived)
+        const double c = f.hz > 0 ? pitch::cents(f.hz, ref) : 600;
+        run = std::fabs(c - 1200 * std::round(c / 1200)) <= tol ? run + 1 : 0;
         if (run == 3) return std::max(0.0, (f.t - 0.02 - t0) * 1000);
     }
     return -1;
