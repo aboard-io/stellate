@@ -2,7 +2,7 @@
 // is found on its track, done as one edit, and said why not. No drawing: the page is ui/table/page.js.
 (function () {
 'use strict';
-const { S88: M, S88C: C, S88App: A, S88Ops: O } = /** @type {any} */ (window), T = /** @type {any} */ (window).S88Tabletop;
+const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E, S88Host: Host } = /** @type {any} */ (window), T = /** @type {any} */ (window).S88Tabletop;
 const msg = /** @type {any} */ (window).S88L10n.t, ID = T.ID, icon = 'fx:SPACE';
 
 /** the track the table is on: the one asked for, the open one, or the first that has it. -1: none @param {any} song @param {any} [t] */
@@ -26,6 +26,14 @@ const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any}
   const t = trackOf(c.s, a.t); if (t < 0) return { why: NONE() };
   const s = T.state(c.s.tracks[t].host.state), next = T.acts[name](s, a, taken(c.s, s, a));
   return typeof next === 'string' ? { why: next } : { t, next };
+};
+/** the thing whose hits are to be written down: the one asked for, or the first that has any @param {any} s @param {any} a */
+const printed = (s, a) => s.things.find((/** @type {any} */ x) => T.kind(x.kind).prints && (a.slot == null || x.slot === a.slot));
+const printNo = (/** @type {any} */ c, /** @type {any} */ a) => {
+  const t = trackOf(c.s, a.t); if (t < 0) return NONE();
+  if (!printed(T.state(c.s.tracks[t].host.state), a)) return msg('tabletop-why-no-hits');
+  if (!M.call) return msg('tabletop-why-no-engine');
+  return c.s.tracks.length >= A.maxTracks() ? msg('tabletop-why-tracks') : '';
 };
 const NEEDS = () => ['tabletop.use', {}];
 const slotOf = (/** @type {any} */ c, /** @type {(t: any) => any} */ f) => { const t = trackOf(c.s), s = t < 0 ? null : T.state(c.s.tracks[t].host.state); return s?.things.find(f)?.slot; };
@@ -75,6 +83,21 @@ C.defs('tabletop', [
   act('light', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 100) })),
   act('from', { value: 'str' }, (_c, r) => ({ value: r() < 0.5 ? 'TRACK' : 'KEYS' }), { opts: () => [{ label: msg('tabletop-from-track'), value: 'TRACK' }, { label: msg('tabletop-from-keys'), value: 'KEYS' }] }),
   act('gesture', { slot: 'int', key: 'str', list: 'list' }, () => null, { noGen: true }),
+  { id: 'tabletop.print', args: { slot: 'int?', t: 'int?' }, writes: ['tracks'], icon, noGen: true, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    label: () => msg('tabletop-print'), tip: () => msg('tabletop-print-tip'),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => !printNo(c, a), whyNot: printNo,
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const song = M.song, t = trackOf(c.s, a.t), s = T.state(c.s.tracks[t].host.state), x = printed(s, a), len = 16 * s.bars;
+      return Promise.resolve(M.call('tabletopHits', T.spec(s, c.s), x.slot, 0, len, c.s.bpm, -1)).then((/** @type {any} */ hits) => {
+        if (M.song !== song) throw new Error(msg('tabletop-why-changed'));
+        // (a hit in the last half step is the next round's first)
+        const list = []; for (let i = 0; i + 2 < (hits?.length || 0); i += 3) { const at = hits[i], q = Math.floor(at + 0.5); if (q < len) list.push(M.note({ s: q, o: Math.round((at - q) * 100), n: hits[i + 1], l: 1, v: Math.round(20 + 107 * hits[i + 2]) })); }
+        if (!list.length) throw new Error(msg('tabletop-why-no-hits'));
+        const title = T.kind(x.kind).title;
+        A.addTrack({ name: title.slice(0, 24), mode: 0, patterns: [{ ...E.newPattern('A', len), notes: list }] }, { label: msg('tabletop-print') });
+        Host.say(msg('tabletop-printed', { count: list.length })); return { notes: list.length, track: M.song.tracks.length - 1 };
+      });
+    } },
   act('forget', { slot: 'int?', key: 'str?' }, () => ({})),
 ]);
 A.tabletop = now;

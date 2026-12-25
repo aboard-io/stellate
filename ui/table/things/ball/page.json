@@ -1,0 +1,35 @@
+{
+  "id": "table/ball",
+  "sentence": "One ball between a drum and a bat: a rhythm, a roll and a note are the same thing at three heights.",
+  "chain": {
+    "makes": "A ball that strikes, and is thrown back a little harder than it came",
+    "shapes": "The way from the drum to the bat and back, which is the time between two strokes",
+    "stands": "On a drum of skin, tin, wood or glass"
+  },
+  "play": {
+    "how": "Pull the bat down slowly and wait for each beat to split. Then play it from the keys: every key is a height.",
+    "range": [36, 72],
+    "riff": [[0, 48, 4], [4, 55, 2], [6, 53, 2], [8, 60, 4], [12, 48, 4]]
+  },
+  "question": "At what height do you stop hearing strokes and begin to hear a note?",
+  "defines": [
+    { "what": "The bat", "listen": "The strokes come closer as it comes down.",
+      "remove": { "set": "BAT", "to": 100 }, "then": "The ball flies as high as it likes and only the ground sets the time.",
+      "measure": { "of": "strokes in a second", "goes": "down" } },
+    { "what": "Work at each stroke", "listen": "It goes on for as long as the song.",
+      "remove": { "set": "PUSH", "to": 0 }, "then": "It runs down and lies still.",
+      "measure": { "of": "seconds until it is silent", "goes": "down" } },
+    { "what": "Easy places to rest", "listen": "It settles on the beat.",
+      "remove": { "set": "EASY", "to": 0 }, "then": "It lands wherever the height puts it.",
+      "measure": { "of": "how far a stroke is from the nearest beat", "goes": "up" } }
+  ],
+  "strange": [
+    { "name": "A note", "why": "Nobody plays the note. The ball is only in a hurry." },
+    { "name": "Dropped", "why": "The sound everybody knows, of a ball that has had enough." }
+  ],
+  "relatives": [
+    { "id": "table/fan", "why": "It too goes from a beat to a note by nothing but speed." }
+  ],
+  "history": "Every drummer who has pressed a stick into a drum for a roll has done this.",
+  "care": "Look under the furniture."
+}

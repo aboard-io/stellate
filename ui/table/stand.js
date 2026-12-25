@@ -132,7 +132,7 @@ function make(room, T) {
 
   const G = {
     key: '',
-    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: Math.max(k.size[0], k.size[1]) / 2, h: k.size[2], loud: loud(t.slot) }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4 }))]),
+    all: () => (!state ? [] : [...state.things.map(t => { const k = kindOf(t); return { id: 'g' + t.slot, x: t.x, y: t.y, r: Math.max(k.size[0], k.size[1]) / 2, h: k.size[2], loud: loud(t.slot) }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     solids(X, Z, small) {
       const list = []; spots = []; if (!state) return list; ++seen; P.list = list; P.spots = spots;

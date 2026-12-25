@@ -1,0 +1,43 @@
+# A ball under a bat. How it flies and what it strikes are in the engine (src/stellate88/table/Ball.h).
+# @title Trapped ball
+# @about Bring the bat down on a bouncing ball. It hurries, it rolls, and then it is a note.
+thing ball v1
+  knob BAT = 80
+  knob PUSH = 55
+  knob EASY = 100
+  knob SKIN = 0
+  knob TUNE = 50
+  knob RING = 45
+  knob HARD = 45
+  native ball
+  stands 20 20 40
+  weighs 1900
+  price 0.6
+  control BAT "Bat" exp 0.2 40 "cm" "How high the bat is over the ball. A quarter nearer and the ball strikes nearly twice as often."
+  control PUSH "Push" linear 0 100 "%" "How hard the drum throws the ball back. With none it runs down and lies still."
+  switch EASY "Easy" "It would rather land on a beat, and when it is fast enough to be a note, on a note of the scale."
+  control SKIN "It strikes" choice 0 3 "" "What is under the ball."
+  mark SKIN 0 "Skin"
+  mark SKIN 33.333 "Tin"
+  mark SKIN 66.667 "Wood"
+  mark SKIN 100 "Glass"
+  control TUNE "Tuned" exp 0.5 2 "x" "How high what it strikes is tuned. The middle is its own pitch."
+  control RING "Rings for" exp 0.03 3 "s" "How long what it strikes goes on ringing."
+  control HARD "Hard" linear 0 100 "%" "A soft ball stays a moment on the skin. A hard one clicks."
+  main BAT
+  prints
+  group "Ball" BAT PUSH EASY
+  group "Drum" SKIN TUNE RING HARD
+  out "What it strikes"
+  handle BAT up
+  handle PUSH across
+  preset "On the beat" BAT 80 PUSH 55 EASY 1 SKIN 0 RING 45 HARD 45
+  preset "Roll" BAT 55 PUSH 60 EASY 1 SKIN 0 RING 40 HARD 60
+  preset "A note" BAT 22 PUSH 60 EASY 1 SKIN 33.333 RING 60 HARD 40
+  preset "Dropped" BAT 100 PUSH 0 EASY 0 SKIN 66.667 RING 40 HARD 75
+  preset "Wine glass" BAT 66 PUSH 40 EASY 1 SKIN 100 TUNE 62 RING 82 HARD 80
+  when knocked "The ball jumps, and has to find its beat again."
+  when blown "A strong wind takes it out from under a high bat, and it rolls away. A new note fetches it back."
+  when wet "Nothing."
+  when tied "The string carries what it strikes."
+  when alone "While the song plays it bounces. When the song stops it runs down, faster and faster, and lies still."

@@ -282,6 +282,7 @@
 "16f4650bc0ca":"song.labs: added a map",
 "16f8103d8cf8":"[{t: 0, d: 6, st: 28}, {t: 6, d: 2, st: 30}, {t: 8, d: 8, st: 32}]",
 "16f97070986a":"3",
+"1717fe660991":"song.tracks length: was 8, now 9\nsong.scenes[0].pats length: was 8, now 9",
 "17305e7a16f9":"song.scenes[0].padMute: added [8]",
 "178161892f74":"ii V I",
 "17a34f44ffc5":"song.tracks[0].kit[0].ops[0].type: was \"TABLE\", now \"BUILT\"\nsong.tracks[0].kit[0].ops[0].pos: was 85, now 64\nsong.tracks[0].kit[0].ops[0].cons: was 100, now 50\nsong.tracks[0].kit[0].ops[0].breath: was 0, now 50\nand 3 more changes",

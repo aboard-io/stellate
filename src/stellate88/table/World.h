@@ -101,9 +101,10 @@ public:
     }
 
     // ---- a hit that can be printed as a note
-    void hit(int note_, float how) {
+    // when: samples into this step
+    void hit(int note_, float how, float when = 0) {
         if (silent || nHits >= MOST_HITS) return;
-        hits[nHits++] = { self, note_, std::clamp(how, 0.f, 1.f), pos16 };
+        hits[nHits++] = { self, note_, std::clamp(how, 0.f, 1.f), pos16 + double(when) * inc16 };
     }
 
     // ---- the table's own, below here

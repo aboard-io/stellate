@@ -7870,6 +7870,11 @@
       "t",
       "value"
     ],
+    "tabletop.print": [
+      "slot",
+      "t",
+      "value"
+    ],
     "tabletop.use": [
       "t",
       "preset",

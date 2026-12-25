@@ -7682,6 +7682,16 @@ tabletop-gesture = Keep a move
 tabletop-gesture-tip = Keep a dial’s moves with their places in the song, so they are made again each time.
 tabletop-forget = Forget the moves
 tabletop-forget-tip = Forget the moves that were kept, of one dial or of all.
+tabletop-print = Write its strokes as notes
+tabletop-print-tip = Write what it strikes in one round as notes, on a new track.
+tabletop-printed = { $count ->
+    [one] Wrote 1 note on a new track
+   *[other] Wrote { $count } notes on a new track
+}
+tabletop-why-no-hits = There are no strokes to write
+tabletop-why-no-engine = The engine has not started yet
+tabletop-why-tracks = The song has all its tracks. Remove one first.
+tabletop-why-changed = The song changed meanwhile. Try again.
 tabletop-why-no-table = There is no Table in this song yet
 tabletop-why-no-track = There is no such track
 tabletop-why-no-thing = There is no such thing
@@ -7719,6 +7729,7 @@ tabletop-lead = Lead to
 tabletop-lead-from = Lead “{ $end }” to
 tabletop-belt = Belt to
 tabletop-strings = Strings
+tabletop-notes = Notes
 tabletop-where = Where it stands
 tabletop-across = Across
 tabletop-toward = Towards you

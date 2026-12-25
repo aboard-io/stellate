@@ -1782,6 +1782,8 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     tapBank.beginBlock(clock16(), 1.0 / s16());
     struct TapScope { TapBank& tb; ~TapScope() { tb.endBlock(); } } tapScope { tapBank };
     blockPos = 0;
+    // (before the commands: a key struck by hand comes as one, and is of this block)
+    for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
     while (commands.pop(c)) runCommand(c);
@@ -1914,7 +1916,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });
     }
 
-    for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     int pos = 0, di = 0, mj = 0, fi = 0;
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;

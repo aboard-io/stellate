@@ -6270,6 +6270,9 @@ tree-preview-picture = Preview picture
 # Choice for Voice type
 tree-prima-sow = Prima sow
 
+# Labs > The Table
+tree-print = Print
+
 # Labs > Film
 tree-print-movie = Print movie
 

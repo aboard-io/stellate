@@ -577,10 +577,12 @@ std::vector<Hit> hits(const Spec& s, int which, double from16, double to16, doub
     press();
     const double all = 16. * double(s.bars);
     for (double pos = from16; pos < to16 && out.size() < 20000; pos += STEP * inc) {
-        w.pos16 = pos;
-        if (pos >= double(t->round + 1) * all - 1e-9) { t->beginRound(s, t->round + 1); press(); }
-        w.nHits = 0;
-        t->step(s, nullptr, false);
+        if (pos > from16) { // (the first step was taken by the jump)
+            w.pos16 = pos;
+            if (pos >= double(t->round + 1) * all - 1e-9) { t->beginRound(s, t->round + 1); press(); }
+            w.nHits = 0;
+            t->step(s, nullptr, false);
+        }
         for (int k = 0; k < w.nHits; ++k) if (w.hits[k].thing == which) out.push_back({ w.hits[k].pos16, w.hits[k].note, w.hits[k].how });
     }
     return out;

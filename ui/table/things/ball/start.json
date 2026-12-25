@@ -1,0 +1,1 @@
+{ "id": "ball", "name": "A trapped ball", "from": "KEYS", "things": [{ "slot": 0, "kind": "ball", "x": 0, "y": 0, "turn": 60 }, { "slot": 1, "kind": "out", "x": 34, "y": 14 }], "strings": [[0, 0, 1, 0, 100, 0]], "chosen": 0, "bars": 4 }

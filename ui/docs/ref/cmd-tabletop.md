@@ -25,6 +25,7 @@ Table: Commands on this page
 | [`tabletop.move`](#tabletop-move) | Moves a thing. |
 | [`tabletop.off`](#tabletop-off) | Takes the Table off its track, with everything on it. |
 | [`tabletop.preset`](#tabletop-preset) | Sets all the dials of a thing at once. |
+| [`tabletop.print`](#tabletop-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
 | [`tabletop.set`](#tabletop-set) | Sets one dial of a thing. |
 | [`tabletop.string`](#tabletop-string) | Sets how much of the sound a string carries. |
 | [`tabletop.take`](#tabletop-take) | Takes a thing off the Table. |
@@ -413,6 +414,35 @@ song.tracks[0].host.state.things[1].set.AIR: added 5
 ```
 
 See also: [`tabletop.set`](cmd-tabletop.md#tabletop-set).
+
+## tabletop.print
+
+```text
+tabletop.print [slot=WHOLE] [t=WHOLE]
+```
+
+Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track.
+
+Table: Arguments of tabletop.print
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for the first that strikes anything. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a thing on it that strikes. Changes: the tracks: a new one, last.
+
+```spl alone
+tabletop.use t=0 preset="ball"
+tabletop.print
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+```
+
+See also: [`tabletop.gesture`](cmd-tabletop.md#tabletop-gesture).
 
 ## tabletop.set
 
