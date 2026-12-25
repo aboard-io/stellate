@@ -29,6 +29,8 @@ const ask = (cmd, ...args) => (native ? new Promise(ok => { const id = ++next; w
 
 const held = new Map(), page = { about, p: about.params.map(() => 0), song: null, doc: null, program: 0, changes: -1, hold: false, ask, native: !!native,
   turn(i, x) { page.p[i] = x; hands.set(i, performance.now()); ask('turn', i, x, page.changes); if (face.moved) face.moved(i, true); },
+  /** turned by something other than its knob, which goes with it */
+  move(i, x) { page.turn(i, x); for (const e of controls) if (e.param === i && e.sees) e.sees(x * 1000); },
   edit(list, d, turned = [], map = null) { if (d) page.doc = d; if (map) page.map = map; const some = !!(list && list.length); if (some || d || turned.length) ask('change', page.changes, some ? JSON.stringify(list) : '', '', d ? JSON.stringify(d) : '', JSON.stringify(turned), map ? JSON.stringify(map) : ''); },
   /** parameter I was turned to X on the page, and the shell hears of it another way */
   mine(i, x) { page.p[i] = x; hands.set(i, performance.now()); },

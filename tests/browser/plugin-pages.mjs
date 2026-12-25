@@ -72,6 +72,18 @@ for (const plug of list) {
       else { await clear(); await p.locator('#head .play').click(); await p.waitForTimeout(100); assert.deepEqual((await told('hold'))[0], ['hold', 1], 'Play holds the drone'); }
       // (the computer's own keys play too)
       if (plug.kind !== 'drums') { await clear(); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('a'); await p.waitForTimeout(100); const n = await told('note', 'wdNote'); assert(n.length, 'a typed key tells it nothing'); } }
+    // what is in an effect's picture, taken hold of: its setting moves, and its knob with it; a finger can find it, and Home puts it back
+    await p.waitForTimeout(500); // (the preset pressed above has come)
+    if (plug.id === 'worn-tape') { await p.evaluate(() => { for (const n of ['Video on', 'Video mix']) S88Page.move(S88Page.about.params.findIndex(q => q.name === n), 1); }); await p.waitForTimeout(100); }
+    for (const g of await p.locator('.fx-grip:visible').all()) {
+      const name = await g.getAttribute('data-grip'), i = await p.evaluate(n => S88Page.about.params.findIndex(q => q.name === n), name), at = () => p.evaluate(i => S88Page.p[i], i), was = await at();
+      const b = await g.boundingBox(), across = await g.evaluate(e => e.classList.contains('is-across')), x = b.x + b.width / 2, y = b.y + b.height / 2; assert(b.width >= 44 && b.height >= 44, name + ' is small');
+      await p.mouse.move(x, y); await p.mouse.down(); let far = 0;
+      for (const d of [-24, 24]) { await p.mouse.move(across ? x + d : x, across ? y : y + d, {steps: 5}); await p.waitForTimeout(60); far = Math.max(far, Math.abs(await at() - was)); }
+      assert(far > 0.01, name + ' does not move by its grip'); if (process.env.SHOTS) await p.screenshot({path: join(process.env.SHOTS, `plug-${plug.id}-${name.replace(/ /g, '-')}.png`)});
+      const said = await g.getAttribute('aria-valuetext'), knobs = await p.locator('.sets [role=slider]').evaluateAll(l => l.map(e => e.getAttribute('aria-valuetext'))); assert(knobs.includes(said), `${name}: its knob is not at ${said}: ${knobs}`);
+      await p.mouse.up(); await p.keyboard.press('Home'); await p.waitForTimeout(40); const first = await p.evaluate(i => S88Page.first[i], i); assert(Math.abs(await at() - first) < 0.002, name + ' home');
+    }
     // its keyboard, if it has one: the black keys start flush with the back of the white ones
     const keys = await p.evaluate(() => { const [w, b] = ['w', 'b'].map(c => document.querySelector('.board .' + c)?.getBoundingClientRect()); return w && b && b.height ? { off: Math.abs(w.top - b.top), long: b.height / w.height } : null; });
     if (keys) assert(keys.off <= 1 && keys.long > .615 && keys.long < .665, 'its black keys: ' + JSON.stringify(keys));
