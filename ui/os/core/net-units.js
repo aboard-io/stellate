@@ -1046,7 +1046,27 @@ const IN = [
   ["p77","",0,100,50,1,0,"A setting"],
   ["p78","",0,100,50,1,0,"A setting"],
   ["p79","",0,100,50,1,0,"A setting"],
-  ["p80","",0,100,100,1,0,"A setting"]
+  ["p80","",0,100,100,1,0,"A setting"],
+  ["p81","",0,100,0,1,0,"A setting"],
+  ["p82","",0,100,0,1,0,"A setting"],
+  ["p83","",0,100,0,1,0,"A setting"],
+  ["p84","",0,100,0,1,0,"A setting"],
+  ["p85","",0,100,0,1,0,"A setting"],
+  ["p86","",0,100,0,1,0,"A setting"],
+  ["p87","",0,100,0,1,0,"A setting"],
+  ["p88","",0,100,0,1,0,"A setting"],
+  ["p89","",0,100,50,1,0,"A setting"],
+  ["p90","",0,100,0,1,0,"A setting"],
+  ["p91","",0,100,0,1,0,"A setting"],
+  ["p92","",0,100,67,1,0,"A setting"],
+  ["p93","",0,100,0,1,0,"A setting"],
+  ["p94","",0,100,0,1,0,"A setting"],
+  ["p95","",0,100,0,1,0,"A setting"],
+  ["p96","",0,100,0,1,0,"A setting"],
+  ["p97","",0,100,0,1,0,"A setting"],
+  ["p98","",0,100,0,1,0,"A setting"],
+  ["p99","",0,100,0,1,0,"A setting"],
+  ["p100","",0,100,0,1,0,"A setting"]
 ];
 /** every output: [name, tip] */
 const OUT = [["sound","The crowd, one side"], ["other","The other side"], ["sound","The coil on the wall"], ["left","The mixer, left"], ["right","The mixer, right"], ["preamp",""], ["follower",""], ["ring","The ring modulator"], ["saw1",""], ["square1",""], ["triangle2",""], ["saw2",""], ["sine2",""], ["pulse2",""], ["saw3",""], ["pulse3",""], ["vcf","The filter"], ["adsr",""], ["ar",""], ["vca","The amplifier"], ["springs",""], ["keys","The keyboard, 0 volts at middle C"], ["gate",""], ["trigger",""], ["hiss","The noise"], ["inv_1",""], ["inv_2",""], ["lagged",""], ["held","The sample and hold"], ["clock",""], ["way_c","A or B, by turns"], ["way_a","C, half the time"], ["way_b","C, the other half"], ["sound","What reaches you"], ["force","The blow"], ["turn","A ramp down for each stroke"], ["force","The push of the teeth"], ["turn","A ramp for each turn"], ["sound","Its left side"], ["other","Its right"], ["left",""], ["right",""], ["osc_b","Oscillator B by itself"], ["sound","The rack"], ["other","Its right side"], ["out.1","What its SEND of that number says"], ["out.2","What its SEND of that number says"], ["out.3","What its SEND of that number says"], ["out.4","What its SEND of that number says"], ["out.5","What its SEND of that number says"], ["out.6","What its SEND of that number says"], ["out.7","What its SEND of that number says"], ["out.8","What its SEND of that number says"], ["bridge","The force on the bridge"], ["contact","Its speed where it is played"], ["sound","What it gives the air"], ["rim","Its speed at the mount"], ["bell","What it gives the air"], ["mouth","The pressure at the closed end"], ["sound","The strings on the board, one side"], ["force","Its push"], ["folds","A ramp for each opening of the folds"], ["out",""], ["sound",""], ["other","The other side, for a model that is stereo by itself"], ["force","The friction on what it plays"], ["flow","The air through it"], ["gap","How open it is"], ["push","The jet's pressure"], ["sound","The swarm, one side"], ["sound","One side"], ["breath","Its breath, 0 to 1 and over"], ["pull","Its other muscle, -1 to 1"], ["osc3","The third oscillator"], ["force",""], ["sound","The effect, its left side"]];
@@ -1325,7 +1345,7 @@ const LIST = [
   ["fx:AQUARIUM","One of the machine's effects","instrument",1,12,[918,919,920,921,953,954,955,956],[75,44],[]],
   ["fx:MOTH","One of the machine's effects","instrument",1,12,[918,919,920,921,957,958,959,960],[75,44],[]],
   ["fx:PITCH FIX","One of the machine's effects","instrument",1,14,[918,919,920,921,961,962,963,964,965,966,928,967],[75,44],[]],
-  ["fx:SURGICAL EQ","One of the machine's effects","instrument",1,32,[918,919,920,921,968,923,969,970,971,972,928,929,930,973,974,933,975,976,977,978,979,980,981,982,983,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999,1000,1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1011,1012,1013,1014,1015,1016,1017,1018,1019,1020,1021,1022,1023,1024,1025,1026,1027,1028,1029,1030,1031,1032,1033,1034,1035,1036,1037,1038,1039,1040,1041,1042],[75,44],[]]
+  ["fx:SURGICAL EQ","One of the machine's effects","instrument",1,32,[918,919,920,921,968,923,969,970,971,972,928,929,930,973,974,933,975,976,977,978,979,980,981,982,983,984,985,986,987,988,989,990,991,992,993,994,995,996,997,998,999,1000,1001,1002,1003,1004,1005,1006,1007,1008,1009,1010,1011,1012,1013,1014,1015,1016,1017,1018,1019,1020,1021,1022,1023,1024,1025,1026,1027,1028,1029,1030,1031,1032,1033,1034,1035,1036,1037,1038,1039,1040,1041,1042,1043,1044,1045,1046,1047,1048,1049,1050,1051,1052,1053,1054,1055,1056,1057,1058,1059,1060,1061,1062],[75,44],[]]
 ];
 /** the shipped patches */
 const LIBRARY = [

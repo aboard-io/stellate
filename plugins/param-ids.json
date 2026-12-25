@@ -1031,7 +1031,8 @@
   "lfo-1-one-way": {"is":"tracks.0.patch.lfo.0.uni, 0 to 1, 2 choices, 0 to 1 in the song","since":2},
   "lfo-1-to-pitch": {"is":"tracks.0.patch.mod.0.amt, -100 to 100, -100 to 100 in the song","since":2},
   "mod-wheel-to-lfo-1-amount": {"is":"tracks.0.patch.mod.1.amt, -100 to 100, -100 to 100 in the song","since":2},
-  "pressure-to-breath": {"is":"tracks.0.patch.mod.2.amt, -100 to 100, -100 to 100 in the song","since":2}
+  "pressure-to-breath": {"is":"tracks.0.patch.mod.2.amt, -100 to 100, -100 to 100 in the song","since":2},
+  "players": {"is":"tracks.0.patch.ops.0.sub, 0 to 100, 0 to 100 in the song","since":3}
  },
  "stellate-guitar": {
   "pick": {"is":"tracks.0.patch.ops.0.pos, 0 to 100, 0 to 127 in the song","since":1},
@@ -1157,7 +1158,8 @@
   "starts-again": {"is":"tracks.0.patch.again, 0 to 1, 2 choices, 0 to 1 in the song","since":2},
   "keeps-its-charge": {"is":"tracks.0.patch.keep, 0 to 1, 2 choices, 0 to 1 in the song","since":2},
   "width": {"is":"tracks.0.patch.width, 0 to 100, 0 to 100 in the song","since":2},
-  "spread": {"is":"tracks.0.patch.panMode, 0 to 3, 4 choices, 0 to 3 in the song","since":2}
+  "spread": {"is":"tracks.0.patch.panMode, 0 to 3, 4 choices, 0 to 3 in the song","since":2},
+  "out-of-tune": {"is":"tracks.0.patch.ops.0.cons, 0 to 100, 0 to 100 in the song","since":3}
  },
  "stellate-strings": {
   "bow": {"is":"tracks.0.patch.ops.0.pos, 0 to 100, 0 to 127 in the song","since":1},
