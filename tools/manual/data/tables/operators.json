@@ -562,7 +562,7 @@
     "RING (FRET)": "Sets how long that note rings.",
     "SKIN (FRET)": "Makes the fingers drier, with more rub and less squeak.",
     "EFFORT (BREATH)": "Sets how hard the person breathes, from asleep to out of breath.",
-    "MOUTH (BREATH)": "Sets the shape of the mouth: A, E, I, O or U.",
+    "MOUTH (BREATH)": "Sets the shape of the mouth, through five vowels from ah to oo.",
     "KEY (BREATH)": "Draws the lips round until the air sings the pitch of the key.",
     "AGAIN (BREATH)": "Breathes in and out in time with the song while a note is held. At 0 the note breathes in as it starts and out as it stops.",
     "SHIVER (BREATH)": "Makes the breath shake, as from cold.",

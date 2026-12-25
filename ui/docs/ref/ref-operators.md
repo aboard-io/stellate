@@ -880,7 +880,7 @@ Table: Controls of WILD
 | **RING** (FRET) | 0 to 127 | Sets how long that note rings. |
 | **SKIN** (FRET) | 0 to 127 | Makes the fingers drier, with more rub and less squeak. |
 | **EFFORT** (BREATH) | 0 to 127 | Sets how hard the person breathes, from asleep to out of breath. |
-| **MOUTH** (BREATH) | 0 to 127 | Sets the shape of the mouth: A, E, I, O or U. |
+| **MOUTH** (BREATH) | 0 to 127 | Sets the shape of the mouth, through five vowels from ah to oo. |
 | **KEY** (BREATH) | 0 to 127 | Draws the lips round until the air sings the pitch of the key. |
 | **AGAIN** (BREATH) | 0 to 127 | Breathes in and out in time with the song while a note is held. At 0 the note breathes in as it starts and out as it stops. |
 | **SHIVER** (BREATH) | 0 to 127 | Makes the breath shake, as from cold. |
