@@ -567,6 +567,9 @@ tree-apply-spl = Apply spl
 # Track > Clip
 tree-apply-the-effect = Apply the effect
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-aquarium = Aquarium
+
 # Song > Machine
 tree-archive = Archive
 
@@ -920,6 +923,9 @@ tree-brush = Brush
 
 # Choice for video.channels.#.font
 tree-bubble = Bubble
+
+# The effect Aquarium
+tree-bubbles = bubbles
 
 # Song > Io
 tree-buffer-size = Buffer size
@@ -2966,6 +2972,9 @@ tree-humanize = Humanize
 
 # Track > Pattern > Chosen notes
 tree-humanize-notes = Humanize notes
+
+# The effect Aquarium
+tree-hunger = hunger
 
 # Song > Io
 tree-hw-insert = Hw insert
@@ -7149,6 +7158,9 @@ tree-singer-engine = Singer engine
 # Track > Sound > Layer
 tree-singers = Singers
 
+# The effect Aquarium
+tree-sink = sink
+
 # Choice for Guitar model
 tree-sitar = Sitar
 
@@ -8783,6 +8795,9 @@ tree-warp = Warp
 
 # Track > Free clip
 tree-warp-free-clip = Warp free clip
+
+# The effect Aquarium
+tree-water = water
 
 # Track > Sound > LFO
 tree-wave = Wave

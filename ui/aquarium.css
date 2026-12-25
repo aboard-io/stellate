@@ -1,0 +1,101 @@
+.aq {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  gap: 8px;
+  padding: 8px;
+  background: var(--pl-ground);
+}
+.aq [hidden], .aq [data-k=more], .aq-bar > span:empty { display: none }
+.aq-bar, .aq-extra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.aq .pl-b, .aq .pl-pop > button { min-width: 44px; min-height: 44px }
+.aq [data-k=track] span { max-width: 13em; overflow: hidden; text-overflow: ellipsis }
+.aq .pl-sl {
+  --c: #185fb1;
+  width: 116px;
+  height: auto;
+  min-height: 44px;
+  padding: 2px 0 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.aq .pl-sl i { top: auto; bottom: 10px }
+.aq .pl-sl u { top: auto; bottom: 4px }
+.aq .pl-sl span { pointer-events: none }
+.aq .aq-glass {
+  flex: 1 1 0;
+  position: relative;
+  padding: 0;
+  min-height: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #102669;
+  color: #fff6db;
+  touch-action: manipulation;
+}
+.aq .aq-glass:focus-visible { outline: solid 4px #fff0ad; outline-offset: -5px }
+.aq canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.aq-line, .aq-sign {
+  position: absolute;
+  top: 84%;
+  transform: translate(-50%, -50%);
+}
+.aq-line {
+  left: 76%;
+  width: 26%;
+  text-wrap: balance;
+  font: italic clamp(22px, 2.4vw, 40px)/1.15 Georgia, serif;
+  text-shadow: 0 2px 4px #091947;
+}
+.aq-sign {
+  left: 24%;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  border-radius: 7px;
+  background: #ffe095;
+  color: #0a1944;
+  border: 2px solid #ffe095;
+  box-shadow: inset 0 0 0 1px #85572c, 0 4px 0 #05123750;
+  padding: .6em 1.6em;
+  font-size: clamp(15px, 1.55vw, 23px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.aq-sign::before, .aq-sign::after {
+  content: '';
+  position: absolute;
+  top: 46%;
+  left: .62em;
+  width: .28em;
+  height: .28em;
+  border-radius: 50%;
+  background: #785431;
+}
+.aq-sign::after { left: auto; right: .62em }
+.aq-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+@media (max-width: 1100px) {
+  .aq { gap: 6px; padding: 6px }
+  .aq-bar, .aq-extra { width: 100%; gap: 7px }
+  .aq .pl-sl { flex: 1 0 70px; max-width: 144px; font-size: 13px }
+  .aq .pl-b { padding: 0 8px !important; gap: 3px }
+  .aq [data-k=more] { display: inline-flex }
+  .aq-extra { display: none }
+  .aq-extra.open { display: flex }
+}
+@media (max-width: 900px) {
+  .aq-sign { top: 14%; left: 68%; transform: translate(-50%, -50%) rotate(4deg) }
+  .aq-line { left: 50%; top: 59%; width: 94%; font-size: clamp(18px, 5.7vw, 29px) }
+}

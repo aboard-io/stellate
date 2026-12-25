@@ -15,12 +15,15 @@ Say whose insert you mean in every command, even for the selected track:
 | `g=0` | a group |
 | `loss=0` | one of the 4 loops |
 
-Give the `slot` too, in every command but `insert.add`. There are 61 kinds of insert, and [the list of inserts](ref-inserts.md) shows what each one does and its settings.
+For `insert.` commands other than `insert.add`, give the `slot` too. The aquarium, weather and post office commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`aquarium.set`](#aquarium-set) | Sets one control of the first aquarium that is on. |
+| [`aquarium.tap`](#aquarium-tap) | Rings the glass of the first aquarium that is on. |
+| [`aquarium.use`](#aquarium-use) | Adds AQUARIUM to a track or switches it on. |
 | [`insert.add`](#insert-add) | Adds an insert after the ones that are already there. |
 | [`insert.bypass`](#insert-bypass) | Turns an insert off, or on again. |
 | [`insert.copy`](#insert-copy) | Copies an insert to another place or another track. |
@@ -50,6 +53,87 @@ Table: Commands on this page
 | [`weather.set`](#weather-set) | Sets one control of the weather on a track. |
 | [`weather.umbrella`](#weather-umbrella) | Holds the umbrella over one boot, so that new rain sounds on the other side. |
 | [`weather.use`](#weather-use) | Puts the weather on a track: an insert called WEATHER. |
+
+## aquarium.set
+
+```text
+aquarium.set [t=WHOLE] key=TEXT value=WHOLE
+```
+
+Sets one control of the first aquarium that is on. If all are off, sets the first one.
+
+Table: Arguments of aquarium.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `key` | string | Yes |  |  | Choose `sink`, `bubbles`, `hunger`, `water` or `mix`. |
+| `value` | whole number | Yes |  |  | A whole number from 0 to 100. |
+
+Needs: an AQUARIUM on the track. Changes: the insert.
+
+```spl alone
+aquarium.use t=0
+aquarium.set t=0 key="sink" value=60
+```
+
+```result
+song.tracks[0].inserts[0].p[0]: was 28, now 60
+```
+
+See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`insert.param`](cmd-insert.md#insert-param).
+
+## aquarium.tap
+
+```text
+aquarium.tap [t=WHOLE]
+```
+
+Rings the glass of the first aquarium that is on. The fish dive and the echoes bend down. A tap leaves the song unchanged.
+
+Table: Arguments of aquarium.tap
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+
+Needs: a track with AQUARIUM switched on.
+
+```spl alone
+aquarium.use t=0
+aquarium.tap t=0
+```
+
+The song does not change.
+
+See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`aquarium.set`](cmd-insert.md#aquarium-set).
+
+## aquarium.use
+
+```text
+aquarium.use [t=WHOLE] [preset=TEXT]
+```
+
+Adds AQUARIUM to a track or switches it on. A preset sets all the controls.
+
+Table: Arguments of aquarium.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `preset` | string | No |  |  | Choose `shallows`, `cathedral`, `soda` or `feeding`. Leave it out to keep the settings or start a new tank in the shallows. |
+
+Needs: a free place or an AQUARIUM on the track. Changes: the inserts on the track.
+
+```spl alone
+aquarium.use t=0 preset="feeding"
+```
+
+```result
+song.tracks[0].inserts length: was 0, now 1
+```
+
+See also: [`aquarium.set`](cmd-insert.md#aquarium-set), [`aquarium.tap`](cmd-insert.md#aquarium-tap), [`AQUARIUM`](ref-inserts.md#aquarium).
 
 ## insert.add
 

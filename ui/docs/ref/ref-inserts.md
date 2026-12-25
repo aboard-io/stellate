@@ -1574,6 +1574,30 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`POST OFFICE`](ref-inserts.md#post-office), [`CLOUD`](ref-inserts.md#cloud), [`TAPE ECHO`](ref-inserts.md#tape-echo).
 
+## AQUARIUM
+
+Adds sinking echoes and a wash of sound to the original track. In [The aquarium](#lab:aquarium) each note is a fish. Mix sets how much of the tank you hear beside the track.
+
+Table: Controls of AQUARIUM
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **Sink** | 0 to 100 | 28 | Turns up the echoes and lowers their pitch as they sink. The first echo comes an eighth note later, between 140 and 500 ms. |
+| **Bubbles** | 0 to 100 | 24 | Sets the level of the bright pieces of each note that rise in pitch and pop. |
+| **Hunger** | 0 to 100 | 18 | At 0 the fish pass one another. Turn it up and a larger fish can swallow a smaller one nearby. The little echo stops. Its note plays inside the big one with the highs taken off. |
+| **Water** | 0 to 100 | 54 | Sets how loud the reverb is and how long it lasts. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="AQUARIUM"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`aquarium.tap`](cmd-insert.md#aquarium-tap), [`WEATHER`](ref-inserts.md#weather).
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

@@ -2,6 +2,7 @@
 // smoothed so nothing clicks). (The master STUTTER is REMIX's, Remix.h.) Memory is allocated in prepare(); process() does not allocate.
 #pragma once
 #include "Weather.h"
+#include "Aquarium.h"
 #include "Shaper.h"
 #include "Fx.h"
 #include "FxPack.h"
@@ -72,7 +73,7 @@ public:
     InsertProc(const InsertProc&) = delete;
     InsertProc& operator=(const InsertProc&) = delete;
     ~InsertProc(); // (Insert.cpp)
-    void letGo() { delete spare.exchange(nullptr); delete ringStore.exchange(nullptr); delete ringSpent; delete packStore.exchange(nullptr); delete mcNew.exchange(nullptr); delete mcOld.exchange(nullptr); delete cvNew.exchange(nullptr); delete cvOld.exchange(nullptr); for (auto& f : libNew) delete f.exchange(nullptr); }
+    void letGo() { delete spare.exchange(nullptr); delete ringStore.exchange(nullptr); delete ringSpent; delete aqStore.exchange(nullptr); delete packStore.exchange(nullptr); delete mcNew.exchange(nullptr); delete mcOld.exchange(nullptr); delete cvNew.exchange(nullptr); delete cvOld.exchange(nullptr); for (auto& f : libNew) delete f.exchange(nullptr); }
     // withRing false: no CHOPPER, TAPE or VINYL, which pass the track dry (a pad strip). lazyRing (the engine's track and
     // group inserts): their 3 s ring (0.55 MB at 48 kHz) is made only when a song first asks for one of the three,
     // off the audio thread (provisionRing); until then it is empty. It is written only while one of them plays, so a
@@ -104,6 +105,9 @@ public:
     // insert passes the track dry. Once made it stays.
     void provisionLib(int insType);
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[insType - INS_HALL16] || libNew[insType - INS_HALL16].load(std::memory_order_acquire)); }
+    AquariumReport aquariumNow() const { return aquarium ? aquarium->report() : AquariumReport{}; }
+    bool hasAquarium() const { return aquarium != nullptr || aqStore.load(std::memory_order_acquire) != nullptr; }
+    void tapGlass() { tapped = true; }
     WeatherReport weatherNow() const { return weather.sky; }
     // (a POST OFFICE: the audio thread's; its page's picture, or nullptr when it is not playing)
     void postAct(int what, int a, int b) { if (type == INS_POST && libs[INS_POST - INS_HALL16]) libs[INS_POST - INS_HALL16]->act(what, a, b); }
@@ -171,6 +175,10 @@ private:
     bool uHave = false;
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;
+    std::unique_ptr<Aquarium> aquarium;
+    std::atomic<Aquarium*> aqStore { nullptr };
+    std::atomic<bool> aqAsked { false };
+    bool tapped = false;
     double sr = 48000;
     int type = INS_OFF;
     float wet = 0, gateEnv = 1;

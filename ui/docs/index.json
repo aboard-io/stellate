@@ -13309,8 +13309,20 @@
   "group": "Commands",
   "number": "7.96",
   "path": "ref/cmd-insert",
-  "cells": 29,
+  "cells": 32,
   "heads": [
+   {
+    "id": "aquarium-set",
+    "text": "aquarium.set"
+   },
+   {
+    "id": "aquarium-tap",
+    "text": "aquarium.tap"
+   },
+   {
+    "id": "aquarium-use",
+    "text": "aquarium.use"
+   },
    {
     "id": "insert-add",
     "text": "insert.add"
@@ -19799,6 +19811,10 @@
     "text": "Weather"
    },
    {
+    "id": "the-aquarium",
+    "text": "The aquarium"
+   },
+   {
     "id": "ant-farm",
     "text": "Ant Farm"
    },
@@ -20708,7 +20724,7 @@
   "group": "Reference Tables",
   "number": "9.15",
   "path": "ref/ref-inserts",
-  "cells": 63,
+  "cells": 64,
   "heads": [
    {
     "id": "trance-gate",
@@ -20961,6 +20977,10 @@
    {
     "id": "weather",
     "text": "WEATHER"
+   },
+   {
+    "id": "aquarium",
+    "text": "AQUARIUM"
    },
    {
     "id": "related-topics",

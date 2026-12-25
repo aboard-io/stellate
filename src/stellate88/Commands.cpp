@@ -375,6 +375,12 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     // ---- THE LOOPER (section 60)
     // ---- THE TAPE TABLE (StudioTape.cpp)
     if (cmd == "tableAct") { const int k = tableAct(a[0].str(""), D(1, 0)); if (k < 0) return "FULL"; return k > 0; }
+    if (cmd == "tapGlass") {
+        const int track = I(0, -1), slot = I(1, -1);
+        if (track < 0 || track >= numTracks || slot < 0 || slot >= maxInserts) return false;
+        command({ C::TapGlass, track, slot });
+        return true;
+    }
     if (cmd == "postAct") { // (track, slot, act, place, place): THE POST OFFICE (PostOffice.h): BELL, PUT hole, MOVE hole hole, SNAIL hole, DO mistake
         static const char* const ACTS[] = { "BELL", "PUT", "MOVE", "SNAIL", "DO" };
         const std::string what = a[2].str("");

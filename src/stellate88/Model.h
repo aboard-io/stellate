@@ -143,7 +143,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   // POST OFFICE (docs/POST-OFFICE.md, PostOffice.cpp): every note a letter, delivered late; thirteen settings
                   INS_POST,
                   // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
-                  INS_EXT_HW, INS_WEATHER,
+                  INS_EXT_HW, INS_WEATHER, INS_AQUARIUM,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -156,7 +156,7 @@ int insertPackFx(int insType);
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
 inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
-inline bool insertRinged(int type) { return type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
+inline bool insertRinged(int type) { return type == INS_AQUARIUM || type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
 extern const char* const INSERT_NAMES[INS_COUNT];
 // synced times: ECHO_SYNC for the delays (beats), RATE_SYNC for modulation, inserts and the stutter (beats)
 constexpr int numEchoSync = 9, numRateSync = 8;
@@ -469,6 +469,8 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
 inline float insertUnset(int type, int q) {
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
     if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
+    constexpr float tank[] = { 28, 24, 18, 54 };
+    if (type == INS_AQUARIUM && q >= 0 && q < 4) return tank[q];
     if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;
     return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f;
 }

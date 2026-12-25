@@ -2316,6 +2316,20 @@
       "value"
     ],
     "ants.plan": [],
+    "aquarium.set": [
+      "t",
+      "key",
+      "value"
+    ],
+    "aquarium.tap": [
+      "t",
+      "value"
+    ],
+    "aquarium.use": [
+      "t",
+      "preset",
+      "value"
+    ],
     "arrange.locate": [
       "bar",
       "value"

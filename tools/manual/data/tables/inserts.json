@@ -867,6 +867,20 @@
     "inserts:CLOUD",
     "inserts:TAPE ECHO"
    ]
+  },
+  "AQUARIUM": {
+   "about": "Adds sinking echoes and a wash of sound to the original track. In [The aquarium](#lab:aquarium) each note is a fish. Mix sets how much of the tank you hear beside the track.",
+   "params": {
+    "sink": "Turns up the echoes and lowers their pitch as they sink. The first echo comes an eighth note later, between 140 and 500 ms.",
+    "bubbles": "Sets the level of the bright pieces of each note that rise in pitch and pop.",
+    "hunger": "At 0 the fish pass one another. Turn it up and a larger fish can swallow a smaller one nearby. The little echo stops. Its note plays inside the big one with the highs taken off.",
+    "water": "Sets how loud the reverb is and how long it lasts."
+   },
+   "see": [
+    "aquarium.use",
+    "aquarium.tap",
+    "inserts:WEATHER"
+   ]
   }
  },
  "about": "An insert effect is an effect on one track, one drum pad or one group. The whole sound passes through it before the fader and the sends. A track holds up to three inserts in a chain, and each one works on what the one before it gives out.",

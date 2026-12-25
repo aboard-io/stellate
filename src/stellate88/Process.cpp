@@ -297,6 +297,13 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMix:
         if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
         break;
+    case Command::TapGlass:
+        if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks
+            && c.b >= 0 && c.b < cur->song.tracks[size_t(c.a)].nInserts) {
+            const InsertSlot& sl = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
+            if (sl.on && sl.type == INS_AQUARIUM) inserts[c.a][c.b].tapGlass();
+        }
+        break;
     case Command::Post: if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts) inserts[c.a][c.b].postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
@@ -1078,6 +1085,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 }
             }
         }
+        st.aquarium[t] = {};
         st.weather[t] = {};
         unsigned metered = 0;
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
@@ -1104,6 +1112,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const bool meter = slot.type == INS_USER && slot.prog >= 0;
                     const float input = meter ? peak() : 0.f;
                     inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyOf(slot, aL[t], aR[t], kl, kd));
+                    if (slot.type == INS_AQUARIUM && st.aquarium[t].slot < 0) {
+                        st.aquarium[t] = inserts[t][k].aquariumNow();
+                        st.aquarium[t].slot = k;
+                    }
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
                         st.weather[t] = inserts[t][k].weatherNow();
                         st.weather[t].slot = k;

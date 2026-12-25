@@ -435,6 +435,24 @@ A loud hit makes lightning. It comes back as thunder after 1 or 2 seconds, at ha
 
 The room is the insert [WEATHER](ref/ref-inserts.md), and works without the room open. A script uses [the insert commands](ref/cmd-insert.md).
 
+## The aquarium
+
+[The aquarium](#lab:aquarium) gives each note a fish. Pearl, an oyster, takes admissions.
+
+To hear the fish on a track:
+
+1. Choose a track under **On** and play the song. On a phone, **More** holds the track and the presets.
+2. Try **Cathedral tank** on a piano. Turn up **Sink** to hear the echoes fall in pitch and lose their high notes.
+   **Water** leaves a longer wash behind them.
+3. Try **Feeding time** on a drum loop.
+   A big fish swallows a little one. Listen for the little hit again, muffled inside the big one.
+   Turn **Hunger** down to zero to hear them swim past each other.
+4. Turn up **Bubbles**. A bright piece of each note rises in pitch and pops at the surface.
+
+The sign says **Please do not tap**. Tap the glass, or press Enter or Space on it. The glass rings, the fish dive and Pearl shuts up.
+
+The insert [AQUARIUM](ref/ref-inserts.md) plays with the room closed. A script uses [the insert commands](ref/cmd-insert.md).
+
 ## Ant Farm
 
 [Ant Farm](#lab:ant-farm) makes variations of a pattern. Each crumb is a note, each chamber is a pitch, and the ants carry one to the other in time with the song. Mr Pike is in charge.

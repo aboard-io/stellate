@@ -562,7 +562,7 @@ M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 56, FILTER: 24, DRIVE: 244, C
 M.SEND_INSERTS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'ENSEMBLE', 'FLANGER', 'PHASER'];
 for (const t of M.SEND_INSERTS) M.INS_COST[t] = M.FX_COST[t];
 Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'SPONSOR DUCK': 32, 'LAUGH TRACK': 160, VHS: 132, 'AUTO-TALENT': 100, SHOEBOX: 280 });
-Object.assign(M.INS_COST, { 'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236, 'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568, 'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224 }); // (section 71)
+Object.assign(M.INS_COST, { 'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236, 'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568, 'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336 }); // (section 71)
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
 M.INS_COST.CONVOLVER = 172; // (49.6: an impulse of 21 ms or less; longer, more: M.convolverCost)
@@ -755,6 +755,13 @@ M.INS_COST.BBD = 88;
       ...(k === 4 ? { list: ['1 s', '2 s'] } : k === 5 ? { list: ['1/4', '1/8', '1/16'] } : {}),
     })),
   });
+  M.INSERT_TYPES.push({
+    name: 'AQUARIUM', mix: 42, help: words?.t('aquarium-about') || 'AQUARIUM',
+    params: ['sink', 'bubbles', 'hunger', 'water'].map((id, i) => ({
+      id, label: words?.t('aquarium-' + id) || id,
+      min: 0, max: 100, def: [28, 24, 18, 54][i],
+    })),
+  });
 }
 // Each effect's SETTING cube (docs/CUBE.md, "Kernel cubes"): its three most musical settings, X, Y and Z, each
 // 'id rule' and, where the engine reads its 0..100 as a quantity, 'scale low high unit' as an SPL control says it
@@ -763,6 +770,7 @@ M.INS_COST.BBD = 88;
 // threshold: decibels), time (log time), decay (feedback as the repeats it takes to die away, log), slope (a ratio as
 // 1 - 1/ratio), lin. No quantity: the setting's own 0..100, in %. An SPL effect says its own (`cube` in its program).
 M.FX_CUBE = {
+  AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   WEATHER: ['wind lin', 'rain lin', 'fog lin'],
   'TRANCE GATE': ['rate step', 'depth lin', 'smooth lin'], CHOPPER: ['slice step', 'chance lin', 'reverse lin'],
   FILTER: ['cutoff oct exp 40 15521 Hz', 'res lin', 'depth lin linear 0 4 oct'],

@@ -11,6 +11,13 @@ function suite(H,assert,room) {
   const plan = ants ? A.ants.plan : A.mishear.pass;
   const t = 5, p = 0;
   const notes = s => s.tracks[t].patterns[p].notes;
+  // The status said that the engine's song is another. It is read back when that ends, and in this test, not in the next.
+  const settle = async () => {
+    H.replyOverride = H.statusPatch = undefined;
+    listen();
+    H.frames(1);
+    await H.tick(2);
+  };
   const start = () => {
     const pat = M.song.tracks[t].patterns[p];
     const r = plan(pat,M.song);
@@ -155,9 +162,8 @@ function suite(H,assert,room) {
       clean(JSON.parse(restore));
       await H.tick(2);
     } finally {
-      H.statusPatch = undefined;
       M.transport.rec = false;
-      listen();
+      await settle();
     }
   };
   tests[room+': capture cannot record a live plan'] = async () => {
@@ -212,8 +218,7 @@ function suite(H,assert,room) {
       assert(await M.slicesToKit(0,1));
       assert.equal(notes(M.song)[0].n,80);
     } finally {
-      H.replyOverride = H.statusPatch = undefined;
-      listen();
+      await settle();
     }
   };
   return tests;
