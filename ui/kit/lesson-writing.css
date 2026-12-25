@@ -10,7 +10,7 @@
 .wr-dig { position: relative; display: inline-block; padding: 0 3px; } .wr-dig.is-up::before, .wr-dig.is-down::after { content: ""; position: absolute; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: currentcolor; } .wr-dig.is-up::before { top: -11px; } .wr-dig.is-down::after { bottom: -11px; } .wr-dig.has-1.is-down::after { bottom: -16px; }
 .wr-dig.has-1 { box-shadow: 0 5px 0 -3px #fdfcf7, 0 5px 0 -1px currentcolor; } .wr-dig.has-1, .wr-dig.has-2 { box-shadow: none; border-bottom: 2px solid currentcolor; } .wr-dig.has-2 { border-bottom: 6px double currentcolor; } .wr-dig.is-komal { border-bottom: 3px solid currentcolor; }
 .wr-at sup, .wr-at sub, .is-chart sup, .wr-pen-b sup, .wr-pen-b sub { font-size: .55em; font-weight: 700; } .wr-colon { position: absolute; left: 0; top: 50%; transform: translate(-50%, -50%); font-style: normal; color: #586268; }
-.is-gong::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; box-shadow: 0 0 0 3px #a0522d; pointer-events: none; }
+.is-gong::after { content: ""; position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -27px 0 0 -30px; border-radius: 50%; box-shadow: 0 0 0 3px #a0522d; pointer-events: none; }
 .is-chart .wr-s { flex-direction: column; justify-content: center; gap: 6px; font-size: 38px; } .is-chart .wr-s small { font: 600 14px var(--sans); color: #586268; } .is-chart .wr-s.is-half b { padding: 0 10px 2px; border-bottom: 3px solid currentcolor; }
 .wr-string { position: absolute; left: 0; right: 0; height: 1px; background: #6f7a80; } .is-tab .wr-bar { top: 42px; bottom: 23px; } .is-tab .wr-s { height: 44px; font-size: 20px; } .is-tab .wr-s b { padding: 0 4px; background: #fdfcf7; } .is-tab .wr-s.is-now b { background: #d5eadd; } .is-tab .wr-s.is-blank { max-width: 48px; background: #fff; } .is-tab .wr-s.is-blank b { background: none; }
 .wr-over { position: absolute; top: -4px; } .wr-flag { overflow: visible; fill: none; stroke: #1d2529; stroke-width: 1.8; } .wr-flag circle { fill: #1d2529; stroke: none; }
@@ -24,3 +24,4 @@
 }
 .wr-pen-b b { font-weight: 600; }
 @media (max-width: 760px) { .wr .wr-heard { order: 1; } .wr .wl-side { order: 2; } }
+@media (max-width: 760px) { .wr:has(.is-drawn) .wl-strip .ry-drum { grid-column: span 2; min-width: 0; padding: 0 4px; } }

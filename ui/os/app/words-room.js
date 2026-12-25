@@ -32,7 +32,7 @@ function voiceOf(p) {
   got.notes.forEach((n, i) => { const w = words[i] == null ? '' : words[i], last = cells[cells.length - 1];
     if (w === '-' && last) { last.notes.push({ n: n.n, l: n.l }); return; } ++k; const strong = w[0] === '\'', word = strong ? w.slice(1) : w, bare = word.replace(/-$/, '');
     cells.push({ w: word, s: n.s, notes: [{ n: n.n, l: n.l }], ...(strong ? { strong: 1 } : {}), ...(p.say && p.say[bare] ? { ph: p.say[bare] } : {}), ...(tones[k] ? { tone: tones[k] } : {}), ...(weights[k] ? { weight: +weights[k] } : {}), ...(regs[k] ? { reg: regs[k] } : {}), ...(rhymes[k] && rhymes[k] !== '0' ? { rhyme: rhymes[k] } : {}) }); });
-  return { name: p.name, sound: p.sound, lang: p.lang || 'EN', len: got.len, cells, ...(p.rows ? { rows: p.rows.map((/** @type {string} */ x) => W.voice(x + '@1').notes[0].n), labels: p.labels || [] } : {}), ...(p.grid ? { grid: p.grid } : {}), ...(p.flat ? { flat: 1 } : {}), ...(p.bar ? { bar: p.bar } : {}) };
+  return { name: p.name, sound: p.sound, ...(p.level ? { level: p.level } : {}), lang: p.lang || 'EN', len: got.len, cells, ...(p.rows ? { rows: p.rows.map((/** @type {string} */ x) => W.voice(x + '@1').notes[0].n), labels: p.labels || [] } : {}), ...(p.grid ? { grid: p.grid } : {}), ...(p.flat ? { flat: 1 } : {}), ...(p.bar ? { bar: p.bar } : {}) };
 }
 const lenOf = (/** @type {any} */ c) => c.notes.reduce((/** @type {number} */ a, /** @type {any} */ n) => a + n.l, 0);
 const SCALE = [0, 2, 4, 5, 7, 9, 11];

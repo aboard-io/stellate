@@ -22,7 +22,7 @@
 .wl-b:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; z-index: 4; }
 .wl-run { position: absolute; inset: 24px 14px 8px; pointer-events: none; } .has-names .wl-run { left: 56px; }
 .wl-now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--green); z-index: 5; }
-.wl-side { display: grid; gap: 14px; max-width: 640px; }
+.wl-side { display: grid; gap: 14px; position: sticky; bottom: 0; z-index: 6; max-width: 1080px; padding: 6px 0 14px; background: var(--bg); } .wl-side > * { max-width: 760px; } .wl-side:not(:has(> :not([hidden]))) { display: none; }
 .wl-side .ry-drum, .wl-picks .ry-drum { min-height: 44px; padding: 0 14px; font-size: 14px; }
 .wl-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .wl-who { min-width: 44px; margin-right: 4px; font: 700 17px var(--sans); }
 .wl-say { display: flex; align-items: center; gap: 8px; font: 600 14px var(--sans); } .wl-word { width: 130px; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: var(--r); background: #fff; box-shadow: var(--sunk); font: 600 17px var(--sans); color: var(--ink); }
@@ -30,7 +30,7 @@
 .wl .ry-pad { min-height: 92px; }
 @media (max-width: 760px) {
   .wl { gap: 12px; } .wl-box { gap: 10px; } .wl-sys { padding: 0 8px 8px; border-radius: 10px; } .wl-sys.has-names { padding-left: 42px; } .wl-run { inset: 24px 8px 4px; } .has-names .wl-run { left: 42px; } .wl-beats { height: 24px; }
-  .wl-side { position: sticky; bottom: 0; z-index: 6; gap: 8px; margin: 0 -14px; padding: 8px 14px 14px; background: var(--bg); } .wl-side:not(:has(> :not([hidden]))) { display: none; }
+  .wl-side { gap: 8px; margin: 0 -14px; padding: 8px 14px 14px; background: var(--bg); }
   .wl .ry-hands { position: static; margin: 0; padding: 0; } .wl .ry-pad { min-height: 76px; } .wl-strip { display: grid; grid-template-columns: 1fr 1fr; } .wl-who, .wl-say { grid-column: 1 / -1; } .wl-b { font-size: 13px; }
   .lr:has(.wl) .lr-learned.is-empty { display: none; }
 }

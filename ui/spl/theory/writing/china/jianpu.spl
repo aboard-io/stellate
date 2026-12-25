@@ -11,7 +11,7 @@ let example = {
   who: "Singers, school classes, players of Chinese instruments",
   bpm: 84,
   parts: [
-    {name: "FLUTE", sound: "Flute, model", text: "e4@4 e4@2 g4@2 a4@2 c5@2 c5@2 a4@2 g4@4 g4@2 a4@2 g4@8 -@12", system: "degree", signs: "3@4 3@2 5@2 6@2 1'@2 1'@2 6@2 5@4 5@2 6@2 5@8", script: "numbers", pent: 1},
+    {name: "FLUTE", sound: "Flute, model", text: "e4@4 e4@2 g4@2 a4@2 c5@2 c5@2 a4@2 g4@4 g4@2 a4@2 g4@8", system: "degree", signs: "3@4 3@2 5@2 6@2 1'@2 1'@2 6@2 5@4 5@2 6@2 5@8", script: "numbers", pent: 1},
   ],
   marks: [{at: 0, len: 16, says: "Mo li hua, the opening"}, {at: 10, len: 4, says: "a dot above: an octave up"}, {at: 24, len: 8, says: "a dash: one beat more"}],
   use: "1 is do, whatever the key. A line under a number halves its length, and a dash after it adds a beat.",
