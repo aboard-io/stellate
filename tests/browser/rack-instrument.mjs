@@ -7,6 +7,10 @@ const browser = await chromium.launch();
 try {
   for (const width of [390, 1280]) {
     const errors = [];
+    const picture = async (name, page) => {
+      const to = process.env.SHOTS;
+      if (to) await page.screenshot({ path: `${to}/${name}-${width}.png` });
+    };
     const ctx = await browser.newContext({ viewport: { width, height: 844 },
       hasTouch: width === 390 });
     const p = await room(ctx, 'rack:silverfish', { errors });
@@ -27,17 +31,20 @@ try {
     await p.fill('[data-mk=label]', 'Bite');
     assert.equal(await depth(), before);
     assert(await p.locator('.rk-make').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+    await picture('make', p.page);
     await action('save');
     await p.waitForSelector('.rk-make', { state: 'detached' });
     assert.equal(await depth(), before + 1);
     await p.page.waitForFunction(n =>
       S88Surface.page.g.browse.search(n).some(e => e.name === n && e.family === 'Bass'), name);
-    await p.evaluate(track => S88SplHome.act({ do: 'open_instrument', track }), track);
+    // (it leaves the rack's page, and this call with it)
+    await p.evaluate(track => { setTimeout(() => S88SplHome.act({ do: 'open_instrument', track })); }, track);
     const page = p.page;
     const bank = page.locator('.fc-bank');
     await bank.waitFor();
     assert.equal(await bank.locator('[role=slider]').count(), 8);
     assert(await bank.evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+    await picture('play', page);
     await bank.getByRole('slider', { name: 'Bite' }).press('End');
     assert.equal(await page.evaluate(t => S88Hosts.main(S88.song, t)[0].value, track), 100);
     await page.click('[data-k=racktext]');
