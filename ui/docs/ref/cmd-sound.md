@@ -27,6 +27,7 @@ Table: Commands on this page
 | [`morph.time`](#morph-time) | Sets how long one leg of the path takes, in milliseconds or as a note length. |
 | [`preset.delete`](#preset-delete) | Deletes a preset of your own from the library. |
 | [`preset.load`](#preset-load) | Loads a preset by its name into a track, a pad, an operator, an effect slot or a pattern. |
+| [`rack.instrument`](#rack-instrument) | Makes the selected rack a playable instrument and keeps its SPL in Sounds. |
 | [`solid.add`](#solid-add) | Adds a solid to the MOTION scene and selects it: a basic shape, letters, a chart, or a model from the library. |
 | [`solid.amb`](#solid-amb) | Sets the ambient light, which lights every face the same. |
 | [`solid.cam`](#solid-cam) | Sets one value of the camera that sees the solids. |
@@ -445,6 +446,41 @@ and 39 more changes
 ```
 
 See also: [`sound.keep`](cmd-sound.md#sound-keep).
+
+## rack.instrument
+
+```text
+rack.instrument name=TEXT family=TEXT [slots=LIST] [module=TEXT] [replace=TRUE]
+```
+
+Makes the selected rack a playable instrument and keeps its SPL in Sounds.
+
+Table: Arguments of rack.instrument
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name to show on the track and in Sounds, up to 24 characters. |
+| `family` | string | Yes |  |  | The group in Sounds where the instrument belongs, such as Bass or Keys. |
+| `slots` | list | No |  |  | Up to eight knobs in order. Each has a name and a list of targets. Each target has a panel key and optional from and to values in panel units. Put the larger value first to reverse it. Omit slots to use the suggested knobs. |
+| `module` | string | No |  |  | The panel name of a sound source to play on its own. Omit for the whole rack. |
+| `replace` | true or false | No |  |  | Set to true to replace a saved instrument with the same name. |
+
+> **Note:** Use the knob name with track.knob or instrument.cc. A lane uses host: followed by the name. Values run from 0 to 100.
+
+```spl alone
+use "classics"
+track.select t=1
+silverfish(rack("SILVERFISH"), {})
+rack.instrument name="Silver bass" family="Bass"
+```
+
+```result
+song.tracks[1].patch.name: changed
+song.tracks[1].patch.ops[0].wave: changed
+song.tracks[1].patch.ops[0].pos: changed
+song.tracks[1].patch.ops[0].table: changed
+and 18 more changes
+```
 
 ## solid.add
 

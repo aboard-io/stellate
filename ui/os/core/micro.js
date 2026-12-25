@@ -811,7 +811,11 @@
       if (!n || n.type !== 'BLOCK') { nodes.push(n); continue; }
       const blk = /** @type {{ name?: string, graph?: MicroGraph } | undefined} */ (/** @type {any} */ (n).block);
       const inner0 = blk && blk.graph; if (!inner0 || !Array.isArray(inner0.nodes)) return 'BLOCK ' + n.id + ' HAS NOTHING IN IT';
-      const inner = flatten(inner0, depth + 1); if (typeof inner === 'string') return inner;
+      const passes = typeof window !== 'undefined' && window.S88RackPasses;
+      const prepared = /** @type {any} */ (passes ? passes.prepare(inner0) : inner0);
+      if (prepared.error) return prepared.error;
+      const inner = flatten(prepared, depth + 1);
+      if (typeof inner === 'string') return inner;
       const id = (/** @type {string} */ x) => n.id + '/' + x;
       const ins = inner.nodes.filter(m => m.type === 'IN').map(m => m.id), outs = inner.nodes.filter(m => m.type === 'OUT').map(m => m.id);
       // what feeds the block: its L, R and K1..K4 by place
@@ -821,7 +825,9 @@
       for (const m of inner.nodes) if (m.type !== 'IN' && m.type !== 'OUT') nodes.push(Object.assign({}, m, { id: id(m.id), p: Object.assign({}, m.p || {}) }));
       // the KNOBs inside: turned by K1..K4's cable, else by a NUMBER of the block's setting
       for (const m of inner.nodes) if (m.type === 'KNOB' && !(inner.wires || []).some(w => w.to === m.id)) {
-        const k = Math.max(0, Math.min(3, Math.round(+((m.p || {}).knob || 0)))), f = feed[2 + k];
+        const k = Math.max(0, Math.round(+((m.p || {}).knob || 0)));
+        if (k >= 4) continue; // Live rack slots pass through the block unchanged.
+        const f = feed[2 + k];
         if (f) wires.push({ from: f.from, out: f.out, to: id(m.id), in: 0 });
         else { const v = (n.p || {})['K' + (k + 1)], num = id(m.id) + '#'; nodes.push({ id: num, type: 'NUMBER', x: 0, y: 0, p: { v: v != null ? +v : 0.5 } }); wires.push({ from: num, out: 0, to: id(m.id), in: 0 }); }
       }

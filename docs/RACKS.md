@@ -32,6 +32,39 @@ one undo step.
   the sound glides there over 50 ms (`Machine::retune`). Switches and counts change at once. A rack keeps its loudness while a
   knob turns, so a level knob is heard as one.
 
+## Make this an instrument
+
+Choose **Make this an instrument** at the top of the rack. Give it a name and choose a
+sound family. Leave **Play** on **Whole rack** or pick a sound source such as East’s VCO 1.
+The keyboard and output come with it. A panel that needs audio tells you why it cannot play alone.
+
+Choose a numbered place and tap a panel knob to link it. Link several to turn them together.
+Each link has its own **From** and **To** in panel units. **Reverse** swaps them.
+Remove a link beside its range, or remove the whole knob beside its name.
+**Earlier** and **Later** change the order on Sound and on a controller.
+
+**Keep instrument** puts a copy in this browser’s Sounds library. Undo also restores the
+previous library copy. The song carries the rack, its knobs and their settings.
+**Instrument SPL** on the instrument face edits the copy on the track.
+Choose **Open rack** to change the patch or keep the edited sound under a new name.
+
+In SPL, omit `slots` to take the suggestions. With East already on track 2, one knob can blend
+its two oscillators.
+
+```spl
+track.select t=1
+let pair = [{key: "mixer.g1.amt", from: 0, to: 100},
+            {key: "mixer.g2.amt", from: 100, to: 0}]
+rack.instrument name="Two reeds" family="Keys" slots=[{name: "Blend", targets: pair}]
+track.knob t=1 key="Blend" value=75
+instrument.cc t=1 key="Blend" cc=73
+auto.add track=1 param="host:Blend"
+```
+
+The first control sets the knob’s starting position. Each linked control follows that position
+within its own range. The saved SPL lists the knob names in `graph.instrument.slots` and the
+corresponding controls in `graph.moves`, with endpoints in engine units.
+
 ## Juice
 
 **JUICE** in the bar is what real parts do to a sound, 0 to 100, 50 as a rack ships. In SPL it is `design.juice amount=50`.

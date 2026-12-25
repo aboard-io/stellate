@@ -1063,7 +1063,10 @@ A.splRun = async src => {
   /** @type {ReturnType<typeof checkpoint> | undefined} */
   let prior;
   const command=()=>{if (!active) otherCommand=true;};
-  const observe=(/** @type {string} */ why)=>{
+  const recorded = /** @type {Op[]} */ ([]);
+  const observe = (/** @type {string} */ why, /** @type {Op[]} */ ops,
+    /** @type {Op[]} */ step) => {
+    if (active && why === 'user' && step.length) recorded.push(step[0]);
     if (!active || why==='load' || why==='undo' || why==='redo') interrupted=true;
   };
   const draft=A.pixelDraft();
@@ -1114,6 +1117,8 @@ A.splRun = async src => {
       }
     }
   }
+  // Failed runs never publish instruments, even when partial song edits survive.
+  if (!r.ok) A.cancelInstruments?.(recorded);
   // Keep partial edits for an ordinary script. A study that replaced the
   // song must give it back on failure, unless another edit intervened.
   if (prior && !r.ok && replaced && !interrupted && Doc.history.length>from) {

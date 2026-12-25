@@ -6374,6 +6374,14 @@
       "value"
     ],
     "rack.flat": [],
+    "rack.instrument": [
+      "name",
+      "family",
+      "slots",
+      "module",
+      "replace",
+      "value"
+    ],
     "rack.juice": [
       "value",
       "quick"

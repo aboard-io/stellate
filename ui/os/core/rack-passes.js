@@ -28,7 +28,8 @@ const movable = (g, node, param) => {
   if (n.type === 'MODEL IN' || (n.type === 'JOINT IN' && param !== 'kind')) return { ok: true, how: 'model' }; // (a number of the patch's, not the program's)
   const i = T(n.type).ins.findIndex(q => q[0] === param);
   if (i < 0) return { ok: false, why: 'It is read once, as a note starts' };
-  if (wiredTo(g, n, i)) return { ok: false, why: 'A cable moves it already' };
+  if (wiredTo(g, n, i) || g.cube?.cords?.some((/** @type {any[]} */ wires) =>
+    wiredTo({ wires }, n, i))) return { ok: false, why: 'A cable moves it already' };
   return { ok: true, how: 'input' };
 };
 
@@ -49,7 +50,10 @@ const sourceOf = (/** @type {any} */ n) => (n.type === 'KNOB' && n.p && Math.rou
 /** { cube: does it follow the point, routes: [{ src, slot }] } @param {any} g */
 const wants = g => {
   const used = new Set(((g && g.moves) || []).map((/** @type {any} */ m) => m.slot)), free = Array.from({ length: SLOTS }, (_, i) => SLOTS - 1 - i).filter(i => !used.has(i)), src = [...new Set((((g && g.nodes) || [])).map(sourceOf))].filter(q => q >= 0).sort((a, b) => a - b);
-  return { cube: !!(g && g.cube) || src.some(q => q < 3), routes: src.filter(q => q >= 3 && SOURCES[q]).slice(0, free.length).map((q, i) => ({ src: SOURCES[q], slot: free[i] })) };
+  const hands = src.filter(q => q >= 3 && SOURCES[q]);
+  const routes = hands.slice(0, free.length).map((q, i) => ({ src: SOURCES[q], slot: free[i] }));
+  return { cube: !!g?.cube || src.some(q => q < 3), routes,
+    ...(hands.length > free.length ? { short: true } : {}) };
 };
 const sources = (/** @type {any} */ g) => {
   const w = wants(g);
@@ -202,6 +206,19 @@ const prepare = (g, whole) => {
 };
 /** where a value stands on a move's reach, 0 to 100, and back (CURVE: even in octaves) */
 const norm = (/** @type {any} */ m, /** @type {number} */ v) => clamp(100 * (m.curve && m.lo > 0 && m.hi > 0 ? Math.log(Math.max(v, 1e-9) / m.lo) / Math.log(m.hi / m.lo) : (v - m.lo) / ((m.hi - m.lo) || 1)), 0, 100);
+// The classics declare their live controls with design.ride in classics.spl.
+// Choose from those same plug-in slots without remapping any host parameter.
+/** @type {Record<string, [string, Record<string, string>]>} */
+const fronts = {
+  silverfish: ['Bass', { cutoff: 'Cutoff', resonance: 'Reso', env: 'Env', decay: 'Decay',
+    accent: 'Accent', tune: 'Tune', wave: 'Wave', drive: 'Drive' }],
+  walnut: ['Bass', { cutoff: 'Cutoff', emphasis: 'Peak', contour: 'Contour', vol1: 'Low',
+    vol2: 'Middle', vol3: 'High', feedback: 'Feedback', decay: 'Decay' }],
+  quintet: ['Brass', { cutoff: 'Cutoff', resonance: 'Peak', env_amount: 'Env', wheel: 'Wheel',
+    bend: 'Bend', poly_env: 'Contour', lfo: 'Speed', mix_b: 'Blend' }],
+  orrery: ['Texture', { cutoff: 'Cutoff', resonance: 'Peak', env_cut: 'Env', shape: 'Shape',
+    detune: 'Detune', lfo1_rate: 'Orbit', env2_release: 'Release', wide: 'Width' }]
+};
 const denorm = (/** @type {any} */ m, /** @type {number} */ q) => (m.curve && m.lo > 0 && m.hi > 0 ? m.lo * Math.pow(m.hi / m.lo, q / 100) : m.lo + (m.hi - m.lo) * q / 100);
 
 /** knob NAME of node ID put on the next of the twelve, over all of its reach: a script's way of saying which knobs lanes,
@@ -212,7 +229,24 @@ const ride = (g, a) => {
   if (slot >= SLOTS) return 'All twelve are used'; if (M.some((/** @type {any} */ m) => m.node === n.id && m.param === name)) return '';
   const model = n.type === 'MODEL IN' && g.nodes.find((/** @type {any} */ x) => x.type === 'MODEL' && x.mod === n.mod), i = model && root.S88NetUnits.get(model.unit).in.find((/** @type {any} */ q) => q.name === n.port);
   const q = T(n.type).params.find((/** @type {any} */ x) => x[0] === name) || [name, 0, 0, 1], d = n.dial && n.dial[name];
-  M.push(i ? { slot, node: n.id, param: name, lo: i.lo, hi: i.hi, curve: i.log ? 1 : 0 } : { slot, node: n.id, param: name, lo: q[2], hi: q[3], curve: d && d.curve === 'log' && q[2] > 0 ? 1 : 0 }); return '';
+  M.push(i ? { slot, node: n.id, param: name, lo: i.lo, hi: i.hi, curve: i.log ? 1 : 0 }
+    : { slot, node: n.id, param: name, lo: q[2], hi: q[3],
+      curve: d && d.curve === 'log' && q[2] > 0 ? 1 : 0 });
+  const face = model ? fronts[model.unit] : null;
+  if (face && !g.instrument && M.length >= 8) {
+    const [family, labels] = face, by = nodeMap(g);
+    const slots = M.flatMap((/** @type {any} */ m) => {
+      const knob = by.get(m.node);
+      const name = knob.mod === n.mod && labels[knob.port];
+      return name ? [{ id: 'k/' + (m.slot + 1), name, slot: m.slot }] : [];
+    });
+    if (slots.length === 8) {
+      const starts = stand(g);
+      for (const s of slots) s.start = starts[s.slot];
+      g.instrument = { family, slots, next: SLOTS + 1 };
+    }
+  }
+  return '';
 };
 /** where the twelve stand for the knobs of G as they are set @param {any} g @param {number[]} [rack] */
 const stand = (g, rack) => { const out = Array.from({ length: SLOTS }, (_, i) => (rack || [])[i] ?? 50); for (const m of g.moves || []) { const n = g.nodes.find((/** @type {any} */ x) => x.id === m.node), q = n && T(n.type).params.find((/** @type {any} */ x) => x[0] === m.param); if (q) out[m.slot] = Math.round(norm(m, n.p && n.p[m.param] != null ? +n.p[m.param] : +q[1]) * 1000) / 1000; } return out; };

@@ -164,12 +164,75 @@ C.defs('modular', [
       return refuse('This voice has no room for more knobs that differ.'); } },
 ]);
 
+// Associate a library write with its recorded op. SPL may group several of these.
+// Only restore a copy if it is still ours (another tab may have replaced it).
+const keeps = new WeakMap();
+/** @param {string} why @param {Op[]} recorded */
+function replay(why, recorded) {
+  for (const op of why === 'undo' ? recorded.slice().reverse() : recorded) {
+    const r = keeps.get(op);
+    if (!r) continue;
+    const [from, to] = why === 'undo' ? [r.item, r.before] : [r.before, r.item];
+    const current = HS().kept(r.item.name);
+    if (current?.src === from?.src) HS().replace(r.item.name, to);
+  }
+}
+A.cancelInstruments = recorded => {
+  replay('undo', recorded);
+  for (const op of recorded) keeps.delete(op);
+};
+window.S88Doc.listeners.push((why, ops, recorded) => {
+  if (why === 'undo' || why === 'redo') replay(why, recorded);
+  else if (recorded.length && keeps.has(ops[0])) {
+    keeps.set(recorded[0], keeps.get(ops[0]));
+  }
+});
+// Whole graph edits and song imports also pass through the same face checks.
+window.S88Doc.rules.push((was, song) => {
+  if (was?.micro === song.micro) return null;
+  const repairs = [];
+  for (const [i, entry] of (song.micro || []).entries()) {
+    if (entry === was?.micro?.[i] || !entry?.graph) continue;
+    const error = HS().checkFace(entry.graph, entry.name);
+    if (!error) continue;
+    if (was) return { no: error };
+    repairs.push(O.set(['micro', i, 'graph', 'instrument'], undefined));
+  }
+  return repairs.length ? repairs : null;
+});
+const msg = /** @type {any} */ (window).S88L10n.t;
+C.defs('modular', [
+  { id: 'rack.instrument', ...RACK, noIcon: 'a form',
+    args: { name: 'str', family: 'str', slots: 'list?', module: 'str?', replace: 'bool?' },
+    label: () => msg('rack-make'), tip: () => msg('rack-make-tip'),
+    whyNot: () => msg('rack-make-no-rack'), gen: () => null,
+    run: (c, a, options = {}) => {
+      A.rackError = '';
+      const r = HS().make(c.s, c.t, a);
+      if (r.error) return refuse(r.error);
+      const { item } = r;
+      const before = HS().kept(item.name);
+      if (window.S88Library?.find(item.name)) return refuse(msg('rack-make-reserved'));
+      if (before && !a.replace) return refuse(msg('rack-make-taken'));
+      if (options.expect) return r.ops;
+      if (HS().replace(item.name, item)) return refuse(msg('rack-make-full'));
+      const doc = window.S88Doc;
+      const { label = msg('rack-make'), history, played, merge } = options;
+      keeps.set(r.ops[0], { before, item });
+      if (!doc.dispatch(r.ops, { label, merge, history: !played && history !== false })) {
+        HS().replace(item.name, before);
+        return false;
+      }
+      return true;
+    } },
+]);
+
 // ======================================================================= an instrument with a page of its own (os/core/hosts.js)
 // A rack or a studio a track plays: twelve of its knobs are RACK 1 to 12, which a lane, an LFO or a controller moves; what a studio
 // keeps is its state. T: the track.
 const host = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const tr = c.s.tracks[a.t]; return (tr && /** @type {any} */ (tr).host) || null; };
 const inst = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] && HS() ? HS().at(c.s, a.t) : null);
-const knobIn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => HS().params(c.s, a.t).find((/** @type {any} */ p) => p.key === a.key);
+const knobIn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => HS().knob(c.s, a.t, a.key);
 const HOST = { when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!inst(c, a), whyNot: 'The track has no instrument with a page of its own', needs: () => null };
 const hostTrack = (/** @type {CommandCtx} */ c, /** @type {(k: any) => boolean} */ f) => c.s.tracks.findIndex((_, i) => { const x = HS().at(c.s, i); return !!x && f(x); });
 C.defs('modular', [
@@ -184,7 +247,13 @@ C.defs('modular', [
   // CC under 0 takes the controller off
   { id: 'instrument.cc', ...HOST, writes: ['tracks'], args: { t: 'int', cc: 'int', key: 'str' }, label: 'MIDI KNOB', noIcon: 'a word', tip: 'A knob of a MIDI controller moves a knob of the instrument', when: (c, a) => !!inst(c, a) && !!knobIn(c, a) && a.cc < 128, whyNot: 'The instrument has no such knob',
     gen: (c, r) => { const t = hostTrack(c, () => true), p = t >= 0 && pick(r, HS().params(c.s, t)); return p ? { t, cc: Math.floor(r() * 128), key: p.key } : null; },
-    run: (c, a) => { const h = host(c, a), cc = Object.fromEntries(Object.entries((h && h.cc) || {}).filter(([k, v]) => v !== a.key && k !== String(a.cc))); if (a.cc >= 0) cc[a.cc] = a.key; return [O.set(['tracks', a.t, 'host'], h ? { ...O.clone(h), cc } : { id: 'rack', v: 1, name: '', notes: 'KEYS', cc })]; } },
+    run: (c, a) => { const h = host(c, a), key = knobIn(c, a).key;
+      const cc = Object.fromEntries(Object.entries(h?.cc || {})
+        .filter(([k, v]) => v !== key && k !== String(a.cc)));
+      if (a.cc >= 0) cc[a.cc] = key;
+      const rack = { id: 'rack', v: 1, name: '', notes: 'KEYS' };
+      return [O.set(['tracks', a.t, 'host'], { ...O.clone(h || rack), cc })];
+    } },
   // DATA: what an instrument's script says (S88Hosts.read), a rack's or a studio's
   { id: 'instrument.put', args: { t: 'int', data: 'obj' }, writes: ['tracks', 'micro', 'tables'], label: (c, a) => ('INSTRUMENT ' + String((a.data || {}).name || '')).trim(), noIcon: 'a script', tip: 'Put a saved instrument on a track', when: (c, a) => !!c.s.tracks[a.t] && !!a.data && !HS().presetOps(c.s, a.t, a.data).error, whyNot: (c, a) => !c.s.tracks[a.t] ? 'No track' : a.data ? HS().presetOps(c.s, a.t, a.data).error : 'There is no instrument there',
     gen: c => { const t = hostTrack(c, x => x.kind === 'studio'), h = t >= 0 && host(c, { t }); return h ? { t, data: O.clone(h) } : null; }, run: (c, a) => HS().presetOps(c.s, a.t, a.data).ops },

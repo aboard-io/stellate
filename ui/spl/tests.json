@@ -415,7 +415,8 @@
   "the beat {name}"
  ],
  "tests/racks.test": [
-  "{name} plays a note"
+  "{name} plays a note",
+  "rack instrument links two knobs in opposite directions"
  ],
  "tests/scores.test": [
   "{id} plays"

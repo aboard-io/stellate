@@ -104,6 +104,226 @@ function outsHtml(s) {
   const to = s.tracks[state.track].auxOut || [], places = ['Main'].concat((s.groups || []).map(g => g.name), (s.groups || []).length < M().MAX_GROUPS ? ['New group'] : []);
   return `<div class="rkb-outs" role="group" aria-label="Aux outputs" title="Where each AUX OUT goes: into the rack's main output, or to a mixer group of its own">${outs.map(o => `<label class="rkb-lbl">Out ${o.n} <select class="p-field" data-rk-sel="aux${o.n}" aria-label="Aux output ${o.n}">${places.map((n, i) => opt(i, n, i === (to[o.n - 1] || 0))).join('')}</select></label>`).join('')}</div>`;
 }
+// A form is a draft until Keep. Pointing at a cap here never turns it.
+let making = null;
+function startMaking(module = '') {
+  finishTurn();
+  const t = state.track, d = root.S88Hosts.draft(song(), t, module);
+  if (d.error) {
+    if (making) { making.error = d.error; paintMaking(); }
+    else say(d.error, true);
+    return;
+  }
+  const scale = making?.scale ?? state.scale;
+  state.side = '';
+  making = { ...d, module, scale, at: 0, track: t, design: rackNow().at.design };
+  draw();
+}
+function paintMaking() {
+  const box = state.el.querySelector('.rk-make'), d = making;
+  if (!box || !d) return;
+  const { slots, at, list } = d, s = slots[at];
+  const labels = {
+    name: msg('rack-make-name'), family: msg('rack-make-family'), source: msg('rack-make-source'),
+    save: msg('rack-make-save'), cancel: msg('rack-make-cancel'), label: msg('rack-make-label'),
+    target: msg('rack-make-target'), start: msg('rack-make-start'), end: msg('rack-make-end'),
+    flip: msg('rack-make-flip'), drop: msg('rack-make-drop'), left: msg('rack-make-left'),
+    right: msg('rack-make-right'), replace: msg('rack-make-replace')
+  };
+  const word = k => esc(labels[k]);
+  const named = (k, control) => esc(msg('rack-make-control-action',
+    { action: labels[k], control }));
+  const formKey = (act, k, control = '') =>
+    `<button type="button" data-make="${act}" class="p-btn"
+      ${control ? 'aria-label="' + named(k, control) + '"' : ''}>${word(k)}</button>`;
+  const field = (id, label, v, n = 24) =>
+    `<label>${word(label)}<input class="p-field" data-mk="${id}"
+      ${id === 'family' ? 'list="mk-families"' : ''}
+      maxlength="${n}" value="${esc(v)}"></label>`;
+  const tabs = Array.from({ length: 8 }, (_, i) => {
+    const title = slots[i]?.name || msg('rack-make-empty');
+    const place = msg('rack-make-place', { number: i + 1 });
+    return `<button type="button" class="k-seg-btn" data-make="slot${i}"
+      aria-label="${esc(place + ' ' + title)}" aria-pressed="${i === at}"
+      ${i > slots.length ? 'disabled' : ''}>${i + 1} ${esc(title)}</button>`;
+  }).join('');
+  const range = (x, i) => {
+    const p = list.find(q => q.key === x.key);
+    const unit = p.unit ? ' (' + p.unit + ')' : '';
+    const end = (k, label) => `<label>${word(label)}${esc(unit)}
+      <input type="number" class="p-field" data-mk="${k}" data-i="${i}"
+        aria-label="${named(label, p.name + unit)}"
+        min="${p.min}" max="${p.max}" step="any" value="${x[k]}"></label>`;
+    return `<div class="mk-range" tabindex="-1"><b>${esc(p.name)}</b>
+      ${end('from', 'start')}${end('to', 'end')}
+      ${formKey('flip' + i, 'flip', p.name)}${formKey('drop' + i, 'drop', p.name)}</div>`;
+  };
+  const modules = state.rack3.modules.filter(m => !['OUT', 'KEYS'].includes(m.name));
+  const families = new Set((root.S88Library?.items() || [])
+    .filter(x => x.shelf === 'Instruments').map(x => x.family).filter(Boolean));
+  const taken = root.S88Hosts.kept(d.name);
+  box.innerHTML = `<div class="mk-actions"><strong>${esc(msg('rack-make'))}</strong>
+    ${formKey('save', 'save')}${formKey('cancel', 'cancel')}</div>
+    <div class="mk-fields">${field('name', 'name', d.name)}
+    ${field('family', 'family', d.family)}
+    <datalist id="mk-families">
+      ${[...families].sort().map(x => opt(x, x, false)).join('')}
+    </datalist>
+    <label>${word('source')}<select class="p-field" data-mk="module">
+    ${opt('', msg('rack-make-all'), !d.module)}
+    ${modules.map(m => opt(m.name, m.name, m.name === d.module)).join('')}</select></label></div>
+    <label class="mk-replace" ${taken ? '' : 'hidden'}>
+      <input type="checkbox" data-mk="replace" ${d.replace ? 'checked' : ''}>
+      ${word('replace')}</label>
+    <div class="mk-tabs">${tabs}</div>
+    <div class="mk-controls">${s ? field('label', 'label', s.name, 8) : ''}
+      ${s && at > 0 ? formKey('left', 'left') : ''}
+      ${s && at < slots.length - 1 ? formKey('right', 'right') : ''}
+      ${s ? formKey('remove', 'drop', s.name || msg('rack-make-empty')) : ''}
+      <label>${word('target')}<select class="p-field" data-mk="pick">
+      ${opt('', msg('rack-make-empty'), true)}
+      ${list.filter(p => !p.why).map(p => opt(p.key, p.name, false)).join('')}
+      </select></label></div>
+    <div role="status" class="mk-hint">${esc(d.error || msg('rack-make-hint'))}</div>
+    ${s ? s.targets.map(range).join('') : ''}`;
+  const more = state.el.querySelector('[data-make=more]');
+  const count = s?.targets.length || 0;
+  more.textContent = msg('rack-make-more', { count });
+  const zoom = state.el.querySelector('[data-make=zoom]');
+  zoom.textContent = msg(d.zoom ? 'rack-make-fit' : 'rack-make-zoom');
+  more.hidden = !count;
+  box.scrollTop = d.scroll || 0;
+  d.scroll = 0;
+  if (count === 1 && box.scrollHeight <= box.clientHeight + 1) more.hidden = true;
+  for (const cap of state.el.querySelectorAll('[data-rk-node], [data-cl-wheel], [data-cl-pick]')) {
+    const k = cap.dataset;
+    const key = k.clWheel || k.clPick || k.rkNode + '.' + k.rkParam;
+    cap.classList.toggle('mk-linked', !!s?.targets.some(x => x.key === key));
+  }
+  place();
+}
+function linkControl(key) {
+  const d = making, { slots, at } = d, p = d.list.find(q => q.key === key);
+  d.error = '';
+  if (!p || p.why) d.error = p?.kind === 'switch' || p?.kind === 'choice'
+    ? msg('rack-make-discrete') : msg('rack-make-fixed');
+  else if (slots[at]?.targets.some(x => x.key === key)) d.error = msg('rack-make-linked');
+  else {
+    const target = root.S88Hosts.target(p);
+    const current = slots[at] || { name: p.label.slice(0, 8), targets: [] };
+    if (!current.targets.length) current.name = p.label.slice(0, 8);
+    slots[at] = current;
+    // Taking a control from another place moves it, including from a suggested knob.
+    for (const slot of slots) slot.targets = slot.targets.filter(x => x.key !== key);
+    current.targets.push(target);
+    d.slots = slots.filter(slot => slot.targets.length || slot === current);
+    d.at = d.slots.indexOf(current);
+  }
+  paintMaking();
+}
+function makeAction(id) {
+  const d = making, { at, slots } = d, s = slots[at], i = Number(id.slice(4));
+  d.error = '';
+  const box = state.el.querySelector('.rk-make');
+  if (id === 'more') {
+    box.scrollTop = box.scrollHeight;
+    box.querySelector('.mk-range:last-child')?.focus({ preventScroll: true });
+    return;
+  }
+  if (id === 'zoom') {
+    d.zoom = !d.zoom;
+    state.el.querySelector('[data-make=zoom]').textContent =
+      msg(d.zoom ? 'rack-make-fit' : 'rack-make-zoom');
+    place();
+    return;
+  }
+  if (id === 'cancel') { state.scale = d.scale; making = null; draw(); return; }
+  if (id === 'save') {
+    const { name, family, module, replace } = d;
+    if (run('rack.instrument', { name, family, slots, module, replace: !!replace }) === false) {
+      d.error = root.S88App.rackError;
+      paintMaking();
+      return;
+    }
+    state.scale = d.scale;
+    making = null;
+    if (module) { state.tab = 'small'; state.rack = ''; }
+    say(msg('rack-make-saved', { name, family }));
+    draw();
+    state.host?.changed?.(d.track);
+    return;
+  }
+  if (id.startsWith('slot')) d.at = i;
+  if (id === 'remove') { slots.splice(at, 1); d.at = Math.min(at, slots.length); }
+  if (id === 'left' || id === 'right') {
+    d.at += id === 'left' ? -1 : 1;
+    slots.splice(d.at, 0, ...slots.splice(at, 1));
+  }
+  if (/^(drop|flip)/.test(id)) d.scroll = box.scrollTop;
+  if (id.startsWith('drop')) {
+    s.targets.splice(i, 1);
+    if (!s.targets.length) s.name = '';
+  }
+  if (id.startsWith('flip')) {
+    const x = s.targets[i];
+    [x.from, x.to] = [x.to, x.from];
+  }
+  paintMaking();
+}
+function bindMaking(el) {
+  el.addEventListener('input', e => {
+    const b = e.target, k = b.dataset.mk, d = making;
+    if (!k || !d) return;
+    const s = d.slots[d.at];
+    if (k === 'label') {
+      s.name = b.value;
+      const tab = el.querySelector(`[data-make="slot${d.at}"]`);
+      const title = b.value || msg('rack-make-empty');
+      const place = msg('rack-make-place', { number: d.at + 1 });
+      tab.textContent = d.at + 1 + ' ' + title;
+      tab.setAttribute('aria-label', place + ' ' + title);
+      el.querySelector('[data-make=remove]').setAttribute('aria-label',
+        msg('rack-make-control-action', { action: msg('rack-make-drop'), control: title }));
+    }
+    if (k === 'name' || k === 'family') d[k] = b.value;
+    if (k === 'name') {
+      d.replace = false;
+      el.querySelector('[data-mk=replace]').checked = false;
+      const taken = root.S88Hosts.kept(d.name);
+      el.querySelector('.mk-replace').hidden = !taken;
+    }
+    if (k === 'replace') d.replace = b.checked;
+    if (k === 'from' || k === 'to') s.targets[b.dataset.i][k] = b.valueAsNumber;
+  });
+  el.addEventListener('change', e => {
+    if (e.target.dataset.mk === 'module') startMaking(e.target.value);
+    if (e.target.dataset.mk === 'pick' && e.target.value) linkControl(e.target.value);
+  });
+  const capture = ev => {
+    if (!making) return;
+    const cap = ev.target.closest('[data-rk-node], [data-cl-wheel], [data-cl-pick]');
+    if (!cap && !ev.target.closest('.rk-case')) return;
+    if (ev.type === 'keydown' && ev.key === 'Tab') return;
+    if (ev.type === 'wheel' || ev.type === 'pointerdown' && ev.pointerType === 'touch') {
+      ev.stopImmediatePropagation();
+      return;
+    }
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    if (!cap || !['click', 'keydown'].includes(ev.type) ||
+        ev.type === 'keydown' && !['Enter', ' '].includes(ev.key)) return;
+    const k = cap.dataset;
+    linkControl(k.clWheel || k.clPick || k.rkNode + '.' + k.rkParam);
+  };
+  for (const type of ['pointerdown', 'click', 'dblclick', 'keydown', 'wheel']) {
+    el.addEventListener(type, capture, true);
+  }
+  el.addEventListener('click', ev => {
+    const id = ev.target.closest('[data-make]')?.dataset.make;
+    if (id) makeAction(id);
+  });
+}
+
 function barHtml(rack) {
   const s = song(), cab = cabinetsOf().find(c => c.id === state.tab), about = (state.data.racks.find(r => r.id === state.rack) || {}).about || '';
   const tracks = s.tracks.map((t, i) => (t.mode === 3 || t.mode === 4 ? '' : opt(i, (i + 1) + ' ' + t.name, i === state.track))).join('') + (s.tracks.length < (window.S88.MAX_TRACKS || 8) ? opt(NEW_TRACK, 'New track', false) : '');
@@ -113,6 +333,7 @@ function barHtml(rack) {
   return `<div class="rkb">
     ${state.only ? '' : `<button type="button" class="p-btn rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="Patch: ${esc(now ? now.title : '')}. Change it"><span class="rkb-pic" aria-hidden="true">${patchPic()}</span><span>${esc(now ? now.title : 'PATCH')}</span><i aria-hidden="true">▾</i></button>
     <label class="rkb-lbl">Track <select class="p-field" data-rk-sel="track">${tracks}</select></label>`}
+    <button type="button" class="p-btn" data-rk-act="instrument">${esc(msg('rack-make'))}</button>
     ${outsHtml(s)}
     ${CU().buttons()}${cased ? CP().buttons() : '<button type="button" class="p-btn" data-rk-sel="add" aria-haspopup="dialog">+ MODULE</button>'}
     ${rackNow().whole.nodes.some(n => n.mod) ? `<label class="rkb-lbl rkb-juice" title="What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. Play harder for more of it. 0 is none.">JUICE <input type="range" min="0" max="100" step="1" value="${e && e.juice || 0}" data-rk-juice aria-label="Juice"><output>${e && e.juice || 0}</output></label>` : ''}
@@ -140,8 +361,15 @@ const HOLDS = ['data-rk-juice', 'data-cu-side', 'data-cu-act', 'data-cu-corner',
 function draw() {
   const at = document.activeElement, el = state.el; if (!el || !el.isConnected) return;
   let keep = ''; if (at && el.contains(at)) { const a = HOLDS.find(x => at.hasAttribute(x)); keep = a ? `[${a}="${CSS.escape(at.getAttribute(a))}"]` : at.dataset.rkNode ? `[data-rk-node="${CSS.escape(at.dataset.rkNode)}"][data-rk-param="${CSS.escape(at.dataset.rkParam)}"]` : ''; }
+  const field = at?.dataset.mk;
+  const caret = field && at.selectionStart;
+  if (field) {
+    keep = `[data-mk="${CSS.escape(field)}"]`;
+    if (at.dataset.i != null) keep += `[data-i="${at.dataset.i}"]`;
+  }
   redraw(el); arrows(el);
   const next = keep && el.querySelector(keep); if (next && document.activeElement !== next) { next.focus({ preventScroll: true }); const g = next.closest('.k-rove'); if (g && root.S88Kit) root.S88Kit.rove(g, next); }
+  if (next && caret != null) next.setSelectionRange(caret, caret);
   if (el._rkRove) el._rkRove();
 }
 function redraw(el) {
@@ -149,6 +377,10 @@ function redraw(el) {
   const now = rackNow();
   if (state.data && state.tab === 'eurorack' && !state.only && !(now && now.graph.case)) { state.seen = now && now.entry; const c = cabinetsOf().find(x => x.id === 'eurorack'); el.innerHTML = `<div class="rk-page">${tabsHtml()}${state.status ? `<div class="rk-note" role="status"><span class="${state.bad ? 'is-bad' : ''}">${esc(state.status)}</span></div>` : ''}${CP().start(c ? c.patches : [])}</div>`; bindPage(el); tall(); return; } // (nothing is put in the song until one is chosen)
   if (!now || !state.data) { el.innerHTML = `<div class="rk-page">${tabsHtml()}<div class="rk-empty">${esc(state.status || 'Loading')}</div></div>`; bindPage(el); tall(); return; }
+  if (making && (making.track !== state.track || making.design !== now.at.design)) {
+    making = null;
+  }
+  if (making) making.scroll = el.querySelector('.rk-make')?.scrollTop || 0;
   state.seen = now.entry;
   state.types = new Map(now.graph.nodes.map(n => [n.id, n.type]));
   const g = now.graph, rack = g.case ? KS().faces(g) : R().rackOf(g); if (root.S88Hosts) { const list = root.S88Hosts.params(song(), state.track); for (const m of rack.modules) for (const k of m.knobs) { const p = list.find(q => q.slot >= 0 && q.node === k.node && q.param === k.param); if (p) { k.value = p.value / p.scale; k.slot = p.slot; } } }
@@ -161,11 +393,27 @@ function redraw(el) {
   const classic = CL() && !g.matrix && !g.case ? CL().of(g, rack) : null; // (one whole instrument: ui/kit/classic-panel.js draws it)
   state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules.filter(m => m.jacks.length), g);
   const mods = g.matrix ? rows.map((list, r) => (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i))) : [], sides = g.matrix ? rows.map((_, r) => MX().ends(now.graph, r, r < rows.length - 1, metal.plate)) : [];
-  if (g.matrix && !state.side && matrixKept(el, now, rack, rows, mods, sides, metal)) { if (el._rkFit !== state.fit) place(); return; } // (FIT was pressed: its scale alone is new)
-  el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-mid"><div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${state.narrow && held.list !== rack.modules && held.mix ? ' is-narrow' : ''}${classic ? ' is-classic' : box ? ' ' + box.cls : ''}"${g.matrix ? MX().metal(metal) : classic ? '' : ` style="${box.style}"`}>${
+  if (g.matrix && !making && !el.querySelector('.rk-make') &&
+      !state.side && matrixKept(el, now, rack, rows, mods, sides, metal)) {
+    if (el._rkFit !== state.fit) place();
+    return;
+  }
+  const head = making ? `<section class="rkb rk-make"></section>
+    <div class="mk-tools">
+      <button class="p-btn" type="button" data-make="more"></button>
+      <button class="p-btn" type="button" data-make="zoom"></button>
+    </div>` : tabsHtml() + barHtml(rack);
+  const narrow = state.narrow && held.list !== rack.modules && held.mix;
+  const frame = classic ? ' is-classic' : box ? ' ' + box.cls : '';
+  const finish = g.matrix ? MX().metal(metal) : classic ? '' : ` style="${box.style}"`;
+  el.innerHTML = `<div class="rk-page">${head}<div class="rk-mid">
+    <div class="rk-view"><div class="rk-size">
+    <div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${
+      narrow ? ' is-narrow' : ''}${frame}"${finish}>${
     classic ? CL().html(classic, { dial: k => R().dial(k, state.types.get(k.node) || '', classic.name), reading, track: state.track, rack: state.rack, jack: (m, j) => jackHtml(m, j, ''), title: id => (state.data.racks.find(r => r.id === id) || { title: id }).title }) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${sides[r] + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + mods[r].join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${classic && (classic.spec.keys || (classic.spec.line || {}).pegs) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml()}</div>`;
   if (g.matrix) { bindMatrix(el); keepMatrix(el, rows, mods, sides, metal); }
   if (classic) CL().bind(el.querySelector('.rk-case'), classic, state.track);
+  if (making) paintMaking();
   bindPage(el); place(); if (el._rkSee) el._rkSee.observe(el.querySelector('.rk-view')); /* (what is round it may settle after it is drawn) */ LP().watch(el, { graph: g, track: state.track, lamps: state.lamps, tell: lightKeys }); if (g.matrix) MX().lines(); PT().show(el.querySelector('.rk-case'));
   const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy; if (g.case) { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; CP().drawn(); } if (state.side) { const d = el.querySelector('.cu-drawer'); d.scrollTop = dy; CU().drawn(); }
 }
@@ -200,6 +448,12 @@ function place() {
   tall();
   const el = state.el, box = el && el.querySelector('.rk-case'), view = el && el.querySelector('.rk-view'); if (!box) return; el._rkFit = state.fit;
   const w = box.offsetWidth, h = box.offsetHeight;
+  if (making) {
+    const fit = Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h, 2);
+    size(making.zoom ? Math.max(1.5, fit * 2.5) : fit);
+    hang();
+    return;
+  }
   size(state.fit === 'wide' && state.classic ? view.clientWidth < 600 ? clamp((view.clientHeight - 16) / h, 0.6, 1.2) : clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), 0.7, 1.8) : state.fit === 'wide' || state.narrow && box.classList.contains('is-narrow') && !state.byHand ? clamp((view.clientWidth - 4) / w, 0.8, state.mixer ? 1.3 : 1) : state.fit === 'all' ? clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), ZOOM.min, 2) : state.scale);
   hang();
 }
@@ -525,6 +779,7 @@ function pull(b) {
   edit('UNPLUG ' + x.module + ' ' + x.jack.name, 'rack.unwire', { cords: list.map(c => ({ to: c.to.node, in: c.to.port, from: c.from.node, out: c.from.port })) }, x.module + ' ' + x.jack.name + ' unplugged');
 }
 const ACTS = {
+  instrument: () => startMaking(),
   again: () => mountRack(state.rack, { fresh: true }),
   cables: () => { state.cables = !state.cables; draw(); }, fit: () => { state.fit = state.fit === 'all' ? 'wide' : 'all'; draw(); }, in: () => nearer(state.scale * 1.25), out: () => nearer(state.scale / 1.25), full: () => nearer(1),
   undo: () => { finishTurn(); if (Doc().canUndo && Doc().canUndo()) { root.S88C.exec('edit.undo'); say(''); draw(); } },
@@ -538,6 +793,7 @@ function bindPage(el, only) {
     if (q && q.name === 'BASE' && HP()) { HP().retune(state.el, v); if (state.hold && state.key && info && info.done) press(Math.round(v)); }
     const text = d ? reading(v, d) : null; if (text) say(names + ': ' + text); return text; });
   if (CP()) CP().bind(el, PAGE); CU().bind(el, PAGE); if (el._rkBound) return; el._rkBound = true;
+  bindMaking(el);
   el.addEventListener('pointerdown', ev => {
     if (ev.button > 0 || !ev.target.closest) return;
     const j = ev.target.closest('[data-rk-jack]'), t = ev.target.closest('[data-rk-title]'), k = ev.target.closest(KEY), stage = ev.target.closest('[data-rk-stage]');

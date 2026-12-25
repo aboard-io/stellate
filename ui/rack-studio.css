@@ -97,3 +97,78 @@
 .rk-page :focus-visible { outline: 2px solid #6ea8ff; outline-offset: 1px; }
 /* a narrow place, a phone or a window over the song: one octave of keys a finger can play */
 @container rack (max-width: 600px) { .rk-kbd { --n: 8 !important; } .rk-kbd button:nth-child(n+14) { display: none; } }
+
+.rk-page .rk-make {
+  display: block;
+  box-sizing: border-box;
+  max-height: 54%;
+  overflow: auto;
+  flex: 0 1 auto;
+  font: 600 13px/1.3 var(--sans);
+}
+.rk-make :is(.mk-actions, .mk-controls, .mk-range) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: end;
+}
+.rk-make .mk-actions {
+  position: sticky;
+  top: -6px;
+  align-items: center;
+  background: var(--bg);
+  padding-block: 6px;
+  z-index: 1;
+}
+.mk-actions strong { margin-right: auto }
+.rk-make .mk-fields, .rk-make .mk-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.rk-make .mk-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 7px }
+@container rack (min-width: 760px) {
+  .rk-make .mk-tabs { grid-template-columns: repeat(8, minmax(0, 1fr)) }
+}
+.rk-make .mk-tabs button {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  min-width: 0;
+  padding-inline: 3px;
+}
+.rk-make label:not([hidden], .mk-replace) {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 80px;
+}
+.rk-make label .p-field { width: 100%; min-width: 0; box-sizing: border-box }
+.rk-make .mk-tabs [aria-pressed=true], .rk-make [data-make=save] {
+  background: var(--amber, #ffd023);
+  color: #191919;
+}
+.mk-hint { margin-block: 6px; overflow-wrap: anywhere }
+.mk-range { padding-block: 4px; border-top: 1px solid currentColor }
+.mk-range b { flex: 1 1 140px; overflow-wrap: anywhere }
+.rk-make ~ .rk-mid [data-rk-node] { cursor: crosshair }
+.rk-make .mk-replace[hidden] { display: none }
+.rk-case .mk-linked { outline: 4px solid var(--amber, #ffd023); outline-offset: 1px }
+.mk-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+}
+.mk-tools button { min-height: 32px; white-space: normal }
+.mk-tools [hidden] { display: none }
+.mk-tools [data-make=zoom] { margin-left: auto }
+.rk-make ~ .rk-mid .rk-case * { touch-action: pan-x pan-y }
+@container rack (max-width: 540px) {
+  .rk-make .mk-range {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .mk-range b { grid-column: 1 / -1 }
+  .mk-range button { min-height: 32px }
+}

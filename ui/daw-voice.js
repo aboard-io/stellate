@@ -26,7 +26,17 @@ const fld = (b, label) => h('div', { class: 'fld' }, b, label && h('b', null, la
 window.S88Daw.plug('sound', g => {
   const t = g.U.t, tr = S().tracks[t]; if (!tr) return []; const btn = (words, k, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': k, ...o, onclick: go }, words), act = (id, args, merge) => { A.U.track = t; if (tr.mode === 3) A.U.pad = g.U.pad; return g.act(id, args || {}, merge); }, host = window.S88Hosts && window.S88Hosts.at(S(), t), rack = host && host.kind !== 'drums';
   const whole = () => { const pic = g.Z.shapeOf(tr), pad = tr.mode === 3 && tr.kit[g.U.pad], name = pad ? g.padsOf(tr)[g.U.pad] : g.nice(tr.patch && tr.patch.name && tr.patch.name !== 'INIT' ? tr.patch.name : tr.name);
-    const rooms = [!rack && fld(btn(pad ? msg('voice-shape-drum') : msg('voice-shape-it'), 'shapeit', () => g.enter('room:neuron'), { title: msg('voice-its-voices-and-what-moves-them') }), msg('voice-its-voices')), (host || pic) && fld(btn(host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), 'face', () => g.enter('room:face'), { title: msg('voice-as-large-as-the-page') }), g.nice(host ? host.name : pic.name)),
+    const open = () => {
+      if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t;
+      g.enter('room:face');
+    };
+    const rooms = [
+      !rack && fld(btn(pad ? msg('voice-shape-drum') : msg('voice-shape-it'), 'shapeit',
+        () => g.enter('room:neuron'), { title: msg('voice-its-voices-and-what-moves-them') }),
+      msg('voice-its-voices')),
+      (host || pic) && fld(btn(host ? msg('voice-open-face', { kind: host.kind }) :
+        msg('voice-open-the-instrument'), 'face', open,
+        { title: msg('voice-as-large-as-the-page') }), g.nice(host ? host.name : pic.name)),
       !rack && fld(btn(msg('voice-keep-it'), 'keepmine', e => g.ask(e.currentTarget, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) }))), msg('voice-as-my-own'))];
     const tune = tr.mode !== 3 && [g.G.pick(msg('voice-tuning'), A.tuningOpts(tr.tuning, { label: msg('voice-song-tuning') }).map(o => g.nice(o.label || o)), tr.tuning ? A.tuningAt(tr.tuning) : 0, v => { act('track.tuning', { value: v }); if (!g.playing()) g.hearSoon(t); }), fld(btn(msg('voice-all-tunings'), 'tunings', () => g.enter('room:tuning')), msg('voice-heard-and-drawn'))];
     return { id: 'whole' + t, first: 1, name: msg('voice-whole-sound'), most: 4, sections: [{ list: [...rooms, ...(tune || [])].filter(Boolean) }] }; };

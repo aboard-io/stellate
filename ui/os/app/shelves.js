@@ -8,13 +8,31 @@ const Host = window.S88Host, C = window.S88C, A = window.S88App, Lib = window.S8
 const fold = (/** @type {any} */ s) => String(s == null ? '' : s).trim().toLowerCase();
 const LIB = /** @type {Record<string, string>} */ ({ Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' });
 const FOR = /** @type {Record<string, string>} */ ({ patches: 'patch', kits: 'kit', inserts: 'insert', fx: 'fx', mangles: 'mangles', grooves: 'grooves' });
+/** Instruments kept as SPL also work without the browser's catalog. */
+const personal = () => window.S88Hosts.saved().map((/** @type {any} */ saved) => ({
+  id: 'mine:instruments/' + saved.name, name: saved.name, shelf: 'sounds',
+  family: saved.family || 'Yours', about: '', hear: false, use: true, open: false, saved
+}));
 /** the index alone, where there is no page @type {NonNullable<S88AppApi['shelves']>} */
 const plain = {
   ready: () => Lib.ready(),
-  get: (/** @type {string} */ id) => { const i = Lib.items().find((/** @type {any} */ x) => x.id === id); return i ? of(i) : null; },
-  search: (/** @type {string} */ words, /** @type {string=} */ shelf) => Lib.search(words, {}).map(of).filter((/** @type {any} */ e) => !shelf || e.shelf === shelf),
+  get: (/** @type {string} */ id) => {
+    const i = Lib.items().find((/** @type {any} */ x) => x.id === id);
+    return i ? of(i) : personal().find((/** @type {any} */ x) => x.id === id) || null;
+  },
+  search: (/** @type {string} */ words, /** @type {string=} */ shelf) => {
+    const mine = personal().filter((/** @type {any} */ x) => fold(words).split(/\s+/)
+      .every(w => fold(x.name + ' ' + x.family).includes(w)));
+    return mine.concat(Lib.search(words, {}).map(of))
+      .filter((/** @type {any} */ e) => !shelf || e.shelf === shelf);
+  },
   hear: () => false, stop: () => {}, remove: () => false, on: '',
   use: async (/** @type {any} */ e, /** @type {number} */ t) => {
+    if (e.saved) {
+      const { data, error } = await window.S88Hosts.read(e.saved.src);
+      if (error) { Host.say(error); return false; }
+      return C.exec('instrument.put', { t, data }) !== false;
+    }
     const i = e.item, to = FOR[i.kind]; if (!to) { Host.say(i.name + ' is made by the page'); return false; }
     const tr = M.song.tracks[t]; if ((i.kind === 'kits' && tr.mode !== 3) || (i.kind === 'patches' && tr.mode === 3)) { Host.say(i.kind === 'kits' ? 'A kit goes on the drums. Choose them first' : 'Choose a sound other than the drums first'); return false; }
     const free = (/** @type {any[]} */ l) => l.findIndex(x => !x || x.type === 'OFF'), n = i.kind === 'inserts' ? free(tr.inserts) : i.kind === 'fx' ? free(M.song.fx) : -1, slot = n >= 0 ? n : tr.inserts.length;
@@ -27,6 +45,9 @@ const shelves = () => A.shelves || plain;
 const known = async (/** @type {any} */ w) => {
   const s = shelves(); await s.ready(); const e = s.get(String(w)); if (e) return e;
   const l = s.search(String(w)).filter((/** @type {any} */ x) => fold(x.name) === fold(w)); if (l.length === 1) return l[0];
+  // A factory sound can be added after a personal instrument was saved.
+  const mine = l.find((/** @type {any} */ x) => x.saved);
+  if (mine) return mine;
   Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w); return null; };
 const told = (/** @type {any} */ e) => ({ id: e.id, address: '#' + e.id + (e.open ? '/in' : ''), name: e.name, shelf: e.shelf, family: e.family, about: e.about || '', hear: !!e.hear, use: !!e.use, open: !!e.open });
 /** a list found: said, for a script or a line typed, and given back */

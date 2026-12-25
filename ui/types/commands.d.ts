@@ -32,7 +32,7 @@ interface CommandSpec {
   /** a command with a get of its own: its choices (an item {label, value} where the value is not its place) or its range */
   opts?(ctx: CommandCtx, args: CommandArgs): any[];
   range?: { min?: number; max?: number; step?: number; def?: any };
-  run?(ctx: CommandCtx, args: CommandArgs): CommandResult;
+  run?(ctx: CommandCtx, args: CommandArgs, options?: ExecOpts): CommandResult;
   value?: {
     path(ctx: CommandCtx, args: CommandArgs): Path;
     min?: Lazy<number>; max?: Lazy<number>; def?: Lazy<any>; step?: number; opts?: Lazy<any[]>;

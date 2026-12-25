@@ -16,7 +16,9 @@ const split = (/** @type {string} */ at) => { const m = /^tracks\.(\d+)\.(.+)$/.
 A.knobAt = at => {
   const { t, own } = split(String(at)), s = S(); if (t >= 0 && !s.tracks[t]) return null;
   if (own.startsWith('host:')) {
-    const p = t >= 0 && HS() && HS().at(s, t) && HS().params(s, t).find((/** @type {Any} */ x) => x.key === own.slice(5)); if (!p || p.why) return null; const log = p.curve === 'log' && p.min > 0;
+    const p = t >= 0 && HS()?.knob(s, t, own.slice(5));
+    if (!p || p.why) return null;
+    const log = p.curve === 'log' && p.min > 0;
     return { name: T.nice(p.label || p.name), value: clamp(log ? Math.log(p.value / p.min) / Math.log(p.max / p.min) : (p.value - p.min) / ((p.max - p.min) || 1)), ops: (/** @type {number} */ u) => HS().setOps(s, t, p.key, HS().fromNorm(p, clamp(u))).ops || [] };
   }
   const path = parts(at), n = /** @type {Any} */ (Sch.at(path)), k = String(path[path.length - 1]); if (!n || (n.t !== 'num' && n.t !== 'int')) return null;
@@ -31,7 +33,8 @@ A.knobsLearned = () => { const s = S(); return [...listOf(s.midiKnobs, ''), ...s
 const put = (/** @type {Any} */ was, /** @type {number} */ cc, /** @type {string | null} */ own, /** @type {boolean} */ here) => { const now = Object.fromEntries(Object.entries(was || {}).filter(([k, v]) => +k !== cc && !(own != null && v === own))); if (here && cc >= 0) now[cc] = own; return O.equal(now, was || {}) ? undefined : now; };
 /** place AT follows controller CC and nothing else does; under 0 it follows none */
 function learnOps(/** @type {string} */ at, /** @type {number} */ cc) {
-  const s = S(), { t, own } = split(at), ops = /** @type {Any[]} */ ([]), host = own.startsWith('host:'), key = host ? own.slice(5) : own;
+  const s = S(), { t, own } = split(at), ops = /** @type {Any[]} */ ([]);
+  const host = own.startsWith('host:'), key = host ? HS().knob(s, t, own.slice(5)).key : own;
   const all = put(s.midiKnobs, cc, t < 0 ? own : null, t < 0); if (all) ops.push(O.set(['midiKnobs'], all));
   s.tracks.forEach((/** @type {Any} */ tr, /** @type {number} */ i) => {
     const mine = put(tr.midiKnobs, cc, i === t && !host ? own : null, i === t && !host); if (mine) ops.push(O.set(['tracks', i, 'midiKnobs'], mine));

@@ -27,7 +27,10 @@ function fxRoute(s,k) {
 const reverbOrder=(/** @type {Song} */ s)=>M.fxReverbLast(FX(s),M.fxOrderOf(s));
 const HS = () => /** @type {any} */ (window).S88Hosts;
 const noStudio = (/** @type {any} */ a) => { const d = HS().get(a.id); return !d || !d.build ? 'No studio called ' + a.id : a.preset && !d.presets().some((/** @type {any} */ p) => p.name === a.preset) ? 'No sound called ' + a.preset : ''; };
-const noKnob = (/** @type {any} */ song, /** @type {any} */ a) => (!HS().at(song, a.t) ? 'This track has no studio or rack as its instrument' : a.key && !HS().params(song, a.t).some((/** @type {any} */ p) => p.key === a.key) ? 'No knob called ' + a.key : '');
+const noKnob = (/** @type {any} */ song, /** @type {any} */ a) => {
+  if (!HS().at(song, a.t)) return 'This track has no studio or rack as its instrument';
+  return a.key && !HS().knob(song, a.t, a.key) ? 'No knob called ' + a.key : '';
+};
 const T = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => c.s.tracks[a.t];
 // (section 35: an insert of a track {t, slot}, a GROUP {g, slot} or a pad's strip {t, pad, slot 0}: desk.js)
 const ins = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => A.insOwner(c, a) ? A.insList(c.s, a)[a.slot] : undefined;
