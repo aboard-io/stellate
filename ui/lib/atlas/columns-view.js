@@ -195,12 +195,13 @@ function previewKeys(box, focus) {
   box.onkeydown = e => {
     if (e.key === 'Escape') {
       focus();
-      if (box.ownerDocument.activeElement === box) return;
+      // (the lists may be out of sight, and then the page that has the columns says where to go)
+      if (box.contains(box.ownerDocument.activeElement)) return;
     }
     else if (e.target !== box || e.altKey || e.metaKey || e.ctrlKey) return;
     else if (e.key === 'Enter') {
       enter();
-      box.querySelector('[tabindex="0"],button:not(:disabled),input,a[href],audio')?.focus();
+      box.querySelector('[tabindex="0"],button:not(:disabled),input,select,a[href],audio')?.focus();
     } else {
       const pane = box.querySelector('.cv,.dp,.dv-pane') || box;
       const page = pane.clientHeight * .9;

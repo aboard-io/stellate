@@ -25,6 +25,96 @@ async function slowPress() {
 }
 await slowPress();
 
+/** the page with the library open, and its first row under the pointer. The library itself is kept as window.shelf */
+async function atFirst(late) {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  p.on('pageerror', e => errors.push(String(e.stack || e)));
+  await p.addInitScript(() => {
+    let make;
+    Object.defineProperty(window, 'S88Finder', {
+      get: () => make && ((...a) => (window.shelf = make(...a))), set: f => { make = f; }
+    });
+  });
+  await p.goto(home('#song'));
+  await p.waitForFunction(() => window.S88Surface?.whole);
+  // (the columns come so much later than the first list)
+  if (late) await p.evaluate(ms => {
+    const need = window.S88Rooms.need;
+    window.S88Rooms.need = async (...a) => { await new Promise(go => setTimeout(go, ms)); return need(...a); };
+  }, late);
+  await p.keyboard.press('/');
+  const at = await p.evaluate(() => {
+    const box = document.querySelector('.finder [role=option]').getBoundingClientRect();
+    return { x: box.x + 60, y: box.y + box.height / 2 };
+  });
+  await p.mouse.move(at.x, at.y);
+  return p;
+}
+// A press counts though the list is drawn again under it, or the columns are ready in the frame after it.
+for (const what of ['paint', 'renew', 'frame']) {
+  const p = await atFirst();
+  await p.mouse.down();
+  await p.evaluate(k => {
+    if (k !== 'frame') return window.shelf[k]();
+    const next = window.requestAnimationFrame;
+    window.requestAnimationFrame = f => setTimeout(() => next(f), 250);
+  }, what);
+  await p.mouse.up();
+  await p.locator('.finder .where-in').waitFor({ timeout: 5000 }).catch(() => assert.fail('the press was lost: ' + what));
+  await p.close();
+}
+// Back, before the columns are here, is the first list again.
+{
+  const p = await atFirst(1500);
+  await p.mouse.down();
+  await p.mouse.up();
+  await p.locator('.finder .found .row').first().waitFor({ state: 'detached' });
+  await p.keyboard.press('Escape');
+  await p.locator('.finder .found .row').first().waitFor({ timeout: 1000 });
+  await p.locator('.finder .browser-lists [role=option]').first().waitFor();
+  assert.equal(await p.evaluate(() => window.shelf.at), 'lib');
+  // (and with the columns: into a shelf, back, and out)
+  await p.locator('.finder .browser-lists [role=option]').first().click();
+  await p.locator('.finder .where-in').waitFor();
+  await p.keyboard.press('Escape');
+  assert.deepEqual(await p.evaluate(() => [window.shelf.at, window.shelf.shut]), ['lib', false]);
+  await p.keyboard.press('Escape');
+  assert(await p.evaluate(() => window.shelf.shut), 'the second Escape closes the library');
+  await p.close();
+}
+// Two quick presses use the thing that is pressed, not the one before it. What is closed at once is not heard.
+{
+  const p = await atFirst();
+  const field = p.locator('.finder input[type=search]');
+  const row = n => p.locator('.finder .found [role=option]').filter({ hasText: n }).first();
+  await field.fill('marimba');
+  await row('Marimba').click();
+  await p.locator('.map-preview .go').waitFor();
+  await field.fill('acid');
+  await p.waitForTimeout(400);
+  const name = await row('Acid').locator('b').textContent(), was = await p.evaluate(() => window.S88Surface.g?.U.t ?? 0);
+  await row('Acid').dblclick();
+  await p.waitForTimeout(2500);
+  const names = await p.evaluate(() => window.S88.song.tracks.map(t => t.patch?.name));
+  assert(!names.some(n => /marimba/i.test(n)), 'the thing before it was used: ' + [name, was, names]);
+  await field.fill('flute');
+  await p.waitForTimeout(400);
+  await row('Flute').click();
+  await p.evaluate(() => window.shelf.close());
+  await p.waitForTimeout(1500);
+  assert(await p.evaluate(() => window.S88Audition.page.peak()) < 0.003, 'heard after it was closed');
+  // Escape in the preview goes back to what was found.
+  await p.keyboard.press('/');
+  await field.fill('flute');
+  await p.waitForTimeout(400);
+  await row('Flute').click();
+  await p.locator('.map-preview .go').waitFor();
+  await p.locator('.map-preview .go').focus();
+  await p.keyboard.press('Escape');
+  assert(await p.evaluate(() => !!document.activeElement.closest('.finder .found')), 'Escape stayed in the preview');
+  await p.close();
+}
+
 async function check(viewport) {
   const phone = viewport.width < 500;
   const context = await browser.newContext({ viewport, hasTouch: phone, isMobile: phone });

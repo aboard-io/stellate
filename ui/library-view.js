@@ -303,6 +303,7 @@ function previews(host) {
     function start() {
       if (!active()) return;
       buttons();
+      if (host.shown?.() === false) return; // (the library was closed while this was made)
       const job = entry?.hear && !(how.auto === 'press' && whole) ? 'hear'
         // (a command is only done by its own button)
         : how.auto === 'press' && entry?.shelf !== 'commands' ? media ? 'select' : first : '';
