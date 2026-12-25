@@ -29,8 +29,10 @@ let genre = {
     sound: {"Deep acid bass": 3, "Ladder bass": 2}, slides: true, level: 0, effect: none,
   },
   chords: {
-    sound: {"Glass bell, 6-op": 3, "FM pluck": 3}, player: "BELL", plays: "line", pan: -12,
-    chorus: 0, echo: 45, reverb: 35, effect: none, moves: none, grows: none,
+    sound: {"Glass bell, 6-op": 3, "FM pluck": 3}, player: "BELL",
+    line: [[[0, 1, 2], [3, 5, 2], [6, 3, 2], [8, 8, 2], [11, 5, 2], [14, 2, 2]], [[0, 5, 1], [2, 3, 1], [4, 1, 2], [7, 5, 2], [10, 6, 2], [13, 5, 1], [14, 3, 2]], [[0, 8, 2], [3, 5, 1], [4, 3, 2], [8, 5, 2], [11, 2, 1], [12, 3, 2]]],
+    plays: "line", pan: -12, chorus: 0, echo: 45, reverb: 35, effect: none, moves: none,
+    grows: none,
   },
   lead: {
     sound: {"Square lead": 3, "Saw lead": 3}, player: "LEAD", phrases: "long", sings: none,

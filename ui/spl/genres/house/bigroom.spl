@@ -28,13 +28,18 @@ let genre = {
     effect: {type: "hard", amount: 40, mix: 60},
   },
   beat: {style: "hard and simple", open: 0},
-  bass: {sound: "Boom sub bass", player: "KICK BASS", effect: none},
+  bass: {
+    sound: "Boom sub bass", player: "KICK BASS",
+    line: [[0, 1, 2], [4, 1, 2], [8, 1, 2], [12, 1, 2]],
+    effect: none,
+  },
   chords: {
     sound: "Supersaw", player: "SUPERSAW", pan: 0, chorus: 30, echo: 20, reverb: 45,
     effect: none, moves: none, grows: none,
   },
   lead: {
     sound: {"Square lead": 3, "Sync lead": 2, "Pulse lead": 2}, player: "DROP LEAD",
+    line: [[[0, 1, 2], [3, 1, 1], [4, 1, 2], [7, 3, 1], [8, 1, 2], [11, 1, 1], [12, -7, 2], [14, 1, 2]], [[0, 5, 1], [2, 5, 1], [3, 4, 1], [6, 1, 2], [8, 5, 1], [10, 5, 1], [11, 4, 1], [14, 3, 2]], [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 3, 1], [10, 1, 1], [13, -7, 1], [14, 1, 1]]],
     sings: none, level: 0, pan: 0, echo: 15, reverb: 30,
     effect: {type: "hard", amount: 35, mix: 50},
   },

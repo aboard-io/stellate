@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     plan: "song", bars: 8, even: true,
-    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums"]}, {role: "verse", name: "Bass line", bars: 16, with: ["drums", "bass"]}, {role: "verse", name: "Opened up", bars: 16, with: ["drums", "bass", "chords"]}, {role: "verse", name: "No kick", bars: 8, with: ["bass", "chords"]}, {role: "chorus", name: "Two boxes", bars: 16}, {role: "verse", name: "Toms", bars: 8, with: ["drums", "bass"]}, {role: "chorus", name: "Two boxes", bars: 16}, {role: "verse", name: "Drums out", bars: 8, with: ["drums"]}],
+    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums"]}, {role: "verse", name: "Bass line", bars: 16, with: ["drums", "bass"]}, {role: "build", name: "Opening up", bars: 16, with: ["drums", "bass"]}, {role: "verse", name: "No kick", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Two boxes", bars: 16}, {role: "verse", name: "Toms", bars: 8, with: ["drums", "lead"]}, {role: "chorus", name: "Two boxes", bars: 16}, {role: "verse", name: "Drums out", bars: 8, with: ["drums"]}],
   },
   timeline: {steps: none, follow: none},
   dials: {
