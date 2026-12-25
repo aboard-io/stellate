@@ -1951,7 +1951,7 @@ say song.bpm
 ```
 
 ```result
-198
+202
 ```
 
 See also: [`slide_blend`](lib-genres.md#slide-blend), [`slide_layer`](lib-genres.md#slide-layer), [`band.slider`](cmd-band.md#band-slider).
@@ -2014,10 +2014,10 @@ slide_layer("drums", 80)
 
 ```result
 song.name: was "UNTITLED", now "MINUET 3"
+song.bpm: was 120, now 148
 song.key: was 0, now 7
 song.scale: was "MINOR", now "MAJOR"
-song.sections length: was 1, now 13
-and 34 more changes
+and 197 more changes
 ```
 
 See also: [`slide_hold`](lib-genres.md#slide-hold), [`band.sliderLayer`](cmd-band.md#band-sliderlayer).
@@ -2051,7 +2051,7 @@ song.name: was "UNTITLED", now "MINUET 3"
 song.bpm: was 120, now 209
 song.swing: was 50, now 63
 song.swingDiv: was 16, now 8
-and 38 more changes
+and 197 more changes
 ```
 
 See also: [`slide_layer`](lib-genres.md#slide-layer), [`band.sliderHold`](cmd-band.md#band-sliderhold).
@@ -2075,10 +2075,10 @@ slide_reset()
 
 ```result
 song.name: was "UNTITLED", now "MINUET 3"
+song.bpm: was 120, now 148
 song.key: was 0, now 7
 song.scale: was "MINOR", now "MAJOR"
-song.sections length: was 1, now 13
-and 34 more changes
+and 35 more changes
 ```
 
 See also: [`slide_to`](lib-genres.md#slide-to), [`band.sliderReset`](cmd-band.md#band-sliderreset).

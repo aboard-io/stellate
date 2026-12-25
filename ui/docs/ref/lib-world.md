@@ -57,7 +57,7 @@ say tabla()[0]
 ```
 
 ```result
-{name: "NA", from: "World kit, model/DAYAN", level: 104}
+{name: "NA", from: "Tabla kit, model/NA", level: 104}
 ```
 
 ## tuned_drum
