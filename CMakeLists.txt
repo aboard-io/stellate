@@ -169,6 +169,8 @@ else()
     if(S88_SSE41)
       target_compile_options(s88_engine PRIVATE -msse4.1)
     endif()
+  elseif(S88_SSE41 AND "x86_64" IN_LIST CMAKE_OSX_ARCHITECTURES)
+    target_compile_options(s88_engine PRIVATE "SHELL:-Xarch_x86_64 -msse4.1") # (a universal build on an Apple Silicon Mac)
   endif()
   # S88_WERROR=ON (tools/check.sh full builds the engine and the VSE-88 so): any warning stops the build
   option(S88_WERROR "the engine and the VSE-88 built with -Werror" OFF)

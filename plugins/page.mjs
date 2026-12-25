@@ -1,0 +1,35 @@
+// The Mac plug-ins' pages: for each plug-in, the files its page is made of and nothing else, side by side in OUT/ID/page.
+//   node plugins/page.mjs OUT [ID ...]       (after plugins/bake.mjs OUT: a page has the plug-in's own plugin.json in it)
+// A folder is in a file's name ("kit/parts.css" is "kit__parts.css"), and the shell serves it by its path. The scripts are one file,
+// page.js, in the order given here; a page's data (what it would fetch) goes in it too, so a page asks the disk for pictures only.
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const HERE = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(path.dirname(HERE), 'ui');
+const [out, ...only] = process.argv.slice(2); if (!out) { console.error('node plugins/page.mjs OUT [ID ...]'); process.exit(2); }
+const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8')), read = f => fs.readFileSync(f.startsWith('@') ? path.join(HERE, 'ui', f.slice(1)) : path.join(UI, f), 'utf8');
+
+const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/plain.js', 'kit/controls.js', '@shell.js'] };
+const PARTS = { css: ['raw.css', 'hw-controls.css', 'kit/kit.css', 'kit/parts.css', 'kit/classic-panel.css'], js: ['kit/icons.js', 'kit/kit.js', 'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js'] };
+const parts = () => fs.readdirSync(path.join(UI, 'kit/parts')).map(f => 'kit/parts/' + f);
+const rack = e => ({ css: [...PARTS.css, 'rack-studio.css', 'rack-matrix.css', 'rack-case.css', 'rack-cube.css', 'kit/hundred-panel.css', 'kit/rack.css'],
+  js: [...SONG, 'os/core/micro.js', 'os/core/net-units.js', 'os/core/racks.js', 'os/core/rack-passes.js', 'os/core/rack-net.js', 'os/core/rack-cube.js', 'os/core/rack-matrix.js', 'os/core/rack-case.js', 'os/core/drum-machines.js', 'os/core/hosts.js', '@song.js', 'os/app/modular.js',
+    ...PARTS.js, 'kit/picker.js', 'kit/rack-signals.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/classic-drums.js', ...(e.id === 'hundred' ? [] : ['kit/classics/' + e.id.replace('-', '') + '.js']), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js', '@rack.js'],
+  data: () => { const d = JSON.parse(read('spl/racks.json')); return { 'spl/racks.json': JSON.stringify({ ...d, racks: d.racks.filter(r => e.racks.includes(r.id) || r.id.startsWith(e.rackPrefix)), modules: [], libs: {} }) }; }, files: parts() });
+const PAGES = {
+  west: () => ({ css: ['west-distributor.css'], js: ['kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
+  drone: () => ({ css: ['raw.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css'], js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/parts.js', 'kit/cube.js', 'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'], files: parts() }),
+  model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
+  rack, drums: e => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter(f => !/classics\//.test(f)).flatMap(f => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
+  effect: () => ({ css: [], js: ['@effect.js'] }),
+};
+for (const e of catalog.plugins) {
+  if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
+  const css = [...p.css, ...PLAIN.css], js = [...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
+  const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
+  for (const f of css) files.set(flat(f), read(f));
+  files.set('page.js', `window.S88Plugin=${about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': read('kit/iconsvg.js') } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]' } : {}), ...(p.data ? p.data() : {}) })};\n` + js.map(f => '// ' + f + '\n' + read(f)).join('\n;\n'));
+  files.set('plugin.html', read('@plugin.html').replace('<!--css-->', css.map(f => `<link rel="stylesheet" href="${f.replace('@', '')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
+  for (const f of p.files || []) files.set(flat(f), fs.readFileSync(path.join(UI, f)));
+  fs.mkdirSync(dir, { recursive: true }); for (const f of fs.readdirSync(dir)) if (!files.has(f)) fs.rmSync(path.join(dir, f));
+  let size = 0; for (const [f, d] of files) { const to = path.join(dir, f), b = Buffer.from(d); size += b.length; if (!fs.existsSync(to) || !fs.readFileSync(to).equals(b)) fs.writeFileSync(to, b); }
+  console.log(e.id.padEnd(18), String(files.size).padStart(3), 'files', String(Math.round(size / 1024)).padStart(5), 'KB');
+}

@@ -20,11 +20,13 @@ while IFS= read -r -d '' p; do VST3_BUNDLES+=("$p"); done < <(find "$BUILD_DIR" 
 while IFS= read -r -d '' p; do AU_BUNDLES+=("$p"); done < <(find "$BUILD_DIR" -name "*.component" -type d -print0 2>/dev/null || true)
 while IFS= read -r -d '' p; do CLAP_BUNDLES+=("$p"); done < <(find "$BUILD_DIR" -name "*.clap" -print0 2>/dev/null || true)
 
-if command -v pluginval >/dev/null 2>&1; then
+PLUGINVAL="$(command -v pluginval || true)"
+[ -z "$PLUGINVAL" ] && [ -x /Applications/pluginval.app/Contents/MacOS/pluginval ] && PLUGINVAL=/Applications/pluginval.app/Contents/MacOS/pluginval
+if [ -n "$PLUGINVAL" ]; then
   for bundle in "${VST3_BUNDLES[@]+"${VST3_BUNDLES[@]}"}" "${AU_BUNDLES[@]+"${AU_BUNDLES[@]}"}"; do
     FOUND_ANY=1
     echo "-- pluginval (strictness ${STRICTNESS}): ${bundle}"
-    if ! pluginval --strictness-level "${STRICTNESS}" --validate-in-process --validate "${bundle}"; then
+    if ! "$PLUGINVAL" --strictness-level "${STRICTNESS}" --validate-in-process --validate "${bundle}"; then
       echo "FAIL: pluginval failed for ${bundle}"
       FAILED=1
     fi

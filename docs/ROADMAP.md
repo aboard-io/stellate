@@ -62,7 +62,7 @@ The [live player](PLAYER.md) tracks two hands, checks guitar grips and applies m
 2. **Pictures, cubes & playing size.** Add pictures for Send A/B/C, faceplate and rack pages; enlarge the `SCRIPT` picture preview; finish remaining cube follow-ups in [CUBE.md](CUBE.md) (kernel cubes as curves, hover audition, send cubes, SPL movers); review the remaining icon families and screens at playing size.
 3. **Studios, learning & repertoire.** Observe first-time uncoached players (the Studio and the lessons), continue listening-led tutorial rewrites, add an inline sequencer to the East/West Coast rooms, commission non-Western music rooms, test one-handed Acid on a real phone, and work through the remaining Genre catalogue listening checks below.
 4. **SPL panels & localization.** Ship the first real translation from [strings.json](../ui/spl/strings.json) (`S88_LANG=xx`) and extend i18n to the words in `ui/os`; extend SPL-defined panels across notes, voices, effects and video.
-5. **Deferred native & plugin release checks.** AU and VST3 plugin builds, and checks in other DAWs, remain deferred (tracked in [ISSUES.md](ISSUES.md)).
+5. **Deferred native & plugin release checks.** The Mac plug-ins are built and checked ([TARGETS.md](TARGETS.md#plug-ins)). Checks in other DAWs remain deferred (tracked in [ISSUES.md](ISSUES.md)).
 
 The sections below retain detailed domain checklists and evidence for shipped milestones.
 

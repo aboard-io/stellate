@@ -27,17 +27,56 @@ There are four faces to choose from:
 | **Web** | Full page | The browser | Web Audio, Web MIDI | Live. Installs and works offline |
 | **Mac app** | Full page | The app's web view | JUCE | The `STELLATE88_Standalone` target. Built and started on 2026-12-23, after mending a crash. Its window has not been checked |
 | **iOS app** | Full page, one instrument | Web view | JUCE | The web app, and an Xcode build of an app and an AUv3 (`cmake/ios.cmake`, [IPHONE.md](IPHONE.md)). Not built lately |
-| **Plug-ins** | One instrument | Web view | The music program | Eight, built for the Mac as VST3 and AU, with packages. Not tested in a music program by us |
+| **Plug-ins** | One instrument | Web view, for its page alone | The music program | Twenty, for the Mac as VST3, Audio Unit and app, with one installer. Checked in a small host of ours and with `pluginval`, not yet in a music program |
 | **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
 | **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Nothing. The face does not exist |
 
 ### Plug-ins
 
-Each is a product of its own, with a name, a version and an installer. The eight: West Distributor, Drone Lab, Piano, Guitar, Strings, Brass, Winds, Struck. The six classics and the Buchla 100 are the next to add.
+Each is a product of its own, with a name, a picture, presets and a package. `plugins/catalog.json` is the list. To add one, add an entry.
 
-- **Formats:** VST3, AU and a standalone app from one source. CLAP if it proves cheap. AUv3 comes with iOS. AAX needs Avid's agreement, so it waits.
-- **Installers:** one signed package for each plug-in, in which you choose the formats, and one for all of them.
+| Kind | Plug-ins | Where the sound comes from |
+| --- | --- | --- |
+| Modelled instruments | Stellate Piano, Guitar, Strings, Brass, Winds, Struck | One of the engine's instruments, with presets of its own |
+| Synthesizers | Silverfish, Walnut, Quintet, Field Case, Orrery, Hundred | The racks of the same names (`ui/spl/racks`), with every preset the app has for them |
+| Drum machines | Boom Machine, Club Machine | The two drum kits and their panels |
+| Modular | West Distributor, Drone Lab | Their own engines, and their own pages |
+| Effects | Bucket, Worn Tape, Spring Tank, Grains | The engine's inserts, on the sound that comes in |
+
+Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names we give them. No plug-in is named after another maker's.
+
+**How one is made.** All twenty are one program, `plugins/PluginShell.cpp`, with different data inside:
+
+- `plugins/bake.mjs` runs the app without a screen and writes down each preset as the song the engine plays, and each parameter as the numbers in that song it moves. The plug-in runs no commands and no SPL.
+- `plugins/page.mjs` puts the page together: `plugins/ui` and only the files of `ui/` it needs. The sound never waits for the page. With the window shut, the engine plays on.
+- `plugins/icons.mjs` cuts each icon from the plug-in's own face. Run it again when a face changes.
+
+**To build them all:**
+
+    JOBS=6 node tools/build.mjs plugins
+
+That builds each one for Apple silicon and Intel, checks it, and packs it into `dist/plugins/`: a disk image with the installer, a remover and the source, a package for each plug-in, and `index.html`, a page to download them from. `S88_PLUGINS=bucket,walnut` builds only those. `JUCE_DIR` names a copy of JUCE that is there already. Nothing is installed.
+
+**The check** (`plugins/check.mm`) opens each built plug-in as a music program does. It plays every preset and says how loud each is, and that no two are the same. It turns every parameter and says which cannot be heard. It saves, opens again and compares the sound. For an effect, it checks that the sound passes unchanged with the mix at 0, and that the delay told to the host is the true one. With `--picture DIR` it opens the window and keeps a picture of it.
+
+**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) asks for the formats once, then lists the plug-ins by kind, with a line about each. A plug-in is installed in every format that is on. Apps are off until chosen. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
+
+| What | Where it goes |
+| --- | --- |
+| VST3 | `/Library/Audio/Plug-Ins/VST3` |
+| Audio Unit | `/Library/Audio/Plug-Ins/Components` |
+| App | `/Applications/Stellate` |
+
+**The source goes with them.** JUCE is under the AGPL, so the plug-ins as a whole are too, and whoever has them must be able to have their source. `Stellate plug-ins source.zip` is this repository at the last commit, and JUCE as it was used. It is on the disk image and beside it. Commit before you pack: a signed build stops if there are changes.
+
+**Signing** is ad hoc, which is enough for this Mac only. To give them to other people, name the two certificates and then have Apple check the disk image:
+
+    APPLE_SIGN_IDENTITY="Developer ID Application: ..." APPLE_INSTALLER_IDENTITY="Developer ID Installer: ..." node tools/package_mac_vsts.mjs
+    xcrun notarytool submit "dist/plugins/Stellate plug-ins.dmg" --keychain-profile NAME --wait
+    xcrun stapler staple "dist/plugins/Stellate plug-ins.dmg"
+
+- **Formats to come:** CLAP if it proves cheap. AUv3 comes with iOS. AAX needs Avid's agreement, so it waits.
 - **Automation:** the settings a music program can automate come from the graph, in its order of importance. Their ids can never change after a release, because saved projects point at them.
 - **Systems:** Mac first. Windows is next, then Linux.
 
@@ -46,7 +85,7 @@ Each is a product of its own, with a name, a version and an installer. The eight
 One list, `targets/targets.json`, says for each target its face, host, formats, the files it includes and its checks. One command reads it:
 
     node tools/build.mjs web
-    node tools/build.mjs plugin west-distributor
+    node tools/build.mjs plugins
     node tools/build.mjs --list
 
 The web target is done: the command builds it, the deploy script and the GitHub workflow use it, and it joins the hundreds of small files into a few. The others join the list as they are built.
@@ -62,11 +101,11 @@ Signing and publishing are separate commands, never part of a build.
 
 ## Order
 
-1. **The list and the command.** Wrap what works: web, and the eight plug-ins.
+1. **The list and the command.** Wrap what works: web and the plug-ins. Done.
 2. **The host contract.** Write down what the graph and the engine ask of a device, then move the web and the test host onto it. Everything after depends on this.
 3. **Text.** A `stellate` command: a prompt, run a script, render a song to a file, play it. It is the smallest whole target, so it proves the contract.
 4. **Memory.** A song takes 420 to 690 MB now, mostly before a note is played. Load only the sounds a song uses. iOS and Move both need it.
-5. **Mac plug-ins, finished.** Host checks (`auval`, `pluginval`), a real music program, signed installers. Then the classics.
+5. **Mac plug-ins, finished.** Built, with an installer. Left: `auval`, a real music program, and signing with a certificate.
 6. **Mac app.**
 7. **The controls face, on the screen.** Set the number of knobs and pads and play it. Then a MIDI controller, then Move.
 8. **iOS app, then its AUv3.**

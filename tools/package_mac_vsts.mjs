@@ -1,201 +1,187 @@
 #!/usr/bin/env node
-// Packages all built Stellate Mac VST3 & AU bundles:
-//   1. Ad-hoc codesigns (or uses APPLE_SIGN_IDENTITY if set)
-//   2. Measures exact installed bundle sizes & architecture
-//   3. Builds ditto .zip archives (VST3 & AU) and .pkg installer per plugin
-//   4. Computes SHA-256 digests and writes downloader/dist/manifest.json
+// Packs the built Mac plug-ins (plugins/plugins.cmake) for other people. It installs nothing.
+//   node tools/package_mac_vsts.mjs [--build build/vst] [--out dist/plugins] [--only ID,ID]
+// Into --out:
+//   Stellate plug-ins.dmg    the one to give away: the installer, the remover and the source, in a window of their own
+//   Stellate plug-ins source.zip   what they are built from, which their licence says must come with them
+//   installer/               Stellate plug-ins.pkg by itself, and a package for each plug-in
+//   pages/                   the installer's pages and pictures, to look at in a browser
+//   index.html               a page to download them from, with its pictures
+//   manifest.json            every file's size and checksum
+// Signing is ad hoc. With a certificate: APPLE_SIGN_IDENTITY="Developer ID Application: ..." signs the plug-ins and the disk image,
+// APPLE_INSTALLER_IDENTITY="Developer ID Installer: ..." the packages. Sending them to Apple to be notarized is not done here.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { downloadPage, GROUPS } from '../plugins/installer/page.mjs';
+import { dsStore, aliasTo, bookmarkTo, setIcon } from '../plugins/installer/dsstore.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const BUILD_DIR = path.join(ROOT, 'build-vsts');
-const CATALOG_PATH = path.join(ROOT, 'plugins', 'catalog.json');
-const DIST_DIR = path.join(ROOT, 'downloader', 'dist');
-const SIGN_ID = process.env.APPLE_SIGN_IDENTITY || '-';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), PARTS = path.join(ROOT, 'plugins/installer'), NAME = 'Stellate plug-ins', FAMILY = 'com.stellate.vst';
+const SIGN = process.env.APPLE_SIGN_IDENTITY || '-', SIGN_PKG = process.env.APPLE_INSTALLER_IDENTITY || '';
+const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28, ...opts }).trim();
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const read = f => fs.readFileSync(f, 'utf8'), mb = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' MB', sha = f => { const h = createHash('sha256'), fd = fs.openSync(f, 'r'), b = Buffer.alloc(1 << 22); for (let n; (n = fs.readSync(fd, b)); ) h.update(b.subarray(0, n)); fs.closeSync(fd); return h.digest('hex'); };
+const sizeOf = p => { const s = fs.lstatSync(p); return s.isDirectory() ? fs.readdirSync(p).reduce((n, e) => n + sizeOf(path.join(p, e)), 0) : s.isSymbolicLink() ? 0 : s.size; };
 
-function run(cmd, args, opts = {}) {
-  return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...opts }).trim();
+/** the three formats: where the build leaves one, where it is installed, and what the installer says of it */
+export const FORMATS = [
+  { id: 'vst3', name: 'VST3', built: 'VST3', ext: 'vst3', to: 'Library/Audio/Plug-Ins/VST3', on: true, about: 'For most music programs: Ableton Live, Bitwig Studio, Cubase, REAPER, Studio One and others.' },
+  { id: 'au', name: 'Audio Unit', built: 'AU', ext: 'component', to: 'Library/Audio/Plug-Ins/Components', on: true, about: 'For Logic Pro, GarageBand, MainStage, and others that use Audio Units.' },
+  { id: 'app', name: 'App', built: 'Standalone', ext: 'app', to: 'Applications/Stellate', on: false, about: 'Runs on its own, without a music program. Play it from the screen or a MIDI keyboard.' },
+];
+const SOURCE = 'Stellate plug-ins source.zip';
+
+/** The notices of everything of other people's that is inside. JUCE's own list says what it carries. */
+function notices(juce) {
+  const own = read(path.join(ROOT, 'LICENSE')), mit = /^\s*MIT License/.test(own) ? own : read(path.join(PARTS, 'MIT.txt'));
+  const parts = [['musl, for the mathematics', 'third_party/musl-math/COPYRIGHT'], ['PocketFFT', 'third_party/pocketfft/LICENSE.md'], ['dr_libs', 'third_party/dr_libs/LICENSE'], ['yyjson', 'third_party/yyjson/LICENSE'], ['Surge Tunings Library', 'third_party/surge-tunings/LICENSE.md']].map(([n, f]) => [n, read(path.join(ROOT, f))]);
+  const credits = read(path.join(ROOT, 'ui/CREDITS.txt')), at = credits.search(/^\d+\. .*(CMU|Pronouncing)/m); if (at < 0) throw new Error('ui/CREDITS.txt no longer has the CMU dictionary'); parts.push(['CMU Pronouncing Dictionary', credits.slice(at).split(/\n(?=\d+\. )/)[0]]);
+  const m = path.join(juce, 'modules'), from = [['Audio Unit SDK', 'juce_audio_plugin_client/AU/AudioUnitSDK/LICENSE.txt'], ['VST3 SDK', 'juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt'], ['HarfBuzz', 'juce_graphics/fonts/harfbuzz/COPYING'], ['SheenBidi', 'juce_graphics/unicode/sheenbidi/LICENSE'], ['LunaSVG', 'juce_graphics/drawables/lunasvg/LICENSE'], ['PlutoVG', 'juce_graphics/drawables/lunasvg/plutovg/LICENSE'], ['libpng', 'juce_graphics/image_formats/pnglib/LICENSE'], ['libwebp', 'juce_graphics/image_formats/libwebp/COPYING'], ['Opus', 'juce_audio_formats/codecs/opus/opus/COPYING'], ['opusfile', 'juce_audio_formats/codecs/opus/opusfile/COPYING'], ['libopusenc', 'juce_audio_formats/codecs/opus/libopusenc/COPYING'], ['zlib', 'juce_core/zip/zlib/LICENSE']];
+  for (const [n, f] of from) parts.push([n, read(path.join(m, f))]);
+  parts.push(['Independent JPEG Group', 'This software is based in part on the work of the Independent JPEG Group.']);
+  return { mit, agpl: read(path.join(m, 'juce_gui_extra/native/typescript/webview-interop/LICENSE-AGPL.md')), parts };
+}
+const page = (title, body) => `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>\n${read(path.join(PARTS, 'page.css'))}</style></head><body>\n${body}\n</body></html>\n`;
+const picture = f => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`; // (inside the page: the installer shows a page without a folder to look in)
+
+/** the pages: what it is, the licence, and what to do next */
+function pages(dir, list, version, lic, small) {
+  const one = list.length === 1 ? list[0] : null, dirs = `<table><tr><td>VST3</td><td><code>/Library/Audio/Plug-Ins/VST3</code></td></tr><tr><td>Audio Unit</td><td><code>/Library/Audio/Plug-Ins/Components</code></td></tr><tr><td>Apps</td><td><code>/Applications/Stellate</code></td></tr></table>`;
+  const about = `<p class="soft">For macOS 11 or later, on Apple silicon and Intel. Works without the internet. Version ${esc(version)}.</p>`;
+  fs.writeFileSync(path.join(dir, 'welcome.html'), page('Introduction', one
+    ? `<div class="one"><img src="${picture(small)}" alt=""><div><h1>${esc(one.name)}</h1><p>${esc(one.tagline)}</p></div></div>\n<p style="margin-top:14px">${esc(one.about)}</p>\n<p>You can choose the formats in a later step: VST3, Audio Unit, or an app that runs on its own.</p>\n${about}`
+    : `<img src="${picture(path.join(PARTS, 'art/welcome.png'))}" alt="Parts of six of the plug-ins">\n<h1>${list.length} instruments and effects</h1>\n<p>You can choose which to install in a later step, and in which format: VST3, Audio Unit, or an app that runs on its own.</p>\n${about}`));
+  fs.writeFileSync(path.join(dir, 'license.html'), page('Licence', `<h1 style="margin-top:0">In short</h1>
+<p>You can use ${one ? 'this plug-in' : 'these plug-ins'} for anything, sell the music you make, and pass copies on.</p>
+<p>Our own code has the MIT licence. JUCE, the library that connects it to your music program, is used under the GNU Affero General Public License, version 3, so that licence covers the plug-ins as they are installed. Their source code comes with them: it is “${SOURCE.replace('.zip', '')}”, on the disk image and on the page you got them from.</p>
+<h2>Our own code</h2><pre>${esc(lic.mit)}</pre>
+<h2>JUCE, and the plug-ins as a whole</h2><pre>${esc(lic.agpl)}</pre>
+<h2>Other people’s work inside</h2>
+${lic.parts.map(([n, t]) => `<h2>${esc(n)}</h2><pre>${esc(t.trim())}</pre>`).join('\n')}`));
+  fs.writeFileSync(path.join(dir, 'conclusion.html'), page('Summary', `<h1 style="margin-top:0">Next</h1>
+<p>Quit your music program if it is open, and open it again. ${one ? `Look for ${esc(one.name)}` : 'Look for the plug-ins'} under the maker’s name, Stellate.</p>
+<h2>Where the files are</h2>${dirs}
+<p class="soft">If you installed for yourself only, the same folders are in your home folder.</p>
+<h2>To remove ${one ? 'it' : 'them'}</h2><p>${one ? 'Put the files above in the Trash.' : 'Open “Remove Stellate plug-ins” on the disk this came on, or put the files above in the Trash.'}</p>`));
 }
 
-function dirSizeBytes(targetPath) {
-  let total = 0;
-  const st = fs.lstatSync(targetPath);
-  if (st.isSymbolicLink()) return 0;
-  if (st.isFile()) return st.size;
-  if (!st.isDirectory()) return 0;
-  for (const entry of fs.readdirSync(targetPath)) {
-    total += dirSizeBytes(path.join(targetPath, entry));
+/**
+ * What the installer offers: the formats, then the plug-ins by kind, each with a line about it that shows when it is chosen. What is
+ * put in is one part for each plug-in in each format: lines that are not shown, each on while its plug-in and its format both are.
+ */
+export function distribution(list, version, title, pkgs, small) {
+  const lines = [], choices = [], refs = [], word = s => s.replace(/-/g, '_'), formats = FORMATS.filter(f => list.some(p => pkgs[`${p.id}.${f.id}`])), one = list.length === 1;
+  const part = (p, f) => { const k = pkgs[`${p.id}.${f.id}`]; refs.push(`  <pkg-ref id="${k.id}" version="${version}" installKBytes="${k.kb}">${esc(path.basename(k.file))}</pkg-ref>`); return `<pkg-ref id="${k.id}"/>`; };
+  if (one) for (const f of formats) { lines.push(`    <line choice="${f.id}"/>`); choices.push(`  <choice id="${f.id}" title="${esc(f.name)}" description="${esc(f.about)}" start_selected="${f.on}">${part(list[0], f)}</choice>`); }
+  else {
+    lines.push(`    <line choice="formats">\n${formats.map(f => `      <line choice="${f.id}"/>`).join('\n')}\n    </line>`);
+    choices.push('  <choice id="formats" title="Formats" description="Choose what your music program uses. If you are not sure, leave this as it is."/>', ...formats.map(f => `  <choice id="${f.id}" title="${esc(f.name)}" description="${esc(f.about)}" start_selected="${f.on}"/>`));
+    for (const [id, name, about, kinds] of GROUPS) { const l = list.filter(p => kinds.includes(p.category)); if (!l.length) continue;
+      lines.push(`    <line choice="${id}">\n${l.map(p => `      <line choice="${word(p.id)}"/>`).join('\n')}\n    </line>`); choices.push(`  <choice id="${id}" title="${esc(name)}" description="${esc(about)}"/>`);
+      for (const p of l) choices.push(`  <choice id="${word(p.id)}" title="${esc(p.name)}" description="${esc(`${p.tagline}. ${p.about} Takes ${mb(1024 * Math.max(...formats.map(f => pkgs[`${p.id}.${f.id}`].kb)))} in each format.`)}" start_selected="true"/>`); }
+    for (const p of list) for (const f of formats) { const id = `${word(p.id)}_${f.id}`; lines.push(`    <line choice="${id}"/>`); choices.push(`  <choice id="${id}" title="${esc(`${p.name}, ${f.name}`)}" visible="false" start_selected="${f.on}" selected="choices.${word(p.id)}.selected &amp;&amp; choices.${f.id}.selected">${part(p, f)}</choice>`); }
   }
-  return total;
+  return `<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>${esc(title)}</title>
+  <options customize="always" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+  <domains enable_anywhere="false" enable_currentUserHome="true" enable_localSystem="true"/>
+  <volume-check><allowed-os-versions><os-version min="11.0"/></allowed-os-versions></volume-check>
+  <background file="${small ? 'icon.png' : 'steps-light.tiff'}" alignment="bottomleft" scaling="none"/>
+  <background-darkAqua file="${small ? 'icon.png' : 'steps-dark.tiff'}" alignment="bottomleft" scaling="none"/>
+  <welcome file="welcome.html" mime-type="text/html"/>
+  <license file="license.html" mime-type="text/html"/>
+  <conclusion file="conclusion.html" mime-type="text/html"/>
+  <choices-outline>
+${lines.join('\n')}
+  </choices-outline>
+${choices.join('\n')}
+${refs.join('\n')}
+</installer-gui-script>
+`;
 }
 
-function sha256File(filePath) {
-  const hash = createHash('sha256');
-  hash.update(fs.readFileSync(filePath));
-  return hash.digest('hex');
+/** The source of what is in the packages, which their licence says must come with them: this commit, and JUCE as it was used. */
+function source(file, juce, work) {
+  const git = (dir, ...a) => run('git', ['-C', dir, ...a]); let commit = ''; try { commit = git(ROOT, 'rev-parse', 'HEAD'); } catch { throw new Error('The source code goes with the plug-ins, and it is taken from git: pack from a clone'); }
+  const changed = git(ROOT, 'status', '--porcelain', '--untracked-files=no') !== ''; if (changed && SIGN !== '-') throw new Error('Commit first: the source that goes with a signed build is the last commit');
+  if (changed) console.warn('Not all is committed: the source that goes with this build is the last commit, without the changes since');
+  const top = path.join(work, 'Stellate plug-ins source'), put = (dir, to, ...a) => { const tar = path.join(work, 'source.tar'); fs.mkdirSync(to, { recursive: true }); git(dir, 'archive', '-o', tar, 'HEAD', ...a); run('tar', ['-xf', tar, '-C', to]); fs.rmSync(tar); };
+  put(ROOT, path.join(top, 'stellate')); put(juce, path.join(top, 'JUCE'), '--', '.', ':!examples');
+  fs.writeFileSync(path.join(top, 'Read me.txt'), `The source code of the Stellate plug-ins, commit ${commit}, and of JUCE, which they are built with.
+
+To build them you need a Mac with Xcode, CMake, Ninja and Node:
+
+    cd stellate
+    JUCE_DIR=../JUCE node tools/build.mjs plugins
+
+They are built into stellate/dist/plugins. docs/TARGETS.md says more.
+`);
+  run('ditto', ['-c', '-k', '--norsrc', '--keepParent', top, file]); fs.rmSync(top, { recursive: true }); return { commit, changed };
 }
 
-function findBundle(targetName, formatDir, ext, productName) {
-  const artefactsRoot = path.join(BUILD_DIR, `${targetName}_artefacts`);
-  if (!fs.existsSync(artefactsRoot)) return null;
-  const candidates = [
-    path.join(artefactsRoot, formatDir, `${productName}.${ext}`),
-    path.join(artefactsRoot, 'Release', formatDir, `${productName}.${ext}`),
-    path.join(artefactsRoot, 'RelWithDebInfo', formatDir, `${productName}.${ext}`),
-    path.join(artefactsRoot, 'Debug', formatDir, `${productName}.${ext}`),
-  ];
-  for (const c of candidates) {
-    if (fs.existsSync(c)) return c;
-  }
-  // Fallback recursive search inside target's artefacts directory
-  const stack = [artefactsRoot];
-  while (stack.length) {
-    const dir = stack.pop();
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory() && entry.name.endsWith(`.${ext}`)) return full;
-      if (entry.isDirectory() && !entry.name.endsWith('.app') && !entry.name.endsWith('.vst3') && !entry.name.endsWith('.component')) {
-        stack.push(full);
-      }
-    }
-  }
-  return null;
-}
-
-function binaryArch(bundlePath) {
-  const macosDir = path.join(bundlePath, 'Contents', 'MacOS');
-  if (!fs.existsSync(macosDir)) return 'unknown';
-  const files = fs.readdirSync(macosDir);
-  if (!files.length) return 'unknown';
-  const bin = path.join(macosDir, files[0]);
+export async function pack({ build = 'build/vst', out = 'dist/plugins', only = '' } = {}) {
+  build = path.resolve(ROOT, build); out = path.resolve(ROOT, out);
+  const catalog = JSON.parse(read(path.join(ROOT, 'plugins/catalog.json'))), version = catalog.version, want = only ? only.split(',') : null, list = catalog.plugins.filter(p => !want || want.includes(p.id));
+  const juce = (read(path.join(build, 'CMakeCache.txt')).match(/^(?:FETCHCONTENT_SOURCE_DIR_JUCE|juce_SOURCE_DIR):\w+=(.+)$/m) || [])[1] || path.join(build, '_deps/juce-src'), lic = notices(juce);
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-pkg-')), made = /** @type {Record<string, any>} */ ({}), entries = [];
+  fs.rmSync(out, { recursive: true, force: true }); const singles = path.join(out, 'installer'); fs.mkdirSync(singles, { recursive: true });
+  const product = (file, plugs, title, res, small) => { const xml = path.join(work, 'distribution.xml'); fs.writeFileSync(xml, distribution(plugs, version, title, made, small));
+    run('xmllint', ['--noout', xml]); run('productbuild', ['--distribution', xml, '--package-path', path.join(work, 'parts'), '--resources', res, '--identifier', plugs.length === 1 ? `${FAMILY}.${plugs[0].id}.installer` : `${FAMILY}.installer`, '--version', version, ...(SIGN_PKG ? ['--sign', SIGN_PKG, '--timestamp'] : []), file]); };
   try {
-    const out = run('lipo', ['-archs', bin]);
-    return out.includes(' ') ? 'universal' : out || 'unknown';
-  } catch {
-    return 'unknown';
-  }
-}
-
-function main() {
-  if (!fs.existsSync(CATALOG_PATH)) {
-    throw new Error(`Missing catalog: ${CATALOG_PATH}`);
-  }
-  const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8'));
-  fs.mkdirSync(DIST_DIR, { recursive: true });
-  const stageRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-pkg-'));
-
-  const manifest = {
-    version: catalog.version,
-    vendor: catalog.vendor,
-    bundlePrefix: catalog.bundlePrefix,
-    generatedAt: new Date().toISOString(),
-    signedWith: SIGN_ID === '-' ? 'ad-hoc' : SIGN_ID,
-    installTargets: {
-      vst3: '~/Library/Audio/Plug-Ins/VST3',
-      au: '~/Library/Audio/Plug-Ins/Components',
-      pkgVst3: '/Library/Audio/Plug-Ins/VST3',
-      pkgAu: '/Library/Audio/Plug-Ins/Components',
-    },
-    plugins: [],
-  };
-
-  try {
-    for (const p of catalog.plugins) {
-      const vst3Path = findBundle(p.target, 'VST3', 'vst3', p.name);
-      const auPath = findBundle(p.target, 'AU', 'component', p.name);
-      if (!vst3Path && !auPath) {
-        console.warn(`SKIP ${p.id}: no built VST3/AU bundle found under ${BUILD_DIR}/${p.target}_artefacts`);
-        continue;
+    fs.mkdirSync(path.join(work, 'parts'));
+    for (const p of list) {
+      const entry = { id: p.id, name: p.name, category: p.category, accent: p.accent, tagline: p.tagline, formats: {}, artifacts: {} };
+      for (const f of FORMATS) {
+        const from = path.join(build, `${p.target}_artefacts/Release`, f.built, `${p.name}.${f.ext}`); if (!fs.existsSync(path.join(from, 'Contents/MacOS'))) throw new Error('not built: ' + path.relative(ROOT, from));
+        // a copy is signed, never the build's own
+        const root = path.join(work, 'root', `${p.id}.${f.id}`), at = path.join(root, f.to, `${p.name}.${f.ext}`); fs.mkdirSync(path.dirname(at), { recursive: true }); run('ditto', ['--noextattr', '--norsrc', from, at]);
+        const ent = path.join(work, 'app.entitlements'); fs.writeFileSync(ent, '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>com.apple.security.device.audio-input</key><true/></dict></plist>');
+        run('codesign', ['--force', '--sign', SIGN, ...(SIGN === '-' ? [] : ['--timestamp', '--options', 'runtime']), ...(f.id === 'app' ? ['--entitlements', ent] : []), at]); run('codesign', ['--verify', '--strict', at]);
+        const bin = path.join(at, 'Contents/MacOS', p.name), archs = run('lipo', ['-archs', bin]).split(' ').sort().join(' '); if (archs !== 'arm64 x86_64') throw new Error(`${p.name}.${f.ext} is for ${archs} only`);
+        const says = run('plutil', ['-extract', 'CFBundleShortVersionString', 'raw', path.join(at, 'Contents/Info.plist')]); if (says !== version) throw new Error(`${p.name}.${f.ext} says version ${says}, the catalogue ${version}`);
+        // always the folder it names: without this the installer would replace a copy it found somewhere else, such as a build folder
+        const plist = path.join(work, 'component.plist'); fs.writeFileSync(plist, `<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><array><dict><key>RootRelativeBundlePath</key><string>${esc(path.join(f.to, `${p.name}.${f.ext}`))}</string><key>BundleIsRelocatable</key><false/><key>BundleIsVersionChecked</key><false/><key>BundleHasStrictIdentifier</key><false/><key>BundleOverwriteAction</key><string>upgrade</string></dict></array></plist>`);
+        const id = `${FAMILY}.${p.id}.${f.id}`, file = path.join(work, 'parts', `${p.id}.${f.id}.pkg`); run('pkgbuild', ['--root', root, '--component-plist', plist, '--identifier', id, '--version', version, '--install-location', '/', '--min-os-version', '11.0', '--compression', 'latest', file]);
+        const bytes = sizeOf(at); made[`${p.id}.${f.id}`] = { id, file, kb: Math.ceil(bytes / 1024) }; entry.formats[f.id] = { bundle: `${p.name}.${f.ext}`, bytes, folder: '/' + f.to };
+        fs.rmSync(root, { recursive: true });
       }
-
-      const entry = {
-        ...p,
-        arch: 'unknown',
-        bundleNameVst3: vst3Path ? path.basename(vst3Path) : null,
-        bundleNameAu: auPath ? path.basename(auPath) : null,
-        artifacts: {},
-      };
-
-      const stagePluginDir = path.join(stageRoot, p.id);
-      const stageVst3Parent = path.join(stagePluginDir, 'Library', 'Audio', 'Plug-Ins', 'VST3');
-      const stageAuParent = path.join(stagePluginDir, 'Library', 'Audio', 'Plug-Ins', 'Components');
-
-      if (vst3Path) {
-        run('codesign', ['--force', '--deep', '--sign', SIGN_ID, vst3Path]);
-        const installedBytes = dirSizeBytes(vst3Path);
-        entry.arch = binaryArch(vst3Path);
-        const zipName = `${p.id}-mac-vst3.zip`;
-        const zipPath = path.join(DIST_DIR, zipName);
-        if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
-        run('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', vst3Path, zipPath]);
-        const zipBytes = fs.statSync(zipPath).size;
-        entry.artifacts.vst3 = {
-          file: `dist/${zipName}`,
-          bundleName: path.basename(vst3Path),
-          installedBytes,
-          zipBytes,
-          sha256: sha256File(zipPath),
-        };
-        fs.mkdirSync(stageVst3Parent, { recursive: true });
-        run('ditto', [vst3Path, path.join(stageVst3Parent, path.basename(vst3Path))]);
-      }
-
-      if (auPath) {
-        run('codesign', ['--force', '--deep', '--sign', SIGN_ID, auPath]);
-        const installedBytes = dirSizeBytes(auPath);
-        if (entry.arch === 'unknown') entry.arch = binaryArch(auPath);
-        const zipName = `${p.id}-mac-au.zip`;
-        const zipPath = path.join(DIST_DIR, zipName);
-        if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
-        run('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', auPath, zipPath]);
-        const zipBytes = fs.statSync(zipPath).size;
-        entry.artifacts.au = {
-          file: `dist/${zipName}`,
-          bundleName: path.basename(auPath),
-          installedBytes,
-          zipBytes,
-          sha256: sha256File(zipPath),
-        };
-        fs.mkdirSync(stageAuParent, { recursive: true });
-        run('ditto', [auPath, path.join(stageAuParent, path.basename(auPath))]);
-      }
-
-      const pkgName = `${p.id}-mac.pkg`;
-      const pkgPath = path.join(DIST_DIR, pkgName);
-      if (fs.existsSync(pkgPath)) fs.unlinkSync(pkgPath);
-      run('pkgbuild', [
-        '--root', stagePluginDir,
-        '--identifier', `${catalog.bundlePrefix}.${p.id}.pkg`,
-        '--version', catalog.version,
-        '--install-location', '/',
-        pkgPath,
-      ]);
-      entry.artifacts.pkg = {
-        file: `dist/${pkgName}`,
-        bytes: fs.statSync(pkgPath).size,
-        sha256: sha256File(pkgPath),
-      };
-
-      const vMb = entry.artifacts.vst3 ? (entry.artifacts.vst3.installedBytes / 1048576).toFixed(2) : '-';
-      const aMb = entry.artifacts.au ? (entry.artifacts.au.installedBytes / 1048576).toFixed(2) : '-';
-      const vzMb = entry.artifacts.vst3 ? (entry.artifacts.vst3.zipBytes / 1048576).toFixed(2) : '-';
-      const azMb = entry.artifacts.au ? (entry.artifacts.au.zipBytes / 1048576).toFixed(2) : '-';
-      const pMb = (entry.artifacts.pkg.bytes / 1048576).toFixed(2);
-      console.log(`OK ${p.id.padEnd(18)} arch=${entry.arch.padEnd(6)} VST3=${vMb}MB (zip ${vzMb}MB)  AU=${aMb}MB (zip ${azMb}MB)  PKG=${pMb}MB`);
-
-      manifest.plugins.push(entry);
+      const res = path.join(work, 'res-' + p.id); fs.mkdirSync(res); run('sips', ['-Z', '256', path.join(ROOT, 'plugins/icons', p.id + '.png'), '--out', path.join(work, 'small.png')]); run('sips', ['-Z', '128', path.join(work, 'small.png'), '--out', path.join(res, 'icon.png')]);
+      pages(res, [p], version, lic, path.join(work, 'small.png')); const pkg = path.join(singles, `${p.name}.pkg`); product(pkg, [p], p.name, res, true); entry.artifacts.pkg = { file: 'installer/' + path.basename(pkg), bytes: fs.statSync(pkg).size, sha256: sha(pkg) };
+      if (p === list[0]) { fs.cpSync(res, path.join(out, 'pages/one'), { recursive: true }); fs.copyFileSync(path.join(work, 'distribution.xml'), path.join(out, 'pages/one/distribution.xml')); }
+      entries.push(entry); console.log(p.name.padEnd(20), 'universal,', FORMATS.map(f => f.name + ' ' + mb(entry.formats[f.id].bytes)).join(', ') + ', package', mb(entry.artifacts.pkg.bytes));
     }
-  } finally {
-    fs.rmSync(stageRoot, { recursive: true, force: true });
-  }
-
-  const manifestPath = path.join(DIST_DIR, 'manifest.json');
-  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-  console.log(`\nWrote ${manifestPath} (${manifest.plugins.length} plugins).`);
+    if (list.length < 2) return { version, files: ['installer'] }; // (one by itself: its own package is all there is)
+    const res = path.join(work, 'res'); fs.mkdirSync(res); pages(res, list, version, lic);
+    for (const s of ['light', 'dark']) { const two = path.join(PARTS, `art/steps-${s}.png`), a = path.join(work, 'one.png'), b = path.join(work, 'two.png'); run('sips', ['-Z', '206', two, '--out', a]); fs.copyFileSync(two, b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', path.join(res, `steps-${s}.tiff`)]); }
+    const whole = path.join(singles, NAME + '.pkg'); product(whole, list, NAME, res, false);
+    fs.cpSync(res, path.join(out, 'pages/all'), { recursive: true }); fs.copyFileSync(path.join(work, 'distribution.xml'), path.join(out, 'pages/all/distribution.xml'));
+    const src = path.join(out, SOURCE), from = source(src, juce, work), dmg = path.join(out, NAME + '.dmg'); disk(dmg, whole, src, work);
+    fs.mkdirSync(path.join(out, 'icons')); for (const p of list) run('sips', ['-Z', '192', path.join(ROOT, 'plugins/icons', p.id + '.png'), '--out', path.join(out, 'icons', p.id + '.png')]); fs.copyFileSync(path.join(PARTS, 'art/top.png'), path.join(out, 'top.png'));
+    fs.writeFileSync(path.join(out, 'index.html'), downloadPage({ version, disk: { file: path.basename(dmg), bytes: fs.statSync(dmg).size }, source: { file: SOURCE, bytes: fs.statSync(src).size }, plugins: entries.map(e => ({ ...e, pkg: e.artifacts.pkg })) }));
+    const files = Object.fromEntries([dmg, whole, src].map(f => [path.relative(out, f), { bytes: fs.statSync(f).size, sha256: sha(f) }]));
+    fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ version, vendor: catalog.vendor, bundlePrefix: catalog.bundlePrefix, signed: SIGN === '-' ? 'ad hoc' : 'Developer ID', source: from, files, plugins: entries }, null, 1) + '\n');
+    for (const [f, x] of Object.entries(files)) console.log(f, mb(x.bytes)); return { version, files: Object.keys(files) };
+  } finally { fs.rmSync(work, { recursive: true, force: true }); }
 }
 
-main();
+/** The disk image: the installer, the remover and the source under a picture of what is inside. */
+function disk(file, pkg, src, work) {
+  const rw = path.join(work, 'rw.dmg'), mount = '/Volumes/' + NAME, art = path.join(PARTS, 'art'), first = `Install ${NAME}.pkg`, second = `Remove ${NAME}.command`; if (fs.existsSync(mount)) throw new Error(mount + ' is there already: eject it first');
+  run('hdiutil', ['create', '-size', Math.ceil((fs.statSync(pkg).size + fs.statSync(src).size) / 1e6 * 1.05 + 30) + 'm', '-fs', 'HFS+', '-volname', NAME, rw]); run('hdiutil', ['attach', rw, '-nobrowse', '-noautoopen']);
+  try {
+    fs.copyFileSync(pkg, path.join(mount, first)); fs.copyFileSync(src, path.join(mount, SOURCE)); fs.copyFileSync(path.join(PARTS, 'remove.command'), path.join(mount, second)); fs.chmodSync(path.join(mount, second), 0o755);
+    const back = path.join(mount, '.background'); fs.mkdirSync(back); const pic = path.join(back, 'disk.tiff'), a = path.join(work, 'd1.png'), b = path.join(work, 'd2.png'); fs.copyFileSync(path.join(art, 'disk.png'), a); fs.copyFileSync(path.join(art, 'disk@2x.png'), b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', pic]);
+    setIcon(path.join(mount, first), path.join(art, 'package.png')); setIcon(mount, path.join(art, 'package.png'));
+    fs.writeFileSync(path.join(mount, '.DS_Store'), dsStore({ size: [680, 440], icon: 96, text: 13, at: { [first]: [150, 330], [second]: [340, 330], [SOURCE]: [530, 330] }, alias: aliasTo(pic, mount, NAME), bookmark: bookmarkTo(pic) }));
+  } finally { run('hdiutil', ['detach', mount]); }
+  run('hdiutil', ['convert', rw, '-format', 'ULFO', '-o', file]); if (SIGN !== '-') run('codesign', ['--sign', SIGN, '--timestamp', file]);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const a = process.argv.slice(2), opt = n => { const i = a.indexOf('--' + n); return i < 0 ? undefined : a[i + 1]; };
+  await pack({ build: opt('build'), out: opt('out'), only: opt('only') });
+}
