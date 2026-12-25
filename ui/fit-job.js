@@ -21,7 +21,7 @@ const SETTINGS = {
   GUITAR: [['pos', 4, 124], ['posY', 4, 124], ['damp', 12, 90], ['snap', 2, 98], ['cons', 0, 100], ['posZ', 0, 118, w => ![6, 12, 13].includes(w)]],
   STRUCK: [['pos', 4, 124], ['posY', 6, 122], ['damp', 10, 90], ['snap', 0, 100], ['posZ', 4, 122, w => [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 16, 17].includes(w)]],
   PIANO: [['pos', 4, 124], ['posY', 10, 118], ['posZ', 20, 108], ['damp', 14, 90], ['snap', 4, 98], ['sub', 0, 100]],
-  PHYS: [['pos', 18, 124], ['posY', 8, 120], ['posZ', 12, 124, w => w >= 9 && w <= 12], ['damp', 4, 90], ['dens', 4, 120, w => w >= 9 && w <= 12], ['breath', 0, 100, w => w >= 9 && w <= 12]]
+  PHYS: [['pos', 18, 124], ['posY', 8, 120], ['posZ', 12, 124, w => w >= 9 && w <= 12], ['damp', 0, 90], ['dens', 4, 120, w => w >= 9 && w <= 12], ['breath', 0, 100, w => w >= 9 && w <= 12]]
 };
 const FITTED = { WIND: w => w < 16, BRASS: w => w < 5, GUITAR: w => w < 14, STRUCK: w => w < 18, PIANO: w => w === 0,
   PHYS: w => w === 3 || w >= 9 && w <= 15 || w >= 32 && w <= 34 };
@@ -85,28 +85,52 @@ function job(model, notes, held = [], { evals = 3000, seed = 1, stale = 3, pull 
   return { kind: 'op', type: model.op.type, sr: RATE, threads: 12, seed, sigma0: 0.22, budget: 1, gens: 60, maxEvals: evals, stale, pull, cDead: 15,
     weights: w, dims: dims(model.op), set: fixed(model), notes: lines(notes, held).map(n => ({ ...n, model: model.op.wave })) };
 }
+/** Common weights across all families when comparing candidate instruments (Stage 1 lighter on D/A before damp is fitted). */
+const STAGE1_WEIGHTS = { H: 1, T: 0.5, A: 0.25, N: 0.4, B: 1, C: 0, L: 0, D: 0.35 };
+const RANK_WEIGHTS = { H: 0.9, T: 0.4, A: 0.4, N: 0.4, B: 1, C: 0, L: 0, D: 0.7 };
 /** Several instruments as they are, by type: each job's `who` says which instrument and note a line of it is. */
 function ranking(models, notes) {
   const by = new Map();
   models.forEach((m, k) => { const l = by.get(m.op.type) || []; l.push([m, k]); by.set(m.op.type, l); });
   const plain = lines(notes, []);
   return [...by].map(([type, l]) => ({ who: l.flatMap(([, k]) => notes.map((_, i) => [k, i])),
-    job: { kind: 'op', type, sr: RATE, threads: 12, dims: [], weights: { H: 0.8, T: 0.2, A: 0.4, N: 0.4, B: 1, C: 0, L: 0, D: 1 },
+    job: { kind: 'op', type, sr: RATE, threads: 12, dims: [], weights: STAGE1_WEIGHTS,
       set: {}, notes: l.flatMap(([m]) => plain.map(n => ({ ...n, model: m.op.wave, set: fixed(m) }))) } }));
 }
 // what is seldom what a person has recorded, though it may sound like it
-const SELDOM = /pipe organ|tonewheel|harpsichord|accordion|melodica|growl|subtone|electric grand|clav|bell plate|pluck-reed|tine|shakuhachi/i;
-/** What the ear and good sense know at once: something held is not a plucked thing, nor the other way, and a guitar is
- * likelier than a pipe organ. dB added to how far away an instrument is. */
+const SELDOM = /pipe organ|tonewheel|harpsichord|accordion|melodica|growl|subtone|funk alto|electric grand|clav|bell plate|pluck-reed|tine|shakuhachi/i;
+/** Continuous sustain evidence in 0..1: 1 held, 0 dying away, smooth across the gray zone (slow piano or tapering wind). */
+function heldness(notes) {
+  if (!notes.length) return 0.5;
+  let s = 0;
+  for (const n of notes) {
+    if (Number.isFinite(n.drop)) s += n.rise > 0.22 ? 1 : Math.max(0, Math.min(1, (9.5 - n.drop) / 6));
+    else s += n.sustained ? 1 : 0;
+  }
+  return s / notes.length;
+}
+/** What the ear and good sense know at once: something held is not a plucked thing, nor the other way, and standard
+ * presets break ties over specialist variants. dB added to how far away an instrument is. */
 function unlike({ name, op }, notes) {
-  const holds = op.type === 'WIND' || op.type === 'BRASS' || op.type === 'PHYS' && op.wave !== 3, kept = notes.filter(n => n.sustained).length / Math.max(1, notes.length);
-  return 4 * (holds ? 1 - kept : kept) + (SELDOM.test(name) ? 1 : 0);
+  const holds = op.type === 'WIND' || op.type === 'BRASS' || op.type === 'PHYS' && op.wave !== 3, kept = heldness(notes);
+  return 2.2 * (holds ? 1 - kept : kept) + (SELDOM.test(name) ? 0.7 : 0);
+}
+const familyOf = m => m.op.type + (m.op.type === 'PHYS' ? (m.op.wave === 3 ? 'bar' : m.op.wave >= 9 && m.op.wave <= 12 ? 'bow' : 'reed') : '');
+const modelKey = m => m.op.type + ':' + m.op.wave + (m.op.type === 'BRASS' && (m.op.snap || 0) > 50 ? ':m' : '');
+/** Up to `limit` diverse candidates for the short search: top overall (one per physical model), plus nearest of other families. */
+function shortlist(ranked, limit = 10) {
+  const out = [], seen = new Set(), top = ranked[0]?.distance ?? 0;
+  const take = q => { const k = modelKey(q.model); if (seen.has(k)) return false; seen.add(k); out.push(q); return true; };
+  for (const q of ranked) { if (out.length >= Math.max(1, limit - 2)) break; take(q); }
+  for (const q of ranked) if (out.length < limit && q.distance <= top + 5 && !out.some(o => familyOf(o.model) === familyOf(q.model))) take(q);
+  for (const q of ranked) if (out.length < limit) take(q);
+  return out;
 }
 /** four to choose from, nearest first: the nearest two, and then the nearest of other families, since what is next to an
  * instrument is often its sister and what is wrong is often the family */
 function choices(ranked) {
-  const out = ranked.slice(0, 2), family = q => q.model.op.type + (q.model.op.type === 'PHYS' && q.model.op.wave === 3 ? 'bar' : '');
-  for (const q of ranked) if (out.length < 4 && !out.some(o => family(o) === family(q))) out.push(q);
+  const out = ranked.slice(0, 2);
+  for (const q of ranked) if (out.length < 4 && !out.some(o => familyOf(o.model) === familyOf(q.model))) out.push(q);
   for (const q of ranked) if (out.length < 4 && !out.includes(q)) out.push(q);
   return out;
 }
@@ -126,7 +150,7 @@ function preset(model, values, { name = model.name, from = '' } = {}) {
   if (from) patch.from = from;
   return patch;
 }
-const api = { RATE, PARTS, PART, catalog, fits, inharmonic, job, ranking, preset, distance, dims, weights, seconds, touch, unlike, cut, choices };
+const api = { RATE, PARTS, PART, RANK_WEIGHTS, catalog, fits, inharmonic, job, ranking, preset, distance, dims, weights, seconds, touch, unlike, cut, shortlist, choices };
 root.S88FitJob = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

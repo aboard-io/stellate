@@ -82,6 +82,81 @@ module.exports = (H, assert) => {
         assert.equal(await run('make'), false);
         assert.deepEqual([state.error, state.notes[2].why], ['note', 'unpitched']);
       });
+    },
+    'model: held-out note protects the library setting, and Stop/Keep cannot race': async () => {
+      // If the search result is worse on the held-out note, the library setting wins.
+      await room((model, start, how) => {
+        const worse = { values: state.tools.job.dims(model.op).map(d => d.x0), away: away(1, 9), played: [] };
+        how.better({ ...worse, heard: [] });
+        return { start, best: worse, heard: [] };
+      }, async () => {
+        assert.equal(await run('make'), true);
+        assert.equal(state.best.values, null);
+        assert.deepEqual(state.nearness(), { judged: true, now: 7, was: 7 });
+      });
+      // state.made and state.best are committed before state.busy clears on Stop/finish.
+      await room(better, async () => {
+        let sawRace = false;
+        const was = state.changed;
+        state.changed = () => { if (state.busy === '' && !state.made) sawRace = true; was(); };
+        await run('make');
+        state.changed = was;
+        assert.equal(sawRace, false);
+        // Whitespace-only name falls back to state.name().
+        await run('keep', { name: '   ' });
+        assert.ok(state.kept.startsWith('My '));
+      });
+    },
+    'model: bad trim, pitch re-detection, wrong-note index in guess, and worker cleanup': async () => {
+      const job = require('../../ui/fit-job.js');
+      let closed = 0, workersAsked = [];
+      const perm = [64, 72, 48, 55].map((key, i) => ({ key, start: i, end: i + 0.9, level: -20, cents: 0, why: '', dropped: false }));
+      const start = { values: null, away: away(6, 7), played: [] };
+      const judged = [];
+      const search = {
+        find: async () => perm.map(n => ({ ...n })),
+        close() { ++closed; },
+        nearest: async () => { throw new Error('note 2'); },
+        fit: async () => ({ start, best: start, heard: [] })
+      };
+      state.tools = {
+        job,
+        notes: { held: l => (l.length < 3 ? [] : [1]), judge: (x, sr, n) => { judged.push(n.key); return { ...n, key: n.key ?? 60, why: '' }; } },
+        search: w => { workersAsked.push(w); return search; },
+        shapes: { of: () => null }
+      };
+      try {
+        // guess() sorted [48, 55, 64, 72] -> subset [48, 64, 72]; 'note 2' is key 72 (index 1 in perm), NOT usable()[2]!
+        assert.equal(await state.load(new Float32Array(48000 * 5)), false);
+        assert.equal(workersAsked[0], 1, 'finding uses one worker');
+        assert.equal(state.notes[1].why, 'unpitched', 'highest pitch (index 1) marked unpitched, not index 2');
+        assert.equal(state.notes[2].why, '');
+        // NaN trim is rejected; normal trim on auto-detected note passes key=null to judge; hand-set pitch is kept.
+        assert.equal(C.get('model.note').run(C.ctx(), { n: 0, start: Number.NaN }), false);
+        assert.equal(run('note', { n: 0, end: 0.7 }), true);
+        assert.equal(judged.at(-1), null);
+        assert.equal(run('note', { n: 0, key: 62 }), true);
+        assert.equal(run('note', { n: 0, end: 0.6 }), true);
+        assert.equal(judged.at(-1), 62);
+        // discard/clear immediately closes active workers and stops playback.
+        let stoppedAudio = false, rejectFit;
+        state.room = { play: a => { if (a?.on === false) stoppedAudio = true; } };
+        search.fit = () => new Promise((_, no) => { rejectFit = no; });
+        search.close = () => { ++closed; rejectFit?.(new DOMException('Stopped', 'AbortError')); };
+        closed = 0;
+        const going = run('begin', { name: 'Nylon guitar' });
+        await Promise.resolve();
+        await Promise.resolve();
+        assert.equal(state.busy, 'looking');
+        run('clear');
+        assert.ok(closed >= 1, 'active workers closed immediately on clear');
+        assert.equal(stoppedAudio, true);
+        assert.equal(await going, false);
+      } finally {
+        state.room = null;
+        run('clear');
+        state.tools = null;
+      }
     }
   };
 };

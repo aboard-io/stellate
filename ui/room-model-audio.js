@@ -8,9 +8,9 @@ const state = A.modelFrom;
 const LOUD = -20; // LUFS the notes are heard at, or less where a peak would clip
 
 window.S88Rooms.modelAudio = changed => {
-  const J = window.S88FitJob, RATE = J.RATE;
+  const J = window.S88FitJob, RATE = J.RATE, MOST = 180;
   /** @type {any} */ let own = null, bus = null, mic = null, now = null;
-  let model = false, ending = 0, alive = true;
+  let model = false, ending = 0, alive = true, starting = false;
   const context = () => web?.context?.() || (own ||= new AudioContext());
   const measured = new WeakMap();
   /** its loudness and its peak, dB, once for each sound */
@@ -35,14 +35,15 @@ window.S88Rooms.modelAudio = changed => {
     M.start?.();
     ac.resume?.();
     // (through the page's own way to the speakers, so that what stands in for them, Listen on, is heard here too)
-    bus ||= web?.compare?.(() => {});
+    bus ||= web?.compare?.(() => { hush(); bus = null; });
     if (bus) bus.reference.gain.value = 1;
     return bus ? bus.reference : ac.destination;
   }
   /** note n: the recording and the model start together, and one of them is heard */
   function begin(n, more) {
     const ac = context(), to = out(), note = state.notes[n], i = state.usable().indexOf(note);
-    const theirs = i >= 0 && state.best?.played[i]?.audio, sounds = [J.cut(state.samples, note), ...(theirs ? [theirs] : [])];
+    const theirs = i >= 0 && state.best?.played[i]?.audio, sounds = [J.cut(state.samples, note), ...(theirs && theirs.length ? [theirs] : [])];
+    if (!sounds[0].length) return;
     const g = gains(sounds), t = ac.currentTime + 0.02;
     const voices = sounds.map((x, k) => {
       const buffer = ac.createBuffer(1, x.length, RATE), source = ac.createBufferSource(), gain = ac.createGain(), length = x.length / RATE;
@@ -74,8 +75,17 @@ window.S88Rooms.modelAudio = changed => {
     clearTimeout(ending);
     ending = setTimeout(() => { bus?.release(); bus = null; }, 90);
   }
+  async function resample(x, rate) {
+    if (!x.length || rate === RATE) return x;
+    const ac = new OfflineAudioContext(1, Math.max(1, Math.ceil(x.length * RATE / rate)), RATE), buffer = ac.createBuffer(1, x.length, rate), source = ac.createBufferSource();
+    buffer.copyToChannel(x, 0);
+    source.buffer = buffer;
+    source.connect(ac.destination);
+    source.start();
+    return (await ac.startRendering()).getChannelData(0);
+  }
   const heard = {
-    get playing() { return now ? now.n : -1; }, get round() { return !!now?.more; }, get model() { return model; }, get recording() { return !!mic; },
+    get playing() { return now ? now.n : -1; }, get round() { return !!now?.more; }, get model() { return model; }, get recording() { return !!mic; }, get starting() { return starting; },
     /** where it is in the note, 0 to 1 of its length in seconds, or -1 */
     seconds: () => (now ? Math.max(0, context().currentTime - now.from) : -1),
     /** note n once, or with no n every note in turn, round and round */
@@ -98,45 +108,56 @@ window.S88Rooms.modelAudio = changed => {
     },
     /** a file's sound, one channel at the fitter's rate */
     async read(file) {
-      const buffer = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await file.arrayBuffer()), x = new Float32Array(buffer.length);
-      for (let c = 0; c < buffer.numberOfChannels; ++c) { const d = buffer.getChannelData(c); for (let i = 0; i < x.length; ++i) x[i] += d[i] / buffer.numberOfChannels; }
-      return x;
+      const buffer = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(await file.arrayBuffer());
+      const n = Math.min(buffer.length, MOST * buffer.sampleRate + 1), x = new Float32Array(n);
+      for (let c = 0; c < buffer.numberOfChannels; ++c) { const d = buffer.getChannelData(c); for (let i = 0; i < n; ++i) x[i] += d[i] / buffer.numberOfChannels; }
+      return resample(x, buffer.sampleRate);
     },
     /** the microphone, until finish(). level(peak, seconds) as it goes */
     async record(level) {
-      const ac = context();
-      M.start?.();
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
-      await ac.audioWorklet.addModule('fit-recorder.js?1');
-      const from = ac.createMediaStreamSource(stream), node = new AudioWorkletNode(ac, 's88-fit-recorder'), still = ac.createGain(), parts = [];
-      let length = 0, top = 0, told = 0;
-      still.gain.value = 0;
-      from.connect(node).connect(still).connect(ac.destination); // (silent: only so that it runs)
-      node.port.onmessage = ({ data }) => {
-        parts.push(data);
-        length += data.length;
-        for (const v of data) top = Math.max(top, Math.abs(v));
-        if (length - told > ac.sampleRate / 12) { told = length; level(top, length / ac.sampleRate); top = 0; }
-      };
-      mic = { stream, from, node, still, samples() { const x = new Float32Array(length); let at = 0; for (const p of parts) { x.set(p, at); at += p.length; } return x; } };
+      if (mic || starting) return;
+      starting = true;
+      let stream = null;
+      try {
+        const ac = context();
+        M.start?.();
+        ac.resume?.();
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+        await ac.audioWorklet.addModule('fit-recorder.js?1');
+        if (!alive) { stream.getTracks().forEach(t => t.stop()); return; }
+        const from = ac.createMediaStreamSource(stream), node = new AudioWorkletNode(ac, 's88-fit-recorder'), still = ac.createGain(), parts = [];
+        const rate = ac.sampleRate, limit = MOST * rate + 1;
+        let length = 0, top = 0, told = 0;
+        still.gain.value = 0;
+        from.connect(node).connect(still).connect(ac.destination); // (silent: only so that it runs)
+        node.port.onmessage = ({ data }) => {
+          if (length >= limit) return;
+          const chunk = length + data.length > limit ? data.subarray(0, limit - length) : data;
+          parts.push(chunk);
+          length += chunk.length;
+          for (const v of chunk) top = Math.max(top, Math.abs(v));
+          if (length - told > rate / 12) { told = length; level(top, length / rate); top = 0; }
+        };
+        mic = { stream, from, node, still, rate, samples() { const x = new Float32Array(length); let at = 0; for (const p of parts) { x.set(p, at); at += p.length; } return x; } };
+      } catch (e) {
+        stream?.getTracks().forEach(t => t.stop());
+        throw e;
+      } finally {
+        starting = false;
+      }
     },
-    async finish() {
+    async finish(discard = false) {
       const was = mic;
       mic = null;
       if (!was) return null;
+      was.node.port.onmessage = null;
       was.stream.getTracks().forEach(t => t.stop());
       was.from.disconnect(); was.node.disconnect(); was.still.disconnect();
-      const x = was.samples(), rate = context().sampleRate;
-      if (!x.length || rate === RATE) return x;
-      const ac = new OfflineAudioContext(1, Math.ceil(x.length * RATE / rate), RATE), buffer = ac.createBuffer(1, x.length, rate), source = ac.createBufferSource();
-      buffer.copyToChannel(x, 0);
-      source.buffer = buffer;
-      source.connect(ac.destination);
-      source.start();
-      return (await ac.startRendering()).getChannelData(0);
+      if (discard) return null;
+      return resample(was.samples(), was.rate);
     },
-    close() { alive = false; hush(); quiet(); heard.finish(); own?.close(); }
+    close() { alive = false; clearTimeout(ending); hush(); bus?.release(); bus = null; heard.finish(true); own?.close(); }
   };
   return heard;
 };

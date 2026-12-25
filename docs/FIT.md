@@ -506,10 +506,12 @@ figures the native tool prints. It also plays the preset through the shipped eng
 for a violin, whose hand never makes the same stroke twice.
 
 **The distance** on the page is a weighted mean of the parts of the loss, in dB, without pitch or level. Notes held back are
-scored and never searched on.
+scored and never searched on. The library's own setting is judged as a candidate on those held-out notes (or the fitted notes
+when fewer than three are usable) and wins if the search does not beat it, so the result is never worse than what one began with.
 
 **How it does.** A guitar with four settings changed, five notes: 5.3 dB from the library's guitar on the note held back, 0.8
-after. On recordings (`../stellate-ref`), five notes each, one held back, beginning from the right instrument:
+after. On recordings (`../stellate-ref`), five notes each, one held back, beginning from the right instrument (measured before
+the held-out guard kept the library's setting when the search could not beat it):
 
 | Recording | Library, held back | After | On the notes it heard |
 | --- | --- | --- | --- |
@@ -520,12 +522,13 @@ after. On recordings (`../stellate-ref`), five notes each, one held back, beginn
 | Clarinet | 4.2 | 4.4 | 4.3 to 3.5 |
 | Alto saxophone | 3.7 | 4.5 | 4.8 to 4.0 |
 
-The last two are worse: the library's models were fitted to these very recordings (section 5), and four notes can only
-teach them those four notes. The page says so in words. One note is a thin judge, and more notes make a better one.
+On the last two the library's models were fitted to these very recordings (section 5), and four notes can only teach them
+those four notes; with the held-out guard, the library's own setting wins instead of ending worse. One note is a thin judge,
+and more notes make a better one.
 
 **What it cannot do.** Drums, voices and chords. A long room in the recording is copied by nothing here. The guess at the
-instrument is a hint: of six recordings it put the right one first for the clarinet, the marimba and the cello, and its
-rules were adjusted while looking at those same six.
+instrument ranks with tilt- and noise-robust features and runs a short search on a diverse shortlist scored on one common
+metric; real recordings remain to be re-measured (the earlier guess put the right one first on 3 of 6 recordings).
 
 ## Sources
 

@@ -8,6 +8,7 @@
 'use strict';
 const pow2 = n => { let p = 1; while (p < n) p <<= 1; return p; };
 const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+const maxOf = (a, base = -Infinity) => { let m = base; for (let i = 0; i < a.length; ++i) if (a[i] > m) m = a[i]; return m; };
 
 /** In-place radix-2 FFT of re, im (length a power of two). */
 function fft(re, im) {
@@ -39,8 +40,9 @@ function fft(re, im) {
  * a lower bound: nothing within 12 dB of it is a note.
  */
 function segmentNotes(x, sr, { range = 45, minS = 0.25 } = {}) {
-  const hop = Math.round(sr * 0.01), lv = [];
+  const hop = Math.max(1, Math.round(sr * 0.01)), dt = hop / sr, lv = [];
   for (let i = 0; i + hop <= x.length; i += hop) { let s = 0; for (let j = 0; j < hop; ++j) s += x[i + j] * x[i + j]; lv.push(10 * Math.log10(s / hop + 1e-20)); }
+  if (!lv.length) return [];
   const sorted = [...lv].sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length * 0.1)], top = sorted[sorted.length - 1];
   const thr = Math.max(top - range, floor + 12);
   const runs = [];
@@ -58,8 +60,8 @@ function segmentNotes(x, sr, { range = 45, minS = 0.25 } = {}) {
     while (a > 0 && lv[a - 1] > Math.max(m - 40, floor + 6)) --a;
     while (b < lv.length && lv[b] > Math.max(m - 40, floor + 6)) ++b;
     const last = notes[notes.length - 1];
-    if (last && a * 0.01 < last.end) { last.end = Math.max(last.end, b * 0.01); last.level = Math.max(last.level, +m.toFixed(1)); continue; } // (one note's ends reached into the next run: one note)
-    if ((b - a) * 0.01 >= minS) notes.push({ start: a * 0.01, end: b * 0.01, level: +m.toFixed(1) });
+    if (last && a * dt < last.end) { last.end = Math.max(last.end, b * dt); last.level = Math.max(last.level, +m.toFixed(1)); continue; } // (one note's ends reached into the next run: one note)
+    if ((b - a) * dt >= minS) notes.push({ start: a * dt, end: b * dt, level: +m.toFixed(1) });
   }
   return notes;
 }
@@ -98,7 +100,7 @@ function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15) {
 const dB = p => 10 * Math.log10(p + 1e-20);
 /** the loudness every 10 ms, dB */
 function levels(x, sr, from, to) {
-  const hop = Math.round(sr * 0.01), out = [];
+  const hop = Math.max(1, Math.round(sr * 0.01)), out = [];
   for (let i = Math.max(0, Math.round(from * sr)), e = Math.min(x.length, Math.round(to * sr)); i + hop <= e; i += hop) {
     let s = 0;
     for (let j = 0; j < hop; ++j) s += x[i + j] * x[i + j];
@@ -109,18 +111,19 @@ function levels(x, sr, from, to) {
 /** a run of sound cut where a new note strikes while the one before still rings: 9 dB up on all of the last 80 ms, and
  * near the run's own loudest (a finger lifting is neither) */
 function strikes(x, sr, run) {
-  const lv = levels(x, sr, run.start, run.end), top = Math.max(...lv), cuts = [run.start];
+  const dt = Math.max(1, Math.round(sr * 0.01)) / sr, lv = levels(x, sr, run.start, run.end), top = maxOf(lv, -200), cuts = [run.start];
   for (let i = 25; i < lv.length - 12; ++i) {
-    const after = Math.max(...lv.slice(i, i + 5));
-    if (after < top - 16 || after < Math.max(...lv.slice(i - 8, i)) + 9 || run.start + i / 100 - cuts[cuts.length - 1] < 0.3) continue;
-    cuts.push(run.start + i / 100 - 0.01);
+    const after = maxOf(lv.slice(i, i + 5), -200);
+    if (after < top - 16 || after < maxOf(lv.slice(i - 8, i), -200) + 9 || run.start + i * dt - cuts[cuts.length - 1] < 0.3) continue;
+    cuts.push(run.start + i * dt - dt);
   }
   return cuts.map((start, i) => ({ start, end: cuts[i + 1] ?? run.end }));
 }
 /** the runs of sound. One note cut close has no quiet of its own to be told from, so it is given some. */
 function runs(x, sr) {
-  const found = segmentNotes(x, sr, { minS: 0.12 }), lv = levels(x, sr, 0, x.length / sr), top = Math.max(-200, ...lv);
-  const loud = lv.filter(v => v > top - 25).length / 100, had = found.reduce((s, n) => s + n.end - n.start, 0);
+  const dt = Math.max(1, Math.round(sr * 0.01)) / sr, found = segmentNotes(x, sr, { minS: 0.12 }), lv = levels(x, sr, 0, x.length / sr), top = maxOf(lv, -200);
+  if (!lv.length || top < -65) return found;
+  const loud = lv.filter(v => v > top - 25).length * dt, had = found.reduce((s, n) => s + n.end - n.start, 0);
   if (had > loud * 0.5) return found;
   const pad = Math.round(sr * Math.max(0.5, x.length / sr / 4)), y = new Float32Array(x.length + pad);
   y.set(x, pad);
@@ -128,8 +131,8 @@ function runs(x, sr) {
 }
 /** What a note is: its pitch, how loud, whether it is held or dies away, and why it cannot be used if it cannot. */
 function judge(x, sr, note) {
-  const { start, end } = note, len = end - start, lv = levels(x, sr, start, end);
-  const top = Math.max(-200, ...lv), peak = lv.indexOf(top), said = { ...note, key: note.key ?? null, cents: 0, level: top, sustained: false, why: '' };
+  const { start, end } = note, len = end - start, dt = Math.max(1, Math.round(sr * 0.01)) / sr, lv = levels(x, sr, start, end);
+  const top = maxOf(lv, -200), peak = lv.indexOf(top), said = { ...note, key: note.key ?? null, cents: 0, level: top, sustained: false, why: '' };
   // The pitch: six looks through the body of the note, the surest first.
   const W = Math.round(0.05 * sr), looks = [];
   for (let i = 0; i < 6; ++i) {
@@ -147,7 +150,11 @@ function judge(x, sr, note) {
   if (said.key != null && midis.length) said.cents = Math.round(100 * (m - said.key));
   // Held, or dying away: what is struck or plucked is loudest at once and has fallen half a second on; what is blown or
   // bowed takes its time to begin, or stays.
-  const rise = lv.findIndex(v => v > top - 3) / 100, from = Math.min(0.6, len * 0.4), late = median(lv.slice(Math.floor(from * 100), Math.floor(Math.min(1.1, len * 0.7) * 100))) - top;
+  const riseIdx = lv.findIndex(v => v > top - 3), rise = riseIdx < 0 ? 0 : riseIdx * dt;
+  const from = Math.min(0.6, len * 0.4), tail = lv.slice(Math.floor(from / dt), Math.floor(Math.min(1.1, len * 0.7) / dt));
+  const late = tail.length ? median(tail) - top : -100;
+  said.rise = rise;
+  said.drop = Math.max(0, -late);
   said.sustained = len > 0.3 && (late > -3 || rise > 0.25);
   let clipped = 0, run = 0;
   for (let i = Math.round(start * sr), e = Math.min(x.length, Math.round(end * sr)); i < e; ++i) {
@@ -156,13 +163,13 @@ function judge(x, sr, note) {
   }
   said.why = len < 0.4 ? 'short' : top < -52 ? 'quiet' : clipped > 3 ? 'clipped'
     : note.byHand ? '' : said.key == null || said.sure < 0.5 ? 'unpitched' : strays > 1 ? 'moves' : '';
-  said.attack = peak / 100;
+  said.attack = Math.max(0, peak) * dt;
   return said;
 }
 /** Every note of a recording, the usable and the others, in order. At most 24 are kept. */
 function find(x, sr) {
   const notes = runs(x, sr).flatMap(run => strikes(x, sr, run)).slice(0, 200).map(n => judge(x, sr, n));
-  const top = Math.max(-200, ...notes.map(n => n.level));
+  const top = maxOf(notes.map(n => n.level), -200);
   // (a breath, a chair, a finger on a string between the notes that were meant: not worth a line on the page)
   const meant = notes.filter(n => n.level > top - 30 && (n.why !== 'short' && n.why !== 'unpitched' || n.level > top - 9));
   return meant.slice(0, 24);

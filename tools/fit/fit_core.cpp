@@ -421,7 +421,7 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
         double s = 0;
         for (int h = 1; h <= 8 && h * f < sr / 2 - 100; ++h) {
             const int k = int(std::lround(h * f * NL / sr));
-            s += s88m::log(std::max({ PL[size_t(k - 1)], PL[size_t(k)], PL[size_t(k + 1)] }) + 1e-20);
+            if (k >= 1 && k < NL / 2) s += s88m::log(std::max({ PL[size_t(k - 1)], PL[size_t(k)], PL[size_t(k + 1)] }) + 1e-20);
         }
         if (s > bestS) { bestS = s; bestC = c; }
     }
@@ -429,9 +429,11 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
         double sw = 0, scC = 0;
         for (int h = 1; h <= 4; ++h) {
             const double f = f0nom * s88m::pow(2.0, bestC / 1200.0) * h;
+            if (f >= sr * 0.5 - 100.0) break;
             const int k0 = int(std::lround(f * NL / sr));
+            if (k0 < 1 || k0 >= NL / 2) break;
             int pk = k0;
-            for (int k = k0 - 3; k <= k0 + 3; ++k) if (k > 0 && k < NL / 2 && PL[size_t(k)] > PL[size_t(pk)]) pk = k;
+            for (int k = std::max(1, k0 - 3); k <= std::min(NL / 2 - 1, k0 + 3); ++k) if (PL[size_t(k)] > PL[size_t(pk)]) pk = k;
             const double l = s88m::log(PL[size_t(pk - 1)] + 1e-30);
             const double m = s88m::log(PL[size_t(pk)] + 1e-30);
             const double r = s88m::log(PL[size_t(pk + 1)] + 1e-30);
@@ -470,7 +472,8 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
     } else {
         F.wideCents = F.cents;
     }
-    const int N = std::max(2048, pow2((cheap ? 8.0 : 10.0) * sr / F.f0));
+    int N = std::max(2048, pow2((cheap ? 8.0 : 10.0) * sr / F.f0));
+    while (N > 2048 && size_t(N) > len) N >>= 1;
     Scratch::Plan& stPlan = getPlan(sc, N, sr);
     std::vector<std::vector<double>> hs;
     std::vector<double> nhrs;
@@ -525,7 +528,7 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
     F.harm.resize(H);
     double sa = 0, ska = 0;
     for (size_t h = 0; h < H; ++h) {
-        F.harm[h] = std::max(-60.0, dB(med[h] / tot));
+        F.harm[h] = std::max(-60.0, dB(med[h] / (tot + 1e-30)));
         const double aH = std::sqrt(med[h]);
         sa += aH; ska += (h + 1) * aH;
     }
@@ -544,14 +547,14 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
                 spectrum(x, len, long((ta + EARLY_T[i]) * sr) - NE / 2, NE, sr, sc);
                 double nh = 0;
                 harmonics(sc.power, NE, sr, F.f0, NEH, sc, nh, false);
-                for (int h = 0; h < NEH; ++h) F.early[i][h] = h < int(sc.amp.size()) ? std::max(-60.0, dB(sc.amp[size_t(h)] / tot)) : -60.0;
+                for (int h = 0; h < NEH; ++h) F.early[i][h] = h < int(sc.amp.size()) ? std::max(-60.0, dB(sc.amp[size_t(h)] / (tot + 1e-30))) : -60.0;
             }
         } else {
             for (int i = 0; i < NEARLY; ++i) {
                 spectrum(x, len, long((ta + EARLY_T[i]) * sr) - NE / 2, NE, sr, sc);
                 double nh = 0;
                 harmonics(sc.power, NE, sr, F.f0, NEH, sc, nh, false);
-                for (int h = 0; h < NEH; ++h) F.early[i][h] = h < int(sc.amp.size()) ? std::max(-60.0, dB(sc.amp[size_t(h)] / tot)) : -60.0;
+                for (int h = 0; h < NEH; ++h) F.early[i][h] = h < int(sc.amp.size()) ? std::max(-60.0, dB(sc.amp[size_t(h)] / (tot + 1e-30))) : -60.0;
             }
         }
     }
@@ -794,6 +797,85 @@ Parts compare(const Job& j, const Note& nt, const Feat& r, const Feat& m, bool c
         p.D = nd ? s / nd : 0;
     }
     p.total = nt.wH * p.H + nt.wT * p.T + nt.wA * p.A + nt.wN * p.N + nt.wB * p.B + nt.wD * p.D;
+    return p;
+}
+
+Parts rankCompare(const Note& nt, const Feat& r, const Feat& m, bool detilt) {
+    Parts p;
+    p.evaluated = true;
+    if (!m.ok || !r.ok) { p.total = 60; return p; }
+    p.ok = true;
+    const size_t H = std::min(r.harm.size(), m.harm.size());
+    std::vector<double> hx, hd, hw;
+    for (size_t h = 0; h < H; ++h) {
+        if (r.harm[h] <= -48.0 && m.harm[h] <= -48.0) continue;
+        hx.push_back(s88m::log2(double(h + 1)));
+        hd.push_back(std::max(-48.0, r.harm[h]) - std::max(-48.0, m.harm[h]));
+        hw.push_back(1.0 / (1.0 + 0.35 * double(h)));
+    }
+    double sh = 0, wh = 0;
+    if (!hd.empty()) {
+        double a = 0, b = 0;
+        if (detilt && hd.size() >= 3) {
+            double sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+            for (size_t i = 0; i < hd.size(); ++i) {
+                sw += hw[i]; sx += hw[i] * hx[i]; sy += hw[i] * hd[i];
+                sxx += hw[i] * hx[i] * hx[i]; sxy += hw[i] * hx[i] * hd[i];
+            }
+            const double den = sw * sxx - sx * sx;
+            if (den > 1e-9) b = std::clamp((sw * sxy - sx * sy) / den, -3.0, 3.0);
+            a = (sy - b * sx) / std::max(sw, 1e-9);
+        }
+        for (size_t i = 0; i < hd.size(); ++i) {
+            const double raw = std::min(30.0, std::fabs(hd[i]));
+            const double flat = std::min(30.0, std::fabs(hd[i] - (a + b * hx[i])));
+            sh += hw[i] * (detilt ? 0.35 * raw + 0.65 * flat : raw);
+            wh += hw[i];
+        }
+    }
+    p.H = wh > 0 ? sh / wh : 30.0;
+    const int minBand = std::max(0, int(std::floor(3.0 * s88m::log2(std::max(50.0, 0.7 * nt.f0) / 50.0))));
+    std::vector<double> bx, bd;
+    for (int i = minBand; i < NBAND; ++i) {
+        if (r.band[i] <= -50.0 && m.band[i] <= -50.0) continue;
+        bx.push_back(double(i));
+        bd.push_back(std::max(-50.0, r.band[i]) - std::max(-50.0, m.band[i]));
+    }
+    if (!bd.empty()) {
+        double a = 0, b = 0, sb = 0;
+        if (detilt && bd.size() >= 4) {
+            const double n = double(bd.size());
+            double sx = 0, sy = 0, sxx = 0, sxy = 0;
+            for (size_t i = 0; i < bd.size(); ++i) { sx += bx[i]; sy += bd[i]; sxx += bx[i] * bx[i]; sxy += bx[i] * bd[i]; }
+            const double den = n * sxx - sx * sx;
+            if (den > 1e-9) b = std::clamp((n * sxy - sx * sy) / den, -0.9, 0.9);
+            a = (sy - b * sx) / n;
+        }
+        for (size_t i = 0; i < bd.size(); ++i) {
+            const double raw = std::min(30.0, std::fabs(bd[i]));
+            const double flat = std::min(30.0, std::fabs(bd[i] - (a + b * bx[i])));
+            sb += detilt ? 0.30 * raw + 0.70 * flat : raw;
+        }
+        p.B = sb / double(bd.size());
+    }
+    double s = 0;
+    int n = 0;
+    for (int i = 0; i < NEARLY; ++i)
+        for (int h = 0; h < NEH; ++h) {
+            if (r.early[i][h] <= -50.0 && m.early[i][h] <= -50.0) continue;
+            s += std::min(30.0, std::fabs(std::max(-50.0, r.early[i][h]) - std::max(-50.0, m.early[i][h]))); ++n;
+        }
+    p.T = n ? s / n : 0;
+    s = 0;
+    for (int i = 0; i < NATT; ++i) s += std::fabs(r.att[i] - m.att[i]);
+    p.A = s / NATT;
+    p.N = std::fabs(std::max(-32.0, r.nhr) - std::max(-32.0, m.nhr));
+    s = 0;
+    const size_t nd = std::min(r.fall.size(), m.fall.size());
+    for (size_t i = 0; i < nd; ++i) s += std::fabs(r.fall[i] - m.fall[i]);
+    p.D = nd ? s / nd : 0;
+    p.cents = m.cents; p.level = m.level; p.centroid = m.centroid; p.nhr = m.nhr;
+    p.dCents = m.cents - (std::isfinite(r.cents) ? r.cents : 0);
     return p;
 }
 

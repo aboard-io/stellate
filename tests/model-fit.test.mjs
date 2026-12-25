@@ -30,6 +30,16 @@ assert.deepEqual(N.find(hiss, R).map(n => n.why), ['unpitched']);
 const loud = x.slice(0, Math.round((at[1] - 0.2) * R)), top = loud.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 assert.equal(N.find(loud.map(v => Math.max(-1, Math.min(1, v * 6 / top))), R)[0].why, 'clipped');
 assert.equal(N.find(new Float32Array(R), R).length, 0);
+const room = new Float32Array(R * 2); for (let i = 0; i < room.length; ++i) { s = Math.imul(s, 1664525) + 1013904223 | 0; room[i] = (s / 2 ** 31) * 1e-4; }
+assert.equal(N.find(room, R).length, 0, 'quiet room floor is silent, not a fake note');
+const cutShort = loud.slice(0, Math.round((at[0] + 0.45) * R));
+assert.equal(N.judge(cutShort, R, { start: at[0], end: at[0] + 2 }).sustained, false, 'empty tail slice does not mark note sustained');
+const sr22 = 22050, s22 = new Float32Array(sr22 * 3);
+for (let i = sr22; i < sr22 * 2; ++i) s22[i] = 0.25 * Math.sin(2 * Math.PI * 440 * i / sr22);
+const n22 = N.find(s22, sr22);
+assert.equal(n22.length, 1);
+assert.equal(n22[0].key, 69);
+assert.ok(Math.abs(n22[0].start - 1) < 0.03);
 const kept = N.held(notes);
 assert.equal(kept.length, 1);
 assert.ok(notes[kept[0]].key > 45 && notes[kept[0]].key < 64);
@@ -47,7 +57,36 @@ assert.ok(Math.abs(found.damp - truth.damp) < 8 && Math.abs(found.snap - truth.s
 assert.ok(heard.length > 1 && heard.at(-1) <= heard[0]);
 const stop = new AbortController(), part = await s1.fit(nylon, notes, kept, recordings, { evals: 5000, stop: stop.signal, progress: () => stop.abort() });
 assert.ok(part.best.away.fit < part.start.away.fit && part.evals < 100, 'Stop keeps the best so far');
-ok('the search finds a known guitar again, and stops when told');
+// Extreme pitches: high note (>Nyquist/4) and short low A0 note both measure cleanly.
+{
+  const p = port(), hiNote = new Float32Array(Math.round(0.6 * R)), loNote = new Float32Array(Math.round(0.55 * R));
+  for (let i = 0; i < hiNote.length; ++i) hiNote[i] = 0.2 * Math.sin(2 * Math.PI * 6271.9 * i / R);
+  for (let i = 0; i < loNote.length; ++i) loNote[i] = 0.2 * Math.sin(2 * Math.PI * 27.5 * i / R);
+  const piano = named('Grand piano'), ns = [{ key: 115, level: -20, sustained: false, start: 0, end: 0.6 }, { key: 21, level: -20, sustained: false, start: 0, end: 0.55 }];
+  assert.deepEqual((await p.ask('open', { job: J.job(piano, ns, []), recordings: [hiNote, loNote] })).usable, [true, true]);
+}
+// Held-out guard: when the library preset is better on the held-out note, it wins over an overfitted search result.
+{
+  const clean = await record(nylon, KEYS, {}), cn = N.find(clean.x, R), ck = N.held(cn);
+  const crecs = cn.map((n, i) => {
+    const seg = J.cut(clean.x, n);
+    if (ck.includes(i)) return seg;
+    let z = 13 + i;
+    return seg.map(v => { z = Math.imul(z, 1664525) + 1013904223 | 0; return v * 0.5 + (z / 2 ** 31) * 0.04; });
+  });
+  const guarded = await s1.fit(nylon, cn, ck, crecs, { evals: 120, stale: 1 });
+  assert.ok(guarded.best.away.held <= guarded.start.away.held, 'never worse than library start on held-out note');
+  assert.equal(guarded.best.values, null, 'library preset wins when better on held-out note');
+}
+// Hidden tab hold wakes immediately when aborted.
+{
+  const ac = new AbortController();
+  const p = s1.fit(nylon, notes, kept, recordings, { evals: 500, stop: ac.signal, hold: () => new Promise(() => {}) });
+  setTimeout(() => ac.abort(), 50);
+  const res = await p;
+  assert.ok(res && res.evals === 0, 'aborting while hidden wakes promptly');
+}
+ok('the search finds a known guitar again, guards held-out notes, and stops when told');
 
 // 3. the browser's and the native fitter
 buildNative();
@@ -83,4 +122,50 @@ for (const [name, key, values] of [['Nylon guitar', 55, got.best.values], ['Oboe
   assert.ok(d < (name === 'Violin' ? 2.2 : 1.5), name + ' ' + d); // (a bow's hand drifts from its own dice: no two strokes are the same)
 }
 ok('the preset is an ordinary one: the shipped engine plays what the fitter played');
+
+// 5. audio layer: sample-rate resampling, long-file cap, and mic teardown on close during addModule
+{
+  let resampled = 0, stoppedTracks = 0, released = 0, resumeCalls = 0, resolveMod;
+  const saved = { OAC: globalThis.OfflineAudioContext, AC: globalThis.AudioContext, nav: globalThis.navigator, S88Rooms: globalThis.S88Rooms, S88App: globalThis.S88App, S88Web: globalThis.S88Web };
+  try {
+    globalThis.S88FitJob = J;
+    globalThis.S88Rooms = {};
+    globalThis.S88App = { modelFrom: { notes: [], usable: () => [] } };
+    globalThis.S88Web = { compare: () => ({ reference: { gain: { value: 0 } }, release: () => ++released }) };
+    globalThis.OfflineAudioContext = class {
+      constructor(ch, len, sr) { this.len = len; this.sr = sr; }
+      async decodeAudioData() { return { sampleRate: 44100, length: 44100 * 200, numberOfChannels: 1, getChannelData: () => new Float32Array(44100 * 200) }; }
+      createBuffer(ch, len, sr) { return { len, sr, copyToChannel() {} }; }
+      createBufferSource() { return { connect() {}, start() {} }; }
+      async startRendering() { ++resampled; return { getChannelData: () => new Float32Array(this.len) }; }
+    };
+    globalThis.AudioContext = class {
+      constructor() { this.sampleRate = 44100; this.audioWorklet = { addModule: () => new Promise(ok => { resolveMod = ok; }) }; }
+      resume() { ++resumeCalls; }
+      close() {}
+    };
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop: () => ++stoppedTracks }] }) } } });
+    require('../ui/room-model-audio.js');
+    const audio = globalThis.S88Rooms.modelAudio(() => {});
+    const x = await audio.read({ arrayBuffer: async () => new ArrayBuffer(8) });
+    assert.equal(resampled, 1, 'non-48kHz decoded audio is resampled to 48kHz');
+    assert.ok(x.length <= 180 * R + 2, 'long decoded file is capped near 3 minutes before resampling');
+    const rec = audio.record(() => {});
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(resumeCalls, 1, 'AudioContext resumed on record');
+    audio.close();
+    resolveMod();
+    await rec;
+    assert.equal(stoppedTracks, 1, 'closing during addModule stops mic tracks');
+  } finally {
+    globalThis.OfflineAudioContext = saved.OAC;
+    globalThis.AudioContext = saved.AC;
+    Object.defineProperty(globalThis, 'navigator', { configurable: true, value: saved.nav });
+    globalThis.S88Rooms = saved.S88Rooms;
+    globalThis.S88App = saved.S88App;
+    globalThis.S88Web = saved.S88Web;
+  }
+  ok('audio read resamples and caps long files; mic stops cleanly on teardown');
+}
 s1.close();

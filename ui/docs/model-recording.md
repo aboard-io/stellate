@@ -64,7 +64,7 @@ The result is a difference in decibels, averaged over the harmonics, the start, 
 - **Harmonics** shows how strong each harmonic of the chosen note is. Grey bars are the recording and the line is the model. For bars and bells it shows the tone from low to high.
 - **Loudness over time** shows how the note begins and dies away.
 
-The result can be no better than the library’s instrument, and the page says so. Try another instrument, add notes, or keep the library’s. A room with a long echo makes every model worse.
+If the search cannot beat the library’s instrument on the notes held back, the library’s setting stays and the page says so. Try another instrument, add notes, or keep the library’s. A room with a long echo makes every model worse.
 
 ## Keep it
 
