@@ -38,8 +38,9 @@ let genre = {
   comping: {style: "pop piano"},
   melody: {style: "ballad", notes: [4, 7], offbeat: 38, held: 84, leaps: 26},
   rhythm: {
-    sound: "Steel guitar, model", plays: "fingerpicked", player: "ACOUSTIC", level: -10,
+    sound: "Steel guitar, model", plays: "fingerpicked", player: "ACOUSTIC", level: 5,
   },
+  texture: {level: -4},
   counter: {
     sound: "String section, sampled", plays: "held", player: "STRINGS", level: -12,
   },

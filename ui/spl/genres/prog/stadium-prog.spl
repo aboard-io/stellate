@@ -36,7 +36,7 @@ let genre = {
   },
   texture: {sound: "Glass pad", plays: "arpeggio", player: "SEQUENCE", level: 2},
   counter: {
-    sound: "Gliding lead guitar", plays: "varied", player: "LEAD GTR", level: 6,
+    sound: "Gliding lead guitar", plays: "varied", player: "LEAD GTR", level: 5,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -10},
   style: {sound: "hard-rock"},

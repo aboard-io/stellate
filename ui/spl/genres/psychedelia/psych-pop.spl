@@ -26,7 +26,7 @@ let genre = {
     sound: "Finger bass, model", reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 9, dark: 1,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 5, dark: 1,
     pan: -15, chorus: 10, echo: 10, reverb: 30, effect: {type: "phaser", amount: 35, mix: 60},
   },
   lead: {

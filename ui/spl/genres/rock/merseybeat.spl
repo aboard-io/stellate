@@ -23,7 +23,7 @@ let genre = {
   beat: {style: "rock"},
   bass: {level: 2, reverb: 3, effect: {type: "warm", amount: 40, mix: 70}},
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 9, pan: -16,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 5, pan: -16,
     echo: 10, reverb: 32, effect: {type: "warm", amount: 35, mix: 60},
   },
   lead: {

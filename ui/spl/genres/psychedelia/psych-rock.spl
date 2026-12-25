@@ -40,7 +40,7 @@ let genre = {
   },
   texture: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -4},
   counter: {
-    sound: "Electric guitar, model", plays: "answers", player: "SECOND GTR", level: 6,
+    sound: "Electric guitar, model", plays: "answers", player: "SECOND GTR", level: 5,
   },
   style: {mix: "PSYCH ROCK"},
 }

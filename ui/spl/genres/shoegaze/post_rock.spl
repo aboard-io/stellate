@@ -22,11 +22,11 @@ let genre = {
   },
   bass: {level: 3, reverb: 33},
   chords: {
-    sound: "Electric guitar, model", player: "TREMOLO GTR", amp: "clean", level: 6, pan: -20,
+    sound: "Electric guitar, model", player: "TREMOLO GTR", amp: "clean", level: 5, pan: -20,
     chorus: 40, moves: none, grows: {type: "CLOUD", low: 6, high: 22},
   },
   lead: {
-    sound: "Electric guitar, model", player: "LEAD GTR", sings: "ROCK", level: 8, pan: 14,
+    sound: "Electric guitar, model", player: "LEAD GTR", sings: "ROCK", level: 5, pan: 14,
     moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "ballad"},

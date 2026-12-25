@@ -37,13 +37,13 @@ let genre = {
   },
   percussion: {
     sound: "Room kit, model", steps: {kick: [{at: 0, hard: true}, 3, {at: 8, hard: true}, 11]},
-    player: "HEARTBEAT", level: 8,
+    player: "HEARTBEAT", level: 5,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "arpeggio", player: "GUITAR", level: 0,
   },
   texture: {sound: "Drifting saw pad", plays: "held", player: "SYNTH", level: -18},
-  counter: {sound: "Tenor sax, model", plays: "varied", player: "SAX", level: 12},
+  counter: {sound: "Tenor sax, model", plays: "varied", player: "SAX", level: 5},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "BACKING", level: -8},
 }
 

@@ -27,7 +27,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 25, every: "1/8"},
   },
   lead: {
-    sings: "AIRY", level: 6, echo: 38, reverb: 35,
+    sings: "AIRY", level: 5, echo: 38, reverb: 35,
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   bassline: {style: "funk"},

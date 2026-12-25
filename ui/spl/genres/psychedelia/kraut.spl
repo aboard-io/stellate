@@ -30,7 +30,7 @@ let genre = {
     sound: "Finger bass, model", level: 1, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 9, pan: 0,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 5, pan: 0,
     chorus: 0, reverb: 0, effect: none, moves: none,
   },
   lead: {
@@ -45,7 +45,7 @@ let genre = {
   percussion: {sound: "Hand drum kit, model", plays: "shaker", level: 0},
   texture: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -14},
   counter: {
-    sound: "Fuzz guitar, sampled", plays: "varied", player: "GUITAR OUT", level: -3,
+    sound: "Fuzz guitar, sampled", plays: "varied", player: "GUITAR OUT", level: -4,
   },
   style: {mix: "KRAUTROCK", glue: 5},
 }

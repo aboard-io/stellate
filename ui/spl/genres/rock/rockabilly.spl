@@ -22,7 +22,7 @@ let genre = {
   beat: {style: "sparse"},
   bass: {player: "SLAP BASS", effect: {type: "warm", amount: 30, mix: 50}},
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", octave: 0, level: 13,
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", octave: 0, level: 5,
     pan: -12, echo: 55, reverb: 20,
   },
   lead: {

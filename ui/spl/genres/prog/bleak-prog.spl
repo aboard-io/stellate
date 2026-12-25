@@ -39,7 +39,7 @@ let genre = {
     sound: "String machine", plays: "held", player: "STRING SYNTH", level: -14,
   },
   counter: {
-    sound: "Driven guitar, sampled", plays: "varied", player: "LEAD GTR", level: 12,
+    sound: "Driven guitar, sampled", plays: "varied", player: "LEAD GTR", level: 5,
   },
 }
 

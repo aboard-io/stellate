@@ -24,7 +24,7 @@ let genre = {
   },
   bass: {level: 4, reverb: 4, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Crunch guitar, sampled", player: "GUITAR", amp: "crunch", level: 6, pan: -7,
+    sound: "Crunch guitar, sampled", player: "GUITAR", amp: "crunch", level: 5, pan: -7,
     chorus: 0, reverb: 16, effect: none, moves: none,
   },
   lead: {

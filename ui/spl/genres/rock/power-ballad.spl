@@ -25,7 +25,7 @@ let genre = {
     sound: "Finger bass, model", level: 2, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Grand piano, model", player: "PIANO", amp: none, level: 6, pan: -17, chorus: 40,
+    sound: "Grand piano, model", player: "PIANO", amp: none, level: 5, pan: -17, chorus: 40,
     reverb: 26, effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
