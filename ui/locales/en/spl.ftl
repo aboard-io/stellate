@@ -925,6 +925,7 @@ lesson-beat-added = It is in your song.
 lesson-beat-behind = { $drum } behind the beat
 lesson-beat-early = { $ms } ms early
 lesson-beat-hear = Heard
+# $key: a key of the computer’s keyboard, such as F.
 lesson-beat-key = { $key } key
 lesson-beat-late = { $ms } ms late
 lesson-beat-left = Left hand: { $what }

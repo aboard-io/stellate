@@ -750,28 +750,36 @@ M.INS_COST.BBD = 88;
 }
 {
   const words = /** @type {any} */ (window).S88L10n;
-  const ids = ['wind', 'rain', 'fog', 'thunder', 'distance', 'step'];
+  // Each word by its whole id, so that a tool that reads this file finds it (docs/LANGUAGES.md).
+  const ids = [
+    ['wind', 'weather-wind'], ['rain', 'weather-rain'], ['fog', 'weather-fog'], ['thunder', 'weather-thunder'],
+    ['distance', 'weather-distance'], ['step', 'weather-step'],
+  ];
   M.INSERT_TYPES.push({
     name: 'WEATHER', mix: 65, help: words?.t('weather-about') || 'WEATHER',
-    params: ids.map((id, k) => ({
-      id, label: words?.t('weather-' + id) || id,
+    params: ids.map(([id, said], k) => ({
+      id, label: words?.t(said) || id,
       min: 0, max: k === 4 ? 1 : k === 5 ? 2 : 100, def: [26, 60, 42, 48, 1, 1][k],
       ...(k === 4 ? { list: ['1 s', '2 s'] } : k === 5 ? { list: ['1/4', '1/8', '1/16'] } : {}),
     })),
   });
   M.INSERT_TYPES.push({
     name: 'AQUARIUM', mix: 42, help: words?.t('aquarium-about') || 'AQUARIUM',
-    params: ['sink', 'bubbles', 'hunger', 'water'].map((id, i) => ({
-      id, label: words?.t('aquarium-' + id) || id,
+    params: [
+      ['sink', 'aquarium-sink'], ['bubbles', 'aquarium-bubbles'], ['hunger', 'aquarium-hunger'], ['water', 'aquarium-water'],
+    ].map(([id, said], i) => ({
+      id, label: words?.t(said) || id,
       min: 0, max: 100, def: [28, 24, 18, 54][i],
     })),
   });
   M.INSERT_TYPES.push({
     name: 'MOTH', kind: 'filter', mix: 64,
     get help() { return /** @type {any} */ (window).S88L10n?.t('moth-about') || 'The moth'; },
-    params: ['flutter', 'appetite', 'fray', 'mending'].map((id, i) => ({
+    params: [
+      ['flutter', 'moth-flutter'], ['appetite', 'moth-appetite'], ['fray', 'moth-fray'], ['mending', 'moth-mending'],
+    ].map(([id, said], i) => ({
       id,
-      get label() { return /** @type {any} */ (window).S88L10n?.t('moth-' + id) || id; },
+      get label() { return /** @type {any} */ (window).S88L10n?.t(said) || id; },
       min: 0, max: 100, def: [46, 62, 38, 44][i],
     })),
   });
@@ -785,9 +793,12 @@ M.INS_COST.BBD = 88;
   M.INSERT_TYPES.push({
     name: 'PITCH FIX', kind: 'pitch', mix: 100,
     get help() { return /** @type {any} */ (window).S88L10n?.t('pitchfix-about') || 'Tune one voice'; },
-    params: ['root', 'scale', 'follow', 'speed', 'amount', 'ease', 'formant', 'singing'].map((id, i) => ({
+    params: [
+      ['root', 'pitchfix-root'], ['scale', 'pitchfix-scale'], ['follow', 'pitchfix-follow'], ['speed', 'pitchfix-speed'],
+      ['amount', 'pitchfix-amount'], ['ease', 'pitchfix-ease'], ['formant', 'pitchfix-formant'], ['singing', 'pitchfix-singing'],
+    ].map(([id, said], i) => ({
       id, min: 0, max: lists[i] ? lists[i].length - 1 : 100, def: [0, 0, 0, 20, 85, 30, 50, 0][i],
-      get label() { return /** @type {any} */ (window).S88L10n?.t('pitchfix-' + id) || (i ? id.toUpperCase() : 'KEY'); },
+      get label() { return /** @type {any} */ (window).S88L10n?.t(said) || (i ? id.toUpperCase() : 'KEY'); },
       ...(lists[i] ? { list: lists[i] } : {}), ...(i === 2 || i === 7 ? { outside: true } : {}),
     })),
   });

@@ -7,6 +7,14 @@
 (function (W) {
 'use strict';
 const { h, icon } = W.S88Plain, msg = W.S88L10n.t;
+// Each word by its whole id, so that a tool that reads this file finds it (docs/LANGUAGES.md).
+const READING = {
+  defines: 'genre-reading-defines', how: 'genre-reading-how', rhythm: 'genre-reading-rhythm', melody: 'genre-reading-melody',
+  harmony: 'genre-reading-harmony', instruments: 'genre-reading-instruments', form: 'genre-reading-form', production: 'genre-reading-production',
+  story: 'genre-reading-story', who: 'genre-reading-who', where: 'genre-reading-where', when: 'genre-reading-when',
+  from: 'genre-reading-from', led: 'genre-reading-led', hear: 'genre-reading-hear', cannot: 'genre-reading-cannot',
+  articles: 'genre-reading-articles', sources: 'genre-reading-sources', sure: 'genre-reading-sure', own: 'genre-reading-own',
+};
 const exec = (id, args, how) => W.S88C.exec(id, args, how);
 const song = () => W.S88.song;
 const address = (id, open = false) => '#map/' + (open ? 'in/' : 'at/') + encodeURIComponent(id);
@@ -97,7 +105,7 @@ function catalog(options, pictures, own = {}) {
       try {
         const [{ reading }, { script }, text] = await Promise.all([import('./lib/atlas/kinds/stellate/genre.mjs'),
           import('./lib/atlas/kinds/stellate/spl.mjs'), fetch(W.S88LibraryPreview.script(data)).then(r => r.ok ? r.text() : '')]);
-        page.parts.unshift(...reading(script(text).lets.reading, k => msg('genre-reading-' + k)));
+        page.parts.unshift(...reading(script(text).lets.reading, k => msg(READING[k])));
       } catch { /* What the catalog says of it still works offline. */ }
       return page;
     }

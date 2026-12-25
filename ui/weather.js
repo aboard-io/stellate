@@ -3,6 +3,20 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
+// Each word by its whole id, so that a tool that reads this file finds it (docs/LANGUAGES.md).
+const NAMES = {
+  wind: 'weather-wind', rain: 'weather-rain', fog: 'weather-fog', thunder: 'weather-thunder',
+  distance: 'weather-distance', mix: 'weather-mix', pier: 'weather-pier',
+  drizzle: 'weather-drizzle', channel: 'weather-channel', storm: 'weather-storm',
+};
+const HELP = {
+  wind: 'weather-wind-help', rain: 'weather-rain-help', fog: 'weather-fog-help', thunder: 'weather-thunder-help',
+  distance: 'weather-distance-help', mix: 'weather-mix-help',
+};
+const STEPS = {
+  4: 'weather-step-4', 8: 'weather-step-8', 16: 'weather-step-16',
+};
+const COVERS = { left: 'weather-cover-left', right: 'weather-cover-right' };
 const quiet = {
   issue: 0, cloud: 0, wind: 0, fog: 0, forecast: -1, drop: 0, fall: 0,
   landed: 0, splash: 0, seconds: 0, elapsed: 0, hat: 0,
@@ -152,7 +166,7 @@ function mount(el, host) {
   // Native buttons sit on the two toes. Press the pinned one to let Ida choose.
   const boots = ['left', 'right'].map((side, i) => h('button', {
     type: 'button', class: 'wx-boot',
-    'aria-label': msg('weather-cover-' + side),
+    'aria-label': msg(COVERS[side]),
     'aria-description': msg('weather-umbrella-help'),
     onclick() {
       const pinned = slots()[index()]?.mode === i+1;
@@ -191,8 +205,8 @@ function mount(el, host) {
   const keys = ['wind', 'rain', 'fog', 'thunder', 'distance', 'mix'];
   const defaults = M.insert({ type: 'WEATHER' });
   keys.forEach((key, i) => {
-    const name = msg('weather-' + key);
-    const about = msg('weather-' + key + '-help');
+    const name = msg(NAMES[key]);
+    const about = msg(HELP[key]);
     const distance = key === 'distance';
     const format = v => distance ? msg('weather-time', { count: v }) : root.S88Units.percent(v);
     const label = h('span', { 'aria-hidden': 'true' });
@@ -218,10 +232,10 @@ function mount(el, host) {
   const stepBtn = button('step', [stepWords, P.icon('down', 14)], () => {
     const cur = slotStep(slots()[index()]);
     P.menu(stepBtn, stepValues.map((value, i) => ({
-      label: msg('weather-step-' + value), on: i === cur,
+      label: msg(STEPS[value]), on: i === cur,
       go() {
         run('weather.set', { key: 'step', value });
-        say(msg('weather-read-step', { step: msg('weather-step-' + value) }));
+        say(msg('weather-read-step', { step: msg(STEPS[value]) }));
         stepBtn.focus();
       },
     })), { label: msg('weather-step-help') });
@@ -230,10 +244,10 @@ function mount(el, host) {
   stepBtn.title = msg('weather-step-help');
   const presets = button('presets', [msg('weather-presets'), P.icon('down', 14)], () => {
     P.menu(presets, ['pier', 'drizzle', 'channel', 'storm'].map(preset => ({
-      label: msg('weather-' + preset),
+      label: msg(NAMES[preset]),
       go() {
         run('weather.use', { preset });
-        say(msg('weather-read-preset', { preset: msg('weather-' + preset) }));
+        say(msg('weather-read-preset', { preset: msg(NAMES[preset]) }));
         presets.focus();
       },
     })), { label: msg('weather-presets') });
@@ -318,7 +332,7 @@ function mount(el, host) {
     if (changed && slot) {
       note.textContent = '';
       for (const slider of Object.values(controls)) slider.show(slot);
-      const stepLabel = msg('weather-step-' + stepValues[slotStep(slot)]);
+      const stepLabel = msg(STEPS[stepValues[slotStep(slot)]]);
       write(stepWords, msg('weather-step-on', { step: stepLabel }));
       write(bypass, msg(slot.on === 0 ? 'weather-enable' : 'weather-bypass'));
     }

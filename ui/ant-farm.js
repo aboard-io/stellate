@@ -1,6 +1,9 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
+// Each word by its whole id, so that a tool that reads this file finds it (docs/LANGUAGES.md).
+const POLICIES = { stores: 'ants-stores', short: 'ants-short', tea: 'ants-tea' };
+const HELP = { on: 'ants-on-help', pattern: 'ants-pattern-help', policy: 'ants-policy-help' };
 
 function describe(r, track, name) {
   if (!r) return msg('ants-empty');
@@ -77,11 +80,11 @@ function mount(el, host) {
   const status = h('div', { class:'af-read', role:'status', 'aria-atomic':'true' });
   const account = h('div', { class:'af-read', id:'af-account' });
   const write = (el, s) => { if (el.textContent !== s) el.textContent = s; };
-  const button = (id, onclick, label = msg('ants-'+id)) =>
+  const button = (id, onclick, label) =>
     h('button', { type:'button', class:'pl-b', 'data-k':id, onclick }, label);
   function picker(id, items) {
     const label = h('span');
-    const title = msg('ants-'+id+'-help');
+    const title = msg(HELP[id]);
     const b = button(id, () => {
       P.menu(b, items().map(item => ({
         ...item, go() { item.go(); b.focus(); },
@@ -129,7 +132,7 @@ function mount(el, host) {
     box.setAttribute('aria-label',msg('ants-track',{ track:name }));
     write(on.firstChild,msg('ants-on',{ track:name }));
     write(which.firstChild,msg('ants-pattern',{ name:source?.name || '' }));
-    write(policy.firstChild,msg('ants-policy',{ name:msg('ants-'+preset) }));
+    write(policy.firstChild,msg('ants-policy',{ name:msg(POLICIES[preset]) }));
     write(number,msg('ants-seed',{ seed }));
     write(account,describe(route,name,source?.name));
     redraw.disabled = policy.disabled = !route;
@@ -158,14 +161,14 @@ function mount(el, host) {
     label:pat.name, on:i === p, off:!ants.usable(track(),i), go:() => move(t,i),
   })));
   const policy = picker('policy',() => ants.policies.map(preset => ({
-    label:msg('ants-'+preset), on:ants.settings(M.song).preset === preset,
+    label:msg(POLICIES[preset]), on:ants.settings(M.song).preset === preset,
     go:() => revise({ preset }),
   })));
   const compare = button('original',() => {
     before = !before;
     audition();
     write(status,before ? msg('ants-before') : account.textContent);
-  });
+  },msg('ants-original'));
   compare.title = msg('ants-compare');
   const keep = button('keep',() => {
     if (!M.previewing('ants') || pattern() !== source || signatureOf() !== signature) {
@@ -182,7 +185,7 @@ function mount(el, host) {
     aside('ants-kept');
     write(status,remark);
     redraw.focus({ preventScroll:true });
-  });
+  },msg('ants-keep'));
   keep.title = msg('ants-keep-help');
   const redraw = h('button', {
     type:'button', class:'af-plan', title:msg('ants-plan-help'),

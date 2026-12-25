@@ -1,6 +1,21 @@
 (function (root) {
 'use strict';
 const msg = root.S88L10n.t;
+// Each word by its whole id, so that a tool that reads this file finds it (docs/LANGUAGES.md).
+const NAMES = {
+  flutter: 'moth-flutter', appetite: 'moth-appetite', fray: 'moth-fray', mending: 'moth-mending',
+  mix: 'moth-mix', brushed: 'moth-brushed', best: 'moth-best', night: 'moth-night',
+  lace: 'moth-lace',
+};
+const HELP = {
+  flutter: 'moth-flutter-help', appetite: 'moth-appetite-help', fray: 'moth-fray-help', mending: 'moth-mending-help',
+  mix: 'moth-mix-help',
+};
+const LINES = {
+  idle: 'moth-idle', mark: 'moth-mark', measure: 'moth-measure', first: 'moth-first',
+  move: 'moth-move', two: 'moth-two', darn: 'moth-darn', thumb: 'moth-thumb', stairs: 'moth-stairs',
+  diet: 'moth-diet',
+};
 const quiet = {
   lamp: 2000, light: 2000, flight: 2000, wing: 0, awake: 0, wild: 0,
   bites: 0, starts: 0, chew: 0, fray: 0, wool: [], holes: [],
@@ -48,7 +63,7 @@ function fitting() {
       waiting = '';
     }
     last = s;
-    return { line: msg('moth-' + line), say };
+    return { line: msg(LINES[line]), say };
   };
 }
 
@@ -170,8 +185,8 @@ function mount(el, host) {
   const defaults = M.insert({ type: 'MOTH' });
   const controls = {};
   for (const [i, key] of ['flutter', 'appetite', 'fray', 'mending', 'mix'].entries()) {
-    const name = msg('moth-' + key);
-    const about = msg('moth-' + key + '-help');
+    const name = msg(NAMES[key]);
+    const about = msg(HELP[key]);
     const label = h('span', { 'aria-hidden': 'true' });
     const format = value => root.S88Units.percent(value);
     const slider = P.slider({
@@ -190,10 +205,10 @@ function mount(el, host) {
   }
   const presets = button('presets', [msg('moth-presets'), P.icon('down', 14)], () => {
     P.menu(presets, ['brushed', 'best', 'night', 'lace'].map(preset => ({
-      label: msg('moth-' + preset),
+      label: msg(NAMES[preset]),
       go() {
         if (run('moth.use', { preset }))
-          say(msg('moth-read-preset', { preset: msg('moth-' + preset) }));
+          say(msg('moth-read-preset', { preset: msg(NAMES[preset]) }));
         presets.focus();
       },
     })), { label: msg('moth-presets') });

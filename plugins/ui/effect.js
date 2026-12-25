@@ -123,7 +123,7 @@ function grains() {
   const ice = is('Freeze') === 1, pos = at('Position'), size = at('Size'), dens = at('Density'), pitch = at('Pitch') - 0.5, spread = at('Spread');
   const y = 196, left = 26, wide = W - 52;
   box(14, y - 52, W - 28, 104, 12, ice ? '#dcebf6' : '#fffdf6');
-  say(ice ? msg('plugin-frozen') : 'Position 0–100%', W / 2, y + 68);
+  say(ice ? msg('plugin-frozen') : msg('plugin-position-range'), W / 2, y + 68);
   const px = left + wide - pos * wide, half = 8 + size * 46;
   g.fillStyle = 'rgba(154,79,184,.16)'; g.fillRect(px - half, y - 50, half * 2, 100);
   path(() => { g.moveTo(px, y - 52); g.lineTo(px, y + 52); }, null, INK, 2);
@@ -183,10 +183,13 @@ Object.assign(face, {
     g.fillStyle = INK;
     g.font = '600 12px system-ui';
     g.textAlign = 'left';
-    g.fillText('Settings ↓', 14, 17);
-    g.fillText(tapLive ? 'Live · peak dBFS' : 'Live —', 112, 17);
-    g.fillText('IN   −60', 240, 17);
-    g.fillText('0     OUT   −60', 510, 17);
+    g.fillText(msg('plugin-settings-below'), 14, 17);
+    g.fillText(tapLive ? msg('plugin-live-peak') : msg('plugin-live-none'), 112, 17);
+    g.fillText(msg('plugin-in'), 240, 17);
+    g.fillText('−60', 266, 17);
+    g.fillText('0', 510, 17);
+    g.fillText(msg('plugin-out'), 532, 17);
+    g.fillText('−60', 566, 17);
     g.fillText('0', 810, 17);
     if (!tapLive) return;
     g.fillStyle = METAL;

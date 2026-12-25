@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse, serialize, Visitor } from '@fluent/syntax';
-import { inventory } from './l10n-scan.mjs';
+import { inventory, unread } from './l10n-scan.mjs';
 import { build, resources } from './l10n-build.mjs';
 
 const baseline = new URL('l10n-known.txt', import.meta.url);
@@ -153,13 +153,13 @@ function pseudo(catalog, stretch) {
   }
 }
 
-/** The ids that are not said at a call the scan can read: those the commands use (ui/os is not scanned, since most of its
- * text is the program's own), and the names of the menu tree, which are looked up as the page runs (tools/tree_words.mjs).
+/** The ids that are not said at a call the scan can read: those the commands and the older controls use (ui/os and most of
+ * ui/kit are not scanned, since most of their text is the program's own), and the names of the menu tree, which are looked up as the page runs (tools/tree_words.mjs).
  * @param {Map} entries */
 function elsewhere(entries) {
-  const os = new URL('../ui/os/', import.meta.url);
-  const files = fs.readdirSync(os, { recursive: true }).map(String).filter(f => f.endsWith('.js'));
-  const text = files.map(f => fs.readFileSync(new URL(f, os), 'utf8')).join('\n');
+  const ui = new URL('../ui/', import.meta.url);
+  const files = fs.readdirSync(ui, { recursive: true }).map(String).filter(f => /^os\/.*\.js$/.test(f) || unread(f));
+  const text = files.map(f => fs.readFileSync(new URL(f, ui), 'utf8')).join('\n');
   const said = new Set(Array.from(text.matchAll(/'([a-z][a-z0-9]*(?:-[a-z0-9]+)+)'/g), m => m[1]));
   return new Set([...entries.keys()].filter(id => said.has(id) || id.startsWith('tree-')));
 }
