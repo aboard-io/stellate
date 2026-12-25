@@ -1,0 +1,25 @@
+# @title Candombe, madera
+# @about Candombe, madera: five hits on the wood of the drum, over sixteen steps.
+use "world"
+
+let rhythm = {
+  name: "Candombe, madera",
+  kind: "timeline",
+  place: "Montevideo, Uruguay",
+  region: "South America",
+  who: "Drum lines of three sizes of drum, who play it with a stick on the wooden side",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 1,
+  tempo: 440,
+  lines: {CLAVE: "x..x..x...x.x...", BEAT: "x...x...x...x..."},
+  kit: clave_drums(),
+  use: "All the drums strike it on the wood before they go into their own parts. The repique player comes back to it to steer the others.",
+  varies: "Players turn it round and vary it, and some neighbourhoods have a madera of their own. This form falls with the son clave.",
+  sure: "varies",
+  source: ["Wikipedia: Candombe drums",
+    "Wikipedia: Clave (rhythm)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/uruguay/candombe" thing=rhythm play=true

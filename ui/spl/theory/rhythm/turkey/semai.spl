@@ -1,0 +1,26 @@
+# @title Semâî
+# @about Semâî: an usul of 3 beats.
+use "world"
+
+let rhythm = {
+  name: "Semâî",
+  kind: "usul",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Learners who strike the knees in lessons, and players of the bendir, kudüm and darbuka",
+  pulses: 3,
+  groups: [3],
+  step: 4,
+  tempo: 130,
+  strokes: "düm tek tek",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Three beats: a low stroke and two high ones. Longer usuls are made by joining it to those of two and four.",
+  varies: "This is the plain form. Players fill it with smaller strokes, called velvele.",
+  sure: "own",
+  source: ["Wikipedia: Rhythm in Turkish music",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/turkey/semai" thing=rhythm play=true

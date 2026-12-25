@@ -1,0 +1,28 @@
+# @title Triputa
+# @about Triputa: seven beats, 3 + 2 + 2.
+use "world"
+
+let rhythm = {
+  name: "Triputa",
+  native: "త్రిపుట",
+  said: "tisra-jati triputa",
+  kind: "tala",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, who keep it with the hand, and mridangam players",
+  pulses: 7,
+  groups: [3, 2, 2],
+  step: 4,
+  tempo: 140,
+  hands: ["laghu", "drutam", "drutam"],
+  strokes: "dha - na | tin - | tin -",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "With a laghu of three it has seven beats. With a laghu of four it is Adi, the tala heard most.",
+  varies: "The count given is the usual one. A tala of this family can take a laghu of three, four, five, seven or nine beats. The strokes only mark the hand signs: the drummer has no fixed pattern.",
+  sure: "sources",
+  source: ["Wikipedia: Tala (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/south-india/triputa" thing=rhythm play=true

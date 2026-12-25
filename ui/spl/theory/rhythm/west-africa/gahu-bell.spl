@@ -1,0 +1,26 @@
+# @title Gahu bell
+# @about Gahu bell: five hits over sixteen steps, 3 + 3 + 4 + 4 + 2.
+use "world"
+
+let rhythm = {
+  name: "Gahu bell",
+  kind: "timeline",
+  place: "Ghana, Togo and Benin",
+  region: "Africa",
+  who: "Ewe drummers, on the gankogui, a double iron bell",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 1,
+  tempo: 440,
+  lines: {BELL: "x..x..x...x...x.", BEAT: "x...x...x...x..."},
+  kit: timeline_drums(),
+  use: "Put it beside the son clave: only the last stroke is in another place, one step on. That last gap is short, so the line tips over into the next round.",
+  varies: "Players may strike the first note on the lower of the two bells.",
+  sure: "sources",
+  source: ["Toussaint 2013: The Geometry of Musical Rhythm",
+    "Locke: Drum Gahu",
+    "Wikipedia: Ewe music"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/west-africa/gahu-bell" thing=rhythm play=true

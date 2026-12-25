@@ -1,0 +1,25 @@
+# @title Eleven and thirteen
+# @about Eleven and thirteen: twenty-four pulses that cannot be cut in half.
+use "world"
+
+let rhythm = {
+  name: "Eleven and thirteen",
+  kind: "timeline",
+  place: "The Central African Republic and the Congo",
+  region: "Africa",
+  who: "Aka singers and drummers",
+  pulses: 24,
+  groups: [3, 2, 2, 2, 2, 3, 2, 2, 2, 2, 2],
+  step: 1,
+  tempo: 460,
+  lines: {BELL: "x..x.x.x.x.x..x.x.x.x.x.", RATTLE: "x.....x.....x.....x....."},
+  kit: timeline_drums(),
+  use: "The strokes go in twos with a three at two places. The threes stand eleven and thirteen pulses apart, so no two strokes face each other across the round. Simha Arom named this rhythmic oddity.",
+  varies: "Shorter cycles are made in the same way: 8 as 3 + 5 and 12 as 5 + 7. Where a player starts in the cycle differs. The rattle here shows the slow beat.",
+  sure: "own",
+  source: ["Arom 1991: African Polyphony and Polyrhythm",
+    "The grouping: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/central-africa/eleven-and-thirteen" thing=rhythm play=true

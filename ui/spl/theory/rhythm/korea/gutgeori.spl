@@ -1,0 +1,27 @@
+# @title Gutgeori
+# @about Gutgeori: four swaying beats of three.
+use "world"
+
+let rhythm = {
+  name: "Gutgeori",
+  native: "굿거리",
+  kind: "jangdan",
+  place: "Korea",
+  region: "East Asia",
+  who: "Players of the janggu, with folk songs and dances",
+  pulses: 12,
+  groups: [3, 3, 3, 3],
+  step: 2,
+  tempo: 220,
+  strokes: "deong - gi.deok | kung deo.reo.reo.reo - | kung - gi.deok | kung deo.reo.reo.reo -",
+  hits: {deong: ["LOW", "HIGH"], kung: ["LOW"], deok: ["HIGH"], gi: ["GRACE"], deo: ["HIGH"], reo: ["GRACE"]},
+  kit: [tuned_drum("LOW", "World kit, model/FRAME DRUM", 108, -3), drum("HIGH", "Hand drum kit, model/CONGA SLAP", 92), drum("GRACE", "World kit, model/RIQ", 54)],
+  use: "The second half is the first with a low stroke in place of the double one. Deoreoreoreo is a stick that bounces on the skin.",
+  varies: "It is written in twelve quick counts or in four beats of three. Players fill it freely.",
+  sure: "varies",
+  source: ["Wikipedia: Traditional Korean rhythm",
+    "Where each stroke falls: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/korea/gutgeori" thing=rhythm play=true

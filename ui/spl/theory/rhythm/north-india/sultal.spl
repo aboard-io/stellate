@@ -1,0 +1,36 @@
+# @title Sultal
+# @about Sultal: ten quick beats in five pairs.
+use "world"
+
+let strokes = tabla_strokes()
+strokes.kit = ["KAT"]
+strokes.te = ["KAT"]
+strokes.din = ["TIN", "GE"]
+strokes.di = ["GE"]
+strokes.ne = ["NA"]
+
+let rhythm = {
+  name: "Sultal",
+  native: "सूलताल",
+  said: "also Sool taal, Sulfakta",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Players of the pakhawaj, the barrel drum of dhrupad",
+  pulses: 10,
+  groups: [2, 2, 2, 2, 2],
+  step: 4,
+  tempo: 200,
+  hands: ["sam", "wave", "clap", "clap", "wave"],
+  strokes: "dha dha | din ta | kit dha | ti.te ka.ta | ga.di ge.ne",
+  hits: strokes,
+  kit: tabla(),
+  use: "A quick cycle for the last part of a dhrupad performance. It is Chautal with a pair left out.",
+  varies: "Books disagree on the strokes and on some of the hand signs. This is a form in common use. The tabla here stands in for the pakhawaj.",
+  sure: "varies",
+  source: ["Tablatheka: Sultaal",
+    "Chandrakantha: Sultal"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/sultal" thing=rhythm play=true

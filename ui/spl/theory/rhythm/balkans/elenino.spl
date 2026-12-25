@@ -1,0 +1,28 @@
+# @title Elenino horo
+# @about Elenino horo: a dance of thirteen quick counts, whose count is argued over.
+use "world"
+
+let rhythm = {
+  name: "Elenino horo",
+  native: "еленино хоро",
+  said: "also Eleno mome",
+  kind: "dance",
+  place: "Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 13,
+  groups: [2, 2, 2, 2, 2, 3],
+  step: 2,
+  tempo: 420,
+  strokes: "dum - | tak - | dum - | tak - | dum - | tak - ka",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Five short steps and a long one. The long step may also be heard in the middle.",
+  varies: "Musicians and books do not agree on its metre. It is also written in seven, as 2 + 2 + 1 + 2, or in thirteen as 4 + 4 + 2 + 3. A paper has been written about this question alone.",
+  sure: "varies",
+  source: ["Wikipedia: Aksak",
+    "Goldberg 2019: What's the Meter of Elenino Horo?"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/elenino" thing=rhythm play=true

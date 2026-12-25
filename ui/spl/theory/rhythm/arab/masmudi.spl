@@ -1,0 +1,28 @@
+# @title Masmudi kabir
+# @about Masmudi kabir: an iqa' of 8 slow beats.
+use "world"
+
+let rhythm = {
+  name: "Masmudi kabir",
+  native: "مصمودي كبير",
+  said: "kabir is great: the small one is Baladi",
+  kind: "iqa'",
+  place: "Egypt, the Levant and beyond",
+  region: "West Asia",
+  who: "Players of the darbuka and the riqq",
+  pulses: 8,
+  groups: [4, 4],
+  step: 2,
+  tempo: 140,
+  strokes: "dum dum - tak | dum - tak tak",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Two low strokes open it. It stands under many long Egyptian songs of the twentieth century.",
+  varies: "Charts differ on the third beat, which some fill with a tak, and on how the second half ends. Some players open with three dums.",
+  sure: "own",
+  source: ["Maqam World: Masmudi Kabir",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/arab/masmudi" thing=rhythm play=true

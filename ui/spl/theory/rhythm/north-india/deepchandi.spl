@@ -1,0 +1,28 @@
+# @title Deepchandi
+# @about Deepchandi: fourteen beats, 3 + 4 + 3 + 4, each part ending in a rest.
+use "world"
+
+let rhythm = {
+  name: "Deepchandi",
+  native: "दीपचंदी",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players, with thumri and the songs of Holi",
+  pulses: 14,
+  groups: [3, 4, 3, 4],
+  step: 4,
+  tempo: 170,
+  hands: ["sam", "clap", "wave", "clap"],
+  strokes: "dha dhin - | dha dha tin - | ta tin - | dha dha dhin -",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "Every part ends in a silent beat, which gives it a sway. It has the same parts as Jhoomra and sounds nothing like it.",
+  varies: "The seventh beat is a tin in some books and a dhin in others.",
+  sure: "varies",
+  source: ["Tablatheka: Deepchandi and Jhumra",
+    "Wikipedia: Tala (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/deepchandi" thing=rhythm play=true

@@ -1,0 +1,28 @@
+# @title Malfuf
+# @about Malfuf: a quick iqa' of 2 beats, played as 3 + 3 + 2.
+use "world"
+
+let rhythm = {
+  name: "Malfuf",
+  native: "ملفوف",
+  said: "wrapped; also Laff",
+  kind: "iqa'",
+  place: "Egypt, the Levant and beyond",
+  region: "West Asia",
+  who: "Players of the darbuka and the riqq",
+  pulses: 8,
+  groups: [3, 3, 2],
+  step: 1,
+  tempo: 480,
+  strokes: "dum - - | tak - - | tak -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "It brings dancers on and off the stage, and carries many Levantine songs. The three strokes fall where those of the Cuban tresillo do.",
+  varies: "The drummer fills between the strokes and never plays it bare for long.",
+  sure: "own",
+  source: ["Maqam World: Malfuf",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/arab/malfuf" thing=rhythm play=true

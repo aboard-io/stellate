@@ -1,0 +1,25 @@
+# @title Samba, the surdos
+# @about Samba, the surdos: two low drums that answer each other, the heavier on the second beat.
+use "world"
+
+let rhythm = {
+  name: "Samba, the surdos",
+  kind: "drum pattern",
+  place: "Rio de Janeiro, Brazil",
+  region: "South America",
+  who: "The bateria of a samba school",
+  pulses: 8,
+  groups: [4, 4],
+  step: 1,
+  tempo: 400,
+  lines: {SHAKER: "XooXXooX", HIGH: "x.......", LOW: "....X..."},
+  kit: [drum("SHAKER", "Hand drum kit, model/SHAKER", 62), tuned_drum("HIGH", "World kit, model/DJEMBE", 82, 3), tuned_drum("LOW", "World kit, model/DJEMBE", 116, -5)],
+  use: "The weight is on the second beat, not the first. A third surdo cuts across these two.",
+  varies: "Each school tunes its surdos in its own way, and Mangueira is known for a single strong one on the second beat.",
+  sure: "own",
+  source: ["Wikipedia: Samba",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/brazil/samba" thing=rhythm play=true

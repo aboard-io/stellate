@@ -1,0 +1,26 @@
+# @title Gilak
+# @about Gilak: eight beats, with two strokes of the kempur close together at the end.
+use "world"
+
+let rhythm = {
+  name: "Gilak",
+  kind: "colotomy",
+  place: "Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "A gamelan in procession, and for the warrior dance baris",
+  pulses: 8,
+  groups: [4, 4],
+  step: 2,
+  tempo: 280,
+  lines: {KEMPLI: "xxxxxxxx", KEMPUR: ".....x.x", GONG: "X...o..."},
+  kit: [tuned_drum("KEMPLI", "World kit, model/WOODBLOCK", 56, -7), tuned_drum("KEMPUR", "World kit, sampled/GONG", 92, 9), tuned_drum("GONG", "World kit, sampled/GONG", 116, 0)],
+  use: "The space after the great gong is open, and then the kempur crowds the end. That lopsided push walks a procession along.",
+  varies: "Balinese musicians count towards the gong, so for them it falls on eight and not on one. The same pattern is stretched over sixteen or thirty-two beats. Two great gongs may take turns.",
+  sure: "own",
+  source: ["Wikipedia: Beleganjur",
+    "Tenzer 2000: Gamelan Gong Kebyar",
+    "The beats of the kempur: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/bali/gilak" thing=rhythm play=true

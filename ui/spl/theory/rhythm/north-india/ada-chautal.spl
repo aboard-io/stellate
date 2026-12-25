@@ -1,0 +1,29 @@
+# @title Ada chautal
+# @about Ada chautal: fourteen beats in seven pairs, with four claps.
+use "world"
+
+let rhythm = {
+  name: "Ada chautal",
+  native: "आड़ा चौताल",
+  said: "also Ara chautal",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players, with khyal and in solos",
+  pulses: 14,
+  groups: [2, 2, 2, 2, 2, 2, 2],
+  step: 4,
+  tempo: 120,
+  hands: ["sam", "clap", "wave", "clap", "wave", "clap", "wave"],
+  strokes: "dhin ti.ra.ki.ta | dhin na | tu na | kat ta | dhin dhin | na dhin | dhin na",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "Seven pairs, where the other talas of fourteen have four parts. After the first pair the claps and the waves take turns.",
+  varies: "Teachers do not agree on the hand signs. Some put the claps on 1, 5, 9 and 11, and the waves on 3, 7 and 13. Here the claps are on 1, 3, 7 and 11.",
+  sure: "varies",
+  source: ["Digitabla: Ada chautal",
+    "Tablatheka: Ara chautaal"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/ada-chautal" thing=rhythm play=true

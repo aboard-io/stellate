@@ -1,0 +1,26 @@
+# @title Türk aksağı
+# @about Türk aksağı: an usul of 5 beats, 2 + 3.
+use "world"
+
+let rhythm = {
+  name: "Türk aksağı",
+  kind: "usul",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Learners who strike the knees in lessons, and players of the bendir, kudüm and darbuka",
+  pulses: 5,
+  groups: [2, 3],
+  step: 2,
+  tempo: 210,
+  strokes: "düm - | tek - -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "A short stroke and a long one. With Sofyan after it, it makes a nine.",
+  varies: "This is the plain form. Players fill it with smaller strokes, called velvele.",
+  sure: "sources",
+  source: ["Turkish Ministry of Education, music schools: Usul",
+    "Wikipedia: Rhythm in Turkish music"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/turkey/turk-aksagi" thing=rhythm play=true
