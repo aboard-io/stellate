@@ -14,6 +14,9 @@
 .fh .fh-grip:active { cursor: grabbing; }
 .fh-name { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); margin: 0; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--pl-soft); text-align: center; pointer-events: none; white-space: nowrap; }
 .fh-value { position: absolute; left: 0; top: 0; z-index: 3; padding: 5px 10px; border-radius: 8px; background: #1c1e21; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
+.fh-both { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+/* side by side where there is no height for both: the strip is as tall as the section */
+@media (min-width: 760px) and (orientation: landscape) { .fh-both { display: grid; grid-template-columns: 1fr 1fr; align-items: start; } .fh-head > span { flex-basis: 100% !important; } }
 .fh-line { min-height: 20px; margin: 0; padding: 0 12px 10px; font-size: 14px; color: var(--pl-soft); }
 .fh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 4px; }
 .fh .fh-head .pl-b { min-height: 44px; }

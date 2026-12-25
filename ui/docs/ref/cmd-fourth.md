@@ -288,7 +288,7 @@ See also: [`fourth.pin`](cmd-fourth.md#fourth-pin), [`fourth.bare`](cmd-fourth.m
 fourth.use [value=TEXT] [t=WHOLE]
 ```
 
-Puts in one of the three starts, with its pins and settings. The volume stays.
+Puts in one of the three starts, with its pins and settings. If you had turned the volume down, the new one is down as far.
 
 Table: Arguments of fourth.use
 

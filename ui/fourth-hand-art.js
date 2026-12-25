@@ -8,22 +8,24 @@
 'use strict';
 const TAU = Math.PI * 2, SLOPE = 0.35, PITCH = 4, TONGUES = 25;
 const C = { ink: '#1c1e21', soft: '#555a60', faint: '#a9b0b2', line: '#c6cccc', steel: '#d5dada', plate: '#b9c0c2', paper: '#f3f4f3', move: '#1558e8', pale: '#c9d9fb', hot: '#d2330f', felt: '#7d8a5c' };
+// a pin lets the hammer go this long before its moment, in sixteenths, so that a stock blow is on it (Train.h, `early`)
+const UP = 8 * SLOPE * PITCH / 0.2, DOWN = 41000, EARLY = (UP / DOWN + Math.sqrt(2 * (2 + UP * UP / DOWN / 2) / DOWN)) / 0.2;
 const BACK = 1.05;                       // the hammer's feet stand this far round before the tongues, in radians
 const msg = (id, a) => root.S88L10n.t(id, a), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const FONT = '"Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
 
 // ---------------------------------------------------------------- where things stand
 function section(W) {
-  const R = clamp((W - 122) / 4, 48, 126), gap = clamp(W * 0.25, 84, R * 1.7), cy = R + 34, mid = W / 2;
-  const low = cy + R * 1.25 + 74, small = clamp(R * 0.36, 26, 44), H = low + small + 28;
+  const R = clamp(Math.min((W - 122) / 4, (W / 2 - 14 - Math.max(84, W * 0.25) / 2) / 2.07), 48, 126), gap = clamp(W * 0.25, 84, R * 1.7), cy = R + 34, mid = W / 2;
+  const low = cy + R * 1.25 + 86, small = clamp(R * 0.36, 26, 44), H = low + small + 28;
   const away = gap / 2 + R;
-  return { W, H, R, gap, cy, mid, low, small, x: [mid - away, mid + away], way: [1, -1],
+  return { W, H, R, gap, aside: W < 340 ? 8 : 0, teeth: cy + R * 1.13 + 31, cy, mid, low, small, x: [mid - away, mid + away], way: [1, -1],
     v: R * 0.28 * 1.5,                   // px to a mm of lift
     plate: gap * 0.22, mount: cy + clamp(R * 0.62, 40, 74), skin: low + 8, drum: clamp(gap * 0.42, 40, 74) };
 }
 /** the strip's rows: the highest tongue at the top, the hammer's under a space */
-function strip(W, wide) {
-  const row = wide ? 9.5 : 8.4, left = 38, top = 8, right = 12, h = TONGUES * row;
+function strip(W, tall) {
+  const row = clamp((tall - 42) / TONGUES, 8.4, 13), left = 38, top = 8, right = 12, h = TONGUES * row;
   return { W, row, left, top, w: W - left - right, h, drum: top + h + 17, H: top + h + 34,
     y(p) { return p.drum ? this.drum : top + (TONGUES - 0.5 - p.tongue) * row; }, x(at, teeth) { return left + 6 + at / teeth * (this.w - 6); },
     at(x, teeth) { return (x - left - 6) / (this.w - 6) * teeth; }, lane(y) { return y > top + h + 5 ? -1 : clamp(Math.round(TONGUES - 0.5 - (y - top) / row), 0, TONGUES - 1); } };
@@ -32,9 +34,17 @@ const speaks = (w, p) => (((p.turn - w.start) % 1) + 1) % 1 * w.teeth;
 /** how far past the moment it speaks a pin is, in sixteenths, half a turn either way */
 const past = (w, p, here) => { const d = (here - speaks(w, p)) / w.teeth; return (d - Math.round(d)) * w.teeth; };
 /** where on the wheel a pin is drawn, in radians up from the comb: near it the movement is drawn larger, as the lift is */
-function angle(L, w, p, here) {
-  const mm = w.teeth * PITCH / TAU, a = (past(w, p, here) * PITCH + (p.drum ? 0 : p.high / SLOPE)) / mm, more = L.v * SLOPE * mm / L.R - 1;
+function angle(L, w, p, here) { return lies(L, w, p, past(w, p, here + (p.drum ? EARLY : 0))); }
+/** the same from how far past its moment the pin is */
+function lies(L, w, p, beyond) {
+  const mm = w.teeth * PITCH / TAU, a = (beyond * PITCH + (p.drum ? 0 : p.high / SLOPE)) / mm, more = L.v * SLOPE * mm / L.R - 1;
   return a + more * a * Math.exp(-((a / 0.25) ** 2)) - (p.drum ? BACK : 0);
+}
+/** the sixteenth a pin speaks on if it is put at an angle: the other way round */
+function speaksAt(L, w, p, here, to) {
+  const mid = p.drum ? -BACK : 0; to = mid + (to - mid) - Math.round((to - mid) / TAU) * TAU; let lo = -w.teeth / 2 - 1, hi = w.teeth / 2 + 1;
+  for (let i = 0; i < 40; ++i) { const x = (lo + hi) / 2; if (lies(L, w, p, x) < to) lo = x; else hi = x; }
+  return here + (p.drum ? EARLY : 0) - (lo + hi) / 2;
 }
 /** the tongues a wheel has lifted now: [{ lane, up (mm, of the tip) }] */
 function lifted(w, here, gap, comb) {
@@ -68,7 +78,7 @@ function drawSection(g, L, s, v) {
   for (const q of [0, 1]) drawWheel(g, L, s, v, q);
   drawHammer(g, L, s, v); drawComb(g, L, s, v); drawDrive(g, L, s, v); drawBalance(g, L, s, v);
   for (const q of [0, 1]) drawPins(g, L, s, v, q);
-  for (const q of [0, 1]) text(g, String(s.wheels[q].teeth), L.x[q] - 20, cy + R + 27, { color: C.move, size: 16, weight: 700 });
+  for (const q of [0, 1]) text(g, String(s.wheels[q].teeth), L.x[q] - 20 + L.aside * q, L.teeth, { color: C.move, size: 16, weight: 700 });
 }
 function drawWheel(g, L, s, v, q) {
   const { R, cy } = L, x = L.x[q], w = s.wheels[q], sign = L.way[q], turn = (v.here[q] / w.teeth + w.start) * TAU, mine = v.hand === q;
@@ -163,5 +173,5 @@ function drawStrip(g, f, w, v) {
 }
 /** the end of the chosen pin's height, which is dragged: above it, or below where there is no room */
 function tall(f, w, p) { const y = f.y(p), far = 26 + p.high * 60, below = y - far < 14; return { x: Math.min(f.left + f.w - 4, f.x(speaks(w, p), w.teeth)), y: below ? y + far : y - far, below }; }
-root.S88FourthArt = { C, section, strip, speaks, past, angle, lifted, tall, drawSection, drawStrip };
+root.S88FourthArt = { C, section, strip, speaks, past, angle, speaksAt, lifted, tall, drawSection, drawStrip };
 })(window);

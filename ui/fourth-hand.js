@@ -35,7 +35,7 @@ function mount(el, host = {}) {
   const bar = h('div', { class: 'fh-bar' }), line = h('p', { class: 'fh-line', role: 'status' }), value = h('div', { class: 'fh-value', hidden: true, 'aria-hidden': 'true' });
   const top = h('canvas', { role: 'img', 'aria-label': msg('fourth-picture') }), flat = h('canvas', { role: 'application', tabindex: 0, 'aria-label': msg('fourth-strip'), 'aria-description': msg('fourth-strip-help') });
   const upper = h('div', { class: 'fh-paper' }, top), head = h('div', { class: 'fh-head' }), lower = h('div', { class: 'fh-paper' }, head, h('div', { style: { position: 'relative' } }, flat), line), list = h('div', { class: 'fh-plain', hidden: true });
-  const strip = flat.parentNode, box = h('div', { class: 'pl fh' }, P.defs(), bar, upper, lower, list, value);
+  const strip = flat.parentNode, box = h('div', { class: 'pl fh' }, P.defs(), bar, h('div', { class: 'fh-both' }, upper, lower), list, value);
   el.replaceChildren(box);
   const flip = key => put(key, get(key) ? 0 : 1);
   function paintBar() {
@@ -47,10 +47,10 @@ function mount(el, host = {}) {
       btn(msg('fourth-to-song'), 'down', at => P.menu(at, [!hosted && { label: msg('fourth-do-keep'), go: () => { if (does('keep')) say(msg('fourth-kept')); } }, { label: msg('fourth-do-print'), go: () => does('print') }].filter(Boolean), { label: msg('fourth-to-song') }), { menu: true, k: 'song' }),
       btn(msg('fourth-plain'), null, () => { plain = !plain; paintBar(); fresh(); }, { on: plain, k: 'plain' })].filter(Boolean));
     head.replaceChildren(P.choice(msg('fourth-in-hand'), [[0, msg('fourth-left')], [1, msg('fourth-right')]], hand, q => { hand = q; chosen = null; paintBar(); fresh(); }),
-      btn(msg('fourth-do-unpin'), 'bin', takeOut, { off: !pinOf(chosen), k: 'unpin' }), h('span', null, msg('fourth-strip-how')));
+      btn(msg('fourth-put-in'), 'plus', putIn, { k: 'pin' }), btn(msg('fourth-do-unpin'), 'bin', takeOut, { off: !pinOf(chosen), k: 'unpin' }), h('span', null, msg('fourth-strip-how')));
     if (was) box.querySelector(`[data-k="${CSS.escape(was)}"]`)?.focus();
   }
-  function takeOut() { if (!pinOf(chosen)) return; const c = chosen; chosen = null; does('unpin', { wheel: c.q + 1, pin: c.id }); paintBar(); }
+  function takeOut() { if (!pinOf(chosen)) return; const c = chosen; chosen = null; does('unpin', { wheel: c.q + 1, pin: c.id }); paintBar(); flat.focus({ preventScroll: true }); say(msg('fourth-taken-out')); }
 
   // ---------------------------------------------------------------- what the engine measured, and what is heard of it now
   const frames = new Map(), how = new Map(), lit = new Map(); let shownAt = null, last = null, lastTold = 0, reports = 0;
@@ -61,10 +61,10 @@ function mount(el, host = {}) {
     if (n !== last) {
       if (last && Math.abs(n.pos - last.pos) > 4) { frames.clear(); shownAt = null; } last = n; lastTold = now; ++reports; const first = Math.round(n.from * SEEN);
       for (let i = 0; i * 4 + 3 < n.frames.length; ++i) frames.set(first + i, n.frames.slice(i * 4, i * 4 + 4)); for (const k of frames.keys()) if (k < first - 40) frames.delete(k);
-      for (let i = 0; i + 6 < n.events.length; i += 7) { const [at, , big, q, i2, , kind] = n.events.slice(i, i + 7), p = state.wheels[q].pins[i2]; if (p) pending.set(at.toFixed(3) + key(q, p.id), { at, q, id: p.id, kind, big }); }
+      for (let i = 0; i + 6 < n.events.length; i += 7) { const [at, , big, q, i2, , kind] = n.events.slice(i, i + 7), p = state.wheels[q].pins[i2]; if (p && kind !== 5) pending.set(at.toFixed(3) + key(q, p.id), { at, q, id: p.id, kind, big }); }
     }
     const rate = bpm() / 15, to = n.pos + Math.min(0.12, (now - lastTold) / 1000) * rate - BEHIND * rate; shownAt = shownAt == null || Math.abs(to - shownAt) > 1 ? to : Math.max(shownAt, shownAt + (to - shownAt) * 0.5);
-    for (const [k, e] of pending) if (e.at <= shownAt) { pending.delete(k); if (seen.has(k)) continue; seen.add(k); if (seen.size > 200) seen.delete(seen.values().next().value); if (e.kind === 4 && e.big < 100) continue; how.set(key(e.q, e.id), [e.kind, e.big]); if (e.kind !== 3) lit.set(key(e.q, e.id), now); }
+    for (const [k, e] of pending) if (e.at <= shownAt) { pending.delete(k); if (seen.has(k)) continue; seen.add(k); if (seen.size > 200) seen.delete(seen.values().next().value); how.set(key(e.q, e.id), [e.kind, e.big]); if (e.kind !== 3) lit.set(key(e.q, e.id), now); }
     return shownAt;
   }
   const pending = new Map(), seen = new Set(), bpm = () => (M.song && M.song.bpm) || 120;
@@ -74,7 +74,7 @@ function mount(el, host = {}) {
   // ---------------------------------------------------------------- drawing
   let L = null, S = null; const pen = canvas => canvas.getContext('2d');
   function size() {
-    const W = upper.clientWidth, d = Math.min(3, root.devicePixelRatio || 1); if (!W) return false; L = Art.section(W); S = Art.strip(W, W > 700);
+    const W = upper.clientWidth, d = Math.min(3, root.devicePixelRatio || 1); if (!W) return false; L = Art.section(W); const w = lower.clientWidth, beside = lower.offsetTop < upper.offsetTop + 40; S = Art.strip(w, beside ? L.H - head.offsetHeight - 34 : w > 700 ? 280 : 0);
     for (const [c, H] of [[top, L.H], [flat, S.H]]) { const w = Math.round(W * d), t = Math.round(H * d); if (c.width !== w || c.height !== t) { c.width = w; c.height = t; c.style.height = H + 'px'; } }
     return true;
   }
@@ -108,8 +108,8 @@ function mount(el, host = {}) {
   const curve = (was, by, lo, hi) => clamp(lo * (hi / lo) ** (Math.log(was / lo) / Math.log(hi / lo) + by), lo, hi);
   const round = (q, m) => { const r = top.getBoundingClientRect(); return Math.atan2(L.cy - (m.clientY - r.top), L.way[q] * (m.clientX - r.left - L.x[q])) / (2 * Math.PI); };
   for (const q of [0, 1]) {
-    let from = 0; grip('wheel' + (q + 1) + '.start', () => [L.x[q], L.cy], (was, dx, dy, m) => { if (Math.abs(dx) + Math.abs(dy) < 6) { from = round(q, m); return was; } return F.turned(was + round(q, m) - from); });
-    grip('wheel' + (q + 1) + '.teeth', () => [L.x[q] - 20, L.cy + L.R + 27], (was, dx, dy) => was + (dx - dy) / 9);
+    let from = null; grip('wheel' + (q + 1) + '.start', () => [L.x[q], L.cy], (was, dx, dy, m) => { if (Math.hypot(dx, dy) < 6) { from = null; return was; } from ??= round(q, m); /* (at the middle there is no angle yet) */ return F.turned(was + round(q, m) - from); });
+    grip('wheel' + (q + 1) + '.teeth', () => [L.x[q] - 20 + L.aside * q, L.teeth], (was, dx, dy) => was + (dx - dy) / 9);
   }
   grip('comb.gap', () => [L.mid, L.cy - (state.comb.gap + (scene ? scene.comb : 0)) * L.v], (was, _dx, dy) => was - dy / L.v / 2);
   grip('comb.stiff', () => [L.mid, L.mount + 4], (was, dx, dy) => curve(was, (dx - dy) / 150, 0.5, 20));
@@ -117,21 +117,23 @@ function mount(el, host = {}) {
   const stud = () => { const a = Math.PI + state.drive.error / 190 * 1.3; return [L.x[1] + Math.sin(a) * (L.small + 5), L.low - Math.cos(a) * (L.small + 5)]; };
   grip('drive.error', stud, (was, dx, dy) => was - dx * 1.7 - dy * 0.8);
   grip('hammer.spring', () => [L.mid + L.drum * 0.78, L.skin - 18 - 47 + (150 - state.hammer.spring) * 0.12], (was, dx, dy) => was + dy * 1.6 + dx);
-  const names = { comb: h('p', { class: 'fh-name' }, msg('fourth-comb')), fly: h('p', { class: 'fh-name' }), balance: h('p', { class: 'fh-name' }), drum: h('p', { class: 'fh-name' }, msg('fourth-drum')), left: h('p', { class: 'fh-name' }), right: h('p', { class: 'fh-name' }) }; upper.append(...Object.values(names));
+  const name = text => h('p', { class: 'fh-name', 'aria-hidden': 'true' }, text), names = { comb: name(msg('fourth-comb')), fly: name(), balance: name(), drum: name(msg('fourth-drum')), left: name(), right: name() }; upper.append(...Object.values(names));
   const dots = [['drive.fly', () => grips.find(g => g.id === 'drive.fly').where()], ['drive.error', stud], ['comb.stiff', () => [L.mid, L.mount]]].map(([id, where]) => { const e = h('i', { 'aria-hidden': 'true', style: { position: 'absolute', left: 0, top: 0, width: '16px', height: '16px', margin: '-8px 0 0 -8px', 'border-radius': id === 'comb.stiff' ? '3px' : '50%', background: Art.C.move, border: '2px solid #fff', 'box-sizing': 'border-box', 'pointer-events': 'none' } }); upper.append(e); return { e, where }; });
   const to = (e, [x, y]) => { e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; }, label = (e, x, y, text) => { if (text != null && e.textContent !== text) e.textContent = text; e.style.transform = `translate(calc(${x.toFixed(0)}px - 50%), ${y.toFixed(0)}px)`; };
   function place() {
     for (const g of grips) { to(g.e, g.where()); const v = String(+get(g.id).toFixed(3)); if (g.e.getAttribute('aria-valuenow') !== v) { g.e.setAttribute('aria-valuenow', v); g.e.setAttribute('aria-valuetext', g.x.show(get(g.id))); g.e.setAttribute('aria-label', g.x.name); } } for (const d of dots) to(d.e, d.where());
     const under = L.low + L.small + 11; label(names.fly, L.x[0], under, msg(state.drive.direct ? 'fourth-direct' : 'fourth-fly')); label(names.balance, L.x[1], under, state.drive.error >= 1 ? msg('fourth-swing', { swing: F.swing(state.drive.error).toFixed(0) }) : msg('fourth-even')); label(names.drum, L.mid, under); label(names.comb, L.mid, 2);
-    for (const [q, e] of [[0, names.left], [1, names.right]]) label(e, L.x[q] + 12, L.cy + L.R + 19, msg('fourth-teeth'));
+    for (const [q, e] of [[0, names.left], [1, names.right]]) label(e, L.x[q] + 12 + L.aside * q, L.teeth - 8, msg('fourth-teeth'));
   }
   const tell = (text, x, y) => { value.hidden = false; value.textContent = text; value.style.position = 'fixed'; const w = value.offsetWidth; value.style.transform = `translate(${clamp(x - w / 2, 6, innerWidth - w - 6)}px, ${Math.max(6, y - 74)}px)`; };
 
   // ---------------------------------------------------------------- the pins, held in either picture
   const near = (list, x, y, far = 22) => { let best = null, d = far; for (const p of list) { const k = Math.hypot(p.x - x, p.y - y); if (k < d) { d = k; best = p; } } return best; };
   const spot = (c, ev) => { const r = c.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  const onWheels = (x, y) => near([0, 1].flatMap(q => state.wheels[q].pins.map(p => { const a = Art.angle(L, state.wheels[q], p, here[q]), r = (p.drum ? L.R * 0.86 : L.R) + 6 + p.high * L.R * 0.16; return { q, id: p.id, x: L.x[q] + L.way[q] * Math.cos(a) * r, y: L.cy - Math.sin(a) * r }; })), x, y, 20);
-  const onStrip = (x, y) => near(wheel().pins.map(p => ({ q: hand, id: p.id, x: S.x(Art.speaks(wheel(), p), wheel().teeth), y: S.y(p) })), x, y, 16);
+  const onWheels = (x, y, far = 20) => near([0, 1].flatMap(q => state.wheels[q].pins.map(p => { const a = Art.angle(L, state.wheels[q], p, here[q]), r = (p.drum ? L.R * 0.86 : L.R) + 6 + p.high * L.R * 0.16; return { q, id: p.id, x: L.x[q] + L.way[q] * Math.cos(a) * r, y: L.cy - Math.sin(a) * r }; })), x, y, far);
+  const onStrip = (x, y, far = 16) => near(wheel().pins.map(p => ({ q: hand, id: p.id, x: S.x(Art.speaks(wheel(), p), wheel().teeth), y: S.y(p) })), x, y, far);
+  /** a finger is wider than a mouse: 44 px across */
+  const reach = ev => (ev.pointerType === 'mouse' ? undefined : 23);
   /** a sixteenth when it is near one, or a third of a beat */
   const snap = at => { for (const [n, by] of [[1, 0.24], [4 / 3, 0.08]]) { const k = Math.round(at / n) * n; if (Math.abs(at - k) < by) return k; } return at; };
   const about = p => (p.drum ? msg('fourth-drum') : F.noteName(state.low + p.tongue)) + ', ' + msg('fourth-mm', { value: p.high.toFixed(2) });
@@ -142,13 +144,19 @@ function mount(el, host = {}) {
     const up = () => { canvas.removeEventListener('pointermove', go); dragging = null; value.hidden = true; fresh(); }; show(ev); canvas.addEventListener('pointermove', go); canvas.addEventListener('pointerup', up, { once: true }); canvas.addEventListener('pointercancel', up, { once: true });
   }
   top.addEventListener('pointerdown', ev => {
-    if (ev.button || !L) return; const [x, y] = spot(top, ev), c = onWheels(x, y); if (!c) { const q = [0, 1].find(k => Math.hypot(x - L.x[k], y - L.cy) < L.R); if (q != null && q !== hand) { hand = q; chosen = null; paintBar(); fresh(); } return; }
-    const round_ = xy => Math.atan2(L.cy - xy[1], L.way[c.q] * (xy[0] - L.x[c.q])) / (2 * Math.PI), far = xy => Math.hypot(xy[0] - L.x[c.q], xy[1] - L.cy);
-    held(top, ev, c, (w, p, p0, at0, xy, from) => { let d = round_(xy) - round_(from); d -= Math.round(d); setAt(w, p, snap(at0 + d * w.teeth)); p.high = clamp(+(p0.high + (far(xy) - far(from)) / (L.R * 0.32) * 0.4).toFixed(3), ...F.HIGH); });
+    if (ev.button || !L) return; const [x, y] = spot(top, ev), c = onWheels(x, y, reach(ev)); if (!c) { const q = [0, 1].find(k => Math.hypot(x - L.x[k], y - L.cy) < L.R); if (q != null && q !== hand) { hand = q; chosen = null; paintBar(); fresh(); } return; }
+    const round_ = xy => Math.atan2(L.cy - xy[1], L.way[c.q] * (xy[0] - L.x[c.q])), far = xy => Math.hypot(xy[0] - L.x[c.q], xy[1] - L.cy);
+    held(top, ev, c, (w, p, p0, _at0, xy, from) => { const still = dragging.here; setAt(w, p, snap(((Art.speaksAt(L, w, p0, still, Art.angle(L, w, p0, still) + round_(xy) - round_(from)) % w.teeth) + w.teeth) % w.teeth)); p.high = clamp(+(p0.high + (far(xy) - far(from)) / (L.R * 0.32) * 0.4).toFixed(3), ...F.HIGH); });
   });
+  /** a pin more: a sixteenth after the one chosen and on its tongue, or in the middle at the start, where there is none yet */
+  function putIn() {
+    const w = wheel(), c = chosen && chosen.q === hand ? pinOf(chosen) : null, id = w.next, on = c && c.drum ? { drum: true } : { tongue: c ? c.tongue : 12 }, first = c ? Math.floor(Art.speaks(w, c)) + 1 : 0;
+    const taken = at => w.pins.some(p => !!p.drum === !!on.drum && (p.drum || p.tongue === on.tongue) && Math.abs(Art.speaks(w, p) - at) < 0.5); let at = 0; for (let i = 0; i < w.teeth; ++i) { at = (first + i) % w.teeth; if (!taken(at)) break; }
+    if (does('pin', { wheel: hand + 1, at, high: c ? c.high : 0.22, ...on }) !== false && state.wheels[hand].pins.some(p => p.id === id)) { choose({ q: hand, id }); say(about(pinOf(chosen)) + '. ' + msg('fourth-at') + ' ' + (at + 1)); }
+  }
   let tapped = null;
   flat.addEventListener('pointerdown', ev => {
-    if (ev.button || !S) return; const [x, y] = spot(flat, ev), c = onStrip(x, y); flat.focus({ preventScroll: true }); if (!c) { tapped = [x, y]; return; }
+    if (ev.button || !S) return; const [x, y] = spot(flat, ev), c = onStrip(x, y, reach(ev)); flat.focus({ preventScroll: true }); if (!c) { tapped = [x, y]; return; }
     held(flat, ev, c, (w, p, _p0, at0, xy, from) => { setAt(w, p, snap(at0 + S.at(xy[0], w.teeth) - S.at(from[0], w.teeth))); const lane = S.lane(xy[1]); if (lane < 0) { delete p.tongue; p.drum = 1; } else { delete p.drum; p.tongue = lane; } });
   });
   flat.addEventListener('click', ev => {
@@ -156,9 +164,10 @@ function mount(el, host = {}) {
     if (does('pin', { wheel: hand + 1, at: at >= w.teeth - 0.02 ? 0 : at, high: 0.22, ...(lane < 0 ? { drum: true } : { tongue: lane }) }) !== false && state.wheels[hand].pins.some(p => p.id === id)) choose({ q: hand, id });
   });
   // (a finger on a pin moves it; anywhere else it moves the page)
-  for (const [c, hit] of [[top, onWheels], [flat, onStrip]]) { c.style.touchAction = 'pan-y'; c.addEventListener('touchstart', ev => { const t = ev.touches[0]; if (L && t && hit(...spot(c, t))) ev.preventDefault(); }, { passive: false }); }
+  for (const [c, hit] of [[top, onWheels], [flat, onStrip]]) { c.style.touchAction = 'pan-y'; c.addEventListener('touchstart', ev => { const t = ev.touches[0]; if (L && t && hit(...spot(c, t), 23)) ev.preventDefault(); }, { passive: false }); }
   flat.addEventListener('keydown', ev => {
-    const w = wheel(), all = w.pins.slice().sort((a, b) => Art.speaks(w, a) - Art.speaks(w, b) || (a.tongue ?? -1) - (b.tongue ?? -1)); if (!all.length) return; const p = chosen && chosen.q === hand ? pinOf(chosen) : null, i = p ? all.findIndex(q => q.id === p.id) : -1;
+    const w = wheel(), all = w.pins.slice().sort((a, b) => Art.speaks(w, a) - Art.speaks(w, b) || (a.tongue ?? -1) - (b.tongue ?? -1)); const p = chosen && chosen.q === hand ? pinOf(chosen) : null, i = p ? all.findIndex(q => q.id === p.id) : -1;
+    if (ev.key === 'Enter' || ev.key === 'Insert') { ev.preventDefault(); putIn(); return; } if (!all.length) return;
     if (ev.key === '[' || ev.key === ']') { ev.preventDefault(); const next = all[(i + (ev.key === ']' ? 1 : -1) + all.length) % all.length]; choose({ q: hand, id: next.id }); say(about(next)); return; }
     if (!p) return; const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key];
     if (by) { ev.preventDefault(); if (by[0]) setAt(w, p, Art.speaks(w, p) + by[0] * (ev.shiftKey ? 0.1 : 1)); else { const n = (p.drum ? -1 : p.tongue) + by[1]; if (n < 0) { delete p.tongue; p.drum = 1; } else { delete p.drum; p.tongue = Math.min(F.TONGUES - 1, n); } } }
@@ -169,11 +178,11 @@ function mount(el, host = {}) {
   const tall = h('div', { class: 'fh-grip', role: 'slider', tabindex: 0, 'data-k': 'high', 'aria-label': msg('fourth-high'), 'aria-valuemin': F.HIGH[0], 'aria-valuemax': F.HIGH[1], hidden: true }); strip.append(tall);
   tall.addEventListener('pointerdown', ev => { const p = pinOf(chosen); if (ev.button || !p) return; ev.preventDefault(); tall.setPointerCapture(ev.pointerId); const was = p.high, y = ev.clientY, way = Art.tall(S, wheel(), p).below ? 1 : -1, c = chosen; dragging = { q: -1, here: 0 };
     const go = m => { const q = pinOf(c); if (!q) return; q.high = clamp(+(was + way * (m.clientY - y) / 60 * 0.4).toFixed(3), ...F.HIGH); how.delete(key(c.q, c.id)); push(); tell(about(q), m.clientX, m.clientY); }, up = () => { tall.removeEventListener('pointermove', go); dragging = null; value.hidden = true; fresh(); }; tell(about(p), ev.clientX, ev.clientY); tall.addEventListener('pointermove', go); tall.addEventListener('pointerup', up, { once: true }); tall.addEventListener('pointercancel', up, { once: true }); });
-  tall.addEventListener('keydown', ev => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key], p = pinOf(chosen); if (!by || !p) return; ev.preventDefault(); p.high = clamp(+(p.high + by * 0.01).toFixed(3), ...F.HIGH); push(); });
+  tall.addEventListener('keydown', ev => { const by = { ArrowUp: 0.01, ArrowRight: 0.01, ArrowDown: -0.01, ArrowLeft: -0.01, PageUp: 0.05, PageDown: -0.05, Home: -1, End: 1 }[ev.key], p = pinOf(chosen); if (!by || !p) return; ev.preventDefault(); p.high = clamp(+(p.high + by).toFixed(3), ...F.HIGH); how.delete(key(chosen.q, p.id)); push(); });
 
   // ---------------------------------------------------------------- what will miss, asked of the engine when something changed
   let asked = 0, missing = null;
-  const ask = () => { clearTimeout(asked); asked = setTimeout(() => { const s = state; if (!M.call || !root.S88App.fourthHappens) return; const n = Math.min(16, F.bars(s)) * 16; root.S88App.fourthHappens(s, 0, n).then(list => { if (s !== state || !page || page.box !== box) return; if (!report()) { how.clear(); for (const e of list) if (!(e.kind === 4 && e.how < 100)) how.set(key(e.wheel - 1, e.pin), [e.kind, e.how]); } missing = [list.filter(e => e.kind === 3).length, list.filter(e => e.kind !== 4).length]; tally(); again(); }).catch(() => {}); }, 160); };
+  const ask = () => { clearTimeout(asked); asked = setTimeout(() => { const s = state; if (!M.call || !root.S88App.fourthHappens) return; const n = Math.min(16, F.bars(s)) * 16; root.S88App.fourthHappens(s, 0, n).then(list => { if (s !== state || !page || page.box !== box) return; if (!report()) { how.clear(); for (const e of list) if (e.kind !== 5) how.set(key(e.wheel - 1, e.pin), [e.kind, e.how]); } missing = [list.filter(e => e.kind === 3).length, list.filter(e => e.kind < 4).length]; tally(); again(); }).catch(() => {}); }, 160); };
   function tally() { const t = Player.say || (!state.wheels.some(w => w.pins.length) ? msg('fourth-empty') : missing && missing[0] ? msg('fourth-misses', { count: missing[0], all: missing[1] }) : missing && state.comb.held ? msg('fourth-none-miss-held') : ''); if (line.textContent !== t) line.textContent = t; }
 
   // ---------------------------------------------------------------- the plain view: all of it as controls
@@ -186,7 +195,7 @@ function mount(el, host = {}) {
     list.replaceChildren(...GROUPS.map(([name, keys]) => h('section', { 'aria-label': msg(name) }, h('h3', null, msg(name)), h('div', { class: 'fh-dials' }, keys.map(dial)))),
       ...state.wheels.map((w, q) => h('section', { 'aria-label': msg(q ? 'fourth-pins-right' : 'fourth-pins-left') }, h('h3', null, msg(q ? 'fourth-pins-right' : 'fourth-pins-left')), h('ul', { class: 'fh-pins' }, w.pins.slice().sort((a, b) => Art.speaks(w, a) - Art.speaks(w, b)).map(p => { const k = q + '.' + p.id, a = { wheel: q + 1, pin: p.id }, miss = how.get(key(q, p.id))?.[0] === 3;
         return h('li', null, field(msg('fourth-at'), num('at' + k, +(Art.speaks(w, p) + 1).toFixed(2), 1, w.teeth + 0.99, 0.01, v => does('move', { ...a, at: v - 1 }))), field(msg('fourth-lifts'), h('select', { class: 'pl-pick', 'data-k': 'lane' + k, onchange: ev => { const v = +ev.target.value; does('move', { ...a, ...(v < 0 ? { drum: true } : { tongue: v }) }); } }, h('option', { value: -1, selected: !!p.drum }, msg('fourth-hammer')), Array.from({ length: F.TONGUES }, (_, i) => h('option', { value: i, selected: p.tongue === i }, F.noteName(state.low + i))))),
-          field(msg('fourth-high-mm'), num('high' + k, p.high, ...F.HIGH, 0.01, v => does('move', { ...a, high: v }))), btn(msg('fourth-do-unpin'), 'bin', () => does('unpin', a), { k: 'out' + k }), miss && h('p', { class: 'miss' }, msg('fourth-this-misses'))); })), btn(msg('fourth-do-pin'), 'plus', () => does('pin', { wheel: q + 1, at: 0, tongue: 12, high: 0.22 }), { k: 'add' + q }))));
+          field(msg('fourth-high-mm'), num('high' + k, p.high, ...F.HIGH, 0.01, v => does('move', { ...a, high: v }))), btn(msg('fourth-do-unpin'), 'bin', ev => { const l = [...ev.closest('ul').children], i = l.indexOf(ev.closest('li')), next = l[i + 1] || l[i - 1], k2 = next ? next.querySelector('[data-k^=out]').dataset.k : 'add' + q; does('unpin', a); paintPlain(); list.querySelector(`[data-k="${CSS.escape(k2)}"]`)?.focus(); }, { k: 'out' + k }), miss && h('p', { class: 'miss' }, msg('fourth-this-misses'))); })), btn(msg('fourth-do-pin'), 'plus', () => does('pin', { wheel: q + 1, at: 0, tongue: 12, high: 0.22 }), { k: 'add' + q }))));
     if (was) list.querySelector(`[data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
   }
 
@@ -200,7 +209,7 @@ function mount(el, host = {}) {
     ask(); again();
   }
   Player.changed = () => { if (!Player.run) { shownAt = null; last = null; frames.clear(); pending.clear(); } tally(); fresh(); };
-  const watch = new ResizeObserver(() => { if (size()) fresh(); }); watch.observe(upper); const pulse = setInterval(() => { if (report()) again(); }, 200);
+  const watch = new ResizeObserver(() => { if (size()) fresh(); }); watch.observe(upper); watch.observe(lower); const pulse = setInterval(() => { if (report()) again(); }, 200);
   page = { box, off() { watch.disconnect(); clearInterval(pulse); clearTimeout(asked); clearTimeout(said); cancelAnimationFrame(raf); hold.stop(); Player.changed = null; if (!hosted) Player.stop(); },
     look: () => ({ L, S, here, scene, state, chosen, hand, reports, frame, missing, at: shownAt }) }; Object.defineProperty(root.S88FourthHand, 'page', { value: page, configurable: true });
   paintBar(); size(); fresh();

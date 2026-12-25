@@ -40,7 +40,8 @@ So it is the same at any tempo. Lengths are millimetres. Forces are in bends of 
 
 A tongue is a clamped steel bar: modes at 1, 6.27, 17.55 and 34.39, and two twists. The long ones carry lead at the tip, which
 spreads the modes. A small bend slides off a round edge and is duller; a large one snaps. A pin that touches a ringing tongue
-stops it. All tongues and the drum drive one board of 12 modes, which gives a little back. The drum has 8 modes of a skin, whose
+stops it. All tongues and the drum drive one board of 12 modes, which gives a little back: at most half of what would keep the
+tongues ringing for ever, however many are tuned alike. The drum has 8 modes of a skin, whose
 pitch falls after a hard blow.
 
 ## What was proved
@@ -51,15 +52,21 @@ pitch falls after a hard blow.
 | It changes loudness too | the loud pin bends its tongue 1.48 times as far when the comb is clamped |
 | The sprung drive changes timing | five pins and the hammer hold a wheel back 5.8 ms at 120; a pin between releases sounds up to 69 ms from where the direct drive puts it |
 | The flywheel smooths | 90 degrees of beat error is 27 ms late on a light one (61 % swing), 2 ms early on a heavy one |
-| The hammer's spring is heard | without it the blow is 4.8 times slower, 82 ms later and 19.8 dB softer; the whole of A beat is 6 dB softer |
+| The hammer's spring is heard | without it the blow is 4.8 times slower, 82 ms later and 19.8 dB softer; the whole of A beat is 5 dB softer |
+| The drum is in the board | drum struck alone, the board carries it 18.5 dB down |
+| The three starts are one loudness | -22.0, -22.8 and -22.0 LUFS |
+| It is made in time | natively, with 96 pins and the heaviest flywheel, a block of 128 takes 0.04 ms and one that lands at bar 1000 takes 1.1 ms, of 2.7 |
 | The same at any block size | -115 dB apart |
 | The same from any place | 0.2 s after a seek it is 48 dB under the sound, which is what was still ringing |
 
 `tests/s88fourth.cpp` has the movement, `tests/fourth-hand.test.mjs` the sound (`WAV=1` writes the takes to `build/watch/`),
 `tests/commands/fourth.js` the commands and `tests/browser/fourth-hand.mjs` the hand.
 
-The movement is solved four releases at a time. Each piece starts some releases earlier from a steady turn, long enough for the
-flywheel to forget. So any place in a song can be worked out without what came before, and export is what was heard.
+The movement is solved four releases at a time. A piece starts some releases earlier from a steady turn, long enough for the
+flywheel to forget. So any place in a song can be worked out without what came before, and export is what was heard. After
+a seek the pieces that may still be ringing are solved in one pass. Volume, felt, tuning and the skin are not in the
+movement, so turning them solves nothing again. The crank is taken and let go to the sample, and nothing from before that is
+heard. The hammer's bounces are reported as a rattle, apart from its blow.
 
 ## Not modelled, or not as a watch is
 
@@ -73,14 +80,14 @@ flywheel to forget. So any place in a song can be worked out without what came b
 
 ## The page
 
-The section shows both wheels, the comb, the hammer and the drive. Below it is the rim of the wheel in hand, opened out flat: time
+The section shows both wheels, the comb, the hammer and the drive. Below it, or beside it on a wide screen, is the rim of the wheel in hand, opened out flat: time
 across, a row for each tongue. A pin that missed is an open, broken ring. A filled one is filled as far as it bent its tongue.
 
 The engine reports where the wheels, comb and hammer were, 25 times a release. The page draws that, about 55 ms late, so the pin is
 seen to let go as it is heard. How a pin lies on its tongue is worked out from those places by the engine's own rule.
 
 What is blue can be moved. A pin goes round and in or out on the wheel, or along and across on the strip; its long handle is its
-height. The wheels turn on their arbors. The rest is dragged where it is drawn. For a person who asks for less motion the machine
+height. The wheels turn on their arbors. **Put in** adds a pin, and so does Enter on the strip. The rest is dragged where it is drawn. For a person who asks for less motion the machine
 stands still, and the strip still follows. **Plain view** has everything as dials, numbers and a list of pins.
 
 ## What the Drone Lab should take
