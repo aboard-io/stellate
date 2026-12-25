@@ -38,7 +38,8 @@ try {
   { // by keys: along by a twentieth, and Home puts both back
     const u = await drawn(F), was = await state(F); await u.focus(); await p.keyboard.press('ArrowLeft'); await settle(); assert.notEqual(await state(F), was); await p.locator(`[data-k="pic.${F}"]`).first().focus(); await p.keyboard.press('Home'); await settle(); assert.equal(await state(F), was, 'Home'); }
   // every effect there is, measured by the page's own engine
-  for (const type of await ev(() => window.S88.INSERT_TYPES.map(x => x.name).filter(n => n !== 'OFF' && n !== 'USER'))) { await strip(keys); await run('insert.add', { t: keys, type }); await settle(); if (await ev(([t, n]) => window.S88.song.tracks[t].inserts?.[0]?.type === n, [keys, type])) await drawn(F, type); else assert.fail(type + ' is not put on'); }
+  // (one with a face of its own is in tests/browser/fx-face.mjs)
+  for (const type of await ev(() => window.S88.INSERT_TYPES.map(x => x.name).filter(n => n !== 'OFF' && n !== 'USER' && !window.S88D.effectSheet({ type: n }, window.S88.song)?.family))) { await strip(keys); await run('insert.add', { t: keys, type }); await settle(); if (await ev(([t, n]) => window.S88.song.tracks[t].inserts?.[0]?.type === n, [keys, type])) await drawn(F, type); else assert.fail(type + ' is not put on'); }
   // one written in SPL: its own picture and its own two handles
   await strip(keys); await ev(() => window.S88C.exec('design.new', { factory: 0 })); await settle(); await run('insert.program', { t: keys, prog: 0 }); await tab('effects', keys); assert.equal(await ev(t => window.S88.song.tracks[t].inserts[0].type, keys), 'USER'); await drawn(F, 'a written one');
   // on one drum, on a group, on a channel, and shared
@@ -47,7 +48,7 @@ try {
   for (let i = 0; i < 3; ++i) if (await ev(i => window.S88.song.fx[i].type !== 'OFF', i)) await dragged('fx.' + i, await drawn('fx.' + i, 'a shared one'), 'a shared one, ' + i);
   await run('fx.type', { k: 0, value: await ev(() => window.S88.FX_TYPES.indexOf('ECHO')) }); await run('fx.div', { k: 0, value: 3 }); await settle(); await dragged('fx.0', await drawn('fx.0', 'an echo in time'), 'an echo in time');
   // on the map, its card from close to, drawn larger than it is
-  await ev(t => { const S = window.S88Surface; S.page.g.U.shut = true; S.page.g.paint(); S.visit('t' + t + '.fx0', 0); }, keys); await p.waitForTimeout(1200); await strip(keys); await run('insert.add', { t: keys, type: 'COMPRESSOR' }); await ev(t => window.S88Surface.visit('t' + t + '.fx0', 0), keys); await p.waitForTimeout(1200); await dragged(F, await drawn(F, 'on the map'), 'on the map');
+  await ev(t => { const S = window.S88Surface; S.page.g.U.shut = true; S.page.g.paint(); S.visit('t' + t + '.fx0', 0); }, keys); await p.waitForTimeout(1200); await strip(keys); await run('insert.add', { t: keys, type: 'DRIVE' }); await ev(t => window.S88Surface.visit('t' + t + '.fx0', 0), keys); await p.waitForTimeout(1200); await dragged(F, await drawn(F, 'on the map'), 'on the map');
   await ev(t => window.S88Surface.visit('t' + t + '.pad0', 0), drums); await p.waitForTimeout(1200); assert.equal(await p.locator('[data-k$="strip.insert.steps"]').count(), 0, 'its settings are there once'); await drawn(P, 'a drum\'s, on the map');
   // in the Library: the effect is tried on a song of its own, and yours is as it was
   const yours = await state('tracks'), id = await ev(() => { window.S88Surface.go(true); return new Promise(r => { const look = () => { const x = window.S88Surface.map.items.find(i => i.kind === 'tile' && i.e?.shelf === 'effects' && i.e.item); x ? r(x.id) : setTimeout(look, 200); }; look(); }); });
