@@ -388,17 +388,17 @@ push(presets, patch({
 
 # A whole orchestra on one stroke, scored from contrabassoon to piccolo and played back by the key, as the first samplers did it
 # (docs/WILD.md, TUTTI). It is ours: tools/wild/tutti.mjs has our own models play it. Nothing is a recording of anybody.
-def stroke(knobs)
+def stroke(knobs, wide = 100)
   let op = fill({type: "WILD", wave: 21, level: 100, pos: 127, cons: 100}, knobs)
   return {
-    filter: 0, slop: 0, width: 100, ops: [op, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    filter: 0, slop: 0, width: wide, ops: [op, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     mod: [{src: 7, dst: "OP A TABLE Y", amt: 40}, {src: 7, dst: "OP A TABLE Z", amt: 40}],
   }
 end
 push(presets, patch({
-  name: "Orchestra hit, model", cat: "Texture", group: "Hits and sweeps", tags: ["hit"], home: 60,
+  name: "Orchestra hit, model", cat: "Texture", group: "Hits and sweeps", tags: ["hit", "wide"], home: 60,
   about: "A great orchestra strikes a minor chord, on an old record in an old sampler. Low keys are long and dark.",
-  patch: stroke({vel: 55, posY: 70, posZ: 76, dens: 62, damp: 44, snap: 90, breath: 56, env: {a: 0, d: 200, s: 100, r: 160}}),
+  patch: stroke({vel: 55, posY: 64, posZ: 26, dens: 62, damp: 66, snap: 35, breath: 60, env: {a: 0, d: 200, s: 100, r: 240}}, 150),
 }))
 push(presets, patch({
   name: "Hall stab, model", cat: "Texture", group: "Hits and sweeps", tags: ["hit", "wide"], home: 60,

@@ -62,7 +62,7 @@ def _gm_rows()
   ["Choir Aahs","Choir aahs","Voice","Choir","model","Choir aahs, model",-2.2,0],
   ["Voice Oohs","Voice oohs","Voice","Choir","model","Choir oohs, model",-2.4,0],
   ["Synth Choir","Synth choir","Voice","Choir","synth","GM synth choir",-6.1,1],
-  ["Orchestra Hit","Orchestra hit","Texture","Hits and sweeps","model","Orchestra hit, model",10,1],
+  ["Orchestra Hit","Orchestra hit","Texture","Hits and sweeps","model","Orchestra hit, model",11,0],
   ["Trumpet","Trumpet","Brass","Trumpet","model","Trumpet, model",10.7,0],
   ["Trombone","Trombone","Brass","Trombone","model","Trombone, model",18.9,0],
   ["Tuba","Tuba","Brass","Tuba","model","Tuba, model",15.3,0],
