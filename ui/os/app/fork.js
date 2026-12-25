@@ -6,7 +6,7 @@
 const { S88: M, S88App: A, S88Ops: O, S88Edits: E, S88C: C } = window;
 const W = /** @type {any} */ (window), msg = W.S88L10n.t, Ear = W.S88ForkEar, Sung = W.S88Sung;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-const icon = 'synth:STRUCK', TINES = ['tine1', 'tine2', 'tine3', 'tine4'], MAP = 60;
+const icon = 'fork', TINES = ['tine1', 'tine2', 'tine3', 'tine4'], MAP = 60;
 
 // ---------------------------------------------------------------- the fork
 // A tine is a bar held at one end: twice as short is four times as high. One of 50 mm sounds an octave above
@@ -147,7 +147,7 @@ C.defs('fork', [
       const t = find(c, a);
       return put(c.s, t, { ...settings(c.s.tracks[t].patch), [a.key]: a.value });
     } },
-  { id: 'fork.scale', args: { cents: 'list?', period: 'num?', where: 'str?', t: 'int?', part: 'str?', weak: 'bool?', name: 'str?' }, writes: ['tuning', 'tracks.*.tuning'], icon: 'synth:TUNING',
+  { id: 'fork.scale', args: { cents: 'list?', period: 'num?', where: 'str?', t: 'int?', part: 'str?', weak: 'bool?', name: 'str?' }, writes: ['tuning', 'tracks.*.tuning'], icon: 'fork',
     needs: c => forks(c.s).length ? null : ['fork.use', {}],
     label: () => msg('fork-scale'), tip: () => msg('fork-scale-tip'),
     when: (c, a) => !scaleError(c, a), whyNot: scaleError, gen: () => ({ cents: [316, 386, 498, 702, 884] }),

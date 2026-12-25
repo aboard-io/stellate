@@ -69,6 +69,10 @@ In `tests/commands/fork.js` and `tests/fork.test.mjs`:
 The browser test taps, slides to the first clear place, pulls a tine, runs along the keys, hears the two chords in turn, puts the fork on
 a track, measures a track, tunes the song, finds a chord with a library sound and measures a recording, at 390 and 1280 px.
 
+`ui/alike-worker.js` was split for this, and the page's search for similar sounds uses it too: ten sounds of the library measure
+exactly as before. The file it is made into (`ui/presets/alike.json`) was not made again, so `tools/make_alike.mjs` will say that
+the ear changed. `tests/alike.test.mjs` did not finish in 110 s on the test machine, before this change or after it.
+
 ## Weak
 
 - The rubbing says which notes are smooth together. It does not say which are good, and it knows nothing of a tune.
