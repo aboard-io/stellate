@@ -284,9 +284,9 @@ struct Check {
         std::cout << "  levels "<< juce::String(dB(lo), 1) << " to " << juce::String(dB(hi), 1) << " dB; the state back again: " << juce::String(worst * 100, 3) << "% from what it was taken from\n";
         if (worst > loose) wrong("a state put back does not sound as it did: " + worstAt);
         for (int i = 0; i < n; ++i) for (int j = i + 1; j < n; ++j) if (apart(sounds[size_t(i)], sounds[size_t(j)]) < 0.02) wrong(p->getProgramName(i) + " and " + p->getProgramName(j) + " are the same");
-        // every parameter, in the presets until one hears it
+        // the parameters a host shows first, in the presets until one hears it (plugins/settings-check.cpp moves every one there is)
         juce::StringArray deaf;
-        for (int k = 0; k < p->getParameters().size(); ++k) {
+        for (int k = 0; k < std::min(16, p->getParameters().size()); ++k) {
             const auto name = p->getParameters()[k]->getName(40);
             if (name.startsWithIgnoreCase("MIDI CC") || name == "Program" || name == "Bypass") continue;
             double most = 0;
@@ -297,7 +297,7 @@ struct Check {
             }
             if (most < 0.01) deaf.add(name);
         }
-        std::cout << "  " << (deaf.isEmpty() ? juce::String("every parameter is heard") : "not heard: " + deaf.joinIntoString(", ")) << "\n";
+        std::cout << "  " << (deaf.isEmpty() ? juce::String("every one of the first is heard") : "not heard: " + deaf.joinIntoString(", ")) << "\n";
         if (!effect) { auto a = at(states[0]); const double hush = level(render(*a, 4, false, true)); if (hush > 0.0005) std::cout << "  it plays by itself, " << juce::String(dB(hush), 1) << " dB\n"; }
         live(states[0]);
         if (what.name.endsWith("Machine")) accents();

@@ -4,8 +4,9 @@
 // spring reverb tank), 4x5 quincunx pots, 4 compass orbits, and 20 patchable leads.
 // Zero audio-thread heap allocations; state/telemetry serialize via s88::Json.
 // Two sides. The message side (JSON, the page's notes) works on state_ under mu_, and publishes a finished Live. The audio side
-// (process, noteNow, stopNow) takes no lock: it picks up the newest Live, and what it works with is its own. The twelve
-// parameters and the power are single atomics, set from either side.
+// (process, noteNow, stopNow) takes no lock: it picks up the newest Live, and what it works with is its own. The
+// parameters (every number and switch of the State: only its cords are in a Live) and the power are single atomics, set from either side.
+// A level that jumps gets there in a few milliseconds (EASE), so that no knob clicks.
 #pragma once
 #include "Maths.h"
 #include "Json.h"
@@ -81,7 +82,19 @@ public:
         }
     };
 
-    static constexpr int PARAMS = 12; // master, spring, four levels, four rates, 259 fold, 259 FM
+    /** master, spring, four levels, four rates, 259 fold, 259 FM; the other mixer knobs, the twelve mutes, the twenty dials' knobs, the
+        compasses' x and then their y, what always goes to each output, the root (a MIDI note), the scale (its place in SCALES), whether they turn */
+    static constexpr int PARAMS = 85, FIRST = 12, MUTES = 22, DIALS = 34, ACROSS = 54, ALONG = 58, ALWAYS = 62, ROOT = 82, SCALE = 83, RUNNING = 84;
+    static constexpr const char* SCALES[5] = { "PENT", "JUST", "DOR", "LYD", "CHR" };
+    /** the parameter that a place in the state's JSON is, or -1: ["mixer", 1, 0] */
+    static int paramAt(const Json& path) {
+        const std::string k = path[0].str(); const int c = path[1].integer(0), o = path[2].integer(0);
+        if (k == "master") return 0; if (k == "spring") return 1; if (k == "distLevel") return 2 + c; if (k == "rates") return 6 + c;
+        if (k == "mixer") return c == 0 ? (o == 0 ? FIRST : 9 + o) : FIRST + 1 + (c - 1) * 3 + o;
+        if (k == "inputMute") return MUTES + c * 3 + o; if (k == "vsKnobs") return DIALS + c * 5 + o; if (k == "matrixBias") return ALWAYS + c * 5 + o;
+        if (k == "compass") return (path[2].str() == "x" ? ACROSS : ALONG) + c;
+        return k == "rootMidi" ? ROOT : k == "scale" ? SCALE : k == "running" ? RUNNING : -1;
+    }
 
     WestDistributor() {
         takeParams();
@@ -104,7 +117,9 @@ public:
     bool power() const { return activePower_.load(std::memory_order_relaxed); }
 
     void setParam(int index, float val) { // (any thread)
-        if (index >= 0 && index < PARAMS) param_[index].store(std::clamp(val, 0.0f, 1.0f), std::memory_order_relaxed);
+        if (index < 0 || index >= PARAMS) return;
+        const bool xy = index >= ACROSS && index < ALWAYS;
+        param_[index].store(index == ROOT ? std::clamp(val, 24.0f, 72.0f) : index == SCALE ? std::clamp(val, 0.0f, 4.0f) : std::clamp(val, xy ? -1.0f : 0.0f, 1.0f), std::memory_order_relaxed);
     }
 
     float getParam(int index) const { return index >= 0 && index < PARAMS ? param_[index].load(std::memory_order_relaxed) : 0.0f; }
@@ -275,15 +290,17 @@ public:
         const bool pwr = activePower_.load(std::memory_order_relaxed);
         if (fresh_.load(std::memory_order_relaxed) & 4) front_ = fresh_.exchange(front_, std::memory_order_acq_rel) & 3;
         const Live& now = live_[front_];
-        const bool run = now.running;
-        const float master = getParam(0), springAmt = getParam(1);
-        const float dist[4] = { getParam(2), getParam(3), getParam(4), getParam(5) }, rates[4] = { getParam(6), getParam(7), getParam(8), getParam(9) };
-        float mix[4][3];
-        for (int ch = 0; ch < 4; ++ch) for (int k = 0; k < 3; ++k) mix[ch][k] = now.mix[ch][k];
-        mix[0][1] = now.fold ? getParam(10) : 0.0f;
-        mix[0][2] = now.fm ? getParam(11) : 0.0f;
-        const int rootMidi = now.root;
-        const int scaleId = now.scale;
+        const bool run = getParam(RUNNING) >= 0.5f;
+        const float rates[4] = { getParam(6), getParam(7), getParam(8), getParam(9) };
+        Levels to; // (where the levels are going)
+        to.v[Levels::MASTER] = getParam(0); to.v[Levels::SPRING] = getParam(1);
+        for (int ch = 0; ch < 4; ++ch) {
+            to.v[Levels::DIST + ch] = getParam(2 + ch);
+            for (int k = 0; k < 3; ++k) to.v[Levels::MIX + ch * 3 + k] = getParam(MUTES + ch * 3 + k) >= 0.5f ? 0.0f : getParam(ch == 0 ? (k == 0 ? FIRST : 9 + k) : FIRST + 1 + (ch - 1) * 3 + k);
+        }
+        const float* const dist = to.v + Levels::DIST;
+        const int rootMidi = int(std::lround(getParam(ROOT)));
+        const int scaleId = int(std::lround(getParam(SCALE)));
         const int* sc = scaleId == 1 ? scaleJust : scaleId == 2 ? scaleDor : scaleId == 3 ? scaleLyd : scaleId == 4 ? scaleChr : scalePent;
 
         settle();
@@ -291,7 +308,9 @@ public:
         sounding_ = pwr;
         for (uint32_t at = read_.load(std::memory_order_relaxed); at != written_.load(std::memory_order_acquire); read_.store(++at, std::memory_order_release)) strike(waiting_[at % WAITING]);
 
+        if (!eased_) { eased_ = true; for (int i = 0; i < Levels::GAINS; ++i) level_.v[i] = to.v[i]; } // (it begins where it stands)
         if (!pwr) {
+            for (int i = 0; i < Levels::GAINS; ++i) level_.v[i] = to.v[i];
             float decay = 0.992f;
             for (int i = 0; i < numSamples; ++i) {
                 outL[i] = 0.0f;
@@ -303,6 +322,8 @@ public:
             return;
         }
 
+        for (int ch = 0; ch < 4; ++ch) for (int o = 0; o < 5; ++o) to.v[Levels::GAINS + ch * 5 + o] = distGain_[ch][o];
+        const float ease = float(1.0 - std::exp(-invSr_ / EASE));
         float rmsAcc = 0.0f;
         for (int i = 0; i < numSamples; ++i) {
             // Update control orbits & matrix every 32 samples (~1.5 kHz control rate)
@@ -313,8 +334,8 @@ public:
                 float vsMat[4][5];
                 for (int ch = 0; ch < 4; ++ch) {
                     const float rate = rates[ch];
-                    float cx = now.compX[ch];
-                    float cy = now.compY[ch];
+                    float cx = getParam(ACROSS + ch);
+                    float cy = getParam(ALONG + ch);
                     if (run && rate > 0.005f) {
                         angle_[ch] = std::fmod(angle_[ch] + dt * rate * twoPi, twoPi);
                         const float rMod = 0.72f + 0.18f * s88m::sin(driftPhase_ * (0.7f + ch * 0.37f) + float(ch));
@@ -344,12 +365,12 @@ public:
                         const float rad = q == 4 ? 0.92f : 1.48f;
                         const float p = std::clamp(1.0f - std::sqrt(dx * dx + dy * dy) / rad, 0.0f, 1.0f);
                         const float smth = p * p * (3.0f - 2.0f * p);
-                        vsMat[ch][q] = smth * now.vs[ch][q];
+                        vsMat[ch][q] = smth * getParam(DIALS + ch * 5 + q);
                     }
                 }
                 for (int ch = 0; ch < 4; ++ch)
                     for (int o = 0; o < 5; ++o)
-                        distGain_[ch][o] = now.bias[ch][o];
+                        distGain_[ch][o] = getParam(ALWAYS + ch * 5 + o);
                 for (int li = 0; li < 20; ++li) {
                     const Lead ld = now.leads[li];
                     const float v = std::clamp(vsMat[ld.fromCh][ld.fromOut], 0.0f, 1.0f);
@@ -360,8 +381,12 @@ public:
                 for (int ch = 0; ch < 4; ++ch) {
                     hz_[ch] = 440.0f * s88m::pow(2.0f, (pitch_[ch] - 69.0f) / 12.0f);
                 }
+                for (int ch = 0; ch < 4; ++ch) for (int o = 0; o < 5; ++o) to.v[Levels::GAINS + ch * 5 + o] = distGain_[ch][o];
+                if (!sent_) { sent_ = true; for (int k = Levels::GAINS; k < Levels::COUNT; ++k) level_.v[k] = to.v[k]; }
             }
             --ctrlCounter_;
+            for (int k = 0; k < Levels::COUNT; ++k) level_.v[k] += ease * (to.v[k] - level_.v[k]);
+            const float (*const mix)[3] = reinterpret_cast<const float (*)[3]>(level_.v + Levels::MIX);
 
             // Synthesize 4 West Coast voices
             float chOut[4];
@@ -377,7 +402,7 @@ public:
             const float raw0 = s0 * mix[0][0] * 0.35f +
                                f0w * mix[0][1] * 0.35f +
                                m0 * mix[0][2] * 0.22f;
-            chOut[0] = applyLpg(0, raw0, lpg_[0]) * dist[0];
+            chOut[0] = applyLpg(0, raw0, lpg_[0]) * level_.v[Levels::DIST];
 
             // Ch 1: 258 Dual Oscillator + Ring Mod
             const float f1 = hz_[1];
@@ -388,7 +413,7 @@ public:
             const float raw1 = a1 * mix[1][0] * 0.28f +
                                b1 * mix[1][1] * 0.22f +
                                (a1 * b1) * mix[1][2] * 0.34f;
-            chOut[1] = applyLpg(1, raw1, lpg_[1]) * dist[1];
+            chOut[1] = applyLpg(1, raw1, lpg_[1]) * level_.v[Levels::DIST + 1];
 
             // Ch 2: 292 Mallet / Resonant Bandpass
             const float f2 = hz_[2];
@@ -403,7 +428,7 @@ public:
             const float raw2 = t2 * mix[2][0] * 0.36f +
                                p2 * mix[2][1] * 0.26f +
                                c2Bp2_ * mix[2][2] * 0.48f;
-            chOut[2] = applyLpg(2, raw2, lpg_[2]) * dist[2];
+            chOut[2] = applyLpg(2, raw2, lpg_[2]) * level_.v[Levels::DIST + 2];
 
             // Ch 3: 266 Uncertainty (Noise + Fluctuating Sub + Quantized Chime)
             const float nz = (float(int32_t(rngNext())) / 2147483648.0f);
@@ -417,7 +442,7 @@ public:
             const float raw3 = c3Nlp_ * mix[3][0] * 0.36f +
                                fl3 * mix[3][1] * 0.32f +
                                st3 * mix[3][2] * 0.22f;
-            chOut[3] = applyLpg(3, raw3, lpg_[3]) * dist[3];
+            chOut[3] = applyLpg(3, raw3, lpg_[3]) * level_.v[Levels::DIST + 3];
 
             // Route 4 channels through 4x5 Distributor matrix into A..E spatial buses
             float busL = 0.0f, busR = 0.0f, wetIn = 0.0f;
@@ -425,7 +450,7 @@ public:
             float outLv[5] = {};
             for (int o = 0; o < 5; ++o) {
                 float sum = 0.0f;
-                for (int ch = 0; ch < 4; ++ch) sum += chOut[ch] * distGain_[ch][o];
+                for (int ch = 0; ch < 4; ++ch) sum += chOut[ch] * level_.v[Levels::GAINS + ch * 5 + o];
                 outLv[o] = std::fabs(sum);
                 const float gL = s88m::cos((outPan[o] + 1.0f) * 0.78539816f);
                 const float gR = s88m::sin((outPan[o] + 1.0f) * 0.78539816f);
@@ -446,9 +471,9 @@ public:
             busR += rearLpR_;
 
             // Metallic Spring Reverb tank (4 parallel combs -> 2 series allpasses)
-            const float rev = processSpring(wetIn * 0.24f) * springAmt * 0.75f;
-            const float l = s88m::tanh((busL + rev) * 0.75f) * master * 0.8f;
-            const float r = s88m::tanh((busR - rev * 0.92f) * 0.75f) * master * 0.8f;
+            const float rev = processSpring(wetIn * 0.24f) * level_.v[Levels::SPRING] * 0.75f;
+            const float l = s88m::tanh((busL + rev) * 0.75f) * level_.v[Levels::MASTER] * 0.8f;
+            const float r = s88m::tanh((busR - rev * 0.92f) * 0.75f) * level_.v[Levels::MASTER] * 0.8f;
             outL[i] = l;
             outR[i] = r;
             rmsAcc += 0.5f * (l * l + r * r);
@@ -504,34 +529,30 @@ private:
     }
 
     // ---- the message side
-    struct Live { // (a State made ready to play: the parameters are not in it)
-        bool running = true, fold = true, fm = true;
-        int root = 48, scale = 0;
-        float mix[4][3] = {}, compX[4] = {}, compY[4] = {}, vs[4][5] = {}, bias[4][5] = {};
-        Lead leads[20];
-    };
-    static float* paramOf(State& s, int i) {
-        return i == 0 ? &s.master : i == 1 ? &s.spring : i < 6 ? &s.distLevel[i - 2] : i < 10 ? &s.rates[i - 6] : &s.mixer[0][i - 9];
+    struct Live { Lead leads[20]; }; // (the cords: all else is a parameter)
+    static float valueOf(const State& s, int i) {
+        const int k = i >= FIRST ? i - FIRST + (i > FIRST ? 2 : 0) : i - 9; // (a mixer knob, counted along its rows)
+        if (i == 0) return s.master; if (i == 1) return s.spring; if (i < 6) return s.distLevel[i - 2]; if (i < 10) return s.rates[i - 6];
+        if (i < MUTES) return s.mixer[k / 3][k % 3]; if (i < DIALS) return s.inputMute[(i - MUTES) / 3][(i - MUTES) % 3] ? 1.0f : 0.0f;
+        if (i < ACROSS) return s.vsKnobs[(i - DIALS) / 5][(i - DIALS) % 5]; if (i < ALONG) return s.compassX[i - ACROSS]; if (i < ALWAYS) return s.compassY[i - ALONG];
+        if (i < ROOT) return s.matrixBias[(i - ALWAYS) / 5][(i - ALWAYS) % 5]; if (i == ROOT) return float(s.rootMidi); if (i == RUNNING) return s.running ? 1.0f : 0.0f;
+        for (int n = 0; n < 5; ++n) if (s.scale == SCALES[n]) return float(n);
+        return 0.0f;
     }
-    void giveParams() { for (int i = 0; i < PARAMS; ++i) *paramOf(state_, i) = getParam(i); }
-    void takeParams() { for (int i = 0; i < PARAMS; ++i) setParam(i, *paramOf(state_, i)); }
+    static void valueTo(State& s, int i, float v) {
+        const int k = i >= FIRST ? i - FIRST + (i > FIRST ? 2 : 0) : i - 9;
+        if (i == 0) s.master = v; else if (i == 1) s.spring = v; else if (i < 6) s.distLevel[i - 2] = v; else if (i < 10) s.rates[i - 6] = v;
+        else if (i < MUTES) s.mixer[k / 3][k % 3] = v; else if (i < DIALS) s.inputMute[(i - MUTES) / 3][(i - MUTES) % 3] = v >= 0.5f;
+        else if (i < ACROSS) s.vsKnobs[(i - DIALS) / 5][(i - DIALS) % 5] = v; else if (i < ALONG) s.compassX[i - ACROSS] = v; else if (i < ALWAYS) s.compassY[i - ALONG] = v;
+        else if (i < ROOT) s.matrixBias[(i - ALWAYS) / 5][(i - ALWAYS) % 5] = v; else if (i == ROOT) s.rootMidi = int(std::lround(v)); else if (i == RUNNING) s.running = v >= 0.5f;
+        else s.scale = SCALES[std::clamp(int(std::lround(v)), 0, 4)];
+    }
+    void giveParams() { for (int i = 0; i < PARAMS; ++i) valueTo(state_, i, getParam(i)); }
+    void takeParams() { for (int i = 0; i < PARAMS; ++i) setParam(i, valueOf(state_, i)); }
 
-    /** state_ to the audio side (with mu_ held): written where nobody reads, then exchanged for the one in the middle */
+    /** state_'s cords to the audio side (with mu_ held): written where nobody reads, then exchanged for the one in the middle */
     void publish() {
-        const State& s = state_;
-        Live& a = live_[back_];
-        a.running = s.running;
-        a.fold = !s.inputMute[0][1];
-        a.fm = !s.inputMute[0][2];
-        a.root = s.rootMidi;
-        a.scale = s.scale == "JUST" ? 1 : s.scale == "DOR" ? 2 : s.scale == "LYD" ? 3 : s.scale == "CHR" ? 4 : 0;
-        for (int ch = 0; ch < 4; ++ch) {
-            for (int k = 0; k < 3; ++k) a.mix[ch][k] = s.inputMute[ch][k] ? 0.0f : s.mixer[ch][k];
-            a.compX[ch] = s.compassX[ch];
-            a.compY[ch] = s.compassY[ch];
-            for (int o = 0; o < 5; ++o) { a.vs[ch][o] = s.vsKnobs[ch][o]; a.bias[ch][o] = s.matrixBias[ch][o]; }
-        }
-        for (int i = 0; i < 20; ++i) a.leads[i] = s.leads[i];
+        for (int i = 0; i < 20; ++i) live_[back_].leads[i] = state_.leads[i];
         back_ = fresh_.exchange(back_ | 4, std::memory_order_acq_rel) & 3;
     }
 
@@ -576,6 +597,7 @@ private:
     /** and the dials, the oscillators and the noise where they first were: the same again each time */
     void begin() noexcept {
         hush();
+        eased_ = sent_ = false;
         static_cast<WestMotion&>(*this) = WestMotion {};
     }
 
@@ -594,7 +616,9 @@ private:
     static constexpr uint32_t WAITING = 64;
     std::array<Strike, WAITING> waiting_ {};
     std::atomic<uint32_t> written_ { 0 }, read_ { 0 };
-    bool sounding_ = false;
+    bool sounding_ = false, eased_ = false, sent_ = false; // (whether the levels, and then the gains, have been put where they start)
+    static constexpr double EASE = 0.004; // (seconds a level takes to go two thirds of the way)
+    struct Levels { enum { MASTER, SPRING, DIST, MIX = DIST + 4, GAINS = MIX + 12, COUNT = GAINS + 20 }; float v[COUNT] = {}; } level_;
 
     std::array<float, 4> lpgLpState_ = {};
     float c2Bp1_ = 0.0f, c2Bp2_ = 0.0f, c3Nlp_ = 0.0f;

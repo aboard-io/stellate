@@ -18,9 +18,10 @@ const FFT = 16384, ear = n => { const data = new Float32Array(n), re = new Float
   } }; };
 P.start = async () => { if (P.run) return true; const left = ear(4096), right = ear(4096), whole = ear(FFT); P.run = { status: null, pending: 0, preset: page.doc.preset, note: D.root(page.doc), bpm: 120, left, right, whole, ac: { sampleRate: 48000, currentTime: 0 }, gain: { gain: { value: 1 } }, db: new Float32Array(whole.frequencyBinCount), bins: new Uint8Array(whole.frequencyBinCount), l: new Float32Array(4096), r: new Float32Array(4096), mono: new Float32Array(4096) }; page.ask('hold', 1); if (P.changed) P.changed(); return true; };
 P.stop = () => { P.run = null; page.ask('hold', 0); if (P.changed) P.changed(); }; P.push = () => {};
-const send = s => { const edits = D.told(s), text = JSON.stringify(edits); page.edit(text === sent ? null : edits, s); sent = text; };
+const V = root.S88PluginMoves, send = s => { const edits = D.told(s), text = JSON.stringify(edits); if (text === sent) { page.edit(null, s); return; } sent = text; const [path, own] = edits[0]; page.edit(edits, s, page.turned(V.put(page.song, path, own), 0.5)); };
 /** the document with parameter I where it stands. What the document says closer than whole numbers can stays */
-const stand = i => { const m = page.about.params[i].sets[0], v = m.t[0] + (m.t[m.t.length - 1] - m.t[0]) * page.p[i], last = m.sub[m.sub.length - 1]; let o = page.doc; for (const k of m.sub.slice(0, -1)) o = o[k]; if (Math.abs(o[last] - v) > 0.5) o[last] = Math.round(v); };
+const stand = i => { const q = page.about.params[i], m = q.sets[0], o = V.at(page.doc, m.sub.slice(0, -1)), k = m.sub[m.sub.length - 1]; if (o == null || o[k] === undefined) return; const v = V.value(q, m, page.p[i], page.doc); if (m.words) o[k] = v; else if (typeof o[k] === 'boolean') o[k] = !!v; else if (Math.abs(o[k] - v) > 0.5) o[k] = Math.round(v);
+  if (k === 'tuning') page.about.params.forEach((p, j) => { if (p.sets[0].by) stand(j); }); }; // (which pitch a place on their knobs is depends on the tuning)
 let last = 0, wide = 0;
 // ---- in the head: the drone held or let go, and its two faces
 const K = root.S88Plain, bar = K.h('div', { class: 'set' }); let view = 'machine';

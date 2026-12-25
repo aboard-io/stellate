@@ -20,11 +20,11 @@ await new Promise(ok => server.listen(0, '127.0.0.1', ok)); server.unref(); cons
 
 /** the plug-in's side, in the page: it has the bank, answers as the shell does, and keeps what it was told */
 const under = bank => {
-  const told = window.told = [], heard = [], S = window.shell = {program: 0, changes: 1, p: bank[0].p.slice(), song: bank[0].song, doc: bank[0].doc || null, west: false};
+  const told = window.told = [], heard = [], S = window.shell = {program: 0, changes: 1, p: bank[0].p.slice(), song: bank[0].song, doc: bank[0].doc || null, map: bank[0].map || null, west: false};
   const answer = (cmd, a, b, c, d) => {
     if (cmd === 'look') return {p: S.p, program: S.program, changes: S.changes, loud: 0, hold: false};
-    if (cmd === 'open') return {song: JSON.stringify(S.song), doc: S.doc ? JSON.stringify(S.doc) : '', p: S.p, program: S.program, changes: S.changes};
-    if (cmd === 'preset') { Object.assign(S, {program: a, changes: S.changes + 1, p: bank[a].p.slice(), song: bank[a].song, doc: bank[a].doc || null}); return true; }
+    if (cmd === 'open') return {song: JSON.stringify(S.song), doc: S.doc ? JSON.stringify(S.doc) : '', map: S.map ? JSON.stringify(S.map) : '', p: S.p, program: S.program, changes: S.changes};
+    if (cmd === 'preset') { Object.assign(S, {program: a, changes: S.changes + 1, p: bank[a].p.slice(), song: bank[a].song, doc: bank[a].doc || null, map: bank[a].map || null}); return true; }
     if (cmd === 'turn') { if (c === S.changes) S.p[a] = b; return true; }
     if (cmd === 'change') { if (a !== S.changes) return false; if (d) S.doc = JSON.parse(d); return true; }
     if (cmd === 'wdGetState') return JSON.stringify(S.song); if (cmd === 'wdSetState') { if (b !== S.changes) return false; S.song = JSON.parse(a); return true; }
@@ -60,6 +60,11 @@ for (const plug of list) {
       const i = 3, to = await p.evaluate(i => { const S = window.shell, v = S.p[i] > 0.5 ? 0.25 : 0.75; S.p[i] = v; ++S.changes; return v * 100; }, i); await p.waitForFunction(() => window.S88Page.changes === window.shell.changes); await p.waitForTimeout(100);
       await clear(); await pages.drag(p, CONTROL.drone); await p.waitForTimeout(100); const sent = (await told('change')).filter(m => m[4]); assert(sent.length, 'an edit tells it nothing'); const sub = JSON.parse(readFileSync(join(dir, plug.id, 'plugin.json'), 'utf8')).params[i].sets[0].sub; assert.equal(sub.reduce((o, k) => o[k], JSON.parse(sent[sent.length - 1][4])), to, 'what the host moved while it was closed is put back');
     }
+    // the host moves every parameter there is while the window is open: the page's own song has each where it stands, and the page tells the host nothing back
+    await clear(); await p.evaluate(() => { const S = window.shell, V = window.S88PluginMoves; S.p = window.S88Plugin.params.map((q, i) => V.snap(q, (i * 0.37 + 0.13) % 1)); }); await p.waitForFunction(() => window.S88Page.p.every((x, i) => Math.abs(x - window.shell.p[i]) < 1e-6)); await p.waitForTimeout(150);
+    assert.deepEqual(await told('turn', 'change', 'wdSetState'), [], 'what the host moves is sent back to it');
+    const off = await p.evaluate(kind => { const V = window.S88PluginMoves, P = window.S88Page, O = window.S88Ops; const put = kind === 'drone' ? V.put(P.song, ...window.S88DroneVoices.told(P.doc)[0]) : kind === 'west' ? window.S88WestDistributor.runtime.state : ['rack', 'drums'].includes(kind) ? V.played(window.S88Hosts, O, window.S88.song) : P.song;
+      return P.turned(put, 0.5).map(x => [].concat(x)).map(([i, x]) => `${window.S88Plugin.params[i].name}: ${x} for ${window.shell.p[i]}`); }, plug.kind); if (plug.kind !== 'effect') assert.deepEqual(off, [], 'the page has not followed the host');
     // a key, or a pad
     if (KEY[plug.kind]) {
       const e = p.locator(KEY[plug.kind]), n = await e.count(); let b = null; for (let i = 0; i < n && !b; ++i) b = await e.nth(i).boundingBox();

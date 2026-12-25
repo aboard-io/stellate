@@ -87,9 +87,15 @@ int main() {
 
     // 8. The page and the audio at once (built with -fsanitize=thread, this says whether they share anything unguarded)
     { s88::WestDistributor w; w.prepare(48000.0); std::atomic<bool> on { true };
-      std::thread page([&] { for (int i = 0; i < 400; ++i) { w.loadStateJson(i % 2 ? leftJson : rightJson); (void) w.stateJson(); w.setParam(i % 12, 0.5f); w.noteOn(40 + i % 30, 0.9f); (void) w.telemetryJson(); } on = false; });
+      std::thread page([&] { for (int i = 0; i < 400; ++i) { w.loadStateJson(i % 2 ? leftJson : rightJson); (void) w.stateJson(); w.setParam(i % s88::WestDistributor::PARAMS, 0.5f); w.noteOn(40 + i % 30, 0.9f); (void) w.telemetryJson(); } on = false; });
       while (on) { w.noteNow(50, 0.9f); w.process(l.data(), r.data(), 64); for (int i = 0; i < 64; ++i) assert(std::isfinite(l[i])); }
       page.join(); }
+
+    // 9. Every parameter is a place of the state's own, both ways
+    { using W = s88::WestDistributor; for (int i = 0; i < W::PARAMS; ++i) { W a, b; a.setParam(i, a.getParam(i) > 0.5f ? 0.f : 60.f); const std::string text = a.stateJson(); assert(text != b.stateJson()); b.loadStateJson(text); assert(b.getParam(i) == a.getParam(i)); }
+      W w; w.setParam(W::paramAt(s88::Json::parse(R"(["mixer",2,1])")), 0.125f); assert(s88::Json::parse(w.stateJson())["mixer"][2][1].num() == 0.125);
+      w.setParam(W::paramAt(s88::Json::parse(R"(["compass",3,"y"])")), -0.5f); assert(s88::Json::parse(w.stateJson())["compass"][3]["y"].num() == -0.5);
+      w.setParam(W::paramAt(s88::Json::parse(R"(["scale"])")), 3); assert(s88::Json::parse(w.stateJson())["scale"].str() == "LYD"); }
 
     std::printf("PASS s88_west_distributor (rmsOn=%.4f, eR/eL=%.2f)\n", rmsOn, eR / std::max(1e-9f, eL));
     return 0;

@@ -66,3 +66,12 @@ foreach(T WestDistributor Bucket DroneLab StellateBrass)
   add_dependencies(shell_checks ShellCheck${T})
 endforeach()
 add_dependencies(plugins shell_checks)
+
+# The check of every plug-in's settings (plugins/settings-check.cpp): one program, given each plug-in's baked data in turn
+juce_add_console_app(SettingsCheck)
+target_sources(SettingsCheck PRIVATE "${CMAKE_SOURCE_DIR}/plugins/settings-check.cpp")
+target_include_directories(SettingsCheck PRIVATE "${CMAKE_SOURCE_DIR}/src/stellate88")
+target_compile_definitions(SettingsCheck PRIVATE S88_BAKED=1 JUCE_WEB_BROWSER=1 JUCE_USE_CURL=0 JUCE_USE_FLAC=0 JUCE_USE_OGGVORBIS=0 JUCE_MODAL_LOOPS_PERMITTED=1)
+target_link_libraries(SettingsCheck PRIVATE s88_engine juce::juce_audio_utils juce::juce_gui_extra juce::juce_recommended_config_flags)
+add_dependencies(plugins SettingsCheck)
+add_test(NAME plugin_settings COMMAND SettingsCheck "${S88_PLUGIN_BAKED}")

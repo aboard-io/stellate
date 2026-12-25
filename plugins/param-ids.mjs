@@ -8,7 +8,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)); export const FILE = p
 export const table = () => (fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {});
 
 /** what a parameter is, in a line: the song's place (or the panel's own name for it), its range as it is read, and as it is in the song */
-export function meaning(p) { const s = p.sets[0], ends = [s.t[0], s.t[s.t.length - 1]].map(v => +(+v).toFixed(4)); return `${p.key || [...s.path, ...(s.sub || [])].join('.')}, ${p.min} to ${p.max}${p.curve ? ' ' + p.curve : ''}${p.names ? ', ' + p.names.length + ' choices' : ''}, ${ends.join(' to ')} in the song`; }
+export function meaning(p) { const s = p.sets[0], ends = [s.t[0], s.t[s.t.length - 1]].map(v => +(+v).toFixed(4)); const there = p.sets[0].path[0] === 'micro' ? 'worked out' : `${ends.join(' to ')} in the song`; return `${p.key || [...s.path, ...(s.sub || [])].map(k => (k && typeof k === 'object' ? 'id' + k.id : k)).join('.')}, ${p.min} to ${p.max}${p.curve ? ' ' + p.curve : ''}${p.names ? ', ' + p.names.length + ' choices' : ''}, ${there}`; }
 /** the id of parameter P in plug-in WHICH, or null */
 export const idOf = (all, which, p) => { const is = meaning(p), e = Object.entries(all[which] || {}).find(([, x]) => x.is === is); return e ? { id: e[0], since: e[1].since } : null; };
 

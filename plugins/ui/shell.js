@@ -3,8 +3,9 @@
 //   page.about         plugin.json: name, params, presets
 //   page.p             where each parameter stands, 0 to 1
 //   page.turn(i, x)    turns one; the host hears of it
-//   page.song, .doc    the song as it was opened; page.edit([[path, value], ...], doc) changes it, and the page's own copy with
-//                      it: the shell takes both or neither, and neither when the preset has changed since (page.changes); page.replace(song, doc) puts another there
+//   page.song, .doc    the song as it was opened; page.edit([[path, value], ...], doc, turned) changes it, and the page's own copy with
+//                      it: the shell takes both or neither, and neither when the preset has changed since (page.changes); page.replace(song, doc, turned) puts another there.
+//                      TURNED: page.turned(song), the parameters a hand moved by it: the host hears of those, and every other stays where the host has it
 //   page.ask(command, ...)  -> a promise of its answer          page.note(key, velocity)   0 lets go
 // A face may have: opened() (another song), moved(i) (a parameter moved by the host), tick(now).
 (function (root) {
@@ -14,7 +15,7 @@ const msg = root.S88L10n.t;
 // comes, so that it is never seen empty. (Fifty times at most.)
 const asked = root.requestAnimationFrame.bind(root); let shown = false, early = 50;
 root.requestAnimationFrame = f => { if (shown || early <= 0) return asked(f); --early; let done = false; const once = t => { if (!done) { done = true; f(t); } }; setTimeout(() => once(root.performance.now()), 60); return asked(t => { shown = true; once(t); }); };
-const about = root.S88Plugin, P = root.S88Plain, { h } = P, doc = root.document, at = id => doc.getElementById(id), native = root.__JUCE__ && root.__JUCE__.backend;
+const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } = P, doc = root.document, at = id => doc.getElementById(id), native = root.__JUCE__ && root.__JUCE__.backend;
 for (const f of Object.keys(root.S88PluginFiles || {})) { const was = root.fetch; root.fetch = (u, ...o) => (String(u).endsWith(f) ? Promise.resolve(new Response(root.S88PluginFiles[f])) : was.call(root, u, ...o)); }
 doc.documentElement.style.setProperty('--own', about.accent); Object.assign(P.ICONS, { play: 'M7 4l13 8-13 8z', stop: 'M6 6h12v12H6z' }); root.S88Errors = []; root.addEventListener('error', ev => root.S88Errors.push(String(ev.message))); root.addEventListener('unhandledrejection', ev => root.S88Errors.push(String(ev.reason && ev.reason.message || ev.reason)));
 /** what runs over the edge of the window, for the check (plugins/check.mm) */
@@ -23,19 +24,24 @@ root.S88Cut = () => { const out = []; for (const e of doc.querySelectorAll('#hea
 let next = 0; const waiting = new Map(); if (native) native.addEventListener('__juce__complete', ({ promiseId, result }) => { const f = waiting.get(promiseId); waiting.delete(promiseId); if (f) f(result); });
 /** with no shell under it (a browser, for a look at the page) the first preset answers, and nothing sounds */
 const alone = (() => { let bank = null, n = 0, p = null; const load = async i => { bank = bank || (await (await fetch('bank.txt')).text()).trim().split('\n').map(l => JSON.parse(l)); n = i; p = bank[i].p.slice(); };
-  return async (cmd, a, b) => { if (!p) await load(0); if (cmd === 'preset') { await load(a); alone.changes++; } if (cmd === 'turn') p[a] = b; if (cmd === 'open') return { song: JSON.stringify(bank[n].song), doc: bank[n].doc ? JSON.stringify(bank[n].doc) : '', p, program: n, changes: alone.changes }; if (cmd === 'wdGetState') return JSON.stringify(bank[n].song); if (cmd === 'look') return { p, program: n, changes: alone.changes, loud: 0, hold: false }; return ''; }; })(); alone.changes = 1;
+  return async (cmd, a, b) => { if (!p) await load(0); if (cmd === 'preset') { await load(a); alone.changes++; } if (cmd === 'turn') p[a] = b; if (cmd === 'open') return { song: JSON.stringify(bank[n].song), doc: bank[n].doc ? JSON.stringify(bank[n].doc) : '', map: bank[n].map ? JSON.stringify(bank[n].map) : '', p, program: n, changes: alone.changes }; if (cmd === 'wdGetState') return JSON.stringify(bank[n].song); if (cmd === 'look') return { p, program: n, changes: alone.changes, loud: 0, hold: false }; return ''; }; })(); alone.changes = 1;
 const ask = (cmd, ...args) => (native ? new Promise(ok => { const id = ++next; waiting.set(id, ok); native.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id }); }) : alone(cmd, ...args));
 
 const held = new Map(), page = { about, p: about.params.map(() => 0), song: null, doc: null, program: 0, changes: -1, hold: false, ask, native: !!native,
   turn(i, x) { page.p[i] = x; hands.set(i, performance.now()); ask('turn', i, x, page.changes); if (face.moved) face.moved(i, true); },
-  edit(list, d) { if (d) page.doc = d; const some = !!(list && list.length); if (some || d) ask('change', page.changes, some ? JSON.stringify(list) : '', '', d ? JSON.stringify(d) : ''); },
+  edit(list, d, turned = [], map = null) { if (d) page.doc = d; if (map) page.map = map; const some = !!(list && list.length); if (some || d || turned.length) ask('change', page.changes, some ? JSON.stringify(list) : '', '', d ? JSON.stringify(d) : '', JSON.stringify(turned), map ? JSON.stringify(map) : ''); },
   /** parameter I was turned to X on the page, and the shell hears of it another way */
   mine(i, x) { page.p[i] = x; hands.set(i, performance.now()); },
-  replace(song, d) { page.doc = d; ask('change', page.changes, '', JSON.stringify(song), JSON.stringify(d)); },
+  replace(song, d, turned = [], map = null) { page.doc = d; if (map) page.map = map; ask('change', page.changes, '', JSON.stringify(song), JSON.stringify(d), JSON.stringify(turned), map ? JSON.stringify(map) : ''); },
   note(k, v) { if (v) held.set(k, 1); else held.delete(k); ask('note', k, v); }, off() { for (const k of [...held.keys()]) page.note(k, 0); },
   /** how a parameter reads at X */
-  text(i, x) { const q = about.params[i], v = page.real(i, x), n = q.names && q.names[Math.round(v - q.min)]; if (n != null) return n; if (q.unit === 'ms') return v >= 1000 ? (v / 1000).toFixed(2) + ' s' : Math.round(v) + ' ms'; if (q.unit === 'Hz') return v >= 1000 ? (v / 1000).toFixed(1) + ' kHz' : v.toFixed(v < 10 ? 1 : 0) + ' Hz'; return (Math.abs(v) >= 100 || q.unit === '%' ? Math.round(v) : v.toFixed(1)) + (q.unit === '%' ? '%' : q.unit ? ' ' + q.unit : ''); },
-  real(i, x) { const { min: a, max: b, curve: c } = about.params[i]; return c === 'log' ? a * Math.pow(b / a, x) : c === 'square' ? a + (b - a) * x * x : a + (b - a) * x; },
+  text(i, x) { return V.text(about.params[i], x); },
+  real(i, x) { return V.real(about.params[i], x); },
+  /** the parameters that SONG has elsewhere than they stand, as [[which, where it has it], ...], and they are there from now on. NEAR: how
+   *  far off a place in the song a face may write it (one that keeps whole numbers: a half) */
+  turned(song, near = 0) { const read = new Map(), out = []; about.params.forEach((q, i) => { const s = page.sets(i)[0], x = V.stands(q, song, s, read); if (x < 0) return; if (s.by) { const from = read.get(V.at(song, s.path)); if (V.value(q, s, page.p[i], from) === V.at(from, s.sub)) return; } const span = Math.abs(s.t[s.t.length - 1] - s.t[0]); if (Math.abs(x - V.snap(q, page.p[i])) > Math.max(4e-4, near / span + 1e-9)) { out.push([i, x]); page.mine(i, x); } }); for (const [i, x] of out) for (const e of controls) if (e.param === i && e.sees) e.sees(x * 1000); return out; },
+  /** the places parameter I moves in this song */
+  sets(i) { const q = about.params[i]; return (page.map && page.map[q.key]) || q.sets; },
   /** a control for parameter I, as the app draws one */
   control(i, o = {}) { const q = about.params[i], n = q.names && q.names.length, e = root.S88Controls.control({ id: 'p' + i, k: o.k || '', label: o.label || q.name, about: o.about || q.name, value: page.p[i] * 1000, min: 0, max: 1000, step: n > 1 ? 1000 / (n - 1) : 5, def: page.first ? page.first[i] * 1000 : null, format: v => page.text(i, v / 1000), set: v => page.turn(i, v / 1000), ...o.with }); e.param = i; controls.add(e); return e; },
   /** one of a few, as a row of words */
@@ -194,14 +200,14 @@ root.addEventListener('resize', fit); fit();
 // ---- what the shell has: opened whole when another song is there, looked at 30 times a second otherwise
 let busy = false;
 async function open() {
-  const o = await ask('open'); if (!o) return; page.song = o.song ? JSON.parse(o.song) : null; page.doc = o.doc ? JSON.parse(o.doc) : null; page.p = o.p.slice(); page.first = page.first && page.program === o.program ? page.first : o.p.slice(); page.program = o.program; page.changes = o.changes;
+  const o = await ask('open'); if (!o) return; page.song = o.song ? JSON.parse(o.song) : null; page.doc = o.doc ? JSON.parse(o.doc) : null; page.map = o.map ? JSON.parse(o.map) : null; page.p = o.p.slice(); page.told = o.p; page.first = page.first && page.program === o.program ? page.first : o.p.slice(); page.program = o.program; page.changes = o.changes;
   which.replaceChildren(h('span', null, about.presets[page.program])); for (const e of controls) if (!e.isConnected) controls.delete(e); if (face.opened) face.opened(); sees();
 }
 const sees = () => { for (const e of controls) if (e.sees) e.sees(page.p[e.param] * 1000); };
 async function look() {
   if (busy) return; busy = true;
   try { const o = await ask('look'); if (!o) return; if (o.changes !== page.changes) { await open(); return; } page.hold = o.hold; loud.style.transform = `scaleX(${o.loud > 0.001 ? Math.max(0, Math.min(1, 1 + Math.log10(o.loud) * 20 / 48)).toFixed(3) : 0})`; const now = performance.now();
-    o.p.forEach((x, i) => { if (Math.abs(x - page.p[i]) < 1e-5 || now - (hands.get(i) || -1e4) < 350) return; page.p[i] = x; for (const e of controls) if (e.param === i && e.sees) e.sees(x * 1000); if (face.moved) face.moved(i, false); }); page.loud = o.loud; } finally { busy = false; }
+    if (o.p) page.told = o.p; page.told.forEach((x, i) => { if (Math.abs(x - page.p[i]) < 1e-5 || now - (hands.get(i) || -1e4) < 350) return; page.p[i] = x; for (const e of controls) if (e.param === i && e.sees) e.sees(x * 1000); if (face.moved) face.moved(i, false); }); page.loud = o.loud; } finally { busy = false; }
 }
 const frame = now => { if (face.tick && (!doc.hidden || !shown)) face.tick(now); requestAnimationFrame(frame); };
 doc.addEventListener('contextmenu', ev => ev.preventDefault());

@@ -7,11 +7,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), UI = path.join(path.d
 const [out, ...only] = process.argv.slice(2); if (!out) { console.error('node plugins/page.mjs OUT [ID ...]'); process.exit(2); }
 const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf8')), read = f => fs.readFileSync(f.startsWith('@') ? path.join(HERE, 'ui', f.slice(1)) : path.join(UI, f), 'utf8');
 
-// The words a page says: Fluent, and of the English messages those that its scripts name, with what those are made of. English alone, so a page
+// The words a page says: Fluent, and of the English messages those that its scripts name (or the start of, as 'weather-' + id), with what those are made of. English alone, so a page
 // never turns to a language it has no words in.
 const LANG = ['lib/l10n/fluent.js', 'lib/l10n/index.js', 'music-labels.js'], words = new Map(), folder = path.join(UI, 'locales/en');
 for (const f of fs.readdirSync(folder).filter(f => f.endsWith('.ftl')).sort()) for (const m of read('locales/en/' + f).replace(/^#.*\n/gm, '').split(/^(?=-?[a-zA-Z][\w-]* *=)/m)) { const id = /^(-?[a-zA-Z][\w-]*) *=/.exec(m); if (id) words.set(id[1], m.trimEnd()); }
-const said = text => { const out = new Set(), take = id => { if (out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); return [...out].map(id => words.get(id)).join('\n'); };
+const said = text => { const out = new Set(), take = id => { if (out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); for (const m of text.matchAll(/\bt\((['"`])([a-z][\w-]*-)\1 *\+/g)) for (const id of words.keys()) if (id.startsWith(m[2])) take(id); return [...out].map(id => words.get(id)).join('\n'); };
 const { files: _, ...english } = JSON.parse(read('locales/en/manifest.json'));
 
 const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/plain.js', 'kit/controls.js', '@shell.js'] };
@@ -30,7 +30,7 @@ const PAGES = {
 };
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
-  const css = [...p.css, ...PLAIN.css], js = [...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
+  const css = [...p.css, ...PLAIN.css], js = ['@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
   for (const f of css) files.set(flat(f), read(f));
   const scripts = js.map(f => '// ' + f + '\n' + read(f)).join('\n;\n'), talk = LANG.map(read);
