@@ -74,8 +74,7 @@ const reading = (v, d) => {
   if (d.unit === 'ms' && a >= 1000) return n(v / 1000) + ' s';
   return n(v) + (d.unit === '%' || d.unit === 'x' ? d.unit : d.unit ? ' ' + d.unit : '');
 };
-/** a module's lamps, by the name of what each is of */
-const lampsOf = m => { const lit = new Map(); for (const l of state.lamps || []) if (l.module === m.name) lit.set(l.of, (lit.get(l.of) || []).concat(l)); return name => LP().html(lit.get(name)); };
+const lampsOf = m => LP().of(state.lamps, m);
 /** a module of a matrix rack: a jack is a slider above or below, and on the panel only when a cord is in it (ui/kit/rack-panel.js) */
 const matrixSpec = (g, types, corded) => m => RP().spec(m, { g, types, corded, dial: (m, k) => dialFor(m, k, types) });
 function matrixHtml(m, look, g, at) {
@@ -452,11 +451,10 @@ function barHtml(rack) {
   const noteHtml = `<div class="rk-note${state.bad ? ' is-bad' : ''}"${state.status ? '' : ' hidden'}><span role="${state.bad ? 'alert' : 'status'}" class="${state.bad ? 'is-bad' : ''}">${esc(state.status)}</span></div>`;
   return `<header class="rkb-head pl"><div class="rkb is-${mode}${sel ? ' is-sel' : ''}">${rowHtml}</div>${popHtml}</header>${noteHtml}`;
 }
-const BLACK = [1, 3, 6, 8, 10], noteName = n => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12] + (Math.floor(n / 12) - 1);
+const noteName = n => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12] + (Math.floor(n / 12) - 1);
 function keysHtml() {
-  const base = 12 * (state.oct + 1), keys = []; let whites = 0;
-  for (let i = 0; i < 25; ++i) { const b = BLACK.includes(i % 12); keys.push({ n: base + i, b, x: whites }); if (!b) ++whites; }
-  return `<div class="rk-keys"><button type="button" class="p-btn" data-rk-act="hold" aria-pressed="${state.hold ? 'true' : 'false'}" title="A key stays down until another is played">Hold</button><button type="button" class="p-btn" data-rk-act="oct-" title="An octave down" aria-label="An octave down">−</button><button type="button" class="p-btn" data-rk-act="oct+" title="An octave up" aria-label="An octave up">+</button><div class="rk-kbd k-rove" role="toolbar" aria-label="Keys" style="--n:${whites}">${keys.map(k => `<button type="button" class="${k.b ? 'rk-b' : 'rk-w'}${state.key === k.n ? ' is-down' : ''}"${k.b ? ` style="--x:${k.x}"` : ''} data-rk-key="${k.n}" aria-label="${noteName(k.n)}"></button>`).join('')}</div></div>`;
+  const base = 12 * (state.oct + 1), { whites, keys } = root.S88Keybed.lay(base, base + 24);
+  return `<div class="rk-keys"><button type="button" class="p-btn" data-rk-act="hold" aria-pressed="${state.hold ? 'true' : 'false'}" title="A key stays down until another is played">Hold</button><button type="button" class="p-btn" data-rk-act="oct-" title="An octave down" aria-label="An octave down">−</button><button type="button" class="p-btn" data-rk-act="oct+" title="An octave up" aria-label="An octave up">+</button><div class="rk-kbd k-rove" role="toolbar" aria-label="Keys" style="--n:${whites}">${keys.map(k => `<button type="button" class="${k.black ? 'rk-b' : 'rk-w'}${state.key === k.n ? ' is-down' : ''}"${k.black ? ` style="--x:${(k.x * whites).toFixed(3)}"` : ''} data-rk-key="${k.n}" aria-label="${noteName(k.n)}"></button>`).join('')}</div></div>`;
 }
 
 function rackNow() {
@@ -498,7 +496,7 @@ function redraw(el) {
   if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
   const metal = g.matrix && R().lookOf(g, 'east'), look = m => R().lookOf(now.graph, F().styleOf(m)), box = g.matrix ? null : g.case ? D().box('euro', R().lookOf(g, 'east')) : D().box(familyOf(rack), look(first || {}), rack.modules.some(m => /^208 /.test(m.name)));
   const classic = CL() && !g.matrix && !g.case ? CL().of(g, rack) : null; // (one whole instrument: ui/kit/classic-panel.js draws it)
-  state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules.filter(m => m.jacks.length), g);
+  state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules, g);
   const mods = g.matrix ? rows.map((list, r) => (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i))) : [], sides = g.matrix ? rows.map((_, r) => MX().ends(now.graph, r, r < rows.length - 1, metal.plate)) : [];
   if (g.matrix && !making && !el.querySelector('.rk-make') &&
       !state.side && matrixKept(el, now, rack, rows, mods, sides, metal)) {
@@ -1077,7 +1075,7 @@ function lend(mine, work) {
 const panels = graph => {
   const rack = R().rackOf(graph), types = new Map(graph.nodes.map(n => [n.id, n.type])), first = rack.modules.find(m => m.face) || {}, rows = [];
   for (const m of rack.modules) { if (!m.face) m.like = first.face || ''; if (!m.jacks.length && !m.knobs.length) continue; const r = m.name === 'OUT' && !m.face ? Math.max(0, rows.length - 1) : m.row || 0; (rows[r] = rows[r] || []).push(m); }
-  const lamps = LP().list(rack.modules.filter(m => m.jacks.length), graph);
+  const lamps = LP().list(rack.modules, graph);
   const box = D().box(familyOf(rack), R().lookOf(graph, F().styleOf(first)), rack.modules.some(m => /^208 /.test(m.name)));
   return { rack, types, lamps, box, html: lend({ graph, types, rack3: rack, lamps }, () => railsHtml([...rows], m => R().lookOf(graph, F().styleOf(m)))) };
 };

@@ -295,6 +295,11 @@ for (const [file, title, least, beat] of [['west-200', 'WEST 200', 16, 0.2], ['w
   ok(d.name === title && !d.error && R.modules.length - 3 >= least, title + ': ' + (R.modules.length - 3) + ' modules besides KEYS, PANEL and OUT');
   ok(d.wave.code.length <= MC.MAXLIVE && t.patch.ops[0].live === 1, title + ' LIVE: ' + d.wave.code.length + ' instructions, ' + d.cost + ' cycles of ' + MC.CAPACITY);
   ok(window.S88Schema.validate(M.song).length === 0, title + ': the song valid');
+  // (for this every stage alike, the first gate quick and the second voice silent: strikes stand apart)
+  const even = readFileSync(new URL('ui/spl/racks/' + file + '.spl', root), 'utf8')
+    .replace(/^let tune = .*$/m, 'let tune = [0, 0, 0, 0, 0]').replace(/^let fold = .*$/m, 'let fold = [0.3, 0.3, 0.3, 0.3, 0.3]')
+    .replace('"208 ENVELOPE", 0.003, 0.25', '"208 ENVELOPE", 0.003, 0.06').replace('"fall", 350', '"fall", 40').replace('"207mixer.g2", "amt", 0.2', '"207mixer.g2", "amt", 0');
+  if (file === 'west-208') { await C.exec('song.init', {}, { confirmed: true }); H.frames(1); const q = await A.splRun(even); H.frames(1); ok(q.ok, 'the same, its notes alike'); }
   // (heard on its own track: the song's track 2 moved to 1, where hear plays)
   const song = H.clone(M.song); song.tracks[1] = song.tracks[2];
   const x = await hear(song, { secs: 2.2, filed: true });

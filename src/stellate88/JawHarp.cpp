@@ -28,7 +28,7 @@ void shape(Peak& p, double hz, double q, double sr) {
 }
 float run(Peak& p, float x) {
     const float o = p.b0 * x + p.s1;
-    p.s1 = p.a1 * o + p.s2; p.s2 = -p.b0 * x + p.a2 * o;
+    p.s1 = snap0(p.a1 * o + p.s2); p.s2 = snap0(-p.b0 * x + p.a2 * o);
     return snap0(o);
 }
 // the tongue's pitch, and which of its overtones the mouth asks for. TONGUE at 0: it stands on the song's key, near 73 Hz (a
@@ -83,9 +83,9 @@ float step(Mem m, float pm) {
     float ring = 0;
     for (int i = 0; i < 2; ++i) {
         h.clangPh[i] += h.clangStep[i]; if (h.clangPh[i] > float(2 * PI)) h.clangPh[i] -= float(2 * PI);
-        ring += h.clang[i] * s88m::sin(h.clangPh[i]); h.clang[i] *= 1 - (i ? 60.f : 26.f) / float(h.sr);
+        ring += h.clang[i] * s88m::sin(h.clangPh[i]); h.clang[i] = snap0(h.clang[i] * (1 - (i ? 60.f : 26.f) / float(h.sr)));
     }
-    x += .5f * ring + .25f * h.frame * chance(h.dice); h.frame *= 1 - 420.f / float(h.sr);
+    x += .5f * ring + .25f * h.frame * chance(h.dice); h.frame = snap0(h.frame * (1 - 420.f / float(h.sr)));
     float y = .10f * x + .10f * ring;
     for (int i = 0; i < 4; ++i) y += h.gain[i] * run(h.peak[i], x);
     if (!std::isfinite(y)) { for (auto& p : h.peak) p.s1 = p.s2 = 0; y = 0; }

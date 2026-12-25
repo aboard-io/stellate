@@ -500,9 +500,11 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     }
     // ---- the mute (MUTE: open, straight, cup, harmon, a plunger) or the hand (the horn: out, in, stopped)
     const float MU = c.brassMute >= 0 ? c.brassMute : clip(o.snap / 100, 0, 1);
-    const auto hp = [fs](Biquad& q, double f, double Q) { const double wv = 2 * PI * f / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * Q);
+    // (a horn far above its range is short, and its own rate low: every filter stays under half of it)
+    const double highest = .45 * fs;
+    const auto hp = [fs, highest](Biquad& q, double f, double Q) { const double wv = 2 * PI * std::min(f, highest) / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * Q);
         q.set((1 + cw) / 2, -(1 + cw), (1 + cw) / 2, 1 + a, -2 * cw, 1 - a); };
-    const auto pk = [fs](Biquad& q, double f, double Q, double db) { const double A = s88m::pow(10.0, db / 40), wv = 2 * PI * f / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * Q);
+    const auto pk = [fs, highest](Biquad& q, double f, double Q, double db) { const double A = s88m::pow(10.0, db / 40), wv = 2 * PI * std::min(f, highest) / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * Q);
         q.set(1 + a * A, -2 * cw, 1 - a * A, 1 + a / A, -2 * cw, 1 - a / A); };
     if (model == 3) {
         // the hand: the bell's top cut as it goes in (6 kHz out to 1.2 kHz in); stopped, at the end, the bell closed:
@@ -535,7 +537,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     }
     // ---- what leaves: the power the bell does not turn back, |T|^2 = 1 - |R|^2: with R the bell's second-order
     // low-pass, T is the matching high-pass (the radiation is in the bell's cutoff, not a filter of its own)
-    { const double wv = 2 * PI * H.fBell * fHp / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * 0.7071);
+    { const double wv = 2 * PI * std::min(H.fBell * fHp, highest) / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * 0.7071);
       S.bellHp.set((1 + cw) / 2, -(1 + cw), (1 + cw) / 2, 1 + a, -2 * cw, 1 - a); }
     S.muted = model == 3 || S.mute > 0;
     { // the bell beams its highs forward: on its axis, where a listener (or a microphone) is, the pressure for a given
@@ -626,7 +628,8 @@ float core(Brass& S, float* b, float pmod) {
     if ((S.slowN++ & 15) == 0) slow(S);
     S.life += S.lifeD; S.swell += S.swellD;
     const float lipLife = S.life;
-    const float om = 2 * float(PI) * S.lipHz * lipLife * (1 + S.kick) * dt;
+    // (a step holds a lip up to 2; the second mode is r2 times as fast)
+    const float om = std::min(2 * float(PI) * S.lipHz * lipLife * (1 + S.kick) * dt, 1.85f / std::max(1.f, S.r2));
     const float om2 = om * om, qh = om / (2 * S.lipQ);
     // ---- the mouth: the breath, its bloom and accent (slow, above), and the flutter (the tongue rolling at 25 Hz)
     float pm = S.pm * S.env * S.swell;

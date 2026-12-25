@@ -30,7 +30,7 @@
 /* one octave */
 .lab-piano { position: relative; display: flex; width: 100%; max-width: 378px; height: 76px; border-radius: 9px; background: #fff; box-shadow: var(--lift); overflow: hidden; }
 .lab-key { flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 5px; border: 0; border-inline-end: var(--b1); background: #fff; color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
-.lab-key.black { position: absolute; top: 0; left: calc(var(--at) * 100%); width: 9.4%; min-width: 25px; height: 46px; transform: translateX(-50%); z-index: 1; border: 0; border-radius: 0 0 5px 5px; background: #3a3e43; color: #fff; font-size: 12px; padding-bottom: 4px; }
+.lab-key.black { position: absolute; top: 0; left: calc(var(--at) * 100%); width: 8.286%; height: 64%; z-index: 1; border: 0; border-radius: 0 0 5px 5px; background: #3a3e43; color: #fff; font-size: 12px; padding-bottom: 4px; }
 .lab-key:hover { background: var(--rec); } .lab-key.black:hover { background: #55595f; }
 .lab-key.active, .lab-key.active:hover { background: var(--pl-ink); color: #fff; }
 .lab-key:focus-visible { z-index: 2; }
@@ -107,7 +107,7 @@
 }
 @media (pointer: coarse) {
   .lab-pick-name, .lab .vl-find { min-height: 44px; }
- .lab-piano { height: 92px; } .lab-key.black { height: 54px; } .vl-sw { height: 44px; } .vl-code { width: 44px; }
+ .lab-piano { height: 92px; } .vl-sw { height: 44px; } .vl-code { width: 44px; }
 }
 @media (pointer: coarse) and (max-width: 600px) { .lab-sol-row { grid-template-columns: 1fr 1fr; } .lab-sol-row > :first-child { grid-column: 1 / -1; } }
 
@@ -115,7 +115,7 @@
 .dl-box { position: relative; }
 .dl { gap: 10px; }
 .dl-set { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 20px; }
-.dl-set > .k-group { flex: 0 1 auto; min-width: 0; } .dl-set .lab-piano { width: 300px; height: 62px; } .dl-set .lab-key.black { height: 37px; }
+.dl-set > .k-group { flex: 0 1 auto; min-width: 0; } .dl-set .lab-piano { width: 300px; height: 62px; }
 .dl-prog { flex: 0 1 330px; display: flex; align-items: stretch; min-width: 0; height: 62px; padding: 0; border: 0; border-radius: var(--r); box-shadow: var(--lift); background: var(--up); color: var(--ink); text-align: left; cursor: pointer; }
 .dl-prog canvas { flex: 0 0 112px; width: 112px; height: 100%; border-right: var(--b1); }
 .dl-prog-w { display: flex; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; padding: 4px 9px; font: 400 12px/1.25 var(--sans); } .dl-prog-w b { font: 600 13px var(--sans); }

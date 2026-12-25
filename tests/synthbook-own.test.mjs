@@ -32,7 +32,7 @@ if (!only || only === 'west') {
   }
 }
 if (!only || only === 'model-d') {
-  for (const f of ['kit/sketch-paper.js', 'model-d-dsp.js', 'model-d.js']) (0, eval)(readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8'));
+  for (const f of ['kit/keybed.js', 'kit/sketch-paper.js', 'model-d-dsp.js', 'model-d.js']) (0, eval)(readFileSync(new URL('../ui/' + f, import.meta.url), 'utf8'));
   W.S88RackStudio = { ready: async () => {}, fetchText: async p => readFileSync(new URL('../ui/' + p, import.meta.url), 'utf8'), lib };
   await C.exec('song.init', {}, { confirmed: true });
   const P = W.S88ModelD, host = W.S88Sketch.createSplHost({ rackPath: 'spl/racks/model-d.spl', title: 'MODEL D', track: 0 }), got = await host.load(); assert.ok(got.ok, got.error);

@@ -63,11 +63,11 @@ function jacks(face, o) {
 // ---- keys and wheels. A key is the rack page's (data-rk-key), so what plays and lights the keys along its foot does these. A
 // wheel is a knob that turns under a thumb; one with BACK goes back to its middle when it is let go.
 // It is one of the instrument's twelve ridden knobs, or the page is drawn again under the hand
-const BLACK = [1, 3, 6, 8, 10], TONES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const KEY = 22, TONES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 function keyboard({ x, y, low, high, white = '#ece8dc', black = '#17181b' }) {
-  let at = 0, front = '', back = ''; const one = (n, cls, left, art, cap) => `<button type="button" class="${cls}" data-rk-key="${n}" tabindex="${n === low ? 0 : -1}" aria-label="${TONES[n % 12]}${Math.floor(n / 12) - 1}" style="left:${left}px;--cap:${cap};--pt-at:${PT().ink(art, cap)}"></button>`;
-  for (let n = low; n <= high; ++n) if (BLACK.includes(n % 12)) front += one(n, 'cl-sharp', at * 22 - 12.5, 'cl-sharp', black); else { back += one(n, 'cl-key', at * 22, 'cl-key', white); ++at; }
-  return `<div class="cl-keys" role="group" aria-label="Keys" style="left:${x}px;top:${y}px;width:${at * 22}px">${back}${front}</div>`;
+  const { whites, keys } = root.S88Keybed.lay(low, high), wide = whites * KEY; let front = '', back = ''; const one = (n, cls, left, art, cap) => `<button type="button" class="${cls}" data-rk-key="${n}" tabindex="${n === low ? 0 : -1}" aria-label="${TONES[n % 12]}${Math.floor(n / 12) - 1}" style="left:${left}px;--cap:${cap};--pt-at:${PT().ink(art, cap)}"></button>`;
+  for (const k of keys) if (k.black) front += one(k.n, 'cl-sharp', f(k.x * wide), 'cl-sharp', black); else back += one(k.n, 'cl-key', f(k.x * wide), 'cl-key', white);
+  return `<div class="cl-keys" role="group" aria-label="Keys" style="left:${x}px;top:${y}px;width:${wide}px">${back}${front}</div>`;
 }
 const FRAMES = 9, frame9 = (v, d) => Math.round((v - d.min) / (d.max - d.min) * (FRAMES - 1));
 function wheel(face, w, o) {
@@ -130,10 +130,11 @@ function drawn(face, o) {
 }
 /** the knobs a lane, a controller or an undo has moved, brought to where they are */
 function followed(box, track) {
-  const S = root.S88, drums = S.song.tracks[track].mode === 3, of = tr => tr && (drums ? tr.kit : tr.patch.rack), more = tr => (drums ? [tr.shuffle, S.song.bpm, tr.patterns[tr.cur || 0]] : []); let seen = of(S.song.tracks[track]), also = more(S.song.tracks[track]);
+  const S = root.S88, drums = S.song.tracks[track].mode === 3, of = tr => tr && (drums ? tr.kit : tr.patch.rack), rack = () => { const at = root.S88Hosts.at && root.S88Hosts.at(S.song, track); return at && S.song.micro && S.song.micro[at.design]; }, more = tr => (drums ? [tr.shuffle, S.song.bpm, tr.patterns[tr.cur || 0]] : [rack()]); let seen = of(S.song.tracks[track]), also = more(S.song.tracks[track]);
+  const at = new Map([...box.querySelectorAll('[data-rk-node][data-rk-param]')].map(el => [el.dataset.rkNode + '|' + el.dataset.rkParam, el]));
   return () => {
     const tr = S.song.tracks[track], now = of(tr); if (!now) return; const rest = more(tr); if (now === seen && rest.every((x, i) => x === also[i])) return; seen = now; also = rest;
-    for (const p of root.S88Hosts.params(S.song, track)) { const w = box.querySelector(`[data-cl-wheel="${p.key}"]`); if (w) { if (!w.classList.contains('is-dragging')) turnWheel(w, p.value); continue; } if (box.querySelector(`[data-cl-pick="${p.key}"]`)) { showPicked(box, p.key, p.value); continue; } if (p.slot < 0 && !drums) continue; const el = box.querySelector(`[data-rk-node="${drums ? p.module : p.node}"][data-rk-param="${drums ? p.label : p.param}"]`); if (el && el.dataset.hwMin != null && !el.classList.contains('is-dragging')) HW().updateKnobElement(el, p.value, read(el, p.value)); }
+    for (const p of root.S88Hosts.params(S.song, track)) { const w = box.querySelector(`[data-cl-wheel="${p.key}"]`); if (w) { if (!w.classList.contains('is-dragging')) turnWheel(w, p.value); continue; } if (box.querySelector(`[data-cl-pick="${p.key}"]`)) { showPicked(box, p.key, p.value); continue; } const el = at.get((drums ? p.module : p.node) + '|' + (drums ? p.label : p.param)); if (el && !drums && +el.getAttribute('aria-valuenow') === p.value) continue; if (el && el.dataset.hwMin != null && !el.classList.contains('is-dragging')) HW().updateKnobElement(el, p.value, read(el, p.value)); }
   };
 }
 let live = null, pause = null, frame = 0, read = () => null;

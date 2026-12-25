@@ -3,6 +3,7 @@
 // procedural hand-drawn modular panel SVG generation (sketch-paper).
 import '../../kit/fx-measure.js';
 import '../../kit/fx-pictures.js';
+import '../../kit/keybed.js';
 import '../../kit/sketch-paper.js';
 
 export const FxMeasure = globalThis.S88FxMeasure;

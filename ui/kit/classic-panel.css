@@ -39,12 +39,15 @@
 .cl-voice.is-on::after { content: ''; position: absolute; inset: 1px; border-radius: 50%; box-shadow: 0 0 0 1.6px #ff8a3c, 0 0 7px 1px rgba(255, 138, 60, 0.7); }
 /* keys and wheels */
 .cl-keys { position: absolute; height: 118px; touch-action: none; }
-.cl-key, .cl-sharp { position: absolute; top: 0; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap))) 0 0 no-repeat; }
+.cl-key, .cl-sharp { position: absolute; top: 0; margin: 0; padding: 0; border: 0; cursor: pointer; }
+.cl-key, .cl-sharp::before { background: var(--pt-at, linear-gradient(var(--cap), var(--cap))) 0 0 no-repeat; }
 .cl-key { width: 22px; height: 118px; background-size: 44px 118px; }
-.cl-sharp { width: 25px; height: 88px; background-size: 50px 88px; z-index: 1; }
-.cl-sharp::before { content: ''; position: absolute; }
+/* a black key is the button's own size, flush with the back (58% and 64% of a white one, ui/kit/keybed.js). Its picture has
+   room round it for a shadow, 6.5 px at the left and 7.6 at the back of 25 by 88, so it is laid that much outside the button */
+.cl-sharp { width: 12.76px; height: 75.5px; background: none; z-index: 1; clip-path: inset(0 -9px -9px); }
+.cl-sharp::before { content: ''; position: absolute; left: -6.7px; top: -7.9px; width: 26.4px; height: 91.3px; background-size: 200% 100%; }
 .cl-key.is-down { background-position-x: -22px; }
-.cl-sharp.is-down { background-position-x: -25px; }
+.cl-sharp.is-down::before { background-position-x: 100%; }
 .cl-key:focus-visible, .cl-sharp:focus-visible, .cl-wheel:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -2px; }
 .cl-wheel { position: absolute; width: 32px; height: 102px; cursor: ns-resize; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 20px 90px no-repeat) calc(var(--at) * -32px) 0 / 288px 102px no-repeat; }
 /* the wide key, and a display of red bars */
@@ -128,6 +131,22 @@
 .or-orbit.is-used { stroke: rgba(214, 184, 118, 0.45); }
 .or-star { fill: rgba(220, 230, 255, 0.55); }
 .or-ray { fill: none; stroke-linecap: round; }
+/* what can be taken hold of in the glass has an ivory ring; what cannot has none, and is dimmer */
+.or-grip { cursor: grab; }
+.or-glass .or-grip:focus-visible { outline: none !important; } /* (its ring says so) */
+.or-reach { fill: transparent; touch-action: none; }
+.or-ring { fill: none; stroke: #f6ecd2; stroke-width: 1.5; }
+.or-grip.is-near .or-ring { stroke-width: 2.4; }
+.or-grip:focus-visible .or-ring { stroke: #fff; stroke-width: 3; }
+.or-grip.is-held .or-ring { stroke: #fff; stroke-width: 3; }
+.or-glass.is-held, .or-glass.is-held .or-grip { cursor: grabbing; }
+.or-body.is-hand .or-halo { opacity: 0.5; }
+.or-body:not(.or-grip) { opacity: 0.75; }
+.or-way { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0.22; }
+.or-gone { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0.4; }
+.or-gone.is-hand { opacity: 1; }
+.or-times text { font: 600 6px var(--sans); fill: rgba(236, 224, 190, 0.62); }
+.or-tag { position: absolute; z-index: 6; transform: translate(-50%, -100%); padding: 4px 9px; border-radius: 7px; background: #fff; color: #10172c; font: 600 14px/1.25 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 9px rgb(0 0 0 / 0.55); }
 .or-word path { fill: none; stroke: rgba(236, 224, 190, 0.92); stroke-width: 0.85; stroke-linecap: round; stroke-linejoin: round; }
 .or-mover { position: absolute; width: 38px; height: 38px; margin: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation; background: var(--pt-at, radial-gradient(circle, var(--cap) 10px, transparent 10.6px)) 0 0 / 76px 38px no-repeat; filter: brightness(0.5) saturate(0.75); }
 .or-mover.is-used { filter: none; }

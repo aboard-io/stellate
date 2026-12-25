@@ -18,7 +18,7 @@ body { display: flex; flex-direction: column; width: 100%; font: 500 14px/1.35 "
 .keys { display: flex; align-items: stretch; gap: 10px; padding: 10px 14px 12px } .keys .oct { display: flex; flex-direction: column; gap: 6px; justify-content: center }
 .keys .oct button { width: 38px; height: 34px; display: grid; place-items: center }
 .board { position: relative; flex: 1; height: 86px; touch-action: none } .board i { position: absolute; top: 0; border-radius: 0 0 6px 6px }
-.board .w { bottom: 0; margin-right: 2px; background: linear-gradient(#fff, #f3f4f4); box-shadow: var(--pl-lift) } .board .b { height: 58%; background: #3a3e43; z-index: 1 }
+.board .w { bottom: 0; margin-right: 2px; background: linear-gradient(#fff, #f3f4f4); box-shadow: var(--pl-lift) } .board .b { height: 64%; background: #3a3e43; z-index: 1 }
 .board .w.on { background: var(--own); box-shadow: none } .board .b.on { background: var(--own) } .board .w em { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 600 11px "Avenir Next", system-ui, sans-serif; color: var(--pl-soft) }
 /* a modelled instrument: itself, and what it is played with */
 .md { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 10px } .md-pics { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 10px; min-height: 0 } .md-side { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; min-height: 0 }
@@ -40,3 +40,9 @@ body { display: flex; flex-direction: column; width: 100%; font: 500 14px/1.35 "
 .lab { position: absolute; inset: 0; overflow: hidden; padding: 0 } .lab > .lab-bar:first-child, .lab .dl-set .dl-prog, .lab .dm-say { display: none !important } .lab[data-face=panel] { overflow: auto; padding: 14px 20px 24px } .lab:not([data-face=panel]) .dl-set { display: none } .lab .dm-frame { border: 0; max-width: calc((100vh - 60px * var(--z, 1)) * 1.19) }
 .face-paper { position: absolute; inset: 0; overflow: auto } .face-paper .wd-sheet { max-width: calc((100vh - 60px * var(--z, 1) - 130px) * 1.535) } .face-paper :is(.p-btn[data-wd-btn=power], [data-wd-presets], [data-wd-btn=export], [data-wd-btn=edit-spl], [data-wd-status], .wd-switch) { display: none !important }
 .pick { display: flex; align-items: center; gap: 7px; font-size: 13px } .fx, .md { grid-template-columns: minmax(0, 1fr) } .sets { min-width: 0 } .fx .sets .pl-knob, .fx .sets .pc-mod { min-width: 0 }
+/* a grip in an effect's picture: the one blue of what can be moved, 44 px to take hold of (ui/kit/model-pictures.css) */
+.fx-pic { position: relative } .fx-grip { position: absolute; left: 0; top: 0; width: 44px; height: 44px; cursor: ns-resize; touch-action: none; outline: none !important } .fx-grip.is-across { cursor: ew-resize }
+.fx-grip b { position: absolute; left: 13px; top: 8px; width: 18px; height: 28px; box-sizing: border-box; border-radius: 9px; border: 2px solid #fff; background: #0f56d9; box-shadow: 0 1px 3px rgb(0 0 0 / .4) } .fx-grip.is-across b { transform: rotate(90deg) }
+.fx-grip b::before, .fx-grip b::after { content: ''; position: absolute; left: 4px; width: 4px; height: 4px; border: solid #fff; border-width: 2px 0 0 2px } .fx-grip b::before { top: 5px; transform: rotate(45deg) } .fx-grip b::after { bottom: 5px; transform: rotate(225deg) }
+.fx-grip:hover b { background: #0a44b3 } .fx-grip:focus-visible b { border-color: var(--ink, #111) } .fx-grip.is-held { z-index: 2 } .fx-grip.is-held b { background: #0a3a99 }
+.fx-tag { position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: #1c1e21; color: #fff; font: 600 13px/1.2 "Avenir Next", system-ui, sans-serif; white-space: nowrap; pointer-events: none }

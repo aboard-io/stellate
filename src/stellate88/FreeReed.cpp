@@ -89,7 +89,8 @@ void controlBank(Mem m, const Ctl& c, bool first) {
         const float tuned = clip(c.posZ, 0, 1);
         s.back = (c.held ? .84f : .6f) * tuned;
         s.wallK = float(1 - s88m::exp(-2 * PI * (s.model == SHO_REED ? 5200 : 3000) / c.sr));
-        s.pipe = std::min(c.sr / (hz * (1 + .012 * (1.2 - tuned))) - 1 / double(s.wallK) + .5, double(memLen - 4));
+        const double whole = c.sr / (hz * (1 + .012 * (1.2 - tuned)));
+        s.pipe = std::clamp(whole - 1 / double(s.wallK) + .5, 1., double(memLen - 4));
     }
     s.rate = float(1 - s88m::exp(-1 / (.006 * c.sr)));
     // (soft notes are leaned into: recorded, 80 to 150 ms to speak at pp, 25 to 50 at ff; the lungs slower than the bellows)

@@ -275,6 +275,7 @@ void block(Mem m, const Ctl& c) {
         S.note = c.note; S.played = c.played; r->start(noteOf(c, slur), k);
     }
     r->control(k);
+    r->setLook(c.look);
     // (a wheel on the operator's X must turn the speaker they all share, not only the note's own units)
     graph::Shared* all = S.pool->sharedOf(S.track, S.seat);
     if (all != nullptr && all->newest == r) for (int i = 0; i < 3; ++i) all->moved[i] = k.knob[i] - u->knob[i];

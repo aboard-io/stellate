@@ -1,6 +1,6 @@
 // THE RACKS' LAMPS (ui/kit/rack-signals.js, ui/kit/rack-faces.js): what the page works out of a patch's control side is
 // what the machine does (the core's interpreter, which the engine matches to the last bit), for every lamp of every rack
-// that ships; a lamp that would have to guess says it cannot know.
+// that ships, and every module has one; a lamp that would have to guess says it cannot know.
 //   node tests/rack-lamps.test.mjs
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -24,16 +24,19 @@ let lamps = 0, blind = new Set(), agreed = 0, seen = new Set();
 for (const r of data.racks.filter(x => !process.env.RACK || x.id === process.env.RACK)) {
   const b = await R.run(text('ui/spl/racks/' + r.id + '.spl'), { lib }); assert(b.ok, r.id);
   const g = b.built[0].graph;
-  for (const m of R.rackOf(g).modules) for (const l of F.lamps(m)) {
+  for (const m of R.rackOf(g).modules) { assert(F.lamps(m, g).length, r.id + ' ' + m.name + ' has a lamp'); }
+  for (const m of R.rackOf(g).modules) for (const l of F.lamps(m, g)) {
     const key = m.name.replace(/ \d$/, '') + ' ' + l.of; if (seen.has(r.id + key)) continue; seen.add(r.id + key); ++lamps;
-    if (l.set != null) continue;
-    if (!l.at) { blind.add(key); continue; }
-    const mine = X.reader(g, [l.at], { note: NOTE, vel: 0.8 }), a = []; if (mine.chance[0]) { blind.add(key); continue; }
+    if (l.set != null || l.kind === 'key' || l.kind === 'level') continue; // (how loud a sound is, the engine says)
+    // (the engine tells what the page cannot: ui/kit/rack-lamps.js; the first of a lamp's outputs stands for the others here)
+    const at = l.at[0]; if (!at) continue;
+    const mine = X.reader(g, [at], { note: NOTE, vel: 0.8 }), a = []; if (mine.chance[0]) { blind.add(key); continue; }
     for (let i = 0; i < Math.round(SECS * 100); i++) a.push(mine.to((i + 1) * 0.01 - 1 / 48000, i >= Math.round(OFF * 100) ? 0 : 1)[0]);
     if (a.every(Number.isNaN)) { blind.add(key); continue; }
-    const its = machine(g, l.at); assert(its, 'the machine runs ' + r.id + ' ' + key);
-    // (a stage's edge may fall a step to either side)
-    const off = a.filter((v, i) => Number.isFinite(v) && ![i - 1, i, i + 1].some(k => k >= 0 && k < its.length && Math.abs(its[k] - v) < 0.12)).length;
+    const its = machine(g, at); if (!its && g.nodes.some(n => /^MODEL/.test(n.type))) continue; // (a model is the engine's alone)
+    assert(its, 'the machine runs ' + r.id + ' ' + key);
+    // (a stage's edge may fall a step to either side; a cutoff is a ratio, and falls fast: a twentieth of an octave)
+    const off = a.filter((v, i) => Number.isFinite(v) && ![i - 1, i, i + 1].some(k => k >= 0 && k < its.length && Math.abs(its[k] - v) < (l.kind === 'cut' ? 0.12 + 0.04 * Math.abs(v) : 0.12))).length;
     if (process.env.SAY || off > 2) console.log(r.id, key, 'off', off, off > 2 ? '\n  page    ' + a.map(v => v.toFixed(1)).join(' ') + '\n  machine ' + its.map(v => v.toFixed(1)).join(' ') : '');
     assert(off <= 2 || process.env.SAY, r.id + ' ' + key); ++agreed;
   }

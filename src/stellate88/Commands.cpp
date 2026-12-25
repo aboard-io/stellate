@@ -829,6 +829,21 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (!err.empty()) r.set("error", Json(err));
         return r;
     }
+    if (cmd == "rackLook") { // (serial, track, op, size, asks): [after, op, reg, block], or [slot, output]. RackLook.h
+        RackLook::List l;
+        l.serial = I(0, 0); l.track = I(1, -1); l.op = I(2, 0); l.size = I(3, 0);
+        for (size_t i = 0; i < std::min(a[4].size(), size_t(RackLook::MOST)); ++i) {
+            const Json& q = a[4][i];
+            RackLook::Ask& k = l.ask[l.count++];
+            if (q[0].isString()) { k.unit = RackLook::tagOf(q[0].str().c_str()); k.out = RackLook::tagOf(q[1].str().c_str()); continue; }
+            k.after = int16_t(std::clamp(q[0].integer(-1), -1, 32767));
+            k.op = uint8_t(std::clamp(q[1].integer(0), 0, 255));
+            k.reg = uint8_t(std::clamp(q[2].integer(0), 0, 255));
+            k.block = q[3].integer(0) != 0;
+        }
+        eng->lamps().ask(l);
+        return true;
+    }
     if (cmd == "tapStop") { // (id) -> bool
         return eng->taps().stop(I(0, -1));
     }

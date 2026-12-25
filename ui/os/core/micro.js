@@ -497,7 +497,7 @@
     // control too (held across the block); a time is in seconds or ms at 48 kHz, whatever the rate (as FOLLOW's), so an
     // envelope in a voice design lasts as long at any pitch; a Hz there is a harmonic, as LOWPASS's and LFO's
     VCO: { group: 'SOURCE', ins: [['hz', 'c'], ['pitch', 'a'], ['fm', 'a'], ['sync', 'a'], ['width', 'a']], outs: [['saw', 'a'], ['pulse', 'a'], ['tri', 'a']],
-      params: [['hz', 110, 0, 20000], ['width', 0.5, 0.02, 0.98], ['fmamt', 1, 0, 16]],
+      params: [['hz', 110, 0, 20000], ['width', 0.5, 0.02, 0.98], ['fmamt', 1, 0, 16], ['steady', 0, 0, 1]],
       about: 'AN OSCILLATOR WITHOUT ALIASING: SAW, PULSE (ITS WIDTH) AND TRIANGLE AT HZ, RAISED PITCH OCTAVES. SYNC STARTS ITS CYCLE OVER EACH TIME THAT SIGNAL RISES THROUGH 0; FM x FMAMT BENDS ITS FREQUENCY, THROUGH ZERO AND BACKWARDS' },
     LADDER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1.2], ['drive', 1, 0.1, 16]],
       about: 'THE LADDER FILTER: FOUR POLES, 24 dB AN OCTAVE, THE FEEDBACK SOFTLY CLIPPED. AT RES 1 IT SINGS ON ITS OWN AT HZ. HZ AND RES TAKE SIGNALS: AN ENVELOPE SWEEPS IT' },
@@ -772,7 +772,7 @@
     const n = mode === 0 ? TABLE_N : TABLE_N + 1;
     return Array.from({ length: n }, (_, i) => Math.round(f(mode === 0 ? i / TABLE_N : 2 * i / TABLE_N - 1) * 1e6) / 1e6);
   };
-  const BLOCK_DEPTH = 4;
+  const BLOCK_DEPTH = 4, LOOK = '_look';
   /**
    * A rack's graph with one cable at most into each input: where several are plugged into one, a chain of adders in their place
    * (C+ for controls, ADD for signals), as an adapter on that jack would add them. A signal plugged into a control goes through a CONTROL, so any output goes into any input. OUT with only its right side plugged
@@ -953,11 +953,21 @@
   };
   const LOOP_TOP = 4; // (1 is a cord's 5 V or so: a module's supply, near enough)
   /** @param {any} graph @param {string} [name] @param {boolean} [share] (a rack's knobs that are the same number in one register: when it runs out of them)
-   * @param {boolean} [voice] (a voice's: its AUX OUTs are its own ways out, not added to OUT) */
-  function compile(graph, name, share = false, voice = false) {
+   * @param {boolean} [voice] (a voice's: its AUX OUTs are its own ways out, not added to OUT)
+   * @param {{ node: string, port?: string | number, in?: number }[]} [looks] outputs, or what comes to an input, to be found in the program (a rack's lamps:
+   *   src/stellate88/RackLook.h). They change nothing in it. Each comes back in places: the step after which it is
+   *   there, that step's op, its register and whether that is a block's; or null, where nothing heard is made of it */
+  function compile(graph, name, share = false, voice = false, looks = []) {
     const given = graph;
     const err = e => ({ ok: false, error: e, prog: null, cost: 0 });
     if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
+    if (looks.length) { // (each a SEND nothing hears, so whatever is done to the cables is done to its own)
+      const known = new Set(graph.nodes.map(n => n && n.id)), seen = looks.map((l, i) => ({ l, id: LOOK + i })).filter(x => x.l.in == null && known.has(x.l.node));
+      graph = Object.assign({}, graph, {
+        nodes: graph.nodes.concat(seen.map(x => /** @type {any} */ ({ id: x.id, type: 'SEND', x: 0, y: 0, p: {} }))),
+        wires: (graph.wires || []).concat(seen.map(x => ({ from: x.l.node, out: x.l.port, to: x.id, in: 0 }))),
+      });
+    }
     if (typeof window !== 'undefined' && window.S88RackPasses) graph = window.S88RackPasses.prepare(graph); // (a rack's matrix, cube, moves and models: os/core/rack-passes.js)
     if (graph.error) return err(graph.error);
     const flat = flatten(graph); if (typeof flat === 'string') return err(flat);
@@ -982,6 +992,8 @@
       if (feeds.has(key)) return err('TWO CABLES INTO ' + b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase());
       feeds.set(key, { node: a, out: o });
     }
+    const looked = looks.map((l, i) => feeds.get(l.in != null ? l.node + ':' + l.in : LOOK + i + ':0'));
+    looks.forEach((_, i) => { nodes.delete(LOOK + i); feeds.delete(LOOK + i + ':0'); });
     const outs = [...nodes.values()].filter(n => n.type === 'OUT');
     if (outs.length !== 1) return err(outs.length ? 'ONE OUT ONLY' : 'NO OUT');
     // what is heard: OUT and what feeds it, through delays too; the rest is left out of the program
@@ -1116,8 +1128,9 @@
       else emit('BCLEAN', d, a, kind === 2 ? kNew(level) : 0, kind);
     };
     const rateMul = () => !inUp ? 1 : upRate <= 2 ? 1 << (upRate + 1) : 1 / (1 << (upRate - 2)); // (inside an UP: its rate's)
+    const val = new Map(); // "id:out" -> { a: B register } or { c: K register }, and the last step of the node it is from (after)
     try {
-      const val = new Map(); // "id:out" -> { a: B register } or { c: K register }
+      const made = /** @type {any[]} */ ([]); // (those of the node before)
       // the readers of each output, so a block register is given back after its last
       const readers = new Map();
       for (const [key, f] of feeds) { const k = f.node.id + ':' + f.out; readers.set(k, (readers.get(k) || 0) + 1); }
@@ -1155,9 +1168,10 @@
       const lastR = order.reduce((at, n, i) => inR.has(n.id) ? i : at, -1);
       for (let oi = 0; oi < order.length; ++oi) {
         const n = order[oi];
+        for (const v of made.splice(0)) v.after = code.length - 1;
         if (inR.has(n.id) && !inRegion) { emit('SAMPLE'); inRegion = true; }
         if (oi > lastR && inRegion) closeRegion();
-        const T = n.type, out = (o, v) => val.set(n.id + ':' + o, v);
+        const T = n.type, out = (o, v) => { val.set(n.id + ':' + o, v); made.push(v); };
         if (T === 'Z1' && n.src) { n.k = kNew(); out(0, { c: n.k }); continue; } // (a rack's loop: written last, below)
         if (T === 'Z1') { const z = bTake(), b = bTake(); emit('BMOV', b, z); zs.push({ n, z }); out(0, { a: b }); continue; } // (z: read here before the END writes it, a sample old)
         if (T === 'IN') { out(0, { a: 0 }); out(1, { a: 1 }); continue; }
@@ -1289,7 +1303,7 @@
           for (const o of used) {
             const k0 = kRun([0, 0, 0, hz ? 0 : P(n, 'hz'), P(n, 'fmamt')]), b = bTake();
             if (hz) emit('KMOV', k0 + 3, hz.c);
-            emit('BVCO', b, pit.a, k0, o + 16 * fm.a + 256 * sy.a + 4096 * (o === 1 && pw ? pw.a : 0));
+            emit('BVCO', b, pit.a, k0, o + (P(n, 'steady') >= 0.5 ? 4 : 0) + 16 * fm.a + 256 * sy.a + 4096 * (o === 1 && pw ? pw.a : 0));
             out(o, { a: b });
           }
           done(pit, fm, sy, pw); continue;
@@ -1546,6 +1560,7 @@
         done(x, ...more);
         out(0, { a: b });
       }
+      for (const v of made) v.after = code.length - 1;
       if (inRegion) closeRegion();
       // the delays' writes, last: each takes what feeds it (silence if nothing)
       for (const { n, line } of delays) { const x = input(n, 0, 'a'); emit('DWRITE', line, x.a); done(x); }
@@ -1555,7 +1570,7 @@
       if (l.a === 1 && r.a === 0) { const t = bTake(); emit('BMOV', t, 1); emit('BMOV', 1, 0); emit('BMOV', 0, t); }
       else if (r.a === 0) { emit('BMOV', 1, 0); if (l.a !== 0) emit('BMOV', 0, l.a); }
       else { if (l.a !== 0) emit('BMOV', 0, l.a); if (r.a !== 1) emit('BMOV', 1, r.a); }
-    } catch (e) { return !share && e.message === 'TOO MANY VALUES' ? compile(given, name, true, voice) : err(e.message); }
+    } catch (e) { return !share && e.message === 'TOO MANY VALUES' ? compile(given, name, true, voice, looks) : err(e.message); }
     let used = init.length;
     while (used > KIN && init[used - 1] === 0) --used;
     // (the version: the earliest whose instructions and registers it uses, so an engine of that version plays it)
@@ -1571,7 +1586,12 @@
     if (tables.length) prog.tables = tables;
     const v = verify(prog);
     if (!v.ok) return { ok: false, error: v.error, prog, cost: v.cost };
-    return { ok: true, error: '', prog, cost: v.cost };
+    const places = looked.map(f => {
+      const x = f && val.get(f.node.id + ':' + f.out); if (!x || (x.a == null && x.c == null)) return null;
+      const after = Math.min(x.after ?? code.length - 1, code.length - 1);
+      return after < 0 ? null : { after, op: IDX[code[after][0]], reg: x.a ?? x.c, block: x.a != null };
+    });
+    return { ok: true, error: '', prog, cost: v.cost, places };
   }
 
 

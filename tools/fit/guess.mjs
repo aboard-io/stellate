@@ -88,7 +88,7 @@ function listen(source, judged) {
 async function played() {
   const { catalog, port } = await import('../../tests/model-recording.mjs'), J = require('../../ui/fit-job.js');
   globalThis.window = globalThis;
-  require('../../ui/kit/model-shapes.js');
+  require('../../ui/kit/keybed.js'); require('../../ui/kit/model-shapes.js');
   const p = port(), out = [], roll = dice(5);
   for (const model of catalog) {
     const [lo, hi] = globalThis.S88ModelShapes.of(model.op)?.k || [40, 84], notes = [];

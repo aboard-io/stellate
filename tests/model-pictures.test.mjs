@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 const H = createRequire(import.meta.url)('./headless.js').boot(); await H.ready; const M = H.M;
-await import('../ui/music-labels.js'); await import('../ui/kit/model-shapes.js'); await import('../ui/kit/model-pictures.js');
+await import('../ui/music-labels.js'); await import('../ui/kit/keybed.js'); await import('../ui/kit/model-shapes.js'); await import('../ui/kit/model-pictures.js');
 const X = globalThis.S88ModelShapes, P = globalThis.S88ModelPictures;
 
 test('every model of the kinds the microphones know is drawn, at any setting and key, inside its own area', () => {

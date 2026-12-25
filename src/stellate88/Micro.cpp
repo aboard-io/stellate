@@ -1,6 +1,7 @@
 // The DSP-88's microcode: its instructions, the verifier and the interpreter (Micro.h; docs/STELLATE88.md section 49).
 #include "Micro.h"
 #include "MicroRest.h"
+#include "RackLook.h"
 #include "Taps.h"
 #include "FxMath.h"
 #include "Json.h"
@@ -1045,7 +1046,7 @@ bool Machine::retune(const Prog& p) {
 }
 
 // (JUICE) an oscillator that is heard runs free: from wherever it was when the key went down, a few cents its own way and
-// wandering a few more. One slower than can be heard keeps time. HZ its pitch at PIT 0; what its pace is times
+// wandering a few more. One slower than can be heard keeps time, and so does one told to (bit 2 of its wave: a counter). HZ its pitch at PIT 0; what its pace is times
 double Machine::wander(Osc& o, int which, double hz, double pit, double& ph) {
     const auto next = [&] { o.s = o.s * 1664525u + 1013904223u; return double(o.s >> 8) / double(1 << 23) - 1; };
     if (o.met && --o.left > 0) return o.pace;
@@ -1150,6 +1151,7 @@ size_t Machine::decSize() { return sizeof(Dec); }
 
 void Machine::decode() {
     const bool one = live;
+    ++decoded;
     dec.clear();
     opCache.clear();
     ncold = 0; nsuper = 0; nsampleHoist = 0; nkw = 0; qused = 0; nring = 0;
@@ -1783,7 +1785,7 @@ void Machine::execHeavy(Dec& xi, int m, double sr, double bpm, double pos16, dou
             Corner& late = *static_cast<Corner*>(xi.p);
             double ph = k[0], z = k[1], sp = k[2];
             double base = k[3] / sr; const double amt = k[4];
-            if (juice > 0 && live && xi.n < NOSC) base *= wander(osc[xi.n], xi.n, base * hertz, a[0], ph);
+            if (juice > 0 && live && xi.n < NOSC && !(q & 4)) base *= wander(osc[xi.n], xi.n, base * hertz, a[0], ph);
             for (int i = 0; i < m; ++i) {
                 const double pit = a[i], s = sy[i];
                 double* vc = cacheOf(xi);
@@ -3134,6 +3136,71 @@ void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16,
 #endif
 }
 
+// ---- a rack's lamps (RackLook.h). A scalar register is its value's own, so it is read when the sample is done; a block
+// register is another's soon after, so the program stops there to be read and goes on. An instruction left out of the
+// list, or worked out with the hoisted, is read where decode() keeps what it comes to
+void Machine::findLook() {
+    RackLook& l = *look;
+    const RackLook::List& q = l.list();
+    l.machine = this; l.madeOf = decoded; l.madeAt = l.turn; l.stops = l.rest = 0;
+    if (!pr.ok || !regs.empty() || int(pr.code.size()) != q.size) return;
+    const auto place = [&](int ins) {
+        for (size_t j = 0; j < dec.size(); ++j) if (int(dec[j].insIdx) == ins) return int(j);
+        return -1;
+    };
+    int rd[8], wr[2], nrd = 0, nwr = 0;
+    int waits = 0; // (those to stop for are kept from the end of the list till they are in order)
+    for (int i = 0; i < q.count; ++i) {
+        const RackLook::Ask& a = q.ask[i];
+        if (a.unit != 0 || a.after < 0 || a.after >= q.size || pr.code[size_t(a.after)].op != a.op) continue;
+        if (!a.block) { l.at[l.rest++] = { &K[a.reg], int16_t(i), -1 }; continue; }
+        int r = a.reg, till = a.after;
+        const double* from = r < NBUF ? B[r] : nullptr;
+        bool held = false;
+        for (int w = till; w >= 0 && from != nullptr; --w) {
+            const Ins& in = pr.code[size_t(w)];
+            blockAccess(in, rd, nrd, wr, nwr);
+            if (nwr == 0 || wr[0] != r) continue;
+            const int j = place(w);
+            if (j >= ncold) break;                                     // (it runs each sample)
+            if (j >= 0 || in.op == BSET) { from = &cst[w]; held = true; break; }
+            if (in.op == BK) { from = &K[in.a]; held = true; break; }
+            if (in.op != BMOV) { from = nullptr; break; }
+            r = in.a; from = B[r];                                     // (what it copied, as it stood here)
+            till = w;
+        }
+        if (from == nullptr) continue;
+        if (held) { l.at[l.rest++] = { from, int16_t(i), -1 }; continue; }
+        int stop = ncold;
+        while (stop < int(dec.size()) && int(dec[size_t(stop)].insIdx) <= till) ++stop;
+        l.at[RackLook::MOST - ++waits] = { from, int16_t(i), int16_t(stop - ncold) };
+    }
+    // the stops in order, before the rest
+    RackLook::At* const w0 = l.at + RackLook::MOST - waits;
+    std::sort(w0, w0 + waits, [](const RackLook::At& x, const RackLook::At& y) { return x.stop < y.stop; });
+    std::rotate(l.at, w0, l.at + RackLook::MOST);
+    l.stops = waits;
+}
+
+void Machine::runLooked(Dec* from, Dec* to, double bpm, double pos16, double inc16, int i0) {
+    RackLook& l = *look;
+    if (l.machine != this || l.madeOf != decoded || l.madeAt != l.turn) findLook();
+    const auto go = [&](Dec* a, Dec* b) {
+        if (a == b) return;
+        if (hasOs) exec<0>(a, b, 1, bpm, pos16, inc16, i0);
+        else exec<1>(a, b, 1, bpm, pos16, inc16, i0);
+    };
+    Dec* at = from;
+    for (int i = 0; i < l.stops; ++i) {
+        Dec* const stop = from + l.at[i].stop;
+        go(at, stop);
+        at = stop;
+        l.saw(l.at[i].place, *l.at[i].from);
+    }
+    go(at, to);
+    for (int i = l.stops; i < l.stops + l.rest; ++i) l.saw(l.at[i].place, *l.at[i].from);
+}
+
 void Machine::tapTrigger(int sample, float v) {
     if (tapHitPrev <= 0.5f && v > 0.5f) tapSink->pushHit(tapOff + sample, v);
     tapHitPrev = v;
@@ -3187,6 +3254,7 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         if (fm) frameChunk(*fm); // (49.6: last chunk's spectra no longer new)
         Dec* const from = dec.data() + ncold, * const to = dec.data() + dec.size();
         if (m == CHUNK) exec<CHUNK>(from, to, m, bpm, pos16, inc16, i0);
+        else if (look && live && (++look->pace & unsigned(RackLook::EVERY - 1)) == 0) runLooked(from, to, bpm, pos16, inc16, i0);
         else if (m == 1 && !hasOs) exec<1>(from, to, m, bpm, pos16, inc16, i0);
         else exec<0>(from, to, m, bpm, pos16, inc16, i0);
         for (int i = 0; i < m; ++i) { outL[i0 + i] = float(B[0][i]); outR[i0 + i] = float(B[1][i]); }
@@ -3617,7 +3685,7 @@ void MachineQuad::runLaneOp(const DecQ& xi, const Ins& in, int m, int v, double 
         double ph = K[in.b][v], z = K[in.b + 1][v], sp = K[in.b + 2][v];
         double base = K[in.b + 3][v] / sr;
         const double amt = K[in.b + 4][v];
-        if (juice[v] > 0 && xi.n < NOSC) base *= wander(osc[v][xi.n], v, xi.n, base * hertz[v], B[in.a][0][v], ph);
+        if (juice[v] > 0 && xi.n < NOSC && !(q & 4)) base *= wander(osc[v][xi.n], v, xi.n, base * hertz[v], B[in.a][0][v], ph);
         for (int i = 0; i < m; ++i) {
             const double pit = B[in.a][0][v];
             if (!(pit == c[0])) { c[0] = pit; c[1] = pow2(pit); }

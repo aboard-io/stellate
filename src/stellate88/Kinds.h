@@ -111,6 +111,7 @@ struct Ctl {
     // n samples of it, or null
     const float* rack = nullptr;
     const float* side = nullptr;
+    RackLook* look = nullptr;          // what a rack's lamps ask of this voice (RackLook.h), or null
     uint64_t now = 0;
     bow::BowHand* hand = nullptr;      // the track's bow (BowPlayer.h), for the bowed strings; null: a string played alone
 };

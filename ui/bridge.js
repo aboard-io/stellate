@@ -1094,10 +1094,11 @@ M.io = {
 {
   const TAP_MAX = 8;
   const TAP_FULL = 'At most eight taps can be watched at once.';
-  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4, drone: 5, voices: 6, wave: 7 };
+  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4, drone: 5, voices: 6, wave: 7, rack: 8 };
   // What an instrument says of itself: every reading is whole and takes the place of the last. drone: { lfo: where each of the 12 is
   // in its cycle for each of the 4 voices, 0..1, bands: the peak through each of the 13 }. voices: { slots: [note or -1, 1 while its
   // key is down, level] for each. wave: { wave: the newest 1024 points, 12000 a second, the oldest first }
+  // rack: { frame: what `rackLook` asked for, as src/stellate88/RackLook.h lays it out }
   const tapNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
   /** @type {Map<number, any>} */
   const watchersByLocal = new Map();
@@ -1142,6 +1143,7 @@ M.io = {
     if (kind === 5) { const buf = new Float32Array(61); return { buf, payload: { at: 0, live: false, lfo: buf.subarray(0, 48), bands: buf.subarray(48) } }; }
     if (kind === 6) { const buf = new Float32Array(96).fill(-1); return { buf, payload: { at: 0, live: false, slots: buf } }; }
     if (kind === 7) { const buf = new Float32Array(1024); return { buf, payload: { at: 0, live: false, wave: buf } }; }
+    if (kind === 8) { const buf = new Float32Array(2 + 3 * 128); return { buf, payload: { at: 0, live: false, frame: buf } }; }
     const pool = Array.from({ length: 2048 }, () => ({ at: 0, level: 0 }));
     return { pool, payload: { at: 0, live: false, hits: /** @type {{ at: number, level: number }[]} */ ([]) } };
   };
@@ -1206,7 +1208,7 @@ M.io = {
         }
         pay.heard = w.state.heardViews[n];
         pay.given = w.state.givenViews[n];
-      } else if (kind === 5 || kind === 6) {
+      } else if (kind === 5 || kind === 6 || kind === 8) {
         const n = Math.min(count, w.state.buf.length);
         for (let i = 0; i < n; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true);
       } else if (kind === 7) { // (what is new comes in at the end)
@@ -1275,7 +1277,7 @@ M.io = {
   M.watch = (place, kind, fn, opts) => {
     if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
     const at = parsePlace(place), kd = /** @type {Record<string, number>} */ (TAP_KINDS)[String(kind)];
-    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, hits, pitch, drone, voices or wave.');
+    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, hits, pitch, drone, voices, wave or rack.');
     const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
     const key = [...at, kd, hz].join('/'), one = { fn };
     let all = shared.get(key);

@@ -252,7 +252,7 @@ void start(Mem m, const Ctl& c, int model) {
     v.touching = 1;
     v.off0 = L(OFFDB) > -80 ? float(db(L(OFFDB))) * noise : 0;
     v.quiet = 1; // (until the first block has looked)
-    v.feed = v.shape == BAR ? L(FEED) * 1e-5f : 0;
+    v.feed = v.shape == BAR ? L(FEED) * 1e-5f * float(48000 / c.sr) : 0; // (as much a second at any rate)
     v.freed = 0;
     if (L(PLUCK) > 0.5f) { // drawn aside and let go: every mode starts at its place, blunted by the time the edge takes to leave
         const double away = tau * s88m::pow(speed, -0.35); // (a quicker hand, a sharper edge)

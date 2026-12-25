@@ -19,6 +19,7 @@
 #include <vector>
 
 namespace s88 {
+struct RackLook;
 namespace unit {
 
 constexpr int maxIn = 192, maxOut = 32, maxPort = 4;
@@ -116,6 +117,7 @@ struct Unit {
     virtual double work() const { return 0; }   // put in by a player or an audio input since reset(), J
     virtual double lost() const { return 0; }   // given up as heat or sound since reset(), J (when books is on)
     virtual bool done() const { return true; }  // nothing more to hear once the key is up
+    virtual void setLook(RackLook*) {}         // a rack's: what its lamps ask of it (RackLook.h), or null
     bool books = false;
     uint64_t plugged[maxIn / 64] = {}, heard = 0; // the inputs a cord is in and the outputs one is taken from, a bit each (set by the graph): what a jack normally gets, it gets until then
     bool plug(int i) const { return plugged[i >> 6] >> (i & 63) & 1; }

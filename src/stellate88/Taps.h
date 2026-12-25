@@ -34,6 +34,7 @@ enum TapKind : uint8_t {
     TAP_VOICES = 6, // a track's voices: which slot has which note
     // The sound itself, thinned out to about 12000 points a second: enough for a picture.
     TAP_WAVE = 7,
+    TAP_RACK = 8,   // a track's rack: what its lamps ask of the newest note (RackLook.h, frame)
     TAP_KINDS
 };
 
@@ -68,7 +69,7 @@ struct TapReadout {
     // Spectrum: in[96], out[96] (count = 96).
     // Pitch: heard[count], given[count], as note numbers with cents after the point. 0 where there is no note.
     // Drone: 12 LFOs of 4 voices, 0..1, then 13 band peaks (count = 61). Voices: 3 for each slot (count = 3 * slots): its note
-    // or -1, 1 while its key is down, its level. Wave: the points since the last reading.
+    // or -1, 1 while its key is down, its level. Wave: the points since the last reading. Rack: RackLook.h, frame.
     std::vector<float> values;
     std::vector<TapHit> hits;
 };
