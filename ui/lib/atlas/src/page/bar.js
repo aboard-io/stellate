@@ -17,7 +17,7 @@ function mountBar(box, app) {
   }
   function show() {
     const s = app.state(), r = app.laid(), wide = r.w / r.type, side = app.sides(), mine = app.bars();
-    const way = app.way(s.front ?? s.eye?.id ?? (app.hasMap() ? s.chosen : null) ?? app.root);
+    const way = app.way(s.front ?? (s.eye?.id || null) ?? (app.hasMap() ? s.chosen : null) ?? app.root);
     const now = JSON.stringify([way.map((/** @type {any} */ t) => [t.id, t.name]),
       wide >= 700, r.w, r.type, side, app.hasMap(), s.front, s.open.length,
       [...mine, 'undo', 'redo'].map((/** @type {any} */ e) => app.can(e.id || e)),

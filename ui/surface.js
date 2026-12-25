@@ -4,7 +4,7 @@
 // the rooms set. follow() goes from the second to the first, and heed() from the first to the second. Defines window.S88Surface.
 (function () {
 'use strict';
-const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, Doc = W.S88Doc, P = W.S88Plain, Places = W.S88SurfacePlaces;
+const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, Doc = W.S88Doc, P = W.S88Plain, Places = W.S88SurfacePlaces, Where = W.S88SurfaceWhere;
 const Labels = W.S88MusicLabels, Chapter = W.S88Chapter;
 const { h, icon, closeMenu } = P;
 const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keymaps;
@@ -16,6 +16,7 @@ let room = null;        // the room that is open: { id, name, own, box, on }
 let world = null;       // the library's map, while it is open: { host, opening, atlas }
 let ready = false, whole = false;
 const chapters = new Map(), bodies = new Set();
+const views = new Map(); // the places that say where in them one is, by id: { read(), go(text) }
 
 // ======================================================================= the places
 let shape = '', extra = null; // (extra: a studio, a lesson or a chapter that is open, and is not in the list of rooms)
@@ -81,14 +82,24 @@ function heed() {
 function body(box, draw, more = {}) {
   let rests = false, late = false;
   const self = {
-    paint() { if (rests || !box.clientWidth) { late = true; return; } late = false; draw(); },
+    paint() {
+      if (rests || !box.clientWidth) { late = true; return; }
+      late = false;
+      draw();
+      if (goals.has(more.id)) queueMicrotask(() => land(more.id));
+    },
     resize() { g.keep(self.paint); },
     rest() { rests = true; },
     wake() { rests = false; if (late) g.keep(self.paint); },
     ...more,
-    close() { bodies.delete(self); more.close?.(); },
+    close() {
+      bodies.delete(self);
+      if (views.get(more.id) === self.view) views.delete(more.id);
+      more.close?.();
+    },
   };
   bodies.add(self);
+  if (more.view) views.set(more.id, more.view);
   requestAnimationFrame(() => { if (bodies.has(self)) g.keep(self.paint); });
   return self;
 }
@@ -101,18 +112,21 @@ function pane(box, name) {
   box.append(el);
   return el;
 }
-const song = region => { const box = pane(region, ''); return body(box, () => box.replaceChildren(g.arrange(box))); };
+function song(region) {
+  const box = pane(region, ''), draw = () => box.replaceChildren(g.arrange(box));
+  return body(box, draw, { id: 'song', view: Where.song(g, box, draw) });
+}
 
 function work(region, thing) {
   const { tab } = Places.meaning(thing.id);
   if (tab === 'lines') return lines(region, thing);
-  const box = pane(region, 'draw');
+  const box = pane(region, 'draw'), view = tab === 'notes' ? g.notesView() : Where.cards(g, box, () => g.paint());
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (Places.editor(g.U.tab, g.U.t) !== thing.id) return;
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     g.work(tab, box);
-  }, { region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
+  }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
 
 /** an effect opens in the place it is in, over its neighbours there, and nowhere else */
@@ -148,7 +162,12 @@ function lines(box, thing) {
     draw();
   };
   box.addEventListener('wheel', wheel, { passive: false });
-  return body(box, draw, { close() { box.removeEventListener('wheel', wheel); grown.hide(); } });
+  const seen = () => (box.clientWidth - grown.HEAD - 24) / wide;
+  const view = {
+    read: () => from > 2 ? Where.range(from / wide, from / wide + seen()) : '',
+    go(text) { const r = Where.ranged(text); if (r) { from = r.from * wide; draw(); } },
+  };
+  return body(box, draw, { id: thing.id, view, close() { box.removeEventListener('wheel', wheel); grown.hide(); } });
 }
 
 function library(box) {
@@ -162,6 +181,7 @@ function roomBody(box, thing) {
   const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null };
   asked = null;
   room = mine;
+  W.S88Rooms.opened(e.view || '');
   B.stop();
   closeMenu();
   // (a studio has a sound of its own)
@@ -182,7 +202,7 @@ function roomBody(box, thing) {
     close() {
       mine.gone = true;
       mine.on?.close?.();
-      if (room === mine) room = null;
+      if (room === mine) { room = null; W.S88Rooms.opened(''); }
       if (extra?.id === id) extra = null;
       document.body.classList.toggle('roomed', !!room);
       bar();
@@ -195,7 +215,7 @@ async function fill(mine, el, e) {
   await new Promise(requestAnimationFrame);
   if (mine.gone) return;
   let on;
-  if (mine.own.key === 'manual') on = await chapter(mine.id, el, e.at);
+  if (mine.own.key === 'manual') on = await chapter(mine.id, el, e.at || e.view);
   else { el.replaceChildren(); on = await W.S88Rooms.mount(mine.id, el, g); }
   if (mine.gone) return void on.close?.();
   mine.on = on;
@@ -220,6 +240,10 @@ async function chapter(id, box, at) {
   await W.S88Rooms.need('doc-cells-plane.js');
   W.S88PlaneCells.dress(box, c, g);
   if (at) setTimeout(() => Chapter.show(box, at), 60);
+  // (the heading one reads under is where one is)
+  const all = [...text.querySelectorAll('h2[data-at]')];
+  const now = () => all.findLast(q => q.getBoundingClientRect().top < box.getBoundingClientRect().top + 120);
+  W.S88Rooms.stand({ view: () => now()?.dataset.at || '', go: to => Chapter.show(box, to) });
   return {};
 }
 
@@ -227,7 +251,10 @@ let asked = null; // what is entered: { id, name, at }
 /** a room, a studio, a lesson or a chapter, by its id or its card in the library */
 function enter(e) {
   if (typeof e === 'string') e = B.get(e) || { id: e };
-  if (room?.id === e.id) return;
+  if (room?.id === e.id) {
+    if (shown() === e.id) return void W.S88Rooms.go(e.view || '');
+    leave(); // (it has moved on to another thing since)
+  }
   const own = ownOf(e.id);
   if (!own && !['learn', 'studios', 'racks'].includes(e.shelf)) return;
   if (own?.key === 'manual' && !chapters.has(e.id.slice(7))) return;
@@ -298,7 +325,7 @@ function toWorld(hash) {
 
 // ======================================================================= the bar
 let barEl = null, barKey = '';
-const hostNow = () => { const e = room && B.get(room.id); return e?.host ? e : null; };
+const hostNow = () => { const e = room && B.get(shown()); return e?.host ? e : null; };
 /** the studio that is open, as it is, put on the chosen sound */
 function useRoom() {
   const e = hostNow(), w = room.box.querySelector('iframe')?.contentWindow;
@@ -383,15 +410,41 @@ function sideTurn(on) {
 // ======================================================================= the address
 let pushed = false, unwinding = false, still = false;
 let waiting = ''; // an address whose place is in what is still being read
+/** the room that is open as it is now: a rack, say, has a menu to another rack. That is a place too, if the library has it */
+function shown() {
+  const now = W.S88Rooms.shows();
+  return now && B.get(now) ? now : room.id;
+}
+/** the camera of the map, where nothing is open on it and a hand has moved it */
+function camera() {
+  if (!/map/.test(app.shell.effective) || app.state.front) return null;
+  const { id, eye } = app.place;
+  return eye && { id, at: Where.eye({ ...eye, wide: eye.wide / innerWidth }) };
+}
+/** where a person is, as an address has it: { place, at, song } */
+function here() {
+  // (by what is open, not by `room`: a body is made a moment after its place is opened)
+  const inside = covered();
+  if (inside) {
+    const mine = room?.id === inside, now = mine ? shown() : inside, rack = mine && W.S88Rooms.shows();
+    const at = mine ? W.S88Rooms.view() || (rack && rack !== now ? rack.replace(/^\w+:/, '') : '') : '';
+    return { place: now + '/in', at };
+  }
+  const eye = camera(), place = cardAt() || editing() || 'song';
+  if (eye && place === 'song') return { place: eye.id, at: eye.at };
+  const read = id => views.get(id)?.read() || '';
+  return { place, at: place === cardAt() ? '' : read(place), song: place === 'song' ? '' : read('song') };
+}
+const heldPlace = () => { try { return decodeURIComponent(Where.split(location.hash.slice(1)).place); } catch { return ''; } };
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
   if (still || waiting || world || !ready) return;
-  // (by what is open, not by `room`: a body is made a moment after its place is opened)
-  const inside = covered();
-  const at = inside ? inside + '/in' : cardAt() || editing() || 'song', hash = '#' + at;
+  const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   const stepped = offTheMap;
   offTheMap = false;
-  if (location.hash === hash) return;
+  // (where one is in it is written when that has come to rest)
+  if (heldPlace() === place) { if (inside) pushed ||= !!history.state?.room; return; }
+  landed = null;
   try {
     if (stepped && !inside) return history.pushState({ fromMap: 1 }, '', hash);
     if (inside && !pushed) { history.pushState({ room: 1 }, '', hash); pushed = true; }
@@ -399,11 +452,52 @@ function address() {
     else history.replaceState(history.state, '', hash);
   } catch { /* (a page that may not) */ }
 }
+// ---- where one is in a place, written once it has been the same for a moment. An address that was followed stays as it was
+// given until a hand moves something: it may say more than a small window can show
+let looked = '', landed = null;
+const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
+function settled() {
+  if (document.hidden || still || waiting || world || !ready || unwinding || goals.size) return;
+  if (room) named();
+  const now = '#' + Where.join(here());
+  if (now !== looked) { looked = now; return; }
+  if (landed) {
+    landed.now ??= now;
+    if (landed.now === now) return;
+    landed = null;
+  }
+  if (location.hash === now || decodeURI(location.hash) === now) return;
+  try { history.replaceState(history.state, '', now); } catch { /* (a page that may not) */ }
+}
+setInterval(settled, 125);
+/** a room that has moved on to another thing is called by the name of that */
+function named() {
+  const id = shown(), name = id === room.id ? room.name : B.get(id).name;
+  if (room.called === id || !room.box) return;
+  room.called = id;
+  room.box.setAttribute('aria-label', name);
+  if (extra) { extra.name = name; plant(); }
+  bar();
+}
+/** the view that an address asked for, in the place that is there now */
+function land(id) {
+  const at = goals.get(id);
+  goals.delete(id);
+  if (at) views.get(id)?.go(at);
+}
+/** to views of places that are open, or are on their way: { id: at } */
+function look(to = {}) {
+  goals.clear();
+  for (const [id, at] of Object.entries(to)) if (at) goals.set(id, at);
+  landed = { now: null };
+  // (a place that never comes holds nothing up)
+  setTimeout(() => goals.clear(), 4000);
+}
 /** a card open in the library is the address while it is open */
 const cardAt = () => !finder.shut && finder.chosen?.id || '';
 addEventListener('hashchange', () => {
   if (unwinding) { unwinding = false; return address(); }
-  pushed = false;
+  pushed = !!history.state?.room;
   arrive(location.hash.slice(1));
 });
 
@@ -412,22 +506,40 @@ function arrive(hash) {
   if (/^map(\/|$)/.test(hash)) return toWorld('#' + hash);
   if (/^(at|in)\//.test(hash)) return toWorld('#map/' + hash);
   if (world) close('lib');
-  if (room && room.id !== decodeURIComponent(hash).replace(/\/in$/, '')) leave();
+  const to = decodeURIComponent(Where.split(hash).place).replace(/\/in$/, '');
+  if (room && shown() !== to) leave();
   return visit(hash);
 }
-function visit(id) {
+function visit(address) {
   // (a song or a sound that came in the address)
-  if (/^[sp]=/.test(id)) { W.S88DawFiles.link(g, '#' + id).then(() => address()); return true; }
-  id = decodeURIComponent(id || '');
+  if (/^[sp]=/.test(address)) { W.S88DawFiles.link(g, '#' + address).then(() => settled()); return true; }
+  const q = Where.split(address || ''), at = decodeURIComponent(q.at);
+  let id = decodeURIComponent(q.place);
   if (/\/in$/.test(id)) {
     id = id.slice(0, -3);
     if (!B.get(id) && !ownOf(id)) return false;
-    enter(id);
+    look();
+    if (room && shown() === id) { W.S88Rooms.go(at); return true; }
+    enter({ ...(B.get(id) || { id }), view: at });
     return opened().includes(id);
   }
   if (id.startsWith('manual.')) { if (!chapters.has(id.slice(7))) return false; enter(id); return true; }
+  // (only the map has a camera, so that is what an address with one is of)
+  const eye = Where.camera(at);
+  if (eye) {
+    look();
+    shell('map');
+    app.goTo(`#/at/${encodeURIComponent(id)}?eye=${eye.x},${eye.y},${eye.wide * innerWidth}`);
+    return true;
+  }
   const to = Places.address(id);
-  if (to) { show(to); return true; }
+  if (to) {
+    const part = to.tab === 'notes' && at ? g.notesView().part(at) : null;
+    if (part != null) to.k = part;
+    look(to.song ? { song: at } : { [Places.editor(to.tab, to.t ?? g.U.t)]: at, song: decodeURIComponent(q.song) });
+    show(to);
+    return true;
+  }
   if (!B.get(id) && !B.shelves.some(s => s.id === id)) return false;
   finder.open(id, '');
   return true;
@@ -444,7 +556,7 @@ function show(to) {
     A.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
     A.U.audio.clip = to.clip;
   }
-  if (to.song) { if (small()) U.shut = true; } else { U.sel = []; U.tab = to.tab; U.shut = false; }
+  if (to.song) { if (small() || to.alone) U.shut = true; } else { U.sel = []; U.tab = to.tab; U.shut = false; }
   if (to.more) U.open.add(to.card);
   follow();
   g.paint();
@@ -905,7 +1017,7 @@ const S88Surface = W.S88Surface = {
   get app() { return app; },
   get mapped() { return !!world; },
   get atlas() { return world?.atlas?.map; },
-  get room() { return room ? { id: room.id, at: '', on: !!room.on } : null; },
+  get room() { return room ? { id: room.id, at: W.S88Rooms.view(), on: !!room.on } : null; },
   get finder() { return finder; },
   known: id => !!Places.address(id),
   route: key => world?.atlas?.route(key),

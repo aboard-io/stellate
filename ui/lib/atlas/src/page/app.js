@@ -326,6 +326,7 @@ function createApp(at, o, more = {}) {
     blame: (/** @type {string} */ code, /** @type {string} */ where, /** @type {unknown} */ e, /** @type {string} */ id) => engine.blame({ ...faultOf(code, where, told(e), 'no error', 'see the cause', e), thing: id }),
     state: own, laid: () => laid, run, can: (/** @type {string} */ c) => api.can(c),
     pressed: (/** @type {string} */ c) => engine.pressed(c), entry, nameOf,
+    /** a map says where the eye is, once it rests @param {any} at */ eye: at => engine.inner('eye.at', at),
     still: stillNow, say, immediate: (/** @type {string} */ id) => immediate === id,
     hasMap, list: showList,
     tipOf: (/** @type {any} */ e) => e.command.doc + (o.shortcuts !== false && e.keys[0] ? ` (${keyName(e.keys[0])})` : ''),

@@ -68,7 +68,23 @@ function mountMap(box, app) {
       if (chosen() !== app.state().chosen) app.choose(chosen());
     },
     told(/** @type {string} */ t) { if (!led && app.state().front === null) app.say(t); },
+    // (the eye has come to rest: where it is belongs to the state, so that an address and Back have it)
+    address() { if (!led && app.hasMap() && app.state().front === null) eyeTold(); },
   });
+  /** where the eye is as the state has it, as text */ let eyed = '';
+  const same = (/** @type {any} */ e) => e?.wide ? [e.id, e.x, e.y, e.wide].join() : '';
+  function eyeTold() {
+    const at = map.model.spot(), eye = at ? { id: at.id, x: at.eye[0], y: at.eye[1], wide: at.eye[2] } : null;
+    if (same(eye) === eyed) return;
+    eyed = same(eye);
+    app.eye(eye || { id: '' });
+  }
+  /** an address or a program put the eye somewhere else @param {any} eye */
+  function eyeTo(eye) {
+    eyed = same(eye);
+    if (eyed) map.run('eye.over', { id: eye.id, x: eye.x, y: eye.y, wide: eye.wide, now: true });
+    else map.run('eye.home', undefined);
+  }
 
   /** goes on from what the state says to what the map shows */
   let pending = '';
@@ -98,6 +114,7 @@ function mountMap(box, app) {
         if (s.chosen === null) map.run('choose.none', undefined);
         else if (app.thing(s.chosen)) map.go(s.chosen, { now: app.still() || pending === s.chosen });
       }
+      if (at === 'free' && id === null && s.eye && same(s.eye) !== eyed) eyeTo(s.eye);
     } finally { led = false; }
     if (s.chosen === null || app.thing(s.chosen)) {
       was = s.chosen;

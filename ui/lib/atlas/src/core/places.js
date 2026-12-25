@@ -20,7 +20,7 @@ const FRESH = Object.freeze({ folded: Object.freeze([]), sizes: Object.freeze({}
 
 /** what the address says @param {Own} s */
 const placeOf = s => Object.freeze({
-  id: s.front ?? s.eye?.id ?? s.chosen ?? '', open: s.front !== null,
+  id: s.front ?? (s.eye?.id || null) ?? s.chosen ?? '', open: s.front !== null,
   with: Object.freeze(s.open.map(p => p.id).filter(p => p !== s.front)),
   ...(s.front === null && s.eye?.wide ? { eye: Object.freeze({ x: s.eye.x, y: s.eye.y, wide: s.eye.wide }) } : {}),
 });

@@ -150,9 +150,17 @@ const addHere = (el, k, t) => { const tr = S().tracks[t], used = tr.patterns.map
   const fresh = () => { const n = tr.patterns.length; if (n >= E.PATTERNS_MAX) return say(msg('daw-this-sound-has-all-the-patterns')); if (act('cell.newNotes', { k, t })) pickCell(k, t); };
   if (!used.length) { const e = tr.patterns.findIndex(p => !p.notes.length); if (e >= 0) put(e); else fresh(); return; }
   menu(el, [{ head: msg('daw-in', { name: nice(tr.name), part: secName(k) }) }, { label: msg('daw-new-empty'), go: fresh }, '-', ...used.map(x => ({ label: nice(x.p.name), note: msg('daw-pattern-notes', { count: x.p.notes.length }), go: () => put(x.i) }))], { label: msg('daw-add') }); };
+/** the room for the bars in BOX, and how wide they are all together before a hand has made them wider */
+const laneRoom = box => box.clientWidth - (box.clientWidth < 640 ? 124 : 216) - 54;
+const laneLeast = box => Math.max(laneRoom(box), bars() * (box.clientWidth < 640 ? 9 : 7));
+/** the zoom at which COUNT bars are what is seen in BOX. An address may ask for more bars than a hand can: then all of them fit */
+const zoomFor = (box, count) => {
+  const room = laneRoom(box), least = laneLeast(box), seen = count < bars() ? room + 54 : room;
+  return clamp(seen / count * bars() / least, Math.min(1, room / least), 12);
+};
 /** the song in BOX, which it goes by: its sounds down, its parts across */
 function arrange(box) {
-  const s = S(), n = s.tracks.length, phone = box.clientWidth < 640, room = box.clientWidth - (phone ? 124 : 216) - 54, W = Math.round(Math.max(room, bars() * (phone ? 9 : 7)) * U.zoom); ppb = W / bars();
+  const s = S(), n = s.tracks.length, phone = box.clientWidth < 640, W = Math.round(laneLeast(box) * U.zoom); ppb = W / bars();
   const top = X.top(W, ppb), under = s.tracks.map((_, t) => X.under(t, W)), extra = top.concat(under.flat()).reduce((a, x) => a + x.h, 0);
   const avail = box.clientHeight - 38 - 48 - 4 - extra; rh = clamp(Math.floor(avail / n), 44, 78);
   const wide = z => { const v = $('.surface'), mid = v ? (v.scrollLeft + v.clientWidth / 2) / ppb : 0; U.zoom = clamp(z, 1, 12); paint(); requestAnimationFrame(() => requestAnimationFrame(() => { const q = $('.surface'); if (q) q.scrollLeft = mid * ppb - q.clientWidth / 2; })); };
@@ -489,14 +497,14 @@ async function openPage() {
   else if (!old && !window.__JUCE__ && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
-  N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized, addHere, get enter() { return LENT && LENT.enter; } });
+  N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });
   X = window.S88DawRows({ U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
   LENT = helpers(); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

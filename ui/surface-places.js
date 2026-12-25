@@ -45,13 +45,14 @@ function tree(g, rooms) {
   ] };
 }
 
-/** what an address of the page asks for: { tab, t, k, pad, clip, card }, { song, k } or null */
 /** the first control of each stage of the whole song */
 const OF_MASTER = { gain: 'mix.consoleDrive', bus: 'mix.busThr', glue: 'mix.glue', tape: 'mix.tape', limit: 'mix.limiter', tone: 'song.eq.low', out: 'master' };
+/** what an address of the page asks for: { tab, t, k, pad, clip, card, more, control }, { song, k } or null */
 function address(id) {
   const own = meaning(id);
   if (own) return own;
-  if (!id || id === 'song' || id === 'whole' || /^over\b/.test(id)) return { song: true };
+  if (id === 'song') return { song: true, alone: true };
+  if (!id || id === 'whole' || /^over\b/.test(id)) return { song: true };
   let m = /^part(\d+)$/.exec(id);
   if (m) return { song: true, k: Number(m[1]) - 1 };
   // (what the whole song goes through is on one card, with its Glue, Tape and Limiter under More)

@@ -198,6 +198,7 @@ root.S88Notation=function(el,g,{steps,progress,keep,reading,voice}){
     if(selected)selected.parentElement.parentElement.scrollLeft=selected.offsetLeft-nav.clientWidth/3;
   }
   draw();
+  root.S88Rooms.stand({ view: () => String(i + 1), go: v => { if (+v >= 1 && +v <= mixed + 1 && +v !== i + 1) open(v - 1); } });
   return {paint(){},close(){voice.close();}};
 };
 })(window);

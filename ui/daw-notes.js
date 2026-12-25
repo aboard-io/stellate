@@ -51,8 +51,10 @@ const SUNG = {
 };
 
 window.S88DawNotes = g => {
-const { U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, sized } = g;
+const { U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized } = g;
 let live = null; const seen = {};
+/** how each pattern was first seen, before a hand moved it */ const homes = {};
+/** the view of the notes in front, and what an address asks of the next one to be made */ let front1 = null, wish = null;
 let voice = null; const sungs = () => voice || (window.S88DawSung && (voice = window.S88DawSung(g))); // (ui/daw-sung.js: the notes of a track of recordings)
 /** the commands work on the pattern in front: this says which that is */
 const aim = () => { const p = patAt(U.k, U.t), at = A.U; at.track = U.t; at.page = 'notes'; if (p >= 0 && !(R().editCell && R().editCell.k === U.k && R().editCell.t === U.t && R().editCell.p === p)) R().editCell = { k: U.k, t: U.t, p, existing: true }; return p; };
@@ -72,6 +74,7 @@ const cycleOf = (tr, r) => { if (!r) return null; const each = 16 / perBar(tr), 
 
 /** the editor, for a part's pattern of a sound (the ones in front, if not said), put into an element */
 function notes(body, k0 = U.k, t0 = U.t) {
+  front1 = null;
   const k = k0, t = t0, tr = S().tracks[t], pi = patAt(k, t), host = !!U.host;
   /** a command, on this pattern. On a page with several open it comes to the front first */
   const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label) => { front(); return run0(id, args, merge, label); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, args || {}); if (host) { [U.k, U.t] = was; aim(); } return r; };
@@ -179,8 +182,32 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const fit = () => {
     if (!roll.isConnected) return; const mine = U.k === k && U.t === t, xs = R().xs; measure(...zoomed()); const was = seen[keyNow], [a0, b0] = half();
     if (was && was.fold === fold) { roll.scrollTop = (was.row + (drum || fold ? 0 : hi - was.hi)) * RH - b0; if (was.rh === RH && (!sung || was.ht === roll.clientHeight)) roll.scrollTop = was.top + (drum || fold ? 0 : hi - was.hi) * RH; roll.scrollLeft = mine && was.xs !== xs ? xs * sw() : was.sw === sw() ? was.left : was.step * sw() - a0; } else if (!drum) { const m = used.size ? (Math.min(...used) + Math.max(...used)) / 2 : homeNote(tr); let r = rows.findIndex(n => n <= m); if (r < 0) r = rows.length / 2; roll.scrollTop = r * RH - (roll.clientHeight - TOP - LOUD) / 2; }
-    if (sung) sung.reveal(roll, view, KW, TOP); draw(); note(); roll.onscroll = () => { if (!roll.isConnected) return; note(); /* (a page made again just after a scroll: this one is gone, and its place is no place) */ const [a, b, u, v] = seenNow(rows.length * RH); if (!drawn || a < drawn[0] || b > drawn[1] || u < drawn[2] || v > drawn[3]) draw(); };
+    if (sung) sung.reveal(roll, view, KW, TOP); if (!was) homes[keyNow] = stood(); laid = true; if (wish) grant(); draw(); note(); roll.onscroll = () => { if (!roll.isConnected) return; note(); /* (a page made again just after a scroll: this one is gone, and its place is no place) */ const [a, b, u, v] = seenNow(rows.length * RH); if (!drawn || a < drawn[0] || b > drawn[1] || u < drawn[2] || v > drawn[3]) draw(); };
   };
+
+  // ---- where one is in it, for the address: the bars of the song that are seen, and the pitches (ui/surface-where.js)
+  let laid = false;
+  const stood = () => [roll.scrollLeft, roll.scrollTop, sw(), RH], base = sung ? from0 : secStart(k), Where = () => window.S88SurfaceWhere;
+  /** the part of the song a bar is in */
+  const partAt = b => { let at = 0; S().sections.forEach((_, i) => { if (secStart(i) <= b + 0.001) at = i; }); return at; };
+  function read() {
+    const now = stood(), home = homes[keyNow], moved = !home || now.some((v, i) => Math.abs(v - home[i]) > (i < 2 ? 3 : 0.05));
+    if (!laid || !moved && !k) return '';
+    const from = now[0] / sw() / spb, to = Math.min(grid, (now[0] + roll.clientWidth - KW) / sw()) / spb, out = [Where().range(base + from, base + to)];
+    const first = clamp(Math.round(now[1] / RH), 0, rows.length - 1), last = clamp(Math.round((now[1] + roll.clientHeight - TOP - LOUD) / RH) - 1, first, rows.length - 1);
+    if (moved && !drum) out.push(Where().pitch(rows[last]) + '-' + Where().pitch(rows[first])); else if (moved && first) out.push('r' + (first + 1));
+    // (a pattern can be longer than its part: then the bar does not say which part it is)
+    if (!sung && partAt(base + from) !== k) out.push('p' + (k + 1));
+    return out.join();
+  }
+  function grant() {
+    const parts = wish.split(','), r = Where().ranged(parts[0]), q = parts.map(Where().pitches).find(Boolean), row = parts.map(x => /^r(\d+)$/.exec(x)).find(Boolean); wish = null; if (!r) return;
+    const from = Math.max(0, r.from - base) * spb, steps = Math.max(1, Math.min(grid, (r.to - base) * spb) - from), at = n => { const i = rows.findIndex(x => x <= n); return i < 0 ? rows.length - 1 : i; };
+    run('roll.zoom', { axis: 'x', to: (roll.clientWidth - KW) / steps });
+    if (q && !drum) run('roll.zoom', { axis: 'y', to: (roll.clientHeight - TOP - LOUD) / (at(q.low) - at(q.high) + 1) });
+    measure(...zoomed()); roll.scrollLeft = from * sw(); if (q && !drum) roll.scrollTop = at(q.high) * RH; else if (row) roll.scrollTop = (row[1] - 1) * RH;
+  }
+  front1 = { read, go(text) { wish = text; if (laid && roll.isConnected) { grant(); draw(); note(); } } };
 
   // ---- the rows' names: a pad plays, and its menu fills, clears or shifts its row
   const rowMenu = (el, n) => menu(el, [{ head: names[n] }, ...[[1, msg('notes-fill-every-step')], [2, msg('notes-fill-every-2-steps')], [cyc ? cyc.one : beatSteps, msg('notes-fill-every-beat')], [(cyc ? cyc.one : beatSteps) * 2, msg('notes-fill-every-2-beats')]].filter(([e], i, l) => e >= 1 && l.findIndex(z => z[0] === e) === i).map(([every, word]) => ({ label: word, go: () => run('drum.fill', { pad: n, every }) })), !cyc && !triple && spb >= 8 && { label: msg('notes-fill-beats-2-and-4'), go: () => run('drum.fill', { pad: n, every: beatSteps * 2, from: beatSteps }) }, '-',
@@ -295,6 +322,20 @@ const keys = e => {
 };
 /** where it is playing, each frame */
 const tick = () => { if (!live || !live.e.isConnected) return; if (live.sung) live.sung.making(); const s = live.sung ? playing() ? live.sung.at() : null : playing() && (S().tracks[live.t].cur === live.pi || (M.status && M.status.cur && M.status.cur[live.t] === live.pi)) ? A.playStep(live.t) : null; live.e.style.display = s == null ? 'none' : 'block'; if (s != null) live.e.style.transform = `translateX(${live.KW + s * live.sw()}px)`; };
-return { notes, keys, tick, run: run0 };
+/** the view of the notes. Which part of the song it is, is said by its first bar, before the notes of that part are made */
+const view = () => ({
+  // (a part where this sound has no notes is still that part)
+  read: () => front1 ? front1.read() : U.k ? window.S88SurfaceWhere.range(secStart(U.k), secStart(U.k) + secBars(S().sections[U.k])) : '',
+  go(text) { if (front1 && live) front1.go(text); else wish = text; },
+  part(text) {
+    const said = /(?:^|,)p(\d+)$/.exec(text), r = window.S88SurfaceWhere.ranged(text.split(',')[0]);
+    if (said) return clamp(said[1] - 1, 0, S().sections.length - 1);
+    if (!r) return null;
+    let at = 0;
+    S().sections.forEach((_, i) => { if (secStart(i) <= r.from + 0.001) at = i; });
+    return at;
+  },
+});
+return { notes, keys, tick, view, run: run0 };
 };
 })();
