@@ -7266,6 +7266,9 @@ tree-post = Post
 # Track
 tree-post-office = Post office
 
+# Labs > The Table
+tree-pour = Pour
+
 # Labs > West
 tree-power = Power
 

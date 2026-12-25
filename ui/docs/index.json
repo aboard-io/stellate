@@ -19365,7 +19365,7 @@
   "group": "Commands",
   "number": "7.134",
   "path": "ref/cmd-tabletop",
-  "cells": 22,
+  "cells": 23,
   "heads": [
    {
     "id": "tabletop-add",
@@ -19418,6 +19418,10 @@
    {
     "id": "tabletop-place",
     "text": "tabletop.place"
+   },
+   {
+    "id": "tabletop-pour",
+    "text": "tabletop.pour"
    },
    {
     "id": "tabletop-preset",

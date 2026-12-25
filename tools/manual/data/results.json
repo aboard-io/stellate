@@ -1128,6 +1128,7 @@
 "58997e51ea90":"40\n55\n70\n85\n100\n20",
 "58a577a91204":"Which is slow?",
 "58b1b80062c8":"song.micro[0].graph.defaults[1]: was 50, now 80\nsong.micro[0].defaults[1]: was 50, now 80",
+"58cce0ba6bd1":"song.tracks[0].host.state.pour: added [0,0,20]",
 "58d936e4d963":"A step",
 "58dc4c94188d":"song.tracks[1].patch.drv.arp.rows length: was 4, now 0",
 "58e7323c2053":"song.tracks[2].patch.filter: was 1, now 0\nsong.tracks[2].patch.ops[0].pos: was 85, now 0\nsong.tracks[2].patch.ops[0].env.a: was 2, now 1\nsong.tracks[2].patch.ops[0].env.s: was 80, now 100\nand 4 more changes",

@@ -2,7 +2,7 @@
 //   node tests/table/harp.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { standard, start, table, usual, change, rms, db, T, SR } from './harness.mjs';
+import { standard, start, table, usual, change, rms, db, T, SR, peak } from './harness.mjs';
 
 standard('harp', { silent: {} });
 
@@ -72,4 +72,39 @@ test('untied, it is heard by the two microphones, later and softer the farther o
   const far = async y => { const e = await start(T.state({ ...harp(PLAIN, [], []), mics: [[-20, y, 45], [20, y, 45]] }), { note: 48 }), b = e.render(1.2); let first = 0; while (first < b.L.length && Math.abs(b.L[first]) < 1e-5) ++first; return { loud: level(b, 0.1, 1), first }; };
   const a = await far(40), b = await far(400), tied = level((await start(harp(PLAIN), { note: 48 })).render(1.2), 0.1, 1); console.log('  by a string', tied.toFixed(1), 'dB, at 40 cm', a.loud.toFixed(1), 'at 400 cm', b.loud.toFixed(1), 'and', b.first - a.first, 'samples later');
   assert(a.loud > tied - 8 && a.loud < tied + 3); assert(a.loud - b.loud > 12 && a.loud - b.loud < 22); assert(Math.abs((b.first - a.first) - 340 / 343 * 480) < 90);
+});
+
+test('an untied speaker wakes the harp through the air, less from farther away', async () => {
+  const answer = async (x, HEARS = 100, tied = false) => {
+    // The silent fan takes the keys. Read the harp alone, before the room microphones.
+    const s = table([['harp', 0, 0, { ...PLAIN, HEARS }], ['in', x, 0],
+      ['fan', 0, -90, { SPEED: 0, AIR: 0 }], ['out', 80, 0]],
+    [[0, 0, 3, 0], ...(tied ? [[1, 0, 3, 0]] : [])], { chosen: 2 });
+    const e = await start(s, { note: 48 });
+    e.render(0.5);
+    return e.status().tabletop.things[0][0];
+  };
+  const near = await answer(-30), far = await answer(-300);
+  assert(near > far * 5 && far > 0, [near, far].join());
+  assert.equal(await answer(-30, 0), 0);
+  assert.equal(await answer(-30, 100, true), 0);
+});
+
+test('water falling on the harp flattens its strings, a miss leaves them dry', async () => {
+  const note = async y => {
+    const s = T.state({ ...harp(PLAIN), pour: [25, y, 20] });
+    const e = await start(s, { note: 48 });
+    return off(e.render(1), 48, 0.1, 0.3, 160);
+  };
+  assert(Math.abs(await note(18)) < 10);
+  assert(await note(0) < -100);
+});
+
+test('two listening harps fall silent after one pluck', async () => {
+  const set = { HEARS: 100, RINGS: 0 };
+  const s = table([['harp', -12, 0, set], ['harp', 12, 0, set]], [], { from: 'KEYS' });
+  const e = await start(s, { notes: [[0, 48, 1]] });
+  const first = peak(e.render(1));
+  assert(first > 0 && first < 4);
+  assert(peak(e.render(1)) < 1e-5);
 });

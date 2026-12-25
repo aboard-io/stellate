@@ -14,8 +14,23 @@ module.exports = (H, assert) => {
       doc.undo(); assert.equal(A.tabletopTrack(), 1); doc.undo(); assert.equal(JSON.stringify(M.song.tracks), was);
       run('use', { t: 1 }); run('off'); assert.equal(now(), null);
     },
+    'tabletop: one pour at the start of a round, stopped or undone'() {
+      run('use', { t: 1, preset: 'harp-window' });
+      run('pour', { x: 4, y: 12, grams: 20 });
+      assert.deepEqual(JSON.parse(T.spec(now())).pour, [4, 12, 20]);
+      run('pour', { x: 4, y: 12, grams: 0 });
+      assert(!now().pour);
+      doc.undo();
+      assert.deepEqual(now().pour, [4, 12, 20]);
+    },
     'tabletop: nothing stands in anything else, and there is an end to it'() {
-      run('use', { t: 1 }); for (let i = 0; i < T.MOST - 3; ++i) run('add', { kind: 'fan', x: 0, y: 0 });
+      run('use', { t: 1 });
+      for (let i = 0; i < T.MOST - 3; ++i) {
+        const before = now();
+        run('add', { kind: 'fan', x: 0, y: 0 });
+        assert.deepEqual(now().things.slice(0, -1), before.things);
+        assert.deepEqual(now().mics, before.mics);
+      }
       assert.equal(now().things.length, T.MOST); assert(apart(now())); assert(!C.can('tabletop.add', { kind: 'fan' })); assert(C.whyNot('tabletop.add', { kind: 'fan' }).includes(String(T.MOST)));
       run('move', { slot: 5, x: now().things[1].x, y: now().things[1].y }); assert(apart(now()));
       const at = now().things.map(t => [t.x, t.y]); run('place', { things: at.map((_, i) => [i, 0, 0, 0]), mics: [[0, 0, 0], [1, 0, 0]] }); assert(apart(now()), 'all of it let go in one spot'); doc.undo(); assert.deepEqual(now().things.map(t => [t.x, t.y]), at);

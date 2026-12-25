@@ -81,20 +81,48 @@ function make(T, s, loop, id) {
   };
   const moving = () => { let most = 0; for (const o of all.values()) { if (o.body.isFixed() || o.body.isSleeping()) continue; const v = o.body.linvel(), w = o.body.angvel(); most = Math.max(most, Math.hypot(v.x, v.y, v.z), Math.hypot(w.x, w.y, w.z) * 8); } return most > 0.8; };
   const near = () => { if (!held) return false; const p = held.body.translation(); let a = want.turn - facing(held.body.rotation()); a -= Math.round(a / (2 * Math.PI)) * 2 * Math.PI; return Math.hypot(want.x - p.x, want.y - p.z) < 0.06 && Math.abs(a) < 0.004; };
+  // A fallen thing can lie across several feet. Find room for it upright
+  // before it comes home, leaving everything still standing in place.
+  const standUp = () => {
+    const uprightPlaces = list.map((/** @type {any} */ b) => {
+      const o = all.get(b.id), p = o.body.translation(), q = o.body.rotation();
+      const turn = b.id[0] === 'm' || upright(q) < 0.5 ? b.turn : Math.round(facing(q) * 180 / Math.PI);
+      return { ...b, x: r1(p.x), y: r1(p.z), turn };
+    });
+    for (const b of uprightPlaces) {
+      const o = all.get(b.id);
+      if (upright(o.body.rotation()) >= 0.5) continue;
+      [b.x, b.y] = T.near(b, uprightPlaces, ties);
+      o.land = b;
+    }
+  };
   const grip = {
     to(/** @type {number} */ x, /** @type {number} */ y) { want.x = x; want.y = y; rest = 0; }, turn(/** @type {number} */ d) { want.turn = d * Math.PI / 180; rest = 0; },
     let_go() { if (held) { slides(false); held.body.setEnabledRotations(true, true, true, true); held.body.setLinvel({ x: 0, y: 0, z: 0 }, true); held.body.setAngvel({ x: 0, y: 0, z: 0 }, true); } held = null; rest = 0; },
     step(/** @type {number} */ dt) {
       if (home >= 0) { home = Math.min(1, home + dt / UP); return home < 1; }
-      if (rest > 0.12 && (!held || near() || rest > 0.6)) { if (held) return false; if ([...all.values()].every(o => upright(o.body.rotation()) > 0.99995)) { home = 1; return false; } home = 0; return true; } // (still: no more steps till it is moved again)
+      if (rest > 0.12 && (!held || near() || rest > 0.6)) {
+        if (held) return false;
+        if ([...all.values()].every(o => upright(o.body.rotation()) > 0.99995)) {
+          home = 1;
+          return false;
+        }
+        standUp();
+        home = 0;
+        return true;
+      }
       spare = Math.min(spare + dt, MOST * STEP); while (spare >= STEP - 1e-9) { spare -= STEP; once(); rest = moving() ? 0 : rest + STEP; }
       return true;
     },
     places() {
       const things = [], mics = [];
       for (const [e, o] of all) {
-        const p = o.body.translation(), q = o.body.rotation(), l = upright(q) < 0.5, d = l ? o.b.turn : Math.round(facing(q) * 180 / Math.PI), x = r1(p.x), y = r1(p.z);
-        if (!o.went && Math.hypot(p.x - o.x, p.z - o.y) < 0.08 && Math.abs(((d - o.b.turn + 540) % 360) - 180) < 1) continue; o.went = true;
+        const p = o.body.translation(), q = o.body.rotation();
+        const d = upright(q) < 0.5 ? o.b.turn : Math.round(facing(q) * 180 / Math.PI);
+        const x = o.land?.x ?? r1(p.x), y = o.land?.y ?? r1(p.z);
+        if (!o.went && !o.land && Math.hypot(p.x - o.x, p.z - o.y) < 0.08
+          && Math.abs(((d - o.b.turn + 540) % 360) - 180) < 1) continue;
+        o.went = true;
         if (e[0] === 'g') things.push([+e.slice(1), x, y, (d + 360) % 360]); else mics.push([+e.slice(1), x, y]);
       }
       return { things, mics };
@@ -104,6 +132,10 @@ function make(T, s, loop, id) {
       if (home > 0) { // stood up again
         const u = about(upright(r) < 0.5 ? o.b.turn * Math.PI / 180 : facing(r)), f = home * home * (3 - 2 * home), s = u.y * r.y + u.w * r.w < 0 ? -1 : 1, m = [r.x * (1 - f), r.y * (1 - f) + s * u.y * f, r.z * (1 - f), r.w * (1 - f) + s * u.w * f], l = Math.hypot(...m) || 1;
         q = m.map(v => v / l); z *= 1 - f;
+        if (o.land) {
+          p.x += (o.land.x - p.x) * f;
+          p.z += (o.land.y - p.z) * f;
+        }
       }
       return { x: p.x, y: p.z, z, q };
     },

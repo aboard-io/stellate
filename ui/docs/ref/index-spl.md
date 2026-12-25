@@ -2953,6 +2953,7 @@ This index lists every function, library function, command and block word of SPL
 - [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
 - [tabletop.off](cmd-tabletop.md#tabletop-off), Table commands
 - [tabletop.place](cmd-tabletop.md#tabletop-place), Table commands
+- [tabletop.pour](cmd-tabletop.md#tabletop-pour), Table commands
 - [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
 - [tabletop.print](cmd-tabletop.md#tabletop-print), Table commands
 - [tabletop.set](cmd-tabletop.md#tabletop-set), Table commands

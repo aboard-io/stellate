@@ -25,6 +25,7 @@ Table: Commands on this page
 | [`tabletop.move`](#tabletop-move) | Moves a thing. |
 | [`tabletop.off`](#tabletop-off) | Takes the Table off its track, with everything on it. |
 | [`tabletop.place`](#tabletop-place) | Puts many things and microphones where they are to stand, all at once and as one step to undo. |
+| [`tabletop.pour`](#tabletop-pour) | Pours water at one place on the Table at the start of each round. |
 | [`tabletop.preset`](#tabletop-preset) | Sets all the dials of a thing at once. |
 | [`tabletop.print`](#tabletop-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
 | [`tabletop.set`](#tabletop-set) | Sets one dial of a thing. |
@@ -414,6 +415,36 @@ song.tracks[0].host.state.things[1].turn: was 90, now 45
 ```
 
 See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move), [`tabletop.turn`](cmd-tabletop.md#tabletop-turn).
+
+## tabletop.pour
+
+```text
+tabletop.pour x=NUMBER y=NUMBER grams=NUMBER [t=WHOLE]
+```
+
+Pours water at one place on the Table at the start of each round. Move a thing under it to hear what changes.
+
+Table: Arguments of tabletop.pour
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `x` | number | Yes |  |  | Centimetres to the right of the middle. |
+| `y` | number | Yes |  |  | Centimetres towards you from the middle. |
+| `grams` | number | Yes |  |  | How much water falls, up to 1000 grams. Use 0 to stop pouring. |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+tabletop.use t=0 preset="harp-window"
+tabletop.pour x=0 y=0 grams=20
+```
+
+```result
+song.tracks[0].host.state.pour: added [0,0,20]
+```
+
+See also: [`tabletop.off`](cmd-tabletop.md#tabletop-off), [`tabletop.place`](cmd-tabletop.md#tabletop-place), [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.print`](cmd-tabletop.md#tabletop-print).
 
 ## tabletop.preset
 

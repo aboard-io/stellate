@@ -9,6 +9,35 @@ const msg = root.S88L10n.t, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 let page = null, drags = 0;
 function stop() { if (!page) return; const p = page; page = null; p.off(); }
 
+// Reserve the view buttons first. Keep each 44 px square as close as possible
+// to its point on the picture, even when two sockets line up.
+function targets(width, height, views) {
+  const left = views.offsetLeft, top = views.offsetTop;
+  const used = [[left, top, left + views.offsetWidth, top + views.offsetHeight]];
+  return (x, y) => {
+    const free = (a, b) => used.every(([l, t, r, d]) =>
+      a + 22 <= l || b + 22 <= t || a - 22 >= r || b - 22 >= d);
+    let best = null, distance = Infinity;
+    const tryAt = (a, b) => {
+      a = Math.round(clamp(a, 22, width - 22));
+      b = Math.round(clamp(b, 22, height - 22));
+      const gap = (a - x) ** 2 + (b - y) ** 2;
+      if (gap < distance && free(a, b)) { best = [a, b]; distance = gap; }
+    };
+    tryAt(x, y);
+    if (!best) for (const [l, t, r, d] of used) {
+      tryAt(l - 22, y); tryAt(r + 22, y);
+      tryAt(x, t - 22); tryAt(x, d + 22);
+    }
+    if (!best) for (let a = 22; a <= width - 22; a += 44)
+      for (let b = 22; b <= height - 22; b += 44) tryAt(a, b);
+    if (!best) return null;
+    const [a, b] = best;
+    used.push([a - 22, b - 22, a + 22, b + 22]);
+    return best;
+  };
+}
+
 function mount(el, host) {
   if (page && el.contains(page.box)) return;
   stop();
@@ -86,7 +115,13 @@ function mount(el, host) {
   const thingSets = (s, t) => {
     const k = T.kind(t.kind), dials = id => k.dials.find(d => d.id === id), groups = k.groups.length ? k.groups : [['', k.dials.map(d => d.id)]];
     return [h('div', { class: 'tb-name' }, h('b', null, name(t)), h('p', null, k.about), h('div', null,
-      k.presets.length ? btn(msg('tabletop-presets'), 'down', at => P.menu(at, k.presets.map(([n]) => ({ label: n, go: () => run('tabletop.preset', { slot: t.slot, name: n }) })), { label: msg('tabletop-presets') }), { menu: true, k: 'presets' }) : null,
+      k.presets.length ? btn(msg('tabletop-presets'), 'down', at => P.menu(at,
+        k.presets.map(([name, , label]) => ({
+          label, go: () => run('tabletop.preset', { slot: t.slot, name }),
+        })), { label: msg('tabletop-presets') }), { menu: true, k: 'presets' }) : null,
+      btn(msg('tabletop-pour'), null,
+        () => run('tabletop.pour', { x: t.x, y: t.y, grams: 20 }),
+        { tip: msg('tabletop-pour-tip'), k: 'pour' }),
       btn(msg('tabletop-take'), 'bin', () => { const id = t.slot; choose('', true); run('tabletop.take', { slot: id }); }, { k: 'take' }))),
     ...groups.filter(g => g[1].length).map(([title, ids]) => set(title || k.title, ...ids.map(id => dial(t, dials(id))))),
     t.kind === 'tape' ? tapeSet() : null, set(msg('tabletop-strings'), ...strings(s, t)), k.prints ? set(msg('tabletop-notes'), btn(msg('tabletop-print'), null, () => run('tabletop.print', { slot: t.slot }), { tip: msg('tabletop-print-tip'), k: 'print' })) : null,
@@ -107,6 +142,9 @@ function mount(el, host) {
       btn(msg('tabletop-cloth'), null, () => run('tabletop.cloth'), { on: s.cloth, tip: msg('tabletop-cloth-tip'), k: 'cloth' }), h('span', { class: 'tb-cost', title: msg('tabletop-price-tip') }, msg('tabletop-price', { price: T.price(s) }))),
     set(msg('tabletop-from'), P.choice(msg('tabletop-from'), [['TRACK', msg('tabletop-from-track')], ['KEYS', msg('tabletop-from-keys')]], s.from, value => run('tabletop.from', { value }))),
     set(msg('tabletop-bars'), P.choice(msg('tabletop-bars'), [1, 2, 4, 8, 16].map(n => [n, String(n)]), s.bars, value => run('tabletop.bars', { value })), h('p', { class: 'tt-note' }, msg('tabletop-bars-tip'))),
+    s.pour ? set(msg('tabletop-pour'), msg('tabletop-at', { x: s.pour[0], y: s.pour[1] }),
+      btn(msg('tabletop-stop-pour'), null,
+        () => run('tabletop.pour', { x: 0, y: 0, grams: 0 }), { k: 'dry' })) : null,
     s.gestures && s.gestures.length ? set(msg('tabletop-kept-moves'), h('p', { class: 'tt-note' }, s.gestures.map(g => name(T.at(s, g[0])) + ', ' + T.dial(T.kind(T.at(s, g[0]).kind), g[1]).name).join('. ')), btn(msg('tabletop-forget'), 'bin', () => run('tabletop.forget'), { k: 'forget' })) : null].filter(Boolean);
 
   function paint() {
@@ -241,13 +279,44 @@ function mount(el, host) {
   // ------------------------------------------------------------------ each frame
   const pool = new Map();
   /** names for what is far off, and at the edge for what sounds out of sight */
-  const mark = s => {
+  const mark = (s, place) => {
     const W = canvas.clientWidth, H = canvas.clientHeight, seen = new Set(), put = (id, x, y, cls, text) => { let e = pool.get(id); if (!e) { e = cls.includes('edge') ? h('button', { type: 'button', tabindex: -1, onclick: () => goTo(id.slice(1)) }, h('i'), h('span')) : h('div', {}, h('i'), h('span')); pool.set(id, e); marks.append(e); } seen.add(id); if (e.className !== cls) e.className = cls; if (e.lastChild.textContent !== text) e.lastChild.textContent = text; e.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; };
     if (s) { for (const m of room.marks()) { const n = called(m.id); if (n && m.id[0] === 'g') put('f' + m.id, m.x, m.y, (m.id === sel ? 'on' : '') + (m.x > W - 110 ? ' left' : ''), n + (m.all.length > 1 ? ' + ' + (m.all.length - 1) : '')); }
-      for (const t of s.things) { if (stand.loud(t.slot) < 0.02) continue; let [x, y, w] = room.at([t.x, 12, t.y]); if (w > 0.5 && x > -10 && y > -10 && x < W + 10 && y < H + 10) continue; if (w <= 0.5) { x = W - x; y = H + 40; } const cx = W / 2, cy = H / 2, k = Math.min((W / 2 - 26) / Math.max(1, Math.abs(x - cx)), (H / 2 - 26) / Math.max(1, Math.abs(y - cy)), 1), ex = cx + (x - cx) * k, ey = cy + (y - cy) * k; put('eg' + t.slot, ex, ey, 'edge' + (ex > W / 2 ? ' left' : ''), name(t)); } }
+      for (const t of s.things) {
+        if (stand.loud(t.slot) < 0.02) continue;
+        let [x, y, w] = room.at([t.x, 12, t.y]);
+        if (w > 0.5 && x > -10 && y > -10 && x < W + 10 && y < H + 10) continue;
+        if (w <= 0.5) { x = W - x; y = H + 40; }
+        const cx = W / 2, cy = H / 2;
+        const k = Math.min((cx - 26) / Math.max(1, Math.abs(x - cx)),
+          (cy - 26) / Math.max(1, Math.abs(y - cy)), 1);
+        const spot = place(cx + (x - cx) * k, cy + (y - cy) * k);
+        if (spot) put('eg' + t.slot, ...spot, 'edge' + (spot[0] > W / 2 ? ' left' : ''), name(t));
+      }
+    }
     for (const [id, e] of pool) if (!seen.has(id)) { e.remove(); pool.delete(id); }
   };
-  const holdHandles = s => { const t = chosen(); for (const e of handles.children) { let p; if (!t) { e.hidden = true; continue; } const k = T.kind(t.kind), a = t.turn * Math.PI / 180, r = Math.max(k.size[0], k.size[1]) / 2 * 1.12 + 1; if (e.dataset.what === 'turn') { const o = r + Math.max(8, 52 / (room.state.unit / (room.at([t.x, 0, t.y])[2] || 1)) * 0.8); p = room.at([t.x + Math.cos(a) * o, 0, t.y + Math.sin(a) * o]); } else p = room.at(stand.endAt(t.slot, 'out', +e.dataset.i)); const scale = r * room.state.unit / (p[2] || 1); e.hidden = !(p[2] > 0.5) || scale < 34 || !!(hand && hand.moved && hand.what !== 'string'); const [x, y] = p; e.style.transform = `translate(${(x - 22).toFixed(1)}px, ${(y - 22).toFixed(1)}px)`; } void s; };
+  const holdHandles = place => {
+    const t = chosen();
+    if (!t) return;
+    const k = T.kind(t.kind), a = t.turn * Math.PI / 180;
+    const r = Math.max(k.size[0], k.size[1]) * 0.56 + 1;
+    for (const e of handles.children) {
+      let p;
+      if (e.dataset.what === 'turn') {
+        const depth = room.at([t.x, 0, t.y])[2] || 1;
+        const o = r + Math.max(8, 52 * depth / room.state.unit * 0.8);
+        p = room.at([t.x + Math.cos(a) * o, 0, t.y + Math.sin(a) * o]);
+      } else p = room.at(stand.endAt(t.slot, 'out', +e.dataset.i));
+      const [x, y, depth] = p;
+      const visible = depth > 0.5 && r * room.state.unit / depth >= 34
+        && x >= 0 && x <= canvas.clientWidth && y >= 0 && y <= canvas.clientHeight
+        && !(hand && hand.moved && hand.what !== 'string');
+      const spot = visible && place(x, y);
+      e.hidden = !spot;
+      if (spot) e.style.transform = `translate(${spot[0] - 22}px, ${spot[1] - 22}px)`;
+    }
+  };
   let t0 = 0, turned = '';
   // nothing is drawn while nothing moves: neither what the engine says, nor the view, the hand, the song nor the size of it.
   // For two seconds after the last of them it goes on, for what glides to its place
@@ -269,10 +338,13 @@ function mount(el, host) {
     if (M.song !== was) { was = M.song; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } } if (!room || stage.hidden) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs; const s = table(), n = M.status?.tabletop;
     shove(dt); tapeNow(ms); room.still(calm.matches); stand.now(s ? n : null, secs, dt, calm.matches);
-    if (!stirs(n, ms)) return; room.draw(secs); mark(s); holdHandles(s);
+    if (!stirs(n, ms)) return; room.draw(secs);
+    const place = targets(canvas.clientWidth, canvas.clientHeight, views);
+    holdHandles(place);
+    mark(s, place);
   };
   page = { box, room, stand, choose, get sel() { return sel; }, off() { live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked); clearTimeout(said); for (const [n] of down) press(n, false); P.closeMenu(); P.dragging = false; if (room) { settle(); tape.end(); room.end(); } }, get grip() { return grip; } };
   paint(); wants = root.requestAnimationFrame(frame); void shown;
 }
-root.S88Table = { mount, stop, get page() { return page; } };
+root.S88Table = { mount, stop, targets, get page() { return page; } };
 })(window);

@@ -54,6 +54,12 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     s.bars = std::clamp(num(j, "bars", 4), 1.f, 16.f);
     s.level = std::clamp(num(j, "level", 100), 0.f, 200.f) * 0.01f;
     s.cloth = std::clamp(num(j, "cloth", 0), 0.f, 1.f);
+    const Json& pour = j["pour"];
+    if (pour.size() == 3) {
+        s.pourX = float(pour[0].num(0));
+        s.pourY = float(pour[1].num(0));
+        s.grams = std::clamp(float(pour[2].num(0)), 0.f, 1000.f);
+    }
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = uint32_t(j["scale"].integer(0xAB5)) & 0xFFF;
     if (!s.scale) s.scale = 0xFFF;
@@ -145,8 +151,6 @@ struct Unit::State {
     // sound
     Sound in[MOST_THINGS], out[MOST_THINGS];
     float slack[MOST_STRINGS][2][STEP] = {};
-    struct Air { std::vector<float> line; float far[2] = {}, gain[2] = {}; bool set = false; } air[MOST_THINGS];
-    uint32_t heard = 0;           // samples written to the air
     struct Ping { float re = 0, im = 0, c = 1, s = 0, k = 0, l = 0, r = 0; } ping[PINGS];
     int nextPing = 0;
     float loud[MOST_THINGS] = {}, wood = 0, woodV = 0, woodAt = 0, sum = 0, rolled[MOST_LOOSE] = {};
@@ -164,7 +168,7 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) {
             const Kind* k = s.put[i].kind;
             if (!k) continue;
-            if (k->out && air[i].line.empty()) air[i].line.assign(n, 0.f);
+            if (k->out && w.air[i].line.empty()) w.air[i].line.assign(n, 0.f);
             auto& at = made[i][k - KIND];
             if (!k->make || at.load(std::memory_order_acquire)) continue;
             std::unique_ptr<Thing> t(k->make());
@@ -185,12 +189,14 @@ struct Unit::State {
         for (int i = 0; i < MOST_THINGS; ++i) {
             const Kind* k = i < s.things ? s.put[i].kind : nullptr;
             w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
+            Air& a = w.air[i];
+            a.open = k && k->out && !s.tied[i];
+            if (!a.open || first || k != was[i]) a.valid = 0;
             if (k == was[i] && !first) { w.put[i].kind = k; continue; }
             was[i] = k;
             for (Loose& q : w.loose) if (q.on && q.from == i) q.on = 0;
             stand(s, i);
             if (Thing* t = w.thing[i]) { t->reset(); if (!first) start(i); }
-            air[i].set = false;
         }
         if (first) { for (int m = 0; m < 2; ++m) mic[m] = s.mic[m]; beginRound(s, 0); }
         idle = 0;
@@ -209,6 +215,12 @@ struct Unit::State {
         for (Loose& q : w.loose) q.on = 0;
         for (int i = 0; i < s.things; ++i) { stand(s, i); aim(s, i, nullptr, 1); }
         for (int k = 0; k < s.many; ++k) start(s.order[k]);
+        if (s.grams > 0) {
+            const int wasSelf = w.self;
+            w.self = -1; // poured from above the table
+            w.pour(s.pourX, s.pourY, s.grams);
+            w.self = wasSelf;
+        }
     }
     void keep(const Spec& s) {
         const long per = std::max(1L, long(16 * s.bars / w.inc16 / STEP) / KEPT);
@@ -347,14 +359,17 @@ struct Unit::State {
         for (int j = 0; j < w.things; ++j) {
             const Put& p = w.put[j];
             if (!p.kind) continue;
-            const float dx = q.at.x - p.x, dy = q.at.y - p.y, r = 0.5f * std::min(p.kind->w, p.kind->d) + q.r, d2 = dx * dx + dy * dy;
-            if (d2 > r * r || q.at.z > p.kind->h + q.r) continue;
+            const Contact hit = p.touch(q);
+            if (hit.depth <= 0) continue;
             w.self = j;
-            if (w.thing[j] && w.thing[j]->meets(w, q)) continue;
-            const float d = std::sqrt(std::max(1e-6f, d2)), nx = dx / d, ny = dy / d, in_ = q.v.x * nx + q.v.y * ny;
-            q.at.x = p.x + nx * r; q.at.y = p.y + ny * r;
+            if (w.thing[j] && w.thing[j]->meets(w, q)) {
+                if (!q.on) return;
+                continue;
+            }
+            const float in_ = dot(q.v, hit.normal);
+            q.at = q.at + hit.normal * hit.depth;
             if (in_ >= 0) continue;
-            q.v.x -= (1 + q.bounce) * in_ * nx; q.v.y -= (1 + q.bounce) * in_ * ny;
+            q.v = q.v - hit.normal * ((1 + q.bounce) * in_);
             const float how = std::min(1.f, q.grams * -in_ / 20000);
             if (how > 0.002f && w.thing[j]) w.thing[j]->knocked(w, how);
             tick(q.at, std::min(1.f, -in_ / 300), 1500 / std::max(0.4f, q.r));
@@ -388,6 +403,7 @@ struct Unit::State {
     }
     void sound(const Spec& s, float* L, float* R, int n) {
         w.into = into;
+        w.samples = n;
         for (int q = 0; q < s.many; ++q) for (int e = 0; e < s.put[s.order[q]].kind->in; ++e) {
             std::fill_n(in[s.order[q]].l[e], n, 0.f); std::fill_n(in[s.order[q]].r[e], n, 0.f);
         }
@@ -418,7 +434,10 @@ struct Unit::State {
                 const auto held = [&](float v) { v *= q.level; return v / std::sqrt(1 + v * v); };
                 for (int x = 0; x < n; ++x) { slack[c][0][into + x] = held(l[x]); slack[c][1][into + x] = held(r[x]); }
             }
-            if (k.out && !s.tied[i]) room(i, k, n, mixL, mixR);
+        }
+        // Publish together, after every ear has read the same history.
+        for (int i = 0; i < s.things; ++i) {
+            if (w.air[i].open) room(i, *s.put[i].kind, n, mixL, mixR);
         }
         for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
             const float push = w.thump;
@@ -434,35 +453,35 @@ struct Unit::State {
             R[x] = std::isfinite(b) ? std::clamp(b, -4.f, 4.f) : 0.f;
             sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
         }
-        heard += uint32_t(n);
+        w.next += uint32_t(n);
+        w.samples = 0;
         w.nHits = 0;
     }
-    // heard only by the two microphones: as late and as soft as it is far. 30 cm away it is as loud as by a string
+    // The two room microphones: as late and as soft as it is far. 30 cm away it is as loud as by a string
     void room(int i, const Kind& k, int n, float* mixL, float* mixR) {
-        Air& a = air[i];
+        Air& a = w.air[i];
         if (a.line.empty()) return;
         const uint32_t mask = uint32_t(a.line.size() - 1);
         for (int x = 0; x < n; ++x) {
             float v = 0;
             for (int e = 0; e < k.out; ++e) v += 0.5f * (out[i].l[e][x] + out[i].r[e][x]);
-            a.line[(heard + uint32_t(x)) & mask] = v;
+            a.line[(w.next + uint32_t(x)) & mask] = std::isfinite(v) ? v : 0;
         }
-        const Vec from { w.put[i].x, w.put[i].y, k.h * 0.6f };
+        const Vec from = w.source(i);
+        const bool fresh = !a.valid;
+        a.valid = std::min(mask, a.valid + uint32_t(n));
         for (int m = 0; m < 2; ++m) {
-            const float cm = length(from - mic[m]), far = std::min(cm * float(sr / 34300), float(mask - STEP * 2)), gain = 30 / std::max(30.f, cm);
-            if (!a.set) { a.far[m] = far; a.gain[m] = gain; }
+            const float cm = length(from - mic[m]), far = a.delay(cm, sr), gain = Air::level(cm);
+            if (fresh) { a.far[m] = far; a.gain[m] = gain; }
             float d = a.far[m], g = a.gain[m];
             const float step_ = std::clamp((far - d) * 0.002f, -0.05f, 0.05f), up = (gain - g) * 0.002f;
             float* o = m ? mixR : mixL;
             for (int x = 0; x < n; ++x) {
                 d += step_; g += up;
-                const float b = float(int(d)), f = d - b;
-                const uint32_t at = heard + uint32_t(x) - uint32_t(b);
-                o[x] += g * (a.line[at & mask] * (1 - f) + a.line[(at - 1) & mask] * f);
+                o[x] += g * a.sample(w.next + uint32_t(n), d + float(n - x));
             }
             a.far[m] = d; a.gain[m] = g;
         }
-        a.set = true;
     }
     bool asleep(const Spec& s, const float* L, const float* R, int n) {
         float in_ = 0;
@@ -548,7 +567,7 @@ void Unit::reset() {
     if (!t) return;
     t->serial = 0; t->ran = false; t->left = 0; t->sum = 0; t->wood = t->woodV = 0;
     for (auto& p : t->ping) p.re = p.im = 0;
-    for (auto& a : t->air) { std::fill(a.line.begin(), a.line.end(), 0.f); a.set = false; }
+    for (auto& a : t->w.air) a.valid = 0;
     for (auto& a : t->slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
 }
 void Unit::report(Report& r) const {
