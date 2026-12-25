@@ -50,7 +50,7 @@ for (const plug of list) {
     await clear(); await p.locator('#head button[aria-label="The next preset"]').click(); await p.waitForFunction(() => window.S88Page.program === 1); assert.deepEqual((await told('preset'))[0], ['preset', 1]); await p.waitForTimeout(150);
     // a control
     await clear(); await pages.drag(p, CONTROL[plug.kind], plug.kind === 'west' ? 40 : -40); await p.waitForTimeout(100); let moved = await told('turn', 'change', 'wdSetState');
-    if (!moved.length) { await pages.drag(p, CONTROL[plug.kind], plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(100); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
+    if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, CONTROL[plug.kind], plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(100); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
     assert(moved.length, 'a control tells it nothing'); const last = moved[moved.length - 1]; assert.equal(last[0] === 'turn' ? last[3] : last[0] === 'change' ? last[1] : last[2], 2, 'which preset it was turned in');
     if (last[0] === 'change' && ['rack', 'drums', 'drone'].includes(plug.kind)) assert(moved.some(m => m[0] === 'change' && (m[2] || m[3]) && m[4]), 'its sound and its drawing go together'); if (last[0] === 'wdSetState') assert.equal(last[3], '2', 'the one parameter turned, and no other');
     // what was done is told before the window can close: nothing waits
