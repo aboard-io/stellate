@@ -68,6 +68,19 @@ module.exports = (H,assert) => {
       }
       H.wait(301000); assert.equal(keep('use'),false);
     },
+    'basics: capture finds the sound played last, and a long rest begins a new phrase'() {
+      fresh();
+      const hit = (n,at) => { M.liveNoteOn(at,n,90); H.wait(200); M.liveNoteOff(at,n); };
+      hit(60,1); H.wait(9000);
+      assert.equal(A.capture.latest(),1);
+      hit(62,0); H.wait(300); hit(64,0);
+      assert.equal(A.capture.latest(),0);
+      assert.deepEqual(A.capture.recent(0).notes.map(n => n.key),[62,64]);
+      H.wait(9000); hit(65,0);
+      assert.deepEqual(A.capture.recent(0).notes.map(n => n.key),[65]);
+      assert(C.exec('track.capture',{ tempo:'keep' }));
+      assert.equal(M.song.tracks[0].patterns.at(-1).notes.length,1);
+    },
     'basics: capture takes the last complete loop and leaves the other track alone'() {
       fresh();
       A.captureLoop = () => ({ start:16,length:16,origin:0 });

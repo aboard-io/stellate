@@ -134,13 +134,25 @@ function guess(notes) {
   }
   return { bpm:tempo(beat), first:phase < 50 || beat - phase < 50 ? 0 : Math.round(phase) };
 }
+const REST = 8000; // ms
+/** The track that was played last, or -1. */
+function latest() {
+  let t = -1, ms = -Infinity;
+  memory.forEach((list,i) => {
+    const n = list && list.at(-1);
+    if (n && n.ms > ms && recent(i)) { t = i; ms = n.ms; }
+  });
+  return t;
+}
 function recent(t) {
   const list = memory[t] || [];
   expire(list,H.now());
   const last = list.at(-1);
   if (!last) return null;
   let i = list.length - 1;
-  while (i && list[i-1].playing === last.playing &&
+  // (a phrase played while the song is stopped begins after a long rest)
+  const joined = j => last.playing || list[j].ms - (list[j-1].end ?? list[j].ms) < REST;
+  while (i && list[i-1].playing === last.playing && joined(i) &&
     (!last.playing || JSON.stringify(list[i-1].loop) === JSON.stringify(last.loop))) i--;
   let notes = list.slice(i);
   if (!last.playing) return { notes, ...guess(notes) };
@@ -227,7 +239,7 @@ function insert(s, t, notes) {
   return [O.set(['tracks',t,'patterns'],patterns), O.set(['scenes'],scenes), O.set(['sections'],sections)];
 }
 function capture(c,a) {
-  const t = a.t ?? c.t, q = recent(t);
+  const t = a.t ?? (latest() < 0 ? c.t : latest()), q = recent(t);
   if (!q || !c.s.tracks[t] || c.s.tracks[t].mode === 4) return false;
   if (a.tempo && !['use','keep','half','double'].includes(a.tempo)) return false;
   if (a.bar != null && (a.bar < 0 || a.bar > E.songBars(c.s))) return false;
@@ -241,7 +253,7 @@ function capture(c,a) {
   if (bpm !== c.s.bpm) ops.push(O.set(['bpm'],bpm));
   return ops;
 }
-A.capture = { midi, recent, guess, learn:on => { pad = on ? 'learn' : null; }, pad:() => pad };
+A.capture = { midi, recent, latest, guess, learn:on => { pad = on ? 'learn' : null; }, pad:() => pad };
 D.listeners.push((why,ops) => {
   if (why === 'load' || ops.some(x => !x.path.length)) {
     delete M.tappedBpm;

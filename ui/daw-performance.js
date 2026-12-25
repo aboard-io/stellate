@@ -5,8 +5,8 @@ const A = window.S88App, C = window.S88C, M = window.S88;
 const { h, icon, menu } = window.S88Plain, msg = window.S88L10n.t;
 function controls(g) {
   const keep = el => {
-    const t = g.U.t, bar = g.secStart(g.U.k);
-    if (!A.capture.recent(t)) return g.say(msg('keep-empty'));
+    const t = A.capture.latest(), bar = g.secStart(g.U.k);
+    if (t < 0) return g.say(msg('keep-empty'));
     const result = C.exec('track.capture',{ t,bar });
     if (!result) return g.say(msg('keep-room'));
     if (!result.bpm) return g.paint();
@@ -18,6 +18,7 @@ function controls(g) {
       }
     });
     menu(el,[
+      { head:M.song.tracks[t].name },
       { head:result.first ? msg('keep-pickup',{ ms:result.first }) : msg('keep-first') },
       choose(msg('keep-guess'),'use',1), choose(msg('keep-half'),'half',.5),
       choose(msg('keep-double'),'double',2),
