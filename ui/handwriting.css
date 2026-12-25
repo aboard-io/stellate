@@ -1,0 +1,151 @@
+.hw {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #15110d;
+}
+.hw [hidden] { display: none !important }
+.hw .pl-b, .hw .pl-pop > button, .hw select { min-width: 44px; min-height: 44px }
+.hw .pl-b { padding: 0 11px !important; gap: 5px; color: #1c1e21 }
+.hw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(#6d4a2c, #593a21);
+}
+.hw [data-k=board] span:first-child {
+  max-width: 7.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hw-board {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+  color: #f1eee2;
+}
+.hw[data-surface="1"] .hw-board { color: #3a3a40 }
+.hw .hw-board:focus-visible { outline: 3px solid #ffb347; outline-offset: -5px }
+.hw-board canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.hw-ink { transition: opacity .25s }
+.hw[data-going=true] .hw-ink { opacity: .3 }
+.hw-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  text-align: center;
+  pointer-events: none;
+  font: italic clamp(30px, 8.6vw, 62px)/1.1 Georgia, serif;
+  opacity: .82;
+}
+.hw-hint small { font-size: .5em; opacity: .8 }
+.hw-line {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 9px;
+  text-align: center;
+  pointer-events: none;
+  font: italic clamp(16px, 4.3vw, 21px)/1.2 Georgia, serif;
+  opacity: .85;
+}
+.hw-stick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.hw-stick svg {
+  position: absolute;
+  left: -6px;
+  top: -14px;
+  transform-origin: 6px 14px;
+  filter: drop-shadow(0 7px 5px rgba(0,0,0,.36));
+}
+.hw-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+/* the ledge: wood, with the things that lie on it */
+.hw-tray {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  padding: 9px 8px max(9px, env(safe-area-inset-bottom));
+  color: #fbf0dd;
+  background: linear-gradient(#a3754a, #7d5431 9px, #5e3d22);
+  box-shadow: 0 -5px 11px rgba(0,0,0,.4);
+}
+.hw-tools { display: flex; gap: 4px; padding: 3px; border-radius: 13px; background: rgba(30,16,6,.36) }
+.hw .hw-tools button {
+  width: 62px;
+  height: 54px;
+  padding: 3px 0 0;
+  border-radius: 10px;
+  font: 600 12px/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  color: #fbf0dd;
+}
+.hw .hw-tools button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b; box-shadow: 0 1px 4px rgba(0,0,0,.4) }
+.hw-tools svg { width: 54px; height: 27px; margin: 0 auto }
+.hw .hw-tray .pl-sl {
+  --c: #ffcf7d;
+  width: 128px;
+  height: auto;
+  min-height: 54px;
+  padding: 6px 0 24px;
+  text-align: center;
+  font: 600 13px/1.3 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.hw .hw-tray .pl-sl i { top: auto; bottom: 14px; background: linear-gradient(90deg, var(--c) var(--v), rgba(20,9,2,.5) var(--v)) }
+.hw .hw-tray .pl-sl u { top: auto; bottom: 5px; width: 22px; height: 22px; margin-inline-start: -11px }
+.hw .hw-tray .pl-sl span { pointer-events: none }
+.hw .hw-tray [data-k=angle] { width: 152px }
+.hw-extra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px }
+.hw-pick { display: grid; gap: 1px; font: 600 12px/1.2 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif }
+.hw .hw-pick select { color: #1c1e21 }
+.hw .hw-tray :focus-visible { outline-color: #ffe2ae }
+.hw [data-k=more] { display: none }
+@media (max-width: 1000px), (max-height: 620px) {
+  .hw [data-k=more] { display: inline-flex }
+  .hw-extra {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    max-height: 62vh;
+    overflow: auto;
+    padding: 12px 8px;
+    background: rgba(74,46,24,.97);
+    box-shadow: 0 -6px 18px rgba(0,0,0,.4);
+  }
+  .hw-extra.open { display: flex }
+  .hw .hw-extra .pl-sl { width: calc(50% - 14px); max-width: 220px }
+}
+@media (max-width: 480px) {
+  .hw-bar { gap: 6px; padding: 6px }
+  .hw .hw-tray [data-k=angle] { flex: 1 1 130px }
+  .hw .hw-tools button { width: 56px }
+}
+@media (prefers-reduced-motion: reduce) { .hw-ink { transition: none } }

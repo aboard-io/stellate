@@ -36,7 +36,7 @@ const STUDIO = lists({
   'studios.sound': 'lab:synthbook studio:build-instrument studio:cabinet studio:east-coast studio:west-200 studio:west-coast lab:west-distributor lab:model-d lab:buchla-100 studio:cubes studio:tool-oscillator-bank studio:tool-ring-modulator studio:tool-wobbulator studio:tool-octave-filters studio:oscillator-study',
   'studios.tape': 'lab:racks lab:tape-table lab:tape-mountain lab:videotape lab:radiophonic studio:tape studio:tape-study studio:splice-study studio:grain-study studio:grain-keys studio:tool-tape-loop studio:tool-generation-loss studio:tool-grain-cloud studio:tool-wow-and-flutter',
   'studios.mix': 'studio:mix studio:tool-echo-chamber studio:tool-plate',
-  'studios.experiments': 'lab:stoats lab:ant-farm lab:bad-translator lab:post-office lab:weather lab:aquarium lab:moth',
+  'studios.experiments': 'lab:stoats lab:handwriting lab:ant-farm lab:bad-translator lab:post-office lab:weather lab:aquarium lab:moth',
 });
 const PICTURE = lists({
   'pictures.patterns': 'brickwork chart diamonds lava marble munching-squares petals plasma pulse rings solid spiral sundown surf tunnel',
@@ -75,7 +75,7 @@ function place(it) {
 const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 'song:trance-gate': 'fx:TRANCE GATE', 'song:choir': 'singer', 'song:hymn': 'singer', 'song:euclid': 'mg:EUCLID', 'song:necklaces': 'mg:EUCLID', 'song:fifty-hertz': 'pVid',
   'song:channel-88': 'pVid', 'song:karaoke-mall': 'singer', 'song:fugue': 'studioFux', 'song:fugue-stellate': 'studioFux', 'song:quarterly-results': 'eqBands', 'song:general-midi': 'ex:midi', 'song:init': 'newdoc',
   'lab:tape-mountain': 'fx:TAPE ECHO', 'lab:post-office': 'fx:POST OFFICE',
-  'lab:ant-farm': 'noteRepeat', 'lab:stoats': 'stoat',
+  'lab:ant-farm': 'noteRepeat', 'lab:stoats': 'stoat', 'lab:handwriting': 'pencil',
   'lab:weather': 'fx:CLOUD', 'lab:aquarium': 'fx:TANK', 'lab:moth': 'fx:FILTER',
   'lab:bad-translator': 'singer',
   'lab:controls': 'grid16',

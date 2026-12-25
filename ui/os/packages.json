@@ -406,6 +406,8 @@
     "bad-translator.js",
     "games.js",
     "stoats.js",
+    "sketches.js",
+    "handwriting.js",
     "labs.js",
     "lab-drone.js",
     "lab-west.js",

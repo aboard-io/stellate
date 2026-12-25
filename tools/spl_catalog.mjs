@@ -32,7 +32,7 @@ for (const mod of ['micro','micro-frame','micro-pix','micro-note','spl','spl-man
 // before loading the host that checks calls to tool() in other scripts.
 // ROM wipes, transitions, backdrops and Loss Studio panels are data, not scripts: ui/wipes, ui/transitions, ui/backdrops
 // and ui/loss (read below), never their old folders in ui/spl.
-const programs = readdirSync(root, { recursive: true }).filter(f => /(?<!\.test)\.spl$/i.test(f) && !['wipes','transitions','backdrops','loss','tutorials','games'].includes(f.split(sep)[0])).sort();
+const programs = readdirSync(root, { recursive: true }).filter(f => /(?<!\.test)\.spl$/i.test(f) && !['wipes','transitions','backdrops','loss','tutorials','games','sketches'].includes(f.split(sep)[0])).sort();
 // Each transition and backdrop stands in the index where its script stood (kind/name.spl), so the menus keep their order.
 const dataFiles = new Map(Object.entries(dataDirs).flatMap(([kind,dir]) => readdirSync(dir).filter(f => /\.json$/i.test(f))
   .map(f => [kind+sep+f.slice(0,-5)+'.spl', {kind, file:f, dir}])));
