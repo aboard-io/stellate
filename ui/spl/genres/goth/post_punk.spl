@@ -1,11 +1,15 @@
-# POST-PUNK
+# POST-PUNK: the bass has the tune, high up; the guitar scratches and rings in the space around it; the voice
+# speaks as much as it sings.
 let genre = {
   name: "POST-PUNK", from: "PUNK", group: "POST-PUNK", year: 1979, place: "Manchester",
-  tempo: 138, scale: "dorian", tune_scale: "dorian",
+  tempo: [126, 150], key: "G", scale: "dorian", tune_scale: "dorian",
   harmony: {
     verse: [[1, 4, 1, 5], [1, 1, 7, 1]], chorus: [[1, 4, 1, 5], [1, 7, 4, 1]],
   },
-  form: {plan: "song"},
+  form: {
+    plan: "song",
+    sections: [{role: "intro", name: "Bass", bars: 4, with: ["bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "chords"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Drums, bass", bars: 4, with: ["drums", "bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "chords"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Bass", bars: 4, with: ["bass", "drums"]}],
+  },
   dials: {
     room: 20, octaves: 10, broken: 15, chugs: none, clusters: 10, half_time: none,
     hurries: none, echo: 20, dirt: none,
@@ -15,16 +19,48 @@ let genre = {
     then: [{kick: [0, 4, 7, 10, 12]}],
     kit: "Standard kit, sampled", reverb: 14,
   },
-  bass: {player: "UPRIGHT", chorus: 10},
+  bass: {level: 4, chorus: 10},
   chords: {
-    sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, pan: -22, chorus: 15,
+    sound: "Electric guitar, model", amp: "clean", level: -5, dark: 1, pan: -22, chorus: 15,
     echo: 10, reverb: 31, grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {sings: "GOTH", pan: 6, chorus: 5, echo: 20, reverb: 35, grows: none},
+  lead: {sings: "DEADPAN", pan: 6, chorus: 5, echo: 20, reverb: 35, grows: none},
   bassline: {style: "post-punk"},
   comping: {style: "post-punk guitar"},
   melody: {
     style: "cold song", by: {recite: 2, riff: 2}, offbeat: 34, rests: 40, leaps: 24,
   },
+  texture: {sound: "String machine", plays: "held", player: "SYNTH", level: -14},
   style: {sound: "goth", mix: "GOTH", air: false},
+}
+
+let reading = {
+  defines: [
+    "The bass carries the tune",
+    "Guitars in thin, angular strokes",
+    "A voice that speaks as much as sings",
+    "Steady, unshowy drums",
+    "Space and echo learnt from dub",
+  ],
+  tempo: [115, 155],
+  meter: ["4/4"],
+  scale: ["dorian", "minor"],
+  chords: "few",
+  has: ["picked bass", "electric guitar", "singer", "snare", "string machine"],
+  lacks: ["organ", "brass"],
+  rhythm: "A plain, steady beat, close to disco or to a machine; the guitar cuts in between.",
+  melody: "The bass has the line you remember. The voice recites near one note and rises for the refrain.",
+  harmony: "One chord and a neighbour, minor; the bass moves and the harmony mostly does not.",
+  instruments: "Bass, scratching guitar, drums, voice; a cheap synthesizer or string machine behind.",
+  form: "Bass alone, two verses, refrain, drums and bass bare, and round again.",
+  production: "Cold and roomy: dry drums, echo on the guitar, everything apart.",
+  who: "Joy Division, Public Image Ltd, Siouxsie and the Banshees, Gang of Four, Wire, the Fall, Magazine",
+  where: "Manchester, London, Leeds, Sheffield",
+  when: "1978 to 1984",
+  from: ["punk rock", "dub", "funk", "krautrock", "disco"],
+  led_to: ["gothic rock", "new wave", "industrial", "dance-punk"],
+  hear: ["Transmission, Joy Division", "Public Image, Public Image Ltd"],
+  articles: ["Post-punk", "Joy Division"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

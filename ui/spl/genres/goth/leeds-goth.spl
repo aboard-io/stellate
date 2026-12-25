@@ -1,30 +1,69 @@
-# LEEDS GOTH
+# LEEDS GOTH: a drum machine that never varies, guitars in a haze over it, and a voice from the bottom of the
+# chest.
 let genre = {
-  name: "LEEDS GOTH", from: "GOTHIC ROCK", year: 1981, place: "York", tempo: 120,
-  scale: "minor", tune_scale: "minor",
+  name: "LEEDS GOTH", from: "GOTHIC ROCK", year: 1981, place: "York", tempo: [116, 140],
   harmony: {
-    voicing: "triads", follow: "semitone", verse: [[1, 1, 6, 4], [1, 1, 6, 7]],
+    follow: "semitone", verse: [[1, 1, 6, 4], [1, 1, 6, 7]],
     chorus: [[1, 1, 6, 4], [6, 7, 4, 5]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
+  form: {
+    sections: [{role: "intro", name: "Machine", bars: 4, with: ["drums", "bass"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "texture", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "texture", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Machine", bars: 4, with: ["drums", "bass"]}],
+  },
   dials: {
-    room: none, broken: 25, stomp: 20, swells: none, space: 62, echo: 20, dirt: 15,
+    varies: 0, room: none, drone: 10, broken: 25, stomp: 20, swells: none, space: 62, echo: 20,
+    dirt: 15,
   },
   drums: {
     kick: [0, 4, 8, 12],
-    hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
-    open_hat: [2],
-    rim: [],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [],
     then: none,
-    kit: "Electro kit", level: 1, dark: 1, reverb: 29,
+    kit: "Hard club machine kit", level: 1, dark: 1, reverb: 29,
   },
-  bass: {reverb: 3},
+  bass: {level: 2, chorus: 10, reverb: 3},
   chords: {
-    sound: "Driven guitar, sampled", player: "GUITAR", amp: "drive", level: 2, pan: -15,
-    reverb: 39, grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Driven guitar, sampled", amp: "drive", pan: -15, chorus: 23, echo: 10, reverb: 39,
+    effect: none, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {level: 0, pan: 8, reverb: 39},
-  bassline: {style: "synth eighths"},
-  comping: {style: "jangle"},
+  bassline: {style: "rock eighths"},
+  comping: {style: "rock chords"},
   melody: {notes: [3, 6], held: 95, rests: 40, range: [-7, 2]},
+  texture: {
+    sound: "Twelve-string, model", plays: "arpeggio", player: "12-STRING", level: -8,
+  },
+  voice: {sound: "Choir oohs, model", plays: "held", player: "CHOIR", level: -24},
   style: {air: true},
+}
+
+let reading = {
+  defines: [
+    "A drum machine in place of a drummer",
+    "A very deep voice",
+    "Guitars in a haze: one driven, one picked on twelve strings",
+    "A bass in unbroken eighths",
+    "Long, unhurried songs",
+  ],
+  tempo: [108, 145],
+  meter: ["4/4"],
+  scale: ["minor"],
+  steps: {kick: [0, 4, 8, 12]},
+  chords: "few",
+  has: ["machine|club|kick", "driven guitar", "twelve-string", "bass", "singer", "choir"],
+  lacks: ["organ", "brass"],
+  rhythm: "The same bar for the whole song, kick on every beat.",
+  melody: "Few notes, low, long held, with much waiting between.",
+  harmony: "Minor, four chords going round.",
+  instruments: "Drum machine, bass, two guitars, a baritone; later a choir behind.",
+  form: "Machine and bass first, a long verse, the refrain, a long stretch of guitars.",
+  production: "Wide and foggy, the voice close, the machine dry and hard.",
+  who: "The Sisters of Mercy with their machine, Doktor Avalanche; the March Violets, Red Lorry Yellow Lorry, the Mission",
+  where: "Leeds",
+  when: "1980 to 1990",
+  from: ["post-punk", "gothic rock"],
+  led_to: ["gothic metal", "darkwave"],
+  hear: ["Marian, the Sisters of Mercy, 1985", "This Corrosion, the Sisters of Mercy, 1987"],
+  articles: ["The Sisters of Mercy", "Gothic rock"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "The other bands of Leeds"],
 }

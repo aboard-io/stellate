@@ -1,12 +1,15 @@
 # OCCULT ROCK: heavy organ and fuzz guitar over a stalking bass, on themes of witches and rites.
 let genre = {
-  name: "OCCULT ROCK", from: "PROTO-PUNK", group: "GOTH", year: 1969, place: "London",
-  dated: "parent", tempo: 118, key: "E", scale: "dorian", tune_scale: "dorian",
+  name: "OCCULT ROCK", from: "PROTO-PUNK", group: "GOTH", place: "London", dated: "parent",
+  tempo: [96, 124], key: "E", tune_scale: "dorian",
   harmony: {
-    voicing: "triads", follow: "semitone", verse: [[1, 6, 4, 5], [1, 4, 7, 4]],
-    chorus: [[1, 6, 4, 5], [1, 7, 4, 1]], bridge: [4, 4, 5, 5],
+    verse: [[1, 6, 4, 5], [1, 4, 7, 4]], chorus: [[1, 6, 4, 5], [1, 7, 4, 1]],
+    bridge: [4, 4, 5, 5],
   },
-  form: {plan: "song"},
+  form: {
+    plan: "song",
+    sections: [{role: "intro", name: "Bell", bars: 2, with: ["percussion", "texture"]}, {role: "intro", name: "Organ", bars: 4, with: ["chords", "bass"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "The rite", bars: 8, with: ["chords", "bass", "counter", "percussion"], tempo: 72}, {role: "solo", name: "Organ", bars: 8, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead"], tempo: 104}],
+  },
   dials: {
     bends: none, drone: 0, octaves: 15, broken: 25, chugs: none, hurries: none, contrast: none,
     space: 65, echo: 25, dirt: 12,
@@ -15,26 +18,65 @@ let genre = {
     kick: [0, 6, 8],
     hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
     open_hat: [14],
-    rim: [],
     then: [{kick: [0, 6, 8, 10, 14], snare: [4, 12, 15]}],
     with_bass: true, kit: "Standard kit, sampled", reverb: 20,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {chorus: 10, reverb: 1, effect: {type: "fuzz", amount: 55, mix: 60}},
   chords: {
-    sound: "Tonewheel organ, model", player: "STRINGS", pan: -13, chorus: 35, echo: 10,
-    reverb: 34, effect: {type: "warm", amount: 75, mix: 100},
+    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: -1, pan: -13,
+    chorus: 35, echo: 10, reverb: 34, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {
-    sings: "GOTH", level: 0, pan: 17, chorus: 5, echo: 30, reverb: 36,
-    effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
+    sings: "ROCK", pan: 17, chorus: 5, echo: 30, reverb: 36,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 1},
   },
-  bassline: {style: "rock riff"},
   comping: {style: "rock chords"},
   melody: {
     style: "rock song", by: {song: 2, riff: 1}, held: 88, shape: {falls: 2, dips: 1, arch: 1},
     chromatic: 10,
   },
-  style: {sound: "goth", mix: "GOTH", air: false, glue: 6},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: 0,
+  },
+  rhythm: {
+    sound: "Fuzz guitar, sampled", plays: "heavy riff", player: "GUITAR", level: -8,
+  },
+  texture: {
+    sound: "Church bell, sampled", plays: "held", player: "BELL", level: -14,
+  },
+  counter: {sound: "Flute, model", plays: "own", player: "FLUTE", level: 0},
+  style: {sound: "goth", mix: "GOTH", glue: 6},
+}
+
+let reading = {
+  defines: [
+    "Heavy organ and fuzz guitar together",
+    "Songs of witches and rites",
+    "A bell, and a slow passage staged as a ceremony",
+    "A tune in an old-sounding mode",
+    "Closer to psychedelia than to gloom",
+  ],
+  tempo: [88, 132],
+  meter: ["4/4"],
+  scale: ["dorian", "minor"],
+  chords: "few",
+  has: ["organ", "fuzz guitar", "bass", "singer", "flute", "bell"],
+  lacks: ["synth", "brass"],
+  rhythm: "A rock beat of its time, bass drum and bass together; hand drums for the ceremony.",
+  melody: "Song-like, falling, with the raised sixth of the Dorian mode.",
+  harmony: "Minor home, major fourth.",
+  instruments: "Organ, fuzz guitar, bass, drums, voice; flute and bell for the rite.",
+  form: "A bell, the organ, verses and refrains; a slow rite in the middle; faster at the end.",
+  production: "A late sixties studio: warm, tremulous, echo on the voice.",
+  who: "Coven, Black Widow; close to them Black Sabbath and the Crazy World of Arthur Brown. Ghost and Blood Ceremony later",
+  where: "Chicago and Leicester",
+  when: "1968 to 1972, and again from about 2007",
+  from: ["psychedelic rock", "blues rock", "folk rock"],
+  led_to: ["heavy metal", "doom metal", "gothic rock"],
+  hear: ["Witchcraft Destroys Minds & Reaps Souls, Coven, 1969", "Sacrifice, Black Widow, 1970"],
+  articles: ["Occult rock", "Coven (band)", "Black Widow (band)"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "What the harmony does", "The later bands"],
 }

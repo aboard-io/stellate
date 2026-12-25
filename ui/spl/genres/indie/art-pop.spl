@@ -1,37 +1,73 @@
-# ART POP
+# ART POP: a song made in a studio as one makes a picture. Piano and voice, drums on the skins only, a cello and
+# a choir that is not quite human, a form of its own.
 let genre = {
-  name: "ART POP", from: "BAROQUE POP", year: 1985, place: "Kent", key: "G",
+  name: "ART POP", from: "BAROQUE POP", year: 1985, place: "Kent", tempo: [88, 112], key: "G",
   harmony: {
     voicing: "triads", follow: "semitone", verse: [[1, 6, 4, 5], [1, 3, 6, 6]],
-    chorus: [[1, 6, 4, 5], [4, 3, 6, 5]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
-    lean: false, split: false,
+    chorus: [[1, 6, 4, 5], [4, 3, 6, 5]], bridge: [2, 7, 1, 1, 4, 4, 3, 6], lean: false,
+    split: false,
+  },
+  form: {
+    sections: [{role: "intro", name: "Loop", bars: 4, with: ["drums", "texture"]}, {role: "verse", name: "Scene one", bars: 12, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Turn", bars: 6, with: ["chords", "lead", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Scene two", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "break", name: "Voices", bars: 6, with: ["texture", "voice"]}, {role: "bridge", name: "Drums", bars: 8, with: ["drums", "bass", "counter", "texture"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Loop", bars: 4, with: ["drums", "texture"]}],
   },
   dials: {
     trills: none, turns: none, leaps: 10, varies: 20, imitation: none, layers: 25, dropouts: 15,
     broken: none, clusters: 10, swells: none, touch: none, space: 58,
   },
   drums: {
-    kick: [0, 8],
-    tom: [6, 14, 15],
-    rim: [],
-    reverb: 17, effect: {type: "warm", amount: 35, mix: 70},
+    tom: [3, 6, 10, 14, 15],
+    kit: "Standard kit, sampled", reverb: 17, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, model", reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Fretless bass, sampled", reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD", pan: -14, chorus: 15, echo: 5, effect: none,
-    moves: none,
+    sound: "Grand piano, model", player: "PIANO", level: 1, pan: -14, reverb: 24,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -1, dark: 0, pan: 15,
-    chorus: 0, reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+    sings: "FALSETTO", level: -1, pan: 15, echo: 18, reverb: 37,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: none,
+    grows: {type: "TAPE", low: 4, high: 12},
   },
   bassline: {style: "melodic pop"},
-  comping: {style: "minimal"},
+  comping: {style: "eighth notes"},
   melody: {
     style: "prog theme", by: {song: 4, sequence: 1}, notes: [4, 8], leaps: 40,
     phrases: {abac: 2, abcd: 2},
   },
+  texture: {sound: "Vowel pad", plays: "held", player: "SAMPLER", level: -14},
+  counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: 3},
+  voice: {sound: "Wide choir, sung", plays: "answers", player: "CHOIR", level: -6},
+}
+
+let reading = {
+  defines: [
+    "Pop made with the ideas of an art school",
+    "The studio as an instrument",
+    "A theatrical, high voice",
+    "A form made for the one song",
+    "Unlikely instruments beside each other",
+  ],
+  tempo: [80, 120],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  chords: "many",
+  has: ["piano", "cello", "bass", "singer", "choir", "tom"],
+  lacks: ["organ", "driven guitar"],
+  rhythm: "Drums on the skins, no cymbals, in a loop.",
+  melody: "Wide and restless, with leaps up into the head voice.",
+  harmony: "Turns away from the plain cadence; the middle starts on the second chord.",
+  instruments: "Piano, sampler, fretless bass, cello, choir, drums without cymbals, voice.",
+  form: "Scenes of twelve, eight and six bars around a refrain.",
+  production: "Built piece by piece; the drums in a big room, the rest close.",
+  who: "David Bowie, Roxy Music, Sparks, 10cc, Kate Bush, Peter Gabriel; later Björk",
+  where: "London and around",
+  when: "From the late 1960s; the sound here is of 1985",
+  from: ["art school", "glam rock", "pop art", "baroque pop"],
+  led_to: ["new pop", "experimental pop"],
+  hear: ["Running Up That Hill, Kate Bush, 1985", "Virginia Plain, Roxy Music, 1972"],
+  articles: ["Art pop"],
+  sure: "fairly",
+  own: ["Tempo in numbers", "That the song here leans on Kate Bush", "What the harmony does"],
+  cannot: ["Samples of breath, glass and voices as an early sampler plays them"],
 }

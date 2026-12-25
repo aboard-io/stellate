@@ -1,11 +1,16 @@
-# SLOWCORE
+# SLOWCORE: a chord, a wait, another chord. Two quiet voices and a drummer with brushes who leaves most of it
+# out.
 let genre = {
-  name: "SLOWCORE", from: "COLLEGE ROCK", year: 1989, place: "Boston", tempo: 72,
+  name: "SLOWCORE", from: "COLLEGE ROCK", year: 1989, place: "Boston", tempo: [56, 74],
   feel: {on: 16},
   scale: "minor", tune_scale: "minor",
   harmony: {
     follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[1, 7, 6, 5], [1, 6, 4, 5]],
     bridge: [4, 6, 7, 1],
+  },
+  form: {
+    energy: [10, 20, 25, 35, 30, 15, 45, 8],
+    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "bass", "lead", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "bass", "lead", "voice", "drums"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Guitar", bars: 8, with: ["chords", "bass", "drums"]}, {role: "verse", name: "Verse", bars: 8, with: ["chords", "lead", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Guitar", bars: 4, with: ["chords"]}],
   },
   dials: {
     room: 25, broken: none, strum: none, pushes: none, pocket: 62, pauses: 5, swells: 25,
@@ -16,15 +21,45 @@ let genre = {
     snare: [8],
     hat: [],
     then: none,
-    kit: "Room kit, sampled", level: 2, reverb: 23,
+    kit: "Brush kit, sampled", level: 4, reverb: 23,
   },
   bass: {level: 3, reverb: 2},
-  chords: {
-    sound: "Soft saw pad", player: "PAD", amp: none, level: -1, dark: 0, pan: -9, reverb: 32,
-  },
-  lead: {level: 0, pan: 23, reverb: 36},
+  chords: {level: 36, dark: 0, pan: -9, chorus: 15, reverb: 38},
+  lead: {sings: "WHISPERED", level: 0, pan: 23, reverb: 36},
   bassline: {style: "ballad"},
-  comping: {style: "wash"},
+  comping: {style: "slow pads"},
   melody: {style: "quiet song", notes: [2, 4], held: 100, rests: 50, leaps: 20},
+  voice: {sound: "Alto, sung", plays: "sixths", player: "SECOND VOICE", level: -8},
   style: {air: true},
+}
+
+let reading = {
+  defines: [
+    "Very slow",
+    "Very sparse",
+    "Subdued voices, often two together",
+    "Clean guitar left to ring",
+    "A chorus that hardly changes anything",
+  ],
+  tempo: [50, 80],
+  meter: ["4/4"],
+  scale: ["minor"],
+  chords: "few",
+  has: ["electric guitar", "bass", "singer", "second voice", "brush"],
+  lacks: ["synth", "organ", "driven guitar"],
+  rhythm: "One stroke, a space, another stroke. Brushes; no cymbal pattern to speak of.",
+  melody: "Two to four notes to a line and long rests.",
+  harmony: "Minor, one chord for a long time and then its neighbour.",
+  instruments: "Clean guitar, bass, a very small drum kit, two voices.",
+  form: "Verse and refrain with little difference, a stretch of guitar, and it stops.",
+  production: "A quiet room, close, with a long tail.",
+  who: "Galaxie 500, Codeine, Low, Red House Painters, American Music Club, Bedhead, Duster",
+  where: "Boston, New York, Duluth, San Francisco, Texas",
+  when: "From the late 1980s, against the loudness of grunge",
+  from: ["indie rock", "dream pop", "folk"],
+  led_to: ["post-rock", "sadcore"],
+  hear: ["I Could Live in Hope, Low, 1994", "Frigid Stars, Codeine"],
+  articles: ["Slowcore"],
+  sure: "well",
+  own: ["Tempo in numbers", "Frigid Stars"],
 }

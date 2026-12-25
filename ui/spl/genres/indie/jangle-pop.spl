@@ -1,11 +1,14 @@
 # JANGLE POP: a bright twelve-string picked in eighths all the way through, a moving bass and an off-hand voice.
 let genre = {
-  name: "JANGLE POP", group: "INDIE ROCK", year: 1984, place: "Manchester", tempo: 126,
+  name: "JANGLE POP", group: "INDIE ROCK", year: 1984, place: "Manchester", tempo: [118, 142],
   feel: {loose: true},
   key: "E",
   harmony: {
     verse: [[1, 4, 1, 4], [1, 3, 4, 5]], chorus: [[4, 5, 1, 6], [2, 4, 1, 1]],
     bridge: [4, 4, 5, 5],
+  },
+  form: {
+    sections: [{role: "intro", name: "Twelve-string", bars: 4, with: ["chords"]}, {role: "verse", name: "Verse", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "Guitars", bars: 8, with: ["drums", "bass", "chords", "rhythm", "percussion"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "outro", name: "Twelve-string", bars: 4, with: ["chords", "bass"]}],
   },
   dials: {thirds: 15, broken: 50, strum: 30, pushes: 10, space: 55, bright: 57},
   drums: {
@@ -17,23 +20,58 @@ let genre = {
   },
   beat: {style: "rock"},
   bass: {
-    sound: "Picked bass, model", player: "UPRIGHT", level: 2, reverb: 3,
+    sound: "Picked bass, model", level: 2, reverb: 3,
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "Twelve-string, model", player: "GUITAR", plays: "line", amp: "clean", level: 2,
-    dark: 1, pan: -10, chorus: 40, reverb: 21, effect: {type: "warm", amount: 75, mix: 100},
-    moves: {shape: "tremolo", depth: 30, every: "1/8"},
+    sound: "Twelve-string, model", player: "GUITAR", plays: "line", amp: "clean", level: 12,
+    dark: 1, pan: -10, chorus: 40, reverb: 21, effect: {type: "warm", amount: 35, mix: 60},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "FOLK", pan: 18, echo: 35, reverb: 29,
-    effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Lead singer, sung", player: "SINGER", sings: "FOLK", level: 5, pan: 18, echo: 35,
+    reverb: 29, effect: {type: "warm", amount: 30, mix: 50},
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "melodic pop"},
   comping: {style: "jangle"},
   melody: {style: "jangle"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 5},
-  rhythm: {sound: "Twelve-string, model", plays: "strum", level: -17},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 3,
+  },
+  rhythm: {
+    sound: "Steel guitar, model", plays: "strum", player: "ACOUSTIC", level: -2,
+  },
   style: {sound: "rock", mix: "INDIE ROCK", glue: 6},
+}
+
+let reading = {
+  defines: [
+    "Bright, clean guitar, often with twelve strings",
+    "Chords picked a note at a time",
+    "A moving bass",
+    "An off-hand voice with a real tune",
+    "Nothing heavy",
+  ],
+  tempo: [110, 150],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["twelve-string", "steel guitar", "picked bass", "singer", "tambourine"],
+  lacks: ["organ", "synth", "fuzz guitar"],
+  rhythm: "Light and quick, the picking in even eighths, tambourine with the backbeat.",
+  melody: "Song lines that wander over the bar.",
+  harmony: "Major, plain chords, with the open strings ringing through the changes.",
+  instruments: "Electric twelve-string, an acoustic strumming, bass, drums, voice.",
+  form: "Verse and chorus and a guitar passage.",
+  production: "Bright and compressed, chorus on the guitar.",
+  who: "The Byrds first; Big Star; R.E.M., the Smiths, the Feelies, the dB's, Felt",
+  where: "The American South, Manchester, Glasgow",
+  when: "After the Byrds of 1965; at its height from 1980 to 1987",
+  from: ["folk rock", "power pop", "post-punk"],
+  led_to: ["college rock", "indie pop", "dream pop"],
+  hear: ["This Charming Man, the Smiths", "Radio Free Europe, R.E.M."],
+  articles: ["Jangle pop"],
+  sure: "well",
+  own: ["Tempo in numbers", "The records to hear"],
 }

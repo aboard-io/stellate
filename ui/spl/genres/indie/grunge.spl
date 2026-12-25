@@ -1,11 +1,16 @@
-# GRUNGE
+# GRUNGE: a verse held down to almost nothing, a chorus with every pedal on, and a tune that would do for a
+# nursery rhyme.
 let genre = {
-  name: "GRUNGE", group: "GRUNGE", year: 1991, place: "Seattle",
+  name: "GRUNGE", group: "GRUNGE", year: 1991, place: "Seattle", tempo: [96, 126],
   feel: {loose: true},
   key: "E", scale: "minor", tune_scale: "penta minor",
   harmony: {
     follow: "semitone", verse: [[1, 1, 7, 7, 4, 4, 1, 1], [1, 1, 6, 6, 3, 3, 7, 7]],
     chorus: [[1, 1, 6, 5], [1, 6, 3, 7]], bridge: [4, 4, 5, 5],
+  },
+  form: {
+    energy: [70, 30, 95, 30, 95, 80, 25, 100, 100, 60],
+    sections: [{role: "intro", name: "Riff", bars: 4, with: ["chords"]}, {role: "verse", name: "Quiet", bars: 8, with: ["drums", "bass", "texture", "lead"]}, {role: "chorus", name: "Loud", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Quiet", bars: 8, with: ["drums", "bass", "texture", "lead"]}, {role: "chorus", name: "Loud", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Quiet", bars: 8, with: ["drums", "bass", "texture", "lead"]}, {role: "chorus", name: "Loud", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Loud", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "tag", name: "Riff", bars: 4, with: ["drums", "bass", "chords"]}],
   },
   dials: {bends: 15, stops: 10, fills: 25, pocket: 57, contrast: 65, dirt: 40},
   drums: {
@@ -32,5 +37,41 @@ let genre = {
     style: "rock song", held: 88, range: [-4, 8], shape: {falls: 3, dips: 1}, leaps: 28,
     chromatic: 10, chorus: {higher: 3, simpler: 2},
   },
+  texture: {
+    sound: "Electric guitar, model", plays: "arpeggio", player: "CLEAN GUITAR", level: -8,
+  },
   style: {sound: "grunge", mix: "GRUNGE", glue: 6},
+}
+
+let reading = {
+  defines: [
+    "Quiet verse, very loud chorus",
+    "Thick, sludgy fuzz guitar with the treble rolled off",
+    "A hoarse, dragging voice",
+    "Power chords in odd places",
+    "A solo that is the tune again, not a show",
+  ],
+  tempo: [85, 135],
+  meter: ["4/4"],
+  scale: ["penta minor", "minor"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["fuzz guitar", "clean guitar", "bass", "singer"],
+  lacks: ["organ", "synth", "strings"],
+  rhythm: "A heavy, slightly late backbeat; kick and bass together.",
+  melody: "Falling lines of few notes, tired in the verse and cried in the chorus.",
+  harmony: "Bare fifths that jump by thirds and steps, so that major and minor blur.",
+  instruments: "One or two guitars with fuzz pedals, a loud bass, drums, a voice.",
+  form: "Riff, quiet, loud, quiet, loud, guitar, quiet, loud and louder.",
+  production: "Plain and rough on small labels, big and clean once the large ones came.",
+  who: "Green River, Mudhoney, Melvins, Nirvana, Soundgarden, Pearl Jam, Alice in Chains, Hole",
+  where: "Seattle and around it",
+  when: "From the middle 1980s, known everywhere from 1991 to 1994",
+  from: ["punk rock", "heavy metal", "noise rock", "indie rock"],
+  led_to: ["post-grunge", "nu metal", "alternative metal"],
+  hear: ["Smells Like Teen Spirit, Nirvana, 1991", "Touch Me I'm Sick, Mudhoney, 1988"],
+  articles: ["Grunge"],
+  sure: "well",
+  own: ["Tempo in numbers"],
+  cannot: ["Feedback: the guitar cannot howl by itself between notes"],
 }
