@@ -30,13 +30,16 @@ function instrument(t) {
   const pickups = [msg('parts-omni'), msg('parts-cardioid'), msg('parts-figure-8')].map((name, k) => [k, name]);
   const distance = { id: 'mic' + t, label: msg('parts-distance-of-the-microphones'), value: p.micHeight ?? 32, max: 100, color: color(t),
     format: v => Units.metres((12 + v * 0.9) / 100), set: set(Q.concat('micHeight'), 'MICROPHONES'), done: paint };
+  // (the distance is said beside its name, and as it is moved)
+  const says = h('output', { class: 'micfar' }, distance.format(distance.value)), put = distance.set;
+  distance.set = (v, id) => { put(v, id); says.textContent = distance.format(v); };
   const pair = () => h('div', { class: 'micset' },
     choice(msg('parts-pickup'), pickups, p.micPattern ?? 1, v => edit([O.set(Q.concat('micPattern'), v)], 'MICROPHONES')),
-    h('b', null, msg('parts-distance')), slider(distance), s.heard ? h('p', null, msg('parts-this-one-is-heard-through-a')) : null);
-  const down = lamp(msg('parts-on'), true, LIGHT.in, { 'aria-label': msg('parts-microphones'), onclick: () => MP.mics(t) });
-  const up = h('button', { type: 'button', class: 'pl-b', 'data-k': 'micsup', onclick: () => MP.mics(t) }, msg('parts-put-up-two-microphones'));
+    h('b', null, msg('parts-distance'), ' ', says), slider(distance), s.heard ? h('p', null, msg('parts-this-one-is-heard-through-a')) : null);
+  const down = lamp(msg('parts-on'), true, LIGHT.in, { 'aria-label': msg('parts-microphones'), 'data-k': 'mics', onclick: () => MP.mics(t) });
+  const up = h('button', { type: 'button', class: 'pl-b', 'data-k': 'mics', onclick: () => MP.mics(t) }, msg('parts-put-up-two-microphones'));
   return [{ id: 'instrument', name: s.name, cls: 'inst', acts: on ? [] : [up], actsW: on ? 0 : 190, sections: [{ body: face, w: [4, 5, 9] }] },
-    ...(on ? [{ id: 'mics', name: msg('parts-microphones'), actsW: 44, acts: [down], sections: [{ w: [3, 3, 3], body: pair }] }] : [])];
+    ...(on ? [{ id: 'mics', name: msg('parts-microphones'), actsW: 44, acts: [down], sections: [{ w: [3, 3, 3], body: pair, fits: true }] }] : [])];
 }
 
 // ======================================================================= a channel of the mix

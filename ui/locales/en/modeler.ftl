@@ -307,15 +307,20 @@ settings-y = Y
 
 # Read aloud for a drawing of an instrument. $microphones says where they are.
 model-picture-side = From the side. { $microphones }
+# $name: Left microphone, Right microphone
+model-pictures-across = { $name }, across
 model-pictures-distance = Distance
+model-pictures-down = { $name }, down
+model-pictures-drag-the-blue = This stays. Drag what is blue
+model-pictures-from-left = { $far } from the left
+model-pictures-from-top = { $far } from the top
 model-pictures-left-mic = Left microphone
 model-pictures-mic-at = { $across } across, { $down } down
 model-pictures-mics-away = Microphones { $far } away
 model-pictures-no-mics = No microphones
+model-pictures-nothing-moves = Nothing on this one moves
 model-pictures-off-it = { $far } away
 model-pictures-right-mic = Right microphone
-# $parts: what can be moved, by name: Bow, Lid
-model-pictures-this-stays = This stays where it is. These move: { $parts }
 # On the ruler of a drawing. $value is a number of centimetres.
 unit-centimetres-short = { $value } cm
 
