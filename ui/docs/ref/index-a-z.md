@@ -1265,6 +1265,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The genres library](lib-genres.md)
 - [The gm-bank library](lib-gm-bank.md)
 - [The gm-bank-ext library](lib-gm-bank-ext.md)
+- [The gm-table library](lib-gm-table.md)
 - [The grand tour](../grand-tour.md)
 - [The grooves library](lib-grooves.md)
 - [The head of a track](../tracks.md#the-head-of-a-track), Tracks

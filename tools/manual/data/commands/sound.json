@@ -487,7 +487,7 @@
    ]
   },
   "sound.builtGm": {
-   "about": "Loads a General MIDI program as a modelled instrument, with no recordings, on operator A of the selected track.",
+   "about": "Loads a General MIDI program through the single GM table (our fitted physical model where measured better, an ordinary synth patch for synth programs, or the Neural-DDSP network), or the 47-piece GM drum kit.",
    "args": {
     "value": "The program: 0 to 127 for the instruments, counted from 0, and 128 for the drum kit."
    },
@@ -496,7 +496,6 @@
    },
    "needs": "a track that is not in DRUMS or AUDIO",
    "example": "track.select t=2\nsound.builtGm value=4",
-   "why": "The program refuses this command at present: the script it runs calls a function that does not exist.",
    "see": [
     "sound.gm",
     "sound.builtHybrid",

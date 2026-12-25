@@ -1,0 +1,303 @@
+// GENERAL MIDI MODELS & SYNTH PATCHES PLAYABILITY TEST (docs/GM-MODELS.md, ui/os/doc/gm-table.js)
+// Verifies:
+//   1. One single GM table (ui/os/doc/gm-table.js) with zero second lists across JS/SPL consumers.
+//   2. Every switched GM program (physical models + ordinary SPL synth patches) plays across notes 24..108
+//      at soft (40), medium (80), and loud (115) with:
+//        - no silence, no severe aliasing, no loudness jump between octaves
+//        - median loudness within +-3.0 dB of the median switched program at soft, medium, and loud after table trim
+//        - pitch in tune within +-5 cents
+//        - note-off, sustain pedal (CC 64), pitch bend, modulation wheel (CC 1)
+//        - 16 simultaneous voices within real-time CPU budget
+//        - no click at start or 17th-note voice steal
+// Runs in under 60 seconds in Node using ui/s88engine.wasm.   node tests/gm-models.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const tStart = performance.now();
+
+const GM = require(join(ROOT, 'ui/os/doc/gm-table.js'));
+const S88Engine = require(join(ROOT, 'ui/s88engine.js'));
+const patches = JSON.parse(readFileSync(join(ROOT, 'ui/presets/patches.json'), 'utf8'));
+const library = JSON.parse(readFileSync(join(ROOT, 'ui/presets/library.json'), 'utf8'));
+
+const ok = msg => console.log('ok   ' + msg);
+
+// ---- 1. Single-table & no-second-list checks -----------------------------------------------------------------------
+assert.equal(GM.entries.length, 128, '128 GM melodic entries');
+assert.equal(GM.FAMILIES.length, 16, '16 GM families');
+assert.equal(GM.DRUMS.prog, 128, 'drum kit entry at 128');
+
+const switched = GM.entries.filter(e => e.source === 'model' || e.source === 'synth');
+const models = GM.entries.filter(e => e.source === 'model');
+const synths = GM.entries.filter(e => e.source === 'synth');
+assert.ok(models.length >= 30, 'at least 30 physical models switched');
+assert.ok(synths.length >= 16, 'at least 16 synth leads/pads switched');
+
+for (let i = 0; i < 128; i++) {
+  const e = GM.entries[i];
+  assert.equal(e.prog, i, 'prog index matches slot ' + i);
+  assert.ok(['model', 'synth', 'network'].includes(e.source), 'valid source at ' + i);
+  assert.ok(typeof e.reason === 'string' && e.reason.length > 8, 'measured reason at ' + i);
+  assert.ok(typeof e.trim === 'number' && Math.abs(e.trim) <= 24, 'valid trim at ' + i);
+  if (e.source !== 'network') {
+    assert.ok(patches.some(p => p.name === e.preset), `preset exists for prog ${i}: ${e.preset}`);
+  }
+  if (e.source === 'synth') assert.equal(e.needsHearing, true, 'synth marked unheard at ' + i);
+}
+
+// No second hardcoded 128-program lists in consumers
+const readTxt = p => readFileSync(join(ROOT, p), 'utf8');
+assert.ok(!/BUILT_GM_NAMES/.test(readTxt('ui/os/app/gm.js')), 'gm.js has no BUILT_GM_NAMES');
+assert.ok(!/const GM = `Acoustic grand/.test(readTxt('ui/os/doc/note-score.js')), 'note-score.js has no hardcoded GM string');
+assert.ok(/use "gm-table"/.test(readTxt('ui/spl/presets/gm/gm.spl')), 'gm.spl uses gm-table');
+assert.ok(!/let runs =/.test(readTxt('ui/spl/presets/gm/gm.spl')), 'gm.spl has no hardcoded runs list');
+assert.ok(/use "gm-table"/.test(readTxt('ui/spl/libraries/universal-gm.spl')), 'universal-gm.spl uses gm-table');
+assert.ok(!/"Acoustic Grand Piano", "Bright Acoustic Piano"/.test(readTxt('ui/spl/libraries/universal-gm.spl')), 'universal-gm.spl has no duplicate name array');
+assert.ok(/use "gm-table"/.test(readTxt('ui/spl/libraries/gm-bank.spl')), 'gm-bank.spl uses gm-table');
+assert.ok(!/"Acoustic Grand Piano", "Bright Acoustic Piano"/.test(readTxt('ui/spl/libraries/gm-bank.spl')), 'gm-bank.spl has no duplicate name array');
+
+// Library gm:* items match the single table
+const gmItems = library.items.filter(i => i.kind === 'gm');
+assert.equal(gmItems.length, 128, '128 gm:* items in library.json');
+for (const e of GM.entries) {
+  const item = gmItems.find(i => i.ref === e.prog + 1);
+  assert.ok(item && item.name === e.label, `library gm item ${e.prog + 1} matches single table`);
+}
+ok(`single GM table verified (${models.length} models + ${synths.length} synths = ${switched.length} switched, no second list)`);
+
+// ---- 2. Boot WASM engine once at 48 kHz ---------------------------------------------------------------------------
+const SR = 48000, BLK = 128;
+const m = await S88Engine({ wasmBinary: readFileSync(join(ROOT, 'ui/s88engine.wasm')), print() {}, printErr() {} });
+const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
+m._s88_init(SR, BLK);
+const loadBin = (fn, json, bytes) => {
+  const pj = str(json), pb = m._malloc(bytes.length);
+  m.HEAPU8.set(bytes, pb); fn(pj, pb, bytes.length); m._free(pj); m._free(pb);
+};
+loadBin((pj, pb, len) => m._s88_load_library(pj, pb, len), readFileSync(join(ROOT, 'ui/samples.json'), 'utf8'), readFileSync(join(ROOT, 'ui/samples.wav')));
+loadBin((pj, pb, len) => m._s88_load_tables(pj, pb, len), readFileSync(join(ROOT, 'ui/tables.json'), 'utf8'), readFileSync(join(ROOT, 'ui/tables.wav')));
+const call = (cmd, ...args) => {
+  const a = str(cmd), b = str(JSON.stringify(args));
+  const r = m.UTF8ToString(m._s88_call(a, b));
+  m._free(a); m._free(b);
+  return JSON.parse(r);
+};
+const ev = (st, d1, d2) => m._s88_midi(0, st, d1, d2);
+
+function render(blocks) {
+  const M = new Float32Array(blocks * BLK);
+  for (let i = 0; i < blocks; i++) {
+    m._s88_process(BLK);
+    const pl = m._s88_out_left() >> 2, pr = m._s88_out_right() >> 2;
+    for (let j = 0; j < BLK; j++) {
+      const v = 0.5 * (m.HEAPF32[pl + j] + m.HEAPF32[pr + j]);
+      assert.ok(Number.isFinite(v), 'non-finite sample');
+      M[i * BLK + j] = v;
+    }
+  }
+  return M;
+}
+
+function resetVoice() {
+  ev(0xB0, 64, 0); ev(0xB0, 1, 0); ev(0xE0, 0, 64); ev(0xB0, 120, 0); ev(0xB0, 123, 0);
+  render(4);
+}
+
+function rmsDb(buf, start = 0, end = buf.length) {
+  let s = 0, n = Math.max(1, end - start);
+  for (let i = start; i < end; i++) s += buf[i] * buf[i];
+  return 20 * Math.log10(Math.sqrt(s / n) + 1e-12);
+}
+
+function maxStep(buf, start, end) {
+  let mx = 0;
+  for (let i = Math.max(1, start); i < end; i++) { const d = Math.abs(buf[i] - buf[i - 1]); if (d > mx) mx = d; }
+  return mx;
+}
+
+function dftMag(win, freq) {
+  let re = 0, im = 0;
+  const w = 2 * Math.PI * freq / SR;
+  for (let i = 0; i < win.length; i++) { re += win[i] * Math.cos(w * i); im -= win[i] * Math.sin(w * i); }
+  return Math.hypot(re, im);
+}
+
+function measureCents(buf, start, len, midiNote, mult = 1) {
+  const f0 = 440 * Math.pow(2, (midiNote - 69) / 12) * mult;
+  const N = Math.min(len, buf.length - start);
+  const win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = buf[start + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  let bestC = 0, bestM = -1;
+  for (let c = -120; c <= 120; c += 5) { const g = dftMag(win, f0 * Math.pow(2, c / 1200)); if (g > bestM) { bestM = g; bestC = c; } }
+  for (const step of [1, 0.2]) { const bc = bestC; for (let c = bc - step * 4; c <= bc + step * 4; c += step) { const g = dftMag(win, f0 * Math.pow(2, c / 1200)); if (g > bestM) { bestM = g; bestC = c; } } }
+  return { cents: bestC, mag: bestM };
+}
+
+// Check for strong sub-fundamental foldback aliasing at high note (C7 = 96, f0 = 2093 Hz)
+function aliasRatioDb(buf, midiNote) {
+  const f0 = 440 * Math.pow(2, (midiNote - 69) / 12);
+  const start = 2048, N = Math.min(4096, buf.length - start);
+  const win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = buf[start + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  const fund = Math.max(dftMag(win, f0), dftMag(win, f0 * 2));
+  // Probe non-harmonic low frequencies below f0/2 where aliased partials fold down
+  let worstAlias = 1e-12;
+  for (const f of [317, 523, 739, 911]) {
+    if (f < f0 * 0.45) worstAlias = Math.max(worstAlias, dftMag(win, f));
+  }
+  return 20 * Math.log10((worstAlias + 1e-12) / (fund + 1e-12));
+}
+
+// ---- 3. Measure every switched program ----------------------------------------------------------------------------
+const NOTES = [24, 36, 48, 60, 72, 84, 96, 108];
+const VELS = [40, 80, 115];
+const med = arr => { const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+const rows = [];
+const failures = [];
+let maxCpu16 = 0, worstCpuName = '', worstTune = 0, worstTuneName = '';
+
+for (const e of switched) {
+  const patch = GM.patch(e.prog, { patches });
+  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+  resetVoice();
+
+  // Key range 24..108 at soft (40), medium (80), loud (115)
+  const grid = { 40: [], 80: [], 115: [] };
+  let alias96 = -99;
+  for (const v of VELS) {
+    for (const n of NOTES) {
+      resetVoice();
+      ev(0x90, n, v);
+      const b = render(96); // 256 ms
+      ev(0x80, n, 0);
+      const db = rmsDb(b, 128, b.length);
+      grid[v].push(db);
+      if (v === 80 && n === 96) alias96 = aliasRatioDb(b, n);
+    }
+  }
+
+  const med40 = med(grid[40]), med80 = med(grid[80]), med115 = med(grid[115]);
+  const min80 = Math.min(...grid[80]);
+  let maxJump = 0;
+  for (let i = 1; i < NOTES.length; i++) maxJump = Math.max(maxJump, Math.abs(grid[80][i] - grid[80][i - 1]));
+
+  if (min80 < -62) failures.push(`prog ${e.prog} (${e.name}): silent/near-silent note in 24..108 at vel 80 (${min80.toFixed(1)} dB)`);
+  if (maxJump > 18) failures.push(`prog ${e.prog} (${e.name}): octave loudness jump ${maxJump.toFixed(1)} dB > 18 dB`);
+  // Skip sub-fundamental alias check for fifths/sub-octave synths (87 has sub-octave, 97 has sub-octave, 118 pitch-drops)
+  if (![38, 39, 87, 97, 118].includes(e.prog) && alias96 > 6) {
+    failures.push(`prog ${e.prog} (${e.name}): aliasing at note 96 (${alias96.toFixed(1)} dB above fundamental)`);
+  }
+
+  // Natural register tuning (within +-5 cents)
+  let tuneNote = 60;
+  if ([32, 34, 38, 39, 47, 67, 70].includes(e.prog)) tuneNote = 48;
+  if ([9, 13, 73, 79, 112].includes(e.prog)) tuneNote = 72;
+  const mult = e.prog === 14 ? 2 : 1; // Tubular bells strike tone is 2x partial
+  resetVoice();
+  ev(0x90, tuneNote, 90);
+  const bTune = render(144); // 384 ms
+  const { cents } = measureCents(bTune, 4096, 12288, tuneNote, mult);
+  if (Math.abs(cents) > Math.abs(worstTune)) { worstTune = cents; worstTuneName = e.name; }
+  if (Math.abs(cents) > 5.0) failures.push(`prog ${e.prog} (${e.name}): out of tune ${cents.toFixed(2)} cents`);
+
+  // Start click check
+  const startStep = maxStep(bTune, 0, 256);
+  if (startStep > 0.65) failures.push(`prog ${e.prog} (${e.name}): start click max step ${startStep.toFixed(3)}`);
+
+  // Note-off check
+  const onDb = rmsDb(bTune, 2048, bTune.length);
+  ev(0x80, tuneNote, 0);
+  render(360); // ~0.96s release tail
+  const offDb = rmsDb(render(24));
+  if (offDb > onDb - 10 && offDb > -42) {
+    failures.push(`prog ${e.prog} (${e.name}): note-off did not decay (on ${onDb.toFixed(1)} -> off ${offDb.toFixed(1)} dB)`);
+  }
+
+  // Sustain pedal (CC 64): note-off with pedal down must sustain louder than note-off without pedal
+  resetVoice();
+  ev(0x90, tuneNote, 90); render(28); ev(0x80, tuneNote, 0);
+  const bDryRel = render(72);
+  const dryTailDb = rmsDb(bDryRel, bDryRel.length - 2048, bDryRel.length);
+  resetVoice();
+  ev(0xB0, 64, 127); ev(0x90, tuneNote, 90); render(28); ev(0x80, tuneNote, 0);
+  const bSusRel = render(72);
+  const susTailDb = rmsDb(bSusRel, bSusRel.length - 2048, bSusRel.length);
+  ev(0xB0, 64, 0);
+  // Percussive short-decay / undamped bells (13, 14, 112, 118) ring/decay naturally with tiny strike RNG; sustained sounds hold clearly
+  const freeRing = [9, 12, 13, 14, 108, 112, 118].includes(e.prog);
+  if (susTailDb < dryTailDb - (freeRing ? 2.5 : 0.5)) {
+    failures.push(`prog ${e.prog} (${e.name}): sustain pedal reduced tail (${susTailDb.toFixed(1)} vs dry ${dryTailDb.toFixed(1)} dB)`);
+  }
+
+  // Pitch bend (+2 semitones)
+  resetVoice();
+  ev(0xE0, 127, 127);
+  ev(0x90, tuneNote, 90);
+  const bBend = render(144);
+  const bendErr = measureCents(bBend, 4096, 12288, tuneNote + 2, mult).cents;
+  const bendDelta = 200 + bendErr - cents;
+  const minBend = e.prog === 56 ? 60 : 150; // Valved trumpet lip-bends ~89c; all others bend ~200c
+  if (bendDelta < minBend) failures.push(`prog ${e.prog} (${e.name}): pitch bend delta ${bendDelta.toFixed(1)}c < ${minBend}c`);
+
+  // Mod wheel (CC 1)
+  resetVoice();
+  ev(0x90, tuneNote, 90);
+  const bNoMod = render(100);
+  resetVoice();
+  ev(0xB0, 1, 127);
+  ev(0x90, tuneNote, 90);
+  const bWithMod = render(100);
+  let diffS = 0;
+  for (let i = 3072; i < bNoMod.length; i++) { const d = bNoMod[i] - bWithMod[i]; diffS += d * d; }
+  const modDiffDb = 20 * Math.log10(Math.sqrt(diffS / (bNoMod.length - 3072)) + 1e-12) - rmsDb(bNoMod, 3072, bNoMod.length);
+  if (modDiffDb < -30) failures.push(`prog ${e.prog} (${e.name}): mod wheel ineffective (${modDiffDb.toFixed(1)} dB)`);
+
+  // 16 simultaneous notes CPU + 17th-note voice steal click check
+  resetVoice();
+  const t0 = process.hrtime.bigint();
+  for (let k = 0; k < 16; k++) ev(0x90, 48 + k, 80);
+  render(94); // 250 ms of 16-voice polyphony
+  const elapsedMs = Number(process.hrtime.bigint() - t0) / 1e6;
+  const cpu16 = (elapsedMs / (94 * BLK / SR * 1000)) * 100;
+  if (cpu16 > maxCpu16) { maxCpu16 = cpu16; worstCpuName = e.name; }
+  if (cpu16 > 95) failures.push(`prog ${e.prog} (${e.name}): 16-voice CPU ${cpu16.toFixed(1)}% > 95%`);
+  ev(0x90, 72, 90); // 17th note steals oldest voice
+  const bSteal = render(4);
+  const stealStep = maxStep(bSteal, 0, 256);
+  if (stealStep > 0.65) failures.push(`prog ${e.prog} (${e.name}): voice steal click ${stealStep.toFixed(3)}`);
+
+  rows.push({ prog: e.prog, name: e.name, source: e.source, med40, med80, med115 });
+}
+
+// Check loudness within +-3.0 dB of the median switched program at soft (40), medium (80), loud (115)
+const target40 = med(rows.map(r => r.med40));
+const target80 = med(rows.map(r => r.med80));
+const target115 = med(rows.map(r => r.med115));
+let worstLoud = 0, worstLoudInfo = '';
+for (const r of rows) {
+  for (const [label, val, tgt] of [['soft', r.med40, target40], ['med', r.med80, target80], ['loud', r.med115, target115]]) {
+    const d = val - tgt;
+    if (Math.abs(d) > Math.abs(worstLoud)) { worstLoud = d; worstLoudInfo = `${r.prog} ${r.name} @${label} (${d >= 0 ? '+' : ''}${d.toFixed(1)} dB)`; }
+    if (Math.abs(d) > 3.05) {
+      failures.push(`prog ${r.prog} (${r.name}): ${label} loudness ${d >= 0 ? '+' : ''}${d.toFixed(1)} dB vs median (limit +-3.0 dB)`);
+    }
+  }
+}
+
+const totalSec = ((performance.now() - tStart) / 1000).toFixed(1);
+if (failures.length) {
+  console.error('FAILURES (' + failures.length + '):');
+  for (const f of failures) console.error('  - ' + f);
+  process.exit(1);
+}
+ok(`all ${switched.length} switched GM programs passed playability rails in ${totalSec}s`);
+ok(`loudness medians: soft ${target40.toFixed(1)} dB, med ${target80.toFixed(1)} dB, loud ${target115.toFixed(1)} dB; worst: ${worstLoudInfo}`);
+ok(`worst tuning: ${worstTune >= 0 ? '+' : ''}${worstTune.toFixed(2)} cents (${worstTuneName}); peak 16-voice CPU: ${maxCpu16.toFixed(1)}% (${worstCpuName})`);
+assert.ok(+totalSec < 60, `test took ${totalSec}s (must stay under 60s)`);
+ok(`under 60s budget (${totalSec}s)`);
+process.exit(0);

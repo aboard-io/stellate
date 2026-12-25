@@ -1,6 +1,6 @@
 {
- "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs.",
- "intro": "The usual call is `neural9_instrument`, with a core and a program for sound A and the same for sound B. The MORPH knob goes from A to B. `universal_gm_instrument` is the short way to one General MIDI sound.\n\nEvery instrument from this library has the same seven knobs: MORPH, MATTER, DRIVE, UNISON, STRIKE, BRIGHT and SPACE. What MATTER and DRIVE change depends on the core. In a preset they are numbers from 0 to 127.\n\nThe other functions return the lists behind the menus of the instrument.",
+ "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. Its GM program list comes from the single GM table (`gm-table`), which routes switched programs to our own physical models and ordinary synth patches.",
+ "intro": "The usual call is `neural9_instrument`, with a core and a program for sound A and the same for sound B. The MORPH knob goes from A to B. `universal_gm_instrument` is the short way to one General MIDI sound on the network, and `universal_gm_entry` reads the single GM table entry for a program.\n\nEvery instrument from this library has the same seven knobs: MORPH, MATTER, DRIVE, UNISON, STRIKE, BRIGHT and SPACE. What MATTER and DRIVE change depends on the core. In a preset they are numbers from 0 to 127.\n\nThe other functions return the lists behind the menus of the instrument.",
  "guide": [
   "models",
   "sound"
@@ -15,12 +15,26 @@
    ]
   },
   "universal_gm_names": {
-   "about": "Lists the names of the 128 programs in order.",
+   "about": "Lists the names of the 128 programs in order, from the single GM table.",
    "returns": "(list of strings) 128 names",
    "example": "use \"universal-gm\"\nlet names = universal_gm_names()\nsay names[40] + \" and \" + names[42]",
    "see": [
     "universal-gm:universal_gm_families",
+    "universal-gm:universal_gm_entry",
+    "gm-table:gm_table",
     "gm-bank:gm_names"
+   ]
+  },
+  "universal_gm_entry": {
+   "about": "Returns the single GM table entry for a General MIDI program: whether it plays our physical model, an ordinary synth patch, or the Neural-DDSP network, with its measured loudness trim and reason.",
+   "params": {
+    "prog": "(number) The program, 0 to 127. A number outside goes to the nearest end"
+   },
+   "returns": "(map) `prog`, `name`, `label`, `family`, `cat`, `group`, `source`, `preset`, `trim`, `reason`, `needs_hearing` and `refit`",
+   "example": "use \"universal-gm\"\nlet e = universal_gm_entry(12)\nsay e.name + \": \" + e.source + \" (\" + e.preset + \")\"",
+   "see": [
+    "gm-table:gm_entry",
+    "gm-table:gm_table"
    ]
   },
   "_ugm_profile": {

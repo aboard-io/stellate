@@ -57,25 +57,7 @@ C.defs('sound', [
     run: (c, a) => { const pa = A.gmPatch(a.value, c.tr.patch); if (!pa) return []; Host.say(c.tr.name + ': ' + A.gmLabel(a.value)); return [O.set(['tracks', c.t, 'patch'], pa)]; } },
 ]);
 
-// ---- Universal BUILT v2 browser: all 128 GM programs + 47-zone GM Drum Kit + 7 Surreal Hybrids (no sample ROM needed)
-const BUILT_GM_NAMES = [
-  'ACOUSTIC GRAND PIANO','BRIGHT ACOUSTIC PIANO','ELECTRIC GRAND PIANO','HONKY-TONK PIANO','ELECTRIC PIANO 1','ELECTRIC PIANO 2','HARPSICHORD','CLAV',
-  'CELESTA','GLOCKENSPIEL','MUSIC BOX','VIBRAPHONE','MARIMBA','XYLOPHONE','TUBULAR BELLS','DULCIMER',
-  'DRAWBAR ORGAN','PERCUSSIVE ORGAN','ROCK ORGAN','CHURCH ORGAN','REED ORGAN','ACCORDION','HARMONICA','TANGO ACCORDION',
-  'ACOUSTIC GUITAR NYLON','ACOUSTIC GUITAR STEEL','ELECTRIC GUITAR JAZZ','ELECTRIC GUITAR CLEAN','ELECTRIC GUITAR MUTED','OVERDRIVEN GUITAR','DISTORTION GUITAR','GUITAR HARMONICS',
-  'ACOUSTIC BASS','ELECTRIC BASS FINGER','ELECTRIC BASS PICK','FRETLESS BASS','SLAP BASS 1','SLAP BASS 2','SYNTH BASS 1','SYNTH BASS 2',
-  'VIOLIN','VIOLA','CELLO','CONTRABASS','TREMOLO STRINGS','PIZZICATO STRINGS','ORCHESTRAL HARP','TIMPANI',
-  'STRING ENSEMBLE 1','STRING ENSEMBLE 2','SYNTH STRINGS 1','SYNTH STRINGS 2','CHOIR AAHS','VOICE OOHS','SYNTH CHOIR','ORCHESTRA HIT',
-  'TRUMPET','TROMBONE','TUBA','MUTED TRUMPET','FRENCH HORN','BRASS SECTION','SYNTH BRASS 1','SYNTH BRASS 2',
-  'SOPRANO SAX','ALTO SAX','TENOR SAX','BARITONE SAX','OBOE','ENGLISH HORN','BASSOON','CLARINET',
-  'PICCOLO','FLUTE','RECORDER','PAN FLUTE','BLOWN BOTTLE','SHAKUHACHI','WHISTLE','OCARINA',
-  'LEAD 1 SQUARE','LEAD 2 SAWTOOTH','LEAD 3 CALLIOPE','LEAD 4 CHIFF','LEAD 5 CHARANG','LEAD 6 VOICE','LEAD 7 FIFTHS','LEAD 8 BASS + LEAD',
-  'PAD 1 NEW AGE','PAD 2 WARM','PAD 3 POLYSYNTH','PAD 4 CHOIR','PAD 5 BOWED','PAD 6 METALLIC','PAD 7 HALO','PAD 8 SWEEP',
-  'FX 1 RAIN','FX 2 SOUNDTRACK','FX 3 CRYSTAL','FX 4 ATMOSPHERE','FX 5 BRIGHTNESS','FX 6 GOBLINS','FX 7 ECHOES','FX 8 SCI-FI',
-  'SITAR','BANJO','SHAMISEN','KOTO','KALIMBA','BAGPIPE','FIDDLE','SHANAI',
-  'TINKLE BELL','AGOGO','STEEL DRUMS','WOODBLOCK','TAIKO DRUM','MELODIC TOM','SYNTH DRUM','REVERSE CYMBAL',
-  'GUITAR FRET NOISE','BREATH NOISE','SEASHORE','BIRD TWEET','TELEPHONE RING','HELICOPTER','APPLAUSE','GUNSHOT',
-];
+// ---- Universal GM browser: routes all 128 GM programs through the single GM table (S88GmTable), plus 47-zone GM Drum Kit & 7 Surreal Hybrids
 const BUILT_HYBRIDS = [
   { id: 'supersaw-board', label: 'SUPERSAW SOUNDBOARD' },
   { id: 'talking-acid', label: 'TALKING ACID' },
@@ -120,14 +102,20 @@ C.defs('sound', [
   { id: 'sound.builtGm', args: { value: 'int' }, label: 'UNIVERSAL GM', short: 'UGM', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (a.value == null || (a.value >= 0 && a.value <= DRUMS)),
     whyNot: () => 'Choose a synth track and program 0..128',
-    tip: 'Load a General MIDI program or the GM drum kit, modelled with no samples',
+    tip: 'Load a General MIDI program through the single GM table (model, synth patch, or network), or the GM drum kit',
     gen: (c, r) => ({ value: rnd(r, DRUMS + 1) }),
     run: async (c, a) => {
       const p = Math.max(0, Math.min(DRUMS, a.value | 0));
-      const inst = await compileBuiltSpl('gm:' + p, async () => p === DRUMS
-        ? await window.S88L.fetchText('spl/instruments/gm-drums.spl')
-        : 'use "gm-bank"\ndesign.instrument inst=gm(' + p + ')\n');
-      return applyBuiltToTrack(c, inst, p === DRUMS ? 'GM DRUMS BUILT' : (BUILT_GM_NAMES[p] || ('GM ' + (p + 1))));
+      if (p === DRUMS) {
+        const inst = await compileBuiltSpl('gm:128', async () => await window.S88L.fetchText('spl/instruments/gm-drums.spl'));
+        return applyBuiltToTrack(c, inst, 'GM DRUMS BUILT');
+      }
+      const T = window.S88GmTable;
+      await window.S88L.presetsReady('patches');
+      const pa = T.patch(p, { patches: window.S88L.loadPresets('patches'), from: c.tr.patch });
+      if (!pa) return [];
+      Host.say(c.tr.name + ': ' + T.nameOf(p));
+      return [O.set(['tracks', c.t, 'patch'], pa)];
     } },
   { id: 'sound.builtHybrid', args: { name: 'str' }, label: 'SURREAL HYBRID', short: 'HYB', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (!a.name || BUILT_HYBRIDS.some(h => h.id === a.name)),

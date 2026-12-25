@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5476,
+ "count": 5508,
  "strings": [
   {
    "id": "001698d357",
@@ -115,7 +115,7 @@
    "id": "00c3386492",
    "text": "Wooden hammer hardness",
    "at": [
-    "libraries/gm-bank:207 control(tip)"
+    "libraries/gm-bank:175 control(tip)"
    ]
   },
   {
@@ -216,7 +216,7 @@
    "id": "01b9975976",
    "text": "Ladder filter resonance",
    "at": [
-    "libraries/gm-bank:541 control(tip)"
+    "libraries/gm-bank:509 control(tip)"
    ]
   },
   {
@@ -845,7 +845,7 @@
    "id": "05cefc9e69",
    "text": "Bow draw speed",
    "at": [
-    "libraries/gm-bank:649 control(tip)"
+    "libraries/gm-bank:617 control(tip)"
    ]
   },
   {
@@ -1917,7 +1917,7 @@
    "id": "0d26bdb496",
    "text": "String body size",
    "at": [
-    "libraries/gm-bank:558 control(tip)"
+    "libraries/gm-bank:526 control(tip)"
    ]
   },
   {
@@ -2659,7 +2659,7 @@
    "id": "11327b2535",
    "text": "Reed pressure and bite",
    "at": [
-    "libraries/gm-bank:361 control(tip)"
+    "libraries/gm-bank:329 control(tip)"
    ]
   },
   {
@@ -3314,6 +3314,13 @@
    ]
   },
   {
+   "id": "155afec1c5",
+   "text": "Crystalline FM chime attack over a clear glassy sustain for GM 99.",
+   "at": [
+    "presets/gm-synth:491 map:about"
+   ]
+  },
+  {
    "id": "156ed20c93",
    "text": "The lines moving past are its beats. A heavy line starts each bar: one, two, three, four.",
    "at": [
@@ -3470,6 +3477,13 @@
     "loss/disc:44 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "168d469de3",
+   "text": "Layered vowel wavetable and warm sine choir swell for GM 55.",
+   "at": [
+    "presets/gm-synth:89 map:about"
+   ]
   },
   {
    "id": "16b37d63e2",
@@ -4132,7 +4146,7 @@
    "id": "1af0a9f80f",
    "text": "Thumb impact hardness",
    "at": [
-    "libraries/gm-bank:488 control(tip)"
+    "libraries/gm-bank:456 control(tip)"
    ]
   },
   {
@@ -4241,7 +4255,7 @@
    "id": "1bc4a1ed76",
    "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
    "at": [
-    "libraries/universal-gm:549 control(tip)"
+    "libraries/universal-gm:516 control(tip)"
    ]
   },
   {
@@ -4658,7 +4672,7 @@
    "id": "1e9d2776ab",
    "text": "Finger to pick attack",
    "at": [
-    "libraries/gm-bank:518 control(tip)"
+    "libraries/gm-bank:486 control(tip)"
    ]
   },
   {
@@ -4744,6 +4758,13 @@
    "text": "CABINET 951 KEYBOARD",
    "at": [
     "libraries/cabinet:194 @module"
+   ]
+  },
+  {
+   "id": "1f667be720",
+   "text": "Tight sub-octave square under a bright saw lead for GM 88.",
+   "at": [
+    "presets/gm-synth:277 map:about"
    ]
   },
   {
@@ -4953,6 +4974,13 @@
     "loss/tape:43 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "20b48ab8c1",
+   "text": "Resonant 24 dB filter sweeping slowly across detuned saws for GM 96.",
+   "at": [
+    "presets/gm-synth:433 map:about"
+   ]
   },
   {
    "id": "20baea668e",
@@ -5257,7 +5285,7 @@
    "id": "228fb0c5e5",
    "text": "Tine ring time",
    "at": [
-    "libraries/gm-bank:219 control(tip)"
+    "libraries/gm-bank:187 control(tip)"
    ]
   },
   {
@@ -5790,7 +5818,7 @@
    "id": "25303a9935",
    "text": "Filter envelope punch",
    "at": [
-    "libraries/gm-bank:774 control(tip)"
+    "libraries/gm-bank:742 control(tip)"
    ]
   },
   {
@@ -5813,6 +5841,13 @@
    "text": "A recorded tower bell; the pitch heard is not the key's.",
    "at": [
     "presets/mallets:201 map:about"
+   ]
+  },
+  {
+   "id": "2540d0549d",
+   "text": "Cool inharmonic FM overtones over a steady filtered core for GM 94.",
+   "at": [
+    "presets/gm-synth:395 map:about"
    ]
   },
   {
@@ -6885,7 +6920,7 @@
    "id": "2c8d142d45",
    "text": "Striker hardness",
    "at": [
-    "libraries/gm-bank:193 control(tip)"
+    "libraries/gm-bank:161 control(tip)"
    ]
   },
   {
@@ -7412,6 +7447,13 @@
    ]
   },
   {
+   "id": "2fde49a6ba",
+   "text": "Glittering octave chime layered over a bright filtered saw for GM 101.",
+   "at": [
+    "presets/gm-synth:530 map:about"
+   ]
+  },
+  {
    "id": "2fe7cf908e",
    "text": "One Cell",
    "at": [
@@ -7549,6 +7591,13 @@
     "songs/river:541 map:play",
     "songs/river:576 map:play",
     "studios/chord-compass:58 action_btn(label)"
+   ]
+  },
+  {
+   "id": "300ee4ad64",
+   "text": "Crisp FM chiff transient over a bright hollow pulse lead for GM 84.",
+   "at": [
+    "presets/gm-synth:204 map:about"
    ]
   },
   {
@@ -7743,7 +7792,7 @@
    "id": "31647c5136",
    "text": "Harp sustain",
    "at": [
-    "libraries/gm-bank:570 control(tip)"
+    "libraries/gm-bank:538 control(tip)"
    ]
   },
   {
@@ -7974,6 +8023,13 @@
    "at": [
     "tutorials/acid:101 map:goal",
     "tutorials/rock:94 map:goal"
+   ]
+  },
+  {
+   "id": "32fbfddf17",
+   "text": "Shimmering octave-layered sine and soft triangle halo pad for GM 95.",
+   "at": [
+    "presets/gm-synth:414 map:about"
    ]
   },
   {
@@ -9018,6 +9074,13 @@
    "max": 40
   },
   {
+   "id": "39105fbdd7",
+   "text": "Punchy saw and sub square behind a snappy ladder filter for GM 39.",
+   "at": [
+    "presets/gm-synth:12 map:about"
+   ]
+  },
+  {
    "id": "39207a2b7b",
    "text": "Two octaves in a row can make the voices sound like one. The same happens with fifths. Thirds and sixths let the voices move together more freely.",
    "at": [
@@ -9207,7 +9270,7 @@
    "id": "3a1211d150",
    "text": "String bridge brilliance",
    "at": [
-    "libraries/gm-bank:147 control(tip)"
+    "libraries/gm-bank:115 control(tip)"
    ]
   },
   {
@@ -10073,7 +10136,7 @@
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
-    "libraries/universal-gm:552 control(tip)"
+    "libraries/universal-gm:519 control(tip)"
    ]
   },
   {
@@ -11235,7 +11298,7 @@
    "id": "47992261ed",
    "text": "Detuned reed chorus",
    "at": [
-    "libraries/gm-bank:362 control(tip)"
+    "libraries/gm-bank:330 control(tip)"
    ]
   },
   {
@@ -11354,7 +11417,7 @@
    "id": "486dd64141",
    "text": "Felt hardness: mellow to bright",
    "at": [
-    "libraries/gm-bank:176 control(tip)"
+    "libraries/gm-bank:144 control(tip)"
    ]
   },
   {
@@ -11783,7 +11846,7 @@
    "id": "4b70c3ad93",
    "text": "Soundboard bridge coupling",
    "at": [
-    "libraries/gm-bank:178 control(tip)"
+    "libraries/gm-bank:146 control(tip)"
    ]
   },
   {
@@ -12582,7 +12645,7 @@
    "id": "509bffc246",
    "text": "Brass filter cutoff",
    "at": [
-    "libraries/gm-bank:773 control(tip)"
+    "libraries/gm-bank:741 control(tip)"
    ]
   },
   {
@@ -12903,6 +12966,13 @@
    "text": "Knobs: COLOR, LEVEL.",
    "at": [
     "libraries/east:199 @module about"
+   ]
+  },
+  {
+   "id": "527331ae1b",
+   "text": "Warm detuned saws and octave shimmer for GM 51.",
+   "at": [
+    "presets/gm-synth:51 map:about"
    ]
   },
   {
@@ -13500,6 +13570,13 @@
    ]
   },
   {
+   "id": "56855d0c20",
+   "text": "Cinematic fifth-stacked analog swell, wide and rich for GM 98.",
+   "at": [
+    "presets/gm-synth:472 map:about"
+   ]
+  },
+  {
    "id": "568bbcd6ca",
    "text": "CZ-101",
    "at": [
@@ -13943,7 +14020,7 @@
    "id": "58ecefe5cb",
    "text": "Hammer hardness and pickup bark",
    "at": [
-    "libraries/gm-bank:105 control(tip)"
+    "libraries/gm-bank:73 control(tip)"
    ]
   },
   {
@@ -14018,6 +14095,13 @@
    "text": "Slide moves the vowel, pressure leans the singers in.",
    "at": [
     "presets/touch:26 map:about"
+   ]
+  },
+  {
+   "id": "5974469716",
+   "text": "Driven guitar-like saw and narrow pulse lead for GM 85.",
+   "at": [
+    "presets/gm-synth:223 map:about"
    ]
   },
   {
@@ -14664,7 +14748,7 @@
    "text": "Bow pressure",
    "at": [
     "libraries/gm-bank-ext:268 control(tip)",
-    "libraries/gm-bank:598 control(tip)"
+    "libraries/gm-bank:566 control(tip)"
    ]
   },
   {
@@ -15056,6 +15140,13 @@
    "max": 180
   },
   {
+   "id": "5f395127ce",
+   "text": "Soft resonant pad pulsed gently by a slow echo-like LFO for GM 103.",
+   "at": [
+    "presets/gm-synth:567 map:about"
+   ]
+  },
+  {
    "id": "5f4c104ae5",
    "text": "Let the shutters sweep across the screen. Set Delay to zero for a single flash of colour on each turn.",
    "at": [
@@ -15131,6 +15222,13 @@
    ]
   },
   {
+   "id": "603745c70c",
+   "text": "Dual detuned saws through a punching 24 dB brass envelope for GM 63.",
+   "at": [
+    "presets/gm-synth:110 map:about"
+   ]
+  },
+  {
    "id": "603fe12af4",
    "text": "Bands of noise tuned to the key, very slow.",
    "at": [
@@ -15201,7 +15299,7 @@
    "id": "607ab2d4b9",
    "text": "Ensemble bow force",
    "at": [
-    "libraries/gm-bank:679 control(tip)"
+    "libraries/gm-bank:647 control(tip)"
    ]
   },
   {
@@ -17543,6 +17641,13 @@
    ]
   },
   {
+   "id": "6df7fc2de9",
+   "text": "High bell-like FM droplets shimmering over a quiet warm pad for GM 97.",
+   "at": [
+    "presets/gm-synth:453 map:about"
+   ]
+  },
+  {
    "id": "6dfb9a702a",
    "text": "Step 16ths",
    "at": [
@@ -17869,6 +17974,13 @@
    ]
   },
   {
+   "id": "6fd4d085ec",
+   "text": "Classic polyphonic saw and pulse pad with crisp brassy filter decay for GM 91.",
+   "at": [
+    "presets/gm-synth:337 map:about"
+   ]
+  },
+  {
    "id": "6fdb92ef23",
    "text": "Quintet Haze",
    "at": [
@@ -18018,7 +18130,7 @@
    "id": "70ec679ee5",
    "text": "Vocal tract shape: Ooh to Oh to Ah to Ee",
    "at": [
-    "libraries/gm-bank:712 control(tip)"
+    "libraries/gm-bank:680 control(tip)"
    ]
   },
   {
@@ -18764,7 +18876,7 @@
    "id": "7586714e3b",
    "text": "Synth bass filter cutoff",
    "at": [
-    "libraries/gm-bank:540 control(tip)"
+    "libraries/gm-bank:508 control(tip)"
    ]
   },
   {
@@ -18995,7 +19107,7 @@
    "id": "773eed3409",
    "text": "Organ drawbar tone",
    "at": [
-    "libraries/gm-bank:386 control(tip)"
+    "libraries/gm-bank:354 control(tip)"
    ]
   },
   {
@@ -20025,7 +20137,7 @@
    "id": "7e2ca85ab0",
    "text": "Bridge brightness",
    "at": [
-    "libraries/gm-bank:413 control(tip)"
+    "libraries/gm-bank:381 control(tip)"
    ]
   },
   {
@@ -20033,6 +20145,13 @@
    "text": "How the key is played, each voice its own, 0 to 1: PRESSURE as it is leant on, WHEEL the mod wheel, LIFT how fast it was let",
    "at": [
     "libraries/euro-cube:66 @module about"
+   ]
+  },
+  {
+   "id": "7e3ba44216",
+   "text": "Hollow square lead with subtle pulse octave and clean vibrato for GM 81.",
+   "at": [
+    "presets/gm-synth:149 map:about"
    ]
   },
   {
@@ -20572,7 +20691,7 @@
    "id": "824f78e45e",
    "text": "Soft felt to hard wood",
    "at": [
-    "libraries/gm-bank:580 control(tip)"
+    "libraries/gm-bank:548 control(tip)"
    ]
   },
   {
@@ -20894,6 +21013,13 @@
    "text": "Only notes above it move.",
    "at": [
     "panels/fold:7 caption(label)"
+   ]
+  },
+  {
+   "id": "84868359d8",
+   "text": "Swept resonant saw and metallic FM overtone shimmer for GM 104.",
+   "at": [
+    "presets/gm-synth:586 map:about"
    ]
   },
   {
@@ -21314,7 +21440,7 @@
    "id": "8742f7ad21",
    "text": "Sul ponticello to sul tasto",
    "at": [
-    "libraries/gm-bank:650 control(tip)"
+    "libraries/gm-bank:618 control(tip)"
    ]
   },
   {
@@ -21520,7 +21646,7 @@
    "id": "88cf3467b0",
    "text": "Cuivre brass bloom",
    "at": [
-    "libraries/gm-bank:881 control(tip)"
+    "libraries/gm-bank:849 control(tip)"
    ]
   },
   {
@@ -23019,7 +23145,7 @@
    "id": "9183b806eb",
    "text": "Rotary chorus mix",
    "at": [
-    "libraries/gm-bank:387 control(tip)"
+    "libraries/gm-bank:355 control(tip)"
    ]
   },
   {
@@ -23840,7 +23966,7 @@
    "id": "9590940ad0",
    "text": "String warmth and bridge cutoff",
    "at": [
-    "libraries/gm-bank:474 control(tip)"
+    "libraries/gm-bank:442 control(tip)"
    ]
   },
   {
@@ -24201,6 +24327,13 @@
    ]
   },
   {
+   "id": "97d2ad99ca",
+   "text": "Singing vowel wavetable lead supported by a clean sine for GM 86.",
+   "at": [
+    "presets/gm-synth:241 map:about"
+   ]
+  },
+  {
    "id": "97da6e148d",
    "text": "A motif said three times, then another.",
    "at": [
@@ -24326,7 +24459,7 @@
    "id": "988bee95c9",
    "text": "Center to rim strike position",
    "at": [
-    "libraries/gm-bank:581 control(tip)"
+    "libraries/gm-bank:549 control(tip)"
    ]
   },
   {
@@ -24392,7 +24525,7 @@
    "id": "9921193904",
    "text": "Felt hardness",
    "at": [
-    "libraries/gm-bank:91 control(tip)"
+    "libraries/gm-bank:59 control(tip)"
    ]
   },
   {
@@ -24574,6 +24707,13 @@
    "text": "F turns the G chord into G7. Follow that F down to E at the start of the next bar.",
    "at": [
     "lessons/home:23 say"
+   ]
+  },
+  {
+   "id": "9a418d1360",
+   "text": "Airy triangle and sine pipe lead with gentle chiff attack for GM 83.",
+   "at": [
+    "presets/gm-synth:185 map:about"
    ]
   },
   {
@@ -24907,6 +25047,13 @@
    ]
   },
   {
+   "id": "9c988e7046",
+   "text": "Slow glassy bowed harmonic swell from FM and resonant filter for GM 93.",
+   "at": [
+    "presets/gm-synth:375 map:about"
+   ]
+  },
+  {
    "id": "9ca72b22d7",
    "text": "Modelled cajon, congas, bongo, shaker and claves.",
    "at": [
@@ -24917,8 +25064,8 @@
    "id": "9caa088b73",
    "text": "Plectrum stiffness",
    "at": [
-    "libraries/gm-bank:133 control(tip)",
-    "libraries/gm-bank:457 control(tip)"
+    "libraries/gm-bank:101 control(tip)",
+    "libraries/gm-bank:425 control(tip)"
    ]
   },
   {
@@ -25627,6 +25774,13 @@
    ]
   },
   {
+   "id": "a19a745df1",
+   "text": "Sparkling FM bell chime opening into a soft warm analog pad for GM 89.",
+   "at": [
+    "presets/gm-synth:297 map:about"
+   ]
+  },
+  {
    "id": "a19b37845e",
    "text": "Ghosts between",
    "at": [
@@ -25888,7 +26042,7 @@
    "id": "a3581f88cd",
    "text": "Unison string detuning",
    "at": [
-    "libraries/gm-bank:177 control(tip)"
+    "libraries/gm-bank:145 control(tip)"
    ]
   },
   {
@@ -25953,7 +26107,7 @@
    "id": "a3b5eac713",
    "text": "Bar ring time",
    "at": [
-    "libraries/gm-bank:293 control(tip)"
+    "libraries/gm-bank:261 control(tip)"
    ]
   },
   {
@@ -26160,7 +26314,7 @@
    "id": "a4f30fe213",
    "text": "Tremolo speed",
    "at": [
-    "libraries/gm-bank:599 control(tip)"
+    "libraries/gm-bank:567 control(tip)"
    ]
   },
   {
@@ -26693,7 +26847,7 @@
    "id": "a856eb0ae0",
    "text": "Synth ensemble cutoff",
    "at": [
-    "libraries/gm-bank:754 control(tip)"
+    "libraries/gm-bank:722 control(tip)"
    ]
   },
   {
@@ -26890,7 +27044,7 @@
    "id": "a9e83f4349",
    "text": "Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold",
    "at": [
-    "libraries/universal-gm:551 control(tip)"
+    "libraries/universal-gm:518 control(tip)"
    ]
   },
   {
@@ -27030,7 +27184,7 @@
    "id": "aae148b089",
    "text": "Mallet softness to hardness",
    "at": [
-    "libraries/gm-bank:292 control(tip)"
+    "libraries/gm-bank:260 control(tip)"
    ]
   },
   {
@@ -27896,7 +28050,7 @@
    "id": "b099d8154b",
    "text": "Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping",
    "at": [
-    "libraries/universal-gm:553 control(tip)"
+    "libraries/universal-gm:520 control(tip)"
    ]
   },
   {
@@ -27939,7 +28093,7 @@
    "id": "b0e0ca10be",
    "text": "Bow hair normal force",
    "at": [
-    "libraries/gm-bank:648 control(tip)"
+    "libraries/gm-bank:616 control(tip)"
    ]
   },
   {
@@ -28016,7 +28170,7 @@
    "id": "b1b8799624",
    "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
    "at": [
-    "libraries/universal-gm:550 control(tip)"
+    "libraries/universal-gm:517 control(tip)"
    ]
   },
   {
@@ -28243,6 +28397,13 @@
     "racks/eurorack-bowed-wood:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "b2f8e74d09",
+   "text": "Soft plucked metallic transient melting into a dark wide bed for GM 100.",
+   "at": [
+    "presets/gm-synth:511 map:about"
+   ]
   },
   {
    "id": "b302aae383",
@@ -28656,6 +28817,13 @@
     "lessons/acid:23 step(title)",
     "lessons/fugue:10 step(title)",
     "lessons/one:6 lesson(title)"
+   ]
+  },
+  {
+   "id": "b4f5a52e4a",
+   "text": "Two saws locked a fifth apart for classic progressive lead lines in GM 87.",
+   "at": [
+    "presets/gm-synth:259 map:about"
    ]
   },
   {
@@ -29127,7 +29295,7 @@
    "id": "b7ccb842c0",
    "text": "General MIDI program ",
    "at": [
-    "presets/gm:66 map:about"
+    "presets/gm:10 map:about"
    ]
   },
   {
@@ -29413,6 +29581,13 @@
    "max": 40
   },
   {
+   "id": "b990f0e97c",
+   "text": "Softer wide poly brass of saw and warm pulse for GM 64.",
+   "at": [
+    "presets/gm-synth:128 map:about"
+   ]
+  },
+  {
    "id": "b9a3fb9ac6",
    "text": "Lava",
    "at": [
@@ -29689,7 +29864,7 @@
    "id": "bb5c18d28c",
    "text": "Lip tension and focus",
    "at": [
-    "libraries/gm-bank:880 control(tip)"
+    "libraries/gm-bank:848 control(tip)"
    ]
   },
   {
@@ -30338,8 +30513,8 @@
    "text": "Ensemble depth",
    "at": [
     "instruments/sub-organ-brass:20 control(tip)",
-    "libraries/gm-bank:120 control(tip)",
-    "libraries/gm-bank:755 control(tip)"
+    "libraries/gm-bank:88 control(tip)",
+    "libraries/gm-bank:723 control(tip)"
    ]
   },
   {
@@ -30600,7 +30775,7 @@
    "id": "c1621afe9f",
    "text": "Cupped hands tone",
    "at": [
-    "libraries/gm-bank:330 control(tip)"
+    "libraries/gm-bank:298 control(tip)"
    ]
   },
   {
@@ -31005,6 +31180,13 @@
    "text": "A fifth or octave reached with both voices moving the same way can hide one voice. Listen to the example, then choose Write.",
    "at": [
     "courses/counterpoint:87 card(text)"
+   ]
+  },
+  {
+   "id": "c3fb6e9497",
+   "text": "Dark detuned saw and triangle pad, slow in and mellow for GM 90.",
+   "at": [
+    "presets/gm-synth:318 map:about"
    ]
   },
   {
@@ -31772,6 +31954,13 @@
    "text": "The standard kit with more of its room.",
    "at": [
     "presets/acoustic:74 map:about"
+   ]
+  },
+  {
+   "id": "c90f6dbf4d",
+   "text": "Pitched analog synth tom with clean pitch drop and tight snap for GM 119.",
+   "at": [
+    "presets/gm-synth:607 map:about"
    ]
   },
   {
@@ -33365,7 +33554,7 @@
    "id": "d291a12b99",
    "text": "Ensemble tremolo depth",
    "at": [
-    "libraries/gm-bank:106 control(tip)"
+    "libraries/gm-bank:74 control(tip)"
    ]
   },
   {
@@ -33745,6 +33934,13 @@
    "text": "EURO MOST AND LEAST",
    "at": [
     "libraries/euro-tools:422 @module"
+   ]
+  },
+  {
+   "id": "d4bd4cc16e",
+   "text": "Drifting formant table and hollow low pulse for eerie GM 102 swells.",
+   "at": [
+    "presets/gm-synth:549 map:about"
    ]
   },
   {
@@ -34307,7 +34503,7 @@
    "id": "d826fb0fe3",
    "text": "Pipe mouth offset and chiff",
    "at": [
-    "libraries/gm-bank:314 control(tip)"
+    "libraries/gm-bank:282 control(tip)"
    ]
   },
   {
@@ -34540,7 +34736,7 @@
    "id": "d9ef6fab55",
    "text": "Kettle head ring",
    "at": [
-    "libraries/gm-bank:582 control(tip)"
+    "libraries/gm-bank:550 control(tip)"
    ]
   },
   {
@@ -34741,6 +34937,13 @@
    "text": "Out: OUT 1, OUT 2.",
    "at": [
     "libraries/west200-generators:231 @module about"
+   ]
+  },
+  {
+   "id": "db38a23dd9",
+   "text": "Bright resonant pulse and FM-edged bass for GM 40.",
+   "at": [
+    "presets/gm-synth:30 map:about"
    ]
   },
   {
@@ -35214,6 +35417,13 @@
    ]
   },
   {
+   "id": "dd9e818b24",
+   "text": "Ethereal wide choir wavetable pad with slow breathy attack for GM 92.",
+   "at": [
+    "presets/gm-synth:356 map:about"
+   ]
+  },
+  {
    "id": "ddb725bf50",
    "text": "Cut to static for a beat. Does it make the next picture look sharper?",
    "at": [
@@ -35469,7 +35679,7 @@
    "id": "df1dd882aa",
    "text": "Choir ensemble width",
    "at": [
-    "libraries/gm-bank:714 control(tip)"
+    "libraries/gm-bank:682 control(tip)"
    ]
   },
   {
@@ -35632,7 +35842,7 @@
    "id": "e03aa17059",
    "text": "Section ensemble width",
    "at": [
-    "libraries/gm-bank:680 control(tip)"
+    "libraries/gm-bank:648 control(tip)"
    ]
   },
   {
@@ -35772,7 +35982,7 @@
    "id": "e13b283853",
    "text": "Bridge brilliance",
    "at": [
-    "libraries/gm-bank:134 control(tip)"
+    "libraries/gm-bank:102 control(tip)"
    ]
   },
   {
@@ -35829,6 +36039,13 @@
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
     "libraries/cube:195 fail"
+   ]
+  },
+  {
+   "id": "e194100fbf",
+   "text": "Direct detuned dual saw lead behind a resonant ladder filter for GM 82.",
+   "at": [
+    "presets/gm-synth:167 map:about"
    ]
   },
   {
@@ -36391,7 +36608,7 @@
    "id": "e537160554",
    "text": "Glottal Rd: pressed to breathy",
    "at": [
-    "libraries/gm-bank:713 control(tip)"
+    "libraries/gm-bank:681 control(tip)"
    ]
   },
   {
@@ -36819,7 +37036,7 @@
    "id": "e74b1dcc43",
    "text": "Stereo chorus mix",
    "at": [
-    "libraries/gm-bank:92 control(tip)"
+    "libraries/gm-bank:60 control(tip)"
    ]
   },
   {
@@ -36941,7 +37158,7 @@
    "id": "e8116e0ba8",
    "text": "Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff",
    "at": [
-    "libraries/universal-gm:554 control(tip)"
+    "libraries/universal-gm:521 control(tip)"
    ]
   },
   {
@@ -37118,7 +37335,7 @@
    "id": "e97164ed02",
    "text": "Chime decay time",
    "at": [
-    "libraries/gm-bank:194 control(tip)"
+    "libraries/gm-bank:162 control(tip)"
    ]
   },
   {
@@ -37183,7 +37400,7 @@
    "id": "e9f0da40e3",
    "text": "Brass blade stiffness",
    "at": [
-    "libraries/gm-bank:146 control(tip)"
+    "libraries/gm-bank:114 control(tip)"
    ]
   },
   {
@@ -38065,7 +38282,7 @@
    "id": "ef0a194f52",
    "text": "Lid/Sympathy/Air/Chamber + stereo chorus",
    "at": [
-    "libraries/universal-gm:555 control(tip)"
+    "libraries/universal-gm:522 control(tip)"
    ]
   },
   {
@@ -39478,7 +39695,7 @@
    "id": "f8cfd318b3",
    "text": "Reed breath pressure",
    "at": [
-    "libraries/gm-bank:331 control(tip)"
+    "libraries/gm-bank:299 control(tip)"
    ]
   },
   {
@@ -40029,7 +40246,7 @@
    "id": "fc1664bdfe",
    "text": "FM bell tine index",
    "at": [
-    "libraries/gm-bank:119 control(tip)"
+    "libraries/gm-bank:87 control(tip)"
    ]
   },
   {
@@ -40087,6 +40304,13 @@
    "text": "Plucked classical nylon strings, body.",
    "at": [
     "presets/recipes:9 map:about"
+   ]
+  },
+  {
+   "id": "fcc2f8118c",
+   "text": "Slow hollow string-machine pulse and soft saw swell for GM 52.",
+   "at": [
+    "presets/gm-synth:70 map:about"
    ]
   },
   {
@@ -40413,7 +40637,7 @@
    "id": "febf98f728",
    "text": "Organ pipe brightness",
    "at": [
-    "libraries/gm-bank:315 control(tip)"
+    "libraries/gm-bank:283 control(tip)"
    ]
   },
   {

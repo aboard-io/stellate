@@ -88,6 +88,7 @@
     "S88FreeForm",
     "S88Doc",
     "S88SongSpl",
+    "S88GmTable",
     "S88Score",
     "S88MidiFile",
     "S88MusicXml"
@@ -112,6 +113,7 @@
     "freeform.js",
     "store.js",
     "song-spl.js",
+    "gm-table.js",
     "note-score.js",
     "midi-file.js",
     "musicxml.js"

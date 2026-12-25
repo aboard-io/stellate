@@ -9,8 +9,10 @@ This index lists every function, library function, command and block word of SPL
 - [_b2](lib-gm-bank-ext.md#b2), The gm-bank-ext library
 - [_gm_fx_ethnic_perc](lib-gm-bank-ext.md#gm-fx-ethnic-perc), The gm-bank-ext library
 - [_gm_reed_pipe](lib-gm-bank-ext.md#gm-reed-pipe), The gm-bank-ext library
+- [_gm_rows](lib-gm-table.md#gm-rows), The gm-table library
 - [_gm_synth_lead](lib-gm-bank-ext.md#gm-synth-lead), The gm-bank-ext library
 - [_gm_synth_pad](lib-gm-bank-ext.md#gm-synth-pad), The gm-bank-ext library
+- [_gm_unpack](lib-gm-table.md#gm-unpack), The gm-table library
 - [_n9_circuit](lib-universal-gm.md#n9-circuit), The universal-gm library
 - [_ugm_profile](lib-universal-gm.md#ugm-profile), The universal-gm library
 
@@ -1013,8 +1015,12 @@ This index lists every function, library function, command and block word of SPL
 - [glitchLab.setWipe](cmd-labs.md#glitchlab-setwipe), Lab commands
 - [glitchLab.sheet](cmd-labs.md#glitchlab-sheet), Lab commands
 - [glitchLab.source](cmd-labs.md#glitchlab-source), Lab commands
+- [gm_entry](lib-gm-table.md#gm-entry), The gm-table library
+- [gm_families_table](lib-gm-table.md#gm-families-table), The gm-table library
 - [gm_names](lib-gm-bank.md#gm-names), The gm-bank library
+- [gm_names_table](lib-gm-table.md#gm-names-table), The gm-table library
 - [gm_program](lib-gm-bank.md#gm-program), The gm-bank library
+- [gm_table](lib-gm-table.md#gm-table), The gm-table library
 - [go.all](cmd-view.md#go-all), View and page commands
 - [go.back](cmd-view.md#go-back), View and page commands
 - [go.map](cmd-view.md#go-map), View and page commands
@@ -2909,6 +2915,7 @@ This index lists every function, library function, command and block word of SPL
 - [unit](lib-euro.md#unit), The euro library
 - [universal_gm_chip](lib-universal-gm.md#universal-gm-chip), The universal-gm library
 - [universal_gm_continuum](lib-universal-gm.md#universal-gm-continuum), The universal-gm library
+- [universal_gm_entry](lib-universal-gm.md#universal-gm-entry), The universal-gm library
 - [universal_gm_families](lib-universal-gm.md#universal-gm-families), The universal-gm library
 - [universal_gm_instrument](lib-universal-gm.md#universal-gm-instrument), The universal-gm library
 - [universal_gm_names](lib-universal-gm.md#universal-gm-names), The universal-gm library

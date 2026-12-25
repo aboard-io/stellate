@@ -45,7 +45,7 @@ Table: Commands on this page
 | [`sound.audition`](#sound-audition) | Plays one note of the selected sound: the pad on a drum track, or C in the keyboard's octave on the others. |
 | [`sound.blend`](#sound-blend) | Sets where the sound is between its four voices, as a point on a square. |
 | [`sound.blended`](#sound-blended) | Blends the four voices by one point, or leaves each at its own level. |
-| [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program as a modelled instrument, with no recordings, on operator A of the selected track. |
+| [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program through the single GM table (our fitted physical model where measured better, an ordinary synth patch for synth programs, or the Neural-DDSP network), or the 47-piece GM drum kit. |
 | [`sound.builtHybrid`](#sound-builthybrid) | Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. |
 | [`sound.edit`](#sound-edit) | Brings another sound of the track to the front, so that the sound commands and pages change it. |
 | [`sound.feed`](#sound-feed) | Lets another track work on a voice of the sound. |
@@ -941,7 +941,7 @@ See also: [`sound.blend`](cmd-sound.md#sound-blend).
 sound.builtGm value=WHOLE
 ```
 
-Loads a General MIDI program as a modelled instrument, with no recordings, on operator A of the selected track.
+Loads a General MIDI program through the single GM table (our fitted physical model where measured better, an ordinary synth patch for synth programs, or the Neural-DDSP network), or the 47-piece GM drum kit.
 
 Table: Arguments of sound.builtGm
 
@@ -951,7 +951,18 @@ Table: Arguments of sound.builtGm
 
 Needs: a track that is not in DRUMS or AUDIO.
 
-This command has no example here. The program refuses this command at present: the script it runs calls a function that does not exist.
+```spl alone
+track.select t=2
+sound.builtGm value=4
+```
+
+```result
+song.tracks[2].patch.name: was "INIT", now "Tine piano, model"
+song.tracks[2].patch.filter: was 1, now 0
+song.tracks[2].patch.gain: was 0, now 5.8
+song.tracks[2].patch.slop: was 15, now 0
+and 25 more changes
+```
 
 See also: [`sound.gm`](cmd-sound.md#sound-gm), [`sound.builtHybrid`](cmd-sound.md#sound-builthybrid), [Models of instruments](../models.md).
 

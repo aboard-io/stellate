@@ -8,7 +8,7 @@ The gm-bank library has an instrument built from physical parts for each of the 
 use "gm-bank"
 ```
 
-It brings in [`instrument`](lib-instrument.md), [`gm-bank-ext`](lib-gm-bank-ext.md), and their functions work too.
+It brings in [`instrument`](lib-instrument.md), [`gm-table`](lib-gm-table.md), [`gm-bank-ext`](lib-gm-bank-ext.md), and their functions work too.
 
 Call `gm_program` with a program number and give the result to `design.instrument`. The selected operator becomes that instrument, with up to seven knobs of its own. Programs count from 0, so a MIDI file that says program 1 means 0 here.
 
