@@ -24,10 +24,12 @@ try {
   // a line of its own for a knob, in the song's automation
   await p.evaluate(()=>{ const q=S88Hosts.params(S88.song,0).find(x=>/CUTOFF/i.test(x.name)); S88C.exec('auto.add',{track:0,param:'host:'+q.key}); }); assert(await p.evaluate(()=>S88.song.automation.some(l=>String(l.target.param).startsWith('host:')))); await undo();
   // each studio on the track: heard, a knob of it turned, undone, and the same after a reload
+  // (its own panel is a page inside the face, and the knobs of that page are the studio's)
+  const panel=p.frameLocator('.r-face iframe.fc-studio'), dial=panel.locator('[role=slider]:visible, input[type=range]:visible');
   for (const id of ['drone','s85']) {
-    await p.evaluate(id=>{ S88C.exec('track.studio',{t:0,id,name:S88Hosts.get(id).title}); S88Surface.page.g.paint(); },id); await p.waitForFunction(id=>S88.song.tracks[0].host.id===id&&document.querySelectorAll('.r-face .fc-top [role=slider]').length>3,id); await p.waitForTimeout(500);
+    await p.evaluate(id=>{ S88C.exec('track.studio',{t:0,id,name:S88Hosts.get(id).title}); S88Surface.page.g.paint(); },id); await p.waitForFunction(id=>S88.song.tracks[0].host.id===id&&(document.querySelector('.r-face iframe.fc-studio')?.contentDocument?.querySelectorAll('[role=slider], input[type=range]').length||0)>3,id); await p.waitForTimeout(500);
     const first=await render(); assert(first.rms>0.003,id+' is heard '+first.rms); const host=()=>p.evaluate(()=>JSON.stringify([S88.song.tracks[0].host,S88.song.tracks[0].patch])), before=await host();
-    await p.locator('.r-face .fc-top [role=slider]').first().focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(300); if (await host()===before) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300); } assert(await host()!==before,id+' edited'); await shot(id+'-1280');
+    await dial.first().focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(300); if (await host()===before) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(300); } assert(await host()!==before,id+' edited'); await shot(id+'-1280');
     await undo(); assert(await host()===before,id+' undone'); await p.evaluate(()=>{ S88Doc.redo(); S88Surface.page.g.paint(); });
     const kept=await render(), sent=await p.evaluate(()=>S88.songForEngine()); await p.waitForTimeout(2000); await p.again(); assert.equal(await p.evaluate(()=>S88.song.tracks[0].host.id),id,'after a reload'); assert(await p.evaluate(()=>S88.songForEngine())===sent,id+': the engine gets the same song'); near(await render(),kept,id+' after a reload');
   }
