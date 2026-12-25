@@ -52,8 +52,52 @@ builders.radiophonic=(el,host)=>{
   const play=k=>{ if(!render(k))return; const C=command('radiophonic.play'); if(C)C.exec('radiophonic.play',k==null?{}:{deck:k+1}); else{B.player.stop();B.player.play(B.mix(lab.st,k).data);} };
   const deck=k=>{
     const d=lab.st.decks[k], view=canvas(360,100), name=h('span',{},title(d.source));
-    const refresh=()=>{const q=lab.st.decks[k];scope(view,B.sound(q.source,k).data,q.begin/100,q.end/100);};
-    const set=(key,again)=>v=>{lab.put(s=>{s.decks[k][key]=v;});if(again)refresh();render();};
+    const HW = root.S88HwControls;
+    const picture = h('div', { class: 'ws-cut' }, view);
+    const svg = HW.plotLayer(picture, 360, 100);
+    const fields = {}, grips = [];
+    // The source is unchanged while a splice is being trimmed.
+    let sourceDrawn;
+    const selection = document.createElementNS(svg.namespaceURI, 'rect');
+    selection.setAttribute('height', '100');
+    selection.setAttribute('fill', '#3a63cc');
+    selection.setAttribute('opacity', '.16');
+    svg.append(selection);
+    function refresh() {
+      const q = lab.st.decks[k];
+      if (sourceDrawn !== q.source) {
+        scope(view, B.sound(q.source, k).data, 0, 0);
+        sourceDrawn = q.source;
+      }
+      selection.setAttribute('x', String(q.begin * 3.6));
+      selection.setAttribute('width', String(Math.max(0, q.end - q.begin) * 3.6));
+      for (const key of ['begin', 'end']) {
+        fields[key].querySelector('input').value = q[key];
+        fields[key].querySelector('output').textContent = q[key];
+      }
+      for (const place of grips) place();
+    }
+    const set = (key, again) => v => {
+      const q = lab.st.decks[k];
+      if (key === 'begin') v = Math.min(v, q.end - 1);
+      if (key === 'end') v = Math.max(v, q.begin + 1);
+      if (v !== q[key]) lab.put(s => { s.decks[k][key] = v; });
+      if (again) refresh();
+      render();
+    };
+    for (const key of ['begin', 'end']) {
+      const start = key === 'begin', put = set(key, true);
+      fields[key] = range(msg(start ? 'plot-in' : 'plot-out'), start ? 0 : 1, start ? 99 : 100, d[key], put);
+      // Opposite ends of the two edges stay reachable for a very short cut.
+      grips.push(HW.plotGrip(svg, {
+        id: key, name: msg(start ? 'plot-deck-in' : 'plot-deck-out', { index: k + 1 }),
+        point: () => [HW.axis(0, 360), start ? 25 : 75],
+        bounds: () => start ? [0, d.end - 1] : [d.begin + 1, 100],
+        read: () => [lab.st.decks[k][key] / 100],
+        write: v => put(Math.round(v * 100)),
+        text: () => root.S88Units.percent(lab.st.decks[k][key]),
+      }));
+    }
     refresh();
     // (a file is a take of its own: any deck can have it)
     const file=h('input',{type:'file',accept:'audio/*','aria-label':msg('sound-workshops-load-deck',{index:k+1}),onchange:async e=>{
@@ -72,8 +116,8 @@ builders.radiophonic=(el,host)=>{
     const names=Store.get('radiophonic').setting(lab.st,(k+1)+'.source').names, source=pick('Deck '+(k+1)+' source',names.map(n=>[n,title(n)]),d.source,v=>{set('source',true)(v);name.textContent=title(v);});
     const rev=button(msg('sound-workshops-reverse'),()=>{const on=lab.st.decks[k].reverse?0:1;set('reverse')(on);rev.setAttribute('aria-pressed',String(!!on));});
     rev.setAttribute('aria-pressed',String(!!d.reverse));
-    return panel('Deck '+(k+1),source,name,view,file,
-      range('In, %',0,99,d.begin,set('begin',true)),range('Out, %',1,100,d.end,set('end',true)),
+    return panel('Deck '+(k+1),source,name,picture,file,
+      fields.begin, fields.end,
       range('Speed',.25,3,d.speed,set('speed'),.05),range('Start, s',0,8,d.start,set('start'),.025),
       range('Copies',1,32,d.count,set('count')),range('Level',0,100,d.level,set('level')),
       row(rev,button(msg('sound-workshops-solo'),()=>play(k))));

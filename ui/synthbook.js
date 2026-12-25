@@ -191,24 +191,6 @@ function updateLiveVisuals() {
     sc.setAttribute('d', d);
   }
 
-  // Filter plot
-  const fl = svg.querySelector('[data-sb-plot="filter"]');
-  if (fl && st) {
-    const x = Number(fl.dataset.x), y = Number(fl.dataset.y), w = Number(fl.dataset.w), h = Number(fl.dataset.h);
-    const cut = st.params.cutoff != null ? st.params.cutoff : (st.params.cut != null ? st.params.cut : 0.5);
-    const res = st.params.res != null ? st.params.res : (st.params.regen != null ? st.params.regen : 0.4);
-    let d = '';
-    for (let i = 0; i < 32; i++) {
-      const t = i / 31;
-      const ratio = t / Math.max(0.08, 0.14 + cut * 0.74);
-      const lp = 1 / Math.sqrt(1 + Math.pow(ratio, 8));
-      const bump = Math.exp(-Math.pow((t - (0.14 + cut * 0.74)) / 0.06, 2)) * res * 0.55;
-      const mag = Math.min(1, lp * 0.68 + bump);
-      d += (i === 0 ? 'M ' : 'L ') + f1(x + 6 + t * (w - 12)) + ' ' + f1(y + h - 8 - mag * (h - 18)) + ' ';
-    }
-    fl.setAttribute('d', d);
-  }
-
   // The PPG's place in its table, and the CZ's bent clock, from their knobs
   const ws = svg.querySelector('[data-sb-plot="wavestack"]');
   if (ws && st) {
@@ -236,9 +218,9 @@ function updateLiveVisuals() {
   // Mellotron 8-sec tape meter
   const tm = svg.querySelector('[data-sb-plot="tapemeter"]');
   if (tm) {
-    const x0 = Number(tm.dataset.x), w = Number(tm.dataset.w);
+    const w = Number(tm.dataset.w);
     const held = commanded() && Player().held, pos = held ? Math.min(1, (Date.now() - held.at) / 8000) : 0; // (a key held: its strip runs, and stops at its end)
-    tm.setAttribute('x', f1(x0 + pos * (w - 24)));
+    tm.setAttribute('width', f1(pos * w));
   }
 
   // Playhead highlight on step rows
@@ -269,32 +251,131 @@ function tick(ts) {
   runtime.raf = root.requestAnimationFrame(tick);
 }
 
+// The same turn from the plot or its control, without replacing the sheet.
+function plotted(svg, page, st) {
+  const HW = root.S88HwControls, get = k => st.params[k];
+  function show(k) {
+    // A cutoff relative to the played note has no fixed frequency.
+    const wire = Lab.wiresOf(page).find(w => w.control === k);
+    if (wire?.curve === 'log') {
+      const v = HW.valueAt(get(k), wire.lo, wire.hi, wire.curve);
+      if (wire.place.endsWith('.i_cutoff/v')) return HW.formatValue(v, { unit: 'Hz' });
+      if (k === 'atk' || k === 'dec') return HW.formatValue(v, { unit: 'ms' });
+      if (/^st[024]$/.test(k)) return HW.formatValue(1000 * v, { unit: 'ms' });
+    }
+    return root.S88Units.percent(Math.round(get(k) * 100));
+  }
+  const redraw = [], curves = [], bars = new Map();
+  function put(set) {
+    Object.assign(st.params, set);
+    turn(set);
+    for (const [id, v] of Object.entries(set)) {
+      const knob = svg.querySelector('[data-sb-knob="' + id + '"]');
+      if (knob) {
+        const { cx, cy, r } = knob.dataset;
+        const rad = (-225 + v * 270) * Math.PI / 180;
+        const ln = knob.querySelector('.sb-knob-ptr');
+        for (const [n, length] of [[1, .24], [2, .88]]) {
+          ln.setAttribute('x' + n, f1(+cx + Math.cos(rad) * r * length));
+          ln.setAttribute('y' + n, f1(+cy + Math.sin(rad) * r * length));
+        }
+      }
+      const sl = svg.querySelector('[data-sb-slider="' + id + '"]');
+      if (sl) {
+        const u = sl.dataset.drawbar === '1' ? v : 1 - v;
+        sl.querySelector('.sb-slider-cap').setAttribute('y', f1(+sl.dataset.y + u * (sl.dataset.h - 14)));
+      }
+    }
+    for (const draw of redraw) draw();
+  }
+  for (const { kind, x, y, w, h } of page.spec.plots || []) {
+    const path = svg.querySelector('[data-sb-plot="' + kind + '"]');
+    if (kind === 'filter' || kind === 'envelope') {
+      const keys = kind === 'envelope' ? ['atk', 'dec', 'sus'] :
+        ['cutoff', 'res', 'regen'].filter(k => k in st.params);
+      curves.push({ keys, path, box: [x + 8, y + 9, w - 16, h - 17] });
+    }
+    if (kind === 'wavestack') {
+      redraw.push(HW.plotGrip(svg, {
+        id: 'index', name: msg('plot-index'),
+        point: () => [x + 14 + get('index') * 32, HW.axis(y + h - 16, y + 12)],
+        read: () => [get('index')], write: index => put({ index }), text: () => show('index'),
+      }));
+    }
+    if (kind === 'stages') {
+      // Each time gets its own horizontal span. The level can reach zero
+      // without losing the point or crossing another stage.
+      const level = HW.axis(y + h - 6, y + 6), points = [];
+      for (let i = 0; i < 3; i++) {
+        const time = 'st' + 2 * i, loud = 'st' + (2 * i + 1);
+        const across = HW.axis(x + (i + .18) * w / 3, x + (i + .94) * w / 3);
+        points.push(() => [across.at(get(time)), level.at(get(loud))].join(' '));
+        redraw.push(HW.plotGrip(svg, {
+          id: time, name: msg('plot-stage', { index: i + 1 }),
+          point: () => [across, level], read: () => [get(time), get(loud)],
+          write: (t, v) => put({ [time]: t, [loud]: v }),
+          text: () => show(time) + ' · ' + show(loud),
+        }));
+      }
+      redraw.push(() => path.setAttribute('d', 'M' + x + ' ' + level.at(0) + ' L' + points.map(f => f()).join(' L')));
+    }
+  }
+  if (curves.length) redraw.push(HW.curves(svg, curves, get, put, show));
+  for (const box of page.spec.bars || []) {
+    if (box.id !== 'harm') continue;
+    const level = HW.axis(box.y + box.h - 6, box.y + 6);
+    const nodes = [...svg.querySelectorAll('.sb-bar')];
+    nodes.forEach((bar, i) => {
+      const id = 'harm.' + (i + 1), read = () => st.bars.harm[i];
+      const fill = bar.querySelector('.sb-bar-fill');
+      function draw(v) {
+        fill.setAttribute('y', f1(level.at(v)));
+        fill.setAttribute('height', f1(level.at(0) - level.at(v)));
+      }
+      const place = HW.plotGrip(svg, {
+        id, name: msg('plot-partial', { index: i + 1 }), sweep: true,
+        point: () => [box.x + (i + .5) * box.w / nodes.length, level],
+        read: () => [read()], text: () => root.S88Units.percent(Math.round(read() * 100)),
+        write(v) {
+          st.bars.harm[i] = v;
+          turn({ [id]: v });
+          draw(v);
+        },
+      });
+      draw(read());
+      bars.set(bar, place);
+    });
+  }
+  for (const draw of redraw) draw();
+  return { put, bars };
+}
+
 function bindDeclarativeEvents(box, page) {
   const svg = box.querySelector('.sb-svg');
   if (!svg) return;
   const st = runtime.pageState;
 
+  svg.setAttribute('role', 'group');
+  svg.style.setProperty('--grip', page.accent);
+  const { put, bars } = plotted(svg, page, st);
   svg.addEventListener('pointerdown', e => {
+    if (e.button || e.isPrimary === false) return;
     const knob = e.target.closest('.sb-knob');
     if (knob) {
       e.preventDefault();
       const id = knob.dataset.sbKnob;
-      const cx = Number(knob.dataset.cx), cy = Number(knob.dataset.cy), r = Number(knob.dataset.r);
       const y0 = e.clientY, v0 = st.params[id] != null ? st.params[id] : 0.5;
       knob.setPointerCapture(e.pointerId);
       const move = ev => {
         const v = Math.max(0, Math.min(1, v0 + (y0 - ev.clientY) / 120));
-        st.params[id] = v; turn({ [id]: v });
-        const rad = (-135 + v * 270 - 90) * Math.PI / 180;
-        const ln = knob.querySelector('.sb-knob-ptr');
-        if (ln) {
-          ln.setAttribute('x1', f1(cx + Math.cos(rad) * r * 0.24));
-          ln.setAttribute('y1', f1(cy + Math.sin(rad) * r * 0.24));
-          ln.setAttribute('x2', f1(cx + Math.cos(rad) * r * 0.88));
-          ln.setAttribute('y2', f1(cy + Math.sin(rad) * r * 0.88));
-        }
+        put({ [id]: v });
       };
-      const up = () => { knob.removeEventListener('pointermove', move); knob.removeEventListener('pointerup', up); };
+      const up = () => {
+        knob.removeEventListener('pointermove', move);
+        knob.removeEventListener('pointerup', up);
+        knob.removeEventListener('pointercancel', up);
+      };
+      knob.addEventListener('pointercancel', up);
       knob.addEventListener('pointermove', move);
       knob.addEventListener('pointerup', up);
       return;
@@ -305,15 +386,13 @@ function bindDeclarativeEvents(box, page) {
       e.preventDefault();
       const id = sl.dataset.sbSlider;
       const yTop = Number(sl.dataset.y), h = Number(sl.dataset.h), db = sl.dataset.drawbar === '1';
-      const cap = sl.querySelector('.sb-slider-cap');
       sl.setPointerCapture(e.pointerId);
       const update = ev => {
         const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
         const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
         const raw = Math.max(0, Math.min(1, (loc.y - yTop) / h));
         const v = db ? raw : (1 - raw);
-        st.params[id] = v; turn({ [id]: v });
-        if (cap) cap.setAttribute('y', f1(db ? yTop + v * (h - 14) : yTop + (1 - v) * (h - 14)));
+        put({ [id]: v });
       };
       update(e);
       const up = () => { sl.removeEventListener('pointermove', update); sl.removeEventListener('pointerup', up); };
@@ -371,23 +450,38 @@ function bindDeclarativeEvents(box, page) {
     }
 
     // the bars are drawn across: the one under the pointer, and any it passed over since the last move
-    const bar = e.target.closest('.sb-bar');
+    const partial = e.target.closest('[data-grip^="harm."]');
+    const bar = partial ? [...bars.keys()][+partial.dataset.grip.slice(5) - 1] : e.target.closest('.sb-bar');
     if (bar) {
       e.preventDefault();
       const id = bar.dataset.sbBar.split(':')[0], all = [...svg.querySelectorAll('.sb-bar')].filter(el => el.dataset.sbBar.startsWith(id + ':'));
       const box = page.spec.bars.find(b => b.id === id), yTop = Number(bar.dataset.y), h = Number(bar.dataset.h);
       const where = ev => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const loc = pt.matrixTransform(svg.getScreenCTM().inverse()); return { i: Math.max(0, Math.min(all.length - 1, Math.floor((loc.x - box.x) / box.w * all.length))), v: Math.max(0, Math.min(1, 1 - (loc.y - yTop) / h)) }; };
-      let last = where(e); svg.setPointerCapture(e.pointerId);
+      let last = where(e), active;
+      const mark = root.S88Doc?.mark?.();
+      svg.setPointerCapture(e.pointerId);
       const draw = ev => {
+        if (ev.pointerId !== e.pointerId) return;
         const to = where(ev), set = {}, n = Math.abs(to.i - last.i);
+        active?.announce(false);
         for (let k = n ? 1 : 0; k <= n; k++) {
           const i = last.i + Math.sign(to.i - last.i) * k, v = n ? last.v + (to.v - last.v) * k / n : to.v; st.bars[id][i] = set[`${id}.${i + 1}`] = v;
-          const fill = all[i].querySelector('.sb-bar-fill'), tall = Math.max(4, v * (box.h - 14)); fill.setAttribute('y', f1(box.y + box.h - 6 - tall)); fill.setAttribute('height', f1(tall));
+          const fill = all[i].querySelector('.sb-bar-fill');
+          const tall = id === 'harm' ? v * h : Math.max(4, v * (box.h - 14));
+          fill.setAttribute('y', f1(box.y + box.h - 6 - tall));
+          fill.setAttribute('height', f1(tall));
+          bars.get(all[i])?.();
         }
+        active = bars.get(all[to.i]);
+        active?.announce(true);
         last = to; turn(set);
       };
       draw(e);
-      const up = () => { svg.removeEventListener('pointermove', draw); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); };
+      const up = ev => {
+        if (ev.pointerId !== e.pointerId) return;
+        active?.announce(false);
+        root.S88Doc?.gather?.(mark);
+        svg.removeEventListener('pointermove', draw); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); };
       svg.addEventListener('pointermove', draw); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
       return;
     }

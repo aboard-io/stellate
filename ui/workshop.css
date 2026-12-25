@@ -28,3 +28,4 @@
 .ws-strings .p-btn:nth-child(4n+1) { border-left: 1px solid var(--line); }
 @media (min-width: 761px) { .ws-strips { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .ws-split, .ws-three { grid-template-columns: minmax(0, 1fr); } }
+.ws-cut { position:relative; --grip:#3a63cc; }

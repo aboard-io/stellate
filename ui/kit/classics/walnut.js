@@ -23,7 +23,61 @@ const controls = [
   knob('volume', 1222, 142, 'VOLUME', { r: 24, w: 80, nums: TENS }), lever('let_go', 1222, 270, 'LET GO', TEAL),
   knob('glide', 62, 592, 'GLIDE'), knob('mod_mix', 122, 592, '', { nums: [[0, 'OSC 3'], [1, 'NOISE']] }), lever('osc_mod', 62, 726, 'PITCH'), lever('filter_mod', 122, 726, 'FILTER'),
 ];
-root.S88Classics.define('walnut', { face: 'geo', w: W, h: H, ink: INK, controls, bands: [[18, 380, 176, 440, PALE]], laneInk: PALE,
+// Even the faders outside the twelve performance controls use the same
+// command here. Keep the panel mounted while the rack graph changes.
+function turnKnobs(track, set, label) {
+  const H = root.S88Hosts, S = root.S88;
+  root.S88C.exec('track.knobs', { t: track, set }, { label, merge: 'walnut ' + track + ' ' + label });
+  const at = H.at(S.song, track);
+  if (at) root.S88RackStudio.state.seen = S.song.micro[at.design];
+}
+
+function plots(box, track) {
+  const HW = root.S88HwControls, svg = HW.plotLayer(box, W, box.offsetHeight || H);
+  svg.style.setProperty('--grip', TEAL);
+  svg.style.setProperty('--rim', CREAM);
+  const knobs = {};
+  const rows = [['cutoff', 'emphasis'], ['attack', 'decay', 'sustain'],
+    ['loud_attack', 'loud_decay', 'loud_sustain']];
+  const list = rows.map((keys, i) => {
+    for (const k of keys) knobs[k] = box.querySelector('[data-rk-node$=".i_' + k + '"]');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', [BROWN, TEAL, ORANGE][i]);
+    path.setAttribute('stroke-width', '2');
+    svg.append(path);
+    return { path, keys, box: [210 + i * 226, 30, 202, 29] };
+  });
+  const get = k => {
+    const s = HW.specOf(knobs[k]);
+    return HW.normFor(s.val, s.min, s.max, s.curve);
+  };
+  function put(values, key) {
+    const set = {};
+    for (const [k, v] of Object.entries(values)) {
+      const el = knobs[k], s = HW.specOf(el);
+      if (Math.abs(v - get(k)) < 1e-9) continue;
+      let raw = HW.valueAt(v, s.min, s.max, s.curve);
+      // At the short end of a log time scale, an arrow can be less than a millisecond.
+      if (key && Math.abs(raw - s.val) < s.step) raw = s.val + Math.sign(raw - s.val) * s.step;
+      const value = HW.snap(raw, s.min, s.max, s.step);
+      if (value !== s.val) set[el.dataset.rkNode + '.' + el.dataset.rkParam] = value;
+    }
+    if (!Object.keys(set).length) return;
+    turnKnobs(track, set, knobs[Object.keys(values)[0]].getAttribute('aria-label'));
+    for (const k of Object.keys(values)) {
+      const el = knobs[k], value = set[el.dataset.rkNode + '.' + el.dataset.rkParam];
+      if (value != null) HW.updateKnobElement(el, value, root.S88Classics.read(el, value));
+    }
+  }
+  const draw = HW.curves(svg, list, get, put, k => knobs[k].getAttribute('aria-valuetext'));
+  let seen;
+  return () => {
+    const next = Object.keys(knobs).map(get).join() + '/' + root.S88RackStudio.state.scale;
+    if (next !== seen) { draw(); seen = next; }
+  };
+}
+root.S88Classics.define('walnut', { tick: plots, turn: turnKnobs, face: 'geo', w: W, h: H, ink: INK, controls, bands: [[18, 380, 176, 440, PALE]], laneInk: PALE,
   body: P => P.plate(0, 0, W, H, WOOD, 'wood', 2, 'cl-body') + P.plate(16, 16, W - 32, 352, IVORY, 'satin', 4, 'cl-raised') + P.plate(16, 380, W - 32, 436, '#24150d', 'satin', 9, 'cl-inset'),
   print: P => P.word('WALNUT', 34, 52, { size: 17, track: 0.42, wide: 1.1, pen: 2.1, anchor: 'start' }) + title(P, 'ONE', X[0]) + title(P, 'TWO', X[1]) + title(P, 'THREE', X[2]) + title(P, 'NOISE', X[3]) + title(P, 'FEEDBACK', X[4]) + title(P, 'FILTER', 800) + title(P, 'FILTER', 1009) + title(P, 'LOUDNESS', 1127) + title(P, 'OUT', 1222)
     + [152, 276, 434, 538, 644, 946, 1068, 1178].map(x => P.line(x, 82, x, 354)).join('') + P.line(30, 72, W - 30, 72) + PROGRAMS.slice(0, 8).map((_, i) => P.word(String(i + 1), 1000 + 32 * i, 66, { size: 4.6 })).join('') + P.word('BANK', 972, 66, { size: 4.6 }) + X.slice(0, 3).map((x, i) => glyphs(P, x, 134, i === 2)).join('')

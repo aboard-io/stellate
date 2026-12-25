@@ -643,6 +643,13 @@ function moved(el, value) {
 }
 /** a knob turned: heard as it moves (the held voice takes the new number), written once when it comes to rest */
 function turn(el, value, done) {
+  const panel = state.classic?.spec;
+  if (panel?.turn && el.closest('.cl-face')) {
+    if (done) return;
+    const key = el.dataset.rkNode + '.' + el.dataset.rkParam;
+    panel.turn(state.track, { [key]: value }, el.getAttribute('aria-label'));
+    return;
+  }
   if (root.S88Hosts && moved(el, value)) return;
   const node = el.dataset.rkNode, name = el.dataset.rkParam, num = value / (Number(el.dataset.rkScale) || 1);
   if (state.turn && (state.turn.node !== node || state.turn.name !== name)) finishTurn();

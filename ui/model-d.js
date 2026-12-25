@@ -86,8 +86,7 @@ function walnutParamEntries(s) {
   ];
 }
 
-function syncSingleWalnutParam(id, s) {
-  if (!runtime.spl || !runtime.splReady) return;
+function setting(id, s) {
   const map = {
     tune: ['i_tune', (s.tune - 0.5) * 4],
     glide: ['i_glide', s.glideOn ? s.glide : 0],
@@ -131,7 +130,12 @@ function syncSingleWalnutParam(id, s) {
     decayOn: ['i_let_go', s.decayOn ? 1 : 0],
     volume: ['i_volume', s.volume],
   };
-  const pair = map[id];
+  return map[id];
+}
+
+function syncSingleWalnutParam(id, s) {
+  if (!runtime.spl || !runtime.splReady) return;
+  const pair = setting(id, s);
   if (pair) runtime.spl.setParam(pair[0], 'v', pair[1]);
 }
 
@@ -170,7 +174,7 @@ function waveGlyph(waveIdx, cx, cy, w, h) {
   else if (waveIdx === 3) d = `M ${f1(x0)} ${f1(yB)} L ${f1(x0)} ${f1(yT)} L ${f1(cx)} ${f1(yT)} L ${f1(cx)} ${f1(yB)} L ${f1(x1)} ${f1(yB)}`;
   else if (waveIdx === 4) d = `M ${f1(x0)} ${f1(yB)} L ${f1(x0)} ${f1(yT)} L ${f1(cx - w * 0.12)} ${f1(yT)} L ${f1(cx - w * 0.12)} ${f1(yB)} L ${f1(x1)} ${f1(yB)}`;
   else d = `M ${f1(x0)} ${f1(yB)} L ${f1(x0)} ${f1(yT)} L ${f1(cx - w * 0.28)} ${f1(yT)} L ${f1(cx - w * 0.28)} ${f1(yB)} L ${f1(x1)} ${f1(yB)}`;
-  return `<path d="${d}" fill="none" stroke="#1a1611" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>`;
+  return d;
 }
 
 function normToAngle(v) {
@@ -192,7 +196,8 @@ function knobSvg(id, cx, cy, r, norm, label, color, seed, opts) {
     const ty = cy + Math.sin(rad) * (r + 5);
     return `<circle cx="${f1(tx)}" cy="${f1(ty)}" r="1.35" fill="#201b14" opacity="0.72"/>`;
   }).join('') : '';
-  return `<g class="md-knob" data-knob="${esc(id)}" data-cx="${f1(cx)}" data-cy="${f1(cy)}" data-r="${f1(r)}" data-color="${esc(color)}" ${o.steps ? `data-steps="${o.steps}"` : ''}>
+  return `<g class="md-knob" role="slider" tabindex="0" aria-label="${esc(label)}"
+    aria-valuemin="0" aria-valuemax="1" data-knob="${esc(id)}" data-cx="${f1(cx)}" data-cy="${f1(cy)}" data-r="${f1(r)}" data-color="${esc(color)}" ${o.steps ? `data-steps="${o.steps}"` : ''}>
     ${ticks}
     <circle class="md-knob-hit" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r + 8)}"/>
     <path class="md-knob-glow" data-glow="${esc(id)}" d="${sketchCircleD(cx, cy, r + 3.5, seed + 5, 0.12, 0.55)}" stroke="${esc(color)}"/>
@@ -342,7 +347,8 @@ function buildSchematicSvg(s) {
       ${knobSvg(`osc.${i}.range`, 316, oy, 20, s.osc[i].range / 5, 'RANGE', col, 510 + i * 10, { ticks: dsp.RANGES, steps: 6, labelSize: 8.4, labelOffset: 13 })}
       ${/* (the first oscillator is what the others are tuned against: it has no knob of its own) */ i ? knobSvg(`osc.${i}.freq`, 396, oy, 20, s.osc[i].freq, 'FREQ', col, 515 + i * 10, { labelSize: 8.4, labelOffset: 13 }) : ''}
       ${knobSvg(`osc.${i}.wave`,  478, oy, 20, s.osc[i].wave / 5,  'WAVE', col, 520 + i * 10, { ticks: dsp.WAVES, steps: 6, labelSize: 8.4, labelOffset: 13 })}
-      ${waveGlyph(s.osc[i].wave, 478, oy - 35, 22, 10)}`;
+      <path data-md-wave="${i}" d="${waveGlyph(s.osc[i].wave, 478, oy - 35, 22, 10)}"
+        fill="none" stroke="#1a1611" stroke-width="1.3" stroke-linejoin="round" opacity="0.82"/>`;
   }).join('');
 
   // Mixer 5 rows (compact radius + crisp vertical pitch)
@@ -370,7 +376,7 @@ function buildSchematicSvg(s) {
     </g>`;
   };
 
-  return `<svg class="md-svg" viewBox="0 -26 1180 780" role="img" aria-label="Hand-drawn Moog Model D synthesizer">
+  return `<svg class="md-svg" viewBox="0 -26 1180 780" role="group" aria-label="Hand-drawn Moog Model D synthesizer">
     <!-- Faint stains & coffee ring -->
     <circle class="md-coffee-stain" cx="210" cy="36" r="46"/>
     <ellipse class="md-smudge" cx="1038" cy="442" rx="48" ry="22"/>
@@ -425,8 +431,9 @@ function buildSchematicSvg(s) {
     ${knobSvg('cutoff', 742, 196, 18.5, s.cutoff, 'CUTOFF', C.filter, 720, { labelSize: 8.3, labelOffset: 12 })}
     ${knobSvg('emphasis', 822, 196, 18.5, s.emphasis, 'EMPH', C.filter, 730, { labelSize: 8.3, labelOffset: 12 })}
     ${knobSvg('contourAmt', 902, 196, 18.5, s.contourAmt, 'CONT', C.filter, 740, { labelSize: 8.3, labelOffset: 12 })}
-    ${rockerSvg('kbd1', 762, 258, 'KBD 1/3', s.kbd1, '#e07a00', 745)}
-    ${rockerSvg('kbd2', 880, 258, 'KBD 2/3', s.kbd2, '#e07a00', 750)}
+    ${rockerSvg('kbd1', 762, 244, 'KBD 1/3', s.kbd1, '#e07a00', 745)}
+    ${rockerSvg('kbd2', 880, 244, 'KBD 2/3', s.kbd2, '#e07a00', 750)}
+    <path class="md-curve-live" data-curve="filter-env" stroke="${C.filter}"/>
     ${knobSvg('fAtk', 742, 312, 14, s.fAtk, 'F.ATK', C.filter, 755, { labelSize: 7.8, labelOffset: 11 })}
     ${knobSvg('fDec', 822, 312, 14, s.fDec, 'F.DEC', C.filter, 765, { labelSize: 7.8, labelOffset: 11 })}
     ${knobSvg('fSus', 902, 312, 14, s.fSus, 'F.SUS', C.filter, 775, { labelSize: 7.8, labelOffset: 11 })}
@@ -492,12 +499,17 @@ function updateDomFromState() {
   svg.querySelectorAll('.md-knob').forEach((el) => {
     const id = el.dataset.knob;
     const cx = Number(el.dataset.cx), cy = Number(el.dataset.cy), r = Number(el.dataset.r);
+    root.S88HwControls.updateKnobElement(el, getParam(s, id), word(id));
     const p = knobPtrCoords(cx, cy, r, getParam(s, id));
     const line = el.querySelector('[data-ptr]');
     if (line) {
       line.setAttribute('x1', f1(p.x1)); line.setAttribute('y1', f1(p.y1));
       line.setAttribute('x2', f1(p.x2)); line.setAttribute('y2', f1(p.y2));
     }
+  });
+  svg.querySelectorAll('[data-md-wave]').forEach(el => {
+    const i = +el.dataset.mdWave;
+    el.setAttribute('d', waveGlyph(s.osc[i].wave, 478, 137 + i * 86, 22, 10));
   });
   svg.querySelectorAll('.md-rocker').forEach((el) => {
     const id = el.dataset.rocker;
@@ -524,6 +536,7 @@ function updateDomFromState() {
   });
   const st = runtime.box && runtime.box.querySelector('[data-md-status]');
   if (st) st.textContent = runtime.statusMsg;
+  runtime.dom.draw?.();
   if (runtime.audio) runtime.audio.sync(s);
 }
 
@@ -531,7 +544,6 @@ function renderLiveFrame() {
   if (!runtime.dom || !runtime.state || !runtime.rt) return;
   const s = runtime.state;
   const rt = runtime.rt;
-  const dsp = DSP();
   const svg = runtime.dom.svg;
   const pwr = s.power ? 1 : 0;
 
@@ -565,25 +577,6 @@ function renderLiveFrame() {
     else if (id === 'modMix') lvl = rt.modLevel;
     el.style.opacity = (pwr * Math.min(0.85, lvl * 0.9)).toFixed(2);
   });
-
-  // Filter 24 dB/oct response curve, as its knobs are set
-  const fCurveEl = svg.querySelector('[data-curve="filter"]');
-  if (fCurveEl) {
-    const pts = dsp.filterResponseCurve(s.cutoff, s.emphasis, 0, s.contourAmt, 36);
-    const d = pts.map((v, i) => `${i === 0 ? 'M' : 'L'} ${f1(716 + (i / (pts.length - 1)) * 210)} ${f1(163 - v * 36)}`).join(' ');
-    fCurveEl.setAttribute('d', d);
-    fCurveEl.style.opacity = (0.38 + pwr * 0.62).toFixed(2);
-  }
-
-  // Loudness ADS contour curve
-  const eCurveEl = svg.querySelector('[data-curve="env"]');
-  if (eCurveEl) {
-    const xA = 716 + 10 + s.aAtk * 56;
-    const xD = xA + 16 + s.aDec * 86;
-    const yS = 372 - s.aSus * 22;
-    eCurveEl.setAttribute('d', `M 716 372 L ${f1(xA)} 348 L ${f1(xD)} ${f1(yS)} L 882 ${f1(yS)} L 924 372`);
-    eCurveEl.style.opacity = (0.38 + pwr * 0.62).toFixed(2);
-  }
 
   // Live output scope
   const scEl = svg.querySelector('[data-curve="scope"]');
@@ -672,47 +665,74 @@ function rerenderSvg() {
   renderLiveFrame();
 }
 
+// Keep the drawing's settings even before Power has put a rack on a track.
+// Record the knob and the sounding parameter together, including on undo.
+function turn(values) {
+  const s = runtime.state;
+  const changed = Object.keys(values).filter(k => values[k] !== getParam(s, k));
+  if (!changed.length) return;
+  for (const id of changed) setParam(s, id, values[id]);
+  const song = root.S88?.song;
+  if (song && root.S88App?.editBy) {
+    const knobs = { ...song.labs?.modelD };
+    for (const id of changed) knobs[id] = getParam(s, id);
+    const ops = root.S88LabStore.opsTo('modelD', knobs);
+    const t = onTrack();
+    if (t >= 0) {
+      const H = root.S88Hosts, params = H.panelParams(song, t);
+      let next = song;
+      for (const id of changed) {
+        const [node, value] = setting(id, s);
+        const p = params.find(q => q.node.endsWith('.' + node));
+        if (!p) continue;
+        const edit = H.setOps(next, t, p.key, value * p.scale);
+        ops.push(...edit.ops);
+        next = root.S88Ops.applyAll(next, edit.ops);
+      }
+    }
+    root.S88App.editBy(ops, msg('plot-model-d'), 'model-d ' + changed.join());
+  }
+  updateDomFromState();
+}
+
+function word(id) {
+  const [node, v] = setting(id, runtime.state);
+  if (id === 'cutoff') return root.S88HwControls.formatValue(v, { unit: 'Hz' });
+  if (/Atk|Dec/.test(id)) return root.S88HwControls.formatValue(v * 1000, { unit: 'ms' });
+  if (node.startsWith('i_wave')) return DSP().WAVES[v];
+  if (node.startsWith('i_range')) return DSP().RANGES[v];
+  return Math.round(getParam(runtime.state, id) * 100) + '%';
+}
+
+function bindKnobs(svg) {
+  const HW = root.S88HwControls;
+  runtime.dom.draw = HW.curves(svg, [
+    { path: svg.querySelector('[data-curve="filter"]'), box: [716, 129, 210, 33], keys: ['cutoff', 'emphasis'] },
+    { path: svg.querySelector('[data-curve="filter-env"]'), box: [716, 272, 210, 20], keys: ['fAtk', 'fDec', 'fSus'] },
+    { path: svg.querySelector('[data-curve="env"]'), box: [716, 348, 210, 24], keys: ['aAtk', 'aDec', 'aSus'] },
+  ], id => getParam(runtime.state, id), turn, word);
+  for (const el of svg.querySelectorAll('.md-knob')) {
+    const id = el.dataset.knob, steps = Number(el.dataset.steps);
+    if (id.startsWith('osc.')) {
+      el.setAttribute('aria-label', msg('plot-oscillator', {
+        n: +id.split('.')[1] + 1, control: el.getAttribute('aria-label'),
+      }));
+    }
+    if (steps) el.dataset.hwCycle = '1';
+    Object.assign(el.dataset, { hwMin: 0, hwMax: 1, hwStep: steps ? .2 : .001,
+      hwNotches: steps || 0, hwDef: getParam(runtime.state, id) });
+    HW.updateKnobElement(el, getParam(runtime.state, id), word(id));
+    HW.bindControl(el, (_, value) => {
+      turn({ [id]: value });
+      return word(id);
+    });
+  }
+}
+
 function bindSvgEvents(svg) {
   if (!svg) return;
 
-  // Knobs: vertical drag + click step for discrete selectors
-  svg.querySelectorAll('.md-knob').forEach((el) => {
-    el.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      const id = el.dataset.knob;
-      const steps = Number(el.dataset.steps || 0);
-      const startY = e.clientY;
-      const startVal = getParam(runtime.state, id);
-      let moved = false;
-      el.setPointerCapture(e.pointerId);
-
-      const onMove = (ev) => {
-        const dy = startY - ev.clientY;
-        if (Math.abs(dy) > 3) moved = true;
-        let next = Math.max(0, Math.min(1, startVal + dy / 120));
-        if (steps > 1) next = Math.round(next * (steps - 1)) / (steps - 1);
-        setParam(runtime.state, id, next);
-        syncSingleWalnutParam(id, runtime.state);
-        updateDomFromState();
-      };
-      const onUp = () => {
-        el.removeEventListener('pointermove', onMove);
-        el.removeEventListener('pointerup', onUp);
-        if (!moved && steps > 1) {
-          const cur = Math.round(startVal * (steps - 1));
-          const nxt = (cur + 1) % steps;
-          setParam(runtime.state, id, nxt / (steps - 1));
-          syncSingleWalnutParam(id, runtime.state);
-          rerenderSvg();
-        } else if (steps > 1) {
-          rerenderSvg();
-        }
-        if (runtime.audio) runtime.audio.sync(runtime.state);
-      };
-      el.addEventListener('pointermove', onMove);
-      el.addEventListener('pointerup', onUp);
-    });
-  });
+  bindKnobs(svg);
 
   // Rocker switches
   svg.querySelectorAll('.md-rocker').forEach((el) => {
@@ -827,11 +847,20 @@ function bindControlEvents(box) {
   box.addEventListener('change', (e) => {
     if (e.target.matches('[data-md-presets]')) {
       const pid = e.target.value;
+      const mark = root.S88Doc?.mark?.();
       DSP().applyPreset(runtime.state, pid);
+      if (root.S88App?.editBy) {
+        const knobs = {};
+        for (const el of runtime.dom.svg.querySelectorAll('.md-knob')) {
+          knobs[el.dataset.knob] = getParam(runtime.state, el.dataset.knob);
+        }
+        root.S88App.editBy(root.S88LabStore.opsTo('modelD', knobs), msg('plot-model-d'));
+      }
       runtime.rt.riffIdx = 0;
       runtime.rt.riffTimer = 0;
       runtime.statusMsg = DSP().PRESETS[pid].about;
       if (runtime.splReady && runtime.spl) runtime.spl.setParamsBatch(walnutParamEntries(runtime.state));
+      root.S88Doc?.gather?.(mark);
       updateControlButtons();
       rerenderSvg();
       updateDomFromState();
@@ -874,6 +903,20 @@ function mount(container, host) {
   runtime.box = container;
   runtime.host = host || null;
   if (!runtime.state) runtime.state = DSP().createState('lucky');
+  const defaults = DSP().createState('lucky');
+  const restore = () => {
+    const values = root.S88?.song?.labs?.modelD;
+    for (const el of runtime.dom.svg.querySelectorAll('.md-knob')) {
+      const k = el.dataset.knob;
+      setParam(runtime.state, k, values?.[k] ?? getParam(defaults, k));
+    }
+    updateDomFromState();
+  };
+  runtime.follow = (why, ops = []) => {
+    if (why !== 'undo' && why !== 'redo') return;
+    if (ops.some(op => op.path?.[0] === 'labs' && (!op.path[1] || op.path[1] === 'modelD'))) restore();
+  };
+  root.S88Doc?.listeners.push(runtime.follow);
   runtime.rt = DSP().createRuntime();
   runtime.audio = DSP().createWebAudioEngine();
   runtime.splReady = false;
@@ -883,6 +926,7 @@ function mount(container, host) {
 
   container.innerHTML = `<div class="paper">${renderControlsHtml(runtime.state)}<div class="md-sheet">${buildSchematicSvg(runtime.state)}</div></div>`;
   runtime.dom = { svg: container.querySelector('.md-svg') };
+  if (root.S88?.song?.labs?.modelD) restore();
   bindSvgEvents(runtime.dom.svg);
   bindControlEvents(container);
 
@@ -896,7 +940,7 @@ function mount(container, host) {
   runtime.pointerUpHandler = onWinUp;
 
   runtime.keyHandler = (e) => {
-    if (e.repeat || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
+    if (e.metaKey || e.ctrlKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) return;
     const k = e.key.toLowerCase();
     if (k === 'z') { runtime.state.octave = Math.max(-1, runtime.state.octave - 1); return; }
     if (k === 'x') { runtime.state.octave = Math.min(1, runtime.state.octave + 1); return; }
@@ -916,6 +960,9 @@ function mount(container, host) {
 }
 
 function stop() {
+  const list = root.S88Doc?.listeners;
+  const i = list?.indexOf(runtime.follow);
+  if (i >= 0) list.splice(i, 1);
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
   if (runtime.keyHandler) { root.removeEventListener('keydown', runtime.keyHandler); runtime.keyHandler = null; }
   if (runtime.keyUpHandler) { root.removeEventListener('keyup', runtime.keyUpHandler); runtime.keyUpHandler = null; }
