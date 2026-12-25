@@ -52,7 +52,7 @@ const DEMO_RIFFS = {
 const PRESETS = {
   lucky: {
     id: 'lucky',
-    label: 'LUCKY LEAD',
+    get label() { return msg('model-d-patch-lucky'); },
     get about() { return msg('model-d-about-lucky'); },
     patch: {
       tune: 0.5, glide: 0.26, glideOn: true, decayOn: true, modMix: 0.18, oscMod: false, filterMod: false, modWheel: 0.14,
@@ -71,7 +71,7 @@ const PRESETS = {
   },
   funk: {
     id: 'funk',
-    label: 'FUNK BASS',
+    get label() { return msg('model-d-patch-funk'); },
     get about() { return msg('model-d-about-funk'); },
     patch: {
       tune: 0.5, glide: 0.08, glideOn: false, decayOn: false, modMix: 0.08, oscMod: false, filterMod: false, modWheel: 0.0,
@@ -90,7 +90,7 @@ const PRESETS = {
   },
   brass: {
     id: 'brass',
-    label: 'WARM BRASS',
+    get label() { return msg('model-d-patch-brass'); },
     get about() { return msg('model-d-about-brass'); },
     patch: {
       tune: 0.5, glide: 0.12, glideOn: false, decayOn: true, modMix: 0.14, oscMod: true, filterMod: false, modWheel: 0.08,
@@ -109,7 +109,7 @@ const PRESETS = {
   },
   sub: {
     id: 'sub',
-    label: 'TUBE SUB',
+    get label() { return msg('model-d-patch-sub'); },
     get about() { return msg('model-d-about-sub'); },
     patch: {
       tune: 0.5, glide: 0.15, glideOn: true, decayOn: true, modMix: 0.05, oscMod: false, filterMod: false, modWheel: 0.0,
@@ -128,7 +128,7 @@ const PRESETS = {
   },
   space: {
     id: 'space',
-    label: 'SPACE LFO',
+    get label() { return msg('model-d-patch-space'); },
     get about() { return msg('model-d-about-space'); },
     patch: {
       tune: 0.5, glide: 0.48, glideOn: true, decayOn: true, modMix: 0.32, oscMod: true, filterMod: true, modWheel: 0.56,
@@ -147,7 +147,7 @@ const PRESETS = {
   },
   zap: {
     id: 'zap',
-    label: 'ACID ZAP',
+    get label() { return msg('model-d-patch-acid'); },
     get about() { return msg('model-d-about-acid'); },
     patch: {
       tune: 0.5, glide: 0.22, glideOn: true, decayOn: false, modMix: 0.42, oscMod: false, filterMod: true, modWheel: 0.28,

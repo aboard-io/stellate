@@ -58,7 +58,7 @@ function rail(g, x, w, h, v, o = {}) {
   g.fillStyle = '#E8E5DC'; g.fillRect(x, 0, w, h); g.strokeStyle = '#111111'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke();
   g.strokeStyle = '#8C887C'; g.lineWidth = 2; g.beginPath(); g.moveTo(mid, top); g.lineTo(mid, foot); g.stroke();
   g.fillStyle = '#FFB800'; g.strokeStyle = '#111111'; g.lineWidth = 1.6; g.fillRect(mid - 5, y - 4, 10, 8); g.strokeRect(mid - 5, y - 4, 10, 8);
-  if (o.name) { g.font = '800 8px ui-monospace, Menlo, monospace'; g.fillStyle = '#111111'; g.fillText(o.name, mid - 2.5, 10); }
+  if (o.name) { g.font = '700 11px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillStyle = '#111111'; g.fillText(o.name, mid - 3, 11); }
 }
 const railAt = (h, py, o = {}) => { const top = o.top ?? RAIL.top, foot = h - (o.foot ?? RAIL.foot); return clamp((foot - py) / Math.max(1, foot - top), 0, 1); };
 

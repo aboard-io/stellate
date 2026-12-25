@@ -42,6 +42,9 @@ input[type=range]::-moz-range-track { height: 8px; border-radius: 4px; backgroun
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 26px; margin-top: -9px; border-radius: 7px; background: var(--up); box-shadow: var(--lift); }
 input[type=range]::-moz-range-thumb { width: 18px; height: 26px; border: 0; border-radius: 7px; background: var(--up); box-shadow: var(--lift); }
 
+input[type=file] { color: var(--mut); font-size: 13px; max-width: 100%; }
+input::file-selector-button { min-height: 32px; margin-right: 8px; padding: 0 12px; border: 0; border-radius: var(--r); background: var(--up); box-shadow: var(--lift); font: 600 13px var(--sans); }
+
 .raw-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .raw-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
 .raw-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-radius: 14px; background: var(--surf); box-shadow: var(--lift); }
@@ -50,6 +53,12 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 26px; border: 0; bord
 .popover-backdrop { position: fixed; inset: 0; z-index: 8000; background: rgba(28, 30, 33, 0.42); }
 .raw-modal { position: fixed; inset: 20px; z-index: 8100; display: flex; flex-direction: column; border-radius: 16px; background: var(--surf); box-shadow: 0 16px 50px rgba(24, 30, 34, 0.34); overflow: hidden; }
 @media (max-width: 768px) { .raw-modal { inset: 6px; } }
+
+/* a drawing on paper (Model D, the West Distributor, the Synthbook): its controls are the page's, over it */
+.paper { display: flex; flex-direction: column; gap: 14px; padding: 14px 20px 24px; }
+.paper-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.paper-say { margin: 0; color: var(--mut); } .paper-dot { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; font-size: 13px; }
+.paper-dot i { width: 10px; height: 10px; border-radius: 50%; }
 
 /* a studio run from its script (ui/studio-runner.js) */
 .sr-wrap { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -92,7 +101,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 26px; border: 0; bord
 .sr-dsp-svg { display: block; width: 100%; max-height: 420px; } .sr-dsp-svg rect { fill: #fff; stroke: var(--line); } .sr-dsp-svg .is-end rect { fill: var(--rec); } .sr-dsp-svg .is-knob rect { stroke: var(--fx-dyn); stroke-width: 2; }
 .sr-dsp-svg text { font-size: 13px; font-weight: 600; fill: var(--ink); text-anchor: middle; } .sr-dsp-svg .sr-dsp-id { font-size: 12px; font-weight: 500; fill: var(--mut); } .sr-dsp-wire { fill: none; stroke: var(--mut); stroke-width: 2; }
 @media (max-width: 700px) {
-  .sr-wrap, #room > .lab { padding: 10px 14px 20px; }
+  .sr-wrap, .paper, #room > .lab { padding: 10px 14px 20px; }
   .sr-sdk-split { flex-direction: column; }
 }
 @media (pointer: coarse) { :root { --btn-h: 44px; } .p-field { min-height: 44px; font-size: 16px; } }

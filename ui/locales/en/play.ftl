@@ -691,6 +691,18 @@ model-d-osc-1 = Osc 1
 model-d-osc-2 = Osc 2
 # Lettering beside a knob: the third oscillator.
 model-d-osc-3 = Osc 3
+# (A patch of the Model D, in a menu.)
+model-d-patch-acid = Acid zap
+# (A patch of the Model D, in a menu.)
+model-d-patch-brass = Warm brass
+# (A patch of the Model D, in a menu.)
+model-d-patch-funk = Funk bass
+# (A patch of the Model D, in a menu.)
+model-d-patch-lucky = Lucky lead
+# (A patch of the Model D, in a menu.)
+model-d-patch-space = Space LFO
+# (A patch of the Model D, in a menu.)
+model-d-patch-sub = Tube sub
 
 ## West distributor
 

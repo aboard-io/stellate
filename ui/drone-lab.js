@@ -14,7 +14,7 @@
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const D = root.S88DroneVoices, L = root.S88LabKit, T = root.S88DroneTunings, P = root.S88DronePlayer, Store = root.S88LabStore;
 const COLORS = ['#1D5BFF', '#E52521', '#00A859', '#7B2CBF'], ON = ['#FFF', '#FFF', '#111', '#FFF']; // (the voices', and the ink on each)
-const FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace', NS = 'http://www.w3.org/2000/svg';
+const FONT = '"Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif', NS = 'http://www.w3.org/2000/svg';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), pct = v => Math.round(v) + '%', signed = (v, u = '') => (v > 0 ? '+' : '') + v + u;
 const lab = { state: D ? D.preset('cab55') : null, get run() { return P.run; }, get busy() { return !!P.busy; }, page: null, say: '', box: null, host: null, timer: 0, raf: 0, lfo: 0, held: null, line: '', past: [], tap: null, hosted: null, paint: [], labels: [], meters: [], mods: [] };
 const seen = () => lab.run || lab.tap || null; // what sounds: the lab's own engine, or, as a track's instrument, the song's
@@ -58,7 +58,7 @@ function fit(cvs) {
 }
 
 // ============================================================================ joining things
-const el = (parent, tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; if (parent) parent.append(x); return x; };
+const el = (parent, tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = root.S88MusicLabels.sentence(text); if (parent) parent.append(x); return x; };
 const btn = (parent, cls, text, name, act) => { const b = el(parent, 'button', cls, text); b.type = 'button'; if (name) b.setAttribute('aria-label', name); if (act) b.onclick = act; return b; };
 const svg = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.append(e); return e; };
 const colorOf = id => (/^[vp]\d$/.test(id) ? COLORS[+id[1] - 1] : id === 'fb' || id[0] === 'f' ? '#C25E00' : '#111');
@@ -283,7 +283,7 @@ function ruler(parent) {
   const X = (w, r) => (Math.log2(r) - lo) / (hi - lo) * w; let shown = '';
   const paint = () => { const f = fit(cvs), p = D.tuning(s).pitches, n = now(), at = s.voices.map(v => D.ratio(s, v)[1]), live = n && n.hz.map(hz => hz / (440 * Math.pow(2, (D.root(s) - 69) / 12))); if (!f) return; const key = [s.tuning, at, live && live.map(q => q.toFixed(3)), f.w].join(); if (key === shown) return; shown = key; const { g, w, h } = f;
     g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h); for (let k = -24; k <= 36; ++k) { const x = X(w, Math.pow(2, k / 12)); g.fillStyle = k % 12 ? '#D4D1C7' : '#8C887C'; g.fillRect(x, h - (k % 12 ? 6 : 12), 1, 12); }
-    g.fillStyle = '#111'; for (const [, r] of p) g.fillRect(X(w, r) - 0.5, 22, 1, h - 38); g.fillStyle = '#6E6A5F'; g.font = '700 9px ' + FONT; g.textAlign = 'center'; let last = -99; p.forEach(([name, r]) => { const x = X(w, r); if (x - last < Math.max(22, name.length * 6 + 4) || x > w - 10) return; last = x; g.fillText(name, Math.max(x, 10), h - 14 + 11); });
+    g.fillStyle = '#111'; for (const [, r] of p) g.fillRect(X(w, r) - 0.5, 22, 1, h - 38); g.fillStyle = '#6E6A5F'; g.font = '700 11px ' + FONT; g.textAlign = 'center'; let last = -99; p.forEach(([name, r]) => { const x = X(w, r); if (x - last < Math.max(22, name.length * 6 + 4) || x > w - 10) return; last = x; g.fillText(name, Math.max(x, 10), h - 14 + 11); });
     s.voices.forEach((v, k) => { const x = X(w, at[k] * Math.pow(2, v.fine / 1200)); if (live && Math.abs(Math.log2(live[k] / at[k])) > 0.01) { g.fillStyle = COLORS[k]; g.globalAlpha = 0.4; g.fillRect(X(w, clamp(live[k], 0.25, 8)) - 5, 22, 10, h - 38); g.globalAlpha = 1; } g.fillStyle = COLORS[k]; g.fillRect(x - 1, 10, 2, h - 26); g.fillRect(x - 8, 2 + (k % 2) * 3, 16, 15); g.fillStyle = ON[k]; g.font = '900 11px ' + FONT; g.fillText(String(k + 1), x, 13 + (k % 2) * 3); }); g.textAlign = 'left'; };
   lab.paint.push(paint); lab.ruler = () => { shown = ''; };
   const move = e => { const r = cvs.getBoundingClientRect(), v = s.voices[drag]; v.ratio = T.nearest(D.tuning(s), Math.pow(2, lo + (e.clientX - r.left) / r.width * (hi - lo))); push(); const k = lab.box.querySelector(`[data-ctl="v${drag + 1}.ratio"]`); if (k && k.sync) k.sync(); };
@@ -478,14 +478,14 @@ function scroll(p, r, t) { // the spectrogram: 20 columns a second, the newest a
       const k = HEAT[clamp(Math.round((v + 98) * 3.6), 0, 255)]; for (let x = 0; x < n; ++x) col.data.set([k[0], k[1], k[2], 255], (y * n + x) * 4); }
     m.putImageData(col, W - n, 0);
   } else p.at = 0;
-  f.g.drawImage(p.mem, 0, 0, f.w, f.h); f.g.font = '700 9px ' + FONT; f.g.fillStyle = '#D8E3EC'; f.g.textBaseline = 'middle';
+  f.g.drawImage(p.mem, 0, 0, f.w, f.h); f.g.font = '700 11px ' + FONT; f.g.fillStyle = '#D8E3EC'; f.g.textBaseline = 'middle';
   for (const hz of [100, 1000, 10000]) f.g.fillText(hz < 1000 ? hz + '' : msg('drone-lab-thousands', { value: root.S88Units.number(hz / 1000) }), 3, f.h * (1 - Math.log(hz / LOW) / SPAN));
 }
 function partials(p, r, pal) { // the strongest partials: the note each is nearest, how far off, in the colour of the voice it belongs to
   const f = fit(p.cvs); if (!f) return; const { g, w, h } = f; g.fillStyle = pal.bg; g.fillRect(0, 0, w, h); if (!r) return;
   const n = Math.max(3, Math.floor(h / 15)), list = D.partials(r.db, r.ac.sampleRate / r.whole.fftSize, n), s = st(), row = h / n;
   const f0 = s.voices.map(v => D.heard(s, v) && v.level > 0 ? D.pitch(s, v).hz : 0);
-  g.font = '700 10px ' + FONT; g.textBaseline = 'middle';
+  g.font = '700 11px ' + FONT; g.textBaseline = 'middle';
   list.reverse().forEach((q, i) => {
     let who = -1, near = 30; f0.forEach((z, k) => { if (!z) return; const m = Math.max(1, Math.round(q.hz / z)); if (m > 24) return; const c = Math.abs(1200 * Math.log2(q.hz / (m * z))) + m * 0.4; if (c < near) { near = c; who = k; } });
     const y = i * row, name = D.noteName(q.hz); g.fillStyle = who < 0 ? pal.muted : COLORS[who]; g.globalAlpha = 0.35; g.fillRect(0, y + 1, w * clamp((q.db + 80) / 70, 0.02, 1), row - 2); g.globalAlpha = 1; g.fillRect(0, y + 1, 3, row - 2);
@@ -494,7 +494,7 @@ function partials(p, r, pal) { // the strongest partials: the note each is neare
 }
 function beating(p, r, pal, t) { // each pair of voices: how fast they beat, as the swell it makes
   const f = fit(p.cvs); if (!f) return; const { g, w, h } = f; g.fillStyle = pal.bg; g.fillRect(0, 0, w, h);
-  const s = st(), pairs = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], row = h / 6; g.font = '700 10px ' + FONT; g.textBaseline = 'middle';
+  const s = st(), pairs = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], row = h / 6; g.font = '700 11px ' + FONT; g.textBaseline = 'middle';
   pairs.forEach(([a, b], i) => {
     const y = i * row + row / 2, on = [a, b].every(k => D.heard(s, s.voices[k]) && s.voices[k].level > 0), z = on && D.beats(D.pitch(s, s.voices[a]).hz, D.pitch(s, s.voices[b]).hz);
     g.fillStyle = COLORS[a]; g.fillRect(4, y - 5, 5, 10); g.fillStyle = COLORS[b]; g.fillRect(10, y - 5, 5, 10); g.fillStyle = z ? pal.text : pal.muted; g.fillText((a + 1) + '·' + (b + 1), 20, y); g.textAlign = 'right'; g.fillText(z ? msg('unit-hz', { value: root.S88Units.number(z.hz, { places: 2 }) }) : '—', w - 4, y); g.textAlign = 'left';

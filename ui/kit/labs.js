@@ -7,6 +7,8 @@
 const doc = root.document;
 const kit = () => root.S88Kit;
 const h = (what, attrs, ...kids) => kit().h(what, attrs, ...kids);
+/** a name typed in capitals, as a sentence */
+const said = t => (typeof t === 'string' ? root.S88MusicLabels.sentence(t) : t);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const noteName = n => NOTES[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1);
@@ -16,14 +18,14 @@ function icon(name, size = 14) { const el = h('span.k-ico', { 'aria-hidden': 'tr
 function button(label, act, o = {}) {
   const b = h('button.p-btn' + (o.main ? '.lab-main' : '') + (o.tone ? '.t-' + o.tone : ''), { title: o.title, 'aria-label': o.name, onclick: act });
   b.set = (text, art, pressed) => {
-    b.replaceChildren(...(art ? [icon(art, o.main ? 16 : 14)] : []), ...(text ? [h('span', null, text)] : []));
+    b.replaceChildren(...(art ? [icon(art, o.main ? 16 : 14)] : []), ...(text ? [h('span', null, said(text))] : []));
     if (pressed != null) { if (!o.main) b.setAttribute('aria-pressed', String(!!pressed)); b.classList.toggle('active', !!pressed); } // (the main one says what it does next)
   };
   b.set(label, o.icon, o.pressed);
   return b;
 }
 const bar = (...kids) => h('div.lab-bar', null, ...kids);
-const group = (name, ...kids) => h('div.k-group', { role: 'group', 'aria-label': name }, h('span.k-group-lbl', { 'aria-hidden': 'true' }, name), h('div.k-group-row', null, ...kids));
+const group = (name, ...kids) => h('div.k-group', { role: 'group', 'aria-label': name }, h('span.k-group-lbl', { 'aria-hidden': 'true' }, said(name)), h('div.k-group-row', null, ...kids));
 function more(name, kids, o = {}) {
   const d = h('details.k-more', { open: !!o.open }, h('summary.k-more-sum', null, name), h('div.k-more-body', null, ...kids));
   if (o.toggle) d.addEventListener('toggle', () => o.toggle(d.open));
@@ -39,7 +41,7 @@ function choose(box, value) {
 /** one of a few. opts: [value, label, icon, tip] */
 function seg(name, opts, value, pick, tone) {
   const box = h('div.k-seg.k-rove' + (tone ? '.t-' + tone : ''), { role: 'radiogroup', 'aria-label': name });
-  for (const [v, label, art, tip] of opts) box.append(h('button.k-seg-btn', { role: 'radio', 'data-v': v, title: tip, 'aria-label': tip && !label ? tip : null, onclick: () => { choose(box, v); pick(v); } }, art && icon(art), label && h('span', null, label)));
+  for (const [v, label, art, tip] of opts) box.append(h('button.k-seg-btn', { role: 'radio', 'data-v': v, title: tip, 'aria-label': tip && !label ? tip : null, onclick: () => { choose(box, v); pick(v); } }, art && icon(art), label && h('span', null, said(label))));
   box.set = v => choose(box, v); choose(box, value);
   return box;
 }
@@ -50,7 +52,7 @@ function picker(name, items, value, pick, o = {}) {
   for (const it of items) {
     const cvs = it.paint && h('canvas.lab-pick-art', { 'aria-hidden': 'true' });
     if (cvs) arts.push([cvs, it.paint]);
-    box.append(h('button.lab-pick-btn', { role: o.acts ? null : 'radio', 'data-v': it.id, title: it.tip, onclick: () => { if (!o.acts) choose(box, it.id); pick(it.id); } }, cvs, h('span.lab-pick-name', null, it.icon && icon(it.icon), h('span', null, it.name))));
+    box.append(h('button.lab-pick-btn', { role: o.acts ? null : 'radio', 'data-v': it.id, title: it.tip, onclick: () => { if (!o.acts) choose(box, it.id); pick(it.id); } }, cvs, h('span.lab-pick-name', null, it.icon && icon(it.icon), h('span', null, said(it.name)))));
   }
   box.set = v => choose(box, v); if (!o.acts) choose(box, value);
   box.paint = (t = 0) => { for (const [c, paint] of arts) { const f = fit(c); if (f) { f.g.clearRect(0, 0, f.w, f.h); paint(f.g, f.w, f.h, t); } } };

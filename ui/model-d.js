@@ -16,13 +16,12 @@ const runtime = {
   audio: null,
   spl: null,
   splReady: false,
-  splLabel: 'SPL: model-d.spl',
   box: null,
   host: null,
   raf: 0,
   lastTs: 0,
   dom: null,
-  statusMsg: 'Click POWER to load spl/racks/model-d.spl on s88_engine.',
+  statusMsg: 'Press Power to hear it.',
   keyHandler: null,
   keyUpHandler: null,
   activePointerKey: null,
@@ -135,28 +134,24 @@ function syncSingleWalnutParam(id, s) {
 async function ensureSplMounted() {
   if (!runtime.spl || !runtime.spl.available()) return false;
   if (runtime.splReady) return true;
-  runtime.statusMsg = 'Compiling spl/racks/model-d.spl on s88_engine…';
+  runtime.statusMsg = 'Building the sound…';
   updateSplBadge();
   const res = await runtime.spl.load();
   if (res.ok) {
     runtime.splReady = true;
-    runtime.splLabel = `SPL: ${res.name} · ${res.nodes} nodes · ${res.cost} cycles`;
     runtime.spl.setParamsBatch(walnutParamEntries(runtime.state));
-    runtime.statusMsg = `Running native UnitWalnut (${runtime.splLabel}).`;
+    runtime.statusMsg = 'Play the keys, or A to K.';
     updateSplBadge();
     return true;
   }
   runtime.splReady = false;
-  runtime.splLabel = 'FALLBACK: Web Audio';
-  runtime.statusMsg = `SPL load failed (${res.error}); using Web Audio fallback.`;
+  runtime.statusMsg = `${res.error}. A simpler sound plays instead.`;
   updateSplBadge();
   return false;
 }
 
 function updateSplBadge() {
   if (!runtime.box) return;
-  const b = runtime.box.querySelector('[data-md-spl-badge]');
-  if (b) b.textContent = runtime.splLabel;
   const st = runtime.box.querySelector('[data-md-status]');
   if (st) st.textContent = runtime.statusMsg;
 }
@@ -487,38 +482,21 @@ function buildSchematicSvg(s) {
 }
 
 function renderControlsHtml(s) {
-  const dsp = DSP();
-  const presets = Object.values(dsp.PRESETS).map((p) =>
-    `<button type="button" class="md-btn md-btn--sm ${s.preset === p.id ? 'is-active' : ''}" data-md-preset="${esc(p.id)}">${esc(p.label)}</button>`
-  ).join('');
-  return `<div class="md-controls">
-    <div class="md-ctrl-row">
-      <button type="button" class="md-btn md-btn--power ${s.power ? 'is-active' : ''}" data-md-action="power">${s.power ? '● POWER ON' : '○ POWER'}</button>
-      <button type="button" class="md-btn ${s.riff ? 'is-active' : ''}" data-md-action="riff">${s.riff ? 'RIFF ON' : 'RIFF'}</button>
-      <button type="button" class="md-btn ${s.hold ? 'is-active' : ''}" data-md-action="hold">HOLD</button>
-      <button type="button" class="md-btn md-btn--sm" data-md-action="oct-down">OCT −</button>
-      <button type="button" class="md-btn md-btn--sm" data-md-action="oct-up">OCT +</button>
-      <div class="md-ctrl-group md-ctrl-group--right">
-        <span class="md-ctrl-label">PATCH</span>${presets}
-      </div>
+  const { PRESETS, COLORS } = DSP();
+  const b = (act, name, on) => `<button type="button" class="p-btn${on ? ' active' : ''}" data-md-action="${act}">${name}</button>`;
+  const presets = Object.values(PRESETS).map((p) =>
+    `<option value="${esc(p.id)}"${s.preset === p.id ? ' selected' : ''}>${esc(p.label)}</option>`).join('');
+  const inks = [['osc1', 'Osc 1'], ['osc2', 'Osc 2'], ['osc3', 'Osc 3'], ['ext', 'Overload'], ['filter', 'Ladder'], ['env', 'Envelopes'], ['mod', 'Mod']]
+    .map(([k, name]) => `<span class="paper-dot"><i style="background:${COLORS[k]}"></i>${name}</span>`).join('');
+  return `<div class="paper-bar">
+      ${b('power', s.power ? msg('instrument-power-on') : msg('instrument-power-off'), s.power)}
+      ${b('riff', s.riff ? msg('instrument-riff-on') : msg('instrument-riff'), s.riff)}
+      ${b('hold', 'Hold', s.hold)}${b('oct-down', 'Octave −')}${b('oct-up', 'Octave +')}
+      <select class="p-field" data-md-presets aria-label="Patch">${presets}</select>
+      ${b('edit-spl', 'Script')}
     </div>
-    <div class="md-ctrl-row md-ctrl-row--sub">
-      <div class="md-legend">
-        <span class="md-leg"><i style="background:${dsp.COLORS.osc1}"></i>OSC1</span>
-        <span class="md-leg"><i style="background:${dsp.COLORS.osc2}"></i>OSC2</span>
-        <span class="md-leg"><i style="background:${dsp.COLORS.osc3}"></i>OSC3</span>
-        <span class="md-leg"><i style="background:${dsp.COLORS.ext}"></i>OVERLOAD</span>
-        <span class="md-leg"><i style="background:${dsp.COLORS.filter}"></i>LADDER</span>
-        <span class="md-leg"><i style="background:${dsp.COLORS.env}"></i>ADS</span>
-        <span class="md-leg"><i style="background:${dsp.COLORS.mod}"></i>MOD</span>
-      </div>
-      <div class="md-ctrl-group">
-        <span class="md-ctrl-label" data-md-spl-badge>${esc(runtime.splLabel)}</span>
-        <button type="button" class="md-btn md-btn--sm" data-md-action="edit-spl">EDIT SPL</button>
-        <span class="md-status" data-md-status>${esc(runtime.statusMsg)}</span>
-      </div>
-    </div>
-  </div>`;
+    <p class="paper-say"><span data-md-status>${esc(runtime.statusMsg)}</span></p>
+    <div>${inks}</div>`;
 }
 
 function updateDomFromState() {
@@ -690,14 +668,13 @@ function updateControlButtons() {
   if (!runtime.box || !runtime.state) return;
   const s = runtime.state;
   const pwr = runtime.box.querySelector('[data-md-action="power"]');
-  if (pwr) { pwr.classList.toggle('is-active', s.power); pwr.textContent = s.power ? msg('instrument-power-on') : msg('instrument-power-off'); }
+  if (pwr) { pwr.classList.toggle('active', s.power); pwr.textContent = s.power ? msg('instrument-power-on') : msg('instrument-power-off'); }
   const riff = runtime.box.querySelector('[data-md-action="riff"]');
-  if (riff) { riff.classList.toggle('is-active', s.riff); riff.textContent = s.riff ? msg('instrument-riff-on') : msg('instrument-riff'); }
+  if (riff) { riff.classList.toggle('active', s.riff); riff.textContent = s.riff ? msg('instrument-riff-on') : msg('instrument-riff'); }
   const hold = runtime.box.querySelector('[data-md-action="hold"]');
-  if (hold) hold.classList.toggle('is-active', s.hold);
-  runtime.box.querySelectorAll('[data-md-preset]').forEach((b) => {
-    b.classList.toggle('is-active', b.dataset.mdPreset === s.preset);
-  });
+  if (hold) hold.classList.toggle('active', s.hold);
+  const patches = runtime.box.querySelector('[data-md-presets]');
+  if (patches) patches.value = s.preset;
 }
 
 function rerenderSvg() {
@@ -800,7 +777,7 @@ function bindSvgEvents(svg) {
       const midi = Number(el.dataset.midi);
       runtime.activePointerKey = midi;
       notePress(midi);
-      runtime.statusMsg = `Playing MIDI ${midi} — drag across keys or use A–K.`;
+      runtime.statusMsg = `Note ${midi}. Drag across the keys, or use A to K.`;
       const st = runtime.box && runtime.box.querySelector('[data-md-status]');
       if (st) st.textContent = runtime.statusMsg;
     });
@@ -834,7 +811,7 @@ function bindControlEvents(box) {
             if (!ok && runtime.audio) { runtime.audio.ensure(); runtime.audio.sync(runtime.state); }
           });
         } else {
-          runtime.statusMsg = 'Powered OFF.';
+          runtime.statusMsg = 'Off.';
           if (runtime.spl) runtime.spl.allOff();
           if (runtime.audio) runtime.audio.stop();
         }
@@ -844,10 +821,10 @@ function bindControlEvents(box) {
       } else if (id === 'riff') {
         runtime.state.riff = !runtime.state.riff;
         runtime.rt.riffTimer = 0;
-        runtime.statusMsg = runtime.state.riff ? 'Demo riff running.' : 'Demo riff stopped — play keys directly.';
+        runtime.statusMsg = runtime.state.riff ? 'The riff is playing.' : 'The riff has stopped. Play the keys.';
       } else if (id === 'hold') {
         runtime.state.hold = !runtime.state.hold;
-        runtime.statusMsg = runtime.state.hold ? 'HOLD engaged — gate latched.' : 'HOLD released.';
+        runtime.statusMsg = runtime.state.hold ? 'The note is held.' : 'The note is let go.';
         if (!runtime.state.hold && !runtime.rt.manualKeys.length && runtime.audio) {
           runtime.audio.noteOff(runtime.rt.activeMidi, runtime.state);
         }
@@ -860,12 +837,11 @@ function bindControlEvents(box) {
       }
       updateControlButtons();
       updateDomFromState();
-      return;
     }
-
-    const pre = e.target.closest('[data-md-preset]');
-    if (pre) {
-      const pid = pre.dataset.mdPreset;
+  });
+  container.addEventListener('change', (e) => {
+    if (e.target.matches('[data-md-presets]')) {
+      const pid = e.target.value;
       DSP().applyPreset(runtime.state, pid);
       runtime.rt.riffIdx = 0;
       runtime.rt.riffTimer = 0;
@@ -907,12 +883,11 @@ function mount(container, host) {
   runtime.rt = DSP().createRuntime();
   runtime.audio = DSP().createWebAudioEngine();
   runtime.splReady = false;
-  runtime.splLabel = 'SPL: model-d.spl';
   runtime.spl = SK() && SK().createSplHost
     ? SK().createSplHost({ rackPath: 'spl/racks/model-d.spl', track: 1, title: 'MODEL D', host: runtime.host })
     : null;
 
-  container.innerHTML = `<div class="md-root"><div class="md-sheet">${buildSchematicSvg(runtime.state)}</div>${renderControlsHtml(runtime.state)}</div>`;
+  container.innerHTML = `<div class="paper">${renderControlsHtml(runtime.state)}<div class="md-sheet">${buildSchematicSvg(runtime.state)}</div></div>`;
   runtime.dom = { svg: container.querySelector('.md-svg') };
   bindSvgEvents(runtime.dom.svg);
   bindControlEvents(container);
