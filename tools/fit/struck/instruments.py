@@ -100,7 +100,7 @@ INSTRUMENTS = dict(
     celesta=tube(bar('celesta', expect=[1, 2.75, 5.4, 8.9], only=True, near=.03, blows=[], levels='layer', seconds=6)),
     # (nor of a music box: the shipped sample's three zones)
     musicbox=plucked(bar('ui:MUSIC BOX', expect=[1, 6.27, 17.55], near=.04, only=True, unheard=-35, blows=[], levels='each', starts=[])),
-    pan=swells(bar('pan', blows=['1', '2', '3'], levels='each', expect=[1, 2.01, 3.01, 4.03, 5.03, 6.05, 8.05, 1.33, .752, 7.0], only=True, unheard=-60)),
+    pan=swells(bar('pan', blows=['1', '2', '3', '3a', '4'], levels='each', expect=[1, 2.01, 3.01, 4.03, 5.03, 6.05, 8.05, 1.33, .752, 7.0], only=True, unheard=-60)),
     kalimba=plucked(bar('kalimba', expect=[1, 6.1, 1.24, 1.97, 3.0, 4.8, 1.76, .81], near=.05, only=True, unheard=-60, blows=[], levels='each', starts=[])),
 )
 
