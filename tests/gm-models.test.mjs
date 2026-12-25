@@ -88,6 +88,11 @@ const call = (cmd, ...args) => {
   return JSON.parse(r);
 };
 const ev = (st, d1, d2) => m._s88_midi(0, st, d1, d2);
+// (the engine is silent when it refuses a description, and says nothing: so ask it)
+for (let p = 0; p < 128; p++) {
+  const c = call('builtCheck', JSON.stringify(GM.networkInst(p)));
+  assert.ok(c.ok, `the network's program ${p} can be built: ${c.error}`);
+}
 
 function render(blocks) {
   const M = new Float32Array(blocks * BLK);
