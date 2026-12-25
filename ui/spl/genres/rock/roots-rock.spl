@@ -1,11 +1,14 @@
 # ROOTS ROCK
 let genre = {
-  name: "ROOTS ROCK", from: "ROCK", place: "Berkeley", tempo: 128, key: "G", scale: "major",
-  tune_scale: "major",
+  name: "ROOTS ROCK", from: "ROCK", place: "Berkeley", tempo: [116, 138], key: "G",
+  tune_scale: "penta major",
   harmony: {
-    follow: "semitone", verse: [[1, 4, 1, 4, 1, 4, 5, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
+    follow: "semitone", verse: [[1, 1, 1, 1, 4, 4, 1, 1], [1, 1, 1, 1, 5, 4, 1, 1]],
     chorus: [[1, 4, 1, 4, 1, 4, 5, 1], [4, 1, 4, 1, 5, 5, 1, 1]],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    bridge: [6, 6, 4, 4, 1, 1, 5, 5],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "solo", bars: 8, name: "GUITAR SOLO"}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "outro", bars: 4}],
   },
   dials: {
     slides: 15, bends: none, strum: 25, chugs: 15, fills: 15, pocket: 56, contrast: none,
@@ -19,17 +22,54 @@ let genre = {
   },
   bass: {level: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Crunch guitar, sampled", amp: "crunch", level: 2, pan: -19, chorus: 15, reverb: 34,
-    effect: none, moves: none, grows: none,
+    sound: "Crunch guitar, sampled", amp: "crunch", level: 2, pan: -19, reverb: 14,
+    effect: none, moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 11, echo: 15, reverb: 39,
+    sings: "RASP", level: -3, pan: 11, echo: 25, reverb: 18,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "rock riff"},
+  comping: {style: "rock chords"},
   melody: {
-    offbeat: 24, rests: 36, range: [-3, 6], leaps: 20, figures: [[1, -1, -2], [-1, -1]],
+    style: "rock song", offbeat: 24, rests: 36, range: [-3, 6], leaps: 20,
+    figures: [[1, -1, -2], [-1, -1]],
+  },
+  rhythm: {
+    sound: "Steel guitar, model", plays: "strum", player: "ACOUSTIC", level: -20,
   },
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "A return to country, blues and early rock and roll after psychedelia",
+    "Short songs with nothing extra",
+    "A picked guitar figure on one chord",
+    "A rough voice",
+    "Acoustic and electric guitar together",
+  ],
+  tempo: [108, 144],
+  meter: ["4/4"],
+  scale: ["penta major", "major", "mixolydian"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "crunch guitar", "steel guitar", "picked bass", "snare"],
+  lacks: ["synth", "organ", "strings", "brass"],
+  rhythm: "A plain backbeat with a push from the bass drum.",
+  melody: "Five notes of the major, easy to sing with.",
+  harmony: "One held for a long time, then four and five.",
+  instruments: "Two guitars, bass, drums.",
+  form: "Verse, chorus, verse, chorus, a short solo, and out inside three minutes.",
+  production: "Dry, with the slow shake of an amplifier on the guitar.",
+  who: "Creedence Clearwater Revival, the Band, Bob Dylan, the Byrds; later the Blasters and Los Lobos",
+  where: "California and Woodstock",
+  when: "1968 to 1971, and again in the 1980s",
+  from: ["country music", "blues", "rock and roll", "folk rock"],
+  led_to: ["country rock", "swamp rock", "heartland rock", "southern rock", "Americana"],
+  hear: ["Proud Mary, Creedence Clearwater Revival, 1969", "The Weight, the Band, 1968"],
+  articles: ["Roots rock", "Creedence Clearwater Revival", "Swamp rock"],
+  sure: "well",
+  own: ["Tempo in numbers", "The amplifier tremolo"],
+  cannot: ["A voice as torn as John Fogerty in full cry"],
 }

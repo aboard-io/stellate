@@ -1,15 +1,18 @@
 # HEARTLAND
 let genre = {
-  name: "HEARTLAND", from: "ROCK", year: 1975, place: "Asbury Park", tempo: 120, key: "G",
-  tune_scale: "mixolydian",
+  name: "HEARTLAND", from: "ROCK", year: 1975, place: "Asbury Park", tempo: [112, 146],
+  key: "D", tune_scale: "mixolydian",
   harmony: {
     follow: "semitone", verse: [[1, 1, 1, 1, 4, 4, 7, 7], [1, 1, 7, 7, 1, 1, 4, 4]],
     chorus: [[1, 1, 1, 1, 4, 4, 7, 7], [1, 4, 1, 7, 1, 4, 1, 1]],
     bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
+  form: {
+    sections: [{role: "intro", bars: 4, with: ["drums", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "chords", "lead"]}, {role: "verse", bars: 8, with: ["drums", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "bridge", bars: 8, name: "SAX SOLO", with: ["drums", "bass", "chords", "rhythm", "texture", "counter"]}, {role: "break", bars: 4, name: "HUSH", with: ["chords", "lead", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, name: "LAST CHORUS", with: ["drums", "bass", "chords", "rhythm", "texture", "lead", "counter"]}, {role: "outro", bars: 4, with: ["drums", "bass", "chords", "rhythm", "texture", "lead"]}],
+  },
   dials: {
-    bends: none, stops: none, strum: 25, chugs: none, fills: 20, stomp: 15, swells: 15,
-    contrast: 25, dirt: 12,
+    bends: none, stops: none, strum: 20, chugs: none, fills: 20, stomp: 15, swells: 15,
+    dirt: 12,
   },
   drums: {
     kick: [0, 6, 8, 14],
@@ -21,17 +24,60 @@ let genre = {
   },
   bass: {level: 1, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Tenor sax, model", player: "TENOR SAX", amp: none, level: 0, pan: -1, chorus: 15,
-    reverb: 34, effect: none, moves: none,
+    sound: "Grand piano, model", player: "PIANO", amp: none, level: 0, pan: -1, reverb: 34,
+    effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "ARENA", level: -1, pan: -2, echo: 15,
-    reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
-    moves: {shape: "vibrato", depth: 2},
+    sings: "RASP", level: -4, pan: -2, echo: 15, reverb: 37,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
+  comping: {style: "eighth notes"},
   melody: {
-    style: "anthem", notes: [4, 7], offbeat: 28, shape: {level: 1, falls: 2, late: 1},
-    leaps: 22, repeats: 34,
+    style: "anthem", notes: [4, 7], offbeat: 28, range: [-3, 8],
+    shape: {level: 1, falls: 2, late: 1}, leaps: 22, repeats: 34, chorus: "higher",
+  },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "strum", player: "GUITAR", level: 2,
+  },
+  texture: {
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -16,
+  },
+  counter: {
+    sound: "Growl tenor sax, model", plays: "varied", player: "TENOR SAX", level: 4,
   },
   style: {glue: 4},
+  console: "Echo chamber",
+}
+
+let reading = {
+  defines: [
+    "Plain rock with songs about working people and small towns",
+    "A big chorus after a quiet verse",
+    "Piano, organ and tenor saxophone round the guitars",
+    "A rough voice",
+    "A straight, hard beat",
+  ],
+  tempo: [108, 150],
+  meter: ["4/4"],
+  scale: ["mixolydian", "major"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "piano", "sax", "organ", "electric guitar", "picked bass", "snare"],
+  lacks: ["synth", "fuzz"],
+  rhythm: "Straight eighths from the piano and bass over a plain backbeat.",
+  melody: "A line close to talk in the verse, long high notes in the chorus.",
+  harmony: "One, four, five and the flat seventh.",
+  instruments: "Electric and acoustic guitars, piano, organ, saxophone, bass, drums.",
+  form: "Two verses before the chorus, a saxophone solo, a hush, and the chorus twice.",
+  production: "Bruce Springsteen's third album aimed at Phil Spector's wall of sound: many instruments on one part.",
+  who: "Bruce Springsteen, Tom Petty, Bob Seger, John Mellencamp, Melissa Etheridge",
+  where: "The Midwest and New Jersey",
+  when: "The middle 1970s; most popular in the 1980s",
+  from: ["roots rock", "folk rock", "rhythm and blues", "country rock"],
+  led_to: ["alternative country", "the heartland revival of the 2000s"],
+  hear: ["Born to Run, Bruce Springsteen, 1975", "Night Moves, Bob Seger, 1976"],
+  articles: ["Heartland rock", "Born to Run", "Born to Run (Bruce Springsteen song)"],
+  sure: "well",
+  own: ["Tempo in numbers", "The hush before the last chorus"],
+  cannot: ["The words, which carry it"],
 }

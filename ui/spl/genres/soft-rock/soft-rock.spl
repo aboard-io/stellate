@@ -1,12 +1,13 @@
 # SOFT ROCK
 let genre = {
-  name: "SOFT ROCK", from: "ROCK", group: "SOFT ROCK", year: 1974, tempo: 116, scale: "major",
-  tune_scale: "major",
+  name: "SOFT ROCK", from: "ROCK", group: "SOFT ROCK", year: 1974, tempo: 116, key: "E",
+  scale: "major", tune_scale: "major",
   harmony: {
     verse: [[1, 5, 6, 4], [1, {chord: 4, as: "maj7"}, 1, {chord: 4, as: "maj7"}]],
     chorus: [[1, 5, 6, 4], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 6, as: "m7"}]],
-    lean: true, split: true,
+    bridge: [4, 4, 5, 5], lean: true, split: true,
   },
+  form: {sections: none},
   dials: {
     bends: none, thirds: 20, stops: none, broken: 25, strum: 30, chugs: none, rich: 20,
     pushes: 10, fills: none, swells: 20, contrast: none, dirt: none,
@@ -28,9 +29,10 @@ let genre = {
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "SOFT ROCK", level: -2, dark: 1,
-    pan: 3, chorus: 30, echo: 15, reverb: 39, effect: none,
+    sings: "SOFT ROCK", level: -2, dark: 1, pan: 3, chorus: 30, echo: 15, reverb: 39,
+    effect: none,
   },
+  comping: {style: "rock chords"},
   melody: {style: "ballad", notes: [4, 7], offbeat: 38, held: 84, leaps: 26},
   rhythm: {sound: "Steel guitar, model", plays: "strum", level: -10},
   counter: {sound: "String section, sampled", plays: "held", level: -2},

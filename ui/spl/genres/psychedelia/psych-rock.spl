@@ -7,26 +7,26 @@ let genre = {
     chorus: [[4, 5, 1, 6], [1, {chord: 3, as: "7"}, 4, {chord: 4, as: "minor"}]],
     bridge: [6, 4, 1, 5], lean: false, split: false,
   },
+  form: {sections: none},
   dials: {
     slides: 15, thirds: none, drone: 15, stops: none, walking: none, strum: none, fills: none,
     claps: none, contrast: 20, echo: 35, dirt: 20, wear: 15,
   },
   drums: {
-    kick: [0, 4, 8, 12],
     hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
-    open_hat: [],
     then: [{snare: [4, 12, 15]}],
     kit: "Power kit, sampled", reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, model", reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, model", player: "UPRIGHT", reverb: 0,
+    effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Driven guitar, sampled", amp: "drive", level: 2, dark: 0, pan: -5, chorus: 15,
-    echo: 0, effect: none, moves: none, grows: none,
+    sound: "Driven guitar, sampled", amp: "drive", level: 2, pan: -5, chorus: 15, echo: 0,
+    effect: none,
   },
   lead: {
-    level: -1, dark: 0, chorus: 0, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
+    level: -1, dark: 0, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "melodic pop"},

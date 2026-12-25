@@ -1,12 +1,15 @@
 # JAM BAND
 let genre = {
-  name: "JAM BAND", from: "ROCK", year: 1972, place: "San Francisco", tempo: 108,
+  name: "JAM BAND", from: "ROCK", year: 1972, place: "San Francisco", tempo: [96, 124],
   feel: {swing: 60, on: 8},
-  key: "G", scale: "minor", tune_scale: "minor",
+  key: "G", tune_scale: "mixolydian",
   harmony: {
     voicing: "dominant", follow: "semitone",
-    verse: [[1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], [1, 1, 4, 4, 7, 7, 4, 4]],
-    chorus: [[1, 7, 6, 5], [1, 4, 7, 4]], bridge: [6, 4, 3, 7],
+    verse: [[1, 1, 4, 4, 1, 1, 7, 4], [1, 7, 4, 1, 1, 7, 4, 4]],
+    chorus: [[4, 1, 4, 1, 7, 4, 1, 1], [1, 4, 7, 4]], bridge: [1, 1, 7, 7, 1, 1, 7, 7],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "solo", bars: 24, name: "GUITAR JAM", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "bridge", bars: 16, name: "ONE CHORD OPEN", with: ["drums", "percussion", "bass", "chords", "texture", "counter"]}, {role: "break", bars: 4, name: "DOWN LOW", with: ["bass", "percussion", "texture"]}, {role: "verse", bars: 8, name: "BACK TO VERSE", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "outro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}],
   },
   dials: {
     runs: 15, bends: 20, varies: 30, stops: none, fours: 0, chugs: none, rich: 20, ghosts: 25,
@@ -19,21 +22,75 @@ let genre = {
     with_bass: false, kit: "Acoustic kit, sampled", reverb: 22,
     effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {
-    player: "UPRIGHT", level: 2, reverb: 2, effect: {type: "warm", amount: 30, mix: 60},
-  },
+  bass: {level: 2, reverb: 2, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, pan: -6, chorus: 15,
-    reverb: 32, effect: none, moves: none,
+    sound: "Electric guitar, model", amp: "clean", level: 9, dark: 1, pan: -6, reverb: 32,
+    effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 23, echo: 15, reverb: 31,
-    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    sings: "FOLK", level: -1, echo: 15, reverb: 31, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "busy soul"},
   comping: {style: "strum"},
   melody: {
-    by: {song: 2, line: 2}, solo: "line", triplets: 10, rests: 24, leaps: 28,
+    style: "song", by: {song: 2, line: 2}, solo: "line", notes: [3, 6], triplets: 10, rests: 34,
+    leaps: 28,
+  },
+  percussion: {
+    sound: "Room kit, model", plays: "second drum", player: "SECOND DRUMS", level: -2,
+  },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "strum", player: "RHYTHM GTR", level: -8,
+  },
+  texture: {
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -14,
+  },
+  counter: {
+    sound: "Electric guitar, model", plays: "varied", player: "SECOND GTR", level: 6,
   },
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "Songs that open into long improvisation",
+    "A groove or one chord to improvise on, at length",
+    "A clean, singing lead guitar and a second guitar that never strums the same twice",
+    "Two drummers",
+    "No show like the last one",
+  ],
+  tempo: [88, 132],
+  meter: ["4/4", "7/8", "12/8"],
+  scale: ["mixolydian", "dorian", "major"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: [
+    "singer",
+    "electric guitar",
+    "organ",
+    "picked bass",
+    "side stick|room kick|jazz tom|floor tom",
+  ],
+  lacks: ["synth", "brass", "fuzz"],
+  rhythm: "A loose shuffle in sixteenths, shared by two kits.",
+  melody: "A plain tune for the verse, then running lines that grow out of it.",
+  harmony: "One and flat seven for the jam; the song has a few more.",
+  instruments: "Two electric guitars, organ, bass that plays its own melody, two drummers, voice.",
+  form: "The song, then a jam that climbs, sinks and finds its way back to the verse.",
+  production: "Concert tapes, traded by the audience.",
+  who: "The Grateful Dead, the Allman Brothers Band, Phish, Widespread Panic, Blues Traveler, the Dave Matthews Band",
+  where: "San Francisco; later Vermont and the American South",
+  when: "From the late 1960s; the name is from the 1990s",
+  from: ["psychedelic rock", "blues rock", "jazz", "country music"],
+  led_to: ["jamtronica", "jamgrass"],
+  hear: [
+    "Dark Star, the Grateful Dead, 1969",
+    "Mountain Jam, the Allman Brothers Band, 1972",
+    "You Enjoy Myself, Phish, 1988",
+  ],
+  articles: ["Jam band", "Grateful Dead", "Live/Dead", "Phish"],
+  sure: "well",
+  own: ["Tempo in numbers", "Mixolydian for the jam"],
+  cannot: ["A segue into another song", "Twenty minutes: ours is about five"],
 }

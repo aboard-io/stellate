@@ -1,32 +1,34 @@
 # POWER POP
 let genre = {
   name: "POWER POP", from: "BEAT GROUP", group: "ROCK", year: 1972, place: "Memphis",
-  tempo: 130, scale: "major", tune_scale: "major",
+  tempo: 130, key: "A", scale: "major", tune_scale: "major",
   harmony: {
     follow: "semitone", verse: [[1, 2, 4, 1], [1, 4, 6, 5]],
-    chorus: [[1, 2, 4, 1], [4, {chord: 4, as: "minor"}, 1, 1]], lean: false, split: false,
+    chorus: [[1, 2, 4, 1], [4, {chord: 4, as: "minor"}, 1, 1]], bridge: [6, 3, 4, 5],
+    lean: false, split: false,
   },
-  dials: {
-    thirds: 20, stops: 15, walking: none, fills: 25, claps: 15, contrast: 25,
+  form: {
+    sections: [{role: "intro", bars: 4}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "bridge", bars: 8}, {role: "solo", bars: 8, name: "GUITAR SOLO"}, {role: "chorus", bars: 8, name: "LAST CHORUS"}, {role: "tag", bars: 4}],
   },
+  dials: {walking: none, strum: 25, fills: 25, contrast: 25},
   drums: {
+    kick: [0, 6, 8],
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     open_hat: [2],
     with_bass: true, kit: "Power kit, sampled", reverb: 18,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
-    sound: "Picked bass, model", player: "BASS", level: 1, reverb: 1,
+    sound: "Picked bass, model", level: 1, reverb: 1,
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "Crunch guitar, sampled", amp: "crunch", level: 1, dark: 0, pan: -9, chorus: 40,
-    echo: 0, reverb: 27, effect: {type: "warm", amount: 75, mix: 100},
-    moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: none,
+    sound: "Crunch guitar, sampled", amp: "crunch", level: 1, pan: -9, echo: 0, reverb: 27,
+    effect: {type: "warm", amount: 75, mix: 100},
   },
   lead: {
-    level: -1, dark: 0, pan: 0, chorus: 0, echo: 35, reverb: 27,
-    effect: {type: "fuzz", amount: 80, mix: 100}, grows: {type: "HALL 16", low: 4, high: 12},
+    level: 0, dark: 0, pan: 0, reverb: 27, effect: {type: "warm", amount: 35, mix: 60},
+    grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "rock eighths"},
   comping: {style: "rock chords"},
@@ -34,5 +36,48 @@ let genre = {
     style: "pop hook", notes: [5, 8], offbeat: 20, held: 76, shape: {arch: 2, falls: 1},
     leaps: 34, chorus: "higher",
   },
+  rhythm: {
+    sound: "Twelve-string, model", plays: "jangle", player: "TWELVE", level: -5,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "HARMONY", level: -7,
+  },
   style: {glue: 6},
+}
+
+let reading = {
+  defines: [
+    "Strong tunes and stacked voices",
+    "Guitars that crunch and guitars that ring, together",
+    "Cheerful music with longing in the words",
+    "A tight, hard beat",
+    "Chords that step outside the key for a moment",
+  ],
+  tempo: [120, 152],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["singer", "crunch guitar", "twelve-string", "picked bass", "tenor duet", "power snare"],
+  lacks: ["synth", "organ", "brass"],
+  rhythm: "Straight eighths on bass and guitar with stops before the chorus.",
+  melody: "The chorus goes higher than the verse and stays in the ear.",
+  harmony: "Major chords, with a major two or a minor four as the surprise.",
+  instruments: "Two guitars, bass, drums, two or more singers.",
+  form: "Short songs: verse, chorus, a middle, a solo that plays the tune, the chorus.",
+  production: "Dry and near, like the mid 1960s records it loved but louder.",
+  who: "Big Star, Badfinger, the Raspberries, Cheap Trick, the Knack; the Who and the Beatles before them. Pete Townshend coined the name in 1967",
+  where: "Memphis, Cleveland, Swansea, Los Angeles",
+  when: "Early 1970s, and a peak from 1978 to 1980",
+  from: ["beat music", "the Who and the Beatles", "folk rock"],
+  led_to: ["new wave", "jangle pop", "pop-punk"],
+  hear: [
+    "September Gurls, Big Star, 1974",
+    "Go All the Way, the Raspberries, 1972",
+    "My Sharona, the Knack, 1979",
+  ],
+  articles: ["Power pop", "Big Star", "September Gurls"],
+  sure: "well",
+  own: ["Tempo in numbers", "Which chords surprise"],
+  cannot: ["An electric twelve-string"],
 }

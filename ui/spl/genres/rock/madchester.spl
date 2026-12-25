@@ -1,7 +1,7 @@
 # MADCHESTER
 let genre = {
   name: "MADCHESTER", from: "PSYCH ROCK", group: "MADCHESTER", year: 1990, place: "Manchester",
-  tempo: 122,
+  tempo: [108, 124],
   feel: {swing: 58, loose: false},
   key: "A", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
@@ -26,13 +26,13 @@ let genre = {
     effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
-    sound: "Electric guitar, model", player: "CLEAN GUITAR", amp: none, level: 0, pan: -12,
-    chorus: 20, echo: 8, reverb: 25, effect: {type: "phaser", amount: 50, mix: 80},
-    moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: {type: "BBD", low: 6, high: 20},
+    sound: "Combo organ, synth", player: "ORGAN", amp: none, level: 6, pan: -12, chorus: 0,
+    echo: 8, reverb: 25, effect: {type: "warm", amount: 35, mix: 60},
+    grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {
-    sings: "DIVA", level: 0, pan: 6, echo: 38, reverb: 31,
-    effect: {type: "chorus", amount: 60, mix: 100}, moves: none, grows: none,
+    sings: "DEADPAN", level: 3, pan: 0, echo: 25, reverb: 31,
+    effect: {type: "chorus", amount: 30, mix: 40}, moves: none, grows: none,
   },
   bassline: {style: "pop bass"},
   comping: {style: "house piano"},
@@ -40,7 +40,49 @@ let genre = {
     style: "pop hook", by: {song: 2, recite: 1}, rests: 30, range: [-4, 5],
     shape: {level: 3, falls: 1}, leaps: 14,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 5},
-  rhythm: {sound: "Wah guitar, sampled", plays: "strum", level: -1},
+  percussion: {sound: "Hand drum kit, model", plays: "shaker", level: 4},
+  rhythm: {
+    sound: "Wah guitar, sampled", plays: "funk", player: "WAH GTR", level: -2,
+  },
+  counter: {
+    sound: "Gliding lead guitar", plays: "answers", player: "LEAD GTR", level: 4,
+  },
   style: {sound: "house", mix: "ROCK", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "Guitar groups with the beats of acid house",
+    "A shuffling funk drum pattern",
+    "A 1960s electric organ",
+    "Wah-wah guitar",
+    "A flat, unhurried voice",
+  ],
+  tempo: [98, 126],
+  meter: ["4/4"],
+  scale: ["mixolydian", "dorian", "penta major"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "combo organ", "wah guitar", "finger bass", "room snare", "shaker"],
+  lacks: ["brass", "strings", "driven guitar"],
+  rhythm: "A swung sixteenth beat with ghost strokes, played by a drummer who has been to the club.",
+  melody: "Two or three notes on the beat; the tune is in the organ and the bass.",
+  harmony: "One, flat seven and four, two bars each.",
+  instruments: "Voice, organ, wah-wah guitar, lead guitar, bass, drums, shaker.",
+  form: "Long, built like a dance record: the beat first, then in and out of a refrain.",
+  production: "House producers mixed the groups: Paul Oakenfold with Happy Mondays.",
+  who: "Happy Mondays, the Stone Roses, Inspiral Carpets, the Charlatans, 808 State",
+  where: "Manchester, round the Hacienda club",
+  when: "1988 to 1991",
+  from: ["acid house", "indie rock", "psychedelic rock", "funk", "northern soul"],
+  led_to: ["Britpop", "big beat", "alternative dance"],
+  hear: [
+    "Step On, Happy Mondays, 1990",
+    "The Only One I Know, the Charlatans, 1990",
+    "This Is How It Feels, Inspiral Carpets, 1990",
+  ],
+  articles: ["Madchester", "Happy Mondays", "The Haçienda", "Inspiral Carpets"],
+  sure: "well",
+  own: ["Tempo in numbers"],
+  cannot: ["Words half made up on the spot"],
 }

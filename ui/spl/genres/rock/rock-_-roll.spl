@@ -1,13 +1,18 @@
 # ROCK & ROLL
 let genre = {
-  name: "ROCK & ROLL", group: "ROCK AND ROLL", year: 1955, place: "St. Louis", tempo: 150,
+  name: "ROCK & ROLL", group: "ROCK AND ROLL", year: 1955, place: "St. Louis",
+  tempo: [150, 176],
   feel: {swing: 60, loose: true},
   key: "G", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
     voicing: "dominant", follow: "semitone", verse: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
     chorus: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
-  dials: {graces: 20, bends: 15, stops: 25, walking: 15, fills: 20, claps: 15},
+  form: {
+    bars: 12,
+    sections: [{role: "intro", bars: 4, name: "GUITAR IN", with: ["drums", "bass", "chords", "rhythm", "lead"]}, {role: "verse", bars: 12, with: ["drums", "bass", "chords", "rhythm", "lead"]}, {role: "chorus", bars: 12, with: ["drums", "bass", "chords", "rhythm", "lead"]}, {role: "verse", bars: 12, with: ["drums", "bass", "chords", "rhythm", "lead"]}, {role: "bridge", bars: 12, name: "SAX SOLO", with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "solo", bars: 12, name: "PIANO SOLO", with: ["drums", "bass", "chords", "rhythm", "lead"]}, {role: "chorus", bars: 12, with: ["drums", "bass", "chords", "rhythm", "lead"]}, {role: "tag", bars: 4, with: ["drums", "bass", "chords", "rhythm", "lead", "counter"]}],
+  },
+  dials: {graces: 15, bends: 15, stops: 25, fills: 20, claps: 15},
   drums: {
     kick: [0, 8, 14],
     snare: [4, 12],
@@ -20,16 +25,57 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Upright piano, model", player: "UPRIGHT PIANO", level: -1, pan: -2, chorus: 15,
-    reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Upright piano, model", player: "PIANO", octave: 1, level: 8, pan: -2, reverb: 30,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "BLUES", level: -1, pan: 6, echo: 15,
-    reverb: 39, effect: {type: "warm", amount: 45, mix: 60},
+    sound: "Lead singer, sung", player: "SINGER", sings: "ROCK", level: -1, pan: 6, echo: 15,
+    reverb: 39, effect: {type: "warm", amount: 35, mix: 60},
     moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "rockabilly"},
-  comping: {style: "rock and roll guitar"},
-  melody: {style: "rock and roll"},
+  bassline: {style: "walk"},
+  comping: {style: "eighth notes"},
+  melody: {style: "rock and roll", notes: [4, 7], rests: 44},
+  rhythm: {
+    sound: "Electric guitar, model", plays: "rock and roll guitar", player: "GUITAR", level: -4,
+  },
+  counter: {
+    sound: "Growl tenor sax, model", plays: "varied", player: "TENOR SAX", level: 0,
+  },
   style: {sound: "rock", mix: "ROCKABILLY"},
+}
+
+let reading = {
+  defines: [
+    "A heavy backbeat, almost always on the snare",
+    "The twelve-bar blues on three chords",
+    "Boogie-woogie put on guitar, piano and bass",
+    "A lead singer who shouts as much as sings",
+    "Riffs and answers from a saxophone or a guitar",
+  ],
+  tempo: [140, 190],
+  meter: ["4/4"],
+  scale: ["mixolydian", "blues"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "upright bass", "piano", "guitar", "sax", "room kick", "room snare"],
+  lacks: ["synth", "pad"],
+  rhythm: "Boogie-woogie blues with the second and fourth beats struck hard. The bass walks and the eighths lean a little.",
+  melody: "Short, nearly spoken phrases, blue notes, a line that comes back as a hook.",
+  harmony: "One, four and five with flat sevenths, over twelve bars.",
+  instruments: "Piano or saxophone led in the first records; the electric guitar took their place from the middle and late 1950s. Double bass and drums beneath.",
+  form: "Twelve bars again and again: verses, a chorus on the same chords, a solo, a quick end.",
+  production: "A band in one room, close to live.",
+  who: "Chuck Berry, Little Richard, Fats Domino, Bo Diddley, Jerry Lee Lewis, Bill Haley, Elvis Presley; Sister Rosetta Tharpe before them",
+  where: "The United States: Memphis, New Orleans, St. Louis, Chicago",
+  when: "The late 1940s and early 1950s; by its name from 1954",
+  from: ["rhythm and blues", "jump blues", "boogie-woogie", "gospel", "country music"],
+  led_to: ["rockabilly", "beat music", "surf music", "rock music"],
+  hear: ["Johnny B. Goode, Chuck Berry, 1958", "Tutti Frutti, Little Richard, 1955"],
+  articles: ["Rock and roll", "Johnny B. Goode", "Chuck Berry"],
+  sure: "well",
+  own: ["Tempo in numbers", "The walking line for the bass"],
+  cannot: [
+    "The stop-time shout where a voice sings alone between single hits",
+    "The kit is a sampled one",
+  ],
 }

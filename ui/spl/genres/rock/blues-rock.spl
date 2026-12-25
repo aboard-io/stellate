@@ -1,14 +1,17 @@
 # BLUES ROCK
 let genre = {
-  name: "BLUES ROCK", group: "HARD-ROCK", year: 1966, place: "West Hampstead", tempo: 105,
+  name: "BLUES ROCK", group: "HARD-ROCK", year: 1966, place: "West Hampstead", tempo: [96, 126],
   feel: {swing: 64, on: 8, loose: true},
-  key: "G", scale: "mixolydian", tune_scale: "blues",
+  key: "G", scale: "mixolydian", tune_scale: "penta minor",
   harmony: {
     voicing: "dominant", follow: "semitone", verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
     chorus: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
     blues: true,
   },
-  form: {plan: "blues", bars: 12},
+  form: {
+    plan: "blues", bars: 12,
+    sections: [{role: "intro", bars: 4, name: "RIFF"}, {role: "verse", bars: 12}, {role: "verse", bars: 12}, {role: "solo", bars: 24, name: "GUITAR SOLO"}, {role: "verse", bars: 12}, {role: "tag", bars: 4}],
+  },
   dials: {trills: 5, bends: 35, answers: 15, stops: 20, fills: 25, dirt: 25},
   drums: {
     kick: [0, 6, 8],
@@ -21,16 +24,57 @@ let genre = {
     sound: "Picked bass, model", level: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Tonewheel organ, model", player: "ORGAN", level: -1, pan: -22, chorus: 15,
-    reverb: 26,
+    sound: "Driven guitar, sampled", player: "GUITAR", amp: "drive", level: 1, pan: -10,
+    reverb: 16,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "BLUES", level: -1, pan: 21, echo: 15,
     reverb: 34, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "blues shuffle"},
-  comping: {style: "rock and roll guitar"},
-  melody: {style: "blues", by: {riff: 3, song: 2}, triplets: 14, held: 68},
+  bassline: {style: "rock riff"},
+  comping: {style: "heavy riff"},
+  melody: {
+    style: "blues", by: {riff: 2, song: 2}, solo: "riff", triplets: 14, held: 68,
+  },
+  rhythm: {
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -14,
+  },
+  counter: {
+    sound: "Fuzz guitar, sampled", plays: "answers", player: "GUITAR FILLS", level: -2,
+  },
   style: {sound: "hard-rock", mix: "ROCK"},
+}
+
+let reading = {
+  defines: [
+    "Blues form played loud on an overdriven guitar",
+    "Long guitar solos",
+    "A riff that guitar and bass play together",
+    "One, four and five, in twelve bars or on one chord",
+    "Heavier and faster than the Chicago blues it copies",
+  ],
+  tempo: [84, 132],
+  meter: ["4/4", "12/8"],
+  scale: ["blues", "dorian", "mixolydian"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "driven guitar", "fuzz guitar", "organ", "picked bass", "power snare"],
+  lacks: ["synth", "brass", "strings"],
+  rhythm: "A shuffle or straight rock eighths; the drummer plays rock, not blues.",
+  melody: "Blue notes, a line and its answer from the guitar.",
+  harmony: "Dominant sevenths on one, four and five.",
+  instruments: "Electric guitar, bass and drums; sometimes an organ, sometimes a harmonica.",
+  form: "Riff, two verses, two solos or many more, a last verse.",
+  production: "Amplifiers turned up in the room.",
+  who: "John Mayall's Bluesbreakers with Eric Clapton, Cream, the Paul Butterfield Blues Band, Fleetwood Mac, Canned Heat, the Allman Brothers, Rory Gallagher",
+  where: "London and Chicago",
+  when: "The middle 1960s",
+  from: ["Chicago blues", "British blues", "rock music"],
+  led_to: ["hard rock", "heavy metal", "southern rock", "boogie rock"],
+  hear: ["Crossroads, Cream, 1968", "Hideaway, John Mayall's Bluesbreakers, 1966"],
+  articles: ["Blues rock", "Blues Breakers with Eric Clapton", "Cream (band)"],
+  sure: "well",
+  own: ["Tempo in numbers", "The pieces to hear"],
+  cannot: ["A solo that builds for ten minutes"],
 }
