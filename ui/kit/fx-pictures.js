@@ -47,7 +47,7 @@ function hire() {
   worker.onerror = e => { console.warn('pictures', e.message); worker = null; lost = true; if (busy) want.set(busy.key, busy.u); busy = null; next(); };
   return worker;
 }
-function keep(key, data) { kept.delete(key); kept.set(key, data); if (kept.size > 300) kept.delete(kept.keys().next().value); for (const v of views) if (v.key === key) v.show(true); }
+function keep(key, data) { kept.delete(key); kept.set(key, data); if (kept.size > 300) kept.delete(kept.keys().next().value); for (const v of views) if (v.key === key) v.show(true); else v.passed?.(key, data); }
 function next() {
   clearTimeout(idle); if (busy) return;
   for (const key of want.keys()) if (![...views].some(v => v.key === key)) want.delete(key); // (a place a drag has gone past is not measured)
@@ -234,6 +234,34 @@ function look() {
   if (!views.size) { next(); return; } const quick = root.S88Plain.dragging || beatNow() >= 0;
   looking = quick ? root.requestAnimationFrame(look) : root.setTimeout(look, 100);
 }
+/** @type {Map<string, {effect: string, data: any}>} the picture each place showed last */ const shown = new Map();
+/** A picture stays until the next is measured, though the page makes its card again, and a drag that is ahead of the
+ *  measuring sees the places it has just passed. Only another effect's picture is taken away at once. */
+function memory(id) {
+  const passing = new Set();
+  let effect = '';
+  const put = data => {
+    shown.delete(id);
+    shown.set(id, { effect, data });
+    if (shown.size > 100) shown.delete(shown.keys().next().value);
+  };
+  return {
+    /** what to draw: exact is what these settings measured, or null and it is on its way */
+    see(now, key, exact) {
+      if (now !== effect) { effect = now; passing.clear(); }
+      if (exact) { passing.clear(); put(exact); return exact; }
+      passing.add(key);
+      const had = shown.get(id);
+      return had && had.effect === effect ? had.data : null;
+    },
+    /** a place the drag went past has been measured: is it this one's */
+    passed(key, data) {
+      if (!passing.delete(key)) return false;
+      put(data);
+      return true;
+    },
+  };
+}
 function view(o) {
   const { h } = root.S88Plain, nice = o.nice || (s => s), art = h('div', { class: 'fxp-art', 'aria-hidden': 'true' }), out = h('output'), dot = h('u', { role: 'slider', tabindex: 0, 'data-k': 'pic.' + o.id }), el = h('div', { class: 'fxp', style: { '--c': o.color || '#4d5358' } }, art, dot, out);
   let w = 0, ht = 0, g = null, drawn = null, t = null, text = '', nowAt = null, held = null;
@@ -243,7 +271,9 @@ function view(o) {
     visible = entries[entries.length - 1].isIntersecting;
     if (visible) show(); else me.key = '';
   }, { rootMargin: '200px' }); // (drawn a little before it comes into view)
-  const me = { el, key: '', seen: false, show, end() { io?.disconnect(); ro.disconnect(); views.delete(me); } };
+  const lately = memory(o.id);
+  function passed(key, data) { if (lately.passed(key, data)) show(); }
+  const me = { el, key: '', seen: false, show, passed, end() { io?.disconnect(); ro.disconnect(); views.delete(me); } };
   io?.observe(el);
   const ro = new ResizeObserver(() => { const a = el.clientWidth, b = el.clientHeight; if (a !== w || b !== ht) { w = a; ht = b; drawn = null; show(); } });
   function place() {
@@ -255,7 +285,8 @@ function view(o) {
   function show() {
     if (!visible || doc.hidden) { me.key = ''; return; }
     const r = read(o); if (!r) { me.key = ''; return; } t = r; const key = keyOf(r.u); me.key = key; if (w < 20 || ht < 20) return;
-    const d = dataFor(r.u, key);
+    const effect = JSON.stringify([r.u.type, !!r.u.send, r.u.micro ? [r.u.micro.name, r.u.micro.spl] : 0]);
+    const d = lately.see(effect, key, dataFor(r.u, key));
     if (!d && g) { drawn = g = null; art.replaceChildren(); }
     if (d && d !== drawn) { drawn = d; g = draw(d, w, ht); art.innerHTML = `<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}"><g class="fx-art">${g.html}</g><g class="fx-now"></g></svg>`; nowAt = null; el.dataset.kind = d.kind; }
     el.toggleAttribute('data-wait', !g); el.toggleAttribute('data-old', !!g && d !== kept.get(key) && d !== known(r.u)); if (!g) return; place(); beat();
@@ -295,10 +326,18 @@ function view(o) {
 /** another's picture, drawn by them (ui/kit/fx-shapes.js): show() is called as often as these are. see(u) is what the
  *  test of a unit gave, or null and it is on its way. o: { el, show(), end() } */
 function track(o) {
-  const me = { el: o.el, key: '', seen: false, show: o.show, end() { views.delete(me); o.end(); } };
+  /** @type {any} */ const me = { el: o.el, key: '', seen: false, show: o.show, end() { views.delete(me); o.end(); } };
   views.add(me);
   if (!looking) looking = root.setTimeout(look, 0);
-  return { pause() { me.key = ''; }, see(u) { me.key = keyOf(u); const d = dataFor(u, me.key); return d && d.kind === u.view ? d : null; }, close: () => me.end() };
+  const lately = memory(o.id || 'face');
+  me.passed = (key, data) => { if (lately.passed(key, data)) o.show(); };
+  function see(u) {
+    me.key = keyOf(u);
+    const effect = JSON.stringify([u.type, u.view, u.micro ? [u.micro.name, u.micro.spl] : 0]);
+    const d = lately.see(effect, me.key, dataFor(u, me.key));
+    return d && d.kind === u.view ? d : null;
+  }
+  return { pause() { me.key = ''; }, see, close: () => me.end() };
 }
 
 root.S88FxPictures = { track, view, draw, ready, kindOf, snapped };

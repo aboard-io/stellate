@@ -37,7 +37,9 @@
 .rk-body { position: absolute; inset: 37px 0 7px; }
 .rk-cell, .rk-table { position: absolute; }
 .rk-cell .rk-jack { position: absolute; inset: 0; width: 100%; }
-.rk-table { top: 0; height: 100%; }
+/* (printed on the panel over its controls: only what can be turned in it takes a hand) */
+.rk-table { top: 0; height: 100%; pointer-events: none; }
+.rk-table :is(button, .hw-ctl, .pt-sw, .rk-sw, [data-rk-jack], [data-rk-stage]) { pointer-events: auto; }
 .rk-row { position: absolute; left: 0; width: 100%; }
 .rk-row > span { position: absolute; top: 0; height: 100%; }
 
