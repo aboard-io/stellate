@@ -162,15 +162,15 @@ interface S88SettingsApi {
 declare var S88Settings: S88SettingsApi;
 /** one thing to turn, choose, switch or press, as it stands (S88Menu.controls) */
 interface MenuControl {
-  path: string; name: string; short: string; about?: string; control: 'turned' | 'chosen' | 'switched' | 'typed' | 'pressed' | 'played' | 'steps' | 'pad' | 'drawn';
-  value?: any; text: string; min?: number; max?: number; step?: number; def?: any; unit?: string; curve?: 'cube'; mid?: boolean; choices?: string[]; values?: any[]; count?: number;
+  path: string; name: string; /** its name in the language of the page */ label: string; short: string; about?: string; control: 'turned' | 'chosen' | 'switched' | 'typed' | 'pressed' | 'played' | 'steps' | 'pad' | 'drawn';
+  value?: any; text: string; min?: number; max?: number; step?: number; def?: any; unit?: string; curve?: 'cube' | 'log' | 'time' | 'lin'; mid?: boolean; choices?: string[]; values?: any[]; count?: number;
   /** its place in the song, when it is a setting */ song?: (string | number)[]; songY?: (string | number)[]; x?: { min: number; max: number }; y?: { min: number; max: number };
   command?: string; args?: CommandArgs; /** what must be in front for it */ front?: any; /** the argument its value goes in */ sets?: string | string[]; /** what it must still be told */ wants?: string[]; enabled: boolean; why?: string;
 }
-interface MenuRow { path: string; name: string; short: string; kind: string; list?: string; command?: string }
+interface MenuRow { path: string; name: string; label: string; short: string; kind: string; list?: string; /** of a list: the name of each there is now */ items?: string[]; command?: string; /** a command that must be told more than its place */ needs?: boolean }
 interface S88MenuApi {
   /** what is on the knobs and pads at a place: a page of it */
-  controls(path: string, o?: { knobs?: number; pads?: number; page?: number; at?: Record<string, number> }): { path: string; name: string; at: Record<string, number>; page: number; pages: number; knobs: MenuControl[]; pads: MenuControl[]; rest: string[]; menu: string[] } | null;
+  controls(path: string, o?: { knobs?: number; pads?: number; page?: number; /** pads for what is pressed, and nothing else */ press?: boolean; at?: Record<string, number> }): { path: string; name: string; label: string; at: Record<string, number>; page: number; pages: number; knobs: MenuControl[]; pads: MenuControl[]; rest: string[]; menu: string[] } | null;
   /** what is at a place, as rows: the places under it, then its own */
   list(path?: string, at?: Record<string, number>): MenuRow[] | null;
   /** one control by its path */
@@ -182,6 +182,9 @@ interface S88MenuApi {
   /** where a setting is */ ofSetting(path: (string | number)[]): string | undefined;
   /** a package's own families: { lab: 'Labs' } */ home(table: Record<string, string>): void;
   brief(s: string, n?: number): string;
+  /** a name of the tree in the language of the page */ say(name: string): string;
+  /** the message a name has (ui/locales/en/tree.ftl) */ slug(name: string): string;
+  /** has the track an instrument with knobs of its own: a rack, a studio, a drum machine */ instrument(at?: Record<string, number>): boolean;
   whole(): { places: { path: string; name: string; short: string; kids: string[]; list?: string; leaves: any[] }[]; left: string[]; reasons: Record<string, string> };
 }
 declare var S88Menu: S88MenuApi;

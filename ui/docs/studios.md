@@ -42,6 +42,7 @@ To open a studio:
    The groups appear.
 3. Click a group, for example **Beats and lines**.
 4. Click Acid Line.
+5. Click **Open**.
    The studio fills the window, with its first step.
 
 To leave, click **Close** in the bar, or press Escape. Your own song has not changed.
@@ -108,10 +109,11 @@ To do a lesson on bass:
 1. Open the finder, and click **Learn**.
 2. Click **Lessons**.
 3. Click **Bass**.
+4. Click **Start**.
    The first lesson appears, with what to write at the left.
-4. Click **Hear the example**.
-5. Click in the grid to write a note in each bar.
-6. Click **Hear mine** to listen to it.
+5. Click **Hear the example**.
+6. Click in the grid to write a note in each bar.
+7. Click **Hear mine** to listen to it.
    The lesson says what is right and what is missing.
 
 ## Drone Lab
@@ -482,6 +484,23 @@ A blue note changed in pitch, time, length or loudness. A dotted outline marks a
 Choose **As a round** to hear the players overlap. Each plays twice. They start a bar apart, or half a pattern apart for a short tune.
 
 They stay in the scale and the meter of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
+
+## Controls
+
+[Controls](#lab:controls) is a panel of knobs, pads and steps for the track that you choose. It is how STELLATE 88 works on a small box with a few knobs, and you can try it here first.
+
+To turn a sound with eight knobs:
+
+1. Open **Controls** and choose a track under **Track**.
+   The knobs show the settings of the sound that matter most.
+2. Turn a knob.
+   The screen shows its name and its value. One turn is one step of undo.
+3. Press the arrow beside **Page** for the next eight.
+4. Press **Menu** to go further in, and **Back** to come out.
+
+The button beside **Menu** says the track, the place and the page. The steps add or remove notes of the pattern. The pads play notes, or do things such as **Add track**.
+
+Choose **4 knobs** or **1 knob** to see the same places on a smaller box. A script uses [the lab commands](ref/cmd-labs.md).
 
 ## Stellate 85
 

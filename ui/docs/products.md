@@ -112,6 +112,7 @@ To open the Rack:
    The racks appear in groups.
 3. Click a group, such as **Cabinets**.
 4. Click a rack, for example Cabinet 55.
+5. Click **Open**.
    The rack opens with its modules and its cables, and the song has a new track that plays it.
 
 It gives the others a sound, on a track that the Studio mixes. The [Eurorack](#sys:eurorack/in) is a case that you fill yourself, and it plays from a track too. In a script, [`op.modular`](ref/cmd-op.md#op-modular) puts a rack on a track, and the [`racks`](ref/lib-racks.md) library builds a new one.
@@ -168,6 +169,7 @@ To open an instrument from Play:
    The groups appear, from **Things to play with** to **Mixing and parts**.
 3. Click a group.
 4. Click Stellate 85, Drone Lab or another one.
+5. Click **Open**.
    The instrument fills the window.
 
 It gives the others tracks or a song. In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **OPEN AS A NEW SONG**. Drone Lab has **KEEP IN SONG** too. In a studio such as Acid Line, **Keep as my song** replaces the open song with the one that you made there.

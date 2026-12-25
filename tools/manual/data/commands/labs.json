@@ -1472,6 +1472,179 @@
    "see": [
     "mishear.keep"
    ]
+  },
+  "controls.use": {
+   "about": "Chooses how many knobs, pads and steps the panel Controls has. The places are cut into pages to fit.",
+   "args": {
+    "knobs": "How many knobs.",
+    "pads": "How many pads.",
+    "steps": "How many steps in a row."
+   },
+   "example": "controls.use knobs=4 pads=0 steps=0",
+   "see": [
+    "controls.page"
+   ]
+  },
+  "controls.track": {
+   "about": "Puts a track in front. The knobs, the steps and the pads are then of that track.",
+   "args": {
+    "t": "The track, counted from 0."
+   },
+   "example": "controls.track t=2",
+   "see": [
+    "controls.open"
+   ]
+  },
+  "controls.open": {
+   "about": "Goes to a place in the tree by its name.",
+   "args": {
+    "path": "The place, with `>` between its parts."
+   },
+   "example": "controls.open path=\"Track > Sound\"",
+   "see": [
+    "controls.back",
+    "controls.enter"
+   ]
+  },
+  "controls.back": {
+   "about": "Goes up one place in the tree.",
+   "example": "controls.open path=\"Track > Sound\"\ncontrols.back",
+   "see": [
+    "controls.open"
+   ]
+  },
+  "controls.menu": {
+   "about": "Shows the places that can be entered from here, or the knobs again.",
+   "example": "controls.menu",
+   "see": [
+    "controls.move",
+    "controls.enter"
+   ]
+  },
+  "controls.move": {
+   "about": "Goes down or up a row of the menu.",
+   "args": {
+    "by": "How many rows. Less than 0 is up."
+   },
+   "example": "controls.menu\ncontrols.move by=1",
+   "see": [
+    "controls.enter"
+   ]
+  },
+  "controls.enter": {
+   "about": "Goes into the place in a row of the menu, or does what the row says.",
+   "args": {
+    "row": "The row, counted from 0. Without it, the row that is chosen."
+   },
+   "example": "controls.menu\ncontrols.enter row=0",
+   "see": [
+    "controls.back"
+   ]
+  },
+  "controls.page": {
+   "about": "Shows the next page of knobs, or the one before.",
+   "args": {
+    "by": "How many pages. Less than 0 is back."
+   },
+   "example": "controls.page by=1",
+   "see": [
+    "controls.turn"
+   ]
+  },
+  "controls.touch": {
+   "about": "Touches a knob, or lets go of it. All the turns between the two are one step of undo.",
+   "args": {
+    "k": "The knob, counted from 0.",
+    "on": "`true` touches the knob. `false` lets go of it."
+   },
+   "example": "controls.touch k=0 on=true\ncontrols.turn k=0 by=5\ncontrols.touch k=0 on=false",
+   "see": [
+    "controls.turn"
+   ]
+  },
+  "controls.turn": {
+   "about": "Turns a knob by clicks. The whole way is 100 clicks.",
+   "args": {
+    "k": "The knob, counted from 0.",
+    "by": "How many clicks. Less than 0 is down."
+   },
+   "example": "controls.turn k=0 by=-10",
+   "see": [
+    "controls.set",
+    "controls.touch"
+   ]
+  },
+  "controls.set": {
+   "about": "Puts a knob at a place in its reach.",
+   "args": {
+    "k": "The knob, counted from 0.",
+    "to": "The place, where 0 is one end and 1 is the other."
+   },
+   "example": "controls.set k=0 to=0.5",
+   "see": [
+    "controls.turn"
+   ]
+  },
+  "controls.pads": {
+   "about": "Chooses what the pads do.",
+   "args": {
+    "mode": "`play` plays notes and drums. `actions` does the things of the place in front."
+   },
+   "example": "controls.pads mode=\"play\"",
+   "see": [
+    "controls.pad"
+   ]
+  },
+  "controls.pad": {
+   "about": "Presses a pad, or lets go of it. It plays its note or drum, or does what it says.",
+   "args": {
+    "k": "The pad, counted from 0 at the bottom left.",
+    "on": "`false` lets go of the pad.",
+    "tap": "`true` lets the pad go at once.",
+    "vel": "How hard the pad is hit, 1 to 127."
+   },
+   "example": "controls.pad k=0 tap=true",
+   "see": [
+    "controls.pads",
+    "controls.octave"
+   ]
+  },
+  "controls.octave": {
+   "about": "Moves the notes of the pads by octaves.",
+   "args": {
+    "by": "How many octaves. Less than 0 is down."
+   },
+   "example": "controls.octave by=1",
+   "see": [
+    "controls.pad"
+   ]
+  },
+  "controls.step": {
+   "about": "Adds the hit or the note at a step of the pattern, or removes it.",
+   "args": {
+    "s": "The step, counted from 0."
+   },
+   "example": "controls.track t=0\ncontrols.step s=2",
+   "see": [
+    "controls.bar"
+   ]
+  },
+  "controls.bar": {
+   "about": "Shows the next bar of steps, or the one before.",
+   "args": {
+    "by": "How many bars. Less than 0 is back."
+   },
+   "example": "controls.bar by=1",
+   "see": [
+    "controls.step"
+   ]
+  },
+  "controls.where": {
+   "about": "Says the track, the pattern, the place and the page.",
+   "example": "controls.where",
+   "see": [
+    "controls.open"
+   ]
   }
  }
 }

@@ -2,8 +2,8 @@
 
 STELLATE's **Map** view uses the zooming map module in `ui/lib/atlas` (`ui/surface-atlas.js`, `ui/library-source.js`,
 `ui/lib/atlas/source-song.js`), replacing the older `surface-folders.js` map. The module gives headings that stay, previews by
-kind, columns, search, a file strip, addresses, and a view for low vision. The Map view itself is built; the library beside
-the song (`ui/finder.js`) still uses its own list and has yet to move onto the module's columns.
+kind, columns, search, a file strip, addresses, and a view for low vision. The Map view itself is built; and so is the
+library beside the song (`ui/finder.js`), which has the module's columns with a preview under them.
 
 ## What becomes what
 
@@ -11,7 +11,7 @@ the song (`ui/finder.js`) still uses its own list and has yet to move onto the m
 | --- | --- | --- |
 | Map: the library's folders (`surface-folders.js`, removed) | A space, `ui/library-source.js`, shown by `ui/surface-atlas.js` | Done |
 | Map: the manual under the library | The same space: each document read by the module's own reader | Done |
-| The library beside the song (`ui/finder.js`): lists and a search box | The module's columns with a preview under them, from the same space | Next |
+| The library beside the song (`ui/finder.js`): lists and a search box | The module's columns with a preview under them, from the same space | Done |
 | Map: the song | `ui/lib/atlas/source-song.js`, at the top of the space | Done |
 | An editor that snaps to the window | Stays the page's own. The module says that a thing was opened, and the page opens it | Done |
 
@@ -53,8 +53,8 @@ The module reports; the page acts, always by a command of the graph, so that a s
 
 1. **Done:** `ui/library-source.js` and its node tests: every sound, song, genre, effect and document is in it once, and the order is the library's.
 2. **Done:** The Map view (`ui/surface-atlas.js`), with the song at the top; the old `surface-folders.js` map is gone.
-3. **Next:** The columns in the library beside the song (replacing `ui/finder.js`), with the preview and **Use**.
-4. **Next:** Phone, keyboard, screen reader and the budget for the first picture of the side library: no slower than the finder it replaces.
+3. **Done:** The columns in the library beside the song (`ui/finder.js`), with the preview and **Use**. The preview is `ui/library-view.js`, the same one as on the Map.
+4. **Done:** The library beside the song on a phone, by the keyboard alone and at twice the type size (`tests/browser/side-library.mjs`). Its first list is drawn from `ui/browse.js` before the module's files are loaded, so it is there as soon as the list it replaced: 15 to 20 ms after the press, on a desk. It has not been tried with people who use a screen reader.
 
 Not done here: the song's own page stays as it is. It is where music is made, and it is not a map.
 

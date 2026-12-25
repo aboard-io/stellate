@@ -408,7 +408,7 @@ See also: [`drum.hit`](cmd-drum.md#drum-hit), [`pattern.len`](cmd-pattern.md#pat
 ## drum.pad
 
 ```text
-drum.pad pad=WHOLE tap=TRUE
+drum.pad pad=WHOLE tap=TRUE [vel=WHOLE]
 ```
 
 Selects a pad and plays it.
@@ -419,6 +419,7 @@ Table: Arguments of drum.pad
 | --- | --- | --- | --- | --- | --- |
 | `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
 | `tap` | true or false | Yes |  |  | `true` lets the pad go at once. `false` leaves it held, as a finger on the pad does. |
+| `vel` | whole number | No |  |  | How hard the pad is hit, 1 to 127. Without it, a firm hit. |
 
 Needs: a selected track in DRUMS.
 

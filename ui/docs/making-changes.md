@@ -76,7 +76,7 @@ Table: What can be chosen
 | Track | Click its head. | Change its sound, notes and effects in the drawer. |
 | Part | Click its name over the tracks. | See its notes and chords. Click it again for its menu. |
 | Notes | Drag a box round them with the pointer tool. | Move, copy and remove them. |
-| A thing in the finder | Click it. | Hear it or use it: its buttons are at the foot of the window. |
+| A thing in the finder | Click it. | Hear it or use it: its buttons are beside its name, under the list. |
 
 > **Note:** Delete and Backspace remove the selected notes in the **Notes** tab. They do not remove a part or a track.
 

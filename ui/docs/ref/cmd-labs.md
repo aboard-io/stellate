@@ -36,6 +36,23 @@ Table: Commands on this page
 | [`chordHarp.put`](#chordharp-put) | Sets everything about the Chord Harp at once. |
 | [`chordHarp.strum`](#chordharp-strum) | Plays the chord. |
 | [`chordHarp.sweep`](#chordharp-sweep) | Plucks each string from one to another, in order. |
+| [`controls.back`](#controls-back) | Goes up one place in the tree. |
+| [`controls.bar`](#controls-bar) | Shows the next bar of steps, or the one before. |
+| [`controls.enter`](#controls-enter) | Goes into the place in a row of the menu, or does what the row says. |
+| [`controls.menu`](#controls-menu) | Shows the places that can be entered from here, or the knobs again. |
+| [`controls.move`](#controls-move) | Goes down or up a row of the menu. |
+| [`controls.octave`](#controls-octave) | Moves the notes of the pads by octaves. |
+| [`controls.open`](#controls-open) | Goes to a place in the tree by its name. |
+| [`controls.pad`](#controls-pad) | Presses a pad, or lets go of it. |
+| [`controls.pads`](#controls-pads) | Chooses what the pads do. |
+| [`controls.page`](#controls-page) | Shows the next page of knobs, or the one before. |
+| [`controls.set`](#controls-set) | Puts a knob at a place in its reach. |
+| [`controls.step`](#controls-step) | Adds the hit or the note at a step of the pattern, or removes it. |
+| [`controls.touch`](#controls-touch) | Touches a knob, or lets go of it. |
+| [`controls.track`](#controls-track) | Puts a track in front. |
+| [`controls.turn`](#controls-turn) | Turns a knob by clicks. |
+| [`controls.use`](#controls-use) | Chooses how many knobs, pads and steps the panel Controls has. |
+| [`controls.where`](#controls-where) | Says the track, the pattern, the place and the page. |
 | [`drone.back`](#drone-back) | Goes back to where the move began. |
 | [`drone.carry`](#drone-carry) | Moves an effect to another voice, or to those for all. |
 | [`drone.choose`](#drone-choose) | Gives one control of the drone one of its kinds. |
@@ -408,6 +425,382 @@ song.labs: added a map
 ```
 
 See also: [`chordHarp.pluck`](cmd-labs.md#chordharp-pluck), [`chordHarp.keep`](cmd-labs.md#chordharp-keep).
+
+## controls.back
+
+```text
+controls.back
+```
+
+Goes up one place in the tree.
+
+```spl alone
+controls.open path="Track > Sound"
+controls.back
+```
+
+The song does not change.
+
+See also: [`controls.open`](cmd-labs.md#controls-open).
+
+## controls.bar
+
+```text
+controls.bar by=WHOLE
+```
+
+Shows the next bar of steps, or the one before.
+
+Table: Arguments of controls.bar
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | How many bars. Less than 0 is back. |
+
+```spl alone
+controls.bar by=1
+```
+
+The song does not change.
+
+See also: [`controls.step`](cmd-labs.md#controls-step).
+
+## controls.enter
+
+```text
+controls.enter [row=WHOLE]
+```
+
+Goes into the place in a row of the menu, or does what the row says.
+
+Table: Arguments of controls.enter
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `row` | whole number | No |  |  | The row, counted from 0. Without it, the row that is chosen. |
+
+```spl alone
+controls.menu
+controls.enter row=0
+```
+
+The song does not change.
+
+See also: [`controls.back`](cmd-labs.md#controls-back).
+
+## controls.menu
+
+```text
+controls.menu
+```
+
+Shows the places that can be entered from here, or the knobs again.
+
+```spl alone
+controls.menu
+```
+
+The song does not change.
+
+See also: [`controls.move`](cmd-labs.md#controls-move), [`controls.enter`](cmd-labs.md#controls-enter).
+
+## controls.move
+
+```text
+controls.move by=WHOLE
+```
+
+Goes down or up a row of the menu.
+
+Table: Arguments of controls.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | How many rows. Less than 0 is up. |
+
+```spl alone
+controls.menu
+controls.move by=1
+```
+
+The song does not change.
+
+See also: [`controls.enter`](cmd-labs.md#controls-enter).
+
+## controls.octave
+
+```text
+controls.octave by=WHOLE
+```
+
+Moves the notes of the pads by octaves.
+
+Table: Arguments of controls.octave
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | How many octaves. Less than 0 is down. |
+
+```spl alone
+controls.octave by=1
+```
+
+The song does not change.
+
+See also: [`controls.pad`](cmd-labs.md#controls-pad).
+
+## controls.open
+
+```text
+controls.open path=TEXT
+```
+
+Goes to a place in the tree by its name.
+
+Table: Arguments of controls.open
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `path` | string | Yes |  |  | The place, with `>` between its parts. |
+
+```spl alone
+controls.open path="Track > Sound"
+```
+
+The song does not change.
+
+See also: [`controls.back`](cmd-labs.md#controls-back), [`controls.enter`](cmd-labs.md#controls-enter).
+
+## controls.pad
+
+```text
+controls.pad k=WHOLE [on=TRUE] [tap=TRUE] [vel=WHOLE]
+```
+
+Presses a pad, or lets go of it. It plays its note or drum, or does what it says.
+
+Table: Arguments of controls.pad
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The pad, counted from 0 at the bottom left. |
+| `on` | true or false | No |  |  | `false` lets go of the pad. |
+| `tap` | true or false | No |  |  | `true` lets the pad go at once. |
+| `vel` | whole number | No |  |  | How hard the pad is hit, 1 to 127. |
+
+```spl alone
+controls.pad k=0 tap=true
+```
+
+The song does not change.
+
+See also: [`controls.pads`](cmd-labs.md#controls-pads), [`controls.octave`](cmd-labs.md#controls-octave).
+
+## controls.pads
+
+```text
+controls.pads mode=TEXT
+```
+
+Chooses what the pads do.
+
+Table: Arguments of controls.pads
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mode` | string | Yes |  |  | `play` plays notes and drums. `actions` does the things of the place in front. |
+
+```spl alone
+controls.pads mode="play"
+```
+
+The song does not change.
+
+See also: [`controls.pad`](cmd-labs.md#controls-pad).
+
+## controls.page
+
+```text
+controls.page by=WHOLE
+```
+
+Shows the next page of knobs, or the one before.
+
+Table: Arguments of controls.page
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | whole number | Yes |  |  | How many pages. Less than 0 is back. |
+
+```spl alone
+controls.page by=1
+```
+
+The song does not change.
+
+See also: [`controls.turn`](cmd-labs.md#controls-turn).
+
+## controls.set
+
+```text
+controls.set k=WHOLE to=NUMBER
+```
+
+Puts a knob at a place in its reach.
+
+Table: Arguments of controls.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `to` | number | Yes |  |  | The place, where 0 is one end and 1 is the other. |
+
+```spl alone
+controls.set k=0 to=0.5
+```
+
+```result
+song.tracks[0].kit[0].cut: was 110, now 64
+```
+
+See also: [`controls.turn`](cmd-labs.md#controls-turn).
+
+## controls.step
+
+```text
+controls.step s=WHOLE
+```
+
+Adds the hit or the note at a step of the pattern, or removes it.
+
+Table: Arguments of controls.step
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `s` | whole number | Yes |  |  | The step, counted from 0. |
+
+```spl alone
+controls.track t=0
+controls.step s=2
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 0, now 1
+```
+
+See also: [`controls.bar`](cmd-labs.md#controls-bar).
+
+## controls.touch
+
+```text
+controls.touch k=WHOLE on=TRUE
+```
+
+Touches a knob, or lets go of it. All the turns between the two are one step of undo.
+
+Table: Arguments of controls.touch
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `on` | true or false | Yes |  |  | `true` touches the knob. `false` lets go of it. |
+
+```spl alone
+controls.touch k=0 on=true
+controls.turn k=0 by=5
+controls.touch k=0 on=false
+```
+
+The song does not change.
+
+See also: [`controls.turn`](cmd-labs.md#controls-turn).
+
+## controls.track
+
+```text
+controls.track t=WHOLE
+```
+
+Puts a track in front. The knobs, the steps and the pads are then of that track.
+
+Table: Arguments of controls.track
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+
+```spl alone
+controls.track t=2
+```
+
+The song does not change.
+
+See also: [`controls.open`](cmd-labs.md#controls-open).
+
+## controls.turn
+
+```text
+controls.turn k=WHOLE by=NUMBER
+```
+
+Turns a knob by clicks. The whole way is 100 clicks.
+
+Table: Arguments of controls.turn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `by` | number | Yes |  |  | How many clicks. Less than 0 is down. |
+
+```spl alone
+controls.turn k=0 by=-10
+```
+
+```result
+song.tracks[0].kit[0].cut: was 110, now 97
+```
+
+See also: [`controls.set`](cmd-labs.md#controls-set), [`controls.touch`](cmd-labs.md#controls-touch).
+
+## controls.use
+
+```text
+controls.use knobs=WHOLE [pads=WHOLE] [steps=WHOLE]
+```
+
+Chooses how many knobs, pads and steps the panel Controls has. The places are cut into pages to fit.
+
+Table: Arguments of controls.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `knobs` | whole number | Yes |  |  | How many knobs. |
+| `pads` | whole number | No |  |  | How many pads. |
+| `steps` | whole number | No |  |  | How many steps in a row. |
+
+```spl alone
+controls.use knobs=4 pads=0 steps=0
+```
+
+The song does not change.
+
+See also: [`controls.page`](cmd-labs.md#controls-page).
+
+## controls.where
+
+```text
+controls.where
+```
+
+Says the track, the pattern, the place and the page.
+
+```spl alone
+controls.where
+```
+
+The song does not change.
+
+See also: [`controls.open`](cmd-labs.md#controls-open).
 
 ## drone.back
 

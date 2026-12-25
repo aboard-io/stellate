@@ -58,15 +58,22 @@ opens a chapter. An address can include the position and zoom within a place.
 
 ## The library beside the song
 
-On the song's own page, **Library** or `/` opens the finder: the shelves as a list, and a search over all of it. A sound or an
-effect plays on an engine of its own (`ui/audition.js`), so the song is not touched, and **Use on Pad** puts it on the chosen
-sound. A click on a genre or a song makes it the song; on a studio, a rack or a lesson, walks into it, and Escape comes out. The
-arrows only move and play. A chapter of the manual opens as a room, with its headings at the left. The search looks inside
-every chapter (`ui/chapter.js`), and so does **Find** on the map.
+On the song's own page, **Library** or `/` opens the finder: the shelves as a list, and a search over all of it. It shows the
+space that the Map shows (`ui/library-source.js`), as the columns of `ui/lib/atlas`, with the chosen thing under them. A panel
+beside the song has one column. Dragged wider than about 480 px it has two, and it keeps its width. On a phone it is as wide as
+the window.
 
-`ui/browse.js` joins the lists the app already has, and has none of its own. `ui/finder.js` is the list, `ui/room.html` one room
-and `ui/room-host.js` what a room may ask of the page. The song, its commands and the engine are the page's, so what is made in a
-room is in the song.
+A press chooses. A sound or an effect plays on an engine of its own (`ui/audition.js`), over a song that is playing, and the song
+is not touched. What it is for is a button beside its name: **Use on Pad**, **Open**, **Write a song**. A double click or Return
+does the same, and a sound, an effect or a part can be dragged onto a track. A studio, a rack or a lesson is walked into, and
+Escape comes out. A chapter of the manual is read in the panel, and **Open** makes it a room, with its headings at the left. The
+search looks inside every chapter (`ui/chapter.js`), and so does **Find** on the map. What is chosen here is chosen on the Map
+when one goes there, and the other way round.
+
+`ui/browse.js` joins the lists the app already has, and has none of its own. `ui/finder.js` is the panel. It draws the first list
+and what a search finds, and loads the columns after that. `ui/library-view.js` makes the space and draws the preview, for the
+panel and for the Map (`ui/surface-atlas.js`). `ui/room.html` is one room and `ui/room-host.js` what a room may ask of the page.
+The song, its commands and the engine are the page's, so what is made in a room is in the song.
 
 ## Like with like
 

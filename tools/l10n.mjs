@@ -153,6 +153,17 @@ function pseudo(catalog, stretch) {
   }
 }
 
+/** The ids that are not said at a call the scan can read: those the commands use (ui/os is not scanned, since most of its
+ * text is the program's own), and the names of the menu tree, which are looked up as the page runs (tools/tree_words.mjs).
+ * @param {Map} entries */
+function elsewhere(entries) {
+  const os = new URL('../ui/os/', import.meta.url);
+  const files = fs.readdirSync(os, { recursive: true }).map(String).filter(f => f.endsWith('.js'));
+  const text = files.map(f => fs.readFileSync(new URL(f, os), 'utf8')).join('\n');
+  const said = new Set(Array.from(text.matchAll(/'([a-z][a-z0-9]*(?:-[a-z0-9]+)+)'/g), m => m[1]));
+  return new Set([...entries.keys()].filter(id => said.has(id) || id.startsWith('tree-')));
+}
+
 /** @param {string} command */
 async function run(command) {
   if (command === 'pseudo') {
@@ -178,7 +189,8 @@ async function run(command) {
   if (command !== 'check') throw Error('Choose extract, check, coverage or pseudo');
   const catalogs = resources();
   const en = messages(catalogs.en.files);
-  for (const error of validate(en, uses)) problem(error);
+  const apart = elsewhere(en);
+  for (const error of validate(en, uses)) if (!apart.has(error.replace('Unused ', ''))) problem(error);
   for (const id of uncommented(en)) problem('Needs a comment for the translator: ' + id);
   for (const [code, lang] of Object.entries(catalogs)) {
     if (code !== 'en') translation(code, en, messages(lang.files)).forEach(problem);

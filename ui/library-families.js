@@ -135,5 +135,25 @@ const folderName = {
 };
 /** the name of a shelf or of a family of the library on the page. What the lists do not name here is a name of its own, such as Eurorack */
 const title = name => (Object.hasOwn(folderName, name) ? folderName[name]() : name);
-root.S88LibraryFamilies = { howMade, title };
+
+/** a shelf: its name, and what is on it in a few words */
+const shelves = {
+  sounds: () => [msg('shelves-sounds'), msg('shelves-sounds-about')],
+  effects: () => [msg('shelves-effects'), msg('shelves-effects-about')],
+  parts: () => [msg('shelves-parts'), msg('shelves-parts-about')],
+  songs: () => [msg('shelves-songs'), msg('shelves-songs-about')],
+  genres: () => [msg('shelves-genres'), msg('shelves-genres-about')],
+  racks: () => [msg('shelves-racks'), msg('shelves-racks-about')],
+  studios: () => [msg('shelves-studios'), msg('shelves-studios-about')],
+  pictures: () => [msg('shelves-pictures'), msg('shelves-pictures-about')],
+  learn: () => [msg('shelves-learn'), msg('shelves-learn-about')],
+  scripts: () => [msg('shelves-scripts'), msg('shelves-scripts-about')],
+  commands: () => [msg('shelves-commands'), msg('shelves-commands-about')],
+  manual: () => [msg('app-manual'), msg('app-manual-about')]
+};
+const shelf = id => {
+  const [name, about] = shelves[id]?.() || [id, ''];
+  return { name, about };
+};
+root.S88LibraryFamilies = { howMade, title, shelf };
 })(globalThis);

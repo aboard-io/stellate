@@ -91,7 +91,8 @@
   "drum.pad": {
    "about": "Selects a pad and plays it.",
    "args": {
-    "tap": "`true` lets the pad go at once. `false` leaves it held, as a finger on the pad does."
+    "tap": "`true` lets the pad go at once. `false` leaves it held, as a finger on the pad does.",
+    "vel": "How hard the pad is hit, 1 to 127. Without it, a firm hit."
    },
    "needs": "a selected track in DRUMS",
    "example": "track.select t=0\ndrum.pad pad=0 tap=true",

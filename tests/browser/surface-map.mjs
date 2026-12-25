@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 
-const top = ['This song', 'Songs', 'Sounds', 'Effects', 'Genres',
-  'Films and pictures', 'Scripts', 'Studios and rooms', 'Manual'];
+const top = ['This song', 'Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios',
+  'Pictures', 'Learn', 'Scripts', 'Commands', 'Manual'];
 const id = 'lib/sounds/patches:flute-model';
 const errors = [];
 const graph = (p, cmd, args) => p.evaluate(([cmd, args]) =>
@@ -50,7 +50,7 @@ async function pictures(p, viewport) {
   const { tracks, parts } = await p.evaluate(() => ({
     tracks: window.S88.song.tracks.length, parts: window.S88.song.sections.length
   }));
-  for (const dim of ['w', 'h']) assert(Math.abs(cell('song')[dim] - cell('lib/songs')[dim]) < 1);
+  for (const dim of ['w', 'h']) assert(Math.abs(cell('song')[dim] - cell('lib/sounds')[dim]) < 1);
   const boxes = first.filter(o => o.op === 'rect');
   assert.equal(boxes.filter(o => /^song\/t\d+$/.test(o.id)).length, tracks);
   assert.equal(boxes.filter(o => /^song\/p\d+$/.test(o.id)).length, parts);
@@ -59,16 +59,15 @@ async function pictures(p, viewport) {
     for (const name of top.slice(1)) {
       const id = first.find(o => o.text === name).id;
       const notes = first.filter(o => o.id === id && o.role === 'note');
-      assert(notes.length, name);
-      if (cell(id).h > 100) assert.match(notes.at(-1).text, /\d+ more$/);
+      assert(notes.length || cell(id).h < 60, name); // (a low box has room for its name only)
+      const all = await p.evaluate(id => window.S88Surface.atlas.space.source.inside(id).length, id);
+      if (cell(id).h > 100 && notes.length < all) assert.match(notes.at(-1).text, /\d+ more$/);
     }
   }
   const sounds = await drawing(p, 'lib/sounds');
   if (viewport.width > 500) {
-    for (const name of ['Waves', 'Neural parts', 'Mangles', 'Grooves']) {
-      const id = sounds.find(o => o.text === name).id;
-      assert(sounds.some(o => o.id === id && o.role === 'note'), name);
-    }
+    for (const id of ['models', 'neural', 'kits'])
+      assert(sounds.some(o => o.id === 'lib/sounds/@' + id && o.role === 'note'), id);
   } else {
     assert(sounds.filter(o => o.id === 'lib/sounds/@shaper' && o.role === 'face').length >= 2);
   }
@@ -263,7 +262,7 @@ async function check(browser, viewport) {
   await pinch(p, cdp);
   await locked(p);
   assert.equal(await p.evaluate(() => window.S88Surface.atlas.lock.by), 'zoom');
-  await dialog.getByRole('button', { name: 'Hear it' }).click();
+  await dialog.getByRole('button', { name: 'Hear' }).click();
   await heard(p);
   // Turning the model edits the audition phrase. Only the button at its
   // head can put those settings on the track, in a single undo step.
@@ -288,7 +287,7 @@ async function check(browser, viewport) {
     return { start, cut };
   }
   const changed = await turn(dialog);
-  const put = dialog.getByRole('button', { name: /^Put it on .+/ });
+  const put = dialog.getByRole('button', { name: /^Use on .+/ });
   await put.press('Enter');
   await map.waitFor({ state: 'detached' });
   const applied = await snapshot();
@@ -307,7 +306,7 @@ async function check(browser, viewport) {
   await below.locator('.map-settings').waitFor();
   await below.focus();
   await p.keyboard.press('Enter');
-  assert(await below.getByRole('button', { name: 'Hear it' }).evaluate(el =>
+  assert(await below.getByRole('button', { name: 'Hear' }).evaluate(el =>
     el === document.activeElement));
   const again = await turn(below);
   assert.deepEqual(again, changed);
@@ -323,7 +322,7 @@ async function check(browser, viewport) {
   await p.evaluate(() => { window.S88Surface.page.g.U.t = 3; });
   await graph(p, 'go.to', { address: new URL(opened).hash });
   await locked(p);
-  await dialog.getByRole('button', { name: /^Put it on / }).click();
+  await dialog.getByRole('button', { name: /^Use on / }).click();
   await p.waitForFunction(() => !window.S88Surface.mapped &&
     /flute/i.test(window.S88.song.tracks[3].name));
   assert(await p.evaluate(() => window.S88C.ran.some(x =>
