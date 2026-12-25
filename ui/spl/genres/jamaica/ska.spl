@@ -1,35 +1,85 @@
-# SKA: quick, the off-beat on guitar and piano with the saxes, a walking bass and the horns on the tune.
+# SKA: a jazz band that cannot sit down. The guitar and piano jump on every off-beat, the bass walks, kick and
+# rim crack on two and four, and trumpet, tenor and trombone play the tune together and then take turns.
 let genre = {
-  name: "SKA", from: "MENTO", year: 1962, tempo: [128, 168],
-  feel: {swing: 58, on: 8},
-  key: "A#",
-  harmony: {verse: [[1, 4, 5, 1], [1, 6, 2, 5]], chorus: [1, 5, 6, 4], lean: false},
+  name: "SKA", from: "MENTO", year: 1962, tempo: [122, 148],
+  feel: {swing: 60},
+  key: ["A#", "D#", "F"],
+  harmony: {
+    verse: [[1, 4, 5, 1], [1, 1, 4, 5], [1, 6, 2, 5]],
+    chorus: [[4, 4, 1, 1, 5, 5, 1, 1], [1, 4, 1, 5]], bridge: [6, 6, 2, 5],
+  },
+  form: {
+    sections: [{role: "verse", name: "Drum call", bars: 2, with: ["drums"]}, {role: "verse", name: "Horns", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "Horns", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "Other strain", bars: 8}, {role: "solo", name: "Tenor solo", bars: 16}, {role: "verse", name: "Riddim", bars: 4, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Horns", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "Other strain", bars: 8}, {role: "tag", name: "Out", bars: 2}],
+  },
   dials: {
-    trills: 5, thirds: none, answers: 20, stops: 10, fours: 0, walking: 40, strum: none,
-    skank: 60, busy: none,
+    trills: 5, thirds: none, answers: 0, stops: 10, walking: 60, strum: none, skank: 55,
+    busy: none, lilt: none,
   },
   drums: {
     kick: [4, 12],
     snare: [],
-    hat: [2, 6, 10, 14],
+    clap: [],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [],
     rim: [4, 12],
-    kit: "Standard kit, sampled", level: 1, dark: 0, echo: 0, reverb: 20,
+    then: [{}, {}, {snare: [10, 12, 13, 14, 15]}],
+    kit: "Room kit, sampled", level: 2, dark: 0, echo: 0, reverb: 16,
     effect: {type: "warm", amount: 35, mix: 70},
   },
-  beat: {style: "reggae"},
+  beat: {style: "reggae", kicks: 0, hands: 0},
+  bass: {
+    sound: "Upright bass, model", player: "DOUBLE BASS", level: 3, dark: 0, reverb: 0,
+  },
   chords: {
-    sound: {"Electric guitar, model": 3, "Upright piano, model": 2}, player: "GUITAR",
-    amp: "clean", pan: -12, echo: 20, reverb: 25, grows: {type: "FIR ECHO", low: 8, high: 26},
+    sound: "Upright piano, model", player: "PIANO", level: 6, pan: -14, reverb: 16,
   },
   lead: {
-    sound: {"Brass section, model": 3, "Trombone, model": 2, "Tenor sax, model": 2},
-    player: "HORNS", sings: "REGGAE", level: 0, dark: 0, pan: 12, echo: 20, reverb: 35,
-    effect: {type: "warm", amount: 40, mix: 60}, moves: none,
+    sound: "Trumpet, model", player: "TRUMPET", sings: none, level: 4, pan: 8, reverb: 25,
   },
   bassline: {style: "walk"},
   comping: {style: "skank"},
   melody: {style: "ska horns"},
-  counter: {sound: "Trombone, model", plays: "stabs", level: 2},
-  voice: {sound: "Tenor sax, model", plays: "thirds", level: -16},
-  style: {mix: "SKA", glue: 5},
+  rhythm: {
+    sound: "Electric guitar, model", plays: "skank", player: "GUITAR", level: 2,
+  },
+  counter: {sound: "Trombone, model", plays: "stabs", player: "TROMBONE", level: 4},
+  voice: {
+    sound: "Tenor sax, model", plays: "thirds", player: "TENOR SAX", level: 1,
+  },
+  style: {sound: "reggae", mix: "SKA", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "Off-beats struck short on guitar and piano",
+    "A walking bass",
+    "Kick and stick on two and four",
+    "Horns in front, with jazz solos",
+  ],
+  tempo: [110, 170],
+  meter: ["4/4"],
+  scale: ["major", "penta major", "mixolydian"],
+  steps: {kick: [4, 12], rim: [4, 12]},
+  chords: "few",
+  has: ["trumpet", "tenor sax", "trombone", "piano", "guitar", "double bass"],
+  lacks: ["synth", "singer"],
+  rhythm: "Shuffled, with the accent turned round onto the off-beat.",
+  melody: "A riff for three horns, often borrowed from a film or a jazz record.",
+  harmony: "Three chords, or the round of one, six, two and five.",
+  instruments: "Double bass, drums, piano, electric guitar, trumpet, tenor and alto sax, trombone; singers on many records.",
+  form: "Tune, second strain, a long solo, the rhythm section by itself for a moment, and the tune.",
+  production: "One microphone or two, one take, very lively.",
+  who: "The Skatalites, Prince Buster, Derrick Morgan, Desmond Dekker, Millie Small, Laurel Aitken; producers Coxsone Dodd and Duke Reid",
+  where: "Kingston, Jamaica",
+  when: "About 1959 to 1966; revived in Coventry in 1979",
+  from: ["mento", "American rhythm and blues", "jazz", "calypso"],
+  led_to: ["rocksteady", "reggae", "2 tone", "ska punk"],
+  hear: [
+    "Guns of Navarone, the Skatalites, 1964",
+    "Al Capone, Prince Buster, 1964",
+    "My Boy Lollipop, Millie Small, 1964",
+  ],
+  articles: ["Ska", "The Skatalites"],
+  sure: "well",
+  own: ["Duke Reid as producer", "The order of the form"],
 }

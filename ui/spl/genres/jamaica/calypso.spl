@@ -1,42 +1,89 @@
-# CALYPSO
+# CALYPSO: the news, sung. A singer with a long story and a sharp tongue, a guitar strumming under him, a double
+# bass that skips, and a small band of trumpet and clarinet that laughs at the end of each line. Everybody has
+# the refrain.
 let genre = {
-  name: "CALYPSO", group: "TRINIDAD", year: 1956, place: "Port of Spain",
-  feel: {swing: 56, loose: true},
-  key: "A",
+  name: "CALYPSO", group: "TRINIDAD", year: 1956, place: "Port of Spain", tempo: [104, 122],
+  feel: {swing: 55, loose: true},
+  key: ["A", "G", "C"],
   harmony: {
-    verse: [[1, 1, 4, 5], [1, 4, 5, 1]], chorus: [[1, 1, 4, 5], [1, {chord: 6, as: "7"}, 2, 5]],
-    bridge: [4, 4, 5, 5],
+    verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 4, 5, 1], [1, 1, 4, 4, 5, 5, 1, 1]],
+    chorus: [[4, 1, 5, 1], [4, 4, 1, 1, 5, 5, 1, 1]], bridge: [4, 1, 2, 5],
   },
-  form: {even: true},
-  dials: {
-    varies: 10, thirds: 15, answers: 25, stops: 15, strum: 20, claps: 10, lilt: 15,
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "Band", bars: 4}, {role: "verse", name: "First verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "verse", name: "More of it", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Second verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "solo", name: "Band chorus", bars: 8}, {role: "verse", name: "The point of it", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "chorus", name: "Refrain", bars: 8}, {role: "tag", name: "Shave", bars: 2}],
   },
+  dials: {thirds: 10, answers: 35, stops: 15, strum: 25, busy: 45, lilt: 15},
   drums: {
-    kick: [0, 6, 8],
-    snare: [4, 12],
-    hat: [0, 2, 3, 5, 6, 8, 10, 11, 13, 14],
-    tom: [7, 14, 15],
-    rim: [0, 2, 5, 7, 8, 10, 13, 15],
-    then: [{snare: [4, 12, 14]}],
-    kit: "Hand drum kit, sampled", level: -1, echo: 5, reverb: 18,
+    kick: [0, 8],
+    snare: [{at: 7, chance: 30}, {at: 14, chance: 55}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 6, 10, 12],
+    then: [{}, {}, {snare: [12, 14, 15]}],
+    kit: "Jazz kit, model", level: 6, echo: 5, reverb: 16,
   },
-  beat: {style: "latin"},
-  bass: {
-    sound: "Upright bass, model", player: "UPRIGHT", level: 2,
-    effect: {type: "warm", amount: 30, mix: 50},
-  },
+  beat: {style: "latin", ghosts: 15},
+  bass: {sound: "Upright bass, model", player: "DOUBLE BASS", level: 3},
   chords: {
-    sound: "Steel pan, model", player: "PANS", plays: "line", level: 2, pan: -15, echo: 25,
-    reverb: 32, grows: {type: "FIR ECHO", low: 8, high: 26},
+    sound: "Steel guitar, model", player: "GUITAR", level: 3, pan: -16, reverb: 14,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "LATIN", level: -2,
-    pan: -1, chorus: 15, echo: 25, reverb: 37, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "CALYPSONIAN", phrases: "pairs", sings: "LATIN",
+    level: 1, pan: 2, reverb: 22,
   },
   bassline: {style: "calypso"},
   comping: {style: "strum"},
-  melody: {style: "calypso"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  counter: {sound: "Brass section, model", plays: "stabs", level: 8},
+  melody: {style: "calypso", notes: [7, 11]},
+  percussion: {
+    sound: "Hand drum kit, model", steps: {hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15]},
+    bars: 1, player: "MARACAS", level: 3,
+  },
+  rhythm: {
+    sound: "Trumpet, model", plays: "horn stabs", player: "TRUMPETS", level: 0,
+  },
+  counter: {
+    sound: "Clarinet, model", plays: "answers", player: "CLARINET", level: 4,
+  },
+  voice: {sound: "Tenor duet, sung", plays: "refrain", player: "CHORUS", level: 2},
   style: {sound: "reggae", mix: "CARIBBEAN"},
+}
+
+let reading = {
+  defines: [
+    "A story or a piece of news in rhyme",
+    "A skipping two-beat rhythm",
+    "A refrain the crowd can sing",
+    "A small dance band that answers the singer",
+  ],
+  tempo: [90, 140],
+  meter: ["4/4", "2/4"],
+  scale: ["major", "penta major"],
+  chords: "few",
+  has: ["double bass", "calypsonian", "guitar", "trumpet", "clarinet", "maracas"],
+  lacks: ["synth", "piano"],
+  rhythm: "Lightly swung. The bass falls on one, before three and before the next bar; the strum fills in.",
+  melody: "Many words to a line, started ahead of the beat and tumbling down to the home note.",
+  harmony: "Three major chords.",
+  instruments: "Voice, guitar and cuatro, double bass, maracas and bottle, trumpets, clarinet or sax; pans and electric bands later.",
+  form: "Verse, refrain, verse, refrain; the point of the joke comes in the last verse; the band takes a chorus.",
+  production: "A band in one room with the singer well in front.",
+  who: "Roaring Lion, Attila the Hun, Lord Invader, Lord Kitchener, the Mighty Sparrow, Calypso Rose",
+  where: "Trinidad and Tobago; tents in Port of Spain before Carnival",
+  when: "Early 20th century; recorded from 1912; its great years the 1930s to 1960s",
+  from: [
+    "kaiso and the chantwell’s songs",
+    "canboulay drumming",
+    "French Creole song",
+    "Venezuelan string bands",
+  ],
+  led_to: ["soca", "steelband music", "mento", "highlife"],
+  hear: [
+    "Rum and Coca-Cola, Lord Invader, 1943",
+    "Jean and Dinah, the Mighty Sparrow, 1956",
+    "London Is the Place for Me, Lord Kitchener, 1951",
+  ],
+  articles: ["Calypso music", "Mighty Sparrow", "Lord Kitchener (calypsonian)"],
+  sure: "well",
+  own: ["Venezuelan string bands as a source", "That the last verse carries the joke"],
+  cannot: ["There is no cuatro; a steel-string guitar strums", "The words are not a story"],
 }

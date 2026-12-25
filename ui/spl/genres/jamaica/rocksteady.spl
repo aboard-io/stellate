@@ -1,33 +1,83 @@
-# ROCKSTEADY
+# ROCKSTEADY: the summer it was too hot for ska. The tempo falls by a third, the horns go home, the bass stops
+# walking and plays a tune with holes in it, a muted guitar picks the same tune, and three voices sing about
+# love.
 let genre = {
-  name: "ROCKSTEADY", from: "SKA", year: 1966, tempo: 78,
-  feel: {swing: 57, on: 16},
+  name: "ROCKSTEADY", from: "SKA", year: 1966, tempo: [74, 88],
+  feel: {swing: 57},
+  key: ["C", "F", "G"],
   harmony: {
-    verse: [[1, 6, 4, 5], [1, 4, 1, 4]], chorus: [[1, 6, 4, 5], [1, 4, 2, 5]],
+    verse: [[1, 6, 4, 5], [1, 4, 1, 4], [1, 3, 4, 5]], chorus: [[1, 4, 2, 5], [4, 5, 1, 6]],
+    bridge: [4, 4, 2, 5],
+  },
+  form: {
+    sections: [{role: "verse", name: "Bass and guitar", bars: 4, with: ["drums", "bass", "drone", "chords"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "drone", "chords", "lead"]}, {role: "chorus", name: "Three voices", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "drone", "chords", "lead"]}, {role: "chorus", name: "Three voices", bars: 8}, {role: "verse", name: "Organ", bars: 8, with: ["drums", "bass", "drone", "chords", "counter"]}, {role: "bridge", name: "Bridge", bars: 4}, {role: "chorus", name: "Three voices", bars: 8}, {role: "verse", name: "Bass and guitar", bars: 4, with: ["drums", "bass", "drone", "voice"]}],
   },
   dials: {
-    trills: none, room: 15, thirds: 20, answers: none, locked: 10, stops: none, fours: none,
-    walking: none, skank: 40, lilt: none, pocket: 60, swells: 5, echo: 15,
+    trills: none, melisma: 15, answers: none, locked: 20, stops: none, walking: none, skank: 45,
+    pocket: 60, swells: 10, echo: 10,
   },
   drums: {
     kick: [8],
-    snare: [8],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    echo: 5, reverb: 18,
+    rim: [8],
+    then: [{}, {}, {snare: [12, 14, 15]}],
+    kit: "Standard kit, sampled", level: 4, echo: 5, reverb: 18,
   },
-  bass: {sound: "Finger bass, model", level: 2, reverb: 1},
-  chords: {
-    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 0, pan: -4, echo: 25,
-    reverb: 31,
+  bass: {
+    sound: "Finger bass, model", player: "BASS",
+    line: [[0, 1, 3], [3, 3, 2], [6, 5, 3], [11, 5, 1], [12, 6, 2], [14, 5, 2], [18, 1, 2], [20, 3, 3], [24, 5, 2], [27, 3, 1], [28, 2, 2], [30, 1, 1]],
+    level: 4, dark: 1,
   },
+  chords: {level: 1, reverb: 20},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", pan: 0, echo: 25, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", sings: "SOUL", level: 1, pan: 2, echo: 10,
+    reverb: 30,
   },
-  bassline: {style: "rocksteady"},
-  melody: {
-    style: "roots reggae", notes: [4, 8], held: 82, rests: 32, shape: {arch: 2, falls: 2},
-    leaps: 28,
+  melody: {style: "soul", notes: [4, 8], rests: 30},
+  drone: {
+    sound: "Electric guitar, model",
+    line: [[0, 1, 3], [3, 3, 2], [6, 5, 3], [11, 5, 1], [12, 6, 2], [14, 5, 2], [18, 1, 2], [20, 3, 3], [24, 5, 2], [27, 3, 1], [28, 2, 2], [30, 1, 1]],
+    player: "PICKED GTR", octave: 1, level: 2,
   },
-  voice: {sound: "Tenor duet, sung", plays: "thirds", level: -5},
+  counter: {
+    sound: "Tonewheel organ, model", plays: "own", player: "ORGAN", level: -4,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "HARMONY", level: -3,
+  },
   style: {mix: "REGGAE"},
+}
+
+let reading = {
+  defines: [
+    "Ska slowed down",
+    "A melodic bass with rests in it",
+    "A muted guitar on the bass line",
+    "Love songs in three-part harmony",
+  ],
+  tempo: [68, 96],
+  meter: ["4/4"],
+  scale: ["major", "penta major"],
+  steps: {kick: [8], rim: [8]},
+  chords: "few",
+  has: ["finger bass", "piano", "picked gtr", "singer", "harmony", "organ"],
+  lacks: ["trumpet", "synth"],
+  rhythm: "The one drop: kick and stick together on the third beat, with off-beat chords between.",
+  melody: "Sweet and vocal, after the harmony groups of American soul.",
+  harmony: "One, six, four, five, as in doo-wop.",
+  instruments: "Electric bass, picked guitar doubling it, piano, organ, light drums; few horns or none.",
+  form: "Verse and chorus with a bridge; the organ takes a verse.",
+  production: "Room for each part, and the bass louder than before.",
+  who: "Alton Ellis, Hopeton Lewis, the Paragons, the Techniques, the Heptones, Phyllis Dillon; Lynn Taitt on guitar, Jackie Jackson on bass",
+  where: "Kingston; Treasure Isle and Studio One",
+  when: "From summer 1966 to spring 1968",
+  from: ["ska", "American soul and doo-wop"],
+  led_to: ["reggae", "lovers rock"],
+  hear: [
+    "Take It Easy, Hopeton Lewis, 1966",
+    "The Tide Is High, the Paragons, 1967",
+    "Queen Majesty, the Techniques, 1967",
+  ],
+  articles: ["Rocksteady"],
+  sure: "well",
+  own: ["The round of chords"],
 }

@@ -1,40 +1,82 @@
-# DANCEHALL: a digital riddim with the kick on one and just before three, one or two chords, and a talker riding
-# it.
+# DANCEHALL: a rhythm out of a small keyboard, and a man talking on it. Kick on the one, the snare leaning
+# across the beat, a bass line of two or three notes in square, hard tones, a stab, and then most of it switched
+# off so the words can land.
 let genre = {
-  name: "DANCEHALL", from: "REGGAE", year: 1985, tempo: [92, 108],
-  feel: {swing: 56, loose: false},
-  key: "G", tune_scale: "minor",
+  name: "DANCEHALL", from: "REGGAE", year: 1985, tempo: [86, 104],
+  feel: {swing: 50, loose: false},
+  key: ["G", "A", "F"],
   harmony: {
-    verse: [[1, 1, 1, 1], [1, 7, 1, 7]], chorus: [[1, 7, 1, 7], [1, 1, 1, 1]],
-    bridge: [6, 4, 1, 5],
+    verse: [[1, 1, 1, 1], [1, 7, 1, 7]], chorus: [[1, 7, 1, 7], [1, 1, 7, 7]],
+    bridge: [1, 1, 1, 1],
   },
-  form: {plan: "song", even: true},
+  form: {
+    sections: [{role: "verse", name: "Riddim", bars: 4, with: ["drums", "bass", "chords"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Deejay", bars: 16, with: ["drums", "bass", "lead"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Drums and voice", bars: 8, with: ["drums", "lead"]}, {role: "verse", name: "Deejay", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Pull up", bars: 2, with: ["lead"]}, {role: "chorus", name: "From the top", bars: 8}],
+  },
   dials: {
-    answers: 20, dropouts: 20, stops: 15, octaves: none, skank: none, cross: 15, kicks: 15,
-    pocket: none, echo: 15,
+    answers: 20, dropouts: 20, stops: 20, skank: none, kicks: 10, pocket: none, echo: 20,
   },
   drums: {
-    kick: [0, {at: 6, chance: 30}, {at: 7, chance: 40}, {at: 10, chance: 35}],
-    snare: [3, 6, {at: 11, chance: 40}, 12],
+    kick: [0, {at: 7, chance: 35}, {at: 10, chance: 30}],
+    snare: [3, 6, 12],
+    clap: [{at: 11, chance: 30}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     rim: [],
-    grooves: none,
-    then: [{snare: [3, 6, 11, 14]}],
-    with_bass: true, kit: "Boom kit", level: 1, echo: 0, reverb: 15,
+    then: [{snare: [3, 6, 11, 14]}, {}, {tom: [13, 14, 15]}],
+    with_bass: true, kit: "Rhythm box kit", level: 4, echo: 0, reverb: 10,
     effect: {type: "warm", amount: 40, mix: 70},
   },
-  bass: {effect: {type: "warm", amount: 50, mix: 80}},
+  beat: {style: "machine", ghosts: 0},
+  bass: {
+    sound: "Square bass", player: "KEYBOARD",
+    line: [[[0, 1, 2], [3, 1, 2], [6, 1, 1], [8, 3, 2], [11, 4, 2], [14, 3, 1]], [[0, 1, 2], [3, 1, 1], [6, 5, 2], [10, 4, 1], [12, 3, 2]], [[0, 1, 3], [6, -7, 2], [8, 1, 2], [12, -5, 2], [14, -7, 1]]],
+    level: 3, dark: 0, effect: {type: "warm", amount: 50, mix: 80},
+  },
   chords: {
-    sound: {"Synth pluck": 3, "Digital pad": 1, "Tonewheel organ, model": 2}, player: "SYNTH",
-    amp: none, level: 0, dark: 0, echo: 30, reverb: 30, effect: none, moves: none, grows: none,
+    sound: {"FM organ": 3, "Synth pluck": 2}, player: "KEYS", amp: none, level: 0, pan: -12,
+    echo: 20, reverb: 15,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: -1, pan: 8, echo: 30,
-    reverb: 35, grows: {type: "BBD", low: 8, high: 24},
+    player: "DEEJAY", phrases: "vary", sings: "RAP", level: 2, pan: 2, echo: 22, reverb: 18,
   },
-  bassline: {style: "digital"},
   comping: {style: "dancehall"},
   melody: {style: "deejay"},
+  counter: {sound: "Siren, sampled", plays: "stabs", player: "SIREN", level: -14},
   style: {glue: 5},
+}
+
+let reading = {
+  defines: [
+    "A deejay who talks and chants in rhythm",
+    "A digital riddim that many records share",
+    "Few chords",
+    "Parts switched off and on under the voice",
+  ],
+  tempo: [80, 115],
+  meter: ["4/4"],
+  scale: ["penta minor", "minor", "blues"],
+  steps: {kick: [0]},
+  chords: "few",
+  has: ["deejay", "box kick", "box snare", "keyboard bass|keyboard", "keys"],
+  lacks: ["piano", "guitar", "brass"],
+  rhythm: "Kick on one, snares three steps apart that lean over the beat, no swing.",
+  melody: "Hardly any: the deejay stays on one or two pitches and lets the rhythm of words do the work.",
+  harmony: "One chord, or one and the chord a step below.",
+  instruments: "Home keyboard, drum machine, synthesizer stabs, the siren of the sound system.",
+  form: "Hook, long verse, hook; drums and voice alone; a stop, and the record is pulled back to the start.",
+  production: "Hard, dry and thin above, very heavy below.",
+  who: "Yellowman, Eek-A-Mouse, Wayne Smith, Shabba Ranks, Buju Banton, Lady Saw, Beenie Man; King Jammy and Bobby Digital as producers",
+  where: "Kingston, Jamaica",
+  when: "From the late 1970s; digital from 1985",
+  from: ["reggae", "deejay toasting", "dub", "sound-system dances"],
+  led_to: ["ragga", "dembow and reggaeton", "bashment", "jungle"],
+  hear: [
+    "Under Mi Sleng Teng, Wayne Smith, 1985",
+    "Dem Bow, Shabba Ranks, 1990",
+    "Murder She Wrote, Chaka Demus and Pliers, 1992",
+  ],
+  articles: ["Dancehall", "Sleng Teng"],
+  sure: "well",
+  own: ["Bobby Digital", "Murder She Wrote"],
+  cannot: ["Two deejays cannot share one riddim as two records"],
 }
