@@ -1,35 +1,72 @@
-# KUNQU: a slow aria in which one syllable lasts many notes, with a bamboo flute in step with the voice and a
-# clapper marking time.
+# KUNQU: a slow aria in which one syllable lasts many notes, with a bamboo flute in step with the voice, a clapper on
+# the first beat and a small drum tapping the other three.
 let genre = {
-  name: "KUNQU", group: "CHINESE OPERA", year: 1598, place: "Suzhou", tempo: [46, 60],
-  feel: {swing: 52},
-  tune_scale: "penta major",
-  harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  name: "KUNQU", group: "CHINESE OPERA", year: 1598, place: "Suzhou", tempo: [46, 58],
+  feel: {swing: 50, loose: true},
+  key: ["D", "E", "F"], tune_scale: "penta major",
+  harmony: {follow: "stay", verse: [1, 1], chorus: [1, 1], bridge: [1, 1], held: true},
+  form: {
+    even: true,
+    sections: [
+      {role: "verse", name: "Flute", bars: 2, with: ["counter", "texture"], tempo: [80, 92]},
+      {role: "verse", name: "First tune", bars: 12, with: ["drums", "lead", "counter", "texture"]},
+      {role: "bridge", name: "Second tune", bars: 12, with: ["drums", "lead", "counter", "texture", "voice"], tempo: [108, 114]},
+      {role: "chorus", name: "Third tune", bars: 12, with: ["drums", "lead", "counter", "texture", "voice"], tempo: [122, 130]},
+      {role: "tag", name: "Coda", bars: 4, with: ["lead", "counter", "texture"], tempo: [96, 60]},
+    ],
   },
-  form: {plan: "arc"},
   dials: {
-    trills: 15, graces: 30, melisma: 40, slides: 35, unison: 45, rubato: 20, slows: 10,
+    graces: 14, melisma: 28, slides: 32, rubato: 20, slows: 15, varies: 20,
   },
   drums: {
-    rim: [{at: 0, hard: true}, {at: 8, chance: 60}],
-    kit: "Hand drum kit, sampled", level: 2, dark: 1, reverb: 26,
-  },
-  beat: {style: "hand drums"},
-  bass: {sound: "Gong, sampled", player: "GONG", reverb: 23},
-  chords: {
-    sound: "Flute, model", player: "FLUTE", plays: "line", level: 3, dark: 1, pan: -7,
-    chorus: 20, echo: 10, reverb: 36, moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    rim: [{at: 0, hard: true}],
+    clap: [4, 8, 12],
+    then: [{clap: [4, 8, 12]}, {clap: [4, 8, 12]}, {clap: [4, 8, 10, 12]}],
+    cycle: true, kit: "Hand drum kit, model", level: 6, reverb: 18,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ENKA", level: -1,
-    dark: 2, pan: 4, echo: 15, reverb: 39,
+    sound: "Soprano, sung", player: "SINGER", phrases: "long", sings: "ENKA", level: 3, pan: 0,
+    reverb: 24,
   },
-  comping: {style: "heterophony"},
   melody: {
-    style: "opera china", notes: [3, 8], rests: 18, shape: {arch: 2, wave: 2, falls: 1},
-    leaps: 24,
+    style: "opera china", notes: [4, 9], rests: 14, shape: {arch: 2, wave: 2, falls: 1},
+    leaps: 18, held: 92,
   },
-  counter: {sound: "Flute, model", plays: "unison", level: -3},
-  style: {sound: "world", mix: "EAST ASIAN", glue: 2},
+  texture: {sound: "Banjo, model", plays: "skeleton", player: "SANXIAN", level: 3},
+  counter: {sound: "Flute, model", plays: "unison", player: "DIZI", level: 4},
+  voice: {sound: "Harmonium, model", plays: "skeleton", player: "SHENG", octave: 0, level: -12},
+  style: {sound: "world", mix: "EAST ASIAN", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A bamboo flute that goes with the voice note for note",
+    "One syllable spread over many notes, polished smooth",
+    "Slow: a clapper on one, a small drum on two, three and four",
+    "Fixed tunes, qupai, set in a row with new words",
+    "Every gesture danced as it is sung",
+  ],
+  tempo: [40, 66],
+  meter: ["4/4"],
+  scale: ["penta major"],
+  steps: {rim: [0], clap: [4, 8, 12]},
+  chords: "none",
+  has: ["flute", "soprano", "banjo", "claves", "bongo", "harmonium"],
+  lacks: ["gong", "erhu", "brass", "synth", "bass guitar"],
+  rhythm: "One ban and three yan to the bar. The drummer leads the whole company with a clapper and a stick.",
+  melody: "Water-mill singing: a line that never stops turning, in five notes in the southern tunes and seven in the northern.",
+  harmony: "None. The mouth organ keeps to the bare notes of the tune.",
+  instruments: "Dizi first of all; sanxian, sheng, pipa, xiao; clapper and drum, and gongs for entrances and fights.",
+  form: "A suite of tunes from slow to quicker, with speech between, and a coda.",
+  production: "A garden or a small stage, no microphone; voice and flute as one sound.",
+  who: "Wei Liangfu, who shaped the singing; the playwright Tang Xianzu; Yu Zhenfei, Zhang Jiqing; the troupes of Suzhou, Nanjing, Shanghai and Beijing",
+  where: "Kunshan and Suzhou",
+  when: "The 16th century; The Peony Pavilion is of 1598; the first of UNESCO's living treasures, 2001",
+  from: ["the southern opera nanxi", "Yuan sanqu"],
+  led_to: ["Peking opera", "many regional operas"],
+  hear: ["A walk in the garden, from The Peony Pavilion", "The palace of eternal youth"],
+  articles: ["Kunqu", "Qupai"],
+  sure: "well",
+  own: ["Tempo in numbers, the order of the three tunes, the names of singers"],
+  cannot: ["The sanxian is a banjo and the sheng a harmonium", "No words, and no speech between the tunes", "The dizi's buzzing skin"],
 }
