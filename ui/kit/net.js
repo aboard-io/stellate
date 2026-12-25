@@ -10,8 +10,8 @@
 const doc = root.document, K = root.S88Kit, h = K.h, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), copy = x => JSON.parse(JSON.stringify(x));
 const NOTE = [['vel', 'Velocity', 'How fast the key went down'], ['press', 'Pressure', 'How hard it is held'], ['slide', 'Slide', 'Where the finger is along the key'], ['bend', 'Bend', '1 is 48 semitones; the pitch follows it already'], ['lift', 'Lift', 'How fast the key came up'], ['dpress', 'Pressure moving', ''], ['dslide', 'Slide moving', ''], ['dbend', 'Bend moving', ''], ['key', 'Key', 'Which key'], ['gate', 'Gate', 'Whether it is down'], ['age', 'Age', 'Its first four seconds'], ['random', 'Chance', 'One throw of the dice a note'],
   ['knob.x', 'Knob X', ''], ['knob.y', 'Knob Y', ''], ['knob.z', 'Knob Z', ''], ['in.audio', 'Other operators', 'Those that modulate this one']];
-const KINDS = { hold: ['HOLD', 'The two move as one: a bridge on a body.'], spring: ['SPRING', 'As one, through something soft.'], turn: ['TURN', 'The movement of one is the force on the other: air on a string.'] };
-const LIVES = { note: ['NOTE', 'Starts afresh with each note'], player: ['PLAYER', 'Goes on through a slur'], instrument: ['SHARED', 'One for all the notes, and rings on after them'] };
+const KINDS = { hold: ['Hold', 'The two move as one: a bridge on a body.'], spring: ['Spring', 'As one, through something soft.'], turn: ['Turn', 'The movement of one is the force on the other: air on a string.'] };
+const LIVES = { note: ['Note', 'Starts afresh with each note'], player: ['Player', 'Goes on through a slur'], instrument: ['Shared', 'One for all the notes, and rings on after them'] };
 const LEVEL = { name: 'level', unit: 'times', lo: 0, hi: 4, def: 1, tip: 'How loud it is heard' }, PAN = { name: 'pan', unit: '', lo: -1, hi: 1, def: 0, tip: 'Left to right' };
 const ART = { PHYS: 'T_PHYS', ADD: 'T_ADD', SHAPER: 'T_SHAPER', FORMANT: 'T_FORMANT', CHAOS: 'T_CHAOS', FM6: 'T_FM6', FM4: 'T_FM4', PIANO: 'T_PIANO', WIND: 'T_WIND', BRASS: 'T_BRASS', GUITAR: 'T_GUITAR', STRUCK: 'T_STRUCK' };
 const OWN = { osc: 'T_OSC', noise: 'pSound', envelope: 'laneCurve', lfo: 'laneGlide', filter: 'fx:FILTER', drive: 'fx:DRIVE', gain: 'speaker', delay: 'fx:ECHO', body: 'T_GUITAR', tube: 'T_WIND', reed: 'T_WIND', lips: 'T_BRASS', jet: 'T_WIND', fold: 'singer', hammer: 'T_STRUCK', open_strings: 'T_PIANO', nest: 'pMod', crowd: 'T_VOICE' };
@@ -49,7 +49,7 @@ function picture(el) {
   const J = joints.map((j, i) => ({ id: 'j' + i, a: toPic(el, p, j[0]), b: toPic(el, p, j[1]), amount: ((j[3] || {}).amount ?? 1) * 100 })).filter(j => j.a && j.b);
   const used = new Set(C.flatMap(c => [c.from, c.to])), label = id => (NOTE.find(n => n[0] === id) || [0, id])[1];
   const outs = NOTE.map(n => n[0]).filter((id, i) => i < 4 || used.has('note.' + id));
-  const parts = [{ id: 'note', name: 'NOTE', icon: 'mMONO', model: 'what the finger gives', colour: '#111111', life: 'note', ins: [], outs: [...outs.map(id => ({ id, name: label(id) })), ...(s.fixed ? [] : [{ id: '+', name: 'More' }])] }];
+  const parts = [{ id: 'note', name: 'Note', icon: 'mMONO', model: 'what the finger gives', colour: '#111111', life: 'note', ins: [], outs: [...outs.map(id => ({ id, name: label(id) })), ...(s.fixed ? [] : [{ id: '+', name: 'More' }])] }];
   p.slots.forEach((x, i) => { const u = unitOf(el, x), id = 's' + i;
     parts.push({ id, name: nice(nameOf(x)).toUpperCase(), model: u.tip, icon: iconOf(u), life: x.life || u.life, ins: [...inputs(el, x).filter(q => used.has(id + '.' + q.name)).map(q => ({ id: q.name, name: nice(q.name), unit: q.unit })), ...(s.fixed ? [] : [{ id: '+', name: 'Input' }])], outs: (u.out || []).map(o => ({ id: o.name, name: nice(o.name) })), ports: (u.port || []).map(o => ({ id: o.name, name: nice(o.name) })) }); });
   for (const q of parts) { const at = s.at.get(q.id === 'note' ? 'note' : nameOf(p.slots[+q.id.slice(1)])); if (at) Object.assign(q, at); }
@@ -119,7 +119,7 @@ function waitHand(el) {
   const s = st(el), p = patchOf(el), w = s.wait, parts = Object.fromEntries(picture(el).parts.map(x => [x.id, x])), split = r => [r.slice(0, r.indexOf('.')), r.slice(r.indexOf('.') + 1)], [a, ao] = split(w.from), [b, bi] = split(w.to);
   const pick = (label, opts) => h('select.p-field', { 'aria-label': label, 'data-k': label }, opts.map(([v, t]) => h('option', { value: v }, t)));
   const A = ao === '+' ? pick('Which value', NOTE.map(n => [n[0], n[1]])) : null, B = bi === '+' ? pick('Which input', inputs(el, p.slots[+b.slice(1)]).map(q => [q.name, nice(q.name) + (q.unit ? ' (' + q.unit + ')' : '')])) : null;
-  return [h('div.kn-title', {}, h('h3', {}, 'New cable')), h('p.kn-tip', {}, parts[a].name + ' to ' + parts[b].name), A, B, h('div.kn-do', {}, h('button.p-btn.active.t-blue', { 'data-k': 'join', onclick: () => cable(el, a + '.' + (A ? A.value : ao), b + '.' + (B ? B.value : bi)) }, 'JOIN'), h('button.p-btn', { 'data-k': 'no', onclick: () => { s.wait = null; hand(el); } }, 'CANCEL'))];
+  return [h('div.kn-title', {}, h('h3', {}, 'New cable')), h('p.kn-tip', {}, parts[a].name + ' to ' + parts[b].name), A, B, h('div.kn-do', {}, h('button.p-btn.active.t-blue', { 'data-k': 'join', onclick: () => cable(el, a + '.' + (A ? A.value : ao), b + '.' + (B ? B.value : bi)) }, 'Join'), h('button.p-btn', { 'data-k': 'no', onclick: () => { s.wait = null; hand(el); } }, 'Cancel'))];
 }
 function hand(el) {
   const s = st(el), p = patchOf(el), held = s.side.contains(doc.activeElement) && doc.activeElement.dataset.k; let kids;
@@ -139,7 +139,7 @@ function hand(el) {
 function cubeBar(el) {
   const s = st(el), n = s.net, all = n.cube || [n], N = all.length, axes = Math.round(Math.log2(N)), place = n.place || (n.place = [0, 0, 0]);
   const corners = N > 1 ? seg('Corner', all.map((_, i) => [i, String(i + 1), 'Corner ' + (i + 1)]), Math.min(s.corner, N - 1), i => { s.corner = i; s.part = s.join = ''; draw(el); }) : null;
-  const more = !s.fixed && N < 8 ? h('button.p-btn', { 'data-k': 'cube', title: N === 1 ? 'A second patch to move to' : 'Another way to move: twice the corners, each a copy', onclick: () => { if (!n.cube) { const { v, name, place: q, paths, ...rest } = n; for (const k of Object.keys(rest)) delete n[k]; n.cube = [rest]; } n.cube.push(...copy(n.cube)); s.corner = n.cube.length / 2; s.part = s.join = ''; redo(el); } }, art('cube16', 14), N === 1 ? 'CUBE' : 'MORE CORNERS') : null;
+  const more = !s.fixed && N < 8 ? h('button.p-btn', { 'data-k': 'cube', title: N === 1 ? 'A second patch to move to' : 'Another way to move: twice the corners, each a copy', onclick: () => { if (!n.cube) { const { v, name, place: q, paths, ...rest } = n; for (const k of Object.keys(rest)) delete n[k]; n.cube = [rest]; } n.cube.push(...copy(n.cube)); s.corner = n.cube.length / 2; s.part = s.join = ''; redo(el); } }, art('cube16', 14), N === 1 ? 'Cube' : 'More corners') : null;
   if (N === 1) return [more];
   const dot = h('i.kn-dot', { 'aria-hidden': 'true' }), weight = i => axes && [0, 1, 2].slice(0, axes).reduce((w, a) => w * ((i >> a) & 1 ? place[a] : 1 - place[a]), 1), marks = all.map((_, i) => h('b', { 'aria-hidden': 'true', style: { left: (i & 1 ? 100 : 0) + '%', top: (axes > 1 ? (i & 2 ? 0 : 100) : 50) + '%', translate: (i & 4 ? 12 : axes > 2 ? -12 : 0) + 'px 0' } }, String(i + 1)));
   const set = () => { dot.style.left = place[0] * 100 + '%'; dot.style.top = (axes > 1 ? 100 - place[1] * 100 : 50) + '%'; marks.forEach((m, i) => { m.style.opacity = String(.35 + .65 * weight(i)); }); };

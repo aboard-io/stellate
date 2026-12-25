@@ -56,7 +56,7 @@ const art = (n, z) => { const e = h('span.k-ico', { 'aria-hidden': 'true' }); if
 
 function draw(el) {
   const p = el._p, s = p.spec, v = viewOf(el), held = el.contains(doc.activeElement) && doc.activeElement.dataset.k; p.drawn = v;
-  const bar = h('div.kp-bar', {}, h('div.k-seg.k-rove', { role: 'radiogroup', 'aria-label': 'View' }, [['map', 'MAP'], ['list', 'LIST']].map(([k, t]) => h('button.k-seg-btn' + (v === k ? '.active' : ''), { role: 'radio', 'aria-checked': String(v === k), 'data-k': 'v' + k, onclick: () => { p.view = k; draw(el); } }, t))), h('div.kp-key', { 'aria-hidden': 'true' }, h('i.is-cable'), 'signal', h('i.is-joint'), 'joint, both ways'));
+  const bar = h('div.kp-bar', {}, h('div.k-seg.k-rove', { role: 'radiogroup', 'aria-label': 'View' }, [['map', 'Map'], ['list', 'List']].map(([k, t]) => h('button.k-seg-btn' + (v === k ? '.active' : ''), { role: 'radio', 'aria-checked': String(v === k), 'data-k': 'v' + k, onclick: () => { p.view = k; draw(el); } }, t))), h('div.kp-key', { 'aria-hidden': 'true' }, h('i.is-cable'), 'signal', h('i.is-joint'), 'joint, both ways'));
   const was = el.querySelector('.kp-room'), scroll = was ? [was.scrollLeft, was.scrollTop] : null;
   el.replaceChildren(bar, v === 'map' ? map(el) : table(el)); if (v === 'map') { inspect(el); lines(el); if (scroll) { const r = el.querySelector('.kp-room'); r.scrollLeft = scroll[0]; r.scrollTop = scroll[1]; } }
   for (const g of el.querySelectorAll('.k-rove')) K.rove(g);
@@ -169,7 +169,7 @@ function table(el) {
     const a = h('select.p-field', { 'aria-label': 'From', 'data-k': 'from', onchange: () => fill() }, opts('out', 1), opts('port')), b = h('select.p-field', { 'aria-label': 'To', 'data-k': 'to' });
     const read = x => { const [dir, ref] = x.value.split(' '), [part, id] = end(ref || '.'); return { dir, part, id }; };
     const fill = () => { const f = read(a); b.replaceChildren(...opts(f.dir === 'port' ? 'port' : 'in', f.dir !== 'port').filter(o => end(o.value.split(' ')[1])[0] !== f.part)); go.disabled = !b.options.length; };
-    const go = h('button.p-btn', { 'data-k': 'add', onclick: () => { const c = joined(el, read(a), read(b)); if (c) { tell(el, c); K.announce('Joined'); } } }, art('plus', 14), h('span.p-lbl', {}, 'JOIN')); fill();
+    const go = h('button.p-btn', { 'data-k': 'add', onclick: () => { const c = joined(el, read(a), read(b)); if (c) { tell(el, c); K.announce('Joined'); } } }, art('plus', 14), h('span.p-lbl', {}, 'Join')); fill();
     room.append(h('div.kp-add', { role: 'group', 'aria-label': 'Join two parts' }, a, h('span', { 'aria-hidden': 'true' }, 'to'), b, go));
   }
   return room;

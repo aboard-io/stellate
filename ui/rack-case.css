@@ -41,7 +41,7 @@
 .rc-pic { position: relative; display: block; flex: 0 0 auto; width: 100%; min-height: 60px; overflow: hidden; color: #ff9d8a; }
 .rc-mini { position: absolute; left: 0; top: 0; display: block; transform-origin: 0 0; pointer-events: none; }
 .rc-none { grid-column: 1 / -1; margin: 0; padding: 14px 10px; background: #16181c; }
-.rc-ghost { position: fixed; left: 0; top: 0; z-index: 9999; padding: 6px 10px; background: #ffb800; color: #111111; font: 700 11px/1.3 var(--mono); pointer-events: none; }
+.rc-ghost { position: fixed; left: 0; top: 0; z-index: 9999; padding: 6px 10px; background: #ffb800; color: #111111; font: 700 11px/1.3 var(--sans); pointer-events: none; }
 
 .rc-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #343842; flex: 0 0 auto; }
 .rc-cases button { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 104px; padding: 9px; border: 0; background: #16181c; color: #f4f1ea; text-align: left; cursor: pointer; }
@@ -51,12 +51,12 @@
 .rc-cases small { font-weight: 500; }
 .rc-fields { display: grid; gap: 7px; padding: 12px 10px; }
 .rc-fields label { display: grid; grid-template-columns: 70px 90px 1fr; align-items: center; gap: 8px; }
-.rc-drawer textarea { flex: 1 1 auto; min-height: 120px; margin: 0 8px; resize: none; white-space: pre; overflow: auto; font: 500 11px/1.5 var(--mono); }
+.rc-drawer textarea { flex: 1 1 auto; min-height: 120px; margin: 0 8px; resize: none; white-space: pre; overflow: auto; font: 500 11px/1.5 var(--sans); }
 .rc-made { display: flex; align-items: flex-end; gap: 10px; padding: 10px 8px 0; flex: 0 0 auto; }
 .rc-made .rc-pic { flex: 0 0 auto; width: auto; }
 
 .rc-start { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 6px 14px 24px; }
-.rc-start h2 { margin: 16px 0 8px; font: 700 13px/1.3 var(--mono); }
+.rc-start h2 { margin: 16px 0 8px; font: 700 13px/1.3 var(--sans); }
 .rc-begin { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1px; }
 .rc-begin button { outline: 1px solid #343842; display: flex; flex-direction: column; gap: 4px; min-height: 62px; padding: 10px; border: 0; background: #1b1d22; color: #f4f1ea; text-align: left; cursor: pointer; }
 .rc-begin button:hover { background: #2f323a; }

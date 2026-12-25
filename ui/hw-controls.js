@@ -1,5 +1,6 @@
-// STELLATE 88: the panel controls (ui/hw-controls.js, ui/hw-controls.css): the knob, the slider, the toggle, the
-// spinner and the patch jack, one drawing of each, in every rack, room and SPL panel. docs/HIG.md, "The Studio's
+// STELLATE 88: the panel controls (ui/hw-controls.js, ui/hw-controls.css): the knob, the slider and the switch, one drawing
+// of each, in every rack, room and SPL panel. They look as the page's do (ui/kit/plain.css) and take their colours from what
+// a setting does (ui/kit/controls.js); on a panel they are pictures of real ones (ui/kit/parts.js). docs/HIG.md, "The Studio's
 // knobs and sliders", says when to use which. Exports window.S88HwControls; the builders are strings and run in Node.
 (function (root) {
 'use strict';
@@ -9,67 +10,19 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-// A skin is colours alone: every panel has the same controls. cap and ptr: the knob or fader cap and the line on it;
-// arc: the value; track: the travel; rim: the 1 px line round a cap; tick: scale marks; ink and label: words.
-// (toggleStyle: the older name of a toggle's shape, kept as a class.)
-const SKINS = {
-  master: {
-    id: 'master', name: 'S88-MASTER', subtitle: 'Cream panel', toggleStyle: 'bat',
-    faceBg: '#F5F2E8', panelBg: '#E6E0D0', cap: '#1C1D20', ptr: '#FFFFFF', rim: '#111111', arc: '#E52521',
-    track: '#BEB6A2', tick: '#857D6B', led: '#1D5BFF', ink: '#111111', label: '#111111', nut: '#8E949E',
-  },
-  dfam: {
-    id: 'dfam', name: 'DRUM-88', subtitle: 'Black panel', toggleStyle: 'bat',
-    faceBg: '#1A1C20', panelBg: '#252930', cap: '#E9E6DC', ptr: '#111111', rim: '#000000', arc: '#E52521',
-    track: '#474C57', tick: '#8A909C', led: '#E52521', ink: '#F4F1EA', label: '#E4E6EC', nut: '#A0A6B0',
-  },
-  subh: {
-    id: 'subh', name: 'POLY-SUB 88', subtitle: 'Blue panel', toggleStyle: 'slide',
-    faceBg: '#0F213D', panelBg: '#173056', cap: '#E6EEF6', ptr: '#0F213D', rim: '#050B14', arc: '#00C2FF',
-    track: '#345786', tick: '#7FA6CF', led: '#FFB800', ink: '#F0F6FC', label: '#CBE8FA', nut: '#8AB4D8',
-  },
-  m32: {
-    id: 'm32', name: 'MONO-32', subtitle: 'Brown panel', toggleStyle: 'rocker',
-    faceBg: '#25211D', panelBg: '#332D27', cap: '#EBE4D8', ptr: '#1A1613', rim: '#000000', arc: '#F07C00',
-    track: '#5A4F45', tick: '#9C8F80', led: '#00A859', ink: '#F5EFE6', label: '#EFE7DA', nut: '#ABA194',
-  },
-  acid303: {
-    id: 'acid303', name: 'ACID BOX', subtitle: 'Silver panel', toggleStyle: 'slide',
-    faceBg: '#E0E3E8', panelBg: '#CCD1D9', cap: '#1F2229', ptr: '#FFFFFF', rim: '#111111', arc: '#1D5BFF',
-    track: '#9CA5B4', tick: '#6B7482', led: '#FFB800', ink: '#111111', label: '#111111', nut: '#5D6573',
-  },
-  tr808: {
-    id: 'tr808', name: 'BOOM BOX', subtitle: 'Graphite panel', toggleStyle: 'rocker',
-    faceBg: '#1D1E22', panelBg: '#292B31', cap: '#F5F1E3', ptr: '#111111', rim: '#000000', arc: '#F07C00',
-    track: '#4B4F5B', tick: '#8F939E', led: '#FFB800', ink: '#F5F1E3', label: '#F5F1E3', nut: '#8A8E99',
-  },
-};
-// the page's own colours, whatever its theme: a control on a card rather than a faceplate
-const STUDIO = {
-  id: 'studio', name: 'STUDIO', subtitle: 'The page', toggleStyle: 'bat',
-  faceBg: 'var(--surf)', panelBg: 'var(--rec)', cap: 'var(--ink)', ptr: 'var(--surf)', rim: 'var(--ink)', arc: 'var(--amber)',
-  track: 'var(--line)', tick: 'var(--mut)', led: 'var(--amber)', ink: 'var(--ink)', label: 'var(--ink)', nut: 'var(--mut)',
-};
+/** a label as the page writes it */
+const said = t => { const L = root.S88MusicLabels; return t == null ? '' : L ? L.sentence(t) : String(t); };
+/** a setting's colour: the one given, else by what it does to the sound, as on the page */
+const hue = o => o.accent || root.S88Controls?.look({ label: String(o.name || o.label || '') }).hue || '';
 
 // Three sizes: sm a trim or a step, md the standard, lg the one main control of a panel. px the picture's side, ring the
 // value's radius and w its width, cap the knob's radius, ptr its pointer's width, tick a stepped position's.
 const SIZES = {
-  sm: { px: 34, ring: 13.5, w: 3, cap: 10, ptr: 2.5, tick: 2 },
-  md: { px: 48, ring: 20, w: 3, cap: 15.5, ptr: 3, tick: 2.5 },
-  lg: { px: 68, ring: 29, w: 4, cap: 23, ptr: 4, tick: 3 },
+  sm: { px: 40, ring: 16.8, w: 3, cap: 12.4, ptr: 2.4, tick: 2 },
+  md: { px: 56, ring: 23.5, w: 4, cap: 17.4, ptr: 3, tick: 2.5 },
+  lg: { px: 84, ring: 35.3, w: 6, cap: 26, ptr: 4.6, tick: 3 },
 };
 const SWEEP = 270, FROM = -135; // 7:30 to 4:30
-
-function getSkin(skinId) {
-  return SKINS[skinId] || (skinId === 'studio' ? STUDIO : SKINS.m32);
-}
-const skinCss = sk => `.hw-skin-${sk.id}{--k-cap:${sk.cap};--k-ptr:${sk.ptr || sk.ink};--k-rim:${sk.rim || '#000000'};--k-acc:${sk.arc};--k-trk:${sk.track};--k-tick:${sk.tick};--k-ink:${sk.ink};--k-lbl:${sk.label}}`;
-if (typeof document !== 'undefined' && document.head) {
-  const st = document.createElement('style');
-  st.id = 'hw-skins';
-  st.textContent = [STUDIO, ...Object.values(SKINS)].map(skinCss).join('\n');
-  document.head.appendChild(st);
-}
 
 // ---- values: a place 0..1 along the travel, and what is written there
 
@@ -165,10 +118,10 @@ function readSpec(o) {
 const attrsOf = o => Object.entries(o.attrs || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('');
 
 function openTag(kind, o, s, cls) {
-  const skin = getSkin(o.skin), size = SIZES[o.size] ? o.size : 'md', label = o.label != null ? String(o.label) : '';
+  const size = SIZES[o.size] ? o.size : 'md', label = o.part ? String(o.label ?? '') : said(o.label), accent = o.part ? o.accent : hue(o);
   const text = o.valueText != null ? String(o.valueText) : formatValue(s.val, s);
-  const style = (o.accent ? `--k-acc:${esc(o.accent)};` : '') + (o.style || '');
-  return { label, text, size, open: `<div class="hw-ctl ${cls} hw-sz-${size} hw-skin-${skin.id}${o.cls ? ' ' + o.cls : ''}" role="slider" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(o.name || label)}"${kind === 'slider' ? ` aria-orientation="${o.vertical === false ? 'horizontal' : 'vertical'}"` : ''} aria-valuemin="${s.min}" aria-valuemax="${s.max}" aria-valuenow="${s.val}" aria-valuetext="${esc(text)}"${o.disabled ? ' aria-disabled="true"' : ''} data-hw-${kind}="1" data-hw-skin="${skin.id}" data-hw-size="${size}" data-hw-min="${s.min}" data-hw-max="${s.max}" data-hw-step="${s.step}"${o.fine ? ` data-hw-fine="${o.fine}"` : ''} data-hw-def="${s.def}" data-hw-bipolar="${s.bipolar ? '1' : '0'}" data-hw-curve="${s.curve}" data-hw-notches="${s.notches}" data-hw-unit="${esc(s.unit)}"${style ? ` style="${style}"` : ''} title="${esc(o.tip || o.name || label)}. Drag; Shift is fine. Double-click resets. Type a value."${attrsOf(o)}>` };
+  const style = (accent ? `--k-acc:${esc(accent)};` : '') + (o.style || '');
+  return { label, text, size, open: `<div class="hw-ctl ${cls} hw-sz-${size}${o.cls ? ' ' + o.cls : ''}" role="slider" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(o.name || label)}"${kind === 'slider' ? ` aria-orientation="${o.vertical === false ? 'horizontal' : 'vertical'}"` : ''} aria-valuemin="${s.min}" aria-valuemax="${s.max}" aria-valuenow="${s.val}" aria-valuetext="${esc(text)}"${o.disabled ? ' aria-disabled="true"' : ''} data-hw-${kind}="1" data-hw-size="${size}" data-hw-min="${s.min}" data-hw-max="${s.max}" data-hw-step="${s.step}"${o.fine ? ` data-hw-fine="${o.fine}"` : ''} data-hw-def="${s.def}" data-hw-bipolar="${s.bipolar ? '1' : '0'}" data-hw-curve="${s.curve}" data-hw-notches="${s.notches}" data-hw-unit="${esc(s.unit)}"${style ? ` style="${style}"` : ''} title="${esc(o.tip || o.name || label)}. Drag; Shift is fine. Double-click resets. Type a value."${attrsOf(o)}>` };
 }
 
 // PART: the same control as a picture of a real one (ui/kit/parts.js), its cap any colour. Its element says all the same things.
@@ -187,50 +140,22 @@ function renderKnobHtml(opts) {
   const o = opts || {}, s = readSpec(o), t = openTag('knob', o, s, 'hw-knob'), g = SIZES[t.size], c = g.px / 2, u = normFor(s.val, s.min, s.max, s.curve);
   const track = s.notches ? notches(g, s.notches, 0, 1) : arcPathFor(c, c, g.ring, FROM, -FROM);
   const width = s.notches ? g.tick : g.w, m = o.mod, dot = m && polar(c, c, g.ring, angle(m.now ?? u));
-  return `${t.open}<span class="hw-lbl hw-knob-lbl">${esc(t.label)}</span><svg class="hw-knob-svg" viewBox="0 0 ${g.px} ${g.px}" width="${g.px}" height="${g.px}" aria-hidden="true"><path class="hw-knob-track" d="${track}" stroke-width="${width}"/><path class="hw-knob-arc" d="${valuePath(g, s, u)}" stroke-width="${width}"/>${s.bipolar ? `<path class="hw-knob-zero" d="${spoke(c, g.ring - g.w / 2, c, angle(s.origin))}"/>` : ''}${m ? `<path class="hw-knob-mod" d="${arcPathFor(c, c, c - 1.5, angle(m.lo), angle(m.hi))}"/><circle class="hw-knob-now" r="2.5" cx="${dot.x.toFixed(2)}" cy="${dot.y.toFixed(2)}"/>` : ''}<circle class="hw-knob-cap" cx="${c}" cy="${c}" r="${g.cap}"/><g class="hw-knob-rotor" transform="rotate(${angle(u).toFixed(1)} ${c} ${c})"><path class="hw-knob-ptr" d="M${c},${(c - g.cap * 0.2).toFixed(1)}V${(c - g.cap + 1).toFixed(1)}" stroke-width="${g.ptr}"/></g></svg><span class="hw-val hw-knob-val">${esc(t.text)}</span></div>`;
+  return `${t.open}<span class="hw-lbl hw-knob-lbl">${esc(t.label)}</span><svg class="hw-knob-svg" viewBox="0 0 ${g.px} ${g.px}" width="${g.px}" height="${g.px}" aria-hidden="true"><path class="hw-knob-track" d="${track}" stroke-width="${width}"/><path class="hw-knob-arc" d="${valuePath(g, s, u)}" stroke-width="${width}"/>${s.bipolar ? `<path class="hw-knob-zero" d="${spoke(c, g.ring - g.w / 2, c, angle(s.origin))}"/>` : ''}${m ? `<path class="hw-knob-mod" d="${arcPathFor(c, c, c - 1.5, angle(m.lo), angle(m.hi))}"/><circle class="hw-knob-now" r="2.5" cx="${dot.x.toFixed(2)}" cy="${dot.y.toFixed(2)}"/>` : ''}<circle class="hw-knob-foot" cx="${c}" cy="${c * 1.1}" r="${g.cap}"/><circle class="hw-knob-cap" cx="${c}" cy="${c}" r="${g.cap}"/><g class="hw-knob-rotor" transform="rotate(${angle(u).toFixed(1)} ${c} ${c})"><path class="hw-knob-ptr" d="M${c},${(c - g.cap * 0.55).toFixed(1)}V${(c - g.cap * 0.88).toFixed(1)}" stroke-width="${g.ptr}"/></g></svg><span class="hw-val hw-knob-val">${esc(t.text)}</span></div>`;
 }
 
 /** where a slider's fill lies, from its origin to the value */
 const fillStyle = (origin, u) => `--p:${u.toFixed(4)};--a:${Math.min(origin, u).toFixed(4)};--n:${Math.abs(u - origin).toFixed(4)}`;
-
-/** the scale: marks at every tenth (a stepped slider's own places), the ends and the middle or zero long */
-function scalePath(s, size, vertical) {
-  const n = s.notches ? s.notches - 1 : size === 'sm' ? 0 : 10, at = new Set(s.bipolar ? [0, 1, s.origin] : s.notches ? [0, 1] : [0, 1, 0.5]);
-  const line = (u, a, b) => { const p = (100 * (vertical ? 1 - u : u)).toFixed(2); return vertical ? `M${a} ${p}H${b}M${100 - b} ${p}H${100 - a}` : `M${p} ${a}V${b}M${p} ${100 - b}V${100 - a}`; };
-  let d = '';
-  for (let i = 0; i <= n && n; i++) if (![...at].some(q => Math.abs(q - i / n) < 0.02)) d += line(i / n, 14, 34);
-  for (const u of at) d += line(u, 0, 34);
-  return d;
-}
 
 /** a slider: the knob's options, vertical (false: across) and length (px; an across one fills its box) */
 function renderSliderHtml(opts) {
   if (opts && opts.part && PT() && opts.vertical !== false) return rendered('slider', opts);
   const o = opts || {}, s = readSpec(o), vertical = o.vertical !== false, len = o.length ? `--sl-len:${Number(o.length)}px;` : '';
   const u = normFor(s.val, s.min, s.max, s.curve), t = openTag('slider', Object.assign({}, o, { style: len + fillStyle(s.origin, u) }), s, vertical ? 'hw-slider hw-sl-v' : 'hw-slider hw-sl-h'), m = o.mod;
-  return `${t.open}<span class="hw-lbl hw-sl-lbl">${esc(t.label)}</span><span class="hw-sl-body"><span class="hw-sl-rail"><svg class="hw-sl-marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${scalePath(s, t.size, vertical)}"/></svg><span class="hw-sl-slot"></span><span class="hw-sl-fill"></span>${m ? `<span class="hw-sl-mod" style="--a:${m.lo};--n:${m.hi - m.lo}"></span>` : ''}<span class="hw-sl-cap"></span></span></span><span class="hw-val hw-sl-val">${esc(t.text)}</span></div>`;
+  return `${t.open}<span class="hw-lbl hw-sl-lbl">${esc(t.label)}</span><span class="hw-sl-body"><span class="hw-sl-rail"><span class="hw-sl-slot"></span><span class="hw-sl-fill"></span>${m ? `<span class="hw-sl-mod" style="--a:${m.lo};--n:${m.hi - m.lo}"></span>` : ''}<span class="hw-sl-cap"></span></span></span><span class="hw-val hw-sl-val">${esc(t.text)}</span></div>`;
 }
 
-/** a switch of two states: a short slot with its cap at one end */
-function renderToggleHtml(opts) {
-  if (opts && opts.part && PT()) return PT().toggle(opts);
-  const o = opts || {}, skin = getSkin(o.skin), isOn = !!o.on, label = o.label != null ? String(o.label) : '';
-  const text = o.valueText != null ? String(o.valueText) : (isOn ? (o.onLabel ?? 'ON') : (o.offLabel ?? 'OFF'));
-  return `<button type="button" class="hw-toggle hw-tog-${o.style || skin.toggleStyle || 'bat'} hw-skin-${skin.id}${isOn ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" aria-pressed="${isOn}"${o.name ? ` aria-label="${esc(o.name)}: ${esc(text)}"` : ''} title="${esc(label)}: ${esc(text)}"${attrsOf(o)}><span class="hw-lbl hw-tog-lbl">${esc(label)}</span><span class="hw-tog-body"><span class="hw-tog-cap"></span></span><span class="hw-val hw-tog-val">${esc(text)}</span></button>`;
-}
-
-function renderJackHtml(opts) {
-  const o = opts || {};
-  const skin = getSkin(o.skin);
-  const sig = o.sig || 'cv';
-  const col = sig === 'audio' ? '#E52521' : (sig === 'trig' ? '#00C2FF' : '#FFB800');
-  const ring = o.patched ? col : skin.nut;
-  return `<svg class="hw-jack-svg er-jack-socket" viewBox="0 0 18 18" width="14" height="14" aria-hidden="true">
-    <polygon points="9,1 16,5 16,13 9,17 2,13 2,5" fill="${ring}" stroke="#000000" stroke-width="1.6"/>
-    <circle cx="9" cy="9" r="5" fill="${col}" stroke="#000000" stroke-width="1.1"/>
-    <circle cx="9" cy="9" r="2.6" fill="#0B0C0E"/>
-  </svg>`;
-}
+/** a panel's switch of two states. (In a room a switch is a button that stays down) */
+const renderToggleHtml = opts => PT().toggle(opts);
 
 // ---- the hands
 
@@ -460,97 +385,8 @@ function attachControl(el, first, host) {
   };
 }
 
-function renderSpinnerHtml(opts) {
-  const o = opts || {};
-  const skin = getSkin(o.skin);
-  const optsList = Array.isArray(o.options) && o.options.length ? o.options.map(String) : ['A', 'B', 'C'];
-  const n = optsList.length;
-  const idx = ((Math.round(Number(o.index) || 0) % n) + n) % n;
-  const curTxt = optsList[idx];
-  const ledLimit = Number(o.ledLimit) > 0 ? Number(o.ledLimit) : 4;
-  const useLeds = n <= ledLimit;
-  const label = o.label != null ? String(o.label) : '';
-  const inlineCls = o.inline ? ' hw-spin-inline' : '';
-  const dataAttrs = [];
-  if (o.attrs) {
-    for (const [k, v] of Object.entries(o.attrs)) dataAttrs.push(` ${k}="${esc(v)}"`);
-  }
-  const cls = `hw-spinner ${useLeds ? 'hw-spin-leds' : 'hw-spin-readout'}${inlineCls} hw-skin-${skin.id}${o.cls ? ' ' + o.cls : ''}`;
-  const commonAttrs = `data-hw-spinner="1" data-hw-spin-mode="${useLeds ? 'leds' : 'readout'}" data-hw-spin-idx="${idx}" data-hw-spin-opts="${esc(JSON.stringify(optsList))}" data-hw-skin="${skin.id}" aria-label="${esc(label ? (o.name || label) + ': ' + curTxt : curTxt)}" title="${esc(label ? label + ': ' + curTxt : curTxt)} (click to cycle)"${dataAttrs.join('')}`;
-
-  if (useLeds) {
-    const rows = optsList.map((opt, i) => {
-      const on = i === idx;
-      const optStyle = on ? `border-color:${skin.arc};color:${skin.ink}` : `color:${skin.label}`;
-      return `<span class="hw-spin-opt${on ? ' is-active' : ''}" data-hw-opt-idx="${i}" style="${optStyle}"><span class="hw-led${on ? ' on' : ''}" style="${on ? 'background:' + skin.led : ''}"></span><span class="hw-spin-opt-txt">${esc(opt)}</span></span>`;
-    }).join('');
-    return `<button type="button" class="${cls}" ${commonAttrs}>
-      ${label ? `<span class="hw-spin-lbl" style="color:${skin.label}">${esc(label)}</span>` : ''}
-      <span class="hw-spin-opts">${rows}</span>
-    </button>`;
-  }
-
-  return `<button type="button" class="${cls}" ${commonAttrs}>
-    ${label ? `<span class="hw-spin-lbl" style="color:${skin.label}">${esc(label)}</span>` : ''}
-    <span class="hw-spin-screen" style="border-color:${skin.arc}"><span class="hw-spin-val">${esc(curTxt)}</span><span class="hw-spin-idx" style="color:${skin.arc}">${idx + 1}/${n}</span></span>
-  </button>`;
-}
-
-function stepSpinnerElement(el, onChange) {
-  if (!el) return;
-  let optsList = [];
-  try { optsList = JSON.parse(el.dataset.hwSpinOpts || '[]'); } catch (_) { optsList = []; }
-  if (!Array.isArray(optsList) || !optsList.length) return;
-  const n = optsList.length;
-  const curIdx = Number(el.dataset.hwSpinIdx || 0);
-  const nextIdx = ((curIdx + 1) % n + n) % n;
-  const nextTxt = String(optsList[nextIdx]);
-  const skin = getSkin(el.dataset.hwSkin);
-  const mode = el.dataset.hwSpinMode || (n <= 4 ? 'leds' : 'readout');
-  const lbl = el.querySelector('.hw-spin-lbl')?.textContent || '';
-
-  el.dataset.hwSpinIdx = String(nextIdx);
-  el.setAttribute('aria-label', lbl ? `${lbl}: ${nextTxt}` : nextTxt);
-  el.setAttribute('title', msg('hw-controls-click-to-cycle',{choice:lbl ? lbl + ': ' + nextTxt : nextTxt}));
-
-  if (mode === 'leds') {
-    el.querySelectorAll('.hw-spin-opt').forEach(optEl => {
-      const on = Number(optEl.dataset.hwOptIdx) === nextIdx;
-      optEl.classList.toggle('is-active', on);
-      optEl.style.borderColor = on ? skin.arc : 'transparent';
-      optEl.style.color = on ? skin.ink : skin.label;
-      const led = optEl.querySelector('.hw-led');
-      if (led) {
-        led.classList.toggle('on', on);
-        led.style.background = on ? skin.led : '';
-      }
-    });
-  } else {
-    const valEl = el.querySelector('.hw-spin-val');
-    const idxEl = el.querySelector('.hw-spin-idx');
-    if (valEl) valEl.textContent = nextTxt;
-    if (idxEl) idxEl.textContent = `${nextIdx + 1}/${n}`;
-  }
-
-  if (onChange) onChange(el, nextIdx, nextTxt);
-}
-
-function bindSpinners(rootEl, onChange) {
-  if (!rootEl) return;
-  rootEl.querySelectorAll('[data-hw-spinner]').forEach(el => {
-    if (el._hwSpinBound) return;
-    el._hwSpinBound = true;
-    el.addEventListener('click', ev => {
-      ev.stopPropagation();
-      stepSpinnerElement(el, onChange);
-    });
-  });
-}
-
 root.S88HwControls = {
-  SKINS,
   SIZES,
-  getSkin,
   knobAngleFor,
   arcPathFor,
   normFor,
@@ -560,14 +396,10 @@ root.S88HwControls = {
   renderKnobHtml,
   renderSliderHtml,
   renderToggleHtml,
-  renderSpinnerHtml,
-  renderJackHtml,
   updateKnobElement,
   updateMod,
-  stepSpinnerElement,
   attachControl,
   bindControls,
   bindKnobs: bindControls,
-  bindSpinners,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

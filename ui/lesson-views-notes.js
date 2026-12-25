@@ -216,7 +216,7 @@ views.band = c => {
   const go = (/** @type {string} */ g) => { open(false); change.focus({ preventScroll: true }); ex('room.genre', { name: g }); };
   // tempo and swing: the lessons ask for them
   const dial = (/** @type {string} */ id, /** @type {string} */ lbl, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {(v: number) => string} */ txt, /** @type {() => number} */ get) => {
-    const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get()); return { control: 'slider', lbl, lo, hi, step: 1, val: v, def: v, txt: txt(v), opts: { skin: 'master', vertical: false, length: 200 } }; };
+    const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get()); return { control: 'slider', lbl, lo, hi, step: 1, val: v, def: v, txt: txt(v), opts: { vertical: false, length: 200 } }; };
     root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v, /** @type {boolean} */ quiet) => C.exec(id, { value: v }, quiet ? { merge: 'lesson.' + id } : {}) });
     return { f, paint: () => { const s = spec(); live(f, s.txt, () => f.updateInfoSpec(s)); } };
   };
@@ -355,7 +355,7 @@ views.cube = c => {
     return s;
   };
   const slider = (/** @type {string} */ lbl, /** @type {number} */ hi, /** @type {() => number} */ get, /** @type {(v: number, quiet: boolean) => void} */ setTo, /** @type {(v: number) => string} */ txt = String) => {
-    const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get()); return { control: 'slider', lbl, lo: 0, hi, step: 1, val: v, def: 0, txt: txt(v), opts: { skin: 'master', vertical: false, length: 240 } }; };
+    const f = h('div.ln-dial', null), spec = () => { const v = Math.round(get()); return { control: 'slider', lbl, lo: 0, hi, step: 1, val: v, def: 0, txt: txt(v), opts: { vertical: false, length: 240 } }; };
     root.S88HwControls.attachControl(f, spec(), { update: setTo }); f.paint = () => { const s = spec(); live(f, String(s.val) + s.txt, () => f.updateInfoSpec(s)); }; return f;
   };
   const named = (/** @type {string} */ t, /** @type {any} */ x, note = '') => h('figure.ln-fig', null, h('figcaption', null, h('b', null, t), note ? h('span', null, note) : null), x);

@@ -71,7 +71,7 @@ function chords(g, x, y, w, h, named) {
   return c.map((d, i) => {
     const k = ((d % 7) + 7) % 7, bh = named ? 15 : 5, by = y + (h - bh) * (1 - k / 6), home = k === 0, x0 = x + i * cw;
     return '<rect x="' + (x0 + 0.5).toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + (cw - 1).toFixed(1) + '" height="' + bh + '" fill="' + (home ? 'var(--ink)' : 'var(--blue)') + '"/>' +
-      (named ? '<text x="' + (x0 + cw / 2).toFixed(1) + '" y="' + (by + 11).toFixed(1) + '" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="700" fill="' + (home ? 'var(--surf)' : '#fff') + '">' + esc(numeral(g, d)) + '</text>' : '');
+      (named ? '<text x="' + (x0 + cw / 2).toFixed(1) + '" y="' + (by + 11).toFixed(1) + '" text-anchor="middle" font-family="var(--sans)" font-size="10" font-weight="700" fill="' + (home ? 'var(--surf)' : '#fff') + '">' + esc(numeral(g, d)) + '</text>' : '');
   }).join('');
 }
 function drumsOf(g) { return LANES.filter(([k]) => g.drums && [...String(g.drums[k] || '')].some(isHit)); }

@@ -5,6 +5,8 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
+/** a script's words as the page writes them: many are typed in capitals */
+const said = t => (root.S88MusicLabels ? root.S88MusicLabels.sentence(t) : String(t ?? ''));
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
@@ -567,24 +569,18 @@ function bindDrag(el, onMove, onStart, onEnd) {
 
 // a room's settings as panel knobs (ui/hw-controls.js), each 0 to 1: [key, label, value now]
 function knobBank(attr, list) {
-  return `<div class="hw-bank">${list.map(([k, label, v, def]) => root.S88HwControls.renderKnobHtml({ skin: 'studio', label, min: 0, max: 100, value: Math.round(v * 100), def: Math.round((def ?? v) * 100), unit: '%', attrs: { [attr]: k } })).join('')}</div>`;
+  return `<div class="hw-bank">${list.map(([k, label, v, def]) => root.S88HwControls.renderKnobHtml({ label, min: 0, max: 100, value: Math.round(v * 100), def: Math.round((def ?? v) * 100), unit: '%', attrs: { [attr]: k } })).join('')}</div>`;
 }
 
+/** a studio on the page, whose bar already has its name: what it is, its script, and what it has */
 function renderChrome(spec, bodyHtml) {
   return `
     <div class="sr-wrap">
       <div class="sr-head">
-        <button type="button" class="p-btn" data-sr-act="back">← ALL STUDIOS</button>
-        <div class="sr-head-meta">
-          <div class="sr-head-title-row">
-            <span class="sr-kind-badge">${esc(spec.kind.toUpperCase())}</span>
-            <span class="sr-head-title">${esc(spec.title)}</span>
-          </div>
-          <div class="sr-head-about">${esc(spec.about)}</div>
-        </div>
-        <button type="button" class="p-btn" data-sr-act="view_spl">VIEW SPL</button>
+        <p class="sr-about">${esc(said(spec.about))}</p>
+        <button type="button" class="p-btn" data-sr-act="view_spl">${msg('studio-runner-script')}</button>
       </div>
-      ${spec.error ? `<div class="sr-warn">Note: ${esc(spec.error)} — interactive fallback active.</div>` : ''}
+      ${spec.error ? `<p class="sr-warn">${msg('studio-runner-could-not-read', { error: esc(spec.error) })}</p>` : ''}
       <div class="sr-body">${bodyHtml}</div>
     </div>`;
 }
@@ -592,14 +588,8 @@ function renderChrome(spec, bodyHtml) {
 function wireChrome(container, spec, host, roomPath) {
   container.querySelectorAll('[data-sr-act]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const act = btn.getAttribute('data-sr-act');
-      if (act === 'back') {
-        stopAll();
-        if (host && host.setApp) host.setApp('gallery');
-      } else if (act === 'view_spl') {
-        stopAll();
-        if (host && host.openInIde) host.openInIde(roomPath || ('spl/studios/' + spec.id + '.spl'), spec.title, 'studios');
-      }
+      stopAll();
+      if (host && host.openInIde) host.openInIde(roomPath || ('spl/studios/' + spec.id + '.spl'), spec.title, 'studios');
     });
   });
 }
@@ -651,7 +641,7 @@ function renderSdkStudio(container, spec, host, roomPath) {
   runtime.activeCleanup.push(stopJam);
 
   function interp(str) {
-    return String(str == null ? '' : str)
+    return said(str)
       .replace(/\{state\.([a-zA-Z0-9_]+)\}/g, (_, k) => String(st.state[k] != null ? st.state[k] : ''))
       .replace(/\{song\}/g, String((songNow && songNow.name) || 'SONG'))
       .replace(/\{bpm\}/g, String((songNow && songNow.bpm) || 120))
@@ -741,19 +731,18 @@ function renderSdkStudio(container, spec, host, roomPath) {
       return `<div class="sr-sdk-split is-${dir}">${inner}</div>`;
     }
     if (k === 'panel') {
-      return `<div class="raw-card sr-sdk-panel"><div class="raw-card-title">${esc(interp(node.title || 'PANEL'))}</div>${renderNode(node.body)}</div>`;
+      return `<div class="raw-card sr-sdk-panel">${node.title ? `<div class="raw-card-title">${esc(interp(node.title))}</div>` : ''}${renderNode(node.body)}</div>`;
     }
     if (k === 'tabs') {
       const items = Array.isArray(node.items) ? node.items : [];
-      return items.map(it => [it, renderNode(it.body)]).filter(x => x[1]).map(([it, body]) => `<div class="raw-card"><div class="raw-card-title">${esc(interp(it.label || 'TAB'))}</div>${body}</div>`).join('');
+      return items.map(it => [it, renderNode(it.body)]).filter(x => x[1]).map(([it, body]) => `<div class="raw-card"><div class="raw-card-title">${esc(interp(it.label))}</div>${body}</div>`).join('');
     }
     if (k === 'jam_bar') {
-      return `<div class="sr-toolbar">
-        <button type="button" class="p-btn ${st.playing ? 'active t-red' : 't-green'}" data-sdk-jam="play">${st.playing ? 'STOP' : 'PLAY'}</button>
-        <span class="sr-kind-badge">${esc(songNow.bpm || 120)} BPM</span>
-        <span class="sr-mono">${esc(interp('{song} · {track}'))}</span>
-        <button type="button" class="p-btn t-amber" data-sdk-jam="drop">DROP</button>
-        <button type="button" class="p-btn t-blue" data-sdk-jam="swell">SWELL</button>
+      return `<div class="raw-cluster">
+        <button type="button" class="p-btn primary active" data-sdk-jam="play">${st.playing ? msg('studio-runner-stop') : msg('studio-runner-play')}</button>
+        <button type="button" class="p-btn" data-sdk-jam="drop">${msg('studio-runner-drop')}</button>
+        <button type="button" class="p-btn" data-sdk-jam="swell">${msg('studio-runner-swell')}</button>
+        <span class="sr-say">${esc(interp('{song} · {track}'))} · ${root.S88Units.bpm(songNow.bpm || 120)}</span>
       </div>`;
     }
     if (k === 'canvas' || k === 'canvas_view') {
@@ -768,40 +757,37 @@ function renderSdkStudio(container, spec, host, roomPath) {
         <div class="sr-xy-cross-x" style="left:${xp}%"></div>
         <div class="sr-xy-cross-y" style="top:${yp}%"></div>
         <div class="sr-xy-dot" style="left:${xp}%;top:${yp}%"></div>
-        <span class="sr-xy-lbl">${esc((node.x && node.x.label) || 'X')} ${xp}% / ${esc((node.y && node.y.label) || 'Y')} ${100 - yp}%</span>
+        <span class="sr-xy-lbl">${esc(said((node.x && node.x.label) || 'X'))} ${xp}%, ${esc(said((node.y && node.y.label) || 'Y'))} ${100 - yp}%</span>
       </div>`;
     }
     if (k === 'auto_lane') {
       const pts = st.autoPts;
       const poly = pts.map(p => `${Math.round(p.x * 360)},${Math.round((1 - p.y) * 90 + 10)}`).join(' ');
       const dots = pts.map((p, i) => `<circle class="sr-auto-dot" data-sdk-ap="${i}" cx="${Math.round(p.x * 360)}" cy="${Math.round((1 - p.y) * 90 + 10)}" r="7"></circle>`).join('');
-      return `<div class="sr-auto-wrap">
-        <svg viewBox="0 0 360 110" class="sr-auto-svg" data-sdk-auto="1">
-          <polyline points="${poly}" class="sr-auto-line"></polyline>
-          ${dots}
+      return `<svg viewBox="0 0 360 110" preserveAspectRatio="none" class="sr-auto-svg" data-sdk-auto="1">
+          <polyline points="${poly}" class="sr-auto-line" vector-effect="non-scaling-stroke"></polyline>${dots}
         </svg>
-        <div class="sr-auto-hint">Press to add a point. Drag one to move it.</div>
-      </div>`;
+        <p class="sr-say">${msg('studio-runner-press-to-add-a-point')}</p>`;
     }
     if (root.S88SdkPanels.has(k)) return root.S88SdkPanels.draw(node, k === 'song_form' && !(songNow.sections || []).length ? { sections: DEFAULT_FORM } : songNow);
     if (k === 'mixer') {
       const trs = Array.isArray(node.tracks) ? node.tracks : [0, 1, 2, 3];
       return `<div class="hw-bank">${trs.map(ti => {
         const tr = (songNow && songNow.tracks && songNow.tracks[ti]) || { level: 80 };
-        return root.S88HwControls.renderSliderHtml({ skin: 'studio', label: String(tr.name || 'T' + (ti + 1)).slice(0, 8), name: (tr.name || 'Track ' + (ti + 1)) + ' level', value: tr.level ?? 80, def: 80, attrs: { 'data-sdk-mix': ti } });
+        return root.S88HwControls.renderSliderHtml({ label: String(tr.name || msg('studio-runner-track', { n: ti + 1 })).slice(0, 10), name: msg('studio-runner-level-of', { name: tr.name || msg('studio-runner-track', { n: ti + 1 }) }), value: tr.level ?? 80, def: 80, attrs: { 'data-sdk-mix': ti } });
       }).join('')}</div>`;
     }
     if (k === 'keyboard') {
       const oct = Number(node.oct) || 4;
       const tr = Number(node.track) || 1;
       const notes = [0, 2, 4, 5, 7, 9, 11, 12];
-      return `<div class="raw-cluster k-rove" role="toolbar" aria-label="Keys">${notes.map(semi => {
+      return `<div class="raw-cluster k-rove" role="toolbar" aria-label="${msg('studio-runner-keys')}">${notes.map(semi => {
         const m = oct * 12 + semi;
-        return `<button type="button" class="p-btn sr-key-btn" data-sdk-note="${tr}:${m}">${midiName(m)}</button>`;
+        return `<button type="button" class="p-btn" data-sdk-note="${tr}:${m}">${midiName(m)}</button>`;
       }).join('')}</div>`;
     }
     if (k === 'chip_macros' || k === 'knobs' || k === 'synth_face') {
-      return knobBank('data-sdk-param', [['cutoff', 'CUTOFF', st.params.cutoff], ['res', 'RESONANCE', st.params.res], ['send', 'SPACE', st.params.send], ['drive', 'DRIVE', st.params.drive]]);
+      return knobBank('data-sdk-param', [['cutoff', msg('studio-runner-cutoff'), st.params.cutoff], ['res', msg('studio-runner-resonance'), st.params.res], ['send', msg('studio-runner-space'), st.params.send], ['drive', msg('studio-runner-drive'), st.params.drive]]);
     }
     return '';
   }
@@ -815,14 +801,14 @@ function renderSdkStudio(container, spec, host, roomPath) {
     const done = checkLessonStep(step);
     const coachHtml = step ? `
       <div class="sr-coach${done ? ' is-done' : ''}">
-        <span class="sr-kind-badge">${done ? 'DONE' : `STEP ${st.coachIdx + 1}/${lesson.length}`}</span>
-        <span class="sr-coach-txt"><strong>${esc(step.goal || step.title || '')}</strong> — ${esc(step.ask || step.hint || '')}</span>
-        <button type="button" class="p-btn" data-sdk-coach="-1">PREV</button>
-        <button type="button" class="p-btn t-amber" data-sdk-coach="1">NEXT</button>
+        <span class="sr-coach-n">${done ? msg('studio-runner-done') : msg('studio-runner-step-of', { n: st.coachIdx + 1, all: lesson.length })}</span>
+        <p><strong>${esc(said(step.goal || step.title || ''))}</strong> ${esc(said(step.ask || step.hint || ''))}</p>
+        <button type="button" class="p-btn" data-sdk-coach="-1"${st.coachIdx ? '' : ' disabled'}>${msg('studio-runner-back')}</button>
+        <button type="button" class="p-btn" data-sdk-coach="1"${st.coachIdx < lesson.length - 1 ? '' : ' disabled'}>${msg('studio-runner-next')}</button>
       </div>` : '';
 
     still();
-    container.innerHTML = renderChrome(spec, layoutHtml + coachHtml);
+    container.innerHTML = renderChrome(spec, coachHtml + layoutHtml);
     wireChrome(container, spec, host, roomPath);
     container.querySelectorAll('.sr-canvas-view').forEach((el, i) => moving.push(root.S88SdkCanvas.start(el.parentElement, canvases[i], canvasWith(i))));
 
@@ -962,11 +948,11 @@ function renderDspToolStudio(container, spec, host, roomPath) {
     const nodeEls = nodes.map(n => {
       const id = String(n[0]), ty = String(n[1] || 'NODE');
       const x = Number(n[2]) || 20, y = Number(n[3]) || 20;
-      const fill = ty === 'IN' || ty === 'OUT' ? '#FFB800' : (ty === 'KNOB' ? '#38BDF8' : '#F4F1EA');
-      return `<g transform="translate(${x},${y})">
-        <rect width="84" height="40" fill="${fill}" stroke="#111" stroke-width="2"></rect>
-        <text x="42" y="18" text-anchor="middle" class="sr-dsp-ty">${esc(ty)}</text>
-        <text x="42" y="32" text-anchor="middle" class="sr-dsp-id">${esc(id)}</text>
+      const is = ty === 'IN' || ty === 'OUT' ? ' class="is-end"' : ty === 'KNOB' ? ' class="is-knob"' : '';
+      return `<g transform="translate(${x},${y})"${is}>
+        <rect width="84" height="40" rx="8"></rect>
+        <text x="42" y="17">${esc(said(ty))}</text>
+        <text x="42" y="32" class="sr-dsp-id">${esc(id)}</text>
       </g>`;
     }).join('');
     return `<svg viewBox="0 0 ${maxX} ${maxY}" class="sr-dsp-svg">${wireEls}${nodeEls}</svg>`;
@@ -974,26 +960,22 @@ function renderDspToolStudio(container, spec, host, roomPath) {
 
   function paint() {
     const body = `
-      <div class="sr-toolbar">
-        <button type="button" class="p-btn t-green" data-dsp-act="install" title="Put it in the first free insert of the track you are on">ADD TO TRACK</button>
-        <button type="button" class="p-btn" data-dsp-act="hear" title="Put it on the track and play the song">ADD AND PLAY</button>
-        <span class="sr-mono" role="status">${esc(st.say)}</span>
-        <span class="sr-mono">${nodes.length} nodes · ${wires.length} wires</span>
+      <div class="raw-cluster">
+        <button type="button" class="p-btn active" data-dsp-act="install" title="${msg('studio-runner-add-to-track-tip')}">${msg('studio-runner-add-to-track')}</button>
+        <button type="button" class="p-btn" data-dsp-act="hear" title="${msg('studio-runner-add-and-play-tip')}">${msg('studio-runner-add-and-play')}</button>
+        <span class="sr-say" role="status">${esc(st.say)}</span>
       </div>
-      <div class="raw-card">
-        <div class="raw-card-title">DSP SIGNAL GRAPH · ${esc(d.name || spec.title)}</div>
+      <div class="raw-card">${knobBank('data-dsp-k', knobs.map((k, i) => [i, k, vals[i], first[i]]))}</div>
+      ${nodes.length ? `<div class="raw-card">
+        <div class="raw-card-title">${msg('studio-runner-how-the-sound-goes')}</div>
         ${renderDiagram()}
-      </div>
-      <div class="raw-card">
-        <div class="raw-card-title">CONTROLS</div>
-        ${knobBank('data-dsp-k', knobs.map((k, i) => [i, k, vals[i], first[i]]))}
-      </div>`;
+      </div>` : ''}`;
     container.innerHTML = renderChrome(spec, body);
     wireChrome(container, spec, host, roomPath);
 
     container.querySelectorAll('[data-dsp-act]').forEach(b => b.addEventListener('click', async () => {
       if (!host || !host.installScript) return;
-      st.say = 'Building…'; paint();
+      st.say = msg('studio-runner-building'); paint();
       const r = await host.installScript(spec.src, d.name || spec.title, b.getAttribute('data-dsp-act') === 'hear', vals.map(v => Math.round(v * 100)));
       if (r && !r.ok) { st.say = r.error; paint(); }
     }));
@@ -1011,14 +993,14 @@ function renderSketch(container, spec, host, source) {
   const paint = () => {
     const s = st.song;
     container.innerHTML = renderChrome(spec, `
-      <div class="sr-toolbar">
-        <button type="button" class="p-btn t-green" data-sk="open"${s ? '' : ' disabled'} title="Open it in the timeline. Undo brings your song back">OPEN IN THE TIMELINE</button>
-        <span class="sr-mono" role="status">${esc(st.say)}</span>
+      <div class="raw-cluster">
+        <button type="button" class="p-btn active" data-sk="open"${s ? '' : ' disabled'} title="${msg('studio-runner-open-the-song-tip')}">${msg('studio-runner-open-the-song')}</button>
+        <span class="sr-say" role="status">${esc(st.say)}</span>
       </div>
-      <div class="sr-two-col">${s ? s.tracks.map(tr => `<div class="raw-card"><div class="raw-card-title">${esc(tr.name)}</div>
-        <div class="sr-mono">${esc((tr.patch && tr.patch.name) || tr.sound || '')}</div>
-        <div class="raw-cluster">${(tr.inserts || []).filter(x => x && x.type && x.type !== 'OFF').map(x => `<span class="sr-sec-chip">${esc(x.type === 'USER' ? ((s.micro || [])[x.prog] || {}).name : x.type)}</span>`).join('')}</div>
-        <div class="sr-mono">${(tr.patterns || []).reduce((n, p) => n + p.notes.length, 0)} notes</div></div>`).join('') : ''}</div>`);
+      <div class="sr-two-col">${s ? s.tracks.map(tr => `<div class="raw-card"><div class="raw-card-title">${esc(said(tr.name))}</div>
+        <div class="sr-say">${esc(said((tr.patch && tr.patch.name) || tr.sound || ''))}</div>
+        <div class="raw-cluster">${(tr.inserts || []).filter(x => x && x.type && x.type !== 'OFF').map(x => `<span class="sr-chip">${esc(said(x.type === 'USER' ? ((s.micro || [])[x.prog] || {}).name : x.type))}</span>`).join('')}</div>
+        <div class="sr-say">${msg('studio-runner-notes', { n: (tr.patterns || []).reduce((n, p) => n + p.notes.length, 0) })}</div></div>`).join('') : ''}</div>`);
     wireChrome(container, spec, host, '');
     const view = container.querySelector('[data-sr-act="view_spl"]'), open = container.querySelector('[data-sk="open"]');
     if (view) { const v = view.cloneNode(true); view.replaceWith(v); v.addEventListener('click', source); }
@@ -1027,7 +1009,7 @@ function renderSketch(container, spec, host, source) {
   paint();
   root.S88Songs.run(spec.src).then(r => {
     if (runtime.activeSpec !== spec) return;
-    if (r.ok) { st.song = r.song; st.say = r.song.tracks.length + ' tracks, ' + r.song.bpm + ' BPM'; } else st.say = (r.line ? 'Line ' + r.line + ': ' : '') + r.error;
+    if (r.ok) { st.song = r.song; st.say = msg('studio-runner-tracks', { n: r.song.tracks.length }) + ', ' + root.S88Units.bpm(r.song.bpm); } else st.say = (r.line ? 'Line ' + r.line + ': ' : '') + r.error;
     paint();
   });
 }
@@ -1051,7 +1033,6 @@ async function defaultLibLoader(name) {
   return val;
 }
 
-const sentence = s => { const t = String(s || ''); return t && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t; };
 /** One studio is open at a time. The place that had one says so when another place opens one, and can have it back. A window over
  * the page (ui/track-studio.js: host.window) is a place of its own, and is told by host.taken. */
 function moved(to) {
@@ -1083,10 +1064,9 @@ async function mountRoom(container, roomInfo, host) {
   moved(container);
   stopAll();
   runtime.activeKey = key;
-  runtime.holder = { container, room: roomInfo, host, title: sentence(title), key };
+  runtime.holder = { container, room: roomInfo, host, title: said(title), key };
 
-  container.innerHTML = `<div class="sr-wrap"><div class="sr-head"><button type="button" class="p-btn" data-sr-act="back">← ALL STUDIOS</button><div class="sr-head-title">LOADING ${esc(title)}…</div></div></div>`;
-  wireChrome(container, { id, title, about: '', kind: 'studio' }, host, path);
+  container.innerHTML = `<div class="sr-wrap"><p class="sr-say" role="status">${msg('studio-runner-opening', { name: esc(said(title)) })}</p></div>`;
 
   let spec = id === 'loss' ? { kind: 'loop', title } : runtime.specCache.get(key); // (Loss has no script: it records the other loops)
   if (!spec) {

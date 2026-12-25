@@ -15,7 +15,7 @@ const hue = (/** @type {string} */ n) => { if (performance.now() - huesAt > 500)
 
 /** a slider or a knob told its value each frame. o: { name, lo, hi, step, def, get, set, txt(v), opts, unit } */
 const control = (/** @type {any} */ c, /** @type {any} */ o) => {
-  const f = c.h('div.ld-ctl'), spec = () => { const v = clamp(o.get(), o.lo, o.hi); return { control: o.knob ? 'knob' : 'slider', lbl: o.name, lo: o.lo, hi: o.hi, step: o.step || 1, val: v, def: o.def || 0, unit: o.unit || '', fmt: 1, txt: o.txt(v), opts: Object.assign({ skin: 'studio', vertical: false }, o.opts) }; };
+  const f = c.h('div.ld-ctl'), spec = () => { const v = clamp(o.get(), o.lo, o.hi); return { control: o.knob ? 'knob' : 'slider', lbl: o.name, lo: o.lo, hi: o.hi, step: o.step || 1, val: v, def: o.def || 0, unit: o.unit || '', fmt: 1, txt: o.txt(v), opts: Object.assign({ vertical: false }, o.opts) }; };
   // (a hold ends with its step: a fader still in the hand as the next step is set out must not undo it)
   let mine = -1; for (const k of ['pointerdown', 'keydown', 'wheel']) f.addEventListener(k, () => { mine = c.U.room.step; }, { capture: true, passive: true });
   root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v) => { if (mine === c.U.room.step) o.set(v); }, format: o.txt });
@@ -292,7 +292,7 @@ views.dnb = c => {
       if (bars > 1) shown(rows[1], len > 16);
       all.forEach((b, s) => {
         const v = s < len ? D.cell(p, s) : -1, x = sl[v];
-        live(b, v + ':' + aim.includes(s), () => { b.textContent = x ? x.name : String(s % 16 + 1); b.className = 'ld-cell' + (x ? ' is-' + x.kind : '') + (aim.includes(s) ? ' is-aim' : '') + (s % 4 ? '' : ' is-beat'); if (!read) b.setAttribute('aria-label', (len > 16 ? 'Bar ' + (Math.floor(s / 16) + 1) + ', cell ' : 'Cell ') + (s % 16 + 1) + ': ' + (x ? x.label : 'empty')); });
+        live(b, v + ':' + aim.includes(s), () => { b.textContent = x ? x.name : String(s % 16 + 1); b.className = 'ld-cell' + (x ? ' is-' + x.kind : '') + (aim.includes(s) ? ' is-aim' : '') + (s % 4 ? '' : ' is-beat'); if (!read) b.setAttribute('aria-label', (len > 16 ? 'Bar ' + (Math.floor(s / 16) + 1) + ', cell ' : 'CELL ') + (s % 16 + 1) + ': ' + (x ? x.label : 'empty')); });
         lit(b, 'is-now', s === at); if (!read) lit(b, 'is-shown', shows('CELL ' + s));
       });
     } };
@@ -352,7 +352,7 @@ views.dnb = c => {
     for (const x of [wave, gridBox, rollBox, switchBox]) if (x.inert !== busy()) x.inert = busy();
     if (!wave.hidden) paintWave();
     if (on) {
-      grid.paint(); const s = sl[D.sel()], t = s ? 'Slice ' + s.name + ', ' + s.label.toLowerCase() + ', goes in the cell you choose.' : ''; live(chosen, t, () => { chosen.textContent = t; });
+      grid.paint(); const s = sl[D.sel()], t = s ? 'SLICE ' + s.name + ', ' + s.label.toLowerCase() + ', goes in the cell you choose.' : ''; live(chosen, t, () => { chosen.textContent = t; });
       shown(pitch, v === 'half' || k.dnb === 'pitch'); if (!pitch.hidden) pitch.tell();
     }
     if (r) {

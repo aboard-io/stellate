@@ -131,7 +131,6 @@
   z-index: 1;
 }
 
-
 .sb-chassis-fill { fill: rgba(246, 242, 232, 0.28); stroke: none; }
 .sb-chassis-dark { fill: rgba(34, 29, 22, 0.16); stroke: none; }
 .sb-chassis { fill: none; stroke: #1a1611; stroke-width: 2.0; stroke-linejoin: round; stroke-linecap: round; opacity: 0.94; }

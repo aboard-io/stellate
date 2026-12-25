@@ -31,7 +31,7 @@ const DRAW = {
     const c = chordsOf(song, node.prog), all = c.flatMap(x => x.notes); if (!all.length) return ''; const lo = Math.min(...all) - 1, hi = Math.max(...all) + 1, y = n => 100 - ((n - lo) / (hi - lo)) * 100, w = 100 / c.length;
     return `<svg class="sdk-voices" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="${esc(c.map(x => x.name + ': ' + x.notes.map(n => FLAT[n % 12]).join(' ')).join('; '))}">` + c.map((x, i) => x.notes.map((n, v) => { const next = c[i + 1] && c[i + 1].notes[v]; return `<path d="M${i * w + 1} ${y(n)}H${(i + 1) * w - 3}" class="is-note"/>` + (next != null ? `<path d="M${(i + 1) * w - 3} ${y(n)}L${(i + 1) * w + 1} ${y(next)}" class="is-step"/>` : ''); }).join('')).join('') + '</svg>';
   },
-  chord_editor() { return '<a class="p-btn" href="#/?over=chords/1/1">OPEN THE CHORDS</a>'; },
+  chord_editor() { return '<a class="p-btn" href="#/?over=chords/1/1">Open the chords</a>'; },
   actions(node) { return (node.items || []).some(x => x.cmd === 'chord.add') ? DRAW.chord_editor() : ''; },
   sound_stage(node, song) { // across is each track's pan; the louder stand nearer, one behind another, so none hides
     const t = song.tracks || [], rank = t.map((_, i) => i).sort((a, b) => (t[a].level || 0) - (t[b].level || 0));
@@ -43,7 +43,7 @@ const DRAW = {
     const sec = Math.max(0, (song.sections || []).findIndex(q => { const sc = (song.scenes || []).find(x => x.id === q.scene); return sc && sc.pats && sc.pats[n] >= 0; }));
     return `<a class="sdk-notes" href="#/?over=notes/${sec + 1}/${n + 1}/${(t.cur || 0) + 1}" aria-label="Open the notes of ${esc(t.name)}">` + (ns.length ? `<svg viewBox="0 0 ${len} 100" preserveAspectRatio="none" aria-hidden="true">${ns.map(x => `<rect x="${x.s}" y="${(96 - ((x.n - lo) / Math.max(1, hi - lo)) * 92).toFixed(1)}" width="${Math.max(.5, x.l - .2)}" height="4"/>`).join('')}</svg>` : '') + `<span>${esc(t.name)}: ${ns.length ? 'open the notes' : 'write the first notes'}</span></a>`;
   },
-  video() { return '<a class="p-btn" href="#/video">OPEN THE VIDEO</a>'; },
+  video() { return '<a class="p-btn" href="#/video">Open the video</a>'; },
   text(node) { return '<p class="k-empty-txt">' + (node.lines || []).map(esc).join('<br>') + '</p>'; },
 };
 root.S88SdkPanels = { has: k => !!DRAW[k], draw: (node, song) => (DRAW[node.kind] ? DRAW[node.kind](node, song || {}) : ''), chordsOf, keyName: pc => FLAT[((pc % 12) + 12) % 12] };

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const STUDIOS_DIR = path.join(ROOT, 'ui', 'spl', 'studios');
@@ -29,6 +30,7 @@ function loadStudioRuntime() {
     Float32Array,
     Uint8Array,
     Promise,
+    require: createRequire(path.join(ROOT, 'ui', 'studio-runner.js')),
   };
   ctx.window = ctx;
   ctx.globalThis = ctx;

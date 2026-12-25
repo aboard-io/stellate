@@ -6410,6 +6410,41 @@ studio-runner-resonant-303-bassline-twisting-over-punchy = Resonant 303 bassline
 studio-runner-swung-golden-era-break-with-dusty = Swung golden-era break with dusty minor jazz chords
 studio-runner-syncopated-808-rhythms-with-icy-machine = Syncopated 808 rhythms with icy machine arpeggios
 studio-runner-this-studio-opens-as-shipped-without = This studio opens as shipped, without your edits
+studio-runner-add-and-play = Add and play
+studio-runner-add-and-play-tip = Put it on the track and play the song
+studio-runner-add-to-track = Add to the track
+studio-runner-add-to-track-tip = Put it in the first free effect slot of the track you are on
+studio-runner-back = Back
+studio-runner-building = Building…
+studio-runner-could-not-read = { $error }. The studio works without what could not be read.
+studio-runner-cutoff = Cutoff
+studio-runner-done = Done
+studio-runner-drive = Drive
+studio-runner-drop = Drop
+studio-runner-how-the-sound-goes = How the sound goes
+studio-runner-keys = Keys
+studio-runner-level-of = { $name } level
+studio-runner-next = Next
+studio-runner-notes = { $n ->
+    [one] { $n } note
+   *[other] { $n } notes
+}
+studio-runner-open-the-song = Open the song
+studio-runner-open-the-song-tip = It takes the place of yours. Undo brings yours back
+studio-runner-opening = Opening { $name }…
+studio-runner-play = Play
+studio-runner-press-to-add-a-point = Press to add a point. Drag one to move it.
+studio-runner-resonance = Resonance
+studio-runner-script = Script
+studio-runner-space = Space
+studio-runner-step-of = Step { $n } of { $all }
+studio-runner-stop = Stop
+studio-runner-swell = Swell
+studio-runner-track = Track { $n }
+studio-runner-tracks = { $n ->
+    [one] { $n } track
+   *[other] { $n } tracks
+}
 life-lab-a-new-picture-each-time-the = A new picture each time the grid comes round
 life-lab-a-pattern-with-a-life-sub = A pattern with a LIFE Sub in it: it goes on growing in the song
 life-lab-every-time-round = EVERY TIME ROUND

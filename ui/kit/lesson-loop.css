@@ -7,8 +7,8 @@
 .lp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .lp-cols, .lp-stack, .lp-wide { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; min-width: 0; }
 .lp-wide { gap: 4px; width: 100%; }
-.lp-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border: var(--b2); border-radius: var(--r); background: var(--surf); min-width: 0; }
-.lp .k-more-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px; border: var(--b2); border-radius: var(--r); border-top: 0; background: var(--surf); }
+.lp-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px; border: var(--b1); border-radius: var(--r); background: var(--surf); min-width: 0; }
+.lp .k-more-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 10px; border: var(--b1); border-radius: var(--r); border-top: 0; background: var(--surf); }
 .lp .k-more-sum { display: flex; justify-content: space-between; font: 600 14px var(--sans); background: var(--surf); }
 .lp-card .k-more-body { border: 0; padding: 10px 0 0; }
 .lp .p-btn, .lp .k-seg-btn, .lp-select { min-height: 36px; font: 600 13px var(--sans); letter-spacing: 0; }
@@ -17,7 +17,7 @@
 .lp .p-btn.lab-main { min-height: 44px; font-size: 14px; }
 .lp .k-seg.k-rove { max-width: 100%; } .lp .k-group-lbl, .lp-lbl { font: 400 13px var(--sans); color: var(--mut); }
 .lp-field { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.lp-select { max-width: 100%; min-width: 74px; padding: 0 8px; border: var(--b2); border-radius: 0; background: var(--surf); color: var(--ink); }
+.lp-select { max-width: 100%; min-width: 74px; padding: 0 8px; border: var(--b1); border-radius: 0; background: var(--surf); color: var(--ink); }
 .lp :is(button, select, input, canvas, summary, .lp-slider):focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; z-index: 3; }
 .lp-slider.hw-slider { min-height: 36px; } .lp-slider .hw-lbl, .lp-slider .hw-val { font: 400 14px var(--sans); text-transform: none; letter-spacing: 0; color: var(--ink) !important; }
 .lp-slider .hw-val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -39,7 +39,7 @@
 /* the steps */
 .lp-len { min-height: 36px; } .lp-pages { display: flex; flex-wrap: wrap; gap: 4px; }
 .lp-page { min-height: 36px; min-width: 52px; border: 0; border-radius: var(--r); box-shadow: var(--lift); background: var(--up); color: var(--ink); font: 600 13px var(--sans); cursor: pointer; } .lp-page.active { background: var(--pl-ink); color: #fff; } .lp-page.now { box-shadow: inset 0 -4px 0 var(--amber); }
-.lp-steps { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border: var(--b2); border-radius: var(--r); background: var(--screen-bg); }
+.lp-steps { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; border: var(--b1); border-radius: var(--r); background: var(--screen-bg); }
 .lp-step { position: relative; min-width: 0; padding: 0; border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; touch-action: none; }
 .lp-step.beat { background: color-mix(in srgb, var(--ink) 9%, transparent); } .lp-step:disabled { visibility: hidden; }
 .lp-step small { position: absolute; left: 3px; bottom: 1px; font: 400 12px var(--sans); color: var(--mut); pointer-events: none; }
@@ -76,13 +76,13 @@
 .lp-deck { position: relative; display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 58px; padding: 6px 7px; border: 0; border-radius: var(--r); box-shadow: var(--lift); background: var(--up); color: var(--ink); text-align: left; cursor: pointer; overflow: hidden; }
 .lp-deck b { font: 600 14px var(--sans); } .lp-deck small { font: 400 12px/1.2 var(--sans); color: var(--mut); } .lp-deck i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--blue); } .lp-deck.rec i { background: var(--red); }
 .lp-deck.active { background: var(--pl-ink); color: #fff; } .lp-deck.active small { color: inherit; } .lp-deck.active i { background: var(--pl-ink); color: #fff }
-.lp-wave { display: block; width: 100%; height: 120px; border: var(--b2); border-radius: var(--r); box-sizing: border-box; }
+.lp-wave { display: block; width: 100%; height: 120px; border: var(--b1); border-radius: var(--r); box-sizing: border-box; }
 
 /* under the thumb */
-.lp-foot { position: sticky; bottom: -8px; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px; border: var(--b2); border-radius: var(--r); background: var(--rec); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.lp-foot { position: sticky; bottom: -8px; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px; border: var(--b1); border-radius: var(--r); background: var(--rec); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 .lp-foot .p-btn { min-width: 44px; min-height: 44px; } .lp .lp-foot .lab-main { min-width: 92px; }
 .lp-bpm { display: inline-flex; align-items: center; gap: 5px; font: 400 13px var(--sans); color: var(--mut); }
-.lp-tempo { width: 52px; height: 44px; box-sizing: border-box; border: var(--b2); border-radius: 0; background: var(--surf); color: var(--ink); font: 600 16px var(--sans); text-align: center; appearance: textfield; -moz-appearance: textfield; } .lp-tempo::-webkit-inner-spin-button { appearance: none; }
+.lp-tempo { width: 52px; height: 44px; box-sizing: border-box; border: var(--b1); border-radius: 0; background: var(--surf); color: var(--ink); font: 600 16px var(--sans); text-align: center; appearance: textfield; -moz-appearance: textfield; } .lp-tempo::-webkit-inner-spin-button { appearance: none; }
 
 @media (min-width: 1000px) {
   .lp-cols { grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 16px; }

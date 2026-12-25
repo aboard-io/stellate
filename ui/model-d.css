@@ -78,13 +78,6 @@
 }
 
 /* Hand-scrawled thick felt-tip vector handwriting — zero font glyphs */
-.md-hand-stroke {
-  fill: none;
-  stroke: #16130f;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
 
 /* Chassis & walnut wood cheeks */
 .md-chassis-fill {

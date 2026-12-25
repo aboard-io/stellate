@@ -69,7 +69,7 @@ function desk(/** @type {any} */ n, /** @type {any} */ w) {
     slider(/** @type {string} */ label, /** @type {() => any} */ bind, o = /** @type {any} */ ({})) {
       const el = h('div.lp-slider'); /** @type {any} */ let drop = null, last = '';
       const spec = (/** @type {any} */ b) => { const v = b.get(), name = typeof o.label === 'function' ? o.label() : label;
-        return { control: 'slider', lbl: name, lo: b.min, hi: b.max, step: b.step || 1, val: v, def: b.def ?? b.min, txt: b.fmt ? b.fmt(v) : String(v), unit: '', fmt: b.fmt || String, opts: { skin: 'studio', vertical: false, curve: o.curve } }; };
+        return { control: 'slider', lbl: name, lo: b.min, hi: b.max, step: b.step || 1, val: v, def: b.def ?? b.min, txt: b.fmt ? b.fmt(v) : String(v), unit: '', fmt: b.fmt || String, opts: { vertical: false, curve: o.curve } }; };
       const sync = () => {
         const b = bind(); el.hidden = !b; if (!b) return;
         const s = spec(b), key = [s.lbl, s.lo, s.hi, s.val, s.txt].join('|'); if (key === last) return; last = key;

@@ -13,7 +13,7 @@ views.mix = c => {
   const spec = (/** @type {any} */ k, /** @type {number} */ t) => {
     const on = t === k.t, pan = on && k.what === 'pan', v = Math.round(on ? k.get() : k.levels[t]);
     return { control: 'slider', lbl: title(k.names[t]), lo: pan ? -100 : 0, hi: 100, step: 1, val: v, def: pan ? 0 : 80,
-      txt: pan ? (v ? Math.abs(v) + (v < 0 ? ' left' : ' right') : 'middle') : (on && k.what === 'send' ? 'reverb ' : '') + v, opts: { skin: 'master', vertical: !pan, length: pan ? 420 : 240 } };
+      txt: pan ? (v ? Math.abs(v) + (v < 0 ? ' left' : ' right') : 'middle') : (on && k.what === 'send' ? 'reverb ' : '') + v, opts: { vertical: !pan, length: pan ? 420 : 240 } };
   };
   return { el, paint() {
     const k = A.roomMixControl(); el.hidden = !k; if (!k) return;

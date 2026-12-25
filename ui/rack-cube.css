@@ -1,9 +1,9 @@
 /* STELLATE 88: the Cube and Slots drawers of the rack page (ui/rack-cube.js) */
 .cu-drawer { overflow-y: auto; padding: 10px; box-sizing: border-box; font-weight: 500; }
-.cu-drawer h3 { margin: 14px 0 6px; font: 700 12px/1.3 var(--mono); }
+.cu-drawer h3 { margin: 14px 0 6px; font: 700 12px/1.3 var(--sans); }
 .cu-drawer p { margin: 6px 0; color: #b4b8c2; line-height: 1.45; }
 .cu-drawer a { color: #f4f1ea; }
-.cu-drawer button, .cu-drawer select { min-height: 28px; padding: 3px 8px; border: 1px solid #4a4f5b; border-radius: 0; background: #1b1d22; color: #f4f1ea; font: 700 11px/1.3 var(--mono); }
+.cu-drawer button, .cu-drawer select { min-height: 28px; padding: 3px 8px; border: 1px solid #4a4f5b; border-radius: 0; background: #1b1d22; color: #f4f1ea; font: 700 11px/1.3 var(--sans); }
 .cu-drawer button { cursor: pointer; }
 .cu-pad { position: relative; max-width: 100%; flex: 0 0 auto; touch-action: none; cursor: crosshair; }
 .cu-pad svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }

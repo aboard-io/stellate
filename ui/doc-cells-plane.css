@@ -43,13 +43,13 @@
 .pcell .doc-graph path.turn { stroke: var(--amber); }
 .pcell .doc-graph path.back { stroke: var(--violet); stroke-dasharray: 3 3; }
 .pcell .doc-graph rect { fill: var(--surf); stroke: var(--ink); }
-.pcell .doc-graph text { font: 700 10.5px var(--mono); text-anchor: middle; fill: var(--ink); }
+.pcell .doc-graph text { font: 700 10.5px var(--sans); text-anchor: middle; fill: var(--ink); }
 .pcell .doc-graph .n-in rect, .doc-graph .n-out rect { fill: var(--fx-mod-bg); }
 .pcell .doc-graph .n-knob rect { fill: var(--fx-dyn-bg); }
 .pcell .doc-graph .n-delay rect { fill: var(--fx-delay-bg); }
 .pcell .doc-graph .n-memory rect { fill: var(--fx-space-bg); }
 .pcell .doc-knobs { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 11px; }
-.pcell .doc-xy { position: relative; width: 190px; height: 150px; border: var(--b2); font-size: 10px; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; background: linear-gradient(var(--line), var(--line)) 50% 0/1px 100% no-repeat, linear-gradient(var(--line), var(--line)) 0 50%/100% 1px no-repeat, var(--screen-bg); }
+.pcell .doc-xy { position: relative; width: 190px; height: 150px; border: var(--b1); font-size: 10px; cursor: crosshair; touch-action: none; user-select: none; -webkit-user-select: none; background: linear-gradient(var(--line), var(--line)) 50% 0/1px 100% no-repeat, linear-gradient(var(--line), var(--line)) 0 50%/100% 1px no-repeat, var(--screen-bg); }
 .pcell .doc-xy i { position: absolute; width: 13px; height: 13px; margin: -7px 0 0 -7px; background: var(--amber); border: 1px solid var(--ink); }
 .pcell .doc-xy .x { position: absolute; right: 5px; bottom: 3px; }
 .pcell .doc-xy .y { position: absolute; left: 5px; top: 3px; }
@@ -58,11 +58,11 @@
 .pcell .doc-grid-title { display: block; font-size: 11px; font-weight: 700; margin-bottom: 4px; }
 .pcell .doc-grid button { cursor: pointer; touch-action: none; height: 26px; }
 .pcell .doc-cube { width: 200px; font-size: 11px; }
-.pcell .doc-cube canvas { display: block; width: 200px; height: 150px; border: var(--b2); touch-action: none; cursor: crosshair; box-sizing: border-box; }
+.pcell .doc-cube canvas { display: block; width: 200px; height: 150px; border: var(--b1); touch-action: none; cursor: crosshair; box-sizing: border-box; }
 .pcell .doc-cube canvas + canvas { height: 42px; border-top: 0; cursor: default; }
 .pcell .doc-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11px; }
 .pcell .doc-choice > span { margin-right: 4px; }
 .pcell .doc-field { font-size: 11px; }
-.pcell .doc-field input { height: 30px; min-width: 220px; padding: 0 8px; border: var(--b2); background: var(--surf); color: var(--ink); font: 12px var(--mono); }
+.pcell .doc-field input { height: 30px; min-width: 220px; padding: 0 8px; border: var(--b1); background: var(--surf); color: var(--ink); font: 12px var(--sans); }
 .pcell .doc-toggle, .pcell .doc-choice button { border: 0; border-radius: 8px; min-height: 28px; padding: 0 10px; background: #fff; font: 600 13px var(--pl-font, inherit); color: #1c1e21; box-shadow: 0 1px 2px rgba(24, 30, 34, .25) } .pcell .doc-toggle.active, .pcell .doc-choice button.active { background: #ffd023 }
 .pcell .doc-step-cells button { box-shadow: none; min-height: 0; min-width: 0 }

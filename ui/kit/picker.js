@@ -144,7 +144,7 @@ function paint(s) {
   s.opts = [...s.list.querySelectorAll('.k-pick-opt')];
   for (const o of s.opts) if (s.eye) s.eye.observe(o); else draw(s, o);
   if (!s.rows.length) {
-    s.list.append(h('div.k-pick-none', null, h('p', null, s.q ? 'Nothing found for “' + s.q + '”.' : 'Nothing here yet.'), s.q ? h('button.p-btn', { onclick: () => { clear(s); s.search.focus(); } }, 'SHOW ALL') : null));
+    s.list.append(h('div.k-pick-none', null, h('p', null, s.q ? 'Nothing found for “' + s.q + '”.' : 'Nothing here yet.'), s.q ? h('button.p-btn', { onclick: () => { clear(s); s.search.focus(); } }, 'Show all') : null));
   }
   s.count.textContent = s.q ? s.rows.length + ' found' : '';
   s.at = -1;
@@ -216,12 +216,12 @@ function hand(s) {
   s.pane.replaceChildren(...[
     h('div.k-pick-big', { 'aria-hidden': 'true', html: art(s, it, true) }), h('div.k-pick-tiny', { 'aria-hidden': 'true', html: art(s, it, false) }), // (a phone shows the small one)
     h('div.k-pick-say', null,
-      h('div.k-pick-title', null, h('strong', null, it.label), chosen ? h('span.k-pick-chosen', null, 'CHOSEN') : null),
+      h('div.k-pick-title', null, h('strong', null, it.label), chosen ? h('span.k-pick-chosen', null, 'Chosen') : null),
       it.line ? h('p.k-pick-line', null, it.line) : null),
     h('div.k-pick-do', null,
-      chosen ? null : h('button.p-btn.active', { 'data-pick': 'use', onclick: () => choose(s, it.id) }, 'CHOOSE'),
+      chosen ? null : h('button.p-btn.active', { 'data-pick': 'use', onclick: () => choose(s, it.id) }, 'Choose'),
       s.src.hear ? h('button.p-btn', { 'data-pick': 'hear', 'aria-pressed': s.playing ? 'true' : 'false', title: s.playing ? 'Stop' : 'A short sketch of it: one bar',
-        onclick: () => { if (s.playing) s.src.stop(); else s.src.hear(it, on => { s.playing = on; hand(s); }); } }, s.playing ? 'STOP' : 'HEAR A BAR') : null),
+        onclick: () => { if (s.playing) s.src.stop(); else s.src.hear(it, on => { s.playing = on; hand(s); }); } }, s.playing ? 'Stop' : 'Hear a bar') : null),
     facts.length ? h('dl.k-pick-facts', null, facts.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))) : null,
     near.length ? h('div.k-pick-near', null, h('span.k-pick-near-lbl', null, 'Near it'), near.map(id => { const n = s.by.get(String(id));
       return h('button.k-pick-link', { onclick: () => { let i = s.rows.indexOf(n); if (i < 0) { clear(s); i = s.rows.indexOf(n); } hold(s, s.rows.lastIndexOf(n), true); s.list.focus({ preventScroll: true }); } }, n.label); })) : null].filter(Boolean));
@@ -235,7 +235,7 @@ function now(s) {
   if (!s.spec.fold) return;
   s.now.replaceChildren(...(it ? [h('span.k-pick-pic', { 'aria-hidden': 'true', html: art(s, it, false) }),
     h('span.k-pick-say', null, h('strong', null, it.label), h('span.k-pick-sub', null, it.line || it.sub || '')),
-    h('button.p-btn', { 'aria-label': 'Change ' + String(s.spec.label || '').toLowerCase(), onclick: () => { fold(s, false); paint(s); reveal(s, 'center'); if (!root.matchMedia('(pointer: coarse)').matches) s.search.focus(); else s.list.focus({ preventScroll: true }); } }, 'CHANGE')] : []));
+    h('button.p-btn', { 'aria-label': 'Change ' + String(s.spec.label || '').toLowerCase(), onclick: () => { fold(s, false); paint(s); reveal(s, 'center'); if (!root.matchMedia('(pointer: coarse)').matches) s.search.focus(); else s.list.focus({ preventScroll: true }); } }, 'Change')] : []));
 }
 function fold(s, on) { s.folded = on; now(s); if (on) { const b = s.now.querySelector('button'); if (b) b.focus({ preventScroll: true }); } }
 

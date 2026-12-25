@@ -12,12 +12,12 @@
 .rkb-patch i { font-style: normal; }
 .rkb-pic { display: grid; place-items: center; width: 74px; height: 32px; overflow: hidden; background: var(--screen-bg); }
 .rkb-pic svg { display: block; width: 74px; height: 32px; }
-.rkb-sel { display: inline-flex; align-items: center; gap: 3px; padding-left: 8px; border-left: 3px solid var(--amber); font: 700 11px var(--mono); }
+.rkb-sel { display: inline-flex; align-items: center; gap: 3px; padding-left: 8px; border-left: 3px solid var(--amber); font: 700 11px var(--sans); }
 .rkb-sel b { margin-right: 4px; }
 .rkb-sel [aria-disabled=true] { opacity: .35; cursor: default; }
 .rkb.rk-note { justify-content: space-between; min-height: 28px; padding: 4px 10px; background: var(--surf); font: 400 12px/1.4 var(--sans); }
 
-.raw-modal.rkk-modal { display: flex; flex-direction: column; inset: 5vh max(16px, calc(50vw - 520px)); margin: 0; padding: 12px; border: var(--b2); background: var(--bg); color: var(--ink); overflow: hidden; }
+.raw-modal.rkk-modal { display: flex; flex-direction: column; inset: 5vh max(16px, calc(50vw - 520px)); margin: 0; padding: 12px; border: var(--b1); background: var(--bg); color: var(--ink); overflow: hidden; }
 .rkk-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; }
 .rkk-head h2 { margin: 0; font: 700 16px var(--sans); }
 .rkk-head .p-btn { font-size: 16px; }
