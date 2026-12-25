@@ -226,7 +226,7 @@ struct Unit::State {
     void jump(const Spec& s, double pos, double inc, const float* hands) {
         const double all = 16. * double(s.bars);
         const long r = long(std::floor(pos / all + 1e-9));
-        const long into = long(std::floor((pos - double(r) * all) / inc + 1e-4)), target = into / STEP;
+        const long sample = long(std::floor((pos - double(r) * all) / inc + 1e-4)), target = sample / STEP;
         w.inc16 = inc;
         const Place* best = nullptr;
         for (const Place& p : kept)
@@ -249,7 +249,7 @@ struct Unit::State {
         w.thump = 0; // (what landed on the way here was not heard)
         w.pos16 = start + double(w.now) * STEP * inc;
         step(s, hands, true);
-        this->into = int(into - target * STEP);
+        this->into = int(sample - target * STEP);
         left = std::min(STEP - this->into, upTo(s, pos, inc));
     }
     // samples until the round ends: the next one begins on its own first sample, and cuts the step short

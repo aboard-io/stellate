@@ -609,10 +609,10 @@ void TapeTable::motion(const Ctx& c, const TableSettings& s, double dt, double c
     if (m.crumple.k >= 0) { // (what had piled up before the jaws)
         const double at = T.pos - s.things[m.crumple.k].at * double(T.n) + m.shift(s.things[m.crumple.k].at, s.things, s.path) * cmFrames;
         const int from = cellOf(long(wrapped(at, double(T.n))) % T.n), many = std::min(T.cells / 2, int(m.crumple.cm * cmFrames / tapeCell));
-        for (int i = 0; i < many; ++i) {
-            const float w = unit(hash2(m.crumple.seed, uint32_t(i / 2)));
+        for (int piece = 0; piece < many; ++piece) {
+            const float w = unit(hash2(m.crumple.seed, uint32_t(piece / 2)));
             if (w < 0.93f) continue;
-            TapeCell& q = touch(int(wrappedI(from + way() * i, T.cells)));
+            TapeCell& q = touch(int(wrappedI(from + way() * piece, T.cells)));
             q.crease = std::max(q.crease, uint16_t(65535 * std::min(1.f, (0.25f + 0.75f * m.crumple.press) * (0.35f + 0.65f * (w - 0.93f) / 0.07f))));
         }
     }
@@ -626,7 +626,7 @@ void TapeTable::motion(const Ctx& c, const TableSettings& s, double dt, double c
         Th[k].shift = m.still ? 0.f : float(m.shift(g.at, s.things, s.path) * cmFrames);
     }
     airs = s.path.hungs;
-    for (int i = 0; i < s.path.rubs; ++i) { Rb[i].shiftA = m.still ? 0.f : float(m.shift(s.path.rub[i].at, s.things, s.path) * cmFrames); Rb[i].shiftB = m.still ? 0.f : float(m.shift(s.path.rub[i].on, s.things, s.path) * cmFrames); }
+    for (int which = 0; which < s.path.rubs; ++which) { Rb[which].shiftA = m.still ? 0.f : float(m.shift(s.path.rub[which].at, s.things, s.path) * cmFrames); Rb[which].shiftB = m.still ? 0.f : float(m.shift(s.path.rub[which].on, s.things, s.path) * cmFrames); }
     for (int k = 0; k < s.path.mores; ++k) Th[tapeThings + k].shift = m.still ? 0.f : float(m.shift(s.path.more[k].at, s.things, s.path) * cmFrames);
     if (!heads) return;
     const float most = float(cm * dt * cmFrames); // (no head hears the tape run back, or more than twice and a half as fast)
@@ -648,7 +648,7 @@ void TapeTable::motion(const Ctx& c, const TableSettings& s, double dt, double c
     } else whineTo[0] = 0;
     // two stretches pressed hard on each other squeal, by fits, and higher the faster
     chafing = -1; float hard = 0.3f;
-    for (int i = 0; i < s.path.rubs; ++i) if (s.path.rub[i].dir < 0 && s.path.rub[i].press > hard) { hard = s.path.rub[i].press; chafing = i; }
+    for (int which = 0; which < s.path.rubs; ++which) if (s.path.rub[which].dir < 0 && s.path.rub[which].press > hard) { hard = s.path.rub[which].press; chafing = which; }
     if (chafing >= 0 && !s.hold) {
         const float fit = roundNoise(T.seed + 81, lap_ / 19, 67) + 0.6f * roundNoise(T.seed + 82, lap_ / 5, 41);
         whineTo[2] = (hard - 0.3f) * 1.4f * clamp01(fit * 2.2f - 0.25f) * (m.chafe[chafing].held ? 0.35f : 1.f);
@@ -882,22 +882,22 @@ void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* o
         std::fill_n(levelBuf.data(), c.n, level);
         std::fill_n(travelBuf.data(), c.n, reel ? reel->travel : 0.0);
         aired = false;
-        int off = 0;
-        while (off < c.n) {
-            const int rem = TapeNight::grid - int((walk.samples() + uint32_t(off)) % TapeNight::grid);
-            const int m = std::min(c.n - off, rem);
+        int done = 0;
+        while (done < c.n) {
+            const int rem = TapeNight::grid - int((walk.samples() + uint32_t(done)) % TapeNight::grid);
+            const int m = std::min(c.n - done, rem);
             Ctx sc = c;
             sc.n = m;
-            if (c.playing) sc.p0 = nightClock ? (nightP0 + double(nightSample + uint64_t(off)) / c.sps) : (c.p0 + double(off) / c.sps);
-            turn(sc, s, outL + off, outR + off, true, off, started && off == 0);
-            breathe(sc, s, reel != nullptr && s.on, outL + off, outR + off, off);
+            if (c.playing) sc.p0 = nightClock ? (nightP0 + double(nightSample + uint64_t(done)) / c.sps) : (c.p0 + double(done) / c.sps);
+            turn(sc, s, outL + done, outR + done, true, done, started && done == 0);
+            breathe(sc, s, reel != nullptr && s.on, outL + done, outR + done, done);
             const bool airOn = reel != nullptr && s.on && s.air.any();
             for (int i = 0; i < m; ++i) {
                 night.observeAir(s.night, airOn ? air.spk0[size_t(i)] : 0.f,
                                  airOn ? air.L[size_t(i)] : 0.f, airOn ? air.R[size_t(i)] : 0.f);
             }
-            off += m;
-            if (((walk.samples() + uint32_t(off)) % TapeNight::grid) == 0) {
+            done += m;
+            if (((walk.samples() + uint32_t(done)) % TapeNight::grid) == 0) {
                 night.tickGrid(s.night, lastNightIn);
                 if (night.out().cleanHeads) {
                     for (int h = 0; h < tapeHeads; ++h)

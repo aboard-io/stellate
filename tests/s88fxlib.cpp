@@ -195,7 +195,7 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < in.L.size(); ++i) { const float h = float(0.03 * std::sin(2 * PI * 8000 * double(i) / SR)); in.L[i] += h; in.R[i] += h; }
         const InsertSlot s = slot(INS_MULTIBAND, { 40, 100, 50, 50 });
         const Stereo o = through(INS_MULTIBAND, { 40, 100, 50, 50 }, in);
-        const double mk = dyn::makeupDb(-50 + 0.5f * s.p[0], dyn::ratio(s.p[1]));
+        const double mk = -dyn::compGainDb(-18.f, -50 + 0.5f * s.p[0], dyn::ratio(s.p[1])); // (its makeup is reckoned from -18 dB; the COMPRESSOR's own is not)
         const double gl = db(amp(o.L, 60, size_t(SR), size_t(2 * SR)) / 0.5), gh = db(amp(o.L, 8000, size_t(SR), size_t(2 * SR)) / 0.03);
         check(std::fabs(gh - mk) < 0.5 && gl < mk - 10, "MULTIBAND: the loud 60 Hz down to " + f2(gl) + " dB, the quiet 8 kHz at the makeup's " + f2(gh) + " (" + f2(mk) + ")");
     }
