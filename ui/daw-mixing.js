@@ -28,7 +28,8 @@ document.head.append(h('style', null, `
 /** a group's name: the one it was made with is just its number */
 const gname = (g, nice) => { const n = String((groups()[g] || {}).name || ''); return /^(SUB|GROUP) \d$/.test(n) || !n ? msg('mixing-group', { index: g + 1 }) : nice(n); };
 /** what an effect hears another sound for */
-const HEARS = window.S88L10n.table(() => ({ 'NOISE GATE': msg('mixing-opened-by'), VOCODER: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), hears = x => HEARS[x.type] || msg('mixing-ducked-by');
+const HEARS = window.S88L10n.table(() => ({ 'NOISE GATE': msg('mixing-opened-by'), VOCODER: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), // (an effect that names its input is asked in its own word)
+  hears = x => window.S88D.effectSheet(x, S())?.input?.label || HEARS[x.type] || msg('mixing-ducked-by');
 
 window.S88Daw.plug('mix', g => {
   const { U, nice, color, act, edit, say, ask, paint, Z, D } = g, s = S(), n = s.tracks.length, gs = groups();
