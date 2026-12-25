@@ -219,7 +219,13 @@ function bind(el, page) {
   el.addEventListener('pointerdown', ev => { if (ev.button > 0) return; const b = ev.target.closest('.rc-card'); if (b) dragCard(ev, b); });
   el.addEventListener('click', ev => {
     const q = s => ev.target.closest(s), act = q('[data-rc-act]'), grp = q('[data-rc-group]'), kind = q('[data-rc-kind]'), card = q('.rc-card'), cs = q('[data-rc-case]'), ld = q('[data-rc-load]'), pt = q('[data-rc-patch]'), em = q('[data-rc-empty]');
-    if (act) { const k = act.dataset.rcAct, over = P.state.side; P.state.side = ''; if (over && C.open === k) P.draw(); else ACTS[k](); }
+    if (act) {
+      const k = act.dataset.rcAct, over = P.state.side, wasMore = P.state.more;
+      P.state.side = '';
+      if (['modules', 'case', 'spl'].includes(k)) P.state.more = false;
+      if (over && C.open === k) P.draw(); else ACTS[k]();
+      if (wasMore && !P.state.more) P.backMore?.();
+    }
     else if (grp) { C.group = grp.dataset.rcGroup; C.kind = ''; P.draw(); }
     else if (kind) { C.kind = kind.dataset.rcKind; P.draw(); }
     else if (card && (ev.detail === 0 || ev.pointerType === 'touch')) P.addModule(defs(P.rackNow().graph)[Number(card.dataset.rcDef)]);
@@ -241,8 +247,12 @@ function bind(el, page) {
 }
 /** after each drawing of the page */
 function drawn() { look1(); if (C.open === 'write') wrote(); clearTimeout(C.scope); C.scope = setTimeout(scopes, 60); }
-/** the bar's own buttons */
-const buttons = () => [['modules', 'Modules'], ['case', 'Case'], ['spl', 'Save']].filter(([k]) => k !== 'spl' || !P.state.only).map(([k, name]) => [k, name, !P.state.side && (C.open === k || k === 'modules' && C.open === 'write')]).map(([k, name, on]) => `<button type="button" class="p-btn${on ? ' active' : ''}" data-rc-act="${k}" aria-pressed="${on}">${name}</button>`).join('');
+/** the bar's own buttons; ONLY limits to a subset of keys */
+const buttons = (only = null) => [['modules', 'Modules'], ['case', 'Case'], ['spl', 'Save']]
+  .filter(([k]) => (k !== 'spl' || !P.state.only) && (!only || only.includes(k)))
+  .map(([k, name]) => [k, name, !P.state.side && (C.open === k || k === 'modules' && C.open === 'write')])
+  .map(([k, name, on]) => `<button type="button" class="pl-b" data-rc-act="${k}" aria-pressed="${on}">${name}</button>`)
+  .join('');
 /** how much of a voice the patch takes */
 const engine = e => { const n = e.wave.code.length; return `<span class="rc-voice" title="What a voice of the engine can hold">Voice <b>${n}</b> of 512<i><u style="width:${clamp(n / 5.12, 0, 100).toFixed(0)}%"></u></i></span>`; };
 root.S88CasePage = { look, rails, drawer, start, bind, drawn, buttons, engine, dragModule, shift, scopes, state: C, shown };

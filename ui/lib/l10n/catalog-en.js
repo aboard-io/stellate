@@ -1481,6 +1481,44 @@ rack-studio-start = Start
 rack-studio-stop = Stop
 rack-studio-that-output-carries-many-bands-at = That output carries many bands at once. It goes only into an input made for them.
 rack-studio-zoom-level = Zoom { $level }. Back to 100%
+rack-studio-more = More
+rack-studio-group-patch = Patch
+rack-studio-group-rack = Rack
+rack-studio-group-look = Look
+rack-studio-group-view = View
+rack-studio-track = Track
+rack-studio-new-track = New track
+rack-studio-juice = Juice
+rack-studio-juice-tip = What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. Play harder for more of it. 0 is none.
+rack-studio-colour = Colour
+rack-studio-cables = Cables
+rack-studio-zoom = Zoom
+rack-studio-zoom-out = Zoom out
+rack-studio-zoom-in = Zoom in
+rack-studio-fit = Fit
+rack-studio-fit-tip = The whole rack (0)
+rack-studio-full-tip = Back to 100%
+rack-studio-start-again = Start again
+rack-studio-start-again-tip = Put this patch back as it ships
+rack-studio-move-left = Move left
+rack-studio-move-right = Move right
+rack-studio-move-up = Move up a row
+rack-studio-move-down = Move down a row
+rack-studio-take-out = Take out
+rack-studio-done = Done
+rack-studio-aux-outputs = Aux outputs
+rack-studio-aux-outputs-tip = Where each AUX OUT goes: into the rack's main output, or to a mixer group of its own
+rack-studio-main = Main
+rack-studio-new-group = New group
+rack-studio-counts = { $modules } modules, { $links }, { $cycles } cycles
+rack-studio-cables-count = { $count ->
+    [one] { $count } cable
+   *[other] { $count } cables
+    }
+rack-studio-lines-count = { $count ->
+    [one] { $count } line
+   *[other] { $count } lines
+    }
 rack-case-copied = Copied
 rack-case-row-full = Row { $row } has no room for { $name }
 rack-case-saved = { $name } saved

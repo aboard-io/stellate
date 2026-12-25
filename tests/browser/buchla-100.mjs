@@ -37,7 +37,7 @@ try {
   const n = (await cables()).length, noise = await jack('165 RANDOM', 'NOISE', 'out'), three3 = await jack('106 MIXER', 'IN 3', 'in'), mid = async q => { const r = await p.locator(q + ' i').boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
   await p.mouse.move(...await mid(noise)); await p.mouse.down(); await p.mouse.move(...await mid(three3), { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(200); assert((await cables()).includes('165 RANDOM NOISE > 106 MIXER IN 3'));
   await p.locator(await jack('140 CLOCK', 'ODD', 'out')).focus(); await p.keyboard.press('Enter'); await p.locator(await jack('123 SEQUENCER', 'RESET', 'in')).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(200); assert((await cables()).includes('140 CLOCK ODD > 123 SEQUENCER RESET'));
-  for (let i = 0; i < 2; ++i) await p.click('[data-rk-act="undo"]'); assert.equal((await cables()).length, n);
+  for (let i = 0; i < 2; ++i) await p.page.getByRole('button', { name: 'Undo', exact: true }).click(); assert.equal((await cables()).length, n);
   // a turn: printed, kept as a loop, kept as notes
   const [file] = await Promise.all([p.waitForEvent('download'), press('Print WAV')]), data = readFileSync(await file.path()); assert.equal(data.toString('ascii', 0, 4), 'RIFF'); assert.equal(data.readUInt32LE(4) + 8, data.length);
   let top = 0; for (let i = 44; i + 1 < data.length; i += 2) top = Math.max(top, Math.abs(data.readInt16LE(i))); assert(top > 1500 && top < 32700, 'heard, unclipped: ' + top);

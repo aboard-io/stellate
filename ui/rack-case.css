@@ -15,11 +15,12 @@
 .rc-use b { color: #f4f1ea; }
 .rc-use i, .rc-voice i { display: inline-block; width: 60px; height: 5px; margin-left: 7px; vertical-align: 1px; background: #0f1114; }
 .rc-use u, .rc-voice u { display: block; height: 100%; background: #8bd3a8; }
-.rk-note .rc-voice i { background: var(--pl-well); border-radius: 3px; } .rk-note .rc-voice u { background: var(--green); border-radius: 3px; }
+.rk-note .rc-voice i, .rkb-meta .rc-voice i { background: var(--pl-well); border-radius: 3px; }
+.rk-note .rc-voice u, .rkb-meta .rc-voice u { background: var(--green); border-radius: 3px; }
 .rc-use .is-over, .rc-use.is-over { color: #ff9d8a; }
 .rc-use .is-over b, .rc-use.is-over b { color: #ff9d8a; }
 .rc-use .is-over u { background: #ff9d8a; }
-.rk-note .rc-voice { white-space: nowrap; }
+.rk-note .rc-voice, .rkb-meta .rc-voice { white-space: nowrap; }
 .rc-scope { position: absolute; left: 4px; right: 4px; top: 76px; width: calc(100% - 8px); height: 170px; }
 
 .rc-drawer { display: flex; flex-direction: column; flex: 0 0 320px; min-height: 0; margin: 0 10px; border-radius: 14px; background: var(--surf); box-shadow: var(--lift); overflow: hidden; }

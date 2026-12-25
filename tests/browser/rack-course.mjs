@@ -25,6 +25,9 @@ try {
   await focus(ends[0]); await p.keyboard.press('Enter'); await focus(ends[1]); await p.keyboard.press('Enter'); assert.equal(await wires(),n+1,'a cable by two Enters'); assert.match(await here(),/, input, from /);
   await p.keyboard.press('Delete'); assert.equal(await wires(),n,'and out by Delete');
   await p.click('[data-rk-sel="patch"]'); await p.waitForFunction(()=>document.querySelector('.rkk-modal .k-pick-opt svg')); await p.keyboard.press('Escape');
+  const more=p.locator('[data-rk-act="more"]'); assert.equal(await more.getAttribute('aria-expanded'),'false');
+  await more.click(); assert.equal(await more.getAttribute('aria-expanded'),'true'); assert.equal(await unnamed('.rk-page'),0,'every control in More has a name');
+  await p.keyboard.press('Escape'); assert.equal(await more.getAttribute('aria-expanded'),'false'); assert.equal(await p.evaluate(()=>document.activeElement?.dataset.rkAct),'more','Escape returns focus to More');
 
   await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(300); assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'inside a phone');
   assert.deepEqual(errors,[]); console.log('the racks by keyboard: OK');

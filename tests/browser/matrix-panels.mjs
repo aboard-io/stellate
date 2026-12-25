@@ -22,7 +22,9 @@ const faults=p=>p.evaluate(()=>{
 });
 try {
   const p=await page({viewport:{width:1280,height:1000}}); await p.waitForFunction(()=>S88Parts.state.on);
+  await p.click('[data-rk-act="more"]');
   for (const colour of ['CHAMPAGNE','ICE','MINT','ROSE','ALUMINIUM']) { await p.selectOption('[data-rk-sel="colour"]',colour); await p.waitForFunction(()=>!S88RackStudio.state.busy); assert.deepEqual(await faults(p),[],colour); await snap(p,'panels-'+colour.toLowerCase()); }
+  await p.click('[data-rk-act="more"]');
   const plates=await p.evaluate(()=>new Set([...document.querySelectorAll('.mx-mod')].map(m=>getComputedStyle(m).backgroundColor)).size); assert.equal(plates,1,'one metal');
 
   // the keys: pressed, slid along, let go outside; what the page holds is what sounds
