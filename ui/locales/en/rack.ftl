@@ -120,6 +120,62 @@ rack-studio-stop = Stop
 rack-studio-that-output-carries-many-bands-at = That output carries many bands at once. It goes only into an input made for them.
 # Read aloud on the button that sets the zoom back to its full size.
 rack-studio-zoom-level = Zoom { $level }. Back to 100%
+# Button that opens the rest of the rack bar controls.
+rack-studio-more = More
+# Heading in the More menu: the patch, its description, outputs and reset.
+rack-studio-group-patch = Patch
+# Heading in the More menu: adding modules, case, cube, slots, instrument.
+rack-studio-group-rack = Rack
+# Heading in the More menu: cables, panel colour and analogue drive.
+rack-studio-group-look = Look
+# Heading in the More menu: zoom and fit.
+rack-studio-group-view = View
+# Label for the track selector on a rack.
+rack-studio-track = Track
+# Option in the track selector that creates a new track for the rack.
+rack-studio-new-track = New track
+# Analogue warmth and drive slider for a rack.
+rack-studio-juice = Juice
+rack-studio-juice-tip = What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. Play harder for more of it. 0 is none.
+# Panel finish selector on a rack.
+rack-studio-colour = Colour
+# Toggle button that shows or hides patch cables.
+rack-studio-cables = Cables
+# Label for the zoom controls on a rack.
+rack-studio-zoom = Zoom
+rack-studio-zoom-out = Zoom out
+rack-studio-zoom-in = Zoom in
+# Button that fits the whole rack on screen.
+rack-studio-fit = Fit
+rack-studio-fit-tip = The whole rack (0)
+rack-studio-full-tip = Back to 100%
+# Button that puts the current patch back as it ships.
+rack-studio-start-again = Start again
+rack-studio-start-again-tip = Put this patch back as it ships
+# Selected module bar: move and remove buttons.
+rack-studio-move-left = Move left
+rack-studio-move-right = Move right
+rack-studio-move-up = Move up a row
+rack-studio-move-down = Move down a row
+rack-studio-take-out = Take out
+# Button that lets go of the selected module.
+rack-studio-done = Done
+# Label for the rack's auxiliary output routing controls.
+rack-studio-aux-outputs = Aux outputs
+rack-studio-aux-outputs-tip = Where each AUX OUT goes: into the rack's main output, or to a mixer group of its own
+# Route an aux output to the rack's main output.
+rack-studio-main = Main
+rack-studio-new-group = New group
+# Summary of a rack's module, cable or line, and engine cycle counts shown in More.
+rack-studio-counts = { $modules } modules, { $links }, { $cycles } cycles
+rack-studio-cables-count = { $count ->
+    [one] { $count } cable
+   *[other] { $count } cables
+    }
+rack-studio-lines-count = { $count ->
+    [one] { $count } line
+   *[other] { $count } lines
+    }
 
 ## Rack case
 

@@ -38,7 +38,7 @@ try {
   for (const id of cabinets) {
     await p.page.close(); p=await room(await browser.newContext({viewport:{width:1440,height:1000}}),'sys:eurorack',{errors}); p.setDefaultTimeout(20000); await p.waitForSelector(`[data-rk-tab="${id}"]`);
     await p.click(`[data-rk-tab="${id}"]`); await p.waitForFunction(()=>document.querySelector('.rk-cable')&&!S88RackStudio.state.busy);
-    const was=await entry(), n=await wires(), undo=()=>p.click('[data-rk-act="undo"]');
+    const was=await entry(), n=await wires(), undo=()=>p.page.getByRole('button',{name:'Undo',exact:true}).click();
     // a cable: from the output of a module nothing feeds (so no loop) to a free input, by two clicks, then by a drag
     const ends=await p.evaluate(()=>{ const m=S88RackStudio.state.rack3.modules, free=(x,dir)=>x.jacks.some(j=>j.dir===dir&&!j.wired), a=m.find(x=>x.face&&free(x,'out')&&!x.jacks.some(j=>j.dir==='in'&&j.wired)), b=[...m].reverse().find(x=>x!==a&&x.face&&free(x,'in'));
       const s=(x,dir)=>{ const j=x.jacks.find(q=>q.dir===dir&&!q.wired); return `[data-rk-jack="${dir}|${j.node}|${j.port}"]`; }; return a&&b?[s(a,'out'),s(b,'in')]:null; });
