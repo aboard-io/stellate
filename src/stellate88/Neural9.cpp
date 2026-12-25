@@ -369,9 +369,11 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     ol = outm * (1 - pp); or_ = outm * (1 + pp);
                     if (wide != 0 && !n9MatAny) { const float w = wide * lv2 * (ring ? ringIn : 1.f) * rsign; ol -= w * (1 - pp); or_ += w * (1 + pp); }
                 }
-                if (woodSend && stringKind[k] >= 1 && stringKind[k] <= 4 && o.type == OP_PHYS && o.out == 0) { // (one sound among others: to its own body, Engine::renderWood)
+                if (woodSend && o.type == OP_PHYS && o.out == 0 && kind::woodOf(o.wave) >= 0) { // (one sound among others: to its own body, Engine::renderWood)
                     engine.woodBuf[size_t((v.t * numOps + k) * engine.maxBlock + i + j)] += .5f * (ol + or_) * vlev * .3f * (v.fadeStep > 0 ? v.fade : 1.f);
-                    ol = or_ = 0;
+                    // (a section's players sit left and right: what differs between the ears stays, past the wood)
+                    const float apart = kind::sectionOf(o.wave) && !n9MatAny ? wide * lv2 * (ring ? ringIn : 1.f) * rsign : 0.f;
+                    ol = -apart; or_ = apart;
                 }
                 // an operator that goes to a GROUP by itself (Engine::mixOps)
                 if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.currentVoiceOut() == nullptr && ((engine.opRoute[v.t] >> (o.out - 1)) & 1)) {

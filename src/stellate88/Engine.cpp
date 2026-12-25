@@ -1094,9 +1094,13 @@ void Engine::deskMasks() {
 // drive come before the body. Where it is one sound among others (a quartet, a layer) each bowed operator has a body of its
 // own, fed at the operator's output (Neural9.cpp, woodBuf).
 int Engine::woodOps(const Patch& P) {
-    int n = 0;
-    for (const Op& o : P.ops) n += o.type == OP_PHYS && o.wave >= 9 && o.wave <= 12 && o.level > 0;
-    return n == 0 ? 0 : n == 1 && bowedOnly(P) ? 1 : 2;
+    int n = 0, all = 0; bool section = false;
+    for (const Op& o : P.ops) {
+        all += o.type != OP_OFF;
+        if (o.type != OP_PHYS || kind::woodOf(o.wave) < 0 || o.level <= 0) continue;
+        ++n; section = kind::sectionOf(o.wave);
+    }
+    return n == 0 ? 0 : n == 1 && (bowedOnly(P) || (section && all == 1)) ? 1 : 2;
 }
 bool Engine::renderWood(int t, int i0, int i1) {
     const Track& tr = cur->song.tracks[size_t(t)];
@@ -1108,19 +1112,24 @@ bool Engine::renderWood(int t, int i0, int i1) {
     for (int k = 0; k < numOps; ++k) {
         const Op& o = P.ops[size_t(k)];
         wood::State& s = rt.wood[size_t(k)];
-        const bool on = how > 0 && o.type == OP_PHYS && o.wave >= 9 && o.wave <= 12 && o.level > 0;
-        if (on && s.model != o.wave - 9) { s.rest(); s.model = o.wave - 9; }
+        const int which = o.type == OP_PHYS ? kind::woodOf(o.wave) : -1;
+        const bool on = how > 0 && which >= 0 && o.level > 0;
+        if (on && s.model != which) { s.rest(); s.model = which; }
         if (!on && !s.ringing()) continue;
         unsigned busy = 0;
         if (on) for (int i = 0; i < numVoices; ++i) {
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (v.on && v.held) busy |= 1u << int((strings::Body::notch(o.wave - 8, v.note) + 1) * 1.5f + .5f);
+            if (v.on && v.held) busy |= 1u << int((strings::Body::notch(which + 1, v.note) + 1) * 1.5f + .5f);
         }
         const float pan = std::clamp(o.pan / 64.f, -1.f, 1.f), body = o.dens / 50, open = o.breath * o.breath / 2500; // (OPEN at 50: the level in WoodTables.h)
         for (int a = i0; a < i1; a += CTL) {
             const int n = std::min(CTL, i1 - a);
             float x[CTL] = {}, l[CTL] = {}, r[CTL] = {};
-            if (on && how == 1) for (int i = 0; i < n; ++i) { x[i] = .5f * (left[a + i] + right[a + i]); left[a + i] = right[a + i] = 0; }
+            if (on && how == 1) for (int i = 0; i < n; ++i) { // (a section's players keep their sides, past the wood)
+                x[i] = .5f * (left[a + i] + right[a + i]);
+                const float side = kind::sectionOf(o.wave) && pan == 0 ? x[i] - left[a + i] : 0.f;
+                left[a + i] = -side; right[a + i] = side;
+            }
             else if (on) for (int i = 0; i < n; ++i) x[i] = woodBuf[size_t((t * numOps + k) * maxBlock + a + i)];
             s.run(*woods[size_t(s.model)], x, l, r, n, body, open, busy, sr);
             for (int i = 0; i < n; ++i) { left[a + i] += l[i] * (1 - pan); right[a + i] += r[i] * (1 + pan); }

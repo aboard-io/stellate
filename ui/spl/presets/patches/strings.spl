@@ -172,6 +172,116 @@ push(presets, patch({
 }))
 
 push(presets, patch({
+  name: "String ensemble, model", cat: "Strings", group: "Section", home: 60, tags: ["arco"],
+  about: "Violins, violas, cellos and basses, each section on its own part of the keyboard.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [
+      {type: "PHYS", wave: 35, cons: 0, pan: -22, vel: 85, pos: 64, posY: 50, posZ: 110, damp: 50, snap: 0, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 260}},
+      {type: "PHYS", wave: 36, cons: 0, pan: 10, vel: 85, pos: 64, posY: 50, posZ: 110, damp: 50, snap: 0, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 260}},
+      {type: "PHYS", wave: 37, cons: 0, pan: 24, vel: 85, pos: 64, posY: 50, posZ: 110, damp: 50, snap: 0, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 260}},
+      {type: "PHYS", wave: 38, cons: 0, pan: 30, vel: 85, pos: 64, posY: 50, posZ: 110, damp: 50, snap: 0, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 260}},
+    ],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
+  name: "Slow strings, model", cat: "Strings", group: "Section", home: 60, tags: ["arco"],
+  about: "The four sections with long soft bows that start gently and take their time to leave.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [
+      {type: "PHYS", wave: 35, cons: 0, pan: -22, vel: 115, pos: 44, posY: 66, posZ: 120, damp: 60, snap: 0, detune: 16, dens: 50, breath: 0, env: {a: 260, d: 300, s: 100, r: 420}},
+      {type: "PHYS", wave: 36, cons: 0, pan: 10, vel: 115, pos: 44, posY: 66, posZ: 120, damp: 60, snap: 0, detune: 16, dens: 50, breath: 0, env: {a: 260, d: 300, s: 100, r: 420}},
+      {type: "PHYS", wave: 37, cons: 0, pan: 24, vel: 115, pos: 44, posY: 66, posZ: 120, damp: 60, snap: 0, detune: 16, dens: 50, breath: 0, env: {a: 260, d: 300, s: 100, r: 420}},
+      {type: "PHYS", wave: 38, cons: 0, pan: 30, vel: 115, pos: 44, posY: 66, posZ: 120, damp: 60, snap: 0, detune: 16, dens: 50, breath: 0, env: {a: 260, d: 300, s: 100, r: 420}},
+    ],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
+  name: "Tremolo strings, model", cat: "Strings", group: "Section", home: 60, tags: ["arco"],
+  about: "The four sections with short quick bows, no two players together.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [
+      {type: "PHYS", wave: 35, cons: 0, pan: -22, vel: 85, pos: 60, posY: 50, posZ: 110, damp: 30, snap: 82, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 200}},
+      {type: "PHYS", wave: 36, cons: 0, pan: 10, vel: 85, pos: 60, posY: 50, posZ: 110, damp: 30, snap: 82, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 200}},
+      {type: "PHYS", wave: 37, cons: 0, pan: 24, vel: 85, pos: 60, posY: 50, posZ: 110, damp: 30, snap: 82, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 200}},
+      {type: "PHYS", wave: 38, cons: 0, pan: 30, vel: 85, pos: 60, posY: 50, posZ: 110, damp: 30, snap: 82, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 200}},
+    ],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
+  name: "Pizzicato strings, model", cat: "Strings", group: "Section", home: 60, tags: ["pizzicato"],
+  about: "The four sections plucked with the finger, a hair apart.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [
+      {type: "PHYS", wave: 39, cons: 0, pan: -22, vel: 85, pos: 64, posY: 60, posZ: 110, damp: 50, detune: 12, dens: 50, breath: 0, env: {a: 0, d: 300, s: 100, r: 260}},
+      {type: "PHYS", wave: 40, cons: 0, pan: 10, vel: 85, pos: 64, posY: 60, posZ: 110, damp: 50, detune: 12, dens: 50, breath: 0, env: {a: 0, d: 300, s: 100, r: 260}},
+      {type: "PHYS", wave: 41, cons: 0, pan: 24, vel: 85, pos: 64, posY: 60, posZ: 110, damp: 50, detune: 12, dens: 50, breath: 0, env: {a: 0, d: 300, s: 100, r: 260}},
+      {type: "PHYS", wave: 42, cons: 0, pan: 30, vel: 85, pos: 64, posY: 60, posZ: 110, damp: 50, detune: 12, dens: 50, breath: 0, env: {a: 0, d: 300, s: 100, r: 260}},
+    ],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
+  name: "Violin section, model", cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
+  about: "Eight violin players on every note, each with their own bow, tuning and vibrato.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [{type: "PHYS", wave: 35, vel: 85, pos: 64, posY: 50, posZ: 127, damp: 50, snap: 0, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 260}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
+  name: "Viola section, model", cat: "Strings", group: "Viola", home: 60, tags: ["arco"],
+  about: "Eight viola players on every note, each with their own bow, tuning and vibrato.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [{type: "PHYS", wave: 36, vel: 85, pos: 64, posY: 50, posZ: 127, damp: 50, snap: 0, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 260}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
+  name: "Cello section, model", cat: "Strings", group: "Cello", home: 48, tags: ["arco"],
+  about: "Eight cello players on every note, each with their own bow, tuning and vibrato.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [{type: "PHYS", wave: 37, vel: 85, pos: 64, posY: 50, posZ: 127, damp: 50, snap: 0, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 260}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
+  name: "Bass section, model", cat: "Strings", group: "Double bass", home: 36, tags: ["arco"],
+  about: "Eight double bass players on every note, each with their own bow, tuning and vibrato.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [{type: "PHYS", wave: 38, vel: 85, pos: 64, posY: 50, posZ: 127, damp: 50, snap: 0, detune: 12, dens: 50, breath: 0, env: {a: 2, d: 300, s: 100, r: 260}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
+  name: "Fiddle, model", cat: "Strings", group: "Fiddles", home: 67, tags: ["arco"],
+  about: "The violin model bowed hard near the bridge, with open strings ringing beside the tune.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 50,
+    ops: [{type: "PHYS", wave: 9, vel: 45, pos: 64, posY: 40, posZ: 104, damp: 4, breath: 50, dens: 56, env: {a: 6, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the players draw or pluck the strings"},
+}))
+
+push(presets, patch({
   name: "String section, cube", cat: "Strings", group: "Section",
   tags: ["arco", "held"],
   about: "A string section as a cube of waves, two voices wide.",

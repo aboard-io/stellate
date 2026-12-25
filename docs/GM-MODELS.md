@@ -345,3 +345,33 @@ Every program falls into one of three buckets: **(1) Dedicated physical model** 
 3. **Remove `thread_local` from `Fit.h` under `__EMSCRIPTEN__`:** In single-threaded Web Workers, `Fit.h`'s `thread_local` degrades cleanly if guarded with `#ifdef __EMSCRIPTEN__` -> plain storage (avoids TLS emulation overhead in wasm).
 4. **Browser worker coordinator (JS):** Main thread holds one `CmaSession`, sends each dropped recording `ArrayBuffer` once to workers to compute/cache `Feat` (or computes `Feat` in IndexedDB), then dispatches `askCheap()` / `promote` slices to `N` Web Workers (`navigator.hardwareConcurrency - 1`) via `postMessage` and reports progress + live audition WAV/preset back to the UI.
 5. **Expose `StruckKeys.cpp`, `Guitar.cpp`, `Piano.cpp`, `Bowed.cpp` kinds in `renderModel()`:** Currently `fit_core.cpp` renders `brass`, `wind`, and `synth`; adding `bowed`, `flue`, `freereed`, `guitar`, `struck`, and `piano` (~20 lines each) lets browser workers fit every acoustic family through the same wasm module.
+
+## The bowed strings (programs 40–45, 48, 49 and 110)
+
+All nine play a model. This section replaces what the tables above say of them. `node tools/fit/bowed_gm.mjs score` gives the held-out
+scores (`tools/fit/audit.mjs`'s notes and objective; lower is better), `cpu` the time of a voice in a chord of eight, `listen` a page
+with each program before and now (`build/gm-listen-bowed/index.html`).
+
+| # | Program | Before | Now | Score, median (mean) | Network, median (mean) | CPU a voice, model / network |
+|---|---|---|---|---|---|---|
+| 40 | Violin | network | `Violin, model` | 20.4 (21.0) | 20.7 (20.2) | 0.51% / 1.51% |
+| 41 | Viola | network | `Viola, model` | 30.3 (34.1) | 31.3 (31.9) | 0.50% / 1.64% |
+| 42 | Cello | network | `Cello, model` | 26.6 (26.8) | 28.1 (29.6) | 0.50% / 1.46% |
+| 43 | Contrabass | network | `Double bass, model` | 18.8 (19.6) | 23.4 (24.8) | 0.57% / 1.58% |
+| 44 | Tremolo Strings | network | `Tremolo strings, model` | 28.8 (two notes) | 30.9 | 1.85% / 1.68% |
+| 45 | Pizzicato Strings | network | `Pizzicato strings, model` | 34.1 (two notes) | 46.4 | 1.29% / 1.63% |
+| 48 | String Ensemble 1 | network | `String ensemble, model` | no recordings | no recordings | 2.36% / 1.60% |
+| 49 | String Ensemble 2 | network | `Slow strings, model` | no recordings | no recordings | 1.86% / 1.58% |
+| 110 | Fiddle | network | `Fiddle, model` | no recordings | no recordings | 0.47% / 1.65% |
+
+- **The first scores of the solo strings were wrong, against the model.** A note played while a voice of another patch was still
+  letting go took that voice up with the bow at no place on the string, and roared for a quarter of a second, 12 to 20 dB over the
+  note. The audit renders the network and then the model, so it scored the roar: viola 34.5, cello 32.8 and double bass 26.4. The bow
+  now has a place from the start (`Bowed.cpp`).
+- **The violin is level with the network, not better.** Its median is ahead by 0.3 and its mean behind by 0.8. The viola's mean is
+  behind too, by one note, key 49. They are switched because the measure does not decide and the model has the bow and the wood.
+- **High solo notes are in tune.** Above 1000 Hz the solo model listens to its own pitch and corrects it. Up to 16 cents off became 5
+  at most, from key 88 to 108.
+- **Sections** are new: `src/stellate88/Section.cpp`, described in [BOWED-STRINGS.md](BOWED-STRINGS.md#sections).
+- **What the held-out notes do not say.** Programs 44 and 45 are scored on two double bass notes each. Nothing here measures the
+  sections against a recorded section, or the fiddle against a fiddle.

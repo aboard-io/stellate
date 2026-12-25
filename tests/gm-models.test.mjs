@@ -206,7 +206,14 @@ for (const e of switched) {
   resetVoice();
   ev(0x90, tuneNote, 90);
   const bTune = render(144); // 384 ms
-  const { cents } = measureCents(bTune, 4096, 12288, tuneNote, mult);
+  // A section is several players, whose beating moves the peak of any one short window: its pitch is the middle of sixteen notes.
+  const section = patch.ops.some(o => o.type === 'PHYS' && o.wave >= 35 && o.wave <= 42);
+  const heard = (note, first) => {
+    const all = [first];
+    for (let i = 1; section && i < 16; i++) { resetVoice(); ev(0x90, tuneNote, 90); all.push(measureCents(render(144), 4096, 12288, note, mult).cents); }
+    return all.reduce((a, b) => a + b, 0) / all.length;
+  };
+  const cents = heard(tuneNote, measureCents(bTune, 4096, 12288, tuneNote, mult).cents);
   if (Math.abs(cents) > Math.abs(worstTune)) { worstTune = cents; worstTuneName = e.name; }
   if (Math.abs(cents) > 5.0) failures.push(`prog ${e.prog} (${e.name}): out of tune ${cents.toFixed(2)} cents`);
 
@@ -244,7 +251,7 @@ for (const e of switched) {
   ev(0xE0, 127, 127);
   ev(0x90, tuneNote, 90);
   const bBend = render(144);
-  const bendErr = measureCents(bBend, 4096, 12288, tuneNote + 2, mult).cents;
+  const bendErr = measureCents(bBend, 4096, 12288, tuneNote + 2, mult).cents; // (one note: a wide limit)
   const bendDelta = 200 + bendErr - cents;
   const minBend = e.prog === 56 ? 60 : 150; // Valved trumpet lip-bends ~89c; all others bend ~200c
   if (bendDelta < minBend) failures.push(`prog ${e.prog} (${e.name}): pitch bend delta ${bendDelta.toFixed(1)}c < ${minBend}c`);

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5508,
+ "count": 5517,
  "strings": [
   {
    "id": "001698d357",
@@ -2085,6 +2085,13 @@
    ]
   },
   {
+   "id": "0e385539f5",
+   "text": "Eight cello players on every note, each with their own bow, tuning and vibrato.",
+   "at": [
+    "presets/strings:256 map:about"
+   ]
+  },
+  {
    "id": "0e430b16bf",
    "text": "Change pitch and loop length together. 50% is an octave down, 200% an octave up.",
    "at": [
@@ -2425,7 +2432,7 @@
    "id": "10001c4a11",
    "text": "Recorded synthesiser strings over a string wave.",
    "at": [
-    "presets/strings:292 map:about"
+    "presets/strings:402 map:about"
    ]
   },
   {
@@ -3240,6 +3247,13 @@
    "text": "A bowed violin.",
    "at": [
     "presets/models:14 map:about"
+   ]
+  },
+  {
+   "id": "14b7f1f809",
+   "text": "The four sections with short quick bows, no two players together.",
+   "at": [
+    "presets/strings:206 map:about"
    ]
   },
   {
@@ -5199,7 +5213,7 @@
    "id": "21f161dce5",
    "text": "Two saws in unison, the thin even strings of an ensemble keyboard.",
    "at": [
-    "presets/strings:251 map:about"
+    "presets/strings:361 map:about"
    ]
   },
   {
@@ -6265,6 +6279,13 @@
    "text": ", which cannot start a sound. Put what plays it first: ",
    "at": [
     "libraries/parts:267 fail"
+   ]
+  },
+  {
+   "id": "284f46670b",
+   "text": "The violin model bowed hard near the bridge, with open strings ringing beside the tune.",
+   "at": [
+    "presets/strings:276 map:about"
    ]
   },
   {
@@ -7356,6 +7377,13 @@
    "text": "Shape the close",
    "at": [
     "courses/counterpoint:194 @focus"
+   ]
+  },
+  {
+   "id": "2f3eda8774",
+   "text": "The four sections with long soft bows that start gently and take their time to leave.",
+   "at": [
+    "presets/strings:191 map:about"
    ]
   },
   {
@@ -9864,7 +9892,7 @@
    "id": "3e1e243571",
    "text": "A recorded string section with a slow bow.",
    "at": [
-    "presets/strings:216 map:about"
+    "presets/strings:326 map:about"
    ]
   },
   {
@@ -10403,6 +10431,13 @@
    "text": "Pitch orbit",
    "at": [
     "panels/orbit:5 let title"
+   ]
+  },
+  {
+   "id": "41f39f28c6",
+   "text": "Eight double bass players on every note, each with their own bow, tuning and vibrato.",
+   "at": [
+    "presets/strings:266 map:about"
    ]
   },
   {
@@ -11609,7 +11644,7 @@
    "id": "49a3b1312a",
    "text": "A recorded string section with the bows shaking.",
    "at": [
-    "presets/strings:233 map:about"
+    "presets/strings:343 map:about"
    ]
   },
   {
@@ -12220,6 +12255,13 @@
    "text": "EURO GATE TOOLS",
    "at": [
     "libraries/euro-tools:366 @module"
+   ]
+  },
+  {
+   "id": "4e1b0da0bc",
+   "text": "Violins, violas, cellos and basses, each section on its own part of the keyboard.",
+   "at": [
+    "presets/strings:176 map:about"
    ]
   },
   {
@@ -13695,6 +13737,13 @@
     "racks/eurorack:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "56fe517d7f",
+   "text": "Eight viola players on every note, each with their own bow, tuning and vibrato.",
+   "at": [
+    "presets/strings:246 map:about"
+   ]
   },
   {
    "id": "56fedd420a",
@@ -18363,7 +18412,7 @@
    "id": "71f249e3af",
    "text": "A string section as a cube of waves, two voices wide.",
    "at": [
-    "presets/strings:177 map:about"
+    "presets/strings:287 map:about"
    ]
   },
   {
@@ -23048,7 +23097,7 @@
    "id": "90deebd9c5",
    "text": "A recorded string section, bowed.",
    "at": [
-    "presets/strings:200 map:about"
+    "presets/strings:310 map:about"
    ]
   },
   {
@@ -31441,7 +31490,7 @@
    "id": "c5a528c9ab",
    "text": "Moving pulse widths that shimmer like a section.",
    "at": [
-    "presets/strings:278 map:about"
+    "presets/strings:388 map:about"
    ]
   },
   {
@@ -31463,6 +31512,13 @@
    "text": "a short tune, the notes joined",
    "at": [
     "presets/tree:12 map:about"
+   ]
+  },
+  {
+   "id": "c5cb0b2386",
+   "text": "The four sections plucked with the finger, a hair apart.",
+   "at": [
+    "presets/strings:221 map:about"
    ]
   },
   {
@@ -33386,6 +33442,13 @@
    "text": "EURO SLOPES",
    "at": [
     "libraries/euro-control:24 @module"
+   ]
+  },
+  {
+   "id": "d1d3986143",
+   "text": "Eight violin players on every note, each with their own bow, tuning and vibrato.",
+   "at": [
+    "presets/strings:236 map:about"
    ]
   },
   {
