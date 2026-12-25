@@ -136,19 +136,33 @@ function followed(box, track) {
     for (const p of root.S88Hosts.params(S.song, track)) { const w = box.querySelector(`[data-cl-wheel="${p.key}"]`); if (w) { if (!w.classList.contains('is-dragging')) turnWheel(w, p.value); continue; } if (box.querySelector(`[data-cl-pick="${p.key}"]`)) { showPicked(box, p.key, p.value); continue; } if (p.slot < 0 && !drums) continue; const el = box.querySelector(`[data-rk-node="${drums ? p.module : p.node}"][data-rk-param="${drums ? p.label : p.param}"]`); if (el && el.dataset.hwMin != null && !el.classList.contains('is-dragging')) HW().updateKnobElement(el, p.value, read(el, p.value)); }
   };
 }
-let live = null, frame = 0, read = () => null;
+let live = null, pause = null, frame = 0, read = () => null;
+root.document?.addEventListener('visibilitychange', () => {
+  if (root.document.hidden && pause) pause();
+});
 function bind(el, face, track, machine) {
+  if (pause) pause();
+  pause = null;
   root.cancelAnimationFrame(frame); live = null; const box = el.querySelector('.cl-face'); if (!box) return;
   const knobs = followed(box, track); live = knobs;
   if (face.spec.line) { const o = { ...face.spec.line, track }; LN().bind(box, o); live = () => { knobs(); LN().tick(box, o); }; }
   wheels(box, track); if (face.spec.programs) programmer(box, track, face.spec.programs);
-  if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face); live = () => { before(); see(); }; }
+  if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face); pause = see.pause; live = () => { before(); see(); }; }
   if (face.spec.drums) {
     const D = root.S88ClassicDrums, o = { ...face.spec.drums, track, machine }, H = root.S88Hosts; D.bind(box, o); D.voices(box); const go = transport(box); live = () => { knobs(); D.tick(box, o); go(); };
     HW().bindControls(box, (k, v) => { const key = k.dataset.rkNode + '.' + k.dataset.rkParam; root.S88C.exec('track.knob', { t: track, key, value: v }, { label: key.replace('.', ' '), merge: 'drums ' + track + ' ' + key }); return read(k, v); });
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
   }
-  PT().show(box); if (live) { const run = () => { if (!box.isConnected) return; if (box.offsetParent && !root.document.hidden) live(); frame = root.requestAnimationFrame(run); }; run(); }
+  PT().show(box);
+  if (live) {
+    const run = () => {
+      if (!box.isConnected) { if (pause) pause(); return; }
+      if (box.offsetParent && !root.document.hidden) live();
+      else if (pause) pause();
+      frame = root.requestAnimationFrame(run);
+    };
+    run();
+  }
 }
 root.S88Classics = { read: (el, v) => read(el, v), define, of, html, bind, defs, kit };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1086,26 +1086,34 @@ M.io = {
     throw new Error('Tap place must name t, group, fx, or master.');
   };
 
+  const views = (/** @type {Float32Array} */ buf) =>
+    Array.from({ length: buf.length + 1 }, (_, n) => buf.subarray(0, n));
   const makePayload = (/** @type {number} */ kind) => {
     if (kind === 0) {
       const buf = new Float32Array(1024 * 3);
-      return { buf, payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } };
+      return { buf, grViews: views(buf), payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } };
     }
     if (kind === 1) {
       const inB = new Float32Array(1024), outB = new Float32Array(1024), keyB = new Float32Array(1024);
-      return { inB, outB, keyB, payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: /** @type {Float32Array | null} */ (null) } };
+      return { inB, outB, keyB,
+        inViews: views(inB), outViews: views(outB), keyViews: views(keyB),
+        payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: /** @type {Float32Array | null} */ (null) } };
     }
     if (kind === 2) {
       const inB = new Float32Array(96).fill(-120), outB = new Float32Array(96).fill(-120);
       return { inB, outB, payload: { at: 0, live: false, in: inB, out: outB } };
     }
-    const pool = Array.from({ length: 256 }, () => ({ at: 0, level: 0 }));
+    const pool = Array.from({ length: 2048 }, () => ({ at: 0, level: 0 }));
     return { pool, payload: { at: 0, live: false, hits: /** @type {{ at: number, level: number }[]} */ ([]) } };
   };
 
+  /** @type {DataView | undefined} */
+  let cachedView;
   const dispatchPacket = (/** @type {Uint8Array} */ bytes, /** @type {number} */ len) => {
     if (!bytes || len < 24 || watchersByEngine.size === 0) return;
-    const dv = new DataView(bytes.buffer, bytes.byteOffset, len);
+    if (!cachedView || cachedView.buffer !== bytes.buffer || cachedView.byteOffset !== bytes.byteOffset)
+      cachedView = new DataView(bytes.buffer, bytes.byteOffset);
+    const dv = cachedView;
     const now = tapNow();
     let off = 0;
     while (off + 24 <= len) {
@@ -1131,7 +1139,7 @@ M.io = {
       if (kind === 0) {
         const total = Math.min(bands * count, w.state.buf.length);
         for (let i = 0; i < total; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true);
-        pay.gr = w.state.buf.subarray(0, total);
+        pay.gr = w.state.grViews[total];
         pay.bands = bands;
       } else if (kind === 1) {
         const n = Math.min(count, w.state.inB.length);
@@ -1139,11 +1147,11 @@ M.io = {
           w.state.inB[i] = dv.getFloat32(pOff + i * 4, true);
           w.state.outB[i] = dv.getFloat32(pOff + (count + i) * 4, true);
         }
-        pay.in = w.state.inB.subarray(0, n);
-        pay.out = w.state.outB.subarray(0, n);
+        pay.in = w.state.inViews[n];
+        pay.out = w.state.outViews[n];
         if (hasKey) {
           for (let i = 0; i < n; ++i) w.state.keyB[i] = dv.getFloat32(pOff + (count * 2 + i) * 4, true);
-          pay.key = w.state.keyB.subarray(0, n);
+          pay.key = w.state.keyViews[n];
         } else pay.key = null;
       } else if (kind === 2) {
         const n = Math.min(96, count);
@@ -1161,7 +1169,7 @@ M.io = {
           pay.hits[i] = slot;
         }
       }
-      if (kind === 3 || now - w.lastEmit >= w.intervalMs - 1) {
+      if (kind === 3 || w.intervalMs <= 1000 / 30 || now - w.lastEmit >= w.intervalMs - 1) {
         w.lastEmit = now;
         try { w.fn(pay); } catch (e) { console.error('STELLATE 88 tap watcher:', e); }
       }
@@ -1169,18 +1177,19 @@ M.io = {
   };
 
   const checkStale = () => {
-    const now = tapNow();
-    for (const w of watchersByLocal.values()) {
-      if (w.stopped) continue;
+    watchersByLocal.forEach(checkWatcher);
+  };
+  const checkWatcher = (/** @type {any} */ w) => {
+      const now = tapNow();
+      if (w.stopped) return;
       const pay = w.state.payload;
       if (pay.live && now - w.lastFresh >= 200) {
         pay.live = false;
-        if (w.kind === 0) pay.gr = w.state.buf.subarray(0, 0);
-        else if (w.kind === 1) { pay.in = w.state.inB.subarray(0, 0); pay.out = w.state.outB.subarray(0, 0); pay.key = null; }
+        if (w.kind === 0) pay.gr = w.state.grViews[0];
+        else if (w.kind === 1) { pay.in = w.state.inViews[0]; pay.out = w.state.outViews[0]; pay.key = null; }
         else if (w.kind === 3) pay.hits.length = 0;
         try { w.fn(pay); } catch (e) { console.error('STELLATE 88 tap watcher:', e); }
       }
-    }
   };
 
   const syncStaleTimer = () => {
@@ -1194,10 +1203,13 @@ M.io = {
     if (web && typeof web.onTapBytes === 'function') {
       web.onTapBytes(dispatchPacket);
     } else {
+      const bytes = new Uint8Array(8 * (24 + 2048 * 16));
       onEvent('s88tap', (/** @type {string} */ b64) => {
         if (!b64 || watchersByEngine.size === 0) return;
-        const bytes = new Uint8Array(fromBase64(b64));
-        dispatchPacket(bytes, bytes.byteLength);
+        const raw = atob(b64);
+        if (raw.length > bytes.length) return;
+        for (let i = 0; i < raw.length; ++i) bytes[i] = raw.charCodeAt(i);
+        dispatchPacket(bytes, raw.length);
       });
     }
   };
@@ -1209,37 +1221,51 @@ M.io = {
     if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, or hits.');
     if (watchersByLocal.size >= TAP_MAX) throw new Error(TAP_FULL);
     wireTaps();
-    const hz = Math.max(1, Math.min(120, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
+    const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
     const localId = nextLocalId++;
     const w = { localId, engineId: -1, kind: kd, fn, hz, intervalMs: 1000 / hz, lastFresh: 0, lastEmit: -1e9, stopped: false, state: makePayload(kd) };
     watchersByLocal.set(localId, w);
     syncStaleTimer();
-    const startP = web && typeof web.tapWatch === 'function'
-      ? web.tapWatch(pk, idx, slot, kd, hz)
-      : call('tapWatch', pk, idx, slot, kd);
-    Promise.resolve(startP).then(res => {
-      const id = res && typeof res.id === 'number' ? res.id : -1;
-      if (w.stopped) {
-        if (id >= 0) {
-          if (web && typeof web.tapStop === 'function') web.tapStop(id);
-          else call('tapStop', id).catch(() => {});
-        }
-        return;
+    let generation = 0;
+    const hidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+    const release = (/** @type {number} */ id) => {
+      if (web && web.tapStop) web.tapStop(id);
+      else call('tapStop', id).catch(() => {});
+    };
+    const pause = () => {
+      ++generation;
+      if (w.engineId >= 0) {
+        watchersByEngine.delete(w.engineId);
+        release(w.engineId);
+        w.engineId = -1;
       }
-      if (id >= 0) {
-        w.engineId = id;
-        watchersByEngine.set(id, w);
-      }
-    }).catch(() => {});
+      w.lastFresh = -Infinity;
+      checkWatcher(w);
+    };
+    const start = async () => {
+      if (hidden() || w.stopped) return;
+      const attempt = ++generation;
+      const res = await (web && web.tapWatch
+        ? web.tapWatch(pk, idx, slot, kd, hz)
+        : call('tapWatch', pk, idx, slot, kd));
+      const id = res?.id ?? -1;
+      if (id < 0) return;
+      if (attempt !== generation) return release(id);
+      w.engineId = id;
+      watchersByEngine.set(id, w);
+    };
+    const visibility = () => {
+      if (hidden()) pause();
+      else if (w.engineId < 0) start().catch(console.error);
+    };
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibility);
+    visibility();
     return () => {
       if (w.stopped) return;
       w.stopped = true;
       watchersByLocal.delete(localId);
-      if (w.engineId >= 0) {
-        watchersByEngine.delete(w.engineId);
-        if (web && typeof web.tapStop === 'function') web.tapStop(w.engineId);
-        else call('tapStop', w.engineId).catch(() => {});
-      }
+      if (typeof document !== 'undefined') document.removeEventListener?.('visibilitychange', visibility);
+      pause();
       syncStaleTimer();
     };
   };

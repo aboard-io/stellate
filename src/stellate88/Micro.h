@@ -240,6 +240,8 @@ private:
     bool running = true;
     TapGrSink* tapSink = nullptr;
     int tapOff = 0;
+    void tapScalar(int sample);
+    void tapTrigger(int sample, float v);
     float tapHitPrev = 0.f;
     // (49.4) the vector registers and the vector instructions' memory, made when a program that uses them loads
     std::vector<double> V, vst;

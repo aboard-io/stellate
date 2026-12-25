@@ -1,5 +1,5 @@
 // ORRERY's panel (ui/kit/classic-panel.js): twelve voices in which anything moves anything, so the panel is about what moves what.
-// In the glass the movers are planets, going round as fast as they really do, with a thread of light from each to what it
+// In the glass the movers are planets, placed by source number, with a thread of light from each to what it
 // moves. Under it is a stone for each mover. Press one and it is in the hand: its own settings are shown, and the bead beside every
 // knob is how far that mover moves that knob. All twenty routes are listed as well, and can be set there. (docs/CLASSICS.md)
 (function (root) {
@@ -12,7 +12,7 @@ const FROM = [null, ...five('env', 'ENV', AMBER), ...five('lfo', 'LFO', BLUE), {
   ...[['key', 'How high the key is'], ['velocity', 'How hard it was struck'], ['press', 'How hard it is held'], ['wheel', 'The second wheel'], ['bend', 'The pitch wheel'], ['dice', 'A new number for every key'], ['voice', 'Which of the twelve it is']].map(([k, says]) => ({ k, name: k.toUpperCase().replace('VELOCITY', 'TOUCH'), cap: PALE, says }))];
 const each = (t, k = 5) => Array.from({ length: k }, (_, i) => t.replace('#', i + 1));
 const TO = ['', 'PITCH', 'PITCH 1', 'PITCH 2', 'WIDTH 1', 'WIDTH 2', 'LEVEL 1', 'LEVEL 2', 'NOISE', 'FM', 'CUTOFF', 'RESONANCE', 'DRIVE', 'LOUDNESS', 'PAN', 'DETUNE', 'GLIDE', 'VIBRATO', ...each('LFO # SPEED'), ...each('LFO # DEPTH'), ...each('ENV # TIME'), ...each('ENV # DEPTH'), 'LAG'];
-const ENVF = 1, LFOF = 6, VIB = 11, RAMP = 12, TRACK = 16, LAG = 19, KEY = 20, ROUTES = 20, SPEED = 18, DEPTH = 23, TIME = 28, EDEPTH = 33;
+const KEY = 20, ROUTES = 20;
 const knob = (k, x, y, label, more) => ({ k, x, y, r: 16, model: 'knurl', cap: IVORY, point: '#1a1a22', label, w: 60, nums: TENS, ...more }), sw = (k, x, y, label, more) => ({ k, x, y, as: 'press', cap: IVORY, lit: AMBER, label, ...more });
 const SAW = 'M-6,4L5,-4V4', TRI = 'M-7,4L0,-4L7,4', PULSE = 'M-7,4V-4H0V4H7V-4', R1 = 158, R2 = 286, R3 = 414;
 const osc = (n, y) => [knob('freq' + n, 62, y, 'PITCH', { r: 20, w: 76, nums: [[0, '-2'], [0.4, '0'], [1, '3']] }), knob('fine' + n, 124, y, 'FINE', { nums: [[0, '-'], [0.5, '0'], [1, '+']] }), sw('tri' + n, 178, y, 'TRI', { glyph: TRI }), sw('saw' + n, 220, y, 'SAW', { glyph: SAW }), sw('pulse' + n, 262, y, 'PULSE', { glyph: PULSE }), knob('width' + n, 322, y, 'WIDTH'), knob('vol' + n, 392, y, 'LEVEL', { r: 18 })];
@@ -53,7 +53,7 @@ const orbit = i => 27 + 5.1 * (i - 1); // (nineteen of them, the envelopes neare
 function glass() {
   let stars = '', rnd = 7; const next = () => (rnd = rnd * 16807 % 2147483647) / 2147483647;
   for (let i = 0; i < 110; ++i) { const a = next() * 6.283, d = Math.sqrt(next()) * 168; stars += `<circle class="or-star" cx="${(d * Math.cos(a)).toFixed(1)}" cy="${(d * Math.sin(a)).toFixed(1)}" r="${(0.25 + 0.65 * next() ** 3).toFixed(2)}"/>`; }
-  return `<div class="or-glass" style="left:${C.x - C.r}px;top:${C.y - C.r}px;width:${2 * C.r}px;height:${2 * C.r}px" role="img" aria-label="What moves what, as it moves"><svg viewBox="-172 -172 344 344" aria-hidden="true"><defs><radialGradient id="or-sun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs>${stars}<g data-or="orbits">${Array.from({ length: 19 }, (_, i) => `<circle class="or-orbit" r="${orbit(i + 1).toFixed(1)}"/>`).join('')}</g><circle data-or="sun" r="26" fill="url(#or-sun)"/><g data-or="rays"></g><g data-or="planets"></g><g data-or="words" class="or-word"></g></svg></div>`;
+  return `<div class="or-glass" style="left:${C.x - C.r}px;top:${C.y - C.r}px;width:${2 * C.r}px;height:${2 * C.r}px" role="img" aria-label="Settings and live note velocity"><svg viewBox="-172 -172 344 344" aria-hidden="true"><defs><radialGradient id="or-sun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs>${stars}<g data-or="orbits">${Array.from({ length: 19 }, (_, i) => `<circle class="or-orbit" r="${orbit(i + 1).toFixed(1)}"/>`).join('')}</g><text data-or="caption" x="0" y="16" text-anchor="middle" font-size="6" fill="#fff">Settings · Live —</text><circle data-or="sun" r="0" fill="url(#or-sun)"/><g data-or="rays"></g><g data-or="planets"></g><g data-or="words" class="or-word"></g></svg></div>`;
 }
 root.S88Classics.define('orrery', { face: 'low', w: W, h: H, ink: INK, controls,
   body: P => P.plate(0, 0, W, H, BLACK, 'satin', 1, 'cl-body') + P.plate(12, 12, W - 24, 62, '#101730', 'satin', 4, 'cl-inset') + P.plate(12, 82, W - 24, 396, NIGHT, 'satin', 5, 'cl-raised') + P.plate(12, 486, W - 24, 72, BRASS, 'brushed', 6, 'cl-raised') + P.plate(12, 566, 492, 178, NIGHT, 'satin', 2, 'cl-raised') + P.plate(512, 566, W - 524, 178, '#080c1a', 'satin', 7, 'cl-inset') + P.plate(12, 752, W - 24, 128, BLACK, 'satin', 9, 'cl-inset'),
@@ -83,7 +83,8 @@ function alive(box, track) {
   let seen = null, routes = [];
   /** the numbers as the song has them, and everything that shows one */
   function look() {
-    const tr = root.S88.song.tracks[track], a = tr && HS.at ? HS.at(root.S88.song, track) : null, g = a && root.S88.song.micro[a.design]; if (g === seen && tr.patch.rack === look.rack) return; seen = g; look.rack = tr.patch.rack;
+    const tr = root.S88.song.tracks[track]; if (!tr) return;
+    const a = HS.at ? HS.at(root.S88.song, track) : null, g = a && root.S88.song.micro[a.design]; if (g === seen && tr.patch.rack === look.rack) return; seen = g; look.rack = tr.patch.rack;
     for (const p of HS.params(root.S88.song, track)) { const m = /\.i_(\w+)$/.exec(p.node); if (m || /i_/.test(p.node)) { const k = m ? m[1] : p.node.slice(p.node.indexOf('i_') + 2); keys[k] = p.key; scale[k] = p.scale || 1; val[k] = p.value / scale[k]; } }
     routes = Array.from({ length: ROUTES }, (_, i) => ({ i: i + 1, from: Math.round(val[`m${i + 1}_from`]), to: Math.round(val[`m${i + 1}_to`]), amount: val[`m${i + 1}_amount`] })); shown();
   }
@@ -123,64 +124,55 @@ function alive(box, track) {
   box.addEventListener('keydown', ev => { const b = ev.target.closest('[data-or-mover]'), by = b && { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!by) return; const q = box.querySelector(`[data-or-mover="${+b.dataset.orMover + by}"]`); if (q) q.focus({ preventScroll: true }); ev.preventDefault(); ev.stopPropagation(); });
 
   // ===================================================================== the glass
-  // Deterministic movers follow the settings; hits come from a real engine tap (M.watch). No chance or guessed velocity.
-  const part = k => box.querySelector(`[data-or="${k}"]`), from = Array(FROM.length).fill(0), to = Array(TO.length).fill(0), env = Array.from({ length: 5 }, () => ({ at: 0, v: 0, t: 0, a: 0 })), lfo = Array.from({ length: 6 }, () => ({ ph: 0, over: false }));
-  let threads = [], bodies = [], ends = [], age = 9, down = '', voice = 0, glow = 0, last = 0, hitLevel = 0;
+  // Fixed route map. Only the sun shows the last measured strike.
+  const part = k => box.querySelector(`[data-or="${k}"]`);
+  const sun = part('sun'), caption = part('caption');
   let stopHits = null;
-  if (root.S88 && typeof root.S88.watch === 'function') {
-    try {
-      stopHits = root.S88.watch({ t: track }, 'hits', d => {
-        if (d.live && d.hits.length) hitLevel = d.hits[d.hits.length - 1].level;
-      }, { hz: 30 });
-    } catch (e) { stopHits = null; }
+  const radii = Array.from({ length: 128 }, (_, i) => String(9 * i / 127));
+  function strike(d) {
+    const hit = d.live && d.hits[d.hits.length - 1];
+    sun.setAttribute('r', hit ? radii[Math.round(127 * hit.level)] : '0');
+    caption.textContent = hit ? 'Settings · Live hit' : 'Settings · Live —';
+  }
+  function pause() {
+    if (!stopHits) return;
+    stopHits();
+    stopHits = null;
+    sun.setAttribute('r', '0');
+    caption.textContent = 'Settings · Live —';
   }
   function layout() {
     const live = routes.filter(q => used(q) && q.amount), goals = [...new Set(live.map(q => q.to))].sort((a, b) => a - b), shownBy = new Set([...live.map(q => q.from), hand]), fixed = [...shownBy].filter(i => i >= KEY);
-    ends = goals.map((d, i) => { const a = (i + 0.5) / goals.length * 6.2832 - 1.5708; return { d, x: 163 * Math.cos(a), y: 163 * Math.sin(a), a }; });
+    const ends = goals.map((d, i) => { const a = (i + 0.5) / goals.length * 6.2832 - 1.5708; return { d, x: 163 * Math.cos(a), y: 163 * Math.sin(a), a }; });
     part('orbits').querySelectorAll('circle').forEach((c, i) => c.classList.toggle('is-used', shownBy.has(i + 1)));
     part('planets').innerHTML = [...shownBy].map(i => `<g data-i="${i}"><circle r="8.5" fill="${FROM[i].cap}" opacity=".2"/>${i === hand ? '<circle r="7.4" fill="none" stroke="#fff" stroke-width=".9"/>' : ''}<circle r="${i >= KEY ? 3 : 4.4}" fill="${FROM[i].cap}"/><circle cx="-1.2" cy="-1.4" r="1.1" fill="#fff" opacity=".75"/></g>`).join('');
-    bodies = [...part('planets').children].map(g => { const i = +g.dataset.i, n = fixed.indexOf(i), a = n < 0 ? 0 : (n + 0.5) / fixed.length * 6.2832 + 0.4; return { i, g, halo: g.firstChild, x: 0, y: 0, fix: n < 0 ? null : [132 * Math.cos(a), 132 * Math.sin(a)] }; });
+    const bodies = [...part('planets').children].map(g => { const i = +g.dataset.i, n = fixed.indexOf(i), a = n < 0 ? 0 : (n + 0.5) / fixed.length * 6.2832 + 0.4; return { i, g, halo: g.firstChild, x: 0, y: 0, fix: n < 0 ? null : [132 * Math.cos(a), 132 * Math.sin(a)] }; });
     part('rays').innerHTML = live.map(q => `<path class="or-ray" stroke="${FROM[q.from].cap}"/>`).join('') + ends.map(e => `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="2.6" fill="#f3dca4"/>`).join('');
-    const rays = part('rays').children; threads = live.map((q, k) => ({ q, el: rays[k], b: bodies.find(b => b.i === q.from), e: ends.find(e => e.d === q.to) })); ends.forEach((e, k) => { e.el = rays[live.length + k]; });
+    const rays = part('rays').children;
+    const threads = live.map((q, k) => ({ q, el: rays[k], b: bodies.find(b => b.i === q.from), e: ends.find(e => e.d === q.to) }));
     root.S88Type.at(box, () => { part('words').innerHTML = ends.map(e => { const c = Math.cos(e.a), s = Math.sin(e.a), side = Math.abs(c) > 0.35, x = side ? e.x - 7 * Math.sign(c) : e.x, y = e.y + (side ? 1.8 : s > 0 ? -7 : 11); return root.S88Classics.kit.word(TO[e.d], x, y, { size: 4.6, track: 0.12, anchor: side ? (c > 0 ? 'end' : 'start') : 'middle' }); }).join(''); });
-  }
-  const at = (p, x) => { const i = Math.min(3, Math.max(0, Math.floor((x + 1) * 2))), f = (x + 1) * 2 - i; return p[i] + (p[i + 1] - p[i]) * f; };
-  function runEnv(e, dt, k, times) {
-    const g = s => val[`env${k}_${s}`], A = g('attack') * times, D = g('decay') * times, S = g('sustain'), R = g('release') * times;
-    if (e.at === 1) { e.t += dt; e.a = 0.02; if (e.t >= g('delay') * times) e.at = 2; } if (e.at === 2) { e.v = 1.3 - (1.3 - e.v) * Math.exp(-dt * 1.466 / Math.max(3e-4, A)); e.a = 0.05 + 0.3 * e.v; if (e.v >= 1) { e.v = 1; e.at = 3; } }
-    else if (e.at === 3) { e.v = S + (e.v - S) * Math.exp(-4 * dt / Math.max(1e-3, D)); e.a = 0.35 + 0.3 * (1 - (e.v - S) / Math.max(0.02, 1 - S)); if (val[`env${k}_loop`] >= 0.5 && Math.abs(e.v - S) < 0.02) { e.at = 1; e.t = 0; } } else if (e.at === 4) { e.v *= Math.exp(-4 * dt / Math.max(1e-3, R)); e.a = Math.min(1, 0.65 + 0.35 * (1 - e.v)); if (e.v < 1e-3) { e.at = 0; e.v = 0; e.a = 0; } }
-  }
-  // Waves 0..3 (triangle, ramp up/down, square) follow the settings; random waves (4..5) stay at 0 without inventing steps.
-  const wave = (l, w) => { const p = l.over ? 0 : l.ph; return w === 0 ? (p < 0.25 ? 4 * p : p < 0.75 ? 2 - 4 * p : 4 * p - 4) : w === 1 ? 2 * p - 1 : w === 2 ? 1 - 2 * p : w === 3 ? (p < 0.5 ? 1 : -1) : 0; };
-  function step(dt, held) {
-    const now = held.join(), fresh = held.filter(n => !down.split(',').includes(String(n)));
-    if (now !== down) {
-      down = now;
-      if (fresh.length) {
-        for (const e of env) { e.at = 1; e.t = 0; }
-        for (let i = 0; i < 5; ++i) if (Math.round(val[`lfo${i + 1}_start`])) Object.assign(lfo[i], { ph: 0, over: false });
-        age = 0; from[KEY] = Math.max(-1, Math.min(1, (fresh[0] - 60) / 60)); from[KEY + 1] = hitLevel; from[KEY + 5] = 0; voice = (voice + 1) % 12; from[KEY + 6] = voice / 5.5 - 1;
-      } else if (!held.length) for (const e of env) if (e.at) e.at = 4;
-    }
-    age += dt; const times = d => 2 ** (-4 * Math.max(-2, Math.min(2, to[d])));
-    for (let i = 0; i < 5; ++i) { runEnv(env[i], dt, i + 1, times(TIME + i)); from[ENVF + i] = env[i].v * Math.max(0, val[`env${i + 1}_depth`] + to[EDEPTH + i]); }
-    for (let i = 0; i < 6; ++i) { const l = lfo[i], hz = i < 5 ? Math.min(200, val[`lfo${i + 1}_rate`] * 2 ** (5 * to[SPEED + i])) : val.vib_rate; l.ph += Math.min(0.5, hz * dt); if (l.ph >= 1) { l.ph -= Math.floor(l.ph); if (i < 5 && Math.round(val[`lfo${i + 1}_start`]) === 2) l.over = true; } from[i < 5 ? LFOF + i : VIB] = wave(l, i < 5 ? Math.round(val[`lfo${i + 1}_wave`]) : 0) * (i < 5 ? Math.max(0, val[`lfo${i + 1}_depth`] + to[DEPTH + i]) : 1); }
-    for (let i = 0; i < 4; ++i) from[RAMP + i] = Math.min(1, age / Math.max(1e-3, val['ramp' + (i + 1)])); from[KEY + 3] = val.wheel; from[KEY + 4] = val.bend / 7;
-    for (let i = 1; i <= 3; ++i) from[TRACK + i - 1] = at([1, 2, 3, 4, 5].map(j => val[`track${i}_${j}`]), Math.max(-1, Math.min(1, from[Math.round(val[`track${i}_from`])] || 0))); from[LAG] += ((from[Math.round(val.lag_from)] || 0) - from[LAG]) * Math.min(1, 3 * dt / Math.max(1e-3, val.lag_time));
-    to.fill(0); for (const q of routes) if (used(q)) to[q.to] += q.amount * from[q.from];
-  }
-  const still = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  look(); shown();
-  return () => {
-    if (!box.isConnected) { if (stopHits) { stopHits(); stopHits = null; } return; }
-    look(); if (val.shape == null) return; const t = root.performance.now(), dt = Math.min(0.1, (t - last) / 1000); if (still && t - last < 500) return; last = t;
-    const held = (root.S88.status && root.S88.status.heldNotes && root.S88.status.heldNotes[track]) || []; step(dt, held); glow += ((held.length ? 1 : 0) - glow) * Math.min(1, dt * 6); part('sun').setAttribute('r', (17 + 8 * glow + 5 * glow * from[2]).toFixed(1));
     for (const b of bodies) {
-      const i = b.i, v = from[i]; if (b.fix) [b.x, b.y] = b.fix; else { const a = (i < LFOF ? env[i - 1].a : i <= VIB ? (i < VIB ? lfo[i - LFOF].ph : lfo[5].ph) : i < TRACK ? 0.98 * from[i] : 0.5 + 0.45 * v) * 6.2832 - 1.5708, r = orbit(i); b.x = r * Math.cos(a); b.y = r * Math.sin(a); }
-      b.g.setAttribute('transform', `translate(${b.x.toFixed(2)},${b.y.toFixed(2)})`); b.halo.setAttribute('r', (5 + 7 * Math.min(1.2, Math.abs(v))).toFixed(1));
+      const a = b.i * 2.399963;
+      b.x = b.fix ? b.fix[0] : orbit(b.i) * Math.cos(a);
+      b.y = b.fix ? b.fix[1] : orbit(b.i) * Math.sin(a);
+      b.g.setAttribute('transform', `translate(${b.x},${b.y})`);
     }
-    const sum = {}; for (const { q, el, b, e } of threads) { const v = Math.min(1.2, Math.abs(from[q.from])), k = Math.sqrt(Math.abs(q.amount)) * v; sum[q.to] = (sum[q.to] || 0) + q.amount * from[q.from]; el.setAttribute('d', `M${b.x.toFixed(1)},${b.y.toFixed(1)}Q${(0.62 * (b.x + e.x) - 0.16 * (b.y - e.y)).toFixed(1)},${(0.62 * (b.y + e.y) + 0.16 * (b.x - e.x)).toFixed(1)} ${e.x.toFixed(1)},${e.y.toFixed(1)}`); el.setAttribute('stroke-opacity', (0.12 + 0.75 * Math.min(1, k * 1.6)).toFixed(2)); el.setAttribute('stroke-width', (0.6 + 2.6 * k).toFixed(2)); }
-    for (const e of ends) e.el.setAttribute('r', (2 + 4.5 * Math.min(1, Math.sqrt(Math.abs(sum[e.d] || 0)))).toFixed(1));
+    for (const { q, el, b, e } of threads) {
+      el.setAttribute('d', `M${b.x},${b.y}Q${0.6 * (b.x + e.x)},${0.6 * (b.y + e.y)} ${e.x},${e.y}`);
+      el.setAttribute('stroke-width', String(0.6 + 2.6 * Math.abs(q.amount)));
+      if (q.amount < 0) el.setAttribute('stroke-dasharray', '3 2');
+    }
+  }
+  look();
+  const tick = () => {
+    if (!root.S88.song.tracks[track]) return pause();
+    look();
+    if (!stopHits && root.S88.watch) {
+      try { stopHits = root.S88.watch({ t: track }, 'hits', strike); }
+      catch { /* No free watcher. Leave the live reading blank. */ }
+    }
   };
+  tick.pause = pause;
+  return tick;
 }
 })(typeof window !== 'undefined' ? window : globalThis);

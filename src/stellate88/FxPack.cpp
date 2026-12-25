@@ -726,7 +726,8 @@ void PackInsert::deesser(const float* p, float* L, float* R, int n, float wt, fl
         L[i] += (yl - L[i]) * wet;
         R[i] += (yr - R[i]) * wet;
         if (tapSink != nullptr) {
-            const float grDb = -dsGr * wet;
+            const float cut = listen ? 1.f : s88m::pow(10.f, dsShelfDb / 20);
+            const float grDb = TapGrSink::mixedDb(cut, wet);
             tapSink->pushSample1(grDb);
             if (tapSink->wantHits) {
                 if (dsHitArmed && grDb <= -0.5f) {

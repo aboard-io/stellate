@@ -129,6 +129,7 @@ function makeMockWasm() {
 async function testWorkletAndWebBackend(useSab) {
   let nowMs = 1000;
   const intervals = new Map();
+  const visibility = [];
   let nextIv = 1;
   const tapPostsFromWorklet = [];
   const tapReturnsToWorklet = [];
@@ -165,7 +166,7 @@ async function testWorkletAndWebBackend(useSab) {
     document: {
       body: { dataset: { script: '1' } },
       visibilityState: 'visible',
-      addEventListener: () => {},
+      addEventListener: (event, fn) => { if (event === 'visibilitychange') visibility.push(fn); },
     },
     location: { search: '', hash: '' },
     navigator: {},
@@ -190,11 +191,13 @@ async function testWorkletAndWebBackend(useSab) {
           onmessage: null,
           postMessage: (msg, transfer) => {
             if (msg && msg.type === 'tapReturn') tapReturnsToWorklet.push(msg.buf);
+            if (transfer) msg = structuredClone(msg, { transfer });
             if (proc.port.onmessage) proc.port.onmessage({ data: msg });
           },
         };
         proc.port.postMessage = (msg, transfer) => {
           if (msg && msg.type === 'tap') tapPostsFromWorklet.push(msg.buf);
+          if (transfer) msg = structuredClone(msg, { transfer });
           Promise.resolve().then(() => { if (mainPort.onmessage) mainPort.onmessage({ data: msg }); });
         };
         this.port = mainPort;
@@ -264,6 +267,45 @@ async function testWorkletAndWebBackend(useSab) {
     assert.ok(tapPostsFromWorklet.length >= 2, 'transfer mode should post tap buffers');
     assert.equal(tapReturnsToWorklet.length, tapPostsFromWorklet.length, 'every transferred buffer must be returned for reuse');
     assert.equal(workletProc.tapPool.length, 3, 'transfer pool size stays constant at 3 (zero new allocations)');
+  }
+
+  const view = objs.gain.gr;
+  // Stall the page until all buffers are in flight, then hide before delivery.
+  for (let i = 0; i < 60; ++i) workletProc.process([], out);
+  pageCtx.document.visibilityState = 'hidden';
+  for (const fn of visibility) fn();
+  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  const paused = workletProc.tapActive;
+  if (!useSab) {
+    assert.equal(workletProc.tapPool.length, 3);
+    assert.ok(tapPostsFromWorklet.every(buf => buf.byteLength === 0));
+    assert.ok(tapReturnsToWorklet.every(buf => buf.byteLength === 0));
+  }
+  pageCtx.document.visibilityState = 'visible';
+  for (const fn of visibility) fn();
+  for (let i = 0; i < 20; ++i) await Promise.resolve();
+  assert.equal(workletProc.tapActive, 8);
+
+  // Simulated ten minutes at 48 kHz, including alternating 12/13-quantum ticks.
+  // Reuse one mock status address so the harness itself cannot exhaust its heap.
+  const status = workletProc.m._s88_status();
+  workletProc.m._s88_status = () => status;
+  const first = seen.hits.length, g0 = seen.gain.length;
+  const input = [];
+  for (let b = 1; b <= 225000; ++b) {
+    nowMs += 128 / 48;
+    workletProc.process(input, out);
+    if (b % 5) continue;
+    await Promise.resolve();
+    for (const iv of intervals.values()) iv.fn();
+  }
+  assert.equal(seen.hits.length - first, 18000, '30 Hz for ten minutes');
+  assert.equal(seen.gain.length - g0, 18000, 'no skipped gain packets');
+  assert.equal(paused, 0, 'hidden watchers stopped');
+  assert.equal(objs.gain.gr, view, 'same length reuses typed view');
+  if (!useSab) {
+    assert.equal(tapReturnsToWorklet.length, tapPostsFromWorklet.length);
+    assert.equal(workletProc.tapPool.length, 3);
   }
 
   // Test 200 ms live -> false timeout when audio stops arriving
@@ -379,6 +421,20 @@ end`;
   assert.ok(typeof r.prog.live.hitK === 'number' && r.prog.live.hitK >= 8, 'live hits trig should bind prog.live.hitK');
   assert.equal(r.face.meter, true);
 
+  const native = path.join(ROOT, 'build/engine/s88taps');
+  for (const declaration of ['meter gr', 'live gain gr']) {
+    const x = ctx.S88Effect.from(`effect "EDGES"
+  ${declaration}
+  live hits trig
+  state trig = 0
+  trig = 1 - trig
+  let gr = -6.0206 * trig
+  left = left * fromDb(gr)
+  right = right * fromDb(gr)
+end`, true);
+    if (fs.existsSync(native)) execFileSync(native, ['--spl', JSON.stringify(x.prog)]);
+  }
+
   // Verify existing effects using `let live = ...` still parse and compile cleanly
   for (const rel of ['ui/spl/effects/vinyl.spl', 'ui/spl/effects/delay/tape.spl']) {
     const p = path.join(ROOT, rel);
@@ -391,14 +447,67 @@ end`;
 }
 
 // Verify anti-pretending in plugins/ui/effect.js and ui/kit/classics/orrery.js
+function testEffectFace() {
+  const source = fs.readFileSync(path.join(ROOT, 'plugins/ui/effect.js'), 'utf8');
+  const labels = [], bars = [];
+  const context = new Proxy({
+    fillText: text => labels.push(text),
+    fillRect: (x, y, width, h) => { if (h === 10 && y === 7) bars.push(width); },
+  }, { get: (o, k) => o[k] ?? (() => {}) });
+  const canvas = {
+    style: {}, parentElement: { clientWidth: 840, clientHeight: 300 },
+    isConnected: true, getContext: () => context,
+  };
+  const events = {}, face = {};
+  let active = 0, deliver;
+  const window = {
+    document: { hidden: false, addEventListener: (name, fn) => { events[name] = fn; } },
+    addEventListener: () => {},
+    S88L10n: { t: key => key },
+    S88Plain: { h: tag => tag === 'canvas' ? canvas : {} },
+    S88Page: {
+      about: { id: 'worn-tape', params: [] }, p: [],
+      real: () => 0, choice: () => {}, control: () => {},
+    },
+    S88Face: face,
+    S88: { watch(place, kind, fn) {
+      // Tape and VHS are in series. Both belong inside the meter.
+      assert.equal(place.slot, undefined);
+      assert.equal(kind, 'level');
+      deliver = fn;
+      ++active;
+      return () => --active;
+    } },
+  };
+  vm.runInNewContext(source, { window });
+  face.mount({ append() {} });
+  face.tick();
+  assert.equal(active, 1);
+  assert.equal(labels[labels.length - 4], 'Live —');
+  deliver({ live: true, in: [-30, -60], out: [-45, -60] });
+  face.tick();
+  assert.deepEqual(bars, [104, 52]);
+  deliver({ live: false });
+  face.tick();
+  assert.equal(labels[labels.length - 4], 'Live —');
+  window.document.hidden = true;
+  events.visibilitychange();
+  assert.equal(active, 0);
+  window.document.hidden = false;
+  events.visibilitychange();
+  assert.equal(active, 1);
+}
+
 function testNoPretending() {
   const effSrc = fs.readFileSync(path.join(ROOT, 'plugins/ui/effect.js'), 'utf8');
   assert.ok(!effSrc.includes('Math.random'), 'plugins/ui/effect.js must not use Math.random');
   assert.ok(!effSrc.includes('page.pretend'), 'plugins/ui/effect.js must not use page.pretend');
+  assert.doesNotMatch(effSrc, /mix\(tapIn, tapOut|plugin-seconds-ago/);
   assert.ok(effSrc.includes('S88.watch'), 'plugins/ui/effect.js must subscribe to real S88.watch tap');
 
   const orrSrc = fs.readFileSync(path.join(ROOT, 'ui/kit/classics/orrery.js'), 'utf8');
   assert.ok(!orrSrc.includes('Math.random'), 'ui/kit/classics/orrery.js must not use Math.random');
+  assert.doesNotMatch(orrSrc, /runEnv|voice = \(voice|l\.ph \+=/);
   assert.ok(orrSrc.includes('S88.watch'), 'ui/kit/classics/orrery.js should subscribe to real S88.watch hits');
 
   const shellSrc = fs.readFileSync(path.join(ROOT, 'plugins/ui/shell.js'), 'utf8');
@@ -421,5 +530,6 @@ await testWorkletAndWebBackend(false);
 await testJuceBridgeAndNativePacket();
 testSplLiveBinding();
 testNoPretending();
+testEffectFace();
 await testHeadlessNodeBackend();
 console.log('taps.test.mjs: ALL PASS (SAB, transfer-reuse, JUCE/native, SPL live, plug-in shell, headless Node)');

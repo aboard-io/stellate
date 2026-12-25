@@ -52,6 +52,8 @@ struct TapReadout {
     uint8_t bands = 1;
     bool fresh = false;
     bool hasKey = false;
+    // Local sixteenth-note clock before downstream delay. Exclusive end
+    // of the last peak window, or exact event sample for hits.
     double at = 0;
     int count = 0;
     // Gain: bands * count floats (row-major); Level: in[count], out[count], key[count] if hasKey;
@@ -63,247 +65,77 @@ struct TapReadout {
 // Scratch sink passed to dynamics effects ONLY when a place is watched (nullptr when unwatched).
 // Collects internal gain reduction (dB <= 0), aligned key peaks, and internal trigger hits.
 struct TapGrSink {
-    static constexpr int MAX_PTS = 128; // up to 8192 frames per block in 64-frame hops
-    static constexpr int MAX_BANDS = 3;
-    static constexpr int MAX_HITS = 64;
+    // Each reader can start on a different sample. Combine stages per sample
+    // before taking the peak in that reader's 64-frame window.
+    struct Gain { float db[3]; };
+    std::vector<Gain> gr;
+    std::vector<float> key;
+    std::vector<TapHit> hits;
+    int grCount = 0, keyCount = 0, nHits = 0, bands = 1;
+    int cursor = 0;
+    bool wantKey = false, wantHits = false;
+    double pos16 = 0, inc16 = 0;
 
-    float gr[MAX_PTS][MAX_BANDS] = {};
-    int grCount = 0;
-    int bands = 1;
-    int grAcc = 0;
-    int stageIdx = 0;
-    float grCur[MAX_BANDS] = {};
-    bool hasGr = false;
-    bool stageFirst = true;
+    void prepare(int n) {
+        gr.resize(size_t(n));
+        key.resize(size_t(n));
+        hits.resize(size_t(n));
+    }
 
-    float keyPk[MAX_PTS] = {};
-    int keyCount = 0;
-    int keyAcc = 0;
-    float keyCur = 0.f;
-    bool wantKey = false;
-    bool hasKey = false;
-
-    double hitAt[MAX_HITS] = {};
-    float hitLv[MAX_HITS] = {};
-    int nHits = 0;
-    bool wantHits = false;
-
-    double pos16 = 0;
-    double inc16 = 0;
-
-    void reset(double p16, double d16, bool key, bool hits) {
-        grCount = 0;
+    void reset(double p16, double d16, bool keyed, bool triggers) {
+        grCount = keyCount = nHits = cursor = 0;
         bands = 1;
-        grAcc = 0;
-        stageIdx = 0;
-        grCur[0] = grCur[1] = grCur[2] = 0.f;
-        hasGr = false;
-        stageFirst = true;
-        keyCount = 0;
-        keyAcc = 0;
-        keyCur = 0.f;
-        wantKey = key;
-        hasKey = false;
-        nHits = 0;
-        wantHits = hits;
+        wantKey = keyed;
+        wantHits = triggers;
         pos16 = p16;
         inc16 = d16;
     }
 
-    void beginStage() {
-        if (hasGr) stageFirst = false;
-        grAcc = 0;
-        stageIdx = 0;
-        grCur[0] = grCur[1] = grCur[2] = 0.f;
+    void beginStage() { cursor = 0; }
+
+    void add(float a, float b, float c) {
+        if (size_t(cursor) >= gr.size()) return;
+        auto& v = gr[size_t(cursor)].db;
+        if (cursor >= grCount) {
+            v[0] = v[1] = v[2] = 0;
+            ++grCount;
+        }
+        v[0] += a < 0 ? a : 0;
+        v[1] += b < 0 ? b : 0;
+        v[2] += c < 0 ? c : 0;
+        ++cursor;
     }
 
-    inline void promoteTo3Bands() {
-        if (bands >= 3) return;
-        for (int i = 0; i < grCount; ++i) {
-            gr[i][1] = gr[i][0];
-            gr[i][2] = gr[i][0];
-        }
+    // Parallel stages blend amplitudes. Interpolating dB overstates the cut.
+    static float mixedDb(float gain, float wet) {
+        const float g = 1.f + wet * (gain - 1.f);
+        return g > 1e-6f ? 20.f * s88m::log10(g) : -120.f;
+    }
+    void pushSample1(float v) { add(v, v, v); }
+    void addSample1(float v) { pushSample1(v); }
+    void pushSample3(float a, float b, float c) {
         bands = 3;
+        add(a, b, c);
     }
-
-    inline void commitStagePoint(int stageBands) {
-        if (stageBands == 3 && bands < 3) promoteTo3Bands();
-        if (stageIdx < MAX_PTS) {
-            const bool init = stageFirst || stageIdx >= grCount;
-            if (bands == 3) {
-                const float v0 = grCur[0];
-                const float v1 = stageBands == 3 ? grCur[1] : grCur[0];
-                const float v2 = stageBands == 3 ? grCur[2] : grCur[0];
-                if (init) {
-                    gr[stageIdx][0] = v0;
-                    gr[stageIdx][1] = v1;
-                    gr[stageIdx][2] = v2;
-                } else {
-                    gr[stageIdx][0] += v0;
-                    gr[stageIdx][1] += v1;
-                    gr[stageIdx][2] += v2;
-                }
-            } else {
-                if (init) gr[stageIdx][0] = grCur[0];
-                else gr[stageIdx][0] += grCur[0];
-            }
-            ++stageIdx;
-            if (stageIdx > grCount) grCount = stageIdx;
-        }
-        grCur[0] = grCur[1] = grCur[2] = 0.f;
+    void pushKeySample(float v) {
+        if (wantKey && size_t(keyCount) < key.size()) key[size_t(keyCount++)] = v;
     }
-
-    inline void addSample1(float grDb) {
-        hasGr = true;
-        const float v = grDb < 0.f ? grDb : 0.f;
-        if (grAcc == 0 || v < grCur[0]) grCur[0] = v;
-        if (++grAcc == 64) {
-            commitStagePoint(1);
-            grAcc = 0;
-        }
-    }
-
-    inline void addChunk3(float g0, float g1, float g2, int m) {
-        if (m <= 0) return;
-        hasGr = true;
-        const float v0 = g0 < 0.f ? g0 : 0.f;
-        const float v1 = g1 < 0.f ? g1 : 0.f;
-        const float v2 = g2 < 0.f ? g2 : 0.f;
-        if (grAcc == 0) {
-            grCur[0] = v0; grCur[1] = v1; grCur[2] = v2;
-        } else {
-            if (v0 < grCur[0]) grCur[0] = v0;
-            if (v1 < grCur[1]) grCur[1] = v1;
-            if (v2 < grCur[2]) grCur[2] = v2;
-        }
-        grAcc += m;
-        while (grAcc >= 64) {
-            commitStagePoint(3);
-            grAcc -= 64;
-            if (grAcc > 0) { grCur[0] = v0; grCur[1] = v1; grCur[2] = v2; }
-        }
+    void pushHit(int i, float level) {
+        if (!wantHits || size_t(nHits) >= hits.size()) return;
+        hits[size_t(nHits++)] = { pos16 + inc16 * i, level < 0 ? 0.f : level > 1 ? 1.f : level };
     }
 
     void mergeFrom(const TapGrSink& src) {
-        if (src.hasGr) {
-            if (src.bands == 3 && bands < 3) promoteTo3Bands();
-            const int n = src.grCount;
-            for (int i = 0; i < n && i < MAX_PTS; ++i) {
-                const bool init = !hasGr || i >= grCount;
-                if (bands == 3) {
-                    const float v0 = src.gr[i][0];
-                    const float v1 = src.bands == 3 ? src.gr[i][1] : v0;
-                    const float v2 = src.bands == 3 ? src.gr[i][2] : v0;
-                    if (init) { gr[i][0] = v0; gr[i][1] = v1; gr[i][2] = v2; }
-                    else { gr[i][0] += v0; gr[i][1] += v1; gr[i][2] += v2; }
-                } else {
-                    if (init) gr[i][0] = src.gr[i][0];
-                    else gr[i][0] += src.gr[i][0];
-                }
-            }
-            if (n > grCount) grCount = n;
-            if (src.grAcc > 0) {
-                const bool init = !hasGr || grAcc == 0;
-                const float v0 = src.grCur[0];
-                const float v1 = src.bands == 3 ? src.grCur[1] : v0;
-                const float v2 = src.bands == 3 ? src.grCur[2] : v0;
-                if (init) {
-                    grCur[0] = v0; grCur[1] = v1; grCur[2] = v2;
-                    grAcc = src.grAcc;
-                } else {
-                    grCur[0] += v0;
-                    if (bands == 3) { grCur[1] += v1; grCur[2] += v2; }
-                    if (src.grAcc > grAcc) grAcc = src.grAcc;
-                }
-            }
-            hasGr = true;
+        beginStage();
+        if (src.bands == 3) bands = 3;
+        for (int i = 0; i < src.grCount; ++i) {
+            const auto& v = src.gr[size_t(i)].db;
+            add(v[0], v[1], v[2]);
         }
-        if (wantHits && src.nHits > 0) {
-            for (int i = 0; i < src.nHits && nHits < MAX_HITS; ++i) {
-                hitAt[nHits] = src.hitAt[i];
-                hitLv[nHits] = src.hitLv[i];
-                ++nHits;
-            }
+        if (wantHits) {
+            for (int i = 0; i < src.nHits && size_t(nHits) < hits.size(); ++i)
+                hits[size_t(nHits++)] = src.hits[size_t(i)];
         }
-    }
-
-    inline void pushSample1(float grDb) {
-        hasGr = true;
-        const float v = grDb < 0.f ? grDb : 0.f;
-        if (grAcc == 0 || v < grCur[0]) grCur[0] = v;
-        if (++grAcc == 64) {
-            if (grCount < MAX_PTS) {
-                gr[grCount][0] = grCur[0];
-                ++grCount;
-            }
-            grAcc = 0;
-            grCur[0] = 0.f;
-        }
-    }
-
-    inline void pushSample3(float g0, float g1, float g2) {
-        hasGr = true;
-        bands = 3;
-        const float v0 = g0 < 0.f ? g0 : 0.f;
-        const float v1 = g1 < 0.f ? g1 : 0.f;
-        const float v2 = g2 < 0.f ? g2 : 0.f;
-        if (grAcc == 0) {
-            grCur[0] = v0;
-            grCur[1] = v1;
-            grCur[2] = v2;
-        } else {
-            if (v0 < grCur[0]) grCur[0] = v0;
-            if (v1 < grCur[1]) grCur[1] = v1;
-            if (v2 < grCur[2]) grCur[2] = v2;
-        }
-        if (++grAcc == 64) {
-            if (grCount < MAX_PTS) {
-                gr[grCount][0] = grCur[0];
-                gr[grCount][1] = grCur[1];
-                gr[grCount][2] = grCur[2];
-                ++grCount;
-            }
-            grAcc = 0;
-            grCur[0] = grCur[1] = grCur[2] = 0.f;
-        }
-    }
-
-    inline void pushChunk1(float grDb, int m) {
-        if (m <= 0) return;
-        hasGr = true;
-        const float v = grDb < 0.f ? grDb : 0.f;
-        if (grAcc == 0 || v < grCur[0]) grCur[0] = v;
-        grAcc += m;
-        while (grAcc >= 64) {
-            if (grCount < MAX_PTS) {
-                gr[grCount][0] = grCur[0];
-                ++grCount;
-            }
-            grAcc -= 64;
-            grCur[0] = grAcc > 0 ? v : 0.f;
-        }
-    }
-
-    inline void pushKeySample(float kx) {
-        if (!wantKey) return;
-        hasKey = true;
-        const float a = std::fabs(kx);
-        if (a > keyCur) keyCur = a;
-        if (++keyAcc == 64) {
-            if (keyCount < MAX_PTS) {
-                keyPk[keyCount] = keyCur;
-                ++keyCount;
-            }
-            keyAcc = 0;
-            keyCur = 0.f;
-        }
-    }
-
-    inline void pushHit(int sampleIdx, float level) {
-        if (!wantHits || nHits >= MAX_HITS) return;
-        hitAt[nHits] = pos16 + inc16 * double(sampleIdx);
-        hitLv[nHits] = level < 0.f ? 0.f : level > 1.f ? 1.f : level;
-        ++nHits;
     }
 };
 
@@ -313,11 +145,11 @@ public:
     static constexpr int HOP = 64;
     static constexpr int RING_CAP = 1024; // power of 2
     static constexpr int RING_MASK = RING_CAP - 1;
-    static constexpr int HITS_CAP = 256;
+    static constexpr int HITS_CAP = 2048; // 1600 rising edges per 30 Hz tick at 96 kHz
     static constexpr int HITS_MASK = HITS_CAP - 1;
     static constexpr int SPEC_FFT = 2048;
     static constexpr int SPEC_BANDS = 96;
-    static constexpr int SPEC_HOP = 512;
+    static constexpr int PACK_BYTES = MAX_WATCHERS * (24 + HITS_CAP * 16);
     static constexpr int MAX_BANDS = 3;
     static constexpr float FLOOR_DB = -120.f;
     static constexpr const char* FULL_MSG = "At most eight taps can be watched at once.";
@@ -380,17 +212,17 @@ public:
     void recordTrackHit(int t, double at16, float level);
 
     // Scratch GR sink owned by TapBank (audio thread only, zero allocation).
-    TapGrSink& grSink() { return scratchSink; }
-    TapGrSink& chanSink() { return channelSink; }
+    TapGrSink& grSink() { return blockPool->scratchSink; }
+    TapGrSink& chanSink() { return blockPool->channelSink; }
 
     // Spectrum band center frequencies (20 Hz..20 kHz, 96 log-spaced bands).
     static float bandFreqHz(int b);
 
 private:
-    static constexpr int POOL_SIZE = 64;
+    static constexpr int POOL_SIZE = 2 * MAX_WATCHERS; // active plus one pinned block
     static constexpr int SPEC_POOL = 16;
 
-    enum SlotState : uint8_t { SLOT_FREE = 0, SLOT_ACTIVE = 1, SLOT_STOPPING = 2 };
+    enum SlotState : uint8_t { SLOT_FREE = 0, SLOT_ACTIVE = 1, SLOT_STOPPING = 2, SLOT_BUSY = 3 };
 
     struct Slot {
         std::atomic<uint8_t> state { SLOT_FREE };
@@ -415,6 +247,7 @@ private:
         int grAccBands = 1;
 
         // SPSC ring (producer: audio thread, consumer: control thread)
+        std::atomic<bool> overflow { false };
         std::atomic<uint32_t> wr { 0 };
         std::atomic<uint32_t> rd { 0 };
         float d0[RING_CAP] = {};
@@ -422,6 +255,7 @@ private:
         float d2[RING_CAP] = {};
         uint8_t meta[RING_CAP] = {};
         double at[RING_CAP] = {};
+        TapHit hits[HITS_CAP] = {};
     };
 
     struct SpecFrame {
@@ -463,11 +297,11 @@ private:
     struct Pool {
         Slot slots[POOL_SIZE];
         SpecPipe specs[SPEC_POOL];
-        float preL[4096] = {};
-        float preR[4096] = {};
-        float preChanL[4096] = {};
-        float preChanR[4096] = {};
-        int preCap = 4096;
+        TapGrSink scratchSink, channelSink;
+        std::vector<float> preL, preR, preChanL, preChanR;
+        int preCap = 0;
+        TapReadout packet;
+        void prepare(int n);
         // Pre-computed FFT plan, Hann window, and band bin mapping (control thread only)
         FftPlan fft;
         float hann[SPEC_FFT] = {};
@@ -479,6 +313,8 @@ private:
     };
 
     Pool* ensurePoolLocked();
+    bool readLocked(int id, TapReadout& out);
+    size_t packLocked(int id, std::vector<uint8_t>& out);
     void updateSpectrumLocked(Pool& p, SpecPipe& sp);
     void pushGainPoint(Slot& s, int bands, float g0, float g1, float g2, double at16);
     void pushLevelPoint(Slot& s, float pkIn, float pkOut, float pkKey, bool hasKey, double at16);
@@ -491,21 +327,22 @@ private:
     std::atomic<Pool*> poolPtr { nullptr };
     std::atomic<double> srAtomic { 48000.0 };
     std::atomic<int> maxBlockAtomic { 512 };
-    std::atomic<bool> everProcessed { false };
 
     // Lock-free bitmasks published by control thread, read by audio thread
     std::atomic<uint64_t> activeMask { 0 };
-    std::atomic<uint64_t> stopMask { 0 };
     std::atomic<uint32_t> specActiveMask { 0 };
-    std::atomic<uint32_t> specStopMask { 0 };
     std::atomic<int> activeNum { 0 };
 
-    // Control-thread map from external id (0..MAX_WATCHERS-1) to pool slot index (-1 = unused)
+    // Low bits select a watcher. Reopening it must not accept a packet
+    // still in flight for the old face.
+    uint32_t generation[MAX_WATCHERS] = {};
+    int indexOf(int id) const;
     int userToPool[MAX_WATCHERS] = { -1, -1, -1, -1, -1, -1, -1, -1 };
     uint32_t nextGen = 1;
     uint64_t fftCount = 0;
 
     // Audio-thread per-block snapshot (no atomics touched during mix!)
+    Pool* blockPool = nullptr;
     bool blockActive = false;
     double blockPos16 = 0;
     double blockInc16 = 0;
@@ -521,8 +358,6 @@ private:
     int preN = 0;
     TapPlace preChanPlace;
     int preChanN = 0;
-    TapGrSink scratchSink;
-    TapGrSink channelSink;
 };
 
 } // namespace s88

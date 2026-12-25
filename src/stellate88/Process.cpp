@@ -1109,9 +1109,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const bool tWatch = tapBank.trackWatched(t);
         const TapPlace chanPl { TAP_PLACE_TRACK, int8_t(t), -1 };
         const bool chanWatch = tWatch && tapBank.placeWatched(chanPl);
-        const bool chanNeedSink = chanWatch && (tapBank.placeNeedsGr(chanPl) || tapBank.placeNeedsHits(chanPl));
+        const bool chanNeedSink = chanWatch && tapBank.placeNeedsGr(chanPl);
         if (chanWatch) tapBank.captureChanPre(chanPl, aL[t], aR[t], n);
-        if (chanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, tapBank.placeNeedsHits(chanPl));
+        if (chanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, false);
         unsigned metered = 0;
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
         for (int k = 0; k < tr.nInserts; ++k) { // up to three inserts in series; each its own dice (the first's as when there was one)
@@ -1147,10 +1147,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const bool meter = slot.type == INS_USER && slot.prog >= 0;
                     const float input = meter ? peak() : 0.f;
                     const bool insNeedSink = (insWatch && (tapBank.placeNeedsGr(insPl) || tapBank.placeNeedsKey(insPl) || tapBank.placeNeedsHits(insPl))) || chanNeedSink;
-                    TapGrSink* sink = insNeedSink ? &tapBank.grSink() : nullptr;
+                    TapGrSink* sink = insNeedSink && slot.type != INS_OFF ? &tapBank.grSink() : nullptr;
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                     if (sink) sink->reset(clk.pos16, clk.inc16, insWatch && tapBank.placeNeedsKey(insPl),
-                                          (insWatch && tapBank.placeNeedsHits(insPl)) || (chanNeedSink && tapBank.chanSink().wantHits));
+                                          insWatch && tapBank.placeNeedsHits(insPl));
                     const float* keyPtr = keyOf(slot, aL[t], aR[t], kl, kd);
                     inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
@@ -1392,7 +1392,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const int kd = late;
                 late += pdc.comp ? insertLatency(G.inserts[size_t(k)], S, sr) : 0;
                 const bool gNeedSink = (gInsWatch && (tapBank.placeNeedsGr(gInsPl) || tapBank.placeNeedsKey(gInsPl) || tapBank.placeNeedsHits(gInsPl))) || gChanNeedSink;
-                TapGrSink* sink = gNeedSink ? &tapBank.grSink() : nullptr;
+                TapGrSink* sink = gNeedSink && G.inserts[size_t(k)].type != INS_OFF ? &tapBank.grSink() : nullptr;
                 if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
                 if (sink) sink->reset(clk.pos16, clk.inc16, gInsWatch && tapBank.placeNeedsKey(gInsPl),
                                       (gInsWatch && tapBank.placeNeedsHits(gInsPl)) || (gChanNeedSink && tapBank.chanSink().wantHits));

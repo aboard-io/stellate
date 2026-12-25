@@ -1,6 +1,5 @@
 #include "Taps.h"
 #include <algorithm>
-#include <thread>
 
 namespace s88 {
 
@@ -37,6 +36,18 @@ float TapBank::bandFreqHz(int b) {
     return float(20.0 * s88m::pow(1000.0, t));
 }
 
+void TapBank::Pool::prepare(int n) {
+    preCap = n;
+    preL.resize(size_t(n));
+    preR.resize(size_t(n));
+    preChanL.resize(size_t(n));
+    preChanR.resize(size_t(n));
+    scratchSink.prepare(n);
+    channelSink.prepare(n);
+    packet.values.reserve(RING_CAP * 3);
+    packet.hits.reserve(HITS_CAP);
+}
+
 void TapBank::Pool::initFft(double sr) {
     const double rate = sr > 8000.0 ? sr : 48000.0;
     if (fft.valid() && preparedSr == rate) return;
@@ -46,8 +57,8 @@ void TapBank::Pool::initFft(double sr) {
         hann[i] = float(0.5 * (1.0 - s88m::cos(TWO_PI * double(i) / double(SPEC_FFT))));
     }
     for (int b = 0; b < SPEC_BANDS; ++b) {
-        const double fLo = 20.0 * s88m::pow(1000.0, double(b) / double(SPEC_BANDS));
-        const double fHi = 20.0 * s88m::pow(1000.0, double(b + 1) / double(SPEC_BANDS));
+        const double fLo = 20.0 * s88m::pow(1000.0, (double(b) - 0.5) / (SPEC_BANDS - 1));
+        const double fHi = 20.0 * s88m::pow(1000.0, (double(b) + 0.5) / (SPEC_BANDS - 1));
         bandLo[b] = fLo * double(SPEC_FFT) / rate;
         bandHi[b] = fHi * double(SPEC_FFT) / rate;
     }
@@ -60,12 +71,19 @@ void TapBank::prepare(double sampleRate, int maxBlock) {
     srAtomic.store(sampleRate > 8000.0 ? sampleRate : 48000.0, std::memory_order_relaxed);
     maxBlockAtomic.store(std::max(64, maxBlock), std::memory_order_relaxed);
     const std::lock_guard<std::mutex> lock(ctrlMu);
-    if (poolOwned) poolOwned->initFft(srAtomic.load(std::memory_order_relaxed));
+    if (poolOwned) {
+        poolOwned->prepare(maxBlockAtomic.load());
+        poolOwned->initFft(srAtomic.load());
+    }
+#ifdef __EMSCRIPTEN__
+    ensurePoolLocked(); // worklet watch and drain share the audio thread
+#endif
 }
 
 TapBank::Pool* TapBank::ensurePoolLocked() {
     if (!poolOwned) {
         auto p = std::make_unique<Pool>();
+        p->prepare(maxBlockAtomic.load());
         p->initFft(srAtomic.load(std::memory_order_relaxed));
         poolPtr.store(p.get(), std::memory_order_release);
         poolOwned = std::move(p);
@@ -92,18 +110,6 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
         return -1;
     };
     int pi = findFreeSlot();
-    if (pi < 0 && !everProcessed.load(std::memory_order_acquire)) {
-        stopMask.store(0, std::memory_order_relaxed);
-        for (int i = 0; i < POOL_SIZE; ++i) {
-            if (p->slots[i].state.load(std::memory_order_acquire) == SLOT_STOPPING)
-                p->slots[i].state.store(SLOT_FREE, std::memory_order_release);
-        }
-        pi = findFreeSlot();
-    }
-    for (int spin = 0; pi < 0 && spin < 200; ++spin) {
-        std::this_thread::yield();
-        pi = findFreeSlot();
-    }
     if (pi < 0) {
         if (error) *error = FULL_MSG;
         return -1;
@@ -112,7 +118,7 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
     int specIdx = -1;
     if (kind == TAP_SPECTRUM) {
         for (int i = 0; i < SPEC_POOL; ++i) {
-            if (p->specs[i].state.load(std::memory_order_acquire) == SLOT_ACTIVE
+            if (p->specs[i].refCount > 0
                 && p->specs[i].place == place) {
                 specIdx = i;
                 ++p->specs[i].refCount;
@@ -127,18 +133,6 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
                 return -1;
             };
             specIdx = findFreeSpec();
-            if (specIdx < 0 && !everProcessed.load(std::memory_order_acquire)) {
-                specStopMask.store(0, std::memory_order_relaxed);
-                for (int i = 0; i < SPEC_POOL; ++i) {
-                    if (p->specs[i].state.load(std::memory_order_acquire) == SLOT_STOPPING)
-                        p->specs[i].state.store(SLOT_FREE, std::memory_order_release);
-                }
-                specIdx = findFreeSpec();
-            }
-            for (int spin = 0; specIdx < 0 && spin < 200; ++spin) {
-                std::this_thread::yield();
-                specIdx = findFreeSpec();
-            }
             if (specIdx < 0) {
                 if (error) *error = FULL_MSG;
                 return -1;
@@ -163,9 +157,11 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
     s.place = place;
     s.kind = uint8_t(kind);
     s.specIdx = specIdx;
-    s.userId = uid;
+    const uint32_t epoch = generation[uid]++ & 0x0fffffffu;
+    s.userId = int(epoch * MAX_WATCHERS + uint32_t(uid));
     s.gen = nextGen++;
-    s.specSeenSeq = 0;
+    s.specSeenSeq = specIdx >= 0 ? p->specs[specIdx].fftSeq : 0;
+    s.overflow.store(false);
     s.wr.store(0, std::memory_order_relaxed);
     s.rd.store(0, std::memory_order_relaxed);
     s.state.store(SLOT_ACTIVE, std::memory_order_release);
@@ -173,27 +169,35 @@ int TapBank::watch(TapPlace place, TapKind kind, std::string* error) {
     userToPool[uid] = pi;
     activeNum.fetch_add(1, std::memory_order_release);
     activeMask.fetch_or(uint64_t(1u) << pi, std::memory_order_release);
-    return uid;
+    return s.userId;
+}
+
+int TapBank::indexOf(int id) const {
+    if (id < 0) return -1;
+    const int pi = userToPool[id % MAX_WATCHERS];
+    return pi >= 0 && poolOwned->slots[pi].userId == id ? pi : -1;
 }
 
 bool TapBank::stop(int id) {
     const std::lock_guard<std::mutex> lock(ctrlMu);
-    if (id < 0 || id >= MAX_WATCHERS || userToPool[id] < 0) return false;
+    const int pi = indexOf(id);
+    if (pi < 0) return false;
     Pool* p = poolOwned.get();
     if (!p) return false;
-    const int pi = userToPool[id];
-    userToPool[id] = -1;
+    userToPool[id % MAX_WATCHERS] = -1;
     Slot& s = p->slots[pi];
     activeMask.fetch_and(~(uint64_t(1u) << pi), std::memory_order_release);
-    s.state.store(SLOT_STOPPING, std::memory_order_release);
-    stopMask.fetch_or(uint64_t(1u) << pi, std::memory_order_release);
+    // Only a pinned slot must wait until the end of the audio block.
+    auto retire = [](std::atomic<uint8_t>& state) {
+        if (state.exchange(SLOT_STOPPING) == SLOT_ACTIVE) state.store(SLOT_FREE);
+    };
+    retire(s.state);
     if (s.kind == TAP_SPECTRUM && s.specIdx >= 0 && s.specIdx < SPEC_POOL) {
         SpecPipe& sp = p->specs[s.specIdx];
         if (--sp.refCount <= 0) {
             sp.refCount = 0;
             specActiveMask.fetch_and(~(uint32_t(1u) << s.specIdx), std::memory_order_release);
-            sp.state.store(SLOT_STOPPING, std::memory_order_release);
-            specStopMask.fetch_or(uint32_t(1u) << s.specIdx, std::memory_order_release);
+            retire(sp.state);
         }
     }
     activeNum.fetch_sub(1, std::memory_order_release);
@@ -201,7 +205,16 @@ bool TapBank::stop(int id) {
 }
 
 void TapBank::stopAll() {
-    for (int i = 0; i < MAX_WATCHERS; ++i) stop(i);
+    for (int i = 0; i < MAX_WATCHERS; ++i) {
+        int id;
+        {
+            const std::lock_guard<std::mutex> lock(ctrlMu);
+            int pi = userToPool[i];
+            if (pi < 0) continue;
+            id = poolOwned->slots[pi].userId;
+        }
+        stop(id);
+    }
 }
 
 void TapBank::updateSpectrumLocked(Pool& p, SpecPipe& sp) {
@@ -255,6 +268,12 @@ void TapBank::updateSpectrumLocked(Pool& p, SpecPipe& sp) {
 }
 
 bool TapBank::read(int id, TapReadout& out) {
+    const std::lock_guard<std::mutex> lock(ctrlMu);
+    return readLocked(id, out);
+}
+
+bool TapBank::readLocked(int id, TapReadout& out) {
+    out.at = 0;
     out.id = id;
     out.fresh = false;
     out.hasKey = false;
@@ -262,12 +281,11 @@ bool TapBank::read(int id, TapReadout& out) {
     out.bands = 1;
     out.values.clear();
     out.hits.clear();
-
-    const std::lock_guard<std::mutex> lock(ctrlMu);
-    if (id < 0 || id >= MAX_WATCHERS || userToPool[id] < 0) return false;
+    const int pi = indexOf(id);
+    if (pi < 0) return false;
     Pool* p = poolOwned.get();
     if (!p) return false;
-    Slot& s = p->slots[userToPool[id]];
+    Slot& s = p->slots[pi];
     out.kind = s.kind;
 
     if (s.kind == TAP_SPECTRUM) {
@@ -286,6 +304,10 @@ bool TapBank::read(int id, TapReadout& out) {
 
     const uint32_t w = s.wr.load(std::memory_order_acquire);
     const uint32_t r = s.rd.load(std::memory_order_relaxed);
+    if (s.overflow.exchange(false)) {
+        s.rd.store(w, std::memory_order_release);
+        return true;
+    }
     if (w == r) return true;
 
     if (s.kind == TAP_HITS) {
@@ -295,8 +317,8 @@ bool TapBank::read(int id, TapReadout& out) {
         out.hits.resize(avail);
         for (uint32_t i = 0; i < avail; ++i) {
             const uint32_t idx = (r + i) & HITS_MASK;
-            out.hits[i] = { s.at[idx], s.d0[idx] };
-            out.at = s.at[idx];
+            out.hits[i] = s.hits[idx];
+            out.at = s.hits[idx].at;
         }
         s.rd.store(w, std::memory_order_release);
         return true;
@@ -348,8 +370,14 @@ bool TapBank::read(int id, TapReadout& out) {
 }
 
 size_t TapBank::packOne(int id, std::vector<uint8_t>& out) {
-    TapReadout r;
-    if (!read(id, r)) return 0;
+    const std::lock_guard<std::mutex> lock(ctrlMu);
+    return packLocked(id, out);
+}
+
+size_t TapBank::packLocked(int id, std::vector<uint8_t>& out) {
+    if (!poolOwned) return 0;
+    TapReadout& r = poolOwned->packet;
+    if (!readLocked(id, r)) return 0;
     const size_t start = out.size();
     uint32_t payloadBytes = 0;
     if (r.kind == TAP_HITS) payloadBytes = uint32_t(r.hits.size()) * 16u;
@@ -380,20 +408,16 @@ size_t TapBank::packOne(int id, std::vector<uint8_t>& out) {
 void TapBank::packAll(std::vector<uint8_t>& out) {
     out.clear();
     if (activeNum.load(std::memory_order_acquire) == 0) return;
-    for (int id = 0; id < MAX_WATCHERS; ++id) {
-        bool active = false;
-        {
-            const std::lock_guard<std::mutex> lock(ctrlMu);
-            active = userToPool[id] >= 0;
-        }
-        if (active) packOne(id, out);
-    }
+#ifndef __EMSCRIPTEN__
+    const std::lock_guard<std::mutex> lock(ctrlMu);
+#endif
+    for (int id = 0; id < MAX_WATCHERS; ++id)
+        if (int pi = userToPool[id]; pi >= 0) packLocked(poolOwned->slots[pi].userId, out);
 }
 
 // ========================================================================= Audio Thread
 
 void TapBank::beginBlock(double pos16, double inc16) {
-    everProcessed.store(true, std::memory_order_release);
     const uint64_t act = activeMask.load(std::memory_order_acquire);
     const uint32_t sAct = specActiveMask.load(std::memory_order_acquire);
     if (act == 0 && sAct == 0) {
@@ -405,6 +429,7 @@ void TapBank::beginBlock(double pos16, double inc16) {
         blockActive = false;
         return;
     }
+    blockPool = p;
     blockActive = true;
     blockPos16 = pos16;
     blockInc16 = inc16;
@@ -438,7 +463,8 @@ void TapBank::beginBlock(double pos16, double inc16) {
         const int idx = __builtin_ctzll(m);
         m &= m - 1;
         Slot& s = p->slots[idx];
-        if (s.state.load(std::memory_order_acquire) != SLOT_ACTIVE) continue;
+        uint8_t expected = SLOT_ACTIVE;
+        if (!s.state.compare_exchange_strong(expected, SLOT_BUSY)) continue;
         if (s.seenGen != s.gen) {
             s.seenGen = s.gen;
             s.accN = 0;
@@ -457,7 +483,8 @@ void TapBank::beginBlock(double pos16, double inc16) {
         const int idx = __builtin_ctz(sm);
         sm &= sm - 1;
         SpecPipe& sp = p->specs[idx];
-        if (sp.state.load(std::memory_order_acquire) != SLOT_ACTIVE) continue;
+        uint8_t expected = SLOT_ACTIVE;
+        if (!sp.state.compare_exchange_strong(expected, SLOT_BUSY)) continue;
         if (sp.seenGen != sp.gen) {
             sp.seenGen = sp.gen;
             std::memset(sp.workIn, 0, sizeof sp.workIn);
@@ -473,21 +500,13 @@ void TapBank::beginBlock(double pos16, double inc16) {
 }
 
 void TapBank::endBlock() {
-    Pool* p = poolPtr.load(std::memory_order_acquire);
-    if (p) {
-        uint64_t toFree = stopMask.exchange(0, std::memory_order_acq_rel);
-        while (toFree != 0) {
-            const int idx = __builtin_ctzll(toFree);
-            toFree &= toFree - 1;
-            p->slots[idx].state.store(SLOT_FREE, std::memory_order_release);
-        }
-        uint32_t sFree = specStopMask.exchange(0, std::memory_order_acq_rel);
-        while (sFree != 0) {
-            const int idx = __builtin_ctz(sFree);
-            sFree &= sFree - 1;
-            p->specs[idx].state.store(SLOT_FREE, std::memory_order_release);
-        }
-    }
+    if (!blockActive) return;
+    auto release = [](std::atomic<uint8_t>& state) {
+        uint8_t expected = SLOT_BUSY;
+        if (!state.compare_exchange_strong(expected, SLOT_ACTIVE)) state.store(SLOT_FREE);
+    };
+    for (int i = 0; i < nBlockSlots; ++i) release(blockPool->slots[blockSlots[i]].state);
+    for (int i = 0; i < nBlockSpecs; ++i) release(blockPool->specs[blockSpecs[i]].state);
     blockActive = false;
 }
 
@@ -537,7 +556,10 @@ bool TapBank::placeNeedsHits(TapPlace place) const {
 void TapBank::pushGainPoint(Slot& s, int bands, float g0, float g1, float g2, double at16) {
     const uint32_t w = s.wr.load(std::memory_order_relaxed);
     const uint32_t next = (w + 1u) & RING_MASK;
-    if (next == s.rd.load(std::memory_order_acquire)) return;
+    if (next == s.rd.load(std::memory_order_acquire)) {
+        s.overflow.store(true);
+        return;
+    }
     s.d0[w] = g0 < 0.f ? g0 : 0.f;
     s.d1[w] = g1 < 0.f ? g1 : 0.f;
     s.d2[w] = g2 < 0.f ? g2 : 0.f;
@@ -549,7 +571,10 @@ void TapBank::pushGainPoint(Slot& s, int bands, float g0, float g1, float g2, do
 void TapBank::pushLevelPoint(Slot& s, float pkIn, float pkOut, float pkKey, bool hasKey, double at16) {
     const uint32_t w = s.wr.load(std::memory_order_relaxed);
     const uint32_t next = (w + 1u) & RING_MASK;
-    if (next == s.rd.load(std::memory_order_acquire)) return;
+    if (next == s.rd.load(std::memory_order_acquire)) {
+        s.overflow.store(true);
+        return;
+    }
     s.d0[w] = linToDb(pkIn);
     s.d1[w] = linToDb(pkOut);
     s.d2[w] = hasKey ? linToDb(pkKey) : FLOOR_DB;
@@ -561,14 +586,17 @@ void TapBank::pushLevelPoint(Slot& s, float pkIn, float pkOut, float pkKey, bool
 void TapBank::pushHitPoint(Slot& s, double at16, float level) {
     const uint32_t w = s.wr.load(std::memory_order_relaxed);
     const uint32_t next = (w + 1u) & HITS_MASK;
-    if (next == s.rd.load(std::memory_order_acquire)) return;
-    s.at[w] = at16;
-    s.d0[w] = level;
+    if (next == s.rd.load(std::memory_order_acquire)) {
+        s.overflow.store(true);
+        return;
+    }
+    s.hits[w] = { at16, level };
     s.wr.store(next, std::memory_order_release);
 }
 
 void TapBank::pushSpectrum(SpecPipe& sp, const float* inL, const float* inR,
                            const float* outL, const float* outR, int n) {
+    const int hop = int((srAtomic.load(std::memory_order_relaxed) + 29) / 30);
     for (int i = 0; i < n; ++i) {
         const float mi = inL ? (inR ? (inL[i] + inR[i]) * 0.5f : inL[i]) : 0.f;
         const float mo = outL ? (outR ? (outL[i] + outR[i]) * 0.5f : outL[i]) : 0.f;
@@ -576,7 +604,7 @@ void TapBank::pushSpectrum(SpecPipe& sp, const float* inL, const float* inR,
         sp.workOut[sp.workPos] = mo;
         if (++sp.workPos >= SPEC_FFT) sp.workPos = 0;
         if (sp.filled < SPEC_FFT) ++sp.filled;
-        if (++sp.hopAcc >= SPEC_HOP) {
+        if (++sp.hopAcc >= hop && sp.filled == SPEC_FFT) {
             sp.hopAcc = 0;
             SpecFrame& dst = sp.tri[sp.back];
             const int tail = SPEC_FFT - sp.workPos;
@@ -597,8 +625,8 @@ void TapBank::capturePre(TapPlace place, const float* L, const float* R, int n) 
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p || n <= 0) return;
     const int m = std::min(n, p->preCap);
-    std::memcpy(p->preL, L, size_t(m) * sizeof(float));
-    std::memcpy(p->preR, R, size_t(m) * sizeof(float));
+    std::memcpy(p->preL.data(), L, size_t(m) * sizeof(float));
+    std::memcpy(p->preR.data(), R, size_t(m) * sizeof(float));
     prePlace = place;
     preN = m;
 }
@@ -608,8 +636,8 @@ void TapBank::captureChanPre(TapPlace place, const float* L, const float* R, int
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p || n <= 0) return;
     const int m = std::min(n, p->preCap);
-    std::memcpy(p->preChanL, L, size_t(m) * sizeof(float));
-    std::memcpy(p->preChanR, R, size_t(m) * sizeof(float));
+    std::memcpy(p->preChanL.data(), L, size_t(m) * sizeof(float));
+    std::memcpy(p->preChanR.data(), R, size_t(m) * sizeof(float));
     preChanPlace = place;
     preChanN = m;
 }
@@ -619,8 +647,8 @@ void TapBank::capturePost(TapPlace place, const float* outL, const float* outR, 
     if (!blockActive) return;
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p || n <= 0) return;
-    const float* inL = (prePlace == place && preN >= n) ? p->preL : outL;
-    const float* inR = (prePlace == place && preN >= n) ? p->preR : outR;
+    const float* inL = (prePlace == place && preN >= n) ? p->preL.data() : outL;
+    const float* inR = (prePlace == place && preN >= n) ? p->preR.data() : outR;
     capturePair(place, inL, inR, outL, outR, n, alignedKey, grSink);
 }
 
@@ -629,8 +657,8 @@ void TapBank::captureChanPost(TapPlace place, const float* outL, const float* ou
     if (!blockActive) return;
     Pool* p = poolPtr.load(std::memory_order_relaxed);
     if (!p || n <= 0) return;
-    const float* inL = (preChanPlace == place && preChanN >= n) ? p->preChanL : outL;
-    const float* inR = (preChanPlace == place && preChanN >= n) ? p->preChanR : outR;
+    const float* inL = (preChanPlace == place && preChanN >= n) ? p->preChanL.data() : outL;
+    const float* inR = (preChanPlace == place && preChanN >= n) ? p->preChanR.data() : outR;
     capturePair(place, inL, inR, outL, outR, n, nullptr, grSink);
 }
 
@@ -652,72 +680,46 @@ void TapBank::capturePair(TapPlace place, const float* inL, const float* inR,
         if (!(s.place == place)) continue;
 
         if (s.kind == TAP_LEVEL) {
-            const bool useSinkKey = grSink && grSink->hasKey;
-            const bool hasKey = useSinkKey || alignedKey != nullptr;
-            int sinkKeyIdx = 0;
+            if (grSink && grSink->keyCount == n) alignedKey = grSink->key.data();
             for (int j = 0; j < n; ++j) {
                 const float ai = std::max(inL ? std::fabs(inL[j]) : 0.f, inR ? std::fabs(inR[j]) : 0.f);
                 const float ao = std::max(outL ? std::fabs(outL[j]) : 0.f, outR ? std::fabs(outR[j]) : 0.f);
                 if (ai > s.accIn) s.accIn = ai;
                 if (ao > s.accOut) s.accOut = ao;
-                if (!useSinkKey && alignedKey) {
+                if (alignedKey) {
                     const float ak = std::fabs(alignedKey[j]);
                     if (ak > s.accKey) s.accKey = ak;
                     s.accHasKey = true;
                 }
                 if (++s.accN == HOP) {
-                    float kp = s.accKey;
-                    bool hk = hasKey || s.accHasKey;
-                    if (useSinkKey) {
-                        kp = sinkKeyIdx < grSink->keyCount ? grSink->keyPk[sinkKeyIdx++] : grSink->keyCur;
-                        hk = true;
-                    }
-                    pushLevelPoint(s, s.accIn, s.accOut, kp, hk, blockPos16 + blockInc16 * double(j + 1));
+                    pushLevelPoint(s, s.accIn, s.accOut, s.accKey, s.accHasKey,
+                                   blockPos16 + blockInc16 * double(j + 1));
                     s.accN = 0;
                     s.accIn = s.accOut = s.accKey = 0.f;
                     s.accHasKey = false;
                 }
             }
         } else if (s.kind == TAP_GAIN) {
-            if (grSink && grSink->hasGr) {
-                const int b = grSink->bands;
-                for (int pt = 0; pt < grSink->grCount; ++pt) {
-                    const double at16 = blockPos16 + blockInc16 * double((pt + 1) * HOP);
-                    if (s.grAccN == 0) {
-                        pushGainPoint(s, b, grSink->gr[pt][0], grSink->gr[pt][1], grSink->gr[pt][2], at16);
-                    } else {
-                        for (int k = 0; k < b; ++k) s.grAcc[k] = std::min(s.grAcc[k], grSink->gr[pt][k]);
-                        s.grAccBands = std::max(s.grAccBands, b);
-                        pushGainPoint(s, s.grAccBands, s.grAcc[0], s.grAcc[1], s.grAcc[2], at16);
-                        for (int k = 0; k < b; ++k) s.grAcc[k] = grSink->gr[pt][k];
-                        s.grAccBands = b;
-                    }
+            for (int j = 0; j < n; ++j) {
+                if (grSink && j < grSink->grCount) {
+                    s.grAccBands = std::max(s.grAccBands, grSink->bands);
+                    for (int k = 0; k < 3; ++k)
+                        s.grAcc[k] = std::min(s.grAcc[k], grSink->gr[size_t(j)].db[k]);
                 }
-                if (grSink->grAcc > 0) {
-                    for (int k = 0; k < b; ++k) s.grAcc[k] = s.grAccN == 0 ? grSink->grCur[k] : std::min(s.grAcc[k], grSink->grCur[k]);
-                    s.grAccBands = std::max(s.grAccBands, b);
-                    s.grAccN += grSink->grAcc;
-                    if (s.grAccN >= HOP) {
-                        pushGainPoint(s, s.grAccBands, s.grAcc[0], s.grAcc[1], s.grAcc[2],
-                                      blockPos16 + blockInc16 * double(n));
-                        s.grAccN -= HOP;
-                        for (int k = 0; k < b; ++k) s.grAcc[k] = s.grAccN > 0 ? grSink->grCur[k] : 0.f;
-                        s.grAccBands = s.grAccN > 0 ? b : 1;
-                    }
-                }
-            } else {
-                // Non-dynamics effect or bypassed: exact 0 dB reduction, never inferred from in/out.
-                s.grAccN += n;
-                int emitted = 0;
-                while (s.grAccN >= HOP) {
-                    ++emitted;
-                    pushGainPoint(s, 1, 0.f, 0.f, 0.f, blockPos16 + blockInc16 * double(emitted * HOP));
-                    s.grAccN -= HOP;
+                if (++s.grAccN == HOP) {
+                    pushGainPoint(s, s.grAccBands, s.grAcc[0], s.grAcc[1], s.grAcc[2],
+                                  blockPos16 + blockInc16 * double(j + 1));
+                    s.grAccN = 0;
+                    s.grAccBands = 1;
+                    for (auto& v : s.grAcc) v = 0;
                 }
             }
         } else if (s.kind == TAP_HITS) {
             if (grSink && grSink->nHits > 0) {
-                for (int h = 0; h < grSink->nHits; ++h) pushHitPoint(s, grSink->hitAt[h], grSink->hitLv[h]);
+                for (int h = 0; h < grSink->nHits; ++h) {
+                    const auto& hit = grSink->hits[size_t(h)];
+                    pushHitPoint(s, hit.at, hit.level);
+                }
             }
         }
     }

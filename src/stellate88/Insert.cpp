@@ -492,7 +492,8 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             const float g = s88m::exp2((cGr + mk) * 0.166096405f); // (10^(dB/20), as a power of two: the cheaper call)
             wet += (target - wet) * wk;
             if (tapSink) {
-                const float grDb = cGr * wet;
+                const float cut = duck ? g : s88m::exp2(cGr * 0.166096405f);
+                const float grDb = TapGrSink::mixedDb(cut, wet);
                 tapSink->pushSample1(grDb);
                 if (tapSink->wantHits) {
                     if (cHitArmed && grDb < -1.f) {

@@ -9,6 +9,7 @@
 //   - Multi-threaded lifecycle + slow reader (ThreadSanitizer target).
 //   - Cost benchmark beside a 32-track song (0, 1 of each kind, 8 watchers).
 #include "Engine.h"
+#include "Micro.h"
 #include "Maths.h"
 #include <algorithm>
 #include <atomic>
@@ -16,10 +17,34 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
+#include <new>
 #include <memory>
 #include <string>
 #include <thread>
 #include <vector>
+
+static thread_local bool counting = false;
+static thread_local int allocations = 0;
+
+void* operator new(std::size_t n) {
+    if (counting) ++allocations;
+    if (void* p = std::malloc(n ? n : 1)) return p;
+    throw std::bad_alloc();
+}
+void* operator new[](std::size_t n) { return operator new(n); }
+void operator delete(void* p) noexcept { std::free(p); }
+void operator delete[](void* p) noexcept { std::free(p); }
+void operator delete(void* p, std::size_t) noexcept { std::free(p); }
+void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
+
+extern "C" {
+void s88_init(double, int);
+void s88_process(int);
+int s88_tap_watch(int, int, int, int);
+int s88_tap_pack(int);
+void s88_tap_stop_all();
+}
 
 using namespace s88;
 
@@ -45,6 +70,7 @@ std::unique_ptr<Song> makeToneSong(int nTracks = 2) {
     for (int t = 0; t < nTracks; ++t) {
         auto& tr = s.tracks[size_t(t)];
         tr.level = 100;
+        tr.patterns.resize(1);
         tr.baseLevel = 100;
         tr.pan = 0;
         tr.basePan = 0;
@@ -156,6 +182,259 @@ mc::Prog makeLiveGrSplProg() {
     push("BMULI", 1, 1, 0, 2.0);
     j.set("code", code);
     return mc::fromJson(j);
+}
+
+void testWorkletApi() {
+    s88_init(48000, 128);
+    const int id = s88_tap_watch(TAP_PLACE_MASTER, 0, -1, TAP_LEVEL);
+    CHECK(id >= 0, "worklet watch failed");
+    CHECK(s88_tap_pack(id) == 24 && s88_tap_pack(id) == 24, "packOne appended old records");
+    CHECK(s88_tap_pack(-1) == 24, "unexpected packet");
+    s88_tap_watch(TAP_PLACE_MASTER, 0, -1, TAP_SPECTRUM);
+    s88_tap_watch(TAP_PLACE_MASTER, 0, -1, TAP_GAIN);
+    s88_tap_watch(TAP_PLACE_TRACK, 0, -1, TAP_HITS);
+    allocations = 0;
+    for (int i = 0; i < 32; ++i) {
+        s88_process(128);
+        counting = true;
+        s88_tap_pack(-1);
+        counting = false;
+    }
+    CHECK(!allocations, "worklet packet allocations %d", allocations);
+    s88_tap_stop_all();
+}
+
+void testCompressorMix() {
+    auto ins = std::make_unique<InsertProc>();
+    ins->prepare(48000);
+    InsertSlot slot;
+    slot.type = INS_COMPRESSOR;
+    slot.mix = 50;
+    slot.key = 1; // no makeup
+    slot.p[0] = 50; // -30 dB
+    slot.p[1] = 100; // 20:1
+    slot.p[2] = 0;
+    float l[128], r[128], key[128];
+    std::fill_n(key, 128, 0.5f);
+    TapBank bank;
+    bank.prepare(48000, 128);
+    int id = bank.watch({}, TAP_GAIN);
+    for (int i = 0; i < 64; ++i) {
+        std::fill_n(l, 128, 1.f);
+        std::fill_n(r, 128, 1.f);
+        bank.beginBlock(128 * i, 1);
+        auto& sink = bank.grSink();
+        sink.reset(0, 1, false, false);
+        ins->process(slot, l, r, 128, {}, 0, nullptr, key, &sink);
+        bank.capturePair({}, l, r, l, r, 128, nullptr, &sink);
+        bank.endBlock();
+    }
+    TapReadout result;
+    bank.read(id, result);
+    const float actual = 20 * s88m::log10(l[127]);
+    const float measured = result.values.back();
+    std::printf("compressor audio %.4f dB, meter %.4f dB\n", actual, measured);
+    CHECK(std::fabs(actual - measured) < 0.1, "parallel compression off by %.2f", measured - actual);
+}
+
+void testThreeBands() {
+    for (int band = 0; band < 3; ++band) {
+        auto eng = std::make_unique<Engine>();
+        eng->prepare(48000, 128);
+        auto s = makeToneSong();
+        const int hz[] = { 60, 900, 10000 };
+        s->micro.push_back(makeSineSourceProg(hz[band], 0.7f));
+        auto& tr = s->tracks[0];
+        tr.nInserts = 2;
+        tr.inserts[0].type = INS_USER;
+        tr.inserts[0].prog = 0;
+        auto& mb = tr.inserts[1];
+        mb.type = INS_MULTIBAND;
+        mb.p[0] = 40;
+        mb.p[1] = mb.p[2] = 80;
+        installSong(*eng, *s);
+        int id = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
+        float l[128], r[128];
+        for (int i = 0; i < 120; ++i) eng->process(l, r, nullptr, 128);
+        TapReadout result;
+        eng->taps().read(id, result);
+        CHECK(result.bands == 3, "missing bands");
+        if (result.bands != 3) continue;
+        auto last = [&](int b) { return result.values[size_t(result.count * (b + 1) - 1)]; };
+        std::printf("%d Hz GR %.2f %.2f %.2f\n", hz[band], last(0), last(1), last(2));
+        for (int b = 0; b < 3; ++b)
+            if (b != band) CHECK(last(band) + 6 < last(b), "wrong band at %d Hz", hz[band]);
+    }
+}
+
+void testPlaceChanges() {
+    auto eng = std::make_unique<Engine>();
+    eng->prepare(48000, 128);
+    auto s = makeToneSong();
+    s->micro.push_back(makeLiveGrSplProg());
+    auto& tr = s->tracks[1];
+    tr.nInserts = 1;
+    tr.inserts[0].on = 1;
+    tr.inserts[0].type = INS_USER;
+    tr.inserts[0].prog = 0;
+    auto& bank = eng->taps();
+    int a = bank.watch({ TAP_PLACE_TRACK, 1, 0 }, TAP_GAIN);
+    int b = bank.watch({ TAP_PLACE_TRACK, 1, 1 }, TAP_GAIN);
+    auto check = [&](float x, float y) {
+        installSong(*eng, *s);
+        TapReadout r;
+        for (int id : { a, b }) {
+            CHECK(bank.read(id, r), "slot lost");
+            if (s->nTracks == 1) CHECK(!r.fresh, "removed track still live");
+            else CHECK(r.count == 2 && r.values.back() == (id == a ? x : y),
+                       "wrong slot %d got %d %.2f expected %.2f", id, r.count,
+                       r.count ? r.values.back() : 100.f, id == a ? x : y);
+        }
+    };
+    check(-9.5f, 0);
+    tr.nInserts = 2;
+    std::swap(tr.inserts[0], tr.inserts[1]);
+    check(0, -9.5f);
+    tr.inserts[1].type = INS_OFF;
+    check(0, 0);
+    tr.nInserts = 0;
+    check(0, 0);
+    s->nTracks = 1;
+    check(0, 0);
+}
+
+void testMidiClock() {
+    auto eng = std::make_unique<Engine>();
+    eng->prepare(48000, 128);
+    auto s = makeToneSong();
+    installSong(*eng, *s);
+    eng->testLatency(1, 0, 256);
+    float l[128], r[128];
+    for (int i = 0; i < 8; ++i) eng->process(l, r, nullptr, 128);
+    int id = eng->taps().watch({ TAP_PLACE_TRACK, 0, -1 }, TAP_HITS);
+    MidiEvent midi[] = { { 9, 0x90, 60, 80 }, { 90, 0x90, 64, 115 } };
+    eng->process(l, r, nullptr, 128, midi, 2);
+    TapReadout hits;
+    eng->taps().read(id, hits);
+    CHECK(hits.count == 2, "expected two MIDI hits, got %d", hits.count);
+    if (hits.count == 2) {
+        const double at = hits.hits[0].at * 6000 - 9 * 128;
+        CHECK(std::fabs(at - 9) < 0.001, "event clock %.3f", at);
+        double spacing = (hits.hits[1].at - hits.hits[0].at) * 6000;
+        CHECK(std::fabs(spacing - 81) < 0.001, "hit spacing %.2f", spacing);
+    }
+    int first = -1;
+    for (int b = 0; b < 8; ++b) {
+        for (int i = 0; i < 128; ++i)
+            if (first < 0 && l[i] != 0) first = b * 128 + i;
+        eng->process(l, r, nullptr, 128);
+    }
+    const int latency = eng->latencySamples();
+    std::printf("MIDI sample 9, first output %d, latency %d\n", first, latency);
+    CHECK(latency >= 256 && first >= latency + 9 && first <= latency + 12, "output timing");
+}
+
+void testBoundaries() {
+    TapBank bank;
+    bank.prepare(48000, 256);
+    const TapPlace place {};
+    int gain = bank.watch(place, TAP_GAIN);
+    int level = bank.watch(place, TAP_LEVEL);
+    TapReadout r;
+    int start = 0;
+    for (int n : { 31, 64, 33 }) {
+        bank.beginBlock(start, 1);
+        auto& sink = bank.grSink();
+        sink.reset(start, 1, true, false);
+        for (int i = 0; i < n; ++i) {
+            const bool pulse = start + i == 64;
+            sink.pushSample1(pulse ? -6.0206f : 0.f);
+            sink.pushKeySample(pulse ? 0.5f : 0.f);
+        }
+        bank.capturePair(place, nullptr, nullptr, nullptr, nullptr, n, nullptr, &sink);
+        bank.endBlock();
+        start += n;
+        for (int id : { gain, level }) {
+            bank.read(id, r);
+            if (start < 64) continue;
+            const bool first = start < 128;
+            const float expected = first ? (id == gain ? 0.f : -120.f) : -6.0206f;
+            CHECK(r.count == 1 && r.at == (first ? 64 : 128) &&
+                  std::fabs(r.values.back() - expected) < 0.1,
+                  "hop %d at %.0f got %.3f expected %.3f", id, r.at, r.values.back(), expected);
+        }
+    }
+    bank.stopAll();
+    for (int i = 0; i < 3000; ++i) {
+        int id = bank.watch(place, TAP_SPECTRUM);
+        CHECK(id >= 0, "paused churn refused at %d", i);
+        if (id < 0) break;
+        bank.stop(id);
+    }
+    int slow = bank.watch(place, TAP_LEVEL);
+    bank.beginBlock(0, 1);
+    for (int i = 0; i < 300; ++i)
+        bank.capturePair(place, nullptr, nullptr, nullptr, nullptr, 256, nullptr, nullptr);
+    bank.endBlock();
+    CHECK(bank.read(slow, r) && !r.fresh, "overrun reported stale data as live");
+    bank.beginBlock(76800, 1);
+    bank.capturePair(place, nullptr, nullptr, nullptr, nullptr, 64, nullptr, nullptr);
+    bank.endBlock();
+    CHECK(bank.read(slow, r) && r.fresh && r.at == 76864, "reader did not recover");
+}
+
+void testTones() {
+    for (int rate : { 44100, 48000, 96000 }) {
+        for (int bin : { 12, 46, 300 }) {
+            TapBank bank;
+            bank.prepare(rate, 4096);
+            int id = bank.watch({}, TAP_SPECTRUM);
+            float x[4096];
+            for (int i = 0; i < 4096; ++i)
+                x[i] = float(0.5 * s88m::sin(6.283185307179586 * bin * i / 2048));
+            bank.beginBlock(0, 1);
+            bank.capturePair({}, x, x, x, x, 4096, nullptr, nullptr);
+            bank.endBlock();
+            TapReadout r;
+            CHECK(bank.read(id, r) && r.fresh, "missing spectrum");
+            double hz = bin * rate / 2048.0;
+            int b = int(95 * s88m::log10(hz / 20) / 3 + 0.5);
+            for (int offset : { 0, 96 }) {
+                float peak = r.values[size_t(offset + b)];
+                CHECK(std::fabs(peak + 6.0206) < 0.1, "%d Hz %.1f band %d %.2f", rate, hz, b, peak);
+            }
+        }
+    }
+}
+
+void testSampleRegisters(const char* src = R"({
+        "mc":4,"lines":[],"init":[0,0,0,0,0,0,0,0,0,0],
+        "live":{"gainK":8,"hitK":9},
+        "code":[["SAMPLE",0,0,0],["KMULI",9,9,0,-1],["KADDI",9,9,0,1],
+                ["KMULI",8,9,0,-6.0206],["END",0,0,0]]
+    })") {
+    auto p = mc::fromJson(Json::parse(src));
+    mc::Machine machine;
+    CHECK(machine.load(p, 96000), "load: %s", p.error.c_str());
+    TapBank bank;
+    bank.prepare(96000, 3200);
+    int gain = bank.watch({}, TAP_GAIN);
+    int hits = bank.watch({}, TAP_HITS);
+    bank.beginBlock(0, 1);
+    auto& sink = bank.grSink();
+    sink.reset(0, 1, false, true);
+    machine.setTapSink(&sink);
+    float x[3200] = {}, knobs[mc::NKNOB] = {};
+    machine.run(x, x, x, x, 3200, knobs, 120, 0, 1);
+    bank.capturePair({}, x, x, x, x, 3200, nullptr, &sink);
+    bank.endBlock();
+    TapReadout r;
+    bank.read(gain, r);
+    CHECK(r.count == 50 && std::fabs(r.values[0] + 6.0206) < 0.1, "missed short SPL gain");
+    bank.read(hits, r);
+    CHECK(r.count == 1600, "got %d of 1600 SPL edges", r.count);
+    for (int i = 0; i < r.count; ++i)
+        CHECK(r.hits[size_t(i)].at == i * 2, "edge %d misplaced", i);
 }
 
 void testLevelAndSpectrumSharedFft() {
@@ -503,10 +782,13 @@ void testCapAndBitIdenticalAndParallel() {
     CHECK(err.size() > 12 && err.find('.') != std::string::npos, "9th refusal must be a sentence, got: '%s'", err.c_str());
 
     // Stop one -> immediately frees a slot
+    const int old = ids[7];
     CHECK(eng8->taps().stop(ids[7]), "stop should succeed");
     CHECK(eng8->taps().activeCount() == 7, "activeCount should drop immediately to 7");
     ids[7] = eng8->taps().watch({ TAP_PLACE_MASTER, 0, -1 }, TAP_GAIN, &err);
     CHECK(ids[7] >= 0, "re-adding 8th watcher after stop should succeed");
+
+    CHECK(!eng8->taps().stop(old), "old stop took a different watcher");
 
     // Trigger identical notes on both engines and verify BIT-FOR-BIT identical audio!
     for (int t = 0; t < 4; ++t) {
@@ -514,12 +796,25 @@ void testCapAndBitIdenticalAndParallel() {
         eng8->noteOn(t, 48 + t * 5, 110);
     }
     std::vector<float> L0(256), R0(256), L8(256), R8(256);
-    for (int b = 0; b < 24; ++b) {
+    allocations = 0;
+    std::vector<float> stems0(Engine::stemCount * 512), stems8(stems0);
+    for (int b = 0; b < 48; ++b) {
+        if (b == 24) {
+            eng0->setStems(stems0.data(), 256);
+            eng8->setStems(stems8.data(), 256);
+        }
         eng0->process(L0.data(), R0.data(), nullptr, 256);
+        counting = true;
         eng8->process(L8.data(), R8.data(), nullptr, 256);
+        counting = false;
+        if (b >= 24) CHECK(!std::memcmp(stems0.data(), stems8.data(), stems0.size() * sizeof(float)),
+                           "export stems differ at block %d", b);
         CHECK(std::memcmp(L0.data(), L8.data(), 256 * sizeof(float)) == 0, "left audio differs at block %d", b);
         CHECK(std::memcmp(R0.data(), R8.data(), 256 * sizeof(float)) == 0, "right audio differs at block %d", b);
     }
+
+    CHECK(!allocations, "watched process allocations %d", allocations);
+    CHECK(*std::max_element(stems8.begin(), stems8.end()) > 0, "empty stem capture");
 
     // Parallel track rendering (4 workers) with active watchers
     auto engPar = std::make_unique<Engine>();
@@ -553,18 +848,18 @@ void testConcurrentLifecycleAndSlowReader() {
     installSong(*eng, s);
     for (int t = 0; t < 4; ++t) eng->noteOn(t, 52 + t * 4, 115);
 
+    eng->setParallelTracks(true, 4);
     std::atomic<bool> done { false };
     std::thread ctrl([&]() {
         std::vector<uint8_t> pkt;
         TapReadout rd;
-        for (int iter = 0; iter < 40 && !done.load(std::memory_order_relaxed); ++iter) {
+        for (int iter = 0; iter < 4000; ++iter) {
             const int a = eng->taps().watch({ TAP_PLACE_TRACK, 0, 0 }, TAP_GAIN);
             const int b = eng->taps().watch({ TAP_PLACE_TRACK, 0, 0 }, TAP_LEVEL);
             const int c = eng->taps().watch({ TAP_PLACE_MASTER, 0, -1 }, TAP_SPECTRUM);
             const int d = eng->taps().watch({ TAP_PLACE_TRACK, 0, -1 }, TAP_HITS);
-            // Slow reader: sleep so rings fill/wrap while audio thread runs!
-            if (iter % 5 == 0) std::this_thread::sleep_for(std::chrono::milliseconds(8));
-            else std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            CHECK(a >= 0 && b >= 0 && c >= 0 && d >= 0, "churn refused at %d", iter);
+            if (iter % 10 == 0) std::this_thread::sleep_for(std::chrono::microseconds(100));
             eng->taps().read(a, rd);
             eng->taps().read(b, rd);
             eng->taps().packAll(pkt);
@@ -575,15 +870,16 @@ void testConcurrentLifecycleAndSlowReader() {
             eng->taps().stop(d);
         }
         eng->taps().stopAll();
+        done.store(true);
     });
 
     std::vector<float> L(256), R(256);
-    for (int b = 0; b < 320; ++b) {
+    for (int b = 0; !done.load(); ++b) {
         if (b % 32 == 0) eng->noteOn(0, 60, 100);
         eng->process(L.data(), R.data(), nullptr, 256);
-        std::this_thread::sleep_for(std::chrono::microseconds(250));
+
     }
-    done.store(true, std::memory_order_relaxed);
+    eng->setParallelTracks(false, 0);
     ctrl.join();
     CHECK(eng->taps().activeCount() == 0, "all watchers should be stopped after stress test");
 }
@@ -610,53 +906,55 @@ void run32TrackBenchmark() {
     for (int t = 0; t < 32; ++t) eng->noteOn(t, 40 + (t % 24), 100);
 
     std::vector<float> L(128), R(128);
-    for (int b = 0; b < 300; ++b) eng->process(L.data(), R.data(), nullptr, 128); // warm up CPU clocks
+    for (int b = 0; b < 1200; ++b) {
+        if (b % 50 == 0) eng->command({ Command::NoteOn, 0, 60, 100 });
+        eng->process(L.data(), R.data(), nullptr, 128);
+    }
 
-    auto measure = [&](const char* label, int drainEvery) -> double {
-        constexpr int BLOCKS = 1600;
-        std::vector<uint8_t> pkt;
-        double runs[3];
-        for (int r = 0; r < 3; ++r) {
-            const auto t0 = std::chrono::steady_clock::now();
-            for (int b = 0; b < BLOCKS; ++b) {
-                eng->process(L.data(), R.data(), nullptr, 128);
-                if (drainEvery > 0 && (b % drainEvery) == 0) eng->taps().packAll(pkt);
+    constexpr int rounds = 24, blocks = 250;
+    const char* labels[] = { "none", "gain", "level", "spectrum", "hits", "eight" };
+    double us[6][rounds];
+    std::vector<uint8_t> pkt;
+    pkt.reserve(TapBank::PACK_BYTES);
+    auto& bank = eng->taps();
+    for (int r = 0; r < rounds; ++r) {
+        for (int j = 0; j < 6; ++j) {
+            const int k = (r / 2 + (r % 2 ? 5 - j : j)) % 6;
+            bank.stopAll();
+            if (k == 5) {
+                for (int t = 0; t < 8; ++t) {
+                    const auto kind = TapKind(t % 4);
+                    bank.watch({ TAP_PLACE_TRACK, int8_t(t), int8_t(kind == TAP_HITS ? -1 : 0) }, kind);
+                }
+            } else if (k) {
+                bank.watch({ TAP_PLACE_TRACK, 0, int8_t(k == 4 ? -1 : 0) }, TapKind(k - 1));
             }
-            const auto t1 = std::chrono::steady_clock::now();
-            runs[r] = std::chrono::duration<double, std::milli>(t1 - t0).count() / BLOCKS;
+            CHECK(bank.activeCount() == (k == 5 ? 8 : k > 0), "benchmark missing watchers");
+            auto run = [&](int count) {
+                int frames = 0;
+                for (int b = 0; b < count; ++b) {
+                    if (b % 50 == 0) eng->command({ Command::NoteOn, 0, 60, 100 });
+                    eng->process(L.data(), R.data(), nullptr, 128);
+                    frames += 128;
+                    if (frames >= 1600) {
+                        frames -= 1600;
+                        if (k) bank.packAll(pkt);
+                    }
+                }
+            };
+            run(50);
+            auto t = std::chrono::steady_clock::now();
+            run(blocks);
+            auto elapsed = std::chrono::steady_clock::now() - t;
+            us[k][r] = std::chrono::duration<double, std::micro>(elapsed).count() / blocks;
         }
-        std::sort(runs, runs + 3);
-        const double ms = runs[1]; // median of 3
-        std::printf("BENCH %-14s %.4f ms/block (128f @ 48kHz, budget 2.667 ms)\n", label, ms);
-        return ms;
-    };
-
-    const double base = measure("0 watchers", 0);
-
-    auto one = [&](const char* label, TapPlace pl, TapKind kd) {
-        const int id = eng->taps().watch(pl, kd);
-        const double ms = measure(label, 12);
-        std::printf("      overhead: %+.4f ms/block (%+.2f%%)\n", ms - base, (ms - base) / base * 100.0);
-        eng->taps().stop(id);
-    };
-    one("1 gain", { TAP_PLACE_TRACK, 0, 0 }, TAP_GAIN);
-    one("1 level", { TAP_PLACE_TRACK, 1, 0 }, TAP_LEVEL);
-    one("1 spectrum", { TAP_PLACE_TRACK, 2, 0 }, TAP_SPECTRUM);
-    one("1 hits", { TAP_PLACE_TRACK, 3, -1 }, TAP_HITS);
-
-    eng->taps().watch({ TAP_PLACE_TRACK, 0, 0 }, TAP_GAIN);
-    eng->taps().watch({ TAP_PLACE_TRACK, 1, 1 }, TAP_GAIN);
-    eng->taps().watch({ TAP_PLACE_TRACK, 2, 0 }, TAP_LEVEL);
-    eng->taps().watch({ TAP_PLACE_TRACK, 3, 1 }, TAP_LEVEL);
-    eng->taps().watch({ TAP_PLACE_TRACK, 4, 0 }, TAP_SPECTRUM);
-    eng->taps().watch({ TAP_PLACE_FX, 0, -1 }, TAP_SPECTRUM);
-    eng->taps().watch({ TAP_PLACE_TRACK, 5, -1 }, TAP_HITS);
-    eng->taps().watch({ TAP_PLACE_MASTER, 0, -1 }, TAP_GAIN);
-    const double eight = measure("8 watchers", 12);
-    std::printf("      overhead: %+.4f ms/block (%+.2f%%)\n", eight - base, (eight - base) / base * 100.0);
-    eng->taps().stopAll();
-    const double afterStop = measure("after stopAll", 0);
-    std::printf("      overhead: %+.4f ms/block (%+.2f%%)\n", afterStop - base, (afterStop - base) / base * 100.0);
+    }
+    for (int k = 0; k < 6; ++k) {
+        auto& v = us[k];
+        std::sort(v, v + rounds);
+        std::printf("%s us/block median %.2f IQR %.2f..%.2f\n",
+                    labels[k], (v[11] + v[12]) / 2, v[5], v[18]);
+    }
 }
 
 void dumpSamplePacketBase64() {
@@ -694,11 +992,23 @@ void dumpSamplePacketBase64() {
 } // namespace
 
 int main(int argc, char** argv) {
+    if (argc > 2 && std::strcmp(argv[1], "--spl") == 0) {
+        testSampleRegisters(argv[2]);
+        return failures ? 1 : 0;
+    }
     if (argc > 1 && std::strcmp(argv[1], "--dump-packet") == 0) {
         dumpSamplePacketBase64();
         return 0;
     }
     std::printf("[1/5] level + spectrum + shared FFT\n"); std::fflush(stdout);
+    testWorkletApi();
+    testCompressorMix();
+    testThreeBands();
+    testPlaceChanges();
+    testMidiClock();
+    testBoundaries();
+    testTones();
+    testSampleRegisters();
     testLevelAndSpectrumSharedFft();
     std::printf("[2/5] dynamics GR + hits\n"); std::fflush(stdout);
     testAllDynamicsGainAndHits();

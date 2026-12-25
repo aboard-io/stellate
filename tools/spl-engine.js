@@ -44,7 +44,7 @@ module.exports = async function offline(rate) {
     if (kd === 0) { const buf = new Float32Array(3072); return { buf, payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } }; }
     if (kd === 1) { const inB = new Float32Array(1024), outB = new Float32Array(1024), keyB = new Float32Array(1024); return { inB, outB, keyB, payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: null } }; }
     if (kd === 2) { const inB = new Float32Array(96).fill(-120), outB = new Float32Array(96).fill(-120); return { inB, outB, payload: { at: 0, live: false, in: inB, out: outB } }; }
-    const pool = Array.from({ length: 256 }, () => ({ at: 0, level: 0 })); return { pool, payload: { at: 0, live: false, hits: [] } };
+    const pool = Array.from({ length: 2048 }, () => ({ at: 0, level: 0 })); return { pool, payload: { at: 0, live: false, hits: [] } };
   };
   const flushTaps = () => {
     if (tapWatchers.size === 0 || !m._s88_tap_pack || !m._s88_tap_data) return;
@@ -79,8 +79,8 @@ module.exports = async function offline(rate) {
     process(/** @type {number} */ n) {
       m._s88_process(n);
       if (tapWatchers.size > 0) {
-        tapFrames += n;
-        if (tapFrames >= rate / 30) { tapFrames = 0; flushTaps(); }
+        tapFrames += 30 * n;
+        if (tapFrames >= rate) { tapFrames %= rate; flushTaps(); }
       }
       const l = m._s88_out_left() >> 2,
         r = m._s88_out_right() >> 2;

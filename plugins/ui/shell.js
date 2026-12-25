@@ -47,7 +47,14 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
   const TAP_MAX = 8, TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3 };
   const byLocal = new Map(), byEngine = new Map();
   let nextLocal = 1, pollTimer = null, polling = false;
-  const fromB64 = s => { const raw = atob(s), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; ++i) u[i] = raw.charCodeAt(i); return u; };
+  const bytes = new Uint8Array(8 * (24 + 2048 * 16));
+  const dv = new DataView(bytes.buffer);
+  const fromB64 = s => {
+    const raw = atob(s);
+    if (raw.length > bytes.length) return 0;
+    for (let i = 0; i < raw.length; ++i) bytes[i] = raw.charCodeAt(i);
+    return raw.length;
+  };
   const parsePlace = pl => {
     if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object.');
     if (pl.master) return [3, 0, -1];
@@ -56,25 +63,58 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
     if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
     throw new Error('Tap place must name t, group, fx, or master.');
   };
+  const views = (/** @type {Float32Array} */ buf) =>
+    Array.from({ length: buf.length + 1 }, (_, n) => buf.subarray(0, n));
   const makeState = kd => {
-    if (kd === 0) { const buf = new Float32Array(3072); return { buf, payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } }; }
-    if (kd === 1) { const inB = new Float32Array(1024), outB = new Float32Array(1024), keyB = new Float32Array(1024); return { inB, outB, keyB, payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: null } }; }
+    if (kd === 0) { const buf = new Float32Array(3072); return { buf, grViews: views(buf), payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } }; }
+    if (kd === 1) { const inB = new Float32Array(1024), outB = new Float32Array(1024), keyB = new Float32Array(1024); return { inB, outB, keyB,
+        inViews: views(inB), outViews: views(outB), keyViews: views(keyB),
+        payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: null } }; }
     if (kd === 2) { const inB = new Float32Array(96).fill(-120), outB = new Float32Array(96).fill(-120); return { inB, outB, payload: { at: 0, live: false, in: inB, out: outB } }; }
-    const pool = Array.from({ length: 256 }, () => ({ at: 0, level: 0 })); return { pool, payload: { at: 0, live: false, hits: [] } };
+    const pool = Array.from({ length: 2048 }, () => ({ at: 0, level: 0 })); return { pool, payload: { at: 0, live: false, hits: [] } };
   };
-  const decode = (bytes, len) => {
-    const dv = new DataView(bytes.buffer, bytes.byteOffset, len), now = performance.now();
+  const decode = len => {
+    const now = performance.now();
     for (let off = 0; off + 24 <= len;) {
       const id = dv.getUint32(off, true), kind = bytes[off + 4], bands = bytes[off + 5] || 1, flags = bytes[off + 6];
       const fresh = (flags & 1) !== 0, hasKey = (flags & 2) !== 0, count = dv.getUint32(off + 8, true), padded = dv.getUint32(off + 12, true), at = dv.getFloat64(off + 16, true);
       const pOff = off + 24; off = pOff + padded; if (off > len) break;
       const w = byEngine.get(id); if (!w || w.stopped || w.kind !== kind || !fresh) continue;
       w.lastFresh = now; const pay = w.state.payload; pay.at = at; pay.live = true;
-      if (kind === 0) { const tot = Math.min(bands * count, w.state.buf.length); for (let i = 0; i < tot; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true); pay.gr = w.state.buf.subarray(0, tot); pay.bands = bands; }
-      else if (kind === 1) { const n = Math.min(count, w.state.inB.length); for (let i = 0; i < n; ++i) { w.state.inB[i] = dv.getFloat32(pOff + i * 4, true); w.state.outB[i] = dv.getFloat32(pOff + (count + i) * 4, true); } pay.in = w.state.inB.subarray(0, n); pay.out = w.state.outB.subarray(0, n); if (hasKey) { for (let i = 0; i < n; ++i) w.state.keyB[i] = dv.getFloat32(pOff + (count * 2 + i) * 4, true); pay.key = w.state.keyB.subarray(0, n); } else pay.key = null; }
-      else if (kind === 2) { const n = Math.min(96, count); for (let i = 0; i < n; ++i) { w.state.inB[i] = dv.getFloat32(pOff + i * 4, true); w.state.outB[i] = dv.getFloat32(pOff + (n + i) * 4, true); } }
-      else if (kind === 3) { const n = Math.min(count, w.state.pool.length); pay.hits.length = n; for (let i = 0; i < n; ++i) { const s = w.state.pool[i]; s.at = dv.getFloat64(pOff + i * 16, true); s.level = dv.getFloat32(pOff + i * 16 + 8, true); pay.hits[i] = s; } }
-      if (kind === 3 || now - w.lastEmit >= w.intervalMs - 1) { w.lastEmit = now; try { w.fn(pay); } catch (e) { root.S88Errors.push(String(e)); } }
+      if (kind === 0) {
+        const total = Math.min(bands * count, w.state.buf.length);
+        for (let i = 0; i < total; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true);
+        pay.gr = w.state.grViews[total];
+        pay.bands = bands;
+      } else if (kind === 1) {
+        const n = Math.min(count, w.state.inB.length);
+        for (let i = 0; i < n; ++i) {
+          w.state.inB[i] = dv.getFloat32(pOff + i * 4, true);
+          w.state.outB[i] = dv.getFloat32(pOff + (count + i) * 4, true);
+        }
+        pay.in = w.state.inViews[n];
+        pay.out = w.state.outViews[n];
+        if (hasKey) {
+          for (let i = 0; i < n; ++i) w.state.keyB[i] = dv.getFloat32(pOff + (count * 2 + i) * 4, true);
+          pay.key = w.state.keyViews[n];
+        } else pay.key = null;
+      } else if (kind === 2) {
+        const n = Math.min(96, count);
+        for (let i = 0; i < n; ++i) {
+          w.state.inB[i] = dv.getFloat32(pOff + i * 4, true);
+          w.state.outB[i] = dv.getFloat32(pOff + (n + i) * 4, true);
+        }
+      } else if (kind === 3) {
+        const n = Math.min(count, w.state.pool.length);
+        pay.hits.length = n;
+        for (let i = 0; i < n; ++i) {
+          const slot = w.state.pool[i];
+          slot.at = dv.getFloat64(pOff + i * 16, true);
+          slot.level = dv.getFloat32(pOff + i * 16 + 8, true);
+          pay.hits[i] = slot;
+        }
+      }
+      if (kind === 3 || w.intervalMs <= 1000 / 30 || now - w.lastEmit >= w.intervalMs - 1) { w.lastEmit = now; try { w.fn(pay); } catch (e) { root.S88Errors.push(String(e)); } }
     }
   };
   const poll = async () => {
@@ -82,20 +122,20 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
     try {
       if (byEngine.size > 0 && native) {
         const b64 = await ask('tapPoll');
-        if (b64) { const u = fromB64(b64); decode(u, u.byteLength); }
+        if (b64) decode(fromB64(b64));
       }
       const now = performance.now();
       for (const w of byLocal.values()) if (!w.stopped && w.state.payload.live && now - w.lastFresh >= 200) {
         const pay = w.state.payload; pay.live = false;
-        if (w.kind === 0) pay.gr = w.state.buf.subarray(0, 0);
-        else if (w.kind === 1) { pay.in = w.state.inB.subarray(0, 0); pay.out = w.state.outB.subarray(0, 0); pay.key = null; }
+        if (w.kind === 0) pay.gr = w.state.grViews[0];
+        else if (w.kind === 1) { pay.in = w.state.inViews[0]; pay.out = w.state.outViews[0]; pay.key = null; }
         else if (w.kind === 3) pay.hits.length = 0;
         try { w.fn(pay); } catch (e) { root.S88Errors.push(String(e)); }
       }
     } finally { polling = false; }
   };
   const syncTimer = () => {
-    if (byLocal.size > 0 && !pollTimer) pollTimer = setInterval(poll, 33);
+    if (byLocal.size > 0 && !pollTimer) pollTimer = setInterval(poll, 34);
     else if (byLocal.size === 0 && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   };
   const watch = (place, kind, fn, opts) => {
@@ -104,7 +144,7 @@ const hands = new Map(), controls = new Set(), face = root.S88Face = root.S88Fac
     const kd = TAP_KINDS[String(kind)];
     if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, or hits.');
     if (byLocal.size >= TAP_MAX) throw new Error('At most eight taps can be watched at once.');
-    const hz = Math.max(1, Math.min(120, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
+    const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
     const localId = nextLocal++;
     const w = { localId, engineId: -1, kind: kd, fn, intervalMs: 1000 / hz, lastFresh: 0, lastEmit: -1e9, stopped: false, state: makeState(kd) };
     byLocal.set(localId, w); syncTimer();

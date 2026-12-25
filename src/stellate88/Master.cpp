@@ -151,8 +151,9 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
             const double gr = busFast + busSlow;
             most = std::max(most, gr);
             busWet += wetStep; busMake += makeStep;
-            if (tapSink) tapSink->addSample1(-float(gr) * busWet);
-            const float g = 1 + busWet * ((gr > 1e-4 ? float(s88m::pow(10.0, -gr / 20)) : 1.f) * busMake - 1);
+            const float cut = gr > 1e-4 ? float(s88m::pow(10.0, -gr / 20)) : 1.f;
+            if (tapSink) tapSink->addSample1(TapGrSink::mixedDb(cut, busWet));
+            const float g = 1 + busWet * (cut * busMake - 1);
             L[i] *= g; R[i] *= g;
         }
         busWet = wetTo; busMake = makeTo;
@@ -195,7 +196,6 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
                 const float gT = float(s88m::pow(10.0, -glueGr[b] / 20));
                 gStep[b] = (gT - gNow[b]) / float(cnt);
             }
-            if (tapSink) tapSink->addChunk3(-float(glueGr[0]), -float(glueGr[1]), -float(glueGr[2]), cnt);
             for (int i = 0; i < cnt; ++i) {
                 float o[2] = { 0, 0 };
                 for (int b = 0; b < 3; ++b) {
@@ -203,6 +203,9 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
                     o[0] += band[b][0][i] * gNow[b];
                     o[1] += band[b][1][i] * gNow[b];
                 }
+                if (tapSink) tapSink->pushSample3(20 * s88m::log10(gNow[0]),
+                                                  20 * s88m::log10(gNow[1]),
+                                                  20 * s88m::log10(gNow[2]));
                 L[i0 + i] = o[0];
                 R[i0 + i] = o[1];
             }

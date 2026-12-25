@@ -16,17 +16,16 @@ const db01 = db => Math.max(0, Math.min(1, (db + 60) / 60));
 
 // Real engine tap state (input and output peak dB per 64 frames from M.watch)
 let tapIn = 0, tapOut = 0, tapLive = false, stopTap = null;
-const heard = Array(300).fill(0);
+let settingsChanged = true, levelsChanged = true;
 function onLevelTap(d) {
-  tapLive = !!d.live;
-  if (!tapLive) { tapIn = 0; tapOut = 0; return; }
+  levelsChanged = true;
+  tapLive = d.live && d.in.length > 0;
+  if (!tapLive) return;
   let pkIn = -120, pkOut = -120;
-  const ice = about.id === 'grains' && is('Freeze') === 1;
   for (let i = 0; i < d.in.length; ++i) {
     const vi = d.in[i], vo = d.out[i];
     if (vi > pkIn) pkIn = vi;
     if (vo > pkOut) pkOut = vo;
-    if (about.id === 'grains' && !ice) { heard.unshift(db01(vi)); heard.pop(); }
   }
   tapIn = db01(pkIn);
   tapOut = db01(pkOut);
@@ -45,25 +44,20 @@ function bucket() {
   path(() => { g.moveTo(40, 34); g.lineTo(W - 20, 34); }, null, INK, 7);
   path(() => { g.moveTo(40, 34); g.lineTo(W - 20, 34); }, null, METAL, 4);
   for (let i = 0; i < N; ++i) {
-    const cx = x(i), w = 34, d = 42, f = i / (N - 1);
-    const fillLv = tapLive ? Math.max(0, mix(tapIn, tapOut, f)) : 0;
+    const cx = x(i), w = 34, d = 42;
     path(() => { g.moveTo(cx, 34); g.lineTo(cx, 56); }, null, INK, 2);
     g.save(); g.translate(cx, y0 - 8);
     path(() => g.arc(0, 0, 21, Math.PI, 0), null, INK, 2.5);
     path(() => { g.moveTo(-w / 2 - 4, 0); g.lineTo(w / 2 + 4, 0); g.lineTo(w / 2 - 3, d); g.lineTo(-w / 2 + 3, d); g.closePath(); }, i % 2 ? '#dfe5ea' : METAL);
-    if (fillLv > 0.01) {
-      g.save(); g.beginPath(); g.moveTo(-w / 2 - 3, 1); g.lineTo(w / 2 + 3, 1); g.lineTo(w / 2 - 4, d - 1); g.lineTo(-w / 2 + 4, d - 1); g.closePath(); g.clip();
-      g.fillStyle = tint; g.fillRect(-40, d - 4 - fillLv * (d - 4), 80, 50); g.restore();
-    }
     const markY = 14 + depth * 12;
     path(() => { g.moveTo(-w / 2, markY); g.lineTo(w / 2, markY); }, null, 'rgba(28,30,33,.35)', 1);
     g.restore(); ball(cx, 56, 3.5, INK, null);
   }
-  ball(W - 26, 34, 9, tapLive ? '#ffb800' : '#fff');
+  ball(W - 26, 34, 9, '#fff');
   say(msg('plugin-clock'), W - 46, 16, { at: 'center' });
 }
 
-// ---- WORN TAPE: still drawing of reels, heads, and video settings + real output VU needle from tap
+// ---- WORN TAPE: still drawing of reels, heads, and video settings
 const reel = (x, y, r, full, a) => {
   ball(x, y, r + 4, 'rgba(28,30,33,.12)', null); ball(x, y, full, '#5a3a28');
   for (let i = 1; i < 5; ++i) ball(x, y, full * (0.4 + i * 0.14), null, 'rgba(255,240,220,.10)', 1);
@@ -73,7 +67,7 @@ const reel = (x, y, r, full, a) => {
   ball(0, 0, 13, PALE); for (let i = 0; i < 3; ++i) ball(Math.cos(i * TAU / 3) * 7, Math.sin(i * TAU / 3) * 7, 2, INK, null); g.restore();
 };
 function tape() {
-  const stop = is('Stop') === 1, wow = at('Wow'), drive = at('Drive');
+  const stop = is('Stop') === 1, wow = at('Wow');
   box(12, 12, 556, H - 24, 14, '#d9dcdc'); const lx = 138, rx = 442, y = 112;
   path(() => { g.moveTo(lx - 62, y + 48); g.lineTo(118, 226); g.lineTo(462, 226); g.lineTo(rx + 62, y + 48); }, null, '#5a3a28', 4);
   reel(lx, y, 82, 74, stop ? 0 : 0.35 + wow * 0.6); reel(rx, y, 82, 58, stop ? 0.5 : 0.85 - wow * 0.4);
@@ -81,12 +75,6 @@ function tape() {
   [[msg('plugin-head-erase'), '#8c97a3'], [msg('plugin-head-record'), '#e5533d'], [msg('plugin-head-play'), '#ffb800']].forEach(([n, c], i) => {
     box(206 + i * 62, 200, 44, 26, 5, METAL); box(224 + i * 62, 200, 8, 26, 0, c, null); say(n, 228 + i * 62, 241, { ink: '#fff', size: 11 });
   });
-  const a = mix(-0.95, 0.95, tapLive ? tapOut : 0);
-  box(256, 50, 68, 50, 6, '#fffaf0');
-  path(() => g.arc(290, 104, 40, -Math.PI / 2 - 0.75, -Math.PI / 2 + 0.75), null, INK, 1.5);
-  path(() => g.arc(290, 104, 40, -Math.PI / 2 + 0.3 - drive * 0.35, -Math.PI / 2 + 0.75), null, '#d2330f', 3);
-  g.save(); g.beginPath(); g.rect(256, 50, 68, 50); g.clip();
-  path(() => { g.moveTo(290, 106); g.lineTo(290 + Math.sin(a) * 44, 106 - Math.cos(a) * 44); }, null, INK, 2); g.restore();
   say(msg('plugin-tape'), 290, 120);
   const on = at('Video mix'), track = at('Video tracking'), drop = at('Video dropouts'), soft = at('Video tone');
   const X = 598, Y = 34, w = 214, hh = 158;
@@ -114,10 +102,9 @@ function spring() {
   box(14, 14, W - 28, H - 28, 12, METAL); box(30, 30, W - 60, H - 60, 6, '#8f99a3'); box(36, 36, W - 72, H - 72, 4, '#717b86', null);
   for (const [x, y] of [[23, 23], [W - 23, 23], [23, H - 23], [W - 23, H - 23]]) { ball(x, y, 5, PALE); path(() => { g.moveTo(x - 3, y - 3); g.lineTo(x + 3, y + 3); }, null, INK, 1.2); }
   const x0 = 96, x1 = W - 96;
-  for (const [x, name, lv] of [[44, msg('plugin-in'), tapLive ? tapIn : 0], [W - 92, msg('plugin-out'), tapLive ? tapOut : 0]]) {
+  for (const [x, name] of [[44, msg('plugin-in')], [W - 92, msg('plugin-out')]]) {
     box(x, 48, 48, H - 96, 5, '#d8b26a');
     for (let i = 0; i < 9; ++i) path(() => { g.moveTo(x + 6, 62 + i * (H - 124) / 8); g.lineTo(x + 42, 62 + i * (H - 124) / 8); }, null, '#a4632b', 2.5);
-    if (lv > 0.01) { const bh = (H - 110) * lv; g.fillStyle = 'rgba(28,30,33,.28)'; g.fillRect(x + 4, H - 55 - bh, 40, bh); }
     box(x + 6, H / 2 - 11, 36, 22, 4, '#fff'); say(name, x + 24, H / 2 + 4, { size: 13 });
   }
   for (let s = 0; s < 3; ++s) {
@@ -131,18 +118,17 @@ function spring() {
   }
 }
 
-// ---- GRAINS: real input level history from tap (frozen on Freeze) + still settings diagram for window/spread/pitch/density
+// ---- GRAINS: settings diagram for window/spread/pitch/density
 function grains() {
   const ice = is('Freeze') === 1, pos = at('Position'), size = at('Size'), dens = at('Density'), pitch = at('Pitch') - 0.5, spread = at('Spread');
-  const y = 196, left = 26, wide = W - 52, X = i => left + wide - i / 299 * wide;
+  const y = 196, left = 26, wide = W - 52;
   box(14, y - 52, W - 28, 104, 12, ice ? '#dcebf6' : '#fffdf6');
-  path(() => { heard.forEach((v, i) => { const a = 1.5 + v * 44; g.moveTo(X(i), y - a); g.lineTo(X(i), y + a); }); }, null, ice ? '#5b8fb5' : '#9a4fb8', 1.7);
-  say(msg('plugin-now'), W - 24, y + 68, { at: 'right' }); say(ice ? msg('plugin-frozen') : msg('plugin-seconds-ago'), 24, y + 68, { at: 'left' });
-  const px = left + wide - pos * wide * 0.92 - 10, half = 8 + size * 46;
+  say(ice ? msg('plugin-frozen') : 'Position 0–100%', W / 2, y + 68);
+  const px = left + wide - pos * wide, half = 8 + size * 46;
   g.fillStyle = 'rgba(154,79,184,.16)'; g.fillRect(px - half, y - 50, half * 2, 100);
   path(() => { g.moveTo(px, y - 52); g.lineTo(px, y + 52); }, null, INK, 2);
   path(() => { g.moveTo(px - 7, y + 52); g.lineTo(px + 7, y + 52); g.lineTo(px, y + 42); g.closePath(); }, INK, null);
-  // Still diagram of density, size, spread and pitch above the waveform
+  // Still diagram of density, size, spread and pitch above the position control
   const count = Math.max(1, Math.round(mix(1, 9, dens))), span = wide * (0.08 + spread * 0.72);
   const topY = 74 - pitch * 36, gw = 8 + size * 24, gh = 14;
   const col = `hsl(${mix(300, 200, pitch + 0.5)} 48% 58%)`;
@@ -160,12 +146,53 @@ Object.assign(face, {
     canvas = h('canvas', { role: 'img', 'aria-label': msg('plugin-at-work', { name: about.name }) });
     el.append(h('div', { class: 'fx pl' }, h('div', { class: 'fx-pic' }, canvas), h('div', { class: 'sets' }, GROUPS[about.id].map(([name, list, pick]) => h('section', { class: 'pc-mod' }, h('h4', null, name, pick && page.choice(i(pick), pick, { Tanks: msg('plugin-springs'), Freeze: msg('plugin-freeze') }[pick])), h('div', { class: 'kn' }, list.map(n => page.control(i(n), { k: '', label: n.replace(/^Video (.)/, (_, c) => c.toUpperCase()), with: { size: small ? 'S' : 'M', shape: 'cap' } }))))))));
     const size = () => { const r = canvas.parentElement; H = r.clientHeight; k = 2 * Math.max(1, page.z || 1); canvas.width = Math.round(r.clientWidth * k); canvas.height = Math.round(H * k); canvas.style.width = r.clientWidth + 'px'; canvas.style.height = H + 'px'; k *= r.clientWidth / W; H /= r.clientWidth / W; g = canvas.getContext('2d'); };
-    size(); root.addEventListener('resize', size);
-    if (root.S88 && typeof root.S88.watch === 'function') {
-      try { stopTap = root.S88.watch({ t: 0, slot: 0 }, 'level', onLevelTap, { hz: 30 }); } catch (e) { stopTap = null; }
-      root.addEventListener('pagehide', () => { if (stopTap) { stopTap(); stopTap = null; } });
-    }
+    const resize = () => { size(); settingsChanged = true; };
+    resize();
+    root.addEventListener('resize', resize);
+    const sync = () => {
+      if (stopTap && !root.document.hidden && canvas.isConnected) return;
+      if (stopTap) stopTap();
+      stopTap = null;
+      tapLive = false;
+      levelsChanged = true;
+      if (root.document.hidden || !canvas.isConnected) return;
+      try { stopTap = root.S88.watch({ t: 0 }, 'level', onLevelTap); }
+      catch { /* The missing mark stays visible. */ }
+    };
+    root.document.addEventListener('visibilitychange', sync);
+    root.addEventListener('pagehide', () => { if (stopTap) stopTap(); stopTap = null; });
+    root.addEventListener('pageshow', sync);
+    sync();
   },
-  tick() { if (!g) return; g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.lineJoin = g.lineCap = 'round'; DRAW[about.id](); },
+  moved() { settingsChanged = true; },
+  opened() { settingsChanged = true; },
+  tick() {
+    if (!g || !(settingsChanged || levelsChanged)) return;
+    if (settingsChanged) {
+      g.setTransform(k, 0, 0, k * (H - 24) / H, 0, 24 * k);
+      g.fillStyle = PAPER;
+      g.fillRect(0, 0, W, H);
+      g.lineJoin = g.lineCap = 'round';
+      DRAW[about.id]();
+      settingsChanged = false;
+    }
+    levelsChanged = false;
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.fillStyle = PAPER;
+    g.fillRect(0, 0, W, 24);
+    g.fillStyle = INK;
+    g.font = '600 12px system-ui';
+    g.textAlign = 'left';
+    g.fillText('Settings ↓', 14, 17);
+    g.fillText(tapLive ? 'Live · peak dBFS' : 'Live —', 112, 17);
+    g.fillText('IN   −60', 240, 17);
+    g.fillText('0     OUT   −60', 510, 17);
+    g.fillText('0', 810, 17);
+    if (!tapLive) return;
+    g.fillStyle = METAL;
+    g.fillRect(296, 7, tapIn * 208, 10);
+    g.fillStyle = '#236b88';
+    g.fillRect(596, 7, tapOut * 208, 10);
+  },
 });
 })(window);

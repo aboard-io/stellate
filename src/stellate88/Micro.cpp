@@ -802,6 +802,10 @@ bool verify(Prog& p, int capacity) {
     if (p.tapGainB >= NBUF) p.tapGainB = -1;
     if (p.tapHitK >= nk) p.tapHitK = -1;
     if (p.tapHitB >= NBUF) p.tapHitB = -1;
+    if (p.tapGainK >= 0 || p.tapGainB >= 0 || p.tapHitK >= 0 || p.tapHitB >= 0) {
+        const int bindings[] = { p.tapGainK, p.tapGainB, p.tapHitK, p.tapHitB };
+        p.hash = fnv(p.hash, bindings, sizeof bindings);
+    }
     p.error.clear();
     p.ok = true;
     return true;
@@ -2854,6 +2858,7 @@ void Machine::execSwitch(Dec* it, Dec* const end, int mm, double bpm, double pos
             for (int i = 0; i < m; ++i) {
                 for (int q = 0; q < r.nin; ++q) S[r.in[q]] = B[r.in[q]][i];
                 exec<1>(it + 1, e, 1, bpm, pos16, inc16, i0 + i);
+                if (tapSink && &r == &regs.back()) tapScalar(i0 + i);
                 for (int q = 0; q < r.nout; ++q) B[r.out[q]][i] = S[r.out[q]];
             }
             inReg = false;
@@ -3083,6 +3088,7 @@ void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16,
         inReg = true;
         for (int q = 0; q < r.nin; ++q) S[r.in[q]] = B[r.in[q]][0];
         exec<1>(it + 1, e, 1, bpm, pos16, inc16, i0);
+        if (tapSink && &r == &regs.back()) tapScalar(i0);
         for (int q = 0; q < r.nout; ++q) B[r.out[q]][0] = S[r.out[q]];
         inReg = false;
         it = e;
@@ -3095,6 +3101,19 @@ void Machine::exec<1>(Dec* it, Dec* const end, int mm, double bpm, double pos16,
 #else
     execSwitch<1>(it, end, mm, bpm, pos16, inc16, i0);
 #endif
+}
+
+void Machine::tapTrigger(int sample, float v) {
+    if (tapHitPrev <= 0.5f && v > 0.5f) tapSink->pushHit(tapOff + sample, v);
+    tapHitPrev = v;
+}
+
+// Sample code writes its state before END. Waiting for the end of the
+// chunk loses every shorter excursion, including entire trigger pulses.
+void Machine::tapScalar(int sample) {
+    if (pr.tapGainB < 0 && pr.tapGainK >= 0) tapSink->pushSample1(float(K[pr.tapGainK]));
+    if (tapSink->wantHits && pr.tapHitB < 0 && pr.tapHitK >= 0)
+        tapTrigger(sample, float(K[pr.tapHitK]));
 }
 
 void Machine::run(const float* inL, const float* inR, float* outL, float* outR, int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16) {
@@ -3140,29 +3159,12 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         else if (m == 1 && !hasOs) exec<1>(from, to, m, bpm, pos16, inc16, i0);
         else exec<0>(from, to, m, bpm, pos16, inc16, i0);
         for (int i = 0; i < m; ++i) { outL[i0 + i] = float(B[0][i]); outR[i0 + i] = float(B[1][i]); }
-        if (tapSink != nullptr) {
-            if (pr.tapGainB >= 0 && pr.tapGainB < NBUF) {
-                float lo = 0.f;
-                for (int i = 0; i < m; ++i) {
-                    const float v = float(B[pr.tapGainB][i]);
-                    if (v < lo) lo = v;
-                }
-                tapSink->pushChunk1(lo, m);
-            } else if (pr.tapGainK >= 0 && pr.tapGainK < NK) {
-                tapSink->pushChunk1(float(K[pr.tapGainK]), m);
-            }
-            if (tapSink->wantHits) {
-                if (pr.tapHitB >= 0 && pr.tapHitB < NBUF) {
-                    for (int i = 0; i < m; ++i) {
-                        const float v = float(B[pr.tapHitB][i]);
-                        if (tapHitPrev <= 0.5f && v > 0.5f) tapSink->pushHit(tapOff + i0 + i, v);
-                        tapHitPrev = v;
-                    }
-                } else if (pr.tapHitK >= 0 && pr.tapHitK < NK) {
-                    const float v = float(K[pr.tapHitK]);
-                    if (tapHitPrev <= 0.5f && v > 0.5f) tapSink->pushHit(tapOff + i0, v);
-                    tapHitPrev = v;
-                }
+        if (tapSink) {
+            for (int i = 0; i < m; ++i) {
+                if (regs.empty()) tapScalar(i0 + i);
+                if (pr.tapGainB >= 0) tapSink->pushSample1(float(B[pr.tapGainB][i]));
+                if (tapSink->wantHits && pr.tapHitB >= 0)
+                    tapTrigger(i0 + i, float(B[pr.tapHitB][i]));
             }
         }
         tick = (tick + uint32_t(m)) & 7;

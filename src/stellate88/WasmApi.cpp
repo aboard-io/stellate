@@ -39,6 +39,8 @@ S88_API void s88_init(double sampleRate, int block) {
     outR.assign(size_t(maxBlock), 0.f);
     inL.assign(size_t(maxBlock), 0.f);
     inR.assign(size_t(maxBlock), 0.f);
+    tapBuf.reserve(s88::TapBank::PACK_BYTES);
+    tapErr.reserve(96);
     midi.reserve(256);
     moutData.reserve(size_t(s88::Engine::maxMidiOut) * 3 + 3); // (the audio thread never allocates)
 }
@@ -179,6 +181,7 @@ S88_API int s88_tap_active() {
 }
 S88_API int s88_tap_pack(int id) {
     if (!studio) return 0;
+    tapBuf.clear();
     if (id >= 0) studio->engine().taps().packOne(id, tapBuf);
     else studio->engine().taps().packAll(tapBuf);
     return int(tapBuf.size());

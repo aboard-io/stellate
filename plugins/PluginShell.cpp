@@ -617,10 +617,7 @@ public:
         setSize(now, juce::roundToInt(double(now) * h / w));
     }
     ~ShellEditor() override {
-        if (proc.studio) {
-            const std::lock_guard<std::recursive_mutex> lock(proc.mu);
-            proc.studio->engine().taps().stopAll();
-        }
+        if (proc.studio) proc.studio->engine().taps().stopAll();
     }
     void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xfff4f1ea)); }
     void resized() override { web.setBounds(getLocalBounds()); proc.width = getWidth(); }
@@ -683,27 +680,18 @@ private:
             const s88::TapPlace pl { uint8_t(std::clamp(int(num(1, 3)), 0, 3)), int8_t(num(2, 0)), int8_t(num(3, -1)) };
             const s88::TapKind kd = s88::TapKind(std::clamp(int(num(4, 0)), 0, 3));
             std::string err;
-            int id = -1;
-            {
-                const std::lock_guard<std::recursive_mutex> lock(proc.mu);
-                id = proc.studio->engine().taps().watch(pl, kd, &err);
-            }
+            const int id = proc.studio->engine().taps().watch(pl, kd, &err);
             o->setProperty("id", id);
             if (!err.empty()) o->setProperty("error", utf8(err));
             return juce::var(o);
         }
         if (cmd == "tapStop") {
             if (!proc.studio) return false;
-            const std::lock_guard<std::recursive_mutex> lock(proc.mu);
             return proc.studio->engine().taps().stop(int(num(1, -1)));
         }
         if (cmd == "tapPoll") {
             if (!proc.studio) return juce::String();
-            {
-                const std::lock_guard<std::recursive_mutex> lock(proc.mu);
-                if (proc.studio->engine().taps().activeCount() <= 0) return juce::String();
-                proc.studio->engine().taps().packAll(tapPackBuf);
-            }
+            proc.studio->engine().taps().packAll(tapPackBuf);
             return tapPackBuf.empty() ? juce::String() : juce::Base64::toBase64(tapPackBuf.data(), tapPackBuf.size());
         }
         if (cmd == "heard") { // (the last N samples of each side, as bytes)
