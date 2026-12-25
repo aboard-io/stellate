@@ -558,6 +558,9 @@ tree-any = Any
 # Track > Sound > Layer > Voice
 tree-apart = Apart
 
+# The effect Moth
+tree-appetite = Appetite
+
 # Design
 tree-apply = Apply
 
@@ -2472,6 +2475,9 @@ tree-frame-op = Frame op
 # Picture > Library
 tree-frames = Frames
 
+# The effect Moth
+tree-fray = Fray
+
 # Track
 tree-free = Free
 
@@ -3489,6 +3495,9 @@ tree-ladder = Ladder
 # Choice for Filter
 tree-ladder-24 = Ladder 24
 
+# Track > Moth
+tree-lamp = Lamp
+
 # Track > Pattern
 tree-lane = Lane
 
@@ -4041,6 +4050,9 @@ tree-member = Member
 # Song > Limits
 tree-memory = Memory
 
+# The effect Moth
+tree-mending = Mending
+
 # Page > Controls
 tree-menu = Menu
 
@@ -4206,7 +4218,7 @@ tree-moss = moss
 # Track > Pattern > Sub > Life
 tree-most = Most
 
-# Tape > Table > Night > Tricks
+# Track
 tree-moth = Moth
 
 # Picture
@@ -8445,6 +8457,9 @@ tree-use = Use
 # Library > Kept
 tree-use-it = Use it
 
+# Track > Moth
+tree-use-moth = Use moth
+
 # Studios > Room
 tree-use-on-song = Use on song
 
@@ -9086,10 +9101,3 @@ tree-zone = Zone
 
 # Picture > Channel
 tree-zoom = Zoom
-
-# The effect Moth
-tree-use-moth = Use moth
-tree-appetite = Appetite
-tree-fray = Fray
-tree-mending = Mending
-tree-lamp = Lamp

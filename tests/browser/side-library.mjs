@@ -248,6 +248,16 @@ async function check(viewport) {
     await p.evaluate(() => window.S88Surface.finder.open('patches:flute-model', ''));
     const thing = lib.locator('.browser-lists [data-id="lib/sounds/patches:flute-model"]');
     await thing.waitFor();
+    // (the song moves aside for the library: a place on it is measured when it is at rest)
+    await p.evaluate(async () => {
+      const frame = () => new Promise(requestAnimationFrame), { view: v } = window.S88Surface;
+      for (let still = 0, was = ''; still < 12;) {
+        await frame();
+        const now = [v.x, v.y, v.z].join();
+        still = now === was ? still + 1 : 0;
+        was = now;
+      }
+    });
     const to = await p.evaluate(() => {
       const { map: m, view: v } = window.S88Surface;
       return { x: 700, y: (m.rowY[1] + m.CH / 2 - v.y) * v.z };
