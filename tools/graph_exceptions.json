@@ -10,9 +10,5 @@
   "ui/tape-table.js": {
     "writes": 3,
     "why": "The tape pages are the Tape Table session's work. Used only on a page with no commands loaded"
-  },
-  "ui/tape-mountain.js": {
-    "writes": 3,
-    "why": "The tape pages are the Tape Table session's work. Used only on a page with no commands loaded"
   }
 }

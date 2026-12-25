@@ -8,7 +8,7 @@ import vm from 'node:vm';
 import S88L10n from '../ui/lib/l10n/index.js';
 
 const UI = join(import.meta.dirname, '../ui'), read = f => readFileSync(join(UI, f), 'utf8'), json = f => JSON.parse(read(f));
-const ctx = vm.createContext({ console, setTimeout }); ctx.window = ctx; ctx.globalThis = ctx;
+const ctx = vm.createContext({ console, setTimeout, S88L10n }); ctx.window = ctx; ctx.globalThis = ctx;
 vm.runInContext("document = undefined; S88StudioLabs = undefined;", ctx);
 for (const f of ['kit/icons.js', 'kit/genre-picks.js', 'kit/shelf.js', 'sys-previews.js', 'sys-modules.js']) vm.runInContext(read(f), ctx, { filename: f });
 const { S88Shelf: S, S88SysModules: M } = ctx;
@@ -20,7 +20,7 @@ for (const k of ['studios', 'racks', 'pictures']) lib[k] = lib[k].map(x => ({ ..
 for (const x of lib.micro) { const e = scripts.effects.find(y => y.id === x.id); if (e) Object.assign(x, { path: e.path, icon: e.icon, folder: e.folder, about: e.about }); }
 const page = vm.createContext({ console, S88L10n }); page.window = page;
 vm.runInContext(read('studio-labs.js'), page);
-const labs = page.S88StudioLabs.APPS.filter(a => /^\w+$/.test(a.id)).map(a => ({ id: a.id, title: a.title, about: '' }));
+const labs = page.S88StudioLabs.APPS.map(a => ({ id: a.id, title: a.title, about: '' }));
 const catalog = M.buildCatalog({ libIndex: lib, labApps: labs, courses: scripts.courses.map(c => ({ id: c.id, title: c.name })), tutorials: lib.tutorials, docs: json('docs/index.json'), genresCatalog: json('genres.json').genres, customGenres: [{ name: 'MINE', bpm: 90 }], localSampleCds: [{ name: 'CD' }] });
 S.take(catalog); const all = S.items();
 const drawn = new Set(readdirSync(join(import.meta.dirname, '../tools/icons/svg')).filter(f => f.endsWith('.svg')).map(f => f.slice(0, -4).replace(/\./g, ':').replace(/\+/g, ' ')));
@@ -37,3 +37,10 @@ test('every thing has one place in the tree, and no place is empty', () => {
 });
 test('what is left out is only what another kind lists', () => { const have = new Set(all.map(x => x.uid)); assert.deepEqual([...new Set(catalog.all.filter(x => !have.has(x.uid)).map(x => x.uid))].sort(), ['studio:chords', 'studio:ear', 'studio:form', 'studio:fux']); });
 test('names read as words, not capitals', () => assert.equal(all.filter(x => x.kind !== 'custom_genre' && x.kind !== 'doc' && /[A-Z]{5}/.test(x.label)).map(x => x.label).join(), ''));
+
+test('the old mountain address opens A very long goodnight in Tape and grain', () => {
+  const entry = all.find(x => x.uid === 'lab:tape-mountain');
+  assert.equal(entry.label, 'A very long goodnight');
+  assert.equal(entry.at.node, 'studios.tape');
+  assert.equal(S.icon(entry), 'fx:TAPE ECHO');
+});

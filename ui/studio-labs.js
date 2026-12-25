@@ -20,7 +20,7 @@ const APPS = [
   { id: 'graphical', get title() { return msg('studio-labs-graphical-sound'); }, cat: 'PLAY', col: 'violet', get about() { return msg('studio-labs-draw-a-score-play-a-bank'); } },
   { id: 'videotape', get title() { return msg('studio-labs-videotape-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-play-a-scene-through-two-heads'); } },
   { id: 'tape-table', get title() { return msg('studio-labs-tape-table'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-a-loop-of-tape-strung-over'); } },
-  { id: 'tape-mountain', get title() { return msg('studio-labs-tape-mountain'); }, cat: 'LABS', col: 'green', get about() { return msg('studio-labs-rabbits-carry-a-loop-of-tape'); } },
+  { id: 'tape-mountain', get title() { return msg('studio-labs-a-very-long-goodnight'); }, cat: 'LABS', col: 'green', get about() { return msg('studio-labs-knock-on-berts-door'); } },
   { id: 'stellate-85', get title() { return msg('studio-labs-stellate-85'); }, cat: '8-BIT', col: 'violet', get about() { return msg('studio-labs-an-8-bit-studio-of-its'); } },
   { id: 'synthbook', get title() { return msg('studio-labs-synthbook'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-22-hand-drawn-synthesizers-in-an'); } },
   { id: 'west-distributor', get title() { return msg('studio-labs-west-distributor'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-hand-drawn-west-coast-quadraphonic-modular'); } },
@@ -234,7 +234,7 @@ function stopAll() {
   clearRafAndTimers();
   if (root.S88DroneLab) root.S88DroneLab.stop();
   if (root.S88TapeTable) root.S88TapeTable.stop();
-  if (root.S88TapeMountain) root.S88TapeMountain.stop();
+  if (root.S88Goodnight) root.S88Goodnight.stop();
   if (root.S88LifeLab) root.S88LifeLab.stop();
   if (root.S88Stellate85) root.S88Stellate85.stop();
   if (root.S88WestDistributor) root.S88WestDistributor.stop();
@@ -870,7 +870,7 @@ function mountStudioStage(container, appId, host) {
     clearRafAndTimers();
     if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
     if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
-    if (id !== 'tape-mountain' && root.S88TapeMountain) root.S88TapeMountain.stop();
+    if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
     if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
     if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
     if (id !== 'west-distributor' && root.S88WestDistributor) root.S88WestDistributor.stop();
@@ -887,7 +887,7 @@ function mountStudioStage(container, appId, host) {
   }
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
-  else if (id === 'tape-mountain') root.S88TapeMountain.mount(container, Object.assign({}, host, { file: song => root.S88Takes.file(song) })); // (ui/tape-mountain.js)
+  else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'west-distributor') root.S88WestDistributor.mount(container, host); // (ui/west-distributor.js)
   else if (id === 'model-d') root.S88ModelD.mount(container, host); // (ui/model-d.js)

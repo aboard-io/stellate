@@ -8,120 +8,1742 @@
       "target": "WestDistributor",
       "name": "West Distributor",
       "code": "StWd",
+      "kind": "west",
       "category": "Modular",
-      "mode": "west",
-      "opType": "",
-      "defaultPatch": "sf1966",
-      "tagline": "Hand-drawn West Coast quadraphonic modular synth",
-      "description": "12-input dual mixer, 4x5 spatial matrix distributor, quad voltage source with four compass dials, coupled vactrol low-pass gates, spring reverb tank, and 20 repatchable leads.",
-      "accentColor": "#1D6BFF",
-      "windowSize": [1160, 820],
-      "entryHtml": "west-plugin.html"
+      "accent": "#1D6BFF",
+      "size": [
+        1160,
+        850
+      ],
+      "tagline": "Four voices, moved around the room by hand",
+      "about": "Four voices, twelve mixer inputs and a grid that sends each voice to four speakers. A note starts it, and it plays on by itself until you press Stop. Twenty cords can be moved."
     },
     {
       "id": "drone-lab",
       "target": "DroneLab",
       "name": "Drone Lab",
       "code": "StDr",
-      "category": "Experimental",
-      "mode": "drone",
-      "opType": "",
-      "defaultPatch": "cab55",
-      "tagline": "Four held voices, twelve LFOs & feedback circle",
-      "description": "Self-contained microtonal drone instrument with four wavecube voices, 3D orbital Doppler spatialization, an 8-module feedback circle, and a 13-band resonant filter bank.",
-      "accentColor": "#E07A00",
-      "windowSize": [1100, 740],
-      "entryHtml": "drone-plugin.html"
+      "kind": "drone",
+      "category": "Modular",
+      "accent": "#E07A00",
+      "size": [
+        980,
+        880
+      ],
+      "tagline": "Long held sounds from four voices",
+      "about": "Four voices, twelve slow movements and eight effects that feed each other. Play a key, or press Play and leave it running.",
+      "drones": [
+        "cab55",
+        "tanpura",
+        "harmonium",
+        "pipes",
+        "hurdy",
+        "strings",
+        "bowed",
+        "choir",
+        "monks",
+        "throat",
+        "lung",
+        "didj",
+        "glass",
+        "bowls",
+        "bronze",
+        "wires",
+        "tines",
+        "unison",
+        "hum",
+        "amp",
+        "radio",
+        "west",
+        "surf",
+        "wind",
+        "tin",
+        "cicadas",
+        "ice",
+        "engine",
+        "motorik",
+        "rise",
+        "noinput",
+        "tape",
+        "sines",
+        "sub",
+        "wander",
+        "dust",
+        "planets",
+        "comet",
+        "hornets",
+        "carousel",
+        "moths"
+      ],
+      "ownKeys": 1
     },
     {
       "id": "stellate-piano",
       "target": "StellatePiano",
       "name": "Stellate Piano",
       "code": "StPn",
-      "category": "Modeled",
-      "mode": "modeled",
-      "opType": "PIANO",
-      "defaultPatch": "Grand piano, model",
-      "tagline": "Physical-modeled concert grand & upright pianos",
-      "description": "Hammers, coupled inharmonic strings, duplex resonance, damper pedal, and soundboard radiation synthesized in real time with zero sample libraries.",
-      "accentColor": "#D9381E",
-      "windowSize": [880, 560],
-      "entryHtml": "modeled-plugin.html"
+      "kind": "model",
+      "category": "Modelled",
+      "accent": "#D9381E",
+      "size": [
+        1040,
+        660
+      ],
+      "tagline": "A grand piano, worked out as you play",
+      "about": "Hammers, strings and soundboard are calculated for each note. There are no recordings. Move the hammer, close the lid and place the microphones.",
+      "presets": [
+        {
+          "name": "Concert grand",
+          "from": "Grand piano, model",
+          "op": {},
+          "patch": {
+            "gain": 13.2
+          }
+        },
+        {
+          "name": "Bright grand",
+          "from": "Grand piano, model",
+          "op": {
+            "pos": 104,
+            "posY": 44,
+            "snap": 62
+          },
+          "patch": {
+            "gain": 12.8
+          }
+        },
+        {
+          "name": "Felt piano",
+          "from": "Grand piano, model",
+          "op": {
+            "pos": 8,
+            "damp": 42,
+            "snap": 78,
+            "sub": 40
+          },
+          "patch": {
+            "gain": 14
+          }
+        },
+        {
+          "name": "Lid shut",
+          "from": "Grand piano, model",
+          "op": {
+            "sub": 100,
+            "pos": 46
+          },
+          "patch": {
+            "gain": 13.6
+          }
+        },
+        {
+          "name": "Bar room",
+          "from": "Grand piano, model",
+          "op": {
+            "detune": 46,
+            "pos": 92,
+            "damp": 40,
+            "snap": 70
+          },
+          "patch": {
+            "gain": 13.2
+          }
+        },
+        {
+          "name": "Short and dry",
+          "from": "Grand piano, model",
+          "op": {
+            "damp": 8,
+            "snap": 30
+          },
+          "patch": {
+            "gain": 17.4
+          }
+        },
+        {
+          "name": "Glass strings",
+          "from": "Grand piano, model",
+          "op": {
+            "posZ": 118,
+            "pos": 88,
+            "posY": 20,
+            "damp": 74
+          },
+          "patch": {
+            "gain": 12.2
+          }
+        },
+        {
+          "name": "Upright",
+          "from": "Upright piano, model",
+          "op": {},
+          "patch": {
+            "gain": 0.9
+          }
+        },
+        {
+          "name": "Practice upright",
+          "from": "Upright piano, model",
+          "op": {
+            "pos": 20,
+            "damp": 26,
+            "snap": 80
+          },
+          "patch": {
+            "gain": 3.4
+          }
+        },
+        {
+          "name": "Electric grand",
+          "from": "Electric grand, model",
+          "op": {},
+          "patch": {
+            "gain": -3.2
+          }
+        }
+      ],
+      "without": [
+        "Release"
+      ]
     },
     {
       "id": "stellate-guitar",
       "target": "StellateGuitar",
       "name": "Stellate Guitar",
       "code": "StGt",
-      "category": "Modeled",
-      "mode": "modeled",
-      "opType": "GUITAR",
-      "defaultPatch": "Nylon guitar, model",
-      "tagline": "Physical-modeled nylon, steel & upright plucked strings",
-      "description": "Six-string coupled waveguide body, pluck position, finger/pick hardness, sympathetic damping, and acoustic cabinet projection.",
-      "accentColor": "#0B9E68",
-      "windowSize": [880, 560],
-      "entryHtml": "modeled-plugin.html"
+      "kind": "model",
+      "category": "Modelled",
+      "accent": "#F0B000",
+      "size": [
+        1040,
+        660
+      ],
+      "tagline": "Guitars, basses, harp, banjo, sitar and more",
+      "about": "Plucked strings, each on its own body. Drag the point where the string is plucked.",
+      "presets": [
+        {
+          "name": "Nylon guitar",
+          "from": "Nylon guitar, model",
+          "op": {},
+          "patch": {
+            "gain": 15.1
+          }
+        },
+        {
+          "name": "Steel guitar",
+          "from": "Steel guitar, model",
+          "op": {},
+          "patch": {
+            "gain": 6
+          }
+        },
+        {
+          "name": "Twelve-string",
+          "from": "Twelve-string, model",
+          "op": {},
+          "patch": {
+            "gain": 5.1
+          }
+        },
+        {
+          "name": "Electric guitar",
+          "from": "Electric guitar, model",
+          "op": {},
+          "patch": {
+            "gain": 7.4
+          }
+        },
+        {
+          "name": "Finger bass",
+          "from": "Finger bass, model",
+          "op": {},
+          "patch": {
+            "gain": 9.7
+          }
+        },
+        {
+          "name": "Picked bass",
+          "from": "Picked bass, model",
+          "op": {},
+          "patch": {
+            "gain": 10.7
+          }
+        },
+        {
+          "name": "Upright bass",
+          "from": "Upright bass, model",
+          "op": {},
+          "patch": {
+            "gain": 5.6
+          }
+        },
+        {
+          "name": "Harp",
+          "from": "Harp, model",
+          "op": {},
+          "patch": {
+            "gain": 7.6
+          }
+        },
+        {
+          "name": "Ukulele",
+          "from": "Ukulele, model",
+          "op": {},
+          "patch": {
+            "gain": 8.3
+          }
+        },
+        {
+          "name": "Banjo",
+          "from": "Banjo, model",
+          "op": {},
+          "patch": {
+            "gain": 5.9
+          }
+        },
+        {
+          "name": "Sitar",
+          "from": "Sitar, model",
+          "op": {},
+          "patch": {
+            "gain": 1.5
+          }
+        },
+        {
+          "name": "Mandolin",
+          "from": "Mandolin, model",
+          "op": {},
+          "patch": {
+            "gain": 8.3
+          }
+        },
+        {
+          "name": "Oud",
+          "from": "Oud, model",
+          "op": {},
+          "patch": {
+            "gain": 7
+          }
+        },
+        {
+          "name": "Koto",
+          "from": "Koto, model",
+          "op": {},
+          "patch": {
+            "gain": 0.6
+          }
+        },
+        {
+          "name": "Dulcimer",
+          "from": "Dulcimer, model",
+          "op": {},
+          "patch": {
+            "gain": 3.6
+          }
+        },
+        {
+          "name": "Muted nylon",
+          "from": "Nylon guitar, model",
+          "op": {
+            "damp": 6,
+            "pos": 20
+          },
+          "patch": {
+            "gain": 20.8
+          }
+        },
+        {
+          "name": "Steel by the bridge",
+          "from": "Steel guitar, model",
+          "op": {
+            "posY": 8,
+            "pos": 110
+          },
+          "patch": {
+            "gain": 8.4
+          }
+        }
+      ],
+      "without": [
+        "Release"
+      ]
     },
     {
       "id": "stellate-strings",
       "target": "StellateStrings",
       "name": "Stellate Strings",
       "code": "StSt",
-      "category": "Modeled",
-      "mode": "modeled",
-      "opType": "PHYS",
-      "defaultPatch": "Violin, model",
-      "tagline": "Physical-modeled violin, viola, cello & bowed ensemble",
-      "description": "Stick-slip rosin bow interaction, dynamic pressure/speed control, body mode filtering, and expressive continuous MPE response.",
-      "accentColor": "#7B2CBF",
-      "windowSize": [880, 560],
-      "entryHtml": "modeled-plugin.html"
+      "kind": "model",
+      "category": "Modelled",
+      "accent": "#8A4B2A",
+      "size": [
+        1040,
+        660
+      ],
+      "tagline": "Violin, viola, cello and bass",
+      "about": "Bowed strings on wooden bodies. Set the weight of the bow, its speed and its place on the string.",
+      "presets": [
+        {
+          "name": "Violin",
+          "from": "Violin, model",
+          "op": {},
+          "patch": {
+            "gain": -5.6
+          }
+        },
+        {
+          "name": "Viola",
+          "from": "Viola, model",
+          "op": {},
+          "patch": {
+            "gain": -2.8
+          }
+        },
+        {
+          "name": "Cello",
+          "from": "Cello, model",
+          "op": {},
+          "patch": {
+            "gain": -1.8
+          }
+        },
+        {
+          "name": "Double bass",
+          "from": "Double bass, model",
+          "op": {},
+          "patch": {
+            "gain": 0.4
+          }
+        },
+        {
+          "name": "Quartet",
+          "from": "String quartet, model",
+          "op": {},
+          "patch": {
+            "gain": -4.7
+          }
+        },
+        {
+          "name": "Violin by the bridge",
+          "from": "Violin, model",
+          "op": {
+            "posY": 6,
+            "pos": 84
+          },
+          "patch": {
+            "gain": -5.9
+          }
+        },
+        {
+          "name": "Violin over the board",
+          "from": "Violin, model",
+          "op": {
+            "posY": 122,
+            "pos": 30
+          },
+          "patch": {
+            "gain": 0.3
+          }
+        },
+        {
+          "name": "Cello, open strings",
+          "from": "Cello, model",
+          "op": {
+            "breath": 100
+          },
+          "patch": {
+            "gain": -2.8
+          }
+        },
+        {
+          "name": "Cello, no wood",
+          "from": "Cello, model",
+          "op": {
+            "dens": 0
+          },
+          "patch": {
+            "gain": -1.8
+          }
+        },
+        {
+          "name": "Slow quartet",
+          "from": "String quartet, model",
+          "op": {
+            "pos": 34,
+            "env": {
+              "a": 420,
+              "r": 600
+            }
+          },
+          "patch": {
+            "gain": -5.2
+          }
+        }
+      ]
     },
     {
       "id": "stellate-brass",
       "target": "StellateBrass",
       "name": "Stellate Brass",
       "code": "StBr",
-      "category": "Modeled",
-      "mode": "modeled",
-      "opType": "BRASS",
-      "defaultPatch": "Trumpet, model",
-      "tagline": "Physical-modeled trumpet, flugelhorn & brass horns",
-      "description": "Lip-valve bore waveguide with nonlinear brassy shock steepening, bell radiation, mute resonance, and breath-driven dynamics.",
-      "accentColor": "#D98A00",
-      "windowSize": [880, 560],
-      "entryHtml": "modeled-plugin.html"
+      "kind": "model",
+      "category": "Modelled",
+      "accent": "#C79A2B",
+      "size": [
+        1040,
+        660
+      ],
+      "tagline": "Trumpet, flugelhorn, trombone, horn and tuba",
+      "about": "One player at a time. Add a mute, roll the tongue, or play loud enough to blare.",
+      "mono": 1,
+      "presets": [
+        {
+          "name": "Trumpet",
+          "from": "Trumpet, model",
+          "op": {},
+          "patch": {
+            "gain": 0.3
+          }
+        },
+        {
+          "name": "Flugelhorn",
+          "from": "Flugelhorn, model",
+          "op": {},
+          "patch": {
+            "gain": 5.1
+          }
+        },
+        {
+          "name": "Muted trumpet",
+          "from": "Muted trumpet, model",
+          "op": {},
+          "patch": {
+            "gain": 8.1
+          }
+        },
+        {
+          "name": "Trombone",
+          "from": "Trombone, model",
+          "op": {},
+          "patch": {
+            "gain": 4.1
+          }
+        },
+        {
+          "name": "French horn",
+          "from": "French horn, model",
+          "op": {},
+          "patch": {
+            "gain": 12.8
+          }
+        },
+        {
+          "name": "Tuba",
+          "from": "Tuba, model",
+          "op": {},
+          "patch": {
+            "gain": 6.7
+          }
+        },
+        {
+          "name": "Brass section",
+          "from": "Brass section, model",
+          "op": {},
+          "patch": {
+            "gain": -1.5
+          },
+          "poly": 1
+        },
+        {
+          "name": "Harmon trumpet",
+          "from": "Trumpet, model",
+          "op": {
+            "snap": 96
+          },
+          "patch": {
+            "gain": 6.3
+          }
+        },
+        {
+          "name": "Flutter trumpet",
+          "from": "Trumpet, model",
+          "op": {
+            "breath": 80
+          },
+          "patch": {
+            "gain": 0.8
+          }
+        },
+        {
+          "name": "Smeared trombone",
+          "from": "Trombone, model",
+          "op": {
+            "posZ": 110
+          },
+          "patch": {
+            "gain": 4.1
+          }
+        },
+        {
+          "name": "Stopped horn",
+          "from": "French horn, model",
+          "op": {
+            "snap": 98
+          },
+          "patch": {
+            "gain": 20.9
+          }
+        },
+        {
+          "name": "Loud trombones",
+          "from": "Trombone, model",
+          "op": {
+            "damp": 96,
+            "pos": 120
+          },
+          "patch": {
+            "gain": -3.5
+          },
+          "poly": 1
+        }
+      ]
     },
     {
       "id": "stellate-winds",
       "target": "StellateWinds",
       "name": "Stellate Winds",
       "code": "StWn",
-      "category": "Modeled",
-      "mode": "modeled",
-      "opType": "WIND",
-      "defaultPatch": "Flute, model",
-      "tagline": "Physical-modeled flute, reed & acoustic woodwinds",
-      "description": "Air-jet and single-reed bore excitation with breath noise, chiff attack, tone-hole damping, and natural acoustic vibrato.",
-      "accentColor": "#008FA8",
-      "windowSize": [880, 560],
-      "entryHtml": "modeled-plugin.html"
+      "kind": "model",
+      "category": "Modelled",
+      "accent": "#2F8F6B",
+      "size": [
+        1040,
+        660
+      ],
+      "tagline": "Flutes, clarinets, oboes, bassoons and saxophones",
+      "about": "One player at a time. Set the breath, the lip and the reed.",
+      "mono": 1,
+      "presets": [
+        {
+          "name": "Flute",
+          "from": "Flute, model",
+          "op": {},
+          "patch": {
+            "gain": -0.4
+          }
+        },
+        {
+          "name": "Piccolo",
+          "from": "Piccolo, model",
+          "op": {},
+          "patch": {
+            "gain": -3
+          }
+        },
+        {
+          "name": "Recorder",
+          "from": "Recorder, model",
+          "op": {},
+          "patch": {
+            "gain": -1.2
+          }
+        },
+        {
+          "name": "Pan pipes",
+          "from": "Pan pipes, model",
+          "op": {},
+          "patch": {
+            "gain": -2.1
+          }
+        },
+        {
+          "name": "Shakuhachi",
+          "from": "Shakuhachi, model",
+          "op": {},
+          "patch": {
+            "gain": -0.9
+          }
+        },
+        {
+          "name": "Ocarina",
+          "from": "Ocarina, model",
+          "op": {},
+          "patch": {
+            "gain": 0
+          }
+        },
+        {
+          "name": "Clarinet",
+          "from": "Clarinet, model",
+          "op": {},
+          "patch": {
+            "gain": -4.1
+          }
+        },
+        {
+          "name": "Bass clarinet",
+          "from": "Bass clarinet, model",
+          "op": {},
+          "patch": {
+            "gain": -2
+          }
+        },
+        {
+          "name": "Oboe",
+          "from": "Oboe, model",
+          "op": {},
+          "patch": {
+            "gain": 2.1
+          }
+        },
+        {
+          "name": "English horn",
+          "from": "English horn, model",
+          "op": {},
+          "patch": {
+            "gain": -4.1
+          }
+        },
+        {
+          "name": "Bassoon",
+          "from": "Bassoon, model",
+          "op": {},
+          "patch": {
+            "gain": -0.9
+          }
+        },
+        {
+          "name": "Contrabassoon",
+          "from": "Contrabassoon, model",
+          "op": {},
+          "patch": {
+            "gain": -3.4
+          }
+        },
+        {
+          "name": "Soprano sax",
+          "from": "Soprano sax, model",
+          "op": {},
+          "patch": {
+            "gain": -0.3
+          }
+        },
+        {
+          "name": "Alto sax",
+          "from": "Alto sax, model",
+          "op": {},
+          "patch": {
+            "gain": 0.7
+          }
+        },
+        {
+          "name": "Tenor sax",
+          "from": "Tenor sax, model",
+          "op": {},
+          "patch": {
+            "gain": 1.6
+          }
+        },
+        {
+          "name": "Baritone sax",
+          "from": "Baritone sax, model",
+          "op": {},
+          "patch": {
+            "gain": 0.2
+          }
+        },
+        {
+          "name": "Subtone tenor sax",
+          "from": "Subtone tenor sax, model",
+          "op": {},
+          "patch": {
+            "gain": 4.5
+          }
+        },
+        {
+          "name": "Growl tenor sax",
+          "from": "Growl tenor sax, model",
+          "op": {},
+          "patch": {
+            "gain": -1.2
+          }
+        },
+        {
+          "name": "Funk alto sax",
+          "from": "Funk alto sax, model",
+          "op": {},
+          "patch": {
+            "gain": -0.1
+          }
+        }
+      ],
+      "without": [
+        "Play"
+      ]
     },
     {
       "id": "stellate-struck",
       "target": "StellateStruck",
       "name": "Stellate Struck",
       "code": "StSk",
-      "category": "Modeled",
-      "mode": "modeled",
-      "opType": "STRUCK",
-      "defaultPatch": "Tine piano, model",
-      "tagline": "Physical-modeled tine EP, reed EP, bells & struck bars",
-      "description": "Hammer-struck tines, reeds, vibraphone bars, and metallic bells with adjustable tine hardness, damper tail, and vintage preamp drive.",
-      "accentColor": "#B8338A",
-      "windowSize": [880, 560],
-      "entryHtml": "modeled-plugin.html"
+      "kind": "model",
+      "category": "Modelled",
+      "accent": "#5B4FC7",
+      "size": [
+        1040,
+        660
+      ],
+      "tagline": "Electric pianos, clav, harpsichord, mallets and bells",
+      "about": "Bars, tines and strings that are struck or plucked. Choose what hits them, and where.",
+      "presets": [
+        {
+          "name": "Tine piano",
+          "from": "Tine piano, model",
+          "op": {},
+          "patch": {
+            "gain": 1
+          }
+        },
+        {
+          "name": "Reed piano",
+          "from": "Reed piano, model",
+          "op": {},
+          "patch": {
+            "gain": 0.7
+          }
+        },
+        {
+          "name": "Pluck-reed piano",
+          "from": "Pluck-reed piano, model",
+          "op": {},
+          "patch": {
+            "gain": -1
+          }
+        },
+        {
+          "name": "Clav",
+          "from": "Clav, model",
+          "op": {},
+          "patch": {
+            "gain": 4.9
+          }
+        },
+        {
+          "name": "Harpsichord",
+          "from": "Harpsichord, model",
+          "op": {},
+          "patch": {
+            "gain": 2.6
+          }
+        },
+        {
+          "name": "Marimba",
+          "from": "Marimba, model",
+          "op": {},
+          "patch": {
+            "gain": 1.6
+          }
+        },
+        {
+          "name": "Vibraphone",
+          "from": "Vibraphone, model",
+          "op": {},
+          "patch": {
+            "gain": 2.1
+          }
+        },
+        {
+          "name": "Xylophone",
+          "from": "Xylophone, model",
+          "op": {},
+          "patch": {
+            "gain": 1.3
+          }
+        },
+        {
+          "name": "Glockenspiel",
+          "from": "Glockenspiel, model",
+          "op": {},
+          "patch": {
+            "gain": 4.4
+          }
+        },
+        {
+          "name": "Steel pan",
+          "from": "Steel pan, model",
+          "op": {},
+          "patch": {
+            "gain": 2.1
+          }
+        },
+        {
+          "name": "Bell plate",
+          "from": "Bell plate, model",
+          "op": {},
+          "patch": {
+            "gain": -17.7
+          }
+        },
+        {
+          "name": "Crotales",
+          "from": "Crotales, model",
+          "op": {},
+          "patch": {
+            "gain": -0.3
+          }
+        },
+        {
+          "name": "Tubular bells",
+          "from": "Tubular bells, model",
+          "op": {},
+          "patch": {
+            "gain": 4.6
+          }
+        },
+        {
+          "name": "Steel disc",
+          "from": "Steel disc, model",
+          "op": {},
+          "patch": {
+            "gain": -19
+          }
+        },
+        {
+          "name": "Celesta",
+          "from": "Celesta, model",
+          "op": {},
+          "patch": {
+            "gain": 0.6
+          }
+        },
+        {
+          "name": "Music box",
+          "from": "Music box, model",
+          "op": {},
+          "patch": {
+            "gain": -5
+          }
+        },
+        {
+          "name": "Kalimba",
+          "from": "Kalimba, model",
+          "op": {},
+          "patch": {
+            "gain": -0.7
+          }
+        },
+        {
+          "name": "Barking tines",
+          "from": "Tine piano, model",
+          "op": {
+            "pos": 112,
+            "posZ": 112
+          },
+          "patch": {
+            "gain": 4.2
+          }
+        },
+        {
+          "name": "Yarn marimba",
+          "from": "Marimba, model",
+          "op": {
+            "pos": 6
+          },
+          "patch": {
+            "gain": -4.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "silverfish",
+      "target": "Silverfish",
+      "name": "Silverfish",
+      "code": "StSf",
+      "kind": "rack",
+      "category": "Classic",
+      "accent": "#C9CCD1",
+      "size": [
+        1000,
+        320
+      ],
+      "tagline": "A one-voice bass machine",
+      "about": "One oscillator, a filter with strong resonance, accent and slide. Overlap two notes and the pitch slides.",
+      "racks": [
+        "silverfish"
+      ],
+      "rackPrefix": "silverfish-"
+    },
+    {
+      "id": "walnut",
+      "target": "Walnut",
+      "name": "Walnut",
+      "code": "StWa",
+      "kind": "rack",
+      "category": "Classic",
+      "accent": "#8B5A2B",
+      "size": [
+        1180,
+        574
+      ],
+      "tagline": "A one-voice synthesizer with three oscillators",
+      "about": "Three oscillators, noise, a ladder filter and two contours, for basses and leads.",
+      "racks": [
+        "walnut"
+      ],
+      "rackPrefix": "walnut-",
+      "ownKeys": 1
+    },
+    {
+      "id": "quintet",
+      "target": "Quintet",
+      "name": "Quintet",
+      "code": "StQu",
+      "kind": "rack",
+      "category": "Classic",
+      "accent": "#D06A1E",
+      "size": [
+        1180,
+        642
+      ],
+      "tagline": "A synthesizer with five voices",
+      "about": "Two oscillators in each voice. The second can change the pitch of the first, for bells and brass.",
+      "racks": [
+        "quintet"
+      ],
+      "rackPrefix": "quintet-",
+      "ownKeys": 1
+    },
+    {
+      "id": "field-case",
+      "target": "FieldCase",
+      "name": "Field Case",
+      "code": "StFc",
+      "kind": "rack",
+      "category": "Classic",
+      "accent": "#3D4A55",
+      "size": [
+        1180,
+        732
+      ],
+      "tagline": "A one-voice synthesizer you can rewire",
+      "about": "It is wired to play at once. Put a cord in any jack to change the wiring. Good for leads, birds, bells and thuds.",
+      "racks": [
+        "field-case"
+      ],
+      "rackPrefix": "field-case-",
+      "ownKeys": 1
+    },
+    {
+      "id": "orrery",
+      "target": "Orrery",
+      "name": "Orrery",
+      "code": "StOr",
+      "kind": "rack",
+      "category": "Classic",
+      "accent": "#2C5BA8",
+      "size": [
+        1180,
+        870
+      ],
+      "tagline": "A deep synthesizer with many filters",
+      "about": "Five envelopes, five slow oscillators, four ramps and a table of twenty connections, all on one page.",
+      "racks": [
+        "orrery"
+      ],
+      "rackPrefix": "orrery-",
+      "ownKeys": 1
+    },
+    {
+      "id": "hundred",
+      "target": "Hundred",
+      "name": "Hundred",
+      "code": "StHu",
+      "kind": "rack",
+      "category": "Modular",
+      "accent": "#B8392E",
+      "size": [
+        1180,
+        800
+      ],
+      "tagline": "Nine numbered panels from the 1960s",
+      "about": "Touch plates, eight steps, chance, and one oscillator bending another. Hold a key to start it.",
+      "racks": [
+        "hundred"
+      ],
+      "rackPrefix": "hundred-",
+      "assign": [
+        "140clock.tempo.v",
+        "106mixer.g1.amt",
+        "180envelope.f.rise",
+        "180envelope.f.fall",
+        "158oscillators.osca.hz",
+        "158oscillators.wavea.b",
+        "158oscillators.oscb.hz",
+        "158oscillators.waveb.b",
+        "111modulation.out1.amt",
+        "111modulation.out2.amt",
+        "106mixer.p1.pan"
+      ],
+      "names": [
+        "Tempo",
+        "Level 1",
+        "Rise",
+        "Fall",
+        "Oscillator A",
+        "Wave A",
+        "Oscillator B",
+        "Wave B",
+        "Ring 1",
+        "Ring 2",
+        "Pan 1"
+      ],
+      "ownKeys": 1
+    },
+    {
+      "id": "boom-machine",
+      "target": "BoomMachine",
+      "name": "Boom Machine",
+      "code": "StBm",
+      "kind": "drums",
+      "category": "Drums",
+      "accent": "#D8412F",
+      "size": [
+        1180,
+        416
+      ],
+      "tagline": "Sixteen drum sounds and a very long kick",
+      "about": "Each drum is a circuit, calculated when it is struck. Change its tuning, length and snap.",
+      "kits": [
+        [
+          "Boom",
+          "Boom machine kit"
+        ],
+        [
+          "Long boom",
+          "Long boom machine kit"
+        ],
+        [
+          "Tight boom",
+          "Tight boom machine kit"
+        ],
+        [
+          "Planet boom",
+          "Planet boom machine kit"
+        ],
+        [
+          "Slow boom",
+          "Slow boom machine kit"
+        ],
+        [
+          "Driven boom",
+          "Driven boom machine kit"
+        ]
+      ]
+    },
+    {
+      "id": "club-machine",
+      "target": "ClubMachine",
+      "name": "Club Machine",
+      "code": "StCm",
+      "kind": "drums",
+      "category": "Drums",
+      "accent": "#E8792B",
+      "size": [
+        1180,
+        424
+      ],
+      "tagline": "Eleven drum sounds for dance music",
+      "about": "A hard kick, a sharp snare and bright hats. Change the tuning, attack and length of each.",
+      "kits": [
+        [
+          "Club",
+          "Club machine kit"
+        ],
+        [
+          "Hard club",
+          "Hard club machine kit"
+        ],
+        [
+          "Deep club",
+          "Deep club machine kit"
+        ],
+        [
+          "Tight club",
+          "Tight club machine kit"
+        ],
+        [
+          "Bright club",
+          "Bright club machine kit"
+        ],
+        [
+          "Rumble club",
+          "Rumble club machine kit"
+        ]
+      ]
+    },
+    {
+      "id": "bucket",
+      "target": "Bucket",
+      "name": "Bucket",
+      "code": "StBu",
+      "kind": "effect",
+      "category": "Effect",
+      "accent": "#2E7DD1",
+      "size": [
+        860,
+        520
+      ],
+      "tagline": "Chorus, flanger and dark echo",
+      "about": "A chain of up to 4,096 stages passes the sound along in time with a clock. A slower clock gives a longer, darker echo.",
+      "effect": [
+        "BBD"
+      ],
+      "presets": [
+        {
+          "name": "Warm chorus",
+          "chain": [
+            {
+              "p": [
+                50,
+                50,
+                50,
+                0
+              ],
+              "mix": 50,
+              "mode": 0
+            }
+          ]
+        },
+        {
+          "name": "Slow chorus",
+          "chain": [
+            {
+              "p": [
+                62,
+                72,
+                14,
+                0
+              ],
+              "mix": 50,
+              "mode": 1
+            }
+          ]
+        },
+        {
+          "name": "Both chips",
+          "chain": [
+            {
+              "p": [
+                50,
+                60,
+                58,
+                0
+              ],
+              "mix": 55,
+              "mode": 2
+            }
+          ]
+        },
+        {
+          "name": "Seasick",
+          "chain": [
+            {
+              "p": [
+                70,
+                100,
+                62,
+                10
+              ],
+              "mix": 70,
+              "mode": 1
+            }
+          ]
+        },
+        {
+          "name": "Gritty slap",
+          "chain": [
+            {
+              "p": [
+                20,
+                5,
+                50,
+                10
+              ],
+              "mix": 40,
+              "mode": 3
+            }
+          ]
+        },
+        {
+          "name": "Dark repeats",
+          "chain": [
+            {
+              "p": [
+                55,
+                10,
+                50,
+                45
+              ],
+              "mix": 35,
+              "mode": 3
+            }
+          ]
+        },
+        {
+          "name": "Long and murky",
+          "chain": [
+            {
+              "p": [
+                92,
+                24,
+                30,
+                72
+              ],
+              "mix": 42,
+              "mode": 3
+            }
+          ]
+        },
+        {
+          "name": "Metal flange",
+          "chain": [
+            {
+              "p": [
+                40,
+                80,
+                30,
+                70
+              ],
+              "mix": 60,
+              "mode": 4
+            }
+          ]
+        },
+        {
+          "name": "Jet",
+          "chain": [
+            {
+              "p": [
+                28,
+                95,
+                10,
+                86
+              ],
+              "mix": 50,
+              "mode": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worn-tape",
+      "target": "WornTape",
+      "name": "Worn Tape",
+      "code": "StWt",
+      "kind": "effect",
+      "category": "Effect",
+      "accent": "#B5532A",
+      "size": [
+        960,
+        560
+      ],
+      "tagline": "A tape machine and its faults",
+      "about": "Drive the tape, make its speed wander, and copy it to video a few times. Stop slows the reels until they are still.",
+      "effect": [
+        "TAPE",
+        "VHS"
+      ],
+      "presets": [
+        {
+          "name": "Warm",
+          "chain": [
+            {
+              "p": [
+                45,
+                15,
+                0,
+                0
+              ],
+              "mix": 100
+            },
+            {
+              "p": [
+                10,
+                0,
+                0,
+                70
+              ],
+              "mix": 0
+            }
+          ]
+        },
+        {
+          "name": "Hot",
+          "chain": [
+            {
+              "p": [
+                88,
+                8,
+                4,
+                0
+              ],
+              "mix": 100
+            },
+            {
+              "p": [
+                10,
+                0,
+                0,
+                70
+              ],
+              "mix": 0
+            }
+          ]
+        },
+        {
+          "name": "Cassette",
+          "chain": [
+            {
+              "p": [
+                60,
+                70,
+                40,
+                0
+              ],
+              "mix": 100
+            },
+            {
+              "p": [
+                10,
+                0,
+                0,
+                60
+              ],
+              "mix": 0
+            }
+          ]
+        },
+        {
+          "name": "Left in the car",
+          "chain": [
+            {
+              "p": [
+                70,
+                100,
+                55,
+                0
+              ],
+              "mix": 100
+            },
+            {
+              "p": [
+                55,
+                0,
+                45,
+                25
+              ],
+              "mix": 60
+            }
+          ]
+        },
+        {
+          "name": "Video tape",
+          "chain": [
+            {
+              "p": [
+                30,
+                10,
+                6,
+                0
+              ],
+              "mix": 100
+            },
+            {
+              "p": [
+                40,
+                30,
+                20,
+                40
+              ],
+              "mix": 100
+            }
+          ]
+        },
+        {
+          "name": "Fifth copy",
+          "chain": [
+            {
+              "p": [
+                62,
+                40,
+                30,
+                0
+              ],
+              "mix": 100
+            },
+            {
+              "p": [
+                90,
+                60,
+                70,
+                12
+              ],
+              "mix": 100
+            }
+          ]
+        },
+        {
+          "name": "Only the wobble",
+          "chain": [
+            {
+              "p": [
+                0,
+                82,
+                0,
+                0
+              ],
+              "mix": 100
+            },
+            {
+              "p": [
+                10,
+                0,
+                0,
+                70
+              ],
+              "mix": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spring-tank",
+      "target": "SpringTank",
+      "name": "Spring Tank",
+      "code": "StSp",
+      "kind": "effect",
+      "category": "Effect",
+      "accent": "#3F9C8F",
+      "size": [
+        860,
+        520
+      ],
+      "tagline": "Reverb from three springs",
+      "about": "Drip is the splash at the start of the sound. Boing is the spring heard on its own.",
+      "effect": [
+        "SPRING"
+      ],
+      "presets": [
+        {
+          "name": "Surf",
+          "chain": [
+            {
+              "p": [
+                1,
+                55,
+                85,
+                45
+              ],
+              "mix": 40
+            }
+          ]
+        },
+        {
+          "name": "Dub",
+          "chain": [
+            {
+              "p": [
+                2,
+                70,
+                70,
+                60
+              ],
+              "mix": 45
+            }
+          ]
+        },
+        {
+          "name": "Small amplifier",
+          "chain": [
+            {
+              "p": [
+                0,
+                25,
+                50,
+                15
+              ],
+              "mix": 30
+            }
+          ]
+        },
+        {
+          "name": "Long corridor",
+          "chain": [
+            {
+              "p": [
+                2,
+                100,
+                30,
+                20
+              ],
+              "mix": 50
+            }
+          ]
+        },
+        {
+          "name": "One loose spring",
+          "chain": [
+            {
+              "p": [
+                0,
+                80,
+                100,
+                100
+              ],
+              "mix": 60
+            }
+          ]
+        },
+        {
+          "name": "All spring",
+          "chain": [
+            {
+              "p": [
+                2,
+                60,
+                60,
+                50
+              ],
+              "mix": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grains",
+      "target": "Grains",
+      "name": "Grains",
+      "code": "StGr",
+      "kind": "effect",
+      "category": "Effect",
+      "accent": "#9A4FB8",
+      "size": [
+        860,
+        520
+      ],
+      "tagline": "Your last few seconds, in small pieces",
+      "about": "It records what you play and plays it back in pieces. Change their pitch and spread, or freeze them.",
+      "effect": [
+        "GRANULAR"
+      ],
+      "presets": [
+        {
+          "name": "Shimmer",
+          "chain": [
+            {
+              "p": [
+                25,
+                60,
+                65,
+                75,
+                70,
+                40,
+                0
+              ],
+              "mix": 40
+            }
+          ]
+        },
+        {
+          "name": "Scatter",
+          "chain": [
+            {
+              "p": [
+                70,
+                25,
+                55,
+                50,
+                100,
+                20,
+                0
+              ],
+              "mix": 50
+            }
+          ]
+        },
+        {
+          "name": "Cloud",
+          "chain": [
+            {
+              "p": [
+                40,
+                85,
+                95,
+                50,
+                90,
+                55,
+                0
+              ],
+              "mix": 55
+            }
+          ]
+        },
+        {
+          "name": "An octave down",
+          "chain": [
+            {
+              "p": [
+                20,
+                70,
+                70,
+                25,
+                50,
+                20,
+                0
+              ],
+              "mix": 50
+            }
+          ]
+        },
+        {
+          "name": "Popcorn",
+          "chain": [
+            {
+              "p": [
+                55,
+                4,
+                30,
+                62,
+                100,
+                0,
+                0
+              ],
+              "mix": 70
+            }
+          ]
+        },
+        {
+          "name": "Long memory",
+          "chain": [
+            {
+              "p": [
+                95,
+                60,
+                50,
+                50,
+                60,
+                75,
+                0
+              ],
+              "mix": 45
+            }
+          ]
+        }
+      ]
     }
   ]
 }

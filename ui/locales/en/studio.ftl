@@ -3355,7 +3355,7 @@ studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
 studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
 studio-labs-puts-the-painting-on-the-video = Puts the painting on the video track
 studio-labs-puts-the-picture-as-it-is = Puts the picture as it is now on the video track
-studio-labs-rabbits-carry-a-loop-of-tape = Rabbits carry a loop of tape over a mountain. Loudspeakers play it to microphones, and near enough it howls.
+studio-labs-knock-on-berts-door = Knock on Bert’s door. Nell plays it back over the hill. Move the rabbits to change the echo.
 studio-labs-racks = Racks
 studio-labs-radiophonic-workshop = RADIOPHONIC WORKSHOP
 studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
@@ -3390,7 +3390,7 @@ studio-labs-string = String { $note }
 studio-labs-synthbook = SYNTHBOOK
 studio-labs-tape = TAPE
 studio-labs-tape-and-racks = TAPE AND RACKS
-studio-labs-tape-mountain = TAPE MOUNTAIN
+studio-labs-a-very-long-goodnight = A very long goodnight
 studio-labs-tape-racks = TAPE & RACKS
 studio-labs-tape-table = TAPE TABLE
 studio-labs-tear-rows-freeze-blocks-and-smear = Tear rows, freeze blocks and smear a picture into the next scene.
@@ -3729,6 +3729,574 @@ tape-table-what-it-is-counted-from = What it is counted from
 tape-table-what-it-records = What it records
 # Rounds the loop to a whole number of bars.
 tape-table-whole-bars = Whole bars
+
+## A very long goodnight
+## A room where two rabbits, Nell and Bert, live on two sides of a hill and a loop of tape runs between their houses.
+
+# How long after the recording head a playing head hears the tape. $beats is as 1.5 beats. $seconds is $count as it is written.
+goodnight-after-record = { $beats } · { $count ->
+    [one] { $seconds } second
+   *[other] { $seconds } seconds
+    } after record
+# A slider and where it is, as Echo 50%.
+goodnight-amount = { $name } { $value }
+# The recording waits for the start of a lap.
+goodnight-armed = Armed
+# It is five in the morning.
+goodnight-asleep = It’s five. Nell sleeps. Bert turns the bell away.
+# $value is $count as it is written, which may be 1.25.
+goodnight-beats = { $count ->
+    [one] { $value } beat
+   *[other] { $value } beats
+    }
+# The bell of the loudspeaker’s horn, which turns.
+goodnight-bell = Aim the bell
+# Bert is a rabbit. A wheel the tape runs round.
+goodnight-bert = Bert’s wheel
+# Read aloud: who speaks, and what he says.
+goodnight-bert-says = Bert. { $line }
+goodnight-cancel = Cancel
+# A button: wipes the tape.
+goodnight-clear = Clear
+goodnight-clear-ask = Remove the recording?
+goodnight-clear-the-tape = Clear the tape
+goodnight-cleared = Tape cleared.
+goodnight-clock = Kitchen clock
+# A lap is once round the loop of tape.
+goodnight-clock-at = Kitchen clock · { $time } · Lap { $lap }
+# He puts on one thing more each time.
+goodnight-comes-out = { $garment ->
+    [gown] Bert comes out in his dressing gown.
+    [scarf] Bert comes out in his scarf.
+    [trousers] Bert comes out in his trousers.
+    [waistcoat] Bert comes out in his waistcoat.
+    [jacket] Bert comes out in his jacket.
+   *[hat] Bert comes out in his hat.
+    }
+goodnight-does-afteryou = Bert moves his peg one sixteenth later.
+goodnight-does-away = Nell turns the pram away.
+goodnight-does-basket = Bert listens to the wastebasket.
+goodnight-does-moth = Nell catches a tap between two fingers.
+goodnight-does-nearer = Bert brings the microphone closer.
+goodnight-does-polish = Bert polishes the head with his shirt.
+goodnight-does-steps = Bert steps sideways to tune the howl.
+goodnight-does-winding = Nell winds the tape round her elbow.
+goodnight-done = Done
+goodnight-door-opens = Bert opens his door.
+goodnight-door-shuts = Bert shuts his door.
+goodnight-echo = Echo
+goodnight-echo-help = How much the hill gives back
+goodnight-feedback = Feedback
+goodnight-feedback-help = How much playback goes back onto the tape
+goodnight-free = Both rabbits are free to move.
+goodnight-hat = Bert raises his hat.
+# A button: knock on Bert’s door.
+goodnight-knock = Knock
+goodnight-knock-help = Tap the brass knocker on Bert’s door
+goodnight-knocked = A knock on Bert’s door goes round on the tape.
+goodnight-knocker = Knock on Bert’s door
+# How long one lap of the tape is.
+goodnight-lap-of = { $count ->
+    [one] Lap { $count } bar
+   *[other] Lap { $count } bars
+    }
+goodnight-let-go = Pulled the tape { $distance } and let go.
+# Nell is a rabbit. A wheel the tape runs round.
+goodnight-nell = Nell’s wheel
+# Read aloud: who speaks, and what she says.
+goodnight-nell-says = Nell. { $line }
+goodnight-no-engine = This engine needs the night commands.
+# The rabbits do this trick only when asked.
+goodnight-off = Off
+# The rabbits do this trick on their own.
+goodnight-on = On
+# A switch: whether the rabbits do this trick without being asked. $name is the trick.
+goodnight-on-their-own = { $name } on their own
+# How long one lap of the tape is.
+goodnight-one-lap = One lap
+goodnight-opening = Nell waves. Bert’s door is shut.
+goodnight-overdub = Overdub
+goodnight-overdub-help = Record over the loop. Press again to stop.
+# A clothes peg on the tape, and what it does there. Loss spoils the sound a little.
+goodnight-peg = { $kind ->
+    [play] Peg { $index }, play
+    [record] Peg { $index }, record
+    [erase] Peg { $index }, erase
+    [loss] Peg { $index }, loss
+   *[off] Peg { $index }, off
+    }
+# The arrow keys, on a peg of the tape.
+goodnight-peg-help = Arrows move half a beat. Hold Shift for a sixteenth note.
+# It stands in a pram.
+goodnight-pram = Loudspeaker
+# The tape was pulled by hand.
+goodnight-pulled = Pulled { $distance }
+# A button: records the song on the tape.
+goodnight-record = Record
+# A lap is once round the loop of tape.
+goodnight-record-help = Record a lap of the song
+goodnight-recording = Recording
+goodnight-set-out = Set out the tape
+# Read aloud for the whole picture.
+goodnight-stage = Nell and Bert. Drag or use the arrows. Hold for a value.
+# A button that keeps both rabbits where they are.
+goodnight-stay = Stay
+goodnight-stay-help = Pause automatic tricks. You can still try one.
+goodnight-stay-put = Both rabbits stay put.
+# A microphone on a stick.
+goodnight-stick = Microphone
+goodnight-stone = Nell puts a stone in the path.
+# Pulling it with a finger.
+goodnight-tape = Pull the tape
+# The buttons and sliders over the picture.
+goodnight-tape-controls = Tape
+# $length is as 960 cm.
+goodnight-tape-length = { $count ->
+    [one] Tape · { $length } · { $count } bar
+   *[other] Tape · { $length } · { $count } bars
+    }
+# The name of the room.
+goodnight-title = A very long goodnight
+# The name of a trick the rabbits do.
+goodnight-trick-afteryou = After you
+# The name of a trick the rabbits do.
+goodnight-trick-away = Turn away
+# The name of a trick the rabbits do.
+goodnight-trick-basket = Listen for loss
+# The name of a trick the rabbits do.
+goodnight-trick-moth = Catch a moth
+# The name of a trick the rabbits do.
+goodnight-trick-nearer = Come closer
+# The name of a trick the rabbits do.
+goodnight-trick-polish = Polish the head
+# The name of a trick the rabbits do.
+goodnight-trick-steps = Step sideways
+# The name of a trick the rabbits do.
+goodnight-trick-winding = Wind the tape
+goodnight-tricks = Tricks
+goodnight-tricks-help = Try one now, or let the rabbits choose.
+# A button: the rabbits do this trick now.
+goodnight-try = Try
+goodnight-try-again = Try again.
+# $name is a trick.
+goodnight-try-named = Try { $name }
+# A thing in the picture and where it stands.
+goodnight-value-of = { $name } · { $value }
+
+## A very long goodnight, what the rabbits say
+## Two old neighbours, both rabbits, who cannot stop saying goodnight. Nell speaks and Bert answers.
+## The lines are drawn by hand in the sky, so each has at most 26 letters. They are dry and kind, with no exclamation marks.
+## The number in an id is the minute of the night from which the line may be said.
+
+# After a knock on the door.
+goodnight-knock-0-nell = Goodnight, Bert.
+# After a knock on the door. Bert’s answer.
+goodnight-knock-0-bert = I saw you, Nell.
+
+# After a knock on the door.
+goodnight-knock-1-nell = You needn't come out.
+# After a knock on the door. Bert’s answer.
+goodnight-knock-1-bert = I was at the door.
+
+# After a knock on the door.
+goodnight-knock-4-nell = That was the first knock.
+# After a knock on the door. Bert’s answer.
+goodnight-knock-4-bert = I owe it an answer.
+
+# After a knock on the door.
+goodnight-knock-15-nell = I only knocked once.
+# After a knock on the door. Bert’s answer.
+goodnight-knock-15-bert = So did you last time.
+
+# Bert brings the microphone closer.
+goodnight-nearer-0-nell = You're coming out again.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-0-bert = Only my arm.
+
+# Bert brings the microphone closer.
+goodnight-nearer-1-nell = I could hardly hear it.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-1-bert = I could. Thank you.
+
+# Bert brings the microphone closer.
+goodnight-nearer-4-nell = Keep one foot indoors.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-4-bert = I've left a slipper.
+
+# Bert brings the microphone closer.
+goodnight-nearer-8-nell = You'll catch cold.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-8-bert = I'll change hands.
+
+# Bert brings the microphone closer.
+goodnight-nearer-20-nell = It's getting faint.
+# Bert brings the microphone closer. Bert’s answer.
+goodnight-nearer-20-bert = I'll meet it halfway.
+
+# Nell turns the loudspeaker away.
+goodnight-away-0-nell = I've turned it away.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-0-bert = I'll wave to the back.
+
+# Nell turns the loudspeaker away.
+goodnight-away-2-nell = That's loud enough.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-2-bert = I heard the quiet one.
+
+# Nell turns the loudspeaker away.
+goodnight-away-5-nell = It's facing the cows.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-5-bert = Goodnight to them too.
+
+# Nell turns the loudspeaker away.
+goodnight-away-15-nell = It'll wake the farm.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-15-bert = I'll go across.
+
+# Nell turns the loudspeaker away.
+goodnight-away-40-nell = I've tried every way.
+# Nell turns the loudspeaker away. Bert’s answer.
+goodnight-away-40-bert = I felt quite included.
+
+# Bert steps sideways to tune the howl.
+goodnight-steps-0-nell = There it is again.
+# Bert steps sideways to tune the howl. Bert’s answer.
+goodnight-steps-0-bert = I'll try the next bit.
+
+# Bert steps sideways to tune the howl.
+goodnight-steps-1-nell = Mind the wet grass.
+# Bert steps sideways to tune the howl. Bert’s answer.
+goodnight-steps-1-bert = I'm on the same blade.
+
+# Bert steps sideways to tune the howl.
+goodnight-steps-4-nell = It was lower over here.
+# Bert steps sideways to tune the howl. Bert’s answer.
+goodnight-steps-4-bert = Excuse me a moment.
+
+# Bert steps sideways to tune the howl.
+goodnight-steps-8-nell = I can hear your feet.
+# Bert steps sideways to tune the howl. Bert’s answer.
+goodnight-steps-8-bert = I'll do one at a time.
+
+# Nell has put a stone in the path.
+goodnight-stone-0-nell = I've put a stone there.
+# Nell has put a stone in the path. Bert’s answer.
+goodnight-stone-0-bert = That was my spot.
+
+# Nell has put a stone in the path.
+goodnight-stone-20-nell = It still sings there.
+# Nell has put a stone in the path. Bert’s answer.
+goodnight-stone-20-bert = It's much drier.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-0-nell = One of us ought to go.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-0-bert = I did. That's me back.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-1-nell = We've both gone first.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-1-bert = I'll put mine back.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-4-nell = I spoke over you.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-4-bert = I left a little gap.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-10-nell = You go on ahead.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-10-bert = I'll wait till you do.
+
+# Both sounds come at once, and one waits.
+goodnight-afteryou-30-nell = There were two of you.
+# Both sounds come at once, and one waits. Bert’s answer.
+goodnight-afteryou-30-bert = I'll thank you twice.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-0-nell = Let go on three.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-0-bert = It keeps saying two.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-1-nell = It's still going.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-1-bert = Do rest your arm.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-5-nell = It sounds urgent now.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-5-bert = I didn't mean to rush you.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-15-nell = I meant a short one.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-15-bert = I liked the rest too.
+
+# Nell winds the tape round her elbow.
+goodnight-winding-40-nell = I can't let go yet.
+# Nell winds the tape round her elbow. Bert’s answer.
+goodnight-winding-40-bert = I'll come round.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-0-nell = Use the cloth, Bert.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-0-bert = I've started now.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-2-nell = Your shirt, Bert.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-2-bert = I'm round the back.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-5-nell = That's clear enough.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-5-bert = Just the little bit.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-10-nell = I can hear you breathe.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-10-bert = I'll do that indoors.
+
+# Bert polishes the head with his shirt.
+goodnight-polish-30-nell = You'll wear a hole.
+# Bert polishes the head with his shirt. Bert’s answer.
+goodnight-polish-30-bert = I've changed corners.
+
+# Nell catches a tap, which is a moth.
+goodnight-moth-0-nell = That same little tap.
+# Nell catches a tap, which is a moth. Bert’s answer.
+goodnight-moth-0-bert = I was expecting it.
+
+# Nell catches a tap, which is a moth.
+goodnight-moth-2-nell = I've got it.
+# Nell catches a tap, which is a moth. Bert’s answer.
+goodnight-moth-2-bert = Mind its wings.
+
+# Nell catches a tap, which is a moth.
+goodnight-moth-8-nell = I can still hear it.
+# Nell catches a tap, which is a moth. Bert’s answer.
+goodnight-moth-8-bert = You left a little.
+
+# Nell catches a tap, which is a moth.
+goodnight-moth-25-nell = There's a click now.
+# Nell catches a tap, which is a moth. Bert’s answer.
+goodnight-moth-25-bert = I know where we are.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-0-nell = There's nothing left.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-0-bert = There is down here.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-3-nell = Don't tip it out.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-3-bert = I'm listening.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-8-nell = That's the bit we lost.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-8-bert = It was quite distinct.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-15-nell = It's mostly dust.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-15-bert = I heard my name.
+
+# Bert listens to the wastebasket for what was lost.
+goodnight-basket-45-nell = I'll empty it tomorrow.
+# Bert listens to the wastebasket for what was lost. Bert’s answer.
+goodnight-basket-45-bert = After the last one.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress1-0-nell = Expecting company?
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress1-0-bert = I heard several of you.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress2-0-nell = That scarf's still wet.
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress2-0-bert = Only at your end.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress3-0-nell = Where are you going?
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress3-0-bert = Back to bed. Properly.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress4-0-nell = That's your best one.
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress4-0-bert = You came to the door.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress5-0-nell = It's only me, Bert.
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress5-0-bert = Yes, but once an hour.
+
+# Bert has put on one thing more, and comes to the door.
+goodnight-dress6-480-nell = You won't need a hat.
+# Bert has put on one thing more, and comes to the door. Bert’s answer.
+goodnight-dress6-480-bert = I'd like to raise it.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-5-nell = That was goodnight.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-5-bert = Yes. Goodnight.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-30-nell = You have to be up at five.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-30-bert = Which five?
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-60-nell = You needn't wait for me.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-60-bert = I was waiting for the end.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-90-nell = That was the end.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-90-bert = There's another one.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-120-nell = That's my first goodnight.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-120-bert = You sounded wide awake.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-140-nell = That one's from eight.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-140-bert = I was going to bed then.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-160-nell = I was in bed for that one.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-160-bert = I waved at the window.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-180-nell = That's you saying Nell.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-180-bert = I wondered how he knew.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-200-nell = You've answered yourself.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-200-bert = I was the only one up.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-220-nell = Did you get an answer?
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-220-bert = I'm afraid I did.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-240-nell = That's yesterday's.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-240-bert = It came this morning.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-260-nell = Leave it till tomorrow.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-260-bert = I did.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-280-nell = He thinks it's bedtime.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-280-bert = Nobody's told him.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-300-nell = Let one go by.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-300-bert = Which one?
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-320-nell = Did you let that one go?
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-320-bert = I said sorry instead.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-340-nell = No more apologies.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-340-bert = Sorry.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-360-nell = Try a nod.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-360-bert = Did you get it?
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-380-nell = I heard you nod.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-380-bert = It was the collar.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-400-nell = Just blink, then.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-400-bert = Come a little nearer.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-420-nell = What did you say?
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-420-bert = Nothing. Very distinctly.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-440-nell = I heard you stop.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-440-bert = I did it very slowly.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-460-nell = Keep your hands still.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-460-bert = One of them's gone numb.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-480-nell = Your lunch is wrapped.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-480-bert = I'll take it in.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-505-nell = Shall I wake you at five?
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-505-bert = If you find me asleep.
+
+# The tape plays back what they said earlier in the night.
+goodnight-reply-525-nell = I won't say goodnight.
+# The tape plays back what they said earlier in the night. Bert’s answer.
+goodnight-reply-525-bert = I'll listen out for it.
+
+# The sound has died away.
+goodnight-quiet-120-nell = That was the last one.
+# The sound has died away. Bert’s answer.
+goodnight-quiet-120-bert = I'll give it a minute.
+
+# The sound has died away.
+goodnight-quiet-180-nell = How long is a minute?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-180-bert = I keep starting again.
+
+# The sound has died away.
+goodnight-quiet-240-nell = Who are you waiting for?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-240-bert = Me. I said I'd be back.
+
+# The sound has died away.
+goodnight-quiet-300-nell = What if nobody answers?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-300-bert = Then it'll be my turn.
+
+# The sound has died away.
+goodnight-quiet-360-nell = You can stop listening.
+# The sound has died away. Bert’s answer.
+goodnight-quiet-360-bert = How will I know when?
+
+# The sound has died away.
+goodnight-quiet-420-nell = Did I wake you?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-420-bert = I was lying down awake.
+
+# The sound has died away.
+goodnight-quiet-505-nell = Shall I set the alarm?
+# The sound has died away. Bert’s answer.
+goodnight-quiet-505-bert = It'll expect an answer.
 
 ## Drone lab
 

@@ -723,7 +723,7 @@ async function open(id, fresh = false, initialGenre = "") {
   const tile = A.roomTiles().find(t => t.id === id); if (!tile) return;
   if (tile.kind === 'loop') { const src = await L.fetchText('spl/studios/' + id + '.spl'); if (src && Host.openStudio) { const s = await A.readStudio(src); Host.openStudio(s.title, src); } return; }
   if (tile.kind === 'editor') { A.openEditorStudio?.(id); return; }
-  if (tile.kind === 'page') { C.exec('go.' + tile.page); return; }
+  if (tile.kind === 'page') { if (tile.page === 'dj') Host.go('#room:decks/in'); else C.exec('go.' + tile.page); return; }
   const src = await roomSource(id); if (!src) { Host.say('NO STUDIO ' + id.toUpperCase()); return; }
   if(initialGenre) picked=initialGenre;
   const genre = (genreOf(pickedGenre()) || { name: '' }).name;

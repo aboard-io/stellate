@@ -1,0 +1,25 @@
+// The installer's window as it should look, to judge the pages and the picture behind the steps without opening the installer.
+//   node plugins/installer/look.mjs PAGES OUT     PAGES: the pages/ folder tools/package_mac_vsts.mjs leaves
+// The window round them is drawn here from macOS's: its sizes are near, not exact. The pages and the pictures are the real ones.
+import fs from 'node:fs'; import path from 'node:path'; import { chromium } from 'playwright'; import { execFileSync } from 'node:child_process';
+const rowsIn = d => (fs.readFileSync(path.join(d, 'distribution.xml'), 'utf8').match(/<line choice/g) || []).length;
+const [from, out] = process.argv.slice(2); if (!out) { console.error('node plugins/installer/look.mjs PAGES OUT'); process.exit(2); } fs.mkdirSync(out, { recursive: true });
+const browser = await chromium.launch(), STEPS = ['Introduction', 'License', 'Destination Select', 'Installation Type', 'Installation', 'Summary'], uri = f => 'data:image/png;base64,' + fs.readFileSync(f).toString('base64');
+for (const set of ['all', 'one']) for (const dark of [false, true]) {
+  const dir = path.join(from, set), art = fs.existsSync(path.join(dir, 'icon.png')) ? path.join(dir, 'icon.png') : path.join(import.meta.dirname, `art/steps-${dark ? 'dark' : 'light'}.png`);
+  const panes = [['welcome.html', 0], ['license.html', 1], ['choices', 3], ['conclusion.html', 5]];
+  for (const [file, at] of panes) {
+    const page = await browser.newPage({ viewport: { width: 700, height: file === 'choices' && rowsIn(dir) > 12 ? 880 : 520 }, deviceScaleFactor: 2, colorScheme: dark ? 'dark' : 'light' }), ink = dark ? '#eee' : '#222', title = set === 'all' ? 'Stellate plug-ins' : fs.readFileSync(path.join(dir, 'welcome.html'), 'utf8').match(/<h1>(.*?)<\/h1>/)[1];
+    const tall = file === 'choices' && rowsIn(dir) > 12 ? 730 : 334; // (every row at once here: the real pane scrolls)
+    // the choices as the outline has them, those not shown left out; and what is said of the one chosen
+    const x = fs.readFileSync(path.join(dir, 'distribution.xml'), 'utf8'), kind = id => x.match(new RegExp(`<choice id="${id}" ([^>]*)>`))[1], word = (a, k) => (a.match(new RegExp(k + '="([^"]*)"')) || [])[1] || '';
+    const rows = [...x.slice(x.indexOf('<choices-outline>')).matchAll(/( +)<line choice="(\w+)"/g)].map(m => ({ deep: m[1].length > 4, id: m[2], a: kind(m[2]) })).filter(r => word(r.a, 'visible') !== 'false');
+    const list = () => rows.map(r => { const on = word(r.a, 'start_selected'), pick = r.id === 'orrery' || (rows.length < 5 && r === rows[0]); return `<div style="padding:2.5px 10px 2.5px ${r.deep ? 34 : 10}px;font-weight:${r.deep ? 400 : 600};${pick ? 'background:#0a64d8;color:#fff' : ''}">${on === 'false' ? '&#9744;' : r.id === 'formats' ? '&#8863;' : '&#9745;'}&nbsp; ${word(r.a, 'title')}</div>`; }).join('');
+    const said = () => word((rows.find(r => r.id === 'orrery') || rows[0]).a, 'description');
+    await page.setContent(`<body style="margin:0;background:#8fa3ad;font:13px system-ui, 'Helvetica Neue', sans-serif"><div style="position:absolute;left:40px;top:30px;width:620px;height:${tall + 116}px;border-radius:11px;overflow:hidden;background:${dark ? '#2b2b2d' : '#ececec'};color:${ink};box-shadow:0 12px 40px rgba(0,0,0,.4)"><img src="${uri(art)}" style="position:absolute;left:0;bottom:0;width:${set === 'all' ? 170 : 128}px"><div style="text-align:center;padding:7px;font-weight:600">Install ${title}</div>${STEPS.map((s, i) => `<div style="position:absolute;left:18px;top:${48 + i * 24}px;font-weight:${i === at ? 700 : 400};opacity:${i > at ? .55 : 1}"><span style="color:${i <= at ? '#0a7aff' : '#999'}">&#9679;</span>&nbsp; ${s}</div>`).join('')}
+      <div style="position:absolute;left:184px;top:40px;font-size:13px">${at === 0 ? `Welcome to the ${title} Installer` : at === 5 ? 'The installation was completed successfully.' : ''}</div><div style="position:absolute;left:184px;top:62px;width:418px;height:${tall}px;border:1px solid ${dark ? '#555' : '#c4c4c4'};overflow:hidden;background:${dark ? '#1e1e1e' : '#fff'}">${file === 'choices' ? `<div style="height:${tall - 74}px;overflow:hidden">${list()}</div><div style="height:73px;border-top:1px solid ${dark ? '#555' : '#c4c4c4'};padding:6px 10px;font-size:12px">${said()}</div>` : '<iframe style="border:0;width:418px;height:334px"></iframe>'}</div><div style="position:absolute;right:16px;bottom:14px;background:#0a7aff;color:#fff;border-radius:6px;padding:4px 16px">${at === 5 ? 'Close' : 'Continue'}</div></div>`);
+    if (file !== 'choices') { await page.locator('iframe').evaluate((f, t) => { f.srcdoc = t; }, fs.readFileSync(path.join(dir, file), 'utf8')); await page.waitForTimeout(500); const q = page.frames()[1], high = await q.evaluate(() => document.documentElement.scrollHeight); console.log(set, dark ? 'dark' : 'light', file, high > 334 ? `scrolls: ${high} px in 334` : 'fits'); }
+    await page.screenshot({ path: path.join(out, `installer-${set}-${dark ? 'dark' : 'light'}-${at + 1}-${file.replace('.html', '')}.png`) }); await page.close();
+  }
+}
+await browser.close();

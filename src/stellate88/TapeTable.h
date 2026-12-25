@@ -13,6 +13,7 @@
 #include "TapeMotion.h"
 #include "TapeAir.h"
 #include "TapeWalk.h"
+#include "TapeNight.h"
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
@@ -27,7 +28,7 @@ constexpr double tapeSecsMost = 3600; // the longest loop: 686 m at 19 cm/s. A r
 constexpr int tapeCell = 64;         // the frames that share one patch of oxide (a quarter of a millimetre at 19 cm/s)
 
 enum TapeState { TS_EMPTY, TS_ARMED, TS_REC, TS_PLAY };
-enum TapeAct { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LOAD, TA_ARM, TA_LENGTH, TA_LATER, TA_CLEAN, TA_ROCK, TA_LETGO, TA_COUNT };
+enum TapeAct { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LOAD, TA_ARM, TA_LENGTH, TA_LATER, TA_CLEAN, TA_ROCK, TA_LETGO, TA_KNOCK, TA_NIGHT_DO, TA_NIGHT_RESET, TA_COUNT };
 
 struct TableSettings {
     bool on = false, run = true, always = true, hold = false, back = false; // back: it runs the other way. always: it turns with the song stopped too
@@ -45,6 +46,7 @@ struct TableSettings {
     int flicks = 0;
     AirSettings air;        // loudspeakers and microphones round it (TapeAir.h; none: as if they were not there)
     std::shared_ptr<const WalkSet> walk; // who walks where (TapeWalk.h)
+    NightSettings night;    // A very long goodnight (TapeNight.h)
 };
 
 // What a place sounds of: the recording itself, nothing, or what a head wrote over it here (TapeReel::mag). Bark and magnets
@@ -136,7 +138,7 @@ struct TapeStatus {
     double steps = 0, laps = 0, speed = 0; // speed: as it moves now, cm/s
     double pos = 0;
     float done = 0, input = 0, peak = 0, left = 1, later = 0; // left: the oxide left of all there was
-    float heads[tapeHeads] = {}, turns[tapeThings] = {}, swings[tapeThings] = {}, taking[tapeThings] = {};
+    float heads[tapeHeads] = {}, headAt[tapeHeads] = {}, turns[tapeThings] = {}, swings[tapeThings] = {}, taking[tapeThings] = {};
     float moves[tapeThings][4] = {}; // a marble: x, y, how far it has rolled, how fast; another mover: the tape on, taken up, its phase, its stroke
     float rubbing[tapeRubs] = {}, rubs[tapeRubs] = {}; int rubN = 0; float sways[tapeHung] = {}; int hungN = 0; // tape against tape: what comes off, and how far they are held
     float knocks[tapeKnocks][3] = {}; // places where the tape swings: at, on, taken up
@@ -146,6 +148,7 @@ struct TapeStatus {
     float speakers[airSpeakers] = {}, mics[airMics] = {}; // the peaks in the air
     int walkers = 0;
     float walk[walkSlots][5] = {}; // who is not at home: which, where it is, the way it faces, 2 if it walks
+    NightStatus night;
     bool dub = false, dry = false;
 };
 
@@ -216,9 +219,16 @@ private:
     double turnsOf(const TapeThing& g, double sps) const;
     TapeAir air;
     TapeWalk walk;
+    TapeNight night;
+    TapeNight::SampleIn lastNightIn;
+    std::vector<float> airL, airR, knockBuf, levelBuf;
+    std::vector<double> travelBuf;
+    bool nightWound = false, nightClock = false;
+    uint64_t nightSample = 0;
+    double nightP0 = 0;
     float away[tapeHeads] = {}; // how far each head stands from its place
     bool aired = false; // the microphones have something for this block's record head
-    void breathe(const Ctx& c, const TableSettings& s, bool on, float* outL, float* outR);
+    void breathe(const Ctx& c, const TableSettings& s, bool on, float* outL, float* outR, int sliceOff = 0);
     struct Reader {
         long base = -1; // the place of v[1]
         float v[4][2] = {}, air[4][2] = {}; // the signal, and the hiss and ticks beside it
@@ -261,7 +271,7 @@ private:
     void past(const TableSettings& s, int k, bool wears, bool stands); // thing k: the places that went by it
     void rubbed(const TableSettings& s, bool wears); // the places where the tape lies on itself
     void rubOne(const TableSettings& s, int i, int a, int b);
-    void turn(const Ctx& c, const TableSettings& s, float* outL, float* outR, bool heard);
+    void turn(const Ctx& c, const TableSettings& s, float* outL, float* outR, bool heard, int sliceOff = 0, bool startedBlock = false);
     void put(const Ctx& c, const TableSettings& s, const float* inL, const float* inR);
     float seam(long i) const;
     void keepHeard(long i);
