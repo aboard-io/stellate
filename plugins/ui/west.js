@@ -9,6 +9,8 @@ const draw = () => { W.stop(); W.mount(box, { runSplCode() {} }); show(on); };
 // a parameter the host moved, in the page's own copy of the state, which it sends back whole (the order is plugins/bake.mjs's)
 const AT = [['master'], ['spring'], ...[0, 1, 2, 3].map(c => ['distLevel', c]), ...[0, 1, 2, 3].map(c => ['rates', c]), ['mixer', 0, 1], ['mixer', 0, 2]], seen = [];
 const follow = () => AT.forEach((p, i) => { const v = page.p[i]; if (v === seen[i]) return; seen[i] = v; let o = W.runtime.state; if (!o) return; for (const k of p.slice(0, -1)) o = o[k]; o[p[p.length - 1]] = v; });
+// and the ones a hand has turned here since: the host hears of those alone, and what it moves itself is left to it
+page.turned = s => AT.map((p, i) => [i, p.reduce((o, k) => o[k], s)]).filter(([i, v]) => Math.abs(v - page.p[i]) > 1e-6).map(([i, v]) => { seen[i] = v; page.mine(i, v); return i; });
 const hear = async () => { try { show(JSON.parse(await page.ask('wdTelemetry')).power); } catch { /* (the page alone in a browser) */ } };
 Object.assign(face, { mount(el) { box = K.h('div', { class: 'paper' }); el.append(box); box.addEventListener('click', ev => { if (ev.target.closest('[data-wd-btn=power]')) { ev.stopPropagation(); turnOn(); } }, true); bar = K.h('div', { class: 'set' }); document.querySelector('#head .gap').after(bar); on = null; draw(); show(false); }, opened() { if (box) { seen.length = 0; draw(); follow(); hear(); } }, moved: follow, tick(now) { if (now - last > 200) { last = now; hear(); } } });
 })(window);

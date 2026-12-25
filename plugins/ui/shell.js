@@ -3,7 +3,8 @@
 //   page.about         plugin.json: name, params, presets
 //   page.p             where each parameter stands, 0 to 1
 //   page.turn(i, x)    turns one; the host hears of it
-//   page.song, .doc    the song as it was opened; page.edit([[path, value], ...]) changes it, and page.keep(doc) keeps the page's own copy
+//   page.song, .doc    the song as it was opened; page.edit([[path, value], ...], doc) changes it, and the page's own copy with
+//                      it: the shell takes both or neither, and neither when the preset has changed since (page.changes); page.replace(song, doc) puts another there
 //   page.ask(command, ...)  -> a promise of its answer          page.note(key, velocity)   0 lets go
 // A face may have: opened() (another song), moved(i) (a parameter moved by the host), tick(now).
 (function (root) {
@@ -25,9 +26,11 @@ const alone = (() => { let bank = null, n = 0, p = null; const load = async i =>
 const ask = (cmd, ...args) => (native ? new Promise(ok => { const id = ++next; waiting.set(id, ok); native.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id }); }) : alone(cmd, ...args));
 
 const held = new Map(), page = { about, p: about.params.map(() => 0), song: null, doc: null, program: 0, changes: -1, hold: false, ask, native: !!native,
-  turn(i, x) { page.p[i] = x; hands.set(i, performance.now()); ask('turn', i, x); if (face.moved) face.moved(i, true); },
-  edit(list) { if (list && list.length) ask('edit', JSON.stringify(list)); },
-  keep(d) { page.doc = d; clearTimeout(page.later); page.later = setTimeout(() => ask('doc', JSON.stringify(d)), 120); },
+  turn(i, x) { page.p[i] = x; hands.set(i, performance.now()); ask('turn', i, x, page.changes); if (face.moved) face.moved(i, true); },
+  edit(list, d) { if (d) page.doc = d; const some = !!(list && list.length); if (some || d) ask('change', page.changes, some ? JSON.stringify(list) : '', '', d ? JSON.stringify(d) : ''); },
+  /** parameter I was turned to X on the page, and the shell hears of it another way */
+  mine(i, x) { page.p[i] = x; hands.set(i, performance.now()); },
+  replace(song, d) { page.doc = d; ask('change', page.changes, '', JSON.stringify(song), JSON.stringify(d)); },
   note(k, v) { if (v) held.set(k, 1); else held.delete(k); ask('note', k, v); }, off() { for (const k of [...held.keys()]) page.note(k, 0); },
   /** how a parameter reads at X */
   text(i, x) { const q = about.params[i], v = page.real(i, x), n = q.names && q.names[Math.round(v - q.min)]; if (n != null) return n; if (q.unit === 'ms') return v >= 1000 ? (v / 1000).toFixed(2) + ' s' : Math.round(v) + ' ms'; if (q.unit === 'Hz') return v >= 1000 ? (v / 1000).toFixed(1) + ' kHz' : v.toFixed(v < 10 ? 1 : 0) + ' Hz'; return (Math.abs(v) >= 100 || q.unit === '%' ? Math.round(v) : v.toFixed(1)) + (q.unit === '%' ? '%' : q.unit ? ' ' + q.unit : ''); },

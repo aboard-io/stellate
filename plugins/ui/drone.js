@@ -17,7 +17,7 @@ const FFT = 16384, ear = n => { const data = new Float32Array(n), re = new Float
   } }; };
 P.start = async () => { if (P.run) return true; const left = ear(4096), right = ear(4096), whole = ear(FFT); P.run = { status: null, pending: 0, preset: page.doc.preset, note: D.root(page.doc), bpm: 120, left, right, whole, ac: { sampleRate: 48000, currentTime: 0 }, gain: { gain: { value: 1 } }, db: new Float32Array(whole.frequencyBinCount), bins: new Uint8Array(whole.frequencyBinCount), l: new Float32Array(4096), r: new Float32Array(4096), mono: new Float32Array(4096) }; page.ask('hold', 1); if (P.changed) P.changed(); return true; };
 P.stop = () => { P.run = null; page.ask('hold', 0); if (P.changed) P.changed(); }; P.push = () => {};
-const send = s => { const edits = D.told(s), text = JSON.stringify(edits); page.keep(s); if (text !== sent) { sent = text; page.edit(edits); } };
+const send = s => { const edits = D.told(s), text = JSON.stringify(edits); page.edit(text === sent ? null : edits, s); sent = text; };
 let last = 0, wide = 0;
 // ---- in the head: the drone held or let go, and its two faces
 const K = root.S88Plain, bar = K.h('div', { class: 'set' }); let view = 'machine';
@@ -25,7 +25,7 @@ const head = () => { const on = !!P.run; bar.replaceChildren(K.h('button', { typ
 const look = () => { box.dataset.face = view; const b = [...box.querySelectorAll('.lab-bar .k-seg-btn')].find(q => q.textContent.trim() === view.toUpperCase()); if (b) b.click(); };
 Object.assign(face, {
   mount(el) { box = root.S88Plain.h('div', { class: 'lab' }); el.append(box); root.S88DroneLab.mount(box, { scheduleRender() {}, hosted: { state: () => page.doc, changed: send, status: () => P.run && P.run.status } }); const was = P.changed; P.changed = () => { if (was) was(); head(); }; document.querySelector('#head .gap').after(bar); look(); head(); },
-  opened() { if (box && root.S88DroneLab.refresh) root.S88DroneLab.refresh(); },
+  opened() { sent = ''; if (box && root.S88DroneLab.refresh) root.S88DroneLab.refresh(); },
   moved(i, mine) { if (mine) return; const s = page.doc, q = page.about.params[i], m = q.sets[0], x = page.p[i], v = Math.round(m.t[0] + (m.t[m.t.length - 1] - m.t[0]) * x); let o = s; for (const k of m.sub.slice(0, -1)) o = o[k]; o[m.sub[m.sub.length - 1]] = v; root.S88DroneLab.refresh(); },
   async tick(now) { if (page.hold !== !!P.run && now - last > 500) { last = now; if (page.hold) P.start(); } if (!P.run || now - last < 60) return; last = now; const all = view === 'panel' && now - wide > 180; if (all) wide = now; const [l, r, w, st] = await Promise.all([page.ask('heard', 4096, 0), page.ask('heard', 4096, 1), all ? page.ask('heard', FFT, 2) : '', page.ask('status')]); if (!P.run) return; if (l) bytes(l, P.run.left.data); if (r) bytes(r, P.run.right.data); if (w) bytes(w, P.run.whole.data); if (st) P.run.status = JSON.parse(st); },
 });

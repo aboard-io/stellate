@@ -33,16 +33,16 @@ function nativeCall(cmd, ...args) {
     backend.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id });
   });
 }
-const westNoteNative = midi => { nativeCall('wdSetState', JSON.stringify(runtime.state)); nativeCall('wdNote', midi, 0.88); };
-const westStrikeNative = () => { nativeCall('wdSetState', JSON.stringify(runtime.state)); for (let ch = 0; ch < 4; ch++) nativeCall('wdStrike', ch, Math.round(runtime.rt.pitch[ch])); };
-let nativeSyncTimer = 0;
+/** the state, whole, which of the shell's songs it belongs to (one that is gone does not take it), and the parameters a hand turned (plugins/ui/west.js) */
+const tellNative = () => { const page = root.S88Page; nativeCall('wdSetState', JSON.stringify(runtime.state), page ? page.changes : -1, page && page.turned ? page.turned(runtime.state).join(' ') : ''); };
+const westNoteNative = midi => { tellNative(); nativeCall('wdNote', midi, 0.88); };
+const westStrikeNative = () => { tellNative(); for (let ch = 0; ch < 4; ch++) nativeCall('wdStrike', ch, Math.round(runtime.rt.pitch[ch])); };
+let nativeSync = false;
 function pushNativeState() {
   if (!isNative() || !runtime.state) return;
-  if (nativeSyncTimer) return;
-  nativeSyncTimer = root.setTimeout(() => {
-    nativeSyncTimer = 0;
-    if (runtime.state) nativeCall('wdSetState', JSON.stringify(runtime.state));
-  }, 16);
+  if (nativeSync) return;
+  nativeSync = true;
+  Promise.resolve().then(() => { nativeSync = false; if (runtime.state) tellNative(); }); // (once for all that one act changed, and before the window can close)
 }
 
 // ---------------------------------------------------------------- the commands
@@ -65,7 +65,7 @@ const report = e => setStatus(String((e && e.message) || e));
 /** its sound: on, a note, all four gates struck, off */
 function sound(what, midi) {
   const st = runtime.state, was = st.power; st.power = what !== 'off';
-  if (isNative()) { if (what === 'note') westNoteNative(midi); else if (what === 'strike') westStrikeNative(); else nativeCall('wdSetState', JSON.stringify(st)); return; }
+  if (isNative()) { if (what === 'note') westNoteNative(midi); else if (what === 'strike') westStrikeNative(); else tellNative(); return; }
   if (commanded()) { const r = root.S88C.exec(what === 'off' ? 'west.stop' : what === 'on' ? 'west.play' : 'west.' + what, what === 'note' ? { value: midi } : {}); if (r === false && what !== 'off') { st.power = was; setStatus(root.S88C.whyNot('west.play')); } else if (r && r.catch) r.catch(e => { st.power = false; report(e); }); return; }
   if (what === 'off') { if (runtime.audio) runtime.audio.stop(); return; }
   const A = runtime.audio || (runtime.audio = DSP().createAudioEngine()); A.start();
@@ -763,7 +763,6 @@ function tick(ts) {
   runtime.lastTs = ts;
   DSP().stepControlTick(runtime.state, runtime.rt, dt);
   if (isNative()) {
-    if (runtime.state) pushNativeState();
     nativeCall('wdTelemetry').then(raw => {
       if (!raw || !runtime.state || !runtime.state.power) return;
       try {

@@ -11,7 +11,7 @@ const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@s
 const PARTS = { css: ['raw.css', 'hw-controls.css', 'kit/kit.css', 'kit/parts.css', 'kit/classic-panel.css'], js: ['kit/icons.js', 'kit/kit.js', 'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js'] };
 const parts = () => fs.readdirSync(path.join(UI, 'kit/parts')).map(f => 'kit/parts/' + f);
 const rack = e => ({ css: [...PARTS.css, 'rack-studio.css', 'rack-matrix.css', 'rack-case.css', 'rack-cube.css', 'kit/hundred-panel.css', 'kit/rack.css'],
-  js: [...SONG, 'os/core/micro.js', 'os/core/net-units.js', 'os/core/racks.js', 'os/core/rack-passes.js', 'os/core/rack-net.js', 'os/core/rack-cube.js', 'os/core/rack-matrix.js', 'os/core/rack-case.js', 'os/core/drum-machines.js', 'os/core/hosts.js', '@song.js', 'os/app/modular.js',
+  js: [...SONG, 'os/core/defs.js', 'os/core/micro.js', 'os/core/net-units.js', 'os/core/racks.js', 'os/core/rack-passes.js', 'os/core/rack-net.js', 'os/core/rack-cube.js', 'os/core/rack-matrix.js', 'os/core/rack-case.js', 'os/core/drum-machines.js', 'os/core/hosts.js', '@song.js', 'os/app/modular.js',
     ...PARTS.js, 'kit/picker.js', 'kit/rack-signals.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/classic-drums.js', ...(e.id === 'hundred' ? [] : ['kit/classics/' + e.id.replace('-', '') + '.js']), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js', '@rack.js'],
   data: () => { const d = JSON.parse(read('spl/racks.json')); return { 'spl/racks.json': JSON.stringify({ ...d, racks: d.racks.filter(r => e.racks.includes(r.id) || r.id.startsWith(e.rackPrefix)), modules: [], libs: {} }) }; }, files: parts() });
 const PAGES = {
@@ -26,7 +26,7 @@ for (const e of catalog.plugins) {
   const css = [...p.css, ...PLAIN.css], js = [...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
   for (const f of css) files.set(flat(f), read(f));
-  files.set('page.js', `window.S88Plugin=${about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': read('kit/iconsvg.js') } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]' } : {}), ...(p.data ? p.data() : {}) })};\n` + js.map(f => '// ' + f + '\n' + read(f)).join('\n;\n'));
+  files.set('page.js', `window.S88Plugin=${about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': read('kit/iconsvg.js') } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n` + js.map(f => '// ' + f + '\n' + read(f)).join('\n;\n'));
   files.set('plugin.html', read('@plugin.html').replace('<!--css-->', css.map(f => `<link rel="stylesheet" href="${f.replace('@', '')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
   for (const f of p.files || []) files.set(flat(f), fs.readFileSync(path.join(UI, f)));
   fs.mkdirSync(dir, { recursive: true }); for (const f of fs.readdirSync(dir)) if (!files.has(f)) fs.rmSync(path.join(dir, f));
