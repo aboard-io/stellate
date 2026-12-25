@@ -33,8 +33,6 @@ let genre = {
     reverb: 18, effect: {type: "chorus", amount: 40, mix: 60},
   },
   bassline: {style: "tresillo"},
-  melody: {by: {riff: 3, recite: 1}, notes: [6, 11], leaps: 24, repeats: 34},
-  style: {sound: "house", air: true, glue: 5},
   comping: {notes: [6, 8]},
   melody: {style: "deejay", notes: [5, 9], triplets: 4, rests: 34, chorus: "new"},
   percussion: {
@@ -48,6 +46,7 @@ let genre = {
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "THE FLOOR", level: 0,
   },
+  style: {sound: "house", air: true, glue: 5},
 }
 
 let reading = {

@@ -38,9 +38,6 @@ let genre = {
   },
   lead: {phrases: "vary", sings: "SOUL", echo: 25, reverb: 30},
   bassline: {style: "synth funk"},
-  comping: {style: "clav"},
-  melody: {style: "smooth soul", notes: [4, 8], triplets: 8, held: 58, repeats: 34},
-  style: {air: true},
   comping: {style: "smooth keys"},
   melody: {style: "smooth soul", notes: [4, 8]},
   rhythm: {
@@ -50,6 +47,7 @@ let genre = {
   voice: {
     sound: "Tenor duet, sung", plays: "thirds", player: "BACKING", level: -8,
   },
+  style: {air: true},
 }
 
 let reading = {

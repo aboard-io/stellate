@@ -42,9 +42,9 @@ let genre = {
   rhythm: {
     sound: "Electric guitar, model", plays: "sparse", player: "GUITAR", level: -6,
   },
-  style: {sound: "pop", mix: "SOFT ROCK", air: true, glue: 6},
   texture: {sound: "Soft saw pad", plays: "held", player: "SYNTH", level: -18},
   counter: {sound: "Tenor sax, model", plays: "varied", player: "SAX", level: -1},
+  style: {sound: "pop", mix: "SOFT ROCK", air: true, glue: 6},
 }
 
 let reading = {

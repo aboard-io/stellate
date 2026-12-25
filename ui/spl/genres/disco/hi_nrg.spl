@@ -36,8 +36,6 @@ let genre = {
   },
   lead: {phrases: "long", echo: 30, reverb: 55},
   comping: {style: "synth pop"},
-  melody: {style: "synth hook", notes: [6, 11], held: 48, leaps: 42, repeats: 26},
-  style: {sound: "trance", air: true},
   melody: {style: "dance pop", notes: [4, 8], held: 65},
   percussion: {
     sound: "Boom machine kit", steps: {bell: [2, 6, 10, 13, 14]}, bars: 1, player: "COWBELL",
@@ -45,6 +43,7 @@ let genre = {
   },
   counter: {sound: "Saw lead", plays: "answers", player: "SYNTH LEAD", level: -6},
   voice: {sound: "Tenor duet, sung", plays: "answers", player: "MEN", level: -8},
+  style: {sound: "trance", air: true},
 }
 
 let reading = {

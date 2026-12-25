@@ -44,7 +44,6 @@ let genre = {
     steps: {open_hat: [2, 6, 10, 14], snare: [{at: 4, hard: true}, {at: 12, hard: true}], kick: [0, 8]},
     player: "STOMP CLAP", level: 2,
   },
-  style: {air: true},
   rhythm: {
     sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: 8,
   },
@@ -52,7 +51,7 @@ let genre = {
   voice: {
     sound: "Wide choir, sung", plays: "unison", player: "EVERYBODY", level: 2,
   },
-  style: {sound: "folk", mix: "FOLK"},
+  style: {sound: "folk", mix: "FOLK", air: true},
 }
 
 let reading = {

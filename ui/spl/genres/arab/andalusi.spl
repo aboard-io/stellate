@@ -26,12 +26,10 @@ let genre = {
   melody: {
     style: "tarab", notes: [3, 6], triplets: 0, leaps: 14, phrases: {abab: 2, abac: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  counter: {sound: "Violin, model", plays: "unison", level: -2},
-  style: {sound: "world", air: true},
   drone: {sound: "Viola, model", plays: "drone", player: "REBAB, LOW"},
   counter: {sound: "Viola, model", plays: "varied", player: "REBAB", level: 2},
   voice: {sound: "Alto trio, sung", plays: "refrain", player: "OTHERS"},
+  style: {sound: "world", air: true},
 }
 
 let reading = {

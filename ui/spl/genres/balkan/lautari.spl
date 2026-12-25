@@ -36,9 +36,6 @@ let genre = {
   rhythm: {
     sound: "Accordion, model", plays: "stabs", player: "ACORDEON", level: -4,
   },
-  rhythm: {sound: "Dulcimer, model", plays: "arpeggio", level: -9},
-  counter: {sound: "Flute, model", plays: "unison", level: 1},
-  style: {air: false},
   texture: {
     sound: "Accordion, model", plays: "running", player: "ACORDEON", level: 8,
   },
@@ -46,7 +43,7 @@ let genre = {
   voice: {
     sound: "Lead singer, sung", plays: "skeleton", player: "BATRANUL", octave: -1, level: 3,
   },
-  style: {sound: "folk", mix: "BALKAN", glue: 3},
+  style: {sound: "folk", mix: "BALKAN", air: false, glue: 3},
 }
 
 let reading = {

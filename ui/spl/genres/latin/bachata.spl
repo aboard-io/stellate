@@ -55,16 +55,13 @@ let genre = {
     style: "bolero", notes: [5, 9], offbeat: 50, triplets: 6, leaps: 18, repeats: 34, held: 70,
     chorus: {higher: 2, new: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  rhythm: {sound: "Nylon guitar, model", plays: "arpeggio", level: 0},
-  style: {air: true},
   percussion: {
     sound: "Hand drum kit, model", steps: {bell: [0, 4, 8, 12]}, bars: 1, player: "BELL", level: -18,
   },
   rhythm: {sound: "Steel guitar, model", plays: "strum", player: "SEGUNDA", level: -3},
   counter: {sound: "Electric guitar, model", plays: "running", player: "LEAD GUITAR", octave: 1, level: 8},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "CORO", level: -4},
-  style: {glue: 3},
+  style: {air: true, glue: 3},
 }
 
 let reading = {

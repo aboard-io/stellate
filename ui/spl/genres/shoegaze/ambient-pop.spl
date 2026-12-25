@@ -14,11 +14,9 @@ let genre = {
     kick: [0, 10],
     snare: [8],
     hat: [0, 6, 8, 14],
-    level: 1, reverb: 44,
-  },
-  bass: {sound: "Finger bass, model", player: "FINGER BASS", level: 2, chorus: 5},
     always: none,
     kit: "Twelve-bit kit, sampled", level: -3, reverb: 44,
+  },
   beat: {style: "sparse"},
   bass: {sound: "Fretless bass, sampled", chorus: 5, reverb: 0},
   chords: {

@@ -40,11 +40,11 @@ let genre = {
   rhythm: {
     sound: "Electric guitar, model", plays: "arpeggio", player: "CLEAN GTR", level: -6,
   },
-  style: {sound: "rock", air: false},
   texture: {
     sound: "String section, sampled", plays: "held", player: "STRINGS", level: -10,
   },
   counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: -4},
+  style: {sound: "rock", air: false},
 }
 
 let reading = {

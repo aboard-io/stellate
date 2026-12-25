@@ -21,9 +21,6 @@ let genre = {
   },
   comping: {style: "heterophony"},
   melody: {style: "estampie"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  drone: {sound: "Harmonium, model", plays: "drone", level: -13},
-  style: {air: false},
   percussion: {
     sound: "World kit, model",
     steps: {kick: [{at: 0, hard: true}, 8], snare: [4, {at: 10, chance: 60}]}, bars: 1,
@@ -36,6 +33,7 @@ let genre = {
   counter: {
     sound: "Recorder, model", plays: "varied", player: "PIPE", octave: 1, level: -6,
   },
+  style: {air: false},
 }
 
 let reading = {

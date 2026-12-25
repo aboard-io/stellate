@@ -36,11 +36,11 @@ let genre = {
     style: "folk song", by: {recite: 2, song: 2}, notes: [3, 6], rhythms: [[0, 2, 4, 6, 8], [2, 4, 6, 8, 10], [0, 4, 6, 8]],
     pickups: 60, leaps: 18, repeats: 42, range: [-4, 5], triplets: none, phrases: {abcd: 2, abab: 1},
   },
-  style: {air: true},
   texture: {sound: "French horn, model", plays: "oompah", player: "CHARCHETA", level: -4},
   rhythm: {sound: "Tuba, model", plays: "sparse", player: "TUBA", octave: -1, level: 8},
   counter: {sound: "Twelve-string, model", plays: "running", player: "REQUINTO", octave: 1, level: 18},
   voice: {sound: "Trombone, model", plays: "varied", player: "TROMBONE", octave: 0, level: 3},
+  style: {air: true},
 }
 
 let reading = {

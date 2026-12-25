@@ -37,14 +37,13 @@ let genre = {
   comping: {style: "sampled chord"},
   melody: {style: "quiet song", notes: [3, 7], rests: 45},
   flow: {style: "boom bap"},
-  counter: {sound: "String section, sampled", plays: "counter", level: -4},
-  style: {sound: "chill", mix: "TRIP HOP", air: true},
   texture: {
     sound: "Smeared strings", plays: "held", player: "OLD RECORD", level: -10,
   },
   counter: {
     sound: "Muted trumpet, model", plays: "own", player: "TRUMPET", level: -5,
   },
+  style: {sound: "chill", mix: "TRIP HOP", air: true},
 }
 
 let reading = {

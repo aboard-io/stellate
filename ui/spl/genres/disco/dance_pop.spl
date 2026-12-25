@@ -34,7 +34,6 @@ let genre = {
   bassline: {style: "pop bass"},
   comping: {style: "synth pop"},
   melody: {style: "dance pop"},
-  style: {air: true},
   percussion: {
     sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: -11,
   },
@@ -43,6 +42,7 @@ let genre = {
   },
   counter: {sound: "Poly brass", plays: "answers", player: "SYNTH BRASS", level: -8},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "BACKING", level: -7},
+  style: {air: true},
 }
 
 let reading = {

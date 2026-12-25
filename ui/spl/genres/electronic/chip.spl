@@ -29,9 +29,8 @@ let genre = {
   lead: {sound: "Chip vibrato lead", player: "PULSE ONE", level: 1, pan: 10},
   bassline: {style: "synth octaves"},
   comping: {style: "arpeggiator"},
-  melody: {style: "chip"},
-  style: {sound: "chip", mix: "CHIP", air: true},
   melody: {style: "chip", by: {riff: 3, arpeggio: 1, sequence: 2}, notes: [6, 11]},
+  style: {sound: "chip", mix: "CHIP", air: true},
 }
 
 let reading = {

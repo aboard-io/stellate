@@ -36,8 +36,6 @@ let genre = {
   rhythm: {
     sound: "Steel guitar, model", plays: "boom chick", player: "GUITAR", level: -8,
   },
-  counter: {sound: "Banjo, model", plays: "running", level: -1},
-  voice: {sound: "Violin, model", line: [[0, 8, 8], [8, 5, 8]], level: 0},
   style: {sound: "folk", mix: "BLUEGRASS", air: true, glue: 3},
 }
 

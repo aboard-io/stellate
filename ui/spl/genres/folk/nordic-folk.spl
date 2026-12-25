@@ -7,13 +7,11 @@ let genre = {
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  drums: {kit: "Standard kit, sampled", reverb: 13},
-  bass: {player: "BASS", level: 2, reverb: 3},
-  chords: {sound: "Dulcimer, model", player: "HARP", level: -1, pan: -22, echo: 10},
   form: {
     even: true,
     sections: [{role: "verse", name: "First call", bars: 8, with: ["lead"]}, {role: "verse", name: "Horn", bars: 8, with: ["lead", "voice"]}, {role: "bridge", name: "Down the hill", bars: 8, with: ["lead", "voice", "bass"]}, {role: "chorus", name: "Two farms", bars: 8, with: ["lead", "voice", "bass", "counter"]}, {role: "verse", name: "Home", bars: 8, with: ["lead", "bass"], tempo: [96, 76]}],
     key_change: -1,
+  },
   practice: "flexible", turns: [2, 2],
   dials: {graces: 18, slides: 20, room: 10, rubato: 40, pauses: 35, echo: 40},
   drums: {plays: false, kit: "World kit, model"},
@@ -21,6 +19,7 @@ let genre = {
     sound: "Cello, model", player: "NYCKELHARPA",
     line: [[0, 1, 16]],
     level: -6, pan: -10, reverb: 40,
+  },
   chords: {sound: "Viola, model", player: "NOBODY"},
   lead: {
     sound: "Soprano, sung", player: "HERDER", phrases: "hold", sings: "THROAT", octave: 1,

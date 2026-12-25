@@ -1,5 +1,5 @@
-# MODAL JAZZ: one scale and one bass note for the whole tune. The middle eight hangs the chord on a fourth and
-# lets it go again. The bass asks, the piano answers in fourths, and the muted trumpet leaves most of it empty.
+# MODAL JAZZ: one scale and one bass note for eight bars at a time. The middle eight moves the whole thing a step up,
+# then home. The bass asks, the piano answers in fourths, and the muted trumpet leaves most of it empty.
 let genre = {
   name: "MODAL JAZZ", from: "JAZZ", year: 1959, tempo: [126, 144],
   feel: {swing: 62},
@@ -7,10 +7,10 @@ let genre = {
   harmony: {
     verse: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
     chorus: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
-    bridge: [{chord: 1, as: "sus4"}, {chord: 1, as: "sus4"}, {chord: 1, as: "sus4"}, {chord: 1, as: "sus4"}, {chord: 1, as: "sus4"}, {chord: 1, as: "sus4"}, {chord: 1, as: "sus4"}, {chord: 1, as: "sus4"}],
+    bridge: [{chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}],
   },
   form: {
-    sections: [{role: "intro", name: "Bass and piano", bars: 8, with: ["bass", "chords"]}, {role: "head", name: "First mode", bars: 8}, {role: "head", name: "First mode", bars: 8}, {role: "bridge", name: "On the fourth", bars: 8}, {role: "head", name: "First mode", bars: 8}, {role: "solo", name: "Piano", bars: 16, with: ["drums", "bass", "chords"]}, {role: "solo", name: "Trumpet", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "On the fourth", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "First mode", bars: 8}, {role: "outro", name: "Fade", bars: 4}],
+    sections: [{role: "intro", name: "Bass and piano", bars: 8, with: ["bass", "chords"]}, {role: "head", name: "First mode", bars: 8}, {role: "head", name: "First mode", bars: 8}, {role: "bridge", name: "Second mode", bars: 8}, {role: "head", name: "First mode", bars: 8}, {role: "solo", name: "Piano", bars: 16, with: ["drums", "bass", "chords"]}, {role: "solo", name: "Trumpet", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Second mode", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "First mode", bars: 8}, {role: "outro", name: "Fade", bars: 4}],
   },
   dials: {
     graces: none, bends: none, varies: 20, room: 30, fours: none, walking: 45, comping: 40,
@@ -49,7 +49,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["dorian"],
   steps: {bell: [0, 4, 8, 12], hat: [4, 12]},
-  chords: "one",
+  chords: "few",
   has: ["muted trumpet", "tenor sax", "grand piano", "upright bass", "jazz ride"],
   lacks: ["singer", "guitar"],
   rhythm: "A relaxed swing on the ride with the hi-hat on two and four. The snare hardly speaks.",
@@ -67,5 +67,5 @@ let reading = {
   articles: ["Modal jazz", "So What (Miles Davis composition)", "Kind of Blue", "Milestones (instrumental composition)"],
   sure: "well",
   own: ["Tempos"],
-  cannot: ["A middle eight in a second mode, as in So What and Milestones: this genre is held to one chord, so the middle eight only suspends it"],
+  cannot: ["A middle eight a half step up, as in So What: a chord stands on a note of the scale, so it moves a whole step, as in Milestones"],
 }

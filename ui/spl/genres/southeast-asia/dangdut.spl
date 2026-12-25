@@ -45,9 +45,6 @@ let genre = {
     rhythms: [[0, 2, 4, 6, 8, 12], [2, 3, 4, 6, 8, 10, 12], [0, 3, 4, 6, 8, 10], [4, 6, 8, 10, 11, 12]],
     figures: [[1, -1, 1, -1], [-1, -1, 1]],
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -8},
-  voice: {sound: "Flute, model", plays: "answers", level: -18},
-  style: {air: false, glue: 6},
   percussion: {
     sound: "Hand drum kit, model", steps: {open_hat: [{at: 4, hard: true}, {at: 12, hard: true}], hat: [0, 2, 4, 6, 8, 10, 12, 14]}, bars: 1,
     player: "TAMBOURINE", level: -10,
@@ -56,7 +53,7 @@ let genre = {
   texture: none,
   counter: {sound: "Fuzz guitar, sampled", plays: "varied", player: "LEAD GUITAR", level: -6},
   voice: {sound: "Flute, model", plays: "varied", player: "SULING", octave: 1, level: 0},
-  style: {glue: 4},
+  style: {air: false, glue: 4},
 }
 
 let reading = {

@@ -25,24 +25,19 @@ let genre = {
     sound: "Lead singer, sung", player: "SINGER", phrases: "vary", level: 3, pan: 0, reverb: 16,
   },
   bassline: {style: "two beat walks"},
-  comping: {style: "boom chick"},
-  melody: {
-    style: "reel", by: {song: 2, line: 2, arpeggio: 1}, solo: {line: 2, arpeggio: 2}, rests: 10,
-    leaps: 40, chromatic: 10,
-  },
-  rhythm: {sound: "Mandolin, model", plays: "skank", level: -21},
-  counter: {sound: "Banjo, model", plays: "running", level: -7},
-  voice: {sound: "Tenor duet, sung", plays: "thirds", level: 1},
-  style: {air: false, glue: 2},
   comping: {style: "strum", by: "offbeats"},
   melody: {style: "country", range: [1, 9]},
   rhythm: {
     sound: "Steel guitar, model", plays: "boom chick", player: "GUITAR", level: -4,
+  },
   texture: {
     sound: "Violin, model", plays: "unison", player: "FIDDLE", octave: 1, level: 2,
+  },
   counter: {sound: "Banjo, model", plays: "running", player: "BANJO", level: 6},
   voice: {
     sound: "Tenor duet, sung", plays: "thirds", player: "TENOR", octave: 1, level: -6,
+  },
+  style: {air: false, glue: 2},
 }
 
 let reading = {

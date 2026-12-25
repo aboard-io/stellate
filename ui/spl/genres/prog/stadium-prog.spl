@@ -34,12 +34,12 @@ let genre = {
   melody: {
     style: "anthem", by: {song: 3, sequence: 1}, notes: [3, 7], offbeat: 26, leaps: 40,
   },
-  style: {sound: "hard-rock", air: false},
   texture: {sound: "Glass pad", plays: "arpeggio", player: "SEQUENCE", level: 2},
   counter: {
     sound: "Gliding lead guitar", plays: "varied", player: "LEAD GTR", level: 5,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -10},
+  style: {sound: "hard-rock", air: false},
 }
 
 let reading = {

@@ -30,8 +30,7 @@ let genre = {
   counter: {
     sound: "Flute, model", plays: "varied", player: "SHEPHERD", octave: 0, level: 4,
   },
-  style: {sound: "world", mix: "BALKAN", air: true, glue: 2},
-  style: {sound: "folk", mix: "FOLK", glue: 0},
+  style: {sound: "folk", mix: "FOLK", air: true, glue: 0},
 }
 
 let reading = {

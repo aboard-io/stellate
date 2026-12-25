@@ -41,11 +41,10 @@ let genre = {
   counter: {
     sound: "Accordion, model", plays: "answers", player: "ACCORDION", octave: 1, level: 3,
   },
-  style: {sound: "folk", mix: "SCHLAGER", air: true, glue: 3},
   voice: {
     sound: "Violin, model", plays: "counter", player: "VIOLINS", octave: 2, level: 2,
   },
-  style: {sound: "classical", mix: "SCHLAGER", glue: 3},
+  style: {sound: "classical", mix: "SCHLAGER", air: true, glue: 3},
 }
 
 let reading = {

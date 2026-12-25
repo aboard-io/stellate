@@ -16,7 +16,6 @@ let genre = {
     kind: "plain", plan: "solo",
     words: ["Avinu malkenu", "shema kolenu", "chanenu vaanenu", "ki en banu maasim", "ase imanu tsedaka"],
   },
-  bass: {sound: "Low chant, sung", player: "BASSES", level: -1, reverb: 50},
   bass: {sound: "Low chant, sung", player: "BASSES", level: -1, reverb: 40},
   chords: {
     sound: "Schola, sung", player: "ORGAN",

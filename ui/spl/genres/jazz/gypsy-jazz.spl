@@ -38,10 +38,8 @@ let genre = {
   bassline: {style: "two beat walks"},
   comping: {style: "gypsy pump"},
   melody: {style: "gypsy jazz"},
-  rhythm: {sound: "Steel guitar, model", plays: "gypsy pump", level: -14},
-  voice: {sound: "Violin, model", plays: "thirds", level: -4},
-  style: {sound: "jazz", mix: "JAZZ", air: true, glue: 2},
   rhythm: {sound: "Steel guitar, model", plays: "gypsy pump", level: -8},
+  style: {sound: "jazz", mix: "JAZZ", air: true, glue: 2},
 }
 
 let reading = {

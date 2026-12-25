@@ -50,10 +50,6 @@ let genre = {
   bassline: {style: "slap funk"},
   comping: {style: "smooth keys"},
   melody: {style: "city lights"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -12},
-  counter: {sound: "Brass section, model", plays: "stabs", level: 3},
-  voice: {sound: "Alto trio, sung", plays: "thirds", level: -1},
-  style: {sound: "dance-pop", mix: "CITY POP", air: true},
   percussion: {
     sound: "Hand drum kit, model", steps: {tom: [6, 7, 14], snare: [2, 11], hat: [0, 2, 4, 6, 8, 10, 12, 14]}, bars: 1,
     player: "CONGAS", level: -6,
@@ -62,7 +58,7 @@ let genre = {
   texture: {sound: "String machine", plays: "slow pads", player: "STRING SYNTH", level: -10},
   counter: {sound: "Brass section, model", plays: "varied", player: "BRASS", level: 0},
   voice: {sound: "Alto trio, sung", plays: "sixths", player: "BACKING", level: -4},
-  style: {sound: "dance-pop", mix: "CITY POP", glue: 3},
+  style: {sound: "dance-pop", mix: "CITY POP", air: true, glue: 3},
 }
 
 let reading = {

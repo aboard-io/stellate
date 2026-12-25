@@ -43,9 +43,6 @@ let genre = {
   melody: {
     style: "ranch song", notes: [4, 7], offbeat: 20, triplets: 12, repeats: 26,
   },
-  counter: {sound: "Clarinet, model", plays: "thirds", level: -6},
-  voice: {sound: "Trombone, model", plays: "answers", level: -8},
-  style: {sound: "latin", mix: "MEXICAN", air: true},
   percussion: {
     sound: "Orchestral kit, sampled", steps: {kick: [{at: 0, hard: true}, {at: 8, hard: true}], open_hat: [4, 12]},
     bars: 1, player: "TAMBORA", level: -2,
@@ -53,6 +50,7 @@ let genre = {
   texture: {sound: "Trumpet, model", plays: "unison", player: "TRUMPETS", octave: 1, level: 2},
   counter: {sound: "Clarinet, model", plays: "varied", player: "CLARINETS", octave: 1, level: 4},
   voice: {sound: "Trombone, model", plays: "sixths", player: "TROMBONES", level: 3},
+  style: {sound: "latin", mix: "MEXICAN", air: true},
 }
 
 let reading = {

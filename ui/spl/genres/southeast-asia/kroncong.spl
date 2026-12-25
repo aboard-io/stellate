@@ -26,8 +26,6 @@ let genre = {
   drums: {plays: false},
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 1, reverb: 10},
   chords: {
-    sound: "Nylon guitar, model", player: "NYLON GUITAR", plays: "line", amp: "nylon", level: 2,
-    reverb: 28, grows: {type: "HALL 16", low: 4, high: 12},
     sound: "Nylon guitar, model", player: "GUITAR", plays: "line", level: 16, pan: -14, reverb: 16,
   },
   lead: {
@@ -40,9 +38,6 @@ let genre = {
     style: "folk song", notes: [4, 7], rests: 20, leaps: 34, held: 92, range: [-4, 9], pickups: 45,
     rhythms: [[2, 4, 6, 8, 12], [0, 6, 8, 12], [2, 3, 4, 8, 14], [4, 6, 8, 10, 12]],
   },
-  rhythm: {sound: "Ukulele, model", plays: "skank", level: -10},
-  counter: {sound: "Flute, model", plays: "running", level: -10},
-  style: {sound: "world", mix: "SE ASIAN", air: true, glue: 3},
   percussion: {sound: "Hand drum kit, model", steps: {tom: [0, 3, 6, 8, 11, 14], kick: [{at: 8, chance: 40}]}, bars: 1, player: "CELLO", level: -10},
   rhythm: {
     sound: "Ukulele, model", player: "CAK", level: 12,
@@ -54,7 +49,7 @@ let genre = {
   },
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: -1},
   voice: {sound: "Flute, model", plays: "varied", player: "FLUTE", level: 1},
-  style: {sound: "world", mix: "SE ASIAN", glue: 2},
+  style: {sound: "world", mix: "SE ASIAN", air: true, glue: 2},
 }
 
 let reading = {

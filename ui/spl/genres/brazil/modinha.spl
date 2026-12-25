@@ -36,9 +36,9 @@ let genre = {
     style: "slow air", notes: [4, 8], rhythms: [[0, 4, 6, 8, 12], [2, 4, 6, 8, 10, 12], [0, 3, 4, 8, 11, 12]],
     leaps: 34, range: [-1, 9], chorus: {higher: 2, new: 2},
   },
-  style: {sound: "latin", mix: "BRAZIL", air: true, glue: 2},
   counter: {sound: "Flute, model", plays: "varied", player: "FLUTE", level: 0},
   voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: -1},
+  style: {sound: "latin", mix: "BRAZIL", air: true, glue: 2},
 }
 
 let reading = {

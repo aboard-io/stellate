@@ -50,9 +50,9 @@ let genre = {
     steps: {tom: [6, 7, 14, {at: 15, chance: 50}], hat: [0, 2, 4, 6, 8, 10, 12, 14], bell: [{at: 3, chance: 50}, {at: 11, chance: 50}]},
     player: "CONGA", level: -13,
   },
-  style: {sound: "house", mix: "HOUSE", air: true, glue: 5},
   texture: {sound: "String section, sampled", plays: "held", player: "STRINGS"},
   voice: {sound: "Tenor duet, sung", plays: "refrain", player: "THE CREW"},
+  style: {sound: "house", mix: "HOUSE", air: true, glue: 5},
 }
 
 let reading = {

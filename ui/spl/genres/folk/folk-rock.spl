@@ -38,10 +38,6 @@ let genre = {
     shape: {falls: 3, arch: 2}, leaps: 14, repeats: 28, phrases: {aabb: 1, abac: 2},
     chorus: {higher: 3, new: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 0},
-  rhythm: {sound: "Twelve-string, model", plays: "strum", level: -11},
-  voice: {sound: "Tenor duet, sung", plays: "thirds", level: -9},
-  style: {air: false},
   percussion: {
     sound: "Hand drum kit, model",
     steps: {open_hat: [0, 2, {at: 4, hard: true}, 6, 8, 10, {at: 12, hard: true}, 14]},
@@ -55,7 +51,7 @@ let genre = {
     line: [[0, 1, 2], [2, 5, 2], [4, 8, 2], [6, 9, 2], [8, 8, 2], [10, 5, 2], [12, 6, 2], [14, 5, 2], [16, 1, 2], [18, 5, 2], [20, 8, 2], [22, 9, 2], [24, 8, 2], [26, 7, 2], [28, 5, 2], [30, 4, 2]],
     player: "TWELVE", level: 14,
   },
-  style: {sound: "rock", mix: "FOLK"},
+  style: {sound: "rock", mix: "FOLK", air: false},
 }
 
 let reading = {

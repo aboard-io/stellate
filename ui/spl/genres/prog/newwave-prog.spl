@@ -32,9 +32,9 @@ let genre = {
     style: "rock song", by: {arpeggio: 2, song: 2}, solo: "line", notes: [3, 6], offbeat: 40,
     leaps: 30,
   },
-  style: {air: true},
   rhythm: {sound: "Square lead", plays: "arpeggio", player: "SEQUENCE", level: -14},
   texture: {sound: "Poly synth", plays: "held", player: "SYNTH", level: -14},
+  style: {air: true},
 }
 
 let reading = {

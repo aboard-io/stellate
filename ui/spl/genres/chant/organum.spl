@@ -7,7 +7,6 @@ let genre = {
     graces: 3, melisma: 10, lilt: 15, rubato: 15, pauses: 20, slows: 20, swells: none,
   },
   chant: {plan: "organum"},
-  bass: {line: [[0, 1, 12]]},
   bass: {line: [[0, 1, 12]], level: 1},
   chords: {
     sound: "Cantor, sung",

@@ -40,14 +40,13 @@ let genre = {
   bassline: {style: "dembow"},
   comping: {style: "dembow"},
   melody: {style: "dembow voice"},
-  voice: {sound: "Alto, sung", plays: "answers", level: 8},
-  style: {sound: "reggae", mix: "REGGAETON", air: true, glue: 5},
   percussion: {
     sound: "Boom machine kit", steps: {rim: [3, 6, 11, 14], clap: [{at: 14, chance: 50}]}, bars: 1,
     player: "PALITO", level: -8,
   },
   texture: {sound: "Soft saw pad", plays: "pads", player: "PAD", level: -8},
   voice: {sound: "Alto, sung", plays: "answers", player: "SECOND VOICE", level: 4},
+  style: {sound: "reggae", mix: "REGGAETON", air: true, glue: 5},
 }
 
 let reading = {

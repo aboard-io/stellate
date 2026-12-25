@@ -39,12 +39,11 @@ let genre = {
     shape: {falls: 4, arch: 1}, leaps: 18, repeats: 22, phrases: {abac: 3, aabb: 1},
     chorus: {higher: 3, new: 1},
   },
-  style: {air: false},
   counter: {sound: "Cello, model", plays: "counter", player: "BOWED BASS", level: 0},
   voice: {
     sound: "Tenor duet, sung", plays: "thirds", player: "SAME SINGER", level: -8,
   },
-  style: {sound: "folk", mix: "FOLK", glue: 2},
+  style: {sound: "folk", mix: "FOLK", air: false, glue: 2},
 }
 
 let reading = {

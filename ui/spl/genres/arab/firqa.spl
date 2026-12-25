@@ -14,11 +14,6 @@ let genre = {
     trills: 12, melisma: 12, tremolo: 10, varies: none, rubato: none, swells: 30, touch: 62,
   },
   drums: {
-    kick: [{at: 0, hard: true}, 8],
-    hat: [{at: 4, chance: 50}, {at: 12, chance: 50}],
-    rim: [2, {at: 3, chance: 30}, 6, {at: 10, chance: 30}, 12, {at: 14, chance: 40}],
-    then: [{kick: [{at: 0, hard: true}, 6, 8], rim: [2, 3, 5, 10, 11, 12, 14]}],
-    cycle: false, kit: "World kit, sampled", level: 0, reverb: 22,
     snare: [2, 6, {at: 12, hard: true}, {at: 15, chance: 30}],
     hat: [{at: 4, chance: 50}, 10, {at: 14, chance: 60}],
     always: {kick: [0, 8], snare: [2, 6, 12]},

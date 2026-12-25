@@ -44,8 +44,8 @@ let genre = {
   melody: {
     style: "smooth jazz", by: {riff: 3, line: 1}, offbeat: 68, rests: 36, repeats: 28,
   },
-  style: {sound: "chill", mix: "JAZZ", air: true, glue: 5},
   percussion: {sound: "Hand drum kit, model", plays: "congas", level: -4},
+  style: {sound: "chill", mix: "JAZZ", air: true, glue: 5},
 }
 
 let reading = {

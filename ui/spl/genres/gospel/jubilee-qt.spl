@@ -28,13 +28,9 @@ let genre = {
     player: "LEAD", phrases: "hold", pan: 0, reverb: 16, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "vocal bass"},
-  melody: {
-    style: "gospel", by: {answer: 3, song: 1}, notes: [5, 8], offbeat: 34, triplets: 12,
-    rests: 24,
-  },
-  style: {air: true},
   comping: {rhythms: [[0, 6, 10], [2, 6, 10, 14], [0, 4, 6, 12]]},
   melody: {style: "gospel", by: {answer: 3, song: 1}, notes: [5, 8], rests: 24},
+  style: {air: true},
 }
 
 let reading = {

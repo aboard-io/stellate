@@ -7,14 +7,12 @@ let genre = {
   harmony: {
     verse: [[1, 4, 5, 1], [1, 4, 1, 5]], chorus: [[1, 4, 5, 1], [1, 4, 5, 4]], held: false,
   },
-  form: {plan: "dance", bars: 16},
-  turns: none,
-  timeline: {follow: none},
   form: {
     even: true,
     sections: [{role: "intro", name: "Bass and drums", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "chorus", name: "Choir", bars: 16}, {role: "verse", name: "Song", bars: 16}, {role: "chorus", name: "Choir", bars: 16}, {role: "break", name: "Bass", bars: 8, with: ["drums", "bass", "percussion", "rhythm"]}, {role: "solo", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Choir, brass", bars: 16}, {role: "outro", name: "Last turn", bars: 4}],
   },
   turns: [2, 2],
+  timeline: {steps: none, follow: none},
   dials: {
     slides: 10, thirds: none, locked: 15, stops: 10, octaves: 20, broken: none, busy: 58,
     cross: 10, lilt: none,

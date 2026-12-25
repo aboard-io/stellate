@@ -9,12 +9,11 @@ let genre = {
     voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
     bridge: [1, 1, 1, 1],
   },
-  form: {even: true},
-  timeline: {follow: none},
   form: {
     plan: "song", bars: 8, even: true,
     sections: [{role: "verse", name: "Kick", bars: 8, with: ["drums"]}, {role: "verse", name: "Bass line", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "Pattern", bars: 16, with: ["drums", "bass", "chords"]}, {role: "chorus", name: "Second line", bars: 16}, {role: "verse", name: "No kick", bars: 8, with: ["chords", "lead"]}, {role: "chorus", name: "All of it", bars: 16}, {role: "verse", name: "Pattern alone", bars: 8, with: ["drums", "chords"]}, {role: "verse", name: "Drums out", bars: 8, with: ["drums"]}],
   },
+  timeline: {steps: none, follow: none},
   dials: {
     layers: 50, dropouts: 25, octaves: none, hat_rolls: 10, claps: none, cross: 25,
     pocket: none, space: none, echo: 20, dirt: 20,

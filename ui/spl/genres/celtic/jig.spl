@@ -35,11 +35,6 @@ let genre = {
     sound: "Violin, model", player: "FIDDLE", phrases: "pairs", level: 4, pan: 14, reverb: 18,
   },
   bassline: {style: "jig"},
-  comping: {style: "jig"},
-  melody: {style: "jig"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: 5},
-  counter: {sound: "Tin whistle, sampled", plays: "unison", level: 4},
-  style: {sound: "folk", mix: "CELTIC", air: true},
   melody: {
     style: "jig", by: {song: 3, sequence: 2}, notes: [10, 12],
     rhythms: [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [0, 2, 3, 4, 5, 6, 7, 8, 9, 11], [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11]],
@@ -59,7 +54,7 @@ let genre = {
     sound: "Flute, model", plays: "unison", player: "WHISTLE", octave: 1, level: 2,
   },
   voice: {sound: "Oboe, model", plays: "varied", player: "PIPES", level: 0},
-  style: {sound: "folk", mix: "CELTIC", glue: 2},
+  style: {sound: "folk", mix: "CELTIC", air: true, glue: 2},
 }
 
 let reading = {

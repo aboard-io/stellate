@@ -43,14 +43,11 @@ let genre = {
     steps: {kick: [0, 8], snare: [2, 6, 12, {at: 14, chance: 50}], clap: [3, 6, {at: 10, chance: 50}, 11, 14], hat: [0, 4, 8, 12]},
     player: "TABLA, CLAPS", level: -3,
   },
-  melody: {style: "arab pop", by: {riff: 2, song: 3}, notes: [5, 9], repeats: 34},
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -7},
-  counter: {sound: "String section, sampled", plays: "answers", level: -16},
-  style: {sound: "dance-pop", air: true, glue: 5},
   counter: {
     sound: "String section, sampled", plays: "own", player: "STRINGS", level: 4,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "GIRLS"},
+  style: {sound: "dance-pop", air: true, glue: 5},
 }
 
 let reading = {

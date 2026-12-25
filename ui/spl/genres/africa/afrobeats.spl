@@ -43,10 +43,6 @@ let genre = {
   },
   bassline: {style: "tresillo", held: 60},
   comping: {style: "smooth keys"},
-  melody: {style: "afropop voice"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
-  voice: {sound: "Alto, sung", plays: "answers", level: -3},
-  style: {sound: "dance-pop", air: false},
   melody: {style: "afropop voice", rests: 34, chorus: "simpler"},
   percussion: {
     sound: "Hand drum kit, model",
@@ -57,6 +53,7 @@ let genre = {
     sound: "Electric guitar, model", plays: "running", player: "GUITAR", octave: 0, level: 24,
   },
   voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: 20},
+  style: {sound: "dance-pop", air: false},
 }
 
 let reading = {

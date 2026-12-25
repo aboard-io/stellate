@@ -25,13 +25,10 @@ let genre = {
     sound: "Koto, model", player: "STOPPED", phrases: "pairs", octave: -1, level: 14, dark: 0,
     pan: 0, reverb: 18, moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "gong"},
-  comping: {style: "sparse"},
-  melody: {style: "long string"},
-  style: {sound: "world", mix: "EAST ASIAN", air: true, glue: 2},
   bassline: {style: "gong", rhythms: [[0], [0, 12], [8]]},
   melody: {style: "long string", notes: [2, 5], rests: 38, leaps: 40},
   voice: {sound: "Koto, model", plays: "varied", player: "HARMONICS", octave: 1, level: 20},
+  style: {sound: "world", mix: "EAST ASIAN", air: true, glue: 2},
 }
 
 let reading = {

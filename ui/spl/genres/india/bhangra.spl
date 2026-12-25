@@ -39,9 +39,6 @@ let genre = {
     rhythms: [[0, 3, 4, 6, 8, 11, 12, 14], [0, 2, 3, 6, 8, 10, 11, 14]], phrases: "aaab",
   },
   melody: {style: "bhangra"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "second drum", level: -5},
-  voice: {sound: "Tenor duet, sung", plays: "answers", level: -6},
-  style: {sound: "world", mix: "INDIAN", air: true},
   percussion: {
     sound: "Hand drum kit, model", steps: {open_hat: [0, 4, 8, 12], clap: [4, 12]},
     player: "CHIMTA", level: 24,
@@ -50,6 +47,7 @@ let genre = {
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "DANCERS", level: -1,
   },
+  style: {sound: "world", mix: "INDIAN", air: true},
 }
 
 let reading = {

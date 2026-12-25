@@ -33,33 +33,20 @@ let genre = {
     level: 2, echo: 12, effect: none,
   },
   chords: {
-    sound: "Clav, model", player: "PAD", level: 1, dark: 1, pan: -12, chorus: 0, echo: 8,
-    reverb: 25, effect: {type: "phaser", amount: 45, mix: 90},
-    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
-  },
-  lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: false, level: -1, pan: 25,
-    echo: 25, reverb: 24, effect: {type: "warm", amount: 60, mix: 90},
-    grows: {type: "DIODE CLIP", low: 4, high: 16},
-  },
-  comping: {style: "pads"},
-  melody: {
-    style: "synth hook", by: {sequence: 3, riff: 1}, offbeat: 34, held: 80,
-    shape: {rises: 2, falls: 2},
-  },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 0},
-  counter: {sound: "String section, sampled", plays: "counter", level: -20},
-  style: {air: true, glue: 4},
     sound: "String section, sampled", player: "STRINGS", level: -2, pan: -10, reverb: 35,
+  },
   lead: {phrases: "long", sings: "AIRY", level: 0, echo: 35, reverb: 40},
   comping: {style: "slow pads"},
   melody: {style: "quiet song", notes: [2, 6], held: 80, rests: 35, repeats: 35},
   percussion: {
     sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: -9,
+  },
   texture: {
     sound: "String machine", plays: "held", player: "STRING SYNTH", level: -12,
+  },
   counter: {sound: "Violin, model", plays: "counter", player: "VIOLINS", level: -9},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -3},
+  style: {air: true, glue: 4},
 }
 
 let reading = {

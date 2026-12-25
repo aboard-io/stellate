@@ -47,8 +47,6 @@ let genre = {
   voice: {
     sound: "Gliding lead guitar", plays: "answers", player: "STEEL", level: -8,
   },
-  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -9},
-  counter: {sound: "Violin, model", plays: "answers", level: -11},
   style: {mix: "COUNTRY", air: false},
 }
 

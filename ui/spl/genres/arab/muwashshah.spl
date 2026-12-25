@@ -30,9 +30,6 @@ let genre = {
     style: "tarab", by: "song", notes: [4, 8], triplets: 0, phrases: {abab: 2, aabb: 2},
     chorus: {higher: 2, new: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  counter: {sound: "Violin, model", plays: "unison", level: -4},
-  style: {air: false, glue: 2},
   percussion: {
     sound: "World kit, model",
     steps: {hat: [0, 4, 6, 8, 10, 12, 14, 18], open_hat: [{at: 0, chance: 30}]}, player: "RIQ",
@@ -43,6 +40,7 @@ let genre = {
   voice: {
     sound: "Bass choir, sung", plays: "unison", player: "CHORUS", octave: -1, level: -12,
   },
+  style: {air: false, glue: 2},
 }
 
 let reading = {

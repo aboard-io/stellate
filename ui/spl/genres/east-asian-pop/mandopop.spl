@@ -44,11 +44,11 @@ let genre = {
     style: "ballad", notes: [5, 9], held: 76, leaps: 24, figures: [[-1, -1, 1], [1, -1, -1]], repeats: 28,
     rhythms: [[0, 2, 3, 4, 6, 7, 8, 12], [2, 3, 4, 6, 8, 10, 11, 12], [0, 3, 4, 6, 7, 8, 10], [4, 6, 7, 8, 10, 12]],
   },
-  style: {air: false},
   texture: {sound: "String quartet, model", plays: "film strings", player: "STRINGS", level: -2},
   rhythm: {sound: "Tine piano, model", plays: "smooth keys", player: "ELEC. PIANO", level: 0},
   counter: {sound: "Koto, model", plays: "varied", player: "GUZHENG", octave: 1, level: 8},
   voice: {sound: "Alto trio, sung", plays: "sixths", player: "BACKING", level: -6},
+  style: {air: false},
 }
 
 let reading = {

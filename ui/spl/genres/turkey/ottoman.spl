@@ -33,14 +33,12 @@ let genre = {
     style: "maqam", by: {song: 4, unfold: 1}, notes: [4, 8], triplets: 0, rests: 16,
     phrases: {abac: 2, abcd: 2}, chorus: "new",
   },
-  drone: {sound: "Double bass, model", plays: "drone", level: -12},
-  counter: {sound: "Violin, model", plays: "unison", level: 2},
-  style: {sound: "world", mix: "ARABIC", air: true, glue: 2},
   drone: {
     sound: "Double bass, model", plays: "drone", player: "LOW STRING", level: -30,
   },
   texture: {sound: "Koto, model", plays: "running", player: "KANUN", level: 2},
   counter: {sound: "Violin, model", plays: "varied", player: "KEMENCE", level: 1},
+  style: {sound: "world", mix: "ARABIC", air: true, glue: 2},
 }
 
 let reading = {

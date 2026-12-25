@@ -49,11 +49,10 @@ let genre = {
     style: "ballad", notes: [4, 8], range: [-4, 9], leaps: 34, phrases: {abac: 3, aabc: 1},
     rhythms: [[0, 2, 3, 4, 6, 8, 12], [2, 3, 4, 6, 8, 10, 12], [0, 3, 4, 6, 8, 11, 12], [4, 6, 7, 8, 12]],
   },
-  style: {sound: "dance-pop", mix: "EAST ASIAN", air: true},
   texture: {sound: "String section, sampled", plays: "film strings", player: "STRINGS", level: -6},
   counter: {sound: "Electric guitar, model", plays: "varied", player: "LEAD GUITAR", octave: 0, level: 10},
   voice: {sound: "Alto trio, sung", plays: "sixths", player: "BACKING", level: -6},
-  style: {sound: "dance-pop", mix: "EAST ASIAN", glue: 3},
+  style: {sound: "dance-pop", mix: "EAST ASIAN", air: true, glue: 3},
 }
 
 let reading = {

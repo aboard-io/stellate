@@ -36,11 +36,9 @@ let genre = {
     sound: "Viola, model", plays: "drone and fifth", player: "DRONE STRING", octave: 1,
     level: -8,
   },
-  drone: {sound: "Harmonium, model", plays: "drone and fifth", level: -11},
-  style: {sound: "early", mix: "EARLY MUSIC", air: true, glue: 2},
   counter: {sound: "Violin, model", plays: "varied", player: "VIELLE", level: 0},
   voice: {sound: "Violin, model", plays: "own", player: "VIELLE SOLO", level: 0},
-  style: {sound: "early", mix: "EARLY MUSIC", glue: 1},
+  style: {sound: "early", mix: "EARLY MUSIC", air: true, glue: 1},
 }
 
 let reading = {

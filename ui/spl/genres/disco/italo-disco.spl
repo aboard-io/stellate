@@ -34,16 +34,11 @@ let genre = {
   },
   lead: {phrases: "long", sings: "CROONER", echo: 30, reverb: 40},
   bassline: {style: "synth octaves"},
-  comping: {style: "synth pop"},
-  melody: {
-    style: "synth hook", held: 60, range: [1, 10], shape: {falls: 3, arch: 1}, leaps: 30,
-  },
-  style: {sound: "synthpop", air: true},
   comping: {style: "arpeggiator"},
   melody: {style: "pop hook", notes: [3, 7], held: 65},
   counter: {sound: "Pulse lead", plays: "own", player: "SYNTH TUNE", level: -1},
   voice: {sound: "Vocoder voice", plays: "own", player: "ROBOT", level: -3},
-  style: {sound: "synthpop", glue: 4},
+  style: {sound: "synthpop", air: true, glue: 4},
 }
 
 let reading = {

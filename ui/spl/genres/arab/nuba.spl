@@ -13,15 +13,6 @@ let genre = {
   turns: [4, 4],
   dials: {graces: 8, melisma: 10, claps: 0, rubato: none, hurries: 0, touch: 58},
   drums: {
-    kick: [{at: 0, hard: true}, 12],
-    rim: [{at: 3, chance: 40}, 6, {at: 9, chance: 40}, {at: 14, chance: 60}],
-    then: [{kick: [{at: 0, hard: true}, 8], rim: [3, 6, 10, 12, 14]}],
-    plays: true, reverb: 23,
-  },
-  bass: {sound: "Cello, model", player: "GONG", level: 0, reverb: 18},
-  chords: {
-    sound: {"Violin, model": 3, "Oud, model": 3}, pan: -11, chorus: 20, echo: 10, reverb: 31,
-    moves: {shape: "tremolo", depth: 12, every: "1/8"},
     kick: [{at: 0, hard: true}, {at: 12, hard: true}],
     snare: [6, {at: 10, chance: 60}, {at: 14, chance: 50}],
     hat: [2, 4, 8, 10, 14],
@@ -43,14 +34,11 @@ let genre = {
     sound: "World kit, model", steps: {hat: [0, 2, 4, 6, 8, 10, 12, 14], open_hat: [12]},
     player: "TAR", level: 34,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
-  counter: {sound: "Violin, model", plays: "unison", level: -1},
-  voice: {sound: "Bass choir, sung", plays: "answers", level: 1},
-  style: {air: false, glue: 2},
   drone: {sound: "Viola, model", plays: "held", player: "REBAB", level: -8},
   texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: 3},
   counter: {sound: "Violin, model", plays: "varied", player: "KAMANJA", level: 17},
   voice: {sound: "Bass choir, sung", plays: "refrain", player: "ALL SING"},
+  style: {air: false, glue: 2},
 }
 
 let reading = {

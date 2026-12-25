@@ -28,15 +28,12 @@ let genre = {
   melody: {
     style: "aria", by: {sequence: 3, song: 3}, notes: [3, 7], leaps: 30, chromatic: 0,
   },
-  counter: {sound: "Violin, model", plays: "answers"},
-  voice: {sound: "Oboe, model", plays: "answers"},
-  style: {sound: "opera", mix: "OPERA", air: true, glue: 2},
   texture: {
     sound: "String quartet, model", plays: "unison", player: "VIOLINS", level: 6,
   },
   counter: {sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 2},
   voice: {sound: "Oboe, model", plays: "thirds", player: "OBOES", level: 0},
-  style: {sound: "opera", glue: 1},
+  style: {sound: "opera", air: true, glue: 1},
 }
 
 let reading = {

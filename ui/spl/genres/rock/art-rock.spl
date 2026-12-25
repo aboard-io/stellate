@@ -37,7 +37,6 @@ let genre = {
     style: "prog theme", by: {song: 3, riff: 1}, notes: [3, 8], rests: 22, chromatic: 16,
     phrases: {abac: 2, aabc: 1},
   },
-  style: {sound: "rock", mix: "ROCK", air: true, glue: 2},
   rhythm: {
     sound: "Tine piano, model", plays: "sparse", player: "E.PIANO", level: -4,
   },
@@ -47,6 +46,7 @@ let genre = {
   counter: {
     sound: "Glockenspiel, model", plays: "skeleton", player: "GLOCKENSPIEL", level: 0,
   },
+  style: {sound: "rock", mix: "ROCK", air: true, glue: 2},
 }
 
 let reading = {

@@ -44,13 +44,11 @@ let genre = {
   texture: {
     sound: "String section, sampled", plays: "held", player: "STRINGS", level: -8,
   },
-  texture: {sound: "String section, sampled", plays: "held", level: -27},
-  voice: {sound: "Tenor duet, sung", plays: "thirds", level: -6},
-  style: {air: true, glue: 4},
   counter: {
     sound: "Soaring sync lead", plays: "varied", player: "LEAD GTR", level: -4,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -8},
+  style: {air: true, glue: 4},
 }
 
 let reading = {

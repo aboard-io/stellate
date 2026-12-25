@@ -35,13 +35,12 @@ let genre = {
     shape: {arch: 3, falls: 2, late: 1}, leaps: 22, repeats: 24, phrases: {abac: 2, abcd: 2},
     chorus: {higher: 3, new: 1},
   },
-  style: {air: false},
   rhythm: {
     sound: "Steel guitar, model", plays: "fingerpicked", player: "GUITAR", level: 3,
   },
   counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: 0},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "FRIENDS", level: -8},
-  style: {sound: "folk", mix: "FOLK", glue: 3},
+  style: {sound: "folk", mix: "FOLK", air: false, glue: 3},
 }
 
 let reading = {

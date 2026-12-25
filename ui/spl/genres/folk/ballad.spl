@@ -30,14 +30,10 @@ let genre = {
     starts: [1, 5, 3], ends: [1], shape: {arch: 4, falls: 1}, leaps: 26, repeats: 14,
     phrases: {abcd: 3, abca: 1}, chorus: "same",
   },
-  bassline: {style: "drone and pulse"},
-  comping: {style: "sparse"},
-  melody: {style: "folk song", offbeat: 6, held: 90, leaps: 28, chorus: "same"},
-  style: {sound: "folk", mix: "FOLK", air: true, glue: 3},
   counter: {
     sound: "Recorder, model", plays: "varied", player: "RECORDER", level: -2,
   },
-  style: {sound: "folk", mix: "FOLK", glue: 1},
+  style: {sound: "folk", mix: "FOLK", air: true, glue: 1},
 }
 
 let reading = {

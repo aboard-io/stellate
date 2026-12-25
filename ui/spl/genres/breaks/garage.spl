@@ -14,8 +14,7 @@ let genre = {
     plan: "song", bars: 8,
     sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Organ", bars: 16, with: ["drums", "percussion", "chords"]}, {role: "verse", name: "Voice", bars: 8, with: ["chords", "lead"]}, {role: "build", name: "Rise", bars: 4}, {role: "drop", name: "Bass", bars: 16, with: ["drums", "percussion", "bass", "voice"]}, {role: "chorus", name: "Bass and voice", bars: 16}, {role: "verse", name: "Breakdown", bars: 8, with: ["chords", "lead", "texture"]}, {role: "build", name: "Rise", bars: 4}, {role: "drop", name: "Bass", bars: 16, with: ["drums", "percussion", "bass", "chords", "voice"]}, {role: "verse", name: "Drums out", bars: 8, with: ["drums", "percussion"]}],
   },
-  form: {bars: 8},
-  timeline: {follow: none},
+  timeline: {steps: none, follow: none},
   dials: {
     melisma: 20, slides: 35, layers: none, dropouts: 10, octaves: none, claps: none,
     stomp: none, chops: 12, lilt: 15, pocket: none, space: 45, dirt: 25,

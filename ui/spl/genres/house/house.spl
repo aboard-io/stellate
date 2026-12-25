@@ -9,8 +9,8 @@ let genre = {
     verse: [[1, 1, 4, 4], [1, 4, 1, 4], [1, 7, 4, 4]], chorus: [[4, 5, 1, 1], [1, 3, 4, 5]],
     bridge: [[4, 4, 1, 1], [1, 1, 1, 1]],
   },
-  timeline: {follow: 45},
   form: {plan: "dance", bars: 16, sections: none},
+  timeline: {follow: 45},
   dials: {
     thirds: none, layers: 40, dropouts: 15, octaves: 0, strum: none, pushes: none, fills: none,
     stomp: 0, pocket: 55, swells: none, space: 50,

@@ -13,8 +13,7 @@ let genre = {
     plan: "song", bars: 8,
     sections: [{role: "verse", name: "Sea", bars: 4, with: ["texture", "chords"]}, {role: "verse", name: "Beat", bars: 8, with: ["drums", "percussion", "bass", "chords"]}, {role: "verse", name: "Guitar", bars: 16, with: ["drums", "percussion", "bass", "chords", "lead"]}, {role: "chorus", name: "Piano and guitar", bars: 8}, {role: "verse", name: "Drums and congas", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "bridge", name: "No drums", bars: 8, with: ["chords", "lead", "texture"]}, {role: "verse", name: "Guitar", bars: 8}, {role: "chorus", name: "Piano and guitar", bars: 16}, {role: "outro", name: "Sea", bars: 8, with: ["texture", "chords", "lead"]}],
   },
-  form: {plan: "song", bars: 8},
-  timeline: {follow: none},
+  timeline: {steps: none, follow: none},
   dials: {
     graces: 25, layers: 0, dropouts: none, octaves: none, strum: 25, ghosts: 20, claps: none,
     stomp: none, pocket: 60, space: 70, echo: 35,
@@ -48,9 +47,8 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -5,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -14},
-  style: {sound: "chill", air: false, glue: 4},
   texture: {sound: "Drifting saw pad", plays: "held", player: "PAD", level: -9},
+  style: {sound: "chill", air: false, glue: 4},
 }
 
 let reading = {

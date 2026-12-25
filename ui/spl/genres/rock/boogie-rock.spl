@@ -31,11 +31,11 @@ let genre = {
   melody: {
     style: "rock riff", by: {riff: 2, recite: 1}, triplets: 24, range: [-2, 4], repeats: 40,
   },
-  style: {air: false},
   rhythm: {
     sound: "Driven guitar, sampled", plays: "rock and roll guitar", player: "SECOND GTR",
     level: -2,
   },
+  style: {air: false},
 }
 
 let reading = {

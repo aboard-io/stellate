@@ -8,11 +8,11 @@ let genre = {
     voicing: "ninths", verse: [[1, 1, 4, 4], [1, 7, 1, 7], [2, 5, 1, 1]],
     chorus: [[4, 4, 1, 1], [1, 3, 2, 5]], bridge: [2, 5, 1, 1],
   },
-  timeline: {follow: none},
   form: {
     plan: "song", bars: 8,
     sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Chords", bars: 8, with: ["drums", "percussion", "chords"]}, {role: "verse", name: "Bass", bars: 16, with: ["drums", "percussion", "bass", "chords"]}, {role: "verse", name: "Voice", bars: 16}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Chords alone", bars: 8, with: ["chords", "lead"]}, {role: "verse", name: "Voice", bars: 16}, {role: "chorus", name: "Refrain", bars: 16}, {role: "verse", name: "Bass and drums", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "Drums out", bars: 4, with: ["drums", "percussion"]}],
   },
+  timeline: {steps: none, follow: none},
   dials: {
     layers: 10, dropouts: none, octaves: none, rich: 60, busy: 40, claps: none, stomp: none,
     pocket: 62, touch: 40, space: 60, echo: 30,

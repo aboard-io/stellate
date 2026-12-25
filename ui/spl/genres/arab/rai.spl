@@ -46,11 +46,9 @@ let genre = {
     steps: {kick: [{at: 0, hard: true}, 8], snare: [3, 6, 10, 11, {at: 12, hard: true}, 14], hat: [2, 6, 10, 14]},
     player: "DERBOUKA", level: -6,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -6},
-  voice: {sound: "Trumpet, model", plays: "answers", level: -9},
-  style: {sound: "world", mix: "ARABIC", air: true, glue: 5},
   counter: {sound: "Accordion, model", plays: "answers", player: "ACCORDION"},
   voice: {sound: "Trumpet, model", plays: "answers", player: "TRUMPET"},
+  style: {sound: "world", mix: "ARABIC", air: true, glue: 5},
 }
 
 let reading = {

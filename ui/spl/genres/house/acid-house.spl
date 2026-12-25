@@ -8,11 +8,11 @@ let genre = {
     voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
     bridge: [1, 1, 1, 1],
   },
-  timeline: {follow: none},
   form: {
     plan: "song", bars: 8, even: true,
     sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums"]}, {role: "verse", name: "Bass line", bars: 16, with: ["drums", "bass"]}, {role: "build", name: "Opening up", bars: 8, with: ["drums", "bass"]}, {role: "verse", name: "No kick", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Two boxes", bars: 16}, {role: "verse", name: "Toms", bars: 8, with: ["drums", "lead"]}, {role: "chorus", name: "Two boxes", bars: 16}, {role: "verse", name: "Drums out", bars: 8, with: ["drums"]}],
   },
+  timeline: {steps: none, follow: none},
   dials: {
     layers: 0, dropouts: 20, octaves: none, acid: 75, claps: 35, cross: 10, stomp: none,
     pocket: none, space: none, echo: 25, dirt: 30,

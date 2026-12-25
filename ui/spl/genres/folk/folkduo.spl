@@ -35,11 +35,10 @@ let genre = {
   rhythm: {
     sound: "Nylon guitar, model", plays: "strum", player: "SECOND GTR", level: -2,
   },
-  style: {sound: "folk", mix: "FOLK", air: true},
   voice: {
     sound: "Tenor duet, sung", plays: "thirds", player: "HIGH VOICE", octave: 0, level: 0,
   },
-  style: {sound: "folk", mix: "FOLK", glue: 1},
+  style: {sound: "folk", mix: "FOLK", air: true, glue: 1},
 }
 
 let reading = {

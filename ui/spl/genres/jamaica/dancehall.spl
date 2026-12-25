@@ -41,8 +41,8 @@ let genre = {
   },
   comping: {style: "dancehall"},
   melody: {style: "deejay"},
-  style: {air: true, glue: 5},
   counter: {sound: "Siren, sampled", plays: "stabs", player: "SIREN", level: -14},
+  style: {air: true, glue: 5},
 }
 
 let reading = {

@@ -41,8 +41,8 @@ let genre = {
   comping: {style: "jazz comping"},
   melody: {style: "sampled loop", notes: [3, 6], held: 80, rests: 45},
   flow: {style: "boom bap"},
-  style: {sound: "chill", mix: "LO-FI", air: true, glue: 5},
   texture: {sound: "Dusty table", plays: "held", player: "CRACKLE", level: -6},
+  style: {sound: "chill", mix: "LO-FI", air: true, glue: 5},
 }
 
 let reading = {

@@ -39,12 +39,12 @@ let genre = {
     style: "guitar haze", by: {song: 3, tones: 1}, notes: [2, 5], shape: {falls: 3, arch: 1},
     leaps: 32,
   },
-  style: {sound: "shoegaze", mix: "DREAM POP", air: true},
   rhythm: {sound: "Guitar wall", plays: "held", player: "GUITAR WASH", level: -12},
   texture: {sound: "Chorus pad", plays: "held", player: "SYNTH", level: -18},
   voice: {
     sound: "Alto trio, sung", plays: "thirds", player: "HER VOICES", level: -12,
   },
+  style: {sound: "shoegaze", mix: "DREAM POP", air: true},
 }
 
 let reading = {

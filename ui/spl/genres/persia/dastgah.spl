@@ -27,16 +27,12 @@ let genre = {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "MAQAM", level: 4,
     pan: 4, reverb: 42,
   },
-  comping: {style: "drone"},
-  melody: {style: "radif"},
-  counter: {sound: "Violin, model", plays: "answers", level: -10},
-  style: {sound: "world", mix: "PERSIAN", air: true, glue: 2},
   bassline: {style: "drone", notes: [1, 1]},
   comping: {style: "heterophony"},
   melody: {style: "radif", notes: [3, 9], triplets: 20, rests: 44},
   texture: {sound: "Dulcimer, model", plays: "skeleton", player: "SANTUR", level: 1},
   counter: {sound: "Violin, model", plays: "answers", player: "KAMANCHEH"},
-  style: {sound: "world", mix: "PERSIAN", glue: 1},
+  style: {sound: "world", mix: "PERSIAN", air: true, glue: 1},
 }
 
 let reading = {

@@ -25,28 +25,23 @@ let genre = {
     sound: "Harp, model", player: "HARP", plays: "line", level: -4, pan: -10, reverb: 30,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "OPERA SOPRANO",
-    level: -2, pan: 9, echo: 10, reverb: 37, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TANK", low: 6, high: 16},
-  },
-  bassline: {style: "classical"},
-  comping: {style: "oompah"},
-  melody: {style: "aria"},
-  counter: {sound: "Flute, model", plays: "answers"},
-  style: {sound: "opera", mix: "OPERA", air: true, glue: 3},
     sound: "Soprano, sung", player: "SOPRANO", phrases: "long", sings: "OPERA SOPRANO",
     level: 5, reverb: 34, moves: {shape: "vibrato", depth: 2},
+  },
   bassline: {style: "romantic"},
   comping: {style: "nocturne hand"},
   melody: {
     style: "aria", by: {song: 4, sequence: 1}, notes: [3, 7], held: 92, leaps: 20, chromatic: 6,
+  },
   rhythm: {
     sound: "String section, sampled", plays: "stabs", player: "STRINGS", level: 0,
+  },
   texture: {sound: "Wide choir, sung", plays: "stabs", player: "CHORUS", level: 0},
   counter: {
     sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: -2,
+  },
   voice: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 0},
-  style: {sound: "opera", mix: "CLASSICAL", glue: 1},
+  style: {sound: "opera", mix: "CLASSICAL", air: true, glue: 1},
 }
 
 let reading = {

@@ -13,16 +13,6 @@ let genre = {
     sections: [{role: "verse", name: "Taximi", bars: 3, with: ["drone"], tempo: 80}, {role: "verse", name: "Bouzouki", bars: 4, with: ["bass", "chords", "counter", "rhythm"]}, {role: "verse", name: "Song", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 4, with: ["bass", "chords", "lead", "voice", "percussion", "rhythm"]}, {role: "bridge", name: "Bouzouki", bars: 4, with: ["bass", "chords", "counter", "rhythm", "percussion"]}, {role: "verse", name: "Song", bars: 8, with: ["bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "Refrain", bars: 4, with: ["bass", "chords", "lead", "voice", "percussion", "rhythm", "counter"], tempo: [100, 86]}],
     key_change: -1,
   },
-  drums: {
-    kick: [{at: 0, hard: true}, 8],
-    rim: [4, 6, 10, 12, 14, 16],
-    then: [{kick: [{at: 0, hard: true}, 8, 14], rim: [4, 6, 10, 12, 16]}],
-    plays: false, kit: "Hand drum kit, sampled", reverb: 13,
-  },
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 13},
-  chords: {
-    sound: "Steel guitar, model", player: "GUITAR", plays: "line", level: 2, dark: 1, pan: -21,
-    reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
   dials: {graces: 10, melisma: 8, slides: 12, rubato: 10, slows: 25},
   drums: {plays: false, kit: "World kit, model"},
   bass: {
@@ -55,15 +45,13 @@ let genre = {
   rhythm: {
     sound: "Mandolin, model", plays: "varied", player: "BAGLAMAS", octave: 1, level: 5,
   },
-  counter: {sound: "Mandolin, model", plays: "answers"},
-  style: {sound: "world", mix: "BALKAN", air: true, glue: 3},
   counter: {
     sound: "Twelve-string, model", plays: "running", player: "BOUZOUKI", level: 4,
   },
   voice: {
     sound: "Twelve-string, model", plays: "answers", player: "BOUZOUKI", level: 3,
   },
-  style: {sound: "folk", mix: "BALKAN", glue: 2},
+  style: {sound: "folk", mix: "BALKAN", air: true, glue: 2},
 }
 
 let reading = {

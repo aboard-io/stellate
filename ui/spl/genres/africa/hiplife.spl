@@ -12,7 +12,6 @@ let genre = {
     sections: [{role: "intro", name: "Guitar loop", bars: 4}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Rhymes", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Rhymes", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "break", name: "Jama", bars: 8, with: ["drums", "percussion", "voice", "bass"]}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Guitar loop", bars: 4}],
   },
   turns: none,
-  timeline: {follow: none},
   timeline: {follow: 35},
   dials: {
     room: 10, thirds: none, dropouts: 15, broken: none, busy: none, claps: 10, cross: 15,
@@ -46,9 +45,8 @@ let genre = {
   counter: {
     sound: "Synth brass, sampled", plays: "stabs", player: "KEYBOARD", level: 10,
   },
-  style: {air: true},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "REFRAIN", level: -2},
-  style: {sound: "hip-hop"},
+  style: {sound: "hip-hop", air: true},
 }
 
 let reading = {

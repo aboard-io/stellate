@@ -39,9 +39,9 @@ let genre = {
     notes: [3, 6], rhythms: [[0, 2, 4, 6], [2, 3, 4, 6]],
     shape: {falls: 3, arch: 1}, leaps: 26, triplets: 35, held: 88, chromatic: 5,
   },
-  style: {air: true, glue: 4},
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: 1},
   voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: -3},
+  style: {air: true, glue: 4},
 }
 
 let reading = {

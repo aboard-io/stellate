@@ -25,17 +25,9 @@ let genre = {
     sound: "Nylon guitar, model", player: "VIOLA", level: 3, pan: -18, reverb: 18,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -3,
-    pan: 10, echo: 10, reverb: 40, moves: {shape: "vibrato", depth: 2},
-    grows: {type: "TAPE", low: 4, high: 12},
-  },
-  bassline: {style: "classical"},
-  comping: {style: "romantic chords"},
-  melody: {style: "fado"},
-  counter: {sound: "Mandolin, model", plays: "answers", level: -9},
-  style: {sound: "folk", mix: "FADO", air: true, glue: 3},
     sound: "Alto, sung", player: "FADISTA", phrases: "long", sings: "FADO", level: 3,
     reverb: 26,
+  },
   bassline: {style: "two beat"},
   comping: {style: "boom chick"},
   melody: {
@@ -44,11 +36,14 @@ let genre = {
     held: 90, rests: 18, range: [-3, 8], starts: [5, 3, 1], ends: [1, 5, 3],
     shape: {arch: 3, falls: 3}, leaps: 16, repeats: 20, phrases: {abac: 2, aabb: 1},
     chorus: {higher: 3, new: 1},
+  },
   counter: {
     sound: "Twelve-string, model", plays: "running", player: "GUITARRA", octave: 1, level: 3,
+  },
   voice: {
     sound: "Twelve-string, model", plays: "answers", player: "GUITARRA", octave: 1, level: 5,
-  style: {sound: "folk", mix: "FADO", glue: 2},
+  },
+  style: {sound: "folk", mix: "FADO", air: true, glue: 2},
 }
 
 let reading = {

@@ -2,6 +2,7 @@
 # together and shake, and when it is over a slow broken tune is left for the one who lost.
 let genre = {
   name: "PIPA", from: "GUQIN",
+  style: {air: false},
   about: "An oud stands in for the pipa: both come from the Persian barbat", year: 1819,
   place: "Wuxi", tempo: [88, 104], key: ["A", "D"], scale: "minor", tune_scale: "shang",
   harmony: {settle: false},
@@ -27,9 +28,6 @@ let genre = {
     reverb: 12, tremolo: true, moves: none,
   },
   bassline: {style: "drone and pulse"},
-  comping: {style: "heterophony"},
-  melody: {style: "lute rolls"},
-  style: {air: false},
   melody: {style: "lute rolls", notes: [5, 11], leaps: 34, rests: 20},
   counter: {
     sound: "Oud, model", player: "STRUCK", level: 0,

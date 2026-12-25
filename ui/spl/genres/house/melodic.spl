@@ -45,9 +45,9 @@ let genre = {
     steps: {snare: [4, {at: 7, chance: 60}, {at: 9, chance: 50}, 12, 20, 23, {at: 25, chance: 60}, 28], hat: [0, 2, 3, 6, 8, 10, 11, 14, 16, 18, 19, 22, 24, 26, 27, 30], kick: [0, 10, 16, 22, 26]},
     bars: 2, player: "BREAK", level: -6,
   },
-  style: {air: false},
   texture: {sound: "String machine", plays: "held", player: "STRINGS", level: -12},
   voice: {sound: "Ooh choir, cube", plays: "held", player: "VOICES", level: -6},
+  style: {air: false},
 }
 
 let reading = {

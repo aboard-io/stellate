@@ -22,14 +22,12 @@ let genre = {
     slows: 15, touch: 60,
   },
   drums: {cycle: true, kit: "Standard kit, sampled"},
+  chant: {kind: none, plan: none},
   bass: {
     sound: "Bass choir, sung", player: "TENOR",
     line: [[0, 1, 12], [12, 1, 8], [20, 5, 4], [24, 1, 12], [36, 1, 12]],
     octave: 1, level: 0, reverb: 34,
   },
-  drums: {kit: "World kit, sampled", reverb: 19},
-  chant: {kind: none, plan: none},
-  bass: {sound: "Bass choir, sung", player: "BASS SINGERS", reverb: 32},
   chords: {
     sound: "Tenor duet, sung", player: "CONTRATENOR", octave: -1, level: 8, pan: -12,
     reverb: 34,

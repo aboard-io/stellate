@@ -28,7 +28,6 @@ let genre = {
   bassline: {style: "minimal"},
   comping: {style: "eighth notes"},
   melody: {style: "process"},
-  style: {sound: "minimalism", mix: "AMBIENT", air: true, glue: 2},
   percussion: {
     sound: "Hand drum kit, model", plays: "shaker", player: "MARACAS", level: 4,
   },
@@ -41,6 +40,7 @@ let genre = {
   voice: {
     sound: "Soprano quartet, sung", plays: "counter", player: "VOICES", level: -4,
   },
+  style: {sound: "minimalism", mix: "AMBIENT", air: true, glue: 2},
 }
 
 let reading = {
