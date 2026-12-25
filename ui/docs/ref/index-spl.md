@@ -1398,6 +1398,12 @@ This index lists every function, library function, command and block word of SPL
 - [MIN](words-note.md#min), Note program nodes
 - [MIN](words-pixel.md#min), Picture program nodes
 - [mirror_path](lib-cube-paths.md#mirror-path), The cube-paths library
+- [mishear.again](cmd-labs.md#mishear-again), Lab commands
+- [mishear.how](cmd-labs.md#mishear-how), Lab commands
+- [mishear.keep](cmd-labs.md#mishear-keep), Lab commands
+- [mishear.keepAll](cmd-labs.md#mishear-keepall), Lab commands
+- [mishear.line](cmd-labs.md#mishear-line), Lab commands
+- [mishear.move](cmd-labs.md#mishear-move), Lab commands
 - [mistake](lib-course.md#mistake), The course library
 - [MIX](words-dsp.md#mix), Sound program nodes
 - [mix.ab](cmd-mix.md#mix-ab), Mixer commands

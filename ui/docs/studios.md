@@ -451,6 +451,35 @@ To make a variation of a pattern:
 
 The ants stay in the scale of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
 
+## Bad Translator
+
+[Bad Translator](#lab:bad-translator) passes a pattern down a line of musicians. Each hears only what the one before played, and mishears it in their own way.
+
+Table: The line
+
+| Player | What they do |
+| --- | --- |
+| **Mrs Pell** | Hears every leap as a step. |
+| **Mr Moss** | Comes in a beat late, and leaves something out to catch up. |
+| **Mrs Abbott** | Only remembers the end. |
+| **Miss Fitch** | Is certain that it was a waltz. |
+| **Colin** | Brings every bar home to the first note of the scale. |
+
+To pass a pattern along:
+
+1. Open **Bad Translator** and choose the track under **On** and the pattern under **Pattern**. On a phone, **Pattern** is in **More**.
+2. Play the song.
+   You hear the players in turn, from left to right. The song keeps its own notes.
+3. Tap a player to hear their version alone. Tap again for everybody.
+4. Drag a player to another place in the line, or to **Home**. Tap a face beside the door to ask them back.
+5. Press **Pardon?** to have it said again. The details change, and the habits stay.
+6. Press **Keep one** to write the version you hear into the pattern, or **Keep all** to add every version as a new pattern.
+   One undo takes it back.
+
+In a frame, a blue note differs from what that player was told, and a dotted one was left out. **As a round** has the players come in over each other, a bar apart.
+
+They stay in the scale and the meter of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
+
 ## Stellate 85
 
 [Stellate 85](#lab:stellate-85/in) is a small 8-bit studio on one blue screen. It has four tracks: a chip, FM, speech and drums. Every sound is eight digits from 0 to F, such as `14031873`, so a sound can be written on paper or typed in.
