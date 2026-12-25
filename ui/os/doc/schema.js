@@ -49,7 +49,7 @@ function build(M) {
   // a mangle (section 4): in a pattern's chain, or an operator's MANGLE chain (section 30, at most two)
   S.mangle = obj({ type: str(24, 'EUCLID'), on: bit(1), p: obj({}, { open: true }), prog: int(-1, 63, -1) }, { req: ['type'] }); // prog: a USER mangle's design (49, MANGLER DESIGN)
   S.op = obj({
-    type: oneOf(M.OPTYPES, 'OFF'), wave: int(0, 38, 0), pos: num(0, 127, 0), ratio: num(0, 32, 3), fine: num(-2400, 2400, 0), fixed: bit(0), hz: num(0, 30000, 440),
+    type: oneOf(M.OPTYPES, 'OFF'), wave: int(0, Math.max(38, ...Object.values(M.KINDS).map(k => k.models.length - 1)), 0), pos: num(0, 127, 0), ratio: num(0, 32, 3), fine: num(-2400, 2400, 0), fixed: bit(0), hz: num(0, 30000, 440),
     level: num(0, 127, 100), fb: num(0, 127, 0), unison: int(1, 8, 1), detune: num(0, 100, 12), chorus: num(0, 8, 0), pan: num(-100, 100, 0), pw: num(0, 100, 50), bend: num(-100, 100, 0),
     sample: either(str(64, ''), int(-1, 99999, 0)), rrMode: int(0, 3, 1), slice: int(-2, 999, -1), start: num(0, 100, 0), rev: bit(0), keytrack: num(0, 100, 1), vel: num(0, 100, 50),
     vowel: num(-100, 100, 0), cons: num(0, 100, 100), breath: num(0, 100, 0), env, table: str(32, 'SAW'), morph: nul(morph), damp: num(0, 100, 40), snap: num(0, 100, 50),
