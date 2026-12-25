@@ -1,7 +1,8 @@
 # ROOTS ROCK
 let genre = {
-  name: "ROOTS ROCK", from: "ROCK", place: "Berkeley", tempo: [116, 138], key: "G",
-  tune_scale: "penta major",
+  name: "ROOTS ROCK", from: "ROCK", place: "Berkeley", tempo: [116, 138],
+  feel: {swing: 50},
+  key: "G", tune_scale: "penta major",
   harmony: {
     follow: "semitone", verse: [[1, 1, 1, 1, 4, 4, 1, 1], [1, 1, 1, 1, 5, 4, 1, 1]],
     chorus: [[1, 4, 1, 4, 1, 4, 5, 1], [4, 1, 4, 1, 5, 5, 1, 1]],
@@ -22,14 +23,13 @@ let genre = {
   },
   bass: {level: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Crunch guitar, sampled", amp: "crunch", level: 2, pan: -19, reverb: 14,
-    effect: none, moves: {shape: "tremolo", depth: 30, every: "1/8"},
+    level: 2, pan: -19, reverb: 14, effect: none,
+    moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {
     sings: "RASP", level: -3, pan: 11, echo: 25, reverb: 18,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "rock riff"},
   comping: {style: "rock chords"},
   melody: {
     style: "rock song", offbeat: 24, rests: 36, range: [-3, 6], leaps: 20,

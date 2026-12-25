@@ -1,6 +1,7 @@
 # POWER BALLAD
 let genre = {
   name: "POWER BALLAD", from: "ROCK", year: 1991, place: "Los Angeles", tempo: [66, 84],
+  feel: {swing: 50},
   key: "C", scale: "major", tune_scale: "major",
   harmony: {
     voicing: "sevenths", verse: [[1, 6, 4, 5, 1, 6, 5, 1], [1, 5, 6, 4, 1, 5, 6, 4]],

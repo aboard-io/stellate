@@ -1,28 +1,77 @@
 # BLEAK PROG
 let genre = {
-  name: "BLEAK PROG", from: "PROG ROCK", year: 1976, place: "London", tempo: 116,
+  name: "BLEAK PROG", from: "PROG ROCK", year: 1976, place: "London", tempo: [104, 128],
+  meter: "4/4", key: "D", scale: "minor", tune_scale: "minor",
   harmony: {
     voicing: "triads",
     verse: [[1, 1, 1, 1, 7, 7, 4, 4, 1, 1, 5, 5], [1, 1, 1, 1, 4, 4, 1, 1, 7, 7, 1, 1]],
     chorus: [[1, 1, 1, 1, 7, 7, 4, 4, 1, 1, 5, 5], [4, 4, 4, 4, 1, 1, 7, 7, 6, 6, 5, 5]],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "ONE GUITAR", with: ["chords"]}, {role: "verse", bars: 12, name: "VERSE", with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "verse", bars: 12, name: "VERSE", with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "bridge", bars: 12, name: "GUITAR SOLO", with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "bridge", bars: 8, name: "HALF ASLEEP", with: ["texture", "rhythm", "bass", "lead"]}, {role: "chorus", bars: 12, name: "IT TURNS ON THEM", with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "bridge", bars: 12, name: "GUITARS OUT", with: ["drums", "bass", "chords", "rhythm", "texture", "counter"]}, {role: "outro", bars: 4, name: "ONE GUITAR", with: ["chords", "lead"]}],
   },
   dials: {
     runs: none, bends: 20, varies: none, room: 15, imitation: none, broken: none, fills: none,
     swells: 25, space: 60, echo: 30,
   },
   drums: {
-    kick: [0, 10],
-    hat: [0, 4, 8, 12],
-    open_hat: [],
+    kick: [0, 8, 10],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: none,
     reverb: 23,
   },
-  bass: {reverb: 4},
-  chords: {sound: "String machine", player: "PAD", pan: -9, reverb: 25},
-  lead: {sound: "Lead singer, sung", player: "SINGER", pan: 11, reverb: 34},
-  bassline: {style: "minimal"},
-  comping: {style: "slow pads"},
-  melody: {
-    notes: [3, 7], held: 95, rests: 26, shape: {falls: 3, arch: 1}, leaps: 30,
+  bass: {level: 1, reverb: 4},
+  chords: {
+    sound: "Steel guitar, model", player: "ACOUSTIC", level: 0, pan: -14, reverb: 25,
   },
+  lead: {sings: "DEADPAN", echo: 25, reverb: 34, effect: none},
+  bassline: {style: "minimal"},
+  comping: {style: "strum"},
+  melody: {
+    style: "quiet song", notes: [3, 7], held: 88, rests: 34, shape: {falls: 3, arch: 1},
+    leaps: 26,
+  },
+  rhythm: {
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -8,
+  },
+  texture: {
+    sound: "String machine", plays: "held", player: "STRING SYNTH", level: -14,
+  },
+  counter: {
+    sound: "Driven guitar, sampled", plays: "varied", player: "LEAD GTR", level: 12,
+  },
+}
+
+let reading = {
+  defines: [
+    "Long, bitter songs with few chords",
+    "An acoustic guitar that strums under everything",
+    "Guitar solos that take whole sections",
+    "A flat, angry voice",
+    "Harder and barer than the records before it",
+  ],
+  tempo: [72, 132],
+  meter: ["4/4", "6/8"],
+  scale: ["minor", "dorian"],
+  steps: {kick: [0, 8]},
+  chords: "few",
+  has: ["singer", "steel guitar", "driven guitar", "organ", "string machine", "picked bass"],
+  lacks: ["brass", "sax", "choir", "trio"],
+  rhythm: "A steady rock beat that is in no hurry to be anywhere.",
+  melody: "A line that falls, close to speech.",
+  harmony: "Minor, staying two and four bars on a chord.",
+  instruments: "Acoustic and electric guitar, bass, organ, string synthesizer, drums, voice.",
+  form: "One guitar, two long verses, a solo, a part half asleep, the turn, two guitars, one guitar.",
+  production: "Made in their own studio in Islington, with the punk year outside the door.",
+  who: "Pink Floyd, most of it by Roger Waters",
+  where: "Britannia Row, London",
+  when: "1976 and 1977",
+  from: ["progressive rock", "hard rock"],
+  led_to: ["rock opera of the late 1970s", "alternative rock"],
+  hear: ["Dogs, Pink Floyd, 1977", "Sheep, Pink Floyd, 1977"],
+  articles: ["Animals (Pink Floyd album)", "Pink Floyd"],
+  sure: "well",
+  own: ["Tempo in numbers", "It is one album more than a genre"],
+  cannot: ["A voice that turns into a synthesizer", "Dogs, pigs and sheep", "Seventeen minutes"],
 }

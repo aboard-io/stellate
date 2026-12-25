@@ -12,7 +12,7 @@ let genre = {
     sections: [{role: "intro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "solo", bars: 24, name: "GUITAR JAM", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "bridge", bars: 16, name: "ONE CHORD OPEN", with: ["drums", "percussion", "bass", "chords", "texture", "counter"]}, {role: "break", bars: 4, name: "DOWN LOW", with: ["bass", "percussion", "texture"]}, {role: "verse", bars: 8, name: "BACK TO VERSE", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "outro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}],
   },
   dials: {
-    runs: 15, bends: 20, varies: 30, stops: none, fours: 0, chugs: none, rich: 20, ghosts: 25,
+    bends: 20, varies: 20, stops: none, fours: 0, chugs: none, rich: 20, ghosts: 25,
     fills: none, swells: 15, contrast: none, dirt: none,
   },
   drums: {

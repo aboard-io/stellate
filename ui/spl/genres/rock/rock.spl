@@ -2,7 +2,9 @@
 # seven.
 let genre = {
   name: "ROCK", from: "BEAT GROUP", group: "ROCK", year: 1969, place: "London",
-  tempo: [108, 142], key: ["A", "C"], tune_scale: "penta minor",
+  tempo: [108, 142],
+  feel: {swing: 54},
+  key: ["A", "C"], tune_scale: "penta minor",
   harmony: {
     verse: [[1, 1, 4, 4], [1, 7, 4, 1], [1, 1, 7, 4]], chorus: [[4, 5, 1, 1], [1, 7, 4, 4]],
     bridge: [6, 4, 7, 5], lean: false, split: false,
@@ -25,18 +27,18 @@ let genre = {
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: {"Driven guitar, sampled": 5, "Crunch guitar, sampled": 4}, amp: "drive", level: 1,
-    pan: -12, echo: 0, reverb: 25, effect: {type: "warm", amount: 75, mix: 100},
+    sound: "Crunch guitar, sampled", amp: "crunch", pan: -12, echo: 0, reverb: 25,
+    effect: {type: "warm", amount: 75, mix: 100},
   },
   lead: {
     level: 0, dark: 0, pan: 0, echo: 20, reverb: 30,
     effect: {type: "warm", amount: 35, mix: 60},
   },
-  bassline: {style: "rock eighths"},
+  bassline: {style: "rock riff"},
   comping: {style: "heavy riff"},
   melody: {style: "rock song", chorus: "higher"},
   rhythm: {
-    sound: "Crunch guitar, sampled", plays: "rock chords", player: "SECOND GTR", level: -9,
+    sound: "Driven guitar, sampled", plays: "rock chords", player: "SECOND GTR", level: -10,
   },
   style: {glue: 6},
 }

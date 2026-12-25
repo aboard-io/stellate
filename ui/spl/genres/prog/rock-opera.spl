@@ -1,29 +1,35 @@
 # ROCK OPERA
 let genre = {
   name: "ROCK OPERA", from: "PROG ROCK", group: "ROCK", year: 1979, place: "Provence",
-  tempo: 109, scale: "minor", tune_scale: "minor",
+  tempo: [84, 116], meter: "4/4", scale: "minor", tune_scale: "minor",
   harmony: {
     voicing: "triads",
     verse: [[1, 1, 7, 7, 1, 1, 5, 5], [1, {chord: 5, as: "7"}, 1, 7, 6, 3, 2, {chord: 5, as: "7"}]],
     chorus: [[1, 1, 7, 7, 1, 1, 5, 5], [3, 3, 7, 7, 4, 4, 1, 1]],
   },
-  form: {plan: "song"},
+  form: {
+    plan: "song",
+    sections: [{role: "verse", bars: 8, name: "OVERTURE", with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "verse", bars: 8, name: "HERO ALONE", with: ["rhythm", "lead"]}, {role: "verse", bars: 8, name: "HERO ALONE", with: ["rhythm", "lead", "texture", "bass"]}, {role: "chorus", bars: 8, name: "EVERYBODY", with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "verse", bars: 8, name: "THE QUARREL", with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "chorus", bars: 8, name: "EVERYBODY", with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "bridge", bars: 16, name: "GUITAR SPEAKS", with: ["drums", "bass", "chords", "rhythm", "texture", "counter"]}, {role: "chorus", bars: 8, name: "FINALE", with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "voice", "counter"]}, {role: "outro", bars: 4, name: "HERO ALONE", with: ["rhythm", "lead"]}],
+  },
   dials: {
     runs: none, varies: none, thirds: 20, imitation: none, stops: 20, broken: none, slows: 15,
     swells: none, accents: 20, contrast: 45,
   },
   drums: {
     kick: [0, 6, 8],
+    snare: [4, 12],
     hat: [2, 6, 10, 14],
     open_hat: [14],
     then: none,
     kit: "Power kit, sampled", level: 1, reverb: 17,
   },
+  bass: {level: 1},
   chords: {
-    sound: "String machine", player: "PAD", pan: -15, reverb: 28, grows: none,
+    sound: "Driven guitar, sampled", player: "GUITAR", amp: "drive", level: 0, pan: -14,
+    reverb: 28, grows: none,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", sings: "ARENA", level: -2, pan: 17,
+    player: "THE HERO", sings: "ARENA", echo: 25, effect: none,
     grows: {type: "TANK", low: 6, high: 16},
   },
   bassline: {style: "rock eighths"},
@@ -31,6 +37,60 @@ let genre = {
     style: "show tune", by: {song: 4, recite: 1}, solo: "line", offbeat: 22, leaps: 42,
     chorus: {higher: 3, new: 2},
   },
-  texture: {sound: "Tonewheel organ, model", plays: "held", level: -26},
-  voice: {sound: "Wide choir, sung", plays: "answers", level: 6},
+  rhythm: {
+    sound: "Grand piano, model", plays: "piano ballad", player: "PIANO", level: -4,
+  },
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -12,
+  },
+  counter: {
+    sound: "Gliding lead guitar", plays: "varied", player: "LEAD GTR", level: 1,
+  },
+  voice: {
+    sound: "Wide choir, sung", plays: "refrain", player: "EVERYBODY", level: 0,
+  },
+}
+
+let reading = {
+  defines: [
+    "One story told in songs",
+    "Characters with voices of their own",
+    "An overture, and themes that come back",
+    "A chorus of everybody",
+    "Strings and guitars at once",
+  ],
+  tempo: [64, 124],
+  meter: ["4/4", "3/4", "6/8"],
+  scale: ["minor", "harmonic minor", "dorian"],
+  steps: {kick: [0]},
+  chords: "many",
+  has: [
+    "singer",
+    "driven guitar",
+    "gliding lead guitar",
+    "string section",
+    "piano",
+    "wide choir",
+    "picked bass",
+  ],
+  lacks: ["synth pad", "sax", "tambourine"],
+  rhythm: "None at first, then a slow heavy beat for the crowd.",
+  melody: "A tune from the theater: it leaps when the hero does.",
+  harmony: "Minor with a real dominant.",
+  instruments: "Rock group, piano, orchestra, solo voice, choir.",
+  form: "Overture, the hero alone, everybody, the quarrel, everybody, the guitar speaks, finale, the hero alone.",
+  production: "Songs run together, with sounds of the world between.",
+  who: "The Who, the Kinks, the Pretty Things, Pink Floyd; Jesus Christ Superstar",
+  where: "London, New York; the Wall was made partly at Super Bear in the south of France",
+  when: "1968 to 1980",
+  from: ["progressive rock", "opera", "musical theater"],
+  led_to: ["the rock musical", "metal opera", "punk rock opera"],
+  hear: ["Tommy, the Who, 1969", "Comfortably Numb, Pink Floyd, 1979"],
+  articles: ["Rock opera", "Tommy (The Who album)", "The Wall"],
+  sure: "well",
+  own: ["Tempo in numbers"],
+  cannot: [
+    "A second singer for the second character",
+    "The words, without which there is no story",
+  ],
 }

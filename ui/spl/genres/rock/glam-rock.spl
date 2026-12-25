@@ -25,13 +25,13 @@ let genre = {
   },
   bass: {level: 3, reverb: 3, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Crunch guitar, sampled", amp: "crunch", level: 2, pan: -4, reverb: 14,
-    effect: {type: "flanger", amount: 20, mix: 35},
+    level: 2, pan: -4, reverb: 14, effect: {type: "flanger", amount: 20, mix: 35},
   },
   lead: {
     level: -1, pan: 9, echo: 15, reverb: 38, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "rock eighths"},
   comping: {style: "rock and roll guitar"},
   melody: {
     style: "rock and roll", by: {song: 2, riff: 1}, triplets: 20, repeats: 44,

@@ -3,12 +3,12 @@ let genre = {
   name: "MADCHESTER", from: "PSYCH ROCK", group: "MADCHESTER", year: 1990, place: "Manchester",
   tempo: [108, 124],
   feel: {swing: 58, loose: false},
-  key: "A", scale: "mixolydian", tune_scale: "mixolydian",
+  key: "A",
   harmony: {
-    voicing: "triads", follow: "degree", verse: [[1, 7, 4, 1], [1, 1, 7, 1]],
-    chorus: [[1, 7, 4, 1], [1, 4, 7, 4]], bridge: [1, 1, 6, 5], held: true,
+    follow: "degree", verse: [[1, 7, 4, 1], [1, 1, 7, 1]], chorus: [[1, 7, 4, 1], [1, 4, 7, 4]],
+    bridge: [1, 1, 6, 5], held: true,
   },
-  form: {plan: "dance", bars: 16},
+  form: {plan: "dance", bars: 16, sections: none},
   dials: {
     slides: 0, drone: none, layers: 25, pushes: 20, ghosts: 40, pocket: 60, contrast: none,
     echo: 20, dirt: none, wear: none,
@@ -22,12 +22,12 @@ let genre = {
   },
   beat: {style: "funk"},
   bass: {
-    sound: "Finger bass, model", player: "BASS", level: 1, reverb: 2,
+    sound: "Finger bass, model", level: 1, reverb: 2,
     effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
-    sound: "Combo organ, synth", player: "ORGAN", amp: none, level: 6, pan: -12, chorus: 0,
-    echo: 8, reverb: 25, effect: {type: "warm", amount: 35, mix: 60},
+    sound: "Combo organ, synth", player: "ORGAN", amp: none, level: 6, pan: -12, echo: 8,
+    reverb: 25, effect: {type: "warm", amount: 35, mix: 60},
     grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {

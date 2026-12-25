@@ -1,6 +1,7 @@
 # HEARTLAND
 let genre = {
   name: "HEARTLAND", from: "ROCK", year: 1975, place: "Asbury Park", tempo: [112, 146],
+  feel: {swing: 50},
   key: "D", tune_scale: "mixolydian",
   harmony: {
     follow: "semitone", verse: [[1, 1, 1, 1, 4, 4, 7, 7], [1, 1, 7, 7, 1, 1, 4, 4]],
@@ -31,6 +32,7 @@ let genre = {
     sings: "RASP", level: -4, pan: -2, echo: 15, reverb: 37,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "rock eighths"},
   comping: {style: "eighth notes"},
   melody: {
     style: "anthem", notes: [4, 7], offbeat: 28, range: [-3, 8],

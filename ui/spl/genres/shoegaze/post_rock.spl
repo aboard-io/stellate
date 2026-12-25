@@ -1,25 +1,78 @@
 # POST-ROCK
 let genre = {
-  name: "POST-ROCK", from: "SPACE ROCK", year: 2003, place: "Austin", tempo: 72,
+  name: "POST-ROCK", from: "SPACE ROCK", year: 2003, place: "Austin", tempo: [68, 84], key: "D",
+  scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[1, 1, 6, 6, 4, 4, 5, 5], [1, 1, 3, 3, 6, 6, 4, 4]],
-    chorus: [[1, 1, 6, 6, 4, 4, 5, 5], [1, 6, 3, 7, 4, 4, 5, 5]],
+    follow: "degree", verse: [[1, 1, 6, 6, 4, 4, 1, 1], [1, 1, 3, 3, 6, 6, 4, 4]],
+    chorus: [[1, 1, 6, 6, 4, 4, 5, 5], [4, 4, 1, 1, 6, 6, 5, 5]],
+    bridge: [4, 4, 1, 1, 6, 6, 5, 5],
+  },
+  form: {
+    energy: "arc",
+    sections: [{role: "verse", bars: 8, name: "ONE GUITAR", with: ["lead"]}, {role: "verse", bars: 8, name: "TWO GUITARS", with: ["lead", "chords", "counter"]}, {role: "verse", bars: 8, name: "DRUMS COME IN", with: ["lead", "chords", "bass", "drums", "counter"]}, {role: "chorus", bars: 8, name: "FIRST WAVE", with: ["lead", "chords", "bass", "drums", "counter", "rhythm"]}, {role: "verse", bars: 8, name: "NEARLY NOTHING", with: ["chords", "counter"]}, {role: "bridge", bars: 8, name: "RISING", with: ["lead", "chords", "bass", "drums", "counter"]}, {role: "chorus", bars: 16, name: "ALL OF IT"}, {role: "verse", bars: 4, name: "WHAT IS LEFT", with: ["lead", "counter"]}],
   },
   dials: {
     bends: none, tremolo: 30, drone: none, layers: 50, swells: 40, contrast: 55, space: 65,
     echo: 30, dirt: none,
   },
   drums: {
-    hat: [0, 4, 8, 12],
-    dark: 1,
+    kick: [0, 8],
+    snare: [4, 12, {at: 14, chance: 40}, {at: 15, chance: 40}],
+    steady: false, kit: "Loud room kit, sampled", reverb: 40,
   },
-  bass: {reverb: 33},
-  chords: {player: "STRINGS", pan: -20, grows: {type: "CLOUD", low: 6, high: 22}},
-  lead: {sound: "Glass pad", player: "SINGER", level: -2, pan: 23},
+  bass: {level: 3, reverb: 33},
+  chords: {
+    sound: "Electric guitar, model", player: "TREMOLO GTR", amp: "clean", level: 6, pan: -20,
+    chorus: 40, moves: none, grows: {type: "CLOUD", low: 6, high: 22},
+  },
+  lead: {
+    sound: "Electric guitar, model", player: "LEAD GTR", sings: "ROCK", level: 8, pan: 14,
+    moves: {shape: "vibrato", depth: 1},
+  },
   bassline: {style: "ballad"},
   comping: {style: "tremolo"},
   melody: {
-    style: "guitar haze", by: {tones: 1, arpeggio: 2}, notes: [3, 8], held: 100,
-    shape: {rises: 3, level: 1}, chorus: {busier: 3, higher: 2},
+    style: "song", by: {song: 2, arpeggio: 1}, notes: [3, 6], held: 100,
+    shape: {rises: 3, arch: 1}, leaps: 26, chorus: {higher: 3, busier: 1},
   },
+  rhythm: {sound: "Guitar wall", plays: "held", player: "THIRD GTR", level: -4},
+  texture: {
+    sound: "Driven guitar, sampled", plays: "tremolo", player: "ROAR", level: -6,
+  },
+  counter: {
+    sound: "Glockenspiel, model", plays: "skeleton", player: "GLOCKENSPIEL", level: -2,
+  },
+}
+
+let reading = {
+  defines: [
+    "Rock instruments used for color and not for riffs",
+    "No singer",
+    "One long climb from a single guitar to all of them",
+    "Guitars picked in fast tremolo",
+    "Loud and quiet set against each other",
+  ],
+  tempo: [60, 92],
+  meter: ["4/4", "6/8"],
+  scale: ["major"],
+  steps: {kick: [0]},
+  chords: "few",
+  has: ["electric guitar", "guitar wall", "driven guitar", "glockenspiel", "picked bass", "snare"],
+  lacks: ["singer", "organ", "brass", "whisper"],
+  rhythm: "No drums, then a march on the snare, then everything on the floor.",
+  melody: "One simple tune, first alone, later on top of the noise.",
+  harmony: "Major chords that change every two bars.",
+  instruments: "Three guitars, bass, drums, glockenspiel.",
+  form: "No verse or chorus: one guitar, two, the first wave, nearly nothing, the rise, all of it, what is left.",
+  production: "Played as a band in a room, with long echoes.",
+  who: "Explosions in the Sky, Mogwai, Godspeed You! Black Emperor, Sigur Rós, Tortoise, Talk Talk before them. Simon Reynolds gave it the name in 1994",
+  where: "Austin, Glasgow, Montreal, Chicago, Reykjavík",
+  when: "From 1991; this kind from the late 1990s",
+  from: ["krautrock", "ambient music", "shoegaze", "minimal music", "space rock"],
+  led_to: ["post-metal", "film and television scores"],
+  hear: ["Your Hand in Mine, Explosions in the Sky, 2003", "Mogwai Fear Satan, Mogwai, 1997"],
+  articles: ["Post-rock", "The Earth Is Not a Cold Dead Place", "Explosions in the Sky"],
+  sure: "well",
+  own: ["Tempo in numbers", "The glockenspiel is from Sigur Rós and not from Austin"],
+  cannot: ["One rise that lasts ten minutes"],
 }

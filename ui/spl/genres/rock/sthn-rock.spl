@@ -1,6 +1,7 @@
 # STHN ROCK
 let genre = {
   name: "STHN ROCK", from: "ROCK", group: "HARD-ROCK", place: "Macon", tempo: [108, 132],
+  feel: {swing: 50},
   key: "D", tune_scale: "penta major",
   harmony: {
     follow: "semitone", verse: [[1, 7, 4, 4, 1, 7, 4, 4], [1, 1, 7, 7, 4, 4, 1, 1]],
@@ -24,14 +25,13 @@ let genre = {
   },
   bass: {level: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Driven guitar, sampled", player: "LEAD GTR", amp: "crunch", pan: -14, reverb: 16,
+    sound: "Driven guitar, sampled", player: "LEAD GTR", level: 1, pan: -14, reverb: 16,
     effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
     sings: "OUTLAW", level: -1, pan: -4, echo: 15, reverb: 33,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "rock riff"},
   comping: {style: "rock chords"},
   melody: {
     style: "rock song", by: {song: 3, answer: 1}, triplets: 14, rests: 38,
