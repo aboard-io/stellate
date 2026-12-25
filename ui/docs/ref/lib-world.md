@@ -8,7 +8,7 @@ The `world` library has the drums and the spoken strokes that the rhythms of the
 use "world"
 ```
 
-A file of the shelf is one rhythm, scale or tuning. A rhythm names a kit and says which drums each spoken stroke plays. Some kits use the nearest sound that the program has: the closed left-hand stroke of the tabla and the gongs of Java are such stand-ins.
+A file of the shelf is one rhythm, scale or tuning. A rhythm names a kit and says which drums each spoken stroke plays.
 
 Table: Functions of world
 
@@ -18,6 +18,10 @@ Table: Functions of world
 | [`tuned_drum`](#tuned-drum) | Returns one drum of a kit at another pitch. |
 | [`tabla`](#tabla) | Returns the two drums of the tabla. |
 | [`tabla_strokes`](#tabla-strokes) | Returns the strokes of the tabla, such as `dha` and `tin`. |
+| [`pakhawaj`](#pakhawaj) | Returns the strokes of the pakhawaj, the barrel drum of dhrupad. |
+| [`pakhawaj_strokes`](#pakhawaj-strokes) | Returns the syllables of the pakhawaj, such as `dha` and `din`. |
+| [`mridangam`](#mridangam) | Returns the strokes of the mridangam, the barrel drum of South India. |
+| [`mridangam_strokes`](#mridangam-strokes) | Returns the syllables that the shelf writes the talas of South India with. |
 | [`goblet_drum`](#goblet-drum) | Returns a hand drum with a low stroke in the middle and a high one at the edge. |
 | [`goblet_strokes`](#goblet-strokes) | Returns the strokes `dum`, `tak` and `ka`, and their Turkish names. |
 | [`timeline_drums`](#timeline-drums) | Returns a bell, a rattle and a drum for the beat. |
@@ -53,7 +57,7 @@ say tabla()[0]
 ```
 
 ```result
-{name: "NA", from: "World kit, model/DAYAN", level: 104}
+{name: "NA", from: "Tabla kit, model/NA", level: 104}
 ```
 
 ## tuned_drum
@@ -77,11 +81,11 @@ Returns: a map.
 
 ```spl alone
 use "world"
-say gamelan_drums()[1]
+say tuned_drum("LOW", "World kit, model/DJEMBE", 90, -5)
 ```
 
 ```result
-{name: "KETHUK", from: "World kit, model/WOODBLOCK", level: 84, by: -7}
+{name: "LOW", from: "World kit, model/DJEMBE", level: 90, by: -5}
 ```
 
 ## tabla
@@ -120,6 +124,82 @@ say keys(tabla_strokes())
 
 ```result
 ["dha", "dhin", "dhi", "na", "ta", "tin", "ti", "tu", "ge", "ga", "dhage", "ka", "ki", "ke", "kat", "ra"]
+```
+
+## pakhawaj
+
+```text
+pakhawaj()
+```
+
+Returns the strokes of the pakhawaj, the barrel drum of dhrupad.
+
+Returns: a list of drums for the field `kit` of a rhythm.
+
+```spl alone
+use "world"
+say len(pakhawaj())
+```
+
+```result
+5
+```
+
+## pakhawaj_strokes
+
+```text
+pakhawaj_strokes()
+```
+
+Returns the syllables of the pakhawaj, such as `dha` and `din`.
+
+Returns: a map from each spoken stroke to the drums that play it.
+
+```spl alone
+use "world"
+say keys(pakhawaj_strokes())
+```
+
+```result
+["dha", "dhi", "din", "ta", "ne", "ti", "te", "kit", "ka", "ga", "ge", "di"]
+```
+
+## mridangam
+
+```text
+mridangam()
+```
+
+Returns the strokes of the mridangam, the barrel drum of South India.
+
+Returns: a list of drums for the field `kit` of a rhythm.
+
+```spl alone
+use "world"
+say len(mridangam())
+```
+
+```result
+4
+```
+
+## mridangam_strokes
+
+```text
+mridangam_strokes()
+```
+
+Returns the syllables that the shelf writes the talas of South India with.
+
+Returns: a map from each spoken stroke to the drums that play it.
+
+```spl alone
+use "world"
+say keys(mridangam_strokes())
+```
+
+```result
+["dha", "na", "tin", "ta", "ka"]
 ```
 
 ## goblet_drum

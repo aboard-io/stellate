@@ -40,9 +40,13 @@ let genre = {
     shape: {rises: 3, arch: 2}, leaps: 36,
   },
   percussion: {
-    sound: "World kit, model", plays: "hand drums",
-    steps: {clap: [0, 3, 4, 6, {at: 7, chance: 60}, 8, 11, 12, {at: 14, chance: 70}]},
-    player: "TAP SHOES", level: 6,
+    sound: "Clap and tap kit, model",
+    steps: {
+      tom: [0, 8],
+      hat: [3, 6, {at: 7, chance: 60}, 11, {at: 14, chance: 70}],
+      open_hat: [4, 12],
+    },
+    player: "TAP SHOES", level: 21,
   },
   rhythm: {
     sound: "Brass section, model", plays: "stabs", player: "PIT BRASS", level: 3,
@@ -67,7 +71,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["major"],
   chords: "many",
-  has: ["singer", "string ensemble", "clarinet", "brass", "trumpet", "double bass", "woodblock"],
+  has: ["singer", "string ensemble", "clarinet", "brass", "trumpet", "double bass", "shuffle"],
   lacks: ["synth", "electric guitar", "accordion", "organ"],
   rhythm: "A light two in a bar. The orchestra waits for the actor and jumps when she does.",
   melody: "Climbs by leaps to the title of the song and holds its last note.",
@@ -84,5 +88,5 @@ let reading = {
   articles: ["Show tune", "Thirty-two-bar form"],
   sure: "well",
   own: ["The rising fifth, the dance and the names"],
-  cannot: ["Tap shoes are a woodblock", "No words, so no character"],
+  cannot: ["No words, so no character"],
 }

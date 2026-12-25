@@ -17,9 +17,10 @@ let genre = {
     swells: 20, accents: none, echoes: none,
   },
   drums: {
+    snare: [], clap: [],
     kick: [0, 3, 4, 6],
     hat: [],
-    plays: false,
+    plays: false, kit: "Hand drum kit, model",
   },
   bass: {sound: "Cello, model", player: "CELLO", reverb: 14},
   chords: {

@@ -34,8 +34,12 @@ let genre = {
     rests: 34, leaps: 16,
   },
   percussion: {
-    sound: "World kit, model",
-    steps: {rim: [{at: 0, hard: true}, 4, 6, 8, {at: 12, hard: true}, 14], bell: [0, 2, {at: 10, chance: 40}, 12]},
+    sound: "Tabla kit, model",
+    steps: {
+      kick: [0, 2, {at: 10, chance: 40}, 12],
+      snare: [{at: 0, hard: true}, 4, 8, 14],
+      open_hat: [6, {at: 12, hard: true}],
+    },
     player: "TABLA", level: -7,
   },
   drone: {
@@ -56,7 +60,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["mixolydian", "dorian"],
   chords: "few",
-  has: ["sitar", "tanpura", "singer", "dayan", "bayan", "finger bass"],
+  has: ["sitar", "tanpura", "singer", "tabla", "finger bass"],
   lacks: ["synth pad", "brass", "driven guitar", "organ"],
   rhythm: "Eight even beats on the hand drums with a light kit behind.",
   melody: "A narrow tune that the sitar decorates as it is sung.",

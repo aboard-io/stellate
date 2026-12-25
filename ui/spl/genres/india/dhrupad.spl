@@ -15,11 +15,17 @@ let genre = {
     swells: 15, touch: 70,
   },
   drums: {
-    kick: [{at: 0, hard: true}, 2, 6, {at: 10, hard: true}, 14],
-    rim: [2, 4, 6, 8, {at: 10, hard: true}, 16, 18, 20, 22, 24],
-    bell: [{at: 12, chance: 30}],
+    # dhamar: ka dhi ta dhi ta dha, ga ti ta ti ta ta, fourteen beats with two of them silent
+    clap: [{at: 0, hard: true}],
+    tom: [2, 6],
+    kick: [2, 6, 14],
+    snare: [4, 8, 18, 22, 24],
+    bell: [{at: 10, hard: true}],
+    hat: [16, 20],
+    rim: [{at: 12, chance: 30}, {at: 26, chance: 30}],
+    open_hat: [],
     then: none,
-    pan: 10, reverb: 20,
+    kit: "Pakhawaj kit, model", level: 15, pan: 10, reverb: 20,
   },
   bass: {level: 5},
   chords: {
@@ -47,9 +53,9 @@ let reading = {
   tempo: [50, 70],
   meter: ["5+2+3+4/8"],
   scale: ["bhairav"],
-  steps: {kick: [0, 2, 6, 10, 14]},
+  steps: {clap: [0], tom: [2, 6], bell: [10], kick: [2, 6, 14]},
   chords: "none",
-  has: ["cantor", "tanpura", "frame drum", "dayan"],
+  has: ["cantor", "tanpura", "pakhawaj"],
   lacks: ["harmonium", "violin", "chords"],
   rhythm: "No beat, then a slow pulse, then fourteen as five, two, three and four with the drum answering the voice.",
   melody: "Slides rather than steps; the low octave first; no fast runs.",
@@ -70,7 +76,6 @@ let reading = {
   sure: "well",
   own: ["The singers and records"],
   cannot: [
-    "Pakhawaj: a frame drum and a tabla's high head share its part",
     "Steps smaller than a half",
   ],
 }

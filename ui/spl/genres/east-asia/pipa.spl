@@ -2,7 +2,7 @@
 # together and shake, and when it is over a slow broken tune is left for the one who lost.
 let genre = {
   name: "PIPA", from: "GUQIN",
-  about: "An oud stands in for the pipa: both come from the Persian barbat", year: 1819,
+  about: "Listen for the shake that holds a note: five fingernails, one after another, over and over", year: 1819,
   place: "Wuxi", tempo: [88, 104], meter: "4/4", key: ["A", "D"], scale: "minor",
   tune_scale: "shang",
   harmony: {settle: false},
@@ -14,21 +14,22 @@ let genre = {
     rubato: 15, pauses: none, accents: 40, contrast: 45, touch: none,
   },
   bass: {
-    sound: "Oud, model", player: "LOW STRINGS", octave: 0, level: -12, reverb: 8,
+    sound: "Pipa, model", player: "LOW STRINGS", octave: 0, level: -18, reverb: 8,
   },
   lead: {
-    sound: "Oud, model", player: "PIPA", phrases: "vary", tremolo: true, octave: 0, reverb: 12,
+    sound: "Pipa, model", player: "PIPA", level: 2,
+    phrases: "vary", tremolo: true, octave: 0, reverb: 12,
     moves: none,
   },
   bassline: {style: "drone and pulse"},
   melody: {style: "lute rolls", notes: [5, 11], rests: 20, leaps: 34},
   counter: {
-    sound: "Oud, model",
+    sound: "Pipa, model",
     line: [[0, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 4, 1], [13, 4, 1], [14, 4, 1], [15, 4, 1], [16, 1, 1], [18, 1, 1], [20, 4, 1], [22, 1, 1], [24, 1, 1], [25, 1, 1], [26, 1, 1], [27, 1, 1], [28, 4, 1], [29, 4, 1], [30, 4, 1], [31, 4, 1]],
-    player: "STRUCK", level: 0,
+    player: "STRUCK", level: -6,
   },
   voice: {
-    sound: "Oud, model", plays: "skeleton", player: "ONE STRING", octave: 0, level: 4,
+    sound: "Pipa, model", plays: "skeleton", player: "ONE STRING", octave: 0, level: -9,
   },
   style: {air: false},
 }
@@ -45,7 +46,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["shang", "minor"],
   chords: "none",
-  has: ["oud"],
+  has: ["pipa"],
   lacks: ["drum", "singer", "koto", "bass guitar", "synth"],
   rhythm: "The beat quickens section by section until the battle, then lets go.",
   melody: "Short cells repeated and shaken, sudden leaps to the open low strings, bent notes at the end.",
@@ -62,5 +63,5 @@ let reading = {
   articles: ["Pipa", "Ambush from Ten Sides"],
   sure: "well",
   own: ["Tempo in numbers, which mode, the names of living players"],
-  cannot: ["The pipa is an oud, without frets or steel", "No crossed strings that rattle like armour", "Three seats play one player's part"],
+  cannot: ["No crossed strings that rattle like armour", "Three seats play one player's part"],
 }

@@ -41,9 +41,9 @@ let genre = {
     leaps: 46,
   },
   percussion: {
-    sound: "World kit, model", plays: "hand drums",
-    steps: {clap: [{at: 3, chance: 60}, 4, {at: 11, chance: 60}, 12]}, player: "CLICKS",
-    level: 4,
+    sound: "Clap and tap kit, model",
+    steps: {rim: [{at: 3, chance: 60}, {at: 11, chance: 60}], bell: [4, 12]}, player: "SNAPS",
+    level: 10,
   },
   rhythm: {sound: "Tine piano, model", plays: "stabs", player: "KEYS"},
   counter: {sound: "Marimba, model", plays: "own", player: "POPS", level: 4},
@@ -62,7 +62,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["blues", "penta minor", "mixolydian"],
   chords: "few",
-  has: ["slap bass", "woodblock", "marimba", "synth brass"],
+  has: ["slap bass", "snaps", "marimba", "synth brass"],
   lacks: ["singer", "violin", "electric guitar", "accordion"],
   rhythm: "Funk in small pieces: a push, a gap, two quick notes and a stop.",
   melody: "The bass is the tune. It slides, snaps and ends on a joke.",
@@ -80,7 +80,7 @@ let reading = {
   sure: "well",
   own: ["The tempo, the scale and the second example"],
   cannot: [
-    "No mouth pops or finger snaps: woodblock and marimba stand in",
+    "No mouth pops: a marimba stands in",
     "Nothing is timed to a comic's lines",
   ],
 }
