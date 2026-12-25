@@ -211,6 +211,7 @@ const Field BRASS_FIELDS[] = {
     { "snap", "HAND", "The hand in the bell: out, in, then stopped", 0x8 },
     { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", 0 },
     { "breath", "FLUTTER", "The tongue rolls: a flutter in the tone", 0 },
+    { "sub", "PLAYERS", "One player, then two, three and four on the same line", 0 },
 };
 
 // ---- BUILT (docs/INSTRUMENT.md 11, Built.h): an instrument built of parts and joins from a description. The model is

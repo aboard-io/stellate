@@ -7,6 +7,7 @@
 // the odd harmonics), or a cavity with one resonance (the ocarina). The player: breath, the lip (the jet's aim), tongue,
 // the breath's pulse (vibrato), flutter. The operator's envelope is the breath, so the model shapes its own loudness.
 #include "AirJet.h"
+#include "Family.h"
 #include "Fit.h"
 #include "Kinds.h"
 #include "Model.h"
@@ -33,6 +34,7 @@ const FlueDef DEFS[6] = {
 const Line PIPE { 0, 2047 }, JET { 2048, 511 };
 
 struct Flue {
+    double size = 1; int K = 1, sub = 0, N = 1; float o0 = 0, o1 = 0; // (Family.h)
     int model = 0, stage = 0, note = -1, quiet = 0, w = 0;
     float env = 0, eA = 0, eD = 0, eS = 1, eR = 0, sr = 48000;
     bool held = true, stopped = false;
@@ -55,26 +57,35 @@ static_assert(sizeof(Flue) <= stateBytes, "the flue's state fits an operator's")
 void control(Mem m, const Ctl& c, bool first) {
     Flue& S = state<Flue>(m);
     const Op& o = *c.op;
-    const double sr = c.sr;
     if (first) S.model = std::clamp(o.wave - 10, 0, 5);
     const FlueDef& H = DEFS[S.model];
     const int row = S.model;
+    // past the ends of its range the next size of the family carries on (Family.h): sr is the rate the pipe is designed
+    // at, rt the player's, in real seconds
+    const double size = familySize(c.note, H.low, H.hi);
+    if (first || c.note != S.note) {
+        S.size = size; S.K = std::max(1, int(std::ceil(c.sr / 50000)));
+        // (a pipe of a dozen samples is out of tune and dull: the highest notes are worked out twice a sample)
+        S.N = c.sr / S.K / (440 * s88m::pow(2.0, (c.note - 69) / 12.0)) < 15 ? 2 : 1;
+        S.radi.set(radiation::FLUE_RAD[row], c.sr * S.N / S.K * size);
+    }
+    const double rt = c.sr * S.N / S.K, sr = rt * size;
     const double fx = double(c.note - H.low) / double(H.hi - H.low);
     const auto fit = [&](const fitted::Line (&t)[6]) { return fitted::at(t[row], fx); };
-    const auto rate = [sr](double secs) { return float(1 - s88m::exp(-1 / (secs * sr))); };
-    S.sr = float(sr);
+    const auto rate = [rt](double secs) { return float(1 - s88m::exp(-1 / (secs * rt))); };
+    S.sr = float(rt);
     S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
     S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
     S.eS = clip(o.env.s / 100, 0, 1);
     S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
     S.kCtl = rate(0.007); S.kLen = rate(0.004); S.kWan = rate(0.12); S.kVib = rate(0.25);
-    S.dcR = float(s88m::exp(-2 * PI * 12 / sr)); S.relG = float(s88m::exp(-1 / (0.03 * sr)));
+    S.dcR = float(s88m::exp(-2 * PI * 12 / rt)); S.relG = float(s88m::exp(-1 / (0.03 * rt)));
     const bool wasHeld = S.held;
     S.held = c.held;
     const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
-    tongueGesture(S, c.tongue, first, sr);
+    tongueGesture(S, c.tongue, first, rt);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
-    if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * sr)); }
+    if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
     const double fTJ = FITP("tj", fit(fitted::FLUE_TJ)), fOff = FITP("off", fit(fitted::FLUE_OFF)), fFJ = FITP("fj", fit(fitted::FLUE_FJ));
     const double fFC = FITP("fc", fit(fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
@@ -93,11 +104,11 @@ void control(Mem m, const Ctl& c, bool first) {
     S.vibT = clip(c.posZ, 0, 1);
     S.vHz = H.vib; S.bend = H.bend;
     // ---- the pipe
-    const double hz = c.hz < 40 ? 40 : c.hz > 6000 ? 6000 : c.hz, T = sr / hz;
+    const double hz = (c.hz < 12 ? 12 : c.hz > 8000 ? 8000 : c.hz) * size, T = sr / hz;
     const double cents = FITP("tune", fitted::keyAt(fitted::FLUE_TUNE, row, 12 * s88m::log2(hz / 440) + 69 - H.low));
-    const double size = S.model == 2 ? s88m::pow(2.0, -(c.note - 72) / 24.0) : 1; // (a smaller recorder for a higher part)
+    const double child = S.model == 2 ? s88m::pow(2.0, -(c.note + 12 * s88m::log2(size) - 72) / 24.0) : 1; // (a smaller recorder for a higher part)
     S.pipe.pipe = PIPE; S.pipe.jet = JET; S.pipe.stopped = H.end == STOPPED;
-    S.dT = S.pipe.tune(hz, cents, H.fc * fFC / size, H.radius * size, sr);
+    S.dT = S.pipe.tune(hz, cents, H.fc * fFC / child, H.radius * child, sr);
     if (H.end == CAVITY) S.cav.bandpass(hz * s88m::pow(2.0, (double(H.bend * S.pulse) - cents) / 1200), 28, 1, sr);
     // ---- the jet: its travel a share of the period (DAMP: shorter or longer), what it still follows
     S.pipe.follow(fFJ * hz, sr);
@@ -110,7 +121,6 @@ void control(Mem m, const Ctl& c, bool first) {
     S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
     S.gain = 0.5f * float(s88m::pow(double(share), fLv) * s88m::exp(.11513 * FITP("even", fit(fitted::FLUE_EVEN)) * s88m::log2(hz / 440)));
     if (first) {
-        S.radi.set(radiation::FLUE_RAD[row], sr);
         S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG;
         // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
@@ -119,7 +129,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.tHold = 0.004 + 0.008 * TG;
         S.tauK = rate(0.002 + 0.010 * (1 - TG));
         S.chiff = float(fCh) * TG * (0.4f + 0.6f * vel);
-        S.chiffK = float(s88m::exp(-1 / (std::min(0.035, 12 / hz) * sr)));
+        S.chiffK = float(s88m::exp(-1 / (std::min(0.035, 12 * size / hz) * rt)));
         S.vPh = 0.25f * S.rng.uni();
     }
     S.note = c.note;
@@ -127,10 +137,9 @@ void control(Mem m, const Ctl& c, bool first) {
 void start(Mem m, const Ctl& c) { Flue& S = state<Flue>(m); S.rng.s = c.seed | 1; S.rel = 1; S.held = true; control(m, c, true); }
 void block(Mem m, const Ctl& c) { control(m, c, false); }
 
-float tick(Mem m, float pm) {
-    Flue& S = state<Flue>(m);
+// one sample at the model's rate
+float core(Flue& S, float* b, float pm) {
     const FlueDef& H = DEFS[S.model];
-    float* b = m.buf;
     const float dt = 1 / S.sr, k = S.kCtl;
     S.t += double(dt);
     if (S.held) {
@@ -182,6 +191,10 @@ float tick(Mem m, float pm) {
     { const float ao = o < 0 ? -o : o; if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); } }
     S.quiet = (!S.held && S.env < 1e-4f && o < 1e-5f && o > -1e-5f) ? S.quiet + 1 : 0;
     return o;
+}
+float tick(Mem m, float pm) {
+    Flue& S = state<Flue>(m);
+    return tickAt(S, [&] { return core(S, m.buf, pm); });
 }
 bool done(Mem m) { const Flue& S = state<Flue>(m); return !S.held && S.quiet > int(S.sr * 0.05f); }
 } // namespace
