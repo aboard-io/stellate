@@ -145,6 +145,31 @@ try {
   await q.getByRole('button', { name: /^Back/ }).first().click();
   await until(q, () => !window.S88Surface.app.state.open.length);
   await q.close();
+
+  // ---- type at 200%: the editor is larger whole, a press still lands on the note that is under it, and nothing goes sideways
+  const w = await page(1280, 800, '#t2.p3');
+  const roll = () => w.locator('.draw .roll.ne').boundingBox(), count = () => w.evaluate(() =>
+    window.S88.song.tracks[2].patterns.reduce((n, x) => n + x.notes.length, 0));
+  const plain = (await roll()).height > 0 && await count();
+  await w.evaluate(() => { document.documentElement.style.fontSize = '32px'; dispatchEvent(new Event('resize')); });
+  await w.waitForTimeout(900);
+  const r = await roll();
+  await w.mouse.click(r.x + 300, r.y + 95);
+  await w.waitForTimeout(400);
+  assert.equal(await count(), plain + 1, 'a note was written');
+  assert.equal(await w.evaluate(() => document.documentElement.scrollWidth), 1280);
+  await w.close();
+
+  // ---- the page comes back in the shell it was left in
+  const again = await page(1280, 800);
+  await again.goto(home('').split('?')[0]);
+  await until(again, () => window.S88Surface?.whole);
+  await again.evaluate(() => document.querySelector('dialog[open]')?.close());
+  await again.getByRole('button', { name: 'Map', exact: true }).click();
+  await again.waitForTimeout(400);
+  await again.reload();
+  await until(again, () => /map/.test(window.S88Surface?.app?.shell?.name || ''));
+  await again.close();
   assert.deepEqual(errors, []);
   console.log('surface: three shells, one tree of places; the sound went on');
 } finally { await b.close(); }

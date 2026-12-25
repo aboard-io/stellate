@@ -105,10 +105,14 @@ const map = {
 };
 const mapsmall = { ...map, name: 'mapsmall', rows: [108, '*'], narrow: [] };
 
-const shells = { classic, phone, map, mapsmall };
-/** the shells for a language that is read from right to left: what is at the side is at the other one */
-const turned = () => Object.fromEntries(Object.entries(shells).map(([name, s]) => [name, { ...s,
-  area: s.area.map(row => row.split(' ').reverse().join(' ')), columns: [...s.columns].reverse() }]));
+/** the shells. The library makes a region larger with the type, but the bar and the editors only grow as far as they fit (grown). In
+ *  a language that is read from right to left, what is at the side is at the other one */
+function shells({ turned = false, type = 1, grown = 1 } = {}) {
+  const turn = row => turned ? [...row].reverse() : row;
+  return Object.fromEntries(Object.entries({ classic, phone, map, mapsmall }).map(([name, s]) => [name, { ...s,
+    area: s.area.map(row => turn(row.split(' ')).join(' ')), columns: turn(s.columns),
+    rows: s.rows.map(q => q === '*' ? q : Math.round(q * grown / type)) }]));
+}
 
-root.S88SurfacePlaces = { OF_TRACK, OF_SONG, editor, meaning, tree, address, shells, turned };
+root.S88SurfacePlaces = { OF_TRACK, OF_SONG, editor, meaning, tree, address, shells };
 })(window);

@@ -16,15 +16,15 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 | Notes, or drums, or a recording | `t0.notes` | the note editor of `ui/daw-notes.js` |
 | Instrument | `t0.sound` | the instrument's panel, or the drum kit |
 | Effects | `t0.effects` | the chain of the track |
-| Movement | `t0.moves` | the lines that move its controls |
+| Movement | `t0.lines` | the lines that move its controls |
 | Whole song | `whole` | none of its own; its parts are the four below |
 | Chords | `chords` | the chord row |
 | Mix | `mix` | the strips and the master |
-| Perform | `perform` | the performance controls |
+| Perform | `moves` | the performance controls |
 | Video | `video` | the scenes |
 | Rooms | `room:KEY` | what `ui/rooms.js` mounts |
 | Library | `library` | the finder |
-| Everything there is | `lib` | the map of the library |
+| Map of the library | `lib` | `ui/surface-atlas.js`; its addresses are `#map/...` |
 
 ## Where each goes
 
@@ -36,7 +36,8 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 | Notes, instrument, effects, movement | the part under the song, with the four as tabs | a screen, with the four as tabs | grown from its own place |
 | Chords, mix, perform, video | the same part, with the four as tabs | a screen | grown from its own place |
 | A room | over the song and the part under it; the bar stays | a screen | grown from its own place |
-| Library | a pane on half of the song | a screen | a screen |
+| Library | the side, in the place of the list | a screen | a screen |
+| Map of the library | over the song and the part under it | a screen | a screen |
 | Song menu, key menu, shell | a menu | a menu | a menu |
 | A question | a dialog | a dialog | a dialog |
 
@@ -47,3 +48,24 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 - A body is mounted once. A change of shell moves its box and does not make it again, so the caret, the scroll
   and the undo stay, and the sound goes on.
 
+## The order of the work
+
+Done, in this order:
+
+1. The library vendored at a fixed release, with `tools/atlas-vendor.mjs` to check it.
+2. The plug-in: the tree, the kinds with their bodies, the bar and the shells.
+3. The song, the note editor and the drums, instrument, effects, movement, chords, mix, perform and video in all three shells.
+4. The rooms, the studios, the manual and the library as places in them.
+5. What they replace, taken out: the plane of cards (`surface-map.js`, its lock and its zoom), the drawer, and `daw.html`.
+
+Left, in this order:
+
+1. **The map of the library joins the one tree.** It is still a map of its own (`ui/surface-atlas.js`, on the older parts in
+   `ui/lib/atlas`) inside a place. Its shelves should be places under **Library**, so that there is one map.
+2. **The library's lists** (`ui/finder.js`, `ui/library-view.js`) become a view of the same tree, for the same reason.
+3. **How the sound flows**, which the plane showed from notes to master, as a view of a track. Where each sound goes is in Mix.
+4. **Bodies near by on the map.** A place on the map is a picture until it is opened. The first controls of an instrument could
+   be there, as they were on the cards.
+5. **The menus of the bar** (song, key, tempo, export) become the library's menus.
+6. **The rooms in a frame** (`ui/room.html`) lose their frame, one studio at a time.
+7. **Two editors at once** on a wide window: the second beside the first, by a drag of its tab.

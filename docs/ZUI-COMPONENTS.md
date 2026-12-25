@@ -1,5 +1,7 @@
 # What can go on the map
 
+The plane of cards that this looks at is gone (`surface-map.js`, `S88Surface.map`). The page is now three shells over one tree of places: [SHELLS.md](SHELLS.md). What is said of each editor still holds; what is said of the plane does not.
+
 This is a source audit of the current page against [ZUI §5](ZUI.md#5-what-a-component-says-about-itself). Paths start in `ui/`. The last column grades today's implementation. The three columns before it specify the replacement. “Pass” on a helper means keep it in that role. It does not certify its parent, or claim a browser measurement.
 
 **Fix in this order.**

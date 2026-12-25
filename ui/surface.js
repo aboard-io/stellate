@@ -9,7 +9,7 @@ const Labels = W.S88MusicLabels, Chapter = W.S88Chapter;
 const { h, icon, closeMenu } = P;
 const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keymaps;
 const exec = (id, args) => W.S88C.exec(id, args);
-const phone = () => innerWidth < 821;
+const phone = () => innerWidth / type() < 821;
 
 let g, B, app, data, finder, pictures;
 let room = null;        // the room that is open: { id, name, own, box, on }
@@ -92,12 +92,21 @@ function body(box, draw, more = {}) {
   requestAnimationFrame(() => { if (bodies.has(self)) g.keep(self.paint); });
   return self;
 }
-const song = box => body(box, () => box.replaceChildren(g.arrange(box)));
+/** the editors are made in px, so for larger type they are made larger whole, as long as 320 px of them still fit */
+const type = () => Math.max(1, Math.min(4, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1));
+const grown = () => Math.min(type(), Math.max(1, innerWidth / 320));
+/** what an editor is drawn in */
+function pane(box, name) {
+  const el = h('div', { class: 'pane ' + name });
+  box.append(el);
+  return el;
+}
+const song = region => { const box = pane(region, ''); return body(box, () => box.replaceChildren(g.arrange(box))); };
 
-function work(box, thing) {
+function work(region, thing) {
   const { tab } = Places.meaning(thing.id);
-  if (tab === 'lines') return lines(box, thing);
-  box.classList.add('draw');
+  if (tab === 'lines') return lines(region, thing);
+  const box = pane(region, 'draw');
   return body(box, () => {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (Places.editor(g.U.tab, g.U.t) !== thing.id) return;
@@ -312,6 +321,9 @@ function bar() {
   $('h1.where').textContent = g.nice(s.name);
   document.title = msg('surface-page-title', { song: g.nice(s.name) });
   const undo = id => () => { if (W.S88C.when(id)) exec(id); };
+  const back = button('undo', msg('app-undo'), undo('edit.undo'), icon('undo'), { class: 'pl-b pl-q', disabled: !Doc.canUndo() });
+  // by the room the bar has at the size of its type, which the window alone does not tell
+  const wide = barEl.clientWidth, small = wide < 821;
   const left = h('div', null,
     !mapped && button('side', msg('studio-places'), () => exec('go.side'), icon('menu', 18), { 'aria-pressed': String(side) }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', onclick: e => g.songMenu(e.currentTarget) },
@@ -327,16 +339,20 @@ function bar() {
     h('div', { class: 'lcd' }, h('span', { class: 'pos', 'aria-label': msg('app-bar-and-beat') }, '1.1'),
       ...W.S88Performance.controls(g),
       h('button', { type: 'button', class: 'hide-s', title: msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
-        Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase())));
+        Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase())),
+    // the name of the song needs the first row to itself
+    small && back);
   const right = h('div', null,
     host && track && h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio', title: msg('surface-it-becomes-the-instrument-of-this'),
       onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) })),
-    button('undo', msg('app-undo'), undo('edit.undo'), icon('undo'), { class: 'pl-b pl-q', disabled: !Doc.canUndo() }),
+    !small && back,
     button('redo', msg('app-redo'), undo('edit.redo'), icon('redo'), { class: 'pl-b pl-q hide-s', disabled: !Doc.canRedo() }),
     h('button', { type: 'button', class: 'pl-b', 'data-k': 'find', title: msg('app-library-tip'), 'aria-label': msg('app-library'),
       'aria-pressed': String(!finder.shut), onclick: () => (finder.shut ? finder.open() : finder.close()) },
       icon('search', 17), h('span', { class: 'hide-s' }, msg('app-library'))),
     P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], mapped ? 'map' : 'classic', name => exec('go.shell', { name })));
+  barEl.classList.toggle('tight', wide < 1160);
+  barEl.classList.toggle('small', small);
   g.keep(() => barEl.replaceChildren(left, middle, right));
   barEl.querySelector('.pos').textContent = position;
 }
@@ -346,7 +362,7 @@ A.reference.hearingChanged = () => bar();
 function barView(box) {
   barEl = h('header', { class: 'bar' });
   barKey = '';
-  box.append(barEl);
+  pane(box, '').append(barEl);
   requestAnimationFrame(bar);
   return { show: bar, resize() { barKey = ''; bar(); }, close() {} };
 }
@@ -712,7 +728,7 @@ function plugin() {
       world: kind(msg('studio-library-map'), '#dbe6d3', 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', worldBody),
     },
     views: { bar: { name: msg('studio-bar'), mount: barView } },
-    shells: document.documentElement.dir === 'rtl' ? Places.turned() : Places.shells,
+    shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown() }),
     start(host) { atlasHost = host; },
   };
 }
@@ -800,6 +816,7 @@ async function start() {
 }
 function make() {
   const Atlas = W.S88AtlasLibrary, box = $('#daw');
+  sized();
   box.replaceChildren();
   const tree = Places.tree(g, roomList());
   shape = JSON.stringify(tree);
@@ -815,9 +832,22 @@ function make() {
   app.on('fault', f => console.error('atlas', f));
 }
 /** what the library says of itself, in the language of the page */
-const words = () => Object.fromEntries(Object.keys(Places.shells)
+const words = () => Object.fromEntries(Object.keys(Places.shells())
   .map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')]));
-const type = () => Math.max(1, Math.min(4, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1));
+function sized() {
+  const { style, classList } = document.documentElement;
+  style.setProperty('--grown', grown());
+  classList.toggle('grown', grown() > 1);
+}
+/** the window or the type is another size: the bar's place is made for it */
+let size = '';
+addEventListener('resize', () => {
+  const now = type() + ' ' + grown();
+  if (!app || now === size) return;
+  size = now;
+  sized();
+  app.update({ use: [plugin()], type: type() });
+});
 let coming = false;
 function soon() {
   if (coming) return;

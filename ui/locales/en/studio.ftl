@@ -50,12 +50,10 @@ app-find-on-map = Find on the map
 app-fit-button = Fit
     .aria-label = Fit view
     .title = Fit song or everything (0)
-app-fit-view = Fit view
 app-further = Further
 # Movement is the tab where settings change over time.
 app-has-a-line-in-movement = { $name } has a line in Movement
 app-hear = Hear
-app-hear-it = Hear it
 app-in-this-song = In this song
 # The key the music is in, such as D minor.
 app-key = Key
@@ -104,7 +102,6 @@ app-two-sentences = { $first }. { $second }
 app-undo = Undo
 app-use-on = Use on { $name }
 app-view = View
-app-where-you-are = Where you are
 
 ## Audition
 
@@ -545,24 +542,8 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 districts-add-effect = Add an effect
 districts-add-part = Add a part
 districts-add-sound = Add a sound
-districts-colour = Colour
-districts-effects = Effects
-districts-filter = Filter
-districts-level = Level
-districts-master = Master
 districts-movement = Movement
-# Musical notes.
-districts-notes = Notes
-# The parts of the song, such as verses.
-districts-parts = Parts
-districts-playing = Playing
-districts-shape = Shape
 districts-shared = Shared
-districts-shared-effects = Shared effects
-districts-song = Song
-districts-sound = Sound
-districts-source = Source
-districts-tone = Tone
 
 ## Export
 
@@ -1233,28 +1214,7 @@ io-up-to-32-physical-input-output = { $value }. Up to 32 physical input & output
 
 ## Map
 
-map-age = Age
-map-all-the-others = All the others
 map-audio = Audio
-map-before-the-effects = Before the effects
-map-colour = Colour
-map-compressor = Compressor
-map-desk = Desk
-map-drive = Drive
-map-glue = Glue
-map-grit = Grit
-map-how-it-plays = How it plays
-map-its-knobs = Its knobs
-map-limiter = Limiter
-map-mute = Mute
-map-solo = Solo
-map-tape = Tape
-# The pad of the drum machine that is chosen.
-map-the-pad = The pad
-# A track of the song: one instrument and its notes.
-map-the-track = The track
-map-the-whole-song = The whole song
-map-width = Width
 
 ## Meter
 
@@ -2249,67 +2209,14 @@ start-theory-about = Start with two notes. Try thirds, triads, inversions and se
 
 ## Surface
 
-surface-a-recording-open-it = { $name }, a recording. Open it
-# The label of a plus button. $what says what is added.
-surface-add-to = { $what } to { $place }
 surface-chapter = Chapter
-surface-drag-to-make-longer-or-shorter = Drag to make { $name } longer or shorter
-surface-drag-to-resize-editor-double-click = Drag to resize editor (double-click to reset)
-surface-fill-the-window-with-it-f = Fill the window with it (F)
-surface-hear-it-and-see-the-chords = Hear it, and see the chords of { $name }
 surface-in-this-chapter = In this chapter
 surface-it-becomes-the-instrument-of-this = It becomes the instrument of this sound, with what you have
     made in it
-# The key the music is in, such as D minor.
-# A musical scale, such as major.
-surface-map-a-voice-an-instrument-a-file = a voice, an instrument, a file
-surface-map-all-of-it = All of it
-surface-map-amount = Amount
-surface-map-balance-it-for-me = Balance it for me
 surface-map-bass = Bass
-surface-map-bass-in-the-middle = Bass in the middle
-surface-map-bright = Bright
-surface-map-change-the-sound = Change the sound
-surface-map-chords-of = Chords of { $part }
-surface-map-continuous-timeline-audio = continuous timeline audio
-surface-map-continuous-timeline-notes = continuous timeline notes
-surface-map-drums = Drums
-surface-map-edge = Edge
 surface-map-effect = Effect
-surface-map-effects = Effects
-surface-map-empty = Empty
-surface-map-export = Export
-surface-map-fine-tune = Fine tune
-surface-map-free-form-audio = Free-Form Audio
-surface-map-free-form-midi = Free-Form MIDI
-surface-map-glide = Glide
-surface-map-its-effect = Its effect
-surface-map-its-settings = Its settings
-surface-map-its-steps = Its steps
-surface-map-keys-strings-voices-synths = Keys, strings, voices, synths
-surface-map-length = Length
-surface-map-level = Level
-surface-map-loose = Loose
-surface-map-moves = { $source } moves { $target }
-surface-map-name = Name
-surface-map-off = Off
-surface-map-on = On
-surface-map-out = Out
-surface-map-place = Place
-surface-map-plain = Plain
-surface-map-record-and-edit = Record and edit
-surface-map-recordings = Recordings
 surface-map-send = Send { $index }
-surface-map-sends = Sends
-surface-map-sweep = Sweep
-surface-map-the-pictures-that-play-with-it = The pictures that play with it
 surface-map-to = To { $name }
-surface-map-tone = Tone
-surface-map-touch = Touch
-surface-map-transitions = Transitions
-surface-map-tune = Tune
-surface-map-video = Video
-surface-map-which-effect = Which effect
 # A named point in the song.
 surface-marker = Marker
 # $base is the clock it keeps: BEATS, SECONDS or SMPTE.
@@ -2322,8 +2229,6 @@ surface-part-said = { $count ->
         [one] { $name }, part { $index }, bar { $bar }, one bar
        *[other] { $name }, part { $index }, bar { $bar }, { $count } bars
     }
-# Said by a screen reader: a chord and where it is played.
-surface-chord-said = { $chord }, bar { $bar }
 # Said by a screen reader: a track, and the parts of the song it plays in. PLACES is a list of names.
 surface-track-said = { $name }, track { $index }. Plays in { $places }
 surface-track-said-all = { $name }, track { $index }. Plays in every part
@@ -2336,9 +2241,6 @@ surface-more-parts = { $count } more
 surface-track-said-empty = { $name }, track { $index }. Plays nothing yet
 # The heading of the page, said by a screen reader: the song that is open.
 surface-page-title = { $song }, a song in { -brand }
-# This sound is being heard now.
-# One thing and what it belongs to: Bass, Filter.
-surface-thing-of = { $of }, { $name }
 # The bar across the top of the page, as a name for people who cannot see it.
 studio-bar = Song and playing
 # The map of all the sounds, songs, studios and lessons there are.

@@ -300,7 +300,8 @@ body.pl { background: var(--pl-ground) }
 @container (min-width: 881px) { /* one row, so that the notes keep the height; what Restore gives back is in its tip */
   .sungbar { grid-template-columns: minmax(400px, 2.4fr) repeat(4, minmax(0, 1fr)) }
   .sung-head { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center }
-  .sung-head > div:first-child { min-height: 0; text-wrap: balance }
+  /* three lines of it always have their room, so that the notes stay under the hand while one is dragged */
+  .sung-head > div:first-child { display: grid; align-items: center; min-height: 57px; text-wrap: balance }
   .sung-head > span { display: none }
   .sung-actions .pl-b { white-space: nowrap; padding: 0 12px !important }
 }

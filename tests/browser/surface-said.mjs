@@ -16,7 +16,7 @@ try {
     // One heading for the page, then the bar, then the song, then its editor.
     if (width > 820) await run('go.sound');
     const order = await p.evaluate(() => [...document.querySelectorAll('h1, main, .bar, .surface, .draw')].map(e => e.classList[0] || e.tagName));
-    assert.deepEqual(order, ['where', 'za', 'bar', 'surface', ...width > 820 ? ['za-in'] : []]);
+    assert.deepEqual(order, ['where', 'za', 'bar', 'surface', ...width > 820 ? ['pane'] : []]);
     assert.match(await p.locator('h1').textContent(), /River/);
 
     // A track says where it plays, also on a phone.
