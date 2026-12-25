@@ -195,7 +195,7 @@ To hear a script and then use it:
 
 1. Open the finder, and click **Scripts**.
 2. Click a group.
-3. Click a script in it, and then **Open**.
+3. Double-click a script in it.
    The Script room opens with the text.
 4. Click **Listen**.
    The script runs on a copy of the song, and you hear it.
