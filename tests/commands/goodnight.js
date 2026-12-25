@@ -107,6 +107,20 @@ module.exports = (H, assert) => {
     assert.strictEqual(JSON.stringify(M.song), snap, 'night.do and night.knock never edit the song');
     assert.strictEqual(Doc.history.length, hist0, 'night.do and night.knock never make an undo step');
 
+    // Contract: night.do works while Stay is on (Stay stops automatic tricks, never what a person asks for)
+    await run('night.stay', { on: true });
+    assert.strictEqual(t().night.stay, 1, 'stay is on');
+    assert(C.when('night.do', { id: 'NEARER' }), 'night.do allowed while Stay is on');
+    const cStay = H.calls.length;
+    const snapStay = JSON.stringify(M.song);
+    const histStay = Doc.history.length;
+    await run('night.do', { id: 'WINDING' });
+    assert(H.calls.slice(cStay).some(c => c[0] === 'tableAct' && c[1] === 'NIGHT_DO' && c[2] === TRICKS.indexOf('WINDING')),
+      'NIGHT_DO sent while Stay is on');
+    assert.strictEqual(JSON.stringify(M.song), snapStay, 'night.do under Stay does not edit song');
+    assert.strictEqual(Doc.history.length, histStay, 'night.do under Stay makes no undo step');
+    await run('night.stay', { on: false });
+
     // Menu placement
     assert(window.S88Menu.of('night.use'), 'night.use has a menu home');
     assert(window.S88Menu.of('night.knock'), 'night.knock has a menu home');

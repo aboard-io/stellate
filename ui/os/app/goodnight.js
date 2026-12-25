@@ -48,9 +48,9 @@ function build(seed = 7, was = null) {
     { kind: 'LOSS', at: 0.09375, after: 'h0', gap: 2, level: 0, pan: 0, set: { ...good } },
   ];
   const air = A.tapeStand(hill, {
-    amp: 32, hear: 48, echo: 72,
-    speakers: [{ x: -125, y: 40, turn: 0, level: 68, cart: 1 }],
-    mics: [{ x: 125, y: 40, level: 68, cart: 1 }],
+    amp: 18, hear: 48, echo: 72,
+    speakers: [{ x: -125, y: 40, turn: 0, level: 56, cart: 1 }],
+    mics: [{ x: 125, y: 40, level: 56, cart: 1 }],
   });
   const walk = {
     rabbits: [
@@ -65,7 +65,7 @@ function build(seed = 7, was = null) {
   return {
     name: 'GOODNIGHT', on: 1, run: 1, always: 1, hold: 0, back: 0,
     lock: 'BARS', bars: 4, secs: Math.round(cm / 76.2 * 1000) / 1000, cm, speed: 76.2, cut: 0.05,
-    level: 85, keep: 74, feed: 0, hiss: 15, from: -1, arm: -1, seed: 88, grid: 4,
+    level: 85, keep: 64, feed: 0, hiss: 15, from: -1, arm: -1, seed: 88, grid: 4,
     sends: Kit.toHall([25, 0, 0]),
     hill, things, heads, air, walk, night,
     ...kept,
@@ -112,9 +112,8 @@ C.defs('night', [
     label: (_c, a) => (validTrick(a.id) ? 'DO ' + a.id : 'DO TRICK'), icon: 'play',
     tip: 'Have Nell or Bert do one trick right now, by hand',
     opts: trickOpts,
-    when: (c, a) => onNight(c) && validTrick(a.id) && !table(c.s).night.stay,
-    whyNot: (c, a) => (!onNight(c) ? NONIGHT : !validTrick(a.id) ? 'No trick called ' + a.id
-      : 'They were told to stay. Press Stay again to let them go'),
+    when: (c, a) => onNight(c) && validTrick(a.id),
+    whyNot: (c, a) => (!onNight(c) ? NONIGHT : 'No trick called ' + a.id),
     gen: (_c, r) => ({ id: TRICKS[rnd(r, TRICKS.length)] }),
     run: (_c, a) => act('NIGHT_DO', TRICKS.indexOf(a.id)) },
   { id: 'night.knock', args: {}, label: 'KNOCK', icon: 'noteHit',

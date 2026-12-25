@@ -51,9 +51,15 @@ uint32_t TapeNight::hash(uint32_t seed, int64_t step, uint32_t salt) {
 float TapeNight::envelope(int trick, float u) {
     if (u <= 0.f || u >= 1.f) return 0.f;
     if (trick == TN_WINDING) {
-        // Pulls pitch up over the first quarter, then settles smoothly back down.
-        if (u < 0.25f) return 0.5f - 0.5f * float(s88m::cos(PI * double(u / 0.25f)));
-        return 0.5f + 0.5f * float(s88m::cos(PI * double((u - 0.25f) / 0.75f)));
+        // Pitch climbs until 0.85 while Nell winds the line, then lets go and settles.
+        if (u < 0.85f) { const float x = u / 0.85f; return x * x; }
+        return 0.5f + 0.5f * float(s88m::cos(PI * double((u - 0.85f) / 0.15f)));
+    }
+    if (trick == TN_MOTH) {
+        // Reaches out until 0.45, closes hands and holds through 0.90, then lets go.
+        if (u < 0.45f) return 0.5f - 0.5f * float(s88m::cos(PI * double(u / 0.45f)));
+        if (u > 0.90f) return 0.5f + 0.5f * float(s88m::cos(PI * double((u - 0.90f) / 0.10f)));
+        return 1.f;
     }
     if (u < 0.15f) return 0.5f - 0.5f * float(s88m::cos(PI * double(u / 0.15f)));
     if (u > 0.80f) return 0.5f + 0.5f * float(s88m::cos(PI * double((u - 0.80f) / 0.20f)));
@@ -84,27 +90,34 @@ void TapeNight::reset(bool keepQueued) {
     pendingManual = savedManual;
     dress = 0;
     dressLap = 0;
+    bertIn = true;
+    bertQuietSteps = 0;
     dyingEcho = false;
+    silentEchoSteps = 0;
     hasStone = false;
     stoneCm = 0;
     stepsStopCount = 0;
     lastStepsStopX = 125;
-    mothOn = false;
+    manualTail = false;
+    mothHolding = false;
     mothPos = 0;
-    prevPlayPhase = -1;
-    mothClickAt = -1;
+    for (float& e : mothEnv) e = 1.f;
     mothBin = -1;
     for (float& v : binPeak) v = 0;
     lapBinSum = 0; lapBinCount = 0; lapMean = 0;
     for (uint8_t& c : accentStreak) c = 0;
     mothCandidate = -1;
     polishEffect = 0;
+    polishBase = 0;
+    polishCleaned = false;
+    pegResidual = 0;
+    pegResidualHead = 2;
     knockAt = savedKnock;
     qSamples = 0; qFbSq = qMicSq = qSpkSq = 0;
     for (double& v : qHeadSq) v = 0;
     sent = heard = prevReply = replyAcc = 0;
     replyTick = 0;
-    louderStreak = sustainStreak = bothHeadsStreak = quietLaps = 0;
+    louderStreak = sustainStreak = bothHeadsHits = bothHeadsQuiet = faintStreak = 0;
     for (float& v : howlBuf) v = 0;
     howlAt = 0; howlHalf = false; howlAcc = 0;
     howlHz = prevHowlHz = 0; howlStreak = 0;
@@ -124,6 +137,8 @@ void TapeNight::triggerNow(int trickId) {
 
 void TapeNight::knock() {
     knockAt = 0;
+    bertIn = false;
+    bertQuietSteps = 0;
 }
 
 float TapeNight::knockSample() {
@@ -139,28 +154,22 @@ float TapeNight::knockSample() {
     return float(0.62 * atk * endFade * (m1 + m2 + m3));
 }
 
-float TapeNight::mothSample(double playPhase, int way, const NightSettings& cfg) {
-    if (!cfg.on || cfg.stay || !mothOn) {
-        prevPlayPhase = playPhase;
-        mothClickAt = -1;
-        return 0.f;
+// While Nell holds the caught accent between her fingers, smoothly duck that spot out of playback.
+// When she lets go, the accent comes straight back with no click added.
+float TapeNight::mothGain(double headPhase, int headIdx, const NightSettings& cfg) {
+    if (headIdx < 0 || headIdx >= 4) return 1.f;
+    if (!cfg.on || (cfg.stay && !manualActive())) {
+        mothEnv[headIdx] = 1.f;
+        return 1.f;
     }
-    if (prevPlayPhase >= 0) {
-        const double dNow = nearer1(playPhase - mothPos);
-        const double dWas = nearer1(prevPlayPhase - mothPos);
-        const bool crossed = way >= 0
-            ? (dWas < 0.0 && dNow >= 0.0 && (dNow - dWas) < 0.25)
-            : (dWas > 0.0 && dNow <= 0.0 && (dWas - dNow) < 0.25);
-        if (crossed) mothClickAt = 0;
-    }
-    prevPlayPhase = playPhase;
-    if (mothClickAt < 0) return 0.f;
-    constexpr int clickN = 64;
-    if (mothClickAt >= clickN) { mothClickAt = -1; return 0.f; }
-    const double u = (double(mothClickAt++) + 0.5) / double(clickN);
-    const double win = s88m::sin(PI * u);
-    const double wave = s88m::exp(-4.0 * u) * s88m::sin(PI2 * 2.5 * u);
-    return float(0.45 * win * wave);
+    const double halfWidth = 2.5 / double(mothBins);
+    const bool caught = mothHolding && std::fabs(nearer1(headPhase - mothPos)) < halfWidth;
+    const float target = caught ? 0.f : 1.f;
+    const float kg = 1.f - float(s88m::exp(-1.0 / (0.004 * sr)));
+    float& e = mothEnv[headIdx];
+    e += (target - e) * kg;
+    if (std::fabs(e - target) < 1e-5f) e = target;
+    return e;
 }
 
 void TapeNight::stepSample(const NightSettings& cfg, const SampleIn& in) {
@@ -193,17 +202,27 @@ void TapeNight::stepSample(const NightSettings& cfg, const SampleIn& in) {
         lastQ = q;
     }
 
-    // Track laps and the kitchen clock: five minutes a lap, so that a lap of four bars makes a night of a quarter of an hour.
-    // It stops at 5:00, 540 minutes past eight
+    // Track laps and the kitchen clock: five minutes a lap, so five o'clock (540) is lap 108.
     if (!cfg.stay) {
         laps += in.travelDelta;
         const int mins = std::min(540, int(std::floor(laps * 5.0)));
         if (mins > clockMin) clockMin = mins;
-        if (clockMin >= 540) asleep = true;
+        if (clockMin >= 540) {
+            asleep = true;
+            bertIn = false;
+            // At five both Nell and Bert stop their own tricks.
+            if (nell.trick != TN_NONE && !nell.manual) { nell.trick = TN_NONE; nell.amount = 0.f; }
+            if (bert.trick != TN_NONE && !bert.manual) { bert.trick = TN_NONE; bert.amount = 0.f; }
+        }
+        // Residual AFTERYOU peg offset returns gradually over ~4 laps.
+        if (pegResidual > 0.f && bert.trick != TN_AFTERYOU) {
+            const float stepBack = float(0.5 / std::max(4.0, lapStepsNow)) / 4.0f;
+            pegResidual = std::max(0.f, pegResidual - float(in.travelDelta) * stepBack);
+        }
     }
 
-    // Track loop phase bins for MOTH (same loud accent 4 times round)
-    if (!cfg.stay && cfg.tricks[TN_MOTH] && !mothOn) {
+    // Track loop phase bins for MOTH (same loud accent 4 times round; repeatable later in the night)
+    if (!cfg.stay && cfg.tricks[TN_MOTH] && nell.trick != TN_MOTH) {
         const int b = int(std::floor(in.playPhase * mothBins)) & (mothBins - 1);
         if (b != mothBin) {
             if (mothBin >= 0) {
@@ -219,6 +238,7 @@ void TapeNight::stepSample(const NightSettings& cfg, const SampleIn& in) {
                     if (accentStreak[mothBin] >= 4 && mothCandidate < 0) mothCandidate = mothBin;
                 } else {
                     accentStreak[mothBin] = 0;
+                    if (mothCandidate == mothBin) mothCandidate = -1;
                 }
                 binPeak[mothBin] = 0.f;
             }
@@ -312,11 +332,13 @@ void TapeNight::startActor(Actor& a, int id, double step, double dur, bool manua
     if (!manual) lastStartStep = step;
 }
 
-// Bert puts on one thing more, but never two in a hurry: half an hour of the kitchen clock goes by between a gown and a scarf
+// Bert puts on one thing more, spread across the night: at least 16 laps apart,
+// and the hat (6th garment) never before four o'clock (clock 480).
 void TapeNight::putOn() {
     if (dress >= 6 || laps < dressLap) return;
+    if (dress == 5 && clockMin < 480) return;
     ++dress;
-    dressLap = laps + 6.0;
+    dressLap = laps + 16.0;
 }
 
 void TapeNight::onSixteenth(const NightSettings& cfg, const SampleIn& in) {
@@ -331,17 +353,28 @@ void TapeNight::onSixteenth(const NightSettings& cfg, const SampleIn& in) {
     for (double& v : qHeadSq) v = 0;
 
     // Gentle decay of polishEffect over ~45 seconds so heads can gradually gather oxide again
-    if (polishEffect > 0.f) polishEffect = std::max(0.f, polishEffect - 0.0025f);
+    if (polishEffect > 0.f && bert.trick != TN_POLISH) polishEffect = std::max(0.f, polishEffect - 0.0025f);
 
     // Handle manual trigger (night.do) even when stay is on
     if (pendingManual != TN_NONE) {
         const int id = pendingManual;
         pendingManual = TN_NONE;
-        static constexpr double DURS[TN_COUNT] = { 20, 20, 24, 24, 16, 14, 8, 20 };
+        static constexpr double DURS[TN_COUNT] = { 20, 20, 24, 24, 16, 14, 18, 20 };
         Actor& who = isNell(id) ? nell : bert;
-        startActor(who, id, step, DURS[id], true);
-        if (id == TN_MOTH) { mothOn = true; mothPos = in.playPhase; }
-        if (id == TN_POLISH) { live.cleanHeads = true; polishEffect = 1.f; }
+        startActor(who, id, curStep, DURS[id], true);
+        if (cfg.stay) manualTail = true;
+        if (!isNell(id)) { bertIn = false; bertQuietSteps = 0; }
+        if (id == TN_MOTH) {
+            // Aim at the spot that reaches playback right when she closes her hands (~10 sixteenths ahead)
+            double spot = in.playPhase + (in.way >= 0 ? 1.0 : -1.0) * (10.0 / std::max(4.0, lapStepsNow));
+            spot -= std::floor(spot);
+            mothPos = spot;
+            mothHolding = false;
+        }
+        if (id == TN_POLISH) {
+            polishCleaned = false;
+            polishBase = polishEffect;
+        }
     }
 
     // With stay on, do nothing automatically (clear any non-manual actor cleanly)
@@ -349,24 +382,39 @@ void TapeNight::onSixteenth(const NightSettings& cfg, const SampleIn& in) {
         if (nell.trick != TN_NONE && !nell.manual) nell.trick = TN_NONE;
         if (bert.trick != TN_NONE && !bert.manual) bert.trick = TN_NONE;
         howlHz = 0.f;
+        if (bert.trick == TN_NONE && knockAt < 0 && !asleep) {
+            if (++bertQuietSteps >= 6) bertIn = true;
+        }
         return;
     }
 
-    // Update sent / heard meters
+    // Update sent / heard meters (calibrate mic level across the 3 m hump so a fresh reply reads ~0.55 * sent)
     const float sendNow = clamp01(std::max(spkRms * 1.4f, fbRms * 1.2f));
-    const float replyNow = clamp01(in.hasAir ? micRms * 1.6f : fbRms * 1.2f);
+    const float replyNow = clamp01(in.hasAir ? micRms * 2.2f : fbRms * 1.2f);
     if (sendNow > sent) sent += (sendNow - sent) * 0.65f;
     else sent *= (replyNow < 0.001f ? 0.985f : 0.994f);
     if (sent < 1e-4f) sent = 0.f;
     heard += (replyNow - heard) * (replyNow > heard ? 0.55f : 0.35f);
     if (heard < 1e-4f) heard = 0.f;
 
-    // Track dying echo -> revived -> Bert puts on one more item (dress 0..6)
-    if (sent > 0.04f && heard < 0.25f * sent) {
+    // Track whether Bert is indoors with his door shut
+    if (asleep || bert.trick != TN_NONE || knockAt >= 0 || heard > 0.025f || sent > 0.04f) {
+        bertIn = false;
+        bertQuietSteps = 0;
+    } else if (heard < 0.012f && sent < 0.025f) {
+        if (++bertQuietSteps >= 6) bertIn = true;
+    }
+
+    // Track dying echo -> revived -> Bert dresses (only if playback itself genuinely revives, never on unrevived fadeout)
+    if (sent > 0.04f && heard > 0.001f && heard < 0.25f * sent && fbRms < 0.26f * sent) {
         dyingEcho = true;
-    } else if (dyingEcho && heard > std::max(0.30f * sent, 0.045f)) {
+        silentEchoSteps = 0;
+    } else if (dyingEcho && fbRms > std::max(0.30f * sent, 0.045f)) {
         dyingEcho = false;
+        silentEchoSteps = 0;
         putOn();
+    } else if (dyingEcho && fbRms < 0.005f && heard < 0.005f) {
+        if (++silentEchoSteps >= 4) { dyingEcho = false; silentEchoSteps = 0; }
     }
 
     // Track 3 consecutive louder replies (AWAY)
@@ -387,15 +435,15 @@ void TapeNight::onSixteenth(const NightSettings& cfg, const SampleIn& in) {
     if (fbRms > 0.025f) ++sustainStreak;
     else sustainStreak = 0;
 
-    // Track two playback heads sounding together for AFTERYOU
+    // Track two playback heads sounding together for AFTERYOU (rhythmic hits within a bar count)
     int hA = -1, hB = -1;
     for (int h = 0; h < 4; ++h) if (in.headKind[h] == TH_PLAY) { if (hA < 0) hA = h; else if (hB < 0) hB = h; }
-    if (hA >= 0 && hB >= 0 && headRms[hA] > 0.025f && headRms[hB] > 0.025f) {
+    if (hA >= 0 && hB >= 0 && headRms[hA] > 0.02f && headRms[hB] > 0.02f) {
         const float lo = std::min(headRms[hA], headRms[hB]), hi = std::max(headRms[hA], headRms[hB]);
-        if (lo > hi * 0.15f) ++bothHeadsStreak;
-        else bothHeadsStreak = 0;
-    } else {
-        bothHeadsStreak = 0;
+        if (lo > hi * 0.15f) { ++bothHeadsHits; bothHeadsQuiet = 0; }
+        else if (++bothHeadsQuiet > 16) bothHeadsHits = 0;
+    } else if (++bothHeadsQuiet > 16) {
+        bothHeadsHits = 0;
     }
 
     // Track steady howl for STEPS
@@ -409,29 +457,44 @@ void TapeNight::onSixteenth(const NightSettings& cfg, const SampleIn& in) {
     }
     prevHowlHz = howlHz;
 
-    // Oxide on playback head for POLISH (speed-invariant spacing loss check)
+    // Oxide on playback head for POLISH: never by itself on a silent tape
+    const bool tapeHasSound = fbRms > 0.015f || heard > 0.015f || sent > 0.03f;
     const float effMicrons = in.playCaked + in.playDirt * 24.f * (1.f - polishEffect);
     const double gapFrames = TapeTable::lossFrames(effMicrons, std::max(2.0, in.speed), sr);
-    const bool needsPolish = gapFrames >= 0.45 && effMicrons >= 2.0f;
+    const bool needsPolish = tapeHasSound && gapFrames >= 0.45 && effMicrons >= 2.0f;
 
-    // Dying / nearly worn away for NEARER and BASKET
+    // Dying (NEARER) vs nearly worn away (BASKET): NEARER always wins on a fading reply; BASKET waits for nearly gone / worn
+    if (sent > 0.03f && heard < 0.16f * sent) {
+        if (faintStreak < 64) ++faintStreak;
+    } else if (heard >= 0.18f * sent || sent <= 0.02f) {
+        faintStreak = 0;
+    }
     const bool dying = sent > 0.04f && heard > 0.001f && heard < 0.25f * sent;
-    const bool nearlyWorn = (sent > 0.04f && heard > 0.0003f && heard < 0.16f * sent)
-                         || (in.left < 0.85f && sent > 0.02f);
+    const bool nearlyWorn = (in.left < 0.85f && sent > 0.02f)
+                         || (sent > 0.03f && heard > 0.0002f && heard < 0.16f * sent && faintStreak >= 3);
 
     const auto canRun = [&](int id) {
         return cfg.tricks[id] != 0 && step >= cooldownUntil[id];
     };
-    const int64_t q = int64_t(step);
 
-    // Nell's turn (at most one trick at a time, with rest, and silent once asleep at 5:00)
+    // Nell's turn (at most one trick at a time, with rest; stops at 5:00)
     if (!asleep && nell.trick == TN_NONE && step >= nell.restUntil && step >= lastStartStep + 4.0) {
-        if (canRun(TN_MOTH) && mothCandidate >= 0 && !mothOn) {
-            mothOn = true;
-            mothPos = (double(mothCandidate) + 0.5) / double(mothBins);
-            accentStreak[mothCandidate] = 0;
+        bool mothReady = false;
+        double mothSpot = 0.0;
+        if (canRun(TN_MOTH) && mothCandidate >= 0) {
+            mothSpot = (double(mothCandidate) + 0.5) / double(mothBins);
+            double ahead = in.way >= 0 ? (mothSpot - in.playPhase) : (in.playPhase - mothSpot);
+            ahead -= std::floor(ahead);
+            const double sa = ahead * lapStepsNow;
+            // Time the start so the accent reaches playback right while her hands are closed (u in [0.45, 0.90] of 18 = 8.1..16.2)
+            mothReady = (sa >= 8.5 && sa <= 14.5) || (sa + lapStepsNow >= 8.5 && sa + lapStepsNow <= 14.5);
+        }
+        if (mothReady) {
+            mothPos = mothSpot;
+            mothHolding = false;
             mothCandidate = -1;
-            startActor(nell, TN_MOTH, step, 8.0, false);
+            for (uint8_t& c : accentStreak) c = 0;
+            startActor(nell, TN_MOTH, step, 18.0, false);
         } else if (canRun(TN_AWAY) && louderStreak >= 3 && in.hasAir) {
             louderStreak = 0;
             startActor(nell, TN_AWAY, step, 20.0, false);
@@ -441,25 +504,29 @@ void TapeNight::onSixteenth(const NightSettings& cfg, const SampleIn& in) {
         }
     }
 
-    // Bert's turn (at most one trick at a time, with rest, staggered from Nell)
-    if (bert.trick == TN_NONE && step >= bert.restUntil && step >= lastStartStep + 4.0) {
+    // Bert's turn (at most one trick at a time, with rest, staggered from Nell; stops at 5:00 too)
+    if (!asleep && bert.trick == TN_NONE && step >= bert.restUntil && step >= lastStartStep + 4.0) {
         if (canRun(TN_STEPS) && howlStreak >= 4 && in.hasAir) {
             howlStreak = 0;
+            bertIn = false;
             startActor(bert, TN_STEPS, step, 24.0, false);
         } else if (canRun(TN_POLISH) && needsPolish) {
-            live.cleanHeads = true;
-            polishEffect = 1.f;
+            polishCleaned = false;
+            polishBase = polishEffect;
+            bertIn = false;
             startActor(bert, TN_POLISH, step, 14.0, false);
-        } else if (canRun(TN_AFTERYOU) && bothHeadsStreak >= 2 && secondPlayHead >= 0) {
-            bothHeadsStreak = 0;
+        } else if (canRun(TN_AFTERYOU) && bothHeadsHits >= 2 && secondPlayHead >= 0) {
+            bothHeadsHits = 0; bothHeadsQuiet = 0;
+            bertIn = false;
             startActor(bert, TN_AFTERYOU, step, 24.0, false);
-        } else if (canRun(TN_BASKET) && nearlyWorn) {
-            startActor(bert, TN_BASKET, step, 20.0, false);
         } else if (canRun(TN_NEARER) && dying && in.hasAir) {
+            bertIn = false;
             startActor(bert, TN_NEARER, step, 20.0, false);
+        } else if (canRun(TN_BASKET) && nearlyWorn) {
+            bertIn = false;
+            startActor(bert, TN_BASKET, step, 20.0, false);
         }
     }
-    (void)q;
 }
 
 void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
@@ -478,16 +545,13 @@ void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
                 a.restUntil = curStep + 8.0 + double(r % 9u);
                 cooldownUntil[finished] = curStep + 24.0;
             }
+            if (finished == TN_MOTH) mothHolding = false;
             if (finished == TN_STEPS) {
                 ++stepsStopCount;
                 if (stepsStopCount >= 2 && !hasStone) {
                     hasStone = true;
                     stoneCm = float(std::round(lastStepsStopX * 10.0) / 10.0);
                 }
-            }
-            if (finished == TN_NEARER && dyingEcho) {
-                dyingEcho = false;
-                putOn();
             }
             return;
         }
@@ -499,6 +563,9 @@ void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
 
     // Compute raw target outputs from active actors
     float tHead[4] = {};
+    if (!cfg.stay && pegResidual > 0.f && pegResidualHead >= 0 && pegResidualHead < 4) {
+        tHead[pegResidualHead] = pegResidual;
+    }
     float tSpeed = 0.f;
     float tLoss = 0.f;
     float tSpkTurn = 0.f;
@@ -506,6 +573,7 @@ void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
     float tNellDx = 0.f, tNellDy = 0.f, tNellTurn = 0.f;
     float tBertDx = 0.f, tBertDy = 0.f, tBertTurn = 0.f;
     bool nellMoves = false, bertMoves = false;
+    mothHolding = false;
 
     if (!cfg.stay || manualActive()) {
         // Nell's actions
@@ -513,17 +581,20 @@ void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
             tSpkTurn += 0.5f * nell.amount; // turns pram to empty countryside (+180 deg)
             nellMoves = nell.amount > 0.02f && nell.amount < 0.98f;
         } else if (nell.trick == TN_WINDING) {
-            tSpeed = 0.12f * nell.amount; // pulls pitch up ~2 semitones, then settles
+            tSpeed = 0.20f * nell.amount; // pitch climbs until 0.85, then lets go and settles
             tNellDx = -12.f * nell.amount;
             nellMoves = nell.amount > 0.02f;
         } else if (nell.trick == TN_MOTH) {
+            const float u = nell.duration > 0 ? std::clamp(float((curStep - nell.since) / nell.duration), 0.f, 1.f) : 0.f;
+            mothHolding = (u >= 0.45f && u < 0.92f);
             tNellDx = 15.f * nell.amount;
             nellMoves = nell.amount > 0.02f;
         }
 
-        // At 5:00 AM Nell falls asleep standing up and Bert turns the loudspeaker away from her
+        // At 5:00 AM Nell sleeps beside the pram (on the left) and Bert turns the horn away from her (300 deg)
         if (asleep && !cfg.stay) {
-            tSpkTurn = std::max(tSpkTurn, 0.5f);
+            const float awayFromNell = 300.f / 360.f;
+            tSpkTurn = float(nearer1(double(awayFromNell) - double(in.baseSpkTurn)));
         }
 
         // Bert's actions
@@ -531,7 +602,7 @@ void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
             const float dx = in.baseSpkX - in.baseMicX;
             const float dy = in.baseSpkY - in.baseMicY;
             const float dist = std::max(1.f, float(s88m::hypot(dx, dy)));
-            const float pull = std::min(dist * 0.48f, 115.f) * bert.amount;
+            const float pull = std::min(dist * 0.32f, 75.f) * bert.amount;
             tMicDx = (dx / dist) * pull;
             tMicDy = (dy / dist) * pull;
             tBertDx = tMicDx * 0.85f;
@@ -550,11 +621,23 @@ void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
             lastStepsStopX = in.baseMicX + SX[3];
             bertMoves = edge > 0.05f;
         } else if (bert.trick == TN_AFTERYOU && secondPlayHead >= 0 && secondPlayHead < 4) {
-            // Slide Bert's playback peg along by one sixteenth of the loop
-            tHead[secondPlayHead] = float(1.0 / std::max(4.0, lapStepsNow)) * bert.amount;
+            // Slide Bert's playback peg along by one sixteenth; leave it a little moved afterwards.
+            const float full = float(1.0 / std::max(4.0, lapStepsNow));
+            if (!cfg.stay && bert.amount > 0.7f) {
+                pegResidual = full * 0.5f;
+                pegResidualHead = secondPlayHead;
+            }
+            tHead[secondPlayHead] = std::max(cfg.stay ? 0.f : pegResidual, full * bert.amount);
             tBertDx = -18.f * bert.amount;
             bertMoves = bert.amount > 0.02f && bert.amount < 0.98f;
         } else if (bert.trick == TN_POLISH) {
+            // Clears the head from 0.65, while he rubs, not before he lifts his shirt.
+            const float u = bert.duration > 0 ? std::clamp(float((curStep - bert.since) / bert.duration), 0.f, 1.f) : 0.f;
+            if (u >= 0.65f) {
+                if (!polishCleaned) { live.cleanHeads = true; polishCleaned = true; }
+                const float w = std::clamp((u - 0.65f) / 0.25f, 0.f, 1.f);
+                polishEffect = std::max(polishEffect, polishBase + (1.f - polishBase) * w);
+            }
             tBertDx = -35.f * bert.amount;
             bertMoves = bert.amount > 0.02f;
         } else if (bert.trick == TN_BASKET) {
@@ -589,9 +672,26 @@ void TapeNight::updateTargets(const NightSettings& cfg, const SampleIn& in) {
     smBertDx += (tBertDx - smBertDx) * kg;
     smBertDy += (tBertDy - smBertDy) * kg;
     smBertTurn += (tBertTurn - smBertTurn) * kg;
+    if (std::fabs(smNellDx) < 1e-3f) smNellDx = 0.f;
+    if (std::fabs(smNellDy) < 1e-3f) smNellDy = 0.f;
+    if (std::fabs(smBertDx) < 1e-3f) smBertDx = 0.f;
+    if (std::fabs(smBertDy) < 1e-3f) smBertDy = 0.f;
     live.nellDx = smNellDx; live.nellDy = smNellDy; live.nellTurnOff = smNellTurn;
     live.bertDx = smBertDx; live.bertDy = smBertDy; live.bertTurnOff = smBertTurn;
     live.nellMoving = nellMoves; live.bertMoving = bertMoves;
+
+    // Under Stay, keep the night path alive until a manual trick's smooth release has completely settled.
+    if (manualTail && nell.trick == TN_NONE && bert.trick == TN_NONE && pendingManual == TN_NONE) {
+        bool anyShift = false;
+        for (float v : live.headShift) if (v != 0.f) anyShift = true;
+        bool anyMoth = false;
+        for (float e : mothEnv) if (e < 0.9999f) anyMoth = true;
+        if (!live.airActive && live.speedPull == 0.f && live.lossLevel == 0.f && !anyShift && !anyMoth
+            && live.nellDx == 0.f && live.nellDy == 0.f && live.bertDx == 0.f && live.bertDy == 0.f
+            && polishEffect <= 0.f) {
+            manualTail = false;
+        }
+    }
 }
 
 void TapeNight::tickGrid(const NightSettings& cfg, const SampleIn& in) {
@@ -627,8 +727,9 @@ void TapeNight::standAir(const WalkSet* walk, const AirSettings& base, AirSpeake
     (void)base;
 }
 
-void TapeNight::snapshot(const NightSettings& cfg, const WalkSet* walk, const AirSettings& air) {
+void TapeNight::snapshot(const NightSettings& cfg, const WalkSet* walk, const AirSettings& air, double syncNow) {
     status(cfg, snap);
+    if (syncNow >= 0.0) snap.now = syncNow;
     snapWalkN = 0;
     if (!cfg.on) return;
     auto push = [&](int slot, float x, float y, float turnDeg, float moving) {
@@ -637,6 +738,7 @@ void TapeNight::snapshot(const NightSettings& cfg, const WalkSet* walk, const Ai
         w[0] = float(slot); w[1] = x; w[2] = y; w[3] = turnDeg; w[4] = moving;
     };
     auto wrapDeg = [](float d) { d = std::fmod(d, 360.f); return d < 0.f ? d + 360.f : d; };
+    // Walk slots read by the page: 0..3 speakers, 4..5 mics, 6.. things (6 = Nell's wheel, 7 = Bert's wheel).
     if (air.speakers[0].on && live.speakerTurnOff != 0.f) {
         const float turn = wrapDeg((air.speakers[0].turn + live.speakerTurnOff) * 360.f);
         push(0, air.speakers[0].x, air.speakers[0].y, turn, live.nellMoving ? 2.f : 1.f);
@@ -644,13 +746,13 @@ void TapeNight::snapshot(const NightSettings& cfg, const WalkSet* walk, const Ai
     if (air.mics[0].on && (live.micDx != 0.f || live.micDy != 0.f)) {
         push(walkMics, air.mics[0].x + live.micDx, air.mics[0].y + live.micDy, 0.f, live.bertMoving ? 2.f : 1.f);
     }
-    if (walk && walk->there[walkFree] && (live.nellDx != 0.f || live.nellDy != 0.f || live.nellMoving)) {
-        const WalkSpot& h = walk->home[walkFree];
-        push(walkFree, h.x + live.nellDx, h.y + live.nellDy, wrapDeg(h.turn + live.nellTurnOff), live.nellMoving ? 2.f : 1.f);
+    if (live.nellDx != 0.f || live.nellDy != 0.f || live.nellMoving) {
+        const WalkSpot h = (walk && walk->there[walkWheels]) ? walk->home[walkWheels] : WalkSpot { -155.f, 0.f, 0.f };
+        push(walkWheels, h.x + live.nellDx, h.y + live.nellDy, wrapDeg(h.turn + live.nellTurnOff), live.nellMoving ? 2.f : 1.f);
     }
-    if (walk && walk->there[walkFree + 1] && (live.bertDx != 0.f || live.bertDy != 0.f || live.bertMoving)) {
-        const WalkSpot& h = walk->home[walkFree + 1];
-        push(walkFree + 1, h.x + live.bertDx, h.y + live.bertDy, wrapDeg(h.turn + live.bertTurnOff), live.bertMoving ? 2.f : 1.f);
+    if (live.bertDx != 0.f || live.bertDy != 0.f || live.bertMoving) {
+        const WalkSpot h = (walk && walk->there[walkWheels + 1]) ? walk->home[walkWheels + 1] : WalkSpot { 155.f, 0.f, 0.f };
+        push(walkWheels + 1, h.x + live.bertDx, h.y + live.bertDy, wrapDeg(h.turn + live.bertTurnOff), live.bertMoving ? 2.f : 1.f);
     }
 }
 
@@ -682,8 +784,8 @@ void TapeNight::status(const NightSettings& cfg, NightStatus& out) const {
     out.clock = clockMin;
     out.dress = dress;
     out.asleep = asleep;
-    out.nell = { nell.trick, nell.since, nell.duration, nell.amount };
-    out.bert = { bert.trick, bert.since, bert.duration, bert.amount };
+    out.nell = { nell.trick, nell.since, nell.duration, nell.amount, false };
+    out.bert = { bert.trick, bert.since, bert.duration, bert.amount, bertIn };
     out.hasStone = hasStone;
     out.stone = stoneCm;
     out.heard = clamp01(heard);

@@ -1604,17 +1604,19 @@ std::string Studio::statusJson(bool withTape) const {
             o += "null";
         } else {
             const NightStatus& n = t.night;
-            const auto actor = [&](const char* name, const NightActorStatus& a) {
+            const auto actor = [&](const char* name, const NightActorStatus& a, bool hasIn) {
                 o += ",\""; o += name; o += "\":{\"do\":\""; o += nightTrickName(a.trick);
                 o += "\",\"since\":"; num(a.since); o += ",\"for\":"; num(a.duration);
-                o += ",\"amount\":"; num(a.amount); o += '}';
+                o += ",\"amount\":"; num(a.amount);
+                if (hasIn) { o += ",\"in\":"; o += a.in ? "true" : "false"; }
+                o += '}';
             };
             o += "{\"on\":true,\"stay\":"; o += n.stay ? "true" : "false";
             o += ",\"clock\":"; o += std::to_string(n.clock);
             o += ",\"dress\":"; o += std::to_string(n.dress);
             o += ",\"asleep\":"; o += n.asleep ? "true" : "false";
-            actor("nell", n.nell);
-            actor("bert", n.bert);
+            actor("nell", n.nell, false);
+            actor("bert", n.bert, true);
             o += ",\"stone\":"; if (n.hasStone) num(n.stone); else o += "null";
             o += ",\"now\":"; num(n.now);
             o += ",\"heard\":"; num(n.heard);

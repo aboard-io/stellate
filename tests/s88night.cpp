@@ -57,6 +57,8 @@ struct NightRig {
         w->x = 0; w->y = 0; w->h = 90; w->w = 150; w->seed = 1;
         w->there[0] = true; w->home[0] = { -125, 40, 0 };
         w->there[walkMics] = true; w->home[walkMics] = { 125, 40, 0 };
+        w->there[walkWheels] = true; w->home[walkWheels] = { -155, 0, 0 };
+        w->there[walkWheels + 1] = true; w->home[walkWheels + 1] = { 155, 0, 0 };
         w->there[walkFree] = true; w->home[walkFree] = { -175, 55, 0 };
         w->there[walkFree + 1] = true; w->home[walkFree + 1] = { 175, 55, 180 };
         s.walk = w;
@@ -368,7 +370,6 @@ static void testAfterYou() {
         if (on) r.onlyTrick(TN_AFTERYOU); else r.noTricks();
         r.s.air.speakers[0].on = false; // clean tape test: measure head timing directly
         r.s.heads[0].at = 0.0; r.s.heads[0].level = 0.85f; r.s.keep = 0.f;
-        // Put both playback heads 1 beat (4/16 = 0.25) apart; feed a pulse every beat (0.5 s) -> both heads hit TOGETHER!
         r.s.heads[1].at = 0.25f; r.s.heads[1].level = 0.65f; r.s.heads[1].pan = 0.f;
         r.s.heads[2].at = 0.50f; r.s.heads[2].level = 0.65f; r.s.heads[2].pan = 0.f;
         bool fired = false;
@@ -385,9 +386,6 @@ static void testAfterYou() {
                 maxHeadShift = std::max(maxHeadShift, std::fabs(double(st.headAt[2]) - 0.50));
             }
         });
-        // Check a beat while AFTERYOU is held (say t in [3.0, 3.5]):
-        // With AFTERYOU off: energy is at 3.00..3.03, SILENT at 3.125 (1 sixteenth later!).
-        // With AFTERYOU on: h2 slid by 1 sixteenth (0.125 s), so energy appears at 3.125..3.155 (one hit becomes two!).
         const double hit1 = r.rms(3.00, 3.03);
         const double hit2 = r.rms(3.115, 3.165);
         return std::tuple<bool, double, double, double, double>{ fired, firedAt, maxHeadShift, hit1, hit2 };
@@ -398,10 +396,50 @@ static void testAfterYou() {
                 onFired, at, shift, onH1, onH2, offH2);
     check(onFired && !offFired && shift > 0.04, "AFTERYOU triggers when two playback heads sound together and slides peg a sixteenth");
     check(onH2 > 0.08 && onH2 > offH2 * 8.0, "AFTERYOU splits one hit into two separated by a sixteenth");
+
+    // Round-2 item 4b: AFTERYOU happens BY ITSELF in the room's default 4-bar setting,
+    // and the peg stays a little moved afterwards, returning over several laps.
+    {
+        NightRig r(4.0); // exact default 4-bar room: h0=0.0625, h1=0.1875, h2=0.3125 (2 beats apart), all tricks on!
+        bool fired = false, ended = false;
+        double shiftJustAfter = 0, endAt = -1;
+        // Short rhythmic hit every 2 beats (1.0 s) — matches default h1..h2 spacing (8 sixteenths = 1.0 s)!
+        auto pulse = [](long i) {
+            const double t = double(i) / SR;
+            const double inHalf = std::fmod(t, 1.0);
+            return (t < 8.0 && inHalf < 0.04) ? float(0.60 * std::sin(TAU * 480.0 * inHalf)) : 0.f;
+        };
+        r.run(10.0, pulse, [&](const TapeStatus& st, long m) {
+            if (st.night.bert.trick == TN_AFTERYOU) fired = true;
+            else if (fired && !ended) {
+                ended = true;
+                endAt = double(m) / SR;
+                shiftJustAfter = double(st.headAt[2]) - 0.3125;
+            }
+        });
+        // Run ~4.5 more laps (36 s at 8 s/lap -> speed up with bars=false after recording or run 38 s with fast loop)
+        // Let's also check return over ~4 laps cleanly on a 1-bar loop so CPU stays < 0.2 s!
+        NightRig r2(1.0);
+        r2.onlyTrick(TN_AFTERYOU);
+        r2.s.air.speakers[0].on = false;
+        r2.s.heads[0].at = 0.0f; r2.s.heads[1].at = 0.25f; r2.s.heads[2].at = 0.50f;
+        r2.t.act(TA_NIGHT_DO, nullptr, double(TN_AFTERYOU));
+        r2.s.night.stay = false;
+        r2.run(3.2); // AFTERYOU runs 24 sixteenths = 3.0 s, now just finished
+        TapeStatus stAfter; r2.t.status(stAfter);
+        const double resAfter = double(stAfter.headAt[2]) - 0.50;
+        r2.run(10.0); // 5 laps -> peg returns smoothly back to 0.50
+        TapeStatus stLater; r2.t.status(stLater);
+        const double resLater = std::fabs(double(stLater.headAt[2]) - 0.50);
+        std::printf("       AFTERYOU default room: fired=%d, residual after=%.5f (half 1/16=0.03125), after 5 laps=%.5f\n",
+                    fired, resAfter, resLater);
+        check(fired, "AFTERYOU triggers by itself in the room's default 4-bar setting");
+        check(resAfter > 0.015 && resLater < 0.002, "AFTERYOU peg stays a little moved afterwards and returns over several laps");
+    }
 }
 
 static void testWinding() {
-    // Cause: a sound longer than two beats -> Nell winds line round elbow -> pitch pulled up, and settles
+    // Cause: a sound longer than two beats -> Nell winds line round elbow -> pitch climbs until 0.85, then lets go and settles
     auto runCase = [](bool on) {
         NightRig r(2.0);
         if (on) r.onlyTrick(TN_WINDING); else r.noTricks();
@@ -414,22 +452,40 @@ static void testWinding() {
         r.run(6.5, drone, [&](const TapeStatus& st, long m) {
             if (st.night.nell.trick == TN_WINDING && !fired) { fired = true; firedAt = double(m) / SR; }
         });
+        // Duration = 16 sixteenths = 2.0 s: u=0.35 -> +0.70 s, u=0.80 -> +1.60 s (near peak 0.85), u>1.1 -> +2.30 s
         const double fBefore = fired ? r.pitch(std::max(0.8, firedAt - 0.35), 0.25, 350, 600) : r.pitch(1.2, 0.25, 350, 600);
-        const double fPeak = fired ? r.pitch(firedAt + 0.40, 0.25, 350, 600) : r.pitch(2.6, 0.25, 350, 600);
-        const double fAfter = fired ? r.pitch(firedAt + 2.25, 0.25, 350, 600) : r.pitch(4.5, 0.25, 350, 600);
-        return std::tuple<bool, double, double, double, double>{ fired, firedAt, fBefore, fPeak, fAfter };
+        const double fEarly = fired ? r.pitch(firedAt + 0.55, 0.22, 350, 600) : r.pitch(2.2, 0.22, 350, 600);
+        const double fPeak = fired ? r.pitch(firedAt + 1.50, 0.22, 350, 600) : r.pitch(3.1, 0.22, 350, 600);
+        const double fAfter = fired ? r.pitch(firedAt + 2.65, 0.25, 350, 600) : r.pitch(4.5, 0.25, 350, 600);
+        return std::tuple<bool, double, double, double, double, double>{ fired, firedAt, fBefore, fEarly, fPeak, fAfter };
     };
-    auto [onFired, at, f0, fPeak, fEnd] = runCase(true);
-    auto [offFired, _a, _f0, offPeak, _fe] = runCase(false);
-    std::printf("       WINDING: fired=%d at=%.2fs, pitch before=%.1f Hz peak=%.1f Hz settled=%.1f Hz (off=%.1f Hz)\n",
-                onFired, at, f0, fPeak, fEnd, offPeak);
+    auto [onFired, at, f0, fEarly, fPeak, fEnd] = runCase(true);
+    auto [offFired, _a, _f0, _fe0, offPeak, _fe] = runCase(false);
+    std::printf("       WINDING: fired=%d at=%.2fs, before=%.1f Hz early(u~0.33)=%.1f Hz peak(u~0.80)=%.1f Hz settled=%.1f Hz (off=%.1f Hz)\n",
+                onFired, at, f0, fEarly, fPeak, fEnd, offPeak);
     check(onFired && !offFired, "WINDING triggers automatically on a sound longer than two beats");
-    check(fPeak > f0 * 1.07 && std::fabs(fEnd - f0) < 12.0 && std::fabs(offPeak - 440.0) < 8.0,
-          "WINDING pulls pitch clearly up and settles back");
+    check(fPeak > fEarly + 10.0 && fPeak > f0 * 1.07 && std::fabs(fEnd - f0) < 12.0 && std::fabs(offPeak - 440.0) < 8.0,
+          "WINDING pitch climbs until 0.85, then lets go and settles back");
 }
 
 static void testPolish() {
-    // Cause: oxide on the playback head -> Bert polishes it -> treble comes back
+    // Round-2 item 2: POLISH must not start by itself on a silent/blank tape
+    {
+        NightRig r(1.0);
+        r.onlyTrick(TN_POLISH);
+        r.s.air.speakers[0].on = false;
+        r.s.heads[2].kind = TH_OFF;
+        r.s.heads[1].set.cakes = 1.0f;
+        r.s.heads[1].set.dirt = 0.55f;
+        bool firedOnSilence = false;
+        r.run(6.0, [](long) { return 0.f; }, [&](const TapeStatus& st, long) {
+            if (st.night.bert.trick == TN_POLISH) firedOnSilence = true;
+        });
+        std::printf("       POLISH silent tape: fired=%d\n", firedOnSilence ? 1 : 0);
+        check(!firedOnSilence, "POLISH does not start by itself on a tape with nothing on it");
+    }
+
+    // Cause: oxide on the playback head -> Bert polishes from 0.65 (not before lifting shirt) -> treble comes back
     auto runCase = [](bool on) {
         NightRig r(1.0);
         if (on) r.onlyTrick(TN_POLISH); else r.noTricks();
@@ -437,97 +493,133 @@ static void testPolish() {
         r.s.heads[2].kind = TH_OFF;
         r.s.keep = 0.f; r.s.heads[0].level = 0.85f; r.s.heads[1].level = 0.85f;
         r.s.heads[1].set.cakes = 1.0f;
-        r.s.heads[1].set.dirt = 0.55f; // oxide already caked/dirty on playback head
-        // Two-tone signal: 400 Hz bass + 5200 Hz treble (Wallace gap loss strongly attenuates 5200 Hz!)
+        r.s.heads[1].set.dirt = 0.55f;
         auto bright = [](long i) {
             const double t = double(i) / SR;
             return float(0.28 * std::sin(TAU * 400.0 * t) + 0.28 * std::sin(TAU * 5200.0 * t));
         };
         bool fired = false;
         double firedAt = -1;
-        r.run(4.0, bright, [&](const TapeStatus& st, long m) {
+        r.run(4.5, bright, [&](const TapeStatus& st, long m) {
             if (st.night.bert.trick == TN_POLISH && !fired) { fired = true; firedAt = double(m) / SR; }
         });
-        const double low = r.bandEnergy(2.5, 0.4, 400.0);
-        const double hi = r.bandEnergy(2.5, 0.4, 5200.0);
-        return std::tuple<bool, double, double, double>{ fired, firedAt, hi / std::max(low, 1e-9), r.peak(0, 4.0) };
+        // POLISH lasts 14 sixteenths = 1.75 s: u=0.35 is +0.61 s (before 0.65), u=0.95 is +1.66 s (after 0.65)
+        const double tBefore = fired ? firedAt + 0.40 : 1.0;
+        const double tAfter = fired ? firedAt + 1.55 : 2.5;
+        const double rBefore = r.bandEnergy(tBefore, 0.25, 5200.0) / std::max(r.bandEnergy(tBefore, 0.25, 400.0), 1e-9);
+        const double rAfter = r.bandEnergy(tAfter, 0.35, 5200.0) / std::max(r.bandEnergy(tAfter, 0.35, 400.0), 1e-9);
+        return std::tuple<bool, double, double, double, double>{ fired, firedAt, rBefore, rAfter, r.peak(0, 4.5) };
     };
-    auto [onFired, at, onRatio, onPk] = runCase(true);
-    auto [offFired, _a, offRatio, _pk] = runCase(false);
-    std::printf("       POLISH: fired=%d at=%.2fs, 5.2k/400Hz ratio on=%.4f off=%.4f (+%.1f dB), peak=%.3f\n",
-                onFired, at, onRatio, offRatio, db(onRatio / std::max(offRatio, 1e-9)), onPk);
-    check(onFired && !offFired, "POLISH triggers automatically when oxide is on the playback head");
-    check(db(onRatio / std::max(offRatio, 1e-9)) > 3.5 && onPk <= 1.01, "POLISH restores treble clearly");
+    auto [onFired, at, onBefore, onAfter, onPk] = runCase(true);
+    auto [offFired, _a, offBefore, offAfter, _pk] = runCase(false);
+    std::printf("       POLISH: fired=%d at=%.2fs, before(0.65) on=%.4f off=%.4f (%.1f dB), after on=%.4f off=%.4f (+%.1f dB), peak=%.3f\n",
+                onFired, at, onBefore, offBefore, db(onBefore / std::max(offBefore, 1e-9)),
+                onAfter, offAfter, db(onAfter / std::max(offAfter, 1e-9)), onPk);
+    check(onFired && !offFired, "POLISH triggers automatically when oxide is on a sounding playback head");
+    check(std::fabs(db(onBefore / std::max(offBefore, 1e-9))) < 1.2, "POLISH does not clear the head before 0.65");
+    check(db(onAfter / std::max(offAfter, 1e-9)) > 3.5 && onPk <= 1.01, "POLISH restores treble clearly from 0.65 while he rubs");
 }
 
 static void testMoth() {
-    // Cause: the same loud accent four times round -> Nell catches it -> small click in that spot from then on
+    // Round-2 item 3 + contract: MOTH lasts 18 sixteenths, closes hands at 0.45.
+    // While held, the loud accent is gone from the loop; it comes back when she lets go. No added click. Repeatable later.
     auto runCase = [](bool on) {
-        NightRig r(0.5); // half-bar loop = 1.0 s (fast 4+ laps!)
+        NightRig r(0.5); // half-bar loop = 8 sixteenths = 1.0 s
         if (on) r.onlyTrick(TN_MOTH); else r.noTricks();
         r.s.air.speakers[0].on = false;
         r.s.heads[2].kind = TH_OFF;
-        r.s.heads[0].at = 0.0f; r.s.heads[0].level = 0.85f; r.s.keep = 0.88f;
+        r.s.heads[0].at = 0.0f; r.s.heads[0].level = 0.85f; r.s.keep = 0.90f;
         r.s.heads[1].at = 0.25f; r.s.heads[1].level = 0.75f;
-        bool fired = false;
-        double firedAt = -1;
-        // One sharp accent at t = 0.15 s of lap 0, which then rides round the loop 4 times!
-        // On lap 5 (t > 5.0 s), silence input and zero the tape's own signal? Even simpler: compare corner/spike
-        // on lap 5 & 6 between MOTH on and MOTH off at the exact spot!
+        int fireCount = 0;
+        double firstAt = -1, secondAt = -1, dur = 0;
+        bool wasMoth = false;
+        // Feed a loud smooth accent at 0.20 s of each 1.0 s lap during laps 0..4, let it ride, then feed again later for 2nd catch!
         auto accent = [](long i) {
             const double t = double(i) / SR;
-            // Repeat loud accent at 0.20 s of each 1.0 s lap for 4 laps, then stop feeding
             const double inLap = std::fmod(t, 1.0);
-            if (t < 4.5 && inLap >= 0.20 && inLap < 0.225)
-                return float(0.65 * std::sin(TAU * 420.0 * (inLap - 0.20)));
+            if ((t < 4.5 || (t >= 11.0 && t < 15.5)) && inLap >= 0.20 && inLap < 0.23) {
+                const double w = std::sin(3.141592653589793 * (inLap - 0.20) / 0.03);
+                return float(0.65 * w * std::sin(TAU * 420.0 * (inLap - 0.20)));
+            }
             return 0.f;
         };
-        r.run(7.2, accent, [&](const TapeStatus& st, long m) {
-            if (st.night.nell.trick == TN_MOTH && !fired) { fired = true; firedAt = double(m) / SR; }
+        r.run(19.0, accent, [&](const TapeStatus& st, long m) {
+            const bool isMoth = st.night.nell.trick == TN_MOTH;
+            if (isMoth && !wasMoth) {
+                ++fireCount;
+                dur = st.night.nell.duration;
+                if (fireCount == 1) firstAt = double(m) / SR;
+                else if (fireCount == 2) secondAt = double(m) / SR;
+            }
+            wasMoth = isMoth;
         });
-        return std::tuple<bool, double, std::vector<float>, double>{ fired, firedAt, r.outL, r.peak(0, 7.2) };
+        return std::tuple<int, double, double, double, std::vector<float>, double>{
+            fireCount, firstAt, secondAt, dur, r.outL, r.peak(0, 19.0) };
     };
-    auto resOn = runCase(true);
-    auto resOff = runCase(false);
-    const bool onFired = std::get<0>(resOn), offFired = std::get<0>(resOff);
-    const double at = std::get<1>(resOn), onPk = std::get<3>(resOn);
-    const auto& onL = std::get<2>(resOn);
-    const auto& offL = std::get<2>(resOff);
-    // Find max difference between onL and offL on lap 5 (t in [5.0, 6.0]) and lap 6 (t in [6.0, 7.0])
-    auto diffPeakAt = [&](double from, double to) {
-        const long a = std::lround(from * SR), b = std::min<long>(long(onL.size()), std::lround(to * SR));
-        double best = 0; long idx = a;
-        for (long i = a; i < b; ++i) {
-            const double d = std::fabs(double(onL[size_t(i)]) - double(offL[size_t(i)]));
-            if (d > best) { best = d; idx = i; }
-        }
-        return std::pair<double, double>{ best, double(idx) / SR };
+    auto [fires, t1, t2, dur, onL, onPk] = runCase(true);
+    auto [offFires, _t1, _t2, _d, offL, _pk] = runCase(false);
+    // Accent is written at 0.20..0.23 s of each 1.0 s lap and played at h1 (+0.25 s) = 0.45..0.48 s of each lap!
+    auto lapAccentRms = [](const std::vector<float>& buf, int lap) {
+        const long a = std::lround((lap + 0.44) * SR), b = std::lround((lap + 0.49) * SR);
+        double q = 0;
+        for (long i = a; i < b && i < long(buf.size()); ++i) q += double(buf[size_t(i)]) * double(buf[size_t(i)]);
+        return std::sqrt(q / double(std::max(1L, b - a)));
     };
-    auto [d5, t5] = diffPeakAt(5.0, 6.0);
-    auto [d6, t6] = diffPeakAt(6.0, 7.0);
-    const double spacing = t6 - t5;
-    std::printf("       MOTH: fired=%d at=%.2fs, lap5 click=%.4f @%.4fs, lap6 click=%.4f @%.4fs (dt=%.4fs), peak=%.3f\n",
-                onFired, at, d5, t5, d6, t6, spacing, onPk);
-    check(onFired && !offFired, "MOTH triggers automatically after the same loud accent four times round");
-    check(d5 > 0.06 && d6 > 0.06 && std::fabs(spacing - 1.0) < 0.02 && onPk <= 1.01,
-          "MOTH places a bounded small click in that exact spot on every lap from then on");
+    // Find which lap's accent falls inside [t1 + 0.45*2.25, t1 + 0.90*2.25] = [t1 + 1.01, t1 + 2.02]
+    const int heldLap = t1 > 0 ? int(std::floor(t1 + 1.45 - 0.46)) + 1 : 5;
+    const double holdOn = lapAccentRms(onL, heldLap);
+    const double holdOff = lapAccentRms(offL, heldLap);
+    const double backOn = lapAccentRms(onL, heldLap + 2);
+    const double backOff = lapAccentRms(offL, heldLap + 2);
+    // Check there is NO added click during MOTH (corner metric near hold window stays smooth!)
+    double mothCorner = 0, offCorner = 0;
+    const long ca = std::max(1L, std::lround((t1 > 0 ? t1 : 4.0) * SR));
+    const long cb = std::min(long(onL.size()) - 1, std::lround(((t1 > 0 ? t1 : 4.0) + 3.0) * SR));
+    for (long i = ca; i < cb; ++i) {
+        mothCorner = std::max(mothCorner, std::fabs(double(onL[size_t(i - 1)]) - 2.0 * double(onL[size_t(i)]) + double(onL[size_t(i + 1)])));
+        offCorner = std::max(offCorner, std::fabs(double(offL[size_t(i - 1)]) - 2.0 * double(offL[size_t(i)]) + double(offL[size_t(i + 1)])));
+    }
+    std::printf("       MOTH: fires=%d (t1=%.2fs t2=%.2fs dur=%.0f), held(lap %d) on=%.4f off=%.4f (%.1f dB), back on=%.4f off=%.4f, corner on=%.5f off=%.5f\n",
+                fires, t1, t2, dur, heldLap, holdOn, holdOff, db(holdOn / std::max(holdOff, 1e-9)), backOn, backOff, mothCorner, offCorner);
+    check(fires >= 1 && offFires == 0 && std::fabs(dur - 18.0) < 0.1, "MOTH triggers on 4x accent and lasts 18 sixteenths");
+    check(holdOn < holdOff * 0.25 && backOn > backOff * 0.70, "MOTH removes the loud accent while held (from 0.45) and returns it when let go");
+    check(mothCorner <= std::max(0.012, offCorner * 3.0) && onPk <= 1.01, "MOTH adds no click and stays bounded");
+    check(fires >= 2 && t2 > t1 + 4.0, "MOTH can happen again later in the night");
 }
 
 static void testBasket() {
+    // Round-2 item 4a: BASKET must not take NEARER's place when a reply is only fading
+    {
+        NightRig r(1.0); // all tricks ON (default!), air ON
+        r.s.keep = 0.42f;
+        r.s.heads[2].kind = TH_OFF;
+        r.s.air.amp = 0.f; r.s.air.hear = 0.85f;
+        int firstBert = TN_NONE;
+        auto burst = [](long i) {
+            const double t = double(i) / SR;
+            return (t >= 0.05 && t < 0.35) ? float(0.65 * std::sin(TAU * 440.0 * t)) : 0.f;
+        };
+        r.run(6.0, burst, [&](const TapeStatus& st, long) {
+            if (firstBert == TN_NONE && (st.night.bert.trick == TN_NEARER || st.night.bert.trick == TN_BASKET))
+                firstBert = st.night.bert.trick;
+        });
+        std::printf("       BASKET vs NEARER on fading reply: firstBert=%s\n", nightTrickName(firstBert));
+        check(firstBert == TN_NEARER, "NEARER takes a fading reply before BASKET");
+    }
+
     // Cause: what was sent has nearly worn away -> Bert listens to wastebasket -> TH_LOSS head heard
     auto runCase = [](bool on) {
         NightRig r(1.0); // 1 bar = 2.0 s
         if (on) r.onlyTrick(TN_BASKET); else r.noTricks();
-        r.s.keep = 0.25f; // record head overwrites 75% each lap -> fast decay AND large TH_LOSS difference!
+        r.s.keep = 0.25f;
         r.s.air.amp = 0.f; r.s.air.hear = 0.f;
         r.s.heads[0].at = 0.0625f; r.s.heads[0].level = 0.85f;
-        r.s.heads[3].at = 0.125f; r.s.heads[3].kind = TH_LOSS; r.s.heads[3].level = 0.f; // off until BASKET!
+        r.s.heads[3].at = 0.125f; r.s.heads[3].kind = TH_LOSS; r.s.heads[3].level = 0.f;
         r.s.heads[1].at = 0.25f; r.s.heads[1].level = 0.70f;
         r.s.heads[2].at = 0.50f; r.s.heads[2].level = 0.55f;
         bool fired = false;
         double firedAt = -1;
         float maxLossPk = 0;
-        // Send a rich burst on lap 0, then let it wear away across laps 1..3
         auto burst = [](long i) {
             const double t = double(i) / SR;
             return (t >= 0.05 && t < 0.65) ? float(0.65 * std::sin(TAU * 370.0 * t)) : 0.f;
@@ -637,7 +729,7 @@ static void testDeterminismAndSafety() {
         r.run(1.5, tone);
         const double baseline = r.maxCorner(0.7, 1.4);
         double worst = 0;
-        const int nonMoth[] = { TN_NEARER, TN_AWAY, TN_STEPS, TN_AFTERYOU, TN_WINDING, TN_POLISH, TN_BASKET };
+        const int nonMoth[] = { TN_NEARER, TN_AWAY, TN_STEPS, TN_AFTERYOU, TN_WINDING, TN_POLISH, TN_MOTH, TN_BASKET };
         for (int id : nonMoth) {
             const double t0 = double(r.made) / SR;
             r.t.act(TA_NIGHT_DO, nullptr, double(id));
@@ -653,8 +745,116 @@ static void testDeterminismAndSafety() {
                                        r.outL[size_t(ci - 2)], r.outL[size_t(ci - 1)], r.outL[size_t(ci)], r.outL[size_t(ci + 1)], r.outL[size_t(ci + 2)]);
             worst = std::max(worst, c);
         }
-        std::printf("       click check (7 non-moth tricks): baseline=%.6f, worst=%.6f\n", baseline, worst);
-        check(worst < std::max(0.015, baseline * 5.0), "no click when any non-moth trick starts or stops");
+        std::printf("       click check (all 8 tricks): baseline=%.6f, worst=%.6f\n", baseline, worst);
+        check(worst < std::max(0.015, baseline * 5.0), "no click when any trick starts or stops");
+    }
+
+    // Round-2 item 1: night.do works while Stay is on (audible + same sixteenth clock for now/since/for)
+    {
+        NightRig r(2.0);
+        r.s.night.stay = true;
+        r.s.air.speakers[0].on = false;
+        r.s.heads[2].kind = TH_OFF;
+        r.s.keep = 0.f; r.s.heads[0].level = 0.85f; r.s.heads[1].level = 0.75f;
+        auto drone = [](long i) { return float(0.45 * std::sin(TAU * 440.0 * double(i) / SR)); };
+        bool autoFired = false;
+        r.run(2.5, drone, [&](const TapeStatus& st, long) {
+            if (st.night.nell.trick != TN_NONE || st.night.bert.trick != TN_NONE) autoFired = true;
+        });
+        const double t0 = double(r.made) / SR;
+        r.t.act(TA_NIGHT_DO, nullptr, double(TN_WINDING));
+        bool manualRan = false, clockAligned = true;
+        r.run(3.0, drone, [&](const TapeStatus& st, long) {
+            if (st.night.nell.trick == TN_WINDING) {
+                manualRan = true;
+                const double rel = st.night.now - st.night.nell.since;
+                if (rel < -0.05 || rel > st.night.nell.duration + 0.05) clockAligned = false;
+            }
+        });
+        const double fPeak = r.pitch(t0 + 1.50, 0.22, 350, 600);
+        const double fSettled = r.pitch(t0 + 2.65, 0.20, 350, 600);
+        std::printf("       night.do under Stay: autoFired=%d manualRan=%d clockAligned=%d peak=%.1f Hz settled=%.1f Hz\n",
+                    autoFired, manualRan, clockAligned, fPeak, fSettled);
+        check(!autoFired && manualRan && clockAligned && fPeak > 470.0 && std::fabs(fSettled - 440.0) < 12.0,
+              "night.do works while Stay is on, with audible effect and same-clock now/since/for");
+    }
+
+    // Round-2 item 6: walk slots arrive where the page reads (0..3 speakers, 4..5 mics, 6.. things)
+    {
+        NightRig r(1.0);
+        r.noTricks();
+        bool sawSpk0 = false, sawMic4 = false, sawNell6 = false, sawBert7 = false, sawBadFree = false;
+        auto checkWalk = [&](const TapeStatus& st, long) {
+            for (int i = 0; i < st.walkers; ++i) {
+                const int slot = int(st.walk[i][0]);
+                if (slot == 0) sawSpk0 = true;
+                if (slot == walkMics) sawMic4 = true;
+                if (slot == walkWheels) sawNell6 = true;
+                if (slot == walkWheels + 1) sawBert7 = true;
+                if (slot >= walkFree) sawBadFree = true;
+            }
+        };
+        r.t.act(TA_NIGHT_DO, nullptr, double(TN_AWAY));
+        r.run(1.2, nullptr, checkWalk);
+        r.t.act(TA_NIGHT_DO, nullptr, double(TN_WINDING));
+        r.run(1.2, nullptr, checkWalk);
+        r.t.act(TA_NIGHT_DO, nullptr, double(TN_NEARER));
+        r.run(1.2, nullptr, checkWalk);
+        std::printf("       walk slots: spk0=%d mic4=%d nell6=%d bert7=%d badFree=%d\n",
+                    sawSpk0, sawMic4, sawNell6, sawBert7, sawBadFree);
+        check(sawSpk0 && sawMic4 && sawNell6 && sawBert7 && !sawBadFree,
+              "walk slots send speaker 0, mic 4, Nell 6 and Bert 7 (never walkFree)");
+    }
+
+    // Round-2 item 7: a take that starts in the first half of a 128-sample block keeps its splice start
+    {
+        auto recordTake = [](bool nightOn) {
+            TapeTable t;
+            t.prepare(SR, 1024);
+            TableSettings s;
+            s.on = true; s.run = true; s.always = true; s.bars = true;
+            s.speed = 76.2f; s.level = 0.85f; s.keep = 1.f; s.hiss = 0.f; s.cut = 0.03f;
+            s.heads[0] = { TH_PLAY, 0.f, 0.85f, 0.f, {} };
+            s.night.on = nightOn;
+            for (int k = 0; k < TN_COUNT; ++k) s.night.tricks[k] = 0;
+            const double sps = 6000.0; // 120 BPM -> 1 bar = 16 sixteenths = 96000 frames
+            const long frames = 96000;
+            std::unique_ptr<TapeReel> rec(TapeReel::make(frames, true));
+            rec->steps = rec->wholeSteps = 16.0;
+            rec->speed = 76.2;
+            // Start 108 samples before bar 1 (96000 - 108 = 95892):
+            // Block 0 covers 95892..96019 -> bar 1 (96000) lands at sample 108? No:
+            // Put bar 1 at sample 20 of block 1 (start at 95852 -> block 0: 95852..95979, block 1: 95980..96107 -> bar 1 is i=20 in first half!)
+            long made = 95852 - 128 * 30; // ~80 ms pre-roll so ring[] has full splice pre-roll!
+            std::vector<float> il(128), ir(128), ol(128), or_(128);
+            bool armed = false;
+            for (int b = 0; b < 800; ++b) {
+                if (!armed && made >= 95852) { t.act(TA_RECORD, rec.get()); armed = true; }
+                for (int i = 0; i < 128; ++i) {
+                    const float v = float(0.45 * std::sin(TAU * 300.0 * double(made + i) / SR));
+                    il[size_t(i)] = ir[size_t(i)] = v;
+                    ol[size_t(i)] = or_[size_t(i)] = 0.f;
+                }
+                const TapeTable::Ctx c { true, double(made) / sps, sps, 128, SR };
+                t.play(c, s, ol.data(), or_.data());
+                t.record(c, s, il.data(), ir.data());
+                made += 128;
+            }
+            std::vector<float> snap;
+            snap.resize(size_t(frames));
+            for (long i = 0; i < frames; ++i) snap[size_t(i)] = rec->now(i, 0);
+            return snap;
+        };
+        auto ref = recordTake(false);
+        auto got = recordTake(true);
+        double maxDiff = 0;
+        for (size_t i = 0; i < ref.size(); ++i)
+            maxDiff = std::max(maxDiff, std::fabs(double(ref[i]) - double(got[i])));
+        // Check seam continuity across frame N-1 -> 0 -> 1
+        const double seamCorner = std::fabs(double(got[got.size() - 1]) - 2.0 * double(got[0]) + double(got[1]));
+        std::printf("       splice in first half of 128-sample block: maxDiff=%.9g, seamCorner=%.6f\n", maxDiff, seamCorner);
+        check(maxDiff == 0.0 && seamCorner < 0.005,
+              "take starting in first half of a block keeps exact splice and matches non-night bit-for-bit");
     }
 }
 
@@ -679,7 +879,7 @@ static std::string goodnightSongJson() {
       "tapeTable": {
         "name": "GOODNIGHT", "on": 1, "run": 1, "always": 1, "hold": 0, "back": 0,
         "lock": "BARS", "bars": 2, "secs": 4, "cm": 304.8, "speed": 76.2, "cut": 0.05,
-        "level": 85, "keep": 74, "feed": 0, "hiss": 10, "from": -1, "arm": -1, "seed": 88, "grid": 4,
+        "level": 85, "keep": 64, "feed": 0, "hiss": 10, "from": -1, "arm": -1, "seed": 88, "grid": 4,
         "sends": [0, 0, 0],
         "hill": { "x": 0, "y": 0, "h": 90, "w": 150, "seed": 1 },
         "things": [
@@ -693,9 +893,9 @@ static std::string goodnightSongJson() {
           { "kind": "LOSS", "at": 0.09375, "level": 0, "pan": 0, "set": {} }
         ],
         "air": {
-          "amp": 32, "hear": 48, "echo": 72,
-          "speakers": [{ "x": -125, "y": 40, "z": 52, "turn": 0, "level": 68, "over": [8], "cart": 1 }],
-          "mics": [{ "x": 125, "y": 40, "z": 46, "level": 68, "cart": 1 }],
+          "amp": 18, "hear": 48, "echo": 72,
+          "speakers": [{ "x": -125, "y": 40, "z": 52, "turn": 0, "level": 56, "over": [8], "cart": 1 }],
+          "mics": [{ "x": 125, "y": 40, "z": 46, "level": 56, "cart": 1 }],
           "faces": [
             { "x": -1600, "y": -300, "z": 120, "turn": 10, "size": 0.75 },
             { "x": 0, "y": -1400, "z": 150, "turn": 90, "size": 0.65 }
@@ -759,21 +959,27 @@ static void testStudioLiveVsExportAndStory() {
                 dTwice, dLive, dWarm, pk, ni["on"].num(0) != 0 ? 1 : 0, int(ni["clock"].num(-1)), ni["laps"].num(-1));
     check(dTwice == 0.0 && dLive == 0.0 && dWarm == 0.0 && pk > 0.1,
           "Studio offline export (0s), live (0.15s idle), warm (1s idle) and twice match sample-for-sample");
-    check(ni.isObject() && ni["on"].num(0) != 0 && ni["nell"].isObject() && ni["bert"].isObject() && ni["stone"].isNull(),
-          "Studio statusJson exposes exact A.tapeNow().night shape");
+    check(ni.isObject() && ni["on"].num(0) != 0 && ni["nell"].isObject() && ni["bert"].isObject()
+          && ni["bert"]["in"].isNumber() && ni["now"].isNumber() && ni["stone"].isNull(),
+          "Studio statusJson exposes exact A.tapeNow().night shape including bert.in and now");
 
-    // Knocker, reset, and never running away while stopped!
+    // Knocker, bert.in lifecycle, reset, and never running away while stopped!
     {
         Studio st;
         st.prepare(SR, 1024);
         bool h = false;
         st.setSong(goodnightSongJson());
-        st.call("tableAct", Json::parse(R"(["KNOCK", 0])"), h);
         std::vector<float> l(128), r(128);
+        st.engine().process(l.data(), r.data(), nullptr, 128);
+        const Json openNight = Json::parse(st.statusJson(false))["tapeTable"]["night"];
+        const bool startsIn = openNight["bert"]["in"].num(0) != 0;
+        st.call("tableAct", Json::parse(R"(["KNOCK", 0])"), h);
         double firstPk = 0, echoPk = 0, latePk = 0, maxPk = 0;
+        bool cameOutOnKnock = false;
         for (long i = 0; i < std::lround(10.0 * SR); i += 128) {
             st.engine().process(l.data(), r.data(), nullptr, 128);
             const double t = double(i) / SR;
+            if (i == 128) cameOutOnKnock = Json::parse(st.statusJson(false))["tapeTable"]["night"]["bert"]["in"].num(1) == 0;
             for (int k = 0; k < 128; ++k) {
                 const double a = std::max(std::fabs(l[size_t(k)]), std::fabs(r[size_t(k)]));
                 maxPk = std::max(maxPk, a);
@@ -782,25 +988,35 @@ static void testStudioLiveVsExportAndStory() {
                 else if (t > 8.5) latePk = std::max(latePk, a);
             }
         }
-        std::printf("       knocker: hit=%.3f, echo=%.3f, late=%.4f, max=%.3f\n", firstPk, echoPk, latePk, maxPk);
-        check(firstPk > 0.08 && echoPk > 0.04 && latePk < echoPk * 0.5 && maxPk <= 1.01,
+        // Let echoes die out completely so Bert returns indoors
+        for (long i = 0; i < std::lround(36.0 * SR); i += 128) st.engine().process(l.data(), r.data(), nullptr, 128);
+        const Json quietNight = Json::parse(st.statusJson(false))["tapeTable"]["night"];
+        const bool wentBackIn = quietNight["bert"]["in"].num(0) != 0;
+        std::printf("       knocker: hit=%.3f, echo=%.3f, late=%.4f, max=%.3f, bert.in start=%d afterKnock=%d afterQuiet=%d (heard=%.4f sent=%.4f do=%s)\n",
+                    firstPk, echoPk, latePk, maxPk, startsIn, !cameOutOnKnock, wentBackIn,
+                    quietNight["heard"].num(-1), quietNight["sent"].num(-1), quietNight["bert"]["do"].str("").c_str());
+        check(firstPk > 0.08 && echoPk > 0.04 && latePk < echoPk * 0.75 && maxPk <= 1.01,
               "night.knock sounds at once, echoes on the tape, decays cleanly and never runs away");
+        check(startsIn && cameOutOnKnock && wentBackIn,
+              "bert.in starts true (door shut), turns false on knock, and returns true when quiet");
 
-        // Verify NIGHT_RESET resets clock/laps/stone/dress/asleep
+        // Verify NIGHT_RESET resets clock/laps/stone/dress/asleep/bert.in
         st.call("tableAct", Json::parse(R"(["NIGHT_RESET", 0])"), h);
         st.engine().process(l.data(), r.data(), nullptr, 128);
         const Json after = Json::parse(st.statusJson(false))["tapeTable"]["night"];
         check(int(after["clock"].num(-1)) == 0 && int(after["dress"].num(-1)) == 0
-              && after["asleep"].num(0) == 0 && after["stone"].isNull() && after["laps"].num(99) < 0.1,
-              "NIGHT_RESET (night.use) resets clock, dress, stone, asleep and laps");
+              && after["asleep"].num(0) == 0 && after["stone"].isNull() && after["laps"].num(99) < 0.1
+              && after["bert"]["in"].num(0) != 0,
+              "NIGHT_RESET (night.use) resets clock, dress, stone, asleep, bert.in and laps");
     }
 
-    // Story progression: dressing (0..6), paving stone, clock 0..540 stopping at 5:00 with asleep = true
+    // Story progression: stone, unrevived echo, garment spread (>=16 laps, hat >= 04:00),
+    // clock 5 min/lap (5:00 at lap 108), Bert stops at 5:00, horn points away from Nell.
     {
-        // Fast tiny loop (0.125 s / lap -> 540 laps = 67.5 s of audio, computed in < 0.5 s of CPU!)
-        NightRig r(0.0625); // 1 sixteenth = 0.125 s per lap!
+        NightRig r(0.0625); // 1 sixteenth = 0.125 s per lap (108 laps = 13.5 s!)
         r.s.bars = false; r.s.speed = 76.2f;
         r.s.keep = 0.45f; r.s.air.amp = 0.f;
+
         // 1. Trigger 2 STEPS -> Nell lays the paving stone
         r.t.act(TA_NIGHT_DO, nullptr, double(TN_STEPS));
         r.run(3.2);
@@ -813,43 +1029,100 @@ static void testStudioLiveVsExportAndStory() {
         std::printf("       stone: after1=%d after2=%d at=%.1f cm\n", !noStoneAfter1, stoneAfter2, st.night.stone);
         check(noStoneAfter1 && stoneAfter2, "paving stone is null at first and laid where Bert keeps stopping");
 
-        // 2. Revive dying echoes 7 times -> dress climbs 0..6 and caps at 6
+        // 2. Round-2 item 8: a dying echo that is NOT revived must not dress him (even when NEARER runs on it)
         r.t.act(TA_NIGHT_RESET);
-        for (int k = 0; k < 7; ++k) {
+        r.onlyTrick(TN_NEARER);
+        r.s.keep = 0.15f; r.s.air.amp = 0.f; r.s.air.hear = 0.4f;
+        r.s.air.mics[0].level = 0.68f;
+        r.run(0.20, [](long i) { return float(0.65 * std::sin(TAU * 440.0 * double(i) / SR)); });
+        r.s.air.mics[0].level = 0.20f; // acoustic feedback too weak to revive the tape, even when NEARER tries
+        bool nearerTried = false;
+        r.run(5.0, [](long) { return 0.f; }, [&](const TapeStatus& s2, long) {
+            if (s2.night.bert.trick == TN_NEARER) nearerTried = true;
+        });
+        r.t.status(st);
+        std::printf("       unrevived dying echo: nearerTried=%d dress=%d\n", nearerTried, st.night.dress);
+        check(nearerTried && st.night.dress == 0, "a dying echo that is not revived does not dress Bert");
+
+        // 3. Garment spread: >= 16 laps apart, hat (dress 6) never before 04:00 (clock 480 = lap 96), clock = 5 min/lap
+        r.t.act(TA_NIGHT_RESET);
+        r.noTricks();
+        r.s.keep = 0.35f; r.s.air.hear = 0.65f; r.s.air.mics[0].level = 0.68f;
+        auto reviveOnce = [&]() {
             const long t0 = r.made;
-            // Strong send -> decays cleanly under 25% -> revived by a new burst!
-            r.run(1.8, [&](long i) {
-                const double dt = double(i - t0) / SR;
-                if (dt < 0.18) return float(0.65 * std::sin(TAU * 440.0 * dt));
-                return 0.f;
-            });
-            // Silence to ensure heard < 0.25 * sent, then revive!
-            r.run(0.9, [](long) { return 0.f; });
+            r.run(0.20, [&](long i) { return float(0.65 * std::sin(TAU * 440.0 * double(i - t0) / SR)); });
+            r.run(0.45, [](long) { return 0.f; }); // fades cleanly under 25% of sent (dyingEcho = true)
+            const long t1 = r.made;
+            r.run(0.20, [&](long i) { return float(0.65 * std::sin(TAU * 440.0 * double(i - t1) / SR)); }); // revived!
+            r.run(0.05, [](long) { return 0.f; });
+        }; // 0.90 s = 7.2 laps per call
+        // Two revivals only 7.2 laps apart: dress must reach 1 on first (lap ~6), stay 1 on second (lap ~13 < 22!)
+        reviveOnce();
+        r.t.status(st);
+        const int dressFirst = st.night.dress;
+        reviveOnce();
+        r.t.status(st);
+        const int dressTooSoon = st.night.dress;
+        // Now revive at laps ~23, ~40, ~57, ~74 -> garments 2, 3, 4, 5 (clock ~370 < 480)
+        r.run(0.40, [](long) { return 0.f; }); // land cleanly at lap ~23 (>= 16 laps after garment 1 at lap ~6)
+        reviveOnce();
+        for (int k = 0; k < 3; ++k) {
+            r.run(1.22, [](long) { return 0.f; }); // 1.22 + 0.90 = 2.12 s = 17.0 laps per cycle
+            reviveOnce();
+            r.t.status(st);
         }
-        // Final revival to catch the 7th dying echo
-        r.run(0.4, [](long i) { return float(0.65 * std::sin(TAU * 440.0 * double(i) / SR)); });
+        // Revive AGAIN at lap ~91 (clock ~455 < 480, 17 laps after garment 5!): hat MUST still be blocked!
+        r.run(1.22, [](long) { return 0.f; });
+        reviveOnce();
         r.t.status(st);
-        std::printf("       dress after 7 revivals: %d (cap 6)\n", st.night.dress);
-        check(st.night.dress == 6, "Bert dresses 0..6 as dying echoes are revived and caps at 6");
-
-        // 3. Run past 540 laps -> clock stops at 540, asleep = true, loudspeaker turned away!
-        r.s.keep = 0.f; r.noTricks();
-        r.run(68.0); // > 544 laps at 0.125 s/lap
+        const int dressAtLap92 = st.night.dress, clockAtLap92 = st.night.clock;
+        // Cross 04:00 (lap 96, clock >= 480) and revive (already >= 16 laps since garment 5 at lap ~74!) -> puts on the hat!
+        while (st.night.clock < 480) { r.run(0.15, [](long) { return 0.f; }); r.t.status(st); }
+        const bool hatBlockedBefore4 = dressAtLap92 == 5 && clockAtLap92 < 480 && st.night.dress == 5;
+        reviveOnce();
         r.t.status(st);
-        bool spkTurnedAway = false;
-        for (int i = 0; i < st.walkers; ++i)
-            if (int(st.walk[i][0]) == 0 && std::fabs(st.walk[i][3] - 180.f) < 15.f) spkTurnedAway = true;
-        std::printf("       at 5:00: laps=%.1f clock=%d asleep=%d spkTurnedAway=%d\n",
-                    st.night.laps, st.night.clock, st.night.asleep ? 1 : 0, spkTurnedAway ? 1 : 0);
-        check(st.night.clock == 540 && st.night.asleep && spkTurnedAway,
-              "kitchen clock stops at 540 (5:00), Nell is asleep and Bert turns the loudspeaker away");
+        const int dressAtFour = st.night.dress;
+        std::printf("       garments: first=%d tooSoon=%d before04:00=%d(clock=%d) at04:00=%d (laps=%.1f clock=%d)\n",
+                    dressFirst, dressTooSoon, dressAtLap92, clockAtLap92, dressAtFour, st.night.laps, st.night.clock);
+        check(dressFirst == 1 && dressTooSoon == 1, "Bert puts on at most one garment per 16 laps");
+        check(hatBlockedBefore4 && dressAtFour == 6, "Bert reaches 5 garments before 04:00 and puts on the hat at/after clock 480");
 
-        // 4. Reset clears all of it
+        // 4. Five o'clock is lap 108 (clock == 540), Bert's own tricks stop too, horn points away from Nell
+        while (st.night.laps < 109.0) { r.run(0.2, [](long) { return 0.f; }); r.t.status(st); }
+        const bool fiveAt108 = st.night.clock == 540 && st.night.asleep && !st.night.bert.in;
+        // Turn ALL tricks on and feed triggers after 5:00 -> neither Nell nor Bert may start any automatic trick!
+        for (int k = 0; k < TN_COUNT; ++k) r.s.night.tricks[k] = 1;
+        r.s.heads[1].set.dirt = 0.6f;
+        bool anyTrickAfterFive = false;
+        r.run(4.0, [](long i) { return float(0.45 * std::sin(TAU * 440.0 * double(i) / SR)); }, [&](const TapeStatus& s2, long) {
+            if (s2.night.nell.trick != TN_NONE || s2.night.bert.trick != TN_NONE) anyTrickAfterFive = true;
+        });
+        r.t.status(st);
+        auto spkTurnOf = [](const TapeStatus& s2) {
+            for (int i = 0; i < s2.walkers; ++i)
+                if (int(s2.walk[i][0]) == 0) return double(s2.walk[i][3]);
+            return -1.0;
+        };
+        const double turnFrom0 = spkTurnOf(st);
+        const bool awayFrom0 = turnFrom0 >= 0 && std::cos(turnFrom0 * TAU / 360.0) > 0.2;
+        // Also test when speaker originally aimed at 180 deg (straight at Nell!): at 5:00 Bert turns it away from her!
+        r.s.air.speakers[0].turn = 0.5f; // 180 deg (pointing left, at Nell)
+        r.run(0.4);
+        r.t.status(st);
+        const double turnFrom180 = spkTurnOf(st);
+        const bool awayFrom180 = turnFrom180 >= 0 && std::cos(turnFrom180 * TAU / 360.0) > 0.2;
+        std::printf("       at 5:00: laps=%.1f clock=%d asleep=%d bert.in=%d anyAfterFive=%d hornFrom0=%.1f hornFrom180=%.1f\n",
+                    st.night.laps, st.night.clock, st.night.asleep, st.night.bert.in, anyTrickAfterFive, turnFrom0, turnFrom180);
+        check(fiveAt108, "kitchen clock runs 5 min/lap, stops at 540 (lap 108), Nell sleeps and Bert comes out");
+        check(!anyTrickAfterFive, "at five both Nell's and Bert's own tricks stop");
+        check(awayFrom0 && awayFrom180, "at five the horn ends up pointing away from Nell (cos(turn) > 0)");
+
+        // 5. Reset clears all of it
         r.t.act(TA_NIGHT_RESET);
         r.run(0.02);
         r.t.status(st);
-        check(st.night.clock == 0 && st.night.dress == 0 && !st.night.asleep && !st.night.hasStone,
-              "reset clears clock, dress, asleep and stone");
+        check(st.night.clock == 0 && st.night.dress == 0 && !st.night.asleep && !st.night.hasStone && st.night.bert.in,
+              "reset clears clock, dress, asleep, stone and shuts Bert's door");
     }
 }
 

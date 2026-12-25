@@ -39,6 +39,7 @@ struct NightActorStatus {
     double since = 0;
     double duration = 0;
     float amount = 0;
+    bool in = false; // bert only: true when indoors with the door shut
 };
 
 struct NightStatus {
@@ -105,6 +106,7 @@ public:
         float baseMicY = 40;      // m0 home y (cm)
         float baseSpkX = -125;    // s0 home x (cm)
         float baseSpkY = 40;      // s0 home y (cm)
+        float baseSpkTurn = 0;    // s0 home turn (0..1 turns)
         bool hasAir = false;
         float airAmp = 0;
     };
@@ -115,20 +117,25 @@ public:
     // Called at every `grid` sample boundary after observeAir completes that slice
     void tickGrid(const NightSettings& cfg, const SampleIn& in);
 
-    // Per-sample synthesis outputs (zero when idle / stay)
+    // Per-sample synthesis / modulation outputs
     float knockSample(); // wooden door knocker hit (into mic/record head & direct)
-    float mothSample(double playPhase, int way, const NightSettings& cfg); // small click at caught spot
+    float mothGain(double headPhase, int headIdx, const NightSettings& cfg); // ducks the caught accent while Nell holds it
 
     // Live outputs read by TapeTable and TapeAir
     const NightOutputs& out() const { return live; }
     bool active(const NightSettings& cfg) const { return cfg.on && (!cfg.stay || manualActive()); }
-    bool manualActive() const { return (nell.trick != TN_NONE && nell.manual) || (bert.trick != TN_NONE && bert.manual); }
+    bool manualActive() const {
+        return pendingManual != TN_NONE
+            || (nell.trick != TN_NONE && nell.manual)
+            || (bert.trick != TN_NONE && bert.manual)
+            || manualTail;
+    }
     bool knocking() const { return knockAt >= 0; }
 
     // Apply air offsets on top of standing speaker/mic arrays (inside TapeAir::run at `due(i)`)
     void standAir(const WalkSet* walk, const AirSettings& base, AirSpeaker* speakers, AirMic* mics) const;
     // Snapshot POD status & walk overrides at the end of TapeTable::play (RT-safe, no shared_ptr kept)
-    void snapshot(const NightSettings& cfg, const WalkSet* walk, const AirSettings& air);
+    void snapshot(const NightSettings& cfg, const WalkSet* walk, const AirSettings& air, double syncNow = -1.0);
     // Write snapshotted status and walk overrides into TapeStatus
     void readStatus(TapeStatus& st) const;
     // Direct status query (for standalone tests)
@@ -170,17 +177,20 @@ private:
 
     // Long-term story state (reset by night.use / reset())
     int dress = 0;
+    bool bertIn = true;
+    int bertQuietSteps = 0;
     bool dyingEcho = false;
+    int silentEchoSteps = 0;
     bool hasStone = false;
     float stoneCm = 0;
     int stepsStopCount = 0;
     float lastStepsStopX = 125;
+    bool manualTail = false;
 
-    // Moth state
-    bool mothOn = false;
+    // Moth state (holds the loud accent silent while Nell closes her hands, then lets it back)
+    bool mothHolding = false;
     double mothPos = 0;
-    double prevPlayPhase = -1;
-    int mothClickAt = -1; // 0..63 while click plays, -1 idle
+    float mothEnv[4] = { 1, 1, 1, 1 };
     int mothBin = -1;
     float binPeak[mothBins] = {};
     float lapBinSum = 0;
@@ -189,8 +199,14 @@ private:
     uint8_t accentStreak[mothBins] = {};
     int mothCandidate = -1;
 
-    // Polish state (smoothly keeps cleaned dirt low after polishing)
+    // Polish state (clears from u = 0.65 while Bert rubs, not before he lifts his shirt)
     float polishEffect = 0; // 0..1
+    float polishBase = 0;
+    bool polishCleaned = false;
+
+    // Residual peg shift after AFTERYOU, returning smoothly over several laps
+    float pegResidual = 0;
+    int pegResidualHead = 2;
 
     // Knocker synthesis state
     int knockAt = -1; // 0..knockLen-1 while knocking, -1 idle
@@ -207,8 +223,9 @@ private:
     float replyAcc = 0;
     int louderStreak = 0;
     int sustainStreak = 0;
-    int bothHeadsStreak = 0;
-    int quietLaps = 0;
+    int bothHeadsHits = 0;
+    int bothHeadsQuiet = 0;
+    int faintStreak = 0;
 
     // Howl detector (2x downsampled circular buffer)
     float howlBuf[howlN] = {};

@@ -831,7 +831,7 @@ void TapeTable::play(const Ctx& c, const TableSettings& s, float* outL, float* o
             quiet.night.on = false;
             turn(c, quiet, outL, outR, true, 0, c.playing && !wasPlaying);
             breathe(c, quiet, reel != nullptr && s.on, outL, outR, 0);
-            night.snapshot(s.night, s.walk.get(), s.air);
+            night.snapshot(s.night, s.walk.get(), s.air, c.playing ? c.p0 + double(c.n) / std::max(1e-9, c.sps) : -1.0);
             return;
         }
         const bool started = c.playing && !wasPlaying;
@@ -1015,7 +1015,7 @@ double TapeTable::drive(const Ctx& c, const TableSettings& s, int i, double r0, 
 }
 
 void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* outR, bool heard, int sliceOff, bool startedBlock) {
-    recFrom = -1;
+    if (sliceOff == 0) recFrom = -1;
     std::fill_n(fbL.data() + sliceOff, c.n, 0.f);
     std::fill_n(fbR.data() + sliceOff, c.n, 0.f);
     const bool started = sliceOff == 0 ? (startedBlock || (c.playing && !wasPlaying)) : false;
@@ -1029,7 +1029,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
     if (!reel && startAt >= c.n) return;
     const float lp5 = 1 - s88m::exp(-1.f / float(0.005 * sr)), glide = 1 - s88m::exp(-1.f / float(0.12 * sr));
     float pk[tapeHeads] = {}, all = 0;
-    long capEnd = state == TS_REC ? recLeft : c.n + 1;
+    long capEnd = state == TS_REC ? (recFrom >= 0 ? recLeft - std::max(0, sliceOff - recFrom) : recLeft - sliceOff) : c.n + 1;
     const int lead = first(s);
     if (ways.size() < size_t(sliceOff + c.n)) return;
     listen(s);
@@ -1037,7 +1037,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
     if (reel) for (int h = 0; h < tapeHeads; ++h) {
         const TapeHead& g = s.heads[h];
         TapeHeadSet hs = g.kind == TH_LOSS || g.kind == TH_OFF ? TapeHeadSet {} : g.set;
-        if (s.night.on && !s.night.stay && g.kind == TH_PLAY) hs.dirt *= night.out().dirtScale;
+        if (s.night.on && (!s.night.stay || night.manualActive()) && g.kind == TH_PLAY) hs.dirt *= night.out().dirtScale;
         H[h].works.begin(hs, g.kind == TH_REC ? TW_REC : g.kind == TH_ERASE ? TW_ERASE : TW_PLAY, reel->speed * 1e4 / sr, reel->tilted && g.kind == TH_PLAY);
         reel->caked[h][0] = H[h].works.caked(0); reel->caked[h][1] = H[h].works.caked(1);
     }
@@ -1045,7 +1045,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
     for (int i = 0; i < c.n; ++i) {
         const int gi = sliceOff + i;
         if (walk.wheels() ? gi == 0 || walk.due(gi) : gi == 0) walk.headsAt(gi, away); // (a wheel that walks moves the heads along the tape)
-        if (i == startAt) { begin(i, s); capEnd = i + recLeft; }
+        if (i == startAt) { begin(gi, s); capEnd = i + recLeft; }
         if (!reel) continue;
         TapeReel& T = *reel;
         const double n = double(T.n);
@@ -1079,7 +1079,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
         rate = r;
         if (T.full || (state == TS_REC && !capturing)) T.travel += std::fabs(r);
         travelBuf[size_t(gi)] = T.travel;
-        if (capturing && i == recFrom) { // (the recording's first frame is the tape's: the tape is put on so)
+        if (capturing && gi == recFrom) { // (the recording's first frame is the tape's: the tape is put on so)
             const double to = wrapped((lead >= 0 ? s.heads[lead].at : 0.) * n, n);
             T.phase = wrapped(T.phase + to - T.pos, n); T.pos = to; recPlace = 0;
             for (int k = 0; k < tapeThings; ++k) Th[k].cell = -1;
@@ -1175,7 +1175,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
                     q.passed = c_;
                     if (g.set.cakes > 0) {
                         float dirt = touch(c_).dirt;
-                        if (s.night.on && !s.night.stay && g.kind == TH_PLAY) dirt = std::max(dirt, 0.35f);
+                        if (s.night.on && !s.night.stay && g.kind == TH_PLAY && q.pk > 0.015f) dirt = std::max(dirt, 0.35f);
                         q.works.pass(dirt);
                     }
                 }
@@ -1229,17 +1229,21 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             const float pan = q.gr;
             if (pan < 0) { l = l * (1 + 0.3f * pan) - rr * 0.7f * pan; rr *= 1 + pan; }
             else if (pan > 0) { rr = rr * (1 - 0.3f * pan) + l * 0.7f * pan; l *= 1 - pan; }
+            const float hpRaw = std::max(std::fabs(l), std::fabs(rr));
+            headAbs[h] = hpRaw;
+            if (s.night.on && g.kind == TH_PLAY) {
+                const float mg = night.mothGain(u / n, h, s.night);
+                l *= mg; rr *= mg;
+            }
             const float hp = std::max(std::fabs(l), std::fabs(rr));
-            headAbs[h] = hp;
             pk[h] = std::max(pk[h], hp);
             sl += l; sr2 += rr;
         }
         if (s.night.on) {
-            const float moth = night.mothSample(playPhase, way(), s.night);
             const float kn = night.knockSample();
             knockBuf[size_t(gi)] = kn;
             const bool softCap = !s.night.stay || night.manualActive() || kn != 0.f;
-            if (softCap) { sl = ceiling(sl + moth); sr2 = ceiling(sr2 + moth); }
+            if (softCap) { sl = ceiling(sl); sr2 = ceiling(sr2); }
             level += ((s.on ? s.level : 0) - level) * lp5;
             levelBuf[size_t(gi)] = level;
             fbL[size_t(gi)] = sl; fbR[size_t(gi)] = sr2;
@@ -1272,7 +1276,7 @@ void TapeTable::turn(const Ctx& c, const TableSettings& s, float* outL, float* o
             lastNightIn.hasAir = s.air.any();
             lastNightIn.airAmp = s.air.amp;
             if (s.air.mics[0].on) { lastNightIn.baseMicX = s.air.mics[0].x; lastNightIn.baseMicY = s.air.mics[0].y; }
-            if (s.air.speakers[0].on) { lastNightIn.baseSpkX = s.air.speakers[0].x; lastNightIn.baseSpkY = s.air.speakers[0].y; }
+            if (s.air.speakers[0].on) { lastNightIn.baseSpkX = s.air.speakers[0].x; lastNightIn.baseSpkY = s.air.speakers[0].y; lastNightIn.baseSpkTurn = s.air.speakers[0].turn; }
             night.stepSample(s.night, lastNightIn);
         } else {
             level += ((s.on ? s.level : 0) - level) * lp5;
