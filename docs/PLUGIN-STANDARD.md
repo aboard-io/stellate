@@ -1,0 +1,217 @@
+# The standard for instruments and effects
+
+Everything that makes or changes sound in STELLATE is shown in one of two ways. This page says what each must do, how it must look, and how it is reviewed before it goes in. [The interface rules](HIG.md) hold for both.
+
+| | Built in | Experimental |
+| --- | --- | --- |
+| For | a job every producer has | an idea nobody asked for |
+| Examples | Compressor, Pump, EQ, Pitch fix, the bass, the piano | Stoats, The Moth, The Post Office, A very long goodnight |
+| Looks like | every other built-in | itself |
+| Shows | the sound, as a shape you can take hold of | a world, in which the sound can be seen |
+| Learned | once, for all of them | by playing with it |
+| In the library | one home, under its job: Dynamics, Echo, Bass | one home, under Experiments, and found by its job too |
+
+A classic machine is a built-in with a second view. It opens on the standard face, and **Panel** shows the hardware as it really was laid out. Both move the same settings. The view a person last chose comes back.
+
+## 1. What both must do
+
+**Sound**
+
+1. Its starting settings suit its job, and every setting is useful from end to end.
+2. An effect that is off gives back what came in, bit for bit, as late as the effect is. Off and on cross over without a click.
+3. On, at its starting settings, music at a usual level comes out within 1 dB as loud, unless the job is to take sound away.
+4. No click when a setting moves or a sound is changed.
+5. Tails ring for as long as they say they do. After that it sleeps and costs nothing.
+6. It tells the mixer how late it is, and keeps to its price in the budget. If there is no room and it is passed over, the face says so.
+7. The same song exports the same sound every time. Chance comes from a seed in the song. A gesture that was recorded comes back; one that was only played does not touch Undo.
+8. It is right in mono and stereo, and from 44.1 to 192 kHz.
+
+**The song**
+
+9. One gesture is one Undo.
+10. It has presets for each of its jobs, named for what they are for.
+11. What it writes into a song is ordinary: notes, clips, automation. Before a thing that the sound depends on is removed, the page offers to print the sound.
+
+**People**
+
+12. It works at 390 px with a thumb. It is laid out again for the width, never shrunk. What is touched is at least 44 px, and its value is shown above the finger.
+13. It works enlarged to 200 %. Every setting can be typed as a number, has its own name for a screen reader, and can be reached by keyboard. A handle that moves two settings is two controls to a keyboard.
+14. Color, movement and sound are never the only sign. It stands still for a person who asks for less motion.
+15. It has an icon, a page in the manual, a preview in the library and an address.
+
+## 2. It is written in SPL
+
+SPL is the one place where an instrument or an effect is said. Its file holds the settings, their groups and words, the picture and its handles, the presets, what is measured while it plays and, where it can be written there, the sound itself. The page, the plug-in window, the rack module, the manual and the phone are all made from that file. A person can open it, read it, change it and keep their own.
+
+    effect PUMP
+      about "Dip the sound on every beat, or when another track hits."
+      family dynamics
+      input B optional "Hears"
+      knob DEPTH = 60
+      control DEPTH "Depth" linear 0 100 "%" "How far it dips."
+      main DEPTH
+      group "Shape" HOLD BEND
+      picture dip
+      handle DEPTH up
+      handle RELEASE across
+      live gain            # what is read while it plays
+      preset "Four on the floor" { DEPTH: 70, RELEASE: 55 }
+      ...
+
+The words for `family`, `main`, `group`, `live` and `preset` are added to the language with the first plug-in that needs them, beside `knob`, `control`, `picture` and `handle`, which are [there now](PICTURES.md).
+
+- A new effect or instrument is written in SPL first. Its sound goes to C++ only when the language cannot say it, or a measurement shows it costs too much. The reason is written in its file.
+- One with its sound in C++ still has its SPL file, with everything else. The face does not show the difference.
+- A setting that is not a number (a recording, a drawing, a map of zones, a patch) is declared too, with its kind.
+
+## 3. Every setting is open
+
+1. **One list.** The settings are declared once: id, name, unit, range, scale, starting value, group, and whether it may move while it sounds. The face, the commands, automation, modulation, a knob box, the manual and the plug-in formats all read that list. None guesses from a label.
+2. **An id is for good.** It is a word, never a place in a row. If its range or curve changes, old songs are brought along.
+3. **All of them go out.** In another music program every setting is a parameter, in named groups, the main ones first, each with its value in words ("520 Hz", "Deep"). What cannot go out is said in the list, with the reason.
+4. **All of them come in.** A plug-in by someone else, on one of our tracks, has our face: its settings as our controls, in groups, with search. Eight are in front. Touch one in its own window and it is offered here.
+5. **Anything moves anything.** An LFO, an envelope, a note's weight, the loudness of another track, a macro, a knob in the hand: each has a handle. Drag it to a control, or choose *Move this* on the control. The same by keyboard, and in a line of SPL.
+6. **You see it move.** The reach is a band on the control and on the picture. The place it is at now runs inside the band. The value a person set stays marked and is never written over.
+7. **It is smooth.** No steps and no clicks. Two movers add up and stay in the range.
+8. **It says so.** The control names what moves it. That word leads there, and it can be taken off there.
+
+## 4. The face of a built-in
+
+It has two sizes, and a person's choice of size is remembered.
+
+**The strip** is for forty tracks at once: the name, on, the main setting, and one small honest meter of what it is doing. Pressing it opens the face.
+
+**The face** has three parts, always in this order.
+
+    +--------------------------------------------------------------+
+    | Name    Preset v                       Listen   On     More  |  the head
+    +--------------------------------------------------------------+
+    |                                                              |
+    |        THE SOUND, as a shape, with its handles on it         |  the picture
+    |                                                              |
+    +--------------------------------------------------------------+
+    |  Main one      two   three   four                            |  the settings
+    +--------------------------------------------------------------+
+
+**The head** is the same on all of them. The preset menu also holds *Compare*, which keeps two versions and flips between them at the same loudness. *Listen* plays only what the thing is doing: what a compressor takes away, or the sound that sets it off. Where that means nothing it is not there.
+
+**The picture** is the largest thing on the face. There is one main picture that is changed by hand. A second, smaller one may stand beside it only when the first cannot answer "what is it doing to my sound now". The job is done on the picture wherever it can be.
+
+**The settings** are what the picture does not hold: at most six out, the main one first. A row that is one thing (bands, steps, operators, zones) counts as one. *More* opens the rest in named groups, sideways where there is room and downwards on a phone.
+
+**Color.** The picture takes the family's color. A control keeps the color of its job, the same on every built-in: a time is always one color, a level another. That is how a person finds the release on a face they have never seen. The strip carries the track's color. Clipping has its own mark and words, not only red.
+
+**Words.** Each setting is called what it does (Speed, Amount, Throat). The engineer's name is in its tip. The value in hand is said in full: "Turns down 6 dB, back in 120 ms".
+
+## 5. The geometry
+
+These directions mean the same thing on every built-in.
+
+| Direction or form | Means |
+| --- | --- |
+| left to right | time; or low to high in a picture of frequencies; or in to out in a curve |
+| up | more: louder, higher, brighter |
+| either side of a middle line | left and right speaker |
+| grey | what came in |
+| the color | what goes out |
+| the space between them | what the thing is doing |
+| a round handle | take hold here |
+| a dashed line | a limit, a key, a grid. It is not sound |
+
+Every axis is named and has its unit. Two things on one axis have one scale. Where they cannot (a spectrum behind an EQ's curve), each has its own marks and the one that is changed by hand is the strong one.
+
+**A picture never pretends.** It shows one of three things and says which:
+
+| Word | Shown | From |
+| --- | --- | --- |
+| **Live** | what is happening to the sound now | taps in the engine that plays, and nothing else |
+| **Test** | what it does to a known sound | the engine, run on a test sound ([PICTURES.md](PICTURES.md)) |
+| **Settings** | a drawing of the settings | the settings, by an exact rule that a test checks |
+
+A figure that is late or missing is shown as missing. Nothing is moved by chance or guessed from the loudness.
+
+**What it costs to look.** The engine measures only for a face that is on the screen, at most 30 times a second, into memory made beforehand. A closed face costs nothing.
+
+### Effects
+
+| Family | The main picture | Beside it | You take hold of |
+| --- | --- | --- | --- |
+| Compressor, limiter, gate | the last bars of loudness, in and out, with the reduction hanging from the top | the curve of in to out | threshold on the picture; ratio and knee on the curve; attack and release on the slope |
+| Several bands | the spectrum, cut by upright lines, with each band's reduction | | the lines, each band's threshold |
+| Pump | one dip on its beat, over the real hits of what it hears | | depth, length, bend |
+| EQ, filters | the curve over the live spectrum | | each point, up, across and wide |
+| Drive, fuzz | the curve of in to out, with where the sound now lies on it | one wave before and after | how hard, how bent, how lopsided |
+| Crusher | one wave as steps | | the height and the length of a step |
+| Echo | the repeats on the beats, left up and right down | | the first repeat, the fall, the tone |
+| Rooms, plates, springs, recordings of rooms | the sound dying away over time, highs and lows apart, as measured | | the wait before it, its length, how soon the highs go |
+| Tremolo, auto-pan | one turn of the level | | depth, length, form |
+| Chorus | the copies: how far behind, and how they drift | | spread, depth, speed |
+| Phaser, flanger | the notches among the frequencies, moving | | where, how deep, how far they sweep |
+| Pan, width | the two speakers from above and the sound between them, with a sign when mono loses something | | the middle and the edges |
+| Pitch fix | the piano's lines over time: the pitch that came in, the pitch that goes out | | the lines allowed, how fast |
+| Harmony, shift | the voices as lines above and below the one that came in | | each one's distance and level |
+| Ring and frequency shift | the spectrum, before and after | | the frequency |
+| Vocoder | the bands of the voice, over the bands of what it plays through | | the band edges, the shift |
+| Grains, stutter | the last seconds of real sound and the pieces taken from it | | where, how long, how scattered; freeze |
+| Measuring | one quantity, one view: spectrum; loudness over the song; left against right | | the mark it should reach |
+
+### Instruments
+
+Drawn as the sound travels, left to right: **what makes it, what shapes it, where it stands.** One stage is open and large. The others are small, still true, and open at a touch.
+
+| Kind | What makes it | What shapes it |
+| --- | --- | --- |
+| Synthesizer | each oscillator's wave | the filter's curve; the envelope over a note, on a line of time of its own |
+| FM | the operators and the lines between them; the one in hand has its ratio, level and envelope | the same |
+| Wave cube | the cube, its sides named, the point in it, and the wave that comes out | the same |
+| Modelled instrument | the instrument, where it is played, and the microphone, from above and from the side | the body: what it rings with |
+| Sampler | the map of keys and weights; under it the recording in hand, with its start, loop, crossfade and end | as a synthesizer |
+| Drums | named pads that can be played; the one in hand as the shape of its hit | its body, snap and length. The rhythm is elsewhere |
+| Voice | the syllables on a line of time, each on its pitch | the mouth, for the vowel |
+
+What fits none of these gets a row here before it gets a face.
+
+## 6. Experiments
+
+An experiment owes nobody a familiar look. It owes these:
+
+1. **One plain sentence** at its door, before any joke: "A drum sequencer. Stoats walk through the bar, and what they meet is what you hear."
+2. **You can see the sound in it.** With the sound off, a person watching can say what is being played. What is scenery is plainly scenery.
+3. **Play works at once**, with no one touching it. Being good at it makes it more interesting, never possible.
+4. **The same head** as a built-in, in the current look. The world begins under it.
+5. **A plain view**, one press away, made by itself from the declared settings. Whatever can be done in the world can be done there, or in ordinary notes.
+6. **Nothing can be lost.** No score, lives or clock takes a person's work away. One button keeps what it made.
+7. **Its own people and pictures.** Homage to a kind of game is fine. Another's characters, names, levels, pictures and tunes are not.
+8. **Words worth reading twice.** Few, dry, about these people and this place. None in the way of the work, none at the expense of the person using it.
+9. **It stops drawing** when it is not on the screen.
+
+Games use Excalibur. The song's clock moves the game, never the other way round, so the same song always plays the same game.
+
+## 7. The review
+
+Whoever builds a thing does not pass it. Two others do.
+
+| Review | Owns | Brings |
+| --- | --- | --- |
+| **By measure** | section 1, points 1 to 8; section 3; section 5's three words | recordings before and after; the picture against the measured sound; clicks, tails, lateness and cost, with forty of them open; every setting turned from another music program; an old song opened again |
+| **By use** | section 1, points 9 to 15; sections 4 and 6 | the jobs below, each step written down, wrong turns too, and the sound that came out |
+
+The jobs are given in the words of a person who does not know the plug-in, and nobody helps:
+
+- the main job, first by mouse, then by thumb at 390 px, then by keyboard at 200 %
+- something is wrong: the kick that sets it off is silent, the sound clips, the drag was interrupted. Find out and put it right
+- put it on a second track, compare two versions, undo, save, open the song again
+- make something move a setting, see it, and take it off
+
+A reviewer writes faults, not opinions: what was done, what happened, which line of this page it breaks. The builder repairs or answers each, and the reviewer looks again. An open fault stops it. What is left to taste goes to Paul, who also does the listening that no measure can.
+
+## 8. What is first
+
+The standard is tried before it is asked of everything.
+
+1. The shared parts: the face, the strip, the taps in the engine, the one list.
+2. **Pump**, all of it in SPL.
+3. **Compressor** and **Drive** made again. **Walnut** on the standard face, with its panel. **The Moth** with the head and the plain view.
+4. This page corrected by what was learned.
+5. The rest: spectrum and loudness, the reference track, the surgical EQ, Pitch fix, and every effect and instrument already here. The pages that now show movement nobody measured come first.
+6. **Stoats**, the first experiment built to section 6.

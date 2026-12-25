@@ -15,6 +15,8 @@ around them are the page's, above the drawing.
 The aim is the fewest kinds of thing on screen. Many things on a screen is fine when they are clearly grouped; many
 *kinds* of thing is not.
 
+Instruments and effects have a stricter standard of their own, and it says which of them may look like nothing else: [PLUGIN-STANDARD.md](PLUGIN-STANDARD.md).
+
 ## 1. Few elements
 
 Everything on screen is one of a few parts. A page never draws its own version of one.
