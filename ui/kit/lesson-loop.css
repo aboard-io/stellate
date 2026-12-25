@@ -12,7 +12,6 @@
 .lp-card .k-more-body { margin: 0; padding: 10px 0 0; background: none; box-shadow: none; }
 .lp .k-seg.k-rove { max-width: 100%; } .lp .k-group-lbl, .lp-lbl { font: 400 13px var(--sans); color: var(--mut); }
 .lp-field { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
-.lp-select { min-width: 74px; }
 .lp :is(button, select, input, canvas, summary, .lp-slider):focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; z-index: 3; }
 
 /* sections, parts, chords: what there is, in a row the finger pushes along */

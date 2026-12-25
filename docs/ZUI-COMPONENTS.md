@@ -145,7 +145,8 @@ Rows starting with kit/ refer to the shared implementation even when multiple ro
 | `patch` graph and list, kit/patch.js:44–51, :111, kit/patch.css:1 | Linked diamonds | Directed cables and joints | Grid, map and list | F2. Chosen part and view on element. Restore both externally. Keep container observation. |
 | Unit network `net` and corner pad, kit/net.js:139–148, :177–184, kit/net.css:1, kit/net-sample.js:1 | Unit cluster | Active paths and corner | Grid, patch | F1. Local corner and pending connection disappear on drop. Save selection and commit completed edits. Keep sample data out of previews. |
 | `life` rule panel `sub-life` and cell board `sub-life-grid`, kit/life.js:51, :130–151, :194, :215, kit/life.css:23, :39 | Cell cluster | Actual generation | Grid, rule and cells | F1. Canvas captures presses. Show frozen generation until entry, store seed externally and replace viewport sizing. |
-| Course boards for notes, drums, chords and form, kit/course.js, room-learn.js | Exercise mark | Attempt and verdict | Owner, Learn | F3 T. Expose board data without mounting exercise. |
+| Video timeline `video-row`, `video-desk` and previews, kit/video.js:189, :250, :393, kit/video-pictures.js:67, :100 | Film edge | Last matching frame | Owner, Video | F2. Window width directs scroll. Use container width and keep stills keyed to revision. |
+| Course boards for notes, drums, chords and form, kit/course.js:171, room-learn.js | Exercise mark | Attempt and verdict | Owner, Learn | F3 T. Expose board data without mounting exercise. |
 
 ## Studios, labs and lessons
 

@@ -22,7 +22,7 @@ try {
   const wait = () => p.waitForTimeout(420); // (two clicks apart, and the wheel at rest)
 
   // ---- a knob: up is more, Shift a tenth of it, a double-click where it began
-  const drive = ctl('knob','DRIVE');
+  const drive = ctl('knob','Drive');
   assert.equal(await now(drive),64);
   const width = (await drive.boundingBox()).width;
   await drag(drive,0,-32);
@@ -49,7 +49,7 @@ try {
   assert.equal((await drive.boundingBox()).width,width,'a value changes no width');
 
   // ---- a frequency turns by ratio, says its unit, and is typed in it
-  const cut = ctl('knob','CUTOFF');
+  const cut = ctl('knob','Cutoff');
   assert.equal(await text(cut),'880 Hz');
   await cut.focus();
   await p.keyboard.type('1.5k'); await p.keyboard.press('Enter');
@@ -58,24 +58,24 @@ try {
   assert(Math.abs(await now(cut)/from-Math.pow(1000,.1))<.01,'a tenth of the travel is the same ratio anywhere');
 
   // ---- both ways from zero: lit from the middle, zero marked and easy to stop at
-  const pan = ctl('knob','PAN');
+  const pan = ctl('knob','Pan');
   assert.equal(await pan.locator('.hw-knob-zero').count(),1);
   await drag(pan,0,-23);
   assert.equal(await now(pan),0,'zero holds within a degree or two');
   assert.equal(await pan.locator('.hw-knob-arc').getAttribute('d'),'');
 
   // ---- in steps: a mark each, and whole places only
-  const wave = ctl('knob','WAVE');
+  const wave = ctl('knob','Wave');
   assert.equal((await wave.locator('.hw-knob-track').getAttribute('d')).split('M').length-1,4);
   await wave.focus(); await p.keyboard.press('ArrowUp'); assert.equal(await now(wave),3);
   await p.keyboard.press('PageUp'); assert.equal(await now(wave),4);
 
   // ---- off: nothing moves it
-  await drag(ctl('knob','MIX'),0,-60);
-  assert.equal(await now(ctl('knob','MIX')),35);
+  await drag(ctl('knob','Mix'),0,-60);
+  assert.equal(await now(ctl('knob','Mix')),35);
 
   // ---- a slider: the cap keeps under the pointer, and comes to a press on the slot
-  const sustain = ctl('slider','SUSTAIN'), rail = await sustain.locator('.hw-sl-rail').boundingBox();
+  const sustain = ctl('slider','Sustain'), rail = await sustain.locator('.hw-sl-rail').boundingBox();
   const at = async v => { const c = await sustain.locator('.hw-sl-cap').boundingBox(), r = await sustain.locator('.hw-sl-rail').boundingBox(); assert(Math.abs(c.y+c.height/2-(r.y+r.height*(1-v/100)))<1.5,'the cap is at '+v); };
   await at(62);
   await drag(sustain,0,-rail.height*.2,'.hw-sl-cap');
@@ -92,7 +92,7 @@ try {
 
   // ---- a finger turns a knob and the page stays
   const c = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), t = await room(c,'lab:racks',{errors}); await sheet(t);
-  const k = t.locator('#sheet .hw-knob[aria-label="DRIVE"]').first();
+  const k = t.locator('#sheet .hw-knob[aria-label="Drive"]').first();
   await k.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'})); await t.waitForTimeout(200);
   const b = await k.boundingBox(), x = b.x+b.width/2, y = b.y+b.height/2, cdp = await c.newCDPSession(t.page);
   const touch = (type,...pts) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y])=>({x,y}))});

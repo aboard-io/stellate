@@ -33,7 +33,7 @@ function pool(box, n, make, paint) {
 }
 /** a list to choose from, the phone's own: opts [[value, label, group?]] */
 function select(/** @type {string} */ name, /** @type {(v: string) => void} */ pick, o = /** @type {any} */ ({})) {
-  const el = h('select.lp-select', { 'aria-label': name, title: o.title, onchange: () => pick(el.value) });
+  const el = h('select.p-field', { 'aria-label': name, title: o.title, onchange: () => pick(el.value) });
   el.set = (/** @type {any[][]} */ opts, /** @type {any} */ value) => {
     live(el, JSON.stringify(opts), () => {
       const groups = new Map(), at = (/** @type {string} */ g) => { if (!g) return el; if (!groups.has(g)) { const box = h('optgroup', { label: g }); groups.set(g, box); el.append(box); } return groups.get(g); };

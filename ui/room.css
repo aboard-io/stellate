@@ -102,4 +102,4 @@ input::file-selector-button { min-height: 32px; margin-right: 8px; padding: 0 12
   .sr-wrap, .paper, #room > .lab { padding: 10px 14px 20px; }
   .sr-sdk-split { flex-direction: column; }
 }
-@media (pointer: coarse) { :root { --btn-h: 44px; } .p-field { min-height: 44px; font-size: 16px; } }
+@media (pointer: coarse) { :root { --btn-h: 44px; } .p-btn, .k-more-sum { min-width: 44px; min-height: 44px; } .p-field { min-width: 64px; min-height: 44px; font-size: 16px; } }
