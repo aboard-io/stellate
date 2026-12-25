@@ -13,7 +13,7 @@ The STELLATE 88 is a music workstation that runs in a browser, as a plugin, or a
 | Part | What it does |
 | --- | --- |
 | Sound engine | plays the voices. A voice has up to four operators and a filter |
-| Effects processor | runs the inserts on each track and three shared effects |
+| Effects processor | runs the inserts on each track and up to eight shared effects |
 | Mixer | mixes the tracks and masters the result |
 | Video chip | draws pictures, words and wipes. It is a program, named for the way it is programmed |
 | Composer | turns a genre into a song |

@@ -18,7 +18,7 @@ Each channel has a source, a place and size, an opacity with an envelope, an eff
 | the driver that plays the song into the chip | `ui/os/video/driver.js` ([43.7](#437-the-chip-in-the-browser-the-driver-and-vid)) |
 | the song format | `ui/os/doc/schema.js`, `S.vidChannel` and the parts round it |
 
-**What shows it.** VID, Paint, Motion and 3D are commands. A song's script uses them, and what they make is in `song.video`. The older interface had a page for each, and some passages below still use a page's words for its settings. A picture script opened in the Library is drawn by this chip. The Studio also has a video row and stage of its own above the tracks (`ui/video-engine.js`, `ui/spl/libraries/ui-tl-video.spl`). Its scenes are a separate project kept in the browser's storage, not `song.video`. It uses this chip as one of its picture sources.
+**What shows it.** VID, Paint, Motion and 3D are commands. A song's script uses them, and what they make is in `song.video`. The older interface had a page for each, and some passages below still use a page's words for its settings. A picture script opened in the Library is drawn by this chip. The page also has a video row, drawer tab and editor room of its own (`ui/video-engine.js`, `ui/daw-rows.js`, `ui/daw-video.js`, `ui/room-video.js`). Its scenes are a separate project kept in the browser's storage, not `song.video`. It uses this chip as one of its picture sources.
 
 A command counts channels, bars, slots and frames from 0. The pages count from 1. The pages call a channel a **layer**.
 

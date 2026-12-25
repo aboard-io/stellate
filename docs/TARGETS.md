@@ -25,8 +25,8 @@ There are four faces to choose from:
 | Target | Face | Graph runs in | Host | What exists |
 | --- | --- | --- | --- | --- |
 | **Web** | Full page | The browser | Web Audio, Web MIDI | Live. Installs and works offline |
-| **Mac app** | Full page | The app's web view | JUCE | The `STELLATE88_Standalone` target. Built and started on 2026-12-23, after mending a crash. Its window has not been checked |
-| **iOS app** | Full page, one instrument | Web view | JUCE | The web app, and an Xcode build of an app and an AUv3 (`cmake/ios.cmake`, [IPHONE.md](IPHONE.md)). Not built lately |
+| **Mac app** | Full page | The app's web view | JUCE | The `STELLATE88_Standalone` target. Compiles and starts; its window has not been checked end to end |
+| **iOS app** | Full page, one instrument | Web view | JUCE | The web app, and an Xcode build of an app and an AUv3 (`cmake/ios.cmake`, [IPHONE.md](IPHONE.md)). Builds again; not yet checked on hardware |
 | **Plug-ins** | One instrument | Web view, for its page alone | The music program | Twenty, for the Mac as VST3, Audio Unit and app, with one installer. Checked in a small host of ours and with `pluginval`, not yet in a music program |
 | **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
@@ -132,11 +132,10 @@ Steps 3, 4 and 5 can run at the same time once 2 is done. Step 7 waits for the c
 
 ## Decided
 
-- **Licence: MIT**, for all the code that is ours (2026-12-24; it was GPL). What a build takes in from others keeps its own licence, and three of those ask for more than MIT does:
+- **Licence: MIT**, for all the code that is ours (2026-12-24; it was GPL). What a build takes in from others keeps its own licence, and two of those ask for more than MIT does:
   - **JUCE**, in the Mac and iPhone apps and the plug-ins: AGPL version 3, or a paid JUCE licence. Without the paid one, a build with JUCE in it goes out under the AGPL, with its source. Our own files in it are still MIT.
-  - **reSID**, in the C64 plug-in only: GPL. That plug-in goes out under the GPL.
   - **abc2svg**, a file by itself in the page: LGPL. It may stay beside MIT code as long as it can be replaced and its licence goes with it.
-  The engine, the page, the command line, the libraries in `ui/lib/` and the map have none of the first two in them.
+  The engine, the page, the command line, the libraries in `ui/lib/` and the map have no JUCE in them.
 - **Windows comes later**, after the Mac apps and plug-ins are finished.
 
 ## To settle before iOS

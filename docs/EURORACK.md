@@ -20,7 +20,7 @@ panel from its declaration, so no width is typed by hand. Depth and current are 
 
 ## The modules
 
-Ninety-eight, all engine parts. Search looks through names and descriptions. Drag one into a row, or click it to put it in the first
+One hundred, all engine parts. Search looks through names and descriptions. Drag one into a row, or click it to put it in the first
 room there is. The cabinets', the matrix's and the west modules stand in the same case.
 
 | Group | Modules |

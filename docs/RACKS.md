@@ -9,7 +9,7 @@ one undo step.
 ## Using one
 
 - The tabs along the top choose a cabinet. **Patch** has its starting patches; **Start again** puts one back as it ships.
-- **Track** is the track it plays. An empty track is taken first, then a new one is made. With eight full tracks, the
+- **Track** is the track it plays. An empty track is taken first, then a new one is made. When all 32 tracks are full (`M.MAX_TRACKS`), the
   current one is used and its notes are kept.
 - A cable: drag from one jack to another, or click one and then the other, either way round. Outputs are labelled dark on
   light (light on dark on a pale panel). The arrow on a cable points from the output to the input. Red carries a
@@ -111,7 +111,7 @@ A song has four groups, so four is also the most that can go anywhere. Code: `sr
 | Cabinet 55 | 40, in four rows: two banks of oscillators, two 960s and a 962, two filter banks, the 904 trio | 55, Bass, Bell, Burble, Drone, Duet, Sequence, Sync |
 | Cabinet 35 | 26, in three rows | 35, Brass, Choir |
 | Cabinet 15 | 14, in two rows | 15, Bass, Wind |
-| [Eurorack](EURORACK.md) | what you put in it, ninety-nine to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Buttons apart, Canon, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Staircase, Swarm, Temple, Two semis, Undertones, Wood and water |
+| [Eurorack](EURORACK.md) | what you put in it, one hundred to choose from: a case, a drawer of modules, cords | Eurorack, Acid case, Buttons, Buttons apart, Canon, Eight corners, Empty case, Mouths, Pipes and skins, Shadow, Staircase, Swarm, Temple, Two semis, Undertones, Wood and water |
 | [Matrix Cabinet](MATRIX-CABINET.md) | 20, in three rows: sliding switches in place of cords | Matrix Cabinet, Bass, Bell, Brass, Duet, Ping, Random, Sequence, Siren, Stepper, Strings, Wind |
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |

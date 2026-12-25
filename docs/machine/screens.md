@@ -8,12 +8,7 @@ The screens are the Studio's. [How the parts fit](../STELLATE88.md#how-the-parts
 
 A saved song is a PNG of a 3.5 inch floppy disk. The label shows its name and a few facts, and the song is inside the file. To open it, drop the picture on the Studio.
 
-There are two kinds of picture. The Studio writes and reads the first. Only commands read and write the second.
-
-| Picture | Where the song is | Code |
-| --- | --- | --- |
-| The Studio's | in the pixels, as a printed code that survives being saved again as a JPEG | `ui/s88-floppy.js` |
-| A command's | in a private PNG chunk named `stLa`, which only the original file has | `ui/os/core/png.js` |
+Both the page (`ui/daw-files.js`) and commands read and write the song inside a private PNG chunk named `stLa` via `ui/os/core/png.js` (only the original PNG keeps the chunk; re-saving as JPEG strips it).
 
 The chunk holds:
 
@@ -45,7 +40,7 @@ It builds as VST3, AU and a standalone app.
 
 | Feature | How it works |
 | --- | --- |
-| Outputs | Main carries the whole mix. Track 1 to Track 8 carry each track after its fader, and are off until the host turns them on. In the standalone app all nine are always on |
+| Outputs | Main carries the whole mix. Track 1 to Track 32 (`numTracks`) carry each track after its fader, and are off until the host turns them on. In the standalone app all 33 are always on |
 | Input | one optional stereo input, for recording and looping |
 | Host sync | the plugin takes the host's tempo and place for every block of audio |
 | MIDI | notes arrive at their exact sample and go through the track's mangles. Key zones and MIDI out are in [recording](recording.md) |
@@ -70,7 +65,7 @@ A **command** is an edit or an action with a name, such as `song.bpm`. The regis
 
 The commands' transport has four states, in `ui/os/core/transport.js`: STOPPED, PLAYING, LOOPING a scene, and RECORDING. A pattern or scene you launch while playing starts at the next bar.
 
-Tests: `tests/core.test.mjs` runs commands with no screen. `tests/command-graph-fuzz.test.mjs` runs the console's commands and song edits at random. `tests/browser/studio-walk.mjs` presses things at random in the Studio, and checks after each step that the song is still valid.
+Tests: `tests/core.test.mjs` runs commands with no screen. `tests/command-graph-fuzz.test.mjs` runs the console's commands and song edits at random. `tests/browser/daw.mjs` exercises the song page in a browser.
 
 ## 13. The memory map
 

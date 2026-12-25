@@ -86,8 +86,8 @@ and previewed at its family's.
 
 | Kind | How many | Where | Loaded by |
 |---|---|---|---|
-| patches | 381 | `ui/spl/presets/patches/*.spl` | `ui/presets/patches.json` |
-| kits | 25 | `ui/spl/presets/kits/*.spl` | `ui/presets/kits.json` |
+| patches | 388 | `ui/spl/presets/patches/*.spl` | `ui/presets/patches.json` |
+| kits | 37 | `ui/spl/presets/kits/*.spl` | `ui/presets/kits.json` |
 | fx (send effects) | 34 | `ui/spl/presets/fx` | `ui/presets/fx.json` |
 | inserts | 127 | `ui/spl/presets/inserts` | `ui/presets/inserts.json` |
 | chains | 8 | `ui/spl/presets/chains` | `ui/presets/chains.json` |
@@ -96,12 +96,12 @@ and previewed at its family's.
 | programs (NEURON) | 32 | `ui/spl/libraries/universal-gm.spl` | the NEURON engine, by number |
 | models (NEURON) | 85 | the engine; listed in `ui/spl/presets/models` | by the engine's name |
 | gm (General MIDI card) | 128 | `ui/os/app/gm.js`, `ui/cards/gm.json`; listed in `ui/spl/presets/gm` | the card, by number |
-| drones | 34 | the drone lab; listed in `ui/spl/presets/drones` | the lab |
+| drones | 36 | the drone lab; listed in `ui/spl/presets/drones` | the lab |
 | recipes (NEURON) | 84 | the NEURON editor; listed in `ui/spl/presets/recipes` | the editor |
 | waves | 93 | `ui/tables.json` | table name |
 | recordings | 242 | `ui/samples.json` | sample name |
-| racks | 32 | `ui/spl/racks` | rack id |
-| effects (circuits) | 50 | `ui/micro` | file name |
+| racks | 242 | `ui/spl/racks` | rack id |
+| effects (circuits) | 49 | `ui/micro` | file name |
 | wear (aging machines) | 7 | `ui/loss` | file name |
 
 The first eight kinds are the presets proper. The rest keep their data where it was, and the index lists them so that one
