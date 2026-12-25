@@ -1,24 +1,81 @@
-# COUNTERPOINT
+# COUNTERPOINT: a lesson that turns into music. The cello plays a plain tune in long notes, and the same tune
+# five times over; above it the violin goes note against note, then two against one, then four, then always
+# late, and at last as it likes.
 let genre = {
-  name: "COUNTERPOINT", from: "FRANCO-FLEMI", year: 1725, place: "Vienna", tempo: 100, key: "G",
-  scale: "minor", tune_scale: "minor",
+  name: "COUNTERPOINT", from: "FRANCO-FLEMI", year: 1725, place: "Vienna", tempo: [84, 100],
+  key: "D", tuning: none,
   harmony: {
-    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 5, 1, 6, 4, 1, 4, 5]],
-    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 4, 7, 3, 6, 2, 5, 1]],
+    verse: [1, 3, 2, 1, 4, 3, 2, 1], chorus: [1, 3, 2, 1, 4, 3, 2, 1],
+    bridge: [1, 3, 2, 1, 4, 3, 2, 1], settle: false,
+  },
+  form: {
+    sections: [{role: "verse", name: "The plain tune", bars: 8, with: ["bass"]}, {role: "verse", name: "One to one", bars: 8, with: ["bass", "counter"]}, {role: "verse", name: "Two to one", bars: 8, with: ["bass", "voice"]}, {role: "verse", name: "Many to one", bars: 8, with: ["bass", "texture"]}, {role: "verse", name: "Always late", bars: 8, with: ["bass", "rhythm"]}, {role: "chorus", name: "Free", bars: 16, with: ["bass", "lead", "chords"], tempo: [100, 90]}],
   },
   dials: {
-    trills: 15, turns: 10, thirds: none, hands: 25, swells: none, touch: 45, space: none,
+    trills: 8, melisma: none, varies: 0, imitation: none, slows: 10, touch: 70,
   },
-  drums: {reverb: 16},
-  bass: {sound: "Cello, model", player: "CELLO", reverb: 43},
+  bass: {
+    sound: "Cello, model", player: "PLAIN TUNE",
+    line: [[0, 1, 16]],
+    octave: 1, level: 2, pan: 14, reverb: 34,
+  },
   chords: {
-    sound: "Harpsichord, model", player: "HARPSI", plays: "chords", level: 1, pan: -14,
-    reverb: 53, grows: none,
+    sound: "Viola, model", player: "VIOLA", octave: 0, level: -3, pan: 4, reverb: 34,
   },
   lead: {
-    sound: "Harpsichord, model", player: "HARPSI", phrases: "pairs", in_thirds: true, level: 1,
-    pan: 21, chorus: 10, reverb: 57, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Violin, model", player: "VIOLIN", sings: none, level: 2, reverb: 34,
+    moves: {shape: "vibrato", depth: 1},
   },
-  melody: {notes: [3, 8], offbeat: 18, shape: "arch", leaps: 26},
-  style: {glue: 2},
+  melody: {
+    style: "baroque run", by: {sequence: 2, song: 3}, notes: [3, 7], leaps: 22, chromatic: 0,
+  },
+  rhythm: {
+    sound: "Violin, model",
+    line: [[8, 5, 12], [24, 3, 12], [40, 3, 12], [56, 5, 8]],
+    player: "SYNCOPES", level: 1,
+  },
+  texture: {sound: "Violin, model", plays: "running", player: "RUNNING", level: 0},
+  counter: {
+    sound: "Violin, model",
+    line: [[0, 5, 16], [16, 3, 16], [32, 3, 16], [48, 5, 16]],
+    player: "NOTE TO NOTE", level: 1,
+  },
+  voice: {
+    sound: "Violin, model",
+    line: [[0, 5, 8], [8, 3, 8], [16, 3, 8], [24, 5, 8], [32, 5, 8], [40, 6, 8], [48, 8, 8], [56, 5, 8]],
+    player: "TWO TO ONE", level: 1,
+  },
+  style: {sound: "classical", glue: 0},
+}
+
+let reading = {
+  defines: [
+    "A plain tune in long notes, over and over",
+    "A second line against it: one note to one",
+    "Then two to one, then many to one",
+    "Then always late, held over the beat",
+    "At last all of these mixed freely",
+  ],
+  tempo: [72, 116],
+  meter: ["4/4"],
+  scale: ["dorian"],
+  chords: "few",
+  has: ["cello", "violin", "viola", "plain tune"],
+  lacks: ["drum kit", "singer", "piano", "organ"],
+  rhythm: "The long notes are a clock. What changes from section to section is how the upper line divides them.",
+  melody: "Mostly by step, a leap answered by a step the other way. The two lines like to move in opposite directions.",
+  harmony: "There are no chords in the lesson, only distances between two notes: thirds, fifths, sixths and octaves on the strong beats.",
+  instruments: "Any two voices. Here a cello and a violin; a viola joins at the end.",
+  form: "The plain tune, one to one, two to one, many to one, always late, free.",
+  production: "A quiet room, both players equally loud.",
+  who: "Johann Joseph Fux, who wrote the book; Palestrina was his model; Haydn, Mozart and Beethoven worked through it",
+  where: "Vienna",
+  when: "The book, Gradus ad Parnassum, is from 1725; the practice is centuries older",
+  from: ["Renaissance polyphony", "cantus firmus mass"],
+  led_to: ["conservatory teaching to this day"],
+  hear: ["Two-Part Inventions, J. S. Bach", "Missa canonica, Johann Joseph Fux"],
+  articles: ["Counterpoint", "Gradus ad Parnassum", "Johann Joseph Fux"],
+  sure: "well",
+  own: ["The plain tune is ours; Fux's mass"],
+  cannot: ["The program is not held to the rules: parallel fifths can happen"],
 }

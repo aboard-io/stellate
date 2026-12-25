@@ -1,27 +1,77 @@
-# HYMN
+# HYMN: Sunday morning in a white wooden church. The reed organ plays the tune over once, everybody stands and
+# sings four stanzas to it, the women one, the men one, all of them the last, and then the two chords of the
+# amen.
 let genre = {
-  name: "HYMN", group: "SACRED VOCAL", year: 1831, place: "Boston", tempo: 72, key: "A#",
+  name: "HYMN", group: "SACRED VOCAL", year: 1831, place: "Boston", tempo: [84, 100],
+  meter: "3/4", key: "F",
   harmony: {
-    verse: [[1, 4, 1, 5, 1, 6, 4, 5], [{chord: 1, then: 4}, {chord: 1, then: 5}, {chord: 6, then: 2}, 5]],
-    chorus: [[1, 4, 1, 5, 1, 6, 4, 5], [4, 1, 5, 1, 2, 5, 5, 1]], bridge: [1, 5, 6, 4],
-    settle: true, lean: true,
+    verse: [[1, {chord: 4, then: 1}, 5, 1, {chord: 6, then: 4}, 1, 5, 1], [1, 1, 4, 1, 5, 1, {chord: 2, as: "7"}, 5]],
+    chorus: [[1, 1, 4, 1, 6, {chord: 4, then: 5}, 5, 1]], bridge: [4, 4, 1, 1], settle: true,
+    split: true,
   },
-  form: {plan: "arc", even: true},
-  dials: {thirds: 0, broken: 0, pauses: 35, slows: 30, swells: 20, touch: 62},
-  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 16},
-  bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS", level: -1, reverb: 28,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Played over", bars: 8, with: ["chords", "texture", "bass"]}, {role: "verse", name: "First stanza", bars: 8}, {role: "verse", name: "Women", bars: 8, with: ["lead", "counter", "chords"]}, {role: "verse", name: "Men", bars: 8, with: ["bass", "voice", "chords"]}, {role: "verse", name: "All, slower", bars: 8, tempo: [94, 84]}, {role: "bridge", name: "Amen", bars: 4, tempo: [70, 60], with: ["bass", "chords", "counter", "drone"]}],
+    key_change: -1,
   },
-  chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR", level: -3, pan: -26, reverb: 43,
-  },
+  dials: {varies: 0, pauses: 20, slows: 20, swells: 20, touch: 74},
+  drums: {plays: false, cycle: true},
+  bass: {sound: "Bass choir, sung", pan: 8, reverb: 22},
+  chords: {sound: "Harmonium, model", player: "REED ORGAN", level: -6, reverb: 20},
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", phrases: "hold", sings: "CHORAL",
-    level: -2, pan: 17, reverb: 40, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Soprano quartet, sung", player: "SOPRANO", phrases: "pairs", sings: "CHORAL",
+    level: 3, pan: -8, reverb: 24,
   },
   bassline: {style: "hymn"},
   comping: {style: "inner voices"},
-  melody: {style: "hymn"},
-  style: {sound: "choral", mix: "CHORAL", glue: 3},
+  melody: {
+    style: "hymn", notes: [2, 3], offbeat: 0, leaps: 18, chromatic: 0,
+    phrases: {aaba: 3, abac: 2},
+  },
+  drone: {
+    sound: "Bass choir, sung", plays: "held", player: "BASSES", octave: 1, level: 0,
+  },
+  texture: {
+    sound: "Harmonium, model", plays: "unison", player: "ORGAN TUNE", level: -2,
+  },
+  counter: {sound: "Alto trio, sung", plays: "thirds", player: "ALTO", level: -1},
+  voice: {
+    sound: "Tenor duet, sung", plays: "unison", player: "TENOR", octave: -1, level: 0,
+  },
+  style: {sound: "choral", mix: "CHORAL", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "A tune that a whole congregation can sing at sight",
+    "Four voices, moving together",
+    "The organ plays it over once first",
+    "Several stanzas to the same music",
+    "Two chords for the amen",
+  ],
+  tempo: [72, 116],
+  meter: ["3/4"],
+  scale: ["major"],
+  chords: "many",
+  has: ["soprano", "alto", "tenor", "bass choir", "harmonium", "singer"],
+  lacks: ["drum kit", "string", "piano"],
+  rhythm: "Plain long and short notes, one to a syllable, a breath at the end of each line.",
+  melody: "Four short lines, mostly by step, the third one a little higher than the rest.",
+  harmony: "Home, fourth and fifth, correct and close, a new chord in most bars.",
+  instruments: "Congregation in four parts and a reed organ, where a larger church has pipes.",
+  form: "Played over, first stanza, women, men, all, amen.",
+  production: "A wooden church, light echo, untrained voices in tune with each other.",
+  who: "Lowell Mason, who wrote or arranged more than a thousand tunes; Isaac Watts and Charles Wesley among the poets",
+  where: "Boston here; Protestant churches in Britain and America, then all over the world",
+  when: "Mason's books came out from 1822; hymns in four parts are older",
+  from: ["Lutheran chorale", "English psalm singing"],
+  led_to: ["gospel hymn", "shape-note answer to it"],
+  hear: [
+    "Nearer, My God, to Thee (Bethany), Lowell Mason",
+    "When I Survey the Wondrous Cross (Hamburg), Lowell Mason",
+    "Joy to the World, arranged by Lowell Mason",
+  ],
+  articles: ["Hymn tune", "Hymn", "Lowell Mason"],
+  sure: "well",
+  own: ["Watts and Wesley; how the stanzas are shared out"],
 }

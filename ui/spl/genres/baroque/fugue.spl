@@ -23,7 +23,8 @@ let genre = {
     level: 6, pan: 0, reverb: 44,
   },
   chords: {
-    sound: "Pipe organ, model", player: "LEFT HAND", plays: "line", pan: -8, reverb: 44,
+    sound: "Pipe organ, model", player: "LEFT HAND", plays: "line", level: 8, pan: -8,
+    reverb: 44,
   },
   lead: {
     sound: "Pipe organ, model", player: "RIGHT HAND",
@@ -35,7 +36,7 @@ let genre = {
     sound: "Pipe organ, model", plays: "drone", player: "PEDAL POINT", level: 2,
   },
   texture: {
-    sound: "Pipe organ, model", plays: "skeleton", player: "INNER PART", octave: -1, level: -4,
+    sound: "Pipe organ, model", plays: "skeleton", player: "INNER PART", octave: -1, level: 0,
   },
   counter: {
     sound: "Pipe organ, model",

@@ -1,32 +1,79 @@
-# TROUBADOUR: one voice, verses all to one tune whose first two lines are the same, and a fiddle or lute that
-# shadows it.
+# TROUBADOUR: one singer, one poem, one tune. The words come first; a fiddle goes along with the voice and fills
+# the breaths, an open string sounds beneath. Two lines, the same two again, a tail that climbs; three stanzas,
+# and a few words at the end to whoever it is for.
 let genre = {
-  name: "TROUBADOUR", group: "MEDIEVAL", year: 1210, place: "Provence", tempo: [84, 108],
-  meter: "6/8", key: "G", scale: "dorian", tune_scale: "dorian",
+  name: "TROUBADOUR", group: "MEDIEVAL", year: 1210, place: "Provence", tempo: [60, 76],
+  meter: "6/8", key: "D", scale: "dorian", tune_scale: "dorian", tuning: "PYTHAGOREAN",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
-    settle: true, lean: true,
   },
-  form: {plan: "strophic", even: true},
-  dials: {
-    graces: 20, varies: 20, drone: 0, strum: 25, lilt: 10, rubato: 20, pauses: 15,
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "Fiddle", bars: 4, with: ["voice", "drone", "chords"]}, {role: "verse", name: "First lines", bars: 8, with: ["lead", "drone"]}, {role: "chorus", name: "Tail", bars: 8, with: ["lead", "drone", "counter"]}, {role: "verse", name: "Second stanza", bars: 8, with: ["lead", "drone", "counter", "chords"]}, {role: "chorus", name: "Tail", bars: 8}, {role: "verse", name: "Third stanza", bars: 8}, {role: "chorus", name: "Sending", bars: 4, tempo: [94, 78], with: ["lead", "drone", "counter"]}],
+    key_change: -1,
   },
-  drums: {plays: false, kit: "World kit, sampled", reverb: 21},
-  bass: {sound: "Double bass, model", player: "BASSES", level: -1, reverb: 40},
+  practice: "heterophony",
+  dials: {graces: 14, melisma: 14, slides: 10, rubato: 35, pauses: 25, slows: 15},
+  drums: {plays: false, cycle: true},
+  bass: {
+    sound: "Viola, model", player: "LOW STRING",
+    line: [[0, 1, 12]],
+    level: -12, reverb: 34,
+  },
   chords: {
-    sound: {"Lute, synth": 3, "Violin, model": 2}, player: "LUTE", plays: "line", level: 2,
-    pan: -21, reverb: 49,
+    sound: "Lute, synth", player: "LUTE", plays: "line", pan: -14, reverb: 30,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
-    sings: "ANCIENT", level: -1, pan: 9, chorus: 10, reverb: 53,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "TROUBADOUR", phrases: "pairs", sings: "ANCIENT",
+    level: 4, pan: 4, reverb: 34,
   },
   comping: {style: "plucked drone"},
   melody: {
-    style: "medieval dance", by: "song", held: 95, rests: 24, shape: "arch", leaps: 14,
-    phrases: {abab: 2, abac: 2},
+    style: "old polyphony", by: "song", notes: [3, 5], offbeat: 10, leaps: 14, chromatic: 0,
+    phrases: {aabc: 3, abac: 1},
   },
-  drone: {sound: "Harmonium, model", plays: "drone and fifth", level: -11},
-  style: {sound: "early", mix: "EARLY MUSIC", glue: 2},
+  drone: {
+    sound: "Viola, model", plays: "drone and fifth", player: "DRONE STRING", octave: 1,
+    level: -8,
+  },
+  counter: {sound: "Violin, model", plays: "varied", player: "VIELLE", level: -6},
+  voice: {sound: "Violin, model", plays: "own", player: "VIELLE SOLO", level: 0},
+  style: {sound: "early", mix: "EARLY MUSIC", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "One singer and one line of melody",
+    "The poem governs the rhythm",
+    "Two lines, the same two again, then a tail",
+    "Every stanza has the same music",
+    "A fiddle goes along and fills the breaths",
+    "A few lines at the end to send the song off",
+  ],
+  tempo: [50, 90],
+  meter: ["6/8"],
+  scale: ["dorian", "mixolydian"],
+  chords: "none",
+  has: ["singer", "violin", "lute", "drone"],
+  lacks: ["drum kit", "piano", "organ", "cello"],
+  rhythm: "A lilting long and short here, with waits at the ends of lines. The manuscripts give the notes but not their lengths.",
+  melody: "By step, a syllable or a small group of notes at a time, the tail reaching higher than the opening.",
+  harmony: "None. The fiddle may hold an open string.",
+  instruments: "Voice; fiddle, harp or lute if anything. The page shows only the tune.",
+  form: "Fiddle, three stanzas each with its tail, a sending.",
+  production: "A lord's hall, near enough to follow every word.",
+  who: "Guilhem de Peitieus, Bernart de Ventadorn, Jaufre Rudel, the Comtessa de Dia",
+  where: "Provence and the south of France, in the language called Occitan",
+  when: "About 1100 to 1300",
+  from: ["Latin sacred song", "perhaps Andalusian Arabic song"],
+  led_to: ["trouvères", "Minnesang", "estampie", "Italian lyric poetry"],
+  hear: [
+    "Can vei la lauzeta mover, Bernart de Ventadorn",
+    "A chantar m'er, Comtessa de Dia",
+    "Lanquan li jorn, Jaufre Rudel",
+  ],
+  articles: ["Troubadour", "Canso (song)", "Trobairitz"],
+  sure: "fairly",
+  own: ["Jaufre Rudel's song; the accompaniment is a modern custom"],
+  cannot: ["No Occitan words"],
 }
