@@ -68,7 +68,7 @@ const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^
 // ---- what a sound needs before it can be put on a track
 const loud = i => (i.kind === 'patches' || i.kind === 'kits' ? null : i.kind === 'programs' ? ['spl-bridge.js'] : i.kind === 'models' ? ['spl-bridge.js', 'model-kit.js'] : i.kind === 'racks' ? ['rack-studio.js'] : null);
 async function readyFor(i) { const f = loud(i); if (f) await need(...f); if (i.kind === 'programs' || i.kind === 'models') await root.S88SplBridge.ensureReady(); await Promise.all(['patches', 'kits'].map(L.presetsReady)); }
-SK.connect({ act: () => {}, part: () => {}, say: g.say, changed: () => {}, hear: t => { if (!g.playing()) setTimeout(() => g.hearSoon(t), 150); }, kits: () => L.loadPresets('kits'), patches: () => L.loadPresets('patches'), ready: () => Promise.all([Lib.ready(), ...['patches', 'kits'].map(L.presetsReady)]),
+SK.connect({ needs: readyFor, act: () => {}, part: () => {}, say: g.say, changed: () => {}, hear: t => { if (!g.playing()) setTimeout(() => g.hearSoon(t), 150); }, kits: () => L.loadPresets('kits'), patches: () => L.loadPresets('patches'), ready: () => Promise.all([Lib.ready(), ...['patches', 'kits'].map(L.presetsReady)]),
   program: item => root.S88SplBridge.programPatch(root.S88SplBridge.meta.n9SoundPresets.find(p => p.name === item.name), null) });
 
 // ---- the ways a kind is used. For: what the button says. hear: a song to play. use: true when it went on

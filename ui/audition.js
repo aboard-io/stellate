@@ -11,6 +11,15 @@
 (function (root) {
 'use strict';
 const pause = ms => new Promise(r => setTimeout(r, ms));
+/** let the sound out. A phone allows that when a finger is lifted, not when it is put down, so each gesture asks again */
+const ASK = ['pointerup', 'touchend', 'click', 'keydown'];
+function wake(ac) {
+  if (ac.state !== 'suspended') return;
+  const ask = () => { ac.resume().then(done, () => {}); }, done = () => ASK.forEach(t => root.removeEventListener(t, ask, true));
+  ASK.forEach(t => root.addEventListener(t, ask, true));
+  ac.addEventListener('statechange', done, { once: true });
+  ask();
+}
 /** whether a song plays recordings, which the engine is sent the first time one does */
 const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.notes.length) && JSON.stringify([t.patch, t.kit]).match(/"type":"(SAMPLE|VOICE|WIND|BRASS|SPLICE)"|"(sample|smp)":"[^"]|ddsp|neural/)) || (song.tracks || []).some(t => (t.clips || []).length);
 function player() {
@@ -27,6 +36,7 @@ function player() {
   /** play a song from its start (or bar `at`), or (the same thing playing) go on with it changed */
   p.play = async (id, song, media = [], at = 0, gain = 1) => {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
+    wake(e.context);
     const go = p.on === id; if (!go) { fade(0); p.on = id; }
     if (!p.full && sampled(song)) { p.full = true; await e.samples(); if (mine !== p.turn) return false; }
     for (const [name, bit] of Object.entries(root.S88.CARD_BITS)) if ((song.machine || {})[bit] && !p.sent.has(name)) { await e.card(name); p.sent.add(name); if (mine !== p.turn) return false; }

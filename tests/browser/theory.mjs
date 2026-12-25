@@ -28,7 +28,12 @@ for (const [name, width, height] of [['desk', 1280, 860], ['phone', 390, 844]]) 
   await tab('example'); await p.click('.th-items [data-k="harmony/bali/kotekan-telu"]'); await p.click('[data-k=hear]'); await p.waitForFunction(() => window.S88Audition.page.peak() > 0.01 && document.querySelector('.th-now').style.display === 'block', null, { timeout: 30000 }); await shot('kotekan'); await p.click('[data-k=hear]'); await tab('rhythm');
   await p.click('.th-items [data-k="rhythm/north-india/tintal"]'); await p.click('[data-k=use]'); await p.waitForFunction(() => window.S88.song.meter && window.S88.song.meter.cycleName === 'Tintal');
   await tab('scale'); await p.click('.th-items [data-k="scale/arab/rast"]'); await shot('rast'); await p.click('[data-k=use]'); await p.waitForFunction(() => window.S88.song.tuning && window.S88.song.tuning.name === 'Rast');
-  await tab('why'); await p.waitForSelector('.th-why li'); assert((await p.locator('.th-why').innerText()).includes('Tintal')); await shot('why'); assert(await fits());
+  // one note of the scale sounds, and stops when the scales are left
+  await p.locator('.th-octave .th-note').first().click();
+  await p.waitForFunction(() => String(window.S88Audition.page.on).startsWith('theory:note'));
+  await tab('why');
+  await p.waitForFunction(() => !window.S88Audition.page.on, null, { timeout: 5000 });
+ await p.waitForSelector('.th-why li'); assert((await p.locator('.th-why').innerText()).includes('Tintal')); await shot('why'); assert(await fits());
   // by keyboard: from the choice into the list and back
   await tab('rhythm'); await p.locator('.th-items [data-k="rhythm/turkey/aksak"]').focus(); await p.page.keyboard.press('Enter'); await p.waitForSelector('[data-id="rhythm/turkey/aksak"]');
   const small = await p.evaluate(() => [...document.querySelectorAll('.r-theory button, .r-theory input')].filter(b => { const r = b.getBoundingClientRect(); return r.width && (r.height < 24 || r.width < 24); }).map(b => b.dataset.k)); assert.deepEqual(small, [], 'nothing too small to press');

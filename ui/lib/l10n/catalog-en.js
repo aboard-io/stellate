@@ -8991,6 +8991,7 @@ notice-account = { $hits ->
 theory-koto = A Japanese koto stands in for a Korean gayageum.
 theory-model = The sound you hear is an approximation made with the { $sound } preset.
 lesson-demonstrating = You can edit, undo or redo when the demonstration ends.
+lesson-before = This is how the step started. Press AFTER to go back to your work and edit it.
 `,
 `tree-1-16-dot = 1/16 dot
 tree-1-16-t = 1/16 t

@@ -19,13 +19,12 @@ const IDS = {
   hirajoshi: 'scale/japan/hirajoshi', iwato: 'scale/japan/iwato', ryukyu: 'scale/japan/ryukyu', shang: 'scale/china/shang', jue: 'scale/china/jue', gong: 'scale/china/gong', zhi: 'scale/china/zhi', yu: 'scale/china/yu',
   tizita: 'scale/ethiopia/tizita-major', 'tizita minor': 'scale/ethiopia/tizita-minor', 'seven equal': 'tuning/thailand/seven-equal',
   rast: 'scale/arab/rast', sikah: 'scale/arab/sikah', huzam: 'scale/arab/huzam', hijazkar: 'scale/arab/hijazkar', nikriz: 'scale/arab/nikriz', 'nawa athar': 'scale/arab/nawa-athar',
-  todi: 'scale/north-india/todi', purvi: 'scale/north-india/purvi', marwa: 'scale/north-india/marwa', malkauns: 'scale/north-india/malkauns', durga: 'scale/north-india/durga', hamsadhvani: 'scale/south-india/hamsadhvani', ritsu: 'scale/japan/ritsu',
+  todi: 'scale/north-india/todi', purvi: 'scale/north-india/purvi', marwa: 'scale/north-india/marwa', malkauns: 'scale/north-india/malkauns', durga: 'scale/north-india/durga', hamsadhvani: 'scale/south-india/hamsadhwani', ritsu: 'scale/japan/ritsu',
 };
 // those with no record yet. Each is taken out when the shelf has it: until then this is the one place it is written
 const WAITING = {
   sikah: [0, 1.5, 3.5, 5.5, 7, 8.5, 10.5], hijazkar: [0, 1, 4, 5, 7, 8, 11], 'nawa athar': [0, 2, 3, 6, 7, 8, 11],
-  purvi: [0, 1, 4, 6, 7, 8, 11], hamsadhvani: [0, 2, 4, 7, 11],
-  ritsu: [0, 2, 5, 7, 9], 
+  purvi: [0, 1, 4, 6, 7, 8, 11], ritsu: [0, 2, 5, 7, 9],
 };
 // a tune walks on four to nine notes to the octave: a tuning of twelve, or of nineteen, is no scale
 const walks = x => W.sort(x) !== 'rhythm' && x.steps.length >= 4 && x.steps.length <= 9 && W.fits(x);
@@ -46,25 +45,17 @@ const on = id => own(id) ? (Shelf.get(id.slice(1)) || Shelf.get(BY[id.slice(1)])
 const steps = id => { const x = record(id); return x && x.steps.map(c => c / 100); };
 const keys = id => { const x = record(id); return x && W.keys(x); };
 const label = id => !own(id) ? '' : on(id) ? Shelf.get(on(id)).name : NAMED[id.slice(1)] ? id.slice(1).replace(/^./, c => c.toUpperCase()) : id.slice(1);
-// modes the machine has a name of its own for, each on seven keys of the piano: their true steps are the shelf's
-const TRUE = {
-  SHUR: ['scale/iran/shur', [0, 1, 3, 5, 7, 8, 10]],
-  HOMAYUN: ['scale/iran/homayun', [0, 1, 4, 5, 7, 8, 10]],
-  CHAHARGAH: ['scale/iran/chahargah', [0, 1, 4, 5, 7, 8, 11]],
-};
-const onKeys = ([id, keys]) => {
-  const x = Shelf.get(id); if (!x || x.steps.length !== keys.length) return null;
-  const at = Array.from({ length: 12 }, (_, i) => i * 100); keys.forEach((k, i) => { at[k] = x.steps[i]; });
-  return { name: x.name, scale: at.slice(1).concat(1200), keyed: 1 };
-};
-const tuning = id => { if (TRUE[id]) return onKeys(TRUE[id]); const x = record(id); return x && W.tuning(x); };
+// modes the machine has a name of its own for: their true steps, and the keys those are on, are the shelf's
+const TRUE = { SHUR: 'scale/iran/shur', HOMAYUN: 'scale/iran/homayun', CHAHARGAH: 'scale/iran/chahargah' };
+const trueOne = id => Shelf.get(Object.hasOwn(TRUE, id) ? TRUE[id] : '');
+const tuning = id => { const x = trueOne(id) || record(id); return x && W.tuning(x); };
 const check = v => { if (typeof v === 'string') return known(v.toLowerCase()) ? '' : 'has no scale called ' + v + '. Use one of ' + Object.keys(NAMED).slice(0, 12).join(', ') + ' and so on, an id of the theory shelf such as scale/arab/rast, or a list of half steps';
   if (!Array.isArray(v)) return 'needs a name or a list'; if (v.length < 4 || v.length > 12 || v[0] !== 0 || !v.every((x, i) => Number.isFinite(x) && x < 12 && (!i || x > v[i - 1]))) return 'needs four to twelve half steps going up from 0, such as [0, 1.5, 3, 5, 7, 8, 10]';
   return new Set(v.map(Math.round)).size === v.length && Math.round(v[v.length - 1]) < 12 ? '' : 'has two steps on one key. Keep them more than a half step apart'; };
 const idOf = v => '=' + (Array.isArray(v) ? v.join(' ') : v.toLowerCase());
 const wordOf = id => !own(id) ? undefined : known(id.slice(1)) ? id.slice(1) : steps(id);
 /** the steps as they sound, of a scale by its id or by the machine's own name for it */
-const exact = id => TRUE[id] && Shelf.get(TRUE[id][0]) ? Shelf.get(TRUE[id][0]).steps.map(c => c / 100) : steps(id);
+const exact = id => { const x = trueOne(id); return x ? x.steps.map(c => c / 100) : steps(id); };
 const API = { exact, NAMED, IDS, WAITING, record, on, steps, keys, tuning, label, check, idOf, wordOf };
 root.S88Scales = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;

@@ -70,19 +70,25 @@ async function drawFigure() {
   const key = Play().keyOf(record.play.keys[1]), pins = pinsAt(record, p.whole || op, w, h) /* (they stay where they are in the whole instrument) */;
   const stems = pins.map(q => `<path class="bk-stem" data-bk-stem="${q.i}" d="M${f1(q.hx)} ${f1(q.hy)}L${f1(q.x)} ${f1(q.y)}"/><circle class="bk-foot" cx="${f1(q.x)}" cy="${f1(q.y)}" r="3"/>`).join('');
   const name = Shapes().of(op).name;
-  box.innerHTML = `<svg class="mp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(name + '. ' + Pictures().how(op, patch, key))}">
-    ${Pictures().draw(op, patch, w, h, { key, still: true })}${stems}</svg>`
-    + pins.map(q => `<div class="bk-pin-at" style="left:${f1(q.hx)}px;top:${f1(q.hy)}px">${pinHead(q.i, record.defines[q.i].what)}</div>`).join('');
+  const art = `<svg class="mp" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(name + '. ' + Pictures().how(op, patch, key))}">
+    ${Pictures().draw(op, patch, w, h, { key, still: true })}${stems}</svg>`;
+  const heads = pins.map(q => `<div class="bk-pin-at" style="left:${f1(q.hx)}px;top:${f1(q.hy)}px">${pinHead(q.i, record.defines[q.i].what)}</div>`).join('');
+  // (the pins that are there stay: one of them may be under a finger, or have the keyboard)
+  const old = box.querySelector('svg.mp');
+  if (old && p.heads === heads) old.outerHTML = art;
+  else box.innerHTML = art + heads;
+  p.heads = heads;
   marks();
 }
 /** a small drawing for the contents, without its words or its microphones */
 async function thumb(box, entry) {
   const sound = entry.sounds[0], w = 220, h = 120;
-  if (sound.startsWith('page:')) {
-    box.innerHTML = page.host.sketch(sound.slice(5));
+  const drawn = sound.startsWith('page:'), sketch = drawn && page.host.sketch(sound.slice(5));
+  if (sketch) {
+    box.innerHTML = sketch;
     return;
   }
-  const op = shaped((await Play().bare(sound)).tracks[0].patch);
+  const op = drawn ? null : shaped((await Play().bare(sound)).tracks[0].patch);
   if (!box.isConnected) return;
   box.innerHTML = op ? `<svg class="mp" viewBox="0 0 ${w} ${h}">${Pictures().draw(op, {}, w, h, { bare: true, dry: true, still: true })}</svg>`
     : `<svg class="bk-mark" viewBox="0 0 44 40">${GLYPH.makes}</svg>`;
@@ -133,6 +139,7 @@ function numbersHtml(record, entry) {
 async function recordHtml() {
   const { record, heard } = Desk(), index = await Desk().index(), at = index.records.findIndex(r => r.id === record.id), entry = index.records[at];
   const drawn = isPage(record), patch = drawn ? null : await patchOf(record, {}), op = patch && shaped(patch);
+  const sketch = drawn ? page.host.sketch(record.sound.slice(5)) : '';
   page.whole = op || null;
   const prev = index.records[at - 1], next = index.records[at + 1], family = Form().FAMILIES[Form().familyOf(record.id)];
   const turn = (r, way) => (r ? `<button type="button" class="bk-turn is-${way}" data-bk-open="${esc(r.id)}"><small>${esc(msg('synthbook-' + way))}</small>${esc(r.title)}</button>` : '<span></span>');
@@ -148,7 +155,7 @@ async function recordHtml() {
         ${record.defines.map((d, i) => `<button type="button" class="bk-hold" data-bk-pin="${i}" aria-pressed="false"><b>${i + 1}</b><span>${esc(d.what)}</span></button>`).join('')}
         <p class="bk-now" data-bk-now aria-live="polite"></p>
       </div>
-      ${drawn ? `<button type="button" class="bk-sketch" data-bk-drawing="${esc(record.sound.slice(5))}"><span aria-hidden="true">${page.host.sketch(record.sound.slice(5))}</span><b>${esc(msg('synthbook-to-drawing'))}</b></button>` : ''}
+      ${drawn ? `<button type="button" class="bk-sketch" data-bk-drawing="${esc(record.sound.slice(5))}">${sketch ? `<span aria-hidden="true">${sketch}</span>` : ''}<b>${esc(msg('synthbook-to-drawing'))}</b></button>` : ''}
     </div>
     <div class="bk-right">
       <p class="bk-question">${esc(record.question)}</p>
@@ -179,6 +186,28 @@ async function contentsHtml() {
 }
 
 // ------------------------------------------------------------------------------------------------- what is held shows
+/** what the bar says of a thing held away, or of a strange state */
+const saysOf = (record, kind, i) => { const x = record[kind][i]; return kind === 'defines' ? x.then : x.name + '. ' + x.say; };
+/** the bar is given the room its longest words need, so that nothing moves under the hand when they change; and on a phone,
+ * where it stays at the top, the page begins under it, however tall it is there */
+function fit() {
+  const { record } = Desk(), now = page && page.box.querySelector('[data-bk-now]');
+  if (!record || !now) return;
+  const bar = now.parentElement, ruler = now.cloneNode();
+  ruler.setAttribute('aria-hidden', 'true');
+  ruler.style.minHeight = 0;
+  now.hidden = true;
+  bar.append(ruler);
+  const words = ['defines', 'strange'].flatMap(kind => record[kind].map((_, i) => saysOf(record, kind, i)));
+  const tall = [msg('synthbook-hold-a-pin'), ...words].map(text => {
+    ruler.textContent = text;
+    return ruler.offsetHeight;
+  });
+  ruler.remove();
+  now.hidden = false;
+  now.style.minHeight = Math.max(...tall) + 'px';
+  bar.closest('.bk').style.setProperty('--bk-bar', bar.offsetHeight + 'px');
+}
 function marks() {
   if (!page) return;
   const { record, held, on, say } = Desk(), box = page.box, all = sel => box.querySelectorAll(sel);
@@ -191,8 +220,7 @@ function marks() {
   const play = box.querySelector('[data-bk-play]'), now = box.querySelector('[data-bk-now]');
   play.setAttribute('aria-pressed', on);
   play.querySelector('span').textContent = msg(on ? 'synthbook-stop' : 'synthbook-hear');
-  const thing = held && record[held.kind][held.i];
-  now.textContent = say || (!held ? msg('synthbook-hold-a-pin') : held.kind === 'defines' ? thing.then : thing.name + '. ' + thing.say);
+  now.textContent = say || (held ? saysOf(record, held.kind, held.i) : msg('synthbook-hold-a-pin'));
   now.classList.toggle('is-held', !!held || !!say);
 }
 function changed() {
@@ -215,6 +243,7 @@ async function show() {
   if (p.moved) p.box.querySelector('h1').focus({ preventScroll: true });
   if (record) {
     marks();
+    fit();
     await drawFigure();
     return;
   }
@@ -279,8 +308,11 @@ function mount(box, host) {
   Desk().listeners.add(changed);
   let wide = 0;
   page.size = new root.ResizeObserver(() => {
-    const f = box.querySelector('[data-bk-figure]'), w = f ? f.clientWidth : 0;
-    if (w && w !== wide && page.drawn) drawFigure();
+    const w = box.clientWidth;
+    if (w && wide && w !== wide) {
+      fit();
+      drawFigure();
+    }
     wide = w;
   });
   page.size.observe(box);

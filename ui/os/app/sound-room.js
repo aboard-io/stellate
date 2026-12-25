@@ -190,7 +190,7 @@ function lay() {
   if (ops.length) A.roomDispatch(ops, { label: 'THE SOUND', history: false });
 }
 /** @param {any} x a step's set */
-function set(x) { if (!x || !x.scene && !x.v) return; const going1 = going(), next = x.scene && x.scene !== st.scene; if (x.scene) { st.scene = x.scene; st.v = copy(SCENES[x.scene].v); } Object.assign(st.v, copy(x.v || {})); if (next && going1) C.exec('transport.stop'); lay(); if (next && going1) go(); }
+function set(x) { if (!x || !x.scene && !x.v) return; const going1 = going(), next = x.scene && x.scene !== st.scene; if (x.scene) { st.scene = x.scene; st.v = copy(SCENES[x.scene].v); } Object.assign(st.v, copy(x.v || {})); if (next && going1) A.roomExec('transport.stop'); lay(); if (next && going1) go(); }
 const put = (/** @type {Vals} */ v) => { Object.assign(st.v, v); lay(); };
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING');
 let soon = 0;
@@ -277,7 +277,7 @@ C.defs('global', [
 A.roomKinds.sound = /** @type {any} */ ({
   replay: true, // (every step can be set up by itself)
   async open(/** @type {any} */ room) {
-    if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
+    if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('patches')]);
     const s = copy(A.INIT.song()); empty = copy(s.tracks.find((/** @type {any} */ t) => t.mode === 0)); Object.assign(empty, { name: 'EMPTY', patterns: [pattern(16, [])], cur: 0, inserts: [] });
     s.tracks = Array.from({ length: SLOTS }, () => copy(empty)); s.scenes.forEach((/** @type {any} */ q) => { q.pats = s.tracks.map(() => 0); if (q.padMute) q.padMute = q.padMute.slice(0, SLOTS); }); A.setSong(JSON.stringify(s), null, { label: room.title }); empty = copy(M.song.tracks[0]);
     Object.assign(st, { scene: '', v: {}, was: -1, kept: false }); set(room.lesson[0].set); U.room.track = 0;
@@ -293,8 +293,8 @@ A.roomKinds.sound = /** @type {any} */ ({
   },
   begin() { Object.assign(st, { from: copy(st.v), kept: false, tried: new Set(), flips: 0, raw: [], good: 0, near: null }); const w = ((step() || {}).check || {}).swept; st.lo = st.hi = w ? st.v[w.k] : 0; },
   keep() {
-    const was = copy({ scene: st.scene, v: st.v });
-    return () => { cancelStart(); Object.assign(st, was); };
+    const back = A.roomKeep(st);
+    return () => { cancelStart(); back(); };
   },
   loop() { go(); },
   met(/** @type {any} */ c) { if (c.carried) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },

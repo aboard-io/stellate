@@ -318,5 +318,25 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     assert.deepStrictEqual(tr.patterns[0].notes[0].x?.b, [0, 0.5, 4, 0]);
     assert.strictEqual(W.now(M.song).scale?.id, 'scale/arab/rast', 'scale and tuning kept alongside words and bends');
   };
+  T['theory: Shur, Homayun and Chahargah are one thing in the shelf, in the machine and in the tunings'] = async () => {
+    const D = window.S88D, L = window.S88Scales;
+    for (const name of ['SHUR', 'HOMAYUN', 'CHAHARGAH']) {
+      const x = W.get('scale/iran/' + name.toLowerCase()), built = D.TUNINGS.find((/** @type {any} */ t) => t.name === name).t;
+      assert.deepStrictEqual(W.keys(x), M.SCALES[name], name + ': the same keys');
+      for (const t of [W.tuning(x), L.tuning(name)]) {
+        assert.deepStrictEqual({ ...t, name }, built, name + ': the same notes');
+        assert.strictEqual(D.TUNINGS[D.tuningIndex(t)].name, name, name + ': found among the tunings');
+      }
+      blank();
+      await C.exec('theory.use', { id: x.id });
+      assert.strictEqual(M.song.scale, name);
+      const picker = A.tuningOpts(M.song.tuning).map((/** @type {any} */ o) => o.label.toUpperCase());
+      assert.strictEqual(picker.filter((/** @type {string} */ l) => l === name).length, 1, name + ' is offered once');
+    }
+    // another measured gamelan has the name, not the notes
+    const slendro = W.tuning(W.get('tuning/java/slendro'));
+    assert(!slendro || D.tuningIndex(slendro) === -1, 'the shelf\'s Slendro is its own');
+    assert.strictEqual(L.on('=hamsadhvani'), 'scale/south-india/hamsadhwani');
+  };
   return T;
 };

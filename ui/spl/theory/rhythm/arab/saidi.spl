@@ -7,7 +7,7 @@ let rhythm = {
   native: "صعيدي",
   kind: "iqa'",
   place: "Upper Egypt",
-  region: "West Asia",
+  region: "Africa",
   who: "Players of the darbuka and the riqq",
   pulses: 8,
   groups: [4, 4],

@@ -204,7 +204,11 @@ C.defs('global', [ // (global: the DJ page runs them, and so does the DJ trainin
     run: (c, a) => { load(a.deck, '', 1, 'kept:' + a.name, String(a.name)); } },
   { id: 'dj.play', args: { deck: 'int' }, label: (c, a) => D.decks[a.deck] && D.decks[a.deck].playing ? 'STOP' : 'PLAY', icon: 'play', on: (c, a) => !!D.decks[a.deck] && D.decks[a.deck].playing,
     tip: (c, a) => 'Play or stop deck ' + AB(a), when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
-    run: (c, a) => { if (D.decks[a.deck].playing) stop(a.deck); else play(a.deck); } },
+    run: (c, a) => {
+      const sounding = D.decks.some(d => d.playing);
+      if (A.roomStop() && sounding) return;
+      if (D.decks[a.deck].playing) stop(a.deck); else play(a.deck);
+    } },
   { id: 'dj.cue', args: { deck: 'int' }, label: 'CUE', icon: 'jump', tip: (c, a) => 'Deck ' + AB(a) + ' back to its cue and stopped, or its cue set here when stopped', when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
     run: (c, a) => { const d = D.decks[a.deck]; if (d.playing) { stop(a.deck); d.pos0 = d.cue; } else d.cue = d.pos0; } },
   { id: 'dj.seek', args: { deck: 'int', at: 'num' }, label: 'TO HERE', icon: 'right', tip: 'Move the deck to this place in its song', when: ready, whyNot: why, gen: (c, r) => ({ deck: 0, at: r() }),
@@ -251,7 +255,7 @@ Host.go = (/** @type {string} */ k, /** @type {any[]} */ ...rest) => { const r =
 //   ["beat", tol]       both playing, beats within TOL of each other   ["tempo", tol]   tempos within TOL BPM
 //   ["low", k, lo, hi]  deck k's LOW between LO and HI                 ["xf", beats]    the crossfader gone to B, taking BEATS or more
 const wait = (/** @type {number} */ ms) => A.roomWait(ms);
-const T = { pending: false, dirty: false, records: ['', ''] };
+const T = { pending: false, records: ['', ''] };
 const rstep = () => /** @type {any} */ (A.roomStep && A.roomStep());
 /** one act of a step's setting out, or of a room's start @param {any} x */
 const setAct = x => {
@@ -259,7 +263,7 @@ const setAct = x => {
   if (x.do === 'xf') { D.xf = Math.max(0, Math.min(100, +x.value || 0)); D.xfFrom = -1; D.xfBeats = 0; levels(0); levels(1); return true; }
   return false;
 };
-const setOut = () => { const st = rstep(); if (!st || !A.dj.ready()) return; T.pending = false; T.dirty = false; for (const x of st.set || []) setAct(x); };
+const setOut = () => { const st = rstep(); if (!st || !A.dj.ready()) return; T.pending = false; for (const x of st.set || []) setAct(x); };
 /** @param {any[]} c one condition */
 const cond = c => {
   const a = D.decks[0], b = D.decks[1], ap = A.dj.apart();
@@ -326,7 +330,23 @@ A.roomKinds.dj = {
     T.pending = true; U.room.track = 0;
   },
   step() { T.pending = true; setOut(); },
-  begin() { if (T.dirty) { T.pending = true; setOut(); } },
+  keep() {
+    D.decks.forEach(anchor);
+    const at = now(), { pending } = T, { xf, xfFrom, xfBeats } = D;
+    const was = D.decks.map(({ playing, pos0, pitch, cue, eq, vol }) =>
+      ({ playing, pos0, pitch, cue, eq: { ...eq }, vol }));
+    return () => {
+      T.pending = pending;
+      Object.assign(D, { xf, xfBeats, xfFrom: xfFrom < 0 ? -1 : xfFrom + now() - at });
+      was.forEach((d, k) => {
+        stop(k);
+        Object.assign(D.decks[k], d, { push: 0, playing: false });
+        levels(k);
+        if (d.playing) play(k);
+      });
+    };
+  },
+  stop() { stop(0); stop(1); },
   close() { stop(0); stop(1); },
   loop() { /* (the decks are the music here, and your hands start them) */ },
   met(c) { return c.dj ? A.dj.ready() && !T.pending && /** @type {any[][]} */ (c.dj).every(cond) : undefined; },
@@ -334,7 +354,6 @@ A.roomKinds.dj = {
   async act(x) {
     if (x.do === 'deck' || x.do === 'xf') { if (A.dj.ready()) setAct(x); return true; }
     if (x.do !== 'djshow') return false;
-    T.dirty = true;
     for (let i = 0; i < 400 && !A.dj.ready(); ++i) await wait(100); // (the records still loading)
     const f = shows[String(x.what)]; if (f) await f();
     return true;

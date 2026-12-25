@@ -109,7 +109,7 @@ A.makeLineRoom = (NAME, KEY, own) => {
   A.roomKinds[NAME] = /** @type {any} */ ({
     replay: true,
     async open(/** @type {any} */ room) {
-      if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); const s = A.INIT.song(); s.tracks.forEach((/** @type {any} */ t) => { t.level = 80; }); A.setSong(JSON.stringify(s), null, { label: room.title });
+      if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); const s = A.INIT.song(); s.tracks.forEach((/** @type {any} */ t) => { t.level = 80; }); A.setSong(JSON.stringify(s), null, { label: room.title });
       const lib = L.presets.kits || [], pad = (/** @type {string} */ kit, /** @type {string} */ name, /** @type {number} */ by, /** @type {number} */ level) => { const k = window.S88Library.named(lib, kit), p = k && (k.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === name); return M.patch(Object.assign({ note: 60 }, A.clone(p || {}), { name, level, note: Math.max(0, Math.min(127, ((p && p.note) || 60) + by)) })); };
       dispatch([O.set(['tracks', 0, 'kit', 0], pad('World kit, model', 'FRAME DRUM', 0, 62)), O.set(['tracks', 0, 'kit', 1], pad('Room kit, model', 'ROOM KICK', 0, 82)), O.set(['tracks', 0, 'kit', 2], pad('Room kit, model', 'SIDE STICK', 0, 66)), O.set(['tracks', 0, 'kit', TAP], pad('World kit, model', 'WOODBLOCK', 5, 76))], 'YOUR HAND', false);
       Object.assign(st, { v: null, was: -1, kept: false, lag: 0 }); known.clear(); set((room.lesson.find((/** @type {any} */ s) => s.set && s.set.use) || { set: {} }).set); U.room.track = 1;
@@ -122,8 +122,8 @@ A.makeLineRoom = (NAME, KEY, own) => {
     },
     begin() { st.run = { n: 0, last: -1 }; st.taps = []; st.raw = []; st.kept = false; ready(); },
     keep() {
-      const was = copy(st.v);
-      return () => { st.v = was; st.laid = M.song.tracks; if (was) known.set(sig(), JSON.stringify(was)); };
+      const back = A.roomKeep(st);
+      return () => { back(); st.laid = M.song.tracks; if (st.v) known.set(sig(), JSON.stringify(st.v)); };
     },
     loop() { go(); },
     met(/** @type {any} */ c0) { const c = c0[KEY]; if (!c) return undefined; const v = now(); if (!v) return false; if (c.kept) return st.kept; if (c.use) return v.id === c.use; if (c.is) return Object.entries(c.is).every(([k, x]) => (k === 'bpm' ? v.bpm : v.o[k]) === x); const s = score(c0); return !!s && s.ok; },

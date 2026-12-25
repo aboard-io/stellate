@@ -91,7 +91,10 @@ const make = {
   patches: i => { const p = lib().named(studio.patches(), i.name); return { patch: { ...clone(p.patch || p), name: i.name } }; },
   kits: i => ({ kit: clone(lib().named(studio.kits(), i.name).kit) }),
   programs: i => studio.program(i), voices: i => ({ patch: { ...plain(i.name, sung(i)), width: i.op.choir > 1 ? 70 : 40 } }),
-  models: async i => { models = models || root.S88ModelKit.build(root.S88SplBridge.meta, root.S88SplBridge.neural9Instrument); return { patch: plain(i.name, M().op(await models.models.find(m => m.id === i.ref).create())) }; },
+  models: async i => {
+    if (studio && studio.needs) await studio.needs(i); // (the page fetches what builds a model when one is first asked for)
+    models = models || root.S88ModelKit.build(root.S88SplBridge.meta, root.S88SplBridge.neural9Instrument); return { patch: plain(i.name, M().op(await models.models.find(m => m.id === i.ref).create())) };
+  },
   waves: i => ({ patch: plain(i.name, M().op({ type: 'TABLE', table: i.ref, pos: 64, posY: 64, posZ: 64, env: { a: 4, d: 500, s: 90, r: 300 } })) }),
   gm: i => ({ patch: root.S88GmTable.patch(i.ref - 1, { patches: studio.patches(), name: i.name }) }),
   recordings: async i => (kindOfItem(i, look) === 'AUDIO' ? { clips: [await clip(i)], add: true }

@@ -15,7 +15,7 @@ let scale = {
   phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
   parts: ["Nahawand on 1", "Hijaz on 5"],
   use: "With no quarter tones, it goes well with a piano or an accordion.",
-  varies: "Written to the nearest quarter tone. Players place the half-flats by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  varies: "Written to the nearest key of a piano. Players place its notes by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
   sure: "sources",
   source: ["Wikipedia: Arabic maqam"],
 }

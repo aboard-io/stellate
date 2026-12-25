@@ -29,7 +29,7 @@ function lay() {
   const q = machine().score(st.v), rec = q.rhythm ? /** @type {WorldThing} */ (Object.assign({ id: 'rhythm/mine/even' }, q.rhythm)) : null, parts = rec ? [] : q.parts, len = rec ? W.steps(rec) : q.len;
   const key = st.kind + (rec ? '' : parts.map((/** @type {any} */ p) => p.name).join()), same = st.laid === key, notes = (/** @type {any[]} */ l) => l.map(n => M.note(n));
   if (same && len === st.len) { write(rec ? [O.set(list(st.tracks[0]), notes(A.worldPattern(rec).notes))] : parts.map((/** @type {any} */ p, /** @type {number} */ i) => O.set(list(st.tracks[i]), notes(p.notes))), 'THE RULE CHANGED'); return; }
-  const on = going(); if (on) C.exec('transport.stop');
+  const on = going(); if (on) A.roomExec('transport.stop');
   if (!same || rec) {
     A.roomSong(JSON.stringify(A.INIT.song()), null, { label: st.title }); U.track = 0;
     if (rec) { const got = A.worldRhythmOps(M.song, rec); if (got) { write(got.ops, rec.name); st.tracks = [got.t]; } }
@@ -88,7 +88,7 @@ function scoreOf(c) {
 A.roomKinds.chance = /** @type {any} */ ({
   replay: true, // (each step can be set up by itself: a lesson left half way is taken up where it was)
   async open(/** @type {any} */ room) {
-    if (A.playing()) C.exec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]);
+    if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]);
     // (what you did is there to be heard until you press Next: the next step often starts the machine from somewhere else)
     for (const x of room.lesson) if (x.check && !x.keep && x.check.listened == null) x.check = { ...x.check, waits: true };
     Object.assign(st, { kind: '', v: null, laid: '', was: -1, kept: false, wait: [], seeds: [], title: room.title }); A.setSong(JSON.stringify(A.INIT.song()), null, { label: room.title });
@@ -103,8 +103,8 @@ A.roomKinds.chance = /** @type {any} */ ({
   },
   begin() { st.did = {}; st.seen = {}; st.kept = false; if (st.v) { if (st.v.was !== undefined) st.v.was = null; for (const k of Object.keys(machine().knobs(st.v))) seen(k); } },
   keep() {
-    const was = copy({ kind: st.kind, v: st.v, laid: st.laid, len: st.len, tracks: st.tracks, seeds: st.seeds });
-    return () => { Object.assign(st, was); st.wait = []; if (st.tracks.length) U.room.track = st.tracks[0]; };
+    const back = A.roomKeep(st);
+    return () => { back(); if (st.tracks.length) U.room.track = st.tracks[0]; };
   },
   loop() { go(); },
   met(/** @type {any} */ x) { const c = x.chance; if (!c) return undefined; if (st.wait.length) bar(); if (c.is) return facts()[c.is.fact] === c.is.value; if (c.kept) return st.kept; const s = scoreOf(c); return s ? s.ok : undefined; },

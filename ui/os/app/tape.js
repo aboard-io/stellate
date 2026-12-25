@@ -68,7 +68,7 @@ const T = {
   clock: /** @type {(() => number) | null} */ (null), made: false,
   /** what has been done, counted (a step's checks count from where it began) */
   n: { outs: 0, moves: 0, loopsA: 0, loopsB: 0, gaps: 0, sos: 0, reels: 0 }, base: { outs: 0, moves: 0, loopsA: 0, loopsB: 0, gaps: 0, sos: 0, reels: 0 },
-  gap0: 0.3, bAt: -1, held: /** @type {Record<string, number>} */ ({}), little: false, pending: false, dirty: false,
+  gap0: 0.3, bAt: -1, held: /** @type {Record<string, number>} */ ({}), little: false, pending: false,
 };
 // ---- time: the audio's clock where there is one, else the page's (a test's own)
 const ctx = () => { const c = window.S88Web && window.S88Web.context ? window.S88Web.context() : null; return c && c.state === 'running' ? c : null; };
@@ -134,6 +134,8 @@ const edited = s => { s.peaks = peaksOf(s.data, PEAKS); s.buf = null; s.rbuf = n
 // ---- the acts
 const play = () => { if (T.playing) return; for (const s of T.strips) s.t0 = now(); T.playing = true; try { if (M.start) M.start(); } catch (e) { /* no engine */ } for (const s of T.strips) startSound(s); };
 const stop = () => { if (!T.playing) return; anchor(); T.playing = false; for (const s of T.strips) stopSound(s); };
+/** the reels set going by hand */
+const start = () => { T.stopped = false; U.room.paused = 0; play(); };
 /** @param {number} v */
 const setSpeed = v => { anchor(); T.speed = Math.round(clamp(v, SPEED_MIN, SPEED_MAX) * 100) / 100; for (const s of T.strips) if (s.src) s.src.playbackRate.setTargetAtTime(T.speed, s.src.context.currentTime, 0.03); knobs(); };
 /** @param {boolean} on */
@@ -167,7 +169,8 @@ const loop = (k, f0, f1) => {
 };
 /** SOUND ON SOUND: one pass of the tape as it plays now (its speed, its way) recorded over what is there, from its loop's start */
 const record = () => {
-  const s = T.strips[0], [a, b] = span(s), L = b - a, d = s.data, pass = new Float32Array(L);
+  const s = T.strips[0], [a, b] = span(s), L = b - a, pass = new Float32Array(L);
+  const d = s.data = s.data.slice(); // (the phrase as it came is kept, for NEW TAPE)
   for (let i = 0; i < L; ++i) { const p = ((i * T.speed) % L + L) % L, j = Math.floor(p), f = p - j, i0 = T.rev ? L - 1 - j : j, i1 = T.rev ? Math.max(0, L - 2 - j) : Math.min(L - 1, j + 1);
     pass[i] = d[a + i0] + (d[a + i1] - d[a + i0]) * f; }
   for (let i = 0; i < L; ++i) d[a + i] = d[a + i] * 0.8 + pass[i] * 0.6;
@@ -207,13 +210,18 @@ const isOpen = () => !!(A.room && A.room() && /** @type {any} */ (A.room()).surf
 const notOpen = () => 'Open the TAPE studio first';
 C.defs('studios', [ // (the TAPE studio's: its own tape, beside the song; no undo step, as the DJ decks)
   { id: 'tape.play', args: {}, label: () => T.playing ? 'STOP' : 'PLAY', icon: () => T.playing ? 'stop' : 'play', on: () => T.playing, tip: 'Run the tape round, or stop the reels',
-    when: isOpen, whyNot: notOpen, gen: () => ({}), run: () => { if (T.playing) { T.stopped = true; stop(); } else { T.stopped = false; play(); } } },
+    when: isOpen, whyNot: notOpen, gen: () => ({}), run: () => {
+      if (!T.playing) return start();
+      if (A.roomStop()) return;
+      U.room.paused = 1;
+      A.tape.stop();
+    } },
   { id: 'tape.speed', args: { value: 'num' }, label: 'SPEED', noIcon: 'a bar', tip: 'How fast the tape runs: half is an octave down, double an octave up',
     when: isOpen, whyNot: notOpen, gen: (c, r) => ({ value: 0.25 + r() * 2 }), run: (c, a) => { setSpeed(+a.value); } },
   { id: 'tape.reverse', args: { on: 'bool?' }, label: 'REVERSE', icon: 'clipReverse', on: () => T.rev, tip: 'Run the tape the other way, every sound from its tail to its start',
     when: isOpen, whyNot: notOpen, gen: () => ({}), run: (c, a) => { setRev(a.on == null ? !T.rev : !!a.on); } },
   { id: 'tape.reel', args: { dir: 'int' }, label: 'TURN THE REEL', noIcon: 'a drag', tip: 'Turn a reel by hand: the other way round plays the tape backwards',
-    when: (c, a) => isOpen() && (a.dir === 1 || a.dir === -1), whyNot: notOpen, gen: (c, r) => ({ dir: r() < 0.5 ? -1 : 1 }), run: (c, a) => { T.n.reels++; setRev(a.dir < 0); if (!T.playing) { T.stopped = false; play(); } } },
+    when: (c, a) => isOpen() && (a.dir === 1 || a.dir === -1), whyNot: notOpen, gen: (c, r) => ({ dir: r() < 0.5 ? -1 : 1 }), run: (c, a) => { T.n.reels++; setRev(a.dir < 0); start(); } },
   { id: 'tape.cut', args: { strip: 'int?', at: 'num' }, label: 'CUT', icon: 'noteCut', tip: 'Put a blade through the tape here, or take a cut away',
     when: isOpen, whyNot: notOpen, gen: (c, r) => ({ at: 0.1 + r() * 0.8 }), run: (c, a) => { cut(kOf(a), +a.at); } },
   { id: 'tape.out', args: { strip: 'int?', i: 'int' }, label: 'TAKE OUT', icon: 'noteCut', tip: 'Lift this piece off the tape. The pieces either side join up',
@@ -307,7 +315,7 @@ const setOut0 = o => {
   if (o.second === false) { stopSound(b); b.on = false; b.loop = null; }
   knobs(); again();
 };
-const setOut = () => { const st = rstep(); T.pending = false; T.dirty = false; setOut0(st && st.set); rebase(); };
+const setOut = () => { const st = rstep(); T.pending = false; setOut0(st && st.set); rebase(); };
 const rebase = () => { T.base = Object.assign({}, T.n); T.gap0 = T.gap; T.held = {}; T.little = false; if (T.strips[1].loop) T.bAt = now(); };
 /** the room as the screen draws it: the step's controls, and what to do next */
 A.roomTape = () => {
@@ -345,7 +353,23 @@ A.roomKinds.tape = {
     T.pending = true; U.room.track = 0;
   },
   step() { T.pending = true; setOut(); },
-  begin() { if (T.dirty) setOut(); else rebase(); },
+  begin() { rebase(); },
+  keep() {
+    anchor();
+    const back = A.roomKeep(T), at = now();
+    return () => {
+      T.strips.forEach(stopSound);
+      back();
+      // (the tape lay still meanwhile: its heads and what is being held go on from there)
+      const gone = now() - at;
+      for (const s of T.strips) Object.assign(s, { src: null, t0: now() });
+      for (const k of Object.keys(T.held)) T.held[k] += gone;
+      if (T.bAt >= 0) T.bAt += gone;
+      knobs();
+      if (T.playing) T.strips.forEach(startSound);
+    };
+  },
+  stop() { A.tape.stop(); },
   close() { stop(); },
   loop() { if (!T.stopped && !T.playing) play(); },
   playing() { return T.playing; },
@@ -362,7 +386,7 @@ A.roomKinds.tape = {
   },
   async act(x) {
     if (x.do !== 'tapeshow') return false;
-    T.dirty = true; if (!T.playing) play();
+    if (!T.playing) play();
     const f = shows[String(x.what)]; if (f) await f();
     return true;
   },

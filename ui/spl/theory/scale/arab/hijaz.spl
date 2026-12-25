@@ -15,7 +15,7 @@ let scale = {
   phrases: [[1, 2, 3, 4], [4, 3, 2, 1]],
   parts: ["Hijaz on 1", "Nahawand on 4"],
   use: "Singers bring the second and third notes a little nearer than the keys have them.",
-  varies: "Written to the nearest quarter tone. Players place the half-flats by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  varies: "Written to the nearest key of a piano. Players place its notes by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
   sure: "sources",
   source: ["Wikipedia: Phrygian dominant scale", "Wikipedia: Arabic maqam"],
 }

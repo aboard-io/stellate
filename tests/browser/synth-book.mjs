@@ -25,6 +25,14 @@ async function book({ name, width, height, ...more }) {
   await p.waitForSelector('.bk-thumb svg');
   await keep('contents');
 
+  // a page that is drawn in its own way has a mark in the contents all the same
+  const own = p.locator('.bk-thumb[data-bk-thumb*="model-d"], .bk-thumb[data-bk-thumb*="west"]');
+  assert(await own.count() > 0);
+  for (const el of await own.all()) {
+    await el.scrollIntoViewIfNeeded();
+    await el.locator('svg').waitFor();
+  }
+
   // a record, and its layout
   await p.locator('.bk-card[data-bk-open="model/bowed/violin"]').click();
   await p.waitForSelector('.bk-figure svg');
@@ -39,6 +47,38 @@ async function book({ name, width, height, ...more }) {
     assert(Math.abs(bar) < 1, 'the bar is at the top, and stays there');
   }
   await keep('violin');
+  // whatever the bar says, the page stands still, and on a phone none of it is under the bar, the narrowest too
+  if (name === 'phone') await p.page.setViewportSize({ width: 320, height });
+  const { records } = await p.evaluate(() => window.S88SynthbookDesk.index());
+  const under = [];
+  for (const { id } of records) {
+    await p.evaluate(i => window.S88SynthbookDesk.open(i), id);
+    await p.waitForFunction(i => document.querySelector('.bk-top') && window.S88SynthbookDesk.record.id === i &&
+      document.querySelector('.bk h1').textContent === window.S88SynthbookDesk.record.title, id);
+    const [least, moved] = await p.evaluate(async () => {
+      const D = window.S88SynthbookDesk, look = () => {
+        const bar = document.querySelector('.bk-bar'), top = document.querySelector('.bk-top').getBoundingClientRect().top;
+        return [getComputedStyle(bar).position === 'fixed' ? top - bar.getBoundingClientRect().bottom : 0, bar.offsetHeight];
+      };
+      const seen = [look()];
+      for (const kind of ['defines', 'strange']) for (let i = 0; i < D.record[kind].length; i++) {
+        D.held = { kind, i };
+        D.told();
+        seen.push(look());
+      }
+      D.letGo();
+      return [Math.min(...seen.map(s => s[0])), new Set(seen.map(s => s[1])).size > 1];
+    });
+    if (least < -1 || moved) under.push([id, least, moved]);
+  }
+  assert.deepEqual(under, [], 'the bar covers nothing and keeps its size');
+  await p.page.setViewportSize({ width, height });
+  await p.evaluate(() => window.S88SynthbookDesk.open('model/plucked/koto'));
+  await p.waitForSelector('.bk-figure svg');
+  await p.waitForTimeout(300);
+  await keep('koto');
+  await p.evaluate(() => window.S88SynthbookDesk.open('model/bowed/violin'));
+  await p.waitForFunction(() => document.querySelector('.bk h1').textContent === window.S88SynthbookDesk.record.title && document.querySelector('.bk-figure .bk-pin'));
 
   // played, a pin held and let go: the same engine goes on
   await p.locator('[data-bk-play]').click();
@@ -58,6 +98,14 @@ async function book({ name, width, height, ...more }) {
   assert((await desk()).on, 'the tune goes on');
   assert(whole > 0.001 && less > 0.001, `both are heard: ${whole} ${less}`);
   assert(Math.abs(20 * Math.log10(less / whole)) < 9, `at about one loudness: ${whole} ${less}`);
+  // a pin on the picture is the same pin after the picture is drawn again: it keeps the finger and the keyboard
+  const head = await p.locator('.bk-figure .bk-pin').first().elementHandle(), before = await drawn();
+  await head.click();
+  await p.waitForFunction(() => window.S88SynthbookDesk.held?.kind === 'defines');
+  await p.waitForFunction(was => document.querySelector('.bk-figure svg').getAttribute('aria-label') !== was || document.querySelector('.bk-stem.is-gone'), before);
+  assert.equal(await head.evaluate(e => e.isConnected && document.activeElement === e), true, 'the pin is still there, and has the keyboard');
+  await head.click();
+  await p.waitForFunction(() => !window.S88SynthbookDesk.held);
   // a short press keeps it; another lets it go. The keyboard does the same
   await p.locator('.bk-hold').nth(1).click();
   await p.waitForFunction(() => window.S88SynthbookDesk.held?.i === 1);
@@ -69,6 +117,13 @@ async function book({ name, width, height, ...more }) {
   await p.waitForFunction(() => window.S88SynthbookDesk.held?.kind === 'strange');
   await p.locator('[data-bk-play]').click();
   assert.equal((await desk()).on, false);
+
+  // a relative of the library is heard by itself: the book's own tune stops it, and so does shutting the book
+  await p.evaluate(() => window.S88C.exec('library.hear', { id: 'patches:poly-synth' }));
+  await p.waitForFunction(() => window.S88App.shelves.on === 'patches:poly-synth');
+  await p.locator('[data-bk-play]').click();
+  await p.waitForFunction(() => window.S88SynthbookDesk.on && !window.S88App.shelves.on);
+  await p.locator('[data-bk-play]').click();
 
   // a relative, then a synthesizer: its chain, its drawing, and back
   await p.locator('.bk-kin [data-bk-open]').first().click();
