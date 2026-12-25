@@ -440,7 +440,8 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     case HM_FIFTHS: iv[1] = 7; iv[2] = -5; iv[3] = 12; break;
     case HM_SPREAD: iv[1] = -12; iv[2] = 12; iv[3] = 19; break;
     case HM_TRIAD: {
-        const std::vector<int>& sc = su.scale != nullptr && !su.scale->empty() ? *su.scale : scaleSteps("MAJOR");
+        static const std::string plain = "MAJOR";
+        const std::vector<int>& sc = su.scale != nullptr && !su.scale->empty() ? *su.scale : scaleSteps(plain);
         const int m = int(sc.size());
         const int pc = ((su.note - su.key) % 12 + 12) % 12;
         int deg = 0, best = 99;
@@ -677,7 +678,8 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
             g.lastTarget = keep.lastTarget; g.haveTarget = keep.haveTarget; g.prepLeft = keep.prepLeft; g.prepBy = keep.prepBy;
             g.moveWn = keep.moveWn; g.dipT = keep.dipT;
             for (int k = 0; k < 4; ++k) g.cg[k] = keep.cg[k];
-            for (int q = 0; q < 3; ++q) g.ringR[q] = keep.ringR[q]; g.ringG = keep.ringG; g.vibCyc = keep.vibCyc; g.vibRc = keep.vibRc;
+            for (int q = 0; q < 3; ++q) g.ringR[q] = keep.ringR[q];
+            g.ringG = keep.ringG; g.vibCyc = keep.vibCyc; g.vibRc = keep.vibRc;
             g.vEnv = keep.vEnv; g.tuneOff = keep.tuneOff; g.raspPh = keep.raspPh; g.raspRw = keep.raspRw;
             g.consC = keep.consC; g.slopeFrom = slopeAt(keep, float(lastNoteMs / 1000)); for (int k = 0; k < 2; ++k) { g.wA[k] = keep.wA[k]; g.wF[k] = keep.wF[k]; g.wP[k] = keep.wP[k]; } // (one breath, one wander; the slope the new note's own, let go of the last one's: kept, a whole legato phrase sat where its first note had sagged to, 10 cents off)
             // the frame it is at now (between its last two targets): the new word's first sound glides from it
