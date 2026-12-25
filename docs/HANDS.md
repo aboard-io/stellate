@@ -44,9 +44,9 @@ The other drums, the washboard, the saron and the great gong are worked out in `
 They are in `src/stellate88/HandBlows.cpp`. A dry clap has lost 20 dB in three milliseconds: alone, it is a tick. What one hears as a clap is that, several people a little apart, and a room. So each blow is:
 
 - **Contacts.** A few pushes of a tenth of a millisecond, spread over one or two, never twice alike. A softer blow has longer ones, and is duller.
-- **What they set ringing.** Eight resonances. Flat palms: 1.1 to 2.2 kHz. Cupped ("dull"): 700 and 1000 Hz. Fingers on a palm: 2.6 to 5 kHz. The pocket's pitch falls as it opens. Under a shoe it is an aluminium plate, with seven short notes that are in tune with nothing, which then knocks on its screws. The little hiss there is goes through the same resonances.
+- **What they set ringing.** Eight resonances. Flat palms: 1.1 to 2.2 kHz. Cupped ("dull"): 700 and 1000 Hz. Fingers on a palm: 2.6 to 5 kHz. The pocket's pitch falls as it opens. Under a shoe it is an aluminium plate, with seven broad notes that are gone in 10 to 20 ms, which then ticks against its screws. Each contact and each tick moves those notes a few per cent and wakes them otherwise, so no two taps are the same chord. The little hiss there is goes through the same resonances.
 - **A floor**, for shoes: the panel measured on a cajon, a third higher and sooner still. One dancer has one floor, and each blow is another on it.
-- **A room** (ROOM): seven reflections in the first 35 ms, and a dense tail. 64 is a small room, 0.35 s. 0 is none.
+- **A room** (ROOM): two hundred echoes over 240 ms, each at a chance time, half for each ear, and duller the later they come. None is fed back: a small ring of delays has a few pitches of its own, and the plates rang with them like bars. 64 is a small room, 0.35 s. 0 is none.
 
 Up to six people clap (PEOPLE), each with other hands and another place between the ears. APART at 34 spreads them over 35 ms, as six recorded group claps are. The ten claps in the reference (four by one person, six by a group) were measured and not fitted: `tools/listen/strokes.py` prints the same numbers for any file. There is no recording of a tap shoe here, nor of a finger snap: those are worked out from their parts.
 
