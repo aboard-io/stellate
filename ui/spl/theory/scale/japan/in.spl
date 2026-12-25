@@ -1,0 +1,23 @@
+# @title In
+# @about In: the five notes of Sakura Sakura.
+
+let scale = {
+  name: "In",
+  native: "陰",
+  said: "also Miyako-bushi",
+  kind: "scale",
+  place: "Japan",
+  region: "East Asia",
+  who: "Players of koto and shamisen",
+  steps: [0, 100, 500, 700, 800],
+  names: ["D", "E flat", "G", "A", "B flat"],
+  king: 4,
+  rests: [1, 3, 4],
+  phrases: [[4, 5, 4, 3, 2, 1]],
+  use: "Think of it as two frames of a fourth, each with one note a half step above its floor. The frames stay and the notes inside move.",
+  sure: "sources",
+  source: ["Wikipedia: In scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/japan/in" thing=scale play=true

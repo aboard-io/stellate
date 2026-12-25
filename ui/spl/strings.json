@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5476,
+ "count": 5687,
  "strings": [
   {
    "id": "001698d357",
@@ -184,6 +184,14 @@
    "max": 180
   },
   {
+   "id": "01839e3986",
+   "text": "Kick on one and three, snare on two and four.",
+   "at": [
+    "theory/backbeat:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "018711ba3b",
    "text": "A breathy pipe on the key, a stopped one answering in steps, a skin drum.",
    "at": [
@@ -211,6 +219,14 @@
    "at": [
     "libraries/west200-generators:180 @module about"
    ]
+  },
+  {
+   "id": "01b87fd2ce",
+   "text": "Bhupali: five notes and no more.",
+   "at": [
+    "theory/bhupali:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "01b9975976",
@@ -864,6 +880,14 @@
    ]
   },
   {
+   "id": "05eabd4578",
+   "text": "Lesnoto",
+   "at": [
+    "theory/lesnoto:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "05ec2a0b1d",
    "text": "Let chance move the filter",
    "at": [
@@ -904,6 +928,14 @@
    "at": [
     "presets/keys:265 map:about"
    ]
+  },
+  {
+   "id": "0649b1989a",
+   "text": "Dhamar",
+   "at": [
+    "theory/dhamar:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0662d24bf2",
@@ -1259,6 +1291,14 @@
     "presets/models:22 map:about",
     "presets/woodwind:263 map:about"
    ]
+  },
+  {
+   "id": "08b7da14a8",
+   "text": "Kpanlogo bell",
+   "at": [
+    "theory/kpanlogo-bell:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "08ce9a1307",
@@ -1640,6 +1680,14 @@
    ]
   },
   {
+   "id": "0b636020f6",
+   "text": "The five-hit line of a bossa nova: a son clave whose last hit comes one step later.",
+   "at": [
+    "theory/bossa-nova:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0b7d57d1f1",
    "text": "Clap along with the rim. The pattern takes two bars to repeat.",
    "at": [
@@ -1857,6 +1905,14 @@
    ]
   },
   {
+   "id": "0cc54557b1",
+   "text": "Slendro, uneven: a slendro as one set might have it.",
+   "at": [
+    "theory/slendro-one-set:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "0ce5485b6a",
    "text": "Press Show me. Open the colored Keys tile, search for Rave chord stab, choose it and press Done. A stab is a short, sharp chord.",
    "at": [
@@ -1954,6 +2010,14 @@
    "at": [
     "libraries/west200-generators:367 @module about"
    ]
+  },
+  {
+   "id": "0d5886bfac",
+   "text": "Bhairav: grave and slow, with a low second and a low sixth.",
+   "at": [
+    "theory/bhairav:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "0d5b8930df",
@@ -2440,8 +2504,10 @@
    "id": "100b455471",
    "text": "Minor",
    "at": [
-    "studios/melody:37 tunehear(goal)"
-   ]
+    "studios/melody:37 tunehear(goal)",
+    "theory/minor:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "101594d469",
@@ -2698,6 +2764,14 @@
    ]
   },
   {
+   "id": "115a783059",
+   "text": "Daychovo: a dance of 9 quick counts, 2 + 2 + 2 + 3.",
+   "at": [
+    "theory/daychovo:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "115aa5137a",
    "text": "DEPTH",
    "at": [
@@ -2880,6 +2954,14 @@
    "at": [
     "lessons/ground:33 step(title)"
    ]
+  },
+  {
+   "id": "128807607b",
+   "text": "Pelog in ninths",
+   "at": [
+    "theory/pelog-ninths:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "128e04cb6d",
@@ -3205,6 +3287,14 @@
     "racks/sb-mellotron:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "14901c933c",
+   "text": "Nyamaropa",
+   "at": [
+    "theory/nyamaropa:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "14949230a3",
@@ -3580,6 +3670,14 @@
    ]
   },
   {
+   "id": "17516a325c",
+   "text": "Tizita",
+   "at": [
+    "theory/tizita-major:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "175c31547b",
    "text": "The rhythms match again. Change a step in the copy.",
    "at": [
@@ -3677,6 +3775,14 @@
    "at": [
     "studios/cabinet:42 step(ask)"
    ]
+  },
+  {
+   "id": "180ac27f6f",
+   "text": "Twelve equal",
+   "at": [
+    "theory/equal:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "181e684969",
@@ -3883,6 +3989,14 @@
    "at": [
     "presets/recipes:133 map:about"
    ]
+  },
+  {
+   "id": "1982e09521",
+   "text": "A bar of three and a bar of four at the same beat: their starts meet every twelve beats.",
+   "at": [
+    "theory/three-with-four:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1987be93a2",
@@ -4253,6 +4367,14 @@
    "max": 180
   },
   {
+   "id": "1bce5c6d87",
+   "text": "Mahur: near the major scale.",
+   "at": [
+    "theory/mahur:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1be9403625",
    "text": "The kick",
    "at": [
@@ -4417,6 +4539,14 @@
    "at": [
     "libraries/west:85 @module about"
    ]
+  },
+  {
+   "id": "1d419a37ac",
+   "text": "Desh",
+   "at": [
+    "theory/desh:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "1d4334abfc",
@@ -4669,6 +4799,14 @@
    ]
   },
   {
+   "id": "1eca78e145",
+   "text": "Thirty-one equal: the octave in thirty-one equal steps.",
+   "at": [
+    "theory/thirty-one:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1ecc4adfb9",
    "text": "A steep curve: nearly a square.",
    "at": [
@@ -4726,6 +4864,14 @@
    ]
   },
   {
+   "id": "1f281448b3",
+   "text": "Chahargah: two halves alike, each with a wide step.",
+   "at": [
+    "theory/chahargah:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1f3b918dea",
    "text": "EURO KEYS",
    "at": [
@@ -4747,6 +4893,14 @@
    ]
   },
   {
+   "id": "1f76d919c8",
+   "text": "Yaman",
+   "at": [
+    "theory/yaman:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "1f7a5162ae",
    "text": "HUE",
    "at": [
@@ -4759,6 +4913,14 @@
    "at": [
     "libraries/euro-shapers:274 att(label)"
    ]
+  },
+  {
+   "id": "1f7f71e515",
+   "text": "Slendro: five nearly even steps to the octave.",
+   "at": [
+    "theory/slendro:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1f8aec437c",
@@ -5168,6 +5330,14 @@
    ]
   },
   {
+   "id": "21f0bbc16c",
+   "text": "Ambassel: the same notes as the Japanese in scale, used in another way.",
+   "at": [
+    "theory/ambassel:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "21f161dce5",
    "text": "Two saws in unison, the thin even strings of an ensemble keyboard.",
    "at": [
@@ -5287,6 +5457,14 @@
    "at": [
     "studios/tape:69 tapelisten(ask)"
    ]
+  },
+  {
+   "id": "22b0eb7b84",
+   "text": "Adi: eight beats, kept with a clap, three finger counts, and twice a clap and a turn of the hand.",
+   "at": [
+    "theory/adi:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "22c0408517",
@@ -5614,6 +5792,14 @@
    ]
   },
   {
+   "id": "246a2a4c60",
+   "text": "Ketawang",
+   "at": [
+    "theory/ketawang:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "246bb8d007",
    "text": "Press Show me for the cello on Lead. Write a lower note near the middle of the first bar, a little before or on beat 3.",
    "at": [
@@ -5674,6 +5860,14 @@
    "text": "Cabinet 35",
    "at": [
     "racks/cabinet-35:7 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "249e559d6a",
+   "text": "Shang mode",
+   "at": [
+    "theory/shang:1 @title"
    ],
    "max": 40
   },
@@ -5794,6 +5988,14 @@
    ]
   },
   {
+   "id": "25357fe9a1",
+   "text": "Pythagorean",
+   "at": [
+    "theory/pythagorean:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "253b04682e",
    "text": "Field Case",
    "at": [
@@ -5816,6 +6018,14 @@
    ]
   },
   {
+   "id": "253fa34d4b",
+   "text": "Lydian",
+   "at": [
+    "theory/lydian:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2540e1353e",
    "text": "Compare the attack with BACK and NEXT. Which sounds more metallic?",
    "at": [
@@ -5829,6 +6039,14 @@
     "racks/hundred-return:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "255508be3e",
+   "text": "Tresillo",
+   "at": [
+    "theory/tresillo:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "25720469d6",
@@ -6049,6 +6267,14 @@
    ]
   },
   {
+   "id": "270945187b",
+   "text": "Twelve equal: the octave in twelve equal steps.",
+   "at": [
+    "theory/equal:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "270b2b509c",
    "text": "Bronze-like operators struck with a recorded wooden bar.",
    "at": [
@@ -6068,6 +6294,14 @@
    "at": [
     "racks/matrix-cabinet-strings:33 say"
    ]
+  },
+  {
+   "id": "271cf0f28d",
+   "text": "Harmonic minor",
+   "at": [
+    "theory/harmonic-minor:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "27240d8488",
@@ -6140,6 +6374,14 @@
    "at": [
     "tutorials/bigger:14 map:recap"
    ]
+  },
+  {
+   "id": "27a3387a8d",
+   "text": "Desh: one seventh going up and another coming down.",
+   "at": [
+    "theory/desh:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "27b6157605",
@@ -6375,6 +6617,14 @@
    ]
   },
   {
+   "id": "29656624e0",
+   "text": "Pelog, pathet nem",
+   "at": [
+    "theory/pelog-nem:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "29705ca9ad",
    "text": "A cube of vowels to move through.",
    "at": [
@@ -6387,6 +6637,14 @@
    "at": [
     "examples/cube-tide:8 say"
    ]
+  },
+  {
+   "id": "2972af3932",
+   "text": "Saba",
+   "at": [
+    "theory/saba:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "298dd89c72",
@@ -6403,6 +6661,14 @@
     "racks/west-cabinet:18 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "29a0b86fe2",
+   "text": "Five hits over twelve pulses: 2 + 2 + 3 + 2 + 3.",
+   "at": [
+    "theory/five-stroke-bell:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "29a72904a7",
@@ -6797,6 +7063,14 @@
    ]
   },
   {
+   "id": "2bce229ee1",
+   "text": "Soleá",
+   "at": [
+    "theory/solea:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2bd2bb2234",
    "text": "EURO STRING",
    "at": [
@@ -6895,6 +7169,14 @@
     "libraries/studios:172 map:hint"
    ],
    "max": 160
+  },
+  {
+   "id": "2c9c63a294",
+   "text": "Yürük semâî: an usul of 6 beats.",
+   "at": [
+    "theory/yuruk-semai:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2caded40f3",
@@ -7027,6 +7309,14 @@
    "at": [
     "presets/mangles:68 map:text"
    ]
+  },
+  {
+   "id": "2d7ef3cf9f",
+   "text": "Düyek",
+   "at": [
+    "theory/duyek:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2d846cc882",
@@ -7259,6 +7549,14 @@
    "at": [
     "presets/guitar:380 map:about"
    ]
+  },
+  {
+   "id": "2eea1cca33",
+   "text": "Bhimpalasi: five notes going up and seven coming down.",
+   "at": [
+    "theory/bhimpalasi:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2ef5e4452a",
@@ -7911,6 +8209,14 @@
    ]
   },
   {
+   "id": "32a7e21613",
+   "text": "Rumba clave in triple time: five hits over two bars, over twelve pulses.",
+   "at": [
+    "theory/rumba-clave-6-8:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "32bcbc99ff",
    "text": " to fix a ",
    "at": [
@@ -8247,6 +8553,14 @@
    ]
   },
   {
+   "id": "3480b7ce2d",
+   "text": "Rumba clave in triple time",
+   "at": [
+    "theory/rumba-clave-6-8:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "34824676a1",
    "text": "A recorded tenor saxophone, full and reedy.",
    "at": [
@@ -8436,6 +8750,22 @@
    "at": [
     "presets/recipes:41 map:about"
    ]
+  },
+  {
+   "id": "3556a158e7",
+   "text": "Five-stroke bell",
+   "at": [
+    "theory/five-stroke-bell:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "355c806bd9",
+   "text": "Nahawand: close to the harmonic minor.",
+   "at": [
+    "theory/nahawand:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3560d90b70",
@@ -8715,6 +9045,14 @@
    "max": 40
   },
   {
+   "id": "3719c43833",
+   "text": "Paidushko: a dance of 5 quick counts, 2 + 3.",
+   "at": [
+    "theory/paidushko:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3725681287",
    "text": "124 beats a minute is a walking pace for dancers. Most house music sits between 118 and 130.",
    "at": [
@@ -8805,6 +9143,14 @@
    ]
   },
   {
+   "id": "37d76e46cb",
+   "text": "Cinquillo",
+   "at": [
+    "theory/cinquillo:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "37de917e08",
    "text": "The 1016: two noises that share nothing, white and pink from each, and two slow random controls that wander (SPEED how",
    "at": [
@@ -8833,6 +9179,14 @@
    "at": [
     "courses/counterpoint:39 cue(text)"
    ]
+  },
+  {
+   "id": "37f9ef0146",
+   "text": "In: the five notes of Sakura Sakura.",
+   "at": [
+    "theory/in:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "37ffaa156e",
@@ -8980,6 +9334,14 @@
    "max": 14
   },
   {
+   "id": "38d734859d",
+   "text": "Chahargah",
+   "at": [
+    "theory/chahargah:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "38e6882e2e",
    "text": "Playback changes pitch and timing now. Lower Copy ips to soften each new pass. Reset keeps the original.",
    "at": [
@@ -9014,6 +9376,14 @@
    "text": "MIRROR",
    "at": [
     "pictures/mirror:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "3911ca6bcb",
+   "text": "Yürük semâî",
+   "at": [
+    "theory/yuruk-semai:1 @title"
    ],
    "max": 40
   },
@@ -9488,6 +9858,14 @@
    ]
   },
   {
+   "id": "3bba5ea9df",
+   "text": "Aksak",
+   "at": [
+    "theory/aksak:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3bce02259b",
    "text": "Orrery Wicker",
    "at": [
@@ -9516,6 +9894,14 @@
    "at": [
     "courses/drums:166 card(text)"
    ]
+  },
+  {
+   "id": "3bf3ff93a7",
+   "text": "Lancaran",
+   "at": [
+    "theory/lancaran:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3bf5940b2c",
@@ -9686,6 +10072,14 @@
    "at": [
     "presets/inserts:567 map:about"
    ]
+  },
+  {
+   "id": "3d36a10214",
+   "text": "Slendro, pathet manyura",
+   "at": [
+    "theory/slendro-manyura:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3d373949a3",
@@ -10201,6 +10595,14 @@
    ]
   },
   {
+   "id": "40f7e8b9c5",
+   "text": "Seven equal",
+   "at": [
+    "theory/seven-equal:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "411d44e4a5",
    "text": "Five synced voices on one key, burning up as they fall.",
    "at": [
@@ -10237,6 +10639,22 @@
    ]
   },
   {
+   "id": "413d5cd54d",
+   "text": "Pelog",
+   "at": [
+    "theory/pelog:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "41455a7610",
+   "text": "Yaman: the raga many learn first, with a raised fourth.",
+   "at": [
+    "theory/yaman:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "41489c5938",
    "text": "A recorded synthesiser layer: a bell in front, a pad behind.",
    "at": [
@@ -10264,6 +10682,14 @@
    "at": [
     "courses/drums:149 phase(title)"
    ]
+  },
+  {
+   "id": "417d2f1122",
+   "text": "Shur: called a mother of the dastgahs.",
+   "at": [
+    "theory/shur:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "418b45035e",
@@ -10309,6 +10735,14 @@
     "loss/machines:25 map:title"
    ],
    "max": 16
+  },
+  {
+   "id": "41ae68d8bf",
+   "text": "Four against three",
+   "at": [
+    "theory/four-against-three:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "41be24c311",
@@ -10376,6 +10810,14 @@
    "at": [
     "studios/ear:18 earstep(ask)"
    ]
+  },
+  {
+   "id": "42293da4ee",
+   "text": "Son clave, 3-2: five hits over two bars, three and then two.",
+   "at": [
+    "theory/son-clave-3-2:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "422fd70144",
@@ -10778,6 +11220,14 @@
    ]
   },
   {
+   "id": "4485dcb950",
+   "text": "Seven hits over twelve pulses, the most widespread bell line of West and Central Africa.",
+   "at": [
+    "theory/standard-bell:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "44865be49e",
    "text": "A chopped drum break at 170.",
    "at": [
@@ -10875,6 +11325,14 @@
    "max": 160
   },
   {
+   "id": "45019d6651",
+   "text": "Harmonic minor: a minor scale with a raised seventh.",
+   "at": [
+    "theory/harmonic-minor:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "450a4a4730",
    "text": "Follow the three registers of the piano. This sketch does not model a complete sonata form",
    "at": [
@@ -10921,6 +11379,14 @@
    "text": "Neo-Riemannian harmonic triangle lattice built purely with SDK canvas_view, automation, and live keys.",
    "at": [
     "studios/tonnetz-lattice:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "45859296b6",
+   "text": "Bayati: a minor scale whose second note is half-flat.",
+   "at": [
+    "theory/bayati:2 @about"
    ],
    "max": 180
   },
@@ -11758,6 +12224,14 @@
    ]
   },
   {
+   "id": "4b39aa04a2",
+   "text": "Baladi",
+   "at": [
+    "theory/baladi:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "4b548a673a",
    "text": "A transport never quite steady, so the pitch wanders and shakes",
    "at": [
@@ -11814,6 +12288,14 @@
    "at": [
     "presets/mallets:148 map:about"
    ]
+  },
+  {
+   "id": "4bb24eed37",
+   "text": "Anchihoye: five notes with no perfect fifth above the first.",
+   "at": [
+    "theory/anchihoye:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4bb5b0388a",
@@ -11932,6 +12414,14 @@
     "studios/ear:28 together(label)",
     "studios/ear:31 oneafter(label)"
    ]
+  },
+  {
+   "id": "4c58f25bbb",
+   "text": "Thirty-one equal",
+   "at": [
+    "theory/thirty-one:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "4c6b0cd28c",
@@ -12160,6 +12650,14 @@
    ]
   },
   {
+   "id": "4e0debef96",
+   "text": "Dhamar: a cycle of 14 beats, 5 + 2 + 3 + 4.",
+   "at": [
+    "theory/dhamar:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4e225a4ebe",
    "text": "Turns down sharp S sounds.",
    "at": [
@@ -12171,6 +12669,14 @@
    "text": "Turn Drive up and Level down. Listen to the speaker cabinet soften the top of the distorted sound.",
    "at": [
     "effects/patch-cab-sim:4 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "4e761b9777",
+   "text": "Maqsum: an iqa' of 8.",
+   "at": [
+    "theory/maqsum:2 @about"
    ],
    "max": 180
   },
@@ -12252,6 +12758,14 @@
    "at": [
     "studios/cubes:27 cubestep(ask)"
    ]
+  },
+  {
+   "id": "4ec5d577fa",
+   "text": "Nineteen equal: the octave in nineteen equal steps.",
+   "at": [
+    "theory/nineteen:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "4ec93e6e4f",
@@ -12697,6 +13211,14 @@
    ]
   },
   {
+   "id": "5114a5fff2",
+   "text": "Misra chapu",
+   "at": [
+    "theory/misra-chapu:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "513e5e3ecd",
    "text": "Chop a break and make it roll, put a reese under it, then switch to half-time",
    "at": [
@@ -12746,6 +13268,14 @@
    "at": [
     "presets/models:160 map:about"
    ]
+  },
+  {
+   "id": "51973a39e7",
+   "text": "Bohlen-Pierce: no octave: a twelfth in thirteen equal steps.",
+   "at": [
+    "theory/bohlen-pierce:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "51a0027db9",
@@ -12906,6 +13436,14 @@
    ]
   },
   {
+   "id": "525d406af3",
+   "text": "Ladrang: a gamelan cycle of 32 beats, closed by the great gong.",
+   "at": [
+    "theory/ladrang:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "527e86a506",
    "text": "gate.",
    "at": [
@@ -13022,6 +13560,22 @@
    "at": [
     "studios/drum-and-bass:143 step(goal)"
    ]
+  },
+  {
+   "id": "5321add8d2",
+   "text": "Bossa nova",
+   "at": [
+    "theory/bossa-nova:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "533ab89777",
+   "text": "Adi",
+   "at": [
+    "theory/adi:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "53464766f5",
@@ -13153,11 +13707,27 @@
    ]
   },
   {
+   "id": "53dd3f2ce2",
+   "text": "Three with four",
+   "at": [
+    "theory/three-with-four:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "53e2849111",
    "text": "WEST 208 ENV",
    "at": [
     "libraries/west200-control:78 @module"
    ]
+  },
+  {
+   "id": "53f03649fc",
+   "text": "Dorian",
+   "at": [
+    "theory/dorian:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "53f0e745f7",
@@ -13225,11 +13795,27 @@
    ]
   },
   {
+   "id": "54606be25a",
+   "text": "Swing ride",
+   "at": [
+    "theory/swing-ride:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5473e91aef",
    "text": "Where it is plucked, near the bridge or toward the middle",
    "at": [
     "instruments/plucked-string:11 control(tip)"
    ]
+  },
+  {
+   "id": "547d9da796",
+   "text": "Bulerías",
+   "at": [
+    "theory/bulerias:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "548903adfc",
@@ -13515,6 +14101,14 @@
    ]
   },
   {
+   "id": "56917c48f9",
+   "text": "Minor pentatonic",
+   "at": [
+    "theory/minor-pentatonic:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "56928ae3d3",
    "text": "A chain of waves, one after another, in time.",
    "at": [
@@ -13563,6 +14157,14 @@
    "at": [
     "mangles/answer:6 about"
    ]
+  },
+  {
+   "id": "56d183e264",
+   "text": "Soleá: a compás of twelve beats.",
+   "at": [
+    "theory/solea:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "56d9f511b7",
@@ -13697,6 +14299,14 @@
    ]
   },
   {
+   "id": "5799dd03d5",
+   "text": "Rupaka",
+   "at": [
+    "theory/rupaka:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "579a9b58de",
    "text": "TEMPLE: ",
    "at": [
@@ -13781,6 +14391,14 @@
    "text": "A chord opened by another track's loudness, with that track heard through it. Choose the track under Slots.",
    "at": [
     "racks/eurorack-shadow:6 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "58213b2534",
+   "text": "Pythagorean: every note reached by pure fifths.",
+   "at": [
+    "theory/pythagorean:2 @about"
    ],
    "max": 180
   },
@@ -13912,6 +14530,14 @@
    "max": 40
   },
   {
+   "id": "58c26767a6",
+   "text": "Mahur",
+   "at": [
+    "theory/mahur:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "58ceb805ce",
    "text": "A bar of three",
    "at": [
@@ -13983,6 +14609,14 @@
    "at": [
     "libraries/euro-shapers:389 @module about"
    ]
+  },
+  {
+   "id": "592e394596",
+   "text": "Dadra",
+   "at": [
+    "theory/dadra:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5944ae2541",
@@ -14310,6 +14944,14 @@
    ]
   },
   {
+   "id": "5b54b0f0e4",
+   "text": "Paidushko",
+   "at": [
+    "theory/paidushko:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5b55b9701f",
    "text": "Three oscillators, the ladder filter and a contour, stepped by the 960.",
    "at": [
@@ -14335,8 +14977,18 @@
    "id": "5b772b7bfd",
    "text": "Shuffle",
    "at": [
-    "libraries/transform-lanes:84 map:title"
-   ]
+    "libraries/transform-lanes:84 map:title",
+    "theory/shuffle:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "5b7d43cee6",
+   "text": "Phrygian",
+   "at": [
+    "theory/phrygian:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5b7f91b3b5",
@@ -14982,6 +15634,14 @@
    ]
   },
   {
+   "id": "5ee7914858",
+   "text": "Maqsum",
+   "at": [
+    "theory/maqsum:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5ee7acad2d",
    "text": "Give the answer an ending",
    "at": [
@@ -15113,6 +15773,14 @@
    "text": "Matrix dots",
    "at": [
     "wipes/321-matrix-dots:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "5ff73f848c",
+   "text": "Mixolydian",
+   "at": [
+    "theory/mixolydian:1 @title"
    ],
    "max": 40
   },
@@ -15323,6 +15991,14 @@
    "at": [
     "libraries/cube-harmony:42 fail"
    ]
+  },
+  {
+   "id": "61294f62dc",
+   "text": "Three even hits in the time of two: the crossing at the root of much West and Central African music, and of the hemiola in Europe.",
+   "at": [
+    "theory/three-against-two:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "612ca7f998",
@@ -15723,6 +16399,14 @@
    ]
   },
   {
+   "id": "636a0a1b5f",
+   "text": "Karşılama: a couple dance in nine, 2 + 2 + 2 + 3, on both sides of the Aegean.",
+   "at": [
+    "theory/karsilama:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6374fa61d0",
    "text": "Alternate squares start halfway through. The sum of two remainders sweeps across each square.",
    "at": [
@@ -16069,6 +16753,14 @@
    ]
   },
   {
+   "id": "657a4ce714",
+   "text": "Tintal: a cycle of 16 beats, 4 + 4 + 4 + 4.",
+   "at": [
+    "theory/tintal:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "65816802ce",
    "text": "Tremolo patch",
    "at": [
@@ -16379,6 +17071,14 @@
    ]
   },
   {
+   "id": "67383e3b1b",
+   "text": "Rupak: a cycle of 7 beats, 3 + 2 + 2.",
+   "at": [
+    "theory/rupak:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "67390fc472",
    "text": "A small amplifier with no break-up.",
    "at": [
@@ -16585,6 +17285,14 @@
    "at": [
     "presets/brass:212 map:about"
    ]
+  },
+  {
+   "id": "687d8cf795",
+   "text": "Four even hits in the time of three.",
+   "at": [
+    "theory/four-against-three:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "68836c550e",
@@ -16903,6 +17611,14 @@
    ]
   },
   {
+   "id": "6a482b21d3",
+   "text": "Backbeat",
+   "at": [
+    "theory/backbeat:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6a4b5e7e08",
    "text": "The modelled electric, round and full.",
    "at": [
@@ -16944,6 +17660,14 @@
    "at": [
     "presets/recipes:57 map:about"
    ]
+  },
+  {
+   "id": "6aa2b9ccef",
+   "text": "Seven hits over sixteen steps, the standard bell's relative in duple time.",
+   "at": [
+    "theory/sixteen-bell:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6aa6a0feac",
@@ -17174,6 +17898,14 @@
    "at": [
     "presets/recipes:49 map:about"
    ]
+  },
+  {
+   "id": "6bb00098ff",
+   "text": "Hijaz: a wide step between its second and third notes.",
+   "at": [
+    "theory/hijaz:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6bb0e61206",
@@ -17462,6 +18194,14 @@
    ]
   },
   {
+   "id": "6d62c78d00",
+   "text": "Gong mode: the five notes heard from the first, gong.",
+   "at": [
+    "theory/gong:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6d6845c512",
    "text": "The main tune of a fugue is called the subject. Listen until you can hum it.",
    "at": [
@@ -17488,6 +18228,14 @@
    "text": "Hold a chord and it runs by itself: three wheels turning at three speeds.",
    "at": [
     "racks/orrery-clockwork:5 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6d8f210b35",
+   "text": "Darbari Kanada: slow, low and hard to master.",
+   "at": [
+    "theory/darbari:2 @about"
    ],
    "max": 180
   },
@@ -17593,6 +18341,14 @@
    "at": [
     "studios/form:23 formstep(recap)"
    ]
+  },
+  {
+   "id": "6e2a878d6e",
+   "text": "Dorian: a minor scale with a major sixth.",
+   "at": [
+    "theory/dorian:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6e3ba229dd",
@@ -17709,6 +18465,14 @@
    "at": [
     "courses/drums:68 card(text)"
    ]
+  },
+  {
+   "id": "6f0f90b013",
+   "text": "Slendro, pathet manyura: five nearly even steps, with weight on 6 and 2.",
+   "at": [
+    "theory/slendro-manyura:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6f1b91e600",
@@ -17830,6 +18594,14 @@
    "at": [
     "songs/necklaces:134 say"
    ]
+  },
+  {
+   "id": "6fa23b4063",
+   "text": "The long and short of the blues: each beat a long note and a short one.",
+   "at": [
+    "theory/shuffle:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6fa9b261f1",
@@ -17971,6 +18743,14 @@
    ]
   },
   {
+   "id": "7080cb3ef4",
+   "text": "Yu mode",
+   "at": [
+    "theory/yu:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "70828da01d",
    "text": "A sync sweep over two saws that glides and holds for long lines.",
    "at": [
@@ -18050,6 +18830,14 @@
    "at": [
     "presets/texture:78 map:about"
    ]
+  },
+  {
+   "id": "7122d779a8",
+   "text": "Keherwa: a cycle of 8 beats, 4 + 4.",
+   "at": [
+    "theory/keherwa:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7123b673f4",
@@ -18477,11 +19265,27 @@
    ]
   },
   {
+   "id": "738447ba20",
+   "text": "Rumba clave, 3-2: five hits over two bars, three and then two, with the third hit one step later than in the son clave.",
+   "at": [
+    "theory/rumba-clave-3-2:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "738d631f44",
    "text": "A recorded koto with a long release.",
    "at": [
     "presets/guitar:465 map:about"
    ]
+  },
+  {
+   "id": "739e6059cc",
+   "text": "Darbari Kanada",
+   "at": [
+    "theory/darbari:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "73ccf312e2",
@@ -18754,6 +19558,14 @@
    ]
   },
   {
+   "id": "7558629c9b",
+   "text": "Nyamaropa: the mbira tuning held to be the oldest.",
+   "at": [
+    "theory/nyamaropa:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7562be389e",
    "text": "In part 3, open the notes of Keys and press Make this one different. Write one more note in the last beat of the first bar.",
    "at": [
@@ -18781,6 +19593,14 @@
     "loss/tape:96 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "758dd63af7",
+   "text": "Dadra: a cycle of 6 beats, 3 + 3.",
+   "at": [
+    "theory/dadra:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "759ca5a21a",
@@ -18970,6 +19790,14 @@
    ]
   },
   {
+   "id": "76cdac9309",
+   "text": "Lydian: a major scale with a high fourth.",
+   "at": [
+    "theory/lydian:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "76cfef7c79",
    "text": "Quintet Knell",
    "at": [
@@ -19004,6 +19832,14 @@
    "at": [
     "studios/perform-desk:16 panel_col(title)"
    ]
+  },
+  {
+   "id": "77735bddb1",
+   "text": "Bati: a wide step at each end.",
+   "at": [
+    "theory/bati:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "778046e445",
@@ -19069,6 +19905,14 @@
    "at": [
     "libraries/transform-lanes:102 map:title"
    ]
+  },
+  {
+   "id": "77c2ef98ca",
+   "text": "Buchimish",
+   "at": [
+    "theory/buchimish:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "77cd8bf045",
@@ -19273,6 +20117,14 @@
    ]
   },
   {
+   "id": "791751e9e7",
+   "text": "Bhupali",
+   "at": [
+    "theory/bhupali:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7919965f8b",
    "text": "Turn the roll into a rise",
    "at": [
@@ -19332,6 +20184,14 @@
    ]
   },
   {
+   "id": "795ea3a4ad",
+   "text": "Nahawand",
+   "at": [
+    "theory/nahawand:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "7963e29aed",
    "text": "As it stands, no cord in it: three oscillators, the filter and a little spring.",
    "at": [
@@ -19352,6 +20212,14 @@
    "text": "Diag R",
    "at": [
     "wipes/05-diag-r:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "799a07f6e5",
+   "text": "Bayati",
+   "at": [
+    "theory/bayati:1 @title"
    ],
    "max": 40
   },
@@ -19590,6 +20458,14 @@
    ]
   },
   {
+   "id": "7af41817d2",
+   "text": "A tresillo with one hit more, on the middle beat.",
+   "at": [
+    "theory/habanera:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7b0b7a6058",
    "text": "HARMONY LAB",
    "at": [
@@ -19618,6 +20494,14 @@
    "at": [
     "songs/fugue-stellate:64 say"
    ]
+  },
+  {
+   "id": "7b62290a08",
+   "text": "Anchihoye",
+   "at": [
+    "theory/anchihoye:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "7b7512cb48",
@@ -19787,6 +20671,14 @@
    ]
   },
   {
+   "id": "7cb512bd38",
+   "text": "Yu mode: the five notes heard from the fifth, yu.",
+   "at": [
+    "theory/yu:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7cd33c4de0",
    "text": "String Ensemble",
    "at": [
@@ -19858,6 +20750,14 @@
    "text": "Walnut Bear",
    "at": [
     "racks/walnut-bear:5 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "7d23c91883",
+   "text": "Ahava rabbah",
+   "at": [
+    "theory/ahava-rabbah:1 @title"
    ],
    "max": 40
   },
@@ -20127,6 +21027,14 @@
    "at": [
     "tutorials/acid:46 map:ask"
    ]
+  },
+  {
+   "id": "7effa0808e",
+   "text": "Ketawang: a gamelan cycle of 16 beats, closed by the great gong.",
+   "at": [
+    "theory/ketawang:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7f2e309703",
@@ -20400,11 +21308,35 @@
    ]
   },
   {
+   "id": "81038e5557",
+   "text": "Major: the seven notes most tonal music starts from.",
+   "at": [
+    "theory/major:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "812c89db6d",
    "text": "An alto voice.",
    "at": [
     "presets/models:172 map:about"
    ]
+  },
+  {
+   "id": "8138d827e7",
+   "text": "Phrygian: a minor scale with a low second.",
+   "at": [
+    "theory/phrygian:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "813dd96dae",
+   "text": "Rachenitsa",
+   "at": [
+    "theory/rachenitsa:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "814b23ad1c",
@@ -20646,7 +21578,8 @@
    "id": "83039c1542",
    "text": "Three against two",
    "at": [
-    "lessons/three:4 @title"
+    "lessons/three:4 @title",
+    "theory/three-against-two:1 @title"
    ],
    "max": 40
   },
@@ -20953,6 +21886,14 @@
    ]
   },
   {
+   "id": "8502f84cfb",
+   "text": "The bell of kpanlogo, a young people's dance of Accra. It is the son clave.",
+   "at": [
+    "theory/kpanlogo-bell:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "85066b2ca9",
    "text": "Polygon",
    "at": [
@@ -21254,6 +22195,14 @@
    ]
   },
   {
+   "id": "86ab0d5b0e",
+   "text": "Devr-i Hindî: an usul of 7 beats.",
+   "at": [
+    "theory/devr-i-hindi:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "86ceb4164b",
    "text": "A pair of hi-hats, open.",
    "at": [
@@ -21273,6 +22222,14 @@
    "at": [
     "presets/kinds:248 map:about"
    ]
+  },
+  {
+   "id": "87131f4161",
+   "text": "Bhairav",
+   "at": [
+    "theory/bhairav:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "872065e78a",
@@ -21316,6 +22273,14 @@
    "at": [
     "libraries/gm-bank:650 control(tip)"
    ]
+  },
+  {
+   "id": "876d7d89a6",
+   "text": "Slendro",
+   "at": [
+    "theory/slendro:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "87788a51a4",
@@ -21398,6 +22363,14 @@
    ]
   },
   {
+   "id": "8800eba63f",
+   "text": "Five-limit just",
+   "at": [
+    "theory/just:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8804955a30",
    "text": "A lopsided curve that adds even harmonics.",
    "at": [
@@ -21471,6 +22444,14 @@
    "at": [
     "libraries/euro-sound:123 @module"
    ]
+  },
+  {
+   "id": "887372d45b",
+   "text": "Minor: the major scale's notes begun from its sixth.",
+   "at": [
+    "theory/minor:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "887e266564",
@@ -21683,6 +22664,14 @@
    ]
   },
   {
+   "id": "89d9836574",
+   "text": "Devr-i Turan",
+   "at": [
+    "theory/devr-i-turan:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "89debdfc02",
    "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not ",
    "at": [
@@ -21726,6 +22715,14 @@
    ]
   },
   {
+   "id": "8a20109b74",
+   "text": "Jhaptal: a cycle of 10 beats, 2 + 3 + 2 + 3.",
+   "at": [
+    "theory/jhaptal:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8a21411446",
    "text": "VCA",
    "at": [
@@ -21745,6 +22742,14 @@
    "at": [
     "lessons/cube:59 step(title)"
    ]
+  },
+  {
+   "id": "8a52ed17c5",
+   "text": "Major",
+   "at": [
+    "theory/major:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8a55b52cd3",
@@ -22037,6 +23042,14 @@
    ]
   },
   {
+   "id": "8baeadb3a4",
+   "text": "Düyek: an usul of 8 beats.",
+   "at": [
+    "theory/duyek:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "8bb3d5c82b",
    "text": "A hard cry that hangs, then stoops; hit it harder and it tears.",
    "at": [
@@ -22258,6 +23271,14 @@
    ]
   },
   {
+   "id": "8cb876f9c5",
+   "text": "Jhaptal",
+   "at": [
+    "theory/jhaptal:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "8cc661f4d5",
    "text": "A bow across a metal bar.",
    "at": [
@@ -22314,6 +23335,14 @@
    "at": [
     "studios/piano-pedals:29 step(ask)"
    ]
+  },
+  {
+   "id": "8d19cc6b95",
+   "text": "Five even hits in the time of four.",
+   "at": [
+    "theory/five-against-four:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8d1acc9914",
@@ -22802,6 +23831,14 @@
    ]
   },
   {
+   "id": "902aed92d7",
+   "text": "Ahava rabbah: a prayer mode with a wide step between its second and third notes.",
+   "at": [
+    "theory/ahava-rabbah:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "902e5f9c18",
    "text": "The sound walks the four corners, a bar to each, and comes round. Count the bars and say each place's name as it arrives.",
    "at": [
@@ -23007,6 +24044,14 @@
    "at": [
     "tutorials/return:31 map:goal"
    ]
+  },
+  {
+   "id": "9177e0d55f",
+   "text": "Ektal",
+   "at": [
+    "theory/ektal:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "917ae402e9",
@@ -23335,6 +24380,14 @@
    "at": [
     "presets/recipes:127 map:about"
    ]
+  },
+  {
+   "id": "937bc84b6f",
+   "text": "Gong mode",
+   "at": [
+    "theory/gong:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "93888f1a84",
@@ -23954,6 +25007,14 @@
    ]
   },
   {
+   "id": "9642374f06",
+   "text": "Aksak: an usul of 9 beats.",
+   "at": [
+    "theory/aksak:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "96490ccaf0",
    "text": "Steel bars.",
    "at": [
@@ -24099,11 +25160,27 @@
    ]
   },
   {
+   "id": "9714c890c4",
+   "text": "Rumba clave, 3-2",
+   "at": [
+    "theory/rumba-clave-3-2:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9723519758",
    "text": "gates; and an output amplifier. (Its headset driver is left out: the machine's own output is the headset's.)",
    "at": [
     "libraries/west200-generators:388 @module about"
    ]
+  },
+  {
+   "id": "9724e86039",
+   "text": "Hijaz",
+   "at": [
+    "theory/hijaz:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "975f697ec4",
@@ -24344,6 +25421,14 @@
    ]
   },
   {
+   "id": "98cd3704dd",
+   "text": "Yo",
+   "at": [
+    "theory/yo:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "98d391f3ea",
    "text": "Clover",
    "at": [
@@ -24417,6 +25502,14 @@
    "at": [
     "libraries/euro-units:148 @module"
    ]
+  },
+  {
+   "id": "9966c0db87",
+   "text": "Lancaran: a gamelan cycle of 16 beats, closed by the great gong.",
+   "at": [
+    "theory/lancaran:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "996a8771d1",
@@ -24575,6 +25668,14 @@
    "at": [
     "lessons/home:23 say"
    ]
+  },
+  {
+   "id": "9a35cbf194",
+   "text": "Ladrang",
+   "at": [
+    "theory/ladrang:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9a4e316dc0",
@@ -24790,6 +25891,30 @@
    "max": 40
   },
   {
+   "id": "9bb5e658b6",
+   "text": "Quarter tones",
+   "at": [
+    "theory/quarter-tones:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "9bc35c5d4c",
+   "text": "Nineteen equal",
+   "at": [
+    "theory/nineteen:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "9bd1c20d6b",
+   "text": "Tizita: the scale of remembrance, named after its song.",
+   "at": [
+    "theory/tizita-major:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "9bdcf021a2",
    "text": "The bass joins the kick below and the guitar above.",
    "at": [
@@ -24986,6 +26111,14 @@
     "songs/six-in-a-room:108 say",
     "songs/trance-gate:100 say"
    ]
+  },
+  {
+   "id": "9d419f4391",
+   "text": "Saba: a fourth note that comes too soon.",
+   "at": [
+    "theory/saba:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9d494e1e1c",
@@ -25556,6 +26689,14 @@
    ]
   },
   {
+   "id": "a124904f26",
+   "text": "Blues: the minor pentatonic with one more note.",
+   "at": [
+    "theory/blues:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a12e363015",
    "text": "EURO ACID BOX",
    "at": [
@@ -25726,12 +26867,28 @@
    ]
   },
   {
+   "id": "a23cc5f315",
+   "text": "Kopanitsa: a dance of 11 quick counts, 2 + 2 + 3 + 2 + 2.",
+   "at": [
+    "theory/kopanitsa:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a240597753",
    "text": "Doubler",
    "at": [
     "effects/doubler:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a243491ec0",
+   "text": "The tresillo with two more hits: five over eight steps.",
+   "at": [
+    "theory/cinquillo:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a24551491a",
@@ -25793,6 +26950,14 @@
     "pictures/lava:77 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "a2a3216b12",
+   "text": "Bohlen-Pierce",
+   "at": [
+    "theory/bohlen-pierce:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a2a836d265",
@@ -26618,6 +27783,14 @@
    "max": 12
   },
   {
+   "id": "a7c6d1d555",
+   "text": "Lesnoto: a dance of 7 quick counts, 3 + 2 + 2.",
+   "at": [
+    "theory/lesnoto:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a7c7e0681f",
    "text": "Tap the pulse and hum the tune together as it plays.",
    "at": [
@@ -26697,6 +27870,14 @@
    ]
   },
   {
+   "id": "a85a56982f",
+   "text": "Zhi mode",
+   "at": [
+    "theory/zhi:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a85ac2aa96",
    "text": "Metal in front: hats and ride tuned up, a snare that is mostly noise.",
    "at": [
@@ -26763,6 +27944,14 @@
    ]
   },
   {
+   "id": "a8bab53091",
+   "text": "Sama'i thaqil",
+   "at": [
+    "theory/samai-thaqil:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a8c3c262e4",
    "text": "Mix the rhythms",
    "at": [
@@ -26783,6 +27972,22 @@
    "at": [
     "lessons/string:41 say"
    ]
+  },
+  {
+   "id": "a8e15bf148",
+   "text": "Sofyan",
+   "at": [
+    "theory/sofyan:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "a8f4c16df9",
+   "text": "Sama'i thaqil: an iqa' of 10.",
+   "at": [
+    "theory/samai-thaqil:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a8f6782e3f",
@@ -26819,6 +28024,14 @@
    "at": [
     "libraries/cube-rhythm:172 fail"
    ]
+  },
+  {
+   "id": "a9672d7ab1",
+   "text": "Slendro, uneven",
+   "at": [
+    "theory/slendro-one-set:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a96df5bf9b",
@@ -27153,6 +28366,14 @@
    ]
   },
   {
+   "id": "abbc396d9d",
+   "text": "Habanera",
+   "at": [
+    "theory/habanera:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "abc09bb263",
    "text": "Four sounds under one knob: PLACE goes from the first to the fourth and fades each into the next. PLACE CV moves it. ALL",
    "at": [
@@ -27331,6 +28552,14 @@
    ]
   },
   {
+   "id": "acc69be162",
+   "text": "Misra chapu: seven quick counts, 3 + 4.",
+   "at": [
+    "theory/misra-chapu:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "accf3daf87",
    "text": "at GATE 1 or GATE 2. Out: ENV 1, ENV 2.",
    "at": [
@@ -27445,6 +28674,14 @@
    "at": [
     "libraries/cube-frames:116 fail"
    ]
+  },
+  {
+   "id": "ad9bb98811",
+   "text": "Rupaka: six beats, 2 + 4. It is not the Rupak of the north, which has seven.",
+   "at": [
+    "theory/rupaka:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ada6fd3be7",
@@ -27588,6 +28825,14 @@
    ]
   },
   {
+   "id": "ae8d219b74",
+   "text": "Ambassel",
+   "at": [
+    "theory/ambassel:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "aec38f313e",
    "text": "Motif shapes",
    "at": [
@@ -27626,6 +28871,14 @@
     "clip-mangles/23-adjust:7 slider(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "aef36502d6",
+   "text": "In",
+   "at": [
+    "theory/in:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "af0c085b19",
@@ -27772,6 +29025,14 @@
    ]
   },
   {
+   "id": "af985f90b6",
+   "text": "Hirajōshi: a koto tuning that guitarists took for a scale.",
+   "at": [
+    "theory/hirajoshi:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "afa5bf8de1",
    "text": "Ladder filter cutoff",
    "at": [
@@ -27877,6 +29138,14 @@
    "at": [
     "presets/models:132 map:about"
    ]
+  },
+  {
+   "id": "b0808500f0",
+   "text": "Pelog: seven uneven steps, small ones beside large.",
+   "at": [
+    "theory/pelog:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b087ff5293",
@@ -28273,6 +29542,14 @@
    ]
   },
   {
+   "id": "b32909ea15",
+   "text": "Tintal",
+   "at": [
+    "theory/tintal:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b33745e785",
    "text": "Bell partials over a rubbed wine glass, very slow to speak.",
    "at": [
@@ -28534,6 +29811,14 @@
    ]
   },
   {
+   "id": "b463876e8f",
+   "text": "Quarter-comma meantone",
+   "at": [
+    "theory/meantone:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b4661fccac",
    "text": "Hear how F sharp leads into G. That brief detour outside the key points straight to the next chord.",
    "at": [
@@ -28790,6 +30075,14 @@
    ]
   },
   {
+   "id": "b5aee4169d",
+   "text": "Son clave, 3-2",
+   "at": [
+    "theory/son-clave-3-2:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b5b74a355e",
    "text": "Follow the last two cello notes. Which way should the oboe move to finish?",
    "at": [
@@ -28872,6 +30165,14 @@
    ]
   },
   {
+   "id": "b63d1a4e4e",
+   "text": "Kopanitsa",
+   "at": [
+    "theory/kopanitsa:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b64ca250f4",
    "text": "compare",
    "at": [
@@ -28926,6 +30227,14 @@
    "text": "Lower third",
    "at": [
     "pictures/tv-lower-third:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "b66ed74426",
+   "text": "Siguiriya",
+   "at": [
+    "theory/siguiriya:1 @title"
    ],
    "max": 40
   },
@@ -29152,6 +30461,14 @@
    ]
   },
   {
+   "id": "b7e94a7fef",
+   "text": "Major pentatonic: five notes with no half steps, bright side up.",
+   "at": [
+    "theory/major-pentatonic:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b7eb56942d",
    "text": "Listen to sixteen hi-hat hits. Can you group them into four beats by ear?",
    "at": [
@@ -29237,6 +30554,14 @@
    "at": [
     "examples/cube-glass:10 say"
    ]
+  },
+  {
+   "id": "b871a67319",
+   "text": "Three hits over eight steps, 3 + 3 + 2: the bottom of the habanera, son, reggaeton and much else.",
+   "at": [
+    "theory/tresillo:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b88498ae5e",
@@ -30304,6 +31629,14 @@
    ]
   },
   {
+   "id": "bf84db70b7",
+   "text": "Bulerías: a compás of twelve beats.",
+   "at": [
+    "theory/bulerias:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "bf85f8ae29",
    "text": "Orrery Abacus",
    "at": [
@@ -31030,6 +32363,14 @@
    ]
   },
   {
+   "id": "c423a6eb07",
+   "text": "Five against four",
+   "at": [
+    "theory/five-against-four:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c427c71598",
    "text": "Hyperspace",
    "at": [
@@ -31350,6 +32691,14 @@
    ]
   },
   {
+   "id": "c655a660b8",
+   "text": "Five-limit just: thirds and fifths with no beating.",
+   "at": [
+    "theory/just:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c67157b114",
    "text": "BASS LINES",
    "at": [
@@ -31423,6 +32772,14 @@
    "at": [
     "presets/tree:15 map:about"
    ]
+  },
+  {
+   "id": "c6d2ba9244",
+   "text": "Rast: the maqam others are measured by, with a third between major and minor.",
+   "at": [
+    "theory/rast:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c6e9400212",
@@ -31725,6 +33082,14 @@
    ]
   },
   {
+   "id": "c8ce49a226",
+   "text": "Sofyan: an usul of 4 beats.",
+   "at": [
+    "theory/sofyan:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c8d7677e19",
    "text": "Feedback",
    "at": [
@@ -31840,6 +33205,14 @@
    "max": 40
   },
   {
+   "id": "c9496f2343",
+   "text": "Buchimish: a dance of 15 quick counts, 2 + 2 + 2 + 2 + 3 + 2 + 2.",
+   "at": [
+    "theory/buchimish:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c94fac6d8d",
    "text": "A plain echo in straight eighths. Nobody makes a mistake.",
    "at": [
@@ -31873,6 +33246,14 @@
    "text": "Repeat a slice faster and faster as the next bar approaches.",
    "at": [
     "transitions/stutter:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "c98d62ecb5",
+   "text": "Seven equal: seven nearly even steps, each narrower than a whole tone.",
+   "at": [
+    "theory/seven-equal:2 @about"
    ],
    "max": 180
   },
@@ -31968,6 +33349,14 @@
     "pictures/tv-news:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "ca3bdd4e57",
+   "text": "Keherwa",
+   "at": [
+    "theory/keherwa:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ca3c87d54e",
@@ -32410,6 +33799,14 @@
    ]
   },
   {
+   "id": "cce3917099",
+   "text": "Bati",
+   "at": [
+    "theory/bati:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ccf2c61ae0",
    "text": "Knobs: LEVEL 1 to LEVEL 16.",
    "at": [
@@ -32723,6 +34120,14 @@
    ]
   },
   {
+   "id": "cef4881fb1",
+   "text": "Yo: five notes with no half steps, bright beside the in scale.",
+   "at": [
+    "theory/yo:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "cf02256147",
    "text": "The wind across a string.",
    "at": [
@@ -32956,6 +34361,14 @@
    ]
   },
   {
+   "id": "d04b9e9dc2",
+   "text": "Mixolydian: a major scale with a low seventh.",
+   "at": [
+    "theory/mixolydian:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d04be94a00",
    "text": "Four hands turn together. Change the multiplier to choose the number of blades.",
    "at": [
@@ -33118,6 +34531,14 @@
    "at": [
     "presets/inserts:759 map:about"
    ]
+  },
+  {
+   "id": "d150cf31bf",
+   "text": "Late beat",
+   "at": [
+    "theory/late-beat:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d15119485c",
@@ -33972,6 +35393,14 @@
    ]
   },
   {
+   "id": "d608eacedd",
+   "text": "Ayyub: an iqa' of 4.",
+   "at": [
+    "theory/ayyub:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d60cf50642",
    "text": "MIXER",
    "at": [
@@ -34044,6 +35473,14 @@
    "text": "Orrery Nebula",
    "at": [
     "racks/orrery-nebula:4 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "d6b1f80aa5",
+   "text": "Bhimpalasi",
+   "at": [
+    "theory/bhimpalasi:1 @title"
    ],
    "max": 40
   },
@@ -34327,6 +35764,14 @@
    "max": 180
   },
   {
+   "id": "d85d34f586",
+   "text": "Hirajōshi",
+   "at": [
+    "theory/hirajoshi:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d85e0324e5",
    "text": " nodes on ",
    "at": [
@@ -34454,6 +35899,14 @@
    ]
   },
   {
+   "id": "d8e62994db",
+   "text": "Minor pentatonic: five notes with no half steps, dark side up.",
+   "at": [
+    "theory/minor-pentatonic:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d8ea2e49fe",
    "text": "Walnut Elbow",
    "at": [
@@ -34537,6 +35990,14 @@
    ]
   },
   {
+   "id": "d9e3aec2d6",
+   "text": "Karşılama",
+   "at": [
+    "theory/karsilama:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d9ef6fab55",
    "text": "Kettle head ring",
    "at": [
@@ -34563,6 +36024,14 @@
    "at": [
     "studios/west-coast:48 step(recap)"
    ]
+  },
+  {
+   "id": "da401f3422",
+   "text": "Rupak",
+   "at": [
+    "theory/rupak:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "da4d659727",
@@ -34614,6 +36083,14 @@
    "at": [
     "libraries/cabinet-control:257 @module about"
    ]
+  },
+  {
+   "id": "daa04a2a2d",
+   "text": "Son clave, 2-3",
+   "at": [
+    "theory/son-clave-2-3:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "daa37f87fc",
@@ -34807,6 +36284,14 @@
    "at": [
     "studios/horns:14 knobrange(label)"
    ]
+  },
+  {
+   "id": "db836a6229",
+   "text": "A straight hat, a late snare and an early kick, in one bar: the loose feel hip-hop producers play by hand.",
+   "at": [
+    "theory/late-beat:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "db8e4d2810",
@@ -35122,6 +36607,14 @@
    ]
   },
   {
+   "id": "dd02e34aa0",
+   "text": "Rast",
+   "at": [
+    "theory/rast:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "dd146c3ad4",
    "text": "The first kick still marks the start of each bar. Try moving just the second kick.",
    "at": [
@@ -35205,6 +36698,14 @@
    "at": [
     "studios/chords:9 map:title"
    ]
+  },
+  {
+   "id": "dd96602ee3",
+   "text": "Major pentatonic",
+   "at": [
+    "theory/major-pentatonic:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "dd9ab129e7",
@@ -35658,6 +37159,14 @@
    ]
   },
   {
+   "id": "e04e83020b",
+   "text": "Devr-i Hindî",
+   "at": [
+    "theory/devr-i-hindi:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e04f0345c9",
    "text": "A longer plate with the top taken off.",
    "at": [
@@ -35701,6 +37210,14 @@
    ]
   },
   {
+   "id": "e078082647",
+   "text": "Pelog, pathet nem: five of pelog's seven notes: 1, 2, 3, 5 and 6.",
+   "at": [
+    "theory/pelog-nem:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e082f46167",
    "text": "CABINET 912 FOLLOWER",
    "at": [
@@ -35713,6 +37230,14 @@
    "at": [
     "presets/woodwind:130 map:about"
    ]
+  },
+  {
+   "id": "e0b8196136",
+   "text": "Shur",
+   "at": [
+    "theory/shur:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e0bc19a654",
@@ -36080,6 +37605,14 @@
    ]
   },
   {
+   "id": "e35a1a68b1",
+   "text": "Sa'idi",
+   "at": [
+    "theory/saidi:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e36291f06c",
    "text": "Fewer bits and a lower rate.",
    "at": [
@@ -36418,6 +37951,14 @@
    "max": 40
   },
   {
+   "id": "e56a1c333b",
+   "text": "Pelog in ninths: pelog as seven out of nine equal steps.",
+   "at": [
+    "theory/pelog-ninths:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e5730c4de7",
    "text": "Raise a track send to feed this loop.",
    "at": [
@@ -36682,6 +38223,14 @@
    "at": [
     "mangles/canon:5 about"
    ]
+  },
+  {
+   "id": "e69c8aed5f",
+   "text": "Zhi mode: the five notes heard from the fourth, zhi. Many folk songs end here.",
+   "at": [
+    "theory/zhi:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e6a3379add",
@@ -37093,6 +38642,14 @@
    ]
   },
   {
+   "id": "e9422c84aa",
+   "text": "The ride cymbal line jazz is built on: ding, ding-a-ding.",
+   "at": [
+    "theory/swing-ride:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e96184c038",
    "text": "Diamond iris",
    "at": [
@@ -37163,6 +38720,22 @@
    "at": [
     "libraries/step-compose:391 map:label"
    ]
+  },
+  {
+   "id": "e9a6c93d40",
+   "text": "Bell over sixteen",
+   "at": [
+    "theory/sixteen-bell:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "e9a8b43a5b",
+   "text": "Daychovo",
+   "at": [
+    "theory/daychovo:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "e9d0380bed",
@@ -37576,6 +39149,14 @@
    ]
   },
   {
+   "id": "ec2f4fb93c",
+   "text": "Khanda chapu: five quick counts, 2 + 3.",
+   "at": [
+    "theory/khanda-chapu:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "ec30ecc266",
    "text": "Orrery Eclipse",
    "at": [
@@ -37639,6 +39220,14 @@
    "at": [
     "presets/wild:62 sound(about)"
    ]
+  },
+  {
+   "id": "ec983f4b9d",
+   "text": "Rachenitsa: a dance of 7 quick counts, 2 + 2 + 3.",
+   "at": [
+    "theory/rachenitsa:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ecb598b577",
@@ -37859,6 +39448,14 @@
    "at": [
     "presets/inserts:124 map:about"
    ]
+  },
+  {
+   "id": "edecf6253e",
+   "text": "Standard bell",
+   "at": [
+    "theory/standard-bell:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "eded814423",
@@ -38265,6 +39862,14 @@
    "max": 180
   },
   {
+   "id": "f06510738d",
+   "text": "Shang mode: the five notes heard from the second, shang.",
+   "at": [
+    "theory/shang:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f06cab907c",
    "text": "A notch goes slowly up and down through ten sawtooths.",
    "at": [
@@ -38308,6 +39913,14 @@
    "at": [
     "presets/recipes:161 map:about"
    ]
+  },
+  {
+   "id": "f0bb521b53",
+   "text": "Ektal: a cycle of 12 beats, 2 + 2 + 2 + 2 + 2 + 2.",
+   "at": [
+    "theory/ektal:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f0cb01bba8",
@@ -38407,6 +40020,14 @@
    "at": [
     "effects/patch-spectral-freeze:7 design.dsp about="
    ]
+  },
+  {
+   "id": "f17c5fda0b",
+   "text": "Sa'idi: an iqa' of 8.",
+   "at": [
+    "theory/saidi:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f17d1191d3",
@@ -38790,6 +40411,14 @@
    ]
   },
   {
+   "id": "f3abaabd83",
+   "text": "Siguiriya: a compás of twelve beats.",
+   "at": [
+    "theory/siguiriya:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "f3b8880bab",
    "text": "Two against one",
    "at": [
@@ -38887,6 +40516,14 @@
    "at": [
     "studios/cabinet:69 step(recap)"
    ]
+  },
+  {
+   "id": "f4989d86fc",
+   "text": "Quarter tones: the octave in twenty-four equal steps.",
+   "at": [
+    "theory/quarter-tones:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "f4ad38b68f",
@@ -39732,6 +41369,14 @@
    ]
   },
   {
+   "id": "fa6b4b8c2e",
+   "text": "Quarter-comma meantone: pure major thirds, bought with slightly narrow fifths.",
+   "at": [
+    "theory/meantone:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fa6c4ba8fb",
    "text": "Press Show me. In the third part, tap the clap row directly under kicks 2, 4, 6 and 8. Leave the kicks in place.",
    "at": [
@@ -39884,6 +41529,14 @@
    ]
   },
   {
+   "id": "fb25f9c916",
+   "text": "Son clave, 2-3: five hits over two bars, two and then three.",
+   "at": [
+    "theory/son-clave-2-3:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fb49827a93",
    "text": "Orrery Rosin",
    "at": [
@@ -39996,6 +41649,22 @@
    ]
   },
   {
+   "id": "fbdfe2f068",
+   "text": "Baladi: an iqa' of 8.",
+   "at": [
+    "theory/baladi:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "fbe38101b6",
+   "text": "Ayyub",
+   "at": [
+    "theory/ayyub:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "fbf906531f",
    "text": "Light-Pen Sampler",
    "at": [
@@ -40066,6 +41735,14 @@
    "at": [
     "libraries/west200-control:293 @module about"
    ]
+  },
+  {
+   "id": "fc99f75dba",
+   "text": "Devr-i Turan: an usul of 7 beats.",
+   "at": [
+    "theory/devr-i-turan:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fca0b35cc2",
@@ -40140,6 +41817,14 @@
    "at": [
     "presets/inserts:335 map:about"
    ]
+  },
+  {
+   "id": "fcff5b9fa2",
+   "text": "Blues",
+   "at": [
+    "theory/blues:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fd1cab4e0d",
@@ -40279,6 +41964,14 @@
    "at": [
     "libraries/euro-shapers:128 @module"
    ]
+  },
+  {
+   "id": "fdab0d98a0",
+   "text": "Khanda chapu",
+   "at": [
+    "theory/khanda-chapu:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fdafc27ea0",

@@ -1,0 +1,27 @@
+# @title Dhamar
+# @about Dhamar: a cycle of 14 beats, 5 + 2 + 3 + 4.
+use "world"
+
+let rhythm = {
+  name: "Dhamar",
+  native: "धमार",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Players of the pakhawaj, the barrel drum of dhrupad",
+  pulses: 14,
+  groups: [5, 2, 3, 4],
+  step: 4,
+  tempo: 100,
+  hands: ["sam", "clap", "wave", "clap"],
+  strokes: "ka dhi ta dhi ta | dha - | ga ti ta | ti ta ta -",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "Fourteen beats in uneven pieces. It goes with a song form of the same name.",
+  varies: "Schools and players change the strokes. This is one usual form of the theka.",
+  sure: "sources",
+  source: ["Wikipedia: Dhamar (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/dhamar" thing=rhythm play=true

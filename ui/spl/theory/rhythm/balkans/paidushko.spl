@@ -1,0 +1,26 @@
+# @title Paidushko
+# @about Paidushko: a dance of 5 quick counts, 2 + 3.
+use "world"
+
+let rhythm = {
+  name: "Paidushko",
+  native: "пайдушко",
+  kind: "dance",
+  place: "Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 5,
+  groups: [2, 3],
+  step: 2,
+  tempo: 400,
+  strokes: "dum - | dum - ka",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Quick, slow. The step looks like a limp.",
+  varies: "The drummer's strokes are free. These mark where each step of the dance begins.",
+  sure: "sources",
+  source: ["Wikipedia: Aksak"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/paidushko" thing=rhythm play=true

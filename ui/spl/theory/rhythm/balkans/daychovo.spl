@@ -1,0 +1,26 @@
+# @title Daychovo
+# @about Daychovo: a dance of 9 quick counts, 2 + 2 + 2 + 3.
+use "world"
+
+let rhythm = {
+  name: "Daychovo",
+  native: "дайчово",
+  kind: "dance",
+  place: "Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 9,
+  groups: [2, 2, 2, 3],
+  step: 2,
+  tempo: 400,
+  strokes: "dum - | tak - | tak - | dum - ka",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Three quick and one slow: the same nine as the Turkish aksak.",
+  varies: "The drummer's strokes are free. These mark where each step of the dance begins.",
+  sure: "sources",
+  source: ["Wikipedia: Aksak"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/daychovo" thing=rhythm play=true

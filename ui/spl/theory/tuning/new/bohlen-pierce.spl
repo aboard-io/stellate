@@ -1,0 +1,20 @@
+# @title Bohlen-Pierce
+# @about Bohlen-Pierce: no octave: a twelfth in thirteen equal steps.
+
+let tuning = {
+  name: "Bohlen-Pierce",
+  kind: "tuning",
+  place: "Germany, the Netherlands and the United States",
+  region: "New",
+  who: "Heinz Bohlen, Kees van Prooijen and John Pierce, each on his own; now clarinet makers and composers",
+  steps: [0, 146.304, 292.608, 438.913, 585.217, 731.521, 877.825, 1024.13, 1170.434, 1316.738, 1463.042, 1609.347,
+    1755.651],
+  period: 1901.955,
+  use: "The home chord is 3:5:7. It suits tones with only odd harmonics, such as the clarinet or a square wave.",
+  phrases: [[1, 7, 11, 14]],
+  sure: "sources",
+  source: ["Wikipedia: Bohlen–Pierce scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/bohlen-pierce" thing=tuning play=true

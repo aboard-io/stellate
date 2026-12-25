@@ -1073,6 +1073,7 @@ window.S88App.splFiles = {
     "west200-generators",
     "west200-shapers",
     "widgets",
+    "world",
     "writing"
   ],
   "wipes": [
@@ -2949,6 +2950,7 @@ window.S88App.splLibraries = {
   "transform-lanes": {"funcs":{"lane_defs":[],"deck_defs":[],"lane_v2f":["ax","v"],"lane_f2v":["ax","f"],"lane_fmt_val":["ax","v"],"lane_repeat_cycle":["arr","cycle_len","num_cells"],"_apply_subbar_lane":["cur","ax","arr","b","div","bar_steps","ctx"],"_apply_one_lane":["cur","ax","arr","b","div","bar_steps","is_drums","voice","ctx"],"apply_lanes_pattern":["base_notes","base_len","num_bars","bar_steps","key_pc","scale_name","bar_chords","is_drums","state"],"transform_pattern_notes":["pat_notes","pat_len","bar_steps","key_pc","scale_name","ch_root","ch_tones","is_drums","ops","fit_strong"],"lane_render_view":["ax","vals","num_cells"]},"fields":{"deck_defs":["time","pitch","order","shape"]},"uses":["motif-ops"]},
   "universal-gm": {"funcs":{"universal_gm_families":[],"universal_gm_names":[],"_ugm_profile":["prog"],"neural9_cores":[],"physical_model_presets":[],"acoustic_drum_presets":[],"drum_circuit_presets":[],"_n9_circuit":["d"],"neural9_drum_kit_defaults":[],"neural9_core_voices":["core_idx"],"physical_program":["models","prog"],"neural9_recipes":[],"neural9_instrument":["core_a","core_b","prog_a","prog_b"],"universal_gm_chip":["prog_a","prog_b","chip_mode"],"universal_gm_continuum":["prog_a","prog_b"],"universal_gm_instrument":["prog"],"neural9_sound_presets":[]},"fields":{"_n9_circuit":["name","cat","sub","ca","cb","pa","pb","morph","matter","drive","uni","strike","bright","space"]},"uses":["instrument"]},
   "widgets": {"funcs":{"knob":["key","label","low","high","initial"],"toggle":["key","label","initial"],"xypad":["key","xlabel","ylabel","x","y"],"stepgrid":["key","label","rows","initial"],"wavecube":["key","table","x","y","z"]},"fields":{"knob":["kind","key","label","low","high","value"],"toggle":["kind","key","label","value"],"xypad":["kind","key","label","xlabel","ylabel","value","x","y"],"stepgrid":["kind","key","label","rows","value"],"wavecube":["kind","key","label","table","value","x","y","z"]},"uses":["controls"]},
+  "world": {"funcs":{"drum":["name","from","level"],"tuned_drum":["name","from","level","by"],"tabla":[],"tabla_strokes":[],"goblet_drum":[],"goblet_strokes":[],"timeline_drums":[],"clave_drums":[],"gamelan_drums":[],"palmas":[],"drum_kit":[],"two_hands":[],"tapan":[],"tapan_strokes":[]},"fields":{"drum":["name","from","level"],"tuned_drum":["name","from","level","by"],"tabla_strokes":["dha","dhin","dhi","na","ta","tin","ti","tu","ge","ga","dhage","ka","ki","ke","kat","ra"],"goblet_strokes":["dum","tak","ka","tek","te","ke"],"tapan_strokes":["dum","tak","ka"]},"uses":[]},
   "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course","notes","theory"]}
 };
 window.S88App.splMetadata = {

@@ -1,0 +1,23 @@
+# @title Cinquillo
+# @about The tresillo with two more hits: five over eight steps.
+use "world"
+
+let rhythm = {
+  name: "Cinquillo",
+  kind: "timeline",
+  place: "Cuba and the French Antilles",
+  region: "The Caribbean",
+  who: "Players of danzón in Cuba, bélé and biguine in Martinique",
+  pulses: 8,
+  groups: [2, 1, 2, 1, 2],
+  step: 2,
+  tempo: 190,
+  lines: {CLAVE: "x.xx.xx.", BEAT: "x...x..."},
+  kit: clave_drums(),
+  use: "Often answered by a plain bar or by a tresillo. In bélé the sticks called tibwa play it on the side of the drum.",
+  sure: "sources",
+  source: ["Wikipedia: Cinquillo", "Wikipedia: Tresillo (rhythm)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/caribbean/cinquillo" thing=rhythm play=true

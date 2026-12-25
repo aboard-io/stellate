@@ -1,0 +1,26 @@
+# @title Karşılama
+# @about Karşılama: a couple dance in nine, 2 + 2 + 2 + 3, on both sides of the Aegean.
+use "world"
+
+let rhythm = {
+  name: "Karşılama",
+  said: "Karsilamas in Greek",
+  kind: "dance",
+  place: "Northwest Turkey, Greece and Cyprus",
+  region: "West Asia",
+  who: "Couples facing each other, at weddings",
+  pulses: 9,
+  groups: [2, 2, 2, 3],
+  step: 2,
+  tempo: 330,
+  strokes: "dum - | tak - | dum - | tak tak tak",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Four small steps, the last one longer. The word means a meeting or a welcome.",
+  varies: "The strokes differ from town to town.",
+  sure: "own",
+  source: ["Wikipedia: Karsilamas", "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/turkey/karsilama" thing=rhythm play=true

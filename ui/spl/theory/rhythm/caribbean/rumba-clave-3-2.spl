@@ -1,0 +1,24 @@
+# @title Rumba clave, 3-2
+# @about Rumba clave, 3-2: five hits over two bars, three and then two, with the third hit one step later than in the son clave.
+use "world"
+
+let rhythm = {
+  name: "Rumba clave, 3-2",
+  kind: "timeline",
+  place: "Cuba",
+  region: "The Caribbean",
+  who: "Rumba groups: guaguancó, yambú and columbia",
+  pulses: 16,
+  groups: [4, 4, 4, 4],
+  step: 1,
+  tempo: 384,
+  lines: {CLAVE: "x..x...x..x.x...", SHAKER: "x.x.x.x.x.x.x.x.", BEAT: "x...x...x...x..."},
+  kit: clave_drums(),
+  use: "One hit moves by one step, and the whole feel changes with it.",
+  varies: "In practice the third and fourth hits often fall between the lines of the grid.",
+  sure: "sources",
+  source: ["Wikipedia: Clave (rhythm)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/caribbean/rumba-clave-3-2" thing=rhythm play=true

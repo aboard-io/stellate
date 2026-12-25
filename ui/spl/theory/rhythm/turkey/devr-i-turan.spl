@@ -1,0 +1,25 @@
+# @title Devr-i Turan
+# @about Devr-i Turan: an usul of 7 beats.
+use "world"
+
+let rhythm = {
+  name: "Devr-i Turan",
+  kind: "usul",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Learners who strike the knees in lessons, and players of the bendir, kudüm and darbuka",
+  pulses: 7,
+  groups: [2, 2, 3],
+  step: 2,
+  tempo: 210,
+  strokes: "düm - | tek - | düm tek tek",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Seven beats the other way round, 2 + 2 + 3.",
+  varies: "This is the plain form. Players fill it with smaller strokes, called velvele.",
+  sure: "own",
+  source: ["Wikipedia: Usul", "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/turkey/devr-i-turan" thing=rhythm play=true

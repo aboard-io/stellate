@@ -53,6 +53,7 @@ const meterOf = (/** @type {Song} */ s) => {
   if (Array.isArray(m.groups) && m.groups.length) out.groups = m.groups.slice();
   if (m.unmetered) out.unmetered = 1;
   if (m.cycleName) out.cycleName = m.cycleName;
+  if (m.step) out.step = m.step;
   return out;
 };
 const meterLabel = (/** @type {any} */ m) => m.unmetered ? 'Free' : (Array.isArray(m.groups) && m.groups.length ? m.groups.join('+') : m.num) + '/' + m.den;
@@ -63,7 +64,7 @@ C.defs('global', [
   // the song's own values, up top
   { id: 'song.bpm', args: {}, label: 'TEMPO', short: 'BPM', noIcon: 'a number', tip: 'Tempo in beats per minute', value: { path: () => ['bpm'], def: 120 }, gen: (c, r) => ({ value: 40 + Math.floor(r() * 200) }) },
   { id: 'song.swell', args: {}, label: 'SWELL', short: 'SWELL', noIcon: 'a number', tip: 'Each bar breathes: above 0 its first half goes faster and its second slower, below 0 the other way. The bar is as long as it was', value: { path: () => ['swell'], fmt: v => v + '%' }, gen: (c, r) => ({ value: Math.floor(r() * 101) - 50 }) },
-  { id: 'song.meter', args: { den: 'int?', num: 'int?', groups: 'list?', unmetered: 'int?', cycleName: 'str?' }, label: 'TIME SIGNATURE', noIcon: 'its label is the time', short: c => meterLabel(meterOf(c.s)), tip: 'How many beats a bar has, what note a beat is, optional cyclic groupings, or unmetered free pulse',
+  { id: 'song.meter', args: { den: 'int?', num: 'int?', groups: 'list?', unmetered: 'int?', cycleName: 'str?', step: 'int?' }, label: 'TIME SIGNATURE', noIcon: 'its label is the time', short: c => meterLabel(meterOf(c.s)), tip: 'How many beats a bar has, what note a beat is, optional cyclic groupings, or unmetered free pulse',
     when: (c, a) => (a.num != null || a.den != null || a.groups != null || a.unmetered != null || a.cycleName != null)
       && (a.num == null || (a.num >= 1 && a.num <= 32))
       && (a.den == null || [1, 2, 4, 8, 16].includes(a.den))
@@ -81,6 +82,8 @@ C.defs('global', [
       if (Array.isArray(groups) && groups.length) to.groups = groups;
       if (unmetered) to.unmetered = 1;
       if (cycleName) to.cycleName = cycleName;
+      const step = a.step != null ? a.step : kept && a.groups == null ? m.step || 0 : 0;
+      if (step) to.step = Math.min(8, step);
       return O.equal(c.s.meter, to) ? [] : [O.set(['meter'], to)];
     } },
   // the tempo curve: song.tempo's points over the bars, each with how the tempo goes on from it

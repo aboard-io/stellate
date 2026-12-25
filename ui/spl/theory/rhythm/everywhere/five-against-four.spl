@@ -1,0 +1,23 @@
+# @title Five against four
+# @about Five even hits in the time of four.
+use "world"
+
+let rhythm = {
+  name: "Five against four",
+  kind: "cross",
+  place: "Many places",
+  region: "Everywhere",
+  who: "Drummers and pianists",
+  pulses: 20,
+  groups: [5, 5, 5, 5],
+  step: 1,
+  tempo: 300,
+  lines: {RIGHT: "x...x...x...x...x...", LEFT: "x....x....x....x...."},
+  kit: two_hands(),
+  use: "Count twenty small steps: one hand on every fourth, the other on every fifth.",
+  sure: "sources",
+  source: ["Wikipedia: Polyrhythm"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/everywhere/five-against-four" thing=rhythm play=true

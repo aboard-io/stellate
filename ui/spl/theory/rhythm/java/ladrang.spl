@@ -1,0 +1,25 @@
+# @title Ladrang
+# @about Ladrang: a gamelan cycle of 32 beats, closed by the great gong.
+use "world"
+
+let rhythm = {
+  name: "Ladrang",
+  kind: "colotomy",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "A gamelan: the gongs mark the cycle and every other part fits inside it",
+  pulses: 32,
+  groups: [4, 4, 4, 4, 4, 4, 4, 4],
+  step: 2,
+  tempo: 110,
+  ends: true,
+  lines: {KEMPYANG: "x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.", KETHUK: ".x...x...x...x...x...x...x...x..", KENONG: ".......x.......x.......x.......x", KEMPUL: "...........x.......x.......x....", GONG: "...............................x"},
+  kit: gamelan_drums(),
+  use: "Thirty-two beats. Smaller gongs divide the time of larger ones by two, and again by two.",
+  varies: "The speed and how full each beat is change together. Those levels are called irama.",
+  sure: "sources",
+  source: ["Wikipedia: Colotomy"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/java/ladrang" thing=rhythm play=true

@@ -21,6 +21,7 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | [voices](voices), [instruments](instruments), [racks](racks) | Waves, instruments made of parts, modular synths |
 | [presets](presets) | The factory's sounds, kits, effect settings and grooves |
 | [genres](genres) | [What the composer knows of each genre](../../docs/GENRES.md) |
+| [theory](theory) | [Rhythms, scales and tunings of the world](../../docs/THEORY-PLAN.md), a folder for each place |
 | [pictures](pictures), [clip-mangles](clip-mangles) | [Scenes, and changes to a clip](../docs/spl-pictures.md) |
 | [studios](studios) | [Phone studios, rooms and desks](studios/README.md) |
 | [panels](panels) | [Tools for the notes you pick](../docs/panels.md) |

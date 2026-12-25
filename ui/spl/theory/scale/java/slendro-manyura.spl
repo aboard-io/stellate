@@ -1,0 +1,22 @@
+# @title Slendro, pathet manyura
+# @about Slendro, pathet manyura: five nearly even steps, with weight on 6 and 2.
+
+let scale = {
+  name: "Slendro, pathet manyura",
+  kind: "pathet",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "Gamelan players and singers",
+  steps: [0, 240, 480, 720, 960],
+  names: ["1", "2", "3", "5", "6"],
+  king: 5,
+  rests: [2, 5],
+  phrases: [[3, 2, 1, 0], [0, 1, 2, 3, 2]],
+  use: "A pathet is a way of using the notes: which are strong, which phrases close, and what hour it suits.",
+  varies: "Every gamelan is tuned to itself. This is a rounded average, not any one set.",
+  sure: "varies",
+  source: ["Wikipedia: Slendro", "The strong notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/java/slendro-manyura" thing=scale play=true

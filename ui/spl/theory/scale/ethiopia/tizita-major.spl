@@ -1,0 +1,23 @@
+# @title Tizita
+# @about Tizita: the scale of remembrance, named after its song.
+
+let scale = {
+  name: "Tizita",
+  native: "ትዝታ",
+  kind: "qenet",
+  place: "Ethiopia and Eritrea",
+  region: "Africa",
+  who: "Azmari singers with the masenqo and krar, and Ethio-jazz bands",
+  steps: [0, 200, 400, 700, 900],
+  names: ["C", "D", "E", "G", "A"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The word means memory, and the songs are about longing. A minor form lowers the third and the sixth.",
+  varies: "Players of masenqo and krar tune by ear; the keys are only near.",
+  sure: "own",
+  source: ["Wikipedia: Qenet", "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/ethiopia/tizita-major" thing=scale play=true

@@ -1,0 +1,20 @@
+# @title Slendro
+# @about Slendro: five nearly even steps to the octave.
+
+let tuning = {
+  name: "Slendro",
+  kind: "tuning",
+  place: "Java and Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "Gamelan makers and players",
+  steps: [0, 240, 480, 720, 960],
+  names: ["1", "2", "3", "5", "6"],
+  use: "The notes are 1, 2, 3, 5 and 6: there is no 4. Balinese pairs are tuned a little apart so that they beat.",
+  varies: "No two gamelans agree, and none is exactly even. This is the even average.",
+  phrases: [[1, 2, 3, 4, 5, 6]],
+  sure: "varies",
+  source: ["Wikipedia: Slendro"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/java/slendro" thing=tuning play=true

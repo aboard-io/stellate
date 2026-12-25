@@ -1,0 +1,23 @@
+# @title Three against two
+# @about Three even hits in the time of two: the crossing at the root of much West and Central African music, and of the hemiola in Europe.
+use "world"
+
+let rhythm = {
+  name: "Three against two",
+  kind: "cross",
+  place: "Many places",
+  region: "Everywhere",
+  who: "Drummers across West and Central Africa, pianists, dancers",
+  pulses: 6,
+  groups: [3, 3],
+  step: 2,
+  tempo: 300,
+  lines: {RIGHT: "x.x.x.", LEFT: "x..x.."},
+  kit: two_hands(),
+  use: "One hand keeps two, the other three. They start together and meet again only at the next start. In Ewe drumming the two sides are one thing, not two rhythms that quarrel.",
+  sure: "sources",
+  source: ["Wikipedia: Polyrhythm", "Wikipedia: Ewe music", "Wikipedia: Hemiola"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/everywhere/three-against-two" thing=rhythm play=true

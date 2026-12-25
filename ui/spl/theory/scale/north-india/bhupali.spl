@@ -1,0 +1,28 @@
+# @title Bhupali
+# @about Bhupali: five notes and no more.
+
+let scale = {
+  name: "Bhupali",
+  native: "भूपाली",
+  said: "Mohanam in the south",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 200, 400, 700, 900],
+  names: ["Sa", "Re", "Ga", "Pa", "Dha"],
+  up: [1, 2, 3, 4, 5],
+  down: [1, 2, 3, 4, 5],
+  king: 3,
+  second: 5,
+  rests: [1, 3],
+  phrases: [[3, 2, 1, 0, 1, 2, 3], [4, 3, 5, 4, 3, 2, 1]],
+  time: "Early evening",
+  use: "Its notes are the major pentatonic. What makes it Bhupali is the weight on Ga and the way it moves.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side.",
+  sure: "sources",
+  source: ["Wikipedia: Bhupali"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/bhupali" thing=scale play=true

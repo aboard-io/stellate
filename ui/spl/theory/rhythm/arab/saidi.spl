@@ -1,0 +1,27 @@
+# @title Sa'idi
+# @about Sa'idi: an iqa' of 8.
+use "world"
+
+let rhythm = {
+  name: "Sa'idi",
+  native: "صعيدي",
+  kind: "iqa'",
+  place: "Upper Egypt",
+  region: "West Asia",
+  who: "Players of the darbuka and the riqq",
+  pulses: 8,
+  groups: [4, 4],
+  step: 2,
+  tempo: 220,
+  strokes: "dum tak - dum | dum - tak -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "The two dums stand together in the middle. It goes with the stick dance of Upper Egypt.",
+  varies: "This is the skeleton. The drummer fills between the strokes and never plays it bare for long.",
+  sure: "own",
+  source: ["Wikipedia: Rhythm in Arabic music",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/arab/saidi" thing=rhythm play=true

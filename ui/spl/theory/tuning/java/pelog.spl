@@ -1,0 +1,20 @@
+# @title Pelog
+# @about Pelog: seven uneven steps, small ones beside large.
+
+let tuning = {
+  name: "Pelog",
+  kind: "tuning",
+  place: "Java, Indonesia",
+  region: "Southeast Asia",
+  who: "Gamelan makers and players",
+  steps: [0, 120, 270, 540, 670, 785, 950],
+  names: ["1", "2", "3", "4", "5", "6", "7"],
+  use: "Most pieces use five of the seven.",
+  varies: "Every set differs. A study of 27 Central Javanese gamelans (Surjodiningrat, 1972) found them near to steps of a ninth of an octave.",
+  phrases: [[1, 2, 3, 5, 6, 8]],
+  sure: "varies",
+  source: ["Wikipedia: Pelog"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/java/pelog" thing=tuning play=true

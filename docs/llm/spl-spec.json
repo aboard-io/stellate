@@ -2297,6 +2297,25 @@
         "xypad"
       ]
     },
+    "world": {
+      "uses": [],
+      "exports": [
+        "clave_drums",
+        "drum",
+        "drum_kit",
+        "gamelan_drums",
+        "goblet_drum",
+        "goblet_strokes",
+        "palmas",
+        "tabla",
+        "tabla_strokes",
+        "tapan",
+        "tapan_strokes",
+        "timeline_drums",
+        "tuned_drum",
+        "two_hands"
+      ]
+    },
     "writing": {
       "uses": [
         "course",
@@ -7350,6 +7369,7 @@
       "groups",
       "unmetered",
       "cycleName",
+      "step",
       "value"
     ],
     "song.mode": [
@@ -8114,6 +8134,24 @@
     "tempo.shape": [
       "index",
       "to",
+      "value"
+    ],
+    "theory.clear": [
+      "what",
+      "value"
+    ],
+    "theory.fit": [
+      "t",
+      "value"
+    ],
+    "theory.use": [
+      "id",
+      "thing",
+      "play",
+      "tempo",
+      "value"
+    ],
+    "theory.why": [
       "value"
     ],
     "track.add": [

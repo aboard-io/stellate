@@ -1,0 +1,27 @@
+# @title Maqsum
+# @about Maqsum: an iqa' of 8.
+use "world"
+
+let rhythm = {
+  name: "Maqsum",
+  native: "مقسوم",
+  kind: "iqa'",
+  place: "Egypt, the Levant and beyond",
+  region: "West Asia",
+  who: "Players of the darbuka and the riqq",
+  pulses: 8,
+  groups: [4, 4],
+  step: 2,
+  tempo: 220,
+  strokes: "dum tak - tak | dum - tak -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "One low stroke at the start and one in the middle. It is under a great deal of Egyptian song and dance.",
+  varies: "This is the skeleton. The drummer fills between the strokes and never plays it bare for long.",
+  sure: "own",
+  source: ["Wikipedia: Rhythm in Arabic music",
+    "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/arab/maqsum" thing=rhythm play=true

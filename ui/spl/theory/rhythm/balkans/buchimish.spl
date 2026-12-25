@@ -1,0 +1,26 @@
+# @title Buchimish
+# @about Buchimish: a dance of 15 quick counts, 2 + 2 + 2 + 2 + 3 + 2 + 2.
+use "world"
+
+let rhythm = {
+  name: "Buchimish",
+  native: "бучимиш",
+  kind: "dance",
+  place: "Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 15,
+  groups: [2, 2, 2, 2, 3, 2, 2],
+  step: 2,
+  tempo: 400,
+  strokes: "dum - | tak - | tak - | tak - | dum - ka | tak - | tak -",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Fifteen, in seven steps. The fifth is the long one.",
+  varies: "The drummer's strokes are free. These mark where each step of the dance begins.",
+  sure: "sources",
+  source: ["Wikipedia: Aksak"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/buchimish" thing=rhythm play=true

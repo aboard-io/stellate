@@ -1,0 +1,20 @@
+# @title Pelog in ninths
+# @about Pelog in ninths: pelog as seven out of nine equal steps.
+
+let tuning = {
+  name: "Pelog in ninths",
+  kind: "tuning",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "A model made by researchers, not a set of instruments",
+  steps: [0, 133.333, 266.667, 533.333, 666.667, 800, 933.333],
+  names: ["1", "2", "3", "4", "5", "6", "7"],
+  use: "A tidy model of an untidy thing. Compare it with the other pelog.",
+  varies: "It fits an average. No set of instruments has these exact steps.",
+  phrases: [[1, 2, 3, 5, 6, 8]],
+  sure: "varies",
+  source: ["Wikipedia: Pelog", "Which seven of the nine: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/java/pelog-ninths" thing=tuning play=true

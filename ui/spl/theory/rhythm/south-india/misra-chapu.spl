@@ -1,0 +1,27 @@
+# @title Misra chapu
+# @about Misra chapu: seven quick counts, 3 + 4.
+use "world"
+
+let rhythm = {
+  name: "Misra chapu",
+  native: "మిశ్ర చాపు",
+  kind: "tala",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, who keep it with the hand, and mridangam players",
+  pulses: 7,
+  groups: [3, 4],
+  step: 2,
+  tempo: 260,
+  hands: ["clap", "clap"],
+  strokes: "tin - na | dha - tin -",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "Felt as a short part and a long one. Many slow songs called padams are set to it.",
+  varies: "The drummer has no fixed pattern for a tala. The strokes here only mark the hand signs.",
+  sure: "sources",
+  source: ["Wikipedia: Tala (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/south-india/misra-chapu" thing=rhythm play=true

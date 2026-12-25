@@ -1,0 +1,26 @@
+# @title Rast
+# @about Rast: the maqam others are measured by, with a third between major and minor.
+
+let scale = {
+  name: "Rast",
+  native: "راست",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 200, 350, 500, 700, 900, 1050],
+  names: ["C", "D", "E half-flat", "F", "G", "A", "B half-flat"],
+  up: [1, 2, 3, 4, 5, 6, 7],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  parts: ["Rast on 1", "Rast on 5"],
+  use: "It opens low, round its first note, then settles on the fifth. Coming down, the seventh is often a plain flat.",
+  varies: "Written to the nearest quarter tone. Players place the half-flats by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "sources",
+  source: ["Wikipedia: Rast (maqam)", "Wikipedia: Arabic maqam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/rast" thing=scale play=true

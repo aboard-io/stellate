@@ -1,0 +1,20 @@
+# @title Slendro, uneven
+# @about Slendro, uneven: a slendro as one set might have it.
+
+let tuning = {
+  name: "Slendro, uneven",
+  kind: "tuning",
+  place: "Java, Indonesia",
+  region: "Southeast Asia",
+  who: "One set of instruments",
+  steps: [0, 231, 474, 717, 955],
+  names: ["1", "2", "3", "5", "6"],
+  use: "Play it beside the even one. Small differences are what gives a gamelan its own voice.",
+  varies: "The set is not named where we found these figures (our drone tunings), so take it as an example only.",
+  phrases: [[1, 2, 3, 4, 5, 6]],
+  sure: "varies",
+  source: ["The program's drone tunings"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/java/slendro-one-set" thing=tuning play=true

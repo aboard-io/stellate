@@ -1,0 +1,74 @@
+// The theory shelf (docs/THEORY-PLAN.md): every rhythm, scale and tuning of ui/spl/theory/{rhythm,scale,tuning}/PLACE/NAME.spl
+// run, checked, and written as one file the program reads, ui/spl/theory/index.json.
+//   node tools/spl_world.mjs           write it
+//   node tools/spl_world.mjs --check   say if it is out of date, or if a value is wrong
+// What is checked: a name, a place, who plays it, how it is used, a source and how sure (sources, varies, own); a rhythm's
+// groups add up to its pulses, there is a stroke or nothing for every pulse, every stroke is one its drums have, every
+// drum is a pad of a kit the program has; a scale's steps climb inside its period, and its ways, rests and phrases
+// name notes it has.
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+const UI = fileURLToPath(new URL('../ui/', import.meta.url)), DIR = join(UI, 'spl/theory'), OUT = join(DIR, 'index.json');
+const read = f => readFileSync(join(UI, f), 'utf8');
+const box = vm.createContext({ window: { S88: {} }, console });
+for (const f of ['os/core/spl.js', 'os/music/world.js']) vm.runInContext(read(f), box, { filename: f });
+const { S88Spl: Spl, S88World: W } = box.window;
+const kits = new Map(JSON.parse(read('presets/kits.json')).map(k => [k.name.toUpperCase(), (k.kit || []).map(p => String(p.name).toUpperCase())]));
+const FIELDS = {
+  rhythm: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'pulses', 'groups', 'step', 'triple', 'ends', 'tempo', 'hands', 'counts', 'strokes', 'hits', 'lines', 'late', 'kit', 'use', 'varies', 'sure', 'source'],
+  scale: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'steps', 'period', 'names', 'up', 'down', 'king', 'second', 'rests', 'parts', 'phrases', 'time', 'use', 'varies', 'sure', 'source'],
+  tuning: ['id', 'name', 'native', 'said', 'kind', 'place', 'region', 'who', 'steps', 'period', 'names', 'ratios', 'phrases', 'use', 'varies', 'sure', 'source'],
+};
+export const REGIONS = ['Everywhere', 'Africa', 'West Asia', 'South Asia', 'Southeast Asia', 'East Asia', 'Europe', 'The Caribbean', 'North America', 'South America', 'Oceania', 'New'];
+const HANDS = ['sam', 'clap', 'wave', 'laghu', 'drutam', 'anudrutam'];
+export function check(kind, x) {
+  const bad = [], no = (t, why) => { if (t) bad.push(why); }, int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  for (const k of Object.keys(x)) no(!FIELDS[kind].includes(k), 'has ' + k + ', which no ' + kind + ' has');
+  for (const k of ['name', 'kind', 'place', 'region', 'who', 'use']) no(typeof x[k] !== 'string' || !x[k], 'has no ' + k);
+  no(!REGIONS.includes(x.region), 'is in the region ' + x.region + ', not one of ' + REGIONS.join(', '));
+  no(!['sources', 'varies', 'own'].includes(x.sure), 'does not say how sure it is (sources, varies or own)');
+  no(!Array.isArray(x.source) || !x.source.length, 'names no source'); no(x.sure === 'varies' && !x.varies, 'varies, and does not say how');
+  if (kind === 'rhythm') {
+    const n = x.pulses, rows = (x.kit || []).map(k => k.name);
+    no(!int(n, 1, 64), 'has no pulses'); no(!int(x.step, 1, 8), 'has no step (grid steps a pulse, 1 to 8)'); no(n * x.step > 256, 'is longer than a pattern'); no(!(x.tempo >= 20 && x.tempo <= 900), 'has no tempo');
+    no(!Array.isArray(x.groups) || x.groups.reduce((a, b) => a + b, 0) !== n, 'has groups that do not add up to its pulses');
+    if (x.hands) { no(x.hands.length !== x.groups.length, 'has a hand sign too many or too few'); for (const h of x.hands) no(!HANDS.includes(h), 'has the hand sign ' + h + ', not one of ' + HANDS.join(', ')); }
+    if (x.counts) no(x.counts.length !== n, 'has counts for ' + x.counts.length + ' pulses of ' + n);
+    no(!x.strokes && !x.lines, 'has neither strokes nor lines');
+    if (x.strokes) { const p = W.pulsesOf(x.strokes); no(p.length !== n, 'has strokes for ' + p.length + ' pulses of ' + n); for (const w of new Set(p.flat())) no(w !== '-' && !(x.hits || {})[w], 'has the stroke ' + w + ', which its drums do not'); for (const [w, l] of Object.entries(x.hits || {})) for (const r of l) no(!rows.includes(r), 'plays ' + w + ' on ' + r + ', which its kit has not'); }
+    for (const [r, l] of Object.entries(x.lines || {})) { no(!rows.includes(r), 'has a line for ' + r + ', which its kit has not'); no(!/^[xXo.]+$/.test(l), 'has a line that is not x, X, o and .: ' + l); no(l.length > n, 'has a line longer than its cycle: ' + r); }
+    for (const k of x.kit || []) { const [kit, pad] = String(k.from).split('/'); no(!(kits.get(kit.toUpperCase()) || []).includes(String(pad).toUpperCase()), 'plays ' + k.from + ', which no kit has'); no(!int(k.level, 1, 127), 'has a drum with no level'); }
+    no(!(x.kit || []).length || x.kit.length > 8, 'has no kit, or one of more than 8 drums');
+    const hits = bad.length ? [] : W.hits(x); no(!bad.length && !hits.length, 'plays nothing');
+  } else {
+    const s = x.steps || [], per = x.period || 1200, n = s.length; no(s[0] !== 0, 'does not start at 0'); no(s.some((c, i) => i && !(c > s[i - 1])) || s[n - 1] >= per, 'has steps that do not climb inside its period'); no(!n || n > 64, 'has no steps');
+    if (x.names) no(x.names.length !== n, 'has ' + x.names.length + ' names for ' + n + ' notes'); if (x.ratios) no(x.ratios.length !== n, 'has ratios for some notes only');
+    for (const k of ['up', 'down', 'rests']) for (const d of x[k] || []) no(!int(d, 1, n), 'has ' + k + ' with the note ' + d); for (const k of ['king', 'second']) if (x[k] != null) no(!int(x[k], 1, n), 'has no note ' + x[k] + ' for ' + k);
+    for (const p of x.phrases || []) for (const d of p) no(!int(d, 1 - n, 2 * n + 1), 'has a phrase with the note ' + d);
+    if (!bad.length && W.fits(x)) { const keys = W.keys(x); no(new Set(keys).size !== n || keys.some((k, i) => i && k <= keys[i - 1]), 'does not fit on the keys: ' + keys); const t = W.tuning(x); no(t && t.scale.some((c, i) => i && c <= t.scale[i - 1]), 'makes a tuning that does not climb'); }
+  }
+  return bad;
+}
+const files = dir => readdirSync(join(DIR, dir), { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1).flatMap(f => f.isDirectory() ? files(dir + '/' + f.name) : f.name.endsWith('.spl') ? [dir + '/' + f.name] : []);
+export async function gather() {
+  const list = [], errors = [];
+  for (const kind of ['rhythm', 'scale', 'tuning']) for (const f of files(kind)) {
+    const id = f.slice(0, -4), text = readFileSync(join(DIR, f), 'utf8'); let got = null;
+    const r = await Spl.run(text, { song: () => ({}), has: c => c === 'theory.use', check: () => [], whyNot: () => '', lib: n => { try { return read('spl/libraries/' + n + '.spl'); } catch { return null; } }, exec: (c, a) => { got = a; return true; } });
+    if (!r.ok) { errors.push(f + ', line ' + r.line + ': ' + r.error); continue; }
+    if (!got || got.id !== id || !got.thing) { errors.push(f + ': its last line is not  theory.use id="' + id + '" thing=' + kind); continue; }
+    if (f.split('/').length !== 3) errors.push(f + ': a file is ' + kind + '/PLACE/NAME.spl');
+    if (!/^# @title .+/.test(text) || !/^# @about .+/m.test(text)) errors.push(f + ': no # @title or # @about');
+    const x = JSON.parse(JSON.stringify(Object.assign({ id }, got.thing))); errors.push(...check(kind, x).map(b => f + ' ' + b)); list.push(x);
+  }
+  return { list, errors, text: '[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n' };
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const { list, errors, text } = await gather();
+  if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+  const n = k => list.filter(x => x.id.startsWith(k)).length, said = n('rhythm') + ' rhythms, ' + n('scale') + ' scales, ' + n('tuning') + ' tunings';
+  if (process.argv.includes('--check')) { let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ } if (was !== text) { console.error('ui/spl/theory/index.json is out of date: node tools/spl_world.mjs'); process.exit(1); } console.log('ui/spl/theory/index.json: up to date (' + said + ')'); }
+  else { writeFileSync(OUT, text); console.log(said); }
+}

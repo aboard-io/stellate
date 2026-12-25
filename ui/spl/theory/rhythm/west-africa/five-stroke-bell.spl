@@ -1,0 +1,23 @@
+# @title Five-stroke bell
+# @about Five hits over twelve pulses: 2 + 2 + 3 + 2 + 3.
+use "world"
+
+let rhythm = {
+  name: "Five-stroke bell",
+  kind: "timeline",
+  place: "West and Central Africa",
+  region: "Africa",
+  who: "Ensembles from Ghana to Mozambique, and Cuba",
+  pulses: 12,
+  groups: [3, 3, 3, 3],
+  step: 2,
+  tempo: 360,
+  lines: {BELL: "x.x.x..x.x..", BEAT: "x..x..x..x.."},
+  kit: timeline_drums(),
+  use: "In triple time it does the work the son clave does over sixteen steps.",
+  sure: "sources",
+  source: ["Wikipedia: Bell pattern", "Wikipedia: Clave (rhythm)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/west-africa/five-stroke-bell" thing=rhythm play=true

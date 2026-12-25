@@ -1,0 +1,22 @@
+# @title Yo
+# @about Yo: five notes with no half steps, bright beside the in scale.
+
+let scale = {
+  name: "Yo",
+  native: "陽",
+  kind: "scale",
+  place: "Japan",
+  region: "East Asia",
+  who: "Folk singers, and gagaku and Buddhist chant in related forms",
+  steps: [0, 200, 500, 700, 900],
+  names: ["D", "E", "G", "A", "B"],
+  king: 4,
+  rests: [1, 3, 4],
+  phrases: [[1, 2, 3, 4], [5, 4, 3, 2, 1]],
+  use: "Folk song treats it as two fourths with a note inside each.",
+  sure: "sources",
+  source: ["Wikipedia: Yo scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/japan/yo" thing=scale play=true

@@ -1,0 +1,25 @@
+# @title Yürük semâî
+# @about Yürük semâî: an usul of 6 beats.
+use "world"
+
+let rhythm = {
+  name: "Yürük semâî",
+  kind: "usul",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Learners who strike the knees in lessons, and players of the bendir, kudüm and darbuka",
+  pulses: 6,
+  groups: [3, 3],
+  step: 2,
+  tempo: 250,
+  strokes: "düm tek tek | düm tek -",
+  hits: goblet_strokes(),
+  kit: goblet_drum(),
+  use: "Six quick beats, for the last vocal piece of a classical suite and for many devotional songs.",
+  varies: "This is the plain form. Players fill it with smaller strokes, called velvele.",
+  sure: "own",
+  source: ["Wikipedia: Usul", "The strokes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/turkey/yuruk-semai" thing=rhythm play=true

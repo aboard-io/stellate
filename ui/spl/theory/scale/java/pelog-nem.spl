@@ -1,0 +1,22 @@
+# @title Pelog, pathet nem
+# @about Pelog, pathet nem: five of pelog's seven notes: 1, 2, 3, 5 and 6.
+
+let scale = {
+  name: "Pelog, pathet nem",
+  kind: "pathet",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "Gamelan players and singers",
+  steps: [0, 120, 270, 670, 785],
+  names: ["1", "2", "3", "5", "6"],
+  king: 5,
+  rests: [2, 5],
+  phrases: [[3, 2, 1], [5, 4, 3, 2]],
+  use: "Pathet lima and pathet nem use this set. Pathet barang puts 7 in the place of 1. The note 4 passes by as an ornament.",
+  varies: "Every gamelan is tuned to itself. This is a rounded average, not any one set.",
+  sure: "varies",
+  source: ["Wikipedia: Pelog"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/java/pelog-nem" thing=scale play=true
