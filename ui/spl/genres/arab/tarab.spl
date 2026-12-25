@@ -69,7 +69,7 @@ let reading = {
   when: "The word is medieval; the concert style here is of the 1930s to the 1960s",
   from: ["Ottoman and Arab art music", "Qur'an recitation", "muwashshah"],
   led_to: ["film song", "arab pop"],
-  hear: ["Al-Atlal, Umm Kulthum, 1966 (own year)", "Enta Omri, Umm Kulthum, 1964 (own)"],
+  hear: ["Al-Atlal, Umm Kulthum, 1966", "Enta Omri, Umm Kulthum, 1964"],
   articles: [
     "Tarab",
     "Umm Kulthum",
@@ -80,7 +80,7 @@ let reading = {
     "Al-Atlal",
   ],
   sure: "fairly",
-  own: ["The strokes of maqsum, the tempo, and the years"],
+  own: ["The strokes of maqsum, the tempo, and the year of Enta Omri"],
   cannot: [
     "The qanun is a koto: we have no qanun, and no ney",
     "The half-flat steps stand still: singers move them, higher going up",

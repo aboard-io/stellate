@@ -71,7 +71,7 @@ let reading = {
   when: "A court office for it was founded in 701. This repertory came from Tang China",
   from: ["Tang court music", "music of the Korean kingdoms", "older song of the Japanese court"],
   led_to: ["etenraku imayo", "Kuroda-bushi", "20th-century concert music"],
-  hear: ["Etenraku, in hyojo", "Bairo (own)"],
+  hear: ["Etenraku, in hyojo", "Bairo"],
   articles: ["Gagaku", "Etenraku", "Hichiriki"],
   sure: "fairly",
   own: ["Tempo in numbers, the order of entries, where the strokes of the cycle fall"],

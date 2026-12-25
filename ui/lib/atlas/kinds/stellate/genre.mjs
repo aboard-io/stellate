@@ -122,7 +122,7 @@ const READING = {
   defines: 'What makes it this', how: 'How it goes', rhythm: 'Rhythm', melody: 'Melody', harmony: 'Harmony',
   instruments: 'Instruments', form: 'Form', production: 'Production', story: 'Where it comes from',
   who: 'Who', where: 'Where', when: 'When', from: 'Came from', led: 'Led to', hear: 'Pieces to hear',
-  cannot: 'What this cannot do', articles: 'Read in Wikipedia', sure: 'How sure', own: 'Not from Wikipedia'
+  cannot: 'What this cannot do', articles: 'Read in Wikipedia', sources: 'Where this is from', sure: 'How sure', own: 'Not from Wikipedia'
 };
 
 /** What the music is, from the script's own reading, as parts of a sheet. `say` gives the words for a key of READING.
@@ -131,7 +131,7 @@ export function reading(r, say = k => READING[/** @type {keyof typeof READING} *
   if (!r) return [];
   const words = (/** @type {string[]} */ keys) => keys.map(k => {
     const v = r[k === 'led' ? 'led_to' : k];
-    return [say(k), Array.isArray(v) ? v.join(', ') : word(v)];
+    return [say(k), Array.isArray(v) ? v.join(k === 'own' ? '. ' : ', ') : word(v)];
   }).filter(f => f[1]);
   const part = (/** @type {string} */ k) => list(r[k]).length ? {name: say(k), list: r[k]} : null;
   const facts = (/** @type {string} */ k, /** @type {string[]} */ keys) => {
@@ -140,7 +140,7 @@ export function reading(r, say = k => READING[/** @type {keyof typeof READING} *
   };
   return [part('defines'), facts('how', ['rhythm', 'melody', 'harmony', 'instruments', 'form', 'production']),
     facts('story', ['who', 'where', 'when', 'from', 'led']), part('hear'), part('cannot'),
-    facts('articles', ['articles', 'sure']), part('own')].filter(Boolean);
+    facts('sources', ['articles', 'own', 'sure'])].filter(Boolean);
 }
 
 /** @param {import('./common.mjs').File} file */

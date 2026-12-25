@@ -65,9 +65,9 @@ let reading = {
   when: "The sound here is of the middle 1950s, a grown-up child of bebop",
   from: ["bebop", "blues", "gospel", "rhythm and blues"],
   led_to: ["soul jazz", "post-bop", "modal jazz"],
-  hear: ["Moanin', Art Blakey and the Jazz Messengers", "Song for My Father, Horace Silver (own)"],
+  hear: ["Moanin', Art Blakey and the Jazz Messengers", "Song for My Father, Horace Silver"],
   articles: ["Jazz", "Hard bop", "Swing (jazz performance style)", "Moanin'"],
   sure: "well",
-  own: ["Tempos, walking bass and the 32 bars are common knowledge, not in the articles read"],
+  own: ["Tempos, the walking bass, the 32 bars, and Song for My Father"],
   cannot: ["A soloist here does not hear the drummer: the answers are arranged, not listened for"],
 }

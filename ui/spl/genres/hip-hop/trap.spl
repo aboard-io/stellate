@@ -71,9 +71,9 @@ let reading = {
   when: "The word is of the 1990s; the style of about 2003",
   from: ["Southern hip-hop", "gangsta rap", "crunk"],
   led_to: ["drill", "trap pop", "electronic trap", "Latin trap"],
-  hear: ["Trap Muzik, T.I., 2003 (own)", "Thug Motivation 101, Young Jeezy, 2005 (own)"],
+  hear: ["Trap Muzik, T.I., 2003", "Thug Motivation 101, Young Jeezy, 2005"],
   articles: ["Trap music"],
   sure: "well",
-  own: ["The two records and their years"],
+  own: ["Thug Motivation 101"],
   cannot: ["The voice raps in syllables, not words"],
 }

@@ -53,9 +53,9 @@ let reading = {
   when: "About 750 to the 10th century",
   from: ["Old Roman chant", "Gallican chant", "psalm singing"],
   led_to: ["sequence", "organum", "medieval and Renaissance polyphony"],
-  hear: ["Dies irae", "Veni Creator Spiritus (own)", "Salve Regina (own)"],
+  hear: ["Dies irae", "Veni Creator Spiritus", "Salve Regina"],
   articles: ["Gregorian chant"],
   sure: "well",
-  own: ["The tempo is only how fast this program counts its notes"],
+  own: ["Veni Creator, Salve Regina, and the tempo: only how fast this program counts its notes"],
   cannot: ["No Latin words", "One mode only, the first"],
 }

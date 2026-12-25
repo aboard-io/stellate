@@ -466,7 +466,7 @@ const castable = snd => CAST_SOLO.test(snd || '') || CAST_CHOIR.test(snd || '');
 // where the genre's lead sings, its line in the singer's register (else the instrument's own range)
 /** @param {BandGenre} g @param {number} m @returns {number[]} */
 B.castRange = (g, m) => { const o = 12 * (g.octaves?.[m] || 0), r = registerOf(g, m); return o ? r.map(n => clamp(n + o, 0, 127)) : r; };   // (an octave up or down, where the genre says so)
-const registerOf = (g, m) => {
+const registerOf = (/** @type {BandGenre} */ g, /** @type {number} */ m) => {
   const snd = B.soundFor(g, m), own = B.rangeFor(snd, m);
   if (m !== 3 || !castable(snd)) return own;
   const v = B.vocalStyleFor(g);
@@ -1640,7 +1640,7 @@ function composer(K, form, H, seed) {
           // A shared displacement at each onset keeps simultaneous voices together.
           p.notes.forEach(x => { if (x.s) x.o = clamp((x.o || 0) + hash(seed, bar, x.s) % 25 - 12, -48, 48); });
         }
-        if (m && gx.g.octaves?.[m]) p.notes.forEach(x => { x.n += 12 * gx.g.octaves[m]; });
+        const up = 12 * (gx.g.octaves?.[m] || 0); if (m && up) p.notes.forEach(x => { x.n += up; });
         if (m) foldBar(p.notes, B.castRange(gx.g, m));
         parts[m] = stop(bar, m, p);
       }
@@ -1653,7 +1653,7 @@ function composer(K, form, H, seed) {
     const turned = !guest && want.includes(3) && G0.turns ? E.refrain({ ...near, bars: out[3], turns: G0.turns, secs, total, starts: B.pulse(K.meter).starts, scale: secs[0].gx.subj, key: K.key, range: B.castRange(G0, 3) }) : null, all = turned && out[3].map((l, bar) => turned[bar].length ? turned[bar] : l);
     if (turned) out[3] = out[3].map((l, bar) => E.replying(G0.turns, secs, bar) ? [] : l);
     if (G0.timeline) for (const m of want) if (m) out[m] = E.timeline(out[m], G0.timeline, near);
-    if (!guest && want.includes(2) && G0.practice === 'HETEROPHONY') { const tune = want.includes(3) ? all || out[3] : (listenTo && listenTo[3]) || []; const own = out[2]; if (tune.some(l => l?.length)) out[2] = E.varied({ ...near, bars: own.map((_, bar) => tune[bar] || []), scale: secs[0].gx.subj, key: K.key, range: B.castRange(G0, 2) }).map((l, bar) => l.length || secs[secAt(bar)].role !== 'SOLO' ? l : own[bar]); }
+    if (!guest && want.includes(2) && G0.practice === 'HETEROPHONY') { const tune = want.includes(3) ? all || out[3] : (listenTo && listenTo[3]) || []; const own = out[2]; if (tune.some((/** @type {any} */ l) => l?.length)) out[2] = E.varied({ ...near, bars: own.map((_, bar) => tune[bar] || []), scale: secs[0].gx.subj, key: K.key, range: B.castRange(G0, 2) }).map((/** @type {BandNote[]} */ l, /** @type {number} */ bar) => l.length || secs[secAt(bar)].role !== 'SOLO' ? l : own[bar]); }
     const whole = !guest && (all || secs.some(s => s.with)) ? out.map((l, m) => m === 3 && all || l) : null;   // (what each would play: who listens to them hears it, seated or not)
     if (!guest) for (const m of want) out[m] = E.seated(out[m], secs, SEATED[m]);
     // a long note rings into the next bar through its rests, never over the member's next note
@@ -3542,7 +3542,7 @@ B.build = (song, o) => {
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
   turning.play(dialled(res.bars, reach(g)), dials);
   if (ch) ch.lyrics = res.bars.map(rows => rows.flat().map(x => x.tok).filter(Boolean).join(' '));
-  const before = res.bars.map((l, m) => l.map((b, i) => (b?.length ? b : res.whole?.[m]?.[i] || []).map(x => ({ ...x }))));   // (what the players beside the four listen to: company.js)
+  const whole = /** @type {BandPlayed} */ (res).whole, before = res.bars.map((l, m) => l.map((b, i) => (b?.length ? b : whole?.[m]?.[i] || []).map(x => ({ ...x }))));   // (what the players beside the four listen to: company.js)
   if (lift) applyLift(res.bars, lift, [1, 2, 3], m => B.castRange(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
   const out = B.initSong(0);
@@ -3678,7 +3678,7 @@ function fromBand(song) {
   const ctx = /** @type {Map<string, BandGx>} */ (new Map());
   /** @param {string} name @returns {BandGx} */
   const gxOf = name => { if (!ctx.has(name)) { const g = /** @type {BandGenre} */ (B.genre(name) || B.genre(b.genre)); ctx.set(name, genreCtx(name === b.genre ? B.rollGenre(g, b.seed >>> 0, b.takes) : g, name === b.genre ? b.themes : null, K.BN)); } return /** @type {BandGx} */ (ctx.get(name)); };
-  const secs = b.form.map(f => ({ role: f.role, start: f.start, bars: f.bars, nth: f.nth | 0, solo: /** @type {number} */ (f.solo) | 0, level: f.level, stop: f.stop, fill: f.fill, bend: f.bend, cyc: f.cyc | 0, ...(f.label ? { label: f.label } : {}), ...(f.with ? { with: f.with } : {}), gx: f.pt ? sectionGx(gxOf(f.genre || b.genre), f.pt.slice(1), f.pt[0]) : gxOf(f.genre || b.genre) }));
+  const secs = b.form.map((/** @type {any} */ f) => ({ role: f.role, start: f.start, bars: f.bars, nth: f.nth | 0, solo: /** @type {number} */ (f.solo) | 0, level: f.level, stop: f.stop, fill: f.fill, bend: f.bend, cyc: f.cyc | 0, ...(f.label ? { label: f.label } : {}), ...(f.with ? { with: f.with } : {}), gx: f.pt ? sectionGx(gxOf(f.genre || b.genre), f.pt.slice(1), f.pt[0]) : gxOf(f.genre || b.genre) }));
   const form = { secs, total: b.bars, peak: peakOf(secs) };
   const H = b.harm.map((h, i) => {
     const s = secs.find((x, k) => i >= x.start && (k + 1 >= secs.length || i < secs[k + 1].start)) || secs[0], gx = s.gx;

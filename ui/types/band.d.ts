@@ -112,7 +112,9 @@ interface BandVar { kind: string; n?: number; w?: number; text?: string; name?: 
 /** a section of a genre's own form: role, bars (0 the genre's), reps, keep (percent), use per theme (-1 any, 0 the theme, k variation k) */
 interface BandGenreSection { role: string; bars: number; reps: number; keep: number; use: number[];
   /** the named parts it plays: an index, -1 or none the default (progression by role, theme A, bar A), -2 ANY */
-  prog?: number; tunes?: number[]; beat?: number }
+  prog?: number; tunes?: number[]; beat?: number;
+  /** what it is called, who plays in it, its speed in hundredths of the song's: one, or from its start to its end */
+  name?: string; with?: string[]; tempo?: number | number[] }
 /** a genre or only its name (what the style rules read) */
 type BandGenreRef = { name: string } & Partial<BandGenre>;
 /** a drum hit: its step, or its step with an accent and how often it plays */
@@ -193,7 +195,7 @@ interface BandNote {
 /** a member's bar: its notes and its word (THEME AGAIN GROWS ...) */
 interface BandPart { notes: BandNote[]; w: string }
 /** the band's bars: per member, per bar, the notes; and each bar's words */
-interface BandPlayed { bars: BandNote[][][]; words: string[][] }
+interface BandPlayed { bars: BandNote[][][]; words: string[][]; whole?: BandNote[][][] | null }
 /** the genre ready to play (genreCtx) */
 interface BandGx {
   g: BandGenre; name: string; flags: Set<string>; chant: boolean; modeName: string; mode: number[]; subj: number[];
@@ -218,6 +220,7 @@ interface BandSongCtx { meter: BandMeter; BN: number; BT: number; E8: number; ke
 /** a section of the form (sectionsOf, shapeForm) */
 interface BandSection {
   roots?: number[]; parts?: BandPatternNames;
+  with?: string[]; tempo?: number | number[];
   role: BandSectionRole; bars: number; gx: BandGx; start: number; cyc: number; nth: number; level: number;
   solo?: number; fade?: boolean; bend?: BandBend | null; stop?: BandStop | null; fill?: boolean; label?: string;
   /** a unit's section (unitsOf) */

@@ -80,7 +80,7 @@ let reading = {
   when: "An ensemble is carved at Borobudur in the 8th century; gamelan is named in a poem of 1365",
   from: ["older Javanese ensembles"],
   led_to: ["gong kebyar", "Debussy and later composers"],
-  hear: ["Lancaran Ricik-Ricik (own)", "Ladrang Wilujeng (own)", "Ketawang Puspawarna (own)"],
+  hear: ["Lancaran Ricik-Ricik", "Ladrang Wilujeng", "Ketawang Puspawarna"],
   articles: ["Gamelan", "Colotomy", "Irama", "Bonang"],
   sure: "fairly",
   own: ["The tempo in numbers, the pieces to hear, and the opening by the bonang"],

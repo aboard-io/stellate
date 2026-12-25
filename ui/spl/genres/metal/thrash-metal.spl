@@ -59,7 +59,7 @@ let reading = {
   when: "From 1981 to 1983",
   from: ["New Wave of British Heavy Metal", "hardcore punk", "speed metal"],
   led_to: ["death metal", "black metal", "groove metal", "crossover thrash", "metalcore"],
-  hear: ["Master of Puppets, Metallica, 1986", "Raining Blood, Slayer, 1986 (own)"],
+  hear: ["Master of Puppets, Metallica, 1986", "Reign in Blood, Slayer, 1986"],
   articles: ["Thrash metal", "Master of Puppets"],
   sure: "well",
   own: ["Tempo in numbers"],

@@ -14,6 +14,7 @@
 .sv section.long { break-inside: auto; }
 .sv .sv-list { display: grid; grid-template-columns: fit-content(42%) 1fr; gap: 2px 14px; margin: 0; }
 .sv ul { margin: 0; padding: 0; list-style: none; }
+.sv li + li { margin-top: 4px; }
 .sv li { overflow-wrap: anywhere; }
 .sv table { border-collapse: collapse; width: 100%; }
 .sv th, .sv td { text-align: left; vertical-align: top; padding: 3px 14px 3px 0; overflow-wrap: break-word; }

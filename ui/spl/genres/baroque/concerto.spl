@@ -64,11 +64,11 @@ let reading = {
   led_to: ["solo concerto", "symphony"],
   hear: [
     "Concerti grossi, op. 6, Arcangelo Corelli",
-    "Brandenburg Concertos, J. S. Bach (own)",
-    "L'estro armonico, op. 3, Antonio Vivaldi (own)",
+    "Brandenburg Concertos, J. S. Bach",
+    "L'estro armonico, op. 3, Antonio Vivaldi",
   ],
   articles: ["Concerto grosso", "Ritornello", "Arcangelo Corelli"],
   sure: "well",
-  own: ["Tempo, chains of fifths and the led-to list"],
+  own: ["Tempo, chains of fifths the led-to list"],
   cannot: ["The strain comes back in the home key: a real one visits others", "One movement only"],
 }

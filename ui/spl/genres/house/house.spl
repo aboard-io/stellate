@@ -69,11 +69,11 @@ let reading = {
   led_to: ["acid house", "deep house", "techno", "garage house", "hip house"],
   hear: [
     "On and On, Jesse Saunders, 1984",
-    "Can You Feel It, Mr. Fingers, 1986 (own)",
-    "Move Your Body, Marshall Jefferson, 1986 (own)",
+    "Can You Feel It, Mr. Fingers, 1986",
+    "Move Your Body, Marshall Jefferson, 1986",
   ],
   articles: ["House music", "Chicago house", "Deep house"],
   sure: "well",
-  own: ["The chord types, and the two later pieces with their years"],
+  own: ["The chord types and the son clave"],
   cannot: ["No sample of a voice from an older record: the voice is ours"],
 }

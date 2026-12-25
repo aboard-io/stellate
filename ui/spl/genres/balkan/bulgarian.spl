@@ -74,7 +74,7 @@ let reading = {
   led_to: ["concert choirs", "wedding band music"],
   hear: [
     "Le Mystere des Voix Bulgares, the Bulgarian State Radio and Television Female Vocal Choir",
-    "Kopanitsa, any village band (own)",
+    "A kopanitsa, by any village band",
   ],
   articles: ["Music of Bulgaria", "Bulgarian State Television Female Vocal Choir"],
   sure: "fairly",

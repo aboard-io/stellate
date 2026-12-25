@@ -69,9 +69,9 @@ let reading = {
   when: "The name is of the early 1920s; the first guitar-band records of 1928",
   from: ["palm-wine music", "osibisaba", "brass bands", "foxtrot", "calypso"],
   led_to: ["Afrobeat", "makossa", "hiplife", "Igbo highlife"],
-  hear: ["Yaa Amponsah, Kumasi Trio, 1928", "All for You, E. T. Mensah and the Tempos (own)"],
+  hear: ["Yaa Amponsah, Kumasi Trio, 1928", "All for You, E. T. Mensah and the Tempos"],
   articles: ["Highlife", "Palm-wine music", "Bell pattern"],
   sure: "well",
-  own: ["Tempo, the chords, and which five strokes: the article names claves and not their pattern"],
+  own: ["All for You, the tempo, the chords, and which five strokes: the article names claves and not their pattern"],
   cannot: ["No seprewa, and no words in Twi, Fante or Ga"],
 }

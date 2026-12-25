@@ -65,7 +65,7 @@ let reading = {
   when: "Out of the instrumental versions of the late 1960s; a style of its own in the early 1970s",
   from: ["reggae", "rocksteady", "versions on B-sides"],
   led_to: ["dub poetry", "post-punk", "jungle", "dubstep", "ambient dub"],
-  hear: ["King Tubbys Meets Rockers Uptown, Augustus Pablo", "Blackboard Jungle Dub, the Upsetters (own)"],
+  hear: ["King Tubbys Meets Rockers Uptown, Augustus Pablo", "Blackboard Jungle Dub, the Upsetters"],
   articles: ["Dub music", "King Tubby", "King Tubbys Meets Rockers Uptown"],
   sure: "well",
   own: ["Tempo as counted here, slow; many count it twice as fast"],
