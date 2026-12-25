@@ -137,6 +137,10 @@ function notes(body, k0 = U.k, t0 = U.t) {
       }
     }
     if (w88) { w88.under(ctx, c); c.globalAlpha = w88.faint(ctx) ? 0.35 : 1; }
+    if (sc && window.S88TheoryPhrases) {
+      const middle = rows[Math.floor((roll.scrollTop + roll.clientHeight / 2) / RH)];
+      window.S88TheoryPhrases.under(c, { scale: sc, key: S().key || 0, x, sw: sw(), rowOf, rowH: RH, steps: grid, bar: spb, notes: q.notes, seen: middle });
+    }
     if (sung) sung.draw(c, view, seenNow(HT)); else q.notes.forEach((n, i) => { const r = rowOf(n.n); if (r < 0) return; const X = x(at(n)) + 1.5, w = Math.max(5, wide(n) * sw() - 3), Y = r * RH + (drum ? 2 : 1.5), H = RH - (drum ? 4 : 3), f = n.v / 127, k = Math.min(5, w / 3);
       c.save(); c.beginPath(); c.roundRect(X, Y, w, H, k); c.fillStyle = drum ? `color-mix(in srgb, ${col} 34%, #fff)` : `color-mix(in srgb, ${col} ${Math.round(45 + f * 55)}%, #fff)`; c.fill();
       if (drum) { c.clip(); c.fillStyle = col; c.fillRect(X, Y + H * (1 - f), w, H * f); } c.restore();
@@ -276,6 +280,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const side = h('div', { class: 'side' }, one ? [h('b', null, picked.length > 1 ? (drum ? msg('count-hits', { count: picked.length }) : msg('count-notes', { count: picked.length })) : drum ? names[one.n] : (microOf(one.n) ? microOf(one.n).label : noteTxt(one.n))), h('div', null, all(msg('notes-loudness'), 'v', { min: 1, max: 127 })), h('div', null, all(msg('notes-chance'), 'p', { about: msg('notes-how-often-it-plays') })), h('div', null, all(msg('notes-repeats'), 'r', { min: 1, max: 8 })), h('div', { class: 'two' }, b(msg('notes-duplicate'), 'sel.dup'), b(msg('notes-remove'), 'sel.delete'))]
     : [uses > 1 && [h('button', { type: 'button', class: 'pl-b', onclick: () => { run('cell.copyNotes', { k, t }); say(msg('notes-only-changes-now', { part: secName(k) })); paint(); } }, msg('notes-make-different')), h('p', null, msg('notes-these-notes-play-in-places-a', { count: uses }))],
       drum && [h('b', null, names[U.pad]), h('label', null, msg('notes-hit-every')), h('div', { class: 'two' }, b(msg('notes-fill-beat'), 'drum.fill', { pad: U.pad, every: Math.max(1, beatSteps) }), b(msg('notes-fill-2-steps'), 'drum.fill', { pad: U.pad, every: 2 }), b(msg('notes-fill-step'), 'drum.fill', { pad: U.pad, every: 1 }), b(msg('notes-clear-row'), 'drum.clear', { pad: U.pad })), h('label', null, msg('notes-shift-row')), h('div', { class: 'two' }, b(msg('notes-earlier'), 'drum.shift', { pad: U.pad, by: -1 }), b(msg('notes-later'), 'drum.shift', { pad: U.pad, by: 1 })), guidePick()],
+      sc && window.S88TheoryPhrases && window.S88TheoryPhrases.pick(h, sc, draw),
       !drum && !p.notes.length && h('p', null, msg('notes-press-to-add'))]);
   body.append(bar, h('div', { class: 'nemid' }, roll, w88 && w88.panel(ctx) || side)); requestAnimationFrame(fit); live = { t, pi, e: roll.querySelector('.nep'), sw, KW };
 }
