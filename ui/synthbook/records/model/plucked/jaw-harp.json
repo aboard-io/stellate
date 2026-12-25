@@ -1,0 +1,143 @@
+{
+  "id": "model/plucked/jaw-harp",
+  "title": "Jaw harp",
+  "sentence": "A steel tongue in a frame, held to the teeth. The tune is made by the mouth around it.",
+  "sound": "patches:jaw-harp-model",
+  "chain": {
+    "makes": "A finger plucks a thin steel tongue between two arms.",
+    "shapes": "The mouth: tongue and cheeks pick one overtone out of the drone.",
+    "stands": "Heard from close by; the player hears it through the skull."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "G4",
+      "C5"
+    ],
+    "riff": "D5; D5, E5, G5; D5; B4; D5, E5, D5- G5; A5, G5, E5; D5; B4; A4; D4-",
+    "bpm": 116,
+    "how": "The low note never changes. Move the mouth and not the finger, as if saying ee and oo."
+  },
+  "question": "Who plays the tune, if the tongue has only one note?",
+  "defines": [
+    {
+      "what": "A drone that has every overtone",
+      "listen": "One low note with a long ladder standing on it.",
+      "on": "makes",
+      "at": [
+        0.5,
+        0.45
+      ],
+      "remove": {
+        "model": "saron"
+      },
+      "then": "A bar that has only a few notes of its own, and they do not agree.",
+      "measure": {
+        "name": "partial",
+        "of": 3,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Teeth, and a light touch",
+      "listen": "The tongue goes on swinging between plucks.",
+      "on": "makes",
+      "at": [
+        0.5,
+        0.45
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "A finger left on it. It clicks.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A mouth in the middle",
+      "listen": "The chosen overtone and the ground are both there.",
+      "on": "shapes",
+      "at": [
+        0.35,
+        0.5
+      ],
+      "remove": {
+        "mouth": 127
+      },
+      "then": "The tongue pushed right forward. The ground drains away.",
+      "measure": {
+        "name": "ground",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Breathing in",
+      "say": "The breath is drawn through it: louder, with a wind in it.",
+      "set": {
+        "breath": 100
+      }
+    },
+    {
+      "name": "A harp for each key",
+      "say": "Every note on its own instrument. The drone is gone, and so is the sense.",
+      "set": {
+        "tongue": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/kalimba",
+      "why": "other tongues of steel, one to a note"
+    },
+    {
+      "to": "synth/analog/tb303",
+      "why": "a drone and a filter that moves"
+    },
+    {
+      "to": "model/free-reed/harmonica",
+      "why": "the other thing in that pocket"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The oldest known are from China, some 4,000 years ago. It is found over most of Asia and Europe, under dozens of names.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It is also called the Jew's harp, and nobody has found out why. It has nothing to do with Jewish people.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Jew's harp",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The mouth is one moving peak. A real one has the shape of a vowel."
+  },
+  "care": {
+    "whose": "Sakha, Altai, Sicilian, Norwegian, Rajasthani and many other players.",
+    "say": "For the Sakha of Siberia the khomus is a national instrument, and closer to speech than to a toy."
+  }
+}

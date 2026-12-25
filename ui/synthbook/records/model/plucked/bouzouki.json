@@ -1,0 +1,150 @@
+{
+  "id": "model/plucked/bouzouki",
+  "title": "Bouzouki",
+  "sentence": "Four pairs of steel strings on a long neck, and a hard little pick.",
+  "sound": "patches:bouzouki-model",
+  "chain": {
+    "makes": "A small stiff pick hits two thin steel strings at a time. In the two low pairs one is an octave higher.",
+    "shapes": "A deep bowl of thin staves behind a flat top, as on a mandolin.",
+    "stands": "Heard from in front."
+  },
+  "play": {
+    "keys": [
+      "D3",
+      "D4",
+      "A4"
+    ],
+    "riff": "D4; F4; E4; D4; Eb4 F#4; G4; A4 A4; G4; F#4; Eb4; D4 C4; D4; Eb4; D4; C4; Bb3; A3 D4-",
+    "bpm": 120,
+    "how": "Do not let the pick rest. Down and up, and a trill where a singer would sob."
+  },
+  "question": "Is that one string or two?",
+  "defines": [
+    {
+      "what": "Thin steel under a hard pick",
+      "listen": "Metal on metal, sharp and silver at the front.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "oud"
+      },
+      "then": "Its older cousin the oud: gut under a quill. All the silver goes.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A stiff little pick",
+      "listen": "A click of horn or plastic begins each stroke and sets the thin strings glittering.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pick": 0
+      },
+      "then": "Flesh and no pick. The glitter does not start.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Pairs that ring on",
+      "listen": "The pairs ring on, each two a few cents apart, so the note shimmers as it fades.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "A palm lies on the strings. Each note is a knock with a pitch in it.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Over the neck",
+      "say": "The bark becomes a hum.",
+      "set": {
+        "pluck": 127
+      }
+    },
+    {
+      "name": "Every pair awake",
+      "say": "The strings that are not played hum along.",
+      "set": {
+        "sympathy": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/saz",
+      "why": "the older neck it was made from"
+    },
+    {
+      "to": "patches:mandolin-model",
+      "why": "where the bowl came from"
+    },
+    {
+      "to": "model/plucked/tres",
+      "why": "pairs in octaves on the other side of the ocean"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Greek refugees from Asia Minor brought it to Greece in the early twentieth century, where it became the voice of rebetiko.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Makers there gave it the staved back of a mandolin in place of a carved one. The fourth pair of strings came in the 1950s, and with it the chords of a guitar.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Bouzouki",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The bowl starts from a steel-strung guitar's box, made smaller; a real bowl is rounder than that."
+  },
+  "care": {
+    "whose": "The players of rebetiko and of the songs that came after it.",
+    "say": "Rebetiko was the music of the poor and the jailed before it was a nation's. The line here is a scale of ours in that manner."
+  }
+}

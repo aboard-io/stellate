@@ -418,3 +418,45 @@ push(presets, patch({
     mod: [{src: 5, dst: "CUTOFF", amt: 14}, {src: 2, dst: "PITCH", amt: 0.83}, {src: 7, dst: "LFO 1 AMOUNT", amt: 100}],
   },
 }))
+
+# ---- bowed otherwise (docs/MORE-INSTRUMENTS.md): a viol, a sarangi, a jinghu, an erhu, worked out and not fitted
+
+push(presets, patch({
+  name: "Bass viol, model", cat: "Strings", group: "Cello", home: 50, tags: ["arco"],
+  about: "Six gut strings with frets, the bow held from below: light, reedy and even.",
+  patch: {
+    filter: 0, slop: 0, player: 60, handling: 25,
+    ops: [{type: "PHYS", wave: 46, vel: 85, pos: 60, posY: 54, posZ: 84, damp: 10, snap: 0, breath: 45, dens: 56, env: {a: 40, d: 300, s: 100, r: 220}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+push(presets, patch({
+  name: "Sarangi, model", cat: "Strings", group: "Fiddles", home: 60, tags: ["arco", "vibrato"],
+  about: "Gut stopped by the fingernails over a skin, with three dozen strings beneath that ring on.",
+  patch: {
+    filter: 0, slop: 0, player: 90, handling: 60, glide: 60, glideMode: 1,
+    ops: [{type: "PHYS", wave: 47, vel: 85, pos: 66, posY: 54, posZ: 88, damp: 10, snap: 0, breath: 80, dens: 60, env: {a: 30, d: 300, s: 100, r: 200}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+push(presets, patch({
+  name: "Jinghu, model", cat: "Strings", group: "Fiddles", home: 76, tags: ["arco"],
+  about: "The little bamboo fiddle that leads the singer in Beijing opera: high, bright and biting.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 60, glide: 30, glideMode: 1,
+    ops: [{type: "PHYS", wave: 48, vel: 85, pos: 72, posY: 50, posZ: 96, damp: 10, snap: 0, breath: 30, dens: 56, env: {a: 12, d: 300, s: 100, r: 110}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
+push(presets, patch({
+  name: "Erhu, model", cat: "Strings", group: "Fiddles", home: 67, tags: ["arco", "vibrato"],
+  about: "Two steel strings over snakeskin, no board under the finger: a voice that slides and shakes.",
+  patch: {
+    filter: 0, slop: 0, player: 100, handling: 75, glide: 50, glideMode: 1,
+    ops: [{type: "PHYS", wave: 49, vel: 85, pos: 64, posY: 54, posZ: 90, damp: 10, snap: 0, breath: 35, dens: 56, env: {a: 26, d: 300, s: 100, r: 170}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))

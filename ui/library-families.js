@@ -2,7 +2,7 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const KIND = { OSC: 2, FM: 3, FM4: 3, FM6: 3, TABLE: 4, VECTOR: 4, PD: 5, SHAPER: 5, SPECTRA: 6, ADD: 6, SPLICE: 6, WILD: 7, CHAOS: 7, DRUM: 7, SAMPLE: 11, VOICE: 1, FORMANT: 1 };
+const KIND = { OSC: 2, FM: 3, FM4: 3, FM6: 3, TABLE: 4, VECTOR: 4, PD: 5, SHAPER: 5, SPECTRA: 6, ADD: 6, SPLICE: 6, WILD: 7, HAND: 7, CHAOS: 7, DRUM: 7, SAMPLE: 11, VOICE: 1, FORMANT: 1 };
 /** [which of MADE, which of MODEL] a sound is */
 function howMade(e, patchOf) {
   const i = e.item || {}, fam = e.family; if (i.kind === 'kits' || fam === 'Drum kits') return [10]; if (i.kind === 'gm') return [12]; if (i.kind === 'drones') return [9]; if (i.kind === 'programs') return [8]; if (i.kind === 'models') return [0, 7];

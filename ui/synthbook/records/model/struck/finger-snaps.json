@@ -1,0 +1,143 @@
+{
+  "id": "model/struck/finger-snaps",
+  "title": "Finger snaps",
+  "sentence": "A middle finger that slips off the thumb and lands on the palm.",
+  "sound": "patches:finger-snaps-model",
+  "chain": {
+    "makes": "The finger is held by friction, lets go, and hits the base of the thumb.",
+    "shapes": "A tiny hollow in the closed hand.",
+    "stands": "Heard close, in a quiet room."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "C#4",
+      "C5"
+    ],
+    "riff": "_; C4; _; C4; _; C4; _; C4, C#4; _; C4; _; C4; _; C4; _; C4-",
+    "bpm": 116,
+    "how": "On two and four, and nothing else. Let the bass do the rest."
+  },
+  "question": "What makes a sound this small so easy to hear?",
+  "defines": [
+    {
+      "what": "Soft skin with a hollow",
+      "listen": "A round little knock, between a click and a drop of water.",
+      "on": "makes",
+      "at": [
+        0.48,
+        0.55
+      ],
+      "remove": {
+        "model": "tap-shoes"
+      },
+      "then": "Metal on a floor. It gets hard, and the floor answers.",
+      "measure": {
+        "name": "band",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Hardly anything after it",
+      "listen": "Less than a hundredth of a second, and done.",
+      "on": "shapes",
+      "at": [
+        0.5,
+        0.6
+      ],
+      "remove": {
+        "damp": 0
+      },
+      "then": "It is allowed to go on, and swells into a clop.",
+      "measure": {
+        "name": "swell",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A quick finger",
+      "listen": "A narrow bright spot in the sound.",
+      "on": "makes",
+      "at": [
+        0.48,
+        0.55
+      ],
+      "remove": {
+        "strike": 0
+      },
+      "then": "A lazy finger. The spot smears.",
+      "measure": {
+        "name": "width",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A whole gang",
+      "say": "Six people, on the corner.",
+      "set": {
+        "people": 100
+      }
+    },
+    {
+      "name": "All over the place",
+      "say": "And none of them in time.",
+      "set": {
+        "people": 100,
+        "apart": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/handclaps",
+      "why": "the loud way"
+    },
+    {
+      "to": "model/struck/tap-shoes",
+      "why": "the feet of the same dancer"
+    },
+    {
+      "to": "patches:upright-bass-model",
+      "why": "who else is in the room"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "A snap is over in about seven milliseconds, as researchers in Georgia measured in 2021. A blink takes twenty times as long.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Pan is seen snapping his fingers on a Greek jug from the fourth century BC.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Finger snapping",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. It is our clap, made smaller and higher, with a hand for a hollow."
+  }
+}

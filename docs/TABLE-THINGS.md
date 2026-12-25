@@ -7,7 +7,7 @@ touching anything else. The fan is the example: read `ui/table/things/fan/` and 
 
 1. Make `ui/table/things/NAME/` with `thing.spl`, `look.js` and `page.json`. If you like, `start.json`.
 2. If it sounds or moves, make `src/stellate88/table/Name.h`.
-3. `node tools/table-things.mjs` tells the page and the engine about it. Build the engine: `sh wasm/build.sh`.
+3. `node tools/table-things.mjs` tells the page and the engine about it. Run `node tools/l10n-build.mjs` for its words, then `sh wasm/build.sh` for the engine.
 4. Make `tests/table/NAME.test.mjs`, which begins with `standard('NAME')`.
 5. `node tools/table-things.mjs --check NAME` says what is missing. `node tests/table/NAME.test.mjs` says what is wrong.
 6. Open `#lab:table`, stand it there, and look at it at 390 and 1280 pixels, by day and moving.
@@ -16,7 +16,7 @@ The menu to add it, its dials, its handles, its strings, saving, undo, the list 
 script commands are then all there. You write none of them.
 
 A thing knows the table and no other thing. If it needs to know who is beside it, the table is missing something: wind, knocks,
-falling, strings, belts, notes and time are meant to be enough. Three files are written by the tool and will conflict when two
+falling, strings, belts, notes and time are meant to be enough. Four files are written by the tool and will conflict when two
 people have each added something: take either side, and run it again.
 
 ## `thing.spl`: what it is
@@ -53,6 +53,10 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 thing answers all five. "Nothing." is an answer, and has to be written. What it says, it does: the answer and the code are read
 side by side.
 
+The tool puts the English words of `thing.spl` and the name from `start.json` in
+`ui/locales/en/table-things.ftl`. Translate the same keys in your locale.
+A preset keeps its original name in scripts even when the menu shows a translation.
+
 Dials are 0 to 100 in the song. Your code sees what they mean, in the unit you gave, gliding when they are turned.
 
 ## `src/stellate88/table/Name.h`: how it moves and sounds
@@ -75,7 +79,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | --- | --- |
 | `knocked(w, how)` | a blow came through the wood. 1 is a fist beside it. Pass it on with `w.knock(0.3f * how, w.deep)` |
 | `blows(w, p)` | what wind do you make at `p` (from your own place)? A pure look, asked often, by anyone |
-| `wetted(w, grams)` | water |
+| `wetted(w, grams)` | Water lands on your highest solid under a pour. Try `tabletop.pour x=0 y=0 grams=20` at the start of each round. |
 | `turned(w, rev)`, `turns()` | a belt: how fast the other end goes, and how fast you do |
 | `meets(w, body)` | something loose has reached you. `true` if you have dealt with it, else it bounces off your outline |
 | `key(w, note, how)`, `held(w, down)` | the track's notes, if yours is the chosen thing |
@@ -88,6 +92,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `w.pos16`, `w.inc16`, `w.running` | the song's place in sixteenths, how far it goes in a sample, and whether it runs. What keeps to bars reads this |
 | `w.key`, `w.scale` | the song's key and scale |
 | `w.wind(p, w.self)` | the wind at a place, without your own body in the way. What stands between shelters |
+| `w.heard(p)` | In `play`, the first `n` samples of a mono block at point `p` in table centimetres. Only other untied sources sound here. As at the room microphones, distance softens and delays them. Allow at least one step for sound to arrive. |
 | `w.knock(how)` | you have struck the wood. The rest feel it, later and less |
 | `w.pour(x, y, grams)` | water comes down there. What stands there is `wetted`; `false` if nothing does |
 | `w.letGo(body)`, `w.takeBack(body)` | a loose thing goes to the table for good, or comes back. Sixteen at most, for everybody |

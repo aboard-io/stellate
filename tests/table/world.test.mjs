@@ -4,12 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { mkdirSync } from 'node:fs';
 import { start, change, table, rms, db, peak, SR } from './harness.mjs';
-const told = (e, slot) => e.status().tabletop.things[slot].slice(3), here = dirname(fileURLToPath(import.meta.url));
+const told = (e, slot) => e.status().tabletop.things[slot].slice(3);
 
 test('a belt: what is switched off is turned by what is on, and stops when the belt is off', async () => {
   const two = belt => table([['fan', -30, 0, { SPEED: 40, WEIGHT: 0 }, 180], ['fan', 30, 0, { SPEED: 0, WEIGHT: 0 }, 90]], belt ? [[0, 0, 1, 0, 100, 1]] : []);
@@ -33,6 +30,23 @@ test('what rolls is stopped by what stands in its way, and is the same twice', a
   const go = async () => { const e = await start(table([['ball', 0, 0, { BAT: 100, PUSH: 70 }], ['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }], ['fan', 70, 0, { SPEED: 0 }]], [[0, 0, 0, 0]], { bars: 16 })); e.render(9); return e.status().tabletop.loose; };
   const a = await go(), b = await go(); assert.deepEqual(a, b); assert.equal(a.length, 1); const [, x, y] = a[0]; assert(Math.hypot(x - 70, y) > 11, 'not inside it: ' + [x, y]); assert(Math.abs(x) < 1000);
 });
-test('water goes to what stands under it', t => {
-  const at = mkdtempSync(join(tmpdir(), 'table-')); try { execFileSync('c++', ['-std=c++20', join(here, 'world.cpp'), '-o', join(at, 'world')]); assert.equal(String(execFileSync(join(at, 'world'))).trim(), 'ok'); } catch (e) { if (e.code === 'ENOENT') t.skip('there is no compiler here'); else throw e; } finally { rmSync(at, { recursive: true, force: true }); }
+test('water, a delayed impulse and contact with the four shapes', () => {
+  mkdirSync('build', { recursive: true });
+  execFileSync('c++', ['-std=c++20', 'tests/table/world.cpp', '-o', 'build/table-world']);
+  assert.equal(String(execFileSync('build/table-world')).trim(), 'ok');
+});
+
+test('a rolling ball hits the end of a harp, but clears the space beside it', async () => {
+  const roll = async (y, turn) => {
+    const e = await start(table([
+      ['ball', 0, 0, { BAT: 100, PUSH: 70 }],
+      ['fan', -45, 0, { SPEED: 100, WEIGHT: 0 }],
+      ['harp', 210, y, {}, turn],
+    ]));
+    e.render(3.8);
+    return e.status().tabletop.loose[0][1];
+  };
+  assert(await roll(56, 0) < 200);
+  assert(await roll(56, 90) > 230);
+  assert(await roll(7, 180) < 200);
 });

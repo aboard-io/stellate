@@ -15,6 +15,7 @@
 #include "Kinds.h"
 #include "Model.h"
 #include "Radiation.h"
+#include "UilleannTune.h"
 
 namespace s88 {
 namespace kind {
@@ -42,7 +43,8 @@ constexpr Size cane[] = {
     {58,1480,2550,1.38,.078,3500}, {52,1080,1720,1.34,.103,2850},
     {34,560,920,1.24,.162,1850}, {22,440,860,1.18,.225,1480},
     {62,2300,3700,1.30,.060,4200}, // a bagpipe's chanter: a narrow cone, wide holes close together
-    {57,1900,2900,2.10,.075,3300}  // a shehnai: short and wide, a metal bell
+    {57,1900,2900,2.10,.075,3300}, // a shehnai: short and wide, a metal bell
+    {62,1750,2500,1.12,.074,3300}  // an uilleann chanter in D: a narrow cone, small holes, a dry reed on the bellows' air
 };
 // The cylinders: a clarinet's bore is closed at the reed, so it sounds its odd resonances, an octave under a cone of its
 // length, and its register key goes up a twelfth. low, the lattice's cutoff and the bell's, the bore's radius (m), -, the reed
@@ -62,6 +64,7 @@ inline double caneCorrection(int model,double d) {
     const int i = std::min(7,int(x));
     return offsets[model][i] + (x-i)*(offsets[model][i+1]-offsets[model][i]);
 }
+constexpr radiation::Table UILLEANN_RAD = { 5, .55f, { { 1, 330.f, -4.f, .7f }, { 2, 8000.f, -10.f, .7f }, { 0, 720.f, 4.f, .9f }, { 0, 1250.f, 5.f, 1.2f }, { 0, 2700.f, 4.f, 1.f } } };
 struct Sax {
     double size = 1; int K = 1, sub = 0, N = 1; // (the horn against its family's; the engine's samples to one of its own, its own to one of the engine's)
     float o0 = 0, o1 = 0;
@@ -140,15 +143,16 @@ inline double tuneAt(double sz, double d) {
 void control(Mem m, const Ctl& c, bool first) {
     Sax& S = state<Sax>(m);
     const Op& o = *c.op;
-    const bool folk = o.wave >= 16; // (the chanter and the shehnai: the list grew past the flues)
+    const bool folk = o.wave >= 16; // (the chanters and the shehnai: the list grew past the flues)
+    const bool uilleann = o.wave == 25; // (nothing was fitted to one: the oboe's numbers, in a bore of its own)
     S.paired = folk || (o.wave >= 4 && o.wave < 8);
     S.cyl = o.wave >= 8 && !folk;
-    const int mi = folk ? std::min(o.wave - 12, 5) : S.paired ? o.wave-4 : S.cyl ? std::min(o.wave - 8, 1) : std::clamp(o.wave,0,3);
-    const int row = folk ? mi + 6 : mi + (S.paired ? 4 : S.cyl ? 8 : 0);
+    const int mi = uilleann ? 6 : folk ? std::min(o.wave - 12, 5) : S.paired ? o.wave-4 : S.cyl ? std::min(o.wave - 8, 1) : std::clamp(o.wave,0,3);
+    const int row = uilleann ? 4 : folk ? mi + 6 : mi + (S.paired ? 4 : S.cyl ? 8 : 0);
     const Size& horn = S.paired ? cane[mi] : S.cyl ? PIPES[mi] : SIZES[mi];
     // ---- past the ends of its range the next size of the family carries on (Family.h). A saxophone whose THROAT is tuned
     // to the note plays its altissimo first
-    const double size = familySize(c.note, horn.low, !S.paired && !S.cyl && c.posZ >= .6f ? horn.low + 44 : TOP[row]);
+    const double size = familySize(c.note, horn.low, !S.paired && !S.cyl && c.posZ >= .6f ? horn.low + 44 : uilleann ? 86 : TOP[row]);
     // the model's own rate: the engine's, or a part of it at a high rate (a long bore must fit its line), or, for a horn
     // so short that its reed would sing over the rate it is worked out at, twice or four times it. sr is the rate the
     // horn is designed at, rt the player's, in real seconds
@@ -156,7 +160,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.size = size; S.K = std::max(1, int(std::ceil(c.sr / 50000)));
         const double at = c.sr / S.K * size;
         S.N = at < 8000 ? 4 : at < 24000 ? 2 : 1;
-        S.radi.set(radiation::REED_RAD[row], at * S.N);
+        S.radi.set(uilleann ? UILLEANN_RAD : radiation::REED_RAD[row], at * S.N);
     }
     const double rt = c.sr * S.N / S.K, sr = rt * size;
     S.sr = float(rt);
@@ -178,7 +182,7 @@ void control(Mem m, const Ctl& c, bool first) {
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.025 * rt)); }
     // ---- the horn's size and the note's fingering
     if (S.paired) {
-        static constexpr double lpHz[6] = { 4200.0, 2600.0, 1100.0, 1250.0, 7000.0, 5500.0 };
+        static constexpr double lpHz[7] = { 4200.0, 2600.0, 1100.0, 1250.0, 7000.0, 5500.0, 5200.0 };
         S.outLpK = float(1.0 - s88m::exp(-2.0 * PI * lpHz[mi] / sr));
     } else {
         S.outLpK = 1.0f;
@@ -241,7 +245,7 @@ void control(Mem m, const Ctl& c, bool first) {
     // back, so the end there is taken to reflect up to a little over the note, as the short tube's few holes do)
     if (fc < 1.5 * hz) fc = 1.5 * hz;
     // ---- the player
-    const float vel0 = row == 10 ? .7f + .1f * clip(c.vel, 0, 1) : clip(c.vel, 0, 1); // (a bag blows alike, however the fingers fall)
+    const float vel0 = row == 10 || uilleann ? .7f + .1f * clip(c.vel, 0, 1) : clip(c.vel, 0, 1); // (a bag blows alike, however the fingers fall)
     // over the range a horn speaks only near one breath, softer it is silent and louder the reed shuts: the player
     // keeps to that, and the loudness is let follow a little (the output's gain, below)
     const float over = S.paired || S.cyl || S.part > 2 ? 0.f : clip(float(d - 31.5) / 4, 0, 1);
@@ -340,7 +344,7 @@ void control(Mem m, const Ctl& c, bool first) {
     // there and back along the whole cone; shortened for what the reed's own flow and the lip's give add, by the
     // size's table (TUNE: fitted, each note played at its size's preset and measured)
     // (and the cents THE FIT measured each key off after it moved the model: FitTables.h WIND_TUNE, docs/FIT.md)
-    const double cents = (S.cyl ? 0. : tuneAt(sz, d)) + (S.paired ? caneCorrection(mi,d) : 0.) + FITP("tune", fitted::keyAt(fitted::WIND_TUNE, row, d));
+    const double cents = (S.cyl ? 0. : tuneAt(sz, d)) + (S.paired ? caneCorrection(mi,d) : 0.) + (uilleann ? double(fitted::keyAt(UILLEANN_TUNE, 0, d)) : FITP("tune", fitted::keyAt(fitted::WIND_TUNE, row, d)));
     // (the scoop: at a note's start the jaw is low and the lip loose on the reed, its give a longer horn; it settles
     // over about 100 ms. Fitted to the recorded saxophones' flat starts, docs/WIND.md 7)
     // (the ear: the note heard against the note meant, the bore's equivalent length moved against the error by the
@@ -608,6 +612,7 @@ const Model CLARINET = { "CLARINET", start, block, tick, false, done };
 const Model BASS_CLARINET = { "BASS CLARINET", start, block, tick, false, done };
 const Model REED_CHANTER = { "BAGPIPE", start, block, tick, false, done };
 const Model REED_SHEHNAI = { "SHEHNAI", start, block, tick, false, done };
+const Model REED_UILLEANN = { "UILLEANN", start, block, tick, false, done };
 const Model OBOE = { "OBOE", start, block, tick, false, done };
 const Model ENGLISH_HORN = { "ENGLISH HORN", start, block, tick, false, done };
 const Model BASSOON = { "BASSOON", start, block, tick, false, done };

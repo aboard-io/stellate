@@ -1,0 +1,152 @@
+{
+  "id": "model/plucked/plucked-cello",
+  "title": "Plucked cello",
+  "sentence": "A cello with the bow put down: a thumb, a low string and a big hollow box.",
+  "sound": "patches:plucked-cello-model",
+  "chain": {
+    "makes": "The side of a finger pulls a thick string sideways, well up from the bridge.",
+    "shapes": "A cello's box and air. The left finger is the only nut, and flesh drinks the high notes.",
+    "stands": "Heard from in front, at the height of the bridge."
+  },
+  "play": {
+    "keys": [
+      "C2",
+      "G2",
+      "D3"
+    ],
+    "riff": "C3 G2; A2; C3 E3; D3; C3; A2 G2; E2; G2 A2; C3; D3 C3; A2 G2- C2-",
+    "bpm": 92,
+    "how": "Land early and let go late. Between the beats is where a kroncong cello lives."
+  },
+  "question": "Which part of this is string and which is box?",
+  "defines": [
+    {
+      "what": "Flesh for a nut",
+      "listen": "The left finger is soft, so every note is dark almost at once.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "steel"
+      },
+      "then": "A guitar: a metal fret under a steel string, and the top opens.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Flesh to pluck it",
+      "listen": "No click at the front, only a round push.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pick": 127
+      },
+      "then": "A hard pick. It snaps like a drumstick on the string.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A string left to ring",
+      "listen": "The box holds the low note up for a second and more.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "The hand comes back to the string: a drum with a pitch, as the langgam cellists play it.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Plucked at the very middle",
+      "say": "Half of the partials have a still point there and vanish.",
+      "set": {
+        "pluck": 127
+      }
+    },
+    {
+      "name": "All box",
+      "say": "The body louder than the string.",
+      "set": {
+        "body": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/bowed/cello",
+      "why": "the same box with the bow"
+    },
+    {
+      "to": "patches:upright-bass-model",
+      "why": "twice the size"
+    },
+    {
+      "to": "model/skin/kendang",
+      "why": "the drum it stands in for"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Monteverdi asked for the strings to be plucked in 1638, in the battle music of Il combattimento.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "In the kroncong of Java the cello is plucked throughout, three strings to the hand, and does the work of the drum.",
+        "sure": "known",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Pizzicato",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Wikipedia contributors",
+        "title": "Kroncong",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The box is a fitted double bass's, made smaller, and not the fitted cello's."
+  }
+}

@@ -517,8 +517,9 @@ function face(host, o = {}) {
     if (note !== warning.textContent) { warning.hidden = !note; warning.textContent = note; }
     const s = t || ''; const d = { live: msg('fxface-live'), test: msg('fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
-  const main = h('div', { class: 'ff-main' }, tabs, bank && row, bank && aside, display,
-    pic && h('div', { class: 'ff-pic' }, pic), say, info, warning, hush, !bank && row);
+  // (the picture first, in every face: then what a band is set to, under the band)
+  const main = h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), display,
+    say, info, warning, hush, tabs, row, bank && aside);
   const el = h('section', {
     class: 'ff fam-' + (sheet.family || 'none') + (o.inline ? ' inline' : ''),
     role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice),

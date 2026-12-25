@@ -1,0 +1,142 @@
+{
+  "id": "model/free-reed/sho",
+  "title": "Sho",
+  "sentence": "Seventeen thin pipes in a ring, two of them silent, held up like folded wings.",
+  "sound": "patches:sho-model",
+  "chain": {
+    "makes": "Small reeds of bronze, tuned with wax. They sound alike whether the air goes in or out.",
+    "shapes": "Each reed has a bamboo pipe, and speaks only when the finger closes a hole in it.",
+    "stands": "Heard from a few steps away, in a court."
+  },
+  "play": {
+    "keys": [
+      "A4",
+      "D5",
+      "A5"
+    ],
+    "riff": "A4+B4+D5+E5+A5+B5= A4+B4+E5+F#5+A5+B5= A4+D5+E5+A5+B5=",
+    "bpm": 44,
+    "how": "Change one finger at a time, and turn the breath round so slowly that nobody hears it."
+  },
+  "question": "Where does this chord begin?",
+  "defines": [
+    {
+      "what": "Reeds with pipes of their own",
+      "listen": "Clean and glassy, each note held in its own column of air.",
+      "on": "shapes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "pipe": 0
+      },
+      "then": "The pipes are taken off, and the bare reeds buzz.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Tiny strokes of bronze",
+      "listen": "A steady ray with almost no noise and no rattle.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "model": "harmonica"
+      },
+      "then": "Brass reeds in a comb of slots: rougher, and full of breath.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "One reed to a note",
+      "listen": "It is still. What beats in the chord is only the chord.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "model": "accordion"
+      },
+      "then": "Two reeds to a note, tuned apart on purpose. It trembles.",
+      "measure": {
+        "name": "tremble",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Hard breath",
+      "say": "Pushed as it never is.",
+      "set": {
+        "pressure": 127
+      }
+    },
+    {
+      "name": "Hardly any",
+      "say": "The reed about to give up.",
+      "set": {
+        "pressure": 10
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/free-reed/khaen",
+      "why": "the long one from Laos"
+    },
+    {
+      "to": "model/free-reed/harmonica",
+      "why": "what the idea became in Europe"
+    },
+    {
+      "to": "model/plucked/biwa",
+      "why": "who sits beside it at court"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The seventeen pipes stand for the folded wings of a phoenix. Two have no reed, and are there for the look of it.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Breath makes water, and water stops the reeds. So players warm the instrument over coals between pieces.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Shō (instrument)",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. Reed and pipe are coupled as the physics books have it; the sizes are guesses."
+  },
+  "care": {
+    "whose": "The musicians of gagaku, the court and shrine music of Japan.",
+    "say": "Its chords are eleven, with names, and in the real pieces they come in a fixed order. These three are ours, and none of the eleven."
+  }
+}

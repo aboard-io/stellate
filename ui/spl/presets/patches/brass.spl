@@ -79,7 +79,7 @@ push(presets, patch({
   about: "A harmon mute with its stem out: thin, buzzing and close.",
   patch: {
     filter: 0, slop: 4, player: 50,
-    ops: [{type: "BRASS", wave: 0, pos: 106, posY: 64, posZ: 0, damp: 44, breath: 0, snap: 90, cons: 55, env: {a: 35, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    ops: [{type: "BRASS", wave: 0, pos: 106, posY: 64, posZ: 0, damp: 44, breath: 0, snap: 85, cons: 55, env: {a: 35, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     lfo: [{rate: 82, delay: 600, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
     mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
   },
@@ -299,4 +299,36 @@ push(presets, patch({
     mod: [{src: 5, dst: "TABLE X", amt: 30}, {src: 7, dst: "TABLE Z", amt: 60}, {src: 1, dst: "TABLE X", amt: 25}],
   },
   note: "a sine through a curve: the louder, the brighter, as a horn is",
+}))
+
+# ---- a cornett, and a plunger in the hand (docs/MORE-INSTRUMENTS.md)
+
+push(presets, patch({
+  name: "Cornett, model", cat: "Brass", group: "Trumpet", home: 69, tags: ["legato", "breath"],
+  about: "Wood and leather with finger holes and a tiny cup: a trumpet that sings like a boy.",
+  patch: {
+    filter: 0, slop: 0, player: 50,
+    ops: [{type: "BRASS", wave: 5, pos: 90, posY: 64, posZ: 0, damp: 44, breath: 0, snap: 0, cons: 45, env: {a: 34, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+push(presets, patch({
+  name: "Plunger trumpet, model", cat: "Brass", group: "Trumpet", home: 64, tags: ["breath", "mute"],
+  about: "A rubber plunger over the bell that opens as each note speaks: wah.",
+  patch: {
+    filter: 0, slop: 0, player: 50,
+    ops: [{type: "BRASS", wave: 0, pos: 106, posY: 64, posZ: 0, damp: 44, breath: 0, snap: 100, cons: 60, env: {a: 20, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+push(presets, patch({
+  name: "Plunger trombone, model", cat: "Brass", group: "Trombone", home: 55, tags: ["breath", "mute"],
+  about: "The trombone that talks: a rubber cup shut on the bell and lifted with each note.",
+  patch: {
+    filter: 0, slop: 0, player: 50,
+    ops: [{type: "BRASS", wave: 2, pos: 104, posY: 64, posZ: 0, damp: 44, breath: 0, snap: 100, cons: 60, env: {a: 24, d: 400, s: 100, r: 140}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
 }))

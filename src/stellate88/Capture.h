@@ -14,6 +14,7 @@ inline const CaptureShape& captureShape(int type, int wave) {
     return type==OP_PIANO ? CAPTURE_PIANO[0] : type==OP_GUITAR ? captureAt(CAPTURE_GUITAR, wave) :
            type==OP_STRUCK ? captureAt(CAPTURE_STRUCK, wave) : type==OP_BRASS ? captureAt(CAPTURE_BRASS, wave) :
            type==OP_WIND ? captureAt(CAPTURE_WIND, wave) : type==OP_BUILT ? captureAt(CAPTURE_BUILT, wave) :
+           type==OP_HAND ? captureAt(CAPTURE_HAND, wave) :
            captureAt(CAPTURE_PHYS, wave);
 }
 struct Capture {
@@ -32,7 +33,7 @@ struct Capture {
 
     static bool supports(int type) {
         return type==OP_PIANO || type==OP_PHYS || type==OP_GUITAR || type==OP_STRUCK ||
-               type==OP_BRASS || type==OP_WIND || type==OP_BUILT;
+               type==OP_BRASS || type==OP_WIND || type==OP_BUILT || type==OP_HAND;
     }
     void prepare(const Patch& p, int type, int wave, int key, float sr) {
         const CaptureShape& s = captureShape(type, wave);

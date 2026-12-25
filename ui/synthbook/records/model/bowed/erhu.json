@@ -1,0 +1,150 @@
+{
+  "id": "model/bowed/erhu",
+  "title": "Erhu",
+  "sentence": "Two strings, a snakeskin, and a bow that can never be lifted off.",
+  "sound": "patches:erhu-model",
+  "chain": {
+    "makes": "The hair runs between the two strings and is pushed against one or pulled against the other.",
+    "shapes": "Python skin over a small wooden drum. There is no fingerboard: the finger stops the string in the air.",
+    "stands": "Heard from in front."
+  },
+  "play": {
+    "keys": [
+      "D4",
+      "A4",
+      "E5"
+    ],
+    "riff": "A4- C5 D5- _ E5; D5; C5 A4- G4 A4- E5- _ G5; E5; D5 C5; D5; A4=",
+    "bpm": 60,
+    "how": "Slide up into the long notes and let the finger press harder as they grow."
+  },
+  "question": "Why does this sound as though it were about to speak?",
+  "defines": [
+    {
+      "what": "Warmth under a nasal voice",
+      "listen": "A dark lower middle, like a singer with the mouth half shut.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "jinghu"
+      },
+      "then": "The jinghu's cup of bamboo. The warmth is gone, and only the nose is left.",
+      "measure": {
+        "name": "band",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Skin, not wood",
+      "listen": "A few narrow peaks: one of them is what the ear hears as a vowel.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "body": 0
+      },
+      "then": "No drum, just a bowed wire.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Bowed low, on the drum",
+      "listen": "The stroke is smooth because the bow stays where the string is stiff.",
+      "on": "makes",
+      "at": [
+        0.7,
+        0.5
+      ],
+      "remove": {
+        "place": 127
+      },
+      "then": "Bowed higher up. It turns to breath.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "All drum",
+      "say": "The skin much louder than any erhu has it.",
+      "set": {
+        "body": 100
+      }
+    },
+    {
+      "name": "Leaned on",
+      "say": "The weight that makes a wolf of it.",
+      "set": {
+        "bow": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/bowed/jinghu",
+      "why": "smaller, higher, for the opera"
+    },
+    {
+      "to": "model/bowed/sarangi",
+      "why": "a skin belly in India"
+    },
+    {
+      "to": "model/bowed/violin",
+      "why": "what it is so often compared with"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It comes down from the xiqin, a fiddle of the peoples north of China, first played with a rosined stick and only later with horsehair.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "The skin is a python's. Those snakes are protected, and since 1988 China has ruled the trade in the skins.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Erhu",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The peaks of the drum are worked out from its size and the skin, and set by numbers, not by ear."
+  },
+  "care": {
+    "whose": "Players in the whole of China and its diaspora.",
+    "say": "Its great pieces are well known and belong to named people, Abing first. The tune here is ours, on five notes."
+  }
+}

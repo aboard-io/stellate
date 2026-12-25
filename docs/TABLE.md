@@ -38,8 +38,12 @@ alone? "Nothing" is an answer, but it is said in the declaration. So things work
   a cloth or one switch stops them. They never carry a track: tidying the table must not remix the song.
 - Things that turn can be joined by a belt.
 
-**Hearing.** A thing tied to the way out keeps its level wherever it stands. A thing that is not tied is heard only
-through the pair of microphones on the table, with true distance. Hold a string to hear what it carries.
+**Hearing.** A thing tied to the way out keeps its level wherever it stands. An untied thing sounds through the air.
+The two microphones and any listening thing hear it later and more softly from farther away. Hold a string to hear what it carries.
+
+**Water.** Choose Pour water on a thing to pour 20 grams there at the start of each round.
+The water stays over that spot when you move the thing. The highest solid beneath it gets wet.
+Choose Stop pouring on the Table to clear the spot.
 
 **Loose bodies.** Sixteen at most, in one small layer of the engine, stepped every 16 samples as the tape is. The first
 crossing within a step is solved; ties go by a fixed order; mass, spin and speed are handed over once. Contacts that
@@ -63,7 +67,7 @@ thing that sounds out of sight.
   time, so the same shove ends the same. Until it has come, or without it, a drag goes by the rule alone.
 - When the hand lets go, `tabletop.place` writes plain places through the rule, as one edit. A song holds no more than those, and
   plays the same without the library. A thing that was knocked over is stood up where it lies, for the engine has no lying down;
-  on a crowded table the nearest free place for it, or for what it lies on, can be some way off.
+  the hand finds room for it before it stands up, leaving what it fell across in place.
 - None of this is the sound's physics, which is `src/stellate88/table/World.h`, on the audio thread.
 
 **What moves is what sounds.** A string is drawn as wide as it swings, a skin as far out as it is, a cage that rattles with its

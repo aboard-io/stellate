@@ -6,10 +6,14 @@ body's resonances do from key to key stays. python even.py [--fix] NAMES (NAME:p
 import sys, os, json, numpy as np, lab, fit
 from refs import notes
 W = 9600; HERE = os.path.dirname(os.path.abspath(__file__))
-SPAN = dict(nylon=(40, 83), steel=(40, 88), electric=(40, 88), bass=(28, 67), picked=(28, 67), upright=(28, 67), harp=(24, 103), ukulele=(60, 84), banjo=(50, 84), sitar=(48, 84), mandolin=(55, 88), oud=(36, 72), koto=(50, 90), dulcimer=(43, 96), muted=(40, 84), harmonics=(52, 88), fretless=(28, 67), slap=(28, 67), pop=(28, 67), shamisen=(48, 84))
-REAL = ('nylon', 'steel', 'bass', 'upright', 'harp'); FLAT = ('electric', 'picked', 'muted', 'fretless', 'slap', 'pop')
-WORKED = dict(mandolin=10, oud=11, koto=12, dulcimer=13, shamisen=19)
-loud = lambda x: 10 * np.log10(np.convolve(np.asarray(x, float) ** 2, np.ones(W) / W, 'valid')[::480].max() + 1e-12)
+SPAN = dict(nylon=(40, 83), steel=(40, 88), electric=(40, 88), bass=(28, 67), picked=(28, 67), upright=(28, 67), harp=(24, 103), ukulele=(60, 84), banjo=(50, 84), sitar=(48, 84), mandolin=(55, 88), oud=(36, 72), koto=(50, 90), dulcimer=(43, 96), muted=(40, 84), harmonics=(52, 88), fretless=(28, 67), slap=(28, 67), pop=(28, 67), shamisen=(48, 84),
+            pipa=(45, 88), biwa=(40, 76), guqin=(36, 72), guzheng=(38, 86), qanun=(45, 88), bouzouki=(48, 86), tres=(55, 82), cavaquinho=(62, 88), charango=(67, 92),
+            saz=(50, 80), theorbo=(31, 69), cello=(36, 76), dobro=(43, 84), pedalsteel=(47, 90), tumbi=(60, 76))
+REAL = ('nylon', 'steel', 'bass', 'upright', 'harp'); FLAT = ('electric', 'picked', 'muted', 'fretless', 'slap', 'pop', 'pedalsteel')
+WORKED = dict(mandolin=10, oud=11, koto=12, dulcimer=13, shamisen=19, pipa=20, biwa=21, guqin=22, guzheng=23, qanun=24, bouzouki=25, tres=26, cavaquinho=27, charango=28, saz=29, theorbo=30,
+              cello=31, dobro=32, pedalsteel=33, tumbi=34)
+run = lambda x: np.concatenate([[0], np.cumsum(np.asarray(x, float) ** 2)])
+loud = lambda x: 10 * np.log10((run(x)[W:] - run(x)[:-W])[::480].max() / W + 1e-12)
 
 
 def levels(model, K, probe='probe', prof=None, name=''):

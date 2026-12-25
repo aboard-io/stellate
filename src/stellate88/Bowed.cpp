@@ -6,6 +6,7 @@
 #include "StringContact.h"
 #include "Model.h"
 #include "Radiation.h"
+#include "FiddleTune.h"
 
 namespace s88 {
 namespace kind {
@@ -74,14 +75,35 @@ float plainTick(Mem m, float pm) {
 // ---- the violin family
 // The lowest open string, the semitones between strings, the keys the fitted lines run over, and where the preset sets
 // the bow (force, contact and speed): there the bow is as fitted, and the sliders and lanes move it from there.
-struct Build { int low, step, span; float force, point, speed; };
-constexpr Build builds[4] = {
-    { 55, 7, 43, 48 / 127.f, 54 / 127.f, 24 / 64.f },
-    { 48, 7, 38, 98 / 127.f, 54 / 127.f, 41 / 64.f },
-    { 36, 7, 45, 114 / 127.f, 18 / 127.f, 24 / 64.f },
-    { 28, 5, 39, 48 / 127.f, 72 / 127.f, 54 / 64.f },
+struct Build { int open[6], strings, span; float force, point, speed; int low() const { return open[0]; } };
+constexpr Build builds[BOWED_ALL] = {
+    { { 55, 62, 69, 76 }, 4, 43, 48 / 127.f, 54 / 127.f, 24 / 64.f },
+    { { 48, 55, 62, 69 }, 4, 38, 98 / 127.f, 54 / 127.f, 41 / 64.f },
+    { { 36, 43, 50, 57 }, 4, 45, 114 / 127.f, 18 / 127.f, 24 / 64.f },
+    { { 28, 33, 38, 43 }, 4, 39, 48 / 127.f, 72 / 127.f, 54 / 64.f },
+    { { 38, 43, 48, 52, 57, 62 }, 6, 43, 64 / 127.f, 54 / 127.f, 24 / 64.f }, // a bass viol: D G c e a d'
+    { { 48, 55, 60 }, 3, 36, 64 / 127.f, 54 / 127.f, 24 / 64.f },             // a sarangi: sa pa sa, on C here
+    { { 69, 76 }, 2, 28, 64 / 127.f, 54 / 127.f, 24 / 64.f },                 // a jinghu: a' e'' (the xipi tuning)
+    { { 62, 69 }, 2, 36, 64 / 127.f, 54 / 127.f, 24 / 64.f },                 // an erhu: d' a'
 };
-inline int courseOf(const Build& b, int note) { return std::clamp((note - b.low) / b.step, 0, 3); }
+inline int courseOf(const Build& b, int note) { int s = 0; while (s + 1 < b.strings && note >= b.open[s + 1]) ++s; return s; }
+
+// The four after the violin's family have the hand of the one they are most like (Kinds.h bowedLike), and these against it.
+// Nothing was measured here: there was no recording of any of them (docs/MORE-INSTRUMENTS.md).
+struct Manner { float cut, loss, lean, rise, hiss, near; }; // the string's top, its losses, the bow's weight, its bite's time, the hairs, how near the bridge
+constexpr Manner manners[BOWED_ALL] = {
+    { 1, 1, 1, 1, 1, 1 }, { 1, 1, 1, 1, 1, 1 }, { 1, 1, 1, 1, 1, 1 }, { 1, 1, 1, 1, 1, 1 },
+    { .85f, 1.f, .8f, 1.5f, 1.1f, .9f },   // gut under little tension, the bow held from below and laid on lightly
+    { .60f, 1.3f, 1.1f, .9f, 1.3f, 1.1f }, // thick gut stopped by the root of a nail at its side
+    { 1.5f, .8f, 1.2f, .6f, 1.2f, .8f },   // short steel, the hair between the strings
+    { 1.1f, 1.f, 1.f, .9f, 1.1f, 1.f },    // steel, stopped by a finger with no board behind it
+};
+constexpr radiation::Table FIDDLE_RAD[4] = { // the broad answer under the modes of FiddleTables.h
+    { 9, .14f, { { 1, 95.f, -22.f, .7f }, { 2, 12000.f, -5.f, .7f }, { 0, 108.f, 11.f, 1.3f }, { 0, 192.f, 9.f, .75f }, { 0, 600.f, 6.f, .8f }, { 0, 1500.f, 1.f, 1.6f }, { 0, 2400.f, 13.f, .85f }, { 0, 5000.f, -3.f, .5f }, { 0, 245.f, -3.f, 4.f } } },
+    { 6, .16f, { { 1, 190.f, -16.f, .7f }, { 2, 6500.f, -9.f, .7f }, { 0, 430.f, 8.f, .9f }, { 0, 1150.f, 10.f, 1.1f }, { 0, 2500.f, 11.f, .9f }, { 0, 720.f, -4.f, 2.f } } },
+    { 6, .12f, { { 1, 620.f, -14.f, .7f }, { 2, 8000.f, -9.f, .7f }, { 0, 1050.f, 7.f, 1.4f }, { 0, 1900.f, 9.f, 1.2f }, { 0, 3100.f, 13.f, 1.1f }, { 0, 1400.f, -4.f, 2.5f } } },
+    { 6, .20f, { { 1, 330.f, -13.f, .7f }, { 2, 6500.f, -9.f, .7f }, { 0, 510.f, 8.f, 1.5f }, { 0, 1080.f, 7.f, 1.5f }, { 0, 2400.f, 9.f, 1.f }, { 0, 740.f, -4.f, 2.5f } } },
+};
 
 // Friction as sliding speeds up: from `still` down to `moving` over about `v0` (Smith and Woodhouse's steady curve). The bow
 // can hold the string while it need not push harder than still * force; past that the string slides, and goes on sliding
@@ -163,14 +185,15 @@ static_assert(sizeof(String) <= size_t(stateBytes));
 
 // What the fit knows of a key (its string and place on it) and of a touch.
 void study(String& s, const Ctl& c) {
-    const int m = c.wave - 9;
+    const int who = bowedOf(c.wave), m = bowedLike(who);
     const Build& b = *s.build;
-    const double x = double(c.note - b.low) / b.span;
+    const Manner& hand = manners[who];
+    const double x = double(c.note - b.low()) / b.span;
     const auto fit = [&](const fitted::Line (&t)[4]) { return fitted::at(t[m], x); };
     s.course = courseOf(b, c.note);
     const double touch = s88m::log2(std::max(.06, double(c.vel)) / .63);
-    s.beta = float(FITP("beta", fit(fitted::BOWED_BETA)) * s88m::exp2(-FITP("betav", fit(fitted::BOWED_BETAV)) * touch));
-    s.phi = float(FITP("phi", fit(fitted::BOWED_PHI)) * s88m::exp2(FITP("phiv", fit(fitted::BOWED_PHIV)) * touch));
+    s.beta = hand.near * float(FITP("beta", fit(fitted::BOWED_BETA)) * s88m::exp2(-FITP("betav", fit(fitted::BOWED_BETAV)) * touch));
+    s.phi = hand.lean * float(FITP("phi", fit(fitted::BOWED_PHI)) * s88m::exp2(FITP("phiv", fit(fitted::BOWED_PHIV)) * touch));
     s.pace = float(.2 * s88m::exp2(FITP("pacev", fit(fitted::BOWED_PACEV)) * touch));
     s.level = float(s88m::exp2(FITP("lvlv", fit(fitted::BOWED_LVLV)) * touch));
     // A harder bow draws a sharper corner, and the top of the tone grows faster than the bottom.
@@ -181,15 +204,15 @@ void study(String& s, const Ctl& c) {
     s.twist = float(1 - FITP("twist", fit(fitted::BOWED_TWIST)));
     s.warmth = float(FITP("warm", fit(fitted::BOWED_WARM)));
     s.grit = float(FITP("grit", fit(fitted::BOWED_GRIT)));
-    s.hiss = float(FITP("hiss", fit(fitted::BOWED_HISS)));
-    s.riseTime = float(FITP("rise", fit(fitted::BOWED_RISE)) * s88m::exp2(-FITP("risev", fit(fitted::BOWED_RISEV)) * touch));
+    s.hiss = hand.hiss * float(FITP("hiss", fit(fitted::BOWED_HISS)));
+    s.riseTime = hand.rise * float(FITP("rise", fit(fitted::BOWED_RISE)) * s88m::exp2(-FITP("risev", fit(fitted::BOWED_RISEV)) * touch));
     // The string's losses a round trip: the top by a corner a number of harmonics up, duller as the finger climbs a string.
-    const double open = double(c.note - b.low - s.course * b.step) / 12;
-    const double corner = c.hz * FITP("cut", fit(fitted::BOWED_CUT)) * s88m::exp2(FITP("climb", fit(fitted::BOWED_CLIMB)) * open);
+    const double open = double(c.note - b.open[s.course]) / 12;
+    const double corner = hand.cut * c.hz * FITP("cut", fit(fitted::BOWED_CUT)) * s88m::exp2(FITP("climb", fit(fitted::BOWED_CLIMB)) * open);
     const double k = 6.283185307179586 * std::min(corner, .45 * c.sr) / c.sr;
     s.pole = float(s88m::exp(-k));
-    s.gain = float(1 - FITP("loss", fit(fitted::BOWED_LOSS)));
-    s.cents = FITP("tune", fitted::keyAt(fitted::BOWED_TUNE, m, c.note - b.low));
+    s.gain = float(1 - hand.loss * FITP("loss", fit(fitted::BOWED_LOSS)));
+    s.cents = who < 4 ? FITP("tune", fitted::keyAt(fitted::BOWED_TUNE, m, c.note - b.low())) : FIDDLE_TUNE[who - 4][std::clamp(c.note - b.low() + 12, 0, 59)];
     s.lastNote = c.note;
     s.lastVel = c.vel;
 }
@@ -242,11 +265,11 @@ void set(Mem m, const Ctl& c) {
         s.bite = std::max(s.bite, s.course == before ? .1f : .3f);
     }
     s.neckTarget = base;
-    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) *c.hand = { c.wave - 9, c.now + uint64_t(c.n), s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false };
+    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) *c.hand = { bowedOf(c.wave), c.now + uint64_t(c.n), s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false };
 }
 void start(Mem m, const Ctl& c) {
     String& s = state<String>(m);
-    s.build = &builds[std::clamp(c.wave - 9, 0, 3)];
+    s.build = &builds[std::max(0, bowedOf(c.wave))];
     s.rosin.s = c.seed | 1u;
     s.lastNote = -1;
     s.smoothing = float(1 / (.004 * c.sr));
@@ -254,7 +277,8 @@ void start(Mem m, const Ctl& c) {
     s.noiseRate = float(1 - s88m::exp(-6.28318530718 * 5500 / c.sr));
     s.connected = clip(2 * c.connection, 0, 1);
     s.ear.lean = 1.5f - .5f * s.connected; // (a fresh stroke bites, then eases)
-    s.body.set(radiation::BOWED_RAD[c.wave - 9], c.sr);
+    const int which = std::max(0, bowedOf(c.wave));
+    s.body.set(which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
     study(s, c);
     set(m, c);
     s.neck = s.neckTarget;
@@ -263,7 +287,7 @@ void start(Mem m, const Ctl& c) {
     s.catchRate = float(1 / (std::max(.0015f, s.riseTime * (1 - .7f * s.connected)) * c.sr));
     s.pressure = (.35f + .5f * s.connected) * std::min(s.most, s.force * s.ear.lean);
     // The bow comes from another string, moving: this one starts afresh (the old one rings), the arm does not.
-    if (bow::BowHand* h = c.hand; h != nullptr && h->moving(c.wave - 9, c.now, c.sr) && h->vel * s.speed > 0 && s.force > 0) {
+    if (bow::BowHand* h = c.hand; h != nullptr && h->moving(bowedOf(c.wave), c.now, c.sr) && h->vel * s.speed > 0 && s.force > 0) {
         h->taken = true;
         s.carried = h->up; s.heat = h->heat; s.pressure = std::max(s.pressure, h->load * s.most);
     }
@@ -368,6 +392,10 @@ const Model VIOLIN = { "VIOLIN", start, set, tick };
 const Model VIOLA = { "VIOLA", start, set, tick };
 const Model CELLO = { "CELLO", start, set, tick };
 const Model ARCO_BASS = { "ARCO BASS", start, set, tick };
+const Model VIOL = { "VIOL", start, set, tick };
+const Model SARANGI = { "SARANGI", start, set, tick };
+const Model JINGHU = { "JINGHU", start, set, tick };
+const Model ERHU = { "ERHU", start, set, tick };
 const Model BOWED = { "BOWED", plainStart, plainSet, plainTick };
 } // namespace kind
 } // namespace s88

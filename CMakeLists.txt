@@ -48,6 +48,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp src/stellate88/PostOffice.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/HandKind.cpp src/stellate88/Cuica.cpp src/stellate88/JawHarp.cpp) # HAND (docs/HANDS.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp
     src/stellate88/Outdoors.cpp src/stellate88/Indoors.cpp src/stellate88/Tutti.cpp) # WILD (docs/WILD.md; its units are found below)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
@@ -256,6 +257,7 @@ add_test(NAME s88osc COMMAND s88osc WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_executable(s88wild tools/wild/play.cpp) # WILD's models by themselves (docs/WILD.md)
 target_link_libraries(s88wild PRIVATE s88_engine)
 add_test(NAME s88wild COMMAND s88wild fuzz 60)
+add_test(NAME s88hand COMMAND s88wild HAND fuzz 60) # (docs/HANDS.md)
 add_executable(s88wildunits tests/s88wildunits.cpp) # WILD's units, joined to things
 target_link_libraries(s88wildunits PRIVATE s88_engine)
 add_test(NAME s88wildunits COMMAND s88wildunits)

@@ -1,0 +1,162 @@
+where	player	preset	now	note
+genres/arab/beirut-tarab	NEY	Ney, model	Shakuhachi, model	
+genres/arab/firqa	QANUN	Qanun, model	Koto, model	
+genres/arab/muwashshah	QANUN	Qanun, model	Koto, model	
+genres/arab/nuba	QANUN	Qanun, model	Koto, model	
+genres/arab/tarab	QANUN	Qanun, model	Koto, model	
+genres/arab/shaabi	RIQ, CLAPS	Clap and tap kit, model	World kit, model	the claps only: pad CLAPS; the riq keeps its kit
+genres/arab/al-jeel	TABLA, CLAPS	Clap and tap kit, model	World kit, model	the claps only: pad CLAPS; the goblet drum keeps its kit
+genres/balkan/bulgarian	KAVAL	Kaval, model	Shakuhachi, model	
+genres/balkan/rebetiko	BOUZOUKI	Bouzouki, model	Twelve-string, model	all three seats: drone, counter, voice
+genres/baroque/continuo	THEORBO	Theorbo, model	Lute, synth	
+genres/baroque/seconda-prat	BASS VIOL	Bass viol, model	Cello, model	
+genres/baroque/seconda-prat	THEORBO	Theorbo, model	Lute, synth	
+genres/folk/ballad	BASS VIOL	Bass viol, model	Cello, model	
+genres/early-music/pavane	BASS VIOL	Bass viol, model	Cello, model	
+genres/early-music/pavane	TENOR VIOL	Bass viol, model	Viola, model	its own strings go as high as this part: no tenor of its own yet
+genres/early-music/pavane	ALTO VIOL	Bass viol, model	Viola, model	only below A4; above that keep the viola
+genres/choral/polychoral	(new)	Cornett, model		the high wind part the reading misses: over the choir on the left
+genres/blues/delta-blues	SLIDE	Dobro, model	Steel guitar, model	a bar on steel strings; a bottleneck on a wooden guitar is duller
+genres/blues/delta-blues	FOOT	Clap and tap kit, model	Hand drum kit, model	pad STAMP
+genres/blues/hambone	HANDS	Clap and tap kit, model	Hand drum kit, model	pads CLAP, CLAPS and STAMP
+genres/country/old_time	FOOT	Clap and tap kit, model	Hand drum kit, model	pad STAMP
+genres/folk/appalachian	FOOT	Clap and tap kit, model	World kit, model	pad STAMP
+genres/folk/hardingfele	FOOT	Clap and tap kit, model	World kit, model	pad STAMP
+genres/celtic/irish-trad	FEET	Clap and tap kit, model	World kit, model	pad STAMP
+genres/celtic/irish-trad	PIPES	Uilleann pipes, model	Oboe, model	
+genres/celtic/irish-trad	PIPES DRONE	Uilleann pipes, model	Oboe, model	leave this seat empty: the preset under PIPES has the drones in it, on the key of the song
+genres/celtic/irish-trad	BOUZOUKI	Bouzouki, model	Mandolin, model	
+genres/celtic/jig	FEET	Clap and tap kit, model	World kit, model	pad STAMP
+genres/celtic/jig	WHISTLE	Tin whistle, model	Flute, model	both seats; it is played where it sounds, so no octave up
+genres/celtic/jig	PIPES	Uilleann pipes, model	Oboe, model	
+genres/africa/kwela	PENNYWHISTLE	Tin whistle, model	Tin whistle, sampled	against a sampled one: listen before changing it
+genres/brazil/choro	(new)	Cavaquinho, model		the reading has one, and the genre has no seat for it
+genres/brazil/maxixe	CAVAQUINHO	Cavaquinho, model	Ukulele, model	
+genres/brazil/maxixe	drums	Salsa kit, model	Hand drum kit, model	pads GUIRO LONG and GUIRO SHORT in place of the shaker
+genres/brazil/samba	CAVAQUINHO	Cavaquinho, model	Ukulele, model	
+genres/brazil/samba	drums	Samba kit, model	its drums	surdos open and shut, cuica, tambourine, agogo
+genres/brazil/lundu	drums	Clap and tap kit, model	World kit, model	the claps only: pad CLAPS in place of the woodblock
+genres/country/country-rock	STEEL	Pedal steel, model	Gliding lead guitar	
+genres/country/honky_tonk	STEEL	Pedal steel, model	Gliding lead guitar	
+genres/country/neotrad-ctry	STEEL	Pedal steel, model	Gliding lead guitar	
+genres/country/mtn-ctry	(new)	Dobro, model		the reading misses one; the second fiddle could give up its seat
+genres/country/zydeco	RUBBOARD	Washboard kit, model	Hand drum kit, model	
+genres/downtempo/chill_out	STEEL GUITAR	Pedal steel, model	Gliding lead guitar	
+genres/swing/west-swing	STEEL	Pedal steel, model	Gliding lead guitar	a lap steel in truth: the same bar, no pedals
+genres/prog/stadium-prog	(new)	Pedal steel, model		for the lap steel of the reading
+genres/east-asia/gagaku	GAKUBIWA	Biwa, model	Oud, model	
+genres/east-asia/gagaku	SHO	Sho, model	Harmonium, model	
+genres/east-asia/guqin	OPEN STRINGS	Guqin, model	Koto, model	
+genres/east-asia/guqin	STOPPED	Guqin, model	Koto, model	
+genres/east-asia/guqin	HARMONICS	Guqin, model	Koto, model	an octave up, struck soft: it has no harmonics of its own
+genres/east-asia/pipa	LOW STRINGS	Pipa, model	Oud, model	
+genres/east-asia/pipa	PIPA	Pipa, model	Oud, model	
+genres/east-asia/pipa	STRUCK	Pipa, model	Oud, model	
+genres/east-asia/pipa	ONE STRING	Pipa, model	Oud, model	
+genres/east-asia/sizhu	PIPA	Pipa, model	Oud, model	
+genres/east-asia/sizhu	SHENG	Sho, model	Harmonium, model	nearer than a harmonium; a sheng is louder and lower, so not below A4
+genres/east-asia/sizhu	ERHU	Erhu, model	Erhu, synth	
+genres/east-asia/kunqu	SHENG	Sho, model	Harmonium, model	as above
+genres/east-asia/yayue	SHENG	Sho, model	Harmonium, model	as above
+genres/east-asia/hui-opera	HUIHU	Erhu, model	Erhu, synth	
+genres/east-asia/peking-opera	JINGHU	Jinghu, model	Erhu, synth	
+genres/east-asia/qinqiang	BANHU	Jinghu, model	Erhu, synth	a banhu has a face of wood; this is nearer in height, not in stuff
+genres/east-asian-pop/mandopop	GUZHENG	Guzheng, model	Koto, model	
+genres/folk/catalan	PALMAS	Clap and tap kit, model	Hand drum kit, model	pads CLAP and CLAPS
+genres/folk/catalan	drums	Salsa kit, model	Hand drum kit, model	pads GUIRO LONG and GUIRO SHORT: the guiro that is missing
+genres/folk/indie-folk	STOMP CLAP	Clap and tap kit, model	Hand drum kit, model	pads STAMP and CLAPS
+genres/folk/skiffle	drums	Washboard kit, model	Hand drum kit, model	
+genres/iberia/flamenco	PALMAS	Clap and tap kit, model	Hand drum kit, model	pads CLAP and CLAPS; dull claps are key C#4 of Handclaps, model
+genres/funk/psych-funk	HANDCLAPS	Clap and tap kit, model	Hand drum kit, model	pad CLAPS
+genres/gospel/gospel	HANDS	Clap and tap kit, model	Acoustic kit, sampled	pad CLAPS
+genres/gospel/gospel-pop	HANDS	Clap and tap kit, model	Electronic kit, sampled	pad CLAPS
+genres/swing/jump-blues	HANDS	Clap and tap kit, model	Acoustic kit, sampled	pad CLAPS
+genres/metal/glam-metal	CLAPS	Clap and tap kit, model	Hand drum kit, sampled	pad CLAPS
+genres/pop/teen-pop	(new)	Clap and tap kit, model		pad CLAPS under the backbeat
+genres/pop/schlager	(new)	Clap and tap kit, model		pad CLAPS: a hall that claps along needs more people still
+genres/pop/sitcom-sting	CLICKS	Clap and tap kit, model	World kit, model	pads SNAP and SNAPS
+genres/r-and-b/r_b	FINGER SNAPS	Clap and tap kit, model	Hand drum kit, model	pads SNAP and SNAPS
+genres/songbook/show-tune	TAP SHOES	Clap and tap kit, model	World kit, model	pads TOE, HEEL and SHUFFLE
+genres/songbook/tin-pan	FOOT	Clap and tap kit, model	World kit, model	pad STAMP
+genres/rock/glam-rock	percussion	Clap and tap kit, model	Hand drum kit, model	pad STAMP: boots on a wooden floor
+genres/songbook/christmas	SLEIGH	Sleigh bells, model	Hand drum kit, model	key C4 struck, C#4 shaken
+genres/india/bhangra	TUMBI	Tumbi, model	Banjo, model	
+genres/india/bhangra	drums	Dhol kit, model	World kit, model	
+genres/india/punjabi-pop	DHOL LOOP	Dhol kit, model	World kit, model	
+genres/india/punjabi-pop	(new)	Tumbi, model		the reading names it; the flute's seat plays its riff now
+genres/india/carnatic	drums	Mridangam kit, model	its drums	
+genres/india/kriti	drums	Mridangam kit, model	its drums	
+genres/india/dhrupad	drums	Pakhawaj kit, model	its drums	
+genres/india/bada-khyal	SARANGI	Sarangi, model	Viola, model	
+genres/india/tappa	SARANGI	Sarangi, model	Viola, model	
+genres/india/thumri	SARANGI	Sarangi, model	Viola, model	
+genres/india/qawwali	CLAPS	Clap and tap kit, model	Hand drum kit, model	pad CLAPS
+genres/india/raga	drums	Tabla kit, model	World kit, model	now with its closed strokes KE, TE and RE
+genres/downtempo/downtempo	TABLA	Tabla kit, model	World kit, model	
+genres/psychedelia/psych	TABLA	Tabla kit, model	World kit, model	
+genres/screen/dramascore	TABLAS	Tabla kit, model	World kit, model	
+genres/r-and-b/club-r_b	TABLA PART	Tabla kit, model	Hand drum kit, model	
+genres/latin/bachata	drums	Salsa kit, model	its drums	pads GUIRO LONG and GUIRO SHORT for the guira, which is of metal and brighter
+genres/latin/contradanza	drums	Salsa kit, model	Hand drum kit, model	pad TIMBALE for the kettledrums, GUIRO LONG and GUIRO SHORT
+genres/latin/cumbia	GUACHARACA	Salsa kit, model	Hand drum kit, model	pads GUIRO LONG and GUIRO SHORT
+genres/latin/danzon	GUIRO	Salsa kit, model	World kit, model	pads GUIRO LONG and GUIRO SHORT
+genres/latin/danzon	drums	Salsa kit, model	Hand drum kit, model	pads TIMBALE and SHELL
+genres/latin/merengue	GUIRA	Washboard kit, model	World kit, model	pads DOWN and UP: ribbed steel, nearer to a guira than a gourd is
+genres/latin/salsa	drums	Salsa kit, model	its drums	the shell under the verses, the bell in the chorus, the guiro throughout
+genres/latin/son-cubano	TRES	Tres, model	Twelve-string, model	
+genres/latin/huayno	CHARANGO	Charango, model	Ukulele, model	
+genres/latin/huayno	QUENA	Quena, model	Flute, model	
+genres/latin/nuevacancion	CHARANGO	Charango, model	Ukulele, model	
+genres/latin/nuevacancion	QUENA	Quena, model	Flute, model	
+genres/screen/copshowsynth	TIMBALES	Salsa kit, model	Hand drum kit, model	pads TIMBALE, SHELL and BELL
+genres/screen/spaghetti	WOOD	Jaw harp, model	World kit, model	its own seat, on one drone: the woodblock can stay for the whip
+genres/jazz/neworleans	voice	Plunger trombone, model	Trombone, model	or keep it open in the first chorus and shut in the last
+genres/jazz/neworleans	lead	Plunger trumpet, model	Trumpet, model	for the second cornet's answers only
+genres/southeast-asia/gamelan	SARON	Saron, model	Gamelan, FM	
+genres/southeast-asia/gamelan	PEKING	Saron, model	Gamelan, FM	an octave up, STRIKE high: horn
+genres/southeast-asia/gamelan	SLENTHEM	Saron, model	Vibraphone, model	an octave down, STRIKE at 0
+genres/southeast-asia/gamelan	KENONG	Kenong, model	Bell plate, model	
+genres/southeast-asia/gamelan	BONANG	Kenong, model	Gamelan, FM	an octave up, DAMP near 70
+genres/southeast-asia/gamelan	GONG, KETUK	Gamelan kit, model	World kit, sampled	
+genres/southeast-asia/gamelan	drums	Kendang kit, model	World kit, model	
+genres/southeast-asia/kroncong	CAK	Cavaquinho, model	Ukulele, model	steel strings; the cuk keeps the ukulele, which is right for it
+genres/southeast-asia/kroncong	CELLO	Plucked cello, model	Hand drum kit, model	now a line with pitches, not a drum row
+genres/southeast-asia/luk-thung	KHAEN	Khaen, model	Harmonium, model	
+genres/turkey/arabesque	KANUN	Qanun, model	Koto, model	
+genres/turkey/arabesque	BAGLAMA	Saz, model	Mandolin, model	
+genres/turkey/anadolurock	ELEC BAGLAMA	Saz, model	Mandolin, model	with a little drive, for the electric one
+genres/turkey/ottoman	NEY	Ney, model	Shakuhachi, model	
+genres/turkey/ottoman	KANUN	Qanun, model	Koto, model	
+genres/turkey/ottoman	TANBUR	Saz, model	Oud, model	a longer neck and fewer strings than a real tanbur; nearer than an oud
+libraries/world.spl tabla()	KAT	Tabla kit, model/KE		the closed left hand it says is missing; NA, TIN and GE from the same kit
+libraries/world.spl palmas()	LOUD CLAP	Clap and tap kit, model/CLAPS		
+libraries/world.spl palmas()	SOFT CLAP	Clap and tap kit, model/CLAP		level near 60
+libraries/world.spl palmas()	FOOT	Clap and tap kit, model/STAMP		
+libraries/world.spl gamelan_drums()	KEMPYANG	Gamelan kit, model/KEMPYANG		by 0
+libraries/world.spl gamelan_drums()	KETHUK	Gamelan kit, model/KETHUK		by 0
+libraries/world.spl gamelan_drums()	KENONG	Gamelan kit, model/KENONG		by 0
+libraries/world.spl gamelan_drums()	KEMPUL	Gamelan kit, model/KEMPUL		by 0
+libraries/world.spl gamelan_drums()	GONG	Gamelan kit, model/GONG		by 0
+theory/rhythm/north-india/chautal	NA, TIN, GE, KAT	Pakhawaj kit, model/TA, DIN, GA, KA		the note says a tabla stands in
+theory/rhythm/north-india/dhamar	NA, TIN, GE, KAT	Pakhawaj kit, model/TA, DIN, GA, KA		a pakhawaj's cycle
+theory/rhythm/north-india/sultal	NA, TIN, GE, KAT	Pakhawaj kit, model/TA, DIN, GA, KA		a pakhawaj's cycle
+theory/rhythm/brazil/samba	LOW, HIGH	Samba kit, model/SURDO, SURDO HIGH		
+theory/rhythm/south-india/adi	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/ata	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/dhruva	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/eka	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/jhampa	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/khanda-chapu	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/matya	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/misra-chapu	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/rupaka	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/rhythm/south-india/triputa	NA, TIN, GE, KAT	Mridangam kit, model/NAM, DHIN, THOM, THA		the cycle of a mridangam, cycle on a tabla
+theory/colour/java/layers	BALUNGAN	Saron, model		
+theory/colour/java/layers	GONG	Gong ageng, model		
+theory/form/java/gongan	BALUNGAN	Saron, model		
+theory/form/java/gongan	KENONG	Kenong, model		
+theory/form/java/gongan	GONG	Gong ageng, model		
+theory/writing/java/balungan	SARON	Saron, model		
+theory/form/caribbean/son-and-montuno	TRES	Tres, model		
+theory/form/north-india/alap-to-gat	TABLA	Tabla kit, model		
+theory/melody/ireland/cuts-and-rolls	ORNAMENTED	Tin whistle, model		

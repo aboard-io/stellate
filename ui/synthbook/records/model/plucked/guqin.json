@@ -1,0 +1,150 @@
+{
+  "id": "model/plucked/guqin",
+  "title": "Guqin",
+  "sentence": "Seven strings along a lacquered board, so quiet that it is played for one friend.",
+  "sound": "patches:guqin-model",
+  "chain": {
+    "makes": "Bare fingertips and natural nails pluck long strings. The left hand slides on them while they sound.",
+    "shapes": "A narrow board of two woods with no frets and no moving bridges: the string lies almost on it.",
+    "stands": "Heard as the player hears it, from close by."
+  },
+  "play": {
+    "keys": [
+      "F2",
+      "C3",
+      "G3"
+    ],
+    "riff": "C2- G2 C3- _ D3 F3, D3, C3- G2 A2 C3 _ F2, G2, F2 C2=",
+    "bpm": 50,
+    "how": "Play the slide as slowly as you dare. The note has nearly gone when the best of it comes."
+  },
+  "question": "What is left of a note after it has been plucked?",
+  "defines": [
+    {
+      "what": "Long strings, low and bare",
+      "listen": "More than a metre of string, down where a cello begins. The sound is mostly warmth and very little edge.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "koto"
+      },
+      "then": "Shorter strings on tall bridges. The bottom goes, and it speaks up like a public instrument.",
+      "measure": {
+        "name": "band",
+        "of": [
+          60,
+          200
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A touch of nail",
+      "listen": "A small bright grain sits at the front of each note, where the nail leaves the string.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pick": 0
+      },
+      "then": "Flesh alone. The note comes from behind a curtain.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A tail long enough to bend",
+      "listen": "The note takes seconds to go, and the left hand spends them sliding.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "The string is stopped at once. There would be nothing to slide.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Plucked over the marks",
+      "say": "The hand goes to the middle of the string and the tone is hollow.",
+      "set": {
+        "pluck": 127
+      }
+    },
+    {
+      "name": "A louder board",
+      "say": "The wood answers more than any qin ever did.",
+      "set": {
+        "body": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/guzheng",
+      "why": "the loud cousin, with bridges"
+    },
+    {
+      "to": "model/plucked/koto",
+      "why": "the zither of the Japanese court and parlour"
+    },
+    {
+      "to": "patches:fretless-bass-model",
+      "why": "another string stopped by the finger alone"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The guqin has been the instrument of scholars and sages in China for some three thousand years by its own account; written and dug-up traces go back into the first millennium BC.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "In 1977 Guan Pinghu's recording of \"Flowing Water\" was put on the gold record that the Voyager spacecraft carry out of the solar system.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Guqin",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The strings are worked out; the board starts from a Vietnamese zither that was fitted, made half as large again."
+  },
+  "care": {
+    "whose": "Its players in China and beyond, who pass on pieces from tablature centuries old.",
+    "say": "It is a private art, and its pieces have names and stories. The line here is ours, only in its way of moving."
+  }
+}

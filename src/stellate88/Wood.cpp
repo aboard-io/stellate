@@ -1,6 +1,7 @@
 // Wood.h's bank.
 #include "Wood.h"
 #include "Maths.h"
+#include "FiddleTables.h"
 #include "WoodTables.h"
 #include <algorithm>
 #include <cmath>
@@ -30,8 +31,9 @@ void ring(const Voicing& v, float* re, float* im, const float* x, float* L, floa
 }
 } // namespace
 
-void make(Voicing& v, int model, double sr) { const Table& t = TABLES[model]; make(v, t.m, t.wood, t.m + t.wood, t.strings, sr, 1); v.gain = t.gain; }
-int lowest(int model, const Mode*& m) { m = TABLES[model].m; return TABLES[model].wood; }
+const Table& tableOf(int model) { return model < 4 ? TABLES[model] : FIDDLES[(model - 4) & 3]; }
+void make(Voicing& v, int model, double sr) { const Table& t = tableOf(model); make(v, t.m, t.wood, t.m + t.wood, t.strings, sr, 1); v.gain = t.gain; }
+int lowest(int model, const Mode*& m) { m = tableOf(model).m; return tableOf(model).wood; }
 
 void make(Voicing& v, const Mode* m, int wood, const Mode* str, int strings, double sr, double size) {
     v = Voicing {};

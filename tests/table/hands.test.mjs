@@ -32,5 +32,6 @@ for (let i = 0; i < 120; ++i) {
   for (const [slot, a, b] of is.things) { const r = at(after, slot), d = Math.hypot(r.x - a, r.y - b); most = Math.max(most, d); sum += d; ++n; }
   all.forEach((a, k) => all.slice(k + 1).forEach(b => assert(Solid.gap(a, b) > -0.05, `${a.id} is in ${b.id}`)));
 }
+assert(most < 5, 'no jump when the hand lets go: ' + most);
 console.log(`ok: 120 shoves; the rule moved what the hand left by ${(sum / n).toFixed(2)} cm in the mean, ${most.toFixed(1)} at most; the longest took ${slow.toFixed(0)} ms`);
 process.exit(0);

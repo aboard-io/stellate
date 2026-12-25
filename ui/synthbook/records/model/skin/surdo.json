@@ -1,0 +1,150 @@
+{
+  "id": "model/skin/surdo",
+  "title": "Surdo",
+  "sentence": "The big drum of a samba school: the heart, on the two.",
+  "sound": "patches:surdo-model",
+  "chain": {
+    "makes": "One soft beater, and the other hand flat on the head.",
+    "shapes": "A deep shell of metal with a skin at each end.",
+    "stands": "Heard from the front of the parade."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "C#4",
+      "D4"
+    ],
+    "riff": "C#4; F4, F4, C4- C#4; F4, F4, C4; D#4, D#4; C#4; F4, F4, C4- C#4; D4; C4-",
+    "bpm": 96,
+    "how": "Play the open note on two. On one, press the hand into the skin and hit it all the same."
+  },
+  "question": "What does the left hand do while the right hand plays?",
+  "defines": [
+    {
+      "what": "A big slack skin",
+      "listen": "A low round note that walks, with nothing rattling on it.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "timbales"
+      },
+      "then": "A small tight head on a bright shell.",
+      "measure": {
+        "name": "band",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Let ring",
+      "listen": "It stays in the air until the next beat, unless a hand stops it.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Stuffed with a pillow. The street is empty.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A stick under the wool",
+      "listen": "There is a knock at the front, so a thousand people can tell where the beat is.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "strike": 0
+      },
+      "then": "All wool. It is soft, and it is late.",
+      "measure": {
+        "name": "band",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "At the rim",
+      "say": "Thin and full of rings.",
+      "set": {
+        "place": 0
+      }
+    },
+    {
+      "name": "Leaned on",
+      "say": "A knee in the skin: higher and shorter.",
+      "set": {
+        "press": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/cavaquinho",
+      "why": "the other end of the same band"
+    },
+    {
+      "to": "model/skin/cuica",
+      "why": "who laughs over it"
+    },
+    {
+      "to": "model/skin/dhol",
+      "why": "the big drum of another street"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Alcebíades Barcelos is said to have made the first ones for Deixa Falar, the first samba school of Rio.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "A band has three sizes. The first keeps the two, the second answers on the one, and the third cuts in between.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Surdo",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The heads, the air between them and the shell are worked out by the lab that fitted our timpani and conga."
+  },
+  "care": {
+    "whose": "The samba schools of Rio, and the Afro-Brazilian blocos of Bahia, who play it in their own ways.",
+    "say": "Each school has a beat of its own that its people can tell in the dark. This one is the plain beat."
+  }
+}

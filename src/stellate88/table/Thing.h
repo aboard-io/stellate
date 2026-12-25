@@ -91,12 +91,15 @@ public:
 };
 
 // what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)
+struct Solid;
 struct Kind {
     const char* id;
     const Dial* dials;
     int many;
     float w, d, h, grams;
     int in, out;                                     // how many sound ends
+    const Solid* solids;
+    int parts;
     Thing* (*make)();                                // null: the table itself is it
 };
 

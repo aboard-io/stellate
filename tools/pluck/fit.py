@@ -330,7 +330,7 @@ def full(I, P):
              symp=[P.get('symp', I.get('symp', 1))], relLoss=[I.get('relLoss', 30)], relMs=[I.get('relMs', 25)],
              burstDb=list(P.get('burstDb', [-200] * NBURST)), burstMs=[P.get('burstMs', 6)], burstDyn=list(P.get('burstDyn', [0, 0, 0])), riseK=[1],
              nMode=[int(P.get('nMode', 0))], mHz=pad(P.get('mHz', []), NBODY), mLoss=pad(P.get('mLoss', []), NBODY), mG=pad(P.get('mG', []), NBODY),
-             course=[I.get('course', 1)], courseCents=[P.get('courseCents', I.get('courseCents', 0))], steep=[P.get('steep', 1)], struck=[P.get('struck', 0)], feed=list(P.get('feed', [0, 0, 0, 1, 0])), follow=[P.get('follow', 0)], fretLoss=list(P.get('fretLoss', [0, 0])), wide=[P.get('wide', 0)], blur=[P.get('blur', 0)], under=[P.get('under', 0)], glide=[P.get('glide', 0)], every=[1 if I.get('every') else 0], len=pad(I.get('len', [])), buzz=pad(P.get('buzz', [])))
+             course=[I.get('course', 1)], courseCents=[P.get('courseCents', I.get('courseCents', 0))], steep=[P.get('steep', 1)], struck=[P.get('struck', 0)], feed=list(P.get('feed', [0, 0, 0, 1, 0])), follow=[P.get('follow', 0)], fretLoss=list(P.get('fretLoss', [0, 0])), wide=[P.get('wide', 0)], blur=[P.get('blur', 0)], under=[P.get('under', 0)], glide=[P.get('glide', 0)], every=[1 if I.get('every') else 0], len=pad(I.get('len', [])), buzz=pad(P.get('buzz', [])), octave=pad(P.get('octave', [])))
     return {k: [float('%.5g' % v) for v in a] for k, a in d.items()}
 
 

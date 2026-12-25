@@ -1,0 +1,150 @@
+{
+  "id": "model/skin/kendang",
+  "title": "Kendang",
+  "sentence": "The drum that leads a gamelan without ever being the loudest thing in it.",
+  "sound": "patches:kendang-model",
+  "chain": {
+    "makes": "Bare hands: a slap, a pat, a finger at the edge.",
+    "shapes": "A barrel on its side, with a large skin and a small one laced together.",
+    "stands": "Heard from in the middle of the ensemble."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "E4",
+      "F4"
+    ],
+    "riff": "C4; _, D#4, E4; D4; G4; D#4; A4- F#4, F#4, D4, C4; G4; D4; C4-",
+    "bpm": 84,
+    "how": "When you slow down everybody slows down. Lead with small strokes, not with loud ones."
+  },
+  "question": "How do twenty people with no conductor change speed together?",
+  "defines": [
+    {
+      "what": "Skin with nothing on it",
+      "listen": "A soft, dry, wooden pat with a small bend in it.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "tabla"
+      },
+      "then": "Skins with a spot of iron. They start to sing, and stop talking.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Laced, not bolted",
+      "listen": "The note opens and falls away gently.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "The hand stays, and it is only a tap.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Hands off",
+      "listen": "The open stroke needs the other hand to be somewhere else.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "press": 127
+      },
+      "then": "The other hand leaning in. It shuts.",
+      "measure": {
+        "name": "band",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "With a stick",
+      "say": "As for the loud pieces.",
+      "set": {
+        "strike": 127
+      }
+    },
+    {
+      "name": "At the very rim",
+      "say": "A click with a ring to it.",
+      "set": {
+        "place": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/saron",
+      "why": "the tune it leads"
+    },
+    {
+      "to": "model/struck/gong-ageng",
+      "why": "what it is leading to"
+    },
+    {
+      "to": "model/plucked/plucked-cello",
+      "why": "what does its work in langgam"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Drums like it are carved on Borobudur and Prambanan, from the ninth century.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It holds the speed, gives the sign for each change, and calls the end. In a dance it follows the dancer.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Kendang",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. Skins and barrel are worked out from published sizes. The Javanese one; the Sundanese and the Balinese are other drums."
+  },
+  "care": {
+    "whose": "The musicians of Java and its courts.",
+    "say": "Do not step over the instruments, players ask: a gamelan is treated with respect, and so is its drum."
+  }
+}

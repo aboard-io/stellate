@@ -149,7 +149,7 @@ See also: [`drum.sound`](cmd-drum.md#drum-sound), [Drum models](ref-drums.md), [
 
 Computes an instrument that is blown, bowed or struck: strings, reeds, bars, skins, organs and more. A held note keeps sounding as long as the player feeds it.
 
-Models: REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO BASS, ACCORDION, HARMONICA, REED ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME DRUM, SHAKER, TAMBOURINE, MATERIAL, TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, MELODICA, TONEWHEEL, PIPE ORGAN, VIOLINS, VIOLAS, CELLOS, BASSES, PIZZ VIOLINS, PIZZ VIOLAS, PIZZ CELLOS, PIZZ BASSES, AGOGO, TAIKO, TOM.
+Models: REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO BASS, ACCORDION, HARMONICA, REED ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME DRUM, SHAKER, TAMBOURINE, MATERIAL, TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, MELODICA, TONEWHEEL, PIPE ORGAN, VIOLINS, VIOLAS, CELLOS, BASSES, PIZZ VIOLINS, PIZZ VIOLAS, PIZZ CELLOS, PIZZ BASSES, AGOGO, TAIKO, TOM, VIOL, SARANGI, JINGHU, ERHU, SHO, KHAEN.
 
 Table: Controls of PHYS
 
@@ -169,17 +169,18 @@ Table: Controls of PHYS
 | **CHIP** (PIPE ORGAN) | 0 to 127 | Sets the burst of air as each pipe starts to speak. |
 | **AIR** (PIPE ORGAN) | 0 to 127 | Sets how much wind is heard in the held tone. |
 | **TEMPER** (PIPE ORGAN) | 0 to 127 | Puts each pipe a little out of tune with the rest. |
-| **PRESSURE** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the air pressure on the reeds. More air is louder and brighter. |
-| **GAP** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the space between each reed and its frame, which changes how the pitch bends with pressure. |
+| **PRESSURE** (6 models) | 0 to 127 | Sets the air pressure on the reeds. More air is louder and brighter. |
+| **GAP** (6 models) | 0 to 127 | Sets the space between each reed and its frame, which changes how the pitch bends with pressure. |
 | **BANK** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the direction of the air, which moves between the two banks of reeds. |
+| **PIPE** (SHO, KHAEN) | 0 to 127 | Sets how near each bamboo pipe is tuned to its reed. At 0 the tone is thin, and at the top it is round and loud. |
 | **STRIKE** (18 models) | 0 to 127 | Sets how hard the hand hits and how firm it is. |
 | **PLACE** (10 models) | 0 to 127 | Sets where the hand lands, from the rim to the center. |
 | **PRESS** (16 models) | 0 to 127 | Sets how hard the other hand presses the skin. |
 | **ROLL** (16 models) | 0 to 127 | Repeats the stroke while the note is held. |
 | **SHAKE** (SHAKER, TAMBOURINE) | 0 to 127 | Keeps the instrument shaking while the note is held. |
-| **SPEED** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Sets the direction and the speed of the bow. The middle stops it. |
-| **BODY** (12 models) | 0 to 127 | Sets how much of the wooden body is heard: none at 0, the instrument itself in the middle, and more than it has above that. |
-| **OPEN** (12 models) | 0 to 127 | Sets how much the open strings ring with what is played. |
+| **SPEED** (8 models) | 0 to 127 | Sets the direction and the speed of the bow. The middle stops it. |
+| **BODY** (16 models) | 0 to 127 | Sets how much of the wooden body is heard: none at 0, the instrument itself in the middle, and more than it has above that. |
+| **OPEN** (16 models) | 0 to 127 | Sets how much the open strings ring with what is played. |
 | **PLAYERS** (8 models) | 0 to 127 | Sets how many play the note, from one to eight. A plucked section has four at most. |
 | **APART** (8 models) | 0 to 127 | Sets how far the players are from one another in time and in tuning. At 0 they play as one. |
 | **SCORE** (8 models) | 0 to 127 | From 50 up the section plays every key. Under 50 it plays only its own part of the keyboard, for a patch that holds all four sections. |
@@ -191,10 +192,10 @@ Table: Controls of PHYS
 | **PLACE** (PIZZ VIOLINS, PIZZ VIOLAS, PIZZ CELLOS, PIZZ BASSES) | 0 to 127 | Sets where the string is plucked, from its end to its middle. |
 | **DAMP** (PIZZ VIOLINS, PIZZ VIOLAS, PIZZ CELLOS, PIZZ BASSES) | 0 to 127 | Sets how fast the sound dies away. |
 | **BREATH** (REED, JET) | 0 to 127 | Sets how hard the player blows. |
-| **BOW** (5 models) | 0 to 127 | Sets how hard the bow presses on the string. |
+| **BOW** (9 models) | 0 to 127 | Sets how hard the bow presses on the string. |
 | **HARD** (6 models) | 0 to 127 | Sets the hardness of the mallet, from soft felt to hard wood. A harder one is brighter. |
 | **REED** (REED, JET) | 0 to 127 | Sets the stiffness of the reed. For JET it sets the distance of the lip. |
-| **PLACE** (5 models) | 0 to 127 | Sets the place of the bow, from the bridge up the string. |
+| **PLACE** (9 models) | 0 to 127 | Sets the place of the bow, from the bridge up the string. |
 | **PLACE** (6 models) | 0 to 127 | Sets where the object is struck, from the edge to the middle. |
 | **SPEED** (SCANNED) | 0 to 127 | Sets how fast the string moves while it is read as a wave. |
 | **DAMP** (28 models) | 0 to 127 | Sets how fast the sound dies away. |
@@ -530,23 +531,23 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articula
 
 Computes a saxophone, a woodwind, a flute, a bagpipe, a blown bottle or a whistler from the reed or air jet, the tube and the player. DRONES stand on the key of the song.
 
-Models: SOPRANO, ALTO, TENOR, BARITONE, OBOE, ENGLISH HORN, BASSOON, CONTRABASSOON, CLARINET, BASS CLARINET, FLUTE, PICCOLO, RECORDER, PAN PIPES, SHAKUHACHI, OCARINA, BAGPIPE, SHEHNAI, DRONES, BOTTLE, WHISTLE.
+Models: SOPRANO, ALTO, TENOR, BARITONE, OBOE, ENGLISH HORN, BASSOON, CONTRABASSOON, CLARINET, BASS CLARINET, FLUTE, PICCOLO, RECORDER, PAN PIPES, SHAKUHACHI, OCARINA, BAGPIPE, SHEHNAI, DRONES, BOTTLE, WHISTLE, NEY, KAVAL, QUENA, TIN WHISTLE, UILLEANN.
 
 Table: Controls of WIND
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **BREATH** | 0 to 127 | Sets how hard the player blows. Too little gives air with no note. |
-| **LIP** (12 models) | 0 to 127 | Sets how tight the lips are on the reed, from loose and dark to tight and thin. |
-| **LIP** (8 models) | 0 to 127 | Sets where the air meets the edge, from hollow to full. |
-| **REED** (13 models) | 0 to 127 | Sets the hardness of the reed. |
-| **JET** (8 models) | 0 to 127 | Sets how far the air travels to the edge, from near and bright to far and dark. |
-| **TONGUE** (20 models) | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
+| **LIP** (13 models) | 0 to 127 | Sets how tight the lips are on the reed, from loose and dark to tight and thin. |
+| **LIP** (12 models) | 0 to 127 | Sets where the air meets the edge, from hollow to full. |
+| **REED** (14 models) | 0 to 127 | Sets the hardness of the reed. |
+| **JET** (12 models) | 0 to 127 | Sets how far the air travels to the edge, from near and bright to far and dark. |
+| **TONGUE** (25 models) | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
 | **NOISE** | 0 to 127 | Sets how much air is in the tone. |
-| **GROWL** (12 models) | 0 to 127 | Adds the hum of the player to the tone. |
-| **FLUTTER** (8 models) | 0 to 127 | Adds a roll of the tongue. |
-| **THROAT** (12 models) | 0 to 127 | Tunes the throat of the player to the note, which helps the highest notes speak. |
-| **PULSE** (8 models) | 0 to 127 | Sets the depth of a vibrato made by the breath. |
+| **GROWL** (13 models) | 0 to 127 | Adds the hum of the player to the tone. |
+| **FLUTTER** (12 models) | 0 to 127 | Adds a roll of the tongue. |
+| **THROAT** (13 models) | 0 to 127 | Tunes the throat of the player to the note, which helps the highest notes speak. |
+| **PULSE** (12 models) | 0 to 127 | Sets the depth of a vibrato made by the breath. |
 
 ```spl alone
 track.select t=2
@@ -567,7 +568,7 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articula
 
 Computes a brass instrument from the lips of the player, the mouthpiece, the tube and the bell.
 
-Models: TRUMPET, FLUGEL, TROMBONE, HORN, TUBA.
+Models: TRUMPET, FLUGEL, TROMBONE, HORN, TUBA, CORNETT.
 
 Table: Controls of BRASS
 
@@ -575,10 +576,10 @@ Table: Controls of BRASS
 | --- | --- | --- |
 | **BREATH** | 0 to 127 | Sets how hard the player blows. Too little gives a buzz of the lips with no note. |
 | **LIP** | 0 to 127 | Sets the tension of the lips. The middle plays the note, and the ends jump to the next tone of the tube. |
-| **VALVE** (TRUMPET, FLUGEL, HORN, TUBA) | 0 to 127 | Presses the valves part way, for a choked, nasal tone. |
+| **VALVE** (5 models) | 0 to 127 | Presses the valves part way, for a choked, nasal tone. |
 | **SLIDE** (TROMBONE) | 0 to 127 | Sets how the slide moves between notes, from quick to a long smear. |
 | **BRASS** | 0 to 127 | Sets how much the tone blares when it is loud. At 0 it never does. |
-| **MUTE** (TRUMPET, FLUGEL, TROMBONE, TUBA) | 0 to 127 | Moves from no mute through straight and cup to harmon mutes. |
+| **MUTE** (TRUMPET, FLUGEL, TROMBONE, TUBA) | 0 to 127 | Moves from no mute through straight, cup and harmon mutes to a plunger, which opens as each note speaks. |
 | **HAND** (HORN) | 0 to 127 | Moves the hand in the bell from out to in and then to fully stopped. |
 | **TONGUE** | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
 | **FLUTTER** | 0 to 127 | Adds a roll of the tongue. |
@@ -683,7 +684,7 @@ See also: [`sound.edit`](cmd-sound.md#sound-edit), [`PHYS`](ref-operators.md#phy
 
 Computes guitars, basses, a harp and other plucked strings, each with its own body or pickup.
 
-Models: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, HARP, UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO, DULCIMER, MUTED, HARMONICS, FRETLESS, SLAP, POP, SHAMISEN.
+Models: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, HARP, UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO, DULCIMER, MUTED, HARMONICS, FRETLESS, SLAP, POP, SHAMISEN, PIPA, BIWA, GUQIN, GUZHENG, QANUN, BOUZOUKI, TRES, CAVAQUINHO, CHARANGO, SAZ, THEORBO, CELLO, DOBRO, PEDAL STEEL, TUMBI.
 
 Table: Controls of GUITAR
 
@@ -691,10 +692,10 @@ Table: Controls of GUITAR
 | --- | --- | --- |
 | **PICK** | 0 to 127 | Sets what plucks the string, from flesh through a nail to a hard pick. |
 | **PLUCK** | 0 to 127 | Sets where the string is plucked, from near the bridge to over the neck. |
-| **NECK** (17 models) | 0 to 127 | Sets where on the neck the hand plays the notes. |
+| **NECK** (28 models) | 0 to 127 | Sets where on the neck the hand plays the notes. |
 | **DECAY** | 0 to 127 | Sets how long the strings ring. A low value is muted. |
-| **BODY** (13 models) | 0 to 127 | Sets how much the body rings and knocks. |
-| **PICKUP** (7 models) | 0 to 127 | Sets the place of the pickup, from thin at the bridge to full at the neck. |
+| **BODY** (27 models) | 0 to 127 | Sets how much the body rings and knocks. |
+| **PICKUP** (8 models) | 0 to 127 | Sets the place of the pickup, from thin at the bridge to full at the neck. |
 | **SYMPATHY** | 0 to 127 | Sets how much the other open strings ring along. |
 
 ```spl alone
@@ -933,6 +934,50 @@ and 6 more changes
 ```
 
 See also: [The birdsong library](lib-birdsong.md), [`STRUCK`](ref-operators.md#struck), [Modulation sources](ref-sources.md).
+
+## HAND
+
+Computes what is struck, scraped, shaken and rubbed by hand: claps, snaps, tap shoes, a guiro, a washboard, sleigh bells, drums of Brazil, Cuba, India and Java, gongs, a cuica and a jaw harp. On most of them each of the twelve keys of an octave is one stroke, the same in all octaves.
+
+Models: CLAPS, SNAPS, TAP SHOES, GUIRO, WASHBOARD, SLEIGH BELLS, SURDO, TIMBALES, DHOL, TABLA, PAKHAWAJ, MRIDANGAM, KENDANG, SARON, KENONG, GONG, CUICA, JAW HARP.
+
+Table: Controls of HAND
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **STRIKE** (16 models) | 0 to 127 | Sets what lands, from soft and round to hard and bright. |
+| **RUB** (CUICA) | 0 to 127 | Sets how hard the wet cloth holds the stick of the cuica. |
+| **PLUCK** (JAW HARP) | 0 to 127 | Sets how hard the finger leaves the tongue of the jaw harp, which gives the clang at the start. |
+| **STROKE** (13 models) | 0 to 127 | At 0, each key of an octave is a stroke. From 1, it holds one stroke, and the key tunes the instrument. Middle C is its own pitch. |
+| **TONGUE** (JAW HARP) | 0 to 127 | At 0, the tongue of the jaw harp stands on the key of the song, and the key you play chooses one of its overtones. Over 50, each key is a harp of its own. |
+| **PEOPLE** (CLAPS, SNAPS) | 0 to 127 | Sets how many people clap or snap, from one to six. |
+| **APART** (CLAPS, SNAPS) | 0 to 127 | Sets how far apart in time their hands land. |
+| **SPEED** (GUIRO, WASHBOARD, SLEIGH BELLS) | 0 to 127 | Sets how fast the stick moves along the ridges, or how fast the arm shakes the bells. |
+| **PLACE** (7 models) | 0 to 127 | Moves each stroke from where it is usually played: nearer the rim below 64, nearer the middle above. |
+| **PLACE** (GONG) | 0 to 127 | Sets where the club lands: on the boss at 64, off it to either side. |
+| **WET** (CUICA) | 0 to 127 | Sets how wet the cloth of the cuica is, from damp, which squeals, to wet, which slides. |
+| **MOUTH** (JAW HARP) | 0 to 127 | Sets the shape of the mouth, which decides the overtone that you hear. |
+| **PRESS** (7 models) | 0 to 127 | Sets how hard a hand leans on the skin, which makes it higher and shorter. |
+| **BREATH** (JAW HARP) | 0 to 127 | Sets the breath drawn through the jaw harp, which makes it louder and longer and puts air in it. |
+| **DAMP** (17 models) | 0 to 127 | Sets how soon the sound dies. A value of 50 is the instrument as it is. |
+| **ROLL** (10 models) | 0 to 127 | Repeats the stroke while you hold the key, from slow to fast. At 0 it is off. |
+| **TO AND FRO** (CUICA) | 0 to 127 | At 0, the hand rubs once. Above it, the hand rubs back and forth, faster and faster. |
+| **SONG KEY** (TABLA, PAKHAWAJ, MRIDANGAM) | 0 to 127 | Over 50, the drum is tuned to the key of the song. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="HAND"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "HAND"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].cons: was 100, now 0
+song.tracks[2].patch.ops[0].damp: was 40, now 50
+and 2 more changes
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md).
 
 ## Related topics
 

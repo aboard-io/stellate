@@ -188,6 +188,7 @@
 .ff:has(.eq-tabs) .ff-more .ff-set { flex-wrap: wrap }
 .ff:has(.eq-tabs) .ff-more section { min-width: 0 }
 .ff:has(.eq-tabs) .ff-set { gap: 4px }
+.ff.inline:has(.eq-tabs) .ff-main > .ff-set { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)) }
 .ff:has(.eq-tabs) .ff-by:empty { display: none }
 .ff:has(.eq-tabs) .ff-main .ff-hold { min-height: 52px }
 .ff:has(.eq-tabs) .ff-name { min-height: 44px }

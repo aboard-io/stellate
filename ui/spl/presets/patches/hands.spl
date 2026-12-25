@@ -1,0 +1,78 @@
+# PATCHES: HANDS, what is struck, scraped, shaken and rubbed by hand (docs/HANDS.md), each written as what differs from
+# patch()'s default (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
+#
+# On a drum every key of an octave is a stroke, the same in all octaves: C is the first, and its name is the player's own.
+# SONG KEY tunes the drums of India to the song, as their players do. The mod wheel damps.
+use "presets"
+let presets = []
+
+def hand(name, cat, group, home, tags, about, model, knobs, release, mod)
+  return patch({name: name, cat: cat, group: group, home: home, phrase: "strike", tags: tags, about: about,
+    patch: {filter: 0, slop: 0, mod: mod,
+      ops: [fill({type: "HAND", wave: model, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, cons: 0, dens: 0, snap: 0, sub: 0,
+        env: {a: 0, d: 6000, s: 100, r: release}}, knobs), {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
+    flat: {env: "the model shapes its own decay: what is struck dies as it does", vel: "a harder stroke is brighter as well as louder"}})
+end
+let DAMPED = [{src: 7, dst: "OP A DAMP", amt: 45}]
+def drum(name, tags, about, model, knobs)
+  return hand(name, "Drums", "Tuned drum", 60, tags, about, model, knobs, 2500, [{src: 7, dst: "OP A DAMP", amt: 45}])
+end
+def held(name, tags, about, model, knobs, release, mod)
+  return hand(name, "Drums", "Hand percussion", 60, tags, about, model, knobs, release, mod)
+end
+
+# ---- hands and feet
+push(presets, held("Handclaps, model", ["strike", "short"],
+  "Four people clapping. C bright, C sharp dull, D with the fingers, D sharp twice. The mod wheel spreads them apart.",
+  0, {dens: 60, posZ: 34}, 900, [{src: 7, dst: "OP A TABLE Z", amt: 90}]))
+push(presets, held("Finger snaps, model", ["strike", "short"],
+  "Three people snapping. C is loud, C sharp soft. The mod wheel spreads them apart.",
+  1, {dens: 40, posZ: 26}, 600, [{src: 7, dst: "OP A TABLE Z", amt: 90}]))
+push(presets, held("Tap shoes, model", ["strike", "short"],
+  "A dancer on a wooden floor. C toe, C sharp heel, D stamp, D sharp brush, E shuffle, F flap, G cramp roll.",
+  2, {}, 1500, DAMPED))
+
+# ---- scraped and shaken
+push(presets, held("Guiro, model", ["held", "short"],
+  "A stick along a notched gourd. C long, C sharp long and back, D short, D sharp short and back, E a tap.",
+  3, {}, 500, [{src: 7, dst: "OP A TABLE Y", amt: 60}]))
+push(presets, held("Washboard, model", ["held", "short"],
+  "Thimbles down a ribbed steel board. C down, C sharp up, D short, D sharp short and up, E a tap.",
+  4, {}, 500, [{src: 7, dst: "OP A TABLE Y", amt: 60}]))
+push(presets, held("Sleigh bells, model", ["held", "short"],
+  "Small round bells on a strap. C is one stroke of the strap, C sharp shakes it while the key is held.",
+  5, {}, 1200, [{src: 7, dst: "OP A TABLE Y", amt: 60}]))
+
+# ---- drums
+push(presets, drum("Surdo, model", ["strike", "low"],
+  "The great drum of samba. C open, C sharp muted, D the middle, D sharp the bare hand, E the rim.", 6, {}))
+push(presets, drum("Timbales, model", ["strike"],
+  "Two steel drums and their bell. C low, D sharp high, C sharp and E on the rim too, F the shell, F sharp the bell.", 7, {}))
+push(presets, drum("Dhol, model", ["strike", "low"],
+  "The barrel drum of the Punjab. C the dagga's bass, C sharp pressed, D the tilli's cane, D sharp its rim, E both.", 8, {}))
+push(presets, drum("Tabla, model", ["strike"],
+  "Both drums. C ge, C sharp ke, D na, D sharp te, E tin, F tun, F sharp re, G dha, G sharp tirakita, A dhin.", 9, {sub: 100}))
+push(presets, drum("Pakhawaj, model", ["strike", "low"],
+  "The old barrel drum of dhrupad. C ga, C sharp ka, D ta, D sharp ti, E din, F na, F sharp te, G dha.", 10, {sub: 100}))
+push(presets, drum("Mridangam, model", ["strike"],
+  "The drum of the south of India. C thom, C sharp tha, D nam, D sharp thi, E dhin, F chapu, F sharp ki, G tham.", 11, {sub: 100}))
+push(presets, drum("Kendang, model", ["strike"],
+  "The drum that leads a gamelan. C dah, C sharp ket, D tak, D sharp tung, E dhung, F lung, F sharp tok, G ndang.", 12, {}))
+push(presets, hand("Cuica, model", "Drums", "Tuned drum", 64, ["held", "slide"],
+  "A drum rubbed from inside, which laughs and cries. The key is how hard the thumb presses. The mod wheel rubs to and fro.",
+  16, {pos: 72, posY: 50}, 160, [{src: 7, dst: "OP A SNAP", amt: 90}]))
+
+# ---- bronze
+push(presets, hand("Saron, model", "Mallets", "Glass and metal", 72, ["strike"],
+  "Thick bronze bars over a trough. Letting go of the key damps the bar, as the player's other hand does.",
+  13, {}, 1400, DAMPED))
+push(presets, hand("Kenong, model", "Mallets", "Glass and metal", 60, ["strike"],
+  "A row of bossed gongs resting on cords: bonang above, kenong in the middle.", 14, {}, 2500, DAMPED))
+push(presets, hand("Gong ageng, model", "Mallets", "Glass and metal", 43, ["strike", "low", "slow"],
+  "The hanging gongs of a gamelan, from the great one that swells and sinks to the kempul above it.",
+  15, {}, 6000, [{src: 7, dst: "OP A TABLE Y", amt: 80}]))
+
+# ---- mouth
+push(presets, held("Jaw harp, model", ["held", "breath"],
+  "A steel tongue on the song's key, and a mouth that picks its overtones. The keys say which one is heard.",
+  17, {posZ: 40}, 300, [{src: 7, dst: "OP A TABLE Z", amt: 80}]))

@@ -6,6 +6,7 @@
 // back for deletion (collectGarbage()). Commands go the same way through a lock-free FIFO.
 // process() never allocates, locks or frees.
 #pragma once
+#include "BowedModels.h"
 #include "ConsoleColor.h"
 #include "AudioGraph.h"
 #include "ExternalNode.h"
@@ -823,7 +824,7 @@ private:
     Due due[maxPending];
 
     // buffers
-    std::unique_ptr<wood::Voicing> woods[4]; // violin, viola, cello, double bass (Wood.h)
+    std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)
     std::vector<float> woodBuf;   // a track's bowed operators, each to its own body, when it has more than one sound (Wood.h)
     std::vector<float> bridgeBuf; // dry excitation for the grand under movable mics
     std::vector<float> trackBuf;  // numTracks * 2 * maxBlock

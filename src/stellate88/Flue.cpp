@@ -9,6 +9,7 @@
 // the breath's pulse (vibrato), flutter. The operator's envelope is the breath, so the model shapes its own loudness.
 #include "AirJet.h"
 #include "Family.h"
+#include "FluteTune.h"
 #include "Fit.h"
 #include "Kinds.h"
 #include "Model.h"
@@ -26,7 +27,7 @@ enum { OPEN, STOPPED, CAVITY };
 struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; double wind; };
 // (wind: past its low end a pipe grows, and its player gives it more air: the gain, a power of the size. It matters most
 // to the pure tones, which an ear hardly hears down there)
-const FlueDef DEFS[8] = {
+const FlueDef DEFS[12] = {
     { 59, 98, 2600, .0095, OPEN, 5.1f, 40, 0 },   // flute
     { 74, 110, 4200, .0055, OPEN, 5.6f, 36, 0 },   // piccolo
     { 53, 98, 3200, .0080, OPEN, 5.0f, 25, 0 },   // recorder, bass to soprano: the bore scaled with the note
@@ -35,7 +36,25 @@ const FlueDef DEFS[8] = {
     { 72, 98, 6000, .0200, CAVITY, 5.2f, 45, .4 },  // ocarina
     { 38, 76, 6000, .0200, CAVITY, 4.4f, 20, .4 },  // a blown bottle, from a flagon to a phial
     { 67, 105, 6000, .0200, CAVITY, 5.7f, 70, .4 },  // whistled, between the lips
+    { 57, 93, 1900, .0080, OPEN, 4.4f, 45, .5 },   // ney: a reed cut open at both ends, from the low mansur up three octaves
+    { 60, 96, 2300, .0080, OPEN, 4.8f, 40, .3 },   // kaval: a long narrow wooden tube, blown on its rim
+    { 67, 100, 2600, .0095, OPEN, 5.2f, 55, .2 },  // quena in G: a wide cane tube and a notch
+    { 74, 98, 4400, .0060, OPEN, 5.4f, 18, 0 },    // tin whistle in D: a duct and a thin tube
 };
+// The last four were not recorded. Each has the fitted numbers of the one it is most like (like), and against those: how
+// noisy the jet is and the air over the edge, how far off the edge it is aimed (the even harmonics), how it follows the
+// swing, how hard it starts (docs/MORE-INSTRUMENTS.md)
+struct Kin { int like; double jet, hiss, aim, chiff, rise; };
+const Kin KIN[12] = { { 0, 1, 1, 1, 1, 1 }, { 1, 1, 1, 1, 1, 1 }, { 2, 1, 1, 1, 1, 1 }, { 3, 1, 1, 1, 1, 1 }, { 4, 1, 1, 1, 1, 1 }, { 5, 1, 1, 1, 1, 1 }, { 6, 1, 1, 1, 1, 1 }, { 7, 1, 1, 1, 1, 1 },
+    { 4, 1.9, 4.0, 1.5, .7, 1.2 },   // the jet meets a thin rim at a slant: half of what is heard down low is air
+    { 4, 1.5, 2.6, 1.8, .8, 1.1 },
+    { 4, 1.1, 2.0, 1.6, 1.3, .8 },
+    { 2, 1.3, 2.2, 1.5, 1.6, .8 } }; // (a duct aims it for the player: it speaks at once)
+constexpr radiation::Table KIN_RAD[4] = {
+    { 4, 2.2f, { { 1, 420.f, 2.f, .7f }, { 2, 5200.f, -9.f, .7f }, { 0, 620.f, 7.f, .7f }, { 0, 1500.f, -4.f, 1.4f } } },
+    { 4, 2.2f, { { 1, 420.f, 0.f, .7f }, { 2, 6000.f, -8.f, .7f }, { 0, 760.f, 6.f, .7f }, { 0, 1900.f, 3.f, 1.2f } } },
+    { 4, 2.0f, { { 1, 600.f, -3.f, .7f }, { 2, 6500.f, -8.f, .7f }, { 0, 900.f, 6.f, .7f }, { 0, 2300.f, 4.f, 1.1f } } },
+    { 3, 2.3f, { { 1, 900.f, -3.f, .7f }, { 2, 9000.f, -4.f, .7f }, { 0, 2600.f, 4.f, 1.f } } } };
 const Line PIPE { 0, 2047 }, JET { 2048, 511 };
 
 struct Flue {
@@ -63,9 +82,10 @@ static_assert(sizeof(Flue) <= stateBytes, "the flue's state fits an operator's")
 void control(Mem m, const Ctl& c, bool first) {
     Flue& S = state<Flue>(m);
     const Op& o = *c.op;
-    if (first) S.model = o.wave >= 19 ? std::min(o.wave - 13, 7) : std::clamp(o.wave - 10, 0, 5);
+    if (first) S.model = o.wave >= 19 ? std::min(o.wave - 13, 11) : std::clamp(o.wave - 10, 0, 5);
     const FlueDef& H = DEFS[S.model];
-    const int row = S.model;
+    const Kin& kin = KIN[S.model];
+    const int row = kin.like;
     // past the ends of its range the next size of the family carries on (Family.h): sr is the rate the pipe is designed
     // at, rt the player's, in real seconds
     const double size = familySize(c.note, H.low, H.hi);
@@ -73,7 +93,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.size = size; S.K = std::max(1, int(std::ceil(c.sr / 50000)));
         // (a pipe of a dozen samples is out of tune and dull: the highest notes are worked out twice a sample)
         S.N = c.sr / S.K / (440 * s88m::pow(2.0, (c.note - 69) / 12.0)) < 15 ? 2 : 1;
-        S.radi.set(radiation::FLUE_RAD[row], c.sr * S.N / S.K * size);
+        S.radi.set(S.model < 8 ? radiation::FLUE_RAD[row] : KIN_RAD[S.model - 8], c.sr * S.N / S.K * size);
     }
     const double rt = c.sr * S.N / S.K, sr = rt * size;
     const double fx = double(c.note - H.low) / double(H.hi - H.low);
@@ -93,11 +113,11 @@ void control(Mem m, const Ctl& c, bool first) {
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
-    const double fTJ = FITP("tj", fit(fitted::FLUE_TJ)), fOff = FITP("off", fit(fitted::FLUE_OFF)), fFJ = FITP("fj", fit(fitted::FLUE_FJ));
+    const double fTJ = FITP("tj", fit(fitted::FLUE_TJ)), fOff = kin.aim * FITP("off", fit(fitted::FLUE_OFF)), fFJ = FITP("fj", fit(fitted::FLUE_FJ));
     const double fFC = FITP("fc", fit(fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
     S.pipe.jg = float(FITP("jg", fit(fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.pipe.kv = float(FITP("kv", fit(fitted::FLUE_KV)));
     S.mixE = float(FITP("mixe", fit(fitted::FLUE_MIXE))); S.xi = float(FITP("xi", fit(fitted::FLUE_XI)));
-    const double fNJ = FITP("nj", fit(fitted::FLUE_NJ)), fND = FITP("nd", fit(fitted::FLUE_ND)), fCh = FITP("chiff", fit(fitted::FLUE_CHIFF));
+    const double fNJ = kin.jet * FITP("nj", fit(fitted::FLUE_NJ)), fND = kin.hiss * FITP("nd", fit(fitted::FLUE_ND)), fCh = kin.chiff * FITP("chiff", fit(fitted::FLUE_CHIFF));
     // ---- the player
     const float vel = clip(c.vel, 0, 1), share = .32f + .864f * vel; // (1 at velocity 100)
     const float B = clip(c.pos, 0, 1) / 0.8f;                         // (BREATH 102: as fitted)
@@ -111,7 +131,8 @@ void control(Mem m, const Ctl& c, bool first) {
     S.vHz = H.vib; S.bend = H.bend;
     // ---- the pipe
     const double hz = (c.hz < 12 ? 12 : c.hz > 8000 ? 8000 : c.hz) * size, T = sr / hz;
-    const double cents = FITP("tune", fitted::keyAt(fitted::FLUE_TUNE, row, 12 * s88m::log2(hz / 440) + 69 - H.low));
+    const double up = 12 * s88m::log2(hz / 440) + 69 - H.low;
+    const double cents = S.model < 8 ? FITP("tune", fitted::keyAt(fitted::FLUE_TUNE, row, up)) : fitted::keyAt(FLUTE_TUNE, S.model - 8, up);
     const double child = S.model == 2 ? s88m::pow(2.0, -(c.note + 12 * s88m::log2(size) - 72) / 24.0) : 1; // (a smaller recorder for a higher part)
     S.pipe.pipe = PIPE; S.pipe.jet = JET; S.pipe.stopped = H.end == STOPPED;
     S.dT = S.pipe.tune(hz, cents, H.fc * fFC / child, H.radius * child, sr);
@@ -130,7 +151,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG;
         // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
-        S.ease = float(FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
+        S.ease = float(kin.rise * FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
         S.tHold = 0.004 + 0.008 * TG;
         S.tauK = rate(0.002 + 0.010 * (1 - TG));
@@ -216,5 +237,9 @@ const Model FLUE_SHAKUHACHI = { "SHAKUHACHI", start, block, tick, false, done };
 const Model FLUE_OCARINA = { "OCARINA", start, block, tick, false, done };
 const Model FLUE_BOTTLE = { "BOTTLE", start, block, tick, false, done };
 const Model FLUE_WHISTLE = { "WHISTLE", start, block, tick, false, done };
+const Model FLUE_NEY = { "NEY", start, block, tick, false, done };
+const Model FLUE_KAVAL = { "KAVAL", start, block, tick, false, done };
+const Model FLUE_QUENA = { "QUENA", start, block, tick, false, done };
+const Model FLUE_TIN = { "TIN WHISTLE", start, block, tick, false, done };
 } // namespace kind
 } // namespace s88

@@ -1,0 +1,147 @@
+{
+  "id": "model/plucked/charango",
+  "title": "Charango",
+  "sentence": "Five pairs of nylon strings on a box that was once an armadillo.",
+  "sound": "patches:charango-model",
+  "chain": {
+    "makes": "Fingers or a soft pick strum ten short nylon strings. The lowest note is in the middle of them.",
+    "shapes": "A small round back, today carved from wood.",
+    "stands": "Heard from in front, close."
+  },
+  "play": {
+    "keys": [
+      "G4",
+      "C5",
+      "E5"
+    ],
+    "riff": "E5; E5; C5; E5; A4; C5; E5; G5; E5; D5; C5 A4 C5+E5+A4; C5+E5+A4; G4+C5+E5; G4+C5+E5; A4+C5+E5-",
+    "bpm": 118,
+    "how": "Roll the hand from the wrist, so that the chord is one long shake."
+  },
+  "question": "Which of its strings is the lowest?",
+  "defines": [
+    {
+      "what": "Almost no box at all",
+      "listen": "There is nothing underneath: the sound starts high and stays there.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "steel"
+      },
+      "then": "A full-sized guitar. Suddenly there is a floor under it.",
+      "measure": {
+        "name": "band",
+        "of": [
+          60,
+          200
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Nail and nylon",
+      "listen": "The strum is made of small clicks, ten to a stroke.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pick": 0
+      },
+      "then": "Fingertips, and the high partials go to sleep.",
+      "measure": {
+        "name": "partial",
+        "of": 10,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A string left to ring",
+      "listen": "The ten strings go on after the hand has passed, close enough together to shimmer.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "A palm lies on the strings. Each note is a knock with a pitch in it.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "One dark pair",
+      "say": "Plucked over the neck.",
+      "set": {
+        "pluck": 127
+      }
+    },
+    {
+      "name": "Nothing dies",
+      "say": "Strings that go on for ever.",
+      "set": {
+        "decay": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/cavaquinho",
+      "why": "the steel one"
+    },
+    {
+      "to": "model/wind/quena",
+      "why": "who it plays with"
+    },
+    {
+      "to": "patches:ukulele-model",
+      "why": "the same length of string"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It is the Andean child of the small guitars the Spanish brought, made there since the eighteenth century or before. Potosí in Bolivia claims to be its birthplace.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "The back was often the shell of an armadillo. Most are now of wood, which many think sounds better.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Charango",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. A fitted ukulele's box, a little smaller, under pairs worked out for nylon."
+  },
+  "care": {
+    "whose": "Quechua and Aymara players of the high Andes, and the cities that learned from them.",
+    "say": "Armadillos are protected in much of the region: wood is the good choice, not the poor one."
+  }
+}

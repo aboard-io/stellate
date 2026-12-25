@@ -1,0 +1,150 @@
+{
+  "id": "model/skin/dhol",
+  "title": "Dhol",
+  "sentence": "A barrel on a strap with a curved stick for the bass and a switch of cane for the treble.",
+  "sound": "patches:dhol-model",
+  "chain": {
+    "makes": "A heavy bent stick on the low skin, and a thin whippy cane on the high one.",
+    "shapes": "A fat barrel of wood, with a thick skin at one end and a thin one at the other.",
+    "stands": "Heard across a field."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "D4",
+      "E4"
+    ],
+    "riff": "E4; D4, D4, C4, D4; D4, E4; D4, D4, C4, D4; D4, E4; D4, C4, E4; D4, D4, E4-",
+    "bpm": 96,
+    "how": "The bent stick swings and the cane fills. Leave a lift before each heavy stroke."
+  },
+  "question": "Why does everybody's shoulder go up?",
+  "defines": [
+    {
+      "what": "Two sticks on two skins",
+      "listen": "A boom and a slap at the same time, an octave and more apart.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "surdo"
+      },
+      "then": "One soft beater on one big skin. The slap goes.",
+      "measure": {
+        "name": "band",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A deep barrel",
+      "listen": "The bass goes on long enough to lift the next step.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Choked, with nothing to jump on.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Skins left free",
+      "listen": "The cane end cracks because no hand lies on it.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "press": 127
+      },
+      "then": "A forearm on the skin. The crack goes dark.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "With bare hands",
+      "say": "As a dholak is played.",
+      "set": {
+        "strike": 0
+      }
+    },
+    {
+      "name": "At the rim",
+      "say": "The cane at the edge, thin as paper.",
+      "set": {
+        "place": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/tumbi",
+      "why": "one string beside a big drum"
+    },
+    {
+      "to": "model/skin/surdo",
+      "why": "another drum for the street"
+    },
+    {
+      "to": "model/skin/pakhawaj",
+      "why": "a barrel for the temple"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The bent stick is called dagga and the thin one tilli. The bent one is cut from a branch that grew that way.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Each beat once had its own work: a wedding, a wrestling match, a harvest, a devotion.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Dhol",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. Skins and barrel are worked out from published sizes."
+  },
+  "care": {
+    "whose": "The dholis of Punjab, on both sides of the border, and of its diaspora.",
+    "say": "For Sikhs and Sufis alike it also has sacred uses. The beat here is the plain dancing one."
+  }
+}

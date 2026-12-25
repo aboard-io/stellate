@@ -1,0 +1,146 @@
+{
+  "id": "model/plucked/pipa",
+  "title": "Pipa",
+  "sentence": "A pear-shaped lute held upright, its thin strings plucked outward by five false nails.",
+  "sound": "patches:pipa-model",
+  "chain": {
+    "makes": "Hard false nails, taped to all five fingers, flick thin steel strings outward.",
+    "shapes": "A shallow body cut from one piece, with a soft wooden top, and a neck of tall frets.",
+    "stands": "Heard from in front, a little above the lap."
+  },
+  "play": {
+    "keys": [
+      "A3",
+      "E4",
+      "C5"
+    ],
+    "riff": "A4; A4; A4; A4; A4 E5 D5; E5; D5; B4; A4 E4 G4; A4; B4; D5; E5- D5; B4; A4; G4; A4-",
+    "bpm": 108,
+    "how": "Let one note become a stream: the five nails follow one another so fast that a plucked string sings."
+  },
+  "question": "How does a string that dies in half a second hold a long note?",
+  "defines": [
+    {
+      "what": "A thin top and thin strings",
+      "listen": "Bright and quick, with a hard edge: there is little wood to move.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "oud"
+      },
+      "then": "A deep bowl and gut-like strings come in its place. The edge goes and the note turns round.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Nails close to the bridge",
+      "listen": "The nails strike near the end of the string, where it is stiff, and the middle of the tone stands forward.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pluck": 127
+      },
+      "then": "The hand moves up over the neck. The tone goes hollow and soft.",
+      "measure": {
+        "name": "band",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A string left to ring",
+      "listen": "The note goes on for as long as the string is left alone.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "The palm stops each string at once: a stroke pipa players use for drums and hooves.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Bare fingers",
+      "say": "Soft flesh in place of the nails, as the long-necked ancestor may have been played.",
+      "set": {
+        "pick": 0
+      }
+    },
+    {
+      "name": "Every string awake",
+      "say": "The other strings ring with each note, as if none was ever stopped.",
+      "set": {
+        "sympathy": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/biwa",
+      "why": "what became of it in Japan"
+    },
+    {
+      "to": "model/plucked/guzheng",
+      "why": "the same nails on a long zither"
+    },
+    {
+      "to": "patches:oud-model",
+      "why": "perhaps a cousin, by way of Central Asia"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Chinese books first name the pipa in the second century. The word then meant several lutes, long in the neck and short.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Its name may copy the two strokes of the hand, out and in. It has also been traced to the Persian barbat.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Pipa",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The strings are worked out from their pitch, length and pull, and the body starts from a steel guitar's, made smaller and brighter."
+  },
+  "care": {
+    "whose": "Chinese players, in teahouses, conservatories and storytelling houses.",
+    "say": "The great solos are stories of battles and of moonlight. The tune here is our own and tells neither."
+  }
+}

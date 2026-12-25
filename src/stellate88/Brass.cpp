@@ -25,6 +25,8 @@
 extern double brassFitLipr, brassFitTune, brassFitR2, brassFitK2, brassFitKick, brassFitKickT, brassFitQ, brassFitHvn, brassFitUp;
 #endif
 
+#include "CornettTune.h"
+
 namespace s88 {
 namespace kind {
 namespace {
@@ -45,17 +47,23 @@ struct HornDef {
     bool slide;
     double fBell, fPop, qPop, fd, fd2, fdB, fd2B, kLoss, len, bpot, width, pm;
 };
-const HornDef HORNS[5] = {
+const HornDef HORNS[6] = {
     { 116.54, 0, 0, 52, 84, 6, false, 1820, 1000, 2.5, 370, 1091, 0, 0, 0.0036, 1.48, 0.80, 1.0, 7.0 },         // trumpet (B-flat)
     { 116.54, 0, 0, 52, 82, 6, false, 1100, 800, 2.0, 272, 9790, 0, 0, 0.0027, 1.48, 0.40, 1.0, 6.0 },          // flugelhorn
     { 58.27, 0, 0, 40, 77, 6, true,  1080, 600, 2.5, 226, 2892, 0, 0, 0.0042, 2.74, 0.94, 1.2, 7.0 },             // tenor trombone
     { 43.65, 58.27, 54, 35, 77, 6, false, 1180, 750, 2.4, 325, 2622, 301, 3576, 0.0056, 3.70, 0.54, 0.9, 6.0 }, // horn (F, B-flat)
     { 29.14, 0, 0, 26, 65, 9, false, 720, 350, 2.5, 141, 1133, 0, 0, 0.0036, 5.50, 0.45, 1.6, 5.0 },            // tuba (BB-flat)
+    // a cornett in A, of wood, with finger holes: the flugelhorn's numbers (nothing was fitted to one) in a thin cone that
+    // hardly blares, its cutoff its holes', a mouthpiece like an acorn's cup, high and small, and half the breath
+    { 116.54, 0, 0, 57, 86, 6, false, 1500, 1250, 1.6, 272, 9790, 0, 0, 0.0036, 1.48, 0.34, 0.7, 5.6 },
 };
+constexpr int CORNETT = 5;
+inline int like(int model) { return model == CORNETT ? 1 : model; }
 
 // the bells' radii (m: typical catalogue bells, trumpet 12.4 cm across, flugelhorn 15, trombone 21.6, horn 31, tuba 43).
 // How much the bell's beaming lifts the highs toward the listener (as a ratio, at most) is fitted: FitTables.h BRASS_BEAM
-const double BELL_R[5] = { 0.062, 0.076, 0.108, 0.155, 0.215 };
+constexpr radiation::Table CORNETT_RAD = { 4, .9f, { { 1, 260.f, -3.f, .7f }, { 2, 5200.f, -10.f, .7f }, { 0, 900.f, 4.f, 1.f }, { 0, 2100.f, 4.f, 1.1f } } };
+const double BELL_R[6] = { 0.062, 0.076, 0.108, 0.155, 0.215, 0.013 };
 #ifdef BRASS_FIT
 #define HVN float(brassFitHvn)
 #else
@@ -156,7 +164,7 @@ struct Brass {
     float dB0 = 1, dB1 = 0, dA1 = 0, dX = 0, dY = 0; // (the bell's beaming toward the listener: a first-order shelf)
     bool muted = false;
     float mG = 1;
-    int mute = -1, quiet = 0;
+    int mute = -1, quiet = 0; float lift = 0; // (lift: how far a plunger is off the bell)
     float sr = 48000, airK = 0.015f;
     // Acoustic bell-cavity warmth + early-reflection hall chamber + organic breath/vibrato phrasing
     Biquad bodyPk;
@@ -270,12 +278,12 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         while (c.sr / K > 50000 || c.sr * size / K > 75000 || dMax / K > MAXD - NSEC * NLD - 8) ++K;
         const int N = K == 1 && c.sr * size < 20000 ? 2 : 1; // (a horn this short is worked out twice a sample)
         if (first || K != S.K || N != S.N) { S.K = K; S.N = N; S.fs = c.sr * N / K; S.T = float(1 / S.fs); S.sub = 0; }
-        S.radi.set(radiation::BRASS_RAD[model], S.fs * size);
+        S.radi.set(model == CORNETT ? CORNETT_RAD : radiation::BRASS_RAD[model], S.fs * size);
         S.mute = -1; // (the mutes' filters are the horn's size too)
     }
     // the fitted constants (FitTables.h, docs/FIT.md): lines over the range, read at the key sounding
     const double fx = double(c.note - H.lo) / double(H.hi - H.lo);
-    const auto fit = [&](const fitted::Line (&t)[5]) { return fitted::at(t[model], fx); };
+    const auto fit = [&](const fitted::Line (&t)[5]) { return fitted::at(t[like(model)], fx); };
     const double fPm = FITP("pm", fit(fitted::BRASS_PM)), fSteep = FITP("steep", fit(fitted::BRASS_STEEP));
     const double fPop = FITP("pop", fit(fitted::BRASS_POP)), fLipQ = FITP("lipq", fit(fitted::BRASS_LIPQ));
     const double fWidth = FITP("width", fit(fitted::BRASS_WIDTH)), fBeam = FITP("beam", fit(fitted::BRASS_BEAM));
@@ -343,7 +351,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // (read at the key, not at the pitch it is bent to: the slot stays the key's)
     const double dKey = 12 * s88m::log2(S.keyHz / (440 * s88m::pow(2.0, (H.lo - 69) / 12.0)));
     // (and the cents THE FIT measured each key off after it moved the model: FitTables.h BRASS_TUNE, docs/FIT.md)
-    double tCents = tabAt(TUNE, S.model, dKey) + FITP("tune", fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey));
+    double tCents = tabAt(TUNE, like(S.model), dKey) + (S.model == CORNETT ? fitted::keyAt(CORNETT_TUNE, 0, dKey) : FITP("tune", fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey)));
 #ifdef BRASS_FIT
     if (brassFitTune > -1e8) tCents = brassFitTune;
 #endif
@@ -399,7 +407,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double nl = S.slot + double(sOff) * (S.slot < 2 ? 0.5 : 1);
     const double fSlot = S.slot >= 1 ? boreHz / S.slot : boreHz;
     const double fRef = fp * 4; // (the fourth slot of the open horn: the lips' constants are set there and scaled)
-    double lr0 = tabAt(LIPR, S.model, dKey);
+    double lr0 = tabAt(LIPR, like(S.model), dKey);
 #ifdef BRASS_FIT
     if (brassFitLipr > 0) lr0 = brassFitLipr;
 #endif
@@ -490,7 +498,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         // (a trombonist's legato: a soft tongue between the notes, less as the slide smears)
         if (H.slide && SL < 0.6f) { S.tau = 0.95f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
     }
-    // ---- the mute (MUTE: open, straight, cup, harmon) or the hand (the horn: out, in, stopped)
+    // ---- the mute (MUTE: open, straight, cup, harmon, a plunger) or the hand (the horn: out, in, stopped)
     const float MU = c.brassMute >= 0 ? c.brassMute : clip(o.snap / 100, 0, 1);
     const auto hp = [fs](Biquad& q, double f, double Q) { const double wv = 2 * PI * f / fs, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * Q);
         q.set((1 + cw) / 2, -(1 + cw), (1 + cw) / 2, 1 + a, -2 * cw, 1 - a); };
@@ -503,7 +511,17 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         else { S.m1.lowpass(6000 * s88m::pow(0.2, double(MU / 0.8f)), 0.6, fs); S.m2.set(1, 0, 0, 1, 0, 0); S.mG = 1; }
         S.m3.set(1, 0, 0, 1, 0, 0);
     } else {
-        const int mu = MU < 0.25f ? 0 : MU < 0.5f ? 1 : MU < 0.75f ? 2 : 3;
+        const int mu = MU < 0.25f ? 0 : MU < 0.5f ? 1 : MU < 0.75f ? 2 : MU < 0.92f ? 3 : 4;
+        if (mu == 4) { // a rubber cup in the hand: shut on the bell, it lets a dull hum past; as it lifts the hum opens like a mouth
+            const bool shut = !c.held || S.mute != 4;
+            if (first || S.mute != 4) S.lift = 0;
+            const double to = shut ? 0 : .62 + .38 * c.vel, slow = shut ? .05 : .11; // (a hand takes a tenth of a second)
+            S.lift += float((to - S.lift) * (1 - s88m::exp(-double(std::max(c.n, 1)) / (slow * c.sr))));
+            const double f = 480 * s88m::pow(3.6, double(S.lift));
+            pk(S.m1, f, 2.4 - 1.2 * S.lift, 11 - 5 * S.lift); S.m2.lowpass(std::min(900 * s88m::pow(9., double(S.lift)), .4 * fs), .8, fs); hp(S.m3, 260 * (1 - .6 * S.lift), .7);
+            S.mG = float(.20 + .42 * S.lift); S.mute = 4;
+        }
+        else
         if (mu != S.mute) {
             S.mute = mu;
             // (a mute takes the low end and adds a resonance between 1 and 3 kHz, Wolfe UNSW; the frequencies and levels
@@ -531,9 +549,9 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.airBp.bandpass(1800, 0.8, 1, fs);
     S.leakBp.bandpass(H.fBell, 0.5, 1, fs); S.leakLp.lowpass(3200, .7, fs); // (the leak's hiss: recorded, level from .5 to 2.5 kHz and gone by 8)
     // Per-horn acoustic bell-cavity resonance warmth (gives Trumpet/Flugel/Trombone/Horn/Tuba rich bronze body)
-    static constexpr double BODY_HZ[5] = { 1120.0, 680.0, 520.0, 420.0, 215.0 };
-    static constexpr double BODY_Q[5]  = { 1.10,   0.95,  1.00,  0.90,  0.90  };
-    static constexpr double BODY_DB[5] = { 2.8,    3.2,   3.4,   3.5,   3.2   };
+    static constexpr double BODY_HZ[6] = { 1120.0, 680.0, 520.0, 420.0, 215.0, 950.0 };
+    static constexpr double BODY_Q[6]  = { 1.10,   0.95,  1.00,  0.90,  0.90,  1.30  };
+    static constexpr double BODY_DB[6] = { 2.8,    3.2,   3.4,   3.5,   3.2,   4.0   };
     pk(S.bodyPk, BODY_HZ[model], BODY_Q[model], BODY_DB[model]);
     S.dynNl = float(1.0 + 0.26 * double(vel));
     if (first) S.hall = float(FITP("hall", 1));
@@ -561,6 +579,7 @@ void startF(Mem m, const Ctl& c) { start(m, c, 1); }
 void startB(Mem m, const Ctl& c) { start(m, c, 2); }
 void startH(Mem m, const Ctl& c) { start(m, c, 3); }
 void startU(Mem m, const Ctl& c) { start(m, c, 4); }
+void startC(Mem m, const Ctl& c) { start(m, c, CORNETT); }
 void block(Mem m, const Ctl& c) { Brass& S = state<Brass>(m); control(m, c, false, S.model); }
 
 // the slow parts at 16 samples from now, and the steps that reach them
@@ -768,5 +787,6 @@ const Model BRASS_FLUGEL = { "FLUGEL", startF, block, tick, false, done };
 const Model BRASS_TROMBONE = { "TROMBONE", startB, block, tick, false, done };
 const Model BRASS_HORN = { "HORN", startH, block, tick, false, done };
 const Model BRASS_TUBA = { "TUBA", startU, block, tick, false, done };
+const Model BRASS_CORNETT = { "CORNETT", startC, block, tick, false, done };
 } // namespace kind
 } // namespace s88

@@ -1,0 +1,146 @@
+{
+  "id": "model/plucked/tres",
+  "title": "Tres",
+  "sentence": "Three pairs of steel strings that are the engine of the son.",
+  "sound": "patches:tres-model",
+  "chain": {
+    "makes": "A hard pick strikes pairs of steel strings. The outer pairs are octaves, the middle one is two alike.",
+    "shapes": "A small guitar with a wooden top.",
+    "stands": "Heard from in front, at chest height."
+  },
+  "play": {
+    "keys": [
+      "G3",
+      "C4",
+      "A4"
+    ],
+    "riff": "G3; C4; E4, G4; E4; C4; A4; G4; _; E4; C4; G3 B3; D4; F4, G4; F4; D4; B3; G3; _; B3; D4; G4 E4 C4-",
+    "bpm": 96,
+    "how": "Play a pattern and stay on it. What matters is which note falls just before the beat."
+  },
+  "question": "Why does so small a guitar carry over a whole band?",
+  "defines": [
+    {
+      "what": "Steel, not nylon",
+      "listen": "It cuts, with a bell in the front of the note.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "nylon"
+      },
+      "then": "The Spanish guitar it grew from. It goes dark and stays at home.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A pick near the bridge",
+      "listen": "The stroke is short and hard, and the middle of the tone jumps forward.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pluck": 127
+      },
+      "then": "The pick wanders up to the neck, and the attack loses its bite.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Octaves that ring together",
+      "listen": "The octaves ring on together, so one plucked line sounds like two players.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "Choked by the palm: only the rhythm is left.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Thumb and flesh",
+      "say": "No pick at all.",
+      "set": {
+        "pick": 0
+      }
+    },
+    {
+      "name": "A hollower box",
+      "say": "The wood booms more than it should.",
+      "set": {
+        "body": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/bouzouki",
+      "why": "pairs in octaves too"
+    },
+    {
+      "to": "patches:steel-guitar-model",
+      "why": "the same steel without the pairs"
+    },
+    {
+      "to": "model/skin/timbales",
+      "why": "who it plays with now"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The tres took shape in the east of Cuba in the second half of the nineteenth century, and was played in changüí before there was son.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Arsenio Rodríguez made it a solo voice in the 1930s and 1940s.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Tres (instrument)",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The box starts from a steel guitar's, made a third smaller."
+  },
+  "care": {
+    "whose": "The treseros of Guantánamo and Santiago, and of all the son that came from there.",
+    "say": "The pattern here is a plain broken chord of ours, off the beat in the way they taught everyone."
+  }
+}

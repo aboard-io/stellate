@@ -1,0 +1,143 @@
+{
+  "id": "model/struck/gong-ageng",
+  "title": "Gong ageng",
+  "sentence": "The great gong of a Javanese gamelan: one stroke, and the piece can end.",
+  "sound": "patches:gong-ageng-model",
+  "chain": {
+    "makes": "A round padded beater as big as a fist, on the boss.",
+    "shapes": "Close to a metre of bronze, a deep rim, and two notes that nearly agree.",
+    "stands": "Heard from the back of the hall, or in the stomach."
+  },
+  "play": {
+    "keys": [
+      "C2",
+      "F2",
+      "G2"
+    ],
+    "riff": "G2= _ D2= _ C2= _=",
+    "bpm": 50,
+    "how": "Come in a hair late. Then leave it alone until it has gone."
+  },
+  "question": "What is moving inside the note?",
+  "defines": [
+    {
+      "what": "Size",
+      "listen": "A note you feel more than you hear, with a slow beat in it.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "kenong"
+      },
+      "then": "A pot. It is a note, and not an event.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Struck on the boss",
+      "listen": "The middle of the gong moves as one, and the rim keeps quiet.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "place": 0
+      },
+      "then": "Struck out on the face. The high partials wake up, and it becomes a crash.",
+      "measure": {
+        "name": "partial",
+        "of": 5,
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Left to die by itself",
+      "listen": "It goes on through everything that follows.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "Two hands on the rim.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "With a stick",
+      "say": "It is almost an insult.",
+      "set": {
+        "strike": 127
+      }
+    },
+    {
+      "name": "Struck off the boss",
+      "say": "The face of it, and all its roughness.",
+      "set": {
+        "place": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/kenong",
+      "why": "the commas"
+    },
+    {
+      "to": "patches:gong-sampled",
+      "why": "a flat gong, which has no one note"
+    },
+    {
+      "to": "model/struck/tubular-bells",
+      "why": "another note that is partly in the ear"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It is made first, and the rest of the gamelan is tuned to it. It often has a name, and so gives the gamelan its own.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "The spirit of the gamelan is said to live in it.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Gong ageng",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. It grew out of the fitted bossed gong, scaled by the books. How fast it beats is a guess, about twice a second."
+  },
+  "care": {
+    "whose": "The gamelan players of Java, and those who keep the old court sets.",
+    "say": "People bring it flowers and incense. It is not a sound effect for the East."
+  }
+}

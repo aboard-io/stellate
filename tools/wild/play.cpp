@@ -1,6 +1,7 @@
-// WILD's models by themselves (docs/WILD.md): one note to a WAV, or measured, without a song or an engine.
+// A kind's models by themselves (docs/WILD.md, docs/HANDS.md): one note to a WAV, or measured, without a song or an engine. WILD's,
+// unless another kind's name comes first: build/s88wild HAND play SURDO out.wav
 //   build/s88wild net '{"slots": [...]}'|FILE out.wav [note=60 secs=2 hold=1.5 vel=0.8 seed=3 x= y= z=]
-//   build/s88wild play MODEL out.wav [note=60 secs=2 hold=1.5 vel=0.8 bpm=120 pos= posY= posZ= dens= detune= snap= cons= damp= breath= sub= feed=HZ]
+//   build/s88wild play MODEL out.wav [note=60 secs=2 hold=1.5 vel=0.8 bpm=120 pos= posY= posZ= dens= detune= snap= cons= damp= breath= sub= key=0..11 feed=HZ]
 //   build/s88wild song song.json out.wav SECS       a whole song through the engine (run from the repository's root)
 //   build/s88wild fuzz [rounds]     every model at chance settings, moved and pushed at chance: nothing breaks
 //   build/s88wild cost              each model's time a sample
@@ -59,21 +60,23 @@ void wav(const char* path, const std::vector<float>& L, const std::vector<float>
 int modelOf(const kind::Def& d, const std::string& n) { for (int i = 0; i < d.nModels; ++i) if (n == d.models[i].name) return i; return -1; }
 }
 int main(int argc, char** argv) {
-    const kind::Def& d = *kind::defOf(OP_WILD);
+    int type = OP_WILD;
+    if (argc > 1) for (int i = OP_PHYS; i < OP_TYPE_COUNT; ++i) if (!std::strcmp(argv[1], OP_TYPE_NAMES[i])) { type = i; --argc; ++argv; break; }
+    const kind::Def& d = *kind::defOf(type);
     const std::string what = argc > 1 ? argv[1] : "";
     if (what == "play" && argc > 3) {
         std::map<std::string, double> a;
         for (int i = 4; i < argc; ++i) if (const char* q = std::strchr(argv[i], '=')) a[std::string(static_cast<const char*>(argv[i]), q)] = std::atof(q + 1);
         auto get = [&](const char* k, double v) { return a.count(k) ? a[k] : v; };
         static Note n;
-        applyTypeDefaults(n.op, OP_WILD);
+        applyTypeDefaults(n.op, type);
         Op& o = n.op;
         o.pos = float(get("pos", o.pos)); o.posY = float(get("posY", o.posY)); o.posZ = float(get("posZ", o.posZ)); o.dens = float(get("dens", o.dens)); o.detune = float(get("detune", o.detune));
         o.snap = float(get("snap", o.snap)); o.cons = float(get("cons", o.cons)); o.damp = float(get("damp", o.damp)); o.breath = float(get("breath", o.breath)); o.sub = float(get("sub", o.sub));
         const int m = modelOf(d, argv[2]);
         if (m < 0) { std::printf("no model %s\n", argv[2]); return 1; }
         const double secs = get("secs", 2), hold = get("hold", 1.5), feed = get("feed", 0);
-        n.c.fed = feed > 0;
+        n.c.fed = feed > 0; n.c.root = int(get("key", 0));
         n.begin(m, get("note", 60), float(get("vel", 0.8)), get("bpm", 120), uint32_t(get("seed", 1)) * 2654435761u + 1);
         std::vector<float> L, R;
         while (double(L.size()) < secs * SR) n.run(32, double(L.size()) < hold * SR, [&](uint64_t t) { return feed > 0 ? float(std::sin(2 * M_PI * feed * double(t) / SR) * std::exp(-3 * double(t) / SR)) : 0.f; }, L, R);
@@ -131,7 +134,7 @@ int main(int argc, char** argv) {
             double worst = 0;
             for (int k = 0; k < rounds; ++k) {
                 n = Note {};
-                applyTypeDefaults(n.op, OP_WILD);
+                applyTypeDefaults(n.op, type);
                 const auto dice = [&](float top) { const float u = r.uni(); return u < 0.2f ? 0.f : u > 0.8f ? top : r.uni() * top; };
                 const auto all = [&] { Op& o = n.op; o.pos = dice(127); o.posY = dice(127); o.posZ = dice(127); for (float* q : { &o.dens, &o.detune, &o.snap, &o.cons, &o.damp, &o.breath, &o.sub }) *q = dice(100); };
                 all();
@@ -159,7 +162,7 @@ int main(int argc, char** argv) {
         static Note n;
         for (int m = 0; m < d.nModels; ++m) for (int most = 0; most < 2; ++most) {
             n = Note {};
-            applyTypeDefaults(n.op, OP_WILD);
+            applyTypeDefaults(n.op, type);
             n.op.dens = most ? 100 : 20; n.op.posZ = most ? 100 : 30;
             n.begin(m, 60, 0.8f, 120, 7);
             std::vector<float> L, R;
