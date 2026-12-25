@@ -5389,6 +5389,26 @@
       "amt",
       "value"
     ],
+    "night.do": [
+      "id",
+      "value"
+    ],
+    "night.knock": [
+      "value"
+    ],
+    "night.stay": [
+      "on",
+      "value"
+    ],
+    "night.trick": [
+      "id",
+      "on",
+      "value"
+    ],
+    "night.use": [
+      "seed",
+      "value"
+    ],
     "note.add": [
       "mono",
       "notes",

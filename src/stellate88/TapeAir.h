@@ -14,6 +14,8 @@ namespace s88 {
 
 constexpr int airSpeakers = 4, airMics = 2, airFaces = 6;
 class TapeWalk; // (TapeWalk.h: what is carried while it plays)
+class TapeNight; // (TapeNight.h: Nell and Bert's live air offsets)
+struct WalkSet;
 
 struct AirSpeaker {
     bool on = false;
@@ -33,10 +35,11 @@ struct AirSettings {
 class TapeAir {
 public:
     void prepare(double sr, int maxBlock);    // (off the audio thread)
+    void reset();                             // clears delay ring, filters and wind phase (deterministic start)
     // on: false, and it dies away in a moment. in: what the heads hear, n of each. The microphones, after it: L, R
-    void run(int n, const AirSettings& s, bool on, const float* inL, const float* inR, TapeWalk* walk = nullptr);
+    void run(int n, const AirSettings& s, bool on, const float* inL, const float* inR, TapeWalk* walk = nullptr, const TapeNight* night = nullptr, const WalkSet* walkSet = nullptr, int walkOff = 0);
     bool busy() const { return power > 0; }   // something is in the air still
-    std::vector<float> L, R, hearL, hearR;    // what they hear, for the tape; and for the ear, by HEAR
+    std::vector<float> L, R, hearL, hearR, spk0; // what they hear, for the tape; for the ear; speaker 0 output
     float speaker[airSpeakers] = {}, mic[airMics] = {}; // the peaks, for the picture
     static float gainOf(float level) { return 4 * level * level; } // half way is one, all the way 12 dB more
     static constexpr double sound = 343;                           // metres a second

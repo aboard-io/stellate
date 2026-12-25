@@ -127,6 +127,18 @@ void tapeFromJson(Song& s, const Json& j) {
     for (int i = 0; i < ways; ++i) way[i] = std::clamp(w[size_t(i)].integer(0), 0, 65535);
     t.path.make(t.things, t.heads, ways ? way : nullptr, ways, j["start"].num(0));
     if (hilly || j["air"].isObject()) t.walk = walkFromJson(j);
+    // ---- A very long goodnight (TapeNight.h): Nell and Bert's director settings
+    const Json& ni = j["night"];
+    if (ni.isObject()) {
+        t.night.on = ni["on"].integer(1) != 0;
+        t.night.stay = ni["stay"].integer(0) != 0;
+        t.night.seed = uint32_t(std::clamp(ni["seed"].integer(7), 0, 65535));
+        const Json& tr = ni["tricks"];
+        if (tr.isObject()) {
+            for (int k = 0; k < TN_COUNT; ++k)
+                t.night.tricks[k] = tr[nightTrickName(k)].integer(1) != 0 ? 1 : 0;
+        }
+    }
     // ---- loudspeakers and microphones round it (TapeAir.h): where they stand, as the commands found it on the ground
     const Json& a = j["air"];
     if (!a.isObject()) return;
@@ -225,8 +237,8 @@ void Studio::sendReel(int act, std::unique_ptr<TapeReel> r, double x) {
 }
 
 int Studio::tableAct(const std::string& act, double x) {
-    static const char* const ACTS[] = { "RECORD", "DUB", "ERASE", "RESTART", "CLEAR", "LATER", "CLEAN", "ROCK", "LETGO" };
-    static const int IS[] = { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LATER, TA_CLEAN, TA_ROCK, TA_LETGO };
+    static const char* const ACTS[] = { "RECORD", "DUB", "ERASE", "RESTART", "CLEAR", "LATER", "CLEAN", "ROCK", "LETGO", "KNOCK", "NIGHT_DO", "NIGHT_RESET" };
+    static const int IS[] = { TA_RECORD, TA_DUB, TA_ERASE, TA_RESTART, TA_CLEAR, TA_LATER, TA_CLEAN, TA_ROCK, TA_LETGO, TA_KNOCK, TA_NIGHT_DO, TA_NIGHT_RESET };
     const int k = indexOf(ACTS, act, -1), a = k < 0 ? -1 : IS[k];
     if (a < 0 || !doc["tapeTable"].isObject()) return 0;
     if (a != TA_RECORD) { sendReel(a, nullptr, x); if (a == TA_CLEAR) { tapeMedia = tapeWorn = 0; tapeKept = -1; tapeSave.reset(); } return 1; }
@@ -451,9 +463,31 @@ void Studio::tableFromSong(const Json& old) {
     }
     const Json& e = j["tape"];
     const int id = e.isObject() ? int(e["media"].integer(0)) : 0;
-    if (id <= 0) { // (the step before its recording, or another song with a bare table)
+    if (id <= 0) { // (the step before its recording, a live Goodnight blank loop, or a bare table)
         const Json& was = old["tapeTable"]["tape"];
         if (tapeMedia > 0 && was.isObject() && was["media"].integer(0) == tapeMedia) { sendReel(TA_CLEAR, nullptr); tapeMedia = tapeWorn = 0; tapeKept = -1; }
+        const Json& ni = j["night"];
+        if (ni.isObject() && ni["on"].integer(1) != 0) {
+            double steps = 0, speed = 0;
+            const long n = tableFrames(steps, speed);
+            const TapeReel* r = !tapeReels.empty() ? tapeReels.back().second.get() : nullptr;
+            const bool hadNight = old["tapeTable"]["night"].isObject() && old["tapeTable"]["night"]["on"].integer(1) != 0;
+            if (r && r->n == n && r->steps == steps && hadNight && tapeMedia == 0) return;
+            std::unique_ptr<TapeReel> fresh(TapeReel::make(n, false));
+            if (!fresh) return;
+            const size_t parts = size_t((n - 1) >> TapeReel::partBits) + 1;
+            if (parts <= 12) for (size_t k = 0; k < parts; ++k) { if (auto p = Take::part16()) fresh->lend(k, p); }
+            fresh->supply();
+            fresh->steps = fresh->wholeSteps = steps;
+            fresh->speed = speed;
+            fresh->seed = uint32_t(std::clamp(j["seed"].integer(88), 0, 65535));
+            fresh->lazy = 0;
+            fresh->full = true;
+            fresh->made = 0;
+            fresh->saved = 0;
+            tapeMedia = tapeWorn = 0; tapeSave.reset();
+            sendReel(TA_LOAD, std::move(fresh));
+        }
         return;
     }
     if (id == tapeMedia) return;

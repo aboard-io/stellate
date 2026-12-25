@@ -388,7 +388,7 @@ void Engine::playTable(int n, float* const* sl, float* const* sr2) {
     float* l = tableOut.data();
     float* rr = l + maxBlock;
     std::fill_n(l, n, 0.f); std::fill_n(rr, n, 0.f);
-    if (!table.active() && !r.set.walk) return; // (the rabbits walk with no tape on it too)
+    if (!table.active() && !r.set.walk && !r.set.night.on) return; // (the rabbits walk with no tape on it too)
     table.play(tapeCtx(playing, lossStart, lossSps, n, sr, pdcTotal.load(std::memory_order_relaxed)), r.set, l, rr);
     for (int k = 0; k < numFx; ++k) if (r.sends[k] > 0) for (int i = 0; i < n; ++i) { sl[k][i] += l[i] * r.sends[k]; sr2[k][i] += rr[i] * r.sends[k]; }
 }
