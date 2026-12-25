@@ -1,4 +1,4 @@
-// The first Weather insert on a track belongs to its pier.
+// The first active Weather insert on a track belongs to its pier.
 (function () {
 'use strict';
 const { S88: M, S88C: C, S88App: A } = window;
@@ -6,11 +6,12 @@ const msg = /** @type {any} */ (window).S88L10n.t;
 const type = 'WEATHER';
 const presets = {
   pier: M.insert({ type }),
-  drizzle: M.insert({ type, p: [8, 82, 16, 0, 0], mix: 76 }),
-  channel: M.insert({ type, p: [64, 12, 85, 0, 1], mix: 52 }),
-  storm: M.insert({ type, p: [48, 70, 60, 88, 1], mix: 78 }),
+  drizzle: M.insert({ type, p: [8, 82, 16, 0, 0, 1], mix: 76 }),
+  channel: M.insert({ type, p: [64, 12, 85, 0, 1, 1], mix: 52 }),
+  storm: M.insert({ type, p: [48, 70, 60, 88, 1, 1], mix: 78 }),
 };
-const keys = ['wind', 'rain', 'fog', 'thunder', 'distance', 'mix'];
+const keys = ['wind', 'rain', 'fog', 'thunder', 'distance', 'step', 'mix'];
+const steps = [4, 8, 16];
 const sides = ['auto', 'left', 'right'];
 const writes = ['tracks.*.inserts', 'tracks.*.insert'];
 
@@ -18,7 +19,8 @@ function locate(c, a) {
   const t = a.t ?? c.t;
   const track = c.s.tracks[t];
   const list = track ? A.inserts(track) : [];
-  const slot = list.findIndex(x => x.type === type);
+  const active = list.findIndex(x => x.type === type && x.on !== 0);
+  const slot = active >= 0 ? active : list.findIndex(x => x.type === type);
   return { t, track, list, slot };
 }
 
@@ -30,11 +32,10 @@ function addError(c, a) {
 
 function editError(c, a) {
   if (locate(c, a).slot < 0) return msg('weather-missing');
-  const distance = a.key === 'distance';
-  if (!keys.includes(a.key) || !Number.isInteger(a.value)
-      || a.value < (distance ? 1 : 0) || a.value > (distance ? 2 : 100))
-    return msg('weather-bad-value');
-  return '';
+  if (!keys.includes(a.key) || !Number.isInteger(a.value)) return msg('weather-bad-value');
+  if (a.key === 'distance') return a.value === 1 || a.value === 2 ? '' : msg('weather-bad-value');
+  if (a.key === 'step') return steps.includes(a.value) ? '' : msg('weather-bad-value');
+  return a.value >= 0 && a.value <= 100 ? '' : msg('weather-bad-value');
 }
 
 function umbrellaError(c, a) {
@@ -84,7 +85,10 @@ C.defs('weather', [
         if (a.key === 'mix') x.mix = a.value;
         else {
           x.p = x.p.slice();
-          x.p[keys.indexOf(a.key)] = a.value - (a.key === 'distance' ? 1 : 0);
+          while (x.p.length < 6) x.p.push(1);
+          const i = keys.indexOf(a.key);
+          x.p[i] = a.key === 'distance' ? a.value - 1
+            : a.key === 'step' ? steps.indexOf(a.value) : a.value;
         }
         return list;
       });

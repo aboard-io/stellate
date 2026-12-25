@@ -11,20 +11,24 @@ module.exports = (H, assert) => {
       use({ t });
       const slot = list(t).findIndex(x => x.type === 'WEATHER');
       const read = () => list(t)[slot];
-      assert.deepEqual(read().p, [26, 60, 42, 48, 1]);
+      assert.deepEqual(read().p, [26, 60, 42, 48, 1, 1]);
       assert.deepEqual(window.S88Schema.validate(M.song), []);
-      for (const [i, key] of ['wind', 'rain', 'fog', 'thunder', 'distance', 'mix'].entries()) {
-        const value = i === 4 ? 1 : 31 + i;
+      for (const [i, key] of ['wind', 'rain', 'fog', 'thunder', 'distance', 'step', 'mix'].entries()) {
+        const value = key === 'distance' ? 1 : key === 'step' ? 16 : 31 + i;
         C.exec('weather.set', { t, key, value });
-        assert.equal(i === 5 ? read().mix : read().p[i], i === 4 ? 0 : value);
+        assert.equal(key === 'mix' ? read().mix : read().p[i],
+          key === 'distance' ? 0 : key === 'step' ? 2 : value);
       }
+      C.exec('weather.set', { t, key: 'step', value: 4 });
+      assert.equal(read().p[5], 0);
       const edited = JSON.stringify(list(t));
       use({ t, preset: 'storm' });
       assert.equal(read().p[3], 88);
+      assert.equal(read().p[5], 1);
       assert.equal(list(t).filter(x => x.type === 'WEATHER').length, 1);
       doc.undo();
       assert.equal(JSON.stringify(list(t)), edited);
-      for (let i = 0; i < 7; ++i) doc.undo();
+      for (let i = 0; i < 9; ++i) doc.undo();
       assert.equal(JSON.stringify(list(t)), before);
     },
     async 'weather: the umbrella belongs to its track and has one step of undo'() {
@@ -57,10 +61,27 @@ module.exports = (H, assert) => {
       assert(!C.can('weather.use', { t: 99 }));
       assert(!C.can('weather.use', { t: 1, preset: 'constructor' }));
       use({ t: 1, preset: 'drizzle' });
-      for (const [key, value] of [['distance', 3], ['wind', -1], ['fog', 101], ['snow', 5]])
+      for (const [key, value] of [['distance', 3], ['step', 12], ['wind', -1], ['fog', 101], ['snow', 5]])
         assert(!C.can('weather.set', { t: 1, key, value }));
       assert.equal(JSON.stringify(list(t)), before);
       assert.deepEqual(window.S88Schema.validate(M.song), []);
+    },
+    'weather: works on the first Weather that is on'() {
+      const t = 2;
+      C.exec('insert.add', { t, type: 'WEATHER' });
+      C.exec('insert.add', { t, type: 'WEATHER' });
+      C.exec('insert.bypass', { t, slot: 0 });
+      assert.equal(list(t)[0].on, 0);
+      assert.equal(list(t)[1].on, 1);
+      C.exec('weather.set', { t, key: 'rain', value: 91 });
+      C.exec('weather.umbrella', { t, side: 'right' });
+      assert.equal(list(t)[0].p[1], 60);
+      assert.equal(list(t)[0].mode, 0);
+      assert.equal(list(t)[1].p[1], 91);
+      assert.equal(list(t)[1].mode, 2);
+      use({ t, preset: 'storm' });
+      assert.equal(list(t)[0].on, 0);
+      assert.equal(list(t)[1].p[3], 88);
     },
   };
 };
