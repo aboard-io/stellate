@@ -47,7 +47,7 @@ The places of the strong modes follow the size of the skin and the tube. How sha
 
 | Model | Built on | What is its own |
 | --- | --- | --- |
-| WIND NEY, KAVAL, QUENA | the fitted shakuhachi | the range, the bore, the noise of the jet, where it is aimed, how it follows a swing of the breath |
+| WIND NEY, KAVAL, QUENA | the fitted shakuhachi | the range, the bore, the jet and where it is aimed, how it follows a swing of the breath, the breath in it |
 | WIND TIN WHISTLE | the fitted recorder | a thin tube, more chiff |
 | WIND UILLEANN | the fitted oboe's reed and cone | a narrower cone, smaller holes, the even breath of a bellows |
 | PHYS SHO, KHAEN | the harmonica's free reed | a bamboo pipe tuned near each reed (PIPE), both ways of the breath alike |
@@ -56,9 +56,13 @@ The places of the strong modes follow the size of the skin and the tube. How sha
 
 The uilleann preset adds the engine's drones on the song's key. It has no regulators.
 
+**Breath.** The air over the edge of the ney, the kaval and the quena goes into the pipe, which colours it as it does the note; a little comes straight to the ear. It keeps step with the tone, so a loud note is no noisier than a soft one, and a little of it comes ahead of the tone. A held note's noise is 24 to 33 dB under its tone (`tools/listen/noise.py`), 20 to 23 on the lowest soft ones; a recorded flute's is 21 to 37. White, straight to the ear and growing as the square of the breath, as it first was, it was static.
+
+**Overtones.** `tools/model_lab/flue_kin.py` holds what each of the three was asked for and finds the jet, the edge and the radiation that give it. The quena's are read off a measured spectrum of A4 (Diaz and Mendes, DAFx-15: the second to the fifth 10, 22, 30 and 40 dB under the first). The ney's strong twelfth and the kaval's forward odd ones are guesses from how players describe them. The cornett's place between a flugelhorn and a trumpet is a guess too.
+
 ## In tune
 
-`tools/model_lab/tune.py` plays every key at two touches, measures how far off it is and writes the table that puts it right. After it the middle error is under 1 cent for the bowed ones, the flutes and the cornett, and 1.5 cents for the uilleann chanter. The worst keys inside a real range: the viol and the uilleann pipes, 4 to 9 cents.
+`tools/model_lab/tune.py` plays every key at two touches, measures how far off it is and writes the table that puts it right. After it the middle error is under 1 cent for the bowed ones, the flutes, the cornett and the uilleann chanter. The winds are measured at full breath, as their presets play. The worst keys inside a real range: the viol, 4 to 9 cents.
 
 ## What is not here
 
