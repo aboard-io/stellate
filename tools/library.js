@@ -14,7 +14,7 @@ const LONGEST = 24;
 // words that keep their capitals inside a name
 const PROPER = /^(FM|EP|PWM|VHS|LFO|DC|AM|I|II|III|IV|V|VI|VII|VIII|[A-G]|GM|TV)$/;
 // what each maker word promises: an operator of one of these types
-const MADE = { 'model': ['PHYS', 'PIANO', 'GUITAR', 'WIND', 'BRASS', 'STRUCK', 'PLUCK', 'VOICE', 'DRUM', 'BOWED', 'WILD', 'NET'], 'sampled': ['SAMPLE'], 'cube': ['TABLE', 'VECTOR'],
+const MADE = { 'model': ['PHYS', 'PIANO', 'GUITAR', 'WIND', 'BRASS', 'STRUCK', 'PLUCK', 'VOICE', 'DRUM', 'BOWED', 'WILD', 'NET', 'FORMANT'], 'sampled': ['SAMPLE'], 'cube': ['TABLE', 'VECTOR'],
   'FM': ['FM'], '6-op': ['FM6'], '4-op': ['FM4'], 'sung': ['VOICE'], 'spoken': ['VOICE'], 'built': ['BUILT'], 'synth': null };
 const TAGS = ('held short legato glide slide chord harmony arpeggio rhythm accent drone noise hammer mallet strike hit pick finger pluck slap mute palm-mute arco pizzicato '
   + 'tremolo staccato breath vowel aah ooh lyrics spoken swell fall rise scoop growl stab wide vibrato soft decay '

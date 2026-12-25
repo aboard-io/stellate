@@ -330,7 +330,7 @@ An operator can be a whole model: a physical instrument, a cloud of grains, a fo
 | VECTOR | JOYSTICK, SEQUENCE, SHUFFLE | SET, X and Y, or STEP and BLEND |
 | SPLICE | SAW, SQUARE, PULSE, TRIANGLE, SINE | ATTACK sample, JOIN, TONE, MIX, START |
 | SHAPER | HARMONIC, CURVE, COMPLEX | CURVE, DRIVE or FOLD, ENV, BIAS or SYMMETRY, FM, RATIO |
-| FORMANT | FOF, VOSIM, LPC, LPC SAMPLE | VOWEL or FORMANT, SIZE or PULSES, EDGE or BREATH |
+| FORMANT | FOF, VOSIM, LPC, LPC SAMPLE, CHOIR | VOWEL or FORMANT, SIZE or PULSES, EDGE or BREATH. CHOIR adds SPREAD, SINGERS, VIBRATO, SOFT and BREATH |
 | CHAOS | BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG | CHAOS. The last two add SMOOTH |
 | FM6, FM4 | CLEAN, VINTAGE | [Section 70](#70-fm6-and-fm4-the-classic-fm-voices) |
 | PIANO, WIND, BRASS | One for each instrument | See below |

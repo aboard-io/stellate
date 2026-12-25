@@ -124,7 +124,7 @@ constexpr Line FREE_SIZE[4] = { { 1.615f, 0.8891f }, { 1.65f, 1.626f }, { 1.553f
 constexpr Line FREE_GROW[4] = { { 0.3119f, 0.3119f }, { 0.1532f, 0.1532f }, { 0.17f, 0.17f }, { 0.3119f, 0.3119f } };
 constexpr Line FREE_MASS[4] = { { 23.71f, 29.02f }, { 9.932f, 1.094f }, { 3.48f, 4.095f }, { 25.369f, 27.759f } };
 constexpr Line FREE_CUT[4] = { { 0.5017f, 0.5017f }, { 5.043f, 5.043f }, { 9.096f, 9.096f }, { 0.5017f, 0.5017f } };
-constexpr Line FREE_HISS[4] = { { 0.f, 0.002927f }, { 0.002f, 0.008f }, { 0.f, 0.f }, { 0.0035f, 0.0035f } };
+constexpr Line FREE_HISS[4] = { { 0.f, 0.001f }, { 0.002f, 0.008f }, { 0.f, 0.f }, { 0.0035f, 0.0035f } };
 constexpr Line FREE_KICK[4] = { { 0.1f, 0.1f }, { 0.1f, 0.1f }, { 0.1f, 0.1f }, { 0.15f, 0.15f } };
 constexpr Line FREE_EVEN[4] = { { -8.2f, -6.2f }, { -5.4f, -5.4f }, { -6.5f, -3.5f }, { -7.575f, -6.675f } };
 

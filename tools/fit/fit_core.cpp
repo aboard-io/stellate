@@ -586,7 +586,7 @@ void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, 
         return;
     }
     Op o;
-    o.type = j.kind == "wind" ? OP_WIND : OP_BRASS;
+    o.type = j.kind == "wind" ? OP_WIND : j.kind == "phys" ? OP_PHYS : OP_BRASS; // (the free reeds are PHYS 13 to 15)
     const int wave = n.wave >= 0 ? n.wave : n.model;
     o.wave = wave;
     o.pos = float(op("pos", 90)); o.posY = float(op("posY", 64)); o.posZ = float(op("posZ", 0));

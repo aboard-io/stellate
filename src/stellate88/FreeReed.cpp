@@ -17,9 +17,10 @@ namespace s88::kind {
 namespace {
 using namespace wind;
 // low, hi: the range fitted (MIDI); two: the second bank's pitch; bend: how far GAP bends the note (of its pitch);
-// close: how much sooner a harder tongue is cut off
-struct FreeDef { int low, hi; float two, bend; };
-const FreeDef DEFS[4] = { { 28, 108, 1.005f, .012f }, { 48, 101, 1.12f, .115f }, { 36, 88, 1.001f, .012f }, { 53, 89, 1.004f, .02f } };
+// close: how much sooner a harder tongue is cut off; shake: how much the air shakes the tongue as it passes (the
+// accordion's by its recordings: between its partials they are 60 dB down)
+struct FreeDef { int low, hi; float two, bend, shake; };
+const FreeDef DEFS[4] = { { 28, 108, 1.005f, .012f, .00006f }, { 48, 101, 1.12f, .115f, .0004f }, { 36, 88, 1.001f, .012f, .0004f }, { 53, 89, 1.004f, .02f, .0004f } };
 
 struct Tongue {
     float x, v, a, b, hzr;
@@ -112,7 +113,7 @@ float stepBank(Mem m, float pm) {
             if (w < .004f) continue;
             auto& r = s.reeds[k];
             const float was = r.x;
-            const float x = r.step(size, s.grow * (.35f + .65f * std::min(p, 1.5f)), .0004f * p * n + .02f * pm);
+            const float x = r.step(size, s.grow * (.35f + .65f * std::min(p, 1.5f)), DEFS[s.model].shake * p * n + .02f * pm);
             const float h = x + s.rest, d = std::abs(x - was) * 1.2f + 1e-3f;
             const float slit = s.leak + corner(h, d) + corner(-h - s.thick, d);
             const float u = slit * root * (1 + s.hiss * eddy);
