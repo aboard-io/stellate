@@ -750,6 +750,9 @@ tree-bass-ignored = Bass ignored
 # Mix
 tree-bass-in-the-middle = Bass in the middle
 
+# Choice for Phys model
+tree-basses = Basses
+
 # Choice for Wind model
 tree-bassoon = Bassoon
 
@@ -1052,6 +1055,9 @@ tree-cello = Cello
 
 # Choice for Net model
 tree-cello-in-wood = Cello in wood
+
+# Choice for Phys model
+tree-cellos = Cellos
 
 # Track > Place in the room
 tree-centre = Centre
@@ -2321,6 +2327,9 @@ tree-find-the-notes = Find the notes
 
 # Track > Sound > Layer > Pitch
 tree-fine-tune = Fine tune
+
+# A layer of the kind Phys
+tree-finger = Finger
 
 # Mix > Whole song
 tree-finish-the-mix = Finish the mix
@@ -6099,6 +6108,18 @@ tree-pixel = Pixel
 # Design
 tree-pixel-patch = Pixel patch
 
+# Choice for Phys model
+tree-pizz-basses = Pizz basses
+
+# Choice for Phys model
+tree-pizz-cellos = Pizz cellos
+
+# Choice for Phys model
+tree-pizz-violas = Pizz violas
+
+# Choice for Phys model
+tree-pizz-violins = Pizz violins
+
 # Track > Sound > Path
 tree-place = Place
 
@@ -6188,6 +6209,9 @@ tree-player-and-body = Player and body
 
 # Studios > Play
 tree-player-energy = Player energy
+
+# A layer of the kind Phys
+tree-players = Players
 
 # Choice for tracks.#.patterns.#.notes.#.lines.#.when
 tree-plays = Plays
@@ -7067,6 +7091,9 @@ tree-scissors = Scissors
 
 # Track > Sound > Layer > Phrasing
 tree-scoop = Scoop
+
+# A layer of the kind Phys
+tree-score = Score
 
 # Choice for Wild model
 tree-scrape = Scrape
@@ -8454,7 +8481,7 @@ tree-transpose-the-sequence = Transpose the sequence
 # The effect Amp
 tree-treble = Treble
 
-# A layer of the kind Struck
+# A layer of the kind Phys
 tree-tremolo = Tremolo
 
 # Choice for oscillator waveform
@@ -8883,11 +8910,17 @@ tree-vinyl = Vinyl
 # Choice for Phys model
 tree-viola = Viola
 
+# Choice for Phys model
+tree-violas = Violas
+
 # Choice for oscillator waveform
 tree-violet-noise = Violet noise
 
 # Choice for Phys model
 tree-violin = Violin
+
+# Choice for Phys model
+tree-violins = Violins
 
 # Studios > Course
 tree-visit = Visit

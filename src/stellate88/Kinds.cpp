@@ -17,9 +17,12 @@ namespace {
 const Model PHYS_MODELS[] = { REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO_BASS,
     ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE, MATERIAL_VOICE,
     TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE,
-    MELODICA, TONEWHEEL, PIPE_ORGAN }; // (32..34: Kinds.h PHYS_MELODICA)
+    MELODICA, TONEWHEEL, PIPE_ORGAN, // (32..34: Kinds.h PHYS_MELODICA)
+    SECTION_MODELS[0], SECTION_MODELS[1], SECTION_MODELS[2], SECTION_MODELS[3], // (35..42: Kinds.h PHYS_SECTIONS)
+    SECTION_MODELS[4], SECTION_MODELS[5], SECTION_MODELS[6], SECTION_MODELS[7] };
 constexpr unsigned WIND = 0x3, BOW = 0x1e04, MODAL = 0xF8, SCAN = 0x100;
 constexpr uint64_t FREE_REEDS = 0xe000 | 1ull << PHYS_MELODICA, WHEELS = 1ull << PHYS_TONEWHEEL, PIPES = 1ull << PHYS_PIPES;
+constexpr uint64_t ARCO = 0xfull << PHYS_SECTIONS, PIZZ = 0xfull << PHYS_PIZZ;
 constexpr unsigned SKIN = 0xfe3f0000, LOOSE = 0xc00000;
 const Field PHYS_FIELDS[] = {
     { "pos", "DRAWBARS", "The drawbars: ballad, jazz, shout, gospel, all out", WHEELS },
@@ -45,8 +48,18 @@ const Field PHYS_FIELDS[] = {
     { "snap", "ROLL", "Repeated strokes on a held note", SKIN },
     { "snap", "SHAKE", "Keep collisions going on a held note", LOOSE },
     { "posZ", "SPEED", "Bow direction and speed, still in the middle", 0x1e00 },
-    { "dens", "BODY", "The wood: none, the instrument itself in the middle, then more than it has", 0x1e00 },
-    { "breath", "OPEN", "The open strings ringing with what is played", 0x1e00 },
+    { "dens", "BODY", "The wood: none, the instrument itself in the middle, then more than it has", 0x1e00 | ARCO | PIZZ },
+    { "breath", "OPEN", "The open strings ringing with what is played", 0x1e00 | ARCO | PIZZ },
+    { "posZ", "PLAYERS", "How many play the note: one to eight. PIZZ: to four", ARCO | PIZZ },
+    { "detune", "APART", "How far the players are from one another in time and tuning", ARCO | PIZZ },
+    { "cons", "SCORE", "Over 50: every key. Under 50: only the keys this section takes when the four share the keyboard", ARCO | PIZZ },
+    { "pos", "BOW", "How hard the bows press", ARCO },
+    { "posY", "PLACE", "Where the bows sit, from the bridge up the string", ARCO },
+    { "damp", "VIBRATO", "How far the fingers rock", ARCO },
+    { "snap", "TREMOLO", "Up to 50: one long bow. Over 50: the bows turn, slow to fast", ARCO },
+    { "pos", "FINGER", "The flesh of the finger to its tip", PIZZ },
+    { "posY", "PLACE", "Where the string is plucked, the end to the middle", PIZZ },
+    { "damp", "DAMP", "How quickly the strings die away", PIZZ },
     { "pos", "BREATH", "How hard it is blown", WIND },
     { "pos", "BOW", "How hard the bow presses", BOW },
     { "pos", "HARD", "The mallet, soft felt to hard wood", MODAL | SCAN },

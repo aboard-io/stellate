@@ -105,7 +105,15 @@
     "DAMP": "Sets how fast the sound dies away.",
     "NOISE": "Sets how much breath is in the tone.",
     "BODY (VIOLIN, VIOLA, CELLO ...)": "Sets how much of the wooden body is heard: none at 0, the instrument itself in the middle, and more than it has above that.",
-    "OPEN (VIOLIN, VIOLA, CELLO ...)": "Sets how much the open strings ring with what is played."
+    "OPEN (VIOLIN, VIOLA, CELLO ...)": "Sets how much the open strings ring with what is played.",
+    "PLAYERS": "Sets how many play the note, from one to eight. A plucked section has four at most.",
+    "APART": "Sets how far the players are from one another in time and in tuning. At 0 they play as one.",
+    "SCORE": "From 50 up the section plays every key. Under 50 it plays only its own part of the keyboard, for a patch that holds all four sections.",
+    "PLACE (VIOLINS, VIOLAS, CELLOS ...)": "Sets where the bows sit. Near the bridge the sound is bright, and further up the string it is soft.",
+    "VIBRATO": "Sets how far the players rock their fingers. Each has a speed of their own.",
+    "TREMOLO": "Up to 50 the players draw one long bow. Above 50 the bows turn many times a second, each player alone.",
+    "FINGER": "Sets which part of the finger plucks, from its soft side to its tip. The tip is brighter.",
+    "PLACE (PIZZ VIOLINS, PIZZ VIOLAS, PIZZ CELLOS ...)": "Sets where the string is plucked, from its end to its middle."
    },
    "see": [
     "lane.add",

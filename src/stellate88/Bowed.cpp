@@ -104,7 +104,39 @@ struct Rosin {
     }
 };
 
+// The player's ear for pitch. High up, a string of a few dozen samples settles a few cents off from key to key and touch to
+// touch, by how the slip falls in its period; no table holds that. So the note is followed by a wave of the pitch asked
+// for, and what the angle between them turns in a hundredth of a second is put right, a quarter at a time.
+struct Tuner {
+    static constexpr double FROM = 1000; // (lower than this the table is within three cents)
+    static constexpr int WINDOW = 512;
+    float re, im, wasRe, wasIm, c, s, dc, ds, mend; // the sum and the last one, the wave and its step; cents put right
+    int n;
+    bool on, known;
+    void begin() { known = false; mend = 0; n = 0; re = im = 0; c = 1; s = 0; }
+    void hear(float x) {
+        re += x * c; im -= x * s;
+        const float t = c * dc - s * ds; s = c * ds + s * dc; c = t;
+        ++n;
+    }
+    void set(double hz, double sr, bool bowed) {
+        on = bowed && hz > FROM;
+        if (!on) { known = false; n = 0; re = im = 0; return; }
+        const double w = 6.283185307179586 * hz / sr;
+        if (n == 0 && c == 0 && s == 0) c = 1;
+        dc = float(s88m::cos(w)); ds = float(s88m::sin(w));
+        if (n < WINDOW) return;
+        if (known) {
+            const double turned = s88m::atan2(double(im * wasRe - re * wasIm), double(re * wasRe + im * wasIm));
+            mend = clip(mend + .25f * clip(float(1731.234 * turned / (w * n)), -40, 40), -45, 45);
+        }
+        wasRe = re; wasIm = im; known = true;
+        const float k = 1 / std::sqrt(c * c + s * s);
+        c *= k; s *= k; n = 0; re = im = 0;
+    }
+};
 struct String {
+    Tuner tuner;
     double neck, neckTarget, bridge;  // the whole string and its part to the bridge, in samples
     double cents;                     // the key's tuning
     int w, lastNote, course;
@@ -176,10 +208,13 @@ void set(Mem m, const Ctl& c) {
     const int before = s.course;
     const bool moved = c.note != s.lastNote;
     if (moved || c.vel != s.lastVel) study(s, c);
+    if (moved) s.tuner.begin();
+    s.tuner.set(c.hz, c.sr, c.held);
     s.connected = clip(2 * c.connection, 0, 1);
     s.envT = c.held ? 1.f : 0.f;
-    // Once lifted, the bow is where it was: the string rings on at its own pitch.
-    if (c.held) {
+    // Once lifted, the bow is where it was: the string rings on at its own pitch. (A voice let go under another patch begins
+    // here with the key up: it needs a place too, or the note that takes it up finds the bow on the bridge itself, and roars.)
+    if (c.held || s.target <= 0) {
         s.target = clip(s.beta + .22f * (c.posY - b.point), .025f, .3f);
         const float slow = (127 * c.posZ - 64) / 64;
         s.speed = s.pace * slow / b.speed * c.bowMotion;
@@ -196,7 +231,7 @@ void set(Mem m, const Ctl& c) {
     s.touch.prepare(c, .5f, c.posY);
     s.nut = (1 - .06f * c.damping) * (1 - .3f * s.touch.mute); // (a finger resting on the string, where a lane lays one)
     // The loop's length: a period, less the filter's delay at the note and the sample between writing and reading.
-    const double hz = std::max(1., c.hz) * s88m::exp2(-s.cents / 1200), a = 6.283185307179586 * hz / c.sr;
+    const double hz = std::max(1., c.hz) * s88m::exp2(-(s.cents + double(s.tuner.mend)) / 1200), a = 6.283185307179586 * hz / c.sr;
     double base = c.sr / hz - s88m::atan2(s.pole * s88m::sin(a), 1 - s.pole * s88m::cos(a)) / a - 2;
     base = base < 5 ? 5 : base > HALF - 8 ? HALF - 8 : base;
     if (moved && s.caught && s.envT > 0 && std::abs(base / s.neck - 1) > .02) {
@@ -317,6 +352,7 @@ float tick(Mem m, float pm) {
     // An open bridge: the wave that reaches it next sample is known now (the bow sits two samples off at least), so whatever
     // holds the bridge answers it exactly and in time (UnitsKind.cpp).
     if (m.bridge) { s.br = smoothTap(bridge, s.w - 1, s.bridge); s.lp = (1 - s.pole) * s.br + s.pole * s.lp; m.bridge->arrive = s.gain * s.lp; }
+    if (s.tuner.on) s.tuner.hear(br);
     const float drive = br + .32f * s.bridgeLoad;
     const float dc = drive - s.dcX + 0.9975f * s.dcY;
     s.dcX = drive;

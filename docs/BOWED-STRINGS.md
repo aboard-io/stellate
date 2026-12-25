@@ -98,6 +98,24 @@ These work on all four instruments.
 
 A string is one voice. A note on a string that still rings takes that voice up again, waves and all, on a poly track as on a mono one. The bow belongs to the track (`BowPlayer.h`): its speed, weight and heat go over to another string if it is there within 30 ms. The dip at a slur on a poly track is now under 1 dB at the median, from 5 to 7. A string is still chosen from the pitch. Run the command in `tests/cello-contact.cpp` to check all four at 44.1, 48 and 96 kHz.
 
+## Sections
+
+`src/stellate88/Section.cpp` holds eight more PHYS models: VIOLINS, VIOLAS, CELLOS, BASSES, and the same four plucked. A note is up to
+eight players bowing, or four plucking. Each has their own start, tuning, vibrato, bow, seat and color.
+
+- **Bowed.** A settled bow leaves one corner running round the string, so the bridge is pushed by a saw's wave with its corner rounded.
+  A player is that wave and the noise of the bow, not a string: this is what makes eight cost about as much as one. The noise is strongest just
+  after the string slips. The section uses the solo instrument's radiation and shares its wood. What differs between left and right goes past the wood.
+- **TREMOLO** turns each bow by itself, about 11 strokes a second at the preset's setting. Eight recorded double bass tremolos have their
+  fundamental split in two below about key 55 and whole above it, so the chance that a new stroke falls in with the ringing string grows with the key.
+- **Plucked.** Twenty-four modes a string, let go by a soft finger, with a knock on the body. The decays come from 1418 plucked notes of the
+  University of Iowa's recordings: a low violin note takes about 0.7 s to fall 60 dB, a high one 0.2 s.
+- **SCORE** gives each section its own part of the keyboard, with crossfades. The four-section presets use it, so a key sounds one or two sections.
+- **Repeats differ.** Eight equal notes differ by 2 to 4 dB from band to band.
+
+What stays wrong: the upper partials of the plucked violin fall 10 to 20 dB more than recorded ones, and the plucked double bass's middle
+partials die too soon. The bowed sections were set by the solo models, not by a recorded section.
+
 ## Before and after
 
 The references are the Iowa notes and TinySOL at pp, mf and ff. About a third of the keys, and the ends of each range, were fitted. The figures are for the other keys. "Before" is the last version with four separate models.
