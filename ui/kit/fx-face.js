@@ -496,7 +496,8 @@ function face(host, o = {}) {
     ctx.choose(0);
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!bank && sheet.input) row.append(add(hears(ctx)));
-  const head = h('header', { class: 'ff-head' }, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), !host.single && (sheet.presets.length || sheet.declared) ? preset : null, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
+  const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));
+  const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), !host.single && (sheet.presets.length || sheet.declared) ? preset : null, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
   let solo = -1;
   ctx.solo = b => {
     if (b === solo || (b >= 0 && (ctx.drafts || listen.disabled))) return;
@@ -622,7 +623,8 @@ const wants = () => { try { return root.localStorage.getItem(KEPT) === 'face'; }
 const keep = v => { try { root.localStorage.setItem(KEPT, v); } catch { /* (a page that may keep nothing) */ } };
 function open(host, o = {}) {
   close(); const was = doc.activeElement, x = host.get(); if (!x) return null; keep('face');
-  const el = face(host, { moved: place }); (doc.querySelector('.pl') || doc.body).append(el);
+  const inside = root.S88FxFace.inside?.();
+  const el = face(host, { moved: place, inside: !!inside }); el.classList.toggle('inside', !!inside); (inside || doc.querySelector('.pl') || doc.body).append(el);
   function place() { const over = o.over?.() || 0; el.style.setProperty('--foot', over + 'px'); }
   now = { el, host, kind: x.type + '.' + (x.prog ?? ''), back: was && was.dataset ? was.dataset.k : null }; place();
   el.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); close(true); } });
@@ -656,5 +658,6 @@ function strip(host) {
 /** the picture alone, with nothing to take hold of: for a card */
 const small = host => picture(context(host), true);
 
-root.S88FxFace = { monitor, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, typed, jobOf, face, strip, open, close, follow, wants, get now() { return now; } };
+/** inside: what the page gives a face to fill, in place of a window over the page (ui/surface.js) */
+root.S88FxFace = { inside: null, monitor, snapshot, matchPair, passage, versionOps, context, small, sheetOf, valueOf, typed, jobOf, face, strip, open, close, follow, wants, get now() { return now; } };
 })(typeof window !== 'undefined' ? window : globalThis);

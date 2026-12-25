@@ -112,8 +112,11 @@ function work(region, thing) {
     if (Places.editor(g.U.tab, g.U.t) !== thing.id) return;
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
     g.work(tab, box);
-  });
+  }, { region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
+
+/** an effect opens in the place it is in, over its neighbours there, and nowhere else */
+W.S88FxFace.inside = () => [...bodies].find(q => q.region?.isConnected && q.region.clientWidth)?.region || null;
 
 /** the lines that move the controls of a track, on the bars of the song */
 function lines(box, thing) {

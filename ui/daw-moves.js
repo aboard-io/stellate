@@ -74,12 +74,12 @@ function finer(t, i) {
   const knob = (label, k) => g.K(label, D.concat(k), { min: F[k].min, max: F[k].max, def: F[k].def, color: c, size: 'small' });
   const routes = (p.mod || []).map((r, k) => ({ r, k })).filter(({ r }) => r.src === SRC[i]);
   const strength = ({ r, k }) => g.K(sayDst(r.dst), P.concat('mod', k, 'amt'), { min: -100, max: 100, def: 0, mid: true, color: c, size: 'small' });
-  const scaled = ({ r, k }) => h('label', { class: 'fld' }, pick(sayDst(r.dst) + ', ' + msg('moves-held-by'), M.MOD_SRCS.map(x => x === 'NONE' ? 'OFF' : x), r.via || 0,
-    v => edit([O.set(P.concat('mod', k, 'via'), v)], 'SCALED BY'), P.concat('mod', k, 'via').join('.')), h('b', null, msg('moves-held-by')));
-  const up = h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!p.lfo[i].uni), 'aria-label': msg('moves-only-up'), 'data-k': D.concat('uni').join('.'),
-    onclick: () => edit([O.set(D.concat('uni'), p.lfo[i].uni ? 0 : 1)], 'ONLY UP') }, h('i')), h('b', null, msg('moves-only-up')));
-  return h('div', { class: 'mvpop' }, h('div', { class: 'kn' }, knob(msg('moves-starts-at'), 'phase'), knob(msg('moves-comes-in'), 'delay'), knob(msg('moves-smooth'), 'glide'), up,
-    M.LFO_SHAPES[p.lfo[i].shape] === 'CUBE' && inCube(D, p.lfo[i], knob), routes.map(q => [strength(q), scaled(q)])));
+  const from = (r, k, f, label) => h('label', { class: 'fld' }, pick(sayDst(r.dst) + ', ' + label, M.MOD_SRCS, r[f] || 0,
+    v => edit([O.set(P.concat('mod', k, f), v)], label.toUpperCase()), P.concat('mod', k, f).join('.')), h('b', null, label));
+  const toggle = (label, k) => h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'aria-checked': String(!!p.lfo[i][k]), 'aria-label': label,
+    'data-k': D.concat(k).join('.'), onclick: e => { const on = !S().tracks[t].patch.lfo[i][k]; e.currentTarget.setAttribute('aria-checked', String(on)); edit([O.set(D.concat(k), on ? 1 : 0)], label.toUpperCase()); } }, h('i')), h('b', null, label));
+  return h('div', { class: 'mvpop' }, h('div', { class: 'kn' }, knob(msg('moves-starts-at'), 'phase'), knob(msg('moves-comes-in'), 'delay'), knob(msg('moves-smooth'), 'glide'), toggle(msg('moves-with-each-note'), 'retrig'), toggle(msg('moves-only-up'), 'uni'),
+    M.LFO_SHAPES[p.lfo[i].shape] === 'CUBE' && inCube(D, p.lfo[i], knob), routes.map(q => [strength(q), from(q.r, q.k, 'src', msg('moves-moved-by')), from(q.r, q.k, 'via', msg('moves-held-by'))])));
 }
 /** a wave read from a cube: which cube, and where in it */
 function inCube(D, wave, knob) {
@@ -98,7 +98,7 @@ function others(t) {
       g.K(msg('moves-amount'), at.concat('amt'), { min: F.amt.min, max: F.amt.max, def: 0, mid: true, color: c }), list(msg('moves-moved-by'), 'src'), list(msg('moves-held-by'), 'via')]);
   });
 }
-const options = (t, q) => { const L = S().tracks[t].patch.lfo[q.i]; return [finer(t, q.i), '-', { label: L.retrig ? msg('moves-run-on-through-the-notes') : msg('moves-start-again-with-each-note'), go: () => edit([O.set(['tracks', t, 'patch', 'lfo', q.i, 'retrig'], L.retrig ? 0 : 1)], 'WAVE') }, { label: msg('app-remove'), bad: true, go: () => dropWave(t, q.i) }]; };
+const options = (t, q) => { return [finer(t, q.i), '-', { label: msg('app-remove'), bad: true, go: () => dropWave(t, q.i) }]; };
 function addWave(el, t) { const p = S().tracks[t].patch, lfo = p.lfo || [], mod = p.mod || []; let i = [0, 1, 2, 3].find(k => !mod.some(r => r.src === SRC[k])); const cube = (p.ops || []).some(o => o.type === 'TABLE');
   menu(el, [{ head: msg('moves-a-wave-that-moves') }, ...CAN.filter(c => cube || !/^TABLE/.test(c[1])).map(([label, dst, amt]) => ({ label, off: i == null, go: () => C.exec('mod.wire', { src: SRC[i], dst, amt, lfo: lfo[i] ? {} : Sch.def ? Sch.def(Sch.patch.fields.lfo.item) : { rate: 50, retrig: 1, depth: 100 } }, { label: 'ADD WAVE', at: { track: t, pad: null } }) }))], { label: msg('moves-add-a-wave') }); }
 const dropWave = (t, i) => { const merge = 'wave' + performance.now(); (S().tracks[t].patch.mod || []).forEach((r, k) => { if (r.src === SRC[i]) C.exec('mod.remove', { k }, { label: 'REMOVE WAVE', merge, at: { track: t, pad: null } }); }); };
@@ -115,7 +115,7 @@ function grown(root) {
     body.replaceChildren(...list.map(q => { const row = h('div', { class: 'mvrow', style: { height: H + 'px' } });
       if (q.kind === 'line') { const r = g.X.laneRow(q.l, W, H), slide = h('div', { class: 'mvslide' }, r.row); lines.push(slide); row.append(slide, h('div', { class: 'mvhead' }, r.head, h('button', { type: 'button', class: 'pl-b mvshape', style: { 'align-self': 'flex-start', 'margin-left': '4px' }, 'data-k': 'shape' + q.l.id, 'aria-haspopup': 'menu', onclick: e => shapes(e.currentTarget, q.l) }, msg('moves-shape'), icon('down', 12)), q === list[0] && h('small', null, msg('moves-press-to-add-a-point-drag')))); }
       else { const pc = h('canvas', { 'aria-hidden': 'true' }); waves.push([pc, q]); row.append(pc, h('div', { class: 'mvhead' }, h('div', { class: 'rh' }, h('b', null, q.name), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('moves-options-for-the-wave-on', { name: q.name }), onclick: e => menu(e.currentTarget, options(t, q)) }, icon('more', 15))), hands(t, q.i))); }
-      return row; }), list.length ? '' : h('p', { class: 'mvnone' }, msg('moves-intro', { name: it.of, wave: S().tracks[t].mode < 3 ? 'yes' : 'no' })), h('div', { class: 'mvall' }, others(t)));
+      return row; }), list.length || others(t).length ? '' : h('p', { class: 'mvnone' }, msg('moves-intro', { name: it.of, wave: S().tracks[t].mode < 3 ? 'yes' : 'no' })), h('div', { class: 'mvall' }, others(t)));
     body.scrollTop = keep; if (key) { const f = el.querySelector(`[data-k="${CSS.escape(key)}"]`); if (f) f.focus({ preventScroll: true }); } }
   function show(item, p, r) { const [w, ht] = [innerWidth, innerHeight], fresh = it !== item; it = item; el.hidden = false; const e = p * p * (3 - 2 * p), mix = (a, b) => a + (b - a) * e, y1 = r.top + STRIP + 8, full = ht - y1, by = mix(r.y, y1), bh = Math.max(1, mix(r.h, full)), ny = mix(r.ny, r.top + 4), nh = mix(r.nh, STRIP), key = item.id + '|' + g.tick + '|' + w + '|' + ht;
     if (fresh || key !== made || (r.quiet && Math.abs(r.U / made0 - 1) > 0.004)) { made = key; build(r.U, full); }

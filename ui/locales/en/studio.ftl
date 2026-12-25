@@ -1350,18 +1350,17 @@ moves-options-for-the-wave-on = Options for the wave on { $name }
 moves-press-to-add-a-point-drag = Press to add a point. Drag it to move it, press it twice to take it
     away.
 moves-rises = Rises
-moves-run-on-through-the-notes = Run on through the notes
 moves-shape = Shape
 moves-smooth = Smoothness
 moves-source-moves = { $source } moves { $target }
 moves-speed = Speed
-moves-start-again-with-each-note = Start again with each note
 moves-starts-at = Starts at
 moves-the-wave-on = The wave on { $name }
 moves-two-waves = Two waves
 moves-up-and-back = Up and back
 moves-wave = Wave
 moves-which-cube = Cube
+moves-with-each-note = New with each note
 
 ## Moving
 

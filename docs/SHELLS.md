@@ -15,8 +15,8 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 | A track | `t0` | none of its own; its parts are the four below |
 | Notes, or drums, or a recording | `t0.notes` | the note editor of `ui/daw-notes.js` |
 | Instrument | `t0.sound` | the instrument's panel, or the drum kit |
-| Effects | `t0.effects` | the chain of the track |
-| Movement | `t0.lines` | the lines that move its controls |
+| Effects | `t0.effects` | the chain of the track. An effect opened there fills the place, and its arrow goes back to the chain |
+| Movement | `t0.lines` | the lines and waves that move its controls, and what else does: how hard a key is played, a wheel |
 | Whole song | `whole` | none of its own; its parts are the four below |
 | Chords | `chords` | the chord row |
 | Mix | `mix` | the strips and the master |

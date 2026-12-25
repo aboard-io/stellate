@@ -11,6 +11,7 @@ fxface-on = On
 fxface-off = Off
 fxface-more = More
 fxface-less = Less
+fxface-back = Back to all the effects
 fxface-close = Close
 # $name is the effect, such as Pump.
 fxface-switch = { $name } on or off

@@ -12,9 +12,10 @@ const ALSO = [
   [/^tracks\.T\.pan$/, 'panT'],
   [/^(tracks\.T)\.eq\.(\w+)$/, 'tT.eq.$2'],
   [/^mix\.eq\.(\w+)$/, 'song.eq.$1'],
-  [/^(.*\.(?:ops|lfo)\.N)\.pos[YZ]?$/, '$1.cube'],
-  [/^(tracks\.T\.patch\.lfo\.N\.retrig)$/, '$1'],
-  [/^tracks\.T\.patch\.mic[LR][XY]$/, 'mics'],
+  [/^(.*\.ops\.N)\.pos[YZ]?$/, '$1.cube'],
+  [/^tracks\.T\.patch\.mic(Pair|[LR][XY])$/, 'mics'],
+  [/^tracks\.T\.patch\.micHeight$/, 'micT'],
+  [/^tracks\.T\.patch\.micPattern$/, 'Pickup:1'],
 ];
 
 const b = await chromium.launch();
@@ -64,16 +65,28 @@ async function controls(id) {
       found.push(...[...box().querySelectorAll('[data-k]')].map(e => e.dataset.k));
     }
     found.push(...[...box().querySelectorAll('[data-k]')].map(e => e.dataset.k));
+    // (an effect's whole face, where it has one)
+    for (const k of found.filter(k => /inserts\.\d+\.open$/.test(k))) {
+      box().querySelector(`[data-k="${k}"]`)?.click();
+      await wait(40);
+      found.push(...[...document.querySelectorAll('.ff [data-k]')].map(e => e.dataset.k));
+      window.S88FxFace.close(true);
+    }
     for (const more of document.querySelectorAll('.mvhead .pl-q')) {
       more.click();
       await wait(20);
       found.push(...[...document.querySelectorAll('.mvpop [data-k]')].map(e => e.dataset.k));
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await wait(20);
     }
     return found;
   });
 }
+
+/** what does nothing in most sounds, and is shown where it does something: in which songs it is looked for */
+const ONLY = [[/\.patch\.mic/, ['mics']], [/\.lfo\.N\.(pos|table)/, ['lfo']]];
+/** what is not in these places: the name is in the menu of the track, the words are over the notes that sing them */
+const ELSEWHERE = ['tracks.T.name', 'tracks.T.lyric'];
 
 const missing = {};
 let looked = 0;
@@ -81,8 +94,9 @@ for (const name of songs) {
   await become(name);
   const places = name ? ['t3.sound', 't3.lines'] : ['mix', ...tracks.flatMap(t => ['sound', 'effects', 'lines'].map(x => `t${t}.${x}`))];
   const have = new Set();
-  for (const id of places) for (const k of await controls(id)) have.add(plain(k)).add(k.replace(/^(t|fd|pan)\d+/, '$1T'));
+  for (const id of places) for (const k of await controls(id)) have.add(plain(k)).add(k.replace(/^(t|fd|pan|mic)\d+/, '$1T'));
   for (const k of WANT[name]) {
+    if (ELSEWHERE.includes(k) || ONLY.some(([a, where]) => a.test(k) && !where.includes(name))) continue;
     ++looked;
     const also = ALSO.filter(([a]) => a.test(k)).map(([a, to]) => k.replace(a, to));
     if (![k, ...also].some(x => have.has(x))) (missing[k] ||= []).push(name || 'River');
