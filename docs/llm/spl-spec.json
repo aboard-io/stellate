@@ -128,6 +128,7 @@
         "cubicSat",
         "cubicTap",
         "delaySamples",
+        "drawn",
         "exp2",
         "fastSinTurns",
         "feedbackDelay",
@@ -4290,6 +4291,33 @@
     "follow.none": [
       "value"
     ],
+    "fork.chord": [
+      "cents",
+      "to",
+      "l",
+      "value"
+    ],
+    "fork.scale": [
+      "cents",
+      "period",
+      "where",
+      "t",
+      "part",
+      "weak",
+      "name",
+      "value"
+    ],
+    "fork.set": [
+      "key",
+      "value",
+      "t"
+    ],
+    "fork.use": [
+      "preset",
+      "t",
+      "fresh",
+      "value"
+    ],
     "form.go": [
       "i",
       "value"
@@ -4522,6 +4550,43 @@
     ],
     "group.vca": [
       "g",
+      "value"
+    ],
+    "hand.lane": [
+      "dst",
+      "what",
+      "to",
+      "p",
+      "t",
+      "value"
+    ],
+    "hand.notes": [
+      "to",
+      "pad",
+      "p",
+      "t",
+      "value"
+    ],
+    "hand.set": [
+      "key",
+      "value",
+      "t"
+    ],
+    "hand.use": [
+      "preset",
+      "t",
+      "fresh",
+      "value"
+    ],
+    "hand.wipe": [
+      "t",
+      "value"
+    ],
+    "hand.write": [
+      "strokes",
+      "beats",
+      "fresh",
+      "t",
       "value"
     ],
     "init.part": [

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5508,
+ "count": 5510,
  "strings": [
   {
    "id": "001698d357",
@@ -32066,6 +32066,15 @@
    "max": 180
   },
   {
+   "id": "c9932c713e",
+   "text": "Write a word on a blackboard and hear the chalk. It writes it again, in time.",
+   "at": [
+    "sketches/handwriting:3 @about",
+    "sketches/handwriting:10 about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c998290977",
    "text": "The example delays individual hats. The Swing control moves alternate sixteenths across the song.",
    "at": [
@@ -34693,6 +34702,14 @@
    "at": [
     "libraries/hundred:24 @module about"
    ]
+  },
+  {
+   "id": "d9548af317",
+   "text": "Handwriting",
+   "at": [
+    "sketches/handwriting:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d95dcf0250",

@@ -222,6 +222,14 @@ Table: Ways to read a line
 
 `delaySamples` and `feedbackDelay` need one of the first four lines. If an effect uses `blockTap`, it uses `blockTap` for every read, and each read comes before the `write`.
 
+### Reading a drawing
+
+`drawing NAME = LINES` holds up to 16 lines that are drawn by hand and kept with the song. An effect has 4 drawings at most.
+`drawn(NAME, line, turns)` reads one of the lines. `line` is a number from 0, and `turns` is how far along it, 0 to 1.
+Between two points it reads a straight line.
+
+A new effect has an empty drawing, and reads 0. The commands of a room fill it, as [Handwriting](studios.md#handwriting) does.
+
 ### Moving a delay without a click
 
 `glide(target, amount)` returns a value that goes part of the way to its target at each sample. The amount is a fixed number above 0 and at most 1. Put it around a delay that a knob sets. The pitch then bends while the knob moves.
@@ -1049,6 +1057,7 @@ Table: The limits of an effect
 | Part | Most |
 | --- | --- |
 | Knobs | 16 |
+| Drawings | 4, each of up to 16 lines |
 | Delay lines | 8, with 25.6 seconds in all |
 | Filters | 16, each for both sides |
 | Turns of a `repeat` | 64 |

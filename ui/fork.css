@@ -1,0 +1,158 @@
+.fk {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #22333c;
+  color: #eef4f6;
+}
+.fk [hidden] { display: none !important }
+.fk .pl-b, .fk select { min-width: 44px; min-height: 44px; color: #1c1e21 }
+.fk .pl-pop, .fk .pl-pop button { color: #1c1e21 }
+.fk .pl-b { padding: 0 12px !important; gap: 5px }
+.fk .pl-b[aria-pressed=true] { background: #ffc46e; color: #2c1a02 }
+.fk .pl-b:disabled { opacity: .45 }
+.fk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: linear-gradient(#dfe5e4, #b9c4c4);
+}
+.fk .fk-bar select { width: 11.5em; text-overflow: ellipsis }
+.fk-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.fk-stage:active { cursor: grabbing }
+.fk-stage.tining { cursor: ns-resize }
+.fk .fk-stage:focus-visible { outline: 3px solid #ffb347; outline-offset: -5px }
+.fk-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.fk-stage .fk-steam { opacity: 0; transition: opacity .09s linear }
+.fk-stage .fk-hill { top: auto; bottom: 0; height: 66px; background: linear-gradient(transparent, rgba(12,24,30,.55)); opacity: 0; transition: opacity .5s }
+.fk:not([data-step="0"], [data-step="1"]) .fk-hill { opacity: 1 }
+.fk-fork { position: absolute; left: 0; top: 0; pointer-events: none; transform-origin: 0 0; filter: drop-shadow(0 8px 9px rgba(0,0,0,.4)) }
+.fk-fork svg { display: block; transform-origin: 50% 92% }
+.fk-two { opacity: .84 }
+.fk-fork.struck svg { animation: fk-ring .5s ease-out }
+@keyframes fk-ring {
+  0% { transform: rotate(0) }
+  12% { transform: rotate(1.4deg) }
+  26% { transform: rotate(-1.1deg) }
+  42% { transform: rotate(.7deg) }
+  60% { transform: rotate(-.4deg) }
+  100% { transform: rotate(0) }
+}
+.fk-mark {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 84px;
+  border-left: 2px solid #ffb14a;
+  padding: 0 0 0 5px;
+  font: 700 14px/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #0b1a22, 0 0 2px #0b1a22;
+  pointer-events: none;
+}
+.fk-hint {
+  position: absolute;
+  left: 46%;
+  right: 12px;
+  top: 30%;
+  text-align: center;
+  pointer-events: none;
+  font: italic clamp(27px, 7.4vw, 54px)/1.12 Georgia, serif;
+  text-shadow: 0 2px 9px rgba(5,18,26,.75);
+}
+.fk[data-step="1"] .fk-hint, .fk[data-step="2"] .fk-hint { font-size: clamp(22px, 5.6vw, 38px) }
+.fk-line {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 88px;
+  text-align: center;
+  pointer-events: none;
+  font: italic clamp(17px, 4.4vw, 22px)/1.2 Georgia, serif;
+  text-shadow: 0 1px 5px #0b1a22, 0 0 3px #0b1a22;
+}
+.fk-read { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden }
+/* the sill: stone, with the notes lying on it */
+.fk-tray {
+  position: relative;
+  display: grid;
+  gap: 9px;
+  padding: 10px 8px max(10px, env(safe-area-inset-bottom));
+  background: linear-gradient(#e8ebe8, #c3ccca 7px, #a9b5b4);
+  box-shadow: 0 -4px 10px rgba(0,0,0,.35);
+  color: #1d2a30;
+}
+.fk-pads { display: grid; grid-template-columns: repeat(var(--all), minmax(44px, 110px)); justify-content: center; gap: 5px; touch-action: none; user-select: none; -webkit-user-select: none }
+.fk .fk-pad {
+  min-width: 44px;
+  height: 58px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 9px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font: 700 15px/1.05 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #1f2b33;
+  background: linear-gradient(100deg, #fdfefe, #b7c3cb 45%, #eef2f4 60%, #97a6b1);
+  box-shadow: 0 2px 4px rgba(20,34,42,.5), inset 0 1px #fff;
+}
+.fk .fk-pad.faint { background: rgba(255,255,255,.34); box-shadow: inset 0 0 0 1.5px rgba(60,80,92,.55); font-weight: 600 }
+.fk .fk-pad.down { transform: translateY(2px); background: #ffc46e }
+.fk-pad span { pointer-events: none }
+.fk-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px }
+.fk-parts { display: flex; gap: 2px }
+.fk-extra { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px }
+.fk .fk-tray .pl-sl {
+  --c: #c9720f;
+  width: 150px;
+  height: auto;
+  min-height: 52px;
+  padding: 5px 0 24px;
+  text-align: center;
+  font: 600 13px/1.3 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.fk .fk-tray .pl-sl i { top: auto; bottom: 14px; background: linear-gradient(90deg, var(--c) var(--v), rgba(20,34,42,.32) var(--v)) }
+.fk .fk-tray .pl-sl u { top: auto; bottom: 5px; width: 22px; height: 22px; margin-inline-start: -11px }
+.fk .fk-tray .pl-sl span { pointer-events: none }
+.fk [data-k=more] { display: none }
+@media (max-width: 1000px), (max-height: 620px) {
+  .fk [data-k=more] { display: inline-flex }
+  .fk-extra {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    max-height: 60vh;
+    overflow: auto;
+    padding: 12px 8px;
+    background: rgba(214,221,220,.97);
+    box-shadow: 0 -6px 18px rgba(0,0,0,.35);
+  }
+  .fk-extra.open { display: flex }
+  .fk .fk-extra .pl-sl { width: calc(50% - 14px); max-width: 220px }
+}
+@media (max-width: 560px) {
+  .fk-pads { grid-template-columns: repeat(var(--few), minmax(44px, 110px)) }
+  .fk-bar { flex-wrap: wrap; gap: 6px; padding: 6px }
+  .fk .fk-bar select { flex: 1 1 40%; width: 40%; min-width: 0 }
+  .fk .pl-b { padding: 0 10px !important; font-size: 14px }
+}
+@media (prefers-reduced-motion: reduce) { .fk-fork.struck svg { animation: none } .fk-stage .fk-steam, .fk-stage .fk-hill { transition: none } }

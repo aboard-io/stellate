@@ -245,6 +245,9 @@
   },
   "clamp": {
    "about": "Returns the first number, kept between the second and the third."
+  },
+  "drawn": {
+   "about": "Returns the height of a line drawn by hand, `turns` of the way along it, 0 to 1. The drawing comes from `drawing NAME = LINES`."
   }
  },
  "about": "Lists the functions of an effect, the program that runs for every sample of the sound of a track.",

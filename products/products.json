@@ -42,7 +42,7 @@
       "tests/ant-farm*.mjs", "tests/commands/ant-farm.js", "tests/browser/ant-farm.mjs",
       "ui/handwriting*", "ui/os/app/handwriting.js", "ui/os/app/sketches.js", "ui/spl/sketches/**", "tools/spl_sketches.mjs",
       "docs/HANDWRITING.md", "tests/handwriting.test.mjs", "tests/commands/handwriting.js", "tests/browser/handwriting.mjs",
-      "ui/fork*", "ui/os/app/fork.js", "docs/FORK.md", "tests/fork.test.mjs", "tests/commands/fork.js", "tests/browser/fork.mjs",
+      "ui/fork*", "ui/os/app/fork.js", "ui/os/app/fork-ear.js", "docs/FORK.md", "tests/fork.test.mjs", "tests/commands/fork.js", "tests/browser/fork.mjs",
       "ui/kit/shelf/lab-handwriting.webp", "ui/kit/shelf/lab-fork.webp",
       "ui/moth*", "ui/os/app/moth.js", "src/stellate88/Moth.*", "docs/MOTH.md",
       "docs/PITCH.md", "docs/PLUGIN-STANDARD.md", "src/stellate88/Pitch.*", "src/stellate88/SungTake.*",

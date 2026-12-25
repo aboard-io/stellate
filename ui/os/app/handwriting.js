@@ -253,7 +253,7 @@ function put(s, was, next) {
   let k = 1;
   while (!free(k)) k++;
   const add = E.addTrack(s, { name: 'BOARD' + (k > 1 ? ' ' + k : ''), mode: 1, level: 90 });
-  add[0].items[0].inserts = [x];
+  /** @type {any} */ (add[0]).items[0].inserts = [x];
   return ops.concat(add);
 }
 

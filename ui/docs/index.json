@@ -4270,6 +4270,11 @@
     "text": "States and delay lines"
    },
    {
+    "id": "reading-a-drawing",
+    "text": "Reading a drawing",
+    "sub": 1
+   },
+   {
     "id": "moving-a-delay-without-a-click",
     "text": "Moving a delay without a click",
     "sub": 1
@@ -13786,7 +13791,7 @@
   "group": "Commands",
   "number": "7.99",
   "path": "ref/cmd-labs",
-  "cells": 119,
+  "cells": 129,
   "heads": [
    {
     "id": "ants-keep",
@@ -14061,6 +14066,22 @@
     "text": "filmLab.unmark"
    },
    {
+    "id": "fork-chord",
+    "text": "fork.chord"
+   },
+   {
+    "id": "fork-scale",
+    "text": "fork.scale"
+   },
+   {
+    "id": "fork-set",
+    "text": "fork.set"
+   },
+   {
+    "id": "fork-use",
+    "text": "fork.use"
+   },
+   {
     "id": "game-make",
     "text": "game.make"
    },
@@ -14143,6 +14164,30 @@
    {
     "id": "graphical-wipe",
     "text": "graphical.wipe"
+   },
+   {
+    "id": "hand-lane",
+    "text": "hand.lane"
+   },
+   {
+    "id": "hand-notes",
+    "text": "hand.notes"
+   },
+   {
+    "id": "hand-set",
+    "text": "hand.set"
+   },
+   {
+    "id": "hand-use",
+    "text": "hand.use"
+   },
+   {
+    "id": "hand-wipe",
+    "text": "hand.wipe"
+   },
+   {
+    "id": "hand-write",
+    "text": "hand.write"
    },
    {
     "id": "life-cell",
@@ -20270,6 +20315,14 @@
    {
     "id": "the-aquarium",
     "text": "The aquarium"
+   },
+   {
+    "id": "handwriting",
+    "text": "Handwriting"
+   },
+   {
+    "id": "fork",
+    "text": "Fork"
    },
    {
     "id": "the-moth",

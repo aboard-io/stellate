@@ -55,6 +55,8 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
     wanted from a few numbers (hulls of point sets, their duals and stellations, turned profiles, tubes along curves,
     extruded outlines, surfaces over grids, things built of those); a model brought in (OBJ, STL) read, thinned and
     packed; thumbnails. `tests/solidlib.test.mjs` builds every item within the chip's limits
+  - `fork-ear.js` (`S88ForkEar`): the notes that suit a sound, from its partials and how they rub (docs/FORK.md). The Fork's
+    commands use it here, and `ui/alike-worker.js` away from the page.
 - `modular.js`: the racks. MODULAR on an operator (`op.modular`), what the rack page does to the rack a track plays
   (`rack.*`: a knob, a cord, a module, the case, the matrix lines, the corners of its cube; `A.rackError` says why one was
   refused), and an instrument with a page of its own (`instrument.*`). A whole sound goes on a track by `sound.put` (`sound.js`).

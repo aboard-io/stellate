@@ -1165,6 +1165,15 @@ end`);
     let e = null; try { E.from('effect X\n' + body + '\nend'); } catch (x) { e = x; }
     check(!!e && e.line === line && e.message.includes(want), 'said at line ' + line + ': ' + (e ? e.line + ', ' + e.message : 'nothing'));
   }
+  { // a drawing: an empty table that a command fills, and a line of it that is read
+    const { prog } = E.from('effect T\ndrawing HAND = 4\nleft = left * drawn(HAND, 2, 0.25)\nend');
+    check(prog.tables?.length === 1 && prog.code.some(c => c[0] === 'TREAD'), 'a drawing is a table of the program, read by TREAD');
+    for (const [body, line, want] of [['drawing HAND = 0', 2, '1 to 16'], ['drawing A = 1\ndrawing B = 1\ndrawing C = 1\ndrawing D = 1\ndrawing E = 1', 6, 'four drawings'],
+      ['drawing HAND = 2\nleft = drawn(HAND, 2, 0)', 3, 'number of one of its lines'], ['drawing HAND = 2\nleft = HAND', 3, 'Read a drawing with']]) {
+      let e = null; try { E.from('effect T\n' + body + '\nend'); } catch (x) { e = x; }
+      check(!!e && e.line === line && e.message.includes(want), 'a drawing, line ' + line + ': ' + (e ? e.line + ', ' + e.message : 'nothing'));
+    }
+  }
   { // a script holding such an effect still finds its END
     const p = S.parse('effect T\n  oversample 2\n    left = saturate(left)\n  end\nend\nsay 1');
     check(p.ok && p.prog.length === 2 && p.prog[1].k === 'say', 'an OVERSAMPLE block ends inside its effect');
