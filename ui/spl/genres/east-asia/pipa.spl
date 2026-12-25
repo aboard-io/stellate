@@ -1,20 +1,68 @@
-# PIPA
+# PIPA: a battle told on one lute. Drums and horns are imitated on the low strings, the army falls in, the lines run
+# together and shake, and when it is over a slow broken tune is left for the one who lost.
 let genre = {
   name: "PIPA", from: "GUQIN",
-  about: "This example uses a lute preset as a stand-in for the pipa", year: 1819,
-  place: "Wuxi", tempo: 100, key: "C",
+  about: "An oud stands in for the pipa: both come from the Persian barbat", year: 1819,
+  place: "Wuxi", tempo: [88, 104], key: ["A", "D"], scale: "minor", tune_scale: "shang",
   harmony: {settle: false},
-  dials: {
-    trills: none, graces: 20, runs: 15, slides: none, bends: 20, tremolo: 50, room: none,
-    rubato: 20, pauses: none, hurries: 20, contrast: 35, touch: none,
+  form: {
+    even: true,
+    sections: [
+      {role: "verse", name: "Drums", bars: 4, with: ["bass", "counter"], tempo: [60, 130]},
+      {role: "verse", name: "The army gathers", bars: 8, with: ["lead", "bass"]},
+      {role: "chorus", name: "Falling in", bars: 8, with: ["lead", "bass"], tempo: [110, 116]},
+      {role: "verse", name: "Ambush", bars: 8, with: ["lead", "bass", "counter"], tempo: [124, 132]},
+      {role: "bridge", name: "Battle", bars: 16, with: ["lead", "counter", "bass"], tempo: [140, 160]},
+      {role: "chorus", name: "Retreat", bars: 8, with: ["lead", "bass"], tempo: [120, 90]},
+      {role: "verse", name: "At the Wu river", bars: 8, with: ["voice"], tempo: [62, 46]},
+    ],
   },
-  drums: {reverb: 6},
-  bass: {reverb: 14},
-  chords: {sound: "Lute, synth", player: "LUTE", level: 3, reverb: 23},
+  dials: {
+    slides: 12, graces: 14, bends: 20, tremolo: 55, runs: 18, room: none, rubato: 15, pauses: none,
+    hurries: 15, contrast: 45, accents: 40, touch: none, varies: 25,
+  },
+  bass: {sound: "Oud, model", player: "LOW STRINGS", octave: 0, level: 6, reverb: 8},
   lead: {
-    sound: "Lute, synth", player: "LUTE", pan: 22, chorus: 0, reverb: 29, moves: none,
+    sound: "Oud, model", player: "PIPA", phrases: "vary", octave: 1, level: 10, dark: 0, pan: 0,
+    reverb: 12, tremolo: true, moves: none,
   },
   bassline: {style: "drone and pulse"},
-  comping: {style: "heterophony"},
-  melody: {style: "lute rolls"},
+  melody: {style: "lute rolls", notes: [5, 11], leaps: 34, rests: 20},
+  counter: {
+    sound: "Oud, model", player: "STRUCK", level: 8,
+    line: [[0, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 4, 1], [13, 4, 1], [14, 4, 1], [15, 4, 1], [16, 1, 1], [18, 1, 1], [20, 4, 1], [22, 1, 1], [24, 1, 1], [25, 1, 1], [26, 1, 1], [27, 1, 1], [28, 4, 1], [29, 4, 1], [30, 4, 1], [31, 4, 1]],
+  },
+  voice: {sound: "Oud, model", plays: "skeleton", player: "ONE STRING", octave: 0, level: 10},
+}
+
+let reading = {
+  defines: [
+    "One lute, four strings, plucked with five fingers",
+    "Rolls of all the fingers that hold a note like a bow",
+    "A martial piece tells a story in named sections",
+    "Struck strings that stand for drums and gongs",
+    "From slow to furious, and then almost nothing",
+  ],
+  tempo: [72, 120],
+  meter: ["4/4"],
+  scale: ["shang", "minor"],
+  chords: "none",
+  has: ["oud"],
+  lacks: ["drum", "singer", "koto", "bass guitar", "synth"],
+  rhythm: "The beat quickens section by section until the battle, then lets go.",
+  melody: "Short cells repeated and shaken, sudden leaps to the open low strings, bent notes at the end.",
+  harmony: "None; open strings a fourth and a fifth apart ring through.",
+  instruments: "The pipa alone. It also plays in sizhu, in Suzhou storytelling, and with orchestra.",
+  form: "A da pu, a large piece of many short scenes. Civil pieces, wen, are slow and lyrical and are another matter.",
+  production: "Close, so that nails on strings are heard.",
+  who: "Hua Qiuping, who printed the pieces; Liu Dehai, Lin Shicheng, Wu Man, Min Xiao-Fen",
+  where: "China, the lower Yangtze schools above all",
+  when: "In China since the 4th century or before; the handbook of 1819; concerts now",
+  from: ["the Persian barbat by way of Central Asia", "Tang court music"],
+  led_to: ["Japanese biwa", "Vietnamese ty ba"],
+  hear: ["Ambush from Ten Sides", "The king takes off his armour", "Moonlight over the spring river"],
+  articles: ["Pipa", "Ambush from Ten Sides"],
+  sure: "well",
+  own: ["Tempo in numbers, which mode, the names of living players"],
+  cannot: ["The pipa is an oud, without frets or steel", "No crossed strings that rattle like armour", "Three seats play one player's part"],
 }
