@@ -2228,12 +2228,51 @@
   ]
  },
  {
+  "name": "synth-book",
+  "title": "Synth Book",
+  "about": "The Synth Book has a page for each instrument it knows: struck, plucked, bowed and blown ones, voices, and 22 synthesizers. Each page names the three things that make the instrument sound like itself. You can hold any of them away while a tune plays, and hear what they do.",
+  "part": "modeler",
+  "group": "Modeler",
+  "number": "3.5",
+  "cells": 1,
+  "heads": [
+   {
+    "id": "purpose",
+    "text": "Purpose"
+   },
+   {
+    "id": "opening-a-page",
+    "text": "Opening a page"
+   },
+   {
+    "id": "holding-a-pin",
+    "text": "Holding a pin"
+   },
+   {
+    "id": "strange-states",
+    "text": "Strange states"
+   },
+   {
+    "id": "the-rest-of-a-page",
+    "text": "The rest of a page"
+   },
+   {
+    "id": "the-notebook",
+    "text": "The notebook"
+   },
+   {
+    "id": "in-a-script",
+    "text": "In a script"
+   }
+  ]
+ },
+ {
   "name": "cubes",
   "title": "Cubes",
   "about": "A cube is a set of waves in three directions, X, Y and Z. A point in the cube gives one tone, which is a blend of the waves near it. When the point moves, the tone changes.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.5",
+  "number": "3.6",
   "cells": 11,
   "heads": [
    {
@@ -2300,7 +2339,7 @@
   "about": "A sample is a recording that an operator plays. The key sets how fast it plays, so a higher key gives a higher pitch. A sampled instrument has several recordings, one for each range of keys, which are called zones.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.6",
+  "number": "3.7",
   "cells": 8,
   "heads": [
    {
@@ -2347,7 +2386,7 @@
   "about": "A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with its own operators, filter, level and effect. A row of the drum pattern plays one pad.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.7",
+  "number": "3.8",
   "cells": 12,
   "heads": [
    {
@@ -2406,7 +2445,7 @@
   "about": "A chip sound is a plain wave that a list of numbers changes many times a second. The list is called a macro. The driver does the same work from four tables, and it can control any sound.",
   "part": "modeler",
   "group": "Modeler",
-  "number": "3.8",
+  "number": "3.9",
   "cells": 10,
   "heads": [
    {
@@ -13786,7 +13825,7 @@
   "group": "Commands",
   "number": "7.99",
   "path": "ref/cmd-labs",
-  "cells": 119,
+  "cells": 122,
   "heads": [
    {
     "id": "ants-keep",
@@ -14285,6 +14324,18 @@
     "text": "synthbook.clear"
    },
    {
+    "id": "synthbook-hear",
+    "text": "synthbook.hear"
+   },
+   {
+    "id": "synthbook-hold",
+    "text": "synthbook.hold"
+   },
+   {
+    "id": "synthbook-hush",
+    "text": "synthbook.hush"
+   },
+   {
     "id": "synthbook-keep",
     "text": "synthbook.keep"
    },
@@ -14305,6 +14356,10 @@
     "text": "synthbook.put"
    },
    {
+    "id": "synthbook-record",
+    "text": "synthbook.record"
+   },
+   {
     "id": "synthbook-reset",
     "text": "synthbook.reset"
    },
@@ -14315,6 +14370,14 @@
    {
     "id": "synthbook-stop",
     "text": "synthbook.stop"
+   },
+   {
+    "id": "synthbook-strange",
+    "text": "synthbook.strange"
+   },
+   {
+    "id": "synthbook-whole",
+    "text": "synthbook.whole"
    },
    {
     "id": "videotape-clear",

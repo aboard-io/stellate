@@ -53,7 +53,7 @@
 .bk-stem.is-gone { stroke-dasharray: 3 5; }
 .bk-foot { fill: var(--gone); }
 .bk-pin-at { position: absolute; width: 0; height: 0; }
-.bk-pin { width: 44px; height: 44px; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bk-pin { flex: none; width: 44px; height: 44px; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bk-pin-at .bk-pin { transform: translate(-50%, -50%); }
 .bk-pin span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 2px solid var(--gone); color: var(--gone); font: 700 14px/1 var(--sans); }
 .bk-pin[aria-pressed=true] span { background: var(--gone); color: #fff; text-decoration: line-through; }
@@ -126,7 +126,7 @@
 .bk .bk-sources { list-style: decimal; padding-left: 22px; font-size: 15px; line-height: 1.45; }
 .bk-sources li + li { margin-top: 4px; }
 .bk-foot:is(nav) { display: flex; justify-content: space-between; gap: 20px; padding: 18px var(--side) 40px; border-top: 1px solid var(--edge); }
-.bk-turn { min-height: 52px; font-size: 20px !important; }
+.bk-turn { min-width: 44px; min-height: 52px; font-size: 20px !important; }
 .bk-turn small { display: block; font: 500 13px var(--sans); color: var(--soft); }
 .bk .bk-turn.is-after { text-align: end; }
 

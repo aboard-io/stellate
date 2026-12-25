@@ -1,0 +1,92 @@
+{
+  "id": "synth/digital/cz101",
+  "title": "CZ-101",
+  "sentence": "A sine wave read out at a crooked pace, until it is no longer a sine.",
+  "sound": "page:cz101",
+  "chain": {
+    "makes": "A cosine is read from memory. The reader hurries through one half and dawdles through the other, and the wave comes out bent.",
+    "shapes": "An envelope with several stages says how crooked the reading is at each moment.",
+    "stands": "Two lines side by side, one a hair sharp."
+  },
+  "play": {
+    "keys": ["E2", "E3", "E4"],
+    "how": "With small keys and quick fingers. It was sold with a strap."
+  },
+  "question": "It sounds as if a filter opened. What opened?",
+  "defines": [
+    {
+      "what": "A crooked reading",
+      "listen": "The wave has a corner in it. All the bright partials come from that corner.",
+      "on": "makes",
+      "remove": { "dcw": 0 },
+      "then": "The reader keeps an even pace. Out comes the cosine that was in there all along.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "Brightness that is let go slowly",
+      "listen": "The light goes out of the note by degrees. The last stage of the envelope takes its time.",
+      "on": "shapes",
+      "remove": { "st4": 0 },
+      "then": "The last stage is over at once. The note goes grey while you still hold it.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A flash, then a glow",
+      "listen": "The note begins with a flash, drops back and glows. The envelope has six stages, and each says how bent the wave shall be.",
+      "on": "makes",
+      "remove": { "st0": 1, "st1": 1, "st2": 1, "st3": 1, "st4": 1, "st5": 1 },
+      "then": "All six stages are set alike. The wave is bent once and stays so, and nothing happens at the front.",
+      "measure": { "name": "strike", "of": [600, 1500], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Two that quarrel",
+      "say": "The second line stands well above the first.",
+      "set": { "detune": 1 }
+    },
+    {
+      "name": "Multiplied",
+      "say": "The two lines go through a ring modulator.",
+      "set": { "ring": 1 }
+    },
+    {
+      "name": "Bent as far as it goes",
+      "say": "Crooked, and staying that way.",
+      "set": { "dcw": 1, "st1": 1, "st3": 1, "st5": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/digital/dx7", "why": "the machine it had to be different from" },
+    { "to": "synth/digital/ppg", "why": "waves read from a memory, and through a real filter" },
+    { "to": "synth/analog/juno60", "why": "what its bass is trying to be" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Casio made calculators and home keyboards. Its CZ-101 was announced in 1984 and reached players early in 1985, with small keys and a price that students could find.",
+        "sure": "known",
+        "from": [1]
+      },
+      {
+        "say": "Bending the reader and not the wave gave Casio its own way to digital sound. The patent carries the name of Masanori Ishibashi.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Masanori Ishibashi",
+        "title": "Electronic Musical Instrument, US patent 4,658,691",
+        "year": 1987
+      },
+      {
+        "by": "Electronics & Music Maker",
+        "title": "Casio CZ101",
+        "year": 1985,
+        "where": "January"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

@@ -77,7 +77,7 @@ async function book({ name, width, height, ...more }) {
   await p.waitForSelector('.bk-chain.has-pins');
   await keep('synth');
   await p.locator('.bk-sketch').click();
-  await p.waitForSelector('.sb-sheet .sb-knob');
+  await p.waitForSelector('.sb-sheet .sb-slider');
   await p.locator('[data-sb-book]').click();
   await p.waitForSelector('.bk-chain.has-pins');
   assert.equal((await desk()).id, 'synth/analog/juno60');

@@ -41,11 +41,21 @@ function without(Lib, all) {
   }
   return out;
 }
+/** how far the partials of a model are from the recordings it was measured against, in dB, by its name (docs/GM-MODELS.md) */
+function scores() {
+  const out = new Map(), text = readFileSync(new URL('../docs/GM-MODELS.md', import.meta.url), 'utf8');
+  for (const line of text.split('\n')) {
+    const cells = line.split('|').map(c => c.trim()), name = /\(`([^`]+)`\)/.exec(line), last = /^[\d.]+ \/ ([\d.]+) dB$/.exec(cells[cells.length - 2] || '');
+    if (cells.length === 11 && name && last) out.set(name[1], +last[1]);
+  }
+  return out;
+}
 const SOUNDS = new Set(['patches', 'models', 'ops', 'kits', 'racks', 'drones', 'programs', 'gm']);
 
 async function build({ write, short }) {
   const { ready } = await import('./synthbook/bench.mjs');
   const { Form, Lib } = await ready(), all = records(), ids = all.map(r => r.id), index = [];
+  const score = scores();
   let bad = 0;
   const say = (id, why) => { bad++; console.log(id + ': ' + why); };
   for (const { id, record, fault } of all) {
@@ -57,7 +67,8 @@ async function build({ write, short }) {
     if (!heard) say(id, 'has not been heard: node tools/synthbook.mjs audit ' + id);
     else if (heard.mark !== mark(record)) say(id, 'has changed since it was heard: node tools/synthbook.mjs audit ' + id);
     else heard.faults.forEach(f => say(id, f));
-    index.push({ id, title: record.title, sentence: record.sentence, sounds: [record.sound, ...(record.also || [])], question: record.question });
+    const sounds = [record.sound, ...(record.also || [])], beside = sounds.map(n => score.get((Lib.get(n) || {}).name)).find(v => v != null);
+    index.push({ id, title: record.title, sentence: record.sentence, sounds, ...(beside != null ? { score: beside } : {}) });
   }
   const order = Object.keys(Form.FAMILIES), at = r => order.indexOf(Form.familyOf(r.id)), page = r => +(String(r.sounds[0]).startsWith('page:') ? PAGES.get(r.sounds[0].slice(5)) : 0);
   const PAGES = new Map(window.S88SynthbookLab.PAGES.map(p => [p.id, p.num]));

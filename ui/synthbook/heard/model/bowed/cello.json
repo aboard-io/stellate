@@ -1,7 +1,7 @@
 {
-"mark": "55634c03164f",
-"faults": ["defines 2, Wood, and a hand to play it: hiss should go down by more than 5.49 dB at 36 at 105, and went -5.14","defines 2, Wood, and a hand to play it: hiss should go down by more than 2 dB at 43 at 50, and went 1.21"],
-"three": [{"was":-2.42,"is":-25.41,"least":21.66,"far":12.8,"over":0},{"was":-24.25,"is":-33.08,"least":-1.21,"far":12.2,"over":0},{"was":-21.8,"is":-30.23,"least":6.27,"far":6.1,"over":0}],
+"mark": "974267b6ccc8",
+"faults": [],
+"three": [{"was":-2.42,"is":-25.41,"least":21.66,"far":12.8,"over":0},{"was":-17.34,"is":-29.16,"least":8.97,"far":12.2,"over":0},{"was":-21.8,"is":-30.23,"least":6.27,"far":6.1,"over":0}],
 "sweep": [{"name":"body","to":0,"by":5.8},{"name":"speed","to":127,"by":4.2},{"name":"open","to":100,"by":4.2},{"name":"place","to":127,"by":4.1},{"name":"damp","to":100,"by":4},{"name":"bow","to":127,"by":2.2}],
 "stops": [{"name":"bow","to":0}],
 "trims": {"defines":[-4.9,-14.3,8.5],"strange":[0.7,-0.8,-7.7]},

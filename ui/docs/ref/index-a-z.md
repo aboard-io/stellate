@@ -560,6 +560,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Hearing two notes beat](../tunings.md#hearing-two-notes-beat), Tunings and scales
 - [Hold the guitar back](../play-rock.md#hold-the-guitar-back), Follow along: Rock
 - [Holding a part](../live.md#holding-a-part), Playing live
+- [Holding a pin](../synth-book.md#holding-a-pin), Synth Book
 - [How a script is run](../spl.md#how-a-script-is-run), SPL, a tour
 - [How a script runs](../spl-evaluation.md)
 - [How a song is stored](../song-format.md#how-a-song-is-stored), The song format
@@ -578,6 +579,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [If](../spl-statements.md#if), Statements
 - [IF WITHOUT END](../spl-errors.md#if-without-end), Error messages
+- [In a script](../synth-book.md#in-a-script), Synth Book
 - [In time](../pump.md#in-time), Pump
 - [Insert](../song-format.md#insert), The song format
 - [Insert commands](cmd-insert.md)
@@ -845,6 +847,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Open a course](../lessons.md#open-a-course), Lessons and listening
 - [Open a filter through a bar](../spl-cookbook.md#open-a-filter-through-a-bar), Recipes
 - [Opening a MIDI file](../midi.md#opening-a-midi-file), MIDI
+- [Opening a page](../synth-book.md#opening-a-page), Synth Book
 - [Opening a rack](../racks.md#opening-a-rack), Modular racks
 - [Opening a Scala file](../tunings.md#opening-a-scala-file), Tunings and scales
 - [Opening a score](../scores.md#opening-a-score), Taking scores apart
@@ -1146,6 +1149,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Step N needs where it happens](../spl-errors.md#step-n-needs-where-it-happens), Error messages
 - [Stoats](../studios.md#stoats), Studios and rooms
 - [Storage that is full](../troubleshooting.md#storage-that-is-full), Troubleshooting
+- [Strange states](../synth-book.md#strange-states), Synth Book
 - [Strike the hour](../clocks.md#strike-the-hour), The clock shop
 - [String literals](../spl-lexical.md#string-literals), Lexical structure
 - [Strings](../spl-types.md#strings), Types and values
@@ -1162,6 +1166,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Swing](../spl-cookbook.md#swing), Recipes
 - [Sync](ref-wavetables.md#sync), Wave sets
 - [Syntax](../spl-tests.md#syntax), Tests
+- [Synth Book](../synth-book.md)
 
 ## T
 
@@ -1306,6 +1311,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The NEURON room](ref-controls.md#the-neuron-room), Controls
 - [The nodes](../spl-pictures.md#the-nodes), Picture programs
 - [The note editor window](../notes.md#the-note-editor-window), Notes and the note editor
+- [The notebook](../synth-book.md#the-notebook), Synth Book
 - [The notes library](lib-notes.md)
 - [The operators and the algorithms](../sound.md#the-operators-and-the-algorithms), The sound of a track
 - [The oscillator window](../modulation.md#the-oscillator-window), Modulation
@@ -1332,6 +1338,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Recording room](ref-controls.md#the-recording-room), Controls
 - [The Recording room](ref-keys.md#the-recording-room), Keyboard shortcuts
 - [The Remix room](ref-controls.md#the-remix-room), Controls
+- [The rest of a page](../synth-book.md#the-rest-of-a-page), Synth Book
 - [The rhythm library](lib-rhythm.md)
 - [The river-form library](lib-river-form.md)
 - [The room library](lib-room.md)

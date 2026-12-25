@@ -1,0 +1,93 @@
+{
+  "id": "synth/digital/dx7",
+  "title": "DX7",
+  "sentence": "Six sines that push one another about, and no filter anywhere.",
+  "sound": "page:dx7",
+  "chain": {
+    "makes": "Six sine waves in three pairs. In each pair one is heard, and the other shakes it so fast that new partials appear.",
+    "shapes": "How hard each is shaken, and for how long.",
+    "stands": "Dry, in the middle."
+  },
+  "play": {
+    "keys": ["C3", "C4", "C5"],
+    "how": "With a touch that varies. Its chords are clear where an analog machine would be thick."
+  },
+  "question": "Where in the note is the bell?",
+  "defines": [
+    {
+      "what": "Sines that are shaken",
+      "listen": "There is glass and metal over a soft body, and none of it was filtered. Shaking a sine quickly makes partials out of nothing.",
+      "on": "makes",
+      "remove": { "index": 0 },
+      "then": "The shaking stops. Three plain sines are left, and you hear how little there was.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A pair tuned very high",
+      "listen": "A chime stands on the front of the note. One of the shakers runs at fourteen times its speed.",
+      "on": "makes",
+      "remove": { "ratio": 0 },
+      "then": "The shaker comes down to the pitch of the note. The chime is gone, and the start is wood.",
+      "measure": { "name": "strike", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A shaking that dies away",
+      "listen": "The note is bright, and then it is round. Each shaker has an envelope of its own.",
+      "on": "shapes",
+      "remove": { "decay": 0 },
+      "then": "The shakers are over at once. A click and a hum.",
+      "measure": { "name": "ring", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Shaken to pieces",
+      "say": "As much as it will take.",
+      "set": { "index": 1, "fb": 1 }
+    },
+    {
+      "name": "A chime that stays",
+      "say": "The shakers hardly fade.",
+      "set": { "decay": 1 }
+    },
+    {
+      "name": "Feeding on itself",
+      "say": "The last sine shakes itself.",
+      "set": { "fb": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/electric/tine-piano", "why": "what its most famous sound was after" },
+    { "to": "synth/digital/cz101", "why": "another way to bend a sine, from another maker" },
+    { "to": "synth/prehistory/radiophonic", "why": "new partials by other means" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "John Chowning found the way in 1967 at Stanford, while he was playing with very fast vibrato. He published it in 1973, and Yamaha took a licence.",
+        "sure": "known",
+        "from": [0, 1]
+      },
+      {
+        "say": "The DX7 of 1983 sold more than any synthesizer before it. Few owners programmed it, so its own sounds are heard on thousands of records.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "John M. Chowning",
+        "title": "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation",
+        "year": 1973,
+        "where": "Journal of the Audio Engineering Society 21"
+      },
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "Six operators in the plan of the classic electric piano. The numbers are ours."
+  }
+}

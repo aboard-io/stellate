@@ -3313,7 +3313,7 @@ library-photos = Photos
 
 ## Studio labs
 
-studio-labs-22-hand-drawn-synthesizers-in-an = 22 hand-drawn synthesizers in an engineer's notebook — 1920 Prehistory through Sampling, all running natively on SPL.
+studio-labs-22-hand-drawn-synthesizers-in-an = What makes each instrument sound like itself, and 22 synthesizers drawn by hand, from 1920 to 1990. Hold a thing away and listen.
 studio-labs-a-folded-wave-through-a-low = A folded wave through a low-pass gate.
 studio-labs-a-ladder-filter-and-quick-envelopes = A ladder filter and quick envelopes: basses and leads.
 studio-labs-a-loop-of-tape-strung-over = A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.

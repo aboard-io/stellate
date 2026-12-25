@@ -45,6 +45,8 @@ const isId = v => typeof v === 'string' && /^[a-z0-9-]+(\/[a-z0-9-]+)+$/.test(v)
 const familyOf = id => Object.keys(FAMILIES).find(f => String(id).startsWith(f + '/')) || null;
 
 /** the faults of a record that can be seen without its source */
+/** whether a sound is a drum machine that the book draws */
+const kitOf = sound => ((root.S88SynthbookLab || { PAGES: [] }).PAGES.find(p => 'page:' + p.id === sound) || {}).kit;
 function shape(r, id) {
   if (!isObject(r)) return ['is not a record'];
   const out = [], no = (where, why) => out.push(where + ': ' + why);
@@ -93,6 +95,9 @@ function shape(r, id) {
     if (!isObject(m) || !GOES.includes(m.goes)) no(w, 'measure must say what goes up or down');
     else if (known && !known[m.name]) no(w, `there is no measure ${m.name}: ` + Object.keys(known).join(', '));
     else if (known && !!known[m.name].wants !== (m.of != null)) no(w, `${m.name} ${known[m.name].wants ? 'wants of: ' + known[m.name].wants : 'takes no of'}`);
+    // (only a drum machine, where every key is another thing, may be measured at some of its keys)
+    if (isObject(m) && m.keys && !(kitOf(r.sound) && Array.isArray(m.keys) && m.keys.length 
+      && m.keys.every(k => r.play && (r.play.keys || []).includes(k)))) no(w, 'only a drum machine is measured at some of its keys, and they must be among play keys');
   });
   if (Array.isArray(r.defines) && new Set(r.defines.map(d => JSON.stringify(d && d.remove))).size < r.defines.length) no('defines', 'two are taken away in the same way');
   each('strange', r.strange, 1, 4, (s, w) => {

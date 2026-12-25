@@ -50,10 +50,10 @@ function turn(set) {
   runtime.hold.push(runtime.state);
 }
 
-/** the lab's state for the open page, as the drawing takes it */
-function initPageState(page) {
+/** the controls of a page, as the drawing takes them: the lab's state of the open page, unless another sheet is given */
+function initPageState(page, at = runtime.state.sheets[page.id]) {
   const sp = page && page.spec || {};
-  const at = runtime.state.sheets[page.id], get = k => at[k];
+  const get = k => at[k];
   const params = {}, rockers = {}, xys = {}, matrices = {}, bars = {}, steps = {};
   if (sp.ribbon) params[sp.ribbon.id] = get(sp.ribbon.id);
   [...(sp.knobs || []), ...(sp.sliders || [])].forEach(k => { params[k.id] = get(k.id); });
@@ -443,7 +443,7 @@ function sketch(id) {
   const page = PG().PAGES.find(p => p.id === id);
   if (!page || page.customMount) return '';
   const { title, year, subtitle, num: chapter, accent } = page;
-  return SK().compilePage({ ...page.spec, title, year, subtitle, chapter, accent }, initPageState(page));
+  return SK().compilePage({ ...page.spec, title, year, subtitle, chapter, accent }, initPageState(page, root.S88SynthbookLab.sheetOf(page)));
 }
 const Book = () => root.S88SynthbookPage, Desk = () => root.S88SynthbookDesk;
 /** the book, at the record on the desk or at its contents */
@@ -582,8 +582,8 @@ function mount(container, host) {
 
 function stop() {
   stopEmbedded();
-  Book().stop();
-  Desk().listeners.delete(opened);
+  Book()?.stop(); // (another room of the labs loads this file and not the book, and stops it all the same)
+  Desk()?.listeners.delete(opened);
   runtime.power = false;
   if (runtime.hold) { runtime.hold.stop(); runtime.hold = null; }
   runtime.box = null;

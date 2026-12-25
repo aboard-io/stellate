@@ -18,22 +18,22 @@
   "question": "No key here can be played louder than another. So what is the player doing?",
   "defines": [
     {
-      "what": "An amplifier pushed a little",
-      "listen": "The tone has fur on it. The valves are driven until they round the wave off, and that grows new partials.",
+      "what": "Wheels added to wheels",
+      "listen": "There is more than one pitch in the note, and you hear them as a colour. Each drawbar lets in another row of wheels.",
       "on": "shapes",
-      "at": [0.2, 0.2],
-      "remove": { "drive": 0 },
-      "then": "The amplifier has room to spare. The wheels are heard as they are, clean sines, polite as a chapel.",
-      "measure": { "name": "partial", "of": 10, "goes": "down" }
+      "at": [0.3, 0.12],
+      "remove": { "drawbars": 0 },
+      "then": "The drawbars go back to the plainest setting. The tone is round and dark, and says one thing.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
     },
     {
       "what": "A chorus of its own",
       "listen": "The sound is wide awake. A scanner reads the signal a little early and a little late by turns, and mixes it with itself.",
       "on": "shapes",
-      "at": [0.3, 0.12],
+      "at": [0.2, 0.2],
       "remove": { "scanner": 0 },
-      "then": "The scanner is switched off. The top of the sound goes still, and it dries out.",
-      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
+      "then": "The scanner is switched off. The sound goes still and dry.",
+      "measure": { "name": "sway", "goes": "down" }
     },
     {
       "what": "A horn that spins",

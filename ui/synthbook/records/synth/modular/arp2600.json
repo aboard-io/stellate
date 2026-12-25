@@ -1,0 +1,93 @@
+{
+  "id": "synth/modular/arp2600",
+  "title": "Field case 2600",
+  "sentence": "A whole studio in a suitcase, wired behind the panel before you open it.",
+  "sound": "page:arp2600",
+  "chain": {
+    "makes": "Three oscillators, already joined to the filter. A cord breaks the joint and makes another.",
+    "shapes": "One filter, with a slider for each thing that goes in.",
+    "stands": "Into a spring in the lid, and out of two small speakers."
+  },
+  "play": {
+    "keys": ["E2", "E3", "B3"],
+    "how": "With the sliders. Their places can be read at a glance, and moved two at a time."
+  },
+  "question": "How much of this sound is an instrument, and how much is the case it came in?",
+  "defines": [
+    {
+      "what": "Three waves in one",
+      "listen": "A square, a pulse and a saw go in side by side, each with its own slider. The tone is thick because it is three.",
+      "on": "makes",
+      "remove": { "v2": 0, "v3": 0 },
+      "then": "Two sliders are pulled down. One thin wave is left, and the low end goes with the others.",
+      "measure": { "name": "partial", "of": 2, "goes": "down" }
+    },
+    {
+      "what": "A filter with a lip",
+      "listen": "There is a ridge in the tone, a little whistle that rides on top. The filter stands half open and lifts whatever lies at its edge.",
+      "on": "shapes",
+      "remove": { "res": 0, "cut": 0.3 },
+      "then": "The ridge is ironed flat and the filter lowered. The sound goes back into the box.",
+      "measure": { "name": "band", "of": [1500, 3500], "goes": "down" }
+    },
+    {
+      "what": "A spring in the lid",
+      "listen": "A shiver of metal stands behind each note and to both sides of it.",
+      "on": "stands",
+      "remove": { "spr": 0 },
+      "then": "The spring is off. It was the only room there was.",
+      "measure": { "name": "width", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Everything through",
+      "say": "The filter is wide open.",
+      "set": { "cut": 1 }
+    },
+    {
+      "name": "Weather",
+      "say": "Mostly noise.",
+      "set": { "nz": 1, "v1": 0, "v2": 0, "v3": 0 }
+    },
+    {
+      "name": "One long breath",
+      "say": "A slow start and a slower end.",
+      "set": { "atk": 1, "rel": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/modular/vcs3", "why": "the British answer, with pins" },
+    { "to": "synth/modular/system55", "why": "the same parts, with nothing decided for you" },
+    { "to": "synth/analog/model-d", "why": "the one that gave up cords for good" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Alan R. Pearlman of Massachusetts had built amplifiers for spacecraft. His company brought out the 2600 in 1971, with schools in mind. Its panel is drawn so that it explains itself.",
+        "sure": "known",
+        "from": [0, 1]
+      },
+      {
+        "say": "Ben Burtt used one, with his own voice, for the robot R2-D2 in Star Wars.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      },
+      {
+        "by": "Trevor Pinch and Frank Trocco",
+        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "year": 2002,
+        "where": "Harvard University Press"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

@@ -44,6 +44,8 @@ A record never repeats what the source declares. It names a setting, and says on
 - `listen` says what is there now. `then` says what is left without it. Never say only that it sounds worse.
 - `at` is where the pin goes in: parts of the drawing's own width and depth, each 0 to 1. Voices and synthesizers have no `at`. Their pins stand at the link of the chain that `on` names.
 - `measure` names the one number that must move, and which way. A measure with a range or a partial takes it in `of`. `ear.js` has the list.
+- A drum machine has another drum under each key. Its three `play` keys are three pads, and `measure.keys` says which of them a thing is about: `"keys": ["C-1"]`.
+- One hand can hold two settings away at once, when a player would hear them as one thing: a filter's resting place and its push, a click and a ping.
 
 ## What the audit asks
 

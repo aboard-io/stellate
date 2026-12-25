@@ -1,0 +1,87 @@
+{
+  "id": "synth/analog/juno60",
+  "title": "Juno-60",
+  "sentence": "One steady oscillator, one filter, and a chorus that everyone leaves on.",
+  "sound": "page:juno60",
+  "chain": {
+    "makes": "One oscillator, timed by a digital clock so that it never drifts. It gives a saw, a pulse and an octave below.",
+    "shapes": "A filter with an envelope.",
+    "stands": "Two delay lines swing against each other, one to the left and one to the right."
+  },
+  "play": {
+    "keys": ["C3", "C4", "C5"],
+    "how": "Wide chords, left to ring. It is hard to make it sound bad, and that was its fortune."
+  },
+  "question": "What does the chorus do that a second oscillator would have done?",
+  "defines": [
+    {
+      "what": "A chorus that opens it out",
+      "listen": "The sound stands on both sides of you. Two copies sway, one up while the other goes down.",
+      "on": "stands",
+      "remove": { "chI": 0 },
+      "then": "The button comes up. All of it falls into the middle, and it is one plain oscillator.",
+      "measure": { "name": "width", "goes": "down" }
+    },
+    {
+      "what": "A chord that stays",
+      "listen": "It is as strong after a minute as after a second. The envelope settles on a level and holds it for as long as you do.",
+      "on": "shapes",
+      "remove": { "sus": 0 },
+      "then": "There is nothing to settle on. The chord is a pluck, and it is over while your hand is still down.",
+      "measure": { "name": "ring", "goes": "down" }
+    },
+    {
+      "what": "A soft filter, pushed",
+      "listen": "The note opens and settles. The filter rests low, and the envelope lifts it and lets it down again.",
+      "on": "shapes",
+      "remove": { "envAmt": 0, "cutoff": 0.3, "res": 0 },
+      "then": "The push is gone and the filter rests lower still. The chord is heard through a wall.",
+      "measure": { "name": "bright", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Seasick",
+      "say": "The pulse is swept as fast as it goes.",
+      "set": { "lfoRate": 1, "pwm": 1 }
+    },
+    {
+      "name": "Glass",
+      "say": "Wide open, with the filter whistling.",
+      "set": { "cutoff": 1, "res": 1 }
+    },
+    {
+      "name": "Slow tide",
+      "say": "It takes seconds to come in, and as long to leave.",
+      "set": { "atk": 1, "rel": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/analog/solina", "why": "where the chorus came from" },
+    { "to": "synth/analog/prophet5", "why": "two oscillators, and five times the price" },
+    { "to": "synth/digital/dx7", "why": "what replaced it within a year" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Roland brought it out in 1982 as the affordable one, with six voices and a memory. A clock in place of a free oscillator kept it in tune, which was the whole point at the time.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Within a year the digital machines had made it old. It came back when players tired of them.",
+        "sure": "told",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

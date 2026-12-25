@@ -1,0 +1,93 @@
+{
+  "id": "synth/analog/matrix12",
+  "title": "Matrix-12",
+  "sentence": "Twelve voices, and a web in which anything may move anything.",
+  "sound": "page:matrix12",
+  "chain": {
+    "makes": "Two oscillators to a voice, twelve voices.",
+    "shapes": "A filter of many kinds. Envelopes and slow waves are tied to it by a web of twenty routes.",
+    "stands": "Each voice has a place of its own from left to right."
+  },
+  "play": {
+    "keys": ["C2", "C3", "C4"],
+    "how": "Slow chords, long enough for the web to be heard at work."
+  },
+  "question": "If you hold one chord, what is still moving?",
+  "defines": [
+    {
+      "what": "An envelope tied to the filter",
+      "listen": "The chord opens like an eye. One route of the web runs from an envelope to the edge of the filter.",
+      "on": "shapes",
+      "remove": { "modweb.1.4": 0, "res": 0 },
+      "then": "The route is cut. The filter lies where it was, almost shut and with no edge to it, and the chord never wakes.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A slow wave tied to the pulse",
+      "listen": "The tone shifts its weight all the time. A slow wave squeezes the pulse and lets it widen.",
+      "on": "makes",
+      "remove": { "modweb.3.3": 0 },
+      "then": "The route is cut. The tone stands still, and it is suddenly a machine.",
+      "measure": { "name": "tremble", "goes": "down" }
+    },
+    {
+      "what": "Voices that wander",
+      "listen": "The chord is wide, and no note stays where it was. A route runs from a slow wave to where each voice stands.",
+      "on": "stands",
+      "remove": { "modweb.4.7": 0 },
+      "then": "The route is cut. All the voices go to the middle and stay there.",
+      "measure": { "name": "width", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Wide open",
+      "say": "The filter lets everything by.",
+      "set": { "cutoff": 1 }
+    },
+    {
+      "name": "Wired to its own pitch",
+      "say": "A slow wave takes hold of both oscillators.",
+      "set": { "modweb.3.1": 1, "modweb.3.2": 1 }
+    },
+    {
+      "name": "Never the same",
+      "say": "Every voice stands far from the next.",
+      "set": { "detune": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/modular/system55", "why": "wires that you can trip over" },
+    { "to": "synth/analog/prophet5", "why": "fewer voices, and the wires chosen for you" },
+    { "to": "synth/modular/vcs3", "why": "a web made of pins" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Tom Oberheim's company showed the Xpander in 1984, six voices with no keyboard. The Matrix-12 of 1985 is two of them in one case, with keys.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "It came as the shops filled with digital machines, and it was one of the last great analog ones for a long time.",
+        "sure": "told",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Electronics & Music Maker",
+        "title": "Oberheim Matrix 12",
+        "year": 1985,
+        "where": "June"
+      },
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured. Its fifteen filters are here one."
+  }
+}

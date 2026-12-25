@@ -1,0 +1,93 @@
+{
+  "id": "synth/modular/system55",
+  "title": "System 55",
+  "sentence": "A wall of separate boxes, and the cables that make one instrument of them.",
+  "sound": "page:system55",
+  "chain": {
+    "makes": "Three oscillators, none of them quite where the others are.",
+    "shapes": "A filter built as a ladder of transistors, opened and shut by an envelope.",
+    "stands": "A row of steps plays it, straight out of the mixer."
+  },
+  "play": {
+    "keys": ["C2", "C3", "G3"],
+    "how": "Low, in even steps, while one hand slowly turns the filter."
+  },
+  "question": "Is this one voice, or three that happen to agree?",
+  "defines": [
+    {
+      "what": "Oscillators that disagree",
+      "listen": "The note is wide and restless. The three are never in step, and they beat against each other.",
+      "on": "makes",
+      "remove": { "osc2": 0.5, "osc3": 0.5, "mix": 0.5 },
+      "then": "All three are tuned to one pitch. The beating stops, and the wall becomes a single plank.",
+      "measure": { "name": "hiss", "goes": "down" }
+    },
+    {
+      "what": "A ladder that shuts",
+      "listen": "The top is held back, hard. That is what makes the bass so heavy: there is little above it.",
+      "on": "shapes",
+      "remove": { "cutoff": 1 },
+      "then": "The filter stands wide open. Everything the oscillators have comes out, and it buzzes.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "up" }
+    },
+    {
+      "what": "A filter that falls",
+      "listen": "Each note opens with a bright word and closes its mouth at once. The envelope pulls the filter down.",
+      "on": "shapes",
+      "remove": { "dec": 1, "sus": 1 },
+      "then": "The envelope never lets go. The filter stays where it was thrown, and the word goes on and on.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "About to sing",
+      "say": "The filter feeds on itself until it whistles.",
+      "set": { "regen": 1 }
+    },
+    {
+      "name": "Pulled apart",
+      "say": "The oscillators stand far from one another.",
+      "set": { "osc2": 1, "osc3": 0 }
+    },
+    {
+      "name": "Nothing but the click",
+      "say": "The filter shuts the moment it opens.",
+      "set": { "dec": 0, "cutoff": 0.2 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/analog/model-d", "why": "the same ideas in a box that one person can carry" },
+    { "to": "synth/modular/west-distributor", "why": "what they were making on the other coast" },
+    { "to": "synth/analog/tb303", "why": "the same three moves, made small and cheap" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Robert Moog and the composer Herbert Deutsch put the first of it together in 1964, near Ithaca in New York. Its trick was that one voltage could play any part of it.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "In 1968 Wendy Carlos recorded Bach on one, a line at a time, and it sold like pop. The cabinet drawn here is a later one, of the 1970s.",
+        "sure": "known",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Trevor Pinch and Frank Trocco",
+        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "year": 2002,
+        "where": "Harvard University Press"
+      },
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

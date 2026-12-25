@@ -1,0 +1,93 @@
+{
+  "id": "synth/sampling/mellotron",
+  "title": "Mellotron M400",
+  "sentence": "Under every key a strip of tape, with eight seconds of somebody playing.",
+  "sound": "page:mellotron",
+  "chain": {
+    "makes": "A strip of tape for each key, with three recordings side by side: a flute, strings and a choir.",
+    "shapes": "The head reads the tape and loses the top. A motor that is never quite even pulls it.",
+    "stands": "A small speaker, or straight out."
+  },
+  "play": {
+    "keys": ["G3", "C4", "E4"],
+    "how": "Let go before eight seconds are over. Then the tape runs out and springs back."
+  },
+  "question": "Who is playing, you or the person on the tape?",
+  "defines": [
+    {
+      "what": "A motor that is not even",
+      "listen": "The pitch wavers all the time, a very little. One motor pulls every strip, and it is tired.",
+      "on": "makes",
+      "remove": { "wow": 0 },
+      "then": "The motor runs like a clock. It is a good recording of a flute, and nothing more.",
+      "measure": { "name": "sway", "goes": "down" }
+    },
+    {
+      "what": "A head that loses the top",
+      "listen": "It is a flute behind a curtain. The tape is narrow and slow, and the high partials do not come through.",
+      "on": "shapes",
+      "remove": { "tone": 1 },
+      "then": "The curtain is opened. More air, more hiss, and less of a dream.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "up" }
+    },
+    {
+      "what": "A flute on the tape",
+      "listen": "The sound is soft and round, with few partials. Somebody blew this, one long note at a time.",
+      "on": "makes",
+      "remove": { "flute": 0, "strings": 1 },
+      "then": "The head is moved across to the next track. Strings come in, all edges.",
+      "measure": { "name": "bright", "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Everyone at once",
+      "say": "The head stands between all three.",
+      "set": { "strings": 1, "choir": 1 }
+    },
+    {
+      "name": "A dying motor",
+      "say": "Far too uneven to play in tune.",
+      "set": { "wow": 1 }
+    },
+    {
+      "name": "One second of tape",
+      "say": "The strip runs out almost at once.",
+      "set": { "8seconds.run/rise": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "model/wind/flute", "why": "a flute that has never been recorded" },
+    { "to": "synth/analog/solina", "why": "strings with no tape" },
+    { "to": "synth/sampling/sampler", "why": "the same idea once tape was gone" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Harry Chamberlin of California built keyboards that played tapes from the late 1940s. His salesman took two of them to Birmingham, England, where the Bradley brothers built their own from 1963.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "The Musicians' Union feared for its members. The M400 of 1970 was the light one, and most of the records with a Mellotron on them have that model.",
+        "sure": "likely",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Frank Samagaio",
+        "title": "The Mellotron Book",
+        "year": 2002,
+        "where": "ProMusic Press"
+      },
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "There is no recording in here. The flute, the strings and the choir are waves and filters, made to behave like a tape of them."
+  }
+}

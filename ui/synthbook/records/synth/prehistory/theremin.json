@@ -1,0 +1,93 @@
+{
+  "id": "synth/prehistory/theremin",
+  "title": "Theremin",
+  "sentence": "Two radio waves that nobody hears, and the difference between them, which everybody does.",
+  "sound": "page:theremin",
+  "chain": {
+    "makes": "Two radio oscillators beat together. A hand near the rod shifts one of them, and the difference between the two is the note.",
+    "shapes": "A warm valve bends the wave a little, and that gives it a voice.",
+    "stands": "A second hand over the loop sets how loud it is. There is nothing to touch."
+  },
+  "play": {
+    "keys": ["A3", "E4", "B4"],
+    "how": "One note, always on its way to the next. The left hand hides the slides that the right hand cannot avoid."
+  },
+  "question": "With no key and no string, how do you hear where one note ends?",
+  "defines": [
+    {
+      "what": "A hand that trembles",
+      "listen": "The pitch rocks about four times a second. A player shakes the hand on purpose, because no one can hold a hand still in the air.",
+      "on": "makes",
+      "remove": { "vibDepth": 0 },
+      "then": "The hand is frozen. The note lies perfectly flat, and it could be a test signal.",
+      "measure": { "name": "sway", "goes": "down" }
+    },
+    {
+      "what": "A warm valve",
+      "listen": "There is a throat in it, something between a cello and a voice. The valve grows partials over the bare wave.",
+      "on": "shapes",
+      "remove": { "tone": 0 },
+      "then": "The valve is taken out. A plain sine is left, with nothing above it.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "A hand that holds it up",
+      "listen": "A note begins from nothing, stays for as long as the left hand is away from the loop, and sinks. No bow and no breath runs out.",
+      "on": "stands",
+      "remove": { "handsup.a/v": 1, "handsup.d/v": 150, "handsup.s/v": 0, "handsup.r/v": 5 },
+      "then": "The hand drops back at once. Each note is a pluck, and it could be a cheap keyboard.",
+      "measure": { "name": "strike", "of": [200, 600], "goes": "up" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Overheated",
+      "say": "The valve is driven until the voice turns to brass.",
+      "set": { "tone": 1 }
+    },
+    {
+      "name": "A nervous hand",
+      "say": "Far too wide and far too fast.",
+      "set": { "vibDepth": 1, "vibRate": 1 }
+    },
+    {
+      "name": "Barely there",
+      "say": "The left hand almost touches the loop.",
+      "set": { "field.y": 0.35 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/prehistory/ondes", "why": "the same two waves, with a ribbon to show the way" },
+    { "to": "voice/soprano", "why": "what most players try to sound like" },
+    { "to": "model/bowed/cello", "why": "what the rest of them try" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Lev Termen, a physicist in Petrograd, found the effect about 1920 while he was building a gauge for gases. He showed it to Lenin, toured Europe with it, and took out an American patent in 1928.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "RCA built some five hundred and found that few buyers could play one. Clara Rockmore could. She had been a violinist, and worked out a fingering in the air.",
+        "sure": "known",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Albert Glinsky",
+        "title": "Theremin: Ether Music and Espionage",
+        "year": 2000,
+        "where": "University of Illinois Press"
+      },
+      {
+        "by": "Thom Holmes",
+        "title": "Electronic and Experimental Music",
+        "year": 2012,
+        "where": "Routledge, fourth edition"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "synth/modular/west-distributor",
+  "title": "West Distributor",
+  "sentence": "Four voices that go round a room by themselves, and nobody at the keys.",
+  "sound": "page:west-distributor",
+  "chain": {
+    "makes": "Four channels, each fed by three sources: bent sines, struck tones, wind and chance.",
+    "shapes": "Four dials turn. At each quarter turn a channel takes its next note and is struck.",
+    "stands": "A grid of pins sends every channel to the corners of the room."
+  },
+  "play": {
+    "keys": ["C2", "C3", "C4"],
+    "riff": "C3= C3= C3= C3=",
+    "bpm": 80,
+    "how": "Hold one key and take your hand away. Another key moves the whole room."
+  },
+  "question": "If you stop listening for a tune, what begins to repeat?",
+  "defines": [
+    {
+      "what": "Hands that go round",
+      "listen": "Nothing you hear was played by anybody. Four dials turn, each at its own speed, and a voice is struck as a hand goes by.",
+      "on": "shapes",
+      "remove": { "dial1.turn/hz": 0, "dial2.turn/hz": 0, "dial3.turn/hz": 0, "dial4.turn/hz": 0 },
+      "then": "The dials stop. What was a room full of small events is one long, even tone.",
+      "measure": { "name": "sway", "goes": "down" }
+    },
+    {
+      "what": "A sine that is folded",
+      "listen": "There is a bright, wooden edge on the first voice. A plain sine is bent back on itself until it has corners.",
+      "on": "makes",
+      "remove": { "mixer.m12/amt": 0, "generators.shake/amt": 0 },
+      "then": "The sine is left as it was. The first voice goes dull and round.",
+      "measure": { "name": "bright", "goes": "down" }
+    },
+    {
+      "what": "Voices that walk about",
+      "listen": "A sound comes from one side, then from behind the other. Each hand also points at a corner of the room.",
+      "on": "stands",
+      "remove": { "dial1.far/v": 0, "dial2.far/v": 0, "dial3.far/v": 0, "dial4.far/v": 0 },
+      "then": "The hands point nowhere. All four voices stand on one spot in the middle.",
+      "measure": { "name": "width", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Only the wind",
+      "say": "Three channels are shut, and the third is left.",
+      "set": { "distributor.level1/amt": 0, "distributor.level2/amt": 0, "distributor.level4/amt": 0 }
+    },
+    {
+      "name": "Spinning",
+      "say": "The dials turn far too fast to follow.",
+      "set": { "dial1.turn/hz": 3, "dial2.turn/hz": 2.3, "dial3.turn/hz": 4.1, "dial4.turn/hz": 1.7 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/modular/system55", "why": "the coast where there was a keyboard" },
+    { "to": "synth/modular/vcs3", "why": "pins in a grid, and chance" },
+    { "to": "synth/prehistory/radiophonic", "why": "sounds with no notes in mind" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Don Buchla built his first system in San Francisco in the middle of the 1960s, for Morton Subotnick and Ramon Sender of the Tape Music Center. He left out the keyboard, so as not to be told what music was.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Subotnick wrote Silver Apples of the Moon on one in 1967. It was made for a record, with no concert first.",
+        "sure": "known",
+        "from": [0, 1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Trevor Pinch and Frank Trocco",
+        "title": "Analog Days: The Invention and Impact of the Moog Synthesizer",
+        "year": 2002,
+        "where": "Harvard University Press"
+      },
+      {
+        "by": "Thom Holmes",
+        "title": "Electronic and Experimental Music",
+        "year": 2012,
+        "where": "Routledge, fourth edition"
+      }
+    ],
+    "inferred": "This is no copy of a machine that was sold. It is an instrument of our own, drawn after the way of thinking of that place and time."
+  }
+}

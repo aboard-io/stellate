@@ -50,8 +50,10 @@ export async function audit(record, { sweep = true } = {}) {
   const three = [], without = [];
   for (const [i, d] of record.defines.entries()) {
     const gone = await state(record, d.remove, { takes: TAKES }), m = d.measure, rule = Ear.MEASURES[m.name];
-    let was = measureOf(whole, m), is = measureOf(gone, m);
-    let where = whole.map(c => c.key + ' at ' + c.weight);
+    // (a drum machine has another thing under each key: what is said of the kick is measured at the kick)
+    const at = m.keys && m.keys.map(Play.keyOf), asked = cells => (at ? cells.filter(c => at.includes(c.key)) : cells);
+    let was = measureOf(asked(whole), m), is = measureOf(asked(gone), m);
+    let where = asked(whole).map(c => c.key + ' at ' + c.weight);
     if (rule.pair) { // (what the heavy touch has over the light one: one number a key)
       const pairs = l => l.filter((_, k) => k % 2 === 0).map((light, k) => light.map((v, t) => l[2 * k + 1][t] - v));
       [was, is] = [pairs(was), pairs(is)];

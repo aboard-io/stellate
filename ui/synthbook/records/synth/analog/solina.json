@@ -1,0 +1,87 @@
+{
+  "id": "synth/analog/solina",
+  "title": "String ensemble",
+  "sentence": "A home organ's string stop, taken out and put in a box of its own.",
+  "sound": "page:solina",
+  "chain": {
+    "makes": "Twelve tones are divided by two, again and again, until every key has its note. All of them can sound at once.",
+    "shapes": "A tab for each section of the orchestra: which octave, and how bright.",
+    "stands": "Three delay lines, each swaying in its own time, spread it from side to side."
+  },
+  "play": {
+    "keys": ["C3", "C4", "C5"],
+    "how": "Whole hands, held. It is a carpet, and the other instruments walk on it."
+  },
+  "question": "Does it sound like strings, or like the memory of strings?",
+  "defines": [
+    {
+      "what": "A chorus of three",
+      "listen": "It shimmers and never settles. Three copies sway against each other, a little late and a little sharp.",
+      "on": "stands",
+      "remove": { "mod": 0 },
+      "then": "The chorus is off. An organ is left, small and still, and it is plain that it was one all along.",
+      "measure": { "name": "width", "goes": "down" }
+    },
+    {
+      "what": "A slow bow",
+      "listen": "The chord swells in. No bow bites, and so nothing starts at any one moment.",
+      "on": "shapes",
+      "remove": { "swell": 0 },
+      "then": "The swell is taken off. Each chord lands with a tap, and the players have left.",
+      "measure": { "name": "strike", "of": [200, 600], "goes": "up" }
+    },
+    {
+      "what": "A section on top",
+      "listen": "A bright rank lies over the darker ones, an octave up. It is the edge of the sound.",
+      "on": "makes",
+      "remove": { "violin": 0 },
+      "then": "The violins put down their bows. The rest is warm, and dull.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Without the ground",
+      "say": "The cellos are gone.",
+      "set": { "cello": 0 }
+    },
+    {
+      "name": "Brass band",
+      "say": "The strings go home and the horns come in.",
+      "set": { "violin": 0, "viola": 0, "cello": 0, "brass": 1, "horn": 1 }
+    },
+    {
+      "name": "It will not end",
+      "say": "The longest tail there is.",
+      "set": { "sus": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/sampling/mellotron", "why": "strings on tape, a few years older" },
+    { "to": "synth/analog/juno60", "why": "the chorus went on to a longer life here" },
+    { "to": "model/bowed/violin", "why": "the thing itself" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Eminent, a Dutch maker of home organs, had a string section in its 310 of 1972. In 1974 it sold that section as an instrument, and ARP sold the same thing in America under its own name.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "It is all over the disco records of that decade, and under a good deal of what came after.",
+        "sure": "told",
+        "from": [0]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Mark Vail",
+        "title": "The Synthesizer",
+        "year": 2014,
+        "where": "Oxford University Press"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured. How the three delay lines sway was set by ear."
+  }
+}

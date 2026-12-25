@@ -1,0 +1,93 @@
+{
+  "id": "synth/prehistory/ondes",
+  "title": "Ondes Martenot",
+  "sentence": "A ring on a ribbon for the right hand, and one glass key for all the feeling.",
+  "sound": "page:ondes",
+  "chain": {
+    "makes": "Two radio oscillators beat together, as in a theremin. A ribbon under the keys says how far apart they are.",
+    "shapes": "Switches choose the wave, and a filter closes over it.",
+    "stands": "It is heard through several loudspeakers. One has strings, one has a gong, one is only a cone."
+  },
+  "play": {
+    "keys": ["C3", "C4", "C5"],
+    "how": "Slowly, from note to note along the ribbon. The left hand presses the key of intensity as a bow arm would."
+  },
+  "question": "Is the note over when the player stops, or when the room stops?",
+  "defines": [
+    {
+      "what": "A choice of waves",
+      "listen": "The tone is full and a little nasal. Several waves are switched in together, as an organist draws stops.",
+      "on": "makes",
+      "remove": { "registers.g1/amt": 0, "registers.g3/amt": 0 },
+      "then": "Two of the switches go up. The even partials leave, and the tone is hollow.",
+      "measure": { "name": "evens", "goes": "down" }
+    },
+    {
+      "what": "An open filter",
+      "listen": "The top is there, but it is soft at the edge, like a voice through a door that stands open.",
+      "on": "shapes",
+      "remove": { "cutoff": 0.2 },
+      "then": "The door is pulled nearly shut. What is left is dark and close to a hum.",
+      "measure": { "name": "band", "of": [3500, 9000], "goes": "down" }
+    },
+    {
+      "what": "Loudspeakers that ring",
+      "listen": "The note has a space of its own around it. Strings stretched over one of the speakers go on sounding.",
+      "on": "stands",
+      "remove": { "spPalme": 0, "spReson": 0 },
+      "then": "Only the plain cone is left. The sound shrinks to one point and stops when the hand does.",
+      "measure": { "name": "width", "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Through the gong",
+      "say": "The sheet of metal is all that answers.",
+      "set": { "spMetal": 1, "spPrincipal": 0 }
+    },
+    {
+      "name": "Shaken hard",
+      "say": "The vibrato is far wider than any wrist.",
+      "set": { "vib": 1 }
+    },
+    {
+      "name": "Wide open",
+      "say": "No filter at all, and the waves are raw.",
+      "set": { "cutoff": 1 }
+    }
+  ],
+  "relatives": [
+    { "to": "synth/prehistory/theremin", "why": "the same two waves, and nothing to hold on to" },
+    { "to": "synth/analog/solina", "why": "another way to ask electricity for strings" },
+    { "to": "model/plucked/sitar", "why": "strings that answer other strings" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Maurice Martenot was a cellist, and a radio operator in the First World War. He heard how valves whistle at each other, and first showed his instrument in Paris in 1928.",
+        "sure": "known",
+        "from": [0]
+      },
+      {
+        "say": "Olivier Messiaen wrote for it again and again, most famously in the Turangalîla symphony, first played in 1949. Jeanne Loriod played his parts for half a century.",
+        "sure": "known",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Jean Laurendeau",
+        "title": "Maurice Martenot, luthier de l'électronique",
+        "year": 1990,
+        "where": "Louise Courteau"
+      },
+      {
+        "by": "Thom Holmes",
+        "title": "Electronic and Experimental Music",
+        "year": 2012,
+        "where": "Routledge, fourth edition"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured. The loudspeakers are the roughest guess: three tuned resonances stand for a gong."
+  }
+}

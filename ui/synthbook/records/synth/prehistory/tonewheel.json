@@ -1,0 +1,96 @@
+{
+  "id": "synth/prehistory/tonewheel",
+  "title": "Tonewheel organ, drawn",
+  "sentence": "Nine sliders over a machine of steel wheels, with a horn that spins.",
+  "sound": "page:tonewheel",
+  "chain": {
+    "makes": "One sine for each drawbar, as if from a steel wheel turning past a magnet.",
+    "shapes": "Drawbars say how much of each wheel. A click and a ping mark the start of the note, and a valve amplifier warms it.",
+    "stands": "A horn turns in a wooden cabinet, slow or fast."
+  },
+  "play": {
+    "keys": ["C3", "F3", "C4"],
+    "how": "With the right hand on the keys and the left on the drawbars. The sound is changed while it is played."
+  },
+  "question": "Which drawbar would you miss first?",
+  "defines": [
+    {
+      "what": "Drawbars pulled together",
+      "listen": "What seems to be one tone is a chord of nine. Each drawbar adds one wheel, and the ear makes a single voice of them.",
+      "on": "shapes",
+      "remove": { "db1": 0, "db2": 0, "db3": 0, "db4": 0, "db5": 0, "db6": 0, "db7": 0, "db8": 0 },
+      "then": "Only the lowest bar is left. The voice falls apart, and there is a hum.",
+      "measure": { "name": "partial", "of": 2, "goes": "down" }
+    },
+    {
+      "what": "A valve that is working",
+      "listen": "The tone has a rough coat. The amplifier is pushed, and it adds partials that no wheel has.",
+      "on": "shapes",
+      "remove": { "drive": 0 },
+      "then": "The amplifier idles. The wheels are clean, and a little prim.",
+      "measure": { "name": "partial", "of": 10, "goes": "down" }
+    },
+    {
+      "what": "A click and a ping",
+      "listen": "Each chord opens with a dry click and a small bright knock, high over the note, gone in an instant. The click was a fault, and players would not part with it.",
+      "on": "makes",
+      "remove": { "percOn": 0, "click": 0 },
+      "then": "The fault is mended and the ping switched off. The chord is simply there, from first to last.",
+      "measure": { "name": "strike", "of": [3500, 9000], "goes": "down" }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Every bar out",
+      "say": "All nine, all the way.",
+      "set": { "db0": 1, "db1": 1, "db2": 1, "db3": 1, "db4": 1, "db5": 1, "db6": 1, "db7": 1, "db8": 1 }
+    },
+    {
+      "name": "Only the whistle",
+      "say": "The highest wheel alone.",
+      "set": { "db0": 0, "db1": 0, "db2": 0, "db3": 0, "db4": 0, "db5": 0, "db6": 0, "db7": 0, "db8": 1 }
+    },
+    {
+      "name": "Burning",
+      "say": "The valves have no more to give.",
+      "set": { "drive": 1 }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/electric/tonewheel-organ",
+      "why": "the same machine as a model, wheel by wheel"
+    },
+    { "to": "synth/digital/k5", "why": "sines added up again, fifty years on" },
+    { "to": "synth/prehistory/ondes", "why": "stops of another kind" }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Laurens Hammond made clocks. He patented the organ in 1934, on an idea that Thaddeus Cahill had already tried at the size of a railway carriage.",
+        "sure": "known",
+        "from": [0, 1]
+      },
+      {
+        "say": "The drawbars let a player mix partials by hand, long before the word synthesizer meant a thing with knobs.",
+        "sure": "likely",
+        "from": [1]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Reynold Weidenaar",
+        "title": "Magic Music from the Telharmonium",
+        "year": 1995,
+        "where": "Scarecrow Press"
+      },
+      {
+        "by": "Thom Holmes",
+        "title": "Electronic and Experimental Music",
+        "year": 2012,
+        "where": "Routledge, fourth edition"
+      }
+    ],
+    "inferred": "The drawing and the chain of units behind it are ours, made from the plan of the machine. No circuit was measured. The leaks between neighbouring wheels, which a real one has, are left out here."
+  }
+}
