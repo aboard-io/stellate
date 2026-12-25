@@ -8,8 +8,8 @@ let genre = {
   key: "A", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
     voicing: "sevenths",
-    verse: [[{chord: 2, as: "m7b5"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "m7b5"}, {chord: 4, as: "m7b5"}, {chord: 7, as: "7"}, {chord: 7, as: "7"}]],
-    chorus: [[{chord: 6, as: "maj7"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, 6, 4, {chord: 1, as: "7"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}]],
+    verse: [{chord: 2, as: "m7b5"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "m7b5"}, {chord: 4, as: "m7b5"}, {chord: 7, as: "7"}, {chord: 7, as: "7"}],
+    chorus: [{chord: 6, as: "maj7"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, 6, 4, {chord: 1, as: "7"}, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}],
     bridge: [{chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 4, as: "m7"}, {chord: 7, as: "7"}, {chord: 3, as: "maj7"}, {chord: 1, as: "7"}, {chord: 4, as: "m7"}, {chord: 5, as: "7"}],
     lean: true,
   },

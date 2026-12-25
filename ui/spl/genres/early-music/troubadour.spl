@@ -21,7 +21,7 @@ let genre = {
     level: -12, reverb: 34,
   },
   chords: {
-    sound: "Lute, synth", player: "LUTE", plays: "line", pan: -14, reverb: 30,
+    sound: "Lute, synth", player: "LUTE", plays: "line", level: 8, pan: -14, reverb: 30,
   },
   lead: {
     sound: "Lead singer, sung", player: "TROUBADOUR", phrases: "pairs", sings: "ANCIENT",
@@ -36,7 +36,7 @@ let genre = {
     sound: "Viola, model", plays: "drone and fifth", player: "DRONE STRING", octave: 1,
     level: -8,
   },
-  counter: {sound: "Violin, model", plays: "varied", player: "VIELLE", level: -6},
+  counter: {sound: "Violin, model", plays: "varied", player: "VIELLE", level: 0},
   voice: {sound: "Violin, model", plays: "own", player: "VIELLE SOLO", level: 0},
   style: {sound: "early", mix: "EARLY MUSIC", glue: 1},
 }

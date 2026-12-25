@@ -2,6 +2,7 @@
 # a love song in the horn and harp, a storm, and in the end a hymn for the whole brass.
 let genre = {
   name: "SYMPH POEM", from: "SYMPHONY", year: 1854, place: "Weimar", tempo: [92, 112], key: "C",
+  scale: "major", tune_scale: "major",
   harmony: {
     verse: [[1, 1, 3, 3, 6, 4, 5, 1], [1, 6, {chord: 3, as: "major"}, 6, 4, 2, 5, 1]],
     chorus: [[1, 5, 6, 3, 4, 1, 5, 1], [1, {chord: 3, as: "major"}, 6, 4, 1, 5, 1, 1]],
@@ -16,7 +17,11 @@ let genre = {
     trills: none, runs: 10, varies: 45, imitation: none, rubato: 30, hurries: 10, slows: none,
     swells: 50, accents: none, contrast: 60,
   },
-  drums: {reverb: 18},
+  drums: {
+    tom: [],
+    plays: false, cycle: false, level: 0, reverb: 18,
+  },
+  beat: {style: "march"},
   bass: {level: 2, reverb: 34},
   chords: {
     sound: "Tremolo strings, sampled", plays: "chords", level: -2, pan: -14, reverb: 40,

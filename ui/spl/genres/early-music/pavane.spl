@@ -6,8 +6,8 @@ let genre = {
   feel: {loose: true},
   key: "G", scale: "dorian", tune_scale: "dorian", tuning: "MEANTONE",
   harmony: {
-    verse: [[1, 7, 1, {chord: 5, as: "major"}, 1, 7, {chord: 5, as: "major"}, {chord: 1, as: "major"}]],
-    chorus: [[3, 3, 7, 7, 1, 7, {chord: 5, as: "major"}, {chord: 5, as: "major"}]],
+    verse: [1, 7, 1, {chord: 5, as: "major"}, 1, 7, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
+    chorus: [3, 3, 7, 7, 1, 7, {chord: 5, as: "major"}, {chord: 5, as: "major"}],
     bridge: [3, 7, 1, {chord: 5, as: "major"}, 1, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
     settle: true,
   },
@@ -34,7 +34,7 @@ let genre = {
   melody: {
     style: "court dance", notes: [2, 5], offbeat: 8, held: 92, leaps: 18, chromatic: 0,
   },
-  rhythm: {sound: "Lute, synth", plays: "running", player: "LUTE", level: 2},
+  rhythm: {sound: "Lute, synth", plays: "running", player: "LUTE", level: 6},
   counter: {
     sound: "Recorder, model", plays: "thirds", player: "ALTO REC.", level: -2,
   },

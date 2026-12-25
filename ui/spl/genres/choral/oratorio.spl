@@ -3,7 +3,7 @@
 # near the end and the slow amen.
 let genre = {
   name: "ORATORIO", from: "OPERA SERIA", group: "SACRED VOCAL", year: 1742, place: "Dublin",
-  tempo: [92, 108],
+  tempo: [112, 126],
   feel: {on: 16},
   harmony: {
     verse: [[1, 1, 4, 1, 6, {chord: 2, as: "7"}, 5, 5], [1, 5, 6, {chord: 3, as: "major"}, 4, 2, 5, 1]],
@@ -11,11 +11,15 @@ let genre = {
     bridge: [6, 2, 6, {chord: 3, as: "major"}, 4, 1, {chord: 2, as: "7"}, 5],
   },
   form: {
-    sections: [{role: "chorus", name: "Sinfony", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 78, with: ["bass", "chords", "voice"]}, {role: "chorus", name: "The choir", bars: 8, with: ["bass", "chords", "lead", "counter", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 78, with: ["bass", "chords", "voice", "texture"]}, {role: "bridge", name: "Voice by voice", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "All rejoice", bars: 16}, {role: "outro", name: "Amen", bars: 4, tempo: [66, 52], with: ["bass", "chords", "counter", "rhythm", "percussion", "drone"]}],
+    sections: [{role: "chorus", name: "Sinfony", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 66, with: ["bass", "chords", "voice"]}, {role: "chorus", name: "The choir", bars: 8, with: ["bass", "chords", "lead", "counter", "texture"]}, {role: "verse", name: "The tenor tells", bars: 8, tempo: 66, with: ["bass", "chords", "voice", "texture"]}, {role: "bridge", name: "Voice by voice", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "All rejoice", bars: 16}, {role: "outro", name: "Amen", bars: 4, tempo: [58, 46], with: ["drums", "bass", "chords", "counter", "rhythm", "drone"]}],
   },
   dials: {
     trills: 10, graces: none, runs: none, varies: none, imitation: 35, accents: 25, echoes: 25,
     contrast: 45,
+  },
+  drums: {
+    tom: [{at: 0, hard: true}, 4, 6, 8, 12],
+    plays: true, kit: "Orchestral kit, sampled", level: 2, reverb: 40,
   },
   bass: {player: "CELLOS", level: 0, pan: 6, reverb: 36},
   chords: {
@@ -25,13 +29,10 @@ let genre = {
     sound: "Soprano quartet, sung", player: "SOPRANOS", phrases: "pairs", sings: "CHORAL",
     pan: -10, reverb: 40, moves: none,
   },
+  bassline: {style: "hymn"},
   comping: {style: "inner voices"},
   melody: {
     style: "hymn", by: {song: 2, sequence: 3}, notes: [3, 6], leaps: 26, chromatic: 0,
-  },
-  percussion: {
-    sound: "Orchestral kit, sampled", steps: {tom: [{at: 0, hard: true}, 4, 6, 8, 12]}, bars: 1,
-    player: "TIMPANI", level: 6,
   },
   drone: {
     sound: "Bass choir, sung", plays: "held", player: "BASSES", octave: 1, level: 2,
@@ -55,11 +56,11 @@ let reading = {
     "Trumpets and kettledrums for the great shout",
     "A slow amen at the end",
   ],
-  tempo: [80, 120],
+  tempo: [88, 138],
   meter: ["4/4"],
   scale: ["major"],
   chords: "many",
-  has: ["soprano", "alto", "tenor", "bass choir", "trumpet", "timpani", "pipe organ", "cello"],
+  has: ["soprano", "alto", "tenor", "bass choir", "trumpet", "orchestral kit", "pipe organ", "cello"],
   lacks: ["drum kit", "piano"],
   rhythm: "A firm, walking beat. The choir declaims in block rhythm, then breaks into moving lines.",
   melody: "Bold leaps and repeated notes that a large choir can throw into a hall.",

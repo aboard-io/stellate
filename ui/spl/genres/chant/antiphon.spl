@@ -2,19 +2,19 @@
 # psalm said on one note by each half of the choir in turn; and the same tune again, which now means something
 # else.
 let genre = {
-  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: [58, 72], key: "E",
+  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: [48, 60], key: "E",
   scale: "phrygian", tune_scale: "phrygian",
   form: {plan: "rondo"},
   dials: {rubato: 25, pauses: 25, slows: 15, swells: 25, echoes: 25, space: none},
   chords: {
     sound: "Alto trio, sung",
     line: [[[0, 1, 2], [2, 2, 2], [4, 4, 2], [6, 3, 2], [8, 2, 2], [10, 1, 6]], [[0, 3, 2], [2, 2, 2], [4, 1, 4], [8, 2, 2], [10, 1, 6]]],
-    pan: -12,
+    level: 2, pan: -34, reverb: 78,
   },
   lead: {
     sound: "Soprano, sung",
     line: [[[0, 1, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 1, 4]], [[0, 3, 2], [2, 5, 2], [4, 7, 4], [8, 5, 2], [10, 2, 6]]],
-    phrases: "pairs", pan: 25,
+    phrases: "pairs", pan: 34, reverb: 82,
   },
 }
 
@@ -26,7 +26,7 @@ let reading = {
     "The mode on E, with its low half step",
     "Many notes on the important words",
   ],
-  tempo: [50, 80],
+  tempo: [42, 72],
   meter: ["free"],
   scale: ["phrygian"],
   chords: "none",

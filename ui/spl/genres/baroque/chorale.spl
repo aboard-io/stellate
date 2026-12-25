@@ -6,13 +6,15 @@ let genre = {
   tempo: [60, 76], scale: "major", tune_scale: "major", tuning: none,
   harmony: {
     verse: [[{chord: 1, then: 5}, {chord: 6, then: 4}, {chord: 1, then: 5}, 1], [{chord: 1, then: 4}, {chord: 5, then: 6}, {chord: 2, then: 5}, 1]],
-    chorus: [[{chord: 5, then: 1}, {chord: 2, then: 5}, {chord: 6, then: 2}, 5, {chord: 1, then: 4}, {chord: 5, then: 6}, {chord: 4, then: 5}, 1]],
+    chorus: [{chord: 5, then: 1}, {chord: 2, then: 5}, {chord: 6, then: 2}, 5, {chord: 1, then: 4}, {chord: 5, then: 6}, {chord: 4, then: 5}, 1],
     bridge: [6, 2, 5, 1], split: true,
   },
   form: {
     sections: [{role: "intro", name: "Organ", bars: 2}, {role: "verse", name: "First lines", bars: 4}, {role: "verse", name: "Sung again", bars: 4}, {role: "chorus", name: "The answer", bars: 8}, {role: "verse", name: "First lines", bars: 4, with: ["bass", "lead", "counter", "voice"]}, {role: "verse", name: "Sung again", bars: 4, with: ["bass", "lead", "counter", "voice"]}, {role: "chorus", name: "The answer", bars: 8, tempo: [98, 82]}],
   },
-  dials: {melisma: none, imitation: none, pauses: 40, slows: 25, touch: 74},
+  dials: {
+    melisma: none, imitation: none, pauses: 40, slows: 25, accents: 10, touch: 74,
+  },
   bass: {player: "BASS", pan: 10, reverb: 42},
   chords: {
     sound: "Pipe organ, model", player: "ORGAN", plays: "chords", octave: 0, level: -8, pan: 0,

@@ -6,7 +6,7 @@ let genre = {
   tempo: [138, 156], key: "E", scale: "minor",
   harmony: {
     verse: [[1, 1, 1, 1, 5, 5, 1, 1], [1, 1, 4, 4, 1, 1, 5, 1]],
-    chorus: [[3, 3, 7, 3, 6, 4, 7, 3]], bridge: [3, 3, 4, 4, 7, 7, 3, 5], lean: false,
+    chorus: [3, 3, 7, 3, 6, 4, 7, 3], bridge: [3, 3, 4, 4, 7, 7, 3, 5], lean: false,
   },
   form: {
     sections: [{role: "intro", name: "Four chords", bars: 4, tempo: 56, with: ["texture"]}, {role: "verse", name: "In the woods", bars: 16, with: ["lead", "chords"]}, {role: "chorus", name: "The court", bars: 8}, {role: "bridge", name: "Lovers", bars: 16, tempo: 88, with: ["bass", "chords", "voice", "counter"]}, {role: "verse", name: "In the woods", bars: 8, with: ["lead", "chords", "counter"]}, {role: "chorus", name: "The court", bars: 8}, {role: "outro", name: "Four chords", bars: 4, tempo: 56, with: ["texture"]}],

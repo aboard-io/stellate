@@ -14,7 +14,7 @@ let genre = {
   beat: {style: "dance"},
   bass: {level: -10, reverb: 24},
   chords: {
-    sound: "Dulcimer, model", player: "DULCIMER", level: -4, pan: -16, reverb: 26,
+    sound: "Dulcimer, model", player: "DULCIMER", level: 4, pan: -16, reverb: 26,
   },
   lead: {
     sound: "Violin, model", player: "VIELLE", sings: none, level: 3, pan: 8, reverb: 24,

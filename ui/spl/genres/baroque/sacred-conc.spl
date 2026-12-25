@@ -7,7 +7,7 @@ let genre = {
   key: "G", scale: "dorian", tune_scale: "dorian",
   harmony: {
     verse: [[1, {chord: 5, as: "major"}, 1, 4, 7, {chord: 3, as: "major"}, 4, {chord: 5, as: "major"}], [1, 4, 7, {chord: 3, as: "major"}, 1, 4, {chord: 5, as: "major"}, 1]],
-    chorus: [[{chord: 3, as: "major"}, 7, {chord: 3, as: "major"}, 4, 1, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}]],
+    chorus: [{chord: 3, as: "major"}, 7, {chord: 3, as: "major"}, 4, 1, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}],
     bridge: [{chord: 3, as: "major"}, 7, 1, {chord: 5, as: "major"}], held: false, lean: false,
   },
   form: {
@@ -25,7 +25,7 @@ let genre = {
     sound: "Soprano, sung", player: "SOPRANO", phrases: "pairs", sings: "CHORAL", octave: 1,
     level: 2, pan: -8, reverb: 38,
   },
-  bassline: {style: "walking continuo"},
+  bassline: {style: "low voices"},
   comping: {style: "slow pads"},
   melody: {style: "aria", notes: [3, 7], leaps: 24, chromatic: 0},
   texture: {sound: "Violin, model", plays: "unison", player: "VIOLIN 1", level: 0},

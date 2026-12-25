@@ -6,7 +6,7 @@ let genre = {
   meter: "3/4", key: "F",
   harmony: {
     verse: [[1, {chord: 4, then: 1}, 5, 1, {chord: 6, then: 4}, 1, 5, 1], [1, 1, 4, 1, 5, 1, {chord: 2, as: "7"}, 5]],
-    chorus: [[1, 1, 4, 1, 6, {chord: 4, then: 5}, 5, 1]], bridge: [4, 4, 1, 1], settle: true,
+    chorus: [1, 1, 4, 1, 6, {chord: 4, then: 5}, 5, 1], bridge: [4, 4, 1, 1], settle: true,
     split: true,
   },
   form: {

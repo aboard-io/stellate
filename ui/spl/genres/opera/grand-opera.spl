@@ -8,7 +8,7 @@ let genre = {
   key: "C", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
     verse: [[1, 1, 4, 1, 6, 4, 5, 5], [1, 6, 4, 5, 1, 4, 5, 1]],
-    chorus: [[{chord: 3, as: "major"}, {chord: 3, as: "major"}, {chord: 7, as: "major"}, {chord: 3, as: "major"}, 6, 4, {chord: 7, as: "7"}, {chord: 3, as: "major"}]],
+    chorus: [{chord: 3, as: "major"}, {chord: 3, as: "major"}, {chord: 7, as: "major"}, {chord: 3, as: "major"}, 6, 4, {chord: 7, as: "7"}, {chord: 3, as: "major"}],
     bridge: [{chord: 3, as: "major"}, {chord: 7, as: "7"}, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 6, {chord: 7, as: "7"}, {chord: 3, as: "major"}, 5],
     lean: false,
   },

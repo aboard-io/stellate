@@ -4,7 +4,7 @@ let genre = {
   name: "FURNITURE", from: "CHARACTER", year: 1917, place: "Paris", tempo: [76, 92],
   feel: {loose: false},
   key: "C", scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {verse: [1, 7, 4, 1], bridge: none, settle: false, lean: false},
+  harmony: {verse: [1, 7, 4, 1], chorus: [1, 7, 4, 1], bridge: [1, 7, 4, 1], settle: false, lean: false},
   form: {
     energy: "flat",
     sections: [{role: "verse", name: "The pattern", bars: 4, times: 2}, {role: "verse", name: "Again", bars: 4, times: 8}],

@@ -20,14 +20,14 @@ let genre = {
     line: [[0, 1, 10], [12, 1, 6], [18, 5, 4], [30, 1, 6], [36, 1, 4], [42, 1, 2]],
     pan: -6, reverb: 44,
   },
-  chords: {level: -4, pan: 10, reverb: 44},
+  chords: {level: 9, pan: 10, reverb: 44},
   lead: {
     sound: "Soprano quartet, sung", player: "TRIPLUM", sings: "CHORAL", level: 3, pan: -14,
     reverb: 44,
   },
   melody: {offbeat: 30},
   texture: {
-    sound: "Brass section, model", plays: "held", player: "SLIDE TRPTS", level: -10,
+    sound: "Brass section, model", plays: "held", player: "SLIDE TRPTS", level: -2,
   },
   counter: {
     sound: "Alto trio, sung", plays: "running", player: "MOTETUS", level: -2,

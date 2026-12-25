@@ -1,32 +1,29 @@
-# SYMPHONY: the first movement of a classical symphony. One theme with a rhythm you remember, a gentler one that
-# leans to the fifth, an argument in the middle over moving keys, both themes home again, and a coda with
-# trumpets and kettledrums.
+# SYMPHONY: the first movement of a classical symphony, in a minor key. Restless violas, then a theme that sighs
+# three times and leaps; a second one that finds the sun in the related major; an argument over moving keys;
+# both themes home again, and a coda with trumpets and kettledrums.
 let genre = {
   name: "SYMPHONY", from: "ORCHESTRAL", year: 1788, dated: "stellate", tempo: [126, 144],
-  key: "G",
+  key: "G", scale: "minor", tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 1, 4, 1, 2, 5, 1, 1]],
-    chorus: [[5, {chord: 2, as: "7"}, 5, 5, 6, 2, 5, 5], [5, 1, {chord: 2, as: "7"}, 5, 1, 4, 5, 1]],
-    bridge: [{chord: 3, as: "major"}, 6, {chord: 6, as: "major"}, 2, {chord: 2, as: "major"}, 5, {chord: 5, as: "7"}, {chord: 5, as: "7"}],
+    verse: [[1, 1, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 4, {chord: 5, as: "major"}], [1, 1, 6, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, 1, {chord: 5, as: "7"}, 1]],
+    chorus: [{chord: 3, as: "major"}, {chord: 7, as: "major"}, {chord: 3, as: "major"}, {chord: 6, as: "major"}, {chord: 3, as: "major"}, 4, {chord: 7, as: "7"}, {chord: 3, as: "major"}],
+    bridge: [{chord: 6, as: "major"}, {chord: 7, as: "7"}, {chord: 3, as: "major"}, {chord: 6, as: "major"}, 4, 1, {chord: 2, as: "7"}, {chord: 5, as: "7"}],
   },
   form: {
-    sections: [{role: "verse", name: "First theme", bars: 8, with: ["bass", "chords", "lead"]}, {role: "build", name: "Bridge passage", bars: 4}, {role: "chorus", name: "Second theme", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "bridge", name: "Development", bars: 16, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "First theme", bars: 8}, {role: "chorus", name: "Second theme", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "Coda", bars: 8, tempo: [102, 96]}],
+    sections: [{role: "verse", name: "First theme", bars: 8, with: ["bass", "chords", "lead"]}, {role: "build", name: "Bridge passage", bars: 4}, {role: "chorus", name: "Second theme", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "bridge", name: "Development", bars: 16, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "First theme", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Second theme", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "Coda", bars: 8, tempo: [102, 96]}],
   },
   dials: {
     trills: 10, imitation: 25, slows: 10, swells: 30, accents: 35, contrast: 45,
   },
-  drums: {kit: "Orchestral kit, sampled", reverb: 21},
-  beat: {style: "march"},
+  drums: {
+    tom: [{at: 0, hard: true}, 8, 10, 12],
+    plays: true, cycle: true, kit: "Orchestral kit, sampled", level: 4, reverb: 36,
+  },
   bass: {level: -2, reverb: 30},
   chords: {level: 0, pan: -5, reverb: 36},
   lead: {level: 9, pan: -13, reverb: 38},
   melody: {
     by: {riff: 3, sequence: 3}, offbeat: 10, pickups: 60, leaps: 38, chromatic: 6,
-  },
-  percussion: {
-    sound: "Orchestral kit, sampled",
-    steps: {tom: [{at: 0, hard: true}, 8, 10, 12, 16, 32, 40, 42, 44, 48, 56]}, bars: 4,
-    player: "TIMPANI", level: 14,
   },
   texture: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: -6},
   counter: {
@@ -45,13 +42,13 @@ let reading = {
   ],
   tempo: [116, 152],
   meter: ["4/4"],
-  scale: ["major", "minor"],
+  scale: ["minor", "harmonic minor"],
   chords: "many",
-  has: ["string section", "oboe", "french horn", "trumpet", "timpani"],
+  has: ["string section", "oboe", "french horn", "trumpet", "orchestral kit"],
   lacks: ["drum kit", "singer", "grand piano"],
   rhythm: "A brisk, regular beat with a motto of a few notes that comes back everywhere. Off-beat accents and sudden stops keep the listener awake.",
   melody: "The first theme is a short figure with a strong rhythm, built up by repeating it a step away. The second is smoother and shared with the winds.",
-  harmony: "Home and the fifth pull against each other. The second theme leans on the fifth, and the middle goes through a chain of major chords, each the fifth of the next.",
+  harmony: "Here in a minor key, which few symphonies of the time were. The second theme is in the major key three notes up, and the middle wanders from key to key before the fifth calls everyone home.",
   instruments: "Strings in five parts, woodwind and horns in pairs, two trumpets and two kettledrums.",
   form: "The first of four movements: first theme, a passage that links, second theme, development, both themes again, coda. The other movements are slow, a minuet and a fast finale.",
   production: "A concert hall. The strings are near, the winds in the middle, brass and drums behind them.",
@@ -61,7 +58,7 @@ let reading = {
   from: ["Italian overture", "the court orchestra of Mannheim"],
   led_to: ["romantic symphony", "symphonic poem"],
   hear: [
-    "Symphony no. 41, Jupiter, W. A. Mozart",
+    "Symphony no. 40 in G minor, W. A. Mozart",
     "Symphony no. 104, London, Joseph Haydn",
     "Symphony no. 5, Ludwig van Beethoven",
   ],
@@ -69,7 +66,7 @@ let reading = {
   sure: "well",
   own: ["Tempo and the wording of the harmony"],
   cannot: [
-    "The second theme leans to the fifth both times: at its return it should be in the home key",
+    "The second theme comes back in the major, where in a symphony like this it should return dark, in the home key",
     "One movement of four",
   ],
 }

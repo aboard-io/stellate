@@ -6,7 +6,7 @@ let genre = {
   tune_scale: "mixolydian",
   harmony: {
     verse: [[1, 4, 7, 5, 1, 4, 5, 1], [1, 5, 7, 4, 1, 4, 5, 1]],
-    chorus: [[4, 1, 5, 1, 4, 1, 4, 1]],
+    chorus: [4, 1, 5, 1, 4, 1, 4, 1],
     bridge: [{chord: 6, as: "major"}, 2, {chord: 7, as: "major"}, 4],
   },
   form: {

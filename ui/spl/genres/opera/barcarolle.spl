@@ -6,7 +6,7 @@ let genre = {
   key: "D", scale: "major", tune_scale: "major",
   harmony: {
     verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 6, 4, 1, 2, 5, 1, 1]],
-    chorus: [[4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}]],
+    chorus: [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}],
     bridge: [6, 6, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 6, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}],
   },
   form: {

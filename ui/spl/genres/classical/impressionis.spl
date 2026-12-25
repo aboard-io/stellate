@@ -6,8 +6,8 @@ let genre = {
   tune_scale: "lydian",
   harmony: {
     voicing: "ninths", follow: "semitone",
-    verse: [[{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 2, as: "9"}, {chord: 2, as: "9"}, {chord: 6, as: "m9"}, {chord: 6, as: "m9"}, {chord: 2, as: "9"}, {chord: 1, as: "maj7"}]],
-    chorus: [[{chord: 1, as: "9"}, {chord: 2, as: "9"}, {chord: 3, as: "9"}, {chord: 2, as: "9"}, {chord: 5, as: "9"}, {chord: 4, as: "9"}, {chord: 2, as: "9"}, {chord: 1, as: "9"}]],
+    verse: [{chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 2, as: "9"}, {chord: 2, as: "9"}, {chord: 6, as: "m9"}, {chord: 6, as: "m9"}, {chord: 2, as: "9"}, {chord: 1, as: "maj7"}],
+    chorus: [{chord: 1, as: "9"}, {chord: 2, as: "9"}, {chord: 3, as: "9"}, {chord: 2, as: "9"}, {chord: 5, as: "9"}, {chord: 4, as: "9"}, {chord: 2, as: "9"}, {chord: 1, as: "9"}],
     bridge: [{chord: 1, as: "aug"}, {chord: 2, as: "aug"}, {chord: 1, as: "aug"}, {chord: 2, as: "aug"}],
     settle: false, lean: false,
   },

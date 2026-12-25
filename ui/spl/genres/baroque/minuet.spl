@@ -2,7 +2,7 @@
 # a bow at every cadence; a trio for two oboes and a bassoon alone; then the first dance again from the top.
 let genre = {
   name: "MINUET", group: "SOCIAL DANCE", year: 1650, place: "Paris", dated: "common",
-  tempo: [112, 132], meter: "3/4", key: "G",
+  tempo: [138, 156], meter: "3/4", key: "G",
   harmony: {
     verse: [[1, 5, 1, 4, 1, 2, 5, 1], [1, 1, 4, 1, 5, 1, 2, 5]],
     chorus: [[5, 5, 1, 1, {chord: 2, as: "7"}, 5, {chord: 5, as: "7"}, 1], [5, 1, 6, 2, 4, 1, 5, 1]],
@@ -14,7 +14,7 @@ let genre = {
     key_change: -1,
   },
   dials: {
-    trills: 18, graces: 14, lilt: 15, slows: 15, echoes: 25, contrast: 30, touch: 44,
+    trills: 18, graces: 14, hands: 12, lilt: 15, slows: 15, echoes: 25, contrast: 30, touch: 44,
   },
   drums: {plays: false, cycle: true},
   bass: {sound: "Cello, model", player: "CELLO", level: 2, pan: 10, reverb: 24},
@@ -47,7 +47,7 @@ let reading = {
     "The first dance again after it",
     "Little graces on the strong notes",
   ],
-  tempo: [96, 144],
+  tempo: [104, 168],
   meter: ["3/4"],
   scale: ["major", "minor"],
   chords: "many",

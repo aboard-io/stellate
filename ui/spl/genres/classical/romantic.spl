@@ -17,7 +17,11 @@ let genre = {
     trills: none, slides: 15, imitation: none, rich: 30, rubato: 45, slows: 30, swells: 60,
     accents: none, contrast: 50, touch: 68,
   },
-  drums: {kit: "Hand drum kit, sampled", reverb: 13},
+  drums: {
+    tom: [],
+    plays: false, cycle: false, kit: "Hand drum kit, sampled", level: 0, reverb: 13,
+  },
+  beat: {style: "march"},
   bass: {level: -4, reverb: 34},
   chords: {plays: "chords", level: -2, pan: -10, reverb: 44},
   lead: {

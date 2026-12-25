@@ -5,7 +5,7 @@ let genre = {
   meter: "4/4", key: "F",
   harmony: {
     voicing: "triads", verse: [[1, 4, 5, 1, 6, 2, 5, 1], [1, 5, 1, 4, 2, 5, 1, 1]],
-    chorus: none,
+    chorus: [1, 4, 5, 1, 6, 2, 5, 1],
     bridge: [6, {chord: 3, as: "major"}, 6, 2, {chord: 6, as: "7"}, 2, {chord: 5, as: "7"}, {chord: 5, as: "7"}],
   },
   form: {

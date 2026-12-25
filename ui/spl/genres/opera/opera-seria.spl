@@ -8,7 +8,7 @@ let genre = {
   scale: "major", tune_scale: "major",
   harmony: {
     verse: [[1, 5, 1, 4, 6, 2, 5, 1], [1, 1, 4, 5, 1, {chord: 2, as: "7"}, 5, 5]],
-    chorus: [[1, 5, 1, 4, 5, 1, 5, 1]],
+    chorus: [1, 5, 1, 4, 5, 1, 5, 1],
     bridge: [6, 2, 6, {chord: 3, as: "major"}, 6, 2, {chord: 3, as: "major"}, 6], settle: true,
   },
   form: {
