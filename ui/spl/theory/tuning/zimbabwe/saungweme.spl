@@ -1,0 +1,20 @@
+# @title Saungweme
+# @about Saungweme: a mbira tuning whose steps are nearly all alike.
+
+let tuning = {
+  name: "Saungweme",
+  kind: "tuning",
+  place: "Zimbabwe",
+  region: "Africa",
+  who: "Shona players of the mbira dzavadzimu",
+  steps: [0, 171.429, 342.857, 514.286, 685.714, 857.143, 1028.571],
+  names: ["1", "2", "3", "4", "5", "6", "7"],
+  phrases: [[1, 3, 5, 8, 5, 3]],
+  use: "Its whole steps are narrow and its half steps are wide, so the seven come close to even.",
+  varies: "This is the even model. Real sets are only on the way to it.",
+  sure: "varies",
+  source: ["Wikipedia: Mbira"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/zimbabwe/saungweme" thing=tuning play=true

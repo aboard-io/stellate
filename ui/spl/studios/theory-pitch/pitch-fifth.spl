@@ -1,0 +1,21 @@
+# @title The fifth
+# @icon mPOLY
+# @order 2
+# @about Slide a note until it stops beating, and find the octave, the fifth and the fourth
+use "room"
+use "tune"
+
+let room = {
+  title: "The fifth", surface: "pitch",
+  lesson: [
+    starts(sliding("Two notes, one pitch", "Slide the orange note until the sound stops beating.", -2.5, 2.5, "Two notes a little apart swell and fade, more slowly the nearer they are. People who tune pianos and guitars listen for that."), {hold: [0], move: 45, range: [-60, 60], walk: ""}),
+    starts(sliding("The octave", "Slide it to where it rests again, near 1200.", 1197, 1203, "The upper note shakes twice for each time the lower shakes once. That is an octave, 1200 cents."), {move: 1235, range: [1150, 1250]}),
+    starts(sliding("The fifth", "Find the resting place near 700.", 700.7, 703.3, "Three shakes against two make a pure fifth, 702 cents. Violins are tuned in fifths, by listening for this."), {move: 672, range: [650, 750]}),
+    starts(sliding("The fourth", "Find the one near 500.", 496.5, 499.5, "Four against three, 498 cents. A fourth and a fifth together make an octave."), {move: 528, range: [450, 550]}),
+    starts(telling("Which one is still?", "Hear both. Press This one under the fifth that does not beat.", {cents: [0, 702], says: "This one is still."}, {cents: [0, 688], says: "This one beats."}, "You heard a difference of 14 cents, a seventh of a half step."), {sliding: false}),
+    shows(starts(sliding("Where the piano puts it", "Slide the fifth down a very little, to the mark at 700.", 699.5, 700.5, "Nearly still: it beats a little less than once a second. Every fifth on a piano is like this, and lesson 5 shows why."), {hold: [0], move: 706, range: [690, 710]}), {marks: [700]}),
+    starts(ringing_bars("Play over a drone", "Play C, G and the high C. Then come back through G to C.", [0, 4, 7, 4, 0], "A tanpura in India holds such a drone under a whole performance. So do the drones of many bagpipes."), {use: "tuning/europe/just-seven", hold: [0, 701.955], sliding: false}),
+    making("Your own over a drone", "Play at least five notes. They go round as you add them.", 5, "Over a drone, each note is nearer to rest or further from it. A tune can be made of that alone."),
+    taking("Add your tune and its tuning to your song.", "Two notes rest together when their speeds are as small whole numbers: 2 to 1, 3 to 2, 4 to 3.")
+  ]
+}

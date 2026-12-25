@@ -1,0 +1,22 @@
+# @title Well-Tuned Piano
+# @about Well-Tuned Piano: a piano tuned by threes and sevens, with no ordinary thirds.
+
+let tuning = {
+  name: "Well-Tuned Piano",
+  kind: "tuning",
+  place: "United States",
+  region: "New",
+  who: "La Monte Young, for his piece of the same name, begun in 1964",
+  steps: [0, 176.646, 203.91, 239.607, 443.517, 470.781, 674.691, 701.955, 737.652, 941.562, 968.826, 1172.736],
+  ratios: ["1/1", "567/512", "9/8", "147/128", "1323/1024", "21/16", "189/128", "3/2", "49/32", "441/256", "7/4",
+    "63/32"],
+  phrases: [[1, 3, 8, 11, 13]],
+  use: "Notes a few cents apart lie side by side, and a fast run of them turns into a cloud.",
+  varies: "Young kept the tuning to himself for years; this is the form that others have worked out and he has agreed to, as far as we know.",
+  sure: "varies",
+  source: ["The program's drone tunings",
+    "What he agreed to: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/well-tuned-piano" thing=tuning play=true

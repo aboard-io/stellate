@@ -1,0 +1,22 @@
+# @title Fifty-three equal
+# @about Fifty-three equal: so many small steps that fifths and thirds both come out nearly pure.
+
+let tuning = {
+  name: "Fifty-three equal",
+  kind: "tuning",
+  place: "China, Europe and Turkey",
+  region: "Everywhere",
+  who: "Theorists: Jing Fang in the first century BCE, Nicholas Mercator in the 17th century; Turkish writers use its step as a measure",
+  steps: [0, 22.642, 45.283, 67.925, 90.566, 113.208, 135.849, 158.491, 181.132, 203.774, 226.415, 249.057,
+    271.698, 294.34, 316.981, 339.623, 362.264, 384.906, 407.547, 430.189, 452.83, 475.472, 498.113, 520.755,
+    543.396, 566.038, 588.679, 611.321, 633.962, 656.604, 679.245, 701.887, 724.528, 747.17, 769.811, 792.453,
+    815.094, 837.736, 860.377, 883.019, 905.66, 928.302, 950.943, 973.585, 996.226, 1018.868, 1041.509, 1064.151,
+    1086.792, 1109.434, 1132.075, 1154.717, 1177.358],
+  phrases: [[1, 18, 32, 54]],
+  use: "A whole tone is nine steps, and one step is called a comma. In Turkish theory, intervals are counted in it.",
+  sure: "sources",
+  source: ["Wikipedia: 53 equal temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/fifty-three" thing=tuning play=true

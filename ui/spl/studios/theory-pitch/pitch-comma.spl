@@ -1,0 +1,21 @@
+# @title The comma
+# @icon mixAlign
+# @order 7
+# @about Four fifths and a third do not agree, and what people did about it
+use "room"
+use "tune"
+
+let room = {
+  title: "The comma", surface: "pitch",
+  lesson: [
+    shows(starts(stacking("Four fifths up", "Press Up a fifth until you reach E.", 4, 0, "This E is 408 cents over C. The pure third you slid to was 386."), {path: "", from: "C", sound: "Harp, model"}), {far: true}),
+    shows(starts(stacking("And a third down", "Go down a pure third, back to C. Read the ring.", 4, 1, "Not the same C: it is 21.5 cents higher. That difference is a comma, the syntonic one."), {path: "uuuu"}), {far: true}),
+    shows(stacking("Round again", "Do it once more: four fifths up, one third down.", 8, 2, "43 cents now. In 1563 Giambattista Benedetti showed singers that if every step is pure, the whole piece creeps up."), {far: true}),
+    shows(starts(sizing("Narrow the fifths", "Make every fifth smaller until the last note meets the first.", 696.4, 696.8, "Each fifth gives up a quarter of the comma, 5 cents. The thirds stay pure. This is meantone tuning."), {path: "uuuud", fifth: 701.955}), {far: true}),
+    starts(choosing("What it was for", "Choose Meantone. Listen to the chord's third.", ["tuning/europe/pythagorean", "tuning/europe/meantone"], "tuning/europe/meantone", "Organs and harpsichords in Europe were tuned like this for two hundred years and more."), {use: "tuning/europe/pythagorean", walk: "", hold: [], chords: [{name: "C", notes: [0, 4, 7]}], chord: 0, held: "reed"}),
+    shows(starts(sizing("Now close the twelve", "Find the size at which twelve fifths meet the first note.", 699.9, 700.1, "700: each gives up only 2 cents, but now the thirds are 14 wide. No one size does both, and every keyboard has to choose."), {path: "uuuuuuuuuuuu", fifth: 696.6, chords: []}), {far: true}),
+    choosing("Or keep the comma", "Choose Fifty-three equal.", ["tuning/europe/meantone", "tuning/europe/equal", "tuning/europe/fifty-three"], "tuning/europe/fifty-three", "Its step, 22.6 cents, is as good as a comma. In Turkish theory a whole tone has nine of them, and the comma is something to play."),
+    starts(making("Four chords in meantone", "Put at least four chords in a row.", 4, "Four chords round, and no creeping: the comma is hidden in the fifths."), {use: "tuning/europe/meantone", walk: "", chord: -1, hold: [], chords: [{name: "C", notes: [0, 4, 7]}, {name: "A minor", notes: [9, 12, 16]}, {name: "D minor", notes: [2, 5, 9]}, {name: "G", notes: [7, 11, 14]}]}),
+    taking("Add your chords and their tuning to your song.", "Pure fifths and pure thirds cannot both close. The comma is what is left, and a tuning says where to put it.")
+  ]
+}

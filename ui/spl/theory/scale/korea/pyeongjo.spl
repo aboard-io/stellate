@@ -1,0 +1,24 @@
+# @title Pyeongjo
+# @about Pyeongjo: five notes with no half step, for calm music.
+
+let scale = {
+  name: "Pyeongjo",
+  native: "평조",
+  kind: "jo",
+  place: "Korea",
+  region: "East Asia",
+  who: "Singers and players of gayageum, geomungo and daegeum",
+  steps: [0, 200, 500, 700, 900],
+  names: ["sol", "la", "do", "re", "mi"],
+  king: 3,
+  rests: [1, 3],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "It is heard as calm and open. The note do is the centre, and lines often end on sol.",
+  varies: "Court music, folk song and sanjo use the name for rows that are not quite the same.",
+  sure: "own",
+  source: ["Wikipedia: Traditional music of Korea",
+    "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/korea/pyeongjo" thing=scale play=true

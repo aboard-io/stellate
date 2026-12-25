@@ -1,0 +1,23 @@
+# @title Tizita minor
+# @about Tizita minor: the low form of the scale of remembrance.
+
+let scale = {
+  name: "Tizita minor",
+  native: "ትዝታ",
+  kind: "qenet",
+  place: "Ethiopia and Eritrea",
+  region: "Africa",
+  who: "Azmari singers with the masenqo and krar, and Ethio-jazz bands",
+  steps: [0, 200, 300, 700, 800],
+  names: ["C", "D", "E flat", "G", "A flat"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "The songs are about longing and memory, as in the major form. Two of the five notes are lower.",
+  varies: "Players of masenqo and krar tune by ear; the keys are only near.",
+  sure: "own",
+  source: ["Wikipedia: Qenet", "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/ethiopia/tizita-minor" thing=scale play=true

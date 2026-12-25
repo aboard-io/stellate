@@ -1,0 +1,23 @@
+# @title Harmonics 8 to 14
+# @about Harmonics 8 to 14: the harmonics 8 to 14 as a scale of seven notes.
+
+let scale = {
+  name: "Harmonics 8 to 14",
+  kind: "scale",
+  place: "Europe and the United States",
+  region: "New",
+  who: "Composers who write with harmonics; overtone singers use some of the notes",
+  steps: [0, 203.91, 386.314, 551.318, 701.955, 840.528, 968.826],
+  names: ["8", "9", "10", "11", "12", "13", "14"],
+  king: 5,
+  rests: [1, 3, 5],
+  phrases: [[1, 2, 3, 4, 5], [7, 5, 3, 1]],
+  use: "Over a drone on its first note, every one of these notes has a place where it lies still.",
+  varies: "A row of seven is our choice. Singers of overtones use five or six of the notes, and leave out the 11th in much of their music.",
+  sure: "varies",
+  source: ["Wikipedia: Harmonic series (music)",
+    "Which notes the singers use: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/new/harmonic" thing=scale play=true

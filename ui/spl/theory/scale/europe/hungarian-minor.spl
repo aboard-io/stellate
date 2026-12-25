@@ -1,0 +1,23 @@
+# @title Hungarian minor
+# @about Hungarian minor: minor with a raised fourth and two wide steps.
+
+let scale = {
+  name: "Hungarian minor",
+  kind: "scale",
+  place: "Hungary and south-east Europe",
+  region: "Europe",
+  who: "Bands of Roma musicians, and composers who listened to them",
+  steps: [0, 200, 300, 600, 700, 800, 1100],
+  names: ["1", "2", "flat 3", "sharp 4", "5", "flat 6", "7"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[5, 4, 3, 2, 1], [5, 6, 7, 8]],
+  use: "Two wide steps stand between narrow ones.",
+  varies: "Books give it several names. Village singing in Hungary mostly uses other rows, many of them of five notes.",
+  sure: "sources",
+  source: ["Wikipedia: Hungarian minor scale",
+    "The village singing: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/europe/hungarian-minor" thing=scale play=true

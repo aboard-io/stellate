@@ -1,0 +1,21 @@
+# @title Just major
+# @about Just major: seven notes in which three chords are still.
+
+let tuning = {
+  name: "Just major",
+  said: "Ptolemy's intense diatonic",
+  kind: "tuning",
+  place: "Greece, then Italy",
+  region: "Europe",
+  who: "Ptolemy wrote it down in the second century; Gioseffo Zarlino took it up in the 16th for singers",
+  steps: [0, 203.91, 386.314, 498.045, 701.955, 884.359, 1088.269],
+  names: ["C", "D", "E", "F", "G", "A", "B"],
+  ratios: ["1/1", "9/8", "5/4", "4/3", "3/2", "5/3", "15/8"],
+  phrases: [[1, 3, 5, 8], [4, 6, 8, 11], [5, 7, 9, 12]],
+  use: "The chords on C, F and G have no beating at all. The one on D is rough: its fifth is a comma too narrow.",
+  sure: "sources",
+  source: ["Wikipedia: Just intonation", "Wikipedia: Ptolemy's intense diatonic scale"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/just-seven" thing=tuning play=true

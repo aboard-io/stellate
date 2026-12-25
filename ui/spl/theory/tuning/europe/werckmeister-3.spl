@@ -1,0 +1,20 @@
+# @title Werckmeister III
+# @about Werckmeister III: every key can be used, and each has a colour of its own.
+
+let tuning = {
+  name: "Werckmeister III",
+  said: "he numbered it among several; also called his first",
+  kind: "tuning",
+  place: "Germany",
+  region: "Europe",
+  who: "Andreas Werckmeister, organ expert, 1691; now players of Baroque organ and harpsichord",
+  steps: [0, 90.225, 192.18, 294.135, 390.225, 498.045, 588.27, 696.09, 792.18, 888.27, 996.09, 1092.18],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  phrases: [[1, 5, 8, 13], [2, 6, 9]],
+  use: "Four fifths are narrow by a quarter of a comma and eight are pure, so there is no wolf. C major is calm, and C sharp major has a tense third.",
+  sure: "sources",
+  source: ["Wikipedia: Werckmeister temperament", "Wikipedia: Well temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/werckmeister-3" thing=tuning play=true

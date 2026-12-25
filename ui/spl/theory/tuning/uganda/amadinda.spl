@@ -1,0 +1,21 @@
+# @title Amadinda
+# @about Amadinda: five nearly even steps, on twelve logs that three people play.
+
+let tuning = {
+  name: "Amadinda",
+  kind: "tuning",
+  place: "Buganda, Uganda",
+  region: "Africa",
+  who: "Players of the amadinda, once at the court of the kabaka",
+  steps: [0, 240, 480, 720, 960],
+  names: ["1", "2", "3", "4", "5"],
+  phrases: [[1, 3, 2, 4, 3, 5]],
+  use: "Players share the same logs, their strokes one between another, and the tune is heard in the joining.",
+  varies: "Tuners work by ear, and no set is exactly even. These are the even steps that they come near.",
+  sure: "varies",
+  source: ["Wikipedia: Xylophone",
+    "That the steps are nearly even: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/uganda/amadinda" thing=tuning play=true

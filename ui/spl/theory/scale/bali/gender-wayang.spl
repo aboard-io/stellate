@@ -1,0 +1,23 @@
+# @title Gendér wayang
+# @about Gendér wayang: slendro for the shadow play.
+
+let scale = {
+  name: "Gendér wayang",
+  kind: "mode",
+  place: "Bali, Indonesia",
+  region: "Southeast Asia",
+  who: "Two or four players of gendér, beside a shadow play",
+  steps: [0, 240, 480, 720, 960],
+  names: ["ding", "dong", "deng", "dung", "dang"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[5, 4, 3, 2, 1], [1, 2, 3, 4, 5]],
+  use: "The hands play different lines, and each pair of gendér is tuned a little apart so that together they shimmer.",
+  varies: "This is the even average of slendro. Sets in one village may be tuned quite differently.",
+  sure: "varies",
+  source: ["Wikipedia: Gamelan gender wayang", "Wikipedia: Slendro",
+    "Which notes are strong: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/bali/gender-wayang" thing=scale play=true

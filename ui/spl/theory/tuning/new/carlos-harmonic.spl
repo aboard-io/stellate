@@ -1,0 +1,20 @@
+# @title Carlos harmonic
+# @about Carlos harmonic: twelve notes from one row of harmonics, the 16th to the 32nd.
+
+let tuning = {
+  name: "Carlos harmonic",
+  kind: "tuning",
+  place: "United States",
+  region: "New",
+  who: "Wendy Carlos, who had the synthesizer retuned at each change of key",
+  steps: [0, 104.955, 203.91, 297.513, 386.314, 470.781, 551.318, 701.955, 840.528, 905.865, 968.826, 1088.269],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  ratios: ["1/1", "17/16", "9/8", "19/16", "5/4", "21/16", "11/8", "3/2", "13/8", "27/16", "7/4", "15/8"],
+  phrases: [[1, 5, 8, 11, 13]],
+  use: "Chords on the first note melt into one sound. It suits one key at a time.",
+  sure: "sources",
+  source: ["Wikipedia: Wendy Carlos scales"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/carlos-harmonic" thing=tuning play=true

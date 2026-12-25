@@ -1,0 +1,20 @@
+# @title Vallotti
+# @about Vallotti: six narrow fifths and six pure ones, for all keys.
+
+let tuning = {
+  name: "Vallotti",
+  kind: "tuning",
+  place: "Italy",
+  region: "Europe",
+  who: "Players of early keyboards today, who tune by it often",
+  steps: [0, 94.135, 196.09, 298.045, 392.18, 501.955, 592.18, 698.045, 796.09, 894.135, 1000, 1090.225],
+  names: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+  phrases: [[1, 5, 8, 13], [7, 11, 14]],
+  use: "The six fifths from F to B are narrow by a sixth of a comma. Keys with few sharps and flats are the smoothest.",
+  varies: "Francesco Vallotti wrote down a version that differs by a hair. This is the form tuners use under his name.",
+  sure: "sources",
+  source: ["Wikipedia: Vallotti temperament"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/europe/vallotti" thing=tuning play=true
