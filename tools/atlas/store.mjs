@@ -1,4 +1,4 @@
-// SQLite persistence store for the STELLATE 88 live atlas, with an in-memory twin.
+// SQLite persistence store for the live atlas, with an in-memory twin.
 // Uses Node 24's built-in node:sqlite (DatabaseSync), WAL mode, foreign keys, prepared
 // statements, ordered PRAGMA user_version migrations, FTS5 search (with LIKE fallback),
 // and one-time import from a legacy .atlas/live.jsonl file.

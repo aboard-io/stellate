@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { dataOf, format } from './format.mjs';
 import { isWhole, sheetOf } from './kinds.mjs';
 import { CLASSES, tokenizeLines } from './tokens.mjs';
+import { extraLangs, extraScanExts, extraTestRefExts, extraTextExts, layoutFor, scanExtraSymbols } from './adapters.mjs';
 
 const require = createRequire(import.meta.url);
 const A = require('../../ui/lib/atlas/math.js');
@@ -33,28 +34,16 @@ const DEEP_BYTE_CAP = 48000;
 export const IMAGE_EXTS = new Set(['svg', 'png', 'webp', 'jpg', 'jpeg', 'gif', 'ico']);
 export const DATA_EXTS = new Set(['json', 'mid', 'midi', 'wasm', 'bin', 'ttf', 'woff2', 'wav', 'mp3', 'ogg', 'npz', 'als', 'webmanifest']);
 const TEXT_DATA_EXTS = new Set(['json', 'webmanifest']);
-const SCAN_EXTS = new Set(['go', 'rs', 'java', 'kt', 'swift', 'cs', 'rb', 'proto', 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'spl', 'md', 'css', 'py', 'html', 'sh', 'cmake', 'yml', 'yaml', 'inc']);
+const SCAN_EXTS = new Set(['go', 'rs', 'java', 'kt', 'swift', 'cs', 'rb', 'proto', 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'md', 'css', 'py', 'html', 'sh', 'cmake', 'yml', 'yaml', 'inc', ...extraScanExts]);
 const TEXT_EXTS = new Set([
   'go', 'rs', 'java', 'kt', 'swift', 'cs', 'rb', 'proto',
   'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx', 'cpp', 'cc', 'cxx', 'c', 'h', 'hpp', 'mm', 'inc',
-  'spl', 'md', 'txt', 'css', 'html', 'svg', 'xml', 'py', 'sh', 'cmake', 'tsv', 'csv',
+  'md', 'txt', 'css', 'html', 'svg', 'xml', 'py', 'sh', 'cmake', 'tsv', 'csv',
   'json', 'webmanifest', 'yml', 'yaml', 'conf', 'service', 'license', 'gitignore', 'editorconfig',
+  ...extraTextExts,
 ]);
 
-/** What kind of thing a file is, by the folder it is in: the same five in every product, one color and one place each (docs/ZUI-DESIGN.md, Kinds).
- * Color says the kind. The product is said by its place and its heading. */
-export const ROLES = [
-  { id: 'ui', name: 'Interface', color: '#7fa6d6', main: true, dirs: ['ui'] },
-  { id: 'engine', name: 'Engine', color: '#e29a72', main: true, dirs: ['src', 'wasm', 'cmake', 'third_party', 'plugins', 'CMakeLists.txt', '.clang-tidy', '.clang-format'] },
-  { id: 'tools', name: 'Tools', color: '#cdb565', main: false, dirs: [] },
-  { id: 'tests', name: 'Tests', color: '#86bf98', main: false, dirs: ['tests'] },
-  { id: 'docs', name: 'Docs', color: '#b59dcf', main: false, dirs: ['docs'] },
-];
-const roleOf = rel => {
-  const top = rel.split('/', 1)[0], hit = ROLES.find(q => q.dirs.includes(top));
-  return hit || (!rel.includes('/') && (/\.(md|txt)$/.test(rel) || rel === 'LICENSE') ? ROLES[4] : ROLES[2]);
-};
-/** The kinds of file in a repository that says nothing about itself (no products/products.json). They are told from the file's own path, as
+/** The kinds of file in a repository that has no custom layout adapter. They are told from the file's own path, as
  * tests and documents sit beside the code they are for in most of them. */
 export const PLAIN_ROLES = [
   { id: 'code', name: 'Code', color: '#7fa6d6', main: true, dirs: [] },
@@ -181,7 +170,7 @@ function isInsideRoot(absPath, realRoot) {
   }
 }
 
-/** Convert glob patterns from products/products.json (same semantics as tools/products.mjs). */
+/** Convert glob patterns (wildcards * and **) into a RegExp. */
 function globToRegex(g) {
   return new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$');
 }
@@ -337,7 +326,7 @@ const DECLARED = (() => {
 })();
 
 /**
- * Cheap single-pass symbol scanner for js/mjs/ts/cpp/h/spl/md.
+ * Cheap single-pass symbol scanner for js/mjs/ts/cpp/h/md/css/py and adapter extensions.
  * Returns [{ name, kind, line, endLine }] with 0-based line numbers.
  */
 export function scanSymbols(text, relPath) {
@@ -358,7 +347,6 @@ export function scanSymbols(text, relPath) {
   };
 
   if (ext === 'js' || ext === 'mjs' || ext === 'cjs' || ext === 'ts' || ext === 'tsx' || ext === 'jsx') {
-    const isCommandFile = relPath.startsWith('ui/os/app/') || text.includes('C.def') || text.includes('C.defs');
     for (let i = 0; i < lines.length; ++i) {
       const l = lines[i];
       if (!l || l.length > 500) continue;
@@ -372,22 +360,14 @@ export function scanSymbols(text, relPath) {
         add(m[1], 'class', i);
       } else if ((m = /^(?: {0,2})(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?(?:\([^)]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>|function\b)/.exec(l))) {
         add(m[1], 'function', i);
-      } else if ((m = /^(?: {0,2})(?:window|globalThis|root)\.(S88[A-Za-z0-9_]*)\s*=(?!=)/.exec(l))) {
-        add(m[1], 'class', i);
       } else if ((m = /^(?: {0,2})[A-Z]\.([a-zA-Z_][\w$]*)\s*=\s*(?:async\s+)?(?:\(|[a-zA-Z_$][\w$]*\s*=>|function\b)/.exec(l))) {
         add(m[1], 'function', i);
       }
-
-      if (isCommandFile) {
-        let cm;
-        if ((cm = /\bC\.def\(\s*['"]([a-zA-Z][\w.-]*)['"]/.exec(l))) {
-          add(cm[1], 'command', i);
-        } else if ((cm = /^\s*\{\s*id:\s*['"]([a-zA-Z][\w]*\.[a-zA-Z][\w.-]*)['"]/.exec(l))) {
-          add(cm[1], 'command', i);
-        } else if ((cm = /\bA\.labCommands\(\s*['"]([a-zA-Z][\w.-]*)['"]/.exec(l))) {
-          add(cm[1] + '.*', 'command', i);
-        }
-      }
+    }
+    const extra = scanExtraSymbols(text, relPath, ext, lines);
+    if (extra.length) {
+      raw.push(...extra);
+      raw.sort((a, b) => a.line - b.line);
     }
   } else if (ext === 'cpp' || ext === 'cc' || ext === 'cxx' || ext === 'c' || ext === 'h' || ext === 'hpp' || ext === 'mm') {
     const ctrl = new Set(['if', 'for', 'while', 'switch', 'catch', 'else', 'return', 'sizeof', 'static_assert', 'defined', 'decltype']);
@@ -418,22 +398,13 @@ export function scanSymbols(text, relPath) {
         }
       }
     }
-  } else if (ext === 'spl') {
-    for (let i = 0; i < lines.length; ++i) {
-      const l = lines[i];
-      if (!l || l[0] === '#') continue;
-      let m;
-      if ((m = /^(?:def|fn)\s+([A-Za-z_][\w-]*)\s*\(/.exec(l))) {
-        add(m[1], 'def', i);
-      } else if ((m = /^let\s+([A-Za-z_][\w-]*)\s*=/.exec(l))) {
-        add(m[1], 'def', i);
-      }
-    }
   } else if (ext === 'md') return scanMarkdown(lines);
   else if (ext === 'css') {
     for (let i = 0; i < lines.length; ++i) { const m = /^(?!\s|\/\*|\})([^{]+)\{/.exec(lines[i]); if (m) add(m[1].trim().slice(0, 72), 'rule', i); }
   } else if (ext === 'py') {
     for (let i = 0; i < lines.length; ++i) { const m = /^ {0,4}(?:async\s+)?(def|class)\s+(\w+)/.exec(lines[i]); if (m) add(m[2], m[1] === 'class' ? 'class' : 'function', i); }
+  } else {
+    raw.push(...scanExtraSymbols(text, relPath, ext, lines));
   }
   // Where nothing has a name of its own, a file is in the blocks that blank lines make of it, each called by its first words.
   if (!raw.length && lines.length > 12) for (let i = 0; i < lines.length; ++i) if (lines[i].trim() && (i === 0 || !lines[i - 1].trim()) && !/^\s/.test(lines[i])) add(lines[i].replace(/^[\s#/*<!-]+/, '').replace(/\s+/g, ' ').trim().slice(0, 60) || 'line ' + (i + 1), 'block', i);
@@ -523,7 +494,8 @@ function collectTestRefs(files, root, textCache) {
       s.add(rel);
     }
     // Explicit repo paths or filenames in strings
-    const fileRx = /\b([A-Za-z0-9_./-]+\.(?:js|mjs|ts|cpp|h|c|spl|json|css|html))\b/g;
+    const refExts = ['js', 'mjs', 'cjs', 'ts', 'cpp', 'h', 'hpp', 'c', 'json', 'css', 'html', ...extraTestRefExts].join('|');
+    const fileRx = new RegExp(`\\b([A-Za-z0-9_./-]+\\.(?:${refExts}))\\b`, 'g');
     while ((m = fileRx.exec(text))) {
       const token = m[1];
       if (token.includes('/')) testedPaths.add(token.replace(/^\.\//, ''));
@@ -1083,28 +1055,11 @@ export function buildIndex(rootDir) {
   const { files, fromGit } = discoverFiles(root, realRoot);
   const history = fromGit ? readGitHistory(root) : { lastTs: new Map(), commits: new Map(), ok: false };
 
-  // 2. Load products/products.json if present.
-  let prodSpec = null;
-  try {
-    prodSpec = JSON.parse(fs.readFileSync(path.join(root, 'products/products.json'), 'utf8'));
-  } catch { /* repo without products.json */ }
-
-  const prodRules = [];
-  if (prodSpec && Array.isArray(prodSpec.order)) {
-    for (const key of prodSpec.order) {
-      const p = prodSpec.products[key];
-      if (!p || !Array.isArray(p.files)) continue;
-      for (const g of p.files) prodRules.push({ key, rx: globToRegex(g) });
-    }
-  }
-  const roles = prodSpec ? ROLES : PLAIN_ROLES, groups = prodSpec ? null : folderGroups(files);
-  const productOf = rel => {
-    if (groups) return groups.get(rel);
-    for (const r of prodRules) if (r.rx.test(rel)) return r.key;
-    if (prodSpec.products && prodSpec.products.repo) return 'repo';
-    return 'main';
-  };
-  const roleFor = groups ? plainRole : roleOf;
+  // 2. Ask optional repository adapters for a custom top-level layout, else use generic folder groups.
+  const custom = layoutFor(root, files, { globToRegex });
+  const roles = custom ? custom.roles : PLAIN_ROLES, groups = custom ? null : folderGroups(files);
+  const productOf = rel => (custom ? custom.productOf(rel) : groups.get(rel));
+  const roleFor = custom ? custom.roleOf : plainRole;
 
   // 3. Scan files once: stats, line counts, symbols, test references.
   const textCache = new Map();
@@ -1171,7 +1126,7 @@ export function buildIndex(rootDir) {
   const fileNodes = new Map(); // relPath -> node
   const sysNode = makeNode({
     id: ROOT_ID,
-    name: prodSpec ? 'STELLATE 88' : path.basename(root),
+    name: custom ? custom.rootName : path.basename(root),
     kind: 'system',
     color: PRODUCT_COLOR,
     note: files.length + ' files',
@@ -1198,14 +1153,14 @@ export function buildIndex(rootDir) {
   const getProduct = key => {
     let p = productNodes.get(key);
     if (p) return p;
-    const spec = prodSpec && prodSpec.products && prodSpec.products[key];
+    const meta = custom ? custom.productMeta(key) : null;
     p = makeNode({
       id: 'p:' + key,
-      name: spec ? spec.name : groups ? groupName(key) : key,
+      name: meta ? meta.name : groups ? groupName(key) : key,
       kind: 'product',
       planned: true,
       color: PRODUCT_COLOR,
-      note: spec ? (spec.does || '') : key.includes('/') ? key : '',
+      note: meta ? (meta.note || '') : key.includes('/') ? key : '',
       parent: sysNode,
       product: key,
       depth: 1,
@@ -1229,7 +1184,7 @@ export function buildIndex(rootDir) {
   };
 
   const getFolder = (prodKey, dir, role) => {
-    if (groups ? dir === prodKey || !dir.startsWith(prodKey + '/') : role.dirs[0] === dir || dir === 'tools') return getPart(prodKey, role); // (a kind's own folder is the part itself)
+    if (groups ? dir === prodKey || !dir.startsWith(prodKey + '/') : custom.skipFolderWrap(dir, role)) return getPart(prodKey, role); // (a kind's own folder is the part itself)
     // (where the kind is the file's own, one folder can have a place in several parts, and each is a thing of its own)
     const fkey = prodKey + '/' + (groups ? role.id + '/' : '') + dir;
     let f = folderNodes.get(fkey);
@@ -1306,7 +1261,7 @@ export function buildIndex(rootDir) {
   for (const [rel, meta] of fileMeta) {
     const prodKey = productOf(rel);
     const dir = path.posix.dirname(rel);
-    const role = roleFor(rel), parent = dir === '.' ? getPart(prodKey, role) : getFolder(prodKey, dir, groups ? role : roleOf(dir + '/x'));
+    const role = roleFor(rel), parent = dir === '.' ? getPart(prodKey, role) : getFolder(prodKey, dir, groups ? role : custom.folderRoleOf(dir));
     const base = path.posix.basename(rel);
     const ageVal = tsSpan > 0 && meta.ts > 0 ? round2((meta.ts - minTs) / tsSpan) : (meta.ts > 0 ? 0.5 : 0);
     const churnVal = maxCommits > 0 ? round2(Math.log1p(meta.commits) / logMaxCommits) : 0;
@@ -1729,6 +1684,7 @@ export function buildIndex(rootDir) {
     root,
     realRoot,
     rootId: ROOT_ID,
+    about: Object.keys(extraLangs).length ? { langs: extraLangs } : undefined,
     /** the kinds there are, for a page's key */
     likes: () => roles.map(q => { const l = sysNode.children.flatMap(p => p.children.filter(k => k.role === q.id)); return { id: q.id, name: q.name, color: q.color, n: l.length, size: l.reduce((a, k) => a + k.size, 0) }; }).filter(q => q.n),
     fromGit,

@@ -1,4 +1,4 @@
-// HTTP server for the STELLATE 88 system atlas: serves chunks, syntax-highlighted content,
+// HTTP server for the system atlas: serves chunks, syntax-highlighted content,
 // search, paths, SSE change/live streams, and localhost-only POST /atlas/live.
 // Run directly: node tools/atlas/server.mjs [--port 8097] [--root <dir>]
 // Or mount in tools/serve.mjs via `import { atlas } from './atlas/server.mjs'`.

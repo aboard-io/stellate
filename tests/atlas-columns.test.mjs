@@ -1,7 +1,6 @@
 // node tests/atlas-columns.test.mjs
 import assert from 'node:assert/strict';
 import Space from '../ui/lib/atlas/space.js';
-import Song from '../ui/lib/atlas/source-song.js';
 import Columns from '../ui/lib/atlas/columns.js';
 import '../ui/lib/atlas/text-view.js';
 import View from '../ui/lib/atlas/columns-view.js';
@@ -82,16 +81,48 @@ for (let trial = 0; trial < 60; ++trial) {
   space.close();
 }
 
-const song = Song.create(() => ({
-  name: 'Music', sections: [{ scene: 'a', bars: 1 }],
-  scenes: [{ id: 'a', name: 'Chorus', pats: [0, 0] }],
-  tracks: ['Piano', 'Drums'].map(name => ({
-    name, patterns: [{ name: 'Take', notes: [{ s: 0, n: 60, l: 1 }] }]
-  }))
-}));
-const music = Space.create(song);
-await load(music, song.root);
-const part = 'song/p0', region = part + '/t0';
+// Multi-chunk generic source (folder -> section -> item -> leaf) exercising pending chunks,
+// typeahead, single-child path collapse, and address restoration with a standalone source.
+const part = 'book/p0', region = part + '/t0', second = part + '/t1';
+const bookChunks = new Map([
+  ['book', {
+    v: 1, id: 'book', rev: 'r0', aspect: 1.6,
+    ids: ['book', part], up: [-1, 0], names: ['Book', 'Chapter'],
+    kinds: ['folder', 'part'], kind: [0, 1], colors: ['#c9cfd0'], color: [0, 0],
+    size: [2, 2], more: [0, 1], rects: [0, 0, 1, 1, 0, 0, 1, 1], notes: ['', '2 parts'],
+  }],
+  [part, {
+    v: 1, id: part, rev: 'r1', aspect: 1.6,
+    ids: [part, region, second], up: [-1, 0, 0], names: ['Chapter', 'Piano', 'Drums'],
+    kinds: ['part', 'item'], kind: [0, 1, 1], colors: ['#c9cfd0'], color: [0, 0, 0],
+    size: [2, 1, 1], more: [0, 3, 3], rects: [0, 0, 1, 1, 0, 0, 0.5, 1, 0.5, 0, 0.5, 1], notes: ['2 parts', '1 note', '1 note'],
+  }],
+  [region, {
+    v: 1, id: region, rev: 'r2', aspect: 1.6,
+    ids: [region, region + '/n0'], up: [-1, 0], names: ['Piano', 'C4'],
+    kinds: ['item', 'leaf'], kind: [0, 1], colors: ['#c9cfd0'], color: [0, 0],
+    size: [1, 1], more: [0, 0], rects: [0, 0, 1, 1, 0, 0, 1, 1], notes: ['1 note', ''],
+  }],
+  [second, {
+    v: 1, id: second, rev: 'r3', aspect: 1.6,
+    ids: [second, second + '/n0'], up: [-1, 0], names: ['Drums', 'Kick'],
+    kinds: ['item', 'leaf'], kind: [0, 1], colors: ['#c9cfd0'], color: [0, 0],
+    size: [1, 1], more: [0, 0], rects: [0, 0, 1, 1, 0, 0, 1, 1], notes: ['1 note', ''],
+  }],
+]);
+const book = {
+  root: 'book',
+  chunk: async id => bookChunks.get(id) || null,
+  content: async id => ({ type: 'text', lines: [id], total: 1 }),
+  path: async id => {
+    if (id === 'book') return ['book'];
+    if (id === part) return ['book', part];
+    if (id === region || id === second) return ['book', part, id];
+    return ['book'];
+  },
+};
+const music = Space.create(book);
+await load(music, book.root);
 assert.equal(read(music, part).pending.id, part);
 await load(music, part);
 const chorus = read(music, part);
@@ -258,7 +289,7 @@ async function advance() {
   }
 }
 const atlas = S88Atlas.create(host, {
-  source: song, address: true,
+  source: book, address: true,
   traits: n => n.more & 2 ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null
 });
 const access = Access.mount(host, atlas);
@@ -297,4 +328,4 @@ access.close();
 atlas.close();
 await advance();
 assert.equal(frames.size, 0);
-console.log('Browser passed 12,000 random steps, 10,000 rows, song chunks and addresses');
+console.log('Browser passed 12,000 random steps, 10,000 rows, nested chunks and addresses');

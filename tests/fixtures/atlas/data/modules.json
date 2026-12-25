@@ -1,0 +1,41 @@
+{
+  "about": "Modules in the fixture repository and what each owns.",
+  "order": ["web", "lib", "engine", "data", "docs"],
+  "modules": {
+    "web": {
+      "kind": "app",
+      "name": "Web",
+      "does": "Browser page, worker and stylesheet",
+      "uses": ["lib"],
+      "files": ["web/**"]
+    },
+    "lib": {
+      "kind": "shared",
+      "name": "Library",
+      "does": "Math helpers, layout distribution and catalog data",
+      "uses": [],
+      "files": ["lib/**", "tests/math.test.mjs"]
+    },
+    "engine": {
+      "kind": "native",
+      "name": "Engine",
+      "does": "C++ oscillator, filter and CMake build",
+      "uses": [],
+      "files": ["src/**", "cmake/**", "CMakeLists.txt", "tests/dsp.test.cpp"]
+    },
+    "data": {
+      "kind": "data",
+      "name": "Data",
+      "does": "Structured tables, indexes and configuration",
+      "uses": [],
+      "files": ["data/**", "assets/**", "package.json"]
+    },
+    "docs": {
+      "kind": "docs",
+      "name": "Docs",
+      "does": "Guides and reference notes",
+      "uses": [],
+      "files": ["docs/**"]
+    }
+  }
+}

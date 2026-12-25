@@ -1,7 +1,6 @@
 # The math of the zoomable interface
 
-All of it, with nothing about a web page in it. `ui/lib/atlas/math.js` and `lock.js` are this in JavaScript. A port in another language (C++ for the
-Mac, iOS and the plug-ins, a terminal, the pads of a Move) is right when it gives the same answers to `tests/atlas-vectors.json`.
+All of it, with nothing about a web page in it. `ui/lib/atlas/math.js` and `lock.js` are this in JavaScript. A port in another language (C++ for native apps, a terminal, or hardware controllers) is right when it gives the same answers to `tests/atlas-vectors.json`.
 
 A host gives the core four things: the size of its window, gestures as numbers, the time, and chunks. The core gives back a **display list**
 ([12](#12-what-the-core-gives-a-renderer)). It never asks what a pixel, a mouse or a font is.
@@ -94,7 +93,7 @@ moves things. So: a few classes of size, the largest first, and in a class the o
 
 **Moved** is measured: the mean of how far the middles of the things that stayed went, over the diagonal. An edit to one file must give under 0.01.
 
-A song, or anything along time, is not packed. Across is time, $x = \text{bars}$, and the rows are in their own order.
+Anything along time is not packed. Across is time, and the rows are in their own order.
 
 ## 10. Lock
 

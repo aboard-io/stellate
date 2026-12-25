@@ -1,5 +1,5 @@
 // @ts-check
-// Stellate 88 — Surface Core Camera & Viewport Utilities (MIT)
+// Surface core: camera & Viewport Utilities (MIT)
 // Zero-dependency 2D infinite-canvas camera math:
 //   - van Wijk & Nuij (2003) smooth pan+zoom trajectories
 //   - cursor-anchored zooming and rectangle framing with insets

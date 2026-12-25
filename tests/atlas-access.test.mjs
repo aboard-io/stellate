@@ -5,20 +5,37 @@ import Access from '../ui/lib/atlas/access.js';
 import Marks from '../ui/lib/atlas/marks.js';
 import Scene from '../ui/lib/atlas/scene.js';
 import Space from '../ui/lib/atlas/space.js';
-import Song from '../ui/lib/atlas/source-song.js';
 const { tree, card, size, say } = Access;
-const source = Song.create(() => ({ name: 'Studio', sections: [{ scene: 's', bars: 2 }],
-  scenes: [{ id: 's', name: 'Verse', pats: [0, 0] }],
-  tracks: ['Bass', 'Lead'].map(name => ({ name, patterns: [{ name: 'Take', notes: [{ s: 0, l: 4, n: 60 }] }] })) }));
+const part = 'root/p0', bass = part + '/t0', lead = part + '/t1';
+const chunks = new Map([
+  ['root', {
+    v: 1, id: 'root', rev: 'r0', aspect: 1.6,
+    ids: ['root', part], up: [-1, 0], names: ['Studio', 'Verse'],
+    kinds: ['folder', 'part'], kind: [0, 1], colors: ['#c9cfd0'], color: [0, 0],
+    size: [2, 2], more: [0, 1], rects: [0, 0, 1, 1, 0, 0.12, 1, 0.88], notes: ['', ''],
+  }],
+  [part, {
+    v: 1, id: part, rev: 'r1', aspect: 1.6,
+    ids: [part, bass, lead], up: [-1, 0, 0], names: ['Verse', 'Bass', 'Lead'],
+    kinds: ['part', 'item'], kind: [0, 1, 1], colors: ['#c9cfd0'], color: [0, 0, 0],
+    size: [2, 1, 1], more: [0, 1, 1], rects: [0, 0, 1, 1, 0, 0.12, 1, 0.42, 0, 0.56, 1, 0.42], notes: ['', '', ''],
+  }],
+  [bass, {
+    v: 1, id: bass, rev: 'r2', aspect: 1.6,
+    ids: [bass, bass + '/n0'], up: [-1, 0], names: ['Bass', 'C4'],
+    kinds: ['item', 'leaf'], kind: [0, 1], colors: ['#c9cfd0'], color: [0, 0],
+    size: [1, 1], more: [0, 0], rects: [0, 0, 1, 1, 0.05, 0.15, 0.9, 0.7], notes: ['', ''],
+  }],
+]);
+const source = { root: 'root', chunk: async id => chunks.get(id) || null };
 const space = Space.create(source);
 const load = async id => {
   space.begin(); space.get(id, 0); space.end();
   await new Promise(ok => setImmediate(ok));
 };
-const part = 'song/p0', bass = part + '/t0';
 assert.deepEqual(tree(space, {}, null), []);
 const lengths = [];
-for (const id of ['song', part, bass]) {
+for (const id of ['root', part, bass]) {
   await load(id);
   const before = space.size, rows = tree(space, {}, bass);
   assert.deepEqual(space.size, before);
@@ -32,7 +49,7 @@ assert.deepEqual(rows.map(r => [r.level, r.setsize, r.posinset, r.expanded]),
 assert.equal(r.chosen, true);
 assert(r.box.y < rows[4].box.y);
 assert(rows[3].box.x >= r.box.x && rows[3].box.y >= r.box.y);
-assert.equal(tree(space, { expanded: new Set(['song']) }, part).length, 2);
+assert.equal(tree(space, { expanded: new Set(['root']) }, part).length, 2);
 const news = [1, 3, 2].map(at => ({ who: 'Agent A', id: bass, at, verb: at === 2 ? 'read' : 'edit', what: 'take' }));
 const notes = [{ on: bass, text: 'Keep', moved_from: 'Old' }, { on: bass, deleted_at: 'then' }, { on: part }];
 const c = card(r, news, notes, [{ id: part, dir: 'in' }]);
@@ -99,7 +116,7 @@ for (const u of [1,2,3,4]) {
   const scene = Scene.create({ space, unit: u, measure }), win = { w: 1280, h: 800 };
   for (const z of [400, 1200, 2300, 4400]) {
     const { list } = scene.build({ x: 0, y: 0, z }, win, 16, { still: true });
-    verify(Marks.build(scene.shown, win, { list, measure, u, doing: news, notes, ancestor: () => 'song' }), list, win);
+    verify(Marks.build(scene.shown, win, { list, measure, u, doing: news, notes, ancestor: () => 'root' }), list, win);
   }
   const s = { id: 'a', x: 0, y: 0, w: 1280, h: 800, size: 100, near: true };
   const list = [{ op: 'text', x: 600, y: 404, size: 16*u, text: 'Name', weight: 600, id: 'a', role: 'face' }];

@@ -1,5 +1,5 @@
 // Live collaboration, agent activity, presence, typing, chat, worktrees, notes, reviews,
-// WebSocket (/atlas/ws), and permissions for STELLATE 88 (docs/ZUI.md §9 & §13, ZUI-LIVE.md).
+// WebSocket (/atlas/ws), and permissions for the live atlas (docs/ZUI.md §9 & §13, ZUI-LIVE.md).
 // Persists via tools/atlas/store.mjs (.atlas/atlas.sqlite or in-memory twin); zero SQL here.
 // Presence, cursors, and typing are strictly ephemeral and NEVER written to the store.
 // MIT

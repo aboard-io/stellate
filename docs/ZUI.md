@@ -3,15 +3,15 @@
 One idea, used everywhere: everything there is has a place on one surface. You move over it like a map. What you want to work on
 locks to the window, at its normal size, and lets go when you pull away.
 
-The same engine (`ui/lib/atlas/`) shows three spaces:
+The same engine (`ui/lib/atlas/`) shows any hierarchical or timed space through a `Source`:
 
 | Space | What is on it | Where it comes from |
 | --- | --- | --- |
-| The song | Tracks, parts, devices, along time | The page |
-| The library | Sounds, effects, genres, studios, the manual | The page's lists |
-| The system | Products, folders, files, symbols, code, assets, components, and what is running | `tools/atlas/` |
+| A repository | Modules, folders, files, symbols, code, assets, and what is running | `tools/atlas/` |
+| Structured trees | Encyclopedias, documents, tables, or any custom tree | `tools/atlas/spaces/` |
+| Time | Events along a zoomable timeline from centuries to days | `ui/atlas-time.html` |
 
-The math, with no web page in it, is in [ZUI-MATH.md](ZUI-MATH.md). How it looks and behaves for a person is in [ZUI-DESIGN.md](ZUI-DESIGN.md). [The surface](SURFACE.md) is the page as it is today. This is what it is moving to, and the rules for anything new.
+The math, with no web page in it, is in [ZUI-MATH.md](ZUI-MATH.md). How it looks and behaves for a person is in [ZUI-DESIGN.md](ZUI-DESIGN.md).
 
 ## 1. Chunks, not everything
 
@@ -48,7 +48,7 @@ A name is shown once: as a face when far, as a heading when near, never both. Na
 
 ## 4. Lock and unlock
 
-A thing worked by hand has a normal size: notes, a mixer, a form, a file being edited. It does not zoom. It **locks**.
+A thing worked by hand has a normal size: a table, a form, a document, a file being edited. It does not zoom. It **locks**.
 
 | State | What it is | What ends it |
 | --- | --- | --- |
@@ -68,7 +68,7 @@ under 0.6, or 0.45 in something with a zoom of its own, where the pinch must als
 
 **After unlocking** the eye is where the thing covers 62% of the window, or where you came from if you came by a press. It cannot lock again until the gesture that unlocked it has ended.
 
-**Inside**, one finger or the wheel scrolls, and the edges do not leak: scrolling past the end does nothing to the map. A pinch is the thing's own zoom if it has one. Undo, play and find work as everywhere.
+**Inside**, one finger or the wheel scrolls, and the edges do not leak: scrolling past the end does nothing to the map. A pinch is the thing's own zoom if it has one. Undo and find work as everywhere.
 
 **One at a time.** Going from one locked thing to another flies across the map: out, over, and in, so you know where you went.
 
@@ -148,12 +148,12 @@ One kind of news, from anything that works on the system: `Doing { who, kind: 'a
 
 ## 10. Connections that are not the tree
 
-Imports, calls, commands to their module, a send to its return. There are thousands, and all of them at once say nothing. So:
+Imports, calls, includes, a test to what it tests. There are thousands, and all of them at once say nothing. So:
 
 1. **Nothing is drawn until asked for**, but each thing may say how many: "used by 14, uses 6".
 2. **One thing's**, when it is chosen and links are on: what it uses and what uses it, rolled up to what is now drawn. A link into a folder that is closed ends at the folder, with its count as its width. At most 12 each way, the
    heaviest, and "and 9 more". In is one color with one dash, out another. They follow the borders between things, gathered where they go the same way, never across a name.
-3. **Between modules**, when the space is far: only links between the products now in sight, at most 2 a product, those above the usual (more than their sizes would lead one to expect), and always every link that goes against the layers (a cycle).
+3. **Between modules**, when the space is far: only links between the top modules now in sight, at most 2 a module, those above the usual (more than their sizes would lead one to expect), and always every link that goes against the layers (a cycle).
 4. **All of them** is a table, not a drawing: modules by modules, in an order that puts cycles in blocks on the diagonal. It is a classic view: it locks.
 
 ## 11. Calm: seeing less
@@ -172,7 +172,7 @@ Not a mode beside the map. The map has these always, and a test holds each.
 - **Contrast**: three grounds (paper, white, black) at 7 to 1 for words, 3 to 1 for edges; color is never the only sign.
 - **One at a time**: the thing chosen, alone, as large as the window will hold, with where it is, what is in it, what is beside it, and the news and notes on it, all as text. The arrows walk the same map. It is the map with one thing on it, not another page.
 - **As a tree**: the same things as a real tree in the page (roles, levels, "3 of 12"), always there for a screen reader and shown when wanted. It holds what is held, no more, and grows as it is walked.
-- **Said**: every command says what it did in one sentence ("Studio, 412 files, 3 being worked on"), once, and never while moving.
+- **Said**: every command says what it did in one sentence ("Core, 412 files, 3 being worked on"), once, and never while moving.
 - **The eye follows** the chosen thing, and a magnifier (the system's own) finds a real focus to follow. All targets are 44 or more. All of it works at 400% browser zoom and with colors forced.
 
 ## 13. The phone first
@@ -201,13 +201,13 @@ A map of nameless boxes says nothing. **No box is drawn unless its name can be r
 
 ## 15. The same kind of thing looks the same
 
-What comes again and again in a space (docs in every product, drums in every section) is said once, by color, sign and place, and not by reading its name each time.
+What comes again and again in a space (docs or tests in every module) is said once, by color, sign and place, and not by reading its name each time.
 
 - **Color is the kind**, and there are at most six. What a thing belongs to is said by where it is and by the heading over it. A layer (age, churn) takes the color's place while it is on; the sign stays.
-- **The same place**: every product has one plan. What it is made of is large and on top, Interface then Engine; Tools, Tests and Docs are a row along the bottom, always in the same thirds.
-- **Kinds stay shut from far out.** A kind opens only when it is large (an extent of 416, or most of the window), so the first picture is the products and their few kinds, and no more.
+- **The same place**: every module has one plan. What it is made of is large and on top, with secondary kinds (data, tests, docs) in a row along the bottom in fixed positions.
+- **Kinds stay shut from far out.** A kind opens only when it is large (an extent of 416, or most of the window), so the first picture is the modules and their few kinds, and no more.
 - **The key is the filter.** The kinds are listed in the bar with their colors and signs. Pressing one lights it everywhere and says how many; again, and all is as it was (`see.like`).
-- **Turned about** (`see.turn`): the same parts grouped by kind and then by product. Each part flies from its old place to its new one, so the eye keeps hold of it.
+- **Turned about** (`see.turn`): the same parts grouped by kind and then by module. Each part flies from its old place to its new one, so the eye keeps hold of it.
 - A Source gives `like` and `likes` in its chunks, and `turned({ turn, tall })` if it can. It is the first level alone that is laid again: a part's chunk is in fractions of the part, so it goes into any box.
 
 ## 16. Headings stay small
@@ -225,7 +225,7 @@ Where the eye is, what is open, the filter and the turn are in the address, so a
 
 ## 18. Opened, a file is what it says
 
-- **Set to be read**: Markdown is a page, a sheet a table, JSON and objects in code a tree or a table, a genre its harmony and beat ([ZUI-KINDS.md](ZUI-KINDS.md)). **Source** has the text as it is written.
+- **Set to be read**: Markdown is a page, a sheet a table, JSON and objects in code a tree or a table, a package file its scripts and dependencies ([ZUI-KINDS.md](ZUI-KINDS.md)). **Source** has the text as it is written.
 - **In its own order.** What is cut into parts keeps the order it has in the file, and names with numbers are in the order of the numbers.
 - **Lines wrap** on a phone, with a sign where they do. Nothing is read by moving sideways.
 - **Its neighbours** are in a strip above it, with names and pictures. A press opens one.

@@ -1,0 +1,4 @@
+{
+  "broken": NaN,
+  "note": "Intentional invalid JSON fixture for parser error-handling checks."
+}

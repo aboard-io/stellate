@@ -1,4 +1,4 @@
-// Static site exporter for the STELLATE 88 system atlas: writes chunks, tokenized content,
+// Static site exporter for the system atlas: writes chunks, tokenized content,
 // image assets, manifest.json, and a single compact search.json so ui/lib/atlas/source-http.js
 // can browse and search the entire repository with no server.
 // Usage: node tools/atlas/export.mjs <out-dir> [--root <repo-dir>]

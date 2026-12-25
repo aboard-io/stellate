@@ -24,7 +24,7 @@ for (const bits of [8, 16, 24, 32]) { const q = wavPeaks(wav(2, bits, Array.from
 assert.equal(wavPeaks(wav(1, 16, [])), null); assert.equal(wavPeaks(Buffer.from('RIFF')), null);
 const song = Buffer.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96, 77, 84, 114, 107, 0, 0, 0, 25, 0, 255, 81, 3, 7, 161, 32, 0, 0x90, 60, 100, 96, 60, 0, 0, 64, 90, 0x81, 0x40, 0x80, 64, 0, 0, 255, 47, 0]), notes = midiNotes(song); assert(notes); assert.deepEqual(notes.map(q => [q.k, +q.a.toFixed(3), +q.b.toFixed(3)]), [[60, 0, 0.5], [64, 0.5, 1.5]]);
 let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 4000; ++i) { const b = Buffer.from(i % 2 ? song : wav(1 + i % 3, 16, [0.1, 0.2, 0.3, 0.4])).subarray(0, i % 7 ? undefined : Math.floor(rnd() * 48)); for (let k = 0; k < 4 && b.length; ++k) b[Math.floor(rnd() * b.length)] = Math.floor(rnd() * 256); wavPeaks(b); midiNotes(b); mp3Peaks(b); } // (whatever is in a file, it neither throws nor hangs)
-const root = new URL('..', import.meta.url).pathname; let made = 0; const t0 = performance.now(); for (const f of (await import('node:child_process')).execFileSync('git', ['ls-files', '*.wav', '*.mid', '*.mp3', '*.ttf', '*.woff2'], { cwd: root, encoding: 'utf8' }).trim().split('\n')) { const q = await picture(path.join(root, f), f.split('.').pop() || ''); assert(q && !/NaN|Infinity|undefined/.test(q.svg.replace(/base64,[^)]*/, '')), f); assert(q.svg.length < 3e6, f + ' ' + q.svg.length); ++made; } console.log(`media: ${made} files pictured in ${Math.round(performance.now() - t0)} ms`);
+const root = new URL('..', import.meta.url).pathname, mediaDir = path.join(root, 'tests/fixtures/atlas/assets'); let made = 0; const t0 = performance.now(); for (const f of fs.readdirSync(mediaDir).filter(x => /\.(wav|mid|mp3|ttf|woff2)$/.test(x)).sort()) { const q = await picture(path.join(mediaDir, f), f.split('.').pop() || ''); assert(q && !/NaN|Infinity|undefined/.test(q.svg.replace(/base64,[^)]*/, '')), f); assert(q.svg.length < 3e6, f + ' ' + q.svg.length); ++made; } assert(made >= 2, 'expected fixture media files'); console.log(`media: ${made} fixture files pictured in ${Math.round(performance.now() - t0)} ms`);
 
 // ---- the form of what is in a file (docs/ZUI-DESIGN.md): a box is for what has something in it
 {
@@ -47,6 +47,7 @@ const root = new URL('..', import.meta.url).pathname; let made = 0; const t0 = p
       if (i) assert(!(c.kind === 'record' && n.children[i - 1].kind === 'record'), 'two lists of values side by side'); walk(c); }); };
     walk(top); const all = read.join('\n'), words = JSON.stringify(v).match(/w\d+/g) || []; let at = 0;
     if (!/k\d+ .*k\d+/.test(all)) for (const w of words) { const n = all.indexOf(w, at); assert(n >= 0, 'lost or out of order: ' + w); at = n; }
-    for (const w of words) assert(all.includes(w), 'lost: ' + w);
+    const have = new Set(all.match(/w\d+/g) || []);
+    for (const w of words) assert(have.has(w), 'lost: ' + w);
   }
 }

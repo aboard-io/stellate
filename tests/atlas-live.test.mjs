@@ -1,4 +1,4 @@
-// Tests and measurements for STELLATE 88 live atlas: SQLite store (WAL, FK, migrations,
+// Tests and measurements for the live atlas: SQLite store (WAL, FK, migrations,
 // FTS5, two processes, SIGKILL crash recovery, live.jsonl import), RFC 6455 WebSocket
 // (/atlas/ws: 200 sockets, fragments, ping/pong, hostile frames, slow-reader drop),
 // chat (#refs, @mentions, real delete, unread), permissions, hostile HTTP, 50p+12a walk,
@@ -16,6 +16,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 import { buildIndex } from '../tools/atlas/index.mjs';
+import { yardstick } from './atlas/yardstick.mjs';
 import { startServer } from '../tools/atlas/server.mjs';
 import {
   openStore,
@@ -1829,7 +1830,8 @@ await runPart('8-say-cli-hooks-source-http', async () => {
     }
     metrics.sayNoServerP50Ms = percentile(sayTimes, 0.5);
     metrics.sayNoServerMaxMs = Math.max(...sayTimes);
-    ok(metrics.sayNoServerP50Ms < 60, `say.mjs median ${metrics.sayNoServerP50Ms.toFixed(1)} ms < 60 ms`);
+    const sayLimit = yardstick().limit(60);
+    ok(metrics.sayNoServerP50Ms < sayLimit, `say.mjs median ${metrics.sayNoServerP50Ms.toFixed(1)} ms < ${sayLimit.toFixed(0)} ms`);
 
     const hookPre = parseHookEvent({
       hook_event_name: 'PreToolUse',

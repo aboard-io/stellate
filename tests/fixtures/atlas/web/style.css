@@ -1,0 +1,29 @@
+/* Fixture stylesheet */
+:root {
+  --bg: #f4f3ee;
+  --surf: #ffffff;
+  --ink: #111111;
+  --accent: #1d5bff;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+
+.panel {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--surf);
+  border: 1px solid #d4d1c7;
+}
+
+@media (max-width: 600px) {
+  .panel {
+    flex-direction: column;
+    padding: 8px;
+  }
+}
