@@ -1,0 +1,24 @@
+# @title Fine weather today
+# @about A Cantonese sentence on a tune that goes the way its tones go
+
+let example = {
+  name: "Fine weather today",
+  native: "今日天氣好好",
+  said: "gam yat tin hay ho ho",
+  kind: "tone language",
+  place: "Hong Kong, Macau and Guangdong",
+  region: "East Asia",
+  who: "Writers of songs in Cantonese",
+  bpm: 96,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "g4@4 d4@4 g4@4 e4@4 | g4@4 g4@8 -@4", words: "gam jat tin hei hou hou", tones: "H L H M H H", say: {gam: "G AA1 M", jat: "Y AH1 T", tin: "T IY1 N", hei: "HH EY1", hou: "HH OW1"}, rows: ["d4", "e4", "g4"], labels: ["low", "mid", "high"], lang: "IPA"},
+  ],
+  marks: [{at: 0, len: 8, says: "Today: high, then low"}, {at: 8, len: 8, says: "Weather: high, then mid"}, {at: 16, len: 12, says: "Very good: two tones that end high"}],
+  use: "The tune goes up where the words go up, and down where they go down. Sung against the tones, the words are hard to follow or are other words.",
+  varies: "Cantonese has six tones. For a tune they work as three heights, by where each tone ends. Songs in Mandarin mostly do not follow the tones.",
+  sure: "varies",
+  source: ["Wikipedia: Cantonese phonology", "General knowledge of song writing in Cantonese: to be looked at by a singer", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/hong-kong/fine-weather" thing=example play=true

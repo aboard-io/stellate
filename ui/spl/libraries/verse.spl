@@ -1,0 +1,130 @@
+# VERSE, part of SPL's standard library: the steps of a lesson on words and singing (ui/spl/studios/theory-words). A short
+# line of the theory shelf is sung round and round, and each step asks for one thing done to it. The surface "words"
+# (ui/os/app/words-room.js) measures it.
+#   use "room"
+#   use "verse"
+#   let room = {title: "WORDS", surface: "words", lesson: [ starting(beating("Find it", "Tap the strong words.", "strong", 8, "..."), "words/everywhere/strong-on-the-beat") ]}
+# A syllable is counted from 0, a place in the line in steps from 0, four to a beat.
+
+# ---- what a step asks
+# tap N times in time. ON: "beats", "strong", "syllables", "heavy", "flips", "rhymes", "enter", or a list of steps
+def beating(goal, ask, on, n, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "taps"}], check: {sung: {tap: {n: n, on: on}}}, recap: recap}
+end
+# change the line until CHECK is so. CAN is what the hand may do: "slide" "move" "pitch" "long" "notes" "flip" "weigh". MOVES is one way to do it
+def changing(goal, ask, can, check, moves, recap)
+  return {set: {}, goal: goal, ask: ask, can: can, moves: moves, show: [{do: "moves"}], check: {sung: check}, recap: recap}
+end
+# choose one of several, and it is the one asked for: AMONG a list of choice(...), WANT its number from 0
+def choosing(goal, ask, among, want, recap)
+  let w = among[want]
+  let check = {is: {}}
+  let move = {do: "set", what: w.what, value: w.value}
+  if w.what == "use"
+    check = {use: w.value}
+    move = {do: "use", id: w.value}
+  else
+    let is = {}
+    is[w.what] = w.value
+    check = {is: is}
+  end
+  return {set: {}, goal: goal, ask: ask, choose: among, moves: [move], show: [{do: "moves"}], check: {sung: check, waits: true}, recap: recap}
+end
+# hear every one of several
+def comparing(goal, ask, among, recap)
+  let values = []
+  let moves = []
+  for x in among
+    push(values, x.value)
+    if x.what == "use"
+      push(moves, {do: "use", id: x.value, wait: 3500})
+    else
+      push(moves, {do: "set", what: x.what, value: x.value, wait: 3500})
+    end
+  end
+  return {set: {}, goal: goal, ask: ask, choose: among, moves: moves, show: [{do: "moves"}], check: {sung: {both: {what: among[0].what, values: values}}, waits: true}, recap: recap}
+end
+# a slider moved to between LO and HI. D is slider(...)
+def sliding(goal, ask, d, lo, hi, recap)
+  let mid = round((lo + hi) / 2)
+  return {set: {}, goal: goal, ask: ask, dials: [d], moves: [{do: "set", what: d.what, value: mid}], show: [{do: "moves"}], check: {sung: {between: {what: d.what, lo: lo, hi: hi, from: d.lo, to: d.hi, unit: d.unit}}, waits: true}, recap: recap}
+end
+# listen for so many seconds, then press Next
+def listening(goal, ask, secs, recap)
+  return {set: {}, goal: goal, ask: ask, show: [], check: {listened: secs}, recap: recap}
+end
+# your own: at least N things changed
+def writing(goal, ask, can, n, recap)
+  return {set: {}, goal: goal, ask: ask, can: can, show: [], check: {sung: {made: n}}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def taking(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {sung: {kept: true}}, recap: recap}
+end
+
+# ---- what they are made of
+# a button: WHAT is "use" (a line of the shelf, by its name), "bpm", or a way of singing
+def choice(what, value, label)
+  return {what: what, value: value, label: label}
+end
+# a slider from LO to HI
+def slider(what, label, lo, hi, unit)
+  return {what: what, label: label, lo: lo, hi: hi, unit: unit}
+end
+
+# ---- what a step starts from, and what else it shows
+# a line of the shelf, as it stands there
+def starting(s, id)
+  let x = s.set
+  x.use = id
+  s.set = x
+  return s
+end
+# with these changes made to it first
+def after(s, moves)
+  let x = s.set
+  x.moves = moves
+  s.set = x
+  return s
+end
+# sung this way: {beat: "pulse", apart: 0}
+def sungwith(s, o)
+  let x = s.set
+  x.o = o
+  s.set = x
+  return s
+end
+# at this tempo
+def attempo(s, bpm)
+  let x = s.set
+  x.bpm = bpm
+  s.set = x
+  return s
+end
+# only these syllables can be changed
+def onlythese(s, cells)
+  s.only = cells
+  return s
+end
+# what stands on the pad
+def padsays(s, words)
+  s.pad = words
+  return s
+end
+# buttons beside the step's own task
+def offering(s, among)
+  s.choose = among
+  return s
+end
+# sliders beside the step's own task
+def turning(s, dials)
+  s.dials = dials
+  return s
+end
+# when it is done it is heard until Next is pressed
+def heardout(s)
+  let x = s.check
+  x.waits = true
+  s.check = x
+  return s
+end

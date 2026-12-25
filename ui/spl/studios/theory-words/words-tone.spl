@@ -1,0 +1,20 @@
+# @title When a word is a tune
+# @icon oVOICE
+# @order 3
+# @about Languages where height is part of the word: Yoruba and Cantonese
+use "room"
+use "verse"
+
+let room = {
+  title: "When a word is a tune", surface: "words",
+  lesson: [
+    starting(beating("Three sentences", "Tap each syllable. Your mouth would make the same sounds all three times.", "syllables", 6, "He jumped. He is forward. He asks for pardon. In Yoruba only the height of the last syllable tells them apart."), "words/west-africa/yoruba-three-tones"),
+    after(changing("Set the tones", "Every syllable is in the middle. Move each one to the height written on it.", ["pitch"], {tones: true}, [{do: "pitch", k: 0, by: 1}, {do: "pitch", k: 1, by: 1}, {do: "pitch", k: 2, by: 1}, {do: "pitch", k: 4, by: 1}, {do: "pitch", k: 5, by: -1}], "High, mid and low are tones. In Nigeria teachers call them mi, re and do."), [{do: "level", row: 1}]),
+    onlythese(starting(changing("Say something else", "The second sentence says he is forward. Make it say he jumped.", ["pitch"], {stands: [[3, 2]]}, [{do: "pitch", k: 3, by: 1}], "One step up, and it is another word. A tune that forgets this says things nobody meant."), "words/west-africa/yoruba-three-tones"), [3]),
+    comparing("The drum says it", "Hear the voice, then the drum.", [choice("use", "words/west-africa/yoruba-three-tones", "Voice"), choice("use", "words/west-africa/talking-drum", "Drum")], "No vowels, no consonants, and people know the phrase. The dundun, squeezed under the arm, is called a talking drum."),
+    starting(beating("Fine weather", "Now Cantonese: the weather is very good today. Tap each syllable.", "syllables", 6, "Cantonese has six tones. For a tune they work as three heights, by where each one ends."), "words/hong-kong/fine-weather"),
+    after(changing("Make the tune fit", "Go up where the words go up, and down where they go down.", ["pitch"], {ways: true}, [{do: "pitch", k: 0, by: 1}, {do: "pitch", k: 1, by: -1}, {do: "pitch", k: 2, by: 1}, {do: "pitch", k: 4, by: 1}, {do: "pitch", k: 5, by: 1}], "Song writers in Hong Kong fit words to a tune this way. The steps may be any size, as long as they go the right way."), [{do: "level", row: 1}]),
+    starting(writing("Your own tune", "Change three things. See which words you have broken.", ["pitch", "long"], 3, "In a tone language the words are already half a melody."), "words/hong-kong/fine-weather"),
+    taking("Add your line to your song.", "Height can be feeling, as in English, or part of the word itself.")
+  ]
+}

@@ -1,0 +1,22 @@
+# @title Rhyme on four
+# @about Two bars of rap with the rhymes on the fourth beat
+
+let example = {
+  name: "Rhyme on four",
+  kind: "flow",
+  place: "New York, then everywhere",
+  region: "North America",
+  who: "MCs, from the 1970s on",
+  bpm: 84,
+  parts: [
+    {name: "VOICE", sound: "Cantor, sung", text: "a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 f3@2 g3@1 g3@1 | a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 f3@2 g3@1 g3@1", flat: true, words: "'light on the 'stair and a 'coat in the 'hall and a 'key on the 'hook and a 'name on the 'wall got a", rhymes: "0 0 0 0 0 0 0 0 0 a 0 0 0 0 0 0 0 0 0 0 0 a 0 0"},
+  ],
+  marks: [{at: 12, len: 2, says: "hall, on the fourth beat"}, {at: 28, len: 2, says: "wall, on the fourth beat"}],
+  use: "Four beats, a strong word on each, and the rhyme on the last. Each bar sounds closed.",
+  varies: "Early records mostly do this. Later rappers put rhymes inside the line and off the beat.",
+  sure: "own",
+  source: ["Wikipedia: Rapping", "Wikipedia: Rhyme", "The words: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/united-states/rhyme-on-four" thing=example play=true

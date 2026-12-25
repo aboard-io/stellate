@@ -1,0 +1,22 @@
+# @title One note or many
+# @about The same words with a note for each syllable, then with many
+
+let example = {
+  name: "One note or many",
+  kind: "syllabic, then melismatic",
+  place: "Songs for telling a story keep near one note a syllable. Songs for one word use many",
+  region: "Everywhere",
+  who: "Singers in most of the world",
+  bpm: 80,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "c4@4 d4@2 e4@2 g4@8 | e4@12 -@4 | c4@2 e4@2 d4@2 e4@2 g4@2 a4@1 g4@1 e4@2 d4@2 | e4@2 g4@2 e4@2 d4@2 c4@4 -@4", words: "'O- ver the 'wa- ter 'O- - ver the 'wa- - - - - - - ter - -"},
+  ],
+  marks: [{at: 0, len: 28, says: "A note for each syllable: syllabic"}, {at: 40, len: 12, says: "One syllable over seven notes: a melisma"}],
+  use: "You catch the words at once the first time. The second time you hear the voice, and the word waits.",
+  varies: "Between the two, with two or three notes to a syllable, the word is neumatic. It comes from writing about chant.",
+  sure: "own",
+  source: ["Wikipedia: Melisma", "Wikipedia: Syllabic", "The words and the tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/everywhere/one-note-or-many" thing=example play=true

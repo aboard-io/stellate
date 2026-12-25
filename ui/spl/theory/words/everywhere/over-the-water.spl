@@ -1,0 +1,22 @@
+# @title Over the water
+# @about A line with one note for each syllable
+
+let example = {
+  name: "Over the water",
+  kind: "syllabic",
+  place: "Ballads, nursery songs and most songs that tell a story",
+  region: "Everywhere",
+  who: "Singers who want the words heard",
+  bpm: 80,
+  parts: [
+    {name: "VOICE", sound: "Alto, sung", text: "c4@4 d4@2 e4@2 g4@8 e4@12 -@4", words: "'O- ver the 'wa- ter"},
+  ],
+  marks: [{at: 0, len: 4, says: "One syllable, one note"}],
+  use: "Five syllables and five notes. The strong ones are the long ones.",
+  varies: "Some songs keep to it all through. Most let the voice loose on a word or two.",
+  sure: "own",
+  source: ["Wikipedia: Melisma", "Wikipedia: Syllable", "The words and the tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/everywhere/over-the-water" thing=example play=true

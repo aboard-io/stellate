@@ -1,0 +1,20 @@
+# @title One note or many
+# @icon oVOICE
+# @order 2
+# @about A note for each syllable, or a syllable for many notes
+use "room"
+use "verse"
+
+let room = {
+  title: "One note or many", surface: "words",
+  lesson: [
+    starting(beating("One each", "Tap once for each syllable.", "syllables", 10, "Five syllables and five notes. A song like this is syllabic, and you catch every word."), "words/everywhere/over-the-water"),
+    heardout(onlythese(changing("Spread one out", "Give wa four notes. It stays as long as it was.", ["notes"], {notes: {k: 3, n: 4}}, [{do: "notes", k: 3, by: 1}, {do: "notes", k: 3, by: 1}, {do: "notes", k: 3, by: 1}], "The word waits while the voice goes on. One syllable over many notes is a melisma."), [3])),
+    onlythese(writing("Give it a shape", "Move two of its notes higher or lower.", ["pitch"], 1, "Singers of soul and gospel call it a run. It can fall, climb, or turn round one note."), [3]),
+    after(starting(changing("Get the words back", "Too many notes. Take them away until every syllable has one.", ["notes"], {plain: true}, [{do: "notes", k: 0, by: -1}, {do: "notes", k: 3, by: -1}, {do: "notes", k: 3, by: -1}, {do: "notes", k: 4, by: -1}, {do: "notes", k: 4, by: -1}], "Songs that tell a story stay close to this. So does rap."), "words/everywhere/over-the-water"), [{do: "notes", k: 0, by: 1}, {do: "notes", k: 3, by: 2}, {do: "notes", k: 4, by: 2}]),
+    heardout(onlythese(changing("On an open sound", "Spread the last syllable over five notes.", ["notes"], {notes: {k: 4, n: 5}}, [{do: "notes", k: 4, by: 1}, {do: "notes", k: 4, by: 1}, {do: "notes", k: 4, by: 1}, {do: "notes", k: 4, by: 1}], "You can run on a vowel, and not on a t or a p. Singers look for a syllable that ends open."), [4])),
+    comparing("Three ways", "Hear all three.", [choice("use", "words/everywhere/over-the-water", "One note each"), choice("use", "words/everywhere/one-note-or-many", "One, then many"), choice("use", "words/iran/tahrir", "Tahrir")], "Two or three notes to a syllable is neumatic, between the two. In Iran a singer lets a line end in tahrir: one vowel, and the voice breaking on it."),
+    starting(writing("Your own", "Change five things. Leave one word plain, and let one go.", ["say", "notes", "pitch", "long"], 5, "A melisma is heard best beside plain words."), "words/everywhere/over-the-water"),
+    taking("Add your line to your song.", "Few notes for the words, many for the voice.")
+  ]
+}

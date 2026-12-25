@@ -1,0 +1,22 @@
+# @title Inner rhymes
+# @about The same two bars with a second rhyme inside each
+
+let example = {
+  name: "Inner rhymes",
+  kind: "flow",
+  place: "New York, then everywhere",
+  region: "North America",
+  who: "Rakim and many after him, from the later 1980s on",
+  bpm: 84,
+  parts: [
+    {name: "VOICE", sound: "Cantor, sung", text: "a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 f3@2 g3@1 g3@1 | a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 a3@2 g3@1 g3@1 f3@2 g3@1 g3@1", flat: true, words: "'light on the 'stair and a 'call in the 'hall and a 'key on the 'hook and a 'ball by the 'wall got a", rhymes: "0 0 0 0 0 0 a 0 0 a 0 0 0 0 0 0 0 0 a 0 0 a 0 0"},
+  ],
+  marks: [{at: 8, len: 6, says: "call, hall"}, {at: 24, len: 6, says: "ball, wall"}],
+  use: "Four rhymes where there were two. The line is as long as before, and sounds faster.",
+  varies: "A rhyme may be several syllables long, and may run over the end of the bar.",
+  sure: "own",
+  source: ["Wikipedia: Rapping", "Wikipedia: Internal rhyme", "The words: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/united-states/inner-rhymes" thing=example play=true

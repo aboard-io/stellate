@@ -1,0 +1,20 @@
+# @title Long and short
+# @icon oVOICE
+# @order 4
+# @about The metres of Persian verse, where length is the rhythm
+use "room"
+use "verse"
+
+let room = {
+  title: "Long and short", surface: "words",
+  lesson: [
+    attempo(starting(beating("Two lengths", "Tap each syllable. The long ones last as long as two short ones.", "syllables", 11, "\"Able is the one who knows\": Ferdowsi, in the Shahnameh, about the year 1000."), "words/iran/motaqareb"), 84),
+    beating("Only the long ones", "Tap the dark syllables, and leave out the short.", "heavy", 7, "Nothing here is louder. Persian verse, 'aruz, is measured by length alone. A short syllable is kutah, a long one boland."),
+    after(changing("Set the metre", "Every syllable is long. Make the first one short, and every third one after it.", ["weigh"], {weigh: "1 2 2 1 2 2 1 2 2 1 2"}, [{do: "weigh", k: 0}, {do: "weigh", k: 3}, {do: "weigh", k: 6}, {do: "weigh", k: 9}], "Short, long, long: this foot is said fa-u-lon. Three of them and a shorter one make motaqareb, the metre of the whole Shahnameh."), [{do: "even", to: 2}]),
+    choosing("Another metre", "Two of these open with a short syllable. Choose the one that opens with a long.", [choice("use", "words/iran/motaqareb", "Motaqareb"), choice("use", "words/iran/hazaj", "Hazaj"), choice("use", "words/iran/ramal", "Ramal")], 2, "Ramal: long, short, long, long. Rumi wrote the Masnavi in it, and this is its first line."),
+    onlythese(after(starting(changing("Longer than long", "The metre lacks a short place after zar. Press zar to make it fill both.", ["weigh"], {weigh: "1 2 3 2 2 1 2 2 1 2"}, [{do: "weigh", k: 2}], "A long vowel with a consonant after it counts for a long and a short. The reciter just holds it."), "words/iran/overlong"), [{do: "weigh", k: 2, to: 2}]), [2]),
+    comparing("The same foot in India", "Hear both.", [choice("use", "words/iran/motaqareb", "Persian"), choice("use", "words/north-india/bhujangaprayata", "Sanskrit")], "Bhujangaprayata has the same foot, four times whole. Poets in Turkish and Urdu took the Persian metres for their own languages."),
+    attempo(starting(writing("A metre of your own", "Make three syllables short or long.", ["weigh"], 3, "The metres in use repeat a foot, or two feet in turn. Say yours aloud: is there something that comes back?"), "words/iran/hazaj"), 100),
+    taking("Add your metre to your song.", "Stress makes one kind of rhythm out of words, and length makes another.")
+  ]
+}

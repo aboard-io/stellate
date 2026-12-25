@@ -1,0 +1,23 @@
+# @title Lining out
+# @about A leader gives out a line, and everybody sings it back slowly, each in their own way
+
+let example = {
+  name: "Lining out",
+  kind: "leader and group",
+  place: "The Isle of Lewis in Scotland, and churches in Kentucky and across the southern United States",
+  region: "Europe",
+  who: "A congregation with few books, led by one voice",
+  bpm: 76,
+  parts: [
+    {name: "LEADER", sound: "Cantor, sung", text: "d4@2 g4@2 g4@2 a4@2 -@24 | b4@2 d5@2 b4@2 a4@2 -@24", words: "The 'boats are 'in the 'day is 'done"},
+    {name: "THE REST", sound: "Alto, sung", text: "-@8 d4@4 g4@8 g4@4 a4@8 | -@8 b4@4 d5@8 b4@4 a4@8", words: "The 'boats are 'in the 'day is 'done"},
+  ],
+  marks: [{at: 0, len: 8, says: "The leader, quickly"}, {at: 8, len: 24, says: "The rest, slowly"}, {at: 32, len: 8, says: "The next line"}],
+  use: "The leader is quick, for you only need the words. The answer is slow, and nobody beats time.",
+  varies: "In Lewis it is done with the psalms in Gaelic, each singer turning round the note. Old Regular Baptists in Kentucky and many African American churches line out too. These words and this tune belong to none of them.",
+  sure: "own",
+  source: ["Wikipedia: Lining out", "Wikipedia: Precentor", "Wikipedia: Heterophony", "The words and the tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="words/scotland/lining-out" thing=example play=true
