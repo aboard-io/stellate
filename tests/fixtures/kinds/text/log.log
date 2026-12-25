@@ -1,0 +1,8 @@
+2026-04-14 08:00:01 INFO Server listening on port 8080
+2026-04-14 08:02:14 INFO Loaded 42 route entries
+2026-04-14 08:05:33 WARN Slow query on ledger_entries (412ms)
+2026-04-14 08:11:02 ERROR Failed to reach upstream payment gateway: timeout
+2026-04-14 08:11:08 INFO Retried payment job #1042 successfully
+2026-04-14 08:18:45 DEBUG Cache hit ratio 94.2%
+2026-04-14 08:25:19 WARN Disk usage on /var/data reached 82%
+2026-04-14 08:30:04 ERROR Could not write invoice PDF: permission denied

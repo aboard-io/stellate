@@ -1,0 +1,18 @@
+name: Site Navigation
+version: 2
+locale: en
+caching: true
+routes:
+  - path: /
+    label: Home
+    public: true
+  - path: /docs
+    label: Docs
+    public: true
+  - path: /admin
+    label: Admin
+    public: false
+theme:
+  accent: blue
+  density: compact
+  show_footer: true

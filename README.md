@@ -57,4 +57,4 @@ node tests/spl.test.mjs
 
 [All the documents](docs/README.md), by what you want to do. [What it is for](docs/VISION.md). [What is broken](docs/ISSUES.md). [What is planned](docs/ROADMAP.md).
 
-The code is under the [GNU General Public License](LICENSE), version 3 or later. The parts it borrows keep their own licences, all compatible with it ([credits](ui/CREDITS.txt)). A built plugin also contains JUCE, under the AGPL version 3 ([what each build may contain](docs/TARGETS.md#decided)).
+The code is under the [MIT license](LICENSE). The parts it borrows keep their own licences ([credits](ui/CREDITS.txt)). A built plugin also contains JUCE, under the AGPL version 3, and so falls under it as a whole ([what each build may contain](docs/TARGETS.md#decided)).

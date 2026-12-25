@@ -1,6 +1,6 @@
 # `@stellate88/plain` (`ui/lib/plain/`)
 
-Zero-dependency accessible audio UI primitives (`knob`, `fader`, `slider`, `choice`, `menu`), semantic hue-coded audio parameter controls (`control`, `modules`, `pad`, `bar`), and Stellate's 445-icon SVG set (`Icons`). **License:** GPL-3.0-or-later.
+Zero-dependency accessible audio UI primitives (`knob`, `fader`, `slider`, `choice`, `menu`), semantic hue-coded audio parameter controls (`control`, `modules`, `pad`, `bar`), and Stellate's 445-icon SVG set (`Icons`). **License:** MIT.
 
 Every drag emits a stable `dragId` across pointer moves so consumers (like [`@stellate88/ops`](../ops/README.md)) can collapse a whole knob drag into one undo step.
 

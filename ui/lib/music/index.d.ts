@@ -1,4 +1,4 @@
-// Stellate 88 — Pure Music Theory Library TypeScript Contract (GPL-3.0-or-later)
+// Stellate 88 — Pure Music Theory Library TypeScript Contract (MIT)
 export declare const Chords: {
   QUALS: string[];
   DEGREES: string[];

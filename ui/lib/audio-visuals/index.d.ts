@@ -1,4 +1,4 @@
-// Stellate 88 — Audio Visuals TypeScript Contract (GPL-3.0-or-later)
+// Stellate 88 — Audio Visuals TypeScript Contract (MIT)
 export interface EffectPictureResult {
   html: string;
   now: any;

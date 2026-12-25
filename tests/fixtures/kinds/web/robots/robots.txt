@@ -1,0 +1,12 @@
+# Site crawl policy
+User-agent: *
+Allow: /docs/
+Disallow: /admin/
+Disallow: /drafts/
+Crawl-delay: 2
+
+User-agent: ArchiveBot
+Disallow: /private/
+
+Sitemap: https://example.test/sitemap.xml
+Sitemap: https://example.test/blog-sitemap.xml

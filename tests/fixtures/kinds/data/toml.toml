@@ -1,0 +1,19 @@
+title = "Weather Station Config"
+station_id = "harbor-04"
+interval_sec = 30
+upload = true
+
+[sensors]
+thermometer = "bme280"
+anemometer = "cup-v2"
+calibrate = false
+
+[[endpoints]]
+name = "primary"
+url = "https://ingest.example.test/v1"
+timeout = 5
+
+[[endpoints]]
+name = "archive"
+url = "https://archive.example.test/v1"
+timeout = 15

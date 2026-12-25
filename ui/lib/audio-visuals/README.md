@@ -1,6 +1,6 @@
 # `@stellate88/audio-visuals` (`ui/lib/audio-visuals/`)
 
-Measured DSP effect response drawings (`FxMeasure`, `FxPictures`) and seeded procedural hand-drawn modular synth paper SVG generation (`Sketch`). **License:** GPL-3.0-or-later.
+Measured DSP effect response drawings (`FxMeasure`, `FxPictures`) and seeded procedural hand-drawn modular synth paper SVG generation (`Sketch`). **License:** MIT.
 
 ## Quick start (zero build)
 

@@ -1,6 +1,6 @@
 # Third-Party Replacement Audit (Build vs. Buy)
 
-Stellate 88 is **GPL-3.0-or-later** (downstream of JUCE), works offline in both native plugins and WebAssembly, and enforces bit-exact determinism via `third_party/musl-math`. Every candidate below is license-compatible with GPL-3.0-or-later and works offline without cloud services.
+Stellate 88 is **MIT** (it was GPL-3.0-or-later when this was written, and the licences below were judged against that), works offline in both native plugins and WebAssembly, and enforces bit-exact determinism via `third_party/musl-math`. Every candidate below is license-compatible with GPL-3.0-or-later and works offline without cloud services.
 
 > **What came of it (December 2026).** In use: PocketFFT, dr_libs and yyjson in the engine; mp4-muxer and marked in the page. Tried and left out: Rubber Band and r8brain (nothing called them), and fflate, webm-muxer, midi-file and Tonal in the page (each stood beside code of our own that did the same and had to stay, or that the browser does itself). `MicroFrame` keeps its own FFT: the page computes the same bits. The line counts below are from before.
 

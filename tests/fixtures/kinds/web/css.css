@@ -1,0 +1,39 @@
+@import url("./reset.css");
+
+:root {
+  --paper: #f7f5ef;
+  --ink: #1a1b1e;
+  --accent: #2463eb;
+  --muted: rgb(104, 112, 120);
+  --radius: 6px;
+}
+
+@font-face {
+  font-family: "Atkinson";
+  src: url("/fonts/atkinson.woff2") format("woff2");
+}
+
+body {
+  background: var(--paper);
+  color: #1a1b1e;
+  font-family: "Atkinson", sans-serif;
+}
+
+.card {
+  border: 1px solid #d5d0c5;
+  background: #ffffff;
+  border-radius: var(--radius);
+}
+
+.badge {
+  color: #ffffff;
+  background: hsl(218, 83%, 53%);
+}
+
+@media (max-width: 720px) {
+  .card { padding: 12px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  body { background: #14161a; color: #eceae4; }
+}

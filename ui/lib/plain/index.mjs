@@ -1,4 +1,4 @@
-// Stellate 88 — Standalone Accessible Controls & Icons Library Entry (GPL-3.0-or-later)
+// Stellate 88 — Standalone Accessible Controls & Icons Library Entry (MIT)
 import '../../kit/iconsvg.js';
 import '../../kit/icons.js';
 import '../../kit/plain.js';

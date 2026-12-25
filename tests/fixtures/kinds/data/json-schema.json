@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/schemas/invoice.json",
+  "title": "Invoice",
+  "description": "Billing record sent after an order ships.",
+  "type": "object",
+  "required": ["id", "customer", "items", "currency"],
+  "properties": {
+    "id": { "type": "string", "description": "Unique invoice number" },
+    "customer": { "$ref": "#/$defs/Customer" },
+    "currency": { "type": "string", "enum": ["USD", "EUR", "GBP"] },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/LineItem" } },
+    "paid": { "type": "boolean", "default": false }
+  },
+  "$defs": {
+    "Customer": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" }
+      }
+    },
+    "LineItem": {
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string" },
+        "qty": { "type": "integer", "minimum": 1 },
+        "unitPrice": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

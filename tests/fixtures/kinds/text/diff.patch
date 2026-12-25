@@ -1,0 +1,25 @@
+From: Samira Patel <samira@example.test>
+Date: Tue, 14 Apr 2026 09:20:00 -0400
+Subject: [PATCH] Add retry backoff to queue worker
+
+diff --git a/src/worker.mjs b/src/worker.mjs
+index 11aa22b..33cc44d 100644
+--- a/src/worker.mjs
++++ b/src/worker.mjs
+@@ -12,4 +12,8 @@ export function runJob(job) {
+-  return send(job);
++  for (let attempt = 1; attempt <= 3; attempt += 1) {
++    if (send(job)) return true;
++    wait(attempt * 200);
++  }
++  return false;
+ }
+diff --git a/tests/worker.test.mjs b/tests/worker.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/worker.test.mjs
+@@ -0,0 +1,4 @@
++import assert from 'node:assert/strict';
++import { runJob } from '../src/worker.mjs';
++assert.equal(typeof runJob, 'function');
++console.log('ok');

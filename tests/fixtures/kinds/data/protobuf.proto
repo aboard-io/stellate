@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package library.v1;
+
+import "google/protobuf/timestamp.proto";
+
+enum ShelfStatus {
+  SHELF_STATUS_UNSPECIFIED = 0;
+  AVAILABLE = 1;
+  CHECKED_OUT = 2;
+}
+
+message Book {
+  string id = 1;
+  string title = 2;
+  repeated string authors = 3;
+  ShelfStatus status = 4;
+  map<string, string> tags = 5;
+}
+
+message GetBookRequest {
+  string id = 1;
+}
+
+service CatalogService {
+  rpc GetBook(GetBookRequest) returns (Book);
+  rpc WatchChanges(GetBookRequest) returns (stream Book);
+}
