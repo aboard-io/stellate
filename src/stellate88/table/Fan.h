@@ -33,6 +33,7 @@ public:
 
     void provision(double sr_) override {
         sr = sr_;
+        fade = int(0.020 * sr);
         size_t n = 64;
         while (double(n) < sr * 0.002) n *= 2;
         for (auto& l : line) l.assign(n, 0.f);
@@ -42,7 +43,10 @@ public:
     void reset() override {
         for (auto& l : line) std::fill(l.begin(), l.end(), 0.f);
         low[0] = low[1] = hush = hush2 = loud = 0;
+        grain = 1;
         at = 0;
+        nextBlade = previous = 0;
+        blend = 0;
     }
 
     // ---- movement
@@ -88,6 +92,12 @@ public:
 
     // ---- sound
     void play(World& w, const Sound& in, Sound& out, int n) override {
+        // The blades go back to zero. Crossfade the two paths for 20 ms
+        // so a blade over a microphone needn't disappear in one sample.
+        if (w.now == 1 && w.into == 0) {
+            previous = nextBlade - std::floor(nextBlade);
+            blend = previous == 0 ? 0 : fade;
+        }
         const float blades = w.dial(D::BLADES), near = w.dial(D::NEAR) * 0.01f, air = w.dial(D::AIR) * 0.01f;
         const float aim = s88m::cos(b.head), depth = near * (0.3f + 0.7f * aim * aim), back = 0.5f * depth;
         const float up = 1 / std::sqrt(std::max(0.2f, 1 - 1.05f * depth + 0.42f * depth * depth));
@@ -101,22 +111,31 @@ public:
             float o[2];
             for (int e = 0; e < 2; ++e) {
                 line[e][at & mask] = x[e];
-                // where this ear is between two blades: 0..1, the first 0.6 of it a blade
-                double g = a * blades + (e ? 0.62 : 0.38);
-                const float f = float(g - std::floor(g)), on = std::min(1.f, f / 0.6f);
-                const float blade = f < 0.6f ? s88m::sin(3.14159265f * on) : 0.f, shut = blade * (2 - blade);
                 low[e] += split * (x[e] - low[e]);
                 const float high = x[e] - low[e];
-                const float through = low[e] * (1 - 0.3f * depth * shut) + high * (1 - depth * shut);
-                const float path = 2 * (DEEP * (1 - on) + 1.2f) * cm;
-                o[e] = (through - back * blade * read(e, path, mask)) * up + blow * (1 - 0.6f * shut);
+                const auto hear = [&](double g) {
+                    // where this ear is between two blades: 0..1, the first 0.6 of it a blade
+                    const float f = float(g - std::floor(g)), on = std::min(1.f, f / 0.6f);
+                    const float blade = f < 0.6f ? s88m::sin(3.14159265f * on) : 0.f, shut = blade * (2 - blade);
+                    const float through = low[e] * (1 - 0.3f * depth * shut) + high * (1 - depth * shut);
+                    const float path = 2 * (DEEP * (1 - on) + 1.2f) * cm;
+                    return (through - back * blade * read(e, path, mask)) * up + blow * (1 - 0.6f * shut);
+                };
+                const double g = a * blades + (e ? 0.62 : 0.38);
+                o[e] = hear(g);
+                if (blend > 0) {
+                    const float f = float(blend) / float(fade);
+                    o[e] += (hear(g + previous) - o[e]) * (f * f * (3 - 2 * f));
+                }
             }
+            if (blend > 0) --blend;
             if (b.shake > 0) { const float z = b.shake * 0.05f * (w.some(++grain) * 2 - 1); o[0] += z; o[1] -= z; }
             out.l[0][i] = o[0];
             out.r[0][i] = o[1];
             ++at;
             loud = std::max(std::fabs(x[0]) + std::fabs(x[1]), loud * fall);
         }
+        nextBlade = (b.was + (b.angle - b.was) * ((w.into + n) * (1. / STEP))) * blades;
     }
     bool quiet() const override { return loud < 1e-5f && b.shake <= 0 && b.rev < 0.3f; }
     int tell(float* t) const override { t[0] = float(b.angle - std::floor(b.angle)); t[1] = b.rev; t[2] = b.head; t[3] = b.shake; return 4; }
@@ -125,6 +144,8 @@ private:
     double sr = 48000;
     std::vector<float> line[2] = { std::vector<float>(64), std::vector<float>(64) };
     size_t at = 0;
+    double nextBlade = 0, previous = 0;
+    int blend = 0, fade = 0;
     float split = 0.1f, dull = 0.1f, low[2] = {}, hush = 0, hush2 = 0, loud = 0, fall = 0.9995f;
     uint32_t grain = 1;
 

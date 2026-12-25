@@ -18,16 +18,16 @@ let genre = {
   },
   drums: {plays: false},
   bass: {
-    sound: "Koto, model", player: "OPEN STRINGS", octave: -1, level: -6, reverb: 18,
+    sound: "Guqin, model", player: "OPEN STRINGS", level: -11, reverb: 18,
   },
   lead: {
-    sound: "Koto, model", player: "STOPPED", phrases: "pairs", octave: -1, level: 4, reverb: 18,
+    sound: "Guqin, model", player: "STOPPED", phrases: "pairs", level: 5, reverb: 18,
     moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "gong", rhythms: [[0], [0, 12], [8]]},
   melody: {style: "long string", notes: [2, 5], rests: 38, leaps: 40},
   voice: {
-    sound: "Koto, model", plays: "varied", player: "HARMONICS", octave: 1, level: 4,
+    sound: "Guqin, model", plays: "varied", player: "HARMONICS", octave: 1, level: 15,
   },
   style: {sound: "world", mix: "EAST ASIAN", air: true, glue: 2},
 }
@@ -45,7 +45,7 @@ let reading = {
   meter: ["free"],
   scale: ["penta major"],
   chords: "none",
-  has: ["koto"],
+  has: ["guqin"],
   lacks: ["drum", "singer", "flute", "bass guitar", "synth"],
   rhythm: "Written music gives fingerings and not lengths; each player finds the time of a piece, a work called dapu. Free first, then a slow beat.",
   melody: "Low plucked notes, then slides and shaken notes on the same string, wide leaps between registers.",
@@ -62,5 +62,5 @@ let reading = {
   articles: ["Guqin", "Guqin playing technique"],
   sure: "well",
   own: ["Tempo in numbers, the order of sections, some of the players"],
-  cannot: ["The instrument is a koto, with bridges and a brighter tone", "Harmonics are the koto an octave up", "The long slides after a note are short here"],
+  cannot: ["Harmonics are stopped notes an octave up", "The long slides after a note are short here"],
 }

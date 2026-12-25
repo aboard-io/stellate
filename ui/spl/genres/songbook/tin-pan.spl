@@ -29,7 +29,7 @@ let genre = {
     chromatic: 10,
   },
   percussion: {
-    sound: "World kit, model", plays: "hand drums", steps: {clap: [4, 12]}, player: "FOOT",
+    sound: "Clap and tap kit, model", steps: {kick: [4, 12]}, player: "FOOT", level: 17,
   },
   rhythm: {sound: "Ukulele, model", plays: "strum", player: "UKULELE"},
   counter: {sound: "Clarinet, model", plays: "own", player: "CLARINET", level: -1},

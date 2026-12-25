@@ -31,7 +31,7 @@ let genre = {
     style: "maqam", by: {song: 3, unfold: 2}, notes: [3, 7], triplets: 6, rests: 26,
     phrases: {abab: 2, abac: 2},
   },
-  counter: {sound: "Shakuhachi, model", plays: "varied", player: "NAY", level: 0},
+  counter: {sound: "Ney, model", plays: "varied", player: "NAY", level: 1},
 }
 
 let reading = {
@@ -47,7 +47,7 @@ let reading = {
   scale: ["rast"],
   steps: {kick: [0, 6], snare: [3, 10, 12]},
   chords: "none",
-  has: ["cantor", "oud", "shakuhachi", "frame drum"],
+  has: ["cantor", "oud", "ney", "frame drum"],
   lacks: ["violin", "chords", "darbuka roll"],
   rhythm: "The first heavy cycle: strokes on the first, fourth, seventh, eleventh and thirteenth of sixteen.",
   melody: "Opens low and close, rises in the second line, and one high cry before it returns.",

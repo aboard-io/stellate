@@ -44,9 +44,12 @@ let genre = {
     range: [1, 12], leaps: 30,
   },
   percussion: {
-    sound: "Hand drum kit, model", plays: "congas",
-    steps: {clap: [0, 3, {at: 5, chance: 60}, 6, 10, {at: 11, chance: 50}, 13], bell: [0, 4, 8, {at: 10, chance: 60}, 12]},
-    player: "TIMBALES", level: -7,
+    sound: "Salsa kit, model",
+    steps: {
+      snare: [0, 3, {at: 5, chance: 60}, 6, 10, {at: 11, chance: 50}, 13],
+      bell: [0, 4, 8, {at: 10, chance: 60}, 12],
+    },
+    player: "TIMBALES", level: 5,
   },
   rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SEQUENCE", level: 2},
   texture: {
@@ -70,7 +73,7 @@ let reading = {
   has: [
     "gliding lead guitar",
     "electro tom|tom",
-    "bongo|conga|cowbell",
+    "timbale",
     "digital bass",
     "poly synth",
   ],
@@ -90,5 +93,4 @@ let reading = {
   articles: ["Miami Vice Theme", "Jan Hammer"],
   sure: "well",
   own: ["The tom fills, the chords and the gated sound"],
-  cannot: ["Timbales are played on a cowbell, bongo and conga"],
 }

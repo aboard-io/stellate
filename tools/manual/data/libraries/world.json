@@ -1,6 +1,6 @@
 {
  "about": "The `world` library has the drums and the spoken strokes that the rhythms of the shelf are written with.",
- "intro": "A file of the shelf is one rhythm, scale or tuning. A rhythm names a kit and says which drums each spoken stroke plays. Some kits use the nearest sound that the program has: the closed left-hand stroke of the tabla and the gongs of Java are such stand-ins.",
+ "intro": "A file of the shelf is one rhythm, scale or tuning. A rhythm names a kit and says which drums each spoken stroke plays.",
  "guide": [
   "theory",
   "drum-kits"
@@ -25,7 +25,7 @@
     "by": "(number) Semitones above the pitch of the pad."
    },
    "returns": "a map",
-   "example": "use \"world\"\nsay gamelan_drums()[1]"
+   "example": "use \"world\"\nsay tuned_drum(\"LOW\", \"World kit, model/DJEMBE\", 90, -5)"
   },
   "tabla": {
    "about": "Returns the two drums of the tabla.",
@@ -36,6 +36,26 @@
    "about": "Returns the strokes of the tabla, such as `dha` and `tin`.",
    "returns": "a map from each spoken stroke to the drums that play it",
    "example": "use \"world\"\nsay keys(tabla_strokes())"
+  },
+  "pakhawaj": {
+   "about": "Returns the strokes of the pakhawaj, the barrel drum of dhrupad.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(pakhawaj())"
+  },
+  "pakhawaj_strokes": {
+   "about": "Returns the syllables of the pakhawaj, such as `dha` and `din`.",
+   "returns": "a map from each spoken stroke to the drums that play it",
+   "example": "use \"world\"\nsay keys(pakhawaj_strokes())"
+  },
+  "mridangam": {
+   "about": "Returns the strokes of the mridangam, the barrel drum of South India.",
+   "returns": "a list of drums for the field `kit` of a rhythm",
+   "example": "use \"world\"\nsay len(mridangam())"
+  },
+  "mridangam_strokes": {
+   "about": "Returns the syllables that the shelf writes the talas of South India with.",
+   "returns": "a map from each spoken stroke to the drums that play it",
+   "example": "use \"world\"\nsay keys(mridangam_strokes())"
   },
   "goblet_drum": {
    "about": "Returns a hand drum with a low stroke in the middle and a high one at the edge.",

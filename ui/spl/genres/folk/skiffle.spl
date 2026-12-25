@@ -17,10 +17,11 @@ let genre = {
   },
   dials: {slides: 10, bends: 6, hurries: 30, accents: 25, touch: 46},
   drums: {
-    hat: [0, 2, {at: 4, hard: true}, 6, 8, 10, {at: 12, hard: true}, 14],
-    rim: [4, 12, {at: 14, chance: 50}, {at: 15, chance: 40}],
-    then: [{hat: [0, 2, 3, {at: 4, hard: true}, 6, 8, 10, 11, {at: 12, hard: true}, 14], rim: [4, 12]}],
-    kit: "Hand drum kit, model", level: 6, reverb: 8,
+    snare: [0, {at: 4, hard: true}, 8, {at: 12, hard: true}],
+    hat: [2, 6, 10, 14],
+    tom: [4, 12, {at: 14, chance: 50}, {at: 15, chance: 40}],
+    then: [{hat: [2, 3, 6, 10, 11, 14], tom: [4, 12]}],
+    kit: "Washboard kit, model", level: 10, reverb: 8,
   },
   bass: {sound: "Upright bass, model", player: "TEA CHEST", level: 3, dark: 2},
   chords: {
@@ -70,5 +71,5 @@ let reading = {
   hear: ["Rock Island Line, Lonnie Donegan", "Freight Train, Chas McDevitt and Nancy Whiskey", "Don't You Rock Me Daddy-O, the Vipers"],
   articles: ["Skiffle", "Lonnie Donegan"], sure: "well",
   own: ["The sixteen-bar round", "The last two records"],
-  cannot: ["The washboard is a shaker and claves", "Nobody here can speak the story: he sings it low"],
+  cannot: ["Nobody here can speak the story: he sings it low"],
 }

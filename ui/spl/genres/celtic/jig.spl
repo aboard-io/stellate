@@ -42,18 +42,18 @@ let genre = {
     repeats: 10, phrases: {abac: 3, abab: 1}, chorus: {higher: 3, new: 1},
   },
   percussion: {
-    sound: "World kit, model", steps: {kick: [0, 6]}, player: "FEET", level: 2,
+    sound: "Clap and tap kit, model", steps: {kick: [0, 6]}, player: "FEET", level: 19,
   },
   rhythm: {
-    sound: "Flute, model",
+    sound: "Tin whistle, model",
     line: [[0, -5, 1], [1, -6, 1], [2, -5, 1], [3, -3, 1], [4, -5, 1], [5, -3, 1], [6, -2, 1], [7, 1, 1], [8, -2, 1], [9, -3, 1], [10, -5, 1], [11, -7, 1], [12, -5, 1], [13, -6, 1], [14, -5, 1], [15, -3, 1], [16, -5, 1], [17, -7, 1], [18, -6, 1], [19, -5, 1], [20, -6, 1], [21, -6, 1], [22, -7, 1], [23, -6, 1], [24, -5, 1], [25, -6, 1], [26, -5, 1], [27, -3, 1], [28, -5, 1], [29, -3, 1], [30, -2, 1], [31, 1, 1], [32, -2, 1], [33, -3, 1], [34, -5, 1], [35, -3, 1], [36, 1, 1], [37, -1, 1], [38, 1, 1], [39, 2, 1], [40, 1, 1], [41, 2, 1], [42, 3, 1], [43, 1, 1], [44, 1, 1], [45, 1, 3]],
     player: "WHISTLE", octave: 1, level: 14,
   },
   texture: {sound: "Steel guitar, model", plays: "jig", player: "GUITAR", level: 4},
   counter: {
-    sound: "Flute, model", plays: "unison", player: "WHISTLE", octave: 1, level: 2,
+    sound: "Tin whistle, model", plays: "unison", player: "WHISTLE", octave: 1, level: 1,
   },
-  voice: {sound: "Oboe, model", plays: "varied", player: "PIPES", level: 0},
+  voice: {sound: "Uilleann pipes, model", plays: "varied", player: "PIPES", level: 2},
   style: {sound: "folk", mix: "CELTIC", air: true, glue: 2},
 }
 
@@ -66,7 +66,7 @@ let reading = {
     "Made for feet: quicker than a walk, and even",
   ],
   tempo: [100, 130], meter: ["12/8"], scale: ["major"], chords: "few",
-  has: ["violin", "flute", "steel guitar", "pipes"], lacks: ["electric", "brass", "piano"],
+  has: ["violin", "tin whistle", "steel guitar", "pipes"], lacks: ["electric", "brass", "piano"],
   rhythm: "Six eighths in the bar, the first and fourth leaned on. A slip jig has nine, a slide goes twice as broad. We count two bars as one, so the beat reads as dancers count it.",
   melody: "Eighths without a rest, round the notes of the chord, the second strain higher than the first. Cuts and rolls split repeated notes.",
   harmony: "None in the old playing. A guitar now gives home, fourth and fifth, two to a bar.",
@@ -80,5 +80,5 @@ let reading = {
   hear: ["The Kesh Jig, the Bothy Band, 1975", "The Irish Washerwoman", "The Butterfly, a slip jig"],
   articles: ["Jig", "Bodhrán"], sure: "well",
   own: ["The Kesh, from memory of how it is commonly played", "The players and the record"],
-  cannot: ["The whistle is a flute an octave up and the pipes an oboe", "A roll is a fast repeat, without its cut and tap", "The Kesh is in G at every session. Here it is in C, to keep the whistle in its range"],
+  cannot: ["A roll is a fast repeat, without its cut and tap", "The Kesh is in G at every session. Here it is in C, to keep the whistle in its range"],
 }

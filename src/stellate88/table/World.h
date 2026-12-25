@@ -126,14 +126,20 @@ public:
     std::array<float, STEP> heard(Vec p) const {
         std::array<float, STEP> out {};
         if (silent) return out;
+        int sources = 0;
         for (int i = 0; i < things; ++i) {
             const Air& a = air[i];
-            if (i == self || !a.open || !a.valid) continue;
+            if (i == self || !a.open) continue;
+            ++sources;
+            if (!a.valid) continue;
             const float cm = length(source(i) - p);
             const float d = std::max(float(STEP), a.delay(cm, sr)), g = Air::level(cm);
             for (int x = 0; x < samples; ++x)
                 out[x] += g * a.sample(next, d - float(x));
         }
+        // A listener hears an average. Even coherent sources cannot
+        // multiply the gain of a trip through the room.
+        if (sources > 1) for (float& x : out) x /= float(sources);
         return out;
     }
 

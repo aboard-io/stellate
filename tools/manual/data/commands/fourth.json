@@ -1,0 +1,136 @@
+{
+ "about": "The Fourth Hand is a watch that plays. Pins on two wheels lift steel tongues on one comb, and the comb gives. These commands build it and run it.",
+ "intro": "[The Fourth Hand](#lab:fourth-hand) is in the song, or it is a track's instrument.\n\nIts tongues share one mounting on springs. A loud pin lifts the whole comb, so a quiet pin at the same moment bends its tongue less, or misses it. `fourth.set control=\"comb.held\" value=1` clamps the comb, and the lost notes come back.",
+ "args": {
+  "t": "The track that has it as its instrument, counted from 0. Leave it out for the song's own."
+ },
+ "commands": {
+  "fourth.use": {
+   "about": "Puts in one of the three starts, with its pins and settings. If you had turned the volume down, the new one is down as far.",
+   "args": {
+    "value": "`tune`, `beat` or `three`."
+   },
+   "example": "fourth.use value=\"beat\"",
+   "see": [
+    "fourth.play",
+    "fourth.bare"
+   ]
+  },
+  "fourth.pin": {
+   "about": "Puts a pin in a wheel. The wheel goes one tooth a sixteenth, so the pin speaks once in each turn. A wheel holds 48.",
+   "args": {
+    "wheel": "The wheel: 1 on the left, 2 on the right.",
+    "at": "Where it speaks, in sixteenths from the wheel's start. It may fall between two.",
+    "tongue": "The lowest tongue is 0 and the highest 24, a semitone apart.",
+    "drum": "`true` for a pin that lifts the hammer, not a tongue.",
+    "high": "How high it stands, 0.04 to 0.4 mm. A higher pin bends its tongue further, and lifts the comb more."
+   },
+   "example": "fourth.pin wheel=1 at=4 tongue=7 high=0.25",
+   "see": [
+    "fourth.move",
+    "fourth.unpin"
+   ]
+  },
+  "fourth.move": {
+   "about": "Moves a pin round its wheel, along it to another tongue, or makes it higher or lower. What is left out stays as it is.",
+   "args": {
+    "wheel": "The wheel: 1 on the left, 2 on the right.",
+    "pin": "The pin, by its number, which it keeps while it is in the wheel.",
+    "at": "Where it speaks, in sixteenths from the wheel's start. It may fall between two.",
+    "tongue": "The lowest tongue is 0 and the highest 24, a semitone apart.",
+    "drum": "`true` for a pin that lifts the hammer, not a tongue.",
+    "high": "How high it stands, 0.04 to 0.4 mm. A higher pin bends its tongue further, and lifts the comb more."
+   },
+   "example": "fourth.use value=\"tune\"\nfourth.move wheel=1 pin=1 at=2 high=0.3",
+   "see": [
+    "fourth.pin"
+   ]
+  },
+  "fourth.unpin": {
+   "about": "Takes one pin out of its wheel.",
+   "args": {
+    "wheel": "The wheel: 1 on the left, 2 on the right.",
+    "pin": "The pin, by its number, which it keeps while it is in the wheel."
+   },
+   "example": "fourth.use value=\"tune\"\nfourth.unpin wheel=1 pin=1",
+   "see": [
+    "fourth.pin",
+    "fourth.bare"
+   ]
+  },
+  "fourth.bare": {
+   "about": "Takes every pin out of one wheel, or of both.",
+   "args": {
+    "wheel": "The wheel, 1 or 2. Leave it out for both."
+   },
+   "example": "fourth.use value=\"tune\"\nfourth.bare wheel=2",
+   "see": [
+    "fourth.pin"
+   ]
+  },
+  "fourth.set": {
+   "about": "Sets one part of the machine by name: `comb.held` for the clamp, `comb.gap`, `comb.stiff`, `drive.fly`, `drive.error`, `drive.direct`, `hammer.spring`, `hammer.skin`, `hammer.pad`, `wheel1.teeth`, `wheel1.start`, the same for `wheel2`, and `low`, `felt`, `board` and `level`.",
+   "args": {
+    "control": "The part, by its name.",
+    "value": "A number in that part's own unit. 1 is on and 0 is off."
+   },
+   "example": "fourth.set control=\"comb.held\" value=1",
+   "see": [
+    "fourth.use"
+   ]
+  },
+  "fourth.put": {
+   "about": "Sets everything about the machine at once, pins too. Anything left out is as it comes.",
+   "args": {
+    "value": "The whole state, as `song.labs.fourth` holds it."
+   },
+   "see": [
+    "fourth.use",
+    "fourth.set"
+   ],
+   "example": "fourth.put value={ low: 48, wheels: [{ teeth: 15, pins: [{ turn: 0, tongue: 7, high: 0.3 }] }] }"
+  },
+  "fourth.clear": {
+   "about": "Takes the machine out of the song. It starts afresh the next time it is opened. A track that has it as its instrument keeps it.",
+   "example": "fourth.use value=\"tune\"\nfourth.clear",
+   "see": [
+    "fourth.use"
+   ],
+   "needs": "the machine in the song"
+  },
+  "fourth.play": {
+   "about": "Lets the machine run on an engine of its own, at the song's tempo. The song is left as it is.",
+   "see": [
+    "fourth.stop",
+    "fourth.keep"
+   ],
+   "needs": "a browser that can play sound",
+   "why": "It needs sound from a browser, and the machine that makes this page has none."
+  },
+  "fourth.stop": {
+   "about": "Stops the machine. The steel rings on for a moment.",
+   "see": [
+    "fourth.play"
+   ],
+   "needs": "the machine running",
+   "why": "It needs a machine that runs, and the one that makes this page has no sound."
+  },
+  "fourth.keep": {
+   "about": "Adds the machine to the song as a new track, as its instrument. There it turns with the song.",
+   "example": "song.init\nfourth.use value=\"beat\"\nfourth.keep",
+   "see": [
+    "fourth.print"
+   ],
+   "needs": "a free track",
+   "changes": "the tracks and scenes of the song"
+  },
+  "fourth.print": {
+   "about": "Writes what the machine plays as notes on new tracks: the tongues on one, the hammer on another. Each is as late and as loud as the machine plays it, and a pin that misses writes nothing. It writes until both wheels are back where they began, 16 bars at most.",
+   "see": [
+    "fourth.keep"
+   ],
+   "needs": "a pin that is heard, and room for two tracks",
+   "why": "It asks the sound engine what will happen, and the machine that makes this page has none."
+  }
+ }
+}

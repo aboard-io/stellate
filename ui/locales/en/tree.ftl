@@ -771,6 +771,9 @@ tree-bank = Bank
 # Song > Tempo change
 tree-bar = Bar
 
+# Labs > The Fourth Hand
+tree-bare = Bare
+
 # Choice for Wind model
 tree-baritone = Baritone
 
@@ -7098,7 +7101,7 @@ tree-picture-preset = Picture preset
 # Choice for video.motion.#.shapes.#.chart
 tree-pie = Pie
 
-# Labs > West
+# Labs > The Fourth Hand
 tree-pin = Pin
 
 # Choice for tapeTable.things.#.kind
@@ -9306,6 +9309,9 @@ tree-the-fader = The fader
 # Design > Genre
 tree-the-feel = The feel
 
+# Labs
+tree-the-fourth-hand = The Fourth Hand
+
 # Tape > Loop
 tree-the-gap = The gap
 
@@ -9890,6 +9896,9 @@ tree-unmark = Unmark
 
 # Song > Meter
 tree-unmetered = Unmetered
+
+# Labs > The Fourth Hand
+tree-unpin = Unpin
 
 # Design
 tree-unplug = Unplug

@@ -9,6 +9,7 @@ const at = () => { const a = H().at(M().song, T); return a && a.kind === 'studio
 function write(state, label, merge = 'drag') { const text = JSON.stringify(state), a = at(); if (!a || text === JSON.stringify(a.host.state)) return; wrote = text; root.S88C.exec('instrument.state', { t: T, state: root.parent.structuredClone(state) }, { label, merge: merge ? 'host ' + T + ' ' + merge : undefined }); clearTimeout(seal); seal = setTimeout(() => Doc().seal && Doc().seal(), 600); }
 const faces = {
   drone: el => root.S88DroneLab.mount(el, { hosted: { t: T, state: () => clone(at().host.state), status: () => { const st = M().status, i = H().partOf(T, 0); return st && i >= 0 ? { meters: st.meters, drone: st.drone && st.drone[i] } : null; } } }),
+  fourth: el => root.S88FourthHand.mount(el, { hosted: { t: T, now: () => { const st = M().status, i = H().partOf(T, 0); return (st && i >= 0 && st.fourth && st.fourth[i]) || null; } } }),
   s85: el => root.S88Stellate85.mount(el, { stopPlayback: () => M().call('stop'), hosted: { state: () => at().host.state.piece, changed: (p, label, merge) => write({ ...clone(at().host.state), piece: p }, label, merge || '') } }),
   frame: el => framed(el),
 };
@@ -27,7 +28,7 @@ async function framed(el) {
 }
 /** the song moved under it: an undo, a preset, a knob turned somewhere else */
 function refresh() { const a = at(); if (!a) return; const text = JSON.stringify(a.host.state); if (text === wrote) return; wrote = text;
-  if (a.def.face === 'drone') root.S88DroneLab.refresh(); else if (a.def.face === 's85') faces.s85(document.getElementById('room')); else if (page && a.host.state.song && JSON.stringify(page.S88.song) !== JSON.stringify(a.host.state.song)) page.S88C.exec('song.load', { song: clone(a.host.state.song), fresh: true }); }
+  if (a.def.face === 'drone') root.S88DroneLab.refresh(); else if (a.def.face === 'fourth') return; else if (a.def.face === 's85') faces.s85(document.getElementById('room')); else if (page && a.host.state.song && JSON.stringify(page.S88.song) !== JSON.stringify(a.host.state.song)) page.S88C.exec('song.load', { song: clone(a.host.state.song), fresh: true }); }
 async function mount(el, t) { T = t; const a = H().at(M().song, t); if (!a || a.kind !== 'studio') throw new Error('This track has no studio on it'); def = a.id; wrote = JSON.stringify(a.host.state); el.replaceChildren(); el.style.cssText = 'padding: 14px; box-sizing: border-box'; await faces[a.def.face](el); Doc().listeners.push(() => Promise.resolve().then(refresh)); }
 root.S88TrackStudio = { mount };
 })(window);

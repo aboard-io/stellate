@@ -18,10 +18,10 @@ let genre = {
   },
   drums: {
     kick: [],
-    tom: [{at: 0, hard: true}, 5],
-    rim: [2, 3, 6],
-    then: [{tom: [{at: 0, hard: true}, 4], rim: [2, 6]}],
-    plays: true, reverb: 16,
+    snare: [{at: 0, hard: true}, 5],
+    open_hat: [2, 3, 6],
+    then: [{snare: [{at: 0, hard: true}, 4], open_hat: [2, 6]}],
+    plays: true, kit: "Salsa kit, model", level: 16, reverb: 16,
   },
   bass: {
     sound: "Upright bass, model", player: "DOUBLE BASS", level: 1, reverb: 10,
@@ -39,8 +39,8 @@ let genre = {
     phrases: {abac: 2, aabb: 1},
   },
   percussion: {
-    sound: "World kit, model", steps: {hat: [0, 2, 3, 4, 6, 7]}, bars: 1, player: "GUIRO",
-    level: 0,
+    sound: "Salsa kit, model", steps: {clap: [{at: 0, hard: true}, 4], hat: [2, 3, 6, 7]}, bars: 1,
+    player: "GUIRO", level: 5,
   },
   texture: {
     sound: "String quartet, model", plays: "held", player: "STRINGS", level: -8,
@@ -61,7 +61,7 @@ let reading = {
   meter: ["2/4"],
   scale: ["major"],
   chords: "few",
-  has: ["flute", "violin", "strings|quartet", "upright bass", "piano", "conga", "claves", "riq"],
+  has: ["flute", "violin", "strings|quartet", "upright bass", "piano", "timbale", "shell", "guiro"],
   lacks: ["singer", "synth", "trumpet"],
   rhythm: "The baqueteo of the timbales: long-short-long-short-long, then four even strokes. The bass keeps close to the habanera it came from.",
   melody: "Ornate and well-mannered; the flute high and quick, the violins broad.",
@@ -78,5 +78,5 @@ let reading = {
   articles: ["Danzon", "Charanga (Cuba)", "Cinquillo"],
   sure: "well",
   own: ["Tempo in numbers, which chords, Almendra"],
-  cannot: ["Timbales are a conga and claves, and the guiro a riq", "The baqueteo's roll between strokes"],
+  cannot: ["The baqueteo's roll between strokes"],
 }

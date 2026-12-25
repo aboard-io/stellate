@@ -16,7 +16,7 @@ let genre = {
     slows: 20, contrast: none, touch: 46,
   },
   bass: {
-    player: "CELLO",
+    player: "CELLO", sound: "Cello, model",
     line: [[0, 1, 8], [8, 1, 4], [12, 1, 8], [20, 1, 4], [24, 1, 8], [32, 1, 4], [36, 1, 8], [44, -4, 4]],
     level: 4, pan: 10, reverb: 24,
   },
@@ -33,7 +33,7 @@ let genre = {
     chromatic: 0,
   },
   texture: {
-    sound: "Lute, synth", plays: "running", player: "THEORBO", octave: -1, level: 6,
+    sound: "Theorbo, model", plays: "running", player: "THEORBO", octave: -1, level: 6,
   },
   style: {sound: "classical"},
 }
@@ -50,7 +50,7 @@ let reading = {
   meter: ["3/4"],
   scale: ["harmonic minor", "minor"],
   chords: "few",
-  has: ["cello", "harpsichord", "lute", "violin", "bass"],
+  has: ["cello", "harpsichord", "theorbo", "violin", "bass"],
   lacks: ["drum kit", "piano", "singer"],
   rhythm: "A slow three in the bass. The violin divides it into smaller and smaller notes.",
   melody: "The violin works in short sequences and spins them longer from one round to the next.",
@@ -71,5 +71,5 @@ let reading = {
   articles: ["Basso continuo", "Figured bass"],
   sure: "well",
   own: ["Viadana; the ground as an example; the last of led to"],
-  cannot: ["The large lute, the theorbo, is an ordinary lute sound played low"],
+  cannot: ["The player's own chords above the bass line are the band's, not read from figures"],
 }

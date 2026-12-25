@@ -18,7 +18,7 @@ let genre = {
   drums: {
     kick: [{at: 0, hard: true}, 2, {at: 8, hard: true}],
     snare: [6, {at: 10, chance: 50}, {at: 12, hard: true}, {at: 14, chance: 50}, {at: 15, chance: 30}],
-    hat: [4, 10, {at: 14, chance: 60}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
     always: {kick: [0, 2, 8], snare: [6, 12]},
     then: [{kick: [0, 2, 8], snare: [6, 10, 11, 12, 14]}],
     steady: true, kit: "World kit, model", level: 8, reverb: 14,
@@ -42,9 +42,8 @@ let genre = {
     range: [-2, 6], repeats: 34,
   },
   percussion: {
-    sound: "World kit, model",
-    steps: {hat: [0, 2, 4, 6, 8, 10, 12, 14], open_hat: [{at: 12, chance: 40}], clap: [{at: 6, chance: 60}, 12]},
-    player: "RIQ, CLAPS", level: 11,
+    sound: "Clap and tap kit, model",
+    steps: {clap: [{at: 6, chance: 60}, {at: 12, hard: true}]}, player: "CLAPS", level: 14,
   },
   counter: {sound: "Oboe, model", plays: "answers", player: "MIZMAR", level: -9},
   voice: {
@@ -66,7 +65,7 @@ let reading = {
   scale: ["bayati"],
   steps: {kick: [0, 2, 8], snare: [6, 12]},
   chords: "none",
-  has: ["accordion", "oboe", "singer", "darbuka", "riq"],
+  has: ["accordion", "oboe", "singer", "darbuka", "riq", "claps"],
   lacks: ["string section", "piano", "synth"],
   rhythm: "Low, low, high, low, high: baladi, filled in by the drummer as he likes, with riq and claps.",
   melody: "Short lines on a few notes of bayati, thrown out and answered.",

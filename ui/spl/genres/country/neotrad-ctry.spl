@@ -35,7 +35,7 @@ let genre = {
   texture: {sound: "Violin, model", plays: "unison", player: "FIDDLE", level: 1},
   counter: {sound: "Violin, model", plays: "answers", player: "FIDDLE", level: -1},
   voice: {
-    sound: "Gliding lead guitar", plays: "answers", player: "STEEL", level: -10,
+    sound: "Pedal steel, model", plays: "answers", player: "STEEL", level: 6,
   },
 }
 
@@ -52,7 +52,7 @@ let reading = {
   scale: ["penta major", "major"],
   steps: {kick: [0, 8]},
   chords: "few",
-  has: ["singer", "violin", "gliding", "electric guitar", "steel guitar", "upright bass", "kick"],
+  has: ["singer", "violin", "pedal steel", "electric guitar", "steel guitar", "upright bass", "kick"],
   lacks: ["synth", "string", "banjo", "choir"],
   rhythm: "A clean shuffle or two-step: bass on one and three, cross-stick on two and four, nothing in the way of the dancers.",
   melody: "Plain and singable, with a turn at the end of the line learned from Lefty Frizzell.",
@@ -69,5 +69,5 @@ let reading = {
   articles: ["Neotraditional country", "George Strait", "Randy Travis"],
   sure: "fairly",
   own: ["Tempos and form"],
-  cannot: ["No pedal steel: a gliding electric guitar plays single notes for it"],
+  cannot: ["The steel plays single notes, without the chords that bend"],
 }

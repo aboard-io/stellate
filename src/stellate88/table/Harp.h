@@ -7,7 +7,8 @@
 //   the ring    a mass on the string: it cannot follow fast waves and sends them back, and lets slow ones by
 //   the bottle  a drag on the string: pressed, nothing gets by it. Laid on lightly it stills only what moves under it
 //   the box     48 modes of a spruce plate (ModeBank.h), solved together with all the strings, so no more comes back out of
-//               it than went in. The strings hear each other, a knock and sound in the room or led in
+//               it than went in. The strings hear each other, a knock and sound led in
+//   the room   a separate damped fundamental per string, so no amount of bridge resonance can feed back through air
 //   the wind    eddies leave a string 0.2 U / d times a second. They are a small oscillator (Facchinetti, de Langre and
 //               Biolley's wake) that pushes the string and is pushed by it: near an overtone, it falls in with it
 //   the tape    the bow's friction (StringContact.h), at the speed of the tape. A finger is that file's pick
@@ -62,6 +63,8 @@ public:
     void reset() override {
         std::fill(mem.begin(), mem.end(), 0.f);
         box.rest();
+        active = shaped = false;
+        for (auto& a : answer) a = {};
         for (auto& q : s) q = String {};
         at = 0; grain = 1; loud = thump = thumpV = scrape = airX[0] = airX[1] = airY[0] = airY[1] = 0;
     }
@@ -78,8 +81,6 @@ public:
         b.grams = w.dial(D::WEIGHT) * 0.001f; b.gauge = w.dial(D::THICK);
         b.rub = b.rubWas = w.dial(D::TOUCH) * 0.01f;
         b.rev = w.dial(D::TAPE) / WHEEL;
-        blow(w);
-        b.wind = b.windWas = b.breeze;
     }
     void step(World& w) override {
         if (tune(w)) { for (float& p : b.pull) p = 0; b.key = 0; b.chord = 0; }
@@ -99,6 +100,9 @@ public:
         b.grams = w.dial(D::WEIGHT) * 0.001f; b.gauge = w.dial(D::THICK);
         b.wet = b.wet > 1e-3f ? b.wet * (1 - w.dt / 20) : 0;
         if ((w.now & 3) == 0) blow(w);
+        // Other things may begin after us. Read their wind only once
+        // every body has been put back at the start of the round.
+        if (w.now == 0) b.wind = b.breeze;
         b.windWas = b.wind;
         b.wind = near(b.wind, b.breeze, std::min(1.f, w.dt * 25));
         b.rubWas = b.rub;
@@ -107,6 +111,9 @@ public:
         b.tape += double(b.rev) * w.dt;
         if (b.tape > 4096) b.tape -= 4096;
         b.belt = 0;
+        shaped = false;
+        active = !still();
+        if (!w.silent) listen(w);
         b.since = std::min(b.since + 1, 1000000L);
     }
 
@@ -171,18 +178,68 @@ public:
 
     // ---------------------------------------------------------------- sound
     void play(World& w, const Sound& in, Sound& out, int n) override {
-        const float hears = w.dial(D::HEARS) * 0.01f, wood = w.dial(D::WOOD) * 0.01f;
-        // A little of the room reaches the box. Keep the return weak even
-        // when many untied harps are listening to each other.
+        const float hears = w.dial(D::HEARS) * 0.01f;
+        const float wood = w.dial(D::WOOD) * 0.01f;
+        if (!active && !still()) active = true; // a key between steps
+        int first = 0;
+        if (!active) {
+            while (first < n && in.l[0][first] == 0 && in.r[0][first] == 0) ++first;
+            active = first < n;
+        }
+        if (active) bridge(w, in, out, first, n, hears, wood);
+
         std::array<float, STEP> air {};
         if (hears > 0) air = w.heard({ w.me().x, w.me().y, OVER });
-        float come = 0;
-        for (int i = 0; i < n; ++i) come = std::max(come, std::fabs(in.l[0][i]) + std::fabs(in.r[0][i]) + std::fabs(air[i]));
-        if (come < 1e-6f && still()) return; // (what comes out was silence already)
-        const float t0 = float(w.into) / STEP, t1 = float(w.into + n) / STEP;
-        const auto mid = [&](float a, float z, float t) { return a + (z - a) * t; };
+        for (int k = 0; k < n; ++k) {
+            double sum = 0;
+            for (int i = 0; i < MOST; ++i)
+                sum += b.there[i] * answer[i].tick(hears * air[k]);
+            const float reply = float(sum * (0.75 / MOST));
+            out.l[0][k] = held(out.l[0][k] + reply);
+            out.r[0][k] = held(out.r[0][k] + reply);
+        }
+    }
+private:
+    // Rotation preserves length. Each tick replaces a fraction of it
+    // with the incoming sound. Even at unison the averaged reply is
+    // at most 3/4 of the largest input, independent of pitch and decay.
+    struct Response {
+        double x = 0, y = 0, c = 0, s = 0, take = 0;
+        double tick(double input) {
+            const double next = c * x - s * y + take * input;
+            y = s * x + c * y;
+            x = next;
+            return x;
+        }
+    } answer[MOST];
+    bool active = false, shaped = false;
+
+    void listen(const World& w) {
+        // Air loses the note faster than a plucked string does.
+        const double loss = std::max(2.5, 6.9 / w.dial(D::RINGS));
+        const double keep = s88m::exp(-loss * (1 + 6 * b.wet) / sr);
+        for (int i = 0; i < MOST; ++i) {
+            Response& a = answer[i];
+            const float note = b.pin[i].is + b.press * b.bar.is - 1.4f * b.wet;
+            const double angle = 6.283185307 * 440 * s88m::exp2((note - 69) / 12) / sr;
+            a.c = keep * s88m::cos(angle);
+            a.s = keep * s88m::sin(angle);
+            a.take = (1 - keep) * b.there[i];
+        }
+    }
+
+    void bridge(World& w, const Sound& in, Sound& out, int first, int n,
+                float hears, float wood) {
         const int many = strung();
-        for (int i = 0; i < many; ++i) shape(w, i, t0, t1, n);
+        // A host boundary must not restart the slide or change its slope.
+        if (!shaped) {
+            for (int i = 0; i < many; ++i) {
+                shape(w, i);
+                if (s[i].moves)
+                    for (int j = 0; j < w.into + first; ++j) s[i].go();
+            }
+            shaped = true;
+        }
 
         // the strings on the box: each turned to face the bridge at its own place across it
         const float into = 0.35f + wood;
@@ -194,20 +251,20 @@ public:
 
         const float glassy = std::fabs(b.bar.v) * LONG * s88m::exp2(-b.bar.is / 12) * 0.0578f; // cm a second the bottle slides
         const float grit = std::min(glassy, 150.f) * 1.1e-5f * b.press, corner = std::min(0.6f, 0.04f + glassy * 0.004f);
-        const float rub = mid(b.rubWas, b.rub, 0.5f * (t0 + t1)), run = b.rev * WHEEL * 0.0015f;
-        const float wind = mid(b.windWas, b.wind, 0.5f * (t0 + t1));
+        const float rub = 0.5f * (b.rubWas + b.rub), run = b.rev * WHEEL * 0.0015f;
+        const float wind = 0.5f * (b.windWas + b.wind);
         const bool blown = wind > 8, rubbed = rub > 0.002f;
         if (blown) for (int i = 0; i < many; ++i) eddies(i, wind);
         const float shut = float(1 / sr), bare = 0.45f + 2.0f * (1 - wood);
         const float knockIn = std::min(1.f, float(900 / sr));
 
-        for (int k = 0; k < n; ++k) {
+        for (int k = first; k < n; ++k) {
             unit::Real f0[3];
             box.free(f0, 3);
             // what is led in, and a blow: a push on the box's top
             thumpV += knockIn * (thump - thumpV); thump *= 1 - 2 * knockIn; if (thump < 1e-6f) thump = 0;
             const float wired = 0.5f * (in.l[0][k] + in.r[0][k]);
-            const float led = hears * (wired + 0.025f * std::clamp(air[k], -1.f, 1.f));
+            const float led = hears * wired;
             const float push = led * HEARD + thumpV * THUMP;
             const float shake = led * SHAKE; // (it moves the box bodily too, and the strings' ends with it)
             float a0 = 0, a1 = 0, sum = 0, side = 0;
@@ -268,19 +325,29 @@ public:
             const float l = o[0] * BOX + (sum + 0.4f * side) * bare, r = o[1] * BOX + (sum - 0.4f * side) * bare;
             const float hl = l - airX[0] + high * airY[0], hr = r - airX[1] + high * airY[1];
             airX[0] = l; airX[1] = r; airY[0] = snap(hl); airY[1] = snap(hr);
-            out.l[0][k] = held(hl); out.r[0][k] = held(hr);
+            out.l[0][k] = hl; out.r[0][k] = hr;
             loud = std::max(std::fabs(hl) + std::fabs(hr), loud * fall);
             ++at;
         }
-        box.still();
+        if (w.into + n == STEP) box.still();
     }
-    bool quiet() const override { return still(); }
+public:
+    bool quiet() const override {
+        for (const auto& a : answer)
+            if (a.x * a.x + a.y * a.y > 1e-12) return false;
+        return still();
+    }
     // the bottle in semitones; the ring, 0..1; which overtone the wind picks on the thickest string; the tape's turns, and how
     // fast; then how far each string swings, in metres
     int tell(float* t) const override {
         t[0] = b.bar.is; t[1] = std::min(b.ring.is, s88m::exp2(-b.bar.is / 12) - 0.04f); t[2] = b.wind > 8 ? 0.2f * b.wind / (thick(0) * hertz(0)) : 0.f;
         t[3] = float(b.tape - std::floor(b.tape)); t[4] = b.rev;
-        for (int i = 0; i < MOST; ++i) t[5 + i] = b.there[i] < 0.01f ? 0.f : s[i].swing * (SWIFT * 0.01f / 6.2831853f) / hertz(i);
+        for (int i = 0; i < MOST; ++i) {
+            const auto& a = answer[i];
+            const float swing = s[i].swing + float(std::hypot(a.x, a.y)) / MOST;
+            t[5 + i] = b.there[i] < 0.01f ? 0.f :
+                swing * (SWIFT * 0.01f / 6.2831853f) / hertz(i);
+        }
         return 12;
     }
 
@@ -301,6 +368,7 @@ private:
     struct String {
         Tap ta, tb, tc;
         float A = 0, B = 0, C = 0, dA = 0, dB = 0, dC = 0; // the pieces, in samples, and how they change
+        int returning = 0;
         Loss la, lb, lc;
         float whole = 100, near = 30;         // from the bridge to the bottle, and to the ring
         float toBridge = 0, fromBridge = 0, toRing = 0, fromRing = 0, fromPin = 0;
@@ -376,18 +444,24 @@ private:
     }
 
     // where the ring and the bottle are on string i, at the start of these samples and at their end
-    void shape(const World& w, int i, float t0, float t1, int n) {
+    void shape(const World& w, int i) {
         String& q = s[i];
         float A[2], B[2], C[2];
         for (int k = 0; k < 2; ++k) {
-            const float t = k ? t1 : t0, bar = b.bar.was + (b.bar.is - b.bar.was) * t, ring = b.ring.was + (b.ring.is - b.ring.was) * t;
-            const float press = b.pressWas + (b.press - b.pressWas) * t, note = b.pin[i].was + (b.pin[i].is - b.pin[i].was) * t - 1.4f * b.wet;
+            const float bar = k ? b.bar.is : b.bar.was;
+            const float ring = k ? b.ring.is : b.ring.was;
+            const float press = k ? b.press : b.pressWas;
+            const float note = (k ? b.pin[i].is : b.pin[i].was) - 1.4f * b.wet;
             const float all = float(sr) / (880 * s88m::exp2((note - 69) / 12));
             const float open = std::max(s88m::exp2(-bar / 12), std::min(1.f, 8 / all));
             float whole = open * all;
             const float behind = std::max(3.f, all - whole);
             whole -= (1 - press) * std::max(0.f, whole + behind - all); // (lifted, the whole string sounds, and is no longer than it is)
-            const float to = std::clamp(ring * all, 3.f, whole - 3);
+            // At 44.1 kHz a high note can have less than six samples
+            // left. Share them equally without flattening the pitch.
+            whole = std::max(4.02f, whole);
+            const float margin = std::min(3.f, whole * 0.5f);
+            const float to = std::clamp(ring * all, margin, whole - margin);
             // it was tuned with its ring on, as long as the ring is light: Rayleigh's rule for a weight on a string
             const float m = 0.5e-3f * b.grams * float(sr) / HEAVY, r = s88m::sin(3.14159265f * to / whole), slow = 1 / std::sqrt(1 + 4 * m / whole * r * r);
             const float mend = 1 + (slow - 1) * std::clamp((slow - 0.7f) * 5, 0.f, 1.f);
@@ -398,7 +472,26 @@ private:
         const float top = TOP * float(sr / 48000) * (0.5f + w.dial(D::THICK) * 10) * (1 + 5 * b.wet) * s88m::pow(5 / w.dial(D::RINGS), 0.4f);
         const float la = lossy(q.la, 2 * A[1], rings, top), lb = lossy(q.lb, 2 * B[1], rings, top), lc = lossy(q.lc, C[1], rings, top);
         for (int k = 0; k < 2; ++k) { A[k] = std::max(2.01f, A[k] - 0.5f * la); B[k] = std::max(2.01f, B[k] - 0.5f * lb); C[k] = std::max(2.01f, C[k] - lc); }
-        const float per = 1.f / float(n);
+        // A pulled pin or bottle can go home in one step at the round.
+        // Bring the three read heads back over 100 ms instead of skipping
+        // a piece of a wave. A fresh string has no previous delays.
+        const int steps = int(0.100 * sr / STEP);
+        if (w.now == 1 && q.A > 0 && (q.A != A[0] || q.B != B[0] || q.C != C[0]))
+            q.returning = steps;
+        if (q.returning > 0) {
+            const auto remaining = [steps](int n) {
+                const float f = float(n) / float(steps);
+                return f * f * (3 - 2 * f);
+            };
+            const float keep = remaining(q.returning - 1) / remaining(q.returning);
+            const auto glide = [&](float* d, float last) {
+                d[0] = last;
+                d[1] += (last - d[1]) * keep;
+            };
+            glide(A, q.A); glide(B, q.B); glide(C, q.C);
+            --q.returning;
+        }
+        const float per = 1.f / STEP;
         q.dA = (A[1] - A[0]) * per; q.dB = (B[1] - B[0]) * per; q.dC = (C[1] - C[0]) * per;
         q.A = A[0]; q.B = B[0]; q.C = C[0];
         q.moves = q.dA != 0 || q.dB != 0 || q.dC != 0;

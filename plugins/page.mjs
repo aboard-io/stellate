@@ -11,7 +11,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf
 // never turns to a language it has no words in.
 const LANG = ['lib/l10n/fluent.js', 'lib/l10n/index.js', 'music-labels.js'], words = new Map(), folder = path.join(UI, 'locales/en');
 for (const f of fs.readdirSync(folder).filter(f => f.endsWith('.ftl')).sort()) for (const m of read('locales/en/' + f).replace(/^#.*\n/gm, '').split(/^(?=-?[a-zA-Z][\w-]* *=)/m)) { const id = /^(-?[a-zA-Z][\w-]*) *=/.exec(m); if (id) words.set(id[1], m.trimEnd()); }
-const said = text => { const out = new Set(), take = id => { if (out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); for (const m of text.matchAll(/\bt\((['"`])([a-z][\w-]*-)\1 *\+/g)) for (const id of words.keys()) if (id.startsWith(m[2])) take(id); return [...out].map(id => words.get(id)).join('\n'); };
+const said = text => { const out = new Set(), take = id => { if (out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); for (const m of text.matchAll(/\b(?:t|msg)\((['"`])([a-z][\w-]*-)\1 *\+/g)) for (const id of words.keys()) if (id.startsWith(m[2])) take(id); return [...out].map(id => words.get(id)).join('\n'); };
 const { files: _, ...english } = JSON.parse(read('locales/en/manifest.json'));
 
 const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/keybed.js', 'kit/plain.js', 'kit/controls.js', '@shell.js'] };

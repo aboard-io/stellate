@@ -11,6 +11,9 @@ const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 
 const APPS = [
   { id: 'drone', get title() { return msg('studio-labs-drone-lab'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-four-held-voices-twelve-lfos-a'); } },
+  { id: 'fourth-hand', cat: 'LABS', col: 'blue',
+    get title() { return msg('fourth-title'); },
+    get about() { return msg('fourth-about'); } },
   { id: 'film', get title() { return msg('studio-labs-film-lab'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-scratch-two-strips-of-film-slip'); } },
   { id: 'glitch', get title() { return msg('studio-labs-glitch-lab'); }, cat: 'LABS', col: 'violet', get about() { return msg('studio-labs-tear-rows-freeze-blocks-and-smear'); } },
   { id: 'buchla-100', get title() { return msg('studio-labs-buchla-100'); }, cat: 'Play', col: 'blue', get about() { return msg('studio-labs-play-twelve-touch-plates-or-patch'); } },
@@ -808,6 +811,7 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'fork') root.S88Fork?.stop();
     if (id !== 'moth') root.S88Moth?.stop();
     if (id !== 'table') root.S88Table?.stop();
+    if (id !== 'fourth-hand') root.S88FourthHand?.stop();
     if (id !== 'third-copy') root.S88ThirdCopy?.stop();
     if (id !== 'advance-notice') root.S88AdvanceNotice?.stop();
     if (id !== 'weather') root.S88Weather?.stop();
@@ -838,6 +842,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'fork') root.S88Fork.mount(container, host);
   else if (id === 'moth') root.S88Moth.mount(container, host);
   else if (id === 'table') root.S88Table.mount(container, host);
+  else if (id === 'fourth-hand') root.S88FourthHand.mount(container, host);
   else if (id === 'third-copy') root.S88ThirdCopy.mount(container, host);
   else if (id === 'advance-notice') root.S88AdvanceNotice.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);

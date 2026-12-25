@@ -42,7 +42,6 @@ class Airbed : public Thing {
         struct Valve { int note = -1, down = 0, horn = 0; uint32_t id = 0; long since = 0; float how = 0, open = 0, way = 0, before = 0; } v[VALVES];
         uint32_t many = 0;                  // notes so far
         long last = -100000;                // when the newest was struck
-        double due = -1;                    // where in the song the next step belongs
     } b;
 
 public:
@@ -63,17 +62,25 @@ public:
         if (voice) for (int i = 0; i < VALVES; ++i) { voice[i].on = false; voice[i].gain = 0; }
         for (wind::Biquad* q : { &rush, &pin, &plastic }) q->z1 = q->z2 = 0;
         gust = whine = ring = 0;
-        heard = b.taps;
+        b = {};
+        grain = 1;
+        heard = 0;
     }
 
     // ---- movement
     // at the top of every round it is as it was first blown up. The keys that are held are the player's, and stay held
     void begin(World& w) override {
         const Body had = b;
-        const bool on = had.due >= 0 && w.pos16 > had.due - STEP * w.inc16 - 1e-9 && w.pos16 <= had.due + 1e-9;
         b = {};
-        b.many = had.many; b.taps = had.taps;
-        if (on) { std::copy_n(had.v, VALVES, b.v); for (auto& v : b.v) v.since -= had.last; b.last = 0; }
+        b.many = had.many;
+        b.taps = had.taps;
+        // Only a held key survives a continuous boundary. Rebase the
+        // ages once, even when that key lasts several rounds.
+        for (int i = 0; i < VALVES; ++i) if (had.v[i].down) {
+            b.v[i] = had.v[i];
+            b.v[i].since -= had.last;
+            b.last = 0;
+        }
         b.taut = w.dial(D::TAUT);
         b.air = STRETCH * b.taut;
         b.bag = BAG;
@@ -87,12 +94,10 @@ public:
             if (need >= b.taut) b.air -= takes(EDGE);
         }
         b.kpa = b.was = pressure();
-        b.due = w.pos16;
     }
 
     void step(World& w) override {
         const float dt = w.dt, taut = w.dial(D::TAUT), hold = w.dial(D::HOLD) * 0.01f;
-        b.due = w.pos16 + STEP * w.inc16;
         b.was = b.kpa;
         // blown harder, or let down a little, by whoever turned the dial
         b.air += STRETCH * (taut - b.taut);
@@ -361,7 +366,7 @@ private:
         const auto& v = b.v[i];
         Voice& o = voice[i];
         const bool mine = o.on && o.id == v.id && o.note == v.note;
-        if (!mine && v.open > 0 && o.gain <= 0) {
+        if (!mine && v.open > 0 && o.gain <= 0 && w.into == 0) {
             std::fill_n(o.state, size_t(kind::stateBytes), uint8_t(0));
             std::fill_n(o.string, size_t(kind::memLen), 0.f);
             o.on = o.fresh = true; o.id = v.id; o.note = v.note; o.horn = v.horn; o.how = v.how;
@@ -391,10 +396,10 @@ private:
         const float loud = w.dial(D::NOISE) * 0.01f, wide = b.plug ? 1.f : 0.f;
         const float to = loud * (0.05f * b.puff + 0.09f * b.hiss * wide), thin = loud * 0.09f * std::max(0.f, b.hiss - 0.004f) * (1 - wide);
         if (b.taps != heard) { heard = b.taps; ring = loud; plastic.z1 += 0.12f * loud; }
-        if (to < 1e-6f && gust < 1e-6f) gust = 0;
-        if (thin < 1e-6f && whine < 1e-6f) whine = 0;
-        if (gust <= 0 && whine <= 0 && to <= 0 && thin <= 0 && ring <= 0) return;
         for (int k = 0; k < n; ++k) {
+            if (to < 1e-6f && gust < 1e-6f) gust = 0;
+            if (thin < 1e-6f && whine < 1e-6f) whine = 0;
+            if (gust <= 0 && whine <= 0 && to <= 0 && thin <= 0 && ring <= 0) return;
             gust += (to - gust) * soft;
             whine += (thin - whine) * soft;
             ring *= 0.9985f;
@@ -402,8 +407,8 @@ private:
             const float y = rush.run(x) * gust + pin.run(x) * whine + (ring > 0 ? plastic.run(0) : 0);
             L[k] += y;
             R[k] += y;
+            if (ring < 1e-6f) { ring = 0; plastic.z1 = plastic.z2 = 0; }
         }
-        if (ring < 1e-6f) { ring = 0; plastic.z1 = plastic.z2 = 0; }
     }
 };
 

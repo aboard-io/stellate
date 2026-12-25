@@ -28,6 +28,13 @@ for (let i = 0; i < 120; ++i) {
   s = table(Array.from({ length: 3 + Math.floor(dice() * 7) }, () => [kinds[Math.floor(dice() * kinds.length)], dice() * 160 - 80, dice() * 160 - 80, dice() * 360]), { mics: [[dice() * 90, dice() * 90, 45], [-60, 60, 45]] });
   const t = s.things[Math.floor(dice() * s.things.length)], x = dice() * 200 - 100, y = dice() * 200 - 100, from = performance.now(), is = Hands.push(T, s, [], 'g' + t.slot, x, y); slow = Math.max(slow, performance.now() - from);
   if (i < 30) assert.deepEqual(Hands.push(T, s, [], 'g' + t.slot, x, y), is, 'the same shove, the same places');
+  // Test the hand's own answer, before the command can move anything.
+  const raw = T.bodies(s);
+  for (const [slot, x, y, turn] of is.things)
+    Object.assign(raw.find(b => b.id === 'g' + slot), { x, y, turn });
+  for (const [k, x, y] of is.mics)
+    Object.assign(raw.find(b => b.id === 'm' + k), { x, y });
+  raw.forEach((a, k) => assert(Solid.clear(a, raw.slice(k + 1), 0), a.id));
   const after = put(s, is), all = T.bodies(after);
   for (const [slot, a, b] of is.things) { const r = at(after, slot), d = Math.hypot(r.x - a, r.y - b); most = Math.max(most, d); sum += d; ++n; }
   all.forEach((a, k) => all.slice(k + 1).forEach(b => assert(Solid.gap(a, b) > -0.05, `${a.id} is in ${b.id}`)));

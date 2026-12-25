@@ -1124,7 +1124,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             uint64_t best = 0;
             for (int i = 0; i < numVoices; ++i) {
                 const Voice& v = voices[size_t(t * numVoices + i)];
-                if (v.on && v.held && v.fadeStep <= 0) tctx.held = true;
+                if (v.on && v.held && v.fadeStep <= 0) { tctx.held = true; if (tctx.lowest < 0 || v.note < tctx.lowest) tctx.lowest = v.note; }
                 if (v.age > best) {
                     best = v.age;
                     tctx.note = v.note;
@@ -1299,6 +1299,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 }
                 tapBank.pushFrame(chanPl, TAP_VOICES, said, 3 * numVoices);
             }
+            st.fourth[t].on = false;
+            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].fourth)
+                if (const fourth::Unit* u = inserts[t][k].fourthUnit()) u->report(st.fourth[t]);
             if (st.tabletopTrack == t) st.tabletopTrack = -1;
             if (st.tabletopTrack < 0) for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].tabletop) if (const tabletop::Unit* u = inserts[t][k].tabletopUnit()) { u->report(st.tabletop); st.tabletopTrack = t; }
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());

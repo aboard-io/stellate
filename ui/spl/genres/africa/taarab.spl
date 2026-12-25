@@ -44,7 +44,7 @@ let genre = {
   },
   drone: {sound: "Cello, model", plays: "held", player: "CELLO", level: -4},
   rhythm: {
-    sound: "Koto, model", plays: "arpeggio", player: "KANUN", level: 2, pan: 22,
+    sound: "Qanun, model", plays: "arpeggio", player: "KANUN", level: -10, pan: 22,
   },
   texture: {
     sound: "Accordion, model", plays: "varied", player: "ACCORDION", level: 0, pan: 12,
@@ -68,7 +68,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["nahawand", "harmonic minor", "minor"],
   chords: "few",
-  has: ["alto", "violin", "accordion", "oud", "koto", "double bass", "darbuka"],
+  has: ["alto", "violin", "accordion", "oud", "qanun", "double bass", "darbuka"],
   lacks: ["kick", "electric", "brass"],
   rhythm: "Small drums in a sway not far from a habanera, deep on one, light on the way to the next.",
   melody: "Even lines in pairs, each line of the poem twice, with turns at the end.",
@@ -85,5 +85,5 @@ let reading = {
   articles: ["Taarab", "Siti binti Saad"],
   sure: "fairly",
   own: ["Cuba in the bass", "The names kiitikio and bashraf"],
-  cannot: ["Kanun: a koto", "Words in Swahili"],
+  cannot: ["Words in Swahili"],
 }

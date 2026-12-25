@@ -51,7 +51,7 @@ let genre = {
   texture: {sound: "Mandolin, model", plays: "varied", player: "PHIN", octave: 0, level: 4},
   rhythm: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -14},
   counter: {sound: "Trumpet, model", plays: "varied", player: "TRUMPETS", level: 0},
-  voice: {sound: "Harmonium, model", plays: "sixths", player: "KHAEN", level: -4},
+  voice: {sound: "Khaen, model", plays: "sixths", player: "KHAEN", octave: 1, level: -1},
   style: {sound: "world", mix: "SE ASIAN", glue: 3},
 }
 
@@ -69,7 +69,7 @@ let reading = {
   scale: ["penta minor"],
   steps: {snare: [4, 12], tom: [0, 8]},
   chords: "few",
-  has: ["trumpet", "conga", "triangle", "electric guitar", "mandolin", "harmonium", "organ", "finger bass", "singer"],
+  has: ["trumpet", "conga", "triangle", "electric guitar", "mandolin", "khaen", "organ", "finger bass", "singer"],
   lacks: ["synth bass", "piano", "strings", "gong"],
   rhythm: "A rolling two with hand drums, the closed stroke on two and four, the ching ringing there too.",
   melody: "Falls through five notes; every end of a line is shaken or turned.",
@@ -86,5 +86,5 @@ let reading = {
   articles: ["Luk thung"],
   sure: "well",
   own: ["Tempo, the drum pattern, chords, and the songs named"],
-  cannot: ["Phin is a mandolin, khaen a harmonium, ching a triangle", "The accent, which is half of it"],
+  cannot: ["Phin is a mandolin and ching a triangle", "The accent, which is half of it"],
 }

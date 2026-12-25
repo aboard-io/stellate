@@ -1043,6 +1043,18 @@ This index lists every function, library function, command and block word of SPL
 - [four](lib-songs.md#four), The songs library
 - [fourfades](lib-euro-sound.md#fourfades), The euro-sound library
 - [fourpans](lib-matrix.md#fourpans), The matrix library
+- [fourth.bare](cmd-fourth.md#fourth-bare), Fourth Hand commands
+- [fourth.clear](cmd-fourth.md#fourth-clear), Fourth Hand commands
+- [fourth.keep](cmd-fourth.md#fourth-keep), Fourth Hand commands
+- [fourth.move](cmd-fourth.md#fourth-move), Fourth Hand commands
+- [fourth.pin](cmd-fourth.md#fourth-pin), Fourth Hand commands
+- [fourth.play](cmd-fourth.md#fourth-play), Fourth Hand commands
+- [fourth.print](cmd-fourth.md#fourth-print), Fourth Hand commands
+- [fourth.put](cmd-fourth.md#fourth-put), Fourth Hand commands
+- [fourth.set](cmd-fourth.md#fourth-set), Fourth Hand commands
+- [fourth.stop](cmd-fourth.md#fourth-stop), Fourth Hand commands
+- [fourth.unpin](cmd-fourth.md#fourth-unpin), Fourth Hand commands
+- [fourth.use](cmd-fourth.md#fourth-use), Fourth Hand commands
 - [fraction](lib-rhythm.md#fraction), The rhythm library
 - [fraction_add](lib-rhythm.md#fraction-add), The rhythm library
 - [fraction_steps](lib-rhythm.md#fraction-steps), The rhythm library
@@ -1764,6 +1776,8 @@ This index lists every function, library function, command and block word of SPL
 - [moved](lib-signs.md#moved), The signs library
 - [moving](lib-changes.md#moving), The changes library
 - [moving](lib-line.md#moving), The line library
+- [mridangam](lib-world.md#mridangam), The world library
+- [mridangam_strokes](lib-world.md#mridangam-strokes), The world library
 - [MULT](words-dsp.md#mult), Sound program nodes
 - [MULT](words-note.md#mult), Note program nodes
 - [MULT](words-pixel.md#mult), Picture program nodes
@@ -2087,6 +2101,8 @@ This index lists every function, library function, command and block word of SPL
 - [paint.text.words](cmd-paint.md#paint-text-words), Paint commands
 - [paint.tool](cmd-paint.md#paint-tool), Paint commands
 - [PAIR](words-dsp.md#pair), Sound program nodes
+- [pakhawaj](lib-world.md#pakhawaj), The world library
+- [pakhawaj_strokes](lib-world.md#pakhawaj-strokes), The world library
 - [palettes](lib-palettes.md#palettes), The palettes library
 - [palmas](lib-world.md#palmas), The world library
 - [PAN](words-dsp.md#pan), Sound program nodes
