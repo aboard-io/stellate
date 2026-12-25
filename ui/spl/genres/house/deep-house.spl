@@ -1,39 +1,84 @@
-# DEEP HOUSE: slower and softer than HOUSE, ninth chords on an electric piano that move together, a low round
-# bass and little else.
+# DEEP HOUSE: slower and softer than HOUSE. Ninth chords on an electric piano that move together, a low round
+# bass, drums with the edges off, and a voice that has all night.
 let genre = {
-  name: "DEEP HOUSE", from: "HOUSE", year: 1985, dated: "common", tempo: [116, 122],
+  name: "DEEP HOUSE", from: "HOUSE", year: 1985, dated: "common", tempo: [114, 122],
   feel: {swing: 56},
-  key: "F",
+  key: ["F", "C", "G"], scale: "minor",
   harmony: {
     voicing: "ninths", verse: [[1, 1, 4, 4], [1, 7, 1, 7], [2, 5, 1, 1]],
     chorus: [[4, 4, 1, 1], [1, 3, 2, 5]], bridge: [2, 5, 1, 1],
   },
+  form: {
+    plan: "song", bars: 8,
+    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "Chords", bars: 8, with: ["drums", "percussion", "chords"]}, {role: "verse", name: "Bass", bars: 16, with: ["drums", "percussion", "bass", "chords"]}, {role: "verse", name: "Voice", bars: 16}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Chords alone", bars: 8, with: ["chords", "lead"]}, {role: "verse", name: "Voice", bars: 16}, {role: "chorus", name: "Refrain", bars: 16}, {role: "verse", name: "Bass and drums", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "verse", name: "Drums out", bars: 4, with: ["drums", "percussion"]}],
+  },
   timeline: {steps: none, follow: none},
   dials: {
-    layers: 35, octaves: none, rich: 50, busy: 50, claps: none, stomp: none, pocket: 60,
-    space: none, echo: 25,
+    layers: 10, dropouts: none, octaves: none, rich: 60, busy: 40, claps: none, stomp: none,
+    pocket: 62, touch: 40, space: 60, echo: 30,
   },
   drums: {
     clap: [4, 12],
-    hat: [2, 6, 10, 14],
-    open_hat: [],
+    hat: [{at: 1, chance: 30}, 3, {at: 5, chance: 30}, 7, {at: 9, chance: 30}, 11, {at: 13, chance: 30}, 15],
     rim: [{at: 3, chance: 40}, {at: 7, chance: 25}, {at: 11, chance: 40}],
-    then: [{rim: [3, 7, 10, 14], hat: [2, 6, 10, 13, 14]}],
-    with_bass: true, level: 1, reverb: 15, effect: {type: "warm", amount: 35, mix: 70},
+    then: [{rim: [3, 7, 10, 14]}],
+    with_bass: true, kit: "Deep club machine kit", dark: 1, reverb: 14,
+    effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {effect: {type: "warm", amount: 40, mix: 70}},
+  beat: {style: "dance", ghosts: 0},
+  bass: {
+    sound: {"Sub bass": 3, "Solid bass, 6-op": 2}, level: 1,
+    effect: {type: "warm", amount: 40, mix: 70},
+  },
   chords: {
-    sound: {"Tine piano, model": 8, "Chorus pad": 2}, player: "TINES", level: -1, pan: -12,
-    chorus: 30, echo: 25, reverb: 40, effect: none,
-    moves: {shape: "tremolo", depth: 18, every: "1/8"},
+    sound: {"Tine piano, model": 6, "FM organ": 2}, player: "KEYS", pan: -12, chorus: 35,
+    echo: 20, reverb: 40, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"},
+    grows: none,
   },
   lead: {
-    sound: {Whisper: 3, "Lead singer, sung": 2, "Flute, model": 1}, player: "SINGER",
-    phrases: "long", level: 0, pan: 10, chorus: 20, echo: 35, reverb: 45, effect: none,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "SMOKY", level: 0,
+    pan: 4, echo: 35, reverb: 45, effect: none,
   },
   bassline: {style: "deep house"},
   comping: {style: "deep chords"},
-  melody: {by: {song: 2, riff: 2}, held: 84, rests: 52, leaps: 30, chromatic: 8},
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -12},
+  melody: {style: "soul", notes: [3, 6], held: 70, rests: 50},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -9,
+  },
+  texture: {sound: "Chorus pad", plays: "held", player: "PAD", level: -14},
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "House, but slow, soft and warm",
+    "Rich chords: sevenths, ninths and more",
+    "A round, quiet bass",
+    "A soulful voice, or the wish for one",
+  ],
+  tempo: [110, 125],
+  meter: ["4/4"],
+  scale: ["dorian", "minor", "penta minor"],
+  steps: {kick: [0, 4, 8, 12], clap: [4, 12]},
+  chords: "few",
+  has: ["tine|organ", "bass", "singer", "conga"],
+  lacks: ["drum kit"],
+  rhythm: "Four soft kicks. Off-beat hats, rim clicks and congas swing round them, a little late.",
+  melody: "A singer in long, unhurried lines with much space between, or a few spoken words.",
+  harmony: "Minor ninths and elevenths that slide in parallel. The chords are the tune as often as not.",
+  instruments: "Electric piano or organ, a round synthesizer bass, 909 drums, pads, congas, voice.",
+  form: "It takes its time: drums, chords, bass, voice. The middle rests on the chords alone.",
+  production: "Rounded and dark. Reverb long, drums low, nothing sharp.",
+  who: "Larry Heard, Marshall Jefferson, Kerri Chandler, Ron Trent, Frankie Knuckles",
+  where: "Chicago, then New York and New Jersey",
+  when: "From about 1985",
+  from: ["Chicago house", "jazz-funk", "soul", "disco"],
+  led_to: ["broken beat", "lo-fi house", "tropical house"],
+  hear: [
+    "Mystery of Love, Mr. Fingers, 1985",
+    "Can You Feel It, Mr. Fingers, 1986",
+  ],
+  articles: ["Deep house", "House music"],
+  sure: "well",
+  own: ["What it led to"],
 }
