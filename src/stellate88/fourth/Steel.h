@@ -64,7 +64,7 @@ struct Tongue {
     // let go from `bent` mm. A small bend slides off a round edge, a large one snaps: the highs come with it
     void pluck(float bent) {
         const float slip = 0.00021f / (1 + s88m::pow(bent / 0.10f, 1.6f));
-        const float loud = 2.6f * bent;
+        const float loud = 3.5f * bent;
         for (int i = 0; i < used; ++i) {
             const float x = TURN * mode[i].hz * slip;
             mode[i].re += loud * weight[i] / std::sqrt(1 + x * x);

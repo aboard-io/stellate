@@ -385,7 +385,7 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
     const k = String(path[2]);
     if (n === 3) return MIX_TRK_SCALAR.has(k);
     if (n === 4) return k === 'sends' || k === 'eq';
-    if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on' || path[4] === 'drone' || path[4] === 'tabletop'); // (drone, tabletop: the Drone Lab's whole state, the Table's, as text)
+    if (n === 5) return k === 'inserts' && (path[4] === 'mix' || path[4] === 'on' || path[4] === 'drone' || path[4] === 'tabletop' || path[4] === 'fourth'); // (the Drone Lab's whole state, the Table's, the Fourth Hand's, as text)
     if (n === 6) return k === 'inserts' && path[4] === 'p' && typeof path[5] === 'number';
   }
   if (path[0] === 'groups' && typeof path[1] === 'number') {
