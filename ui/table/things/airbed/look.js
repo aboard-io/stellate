@@ -8,7 +8,7 @@ const TOP = 15, EDGE = 12.6, CASE = [-9, -13], FILL = [-9, 20], PUMP = [23, -39]
 const VALVES = [[-7.5, 6.6], [7, 5.6], [19, 4.8], [29, 4], [37, 3.4], [43.8, 2.9]];
 const soft = u => u * u * (3 - 2 * u);
 /** one tube of the bed, lying along z: round ends, and drawn in a little where it is welded */
-const sausage = K => K.lathe(Array.from({ length: 49 }, (_, i) => { const u = i / 48 * 2 - 1, y = Math.sin(u * Math.PI / 2) * 48; return [Math.max(0.01, Math.pow(1 - Math.pow(Math.abs(y / 48), 7), 0.5) * (1 - 0.035 * (1 + Math.cos(y / 12 * K.TAU)))), y]; }), 26);
+const sausage = K => K.lathe(Array.from({ length: 33 }, (_, i) => { const u = i / 32 * 2 - 1, y = Math.sin(u * Math.PI / 2) * 48; return [Math.max(0.01, Math.pow(1 - Math.pow(Math.abs(y / 48), 7), 0.5) * (1 - 0.035 * (1 + Math.cos(y / 12 * K.TAU)))), y]; }), 20);
 /** a horn one wide at its mouth: straight out of the valve, then up, and open at the end */
 const horn = (u, v) => {
   const a = u * 1.02, x = 3.1 * (Math.sin(a) / 1.02) + 0.1 * u, y = 3.1 * (1 - Math.cos(a)) / 1.02, r = 0.15 + 0.13 * u + 0.72 * Math.pow(u, 7), q = v * Math.PI * 2, c = Math.cos(q) * r;
@@ -24,7 +24,7 @@ S88TableLook('airbed', {
     return {
       bed: K.join(...[0, 1, 2, 3, 4].map(i => [sausage(K), K.mul(K.mul(K.at(-26.6 + i * 8.8, TOP / 2, 0), K.size(5.1, TOP / 2, 1)), along)])),
       trim: K.join([hose([[PUMP[0] - 3, 1.2, PUMP[1] + 6], [PUMP[0] - 4, 0.8, PUMP[1] + 10], [BAG[0], 0.8, BAG[1] - 12], [BAG[0], 1.2, BAG[1] - 3]])], [hose([[BAG[0] - 3, 1.2, BAG[1]], [BAG[0] - 9, 1, BAG[1]], [16, 1.5, BAG[1] + 3], [EDGE - 2, 3.4, BAG[1] + 3]])]),
-      horn: K.sheet(horn, 34, 34, 0.05),
+      horn: K.sheet(horn, 20, 24, 0.05),
       reed: K.join([K.box(1.2, 0.95, 1.5, 0.12), K.at(0.75, 0, 0)], [K.box(0.18, 1.25, 1.9, 0.07), K.at(1.4, 0, 0)], [K.box(0.1, 0.8, 0.3, 0.03), K.at(1.62, 0.04, -0.42)], [K.box(0.1, 0.8, 0.3, 0.03), K.at(1.62, 0.04, 0.42)], [K.lathe([[0.2, 0], [0.2, 0.4]], 16), K.tip(-Math.PI / 2)]),
       mouth: K.lathe([[1, 0], [0.86, 0.06], [0.5, 0.12], [0.001, 0.14]], 32),
       collar: K.join([K.lathe([[0.72, -0.6], [0.72, 0], [0.62, 0.22], [0.3, 0.3], [0.3, 0.75], [0.001, 0.75]], 28), K.tip(-Math.PI / 2)]),
@@ -36,7 +36,8 @@ S88TableLook('airbed', {
   },
   draw(P, t) {
     const kpa = t.eased(0), high = Math.max(0.12, 1 - t.eased(1) / TOP), sunk = t.eased(2), limp = Math.max(0, 1 - kpa / Math.max(0.05, t.v('TAUT') * 0.8)), kind = t.v('VOICE'), kg = t.v('LOAD');
-    P.part('bed', 'rubber', 'blue', { size: [1, high, 1] });
+    // (the welds hold it in; between them it swells as hard as it is blown up)
+    P.part('bed', 'skin', 'blue', { size: [1, high, 1], glow: limp, how: [0.5 * Math.min(1.5, kpa / 1.2) * (1 - limp), 12, 2] });
     P.part('trim', 'rubber', 'black');
     // what is in the valves hangs as the air goes, and lifts its head to speak
     const held = Math.round((t.told[5] % 1 || 0) * 10) - 1, inside = Math.floor((t.told[5] || 0) + 0.001);
@@ -47,11 +48,11 @@ S88TableLook('airbed', {
         if (brass) P.part('horn', 'metal', 'brass', { size: r, x: r * 0.2 }); else P.part('reed', 'metal', 'grey', { size: r * 0.92, x: r * 0.15 });
         const at = brass ? { x: r * 2.48, y: r * 1.24, tip: 1.02 - Math.PI / 2, size: r * 0.46 } : { x: r * 1.61, y: 0, tip: -Math.PI / 2, size: [r * 0.36, 0.3, r * 0.1] };
         if (on > 0.02) { P.part('mouth', 'lamp', 'sound', { ...at, glow: (brass ? 1.2 : 0.75) * on }); P.light(at.x + r * 0.5, at.y + r * 0.6, 0, 3 * r, 'sound', (brass ? 0.34 : 0.07) * on); }
-        if (held === i && inside > 0) P.part('ball', 'marble', 'green', { x: at.x, y: at.y + (brass ? 0.5 : 0), z: 0.35 * Math.sin(t.still ? 0 : t.secs * 50), size: 0.8 });
+        if (held === i && inside > 0) P.part('ball', 'marble', 'green', { x: at.x, y: at.y + (brass ? 0.5 : 0), size: [0.8, 0.8, 0.8 + 0.35 * on] });
       });
     });
     // the marbles that wait lie against the skin and show through it
-    for (let i = held >= 0 ? 1 : 0; i < inside; ++i) P.part('ball', 'rubber', 'blue', { x: 4.2, y: TOP * high - 0.35, z: -30 + i * 7, size: 1.1 });
+    for (let i = held >= 0 ? 1 : 0; i < inside; ++i) P.part('ball', 'skin', 'blue', { x: 4.2, y: TOP * high - 0.35, z: -30 + i * 7, size: 1.1 });
     if (kg > 0.3) { const tall = 0.75 + kg / 60; P.in({ x: CASE[0], y: Math.max(0.2, TOP * high - sunk - 0.3), z: CASE[1] }, () => { P.part('case', 'enamel', 'red', { size: [1, tall, 1] }); P.part('brass', 'metal', 'brass', { size: [1, tall, 1] }); }); }
     // the valve it is filled by, and the plug: in, or beside its hole
     P.part('collar', 'rubber', 'black', { x: FILL[0], y: TOP * high - 0.4, z: FILL[1], tip: Math.PI / 2, size: 2.2 });

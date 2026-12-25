@@ -12,8 +12,8 @@ const blade = (u, v) => {
 /** the wires in front of it or behind: rings, and rays that bulge */
 const cage = (K, out, rays, rings) => {
   const x = r => out * (1 - Math.pow(r / 15.2, 2.4)), list = [];
-  for (const r of rings) list.push([K.tube(Array.from({ length: 49 }, (_, i) => { const a = i / 48 * K.TAU; return [x(r), Math.cos(a) * r, Math.sin(a) * r]; }), r > 14 ? 0.28 : 0.13, 6)]);
-  for (let k = 0; k < rays; ++k) { const a = k / rays * K.TAU; list.push([K.tube(Array.from({ length: 9 }, (_, i) => { const r = 2.6 + i / 8 * 12.4, b = a + r * 0.018; return [x(r), Math.cos(b) * r, Math.sin(b) * r]; }), 0.1, 5)]); }
+  for (const r of rings) list.push([K.tube(Array.from({ length: 41 }, (_, i) => { const a = i / 40 * K.TAU; return [x(r), Math.cos(a) * r, Math.sin(a) * r]; }), r > 14 ? 0.28 : 0.13, r > 14 ? 6 : 4)]);
+  for (let k = 0; k < rays; ++k) { const a = k / rays * K.TAU; list.push([K.tube(Array.from({ length: 9 }, (_, i) => { const r = 2.6 + i / 8 * 12.4, b = a + r * 0.018; return [x(r), Math.cos(b) * r, Math.sin(b) * r]; }), 0.1, 3)]); }
   return K.join(...list);
 };
 S88TableLook('fan', {
@@ -32,16 +32,16 @@ S88TableLook('fan', {
     };
   },
   draw(P, t) {
-    const rev = t.eased(1), shake = t.still ? 0 : t.eased(3), a = t.goes(0, 1) * Math.PI * 2, z = shake * 0.12 * Math.sin(t.secs * 190);
+    const rev = t.eased(1), shake = t.still ? 0 : t.eased(3), a = t.goes(0, 1) * Math.PI * 2, smear = [Math.min(1, shake)];
     P.part('foot', 'enamel', 'teal'); P.part('feet', 'rubber', 'black');
     P.part('knob', 'metal', 'brass', { x: 7.4, y: 3.1, tip: -0.58, turn: 0 }); P.part('mark', 'enamel', 'cream', { x: 7.95, y: 3.9, tip: -0.58, turn: 2.3 - t.at('SPEED') / 100 * 4.6 });
-    P.in({ y: HUB, turn: t.eased(2), z }, () => {
-      P.part('motor', 'enamel', 'teal'); P.part('ribs', 'metal', 'brass');
+    P.in({ y: HUB, turn: t.eased(2) }, () => {
+      P.part('motor', 'enamel', 'teal', { how: smear }); P.part('ribs', 'metal', 'brass');
       P.in({ x: 4.4 }, () => {
         const fast = Math.max(0, Math.min(1, (rev - 3) / 7)), blades = ['three', 'four', 'five'][t.v('BLADES') - 3] || 'three';
         P.in({ roll: a }, () => { P.part(blades, 'metal', 'brass'); P.part('hub', 'metal', 'steel'); });
         if (fast > 0.02) P.part('blur', 'blur', [0.62, 0.45, 0.2], { x: 0.2, roll: a * 0.2, glow: 0.46 * fast });
-        P.part('cage', 'steel', 'white');
+        P.part('cage', 'steel', 'white', { how: smear }); // (it shakes too fast to be followed: its shine runs together)
         P.light(1.5, 0, 0, 15, 'sound', t.loud * 0.38);
       });
     });

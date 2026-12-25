@@ -28,7 +28,7 @@ const strip = src => src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*
 /** the reaches that are not allowed, as 'file -> product Global' */
 export function reaches() {
   const src = new Map(), def = new Map();
-  for (const f of files()) if (/^ui\/.*\.js$/.test(f) && !/^ui\/(vendor\/|lib\/excalibur\/|s88engine|vse88\.js)/.test(f)) src.set(f, strip(fs.readFileSync(path.join(ROOT, f), 'utf8')));
+  for (const f of files()) if (/^ui\/.*\.js$/.test(f) && !/^ui\/(vendor\/|lib\/(?:excalibur|rapier)\/|s88engine|vse88\.js)/.test(f)) src.set(f, strip(fs.readFileSync(path.join(ROOT, f), 'utf8')));
   for (const [f, s] of src) for (const m of s.matchAll(/\b(?:window|global|globalThis|self|root|W)\.(S88[A-Za-z0-9_]*)\s*=(?!=)/g)) if (!def.has(m[1])) def.set(m[1], f);
   const out = [];
   for (const [f, s] of src) { const a = home(f);

@@ -54,11 +54,29 @@ in anything else; the nearest free place is shown while a thing is moved. Drag i
 double tap shows everything; Back returns; far things are named pools of light; a quiet mark at the edge points to a
 thing that sounds out of sight.
 
-**One look.** One warm lamp, one shader, a few materials: waxed wood, enamel, rubber, paper, bare metal, glass. Orange
+**Nothing goes through anything.** Two parts see to it, and the first has the last word.
+- *The rule* (`ui/table/solid.js`) needs no library and runs in the page, a script and node alike. Each thing says what it is
+  solid as. Whatever is added, moved, loaded or undone goes to the nearest free place. A cord is laid round what stands between
+  its ends. A belt that something is in the way of comes off, and the tape stops a thing as a wall would.
+- *The hand* (`ui/table/hands.js`) is Rapier, fetched when the Table is opened (1.65 MB gzipped, kept in `ui/lib/rapier`). While
+  something is held it pushes what it meets, by weight: a fan shoves a drum, and no fan shoves a piano. It steps 1/120 s at a
+  time, so the same shove ends the same. Until it has come, or without it, a drag goes by the rule alone.
+- When the hand lets go, `tabletop.place` writes plain places through the rule, as one edit. A song holds no more than those, and
+  plays the same without the library. A thing that was knocked over is stood up where it lies, for the engine has no lying down;
+  on a crowded table the nearest free place for it, or for what it lies on, can be some way off.
+- None of this is the sound's physics, which is `src/stellate88/table/World.h`, on the audio thread.
+
+**What moves is what sounds.** A string is drawn as wide as it swings, a skin as far out as it is, a cage that rattles with its
+highlights run together: all from what the engine reports. Silent, it is still. No wobble is made up for the picture.
+
+**One look.** One warm lamp, one shader, a few materials (`ui/tape-materials.js`), and a small picture
+of the room for what shines. It is dark where things touch, worked out from the same solids. Orange
 means sound. No faces, no brands, nothing that is only decoration. Funny because it is true.
 
 **On a phone.** 390 px wide is where it is designed: targets of 44 px, values above the thumb, 30 frames a second, 60
-draw calls. Hidden or silent, it rests. The price in audio is declared and shown before a thing is added.
+draw calls. Hidden or silent, it rests: two seconds after the last thing moved, no picture is drawn until something does. The
+picture is drawn larger than it is shown, for smooth edges, and less so where the frames come slowly (`paced` in
+`ui/tape-room.js`). The price in audio is declared and shown before a thing is added.
 
 **In the song.** The table is a host on a track (`track.host`): an instrument whose notes go to one chosen thing, or an
 effect that the track is played into. One edit for each drag, and every edit is a command.

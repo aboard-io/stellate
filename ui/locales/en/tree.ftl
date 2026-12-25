@@ -2553,6 +2553,9 @@ tree-foot-cc = Foot cc
 # Loop
 tree-footswitch = Footswitch
 
+# A layer of the kind Wild
+tree-force = Force
+
 # Labs > The Table
 tree-forget = Forget
 
@@ -7848,6 +7851,9 @@ tree-sdk-components = Sdk components
 # Choice for Wild model
 tree-sea = Sea
 
+# A layer of the kind Wild
+tree-seats = Seats
+
 # Design > Genre
 tree-sec = Sec
 
@@ -9357,6 +9363,9 @@ tree-turn-z = Turn z
 # Song > Meter
 tree-turned = Turned
 
+# Choice for Wild model
+tree-tutti = Tutti
+
 # Choice for video.master.screen
 tree-tv = TV
 
@@ -9935,6 +9944,9 @@ tree-whole-bars = Whole bars
 
 # Mix
 tree-whole-song = Whole song
+
+# A layer of the kind Wild
+tree-whoops = Whoops
 
 # Design > Genre
 tree-whose-idioms-it-keeps = Whose idioms it keeps

@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
 const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['up', 'across'];
+/** the solids a thing is made of for the others, and what is said of each (ui/table/solid.js) */
+export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', 'Y', 'LOW', 'R', 'H'], sphere: ['X', 'Y', 'LOW', 'R'], capsule: ['X', 'Y', 'LOW', 'R', 'LONG'] };
 export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
 
 /** one line of a declaration in words, and what stands in quotes whole */
@@ -21,7 +23,7 @@ const words = line => [...line.matchAll(/"([^"]*)"|(\S+)/g)].map(m => (m[1] ?? m
 /** thing.spl read: { thing, wrong: [what is the matter] } */
 export function parse(text, name = '') {
   const t = { id: '', v: 1, title: '', about: '', dials: [], groups: [], ins: [], outs: [], belt: false, prints: false,
-    one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null };
+    one: false, handles: [], presets: [], when: {}, main: '', native: '', price: null, size: null, grams: null, solids: [] };
   const wrong = [], rests = {};
   const dial = id => t.dials.find(d => d.id === id);
   text.split('\n').forEach((raw, n) => {
@@ -36,7 +38,15 @@ export function parse(text, name = '') {
     else if (w === 'native') t.native = a[0];
     else if (w === 'stands') t.size = [num(0), num(1), num(2)];
     else if (w === 'weighs') t.grams = num(0);
-    else if (w === 'price') t.price = num(0);
+    else if (w === 'solid') {
+      const says = SOLIDS[a[0]], n = says?.length, ways = a[0] === 'box' ? ['turn', 'tip'] : a[0] === 'capsule' ? ['turn'] : [];
+      if (!says) { say(`a solid is ${Object.keys(SOLIDS).join(', ')}`); return; }
+      const q = [a[0], ...says.map((_, k) => num(k + 1))], more = a.slice(n + 1);
+      for (let k = 0; k < more.length; k += 2) if (!ways.includes(more[k])) say(`solid ${a[0]} ${says.join(' ')}${ways.map(x => ` [${x} DEGREES]`).join('')}`); else q[n + 1 + ways.indexOf(more[k])] = num(n + 2 + k);
+      for (let k = n + 1; k < q.length; ++k) q[k] ||= 0;
+      if (q[3] < 0) say('a solid stands on the table, not in it'); if (q.slice(4, n + 1).some(v => !(v > 0))) say('a solid has some size');
+      t.solids.push(q);
+    } else if (w === 'price') t.price = num(0);
     else if (w === 'control') {
       if (!CURVES.includes(a[2])) say(`${a[0]}: a control is ${CURVES.join(', ')}`);
       t.dials.push({ id: a[0], name: a[1], curve: a[2], lo: num(3), hi: num(4), unit: a[5] || '', hint: a[6] || '' });
@@ -45,7 +55,7 @@ export function parse(text, name = '') {
     else if (w === 'main') t.main = a[0];
     else if (w === 'group') t.groups.push([a[0], a.slice(1)]);
     else if (w === 'in' || w === 'out') t[w + 's'].push(a[0]);
-    else if (w === 'belt') t.belt = true;
+    else if (w === 'belt') { t.belt = [num(0), num(1), num(2), num(3)]; if (!(t.belt[3] > 0)) say('belt X Y HIGH R: where the wheel is that it goes round'); }
     else if (w === 'prints') t.prints = true;
     else if (w === 'only') t.one = true;
     else if (w === 'handle') { t.handles.push([a[0], a[1]]); if (!HANDLES.includes(a[1])) say(`a handle is ${HANDLES.join(', ')}`); }
@@ -78,6 +88,7 @@ export function check(name) {
   if (!t.title) say('it has no @title'); if (!t.about) say('it has no @about'); else if (t.about.length > 130) say('its @about is one short sentence');
   if (!t.size) say('it does not say how large it stands (stands W D H, in centimetres)');
   if (t.grams == null) say('it does not say what it weighs (weighs GRAMS)');
+  if (!t.solids.length) say(`it does not say how it is solid (solid ${Object.keys(SOLIDS).join(' | ')} ..., in centimetres): the others would go through it`);
   if (t.price == null) say('it does not say its price (price PERCENT of one core)');
   if (t.dials.length > 24) say('it has more than 24 dials'); if (t.ins.length > 4 || t.outs.length > 4) say('it has more than four ends that go in or come out');
   for (const d of t.dials) {

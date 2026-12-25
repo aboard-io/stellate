@@ -19272,6 +19272,10 @@
     "text": "tabletop.off"
    },
    {
+    "id": "tabletop-place",
+    "text": "tabletop.place"
+   },
+   {
     "id": "tabletop-preset",
     "text": "tabletop.preset"
    },

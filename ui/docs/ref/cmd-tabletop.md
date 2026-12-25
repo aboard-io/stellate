@@ -24,6 +24,7 @@ Table: Commands on this page
 | [`tabletop.mic`](#tabletop-mic) | Moves one of the two microphones. |
 | [`tabletop.move`](#tabletop-move) | Moves a thing. |
 | [`tabletop.off`](#tabletop-off) | Takes the Table off its track, with everything on it. |
+| [`tabletop.place`](#tabletop-place) | Put several things and microphones down at once, where a hand has shoved them. What stands in something else goes to the nearest free place. |
 | [`tabletop.preset`](#tabletop-preset) | Sets all the dials of a thing at once. |
 | [`tabletop.print`](#tabletop-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
 | [`tabletop.set`](#tabletop-set) | Sets one dial of a thing. |
@@ -382,6 +383,24 @@ song.tracks[0].host: was a map, now null
 ```
 
 See also: [`tabletop.use`](cmd-tabletop.md#tabletop-use).
+
+## tabletop.place
+
+```text
+tabletop.place [things=LIST] [mics=LIST] [t=WHOLE]
+```
+
+Put several things and microphones down at once, where a hand has shoved them. What stands in something else goes to the nearest free place.
+
+Table: Arguments of tabletop.place
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `things` | list | No |  |  |  |
+| `mics` | list | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`tabletop.move`](cmd-tabletop.md#tabletop-move), [`tabletop.off`](cmd-tabletop.md#tabletop-off), [`tabletop.preset`](cmd-tabletop.md#tabletop-preset), [`tabletop.print`](cmd-tabletop.md#tabletop-print).
 
 ## tabletop.preset
 

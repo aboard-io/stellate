@@ -22,6 +22,11 @@ thing harp v1
   native harp
   stands 20 66 14
   weighs 2100
+  solid box 0 0 0 17.6 63.4 9
+  solid box 0.9 0 0 20.2 24 12.8
+  solid box 0 -21.4 0 19.2 4 12.8
+  solid box 0 27.4 0 18 5.6 14.2
+  solid cylinder 9.3 -26 0 1.8 8.6
   price 2.4
   control BOTTLE "The bottle" linear 0 24 "st" "How many semitones up the strings the bottle lies. What rings goes on ringing while it slides."
   control PRESS "Pressed down" linear 0 100 "%" "At 0 the bottle is lifted off. Lightly laid on, it lets only the overtones through that are still under it."
@@ -61,7 +66,7 @@ thing harp v1
   group "Played" KEYS HARD WOOD HEARS
   in "What it hears"
   out "Strings and box"
-  belt
+  belt 9.3 -26 7.6 1.6
   handle RING up
   handle BOTTLE across
   preset "Follows the chord" KEYS 100 SLIDE 45 WEIGHT 8 RING 34

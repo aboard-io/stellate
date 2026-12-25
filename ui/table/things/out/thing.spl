@@ -4,6 +4,7 @@
 thing out v1
   stands 9 6 5
   weighs 600
+  solid box -0.3 0 0 9.8 6.5 5.8
   price 0
   in "To the song"
   only one

@@ -13,6 +13,9 @@ thing fan v1
   native fan
   stands 22 30 42
   weighs 2400
+  solid cylinder 0 0 0 10.8 6
+  solid cylinder 0 0 6 5 16
+  solid cylinder 0 0 11.4 16.7 31.1
   price 1.2
   control SPEED "Speed" linear 0 25 "turns/s" "How fast the blades go round. Slowly it beats; from the middle on it growls."
   control NEAR "Close" linear 0 100 "%" "How close to the blades the sound is. Far off they take little of it."
@@ -36,7 +39,7 @@ thing fan v1
   group "Sound" AIR KEYS
   in "What is sung at it"
   out "What comes through"
-  belt
+  belt 0 0 27 1.6
   handle SPEED up
   handle SWEEP across
   preset "Summer" SPEED 64 NEAR 70 SWEEP 0 AIR 15
