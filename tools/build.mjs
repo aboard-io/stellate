@@ -11,6 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { refused } from './out-folder.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const list = JSON.parse(fs.readFileSync(path.join(root, 'targets/targets.json'), 'utf8'));
@@ -27,9 +28,10 @@ for (let a = process.argv.slice(2), i = 0; i < a.length; ++i) {
 const names = Object.keys(list.targets).join(', ');
 if (!id) stop('name a target: ' + names);
 const target = Object.hasOwn(list.targets, id) ? list.targets[id] : stop('no target ' + id + '. There is: ' + names);
-const out = path.resolve(root, dir || target.out), away = path.relative(out, root);
-// (the folder is emptied first: never the repository, nor a folder of its source, nor one that holds it)
-if (!away || !away.startsWith('..') || path.relative(root, out).split(path.sep)[0].match(/^(ui|src|tools|tests|docs|targets|\.git)$/)) stop('will not build into ' + out);
+const out = path.resolve(root, dir || target.out);
+// (the folder is emptied first. A build leaves OUT.json beside it, which says that it is ours to empty)
+const no = refused(root, out, () => { try { return JSON.parse(fs.readFileSync(out + '.json', 'utf8')).target === id; } catch { return false; } });
+if (no) stop(`will not build into ${out}: ${no}`);
 if (check && path.resolve(root, target.out) !== out) stop('--check opens the build in ' + target.out + ', so leave out --out');
 const missing = (target.needs || []).filter((/** @type {string} */ f) => !fs.existsSync(path.join(root, f)));
 if (missing.length) stop('missing ' + missing.join(', ') + (missing.some((/** @type {string} */ f) => /s88engine/.test(f)) ? ' (wasm/build.sh makes the engine)' : ''));
