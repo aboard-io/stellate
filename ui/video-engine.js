@@ -1213,8 +1213,8 @@ function draw3DMesh(g, obj, p, glow, timeSec) {
 function clipTime(obj, secs, sec, beat) {
   const to = obj.to > (obj.from || 0) ? Math.min(obj.to, secs) : secs, from = Math.min(obj.from || 0, Math.max(0, to - 0.02));
   const span = Math.max(0.02, to - from);
-  // (skip: what a cut before it has shown already, in seconds of the film, and in beats for one that is fitted to them)
-  const gone = obj.fit > 0 ? (beat + (obj.skipB || 0)) / obj.fit * span : sec * (obj.rate || 1) + (obj.skip || 0);
+  // (skip: what a cut before it has shown already, or a slip, in seconds of the film; skipB: beats skipped when fitted)
+  const gone = (obj.fit > 0 ? (beat + (obj.skipB || 0)) / obj.fit * span : sec * (obj.rate || 1)) + (obj.skip || 0);
   // (pulled out past its beginning, a film that goes round has its end there, and one that does not has its first picture)
   const round = obj.loop === 'PING' ? span * 2 : span, turns = obj.loop === 'LOOP' || obj.loop === 'PING';
   let on = gone >= 0 ? gone : turns ? ((gone % round) + round) % round : 0, dir = 1;

@@ -212,6 +212,21 @@
     }
     return sum;
   };
+  /** Longest section sharing this scene's picture, in beats (same as beatsOf when not shared).
+   * @param {Song} s @param {CommandArgs} a */
+  const sceneBeats = (s, a) => {
+    const own = beatsOf(s, a);
+    if (!A.film.linked(s)) return own;
+    const sec = s.sections[a.i];
+    if (!sec || sec.picture) return own;
+    let best = own;
+    for (const x of s.sections) {
+      if (x.scene === sec.scene && !x.picture) {
+        best = Math.max(best, Math.max(1, x.bars * (x.repeat || 1)) * 4);
+      }
+    }
+    return best;
+  };
   /** seconds from the start of the song to a beat inside a scene starting at startBars
    * @param {Song} s @param {number} startBars @param {number} beat */
   const beatSecs = (s, startBars, beat) => {
@@ -313,9 +328,11 @@
       o.keys = cleanKeys(shifted);
     }
     if (o.kind !== 'CLIP') return;
-    const startBars = sceneStartBars(s, a);
-    const deltaSecs = beatSecs(s, startBars, newAt) - beatSecs(s, startBars, oldAt);
-    o.skip = round((o.skip || 0) + deltaSecs * (o.rate || 1));
+    if (!(o.fit > 0)) {
+      const startBars = sceneStartBars(s, a);
+      const deltaSecs = beatSecs(s, startBars, newAt) - beatSecs(s, startBars, oldAt);
+      o.skip = round((o.skip || 0) + deltaSecs * (o.rate || 1));
+    }
     o.skipB = round((o.skipB || 0) + by);
   };
   const clip = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
@@ -373,7 +390,7 @@
       run: (c, a) =>
         inScene(c, a, (l, at) => {
           const o = l[at],
-            all = beatsOf(c.s, a),
+            all = sceneBeats(c.s, a),
             was = span(o, all),
             to = snapped(a.to, a.snap),
             sibs = neighbors(l, o, o.layer | 0, all);
@@ -511,24 +528,27 @@
       run: (c, a) =>
         inScene(c, a, (l, k) => {
           const o = l[k],
-            all = beatsOf(c.s, a),
+            all = sceneBeats(c.s, a),
             w = span(o, all),
-            sibs = neighbors(l, o, o.layer | 0, all);
+            sibs = neighbors(l, o, o.layer | 0, all),
+            stay = sibs.filter(s => s.at < w.end - 1e-6),
+            laterSibs = sibs.filter(s => s.at >= w.end - 1e-6);
           let by = w.len;
           if (a.gap) {
-            const prevEnd = Math.max(0, ...sibs.filter(s => s.end <= w.at + 1e-6).map(s => s.end));
+            const prevEnd = Math.max(0, ...stay.filter(s => s.at < w.at - 1e-6).map(s => s.end));
             by = Math.max(0, w.at - prevEnd);
-            if (by > 1e-6) {
+          }
+          for (const m of laterSibs)
+            for (const s of stay) by = Math.min(by, Math.max(0, m.at - s.end));
+          if (by > 1e-6) {
+            if (a.gap) {
               if (w.whole) o.len = round(w.len);
               o.at = round(w.at - by);
             }
-          }
-          if (by > 1e-6) {
-            for (const s of sibs)
-              if (s.at >= w.end - 1e-6) {
-                if (s.whole) s.o.len = round(s.len);
-                s.o.at = round(Math.max(0, s.at - by));
-              }
+            for (const s of laterSibs) {
+              if (s.whole) s.o.len = round(s.len);
+              s.o.at = round(Math.max(0, s.at - by));
+            }
           }
           if (!a.gap) l.splice(k, 1);
         }),
@@ -571,12 +591,22 @@
       short: 'SOURCE',
       icon: 'slide',
       needs: needsClip,
-      when: (c, a) =>
-        isClip(c, a) &&
-        (a.from == null || fin(a.from)) &&
-        (a.to == null || fin(a.to)) &&
-        (a.slip == null || fin(a.slip)) &&
-        (a.from == null || a.to == null || !(a.to > 0) || a.to > a.from),
+      when: (c, a) => {
+        if (!isClip(c, a)) return false;
+        if (
+          (a.from != null && !fin(a.from)) ||
+          (a.to != null && !fin(a.to)) ||
+          (a.slip != null && !fin(a.slip))
+        )
+          return false;
+        if (a.from == null && a.to == null) return true;
+        const o = clip(c, a),
+          reset = !!(a.film && a.film.clip),
+          from = a.from != null ? round(clamp(a.from, 0, 1e6)) : reset ? 0 : o.from || 0,
+          rawTo = a.to != null ? a.to : reset ? 0 : o.to || 0,
+          to = round(clamp(rawTo, 0, 1e6));
+        return !(rawTo > 0) || to > from;
+      },
       whyNot: why('Its part of the film has to end after it begins'),
       tip: 'Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}',
       gen: (c, r) => firstClip(c, { from: 1, to: 2 + Math.floor(r() * 3) }),
@@ -595,7 +625,6 @@
             });
           if (a.from != null) o.from = round(clamp(a.from, 0, 1e6));
           if (a.to != null) o.to = round(clamp(a.to, 0, 1e6));
-          if (o.to > 0 && o.to <= (o.from || 0)) o.to = 0;
           if (a.slip != null) o.skip = round(clamp((o.skip || 0) + a.slip, -1e6, 1e6));
         }),
     },
@@ -627,8 +656,16 @@
           const o = l[k],
             w = span(o, beatsOf(c.s, a)),
             at = round(clamp(a.at, 0, w.len)),
-            keys = cleanKeys(keyed(o, w.len)),
-            near = keys.findIndex((/** @type {any} */ x) => Math.abs(x.at - at) < 1 / 32);
+            keys = cleanKeys(keyed(o, w.len));
+          let near = -1,
+            best = 1 / 32;
+          for (let j = 0; j < keys.length; j++) {
+            const d = Math.abs(keys[j].at - at);
+            if (d < best) {
+              best = d;
+              near = j;
+            }
+          }
           if (a.off) {
             if (near < 0) return;
             const [gone] = keys.splice(near, 1);

@@ -1921,7 +1921,7 @@
     "ease": "How the picture moves from this key to the next. Choose `\"LINEAR\"`, `\"SMOOTH\"`, `\"EASE IN\"`, `\"EASE OUT\"`, `\"BOUNCE\"` or `\"STEP\"`. With `\"STEP\"` it jumps halfway between the keys.",
     "off": "`true` removes the key."
    },
-   "notes": "The command changes or removes the first key less than 1/32 of a beat from `at`. A thing holds up to 128 keys.",
+   "notes": "The command changes or removes the nearest key less than 1/32 of a beat from `at`. A thing holds up to 128 keys.",
    "example": "film.put i=0 thing={kind:\"TEXT\",text:\"VERSE\",at:8,len:4}\nfilm.key i=0 id=0 at=0 pose={opacity:0}\nfilm.key i=0 id=0 at=2 pose={opacity:100}"
   },
   "film.place": {
@@ -1952,6 +1952,7 @@
    "args": {
     "gap": "`true` keeps the thing and closes the gap before it. The thing and those that follow move earlier by the length of the gap. The gap starts at the previous end on that layer, or at beat 0 if nothing comes before."
    },
+   "notes": "The shift stops before any moving thing overlaps an earlier one on the same layer.",
    "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:4}\nfilm.put i=0 thing={kind:\"TEXT\",text:\"VERSE\",at:8,len:4}\nfilm.ripple i=0 id=1 gap=true"
   },
   "film.source": {
@@ -1962,8 +1963,7 @@
     "slip": "Adds this many seconds to the playback position within the chosen part. At normal speed, `0.5` brings the action half a second earlier.",
     "film": "A replacement film with its library id in `clip`, its title in `name` and its length in seconds in `secs`. A new film resets the chosen part and the slip."
    },
-   "notes": "A clip fitted to beats with `film.rate` ignores `slip` during playback.",
-   "errors": "If you give both ends, a positive `to` must be later than `from`.",
+   "errors": "A positive `to` must be later than `from`.",
    "example": "film.put i=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.source i=0 id=0 from=2 to=5 slip=0.5"
   },
   "film.split": {

@@ -352,7 +352,7 @@ Table: Arguments of film.key
 | `ease` | string | No |  |  | How the picture moves from this key to the next. Choose `"LINEAR"`, `"SMOOTH"`, `"EASE IN"`, `"EASE OUT"`, `"BOUNCE"` or `"STEP"`. With `"STEP"` it jumps halfway between the keys. |
 | `off` | true or false | No |  |  | `true` removes the key. |
 
-> **Note:** The command changes or removes the first key less than 1/32 of a beat from `at`. A thing holds up to 128 keys.
+> **Note:** The command changes or removes the nearest key less than 1/32 of a beat from `at`. A thing holds up to 128 keys.
 
 ```spl alone
 film.put i=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
@@ -665,6 +665,8 @@ Table: Arguments of film.ripple
 | `from` | map | No |  |  | The film to begin from when the song has none of its own: a map with a list of `scenes`. A film the song has is used in its place. |
 | `gap` | true or false | No |  |  | `true` keeps the thing and closes the gap before it. The thing and those that follow move earlier by the length of the gap. The gap starts at the previous end on that layer, or at beat 0 if nothing comes before. |
 
+> **Note:** The shift stops before any moving thing overlaps an earlier one on the same layer.
+
 ```spl alone
 film.put i=0 thing={kind:"CLIP",clip:"cat",len:4}
 film.put i=0 thing={kind:"TEXT",text:"VERSE",at:8,len:4}
@@ -728,9 +730,7 @@ Table: Arguments of film.source
 | `slip` | number | No |  |  | Adds this many seconds to the playback position within the chosen part. At normal speed, `0.5` brings the action half a second earlier. |
 | `film` | map | No |  |  | A replacement film with its library id in `clip`, its title in `name` and its length in seconds in `secs`. A new film resets the chosen part and the slip. |
 
-Errors: If you give both ends, a positive `to` must be later than `from`.
-
-> **Note:** A clip fitted to beats with `film.rate` ignores `slip` during playback.
+Errors: A positive `to` must be later than `from`.
 
 ```spl alone
 film.put i=0 thing={kind:"CLIP",clip:"cat",len:8}
