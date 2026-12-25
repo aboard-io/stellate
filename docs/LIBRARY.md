@@ -811,7 +811,10 @@ interface Region {
   shows?: string;
   /** it shows the chosen thing, or the nearest of this kind that the chosen one is in */
   follows?: { kind: string };
-  tabs?: 'children' | readonly string[];
+  /** the parts of what it shows, a list, or the parts beside the one that is open in it */
+  tabs?: 'children' | 'siblings' | readonly string[];
+  /** it is there only while something is open in it. Its row or column is a number */
+  opened?: boolean;
   /** 'map', 'list', 'bar', or a plug-in's by its whole name. Without it, the place's own body */
   view?: string;
   head?: boolean;
@@ -821,8 +824,8 @@ interface Region {
   key?: string;
 }
 interface Layer {
-  /** 'window', or a region */
-  over: string;
+  /** 'window', a region, or several that it covers together */
+  over: string | readonly string[];
   size: 'all' | 'half' | 'body';
   /** where it comes from: the thing's own place, or an end */
   from?: 'place' | 'end';
@@ -831,6 +834,8 @@ interface Layer {
   outside?: 'close';
   /** how many at once. The oldest rests */
   holds?: number;
+  /** the parts beside the one that is open in it */
+  tabs?: 'siblings';
 }
 interface Route { id?: string; kind?: string; is?: Is; to: string }
 /** `under` is px at type 1. It also comes when the bodies cannot have their `least` */

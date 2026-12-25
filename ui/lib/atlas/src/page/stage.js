@@ -11,7 +11,7 @@ import { uniqueId, SIGNS, h, renew, sign, stops } from './dom.js';
 const REST = 8;
 
 /** @param {HTMLElement} root @param {{ mount: (f: Frame, kept: any) => any, title: (id: string) => string, holds: (id: string) => readonly { why: string }[],
- *   close: (id: string) => void, front: (id: string) => void, tab: (region: string, id: string) => void, size: (region: string, px: number) => void, returns: (id: string) => string,
+ *   close: (id: string) => void, front: (id: string) => void, tab: (region: string, id: string) => void, instead: (id: string, of: string) => void, size: (region: string, px: number) => void, returns: (id: string) => string,
  *   from: (id: string) => { x: number, y: number, w: number, h: number } | null, grown: () => void,
  *   words: (k: string, name?: string) => string, motion: () => number, fault: (e: unknown, f: Frame) => void }} o
  * from: where the thing is on the map that is seen, in px of the root. grown: one that grew out of it is whole */
@@ -80,7 +80,7 @@ function createStage(root, o) {
   /** @param {Frame} f @param {Box} b */
   function dressed(f, b) {
     const id = b.place, small = narrow && b.layer, holds = id === null ? [] : o.holds(id), tabs = b.tabs.length > 1 ? b.tabs : [];
-    const key = JSON.stringify([b.head, b.tabs, small, holds, b.layer, id !== null && o.returns(id), id !== null && o.title(id)]);
+    const key = JSON.stringify([b.head, b.tabs, b.of, b.of !== null && o.title(b.of), small, holds, b.layer, id !== null && o.returns(id), id !== null && o.title(id)]);
     if (key === f.was) return;
     f.was = key;
     f.el.classList.toggle('bare', !b.head);
@@ -96,7 +96,10 @@ function createStage(root, o) {
     const had = f.head.contains(document.activeElement) ? /** @type {HTMLElement} */ (document.activeElement).dataset.key : null;
     const name = o.title(id), closes = b.layer || tabs.some(t => t.how === 'front') || o.returns(id) !== '';
     const title = h('h2', { id: uniqueId(), tabindex: -1, 'data-key': 'title', text: name });
-    const pick = (/** @type {string} */ t) => { const n = /** @type {Box} */ (f.box0); if (n.tabs.find(q => q.id === t)?.how === 'front') o.front(t); else o.tab(n.in, t); };
+    const pick = (/** @type {string} */ t) => {
+      const n = /** @type {Box} */ (f.box0), how = n.tabs.find(q => q.id === t)?.how;
+      if (how === 'front') o.front(t); else if (how === 'instead') { if (t !== id) o.instead(t, id); } else o.tab(n.in, t);
+    };
     const selected = uniqueId();
     if (tabs.length) {
       f.box.id ||= uniqueId();
@@ -120,7 +123,9 @@ function createStage(root, o) {
     const shut = (/** @type {boolean} */ back) => h('button', { type: 'button', class: 'za-b sq', 'data-key': 'close', 'aria-label': back ? o.words('backTo', o.returns(id) || o.words('all')) : o.words('closeIt', name), title: back ? null : o.words('close'), onclick: () => o.close(id) }, sign(back ? SIGNS.back : SIGNS.close));
     f.head.className = 'za-h' + (small && closes ? ' small' : '');
     if (tabs.length) title.className = 'za-out';
-    renew(f.head, [small && closes ? shut(true) : null, title, list, holds.length ? h('span', { class: 'held', 'data-key': 'held', text: o.words('unsaved') }) : null, h('span', { class: 'za-gap', 'data-key': 'gap' }), !small && closes ? shut(false) : null].filter(q => q !== null));
+    // (the name of a tab says too little when what it is a part of is not said)
+    const whole = b.of === null ? null : h('b', { class: 'za-of', 'data-key': 'of', text: o.title(b.of) });
+    renew(f.head, [small && closes ? shut(true) : null, title, whole, list, holds.length ? h('span', { class: 'held', 'data-key': 'held', text: o.words('unsaved') }) : null, h('span', { class: 'za-gap', 'data-key': 'gap' }), !small && closes ? shut(false) : null].filter(q => q !== null));
     f.el.setAttribute('aria-labelledby', title.id);
     if (had && !f.head.contains(document.activeElement)) { const e = [...f.head.querySelectorAll('[data-key]')].find(q => /** @type {HTMLElement} */ (q).dataset.key === had); if (e instanceof HTMLElement) e.focus(); }
   }

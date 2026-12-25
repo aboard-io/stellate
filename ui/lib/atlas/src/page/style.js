@@ -45,6 +45,7 @@ const CSS = `@layer zoom-atlas {
 .za-h h2:focus{outline:var(--za-shape-focus) solid var(--za-color-focus)}
 .za-h h2,.za-h .held{overflow-wrap:anywhere;min-width:0}
 .za-gap{flex:1}
+.za-of{font-weight:var(--za-type-weight-opens);overflow-wrap:anywhere;min-width:0}
 .za-tabs{display:flex;flex-wrap:wrap;align-self:stretch;min-width:0}
 .za-tabs button{position:relative;border:0;background:none;padding:0 8px;min-width:var(--hit);
   min-height:var(--hit);cursor:pointer;white-space:normal;color:var(--za-color-soft);outline-offset:-4px}

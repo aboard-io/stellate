@@ -206,7 +206,7 @@ function createApp(at, o, more = {}) {
   const over = createOver(root, { still: () => still.matches });
   const stage = createStage(root, {
     mount, title: id => tree.thing(id)?.name || id, holds: id => own().holds[id] || [], close: id => run('place.close', { id }), front: id => run('place.front', { id }),
-    tab: (region, tab) => run('shell.tab', { region, tab, shell: laid.shell }), size: (region, px) => { run('shell.size', { region, px: Math.max(80, Math.min(4000, px)), shell: laid.shell }); },
+    tab: (region, tab) => run('shell.tab', { region, tab, shell: laid.shell }), instead: (id, instead) => run('place.open', { id, instead }), size: (region, px) => { run('shell.size', { region, px: Math.max(80, Math.min(4000, px)), shell: laid.shell }); },
     returns: id => { const p = own().open.find((/** @type {any} */ q) => q.id === id); return !p ? '' : p.returnTo.place === null ? words('all') : tree.thing(p.returnTo.place)?.name || ''; },
     words, motion: () => stillNow() || immediate ? 0 : look.motion.open, fault: (e, f) => blame('body.throws', f.key, e),
     from(id) {

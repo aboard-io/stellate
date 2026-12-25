@@ -8,17 +8,18 @@ import { plain } from './json.js';
 /** @typedef {import('../../../../../types/shell.js').Layer} Layer */
 /** @typedef {import('./places.js').Own} Own */
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
-/** One box. `key` is the same as long as it is the same body. in: its region or layer. covered: something lies over all of it
+/** One box. `key` is the same as long as it is the same body. in: its region or layer. covered: something lies over all of it.
+ * of: what its tabs are the parts of, where the head has to say it
  * @typedef {Rect & { key: string, place: string | null, view: string | null, shows: string, in: string, z: number,
- *   head: boolean, tabs: readonly { id: string, name: string, on: boolean, how: 'front' | 'tab' }[], modal: boolean, covered: boolean,
+ *   head: boolean, tabs: readonly { id: string, name: string, on: boolean, how: 'front' | 'tab' | 'instead' }[], of: string | null, modal: boolean, covered: boolean,
  *   framed: boolean, outside: boolean, from: 'place' | 'end' | null, layer: boolean }} Box */
 /** what the resolver asks of the things
  * @typedef {{ root: string, thing(id: string): any, kids(id: string): readonly string[], up(id: string): string | null,
  *   kind?(thing: any): string, is(thing: any): string, open(thing: any): import('../../../../../types/body.js').Open | null }} Tree */
 
 const NAMES = { shell: ['name', 'about', 'area', 'columns', 'rows', 'regions', 'layers', 'routes', 'narrow'],
-  region: ['shows', 'follows', 'tabs', 'view', 'head', 'drag', 'folds', 'key'],
-  layer: ['over', 'size', 'from', 'side', 'shade', 'outside', 'holds'], route: ['id', 'kind', 'is', 'to'], narrow: ['under', 'fold', 'shell'] };
+  region: ['shows', 'follows', 'tabs', 'view', 'head', 'drag', 'folds', 'key', 'opened'],
+  layer: ['over', 'size', 'from', 'side', 'shade', 'outside', 'holds', 'tabs'], route: ['id', 'kind', 'is', 'to'], narrow: ['under', 'fold', 'shell'] };
 /** px at type 1: under this a sheet or a dialog has the whole window */
 const SMALL = 600;
 /** px at type 1: a bar with nothing said of its size, and the head of a place */
@@ -56,12 +57,17 @@ function defineShell(shell) {
     if (layers[n]) bad(at, 'a layer has this name too', 'a name of its own', n + '2');
     if (!on) { bad(at, 'it is not in area', 'a place in the grid', `area: ['${n}']`); continue; }
     for (let y = on.y0; y <= on.y1; ++y) for (let x = on.x0; x <= on.x1; ++x) if (grid[y]?.[x] !== n) { bad(at, 'its cells are no rectangle', 'a rectangle', 'other names in area'); y = on.y1; break; }
-    if (r.shows === undefined && !r.follows && !r.view && !r.tabs) bad(at, 'it shows nothing', 'shows, follows, tabs or view', `shows: ''`);
+    if (r.shows === undefined && !r.follows && !r.view && !r.opened && (!r.tabs || r.tabs === 'siblings'))
+      bad(at, 'it shows nothing', 'shows, follows, tabs, view or opened', `shows: ''`);
+    if (r.opened && !axis(s, grid, n)) bad(at, 'it is there only while something is open, and has no row or column of its own with a number', 'a number in columns or rows for it', 'rows: [\'auto\', \'*\', 320]');
     if ((r.drag || r.folds) && !axis(s, grid, n)) bad(at, `it ${r.drag ? 'has another size' : 'folds'}, and has no row or column of its own with a number`, 'a number in columns or rows for it', 'columns: [280, \'*\']');
   }
   for (const [n, l] of Object.entries(layers)) {
     only(l, 'layer', `layers.${n}`);
-    if (l.over !== 'window' && !s.regions[l.over]) bad(`layers.${n}.over`, `there is no region ${l.over}`, `'window' or a region`, near(String(l.over), names) || `'window'`);
+    if (Array.isArray(l.over) && (!l.over.length || l.size === 'half')) bad(`layers.${n}.over`, 'it is not over one region', 'one region for a half, and one or more for the others', `'${names[0]}'`);
+    for (const q of [l.over].flat()) if (q !== 'window' && !s.regions[q])
+      bad(`layers.${n}.over`, `there is no region ${q}`, `'window' or a region`, near(String(q), names) || `'window'`);
+    if (l.tabs !== undefined && l.tabs !== 'siblings') bad(`layers.${n}.tabs`, `it is ${l.tabs}`, 'siblings', `'siblings'`);
     if (!['all', 'half', 'body'].includes(l.size)) bad(`layers.${n}.size`, `it is ${l.size}`, 'all, half or body', `'all'`);
   }
   s.routes.forEach((/** @type {any} */ r, /** @type {number} */ i) => {
@@ -152,9 +158,13 @@ function resolve({ shells, tree, state, size }) {
       return /** @type {any} */ (match).to;
     };
     const done = { folded: [], sizes: {}, tabs: {}, ...state.shells[name] }, grid = cells(shell), layers = shell.layers || {};
+    // ---- which open place goes where. The newest last
+    const open = state.seen.filter(p => tree.thing(p));
+    /** @type {Record<string, string[]>} */ const sent = {};
+    for (const p of open) (sent[route(p)] ||= []).push(p);
     const front = state.front !== null && tree.thing(state.front) ? state.front : null, goes = front === null ? null : route(front);
     // (what is opened in a part that is folded brings it back for as long as it is in front)
-    const folded = Object.keys(shell.regions).filter(r => shell.regions[r].folds && (shut.includes(r) || done.folded.includes(r) && r !== goes));
+    const folded = Object.keys(shell.regions).filter(r => shell.regions[r].folds && (shut.includes(r) || done.folded.includes(r) && r !== goes) || shell.regions[r].opened && !sent[r]);
     const tracks = (/** @type {'columns' | 'rows'} */ of, /** @type {number} */ all) => sizes(shell[of], all, i => {
       const t = shell[of][i], mine = Object.keys(shell.regions).filter(r => { const a = axis(shell, grid, r); return a?.of === of && a.at === i; });
       if (mine.length && mine.every(r => folded.includes(r))) return 0;
@@ -172,11 +182,6 @@ function resolve({ shells, tree, state, size }) {
       at[r] = { x: xs[on.x0], y: ys[on.y0], w: xs[on.x1 + 1] - xs[on.x0], h: ys[on.y1 + 1] - ys[on.y0] };
     }
 
-    // ---- which open place goes where. The newest last
-    const open = state.seen.filter(p => tree.thing(p));
-    /** @type {Record<string, string[]>} */ const sent = {};
-    for (const p of open) (sent[route(p)] ||= []).push(p);
-
     /** what a layer holds, the newest last. One that has all of its place is seen only when it is in front, or under what is */
     /** @type {{ p: string, name: string, layer: Layer }[]} */ let over = [];
     for (const [n, l] of Object.entries(layers)) for (const p of (sent[n] || []).slice(-(l.holds ?? 1))) over.push({ p, name: n, layer: l });
@@ -187,13 +192,18 @@ function resolve({ shells, tree, state, size }) {
     /** @type {Box[]} */ const boxes = [];
     /** @type {{ x: number, y: number, w: number, h: number, z: number, close: string }[]} */ const shades = [];
     const title = (/** @type {string} */ p) => tree.thing(p)?.name || p;
-    const box = (/** @type {Partial<Box> & Rect} */ b) => { boxes.push({ place: null, view: null, shows: '', in: '', z: 1, head: false, tabs: [], modal: false, covered: false, framed: false, outside: false, from: null, layer: false, key: '', ...b }); };
+    /** the parts of one thing, as tabs over the part that is open @param {string} p */
+    const beside = p => {
+      const of = tree.up(p), l = of === null ? [] : tree.kids(of).filter(k => tree.thing(k));
+      return l.length < 2 ? {} : { of, tabs: l.map(q => ({ id: q, name: title(q), on: q === p, how: /** @type {const} */ ('instead') })) };
+    };
+    const box = (/** @type {Partial<Box> & Rect} */ b) => { boxes.push({ place: null, view: null, shows: '', in: '', z: 1, head: false, tabs: [], of: null, modal: false, covered: false, framed: false, outside: false, from: null, layer: false, key: '', ...b }); };
 
     // ---- half of a region, beside what is in it: that gives way, when there is room for both
     /** @type {Record<string, Rect>} */ const room = { ...at }, panes = [];
     for (const q of over.filter(q => q.layer.size === 'half')) panes.push(q);
     /** @type {Map<string, Rect>} */ const half = new Map();
-    for (const r of new Set(panes.map(q => q.layer.over))) {
+    for (const r of /** @type {Set<string>} */ (new Set(panes.map(q => q.layer.over)))) {
       const l = panes.filter(q => q.layer.over === r), a = r === 'window' ? { x: 0, y: 0, w: W, h: H } : at[r];
       if (a.w / type >= 2 * 320 && r !== 'window') {
         const best = Math.max(...l.map(q => (tree.open(tree.thing(q.p))?.width || 0) * type)), w = Math.round(Math.min(a.w / 2, Math.max(320 * type, best * 0.75)));
@@ -218,13 +228,14 @@ function resolve({ shells, tree, state, size }) {
       if (mine.length) {
         // (tabs keep the order in which the places were opened)
         const p = /** @type {string} */ (mine.at(-1)), l = state.open.map(q => q.id).filter(q => mine.includes(q));
-        box({ ...b, key: 'place ' + p, place: p, head: r.head !== false, tabs: l.map(q => ({ id: q, name: title(q), on: q === p, how: 'front' })) });
+        box({ ...b, key: 'place ' + p, place: p, head: r.head !== false, tabs: l.map(q => ({ id: q, name: title(q), on: q === p, how: 'front' })), ...(r.tabs === 'siblings' ? beside(p) : {}) });
         continue;
       }
       if (r.view) { box({ ...b, key: `view ${r.view} ${r.shows ?? ''}`, view: r.view, shows: r.shows ?? '', head: false }); continue; }
       let p = r.shows ?? null, l = /** @type {readonly string[]} */ ([]);
       if (p === '') p = tree.root;
       if (r.follows) p = nearest(r.follows.kind);
+      if (r.opened && p === null) continue;
       if (Array.isArray(r.tabs)) l = r.tabs; else if (r.tabs === 'children' && p) l = tree.kids(p);
       l = l.filter(k => tree.thing(k));
       const base = p;
@@ -238,8 +249,14 @@ function resolve({ shells, tree, state, size }) {
     }
 
     // ---- the layers
+    /** all that these regions have together @param {readonly string[]} l @returns {Rect} */
+    const around = l => {
+      if (l.includes('window')) return { x: 0, y: 0, w: W, h: H };
+      const r = l.map(n => at[n]).filter(q => q.w * q.h >= 1), x = Math.min(...r.map(q => q.x)), y = Math.min(...r.map(q => q.y));
+      return r.length ? { x, y, w: Math.max(...r.map(q => q.x + q.w)) - x, h: Math.max(...r.map(q => q.y + q.h)) - y } : at[l[0]];
+    };
     over.forEach((q, i) => {
-      const { p, layer: l } = q, a = l.over === 'window' ? { x: 0, y: 0, w: W, h: H } : at[l.over], z = 10 + 10 * i;
+      const { p, layer: l } = q, a = around([l.over].flat()), z = 10 + 10 * i;
       const want = tree.open(tree.thing(p)), small = W / type < SMALL, side = half.get(p);
       let b = { ...a }, framed = false, shade = !!l.shade;
       if (side) b = side;
@@ -255,7 +272,7 @@ function resolve({ shells, tree, state, size }) {
       }
       const modal = !!l.shade;
       if (shade) shades.push({ ...a, z: z - 1, close: l.outside === 'close' ? p : '' });
-      box({ ...b, key: 'place ' + p, place: p, in: q.name, z, head: true, modal, framed, layer: true, outside: l.outside === 'close', from: l.from || null });
+      box({ ...b, key: 'place ' + p, place: p, in: q.name, z, head: true, modal, framed, layer: true, outside: l.outside === 'close', from: l.from || null, ...(l.tabs ? beside(p) : {}) });
     });
 
     // ---- one body has one box: the uppermost
