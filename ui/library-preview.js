@@ -13,7 +13,13 @@ function arrangement(s, g, box) {
       r: Math.min(2, w / 5, h / 5), color, a: a * alpha });
   }
   function label(id, name, x, y, w, h) {
-    const lines = wrap(name, w, h);
+    let lines = wrap(name, w, h);
+    // A narrow section still says the start of its name.
+    if (!lines.length) {
+      let n = name.length - 1;
+      while (n > 1 && measure(name.slice(0, n) + '…', 500) * size > w) n--;
+      if (n > 1) lines = [name.slice(0, n).trimEnd() + '…'];
+    }
     lines.forEach((text, i) => ops.push({
       op: 'text', role: 'line', id, x, y: y + h / 2 +
         size * (.34 + (i - (lines.length - 1) / 2) * 1.2),

@@ -99,6 +99,16 @@ function create(o) {
           joint = end;
       }
       if (!end) return [];
+      // A plain word is never broken without a hyphen, nor into scraps.
+      const word = !joint && /^\p{L}+(?=\s|$)/u.exec(rest)?.[0];
+      if (word && word.length > end) {
+        let at = Math.min(end, word.length - 3);
+        while (at > 3 && wide(word.slice(0, at) + '-', weight) * size > room) at--;
+        if (at < 4) { const last = cut(rest, size, room, weight); if (last) lines.push(last); break; }
+        lines.push(word.slice(0, at) + '-');
+        rest = rest.slice(at);
+        continue;
+      }
       // Avoid leaving the last letter of a single word on a line alone.
       if (!joint && end > 2 && rest.length === end + 1) {
         const half = Math.ceil(rest.length / 2);

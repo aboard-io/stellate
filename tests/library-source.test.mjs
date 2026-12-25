@@ -413,7 +413,8 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   if (size.w === 390) {
     const lines = marks(sounds, 'lib/sounds/@wavetable').filter(o => o.role === 'face');
     assert.equal(lines.length, 2);
-    assert.equal(lines.map(l => l.text).join(''), 'Wavetable');
+    assert.equal(lines[0].text.at(-1), '-'); // (a broken word has its hyphen)
+    assert.equal(lines.map(l => l.text).join('').replace('-', ''), 'Wavetable');
   } else {
     for (const name of ['Waves', 'Neural parts', 'Mangles', 'Grooves']) {
       const id = sounds.find(o => o.text === name).id;
