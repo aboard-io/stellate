@@ -6,7 +6,7 @@
 
 .pcell .tok-rem { color: #6b7278; font-style: italic } .pcell .tok-kw, .pcell .tok-block { color: #7a2a8c; font-weight: 600 } .pcell .tok-num { color: #a34b00 } .pcell .tok-str { color: #1b6e3c } .pcell .tok-cmd, .pcell .tok-call { color: #1f4f9e } .pcell .tok-fn, .pcell .tok-def { color: #0d6470 } .pcell .tok-key { color: #555a60 }
 /* what a cell makes, and its controls (ui/doc-views.js) */
-.pcell { --b1: 1px solid #c4cbcb; --b2: 1px solid #8d9696; --line: #c9d0d0; --mut: #555a60; --ink: #1c1e21; --surf: #fff; --screen-bg: #fff; --rec: #e6eaea; --amber: #ffb300; --blue: #1f5fae; --red: #cf5522; --violet: #7a3fa0; --mono: inherit; --fx-mod-bg: #dfe9f7; --fx-dyn-bg: #fff0cc; --fx-delay-bg: #e3f1e6; --fx-space-bg: #efe4f5 }
+.pcell { --b1: 1px solid #c4cbcb; --b2: 1px solid #8d9696; --line: #c9d0d0; --mut: #555a60; --ink: #1c1e21; --surf: #fff; --screen-bg: #fff; --rec: #e6eaea; --amber: #eaa21c; --blue: #1f5fae; --red: #cf5522; --violet: #7a3fa0; --mono: inherit; --fx-mod-bg: #dfe9f7; --fx-dyn-bg: #fff0cc; --fx-delay-bg: #e3f1e6; --fx-space-bg: #efe4f5 }
 .pcell .pcturn { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 14px } .pcell .pcturn:not(:empty) { margin-top: 10px } .pcell .pcturn .pcsl { display: grid; grid-template-columns: minmax(0, 1fr) 1fr; gap: 10px; align-items: center; flex: 1 1 100%; margin: 0 } .pcell .pcturn > div:first-child { margin-top: 0 }
 .pcell .pcview:not(:empty) { display: grid; gap: 8px; margin-top: 8px } .pcell .pcview > * { min-width: 0; border-radius: 6px }
 .pcell .doc-strip { border: var(--b1); background: var(--screen-bg); }
@@ -30,7 +30,7 @@
 .pcell .doc-step-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
 .pcell .doc-step-row b { flex: 0 0 52px; font-size: 10px; }
 .pcell .doc-step-cells { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; }
-.pcell .doc-step-cells > * { height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 0; background: var(--surf); }
+.pcell .doc-step-cells > * { height: 22px; padding: 0; border: 0; border-radius: 4px; background: var(--surf); }
 .pcell .doc-step-cells > .alt { background: var(--rec); }
 .pcell .doc-step-cells > .on { background: var(--red); border-color: var(--ink); }
 .pcell .doc-wave { padding: 6px; }

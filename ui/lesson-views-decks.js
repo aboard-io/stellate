@@ -7,7 +7,7 @@ const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const views = root.S88LessonRoom.views;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 /** a line of the commands' as a sentence: the decks keep their letters */
-const words = (/** @type {any} */ s) => { const t = String(s || '').replace(/^✓ /, '').toLowerCase().replace(/\bbpm\b/g, 'BPM').replace(/\brec head\b/g, 'record head').replace('bright line', 'heavy line').replace(/\b(deck|on|low|play|than|to) ([ab])\b/g, (_, w, x) => w + ' ' + x.toUpperCase())
+const words = (/** @type {any} */ s) => { const t = String(s || '').replace(/^✓ /, '').toLowerCase().replace(/\brec head\b/g, 'record head').replace('bright line', 'heavy line').replace(/\b(deck|on|low|play|than|to) ([ab])\b/g, (_, w, x) => w + ' ' + x.toUpperCase())
   .replace(/\bb\b/g, 'B').replace(/\ba's\b/g, "A's"); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 /** @type {Record<string, string>} */ let hues = {}; let huesAt = -1e9;
 /** a colour of the theme, for a canvas */
@@ -91,7 +91,7 @@ views.dj = c => {
       for (const { k, name, tempo, where, all, parts } of decks) {
         const d = dj.deck(k), ready = d.state === 'READY';
         live(name, d.name, () => { const t = d.name.toLowerCase(); name.textContent = t ? t[0].toUpperCase() + t.slice(1) : ''; });
-        const t = ready ? d.tempo.toFixed(1) + ' BPM' : Math.round(d.progress * 100) + '%'; live(tempo, t, () => { tempo.textContent = t; });
+        const t = ready ? d.tempo.toFixed(1) + ' bpm' : Math.round(d.progress * 100) + '%'; live(tempo, t, () => { tempo.textContent = t; });
         const p = ready ? 'Bar ' + (Math.floor(d.beat / 4) + 1) + ', beat ' + (Math.floor(d.beat) % 4 + 1) : ''; live(where, p, () => { where.textContent = p; });
         live(all, [ready ? Math.round(d.pos * 10) : d.progress, all.clientWidth, d.state, hue('ink')].join(), () => drawWhole(all, d, k));
         live(all.parentElement, String(fin), () => { all.classList.toggle('is-live', fin); if (fin) { all.tabIndex = 0; all.setAttribute('role', 'slider'); all.setAttribute('aria-label', msg('lesson-decks-place-in', { deck: AB[k] })); } else { all.removeAttribute('tabindex'); all.setAttribute('role', 'img'); } });

@@ -19,7 +19,7 @@
 .rc-use .is-over, .rc-use.is-over { color: #ff9d8a; }
 .rc-use .is-over b, .rc-use.is-over b { color: #ff9d8a; }
 .rc-use .is-over u { background: #ff9d8a; }
-.rk-note .rc-voice { margin-left: 14px; white-space: nowrap; }
+.rk-note .rc-voice { white-space: nowrap; }
 .rc-scope { position: absolute; left: 4px; right: 4px; top: 76px; width: calc(100% - 8px); height: 170px; }
 
 .rc-drawer { display: flex; flex-direction: column; flex: 0 0 320px; min-height: 0; margin: 0 10px; border-radius: 14px; background: var(--surf); box-shadow: var(--lift); overflow: hidden; }

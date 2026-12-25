@@ -539,12 +539,12 @@ function mountGravity(container, host) {
   const say = () => { cvs.setAttribute('aria-label', arena ? msg('studio-labs-balls-playing', { count: g.balls.length, notes: root.S88L10n.list(g.balls.map(b => name(b.deg)), { type: 'unit' }) }) : msg('studio-labs-pendulums', { list: root.S88L10n.list(g.pendulums.map(p => (p.off ? msg('studio-labs-pendulum-off', { count: p.period, note: name(p.deg) }) : msg('studio-labs-pendulum', { count: p.period, note: name(p.deg) }))), { type: 'unit' }) })); if (arena) { count.textContent = msg('studio-labs-balls-of', { count: g.balls.length, most: MOST }); add.disabled = g.balls.length >= MOST; } cvs.dirty = true; };
   const drop = (x, y, tell) => { if (g.balls.length >= MOST) return; g.balls.push({ x, y, vx: (Math.random() - 0.5) * 0.7, vy: -0.35 - Math.random() * 0.3, deg: g.deg }); say(); if (tell) root.S88Kit.announce('Ball ' + name(g.deg) + ', ' + g.balls.length + ' of ' + MOST); };
   const cvs = K.stage({ name: '', cursor: arena, press: arena ? (x, y) => drop(x, y) : null, key: arena ? (x, y) => drop(x, y, true) : null }), count = K.h('span.lab-say'), add = K.button(msg('studio-labs-add-ball'), () => drop(0.2 + Math.random() * 0.6, 0.25), { icon: 'plus' });
-  const what = arena ? 'Balls' : 'Pendulums', play = K.button('', () => { g.playing = !g.playing; lit(); }, { main: true }), lit = () => play.set((g.playing ? 'Stop ' : 'Play ') + what, g.playing ? 'stop' : 'play', g.playing);
+  const what = arena ? 'balls' : 'pendulums', play = K.button('', () => { g.playing = !g.playing; lit(); }, { main: true }), lit = () => play.set((g.playing ? 'Stop ' : 'Play ') + what, g.playing ? 'stop' : 'play', g.playing);
   const reset = K.button(msg('studio-labs-start-over'), () => { if (arena) g.balls = START_BALLS(); g.t = 0; say(); }, { icon: 'left' });
   lit(); say();
-  page(container, K.bar(play, reset, K.h('span.lab-gap'), tabs), cvs,
+  page(container, K.bar(play, reset, K.h('span.lab-gap'), tabs),
     arena ? K.h('div.lab-bar.low', null, K.group(msg('studio-labs-next-ball'), K.seg('Next ball', MAJOR_SCALE.map((_, d) => [d, name(d)]), g.deg, d => { g.deg = d; })), add, count)
-      : K.group(msg('studio-labs-which-swing'), ...g.pendulums.map(p => { const b = K.h('button.p-btn', { 'aria-pressed': String(!p.off), title: msg('studio-labs-beats-there-and-back', { count: p.period }), onclick: () => { p.off = !p.off; b.setAttribute('aria-pressed', String(!p.off)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), msg('studio-labs-beats-and-note', { count: p.period, note: name(p.deg) })); return b; })));
+      : K.group(msg('studio-labs-which-swing'), ...g.pendulums.map(p => { const b = K.h('button.p-btn', { 'aria-pressed': String(!p.off), title: msg('studio-labs-beats-there-and-back', { count: p.period }), onclick: () => { p.off = !p.off; b.setAttribute('aria-pressed', String(!p.off)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), msg('studio-labs-beats-and-note', { count: p.period, note: name(p.deg) })); return b; })), cvs);
   run('gravity', cvs, () => g.playing, dt => {
     const note = (d, ms, vel) => host && host.playNote && host.playNote(melodic(host), degree(d), ms, vel);
     if (arena) g.balls.forEach(b => { if (fall(b, dt * 60)) { b.hit = performance.now(); note(b.deg, 180, 82); } });
@@ -609,8 +609,8 @@ function mountGarden(container, host) {
   const clear = K.button(msg('studio-labs-clear'), () => { gd.items = []; say(); }, { icon: 'trash' });
   const weather = K.picker('Weather', Object.keys(WEATHER).map(k => ({ id: k, name: k, paint: (g, w, h) => { gardenGround(g, w, h, k); for (let i = 0; i < WEATHER[k].flies; ++i) { g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1; g.beginPath(); g.arc(w * (0.12 + i * 0.15), h * (0.35 + 0.22 * (i % 2)), 3.5, 0, 7); g.fill(); g.stroke(); } } })), gd.weather, k => { gd.weather = k; say(); });
   lit(); say(); const sky = K.group(msg('studio-labs-weather'), weather); sky.classList.add('full');
-  page(container, K.bar(play, K.h('span.lab-gap'), tabs), cvs,
-    K.h('div.lab-cols', null, sky, K.group(msg('studio-labs-tool'), K.seg('Tool', [['stone', 'Stone', '', 'Plants a high note'], ['reed', 'Reed', '', 'Plants a low note'], ['dig', 'Dig up', '', 'Takes one out']], gd.tool, t => { gd.tool = t; }), clear)));
+  page(container, K.bar(play, K.h('span.lab-gap'), tabs),
+    K.h('div.lab-cols', null, sky, K.group(msg('studio-labs-tool'), K.seg('Tool', [['stone', 'Stone', '', 'Plants a high note'], ['reed', 'Reed', '', 'Plants a low note'], ['dig', 'Dig up', '', 'Takes one out']], gd.tool, t => { gd.tool = t; }), clear)), cvs);
   run('garden', cvs, () => gd.playing, dt => {
     gd.flies.slice(0, W().flies).forEach(f => {
       f.x += f.vx * 0.9 * dt * W().speed; f.y += f.vy * 0.9 * dt * W().speed; if (f.x < 0.03 || f.x > 0.97) { f.vx *= -1; f.x = clamp(f.x, 0.03, 0.97); } if (f.y < 0.05 || f.y > 0.95) { f.vy *= -1; f.y = clamp(f.y, 0.05, 0.95); }

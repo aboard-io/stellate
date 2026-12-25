@@ -220,7 +220,7 @@ views.band = c => {
     root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v, /** @type {boolean} */ quiet) => C.exec(id, { value: v }, quiet ? { merge: 'lesson.' + id } : {}) });
     return { f, paint: () => { const s = spec(); live(f, s.txt, () => f.updateInfoSpec(s)); } };
   };
-  const bpm = dial('song.bpm', 'BPM', 40, 240, v => String(v), () => M.song.bpm || 120), swing = dial('song.swing', 'Swing', 50, 75, v => v + '%', () => M.song.swing || 50);
+  const bpm = dial('song.bpm', 'bpm', 40, 240, v => String(v), () => M.song.bpm || 120), swing = dial('song.swing', 'Swing', 50, 75, v => v + '%', () => M.song.swing || 50);
   const dials = h('div.ln-dials', null, bpm.f, swing.f);
   const el = h('div.lab.ln.ln-band-room', null, h('div.ln-top', null, h('p.ln-genre', null, name, about), h('div.lab-bar', null, change, hear, other)), pick, kin, dials, write, band);
   /** @type {any[]} */ let parts = [];
@@ -248,7 +248,7 @@ views.band = c => {
   return { el, close: b.close, paint() {
     const g = A.roomGenre(), spec = A.room(); if (!g || !spec) return; const pad = A.roomPad(), s = c.step(), study = !!g.study;
     live(name, g.name, () => {
-      name.textContent = title(g.title || g.name); about.textContent = [g.author || '', [g.place, g.year && (g.year < 0 ? -g.year + ' BC' : g.year)].filter(Boolean).map(x => (typeof x === 'string' && x === x.toUpperCase() ? x.toLowerCase().replace(/(^|[\s,-])\p{L}/gu, l => l.toUpperCase()) : x)).join(', '), Math.round(g.bpm || 120) + ' BPM', g.pulse.name].filter(Boolean).join(' · ');
+      name.textContent = title(g.title || g.name); about.textContent = [g.author || '', [g.place, g.year && (g.year < 0 ? -g.year + ' BC' : g.year)].filter(Boolean).map(x => (typeof x === 'string' && x === x.toUpperCase() ? x.toLowerCase().replace(/(^|[\s,-])\p{L}/gu, l => l.toUpperCase()) : x)).join(', '), Math.round(g.bpm || 120) + ' bpm', g.pulse.name].filter(Boolean).join(' · ');
       const near = (g.kin || []).slice(0, 5); kin.replaceChildren(...(near.length ? ['Related: ', ...near.map((/** @type {string} */ x) => h('button.ln-link', { type: 'button', onclick: () => go(x) }, title(x)))] : []));
       if (picker) { root.S88Kit.update(picker, { name: 'picker', label: msg('lesson-notes-genre'), source: 'lesson-genres', value: g.name }); }
     });
@@ -325,12 +325,12 @@ views.cube = c => {
       for (let i = 0; i < cols; ++i) for (let j = 0; j < d[b]; ++j) {
         const v = [0, 0, 0]; v[a] = i % d[a]; v[b] = j; v[cz] = wr[cz] ? mod(Math.round(zi * d[cz] / 128), d[cz]) : Math.round(zi / 127 * (d[cz] - 1)); const fr = st.frames[v[0] + d[0] * (v[1] + d[1] * v[2])]; if (!fr) continue;
         const cx = px(along(i, d[a], wr[a])), cy = py(along(j, d[b], wr[b])), on = near && nearest(p[a], i, d[a], wr[a]) && nearest(p[b], j, d[b], wr[b]);
-        if (on) { g.fillStyle = '#ffb800'; g.fillRect(cx - cw / 2 - 2, cy - ch / 2 - 2, cw + 4, ch + 4); }
+        if (on) { g.fillStyle = '#ffd88a'; g.fillRect(cx - cw / 2 - 2, cy - ch / 2 - 2, cw + 4, ch + 4); }
         drawWave(g, fr, cx - cw / 2, cy - ch / 2, cw, ch, on ? '#111' : k.mut, 1.25);
       }
       const m = o.marks ? o.marks() : null;
       if (m && m.length) { g.strokeStyle = k.ink; g.lineWidth = 2; g.beginPath(); m.forEach((/** @type {number[]} */ q1, /** @type {number} */ i) => g[i ? 'lineTo' : 'moveTo'](clamp(px(q1[a]), 11, W - 11), clamp(py(q1[b]), 11, H - 11))); g.stroke();
-        m.forEach((/** @type {number[]} */ q1, /** @type {number} */ i) => { const x = clamp(px(q1[a]), 11, W - 11), y = clamp(py(q1[b]), 11, H - 11); g.fillStyle = '#ffb800'; g.fillRect(x - 10, y - 10, 20, 20); g.strokeStyle = '#111'; g.lineWidth = 1.5; g.strokeRect(x - 10, y - 10, 20, 20); g.fillStyle = '#111'; g.font = '700 12px ui-sans-serif, system-ui'; g.textAlign = 'center'; g.fillText(String(i + 1), x, y + 4); g.textAlign = 'left'; }); }
+        m.forEach((/** @type {number[]} */ q1, /** @type {number} */ i) => { const x = clamp(px(q1[a]), 11, W - 11), y = clamp(py(q1[b]), 11, H - 11); g.fillStyle = '#ffd88a'; g.fillRect(x - 10, y - 10, 20, 20); g.strokeStyle = '#111'; g.lineWidth = 1.5; g.strokeRect(x - 10, y - 10, 20, 20); g.fillStyle = '#111'; g.font = '700 12px "Avenir Next", system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(String(i + 1), x, y + 4); g.textAlign = 'left'; }); }
       if (!m || !m.length || heard()) dot(g, clamp(px(m && m.length ? q[a] : p[a]), 9, W - 9), clamp(py(m && m.length ? q[b] : p[b]), 9, H - 9), m && m.length ? 6 : 9);
       if (s.at) kit.cross(g, clamp(s.cursor.x * W, 9, W - 9), clamp(s.cursor.y * H, 9, H - 9), 12); else if (!o.press) { s.cursor.x = px(p[a]) / W; s.cursor.y = py(p[b]) / H; }
     };
@@ -347,9 +347,9 @@ views.cube = c => {
       const e = Math.min(H / 2.15, W / 1.9), at3 = (/** @type {number[]} */ v) => { const [x, y, z] = v.map(n => n / 127); return [W / 2 + (x - y) * e * 0.866, H / 2 + ((x + y - 1) / 2 - (z - 0.5)) * e]; };
       g.fillStyle = k.bg; g.fillRect(0, 0, W, H); g.strokeStyle = k.line; g.lineWidth = 1.25;
       for (let i = 0; i < 8; ++i) for (let b = 0; b < 3; ++b) if (!(i >> b & 1)) { const u = [i & 1, i >> 1 & 1, i >> 2 & 1].map(v => v * 127), v = u.slice(); v[b] = 127; const [x0, y0] = at3(u), [x1, y1] = at3(v); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
-      g.fillStyle = k.mut; g.font = '600 12px ui-sans-serif, system-ui'; for (const [t, v] of /** @type {[string, number[]][]} */ ([['X', [142, 0, 0]], ['Y', [0, 142, 0]], ['Z', [0, 0, 140]]])) { const [x, y] = at3(v); g.fillText(t, x - 4, y + 4); }
+      g.fillStyle = k.mut; g.font = '600 12px "Avenir Next", system-ui, sans-serif'; for (const [t, v] of /** @type {[string, number[]][]} */ ([['X', [142, 0, 0]], ['Y', [0, 142, 0]], ['Z', [0, 0, 140]]])) { const [x, y] = at3(v); g.fillText(t, x - 4, y + 4); }
       const ps = m.map(at3); g.strokeStyle = k.ink; g.lineWidth = 2; g.beginPath(); ps.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.stroke();
-      ps.forEach(([x, y], i) => { g.fillStyle = '#ffb800'; g.fillRect(x - 8, y - 8, 16, 16); g.strokeStyle = '#111'; g.lineWidth = 1.25; g.strokeRect(x - 8, y - 8, 16, 16); g.fillStyle = '#111'; g.font = '700 11px ui-sans-serif, system-ui'; g.textAlign = 'center'; g.fillText(String(i + 1), x, y + 4); g.textAlign = 'left'; });
+      ps.forEach(([x, y], i) => { g.fillStyle = '#ffd88a'; g.fillRect(x - 8, y - 8, 16, 16); g.strokeStyle = '#111'; g.lineWidth = 1.25; g.strokeRect(x - 8, y - 8, 16, 16); g.fillStyle = '#111'; g.font = '700 11px "Avenir Next", system-ui, sans-serif'; g.textAlign = 'center'; g.fillText(String(i + 1), x, y + 4); g.textAlign = 'left'; });
       if (q) { const [x, y] = at3(q); dot(g, x, y, 6); }
     };
     return s;

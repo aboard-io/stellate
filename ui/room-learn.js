@@ -252,7 +252,7 @@ async function course(el, g, id) {
       lastMessage = text; helpKey = k + JSON.stringify(d) + playing;
       said.replaceChildren(text);
       for (const [label, go, back] of (c.helps && !playing ? c.helps(i,d,r) : []))
-        said.append(h('button', { type: 'button', class: 'pl-b', onclick: () => back ? write(back) : go(H) }, label === 'HEAR A BETTER NOTE' && !issue ? msg('learn-hear-a-suggestion') : cap(label)));
+        said.append(h('button', { type: 'button', class: 'pl-b', onclick: () => back ? write(back) : go(H) }, label === 'Hear a better note' && !issue ? msg('learn-hear-a-suggestion') : label));
     }
     foot.replaceChildren(...(c.legend || []).map(([t, w]) => h('span', null, h('i', { class: 'k-' + t }), w.replace(/^Cantus$/, 'Given')))); board.draw(c.view ? c.view(i, d, playing === 'example') : null); sheet.hidden = !score || fresh; if (score && !fresh) L().renderAbcInto(sheet, c.score(i, d), sheet.clientWidth || 560); }
   open(i); const ro = new ResizeObserver(() => { if (!gone && c.view) board.draw(c.view(i, d, playing === 'example')); }); ro.observe(place);

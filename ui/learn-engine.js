@@ -920,10 +920,6 @@ function diatonicChordName(degIdx, keyPc) {
   return LETTERS_SHARP[r] + (degIdx === 6 ? '°' : (degIdx === 1 || degIdx === 2 || degIdx === 5) ? 'm' : '');
 }
 
-// ---- the pages themselves are ui/kit/course.js's (S88Course)
-const mountFuxStage = (container, host) => root.S88Course.mount(container, 'counterpoint', host);
-const mountCourseStage = (container, id, lesson, host) => root.S88Course.mount(container, id || 'counterpoint', host, lesson);
-const mountStudiosStage = (container, id, host) => root.S88Course.mount(container, id === 'form' ? 'form' : 'chords', host);
 
 root.S88Learn = {
   FUX_LESSON,
@@ -948,9 +944,6 @@ root.S88Learn = {
   getFuxPair,
   twoVoiceToAbc,
   stopLearnPlayback,
-  mountFuxStage,
-  mountCourseStage,
-  mountStudiosStage,
   scheduleSequence,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

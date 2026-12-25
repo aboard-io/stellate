@@ -12,7 +12,7 @@
 .rkb-sel { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .rkb-sel b { margin-right: 4px; }
 .rkb-sel [aria-disabled=true] { opacity: .35; cursor: default; }
-.rkb.rk-note { justify-content: space-between; padding: 0 20px 8px; color: var(--mut); font-weight: 500; }
+.rkb.rk-note { justify-content: space-between; padding: 2px 20px 8px; color: var(--mut); font-weight: 500; }
 
 .raw-modal.rkk-modal { inset: 5vh max(16px, calc(50vw - 520px)); padding: 14px; }
 .rkk-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 10px; }
@@ -25,7 +25,8 @@
 @media (max-width: 600px) { .raw-modal.rkk-modal, .raw-modal.rkk-modal.is-few { inset: 0; height: auto; border-radius: 0; } }
 @container rack (max-width: 600px) {
   .rkb { padding: 8px 14px 4px; } .rkb.rk-note { padding: 0 14px 6px; }
-  .rkb-gap, .rkb-word { display: none; } /* (the menu says what it is: black, silver) */
+  .rkb-gap, .rkb-word, .rkb-pic { display: none; } /* (the menu says what it is: black, silver) */
+  .rkb-patch { padding-left: 12px; } .rkb-lbl .p-field { max-width: 136px; }
   .rk-tabs .k-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
   .rk-tabs .k-seg-btn { padding: 4px; white-space: normal; }
 }

@@ -29,8 +29,8 @@ try {
   await p.waitForTimeout(500); const left = await st(); await p.locator('.dl-prog').click(); await p.locator('.dl-pop [data-v=bronze]').click(); await at(() => window.S88Doc.undo()); assert.deepEqual(await st(), left, 'Undo brings back what a program took the place of');
   const key = k => p.locator(`[data-key="${k}"]`).click(), on = () => at(() => { const r = window.S88DroneLab.runtime.run, d = r && r.status && r.status.drone && r.status.drone[0]; return d ? d.moved : null; });
   await key('store A'); await p.locator('.dl-prog').click(); await p.locator('.dl-pop [data-v=bronze]').click(); await key('store B'); await p.locator('[data-key="travel.time"]').focus(); await p.keyboard.type('6'); await press('Enter'); assert.equal((await st()).secs, 6);
-  await p.getByText('PLAY DRONE').click(); await p.waitForFunction(() => window.S88DroneLab.runtime.run); await key('go A'); await p.waitForFunction(() => /\d s left/.test(document.querySelector('.dl-road-t').textContent) && parseFloat(document.querySelector('.dl-road-bar i').style.width) > 15); await key('hold'); await p.waitForTimeout(400); const stood = await on(); await p.waitForTimeout(400); assert.equal(await on(), stood, 'held'); await key('hold'); await key('back'); await p.waitForFunction(() => /^(At B|Back)/.test(document.querySelector('.dl-road-t').textContent)); await key('stay'); assert.equal((await st()).travel, null);
-  await p.getByText('STOP DRONE').click();
+  await p.getByText('Play drone').click(); await p.waitForFunction(() => window.S88DroneLab.runtime.run); await key('go A'); await p.waitForFunction(() => /\d s left/.test(document.querySelector('.dl-road-t').textContent) && parseFloat(document.querySelector('.dl-road-bar i').style.width) > 15); await key('hold'); await p.waitForTimeout(400); const stood = await on(); await p.waitForTimeout(400); assert.equal(await on(), stood, 'held'); await key('hold'); await key('back'); await p.waitForFunction(() => /^(At B|Back)/.test(document.querySelector('.dl-road-t').textContent)); await key('stay'); assert.equal((await st()).travel, null);
+  await p.getByText('Stop drone').click();
   assert.equal(await at(() => !!window.S88DroneLab.runtime.run), false);
 
   // the West Distributor: the song's lab, its rack on a track where there are commands to put it there
@@ -55,7 +55,7 @@ try {
   // the Visual Lab
   await open('visuals'); assert(await ink('.lab-stage') > 2);
   assert.equal(await p.locator('.lab-pick-btn canvas').count(), 16, 'ten pictures and six sets of colours, each shown');
-  await p.getByRole('radio', {name: 'PAINT', exact: true}).click(); await p.locator('.lab-stage').focus();
+  await p.getByRole('radio', {name: 'Paint', exact: true}).click(); await p.locator('.lab-stage').focus();
   const was = await runtime(r => r.vis.paintGrid.join()); await press('ArrowLeft', 'Space'); assert.notEqual(await runtime(r => r.vis.paintGrid.join()), was, 'Space paints');
   await p.getByRole('button', {name: 'Undo the last stroke'}).click(); assert.equal(await runtime(r => r.vis.paintGrid.join()), was);
 
@@ -63,12 +63,12 @@ try {
   const life = f => p.evaluate(`(${f})(window.S88LifeLab.runtime)`);
   await open('life'); await p.locator('.lf-board').focus(); await press('ArrowRight', 'ArrowUp', 'Space');
   assert.equal(await life(r => r.life.cells.includes(1 + 256)), true, 'Space makes a cell'); assert.equal(await life(r => r.playing), false);
-  await p.getByText('PLAY GRID').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.step > 1); await p.getByText('STOP GRID').click(); assert.equal(await life(r => r.step), -1);
-  await p.getByText('GROW').click(); assert.equal(await life(r => r.gen), 1);
-  await p.getByRole('radio', {name: 'LINES', exact: true}).click(); await p.getByRole('radio', {name: 'RULE 110', exact: true}).click(); assert.equal(await life(r => r.life.rule), 'W110');
-  await p.getByRole('radio', {name: 'YOURS', exact: true}).click(); await p.getByRole('textbox', {name: 'The rule as text'}).fill('b36s23'); await press('Enter'); assert.equal(await life(r => r.life.rule), 'B36/S23');
+  await p.getByText('Play grid').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.step > 1); await p.getByText('Stop grid').click(); assert.equal(await life(r => r.step), -1);
+  await p.getByText('Grow').click(); assert.equal(await life(r => r.gen), 1);
+  await p.getByRole('radio', {name: 'Lines', exact: true}).click(); await p.getByRole('radio', {name: 'Rule 110', exact: true}).click(); assert.equal(await life(r => r.life.rule), 'W110');
+  await p.getByRole('radio', {name: 'Yours', exact: true}).click(); await p.getByRole('textbox', {name: 'The rule as text'}).fill('b36s23'); await press('Enter'); assert.equal(await life(r => r.life.rule), 'B36/S23');
   await at(() => window.S88Doc.undo()); assert.equal(await life(r => r.life.rule), 'W110', 'undo is the song\'s'); await p.locator('.lf-board').focus(); await at(() => window.S88LabStore.run('life', 'rule', {value: 'B2/S'})); assert.equal(await p.getByRole('textbox', {name: 'The rule as text'}).inputValue(), 'B2/S', 'a script moves the page');
-  await p.getByText('PLAY GRID').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.gen > 0, null, {timeout: 15000}); await p.getByText('STOP GRID').click(); assert(await at(() => window.S88LabStore.state('life').gen > 0), 'it stays where it came to'); await p.getByText('PLAY GRID').click();
+  await p.getByText('Play grid').click(); await p.waitForFunction(() => window.S88LifeLab.runtime.gen > 0, null, {timeout: 15000}); await p.getByText('Stop grid').click(); assert(await at(() => window.S88LabStore.state('life').gen > 0), 'it stays where it came to'); await p.getByText('Play grid').click();
   await open('gravity'); assert.equal(await life(r => r.playing), false, 'gone from the page, it stops'); const balls = () => runtime(r => JSON.stringify(r.gravity.balls.map(b => [b.x, b.y]))), first = await balls();
   await p.waitForTimeout(300); assert.equal(await balls(), first, 'the balls wait for PLAY'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'Space'); assert.equal(await runtime(r => r.gravity.balls.length), 4);
   await open('garden'); await p.locator('.lab-stage').focus(); await press('ArrowUp', 'ArrowUp', 'Space'); assert.equal(await runtime(r => r.garden.items.length), 5);
@@ -87,7 +87,7 @@ try {
   await at(() => window.S88Doc.undo()); assert.deepEqual(await song(), from);
 
   // the racks have addresses
-  await open('racks'); await p.getByRole('radio', {name: 'WEST VOCODER'}).click(); await p.getByText('OPEN RACK').click(); await p.moved('rack:west-cabinet-vocoder'); await p.waitForSelector('.rk-mod');
+  await open('racks'); await p.getByRole('radio', {name: 'West vocoder'}).click(); await p.getByText('Open rack').click(); await p.moved('rack:west-cabinet-vocoder'); await p.waitForSelector('.rk-mod');
 
   // a phone: nothing past the edge
   await p.setViewportSize({width: 390, height: 844});
