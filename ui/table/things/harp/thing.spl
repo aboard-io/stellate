@@ -1,0 +1,77 @@
+# A harp for the wind, on a spruce box. Its strings, ring, bottle and box are in the engine (src/stellate88/table/Harp.h).
+# @title Harp
+# @about Bare strings on a spruce box. A ring and a bottle slide along them, a tape rubs them, and the wind sings them.
+thing harp v1
+  knob BOTTLE = 0
+  knob PRESS = 100
+  knob SLIDE = 45
+  knob RING = 34
+  knob WEIGHT = 8
+  knob COUNT = 50
+  knob TUNED = 67
+  knob LOW = 33
+  knob THICK = 50
+  knob RINGS = 70
+  knob KEYS = 100
+  knob HARD = 45
+  knob DRAUGHT = 0
+  knob TOUCH = 0
+  knob TAPE = 40
+  knob WOOD = 65
+  knob HEARS = 50
+  native harp
+  stands 20 66 14
+  weighs 2100
+  price 2.4
+  control BOTTLE "The bottle" linear 0 24 "st" "How many semitones up the strings the bottle lies. What rings goes on ringing while it slides."
+  control PRESS "Pressed down" linear 0 100 "%" "At 0 the bottle is lifted off. Lightly laid on, it lets only the overtones through that are still under it."
+  control SLIDE "Slides in" exp 0.01 2 "s" "How long the bottle, the ring and the tuning pins take to get where they are sent."
+  control RING "The ring" linear 2 98 "%" "Where the brass ring hangs on the strings, from the bridge up. The bottle pushes it along."
+  control WEIGHT "The ring weighs" exp 4 8000 "mg" "A light one turns the strings into bells. A heavy one parts each string into two."
+  control COUNT "Strings" choice 5 7 "" "How many strings are on it."
+  mark COUNT 0 "5"
+  mark COUNT 50 "6"
+  mark COUNT 100 "7"
+  control TUNED "Tuned to" choice 0 3 "" "What the open strings are, in the song's key and scale."
+  mark TUNED 0 "One note"
+  mark TUNED 33 "Fifths"
+  mark TUNED 67 "Chord"
+  mark TUNED 100 "Scale"
+  control LOW "Lowest string" choice 2 5 "" "Which octave the lowest string is in."
+  mark LOW 0 "Very low"
+  mark LOW 33 "Low"
+  mark LOW 67 "Middle"
+  mark LOW 100 "High"
+  control THICK "Thickness" exp 0.02 0.125 "cm" "The wind sings a thin string higher than a thick one."
+  control RINGS "Rings for" exp 0.3 25 "s" "How long a string rings by itself."
+  control KEYS "A key" choice 0 2 "" "Pluck the nearest open string, send the bottle to the note, or tune the strings to what is played."
+  mark KEYS 0 "Plucks"
+  mark KEYS 50 "Slides the bottle"
+  mark KEYS 100 "Tunes the strings"
+  control HARD "Finger or nail" linear 0 100 "%" "What plucks it: at 0 the soft of a finger, at 100 a nail."
+  control DRAUGHT "A window open" linear 0 400 "cm/s" "A wind of its own across the strings, for when there is no fan."
+  control TOUCH "The tape rubs" linear 0 100 "%" "How hard the running tape leans on the strings. At 0 it is clear of them."
+  control TAPE "Tape runs at" linear 0 60 "cm/s" "How fast the tape goes past. A belt from something that turns takes over from it."
+  control WOOD "Wood" linear 0 100 "%" "How much of the strings goes into the box. At 0 they are nearly bare."
+  control HEARS "Hears" linear 0 100 "%" "How far what is led in shakes the box, and with it the strings."
+  main BOTTLE
+  group "Bottle and ring" BOTTLE PRESS SLIDE RING WEIGHT
+  group "Strings" COUNT TUNED LOW THICK RINGS
+  group "Wind and tape" DRAUGHT TOUCH TAPE
+  group "Played" KEYS HARD WOOD HEARS
+  in "What it hears"
+  out "Strings and box"
+  belt
+  handle RING up
+  handle BOTTLE across
+  preset "Follows the chord" KEYS 100 SLIDE 45 WEIGHT 8 RING 34
+  preset "Bottleneck" KEYS 50 SLIDE 58 WEIGHT 0 RING 2 HARD 65 RINGS 66 TUNED 67
+  preset "The wind plays" DRAUGHT 45 TUNED 0 COUNT 100 RINGS 78 THICK 45 WEIGHT 0 HARD 20
+  preset "Bells on wires" WEIGHT 58 RING 38 HARD 80 RINGS 74 TUNED 100 KEYS 0 LOW 67
+  preset "Tape for a bow" TOUCH 55 TAPE 45 SLIDE 66 WEIGHT 0 RINGS 50 HARD 10
+  preset "In the next room" HEARS 70 RINGS 84 TUNED 100 COUNT 100 HARD 0 WOOD 90
+  when knocked "The box thumps, the strings jangle, and the bottle hops off them for a moment."
+  when blown "It sings. The wind's speed over a string's thickness picks which overtone."
+  when wet "The strings grow heavy: they go flat and dull until they have dried."
+  when tied "What comes in shakes the box, and the strings that know the note answer. A belt runs the tape."
+  when alone "Silent, unless there is a draught."

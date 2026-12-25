@@ -1,0 +1,36 @@
+{
+  "id": "table/harp",
+  "sentence": "Bare strings on a spruce box, parted by a ring and a bottle that slide along them.",
+  "chain": {
+    "makes": "A finger, a running tape, or the eddies that a wind leaves behind a string",
+    "shapes": "Strings of five to seven thicknesses, each parted by a brass ring and a glass bottle",
+    "stands": "On a box of thin spruce that all of the strings shake, and that shakes all of them"
+  },
+  "play": {
+    "how": "Play a chord and let it ring. Then pull the harp sideways: the bottle slides, and the chord bends with it. Or put the fan in front, and play nothing.",
+    "range": [36, 79],
+    "riff": [[0, 48, 6], [0, 55, 6], [0, 64, 6], [6, 60, 2], [8, 45, 8], [8, 57, 8], [8, 64, 8]]
+  },
+  "question": "When the bottle slides, does the note begin again, or is it the same one going somewhere?",
+  "defines": [
+    { "what": "The waves stay on the string", "listen": "A note bends all the way to the next one, and goes on dying as if nothing had been done.",
+      "remove": { "set": "PRESS", "to": 0 }, "then": "The bottle is off the strings, and the pitch no longer follows it.",
+      "measure": { "of": "how far the pitch has moved half a second after the bottle set off", "goes": "down" } },
+    { "what": "The wind chooses the overtone", "listen": "As the wind rises the harp climbs from one overtone to the next, and rests on each.",
+      "remove": { "set": "DRAUGHT", "to": 0 }, "then": "Silence, until something else moves the air.",
+      "measure": { "of": "loudness with no key down", "goes": "down" } },
+    { "what": "The strings share one box", "listen": "Strings that nobody touched go on ringing after the chord that was led in.",
+      "remove": { "set": "HEARS", "to": 0 }, "then": "What is led in is not heard, and nothing answers it.",
+      "measure": { "of": "loudness in the second after what was led in has stopped", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "The wind plays", "why": "Seven strings on one note, as the old wind harps had them. You write nothing, and it is never the same twice in one song." },
+    { "name": "Tape for a bow", "why": "An endless bow. Change the chord, and the strings glide to it without stopping." }
+  ],
+  "relatives": [
+    { "id": "table/fan", "why": "It turns its head, and the harp changes its overtone." },
+    { "id": "model/plucked/guitar", "why": "There a finger stops the string. Here a bottle does, and never leaves it." }
+  ],
+  "history": "People have set strings in windows for the wind since the seventeenth century at least. Strouhal measured in 1878 how the pitch follows the wind's speed and the wire's thickness.",
+  "care": "Wipe the bottle."
+}
