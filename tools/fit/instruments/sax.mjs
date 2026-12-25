@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { presetOp } from './brass.mjs';
 
 const NAMES = ['soprano', 'alto', 'tenor', 'baritone', 'clarinet'];
-const op = { 0: presetOp('MODEL SOPRANO'), 1: presetOp('MODEL ALTO'), 2: presetOp('MODEL TENOR'), 3: presetOp('MODEL BARI') };
+const op = { 0: presetOp('Soprano sax, model'), 1: presetOp('Alto sax, model'), 2: presetOp('Tenor sax, model'), 3: presetOp('Baritone sax, model') };
 export const SAX_PARAMS = [
   // the lattice's cutoff: Chen, Smith and Wolfe 2011 measured 760 +- 250 Hz on the tenor, 1340 +- 240 on the soprano,
   // against the table's 800 and 1300: 0.65 to 1.25 of it

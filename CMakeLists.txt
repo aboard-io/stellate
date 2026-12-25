@@ -867,7 +867,7 @@ target_compile_options(s88portrender PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O
 target_link_libraries(s88portrender PRIVATE s88_musl_math s88_pocketfft s88_yyjson)
 # THE FIT (docs/FIT.md): the modelled winds rendered and scored against recordings, their fitted constants searched
 # (node tools/fit/fit.mjs drives it). The BRASS and WIND models compiled again with S88_FIT, so FITP reads the job's values
-add_executable(s88fit tools/fit/fit.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp)
+add_executable(s88fit tools/fit/fit.cpp tools/fit/fit_core.cpp src/stellate88/Brass.cpp src/stellate88/Reed.cpp src/stellate88/Flue.cpp src/stellate88/FreeReed.cpp src/stellate88/Organ.cpp)
 target_compile_options(s88fit PRIVATE "SHELL:-iquote ${CMAKE_SOURCE_DIR}/src/stellate88") # (quoted includes only: no header of ours may be found for a system one)
 target_compile_definitions(s88fit PRIVATE S88_FIT)
 target_compile_options(s88fit PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
