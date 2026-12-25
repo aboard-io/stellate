@@ -192,7 +192,7 @@ float cubeBridgeSample(int cubeIdx, double phase, double x01, double y01, double
     }
     return acc;
 }
-void ensureAudioBridges() {
+[[maybe_unused]] void ensureAudioBridges() {
     auto& pb = port::pcmBridge();
     if (!pb.get) pb.get = pcmBridgeGet;
     auto& bb = port::busTapBridge();
@@ -201,7 +201,11 @@ void ensureAudioBridges() {
     if (!cb.sample) { cb.sample = cubeBridgeSample; cb.count = cubeBridgeCount; }
 }
 } // namespace
+#ifdef S88_MOVE_SILVERFISH
+void s88SetBlockSampleIdx(int) {}
+#else
 void s88SetBlockSampleIdx(int idx) { g_blockSample = idx; }
+#endif
 
 int Engine::screenNote(int t, int n) const {
     if (cur == nullptr || t < 0 || t >= cur->song.nTracks) return n;
@@ -698,11 +702,13 @@ double Engine::keyPitch(int t, double n) const {
 
 void Engine::renderSpan(int i0, int i1) {
     if (i1 <= i0 || notesOnly) return;
+#ifndef S88_MOVE_SILVERFISH
     ensureAudioBridges();
     g_pcmBank = cur ? &cur->bank : nullptr;
     g_subTap = subTapBuf.empty() ? nullptr : subTapBuf.data();
     g_subTapStride = maxBlock;
     g_blockSample = i0;
+#endif
     // CHIP (63.1): with tracks on the CONSOLE bus, every track's voices first, then the bus's one mixer, then each
     // track's DC blocker and converter (without, each track whole in turn, as ever)
     bool bus = false;
@@ -1402,6 +1408,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].genT) v += tmove(t, dFxp + k * 4 + q, own) - own;
             slot.p[q] = clampf(v, 0, 100);
         }
+#ifdef S88_MOVE_SILVERFISH
+        continue; // The fixed bank has no sends. Their delay lines were never prepared.
+#endif
         fx[k].set(slot, bpm);
         fx[k].setClock(clk.pos16, clk.inc16);
         fx[k].setCtx(&songCtx);

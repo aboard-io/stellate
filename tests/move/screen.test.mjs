@@ -35,7 +35,7 @@ function move(name = 'ui_chain.js', sound = {}) {
   };
   vm.createContext(world);
   // (what QuickJS may not have, or a module may not use)
-  vm.runInContext('delete String.prototype.normalize; delete globalThis.console; delete globalThis.WebAssembly;'
+  vm.runInContext('delete String.prototype.normalize; delete String.prototype.trimEnd; delete globalThis.console; delete globalThis.WebAssembly;'
     + 'const RealDate = Date; globalThis.Date = { now: () => clock() };', Object.assign(world, { clock: () => m.t }));
   vm.runInContext('"use strict";' + file(name), world);
   m.world = world; m.ui = world.chain_ui;
@@ -68,7 +68,7 @@ test('the first page has the eight knobs in their order, with values in words', 
   for (const k of ['path', 'title', 'page', 'pages', 'track', 'shows', 'rows', 'row', 'knobs', 'touched', 'pads', 'steps', 'bar', 'bars', 'bpm', 'playing']) assert(k in v, k);
   assert(lit(m) > 500); shoot(m, '1-knobs');
   m.cc(14, 1); m.tick();
-  assert.deepEqual([...m.ui.view().knobs].filter(Boolean).map(k => k.short), ['Wild', 'Sweep', 'Volume']); shoot(m, '2-page-two');
+  assert.deepEqual([...m.ui.view().knobs].filter(Boolean).map(k => k.short), ['Wild', 'Sweep', 'Vol']); shoot(m, '2-page-two');
   m.cc(14, 127); m.tick(); assert.equal(m.ui.view().page, 0);
 });
 test('a finger on a knob shows it large and changes nothing; it goes a moment after', () => {
@@ -148,4 +148,45 @@ test('how long it takes (to read, not to pass)', () => {
   const all = (performance.now() - t0) / N; m.asks = 0; m.tick(63, 16);
   console.log(`# a picture: ${all.toFixed(3)} ms, ${Math.round(m.fills / N)} rectangles; asked ${m.asks} times a second`);
   assert(m.fills / N < 700);
+});
+
+test('no modern operators, clock, globalThis or optional host calls required', () => {
+  const code = file('ui.js');
+  assert.doesNotMatch(code, /\?\?|\?\./);
+  const world = vm.createContext({});
+  vm.runInContext('delete Date.now; delete globalThis.globalThis;', world);
+  vm.runInContext('"use strict";' + code, world);
+  world.init();
+  world.chain_ui.onSurfaceClaimed(3);
+  world.onMidiMessageInternal([0xb0, 71, 1]);
+  for (let i = 0; i < 300; ++i) world.tick();
+  assert.equal(world.chain_ui.view().touched, -1);
+});
+test('bad packets and plausible but ill-typed replies leave the knobs alone', () => {
+  const m = move(), before = m.ui.view().knobs[0].at;
+  for (const bad of [NaN, Infinity, -1, 1.5, '1', null, {}, 128]) {
+    m.cc(71, bad); m.cc(bad, 1); m.ui.onSurfaceClaimed(bad);
+    m.now.at[0] = bad; m.now.error = { length: 9 }; m.now.preset = 'map';
+    m.tick(6);
+  }
+  assert.equal(m.ui.view().knobs[0].at, before);
+  assert.equal(m.sets.length, 0);
+  m.world.host_module_get_param = () => { throw Error(); };
+  m.world.host_module_set_param = undefined;
+  m.cc(71, 1); m.tick(20);
+});
+test('acceleration resets on reversal and never multiplies a combined turn', () => {
+  const m = move(), at = () => m.ui.view().knobs[1].at;
+  m.cc(72, 1); const first = at(); m.t += 10; m.cc(72, 1);
+  assert(at() - first > 0.09);
+  const fast = at(); m.cc(72, 127); m.cc(72, 125);
+  assert(Math.abs(fast - at() - 0.04) < 1e-8);
+});
+test('a repeated claim leaves the lights alone, a new claim changes only its own bank', () => {
+  const m = move();
+  m.ui.onSurfaceClaimed(1); assert.equal(m.tick(), 32);
+  m.ui.onSurfaceClaimed(1); assert.equal(m.tick(), 0);
+  m.ui.onSurfaceClaimed(3); assert.equal(m.tick(), 16);
+  m.ui.onSurfaceClaimed(2); assert.equal(m.tick(), 0);
+  m.touch(8, true); m.cc(3, 127); assert.equal(m.ui.view().path, 'Knobs');
 });

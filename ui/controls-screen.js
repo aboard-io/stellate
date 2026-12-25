@@ -26,7 +26,7 @@ const glyph = c => GLYPHS.get(c) || (c.normalize && GLYPHS.get(c.normalize('NFD'
 const letters = s => [...String(s).replace(/[\u2066-\u2069]/g, '')].map(glyph);
 const wide = (s, k = 1) => letters(s).reduce((n, g) => n + (g.length + 1) * k, -k);
 /** the text as it fits in ROOM dots: the end goes */
-function fit(s, room, k = 1) { let t = String(s); while (t && wide(t, k) > room) t = t.slice(0, -1); return t.trimEnd(); }
+function fit(s, room, k = 1) { let t = String(s); while (t && wide(t, k) > room) t = t.slice(0, -1); return t.replace(/\s+$/, ''); }
 
 /** a name for a narrow place: without its last vowels, not its last letters, while that is enough */
 function brief(s, room) {

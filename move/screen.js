@@ -18,12 +18,20 @@ const COLOR = [0, 118, 125, 120]; // (dark, dim, lit, bright: grey, blue, white)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /** what the host gives a module, by the names Schwung has for it */
+function call(name, ...args) {
+  try {
+    if (typeof root[name] === 'function') return root[name](...args);
+  } catch (e) { /* the host may be taking the surface back */ }
+  return undefined;
+}
 const schwung = {
-  time: () => Date.now(),
-  get: key => root.host_module_get_param(key), set: (key, value) => root.host_module_set_param(key, value),
-  clear: () => root.clear_screen(), fill: (x, y, w, h) => root.fill_rect(x, y, w, h, 1),
-  light: (note, color) => root.move_midi_internal_send([0x09, 0x90, note, color]),
+  time: () => (root.Date && typeof root.Date.now === 'function' ? root.Date.now() : undefined),
+  get: key => call('host_module_get_param', key),
+  set: (key, value) => call('host_module_set_param', key, value),
+  clear: () => call('clear_screen'), fill: (x, y, w, h) => call('fill_rect', x, y, w, h, 1),
+  light: (note, color) => call('move_midi_internal_send', [0x09, 0x90, note, color]),
 };
+const integer = (v, max) => typeof v === 'number' && v >= 0 && v <= max && v === Math.floor(v);
 
 /** a knob's value in words: 1.20 kHz, +3.0 st, 43 % */
 function words(k, at) {
@@ -59,9 +67,20 @@ root.S88MoveScreen = function (product, host = schwung) {
   const all = product.knobs, pages = Math.ceil(all.length / 8);
   const on = { path: 'Knobs', page: 0, row: 0, preset: 0, bpm: 120, playing: false, said: 'Loading' };
   const at = all.map(() => 0), waits = new Set(), last = all.map(() => -1e9), held = [];
-  const down = new Set(), lit = {};
-  let shift = false, ours = 0, linger = -1, lingerTill = 0, asked = -1e9, turned = -1e9;
+  const down = new Set(), lit = {}, direction = [];
+  let shift = false, volume = false, ours = 0, linger = -1, lingerTill = 0, asked = -1e9, turned = -1e9;
   let changed = true, painted = -1e9, picture = [], dots = null;
+
+  // QuickJS builds without a wall clock still have the host's tick (~344 Hz).
+  let elapsed = 0, previous;
+  function time(tick) {
+    const t = host.time && host.time();
+    if (typeof t === 'number' && isFinite(t) && t >= 0) {
+      if (previous !== undefined) elapsed += Math.max(0, t - previous);
+      previous = t;
+    } else if (tick) elapsed += 1000 / 344;
+    return elapsed;
+  }
 
   // ==================================================================== the view
   function rows() {
@@ -72,13 +91,13 @@ root.S88MoveScreen = function (product, host = schwung) {
   }
   /** the sound's name, but not the instrument's own twice */
   const sound = () => (product.presets[on.preset] === product.name ? '' : product.presets[on.preset]);
-  const touched = () => (held.length ? held[held.length - 1] : host.time() < lingerTill ? linger : -1);
+  const touched = () => (held.length ? held[held.length - 1] : time() < lingerTill ? linger : -1);
   function knobView(k) {
     const q = all[on.page * 8 + k];
     if (!q) return null;
     const i = on.page * 8 + k, text = words(q, at[i]);
     return { k, path: q.id, name: q.name, short: q.short, kind: 'turned', text, long: text, at: at[i], choices: 0,
-      enabled: true, why: '', touched: held.includes(k) };
+      enabled: true, why: '', touched: held.indexOf(k) >= 0 };
   }
   function view() {
     const list = rows();
@@ -104,28 +123,38 @@ root.S88MoveScreen = function (product, host = schwung) {
   function ask(now) {
     if (waits.size || now - turned < LINGER || now - asked < ASK) return;
     asked = now;
-    let r = null;
-    try { r = JSON.parse(host.get('now')); } catch (e) { /* (no answer this time) */ }
-    if (!r || !Array.isArray(r.at)) return;
+    let r;
+    try {
+      const raw = host.get('now');
+      if (typeof raw !== 'string' || raw.length > 8192) return;
+      r = JSON.parse(raw);
+    } catch (e) { return; }
+    if (!r || !Array.isArray(r.at) || r.at.length !== at.length
+        || !r.at.every(v => typeof v === 'number' && v >= 0 && v <= 1)
+        || !integer(r.preset, product.presets.length - 1)) return;
     const was = JSON.stringify([on, at]);
-    r.at.forEach((v, i) => { if (i < at.length && v >= 0 && v <= 1) at[i] = v; });
-    if (product.presets[r.preset]) on.preset = r.preset;
-    if (r.bpm > 0) on.bpm = r.bpm;
-    on.playing = !!r.playing;
-    on.said = r.error || (r.ready ? '' : 'Loading');
+    r.at.forEach((v, i) => { at[i] = v; });
+    on.preset = r.preset;
+    if (typeof r.bpm === 'number' && r.bpm > 0 && r.bpm < 1000) on.bpm = r.bpm;
+    on.playing = r.playing === 1 || r.playing === true;
+    const error = typeof r.error === 'string' ? r.error.slice(0, 80) : '';
+    on.said = error || (r.ready === 1 || r.ready === true ? '' : 'Loading');
     if (JSON.stringify([on, at]) !== was) changed = true;
   }
   function pick(i) {
-    on.preset = i; waits.clear(); host.set('preset', String(i));
+    on.preset = i; waits.clear(); last.fill(-1e9); host.set('preset', String(i));
     asked = turned = -1e9; // (its knobs at once)
   }
 
   // ==================================================================== the hands
   /** one click is a hundredth; the faster they come, the more each is, up to ten */
   function turn(k, value) {
-    const i = on.page * 8 + k, by = clicks(value), now = host.time();
+    const i = on.page * 8 + k, by = clicks(value), now = time();
     if (!all[i] || !by) return;
-    const speed = clamp((150 - (now - last[i])) / 125, 0, 1);
+    // Already combined turns carry their own distance. A reversal starts fine.
+    const speed = Math.abs(by) === 1 && direction[i] === by
+      ? clamp((150 - (now - last[i])) / 125, 0, 1) : 0;
+    direction[i] = by;
     at[i] = clamp(at[i] + by * (1 + 9 * speed) / 100, 0, 1);
     last[i] = turned = now; waits.add(i);
     linger = k; lingerTill = now + LINGER;
@@ -133,10 +162,10 @@ root.S88MoveScreen = function (product, host = schwung) {
   function touch(k, is) {
     const was = held.indexOf(k);
     if (was >= 0) held.splice(was, 1);
-    if (is) held.push(k); else { linger = k; lingerTill = host.time() + LINGER; }
+    if (is) held.push(k); else { linger = k; lingerTill = time() + LINGER; }
   }
   function jog(by) {
-    if (on.path === 'Knobs') { on.page = clamp(on.page + Math.sign(by), 0, pages - 1); lingerTill = 0; }
+    if (on.path === 'Knobs') { on.page = clamp(on.page + (by > 0 ? 1 : by < 0 ? -1 : 0), 0, pages - 1); lingerTill = 0; }
     else on.row = clamp(on.row + by, 0, rows().length - 1);
   }
   function open(path) {
@@ -156,17 +185,19 @@ root.S88MoveScreen = function (product, host = schwung) {
     return true;
   }
   function midi(data) {
-    if (!data || data.length < 3) return;
+    if (!data || data.length !== 3 || !integer(data[0], 255)
+        || !integer(data[1], 127) || !integer(data[2], 127)) return;
     const kind = data[0] & 0xf0, a = data[1], b = data[2];
     if (kind === 0xb0) {
       if (a === CC.shift) shift = b > 0;
       else if (a === CC.jog) jog(clicks(b));
-      else if (a === CC.click) { if (b && !shift) click(); }
+      else if (a === CC.click) { if (b && !shift && !volume) click(); }
       else if (a >= CC.knob && a < CC.knob + 8) turn(a - CC.knob, b);
       else if (a === CC.left || a === CC.right) { if (b && !shift && on.path === 'Knobs') jog(a === CC.left ? -1 : 1); }
       else return;
     } else if (kind === 0x90 || kind === 0x80) {
       const is = kind === 0x90 && b > 0;
+      if (a === NOTE.volume) { volume = is; return; }
       if (a < 8) touch(a, is);
       else if (a >= NOTE.pad && a < NOTE.pad + PADS) { if (is) down.add(a - NOTE.pad); else down.delete(a - NOTE.pad); }
       else if ((ours & 2) && is && a >= NOTE.step && product.presets[a - NOTE.step] && a < NOTE.step + STEPS) pick(a - NOTE.step);
@@ -190,14 +221,14 @@ root.S88MoveScreen = function (product, host = schwung) {
   function light(v) {
     let n = 0;
     const one = (note, level) => {
-      if ((lit[note] ?? -1) === level || n === LIGHTS) return;
+      if (lit[note] === level || n === LIGHTS) return;
       lit[note] = level; ++n; host.light(note, COLOR[level]);
     };
     if (ours & 1) v.pads.forEach((p, k) => one(NOTE.pad + k, p.down ? 3 : p.root ? 2 : 1));
     if (ours & 2) v.steps.forEach((s, k) => one(NOTE.step + k, !s ? 0 : s.on ? 3 : 1));
   }
   function tick() {
-    const now = host.time();
+    const now = time(true);
     send(); ask(now);
     if (lingerTill && now >= lingerTill) { lingerTill = 0; changed = true; }
     if (!ours && now - painted < (changed ? FRAME : PAINT)) return;
@@ -205,10 +236,21 @@ root.S88MoveScreen = function (product, host = schwung) {
     paint(now, v); light(v);
   }
   return {
-    init() { changed = true; asked = -1e9; for (const k in lit) delete lit[k]; },
+    init() {
+      changed = true; asked = painted = turned = -1e9;
+      shift = volume = false; lingerTill = held.length = 0;
+      waits.clear(); down.clear(); last.fill(-1e9);
+      for (const k in lit) delete lit[k];
+    },
     tick, view, onMidiMessageInternal: midi, onMidiMessageExternal() {}, handleBack: back,
     /** the host lends us the pads (1) or the steps (2), or takes them back. Their lights are all new to us then */
-    onSurfaceClaimed(bits) { ours = bits; for (const k in lit) delete lit[k]; },
+    onSurfaceClaimed(bits) {
+      if (!integer(bits, 3)) bits = 0;
+      const changedBits = ours ^ bits;
+      ours = bits;
+      for (const k in lit) if (changedBits & (+k >= NOTE.pad ? 1 : 2)) delete lit[k];
+      if (changedBits & 1) down.clear();
+    },
   };
 };
 })(globalThis);

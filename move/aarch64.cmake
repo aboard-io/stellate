@@ -9,10 +9,11 @@ if(NOT MOVE_CROSS)
 endif()
 set(CMAKE_C_COMPILER "${MOVE_CROSS}gcc")
 set(CMAKE_CXX_COMPILER "${MOVE_CROSS}g++")
-# (Cortex-A72. No -mcpu: what the processor may do stays as it is, so the sound does. No GNU_UNIQUE names: a library that
-# has one is never unloaded, and an update would play the old one)
-set(CMAKE_C_FLAGS_INIT "-mtune=cortex-a72 -ffunction-sections -fdata-sections")
-set(CMAKE_CXX_FLAGS_INIT "-mtune=cortex-a72 -ffunction-sections -fdata-sections -fno-gnu-unique")
+# ARMv8-A, without later cores' optional instructions. Keep the engine's
+# floating point rules. GNU unique symbols can prevent dlclose.
+set(MOVE_FLAGS "-mcpu=cortex-a72 -ffp-contract=off -ffunction-sections -fdata-sections")
+set(CMAKE_C_FLAGS_INIT "${MOVE_FLAGS}")
+set(CMAKE_CXX_FLAGS_INIT "${MOVE_FLAGS} -fno-gnu-unique")
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)

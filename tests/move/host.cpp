@@ -1,19 +1,21 @@
 // A stand-in for Schwung: it loads the module's library as the Move would, plays it and measures it. No sound is heard.
-//   move_host dsp.so MODULE_FOLDER               every check, then the time each block takes and the memory
+//   move_host dsp.so MODULE_FOLDER               the correctness checks
 //   move_host dsp.so MODULE_FOLDER --time        only the time and the memory (this one can be run on a Move too)
 //   move_host dsp.so MODULE_FOLDER --raw FILE    a tune, as 16-bit stereo, for tests/move/parity.mjs
+#include "Antialias.h"
 #include "Studio.h"
 #include "schwung.h"
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
+#include <climits>
+#include <unistd.h>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
 #include <fstream>
-#include <functional>
 #include <pthread.h>
 #include <string>
 #include <sys/resource.h>
@@ -50,7 +52,7 @@ double megabytes() {
 #else
     long all = 0, here = 0;
     std::ifstream("/proc/self/statm") >> all >> here;
-    return double(here) * 4096 / 1048576;
+    return double(here) * double(sysconf(_SC_PAGESIZE)) / 1048576;
 #endif
 }
 
@@ -65,7 +67,7 @@ struct Player {
     ~Player() { api->destroy_instance(it); }
     Player(const Player&) = delete;
     std::string get(const char* key) const {
-        static char b[16384];
+        char b[16384];
         playing = true;
         const int n = api->get_param(it, key, b, sizeof b);
         playing = false;
@@ -89,7 +91,17 @@ struct Player {
         }
         return s;
     }
-    void wait() const { for (int i = 0; i < 4000 && get("ready") != "1"; ++i) nap(5); }
+    bool wait() const {
+        char error[128] {};
+        for (int i = 0; it && i < 4000; ++i) {
+            if (get("ready") == "1") return true;
+            if (api->get_error(it, error, sizeof error)) break;
+            nap(5);
+        }
+        std::fprintf(stderr, "Move module did not load: %s\n", *error ? error : "creation failed or timed out");
+        ++bad;
+        return false;
+    }
     static void nap(int ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
 };
 int peak(const Sound& s, size_t from = 0) {
@@ -145,12 +157,28 @@ void sound() {
     Player p;
     check(peak(p.play(4)) == 0, "silent before it is ready, and it does not wait");
 #ifdef __APPLE__
-    check(taken <= 1, "one allocation at most, in the first silent block (the thread's own memory): " + std::to_string(taken));
+    check(taken == 0, "no allocation in the first silent block: " + std::to_string(taken));
     taken = 0;
 #endif
     p.wait();
     check(p.get("ready") == "1", "ready");
+#if defined(__aarch64__)
+    const auto fpcr = [] {
+        uint64_t value;
+        __asm__ __volatile__("mrs %0, fpcr" : "=r"(value));
+        return value;
+    };
+    const auto saved = fpcr();
+    bool flushes;
+    {
+        const s88::isd::FlushDenormals flush;
+        flushes = (fpcr() & (1ull << 24)) != 0;
+    }
+#endif
     const Sound s = tune(p);
+#if defined(__aarch64__)
+    check(flushes && fpcr() == saved, "denormals flushed and the host FPCR restored");
+#endif
     check(peak(s) > 3000, "it plays: peak " + std::to_string(peak(s)));
     check(apart(s, plain(0)) <= 1, "as the engine itself plays it, within 1 of 32767: " + std::to_string(apart(s, plain(0))));
     p.play(1800);
@@ -199,8 +227,9 @@ void presets() {
     // (a note given in the moment of the change is late, not lost)
     p.play(200, true);
     p.set("preset", "Deep");
-    p.play(1);
     p.midi(0x90, 36, 100);
+    Player::nap(90); // longer than the old timeout without any render
+    check(peak(p.play(1)) == 0, "an immediate note never starts on the old preset");
     check(peak(p.play(60, true)) > 1000, "a note in the middle of the change is heard");
 }
 void knobs() {
@@ -254,9 +283,9 @@ void nonsense() {
     check(api->create_instance(nullptr, nullptr) == nullptr, "no folder, no instance");
     {
         Player lost("/nowhere");
-        Player::nap(1500);
-        char e[64];
-        check(api->get_error(lost.it, e, 64) > 0 && peak(lost.play(10)) == 0, std::string("no bank: it is silent and says so: ") + e);
+        char e[64] {};
+        for (int i = 0; i < 100 && !api->get_error(lost.it, e, 64); ++i) Player::nap(5);
+        check(*e && peak(lost.play(10)) == 0, std::string("no bank: silent with error ") + e);
     }
     Player p;
     std::string deep(100000, '[');
@@ -298,15 +327,148 @@ void nonsense() {
     for (int i = 0; i < 20; ++i) Player quick;
     check(true, "made and let go twenty times before it was ready");
 }
+void boundaries() {
+    Player p;
+    const auto before = p.get("state");
+    for (const char* badState : { R"({"v":2,"cutoff":0})", R"({"v":1,"cutoff":0)",
+                                  R"({"later":{"preset":"Deep","cutoff":0}})", R"({"preset":"Gone","cutoff":0})" })
+        p.set("state", badState);
+    p.set("state", R"({"cutoff":0})" + std::string(9000, ' '));
+    p.set("cutoff", "0junk");
+    p.set("preset", "1.5");
+    check(before == p.get("state"), "future, malformed, nested and oversized state ignored");
+    char b[3] = { 'x', 'x', 'x' };
+    const bool shortAnswer = api->get_param(p.it, "preset", b, 1) == -1 && !b[0] && b[1] == 'x';
+    check(shortAnswer && api->get_param(p.it, "preset", b, 2) == 1 && b[1] == 0 && b[2] == 'x',
+          "exact fit includes the terminator");
+    check(api->get_param(p.it, "unknown", b, 3) == -1 && !b[0], "no stale output");
+    b[0] = 'x';
+    api->get_error(p.it, b, -1);
+    api->get_param(p.it, nullptr, b, 0);
+    api->get_param(p.it, "now", nullptr, INT_MAX);
+    api->set_param(p.it, nullptr, nullptr);
+    api->on_midi(p.it, nullptr, INT_MAX, FROM_HOST);
+    api->render_block(p.it, nullptr, 128);
+    int16_t one = 7;
+    api->render_block(p.it, &one, INT_MAX);
+    check(b[0] == 'x' && one == 7 && !api->create_instance("", nullptr), "invalid arguments are harmless");
+    char temp[] = "/tmp/s88-bank-XXXXXX";
+    if (!mkdtemp(temp)) { check(false, "temporary bank"); return; }
+    const auto file = std::string(temp) + "/bank.txt";
+    std::ifstream bank(folder + "/bank.txt");
+    std::string data((std::istreambuf_iterator<char>(bank)), {});
+    data.resize(data.size() - 5); // same number of lines
+    std::ofstream(file) << data;
+    {
+        Player cut(temp);
+        char error[64] {};
+        for (int i = 0; i < 100 && !api->get_error(cut.it, error, 64); ++i) Player::nap(5);
+        check(*error && cut.get("ready") == "0" && !peak(cut.play(2)), "cut last preset refuses the whole bank");
+    }
+    std::remove(file.c_str());
+    rmdir(temp);
+}
+void notes() {
+    Player p;
+    if (!p.wait()) return;
+    p.midi(0x90, 42, 127);
+    check(peak(p.play(20)) > 1000, "note on");
+    const uint8_t up[] = { 42, 0 }, down[] = { 42, 110 }, clock[] = { 0xf8 };
+    api->on_midi(p.it, clock, 1, FROM_HOST);
+    api->on_midi(p.it, up, 2, FROM_HOST);
+    p.play(1600);
+    check(peak(p.play(10)) <= 1, "running status and velocity zero release the note");
+    api->on_midi(p.it, down, 2, FROM_USB);
+    check(peak(p.play(10)) <= 1, "running status stays with its source");
+    p.midi(0xb0, 64, 127);
+    p.midi(0x90, 42, 100);
+    p.midi(0xb0, 66, 127);
+    p.play(10);
+    p.set("panic", "1");
+    p.midi(0x90, 43, 100);
+    check(peak(p.play(30)) > 1000, "a note after panic in the same block survives");
+    p.midi(0x90, 43, 0);
+    p.play(1600);
+    check(peak(p.play(10)) <= 1, "both pedals come up on panic");
+    for (int cc : { 120, 123, 121 }) {
+        p.midi(0x90, 42, 110);
+        p.play(10);
+        p.midi(0xb0, 64, 127);
+        p.midi(0x90, 42, 0);
+        p.midi(0xb0, cc, 0);
+        p.play(1600);
+        check(peak(p.play(10)) <= 1, "pedal release on CC " + std::to_string(cc));
+    }
+    p.midi(0x90, 42, 110);
+    p.play(10);
+    for (int i = 0; i < 300; ++i) p.midi(0x90, 43, 110);
+    p.midi(0x80, 43, 0);
+    p.play(1600);
+    check(peak(p.play(10)) <= 1, "overflow recovers without an explicit panic");
+}
+void threads() {
+    Player p;
+    if (!p.wait()) return;
+    p.midi(0x90, 36, 100);
+    p.play(5);
+    p.set("preset", "Rubber");
+    const auto a = p.get("state");
+    p.set("preset", "Deep");
+    const auto b = p.get("state");
+    std::atomic<bool> done { false };
+    std::thread controls([&] {
+        for (unsigned i = 0; !done; ++i) {
+            api->set_param(p.it, "state", (i % 2 ? a : b).c_str());
+            if (i % 50 == 0) Player::nap(1);
+        }
+    });
+    std::thread churn([] {
+        for (int i = 0; i < 10; ++i) {
+            Player other;
+            Player::nap(i % 2 ? 22 : 1);
+            api->set_param(other.it, "preset", "Deep");
+            int16_t block[2 * N];
+            api->render_block(other.it, block, N);
+        }
+    });
+    bool whole = true;
+    for (int i = 0; i < 80; ++i) {
+        const auto value = p.get("state");
+        if (value != a && value != b) whole = false;
+        p.play(1, true);
+    }
+    done = true;
+    controls.join();
+    churn.join();
+    check(whole, "other instances come and go during concurrent state and render calls");
+    void* late = p.it;
+    p.it = nullptr;
+    done = false;
+    std::thread audio([&] {
+        int16_t block[2 * N];
+        while (!done) api->render_block(late, block, N);
+    });
+    Player::nap(5);
+    api->destroy_instance(late);
+    done = true;
+    audio.join();
+    Player next;
+    api->destroy_instance(late);
+    api->set_param(late, "preset", "Deep");
+    int16_t pair[] = { 1, 1 };
+    api->render_block(late, pair, 1);
+    check(!pair[0] && !pair[1] && next.get("preset") == "0", "late calls cannot reach a replacement");
+}
 void times() {
     const double before = megabytes();
     const auto t0 = Clock::now();
     Player p;
-    p.wait();
+    if (!p.wait()) return;
     const double loaded = std::chrono::duration<double, std::milli>(Clock::now() - t0).count(), one = megabytes();
     p.set("wild", "1");
     p.set("drive", "1");
     p.play(20, true);
+    int high = 0;
     std::vector<double> us;
     for (int i = 0; i < 6000; ++i) {
         if (i % 40 == 0) p.midi(0x90, 30 + i / 40 % 24, i % 80 ? 127 : 90);
@@ -315,14 +477,16 @@ void times() {
         const auto a = Clock::now();
         api->render_block(p.it, out, N);
         us.push_back(std::chrono::duration<double, std::micro>(Clock::now() - a).count());
+        for (auto x : out) high = std::max(high, std::abs(int(x)));
     }
+    if (!high || p.get("ready") != "1") { check(false, "timing run lost sound"); return; }
     std::sort(us.begin(), us.end());
     double sum = 0;
     for (double u : us) sum += u;
     {
         Player q;
-        q.wait();
-        std::printf("memory: %.0f MB before, %.0f MB with one, %.0f MB with two\n", before, one, megabytes());
+        if (!q.wait()) return;
+        std::printf("memory: %.0f MiB before, %.0f MiB with one, %.0f MiB with two\n", before, one, megabytes());
     }
     std::printf("loading: %.0f ms, on its own thread\n", loaded);
     std::printf("a block of 128 (2902 us long): %.1f us on average, %.1f median, %.1f at 99%%, %.1f at worst\n",
@@ -340,23 +504,30 @@ int main(int argc, char** argv) {
     SchwungHost host {};
     host.api_version = 1; host.sample_rate = RATE; host.frames_per_block = N; host.get_bpm = bpm; host.get_clock_status = clockNow;
     api = init(&host);
+    if (!api || api->api_version != 2) { std::puts("wrong module API"); return 1; }
     const std::string how = argc > 3 ? argv[3] : "";
     if (how == "--raw" && argc > 4) {
         Player p;
-        p.wait();
+        if (!p.wait()) return 1;
         const Sound s = tune(p);
         std::ofstream(argv[4], std::ios::binary).write(reinterpret_cast<const char*>(s.data()), long(s.size() * 2));
         return 0;
     }
     if (how != "--time") {
+        host.get_bpm = nullptr; // the host table is borrowed only during init
+
         watch();
         check(api->api_version == 2, "api_version 2");
-        for (const auto& part : std::vector<std::function<void()>> { sound, loud, presets, knobs, state, nonsense }) part();
+        for (const auto& part : { sound, loud, presets, knobs, state, nonsense, boundaries, notes, threads }) {
+            const int was = taken;
+            part();
+            if (taken != was) std::printf("allocations in preceding test: %d\n", taken - was);
+        }
 #ifdef __APPLE__
         check(taken == 0, "after it, nothing allocated or freed in any call but create and destroy: " + std::to_string(taken));
 #endif
     }
-    times();
+    if (how == "--time") times();
     dlclose(lib);
     if (how != "--time") std::printf(bad ? "%d FAILED\n" : "all good\n", bad);
     return bad ? 1 : 0;
