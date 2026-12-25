@@ -1,5 +1,5 @@
 // Scope matcher over the STELLATE 88 system atlas index (docs/ZUI.md, 11).
-// Evaluates Scope predicates (within, kinds, words, layer, doing, notes, since) and returns
+// Evaluates Scope predicates (within, kinds, words, layer, doing, running, notes, since) and returns
 // Found { total, ids, under } with exact descendant match counts under every container.
 // MIT
 import fs from 'node:fs';
@@ -95,7 +95,7 @@ function toIdSet(input, field) {
 
 /**
  * Parse GET /atlas/scope query parameters into a Scope object.
- * Supports either `?q=<json>` or individual params: name, within, kinds, words, layer, min, doing, notes, since.
+ * Supports either `?q=<json>` or individual params: name, within, kinds, words, layer, min, doing, running, notes, since.
  * @param {URLSearchParams} sp
  */
 export function parseScopeQuery(sp) {
@@ -136,6 +136,9 @@ export function parseScopeQuery(sp) {
   const doing = sp.get('doing');
   if (doing === '1' || doing === 'true') scope.doing = true;
 
+  const running = sp.get('running');
+  if (running === '1' || running === 'true') scope.running = true;
+
   const notes = sp.get('notes');
   if (notes === '1' || notes === 'true') scope.notes = true;
 
@@ -152,7 +155,7 @@ export function parseScopeQuery(sp) {
  * Evaluate `scope` against an atlas `index` and return `Found { total, ids, under }`.
  * @param {ReturnType<import('./index.mjs').buildIndex>} index
  * @param {import('../../ui/lib/atlas/index').Scope} scope
- * @param {{ doing?: Iterable<string> | Array<{ id: string }>, notes?: Iterable<string> | Array<{ on: string }>, timestamps?: Map<string, number>, layers?: Record<string, Map<string, number>> }} [ctx]
+ * @param {{ doing?: Iterable<string> | Array<{ id: string }>, running?: Iterable<string> | Array<{ id: string }>, notes?: Iterable<string> | Array<{ on: string }>, timestamps?: Map<string, number>, layers?: Record<string, Map<string, number>> }} [ctx]
  * @returns {import('../../ui/lib/atlas/index').Found}
  */
 export function match(index, scope = {}, ctx = {}) {
@@ -168,6 +171,8 @@ export function match(index, scope = {}, ctx = {}) {
   const wantDoing = s.doing === true;
   const wantNotes = s.notes === true;
   const doingSet = wantDoing ? toIdSet(ctx.doing, 'id') : null;
+  const runningSet = wantDoing || s.running ? toIdSet(ctx.running, 'id') : null;
+  if (doingSet && runningSet) for (const id of runningSet) doingSet.add(id);
   const notesSet = wantNotes ? toIdSet(ctx.notes, 'on') : null;
 
   let sinceMs = 0;
@@ -235,6 +240,7 @@ export function match(index, scope = {}, ctx = {}) {
       if (!Number.isFinite(val) || val < layerSpec.min) continue;
     }
 
+    if (s.running === true && !runningSet?.has(n.id)) continue;
     if (wantDoing && (!doingSet || !doingSet.has(n.id))) continue;
     if (wantNotes && (!notesSet || !notesSet.has(n.id))) continue;
 

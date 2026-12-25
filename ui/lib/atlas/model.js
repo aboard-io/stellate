@@ -389,8 +389,33 @@ function create(o) {
   }
   function apply(/** @type {Set} */ n) {
     const was = set; set = n; woke(); if (was.turn !== n.turn) { relay(true, { turn: was.turn, upright }); if (n.scope) { lit = null; } } const same = JSON.stringify(was.scope) === JSON.stringify(n.scope); if (same && was.turn === n.turn && (was.calm === 'only') === (n.calm === 'only')) return;
-    if (!n.scope) { lit = null; ++asks; unonly(); return; } const mine = ++asks; if (same && lit) { swap(); return; }
-    Promise.resolve().then(() => { if (!space.source.scope && !(whole && whole.space.source.scope)) throw Error('no scopes here'); return (whole ? whole.space : space).source.scope(n.scope); }).then((/** @type {any} */ f) => { if (mine !== asks || shut) return; lit = { ids: new (/** @type {any} */ (globalThis).Set)(f.ids), under: f.under || {}, total: f.total }; swap(); say(f.total === 1 ? '1 match' : f.total + ' matches'); woke(); }, () => { if (mine === asks) { set = { ...set, scope: null, calm: 'lit' }; lit = null; unonly(); say('That could not be looked for'); woke(); } });
+    if (!n.scope) { lit = null; ++asks; unonly(); return; }
+    if (same && lit) { ++asks; swap(); return; }
+    askScope(n.scope);
+  }
+  function askScope(/** @type {import('./index').Scope} */ scope, refresh = false) {
+    const mine = ++asks;
+    Promise.resolve().then(() => (whole ? whole.space : space).source.scope(scope)).then(f => {
+      if (mine !== asks || shut) return;
+      lit = { ids: new globalThis.Set(f.ids), under: f.under || {}, total: f.total };
+      if (!refresh) {
+        swap();
+        say(f.total === 1 ? '1 match' : f.total + ' matches');
+      }
+      moved();
+      woke();
+    }, () => {
+      if (mine !== asks || refresh) return;
+      set = { ...set, scope: null, calm: 'lit' };
+      lit = null;
+      unonly();
+      say('That could not be looked for');
+      woke();
+    });
+  }
+  function refreshActivity() {
+    const s = set.scope;
+    if ((s?.running || s?.doing) && set.calm !== 'only') askScope(s, true);
   }
   /** only what was found is another space. The eye goes there, and comes back to where it was */
   function swap() { if (set.calm !== 'only' || !o.only || !lit) { unonly(); return; } const src = o.only((whole ? whole.space : space).source, { total: lit.total, ids: [...lit.ids], under: lit.under }); if (whole) space.close(); else whole = { space, scene, v: { ...v }, chosen }; stop(); drop(); space = spaceOf(src); scene = sceneOf(space); ready = false; chosen = null; woke(); }
@@ -399,7 +424,7 @@ function create(o) {
 
   const m = {
     // what a command may do (commands.js). Nothing here is for a host to call but run and tick
-    fly, go, stop, look, send, change, say, home, beside, trade, frameOf, worldOf, placeOf,
+    fly, go, stop, look, send, change, refreshActivity, say, home, beside, trade, frameOf, worldOf, placeOf,
     isLocked, going, box, still,
     slide(/** @type {number} */ vx, /** @type {number} */ vy) { way = null; slide = { vx, vy, t0: now, ...v }; woke(); }, undo() { const p = past.pop(); if (!p) return false; apply(p); return true; }, choose(/** @type {string | null} */ id) { chosen = id; woke(); }, /** lights these, and pales the rest: with `under`, also what holds none of them */ find(/** @type {string[] | null} */ ids, /** @type {Record<string, number> | null} */ under = null) { found = ids && new (/** @type {any} */ (globalThis).Set)(ids); foundUnder = ids && under; woke(); }, away() { if (L) L.home = true; },
     zooming(/** @type {{ at: (t: number) => View, ms: number, to: View }} */ q) { slide = null; way = { ...q, t0: now }; woke(); },

@@ -142,7 +142,13 @@ export interface Insets { top?: number; right?: number; bottom?: number; left?: 
 // ------------------------------------------------------------------ what is happening (docs/ZUI.md, 9)
 export type Verb = 'read' | 'edit' | 'test' | 'run' | 'wait' | 'done' | 'failed';
 /** Someone doing something to a thing, now. `at` and `until` are ms since 1970; from and to are lines, 0 the first */
-export interface Doing { who: string; kind: 'agent' | 'person'; id: string; verb: Verb; what: string; at: number; until?: number; from?: number; to?: number; branch?: string }
+// A program uses who for its short name. Its run is a live snapshot with at = start.
+// Its done is one news item with at = observed stop and what = elapsed time.
+export interface Doing {
+  who: string; kind: 'agent' | 'person' | 'program'; id: string;
+  verb: Verb; what: string; at: number; until?: number;
+  from?: number; to?: number; branch?: string
+}
 export interface Person { id: string; name: string; kind: 'agent' | 'person'; color?: string }
 /** Where a person's eye is: a view of the space, the thing they have locked, and their pointer as a place in a thing, 0..1 across it */
 export interface Presence { who: string; at: number; view?: { id: string; cover: number }; locked?: string; point?: { id: string; x: number; y: number } }
@@ -156,7 +162,11 @@ export interface Links { v: 1; rev: string; ids: string[]; from: number[]; to: n
 export interface Joined { id: string; dir: 'in' | 'out'; n: number; kinds: string[]; /** true: it is closed and holds `under` ends */ under: number }
 
 // ------------------------------------------------------------------ seeing less (11)
-export interface Scope { name?: string; within?: string[]; kinds?: string[]; words?: string; layer?: { name: string; min: number }; doing?: boolean; notes?: boolean; since?: number }
+export interface Scope {
+  name?: string; within?: string[]; kinds?: string[]; words?: string;
+  layer?: { name: string; min: number };
+  doing?: boolean; running?: boolean; notes?: boolean; since?: number
+}
 export type Calm = 'lit' | 'sparse' | 'only';
 /** What a scope finds: matching ids with how many matches are under each container, so that a closed folder can say "7" */
 export interface Found { total: number; ids: string[]; under: Record<string, number> }

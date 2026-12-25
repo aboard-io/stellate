@@ -118,7 +118,7 @@ async function runPool(items, concurrency, fn) {
  * Mirrors tools/atlas/scope.mjs so server and static modes return identical `Found` results.
  * @param {{ items: Array<{ id: string, name: string, lower: string, relLower: string, kind: string, parent: number, age?: number, churn?: number, tests?: number, ts?: number, note?: string }>, rootId?: string }} staticIdx
  * @param {Scope} scope
- * @param {{ doing?: Iterable<string> | Array<{ id: string }>, notes?: Iterable<string> | Array<{ on: string }> }} [ctx]
+ * @param {{ doing?: Iterable<string> | Array<{ id: string }>, running?: Iterable<string> | Array<{ id: string }>, notes?: Iterable<string> | Array<{ on: string }> }} [ctx]
  * @returns {Found}
  */
 function matchStatic(staticIdx, scope = {}, ctx = {}) {
@@ -149,6 +149,8 @@ function matchStatic(staticIdx, scope = {}, ctx = {}) {
     return out;
   };
   const doingSet = wantDoing ? toSet(ctx.doing, 'id') : null;
+  const runningSet = wantDoing || s.running ? toSet(ctx.running, 'id') : null;
+  if (doingSet && runningSet) for (const id of runningSet) doingSet.add(id);
   const notesSet = wantNotes ? toSet(ctx.notes, 'on') : null;
   const sinceSec = Number.isFinite(s.since) && s.since > 0 ? (s.since >= 1e11 ? s.since / 1000 : s.since) : 0;
 
@@ -187,6 +189,7 @@ function matchStatic(staticIdx, scope = {}, ctx = {}) {
       const val = layerSpec.name === 'age' ? e.age : layerSpec.name === 'churn' ? e.churn : layerSpec.name === 'tests' ? e.tests : NaN;
       if (!Number.isFinite(val) || val < layerSpec.min) continue;
     }
+    if (s.running === true && !runningSet?.has(e.id)) continue;
     if (wantDoing && (!doingSet || !doingSet.has(e.id))) continue;
     if (wantNotes && (!notesSet || !notesSet.has(e.id))) continue;
     if (sinceSec > 0) {

@@ -122,14 +122,25 @@ Office's way (a registry declared once, everything else drawn or checked from it
 - **What always holds**, after any commands in any order: numbers are finite; one thing at most is locked; the chosen thing exists or nothing is chosen; a filter never hides the thing that is locked or the way
   to it; `undo` of a filter, layer or link change gives back the same state; the same commands from the same state give the same state.
 
-## 9. What is happening: agents and people
+## 9. What is happening: agents, people and programs
 
-One kind of news, from anything that works on the system: `Doing { who, kind: 'agent' | 'person', id, what, verb, at, until?, from?, to?, branch? }`. `verb` is one of read, edit, test, run, wait, done, failed.
+One kind of news, from anything that works on the system: `Doing { who, kind: 'agent' | 'person' | 'program', id, what, verb, at, until?, from?, to?, branch? }`. `verb` is one of read, edit, test, run, wait, done, failed.
 
 - **On the map** a thing being edited has its worker's colored corner, a flag with a name as far out as names are drawn, and a line across its face for the lines being changed. Farther out, what holds
   it carries a count. It fades over two minutes from "edit" to "changed today", which is a layer. Nothing flashes, nothing moves.
 - **News** is a list, newest first, one line each, joined when the same worker does the same to the same thing. Choosing one goes there. It is never put over the map without being asked for: a count in the bar.
 - **Where it comes from**, best first: a worker says so (`tools/atlas/say.mjs`, or a hook of its tool); its worktree shows it (a file changed in a git worktree of this repository is that branch's worker's); the file changed.
+- **Running** marks the file a program started from, with a clock, the word “running” and the elapsed time.
+  A closed folder carries the count. The outline and the People panel say it in words. Under More, **Being worked on**
+  includes running files and **Running** shows just those files. Quiet hides the marks. There is no control over the program.
+- **What counts.** While a page is connected, the server looks at its user's processes at most once every three seconds,
+  less often on a slow machine. It skips anything under three seconds. A run between looks can pass unseen. An entry
+  file must resolve to an indexed file in this checkout or another worktree of the same repository. A relative name needs
+  the process's folder. Linux gives it in `/proc` and macOS is asked once with `lsof`. If the folder is unknown, leave it out.
+- **What is kept.** A program's `Doing` has the file id, short program name in `who`, branch and start time in `at`.
+  While it runs (`verb: 'run'`) it stays in memory, with no two-minute fade. When it disappears, one `done` item
+  goes into news, for example “stopped after 4 min”. Times are estimates from the process list. Only those who can
+  read news can see it. No command, arguments, environment, process id or folder go into news or the log.
 - **People** are the same, with a view: their pointer's place as a point in a thing (id and 0..1 across it, never pixels), what they have locked, and a flag when out of sight at the edge nearest them.
   Following someone moves the eye with theirs until any hand of your own.
 - **Notes** hang on a thing by its id, or on words in it by their quote (Tiny Little Office v2's `Comment` rows, threads, "@", and its `Review` rows to accept or reject a change). A note whose thing is gone goes to what held it, and says so.

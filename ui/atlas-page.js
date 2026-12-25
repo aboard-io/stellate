@@ -174,6 +174,7 @@ const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, 
 try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { console.warn('no people:', e); }
 map.el.addEventListener('atlas-ready', () => { const w = () => { paintBar(); if (map.moving) requestAnimationFrame(w); }; requestAnimationFrame(w); });
 reads = W.S88AtlasAccess.mount(map.el, map, {
+  running: (/** @type {any[]} */ rows) => people?.runningText(rows),
   sign: icon, unit: () => about.unit || 'lines',
   bar: true,
   preview: (/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {any} */ map, /** @type {(id: string) => void} */ choose) => n.more & 2 ? viewer(n, box, map, true) : small(n, box, choose)
@@ -184,10 +185,16 @@ const LANG = /** @type {Record<string, string>} */ ({ js: 'JavaScript', mjs: 'Ja
 /** the kinds, as the key to the colors: pressing one lights it everywhere */
 function paintKey() {
   const k = $('#key'); if (!k || !map) return; const l = map.model.likes, inn = locked(), n = inn && map.scene.of(map.lock.id), t = map.space.text && inn ? map.space.text(map.lock.id, 0, 0) : null, fact = n ? n.size && !n.id.startsWith('j:') ? W.S88AtlasScene.count(n.size) + (n.note === 'KB' ? ' KB' : ' ' + (about.unit || 'lines') + (n.note ? ', ' + n.note : '')) : n.note : '';
-  const now = [inn, fact, t && t.note, map.model.set.like, map.model.set.layer, l.length, map.model.set.links ? linksOf + !!linked : ''].join('|'); const had = document.activeElement instanceof HTMLElement && k.contains(document.activeElement) ? document.activeElement.dataset.k : null;
+  const scope = map.model.set.scope;
+  const activity = scope?.running ? 'Running' : scope?.doing ? 'Being worked on' : '';
+  const now = [activity, map.model.lit?.total, inn, fact, t && t.note, map.model.set.like, map.model.set.layer, l.length, map.model.set.links ? linksOf + !!linked : ''].join('|'); const had = document.activeElement instanceof HTMLElement && k.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   // Inside a file the key says what its parts are, in the same place: one can always tell how deep one is
   const cols = browsing() && !inn, at = inn || cols ? null : whereNow(), deep = at && (W.S88AtlasScene.PARTS[at.kind] || at.parts && LANG[(at.name.split('.').pop() || '').toLowerCase()]) ? at : null, seen = deep ? [...new Set(map.scene.shown.filter((/** @type {any} */ s) => fileOf(s.id) === fileOf(deep.id)).map((/** @type {any} */ s) => s.kind))].filter(q => W.S88AtlasScene.PARTS[q]) : []; const now2 = now + '|' + browsing() + (deep ? deep.id + seen.join() : ''); if (now2 === keyNow) return; keyNow = now2;
-  if (deep && !map.model.set.links) k.replaceChildren(h('span', { class: 'fact in' }, 'Inside ' + langOf(deep)), ...Object.keys(W.S88AtlasScene.PARTS).filter(q => seen.includes(q)).map(q => { const [g, c, w] = W.S88AtlasScene.PARTS[q]; return h('span', { class: 'part', style: `--p:${c}` }, h('b', { 'aria-hidden': 'true' }, g), w); }), h('span', { class: 'gap' }), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
+  if (activity && !inn && !cols) {
+    k.replaceChildren(h('button', { type: 'button', 'data-k': 'activity',
+      onclick: () => map.run('see.all') }, activity + ' (' + (map.model.lit?.total ?? '…') + ') ×'),
+      h('span', { class: 'gap' }), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
+  } else if (deep && !map.model.set.links) k.replaceChildren(h('span', { class: 'fact in' }, 'Inside ' + langOf(deep)), ...Object.keys(W.S88AtlasScene.PARTS).filter(q => seen.includes(q)).map(q => { const [g, c, w] = W.S88AtlasScene.PARTS[q]; return h('span', { class: 'part', style: `--p:${c}` }, h('b', { 'aria-hidden': 'true' }, g), w); }), h('span', { class: 'gap' }), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
   else if (cols) k.replaceChildren(...l.map((/** @type {any} */ q) => h('span', { class: 'kind', style: `--c:${q.color}` }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }), h('span', { class: 'fact wide' }, about.credit || ''));
   else if (inn) k.replaceChildren(h('span', { class: 'fact' }, [fact, t && t.note].filter(Boolean).join(', ')));
   else if (map.model.set.links) k.replaceChildren(...[tiesButton(), h('span', { class: 'gap' }), h('button', { type: 'button', class: 'as', 'data-k': 'untie', onclick: () => map.run('see.links', { on: false }) }, 'Hide connections')].filter(q => q != null));
@@ -331,6 +338,9 @@ function openMore() {
       ...[['tree', 'Outline'], ['card', 'One at a time'], ['browser', 'Browser']]
         .map(([mode, name]) => h('button', { type: 'button', role: 'menuitem',
           onclick: () => { closeMore(); reads.show(mode); } }, h('span', {}, name)))),
+    people && !people.button.hidden ? group('Activity',
+      item('Being worked on', 'see.scope', { scope: { doing: true }, calm: 'lit' }),
+      item('Running', 'see.scope', { scope: { running: true }, calm: 'lit' })) : null,
     group('Reading', item('Larger type', 'type.larger'), item('Smaller type', 'type.smaller'), ...[['paper', 'On paper'], ['white', 'On white'], ['black', 'On black']].map(([name, w]) => item(w, 'type.ground', { name }, m.set.ground === name))),
     layers().length > 1 ? group('Colors say', ...layers().map(([v, w]) => item(w, 'see.layer', { name: v }, m.set.layer === v))) : null,
     about.credit ? h('p', { class: 'credit' }, about.credit) : null].filter(q => q != null), 'More');

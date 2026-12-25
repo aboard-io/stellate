@@ -287,6 +287,10 @@ function mount(el, map, look = {}) {
     if (browser) return browser.update(current);
     const prior = row(), active = doc.activeElement, had = items.contains(active), inCard = body.contains(active);
     rows = tree(space, { expanded, of: map.scene.of }, current);
+    const running = !data.quiet && look.running?.(rows);
+    if (running?.size) for (const r of rows) {
+      if (running.has(r.id)) r.facts = join([running.get(r.id), r.facts]);
+    }
     if (root) { // (inside a zoom only what is in it, and its levels from there)
       const z = rows.find(r => r.id === root), at = row() || prior; if (!z || at && !within(at, root) && rows.some(r => r.id === at.id)) root = ''; else rows = rows.filter(r => within(r, root)).map(r => ({ ...r, level: r.level - z.level + 1, ...(r === z ? { setsize: 1, posinset: 1 } : {}) }));
     }

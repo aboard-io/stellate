@@ -34,6 +34,22 @@ const right = s => s.x + s.w, bottom = s => s.y + s.h;
 const hits = (a, b) => a.x < right(b) && b.x < right(a) && a.y < bottom(b) && b.y < bottom(a);
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const rect = (id, x, y, w, h, color, r = 0) => ({ op: 'rect', id, x, y, w, h, color, r, a: 1 });
+/** 9 s, 5 min, 2 h 10 min, 4 days 11 h @param {number} ms */
+function howLong(ms) {
+  const min = Math.floor(ms / 60000), h = Math.floor(min / 60), days = Math.floor(h / 24);
+  if (min < 1) return Math.floor(ms / 1000) + ' s';
+  if (h < 1) return min + ' min';
+  if (days < 1) return h + ' h ' + min % 60 + ' min';
+  return days + (days > 1 ? ' days ' : ' day ') + h % 24 + ' h';
+}
+/** @param {import('./index').Doing} d @param {number} now */
+function program(d, now) {
+  const ms = Math.max(0, now - d.at);
+  const age = howLong(ms);
+  const status = d.verb === 'run' ? 'running ' + age : d.what;
+  return status + (d.branch ? ' · ' + d.branch : '');
+}
+
 const nouns = {
   worker: ['edit', 'edits'], news: ['edit', 'edits'], note: ['note', 'notes'],
   person: ['person', 'people'], pointer: ['person', 'people'], edge: ['person', 'people'],
@@ -53,6 +69,11 @@ function sign(kind, bar, ink, bg, weight) {
     stroke(8.5, 13.5, 7, -7, 4.8);
     stroke(7, 15, -1.5, 1.5, 2);
     stroke(12, 6, 4, 4, 1.3, bg);
+  } else if (kind === 'running') {
+    bar(4, 4, 15, 15, ink, 7.5);
+    bar(6, 6, 11, 11, bg, 5.5);
+    bar(10.5, 7, 2, 5, ink);
+    bar(10.5, 11, 5, 2, ink);
   } else if (kind === 'note') {
     bar(5, 5, 14, 10, ink, 3);
     bar(6.7, 6.7, 10.6, 6.6, bg, 1.5);
@@ -146,7 +167,7 @@ function build(shown, win, o) {
   function commit(kind, id, parts, boxes) {
     marks.push({ kind, id, boxes }); blocked.push(...boxes); ops.push(...parts);
   }
-  function flag(s, kind, label, hue, point, edit, weight = 1, talk = 0) {
+  function flag(s, kind, label, hue, point, edit, weight = 1, talk = 0, detail = '') {
     if (!s || marks.length >= 24) { ++more; return; }
     if (masked(s.id)) return;
     const id = s.id, size = 12 * u, h = 22 * u;
@@ -157,7 +178,9 @@ function build(shown, win, o) {
     const word = nouns[kind]?.[label === '1' ? 0 : 1];
     const long = word && (u >= 1.4 || s.w >= 150);
     const voice = !talk ? [] : [label === '1' ? 'talking' : `${label} ${word}, ${talk} talking`];
-    for (const text of long ? [...voice, label + ' ' + word, label] : [label]) {
+    const choices = long ? [...voice, label + ' ' + word, label] : [label];
+    if (detail) choices.unshift(detail, detail.split(' · ')[0], label + ' running');
+    for (const text of choices) {
       const width = Math.ceil(measure(text, 600) * size);
       const dot = kind === 'worker' && hue && hue !== ink && width + 36 * u <= x1 - left;
       const w = width + (dot ? 36 : 28) * u;
@@ -214,18 +237,20 @@ function build(shown, win, o) {
   const counts = new Map();
   for (const m of o.company || []) {
     const kind = m.kind === 'doing' ? 'worker' : m.kind;
-    flag(nodes.get(m.id), kind, String(m.n), m.color, null, o.details?.get(m)?.edit, 1, m.talk);
+    flag(nodes.get(m.id), kind, String(m.n), m.color, null, o.details?.get(m)?.edit, 1, m.talk, m.label);
   }
-  function roll(id, kind, n = 1) {
+  function roll(id, kind, n = 1, detail = '') {
     const s = nodes.get(id) || nodes.get(o.ancestor?.(id));
     if (!s) { more += n; return; }
     const key = kind + ' ' + s.id, old = counts.get(key);
-    counts.set(key, { s, kind, n: n + (old?.n || 0) });
+    n += old?.n || 0;
+    if (kind === 'running' && (!detail || n > 1)) detail = n + ' running';
+    counts.set(key, { s, kind, n, detail });
   }
   // Silence is measured by the caller's clock. A supplied end takes precedence
   // over the two-minute lifetime of an edit with no further report.
-  const active = doing.filter(e => now == null || now >= e.at &&
-    now < (e.until ?? (e.verb === 'edit' ? e.at + 120000 : Infinity)));
+  const active = doing.filter(e => e.kind === 'program' ? e.verb === 'run'
+    : now == null || now >= e.at && now < (e.until ?? (e.verb === 'edit' ? e.at + 120000 : Infinity)));
   if (quiet) missed = active.length + presence.length;
   else {
     for (const p of presence) {
@@ -238,7 +263,8 @@ function build(shown, win, o) {
     }
     for (const e of active) {
       const s = nodes.get(e.id), person = roster.get(e.who);
-      if (e.verb !== 'edit') roll(e.id, 'person');
+      if (e.kind === 'program') roll(e.id, 'running', 1, s && program(e, now ?? Date.now()));
+      else if (e.verb !== 'edit') roll(e.id, 'person');
       else if (!s || !s.near && (s.more & 1)) roll(e.id, 'news');
       else {
         let hue = paint(person);
@@ -255,7 +281,9 @@ function build(shown, win, o) {
   if (found) for (const s of shown) {
     if (!s.near && found.under[s.id] > 0) roll(s.id, 'found', found.under[s.id]);
   }
-  for (const { s, kind, n } of counts.values()) flag(s, kind, String(n), ink);
+  for (const { s, kind, n, detail } of counts.values()) {
+    flag(s, kind, String(n), ink, null, null, 1, 0, detail);
+  }
   for (const dir of ['in', 'out']) {
     const ends = joined.filter(e => e.dir === dir).sort((a, b) => b.n - a.n);
     more += Math.max(0, ends.length - 12);
@@ -265,7 +293,7 @@ function build(shown, win, o) {
   }
   return { list: base.concat(ops), ops, marks, more, missed };
 }
-const api = { grounds, color, build };
+const api = { grounds, color, build, program };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.S88AtlasMarks = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

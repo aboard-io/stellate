@@ -153,6 +153,8 @@ export function createAtlas(opts = {}) {
     now: opts.now,
     watchWorktrees: opts.watchWorktrees ?? (opts.watch !== false),
     worktreePollMs: opts.worktreePollMs,
+    watchRunning: opts.watchRunning ?? (opts.watch !== false),
+    processReader: opts.processReader,
     wsMaxQueueBytes: opts.wsMaxQueueBytes,
     keepaliveMs: opts.keepaliveMs,
     lingerMs: opts.lingerMs,
@@ -162,6 +164,25 @@ export function createAtlas(opts = {}) {
     allowedOrigins: opts.allowedOrigins,
     onLiveHeat: broadcastLive,
   });
+
+  function sendScope(req, res, url, scope, cancelled) {
+    let ctx = getScopeCtx();
+    const activity = scope.running === true || scope.doing === true;
+    if (activity) {
+      const auth = live.identifyRequest(req, url);
+      if (auth.ok && live.can(auth.actor, 'read')) {
+        const { doing, running } = live.activity(scope.doing);
+        ctx = { ...ctx, doing: [...(ctx.doing || []), ...doing], running };
+      } else {
+        ctx = { ...ctx, doing: [], running: [] };
+      }
+    }
+    const found = matchScope(index, scope, ctx);
+    const buf = Buffer.from(JSON.stringify(found), 'utf8');
+    // Activity depends on the reader and changes independently of the index.
+    const etag = activity || req.method === 'POST' ? '' : `"sc:${index.rev}:${url.search}"`;
+    return sendJson(req, res, buf, etag, cancelled, activity);
+  }
 
   function scheduleFileUpdate(rel) {
     if (closed) return;
@@ -212,12 +233,12 @@ export function createAtlas(opts = {}) {
     }
   }
 
-  function sendJson(req, res, buf, etag, cancelledRef) {
+  function sendJson(req, res, buf, etag, cancelledRef, privateData = false) {
     if (cancelledRef.aborted || res.destroyed || res.writableEnded) return;
     const baseHead = {
       ...corsHeaders(req),
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': privateData ? 'private, no-store' : 'no-cache',
       ...(etag ? { ETag: etag } : {}),
     };
     if (etag && etagMatches(req, etag)) {
@@ -362,9 +383,7 @@ export function createAtlas(opts = {}) {
       if (!scope || typeof scope !== 'object' || Array.isArray(scope)) {
         return sendError(req, res, 400, 'Scope must be a JSON object');
       }
-      const found = matchScope(index, scope, getScopeCtx());
-      const buf = Buffer.from(JSON.stringify(found), 'utf8');
-      return sendJson(req, res, buf, '', cancelled);
+      return sendScope(req, res, url, scope, cancelled);
     }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -554,10 +573,7 @@ export function createAtlas(opts = {}) {
 
     if (pathname === '/atlas/scope') {
       const scope = parseScopeQuery(url.searchParams);
-      const found = matchScope(index, scope, getScopeCtx());
-      const etag = `"sc:${index.rev}:${url.search}"`;
-      const buf = Buffer.from(JSON.stringify(found), 'utf8');
-      return sendJson(req, res, buf, etag, cancelled);
+      return sendScope(req, res, url, scope, cancelled);
     }
 
     return sendError(req, res, 404, 'Not found');

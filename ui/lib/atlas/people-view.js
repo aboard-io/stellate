@@ -10,9 +10,9 @@
 /** @typedef {import('./index').Content} Content */
 /** @typedef {{id:string, quote?:string, block?:number, offset?:number, locked?:string}} Place */
 /** @typedef {{id:string, by:string, text:string, refs?:string[], created_at:string}} Message */
-/** @typedef {'note'|'person'|'doing'|'changed'} Kind */
+/** @typedef {'note'|'person'|'doing'|'changed'|'running'} Kind */
 /** @typedef {{id:string, kind:Kind, n:number, color:string, words:string, items:any[],
- *   talk?:number}} Mark */
+ *   talk?:number, label?:string}} Mark */
 /** @typedef {{shown?:{id:string}[], ancestor?:(id:string)=>string|undefined,
  *   quiet?:boolean, ground?:string, now?:number, type?:number}} View */
 /** @typedef {{notes:Note[], people:Person[], presence:Presence[],
@@ -133,7 +133,8 @@ const verbs = {
 /** @param {Presence} p */
 const locationOf = p => p.locked || p.view?.id || p.point?.id || '';
 /** @param {Doing} d */
-const end = d => d.until ?? d.at + 120000;
+const end = d => d.kind === 'program' ? Infinity : d.until ?? d.at + 120000;
+const program = palette.program;
 /** @param {Doing} d @param {number} now */
 const active = (d, now) => !['done', 'failed'].includes(d.verb) && now < end(d);
 /** @param {Doing} d @param {string} who @param {string} where @param {number} now */
@@ -155,6 +156,7 @@ function workDetail(d) {
 function recent(news) {
   const seen = new Set();
   return news.slice().sort((a, b) => b.at - a.at).filter(d => {
+    if ('kind' in d && d.kind === 'program') return true;
     const key = JSON.stringify([d.id, d.who]);
     if (seen.has(key)) return false;
     seen.add(key);
@@ -206,7 +208,24 @@ function bundle(state, view = {}, nameOf = id => id) {
     groups.set(key, mark);
   }
   // (a map has room for the newest: the list has the rest)
-  const latest = quiet ? [] : recent(state.news).slice(0, 80);
+  if (!quiet) for (const d of state.news) {
+    if (d.kind !== 'program' || d.verb !== 'run') continue;
+    add('running', d.id, d.who, d.who + ' ' + program(d, now) + ' on ' + nameOf(d.id), d);
+  }
+  for (const mark of groups.values()) {
+    const first = mark.items[0];
+    const file = mark.id === first.id;
+    mark.label = mark.n + ' running';
+    if (file) {
+      const status = program(first, now);
+      mark.label = mark.n === 1 ? status : mark.n + ' ' + status.split(' · ')[0];
+    }
+    if (!file) mark.words = mark.label + ' in ' + nameOf(mark.id);
+    else if (mark.n > 1) {
+      mark.words = mark.items.map(d => d.who + ' ' + program(d, now)).join(', ') + ' on ' + nameOf(mark.id);
+    }
+  }
+  const latest = quiet ? [] : recent(state.news.filter(d => d.kind !== 'program')).slice(0, 80);
   for (const d of latest) {
     if (!active(d, now)) continue;
     const kind = d.verb === 'edit' ? 'doing' : 'person';
@@ -228,17 +247,18 @@ function bundle(state, view = {}, nameOf = id => id) {
   }
   const all = Array.from(groups.values());
   if (all.length <= 24) return all;
-  // Keep twenty individual places. Roll overflow up by kind if the root is shown.
-  const out = all.slice(0, 20);
+  // Reserve room for one overflow mark per kind. Roll overflow up by kind if the root is shown.
+  const out = all.slice(0, 19);
   const root = shown?.find(n => n.id.split('~')[0] === 'system')?.id;
   if (shown && !root) return all.slice(0, 24);
-  for (const kind of /** @type {Kind[]} */ (['doing', 'person', 'note', 'changed'])) {
-    const rest = all.slice(20).filter(m => m.kind === kind);
+  for (const kind of /** @type {Kind[]} */ (['running', 'doing', 'person', 'note', 'changed'])) {
+    const rest = all.slice(19).filter(m => m.kind === kind);
     if (!rest.length) continue;
     const n = rest.reduce((sum, m) => sum + m.n, 0);
-    const noun = { doing: 'edits', person: 'people',
+    const noun = { running: 'running', doing: 'edits', person: 'people',
       note: 'open notes', changed: 'changes' }[kind];
     out.push({ ...rest[0], id: root || 'system', n, items: rest.flatMap(m => m.items),
+      ...(kind === 'running' ? { label: n + ' running' } : {}),
       words: n + ' more ' + noun + ' across the map' });
   }
   return out;
@@ -248,6 +268,12 @@ function bundle(state, view = {}, nameOf = id => id) {
  * @param {any} mark @param {(id: string) => string} who @param {(id: string) => string} nameOf @param {number} now */
 function summary(mark, who, nameOf, now) {
   const items = mark.items || [], notes = mark.kind === 'note', by = new Map();
+  if (mark.kind === 'running') return {
+    title: mark.n + ' running', total: '',
+    groups: items.map((/** @type {Doing} */ d) => ({
+      who: d.who, when: program(d, now), places: [{ id: d.id, name: nameOf(d.id) }]
+    }))
+  };
   let added = 0, gone = 0;
   for (const d of items.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => (b.at || 0) - (a.at || 0))) {
     const whom = notes ? d.by : d.who, n = /^\+(\d+)\s+[-\u2212](\d+)/.exec(d.what || ''), id = notes ? d.on : d.id;
@@ -694,7 +720,11 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     const name = el('span', file);
     if (folder) name.append(fact(folder));
     row.replaceChildren(name);
-    if ('verb' in d) {
+    if ('kind' in d && d.kind === 'program') {
+      const words = program(d, Date.now());
+      row.append(fact(words));
+      row.setAttribute('aria-label', label + ', ' + d.who + ' ' + words);
+    } else if ('verb' in d) {
       const counts = changes(d);
       if (counts) row.append(el('span', counts, 'pp-counts'));
       else row.append(fact(d.verb));
@@ -708,6 +738,13 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     /** @type {Map<string,Work[]>} */
     const workers = new Map();
     for (const d of items) {
+      if ('kind' in d && d.kind === 'program') {
+        const group = el('article', '', 'pp-work');
+        group.dataset.row = section + ':' + d.id + ':' + d.at;
+        group.append(el('strong', d.who), fileRow(d));
+        list.append(group);
+        continue;
+      }
       const files = workers.get(d.who) || [];
       files.push(d);
       workers.set(d.who, files);
@@ -836,7 +873,11 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   function expiry() {
     clearTimeout(expires);
     const now = Date.now();
-    const times = recent(state.news).map(end).filter(t => t > now);
+    const times = recent(state.news).map(end).filter(t => t > now && Number.isFinite(t));
+    for (const d of runs()) {
+      const age = now - d.at;
+      times.push(age < 60000 ? now + 5000 : now + 60000 - age % 60000);
+    }
     if (times.length) expires = window.setTimeout(() => {
       expiry();
       repaint();
@@ -896,6 +937,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
         const rows = await source.news(Date.now() - 86400000);
         if (!current()) return;
         state.news = rows;
+        button.dispatchEvent(new Event('atlas-news'));
         expiry();
       } else if (part === 'people') {
         const rows = await source.people();
@@ -1009,6 +1051,7 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
   }
   window.addEventListener('pagehide', () => {
     clearInterval(pulse);
+    clearTimeout(expires);
     // (first the voices, which say goodbye over the connection)
     talk?.close();
     talk = null;
@@ -1076,7 +1119,10 @@ function create({ source, me, goTo, placeOf, nameOf, say }) {
     return bundle(state, view, nameOf);
   }
   panel.addEventListener('atlas-place', publish);
-  return { button, panel, marks, open, close, summary: (/** @type {any} */ m) => summary(m, who, nameOf, Date.now()) };
+  function runs() {
+    return state.news.filter(d => d.kind === 'program' && d.verb === 'run');
+  }
+  return { button, panel, marks, runs, open, close, summary: (/** @type {any} */ m) => summary(m, who, nameOf, Date.now()) };
 }
 
 // Adapter for atlas-page. Keep coordinates in the map. The sheet receives stable ids only.
@@ -1128,6 +1174,7 @@ function mount(map, source, where) {
     map.wake();
   }
   button.addEventListener('atlas-marks', invalidate);
+  button.addEventListener('atlas-news', () => map.model.refreshActivity?.());
   function remember() {
     selection = undefined;
     const sel = document.getSelection();
@@ -1179,6 +1226,7 @@ function mount(map, source, where) {
         button.setAttribute('aria-description', words);
       }
     }
+    if (told.startsWith('running ') && !company.some(m => m.kind + ' ' + m.id === told)) hideCard();
     flags = [];
     if (!company.length) return [];
     const drawn = palette.build(shown, size, {
@@ -1230,7 +1278,7 @@ function mount(map, source, where) {
     if (rest) card.append(fact(`${rest} more. They are all under People.`));
     const first = q.groups[0] && q.groups[0].places[0];
     // (one change is shown itself: the first lines of it)
-    if (mark.items.length === 1 && first && mark.kind !== 'note' && source.changed) {
+    if (mark.items.length === 1 && first && mark.kind !== 'note' && mark.kind !== 'running' && source.changed) {
       source.changed(first.who, first.id).then((/** @type {any} */ c) => {
         if (!c || told !== name) return;
         if (c.where.length) card.append(el('p', 'In ' + c.where.join(' \u00b7 '), 'pp-by'));
@@ -1299,10 +1347,30 @@ function mount(map, source, where) {
     panel.dispatchEvent(new Event('atlas-place'));
   }
   update();
-  return { ...view, update, over };
+  /** @param {any[]} rows */
+  const runningText = rows => outline(view.runs(), paths, map.space.source.root, Date.now(), rows);
+  return { ...view, update, over, runningText };
 }
 
-const api = { create, mount, bundle, summary, exportNotes };
+/** @param {Doing[]} runs @param {Map<string,string[]>} paths @param {string} rootId
+ * @param {number} now @param {{id:string,path:{id:string}[]}[]} rows */
+function outline(runs, paths, rootId, now, rows = []) {
+  const text = new Map(), counts = new Map();
+  if (!runs.length) return text;
+  const visible = new Map(rows.map(row => [row.id, row.path]));
+  for (const d of runs) {
+    const words = d.who + ' ' + program(d, now);
+    text.set(d.id, text.has(d.id) ? text.get(d.id) + ', ' + words : words);
+    // A visible outline row knows the parents inside its chunk, too.
+    const parents = new Set((paths.get(d.id) || []).map(id => id === 'system' ? rootId : id));
+    for (const row of visible.get(d.id) || []) parents.add(row.id);
+    for (const id of parents) counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  for (const [id, n] of counts) if (!text.has(id)) text.set(id, n + ' running');
+  return text;
+}
+
+const api = { create, mount, bundle, summary, outline, exportNotes };
 if (typeof module !== 'undefined' && module.exports) Object.assign(module, { exports: api });
 host.S88AtlasPeople = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

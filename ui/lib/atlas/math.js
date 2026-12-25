@@ -54,7 +54,8 @@ function single(owner, h, i) {
 function inner(h, i, s, depth, unit, owner) {
   const r = h.c.rects, join = depth > 0 && single(owner, h, i);
   const j = 4 * i;
-  const share = depth && !join ? roof(h, i) : 0;
+  // (the outermost has its name in the bar, so its room for one goes to what is in it)
+  const share = join ? 0 : roof(h, i);
   // One line at 1.5 times the largest heading for this level.
   const cap = [0, 21, 17, 14, 12][Math.min(4, depth)] * 1.5 * unit;
   const band = Math.min(share * s.h, cap);

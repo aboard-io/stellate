@@ -19,6 +19,7 @@ import {
   DEFAULT_MAX_QUEUE_BYTES,
 } from './ws.mjs';
 import { refuseBody, slowWatch } from './linger.mjs';
+import { createScanner } from './running.mjs';
 import { createSignals } from './signals.mjs';
 
 export const VERBS = Object.freeze(['read', 'edit', 'test', 'run', 'wait', 'done', 'failed']);
@@ -607,6 +608,32 @@ function execGit(args, cwd, timeoutMs = 4000) {
   });
 }
 
+// Keep command output and child errors inside the reader. In particular,
+// an execFile error can carry both stderr and the command that failed.
+export const processReader = {
+  platform: process.platform,
+  uid: process.getuid?.(),
+  self: process.pid,
+  realpath: fsp.realpath,
+  cwd: pid => fsp.readlink('/proc/' + pid + '/cwd'),
+  async executable(file) {
+    const stat = await fsp.stat(file);
+    return stat.isFile() && !!(stat.mode & 0o111);
+  },
+  read(bin, args, timeout) {
+    return new Promise((resolve, reject) => {
+      execFile(bin, args, {
+        timeout, killSignal: 'SIGKILL', maxBuffer: 1 << 23,
+        env: { LC_ALL: 'C', TZ: 'UTC0' }
+      }, (err, out) => {
+        // lsof exits 1 even for a partial answer if one pid has gone.
+        if (!err || (bin === '/usr/sbin/lsof' && err.code === 1)) resolve(out);
+        else reject(new Error('Process list unavailable'));
+      });
+    });
+  }
+};
+
 // ------------------------------------------------------------------ live service factory
 
 /**
@@ -651,6 +678,8 @@ export function createLive(opts) {
   const wtWatchers = new Map();
   const dirtyWorktrees = new Set();
   const worktreeCache = new Map();
+  let awaitingRoots = opts.watchWorktrees;
+  let roots = [{ path: index.realRoot || index.root, branch: '' }];
   /** where each worktree left the main branch: `head main` -> commit */
   const forks = new Map();
   /** Only a worktree's own changes count: what main did since it left is not its work */
@@ -884,12 +913,14 @@ export function createLive(opts) {
 
   function detachSse(client) {
     if (sseClients.delete(client)) {
+      scheduleScan();
       detachWho(client.who);
     }
   }
 
   function detachWs(client) {
     if (wsClients.delete(client)) {
+      scheduleScan();
       signals.gone(client);
       detachWho(client.actor.id);
     }
@@ -918,7 +949,7 @@ export function createLive(opts) {
     if (sseClients.size) {
       const msg = `${idLine}event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
       for (const client of [...sseClients]) {
-        writeSse(client, msg);
+        if (eventName !== 'doing' || can(client.actor, 'read')) writeSse(client, msg);
       }
     }
     if (wsClients.size) {
@@ -927,7 +958,7 @@ export function createLive(opts) {
         : { type: eventName, data: payload };
       const text = JSON.stringify(frameObj);
       for (const client of [...wsClients]) {
-        client.ws.sendText(text);
+        if (eventName !== 'doing' || can(client.actor, 'read')) client.ws.sendText(text);
       }
     }
   }
@@ -968,6 +999,7 @@ export function createLive(opts) {
     }
     const client = {
       res,
+      actor,
       who: actor.id || '',
       slow: slowWatch({
         waiting: () => res.writableLength,
@@ -980,6 +1012,7 @@ export function createLive(opts) {
       }),
     };
     sseClients.add(client);
+    scheduleScan();
     res.on('drain', () => client.slow.drained());
     const onClose = () => {
       client.slow.stop();
@@ -1312,8 +1345,69 @@ export function createLive(opts) {
     return { ok: true, status: 200, doing: saved, joined, seq };
   }
 
+  // Running programs do not need a heartbeat in the event log. The page
+  // asks for news on connection and whenever a doing arrives.
+  const reader = opts.processReader ?? processReader;
+  const enabled = opts.watchRunning !== false && ['darwin', 'linux'].includes(reader.platform);
+  let scan, timer, busy = false, nextLook = 0;
+  let running = [];
+
+  function scheduleScan() {
+    if (!enabled) return;
+    if (closed || !(sseClients.size || wsClients.size)) {
+      clearTimeout(timer);
+      timer = scan = undefined;
+      running = [];
+      return;
+    }
+    if (timer || busy || awaitingRoots) return;
+    timer = setTimeout(look, Math.max(0, Math.ceil(nextLook - performance.now())));
+    timer.unref();
+  }
+
+  async function look() {
+    timer = undefined;
+    busy = true;
+    const start = performance.now();
+    const current = scan ??= createScanner(index, reader);
+    try {
+      const result = await current(roots, now());
+      if (current !== scan) return;
+      const prior = new Set(running);
+      running = result.running;
+      for (const run of running) {
+        if (!prior.has(run)) fanout('doing', run);
+      }
+      for (const stop of result.stopped) {
+        broadcast('doing', stop, { place_id: stop.id, at: stop.at, verb: stop.verb });
+      }
+    } catch {
+      // A failed ps says nothing about whether a program has stopped.
+    } finally {
+      busy = false;
+      const cost = performance.now() - start;
+      nextLook = start + Math.max(3000, Math.min(60000, cost * 10));
+      scheduleScan();
+    }
+  }
+
   function news(since) {
-    return store.listDoing(since, 2000);
+    const rows = store.listDoing(since, 2000);
+    return running.length ? rows.concat(running).sort((a, b) => b.at - a.at) : rows;
+  }
+
+  function activity(includeWork) {
+    if (!includeWork) return { doing: [], running };
+    const doing = new Set(), seen = new Set(), time = now();
+    for (const row of store.listDoing(undefined, 2000)) {
+      const key = JSON.stringify([row.who, row.id]);
+      if (row.kind === 'program' || seen.has(key)) continue;
+      seen.add(key);
+      if (row.verb !== 'done' && row.verb !== 'failed' && time < (row.until ?? row.at + 120000)) {
+        doing.add(row.id);
+      }
+    }
+    return { doing, running };
   }
 
   // ------------------------------------------------------------------ ephemeral presence & typing
@@ -2281,11 +2375,16 @@ export function createLive(opts) {
         wtOut = await execGit(['worktree', 'list', '--porcelain'], index.root);
       } catch {
         return [];
+      } finally {
+        awaitingRoots = false;
+        scheduleScan();
       }
       const wts = parseWorktreeList(wtOut).filter(w => !w.bare);
       if (!wts.length) {
         return [];
       }
+      roots = wts.map(w => ({ path: w.path, branch: w.branch || 'detached' }))
+        .sort((a, b) => b.path.length - a.path.length);
       const mainBranch = await detectMainBranch(wts);
       // (asked once for all of them, and only when one is looked at: each question is a program started)
       let mainHead = '';
@@ -2638,7 +2737,7 @@ export function createLive(opts) {
       return refuse(ident.status, ident.error);
     }
     const actor = ident.actor;
-    if (!can(actor, 'ws')) {
+    if (!can(actor, 'ws') || !can(actor, 'read')) {
       return refuse(actor.role === 'anonymous' ? 401 : 403, 'Unauthorized');
     }
     if (wsClients.size >= MAX_WS_CLIENTS) {
@@ -2670,6 +2769,7 @@ export function createLive(opts) {
     });
     client.ws = ws;
     wsClients.add(client);
+    scheduleScan();
 
     const curSeq = store.latestSeq();
     const unreadInfo = actor.id ? store.countUnread(actor.id) : { last_seen_seq: 0, unread: 0 };
@@ -3186,6 +3286,7 @@ export function createLive(opts) {
     }
     closed = true;
     clearInterval(keepalive);
+    scheduleScan();
     if (presenceTimer) {
       clearTimeout(presenceTimer);
       presenceTimer = null;
@@ -3238,6 +3339,7 @@ export function createLive(opts) {
     upsertPerson,
     people,
     recordDoing,
+    activity,
     news,
     missed,
     get seq() {

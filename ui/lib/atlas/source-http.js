@@ -487,7 +487,7 @@ function create(urlOrOpts, more) {
     if (m === 'server') {
       return fetchJson(`${base}/scope`, signal, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify(s || {}),
       });
     }
@@ -530,7 +530,7 @@ function create(urlOrOpts, more) {
         const val = layerSpec.name === 'age' ? e.age : layerSpec.name === 'churn' ? e.churn : layerSpec.name === 'tests' ? e.tests : NaN;
         if (!Number.isFinite(val) || val < layerSpec.min) continue;
       }
-      if (q.doing === true || q.notes === true) continue;
+      if (q.doing === true || q.running === true || q.notes === true) continue;
       if (sinceSec > 0 && (!e.ts || e.ts < sinceSec)) continue;
       ids.push(e.id);
       let p = e.parent, guard = 0;
