@@ -25,6 +25,9 @@ const APPS = [
   { id: 'ant-farm', cat: 'LABS', col: 'violet',
     get title() { return msg('ants-title'); },
     get about() { return msg('ants-about'); } },
+  { id: 'bad-translator', cat: 'LABS', col: 'amber',
+    get title() { return msg('mishear-title'); },
+    get about() { return msg('mishear-about'); } },
   { id: 'weather', cat: 'LABS', col: 'blue',
     get title() { return msg('weather-title'); },
     get about() { return msg('weather-about'); } },
@@ -240,6 +243,7 @@ function stopAll() {
   if (root.S88DroneLab) root.S88DroneLab.stop();
   if (root.S88TapeTable) root.S88TapeTable.stop();
   root.S88AntFarm?.stop();
+  root.S88BadTranslator?.stop();
   root.S88Weather?.stop();
   if (root.S88Goodnight) root.S88Goodnight.stop();
   if (root.S88PostOffice) root.S88PostOffice.stop();
@@ -771,6 +775,7 @@ function mountStudioStage(container, appId, host) {
     if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
     if (id !== 'tape-table' && root.S88TapeTable) root.S88TapeTable.stop();
     if (id !== 'ant-farm') root.S88AntFarm?.stop();
+    if (id !== 'bad-translator') root.S88BadTranslator?.stop();
     if (id !== 'weather') root.S88Weather?.stop();
     if (id !== 'controls') root.S88ControlsPanel?.stop();
     if (id !== 'tape-mountain' && root.S88Goodnight) root.S88Goodnight.stop();
@@ -792,6 +797,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'tape-table' || id === 'videotape') root.S88TapeTable.mount(container, Object.assign({}, host, { video: id === 'videotape', file: song => root.S88Takes.file(song) })); // (ui/tape-table.js)
   else if (id === 'ant-farm') root.S88AntFarm.mount(container, host);
+  else if (id === 'bad-translator') root.S88BadTranslator.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);
   else if (id === 'controls') root.S88ControlsPanel.mount(container);
   else if (id === 'tape-mountain') root.S88Goodnight.mount(container, host);

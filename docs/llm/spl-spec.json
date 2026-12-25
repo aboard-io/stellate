@@ -5225,6 +5225,34 @@
     "midi.web": [
       "value"
     ],
+    "mishear.again": [
+      "seed",
+      "value"
+    ],
+    "mishear.how": [
+      "how",
+      "value"
+    ],
+    "mishear.keep": [
+      "who",
+      "line",
+      "seed",
+      "value"
+    ],
+    "mishear.keepAll": [
+      "line",
+      "seed",
+      "value"
+    ],
+    "mishear.line": [
+      "line",
+      "value"
+    ],
+    "mishear.move": [
+      "who",
+      "to",
+      "value"
+    ],
     "mix.ab": [
       "v",
       "value"

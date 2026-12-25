@@ -54,12 +54,23 @@ module.exports = (H, assert) => ({
       tick(10);
       assert.equal(prints,1);
       assert.equal(plans,1);
+      // The farm cannot keep its old plan or release another room's music.
+      const hook = M.song.tracks[5].patterns[0];
+      const depth = doc.history.length;
+      app.mishear.listen(5,0,hook,app.mishear.pass(hook,M.song));
+      elements.keep.onclick();
+      tick(15);
+      assert.equal(doc.history.length,depth);
+      assert(M.previewing('mishear'));
+      assert(elements.keep.disabled);
+      elements.original.onclick();
+      assert(M.previewing('ants'));
       const spoken = elements.status.textContent;
       assert(spoken);
       let walks = 0;
       svg['af-carrier'].setAttribute = () => walks++;
       for (step = 0; step < 64; step++) tick(3000+step*120);
-      assert.equal(prints,1);
+      assert.equal(prints,2);
       assert(walks > 20);
       assert.equal(elements.status.textContent,spoken);
       document.hidden = true;

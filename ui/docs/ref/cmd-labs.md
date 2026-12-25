@@ -126,6 +126,12 @@ Table: Commands on this page
 | [`life.set`](#life-set) | Puts one control of the Life Lab at a value. |
 | [`life.shape`](#life-shape) | Sets the first picture to a shape. |
 | [`life.stop`](#life-stop) | Stops the picture. |
+| [`mishear.again`](#mishear-again) | Asks everybody in the Bad Translator to say it again. |
+| [`mishear.how`](#mishear-how) | Sets how the room plays the line: one after another, or over each other. |
+| [`mishear.keep`](#mishear-keep) | Writes one player's version into the pattern, in place of the notes that were there. |
+| [`mishear.keepAll`](#mishear-keepall) | Adds every player's version to the track as a new pattern, in the order of the line. |
+| [`mishear.line`](#mishear-line) | Chooses who passes the tune along in the Bad Translator, and in what order. |
+| [`mishear.move`](#mishear-move) | Gives somebody another place in the line, asks them back, or sends them home. |
 | [`newSchool.move`](#newschool-move) | Changes one cable: its track, its signal, its socket or its amount. |
 | [`newSchool.plug`](#newschool-plug) | Joins a signal of a track to a socket of a thing in the film. |
 | [`newSchool.unplug`](#newschool-unplug) | Takes one cable off a thing, or all of them. |
@@ -2559,6 +2565,178 @@ life.stop
 The song does not change.
 
 See also: [`life.play`](cmd-labs.md#life-play).
+
+## mishear.again
+
+```text
+mishear.again [seed=WHOLE]
+```
+
+Asks everybody in the Bad Translator to say it again. The details change, and the habits stay.
+
+Table: Arguments of mishear.again
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `seed` | whole number | No |  |  | The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the next number. |
+
+Changes: the hearing kept with the song.
+
+```spl alone
+mishear.again seed=7
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`mishear.keep`](cmd-labs.md#mishear-keep).
+
+## mishear.how
+
+```text
+mishear.how how=TEXT
+```
+
+Sets how the room plays the line: one after another, or over each other.
+
+Table: Arguments of mishear.how
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `how` | string | Yes |  |  | `turn` for one after another, `round` for a bar apart. |
+
+Changes: how the room plays the line.
+
+```spl alone
+mishear.how how="round"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`mishear.line`](cmd-labs.md#mishear-line).
+
+## mishear.keep
+
+```text
+mishear.keep who=TEXT [t=WHOLE] [p=WHOLE] [line=TEXT] [seed=WHOLE]
+```
+
+Writes one player's version into the pattern, in place of the notes that were there. One undo brings them back.
+
+Table: Arguments of mishear.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `who` | string | Yes |  |  | The player: `pell`, `moss`, `abbott`, `fitch` or `colin`. They have to be in the line. |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `line` | string | No |  |  | Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song. |
+| `seed` | whole number | No |  |  | The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song. |
+
+Needs: a track with pitched notes. Changes: the notes of the pattern.
+
+Errors: Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
+mishear.keep t=2 who="pell" line="usual" seed=7
+```
+
+```result
+song.tracks[2].patterns[0].notes[1].n: was 67, now 62
+```
+
+See also: [`mishear.keepAll`](cmd-labs.md#mishear-keepall).
+
+## mishear.keepAll
+
+```text
+mishear.keepAll [t=WHOLE] [p=WHOLE] [line=TEXT] [seed=WHOLE]
+```
+
+Adds every player's version to the track as a new pattern, in the order of the line. One undo removes them all.
+
+Table: Arguments of mishear.keepAll
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `line` | string | No |  |  | Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song. |
+| `seed` | whole number | No |  |  | The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song. |
+
+Needs: a track with pitched notes, and room for the new patterns. Changes: the patterns of the track.
+
+Errors: Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
+mishear.keepAll t=2 line="word" seed=7
+```
+
+```result
+song.tracks[2].patterns length: was 1, now 3
+```
+
+See also: [`mishear.keep`](cmd-labs.md#mishear-keep).
+
+## mishear.line
+
+```text
+mishear.line line=TEXT
+```
+
+Chooses who passes the tune along in the Bad Translator, and in what order.
+
+Table: Arguments of mishear.line
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `line` | string | Yes |  |  | Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. |
+
+Changes: the line kept with the song.
+
+```spl alone
+mishear.line line="moss colin pell"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`mishear.move`](cmd-labs.md#mishear-move), [`mishear.keepAll`](cmd-labs.md#mishear-keepall).
+
+## mishear.move
+
+```text
+mishear.move who=TEXT to=WHOLE
+```
+
+Gives somebody another place in the line, asks them back, or sends them home. The last one stays.
+
+Table: Arguments of mishear.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `who` | string | Yes |  |  | One of `pell`, `moss`, `abbott`, `fitch` and `colin`. |
+| `to` | whole number | Yes |  |  | The place in the line, counted from 0. -1 sends them home. |
+
+Changes: the line kept with the song.
+
+```spl alone
+mishear.move who="fitch" to=0
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`mishear.line`](cmd-labs.md#mishear-line).
 
 ## newSchool.move
 

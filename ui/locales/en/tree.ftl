@@ -297,6 +297,9 @@ tree-aa = Aa
 # Mix
 tree-ab = Ab
 
+# Choice for labs.mishear.line.#
+tree-abbott = abbott
+
 # Choice for oscillator waveform
 tree-abs-sine = Abs sine
 
@@ -1241,6 +1244,9 @@ tree-codec = Codec
 
 # Track > Clip
 tree-col = Col
+
+# Choice for labs.mishear.line.#
+tree-colin = colin
 
 # Picture > Film
 tree-colour = Colour
@@ -2288,6 +2294,9 @@ tree-fit = Fit
 
 # Track > Clip
 tree-fit-tempo = Fit tempo
+
+# Choice for labs.mishear.line.#
+tree-fitch = fitch
 
 # Choice for tracks.#.patterns.#.subs.#.life.keys
 tree-five = Five
@@ -4095,6 +4104,9 @@ tree-minor = Minor
 # Picture > Generator > Variation
 tree-mirror = Mirror
 
+# Labs
+tree-mishear = Mishear
+
 # Choice for tracks.#.extPlugins.#.state
 tree-missing = Missing
 
@@ -4178,6 +4190,9 @@ tree-morph-to-a-point = Morph to a point
 
 # Track > Sound > Layer > Table
 tree-morph-to-here = Morph to here
+
+# Choice for labs.mishear.line.#
+tree-moss = moss
 
 # Track > Pattern > Sub > Life
 tree-most = Most
@@ -5777,6 +5792,9 @@ tree-pedal = Pedal
 
 # Labs > Drones
 tree-peg = Peg
+
+# Choice for labs.mishear.line.#
+tree-pell = pell
 
 # Choice for Song > Scale
 tree-pelog = Pelog

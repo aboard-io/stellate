@@ -87,7 +87,7 @@ interface S88Model {
 
   // the song to the engine
   songForEngine(source?: Song): string;
-  previewing?: () => boolean;
+  previewing?: (owner?: string) => boolean;
   stopPreview?: () => void;
   previewPattern?: (song: Song) => Song;
   monitorSong?: () => Song | null;

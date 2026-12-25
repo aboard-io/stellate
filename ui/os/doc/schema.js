@@ -368,6 +368,8 @@ function build(M) {
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     // what the labs are set to, a state each (ui/os/core/lab-store.js, whose labs read their own); the engine is not sent it
     labs: obj({ ants: obj({ seed: int(0, 65535, 7), preset: oneOf(['stores', 'short', 'tea'], 'stores') }),
+      mishear: obj({ seed: int(0, 65535, 7), how: oneOf(['turn', 'round'], 'turn'),
+        line: arr(oneOf(['pell', 'moss', 'abbott', 'fitch', 'colin'], 'pell'), 1, 5) }),
       drone: any(null), west: any(null), videotape: any(null), filmLab: any(null), glitchLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), graphical: any(null), life: any(null) }),
     midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)

@@ -200,6 +200,7 @@ let reviving = false;
 async function revive() {
   if (reviving || !ctx || !wasmBytes) return;
   reviving = true;
+  M.stopPreview?.();
   const was = !!(M.status && M.status.transport && M.status.transport.playing); // (playing: it plays on)
   try {
     try { /** @type {AudioWorkletNode} */ (node).disconnect(); } catch (e) { /* not connected */ }

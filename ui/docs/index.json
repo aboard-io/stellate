@@ -13441,7 +13441,7 @@
   "group": "Commands",
   "number": "7.97",
   "path": "ref/cmd-labs",
-  "cells": 108,
+  "cells": 114,
   "heads": [
    {
     "id": "ants-keep",
@@ -13842,6 +13842,30 @@
    {
     "id": "life-stop",
     "text": "life.stop"
+   },
+   {
+    "id": "mishear-again",
+    "text": "mishear.again"
+   },
+   {
+    "id": "mishear-how",
+    "text": "mishear.how"
+   },
+   {
+    "id": "mishear-keep",
+    "text": "mishear.keep"
+   },
+   {
+    "id": "mishear-keepall",
+    "text": "mishear.keepAll"
+   },
+   {
+    "id": "mishear-line",
+    "text": "mishear.line"
+   },
+   {
+    "id": "mishear-move",
+    "text": "mishear.move"
    },
    {
     "id": "newschool-move",
@@ -19777,6 +19801,10 @@
    {
     "id": "ant-farm",
     "text": "Ant Farm"
+   },
+   {
+    "id": "bad-translator",
+    "text": "Bad Translator"
    },
    {
     "id": "controls",

@@ -1394,6 +1394,85 @@
     "ants.plan"
    ]
   },
+  "mishear.again": {
+   "about": "Asks everybody in the Bad Translator to say it again. The details change, and the habits stay.",
+   "args": {
+    "seed": "The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the next number."
+   },
+   "changes": "the hearing kept with the song",
+   "example": "mishear.again seed=7",
+   "see": [
+    "mishear.keep"
+   ]
+  },
+  "mishear.line": {
+   "about": "Chooses who passes the tune along in the Bad Translator, and in what order.",
+   "args": {
+    "line": "Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`."
+   },
+   "changes": "the line kept with the song",
+   "example": "mishear.line line=\"moss colin pell\"",
+   "see": [
+    "mishear.move",
+    "mishear.keepAll"
+   ]
+  },
+  "mishear.move": {
+   "about": "Gives somebody another place in the line, asks them back, or sends them home. The last one stays.",
+   "args": {
+    "who": "One of `pell`, `moss`, `abbott`, `fitch` and `colin`.",
+    "to": "The place in the line, counted from 0. -1 sends them home."
+   },
+   "changes": "the line kept with the song",
+   "example": "mishear.move who=\"fitch\" to=0",
+   "see": [
+    "mishear.line"
+   ]
+  },
+  "mishear.how": {
+   "about": "Sets how the room plays the line: one after another, or over each other.",
+   "args": {
+    "how": "`turn` for one after another, `round` for a bar apart."
+   },
+   "changes": "how the room plays the line",
+   "example": "mishear.how how=\"round\"",
+   "see": [
+    "mishear.line"
+   ]
+  },
+  "mishear.keep": {
+   "about": "Writes one player's version into the pattern, in place of the notes that were there. One undo brings them back.",
+   "args": {
+    "who": "The player: `pell`, `moss`, `abbott`, `fitch` or `colin`. They have to be in the line.",
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "p": "The pattern of the track, counted from 0. Without it, the open one.",
+    "line": "Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song.",
+    "seed": "The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song."
+   },
+   "needs": "a track with pitched notes",
+   "changes": "the notes of the pattern",
+   "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]\nmishear.keep t=2 who=\"pell\" line=\"usual\" seed=7",
+   "see": [
+    "mishear.keepAll"
+   ]
+  },
+  "mishear.keepAll": {
+   "about": "Adds every player's version to the track as a new pattern, in the order of the line. One undo removes them all.",
+   "args": {
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "p": "The pattern of the track, counted from 0. Without it, the open one.",
+    "line": "Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song.",
+    "seed": "The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song."
+   },
+   "needs": "a track with pitched notes, and room for the new patterns",
+   "changes": "the patterns of the track",
+   "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]\nmishear.keepAll t=2 line=\"word\" seed=7",
+   "see": [
+    "mishear.keep"
+   ]
+  },
   "controls.use": {
    "about": "Chooses how many knobs, pads and steps the panel Controls has. The places are cut into pages to fit.",
    "args": {
