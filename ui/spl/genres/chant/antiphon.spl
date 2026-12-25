@@ -1,7 +1,9 @@
-# ANTIPHON: from an abbey of nuns. A wide, rising tune, a psalm recited by the two halves of the choir, and the
-# same tune again.
+# ANTIPHON: from an abbey of nuns on the Rhine. A tune with the dark half step at the bottom, wide and rising; a
+# psalm said on one note by each half of the choir in turn; and the same tune again, which now means something
+# else.
 let genre = {
-  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: [60, 76], key: "G",
+  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: [58, 72], key: "E",
+  scale: "phrygian", tune_scale: "phrygian",
   form: {plan: "rondo"},
   dials: {rubato: 25, pauses: 25, slows: 15, swells: 25, echoes: 25, space: none},
   chords: {
@@ -14,4 +16,43 @@ let genre = {
     line: [[[0, 1, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 1, 4]], [[0, 3, 2], [2, 5, 2], [4, 7, 4], [8, 5, 2], [10, 2, 6]]],
     phrases: "pairs", pan: 25,
   },
+}
+
+let reading = {
+  defines: [
+    "One line in unison, women's voices",
+    "A free tune that comes back after psalm verses",
+    "The verses are told on one reciting note, by two halves of the choir",
+    "The mode on E, with its low half step",
+    "Many notes on the important words",
+  ],
+  tempo: [50, 80],
+  meter: ["free"],
+  scale: ["phrygian"],
+  chords: "none",
+  has: ["soprano", "alto trio", "singer"],
+  lacks: ["chords", "drum kit", "bass", "organ"],
+  rhythm: "Free. The tune floats; the psalm runs at the pace of speech and stops halfway through each verse.",
+  melody: "It leaps up a fifth early, circles above and comes down by step. Hildegard's tunes reach much further than most chant, up to two octaves.",
+  harmony: "None. A held note underneath is a modern habit and is left out.",
+  instruments: "Voices only.",
+  form: "Antiphon, two psalm verses, antiphon, doxology, antiphon, amen.",
+  production: "An abbey church, high voices, a long tail.",
+  who: "Hildegard of Bingen, abbess, who wrote words and music; nuns and monks everywhere sang the ordinary kind",
+  where: "The abbey of Rupertsberg near Bingen on the Rhine",
+  when: "Hildegard's Symphonia is from the 1150s; antiphons are many centuries older",
+  from: ["Gregorian chant", "psalm singing by two choirs"],
+  led_to: ["responsory and processional antiphon", "the word anthem, and its music"],
+  hear: [
+    "O quam mirabilis, Hildegard of Bingen",
+    "Ordo Virtutum, Hildegard of Bingen",
+    "Salve Regina",
+  ],
+  articles: ["Antiphon", "Hildegard of Bingen"],
+  sure: "well",
+  own: ["O quam mirabilis; the leap of a fifth; tempo"],
+  cannot: [
+    "The Latin is sung as syllables, not clearly pronounced",
+    "The chant player keeps a tune within about an octave, where Hildegard uses more",
+  ],
 }

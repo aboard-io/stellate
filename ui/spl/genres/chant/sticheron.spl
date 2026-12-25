@@ -1,7 +1,7 @@
 # STICHERON: a tune of small steps and fixed turns over one held note, for men's voices alone.
 let genre = {
-  name: "STICHERON", group: "CHANT", year: 843, place: "Constantinople", tempo: [54, 68],
-  key: "G", scale: "hijaz", tune_scale: "hijaz",
+  name: "STICHERON", group: "CHANT", year: 843, place: "Constantinople", tempo: [50, 64],
+  key: "D", scale: "hijaz", tune_scale: "hijaz",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     settle: true, lean: true,
@@ -9,7 +9,7 @@ let genre = {
   form: {plan: "arc", even: true},
   practice: "drone",
   dials: {
-    trills: 15, graces: 20, slides: 15, drone: 0, rubato: 20, pauses: 20, swells: 15,
+    trills: 5, graces: 14, slides: 20, drone: 0, rubato: 20, pauses: 20, swells: 15,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled"},
   bass: {
@@ -29,4 +29,40 @@ let genre = {
     moves: {shape: "vibrato", depth: 1},
   },
   style: {sound: "chant", mix: "CHANT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "One tune over one held note, the ison",
+    "Men's voices alone",
+    "Small steps and a wide one, with turns between",
+    "Short lines passed from side to side of the choir",
+    "A soft slide from note to note",
+  ],
+  tempo: [44, 72],
+  meter: ["free"],
+  scale: ["hijaz"],
+  chords: "none",
+  has: ["cantor", "schola", "drone", "singer"],
+  lacks: ["drum kit", "chords", "string", "piano"],
+  rhythm: "A steady slow count under a line that lingers and turns.",
+  melody: "Built from formulas that belong to the mode. There are eight modes, one for each week in turn.",
+  harmony: "The held note is all of it: the home note of the mode, under everything.",
+  instruments: "Voices only: the Orthodox churches use no instruments.",
+  form: "Six lines from alternate sides, then an amen.",
+  production: "A domed church, dark, close voices and a long tail.",
+  who: "Hymn writers such as Kassia, John of Damascus and Joseph the Hymnographer",
+  where: "Constantinople, and today Greece, Mount Athos and wherever the rite is kept",
+  when: "Kassia lived in the 9th century; the held note is probably from the 16th",
+  from: ["psalms with verses between them", "early Christian hymns"],
+  led_to: ["Greek church music of today", "Slavonic chants"],
+  hear: ["Hymn of Kassiani", "Phos Hilaron"],
+  articles: ["Sticheron", "Byzantine music", "Kassia"],
+  sure: "fairly",
+  own: ["Joseph and John; the sound of the church"],
+  cannot: [
+    "The intervals of the Greek modes are not those of the piano",
+    "The words are the Trisagion, which is not a sticheron",
+    "One mode only",
+  ],
 }

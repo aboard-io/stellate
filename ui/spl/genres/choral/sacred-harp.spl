@@ -28,7 +28,7 @@ let genre = {
   comping: {style: "counterpoint"},
   melody: {style: "shape note"},
   counter: {
-    sound: "Soprano quartet, sung", plays: "counter", player: "TREBLE", octave: 1, level: 3,
+    sound: "Soprano quartet, sung", plays: "own", player: "TREBLE", octave: 0, level: 1,
   },
   voice: {
     sound: "Soprano quartet, sung", plays: "unison", player: "TENOR, HIGH", octave: 1,

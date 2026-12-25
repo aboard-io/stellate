@@ -1,13 +1,13 @@
 # SEQUENCE: a syllable to a note, evenly, and every phrase sung twice, by one half of the choir and then the
 # other.
 let genre = {
-  name: "SEQUENCE", from: "GREGORIAN", year: 884, place: "St. Gallen", tempo: [92, 112],
+  name: "SEQUENCE", from: "GREGORIAN", year: 884, place: "St. Gallen", tempo: [96, 116],
   key: "G", scale: "mixolydian", tune_scale: "mixolydian",
   form: {plan: "strophic"},
   practice: none,
   dials: {
     melisma: none, unison: 0, drone: none, lilt: 10, rubato: none, pauses: 20, slows: 15,
-    swells: 10, accents: 15, echoes: none, space: none,
+    swells: 10, accents: 20, echoes: none, space: none,
   },
   chords: {
     line: [[0, 1, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]],
@@ -17,4 +17,39 @@ let genre = {
     line: [[[0, 1, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]], [[0, 5, 2], [2, 6, 2], [4, 8, 2], [6, 7, 2], [8, 6, 2], [10, 5, 2], [12, 4, 2], [14, 5, 2]], [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 1, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 1, 2]]],
     phrases: "pairs", pan: 10,
   },
+}
+
+let reading = {
+  defines: [
+    "One syllable to each note",
+    "Every line is sung twice, by one half of the choir and then the other",
+    "Each pair of lines has a tune of its own",
+    "Even notes at a walking pace",
+    "The middle lines lie higher",
+  ],
+  tempo: [84, 126],
+  meter: ["free"],
+  scale: ["mixolydian"],
+  chords: "none",
+  has: ["schola", "cantor", "singer"],
+  lacks: ["chords", "drum kit", "bass", "organ"],
+  rhythm: "Even and quicker than other chant, with a long note at the end of each line.",
+  melody: "Plain, clear lines; the tune climbs in the middle pairs and comes home in the last.",
+  harmony: "None.",
+  instruments: "Voices only.",
+  form: "Five pairs, a a b b c c d d e e, and an amen.",
+  production: "A monastery church, two half choirs facing.",
+  who: "Notker the Stammerer; later Adam of Saint Victor, and Hildegard, who broke its rules",
+  where: "The abbey of St Gall, now in Switzerland",
+  when: "Notker's book is from 884; thousands followed, and in 1570 the church kept only four",
+  from: ["the long wordless end of the alleluia"],
+  led_to: ["liturgical drama", "the paired strains of the estampie"],
+  hear: ["Victimae paschali laudes", "Dies irae", "Veni Sancte Spiritus"],
+  articles: ["Sequence (musical form)", "Notker the Stammerer"],
+  sure: "well",
+  own: ["Tempo; estampie as a relative"],
+  cannot: [
+    "The words used, Veni Sancte Spiritus, are three hundred years younger than Notker",
+    "The Latin is sung as syllables, not clearly pronounced",
+  ],
 }
