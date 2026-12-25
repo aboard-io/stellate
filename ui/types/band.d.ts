@@ -68,7 +68,8 @@ interface BandGenre {
   as?: string;
   /** more players (a texture, another voice); how often a hit plays, by lane and step; the steps a lane always and never plays;
    * how full the song is from start to end, 0..1; what a song may use instead, and how often (B.rollGenre); genres mixed in */
-  extras?: (BandPlayer & { trim?: number, plays?: string })[]; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
+  extras?: (BandPlayer & { trim?: number, plays?: string, who?: string, round?: number, lanes?: Record<string, { at: number, hard?: boolean, chance?: number }[]> })[];
+  turns?: [number, number]; timeline?: { steps: number[], follow: number }; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
   /** how it is played, 0 to 100 each (genre-dials.js) */
   dials?: Record<string, number>;
   /** its cycles where a bar has more than a degree, and the drummer's bars after the first (the lanes that differ) */
@@ -456,7 +457,7 @@ interface BandApi {
   genres(): { name: string; family: string; tradition?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;
   stellateGenre(name: string): BandGenre | null;
-  genreFile(id: string): string;
+  genreFile(id: string): string; scaleLabel(id: string): string;
   usePresets(p: Partial<BandPresets> | null | undefined): void;
   presets(): BandPresets;
   // themes

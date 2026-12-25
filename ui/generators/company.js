@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('../lib/l10n/' + 'index.js')).t; // (in two parts so that the type check of stellate.js does not follow it)
-const { dice, one } = root.S88Generators || require('./core.js');
+const { dice, one } = root.S88Generators || require('./core.js'), Ensemble = root.S88Ensemble || require('./ensemble.js');
 /** the seats: the chair each borrows its range and mix from, what it does unless told, its side, its first sound */
 const SEATS = {
   percussion: { role: 'DRUMS', plays: 'shaker', pan: 24, level: 3, sound: 'Hand drum kit, sampled', get about() { return msg('band-extra-percussion'); } },
@@ -18,19 +18,21 @@ const SEATS = {
 const TUNES = {
   unison: 'The tune, where it lies best', thirds: 'The tune a third below', sixths: 'The tune a sixth below', answers: 'A reply where the lead breathes', counter: 'Long notes that move against the tune',
   skeleton: 'Only the notes of the tune that fall on a beat', running: 'Quick notes that fill the tune in', held: 'One long note a chord', stabs: 'Short hits with the kick', own: 'A tune of its own',
+  varied: 'The tune at the same time, in its own way', refrain: 'The group\'s reply, the same each time, where the turns are its',
 };
-const CHORDS = { held: 'The chord, held', stabs: 'The chord, hit short with the kick', arpeggio: 'The chord, a note at a time' };
+const CHORDS = { held: 'The chord, held', stabs: 'The chord, hit short with the kick', arpeggio: 'The chord, a note at a time', varied: TUNES.varied, unison: TUNES.unison, skeleton: TUNES.skeleton, running: TUNES.running };
 const LOW = { drone: 'The key note, held', 'drone and fifth': 'The key note and its fifth, in turn', pulse: 'The key note on every beat', held: 'The root of each chord, held' };
 const DRUMS = {
   shaker: 'Even and quiet, the beat a little louder', tambourine: 'With the backbeat, and between', claps: 'Hands on the backbeat', congas: 'Open and closed strokes around the beat', bells: 'A bell that keeps the time line',
-  clave: 'Two sticks, three and two', 'hand drums': 'Low on one, light strokes between', cajon: 'A low stroke and an answer', gongs: 'One stroke where the cycle ends', 'second drum': 'Off the first drummer\'s beats',
+  clave: 'Two sticks, three and two', 'hand drums': 'Low on one, light strokes between', cajon: 'A low stroke and an answer', gongs: 'One stroke where the cycle ends', 'second drum': 'Off the first drummer\'s beats', timeline: 'The timeline, on its bell',
 };
 const WAYS = { DRUMS, BASS: LOW, KEYS: CHORDS, LEAD: TUNES };
 const mod = (a, n) => ((a % n) + n) % n, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), BUSY = ['VERSE', 'CHORUS', 'HEAD', 'SOLO', 'DROP', 'BRIDGE'];
 const [K, S, C, H, O, T, R, B] = [0, 1, 2, 3, 4, 5, 6, 7];
 
 /** the notes of one player. c: {seed, bars: the four's bars, secs: [{role, start, bars}], total, N, BT, starts, key, scale: semitones of
- * the tune's scale, chords: a bar's [first half, second half] of pitch classes, range: [low, high]}. Bars of {s, n, l, v} */
+ * the tune's scale, chords: a bar's [first half, second half] of pitch classes, range: [low, high], timeline, turns, pattern: its own
+ * steps {lanes, bars}}. Bars of {s, n, l, v} */
 function compose(role, plays, c) {
   const out = Array.from({ length: c.total }, () => []), lead = b => (c.bars[3][b] || []).filter((x, i, l) => !l.some((y, k) => y.s === x.s && (y.n > x.n || (y.n === x.n && k < i)))).sort((p, q) => p.s - q.s);
   const add = (b, s, n, l, v, o) => { if (b < c.total && s < c.N) out[b].push(Object.assign({ s, n, l: Math.max(1, Math.min(l, c.N - s)), v: clamp(Math.round(v), 20, 118) }, o ? { o } : {})); };
@@ -43,7 +45,9 @@ function compose(role, plays, c) {
   const all = []; for (let b = 0; b < c.total; ++b) all.push(...lead(b)); const mean = all.length ? all.reduce((a, x) => a + x.n, 0) / all.length : mid, lift = Math.round((mid - mean) / 12) * 12;
   /** n notes of the scale under a tune's note, one further where that would rub against the chord */
   const under = (b, x, by) => { let n = step(x.n, -by); const P = pcs(b, x.s); if (x.l >= c.BT && !P.includes(mod(n, 12)) && P.some(p => [1, 11].includes(mod(n - p, 12)))) n = step(n, -1); return n; };
-  if (role === 'LEAD') {
+  if (plays === 'varied') return Ensemble.varied({ ...c, bars: c.bars[3] });
+  if (plays === 'refrain') return Ensemble.refrain({ ...c, bars: c.bars[3] });
+  if (role === 'LEAD' || (role === 'KEYS' && ['unison', 'skeleton', 'running'].includes(plays))) {
     if (plays === 'unison') for (let b = 0; b < c.total; ++b) for (const x of lead(b)) add(b, x.s, fit(x.n + lift), x.l, x.v * 0.86, x.o);
     if (plays === 'thirds' || plays === 'sixths') for (let b = 0; b < c.total; ++b) if (sec(b).role !== 'INTRO') for (const x of lead(b)) { const n = under(b, x, plays === 'thirds' ? 2 : 5); add(b, x.s, fit(n), x.l, x.v * 0.82, x.o); }
     if (plays === 'skeleton') for (let b = 0; b < c.total; ++b) { const l = lead(b); let was = null; c.starts.forEach((s, i) => { const x = l.filter(y => y.s <= s).pop() || l.find(y => y.s < (c.starts[i + 1] ?? c.N)); if (x) was = x.n + lift; if (was != null && l.length) add(b, s, fit(was), (c.starts[i + 1] ?? c.N) - s, 84); }); }
@@ -83,6 +87,11 @@ function compose(role, plays, c) {
   function stabs(notes) { for (let b = 0; b < c.total; ++b) { const { role: w, start } = sec(b); if (!BUSY.includes(w)) continue; const k = kicks(b), r = dice(c.seed + ' stab ' + w + (b - start) % 4), at = k.length ? k : c.starts, put = at.filter((s, i) => i === 0 ? r() < 0.6 : r() < 0.5).slice(0, 4); if (!put.length) put.push(one(r, at)); for (const s of put) for (const n of notes(b)) add(b, s, n, Math.max(1, c.BT >> 1), 96); } }
   function percussion() {
     const { N, BT, starts } = c, h = Math.max(1, BT >> 1), beats = BT === 4 ? starts : starts.length > 1 ? starts : [0, h], back = beats.filter((_, i) => i % 2 === 1);
+    // its own steps, or the timeline: round and round from each section's first bar, as written
+    const own = c.pattern || (plays === 'timeline' ? { lanes: { B: (c.timeline?.steps || starts).map(at => ({ at })) } } : null);
+    if (own) { const last = Math.max(0, ...Object.values(own.lanes).flat().map(h => h.at)), round = own.bars || Math.floor(last / N) + 1;
+      for (let b = 0; b < c.total; ++b) { const s = sec(b), k = (b - s.start) % round, r = dice(c.seed + ' own ' + (b - s.start)); for (const [lane, l] of Object.entries(own.lanes)) for (const h of l) if (Math.floor(h.at / N) === k && (!h.chance || r() * 100 < h.chance)) add(b, h.at % N, 'KSCHOTRB'.indexOf(lane), 1, h.hard ? 108 : starts.includes(h.at % N) ? 90 : 78); }
+      return out; }
     for (let b = 0; b < c.total; ++b) { const { role: w, start } = sec(b), k = b - start, r = dice(c.seed + ' ' + plays + ' ' + w + k % 4); if ((w === 'INTRO' && k < 2) || w === 'BREAK') continue; const loud = w === 'CHORUS' || w === 'DROP' ? 8 : 0, hit = (s, n, v, l = 1) => { if (s < N && !out[b].some(x => x.s === s && x.n === n)) add(b, s, n, l, v + loud + Math.floor(r() * 7)); };
       if (plays === 'shaker') { const d = BT === 4 && N <= 16 && r() < 0.8 ? 1 : h; for (let s = 0; s < N; s += d) hit(s, H, beats.includes(s) ? 74 : s % h === 0 ? 60 : 44); }
       if (plays === 'tambourine') { for (const s of back) hit(s, O, 88); for (let s = 0; s < N; s += h) if (!back.includes(s) && r() < 0.75) hit(s, H, 56); }
