@@ -18,6 +18,13 @@ const step = (/** @type {number} */ a, /** @type {number} */ b, /** @type {numbe
 /** @param {any} hill @param {number} x @param {number} y */
 function ground(hill, x, y) {
   if (!hill) return 0;
+  // A small hill right at home (Goodnight's 90 cm x 3 m grassy hump): smooth dome, matching WalkSet::ground
+  if (hill.w <= 400 && Math.hypot(hill.x, hill.y) < 300) {
+    const q = Math.hypot(x - hill.x, y - hill.y) / hill.w;
+    if (q >= 1) return 0;
+    const t = 1 - q * q;
+    return hill.h * t * t;
+  }
   const s = hill.seed || 0, dx = x - hill.x, dy = y - hill.y, d = Math.hypot(dx, dy), a = d > 1e-6 ? Math.atan2(dy, dx) : 0, near = step(NEAR * 0.6, NEAR * 4, Math.hypot(x, y));
   // ridges run down from the top, and between them it falls away
   const q0 = d / hill.w, ridge = 1 + step(0, 0.35, q0) * (0.17 * Math.sin(3 * a + s * 1.7) + 0.10 * Math.sin(5 * a + s * 2.9) + 0.05 * Math.sin(9 * a + s * 4.3 + 2 * q0)), q = Math.sqrt(q0 * q0 / (ridge * ridge) + 0.0009) - 0.03;
@@ -88,6 +95,16 @@ function over(hill, a, b) {
 /** @param {any} hill */
 function faces(hill) {
   if (!hill) return [];
+  if (hill.w <= 400 && Math.hypot(hill.x, hill.y) < 300) {
+    return [
+      { x: -950, y: -220, z: 120, turn: 12, size: 0.85 },
+      { x: -850, y: -750, z: 140, turn: 42, size: 0.75 },
+      { x: 0, y: -1200, z: 150, turn: 90, size: 0.65 },
+      { x: 1100, y: -1100, z: 140, turn: 135, size: 0.45 },
+      { x: 1600, y: -300, z: 120, turn: 170, size: 0.40 },
+      { x: -900, y: 950, z: 100, turn: 315, size: 0.60 },
+    ];
+  }
   return Array.from({ length: 6 }, (_, k) => { const a = (k + 0.5) / 6 * TAU + (hill.seed || 0) * 0.37, x = hill.x + Math.cos(a) * hill.w * 0.42, y = hill.y + Math.sin(a) * hill.w * 0.42, v = Math.sin((hill.seed || 0) * 5.1 + k * 2.3);
     return { x: Math.round(x), y: Math.round(y), z: Math.round(ground(hill, x, y)), turn: Math.round((((a / TAU) % 1) + 1) % 1 * 3600) / 10, size: Math.round((0.65 + 0.35 * v) * Math.min(1, hill.h / 1500) * 100) / 100 }; });
 }
