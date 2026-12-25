@@ -376,6 +376,8 @@ public:
     // a drum struck this hard by a hand (a key, a pad, a MIDI note) is an accented note, as a pattern's `a` is: 1..127, 0 none.
     // The Mac drum machines set it (plugins/PluginShell.cpp); a pattern's notes are accented by the pattern alone
     std::atomic<int> hardAccent { 0 };
+    // everything silent from the next block on, before that block's commands: asked for from any thread (command() is one thread's)
+    void hush() { hushWanted.store(true, std::memory_order_release); }
     std::atomic<int> selected { 0 };
     // the last key down (section 59, KEY ZONES' LEARN): its count << 12 | its source (0 the screen, 1..16 a MIDI channel) << 7 | the key
     std::atomic<int> keySeen { 0 };
@@ -730,6 +732,7 @@ private:
     built::Registry builtPools; // (BUILT: the modelled instruments' voices, made by setSnapshot off the audio thread)
     Fifo<Snapshot*, 64> retired;
     Fifo<Command, 1024> commands;
+    std::atomic<bool> hushWanted { false };
     Fifo<RecordEvent, 4096> records;
 
     // runtime

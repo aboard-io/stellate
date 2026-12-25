@@ -632,6 +632,10 @@ add_test(NAME s88padmute COMMAND s88padmute WORKING_DIRECTORY ${CMAKE_BINARY_DIR
 add_executable(s88accent tests/s88accent.cpp)
 target_link_libraries(s88accent PRIVATE s88_engine)
 add_test(NAME s88accent COMMAND s88accent)
+# more MIDI than a block has room for: none of it is left out
+add_executable(s88dense tests/s88dense.cpp)
+target_link_libraries(s88dense PRIVATE s88_engine)
+add_test(NAME s88dense COMMAND s88dense)
 # a kit of 9 to 16 pads: the note-to-pad rule, each pad's mute, strip and drum lanes on it alone
 add_executable(s88kit16 tests/s88kit16.cpp)
 target_link_libraries(s88kit16 PRIVATE s88_engine)
