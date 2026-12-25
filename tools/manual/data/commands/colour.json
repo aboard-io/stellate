@@ -1,0 +1,152 @@
+{
+ "about": "The lessons in form and sound colour use these commands. A lesson plays an example, and you change its order, its parts and its instruments.",
+ "intro": "Open a lesson first, with `room.open`. Its parts are lanes and have names such as `TUNE` and `BASS`. Its blocks are the parts of the piece in time, and are counted from 1.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "args": {
+  "block": "The place of a block in the piece, counted from 1.",
+  "part": "The name of a part, as it stands beside its lane.",
+  "name": "The name of a block or of an instrument.",
+  "by": "How many octaves. A number below 0 goes down.",
+  "value": "The level, 0 to 100.",
+  "cents": "How far to tune it, in hundredths of a semitone, −100 to 100.",
+  "note": "The place of a note in the line, counted from 1.",
+  "letter": "The letter, A to D.",
+  "on": "`true` to let it play, `false` to silence it. Without it, the command switches.",
+  "at": "Where the tap was, in sixteenths. Without it, the place that is heard now."
+ },
+ "commands": {
+  "colour.tap": {
+   "about": "Taps when a new part starts, and measures how far off the tap was.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson, not the song",
+   "example": "room.open name=\"form-rondo\"\ncolour.tap",
+   "see": [
+    "colour.letter",
+    "beat.tap"
+   ]
+  },
+  "colour.letter": {
+   "about": "Gives a block a letter. Without a letter, it takes the next one from A to D.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson, not the song",
+   "example": "room.open name=\"form-rondo\"\ncolour.letter block=2 letter=\"B\"",
+   "see": [
+    "colour.block",
+    "colour.tap"
+   ]
+  },
+  "colour.block": {
+   "about": "Puts a block at the end of the piece.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"form-again\"\ncolour.block name=\"B\"",
+   "see": [
+    "colour.unblock",
+    "colour.layer"
+   ]
+  },
+  "colour.unblock": {
+   "about": "Takes a block out of the piece.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"form-again\"\ncolour.unblock block=1",
+   "see": [
+    "colour.block",
+    "colour.layer"
+   ]
+  },
+  "colour.layer": {
+   "about": "Lets a part play in a block, or silences it there.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"form-rondo\"\ncolour.layer part=\"STRINGS\" block=1",
+   "see": [
+    "colour.part",
+    "colour.block"
+   ]
+  },
+  "colour.part": {
+   "about": "Lets a part be heard, or leaves it out of the whole piece.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"form-rondo\"\ncolour.part part=\"KEYS\"",
+   "see": [
+    "colour.layer",
+    "colour.level"
+   ]
+  },
+  "colour.sound": {
+   "about": "Gives a part another instrument.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"colour-voice\"\ncolour.sound part=\"OBOE\" name=\"Harp, model\"",
+   "see": [
+    "colour.octave",
+    "colour.level"
+   ]
+  },
+  "colour.octave": {
+   "about": "Moves a part by octaves, up to three either way.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"colour-range\"\ncolour.octave part=\"CLARINET\" by=-1",
+   "see": [
+    "colour.sound",
+    "colour.level"
+   ]
+  },
+  "colour.level": {
+   "about": "Sets how loud a part is.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"colour-blend\"\ncolour.level part=\"SECOND\" value=55",
+   "see": [
+    "colour.part",
+    "colour.sound"
+   ]
+  },
+  "colour.apart": {
+   "about": "Tunes a part higher or lower than its neighbour, so that the two beat.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"colour-ombak\"\ncolour.apart part=\"PENGISEP\" cents=23",
+   "see": [
+    "colour.octave",
+    "colour.level"
+   ]
+  },
+  "colour.give": {
+   "about": "Gives a note of the line to another player.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson's own song. The song you came from stays as it was",
+   "example": "room.open name=\"colour-klang\"\ncolour.give note=2 part=\"HARP\"",
+   "see": [
+    "colour.sound",
+    "colour.part"
+   ]
+  },
+  "colour.guess": {
+   "about": "Says which instrument is playing.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson, not the song",
+   "example": "room.open name=\"colour-voice\"\nroom.step k=3\ncolour.guess name=\"Oboe, model\"",
+   "see": [
+    "colour.sound",
+    "room.step"
+   ]
+  },
+  "colour.keep": {
+   "about": "Finishes the lesson with the piece as you made it. The button in the lesson also adds the piece to the song you came from.",
+   "needs": "a lesson in form or sound colour, open",
+   "changes": "the lesson, not the song",
+   "example": "room.open name=\"form-rondo\"\ncolour.keep",
+   "see": [
+    "theory.use",
+    "beat.keep"
+   ]
+  }
+ }
+}

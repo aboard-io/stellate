@@ -462,6 +462,7 @@
     "pitch-room.js",
     "line-room.js",
     "chords-room.js",
+    "colour-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",

@@ -1,0 +1,20 @@
+# @title From slow to fast
+# @icon right
+# @order 5
+# @about Two forms that gather speed: alap to gat in North India, and jo-ha-kyū in Japan
+use "room"
+use "scoring"
+
+let room = {
+  title: "From slow to fast", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear it change", "Tap when the music starts to move in a new way.", "new", 3, "A sitar player in North India opens like this. Alap has no beat, jor has a pulse, jhala is fast, and gat has the drum."), "form/north-india/alap-to-gat"),
+    start_with(tapping_starts("Find the pulse", "This is jor. Tap with its pulse.", "beats", 8, "A pulse, and still no drum. In alap you could not have tapped at all."), "order", ["Jor"]),
+    start_with(ordering("One step at a time", "Put the parts in order, from slow to fast: alap, jor, jhala, gat.", ["Alap", "Jor", "Jhala", "Gat"], "You get to know the notes of the raga first. The composed tune comes last. An alap can take an hour."), "order", ["Alap"]),
+    by_ear(tapping_starts("Wait for the drum", "The notes are hidden. Tap when gat starts.", "Gat", 1, "The tabla waited for three parts. That makes its first stroke strong.")),
+    opens_with(tapping_starts("Japan: three speeds", "Tap when it gets quicker.", "new", 3, "Jo, ha, kyū: beginning, break, rapid. Players of court music and of noh theatre in Japan think of a piece like this."), "form/japan/jo-ha-kyu"),
+    start_with(ordering("Put it together", "Put the parts in order, from slow to fast.", ["Jo", "Ha", "Kyū"], "One phrase can go through all three, and so can a whole day of plays."), "order", ["Ha"]),
+    may_layer(may_order(making_own("Your own way", "Change the order, or silence a part.", 2, "Fast to slow is a form too. Does it still pull you along?")), ["FLUTE", "DRUM"]),
+    keeping_piece("Add your piece to your song.", "No part comes back in these two forms. What holds them together is that they always move on.")
+  ]
+}

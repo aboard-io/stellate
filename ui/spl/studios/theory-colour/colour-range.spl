@@ -1,0 +1,20 @@
+# @title High and low
+# @icon noteOctaveUp
+# @order 2
+# @about Where an instrument can play, how its sound changes there, and why parts need their own place
+use "room"
+use "scoring"
+
+let room = {
+  title: "High and low", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear the clarinet climb", "Tap when the tune starts in a new place.", "starts", 3, "One tune at three heights, and it sounds like three instruments. Players call these registers."), "colour/europe/clarinet-registers"),
+    start_with(ordering("From high to low", "Put them in this order: high, middle, low.", ["High", "Middle", "Low"], "The low register is dark and full, the middle is paler, and the high one is clear. Klezmer and jazz players use all three."), "order", ["High"]),
+    start_with(opens_with(placing_octave("Out of the way", "The clarinet hides the flute. Move it down until it is in the green field.", "CLARINET", 55, 72, "Now you hear both. Two parts in one octave cover each other."), "colour/everywhere/three-places"), "octave", {CLARINET: 1}),
+    start_with(placing_octave("Give it a floor", "Move the cello down into the green field.", "CELLO", 36, 55, "A low part leaves room above it. It moves slowly here, and the high part moves fast."), "octave", {CELLO: 2}),
+    start_with(giving_sound("Who can go so low?", "The low part starts on G2. Only one of these can play that note.", "CELLO", ["Flute, model", "Oboe, model", "Violin, model", "Bassoon, model"], ["Bassoon, model"], "A flute stops near middle C, and a violin at the G below it. A synthesizer plays the note anyway, and it sounds wrong for a reason."), "sound", {CELLO: "Flute, model"}),
+    start_with(placing_octave("Let it shine", "Move the flute up into the green field.", "FLUTE", 72, 90, "A flute is soft when it is low, and is easily covered. High up it is heard above everyone."), "octave", {FLUTE: -1}),
+    may_sound(may_octave(making_own("Your own places", "Move the flute, or change who plays the low part.", 2, "Close together or far apart: both are used, for different reasons."), "FLUTE"), "CELLO", ["Cello, model", "Bassoon, model", "Trombone, model", "Harp, model"]),
+    keeping_piece("Add your piece to your song.", "Some music wants its parts in one place. A Bulgarian choir sings close together so that the voices rub.")
+  ]
+}

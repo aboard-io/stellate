@@ -1,0 +1,26 @@
+# @title Mbira and its buzz
+# @about Mbira and its buzz: a clear key, and shells or bottle tops that rattle with it.
+
+let line = "g3@2 c5@2 e4@2 c3@2 g4@2 e5@2 | g3@2 c5@2 e4@2 c3@2 a4@2 e5@2 | f3@2 c5@2 a4@2 c3@2 f4@2 a5@2 | g3@2 d5@2 b4@2 g3@2 d4@2 g5@2 | g3@2 c5@2 e4@2 c3@2 g4@2 e5@2 | a3@2 c5@2 e4@2 a3@2 a4@2 e5@2 | f3@2 c5@2 a4@2 c3@2 f4@2 a5@2 | g3@2 d5@2 b4@2 g3@2 d4@2 g5@2"
+
+let example = {
+  name: "Mbira and its buzz",
+  said: "the rattling shells or bottle tops are machachara",
+  kind: "buzz",
+  place: "Zimbabwe",
+  region: "Africa",
+  who: "Shona players of the mbira, at ceremonies and in concerts",
+  bpm: 112,
+  parts: [
+    {name: "KEYS", sound: "Kalimba, model", text: line},
+    {name: "BUZZ", sound: "Sitar, model", text: line, set: {level: 30}},
+  ],
+  marks: [{at: 0, len: 48, says: "Round 1"}, {at: 48, len: 48, says: "Round 2"}],
+  use: "The buzz is wanted. It goes with every key, fills the space between the notes, and lets the mbira be heard among singing, clapping and rattles.",
+  varies: "How much buzz there is depends on the player and the place, and some recordings were made with less than the players like. The gourd that makes the mbira louder, the deze, has rattles on it too.",
+  sure: "varies",
+  source: ["Paul Berliner, The Soul of Mbira", "The pattern: our own, in the twelve pulses that much mbira music has. The buzz here is a sitar string playing the same notes softly, and stands in for the shells"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/zimbabwe/mbira-buzz" thing=example play=true

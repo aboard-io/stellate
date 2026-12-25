@@ -1,0 +1,19 @@
+# @title A tune made of colours
+# @icon palette
+# @order 8
+# @about One line handed from player to player. Schoenberg named it in Vienna, and many others do it
+use "room"
+use "scoring"
+
+let room = {
+  title: "A tune made of colours", surface: "colour",
+  lesson: [
+    start_with(opens_with(handing("Hand it on", "The flute has every note. Give at least two of them to other players.", 2, 2, "It is still one line, and now it changes colour. Schoenberg gave this a name in 1911: Klangfarbenmelodie, a melody of sound colours."), "colour/europe/sound-colour-melody"), "give", [0]),
+    handing("A new colour each time", "Use all four players, and change on every note.", 7, 4, "Anton Webern wrote lines like this in Vienna. You hear dots, and your ear joins them."),
+    leaving_only("One of them alone", "Listen to the flute alone.", ["FLUTE"], "Holes, and no tune. Nobody has the tune: it is between the players."),
+    start_with(start_with(giving_sound("Make one stand out", "The trumpet notes are a horn now. Give them the brightest sound.", "TRUMPET", ["French horn, model", "Harp, model", "Oboe, model", "Muted trumpet, model"], ["Muted trumpet, model"], "One bright note is an accent, though nobody plays louder."), "hear", []), "sound", {TRUMPET: "French horn, model"}),
+    by_ear(telling("Who has it?", "The trumpet notes went to somebody else. Say who, twice.", "TRUMPET", ["French horn, model", "Oboe, model", "Muted trumpet, model"], 2, "You followed one player inside a line of four.")),
+    may_sound(may_give(making_own("Your own line", "Hand the notes about as you like.", 3, "Change on every note, or once in the middle. Both are a melody of colours.")), "TRUMPET", ["Muted trumpet, model", "French horn, model", "Oboe, model", "Violin, model"]),
+    keeping_piece("Add your line to your song.", "Panpipe players in the Andes and singers in medieval France share one line too. That is called hocket.")
+  ]
+}

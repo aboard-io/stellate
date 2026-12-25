@@ -1,0 +1,19 @@
+# @title One note
+# @about One note: the same pitch, length and loudness. What is left is the colour.
+
+let example = {
+  name: "One note",
+  kind: "a sound to compare",
+  place: "Anywhere",
+  region: "Everywhere",
+  who: "Whoever has two instruments",
+  bpm: 100,
+  parts: [{name: "NOTE", sound: "Flute, model", text: "c4@12 -@4 | c4@12 -@4"}],
+  marks: [{at: 0, len: 32, says: "Middle C"}],
+  use: "Give the note to one instrument after another. The pitch stays, and the sound does not. That difference is the colour, or timbre.",
+  sure: "own",
+  source: ["Our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/everywhere/one-note" thing=example play=true

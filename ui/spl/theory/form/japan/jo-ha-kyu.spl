@@ -1,0 +1,25 @@
+# @title Jo-ha-kyū
+# @about Jo-ha-kyū: a slow beginning, a break, and a quick end.
+
+let example = {
+  name: "Jo-ha-kyū",
+  native: "序破急",
+  said: "beginning, break, rapid",
+  kind: "a way of moving through time",
+  place: "Japan",
+  region: "East Asia",
+  who: "Players of gagaku, the music of the court, and of noh theatre. The noh actor Zeami wrote about it",
+  bpm: 104,
+  parts: [
+    {name: "FLUTE", sound: "Shakuhachi, model", text: "d5@24 e5@24 | g5@8 e5@8 d5@8 e5@8 g5@8 a5@8 | b5@4 a5@4 g5@4 a5@4 g5@2 e5@2 g5@2 e5@2 d5@8"},
+    {name: "DRUM", sound: "Kettle drum, built", text: "c3@16 c3@16 c3@16 | c3@8 c3@8 c3@8 c3@8 c3@8 c3@8 | c3@4 c3@4 c3@4 c3@4 c3@2 c3@2 c3@2 c3@2 c3@8!"},
+  ],
+  marks: [{at: 0, len: 48, says: "Jo: slow, with much space"}, {at: 48, len: 48, says: "Ha: the space breaks, and it moves"}, {at: 96, len: 32, says: "Kyū: quick, and it is over"}],
+  use: "The strokes of the drum come closer together, and the flute moves more. It is used for a whole day of plays, for one play, for a dance and for one phrase.",
+  varies: "In gagaku the three are movements of a piece, and a piece may leave one out. In noh the middle one is itself cut in three. The speeding up is smooth in many places, and in steps here.",
+  sure: "varies",
+  source: ["William P. Malm, Traditional Japanese Music and Musical Instruments", "The melody and the drum strokes: our own. The flute is a shakuhachi, which neither gagaku nor noh has, and stands in for theirs"],
+}
+
+# hear it: this puts it in the song
+theory.use id="form/japan/jo-ha-kyu" thing=example play=true

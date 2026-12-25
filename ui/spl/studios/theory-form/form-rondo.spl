@@ -1,0 +1,20 @@
+# @title Rondo
+# @icon loop
+# @order 3
+# @about One tune keeps coming back, with something new between. From France and Vienna
+use "room"
+use "scoring"
+
+let room = {
+  title: "Rondo", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear it come back", "Tap when the first tune is back.", "Refrain", 3, "This is a rondo. Its refrain comes back again and again, always in the same key."), "form/europe/rondo"),
+    lettering("Give each part a letter", "Give parts that are alike the same letter.", ["A", "B", "A", "C", "A"], "ABACA. The parts between are called episodes, and each one is new."),
+    start_with(ordering("Build a rondo", "Never put two episodes side by side: refrain, episode 1, refrain, episode 2, refrain.", ["Refrain", "Episode 1", "Refrain", "Episode 2", "Refrain"], "However far the music goes, you know that the refrain is next."), "order", ["Refrain"]),
+    layering("Save the strings", "Let the strings play in the last refrain only.", {STRINGS: [5]}, "The notes of the refrain are the same as before. More sound tells you that it is the last one."),
+    start_with(ordering("Seven parts", "Add episode 1 and the refrain once more.", ["Refrain", "Episode 1", "Refrain", "Episode 2", "Refrain", "Episode 1", "Refrain"], "ABACABA. It reads the same from both ends. Mozart and Beethoven ended many pieces with a rondo like this."), "order", ["Refrain", "Episode 1", "Refrain", "Episode 2", "Refrain"]),
+    by_ear(start_with(tapping_starts("Without looking", "The notes are hidden. Tap when episode 2 starts.", "Episode 2", 2, "Episode 2 is in a minor key. You heard it get darker."), "order", ["Refrain", "Episode 1", "Refrain", "Episode 2", "Refrain"])),
+    may_layer(may_order(making_own("Your own rondo", "Change the order, or who plays where.", 2, "It stays a rondo for as long as one part keeps coming back.")), ["TUNE", "KEYS", "STRINGS"]),
+    keeping_piece("Add your piece to your song.", "Older French rondeaux have as many episodes as the composer liked, and call them couplets.")
+  ]
+}

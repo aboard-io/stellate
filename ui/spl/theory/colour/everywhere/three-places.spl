@@ -1,0 +1,24 @@
+# @title Low, middle, high
+# @about Low, middle, high: three parts, each with room of its own.
+
+let example = {
+  name: "Low, middle, high",
+  kind: "range and register",
+  place: "Anywhere people play together",
+  region: "Everywhere",
+  who: "A cello, a clarinet and a flute",
+  bpm: 108,
+  parts: [
+    {name: "FLUTE", sound: "Flute, model", text: "g5@4 a5@2 g5@2 e5@8 | f5@4 g5@2 f5@2 d5@8 | e5@2 f5@2 g5@4 c6@8 | b5@4 a5@2 b5@2 c6@8"},
+    {name: "CLARINET", sound: "Clarinet, model", text: "e4@4 c4@4 e4@4 g4@4 | d4@4 b3@4 d4@4 g4@4 | e4@4 c4@4 a4@4 e4@4 | d4@4 f4@4 e4@8"},
+    {name: "CELLO", sound: "Cello, model", text: "c3@16 | g2@16 | a2@16 | g2@8 c3@8"},
+  ],
+  marks: [{at: 0, len: 64, says: "Each part in its own place"}],
+  use: "Two parts in one octave cover each other. An octave apart, each is heard by itself. The low part moves least and the high part most.",
+  varies: "It is a habit, not a law. Some music wants its parts in one place, so that they melt together or cross: a Balinese gamelan, a Bulgarian choir, two guitars in a Congolese band.",
+  sure: "own",
+  source: ["Samuel Adler, The Study of Orchestration, on foreground, middleground and background", "The parts: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/everywhere/three-places" thing=example play=true

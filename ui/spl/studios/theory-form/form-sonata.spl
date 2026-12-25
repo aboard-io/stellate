@@ -1,0 +1,20 @@
+# @title Sonata form
+# @icon stairs
+# @order 4
+# @about Two tunes in two keys, and how the second comes home. From Austria and Germany
+use "room"
+use "scoring"
+
+let room = {
+  title: "Sonata form", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear the parts", "Tap when a new part starts.", "starts", 4, "Two themes, a part that works with pieces of them, and the two themes again."), "form/europe/sonata"),
+    lettering("Which tunes come back?", "Give parts that are alike the same letter. The key may be different.", ["A", "B", "C", "A", "B"], "The second theme comes twice, first in G and at the end in C. It is the same tune, five semitones higher or seven lower."),
+    start_with(ordering("Away and home", "Build it: theme 1, theme 2 away, working out, theme 1, theme 2 home.", ["Theme 1", "Theme 2 away", "Working out", "Theme 1", "Theme 2 home"], "This is sonata form. Haydn, Mozart and Beethoven used it for first movements. Writers named its parts exposition, development and recapitulation."), "order", ["Theme 1"]),
+    start_with(ordering("What if it stays away?", "Take out the last part and end with theme 2 away.", ["Theme 1", "Theme 2 away", "Working out", "Theme 1", "Theme 2 away"], "It stops in G, and the piece does not sound finished. The way home is what this form is about."), "order", ["Theme 1", "Theme 2 away", "Working out", "Theme 1", "Theme 2 home"]),
+    by_ear(start_with(tapping_starts("Lost on purpose", "The notes are hidden. Tap when the working out starts.", "Working out", 2, "Pieces of the first theme go through other keys. You cannot tell where it will land."), "order", ["Theme 1", "Theme 2 away", "Working out", "Theme 1", "Theme 2 home"])),
+    start_with(ordering("Without the middle", "Take the working out away.", ["Theme 1", "Theme 2 away", "Theme 1", "Theme 2 home"], "Slow movements and overtures often leave it out. Away and home are still there."), "order", ["Theme 1", "Theme 2 away", "Working out", "Theme 1", "Theme 2 home"]),
+    may_layer(may_order(making_own("Your own sonata", "Change the order, or who plays where.", 2, "Does it end at home? You decide.")), ["TUNE", "PIANO", "CELLO"]),
+    keeping_piece("Add your piece to your song.", "Composers did not follow a recipe. The name came later, and few pieces do all of it.")
+  ]
+}

@@ -1,0 +1,35 @@
+# @title Wasla
+# @about Wasla: a suite of pieces in one maqam, from the grave to the light.
+
+let opening = "c5@4 d5@2 eb5@2 d5@2 c5@2 b4@2 c5@6 | g5@4 f5@2 eb5@4 d5@2 b4@2 c5@6 | "
+let slow = "eb5@6 d5@2 c5@4 d5@4 | eb5@4 f5@4 d5@8 | g5@6 f5@2 eb5@4 f5@4 | d5@4 b4@4 c5@8 | "
+let quick = "c5@2 c5@2 d5@2 eb5@2 d5@2 c5@2 b4@4 | f5@2 eb5@2 d5@2 c5@2 d5@2 b4@2 c5@4 | f5@2 eb5@2 d5@2 c5@2 d5@2 b4@2 c5@4 | "
+# the rounds, dum low and tak high: 3 + 2 + 2 + 3, then eight slow, then eight quick
+let samai = "c3@6 g4@4 c3@2 c3@2 g4@6 | "
+let masmudi = "c3@4 c3@8 g4@4 c3@8 g4@8 | "
+let maqsum = "c3@2 g4@4 g4@2 c3@4 g4@4 | "
+
+let example = {
+  name: "Wasla",
+  native: "وصلة",
+  said: "also waslah: a joining",
+  kind: "suite",
+  place: "Aleppo in Syria, and Cairo",
+  region: "West Asia",
+  who: "A singer with a chorus, and a small group: oud, qanun, nay, violin and riqq",
+  bpm: 100,
+  parts: [
+    {name: "SINGERS", sound: "Aah choir, cube", text: "-@96 | " + slow + quick},
+    {name: "VIOLIN", sound: "Violin, model", text: opening + "c4@56? | " + slow + quick},
+    {name: "OUD", sound: "Oud, model", text: "c4@4 d4@2 eb4@2 d4@2 c4@2 b3@2 c4@6 | g4@4 f4@2 eb4@4 d4@2 b3@2 c4@6 | c4@6! d4@2 eb4@8 d4@3 c4@1 b3@4 c4@8 -@2 g4@6! ab4@2 g4@4 f4@2 eb4@4 d4@1 c4@3 | eb4@6 d4@2 c4@4 d4@4 | eb4@4 f4@4 d4@8 | g4@6 f4@2 eb4@4 f4@4 | d4@4 b3@4 c4@8 | c4@2 c4@2 d4@2 eb4@2 d4@2 c4@2 b3@4 | f4@2 eb4@2 d4@2 c4@2 d4@2 b3@2 c4@4 | f4@2 eb4@2 d4@2 c4@2 d4@2 b3@2 c4@4"},
+    {name: "DRUM", sound: "Kettle drum, built", text: samai + samai + "-@56 | " + masmudi + masmudi + maqsum + maqsum + maqsum},
+  ],
+  marks: [{at: 0, len: 40, says: "Opening: all together, in a round of ten"}, {at: 40, len: 56, says: "Taqsim: the oud alone, with no beat"}, {at: 96, len: 64, says: "Muwashshah: a composed song, in a slow round of eight"}, {at: 160, len: 48, says: "Light songs: quick, and everyone knows them"}],
+  use: "The pieces are different, and the maqam is the same from the first to the last. The rounds get shorter and quicker as the evening goes on.",
+  varies: "Which pieces there are, and in what order, is different in Aleppo and Cairo, and changed in the twentieth century. A wasla has several muwashshahs, and often a poem sung freely, the qasida, and a dawr. This one is in Nahawand, which fits the keys of a piano.",
+  sure: "varies",
+  source: ["Ali Jihad Racy, Making Music in the Arab World", "Jonathan Holt Shannon, Among the Jasmine Trees", "The tunes: our own. A kettle drum stands in for the riqq"],
+}
+
+# hear it: this puts it in the song
+theory.use id="form/arab/wasla" thing=example play=true

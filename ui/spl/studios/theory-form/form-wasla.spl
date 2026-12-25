@@ -1,0 +1,19 @@
+# @title A suite in one maqam
+# @icon link
+# @order 7
+# @about Different pieces joined into an evening. The wasla, from Aleppo and Cairo
+use "room"
+use "scoring"
+
+let room = {
+  title: "A suite in one maqam", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear the pieces", "Tap when another piece starts.", "new", 3, "This is a wasla, from Aleppo and Cairo. The pieces are different, and their notes come from one maqam."), "form/arab/wasla"),
+    start_with(ordering("An evening in order", "Put the pieces in order: opening, taqsim, muwashshah, light songs.", ["Opening", "Taqsim", "Muwashshah", "Light songs"], "It starts together, then one player explores alone. Then come long songs, and short ones that everyone knows."), "order", ["Opening"]),
+    start_with(layering("Where is the drum?", "Let the drum play in every piece except the taqsim.", {DRUM: [1, 3, 4]}, "A taqsim has no beat. Its player makes it up, and shows the notes of the maqam."), "layers", {DRUM: []}),
+    start_with(tapping_starts("Tap the slow song", "This is the muwashshah. Tap with the beat.", "beats", 8, "A muwashshah is a composed song on an old kind of poem. Many have much longer rounds than this one."), "order", ["Muwashshah"]),
+    by_ear(start_with(tapping_starts("Hear the oud alone", "The notes are hidden. Tap when the taqsim starts.", "Taqsim", 2, "The beat stops and one player goes on. You need no notes to know it."), "order", ["Opening", "Taqsim", "Muwashshah", "Light songs"])),
+    may_layer(may_order(making_own("Your own evening", "Change the order, or who plays where.", 2, "One maqam lets you join almost anything.")), ["SINGERS", "VIOLIN", "OUD", "DRUM"]),
+    keeping_piece("Add your piece to your song.", "Suites like this are known in many places: the nuba in Morocco, Algeria and Tunisia, the fasil in Turkey, the dance suite in Europe.")
+  ]
+}

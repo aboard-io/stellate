@@ -1,0 +1,20 @@
+# @title The buzz is wanted
+# @icon accent
+# @order 5
+# @about Shells on a mbira, a film on a balafon, a curved bridge under a tanpura
+use "room"
+use "scoring"
+
+let room = {
+  title: "The buzz is wanted", surface: "colour",
+  lesson: [
+    start_with(opens_with(leaving_only("Bring in the buzz", "The mbira is clean now. Bring back its buzz.", ["KEYS", "BUZZ"], "Shona players in Zimbabwe fix shells or bottle tops to a mbira so that it buzzes. A clean one sounds bare to them."), "colour/zimbabwe/mbira-buzz"), "hear", ["KEYS"]),
+    start_with(weighing("Around the note", "The buzz is louder than the keys. Turn it down to between 20 and 40.", "BUZZ", 20, 40, "Now it goes with the tune and does not cover it. How much is right depends on the player."), "level", {BUZZ: 85}),
+    layering("With and without", "Silence the buzz in round 1 only.", {BUZZ: [2]}, "The buzz fills the space between the notes. Among singing, clapping and rattles, it helps the mbira to be heard."),
+    start_with(opens_with(leaving_only("Wood that hums", "This is a balafon, from Mali and Guinea. Bring back its buzz.", ["BARS", "BUZZ"], "Under each bar hangs a gourd with a small hole. A thin film over the hole hums, and it was once taken from a spider's nest."), "colour/west-africa/balafon-buzz"), "hear", ["BARS"]),
+    start_with(opens_with(giving_sound("Strings that buzz", "A tanpura needs a string with many high partials. Give it one.", "TANPURA", ["Harp, model", "Nylon guitar, model", "Sitar, model"], ["Sitar, model"], "The strings touch a wide curved bridge, and that makes a buzz called jivari. A sitar stands in for the tanpura here."), "colour/north-india/drone-with-buzz"), "sound", {TANPURA: "Harp, model"}),
+    hearing_out("Listen inside it", "Listen to one string until it is gone. The high partials move.", 12, "Singers in India tune to the partials that they hear in this sound."),
+    may_weigh(may_layer(start_with(making_own("Your own buzz", "Choose where the mbira buzzes, and how much.", 2, "In many places a pure tone is the one that sounds unfinished."), "use", "colour/zimbabwe/mbira-buzz"), ["KEYS", "BUZZ"]), "BUZZ"),
+    keeping_piece("Add your mbira to your song.", "The snare under a drum, the jingles of a tambourine and a distorted guitar are kept for the same reason.")
+  ]
+}

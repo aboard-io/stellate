@@ -1,0 +1,294 @@
+{
+ "about": "The `scoring` library makes the steps of a lesson in form or in sound colour. Each function returns one step, which says what the learner does and how the lesson checks it.",
+ "intro": "A lesson is a room with the surface `\"colour\"` and a list of these steps. An example from the shelf of [the music of the world](../theory.md) goes round while the learner works. Its parts are lanes, and its marks cut it into blocks. The name of a block is its mark up to the colon.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "functions": {
+  "tapping_starts": {
+   "about": "Asks for taps at the places where something starts.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "on": "(string) Where to tap: `\"starts\"` for each block, `\"new\"` for a block unlike the one before, `\"beats\"`, or the name of a block.",
+    "n": "(number) How many taps.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = tapping_starts(\"Hear it come back\", \"Tap when the refrain starts.\", \"Refrain\", 3, \"That is a rondo.\")\nsay one.goal"
+  },
+  "lettering": {
+   "about": "Asks for a letter on each block. Blocks that are alike have the same letter.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "letters": "(list) One letter for each block. Other letters are right too, if the same blocks are alike.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = lettering(\"Name the parts\", \"Give alike parts one letter.\", [\"A\", \"A\", \"B\", \"A\"], \"This is AABA.\")\nsay one.goal"
+  },
+  "ordering": {
+   "about": "Asks the learner to put the blocks in an order.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "names": "(list) The names of the blocks, in order.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = ordering(\"Build it\", \"Put them in order.\", [\"A\", \"B\", \"A\"], \"Three parts.\")\nsay one.goal"
+  },
+  "layering": {
+   "about": "Asks which parts play in which blocks.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "plan": "(record) For each part, the blocks it plays in, counted from 1.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = layering(\"Save the strings\", \"Strings at the end only.\", {STRINGS: [5]}, \"You heard the end.\")\nsay one.goal"
+  },
+  "leaving_only": {
+   "about": "Asks the learner to hear some of the parts and leave out the others.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "parts": "(list) The names of the parts to hear.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = leaving_only(\"The tune alone\", \"Silence the rest.\", [\"TUNE\"], \"That is the tune.\")\nsay one.goal"
+  },
+  "giving_sound": {
+   "about": "Asks for another instrument for a part.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "part": "(string) The name of the part, as it stands beside its lane.",
+    "among": "(list) Names of instruments that `measured` knows.",
+    "right": "(list) The instruments that are a right answer.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = giving_sound(\"Find the brightest\", \"Give it the note.\", \"NOTE\", [\"Flute, model\", \"Trumpet, model\"], [\"Trumpet, model\"], \"Bright.\")\nsay one.goal"
+  },
+  "telling": {
+   "about": "Asks which instrument a part plays, by ear.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "part": "(string) The name of the part, as it stands beside its lane.",
+    "among": "(list) Names of instruments that `measured` knows.",
+    "n": "(number) How many right answers.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = telling(\"Which is it?\", \"Say what you hear.\", \"NOTE\", [\"Flute, model\", \"Oboe, model\"], 3, \"You know them.\")\nsay one.goal"
+  },
+  "placing_octave": {
+   "about": "Asks the learner to move a part by octaves until all its notes are between two notes.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "part": "(string) The name of the part, as it stands beside its lane.",
+    "lo": "(number) The lowest note allowed. 60 is middle C.",
+    "hi": "(number) The highest note allowed.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = placing_octave(\"Out of the way\", \"Move it down.\", \"CELLO\", 36, 55, \"Now you hear both.\")\nsay one.goal"
+  },
+  "weighing": {
+   "about": "Asks for a level.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "part": "(string) The name of the part, as it stands beside its lane.",
+    "lo": "(number) The lowest level that is right, 0 to 100.",
+    "hi": "(number) The highest level that is right.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = weighing(\"Behind the tune\", \"Turn it down.\", \"SECOND\", 45, 65, \"Soft.\")\nsay one.goal"
+  },
+  "tuning_apart": {
+   "about": "Asks the learner to tune a part higher until it beats against its neighbour.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "part": "(string) The name of the part, as it stands beside its lane.",
+    "lo": "(number) The fewest beats a second, at the note C5.",
+    "hi": "(number) The most beats a second.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = tuning_apart(\"Start the wave\", \"Tune it higher.\", \"PENGISEP\", 2, 4, \"Ombak.\")\nsay one.goal"
+  },
+  "handing": {
+   "about": "Asks the learner to hand the notes of one line from player to player.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "changes": "(number) How often the player changes, at least.",
+    "using": "(number) How many players, at least.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = handing(\"Hand it on\", \"Use all four.\", 7, 4, \"A melody of sound colours.\")\nsay one.goal"
+  },
+  "hearing_out": {
+   "about": "Asks for some seconds of listening.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "secs": "(number) How many seconds.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = hearing_out(\"Listen\", \"Listen to one string.\", 10, \"It moves.\")\nsay one.goal"
+  },
+  "making_own": {
+   "about": "Asks for changes of the learner's own. The words that begin with `may_` say what can be changed.",
+   "params": {
+    "goal": "(string) The name of the step.",
+    "ask": "(string) The sentence that says what to do.",
+    "n": "(number) How many changes, at least.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = may_order(making_own(\"Your own\", \"Change the order.\", 2, \"Good.\"))\nsay one.goal"
+  },
+  "keeping_piece": {
+   "about": "Makes the last step of a lesson, with the button **Add to my song**.",
+   "params": {
+    "ask": "(string) The sentence that says what to do.",
+    "recap": "(string) What the learner reads when the step is done."
+   },
+   "returns": "a step for the list `lesson` of a room",
+   "example": "use \"scoring\"\nlet one = keeping_piece(\"Add it to your song.\", \"Done.\")\nsay one.goal"
+  },
+  "may_order": {
+   "about": "Lets the learner add blocks and take them out in this step.",
+   "params": {
+    "s": "(record) The step."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = may_order(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"))\nsay one.goal"
+  },
+  "may_layer": {
+   "about": "Lets the learner silence parts block by block in this step.",
+   "params": {
+    "s": "(record) The step.",
+    "parts": "(list) The names of the parts."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = may_layer(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"), [\"BASS\"])\nsay one.goal"
+  },
+  "may_sound": {
+   "about": "Offers other instruments for a part in this step.",
+   "params": {
+    "s": "(record) The step.",
+    "part": "(string) The name of the part, as it stands beside its lane.",
+    "among": "(list) Names of instruments that `measured` knows."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = may_sound(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"), \"NOTE\", [\"Flute, model\", \"Harp, model\"])\nsay one.goal"
+  },
+  "may_give": {
+   "about": "Lets the learner hand notes to other players in this step.",
+   "params": {
+    "s": "(record) The step."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = may_give(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"))\nsay one.goal"
+  },
+  "may_octave": {
+   "about": "Lets the learner move a part by octaves in this step.",
+   "params": {
+    "s": "(record) The step.",
+    "part": "(string) The name of the part, as it stands beside its lane."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = may_octave(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"), \"FLUTE\")\nsay one.goal"
+  },
+  "may_weigh": {
+   "about": "Gives a slider for the level of a part in this step.",
+   "params": {
+    "s": "(record) The step.",
+    "part": "(string) The name of the part, as it stands beside its lane."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = may_weigh(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"), \"BUZZ\")\nsay one.goal"
+  },
+  "may_tune": {
+   "about": "Gives a slider that tunes a part higher in this step.",
+   "params": {
+    "s": "(record) The step.",
+    "part": "(string) The name of the part, as it stands beside its lane."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = may_tune(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"), \"PENGISEP\")\nsay one.goal"
+  },
+  "by_ear": {
+   "about": "Hides the notes and the names of the blocks until the step is done.",
+   "params": {
+    "s": "(record) The step."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = by_ear(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"))\nsay one.goal"
+  },
+  "by_number": {
+   "about": "Shows numbers in place of the names of the blocks until the step is done.",
+   "params": {
+    "s": "(record) The step."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = by_number(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"))\nsay one.goal"
+  },
+  "start_with": {
+   "about": "Sets one thing before the step begins.",
+   "params": {
+    "s": "(record) The step.",
+    "what": "(string) What to set: `\"use\"`, `\"order\"`, `\"hear\"`, `\"layers\"`, `\"sound\"`, `\"octave\"`, `\"level\"`, `\"fine\"`, `\"give\"` or `\"bpm\"`.",
+    "value": "(any) Its value, in the form that the step for it uses."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = start_with(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"), \"order\", [\"A\", \"B\"])\nsay one.goal"
+  },
+  "opens_with": {
+   "about": "Opens an example of the shelf before the step begins.",
+   "params": {
+    "s": "(record) The step.",
+    "id": "(string) The path of the example, as in `\"form/europe/rondo\"`."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = opens_with(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"), \"form/europe/rondo\")\nsay one.goal"
+  },
+  "parts_heard": {
+   "about": "Leaves only some parts to be heard when the step begins.",
+   "params": {
+    "s": "(record) The step.",
+    "parts": "(list) The names of the parts. An empty list brings all of them back."
+   },
+   "returns": "the step",
+   "example": "use \"scoring\"\nlet one = parts_heard(hearing_out(\"Listen\", \"Listen.\", 5, \"Good.\"), [\"TUNE\"])\nsay one.goal"
+  },
+  "measured": {
+   "about": "Gives the instruments that were measured, with the brightness and the partials of each at middle C.",
+   "params": {},
+   "returns": "a record: for each instrument, `hz` (the middle of its spectrum) and `bars` (its first twelve partials, 9 the strongest and each step 6 dB)",
+   "example": "use \"scoring\"\nlet all = measured()\nsay all[\"Oboe, model\"].hz"
+  },
+  "tones": {
+   "about": "Gives some of the measured instruments as a list that a step can show.",
+   "params": {
+    "names": "(list) Names of instruments that `measured` knows."
+   },
+   "returns": "a list of records with `sound`, `hz` and `bars`",
+   "example": "use \"scoring\"\nlet two = tones([\"Flute, model\", \"Oboe, model\"])\nsay two[0].hz"
+  }
+ }
+}

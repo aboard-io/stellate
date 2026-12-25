@@ -1,0 +1,20 @@
+# @title The same or different
+# @icon pSong
+# @order 1
+# @about How a piece is made of parts that come back. AABA, the shape of many American songs
+use "room"
+use "scoring"
+
+let room = {
+  title: "The same or different", surface: "colour",
+  lesson: [
+    by_number(opens_with(tapping_starts("Hear something new", "Tap when a part starts that is not like the one before.", "new", 2, "Music that comes back is easy to know. What is new stands out against it."), "form/united-states/thirty-two-bars")),
+    lettering("Give each part a letter", "Give parts that are alike the same letter.", ["A", "A", "B", "A"], "This is AABA, or thirty-two-bar form. Songwriters in New York wrote thousands of songs like this from the 1920s on, and jazz players still use them."),
+    start_with(ordering("Build it yourself", "Put the parts in this order: A, A, B, A.", ["A", "A", "B", "A"], "The idea twice, something else, the idea again. B is called the bridge."), "order", ["A"]),
+    by_ear(tapping_starts("Catch the bridge", "The notes are hidden. Tap when the bridge starts.", "B", 2, "You knew it by the harmony too. The bridge starts on a chord that A does not use.")),
+    layering("Make room for the bridge", "Silence the bass in part 3 only.", {BASS: [1, 2, 4]}, "The bridge has other notes, and now another sound as well. When the bass is back, so is home."),
+    start_with(ordering("A shorter shape", "Take parts out, or add them, until you have A, B, A.", ["A", "B", "A"], "ABA is three-part form. The minuet with its trio and the da capo aria are made like this."), "order", ["A", "A", "B", "A"]),
+    may_layer(may_order(making_own("Your own order", "Change the order of the parts, or silence some.", 2, "Which part did you want to hear again? That is the question of form.")), ["TUNE", "CHORDS", "BASS"]),
+    keeping_piece("Add your piece to your song.", "Letters show what comes back. They do not say what it sounds like, so a waltz and a rock song can have the same ones.")
+  ]
+}

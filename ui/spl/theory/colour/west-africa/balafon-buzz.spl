@@ -1,0 +1,26 @@
+# @title Balafon and its buzz
+# @about Balafon and its buzz: wooden bars over gourds with a thin skin that hums.
+
+let line = "c4@2 g4@2 e4@2 g4@2 c5@2 g4@2 e4@2 d4@2 | c4@2 g4@2 e4@2 g4@2 a4@2 g4@2 e4@2 d4@2 | c4@2 a4@2 f4@2 a4@2 c5@2 a4@2 f4@2 e4@2 | d4@2 g4@2 d4@2 g4@2 b4@2 a4@2 g4@2 d4@2"
+
+let example = {
+  name: "Balafon and its buzz",
+  said: "also bala, balani",
+  kind: "buzz",
+  place: "Guinea, Mali, Burkina Faso and their neighbours",
+  region: "Africa",
+  who: "Mande, Senufo and Lobi players, among others",
+  bpm: 120,
+  parts: [
+    {name: "BARS", sound: "Marimba, model", text: line},
+    {name: "BUZZ", sound: "Clav, model", text: line, set: {level: 26}},
+  ],
+  marks: [{at: 0, len: 64, says: "Bars and buzz"}],
+  use: "Each gourd under the bars has a small hole with a thin film over it. The film hums when the bar is struck, and gives the soft wood a long bright edge.",
+  varies: "The film was the case of a spider's eggs, and is now often thin paper or plastic. Many balafons have seven nearly equal steps in the octave, and others five: this pattern uses the keys of a piano.",
+  sure: "varies",
+  source: ["Eric Charry, Mande Music", "The pattern: our own. The buzz here is a struck string playing the same notes softly, and stands in for the film"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/west-africa/balafon-buzz" thing=example play=true
