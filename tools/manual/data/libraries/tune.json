@@ -58,7 +58,7 @@
    "params": {
     "goal": "(string) The name of the step.",
     "ask": "(string) The sentence that says what to do.",
-    "lo": "(number) The smallest size that will do, in cents.",
+    "lo": "(number) The smallest size that passes, in cents.",
     "hi": "(number) The largest.",
     "recap": "(string) What the learner reads when the step is done."
    },
