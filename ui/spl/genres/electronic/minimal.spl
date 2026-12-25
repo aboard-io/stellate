@@ -1,35 +1,79 @@
-# MINIMAL
+# MINIMAL: a steady pulse and a short figure, repeated until a change of one note is an event. Marimbas and
+# pianos interlock, clarinets and voices swell over them for the length of a breath, and the harmony waits a
+# long time before it moves.
 let genre = {
-  name: "MINIMAL", group: "MODERN CLASSICAL", year: 1967, place: "New York", key: "D",
-  scale: "dorian", tune_scale: "dorian",
+  name: "MINIMAL", group: "MODERN CLASSICAL", year: 1968, place: "New York", tempo: [96, 112],
+  key: ["D", "A", "E"],
   harmony: {
-    voicing: "ninths", verse: [[1, 7, 1, 7, 4, 7, 4, 7], [1, 1, 1, 1, 7, 7, 7, 7]],
-    chorus: [[1, 7, 1, 7, 4, 7, 4, 7], [1, 4, 7, 4, 1, 4, 7, 4]], bridge: [1, 5, 6, 4],
+    voicing: "ninths", verse: [[1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 6, 6, 6, 6]],
+    chorus: [[6, 6, 6, 6, 4, 4, 4, 4], [4, 4, 4, 4, 2, 2, 2, 2]], bridge: [2, 2, 2, 2],
     held: true,
   },
-  form: {plan: "arc"},
-  dials: {
-    varies: 10, imitation: 15, layers: 45, broken: 30, swells: 15, accents: 15, touch: 45,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Pulse", bars: 8, with: ["chords", "percussion"]}, {role: "verse", name: "Marimba", bars: 16, with: ["chords", "percussion", "lead"]}, {role: "verse", name: "Second marimba", bars: 16, with: ["chords", "percussion", "lead", "counter"]}, {role: "chorus", name: "New chord", bars: 16}, {role: "verse", name: "First chord", bars: 16, with: ["chords", "percussion", "lead", "counter", "bass"]}, {role: "chorus", name: "Voices", bars: 16}, {role: "verse", name: "Pulse", bars: 8, with: ["chords", "percussion"]}],
   },
+  practice: "interlock",
+  dials: {varies: 10, imitation: 25, broken: 0, swells: 45, touch: 45, space: 45},
   drums: {
     plays: false, kit: "Hand drum kit, sampled", level: 1, echo: 60, reverb: 58,
   },
   bass: {
-    sound: "Double bass, model", player: "UPRIGHT", level: 2, reverb: 44,
-    effect: {type: "chorus", amount: 60, mix: 100},
+    sound: "Bass clarinet, model", player: "LOW CLARINET", level: 9, pan: 14, reverb: 25,
   },
-  chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -16, chorus: 40,
-    echo: 30, reverb: 60, effect: {type: "flanger", amount: 30, mix: 80},
-    moves: {shape: "wobble", depth: 25, every: "4 bars"},
-    grows: {type: "CLOUD", low: 10, high: 28},
-  },
+  chords: {player: "PIANOS", level: -3, pan: -14, reverb: 22},
   lead: {
-    sound: "Glass pad", player: "SINGER", phrases: "long", sings: "AIRY", level: -2, dark: 2,
-    pan: 20, echo: 75, reverb: 60, moves: {shape: "vibrato", depth: 1},
+    sound: "Marimba, model", player: "MARIMBA", level: 5, pan: -8, reverb: 25,
   },
   bassline: {style: "minimal"},
-  comping: {style: "minimal"},
+  comping: {style: "eighth notes"},
   melody: {style: "process"},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "shaker", player: "MARACAS", level: 4,
+  },
+  texture: {
+    sound: "Vibraphone, model", plays: "arpeggio", player: "VIBRAPHONE", level: -5,
+  },
+  counter: {
+    sound: "Marimba, model", plays: "running", player: "MARIMBA TWO", level: 0,
+  },
+  voice: {
+    sound: "Soprano quartet, sung", plays: "counter", player: "VOICES", level: -4,
+  },
   style: {sound: "minimalism", mix: "AMBIENT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A steady pulse",
+    "Short figures repeated many times",
+    "Change so slow that one listens to the process",
+    "Consonant harmony that does not hurry home",
+  ],
+  tempo: [90, 140],
+  meter: ["4/4", "6/8", "12/8"],
+  scale: ["major", "penta major"],
+  chords: "few",
+  has: ["marimba", "piano", "vibraphone", "clarinet", "voices"],
+  lacks: ["drum kit", "synth"],
+  rhythm: "Unbroken eighths and sixteenths. Two players on the same figure, a step apart, make a third pattern neither is playing.",
+  melody: "Cells of a few notes that grow by one at a time.",
+  harmony: "One chord for a minute or more, then another that shares most of its notes.",
+  instruments: "Pianos, marimbas, vibraphone, clarinets, strings, women’s voices without words; elsewhere organs or tape.",
+  form: "A process allowed to run. Layers enter one by one, and voices swell and fade in the length of a breath.",
+  production: "An amplified ensemble, clear and even, every part as important as the next.",
+  who: "Terry Riley, Steve Reich, Philip Glass, La Monte Young; then John Adams, Louis Andriessen, Michael Nyman",
+  where: "San Francisco, then lofts and galleries in New York",
+  when: "From the early 1960s",
+  from: ["drone music", "West African drumming", "Balinese gamelan", "tape loops", "modal jazz"],
+  led_to: ["ambient", "post-minimalism", "film scores", "techno"],
+  hear: [
+    "In C, Terry Riley, 1964",
+    "Music for 18 Musicians, Steve Reich, 1976",
+    "Music in Twelve Parts, Philip Glass, 1974",
+  ],
+  articles: ["Minimal music", "In C", "Music for 18 Musicians"],
+  sure: "well",
+  own: ["Music in Twelve Parts", "Gamelan and modal jazz as sources"],
+  cannot: ["Two players cannot drift apart in tempo, as Reich’s phase pieces ask"],
 }

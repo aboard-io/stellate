@@ -1,36 +1,85 @@
-# TAPEMUSIC
+# TAPEMUSIC: music made of recorded things. A train, a whistle, spinning gears, a stick on piano strings, a
+# voice cut before it can mean anything; played faster, slower, in loops, and joined with scissors. Four
+# studies, one noise at a time.
 let genre = {
-  name: "TAPEMUSIC", group: "STUDIO EXPERIMENTS", year: 1948, place: "Paris", tempo: 88,
-  key: "D", scale: "phrygian", tune_scale: "phrygian",
+  name: "TAPEMUSIC", group: "STUDIO EXPERIMENTS", year: 1948, place: "Paris", tempo: [80, 96],
+  key: "D", scale: "octatonic", tune_scale: "octatonic",
   harmony: {
-    voicing: "ninths", verse: [[1, 1, 4, 4, 6, 6, 5, 5], [1, 1, 2, 2, 1, 1, 4, 4]],
-    chorus: [1, 1, 4, 4, 6, 6, 5, 5], bridge: [1, 5, 6, 4], held: true,
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
   },
-  form: {plan: "arc"},
-  dials: {
-    leaps: 35, room: 30, dropouts: 10, clusters: 15, contrast: 35, echo: 40, wear: 30,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Whistle", bars: 4, with: ["lead"]}, {role: "verse", name: "Railway", bars: 12, with: ["bass", "percussion", "lead"]}, {role: "verse", name: "Cut", bars: 2, with: ["texture"], tempo: 70}, {role: "verse", name: "Spinning tops", bars: 10, with: ["texture", "voice"]}, {role: "verse", name: "Piano strings", bars: 12, with: ["chords", "counter"], tempo: 84}, {role: "verse", name: "Voices", bars: 8, with: ["voice", "counter"], tempo: 112}, {role: "chorus", name: "All the discs", bars: 12}, {role: "verse", name: "Whistle", bars: 4, with: ["lead"], tempo: 80}],
   },
+  dials: {leaps: 40, dropouts: 20, contrast: 60, space: 55, echo: 35, wear: 55},
   drums: {
     plays: false, kit: "Hand drum kit, sampled", level: 1, echo: 30, reverb: 60,
   },
   bass: {
-    sound: "Swelling string drone", player: "DRONE", level: -1, reverb: 44,
-    effect: {type: "chorus", amount: 60, mix: 100},
+    sound: "Steam engine", player: "ENGINE",
+    line: [[[0, 1, 2], [3, 1, 2], [6, 1, 2], [9, 1, 2], [12, 1, 2]], [[0, 1, 3], [4, 1, 3], [8, 1, 3], [12, 1, 3]]],
+    level: 8, reverb: 15,
   },
   chords: {
-    sound: "FM pad", player: "PAD", pan: -11, chorus: 40, echo: 30, reverb: 60,
-    effect: {type: "flanger", amount: 30, mix: 80},
-    moves: {shape: "wobble", depth: 25, every: "4 bars"},
-    grows: {type: "TAPE", low: 24, high: 47},
+    sound: "Prepared piano, built", player: "STRUNG PIANO",
+    line: [[[0, 1, 3], [3, 6, 1], [7, 2, 4], [13, 8, 2], [18, 5, 6], [27, 3, 2]], [[2, 8, 2], [5, 1, 6], [12, 4, 1], [13, 4, 1], [14, 4, 1], [20, 7, 4], [28, 2, 3]]],
+    plays: "line", level: 8, pan: -18, echo: 30, reverb: 35,
   },
   lead: {
-    sound: "Tubular bells, model", player: "BELLS", phrases: "long", sings: "AIRY", dark: 2,
-    pan: 6, echo: 58, reverb: 60, moves: {shape: "vibrato", depth: 1},
+    sound: "Steam whistle", player: "WHISTLE", phrases: "long", level: 3, pan: 16, echo: 40,
+    reverb: 55,
   },
-  bassline: {style: "fragments"},
-  comping: {style: "sparse"},
   melody: {
-    style: "twelve notes", by: {row: 2, tones: 2}, notes: [1, 6], held: 70, rests: 60,
+    style: "twelve notes", by: {row: 1, tones: 3}, notes: [1, 3], held: 80, rests: 55,
+    leaps: 60,
+  },
+  percussion: {
+    sound: "World kit, model",
+    steps: {clap: [0, 3, 6, 8, 11, 14, 19, 22, 24, 30], bell: [{at: 10, chance: 50}, 26], open_hat: [{at: 16, chance: 60}]},
+    bars: 2, player: "SAUCEPANS", level: 8,
+  },
+  texture: {sound: "Gear train", plays: "unison", player: "TOPS", level: 6},
+  counter: {sound: "Scraped rail", plays: "own", player: "RAIL", level: -8},
+  voice: {
+    sound: "Struck vowel, built", plays: "own", player: "CUT VOICE", level: 4,
   },
   style: {sound: "ambient", mix: "AMBIENT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Made from recorded sounds, not from notes on paper",
+    "Everyday noises cut off from what made them",
+    "Speed changes, loops, sounds turned round",
+    "No players: the piece is the recording",
+  ],
+  tempo: [70, 130],
+  meter: ["4/4"],
+  scale: ["octatonic"],
+  chords: "none",
+  has: ["engine", "whistle", "strung piano", "tops", "voice", "rail"],
+  lacks: ["drum kit", "synth", "bass guitar"],
+  rhythm: "That of machines and of the razor blade: a train’s wheels, a disc whose groove is closed so that it repeats.",
+  melody: "None meant. A whistle at three speeds makes three pitches.",
+  harmony: "None.",
+  instruments: "Trains, saucepans, spinning tops, canal boats, coughs and words, a harmonica, a piano; disc cutters, and from 1951 tape.",
+  form: "Studies, each on one kind of sound, set one after another with hard cuts.",
+  production: "Recorded, copied, slowed, filtered and joined by hand. Echo and hiss belong to it.",
+  who: "Pierre Schaeffer; Pierre Henry; later Luc Ferrari, Bernard Parmegiani and Eliane Radigue. Boulez played piano for one study",
+  where: "The studios of French radio, Paris",
+  when: "First broadcast on 5 October 1948",
+  from: ["radio drama", "film sound", "the noise machines of the Futurists"],
+  led_to: ["electroacoustic music", "sampling", "electronic music in Cologne", "ambient"],
+  hear: [
+    "Etude aux chemins de fer, Pierre Schaeffer, 1948",
+    "Symphonie pour un homme seul, Schaeffer and Henry, 1950",
+    "Variations pour une porte et un soupir, Pierre Henry, 1963",
+  ],
+  articles: ["Musique concrète", "Pierre Schaeffer", "Cinq études de bruits"],
+  sure: "well",
+  own: ["Ferrari and Parmegiani", "Variations pour une porte et un soupir"],
+  cannot: [
+    "The program counts it in 4/4; the music itself has no beat",
+    "No recording can be cut, reversed or changed in speed: models of machines stand for the discs",
+  ],
 }

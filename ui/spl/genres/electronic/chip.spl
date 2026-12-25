@@ -1,34 +1,70 @@
-# CHIP
+# CHIP: four voices and no more: two square waves, a triangle for the bass, and noise for drums. A chord is a
+# run too quick to follow, a long note is made to shiver, and the tune has to be good because there is nothing
+# to hide behind. It ends on a fanfare, or goes round for ever.
 let genre = {
-  name: "CHIP", group: "CHIP", year: 1985, place: "Kyoto", tempo: 150,
+  name: "CHIP", group: "CHIP", year: 1985, place: "Kyoto", tempo: [138, 160],
+  key: ["C", "G", "D"],
   harmony: {
-    verse: [[1, 5, 6, 4], [1, 4, 6, 5]], chorus: [[1, 6, 4, 5], [1, 4, 5, 2]], held: true,
+    verse: [[1, 5, 6, 4], [1, 1, 4, 5], [1, 6, 2, 5]], chorus: [[4, 5, 1, 6], [4, 5, 3, 6]],
+    bridge: [6, 6, 4, 5],
+  },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Start", bars: 2, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Theme A", bars: 8}, {role: "verse", name: "Theme A", bars: 8}, {role: "chorus", name: "Theme B", bars: 8}, {role: "bridge", name: "Cave", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "Theme A", bars: 8}, {role: "chorus", name: "Theme B", bars: 8}, {role: "tag", name: "Level clear", bars: 2}],
   },
   dials: {
-    trills: 10, runs: 10, octaves: 25, broken: 45, hat_rolls: 10, echoes: 15, touch: 42,
+    trills: 15, runs: 15, octaves: 20, broken: 60, hat_rolls: 15, echoes: 25, touch: 55,
   },
   drums: {
     kick: [0, 8, 10],
     snare: [4, 12],
-    hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],
-    kit: "Electronic kit, sampled", effect: {type: "crush", amount: 80, mix: 80},
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [{at: 14, chance: 40}],
+    then: [{kick: [0, 6, 8]}, {}, {snare: [4, 10, 12, 14, 15]}],
+    kit: "Chip noise kit", level: 1, effect: {type: "crush", amount: 80, mix: 80},
   },
-  beat: {style: "machine"},
-  bass: {
-    sound: "Chip triangle bass", player: "CHIP TRI BASS", level: 1,
-    effect: {type: "crush", amount: 70, mix: 70},
-  },
-  chords: {
-    sound: "Crushed arp pluck", player: "ARP", plays: "line", pan: -12, echo: 40, reverb: 10,
-    effect: {type: "crush", amount: 75, mix: 80},
-  },
-  lead: {
-    sound: "Square lead", player: "SQUARE", sings: "RAP", level: -1, dark: 2, pan: 12, echo: 25,
-    reverb: 10, effect: {type: "crush", amount: 60, mix: 60},
-    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
-  },
+  beat: {style: "machine", open: 0},
+  bass: {sound: "Chip triangle bass", player: "TRIANGLE", level: 3},
+  chords: {sound: "Chip thin pulse", player: "PULSE TWO", level: -2, pan: -10},
+  lead: {sound: "Chip vibrato lead", player: "PULSE ONE", level: 1, pan: 10},
   bassline: {style: "synth octaves"},
   comping: {style: "arpeggiator"},
-  melody: {style: "chip"},
+  melody: {style: "chip", by: {riff: 3, arpeggio: 1, sequence: 2}, notes: [6, 11]},
   style: {sound: "chip", mix: "CHIP"},
+}
+
+let reading = {
+  defines: [
+    "The sound chip of a home computer or games console",
+    "Three or four voices, no more",
+    "Chords broken into very fast runs",
+    "Tunes that bear being heard a hundred times",
+  ],
+  tempo: [100, 180],
+  meter: ["4/4"],
+  scale: ["major", "penta major"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["triangle", "pulse one", "pulse two", "kick"],
+  lacks: ["piano", "singer", "guitar", "strings"],
+  rhythm: "Straight and quick, noise bursts for drums, the bass in octaves.",
+  melody: "Busy, clear and bright, with wide leaps, trills and a shiver on long notes.",
+  harmony: "Pop chords in a major key, spelled out note by note by one voice.",
+  instruments: "Two pulse waves, a triangle and noise on one machine; three voices with filters on another; four samples on a third.",
+  form: "Short parts in a ring, made to loop under a game; a jingle when the level is cleared.",
+  production: "No reverb, no mixer: tone comes from changing the pulse width sixty times a second.",
+  who: "Koji Kondo, Rob Hubbard, Martin Galway, Hirokazu Tanaka, Yuzo Koshiro; the demo and tracker scenes; Bit Shifter and Anamanaguchi",
+  where: "Kyoto and Tokyo; Britain and Scandinavia for home computers",
+  when: "From about 1980; as music for its own sake from the 1990s",
+  from: ["arcade games", "synth-pop", "Yellow Magic Orchestra"],
+  led_to: ["Bitpop", "tracker music", "skweee", "game scores"],
+  hear: [
+    "Super Mario Bros. Ground Theme, Koji Kondo, 1985",
+    "Monty on the Run, Rob Hubbard, 1985",
+    "Commando, Rob Hubbard, 1985",
+  ],
+  articles: ["Chiptune"],
+  sure: "well",
+  own: ["The composers named and the pieces to hear"],
+  cannot: ["A drum cannot steal the bass voice for a moment, as it did on three-voice chips"],
 }

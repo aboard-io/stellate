@@ -1,29 +1,75 @@
-# NEOCLASSICAL
+# NEOCLASSICAL: a piano with felt on its hammers, recorded so close that the keys can be heard. A broken chord
+# goes round, a small tune sits on it, a cello joins, then a quartet and a low synthesizer; at the end the piano
+# is alone again.
 let genre = {
   name: "NEOCLASSICAL", from: "AMBIENT", group: "MODERN CLASSICAL", year: 2011, place: "Berlin",
-  tempo: 86, scale: "minor", tune_scale: "minor",
+  tempo: [72, 92], key: ["A", "E", "C"], scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "sevenths", follow: "degree",
-    verse: [[1, 1, 6, 6, 3, 3, 7, 7], [1, 6, 4, 5, 1, 6, 3, 7]],
-    chorus: [[1, 1, 6, 6, 3, 3, 7, 7], [1, 6, 3, 4]], bridge: [1, 5, 6, 4],
+    voicing: "triads", follow: "degree",
+    verse: [[1, 1, 6, 6, 3, 3, 7, 7], [1, 6, 3, 7], [1, 1, 4, 4, 6, 6, 3, 3]],
+    chorus: [[6, 6, 3, 3, 7, 7, 1, 1], [4, 6, 1, 7]], bridge: [4, 4, 6, 6], held: false,
   },
-  form: {energy: "auto"},
+  form: {
+    sections: [{role: "verse", name: "Piano", bars: 8, with: ["chords"]}, {role: "verse", name: "Tune", bars: 8, with: ["chords", "lead"]}, {role: "verse", name: "Cello", bars: 8, with: ["chords", "lead", "counter"]}, {role: "chorus", name: "Quartet", bars: 16, with: ["chords", "lead", "counter", "texture", "bass"]}, {role: "bridge", name: "Nearly nothing", bars: 4, with: ["texture"]}, {role: "chorus", name: "Quartet", bars: 8, with: ["chords", "lead", "counter", "texture", "bass"]}, {role: "verse", name: "Piano", bars: 8, with: ["chords", "lead"]}, {role: "outro", name: "Last chord", bars: 2}],
+  },
   dials: {
-    room: none, drone: none, layers: 30, broken: 40, slows: 25, touch: 60, space: none,
+    room: none, layers: none, rubato: 30, slows: 40, swells: 40, contrast: 35, touch: 28,
+    space: 62,
   },
   drums: {
     rim: [],
     echo: 30, reverb: 60,
   },
-  bass: {sound: "Double bass, model", player: "UPRIGHT", level: 3, reverb: 42},
+  bass: {
+    sound: "Ladder bass", player: "LOW SYNTH", level: -4, dark: 2, reverb: 20,
+  },
   chords: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", level: -2, pan: -21, reverb: 60,
-    grows: {type: "CLOUD", low: 10, high: 28},
+    sound: "Upright piano, model", player: "FELT PIANO", level: 1, dark: 2, pan: -6, reverb: 45,
   },
   lead: {
-    sound: "Glass pad", player: "SINGER", level: -2, pan: 12, echo: 58, reverb: 60,
+    sound: "Upright piano, model", player: "FELT PIANO", level: 6, dark: 2, pan: 6, echo: 0,
+    reverb: 45,
   },
-  bassline: {style: "romantic"},
+  bassline: {style: "film low"},
   comping: {style: "minimal"},
-  melody: {style: "soft piano"},
+  melody: {style: "soft piano", notes: [2, 6]},
+  texture: {
+    sound: "String quartet, model", plays: "held", player: "QUARTET", level: -6,
+  },
+  counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: -3},
+  style: {sound: "classical"},
+}
+
+let reading = {
+  defines: [
+    "Classical instruments with the ear of an electronic studio",
+    "A soft piano, recorded very close",
+    "Small repeating patterns in minor",
+    "A slow rise and a return to quiet",
+  ],
+  tempo: [60, 110],
+  meter: ["4/4", "3/4"],
+  scale: ["minor", "penta minor"],
+  chords: "few",
+  has: ["piano", "cello", "quartet", "synth"],
+  lacks: ["drum kit", "singer"],
+  rhythm: "Even broken chords in eighths, slowing at the ends of phrases like breath.",
+  melody: "A few notes over the pattern, simple enough to hum.",
+  harmony: "Four triads in minor, each for a bar or two.",
+  instruments: "Upright piano with felt between hammer and string, string quartet, cello, analogue synthesizer, tape delay.",
+  form: "Piano alone; cello; the quartet and the low synthesizer; and the piano as it was.",
+  production: "Microphones inside the piano: the action, the pedal and the pianist’s breath are part of it.",
+  who: "Max Richter, Nils Frahm, Olafur Arnalds, Johann Johannsson, Hauschka, Dustin O’Halloran",
+  where: "Berlin, Reykjavik and London; labels such as Erased Tapes and 130701",
+  when: "From about 2002; many listeners since 2011",
+  from: ["minimal music", "ambient", "romantic piano music", "film scores"],
+  led_to: ["quiet piano playlists", "film and television scores"],
+  hear: [
+    "On the Nature of Daylight, Max Richter, 2004",
+    "Says, Nils Frahm, 2013",
+    "Felt, Nils Frahm, 2011",
+  ],
+  articles: ["Nils Frahm", "Max Richter", "Contemporary classical music"],
+  sure: "well",
+  own: ["Johannsson, Hauschka and O’Halloran", "The felt between hammer and string"],
 }

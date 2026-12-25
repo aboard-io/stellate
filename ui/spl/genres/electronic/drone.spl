@@ -1,32 +1,78 @@
-# DRONE
+# DRONE: one chord, held. Two or three pitches tuned pure, a viola, a violin, a voice and a hum, each entering
+# quietly and staying. The music is what happens between the notes when nothing else does.
 let genre = {
-  name: "DRONE", group: "AMBIENT", year: 1964, place: "New York", tempo: 70, key: "D",
-  scale: "minor", tune_scale: "minor",
+  name: "DRONE", group: "AMBIENT", year: 1964, place: "New York", tempo: 60,
+  key: ["G", "D", "C"], scale: "mixolydian", tune_scale: [0, 5, 7, 10], tuning: "JUST",
   harmony: {
-    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
-    bridge: [1, 1, 1, 1], held: true,
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
-  form: {plan: "arc"},
-  dials: {room: 30, drone: 80, layers: 30, clusters: 20, swells: 40, space: 72},
+  form: {
+    energy: "arc", even: true,
+    sections: [{role: "verse", name: "Hum", bars: 8, with: ["drone"]}, {role: "verse", name: "Bowed string", bars: 8, with: ["drone", "bass"]}, {role: "verse", name: "Second string", bars: 12, with: ["drone", "bass", "counter"]}, {role: "verse", name: "Voice", bars: 16, with: ["drone", "bass", "counter", "lead"]}, {role: "verse", name: "Gong", bars: 12, with: ["drone", "bass", "counter", "lead", "texture"]}, {role: "verse", name: "Strings leave", bars: 8, with: ["drone", "bass"]}, {role: "verse", name: "Hum", bars: 8, with: ["drone"]}],
+  },
+  dials: {drone: 90, rubato: 20, swells: 45, touch: 30, space: 70},
   drums: {
     plays: false, kit: "Hand drum kit, sampled", level: 1, echo: 30, reverb: 60,
   },
   bass: {
-    sound: "Swelling string drone", player: "DRONE STRING", level: 3, reverb: 49,
-    effect: {type: "chorus", amount: 60, mix: 100},
+    sound: "Cello, model", player: "CELLO",
+    line: [[0, 1, 64]],
+    level: 10, reverb: 35,
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -5, chorus: 40,
-    echo: 30, reverb: 60, effect: {type: "flanger", amount: 30, mix: 80},
-    moves: {shape: "wobble", depth: 25, every: "4 bars"},
+    sound: "Viola, model", player: "VIOLA",
+    line: [[0, 5, 64]],
+    plays: "line", level: -3, pan: -20, reverb: 35,
   },
   lead: {
-    sound: "Glass pad", player: "SINGER", phrases: "long", sings: "AIRY", level: -2, dark: 2,
-    pan: 4, echo: 58, reverb: 60, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TANK", low: 10, high: 25},
+    sound: "Alto, sung", player: "VOICE", phrases: "long", sings: "CHANT", level: -4, pan: 10,
+    reverb: 50,
   },
-  bassline: {style: "drone"},
-  comping: {style: "drone"},
-  melody: {style: "ambient", notes: [1, 1], rests: 80, range: [-7, 5], repeats: 30},
+  melody: {
+    style: "ambient", notes: [1, 1], held: 100, rests: 55, range: [1, 5], repeats: 60,
+  },
+  drone: {sound: "Slow FM drone", plays: "drone", player: "HUM", level: 0},
+  texture: {
+    sound: "Bowed metal, sampled", plays: "unison", player: "GONG", level: -14,
+  },
+  counter: {sound: "Viola, model", plays: "held", player: "VIOLA", level: -4},
   style: {sound: "ambient", mix: "AMBIENT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "Notes held for a very long time",
+    "Harmony that stands still",
+    "Pitches tuned to pure ratios, so that they beat or lock",
+    "Loudness and tone as the only events",
+  ],
+  tempo: [50, 80],
+  meter: ["4/4"],
+  scale: ["mixolydian"],
+  chords: "none",
+  has: ["cello", "viola", "voice", "hum", "gong"],
+  lacks: ["drum kit", "piano"],
+  rhythm: "None. A player begins, and later stops. The beating between two close pitches is the only pulse.",
+  melody: "None. Listen for the overtones that seem to sing above the strings.",
+  harmony: "The home note, fourth, fifth and flat seventh, for as long as it lasts.",
+  instruments: "Viola, violin, cello, voices, sine tones, bowed gong; elsewhere tanpura, organ, amplifiers.",
+  form: "It is entered rather than begun. Players join one by one and leave the same way.",
+  production: "Loud, close amplification in a room made for it, with coloured light.",
+  who: "La Monte Young and Marian Zazeela, Tony Conrad, John Cale; later Eliane Radigue and Phill Niblock",
+  where: "New York, with older cousins in India, Japan and Byzantine chant",
+  when: "From Trio for Strings, 1958, and the Theatre of Eternal Music, about 1962",
+  from: ["Indian music and its tanpura", "gagaku", "organum", "serial music"],
+  led_to: ["ambient", "minimal music", "the Velvet Underground", "drone metal"],
+  hear: [
+    "Trio for Strings, La Monte Young, 1958",
+    "Four Violins, Tony Conrad, 1964",
+    "Trilogie de la Mort, Eliane Radigue",
+  ],
+  articles: ["Drone music", "La Monte Young", "Theatre of Eternal Music"],
+  sure: "well",
+  own: ["Four Violins", "That it is entered rather than begun"],
+  cannot: [
+    "The program counts it in 4/4; the music itself has no beat",
+    "Three minutes, where a performance may last a night",
+  ],
 }

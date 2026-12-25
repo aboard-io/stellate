@@ -1,29 +1,76 @@
-# AMBIENT: no beat and no cadence. Long notes in one mode, each layer on its own length, so that they never line
-# up twice.
+# AMBIENT: no beat and no cadence. A few piano notes, a few sung ones, a bell, each on a loop of its own length,
+# so that they never meet twice in the same way. It can be listened to or not.
 let genre = {
-  name: "AMBIENT", from: "DRONE", year: 1978, place: "London", tempo: [60, 72], scale: "lydian",
-  tune_scale: "lydian",
+  name: "AMBIENT", from: "DRONE", year: 1978, place: "London", tempo: [56, 68],
+  key: ["F", "C", "D"], scale: "major", tune_scale: "penta major", tuning: none,
   harmony: {
-    voicing: "ninths", verse: [[1, 1, 1, 1], [1, 1, 2, 2]], bridge: [2, 2, 1, 1],
+    voicing: "ninths", verse: [1, 1, 4, 4], chorus: [[1, 1, 4, 1], [4, 4, 1, 1]],
   },
-  form: {energy: "wave"},
-  dials: {
-    room: 25, drone: 25, layers: 25, clusters: none, rubato: 30, swells: 35, touch: 65,
+  form: {
+    energy: "auto",
+    sections: [{role: "verse", name: "Piano", bars: 8, with: ["lead", "texture"]}, {role: "verse", name: "Voices", bars: 8, with: ["lead", "texture", "chords", "voice"]}, {role: "verse", name: "Bell", bars: 12, with: ["lead", "texture", "chords", "counter"]}, {role: "verse", name: "All, far apart", bars: 16}, {role: "verse", name: "Voices only", bars: 8, with: ["chords", "voice", "texture"]}, {role: "verse", name: "Piano", bars: 8, with: ["lead", "texture"]}],
   },
+  dials: {room: 35, drone: none, layers: 0, rubato: 35, swells: 25, space: 90},
   drums: {
     rim: [8],
     echo: 60, reverb: 90,
   },
-  bass: {player: "DRONE", level: -1, reverb: 60},
+  bass: {
+    sound: "Sub bass", player: "LOW TONE",
+    line: [[0, 1, 32]],
+    level: -6, reverb: 30,
+  },
   chords: {
-    sound: {"FM pad": 3, "Soft saw pad": 3, "Space choir pad, sampled": 2, "Warm pad, sampled": 2},
-    player: "PAD", level: 0, pan: -15, reverb: 90, grows: {type: "CLOUD", low: 8, high: 24},
+    sound: {"Soft saw pad": 3, "Warm pad, sampled": 2, "FM pad": 2}, player: "PAD",
+    plays: "chords", level: -6, pan: -12, reverb: 80,
   },
   lead: {
-    sound: {"Tubular bells, model": 2, "Grand piano, model": 4, "Glass pad": 2},
-    player: "BELLS", level: 1, pan: 15, echo: 75, reverb: 100, grows: none,
+    sound: "Grand piano, model", player: "PIANO", sings: none, level: 3, pan: 8, echo: 45,
+    reverb: 80,
   },
   comping: {style: "slow pads"},
-  melody: {style: "ambient"},
-  texture: {sound: "Worn piano pad", level: -29},
+  melody: {style: "ambient", notes: [1, 4], rests: 50},
+  texture: {sound: "Worn piano pad", plays: "held", player: "TAPE LOOP", level: -10},
+  counter: {
+    sound: "Tubular bells, model", plays: "skeleton", player: "BELL", level: -7,
+  },
+  voice: {sound: "Alto trio, sung", plays: "counter", player: "VOICES", level: -6},
+}
+
+let reading = {
+  defines: [
+    "Quiet music that allows more than one way of listening",
+    "No beat",
+    "Loops of unequal length that keep falling into new patterns",
+    "A place more than a story",
+  ],
+  tempo: [50, 80],
+  meter: ["4/4"],
+  scale: ["penta major", "major"],
+  chords: "few",
+  has: ["piano", "voices", "bell", "pad", "tape loop"],
+  lacks: ["drum kit", "bass guitar"],
+  rhythm: "None to count. Notes fall like drips, at intervals of their own.",
+  melody: "Three or four notes on a piano, with a long wait after them.",
+  harmony: "One major chord, or two that lean on each other.",
+  instruments: "Piano, a few women’s voices, bells, synthesizers, tape recorders.",
+  form: "No beginning or end that matters. Things overlap by chance within a plan.",
+  production: "Tape slowed and looped, long reverberation, everything soft at the edges and level.",
+  who: "Brian Eno, with Robert Wyatt and Harold Budd; Hiroshi Yoshimura, Laraaji, the Orb, Aphex Twin",
+  where: "London; Eno wrote of hearing music at the level of rain outside",
+  when: "Named in 1978 by Music for Airports; tried since 1975",
+  from: ["Satie’s furniture music", "minimal music", "drone", "kosmische Musik"],
+  led_to: ["chill-out", "ambient techno", "dark ambient", "new age"],
+  hear: [
+    "1/1, from Ambient 1: Music for Airports, Brian Eno, 1978",
+    "The Pearl, Harold Budd and Brian Eno, 1984",
+    "Music for Nine Post Cards, Hiroshi Yoshimura, 1982",
+  ],
+  articles: ["Ambient music", "Ambient 1: Music for Airports"],
+  sure: "well",
+  own: ["Harold Budd and Hiroshi Yoshimura among the pieces to hear"],
+  cannot: [
+    "The program counts it in 4/4; the music itself has no beat",
+    "Loops cannot have lengths that share no measure; players are only set apart",
+  ],
 }

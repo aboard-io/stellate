@@ -1,24 +1,82 @@
-# ZODIAK
+# ZODIAK: a back room in West Berlin, painted black. Amplifiers for anyone who comes: a droning organ, a bowed
+# cello, a guitar turned up until it howls, a flute, a drummer who keeps no time. No tune is agreed on; they
+# listen, and it gathers, and it falls apart.
 let genre = {
-  name: "ZODIAK", from: "TAPEMUSIC", year: 1968, place: "Berlin", tempo: 84,
-  harmony: {
-    voicing: "sevenths", verse: [[1, 1, 4, 4, 6, 6, 5, 5], [1, 1, 2, 2, 7, 7, 1, 1]],
+  name: "ZODIAK", from: "TAPEMUSIC", year: 1968, place: "Berlin", tempo: [66, 84],
+  key: ["D", "E"], scale: "phrygian", tune_scale: "phrygian",
+  harmony: {held: true},
+  form: {
+    energy: "arc",
+    sections: [{role: "verse", name: "Organ", bars: 8, with: ["drone", "chords"]}, {role: "verse", name: "Cello and flute", bars: 12, with: ["drone", "bass", "counter"]}, {role: "verse", name: "Something falls", bars: 4, with: ["percussion", "bass"]}, {role: "verse", name: "Drums gather", bars: 12, with: ["drums", "chords", "drone", "bass"], tempo: 112}, {role: "chorus", name: "Guitar", bars: 16, with: ["drums", "chords", "drone", "bass", "lead"], tempo: 128}, {role: "verse", name: "Ruins", bars: 8, with: ["chords", "counter", "percussion"], tempo: 80}, {role: "verse", name: "Organ", bars: 8, with: ["drone"]}],
   },
+  practice: "flexible",
   dials: {
-    leaps: none, drone: 40, dropouts: none, clusters: 25, swells: 30, contrast: none, wear: 15,
+    bends: 25, leaps: none, drone: 45, dropouts: none, rubato: 40, swells: 55, contrast: none,
+    space: none, echo: 60, dirt: 45, wear: none,
   },
-  bass: {reverb: 41},
+  drums: {
+    kick: [0, {at: 7, chance: 40}, {at: 11, chance: 40}],
+    snare: [{at: 5, chance: 45}, {at: 9, chance: 35}, {at: 14, chance: 50}],
+    hat: [{at: 2, chance: 60}, 4, {at: 7, chance: 50}, {at: 10, chance: 60}, 12],
+    tom: [{at: 3, chance: 40}, {at: 6, chance: 50}, {at: 8, chance: 45}, {at: 13, chance: 50}, {at: 15, chance: 40}],
+    bell: [{at: 0, chance: 50}, {at: 10, chance: 30}],
+    then: [{tom: [0, 3, 6, 8, 11], kick: [0, 8]}, {}, {snare: [2, 3, 7, 10, 14], bell: [0]}],
+    plays: true, kit: "Jazz kit, model", level: 9, echo: 35, reverb: 45,
+  },
+  beat: {style: "drummer", kicks: 70, ghosts: 40},
+  bass: {sound: "Cello, model", player: "CELLO", level: 7, echo: 30, reverb: 40},
   chords: {
-    sound: "Cello, model", player: "CELLO", level: -2, pan: -24, grows: none,
+    sound: "Tonewheel organ, model", player: "ORGAN", plays: "chords", level: -1, pan: -16,
+    echo: 50, reverb: 45,
   },
   lead: {
-    sound: "Glass pad", player: "SINGER", level: -2, pan: 16,
-    grows: {type: "TANK", low: 10, high: 26},
+    sound: "Electric guitar, model", player: "GUITAR", level: 2, pan: 14, echo: 60, reverb: 40,
+    effect: {type: "fuzz", amount: 75, mix: 90},
   },
-  bassline: {style: "sequencer"},
-  comping: {style: "slow pads"},
+  bassline: {style: "drone and pulse"},
+  comping: {style: "drone"},
   melody: {
-    style: "machine pattern", by: {tones: 2, riff: 1}, notes: [1, 5], held: 80, rests: 60,
-    leaps: 46,
+    style: "long tones", by: {tones: 2, riff: 1}, notes: [2, 6], rests: 30, leaps: 55,
   },
+  percussion: {
+    sound: "World kit, model",
+    steps: {open_hat: [{at: 3, chance: 60}, 17, {at: 29, chance: 50}], clap: [{at: 6, chance: 50}, 22, 23, 25], rim: [{at: 11, chance: 50}, {at: 30, chance: 60}]},
+    bars: 2, player: "GLASS, PEAS", level: -4,
+  },
+  drone: {sound: "Tuned noise", plays: "drone", player: "SHORT WAVE", level: -10},
+  counter: {sound: "Flute, model", plays: "own", player: "FLUTE", level: -3},
+}
+
+let reading = {
+  defines: [
+    "Free playing with no tune or key agreed",
+    "Loud amplification and long echoes",
+    "Organ, cello, guitar and found objects together",
+    "Shape by gathering and falling apart",
+  ],
+  tempo: [60, 140],
+  meter: ["4/4"],
+  scale: ["phrygian", "minor"],
+  chords: "one",
+  has: ["organ", "cello", "guitar", "flute", "jazz tom|jazz snare"],
+  lacks: ["singer", "piano"],
+  rhythm: "The drummer rolls and scatters without keeping time; the pace rises and sinks with the crowd.",
+  melody: "Howls and long bends on guitar, a flute that wanders. No theme.",
+  harmony: "A held organ chord, and whatever collides with it.",
+  instruments: "Organ, cello, electric guitar, flute, drums, echo machines, radio, broken glass and dried peas.",
+  form: "It goes on until it stops. Out of a hum come drums, then the guitar, then wreckage, then the hum.",
+  production: "Two tracks in an empty factory, full of echo and overload.",
+  who: "Conrad Schnitzler, Hans-Joachim Roedelius and Boris Schaak opened the club; Tangerine Dream, Kluster, Ash Ra Tempel and Human Being played there",
+  where: "The Zodiak Free Arts Lab, Hallesches Ufer, West Berlin",
+  when: "1968 and 1969",
+  from: ["free jazz", "psychedelic rock", "electronic music from Cologne", "fluxus"],
+  led_to: ["Berlin School", "kosmische Musik", "industrial music"],
+  hear: [
+    "Electronic Meditation, Tangerine Dream, 1970",
+    "Klopfzeichen, Kluster, 1970",
+  ],
+  articles: ["Zodiak Free Arts Lab", "Electronic Meditation"],
+  sure: "fairly",
+  own: ["Klopfzeichen", "Fluxus as a source"],
+  cannot: ["Players who really ignore one another’s time"],
 }
