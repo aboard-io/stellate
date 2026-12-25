@@ -13,7 +13,7 @@ const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), DIR = path.
 // ---------------------------------------------------------------- the file, as it has always been written
 // (a genre a line; x and y as decimals even when whole; letters past ASCII escaped; `place` before `yearSource` when
 // the date is Stellate's own, after it otherwise, and left out when nobody agrees where)
-const KEYS = ['name', 'folder', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'turns', 'timeline', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
+const KEYS = ['name', 'folder', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'turns', 'timeline', 'octaves', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
   'sounds', 'who', 'look', 'amp', 'flags', 'drums', 'themes', 'glue', 'console', 'trim', 'tone', 'colour', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'changes', 'then', 'blend', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'as', 'notes', 'tags', 'bpmLo', 'bpmHi', 'progs', 'tunes', 'beats', 'sections', 'vars', 'vary', 'each', 'barsLo', 'barsHi', 'must', 'norep', 'curve', 'lift', 'code', 'x', 'y', 'placed', 'order', 'parent', 'kin', 'year'];
 const dec = n => Number.isInteger(n) ? n + '.0' : String(n);
 const ascii = s => s.replace(/[\u0080-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
@@ -80,18 +80,20 @@ const HOST = { song: () => ({}), has: () => false, check: () => [], exec: () => 
 // who stands where in the machine's band picture, by who plays
 const looks = who => { const of = (w, own) => /SINGER|CHOIR|VOX|MC|CANTE|BARITONE/.test(w) ? 'SINGER' : /GUITAR|GTR|OUD|LUTE|BANJO|SITAR|KOTO|DULCIMER|TAR$/.test(w) ? 'GUITAR' : /SAX|FLUTE|TRUMPET|HORN|FIDDLE|VIOLIN|CELLO|CLARINET|SHAKU|BRASS/.test(w) ? 'HORN' : /SYNTH|PAD|ARP|STAB|SQUARE/.test(w) ? 'SYNTH' : own; return [of(who[1] || '', 'KEYS'), of(who[2] || '', 'KEYS')]; };
 
-/** every genre's script run, each after the one it is from: { maps, wholes, genres } by name, in the index's order */
+/** every genre's script run, each after the one it is from: { maps, wholes, genres, readings } by name, in the index's order */
 async function run(names, need) {
   const W = loadSpl(), Spl = W.S88Spl, D = W.S88D, read = f => JSON.parse(fs.readFileSync(path.join(UI, 'presets', f), 'utf8'));
   const list = d => (Array.isArray(d) ? d : d.presets || d.patches || d.kits || Object.values(d)).map(p => String(p.name).toUpperCase());
   const have = f => { const s = new Set(list(read(f)).map(n => n.toLowerCase())); return n => s.has(n.toLowerCase()); };
   const o = { Spl, host: HOST, sound: have('patches.json'), kit: have('kits.json'), tuning: n => (D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t };
-  const maps = new Map(), wholes = new Map(), genres = new Map(), src = new Map(), at = folders();
+  const maps = new Map(), wholes = new Map(), genres = new Map(), readings = new Map(), src = new Map(), at = folders();
   for (const id of names) {
     const file = fileOf(id, at), where = path.relative(ROOT, file), text = fs.readFileSync(file, 'utf8'), session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, r = await Spl.run(text, HOST, session);
     if (!r.ok) throw Error(where + ':' + r.line + ': ' + r.error);
     const m = session.vars.get('genre'); if (!m || !m.name) throw Error(where + ' makes no genre. Write let genre = {name: ...}');
     if (slug(m.name) !== id) throw Error(where + ' makes ' + m.name + ': its file would be ' + slug(m.name) + '.spl');
+    // what the music is, beside what is played: checked for its shape here, against the songs by tools/genre-check.js
+    const reading = session.vars.get('reading'); if (reading) { const wrong = require('./genre-check.js').shape(reading); if (wrong.length) throw Error(where + ': the reading: ' + wrong.join('. ')); readings.set(m.name, JSON.parse(JSON.stringify(reading))); }
     maps.set(m.name, JSON.parse(JSON.stringify(m))); src.set(m.name, [where, text]);
   }
   const open = new Set(), whole = name => {
@@ -104,7 +106,7 @@ async function run(names, need) {
     genres.set(name, made.genre); return w;
   };
   for (const name of need || maps.keys()) whole(name);
-  return { maps, wholes, genres };
+  return { maps, wholes, genres, readings };
 }
 
 async function build(only) {

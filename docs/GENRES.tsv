@@ -67,7 +67,7 @@ BOY BAND	TEEN POP	dance-pop	Orlando	1997	stellate	SONG	4/4			96	MAJOR	MAJOR	Twel
 BREAKBEAT	BREAKS	breakbeat	London	1990	common	DANCE	4/4			133	DORIAN	DORIAN	Room kit, sampled	Acid bass	Rave chord stab	Sync lead	BREAKBEAT	—
 BRISTOLSOUND	DOWNTEMPO	chill	Bristol	1998	stellate	SONG	4/4			80	PHRYGIAN	PHRYGIAN	Room kit, sampled	Upright bass, model	Soft saw pad	Lead singer, sung	TRIP HOP	—
 BRITPOP	INDIE ROCK	rock	Manchester	1994	stellate	SONG	4/4			92	MIXOLYDIAN	MIXOLYDIAN	Standard kit, sampled	Picked bass, model	Tonewheel organ, model	Lead singer, sung	ROCK	—
-BULGARIAN	BALKAN	world	Sofia	1975	stellate	ARC	7/8			96	PHRYGIAN	PHRYGIAN	World kit, sampled	Upright bass, model	Soprano quartet, sung	Lead singer, sung	BALKAN	meter alternatives
+BULGARIAN	BALKAN	world	Sofia	1952	stellate	CUSTOM	7/8			182	PHRYGIAN	PHRYGIAN	World kit, model	Double bass, model	Mandolin, model	Soprano quartet, sung	BALKAN	meter alternatives
 CAJUN	LOUISIANA	folk	New Orleans	1928	stellate	STROPHIC	4/4			120	MAJOR	MAJOR	Room kit, sampled	Upright bass, model	Accordion, model	Lead singer, sung	CAJUN	—
 CALYPSO	TRINIDAD	reggae	Port of Spain	1956	stellate	SONG	4/4			120	MAJOR	MAJOR	Hand drum kit, sampled	Upright bass, model	Steel pan, model	Lead singer, sung	CARIBBEAN	—
 CANTOPOP	EAST ASIAN POP	dance-pop	Hong Kong	1984	stellate	SONG	4/4			86	MAJOR	MAJOR	Twelve-bit kit, sampled	Finger bass, model	Bell piano, FM	Lead singer, sung	EAST ASIAN	—
@@ -95,7 +95,7 @@ COLD WAVE	POST-PUNK	goth	Rennes	1979	stellate	SONG	4/4			142	MINOR	MINOR	Rhythm 
 COLLEGE ROCK	INDIE ROCK	rock	Athens	1983	stellate	SONG	4/4			108	MAJOR	MAJOR	Standard kit, sampled	Picked bass, model	Electric guitar, model	Lead singer, sung	INDIE ROCK	—
 COLOGNE	STUDIO EXPERIMENTS	ambient	Cologne	1956	stellate	ARC	4/4			88	PHRYGIAN	PHRYGIAN		Grand piano, model	Glass harmonica	Ring-mod bell	SYNTH	—
 CONCERT	CLASSICAL	classical	Berlin	1826	stellate	ARC	4/4			152	MAJOR	MAJOR		Double bass, model	Flute, model	Cello, model	CLASSICAL	—
-CONCERTO	BAROQUE	classical	Venice	1725	stellate	ARC	4/4			120	HARMONIC MIN	MINOR		Double bass, model	Harpsichord, model	Grand piano, model	CLASSICAL	—
+CONCERTO	BAROQUE	classical	Rome	1698	stellate	CUSTOM	4/4			110	HARMONIC MIN	MINOR		Cello, model	Harpsichord, model	Violin, model	CLASSICAL	—
 CONGORUMBA	CENTRAL AFRICAN	world	Kinshasa	1960	stellate	ARC	4/4			116	MAJOR	MAJOR	Acoustic kit, sampled	Finger bass, model	Electric guitar, model	Lead singer, sung	AFRO	—
 CONSCIOUS	HIP-HOP	hip-hop	Long Island	1988	stellate	RAP	4/4			105	MINOR	MINOR	Standard kit, sampled	Slap bass, sampled	Wah guitar, sampled	Lead singer, sung	HIP HOP	—
 CONTENANCE	MEDIEVAL	early	London	1420	stellate	ARC	3/4			94	LYDIAN	MAJOR		Bass choir, sung	Soprano quartet, sung	Soprano quartet, sung	EARLY MUSIC	historical reconstruction
@@ -139,7 +139,7 @@ DREAM POP	SHOEGAZE	shoegaze	London	1984	stellate	SONG	4/4			96	MAJOR	MAJOR	Twelv
 DRILL	HIP-HOP	trap	Chicago	2012	stellate	RAP	4/4			142	MINOR	HARMONIC MIN	Boom kit	Boom sub bass	Upright piano, model	Flute, model	HIP HOP	—
 DRONE	AMBIENT	ambient	New York	1964	stellate	ARC	4/4			70	MINOR	MINOR		Swelling string drone	String section, sampled	Glass pad	AMBIENT	—
 DRUM+BASS	BREAKS	breakbeat	London	1994	stellate	EDM	4/4			172	MINOR	MINOR	Room kit, sampled	Reese bass	Soft saw pad	Tubular bells, model	DRUM+BASS	—
-DUB	JAMAICAN	dub	Kingston	1973	stellate	DUB	4/4			70	MINOR	PENTA MINOR	Standard kit, sampled	Sub bass	Tonewheel organ, model	Melodica, model	DUB	—
+DUB	JAMAICAN	dub	Kingston	1973	stellate	CUSTOM	4/4			70	MINOR	PENTA MINOR	Standard kit, sampled	Sub bass	Tonewheel organ, model	Melodica, model	DUB	—
 DUBSTEP	UK GARAGE	breakbeat	London	2005	stellate	EDM	4/4			140	PHRYGIAN	PENTA MINOR	Boom kit, sampled	Reese bass	Synth pluck	Sync lead	DUBSTEP	—
 DUNGEONSYNTH	AMBIENT	ambient	Notodden	1994	stellate	ARC	4/4			80	MINOR	MINOR		Ladder bass	Soft saw pad	Glass pad	SCORE	—
 DUSSELDORF	ELECTRONIC	synthpop	Düsseldorf	1977	stellate	SONG	4/4			120	MINOR	MINOR	Electro kit	Ladder bass	Ladder bass	Lead singer, sung	SYNTHPOP	—
@@ -176,8 +176,8 @@ FUNK CARIOCA	BRAZILIAN	breakbeat	Rio de Janeiro	2022	stellate	DANCE	4/4			130	MI
 FUNK ROCK	FUNK	funk	Los Angeles	1984	stellate	SONG	4/4			95	MINOR	BLUES	Standard kit, sampled	Slap bass, sampled	Wah guitar, sampled	Soprano quartet, sung	FUNK	—
 FURNITURE	PIANO MUSIC	ambient	Paris	1888	stellate	ARC	3/4			73	LYDIAN	LYDIAN		Grand piano, model	Grand piano, model	Grand piano, model	CLASSICAL	—
 G-FUNK	HIP-HOP	hip-hop	Los Angeles	1992	stellate	RAP	4/4			92	DORIAN	DORIAN	Boom kit, sampled	Ladder bass	Tine piano, model	Saw lead	HIP HOP	—
-GAGAKU	JAPANESE COURT	world	Nara	752	stellate	ARC	4/4			72	DORIAN	DORIAN		Swelling string drone	Harmonium, model	Shehnai, sampled	EAST ASIAN	instrument proxy
-GAMELAN	INDONESIAN	world	Surakarta	1956	stellate	ARC	4/4	INTERLOCK		100	PELOG	PELOG	Hand drum kit, sampled	Gong, sampled	Gamelan, FM	Gamelan, FM	GAMELAN	12-TET approximation, instrument proxy
+GAGAKU	JAPANESE COURT	world	Nara	701	stellate	CUSTOM	4/4			60	DORIAN	Ritsu		Oud, model	Harmonium, model	Reed pipe, built	ANCIENT	instrument proxy
+GAMELAN	INDONESIAN	world	Surakarta	1365	stellate	CUSTOM	4/4	HETEROPHONY		115	PELOG	Pelog nem	World kit, model	Bell plate, model	Gamelan, FM	Gamelan, FM	GAMELAN	instrument proxy
 GARAGE	UK GARAGE	house	London	1999	stellate	DANCE	4/4			131	MINOR	PENTA MINOR	Club kit	Tonewheel organ, model	Tine piano, model	Lead singer, sung	UK GARAGE	—
 GARAGE ROCK	HARD-ROCK	hard-rock	Portland	1963	stellate	SONG	4/4			126	MIXOLYDIAN	BLUES	Power kit, sampled	Picked bass, model	Crunch guitar, sampled	Soprano quartet, sung	PUNK	—
 GEORGIAN	GEORGIAN VOCAL	choral	Tbilisi	1966	stellate	ARC	4/4			76	MIXOLYDIAN	MIXOLYDIAN		Bass choir, sung	Soprano quartet, sung	Lead singer, sung	BALKAN	—
@@ -194,7 +194,7 @@ GOTHSYNTH	SYNTHPOP	synthpop	Basildon	1990	stellate	SONG	4/4			118	MINOR	MINOR	Rh
 GQOM	SA CLUB	house	Durban	2016	stellate	DANCE	4/4			125	PHRYGIAN	PENTA MINOR	Club kit	Sub bass	String section, sampled	Lead singer, sung	HOUSE	—
 GRAND OPERA	OPERA	opera	Paris	1831	stellate	ARC	4/4			130	MAJOR	MAJOR	Orchestral kit, sampled	Double bass, model	String section, sampled	Lead singer, sung	OPERA	—
 GREBO	PUNK	punk	Stourbridge	1990	stellate	PUNK	4/4			148	MINOR	MINOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	PUNK	—
-GREGORIAN	CHANT	chant	Rome	600	stellate	ARC	4/4	RESPONSE		70	DORIAN	DORIAN			Schola, sung	Cantor, sung	CHANT	free timing
+GREGORIAN	CHANT	chant	Metz	750	stellate	ARC	4/4	RESPONSE		70	DORIAN	DORIAN			Schola, sung	Cantor, sung	CHANT	free timing
 GRIME	UK BASS	hip-hop	London	2003	stellate	RAP	4/4			140	PHRYGIAN	PHRYGIAN	Boom kit	Square bass	Square lead	Robot, spoken	HIP HOP	—
 GRUNGE	GRUNGE	grunge	Seattle	1991	stellate	SONG	4/4			120	MINOR	PENTA MINOR	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Lead singer, sung	GRUNGE	—
 GUQIN	CHINESE	world	Beijing	1956	stellate	ARC	4/4			70	PENTA MAJOR	PENTA MAJOR		Swelling string drone	Koto, model	Koto, model	EAST ASIAN	instrument proxy
@@ -209,7 +209,7 @@ HEAVY METAL	METAL	metal	Workington	1969	stellate	SONG	4/4			86	MINOR	PHRYGIAN	Po
 HEAVY PROG	PROG ROCK	hard-rock	Toronto	1975	stellate	SONG	4/4			138	MINOR	BLUES	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	PROG ROCK	—
 HEAVY SOUL	SOUL	soul	Detroit	1968	stellate	SONG	4/4			120	DORIAN	DORIAN	Standard kit, sampled	Slap bass, sampled	Tonewheel organ, model	Lead singer, sung	SOUL	—
 HI-NRG	DISCO	trance	Brixton	1984	stellate	DANCE	4/4			126	MINOR	MINOR	Club kit	Ladder bass	Poly synth	Lead singer, sung	DISCO	—
-HIGHLIFE	WEST AFRICAN	world	Accra	1957	stellate	SONG	4/4	INTERLOCK		116	MAJOR	MAJOR	Acoustic kit, sampled	Finger bass, model	Electric guitar, model	Lead singer, sung	AFRO	—
+HIGHLIFE	WEST AFRICAN	world	Accra	1928	stellate	SONG	4/4			116	MAJOR	MAJOR	Jazz kit, model	Finger bass, model	Electric guitar, model	Lead singer, sung	AFRO	—
 HIP-HOP SOUL	R&B	soul	New York	1992	stellate	SONG	4/4			94	MINOR	MINOR	Boom kit, sampled	Finger bass, model	Tine piano, model	Lead singer, sung	R&B	—
 HIPLIFE	WEST AFRICAN	world	Accra	1998	stellate	DANCE	4/4			100	MAJOR	MAJOR	Boom kit	Finger bass, model	Electric guitar, model	Lead singer, sung	AFRO	—
 HOHLEFELS	ANCIENT	early	Hohle Fels	-33000	stellate	ARC	4/4	FLEXIBLE		55	MINOR	PENTA MINOR		Swelling string drone	Shakuhachi, model	Breath and sine	ANCIENT	historical reconstruction
@@ -218,8 +218,8 @@ HORA	BALKAN	world	Clejani	1986	stellate	SONG	4/4			138	PHRYGIAN	PHRYGIAN		Uprigh
 HORROR SYNTH	SYNTHWAVE	synthpop	Los Angeles	1978	stellate	ARC	4/4			136	MINOR	MINOR	Twelve-bit kit, sampled	Ladder bass	Chorus pad	Gliding lead guitar	SYNTHWAVE	—
 HORRORSCORE	FILM SCORE	orchestral	Bray	1958	stellate	ARC	4/4			76	PHRYGIAN	PHRYGIAN	Orchestral kit, sampled	Upright bass, model	Tubular bells, model	String section, sampled	SCORE	—
 HOT SWING	EARLY JAZZ	vintage	Chicago	1935	stellate	AABA	4/4			184	MINOR	MINOR	Jazz kit, sampled	Upright bass, model	Grand piano, model	Clarinet, model	SWING	—
-HOUSE	HOUSE	house	Chicago	1986	stellate	DANCE	4/4			122	DORIAN	DORIAN	Club kit	Sub bass	FM organ	Synth pluck	HOUSE	—
-HUAYNO	ANDEAN	latin	Cusco	1965	stellate	SONG	4/4			124	MINOR	MINOR	Hand drum kit, sampled	Upright bass, model	Harp, model	Lead singer, sung	LATIN	—
+HOUSE	HOUSE	house	Chicago	1984	stellate	DANCE	4/4			123	DORIAN	DORIAN	Club kit	Sub bass	FM organ	Synth pluck	HOUSE	—
+HUAYNO	ANDEAN	latin	Cusco	1935	stellate	CUSTOM	2/4			98	MINOR	PENTA MINOR	World kit, model	Harp, model	Ukulele, model	Soprano, sung	LATIN	—
 HUI OPERA	CHINESE OPERA	world	Beijing	1790	stellate	ARC	4/4			71	MINOR	PENTA MINOR	Hand drum kit, sampled	Gong, sampled	Erhu, synth	Lead singer, sung	EAST ASIAN	—
 HURRIAN CULT	ANCIENT	early	Ugarit	-1400	stellate	ARC	4/4			57	PHRYGIAN	PHRYGIAN		Harp, model	Harp, model	Lead singer, sung	ANCIENT	historical reconstruction
 HYMN	SACRED VOCAL	choral	Boston	1831	stellate	ARC	4/4			72	MAJOR	MAJOR		Bass choir, sung	Soprano quartet, sung	Soprano quartet, sung	CHORAL	—
@@ -243,7 +243,7 @@ J JAZZ	JAZZ	jazz	Tokyo	1974	stellate	AABA	4/4			76	MINOR	BLUES	Brush kit, sample
 J-POP	EAST ASIAN POP	dance-pop	Tokyo	1999	stellate	SONG	4/4			104	MAJOR	MAJOR	Standard kit, sampled	Finger bass, model	String section, sampled	Lead singer, sung	EAST ASIAN	—
 JAM BAND	ROCK	rock	San Francisco	1972	stellate	SONG	4/4			108	MINOR	MINOR	Acoustic kit, sampled	Picked bass, model	Electric guitar, model	Lead singer, sung	ROCK	—
 JANGLE POP	INDIE ROCK	rock	Manchester	1984	stellate	SONG	4/4			126	MAJOR	MAJOR	Standard kit, sampled	Picked bass, model	Twelve-string, model	Lead singer, sung	INDIE ROCK	—
-JAZZ	JAZZ	jazz	New York	1945	stellate	AABA	4/4			170	MAJOR	MAJOR	Jazz kit, sampled	Upright bass, model	Grand piano, model	Tenor sax, model	JAZZ	—
+JAZZ	JAZZ	jazz	New York	1945	stellate	CUSTOM	4/4			170	MAJOR	MAJOR	Jazz kit, model	Upright bass, model	Grand piano, model	Tenor sax, model	JAZZ	—
 JAZZ FUSION	JAZZ FUSION	jazz	Los Angeles	1977	stellate	SONG	4/4			100	DORIAN	DORIAN	Standard kit, sampled	Finger bass, model	Tine piano, model	Alto sax, model	JAZZ	—
 JAZZ RAP	HIP-HOP	hip-hop	Brooklyn	1993	stellate	RAP	4/4			93	MAJOR	MAJOR	Room kit, sampled	Upright bass, model	Electric guitar, model	Lead singer, sung	HIP HOP	—
 JAZZ WALTZ	JAZZ	jazz	New York	1957	common	AABA	3/4			150	MAJOR	MAJOR	Brush kit, sampled	Upright bass, model	Grand piano, model	Tenor sax, model	JAZZ	—
@@ -254,7 +254,7 @@ JUBILEE QT	SACRED VOCAL	gospel	Nashville	1909	stellate	SONG	4/4	RESPONSE		122	MA
 JUMP BLUES	BLUES	vintage	Los Angeles	1946	stellate	AABA	4/4			158	BLUES	BLUES	Jazz kit, sampled	Upright bass, model	Upright piano, model	Lead singer, sung	SWING	—
 K-POP	EAST ASIAN POP	dance-pop	Seoul	2012	stellate	SONG	4/4			124	MINOR	MINOR	Club kit	Square bass	Poly synth	Lead singer, sung	POP	—
 KHMERROCK	SOUTHEAST ASIAN	rock	Phnom Penh	1970	stellate	SONG	4/4			124	MINOR	PENTA MINOR	Standard kit, sampled	Picked bass, model	Tonewheel organ, model	Lead singer, sung	ROCK	—
-KHYAL	HINDUSTANI	world	Mumbai	1965	stellate	ARC	4/4	DRONE		150	LYDIAN	LYDIAN	Hand drum kit, sampled	Tanpura, synth	Harmonium, model	Lead singer, sung	INDIAN	raga grammar and tala
+KHYAL	HINDUSTANI	world	Delhi	1740	stellate	CUSTOM	4/4	HETEROPHONY		124	LYDIAN	LYDIAN	World kit, model	Tanpura, synth	Harmonium, model	Lead singer, sung	INDIAN	raga grammar and tala
 KIZOMBA	ANGOLAN DANCE	world	Luanda	1995	stellate	SONG	4/4			92	MAJOR	MAJOR	Hand drum kit, sampled	Sub bass	Poly synth	Lead singer, sung	AFRO	—
 KLEZMER	JEWISH	world	New York	1923	stellate	SONG	4/4			120	HARMONIC MIN	HARMONIC MIN	Hand drum kit, sampled	Finger bass, model	Accordion, model	Clarinet, model	KLEZMER	—
 KRAUT	KRAUTROCK	rock	Cologne	1971	stellate	DANCE	4/4			140	DORIAN	DORIAN	Standard kit, sampled	Picked bass, model	Crunch guitar, sampled	Tonewheel organ, model	KRAUTROCK	—
@@ -470,20 +470,20 @@ TANGO	RIO DE LA PLATA	latin	Buenos Aires	1935	stellate	SONG	4/4	FLEXIBLE		118	HA
 TAPEMUSIC	STUDIO EXPERIMENTS	ambient	Paris	1948	stellate	ARC	4/4			88	PHRYGIAN	PHRYGIAN		Swelling string drone	FM pad	Tubular bells, model	AMBIENT	—
 TAPPA	HINDUSTANI	world	Lucknow	1780	stellate	SONG	4/4	DRONE		118	DORIAN	DORIAN	Hand drum kit, sampled	Tanpura, synth	Harmonium, model	Lead singer, sung	INDIAN	raga grammar and tala
 TAQSIM	ARAB MAQAM	world	Cairo	1932	stellate	ARC	4/4	FLEXIBLE		58	HIJAZ	HIJAZ		Swelling string drone	Violin, model	Oud, model	ARABIC	12-TET approximation, free timing
-TARAB	ARAB MAQAM	world	Cairo	1934	stellate	SONG	4/4	RESPONSE		71	MIXOLYDIAN	MIXOLYDIAN	World kit, sampled	Upright bass, model	Harp, model	Lead singer, sung	ARABIC	—
+TARAB	ARAB MAQAM	world	Cairo	1934	stellate	CUSTOM	4/4	HETEROPHONY		75	MAJOR	Rast	World kit, model	Double bass, model	Oud, model	Alto, sung	ARABIC	—
 TASNIF	PERSIAN	world	Tehran	1924	stellate	STROPHIC	6/8		HOMAYUN	120	HOMAYUN	HOMAYUN	World kit, model	Swelling string drone	Oud, model	Lead singer, sung	PERSIAN	preset tuning approximation, instrument proxy
 TECHNO	TECHNO	techno	Detroit	1988	stellate	DANCE	4/4			133	MINOR	PENTA MINOR	Club kit	Sub bass	Rave chord stab	Sync lead	TECHNO	—
 TECHNO-POP	SYNTHPOP	synthpop	Tokyo	1978	stellate	SONG	4/4			120	MAJOR	MAJOR	Twelve-bit kit, sampled	Ladder bass	Pulse lead	Lead singer, sung	SYNTHPOP	—
 TEEN POP	TEEN POP	dance-pop	Stockholm	1998	stellate	SONG	4/4			100	MINOR	MINOR	Twelve-bit kit, sampled	Ladder bass	Saw lead	Lead singer, sung	POP	—
 TERRITORY	EARLY JAZZ	vintage	Kansas City	1932	stellate	SONG	4/4			132	MAJOR	MAJOR	Jazz kit, sampled	Upright bass, model	Brass section, model	Lead singer, sung	SWING	—
-THRASH METAL	EXTREME-METAL	extreme-metal	San Francisco	1983	stellate	SONG	4/4			182	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	METAL	—
+THRASH METAL	EXTREME-METAL	extreme-metal	San Francisco	1983	stellate	CUSTOM	4/4			182	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Electric guitar, model	Lead singer, sung	METAL	—
 THUMRI	HINDUSTANI	world	Lucknow	1856	stellate	SONG	7/8	FLEXIBLE		73	MIXOLYDIAN	MIXOLYDIAN	Hand drum kit, sampled	Tanpura, synth	Harmonium, model	Lead singer, sung	INDIAN	raga grammar and tala
 TIN PAN	POPULAR SONG	vintage	New York	1924	stellate	SONG	4/4			108	MAJOR	MAJOR		Upright piano, model	Upright piano, model	Lead singer, sung	CROONER	—
 TORCH BREAKS	DOWNTEMPO	chill	Manchester	1996	stellate	SONG	4/4			82	MINOR	MINOR	Room kit, sampled	Upright bass, model	Soft saw pad	Lead singer, sung	TRIP HOP	—
 TRAD JAZZ	EARLY JAZZ	jazz	London	1954	stellate	SONG	4/4			132	MAJOR	MAJOR	Jazz kit, sampled	Upright bass, model	Banjo, model	Clarinet, model	JAZZ	—
 TRAILER	FILM SCORE	orchestral	Los Angeles	2012	stellate	ARC	4/4			128	PHRYGIAN	PHRYGIAN	Orchestral kit, sampled	Double bass, model	Chorus pad	Brass section, model	SCORE	—
 TRANCE	TRANCE	trance	Berlin	1994	stellate	EDM	4/4			138	MINOR	MINOR	Club kit	Square bass	Supersaw	Saw lead	TRANCE	—
-TRAP	SOUTHERN RAP	trap	Atlanta	2003	stellate	RAP	4/4			141	MINOR	HARMONIC MIN	Boom kit	Boom sub bass	Tubular bells, model	Lead singer, sung	HIP HOP	—
+TRAP	SOUTHERN RAP	trap	Atlanta	2003	stellate	RAP	4/4			140	MINOR	HARMONIC MIN	Boom kit	Boom sub bass	Tubular bells, model	Lead singer, sung	HIP HOP	—
 TRIP HOP	DOWNTEMPO	chill	Bristol	1991	stellate	SONG	4/4			84	MINOR	MINOR	Room kit, sampled	Sub bass	String section, sampled	Whisper	TRIP HOP	—
 TROMSO	HOUSE	house	Tromsø	2001	stellate	DANCE	4/4			104	MINOR	MINOR	Club kit	Synth bass, sampled	FM organ	Lead singer, sung	HOUSE	—
 TROPICALIA	BRAZILIAN	latin	São Paulo	1968	stellate	ARC	4/4			104	MIXOLYDIAN	MIXOLYDIAN	Standard kit, sampled	Finger bass, model	String section, sampled	Lead singer, sung	BRAZIL	—

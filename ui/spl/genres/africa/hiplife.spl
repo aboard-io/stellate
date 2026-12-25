@@ -7,7 +7,8 @@ let genre = {
     verse: [[1, 4, 5, 1], [1, 4, 5, 5]], chorus: [[1, 4, 5, 1], [1, 6, 4, 5]],
   },
   form: {plan: "dance"},
-  practice: none,
+  turns: none,
+  timeline: {steps: none, follow: none},
   dials: {
     room: 10, thirds: none, answers: 25, dropouts: 15, broken: none, busy: none, claps: 15,
     cross: 20, kicks: 15, lilt: none,
@@ -17,7 +18,6 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     rim: [0, 3, 6, 10, 12],
-    bell: [],
     then: [{kick: [0, 3, 10], snare: [4, 12, 15]}],
     kit: "Boom kit", level: 1, dark: 1, reverb: 17,
   },

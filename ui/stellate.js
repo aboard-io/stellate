@@ -464,7 +464,9 @@ const CAST_SOLO = /^(Lead singer|Soprano|Cantor), sung$/, CAST_CHOIR = /^(Alto|T
 /** @param {string | null | undefined} snd */
 const castable = snd => CAST_SOLO.test(snd || '') || CAST_CHOIR.test(snd || '');
 // where the genre's lead sings, its line in the singer's register (else the instrument's own range)
-B.castRange = (g, m) => {
+/** @param {BandGenre} g @param {number} m @returns {number[]} */
+B.castRange = (g, m) => { const o = 12 * (g.octaves?.[m] || 0), r = registerOf(g, m); return o ? r.map(n => clamp(n + o, 0, 127)) : r; };   // (an octave up or down, where the genre says so)
+const registerOf = (g, m) => {
   const snd = B.soundFor(g, m), own = B.rangeFor(snd, m);
   if (m !== 3 || !castable(snd)) return own;
   const v = B.vocalStyleFor(g);
@@ -1466,7 +1468,7 @@ function composer(K, form, H, seed) {
     const s = s0.fade ? Object.assign({}, s0, { role: 'CHORUS' }) : s0;   // (a fading outro plays the chorus out)
     if (gx.flags.has('NOKIT') && !gx.forceKit) return { notes: [], w: 'OUT' };
     const D = gx.dr || drummerOf('pop');
-    const t0 = /** @type {BandDrumMask} */ (seqAt(s0, 0, inn)), tw = t0.bars ? t0.bars[inn % t0.bars.length] : t0, gr = gx.beat && ['VERSE', 'CHORUS', 'HEAD', 'DROP', 'SOLO', 'BRIDGE'].includes(s.role) ? grooved(gx, t0, s, inn) : null, t = gr ? { ...tw, hit: gr.hit } : tw, hit = t.hit.slice(0, BN), acc = t.acc.slice(0, BN), rat = new Array(BN).fill(null);   // (the bar's drum variation, or the drums)
+    const t0 = /** @type {BandDrumMask} */ (seqAt(s0, 0, inn)), tw = t0.bars ? t0.bars[inn % t0.bars.length] : t0, gr = gx.beat && !gx.flags.has('CYCLE') && ['VERSE', 'CHORUS', 'HEAD', 'DROP', 'SOLO', 'BRIDGE'].includes(s.role) ? grooved(gx, t0, s, inn) : null, t = gr ? { ...tw, hit: gr.hit } : tw, hit = t.hit.slice(0, BN), acc = t.acc.slice(0, BN), rat = new Array(BN).fill(null);   // (the bar's drum variation, or the drums)
     while (hit.length < BN) { hit.push(0); acc.push(0); }
     if (!hit.some(Boolean)) return { notes: [], w: 'OUT' };
     const cycle = gx.flags.has('CYCLE');   // (a cycle is played as it is written, whatever the section: no fill, no crash, no other feel)
@@ -1638,6 +1640,7 @@ function composer(K, form, H, seed) {
           // A shared displacement at each onset keeps simultaneous voices together.
           p.notes.forEach(x => { if (x.s) x.o = clamp((x.o || 0) + hash(seed, bar, x.s) % 25 - 12, -48, 48); });
         }
+        if (m && gx.g.octaves?.[m]) p.notes.forEach(x => { x.n += 12 * gx.g.octaves[m]; });
         if (m) foldBar(p.notes, B.castRange(gx.g, m));
         parts[m] = stop(bar, m, p);
       }
@@ -1646,9 +1649,12 @@ function composer(K, form, H, seed) {
     }
     // how they share it, where the genre says so: the turns, the timeline, one tune in two players' ways, who is seated
     const G0 = secs[0].gx.g, E = generators().ensemble, near = { N: BN, BT, seed };
-    if (!guest && want.includes(3) && G0.turns) out[3] = out[3].map((l, bar) => E.replying(G0.turns, secs, bar) ? [] : l);
+    // (the group's bars are empty for the leader, and hold the refrain for whoever listens)
+    const turned = !guest && want.includes(3) && G0.turns ? E.refrain({ ...near, bars: out[3], turns: G0.turns, secs, total, starts: B.pulse(K.meter).starts, scale: secs[0].gx.subj, key: K.key, range: B.castRange(G0, 3) }) : null, all = turned && out[3].map((l, bar) => turned[bar].length ? turned[bar] : l);
+    if (turned) out[3] = out[3].map((l, bar) => E.replying(G0.turns, secs, bar) ? [] : l);
     if (G0.timeline) for (const m of want) if (m) out[m] = E.timeline(out[m], G0.timeline, near);
-    if (!guest && want.includes(2) && G0.practice === 'HETEROPHONY') { const tune = want.includes(3) ? out[3] : (listenTo && listenTo[3]) || []; const own = out[2]; if (tune.some(l => l?.length)) out[2] = E.varied({ ...near, bars: own.map((_, bar) => tune[bar] || []), scale: secs[0].gx.subj, key: K.key, range: B.castRange(G0, 2) }).map((l, bar) => l.length || secs[secAt(bar)].role !== 'SOLO' ? l : own[bar]); }
+    if (!guest && want.includes(2) && G0.practice === 'HETEROPHONY') { const tune = want.includes(3) ? all || out[3] : (listenTo && listenTo[3]) || []; const own = out[2]; if (tune.some(l => l?.length)) out[2] = E.varied({ ...near, bars: own.map((_, bar) => tune[bar] || []), scale: secs[0].gx.subj, key: K.key, range: B.castRange(G0, 2) }).map((l, bar) => l.length || secs[secAt(bar)].role !== 'SOLO' ? l : own[bar]); }
+    const whole = !guest && (all || secs.some(s => s.with)) ? out.map((l, m) => m === 3 && all || l) : null;   // (what each would play: who listens to them hears it, seated or not)
     if (!guest) for (const m of want) out[m] = E.seated(out[m], secs, SEATED[m]);
     // a long note rings into the next bar through its rests, never over the member's next note
     for (const m of want) {
@@ -1659,7 +1665,7 @@ function composer(K, form, H, seed) {
         room = Math.min(room, BN + firstNext - x.s); x.l = Math.max(1, room);
       });
     }
-    return { bars: out, words };
+    return { bars: out, words, whole };
   };
 }
 
@@ -3536,7 +3542,7 @@ B.build = (song, o) => {
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
   turning.play(dialled(res.bars, reach(g)), dials);
   if (ch) ch.lyrics = res.bars.map(rows => rows.flat().map(x => x.tok).filter(Boolean).join(' '));
-  const before = res.bars.map(l => l.map(b => (b || []).map(x => ({ ...x }))));   // (what the players beside the four listen to: company.js)
+  const before = res.bars.map((l, m) => l.map((b, i) => (b?.length ? b : res.whole?.[m]?.[i] || []).map(x => ({ ...x }))));   // (what the players beside the four listen to: company.js)
   if (lift) applyLift(res.bars, lift, [1, 2, 3], m => B.castRange(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
   const out = B.initSong(0);
@@ -3568,14 +3574,15 @@ B.build = (song, o) => {
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
   }
   const added = /** @type {NonNullable<BandRecord['added']>} */ ([]);
-  const extras = ch ? [] : (g.extras || []).map((x, i) => ({ ...B.players([x], K.BN)[0], who: x.who, pattern: x.lanes ? { lanes: x.lanes, bars: x.round } : null, trim: x.trim ?? (x.theme ? 0 : generators().company.SEATS[x.name.toLowerCase()]?.level ?? 0), plays: x.plays || '' }));   // (a texture, another voice)
-  for (const player of [...extras, .../** @type {(BandPlayer & { trim?: number, plays?: string, who?: string, pattern?: any })[]} */ (gx.rules?.players || [])]) {
+  const extras = ch ? [] : (g.extras || []).map((x, i) => ({ ...B.players([x], K.BN)[0], who: x.who, octave: x.octave, pattern: x.lanes ? { lanes: x.lanes, bars: x.round } : null, trim: x.trim ?? (x.theme ? 0 : generators().company.SEATS[x.name.toLowerCase()]?.level ?? 0), plays: x.plays || '' }));   // (a texture, another voice)
+  for (const player of [...extras, .../** @type {(BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, pattern?: any })[]} */ (gx.rules?.players || [])]) {
     const m = PART_NAMES.indexOf(player.role.toUpperCase());
     if (!want.includes(m)) continue;
     // Each player gets a separate theme and random stream. Adding one leaves earlier lines intact.
     const sd = [...player.name].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, seed);
     const themes = gx.texts.slice(); if (player.theme) themes[m] = player.theme;
     const pg = m && player.sound ? { ...g, sounds: g.sounds.map((x, i) => i === m ? /** @type {string} */ (player.sound) : x) } : { ...g };   // (written for its own sound's range)
+    pg.octaves = m && player.octave ? { [m]: player.octave } : undefined;
     const company = generators().company, seat = company.SEATS[player.name.toLowerCase()], way = seat && !player.theme ? player.plays || (player.pattern ? 'timeline' : seat.plays) : '', listens = way && way !== 'own' && company.WAYS[player.role.toUpperCase()][way];
     if (way && !listens && m === 2) pg.comping = { style: way, seed: sd };
     const own = genreCtx(pg, themes, K.BN);

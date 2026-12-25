@@ -46,7 +46,7 @@ function compose(role, plays, c) {
   /** n notes of the scale under a tune's note, one further where that would rub against the chord */
   const under = (b, x, by) => { let n = step(x.n, -by); const P = pcs(b, x.s); if (x.l >= c.BT && !P.includes(mod(n, 12)) && P.some(p => [1, 11].includes(mod(n - p, 12)))) n = step(n, -1); return n; };
   if (plays === 'varied') return Ensemble.varied({ ...c, bars: c.bars[3] });
-  if (plays === 'refrain') return Ensemble.refrain({ ...c, bars: c.bars[3] });
+  if (plays === 'refrain') return Ensemble.refrain({ ...c, made: c.turns && c.bars[3], bars: c.bars[3] });
   if (role === 'LEAD' || (role === 'KEYS' && ['unison', 'skeleton', 'running'].includes(plays))) {
     if (plays === 'unison') for (let b = 0; b < c.total; ++b) for (const x of lead(b)) add(b, x.s, fit(x.n + lift), x.l, x.v * 0.86, x.o);
     if (plays === 'thirds' || plays === 'sixths') for (let b = 0; b < c.total; ++b) if (sec(b).role !== 'INTRO') for (const x of lead(b)) { const n = under(b, x, plays === 'thirds' ? 2 : 5); add(b, x.s, fit(n), x.l, x.v * 0.82, x.o); }

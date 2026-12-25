@@ -9,6 +9,7 @@ let genre = {
     bridge: [1, 4, 5, 5], held: false,
   },
   form: {bars: 8},
+  timeline: {steps: none, follow: none},
   dials: {
     melisma: 20, layers: 25, dropouts: none, octaves: 10, rich: 40, stomp: none, chops: 5,
     lilt: 15, pocket: none, space: none,

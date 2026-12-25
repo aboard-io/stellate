@@ -1,25 +1,82 @@
-# KHYAL: the small, quick composition that ends a performance, with tabla, and fast runs up and down the scale.
+# KHYAL: the small khyal, the quick song that ends a performance. The raga is opened slowly over the drone, then the
+# tabla enters with tintal's sixteen beats and the pace climbs until the voice runs.
 let genre = {
-  name: "KHYAL", from: "BADA KHYAL", year: 1965, place: "Mumbai", tempo: [132, 168],
-  scale: "lydian", tune_scale: "lydian",
-  dials: {
-    melisma: 30, runs: 35, slides: 30, drone: 30, cross: 10, rubato: none, hurries: 25,
-    swells: none,
+  name: "KHYAL", group: "HINDUSTANI", year: 1740, place: "Delhi", tempo: [112, 136],
+  key: ["C", "C#", "D"], scale: "lydian", tune_scale: "lydian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Alap", bars: 8, with: ["bass", "chords", "lead"], tempo: [48, 56]}, {role: "verse", name: "Sthayi", bars: 16, tempo: 90}, {role: "bridge", name: "Antara", bars: 8, tempo: 92}, {role: "verse", name: "Sthayi", bars: 8, tempo: [94, 100]}, {role: "chorus", name: "Tans", bars: 16, tempo: [102, 116]}, {role: "verse", name: "Sthayi", bars: 8, tempo: [118, 124]}],
+    key_change: -1,
+  },
+  practice: "heterophony",
+  dials: {melisma: 12, runs: 8, slides: 20, varies: 25, swells: 10},
   drums: {
-    kick: [0, 4, 14],
-    hat: [{at: 3, chance: 40}, {at: 7, chance: 50}, {at: 11, chance: 40}],
-    rim: [1, 2, 5, 6, 8, 9, 10, 13],
-    then: [{kick: [0, 4, 8, 12], rim: [1, 2, 5, 6, 9, 10, 13]}, {kick: [0], rim: [1, 3, 4, 6, 8, 9, 11, 12, 14]}, {kick: [6, 8, 12, 14], rim: [0, 2, 4, 5, 9, 10, 13]}],
-    reverb: 9,
+    rim: [{at: 0, hard: true}, 2, 4, 6, {at: 8, hard: true}, 10, 12, 14, {at: 5, chance: 20}, {at: 13, chance: 30}],
+    bell: [{at: 0, hard: true}, 2, 4, 6, {at: 8, hard: true}, 10, 12, 14],
+    then: [{rim: [{at: 0, hard: true}, 2, 4, 6, 8, 10, 12, 14, {at: 7, chance: 25}, {at: 15, chance: 35}], bell: [0, 10, 12, 14]}],
+    cycle: true, kit: "World kit, model", level: -2, pan: 14, reverb: 14,
   },
-  bass: {reverb: 24},
-  chords: {sound: "Harmonium, model", player: "HARMONIUM", pan: -21, reverb: 39},
-  lead: {pan: 9, reverb: 46},
+  beat: {style: "cycle"},
+  bass: {
+    sound: "Tanpura, synth", player: "TANPURA", level: 4, pan: -4, reverb: 34,
+  },
+  chords: {
+    sound: "Harmonium, model", player: "HARMONIUM", plays: "line", level: 3, pan: -24,
+    reverb: 24,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "RAGA", level: 3,
+    reverb: 38,
+  },
+  bassline: {
+    style: "drone and pulse", notes: [4, 4], rhythms: [[0, 4, 8, 12]], change: 0,
+    chorus: "same",
+  },
+  comping: {style: "heterophony"},
   melody: {
-    style: "raga", by: {unfold: 3, line: 2}, notes: [5, 14],
-    figures: [[1, 1, 1, -1], [-1, -1, -1, 1], [1, -1]],
+    style: "raga", by: {unfold: 2, line: 2}, notes: [4, 8], triplets: 6, rests: 26, leaps: 9,
+    figures: [[1, 1, 1, -1], [-1, -1, -1, 1], [1, -1], [-1, 1, 1]], chorus: "busier",
   },
-  drone: {sound: "Sitar, model", plays: "drone and fifth", level: -17},
-  counter: {sound: "Harmonium, model", plays: "answers", level: -8},
+  style: {sound: "world", mix: "INDIAN", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "A solo voice that makes the raga up as it goes, round one short song",
+    "A drone that never stops",
+    "Tintal: sixteen beats in four fours, with the low drum silent from the tenth to the thirteenth",
+    "A slow opening without drums, then a pace that climbs",
+    "Fast runs on an open vowel near the end",
+    "A harmonium or sarangi a moment behind the voice",
+  ],
+  tempo: [108, 140],
+  meter: ["4/4"],
+  scale: ["lydian"],
+  steps: {rim: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], bell: [0, 2, 4, 6, 8, 10, 12, 14, 16, 26, 28, 30]},
+  chords: "none",
+  has: ["singer", "tanpura", "harmonium", "dayan", "bayan"],
+  lacks: ["chords", "drum kit"],
+  rhythm: "Two bars here are one round of tintal, a beat to each eighth. The tabla keeps the round and adds little; the singer lands on its first beat.",
+  melody: "Raga Yaman, with the fourth raised. The first part of the song lies low, the second goes to the upper home note. Notes are reached by sliding.",
+  harmony: "None. One home note and its fifth.",
+  instruments: "Voice, tanpura, tabla, harmonium.",
+  form: "Alap over the drone; sthayi, the first part of the song; antara, the second; sthayi; tans; sthayi, faster.",
+  production: "Close voice, the drone around it, a small room.",
+  who: "Hereditary singers of the gharanas; Sadarang and Adarang at the Mughal court in Delhi (own)",
+  where: "North India",
+  when: "Took its present shape in the 18th century (own)",
+  from: ["dhrupad", "qawwali"],
+  led_to: ["thumri", "light classical song"],
+  hear: ["Raga Marwa and Raga Darbari, Amir Khan, 1960s (own)", "Raga Bhimpalasi, Bhimsen Joshi (own)"],
+  articles: ["Khyal", "Teental", "Alap"],
+  sure: "fairly",
+  own: ["Yaman as the raga; the tempo in numbers; the pieces to hear; what it led to"],
+  cannot: [
+    "The raga is a scale here: its own turns, and which notes to pass over going up, are not kept",
+    "The singer has no words, and one glide in place of many",
+    "Only the quick khyal of the end. The great khyal before it is BADA KHYAL",
+  ],
 }

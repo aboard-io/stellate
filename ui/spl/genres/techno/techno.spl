@@ -10,6 +10,7 @@ let genre = {
     bridge: [1, 1, 1, 1],
   },
   form: {even: true},
+  timeline: {steps: none, follow: none},
   dials: {
     layers: 50, dropouts: 25, octaves: none, hat_rolls: 10, claps: none, cross: 25,
     pocket: none, space: none, echo: 20, dirt: 20,

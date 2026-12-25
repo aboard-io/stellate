@@ -1,23 +1,83 @@
-# GAGAKU
+# GAGAKU: togaku as it is played without dance. The flute begins alone, the small drum joins, then the mouth organs
+# lay a chord over everything and the reed pipe takes the tune. It begins very slowly and gathers.
 let genre = {
-  name: "GAGAKU", from: "YAYUE", group: "JAPANESE COURT", year: 752, place: "Nara", tempo: 72,
-  scale: "dorian", tune_scale: "dorian",
-  dials: {
-    slides: 30, unison: 45, drone: 30, clusters: 35, rubato: 15, pauses: none, hurries: 15,
-    slows: none, swells: 15, echoes: none, touch: none,
+  name: "GAGAKU", group: "JAPANESE COURT", year: 701, place: "Nara", tempo: [54, 66], key: "E",
+  scale: "dorian", tune_scale: "ritsu",
+  harmony: {
+    voicing: "ninths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
+    bridge: [1, 1, 1, 1], held: true,
   },
-  drums: {
-    rim: [],
-    plays: false, reverb: 52,
+  form: {
+    even: true,
+    sections: [{role: "verse", name: "Flute", bars: 4, with: ["counter", "percussion"], tempo: 74}, {role: "verse", name: "Mouth organs", bars: 4, with: ["counter", "percussion", "chords", "lead"], tempo: 76}, {role: "verse", name: "All", bars: 16, tempo: [80, 92]}, {role: "chorus", name: "All, faster", bars: 12, tempo: [94, 112]}, {role: "verse", name: "Close", bars: 4, with: ["lead", "bass", "voice"], tempo: [90, 56]}],
+    key_change: -1,
   },
-  bass: {reverb: 27},
+  dials: {space: 65, slides: 45, rubato: 10, pauses: 10, swells: 30},
+  drums: {plays: false, kit: "World kit, model"},
+  bass: {
+    sound: "Oud, model", player: "GAKUBIWA",
+    line: [[0, 1, 14], [16, 5, 8], [24, 1, 8], [32, 4, 14], [48, 1, 14]],
+    level: 12, pan: -20, reverb: 46,
+  },
   chords: {
-    sound: "Harmonium, model", player: "HARMONIUM", level: -2, pan: -29, reverb: 60,
+    sound: "Harmonium, model", player: "SHO", octave: 1, level: -4, pan: -8, reverb: 62,
   },
-  lead: {sound: "Shehnai, sampled", player: "SHENAI", level: -1, pan: 4},
-  bassline: {style: "gong"},
+  lead: {
+    sound: "Reed pipe, built", player: "HICHIRIKI", phrases: "long", level: 1, pan: 6,
+    reverb: 52,
+  },
   comping: {style: "slow pads"},
-  melody: {style: "court winds"},
-  percussion: {sound: "World kit, sampled", plays: "gongs", level: 1},
-  counter: {sound: "Shehnai, sampled", plays: "unison", level: -5},
+  melody: {
+    style: "court winds", notes: [2, 4],
+    rhythms: [[0, 8, 12], [0, 4, 8], [0, 8], [0, 6, 8, 12]], rests: 6, leaps: 24, repeats: 10,
+  },
+  percussion: {
+    sound: "World kit, model",
+    steps: {kick: [{at: 28, chance: 100}, {at: 32, hard: true}], open_hat: [0, 16, 32, 48], rim: [0, 24, 32, 40, 44, 48, 52, 54, 56, 58, 59, 60, 61, 62, 63]},
+    bars: 4, player: "KAKKO, TAIKO", level: 24,
+  },
+  counter: {sound: "Flute, model", plays: "varied", player: "RYUTEKI", level: 0},
+  voice: {
+    sound: "Koto, model",
+    line: [[0, 1, 2], [2, 4, 2], [4, 6, 8], [12, 5, 4], [16, 1, 2], [18, 4, 2], [20, 6, 12]],
+    player: "GAKUSO", level: 16,
+  },
+  style: {sound: "world", mix: "ANCIENT", glue: 1},
+}
+
+let reading = {
+  defines: [
+    "One tune played by a reed pipe and a flute at once, each in its own way",
+    "Mouth organs holding chords of five or six notes above it",
+    "Very slow, and faster by degrees",
+    "Drums and a small gong that mark a cycle instead of a beat",
+    "Players who enter one after another",
+  ],
+  tempo: [40, 76],
+  meter: ["4/4"],
+  scale: ["ritsu", "dorian"],
+  steps: {kick: [32]},
+  chords: "one",
+  has: ["reed pipe", "flute", "koto", "oud", "dayan", "frame drum", "triangle"],
+  lacks: ["drum kit", "singer", "bass drum"],
+  rhythm: "Long bars. The large hanging drum strikes once in four of them, the small gong at each bar, and the kakko's strokes gather into a roll.",
+  melody: "Slides into long notes, narrow, on a five-note scale with two more in passing. The flute's version has more notes.",
+  harmony: "The sho's chords, stacked in seconds, fourths and fifths. They colour the tune and do not lead anywhere.",
+  instruments: "Hichiriki, ryuteki, sho; gakubiwa, gakuso; kakko, taiko, shoko.",
+  form: "The flute alone with the drums, then the mouth organs and reed pipe, then the strings; faster to the end; a close by a few.",
+  production: "An open court or shrine, seen from a distance.",
+  who: "Musicians of the imperial household and of the great temples and shrines",
+  where: "Nara, Kyoto and Osaka; now Tokyo",
+  when: "A court office for it was founded in 701. This repertory came from Tang China",
+  from: ["Tang court music", "music of the Korean kingdoms", "older song of the Japanese court"],
+  led_to: ["etenraku imayo", "Kuroda-bushi", "20th-century concert music"],
+  hear: ["Etenraku, in hyojo", "Bairo (own)"],
+  articles: ["Gagaku", "Etenraku", "Hichiriki"],
+  sure: "fairly",
+  own: ["Tempo in numbers, the order of entries, where the strokes of the cycle fall"],
+  cannot: [
+    "The mouth organ is a harmonium: we have no sho. The biwa is an oud",
+    "The hichiriki is a reed on a plain tube, with none of its slow slide between fingerings",
+    "No free prelude (netori)",
+  ],
 }

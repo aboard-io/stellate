@@ -46,6 +46,8 @@ const TURNED = ['VERSE', 'CHORUS', 'HEAD', 'DROP', 'BRIDGE'];
 const replying = (turns, secs, b) => { const s = secAt(secs, b); return !!turns && TURNED.includes(s.role) && (b - s.start) % (turns[0] + turns[1]) >= turns[0]; };
 /** the group's bars: one short answer made once for the song, from the leader's first call, and sung the same each time */
 function refrain(c) {
+  // (the song has made it already: this player's own octave of it)
+  if (c.made) { const [lo, hi] = c.range; return c.made.map((l, b) => replying(c.turns, c.secs, b) ? l.map(x => { let n = x.n; while (n > hi) n -= 12; while (n < lo) n += 12; return { ...x, n }; }) : []); }
   const turns = c.turns || [2, 2], [lo, hi] = c.range, r = dice(c.seed + ' refrain'), mid = Math.round((lo + hi) / 2), out = c.bars.map(() => []);
   const inKey = n => c.scale.includes(mod(n - c.key, 12)), step = (n, by) => { let k = Math.abs(by); const d = Math.sign(by); while (k) { n += d; if (inKey(n)) --k; } return n; };
   let home = mid - mod(mid - c.key, 12); while (home < lo) home += 12;

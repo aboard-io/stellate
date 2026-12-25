@@ -6,7 +6,8 @@ let genre = {
     follow: "semitone", verse: [[1, 4, 5, 4], [1, 4, 7, 4]],
     chorus: [[1, 4, 5, 4], [4, 1, 5, 4]], held: false,
   },
-  practice: none,
+  turns: none,
+  timeline: {steps: none, follow: none},
   dials: {
     thirds: none, answers: 20, layers: 30, broken: none, busy: 57, claps: 15, lilt: none,
     echo: 15,
@@ -17,9 +18,8 @@ let genre = {
     hat: [],
     tom: [12, 14],
     rim: [0, 2, 4, 6, 8, 10, 12, 14],
-    bell: [],
     then: [{kick: [0, 3, 8, 10]}],
-    reverb: 21, effect: {type: "hard", amount: 45, mix: 60},
+    kit: "Acoustic kit, sampled", reverb: 21, effect: {type: "hard", amount: 45, mix: 60},
   },
   beat: {style: "hand drums"},
   bass: {

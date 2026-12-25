@@ -1,31 +1,36 @@
 # NUEVACANCION
 let genre = {
-  name: "NUEVACANCION", from: "HUAYNO", year: 1966, place: "Santiago", tempo: 96, key: "G",
+  name: "NUEVACANCION", from: "HUAYNO", year: 1966, place: "Santiago", tempo: 96, meter: "4/4",
+  feel: {swing: 52},
+  key: "G", tune_scale: "minor",
   harmony: {
     verse: [[1, 4, 5, 1, 1, 7, 3, 5], [1, 1, 7, 7, 4, 4, 1, 1]],
     chorus: [[1, 4, 5, 1, 1, 7, 3, 5], [4, 4, 7, 7, 3, 3, 5, 5]], bridge: [4, 4, 5, 5],
     held: true, lean: true,
   },
-  form: {even: false},
+  form: {even: false, sections: none, key_change: 0},
   dials: {
-    graces: none, leaps: none, thirds: 15, unison: none, broken: 30, strum: 40, stomp: none,
-    rubato: 10, hurries: none, swells: 25, accents: none, contrast: 20,
+    varies: none, graces: none, slides: none, thirds: 15, broken: 30, strum: 40, stomp: none, rubato: 10, swells: 25,
+    accents: none, contrast: 20,
   },
   drums: {
     kick: [],
     rim: [0, 3, 6, 9, 10, 12],
-    level: 1, dark: 1, reverb: 20,
+    cycle: false, kit: "Hand drum kit, sampled", level: 1, dark: 1, reverb: 20,
   },
-  bass: {player: "UPRIGHT BASS", level: 0, reverb: 4},
+  bass: {
+    sound: "Upright bass, model", player: "UPRIGHT BASS", level: 0, reverb: 4,
+  },
   chords: {
-    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", dark: 1, pan: 12,
-    reverb: 9, effect: none, moves: none,
+    sound: "Nylon guitar, model", player: "NYLON GUITAR", amp: "nylon", level: 2, dark: 1,
+    pan: 12, reverb: 9,
   },
   lead: {
-    phrases: "vary", in_thirds: true, dark: 1, pan: -3, echo: 15,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", phrases: "vary", in_thirds: true, level: -2, dark: 1, pan: -3,
+    echo: 15, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
   bassline: {style: "song"},
+  comping: {style: "strum"},
   melody: {
     style: "folk song",
     rhythms: [[0, 3, 4, 6, 8, 12], [2, 4, 6, 8, 10, 12], [0, 4, 6, 7, 8, 12]], offbeat: 34,

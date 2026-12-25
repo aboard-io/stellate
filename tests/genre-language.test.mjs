@@ -60,3 +60,12 @@ const bad = async (src, re) => { const r = await run(src); assert.match(r.errors
   assert(a.seat('DRONE').slice(0, 8).every(b => b.length)); assert(a.song.scenes[0].name.startsWith('ALAP')); const at = bar => a.song.tempo.filter(p => p.bar <= bar).at(-1).bpm; assert.equal(at(0), 30); assert.equal(at(8), 48); assert(at(16) > 70);
   await bad('form: {sections: [{role: "verse", with: ["flute"]}]}', /players from/); await bad('drums: {kick: [0]}, percussion: {sound: "World kit, sampled", steps: {gong: [0]}}', /no drum called gong/);
   ok('cycles as written, and sections with their own players and speed'); }
+{ // ---- an octave up or down, and who plays along with a tune its leader sits out
+  const src = o => PLAIN + ', chords: {sound: "Vibraphone, model", octave: ' + o + '}, comping: {style: "strum"}, counter: {sound: "Vibraphone, model", plays: "skeleton", octave: ' + o + '}, form: {even: true, sections: [{role: "verse", bars: 8, with: ["counter", "chords"]}, {role: "verse", bars: 8}]}';
+  const mid = bars => { const l = bars.flat(); return l.reduce((a, n) => a + n.n, 0) / l.length; }, a = await make(src(0)), b = await make(src(-2));
+  assert(mid(a.bars(2)) - mid(b.bars(2)) > 18, 'the chords are two octaves down'); assert(mid(a.seat('COUNTER')) - mid(b.seat('COUNTER')) > 18, 'and so is the seat');
+  assert(a.bars(3).slice(0, 8).every(l => !l.length)); assert(a.seat('COUNTER').slice(0, 8).some(l => l.length), 'the tune is there without its leader');
+  await bad(PLAIN + ', lead: {octave: 9}', /octave/); ok('octaves, and the tune played while its leader is out'); }
+{ // ---- a beat's own turns leave a cycle alone
+  for (const seed of [1, 7, 88]) { const a = await make('drums: {kick: [0, 6], bell: [0, 10, 12], cycle: true}, beat: {style: "cycle"}, form: {even: true, sections: [{role: "verse", bars: 16}]}', seed); assert.equal(new Set(a.bars(0).map(b => b.map(n => n.s + '.' + n.n).join())).size, 1, 'seed ' + seed); assert.deepEqual([...new Set(a.bars(0).flat().filter(n => n.n === 7).map(n => n.s))], [0, 10, 12]); }
+  ok('a cycle is the same at every seed'); }

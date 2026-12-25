@@ -14,7 +14,7 @@ const KEYS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const flip = o => Object.fromEntries(Object.entries(o).map(([a, b]) => [b, a]));
 const isMap = x => x != null && typeof x === 'object' && !Array.isArray(x);
 const copy = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const flat = (k, v) => Array.isArray(v) ? v.some(isMap) && v.every(x => typeof x === 'number' || x?.at >= 0) ? v.slice().sort((a, b) => (a.at ?? a) - (b.at ?? b)) : v : isMap(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : 1)) : v, same = (a, b) => JSON.stringify(a, flat) === JSON.stringify(b, flat);   // (in whatever order its keys and strokes were written)
 const num = x => typeof x === 'number' && Number.isFinite(x);
 
 // ---- the words a script uses, and the record's codes for them
@@ -195,6 +195,7 @@ flagged('lead.tremolo', 'TREM', 'Long notes are picked over and over');
 F('lead.sings', text, r => r.voice, (r, v) => { r.voice = v.toUpperCase(); }, 'How the singer sings', 'voice');
 MEMBERS.forEach((who, m) => {
   const col = (i, zero) => [r => r.colour[m][i] || zero, (r, v) => { r.colour[m][i] = v; }];
+  if (m) F(who + '.octave', whole(-3, 3), r => r.octaves?.[m] || 0, (r, v) => { if (v) (r.octaves ||= {})[m] = v; }, 'Octaves up, or down below 0, from where its sound lies');
   F(who + '.level', whole(-60, 60), r => r.trim[m], (r, v) => { r.trim[m] = v; }, 'Louder or softer, in half decibels');
   F(who + '.dark', whole(0, 3), r => r.tone[m], (r, v) => { r.tone[m] = v; }, 'How far the top is closed, 0 to 3');
   F(who + '.pan', whole(-100, 100), ...col(9, 0), 'Left below 0, right above');
@@ -215,13 +216,14 @@ for (const [who, role] of Object.entries(EXTRAS)) {
   const ways = { ...Company.WAYS[role], ...(role === 'KEYS' ? MAKERS.comping.STYLES : {}) };
   F(who + '.plays', v => typeof v === 'string' && Object.hasOwn(ways, v) ? '' : 'needs ' + says(Object.keys(ways)), r => of(r)?.plays, (r, v) => { to(r).plays = v; }, 'How it joins in', ways);
   if (role !== 'DRUMS')
-  F(who + '.line', line, r => of(r)?.theme ? lineOf(of(r).theme, stepsOf(meterOf(r))) : undefined, (r, v, c) => { to(r).theme = lineText(v, c.steps); }, 'Its line: notes as [step, degree, length]');
+  F(who + '.line', (v, f, c) => deep(v) ? 'needs one line, up to four bars of it' : line(v, f, c), r => of(r)?.theme ? lineOf(of(r).theme, stepsOf(meterOf(r))) : undefined, (r, v, c) => { to(r).theme = lineText(v, c.steps); }, 'Its line: notes as [step, degree, length]');
   else {
   F(who + '.steps', (v, f, c) => !isMap(v) ? 'needs drums and their steps, such as {bell: [0, 4, 6]}' : Object.keys(v).find(k => !LANES[k]) ? 'has no drum called ' + Object.keys(v).find(k => !LANES[k]) : Object.values(v).map(s => longer(16)(s, f, c)).find(Boolean) || '',
     r => of(r)?.lanes && Object.fromEntries(Object.entries(of(r).lanes).map(([k, l]) => [LANE_OF[k], l.map(h => h.hard || h.chance ? copy(h) : h.at)])), (r, v) => { to(r).lanes = Object.fromEntries(Object.entries(v).map(([k, l]) => [LANES[k], l.map(h => isMap(h) ? copy(h) : { at: h })])); }, 'Its own steps, up to sixteen bars of them, round and round');
   F(who + '.bars', whole(1, 16), r => of(r)?.round, (r, v) => { to(r).round = v; }, 'The bars its steps take to come round');
   }
   F(who + '.player', v => text(v) || (/^[^"\\]{1,12}$/.test(v.trim()) ? '' : 'needs a name of 12 letters or fewer'), r => of(r)?.who, (r, v) => { to(r).who = v.trim().toUpperCase(); }, 'Who plays it');
+  if (role !== 'DRUMS') F(who + '.octave', whole(-3, 3), r => of(r)?.octave, (r, v) => { to(r).octave = v; }, 'Octaves up, or down below 0, from where its sound lies');
   F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
 }
 // how it is produced: the lists the composer keeps by kind of music
@@ -238,9 +240,9 @@ const PLAIN = { dated: 'stellate', tempo: 120, meter: '4/4', feel: { swing: 50, 
   harmony: { voicing: 'triads', follow: 'degree', verse: [1, 5, 6, 4], chorus: [1, 5, 6, 4], bridge: [6, 4, 1, 5], held: false, settle: false, lean: false, split: false, blues: false, major_home: false },
   form: { plan: 'song', bars: 8, energy: 'auto', even: false, key_change: 0 },
   drums: Object.assign({ plays: true, kit: 'Standard kit, sampled', rolls: false, steady: false, cycle: false, with_bass: false }, Object.fromEntries(Object.keys(LANES).map(k => [k, []])), { level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }),
-  bass: { sound: 'Finger bass, model', player: 'BASS', line: [], walks: false, slides: false, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
-  chords: { sound: 'Grand piano, model', player: 'KEYS', line: [], plays: 'chords', level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
-  lead: { sound: 'Saw lead', player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { glue: 4 } };
+  bass: { sound: 'Finger bass, model', player: 'BASS', line: [], walks: false, slides: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
+  chords: { sound: 'Grand piano, model', player: 'KEYS', line: [], plays: 'chords', octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
+  lead: { sound: 'Saw lead', player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { glue: 4 } };
 
 // ---- maps
 const get = (m, path) => path.split('.').reduce((o, k) => o == null ? undefined : o[k], m);
@@ -405,7 +407,7 @@ function likeness(a, b) {
 /** the genres nearest a map: [[name, distance]...]. all: name to traits */
 const nearest = (m, all, n = 5) => { const t = traits(m); return [...all].filter(([k]) => k !== m.name).map(([k, x]) => [k, likeness(t, x)]).sort((a, b) => a[1] - b[1]).slice(0, n); };
 
-const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, OWN, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
+const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, OWN, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, Scales, meterOf, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
 root.S88GenreSpl = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

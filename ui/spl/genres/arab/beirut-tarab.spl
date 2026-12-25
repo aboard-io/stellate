@@ -1,25 +1,28 @@
 # BEIRUT TARAB
 let genre = {
-  name: "BEIRUT TARAB", from: "TARAB", year: 1957, place: "Beirut", tempo: 92, scale: "hijaz",
-  tune_scale: "hijaz",
-  form: {plan: "arc"},
-  practice: none,
+  name: "BEIRUT TARAB", from: "TARAB", year: 1957, place: "Beirut", tempo: 92, key: "C",
+  scale: "hijaz", tune_scale: "hijaz",
+  form: {plan: "arc", even: false, sections: none, key_change: 0},
+  practice: none, turns: none,
   dials: {
-    melisma: none, varies: none, answers: 20, unison: 30, broken: 15, rubato: none,
-    pauses: none, slows: 20, swells: 30,
+    trills: 15, melisma: none, slides: none, varies: none, answers: 20, unison: 30, broken: 15,
+    rubato: none, slows: 20, swells: 30,
   },
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],
     hat: [],
-    rim: [],
-    then: none,
-    reverb: 23,
+    cycle: false, kit: "World kit, sampled", level: 0, reverb: 23,
   },
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -1, pan: -21, reverb: 36,
+    sound: "String section, sampled", player: "STRINGS", level: -1, dark: 1, pan: -21,
+    chorus: 20, echo: 10, reverb: 36, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
-  lead: {phrases: "long", pan: 2, reverb: 34},
+  lead: {
+    sound: "Lead singer, sung", phrases: "long", level: -1, dark: 2, pan: 2, echo: 15,
+    reverb: 34,
+  },
   melody: {
     style: "tarab", notes: [4, 8], pickups: 40, leaps: 26, chorus: {higher: 3, new: 1},
   },

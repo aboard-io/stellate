@@ -5,6 +5,7 @@ let genre = {
   harmony: {
     verse: [[1, 1, 1, 1], [1, 1, 6, 7]], chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1],
   },
+  form: {sections: none},
   dials: {
     locked: 40, stops: 25, chugs: 40, gallop: none, half_time: 35, double_time: none,
     contrast: 35, dirt: 30,

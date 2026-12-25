@@ -25,8 +25,8 @@ let genre = {
     sound: "Tine piano, model", player: "TINE EP", level: -1, pan: -22, reverb: 28,
   },
   lead: {
-    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "vary", level: -1,
-    pan: 2, reverb: 34, moves: none, grows: {type: "HALL 16", low: 4, high: 14},
+    sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "vary", level: -1, pan: 2,
+    reverb: 34, moves: none, grows: {type: "HALL 16", low: 4, high: 14},
   },
   melody: {notes: [4, 9], rests: 34, range: [-4, 12], leaps: 48},
 }

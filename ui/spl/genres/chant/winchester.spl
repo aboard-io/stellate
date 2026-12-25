@@ -2,7 +2,7 @@
 # both meet at the close.
 let genre = {
   name: "WINCHESTER", from: "GREGORIAN", group: "MEDIEVAL", year: 1000, place: "Winchester",
-  tempo: [64, 80],
+  tempo: [64, 80], key: "G",
   dials: {
     graces: 10, melisma: none, rubato: 20, pauses: 25, slows: 15, swells: 10, echoes: none,
     space: none,

@@ -2,7 +2,7 @@
 # other.
 let genre = {
   name: "SEQUENCE", from: "GREGORIAN", year: 884, place: "St. Gallen", tempo: [92, 112],
-  scale: "mixolydian", tune_scale: "mixolydian",
+  key: "G", scale: "mixolydian", tune_scale: "mixolydian",
   form: {plan: "strophic"},
   practice: none,
   dials: {

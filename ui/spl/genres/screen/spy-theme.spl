@@ -24,8 +24,8 @@ let genre = {
     echo: 30, reverb: 35, effect: none, moves: {shape: "tremolo", depth: 25, every: "1/8"},
   },
   lead: {
-    sound: "Trumpet, model", player: "TRUMPET", level: 0, dark: 0, pan: 12, chorus: 0,
-    echo: 25, reverb: 40, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Trumpet, model", player: "TRUMPET", level: 0, dark: 0, pan: 12, chorus: 0, echo: 25,
+    reverb: 40, grows: {type: "TANK", low: 6, high: 16},
   },
   melody: {style: "spy theme"},
   style: {glue: 3},

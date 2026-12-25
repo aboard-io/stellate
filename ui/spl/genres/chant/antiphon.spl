@@ -1,7 +1,7 @@
 # ANTIPHON: from an abbey of nuns. A wide, rising tune, a psalm recited by the two halves of the choir, and the
 # same tune again.
 let genre = {
-  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: [60, 76],
+  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: [60, 76], key: "G",
   form: {plan: "rondo"},
   dials: {rubato: 25, pauses: 25, slows: 15, swells: 25, echoes: 25, space: none},
   chords: {

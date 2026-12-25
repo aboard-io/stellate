@@ -1,24 +1,30 @@
 # FIRQA: a concert orchestra. The strings play the tune in one mass, small solos fill the gaps, and the whole
 # moves through long sections.
 let genre = {
-  name: "FIRQA", from: "TARAB", year: 1964, tempo: [92, 110], scale: "hijaz",
+  name: "FIRQA", from: "TARAB", year: 1964, tempo: [92, 110], key: "C", scale: "hijaz",
   tune_scale: "hijaz",
-  form: {plan: "arc"},
-  practice: none,
+  form: {plan: "arc", even: false, sections: none, key_change: 0},
+  practice: none, turns: none,
   dials: {
     trills: 20, melisma: none, slides: 20, tremolo: 10, varies: none, answers: 35, unison: 50,
-    rubato: none, pauses: none, swells: 25,
+    rubato: none, swells: 25,
   },
   drums: {
-    kick: [{at: 0, hard: true}, 8],
+    snare: [],
     hat: [{at: 4, chance: 50}, {at: 12, chance: 50}],
     rim: [2, {at: 3, chance: 30}, 6, {at: 10, chance: 30}, 12, {at: 14, chance: 40}],
     then: [{kick: [{at: 0, hard: true}, 6, 8], rim: [2, 3, 5, 10, 11, 12, 14]}],
-    reverb: 22,
+    cycle: false, kit: "World kit, sampled", level: 0, reverb: 22,
   },
-  bass: {reverb: 23},
-  chords: {sound: "String section, sampled", level: -1, pan: -22, reverb: 33},
-  lead: {phrases: "long", pan: 13, reverb: 38},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 2, reverb: 23},
+  chords: {
+    sound: "String section, sampled", level: -1, dark: 1, pan: -22, chorus: 20, echo: 10,
+    reverb: 33, moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "Lead singer, sung", phrases: "long", level: -1, dark: 2, pan: 13, echo: 15,
+    reverb: 38,
+  },
   bassline: {style: "arab pop"},
   comping: {style: "arab strings"},
   melody: {

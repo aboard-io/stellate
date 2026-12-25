@@ -1,8 +1,8 @@
 # GREGORIAN: one line and no harmony. The cantor begins, the choir finishes, and each phrase rises and comes
 # home.
 let genre = {
-  name: "GREGORIAN", group: "CHANT", year: 600, place: "Rome", tempo: [60, 80], key: "G",
-  scale: "dorian", tune_scale: "dorian",
+  name: "GREGORIAN", group: "CHANT", year: 750, place: "Metz", tempo: [60, 80],
+  key: ["D", "E", "F", "G"], scale: "dorian", tune_scale: "dorian",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     settle: true, lean: true,
@@ -26,4 +26,36 @@ let genre = {
     reverb: 65, moves: {shape: "vibrato", depth: 1},
   },
   style: {sound: "chant", mix: "CHANT", glue: 2},
+}
+
+let reading = {
+  defines: [
+    "One line in unison, with no chords and no instruments",
+    "No beat: the words and the shape of the line give the time",
+    "One of eight modes, with a reciting note and a last note",
+    "Phrases that rise, stay and come home",
+    "A soloist or half the choir begins and the rest answer",
+  ],
+  tempo: [56, 84],
+  meter: ["free"],
+  scale: ["dorian"],
+  chords: "none",
+  has: ["singer", "schola", "cantor"],
+  lacks: ["chords", "drum kit", "bass", "organ"],
+  rhythm: "Free. Most notes are about equal, the last ones longer, with a breath at each line.",
+  melody: "Mostly by step, within an octave: much on one reciting note, with formulas to begin and to end. From one note to a syllable to dozens.",
+  harmony: "None. Singing in fourths and fifths over it came later and is ORGANUM.",
+  instruments: "Voices only.",
+  form: "Antiphon, psalm verses by turns, antiphon again, the doxology.",
+  production: "A stone church, with a long tail after each phrase.",
+  who: "Clergy, monks and nuns. Tradition says Pope Gregory I; scholars do not",
+  where: "The Frankish lands, from Roman and Gallican chant",
+  when: "About 750 to the 10th century",
+  from: ["Old Roman chant", "Gallican chant", "psalm singing"],
+  led_to: ["sequence", "organum", "medieval and Renaissance polyphony"],
+  hear: ["Dies irae", "Veni Creator Spiritus (own)", "Salve Regina (own)"],
+  articles: ["Gregorian chant"],
+  sure: "well",
+  own: ["The tempo is only how fast this program counts its notes"],
+  cannot: ["No Latin words", "One mode only, the first"],
 }

@@ -8,6 +8,7 @@ let genre = {
     voicing: "triads", verse: [[1, 4, 1, 5], [1, 1, 4, 4]],
     chorus: [[1, 4, 1, 5], [1, 4, 7, 5]], bridge: [1, 1, 6, 5],
   },
+  timeline: {steps: none, follow: none},
   dials: {
     room: 15, answers: 20, layers: 25, dropouts: 20, octaves: none, claps: none, stomp: none,
     half_time: 0, pocket: 60, space: none,

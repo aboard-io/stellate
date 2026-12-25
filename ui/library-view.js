@@ -92,7 +92,15 @@ function catalog(options, pictures, own = {}) {
     : Array.isArray(x) ? x.map(calm)
       : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, calm(v)])) : x;
   async function sheet(n, data) {
-    if (n.kind === 'genre') return W.S88LibraryPreview.genre(n, data, msg, options.g.nice);
+    if (n.kind === 'genre') {
+      const page = W.S88LibraryPreview.genre(n, data, msg, options.g.nice);
+      try {
+        const [{ reading }, { script }, text] = await Promise.all([import('./lib/atlas/kinds/stellate/genre.mjs'),
+          import('./lib/atlas/kinds/stellate/spl.mjs'), fetch(W.S88LibraryPreview.script(data)).then(r => r.ok ? r.text() : '')]);
+        page.parts.unshift(...reading(script(text).lets.reading, k => msg('genre-reading-' + k)));
+      } catch { /* What the catalog says of it still works offline. */ }
+      return page;
+    }
     const path = n.disk ? 'songs/' + n.disk.file : n.entry?.src?.path;
     if (!path || !/\.(json|spl)$/.test(path)) return;
     try {

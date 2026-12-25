@@ -9,7 +9,10 @@ let genre = {
     chorus: [[2, 5, 1, 6, 2, 5, 1, 1], [1, 6, 2, 5, 3, 6, 2, 5]],
     bridge: [[3, 3, 6, 6, 2, 2, 5, 5], [4, 4, 1, 1, 2, 2, 5, 5], [{chord: 3, as: "7"}, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}]],
   },
-  form: {energy: "auto"},
+  form: {
+    energy: "auto",
+    sections: [{role: "head", name: "Head", bars: 8}, {role: "head", name: "Head", bars: 8}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Head", bars: 8}, {role: "solo", name: "Solo", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "solo", name: "Solo", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "Head", bars: 8}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Head", bars: 8}],
+  },
   dials: {
     graces: 15, bends: 5, varies: 25, room: 15, answers: none, stops: none, fours: 10,
     walking: 35, comping: 50, rich: 40, lilt: none, swells: none, accents: none,
@@ -17,7 +20,7 @@ let genre = {
   drums: {
     kick: [{at: 0, chance: 35}, {at: 8, chance: 25}, {at: 11, chance: 15}],
     snare: [{at: 3, chance: 20}, {at: 6, chance: 30}, {at: 10, chance: 35}, {at: 14, chance: 20}],
-    level: 0,
+    kit: "Jazz kit, model", level: 16,
   },
   chords: {
     sound: {"Grand piano, model": 5, "Electric guitar, model": 2, "Vibraphone, model": 1},
@@ -32,6 +35,39 @@ let genre = {
   bassline: {style: "two then walk"},
   comping: {style: "jazz comping"},
   melody: {style: "bebop"},
-  voice: {sound: "Tenor sax, model", plays: "thirds", level: -8},
+  voice: {sound: "Trumpet, model", plays: "unison", octave: 0, level: -4},
   style: {sound: "jazz", mix: "JAZZ"},
+}
+
+let reading = {
+  defines: [
+    "Solos made up on the spot over the chords of a tune",
+    "A swung pulse, long and short",
+    "A bass that walks four notes to the bar",
+    "The tune at the start and the end, solos between",
+    "Players who answer each other while they play",
+  ],
+  tempo: [120, 220],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian", "blues", "dorian"],
+  steps: {hat: [4, 12]},
+  chords: "many",
+  has: ["bass", "jazz ride|jazz hat", "sax|trumpet", "piano|guitar|vibraphone"],
+  lacks: ["singer"],
+  rhythm: "Eighths swing between even and two to one, straighter as it gets faster. The cymbal keeps the time; the snare and bass drum comment.",
+  melody: "Short phrases off the beat, notes of the chord joined by half steps, bent thirds and sevenths out of the blues.",
+  harmony: "Seventh chords in chains of fourths, two to a bar where it is busy; a dominant may stand in for another.",
+  instruments: "Saxophone and trumpet in front; piano, double bass and drums behind them.",
+  form: "A tune of 32 or 12 bars, solos over the same bars again and again, and the tune once more.",
+  production: "A small room and few microphones, played at once and hardly touched after.",
+  who: "Horace Silver, Art Blakey, Clifford Brown, Sonny Rollins, Cannonball Adderley",
+  where: "New York and Detroit",
+  when: "The sound here is of the middle 1950s, a grown-up child of bebop",
+  from: ["bebop", "blues", "gospel", "rhythm and blues"],
+  led_to: ["soul jazz", "post-bop", "modal jazz"],
+  hear: ["Moanin', Art Blakey and the Jazz Messengers", "Song for My Father, Horace Silver (own)"],
+  articles: ["Jazz", "Hard bop", "Swing (jazz performance style)", "Moanin'"],
+  sure: "well",
+  own: ["Tempos, walking bass and the 32 bars are common knowledge, not in the articles read"],
+  cannot: ["A soloist here does not hear the drummer: the answers are arranged, not listened for"],
 }

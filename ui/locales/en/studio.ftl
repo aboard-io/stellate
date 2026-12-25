@@ -5592,3 +5592,25 @@ ref-to = To (s)
 ref-apply = Set loop
 ref-record = { $name } · { $time } s
 ref-looped = { $name } · { $time } s · Loop on
+
+## The reading of a genre: what the music is, on its page
+
+genre-reading-defines = What makes it this
+genre-reading-how = How it goes
+genre-reading-rhythm = Rhythm
+genre-reading-melody = Melody
+genre-reading-harmony = Harmony
+genre-reading-instruments = Instruments
+genre-reading-form = Form
+genre-reading-production = Production
+genre-reading-story = Where it comes from
+genre-reading-who = Who
+genre-reading-where = Where
+genre-reading-when = When
+genre-reading-from = Came from
+genre-reading-led = Led to
+genre-reading-hear = Pieces to hear
+genre-reading-cannot = What this cannot do
+genre-reading-articles = Read in Wikipedia
+genre-reading-sure = How sure
+genre-reading-own = Not from Wikipedia

@@ -6,7 +6,7 @@ let genre = {
     verse: [[1, 1, 1, 1], [1, 1, 6, 7]], chorus: [[6, 7, 1, 3], [1, 6, 4, 5]],
     bridge: [4, 6, 7, 1],
   },
-  form: {plan: "arc"},
+  form: {plan: "arc", sections: none},
   dials: {
     runs: 25, unison: 20, locked: 30, chugs: none, gallop: 20, fills: 30, half_time: none,
     double_time: none, contrast: 25, dirt: none,
@@ -18,7 +18,7 @@ let genre = {
     reverb: 8,
   },
   bass: {player: "BASS", reverb: 2, effect: {type: "warm", amount: 30, mix: 60}},
-  chords: {plays: "chords", pan: -11},
+  chords: {sound: "Driven guitar, sampled", plays: "chords", amp: none, pan: -11},
   lead: {
     sound: {"Lead singer, sung": 3, "Soaring sync lead": 2}, sings: "METAL TENOR", level: -1,
     pan: 11, reverb: 21,
