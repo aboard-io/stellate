@@ -1,7 +1,6 @@
-// Stellate component audit, surface-map kinds, and library-index checks. MIT
+// Stellate component audit and library-index checks. MIT
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import vm from 'node:vm';
 import { createRequire } from 'node:module';
 
 const need = createRequire(import.meta.url);
@@ -28,34 +27,6 @@ assert.equal(T.track.lock, null);
 assert.equal(T.region.lock.zoom, 'both');
 assert.equal(T.clip.lock.zoom, 'x');
 assert.equal(T.mixing.lock.zoom, 'none');
-
-// Run the Stellate song layout in ui/surface-map.js.
-const patch = { name: 'Test', filter: 0, ops: [{ type: 'OSC' }] };
-const tracks = [{ mode: 0, patch, inserts: [{ type: 'TEST' }] }, { mode: 3, kit: [patch] }, { mode: 4 },
-  ...['AUDIO', 'MIDI'].map(freeKind => ({ mode: 0, free: true, freeKind, freeClips: [{}], patch }))];
-const song = { tracks, sections: [{ bars: 4 }], progs: [{ id: 0, chords: [] }], fx: [{ type: 'OFF' }], mix: {} };
-const icon = () => ({ id: 'test' });
-const window = {
-  S88L10n: { t: String }, S88: { song, MAX_INSERTS: 4, FILTERS: ['Low'], INSERT_TYPES: [] }, S88App: { maxTracks: () => 16 },
-  S88Plain: {}, S88Controls: {}, S88Schema: {}, S88SynthIcons: { of: icon, ofPatch: icon, ofOp: icon },
-};
-const declared = new Set(), built = new Set();
-{
-  const file = 'ui/surface-map.js', source = read(file);
-  vm.runInNewContext(source, { window, globalThis: window }, { filename: file });
-  for (const [, kind] of source.matchAll(/\bkind\s*:\s*['"]([^'"]+)['"]/g)) declared.add(kind);
-}
-{
-  const g = {
-    G: { PF: { fields: { lfo: {} } }, FILT: [], COL: [] }, bars: () => 4,
-    X: { top: () => [{ id: 'tempo', h: 32 }] }, Z: { shapeOf: () => true }, moves: { lanes: () => [] },
-    chordName: String, nice: String, color: () => '#111111', secName: String, secStart: () => 0, secBars: q => q.bars,
-    sceneAt: () => ({ prog: 0 }), patAt: () => 0, padsOf: () => ['Pad'], onFace: () => false, clipSpans: () => [{ from: 0, to: 4 }],
-  };
-  for (const item of window.S88SurfaceMap(g).build().items) built.add(item.kind);
-}
-for (const kind of new Set([...declared, ...built])) assert.ok(Object.hasOwn(T, kind), 'Missing surface kind ' + kind);
-assert.deepEqual(built, declared);
 
 // Component audit (docs/ZUI-COMPONENTS.md) against ui/daw*, ui/kit*, and ui/library-index.json.
 const audit = read('docs/ZUI-COMPONENTS.md');
@@ -85,4 +56,4 @@ for (const shelf of ['studios', 'racks']) {
   }
   assert.ok(ids.size > 0);
 }
-console.log(`atlas-on-stellate-traits: ${kinds.length} kinds, ${built.size} surface kinds, ${registered.size} kit kinds, ${rows.length} audited rows`);
+console.log(`atlas-on-stellate-traits: ${kinds.length} kinds, ${registered.size} kit kinds, ${rows.length} audited rows`);

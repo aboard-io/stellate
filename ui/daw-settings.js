@@ -1,5 +1,5 @@
 // ANY SETTING THERE IS, as a control, from the song's schema: the DAW page's modules show these with More (ui/daw.js), and the surface
-// close to (ui/surface-map.js). A setting added to the schema is on both. Defines window.S88DawSettings: a function of the page's helpers (g).
+// close to (ui/daw-grid.js). A setting added to the schema is on both. Defines window.S88DawSettings: a function of the page's helpers (g).
 (function () {
 'use strict';
 const msg = window.S88L10n.t;

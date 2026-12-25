@@ -1,6 +1,6 @@
 # The export package
 
-Lazy-loaded DAW interchange serializers and donors (skipped at page boot by `ui/index.html`, `ui/daw.html`, `ui/script.html`, and loaded on demand when exporting or importing `.dawproject`, `.als`, or `.abl`).
+Lazy-loaded DAW interchange serializers and donors (skipped at page boot by `ui/index.html`, `ui/script.html`, and loaded on demand when exporting or importing `.dawproject`, `.als`, or `.abl`).
 
 | global | file | what it is |
 |---|---|---|

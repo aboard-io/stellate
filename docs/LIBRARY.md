@@ -362,6 +362,8 @@ interface Item {
   when?: readonly [number, number];
   /** what your own rows hold. `match` and `where` look in it by name; your own plug-ins do what they like */
   data?: any;
+  /** how many children it has, when they are to be asked for */
+  count?: number;
   /** true: it has children, to be asked for */
   children?: readonly Item[] | true;
 }

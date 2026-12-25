@@ -88,7 +88,7 @@ function box(n, o, list) {
   const { c, i } = n, inside = space.source.inside, clipped = d.y < n.top || d.x < 0 || d.x + d.w > o.win.w;
   if (clipped && !inside) return;
   const put = noteOn(on, U), at = restOf(label, on, o);
-  const many = PARTS[n.kind] ? '' : howMuch(c.size[i], c.notes[i]);
+  const many = PARTS[n.kind] ? '' : howMuch((c.much ?? c.size)[i], c.notes[i]);
   if (many && !clipped) {
     const w = type.wide(many, 400) * (11 * U);
     if (at.pad + at.first + 10 * U + w + at.pad <= d.w) list.push(put(many, d.x + d.w - at.pad - w, at.line, w + 1));
@@ -282,7 +282,7 @@ function row({ id, d, held: { y, h, big }, look, a, chosen }, { type: { unit: U 
 function beside(n, at, o) {
   const { type, space, win } = o, { c, i, d, id, head, held } = n, U = type.unit, a = n.inside, note = c.notes[i];
   const size = Math.min(at.size, Math.max(11 * U, Math.min(stepBelow(head.step) * U, held.size * 0.92)));
-  const many = PARTS[n.kind] ? '' : howMuch(c.size[i], note), wide = many ? type.wide(many, 500) * size : 0;
+  const many = PARTS[n.kind] ? '' : howMuch((c.much ?? c.size)[i], note), wide = many ? type.wide(many, 500) * size : 0;
   /** @type {Op[]} */ const out = [];
   let end = at.end;
   if (many && end - wide > at.x && d.x + d.w <= win.w) {

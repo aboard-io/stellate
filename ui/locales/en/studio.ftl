@@ -2341,6 +2341,16 @@ surface-page-title = { $song }, a song in { -brand }
 # This sound is being heard now.
 # One thing and what it belongs to: Bass, Filter.
 surface-thing-of = { $of }, { $name }
+# The bar across the top of the page, as a name for people who cannot see it.
+studio-bar = Song and playing
+# The map of all the sounds, songs, studios and lessons there are.
+studio-library-map = Map of the library
+# The list, at the side of the page, of the song, its tracks and the rooms.
+studio-places = Places
+studio-room = Room
+# The full-size pages for one task, such as the score or the recording.
+studio-rooms = Rooms
+studio-track = Track
 surface-this-did-not-open = This did not open: { $error }
 
 ## Sung notes: the notes found in a recording, in the note editor

@@ -47,18 +47,25 @@ const take = (g, files, at) => { const l = [...files], s = l.filter(isSound), fi
 const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.png,.json,.s88,.spl,.txt,.scl,.kbm,.dawproject,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*,video/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
 
 // ======================================================================= a sound file, and where it goes
-const S = () => M.song, isRow = t => !!S().tracks[t] && S().tracks[t].mode === 4, PAD = /^t(\d+)\.pad(\d+)$/, SOUND = /^t(\d+)\.(sound|op(\d+)|filter|shape|colour)$/;
+const S = () => M.song, isRow = t => !!S().tracks[t] && S().tracks[t].mode === 4;
 /** the place on the page under a point: { kind: 'row', t, bar } (t -1: a new row), { kind: 'pad', t, pad } or { kind: 'sound', t, op }, and box, the part of the page it is */
 function placeAt(g, px, py) {
-  const V = window.S88Surface, W = V.map, v = V.view, start = { kind: 'row', t: -1, bar: 0, box: null }, el = document.elementFromPoint(px, py), up = q => el && el.closest(q); if (!W || document.body.classList.contains('roomed')) return start;
-  // the drawer has the cards of the sound in hand
-  if (up('.dock')) { const t = g.U.t, tr = S().tracks[t], b = up('.padb'), card = up('[data-card]'), sound = g.U.tab === 'sound'; if (sound && tr.mode === 3 && (b || card)) return { kind: 'pad', t, pad: b ? +b.dataset.k.slice(3) : g.U.pad, box: (b || card).getBoundingClientRect() }; if (sound && tr.mode < 3 && card) { const m = /^model\d+\.(\d+)$/.exec(card.dataset.card); return { kind: 'sound', t, op: m ? +m[1] : -1, box: card.getBoundingClientRect() }; } return isRow(t) ? { ...start, t } : start; }
-  if (up('.bar, .finder, .foot')) return start;
-  const x = v.x + px / v.z, y = v.y + py / v.z, on = q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h, boxOf = q => ({ left: (q.x - v.x) * v.z, top: (q.y - v.y) * v.z, width: q.w * v.z, height: q.h * v.z });
-  for (const it of W.items) { const p = PAD.exec(it.id), s = !p && SOUND.exec(it.id); if ((p || s) && on(it)) return p ? { kind: 'pad', t: +p[1], pad: +p[2], box: boxOf(it) } : { kind: 'sound', t: +s[1], op: s[3] == null ? -1 : +s[3], box: boxOf(it) }; }
-  if (y < W.top || y > W.H + W.CH) return start;
-  const t = W.rowY.findIndex(q => y >= q && y < q + W.CH + 12 + W.MOVE), row = t >= 0 && isRow(t) ? t : -1; if (x < 0 || x > W.songW) return { ...start, t: row };
-  const bar = Math.min(g.bars() - 1, Math.floor(x / W.BAR)), top = t >= 0 ? W.rowY[t] : Math.max(W.H, 0); return { kind: 'row', t: row, bar, box: boxOf({ x: bar * W.BAR, y: top, w: W.BAR, h: W.CH }) };
+  const { t, bar, box, el } = window.S88Surface.spot(px, py), start = { kind: 'row', t: -1, bar: 0, box: null };
+  const up = q => el && el.closest(q);
+  // the sound that is open: its pads, and its waves
+  if (up('.draw')) {
+    const tr = S().tracks[t], pad = up('.padb'), card = up('[data-card]'), sound = g.U.tab === 'sound';
+    if (sound && tr.mode === 3 && (pad || card)) {
+      return { kind: 'pad', t, pad: pad ? Number(pad.dataset.k.slice(3)) : g.U.pad, box: (pad || card).getBoundingClientRect() };
+    }
+    if (sound && tr.mode < 3 && card) {
+      const m = /^model\d+\.(\d+)$/.exec(card.dataset.card);
+      return { kind: 'sound', t, op: m ? Number(m[1]) : -1, box: card.getBoundingClientRect() };
+    }
+    return isRow(t) ? { ...start, t } : start;
+  }
+  if (t < 0) return start;
+  return { kind: 'row', t: isRow(t) ? t : -1, bar, box };
 }
 const cardName = (g, at) => at.kind === 'pad' ? g.padsOf(S().tracks[at.t])[at.pad] : g.nice(S().tracks[at.t].name);
 const says = (g, at) => at.kind === 'pad' ? msg('files-drop-on-pad', { name: cardName(g, at) }) : at.kind === 'sound' ? msg('files-drop-on-sound', { name: cardName(g, at) })

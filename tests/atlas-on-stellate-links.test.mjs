@@ -78,7 +78,7 @@ ok(hasEdge(repoAll, 'f:src/stellate88/Engine.cpp', 'f:src/stellate88/EngineRt.h'
 ok(hasEdge(repoAll, 'f:src/stellate88/EngineRt.h', 'f:src/stellate88/EngineImpl.h', 'include'), 'EngineRt.h -> EngineImpl.h');
 ok(hasEdge(repoAll, 'f:src/stellate88/Engine.cpp', 'f:CMakeLists.txt', 'cmake'), 'Engine.cpp -> CMakeLists.txt');
 ok(hasEdge(repoAll, 'f:tests/atlas-math.test.mjs', 'f:ui/lib/atlas/math.js', 'test'), 'atlas-math.test.mjs -> math.js');
-ok(hasEdge(repoAll, 'f:ui/surface-map.js', 'f:ui/os/core/commands.js', 'global'), 'surface-map.js -> commands.js via S88C');
+ok(hasEdge(repoAll, 'f:ui/surface.js', 'f:ui/os/core/commands.js', 'global'), 'surface.js -> commands.js via S88C');
 
 const updateLimit = ys.limit(20);
 for (const rel of ['ui/lib/atlas/math.js', 'ui/os/core/commands.js', 'ui/model.js', 'CMakeLists.txt', 'ui/os/app/song.js']) {

@@ -25,7 +25,7 @@ for (const [code, meta] of Object.entries(L.languages)) {
 }
 const read = path => fs.readFileSync(new URL('../ui/' + path, import.meta.url), 'utf8');
 const scripts = ['lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/catalog-en.js', 'lib/l10n/index.js', 'music-labels.js'];
-for (const page of ['index.html', 'daw.html']) {
+for (const page of ['index.html']) {
   const html = read(page);
   let pos = -1;
   for (const file of scripts) {

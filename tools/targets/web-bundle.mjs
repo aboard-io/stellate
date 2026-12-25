@@ -25,7 +25,7 @@ const PACKS = {
   surface: /^docs\/(ref\/)?[^/]+\.md$|^docs\/(index|book)\.json$|^library-index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
 };
 /** @type {Record<string, { js?: string, packs: string[] }>} */
-const PAGES = { 'daw.html': { js: 'daw', packs: ['start'] }, 'index.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };
+const PAGES = { 'index.html': { js: 'surface', packs: ['start', 'surface'] }, 'room.html': { js: 'room', packs: ['studio'] }, 'script.html': { packs: ['start'] } };
 const LOAD = /const load = src => new Promise\(/, OFFLINE = 8 << 20;
 
 /** files in one: how long its list is (4 bytes), the list [name, type, bytes], then the files end to end; gzipped

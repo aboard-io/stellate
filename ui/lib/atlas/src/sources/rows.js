@@ -191,7 +191,7 @@ function source(given, how, fill) {
     const kind = own(n, 'kind'), note = own(n, 'note'), when = own(n, 'when'), data = own(n, 'data'), order = own(n, 'order');
     return { id: n.id, name: nameOf(n), size: n.size, ...(kind == null ? {} : { kind: String(kind) }),
       ...(note == null ? {} : { note: String(note) }), ...(order == null ? {} : { order }), ...(when ? { when } : {}),
-      ...(data === undefined ? {} : { data }), ...(n.kids?.length ? { children: /** @type {true} */ (true) } : {}) };
+      ...(data === undefined ? {} : { data }), ...(n.kids?.length ? { children: /** @type {true} */ (true), count: n.kids.length } : {}) };
   }
 
   // ---- the order

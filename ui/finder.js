@@ -31,7 +31,7 @@ const place = { space: null, model: { set: { get type() { return type(); }, grou
 const field = W.S88L10n.el(h('input', { class: 'pl-in', type: 'search', spellcheck: 'false',
   autocomplete: 'off' }), 'finder-search');
 const likes = h('button', { type: 'button', class: 'pl-b pl-q likes', 'aria-haspopup': 'menu', onclick: ev => likeMenu(ev.currentTarget) });
-const closer = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => close() }, icon('close', 16));
+const closer = h('button', { type: 'button', class: 'pl-b pl-q closer', onclick: () => close() }, icon('close', 16));
 const back = h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => up() }, icon('back1', 18));
 const way = h('nav', { class: 'way' });
 const top = h('div', { class: 'where-in' }, back, way);
@@ -657,6 +657,8 @@ name();
 measure();
 return {
   el, open, close, put, get width() { return now; },
+  /** its place has a size, or another one */
+  fit() { measure(); if (!shut) view?.update(node); },
   /** the sounds like one: { id }, { t }, { t, pad }, { t, clip } or { file } */
   like, likeThis,
   /** drawn again: something is heard, or more of the lists is here */

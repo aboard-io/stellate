@@ -133,6 +133,8 @@ function laid(source, o = {}) {
         [round(box.x + x), round((box.y + y) * aspect), round(w), round(h * aspect)])],
       kinds, kind: [0, ...things.map(t => kinds.indexOf(kindOf(t)))], colors, color: [0, ...paints.map(p => colors.indexOf(p))],
       more: [things.length ? 1 : 0, ...things.map(has)], size: [own?.size ?? total ?? things.length, ...things.map(t => t.size)],
+      // (what is said beside a name is what it has in it. A size only asks for room)
+      much: [total ?? things.length, ...things.map(t => t.count > 1 ? t.count : 0)],
       notes: [own?.note || '', ...things.map(t => t.note || '')],
       ...(things.some(t => t.when) ? { when: [null, null, ...things.flatMap(t => t.when ? [...t.when] : [null, null])] } : {}) };
     return { ...c, rev: hash(JSON.stringify(c)) };

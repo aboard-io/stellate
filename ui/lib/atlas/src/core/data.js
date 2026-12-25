@@ -59,7 +59,7 @@ function read(source, o = {}) {
   /** @param {Item} q @param {string | null} up @returns {Thing} */
   function thingOf(q, up) {
     const { children, ...facts } = q, id = idOf(q, up), was = things.get(id);
-    const count = Array.isArray(children) ? children.length : children ? lists.get(id)?.total ?? 1 : 0;
+    const count = Array.isArray(children) ? children.length : children ? lists.get(id)?.total ?? q.count ?? 1 : 0;
     const size = Number.isFinite(q.size) && /** @type {number} */ (q.size) >= 0 ? /** @type {number} */ (q.size) : 1;
     const t = frozen({ ...facts, id, name: String(q.name ?? id), kind: q.kind ?? '', size, up, count });
     if (Array.isArray(children)) given(id, children, was);
