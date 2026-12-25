@@ -44,9 +44,9 @@ juce_add_plugin(STELLATE88
   PRODUCT_NAME "STELLATE 88"
   ICON_BIG ${CMAKE_SOURCE_DIR}/src/ios/AppIcon-1024.png
   TARGETED_DEVICE_FAMILY "1,2"
-  # LO-RES is landscape; an iPad turns either way round
-  IPHONE_SCREEN_ORIENTATIONS UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
-  IPAD_SCREEN_ORIENTATIONS UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+  # (the page is made for a phone held upright first, and turns with it)
+  IPHONE_SCREEN_ORIENTATIONS UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+  IPAD_SCREEN_ORIENTATIONS UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
   STATUS_BAR_HIDDEN TRUE
   REQUIRES_FULL_SCREEN TRUE
   # the app keeps playing with the screen off or another app in front (UIBackgroundModes audio)

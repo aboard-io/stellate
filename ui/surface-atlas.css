@@ -2,7 +2,7 @@
    the search leaves the eye exactly where it was. */
 #library-map {
   position: fixed;
-  inset: var(--safe-t, 0px) 0 var(--safe-b, 0px);
+  inset: var(--safe-t, 0px) 0 0;
   display: grid;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
   background: #f4f3ee;
@@ -72,7 +72,7 @@
   height: auto;
   min-height: var(--bar-h);
   margin: 8px 10px 4px;
-  padding: 0 8px 0 10px;
+  padding: 0 calc(8px + var(--cam-r, 0px)) 0 calc(10px + var(--cam-l, 0px));
   gap: 0 10px;
   border-radius: 15px;
   background: rgba(238,240,240,.96);
