@@ -1,35 +1,89 @@
-# GO-GO: a slow swung pocket that does not stop between songs, congas filling it and a talker over a vamp.
+# GO-GO: a slow swung pocket that does not stop between songs: congas, small high congas, rototoms and cowbells
+# fill it, and a talker calls the names of the neighbourhoods.
 let genre = {
   name: "GO-GO", from: "FUNK", year: 1978, place: "Washington", tempo: [92, 106],
   feel: {swing: 66},
   key: "E", scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {
-    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 1, 4]], chorus: [[1, 1, 1, 1], [1, 4, 1, 4]],
-    bridge: [4, 4, 1, 1],
+  harmony: {follow: "stay", chorus: [1, 4, 1, 4], bridge: [4, 4, 1, 1]},
+  form: {
+    sections: [{role: "intro", name: "POCKET OPENS", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "ROLL CALL", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm"]}, {role: "chorus", name: "SAY WHAT?", bars: 8}, {role: "break", name: "CONGAS TALK", bars: 8, with: ["drums", "percussion"]}, {role: "verse", name: "NEXT TUNE", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "voice"]}, {role: "chorus", name: "SAY WHAT?", bars: 8}, {role: "break", name: "POCKET ALONE", bars: 8, with: ["drums", "percussion", "bass", "voice"]}, {role: "chorus", name: "WIND ME UP", bars: 8, times: 2}, {role: "outro", name: "DOES NOT END", bars: 8, with: ["drums", "percussion", "voice"]}],
   },
+  turns: [2, 2],
   dials: {
-    bends: none, answers: 30, locked: none, dropouts: 10, stops: none, pushes: none, busy: 60,
-    ghosts: 35, fills: 25, cross: 40, lilt: 15, accents: none,
+    bends: none, answers: 15, locked: none, stops: none, pushes: none, ghosts: 20, fills: 10,
+    cross: 15, lilt: 15, pocket: 60, accents: none,
   },
   drums: {
-    kick: [0, 3, {at: 6, chance: 40}, {at: 7, chance: 30}, 10, {at: 14, chance: 40}],
+    kick: [{at: 0, hard: true}, 3, {at: 6, chance: 70}, 10, {at: 13, chance: 35}],
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
-    tom: [2, 3, {at: 5, chance: 50}, 6, 7, 10, 11, {at: 13, chance: 50}, 14, 15],
-    rim: [2, 6, 10, 14],
-    then: [{kick: [0, 3, 7, 10, 13], tom: [2, 3, 6, 7, 9, 10, 13, 15]}],
-    level: 0, reverb: 8,
+    then: [{kick: [{at: 0, hard: true}, 3, 6, {at: 11, chance: 60}]}],
+    steady: true, level: 0, reverb: 8,
   },
   bass: {sound: {"Finger bass, model": 4, "Slap bass, sampled": 2}, level: 0},
   chords: {
     sound: {"Clav, model": 3, "Brass section, model": 2, "Tonewheel organ, model": 2},
-    amp: "clean", level: 3, pan: -14, reverb: 12, grows: {type: "TAPE", low: 5, high: 16},
+    player: "GUITAR", level: -6, dark: 1, pan: -14, reverb: 12,
+    effect: {type: "phaser", amount: 45, mix: 90},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", pan: 17, reverb: 17, grows: none,
+    player: "TALKER", sings: "RAP", level: 0, pan: 17, reverb: 17,
+    effect: {type: "warm", amount: 60, mix: 90},
   },
-  melody: {by: {answer: 4, riff: 1}, offbeat: 52, rests: 40, phrases: "abab"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -7},
-  counter: {sound: "Brass section, model", plays: "stabs", level: -6},
+  melody: {style: "rap hook", rests: 40, repeats: 60},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "congas",
+    steps: {tom: [2, 3, 6, {at: 7, hard: true}, 10, 11, 14, {at: 15, hard: true}, 18, {at: 19, hard: true}, 22, 23, {at: 26, hard: true}, 27, 30, 31], snare: [{at: 5, chance: 50}, {at: 13, chance: 50}, {at: 21, chance: 50}, 29], bell: [0, {at: 3, hard: true}, 6, {at: 10, hard: true}, 12, 16, 19, 22, 26, 28]},
+    bars: 2, player: "CONGAS,BELLS", level: -18,
+  },
+  rhythm: {sound: "Clav, model", plays: "clav", player: "KEYS", level: -10},
+  counter: {
+    sound: "Brass section, model", plays: "stabs",
+    line: [[0, 5, 1], [2, 5, 1], [3, 6, 2], [6, 5, 2], [10, 3, 2], [32, 5, 1], [34, 5, 1], [35, 6, 2], [38, 8, 2], [42, 7, 1], [44, 5, 3]],
+    player: "HORNS", level: -14,
+  },
+  voice: {
+    sound: "Chanting crowd", plays: "refrain", player: "THE CROWD", level: -8,
+  },
+}
+
+let reading = {
+  defines: [
+    "The percussion goes on between the songs, all night",
+    "A beat that lies across the bar and swings",
+    "Two congas and two junior congas, rototoms and cowbells beside the kit",
+    "Call and response with the crowd, by name and neighbourhood",
+    "It is live music; records are second best",
+  ],
+  tempo: [88, 112],
+  meter: ["4/4"],
+  scale: ["mixolydian", "blues"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "few",
+  has: ["kick", "conga", "cowbell|bell|claves", "bass", "clav", "brass", "singer", "crowd"],
+  lacks: ["synth", "boom kick", "string"],
+  rhythm: "Slow and heavily swung. Kick and snare draw a pattern of five strokes through the four beats; congas and bells never leave a gap.",
+  melody: "The talker's calls and the crowd's replies, over short horn lines, often from tunes everybody knows.",
+  harmony: "One chord for long stretches, the fourth above for the hook.",
+  instruments: "Drums, congas, junior congas, rototoms, cowbells, bass, keyboards, guitar, horns, a lead talker.",
+  form: "One long pocket: tunes come and go on top, drums and congas join them.",
+  production: "A hall full of people, on tapes sold from hand to hand.",
+  who: "Chuck Brown and the Soul Searchers, Trouble Funk, Rare Essence, Experience Unlimited, Junk Yard Band, Backyard Band",
+  where: "Washington, D.C.; the city's official music since 2020",
+  when: "From the middle 1970s",
+  from: ["funk", "Latin percussion", "call and response"],
+  led_to: ["new jack swing's feel", "samples in hip-hop and R&B"],
+  hear: [
+    "Bustin' Loose, Chuck Brown and the Soul Searchers, 1978",
+    "Drop the Bomb, Trouble Funk, 1982",
+  ],
+  articles: ["Go-go", "Chuck Brown", "Trouble Funk"],
+  sure: "well",
+  own: ["Its share in new jack swing"],
+  cannot: [
+    "Which five strokes make the beat: the article does not say, and the pattern here is by ear",
+    "Two sizes of conga: the kit has one set",
+  ],
 }

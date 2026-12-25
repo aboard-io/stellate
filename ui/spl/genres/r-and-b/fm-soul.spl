@@ -1,28 +1,88 @@
-# FM SOUL
+# FM SOUL: digital bells, a fretless-sounding bass, a shaker, a ride home at dusk with a good stereo.
 let genre = {
-  name: "FM SOUL", from: "SYNTH SOUL", year: 1988, place: "New York", tempo: 112,
+  name: "FM SOUL", from: "SYNTH SOUL", year: 1988, place: "New York", tempo: [90, 104],
   feel: {swing: 56},
-  scale: "mixolydian", tune_scale: "mixolydian",
+  key: ["C", "F", "G"], scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "sevenths", verse: [[1, 7, 4, 4, 1, 7, 4, 5], [1, 1, 7, 7, 4, 4, 4, 4]],
-    chorus: [[1, 7, 4, 4, 1, 7, 4, 5], [4, 7, 1, 1, 4, 7, 5, 5]],
+    verse: [[{chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}], [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m9"}, {chord: 5, as: "sus4"}]],
+    chorus: [[4, 5, 3, 6], [2, 5, 1, 6]],
+    bridge: [{chord: 6, as: "m9"}, {chord: 6, as: "m9"}, {chord: 2, as: "m9"}, {chord: 5, as: "13"}],
   },
-  form: {plan: "song"},
+  form: {
+    sections: [{role: "intro", name: "DUSK, BELLS", bars: 8, with: ["chords", "counter", "percussion"]}, {role: "verse", name: "SHE CAN WAIT", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "verse", name: "ALMOST SAYS IT", bars: 4, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "chorus", name: "SWEET ANSWER", bars: 8}, {role: "verse", name: "HE CAN WAIT", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm"]}, {role: "verse", name: "ALMOST SAYS IT", bars: 4, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "chorus", name: "SWEET ANSWER", bars: 8}, {role: "solo", name: "SOPRANO SAX", bars: 8, with: ["drums", "bass", "chords", "percussion", "counter", "rhythm"]}, {role: "chorus", name: "SWEET ANSWER", bars: 8, times: 2}, {role: "outro", name: "RADIO FADES", bars: 8}],
+  },
   dials: {
-    melisma: 20, broken: none, rich: 40, pushes: 20, pocket: none, swells: 15,
+    melisma: 16, slides: none, layers: none, dropouts: none, octaves: 12, claps: none,
+    pocket: 55, swells: 12, space: 58, echo: none,
   },
   drums: {
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    kick: [{at: 0, hard: true}, {at: 3, chance: 40}, 8, {at: 10, chance: 60}],
+    clap: [],
     open_hat: [],
-    rim: [7, 15],
+    rim: [{at: 15, chance: 40}],
     then: [{kick: [0, 3, 8, 10]}],
-    kit: "Twelve-bit kit, sampled", dark: 1,
+    kit: "Electronic kit, sampled", dark: 1, reverb: 24,
   },
-  bass: {sound: "Ladder bass", player: "BASS", slides: false, reverb: 3},
-  chords: {pan: -24, reverb: 35, grows: none},
-  lead: {pan: 13, reverb: 36, grows: {type: "TAPE", low: 6, high: 18}},
+  bass: {
+    sound: "FM bass", player: "FM BASS", slides: false, level: 20, reverb: 3,
+  },
+  chords: {
+    sound: "FM piano, sampled", player: "FM PIANO", level: 0, pan: -24, echo: 14, reverb: 35,
+    effect: {type: "chorus", amount: 55, mix: 70}, grows: none,
+  },
+  lead: {
+    sings: "SMOOTH", level: 0, pan: 13, reverb: 36, grows: {type: "TAPE", low: 6, high: 18},
+  },
+  comping: {style: "smooth keys"},
   melody: {
     style: "smooth soul", triplets: 10, held: 82, shape: {arch: 2, falls: 2}, leaps: 28,
     chorus: "higher",
   },
+  percussion: {
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 20,
+  },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "funk", player: "CLEAN GUITAR", level: 0,
+  },
+  counter: {
+    sound: "Soprano sax, model",
+    line: [[0, 3, 2], [2, 5, 2], [4, 6, 8], [14, 5, 2], [16, 3, 10], [32, 8, 4], [36, 7, 2], [38, 6, 2], [40, 5, 8], [52, 3, 2], [54, 2, 8]],
+    player: "SOPRANO SAX", level: -20,
+  },
+  voice: {
+    sound: "Alto trio, sung", plays: "thirds", player: "HER ALTOS", level: -8,
+  },
+}
+
+let reading = {
+  defines: [
+    "Digital electric piano and bells on every record",
+    "Major ninths, smooth and grown-up",
+    "A mid-tempo beat with a big, gated snare",
+    "A strong, trained voice, close harmony on the hook",
+    "A soprano saxophone or guitar for the solo",
+  ],
+  tempo: [84, 112],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "many",
+  has: ["kick", "fm bass", "fm piano", "guitar", "soprano sax", "singer", "alto trio"],
+  lacks: ["organ", "brass", "boom kick", "clap"],
+  rhythm: "Easy and even, a programmed backbeat with live shaker on top.",
+  melody: "Wide, singable phrases with a lift into the refrain.",
+  harmony: "Major ninths a fourth apart; ii V sus; a minor bridge.",
+  instruments: "FM synthesizer, electronic drums, synthesizer or fretless bass, clean guitar, saxophone, voices.",
+  form: "Verse, lift, refrain, twice; saxophone; refrain till it fades.",
+  production: "Glossy and wide, chorus and digital echo on everything.",
+  who: "Anita Baker, Luther Vandross, Regina Belle, Freddie Jackson, James Ingram, Sade, Whitney Houston's first records",
+  where: "New York, Los Angeles, Detroit",
+  when: "About 1984 to 1991",
+  from: ["quiet storm", "sophisti-pop", "jazz fusion"],
+  led_to: ["nineties R&B", "smooth jazz"],
+  hear: ["Never Too Much, Luther Vandross, 1981", "Sweet Love, Anita Baker, 1986"],
+  articles: ["Contemporary R&B", "Yamaha DX7", "Quiet storm", "Sophisti-pop"],
+  sure: "little",
+  own: ["Most of the names and both songs", "That the digital piano marks a kind of its own"],
+  cannot: ["The name is Stellate's own, for the sound of the DX7 in soul"],
 }

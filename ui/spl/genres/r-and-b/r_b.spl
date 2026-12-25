@@ -2,32 +2,80 @@
 let genre = {
   name: "R&B", from: "QUIET STORM", year: 1994, place: "Philadelphia", tempo: [64, 84],
   feel: {swing: 57},
+  key: "F",
   harmony: {
     voicing: "ninths", verse: [[2, 5, 1, 1], [4, 3, 6, 6], [1, 3, 6, 4]],
     chorus: [[4, 3, 2, 5], [1, 3, 6, 4]],
   },
+  form: {
+    sections: [{role: "intro", name: "AD LIBS", bars: 4, with: ["chords", "voice", "lead"]}, {role: "verse", name: "ALONE WITH HIM", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "ASKING NICELY", bars: 4, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "chorus", name: "STACKED HOOK", bars: 8}, {role: "verse", name: "ALONE AGAIN", bars: 8, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "verse", name: "ASKING NICELY", bars: 4, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "chorus", name: "STACKED HOOK", bars: 8}, {role: "bridge", name: "DRUMS DROP OUT", bars: 8, with: ["chords", "bass", "lead", "voice", "counter"]}, {role: "chorus", name: "SHOWING OFF", bars: 8, times: 2}, {role: "outro", name: "SNAPS AND KEYS", bars: 4, with: ["chords", "voice"]}],
+  },
   dials: {
-    melisma: 35, room: 10, thirds: 20, rich: 45, hat_rolls: 10, slows: none, swells: 10,
-    touch: none,
+    melisma: 22, room: 10, thirds: 20, rich: 45, hat_rolls: 10, slows: none, swells: 10,
+    touch: none, space: none,
   },
   drums: {
     kick: [0, 3, {at: 6, chance: 20}, {at: 7, chance: 40}, 10, {at: 14, chance: 20}],
-    hat: [0, 3, 5, 8, 11, 14],
+    snare: [4, 12],
+    clap: [{at: 12, chance: 60}],
+    hat: [0, 2, {at: 3, chance: 50}, 4, 6, 8, 10, {at: 11, chance: 60}, 12, 14],
     rim: [{at: 8, chance: 30}],
     then: [{kick: [0, 6, 7, 11], snare: [4, 12]}],
-    kit: "Twelve-bit kit, sampled", level: 2, dark: 1, reverb: 24,
+    kit: "Twelve-bit kit, sampled", level: 0, dark: 1, reverb: 24,
   },
   bass: {
-    sound: {"Sub bass": 3, "Finger bass, model": 3}, player: "ACID", slides: true, level: 0,
-    reverb: 2,
+    sound: {"Sub bass": 3, "Finger bass, model": 3}, slides: true, reverb: 2,
   },
   chords: {
     sound: {"FM piano, sampled": 4, "Tine piano, model": 2, "Chorus pad": 2}, player: "E.PIANO",
-    level: 0, pan: -8, reverb: 33, grows: none,
+    level: -14, pan: -8, reverb: 33, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },
   lead: {
     sings: "SOUL", pan: 17, reverb: 48, grows: {type: "HALL 16", low: 5, high: 14},
   },
   melody: {style: "smooth soul"},
+  percussion: {
+    sound: "Hand drum kit, model", steps: {rim: [{at: 4, hard: true}, {at: 12, hard: true}]},
+    player: "FINGER SNAPS", level: 0,
+  },
+  counter: {
+    sound: "Nylon guitar, model", plays: "answers", player: "NYLON GUITAR", level: 24,
+  },
+  voice: {
+    sound: "Alto trio, sung", plays: "thirds", player: "STACKED SELF", level: 0,
+  },
   style: {air: true},
+}
+
+let reading = {
+  defines: [
+    "A soul singer over hip-hop drums",
+    "Runs of many notes on one syllable",
+    "The same voice recorded many times for the hook",
+    "Glassy electric piano with ninths",
+    "A slow, swung sixteenth feel",
+  ],
+  tempo: [60, 90],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12], kick: [0]},
+  chords: "many",
+  has: ["12-bit kick|12-bit", "bass", "piano|pad", "nylon guitar", "singer", "alto trio"],
+  lacks: ["brass", "organ", "crowd"],
+  rhythm: "A programmed kick that stutters round the first and third beats, a sharp snare, hats with a late sixteenth.",
+  melody: "Tender lines that end in a run; the hook is stacked in thirds.",
+  harmony: "ii V I and descending ninths, softly voiced.",
+  instruments: "Drum machine and sampler, digital electric piano, synthesizer bass, a nylon or clean guitar, voices.",
+  form: "Verse, a lift, hook; a bridge without drums; a last hook where the singer shows what she can do.",
+  production: "Deep and glossy: big low end, long echo on the voices, everything tuned and doubled.",
+  who: "Boyz II Men, TLC, Toni Braxton, Brandy, Monica, Aaliyah, R. Kelly, Babyface, Jimmy Jam and Terry Lewis, Timbaland",
+  where: "Atlanta, Philadelphia, New York, Minneapolis, Los Angeles",
+  when: "The name is used from the 1980s; this sound is of about 1993 to 1999",
+  from: ["quiet storm", "new jack swing", "gospel", "hip-hop"],
+  led_to: ["neo soul", "alternative R&B", "most pop singing since"],
+  hear: ["CrazySexyCool, TLC, 1994", "II, Boyz II Men, 1994"],
+  articles: ["Contemporary R&B", "Rhythm and blues", "Hip-hop soul"],
+  sure: "well",
+  own: ["Brandy, Monica and Timbaland in the list"],
 }

@@ -1,38 +1,89 @@
-# PROG SOUL
+# PROG SOUL: a street full of voices, congas, a saxophone that only meant to warm up, and one song running into
+# the next.
 let genre = {
-  name: "PROG SOUL", from: "SOUL", year: 1971, place: "Detroit", dated: "stellate", tempo: 102,
+  name: "PROG SOUL", from: "SOUL", year: 1971, place: "Detroit", dated: "stellate",
+  tempo: [92, 106],
   feel: {swing: 59},
-  key: "E",
+  key: ["E", "F#"],
   harmony: {
-    verse: [[1, 6, 1, 6], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}]],
-    chorus: [[1, 6, 1, 6], [4, 5, 3, 6]], held: false, lean: false,
+    voicing: "ninths",
+    verse: [[{chord: 1, as: "maj7"}, {chord: 1, as: "6"}, {chord: 6, as: "m9"}, {chord: 6, as: "m7"}], [{chord: 1, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 6, as: "m9"}, {chord: 4, as: "maj7"}]],
+    chorus: [{chord: 2, as: "m9"}, {chord: 2, as: "m9"}, {chord: 5, as: "sus4"}, {chord: 5, as: "13"}],
+    bridge: [{chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 5, as: "sus4"}],
+    held: false, lean: false,
   },
-  form: {plan: "arc", even: true},
+  form: {
+    even: true,
+    sections: [{role: "intro", name: "FRIENDS ARRIVE", bars: 8, with: ["drums", "bass", "percussion", "counter", "voice"]}, {role: "verse", name: "MOTHER", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm"]}, {role: "chorus", name: "TALK TO ME", bars: 8}, {role: "verse", name: "BROTHER", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "voice"]}, {role: "chorus", name: "TALK TO ME", bars: 8}, {role: "bridge", name: "HUMMING, MINOR", bars: 16, with: ["drums", "bass", "chords", "percussion", "voice", "counter", "rhythm"]}, {role: "verse", name: "FATHER", bars: 8}, {role: "chorus", name: "TALK TO ME", bars: 8}, {role: "outro", name: "INTO THE NEXT", bars: 12, with: ["chords", "percussion", "rhythm", "voice", "counter"], tempo: [100, 88]}],
+  },
   dials: {
-    melisma: 20, bends: none, answers: none, layers: 20, stops: none, rich: 45, clusters: 10,
-    pushes: none, fills: none, pocket: 57, swells: 20,
+    melisma: 15, bends: none, answers: none, layers: 20, stops: none, rich: 40, pushes: none,
+    ghosts: 20, fills: none, claps: none, swells: 20, space: 62,
   },
   drums: {
-    kick: [0, 3, 6, 8, 13],
-    hat: [0, 2, 4, 5, 6, 8, 10, 12, 13, 14],
-    rim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    then: [{kick: [0, 3, 8, 11], snare: [4, 12, 15]}],
-    kit: "Standard kit, sampled", reverb: 13, effect: {type: "warm", amount: 50, mix: 90},
+    kick: [{at: 0, hard: true}, {at: 3, chance: 40}, 8, {at: 11, chance: 40}],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    then: [{kick: [{at: 0, hard: true}, 3, 8, {at: 14, chance: 40}]}],
+    kit: "Room kit, model", reverb: 16, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "Slap bass, sampled", player: "UPRIGHT", level: 1,
+    sound: "Finger bass, model", player: "BASS", level: 2,
     effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "Tine piano, model", player: "TINES", level: 1, dark: 1, pan: -1, chorus: 0,
-    reverb: 24, effect: {type: "phaser", amount: 45, mix: 90},
-    moves: {shape: "tremolo", depth: 35, every: "1/8"},
+    sound: "Grand piano, model", player: "PIANO", level: 0, pan: -1, chorus: 0, reverb: 24,
+    effect: none, moves: none,
   },
   lead: {
-    in_thirds: false, level: -1, dark: 0, pan: 22, echo: 25, reverb: 31,
-    effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
+    level: 0, dark: 0, pan: 22, echo: 25, reverb: 31, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "busy soul"},
   comping: {style: "smooth keys"},
   melody: {held: 84, leaps: 36, chromatic: 8, phrases: {abcd: 2, abac: 1}},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -12,
+  },
+  rhythm: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -6,
+  },
+  counter: {
+    sound: "Alto sax, model",
+    line: [[0, 5, 3], [3, 6, 1], [4, 5, 8], [14, 3, 2], [16, 5, 10], [34, 8, 2], [36, 7, 2], [38, 5, 4], [42, 6, 2], [44, 5, 12]],
+    player: "ALTO SAX", level: 0,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "counter", player: "THE STREET", level: 0,
+  },
+}
+
+let reading = {
+  defines: [
+    "An album thought of as one piece, songs joined together",
+    "Jazz chords and long forms in soul",
+    "Several tracks of the same voice in conversation",
+    "Congas, strings and saxophone round a wandering bass",
+    "Words about war, poverty and the earth",
+  ],
+  tempo: [84, 112],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12], kick: [0]},
+  chords: "many",
+  has: ["kick", "conga", "bass", "piano", "string", "alto sax", "singer", "tenor duet"],
+  lacks: ["synth", "wah", "boom kick"],
+  rhythm: "An easy backbeat with congas and hand percussion filling every gap; the bass runs freely in sixteenths.",
+  melody: "Sung as if thinking aloud, one voice in front and the same voice answering behind.",
+  harmony: "Major sevenths and minor ninths, long stretches on ii and V, a passage in the minor of the same root.",
+  instruments: "Voice many times over, saxophone, strings, piano, vibraphone, guitar, bass, congas, drums; in others, synthesizers.",
+  form: "Verses to one person after another; no real ending, but a bridge into the next song.",
+  production: "Party talk, echo and strings mixed into one warm haze.",
+  who: "Marvin Gaye, Stevie Wonder, Curtis Mayfield, Isaac Hayes, Donny Hathaway, Earth, Wind and Fire",
+  where: "Detroit, Chicago, Memphis, Los Angeles",
+  when: "About 1969 to 1977; again from the 1990s",
+  from: ["soul", "jazz", "gospel", "rock albums"],
+  led_to: ["neo soul", "quiet storm", "progressive R&B"],
+  hear: ["What's Going On, Marvin Gaye, 1971", "Innervisions, Stevie Wonder, 1973"],
+  articles: ["Progressive soul", "What's Going On (album)", "Innervisions", "Isaac Hayes"],
+  sure: "well",
+  cannot: ["Real talk in the street behind the band: there is no such sound"],
 }

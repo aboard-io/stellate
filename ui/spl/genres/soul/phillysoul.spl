@@ -1,43 +1,87 @@
-# PHILLYSOUL
+# PHILLYSOUL: hats that open between the beats, strings that take the tune, a vibraphone's shine, and a voice in
+# the best suit in town.
 let genre = {
   name: "PHILLYSOUL", from: "SOUL", year: 1972, place: "Philadelphia", dated: "stellate",
-  tempo: 108,
+  tempo: [104, 122],
   feel: {swing: 56},
   key: "F",
   harmony: {
     verse: [[1, 4, 2, 5, 1, 4, 2, 5], [{chord: 1, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
     chorus: [[1, 4, 2, 5, 1, 4, 2, 5], [{chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 1, as: "maj7"}, {chord: 4, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],
-    split: true,
+    held: false, split: true,
+  },
+  form: {
+    sections: [{role: "intro", name: "STRINGS SWEEP IN", bars: 8}, {role: "verse", name: "IN A NEW SUIT", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "FULL ORCHESTRA", bars: 8}, {role: "verse", name: "AT THE DOOR", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "chorus", name: "FULL ORCHESTRA", bars: 8}, {role: "break", name: "CONGAS AND BASS", bars: 8, with: ["drums", "bass", "percussion", "rhythm"]}, {role: "bridge", name: "STRINGS ALONE", bars: 8, with: ["chords", "counter", "bass", "voice"]}, {role: "chorus", name: "FULL ORCHESTRA", bars: 8, times: 2}, {role: "outro", name: "ON AND ON", bars: 8}],
   },
   dials: {
-    melisma: none, bends: none, thirds: 15, answers: 25, stops: none, octaves: 10, rich: 35,
-    pushes: none, fills: none, pocket: 55, swells: 30,
+    melisma: none, bends: none, thirds: 15, answers: 25, stops: none, octaves: 10, strum: 10,
+    rich: 35, pushes: none, fills: none, claps: none, pocket: 55, swells: 30,
   },
   drums: {
-    kick: [0, 4, 8, 12],
+    kick: [{at: 0, hard: true}, 4, {at: 7, chance: 20}, 8, 12],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     hat: [0, 4, 8, 12],
     open_hat: [2, 6, 10, 14],
     then: [{open_hat: [2, 6, 10, 14, 15]}],
-    reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
+    reverb: 18, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, model", player: "UPRIGHT", level: 1, reverb: 4,
+    sound: "Finger bass, model", player: "BASS", level: 1, reverb: 4,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", pan: 0, reverb: 29,
+    sound: "Tine piano, model", player: "TINE PIANO", level: -14, pan: -12, reverb: 29,
     effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },
   lead: {
-    pan: 0, chorus: 20, echo: 0, reverb: 50,
+    level: 0, pan: 0, chorus: 20, echo: 0, reverb: 50,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
   },
-  comping: {style: "disco"},
+  comping: {style: "smooth keys"},
   melody: {
     triplets: 10, held: 88, range: [-3, 10], leaps: 32, chorus: {higher: 3, new: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -6},
-  counter: {sound: "String section, sampled", plays: "counter", level: 7},
-  voice: {sound: "Alto trio, sung", plays: "answers", level: 1},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -6,
+  },
+  rhythm: {sound: "Vibraphone, model", plays: "stabs", player: "VIBES", level: -26},
+  counter: {
+    sound: "String section, sampled", plays: "counter",
+    line: [[0, 5, 6], [6, 6, 2], [8, 8, 4], [12, 7, 4], [16, 6, 8], [24, 5, 6], [32, 3, 4], [36, 4, 2], [38, 5, 2], [40, 6, 6], [46, 8, 2], [48, 7, 8], [56, 9, 8]],
+    player: "STRINGS", octave: 0, level: 0,
+  },
+  voice: {sound: "Alto trio, sung", plays: "answers", player: "TRIO", level: 1},
+}
+
+let reading = {
+  defines: [
+    "A full string section with tunes of its own",
+    "Horns, vibraphone and congas round a tight rhythm section",
+    "Hats opened between the beats: the step before disco",
+    "Rich seventh chords that move by step",
+    "Smooth lead singing with a sweet group behind",
+  ],
+  tempo: [96, 126],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12], kick: [0, 8]},
+  chords: "many",
+  has: ["kick", "bass", "tine piano", "string", "vibraphone", "conga", "singer", "alto trio"],
+  lacks: ["synth", "wah", "fuzz"],
+  rhythm: "Four on the kick, two and four on the snare, the hat opened on each offbeat; the bass dances in between.",
+  melody: "Long, singable, elegant; the strings answer or take it over.",
+  harmony: "I iii ii V with sevenths, steps down from IV, and lifts of key.",
+  instruments: "Strings, horns, vibraphone, electric piano, guitar, bass, drums, congas, voices: a studio orchestra of thirty or more.",
+  form: "An overture, verses, refrains that grow, a long dance out at the end.",
+  production: "Broad and shining, everything placed, long echo on the strings.",
+  who: "Gamble and Huff, Thom Bell; MFSB with Earl Young; the O'Jays, the Spinners, the Stylistics, Harold Melvin and the Blue Notes",
+  where: "Philadelphia: Sigma Sound Studios",
+  when: "From about 1968; at its height 1972 to 1976",
+  from: ["soul", "Motown", "doo-wop", "film and jazz arranging"],
+  led_to: ["disco", "quiet storm", "house"],
+  hear: ["Back Stabbers, the O'Jays, 1972", "TSOP, MFSB, 1974"],
+  articles: ["Philadelphia soul", "MFSB", "Sigma Sound Studios"],
+  sure: "well",
+  own: ["Back Stabbers"],
 }

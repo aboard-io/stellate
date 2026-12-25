@@ -1,40 +1,92 @@
-# NEO-SOUL
+# NEO-SOUL: the beat falls behind itself on purpose, the electric piano speaks in ninths, and the singer talks
+# to somebody in the kitchen.
 let genre = {
-  name: "NEO-SOUL", from: "R&B", year: 1995, dated: "common", tempo: 84,
-  feel: {swing: 61},
-  key: "E", scale: "dorian", tune_scale: "dorian",
+  name: "NEO-SOUL", from: "R&B", year: 1995, dated: "common", tempo: [78, 94],
+  feel: {swing: 60},
+  key: ["C#", "D", "E"], scale: "dorian", tune_scale: "dorian",
   harmony: {
     verse: [[2, 5, 1, 1], [{chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}]],
     chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 7, as: "maj7"}, {chord: 6, as: "m9"}, {chord: 2, as: "m9"}, {chord: 5, as: "9"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 4, as: "9"}]],
     held: false,
   },
+  form: {
+    sections: [{role: "intro", name: "INCENSE LIT", bars: 4, with: ["chords", "texture", "bass"]}, {role: "verse", name: "THINKING ALOUD", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "THINKING MORE", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "HUM IT BACK", bars: 8}, {role: "verse", name: "CLOSE TALK", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "HUM IT BACK", bars: 8}, {role: "bridge", name: "BAND WANDERS", bars: 8, with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "chorus", name: "HUM IT BACK", bars: 8, times: 2}, {role: "outro", name: "NOBODY STOPS", bars: 12, with: ["drums", "bass", "chords", "rhythm", "counter", "voice"]}],
+  },
   dials: {
-    melisma: 25, room: 15, thirds: none, rich: 55, clusters: 10, ghosts: 30, hat_rolls: none,
-    pocket: 70, swells: none, wear: 15,
+    melisma: 18, room: 15, thirds: none, pushes: 10, ghosts: 20, hat_rolls: none, pocket: 74,
+    swells: none, wear: 20,
   },
   drums: {
-    kick: [0, 7, 9],
-    snare: [4, 12, 15],
+    kick: [{at: 0, hard: true}, {at: 3, chance: 30}, 7, {at: 10, chance: 55}],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    clap: [],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: [],
-    then: [{kick: [0, 3, 9], snare: [4, 12]}],
-    level: 0, dark: 0, reverb: 20, effect: {type: "crush", amount: 75, mix: 40},
+    rim: [{at: 15, chance: 30}],
+    then: [{kick: [{at: 0, hard: true}, {at: 6, chance: 50}, 9], snare: [{at: 4, hard: true}, {at: 12, hard: true}, {at: 15, chance: 40}]}],
+    kit: "Room kit, sampled", level: 6, dark: 0, reverb: 10,
+    effect: {type: "crush", amount: 30, mix: 35},
   },
   beat: {style: "boom bap"},
   bass: {
-    sound: "Finger bass, model", player: "BASS", slides: false, reverb: 0,
-    effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Finger bass, model", slides: false, level: 2, reverb: 0,
+    effect: {type: "warm", amount: 50, mix: 70},
   },
   chords: {
-    sound: "Tine piano, model", player: "TINES", level: -1, pan: -12, chorus: 30, echo: 15,
+    sound: "Tine piano, model", player: "TINES", level: 0, pan: -12, chorus: 30, echo: 15,
     reverb: 40, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    in_thirds: false, sings: "SMOOTH", dark: 0, pan: 10, echo: 20, reverb: 45,
+    in_thirds: false, sings: "SMOKY", dark: 0, pan: 10, echo: 20, reverb: 26,
     moves: {shape: "vibrato", depth: 1},
   },
   melody: {
     by: {song: 3, answer: 1}, triplets: 30, rests: 42, shape: {wave: 2, falls: 2}, leaps: 28,
     chromatic: 12,
   },
+  percussion: {
+    sound: "Hand drum kit, model",
+    steps: {rim: [{at: 6, chance: 60}, 14], hat: [3, {at: 11, chance: 60}]},
+    player: "RIM, SHAKER", level: 12,
+  },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "sparse", player: "JAZZ GUITAR", level: 0,
+  },
+  texture: {sound: "Dusty table", line: [[0, 1, 64]], player: "RECORD", level: -26},
+  counter: {
+    sound: "Flugelhorn, model", plays: "answers", player: "FLUGELHORN", level: 10,
+  },
+  voice: {sound: "Alto trio, sung", plays: "thirds", player: "HERSELF", level: 0},
+}
+
+let reading = {
+  defines: [
+    "Drums and bass that lag behind the beat, each by its own amount",
+    "Electric piano in ninths, with jazz movement",
+    "Live players who think like a sampler",
+    "Voices close and conversational, stacked softly",
+    "Seventies soul heard by people who grew up with hip-hop",
+  ],
+  tempo: [70, 98],
+  meter: ["4/4"],
+  scale: ["dorian", "minor"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "many",
+  has: ["kick", "bass", "tine piano", "electric guitar", "flugelhorn", "singer", "alto trio"],
+  lacks: ["boom kick", "brass", "synth", "organ"],
+  rhythm: "A dry, dragging beat: the snare early or late against the hats, the kick seldom twice in one place.",
+  melody: "Low, unforced lines close to talk, with long rests and small bent ends.",
+  harmony: "Minor ninth to dominant ninth, or long rounds of ii V with borrowed colours.",
+  instruments: "Electric piano, electric bass, dry drums, jazz guitar, flugelhorn, organ, voices, sometimes a turntable.",
+  form: "Verses that are not in a hurry for the hook, and a groove that is allowed to go on.",
+  production: "Warm, near and unpolished; tape, room and vinyl left in.",
+  who: "D'Angelo, Erykah Badu, Maxwell, Lauryn Hill, Jill Scott, Musiq, Bilal; J Dilla, Questlove, James Poyser",
+  where: "Philadelphia, New York, Richmond, Atlanta, Detroit",
+  when: "From about 1995; the name was given in the late 1990s for selling it",
+  from: ["seventies soul", "hip-hop", "jazz fusion", "funk"],
+  led_to: ["lo-fi hip-hop", "alternative R&B", "a new kind of jazz drumming"],
+  hear: ["Voodoo, D'Angelo, 2000", "Baduizm, Erykah Badu, 1997"],
+  articles: ["Neo soul", "D'Angelo", "Contemporary R&B"],
+  sure: "well",
+  own: ["That each player lags by his own amount", "Voodoo"],
+  cannot: ["A snare ahead and a kick behind at once: the lag is one amount for all the band"],
 }

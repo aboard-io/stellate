@@ -530,7 +530,10 @@
   "seconda-prat",
   "skolion",
   "pygmy",
-  "jubilee-qt"
+  "jubilee-qt",
+  "bounce",
+  "chicago-soul",
+  "memphis-rap"
  ],
  "folders": {
   "house": [
@@ -604,6 +607,7 @@
    "alt-hip_hop",
    "blockparty",
    "boom-bap",
+   "bounce",
    "chopped",
    "conscious",
    "crunk",
@@ -614,6 +618,7 @@
    "grime",
    "instr-hip",
    "jazz-rap",
+   "memphis-rap",
    "miami-bass",
    "sthn-hip_hop",
    "trap",
@@ -634,6 +639,7 @@
   ],
   "soul": [
    "blue_eyed",
+   "chicago-soul",
    "detroit-soul",
    "doo_wop",
    "girl-group",

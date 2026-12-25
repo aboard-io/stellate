@@ -1,27 +1,77 @@
-# DEEP FUNK
+# DEEP FUNK: a small band that made one single in a cheap room: organ, scratch guitar, a drummer with too many
+# ideas, and no money for a second take.
 let genre = {
-  name: "DEEP FUNK", from: "FUNK", year: 1970, tempo: 110,
-  feel: {swing: 59},
-  key: "E", scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {
-    follow: "stay", verse: [[1, 1, 1, 4], [1, 1, 1, 1]], chorus: [[4, 4, 1, 1], [4, 1, 5, 1]],
-    bridge: [2, 4, 1, 7],
+  name: "DEEP FUNK", from: "FUNK", year: 1970, tempo: [104, 120],
+  feel: {swing: 57},
+  key: ["E", "A", "G"], scale: "mixolydian", tune_scale: "blues",
+  harmony: {follow: "stay", chorus: [[4, 4, 1, 1], [1, 1, 4, 4]]},
+  form: {
+    sections: [{role: "intro", name: "DRUMS, TWO BARS", bars: 2, with: ["drums"]}, {role: "chorus", name: "THE RIFF", bars: 8}, {role: "solo", name: "ORGAN COOKS", bars: 8, with: ["drums", "bass", "chords", "rhythm", "percussion"]}, {role: "chorus", name: "THE RIFF", bars: 8}, {role: "break", name: "THE REASON WHY", bars: 8, with: ["drums", "percussion"]}, {role: "solo", name: "SAX BLOWS", bars: 8, with: ["drums", "bass", "chords", "rhythm", "counter"]}, {role: "chorus", name: "THE RIFF", bars: 8, times: 2}, {role: "outro", name: "TAPE RUNS OUT", bars: 4}],
   },
   dials: {
-    bends: none, locked: 20, pushes: none, busy: none, ghosts: 45, fills: 20, wear: 25,
+    bends: none, locked: 15, stops: none, pushes: none, ghosts: 35, fills: 15, accents: none,
+    dirt: 20, wear: 35,
   },
   drums: {
-    kick: [0, 3, 10],
-    snare: [1, 4, 7, 9, 12, 13, 15],
-    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
-    open_hat: [15],
-    then: [{kick: [0, 2, 8, 10], snare: [4, 7, 9, 12, 15]}],
-    level: 0, reverb: 5,
+    kick: [{at: 0, hard: true}, 2, {at: 7, chance: 35}, 10, {at: 13, chance: 30}],
+    snare: [{at: 4, hard: true}, {at: 7, chance: 70}, {at: 9, chance: 60}, {at: 12, hard: true}, {at: 15, chance: 50}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [{at: 14, chance: 40}],
+    kit: "Room kit, sampled", level: 0, reverb: 8, effect: {type: "crush", amount: 25, mix: 35},
   },
-  bass: {level: 0},
-  chords: {sound: "Clav, model", amp: "clean", level: 3, pan: -4, reverb: 12},
-  lead: {sound: "Lead singer, sung", player: "SINGER", pan: 0, reverb: 16},
-  melody: {style: "horn riff", notes: [4, 8], rests: 38, repeats: 50},
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -6},
-  counter: {sound: "Brass section, model", plays: "stabs", level: 1},
+  beat: {style: "breaks"},
+  bass: {player: "BASS", level: 0},
+  chords: {
+    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 0, dark: 1, pan: 12,
+    reverb: 12, effect: {type: "hard", amount: 35, mix: 50},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"},
+  },
+  lead: {
+    sound: {"Tenor sax, model": 3, "Trumpet, model": 2, "Growl tenor sax, model": 2},
+    player: "HORN RIFF", sings: none, level: 0, pan: 0, reverb: 16,
+    effect: {type: "warm", amount: 50, mix: 60}, grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  comping: {style: "soul"},
+  melody: {style: "horn riff", rests: 34, repeats: 66, phrases: "aaab"},
+  percussion: {
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 0,
+  },
+  rhythm: {
+    sound: "Muted guitar, sampled", plays: "funk", player: "SCRATCH GTR", level: -20,
+  },
+  counter: {
+    sound: "Baritone sax, model", plays: "answers", player: "BARITONE", level: -16,
+  },
+}
+
+let reading = {
+  defines: [
+    "Raw instrumentals from seven-inch singles",
+    "A hard, lean groove like James Brown's or the Meters'",
+    "Organ and horns share the tune",
+    "A drum break, open, for the collectors",
+    "Rough recording",
+  ],
+  tempo: [98, 126],
+  meter: ["4/4"],
+  scale: ["blues", "mixolydian"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "few",
+  has: ["room kick|kick", "bass", "organ", "guitar", "sax|trumpet", "tambourine"],
+  lacks: ["singer", "synth", "string", "slap"],
+  rhythm: "Quick for funk; the drummer plays round the backbeat with ghost strokes, the guitar scratches without stopping.",
+  melody: "One horn riff of two bars, said often.",
+  harmony: "A dominant chord, and the fourth when the riff needs a change.",
+  instruments: "Drums, bass, scratch guitar, organ, one to three horns, tambourine.",
+  form: "Riff, organ, riff, drums alone, horn, riff; under three minutes, cut into parts one and two.",
+  production: "Overloaded tape, everything in one room, mono.",
+  who: "Local American bands around 1967 to 1974; Keb Darge, who named it as a disc jockey; the Poets of Rhythm, the Soul Fire and Daptone players, the New Mastersounds",
+  where: "Small American cities; collected in London",
+  when: "The records are of about 1967 to 1974; the name is of the 1990s",
+  from: ["James Brown", "the Meters", "northern soul's collectors"],
+  led_to: ["the Daptone sound", "retro-soul", "breaks for hip-hop"],
+  hear: ["Any of Keb Darge's Legendary Deep Funk collections", "Cissy Strut, the Meters, 1969"],
+  articles: ["Deep funk", "Funk", "Keb Darge"],
+  sure: "fairly",
+  own: ["The bands after the revival", "Parts one and two"],
 }
