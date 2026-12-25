@@ -1238,7 +1238,7 @@ The map has no `title`, `about` or `finish`, or one of them is empty.
 
 ```text wrong
 let tutorial = {title: "One", finish: "Done.", steps: [
-  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {bpm: 96}, recap: "Slower."}
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "top", check: {bpm: 96}, recap: "Slower."}
 ]}
 ```
 
@@ -1264,7 +1264,7 @@ The tutorial, a step or a check has a name that is not one of its fields.
 
 ```text wrong
 let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
-  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {bpm: 96}, recap: "Slower.", speed: 2}
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "top", check: {bpm: 96}, recap: "Slower.", speed: 2}
 ]}
 ```
 
@@ -1278,7 +1278,7 @@ A step has no `goal`, `ask` or `recap`.
 
 ```text wrong
 let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
-  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {bpm: 96}}
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "top", check: {bpm: 96}}
 ]}
 ```
 
@@ -1286,9 +1286,9 @@ let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
 Step 1 needs its recap.
 ```
 
-### `Step N needs the address it happens at`
+### `Step N needs where it happens`
 
-The `at` of a step is missing, or does not start with `#/`.
+The `at` of a step is missing, or is none of the places that the message lists.
 
 ```text wrong
 let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
@@ -1297,7 +1297,7 @@ let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
 ```
 
 ```result
-Step 1 needs the address it happens at, like "#/track/2".
+Step 1 needs where it happens: top, mix, video, part 1, sound 2 or notes 1 3.
 ```
 
 ### `Step N needs a check`
@@ -1306,7 +1306,7 @@ A step has nothing that says when it is done.
 
 ```text wrong
 let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
-  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", recap: "Slower."}
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "top", recap: "Slower."}
 ]}
 ```
 
@@ -1320,7 +1320,7 @@ The check says where to look, such as `track`, and not what for.
 
 ```text wrong
 let tutorial = {title: "One", about: "One step.", finish: "Done.", steps: [
-  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {track: 1}, recap: "Slower."}
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "top", check: {track: 1}, recap: "Slower."}
 ]}
 ```
 
@@ -1334,7 +1334,7 @@ The `song` of a tutorial has another value.
 
 ```text wrong
 let tutorial = {title: "One", song: "mine", about: "One step.", finish: "Done.", steps: [
-  {goal: "Tempo", ask: "Set BPM to 96.", at: "#/", check: {bpm: 96}, recap: "Slower."}
+  {goal: "Tempo", ask: "Set BPM to 96.", at: "top", check: {bpm: 96}, recap: "Slower."}
 ]}
 ```
 

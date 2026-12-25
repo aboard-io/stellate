@@ -4971,8 +4971,8 @@
     "sub": 1
    },
    {
-    "id": "step-n-needs-the-address-it-happens-at",
-    "text": "Step N needs the address it happens at",
+    "id": "step-n-needs-where-it-happens",
+    "text": "Step N needs where it happens",
     "sub": 1
    },
    {
@@ -13441,8 +13441,16 @@
   "group": "Commands",
   "number": "7.97",
   "path": "ref/cmd-labs",
-  "cells": 89,
+  "cells": 91,
   "heads": [
+   {
+    "id": "ants-keep",
+    "text": "ants.keep"
+   },
+   {
+    "id": "ants-plan",
+    "text": "ants.plan"
+   },
    {
     "id": "chordharp-choose",
     "text": "chordHarp.choose"
@@ -19693,6 +19701,14 @@
    {
     "id": "the-post-office",
     "text": "The post office"
+   },
+   {
+    "id": "weather",
+    "text": "Weather"
+   },
+   {
+    "id": "ant-farm",
+    "text": "Ant Farm"
    },
    {
     "id": "stellate-85",

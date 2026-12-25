@@ -1389,7 +1389,7 @@
    "needs": "a track with pitched notes",
    "changes": "the notes of the pattern",
    "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
-   "example": "track.select t=0\nnote.toggle s=0 n=60\nnote.toggle s=4 n=67\nants.keep t=0 seed=7 preset=\"short\"",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]\nants.keep t=2 seed=7 preset=\"short\"",
    "see": [
     "ants.plan"
    ]

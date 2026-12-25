@@ -168,6 +168,14 @@ Needs: a track with pitched notes. Changes: the notes of the pattern.
 
 Errors: Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.
 
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
+ants.keep t=2 seed=7 preset="short"
+```
+
+The song does not change.
+
 See also: [`ants.plan`](cmd-labs.md#ants-plan).
 
 ## ants.plan
