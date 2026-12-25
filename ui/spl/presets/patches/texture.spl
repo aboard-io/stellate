@@ -386,19 +386,18 @@ push(presets, patch({
   },
 }))
 
-# The whole orchestra on one short note: bows, trombone, kettledrum and cymbal, each its own model. Nothing is recorded.
+# The whole orchestra on one short note, struck once and played back by the key, as a record is (docs/WILD.md, TUTTI).
+# It is ours: tools/wild/tutti.mjs has our own models play it. Nothing is a recording of anybody.
 push(presets, patch({
   name: "Orchestra hit, model", cat: "Texture", group: "Hits and sweeps", tags: ["hit", "wide"], home: 60,
-  about: "Strings, brass, a kettledrum and a cymbal on one short note, made of our own instruments. Light enough for chords.",
+  about: "An orchestra struck all at once, made of our own instruments. The key is its speed, as on the first samplers.",
   patch: {
-    filter: 0, slop: 0, width: 70,
+    filter: 0, slop: 0, width: 100,
     ops: [
-      {type: "PHYS", wave: 9, level: 92, pan: -26, vel: 70, pos: 92, posY: 54, posZ: 120, damp: 18, snap: 0, breath: 40, dens: 50, env: {a: 3, d: 420, s: 0, r: 160}},
-      {type: "BRASS", wave: 2, level: 92, pan: 20, vel: 70, pos: 112, posY: 64, posZ: 0, damp: 56, breath: 0, snap: 0, cons: 92, env: {a: 3, d: 420, s: 0, r: 160}},
-      {type: "PHYS", wave: 25, ratio: 0, level: 84, vel: 40, pos: 84, posY: 60, posZ: 0, damp: 40, snap: 0, cons: 0, env: {a: 0, d: 1400, s: 0, r: 500}},
-      {type: "WILD", wave: 20, level: 60, keytrack: 0, vel: 80, pos: 60, posY: 50, dens: 0, damp: 45, breath: 60, env: {a: 0, d: 1400, s: 0, r: 500}},
+      {type: "WILD", wave: 21, level: 100, vel: 60, pos: 104, posY: 64, posZ: 22, cons: 20, dens: 50, damp: 78, breath: 50, env: {a: 0, d: 200, s: 100, r: 240}},
+      {type: "OFF"}, {type: "OFF"}, {type: "OFF"},
     ],
-    mod: [{src: 7, dst: "OP A ENV D", amt: 60}, {src: 7, dst: "OP B ENV D", amt: 60}],
+    mod: [{src: 7, dst: "OP A TABLE Y", amt: 40}, {src: 7, dst: "OP A TABLE Z", amt: 50}],
   },
 }))
 

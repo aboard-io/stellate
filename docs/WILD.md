@@ -1,7 +1,7 @@
 # WILD: shouts, birds, machines and strange bodies
 
 2026-12-22. The operator kind WILD (`src/stellate88/Shout.cpp`, `Syrinx.cpp`, `Machine.cpp`, `Strange.cpp`,
-`Outdoors.cpp`, `Indoors.cpp`, what they share in `Wild.h`) has twenty-one models. Eight more, smaller, are units for NET ("The units" below), which can be joined two-way to strings,
+`Outdoors.cpp`, `Indoors.cpp`, `Tutti.cpp`, what they share in `Wild.h`) has twenty-two models. Eight more, smaller, are units for NET ("The units" below), which can be joined two-way to strings,
 bells and each other. All of it is worked out as it plays. Nothing is a recording or a resynthesis of one, and no model
 was fitted to one person, animal or machine.
 
@@ -40,11 +40,12 @@ and insects have only been compared with published physics.
 | SEA | Waves that break, run up the shore and drag back | SWELL, SHORE, OFTEN, DRAG, GULLS |
 | HELICOPTER | Blade slap, the wash, a tail rotor, an engine | SLAP, FAR, FLY, ENGINE, BLADES |
 | SHOT | A blast wave, then the ground and the place answer | POWER, PLACE, FAR, CRACK, GLANCE |
-| CLAPS | One pair of hands to a full house | PEOPLE, KEEN, TOGETHER, HALL, WHISTLES |
+| CLAPS | One pair of hands to a full house | PEOPLE, KEEN, TOGETHER, HALL, WHISTLES, WHOOPS |
 | TELEPHONE | Two bells and a clapper thrown from one to the other | PATTERN, HARD, SPEED, BOX |
 | FRET | A finger along the windings of a string | SPEED, REACH, WOUND, STRING |
 | BREATH | Air in through a mouth, and out again | EFFORT, MOUTH, KEY, OUT |
 | SWELL | A crash cymbal run backwards, or just struck | LANDS, STEEP, AFTER |
+| TUTTI | An orchestra struck all at once, played back by the key | CHORD, FORCE, WEIGHT, SEATS, LENGTH, GRIT, AIR |
 | BODY | A string that can be a bar, a drumhead, a plate or a bell, and change while it rings | SHAPE, MELT, STUFF |
 
 ### People
@@ -88,6 +89,28 @@ Eight things that happen rather than play (General MIDI's effects, docs/GM-MODEL
 its own dice at every key, so no two are the same, and each is set out on the keys: a low key is a bigger wave, a heavier
 helicopter, a fuller house, a larger gun; a high one a ripple, a drone, one person clapping. FRET and BREATH answer the key
 coming up as well as going down. SWELL counts in the song's beats, so it lands where you meant.
+
+**A house applauding.** The nearest twenty are people: each has a pocket, a pace that drifts, a place, a time to join in and a time to
+stop. Everybody behind them, up to twelve hundred, is a clap thrown at chance from a shelf of thirty-two, worked out by the same
+two hands as the engine loads. How loud and dull each is follows from its place: people fill a floor, so the i-th nearest is the
+root of i away. Every near clap comes back off three walls before the hall has it. So a house is hands all the way to the back, and never hiss. One
+person begins and it spreads in about half a second. Let go, and most stop within a second, the last few in about two and a half.
+
+### The orchestra hit
+
+The famous stab was a record of an orchestra, played across the keys, and TUTTI is one too, but of our own orchestra. `tools/wild/tutti.mjs`
+has 52 of our own models (12 of them whole sections of strings) play a short C in five octaves, one at a time, in the engine itself. It tunes each, seats them,
+puts every attack within some 10 ms of the rest, gives them a short bright hall and squashes the lot. Each comes in on
+the part of its cycle that adds to the note already there. It does that twelve times and keeps the take most in tune and fullest. What it writes, `src/stellate88/TuttiRecord.inc`, is 178 KB in the engine: 0.95 seconds of strings and winds, brass, the
+low end and a cymbal, apart, at 32 kHz in eight bits. No recording of anybody goes into it. Run it again when an instrument it uses improves.
+
+    node tools/wild/tutti.mjs [--say] [--hear out.wav [strings|brass|floor|air]]
+
+- The key is the record's speed, so size, throat and length go with it. Past an octave from middle C the speed follows only part of
+  the way, and two copies an octave apart make up the rest: a low key keeps its bite and a high one its chest.
+- CHORD plays the same people again, a third and a fifth up. The low end stays on the key's own note.
+- FORCE and the velocity bring the brass and the drums forward and open the top. A soft one is mostly strings.
+- GRIT is the converter: twelve bits down to five, and slower. LENGTH cuts it off. The mod wheel brings the brass and the grit.
 
 ### The rest
 
@@ -193,6 +216,32 @@ It was set to these too. The middle four octaves are within 1 dB; the bottom and
 strings and on a bell, a crowd on a plate, a bird on a string, a press, gears and a scrape. The `cello` keeps no account of its losses, so a
 bird on one is only checked to hold no more than was put in. 300 rounds of chance settings on eight joined patches: nothing broke. The
 loudest reached 849 times full scale, so a patch with its settings at extremes needs its level turned down.
+
+**CLAPS against recorded audiences** (seven, old optical film, one ear, so nothing over 8 kHz can be compared), octaves in dB under the one at
+1 to 2 kHz, and how unevenly the claps fall: the spread of the level over 5 ms, and the kurtosis (3 is plain noise), 0.8 to 5 kHz:
+
+| | 125 | 250 | 500 | 2000 | 4000 | spread | kurtosis |
+|---|---|---|---|---|---|---|---|
+| Recorded | -16 to -25 | -7 to -15 | -5 to +1 | -5 to +3 | -7 to -13 | 1.4 to 4.6 dB | 2.6 to 8.7 |
+| Before, key 48 | -18.6 | -11.3 | -3.6 | +0.7 | -3.3 | 1.4 | 3.2 |
+| Now, key 48 | -19.4 | -9.7 | -3.6 | -2.6 | -7.8 | 2.3 | 4.2 |
+| Now, key 76, a club | -19.6 | -10.5 | -2.1 | 0.0 | -5.1 | 4.9 | 11.6 |
+| Now, key 36, a hall | -18.2 | -8.2 | -3.1 | -3.3 | -8.4 | 1.9 | 3.6 |
+
+A small house is more uneven than any audience held.
+
+**TUTTI**, one key at C4, velocity 100, level in dB. The sum is of single recorded notes (trumpet, horn, trombone, tuba and four strings), loud, added up on one
+instant, so it is held where a hit dies away:
+
+| | 0 to 60 ms | 60 to 300 | 300 to 600 | 20 dB down after |
+|---|---|---|---|---|
+| Before | -20.5 | -24.9 | -44.3 | 0.32 s |
+| Now | -18.9 | -21.5 | -29.4 | 0.46 s |
+| Recorded notes added up | -17.1 | -13.9 | | |
+| The library's recorded hit | -17.3 | -19.6 | -33.5 | 0.32 s |
+
+From 60 to 200 ms it has 16 dB more between 60 and 250 Hz than before. It has less from 250 to 500 Hz than the recorded notes do. Nobody has listened to either
+the hit or the applause yet.
 
 **Tuning**, C2 to C7: every model with a pitch is within 8 cents, except ANSWER at C7, 16 cents flat. A shout climbs
 into its note and falls out of it, which is meant.

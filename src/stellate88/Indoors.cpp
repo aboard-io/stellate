@@ -2,7 +2,7 @@
 // played backwards. None is a recording, and none is the same twice: the note's own dice decide the rest.
 //
 // CLAPS: two hands trap air, and the pocket between them rings (Repp 1987; Peltola and others 2007): each person has a
-//   pocket, a pace and a place. TOGETHER makes them listen to each other, as a hall does by itself (Neda 2000).
+//   pocket, a pace and a place, and the crowd behind them is claps too. TOGETHER makes them listen to each other, as a hall does by itself (Neda 2000).
 // TELEPHONE: a clapper between two bells, thrown from one to the other by a coil at the exchange's 20 cycles a second.
 //   It is a mass that flies and bounces, so no two strokes are quite alike.
 // FRET: a finger along a wound string crosses its windings one by one. The squeak's pitch is speed times windings a
@@ -22,58 +22,120 @@ float knob(float v) { return clip(v / 100, 0, 1); }
 void sides(Mem m, float l, float r) { if (m.side != nullptr) *m.side = 0.5f * (r - l); }
 
 // ---------------------------------------------------------------- CLAPS
-constexpr int NEAR = 20, ROOMS = 4, ROOMLEN = 3000;
-struct Person { float ph, pace, hz, wide, gain, pan, shy, on, hit; Svf palm; };
+// Everybody stands somewhere. The nearest twenty are people: each has a pocket, a pace, a place, and a time to join in
+// and to stop. The rest are claps with nobody behind them, thrown at the pace of so many people, each as loud and as dull
+// as its distance. All of them are claps, so a house of a thousand is still made of hands and never of hiss.
+constexpr int NEAR = 20, FLYING = 64, ROOMS = 4, ROOMLEN = 3000;
+
+// A shelf of claps, worked out once as the program loads: the same two hands as the near ones, of thirty-two people.
+struct Shelf {
+    static constexpr int PAIRS = 32, LONG = 640; // (13 ms at 48 kHz)
+    float clap[PAIRS][LONG];
+    Shelf() {
+        Rng r { 0x5EA7u };
+        for (auto& out : clap) {
+            Svf palm {}; Pole skin {};
+            const float hz = 560 * s88m::exp2(2.0f * r.uni()), wide = 0.4f + 0.6f * r.uni(), last = 0.0028f + 0.0035f * r.uni();
+            palm.set(hz, hz * wide, 48000);
+            float power = 0;
+            for (int i = 0; i < LONG; ++i) {
+                const float t = float(i) / 48000, x = r.bi() * std::min(1.f, t * 2500) * s88m::exp(-t / last);
+                out[i] = (1.9f * palm.band(x) + 0.24f * skin.low(x, 0.6f)) * std::min(1.f, float(LONG - i) / 120);
+                power += out[i] * out[i];
+            }
+            for (float& v : out) v *= 3.5f / std::sqrt(power);
+        }
+    }
+};
+const Shelf SHELF {};
+
+struct Person { float ph, pace, hz, wide, pan, shy, on, hit; Svf palm; };
+struct Flying { float at, step, left, right, late; int pair; bool far; }; // (a clap on its way: late is what one ear waits, in samples)
 struct Claps {
     Rng rng;
     Person who[NEAR];
-    float far[3], farRate, farTo, farUp, burstK, per;
-    Svf hands[3], slap[3];
+    Flying air[FLYING]; int next;
+    float rate, along, people, ahead, level; // (claps a sample from the rest; how loud a clap is by its place)
+    float t, gone, burstK, per, pitch;
     float room[ROOMLEN]; int at[ROOMS]; float damp[ROOMS], wet, dampK, decay;
-    float front; Pole air[2]; float airK;
+    Pole dull[2], open[2]; float dullK, openK;
     float whistle, whAt, whT, whLen, whHz, whPan; double whPh; int whKind;
+    float whoop, voAt, voT, voLen, voHz, voPan, voTop; double voPh; Svf mouth[3];
     int n; bool said, letGo;
     NoDc out[2];
 };
 constexpr int LINE[ROOMS] = { 601, 709, 797, 887 };
+// how loud the clap of the i-th nearest is: people fill a floor, so the i-th is the root of i away
+float fromPlace(const Claps& s, float i) { return 1 / std::sqrt(s.ahead + 0.5f * i); }
+
+// a clap from the shelf, into the air: how loud, and how long until it is heard
+void throwClap(Claps& s, float loud, float wait, bool far) {
+    Flying& f = s.air[s.next]; s.next = (s.next + 1) % FLYING;
+    const float pan = s.rng.bi();
+    if (s.rng.uni() < 0.5f) loud = -loud;
+    f.step = (0.86f + 0.3f * s.rng.uni()) * s.pitch * 48000 * s.per; f.at = -wait * 48000;
+    f.pair = int(float(Shelf::PAIRS) * 0.9999f * s.rng.uni()); f.far = far;
+    f.left = loud * (1 - 0.55f * pan); f.right = loud * (1 + 0.55f * pan); f.late = 28 * pan; // (across the head: up to 0.6 ms)
+}
+// one of the rest claps: somebody, somewhere behind the first twenty
+void anyoneClaps(Claps& s) {
+    const float place = float(NEAR) + (s.people - float(NEAR)) * s.rng.uni();
+    throwClap(s, fromPlace(s, place) * (0.6f + 0.6f * s.rng.uni()) * s.level, 0, place > 110);
+}
+
 void setClaps(Mem m, const Ctl& c) {
     Claps& s = big<Claps>(m);
     const Op& o = *c.op;
     const float sr = float(c.sr), dt = float(c.n) / sr;
     const float octaves = s88m::log(float(c.hz) / 261.63f) / 0.693147f;
-    // the key is the crowd: low, a full house; high, a few; at the very top one person, clapping slowly
+    // the key is the house: low, a great hall; high, a club; at the very top one person, clapping slowly
     const float many = clip(knob(o.dens) - 0.17f * octaves, 0, 1);
-    const float people = 1 + 900 * many * many * many;
+    const float people = s.people = s88m::exp2(10.23f * many); // (one to twelve hundred)
     const float keen = clip(c.pos, 0, 1) * (0.6f + 0.4f * c.vel);
     const float soft = clip(c.posY, 0, 1);
     s.n = std::min(NEAR, int(people + 0.5f));
-    const float pitch = s88m::exp2(clip(octaves, -3, 3) * 0.22f);
+    const float size = clip(s88m::log(people) / 7.09f, 0, 1), hall = knob(o.damp); // (the room goes with the house)
+    const float pitch = s.pitch = s88m::exp2(clip(octaves, -3, 3) * 0.08f) * (1 - 0.35f * soft);
     if (!s.said) {
         s.said = true; s.per = 1 / sr;
         s.rng.s = c.seed | 1;
         for (int i = 0; i < 4; ++i) s.rng.next();
         for (int i = 0; i < NEAR; ++i) {
             Person& p = s.who[i];
-            p.pace = 0.80f + 0.45f * s.rng.uni();
+            p.pace = 0.74f + 0.52f * s.rng.uni();
             // cupped hands ring at 500 hertz or so, flat ones at 2500: people clap one way or another
-            p.hz = 620 * s88m::exp2(2.1f * s.rng.uni()); p.wide = 0.35f + 0.55f * s.rng.uni();
-            p.gain = i == 0 ? 0.9f : 0.75f / (1 + 0.22f * float(i)) * (0.7f + 0.6f * s.rng.uni());
+            p.hz = 560 * s88m::exp2(2.0f * s.rng.uni()); p.wide = 0.35f + 0.55f * s.rng.uni();
             p.pan = i == 0 ? 0.25f * s.rng.bi() : s.rng.bi();
-            p.shy = i == 0 ? 0 : -s88m::log(1 - 0.95f * s.rng.uni()) * (1.1f - 0.9f * keen); // (when they join in)
-            p.ph = i == 0 ? 0.999f : s.rng.uni();
+            // somebody begins, and it spreads
+            p.shy = i == 0 ? 0 : 0.08f + std::sqrt(-s88m::log(1 - 0.97f * s.rng.uni())) * (0.62f - 0.36f * keen);
+            p.on = 1; p.ph = i == 0 ? 0.999f : s.rng.uni();
         }
-        s.whAt = 0.5f + 2.5f * s.rng.uni();
+        s.whAt = 0.8f + 3 * s.rng.uni(); s.voAt = 0.6f + 3 * s.rng.uni();
+        for (auto& f : s.air) f.at = 1e9f;
     }
-    if (!c.held && !s.letGo) { s.letGo = true; for (auto& p : s.who) p.shy = 0.05f + 1.7f * s.rng.uni() * s.rng.uni(); } // (and when they stop)
-    const float rate = 2.3f + 2.6f * keen, together = knob(o.snap), step = float(c.bpm) / 60;
+    s.t += dt;
+    if (!c.held && !s.letGo) { // and one by one they stop. A few always go on a little too long
+        s.letGo = true; s.t = 0;
+        for (auto& p : s.who) { const float u = s.rng.uni(); p.shy = p.shy > 0 ? 0 : 0.10f + 2.3f * u * u * (0.5f + 0.5f * u); } // (whoever had not begun does not)
+    }
+    // (the last of them slow down)
+    const float rate = (2.5f + 2.3f * keen) / (s.letGo ? 1 + 0.16f * s.t : 1.f), together = knob(o.snap), step = float(c.bpm) / 60;
     const float twice = step < 1.6f ? 2.f : 1.f; // (all together: a clap a beat, two when it is slow)
     const double at = c.beat * double(twice);
     const float call = float(at - std::floor(at));
+
+    // where you stand: at the front of a small room, further back in a large one. The whole of it stays about as loud
+    s.ahead = 1.8f + people / 400;
+    const float all = 2 * s88m::log((s.ahead + 0.5f * people) / s.ahead) + 0.25f; // (everybody's power, summed by place)
+    s.level = 2.6f * (0.45f + 0.55f * c.vel) * s88m::pow(all, -0.42f);
+
     for (int i = 0; i < s.n; ++i) {
         Person& p = s.who[i];
         p.shy -= dt;
         const bool claps = s.letGo ? p.shy > 0 : p.shy <= 0;
-        float hz = rate * p.pace * (1 + 0.10f * s.rng.bi());
+        // (a hand is never quite regular, and drifts)
+        p.on += 0.25f * s.rng.bi() * std::sqrt(dt) - (p.on - 1) * dt * 0.8f;
+        float hz = rate * p.pace * clip(p.on, 0.75f, 1.3f) * (1 + 0.10f * s.rng.bi());
         if (s.n == 1) hz = std::min(hz, 1.9f);
         if (together > 0 && c.running) { // each listens, and hurries or waits for the rest
             float d = call - p.ph + 0.02f * s.rng.bi(); d -= std::floor(d + 0.5f);
@@ -83,60 +145,89 @@ void setClaps(Mem m, const Ctl& c) {
         if (p.ph >= 1) {
             p.ph -= std::floor(p.ph);
             if (claps) {
-                p.hit += p.gain * (0.75f + 0.45f * s.rng.uni()) * (0.45f + 0.55f * c.vel);
-                const float f = p.hz * pitch * (1 - 0.35f * soft) * (0.93f + 0.14f * s.rng.uni());
+                const float loud = fromPlace(s, float(i)) * (0.6f + 0.6f * s.rng.uni()) * s.level;
+                p.hit += loud;
+                for (int k = 1; k <= 3 && hall > 0; ++k) // (and the walls clap back: three echoes, then the hall)
+                    throwClap(s, loud * hall * (0.75f - 0.15f * float(k)), (0.004f + 0.011f * float(k) + 0.010f * s.rng.uni()) * (0.7f + size), true);
+                const float f = p.hz * pitch * (0.90f + 0.20f * s.rng.uni());
                 p.palm.set(f, f * p.wide, sr);
             }
         }
     }
-    // the rest are a rain of claps, too many to follow: each ear its own, and one they share
-    const float rest = std::max(0.f, people - float(NEAR));
-    s.farUp += ((s.letGo ? 0.f : 1.f) - s.farUp) * (1 - s88m::exp(-dt / (s.letGo ? 0.45f : 0.75f - 0.45f * keen)));
-    s.farRate = rest * rate * s.farUp / sr / 3 * (together > 0 && c.running ? 1 + together * (5 * s88m::exp(-14 * std::min(call, 1 - call)) - 1) : 1.f);
-    s.farTo = 0.36f / std::sqrt(1 + rest * 0.045f) * (0.45f + 0.55f * c.vel) * std::min(1.f, 0.25f + rest * 0.02f);
-    s.burstK = s88m::exp(-1 / (0.0052f * sr));
-    s.front = 1 / (1 + 0.16f * s88m::log(people)); s.airK = poleK(5200, sr); // (in a crowd nobody claps in your ear, and the air takes the top)
-    for (int k = 0; k < 3; ++k) {
-        s.hands[k].set((980 + 140 * float(k)) * pitch * (1 - 0.3f * soft), 1300, sr);
-        s.slap[k].set((2500 + 260 * float(k)) * pitch * (1 - 0.3f * soft), 3000, sr);
-    }
-    s.wet = knob(o.damp) * 0.55f; s.decay = 0.55f + 0.38f * knob(o.damp); s.dampK = poleK(5200, sr);
+    // how many of the rest are clapping by now, or still are
+    const float rest = std::max(0.f, people - float(NEAR)), spread = 0.62f - 0.36f * keen, u = s.letGo ? s.t / 0.62f : s.t / spread;
+    if (s.letGo) s.along = s.gone * s88m::exp(-u * std::sqrt(u)); else s.gone = s.along = 1 - s88m::exp(-u * u);
+    s.rate = rest * rate * s.along / sr * (together > 0 && c.running ? 1 + together * (5 * s88m::exp(-14 * std::min(call, 1 - call)) - 1) : 1.f);
+    s.burstK = s88m::exp(-1 / (0.0045f * sr));
+
+    // the room: a club answers quickly, a hall for a long time; and the air between takes the top of what is far
+    s.wet = hall * (0.20f + 0.40f * size); s.decay = 0.45f + 0.25f * hall + 0.20f * size; s.dampK = poleK(5200 - 1700 * size, sr);
+    s.dullK = poleK(6800 - 2600 * size, sr); s.openK = poleK(11000 - 3000 * size, sr);
+
     // somebody whistles through their fingers
     s.whistle = knob(o.sub);
     if (s.whistle > 0) {
         s.whAt -= dt;
         if (s.whAt <= 0 && s.whLen <= 0 && !s.letGo) { s.whLen = 0.35f + 0.5f * s.rng.uni(); s.whT = 0; s.whHz = 1750 + 900 * s.rng.uni(); s.whPan = s.rng.bi(); s.whKind = int(3 * s.rng.uni()); }
-        if (s.whLen > 0) { s.whT += dt; if (s.whT > s.whLen) { s.whLen = 0; s.whAt = (1 + 6 * s.rng.uni()) * (1.4f - s.whistle); } }
+        if (s.whLen > 0) { s.whT += dt; if (s.whT > s.whLen) { s.whLen = 0; s.whAt = (1.5f + 7 * s.rng.uni()) * (1.5f - s.whistle); } }
+    }
+    // and somebody whoops: a voice that leaps up with the lips round
+    s.whoop = knob(o.cons);
+    if (s.whoop > 0) {
+        s.voAt -= dt;
+        if (s.voAt <= 0 && s.voLen <= 0 && !s.letGo) { s.voLen = 0.4f + 0.5f * s.rng.uni(); s.voT = 0; s.voHz = 210 * s88m::exp2(1.1f * s.rng.uni()); s.voTop = 1.5f + 0.7f * s.rng.uni(); s.voPan = s.rng.bi(); }
+        if (s.voLen > 0) {
+            s.voT += dt;
+            const float v = std::min(1.f, s.voT / s.voLen), small = 0.9f + 0.0006f * s.voHz;
+            s.mouth[0].set((360 + 220 * v) * small, 110, sr); s.mouth[1].set((820 + 260 * v) * small, 140, sr); s.mouth[2].set(2600 * small, 260, sr);
+            if (s.voT > s.voLen) { s.voLen = 0; s.voAt = (1 + 6 * s.rng.uni()) * (1.4f - s.whoop); }
+        }
     }
 }
 void startClaps(Mem m, const Ctl& c) { setClaps(m, c); }
+float shelved(const Flying& f, float at) {
+    if (at < 0 || at >= float(Shelf::LONG - 1)) return 0;
+    const int i = int(at); const float* p = SHELF.clap[f.pair] + i;
+    return p[0] + (at - float(i)) * (p[1] - p[0]);
+}
 float tickClaps(Mem m, float pm) {
     Claps& s = big<Claps>(m);
     const float in = std::fabs(push(pm));
-    float ear[2] = { 0, 0 };
+    float ear[2] = { 0, 0 }, far[2] = { 0, 0 };
     for (int i = 0; i < NEAR; ++i) {
         Person& p = s.who[i];
         if (p.hit < 1e-5f && std::fabs(p.palm.s1) + std::fabs(p.palm.s2) < 1e-6f) { p.hit = 0; continue; }
-        const float x = p.hit * s.rng.bi() * s.front;
+        const float x = p.hit * s.rng.bi();
         p.hit *= s.burstK;
-        const float y = 1.9f * p.palm.band(x) + 0.30f * x; // (the pocket, and the skin itself)
-        ear[0] += y * (1 - 0.8f * p.pan); ear[1] += y * (1 + 0.8f * p.pan);
+        const float y = 2.1f * p.palm.band(x) + 0.20f * x; // (the pocket, and the skin itself)
+        ear[0] += y * (1 - 0.6f * p.pan); ear[1] += y * (1 + 0.6f * p.pan);
     }
-    if (s.farRate > 0 || s.far[0] + s.far[1] + s.far[2] > 1e-5f) for (int k = 0; k < 3; ++k) {
-        // so many claps a sample: whole ones when they are few, their even sum when they are many
-        const float n = s.farRate * (1 + 2 * in);
-        s.far[k] = s.far[k] * s.burstK + (n < 0.3f ? (s.rng.uni() < n ? 0.4f + 1.2f * s.rng.uni() : 0.f) : n * (1 + 0.6f * s.rng.bi()));
-        const float x = std::sqrt(s.far[k]) * s.rng.bi() * s.farTo;
-        const float y = 1.7f * s.hands[k].band(x) + 1.35f * s.slap[k].band(x) + 0.10f * x;
-        if (k < 2) ear[k] += 1.25f * y; else { ear[0] += 0.75f * y; ear[1] += 0.75f * y; }
+    if (s.rate > 0 && s.rng.uni() < s.rate * (1 + 2 * in)) anyoneClaps(s);
+    for (auto& f : s.air) {
+        if (f.at >= float(Shelf::LONG + 28)) continue;
+        if (f.at < -28) { f.at += f.step; continue; }
+        float* to = f.far ? far : ear;
+        to[0] += f.left * shelved(f, f.at - std::max(0.f, f.late)); to[1] += f.right * shelved(f, f.at + std::min(0.f, f.late));
+        f.at += f.step;
     }
+    for (int e = 0; e < 2; ++e) ear[e] = s.open[e].low(ear[e], s.openK) + s.dull[e].low(far[e], s.dullK);
+    float call[2] = { 0, 0 }; // (whoever calls out is some way off, and mostly heard in the room)
     if (s.whLen > 0) {
         const float u = s.whT / s.whLen, env = std::min(1.f, u * 9) * std::min(1.f, (1 - u) * 7);
         const float hz = s.whHz * (s.whKind == 0 ? 0.72f + 0.55f * u : s.whKind == 1 ? 1 + 0.45f * sin1(0.5f * u) : u < 0.4f ? 0.8f + 0.7f * u : 1.08f - 0.65f * (u - 0.4f));
         s.whPh += double(hz * s.per); s.whPh -= std::floor(s.whPh);
-        const float y = 0.045f * s.whistle * std::max(0.f, env) * (sin1(float(s.whPh)) + 0.12f * sin1(2 * float(s.whPh)) + 0.12f * s.rng.bi());
-        ear[0] += y * (1 - 0.8f * s.whPan); ear[1] += y * (1 + 0.8f * s.whPan);
+        const float y = 0.05f * s.whistle * std::max(0.f, env) * (sin1(float(s.whPh)) + 0.12f * sin1(2 * float(s.whPh)) + 0.12f * s.rng.bi());
+        call[0] += y * (1 - 0.8f * s.whPan); call[1] += y * (1 + 0.8f * s.whPan);
     }
+    if (s.voLen > 0) {
+        const float u = s.voT / s.voLen, env = std::min(1.f, u * 7) * std::min(1.f, (1 - u) * 4);
+        const float leap = u < 0.45f ? u / 0.45f : 1 - 0.55f * (u - 0.45f), hz = s.voHz * (1 + (s.voTop - 1) * leap);
+        s.voPh += double(hz * s.per); s.voPh -= std::floor(s.voPh);
+        const float x = pulses(float(s.voPh), 0.72f) + 0.10f * s.rng.bi();
+        const float y = 0.05f * (0.3f + 0.7f * s.whoop) * std::max(0.f, env) * (s.mouth[0].band(x) + 0.7f * s.mouth[1].band(x) + 0.12f * s.mouth[2].band(x));
+        call[0] += y * (1 - 0.8f * s.voPan); call[1] += y * (1 + 0.8f * s.voPan);
+    }
+    for (int e = 0; e < 2; ++e) ear[e] += call[e];
     if (s.wet > 0) { // the hall: four lines that pass everything to each other
         float d[ROOMS]; int base = 0;
         for (int k = 0; k < ROOMS; ++k) { s.damp[k] = snap0(s.damp[k] + s.dampK * (s.room[base + s.at[k]] - s.damp[k])); d[k] = s.damp[k]; base += LINE[k]; }
@@ -149,7 +240,6 @@ float tickClaps(Mem m, float pm) {
         }
         ear[0] += s.wet * (d[0] + d[2]); ear[1] += s.wet * (d[1] + d[3]);
     }
-    for (int e = 0; e < 2; ++e) ear[e] = s.air[e].low(ear[e], s.airK);
     const float l = knee(s.out[0].high(1.5f * ear[0])), r = knee(s.out[1].high(1.5f * ear[1]));
     sides(m, l, r);
     return 0.5f * (l + r);
