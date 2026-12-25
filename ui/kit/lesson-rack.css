@@ -47,7 +47,7 @@
 .lrk-step .lrk-sw { height: 28px; }
 .lrk-step .lrk-sw:disabled { border-color: var(--line); color: var(--mut); opacity: 0.55; cursor: default; }
 .lrk-step .lrk-sw[aria-pressed="true"] { background: var(--pl-ink); border-color: #111; color: #fff; }
-.lrk-step.is-now { background: var(--amber); }
+.lrk-step.is-now { background: var(--pl-ink); }
 .lrk-step.is-now .lrk-n { color: #111; }
 .lrk-step.is-shown, .lrk-hit.is-shown { outline: 3px solid var(--green); }
 .lrk-pitchbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -63,7 +63,7 @@
 .lrk-half:nth-child(2) { grid-template-columns: 0 repeat(8, minmax(0, 1fr)); }
 .lrk-half:nth-child(2) .lrk-drum { visibility: hidden; width: 0; overflow: hidden; }
 .lrk-drum { font: 600 13px var(--sans); }
-.lrk-n.is-now { background: var(--amber); color: #111; justify-self: stretch; text-align: center; }
+.lrk-n.is-now { background: var(--pl-ink); color: #fff; justify-self: stretch; text-align: center; }
 .lrk-hit { height: 44px; min-width: 0; padding: 0; border: 1px solid var(--line); background: var(--surf); cursor: pointer; }
 .lrk-hit.is-beat { background: var(--rec); border-color: var(--mut); }
 .lrk-hit:hover { border-color: var(--ink); }

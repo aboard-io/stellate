@@ -68,15 +68,15 @@ function build(n, what, host, say) {
   const count = h('span.lr-count', null), goal = h('h3.lr-goal', null), ask = h('p.lr-ask', null), learned = h('p.lr-learned', null);
   const meter = h('div.lr-meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span.lr-span', null), h('span.lr-at', null)), score = h('p.lr-score', null);
   const card = h('div.lr-card', { 'aria-live': 'polite' }, count, goal, ask, h('div.lr-far', null, meter, score), learned);
-  // the actions, the main one last
+  // the actions, over what they act on
   const back = k.button(msg('lesson-room-back'), () => ex('room.back')), show = k.button(msg('lesson-room-show-me'), () => ex('room.show'), { title: msg('lesson-room-watch-and-listen-while-this-step') });
   const view = n.view = make(c), sounding = () => !!(view.playing ? view.playing() : A.playing());
   const play = k.button(msg('app-play'), () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'room.play')), { icon: 'play' }), next = k.button(msg('lesson-room-skip'), () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
-  const foot = h('footer.lr-foot', null, back, h('span.lr-gap', null), show, play, next);
+  const bar = h('div.lr-bar', null, play, show, back, next);
   const body = h('div.lr-body.lr-' + spec.surface, null, view.el);
   say.textContent = M.libraryLoaded ? '' : msg('lesson-room-the-samples-are-still-loading');
   if (!M.libraryLoaded) { const was = M.onLibrary; M.onLibrary = () => { if (was) was(); if (now === n && /still loading/.test(say.textContent || '')) say.textContent = ''; }; }
-  n.el.replaceChildren(head, card, body, foot, say);
+  n.el.replaceChildren(head, card, bar, body, say);
 
   const top = () => {
     const R = U.room, s = step(), fin = !!R.finished, watching = R.phase === 'show', sc = fin || watching || !steps.length ? null : A.roomScore();
@@ -91,8 +91,8 @@ function build(n, what, host, say) {
       meter.setAttribute('aria-valuenow', String(Math.round(sc.at * 100))); meter.setAttribute('aria-valuetext', sentence(sc.text)); score.textContent = sentence(sc.text);
     });
     live(dots, R.step + ':' + R.done.join(), () => [...dots.children].forEach((li, i) => { li.className = R.done[i] ? 'is-done' : ''; const b = /** @type {HTMLElement} */ (li.firstElementChild); if (i === R.step && !fin) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }));
-    live(foot, [fin, watching, R.won, R.step, s && (s.show || []).length, !!R.busy].join(':'), () => {
-      foot.hidden = false; back.disabled = !R.step || fin || watching; play.hidden = !!view.ownPlay; show.hidden = fin || !s || !(s.show || []).length; show.disabled = watching || !!R.busy; next.hidden = !steps.length;
+    live(bar, [fin, watching, R.won, R.step, s && (s.show || []).length, !!R.busy].join(':'), () => {
+      bar.hidden = false; back.disabled = !R.step || fin || watching; play.hidden = !!view.ownPlay; show.hidden = fin || !s || !(s.show || []).length; show.disabled = watching || !!R.busy; next.hidden = !steps.length;
       next.set(fin ? 'Start again' : R.step >= steps.length - 1 ? 'Finish' : R.won ? 'Next' : 'Skip'); next.classList.toggle('is-won', !!R.won);
     });
     live(play, String(sounding()), () => play.set(sounding() ? 'Stop' : 'Play', sounding() ? 'stop' : 'play'));

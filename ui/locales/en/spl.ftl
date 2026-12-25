@@ -698,7 +698,7 @@ sight-at-tempo = At tempo
 sight-at-tempo-bpm = At tempo · { $bpm }
 # A bar of music, a measure.
 sight-bars = Bars
-sight-bpm = BPM
+sight-bpm = bpm
 sight-cancel = Cancel
 sight-cannot-read-this-score = Cannot read this score.
 sight-check-midi = Check MIDI
@@ -796,21 +796,21 @@ lesson-text-a-song-starts-by-setting-the = A song starts by setting the scene. T
 lesson-text-a-verse-then-the-chorus = A verse, then the chorus
 lesson-text-a-whole-decade-of-slow-dances = A whole decade of slow dances. V at the end wants to go round again.
 lesson-text-an-octave-is-the-same-note = An octave is the same note higher. A fifth is open and strong. A third is sweet.
-lesson-text-answer-down = DOWN
+lesson-text-answer-down = Down
 # The interval of a fifth.
-lesson-text-answer-fifth = FIFTH
+lesson-text-answer-fifth = Fifth
 # The hi-hat of a drum kit.
-lesson-text-answer-hat = HAT
-lesson-text-answer-kick = KICK
+lesson-text-answer-hat = Hat
+lesson-text-answer-kick = Kick
 # An answer: a major chord or scale.
-lesson-text-answer-major = MAJOR
+lesson-text-answer-major = Major
 # An answer: a minor chord or scale.
-lesson-text-answer-minor = MINOR
-lesson-text-answer-octave = OCTAVE
-lesson-text-answer-seventh = SEVENTH
-lesson-text-answer-snare = SNARE
+lesson-text-answer-minor = Minor
+lesson-text-answer-octave = Octave
+lesson-text-answer-seventh = Seventh
+lesson-text-answer-snare = Snare
 # The interval of a third.
-lesson-text-answer-third = THIRD
+lesson-text-answer-third = Third
 # An answer to: does the second note go up?
 lesson-text-answer-up = UP
 lesson-text-avoid-parallel-perfects = Avoid parallel perfects
@@ -851,7 +851,7 @@ lesson-text-somewhere-new = Somewhere new
 lesson-text-start = Start
 lesson-text-start-sad = Start sad
 # A small mark on a mistake in counterpoint: the number of notes in a bar is wrong.
-lesson-text-tag-notes = NOTES
+lesson-text-tag-notes = Notes
 lesson-text-tap-bridge-then-chorus-somewhere-the = Tap BRIDGE, then CHORUS: somewhere the song has not been, then home.
 lesson-text-tap-four-chords-of-your-own = Tap four chords of your own. End on I to finish, or on V to want more.
 lesson-text-tap-halfway-through-each-bar-the = Tap halfway through each bar. The note holds over the bar line.
@@ -1006,9 +1006,9 @@ repl-amount-on = { $amount ->
    *[nominal] Nominal
     } on { $track }
 # Where the typed commands act: a track, its pattern and the tempo.
-repl-at-pattern = { $track } · { $pattern } · { $tempo } BPM
+repl-at-pattern = { $track } · { $pattern } · { $tempo } bpm
 # Where the typed commands act: a track and the tempo.
-repl-at-track = { $track } · { $tempo } BPM
+repl-at-track = { $track } · { $tempo } bpm
 # What the typed command abc does.
 repl-cmd-abc = Export active pattern to ABC or import ABC notes
 # What the typed command accent does.
@@ -1449,21 +1449,6 @@ card-start-tutorial = Start tutorial
 card-take-the-tour = Take the tour
 card-this-step = This step
 card-tutorial = Tutorial
-tutorial-back = Back
-tutorial-close-it-opens-again-where-you = Close. It opens again where you left it
-tutorial-close-the-tutorial = Close the tutorial
-# How much of a step is done, as 3 of 8 notes.
-tutorial-count-of = { $count } of { $all }
-tutorial-go-there-and-mark-it = Go there and mark it
-tutorial-show-me-where = Show me where
-tutorial-skip = Skip
-tutorial-start-again = Start again
-tutorial-start-in-a-new-song = Start in a new song
-# Which step of the tutorial this is.
-tutorial-step-of = { $step } of { $count }
-tutorial-tutorial = Tutorial
-tutorial-finish = Finish
-tutorial-next = Next
 
 ## Pictures in the manual
 

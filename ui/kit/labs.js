@@ -93,6 +93,8 @@ function ink() {
   const s = root.getComputedStyle(doc.documentElement), c = n => s.getPropertyValue(n).trim(); inkAt = performance.now();
   return inks = { bg: c('--screen-bg'), grid: c('--screen-grid'), ink: c('--ink'), mut: c('--mut'), line: c('--line'), surf: c('--surf'), rec: c('--rec') };
 }
+/** the page's letters, for a canvas */
+const face = () => root.getComputedStyle(doc.body).fontFamily;
 /** a lab's picture, which a finger and the keyboard both work. o: {name, cls, press(x, y, e), drag(x, y, e), up(), key: act at
  * the cursor, cursor: false for none, grid: [columns, rows] the arrows step over}. .at is the cursor, 0..1, null when the
  * keyboard is not on it */
@@ -121,5 +123,5 @@ function stage(o) {
 /** the keyboard's place on a canvas */
 function cross(g, x, y, r = 9) { const c = ink(); for (const [col, w] of [[c.bg, 4], [c.ink, 1.5]]) { g.strokeStyle = col; g.lineWidth = w; g.strokeRect(x - r, y - r, 2 * r, 2 * r); } }
 
-root.S88LabKit = { h, clamp, NOTES, noteName, icon, button, bar, group, more, seg, picker, piano, stepper, fit, ink, stage, cross };
+root.S88LabKit = { h, clamp, NOTES, noteName, icon, button, bar, group, more, seg, picker, piano, stepper, fit, ink, face, stage, cross };
 })(typeof window !== 'undefined' ? window : globalThis);

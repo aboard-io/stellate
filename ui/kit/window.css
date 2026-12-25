@@ -1,6 +1,6 @@
 /* the instrument window (ui/kit/window.js): over the timeline, never over a dialog */
 .kw { position: fixed; z-index: 7000; display: flex; flex-direction: column; box-sizing: border-box; min-width: 0; background: var(--bg); color: var(--ink); border: var(--b1); border-radius: var(--r); outline: none; }
-.kw[data-mode="dock"] { border-width: 0; border-top: 2px solid var(--ink); } .kw[data-mode="fill"] { border: 0; z-index: 7600; }
+.kw[data-mode="dock"] { border-width: 0; border-top: var(--b1); } .kw[data-mode="fill"] { border: 0; z-index: 7600; }
 body.has-win .app { height: calc(100dvh - var(--win-h, 0px)) !important; min-height: 0 !important; }
 .kw-head { flex: none; display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 6px 0 0; background: var(--rec); border-bottom: var(--b1); }
 .kw[data-mode="float"] .kw-head { cursor: move; touch-action: none; }

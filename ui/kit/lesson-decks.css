@@ -23,7 +23,7 @@
 .ld-deck-top { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
 .ld-letter { flex: none; padding-bottom: 1px; border-bottom: 3px solid var(--ld); font: 600 20px/1 var(--sans); }
 .ld-tempo { margin-left: auto; font: 600 18px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ld-whole { height: 32px; border: var(--b1); }
+.ld-whole { height: 32px; border: var(--b1); border-radius: 8px; }
 .ld-whole.is-live { cursor: pointer; }
 .ld-where { font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .ld-cross { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; justify-self: center; width: min(100%, 640px); }
@@ -42,7 +42,7 @@
 .ld .ld-flat.is-look { cursor: default; }
 .ld-second { display: grid; gap: 6px; }
 .ld-second .ld-flat, .ld-first:has(+ .ld-second:not([hidden])) .ld-flat { height: 80px; }
-.ld-drift { height: 28px; border: var(--b1); }
+.ld-drift { height: 28px; border: var(--b1); border-radius: 8px; }
 .ld-panel { display: grid; gap: 10px; width: min(100%, 960px); }
 .ld-panel .ld-slides { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
 
@@ -64,7 +64,7 @@
 .ld-bar-name { font: 600 13px var(--sans); }
 .ld-cells { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 3px; }
 .ld-cell { display: grid; place-items: center; min-width: 0; height: 52px; padding: 0; border: 1px solid var(--line); background: var(--surf); color: var(--mut); font: 400 12px var(--sans); cursor: pointer; }
-.ld-cell.is-beat { border-left: 2px solid var(--ink); }
+.ld-cell.is-beat { border-left: var(--b1); }
 .ld-cell.is-kick, .ld-cell.is-snare, .ld-cell.is-ghost, .ld-cell.is-hat { background: var(--kind); color: var(--kind-ink); font: 600 18px var(--sans); }
 .ld-cell.is-aim { box-shadow: inset 0 0 0 3px var(--green); }
 .ld-cell.is-now, .ld-cell.is-shown { box-shadow: inset 0 -7px 0 var(--amber); }
