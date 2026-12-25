@@ -13,23 +13,26 @@
 //                                      the shader (PART.how). clear(material): is it seen through, and so drawn last?
 //   batch.each(clear, pr, draw)        the groups that are clear, or are not: binds each and calls draw(go, texture); go() draws it
 //   batch.end()                        its memory given back
-//   S88TapeBatch.VERT                  GLSL for a vertex shader: readPart(), and then PART.at, .turn, .size, .mat, .col, .glow, .how
+//   S88TapeBatch.VERT                  GLSL for a vertex shader: readPart(), and then PART.at, .turn, .size, .mat, .col, .glow, .how,
+//                                      .seed (another for each part); along(p), a corner's place on the part, its longest side along x
 //   S88TapeBatch.count(gl)             from now on gl.calls counts what is drawn with it
 // Defines window.S88TapeBatch.
 (function (root) {
 'use strict';
-const WIDE = 320, TEXELS = 5, NUMBERS = TEXELS * 4, CORNER = 12; // CORNER: numbers for each corner of the one mesh
+const WIDE = 320, TEXELS = 6, NUMBERS = TEXELS * 4, CORNER = 12; // CORNER: numbers for each corner of the one mesh
 
 const VERT = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec3 grain; layout(location=4) in float part;
 uniform highp sampler2D parts; uniform int base, stride;
-struct Part { mat3 turn; vec3 at, size; vec3 col, how; int mat; float glow; } PART;
+struct Part { mat3 turn; vec3 at, size; vec3 col, how; int mat, axis; float glow, seed; } PART;
 vec4 partText(int i) { return texelFetch(parts, ivec2(i % ${WIDE}, i / ${WIDE}), 0); }
 void readPart() {
   int i = (base + gl_InstanceID * stride + int(part + .5)) * ${TEXELS};
-  vec4 a = partText(i), b = partText(i + 1), c = partText(i + 2), d = partText(i + 3), e = partText(i + 4);
+  vec4 a = partText(i), b = partText(i + 1), c = partText(i + 2), d = partText(i + 3), e = partText(i + 4), f = partText(i + 5);
   PART.turn = transpose(mat3(a.xyz, b.xyz, c.xyz)); PART.at = vec3(a.w, b.w, c.w);
   PART.size = vec3(length(PART.turn[0]), length(PART.turn[1]), length(PART.turn[2]));
-  PART.col = d.rgb; PART.mat = int(d.a + .5); PART.glow = e.x; PART.how = e.yzw; }
+  PART.col = d.rgb; PART.mat = int(d.a + .5); PART.glow = e.x; PART.how = e.yzw; PART.axis = int(f.x + .5); PART.seed = f.y; }
+/** a corner's own place on the part, in centimetres, x along the longest side of it: the way wood grows */
+vec3 along(vec3 p) { vec3 o = p * PART.size; return PART.axis == 0 ? o : PART.axis == 1 ? o.yzx : o.zxy; }
 `;
 
 /** which way the grain runs at every corner: along u, and flat on the face */
@@ -54,11 +57,14 @@ function grainOf(v, idx) {
   return out;
 }
 
+/** how large a shape is, side by side */
+const sizeOf = v => [0, 1, 2].map(k => { let lo = Infinity, hi = -Infinity; for (let i = k; i < v.length; i += 8) { lo = Math.min(lo, v[i]); hi = Math.max(hi, v[i]); } return hi - lo; });
+
 function make(gl) {
   const groups = new Map(); let numbers = 0, text = null, high = 0, data = new Float32Array(0), age = 0;
 
   const mesh = shape => {
-    const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) g.slots.clear(); own.in.clear(); } };
+    const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), size: sizeOf(shape.v), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) g.slots.clear(); own.in.clear(); } };
     return own;
   };
 
@@ -101,11 +107,13 @@ function make(gl) {
     }
     // ---- where each part is, and what it is made of
     const rows = Math.max(1, Math.ceil(base * TEXELS / WIDE)), size = rows * WIDE * 4; if (data.length < size) data = new Float32Array(size); else data.fill(0, 0, size);
-    for (const [g, one, slot, [, M, mat, col, glow, , , how]] of put) {
+    for (const [g, one, slot, [m, M, mat, col, glow, , , how]] of put) {
       const o = (g.base + one * g.stride + slot) * NUMBERS;
       for (let r = 0; r < 3; ++r) for (let c = 0; c < 4; ++c) data[o + r * 4 + c] = M[c * 4 + r];
       data[o + 12] = col[0]; data[o + 13] = col[1]; data[o + 14] = col[2]; data[o + 15] = mat; data[o + 16] = glow;
       if (how) { data[o + 17] = how[0] || 0; data[o + 18] = how[1] || 0; data[o + 19] = how[2] || 0; }
+      const long = [0, 1, 2].map(k => m.size[k] * Math.hypot(M[k * 4], M[k * 4 + 1], M[k * 4 + 2]));
+      data[o + 20] = long[0] >= long[1] && long[0] >= long[2] ? 0 : long[1] >= long[2] ? 1 : 2; data[o + 21] = (slot * 7 + one * 3) % 61;
     }
     gl.activeTexture(gl.TEXTURE3);
     if (rows > high) {

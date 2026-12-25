@@ -12,8 +12,8 @@ const blade = (u, v) => {
 /** the wires in front of it or behind: rings, and rays that bulge */
 const cage = (K, out, rays, rings) => {
   const x = r => out * (1 - Math.pow(r / 15.2, 2.4)), list = [];
-  for (const r of rings) list.push([K.tube(Array.from({ length: 49 }, (_, i) => { const a = i / 48 * K.TAU; return [x(r), Math.cos(a) * r, Math.sin(a) * r]; }), r > 14 ? 0.28 : 0.13, 6)]);
-  for (let k = 0; k < rays; ++k) { const a = k / rays * K.TAU; list.push([K.tube(Array.from({ length: 9 }, (_, i) => { const r = 2.6 + i / 8 * 12.4, b = a + r * 0.018; return [x(r), Math.cos(b) * r, Math.sin(b) * r]; }), 0.1, 5)]); }
+  for (const r of rings) list.push([K.tube(Array.from({ length: 41 }, (_, i) => { const a = i / 40 * K.TAU; return [x(r), Math.cos(a) * r, Math.sin(a) * r]; }), r > 14 ? 0.28 : 0.13, r > 14 ? 6 : 4)]);
+  for (let k = 0; k < rays; ++k) { const a = k / rays * K.TAU; list.push([K.tube(Array.from({ length: 9 }, (_, i) => { const r = 2.6 + i / 8 * 12.4, b = a + r * 0.018; return [x(r), Math.cos(b) * r, Math.sin(b) * r]; }), 0.1, 3)]); }
   return K.join(...list);
 };
 S88TableLook('fan', {

@@ -52,7 +52,7 @@ function sheet(f, nu = 16, nv = 8, thick = 0.12) {
   return m;
 }
 const K = { TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
-const MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, glass: 13, felt: 14, tin: 16, water: 19, wood: 20, enamel: 21, rubber: 22, paper: 23, metal: 24, blur: 25, cord: 26 };
+const MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, ...root.S88TapeMaterials.NUMBER };
 // a few colours, so that all of it is one room's furniture. Orange is not among them: it means sound
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],
   brass: [0.83, 0.60, 0.26], copper: [0.80, 0.42, 0.26], steel: [0.60, 0.61, 0.64], walnut: [0.20, 0.10, 0.055], beech: [0.55, 0.36, 0.20], paper: [0.80, 0.77, 0.69], sound: [1, 0.55, 0.18] };
@@ -112,7 +112,7 @@ function make(room, T) {
       const m = P.meshes[name]; if (!m) return; let M = P.M; const s = o.size;
       if (o.x || o.y || o.z) M = mul(M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll));
       if (s != null) M = mul(M, Array.isArray(s) ? size(...s) : size(s));
-      P.list.push([m, M, MATERIAL[material] ?? 21, Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.white, o.glow || 0, null, P.own]);
+      P.list.push([m, M, MATERIAL[material] ?? 21, Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.white, o.glow || 0, null, P.own, o.how]);
     },
     in(o, fn) { const was = P.M; let M = mul(was, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll)); P.M = M; fn(); P.M = was; },
     light(x, y, z, r, colour, strength) { if (!(strength > 0.004)) return; const M = P.M, c = Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.sound; P.spots.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], r, c[0], c[1], c[2], strength); } };

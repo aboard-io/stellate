@@ -94,11 +94,13 @@ function log(r, kind, R) {
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 `, Studio = root.S88TapeStudio, LIT = Studio.LIT;
-const Batch = root.S88TapeBatch, SOLID_V = `${Batch.VERT}uniform mat4 vp, lvp; out vec3 at, nn; out vec2 q; out vec4 ls; flat out int mat; flat out vec3 col; flat out float glow;
-void main() { readPart(); mat = PART.mat; col = PART.col; glow = PART.glow; vec4 w = vec4(PART.turn * p + PART.at, 1.); at = w.xyz; nn = PART.turn * n; q = uv; ls = lvp * w; gl_Position = vp * w; }`;
+const Batch = root.S88TapeBatch, Made = root.S88TapeMaterials, SEEN = LIT.replace(Studio.AROUND, Made.SEEN);
+const SOLID_V = `${Batch.VERT}${Made.MOVED}uniform mat4 vp, lvp; out vec3 at, nn, gg, own; out vec2 q; out vec4 ls; flat out int mat; flat out vec3 col, how; flat out float glow, seed;
+void main() { readPart(); mat = PART.mat; col = PART.col; glow = PART.glow; how = PART.how; seed = PART.seed; own = along(p); q = uv; gg = PART.turn * grain; nn = PART.turn * (n / (PART.size * PART.size));
+  vec4 w = vec4(PART.turn * moved(p, n, mat, how) + PART.at, 1.); at = w.xyz; ls = lvp * w; gl_Position = vp * w; }`;
 const PLAIN_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out vec3 at, nn; out vec2 q; out vec4 ls;
 void main() { vec4 w = model * vec4(p, 1.); at = w.xyz; nn = mat3(model) * n; q = uv; ls = lvp * w; gl_Position = vp * w; }`;
-const SOLID_F = LIT + `in vec3 at, nn; in vec2 q; in vec4 ls; flat in int mat; flat in vec3 col; flat in float glow; uniform float flipY, fade; uniform sampler2D bark; out vec4 o;
+const SOLID_F = SEEN + Made.MADE + `in vec3 at, nn, gg, own; in vec2 q; in vec4 ls; flat in int mat; flat in vec3 col, how; flat in float glow, seed; uniform float flipY, fade; uniform sampler2D bark; out vec4 o;
 void main() {
   if (flipY > .5 && at.y < 0.02) discard;
   vec3 n = normalize(nn), v = normalize(eye - at), base = col; float rough = .4, metal = 0., sh = shadowed(ls), a = 1.; vec3 add = vec3(0.);
@@ -108,7 +110,7 @@ void main() {
     base = mix(vec3(.013, .011, .012), vec3(.042, .029, .024), g); rough = .42 + .2 * g; gloss = .12; n = normalize(n + vec3(0., 0., (g - .5) * .03));
     float away = length(at.xz) / glow; vec3 c = light(at, n, v, base, rough, 0., sh) * smoothstep(reach * 1.12, reach * .3, length(at.xz / vec2(1.25, 1.))) * fade + vec3(.0010, .0011, .0017) * (.25 + 1.5 * cloud * cloud) * smoothstep(7., .6, away);
     float f = .90 - .34 * pow(1. - max(dot(n, v), 0.), 2.); o = vec4(tone(c), mix(1., f, smoothstep(reach, reach * .5, length(at.xz)) * crisp)); return; }
-  if (mat == 1) { metal = 1.; float t = ns(vec2(at.y * 38., 1.)); base = mix(vec3(.50, .51, .54), vec3(.62, .62, .64), t); rough = .16; n = normalize(n + vec3(0., (t - .5) * .05, 0.)); } // turned steel
+  if (mat >= 20 || mat == 1 || mat == 3) { vec3 g = gg - n * dot(gg, n); g = dot(g, g) > 1e-8 ? normalize(g) : normalize(vec3(n.y, -n.x, 1e-3)); o = made(mat, at, n, g, v, own, q, col, glow, how, seed, sh, 1.); return; } // (ui/tape-materials.js)
   if (mat == 2 || mat == 4 || mat == 5) { // bark: pine, birch, oak
     if (q.y > 1.5) { float r = q.x + (ns(at.xz * .8) - .5) * .05, ring = .5 + .5 * sin(r * 78. + ns(at.xz * 2.) * 2.); base = mix(vec3(.50, .33, .18), vec3(.72, .54, .33), ring * .7 + .3 * ns(at.xz * 9.)) * mix(1., .4, smoothstep(.86, .98, q.x)); rough = .85; }
     else { vec2 e = vec2(1. / 512., 1. / 128.); float h = texture(bark, q).r, hx = texture(bark, q + vec2(e.x, 0.)).r - texture(bark, q - vec2(e.x, 0.)).r, hy = texture(bark, q + vec2(0., e.y)).r - texture(bark, q - vec2(0., e.y)).r; vec3 t = normalize(cross(vec3(0., 1., 0.), n)); n = normalize(n - t * hx * (mat == 4 ? .5 : 1.3) - vec3(0., 1., 0.) * hy * .7); float d = ns(q * vec2(300., 90.));
@@ -131,14 +133,6 @@ void main() {
   if (mat == 19) { float up = 1. - abs(dot(n, v)); base = vec3(.012, .016, .018); rough = .01; gloss = 4.; add = vec3(.16, .21, .24) * pow(up, 3.); a = clamp(.30 + .5 * pow(up, 2.) + .35 * smoothstep(.985, .9, n.y), 0., 1.); } // melted: water
   if (mat == 9) { float w = sin(q.x * 6.28 * 2. + q.y * 5. + 1.5 * sin(q.y * 4.)); base = mix(vec3(.03, .05, .09), col, smoothstep(.1, .45, w)); base = mix(base, vec3(.85, .85, .8), smoothstep(.86, .95, w)); rough = .03; metal = .1; float up = 1. - abs(dot(n, v)); add = col * (.06 + .5 * pow(up, 2.5)); gloss = 2.5; } // a marble
   if (mat == 10) { base = vec3(.52, .23, .03); rough = .12; add = vec3(.20, .08, .01) * pow(1. - abs(dot(n, v)), 2.); } // a roller, tacky
-  if (mat == 20) { float g = ns(vec2(q.x * 46., q.y * .5)) * .55 + ns(vec2(q.x * 150., q.y * 1.7)) * .3 + ns(vec2(q.x * 11., q.y * .16)) * .3; base = col * mix(.62, 1.22, g); rough = .42; gloss = .8; } // waxed wood
-  if (mat == 21) { rough = .17; gloss = 1.5; } // enamel
-  if (mat == 22) { rough = .82; } // rubber
-  if (mat == 23) { rough = 1.; add = col * .05; } // paper
-  if (mat == 24) { metal = 1.; float t = ns(vec2(q.y * 22., 3.)); base = col * mix(.86, 1.06, t); rough = .24; } // bare metal, of its own colour
-  if (mat == 25) { rough = .3; a = clamp(glow * (.72 + .5 * ns(vec2(q.x * 90., q.y * .4))), 0., 1.); } // what goes round too fast to be seen
-  if (mat == 26) { rough = .7; add = vec3(1., .33, .06) * glow; } // a cord, with the sound that is in it
-  if (mat == 3) { rough = .38; metal = .35; } // black enamel
   if (mat == 6) { add = col * glow; base = col * .2; } // a lamp
   if (mat == 7) { bool tip = q.x < .16 || q.x > .84; base = tip ? vec3(.62) : vec3(.62, .035, .025); metal = tip ? 1. : 0.; rough = .25; } // the magnet
   if (mat == 8) { o = vec4(col * glow, 1.); return; }
@@ -156,7 +150,7 @@ void main() { vec3 w = p; float x = 0., shift = 0.;
 const READ = `uniform sampler2D map, close; uniform vec3 part0; // part0: the middle of the near map, how far it reaches either way (0: none)
 void tapeAt(float u, out vec4 m, out float lev) { m = texture(map, vec2(u, .25)); lev = texture(map, vec2(u, .75)).r; float e = fract(u - part0.x + .5) - .5; if (part0.y > 0. && abs(e) < part0.y) { float x = .5 + e / part0.y * .5, k = smoothstep(1., .9, abs(e) / part0.y); m = mix(m, texture(close, vec2(x, .25)), k); lev = mix(lev, texture(close, vec2(x, .75)).r, k); } }
 `;
-const TAPE_F = LIT + READ + `in vec3 at, nn; in vec3 q; in vec4 ls; uniform float pos, splice, len, run, flipY, halo, have, fade; uniform int part; out vec4 o;
+const TAPE_F = SEEN + READ + `in vec3 at, nn; in vec3 q; in vec4 ls; uniform float pos, splice, len, run, flipY, halo, have, fade; uniform int part; out vec4 o;
 void main() {
   if (flipY > .5 && at.y < 0.02) discard;
   float u = fract(pos - q.x + 2.), y = q.y, lev; vec4 m; tapeAt(u, m, lev); lev *= have;
@@ -177,7 +171,7 @@ void main() {
   if (part == 1 && alpha < .5) discard; if (part == 2 && alpha >= .5) discard; if (part == 1) alpha = 1.; else alpha = mix(alpha, 1., on * .6);
   o = vec4(tone(c * fade), alpha); }`;
 // (what is a light, or is seen through, throws no shadow: it is given no size)
-const DEPTH_V = `${Batch.VERT}uniform mat4 vp; void main() { readPart(); int m = PART.mat; gl_Position = m == 8 || m == 13 || m == 19 || m == 25 ? vec4(2., 2., 2., 1.) : vp * vec4(PART.turn * p + PART.at, 1.); }`, DEPTH_F = `out vec4 o; void main() { o = vec4(1.); }`;
+const DEPTH_V = `${Batch.VERT}uniform mat4 vp; void main() { readPart(); int m = PART.mat; gl_Position = m == 8 || m == 13 || m >= 19 && (${Made.CLEAR.filter(m => m >= 19).map(m => 'm == ' + m).join(' || ')}) ? vec4(2., 2., 2., 1.) : vp * vec4(PART.turn * p + PART.at, 1.); }`, DEPTH_F = `out vec4 o; void main() { o = vec4(1.); }`;
 const SPOT_V = `layout(location=0) in vec4 p; layout(location=1) in vec4 c; uniform mat4 vp; uniform vec3 right, up; uniform vec2 px; out vec2 q; out vec4 k; void main() { vec2 e = vec2(gl_VertexID & 1, (gl_VertexID >> 1) & 1) * 2. - 1.; q = e; k = c; gl_Position = vp * vec4(p.xyz + (right * e.x + up * e.y) * p.w, 1.); }`;
 const SPOT_F = `in vec2 q; in vec4 k; out vec4 o; void main() { float d = dot(q, q); o = vec4(k.rgb * exp(-d * 4.5) * k.a * smoothstep(1., .6, d), 1.); }`;
 // the tape seen from far off: a line as wide on the screen however small the tape is, bright with what is on it
@@ -193,7 +187,7 @@ function make(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null;
   Batch.count(gl); let batch; const mesh = m => batch.mesh(m);
   const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, HEAD + s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); const at = {}; return { p, u: n => (n in at ? at[n] : (at[n] = gl.getUniformLocation(p, n))) }; };
-  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex, shadeFb, spotVao, spotBuf, none, spotMade = 0; const SIZE = 2048;
+  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex, shadeFb, spotVao, spotBuf, none, spotMade = 0, seen; const SIZE = 2048;
   const drawn = m => { const vao = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
@@ -213,7 +207,7 @@ function make(canvas) {
       magnet: mesh(tube([[-1.5, -2.4, 0], [-1.5, -1.6, 0], [-1.5, -0.8, 0], ...arc.reverse(), [1.5, -0.8, 0], [1.5, -1.6, 0], [1.5, -2.4, 0]], 0.62)), string: mesh(tube([[0, 0, 0], [0, 1, 0]], 1, 6)), ring: drawn(lathe([[1, 0.03], [1.06, 0.03]], 64)) };
     headMeshes = Object.fromEntries(Object.entries(root.S88TapeHeads.shapes()).map(([n, m]) => [n, mesh(m)]));
     logs.clear();
-    tapeVao = gl.createVertexArray(); tapeBuf = gl.createBuffer(); gl.bindVertexArray(tapeVao); gl.bindBuffer(gl.ARRAY_BUFFER, tapeBuf); [[0, 3, 0], [1, 3, 12], [2, 2, 24], [3, 1, 32]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, o); });
+    seen = Made.picture(gl, program, LIT); tapeVao = gl.createVertexArray(); tapeBuf = gl.createBuffer(); gl.bindVertexArray(tapeVao); gl.bindBuffer(gl.ARRAY_BUFFER, tapeBuf); [[0, 3, 0], [1, 3, 12], [2, 2, 24], [3, 1, 32]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, o); });
     lineVao = gl.createVertexArray(); lineBuf = gl.createBuffer(); gl.bindVertexArray(lineVao); gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); [[0, 0], [1, 16]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); });
     mapTex = texture(BINS, 2, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, whole, gl.REPEAT); closeTex = texture(BINS / 2, 2, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, null, gl.CLAMP_TO_EDGE); S.close = [0, 0, 0]; none = texture(1, 1, gl.RED, gl.UNSIGNED_BYTE, gl.R8, new Uint8Array([128]), gl.REPEAT);
     shadeTex = texture(SIZE, SIZE, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.DEPTH_COMPONENT24, null, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
@@ -381,12 +375,12 @@ function make(canvas) {
   const SUN = [-26, 92, 38]; let lvp = null, sun = SUN, big = '';
   /** the lamp over the table hangs over what is looked at, and is as large as that */
   const hang = () => { ({ sun, lvp } = S.studio.sun(S.view.d + 1.6 * (S.view.h || 0), S.sunYaw || 0)); S.crisp = S.view.d < 1500; S.reach = Math.max(82, S.view.d * 0.42); };
-  const common = (pr, vp, flip) => { gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); S.studio.light(pr); if (flip) gl.uniform3f(pr.u('eye'), S.eye[0], -S.eye[1], S.eye[2]); gl.uniform1f(pr.u('flipY'), flip ? 1 : 0); gl.uniform1f(pr.u('fade'), 1); 
+  const common = (pr, vp, flip) => { gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); S.studio.light(pr); if (pr === P.solid || pr === P.tape) seen.bind(pr); if (flip) gl.uniform3f(pr.u('eye'), S.eye[0], -S.eye[1], S.eye[2]); gl.uniform1f(pr.u('flipY'), flip ? 1 : 0); gl.uniform1f(pr.u('fade'), 1); 
     };
   const maps = pr => { gl.uniform1i(pr.u('map'), 0); gl.uniform1i(pr.u('close'), 2); gl.uniform3fv(pr.u('part0'), S.close); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, closeTex); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, mapTex); gl.uniform1f(pr.u('pos'), S.pos); gl.uniform1f(pr.u('have'), S.have); };
   const drawLine = () => { const pr = P.line; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniform2f(pr.u('org'), S.view.x, S.view.y); gl.uniform2f(pr.u('size'), S.w / 2, S.h / 2); gl.uniform1f(pr.u('tall'), S.unit * TALL * 0.8); maps(pr); gl.bindVertexArray(lineVao); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     for (const [soft, wide] of [[1, 11], [0, 1.5]]) { gl.uniform1f(pr.u('soft'), soft); gl.uniform1f(pr.u('wide'), wide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lineN); } gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); };
-  const CLEAR = [13, 18, 19, 25];
+  const { CLEAR } = Made;
   const drawSolids = (vp, flip, clear = false) => {
     const pr = P.solid; common(pr, vp, flip); gl.uniform1i(pr.u('bark'), 0);
     batch.each(clear, pr, (go, tex) => {
@@ -428,6 +422,7 @@ function make(canvas) {
     if (far > 0) { S.table.things.forEach((t, k) => { if (!Path.wraps(t)) { const p = where(k); pool(p.x, p.y, 40, 44, t.kind === 'MAGNET' ? [0.9, 0.16, 0.12] : [0.4, 0.6, 1], 0.26 * far); } else if (t.kind !== 'POST') pool(t.x, t.y, 60, 90, [1, 0.72, 0.42], 0.30 * far); else pool(t.x, t.y, 14, 26, [0.65, 0.72, 0.85], 0.10 * far); }); S.table.heads.forEach((x, k) => { if (x.kind === 'OFF') return; const q = headAt(k); pool(q.x, q.y, 55, 80, LIGHTS[x.kind], (0.24 + S.lamp[k] * 0.7) * far); }); guests().forEach(g => pool(g.x, g.y, 55, 80, [1, 0.72, 0.42], (0.22 + (g.loud || 0) * 0.8) * far)); }
     { let b = [1e9, 1e9, -1e9, -1e9]; S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } }); guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; }); S.studio.bounds(b); }
     S.studio.still = S.still; S.studio.level = (S.table.light ?? 80) / 100; S.studio.begin({ vp: S.vp, eye: S.eye, org: [X, Z], d: S.view.d, w, h, unit: S.unit, crisp: S.crisp, shade: shadeTex, lampAt: S.lampAt, lampCol: S.lampCol, rails: S.table.things.filter(t => Path.hangs(t) && t.kind !== 'WEIGHT').flatMap(t => { const r = Math.round((t.y - 30) / 60) * 60 + 30, o = t.y - r; return Math.abs(o) > 2.5 ? [[t.x, r], [t.x, r + (o > 0 ? 60 : -60)]] : [[t.x, r]]; }), hung: aloft() }, dt);
+    seen.take(pr => S.studio.light(pr), S.studio.like());
     // ---- the shadows
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.bindFramebuffer(gl.FRAMEBUFFER, shadeFb); gl.viewport(0, 0, SIZE, SIZE); gl.clear(gl.DEPTH_BUFFER_BIT); if (S.crisp) { gl.useProgram(P.depth.p); gl.uniformMatrix4fv(P.depth.u('vp'), false, lvp); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2, 4);
     for (const clear of [false, true]) if (!clear || solids.some(q => q[2] === 18)) batch.each(clear, P.depth, go => go()); // (of what is clear only honey throws one)

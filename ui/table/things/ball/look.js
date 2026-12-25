@@ -4,7 +4,7 @@
 (function () {
 'use strict';
 const DRUM = 12, R = 2, BAT = 7.6;
-const SKIN = [['paper', 'paper'], ['tin', 'steel'], ['wood', 'beech'], ['glass', 'white']];
+const SKIN = [['skin', 'paper'], ['tin', 'steel'], ['wood', 'beech'], ['glass', 'white']];
 S88TableLook('ball', {
   ends: { out: [[0, 2.2, 9.6]] },
   shapes(K) {

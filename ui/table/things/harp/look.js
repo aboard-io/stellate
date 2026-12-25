@@ -45,7 +45,7 @@ S88TableLook('harp', {
     const heavy = 0.55 + 0.42 * Math.pow(t.at('WEIGHT') / 100, 1.5) * 2;
     P.part('ring', 'metal', 'brass', { y: OVER, z: ring, size: [1, 0.8 + heavy * 0.25, heavy] });
     P.part('bottle', 'glass', [0.42, 0.62, 0.50], { x: -1.2, y: OVER + FAT + 0.1 + (1 - Math.min(1, press * 4)) * 1.2, z: far, roll: (far - FROM) / FAT });
-    P.part('tape', 'rubber', [0.12, 0.055, 0.03], { y: OVER + 2.1 + (t.v('TOUCH') > 0 ? -0.98 : 0.5), z: TAPE });
+    P.part('tape', 'oxide', [0.17, 0.066, 0.026], { y: OVER + 2.1 + (t.v('TOUCH') > 0 ? -0.98 : 0.5), z: TAPE });
     P.light(0, OVER + 3, 0, 26, 'sound', t.loud * 0.3);
   },
 });
