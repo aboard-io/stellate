@@ -1,16 +1,17 @@
 # ACID ROCK
 let genre = {
-  name: "ACID ROCK", from: "PSYCH ROCK", year: 1967, place: "London", tempo: 104,
-  feel: {swing: 58},
-  scale: "mixolydian", tune_scale: "blues",
+  name: "ACID ROCK", from: "PSYCH ROCK", year: 1967, place: "London", tempo: [96, 120],
+  feel: {swing: 55},
+  tune_scale: "penta minor",
   harmony: {
-    voicing: "triads", follow: "semitone",
-    verse: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 1, 7, 7, 4, 4, 1, 1]],
+    follow: "semitone", verse: [[1, 1, 1, 1, 1, 1, 4, 1], [1, 1, 7, 7, 4, 4, 1, 1]],
     chorus: [[1, 1, 4, 5, 1, 1, 4, 5], [1, 4, 1, 7, 1, 4, 1, 7]],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "RIFF"}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "solo", bars: 32, name: "SOLO GOES OUT"}, {role: "bridge", bars: 8, name: "ORGAN AND BASS", with: ["drums", "bass", "rhythm", "counter"]}, {role: "verse", bars: 8}, {role: "outro", bars: 8, name: "FEEDBACK"}],
   },
   dials: {
-    trills: 10, slides: none, bends: 30, varies: 25, contrast: none, echo: 30, dirt: 30,
+    slides: none, bends: 30, tremolo: 10, varies: 25, contrast: none, echo: 30, dirt: 30,
     wear: none,
   },
   drums: {
@@ -20,12 +21,60 @@ let genre = {
     reverb: 15,
   },
   bass: {level: 3, reverb: 2},
-  chords: {level: 1, pan: -11, reverb: 30},
-  lead: {pan: 19, reverb: 39},
+  chords: {level: 1, pan: -11, reverb: 18},
+  lead: {
+    sings: "BLUES", pan: 0, echo: 15, reverb: 28, effect: {type: "warm", amount: 45, mix: 60},
+  },
   bassline: {style: "rock riff"},
-  comping: {style: "heavy riff"},
   melody: {
-    style: "rock riff", by: {riff: 2, line: 2}, notes: [5, 11], triplets: 18, range: [-3, 9],
+    style: "blues", by: {riff: 1, song: 2}, solo: "line", notes: [4, 8], triplets: 18,
+    rests: 40, range: [-3, 7],
+  },
+  rhythm: {
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -11,
+  },
+  counter: {
+    sound: "Wah guitar, sampled", plays: "answers", player: "WAH GTR", level: -3,
   },
   style: {sound: "hard-rock"},
+  console: "Big amplifiers",
+}
+
+let reading = {
+  defines: [
+    "The loud, hard side of psychedelic rock",
+    "Fuzz guitar and very long solos",
+    "A riff on one chord that drones",
+    "Organ behind the guitars",
+    "Wah-wah and feedback",
+  ],
+  tempo: [90, 130],
+  meter: ["4/4"],
+  scale: ["dorian", "blues", "mixolydian", "minor"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "fuzz guitar", "wah guitar", "organ", "picked bass", "power snare"],
+  lacks: ["brass", "strings", "piano"],
+  rhythm: "A heavy, slightly leaning beat.",
+  melody: "Blues phrases, few and shouted. The guitar does most of the talking.",
+  harmony: "A riff that stays on one, with four and flat seven now and then.",
+  instruments: "Fuzz and wah-wah guitar, organ, bass, drums, voice.",
+  form: "Two verses are the door; the solo is the room; one verse and then noise.",
+  production: "Everything turned up.",
+  who: "The Jimi Hendrix Experience, Cream, Iron Butterfly, Blue Cheer, Big Brother and the Holding Company, the Doors",
+  where: "San Francisco and London",
+  when: "1966 to the early 1970s",
+  from: ["garage rock", "blues rock", "psychedelic rock"],
+  led_to: ["heavy metal", "hard rock", "stoner rock", "jam bands"],
+  hear: [
+    "Purple Haze, the Jimi Hendrix Experience, 1967",
+    "In-A-Gadda-Da-Vida, Iron Butterfly, 1968",
+  ],
+  articles: ["Acid rock", "Purple Haze", "In-A-Gadda-Da-Vida"],
+  sure: "fairly",
+  own: [
+    "Tempo in numbers",
+    "Writers do not agree on what is acid rock and what is psychedelic rock",
+  ],
+  cannot: ["Feedback and the whammy bar dive"],
 }

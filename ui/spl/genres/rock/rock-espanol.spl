@@ -1,37 +1,79 @@
 # ROCK ESPANOL
 let genre = {
   name: "ROCK ESPANOL", from: "BEAT GROUP", group: "ROCK", year: 1967, place: "Buenos Aires",
-  tempo: 110, key: "G",
+  tempo: [104, 128], key: "A",
   harmony: {
     follow: "semitone", verse: [[1, 7, 4, 1, 1, 4, 5, 1], [1, 1, 4, 4, 7, 7, 1, 1]],
     chorus: [[1, 7, 4, 1, 1, 4, 5, 1], [1, 4, 7, 5, 1, 4, 7, 1]],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], lean: false, split: false,
+    bridge: [4, 4, 1, 1, 2, 2, 5, 5], lean: false, split: false,
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "ORGAN IN"}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "solo", bars: 8, name: "ORGAN SOLO"}, {role: "bridge", bars: 8}, {role: "chorus", bars: 8}, {role: "outro", bars: 4}],
   },
   dials: {
-    thirds: none, answers: 15, stops: none, walking: none, fills: 25, claps: none, cross: 10,
-    contrast: 25, dirt: 20,
+    thirds: none, answers: 15, stops: none, walking: none, strum: 25, fills: 25, claps: none,
+    cross: 10, contrast: 25, dirt: 20,
   },
   drums: {
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    open_hat: [],
-    rim: [2, 5, 10, 13],
+    kick: [0, 6, 8, 14],
+    snare: [],
+    rim: [0, 3, 6, 10, 13],
     kit: "Standard kit, sampled", reverb: 23, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, model", player: "BASS", level: 1, reverb: 4,
+    sound: "Picked bass, model", level: 1, reverb: 4,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Tonewheel organ, model", player: "ORGAN", level: 0, dark: 0, pan: -12, chorus: 15,
-    echo: 0, effect: none, moves: none, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Combo organ, synth", player: "ORGAN", amp: none, level: 0, pan: -12, chorus: 15,
+    echo: 0, effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sings: "LATIN", level: -1, dark: 0, pan: 19, chorus: 0, reverb: 38,
+    sings: "LATIN", level: -1, dark: 0, pan: 19, reverb: 38,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
-  comping: {style: "strum"},
+  bassline: {style: "bossa"},
+  comping: {style: "pop piano"},
   melody: {
     style: "rock song", offbeat: 44, held: 72, shape: {falls: 3, arch: 1}, leaps: 24,
     figures: [[-1, -1, -1], [1, -1]],
   },
+  rhythm: {
+    sound: "Electric guitar, model", plays: "strum", player: "GUITAR", level: -5,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "CHORUS", level: -12,
+  },
+}
+
+let reading = {
+  defines: [
+    "Rock sung in Spanish, with words of its own and not translations",
+    "A beat group: guitars, bass, drums and an electric organ",
+    "A Latin rhythm beneath the rock: the first hit has a bossa nova in it",
+    "An organ solo where a guitar solo would be",
+  ],
+  tempo: [100, 132],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {kick: [0, 8]},
+  chords: "few",
+  has: ["singer", "organ", "guitar", "picked bass", "rim"],
+  lacks: ["brass", "driven guitar"],
+  rhythm: "A bossa nova stroke on the rim of the snare over a rock bass drum.",
+  melody: "A wistful tune that falls by step, joined by the group at the chorus.",
+  harmony: "Major chords, some from outside the key.",
+  instruments: "Voice, combo organ, electric guitar, bass, drums, voices behind.",
+  form: "Verses, chorus, organ solo, and back.",
+  production: "A plain 1960s room, the voice in front.",
+  who: "Los Gatos and Litto Nebbia, Almendra, Manal, Los Shakers; later Soda Stereo",
+  where: "Buenos Aires and Rosario, Argentina",
+  when: "From La balsa, July 1967",
+  from: ["beat music", "bossa nova", "rock and roll"],
+  led_to: ["progressive rock in Argentina", "Latin alternative"],
+  hear: ["La balsa, Los Gatos, 1967", "Muchacha (ojos de papel), Almendra, 1969"],
+  articles: ["Argentine rock", "La balsa", "Rock en español", "Los Gatos (band)"],
+  sure: "fairly",
+  own: ["Which drum has the bossa stroke", "Tempo in numbers"],
+  cannot: ["The words, and they are what made it: our singer has no Spanish"],
 }

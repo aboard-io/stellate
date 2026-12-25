@@ -1,12 +1,15 @@
 # PSYCH POP
 let genre = {
-  name: "PSYCH POP", from: "PSYCH ROCK", year: 1968, place: "London", key: "E",
-  tune_scale: "major",
+  name: "PSYCH POP", from: "PSYCH ROCK", year: 1968, place: "London", tempo: [104, 126],
+  key: "E", scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "triads", follow: "degree",
+    follow: "degree",
     verse: [[1, 1, 4, 4, 5, 5, 1, 1], [1, 1, {chord: 3, as: "7"}, {chord: 3, as: "7"}, 6, 6, 4, {chord: 4, as: "minor"}]],
     chorus: [[1, 1, 4, 4, 5, 5, 1, 1], [4, 4, 1, 1, 2, 2, 5, 5]], bridge: [4, 4, 5, 5],
     lean: true, split: true,
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "HARPSICHORD", with: ["rhythm", "texture"]}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "bridge", bars: 8, name: "IN THE CLOUDS", with: ["texture", "lead", "voice", "rhythm"]}, {role: "chorus", bars: 8}, {role: "outro", bars: 4}],
   },
   dials: {
     trills: 5, slides: none, thirds: 20, drone: none, broken: 25, swells: 15, contrast: none,
@@ -23,18 +26,62 @@ let genre = {
     sound: "Finger bass, model", reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Electric guitar, model", amp: "clean", dark: 1, pan: -15, chorus: 30, echo: 10,
-    reverb: 30, effect: {type: "chorus", amount: 60, mix: 90},
-    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 5, dark: 1,
+    pan: -15, chorus: 10, echo: 10, reverb: 30, effect: {type: "phaser", amount: 35, mix: 60},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", level: -2, dark: 1, pan: 15, chorus: 30,
-    reverb: 37, effect: none, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TAPE", low: 6, high: 18},
+    sings: "POP", level: 0, pan: 0, chorus: 20, echo: 15, reverb: 37, effect: none,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
   },
-  comping: {style: "eighth notes"},
+  comping: {style: "jangle"},
   melody: {
     style: "pop hook", offbeat: 26, held: 88, shape: {falls: 3, arch: 1}, leaps: 38,
     chromatic: 12, phrases: {abac: 2, aaba: 1},
   },
+  rhythm: {
+    sound: "Harpsichord, model", plays: "arpeggio", player: "HARPSICHORD", level: -3,
+  },
+  texture: {
+    sound: "String machine", plays: "held", player: "TAPE STRINGS", level: -14,
+  },
+  voice: {sound: "Alto trio, sung", plays: "thirds", player: "HARMONY", level: -8},
+}
+
+let reading = {
+  defines: [
+    "Short, tuneful pop songs dressed in psychedelic sounds",
+    "Mellotron, harpsichord and voices in harmony",
+    "Phased and echoed guitars",
+    "Chords that turn where one does not expect",
+  ],
+  tempo: [96, 132],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: [
+    "singer",
+    "harpsichord",
+    "string machine",
+    "electric guitar",
+    "alto trio",
+    "finger bass|picked bass",
+  ],
+  lacks: ["fuzz", "brass", "driven guitar"],
+  rhythm: "A light pop beat.",
+  melody: "A clear tune with a leap, sung in two or three parts.",
+  harmony: "Major with a major three and a minor four: the light changes for one bar.",
+  instruments: "Guitar, bass, drums, harpsichord, Mellotron strings, voices.",
+  form: "Verse and chorus inside three minutes, and one floating part with no drums.",
+  production: "The studio is played like an instrument: phasing, echo, tape tricks.",
+  who: "The Zombies, the Beatles, the Beach Boys, the Hollies, Donovan, the Strawberry Alarm Clock",
+  where: "London and Los Angeles",
+  when: "1966 to 1969, and revived many times since",
+  from: ["beat music", "psychedelic rock", "baroque pop"],
+  led_to: ["progressive rock", "neo-psychedelia", "dream pop"],
+  hear: ["Time of the Season, the Zombies, 1968", "Care of Cell 44, the Zombies, 1967"],
+  articles: ["Psychedelic pop", "Odessey and Oracle", "Mellotron"],
+  sure: "well",
+  own: ["Which chords turn", "Tempo in numbers"],
+  cannot: ["The breath and flutter of tape: a string machine stands for the Mellotron"],
 }

@@ -1,6 +1,6 @@
 # BEAT GROUP
 let genre = {
-  name: "BEAT GROUP", from: "ROCK & ROLL", year: 1962, place: "Liverpool", tempo: 124,
+  name: "BEAT GROUP", from: "ROCK & ROLL", year: 1962, place: "Liverpool", tempo: [124, 144],
   feel: {swing: 50},
   key: "E",
   harmony: {
@@ -9,35 +9,70 @@ let genre = {
     chorus: [[1, 1, 7, 7, 4, 4, 1, 1], [1, 7, 4, 1, 1, 7, 4, 1]], bridge: [4, 4, 5, 5],
     lean: true, split: true,
   },
+  form: {
+    bars: 8,
+    sections: [{role: "intro", bars: 4, name: "HARMONICA IN"}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "solo", bars: 8, name: "GUITAR SOLO"}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "tag", bars: 4}],
+  },
   dials: {
-    graces: none, bends: none, thirds: 25, stops: 10, walking: 10, strum: 25, claps: 20,
+    graces: none, bends: none, thirds: 25, stops: 15, walking: 10, strum: 15, claps: 20,
   },
   drums: {
-    kick: [0, 6, 8],
-    hat: [0, 2, 4, 5, 6, 8, 10, 11, 12, 14],
-    open_hat: [10],
+    kick: [0, 4, 8, 12],
     reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, model", level: 2, reverb: 3,
+    sound: "Finger bass, model", player: "BASS", level: 2, reverb: 3,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", level: 3, dark: 1, pan: -6, chorus: 30,
-    echo: 10, reverb: 29, effect: {type: "chorus", amount: 60, mix: 90},
-    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", octave: 0, level: 5,
+    pan: -6, echo: 10, reverb: 29, effect: {type: "warm", amount: 35, mix: 60},
   },
   lead: {
-    sings: "ROCK", level: -2, dark: 1, pan: 2, chorus: 30, reverb: 33, effect: none,
-    moves: {shape: "vibrato", depth: 1},
+    level: -2, dark: 1, pan: 2, reverb: 33, effect: none, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "pop bass"},
-  comping: {style: "pop piano"},
+  comping: {style: "rock and roll guitar"},
   melody: {
     style: "pop hook", by: {song: 2, answer: 1}, offbeat: 24, triplets: 10, leaps: 26,
     repeats: 26,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 2},
+  percussion: {sound: "Hand drum kit, model", plays: "tambourine", level: -2},
+  counter: {
+    sound: "Harmonica, model", plays: "answers", player: "HARMONICA", level: 4,
+  },
   voice: {sound: "Tenor duet, sung", plays: "thirds", level: -7},
   style: {mix: "ROCK"},
+}
+
+let reading = {
+  defines: [
+    "A group of four who sing and play: lead, rhythm and bass guitars, and drums",
+    "A drive on all four beats, with the backbeat on top",
+    "Rock and roll and rhythm and blues songs played hard for dancers",
+    "Voices in harmony",
+  ],
+  tempo: [120, 150],
+  meter: ["4/4"],
+  scale: ["mixolydian", "major"],
+  steps: {kick: [0, 8], snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "electric guitar", "finger bass", "harmonica", "tenor duet", "tambourine"],
+  lacks: ["synth", "brass", "strings"],
+  rhythm: "Eighths straight, bass drum on every beat. Long nights in the Hamburg clubs made it loud and steady.",
+  melody: "Short tunes with one turn that sticks, two or three voices on the line that matters.",
+  harmony: "Three chords and the flat seventh.",
+  instruments: "Three guitars and drums. The rhythm guitar breaks its chords into separate strokes. A harmonica on some first records.",
+  form: "Verses and a chorus or a middle, a short guitar solo.",
+  production: "Two tracks, a live band, a little reverb.",
+  who: "The Beatles, the Searchers, the Dave Clark Five, the Hollies, the Animals, the Rattles",
+  where: "Liverpool, Manchester, Birmingham, London; Hamburg",
+  when: "1960 to 1965",
+  from: ["rock and roll", "skiffle", "rhythm and blues", "doo-wop", "traditional pop"],
+  led_to: ["rock music", "garage rock", "folk rock", "power pop", "freakbeat"],
+  hear: ["Love Me Do, the Beatles, 1962", "Do You Love Me, Brian Poole and the Tremeloes, 1963"],
+  articles: ["Beat music", "Merseybeat", "British Invasion"],
+  sure: "well",
+  own: ["The harmonica", "Tempo in numbers"],
+  cannot: ["A crowd in a cellar", "Three singers who change places in one song"],
 }

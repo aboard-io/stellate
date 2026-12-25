@@ -1,14 +1,18 @@
 # STHN ROCK
 let genre = {
-  name: "STHN ROCK", from: "ROCK", group: "HARD-ROCK", place: "Macon", tempo: 120, key: "G",
-  tune_scale: "blues",
+  name: "STHN ROCK", from: "ROCK", group: "HARD-ROCK", place: "Macon", tempo: [108, 132],
+  feel: {swing: 50},
+  key: "D", tune_scale: "penta major",
   harmony: {
-    follow: "semitone", verse: [[1, 4, 1, 4, 5, 4, 1, 7], [1, 1, 7, 7, 4, 4, 1, 1]],
-    chorus: [[1, 4, 1, 4, 5, 4, 1, 7], [1, 7, 4, 1, 1, 7, 4, 1]],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    follow: "semitone", verse: [[1, 7, 4, 4, 1, 7, 4, 4], [1, 1, 7, 7, 4, 4, 1, 1]],
+    chorus: [[1, 7, 4, 1, 1, 7, 4, 1], [4, 4, 1, 1, 7, 4, 1, 1]],
+    bridge: [1, 7, 4, 1, 1, 7, 4, 1],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "solo", bars: 16, name: "GUITAR SOLO", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "bridge", bars: 16, name: "SLIDE OUT", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "counter"]}, {role: "outro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}],
   },
   dials: {
-    slides: 20, bends: 25, varies: 15, thirds: 30, stops: none, chugs: none, fills: 20,
+    slides: 25, bends: 20, varies: 15, stops: none, chugs: none, fills: 20, hurries: 10,
     contrast: none, dirt: 15,
   },
   drums: {
@@ -21,20 +25,69 @@ let genre = {
   },
   bass: {level: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: -1, pan: -18,
-    chorus: 15, reverb: 28, effect: none, moves: none,
+    sound: "Driven guitar, sampled", player: "LEAD GTR", level: 1, pan: -14, reverb: 16,
+    effect: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "BLUES", level: -1, pan: -4, echo: 15,
-    reverb: 33, effect: {type: "warm", amount: 45, mix: 60},
-    moves: {shape: "vibrato", depth: 2},
+    sings: "OUTLAW", level: -1, pan: -4, echo: 15, reverb: 33,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
   },
-  bassline: {style: "rock riff"},
-  comping: {style: "rock and roll guitar"},
+  comping: {style: "rock chords"},
   melody: {
-    by: {song: 3, answer: 1}, triplets: 14, rests: 38, figures: [[-1, -1, 1], [1, -1, -2]],
+    style: "rock song", by: {song: 3, answer: 1}, triplets: 14, rests: 38,
+    figures: [[-1, -1, 1], [1, -1, -2]],
+  },
+  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -10},
+  rhythm: {
+    sound: "Upright piano, model", plays: "boogie", player: "PIANO", level: -9,
+  },
+  texture: {
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -14,
+  },
+  counter: {
+    sound: "Gliding lead guitar", plays: "varied", player: "SLIDE GTR", level: 0,
   },
   rhythm: {sound: "Steel guitar, model", plays: "strum", level: -13},
   counter: {sound: "Driven guitar, sampled", plays: "thirds", level: -21},
   style: {sound: "hard-rock", air: true, glue: 4},
+}
+
+let reading = {
+  defines: [
+    "Two or three lead guitars, in harmony and in turn",
+    "Long solos",
+    "Blues and country in one song",
+    "Slide guitar",
+    "Organ and piano behind",
+  ],
+  tempo: [96, 140],
+  meter: ["4/4"],
+  scale: ["penta major", "mixolydian", "major"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "driven guitar", "gliding lead guitar", "organ", "piano", "picked bass", "conga"],
+  lacks: ["synth", "brass", "strings"],
+  rhythm: "An easy rock beat; the Allman Brothers had two drummers.",
+  melody: "Five notes of the major with country bends.",
+  harmony: "One, flat seven and four, round and round.",
+  instruments: "Two electric guitars, slide, organ, piano, bass, two drummers.",
+  form: "Two verses and choruses, the guitars together, a long solo, and another to the end.",
+  production: "Close to a stage. The best known record is a concert.",
+  who: "The Allman Brothers Band, Lynyrd Skynyrd, the Marshall Tucker Band, the Outlaws, Molly Hatchet",
+  where: "Macon, Georgia, and Jacksonville, Florida",
+  when: "1969 to the late 1970s",
+  from: ["blues rock", "country music", "rock and roll", "rhythm and blues"],
+  led_to: ["country rock", "jam bands", "southern metal"],
+  hear: [
+    "Sweet Home Alabama, Lynyrd Skynyrd, 1974",
+    "Jessica, the Allman Brothers Band, 1973",
+    "Free Bird, Lynyrd Skynyrd, 1973",
+  ],
+  articles: ["Southern rock", "The Allman Brothers Band", "At Fillmore East", "Free Bird"],
+  sure: "well",
+  own: ["Tempo in numbers", "The chord round"],
+  cannot: [
+    "Two guitars in thirds through a whole solo: only one player takes a solo",
+    "A bottleneck on the string",
+  ],
 }

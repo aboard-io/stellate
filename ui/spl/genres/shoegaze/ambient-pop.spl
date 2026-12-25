@@ -1,12 +1,15 @@
 # AMBIENT POP
 let genre = {
-  name: "AMBIENT POP", from: "DREAM POP", year: 1993, place: "Sutton Courtenay", tempo: 84,
-  scale: "mixolydian", tune_scale: "mixolydian",
+  name: "AMBIENT POP", from: "DREAM POP", year: 1993, place: "Sutton Courtenay",
+  tempo: [72, 92],
   harmony: {
-    voicing: "ninths", verse: [[1, 5, 7, 5], [1, 1, 7, 4]],
-    chorus: [[1, 5, 7, 5], [1, 4, 7, 5]],
+    voicing: "ninths", verse: [[1, 1, 4, 4], [6, 6, 4, 4]],
+    chorus: [[1, 5, 4, 4], [4, 4, 1, 5]], bridge: [4, 4, 6, 6],
   },
-  dials: {tremolo: none, room: 20, layers: 35, broken: 20, swells: 30},
+  form: {
+    sections: [{role: "intro", bars: 8, name: "AIR", with: ["texture", "chords", "counter"]}, {role: "verse", bars: 8, name: "VERSE", with: ["chords", "lead", "rhythm", "texture"]}, {role: "verse", bars: 8, name: "VERSE"}, {role: "chorus", bars: 8}, {role: "bridge", bars: 8, name: "AIR", with: ["chords", "counter", "texture", "rhythm"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "outro", bars: 8, name: "AIR", with: ["chords", "counter", "texture"]}],
+  },
+  dials: {room: 20, layers: 35, broken: 20, swells: 30},
   drums: {
     kick: [0, 10],
     snare: [8],
@@ -14,14 +17,62 @@ let genre = {
     level: 1, reverb: 44,
   },
   bass: {sound: "Finger bass, model", player: "FINGER BASS", level: 2, chorus: 5},
+    always: none,
+    kit: "Twelve-bit kit, sampled", level: -3, reverb: 44,
+  beat: {style: "sparse"},
+  bass: {sound: "Fretless bass, sampled", chorus: 5, reverb: 0},
   chords: {
-    sound: "Chorus pad", player: "PAD", amp: none, level: -2, pan: -3, chorus: 20, reverb: 28,
-    grows: {type: "CLOUD", low: 10, high: 28},
+    sound: "Chorus pad", player: "PAD", amp: none, level: -2, pan: -3, chorus: 20, echo: 0,
+    reverb: 28, effect: none, grows: {type: "CLOUD", low: 10, high: 28},
   },
-  lead: {sound: "Glass pad", level: -2, pan: 11, chorus: 30, reverb: 60},
+  lead: {level: 3, dark: 1, chorus: 10, reverb: 60, moves: none},
+  bassline: {style: "ballad"},
   comping: {style: "slow pads"},
   melody: {
-    style: "guitar haze", by: {song: 2, tones: 2}, range: [1, 12], leaps: 40,
-    figures: [[1, -1, 1], [1, -1, -1]],
+    style: "quiet song", by: {song: 2, tones: 2}, notes: [2, 5], held: 95, rests: 40,
+    range: [-2, 7], leaps: 24, figures: [[1, -1, 1], [1, -1, -1]],
   },
+  rhythm: {
+    sound: "Grand piano, model", plays: "sparse", player: "PIANO", level: -8,
+  },
+  texture: {sound: "Glass pad", plays: "held", player: "GLASS", level: -20},
+  counter: {
+    sound: "Swelled guitar", plays: "counter", player: "GUITAR SWELL", level: -4,
+  },
+}
+
+let reading = {
+  defines: [
+    "Songs where the space round the sound is the point",
+    "Guitars that swell instead of being struck",
+    "Few drums, and quiet",
+    "A near-whispered voice",
+    "Long parts without a singer",
+  ],
+  tempo: [64, 96],
+  meter: ["4/4", "6/8"],
+  scale: ["major"],
+  chords: "few",
+  has: ["singer", "swelled guitar", "chorus pad", "glass pad", "piano", "fretless"],
+  lacks: ["driven guitar", "brass", "organ", "fuzz"],
+  rhythm: "One stroke in the middle of the bar, and room.",
+  melody: "Two or three notes, then nothing for a bar.",
+  harmony: "Ninth chords held for two bars.",
+  instruments: "Swelled guitar, pads, piano, fretless bass, a drum machine, voice.",
+  form: "Air, two verses, a chorus that hardly rises, air.",
+  production: "Brian Eno sat in on part of Souvlaki. Long echo and reverb on everything.",
+  who: "Slowdive, Talk Talk, Stereolab, Air, Broadcast; Brian Eno before them",
+  where: "Reading and Oxfordshire",
+  when: "From the early 1990s",
+  from: ["dream pop", "ambient music", "krautrock"],
+  led_to: ["post-rock", "indietronica"],
+  hear: ["Sing, Slowdive, 1993", "Souvlaki Space Station, Slowdive, 1993"],
+  articles: ["Dream pop", "Souvlaki (album)", "Slowdive", "Ambient music"],
+  sure: "little",
+  own: [
+    "Ambient pop has no article of its own in our library: this is from its neighbors",
+    "Tempo in numbers",
+    "The fretless bass",
+  ],
+  cannot: ["Echo so long that yesterday is still in it"],
 }

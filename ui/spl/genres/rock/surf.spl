@@ -1,21 +1,24 @@
 # SURF
 let genre = {
   name: "SURF", from: "ROCK & ROLL", year: 1961, place: "Southern California", dated: "common",
-  tempo: 168,
+  tempo: [144, 176],
   feel: {swing: 50},
   key: "E", scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
     voicing: "triads", follow: "degree", verse: [[1, 1, 6, 5], [1, 7, 6, 5], [1, 4, 5, 5]],
     chorus: [[1, 7, 6, 5], [4, 1, 6, 5]], bridge: [4, 4, 5, 5],
   },
+  form: {
+    bars: 8,
+    sections: [{role: "intro", bars: 4, name: "GUITAR ALONE", with: ["chords", "bass"]}, {role: "verse", bars: 8, name: "TUNE"}, {role: "verse", bars: 8, name: "TUNE AGAIN"}, {role: "bridge", bars: 8, name: "MIDDLE"}, {role: "verse", bars: 8, name: "TUNE"}, {role: "break", bars: 4, name: "DRUM BREAK", with: ["drums"]}, {role: "chorus", bars: 8, name: "TUNE UP HIGH"}, {role: "verse", bars: 8, name: "TUNE"}, {role: "outro", bars: 4}],
+  },
   dials: {
-    graces: none, runs: 10, slides: 20, bends: none, leaps: 5, stops: none, walking: none,
-    gallop: 20, fills: 35, claps: none, space: 68,
+    graces: none, runs: 10, slides: 20, bends: none, leaps: 5, stops: none, gallop: 20,
+    fills: 35, claps: none, space: 68,
   },
   drums: {
-    kick: [0, 4, 8, 12],
-    hat: [0, 2, 3, 4, 6, 8, 10, 12, 14],
-    rim: [7],
+    kick: [0, 8, 10],
+    snare: [4, 6, 12],
     dark: 1, reverb: 30, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
@@ -23,13 +26,12 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 0, pan: 0,
-    chorus: 0, reverb: 0, grows: none,
+    sound: "Electric guitar, model", player: "RHYTHM GTR", amp: "clean", octave: 0, level: 5,
+    pan: 0, reverb: 70,
   },
   lead: {
-    sound: "Tremolo guitar, sampled", player: "LEAD GTR", tremolo: true, sings: "ROCK",
-    level: 0, dark: 2, pan: 10, echo: 30, reverb: 110,
-    effect: {type: "warm", amount: 35, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    sound: "Tremolo guitar, sampled", player: "LEAD GTR", tremolo: true, level: 0, dark: 2,
+    pan: 10, echo: 30, reverb: 110, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "rock eighths"},
@@ -38,5 +40,45 @@ let genre = {
     style: "twang", notes: [5, 11], held: 60, rests: 12, range: [-3, 8], leaps: 28, repeats: 34,
     figures: [[-1, -1, -1], [1, -1]],
   },
+  texture: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -20},
   style: {mix: "ROCK", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "Electric guitar drowned in spring reverb",
+    "Fast tremolo picking on one string",
+    "No singer",
+    "Straight four with the drums in front",
+    "Minor tunes with an eastern Mediterranean or Mexican turn",
+  ],
+  tempo: [140, 180],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "hijaz"],
+  chords: "few",
+  has: ["tremolo guitar", "electric guitar", "bass", "room kick", "room snare"],
+  lacks: ["singer", "choir", "sampled strings"],
+  rhythm: "Even eighths at a medium to fast pace. Snare doubled after the second beat, long rolls round the toms.",
+  melody: "A tune low on the wound strings, repeated and then taken up high. Notes are picked very fast to keep them sounding.",
+  harmony: "Few chords, often falling by step in the minor.",
+  instruments: "Lead and rhythm electric guitars, electric bass, drums; sometimes a saxophone, an electric organ or a piano.",
+  form: "A tune, the same again, a middle, a break for the drums, the tune.",
+  production: "A spring reverb unit in front of the amplifier. Fender sold one from 1961.",
+  who: "Dick Dale, the Bel-Airs, the Chantays, the Surfaris, the Ventures; the Beach Boys and Jan and Dean sang the other kind",
+  where: "Southern California",
+  when: "1961 to about 1966, and again since the 1990s",
+  from: ["rock and roll", "instrumental rock"],
+  led_to: ["garage rock", "surf punk", "spy film music"],
+  hear: [
+    "Misirlou, Dick Dale, 1962",
+    "Pipeline, the Chantays, 1963",
+    "Wipe Out, the Surfaris, 1963",
+  ],
+  articles: ["Surf music", "Misirlou", "Pipeline (instrumental)", "Wipe Out (instrumental)"],
+  sure: "well",
+  own: ["Where the doubled snare falls", "Tempo in numbers"],
+  cannot: [
+    "The crash of a kicked spring tank",
+    "The dip of the vibrato arm at the end of a phrase",
+  ],
 }

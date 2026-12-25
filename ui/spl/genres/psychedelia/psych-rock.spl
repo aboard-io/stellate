@@ -1,20 +1,20 @@
 # PSYCH ROCK
 let genre = {
   name: "PSYCH ROCK", from: "BEAT GROUP", group: "PSYCHEDELIA", year: 1966,
-  place: "San Francisco", tempo: 112, key: "G", scale: "major", tune_scale: "penta major",
+  place: "San Francisco", tempo: [104, 128], key: "G",
   harmony: {
-    voicing: "dominant", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 4, 4]],
-    chorus: [[4, 5, 1, 6], [1, {chord: 3, as: "7"}, 4, {chord: 4, as: "minor"}]],
-    bridge: [6, 4, 1, 5], lean: false, split: false,
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 7]], chorus: [[1, 7, 4, 1], [4, 4, 1, 1]],
+    bridge: [1, 1, 1, 1], lean: false, split: false,
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "DRONE", with: ["drone", "chords"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "solo", bars: 24, name: "LONG SOLO"}, {role: "bridge", bars: 8, name: "ONLY THE DRONE", with: ["drone", "drums", "counter", "texture"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "outro", bars: 4}],
   },
   dials: {
     slides: 15, thirds: none, drone: 15, stops: none, walking: none, strum: none, fills: none,
     claps: none, contrast: 20, echo: 35, dirt: 20, wear: 15,
   },
   drums: {
-    kick: [0, 4, 8, 12],
     hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
-    open_hat: [],
     then: [{snare: [4, 12, 15]}],
     kit: "Power kit, sampled", reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
   },
@@ -22,18 +22,70 @@ let genre = {
     sound: "Picked bass, model", reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Driven guitar, sampled", amp: "drive", level: 2, dark: 0, pan: -5, chorus: 15,
-    echo: 0, effect: none, moves: none, grows: none,
+    sound: "Fuzz guitar, sampled", player: "FUZZ GTR", amp: "drive", level: 0, pan: -5, echo: 0,
+    effect: none,
   },
   lead: {
-    level: -1, dark: 0, chorus: 0, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
+    level: -1, dark: 0, echo: 40, reverb: 35, effect: {type: "phaser", amount: 25, mix: 40},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "melodic pop"},
-  comping: {style: "strum"},
+  comping: {style: "heavy riff"},
   melody: {
-    style: "rock song", triplets: 10, shape: {wave: 2, falls: 1}, leaps: 32,
+    style: "rock song", solo: "line", triplets: 10, shape: {wave: 2, falls: 1}, leaps: 32,
     figures: [[1, -1, 1], [-1, 1, -1]], phrases: {aaba: 1, abab: 2},
   },
+  drone: {
+    sound: "Tanpura, synth", plays: "drone and fifth", player: "DRONE", level: -2,
+  },
+  texture: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -4},
+  counter: {
+    sound: "Electric guitar, model", plays: "answers", player: "SECOND GTR", level: 5,
+  },
   style: {mix: "PSYCH ROCK"},
+}
+
+let reading = {
+  defines: [
+    "One chord or a drone held under long improvised guitar",
+    "Fuzz, feedback, echo and phasing used as part of the tune",
+    "A modal tune, after Indian music",
+    "Organ, and strange keyboards",
+    "Music made to feel like, or go with, a drug experience",
+  ],
+  tempo: [96, 136],
+  meter: ["4/4"],
+  scale: ["mixolydian", "dorian"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: [
+    "singer",
+    "fuzz guitar",
+    "electric guitar",
+    "organ",
+    "tanpura",
+    "picked bass",
+    "power snare",
+  ],
+  lacks: ["brass", "piano", "sax"],
+  rhythm: "A rock beat that keeps going while the rest floats.",
+  melody: "Turning lines within one mode, for the voice and then for the guitar at length.",
+  harmony: "One chord, or one and its neighbor a step below.",
+  instruments: "Fuzz guitar, a second guitar, electric organ, bass, drums, voice; a sitar or a tambura on some records.",
+  form: "A song that opens in the middle for a long solo, falls to the drone, and closes as it began.",
+  production: "Tape run backwards, phasing, long echo, sounds that move from side to side.",
+  who: "The Grateful Dead, Jefferson Airplane, the 13th Floor Elevators, the Byrds, the Yardbirds, the Beatles, Pink Floyd",
+  where: "San Francisco, Austin, Los Angeles and London",
+  when: "1965 to 1969",
+  from: ["folk rock", "blues rock", "Hindustani classical music", "free jazz"],
+  led_to: ["progressive rock", "acid rock", "heavy metal", "space rock", "neo-psychedelia"],
+  hear: [
+    "Eight Miles High, the Byrds, 1966",
+    "White Rabbit, Jefferson Airplane, 1967",
+    "Tomorrow Never Knows, the Beatles, 1966",
+  ],
+  articles: ["Psychedelic rock", "Eight Miles High", "Tomorrow Never Knows"],
+  sure: "well",
+  own: ["Tempo in numbers"],
+  cannot: ["Tape turned round", "A guitar held into feedback"],
 }

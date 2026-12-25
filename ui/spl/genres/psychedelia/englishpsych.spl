@@ -1,9 +1,14 @@
 # ENGLISHPSYCH
 let genre = {
-  name: "ENGLISHPSYCH", from: "PSYCH ROCK", year: 1967, place: "St John's Wood", tempo: 128,
+  name: "ENGLISHPSYCH", from: "PSYCH ROCK", year: 1967, place: "St John's Wood",
+  tempo: [100, 124], scale: "major", tune_scale: "major",
   harmony: {
-    verse: [[1, 1, 1, 1], [1, {chord: 3, as: "7"}, 4, {chord: 4, as: "minor"}]],
-    chorus: [[1, 5, 6, 4], [4, 1, 5, 2]],
+    follow: "degree",
+    verse: [[1, 3, 4, {chord: 4, as: "minor"}], [1, {chord: 3, as: "7"}, 6, {chord: 2, as: "7"}]],
+    chorus: [[1, 5, 6, 4], [4, 1, {chord: 2, as: "7"}, 5]], bridge: [6, 3, 4, 5],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "PIANO", with: ["chords", "drums"]}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "bridge", bars: 8, name: "A DREAM", tempo: 80, with: ["chords", "lead", "texture"]}, {role: "chorus", bars: 8}, {role: "solo", bars: 8, name: "PIANO SOLO"}, {role: "chorus", bars: 8}, {role: "tag", bars: 4}],
   },
   dials: {
     slides: none, leaps: 10, varies: 20, drone: none, broken: 25, swells: 15, contrast: none,
@@ -16,16 +21,66 @@ let genre = {
     then: [{tom: [12, 13, 14, 15]}],
     kit: "Standard kit, sampled", reverb: 22,
   },
-  bass: {sound: "Fat saw bass", player: "BASS", level: 1, reverb: 4},
+  bass: {reverb: 4},
   chords: {
-    sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 0, pan: -17, reverb: 28,
-    grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Upright piano, model", player: "PIANO", amp: none, level: 2, pan: -17, chorus: 15,
+    reverb: 28,
   },
-  lead: {pan: 0, reverb: 32, grows: none},
-  bassline: {style: "oompah"},
-  comping: {style: "pop piano"},
+  lead: {
+    sings: "POP", pan: 0, chorus: 35, echo: 15, reverb: 32,
+    effect: {type: "warm", amount: 35, mix: 60}, grows: none,
+  },
+  bassline: {style: "two beat"},
+  comping: {style: "stride"},
   melody: {
     style: "music hall", by: {song: 3, sequence: 1}, notes: [4, 8], leaps: 44, chromatic: 18,
     chorus: "new",
   },
+  texture: {
+    sound: "String machine", plays: "held", player: "TAPE STRINGS", level: -16,
+  },
+  counter: {
+    sound: "Brass section, model", plays: "answers", player: "BAND BRASS", level: -8,
+  },
+}
+
+let reading = {
+  defines: [
+    "Music hall, brass bands and nursery rhyme inside a rock group",
+    "Tunes about ordinary odd people",
+    "A bouncing piano",
+    "Voices thickened by a second copy on tape",
+    "A slow dream in the middle of the song",
+  ],
+  tempo: [90, 128],
+  meter: ["4/4", "3/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["singer", "piano", "brass", "string machine", "picked bass", "std snare"],
+  lacks: ["fuzz", "sitar", "saw"],
+  rhythm: "Two in a bar, like a band on a pier.",
+  melody: "Jumping, chatty lines with notes from outside the key.",
+  harmony: "Major chords borrowed from other keys, a minor four, a step at a time downward.",
+  instruments: "Piano, bass that sings, drums, brass, Mellotron, voices.",
+  form: "Verses and a chorus, a dream at another speed, and home for tea.",
+  production: "Four tracks bounced together, automatic double tracking, tape speed changed.",
+  who: "The Beatles, Pink Floyd with Syd Barrett, the Kinks, Small Faces, Traffic",
+  where: "London: EMI Studios in Abbey Road",
+  when: "1966 to 1968",
+  from: ["beat music", "music hall", "psychedelic rock", "British folk"],
+  led_to: ["progressive rock", "Britpop"],
+  hear: [
+    "Being for the Benefit of Mr. Kite!, the Beatles, 1967",
+    "Bike, Pink Floyd, 1967",
+    "Itchycoo Park, Small Faces, 1967",
+  ],
+  articles: [
+    "Sgt. Pepper's Lonely Hearts Club Band",
+    "The Piper at the Gates of Dawn",
+    "Psychedelic rock",
+  ],
+  sure: "well",
+  own: ["Tempo in numbers", "The stride of the piano"],
+  cannot: ["Crowd noises, clocks and animals", "A waltz inside a song in four"],
 }

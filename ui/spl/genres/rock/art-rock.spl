@@ -1,10 +1,13 @@
 # ART ROCK
 let genre = {
-  name: "ART ROCK", group: "ROCK", year: 1997, place: "Oxford", tempo: 87, key: "D",
+  name: "ART ROCK", group: "ROCK", year: 1997, place: "Oxford", tempo: [70, 92], key: "D",
   scale: "minor", tune_scale: "minor",
   harmony: {
     voicing: "sevenths", verse: [[1, 6, 4, 5], [1, 1, 7, 5]],
     chorus: [[1, 6, 4, 5], [1, 6, 3, 4]], bridge: [1, 5, 6, 4], held: true,
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "GUITAR", with: ["chords"]}, {role: "verse", bars: 8, name: "VERSE", with: ["chords", "lead", "bass"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "bridge", bars: 8, name: "CHOIR RISES", with: ["chords", "bass", "lead", "texture", "counter"]}, {role: "solo", bars: 8, name: "NOISE"}, {role: "chorus", bars: 8}, {role: "outro", bars: 8, name: "BELLS", with: ["chords", "counter", "texture"]}],
   },
   dials: {stops: 10, broken: 20, clusters: 10, swells: 20, contrast: 35, echo: 20},
   drums: {
@@ -17,18 +20,16 @@ let genre = {
   },
   beat: {style: "rock"},
   bass: {
-    sound: "Picked bass, model", player: "UPRIGHT", level: 3, reverb: 28,
+    sound: "Picked bass, model", level: 3, reverb: 28,
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD", level: -2, pan: -6, chorus: 40, echo: 30, reverb: 54,
-    effect: {type: "flanger", amount: 30, mix: 80},
-    moves: {shape: "wobble", depth: 25, every: "4 bars"},
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 5, pan: -6,
+    chorus: 10, echo: 40, reverb: 36, effect: {type: "phaser", amount: 25, mix: 40},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ROCK", level: -2,
-    dark: 2, pan: 11, echo: 75, reverb: 60, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TANK", low: 10, high: 26},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FALSETTO", pan: 11,
+    echo: 30, reverb: 45, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "rock riff"},
   comping: {style: "jangle"},
@@ -37,4 +38,49 @@ let genre = {
     phrases: {abac: 2, aabc: 1},
   },
   style: {sound: "rock", mix: "ROCK", air: true, glue: 2},
+  rhythm: {
+    sound: "Tine piano, model", plays: "sparse", player: "E.PIANO", level: -4,
+  },
+  texture: {
+    sound: "Wide choir, sung", plays: "held", player: "TAPE CHOIR", level: -20,
+  },
+  counter: {
+    sound: "Glockenspiel, model", plays: "skeleton", player: "GLOCKENSPIEL", level: 0,
+  },
+}
+
+let reading = {
+  defines: [
+    "Rock that borrows from the studio, the concert hall and the avant-garde",
+    "Songs that change shape part of the way through",
+    "A high, frail voice",
+    "Tape choir, bells and electric piano beside the guitars",
+    "Unease",
+  ],
+  tempo: [64, 100],
+  meter: ["4/4", "7/8", "5/4"],
+  scale: ["minor", "dorian", "melodic minor", "harmonic minor"],
+  steps: {snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "electric guitar", "wide choir", "glockenspiel", "picked bass", "tine piano"],
+  lacks: ["brass", "sax", "tambourine"],
+  rhythm: "A slow beat cut up as if it were a loop.",
+  melody: "Long lines that hang over the bar, with notes from outside the key.",
+  harmony: "Minor, with sevenths, and chords that hold for two bars.",
+  instruments: "Three guitars, bass, drums, Mellotron, electric piano, glockenspiel.",
+  form: "Two verses, a chorus, a still part where the choir rises, noise, and bells to end.",
+  production: "Recorded in a country house, with its stairs and rooms for echo.",
+  who: "Radiohead; before them the Velvet Underground, Roxy Music, David Bowie, Brian Eno, Pink Floyd",
+  where: "Oxford and Bath; earlier London and New York",
+  when: "From the late 1960s; our song is from 1997",
+  from: ["psychedelic rock", "classical and avant-garde music", "krautrock", "progressive rock"],
+  led_to: ["post-rock", "post-Britpop", "new prog"],
+  hear: ["Paranoid Android, Radiohead, 1997", "Exit Music (For a Film), Radiohead, 1997"],
+  articles: ["Art rock", "OK Computer", "Paranoid Android"],
+  sure: "well",
+  own: ["Tempo in numbers"],
+  cannot: [
+    "A Mellotron: a held choir stands for it",
+    "A change of meter part of the way through a song",
+  ],
 }

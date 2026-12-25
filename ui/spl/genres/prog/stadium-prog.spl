@@ -1,36 +1,75 @@
 # STADIUM PROG
 let genre = {
-  name: "STADIUM PROG", from: "NEWWAVE PROG", year: 1987, place: "London", tempo: 96, key: "D",
-  scale: "major", tune_scale: "major",
+  name: "STADIUM PROG", from: "NEWWAVE PROG", year: 1987, place: "London", tempo: [84, 108],
+  meter: "4/4", key: "D", scale: "major", tune_scale: "major",
   harmony: {
     verse: [[1, 4, 6, 5, 1, 4, 5, 5], [1, 6, 4, 5, 1, 6, 4, 5]],
     chorus: [[1, 4, 6, 5, 1, 4, 5, 5], [4, 1, 5, 2, 6, 4, 5, 5]], split: true,
+  },
+  form: {
+    sections: [{role: "intro", bars: 8, name: "WATER AND GUITAR", with: ["chords", "texture", "counter"]}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "bridge", bars: 16, name: "GUITAR SOLO", with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "chorus", bars: 8, name: "LAST CHORUS", with: ["drums", "bass", "chords", "lead", "texture", "voice"]}, {role: "outro", bars: 4, name: "GUITAR ALONE", with: ["chords", "counter"]}],
   },
   dials: {
     thirds: 15, stops: none, octaves: none, broken: none, ghosts: none, fills: 30, claps: 10,
     cross: none, swells: 25, contrast: 40, touch: none, space: 65,
   },
   drums: {
-    kick: [0, 8],
+    kick: [0, 8, 10],
+    snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: [11],
-    kit: "Power kit, sampled", reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
+    always: {snare: [4, 12]},
+    kit: "Electronic kit, sampled", reverb: 30, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     sound: "Finger bass, model", level: 2, reverb: 2,
     effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD", amp: none, level: -2, pan: 0, chorus: 40, echo: 15,
-    reverb: 32, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"},
+    sound: "Soft saw pad", player: "PAD", amp: none, level: 1, pan: 0, chorus: 40, echo: 15,
+    reverb: 32, effect: none, moves: none,
   },
-  lead: {
-    phrases: "hold", sings: "ARENA", level: -2, pan: 11, chorus: 20, echo: 15, reverb: 33,
-  },
+  lead: {phrases: "hold", sings: "ARENA", chorus: 20, echo: 15, reverb: 33},
   bassline: {style: "rock eighths"},
-  comping: {style: "heavy riff"},
+  comping: {style: "pads"},
   melody: {
     style: "anthem", by: {song: 3, sequence: 1}, notes: [3, 7], offbeat: 26, leaps: 40,
   },
   style: {sound: "hard-rock", air: false},
+  texture: {sound: "Glass pad", plays: "arpeggio", player: "SEQUENCE", level: 2},
+  counter: {
+    sound: "Gliding lead guitar", plays: "varied", player: "LEAD GTR", level: 5,
+  },
+  voice: {sound: "Alto trio, sung", plays: "thirds", player: "CHOIR", level: -10},
+}
+
+let reading = {
+  defines: [
+    "A slow, singing guitar solo",
+    "Wide, shining keyboards",
+    "Digital recording and drum machines",
+    "Songs from progressive rock made for stadiums",
+  ],
+  tempo: [76, 116],
+  meter: ["4/4", "7/8"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["singer", "gliding lead guitar", "saw pad", "glass pad", "alto trio", "elec snare"],
+  lacks: ["organ", "brass", "acoustic"],
+  rhythm: "A big, plain electronic beat.",
+  melody: "Long notes made for ten thousand people, and then for the guitar.",
+  harmony: "Major, four chords, patient.",
+  instruments: "Keyboards, sequencers, lead guitar, bass, drums and drum machine, a choir of backing singers.",
+  form: "Slow water and one guitar; verses and choruses; a solo twice as long; the guitar alone.",
+  production: "Pink Floyd recorded A Momentary Lapse of Reason partly on a houseboat, with digital machines.",
+  who: "Pink Floyd after Roger Waters, Marillion, Genesis, Yes, Asia",
+  where: "London and the Thames",
+  when: "1983 to 1990",
+  from: ["progressive rock", "arena rock", "new wave"],
+  led_to: ["new prog"],
+  hear: ["On the Turning Away, Pink Floyd, 1987", "Kayleigh, Marillion, 1985"],
+  articles: ["A Momentary Lapse of Reason", "Misplaced Childhood", "Neo-prog"],
+  sure: "well",
+  own: ["Tempo in numbers"],
+  cannot: ["A lap steel", "Oars and water at the start"],
 }

@@ -1,10 +1,14 @@
 # YACHT ROCK
 let genre = {
-  name: "YACHT ROCK", from: "SOFT ROCK", year: 1979, place: "Austin", tempo: 98, key: "D",
+  name: "YACHT ROCK", from: "SOFT ROCK", year: 1979, place: "Austin", tempo: [88, 104],
+  key: "D",
   harmony: {
     voicing: "sevenths",
     verse: [[2, 5, 1, 1], [{chord: 4, as: "maj7"}, {chord: 3, as: "7"}, {chord: 6, as: "m7"}, {chord: 5, as: "m7", then: {chord: 1, as: "7"}}]],
     chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 4, as: "maj7"}, {chord: 5, as: "7"}, {chord: 3, as: "m7"}, {chord: 6, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 1, as: "maj7"}]],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "bridge", bars: 8, name: "SAX SOLO", with: ["drums", "percussion", "bass", "chords", "rhythm", "counter"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "outro", bars: 8, name: "SAILS OFF", with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture", "voice"]}],
   },
   dials: {
     bends: 10, broken: none, strum: none, rich: 50, pushes: 25, ghosts: 25, pocket: 56,
@@ -12,24 +16,71 @@ let genre = {
   },
   drums: {
     kick: [0, 7, 9],
+    snare: [4, 12],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
-    open_hat: [],
+    rim: [],
     then: [{kick: [0, 3, 7, 9], snare: [4, 12]}],
-    reverb: 20,
+    level: 0, reverb: 20,
   },
-  bass: {player: "BASS", level: 0, effect: {type: "warm", amount: 35, mix: 60}},
+  bass: {level: 0, effect: {type: "warm", amount: 35, mix: 60}},
   chords: {
-    sound: "Tine piano, model", player: "TINES", level: -1, pan: -12, chorus: 40, echo: 15,
-    reverb: 35, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: none,
+    sound: "Tine piano, model", player: "E.PIANO", level: 2, pan: -12, chorus: 40, echo: 15,
+    reverb: 35, effect: none,
   },
   lead: {
-    phrases: "hold", dark: 0, pan: 8, chorus: 20, reverb: 35,
+    phrases: "hold", level: 1, dark: 0, pan: 8, chorus: 20, reverb: 35,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "melodic pop"},
   comping: {style: "smooth keys"},
   melody: {style: "city lights", held: 70, rests: 32, leaps: 26, repeats: 28},
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -10},
-  voice: {sound: "Tenor duet, sung", plays: "thirds", level: 3},
+  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -14},
+  rhythm: {
+    sound: "Electric guitar, model", plays: "funk", player: "GUITAR", level: -6,
+  },
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -20,
+  },
+  counter: {sound: "Tenor sax, model", plays: "varied", player: "SAX", level: -2},
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "HARMONY", level: -8,
+  },
   console: "Dry layers",
+}
+
+let reading = {
+  defines: [
+    "A clean, high, unforced voice",
+    "Electric piano and jazz chords",
+    "A light groove with a push before the beat",
+    "Tunes over words",
+    "The best session players in Los Angeles",
+  ],
+  tempo: [80, 112],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "many",
+  has: ["singer", "tine piano", "electric guitar", "sax", "conga", "tenor duet", "finger bass"],
+  lacks: ["fuzz", "driven guitar", "organ"],
+  rhythm: "Sixteenths on the hat, held back, with congas.",
+  melody: "A line that floats behind the beat, with a second voice above it.",
+  harmony: "Two, five, one, with major sevenths; each chord leads to the next.",
+  instruments: "Electric piano, clean guitar, bass, drums, congas, saxophone, strings.",
+  form: "Two verses, chorus, saxophone, chorus, and out to sea.",
+  production: "Clean and digital-bright. Christopher Cross was among the first to record rock on a digital machine.",
+  who: "Christopher Cross, Michael McDonald, Kenny Loggins, Toto, Steely Dan, Rupert Holmes",
+  where: "Los Angeles; Christopher Cross came from Texas",
+  when: "1976 to 1984. The name is from a comedy series of 2005",
+  from: ["soft rock", "smooth soul", "jazz fusion", "rhythm and blues"],
+  led_to: ["city pop in Japan", "chillwave"],
+  hear: [
+    "Sailing, Christopher Cross, 1980",
+    "What a Fool Believes, the Doobie Brothers, 1979",
+    "This Is It, Kenny Loggins, 1979",
+  ],
+  articles: ["Yacht rock", "Christopher Cross (album)", "Sailing (Christopher Cross song)"],
+  sure: "well",
+  own: ["Tempo in numbers", "The saxophone"],
+  cannot: ["Michael McDonald behind everybody"],
 }

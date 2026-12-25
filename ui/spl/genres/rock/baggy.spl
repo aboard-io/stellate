@@ -1,13 +1,18 @@
 # BAGGY
 let genre = {
-  name: "BAGGY", from: "MADCHESTER", year: 1988, tempo: 118,
+  name: "BAGGY", from: "MADCHESTER", year: 1989, tempo: [96, 118],
   feel: {swing: 53},
-  scale: "major", tune_scale: "major",
-  harmony: {verse: [[1, 4, 6, 5], [1, 1, 4, 4]], chorus: [1, 4, 6, 5]},
-  form: {plan: "song"},
+  tune_scale: "penta minor",
+  harmony: {
+    verse: [1, 1, 1, 1], chorus: [[1, 1, 7, 7], [1, 1, 4, 4]], bridge: [1, 1, 1, 1],
+  },
+  form: {
+    plan: "song",
+    sections: [{role: "intro", bars: 8, name: "THE BEAT", with: ["drums", "percussion", "bass"]}, {role: "verse", bars: 16}, {role: "chorus", bars: 8}, {role: "verse", bars: 16}, {role: "chorus", bars: 8}, {role: "solo", bars: 16, name: "WAH JAM"}, {role: "bridge", bars: 8, name: "BASS AND DRUMS", with: ["drums", "percussion", "bass"]}, {role: "solo", bars: 16, name: "JAM ON", with: ["drums", "percussion", "bass", "chords", "counter"]}, {role: "outro", bars: 8, name: "THE BEAT", with: ["drums", "percussion", "bass"]}],
+  },
   dials: {
-    slides: none, bends: 10, layers: none, comping: 50, pushes: none, ghosts: 45, pocket: 65,
-    echo: 15, wear: 0,
+    slides: none, bends: 10, varies: 20, layers: none, comping: 50, pushes: none, ghosts: 45,
+    pocket: 65, touch: 55, space: 60, echo: 15, wear: 0,
   },
   drums: {
     kick: [0, 3, 6, 8, 14],
@@ -15,12 +20,60 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
     level: 0, reverb: 8,
   },
-  bass: {player: "UPRIGHT", reverb: 0},
-  chords: {sound: "FM organ", player: "STRINGS", level: 1, pan: 0, reverb: 32},
-  lead: {level: -1, pan: 22, reverb: 35},
+  bass: {level: 4, reverb: 0},
+  chords: {
+    sound: "Wah guitar, sampled", player: "WAH GTR", amp: "wah", level: 0, pan: -14, chorus: 20,
+    reverb: 14, effect: {type: "phaser", amount: 50, mix: 80},
+    moves: {shape: "tremolo", depth: 25, every: "1/8"},
+  },
+  lead: {
+    sings: "AIRY", level: 5, echo: 38, reverb: 35,
+    effect: {type: "chorus", amount: 60, mix: 100},
+  },
+  bassline: {style: "funk"},
+  comping: {style: "funk"},
   melody: {
     style: "quiet song", offbeat: 46, held: 80, rests: 26, leaps: 22,
     phrases: {aaba: 2, abab: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 6},
+  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -6},
+  rhythm: {
+    sound: "Electric guitar, model", plays: "sparse", player: "CLEAN GTR", level: -8,
+  },
+}
+
+let reading = {
+  defines: [
+    "A funk drum break, played round and round",
+    "A bass line that is the hook",
+    "Wah-wah guitar",
+    "A near whisper for a voice",
+    "One chord for minutes",
+  ],
+  tempo: [94, 120],
+  meter: ["4/4"],
+  scale: ["penta minor", "dorian", "mixolydian"],
+  steps: {kick: [0], snare: [4, 12]},
+  chords: "few",
+  has: ["singer", "wah guitar", "electric guitar", "finger bass", "room snare", "conga"],
+  lacks: ["organ", "strings", "brass", "driven guitar"],
+  rhythm: "The shuffle of James Brown's drummers, near 1970, under a rock group.",
+  melody: "Few notes, low and breathed, far behind the bass.",
+  harmony: "One chord, and a second when the chorus comes.",
+  instruments: "Bass in front, wah-wah guitar, clean guitar, drums, congas, voice.",
+  form: "The beat alone, two verses, then the guitars play on for as long again.",
+  production: "The Stone Roses began Fools Gold over a drum loop.",
+  who: "The Stone Roses, Happy Mondays, the Charlatans, the Farm, Flowered Up; Blur at the start",
+  where: "Manchester, then all Britain",
+  when: "1988 to 1992",
+  from: ["funk", "acid house", "psychedelic rock", "hip-hop"],
+  led_to: ["Britpop", "trip hop"],
+  hear: ["Fools Gold, the Stone Roses, 1989", "Groovy Train, the Farm, 1990"],
+  articles: ["Baggy", "Fools Gold", "Madchester"],
+  sure: "well",
+  own: [
+    "Tempo in numbers",
+    "Baggy and Madchester share one sound: here the first is the groove and the second the song",
+  ],
+  cannot: ["The sampled break itself: our drummer plays one like it"],
 }

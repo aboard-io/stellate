@@ -1,38 +1,85 @@
 # GLAM ROCK
 let genre = {
-  name: "GLAM ROCK", from: "ROCK", group: "HARD-ROCK", year: 1971, tempo: 100,
+  name: "GLAM ROCK", from: "ROCK", group: "HARD-ROCK", year: 1971, tempo: [100, 130],
   feel: {swing: 60},
   key: "G", scale: "major", tune_scale: "major",
   harmony: {
     follow: "semitone", verse: [[1, 1, 4, 1, 1, 1, 5, 4], [1, 1, 4, 4, 5, 5, 1, 1]],
     chorus: [[1, 1, 4, 1, 1, 1, 5, 4], [1, 4, 1, 5, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
-    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    bridge: [4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "STOMP", with: ["drums", "percussion", "chords"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "solo", bars: 8, name: "GUITAR SOLO"}, {role: "break", bars: 4, name: "CLAP ALONG", with: ["drums", "percussion", "voice", "lead"]}, {role: "chorus", bars: 8}, {role: "chorus", bars: 8, name: "ONCE MORE"}, {role: "outro", bars: 4}],
   },
   dials: {
     bends: none, answers: 15, stops: none, chugs: 15, fills: 15, claps: 35, stomp: 35,
     contrast: none,
   },
   drums: {
-    kick: [0, 8],
+    kick: [0, 4, 8, 12],
     clap: [4, 12],
+    hat: [0, 4, 8, 12],
+    tom: [{at: 10, chance: 40}, {at: 14, chance: 60}],
     then: [{snare: [4, 12, 14], clap: [4, 12, 14]}],
     with_bass: false, level: 1, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
   },
-  bass: {
-    player: "UPRIGHT", level: 3, reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
-  },
+  bass: {level: 3, reverb: 3, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", amp: none, level: -1, pan: -4,
-    chorus: 15, reverb: 32, effect: none, moves: none,
+    level: 2, pan: -4, reverb: 14, effect: {type: "flanger", amount: 20, mix: 35},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 9, echo: 15, reverb: 38,
-    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    level: -1, pan: 9, echo: 15, reverb: 38, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2},
   },
+  bassline: {style: "rock eighths"},
   comping: {style: "rock and roll guitar"},
   melody: {
     style: "rock and roll", by: {song: 2, riff: 1}, triplets: 20, repeats: 44,
     chorus: {simpler: 3, higher: 2},
   },
+  percussion: {sound: "Hand drum kit, model", plays: "tambourine", level: 2},
+  texture: {
+    sound: "String section, sampled", plays: "held", player: "STRINGS", level: -17,
+  },
+  counter: {
+    sound: "Baritone sax, model", plays: "answers", player: "SAX", level: -12,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "BACKING", level: -7,
+  },
   style: {sound: "hard-rock", glue: 4},
+  console: "Big amplifiers",
+}
+
+let reading = {
+  defines: [
+    "A stomp: bass drum on every beat, hand claps on two and four",
+    "Simple riffs out of 1950s rock and roll on a loud guitar",
+    "Choruses made for a crowd to shout",
+    "Strings, saxophone and high backing voices around the guitar",
+    "Dress and pose",
+  ],
+  tempo: [96, 136],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {kick: [0, 4, 8, 12], clap: [4, 12]},
+  chords: "few",
+  has: ["singer", "crunch guitar", "clap", "sampled strings|string section", "sax", "tenor duet"],
+  lacks: ["synth", "organ"],
+  rhythm: "A slow, swung stamp that anybody can clap to.",
+  melody: "A few notes said over and over; the chorus is simpler than the verse.",
+  harmony: "One, four and five with a major two on the way to the five.",
+  instruments: "Crunching guitar, bass, drums, claps, strings held behind, saxophone.",
+  form: "Stomp, verse, chorus, guitar, a break with only claps and voices, chorus again and again.",
+  production: "Tony Visconti used strings, doubled voices and flanging with T. Rex.",
+  who: "T. Rex and Marc Bolan, David Bowie, Slade, the Sweet, Mott the Hoople, Suzi Quatro, Roxy Music",
+  where: "England",
+  when: "1971 to 1975",
+  from: ["rock and roll", "bubblegum pop", "hard rock", "cabaret"],
+  led_to: ["punk rock", "glam metal", "goth", "new romantic", "Britpop"],
+  hear: ["Get It On, T. Rex, 1971", "Cum On Feel the Noize, Slade, 1973"],
+  articles: ["Glam rock", "T. Rex (band)", "Electric Warrior", "Hot Love (T. Rex song)"],
+  sure: "well",
+  own: ["Tempo in numbers", "The major two"],
+  cannot: ["Boots on a wooden floor", "Glitter"],
 }

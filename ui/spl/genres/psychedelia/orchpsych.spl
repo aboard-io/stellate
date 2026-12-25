@@ -1,33 +1,87 @@
 # ORCHPSYCH
 let genre = {
-  name: "ORCHPSYCH", from: "PSYCH POP", year: 1999, place: "Oklahoma City", tempo: 122,
+  name: "ORCHPSYCH", from: "PSYCH POP", year: 1999, place: "Oklahoma City", tempo: [84, 122],
+  key: "D",
   harmony: {
     verse: [[1, 4, 5, 6], [1, {chord: 5, as: "m7"}, 4, {chord: 4, as: "minor"}]],
     chorus: [[1, 4, 5, 6], [4, 1, {chord: 2, as: "7"}, 5]],
+  },
+  form: {
+    sections: [{role: "intro", bars: 4, name: "ALL AT ONCE"}, {role: "verse", bars: 8, name: "VERSE", with: ["rhythm", "lead", "bass"]}, {role: "verse", bars: 8, name: "VERSE", with: ["drums", "rhythm", "lead", "bass", "texture"]}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "bridge", bars: 8, name: "ORCHESTRA", with: ["chords", "texture", "counter", "percussion"]}, {role: "chorus", bars: 8}, {role: "outro", bars: 4}],
   },
   dials: {
     trills: none, thirds: none, layers: 25, broken: 20, clusters: 10, swells: 30, contrast: 25,
     echo: 20, wear: none,
   },
   drums: {
-    hat: [0, 4, 8, 12, 14],
+    kick: [0, 6, 10],
+    hat: [0, 4, 8, 12],
     rim: [],
-    reverb: 16,
+    kit: "Loud room kit, sampled", level: 3, reverb: 24,
+    effect: {type: "hard", amount: 45, mix: 60},
   },
-  bass: {reverb: 0},
+  bass: {
+    sound: "Picked bass, model", reverb: 0, effect: {type: "fuzz", amount: 40, mix: 50},
+  },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", amp: none, level: 0, dark: 0, pan: -16,
-    reverb: 34, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Synth strings, sampled", player: "STRINGS", amp: none, level: 1, dark: 0, pan: -16,
+    chorus: 25, reverb: 34, effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 0, reverb: 39, grows: none,
+    sings: "FALSETTO", level: 1, dark: 1, chorus: 30, reverb: 39,
+    effect: {type: "warm", amount: 35, mix: 60}, grows: none,
   },
   bassline: {style: "pop bass"},
-  comping: {style: "pop piano"},
+  comping: {style: "film strings"},
   melody: {
     style: "song", notes: [4, 7], held: 90, shape: {falls: 2, arch: 2, late: 1}, leaps: 40,
     chromatic: 14, phrases: {abcd: 1, abac: 2},
   },
-  texture: {sound: "String section, sampled", plays: "held", level: -16},
-  counter: {sound: "Cello, model", plays: "counter", level: 6},
+  percussion: {
+    sound: "World kit, model", steps: {bell: [], tom: [{at: 12, chance: 30}], kick: [0]},
+    player: "TIMPANI", level: -6,
+  },
+  rhythm: {
+    sound: "Grand piano, model", plays: "eighth notes", player: "PIANO", level: -10,
+  },
+  texture: {
+    sound: "Wide choir, sung", plays: "held", player: "KEYBOARD CHR", level: -18,
+  },
+  counter: {
+    sound: "French horn, model", plays: "counter", player: "HORNS", level: -4,
+  },
+}
+
+let reading = {
+  defines: [
+    "A pretend orchestra made of many keyboards",
+    "Very loud, room-filling drums",
+    "A thin, high, unguarded voice",
+    "Songs about death, love and science that sound like cartoons",
+    "Everything enters and leaves at once",
+  ],
+  tempo: [72, 130],
+  meter: ["4/4"],
+  scale: ["major"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["singer", "synth strings", "french horn", "piano", "wide choir", "picked bass", "snare"],
+  lacks: ["driven guitar", "organ", "sitar"],
+  rhythm: "A slow, enormous drum kit.",
+  melody: "A song a child could sing, reaching a little too high.",
+  harmony: "Major, with a minor five and a minor four that let the air out.",
+  instruments: "Keyboard strings, horns and choir, piano, fuzzy bass, drums, voice. Hardly a guitar.",
+  form: "Verse with piano, verse with drums, the whole orchestra, and back to nothing.",
+  production: "Many keyboard parts, a little out of tune with each other, and overloaded drums.",
+  who: "The Flaming Lips with Dave Fridmann; Mercury Rev, Grandaddy",
+  where: "Oklahoma City, and a studio at Cassadaga, New York",
+  when: "1997 to 2002",
+  from: ["neo-psychedelia", "progressive rock", "film music", "noise pop"],
+  led_to: ["the big indie pop of the 2000s"],
+  hear: ["Race for the Prize, the Flaming Lips, 1999", "Do You Realize??, the Flaming Lips, 2002"],
+  articles: ["The Soft Bulletin", "The Flaming Lips", "Neo-psychedelia"],
+  sure: "well",
+  own: ["Tempo in numbers", "The horns"],
+  cannot: ["A mix that jumps from one room to another in the middle of a line"],
 }

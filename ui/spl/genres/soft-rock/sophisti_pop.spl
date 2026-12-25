@@ -1,6 +1,6 @@
 # SOPHISTI-POP
 let genre = {
-  name: "SOPHISTI-POP", group: "ART POP", year: 1986, place: "London", tempo: 104,
+  name: "SOPHISTI-POP", group: "ART POP", year: 1984, place: "London", tempo: [84, 104],
   feel: {swing: 60, on: 8, loose: true},
   key: "E", scale: "dorian", tune_scale: "dorian",
   harmony: {
@@ -8,7 +8,10 @@ let genre = {
     verse: [[1, 4, 5, 1, 1, 4, 5, 2], [{chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 1, as: "m9"}, {chord: 4, as: "9"}, {chord: 2, as: "m9"}, {chord: 5, as: "7"}, {chord: 1, as: "m9"}, {chord: 1, as: "m9"}]],
     chorus: [[1, 4, 5, 1, 1, 4, 5, 2], [1, 1, 4, 4, 7, 7, 3, 3]], bridge: [4, 4, 5, 5],
   },
-  dials: {room: 10, rich: 50, pocket: 55, swells: 15, touch: 55, space: 58},
+  form: {
+    sections: [{role: "intro", bars: 8, name: "SAX IN", with: ["drums", "percussion", "bass", "chords", "counter", "texture"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "bridge", bars: 8, name: "SAX SOLO", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "counter"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "outro", bars: 8, name: "SAX OUT", with: ["drums", "percussion", "bass", "chords", "counter", "texture"]}],
+  },
+  dials: {rich: 50, pocket: 56, swells: 15, touch: 55, space: 62},
   drums: {
     kick: [0, 6, 8, 14],
     snare: [4, 12],
@@ -19,23 +22,63 @@ let genre = {
   },
   beat: {style: "drummer"},
   bass: {
-    sound: "Picked bass, model", player: "UPRIGHT", level: 2, reverb: 2,
+    sound: "Fretless bass, sampled", level: 3, reverb: 2,
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "Tonewheel organ, model", player: "PAD", level: -1, pan: 1, chorus: 40, echo: 5,
+    sound: "Tine piano, model", player: "E.PIANO", level: 3, pan: 1, chorus: 40, echo: 5,
     reverb: 21, effect: {type: "warm", amount: 75, mix: 100},
-    moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "SOFT ROCK", pan: 1, echo: 28,
-    reverb: 26, effect: {type: "fuzz", amount: 80, mix: 100},
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", sings: "SMOKY", pan: 1, echo: 28, reverb: 26,
+    effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
   },
-  bassline: {style: "melodic pop"},
+  bassline: {style: "smooth soul"},
   comping: {style: "smooth keys"},
   melody: {
-    style: "smooth jazz", notes: [4, 7], held: 88, range: [-4, 8], chorus: {higher: 3, new: 2},
+    style: "smooth soul", notes: [3, 6], held: 88, rests: 38, range: [-4, 6], chorus: "simpler",
+  },
+  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -12},
+  rhythm: {
+    sound: "Electric guitar, model", plays: "sparse", player: "GUITAR", level: -6,
   },
   style: {sound: "pop", mix: "SOFT ROCK", air: true, glue: 6},
+  texture: {sound: "Soft saw pad", plays: "held", player: "SYNTH", level: -18},
+  counter: {sound: "Tenor sax, model", plays: "varied", player: "SAX", level: -1},
+}
+
+let reading = {
+  defines: [
+    "Pop with jazz and soul chords",
+    "A cool, low voice",
+    "A saxophone that begins and ends the song",
+    "Electric piano and quiet synthesizers",
+    "Lavish, clean recording",
+  ],
+  tempo: [76, 116],
+  meter: ["4/4"],
+  scale: ["dorian", "minor", "penta minor"],
+  chords: "many",
+  has: ["singer", "tine piano", "tenor sax", "fretless", "saw pad", "conga", "electric guitar"],
+  lacks: ["driven guitar", "fuzz", "strings", "organ"],
+  rhythm: "A soft backbeat, half machine and half drummer, with congas.",
+  melody: "Few notes, low, with silence for the saxophone.",
+  harmony: "Minor ninths; two and five, one and four.",
+  instruments: "Saxophone, electric piano, synthesizer, fretless bass, guitar, congas, drums, voice.",
+  form: "The saxophone, two verses, a chorus simpler than the verse, a solo, the saxophone.",
+  production: "Smooth and roomy, more like a jazz record than a pop one.",
+  who: "Sade, the Style Council, Prefab Sprout, Everything but the Girl, the Blue Nile, Swing Out Sister, Danny Wilson; Roxy Music before them",
+  where: "London, Glasgow, Durham, Hull",
+  when: "The middle to late 1980s",
+  from: ["new wave", "jazz", "soul music", "New Romantic"],
+  led_to: ["acid jazz", "trip hop", "chamber pop"],
+  hear: [
+    "Smooth Operator, Sade, 1984",
+    "Your Love Is King, Sade, 1984",
+    "Breakout, Swing Out Sister, 1986",
+  ],
+  articles: ["Sophisti-pop", "Diamond Life", "Sade (band)"],
+  sure: "well",
+  own: ["Tempo in numbers", "The fretless bass"],
+  cannot: ["The hush in Sade Adu's voice"],
 }
