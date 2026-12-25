@@ -1,0 +1,77 @@
+# RULES, part of SPL's standard library: the steps of a lesson on rules and chance (ui/spl/studios/theory-chance). A small
+# machine makes music from a rule or a die, and each step asks for one change to it. The surface "chance"
+# (ui/os/app/chance-room.js) runs the machine and measures what stands.
+#   use "room"
+#   use "rules"
+#   let room = {title: "DICE", surface: "chance", lesson: [ starts(doing("Throw", "Throw the dice.", ["throw"], "throw", 1, "..."), "waltz", {seed: 88}) ]}
+# The machines are even, bells, round, phase, lengths, row, waltz, walk, cards and listener.
+
+# ---- what a step asks. PLAY is the list of the settings and moves that may be touched
+# a fact about the machine must come to VALUE
+def reaching(goal, ask, play, fact, value, recap)
+  return {set: {}, goal: goal, ask: ask, play: play, show: [], check: {chance: {is: {fact: fact, value: value}}}, recap: recap}
+end
+# a fact must come to N or more. WORD names what is counted
+def counting(goal, ask, play, fact, n, word, recap)
+  return {set: {}, goal: goal, ask: ask, play: play, show: [], check: {chance: {most: {fact: fact, n: n, word: word}}}, recap: recap}
+end
+# a move must be made N times
+def doing(goal, ask, play, move, n, recap)
+  return {set: {}, goal: goal, ask: ask, play: play, show: [], check: {chance: {did: {name: move, n: n, word: "done"}}}, recap: recap}
+end
+# N different values of a setting must be tried
+def trying(goal, ask, play, name, n, word, recap)
+  return {set: {}, goal: goal, ask: ask, play: play, show: [], check: {chance: {seen: {name: name, n: n, word: word}}}, recap: recap}
+end
+# listen for so many seconds, then press Next
+def listening(goal, ask, secs, recap)
+  return {set: {}, goal: goal, ask: ask, play: [], show: [], check: {listened: secs}, recap: recap}
+end
+# the last step of every lesson: put what was made in your song
+def taking(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, play: [], keep: true, show: [], check: {chance: {kept: true}}, recap: recap}
+end
+
+# ---- what a step starts from, and what else it has
+# a machine, with its settings
+def starts(s, machine, give)
+  s.set = {start: machine, give: give}
+  return s
+end
+# the machine as it stands, with some settings changed
+def given(s, give)
+  s.set = {give: give}
+  return s
+end
+# the picture takes your hand: notes, bars and hits can be changed on it
+def by_hand(s)
+  s.edit = true
+  return s
+end
+# another check beside the step's own
+def also(s, check)
+  s.check = {all: [s.check, {chance: check}]}
+  return s
+end
+# what Show me does: a list of settings and moves, made with choose and move, then so many seconds of music
+def shown(s, moves, secs)
+  let l = moves
+  push(l, {do: "play", ms: secs * 1000})
+  s.show = l
+  return s
+end
+# a setting, for shown
+def choose(name, value)
+  return {do: "set", name: name, value: value}
+end
+# a move, for shown: AT and TO say where, or -1 for nowhere
+def move(name, at, onto)
+  let m = {do: "rule", name: name}
+  if at >= 0
+    m.at = at
+  end
+  if onto >= 0
+    m.to = onto
+  end
+  return m
+end

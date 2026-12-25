@@ -1,0 +1,20 @@
+# @title A waltz by dice
+# @icon dice
+# @order 7
+# @about Throw for every bar of a waltz, and find out why it always works
+use "room"
+use "rules"
+
+let room = {
+  title: "A waltz by dice", surface: "chance", thing: "Dice waltz",
+  lesson: [
+    starts(shown(doing("Throw", "This waltz has eight bars, and six choices for each. Throw the dice.", ["seed"], "throw", 1, "Eight dice, one for each bar. The blue boxes are what they chose."), [move("throw", -1, -1)], 6), "waltz", {seed: 88}),
+    shown(doing("What stays?", "Throw three times more. Listen for what does not change.", ["seed"], "throw", 3, "The left hand stays. All six choices for a bar fit its chord, so no throw can go wrong."), [move("throw", -1, -1), move("throw", -1, -1), move("throw", -1, -1)], 3),
+    given(shown(also(counting("Keep what you like", "Hold two bars that you like. Then throw the others again.", ["hold", "seed"], "held", 2, "held", "Chance offers and you choose."), {did: {name: "throw", n: 1, word: "thrown"}}), [move("hold", 0, -1), move("hold", 7, -1), move("throw", -1, -1)], 4), {held: []}),
+    starts(shown(also(reaching("The same waltz again", "Each throw has a number. Throw once, and then go back to number 1474.", ["seed"], "seed", 1474, "The same number gives the same waltz, today and next year. Nothing is lost by throwing."), {did: {name: "throw", n: 1, word: "thrown"}}), [move("throw", -1, -1), choose("seed", 1474)], 4), "waltz", {seed: 1474}),
+    given(shown(reaching("How many waltzes?", "Six choices for each of eight bars. How many waltzes are in the table?", ["guess"], "right", 1, "6 × 6 × 6 × 6 × 6 × 6 × 6 × 6. To hear them all, one after another, would take more than half a year."), [choose("guess", 1679616)], 2), {guess: 0}),
+    given(by_hand(shown(doing("Choose one yourself", "Press a box to choose the last bar by hand.", [], "pick", 1, "Now a part of it is yours, and the rest is still the dice."), [move("pick", 7, 0)], 5)), {held: []}),
+    given(by_hand(shown(counting("Your waltz", "Throw, choose and hold until you like all eight bars and hold them all.", ["hold", "seed"], "held", 8, "held", "A waltz that nobody wrote alone."), [move("hold", 0, -1), move("throw", -1, -1), move("hold", 1, -1), move("hold", 2, -1), move("throw", -1, -1), move("hold", 3, -1), move("hold", 4, -1), move("throw", -1, -1), move("hold", 5, -1), move("hold", 6, -1), move("hold", 7, -1)], 5)), {held: []}),
+    taking("Add your waltz to your song.", "Printed dice games for dances sold well in Europe from the 1750s on. One of 1793 has Mozart's name on it, but nobody has shown that it is his. The bars here are our own.")
+  ]
+}

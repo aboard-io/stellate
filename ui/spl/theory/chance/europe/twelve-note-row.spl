@@ -1,0 +1,43 @@
+# @title A row of twelve notes
+# @about Twelve notes, each one once, played in four ways.
+
+let row = [0, 5, 10, 4, 6, 3, 1, 8, 2, 9, 7, 11]
+let back = reverse(row)
+
+# each note as a word, in the octave from middle C. Upside down, every step up is a step down as wide
+def words(notes, turned)
+  let names = ["c", "c#", "d", "d#", "e", "f", "f#", "g", "g#", "a", "a#", "b"]
+  let l = []
+  for n in notes
+    let k = n
+    if turned
+      k = (12 - n) % 12
+    end
+    push(l, names[k] + "4@4")
+  end
+  return join(l, " ")
+end
+
+let example = {
+name: "A row of twelve notes",
+  said: "twelve-tone row, series",
+  kind: "twelve-tone technique",
+  place: "Austria",
+  region: "Europe",
+  who: "Composers after Arnold Schoenberg, from the 1920s on",
+  bpm: 110,
+  parts: [{name: "ROW", sound: "Clarinet, model", text: words(row, false) + " | " + words(back, false) + " | " + words(row, true) + " | " + words(back, true)}],
+  marks: [
+    {at: 0, len: 48, says: "The row"},
+    {at: 48, len: 48, says: "Backwards"},
+    {at: 96, len: 48, says: "Upside down"},
+    {at: 144, len: 48, says: "Upside down and backwards"},
+  ],
+  use: "No note comes again before the other eleven, so none of them becomes the home note. A piece is made of the row in these four ways, begun on any note, in tunes and in chords.",
+  varies: "Here all notes are kept in one octave. A composer puts each note in any octave, with any rhythm.",
+  sure: "sources",
+  source: ["Wikipedia: Twelve-tone technique", "The row: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/europe/twelve-note-row" thing=example play=true

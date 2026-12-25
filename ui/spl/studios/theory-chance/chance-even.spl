@@ -1,0 +1,20 @@
+# @title Spread them evenly
+# @icon noteOrbit
+# @order 1
+# @about Put a few hits on a ring as evenly as they go, and find dance rhythms you know
+use "room"
+use "rules"
+
+let room = {
+  title: "Spread them evenly", surface: "chance",
+  lesson: [
+    starts(by_hand(shown(also(counting("Three in eight", "The low drum marks the start. Put three hits on the ring, as far from each other as they go.", [], "hits", 3, "hits", "Two gaps of three and one of two. Eight does not divide by three, so one gap is short."), {is: {fact: "sizes", value: "3 3 2"}}), [move("put", 0, 0), move("put", 3, 0), move("put", 6, 0)], 4)), "even", {steps: 8, hits: 0, at: [], rule: 0}),
+    starts(shown(reaching("Let a rule do it", "A rule spreads the hits now. Ask it for five.", ["hits"], "hits", 5, "Twos and ones, mixed as well as they mix. No two gaps differ by more than one."), [choose("hits", 4), choose("hits", 5)], 4), "even", {steps: 8, hits: 3}),
+    given(shown(reaching("Turn it", "The same five can start anywhere. Turn them until the gaps read 2, 1, 2, 1, 2.", ["turn"], "gaps", "2 1 2 1 2", "Dancers in Cuba and Haiti know this one: the cinquillo."), [choose("turn", 1), choose("turn", 2)], 4), {steps: 8, hits: 5, turn: 0}),
+    given(shown(also(reaching("A longer ring", "Give the ring twelve steps, and ask for seven hits.", ["steps", "hits"], "hits", 7, "Five long gaps and two short ones. The white keys of a piano lie the same way."), {is: {fact: "steps", value: 12}}), [choose("steps", 12), choose("hits", 7)], 4), {steps: 8, hits: 5, turn: 2}),
+    given(shown(reaching("Find the bell", "Turn it until the gaps read 2, 2, 1, 2, 2, 2, 1.", ["turn"], "gaps", "2 2 1 2 2 2 1", "A bell plays this in much music of West Africa, and in Cuba and Brazil. The other drums find their place by it."), [choose("turn", 6), choose("turn", 7)], 5), {steps: 12, hits: 7, turn: 4}),
+    given(shown(reaching("When it divides", "Now ask for six.", ["hits"], "gaps", "2 2 2 2 2 2", "Six fits into twelve, so all gaps are alike. You can no longer hear where the ring begins."), [choose("hits", 6)], 4), {steps: 12, hits: 7, turn: 7}),
+    starts(by_hand(shown(reaching("Make it yours", "Choose the steps and the hits. Then move one hit by hand, so that it is no longer even.", ["steps", "hits", "turn"], "uneven", 1, "The rule gave you a start. Your ear did the rest."), [choose("steps", 16), choose("hits", 5), move("put", 12, 0), move("put", 10, 0)], 4)), "even", {steps: 16, hits: 7}),
+    taking("Add it to your song.", "Hits spread evenly are often called Euclidean rhythms: the rule is one that Euclid used for numbers. Players had the rhythms first.")
+  ]
+}

@@ -1,0 +1,50 @@
+# @title A machine that listens
+# @about It hears a tune, counts which note follows which, and plays on by those counts.
+
+# the same number gives the same music. Change it for another
+seed(88)
+
+# what it has heard, as places in the scale
+let scale = ["c4", "d4", "e4", "g4", "a4", "c5"]
+let heard = [0, 1, 2, 4, 2, 1, 0, 2, 3, 5, 4, 2, 3, 1, 2, 0]
+let words = []
+
+# the tune it heard comes first
+for n in heard
+  push(words, scale[n] + "@2")
+end
+
+# then it goes on: it looks up what came after this note, and takes one of those by a throw
+let now = 0
+for i in range(48)
+  push(words, scale[now] + "@2")
+  let after = []
+  for n in heard as k
+    if n == now
+      push(after, heard[(k + 1) % len(heard)])
+    end
+  end
+  now = after[randint(0, len(after) - 1)]
+end
+
+let example = {
+name: "A machine that listens",
+  said: "Markov chain",
+  kind: "music by a table of chances",
+  place: "Everywhere",
+  region: "New",
+  who: "Composers and programs since the 1950s",
+  bpm: 112,
+  parts: [{name: "MACHINE", sound: "Vibraphone, model", text: join(words, " ")}],
+  marks: [
+    {at: 0, len: 32, says: "What it hears: a tune of sixteen notes"},
+    {at: 32, len: 96, says: "What it plays: every step from note to note was in the tune"},
+  ],
+  use: "A note that came often after another will come often again. The machine keeps the manner of the tune and forgets its plan. With a longer memory it repeats whole pieces of the tune.",
+  varies: "It looks back one note here. Others look back two or more. The number 88 in the file gives this music.",
+  sure: "own",
+  source: ["Wikipedia: Markov chain", "The tune: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/new/markov" thing=example play=true

@@ -1,0 +1,20 @@
+# @title Ringing the changes
+# @icon drumBell
+# @order 2
+# @about Four bells, one kind of move, and no row rung twice
+use "room"
+use "rules"
+
+let room = {
+  title: "Ringing the changes", surface: "chance", thing: "Four bells",
+  lesson: [
+    starts(shown(counting("Swap two pairs", "Four bells ring from high to low. Swap both pairs.", ["both"], "all", 2, "rows", "A new row. Each bell moved one place: a heavy bell cannot wait longer than that."), [move("both", -1, -1)], 4), "bells", {}),
+    given(shown(counting("Never the same twice", "Go on until you have six different rows. A name with a line through it would repeat a row.", ["both", "middle", "first", "last", "back"], "rows", 6, "rows", "One rule for the hand and one for the ear: move one place, repeat nothing."), [move("middle", -1, -1), move("both", -1, -1), move("middle", -1, -1), move("both", -1, -1)], 6), {}),
+    starts(shown(also(counting("Come home", "Swap both pairs, then the middle pair, and so on by turns, until the bells are back in order.", ["both", "middle", "back"], "rows", 8, "rows", "Eight rows and home. Ringers call it a plain hunt."), {is: {fact: "whole", value: 8}}), [move("both", -1, -1), move("middle", -1, -1), move("both", -1, -1), move("middle", -1, -1), move("both", -1, -1), move("middle", -1, -1), move("both", -1, -1), move("middle", -1, -1)], 6), "bells", {changes: "xm"}),
+    starts(shown(trying("Follow one bell", "Follow each of the four bells. Look at its line and listen for it.", ["bell"], "bell", 4, "tried", "Every bell walks the same path, out and back. They only set out from different places."), [choose("bell", 0), choose("bell", 1), choose("bell", 2), choose("bell", 3)], 3), "bells", {changes: "xmxmxmxm"}),
+    starts(shown(reaching("Do not go home yet", "The middle pair would take the bells home now. Swap the last pair instead.", ["middle", "last", "back"], "rows", 9, "A ninth row, still new. Two bells took a step back: that is a dodge."), [move("last", -1, -1)], 8), "bells", {changes: "xmxmxmx"}),
+    given(shown(reaching("All of them", "Let the rule go on until the bells come home.", ["rule"], "whole", 24, "Twenty-four rows, each one once. Four bells have no others: 4 × 3 × 2 × 1."), [move("rule", -1, -1), move("rule", -1, -1), move("rule", -1, -1)], 9), {}),
+    starts(shown(also(counting("Your own way round", "Find another way: ten rows or more, none twice, and home.", ["both", "middle", "first", "last", "back"], "whole", 10, "rows", "You have written a method, as ringers call it."), {is: {fact: "home", value: 1}}), [move("both", -1, -1), move("middle", -1, -1), move("both", -1, -1), move("middle", -1, -1), move("both", -1, -1), move("middle", -1, -1), move("both", -1, -1), move("first", -1, -1), move("both", -1, -1), move("middle", -1, -1), move("first", -1, -1), move("both", -1, -1), move("middle", -1, -1), move("last", -1, -1)], 9), "bells", {}),
+    taking("Add your bells to your song.", "This is change ringing. Bands in English church towers have rung by such rules since the 1600s, from memory, one person to a bell.")
+  ]
+}

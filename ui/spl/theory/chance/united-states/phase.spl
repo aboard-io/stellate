@@ -1,0 +1,41 @@
+# @title Phasing, step by step
+# @about Two players with one line, and one of them moves ahead a note at a time.
+
+let line = ["c4", "a4", "d4", "g4", "e4", "c5", "d4", "g4"]
+let first = []
+let second = []
+
+# nine places: together, then one note further ahead each time, until they are together again
+for place in range(9)
+  for note in range(16)
+    push(first, line[note % 8] + "@1")
+    push(second, line[(note + place) % 8] + "@1")
+  end
+end
+
+let example = {
+name: "Phasing, step by step",
+  said: "phase shifting",
+  kind: "phase music",
+  place: "United States",
+  region: "North America",
+  who: "Two players on the same instrument",
+  bpm: 100,
+  parts: [
+    {name: "FIRST", sound: "Marimba, model", text: join(first, " ")},
+    {name: "SECOND", sound: "Marimba, model", text: join(second, " ")},
+  ],
+  marks: [
+    {at: 0, len: 16, says: "Together"},
+    {at: 16, len: 16, says: "One note ahead"},
+    {at: 64, len: 16, says: "Half way round"},
+    {at: 128, len: 16, says: "Together again"},
+  ],
+  use: "Nothing is added, and yet new tunes seem to come out of the two lines. Steve Reich heard this in two tape machines in 1965 and then wrote it for players.",
+  varies: "Here the second player jumps ahead by one note. In some pieces the player speeds up a little and slides there, and in others both stay in time and one jumps, as here.",
+  sure: "varies",
+  source: ["Wikipedia: Phase music", "The line: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/united-states/phase" thing=example play=true

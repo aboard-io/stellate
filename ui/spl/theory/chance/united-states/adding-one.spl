@@ -1,0 +1,41 @@
+# @title One note more
+# @about A line grows by one note at a time, and then shrinks again.
+
+let line = ["c5", "e5", "g5", "f5", "d5", "a4"]
+let words = []
+
+# 1 note, 2 notes, up to all six, and back to one: each length twice
+for size in [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]
+  for twice in range(2)
+    for note in range(size)
+      let mark = ""
+      if note == 0
+        mark = "!"
+      end
+      push(words, line[note] + "@2" + mark)
+    end
+  end
+end
+
+let example = {
+name: "One note more",
+  said: "additive process",
+  kind: "process music",
+  place: "United States",
+  region: "North America",
+  who: "Composers of minimal music, since the 1960s",
+  bpm: 126,
+  parts: [{name: "LINE", sound: "Tonewheel organ, model", text: join(words, " ")}],
+  marks: [
+    {at: 0, len: 4, says: "One note, twice"},
+    {at: 4, len: 8, says: "Two notes, twice"},
+    {at: 60, len: 24, says: "All six, twice"},
+  ],
+  use: "The rule can be heard as it works. The beat never changes, and the place of the strong note moves with each new length. Philip Glass wrote much of his music of the late 1960s in this way.",
+  varies: "Notes may be added at the front, in the middle or at the end, and each length may be played as often as the players like.",
+  sure: "own",
+  source: ["Wikipedia: Process music", "Wikipedia: Additive rhythm", "The line: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/united-states/adding-one" thing=example play=true

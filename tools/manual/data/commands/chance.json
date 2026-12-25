@@ -1,0 +1,54 @@
+{
+ "about": "A lesson on rules and chance has a small machine that makes music from a rule or a die. These commands work the machine.",
+ "intro": "They work only while such a lesson is open. The lessons are in [the music of the world](../theory.md). A machine that throws dice has a number, its **seed**: the same number gives the same music.",
+ "guide": [
+  "theory"
+ ],
+ "args": {},
+ "commands": {
+  "chance.set": {
+   "about": "Changes one setting of the machine in the lesson.",
+   "args": {
+    "name": "The name of the setting, for example `\"shift\"` or `\"pull\"`.",
+    "value": "Its new value."
+   },
+   "needs": "an open lesson on rules and chance",
+   "why": "It works only inside a lesson on rules and chance, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "chance.do": {
+   "about": "Does one thing that the machine can do: throws, swaps two bells, puts a note in, or shows a card.",
+   "args": {
+    "name": "The name of the move.",
+    "at": "Where: a place, a bar or a player, counted from 0.",
+    "to": "Which note or choice goes there."
+   },
+   "needs": "an open lesson on rules and chance",
+   "why": "It works only inside a lesson on rules and chance, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "chance.seed": {
+   "about": "Gives the machine a new number, or goes back to one. The same number gives the same music.",
+   "args": {
+    "value": "The number. Without it, the next one is thrown."
+   },
+   "needs": "an open lesson on rules and chance",
+   "why": "It works only inside a lesson on rules and chance, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  },
+  "chance.keep": {
+   "about": "Puts what the rule has made in the song that you came from.",
+   "needs": "an open lesson on rules and chance",
+   "why": "It works only inside a lesson on rules and chance, which needs the screen.",
+   "see": [
+    "theory"
+   ]
+  }
+ }
+}

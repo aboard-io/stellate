@@ -1,0 +1,37 @@
+# @title A random walk
+# @about Each note is one step up or down from the last, by a throw.
+
+# the same number gives the same walk. Change it for another
+seed(88)
+
+let scale = ["g3", "a3", "c4", "d4", "e4", "g4", "a4", "c5", "d5", "e5", "g5"]
+let place = 7
+let words = []
+
+for i in range(32)
+  push(words, scale[place] + "@4")
+  # a step up or a step down. At the end of the scale it turns round
+  let step = randint(0, 1) * 2 - 1
+  if place + step < 0 or place + step >= len(scale)
+    step = 0 - step
+  end
+  place = place + step
+end
+
+let example = {
+name: "A random walk",
+  kind: "music by chance",
+  place: "Everywhere",
+  region: "Everywhere",
+  who: "Composers and programs since the 1900s",
+  bpm: 112,
+  parts: [{name: "WALK", sound: "Kalimba, model", text: join(words, " ")}],
+  marks: [{at: 0, len: 16, says: "Each note is the neighbour of the last"}],
+  use: "Notes thrown one by one leap about. A walk stays near where it was, and so it sounds like a tune. Iannis Xenakis drew walks of this kind for strings.",
+  varies: "The steps may be longer, and a walk may be pulled to a home note. The number 88 in the file gives this walk.",
+  sure: "own",
+  source: ["Wikipedia: Random walk", "Wikipedia: Stochastic", "The walk: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/everywhere/random-walk" thing=example play=true
