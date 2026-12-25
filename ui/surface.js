@@ -861,7 +861,13 @@ const PICTURES = {
 let atlasHost = null; // (what tells the library that its pictures are others)
 
 /** the studio as a plug-in of Zoom Atlas: its kinds with their bodies, its bar and its shells */
-function plugin() {
+let made = null;
+/** the plug-in, or the same one with its shells for another size. Bodies stay as long as their kinds are the same ones */
+function plugin(same = false) {
+  if (!same || !made) made = newPlugin();
+  return made = { ...made, shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown() }) };
+}
+function newPlugin() {
   const kind = (name, color, sign, mount, open = {}) => ({ name, color, sign, is: 'thing',
     ...(mount ? { open: { width: 1000, height: 640, scroll: 'both', least: [280, 120], ...open, mount } } : {}) });
   const editors = Object.fromEntries(Object.entries({ ...Places.OF_TRACK, ...Places.OF_SONG })
@@ -880,7 +886,6 @@ function plugin() {
       world: kind(msg('studio-library-map'), '#dbe6d3', 'M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14', worldBody),
     },
     views: { bar: { name: msg('studio-bar'), mount: barView } },
-    shells: Places.shells({ turned: document.documentElement.dir === 'rtl', type: type(), grown: grown() }),
     start(host) { atlasHost = host; },
   };
 }
@@ -986,19 +991,18 @@ function make() {
 /** what the library says of itself, in the language of the page */
 const words = () => Object.fromEntries(Object.keys(Places.shells())
   .map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')]));
+let size = '';
 function sized() {
   const { style, classList } = document.documentElement;
   style.setProperty('--grown', grown());
   classList.toggle('grown', grown() > 1);
+  size = type() + ' ' + grown();
 }
 /** the window or the type is another size: the bar's place is made for it */
-let size = '';
 addEventListener('resize', () => {
-  const now = type() + ' ' + grown();
-  if (!app || now === size) return;
-  size = now;
+  if (!app || type() + ' ' + grown() === size) return;
   sized();
-  app.update({ use: [plugin()], type: type() });
+  app.update({ use: [plugin(true)], type: type() });
 });
 let coming = false;
 function soon() {

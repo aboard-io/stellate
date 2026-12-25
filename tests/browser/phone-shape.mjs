@@ -38,6 +38,15 @@ for (const [width, height, bar] of [[402, 812, 108], [390, 844, 108], [874, 402,
     }, id);
     assert(said.name && said.whole && said.lines === 1 && said.high <= 52 && said.song, `${of}, ${id}: ${JSON.stringify(said)}`);
   }
+  // (a phone that is turned shows the same room, and its sound goes on)
+  await page.evaluate(() => { S88Surface.visit('lab:drone/in'); });
+  await page.waitForFunction(() => document.querySelector('.za-f[data-place="lab:drone"] iframe'));
+  await page.evaluate(() => { window.held = document.querySelector('.za-f[data-place="lab:drone"] iframe'); });
+  for (const size of [{ width: height, height: width }, { width: 320, height: 568 }, { width, height }]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(250);
+    assert(await page.evaluate(() => window.held.isConnected), `${of}: the room is made again at ${size.width} by ${size.height}`);
+  }
   await page.close();
 }
 assert.deepEqual(errors, []);
