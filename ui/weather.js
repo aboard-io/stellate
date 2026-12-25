@@ -8,10 +8,12 @@ const quiet = {
   landed: 0, splash: 0, seconds: 0, elapsed: 0, hat: 0,
 };
 
+const warnings = ['weather-last', 'weather-sure', 'weather-guarantee', 'weather-signed'];
+
 function bulletin(s) {
   const boot = s.forecast < 0 ? msg('weather-left') : msg('weather-right');
   if (s.hat) return msg('weather-return', { total: s.seconds });
-  if (s.seconds) return msg('weather-last');
+  if (s.seconds) return msg(warnings[(s.storm || 1) - 1]);
   if (!s.issue || s.issue === 4) {
     if (s.fog > 0.45) return msg('weather-visibility');
     if (Math.abs(s.wind) > 0.2) return msg('weather-windy');
@@ -23,11 +25,42 @@ function bulletin(s) {
   return msg('weather-checked', { boot });
 }
 
+// Hold the ink only. The count, the bolt and the hat always read live.
+// Keep the two parts of a booking even when the count lasts just one second.
+function reader() {
+  let line = '', until = 0, strike = '', reply = '', previous;
+  let run = 0;
+  return (s, ms) => {
+    const start = !previous?.seconds || s.elapsed < previous.elapsed;
+    if (s.seconds && !s.hat && start) {
+      // Older reports have only the counter.
+      run = s.storm ?? (run % warnings.length + 1);
+      strike = bulletin({ ...s, storm: run });
+      reply = '';
+    }
+    if (s.hat && !previous?.hat) reply = bulletin(s);
+    previous = s;
+    if (ms < until) return line;
+    const next = strike || reply || bulletin(s.seconds ? { ...s, storm: run } : s);
+    if (strike) strike = '';
+    else reply = '';
+    if (next !== line) {
+      line = next;
+      until = ms + 1600;
+    }
+    return line;
+  };
+}
+
 function describe(s) {
   const lines = [];
   if (s.hat) lines.push(msg('weather-read-hat'));
   else if (s.seconds) lines.push(msg('weather-read-bolt', { count: s.seconds }));
-  if (s.drop || s.splash) lines.push(msg(s.forecast < 0 ? 'weather-read-left' : 'weather-read-right'));
+  if (s.splash) lines.push(msg(s.landed < 0 ? 'weather-wet-left' : 'weather-wet-right'));
+  if (s.drop && s.target === s.forecast)
+    lines.push(msg(s.target < 0 ? 'weather-falling-left' : 'weather-falling-right'));
+  else if (s.drop || s.manual)
+    lines.push(msg(s.forecast < 0 ? 'weather-read-left' : 'weather-read-right'));
   if (s.fog > 0.25) lines.push(msg('weather-read-fog'));
   if (Math.abs(s.wind) > 0.12)
     lines.push(msg(s.wind < 0 ? 'weather-read-wind-left' : 'weather-read-wind-right'));
@@ -77,6 +110,44 @@ function mount(el, host) {
   const write = (el, value) => {
     if (el.textContent !== value) el.textContent = value;
   };
+
+  // Native buttons sit on the two toes. Press the pinned one to let Ida choose.
+  const boots = ['left', 'right'].map((side, i) => h('button', {
+    type: 'button', class: 'wx-boot',
+    'aria-label': msg('weather-cover-' + side),
+    'aria-description': msg('weather-umbrella-help'),
+    onclick() {
+      const pinned = slots()[index()]?.mode === i+1;
+      run('weather.umbrella', { side: pinned ? 'auto' : side });
+    },
+  }));
+  const handle = h('span', { class: 'wx-handle', 'aria-hidden': 'true' });
+  stage.append(...boots, handle);
+  handle.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointerup', e => {
+    if (!handle.hasPointerCapture(e.pointerId)) return;
+    const box = stage.getBoundingClientRect();
+    const side = e.clientX < box.left + box.width/2 ? 'left' : 'right';
+    run('weather.umbrella', { side });
+  });
+
+  function targets(w, h, side) {
+    const { u, base } = root.S88WeatherArt.layout(w, h);
+    function place(el, x, y, width, height) {
+      el.style.left = (w/2 + x*u) + 'px';
+      el.style.top = (base + y*u) + 'px';
+      el.style.width = Math.max(44, width*u) + 'px';
+      el.style.height = Math.max(44, height*u) + 'px';
+    }
+    const toe = Math.max(22/u, 33);
+    place(boots[0], -toe, -10, 48, 28);
+    place(boots[1], toe, -10, 48, 28);
+    place(handle, 42*side, -45, 52, 28);
+  }
 
   const controls = {};
   const keys = ['wind', 'rain', 'fog', 'thunder', 'distance', 'mix'];
@@ -133,13 +204,16 @@ function mount(el, host) {
   const use = button('use', msg('weather-use'), () => run('weather.use'));
   const box = h('section', { class: 'pl wx' },
     P.defs(), h('div', { class: 'wx-top' }, use, bar, note), stage);
+  let read;
   function move(k) {
+    read = reader();
     t = k;
     box.dataset.track = t;
     if (index() < 0) run('weather.use');
   }
   el.replaceChildren(box);
 
+  let lastReport;
   let lastLine = '', lastSpoken = -Infinity, lastSlot, lastScene, lastDraw = -Infinity;
   function print(line) {
     if (line === lastLine) return;
@@ -163,14 +237,24 @@ function mount(el, host) {
     const k = index(), slot = slots()[k];
     if (bar.hidden === !!slot) bar.hidden = !slot;
     if (use.hidden !== !!slot) use.hidden = !!slot;
-    if (slot !== lastSlot && slot) {
+    const changed = slot !== lastSlot;
+    if (changed || !lastScene) {
+      handle.hidden = !slot;
+      boots.forEach((b, i) => {
+        b.disabled = !slot;
+        b.setAttribute('aria-pressed', String(slot?.mode === i+1));
+      });
+    }
+    if (changed && slot) {
       note.textContent = '';
       for (const slider of Object.values(controls)) slider.show(slot);
       write(bypass, msg(slot.on === 0 ? 'weather-enable' : 'weather-bypass'));
     }
     lastSlot = slot;
     const live = M.status?.weather?.[t];
-    const s = live && live.slot === k && slot && slot.on !== 0 && slot.mix ? live : quiet;
+    const report = live && live.slot === k && slot?.on !== 0 && slot?.mix ? live : quiet;
+    const manual = slot?.mode === 1 ? -1 : slot?.mode === 2 ? 1 : 0;
+    const s = manual ? { ...report, forecast: manual, manual } : report;
     const w = stage.clientWidth, h = stage.clientHeight, scale = root.devicePixelRatio || 1;
     if (!w || !h) return;
     const resized = canvas.width !== Math.round(w*scale) || canvas.height !== Math.round(h*scale);
@@ -178,21 +262,25 @@ function mount(el, host) {
       canvas.width = Math.round(w*scale);
       canvas.height = Math.round(h*scale);
     }
-    if (!resized && s === lastScene) return;
-    if (!resized && calm.matches && ms-lastDraw < 250) return;
+    print(read(s, ms));
+    if (!resized && !changed && report === lastReport) return;
+    const moved = s.forecast !== lastScene?.forecast;
+    if (resized || moved) targets(w, h, s.forecast);
+    const news = !!s.hat !== !!lastScene?.hat || s.seconds !== lastScene?.seconds;
+    if (!resized && !changed && !moved && !news && calm.matches && ms-lastDraw < 250) return;
+    lastReport = report;
     lastDraw = ms;
     const previous = lastScene;
     lastScene = s;
     root.S88WeatherArt.draw(g, w, h, scale, s, calm.matches);
-    print(bulletin(s));
     write(count, s.seconds && !s.hat ? msg('weather-count', {
-      now: Math.floor(s.elapsed), total: s.seconds,
+      now: Math.min(s.seconds-1, Math.floor(s.elapsed)), total: s.seconds,
     }) : '');
     // A single short shower can fit between two general reports.
     // Announce its arrival, the strike and the return without reading every frame.
     const event = (s.drop && !previous?.drop && !previous?.splash)
       || (s.seconds && !previous?.seconds) || (s.hat && !previous?.hat);
-    if (event || ms-lastSpoken > 1600 || s === quiet) {
+    if (event || moved || s.manual !== previous?.manual || ms-lastSpoken > 1600 || s === quiet) {
       const text = describe(s);
       if (speech.textContent !== text) {
         write(speech, text);
@@ -204,5 +292,5 @@ function mount(el, host) {
   page = { box, frame: requestAnimationFrame(tick) };
 }
 
-root.S88Weather = { mount, stop, quiet, bulletin, describe };
+root.S88Weather = { mount, stop, quiet, bulletin, reader, describe };
 })(window);

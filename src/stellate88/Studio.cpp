@@ -1738,7 +1738,9 @@ std::string Studio::statusJson(bool withTape) const {
         o += "{\"slot\":"; num(w.slot);
         o += ",\"issue\":"; num(w.issue);
         o += ",\"forecast\":"; num(w.forecast);
+        o += ",\"target\":"; num(w.target);
         o += ",\"landed\":"; num(w.landed);
+        o += ",\"impact\":"; num(w.impact);
         o += ",\"cloud\":"; num(w.cloud);
         o += ",\"wind\":"; num(w.wind);
         o += ",\"fog\":"; num(w.fog);
@@ -1746,6 +1748,7 @@ std::string Studio::statusJson(bool withTape) const {
         o += ",\"fall\":"; num(w.fall);
         o += ",\"splash\":"; num(w.splash);
         o += ",\"seconds\":"; num(w.seconds);
+        o += ",\"storm\":"; num(w.storm);
         o += ",\"elapsed\":"; num(w.elapsed);
         o += ",\"hat\":"; num(w.hat);
         o += '}';

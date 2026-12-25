@@ -96,9 +96,16 @@ function cloud(p, s, y, still) {
   p.line([[-23,-34],[-18,-39],[-10,-42]], 2.6, { ink: C.white });
   p.hatch([[42,-13,45,-16],[47,-13,50,-16],[52,-13,55,-16]]);
   g.restore();
-  if (s.seconds && !s.hat && (still || s.elapsed < 0.19)) {
-    p.shape([[-47,y],[-67,y+32],[-56,y+29],[-72,y+63],
-      [-39,y+20],[-53,y+22],[-36,y]], '#ffcf36', { raw: true });
+  if (s.seconds && !s.hat && (still || s.elapsed < 0.52)) {
+    // Leave the drop a clear path down the other edge.
+    g.save();
+    g.translate(0, y);
+    g.scale(-s.forecast, 1);
+    p.shape([[-52,-3],[-76,35],[-60,31],[-82,73],
+      [-36,19],[-54,22],[-30,-3]], '#ffcc38', { raw: true, line: 2.4 });
+    p.fill([[-49,0],[-69,30],[-56,26],[-59,26],[-40,0]], C.cream);
+    p.hatch([[-84,36,-92,40],[-78,22,-88,19],[-53,49,-48,56]], 2);
+    g.restore();
   }
 }
 
@@ -151,7 +158,8 @@ function scarf(p, wind) {
 
 function ida(p, s, still) {
   const { g } = p, d = s.forecast;
-  const lift = still ? Number(s.hat > 0) : Math.sin(Math.PI*s.hat);
+  const lift = !s.hat ? 0 : still ? 1 : 0.82 + 0.18*Math.sin(Math.PI*s.hat);
+  const glance = !still && !lift && s.landed;
   wellington(p, -1);
   wellington(p, 1);
   scarf(p, still ? Math.sign(s.wind)*0.4 : s.wind);
@@ -178,9 +186,10 @@ function ida(p, s, still) {
   p.oval(-12,8,5,3,'#edaa89',{ line: 0 });
   for (const x of [-2, 11]) {
     p.oval(x,-3,5.6,8,C.white,{ line: 1.5 });
-    const look = s.drop ? -2.3 : 1.6;
-    p.dot(x+look, s.hat ? -7 : -5, 2, 3);
-    p.dot(x+look+0.6, s.hat ? -8 : -6, 0.7, 0.7, C.white);
+    const look = glance ? 2*d*s.landed : s.drop ? -2.3 : 1.6;
+    const eye = lift ? -7 : glance ? 1 : -5;
+    p.dot(x+look, eye, 2, 3);
+    p.dot(x+look+0.6, eye-1, 0.7, 0.7, C.white);
     p.line([[x-5,-13],[x-1,-15],[x+3,-14]], 1.6);
   }
   p.shape([[0,6],[8,2],[19,4],[32,3],[35,6],[30,10],[17,14],
@@ -188,7 +197,7 @@ function ida(p, s, still) {
   p.line([[1,8],[13,10],[26,8],[34,6]], 1.3);
   p.dot(13,5,1.6,0.8);
   // A peaked cap, with the smallest possible anchor.
-  g.translate(-4 - 10*lift, -19 - 23*lift);
+  g.translate(-4 - 5*lift, -19 - 26*lift);
   g.rotate(-0.13 - 0.36*lift);
   p.shape([[-15,2],[-22,-6],[-18,-12],[-2,-14],[15,-11],[20,-5],[14,1]],
     C.cream, { line: 2 });
@@ -199,28 +208,56 @@ function ida(p, s, still) {
   p.hatch([[2,-6,2,-1],[-1,-3,2,-1],[2,-1,5,-3]], 1.6, yolk);
   g.restore();
   g.restore();
-  umbrella(p, s.splash && !still ? -s.landed : d);
+  umbrella(p, d);
 }
 
+const blue = '#389aca', foam = '#a6e5ed';
+const radius = weight => 5 + 8*Math.sqrt(weight);
+
 function water(p, s, y, still) {
+  const { g } = p;
   if (s.drop) {
     const t = still ? 0.63 : s.fall;
-    const x = -44*s.forecast, at = y + (Math.abs(y)-12)*t*t;
-    const w = 2 + 3*s.drop;
-    p.shape([[x,at-3*w],[x+w,at],[x,at+w],[x-w,at]], '#3882ac');
-    p.dot(x-1,at-1,0.9,1.6,C.white);
+    const x = 44*(s.target || -s.forecast);
+    const w = radius(s.drop);
+    const bottom = y + w + (-12-y-w)*t*t;
+    g.save();
+    g.translate(x, bottom);
+    p.shape([[0,-3.2*w],[0.8*w,-1.7*w],[w,-w],[0.7*w,-0.25*w],
+      [0,0],[-0.7*w,-0.25*w],[-w,-w],[-0.8*w,-1.7*w]],
+      blue, { line: 2 });
+    p.line([[-0.3*w,-1.9*w],[-0.57*w,-1.2*w],[-0.5*w,-0.8*w]],
+      0.38*w, { ink: C.white });
+    p.dot(0.38*w,-0.54*w,0.22*w,0.15*w,foam);
+    g.restore();
   }
-  if (s.splash && !still) {
-    for (const d of [-1,1]) for (let i = 0; i < 3; i++) {
-      const t = 1-s.splash, x = s.landed*44 + d*(7+i*5)*t;
-      p.oval(x,-12-(18-i*4)*4*t*(1-t),1.6,2.8,'#4297b5',{ turn: d*t });
-    }
+  if (!s.splash || still) return;
+
+  // Flatten against the toe, then throw a crown out over the water.
+  const t = 1-s.splash, arc = 4*t*(1-t);
+  const size = radius(s.impact ?? s.drop)/9;
+  g.save();
+  g.translate(44*s.landed, -11);
+  g.scale(size*s.landed, size);
+  p.oval(0,0,12+5*arc,2+4*s.splash,blue,{ line: 1.5 });
+  const h = 4+12*arc;
+  p.shape([[-10,0],[-16,-h*0.7],[-6,-h*0.4],[-2,-h],
+    [4,-h*0.45],[18,-h],[11,0],[0,2]], foam, { line: 1.4 });
+  p.line([[-9,-2],[0,0],[10,-2]], 2.5, { ink: C.white });
+  for (const [dx,dy] of [[-15,13],[11,24],[29,15]]) {
+    const x = dx*(0.55+t*0.75), y = -5-dy*arc;
+    p.oval(x,y,2.5,4,blue,{ turn: dx/30, line: 1.2 });
+    p.dot(x-0.6,y-1,0.9,1.2,C.white);
   }
+  g.restore();
+}
+
+function layout(width, height) {
+  return { u: Math.min(width / 218, height / 320), base: height*0.81 };
 }
 
 function draw(g, width, height, scale, s, still = false) {
-  const u = Math.min(width / 218, height / 320);
-  const base = height*0.81;
+  const { u, base } = layout(width, height);
   g.setTransform(u*scale,0,0,u*scale,width*scale/2,base*scale);
   const p = pen(g);
   p.unit(u);
@@ -230,5 +267,5 @@ function draw(g, width, height, scale, s, still = false) {
   ida(p, s, still);
   water(p, s, y, still);
 }
-root.S88WeatherArt = { draw };
+root.S88WeatherArt = { draw, layout };
 })(window);

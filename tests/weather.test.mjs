@@ -50,3 +50,48 @@ test('the drop falls in time, or holds still in a reduced motion print', () => {
     }
   }
 });
+
+test('a short count leaves time to read both lines and hear the boot again', () => {
+  const read = S88Weather.reader();
+  const strike = { ...rain, seconds: 1, storm: 1 };
+  assert.match(read(rain, 0), /Left boot/);
+  assert.match(read(strike, 100), /Left boot/);
+  const hat = { ...strike, hat: 0.8 };
+  assert.match(read(hat, 1600), /last of it/);
+  assert.match(read(rain, 3199), /last of it/);
+  assert.match(read(rain, 3200), /Different noise/);
+  assert.match(read(rain, 4799), /Different noise/);
+  assert.match(read(rain, 4800), /Left boot/);
+  const lines = [1, 2, 3, 4].map(storm => bulletin({ ...strike, storm }));
+  assert.equal(new Set(lines).size, 4);
+  assert.match(lines[3], /Signed, Ida/);
+});
+
+test('rain stays on course when the umbrella moves', () => {
+  const moved = { ...rain, forecast: 1, target: 1 };
+  assert.match(describe(moved), /bound for the right/);
+  const wet = { ...moved, target: -1, splash: 0.5, landed: 1, impact: 0.8 };
+  assert.match(describe(wet), /right boot gets wet.*lands on the left/);
+  const frame = s => print(s, 390, false);
+  assert.ok(frame(moved) !== frame({ ...moved, target: -1 }));
+  assert.ok(frame(moved) !== frame({ ...moved, drop: 0.1 }));
+  assert.ok(frame(wet) !== frame({ ...wet, impact: 0.1 }));
+  assert.ok(frame(wet) !== frame({ ...wet, splash: 0.95 }));
+  const glance = { ...wet, splash: 0 };
+  assert.ok(frame(glance) !== frame({ ...glance, landed: 0 }));
+});
+
+test('lightning stays local and the hat clears the head for the whole return', () => {
+  const bolt = { ...rain, seconds: 2, elapsed: 0.45 };
+  const frame = s => print(s, 1280, false);
+  assert.ok(frame(bolt) !== frame(rain));
+  assert.ok(frame({ ...bolt, elapsed: 1 }) === frame(rain));
+  for (const hat of [0.0001, 0.5, 1]) {
+    const drawing = JSON.parse(frame({ ...bolt, hat }));
+    assert.ok(drawing.some(([op, x, y]) => op === 'translate' && x < 0 && y < -39));
+    assert.equal(drawing.filter(([op]) => op === 'fillRect').length, 3);
+  }
+  const still = s => print(s, 390, true);
+  assert.ok(still(bolt) === still({ ...bolt, elapsed: 1.9 }));
+  assert.ok(still({ ...bolt, hat: 0.01 }) === still({ ...bolt, hat: 1 }));
+});

@@ -19,11 +19,13 @@ void Weather::boundary(int64_t tick, float rain) {
     playing = falling;
     grain = 0;
     sky.landed = playing.side;
+    sky.impact = playing.weight;
     falling = {};
     if (hold > 0) --hold;
     if (peak > 0.001f && rain > 0) {
         if (!hold) {
-            const int next = light > 0.45f ? 1 : -1;
+            automatic = light > 0.45f ? 1 : -1;
+            const int next = umbrella ? umbrella : automatic;
             // First bulletin, correction, then two degrees of certainty.
             if (!sky.issue) sky.issue = 1;
             else if (next != sky.forecast) sky.issue = 2;
@@ -34,8 +36,10 @@ void Weather::boundary(int64_t tick, float rain) {
         falling = source;
         falling.side = -sky.forecast;
         falling.size = rain * (0.45f + 0.55f * light);
+        falling.weight = peak * falling.size;
     }
-    sky.drop = falling.size;
+    sky.target = falling.side;
+    sky.drop = falling.weight;
     peak = light = 0;
 }
 
@@ -52,6 +56,14 @@ void Weather::process(const InsertSlot& s, const Clock& clock, double rate,
     const float dark = float(1 - s88m::exp(-1500 / rate));
     const int duration = int(rate * 0.080), roll = int(rate * 0.64);
     const double step = clock.inc16 > 0 ? clock.inc16 : clock.bpm / (15 * rate);
+    // Only future grains follow a hand on the umbrella.
+    const int side = s.mode == 1 ? -1 : s.mode == 2 ? 1 : 0;
+    if (side != umbrella) {
+        umbrella = side;
+        const int choice = side ? side : automatic;
+        sky.forecast = choice ? choice : -1;
+        sky.issue = choice ? 2 : 0;
+    }
     if (depth < 0) depth = wind;
     float* channels[] = {left, right};
     int16_t* tape[] = {l, r};
@@ -99,8 +111,15 @@ void Weather::process(const InsertSlot& s, const Clock& clock, double rate,
 
         // One booking, even if distance changes during the count.
         if (level < 0.14f) armed = true;
-        if (armed && since < 0 && volume >= 0.32f && thunder > 0) {
-            armed = false;
+        // Attacks during the rest are spent. Never book the tail of one.
+        if (since < 0) sky.seconds = 0;
+        if (rest) --rest;
+        if (lull && !--lull) sky.storm = 0;
+        const bool attack = armed && volume >= 0.32f;
+        if (attack) armed = false;
+        if (attack && since < 0 && !rest && thunder > 0) {
+            sky.storm = sky.storm % 4 + 1;
+            lull = int(rate * 8);
             since = 0;
             strike = head;
             booked = thunder;
@@ -147,10 +166,12 @@ void Weather::process(const InsertSlot& s, const Clock& clock, double rate,
             channels[c][i] = dry + wet * (x - dry);
         }
         if (++head == capacity) head = 0;
-        if (grain < duration) ++grain;
+        // A glance lasts a little longer than the water.
+        if (grain < 2 * duration) ++grain;
+        else sky.landed = 0;
         if (since >= 0 && ++since >= delay + roll) {
             since = -1;
-            sky.seconds = 0;
+            rest = int(rate * 3.2) + 1;
         }
     }
 }

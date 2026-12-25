@@ -11,6 +11,7 @@ const presets = {
   storm: M.insert({ type, p: [48, 70, 60, 88, 1], mix: 78 }),
 };
 const keys = ['wind', 'rain', 'fog', 'thunder', 'distance', 'mix'];
+const sides = ['auto', 'left', 'right'];
 const writes = ['tracks.*.inserts', 'tracks.*.insert'];
 
 function locate(c, a) {
@@ -36,6 +37,11 @@ function editError(c, a) {
   return '';
 }
 
+function umbrellaError(c, a) {
+  if (locate(c, a).slot < 0) return msg('weather-missing');
+  return sides.includes(a.side) ? '' : msg('weather-bad-side');
+}
+
 C.defs('weather', [
   { id: 'weather.use', args: { t: 'int?', preset: 'str?' }, writes,
     label: () => msg('weather-use'), tip: () => msg('weather-use-tip'), icon: 'fx:CLOUD',
@@ -50,6 +56,19 @@ C.defs('weather', [
           const x = presets[a.preset ?? 'pier'];
           list[target] = { ...x, p: x.p.slice() };
         }
+        return list;
+      });
+    } },
+  { id: 'weather.umbrella', args: { t: 'int?', side: 'str' }, writes,
+    label: () => msg('weather-umbrella'), tip: () => msg('weather-umbrella-help'),
+    icon: 'fx:CLOUD',
+    when: (c, a) => !umbrellaError(c, a), whyNot: umbrellaError,
+    needs: c => locate(c, {}).slot < 0 ? ['weather.use', {}] : null,
+    gen: () => ({ side: 'right' }),
+    run(c, a) {
+      const { t, slot } = locate(c, a);
+      return A.insertOps(t, list => {
+        list[slot].mode = sides.indexOf(a.side);
         return list;
       });
     } },

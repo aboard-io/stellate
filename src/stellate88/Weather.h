@@ -9,6 +9,8 @@ struct InsertSlot;
 struct WeatherReport {
     int issue = 0;
     int slot = -1, forecast = -1, landed = 0, seconds = 0;
+    int target = 0, storm = 0;
+    float impact = 0;
     float cloud = 0, wind = 0, fog = 0, drop = 0, fall = 0, splash = 0;
     float elapsed = 0, hat = 0;
 };
@@ -23,10 +25,12 @@ private:
     struct Drop {
         int at = 0, side = 0, channel = 0;
         bool onset = false;
-        float size = 0;
+        float size = 0, weight = 0;
     } source, falling, playing;
 
     int head = 0, grain = 0, hold = 0;
+    int umbrella = 0, automatic = 0;
+    int rest = 0, lull = 0;
     int strike = 0, since = -1, delay = 0;
     float depth = -1, booked = 0;
     float peak = 0, light = 0, level = 0, brightness = 0;

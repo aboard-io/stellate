@@ -27,6 +27,26 @@ module.exports = (H, assert) => {
       for (let i = 0; i < 7; ++i) doc.undo();
       assert.equal(JSON.stringify(list(t)), before);
     },
+    async 'weather: the umbrella belongs to its track and has one step of undo'() {
+      const t = 1, id = 'weather.umbrella';
+      assert(!C.can(id, { t, side: 'right' }));
+      use({ t, preset: 'storm' });
+      const read = () => list(t).find(x => x.type === 'WEATHER');
+      const before = JSON.stringify(list(t));
+      assert(!C.can(id, { t, side: 'constructor' }));
+      assert(!C.can(id, { t: 99, side: 'left' }));
+      C.exec(id, { t, side: 'right' });
+      assert.equal(read().mode, 2);
+      assert.deepEqual(window.S88Schema.validate(M.song), []);
+      doc.undo();
+      assert.equal(JSON.stringify(list(t)), before);
+      const script = 'weather.umbrella t=1 side="left"';
+      const result = await window.S88Spl.run(script, A.splHost);
+      assert(result.ok);
+      assert.equal(read().mode, 1);
+      C.exec(id, { t, side: 'auto' });
+      assert.equal(JSON.stringify(list(t)), before);
+    },
     'weather: rejects bad settings and never replaces another insert'() {
       const t = 0;
       for (let i = 0; i < 3 && A.insertFree(list(t)) < 3; ++i)

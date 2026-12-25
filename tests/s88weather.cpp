@@ -29,6 +29,7 @@ void setup(int wind, int rain, int fog, int thunder, int far = 0) {
     fx.reset();
     slot.type = INS_WEATHER;
     slot.mix = 100;
+    slot.mode = 0;
     slot.p[0] = float(wind);
     slot.p[1] = float(rain);
     slot.p[2] = float(fog);
@@ -86,9 +87,26 @@ int main() {
           "negative peak inside a window starting on the eighth, opposite the umbrella");
     check(!energy(a.r, 7124, beat - 7124), "nothing lands early");
     setup(0, 100, 0, 0);
+    a.hit(7123, -0.06f);
+    a.hit(19000, 0.7f);
+    const auto small = play(a, 0, 18000);
+    slot.mode = 2;
+    const auto moved = play(a, 18000, beat);
+    check(small.drop < fall.drop && moved.forecast == 1 && moved.target == 1,
+          "quieter peak, smaller drop, same destination after a move");
+    const auto both = play(a, beat, beat + 100);
+    check(both.impact == small.drop && both.landed == 1 && both.target == -1 &&
+          absf(a.r[beat]) > 5 * absf(a.l[beat]), "old drop lands as the new one sets off");
+    slot.mode = 1;
+    const int landing = beat + beat/2;
+    const auto left = play(a, beat + 100, landing + 300);
+    check(left.forecast == -1 && left.landed == -1 &&
+          energy(a.l, landing, 300) > 10 * energy(a.r, landing, 300),
+          "the next grain sounds on the newly uncovered side");
+    setup(0, 100, 0, 0);
     a.tone(9000, 0.2f);
     const auto bright = play(a, 0, 18000);
-    check(bright.forecast == 1 && bright.drop > fall.drop, "treble changes forecast and weight");
+    check(bright.forecast == 1 && bright.drop > small.drop, "treble changes forecast and weight");
     for (int i = 18000; i < length; ++i) a.hit(i, 0);
     play(a, 18000, beat + 3500);
     check(energy(a.l, beat, 3500) > 10 * energy(a.r, beat, 3500), "this time the left boot sounds");
@@ -132,6 +150,30 @@ int main() {
         check(!energy(a.r, boom+22, length-boom-22), "no feedback or retrigger");
     }
 
+    // A note already sounding when the rest ends is no new attack.
+    setup(0, 0, 0, 100);
+    a.hit(0, 0.7f);
+    for (int i = 9*beat; i < length; ++i) a.hit(i, 0.5f);
+    check(!play(a, 0, length).seconds, "a held sound cannot book a return after the rest");
+
+    setup(0, 0, 0, 100);
+    for (int run = 1; run <= 5; ++run) {
+        a.clear();
+        for (int i = 0; i < length; i += beat) a.hit(i, 0.7f);
+        const auto booked = play(a, 0, 1);
+        check(booked.seconds == 1 && booked.storm == (run - 1) % 4 + 1,
+              "four successive forecasts, one per booking");
+        const auto last = play(a, 1, rate + 30720);
+        check(last.hat == 1 && last.seconds == 1, "cap stays up through the last sample of the roll");
+        const auto gap = play(a, rate + 30720, length);
+        check(!gap.seconds && !gap.hat && gap.storm == booked.storm,
+              "a steady beat leaves room for the rain");
+    }
+    a.clear();
+    play(a, 0, length);
+    a.hit(0, 0.8f);
+    check(play(a, 0, 1).storm == 1, "a lull starts a fresh bulletin");
+
     setup(57, 80, 75, 86, 1);
     a.tone(170, 0.18f);
     for (int i = 337; i < length; i += 35001) a.hit(i, 0.9f);
@@ -153,7 +195,7 @@ int main() {
     studio.prepare(rate, 128);
     check(studio.setSong(Json::parse(R"({
         "v":4, "bpm":120, "tracks":[{"name":"Pier", "mode":0, "level":80,
-        "inserts":[{"type":"WEATHER","on":1,"p":[40,85,30,50,1],"mix":70}],
+        "inserts":[{"type":"WEATHER","mode":2,"on":1,"p":[40,85,30,50,1],"mix":70}],
         "patch":{"algo":11,"level":90,"ops":[{"type":"OSC","level":90,"ratio":1}]},
         "patterns":[{"len":16,"notes":[{"s":0,"n":60,"l":6,"v":100}]}]}],
         "scenes":[{"name":"A","pats":[0]}],
@@ -166,7 +208,8 @@ int main() {
     const auto status = Json::parse(studio.statusJson(false));
     const auto& sky = status["weather"][size_t(0)];
     check(sky["slot"].integer(-1) == 0 && sky["drop"].num(0) > 0 &&
-          sky["fall"].num(0) > 0 && sky["issue"].integer(0) == 1,
+          sky["fall"].num(0) > 0 && sky["forecast"].integer(0) == 1 &&
+          sky["target"].integer(0) == -1,
           "the live report identifies the slot and the falling grain");
     return failed != 0;
 }
