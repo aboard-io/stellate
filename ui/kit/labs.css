@@ -169,7 +169,7 @@
 .dl-tuning { display: flex; flex-direction: column; gap: 6px; }
 .dl-ruler { display: block; width: 100%; height: 72px; border: var(--b1); border-radius: var(--r); cursor: ew-resize; touch-action: pan-y; }
 .dl-tries { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; } .dl-tries .dl-goes-t { align-self: center; }
-.dl-try { display: flex; flex-direction: column; gap: 2px; max-width: 270px; padding: 4px 8px; border: var(--b1); border-radius: 8px; background: var(--surf); color: var(--ink); text-align: left; cursor: pointer; font: 400 12px/1.3 var(--sans); } .dl-try b { font: 600 12px var(--sans); } .dl-try span { font: 400 12px var(--sans); } .dl-try i { font-style: normal; color: var(--mut); } .dl-try.on { background: var(--pl-ink); color: #fff; } .dl-try.on i { color: #111; }
+.dl-try { display: flex; flex-direction: column; gap: 2px; max-width: 270px; padding: 4px 8px; border: var(--b1); border-radius: 8px; background: var(--surf); color: var(--ink); text-align: left; cursor: pointer; font: 400 12px/1.3 var(--sans); } .dl-try b { font: 600 12px var(--sans); } .dl-try span { font: 400 12px var(--sans); } .dl-try i { font-style: normal; color: var(--mut); } .dl-try.on { background: var(--pl-ink); color: #fff; } .dl-try.on i { color: inherit; }
 .dl-voices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .dl .dl-voice { gap: 8px; border-top: 4px solid var(--dl); }
 .dl-num { flex: 0 0 auto; border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; background: var(--dl); color: var(--dl-ink, #fff); font: 600 13px var(--sans); }
