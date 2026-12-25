@@ -5,7 +5,8 @@ use "presets"
 let presets = []
 
 # The other plucked instruments modelled the same way (docs/GUITAR.md section 8): a harp, a ukulele, a banjo and a sitar
-# fitted to recordings; a mandolin, an oud, a koto and a hammered dulcimer worked out from their strings and a relative's box.
+# fitted to recordings; a mandolin, an oud, a koto, a hammered dulcimer and the fifteen after them worked out from
+# their strings and a relative's box.
 def plucked(name, place, wave, cons, about)
   return patch(fill({name: name,
     patch: {filter: 0, slop: 0, ops: [{type: "GUITAR", wave: wave, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: cons}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
@@ -480,6 +481,63 @@ push(presets, plucked("Oud, model", {
   about: "Gut-like strings on a deep bowl with no frets.",
 }, 11, 50, "the model shapes its own decay: pairs of strings stopped by the finger alone"))
 
+push(presets, plucked("Pipa, model", {
+  cat: "Guitar", group: "Lutes", home: 57, tags: ["pick"],
+  about: "Four steel strings under false nails: hard, bright and quick, with a dry wooden body.",
+}, 20, 40, "the model shapes its own decay: each string's own fall over a small solid body"))
+
+push(presets, plucked("Biwa, model", {
+  cat: "Guitar", group: "Lutes", home: 52, tags: ["pick"],
+  about: "Slack silk struck by a broad wooden plectrum, buzzing on frets as wide as a finger.",
+}, 21, 40, "the model shapes its own decay: the string buzzes on the fret while its swing lasts"))
+
+push(presets, plucked("Bouzouki, model", {
+  cat: "Guitar", group: "Lutes", home: 62, tags: ["pick"],
+  about: "Four pairs of steel on a long neck, the two low pairs in octaves.",
+}, 25, 40, "the model shapes its own decay: pairs beating as they fall, the low ones with an octave"))
+
+push(presets, plucked("Tres, model", {
+  cat: "Guitar", group: "Lutes", home: 64, tags: ["pick"],
+  about: "The Cuban guitar of three pairs, two of them in octaves: loud, sweet and in front.",
+}, 26, 50, "the model shapes its own decay: three pairs, two of them in octaves"))
+
+push(presets, plucked("Cavaquinho, model", {
+  cat: "Guitar", group: "Lutes", home: 74, tags: ["pick"],
+  about: "Four short steel strings on a very small box: the bright chop of samba and choro.",
+}, 27, 30, "the model shapes its own decay: a short ring from a very small box"))
+
+push(presets, plucked("Charango, model", {
+  cat: "Guitar", group: "Lutes", home: 76, tags: ["finger"],
+  about: "Ten nylon strings in five pairs on a tiny round-backed box, for strumming at full speed.",
+}, 28, 40, "the model shapes its own decay: pairs of short nylon strings, soon gone"))
+
+push(presets, plucked("Saz, model", {
+  cat: "Guitar", group: "Lutes", home: 57, tags: ["pick"],
+  about: "Three courses of thin steel on a long neck, brushed with a flake of cherry bark.",
+}, 29, 60, "the model shapes its own decay: thin steel at a low pull rings long"))
+
+push(presets, plucked("Theorbo, model", {
+  cat: "Guitar", group: "Lutes", home: 50, tags: ["finger"],
+  about: "A long-necked bass lute in gut: six strings to stop, and eight long ones that ring on below.",
+}, 30, 50, "the model shapes its own decay: gut strings, the longest ringing the longest"))
+
+push(presets, plucked("Tumbi, model", {
+  cat: "Guitar", group: "Lutes", home: 67, tags: ["finger"],
+  about: "One thin wire over goatskin on a gourd, flicked by a fingernail.",
+}, 34, 0, "the model shapes its own decay: the skin takes the wire's energy quickly"))
+
+# ---- strings under a steel bar: legato notes slide
+
+push(presets, plucked("Dobro, model", {
+  cat: "Guitar", group: "Acoustic guitar", home: 55, tags: ["pick", "slide"], patch: {glide: 60, glideMode: 1},
+  about: "A steel bar on six strings over an aluminium cone; notes slide into one another.",
+}, 32, 60, "the model shapes its own decay: the bar lets each string ring and slide"))
+
+push(presets, plucked("Pedal steel, model", {
+  cat: "Guitar", group: "Electric guitar", home: 64, tags: ["pick", "slide"], patch: {glide: 90, glideMode: 1},
+  about: "A bar, a pickup and no body: long notes that glide and never land on a fret.",
+}, 33, 50, "the model shapes its own decay: a pickup and no body to take the string's energy"))
+
 # ---- harps and zithers
 
 push(presets, patch({
@@ -535,3 +593,25 @@ push(presets, plucked("Dulcimer, model", {
   cat: "Guitar", group: "Harps and zithers", tags: ["hammer"],
   about: "Light hammers on courses of steel strings that nothing damps.",
 }, 13, 60, "the model shapes its own decay: three strings a key, undamped"))
+
+push(presets, plucked("Guqin, model", {
+  cat: "Guitar", group: "Harps and zithers", home: 45, tags: ["finger"], patch: {glide: 70, glideMode: 1},
+  about: "Seven strings on a long lacquered board: quiet, low, and slid from note to note by the thumb.",
+}, 22, 30, "the model shapes its own decay: long strings on a hollow board"))
+
+push(presets, plucked("Guzheng, model", {
+  cat: "Guitar", group: "Harps and zithers", home: 62, tags: ["pick"],
+  about: "Twenty-one steel strings under nylon on moving bridges: bright, long and flowing.",
+}, 23, 60, "the model shapes its own decay: long steel strings on a hollow board"))
+
+push(presets, plucked("Qanun, model", {
+  cat: "Guitar", group: "Harps and zithers", home: 69, tags: ["pick"],
+  about: "Three nylon strings to a note, a bridge on fish skin and two quick picks.",
+}, 24, 50, "the model shapes its own decay: the skin under the bridge takes the strings' energy quickly"))
+
+# ---- a bowed string plucked
+
+push(presets, plucked("Plucked cello, model", {
+  cat: "Strings", group: "Cello", home: 43, tags: ["finger"],
+  about: "A cello played with the flesh of a finger: round, woody and soon gone, as in keroncong.",
+}, 31, 40, "the model shapes its own decay: flesh on an ebony board stops the string"))

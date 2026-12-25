@@ -63,14 +63,14 @@ double lossOf(const Skin& s, const Play& p) {
 double tunedOf(const Play& p) { return p.tune * (1 + .12 * p.press); }
 double interp(const double (&a)[3], double u) { return u < 1 ? a[0] + (a[1] - a[0]) * u : a[1] + (a[2] - a[1]) * (u - 1); }
 
-void blow(Hit& h, const Skin& s, const Play& p, double force) {
+void blow(Hit& h, const Skin& s, const Play& p, double force, int from = 0, int count = NMODE) {
     double w[NSTROKE]; stroke(s, p.place, w);
     const double v = std::clamp(double(p.vel), .02, 1.) * 127, u = v < 80 ? (v - 33) / 47 : 1 + (v - 80) / 32;
     const double amp = s.gain * s88m::pow(10., interp(s.lev, u) / 20) * force;
     const double lfc[3] = { s88m::log(s.fc[0]), s88m::log(s.fc[1]), s88m::log(s.fc[2]) };
     const double fc = s88m::exp(interp(lfc, u)) * s88m::pow(4., (p.hard - .5) * 2), fm = s.fc[1];
     double e = 0;
-    for (int j = 0; j < s.nMode; ++j) {
+    for (int j = from; j < std::min(s.nMode, from + count); ++j) {
         double g = 0; for (int i = 0; i < s.nStroke; ++i) g += w[i] * s.g[i][j];
         const double f = s.hz[j]; // (the blow's spectrum against the mf one's the sizes were measured at)
         g *= amp * std::sqrt((1 + (f / fm) * (f / fm)) / (1 + (f / fc) * (f / fc))) * (1 + .05 * dice(h));
@@ -184,7 +184,7 @@ void render(Hit& h) {
 }
 } // namespace
 
-void start(float* mem, const Skin& s, const Play& p) {
+void start(float* mem, const Skin& s, const Play& p, float force) {
     Hit& h = hitOf(mem);
     std::memset(mem, 0, sizeof(Hit));
     h.sr = p.sr; h.p = p; h.skin = &s; h.nz = (p.seed ? p.seed : 1u) * 2654435761u | 1u;
@@ -204,7 +204,7 @@ void start(float* mem, const Skin& s, const Play& p) {
     h.mulF = float(s88m::exp(-2 * std::max(fall, 4.) * 1.6 * CHUNK / p.sr)); h.mulS = float(s88m::exp(-2 * std::max(fall, 4.) * .5 * CHUNK / p.sr));
     h.wire = float(s.wire); h.swingK = float(1 - s88m::exp(-1 / (.012 * p.sr))); h.follow = 1;
     if (s.grains > 0) { h.grainRate = float(s.grains / p.sr); h.grainMul = float(s88m::exp(-1 / (.0011 * p.sr))); h.grainAmp = .8f; }
-    blow(h, s, p, 1);
+    blow(h, s, p, double(force));
     h.gl = 0; h.at = CHUNK;
 }
 void control(float* mem, const Skin& s, const Play& p) {
@@ -219,10 +219,15 @@ float tick(float* mem, float push) {
     if (push != 0 && std::isfinite(push)) h.in[h.at] = kind::clip(push, -1, 1);
     return h.out[h.at++];
 }
+void again(float* mem, const Skin& s, const Play& p, float force, int from, int count) {
+    Hit& h = hitOf(mem); h.skin = &s;
+    blow(h, s, p, double(force), from, count); h.quiet = 0;
+}
+int floats() { return int((sizeof(Hit) + 63) / 64 * 16); }
 bool done(const float* mem) { return reinterpret_cast<const Hit*>(mem)->over; }
 
 #ifdef GUITAR_FIT
-static Skin kept[64]; static bool have[64];
+static Skin kept[128]; static bool have[128];
 void read(int which, const char* path) {
     Skin& p = kept[which]; p = Skin {}; have[which] = true;
     FILE* f = std::fopen(path, "r"); if (!f) { std::fprintf(stderr, "no %s\n", path); std::exit(1); }
@@ -241,7 +246,7 @@ void read(int which, const char* path) {
     }
     std::fclose(f);
 }
-const Skin& skinOf(int which) { return which >= 0 && which < 64 && have[which] ? kept[which] : SKINS[std::clamp(which, 0, NSKINS - 1)]; }
+const Skin& skinOf(int which) { return which >= 0 && which < 128 && have[which] ? kept[which] : SKINS[std::clamp(which, 0, NSKINS - 1)]; }
 #else
 const Skin& skinOf(int which) { return SKINS[std::clamp(which, 0, NSKINS - 1)]; }
 #endif

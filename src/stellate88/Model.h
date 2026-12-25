@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "BowedModels.h"
 #include "Tracks.h"
 #include "SongLimits.h"
 #include "ExternalNode.h"
@@ -60,6 +61,7 @@ enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VO
               OP_STRUCK, // (STRUCK: struck and plucked keyboards, bars and bells by physical model, StruckKeys.h; docs/STRUCK.md)
               OP_NET, // (NET: Neural 9's graph, units joined two-way, a patch or a cube of them; Net.h, docs/MODELLER.md)
               OP_WILD, // (WILD: people, birds, machines and strange bodies by physical description, Wild.h; docs/WILD.md)
+              OP_HAND, // (HAND: what is struck, scraped, shaken and rubbed by hand, stroke by stroke, Hand.h; docs/HANDS.md)
               OP_TYPE_COUNT };
 // PULSE&TRI and PULSE&TRI&SAW (section 24): the STELLATE 84's other AND-ed waves, at 11 and 12 (8..10 were version 1's tables:
 // an OSC with one of those loads as a TABLE)
@@ -908,7 +910,7 @@ inline bool bowedOnly(const Patch& P) {
     bool any = false;
     for (const Op& o : P.ops) {
         if (o.type == OP_OFF) continue;
-        if (o.type != OP_PHYS || o.wave < 9 || o.wave > 12) return false;
+        if (o.type != OP_PHYS || kind::bowedOf(o.wave) < 0) return false; // (Kinds.h bowedOf)
         any = true;
     }
     return any;

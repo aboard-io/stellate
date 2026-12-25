@@ -1,0 +1,155 @@
+{
+  "id": "model/struck/tap-shoes",
+  "title": "Tap shoes",
+  "sentence": "Two loose plates of metal on each shoe, and a wooden floor to be the drum.",
+  "sound": "patches:tap-shoes-model",
+  "chain": {
+    "makes": "An aluminium plate under the toe and one under the heel strike the boards.",
+    "shapes": "The boards, and the air under the boards.",
+    "stands": "Heard from the front row."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "C#4",
+      "D4"
+    ],
+    "riff": "C4, C#4, E4; C4, C#4, E4; F4, C#4; C4, C4, C#4, F#4; F4, F4; G4; D4-",
+    "bpm": 138,
+    "how": "A key is a step, not a note. The shuffle and the flap are two taps already."
+  },
+  "question": "Is the instrument the shoe or the floor?",
+  "defines": [
+    {
+      "what": "A weight that comes down on boards",
+      "listen": "Under each bright tick there is a thump, low and short.",
+      "on": "makes",
+      "at": [
+        0.35,
+        0.35
+      ],
+      "remove": {
+        "model": "claps"
+      },
+      "then": "Palms in the air. No floor, and no thump.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          60,
+          200
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A floor that answers",
+      "listen": "A wooden knock comes up under each tick.",
+      "on": "shapes",
+      "at": [
+        0.5,
+        0.7
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "A stone floor. Nothing comes back but the tick.",
+      "measure": {
+        "name": "band",
+        "of": [
+          200,
+          600
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A hard landing",
+      "listen": "The plate meets the wood flat and fast.",
+      "on": "makes",
+      "at": [
+        0.35,
+        0.35
+      ],
+      "remove": {
+        "strike": 0
+      },
+      "then": "The weight taken off. The edge of the tick goes.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Leather",
+      "say": "Hardly any strike at all, on dead boards.",
+      "set": {
+        "strike": 0,
+        "damp": 100
+      }
+    },
+    {
+      "name": "A hollow stage",
+      "say": "The boards ring on.",
+      "set": {
+        "damp": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/finger-snaps",
+      "why": "the hands of the same dancer"
+    },
+    {
+      "to": "model/skin/timbales",
+      "why": "another who plays the shell"
+    },
+    {
+      "to": "model/struck/washboard",
+      "why": "thimbles in place of taps"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It grew in America from African, Irish and other step dances, danced by people who had to make their own drums. It grew up alongside jazz.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It can be danced with no music at all: the taps are the music.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Tap dance",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The plates are worked out as small free plates, the floor as a stiff panel. One size of shoe, one floor."
+  },
+  "care": {
+    "whose": "Black American dancers first of all, whose steps were often taken without their names.",
+    "say": "A step belonged to whoever made it up. The ones here are the plain ones that every class begins with."
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "id": "model/plucked/cavaquinho",
+  "title": "Cavaquinho",
+  "sentence": "A guitar for a child's arm with four steel strings: the chatter on top of a samba.",
+  "sound": "patches:cavaquinho-model",
+  "chain": {
+    "makes": "A pick brushes four short steel strings, down and up without rest.",
+    "shapes": "A box no bigger than a ukulele's.",
+    "stands": "Heard from in front, close."
+  },
+  "play": {
+    "keys": [
+      "D4",
+      "B4",
+      "D5"
+    ],
+    "riff": "G4+B4+D5, G4+B4+D5?; G4+B4+D5; _; G4+B4+D5; G4+B4+D5, F4+A4+D5, F4+A4+D5?; F4+A4+D5; _; F4+A4+D5; F4+A4+D5, E4+G4+B4+D5, D4+F#4+C5; D4+F#4+C5; _; D4+F#4+C5; G4+B4+D5-",
+    "bpm": 104,
+    "how": "The wrist never stops. Leave out strokes, not time."
+  },
+  "question": "What does the smallest string instrument in the band do that the largest drum cannot?",
+  "defines": [
+    {
+      "what": "Steel on a tiny box",
+      "listen": "High, tight and glittering.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "ukulele"
+      },
+      "then": "The same box with nylon strings is a ukulele. The glitter goes and it smiles.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A stiff pick",
+      "listen": "Each stroke has a click of its own that keeps time.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pick": 0
+      },
+      "then": "A thumb. The strokes run together.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A string left to ring",
+      "listen": "The chord hangs in the air until the next stroke.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "The left hand lifts, and the chord becomes a scratch. Players do that on every second stroke.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Over the neck",
+      "say": "Plucked in the middle of the string, sweet and small.",
+      "set": {
+        "pluck": 127
+      }
+    },
+    {
+      "name": "Lined with tin",
+      "say": "All of the box, and more.",
+      "set": {
+        "body": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "patches:ukulele-model",
+      "why": "what it became in Hawaii"
+    },
+    {
+      "to": "model/skin/surdo",
+      "why": "the other end of the band"
+    },
+    {
+      "to": "model/plucked/charango",
+      "why": "the small one of the Andes"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It came from Portugal, where the machete and the braguinha are its near relations, to Brazil and Cape Verde. The ukulele descends from the ones that reached Hawaii.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Cavaquinho",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. A fitted ukulele's box, under strings worked out for steel."
+  },
+  "care": {
+    "whose": "The players of choro, samba and morna, and of the Portuguese north.",
+    "say": "In Java the cak of a kroncong band is its near twin. The chords here are ordinary ones."
+  }
+}

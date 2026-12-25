@@ -1,0 +1,135 @@
+{
+  "id": "model/skin/cuica",
+  "title": "Cuica",
+  "sentence": "A drum that is rubbed from the inside, and laughs.",
+  "sound": "patches:cuica-model",
+  "chain": {
+    "makes": "A damp cloth pulls along a thin stick that is tied to the middle of the skin. It sticks and slips.",
+    "shapes": "A skin on a small metal shell. A thumb on the outside bends the note.",
+    "stands": "Heard from a few steps in front."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "E4",
+      "A4"
+    ],
+    "riff": "E4; G4, E4; _, A4; G4, E4; D4; _; E4, E4, B4- A4; E4-",
+    "bpm": 104,
+    "how": "Two pitches are enough, high and low, pushed and pulled. Slide between them."
+  },
+  "question": "How can a drum hold a note?",
+  "defines": [
+    {
+      "what": "Rubbed, not struck",
+      "listen": "The note lasts as long as the arm moves, and squeals like a voice.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "model": "surdo"
+      },
+      "then": "The same family of skin, hit with a beater.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A cloth just damp enough",
+      "listen": "It catches at once, and the note leaps up out of the skin.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "wet": 0
+      },
+      "then": "Bone dry. It takes longer to catch.",
+      "measure": {
+        "name": "opens",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "A firm grip",
+      "listen": "The cloth holds the stick hard, so that the skin is driven and not brushed.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "rub": 0
+      },
+      "then": "Barely held. It only squeaks at the top.",
+      "measure": {
+        "name": "bright",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Pushed and pulled",
+      "say": "The arm going both ways: the laugh.",
+      "set": {
+        "to-and-fro": 100
+      }
+    },
+    {
+      "name": "Soaked",
+      "say": "It slides, and nothing much happens.",
+      "set": {
+        "wet": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/skin/surdo",
+      "why": "the beat it laughs at"
+    },
+    {
+      "to": "model/bowed/violin",
+      "why": "the other thing that sticks and slips"
+    },
+    {
+      "to": "model/plucked/cavaquinho",
+      "why": "the strings of the same band"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Where it came from is disputed: Bantu Africa by way of slavery, or Spain and Portugal, or Muslim traders. Friction drums exist in all of these.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Cuica",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The stick and slip is that of a bow, given a skin in place of a string. The laugh is the arm's to-and-fro."
+  },
+  "care": {
+    "whose": "The samba schools of Rio, and before them perhaps the Bantu peoples of Angola and Congo.",
+    "say": "Cartoons use it for monkeys. In a samba it carries a tune."
+  }
+}

@@ -557,6 +557,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [HALL](ref-inserts.md#hall), Insert effects
 - [HALL 16](ref-inserts.md#hall-16), Insert effects
 - [hand](ref-articulations.md#hand), Articulations
+- [HAND](ref-operators.md#hand), Operators
 - [Hand transition](../song-format.md#hand-transition), The song format
 - [Handwriting](../studios.md#handwriting), Studios and rooms
 - [Hang the tape](../studios.md#hang-the-tape), Studios and rooms

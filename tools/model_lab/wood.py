@@ -122,7 +122,7 @@ def fit(bin_, P, gaps):
         txt.append(f'constexpr Mode {n}[] = {{ // {len(M)} of the wood, then 4 x 25 of the strings')
         A = np.vstack([M, S]); txt += ['    ' + ' '.join(mode_text(m) for m in A[i:i + 6]) for i in range(0, len(A), 6)]; txt.append('};')
         print(inst, len(M), 'modes')
-    txt.append('struct Table { const Mode* m; int wood, strings; float gain; }; // (gain: as loud as the bare bridge)'); txt.append('constexpr Table TABLES[4] = { ' + ', '.join('{ %s, %d, %d, %.3ff }' % n for n in names) + ' };'); txt.append('} }')
+    txt.append('constexpr Table TABLES[4] = { ' + ', '.join('{ %s, %d, %d, %.3ff }' % n for n in names) + ' };'); txt.append('} }')
     OUT.write_text('\n'.join(txt) + '\n')
 
 

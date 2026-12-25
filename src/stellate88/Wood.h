@@ -14,6 +14,7 @@ namespace s88 {
 namespace wood {
 constexpr int maxModes = 672, lanes = 8, courses = 4, partials = 25, courseN = 32;
 struct Mode { float hz, q, a, side; }; // its pitch, its Q, the height of its peak (its sign is its phase), how far it leans to one ear
+struct Table { const Mode* m; int wood, strings; float gain; }; // (gain: as loud as the bare bridge)
 
 // one instrument at one rate: made off the audio thread, read by every track
 struct Voicing {
@@ -21,7 +22,7 @@ struct Voicing {
     alignas(32) float cr[maxModes] = {}, ci[maxModes] = {}, gl[maxModes] = {}, gr[maxModes] = {};
     float gain = 1, b0 = 0, b1 = 0, a1 = 0, a2 = 0; // above the modes: straight through a high-pass
 };
-// model: 0 violin, 1 viola, 2 cello, 3 double bass
+// model: as Kinds.h bowedOf numbers them; the first four fitted (WoodTables.h), the rest worked out (FiddleTables.h)
 void make(Voicing& v, int model, double sr);
 // any body (a guitar's box, a drum's shell): `wood` modes, then `strings` in 25s for each open string; size 2 is an octave down.
 // No memory is taken, so it can be made again while it sounds

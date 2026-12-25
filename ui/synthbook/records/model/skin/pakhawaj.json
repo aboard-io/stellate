@@ -1,0 +1,156 @@
+{
+  "id": "model/skin/pakhawaj",
+  "title": "Pakhawaj",
+  "sentence": "A long barrel on its side: dough on the left skin, iron on the right.",
+  "sound": "patches:pakhawaj-model",
+  "chain": {
+    "makes": "The whole open palm, let fall. No fingertips, no hurry.",
+    "shapes": "A long wooden barrel. Fresh dough weighs down the bass skin, and a black spot tunes the treble.",
+    "stands": "Heard from in front, a few steps off."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "D4",
+      "G4"
+    ],
+    "riff": "G4; D#4, F#4, A4; D4; G#4; A#4; C4; D#4, F#4, D4; E4; G4-",
+    "bpm": 66,
+    "how": "Say the syllables first. The hand only repeats what the mouth has said."
+  },
+  "question": "How does a skin come to have a clear note?",
+  "defines": [
+    {
+      "what": "Weight on both skins",
+      "listen": "The dough makes the left deep; the iron spot makes the right ring in tune.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "surdo"
+      },
+      "then": "Bare skins, not weighted at all. There is a boom, and no note.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Open strokes that ring",
+      "listen": "The palm bounces off and leaves the skin to sing.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "The palm stays down.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Nothing leaning on it",
+      "listen": "The upper notes of the skin are free.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "press": 127
+      },
+      "then": "A heel of the hand on the skin. The upper notes choke.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Near the rim",
+      "say": "Thin, and full of overtones.",
+      "set": {
+        "place": 0
+      }
+    },
+    {
+      "name": "Struck hard",
+      "say": "More stick than palm.",
+      "set": {
+        "strike": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/skin/tabla",
+      "why": "perhaps its child, cut in two"
+    },
+    {
+      "to": "model/skin/mridangam",
+      "why": "its southern cousin"
+    },
+    {
+      "to": "model/plucked/sitar",
+      "why": "from the same halls, later"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It is the drum of dhrupad, the grave old way of singing in the north.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "The tabla is widely told to be a barrel drum like this one, cut in half.",
+        "sure": "told",
+        "from": [
+          1
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Pakhavaj",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Wikipedia contributors",
+        "title": "Mridangam",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The iron spot is our tabla's, which was fitted to a recorded pair; the dough and the barrel are worked out."
+  },
+  "care": {
+    "whose": "The players of dhrupad, and of the temples of Nathdwara and elsewhere.",
+    "say": "It is an instrument of worship before it is one of the stage. The strokes are named here as most schools say them, and schools differ."
+  }
+}

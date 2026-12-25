@@ -1,0 +1,150 @@
+{
+  "id": "model/plucked/tumbi",
+  "title": "Tumbi",
+  "sentence": "One string, one finger, and four notes that everybody in Punjab knows.",
+  "sound": "patches:tumbi-model",
+  "chain": {
+    "makes": "The nail of the first finger flicks a single wire outward and back, very fast.",
+    "shapes": "A skin the size of a palm on a small gourd or wooden bowl.",
+    "stands": "Heard from in front, close."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "E4",
+      "G4"
+    ],
+    "riff": "G4; G4, G4, E4; G4; A4; G4; E4; C4; D4; D4, D4, C4; D4; E4; D4; C4- G4; G4, G4, E4; G4; A4; G4; E4; C4-",
+    "bpm": 100,
+    "how": "Keep the finger going like a sewing machine and move the other hand as little as you can."
+  },
+  "question": "How can one string sound so busy?",
+  "defines": [
+    {
+      "what": "A palm of skin, and nothing under it",
+      "listen": "It has no bottom at all, only a bright quack.",
+      "on": "shapes",
+      "at": [
+        0.86,
+        0.5
+      ],
+      "remove": {
+        "model": "nylon"
+      },
+      "then": "A guitar's box, and there are low notes in the room again.",
+      "measure": {
+        "name": "band",
+        "of": [
+          60,
+          200
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Gone almost at once",
+      "listen": "The skin takes all the string has in a quarter of a second, so strokes can follow like drops.",
+      "on": "shapes",
+      "at": [
+        0.86,
+        0.6
+      ],
+      "remove": {
+        "decay": 100
+      },
+      "then": "It rings on, and the quick strokes turn to mud.",
+      "measure": {
+        "name": "ring",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "The edge of a nail",
+      "listen": "A tick begins every stroke.",
+      "on": "makes",
+      "at": [
+        0.78,
+        0.5
+      ],
+      "remove": {
+        "pick": 0
+      },
+      "then": "The pad of the finger. The tick goes and so does the drive.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Muted",
+      "say": "A stick on a string.",
+      "set": {
+        "decay": 0
+      }
+    },
+    {
+      "name": "A bigger skin",
+      "say": "More of the drum.",
+      "set": {
+        "body": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "patches:banjo-model",
+      "why": "a larger skin, more strings"
+    },
+    {
+      "to": "model/skin/dhol",
+      "why": "the drum beside it"
+    },
+    {
+      "to": "model/plucked/saz",
+      "why": "a long neck and a drone"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Lal Chand Yamla Jatt made the tumbi known in the middle of the twentieth century, and Kuldeep Manak and Amar Singh Chamkila after him.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It has been the hook of a good many bhangra and pop records since.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Tumbi",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. A fitted banjo head made half the size, under a string worked out."
+  },
+  "care": {
+    "whose": "Punjabi folk singers, on both sides of the border.",
+    "say": "The lick here is ours, on five notes. The famous ones belong to the songs they come from."
+  }
+}

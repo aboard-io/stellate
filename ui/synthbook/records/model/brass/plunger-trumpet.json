@@ -1,0 +1,160 @@
+{
+  "id": "model/brass/plunger-trumpet",
+  "title": "Plunger trumpet",
+  "sentence": "The rubber end of a plumber's plunger, and a trumpet that learned to talk.",
+  "sound": "patches:plunger-trumpet-model",
+  "chain": {
+    "makes": "Lips in a trumpet's mouthpiece, often with a growl in the throat.",
+    "shapes": "A trumpet's bore and bell, and a rubber cup that opens and shuts over it.",
+    "stands": "Heard from in front, in a small loud room."
+  },
+  "play": {
+    "keys": [
+      "E4",
+      "Bb4",
+      "D5"
+    ],
+    "riff": "Bb4! _ G4; Bb4; C#5; D5- _ Bb4; G4; F4! E4 _ G4; Bb4! D5; C#5; Bb4; G4 F4; E4-",
+    "bpm": 108,
+    "how": "Say the word first, then play it: open the hand on the vowel and shut it for the consonant."
+  },
+  "question": "Which word did the trumpet just say?",
+  "defines": [
+    {
+      "what": "A cup over the bell",
+      "listen": "Wah: the note opens as it is struck and shuts as it ends.",
+      "on": "shapes",
+      "at": [
+        0.88,
+        0.5
+      ],
+      "remove": {
+        "mute": 0
+      },
+      "then": "The hand comes away. It is an open trumpet, and has no mouth.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Lips driven hard",
+      "listen": "A brassy edge for the cup to open and close on.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "brass": 0
+      },
+      "then": "A soft, round tone. The cup has nothing to chew.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A hard consonant",
+      "listen": "The tongue makes the t or the d of the word.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "tongue": 0
+      },
+      "then": "No tongue: all vowel, and the word is lost.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Only the hand",
+      "say": "Half the stopper: a harmon mute.",
+      "set": {
+        "mute": 85
+      }
+    },
+    {
+      "name": "Blown to bits",
+      "say": "All the breath there is, shut in behind rubber.",
+      "set": {
+        "breath": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/brass/trumpet",
+      "why": "the same with nothing on it"
+    },
+    {
+      "to": "patches:plunger-trombone-model",
+      "why": "the other half of the conversation"
+    },
+    {
+      "to": "synth/analog/tb303",
+      "why": "a filter that opens and shuts, and no lips"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "A plunger in front of the bell gives vowels when it moves and a dull tone when it is still. Short loud notes close to the bell burst.",
+        "sure": "known",
+        "from": [
+          1
+        ]
+      },
+      {
+        "say": "Players often growl as they use it, from the back of the tongue.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Trumpet",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Wikipedia contributors",
+        "title": "Mute (music)",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The cup is a door that opens with each note and shuts with it. A real hand is never so regular."
+  },
+  "care": {
+    "whose": "Black jazz players of the 1920s, above all Bubber Miley and Tricky Sam Nanton in Duke Ellington's band.",
+    "say": "They made a voice out of a hardware shop. The riff is ours: theirs are on the records."
+  }
+}

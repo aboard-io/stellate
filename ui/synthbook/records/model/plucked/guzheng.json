@@ -1,0 +1,146 @@
+{
+  "id": "model/plucked/guzheng",
+  "title": "Guzheng",
+  "sentence": "Twenty-one strings on moving bridges, plucked with taped nails and bent from behind.",
+  "sound": "patches:guzheng-model",
+  "chain": {
+    "makes": "False nails pull thin wound steel strings close to the fixed bridge.",
+    "shapes": "A long curved box of paulownia. Each string stands on a bridge of its own.",
+    "stands": "Heard from the player's side, along the length of the box."
+  },
+  "play": {
+    "keys": [
+      "D3",
+      "A3",
+      "D5"
+    ],
+    "riff": "D3; A3; D4; E4; F#4; A4; B4; D5; E5 D5; B4; A4 F#4 E4; F#4; A4; F#4; E4; D4; B3 A3- D3+D4=",
+    "bpm": 84,
+    "how": "Run across all the strings with one finger, and catch the last of them with the left hand."
+  },
+  "question": "Where does the water in this sound come from?",
+  "defines": [
+    {
+      "what": "Steel under the nylon",
+      "listen": "A bright, wet shine that runs from string to string.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "nylon"
+      },
+      "then": "Plain nylon over a guitar. The shine goes out like a lamp.",
+      "measure": {
+        "name": "bright",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Strings that all keep ringing",
+      "listen": "Every string of a run is still sounding when the last is struck, and together they are the harmony.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "The strings are muffled, and a run is only a rattle of sticks.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Nails taped to the fingers",
+      "listen": "Each note has a small hard glint at the front.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pick": 0
+      },
+      "then": "Fingertips and no nails. The glint is gone.",
+      "measure": {
+        "name": "strike",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "All in sympathy",
+      "say": "Strings that nobody touched answer the ones that were.",
+      "set": {
+        "sympathy": 100
+      }
+    },
+    {
+      "name": "Far from the bridge",
+      "say": "Plucked over the open string, hollow as a flute.",
+      "set": {
+        "pluck": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/koto",
+      "why": "its Japanese descendant"
+    },
+    {
+      "to": "model/plucked/guqin",
+      "why": "the quiet one"
+    },
+    {
+      "to": "model/plucked/qanun",
+      "why": "another box with a string for every note"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "The oldest zheng found has thirteen strings and may be from the time of the Warring States, before 221 BC. In the Tang it was among the most played instruments of China.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Meng Tian, a general of the Qin, is said to have invented it.",
+        "sure": "told",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Guzheng",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The box starts from a Vietnamese dan tranh that was fitted, and was made larger."
+  },
+  "care": {
+    "whose": "Players across China, from regional schools with styles of their own.",
+    "say": "Runs and bends carry the accent of a region. The tune here has none of them."
+  }
+}

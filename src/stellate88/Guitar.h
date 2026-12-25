@@ -87,10 +87,11 @@ struct Prof {
     bool every = false;             // every key a string of its own (a harp, a koto): open[] are anchors, all between them drawn
     double len[NANCH] = {};         // (and the strings' lengths there, m)
     // what the string may touch as it swings (OneSided.h, docs/GUITAR.md 10): how far an mf pluck pulls it, mm (0: nothing to
-    // touch); what (1 the frets, 2 a board without, 3 a flat bridge, 4 an edge by the nut); how far under the string that is,
+    // touch); what (1 the frets, 2 a board without, 3 a flat bridge, 4 an edge by the nut, 5 the broad top of the fret it is stopped at); how far under the string that is,
     // mm (at the twelfth fret; a bridge at its front edge); how much of it matters (board: a share of the string; bridge and
     // nut: m); what a touch loses, a share of the string's impedance; how soft it is, ms
     double buzz[NBUZZ] = {};
+    double octave[NSTR] = {};       // a course's second string, semitones off its first (a tres, a bouzouki: 12 or -12; 0: the same note)
     double gainUp[NSTR] = {};       // dB an octave up the string: a player evens out what the body and the string do not
 };
 

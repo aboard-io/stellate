@@ -1,0 +1,147 @@
+{
+  "id": "model/plucked/pedal-steel",
+  "title": "Pedal steel",
+  "sentence": "Ten strings on a table with no box at all, a bar, and a volume pedal under the foot.",
+  "sound": "patches:pedal-steel-model",
+  "chain": {
+    "makes": "Picks on thin steel strings, and a heavy polished bar that glides over them.",
+    "shapes": "A pickup near the end of the strings. The instrument has no body to speak of.",
+    "stands": "Heard through an amplifier."
+  },
+  "play": {
+    "keys": [
+      "E3",
+      "B3",
+      "E4"
+    ],
+    "riff": "B3+E4 G#3+B3+E4- _ A3+C#4+E4- G#3+B3+E4- F#3+B3, G#3+B3, E3+B3+E4- _ C#4, B3, G#3+B3+E4=",
+    "bpm": 72,
+    "how": "Swell in after the pick, with the pedal, so nobody hears the string being struck."
+  },
+  "question": "Where did the start of the note go?",
+  "defines": [
+    {
+      "what": "Heard by a coil",
+      "listen": "Steel all the way up, with none of the breath of a box.",
+      "on": "shapes",
+      "at": [
+        0.58,
+        0.5
+      ],
+      "remove": {
+        "model": "harp"
+      },
+      "then": "A wooden soundboard instead of a coil. The steel goes out of it.",
+      "measure": {
+        "name": "band",
+        "of": [
+          1500,
+          3500
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "The coil by the bridge",
+      "listen": "The pickup sits near the end, where every partial is still alive.",
+      "on": "shapes",
+      "at": [
+        0.6,
+        0.45
+      ],
+      "remove": {
+        "pickup": 100
+      },
+      "then": "Under the neck, one of the partials falls right over a still point and disappears.",
+      "measure": {
+        "name": "partial",
+        "of": 5,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Picks on the fingers",
+      "listen": "Clean metal at the front of the note, before the pedal hides it.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pick": 0
+      },
+      "then": "Flesh. It might be an organ.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Choked",
+      "say": "The palm behind the bar: a short stroke they call a pick block.",
+      "set": {
+        "decay": 0
+      }
+    },
+    {
+      "name": "Plucked at the far end",
+      "say": "Hollow and flutelike.",
+      "set": {
+        "pluck": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/dobro",
+      "why": "the bar without the wires"
+    },
+    {
+      "to": "patches:electric-guitar-model",
+      "why": "a coil, and frets"
+    },
+    {
+      "to": "model/electric/tonewheel-organ",
+      "why": "the other thing with a pedal for the loudness"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "Pedals that change the pitch of single strings were worked out by American players and makers in the 1940s and 1950s.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "In 1954, on \"Slowly\" by Webb Pierce, Bud Isaacs pressed one while the chord still sounded. Everyone wanted that bend at once.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Pedal steel guitar",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. It glides as a bar does. The pedals, which bend one string and leave the others, are not here: write that bend as two notes."
+  }
+}

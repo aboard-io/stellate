@@ -6,6 +6,7 @@
 // Real-time rules: a model allocates nothing, locks nothing, loops a bounded number of times a sample, and uses
 // Maths.h's functions (s88m::) so the plugin and the browser compute alike.
 #pragma once
+#include "BowedModels.h"
 #include "BuiltLib.h"
 #include "BowPlayer.h"
 #include "Expr.h"
@@ -126,9 +127,11 @@ struct Model { const char* name; Start start; Block block; Tick tick; bool uni =
 // PHYS's models past the percussion (KindVoice.cpp and FreeReed.cpp name them)
 constexpr int PHYS_MELODICA = 32, PHYS_TONEWHEEL = 33, PHYS_PIPES = 34;
 constexpr int PHYS_SECTIONS = 35, PHYS_PIZZ = 39, PHYS_SECTIONS_END = 43, PHYS_AGOGO = 43; // Section.cpp: four bowed, then the four plucked
-// the wooden body (Wood.h) a PHYS model plays into: 0 violin, 1 viola, 2 cello, 3 double bass, -1 none
+// the wooden body (Wood.h) a PHYS model plays into: as bowedOf numbers them, -1 none
 inline bool sectionOf(int wave) { return wave >= PHYS_SECTIONS && wave < PHYS_SECTIONS_END; }
-inline int woodOf(int wave) { return wave >= 9 && wave <= 12 ? wave - 9 : sectionOf(wave) ? (wave - PHYS_SECTIONS) & 3 : -1; }
+constexpr int PHYS_MOUTH_ORGANS = PHYS_FIDDLES + 4; // a sho, a khaen: free reeds, each in a pipe of its own (FreeReed.cpp)
+inline bool freeReed(int wave) { return (wave >= 13 && wave <= 15) || wave == PHYS_MELODICA || wave == PHYS_MOUTH_ORGANS || wave == PHYS_MOUTH_ORGANS + 1; }
+inline int woodOf(int wave) { return bowedOf(wave) >= 0 ? bowedOf(wave) : sectionOf(wave) ? (wave - PHYS_SECTIONS) & 3 : -1; }
 // models: a bit a model, 0 all of them (over 32 models in PHYS: 64 bits; the screens read it as a number, exact to bit 52)
 struct Field { const char* key; const char* label; const char* tip; uint64_t models; };
 struct Def {
@@ -193,7 +196,8 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 extern const Model MATERIAL_VOICE;
 extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
 extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, AGOGO, TAIKO, TOM; // HandPercussion.cpp (past MATERIAL)
-extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
+extern const Model SHO, KHAEN;
+extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS, VIOL, SARANGI, JINGHU, ERHU;
 extern const Model SECTION_MODELS[8]; // Section.cpp
 double bowedWaves(Mem); // what those have on the string now, in squares of its waves
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
@@ -217,13 +221,14 @@ extern const Model GRAND_3;                                   // Piano.cpp (docs
 extern const Model OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON;
 extern const Model CLARINET, BASS_CLARINET, REED_CHANTER, REED_SHEHNAI;
 extern const Model DRONES; // Drones.cpp (WIND)
-extern const Model FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA, FLUE_BOTTLE, FLUE_WHISTLE; // Flue.cpp (WIND)
+extern const Model FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA, FLUE_BOTTLE, FLUE_WHISTLE, FLUE_NEY, FLUE_KAVAL, FLUE_QUENA, FLUE_TIN, REED_UILLEANN; // Flue.cpp (WIND)
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
-extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
+extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA, BRASS_CORNETT; // Brass.cpp (BRASS)
 extern const Model STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STRUCK_HARPSICHORD, STRUCK_STAGE_GRAND, STRUCK_MARIMBA, STRUCK_VIBES, STRUCK_XYLOPHONE, STRUCK_GLOCK, STRUCK_CELESTA, STRUCK_CROTALES, STRUCK_CHIMES, STRUCK_MUSIC_BOX, STRUCK_KALIMBA, STRUCK_STEEL_PAN, STRUCK_UPRIGHT, STRUCK_GRAND; // StruckKeys.cpp (STRUCK, docs/STRUCK.md)
 extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
     GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER,
-    GUITAR_MUTED, GUITAR_HARMONICS, GUITAR_FRETLESS, GUITAR_SLAP, GUITAR_POP, GUITAR_SHAMISEN; // Guitar.cpp (GUITAR, docs/GUITAR.md)
+    GUITAR_MUTED, GUITAR_HARMONICS, GUITAR_FRETLESS, GUITAR_SLAP, GUITAR_POP, GUITAR_SHAMISEN,
+    GUITAR_PIPA, GUITAR_BIWA, GUITAR_GUQIN, GUITAR_GUZHENG, GUITAR_QANUN, GUITAR_BOUZOUKI, GUITAR_TRES, GUITAR_CAVAQUINHO, GUITAR_CHARANGO, GUITAR_SAZ, GUITAR_THEORBO, GUITAR_CELLO, GUITAR_DOBRO, GUITAR_PEDAL_STEEL, GUITAR_TUMBI; // Guitar.cpp (GUITAR, docs/GUITAR.md)
 #define S88_BUILT_COUNT_ONE(name) +1
 #define S88_NET_COUNT_ONE(name) + 1
 extern const Model NET_MODELS[0 S88_NET_MODEL_NAMES(S88_NET_COUNT_ONE)]; // NetKind.cpp (NET)

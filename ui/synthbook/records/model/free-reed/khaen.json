@@ -1,0 +1,146 @@
+{
+  "id": "model/free-reed/khaen",
+  "title": "Khaen",
+  "sentence": "A raft of bamboo taller than the player, and every pipe has a reed of silver or copper in it.",
+  "sound": "patches:khaen-model",
+  "chain": {
+    "makes": "Free reeds that sound with the breath going in and coming out.",
+    "shapes": "Two rows of long bamboo pipes through a small hollow of wood.",
+    "stands": "Heard from in front, outdoors or on a porch."
+  },
+  "play": {
+    "keys": [
+      "A3",
+      "E4",
+      "A4"
+    ],
+    "riff": "A3+E4+A4; A3+E4+C5; A3+E4+A4; A3+E4+G4; A3+E4+A4; A3+E4+C5; A3+E4+D5; A3+E4+E5; A3+E4+D5; A3+E4+C5; A3+E4+A4; A3+E4+G4; A3+E4+E4; A3+E4+G4; A3+E4+A4-",
+    "bpm": 126,
+    "how": "Hold two pipes down for the whole piece and dance on top of them."
+  },
+  "question": "Who is playing the drone?",
+  "defines": [
+    {
+      "what": "One reed in one long pipe",
+      "listen": "Reedy but clear, with a clean top.",
+      "on": "shapes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "pipe": 0
+      },
+      "then": "The bamboo is taken away. Bare reeds, coarse and windy.",
+      "measure": {
+        "name": "hiss",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Long pipes, a softened top",
+      "listen": "The upper partials are eased down by the bamboo.",
+      "on": "shapes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "accordion"
+      },
+      "then": "An accordion's steel reeds, open to the air. It gets sharp.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "up"
+      }
+    },
+    {
+      "what": "Breath with some push",
+      "listen": "The chord stands firm and does not waver, because the lungs feed it evenly.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "pressure": 45
+      },
+      "then": "Less breath. The tone loosens and spreads.",
+      "measure": {
+        "name": "width",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Barely fed",
+      "say": "A sigh through eight pairs of pipes.",
+      "set": {
+        "pressure": 10
+      }
+    },
+    {
+      "name": "All pipe",
+      "say": "The bamboo takes over from the reed.",
+      "set": {
+        "pipe": 127
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/free-reed/sho",
+      "why": "a far cousin at court"
+    },
+    {
+      "to": "model/free-reed/harmonica",
+      "why": "reeds and lungs"
+    },
+    {
+      "to": "model/free-reed/accordion",
+      "why": "reeds and an arm"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It is the instrument of the Lao, in Laos and in the Isan region of Thailand. UNESCO listed its music in 2017.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Tunes go by five modes, called lai, and each has its own drones.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Khaen",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. Its long pipes are all taken as tuned to their reeds."
+  },
+  "care": {
+    "whose": "Lao and Isan players, who accompany the sung poetry called mor lam.",
+    "say": "The drone and the scale here are common ones. The solos carry names and are learned from a teacher."
+  }
+}

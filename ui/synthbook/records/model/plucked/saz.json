@@ -1,0 +1,150 @@
+{
+  "id": "model/plucked/saz",
+  "title": "Saz",
+  "sentence": "Seven thin strings on a long thin neck, and a flake of cherry bark.",
+  "sound": "patches:saz-model",
+  "chain": {
+    "makes": "A thin plectrum brushes slack steel strings, three to the tune and four that only drone.",
+    "shapes": "A deep, light, carved bowl.",
+    "stands": "Heard from in front, at the height of the chest."
+  },
+  "play": {
+    "keys": [
+      "D3",
+      "A3",
+      "D4"
+    ],
+    "riff": "A3; A3, C4, D4; E4; D4; C4; A3 G3; A3, C4; Bb3; A3; G3; A3- D4; D4, E4, D4; C4; A3; C4; G3 A3=",
+    "bpm": 110,
+    "how": "Strum all of it and let the tune move on one string through the middle of the noise."
+  },
+  "question": "How much of this is the tune, and how much the ground it stands on?",
+  "defines": [
+    {
+      "what": "Loose steel on a light bowl",
+      "listen": "A thin silver buzz with air around it.",
+      "on": "shapes",
+      "at": [
+        0.8,
+        0.62
+      ],
+      "remove": {
+        "model": "oud"
+      },
+      "then": "Thick strings on a heavy bowl: the silver goes and the note turns brown.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Strings that drone on",
+      "listen": "The drones never stop, so each stroke falls into the last one.",
+      "on": "makes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "decay": 0
+      },
+      "then": "Damped, and the drone that held it all together is gone.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Plucked toward the bridge",
+      "listen": "The bark strikes near the end, and the middle partials ring out.",
+      "on": "makes",
+      "at": [
+        0.66,
+        0.5
+      ],
+      "remove": {
+        "pluck": 127
+      },
+      "then": "Over the neck, dull and wide.",
+      "measure": {
+        "name": "band",
+        "of": [
+          600,
+          1500
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "With the fingers",
+      "say": "Played by hand with no plectrum, a way of its own that is called şelpe.",
+      "set": {
+        "pick": 0
+      }
+    },
+    {
+      "name": "A louder bowl",
+      "say": "Knocked and boomed.",
+      "set": {
+        "body": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/plucked/bouzouki",
+      "why": "what it became across the water"
+    },
+    {
+      "to": "model/plucked/tumbi",
+      "why": "a longer neck, a single string"
+    },
+    {
+      "to": "patches:oud-model",
+      "why": "the lute of the cities"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It is one of the long-necked lutes that run from the Balkans to Central Asia. Its frets give steps between the semitones, some of them near a quarter of a tone.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "Aşık Veysel, poet and singer, was its great voice in the twentieth century.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Bağlama",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The bowl starts from a steel guitar's box. Here the drones are a pair with an octave, not a separate strum."
+  },
+  "care": {
+    "whose": "The aşıks of Anatolia, and the Alevi and Bektashi, for whom it is part of worship.",
+    "say": "For Alevis the saz is not only an instrument. The line here is plain and borrows no hymn."
+  }
+}

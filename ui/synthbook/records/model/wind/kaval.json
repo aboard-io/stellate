@@ -1,0 +1,142 @@
+{
+  "id": "model/wind/kaval",
+  "title": "Kaval",
+  "sentence": "A shepherd's pipe, open at both ends, that is blown across a sharpened rim.",
+  "sound": "patches:kaval-model",
+  "chain": {
+    "makes": "The breath falls slantwise on the edge of the tube.",
+    "shapes": "A long narrow wooden bore, with eight holes to finger and four more that are only for tuning.",
+    "stands": "Heard in the open air, from a little way off."
+  },
+  "play": {
+    "keys": [
+      "D4",
+      "A4",
+      "D5"
+    ],
+    "riff": "D5, E5, D5, C#5, D5- _ A4 Bb4; C#5; D5; E5; F5 E5, F5, E5, D5, C#5- Bb4; C#5; Bb4; A4; A4-",
+    "bpm": 84,
+    "how": "Shiver on the long notes with a finger, and let the pipe break up to the octave when you push."
+  },
+  "question": "What does the breath do before the pipe has made up its mind?",
+  "defines": [
+    {
+      "what": "Air all through it",
+      "listen": "The edge is only the end of the tube, so much of the breath goes past.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "model": "flute"
+      },
+      "then": "A side-blown flute with a plate for the lip. The air is put to use.",
+      "measure": {
+        "name": "hiss",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A note that has to form",
+      "listen": "It leans in with a breath and takes a moment.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "tongue": 100
+      },
+      "then": "Struck with the tongue. It starts like a door.",
+      "measure": {
+        "name": "attack",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A living breath",
+      "listen": "The note is never quite level.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "pulse": 0
+      },
+      "then": "Without the pulse, it is as flat as a drawn line.",
+      "measure": {
+        "name": "sway",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Two notes at once",
+      "say": "The lip where the pipe cannot choose. Players look for this place.",
+      "set": {
+        "lip": 127
+      }
+    },
+    {
+      "name": "Dry",
+      "say": "No breath to be heard.",
+      "set": {
+        "noise": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/wind/ney",
+      "why": "the reed one"
+    },
+    {
+      "to": "model/wind/quena",
+      "why": "a notch cut in the rim"
+    },
+    {
+      "to": "model/wind/flute",
+      "why": "blown from the side"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It belongs to the shepherds of the Balkans and Anatolia, and may have come to Europe with the Yörük herders of the Taurus mountains.",
+        "sure": "likely",
+        "from": [
+          0
+        ]
+      },
+      {
+        "say": "It has long since left the hills for the folk orchestras.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Kaval",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The bore and the four open holes at the end are taken as one length of tube."
+  },
+  "care": {
+    "whose": "Shepherds and village players from Bulgaria to Anatolia.",
+    "say": "Every valley has its own way to ornament. The shiver here is only a picture of one."
+  }
+}

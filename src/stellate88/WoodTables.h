@@ -289,6 +289,5 @@ constexpr Mode DOUBLEBASS[] = { // 514 of the wood, then 4 x 25 of the strings
     { 1774.2f,502.2f,0.05779f,0.479f }, { 1874.1f,511.2f,0.05673f,-0.00965f }, { 1974.3f,519.5f,0.05568f,-0.473f }, { 2074.7f,527.2f,0.05478f,-0.273f }, { 2175.3f,534.5f,0.05388f,0.189f }, { 2276.2f,541.5f,0.05303f,-0.145f },
     { 2377.4f,548.2f,0.05227f,-0.0926f }, { 2478.8f,554.2f,0.05152f,-0.117f },
 };
-struct Table { const Mode* m; int wood, strings; float gain; }; // (gain: as loud as the bare bridge)
 constexpr Table TABLES[4] = { { VIOLIN, 181, 100, 1.214f }, { VIOLA, 220, 100, 1.671f }, { CELLO, 343, 100, 1.547f }, { DOUBLEBASS, 514, 100, 1.333f } };
 } }

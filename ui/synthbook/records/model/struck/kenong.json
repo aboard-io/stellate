@@ -1,0 +1,140 @@
+{
+  "id": "model/struck/kenong",
+  "title": "Kenong",
+  "sentence": "A bronze pot turned upside down on crossed cords, with a boss for the stick.",
+  "sound": "patches:kenong-model",
+  "chain": {
+    "makes": "A stick wound with cord on the boss.",
+    "shapes": "Bronze hammered deep and thin at the shoulder. The boss makes the note.",
+    "stands": "Heard from in front, above the sarons."
+  },
+  "play": {
+    "keys": [
+      "C4",
+      "E4",
+      "G4"
+    ],
+    "riff": "G4- C5; D5; C5- Eb5; D5; C5- G4; C5; G4=",
+    "bpm": 66,
+    "how": "Play little. You are the comma in somebody else's sentence."
+  },
+  "question": "What is the bump for?",
+  "defines": [
+    {
+      "what": "A boss",
+      "listen": "It loads the middle of the pot, so that a clear note stands out with its octave.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "model": "saron"
+      },
+      "then": "A bar with no boss. The octave goes, and what comes in its place is far off.",
+      "measure": {
+        "name": "partial",
+        "of": 2,
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A long glow",
+      "listen": "It hangs above the busy parts.",
+      "on": "shapes",
+      "at": [
+        0.55,
+        0.55
+      ],
+      "remove": {
+        "damp": 100
+      },
+      "then": "A hand on the pot.",
+      "measure": {
+        "name": "ring",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A stick wound with cord",
+      "listen": "Soft, but with wood in it.",
+      "on": "makes",
+      "at": [
+        0.2,
+        0.6
+      ],
+      "remove": {
+        "strike": 0
+      },
+      "then": "All padding. The edge that carries is lost.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "With bare wood",
+      "say": "What the cord is there to prevent.",
+      "set": {
+        "strike": 127
+      }
+    },
+    {
+      "name": "Never still",
+      "say": "It rings on under everything.",
+      "set": {
+        "damp": 0
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/struck/gong-ageng",
+      "why": "the full stop"
+    },
+    {
+      "to": "model/struck/saron",
+      "why": "the sentence"
+    },
+    {
+      "to": "patches:steel-pan-model",
+      "why": "another bump that was hammered to a note"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "It cuts the span between two strokes of the great gong into halves or quarters.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Kenong",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "Fitted to three touches of one bossed gong, not a kenong. The pot's depth is worked out from there."
+  },
+  "care": {
+    "whose": "The gamelan players of Java.",
+    "say": "The set is sounded together and tuned together by one maker. A kenong alone is out of its house."
+  }
+}

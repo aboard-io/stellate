@@ -199,7 +199,8 @@ function build(meta,makeGraph){
 const material=[50,50,30, 55,68,35,50, 22,50,34,8, 50,50,50,65, 32,25,52,54, 0,0,0];
 function describe(o){
   if(o.type==='TABLE'&&o.table==='BASICS')return 'classic';
-  if(o.type==='WIND'&&o.wave>=4&&o.wave!==8&&o.wave!==9)return o.wave<8?'doubleReed':'flue';
+  if(o.type==='WIND'&&o.wave>=4&&o.wave!==8&&o.wave!==9)return o.wave<8||[16,17,18,25].includes(o.wave)?'doubleReed':'flue';
+  if(o.type==='PHYS'&&o.wave>=46&&o.wave<=51)return o.wave<50?'bowed':'freeReed'; // (the viol to the erhu, the two mouth organs)
   if(o.type==='PHYS'&&o.wave>=32)return o.wave===32?'freeReed':'organ';
   if(o.type==='PHYS'&&o.wave>=9&&o.wave<=23)
     return o.wave<=12?'bowed':o.wave<=15?'freeReed':o.wave<=21?'head':'loose';

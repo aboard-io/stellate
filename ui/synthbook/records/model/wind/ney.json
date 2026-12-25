@@ -1,0 +1,139 @@
+{
+  "id": "model/wind/ney",
+  "title": "Ney",
+  "sentence": "A cut length of reed, held aslant, and mostly breath.",
+  "sound": "patches:ney-model",
+  "chain": {
+    "makes": "Air from the corner of the mouth crosses the bare rim of the tube.",
+    "shapes": "A reed with nine joints and seven holes, open at both ends.",
+    "stands": "Heard from close in front, in a quiet room."
+  },
+  "play": {
+    "keys": [
+      "A3",
+      "A4",
+      "D5"
+    ],
+    "riff": "D4- E4; F4; G4- _ A4 G4; F4; E4; F4; D4- A4- Bb4; A4; G4 F4; G4; E4 D4=",
+    "bpm": 54,
+    "how": "Begin each note before it is there. The breath comes first and the note forms inside it."
+  },
+  "question": "Is this a note with air in it, or air with a note in it?",
+  "defines": [
+    {
+      "what": "Breath around the note",
+      "listen": "A soft rush that never goes away, and a round low tone inside it.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "noise": 0
+      },
+      "then": "The rush is taken out. What remains might be an organ pipe.",
+      "measure": {
+        "name": "band",
+        "of": [
+          3500,
+          9000
+        ],
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A reed, not bamboo",
+      "listen": "The tone is veiled and does not flash.",
+      "on": "shapes",
+      "at": [
+        0.4,
+        0.5
+      ],
+      "remove": {
+        "model": "shakuhachi"
+      },
+      "then": "The shakuhachi: a thicker wall and a cut edge. The breath is gathered into the note.",
+      "measure": {
+        "name": "hiss",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A breath that moves",
+      "listen": "The head turns a little, and the note sways with it.",
+      "on": "makes",
+      "at": [
+        0.17,
+        0.5
+      ],
+      "remove": {
+        "pulse": 0
+      },
+      "then": "Held quite still. It is a pipe with nobody at the end of it.",
+      "measure": {
+        "name": "sway",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Almost no aim",
+      "say": "The lip rolled far off the edge.",
+      "set": {
+        "lip": 127
+      }
+    },
+    {
+      "name": "More than enough air",
+      "say": "All of the breath and some more.",
+      "set": {
+        "noise": 100
+      }
+    }
+  ],
+  "relatives": [
+    {
+      "to": "model/wind/shakuhachi",
+      "why": "a cut edge, and a thicker wall"
+    },
+    {
+      "to": "model/wind/kaval",
+      "why": "the shepherds' one"
+    },
+    {
+      "to": "patches:oud-model",
+      "why": "who often sits next to it"
+    }
+  ],
+  "history": {
+    "text": [
+      {
+        "say": "End-blown reeds like it have been played for more than 4,500 years, since ancient Egypt, and it is among the oldest instruments still in use.",
+        "sure": "known",
+        "from": [
+          0
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "by": "Wikipedia contributors",
+        "title": "Ney",
+        "year": 2026,
+        "where": "English Wikipedia, August 2026"
+      },
+      {
+        "by": "Neville H. Fletcher and Thomas D. Rossing",
+        "title": "The Physics of Musical Instruments",
+        "year": 1998,
+        "where": "Springer, second edition"
+      }
+    ],
+    "inferred": "No recording was to be had. The jet and the bore are worked out. A Persian ney, blown behind the teeth, is brighter than this one."
+  },
+  "care": {
+    "whose": "Persian, Turkish, Arab and Kurdish players; for the Mevlevi it belongs to the rite of remembrance.",
+    "say": "Rumi begins his great poem with the reed that cries for the reed bed. We borrow the instrument and leave the rite alone."
+  }
+}

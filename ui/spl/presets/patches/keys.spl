@@ -652,3 +652,25 @@ push(presets, patch({
   },
   note: "a sampled breath, then a plain saw: the ear hears one instrument",
 }))
+
+# ---- mouth organs of bamboo (docs/MORE-INSTRUMENTS.md)
+
+push(presets, patch({
+  name: "Sho, model", cat: "Keys", group: "Accordion and reeds", home: 81, tags: ["breath", "held"],
+  about: "Seventeen bamboo pipes round a cup, played in still clusters that breathe in and out.",
+  patch: {
+    filter: 0, slop: 0, player: 40,
+    ops: [{type: "PHYS", wave: 50, vel: 50, pos: 100, posY: 64, posZ: 90, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 260, d: 300, s: 100, r: 420}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+push(presets, patch({
+  name: "Khaen, model", cat: "Keys", group: "Accordion and reeds", home: 69, tags: ["breath"],
+  about: "The Lao mouth organ: rows of bamboo pipes, a buzzing chord that never stops for breath.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 51, vel: 50, pos: 108, posY: 64, posZ: 70, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 18, d: 300, s: 100, r: 70}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))

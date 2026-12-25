@@ -119,7 +119,7 @@ void Engine::prepare(double rate, int block) {
     maxBlock = std::max(16, block);
     bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
     woodBuf.assign(size_t(numTracks * numOps * maxBlock), 0.f);
-    for (int m = 0; m < 4; ++m) wood::make(*woods[size_t(m)], m, sr);
+    for (int m = 0; m < kind::BOWED_ALL; ++m) wood::make(*woods[size_t(m)], m, sr);
     for (auto& rt : trk) for (auto& s : rt.wood) { s.rest(); s.model = -1; }
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     vblocks.clear(); // four voices' control blocks for a whole block, and the reference's one
@@ -1131,7 +1131,7 @@ bool Engine::renderWood(int t, int i0, int i1) {
         if (on && s.model != which) { s.rest(); s.model = which; }
         if (!on && !s.ringing()) continue;
         unsigned busy = 0;
-        if (on) for (int i = 0; i < numVoices; ++i) {
+        if (on && which < 4) for (int i = 0; i < numVoices; ++i) { // (the others' open strings are too many to be stopped)
             const Voice& v = voices[size_t(t * numVoices + i)];
             if (v.on && v.held) busy |= 1u << int((strings::Body::notch(which + 1, v.note) + 1) * 1.5f + .5f);
         }

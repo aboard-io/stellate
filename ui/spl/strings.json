@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9060,
+ "count": 9177,
  "strings": [
   {
    "id": "001698d357",
@@ -36,6 +36,13 @@
    "text": "Move it one note lower still.",
    "at": [
     "studios/voices-organum:13 shifting(ask)"
+   ]
+  },
+  {
+   "id": "005466ea96",
+   "text": "The pakhawaj's strokes, a pad each, tuned to the song's key.",
+   "at": [
+    "presets/percussion:148 hands(about)"
    ]
   },
   {
@@ -1194,6 +1201,13 @@
    ]
   },
   {
+   "id": "05112da4ba",
+   "text": "A row of bossed gongs resting on cords: bonang above, kenong in the middle.",
+   "at": [
+    "presets/hands:70 hand(about)"
+   ]
+  },
+  {
    "id": "0520da4bf8",
    "text": "You have written a form: something is heard, it goes away, and it returns changed. The song keeps itself; the menu under its name gives you a file.",
    "at": [
@@ -1550,6 +1564,13 @@
    ]
   },
   {
+   "id": "0680e21f20",
+   "text": "Five nylon pairs on a tiny box.",
+   "at": [
+    "presets/kinds:770 map:about"
+   ]
+  },
+  {
    "id": "068d1afdea",
    "text": "OFF THE BEAT",
    "at": [
@@ -1745,6 +1766,13 @@
    "max": 180
   },
   {
+   "id": "077736e7c8",
+   "text": "Rows of bamboo pipes, buzzing.",
+   "at": [
+    "presets/kinds:842 map:about"
+   ]
+  },
+  {
    "id": "077a237e6b",
    "text": "The 112 touch controlled voltage source: twelve plates, a semitone apart from BASE up. The oscillators follow the plate that is",
    "at": [
@@ -1780,6 +1808,20 @@
    "text": "Where they rub",
    "at": [
     "studios/voices-bulgaria:12 listening(goal)"
+   ]
+  },
+  {
+   "id": "079e8c47f0",
+   "text": "A drum rubbed from inside, which laughs and cries. The key is how hard the thumb presses. The mod wheel rubs to and fro.",
+   "at": [
+    "presets/hands:62 hand(about)"
+   ]
+  },
+  {
+   "id": "07a1352bd5",
+   "text": "The drum that leads a gamelan. C dah, C sharp ket, D tak, D sharp tung, E dhung, F lung, F sharp tok, G ndang.",
+   "at": [
+    "presets/hands:60 drum(about)"
    ]
   },
   {
@@ -2269,7 +2311,7 @@
    "id": "09882b51c3",
    "text": "A guitar brought in with the volume knob: no attack at all.",
    "at": [
-    "presets/guitar:261 map:about"
+    "presets/guitar:262 map:about"
    ]
   },
   {
@@ -2434,6 +2476,13 @@
    "text": "A recorded French horn with a slow release.",
    "at": [
     "presets/brass:125 map:about"
+   ]
+  },
+  {
+   "id": "0a668f1d2f",
+   "text": "the model shapes its own decay: long steel strings on a hollow board",
+   "at": [
+    "presets/guitar:605 plucked(about)"
    ]
   },
   {
@@ -3105,6 +3154,13 @@
    ]
   },
   {
+   "id": "0cd5ef039d",
+   "text": "A steel tongue on the song's key, and a mouth that picks its overtones. The keys say which one is heard.",
+   "at": [
+    "presets/hands:77 held(about)"
+   ]
+  },
+  {
    "id": "0ce0cb683d",
    "text": "wild",
    "at": [
@@ -3180,7 +3236,7 @@
    "id": "0d12ce5452",
    "text": "A recorded electric guitar with no drive.",
    "at": [
-    "presets/guitar:153 map:about"
+    "presets/guitar:154 map:about"
    ]
   },
   {
@@ -3494,7 +3550,7 @@
    "id": "0e52dae702",
    "text": "The recorded pluck fading into a modelled string that rings on; harder is brighter.",
    "at": [
-    "presets/guitar:54 map:about"
+    "presets/guitar:55 map:about"
    ]
   },
   {
@@ -3621,6 +3677,13 @@
    ]
   },
   {
+   "id": "0eb0604fe4",
+   "text": "A cut reed blown across its rim: as much air as note, bending as the head turns.",
+   "at": [
+    "presets/woodwind:543 map:about"
+   ]
+  },
+  {
    "id": "0ebf9e5796",
    "text": "Turn the noise down until you hear what is behind it.",
    "at": [
@@ -3653,7 +3716,7 @@
    "id": "0eca212f26",
    "text": "the model shapes its own decay: the skin takes the string's energy quickly",
    "at": [
-    "presets/guitar:476 plucked(about)"
+    "presets/guitar:477 plucked(about)"
    ]
   },
   {
@@ -5248,6 +5311,13 @@
    ]
   },
   {
+   "id": "14d9b8dde5",
+   "text": "People clapping, one stroke or two.",
+   "at": [
+    "presets/kinds:906 hand_op(about)"
+   ]
+  },
+  {
    "id": "14dbd8c0e4",
    "text": "THE MISSING BEAT",
    "at": [
@@ -5310,6 +5380,13 @@
     "racks/quintet-weather:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1523ead8f8",
+   "text": "the model shapes its own decay: long strings on a hollow board",
+   "at": [
+    "presets/guitar:600 plucked(about)"
+   ]
   },
   {
    "id": "15298c7014",
@@ -5488,7 +5565,7 @@
    "id": "15e9ddd409",
    "text": "Gut-like strings on a deep bowl with no frets.",
    "at": [
-    "presets/guitar:480 map:about"
+    "presets/guitar:481 map:about"
    ]
   },
   {
@@ -6024,7 +6101,7 @@
    "id": "186061108b",
    "text": "A stadium, everybody shouting.",
    "at": [
-    "presets/kinds:726 wild_op(about)"
+    "presets/kinds:888 wild_op(about)"
    ]
   },
   {
@@ -6621,6 +6698,13 @@
    "text": "Open Notes for the bass. On a C, write a note on every other step of the first bar: eight notes, two to a beat.",
    "at": [
     "tutorials/rock:74 map:ask"
+   ]
+  },
+  {
+   "id": "1ae4bd3d70",
+   "text": "Gut stopped by the fingernails over a skin, with three dozen strings beneath that ring on.",
+   "at": [
+    "presets/strings:436 map:about"
    ]
   },
   {
@@ -7313,7 +7397,7 @@
    "id": "1d8f118bf8",
    "text": "A solid body, clean through its pickup, with no amplifier.",
    "at": [
-    "presets/guitar:307 map:about"
+    "presets/guitar:308 map:about"
    ]
   },
   {
@@ -7487,6 +7571,13 @@
     "racks/quintet-morse:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "1e3b4f1c0a",
+   "text": "Three courses of thin steel on a long neck, brushed with a flake of cherry bark.",
+   "at": [
+    "presets/guitar:516 map:about"
+   ]
   },
   {
    "id": "1e4735419a",
@@ -8510,7 +8601,7 @@
    "id": "220722676c",
    "text": "A string that buzzes on a curved bridge over ringing strings.",
    "at": [
-    "presets/guitar:465 map:about"
+    "presets/guitar:466 map:about"
    ]
   },
   {
@@ -8721,6 +8812,13 @@
    "text": "origin_at: each axis -127 to 127, not ",
    "at": [
     "libraries/cube:423 fail"
+   ]
+  },
+  {
+   "id": "22c632c326",
+   "text": "Two skins laced on one log.",
+   "at": [
+    "presets/kinds:918 hand_op(about)"
    ]
   },
   {
@@ -8958,6 +9056,13 @@
     "racks/acid-pair:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "23a6e43ff3",
+   "text": "Four people clapping. C bright, C sharp dull, D with the fingers, D sharp twice. The mod wheel spreads them apart.",
+   "at": [
+    "presets/hands:26 held(about)"
+   ]
   },
   {
    "id": "23a8220073",
@@ -9580,6 +9685,13 @@
    "max": 180
   },
   {
+   "id": "25adc4f21d",
+   "text": "What marks a Javanese cycle, from the great gong to the kempyang, with the drum's two plainest strokes.",
+   "at": [
+    "presets/percussion:162 hands(about)"
+   ]
+  },
+  {
    "id": "25baf9faa1",
    "text": "A bird blows a string as long as a cello's, and the string pushes back.",
    "at": [
@@ -9664,6 +9776,13 @@
    "text": "One frame changed. Does the same kick sound heavier?",
    "at": [
     "lessons/bounce:55 say"
+   ]
+  },
+  {
+   "id": "2617b9745c",
+   "text": "Long steel strings on a hollow board.",
+   "at": [
+    "presets/kinds:740 map:about"
    ]
   },
   {
@@ -9852,7 +9971,7 @@
    "id": "2703cd6b95",
    "text": "A recorded hammered dulcimer that rings into the next note.",
    "at": [
-    "presets/guitar:516 map:about"
+    "presets/guitar:574 map:about"
    ]
   },
   {
@@ -9995,6 +10114,20 @@
    "text": "Phrase before and after",
    "at": [
     "panels/transforms:118 roll(label)"
+   ]
+  },
+  {
+   "id": "27845dcad0",
+   "text": "Three nylon strings a note, a skin under the bridge.",
+   "at": [
+    "presets/kinds:746 map:about"
+   ]
+  },
+  {
+   "id": "2788b8a7f1",
+   "text": "A stick along a notched gourd.",
+   "at": [
+    "presets/kinds:909 hand_op(about)"
    ]
   },
   {
@@ -10350,6 +10483,13 @@
    "max": 40
   },
   {
+   "id": "290ca53d77",
+   "text": "Small round bells on a strap. C is one stroke of the strap, C sharp shakes it while the key is held.",
+   "at": [
+    "presets/hands:43 held(about)"
+   ]
+  },
+  {
    "id": "291a64ba12",
    "text": "WEST SUITCASE: ",
    "at": [
@@ -10624,6 +10764,13 @@
    ]
   },
   {
+   "id": "2a308d0306",
+   "text": "the model shapes its own decay: thin steel at a low pull rings long",
+   "at": [
+    "presets/guitar:517 plucked(about)"
+   ]
+  },
+  {
    "id": "2a3175ae4a",
    "text": "Half the length, and the same note again, higher. That is an octave.",
    "at": [
@@ -10728,7 +10875,7 @@
    "id": "2a89cfed90",
    "text": "the model shapes its own decay: a short ring from a small box",
    "at": [
-    "presets/guitar:456 plucked(about)"
+    "presets/guitar:457 plucked(about)"
    ]
   },
   {
@@ -10742,7 +10889,7 @@
    "id": "2a9bbcf117",
    "text": "Each string doubled by a thin one an octave up.",
    "at": [
-    "presets/guitar:98 map:about"
+    "presets/guitar:99 map:about"
    ]
   },
   {
@@ -11163,6 +11310,13 @@
    ]
   },
   {
+   "id": "2c5d95533a",
+   "text": "The mridangam's strokes, a pad each, tuned to the song's key.",
+   "at": [
+    "presets/percussion:151 hands(about)"
+   ]
+  },
+  {
    "id": "2c66d65e02",
    "text": "Sweep the filter",
    "at": [
@@ -11452,7 +11606,7 @@
    "id": "2d846cc882",
    "text": "A concert harp; every string rings until the key lets go.",
    "at": [
-    "presets/guitar:526 map:about"
+    "presets/guitar:584 map:about"
    ]
   },
   {
@@ -11809,6 +11963,13 @@
    ]
   },
   {
+   "id": "2eb108eb0a",
+   "text": "Slack silk struck by a broad wooden plectrum, buzzing on frets as wide as a finger.",
+   "at": [
+    "presets/guitar:491 map:about"
+   ]
+  },
+  {
    "id": "2eb3cb4058",
    "text": "Two waves that excite each other. Press to couple them, slide to part them.",
    "at": [
@@ -11820,6 +11981,13 @@
    "text": "One peak",
    "at": [
     "studios/melody:29 tunestep(goal)"
+   ]
+  },
+  {
+   "id": "2ec1d258e4",
+   "text": "The bass drum of samba.",
+   "at": [
+    "presets/kinds:912 hand_op(about)"
    ]
   },
   {
@@ -11855,7 +12023,7 @@
    "id": "2ee9ed7b5d",
    "text": "A synthesised string with the recorded nylon guitar's attack.",
    "at": [
-    "presets/guitar:410 map:about"
+    "presets/guitar:411 map:about"
    ]
   },
   {
@@ -12287,6 +12455,13 @@
    "text": "Crisp FM chiff transient over a bright hollow pulse lead for GM 84.",
    "at": [
     "presets/gm-synth:204 map:about"
+   ]
+  },
+  {
+   "id": "30113b3dc6",
+   "text": "the model shapes its own decay: the skin takes the wire's energy quickly",
+   "at": [
+    "presets/guitar:527 plucked(about)"
    ]
   },
   {
@@ -14272,6 +14447,13 @@
    ]
   },
   {
+   "id": "37c1120bb1",
+   "text": "A jackwood barrel drum, tuned to the song.",
+   "at": [
+    "presets/kinds:917 hand_op(about)"
+   ]
+  },
+  {
    "id": "37c832ba31",
    "text": "Read the numbers",
    "at": [
@@ -15063,6 +15245,13 @@
    ]
   },
   {
+   "id": "3a4829d960",
+   "text": "Two steel drums and their bell. C low, D sharp high, C sharp and E on the rim too, F the shell, F sharp the bell.",
+   "at": [
+    "presets/hands:50 drum(about)"
+   ]
+  },
+  {
    "id": "3a49b4d1d6",
    "text": "Any saw or triangle made into five: four copies of it, each moved along its own cycle and drifting there. RATE and DEPTH are",
    "at": [
@@ -15747,7 +15936,7 @@
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
-    "presets/guitar:536 map:about"
+    "presets/guitar:594 map:about"
    ]
   },
   {
@@ -15937,6 +16126,13 @@
    "text": "Ball",
    "at": [
     "pictures/80-rally:9 slider(label)"
+   ]
+  },
+  {
+   "id": "3d3a01beec",
+   "text": "One thin wire over goatskin on a gourd, flicked by a fingernail.",
+   "at": [
+    "presets/guitar:526 map:about"
    ]
   },
   {
@@ -16906,6 +17102,13 @@
    "max": 180
   },
   {
+   "id": "419d1dab11",
+   "text": "Twenty-one steel strings under nylon on moving bridges: bright, long and flowing.",
+   "at": [
+    "presets/guitar:604 map:about"
+   ]
+  },
+  {
    "id": "419d914358",
    "text": "Tape deck",
    "at": [
@@ -17447,7 +17650,7 @@
    "id": "43f8a29283",
    "text": "The string touched at its middle: a clear, bell-like octave.",
    "at": [
-    "presets/guitar:324 map:about"
+    "presets/guitar:325 map:about"
    ]
   },
   {
@@ -17697,6 +17900,13 @@
     "studios/rhythm-polymetre:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "44dcc3ff70",
+   "text": "A cane tube with a notch: the Andean flute, full below, piercing above, quick to shake.",
+   "at": [
+    "presets/woodwind:563 map:about"
+   ]
   },
   {
    "id": "44e5b280e1",
@@ -17958,6 +18168,13 @@
    "text": "Listen for the strings that rush in at the end of every line, and for a lowered second that makes each ending heavier",
    "at": [
     "genres/arabesque:5 map:about"
+   ]
+  },
+  {
+   "id": "45ec9b5dc1",
+   "text": "Thick bronze bars over a trough.",
+   "at": [
+    "presets/kinds:919 hand_op(about)"
    ]
   },
   {
@@ -18511,6 +18728,13 @@
    "text": "Squelch",
    "at": [
     "studios/breaks-resample:18 knobrange(label)"
+   ]
+  },
+  {
+   "id": "481e560e5a",
+   "text": "Congas, bongo, timbales with their shell and bell, and a guiro.",
+   "at": [
+    "presets/percussion:169 hands(about)"
    ]
   },
   {
@@ -19920,6 +20144,13 @@
    "max": 180
   },
   {
+   "id": "4e4930693f",
+   "text": "the model shapes its own decay: the bar lets each string ring and slide",
+   "at": [
+    "presets/guitar:534 plucked(about)"
+   ]
+  },
+  {
    "id": "4e4a56893f",
    "text": "Put IV in the second place and V in the third.",
    "at": [
@@ -19931,6 +20162,13 @@
    "text": "Listen to one string until it is gone. The high partials move.",
    "at": [
     "studios/colour-buzz:16 hearing_out(ask)"
+   ]
+  },
+  {
+   "id": "4e5e404d88",
+   "text": "Three steel pairs, two in octaves.",
+   "at": [
+    "presets/kinds:758 map:about"
    ]
   },
   {
@@ -20377,6 +20615,13 @@
    ]
   },
   {
+   "id": "4fdf3de343",
+   "text": "A dhol with hands clapping round it.",
+   "at": [
+    "presets/percussion:154 hands(about)"
+   ]
+  },
+  {
    "id": "4fe367b81b",
    "text": "Acid house",
    "at": [
@@ -20455,6 +20700,13 @@
    "text": "A chorus that turns one voice into several.",
    "at": [
     "presets/fx:139 map:about"
+   ]
+  },
+  {
+   "id": "50345f8b85",
+   "text": "A washboard, its cowbell and block, and a foot on the floor.",
+   "at": [
+    "presets/percussion:175 hands(about)"
    ]
   },
   {
@@ -21027,7 +21279,7 @@
    "id": "521e6dd5a9",
    "text": "Twelve people yelling, not quite together.",
    "at": [
-    "presets/kinds:725 wild_op(about)"
+    "presets/kinds:887 wild_op(about)"
    ]
   },
   {
@@ -21181,7 +21433,7 @@
    "id": "52b4a62ef4",
    "text": "The recorded clean guitar with some drive.",
    "at": [
-    "presets/guitar:185 map:about"
+    "presets/guitar:186 map:about"
    ]
   },
   {
@@ -21234,6 +21486,13 @@
     "libraries/studios:171 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "52debf456e",
+   "text": "A reed blown across its rim.",
+   "at": [
+    "presets/kinds:848 map:about"
+   ]
   },
   {
    "id": "52df1633c9",
@@ -22115,6 +22374,13 @@
    ]
   },
   {
+   "id": "55ffb44e1e",
+   "text": "the model shapes its own decay: the string buzzes on the fret while its swing lasts",
+   "at": [
+    "presets/guitar:492 plucked(about)"
+   ]
+  },
+  {
    "id": "563339f824",
    "text": "Rise",
    "at": [
@@ -22355,7 +22621,7 @@
    "id": "571703ec9d",
    "text": "Lightning heard by radio, falling.",
    "at": [
-    "presets/kinds:737 wild_op(about)"
+    "presets/kinds:899 wild_op(about)"
    ]
   },
   {
@@ -22728,7 +22994,7 @@
    "id": "589b6f34f0",
    "text": "A string that turns into a bell as it rings.",
    "at": [
-    "presets/kinds:738 wild_op(about)"
+    "presets/kinds:900 wild_op(about)"
    ]
   },
   {
@@ -22872,6 +23138,13 @@
    ]
   },
   {
+   "id": "5929ff6a90",
+   "text": "Thimbles along ribbed steel.",
+   "at": [
+    "presets/kinds:910 hand_op(about)"
+   ]
+  },
+  {
    "id": "592e394596",
    "text": "Dadra",
    "at": [
@@ -22880,10 +23153,24 @@
    "max": 40
   },
   {
+   "id": "593e53f6d4",
+   "text": "A thin metal tube and a duct.",
+   "at": [
+    "presets/kinds:866 map:about"
+   ]
+  },
+  {
    "id": "5944ae2541",
    "text": "keys",
    "at": [
     "songs/band-afrobeat:2294 map:added"
+   ]
+  },
+  {
+   "id": "594783d08b",
+   "text": "The drum of the south of India. C thom, C sharp tha, D nam, D sharp thi, E dhin, F chapu, F sharp ki, G tham.",
+   "at": [
+    "presets/hands:58 drum(about)"
    ]
   },
   {
@@ -22969,7 +23256,7 @@
    "id": "59b5484c1a",
    "text": "Sixteen wings near one note.",
    "at": [
-    "presets/kinds:734 wild_op(about)"
+    "presets/kinds:896 wild_op(about)"
    ]
   },
   {
@@ -23006,6 +23293,13 @@
    "text": "Build a snare roll",
    "at": [
     "tutorials/drop:56 map:goal"
+   ]
+  },
+  {
+   "id": "59d2351bbb",
+   "text": "Three people snapping. C is loud, C sharp soft. The mod wheel spreads them apart.",
+   "at": [
+    "presets/hands:29 held(about)"
    ]
   },
   {
@@ -24238,7 +24532,7 @@
    "id": "5e42a5b4ce",
    "text": "Teeth in mesh at the note, the shaft on the beat.",
    "at": [
-    "presets/kinds:730 wild_op(about)"
+    "presets/kinds:892 wild_op(about)"
    ]
   },
   {
@@ -25592,7 +25886,7 @@
    "id": "62febf7f61",
    "text": "A recorded steel-string acoustic guitar.",
    "at": [
-    "presets/guitar:35 map:about"
+    "presets/guitar:36 map:about"
    ]
   },
   {
@@ -26052,6 +26346,13 @@
    ]
   },
   {
+   "id": "64eb3362ba",
+   "text": "A rubber plunger over the bell that opens as each note speaks: wah.",
+   "at": [
+    "presets/brass:318 map:about"
+   ]
+  },
+  {
    "id": "64eb7c25d3",
    "text": "A full warm ensemble with its own slow sheen.",
    "at": [
@@ -26421,6 +26722,13 @@
    ]
   },
   {
+   "id": "661f5d67ec",
+   "text": "A bass lute in gut.",
+   "at": [
+    "presets/kinds:782 map:about"
+   ]
+  },
+  {
    "id": "6621ce21c2",
    "text": "Add your mbira to your song.",
    "at": [
@@ -26503,7 +26811,7 @@
    "id": "665ee9d393",
    "text": "the model shapes its own decay: three strings a key, undamped",
    "at": [
-    "presets/guitar:537 plucked(about)"
+    "presets/guitar:595 plucked(about)"
    ]
   },
   {
@@ -27543,6 +27851,13 @@
    ]
   },
   {
+   "id": "6a5da80b76",
+   "text": "the model shapes its own decay: flesh on an ebony board stops the string",
+   "at": [
+    "presets/guitar:617 plucked(about)"
+   ]
+  },
+  {
    "id": "6a658d6a00",
    "text": "Lift on beats",
    "at": [
@@ -27710,6 +28025,13 @@
    "text": "The 111 dual modulator: in each half IN times BY times DEPTH. A sound by a voltage and it sets how far one oscillator bends",
    "at": [
     "libraries/hundred:139 @module about"
+   ]
+  },
+  {
+   "id": "6afa006f96",
+   "text": "Six gut strings with frets.",
+   "at": [
+    "presets/kinds:812 map:about"
    ]
   },
   {
@@ -28073,6 +28395,13 @@
    "text": "bus A to bus B, a MASTER over both. A rack is one voice and leaves by one jack, so MIX is the two buses together.",
    "at": [
     "libraries/west200-generators:280 @module about"
+   ]
+  },
+  {
+   "id": "6c38b41c3a",
+   "text": "A great hanging gong that swells and sinks.",
+   "at": [
+    "presets/kinds:921 hand_op(about)"
    ]
   },
   {
@@ -28672,7 +29001,7 @@
    "id": "6ea4d7174a",
    "text": "A recorded harp with a synthesised string to ring on.",
    "at": [
-    "presets/guitar:487 map:about"
+    "presets/guitar:545 map:about"
    ]
   },
   {
@@ -28701,6 +29030,13 @@
    "text": "Slide into home",
    "at": [
     "studios/chords-bossa:15 filling(goal)"
+   ]
+  },
+  {
+   "id": "6eb83c4ad7",
+   "text": "Bossed gongs resting on cords.",
+   "at": [
+    "presets/kinds:920 hand_op(about)"
    ]
   },
   {
@@ -28832,6 +29168,13 @@
    "text": "A break chopped and pitched, a sub, a reese and a stab, and the switch. That is drum and bass.",
    "at": [
     "studios/drum-and-bass:197 step(recap)"
+   ]
+  },
+  {
+   "id": "6f31abaf86",
+   "text": "A steel bar and a pickup.",
+   "at": [
+    "presets/kinds:800 map:about"
    ]
   },
   {
@@ -29183,6 +29526,20 @@
    ]
   },
   {
+   "id": "70509bf050",
+   "text": "Slack silk that buzzes on wide frets.",
+   "at": [
+    "presets/kinds:728 map:about"
+   ]
+  },
+  {
+   "id": "7052ded58c",
+   "text": "Thimbles down a ribbed steel board. C down, C sharp up, D short, D sharp short and up, E a tap.",
+   "at": [
+    "presets/hands:40 held(about)"
+   ]
+  },
+  {
    "id": "7056170589",
    "text": "How long the bar rings after the bow lifts",
    "at": [
@@ -29448,7 +29805,7 @@
    "id": "7149b8c20f",
    "text": "The recorded distorted guitar as one gliding voice with late vibrato.",
    "at": [
-    "presets/guitar:116 map:about"
+    "presets/guitar:117 map:about"
    ]
   },
   {
@@ -29902,7 +30259,7 @@
    "id": "72ea3a32e2",
    "text": "Pairs of short steel strings under a pick.",
    "at": [
-    "presets/guitar:470 map:about"
+    "presets/guitar:471 map:about"
    ]
   },
   {
@@ -30066,7 +30423,7 @@
    "id": "738d631f44",
    "text": "A recorded koto with a long release.",
    "at": [
-    "presets/guitar:500 map:about"
+    "presets/guitar:558 map:about"
    ]
   },
   {
@@ -30158,7 +30515,7 @@
    "id": "740759543c",
    "text": "A bird: each key is one syllable.",
    "at": [
-    "presets/kinds:728 wild_op(about)"
+    "presets/kinds:890 wild_op(about)"
    ]
   },
   {
@@ -30353,7 +30710,7 @@
    "id": "74d305ad7c",
    "text": "A recorded palm-muted electric guitar with an echo.",
    "at": [
-    "presets/guitar:294 map:about"
+    "presets/guitar:295 map:about"
    ]
   },
   {
@@ -32652,6 +33009,13 @@
    ]
   },
   {
+   "id": "7da96f5cbb",
+   "text": "the model shapes its own decay: a pickup and no body to take the string's energy",
+   "at": [
+    "presets/guitar:539 plucked(about)"
+   ]
+  },
+  {
    "id": "7db24b39f6",
    "text": "The 1005: a balanced modulator and an amplifier. A times B, with neither of them left over, is RING. The amplifier",
    "at": [
@@ -32801,7 +33165,7 @@
    "id": "7e0e8f233b",
    "text": "A disc that sings when it is pressed.",
    "at": [
-    "presets/kinds:733 wild_op(about)"
+    "presets/kinds:895 wild_op(about)"
    ]
   },
   {
@@ -32838,6 +33202,13 @@
    "text": "Pure, 550 Hz",
    "at": [
     "studios/sound-difference:20 one_way(label)"
+   ]
+  },
+  {
+   "id": "7e3a778eb5",
+   "text": "Six gut strings with frets, the bow held from below: light, reedy and even.",
+   "at": [
+    "presets/strings:426 map:about"
    ]
   },
   {
@@ -33520,7 +33891,7 @@
    "id": "80d2b0b8db",
    "text": "A ram, a valve and the rail it rings.",
    "at": [
-    "presets/kinds:731 wild_op(about)"
+    "presets/kinds:893 wild_op(about)"
    ]
   },
   {
@@ -33826,7 +34197,7 @@
    "id": "8222d87647",
    "text": "The palm on the strings by the bridge: a short, dark thud.",
    "at": [
-    "presets/guitar:318 map:about"
+    "presets/guitar:319 map:about"
    ]
   },
   {
@@ -34053,6 +34424,13 @@
    "text": "Mute every part but DRUMS. Count along out loud: ",
    "at": [
     "libraries/genre-ears:23 step(ask)"
+   ]
+  },
+  {
+   "id": "83407f7c79",
+   "text": "Wood with finger holes and a cup mouthpiece.",
+   "at": [
+    "presets/kinds:878 map:about"
    ]
   },
   {
@@ -34622,7 +35000,7 @@
    "id": "857442ded7",
    "text": "Four short nylon strings on a small box.",
    "at": [
-    "presets/guitar:455 map:about"
+    "presets/guitar:456 map:about"
    ]
   },
   {
@@ -34960,6 +35338,13 @@
    "max": 180
   },
   {
+   "id": "86b628b064",
+   "text": "the model shapes its own decay: a short ring from a very small box",
+   "at": [
+    "presets/guitar:507 plucked(about)"
+   ]
+  },
+  {
    "id": "86c301fd17",
    "text": "Tonewheels on a full set of drawbars, the speaker turning slowly.",
    "at": [
@@ -35042,6 +35427,13 @@
    "text": "Lips buzz a slide tube joined to an organ pipe.",
    "at": [
     "presets/built:67 map:about"
+   ]
+  },
+  {
+   "id": "8731341906",
+   "text": "A cello string under the finger.",
+   "at": [
+    "presets/kinds:788 map:about"
    ]
   },
   {
@@ -35558,6 +35950,13 @@
    ]
   },
   {
+   "id": "89342e7353",
+   "text": "Bright lute under false nails.",
+   "at": [
+    "presets/kinds:722 map:about"
+   ]
+  },
+  {
    "id": "89362d9597",
    "text": "Change the tenor and alto going into V. Compare both tracks.",
    "at": [
@@ -35748,6 +36147,13 @@
     "studios/oscillator-study:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "89f78ee63e",
+   "text": "A barrel drum, a bent stick and a cane.",
+   "at": [
+    "presets/kinds:914 hand_op(about)"
+   ]
   },
   {
    "id": "89fed8633a",
@@ -36877,6 +37283,13 @@
    ]
   },
   {
+   "id": "8db037efc4",
+   "text": "Seventeen bamboo pipes round a cup, played in still clusters that breathe in and out.",
+   "at": [
+    "presets/keys:660 map:about"
+   ]
+  },
+  {
    "id": "8db501f662",
    "text": "Every syllable is in the middle. Move each one to the height written on it.",
    "at": [
@@ -37047,6 +37460,13 @@
    "text": "I vi IV V",
    "at": [
     "songs/general-midi:8 map:text"
+   ]
+  },
+  {
+   "id": "8e547b7754",
+   "text": "Thick bronze bars over a trough. Letting go of the key damps the bar, as the player's other hand does.",
+   "at": [
+    "presets/hands:67 hand(about)"
    ]
   },
   {
@@ -37453,6 +37873,13 @@
    ]
   },
   {
+   "id": "8fa381c94a",
+   "text": "A long-necked bass lute in gut: six strings to stop, and eight long ones that ring on below.",
+   "at": [
+    "presets/guitar:521 map:about"
+   ]
+  },
+  {
    "id": "8fa626c908",
    "text": "STEPS: a new value RATE times a second, or at each TRIG. SMOOTH glides between them. WANDER drifts on its own. COIN is",
    "at": [
@@ -37718,7 +38145,7 @@
    "id": "9096603d92",
    "text": "A point drawn over ridges.",
    "at": [
-    "presets/kinds:735 wild_op(about)"
+    "presets/kinds:897 wild_op(about)"
    ]
   },
   {
@@ -37936,6 +38363,13 @@
    "at": [
     "studios/sound-masking:16 one_way(label)",
     "studios/sound-masking:17 one_way(label)"
+   ]
+  },
+  {
+   "id": "918bcb267b",
+   "text": "Four pairs of steel on a long neck, the two low pairs in octaves.",
+   "at": [
+    "presets/guitar:496 map:about"
    ]
   },
   {
@@ -38184,6 +38618,13 @@
    "max": 180
   },
   {
+   "id": "928bd8fb2b",
+   "text": "The Irish chanter, blown by a bellows and sweeter than other pipes, over drones on the song's key.",
+   "at": [
+    "presets/woodwind:583 map:about"
+   ]
+  },
+  {
    "id": "929b20abf1",
    "text": "SENS",
    "at": [
@@ -38303,7 +38744,7 @@
    "id": "9310cf4ae6",
    "text": "A crack in lake ice, high notes first.",
    "at": [
-    "presets/kinds:736 wild_op(about)"
+    "presets/kinds:898 wild_op(about)"
    ]
   },
   {
@@ -38624,6 +39065,13 @@
    "text": "Electro: a hard kick, a bright snare, the cowbell forward.",
    "at": [
     "presets/machines:58 machine(about)"
+   ]
+  },
+  {
+   "id": "9419bf25a7",
+   "text": "Two drums, a stroke to a key.",
+   "at": [
+    "presets/kinds:915 hand_op(about)"
    ]
   },
   {
@@ -39008,6 +39456,13 @@
    ]
   },
   {
+   "id": "95140fa2a8",
+   "text": "The long wooden shepherd's flute of the Balkans, blown on its edge: dark, breathy and strong.",
+   "at": [
+    "presets/woodwind:553 map:about"
+   ]
+  },
+  {
    "id": "951ffbf578",
    "text": "The note that is not there",
    "at": [
@@ -39261,6 +39716,13 @@
     "racks/eurorack-nine-in-a-case:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "95c0de7c51",
+   "text": "A barrel drum with dough on one head.",
+   "at": [
+    "presets/kinds:916 hand_op(about)"
+   ]
   },
   {
    "id": "95c296746c",
@@ -39552,7 +40014,7 @@
    "id": "96ef924175",
    "text": "A recorded guitar through a distorted amplifier.",
    "at": [
-    "presets/guitar:201 map:about"
+    "presets/guitar:202 map:about"
    ]
   },
   {
@@ -40016,6 +40478,13 @@
    ]
   },
   {
+   "id": "98b8f477c5",
+   "text": "A bar, a pickup and no body: long notes that glide and never land on a fret.",
+   "at": [
+    "presets/guitar:538 map:about"
+   ]
+  },
+  {
    "id": "98bd316628",
    "text": "Tune the pengisep higher, to 2 to 4 beats a second.",
    "at": [
@@ -40026,7 +40495,7 @@
    "id": "98bf2aca93",
    "text": "Three silk strings and a skin, struck by one broad plectrum.",
    "at": [
-    "presets/guitar:475 map:about"
+    "presets/guitar:476 map:about"
    ]
   },
   {
@@ -40486,7 +40955,7 @@
    "id": "9a9624e5d6",
    "text": "One person yelling a word.",
    "at": [
-    "presets/kinds:724 wild_op(about)"
+    "presets/kinds:886 wild_op(about)"
    ]
   },
   {
@@ -40523,6 +40992,13 @@
    "text": "The lower voice stands still. Give it five moves the other way: up where the upper one goes down.",
    "at": [
     "studios/voices-against:15 opposing(ask)"
+   ]
+  },
+  {
+   "id": "9ac5b3be4f",
+   "text": "The Lao mouth organ: rows of bamboo pipes, a buzzing chord that never stops for breath.",
+   "at": [
+    "presets/keys:670 map:about"
    ]
   },
   {
@@ -41024,7 +41500,7 @@
    "id": "9d05157234",
    "text": "A recorded hollow-body guitar, dark and round.",
    "at": [
-    "presets/guitar:169 map:about"
+    "presets/guitar:170 map:about"
    ]
   },
   {
@@ -41409,6 +41885,13 @@
    "max": 180
   },
   {
+   "id": "9e864cef87",
+   "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
+   "at": [
+    "presets/guitar:522 plucked(about)"
+   ]
+  },
+  {
    "id": "9e9b105f45",
    "text": "Recorded waves on a shore.",
    "at": [
@@ -41516,6 +41999,13 @@
    "text": "That is vi. A major key has minor chords inside it: ii, iii and vi. Small letters say minor.",
    "at": [
     "studios/chords-minor:14 finding(recap)"
+   ]
+  },
+  {
+   "id": "9f008a16c6",
+   "text": "Fingers snapped on the palm.",
+   "at": [
+    "presets/kinds:907 hand_op(about)"
    ]
   },
   {
@@ -41897,6 +42387,13 @@
     "studios/dub-cartridge:7 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "a0633597fd",
+   "text": "A cello played with the flesh of a finger: round, woody and soon gone, as in keroncong.",
+   "at": [
+    "presets/guitar:616 map:about"
+   ]
   },
   {
    "id": "a0758d3713",
@@ -42650,6 +43147,13 @@
    "max": 40
   },
   {
+   "id": "a379295441",
+   "text": "Surdos open and muted, a cuica, a tambourine, an agogo and hands.",
+   "at": [
+    "presets/percussion:166 hands(about)"
+   ]
+  },
+  {
    "id": "a37f691338",
    "text": "Make it forget. Then play the same three notes, round and round, twice.",
    "at": [
@@ -42693,6 +43197,13 @@
     "voices/pulse:9 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "a3961518bb",
+   "text": "the model shapes its own decay: pairs beating as they fall, the low ones with an octave",
+   "at": [
+    "presets/guitar:497 plucked(about)"
+   ]
   },
   {
    "id": "a3973f2259",
@@ -42806,6 +43317,13 @@
    "text": "Here is three against two. Tap the two.",
    "at": [
     "studios/rhythm-polymetre:15 tapping(ask)"
+   ]
+  },
+  {
+   "id": "a401ec3ac7",
+   "text": "The tabla's strokes, a pad each, tuned to the song's key.",
+   "at": [
+    "presets/percussion:145 hands(about)"
    ]
   },
   {
@@ -42958,7 +43476,7 @@
    "id": "a4b98c93bd",
    "text": "Two synthesised strings, open and buzzing, for a drone that never stops.",
    "at": [
-    "presets/guitar:439 map:about"
+    "presets/guitar:440 map:about"
    ]
   },
   {
@@ -43014,6 +43532,13 @@
     "clip-mangles/01-half:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "a4ccfde608",
+   "text": "A cane tube with a notch.",
+   "at": [
+    "presets/kinds:860 map:about"
+   ]
   },
   {
    "id": "a4debfdd0a",
@@ -43309,7 +43834,7 @@
    "id": "a5adaefb8a",
    "text": "A flat-top with steel strings: brighter and longer, a pick's edge.",
    "at": [
-    "presets/guitar:86 map:about"
+    "presets/guitar:87 map:about"
    ]
   },
   {
@@ -43346,7 +43871,7 @@
    "id": "a5c8133731",
    "text": "A small valve amplifier turned up: clean when soft, rough when hard.",
    "at": [
-    "presets/guitar:339 amplified(about)"
+    "presets/guitar:340 amplified(about)"
    ]
   },
   {
@@ -43692,6 +44217,20 @@
    "max": 180
   },
   {
+   "id": "a762b8d2a4",
+   "text": "The barrel drum of the Punjab. C the dagga's bass, C sharp pressed, D the tilli's cane, D sharp its rim, E both.",
+   "at": [
+    "presets/hands:52 drum(about)"
+   ]
+  },
+  {
+   "id": "a763a11a78",
+   "text": "Thin steel on a long neck.",
+   "at": [
+    "presets/kinds:776 map:about"
+   ]
+  },
+  {
    "id": "a774a6fd2d",
    "text": "Bring in the third at bar 5 and the fourth at bar 7.",
    "at": [
@@ -43883,6 +44422,13 @@
    ]
   },
   {
+   "id": "a830080adc",
+   "text": "Steel plates on a wooden floor.",
+   "at": [
+    "presets/kinds:908 hand_op(about)"
+   ]
+  },
+  {
    "id": "a838f2415c",
    "text": "One tune, two lengths",
    "at": [
@@ -43975,7 +44521,7 @@
    "id": "a87219176c",
    "text": "the model shapes its own decay: pairs of strings beating as they fall",
    "at": [
-    "presets/guitar:471 plucked(about)"
+    "presets/guitar:472 plucked(about)"
    ]
   },
   {
@@ -44287,6 +44833,13 @@
    "text": "A small throat, a big noise.",
    "at": [
     "presets/wild:81 sound(about)"
+   ]
+  },
+  {
+   "id": "a98d2769ac",
+   "text": "The old barrel drum of dhrupad. C ga, C sharp ka, D ta, D sharp ti, E din, F na, F sharp te, G dha.",
+   "at": [
+    "presets/hands:56 drum(about)"
    ]
   },
   {
@@ -45743,6 +46296,13 @@
    ]
   },
   {
+   "id": "af4d3d23f3",
+   "text": "Quiet long strings, slid by the thumb.",
+   "at": [
+    "presets/kinds:734 map:about"
+   ]
+  },
+  {
    "id": "af502f2b37",
    "text": "Linear",
    "at": [
@@ -46064,6 +46624,13 @@
    "text": "A small string section.",
    "at": [
     "presets/models:132 map:about"
+   ]
+  },
+  {
+   "id": "b07dfb0b2d",
+   "text": "the model shapes its own decay: the skin under the bridge takes the strings' energy quickly",
+   "at": [
+    "presets/guitar:610 plucked(about)"
    ]
   },
   {
@@ -46730,7 +47297,7 @@
    "id": "b345b945c4",
    "text": "A fingertip on six strings and a body that knocks; the open strings ring along.",
    "at": [
-    "presets/guitar:75 map:about"
+    "presets/guitar:76 map:about"
    ]
   },
   {
@@ -47137,6 +47704,13 @@
    "text": "COMMON TONES",
    "at": [
     "courses/harmony:94 phase(title)"
+   ]
+  },
+  {
+   "id": "b4bef74b64",
+   "text": "The trombone that talks: a rubber cup shut on the bell and lifted with each note.",
+   "at": [
+    "presets/brass:328 map:about"
    ]
   },
   {
@@ -48546,6 +49120,13 @@
    ]
   },
   {
+   "id": "b9dea4442a",
+   "text": "Wood and leather with finger holes and a tiny cup: a trumpet that sings like a boy.",
+   "at": [
+    "presets/brass:308 map:about"
+   ]
+  },
+  {
    "id": "b9e48376e4",
    "text": "EURO QUANTISER",
    "at": [
@@ -48593,6 +49174,13 @@
    "text": "Hear the change",
    "at": [
     "libraries/genre-room:455 step(goal)"
+   ]
+  },
+  {
+   "id": "ba1a83584e",
+   "text": "The Cuban guitar of three pairs, two of them in octaves: loud, sweet and in front.",
+   "at": [
+    "presets/guitar:501 map:about"
    ]
   },
   {
@@ -48659,6 +49247,13 @@
     "theory/gahu-bell:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ba49ba5f4e",
+   "text": "A steel tongue in front of a mouth.",
+   "at": [
+    "presets/kinds:923 hand_op(about)"
+   ]
   },
   {
    "id": "ba49c0db7f",
@@ -48803,6 +49398,13 @@
    "text": "Turn back after it",
    "at": [
     "studios/melody-up-and-down:15 moving(goal)"
+   ]
+  },
+  {
+   "id": "bab060f30c",
+   "text": "A drum rubbed from inside.",
+   "at": [
+    "presets/kinds:922 hand_op(about)"
    ]
   },
   {
@@ -49082,6 +49684,13 @@
    ]
   },
   {
+   "id": "bbc6a03506",
+   "text": "A small bright bamboo fiddle.",
+   "at": [
+    "presets/kinds:824 map:about"
+   ]
+  },
+  {
    "id": "bbc9fb5618",
    "text": "Trill",
    "at": [
@@ -49299,6 +49908,13 @@
    "max": 180
   },
   {
+   "id": "bc7f8883a5",
+   "text": "Ten nylon strings in five pairs on a tiny round-backed box, for strumming at full speed.",
+   "at": [
+    "presets/guitar:511 map:about"
+   ]
+  },
+  {
    "id": "bc86081064",
    "text": "WEST 218 KEYS",
    "at": [
@@ -49366,7 +49982,7 @@
    "id": "bcb0093fb7",
    "text": "the model shapes its own decay: the head takes the string's energy quickly",
    "at": [
-    "presets/guitar:461 plucked(about)"
+    "presets/guitar:462 plucked(about)"
    ]
   },
   {
@@ -49555,7 +50171,7 @@
    "id": "bd71b17e12",
    "text": "The recorded clean guitar through a deep, quick tremolo.",
    "at": [
-    "presets/guitar:132 map:about"
+    "presets/guitar:133 map:about"
    ]
   },
   {
@@ -50091,7 +50707,7 @@
    "id": "bfb35da015",
    "text": "Every valve flat out into four big speakers. It sings and sustains.",
    "at": [
-    "presets/guitar:342 amplified(about)"
+    "presets/guitar:343 amplified(about)"
    ]
   },
   {
@@ -50608,6 +51224,13 @@
    ]
   },
   {
+   "id": "c170a3e24f",
+   "text": "The great drum of samba. C open, C sharp muted, D the middle, D sharp the bare hand, E the rim.",
+   "at": [
+    "presets/hands:48 drum(about)"
+   ]
+  },
+  {
    "id": "c175f732f0",
    "text": "Mix five sine waves, three square waves and noise",
    "at": [
@@ -50714,7 +51337,7 @@
    "id": "c2012a6c07",
    "text": "A recorded classical guitar.",
    "at": [
-    "presets/guitar:19 map:about"
+    "presets/guitar:20 map:about"
    ]
   },
   {
@@ -50832,7 +51455,7 @@
    "id": "c284597afe",
    "text": "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
    "at": [
-    "presets/guitar:391 map:about"
+    "presets/guitar:392 map:about"
    ]
   },
   {
@@ -51132,6 +51755,13 @@
    ]
   },
   {
+   "id": "c3bcdf3008",
+   "text": "Small round bells on a strap.",
+   "at": [
+    "presets/kinds:911 hand_op(about)"
+   ]
+  },
+  {
    "id": "c3bf32aca3",
    "text": "Twice as quick",
    "at": [
@@ -51276,6 +51906,13 @@
     "effects/crusher:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c433b5ea0b",
+   "text": "Both drums. C ge, C sharp ke, D na, D sharp te, E tin, F tun, F sharp re, G dha, G sharp tirakita, A dhin.",
+   "at": [
+    "presets/hands:54 drum(about)"
+   ]
   },
   {
    "id": "c438789cb7",
@@ -51491,7 +52128,7 @@
    "id": "c50f2059db",
    "text": "A recorded sitar with a long buzzing ring.",
    "at": [
-    "presets/guitar:349 map:about"
+    "presets/guitar:350 map:about"
    ]
   },
   {
@@ -52194,7 +52831,7 @@
    "id": "c7c800b82c",
    "text": "A recorded banjo, short and bright.",
    "at": [
-    "presets/guitar:365 map:about"
+    "presets/guitar:366 map:about"
    ]
   },
   {
@@ -52269,6 +52906,13 @@
     "racks/sb-vector:5 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "c802f9aae2",
+   "text": "Two steel drums, their shell and their bell.",
+   "at": [
+    "presets/kinds:913 hand_op(about)"
+   ]
   },
   {
    "id": "c808cdf2a6",
@@ -53805,7 +54449,7 @@
    "id": "ce191f71eb",
    "text": "A bird that sings a phrase round the key.",
    "at": [
-    "presets/kinds:729 wild_op(about)"
+    "presets/kinds:891 wild_op(about)"
    ]
   },
   {
@@ -53910,10 +54554,24 @@
    ]
   },
   {
+   "id": "ce90072e61",
+   "text": "A thin metal tube and a duct: clear, chiffy and quick, for jigs and slow airs.",
+   "at": [
+    "presets/woodwind:573 map:about"
+   ]
+  },
+  {
    "id": "cea6682506",
    "text": "Grains of bowed glass.",
    "at": [
     "presets/kinds:118 map:about"
+   ]
+  },
+  {
+   "id": "ceaa7f63ef",
+   "text": "A steel bar and an aluminium cone.",
+   "at": [
+    "presets/kinds:794 map:about"
    ]
   },
   {
@@ -54536,7 +55194,7 @@
    "id": "d09c9a57fc",
    "text": "Steel strings over a tight skin: loud and soon gone.",
    "at": [
-    "presets/guitar:460 map:about"
+    "presets/guitar:461 map:about"
    ]
   },
   {
@@ -54580,6 +55238,13 @@
    "text": "This is the montuno of a Cuban son. The chorus sings one line, and the lead makes up an answer.",
    "at": [
     "studios/form-montuno:11 tapping_starts(recap)"
+   ]
+  },
+  {
+   "id": "d0bfcebad0",
+   "text": "Seven strings on a long lacquered board: quiet, low, and slid from note to note by the thumb.",
+   "at": [
+    "presets/guitar:599 map:about"
    ]
   },
   {
@@ -54634,6 +55299,13 @@
     "theory/carlos-beta:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d11a55ef39",
+   "text": "Two strings over snakeskin.",
+   "at": [
+    "presets/kinds:830 map:about"
+   ]
   },
   {
    "id": "d11c6bf1a3",
@@ -55021,6 +55693,13 @@
    ]
   },
   {
+   "id": "d280ebd814",
+   "text": "the model shapes its own decay: three pairs, two of them in octaves",
+   "at": [
+    "presets/guitar:502 plucked(about)"
+   ]
+  },
+  {
    "id": "d281065bc3",
    "text": "Pressure brightens it, slide folds a third wave in.",
    "at": [
@@ -55359,6 +56038,13 @@
    "text": "Add your beat to your song.",
    "at": [
     "studios/rhythm-pulse:17 keeping(ask)"
+   ]
+  },
+  {
+   "id": "d3a6efaf41",
+   "text": "A dancer on a wooden floor. C toe, C sharp heel, D stamp, D sharp brush, E shuffle, F flap, G cramp roll.",
+   "at": [
+    "presets/hands:32 held(about)"
    ]
   },
   {
@@ -55933,6 +56619,13 @@
    "text": "The same beats as from above. They say how far apart two tones are, and never which is the higher.",
    "at": [
     "studios/sound-beating:19 setting(recap)"
+   ]
+  },
+  {
+   "id": "d5a790a947",
+   "text": "the model shapes its own decay: pairs of short nylon strings, soon gone",
+   "at": [
+    "presets/guitar:512 plucked(about)"
    ]
   },
   {
@@ -56538,6 +57231,13 @@
    ]
   },
   {
+   "id": "d80ae4939b",
+   "text": "Bamboo pipes with free reeds, still and bright.",
+   "at": [
+    "presets/kinds:836 map:about"
+   ]
+  },
+  {
    "id": "d80cbe419d",
    "text": "Choose Pelog.",
    "at": [
@@ -57065,6 +57765,13 @@
    "text": "Kettle head ring",
    "at": [
     "libraries/gm-bank:550 control(tip)"
+   ]
+  },
+  {
+   "id": "d9f8b8f8df",
+   "text": "Three nylon strings to a note, a bridge on fish skin and two quick picks.",
+   "at": [
+    "presets/guitar:609 map:about"
    ]
   },
   {
@@ -57596,7 +58303,7 @@
    "id": "dbe735b02b",
    "text": "The recorded clean guitar, each note opening a resonant filter.",
    "at": [
-    "presets/guitar:236 map:about"
+    "presets/guitar:237 map:about"
    ]
   },
   {
@@ -57971,7 +58678,7 @@
    "id": "dd16a94c59",
    "text": "the model shapes its own decay: pairs of strings stopped by the finger alone",
    "at": [
-    "presets/guitar:481 plucked(about)"
+    "presets/guitar:482 plucked(about)"
    ]
   },
   {
@@ -58733,7 +59440,7 @@
    "id": "dfeb9dd716",
    "text": "The recorded distorted guitar over a saw, held and blurred.",
    "at": [
-    "presets/guitar:275 map:about"
+    "presets/guitar:276 map:about"
    ]
   },
   {
@@ -59161,6 +59868,13 @@
    ]
   },
   {
+   "id": "e1885e4d0d",
+   "text": "Four short steel strings on a tiny box.",
+   "at": [
+    "presets/kinds:764 map:about"
+   ]
+  },
+  {
    "id": "e18b248242",
    "text": "Draw an arch",
    "at": [
@@ -59201,7 +59915,7 @@
    "id": "e1b4a74465",
    "text": "Long silk-like strings on a hollow board; notes ring on.",
    "at": [
-    "presets/guitar:531 map:about"
+    "presets/guitar:589 map:about"
    ]
   },
   {
@@ -59670,7 +60384,7 @@
    "id": "e3c7f443dc",
    "text": "A steam engine's chimney, four beats a turn.",
    "at": [
-    "presets/kinds:732 wild_op(about)"
+    "presets/kinds:894 wild_op(about)"
    ]
   },
   {
@@ -59900,6 +60614,13 @@
    "text": "The call stops away from home, and the answer gets there. European books say antecedent and consequent.",
    "at": [
     "studios/melody-phrase:14 laying(recap)"
+   ]
+  },
+  {
+   "id": "e48badd703",
+   "text": "Claps, snaps, tap shoes and a stamp on a wooden floor.",
+   "at": [
+    "presets/percussion:172 hands(about)"
    ]
   },
   {
@@ -61112,6 +61833,13 @@
    ]
   },
   {
+   "id": "e926c8ca86",
+   "text": "Four short steel strings on a very small box: the bright chop of samba and choro.",
+   "at": [
+    "presets/guitar:506 map:about"
+   ]
+  },
+  {
    "id": "e92c2ace25",
    "text": "8-frame wavetable drift, lush analog bed.",
    "at": [
@@ -61336,6 +62064,13 @@
    ]
   },
   {
+   "id": "e9a4c5ab82",
+   "text": "A stick along a notched gourd. C long, C sharp long and back, D short, D sharp short and back, E a tap.",
+   "at": [
+    "presets/hands:37 held(about)"
+   ]
+  },
+  {
    "id": "e9a6c93d40",
    "text": "Bell over sixteen",
    "at": [
@@ -61515,7 +62250,7 @@
    "id": "ea4d1973f7",
    "text": "the model shapes its own decay: the flat bridge keeps the high partials alive",
    "at": [
-    "presets/guitar:466 plucked(about)"
+    "presets/guitar:467 plucked(about)"
    ]
   },
   {
@@ -61769,6 +62504,13 @@
    ]
   },
   {
+   "id": "eb2ce42b3c",
+   "text": "The strokes that lead a gamelan, and its great gong.",
+   "at": [
+    "presets/percussion:157 hands(about)"
+   ]
+  },
+  {
    "id": "eb2f32f47c",
    "text": "Three sections, still only two notes. A change to a pattern they share is heard in all three.",
    "at": [
@@ -61793,14 +62535,14 @@
    "id": "eb4620dce6",
    "text": "A crowd that sings back the notes that feed it.",
    "at": [
-    "presets/kinds:727 wild_op(about)"
+    "presets/kinds:889 wild_op(about)"
    ]
   },
   {
    "id": "eb4625de6c",
    "text": "A recorded shamisen: a hard plectrum on skin.",
    "at": [
-    "presets/guitar:375 map:about"
+    "presets/guitar:376 map:about"
    ]
   },
   {
@@ -62828,8 +63570,8 @@
    "id": "ef2818c656",
    "text": "the model shapes its own decay: each partial dies at its own rate, the highs first",
    "at": [
-    "presets/guitar:527 plucked(about)",
-    "presets/guitar:532 plucked(about)"
+    "presets/guitar:585 plucked(about)",
+    "presets/guitar:590 plucked(about)"
    ]
   },
   {
@@ -63625,7 +64367,7 @@
    "id": "f266e62936",
    "text": "the model shapes its own decay: the palm takes the highs first, then the note",
    "at": [
-    "presets/guitar:319 plucked(about)"
+    "presets/guitar:320 plucked(about)"
    ]
   },
   {
@@ -63886,6 +64628,13 @@
     "theory/selisir:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f32ffff257",
+   "text": "Gut over a skin, and strings that ring beneath.",
+   "at": [
+    "presets/kinds:818 map:about"
+   ]
   },
   {
    "id": "f3305b9b03",
@@ -64472,6 +65221,13 @@
    ]
   },
   {
+   "id": "f5aea52940",
+   "text": "One wire over a skin.",
+   "at": [
+    "presets/kinds:806 map:about"
+   ]
+  },
+  {
    "id": "f5bdc51bcd",
    "text": "Paper iris",
    "at": [
@@ -64502,6 +65258,13 @@
    ]
   },
   {
+   "id": "f5cb4bb141",
+   "text": "A long wooden flute blown on its edge.",
+   "at": [
+    "presets/kinds:854 map:about"
+   ]
+  },
+  {
    "id": "f5cce3aa48",
    "text": "The first line asks and the second answers. Those two endings are called a half cadence and a full one.",
    "at": [
@@ -64513,6 +65276,13 @@
    "text": "Bring the clarinet back.",
    "at": [
     "studios/melody-two-ways:13 players(ask)"
+   ]
+  },
+  {
+   "id": "f5e26aca98",
+   "text": "A sweet narrow pipe on a bellows.",
+   "at": [
+    "presets/kinds:872 map:about"
    ]
   },
   {
@@ -64683,6 +65453,13 @@
    ]
   },
   {
+   "id": "f69cd2c9f5",
+   "text": "Steel pairs, the low ones in octaves.",
+   "at": [
+    "presets/kinds:752 map:about"
+   ]
+  },
+  {
    "id": "f6b64e05d6",
    "text": "A cube of analog waves five voices wide over a low octave.",
    "at": [
@@ -64850,6 +65627,13 @@
    ]
   },
   {
+   "id": "f78fb2cbe8",
+   "text": "the model shapes its own decay: each string's own fall over a small solid body",
+   "at": [
+    "presets/guitar:487 plucked(about)"
+   ]
+  },
+  {
    "id": "f79156aa74",
    "text": "A raga is known by phrases like these. The row of notes alone is not enough.",
    "at": [
@@ -64964,6 +65748,13 @@
    "text": "Words carried by a saw instead of a throat.",
    "at": [
     "presets/voice:445 map:about"
+   ]
+  },
+  {
+   "id": "f81f4d94c5",
+   "text": "Two steel strings over snakeskin, no board under the finger: a voice that slides and shakes.",
+   "at": [
+    "presets/strings:456 map:about"
    ]
   },
   {
@@ -65229,7 +66020,7 @@
    "id": "f9404dd71a",
    "text": "The recorded distorted guitar over a low octave, thick.",
    "at": [
-    "presets/guitar:217 map:about"
+    "presets/guitar:218 map:about"
    ]
   },
   {
@@ -65345,6 +66136,13 @@
     "wipes/07-box-in:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "f9c1a0b09c",
+   "text": "The little bamboo fiddle that leads the singer in Beijing opera: high, bright and biting.",
+   "at": [
+    "presets/strings:446 map:about"
+   ]
   },
   {
    "id": "f9c741fa36",
@@ -65931,7 +66729,7 @@
    "id": "fbb33819a7",
    "text": "the model shapes its own decay: few partials, and they ring long",
    "at": [
-    "presets/guitar:325 plucked(about)"
+    "presets/guitar:326 plucked(about)"
    ]
   },
   {
@@ -66078,6 +66876,13 @@
    "max": 180
   },
   {
+   "id": "fc40375886",
+   "text": "A steel bar on six strings over an aluminium cone; notes slide into one another.",
+   "at": [
+    "presets/guitar:533 map:about"
+   ]
+  },
+  {
    "id": "fc41444678",
    "text": "Does it end at home? You decide.",
    "at": [
@@ -66217,7 +67022,7 @@
    "id": "fcd004576a",
    "text": "A recorded mandolin, high double strings.",
    "at": [
-    "presets/guitar:423 map:about"
+    "presets/guitar:424 map:about"
    ]
   },
   {
@@ -66445,6 +67250,13 @@
    "text": "The same notes, another raga",
    "at": [
     "studios/melody-bhupali:15 waiting(goal)"
+   ]
+  },
+  {
+   "id": "fd9550cf6c",
+   "text": "Four steel strings under false nails: hard, bright and quick, with a dry wooden body.",
+   "at": [
+    "presets/guitar:486 map:about"
    ]
   },
   {
@@ -66686,6 +67498,13 @@
    ]
   },
   {
+   "id": "fed5d6b017",
+   "text": "The hanging gongs of a gamelan, from the great one that swells and sinks to the kempul above it.",
+   "at": [
+    "presets/hands:72 hand(about)"
+   ]
+  },
+  {
    "id": "fedbdec53b",
    "text": "Iqa'",
    "at": [
@@ -66727,7 +67546,7 @@
    "id": "fef7f82dd5",
    "text": "The recorded clean guitar with a synthesised string to hold it: made for fuzz and echo.",
    "at": [
-    "presets/guitar:247 map:about"
+    "presets/guitar:248 map:about"
    ]
   },
   {

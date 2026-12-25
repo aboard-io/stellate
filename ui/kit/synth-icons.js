@@ -61,10 +61,10 @@ const T = {
 }
 /** the models of a type that are another instrument to look at @type {Record<string, Record<string, string[]>>} */
 const FAMILY = {
-  PHYS: { BOW: ['BOWED', 'SCANNED', 'VIOLIN', 'VIOLA', 'CELLO', 'ARCO BASS', 'VIOLINS', 'VIOLAS', 'CELLOS', 'BASSES', 'PIZZ VIOLINS', 'PIZZ VIOLAS', 'PIZZ CELLOS', 'PIZZ BASSES'], ORGAN: ['REED ORGAN', 'TONEWHEEL', 'PIPE ORGAN'], SQUEEZE: ['ACCORDION', 'HARMONICA', 'MELODICA'], WIND: ['REED'], FLUTE: ['JET', 'TUBE'],
+  PHYS: { BOW: ['BOWED', 'SCANNED', 'VIOLIN', 'VIOLA', 'CELLO', 'ARCO BASS', 'VIOLINS', 'VIOLAS', 'CELLOS', 'BASSES', 'PIZZ VIOLINS', 'PIZZ VIOLAS', 'PIZZ CELLOS', 'PIZZ BASSES', 'VIOL', 'SARANGI', 'JINGHU', 'ERHU'], ORGAN: ['REED ORGAN', 'TONEWHEEL', 'PIPE ORGAN'], SQUEEZE: ['ACCORDION', 'HARMONICA', 'MELODICA', 'SHO', 'KHAEN'], WIND: ['REED'], FLUTE: ['JET', 'TUBE'],
     BELL: ['BELL', 'DISC', 'TRIANGLE', 'COWBELL'], STRUCK: ['BAR', 'MALLET', 'CLAVES', 'WOODBLOCK'], HAND: ['CONGA', 'BONGO', 'DAYAN', 'BAYAN', 'DJEMBE', 'FRAME DRUM', 'SHAKER', 'TAMBOURINE', 'TIMPANI', 'DARBUKA', 'CAJON'] },
   STRUCK: { PIANO: ['TINE', 'REED', 'PIANET', 'CLAVINET', 'HARPSICHORD', 'STAGE GRAND', 'CELESTA', 'UPRIGHT', 'GRAND'], BELL: ['CROTALES', 'CHIMES'] },
-  WIND: { FLUTE: ['FLUTE', 'PICCOLO', 'RECORDER', 'PAN PIPES', 'SHAKUHACHI', 'OCARINA', 'BOTTLE', 'WHISTLE'] },
+  WIND: { FLUTE: ['FLUTE', 'PICCOLO', 'RECORDER', 'PAN PIPES', 'SHAKUHACHI', 'OCARINA', 'BOTTLE', 'WHISTLE', 'NEY', 'KAVAL', 'QUENA', 'TIN WHISTLE'] },
 };
 if (P) for (const [k, [, lines, tint, solid]] of Object.entries(T)) P.ICONS['synth:' + k] = { lines, tint, solid };
 const it = (/** @type {string} */ k) => ({ id: 'synth:' + k, name: T[k][0] });
