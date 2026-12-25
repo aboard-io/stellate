@@ -110,6 +110,22 @@ function effect(o, path, q, c, remove, at) { const def = M.INSERT_TYPES.find(y =
 function padFx(t, pad, c) { const m = g.padEffect(t, pad); if (m.el) return group(msg('surface-map-its-effect'), [m.el]); const s = m.sections[0], set = (...l) => h('section', { class: 'pc-mod' }, l); return h('section', { class: 'pc-mods', role: 'group', 'aria-label': m.name }, h('h3', null, m.name), h('div', null, set(h('div', { class: 'padfx' }, s.body())), set(h('div', { class: 'kn' }, s.list, m.acts)))); }
 /** every effect that can be put after a sound, by its kind: [[kind, [{label, go}]]] */
 function effectsFor(I) { const put = (n, k) => g.addEffect(I[1], n, k), known = new Set(g.GOOD.flatMap(q => q[1])); return g.GOOD.map(([k, l]) => [k, l.filter(n => M.INSERT_TYPES.some(y => y.name === n)).map(n => ({ label: nice(n), go: () => put(n, k) }))]).concat([[msg('map-all-the-others'), M.offeredInserts().filter(y => !known.has(y.name)).map(y => ({ label: nice(y.name), go: () => put(y.name) }))]]); }
-return { build, wavePic, shape: () => { const s = S(); return JSON.stringify([g.bars(), s.sections.map(x => [x.scene, x.bars, x.repeat]), s.scenes.map(x => [x.name, x.pats, x.prog]), s.tracks.map(t => [t.name, t.mode, (t.kit || []).map(p => p.name), t.patch && [t.patch.name, t.patch.filter, (t.patch.ops || []).map(o => o.type + o.wave), (t.patch.mod || []).filter(r => r.src).length], (t.inserts || []).map(x => x && x.type)]), (s.fx || []).map(f => f.type), !!s.mix, (s.automation || []).map(l => l.target), s.progs.map(p => [p.id, p.chords.length])]); } };
+return { build, wavePic, modelPic,
+  shape: () => {
+    const s = S();
+    return JSON.stringify([
+      g.bars(), s.sections.map(x => [x.scene, x.bars, x.repeat]), s.scenes.map(x =>
+        [x.name, x.pats, x.prog]),
+      s.tracks.map(t => [
+        t.name, t.mode, (t.kit || []).map(p => p.name),
+        t.patch && [t.patch.name, t.patch.filter, (t.patch.ops || []).map(o => o.type + o.wave),
+          (t.patch.mod || []).filter(r => r.src).length],
+        (t.inserts || []).map(x => x && x.type)
+      ]),
+      (s.fx || []).map(f => f.type), !!s.mix, (s.automation || []).map(l => l.target),
+      s.progs.map(p => [p.id, p.chords.length])
+    ]);
+  }
+};
 };
 })();
