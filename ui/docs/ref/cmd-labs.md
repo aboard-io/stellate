@@ -26,6 +26,8 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
+| [`ants.keep`](#ants-keep) | Writes the plan into a pattern, in place of the notes that were there. |
+| [`ants.plan`](#ants-plan) | Chooses the plan of the Ant Farm, or asks for the next one. |
 | [`chordHarp.choose`](#chordharp-choose) | Gives one control of the Chord Harp one of its kinds. |
 | [`chordHarp.clear`](#chordharp-clear) | Takes the Chord Harp out of the song. |
 | [`chordHarp.erase`](#chordharp-erase) | Clears the take. |
@@ -144,6 +146,64 @@ Table: Commands on this page
 | [`west.stop`](#west-stop) | Switches the lab off. |
 | [`west.strike`](#west-strike) | Strikes the four gates: the same note again, hard. |
 | [`west.use`](#west-use) | Starts from one of the five patches. |
+
+## ants.keep
+
+```text
+ants.keep [t=WHOLE] [p=WHOLE] [seed=WHOLE] [preset=TEXT]
+```
+
+Writes the plan into a pattern, in place of the notes that were there. One undo brings them back.
+
+Table: Arguments of ants.keep
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `p` | whole number | No |  |  | The pattern of the track, counted from 0. Without it, the open one. |
+| `seed` | whole number | No |  |  | The number of the plan, 0 to 65535. The same number gives the same notes. Without it, the plan of the song. |
+| `preset` | string | No |  |  | How the ants work: `stores` repeats a good phrase, `short` keeps to small steps, and `tea` leaves rests. |
+
+Needs: a track with pitched notes. Changes: the notes of the pattern.
+
+Errors: Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 67, l: 4}]
+ants.keep t=2 seed=7 preset="short"
+```
+
+The song does not change.
+
+See also: [`ants.plan`](cmd-labs.md#ants-plan).
+
+## ants.plan
+
+```text
+ants.plan [seed=WHOLE] [preset=TEXT]
+```
+
+Chooses the plan of the Ant Farm, or asks for the next one. The room plays it, and the song's notes stay as they are.
+
+Table: Arguments of ants.plan
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `seed` | whole number | No |  |  | The number of the plan, 0 to 65535. The same number gives the same notes. Without it, the next plan. |
+| `preset` | string | No |  |  | How the ants work: `stores` repeats a good phrase, `short` keeps to small steps, and `tea` leaves rests. |
+
+Changes: the plan kept with the song.
+
+```spl alone
+ants.plan seed=7 preset="tea"
+```
+
+```result
+song.labs: added {"ants":{"seed":7,"preset":"tea"}}
+```
+
+See also: [`ants.keep`](cmd-labs.md#ants-keep).
 
 ## chordHarp.choose
 

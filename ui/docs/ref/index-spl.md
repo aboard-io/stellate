@@ -67,6 +67,8 @@ This index lists every function, library function, command and block word of SPL
 - [answer](lib-course.md#answer), The course library
 - [answer_path](lib-cube-paths.md#answer-path), The cube-paths library
 - [answered](lib-birdsong.md#answered), The birdsong library
+- [ants.keep](cmd-labs.md#ants-keep), Lab commands
+- [ants.plan](cmd-labs.md#ants-plan), Lab commands
 - [anvil](lib-euro-units.md#anvil), The euro-units library
 - [any](functions.md#any), Built-in functions
 - [apply_lanes_pattern](lib-transform-lanes.md#apply-lanes-pattern), The transform-lanes library
