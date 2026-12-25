@@ -1,6 +1,7 @@
 // DSP-88: the insert on every track (before its level and sends), the track strip (level, pan, mute, sends,
 // smoothed so nothing clicks). (The master STUTTER is REMIX's, Remix.h.) Memory is allocated in prepare(); process() does not allocate.
 #pragma once
+#include "Weather.h"
 #include "Shaper.h"
 #include "Fx.h"
 #include "FxPack.h"
@@ -103,6 +104,7 @@ public:
     // insert passes the track dry. Once made it stays.
     void provisionLib(int insType);
     bool hasLib(int insType) const { return fxl::isLib(insType) && (libs[insType - INS_HALL16] || libNew[insType - INS_HALL16].load(std::memory_order_acquire)); }
+    WeatherReport weatherNow() const { return weather.sky; }
     const mc::Machine* machine() const { return mcm.get(); }
     const drone::Unit* droneUnit() const { return droneU.load(std::memory_order_acquire); }
     bool hosting() const { return hosted.load(std::memory_order_acquire); }
@@ -162,6 +164,7 @@ private:
     float uLast[16] = {};
     bool uHave = false;
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
+    Weather weather;
     double sr = 48000;
     int type = INS_OFF;
     float wet = 0, gateEnv = 1;

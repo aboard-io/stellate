@@ -1,0 +1,73 @@
+.wx {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  gap: 8px;
+  padding: 8px;
+  background: var(--pl-ground);
+}
+.wx [hidden], .wx [data-k=more], .wx-top > span:empty { display: none }
+.wx-top, .wx-bar, .wx-extra {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wx .pl-b, .wx .pl-pop > button { min-height: 44px; min-width: 44px }
+.wx .pl-sl {
+  width: 110px;
+  height: auto;
+  min-height: 44px;
+  padding: 2px 0 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.wx .pl-sl i { top: auto; bottom: 10px }
+.wx .pl-sl u { top: auto; bottom: 4px }
+.wx .pl-sl span { pointer-events: none }
+.wx-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #b8d8d5;
+  color: #2a201b;
+}
+.wx canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.wx-words, .wx-count {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.wx-words { top: 9%; width: min(96%, 490px, 94vh) }
+.wx-words svg { width: 100% }
+.wx-count { top: 28%; font-size: clamp(14px, 3vh, 26px); font-weight: 700 }
+.wx-count:not(:empty) {
+  border-radius: 1em;
+  background: #fff8e8;
+  padding: 0 0.45em;
+  font-variant-numeric: tabular-nums;
+}
+.wx-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+@media (max-width: 980px) {
+  .wx { padding: 6px; gap: 6px }
+  .wx-bar, .wx-extra { width: 100%; gap: 6px }
+  .wx .pl-sl { flex: 1 0 64px; max-width: 140px; font-size: 13px }
+  .wx .pl-b { padding: 0 8px !important; gap: 3px }
+  .wx [data-k=more] { display: inline-flex }
+  .wx-extra { display: none }
+  .wx-extra.open { display: flex }
+}
