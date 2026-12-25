@@ -21,6 +21,19 @@ push(presets, six("Toy piano, 6-op", {
   {r: [99, 70, 50, 70], l: [99, 40, 0, 0], level: 60, ratio: 6, vel: 2},
   {r: [99, 60, 45, 60], l: [99, 40, 0, 0], level: 50, vel: 5}]}))
 
+# The electric piano of FM: a bright tine that dies at once over two round bodies a little apart. The top keys' modulators
+# are turned down, so the highest notes ring clear instead of hissing.
+push(presets, six("FM piano, 6-op", {
+  cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "Three pairs of operators: a glassy tine over two round bodies, a little apart.",
+}, {alg: 5, fb: 4, ops: [
+  {r: [96, 34, 22, 58], l: [99, 84, 0, 0], level: 90, detune: 1, vel: 4, ratekey: 1},
+  {r: [96, 46, 32, 60], l: [99, 62, 0, 0], level: 67, ratio: 14, vel: 6, ratekey: 2, bp: 48, rd: 30, rc: 0},
+  {r: [95, 32, 20, 56], l: [99, 88, 0, 0], level: 99, detune: -1, vel: 4, ratekey: 1},
+  {r: [95, 32, 20, 56], l: [99, 84, 0, 0], level: 80, vel: 4, ratekey: 1, bp: 48, rd: 22, rc: 0},
+  {r: [95, 32, 20, 56], l: [99, 88, 0, 0], level: 88, detune: 1, vel: 4, ratekey: 1},
+  {r: [95, 36, 24, 56], l: [99, 78, 0, 0], level: 76, vel: 4, ratekey: 2, bp: 48, rd: 22, rc: 0}]}))
+
 push(presets, six("Solid bass, 6-op", {
   cat: "Bass", group: "Synth bass", tags: ["short"],
   about: "Six operators: a round, firm bass.",

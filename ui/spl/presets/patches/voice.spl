@@ -237,6 +237,25 @@ push(presets, patch({
   lyric: "kyrie eleison",
 }))
 
+# Singers modelled one by one: each a throat, a pitch and a moment of their own. Men low on the keyboard, women high.
+push(presets, patch({
+  name: "Choir aahs, model", cat: "Voice", group: "Choir", tags: ["held", "aah"],
+  about: "Eight singers on aah, each a little off the others; men low on the keyboard, women high.",
+  patch: {
+    filter: 0, slop: 0, width: 100,
+    ops: [{type: "FORMANT", wave: 4, vel: 0, pos: 0, posY: 64, posZ: 64, cons: 127, snap: 58, damp: 64, breath: 44, env: {a: 6, d: 400, s: 100, r: 320}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+}))
+
+push(presets, patch({
+  name: "Choir oohs, model", cat: "Voice", group: "Choir", tags: ["held", "ooh"],
+  about: "Four singers on ooh, close and soft.",
+  patch: {
+    filter: 0, slop: 0, width: 100,
+    ops: [{type: "FORMANT", wave: 4, vel: 0, pos: 127, posY: 64, posZ: 52, cons: 55, snap: 58, damp: 70, breath: 50, env: {a: 6, d: 400, s: 100, r: 280}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+}))
+
 push(presets, patch({
   name: "Wide choir, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
   about: "A choir in open harmony, spread across the room.",
