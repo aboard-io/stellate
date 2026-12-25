@@ -14,7 +14,9 @@ let genre = {
     sections: [{role: "intro", name: "Synth line", bars: 4}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Hook", bars: 8}, {role: "break", name: "Tabla, claps", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "solo", name: "Synth", bars: 8}, {role: "chorus", name: "Hook", bars: 16}, {role: "outro", name: "Fade", bars: 4}],
   },
   practice: none, turns: none,
-  dials: {trills: 10, melisma: none, slides: 15, stops: 10, hurries: none},
+  dials: {
+    trills: 10, melisma: none, slides: 15, stops: 10, hurries: none, touch: 54,
+  },
   drums: {
     kick: [{at: 0, hard: true}, 8],
     snare: [2, 6, {at: 12, hard: true}],

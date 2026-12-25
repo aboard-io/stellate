@@ -21,11 +21,11 @@ let genre = {
   drums: {
     snare: [{at: 4, chance: 60}, 6, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    steady: true, cycle: false, level: 28, reverb: 26,
+    steady: true, cycle: false, level: 34, reverb: 26,
   },
   bass: {level: 8, reverb: 16},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: 26, pan: -14,
+    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: 32, pan: -14,
     reverb: 34,
   },
   lead: {

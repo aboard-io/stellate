@@ -21,10 +21,10 @@ let genre = {
     snare: [],
     plays: false, cycle: false, kit: "World kit, sampled", level: 0, dark: 0,
   },
-  bass: {sound: "Oud, model", player: "LOW STRING", level: -23, reverb: 30},
+  bass: {sound: "Oud, model", player: "LOW STRING", level: -30, reverb: 30},
   chords: {player: "OUD 2", plays: "chords", level: 0, pan: 0, reverb: 0},
   lead: {
-    sound: "Oud, model", player: "OUD", phrases: "vary", tremolo: true, level: 34, pan: 0,
+    sound: "Oud, model", player: "OUD", phrases: "vary", level: 40, pan: 0,
     reverb: 34,
   },
   bassline: {style: "drone", notes: [1, 1]},

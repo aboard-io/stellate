@@ -12,7 +12,9 @@ let genre = {
   form: {
     sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "bass", "drums"]}, {role: "head", name: "Whistle", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "head", name: "Two whistles", bars: 16}, {role: "solo", name: "Guitar", bars: 8}, {role: "solo", name: "Whistle", bars: 16}, {role: "head", name: "Two whistles", bars: 16}, {role: "tag", name: "Police!", bars: 4}],
   },
-  dials: {graces: 12, slides: 30, bends: 15, walking: none, strum: 35, lilt: 20},
+  dials: {
+    graces: 12, slides: 30, bends: 15, walking: none, strum: 35, lilt: 20, touch: none,
+  },
   drums: {
     kick: [],
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],

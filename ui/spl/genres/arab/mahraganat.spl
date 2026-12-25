@@ -12,7 +12,8 @@ let genre = {
   },
   turns: [2, 2],
   dials: {
-    trills: none, dropouts: 10, stops: none, claps: none, kicks: 10, dirt: 35,
+    trills: none, dropouts: 10, stops: none, fills: 12, claps: none, kicks: 10, touch: none,
+    dirt: 35,
   },
   drums: {
     kick: [{at: 0, hard: true}, {at: 2, hard: true}, {at: 8, hard: true}, {at: 11, chance: 40}],

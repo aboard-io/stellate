@@ -12,7 +12,7 @@ let genre = {
   },
   dials: {
     graces: none, slides: 15, bends: 12, varies: none, walking: 10, comping: none, lilt: 10,
-    touch: none,
+    touch: 58,
   },
   drums: {
     kick: [0, 8],

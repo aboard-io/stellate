@@ -9,7 +9,7 @@ let genre = {
     sections: [{role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "The rival", bars: 8, with: ["drums", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Farewell verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 16, tempo: [104, 116]}],
   },
   dials: {
-    trills: 5, graces: 6, melisma: none, varies: none, drone: none, claps: 0, rubato: none,
+    trills: 5, graces: 6, melisma: none, varies: 15, drone: none, claps: 0, rubato: none,
     touch: 52,
   },
   drums: {
