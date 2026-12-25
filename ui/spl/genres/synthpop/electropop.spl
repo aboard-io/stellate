@@ -9,7 +9,7 @@ let genre = {
   },
   form: {
     energy: [55, 60, 75, 100, 60, 100, 40, 100], even: true,
-    sections: [{role: "verse", name: "Stutter", bars: 4, with: ["drums", "bass", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "build", name: "Lift", bars: 4, with: ["chords", "percussion", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Lights off", bars: 4, with: ["bass", "voice"]}, {role: "chorus", name: "Chorus", bars: 8}],
+    sections: [{role: "verse", name: "Stutter", bars: 4, with: ["drums", "bass", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "build", name: "Lift", bars: 4, with: ["chords", "percussion", "rhythm"], riser: true, opens: ["chords"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "break", name: "Lights off", bars: 4, with: ["bass", "voice"]}, {role: "chorus", name: "Chorus", bars: 8}],
     key_change: -1,
   },
   dials: {
@@ -31,8 +31,8 @@ let genre = {
     sound: "Supersaw", player: "CHORDS", level: -8, pan: -8, chorus: 15, reverb: 20,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "IDOL", level: -2, echo: 12,
-    reverb: 16,
+    sound: "Lead singer, sung", player: "SINGER", chop: "now and then", sings: "IDOL",
+    level: -2, echo: 12, reverb: 16,
   },
   comping: {style: "big chords"},
   melody: {
@@ -85,5 +85,4 @@ let reading = {
   articles: ["Electropop", "Synth-pop"],
   sure: "well",
   own: ["The form, the riff and some of the names"],
-  cannot: ["A syllable cannot be cut and repeated: a second singer says it again"],
 }

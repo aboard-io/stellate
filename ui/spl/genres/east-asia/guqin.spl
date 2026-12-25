@@ -2,32 +2,33 @@
 # bells, then the same hand stopping the string and sliding long after the note has died.
 let genre = {
   name: "GUQIN", group: "CHINESE", about: "The koto patch stands in for the guqin here",
-  year: 1425, place: "Beijing", tempo: [46, 58],
-  feel: {swing: 50, loose: true},
+  year: 1425, place: "Beijing", tempo: [46, 58], meter: "none",
+  feel: {loose: true},
   key: "F", scale: "penta major", tune_scale: "penta major",
-  harmony: {follow: "stay", verse: [1, 1], chorus: [1, 1], bridge: [1, 1], settle: true},
+  harmony: {
+    follow: "stay", verse: [1, 1], chorus: [1, 1], bridge: [1, 1], settle: true,
+  },
   form: {
     even: true,
-    sections: [
-      {role: "verse", name: "Free opening", bars: 4, with: ["bass", "lead"], tempo: [70, 90]},
-      {role: "verse", name: "Entering", bars: 8, with: ["bass", "lead"]},
-      {role: "chorus", name: "In harmonics", bars: 8, with: ["voice"]},
-      {role: "bridge", name: "Stopped notes", bars: 8, with: ["bass", "lead"], tempo: [108, 116]},
-      {role: "chorus", name: "In harmonics", bars: 8, with: ["voice", "bass"]},
-      {role: "verse", name: "Pressing on", bars: 8, with: ["bass", "lead"], tempo: [118, 130]},
-      {role: "chorus", name: "Last harmonics", bars: 4, with: ["voice"], tempo: [90, 66]},
-    ],
+    sections: [{role: "verse", name: "Free opening", bars: 4, with: ["bass", "lead"], tempo: [70, 90]}, {role: "verse", name: "Entering", bars: 8, with: ["bass", "lead"]}, {role: "chorus", name: "In harmonics", bars: 8, with: ["voice"]}, {role: "bridge", name: "Stopped notes", bars: 8, with: ["bass", "lead"], tempo: [108, 116]}, {role: "chorus", name: "In harmonics", bars: 8, with: ["voice", "bass"]}, {role: "verse", name: "Pressing on", bars: 8, with: ["bass", "lead"], tempo: [118, 130]}, {role: "chorus", name: "Last harmonics", bars: 4, with: ["voice"], tempo: [90, 66]}],
   },
-  dials: {slides: 45, graces: 8, varies: 20, rubato: 45, pauses: 25, touch: 68, room: 15, contrast: 20},
+  dials: {
+    graces: 8, slides: 45, varies: 20, room: 15, rubato: 45, pauses: 25, contrast: 20,
+    touch: 68,
+  },
   drums: {plays: false},
-  bass: {sound: "Koto, model", player: "OPEN STRINGS", octave: -1, level: -6, reverb: 18},
+  bass: {
+    sound: "Koto, model", player: "OPEN STRINGS", octave: -1, level: -6, reverb: 18,
+  },
   lead: {
-    sound: "Koto, model", player: "STOPPED", phrases: "pairs", octave: -1, level: 4, dark: 0,
-    pan: 0, reverb: 18, moves: {shape: "vibrato", depth: 2},
+    sound: "Koto, model", player: "STOPPED", phrases: "pairs", octave: -1, level: 4, reverb: 18,
+    moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "gong", rhythms: [[0], [0, 12], [8]]},
   melody: {style: "long string", notes: [2, 5], rests: 38, leaps: 40},
-  voice: {sound: "Koto, model", plays: "varied", player: "HARMONICS", octave: 1, level: 4},
+  voice: {
+    sound: "Koto, model", plays: "varied", player: "HARMONICS", octave: 1, level: 4,
+  },
   style: {sound: "world", mix: "EAST ASIAN", air: true, glue: 2},
 }
 
@@ -41,7 +42,7 @@ let reading = {
     "Very quiet",
   ],
   tempo: [40, 72],
-  meter: ["4/4"],
+  meter: ["free"],
   scale: ["penta major"],
   chords: "none",
   has: ["koto"],

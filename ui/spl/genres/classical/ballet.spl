@@ -9,7 +9,7 @@ let genre = {
     bridge: [6, 6, 3, 3, 4, 1, 2, 5],
   },
   form: {
-    sections: [{role: "intro", name: "Harp", bars: 4, with: ["rhythm", "chords"]}, {role: "bridge", name: "The ballerina", bars: 16, tempo: 72, with: ["voice", "rhythm", "chords", "counter", "bass"]}, {role: "verse", name: "Waltz", bars: 16, with: ["bass", "chords", "lead", "drone"]}, {role: "chorus", name: "Everybody", bars: 16}, {role: "verse", name: "Waltz", bars: 8, with: ["bass", "chords", "lead", "drone", "texture"]}, {role: "chorus", name: "Finale", bars: 16, tempo: [104, 116]}],
+    sections: [{role: "intro", name: "Harp", bars: 4, with: ["rhythm", "chords"]}, {role: "bridge", name: "The ballerina", bars: 24, tempo: 62, with: ["voice", "rhythm", "chords", "counter", "bass"], meter: "2/4", comping: "alberti bass"}, {role: "verse", name: "Waltz", bars: 16, with: ["bass", "chords", "lead", "drone"]}, {role: "chorus", name: "Everybody", bars: 16}, {role: "verse", name: "Waltz", bars: 8, with: ["bass", "chords", "lead", "drone", "texture"]}, {role: "chorus", name: "Finale", bars: 16, tempo: [104, 116]}],
   },
   dials: {
     trills: 12, runs: 10, lilt: 25, rubato: 15, pauses: 10, swells: 40, accents: none,
@@ -72,5 +72,4 @@ let reading = {
   articles: ["Ballet", "Swan Lake", "Ballet (music)"],
   sure: "well",
   own: ["Tempos and the order of these dances"],
-  cannot: ["The solo should be in two or four beats: a song has one metre"],
 }

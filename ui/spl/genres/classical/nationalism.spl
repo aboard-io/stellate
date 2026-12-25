@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "The springs", bars: 4, with: ["chords", "rhythm", "texture"]}, {role: "verse", name: "The river", bars: 16, with: ["bass", "chords", "lead", "counter", "rhythm"]}, {role: "bridge", name: "Village dance", bars: 8, tempo: 108, with: ["bass", "chords", "lead", "percussion", "voice"]}, {role: "verse", name: "The river", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm", "voice"]}, {role: "chorus", name: "The castle", bars: 12, tempo: [96, 84]}],
+    sections: [{role: "intro", name: "The springs", bars: 4, with: ["chords", "rhythm", "texture"]}, {role: "verse", name: "The river", bars: 16, with: ["bass", "chords", "lead", "counter", "rhythm"]}, {role: "bridge", name: "Village dance", bars: 16, tempo: 108, with: ["bass", "chords", "lead", "percussion", "voice"], meter: "2/4", comping: "polka", bassline: "oompah", melody: "polka"}, {role: "verse", name: "The river", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm", "voice"]}, {role: "chorus", name: "The castle", bars: 12, tempo: [96, 84]}],
   },
   dials: {
     graces: 12, runs: none, varies: none, rubato: 15, hurries: none, slows: 20, swells: 45,
@@ -76,5 +76,4 @@ let reading = {
   articles: ["Musical nationalism", "Má vlast", "Bedřich Smetana"],
   sure: "well",
   own: ["The scoring of the dance"],
-  cannot: ["The dance should change to two beats: a song has one metre"],
 }

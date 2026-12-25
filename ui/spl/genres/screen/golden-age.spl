@@ -41,6 +41,9 @@ let genre = {
     style: "film theme", by: {song: 4, sequence: 1}, notes: [3, 6], triplets: 12, leaps: 52,
     chromatic: 14,
   },
+  drone: {
+    sound: "Kettle drum, built", plays: "kettledrums", player: "KETTLEDRUMS", level: 2,
+  },
   texture: {sound: "Harp, model", plays: "arpeggio", player: "HARP", level: -16},
   counter: {
     sound: "French horn, model", plays: "counter", player: "HORNS", level: -6,
@@ -84,8 +87,5 @@ let reading = {
   articles: ["Max Steiner", "Erich Wolfgang Korngold", "Film score"],
   sure: "well",
   own: ["Tempos, and which chords are borrowed"],
-  cannot: [
-    "There is no picture, so nothing is matched to a footstep or a slammed door",
-    "Kettledrums are recorded, and play without a pitch",
-  ],
+  cannot: ["There is no picture, so nothing is matched to a footstep or a slammed door"],
 }

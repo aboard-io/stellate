@@ -6,7 +6,7 @@ let genre = {
   },
   form: {
     energy: [20, 40, 45, 90, 40, 20, 70, 95, 100, 15],
-    sections: [{role: "intro", name: "Two guitars", bars: 8, with: ["chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "texture", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "texture", "lead"]}, {role: "chorus", name: "Loud", bars: 8}, {role: "bridge", name: "Two guitars", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Quiet", bars: 8, with: ["chords", "texture", "lead"]}, {role: "build", name: "Climb", bars: 4}, {role: "chorus", name: "Loud", bars: 8}, {role: "chorus", name: "Loud", bars: 8}, {role: "outro", name: "Two guitars", bars: 4, with: ["chords", "texture"]}],
+    sections: [{role: "intro", name: "Two guitars", bars: 8, with: ["chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "texture", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "texture", "lead"]}, {role: "chorus", name: "Loud", bars: 8}, {role: "bridge", name: "Two guitars", bars: 8, with: ["drums", "bass", "chords", "texture"], meter: "7/8", groove: {kick: [0, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12]}}, {role: "verse", name: "Quiet", bars: 8, with: ["chords", "texture", "lead"]}, {role: "build", name: "Climb", bars: 4}, {role: "chorus", name: "Loud", bars: 8}, {role: "chorus", name: "Loud", bars: 8}, {role: "outro", name: "Two guitars", bars: 4, with: ["chords", "texture"]}],
   },
   dials: {
     leaps: none, broken: 30, chugs: none, fills: none, half_time: 10, swells: 15, contrast: 45,
@@ -68,5 +68,4 @@ let reading = {
   articles: ["Emo"],
   sure: "well",
   own: ["Tempo in numbers", "The records to hear"],
-  cannot: ["The odd metres of the Midwest bands"],
 }

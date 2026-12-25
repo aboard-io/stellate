@@ -9,7 +9,7 @@ let genre = {
   },
   form: {
     energy: [40, 60, 80, 100, 35, 100, 100],
-    sections: [{role: "verse", name: "Toy", bars: 4, with: ["chords", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "build", name: "Up", bars: 4, with: ["chords", "rhythm", "percussion"]}, {role: "drop", name: "Break", bars: 8}, {role: "verse", name: "Glass", bars: 8, with: ["chords", "lead", "texture"]}, {role: "drop", name: "Break", bars: 8}, {role: "chorus", name: "Sugar", bars: 8}],
+    sections: [{role: "verse", name: "Toy", bars: 4, with: ["chords", "lead"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "build", name: "Up", bars: 4, with: ["chords", "rhythm", "percussion"], riser: true}, {role: "drop", name: "Break", bars: 8}, {role: "verse", name: "Glass", bars: 8, with: ["chords", "lead", "texture"]}, {role: "drop", name: "Break", bars: 8}, {role: "chorus", name: "Sugar", bars: 8}],
     key_change: 2,
   },
   dials: {
@@ -33,7 +33,8 @@ let genre = {
     player: "BIG CHORDS", plays: "line", level: -12, pan: -6, chorus: 20, reverb: 22,
   },
   lead: {
-    player: "HIGH VOICE", sings: "TUNED", octave: 1, level: 0, echo: 14, reverb: 18,
+    player: "HIGH VOICE", chop: "often", sings: "TUNED", octave: 1, level: 0, echo: 14,
+    reverb: 18,
   },
   bassline: {style: "synth octaves"},
   melody: {
@@ -82,5 +83,5 @@ let reading = {
   articles: ["Hyperpop", "PC Music"],
   sure: "well",
   own: ["The chords and the five-note tunes"],
-  cannot: ["The voice cannot be cut into pieces in the middle of a word"],
+  cannot: ["The voice is cut between syllables, not in the middle of one"],
 }

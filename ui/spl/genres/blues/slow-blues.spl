@@ -13,9 +13,7 @@ let genre = {
   },
   form: {
     energy: "arc",
-    even: false,
     sections: [{role: "verse", name: "Guitar", bars: 4, with: ["drums", "bass", "rhythm", "chords", "counter"]}, {role: "verse", name: "First verse", bars: 12}, {role: "verse", name: "Second verse", bars: 12}, {role: "solo", name: "Guitar", bars: 12, with: ["drums", "bass", "rhythm", "chords"]}, {role: "chorus", name: "Last verse", bars: 12}, {role: "tag", name: "Turnaround", bars: 2}],
-    key_change: 0,
   },
   dials: {
     graces: 10, slides: none, bends: 40, varies: none, room: 15, drone: none, pocket: 64,
@@ -30,7 +28,7 @@ let genre = {
   beat: {style: "drummer"},
   bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 4, reverb: 0},
   chords: {
-    sound: "Electric guitar, model", level: 4, pan: -10, reverb: 24,
+    sound: "Electric guitar, model", pan: -10, reverb: 24,
     effect: {type: "warm", amount: 35, mix: 60},
   },
   lead: {phrases: "vary", level: 2, reverb: 30},

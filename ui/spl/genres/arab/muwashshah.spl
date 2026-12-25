@@ -8,7 +8,7 @@ let genre = {
   key: ["C", "D", "G"], scale: "minor", tune_scale: "harmonic minor",
   harmony: {held: true, settle: false},
   form: {
-    sections: [{role: "verse", name: "Samai", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion"]}, {role: "verse", name: "Dawr", bars: 8, with: ["drums", "bass", "chords", "percussion", "texture", "counter", "voice"]}, {role: "verse", name: "Dawr", bars: 8}, {role: "bridge", name: "Khana", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"], tempo: 96}, {role: "verse", name: "Ghita'", bars: 8}, {role: "bridge", name: "Khana", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "verse", name: "Kharja", bars: 12, tempo: [102, 108]}],
+    sections: [{role: "verse", name: "Samai", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion"]}, {role: "verse", name: "Dawr", bars: 8, with: ["drums", "bass", "chords", "percussion", "texture", "counter", "voice"]}, {role: "verse", name: "Dawr", bars: 8}, {role: "bridge", name: "Khana", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"], tempo: 96}, {role: "verse", name: "Ghita'", bars: 8}, {role: "bridge", name: "Khana", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "verse", name: "Kharja", bars: 20, tempo: [112, 120], meter: "6/8", groove: {kick: [{at: 0, hard: true}, 6], snare: [2, 4, 10]}}],
   },
   turns: none,
   dials: {trills: 8, graces: 12, melisma: 12, rubato: none, swells: 12},
@@ -17,10 +17,10 @@ let genre = {
     snare: [6, {at: 14, hard: true}],
     hat: [{at: 4, chance: 40}, {at: 8, chance: 40}, {at: 18, chance: 50}],
     then: none,
-    level: 8, reverb: 22,
+    reverb: 22,
   },
   bass: {sound: "Double bass, model", player: "BASS", level: 8, reverb: 18},
-  chords: {player: "OUD", level: 4, pan: -18},
+  chords: {player: "OUD", pan: -18},
   lead: {
     sound: "Tenor duet, sung", player: "MUNSHIDIN", phrases: "pairs", level: 0, pan: -2,
     reverb: 34,
@@ -73,5 +73,5 @@ let reading = {
   articles: ["Muwashshah", "Rhythm in Arabic music"],
   sure: "well",
   own: ["Singers and composer; nahawand played as our minor with a raised seventh"],
-  cannot: ["Qanun: a koto", "Two or three cycles in one song"],
+  cannot: ["Qanun: a koto"],
 }

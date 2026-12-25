@@ -11,11 +11,7 @@ let genre = {
     split: true,
   },
   form: {
-    plan: "song",
-    bars: 8,
-    even: false,
     sections: [{role: "verse", name: "Tom-toms", bars: 8, with: ["drums"]}, {role: "chorus", name: "The tune", bars: 16, with: ["drums", "bass", "chords", "rhythm", "counter", "lead"]}, {role: "verse", name: "Tom-toms", bars: 4, with: ["drums", "bass"]}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "bass", "chords", "rhythm"]}, {role: "solo", name: "Clarinet", bars: 16, with: ["drums", "bass", "rhythm", "lead"]}, {role: "solo", name: "Clarinet", bars: 16, with: ["drums", "lead"], chance: 80}, {role: "verse", name: "Tom-toms", bars: 8, with: ["drums"]}, {role: "chorus", name: "Everybody", bars: 16}, {role: "chorus", name: "Everybody", bars: 16}, {role: "tag", name: "Tag", bars: 2}],
-    key_change: 0,
   },
   dials: {
     runs: 12, bends: 20, answers: none, stops: none, fours: 15, walking: 50, comping: none,

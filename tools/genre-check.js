@@ -70,7 +70,7 @@ function unheard(B, G, name, seeds = SEEDS) {
     for (const [who, l] of at) if (!hears(l) && (!SEATS.includes(who) || plays[who] && !(who === 'drums' && (g.flags || []).includes('NOKIT')) && (!(g.sections || []).length || g.sections.some(s => !s.with || s.with.includes(who)))) && !(joined(who) && hands.some(hears)) && !(g.form || {}).without?.includes?.(who)) miss(who + ' never plays', seed);
     song.band.form.forEach((f, i) => {
       const part = l => l.slice(f.start, f.start + f.bars), where = 'section ' + (i + 1) + ', ' + f.role.toLowerCase();
-      const rests = who => who === 'lead' && f.role === 'SOLO' && !f.own?.lead || refrains.includes(who) && ['VERSE', 'BRIDGE'].includes(f.role) && f.with.includes('lead');   // (another has the solo; a refrain waits for its chorus)
+      const rests = who => who === 'lead' && (f.own?.lead ? !f.own.lead.includes('lead') : f.role === 'SOLO') || refrains.includes(who) && ['VERSE', 'BRIDGE'].includes(f.role) && f.with.includes('lead');   // (another has the solo; a refrain waits for its chorus)
       for (const who of [...new Set([...(f.with || []), ...(f.own?.lead || [])])]) if (at.has(who) && hears(at.get(who)) && !hears(part(at.get(who))) && !rests(who)) miss(where + ': ' + who + ' is named and silent', seed);
       if (f.own?.riser && !hears(part(bars(song.tracks.findIndex(t => t.name === 'RISER'))))) miss(where + ': no riser', seed);
     });
@@ -93,7 +93,7 @@ function check(B, G, name, reading, seeds = SEEDS) {
     const meter = G.meterOf({ meter: song.band.meter }); const free = !!song.band.free || song.band.text !== undefined && !P.some(p => p.kit);   // (a chant's words give its time)
     say('meter ' + reading.meter.join(' or '), free ? 'free' : meter, reading.meter.includes(free ? 'free' : meter), seed);
     // the tune: what the lead and the voices beside it sing and play, over the home note
-    const sung = P.filter(p => !p.kit && p.seat !== 1 && p.chords <= 0.1), pitched = sung.filter(p => !(p.seat === 3 && song.band.cast?.voice === 'RAP')), lines = pitched.length ? pitched : sung,   // (a rapper's pitch is speech: the scale is in what the others play)
+    const sung = P.filter(p => !p.kit && p.seat !== 1 && p.chords <= 0.1 && p.name !== 'RISER'), pitched = sung.filter(p => !(p.seat === 3 && song.band.cast?.voice === 'RAP')), lines = pitched.length ? pitched : sung,   // (a rapper's pitch is speech: the scale is in what the others play)
       away = b => song.band.form.find(f => b >= f.start && b < f.start + f.bars)?.own || {}, tune = (lines.length ? lines : P.filter(p => !p.kit)).flatMap(p => p.bars.flatMap((l, b) => away(b).scale ? [] : l.map(n => [((n.n - song.key - (away(b).key || 0) - (song.band.lift && b >= song.band.lift.bar ? song.band.lift.by : 0)) % 12 + 12) % 12, n.l]))), all = tune.reduce((a, x) => a + x[1], 0);
     const parts = reading.scale.map(w => { const l = pitches(G, B, w); return l ? tune.reduce((a, [k, n]) => a + (l.some(x => Math.abs(x - tuned(k)) < 0.26) ? n : 0), 0) / (all || 1) : 0; }), best = parts.indexOf(Math.max(...parts));
     if (all) say('scale ' + reading.scale.map(s => [].concat(s).join(' ')).join(' or '), Math.round(parts[best] * 100) + '% of the tune in ' + [].concat(reading.scale[best]).join(' '), parts[best] >= 0.85, seed);
@@ -111,7 +111,11 @@ function check(B, G, name, reading, seeds = SEEDS) {
       if (p) for (const f of song.band.form) for (let at = 0; at + len <= f.bars * N; at += len) { const got = want.map(h => { const s = at + h.s; return p.bars[f.start + Math.floor(s / N)].some(q => q.s === s % N && p.tr.kit[q.n]?.name === rows[h.n]); }); if (!got.some(Boolean)) continue; ++all; if (got.every(Boolean)) ++n; }
       say('plays ' + thing.name, p ? 'in ' + Math.round(100 * n / (all || 1)) + '% of its rounds, by ' + p.name : 'by nobody', all && n / all >= 0.9, seed);
     }
-    const prog = new Set(song.scenes.flatMap(s => (song.progs.find(p => p.id === s.prog)?.chords || []).map(c => c.deg.toLowerCase()))).size, struck = P.some(p => p.chords > 0.1), many = !struck && prog < 2 ? 'none' : prog < 2 ? 'one' : prog < 6 ? 'few' : 'many';
+    // a tune over one chord that is carried to another key has two: a tune with no chords under it still has none
+    const heardChords = song.scenes.flatMap(s => song.progs.find(p => p.id === s.prog)?.chords || []);
+    const degrees = new Set(heardChords.map(c => c.deg.toLowerCase())).size;
+    const places = new Set(heardChords.map(c => c.tr === song.band.lift?.by ? 0 : c.tr || 0)).size;
+    const prog = degrees < 2 && P.some(p => p.chords > 0.1) ? places : degrees, struck = P.some(p => p.chords > 0.1), many = !struck && prog < 2 ? 'none' : prog < 2 ? 'one' : prog < 6 ? 'few' : 'many';
     say('chords: ' + reading.chords, many + ' (' + prog + ')', reading.chords === many || (reading.chords === 'none' && !struck && prog < 2) || (reading.chords === 'many' && prog > 3), seed);
     for (const w of reading.has) say('has ' + w, P.some(p => w.split('|').some(x => named(p, x.trim().toLowerCase()))) ? 'there' : 'not in ' + P.map(p => p.name + ': ' + p.sound).join(', '), P.some(p => w.split('|').some(x => named(p, x.trim().toLowerCase()))), seed);
     for (const w of reading.lacks || []) { const p = P.find(p => named(p, w.toLowerCase())); say('lacks ' + w, p ? p.name + ' plays ' + p.sound : 'right', !p, seed); }

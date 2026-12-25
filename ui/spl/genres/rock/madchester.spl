@@ -18,7 +18,8 @@ let genre = {
     snare: [4, 10, 12],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14],
     then: [{kick: [0, 3, 8, 10], snare: [4, 7, 12]}],
-    kit: "Room kit, sampled", level: -1, reverb: 11, effect: {type: "warm", amount: 45, mix: 90},
+    kit: "Room kit, sampled", level: -1, reverb: 11,
+    effect: {type: "warm", amount: 45, mix: 90},
   },
   beat: {style: "funk"},
   bass: {

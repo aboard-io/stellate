@@ -3,7 +3,7 @@
 let genre = {
   name: "NORDIC FOLK", group: "NORDIC", tags: ["KULNING", "HERDING CALL", "SUMMER FARM"],
   year: 1853, place: "Dalarna", tempo: [54, 66], key: ["A", "B"], scale: [0, 2, 3, 5, 7, 9, 10],
-  tune_scale: [0, 2, 3, 5, 7, 9, 10],
+  tune_scale: [0, 2, 3.5, 5.5, 7, 9, 10.5],
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
@@ -48,7 +48,7 @@ let reading = {
     "Half steps and smaller, which make it sound cold and lonely",
     "The hills as the only room",
   ],
-  tempo: [48, 72], meter: ["4/4"], scale: ["dorian"], chords: "none",
+  tempo: [48, 72], meter: ["4/4"], scale: [[0, 2, 3.5, 5.5, 7, 9, 10.5], "dorian"], chords: "none",
   has: ["soprano", "horn", "cello"], lacks: ["drum kit", "guitar", "piano"],
   rhythm: "None. A call lasts a breath, and then she waits to hear.",
   melody: "A leap to the top, held, then down in quick small notes. Each herder has her own, and the cows know it.",
@@ -62,6 +62,6 @@ let reading = {
   led_to: ["Nordic folk of the 1990s", "Film voices"],
   hear: ["Kulning from Dalarna, on Swedish Radio's old recordings", "Lena Willemark, with Ale Moller"],
   articles: ["Kulning", "Nordic folk music"], sure: "fairly",
-  own: ["The names, and what the horn plays"],
-  cannot: ["The soprano sings the call; she has not its metal, which is meant to carry for miles", "Quarter tones are rounded"],
+  own: ["Which notes lie between the keys: the third, the fourth and the seventh, one common way", "The names, and what the horn plays"],
+  cannot: ["The soprano sings the call; she has not its metal, which is meant to carry for miles"],
 }

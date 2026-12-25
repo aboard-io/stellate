@@ -18,8 +18,7 @@ let genre = {
   drums: {
     kick: [0, 8],
     snare: [4, 12, {at: 14, chance: 40}, {at: 15, chance: 40}],
-    steady: false, kit: "Loud room kit, sampled", reverb: 40,
-    level: 2,
+    steady: false, kit: "Loud room kit, sampled", level: 2, reverb: 40,
   },
   bass: {level: 3, reverb: 33},
   chords: {

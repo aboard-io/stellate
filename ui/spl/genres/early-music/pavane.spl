@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "First strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Adorned", bars: 8}, {role: "chorus", name: "Second strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "chorus", name: "Adorned", bars: 8}, {role: "bridge", name: "Third strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "bridge", name: "Adorned", bars: 8, tempo: [98, 86]}],
+    sections: [{role: "verse", name: "First strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Adorned", bars: 8}, {role: "chorus", name: "Second strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "chorus", name: "Adorned", bars: 8}, {role: "bridge", name: "Third strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "bridge", name: "Adorned", bars: 8, tempo: [98, 86]}, {role: "verse", name: "Galliard", bars: 16, meter: "3/4", tempo: 150, melody: {style: "court dance", rhythms: [[0, 4, 8], [0, 6, 8]]}, groove: {kick: [{at: 0, hard: true}, 4, 8]}}, {role: "chorus", name: "Galliard", bars: 16, meter: "3/4", tempo: [150, 128], melody: {style: "court dance", rhythms: [[0, 4, 8], [0, 6, 8]]}, groove: {kick: [{at: 0, hard: true}, 4, 8]}}],
     key_change: -1,
   },
   dials: {trills: 10, turns: 10, varies: 10, slows: 12, touch: 62},
@@ -78,8 +78,5 @@ let reading = {
   articles: ["Pavane", "Tielman Susato"],
   sure: "well",
   own: ["Byrd and Dowland; the recordings"],
-  cannot: [
-    "The galliard after it is in three, and a song has one metre",
-    "The viols are a cello and violas",
-  ],
+  cannot: ["The viols are a cello and violas"],
 }

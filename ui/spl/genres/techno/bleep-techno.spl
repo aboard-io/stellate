@@ -32,8 +32,8 @@ let genre = {
     slides: true, level: 5, effect: none, moves: none,
   },
   chords: {
-    sound: "FM pluck", player: "STABS", plays: "chords", level: -6, pan: -25, reverb: 15,
-    effect: none,
+    sound: "FM pluck", player: "STABS", plays: "chords", level: -6, opens: none, pan: -25,
+    reverb: 15, effect: none,
   },
   lead: {
     sound: {"Square lead": 2, "Chip thin pulse": 3}, player: "BLEEP", phrases: "pairs",

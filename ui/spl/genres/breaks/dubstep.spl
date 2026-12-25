@@ -34,8 +34,8 @@ let genre = {
     reverb: 55,
   },
   lead: {
-    sound: {"FM pluck": 3, "Ring-mod bell": 2}, player: "PLUCK", sings: none, level: -5,
-    pan: 16, echo: 60, reverb: 50,
+    sound: {"FM pluck": 3, "Ring-mod bell": 2}, player: "PLUCK", chop: none, sings: none,
+    level: -5, pan: 16, echo: 60, reverb: 50,
   },
   bassline: {style: "wobble"},
   comping: {style: "dub chords"},

@@ -25,7 +25,7 @@ let genre = {
   bass: {level: -4, reverb: 34},
   chords: {plays: "chords", level: -2, pan: -10, reverb: 44},
   lead: {
-    sound: "Cello, model", player: "CELLOS", phrases: "long", level: 4, pan: 14, reverb: 40,
+    sound: "Cello, model", player: "CELLOS", phrases: "long", pan: 14, reverb: 40,
     moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "romantic"},

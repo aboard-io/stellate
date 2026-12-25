@@ -8,7 +8,7 @@ let genre = {
   key: ["C", "D", "G"], scale: "major", tune_scale: "major",
   harmony: {held: true, settle: false},
   form: {
-    sections: [{role: "verse", name: "Bughya", bars: 4, with: ["chords", "counter", "drone"], tempo: [70, 74]}, {role: "verse", name: "Tushiya", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "texture", "counter"], tempo: 100}, {role: "verse", name: "Basit", bars: 16, tempo: [88, 108]}, {role: "bridge", name: "Inshad", bars: 4, with: ["lead", "counter", "drone"], tempo: 76}, {role: "chorus", name: "Btayhi", bars: 16, tempo: [104, 132]}, {role: "chorus", name: "Quddam", bars: 24, tempo: [136, 184]}],
+    sections: [{role: "verse", name: "Bughya", bars: 4, with: ["chords", "counter", "drone"], tempo: [70, 74]}, {role: "verse", name: "Tushiya", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "texture", "counter"], tempo: 100}, {role: "verse", name: "Basit", bars: 16, tempo: [88, 108], meter: "6/8", groove: {kick: [{at: 0, hard: true}, 8], snare: [4, 6, 10]}}, {role: "bridge", name: "Inshad", bars: 4, with: ["lead", "counter", "drone"], tempo: 76}, {role: "chorus", name: "Btayhi", bars: 16, tempo: [104, 132]}, {role: "chorus", name: "Quddam", bars: 24, tempo: [136, 184], meter: "3/4", groove: {kick: [{at: 0, hard: true}], snare: [4, 8], rim: [6]}}],
   },
   turns: [4, 4],
   dials: {graces: 8, melisma: 10, claps: 0, rubato: none, hurries: 0, touch: 58},
@@ -17,10 +17,10 @@ let genre = {
     snare: [6, {at: 10, chance: 60}, {at: 14, chance: 50}],
     hat: [2, 4, 8, 10, 14],
     then: [{kick: [{at: 0, hard: true}, 8], snare: [4, 6, 12]}],
-    level: 8, reverb: 20,
+    reverb: 20,
   },
   bass: {sound: "Cello, model", player: "LOW REBAB", level: 9, reverb: 18},
-  chords: {player: "OUD", level: 4, pan: -16, reverb: 22},
+  chords: {player: "OUD", pan: -16, reverb: 22},
   lead: {
     sound: "Tenor duet, sung", player: "ALL SING", phrases: "pairs", level: 0, pan: 2,
     reverb: 30,
@@ -74,7 +74,7 @@ let reading = {
   sure: "fairly",
   own: ["The orchestras' leaders and that this mode is near our major"],
   cannot: [
-    "Five metres: basit in six and quddam in three are here in four, as a song has one metre",
+    "Five metres: only basit, btayhi and quddam are here, and in basit and quddam the strokes are simpler",
     "The article's 11 suites of several hours",
   ],
 }

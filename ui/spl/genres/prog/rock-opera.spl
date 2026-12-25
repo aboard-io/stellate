@@ -21,7 +21,7 @@ let genre = {
     hat: [2, 6, 10, 14],
     open_hat: [14],
     then: none,
-    kit: "Power kit, sampled", level: -2, reverb: 17,
+    kit: "Power kit, sampled", reverb: 17,
   },
   bass: {level: 1},
   chords: {

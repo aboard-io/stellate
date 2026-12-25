@@ -12,12 +12,8 @@ let genre = {
     settle: true, split: true,
   },
   form: {
-    plan: "song",
-    bars: 8,
     energy: "wave",
-    even: false,
     sections: [{role: "intro", name: "Introduction", bars: 4, with: ["bass", "chords", "texture"]}, {role: "verse", name: "Band refrain", bars: 8, with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "chorus", name: "Band refrain", bars: 8, with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "verse", name: "Vocal refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Vocal refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "texture"]}, {role: "bridge", name: "Bridge", bars: 8, with: ["bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Vocal refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "texture"]}, {role: "chorus", name: "Band refrain", bars: 8, with: ["drums", "bass", "chords", "counter", "voice", "texture"]}, {role: "tag", name: "Good night", bars: 4}],
-    key_change: 0,
   },
   dials: {
     rolls: 10, slides: 20, room: 15, answers: none, stops: none, fours: none, walking: none,

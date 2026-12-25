@@ -5,12 +5,11 @@ let genre = {
   feel: {loose: false},
   harmony: {
     verse: [1, 4, 1, 5, 1, 4, 5, 1], chorus: [1, 4, 1, 5, 1, 4, 5, 1],
-    bridge: [6, 2, 6, {chord: 3, as: "major"}, 6, 2, {chord: 3, as: "major"}, 6], held: false,
-    lean: false,
+    bridge: [6, 2, 6, {chord: 3, as: "major"}, 6, 2, {chord: 3, as: "major"}, 6], lean: false,
   },
   form: {
     energy: [30, 45, 55, 40, 60, 95],
-    sections: [{role: "verse", name: "Theme", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "1 Running", bars: 8, with: ["bass", "chords", "rhythm"], tempo: 112}, {role: "verse", name: "2 In echo", bars: 8, with: ["bass", "lead", "voice", "texture"]}, {role: "bridge", name: "3 In the minor", bars: 8, with: ["bass", "texture", "lead", "counter"], tempo: 78}, {role: "verse", name: "4 Quick", bars: 8, with: ["bass", "rhythm", "voice", "percussion", "chords"], tempo: 138}, {role: "chorus", name: "Finale", bars: 16, tempo: [100, 88]}],
+    sections: [{role: "verse", name: "Theme", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "1 Running", bars: 8, with: ["bass", "chords", "rhythm"], tempo: 112}, {role: "verse", name: "2 In echo", bars: 8, with: ["bass", "lead", "voice", "texture"]}, {role: "bridge", name: "3 In the minor", bars: 16, with: ["bass", "texture", "lead", "counter"], tempo: 78, meter: "3/4"}, {role: "verse", name: "4 Quick", bars: 16, with: ["bass", "rhythm", "voice", "percussion", "chords"], tempo: 138, meter: "6/8"}, {role: "chorus", name: "Finale", bars: 16, tempo: [100, 88]}],
   },
   dials: {
     trills: none, turns: 10, runs: 10, varies: 20, broken: none, swells: 25, echoes: 15,
@@ -77,5 +76,4 @@ let reading = {
   articles: ["Variation (music)", "Variations on a Theme by Haydn"],
   sure: "well",
   own: ["The names of the variations are ours"],
-  cannot: ["The metre cannot change from one variation to the next"],
 }

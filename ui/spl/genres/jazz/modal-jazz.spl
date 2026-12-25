@@ -7,10 +7,10 @@ let genre = {
   harmony: {
     verse: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
     chorus: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
-    bridge: [{chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}, {chord: 2, as: "m7"}],
+    bridge: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
   },
   form: {
-    sections: [{role: "intro", name: "Bass and piano", bars: 8, with: ["bass", "chords"]}, {role: "head", name: "First mode", bars: 8}, {role: "head", name: "First mode", bars: 8}, {role: "bridge", name: "Second mode", bars: 8}, {role: "head", name: "First mode", bars: 8}, {role: "solo", name: "Piano", bars: 16, with: ["drums", "bass", "chords"]}, {role: "solo", name: "Trumpet", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Second mode", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "First mode", bars: 8}, {role: "outro", name: "Fade", bars: 4}],
+    sections: [{role: "intro", name: "Bass and piano", bars: 8, with: ["bass", "chords"]}, {role: "head", name: "First mode", bars: 8}, {role: "head", name: "First mode", bars: 8}, {role: "bridge", name: "Second mode", bars: 8, key: "half step up"}, {role: "head", name: "First mode", bars: 8}, {role: "solo", name: "Piano", bars: 16, with: ["drums", "bass", "chords"]}, {role: "solo", name: "Trumpet", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", name: "Second mode", bars: 8, with: ["drums", "bass", "chords", "lead"], key: "half step up"}, {role: "head", name: "First mode", bars: 8}, {role: "outro", name: "Fade", bars: 4}],
   },
   dials: {
     graces: none, bends: none, varies: 20, room: 30, fours: none, walking: 45, comping: 40,
@@ -26,8 +26,8 @@ let genre = {
   bass: {level: 5, reverb: 8},
   chords: {sound: "Grand piano, model", level: 1, reverb: 27},
   lead: {
-    sound: "Muted trumpet, model", player: "MUTED", phrases: "long", level: 0, pan: 5,
-    reverb: 40, grows: none,
+    sound: "Muted trumpet, model", player: "MUTED", phrases: "long", pan: 5, reverb: 40,
+    grows: none,
   },
   bassline: {style: "walk"},
   comping: {style: "modal chords"},
@@ -67,5 +67,4 @@ let reading = {
   articles: ["Modal jazz", "So What (Miles Davis composition)", "Kind of Blue", "Milestones (instrumental composition)"],
   sure: "well",
   own: ["Tempos"],
-  cannot: ["A middle eight a half step up, as in So What: a chord stands on a note of the scale, so it moves a whole step, as in Milestones"],
 }

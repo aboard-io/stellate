@@ -21,7 +21,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [11],
     then: none,
-    level: -2, reverb: 16,
+    reverb: 16,
   },
   bass: {level: 2},
   chords: {level: -2, pan: -24, reverb: 25, grows: none},

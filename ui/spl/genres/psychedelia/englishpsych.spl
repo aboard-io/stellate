@@ -8,7 +8,7 @@ let genre = {
     chorus: [[1, 5, 6, 4], [4, 1, {chord: 2, as: "7"}, 5]], bridge: [6, 3, 4, 5],
   },
   form: {
-    sections: [{role: "intro", bars: 4, name: "PIANO", with: ["chords", "drums"]}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "bridge", bars: 8, name: "A DREAM", tempo: 80, with: ["chords", "lead", "texture"]}, {role: "chorus", bars: 8}, {role: "solo", bars: 8, name: "PIANO SOLO"}, {role: "chorus", bars: 8}, {role: "tag", bars: 4}],
+    sections: [{role: "intro", bars: 4, name: "PIANO", with: ["chords", "drums"]}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "bridge", bars: 16, name: "A DREAM", tempo: 80, with: ["chords", "lead", "texture"], meter: "3/4", groove: {kick: [0], snare: [4, 8], hat: [0, 2, 4, 6, 8, 10]}, comping: "waltz", bassline: "waltz"}, {role: "chorus", bars: 8}, {role: "solo", bars: 8, name: "PIANO SOLO"}, {role: "chorus", bars: 8}, {role: "tag", bars: 4}],
   },
   dials: {
     slides: none, leaps: 10, varies: 20, drone: none, broken: 25, swells: 15, contrast: none,
@@ -82,5 +82,5 @@ let reading = {
   ],
   sure: "well",
   own: ["Tempo in numbers", "The stride of the piano"],
-  cannot: ["Crowd noises, clocks and animals", "A waltz inside a song in four"],
+  cannot: ["Crowd noises, clocks and animals"],
 }

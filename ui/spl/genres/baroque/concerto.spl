@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     energy: "auto",
-    sections: [{role: "chorus", name: "Tutti", bars: 8}, {role: "verse", name: "Soli", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 4}, {role: "bridge", name: "Soli", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 4}, {role: "verse", name: "Soli", bars: 8, with: ["bass", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 8, tempo: [100, 92]}],
+    sections: [{role: "chorus", name: "Tutti", bars: 8}, {role: "verse", name: "Soli", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 4, key: "fifth up"}, {role: "bridge", name: "Soli", bars: 8, with: ["bass", "chords", "lead", "counter"], key: "fourth up"}, {role: "chorus", name: "Tutti", bars: 4, key: "fourth up"}, {role: "verse", name: "Soli", bars: 8, with: ["bass", "lead", "counter"]}, {role: "chorus", name: "Tutti", bars: 8, tempo: [100, 92]}],
   },
   dials: {
     trills: 20, graces: none, runs: 15, varies: none, imitation: 25, strum: none, rubato: none,
@@ -71,5 +71,5 @@ let reading = {
   articles: ["Concerto grosso", "Ritornello", "Arcangelo Corelli"],
   sure: "well",
   own: ["Tempo, chains of fifths the led-to list"],
-  cannot: ["The strain comes back in the home key: a real one visits others", "One movement only"],
+  cannot: ["It visits two other keys, where a real one may visit four", "One movement only"],
 }

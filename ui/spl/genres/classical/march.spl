@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Introduction", bars: 4, with: ["bass", "chords", "drums", "texture"]}, {role: "verse", name: "First strain", bars: 8, times: 2, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "drop", name: "Second strain", bars: 8, times: 2, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Trio", bars: 16, with: ["bass", "chords", "voice"]}, {role: "bridge", name: "Dogfight", bars: 8, with: ["drums", "bass", "counter", "texture", "percussion"]}, {role: "chorus", name: "Grand trio", bars: 16, tempo: [98, 94]}],
+    sections: [{role: "intro", name: "Introduction", bars: 4, with: ["bass", "chords", "drums", "texture"]}, {role: "verse", name: "First strain", bars: 8, times: 2, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "drop", name: "Second strain", bars: 8, times: 2, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Trio", bars: 16, with: ["bass", "chords", "voice"], key: "fourth up"}, {role: "bridge", name: "Dogfight", bars: 8, with: ["drums", "bass", "counter", "texture", "percussion"]}, {role: "chorus", name: "Grand trio", bars: 16, tempo: [98, 94], key: "fourth up"}],
     key_change: -1,
   },
   dials: {trills: 15, stops: 10, fills: 25, accents: 40, contrast: 40, touch: 40},
@@ -28,8 +28,8 @@ let genre = {
     sound: "French horn, model", player: "HORNS", level: -8, pan: -12, reverb: 22,
   },
   lead: {
-    sound: "Trumpet, model", player: "CORNETS", phrases: "pairs", in_thirds: true, level: 0,
-    pan: 6, reverb: 24,
+    sound: "Trumpet, model", player: "CORNETS", phrases: "pairs", in_thirds: true, pan: 6,
+    reverb: 24,
   },
   bassline: {style: "oompah"},
   comping: {style: "polka"},
@@ -88,8 +88,5 @@ let reading = {
   articles: ["March (music)", "American march music", "John Philip Sousa"],
   sure: "well",
   own: ["King, Fillmore and Alford; what it led to"],
-  cannot: [
-    "The trio stays in the home key: a section has no key of its own",
-    "The high and low brass play the dogfight together more than in turn",
-  ],
+  cannot: ["The high and low brass play the dogfight together more than in turn"],
 }

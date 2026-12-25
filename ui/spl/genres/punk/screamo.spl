@@ -8,7 +8,7 @@ let genre = {
   },
   form: {
     plan: "song", energy: [95, 20, 95, 10, 50, 100, 100],
-    sections: [{role: "verse", name: "Frantic", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 104}, {role: "bridge", name: "Quiet", bars: 8, with: ["texture", "bass", "lead"], tempo: 78}, {role: "verse", name: "Frantic", bars: 4, with: ["drums", "bass", "chords", "lead"], tempo: 108}, {role: "break", name: "Nearly nothing", bars: 8, with: ["texture", "voice"], tempo: 72}, {role: "build", name: "Climb", bars: 4, with: ["drums", "bass", "texture", "chords"], tempo: [76, 100]}, {role: "chorus", name: "All at once", bars: 8, tempo: 100}, {role: "chorus", name: "All at once", bars: 8, tempo: 94}],
+    sections: [{role: "verse", name: "Frantic", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 104}, {role: "bridge", name: "Quiet", bars: 8, with: ["texture", "bass", "lead"], tempo: 78}, {role: "verse", name: "Frantic", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 108, meter: "7/8", groove: {kick: [0, 6, 10], snare: [4, 12], hat: [0, 4, 8, 12]}}, {role: "break", name: "Nearly nothing", bars: 4, with: ["texture", "voice"], tempo: 72, meter: "5/4"}, {role: "build", name: "Climb", bars: 4, with: ["drums", "bass", "texture", "chords"], tempo: [76, 100]}, {role: "chorus", name: "All at once", bars: 8, tempo: 100}, {role: "chorus", name: "All at once", bars: 8, tempo: 94}],
   },
   dials: {
     tremolo: 20, stops: 25, chugs: none, clusters: 15, double_time: 15, hurries: none,
@@ -68,5 +68,4 @@ let reading = {
   articles: ["Screamo", "Emo"],
   sure: "fairly",
   own: ["Tempo in numbers", "The records to hear"],
-  cannot: ["Metre that changes from bar to bar"],
 }

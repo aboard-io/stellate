@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     plan: "song", bars: 8,
-    sections: [{role: "verse", name: "Kick", bars: 8, with: ["drums"]}, {role: "verse", name: "Anthem", bars: 16, with: ["chords", "voice", "texture"]}, {role: "build", name: "Snare roll", bars: 8}, {role: "chorus", name: "Drop", bars: 16, with: ["drums", "bass", "lead"]}, {role: "verse", name: "Anthem", bars: 16, with: ["chords", "voice", "texture"]}, {role: "build", name: "Snare roll", bars: 8}, {role: "chorus", name: "Drop", bars: 16, with: ["drums", "bass", "lead"]}, {role: "verse", name: "Kick out", bars: 8, with: ["drums"]}],
+    sections: [{role: "verse", name: "Kick", bars: 8, with: ["drums"]}, {role: "verse", name: "Anthem", bars: 16, with: ["chords", "voice", "texture"]}, {role: "build", name: "Snare roll", bars: 8, riser: true, opens: ["chords"]}, {role: "chorus", name: "Drop", bars: 16, with: ["drums", "bass", "lead"]}, {role: "verse", name: "Anthem", bars: 16, with: ["chords", "voice", "texture"]}, {role: "build", name: "Snare roll", bars: 8, riser: true, opens: ["chords"]}, {role: "chorus", name: "Drop", bars: 16, with: ["drums", "bass", "lead"]}, {role: "verse", name: "Kick out", bars: 8, with: ["drums"]}],
   },
   timeline: {follow: none},
   dials: {

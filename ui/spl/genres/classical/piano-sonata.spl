@@ -10,7 +10,7 @@ let genre = {
     bridge: [4, {chord: 1, as: "7"}, 4, {chord: 7, as: "7"}, {chord: 3, as: "major"}, {chord: 2, as: "m7b5"}, 5, 5],
   },
   form: {
-    sections: [{role: "verse", name: "First theme", bars: 8}, {role: "build", name: "Bridge passage", bars: 4}, {role: "chorus", name: "Second theme", bars: 8, tempo: 96}, {role: "bridge", name: "Development", bars: 16, tempo: [102, 110]}, {role: "verse", name: "First theme", bars: 8}, {role: "chorus", name: "Second theme", bars: 8, tempo: 96}, {role: "verse", name: "Coda", bars: 8, tempo: [108, 112]}],
+    sections: [{role: "verse", name: "First theme", bars: 8}, {role: "build", name: "Bridge passage", bars: 4}, {role: "chorus", name: "Second theme", bars: 8, tempo: 96}, {role: "bridge", name: "Development", bars: 16, tempo: [102, 110]}, {role: "verse", name: "First theme", bars: 8}, {role: "chorus", name: "Second theme", bars: 8, tempo: 96, chords: [1, 5, 1, 1, 6, 4, {chord: 5, as: "7"}, 1]}, {role: "verse", name: "Coda", bars: 8, tempo: [108, 112]}],
   },
   dials: {
     trills: none, turns: 10, hands: 20, broken: 30, rubato: 15, pauses: 15, slows: none,
@@ -62,7 +62,4 @@ let reading = {
   articles: ["Piano sonata", "Sonata form", "Ludwig van Beethoven"],
   sure: "well",
   own: ["Tempo; the description of the two themes"],
-  cannot: [
-    "The second theme returns in the same key as before, where a real one moves nearer home",
-  ],
 }

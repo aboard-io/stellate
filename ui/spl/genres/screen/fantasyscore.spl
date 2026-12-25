@@ -22,7 +22,7 @@ let genre = {
     open_hat: [{at: 0, chance: 20}],
     tom: [0, 6, 8, 14],
     then: [{tom: [0, 6, 8]}],
-    level: 2, reverb: 34,
+    reverb: 34,
   },
   beat: {style: "sparse"},
   bass: {sound: "Cello section, model", player: "CELLOS", level: 7, reverb: 28},

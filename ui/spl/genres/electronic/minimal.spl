@@ -35,7 +35,7 @@ let genre = {
     sound: "Vibraphone, model", plays: "arpeggio", player: "VIBRAPHONE", level: -5,
   },
   counter: {
-    sound: "Marimba, model", plays: "running", player: "MARIMBA TWO", level: 0,
+    sound: "Marimba, model", plays: "running", player: "MARIMBA TWO", level: 0, loop: 15,
   },
   voice: {
     sound: "Soprano quartet, sung", plays: "counter", player: "VOICES", level: -4,
@@ -75,5 +75,5 @@ let reading = {
   articles: ["Minimal music", "In C", "Music for 18 Musicians"],
   sure: "well",
   own: ["Music in Twelve Parts", "Gamelan and modal jazz as sources"],
-  cannot: ["Two players cannot drift apart in tempo, as Reich’s phase pieces ask"],
+  cannot: ["Two players cannot drift apart in tempo: the second marimba’s loop is a beat short, so it slips by a beat each time"],
 }

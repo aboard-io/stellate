@@ -9,7 +9,7 @@ let genre = {
     bridge: [6, 2, {chord: 7, as: "dim"}, {chord: 3, as: "major"}, 6, 4, 5, 5],
   },
   form: {
-    sections: [{role: "verse", name: "A proposal", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "All agree", bars: 8}, {role: "verse", name: "Two violins", bars: 8, with: ["lead", "counter"]}, {role: "bridge", name: "Argument", bars: 16}, {role: "verse", name: "A proposal", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "All agree", bars: 8, tempo: [100, 92]}],
+    sections: [{role: "verse", name: "A proposal", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "All agree", bars: 8}, {role: "verse", name: "Two violins", bars: 8, with: ["lead", "counter"], lead: ["counter", "lead"]}, {role: "bridge", name: "Argument", bars: 16, lead: ["bass", "chords", "counter", "lead"]}, {role: "verse", name: "A proposal", bars: 8, with: ["bass", "chords", "lead", "counter"], lead: ["bass", "counter"]}, {role: "chorus", name: "All agree", bars: 8, tempo: [100, 92]}],
   },
   dials: {
     trills: 12, turns: 12, imitation: 40, broken: none, rubato: 10, pauses: 10, slows: none,
@@ -64,5 +64,4 @@ let reading = {
   articles: ["String quartet", "Joseph Haydn"],
   sure: "well",
   own: ["Tempo; bow and seating"],
-  cannot: ["The tune itself stays with violin 1: a seat cannot hand it on from section to section"],
 }

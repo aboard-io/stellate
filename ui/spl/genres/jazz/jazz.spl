@@ -12,9 +12,8 @@ let genre = {
     settle: true, split: true,
   },
   form: {
-    plan: "aaba", bars: 8, energy: "auto", even: false,
+    plan: "aaba", energy: "auto",
     sections: [{role: "head", name: "Head", bars: 8}, {role: "head", name: "Head", bars: 8}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Head", bars: 8}, {role: "solo", name: "Solo", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "solo", name: "Solo", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "Head", bars: 8}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Head", bars: 8}],
-    key_change: 0,
   },
   dials: {
     graces: 15, bends: 5, varies: 25, room: 15, answers: none, stops: none, walking: 35,

@@ -7,7 +7,7 @@ let genre = {
     chorus: [[1, 6, 4, 5], [1, 6, 3, 4]], bridge: [1, 5, 6, 4], held: true,
   },
   form: {
-    sections: [{role: "intro", bars: 4, name: "GUITAR", with: ["chords"]}, {role: "verse", bars: 8, name: "VERSE", with: ["chords", "lead", "bass"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "bridge", bars: 8, name: "CHOIR RISES", with: ["chords", "bass", "lead", "texture", "counter"]}, {role: "solo", bars: 8, name: "NOISE"}, {role: "chorus", bars: 8}, {role: "outro", bars: 8, name: "BELLS", with: ["chords", "counter", "texture"]}],
+    sections: [{role: "intro", bars: 4, name: "GUITAR", with: ["chords"]}, {role: "verse", bars: 8, name: "VERSE", with: ["chords", "lead", "bass"]}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "bridge", bars: 8, name: "CHOIR RISES", with: ["chords", "bass", "lead", "texture", "counter"]}, {role: "solo", bars: 8, name: "NOISE", meter: "7/8", groove: {kick: [0, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12]}}, {role: "chorus", bars: 8}, {role: "outro", bars: 8, name: "BELLS", with: ["chords", "counter", "texture"]}],
   },
   dials: {stops: 10, broken: 20, clusters: 10, swells: 20, contrast: 35, echo: 20},
   drums: {
@@ -79,8 +79,5 @@ let reading = {
   articles: ["Art rock", "OK Computer", "Paranoid Android"],
   sure: "well",
   own: ["Tempo in numbers"],
-  cannot: [
-    "A Mellotron: a held choir stands for it",
-    "A change of meter part of the way through a song",
-  ],
+  cannot: ["A Mellotron: a held choir stands for it"],
 }

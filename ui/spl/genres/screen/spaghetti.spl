@@ -21,7 +21,7 @@ let genre = {
     open_hat: [],
     tom: [0, {at: 6, chance: 40}],
     then: none,
-    kit: "Room kit, model", level: 2, reverb: 34,
+    kit: "Room kit, model", reverb: 34,
   },
   beat: {style: "hard and simple"},
   bass: {sound: "Picked bass, model", player: "BASS", level: -10, reverb: 14},

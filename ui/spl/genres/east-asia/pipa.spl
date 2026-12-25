@@ -2,38 +2,35 @@
 # together and shake, and when it is over a slow broken tune is left for the one who lost.
 let genre = {
   name: "PIPA", from: "GUQIN",
-  style: {air: false},
   about: "An oud stands in for the pipa: both come from the Persian barbat", year: 1819,
-  place: "Wuxi", tempo: [88, 104], key: ["A", "D"], scale: "minor", tune_scale: "shang",
+  place: "Wuxi", tempo: [88, 104], meter: "4/4", key: ["A", "D"], scale: "minor",
+  tune_scale: "shang",
   harmony: {settle: false},
   form: {
-    even: true,
-    sections: [
-      {role: "verse", name: "Drums", bars: 4, with: ["bass", "counter"], tempo: [60, 130]},
-      {role: "verse", name: "The army gathers", bars: 8, with: ["lead", "bass"]},
-      {role: "chorus", name: "Falling in", bars: 8, with: ["lead", "bass"], tempo: [110, 116]},
-      {role: "verse", name: "Ambush", bars: 8, with: ["lead", "bass", "counter"], tempo: [124, 132]},
-      {role: "bridge", name: "Battle", bars: 16, with: ["lead", "counter", "bass"], tempo: [140, 160]},
-      {role: "chorus", name: "Retreat", bars: 8, with: ["lead", "bass"], tempo: [120, 90]},
-      {role: "verse", name: "At the Wu river", bars: 8, with: ["voice"], tempo: [62, 46]},
-    ],
+    sections: [{role: "verse", name: "Drums", bars: 4, with: ["bass", "counter"], tempo: [60, 130]}, {role: "verse", name: "The army gathers", bars: 8, with: ["lead", "bass"]}, {role: "chorus", name: "Falling in", bars: 8, with: ["lead", "bass"], tempo: [110, 116]}, {role: "verse", name: "Ambush", bars: 8, with: ["lead", "bass", "counter"], tempo: [124, 132]}, {role: "bridge", name: "Battle", bars: 16, with: ["lead", "counter", "bass"], tempo: [140, 160]}, {role: "chorus", name: "Retreat", bars: 8, with: ["lead", "bass"], tempo: [120, 90]}, {role: "verse", name: "At the Wu river", bars: 8, with: ["voice"], tempo: [62, 46]}],
   },
   dials: {
-    slides: 12, graces: 14, bends: 20, tremolo: 55, runs: 18, room: none, rubato: 15, pauses: none,
-     contrast: 45, accents: 40, touch: none, varies: 25,
+    graces: 14, runs: 18, slides: 12, bends: 20, tremolo: 55, varies: 25, room: none,
+    rubato: 15, pauses: none, accents: 40, contrast: 45, touch: none,
   },
-  bass: {sound: "Oud, model", player: "LOW STRINGS", octave: 0, level: -12, reverb: 8},
+  bass: {
+    sound: "Oud, model", player: "LOW STRINGS", octave: 0, level: -12, reverb: 8,
+  },
   lead: {
-    sound: "Oud, model", player: "PIPA", phrases: "vary", octave: 0, level: 4, dark: 0, pan: 0,
-    reverb: 12, tremolo: true, moves: none,
+    sound: "Oud, model", player: "PIPA", phrases: "vary", tremolo: true, octave: 0, reverb: 12,
+    moves: none,
   },
   bassline: {style: "drone and pulse"},
-  melody: {style: "lute rolls", notes: [5, 11], leaps: 34, rests: 20},
+  melody: {style: "lute rolls", notes: [5, 11], rests: 20, leaps: 34},
   counter: {
-    sound: "Oud, model", player: "STRUCK", level: 0,
+    sound: "Oud, model",
     line: [[0, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 4, 1], [13, 4, 1], [14, 4, 1], [15, 4, 1], [16, 1, 1], [18, 1, 1], [20, 4, 1], [22, 1, 1], [24, 1, 1], [25, 1, 1], [26, 1, 1], [27, 1, 1], [28, 4, 1], [29, 4, 1], [30, 4, 1], [31, 4, 1]],
+    player: "STRUCK", level: 0,
   },
-  voice: {sound: "Oud, model", plays: "skeleton", player: "ONE STRING", octave: 0, level: 4},
+  voice: {
+    sound: "Oud, model", plays: "skeleton", player: "ONE STRING", octave: 0, level: 4,
+  },
+  style: {air: false},
 }
 
 let reading = {

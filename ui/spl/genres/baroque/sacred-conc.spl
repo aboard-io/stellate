@@ -11,7 +11,7 @@ let genre = {
     bridge: [{chord: 3, as: "major"}, 7, 1, {chord: 5, as: "major"}], held: false, lean: false,
   },
   form: {
-    sections: [{role: "chorus", name: "Sinfonia", bars: 8, with: ["bass", "chords", "counter", "texture"]}, {role: "verse", name: "One voice", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "The other", bars: 8, with: ["bass", "chords", "voice", "texture"]}, {role: "chorus", name: "Alleluia", bars: 8, tempo: 116}, {role: "bridge", name: "Both, slower", bars: 8, tempo: 84, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Alleluia", bars: 8, tempo: [116, 92]}],
+    sections: [{role: "chorus", name: "Sinfonia", bars: 8, with: ["bass", "chords", "counter", "texture"]}, {role: "verse", name: "One voice", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "The other", bars: 8, with: ["bass", "chords", "voice", "texture"]}, {role: "chorus", name: "Alleluia", bars: 16, tempo: 116, meter: "3/4", bassline: "walking continuo"}, {role: "bridge", name: "Both, slower", bars: 8, tempo: 84, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Alleluia", bars: 16, tempo: [116, 92], meter: "3/4", bassline: "walking continuo"}],
   },
   dials: {
     trills: 14, graces: none, melisma: 14, imitation: 30, strum: none, rubato: 10, pauses: none,
@@ -69,5 +69,4 @@ let reading = {
   articles: ["Sacred concerto", "Heinrich Schütz"],
   sure: "well",
   own: ["Form and scoring of this example; tempo"],
-  cannot: ["The alleluia should turn to three beats"],
 }

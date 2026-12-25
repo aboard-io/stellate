@@ -7,7 +7,7 @@ let genre = {
   key: ["E", "A"], scale: "mixolydian", tune_scale: "blues",
   harmony: {chorus: [[1, 1, 1, 7], [1, 1, 4, 1]], held: false},
   form: {
-    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums"]}, {role: "verse", name: "Riff", bars: 8, with: ["drums", "bass", "voice"]}, {role: "verse", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "voice"]}, {role: "build", name: "Long roll", bars: 8}, {role: "chorus", name: "Block", bars: 16}, {role: "verse", name: "Bass alone", bars: 4, with: ["bass"]}, {role: "verse", name: "Organ", bars: 8, with: ["drums", "bass", "texture"]}, {role: "build", name: "Longer roll", bars: 8}, {role: "chorus", name: "Block", bars: 16}, {role: "verse", name: "Drums", bars: 4, with: ["drums"]}],
+    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums"]}, {role: "verse", name: "Riff", bars: 8, with: ["drums", "bass", "voice"]}, {role: "verse", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "voice"]}, {role: "build", name: "Long roll", bars: 8, riser: true, opens: ["bass", "chords"]}, {role: "chorus", name: "Block", bars: 16}, {role: "verse", name: "Bass alone", bars: 4, with: ["bass"]}, {role: "verse", name: "Organ", bars: 8, with: ["drums", "bass", "texture"]}, {role: "build", name: "Longer roll", bars: 8, riser: true, opens: ["bass", "chords"]}, {role: "chorus", name: "Block", bars: 16}, {role: "verse", name: "Drums", bars: 4, with: ["drums"]}],
   },
   dials: {
     slides: 20, dropouts: none, stops: 25, ghosts: none, fills: 45, chops: none, accents: 30,
@@ -76,5 +76,5 @@ let reading = {
   articles: ["Big beat"],
   sure: "well",
   own: ["What it led to"],
-  cannot: ["A filter sweep over the whole mix", "No voices from old records: a crowd shouts instead"],
+  cannot: ["A filter sweep over the whole mix: the bass and the guitar have one each", "No voices from old records: a crowd shouts instead"],
 }

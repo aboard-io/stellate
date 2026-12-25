@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     plan: "arc",
-    sections: [{role: "intro", bars: 4, name: "STRINGS", with: ["texture", "counter"]}, {role: "verse", bars: 12, name: "RIFF AND VERSE"}, {role: "chorus", bars: 12, name: "OPENS OUT"}, {role: "verse", bars: 12, name: "RIFF AND VERSE"}, {role: "bridge", bars: 8, name: "ALMOST STILL", tempo: 75, with: ["lead", "texture", "rhythm"]}, {role: "solo", bars: 12, name: "GUITAR SOLO"}, {role: "break", bars: 4, name: "BROKEN RIFF", with: ["drums", "bass", "chords"]}, {role: "chorus", bars: 12, name: "OPENS OUT"}, {role: "outro", bars: 4}],
+    sections: [{role: "intro", bars: 4, name: "STRINGS", with: ["texture", "counter"]}, {role: "verse", bars: 12, name: "RIFF AND VERSE"}, {role: "chorus", bars: 12, name: "OPENS OUT"}, {role: "verse", bars: 12, name: "RIFF AND VERSE"}, {role: "bridge", bars: 8, name: "ALMOST STILL", tempo: 75, with: ["lead", "texture", "rhythm"]}, {role: "solo", bars: 12, name: "GUITAR SOLO"}, {role: "break", bars: 8, name: "BROKEN RIFF", with: ["drums", "bass", "chords"], meter: "7/8", groove: {kick: [0, 3, 6, 10], snare: [8], hat: [0, 4, 8, 12]}}, {role: "chorus", bars: 12, name: "OPENS OUT"}, {role: "outro", bars: 4}],
   },
   dials: {
     runs: none, unison: none, locked: 30, stops: 25, broken: 25, clusters: 10, fills: none,
@@ -21,8 +21,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
     then: [{kick: [0, 3, 6, 8, 11, 14], snare: [4, 12]}, {kick: [0, 2, 6, 8, 12]}, {kick: [0, 5, 8, 13], snare: [4, 10, 12]}],
-    with_bass: true, reverb: 16,
-    level: -2,
+    with_bass: true, level: -2, reverb: 16,
   },
   bass: {level: 3, reverb: 0, effect: {type: "warm", amount: 45, mix: 70}},
   chords: {
@@ -86,5 +85,5 @@ let reading = {
   articles: ["Clockwork Angels", "Progressive metal", "New prog"],
   sure: "fairly",
   own: ["Tempo in numbers", "How the riff is counted"],
-  cannot: ["Seven- and eight-string guitars", "A change of meter"],
+  cannot: ["Seven- and eight-string guitars"],
 }

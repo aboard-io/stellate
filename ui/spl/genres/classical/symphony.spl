@@ -10,7 +10,7 @@ let genre = {
     bridge: [{chord: 6, as: "major"}, {chord: 7, as: "7"}, {chord: 3, as: "major"}, {chord: 6, as: "major"}, 4, 1, {chord: 2, as: "7"}, {chord: 5, as: "7"}],
   },
   form: {
-    sections: [{role: "verse", name: "First theme", bars: 8, with: ["bass", "chords", "lead"]}, {role: "build", name: "Bridge passage", bars: 4}, {role: "chorus", name: "Second theme", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "bridge", name: "Development", bars: 16, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "First theme", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Second theme", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "Coda", bars: 8, tempo: [102, 96]}],
+    sections: [{role: "verse", name: "First theme", bars: 8, with: ["bass", "chords", "lead"]}, {role: "build", name: "Bridge passage", bars: 4}, {role: "chorus", name: "Second theme", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "bridge", name: "Development", bars: 16, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "verse", name: "First theme", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Second theme", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"], chords: [1, {chord: 5, as: "7"}, 1, {chord: 6, as: "major"}, 1, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}, 1]}, {role: "verse", name: "Coda", bars: 8, tempo: [102, 96]}],
   },
   dials: {
     trills: 10, imitation: 25, slows: 10, swells: 30, accents: 35, contrast: 45,
@@ -24,6 +24,9 @@ let genre = {
   lead: {level: 4, pan: -13, reverb: 38},
   melody: {
     by: {riff: 3, sequence: 3}, offbeat: 10, pickups: 60, leaps: 38, chromatic: 6,
+  },
+  drone: {
+    sound: "Kettle drum, built", plays: "kettledrums", player: "KETTLEDRUMS", level: 2,
   },
   texture: {sound: "Trumpet, model", plays: "stabs", player: "TRUMPETS", level: 0},
   counter: {
@@ -65,8 +68,5 @@ let reading = {
   articles: ["Symphony", "Sonata form", "Classical period (music)"],
   sure: "well",
   own: ["Tempo and the wording of the harmony"],
-  cannot: [
-    "The second theme comes back in the major, where in a symphony like this it should return dark, in the home key",
-    "One movement of four",
-  ],
+  cannot: ["One movement of four"],
 }

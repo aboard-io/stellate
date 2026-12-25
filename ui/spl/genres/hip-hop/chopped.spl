@@ -34,8 +34,8 @@ let genre = {
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    player: "SCREWED MC", phrases: "hold", sings: "SCREWED", level: 2, pan: 7, echo: 30,
-    reverb: 18, moves: {shape: "vibrato", depth: 3},
+    player: "SCREWED MC", phrases: "hold", chop: "now and then", sings: "SCREWED", pan: 7,
+    echo: 30, reverb: 18, moves: {shape: "vibrato", depth: 3},
   },
   bassline: {style: "808"},
   comping: {style: "smooth keys"},

@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "chorus", name: "Opening", bars: 8}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "bridge", name: "Middle", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Opening", bars: 8}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "Close", bars: 8, tempo: [100, 94]}],
+    sections: [{role: "chorus", name: "Opening", bars: 8}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"], key: "fifth up"}, {role: "build", name: "Crescendo", bars: 4, with: ["bass", "chords", "texture", "percussion"]}, {role: "bridge", name: "Middle", bars: 8, with: ["bass", "chords", "lead", "counter"]}, {role: "chorus", name: "Opening", bars: 8}, {role: "verse", name: "Second tune", bars: 8, with: ["bass", "chords", "lead", "voice", "counter"]}, {role: "chorus", name: "Close", bars: 8, tempo: [100, 94]}],
     key_change: -1,
   },
   dials: {trills: 15, slows: 15, swells: 45, accents: 30, contrast: 55},
@@ -37,6 +37,9 @@ let genre = {
     sound: "Orchestral kit, sampled",
     steps: {tom: [{at: 0, hard: true}, 8, 12, 16, 24, 32, 40, 44, 48, 52, 56, 58, 60, 62]},
     bars: 4, player: "TIMPANI", level: 8,
+  },
+  drone: {
+    sound: "Kettle drum, built", plays: "kettledrums", player: "KETTLEDRUMS", level: 2,
   },
   texture: {
     sound: "String section, sampled",
@@ -77,8 +80,5 @@ let reading = {
   articles: ["Mannheim school", "Classical period (music)", "Orchestra"],
   sure: "well",
   own: ["The number of chords, the tempo and the two pieces to hear"],
-  cannot: [
-    "The second tune does not move to the key a fifth up",
-    "A section of violins is a small group of modelled strings with a sampled section behind it",
-  ],
+  cannot: ["A section of violins is a small group of modelled strings with a sampled section behind it"],
 }

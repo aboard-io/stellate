@@ -19,7 +19,6 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 3, 8, 11, 14], snare: [4, 10, 12]}],
     kit: "Power kit, sampled", reverb: 17,
-    level: -2,
   },
   bass: {level: 1},
   chords: {

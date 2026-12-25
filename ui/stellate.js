@@ -1307,7 +1307,7 @@ function composer(K, form, H, seed) {
   // an intro, a break or an ending thins the band. In a genre's own form a player that the section names plays all of its
   // part there, and so does one with a line written out: the section is then written as it plays
   /** @param {BandSection} s @param {number} m */
-  const asWritten = (s, m) => !!s.gx.own && (m === 3 && !!s.own?.lead || (['INTRO', 'BREAK', 'TAG', 'OUTRO'].includes(s.role) || s.role === 'BUILD' && m > 0 && !!s.with) && (s.with ? s.with.includes(SEATED[m]) : (m === 1 || m === 2) && !(m === 1 ? s.gx.bassline : s.gx.comping)));
+  const asWritten = (s, m) => !!s.gx.own && (m === 3 && !!s.own?.lead || (['INTRO', 'BREAK', 'TAG', 'OUTRO'].includes(s.role) || s.role === 'BUILD' && m > 0 && !!s.with) && (s.with ? m === 3 || s.with.includes(SEATED[m]) : (m === 1 || m === 2) && !(m === 1 ? s.gx.bassline : s.gx.comping)));
   // a pitched member's bar (stellate_render.c st_pitched): what it plays, the section's treatment, then its notes
   /** @param {BandPitched} m @param {number} bar @param {((at: number) => Set<number>) | null} sounding @returns {BandPart} */
   function pitched(m, bar, sounding) {
@@ -3614,10 +3614,12 @@ const BAND_KINDS = Object.fromEntries(Object.entries({
 }).flatMap(([kind, styles]) => styles.split(' ').map(st => [st, kind])));
 B.classifyArchetype = g => BAND_KINDS[g.style || styleOfG(g)] || 'WORLD_TRAD';
 
-/** the first of these players who lives by the lead's tune @param {BandGenre} g @param {string[]} names @param {number} BN */
+/** the first of these players who only answers the lead or sings under him, where none of them has the tune in his own way
+ * @param {BandGenre} g @param {string[]} names @param {number} BN */
 function follower(g, names, BN) {
-  const ways = ['unison', 'varied', 'thirds', 'sixths', 'answers', 'running', 'skeleton'];
-  return (g.extras || []).map((/** @type {any} */ x) => ({ seat: B.players([x], BN)[0], plays: x.plays || '' })).filter((/** @type {any} */ p) => p.seat.role !== 'BASS' && !p.seat.theme && ways.includes(p.plays) && names.includes(p.seat.name.toLowerCase())).sort((/** @type {any} */ a, /** @type {any} */ b) => +(b.seat.role === 'LEAD') - +(a.seat.role === 'LEAD'))[0]?.seat.name.toLowerCase();
+  const here = (g.extras || []).map((/** @type {any} */ x) => ({ seat: B.players([x], BN)[0], plays: x.plays || '' })).filter((/** @type {any} */ p) => ['LEAD', 'KEYS'].includes(p.seat.role) && names.includes(p.seat.name.toLowerCase()));
+  if (here.some((/** @type {any} */ p) => p.seat.theme || ['unison', 'varied', 'running', 'skeleton', 'own'].includes(p.plays))) return undefined;
+  return here.find((/** @type {any} */ p) => p.seat.role === 'LEAD' && ['answers', 'thirds', 'sixths'].includes(p.plays))?.seat.name.toLowerCase();
 }
 const SEATED4 = ['drums', 'bass', 'chords', 'lead'];
 /** the steps in a quarter note @param {BandSongCtx} K */
@@ -3703,7 +3705,7 @@ B.build = (song, o) => {
   const E = generators().ensemble, res = /** @type {BandPlayed} */ (ch ? ch.res : composer(K, form, H, seed)(want));
   /** a region's bars into the song's @param {BandNote[][]} bars @param {BandRegion} r @param {BandNote[][]} mine */
   const lay = (bars, r, mine) => { E.rebarred(mine, r.of, r.into, r.s.bars).forEach((/** @type {BandNote[]} */ l, /** @type {number} */ k) => { bars[r.s.start + k] = l; }); };
-  const heard = regions.map(r => { const own = composer(r.K, r.form, r.H, seed)(want); for (const m of want) lay(res.bars[m], r, own.bars[m]); if (res.whole) for (let m = 0; m < 4; ++m) lay(res.whole[m], r, (own.whole || own.bars)[m]); return own.bars; });
+  const heard = regions.map(r => { const own = composer(r.K, r.form, r.H, seed)(want); for (const m of want) lay(res.bars[m], r, own.bars[m]); if (res.whole) for (let m = 0; m < 4; ++m) lay(res.whole[m], r, (own.whole || own.bars)[m]); return own.bars.map((l, m) => l.map((b, i) => b?.length ? b : own.whole?.[m]?.[i] || [])); });
   if (!ch) for (let m = 0; m < 4; ++m) if (res.bars[m]?.length) {
     if (m === 3 && g.chop) res.bars[m] = E.chopped(res.bars[m], g.chop, seed, K.BT, K.BN);
     if (g.loops?.[m]) res.bars[m] = E.looped(res.bars[m], form.secs, Math.round(g.loops[m] * beatOf(K)), K.BN);

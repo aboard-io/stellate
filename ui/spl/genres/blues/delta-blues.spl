@@ -2,6 +2,7 @@
 # leaves open, and a verse is as long as the singer needs it.
 let genre = {
   name: "DELTA BLUES", from: "FIELD HOLLER", year: 1929, place: "Clarksdale", tempo: [96, 112],
+  meter: "4/4",
   feel: {swing: 66, loose: true},
   key: ["E", "G", "A"], scale: "mixolydian",
   harmony: {
@@ -13,9 +14,7 @@ let genre = {
   },
   form: {
     plan: "blues", energy: "rise",
-    even: false,
     sections: [{role: "verse", name: "Guitar", bars: 4, with: ["bass", "chords", "percussion"]}, {role: "verse", name: "First verse", bars: 12}, {role: "bridge", name: "Second verse", bars: 13}, {role: "verse", name: "Third verse", bars: 12, tempo: 103}, {role: "chorus", name: "Slide", bars: 11, with: ["bass", "percussion", "counter", "chords"], tempo: 105}, {role: "verse", name: "Fourth verse", bars: 12, tempo: 108}, {role: "tag", name: "Last line", bars: 2, tempo: 104}],
-    key_change: 0,
   },
   practice: none,
   dials: {

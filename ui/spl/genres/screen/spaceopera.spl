@@ -40,6 +40,9 @@ let genre = {
   percussion: {
     sound: "Orchestral kit, sampled", plays: "second drum", player: "TIMPANI", level: 2,
   },
+  drone: {
+    sound: "Kettle drum, built", plays: "kettledrums", player: "KETTLEDRUMS", level: 2,
+  },
   texture: {
     sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -12,
   },

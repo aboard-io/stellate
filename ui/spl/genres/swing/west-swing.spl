@@ -9,16 +9,10 @@ let genre = {
     voicing: "sevenths", verse: [1, 1, 4, 4, {chord: 2, as: "7"}, {chord: 5, as: "7"}, 1, 1],
     chorus: [1, {chord: 1, as: "7"}, 4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7", then: {chord: 5, as: "7"}}, 1],
     bridge: [5, 5, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}],
-    settle: false,
-    split: false,
   },
   form: {
-    plan: "song",
-    bars: 8,
     energy: "auto",
-    even: false,
     sections: [{role: "verse", name: "Twin fiddles", bars: 8, with: ["drums", "bass", "chords", "counter", "voice", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "bridge", name: "Bridge", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "bass", "rhythm", "chords"]}, {role: "verse", name: "Steel", bars: 8, with: ["drums", "bass", "rhythm", "chords", "texture"]}, {role: "chorus", name: "Twin fiddles", bars: 8, with: ["drums", "bass", "chords", "counter", "voice", "rhythm"]}, {role: "bridge", name: "Bridge", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Everybody", bars: 8}, {role: "tag", name: "Tag", bars: 4}],
-    key_change: 0,
   },
   dials: {
     slides: 20, varies: 20, answers: none, stops: 8, fours: none, walking: 20, comping: none,

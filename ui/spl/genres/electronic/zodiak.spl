@@ -2,7 +2,7 @@
 # cello, a guitar turned up until it howls, a flute, a drummer who keeps no time. No tune is agreed on; they
 # listen, and it gathers, and it falls apart.
 let genre = {
-  name: "ZODIAK", from: "TAPEMUSIC", year: 1968, place: "Berlin", tempo: [66, 84],
+  name: "ZODIAK", from: "TAPEMUSIC", year: 1968, place: "Berlin", tempo: [66, 84], meter: "4/4",
   key: ["D", "E"], scale: "phrygian", tune_scale: "phrygian",
   harmony: {held: true},
   form: {
@@ -24,7 +24,9 @@ let genre = {
     plays: true, kit: "Jazz kit, model", level: 9, echo: 35, reverb: 45,
   },
   beat: {style: "drummer", kicks: 70, ghosts: 40},
-  bass: {sound: "Cello, model", player: "CELLO", level: 7, echo: 30, reverb: 40},
+  bass: {
+    sound: "Cello, model", player: "CELLO", level: 7, loop: 13, echo: 30, reverb: 40,
+  },
   chords: {
     sound: "Tonewheel organ, model", player: "ORGAN", plays: "chords", level: -1, pan: -16,
     echo: 50, reverb: 45,
@@ -44,7 +46,9 @@ let genre = {
     bars: 2, player: "GLASS, PEAS", level: 2,
   },
   drone: {sound: "Tuned noise", plays: "drone", player: "SHORT WAVE", level: -10},
-  counter: {sound: "Flute, model", plays: "own", player: "FLUTE", level: -3},
+  counter: {
+    sound: "Flute, model", plays: "own", player: "FLUTE", level: -3, loop: 19,
+  },
 }
 
 let reading = {
@@ -78,5 +82,5 @@ let reading = {
   articles: ["Zodiak Free Arts Lab", "Electronic Meditation"],
   sure: "fairly",
   own: ["Klopfzeichen", "Fluxus as a source"],
-  cannot: ["Players who really ignore one another’s time"],
+  cannot: ["Players who really ignore one another’s time: two of them go round in lengths of their own"],
 }

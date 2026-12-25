@@ -8,7 +8,7 @@ let genre = {
   },
   form: {
     plan: "song",
-    sections: [{role: "intro", bars: 4, name: "RIFF", with: ["drums", "bass", "chords", "lead"]}, {role: "verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", bars: 8, name: "QUIET PART", with: ["rhythm", "lead", "bass"]}, {role: "build", bars: 4, name: "FASTER", with: ["drums", "bass", "chords", "lead"]}, {role: "solo", bars: 16, name: "GUITAR SOLO", with: ["drums", "bass", "chords", "lead"]}, {role: "verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "tag", bars: 4, with: ["drums", "bass", "chords", "lead"]}],
+    sections: [{role: "intro", bars: 4, name: "RIFF", with: ["drums", "bass", "chords", "lead"]}, {role: "verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", bars: 8, name: "QUIET PART", with: ["rhythm", "lead", "bass"]}, {role: "build", bars: 4, name: "FASTER", with: ["drums", "bass", "chords", "lead"]}, {role: "solo", bars: 16, name: "GUITAR SOLO", with: ["drums", "bass", "chords", "lead"], meter: "7/8", groove: {kick: [0, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12]}}, {role: "verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "tag", bars: 4, with: ["drums", "bass", "chords", "lead"]}],
   },
   dials: {
     runs: 15, varies: none, imitation: none, unison: 20, stops: 20, broken: none, swells: none,
@@ -72,5 +72,4 @@ let reading = {
   articles: ["Rush (band)", "Caress of Steel", "Progressive rock"],
   sure: "fairly",
   own: ["Tempo in numbers", "The other groups named"],
-  cannot: ["A section in seven inside a song in four"],
 }

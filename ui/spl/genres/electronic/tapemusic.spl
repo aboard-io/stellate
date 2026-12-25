@@ -3,7 +3,7 @@
 # studies, one noise at a time.
 let genre = {
   name: "TAPEMUSIC", group: "STUDIO EXPERIMENTS", year: 1948, place: "Paris", tempo: [80, 96],
-  key: "D", scale: "octatonic", tune_scale: "octatonic",
+  meter: "none", key: "D", scale: "octatonic", tune_scale: "octatonic",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
   },
@@ -54,7 +54,7 @@ let reading = {
     "No players: the piece is the recording",
   ],
   tempo: [70, 130],
-  meter: ["4/4"],
+  meter: ["free"],
   scale: ["octatonic"],
   chords: "none",
   has: ["engine", "whistle", "strung piano", "tops", "voice", "rail"],
@@ -78,8 +78,5 @@ let reading = {
   articles: ["Musique concrète", "Pierre Schaeffer", "Cinq études de bruits"],
   sure: "well",
   own: ["Ferrari and Parmegiani", "Variations pour une porte et un soupir"],
-  cannot: [
-    "The program counts it in 4/4; the music itself has no beat",
-    "No recording can be cut, reversed or changed in speed: models of machines stand for the discs",
-  ],
+  cannot: ["No recording can be cut, reversed or changed in speed: models of machines stand for the discs"],
 }
