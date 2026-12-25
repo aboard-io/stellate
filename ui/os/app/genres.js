@@ -201,10 +201,10 @@ C.defs('band', [
     run: (c, a) => { if (U.band.hold?.part === a.part) delete U.band.hold;
       else U.band.hold = { part: a.part, seed: M.song.band.score.seeds[a.part] }; } },
   { id: 'band.pick', args: { name: 'str' }, label: 'A GENRE', icon: 'star', when: (c, a) => known(a.name), tip: 'Pick this genre', gen: pickArgs,
-    run: (c, a) => { select(a.name); U.band.reveal = null; } },
+    run: (c, a) => { select(a.name); } },
   { id: 'band.play', args: { name: 'str' }, label: (c, a) => 'PLAY A NEW ' + (a.name || '') + ' SONG', icon: 'play', when: (c, a) => known(a.name),
     tip: (c, a) => 'A new ' + (a.name || 'genre') + ' song, from the top, on ARRANGE', gen: pickArgs,
-    run: (c, a) => { select(a.name); U.band.reveal = null; return newSong(a.name, { arrange: true }).then(() => null); } },
+    run: (c, a) => { select(a.name); return newSong(a.name, { arrange: true }).then(() => null); } },
   { id: 'band.newSong', args: { genre: 'str' }, label: (c, a) => 'NEW ' + (a.genre || '') + ' SONG', icon: 'play', when: (c, a) => known(a.genre),
     tip: (c, a) => 'A new ' + (a.genre || '') + ' song at the seed, played from the top',
     gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (c, a) => newSong(a.genre).then(() => null) },

@@ -250,8 +250,7 @@ const begin = async (name, at, save = false) => {
 // The pair's scene launched (its tracks on their patterns, the rest resting) and played; stopped when the pattern has
 // gone once round. The transport's own playback: the cursor runs on NOTES, the mixer's levels and inserts apply.
 /** @type {{ which: string, p0: number, len: number, began: boolean }} */ let hearing = { which: '', p0: -1, len: 0, began: false };
-const hush = () => { if (hearing.which && M.transport && M.transport.playing) C.exec('transport.stop', {}); hearing = { which: '', p0: -1, len: 0, began: false }; U.course.hearing = ''; };
-const cueTime=4800;
+const hush = () => { if (hearing.which && M.transport && M.transport.playing) C.exec('transport.stop', {}); hearing = { which: '', p0: -1, len: 0, began: false }; };
 /** @param {string} which */
 const hear = which => {
   hush(); C.exec('transport.stop', {});
@@ -263,36 +262,22 @@ const hear = which => {
   if (M.call) M.call('launchScene', M.song.scenes[k].id); // (not M.launchScene: that moves curScene in place, an undo step)
   if (M.transport) M.transport.mode = 'PATTERN';
   M.play(); A.followEngine();
-  if (which==='example' && U.course.shown==='example') U.course.demoAt=Host.now();
-  hearing = { which, p0: -1, len, began: false }; U.course.hearing = which;
+  hearing = { which, p0: -1, len, began: false };
   return true;
 };
 // the engine's status, each frame: where the transport is; once round, it stops (the learner's STOP stops it sooner)
 const prevStatus = M.onStatus;
 M.onStatus = st => { if (prevStatus) prevStatus(st); if (!hearing.which) return; const T = M.transport;
-  if (!T.playing) { if (hearing.began) { hearing = { which: '', p0: -1, len: 0, began: false }; U.course.hearing = ''; } return; }
+  if (!T.playing) { if (hearing.began) { hearing = { which: '', p0: -1, len: 0, began: false }; } return; }
   hearing.began = true; if (hearing.p0 < 0) { hearing.p0 = T.posSteps; return; }
-  if (hearing.which==='example' && U.course.shown==='example' && ph()?.cues.length)
-    U.course.demoAt=Host.now()-Math.floor((T.posSteps-hearing.p0)/(ph()?.unit || 8))*cueTime;
-  if (T.posSteps - hearing.p0 >= hearing.len) { C.exec('transport.stop', {}); hearing = { which: '', p0: -1, len: 0, began: false }; U.course.hearing = ''; } };
-/** the page the notes are on, the line's track in front, the roll at its notes @param {string} which */
+  if (T.posSteps - hearing.p0 >= hearing.len) { C.exec('transport.stop', {}); hearing = { which: '', p0: -1, len: 0, began: false }; } };
+/** the page the notes are on, the line's track in front @param {string} which */
 const show = which => {
-  const [ct, lt] = pair(which); C.exec('track.select', { t: lt });
+  const [, lt] = pair(which); C.exec('track.select', { t: lt });
   if (U.console.open) C.exec('console.open',{});
-  U.course.staffTouch = false;
-  if (CO) {
-    U.course.demoAt=Host.now();
-    if (which==='task') {
-      U.roll.tool=0;
-      const species=ph()?.check;
-      const duration=ph()?.guide?.duration;
-    }
-  }
+  if (CO && which==='task') U.roll.tool=0;
   U.course.shown = which; U.course.open = 0; U.course.target = null;
   if (C.get('go.notes')) C.exec('go.notes', {});
-  const ns = notesOf(ct).concat(notesOf(lt)); if (ns.length) { const lo = Math.min(...ns.map(x => x.n)); U.roll.scroll = Math.max(0, lo - 3); }
-  if (which==='task' && CO?.name==='bass') U.roll.scroll=26;
-  if (which==='task' && CO?.name==='harmony') U.roll.scroll=40;
   U.roll.xs = 0;
 };
 
@@ -591,7 +576,6 @@ C.defs('global', [
       if (!mark) return;
       Host.say(''); // The mark strip now tells the player where to look.
       show('task');
-      U.course.lanes=false;
       U.roll.view = 0;
       const [ct,lt] = pair('task'), notes = notesOf(lt), at = mark.at;
       // A suspension may begin before the mark. In a gap leave the grid
@@ -669,11 +653,6 @@ A.course = () => { invalidate(); const co = CO; if (!co) return null; const p = 
     example: !!(p && p.example), passed: !!co.passed[co.at], next: canNext(), exampleOk: !!co.exOk[co.at], voices: co.voices.slice(),
     cantus: p ? pickNow() : 0, cantusOf: p ? p.choices.length + 1 : 1, restore: !!celloState(), mend: !!mendOf(), resume: left > co.at && co.at === 0 ? left : -1, done: kp.done[co.at] || '' }; };
 /** The staff, keyboard and interval readout share the same half-open note boundaries as the roll. */
-A.courseCue=()=>{
-  const start=U.course.demoAt, count=ph()?.cues.length;
-  if (start==null || !count || U.course.shown!=='example') return -1;
-  return Math.min(count-1,Math.max(0,Math.floor((Host.now()-start)/cueTime)));
-};
 A.courseScore = () => {
   if (CO?.name !== 'counterpoint' || !U.course.shown || U.page !== 'notes') return null;
   invalidate();

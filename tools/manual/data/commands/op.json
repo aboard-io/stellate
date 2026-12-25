@@ -264,19 +264,7 @@
    "needs": "an FM6 or FM4 operator",
    "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.value k=0 i=134 value=4",
    "see": [
-    "fm.op",
     "op.kind"
-   ]
-  },
-  "fm.op": {
-   "about": "Shows one operator inside the FM voice on the page.",
-   "args": {
-    "op": "The operator of the FM voice, counted from 1: up to 6 in FM6 and up to 4 in FM4."
-   },
-   "needs": "an FM6 or FM4 operator",
-   "example": "track.select t=2\nop.kind k=0 type=\"FM6\"\nfm.op k=0 op=2",
-   "see": [
-    "fm.value"
    ]
   },
   "fm.name": {
@@ -330,22 +318,13 @@
     "fm.listen"
    ]
   },
-  "fm.slot": {
-   "about": "Selects a slot of the bank of FM voices.",
-   "example": "track.select t=2\nfm.slot i=4",
-   "see": [
-    "fm.slotHear",
-    "fm.slotStore"
-   ]
-  },
   "fm.slotHear": {
    "about": "Puts the voice of a slot on the selected track and plays one note.",
    "changes": "the FM operator of the sound. When there is none, operator A becomes one",
    "needs": "a track that is not in DRUMS",
    "example": "track.select t=2\nfm.slotHear i=3",
    "see": [
-    "fm.slotSend",
-    "fm.slot"
+    "fm.slotSend"
    ]
   },
   "fm.slotSend": {
@@ -370,7 +349,6 @@
    },
    "example": "track.select t=2\nfm.slotMove i=0 d=1",
    "see": [
-    "fm.slot",
     "fm.slotName"
    ]
   },

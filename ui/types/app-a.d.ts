@@ -62,10 +62,6 @@ interface ArrangeParts {
   stepsPerBar(div?:number):number;
   /** the views: name, icon, tip */
   VIEWS: [string, string, string][];
-  SIDE: number; BW: number[];
-  /** the timeline's width and length, from the last frame */
-  view: { gw: number; total: number };
-  scrollTo(b: number): void;
   rnd(r: () => number, n: number): number;
   soundName(s: Song, t: number, v: number): string;
 }
@@ -126,7 +122,7 @@ interface LibClip {
 }
 /** VID's state (U.vid): the channel whose card shows, the view, WIPES' family, page and cue, FULL, BLOCKS' box, the clip slot,
  *  the library's film and its FRAMES */
-type VidUi = NonNullable<UiState['vid']> & { libN?: number; boxPg?: number; wipePer?:number; showMusic?: boolean; scrub?: number; scrubStopping?: boolean; scoreBars?: number; timeBars?: number; timelineStart?: number };
+type VidUi = NonNullable<UiState['vid']> & { libN?: number; scrub?: number; scrubStopping?: boolean };
 /** a word sung: its text and its syllables' notes, where each sits in it */
 interface VidWord { text: string; parts: { n: Note; from: number; len: number }[] }
 /** a karaoke line: its text and its syllables (step, length, where in the text) */
@@ -291,7 +287,6 @@ interface VidApi {
   trialControls(trial:VidTrial):{opts?:string[];key:string;label:string;min:number;max:number;def:number;get:()=>number;set:(v:number)=>void}[];
   cueState(s: Song, ch: number, pos: number): VidCut;
   BCOLS: string[]; BCOL12: number[];
-  wipeSlice(list:number[],picked:number,per:number):number[];
   wipeEdge(c:VidCue):VidEdge;
   cueEdge(s: Song, ch: number, pos: number): VidEdge;
   playing(): boolean;
@@ -395,7 +390,6 @@ type BoxTextKey = 'bg' | 'kind' | 'font' | 'look' | 'text' | 'crawl' | 'music' |
 type BoxNumKey = 'seed' | 'speed' | 'secs' | 'bars' | 'wipe' | 'every' | 'skip';
 /** BLOCKS (A.channel): the boxes and their videos (os/app/blocks.js) */
 interface BlocksChannel {
-  PER: number; pages(): number; page(): number;
   MAX: number; KINDS: string[]; BACKS: string[]; SECS: [number, number]; LENS: string[];
   msOf(b: ChannelBox, song: Song | null | undefined): number;
   WIPE_MS: number; STATION: string;
@@ -455,8 +449,6 @@ interface DeskParts {
 }
 
 // ======================================================================= mix.js: MIX
-/** a strip of MIX, in order: a track's, a pad's of a DRUMS track, a GROUP's */
-interface MixCol { t?: number; pad?: number; g?: number }
 /** the master section as a song keeps it (song.mix), every value there */
 type MixSettings = ReturnType<S88Model['MIX_DEFAULTS']> & ReturnType<S88Model['BUS_DEFAULTS']> & { eq?: EqSettings; [k: string]: unknown };
 /** a switch of the master section */
@@ -486,7 +478,6 @@ type GoneRoute = Route & { part?: string };
 type InsertBinding = Pick<CommandBinding, 'cmd' | 'args' | 'set' | 'tip' | 'dest'> & { get: () => number };
 /** MIX's parts the drawing reads (A.mixLo) */
 interface MixParts {
-  mixCols(s: Song): MixCol[];
   /** an insert's colour, and its short name */
   COL: Record<string, string>; SHORT: Record<string, string>;
   tg(c: CommandCtx, r: () => number): number;
@@ -585,8 +576,6 @@ interface NotesParts {
   mlist(c: CommandCtx, a: MangleAt): Mangle[];
   mmax(a: MangleAt): number;
   mmode(c: CommandCtx, a: MangleAt): number;
-  mselGet(a: MangleAt): number;
-  mselSet(a: MangleAt, v: number): void;
   at0(a: MangleAt): MangleAt;
   ghostNotes(t: number, p: number): Note[] | null;
   subsOf(c: CommandCtx): Sub[];
@@ -608,7 +597,6 @@ interface NotesParts {
   drawHint(pitches:number[]):string;
   drawPitches(root:number,mono:boolean):number[];
   rowsOf(p: { notes: Note[] },fold?:number,high?:number): number[] | null;
-  scrollRoll(d: number, folded: number[] | null, shown: number): void;
 }
 
 interface S88AppApi {
@@ -657,7 +645,6 @@ interface S88AppApi {
   /** PHOTO DISK 1 (43.37, art.js) */
   art: ArtApi;
   videoParts: VideoParts;
-  mixCols(): MixCol[];
   /** SMART MIX's stand-in, for an engine without it: each track's level by its role */
   smartMixStub(song: Song): SmartMixResult;
   /** the genre SMART MIX mixes the song for, as the band's profile says */

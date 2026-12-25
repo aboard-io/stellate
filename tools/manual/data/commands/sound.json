@@ -315,43 +315,8 @@
    "example": "motion.new\nsolid.add kind=\"LETTER\" text=\"HELLO\"",
    "see": [
     "solid.spin",
-    "solid.lib",
     "solid.cam",
     "video"
-   ]
-  },
-  "solid.lib": {
-   "about": "Shows the library of models beside the scene, or puts it away.",
-   "args": {
-    "on": "1 shows the library and 0 puts it away. Without it, the command switches between the two."
-   },
-   "example": "motion.new\nsolid.lib on=1",
-   "see": [
-    "solid.folder",
-    "solid.find",
-    "solid.add"
-   ]
-  },
-  "solid.folder": {
-   "about": "Opens one folder of the library of models.",
-   "args": {
-    "value": "0 PRIMITIVES, 1 POLYHEDRA, 2 LETTERS & NUMBERS, 3 SYMBOLS, 4 NATURE, 5 ARCHITECTURE, 6 VEHICLES, 7 FURNITURE, 8 FOOD, 9 CREATURES, 10 ABSTRACT, 11 PARAMETRIC."
-   },
-   "example": "motion.new\nsolid.folder value=1",
-   "see": [
-    "solid.lib",
-    "solid.find"
-   ]
-  },
-  "solid.find": {
-   "about": "Searches every folder of the library of models by name.",
-   "args": {
-    "value": "Part of a name, up to 16 characters. An empty text shows the folder again."
-   },
-   "example": "motion.new\nsolid.find value=\"star\"",
-   "see": [
-    "solid.folder",
-    "solid.add"
    ]
   },
   "solid.import": {
@@ -360,8 +325,7 @@
    "example": "solid.import",
    "why": "It opens the computer's file window, and a script cannot choose the file.",
    "see": [
-    "solid.add",
-    "solid.lib"
+    "solid.add"
    ]
   },
   "solid.cam": {

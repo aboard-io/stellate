@@ -44,17 +44,6 @@
     "words.set"
    ]
   },
-  "words.pick": {
-   "about": "Shows how the word of a note is sung, sound by sound.",
-   "args": {
-    "i": "The note, counted from 0 in the pattern's list of notes. -1 puts the picture away."
-   },
-   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]\nwords.set idxs=[0, 1] syl=[{w: \"hel-\"}, {w: \"lo\"}]\nwords.pick i=0",
-   "see": [
-    "words.pron",
-    "words.edit"
-   ]
-  },
   "words.pron": {
    "about": "Sets how a word is pronounced everywhere in the song.",
    "args": {
@@ -62,8 +51,7 @@
    },
    "example": "words.pron word=\"live\" value=\"L AY1 V\"",
    "see": [
-    "words.unpron",
-    "words.pick"
+    "words.unpron"
    ]
   },
   "words.unpron": {

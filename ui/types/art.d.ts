@@ -7,9 +7,6 @@ interface ArtPhoto { id: string; name: string; cat: string; file: string; title?
 interface ArtPicture { px: Uint8Array; pal: number[] }
 /** window.S88App.art */
 interface ArtApi {
-  KINDS: string[];
-  /** what LIBRARY shows: 0 films, 1 photos */
-  kind(): number;
   setPhotos(list: ArtPhoto[] | null): void;
   photos(): ArtPhoto[];
   photosReady(): Promise<void>;

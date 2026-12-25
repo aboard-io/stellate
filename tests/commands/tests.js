@@ -114,7 +114,7 @@ module.exports = (H, assert) => {
   // ------------------------------------------------------------------ the sound page
   // docs/HIG.md 11: a command that needs something first makes it with a default, in its own undo step
   T['fewer steps: a TABLE operator, a cube, a DRAWN LFO, a driver and a group are made by the command that needs them, one undo step; FLAT MIX does not ask'] = async () => {
-    closeAll(); const O = window.S88Ops, t = trackOfMode(0); keys(t); U.op = 1; U.pop = null;
+    closeAll(); const O = window.S88Ops, t = trackOfMode(0); keys(t); U.op = 1;
     const P = ['tracks', t, 'patch'], opNow = () => V.patch().ops[1], kept = JSON.stringify(V.patch()), set0 = U.table.set;
     try {
       Object.assign(opNow(), { type: 'OSC' }); delete opNow().table; delete opNow().morph; V.patch().lfo[0].shape = 0; delete V.patch().drv;
@@ -144,7 +144,7 @@ module.exports = (H, assert) => {
     const a = C.exec('band.another'), b = C.exec('band.another');
     await Promise.all([a, b]); H.frames(1);
     assert.strictEqual(M.song.band.seed, 9);
-    assert.match(U.band.said, /Seed 9 vs 8 .*bars changed.*lead shape/);
+    assert.match(window.S88Host.said.at(-1), /Seed 9 vs 8 .*bars changed.*lead shape/);
     C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 8); assert.strictEqual(U.band.seed, 8);
     C.exec('band.undo'); assert.strictEqual(M.song.band.seed, 7); assert.strictEqual(U.band.seed, 7);
     C.exec('band.undo'); C.exec('transport.stop');

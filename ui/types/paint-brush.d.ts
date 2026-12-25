@@ -1,4 +1,4 @@
-// PAINT's brush you pick up, the colour picker and MAGNIFY (docs/STELLATE88.md 43.18): ui/os/app/paint-brush.js's
+// PAINT's brush you pick up and the colour picker (docs/STELLATE88.md 43.18): ui/os/app/paint-brush.js's
 // members of window.S88App.paint, beside ui/types/paint.d.ts.
 
 /** the brush changes: each a new brush from the one given (never written to) */
@@ -25,9 +25,4 @@ interface PaintApi {
   /** the place the brush picked up is held by */
   hold(): number;
   brushOps: PaintBrushOps;
-  /** the magnifications (1, 2, 4) and the one now */
-  ZOOMS: number[];
-  zoomOf(): number;
-  /** the canvas magnified z times with its middle on (cx, cy), in picture pixels, the corner kept on the picture */
-  zoomTo(z: number, cx: number, cy: number): void;
 }

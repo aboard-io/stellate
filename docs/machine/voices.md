@@ -569,7 +569,7 @@ System exclusive files come in and go out, for single voices and banks of 32. Th
 
 ### 70.3 The editor
 
-The commands are in `ui/os/app/fm.js`: the algorithm, each operator's level, pitch and envelope, and the key scaling. A bank holds 32 voices to hear, reorder, name and store, with the `fm.slot` commands. The bank is not part of the song.
+The commands are in `ui/os/app/fm.js`: the algorithm, each operator's level, pitch and envelope, and the key scaling. A bank holds 32 voices to hear, reorder, name and store, with `fm.slotHear`, `fm.slotMove`, `fm.slotName` and `fm.slotStore`. The bank is not part of the song.
 
 ### 70.4 Presets
 

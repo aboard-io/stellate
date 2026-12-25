@@ -340,7 +340,7 @@ PAINT is a set of commands that paint the frames of a clip.
 
 | File | What is in it |
 |---|---|
-| `ui/os/app/paint.js` | the model, tools, panels, commands |
+| `ui/os/app/paint.js` | the model, tools, commands |
 | `ui/os/app/raster.js` | integer drawing on indexed bitmaps (`S88Raster`) |
 | `ui/os/app/dve.js` | a brush turned in depth (`S88Dve`) |
 | `ui/os/app/paint-shapes.js`, `paint-brush.js`, `paint-text.js`, `paint-move.js`, `paint-palette.js`, `paint-photo.js` | one part each |
@@ -366,7 +366,6 @@ A picture is a clip: one frame, or up to 64 for an animation. **Index 0 is the k
 
 - The first eight pictures are the sprite slots ([43.8](#438-sources-clips-cues-and-karaoke)). `paint.new` makes an independent picture outside them, for the sequence. `paint.new copy=1` copies the one shown.
 - `paint.addFrame` adds a copy of the frame after it. `paint.delFrame` removes the frame. `paint.clear` fills it with the background colour. `paint.frame` and `paint.step` choose a frame.
-- `paint.onion` shows the frame before in blue and the one after in pink.
 - `paint.air ch` makes the picture a layer's default.
 
 A painted clip stores one string for each frame (`fd`), so one stroke stores one frame. A clip that arrives with all its frames in `data` is split the first time it is painted.
@@ -377,7 +376,7 @@ A new picture's palette is `PT.defPal`: 0 black, 1 white, fourteen colours, sixt
 
 A tool is a pure function of the frame, the pointer's points and its settings, in whole numbers. The page previews it on a copy. On release the stroke becomes one command, `paint.stroke pts tool fg frame`, which draws the same pixels again and stores the frame. **One stroke is one undo step.**
 
-A file adds a tool with `A.paint.tool({ key, name, icon, tip, order, kind, opts, apply(bm, pts, o) })`. `kind` is `free` (drawn as the pointer moves), `shape` (drawn again at each move) or `click`. A tool with `cmd` runs that command instead of a stroke. `A.paint.panel` adds a panel.
+A file adds a tool with `A.paint.tool({ key, name, icon, tip, order, kind, opts, apply(bm, pts, o) })`. `kind` is `free` (drawn as the pointer moves), `shape` (drawn again at each move) or `click`. A tool with `cmd` runs that command instead of a stroke.
 
 | Key | Kind | What it draws | Settings (default) |
 |---|---|---|---|
@@ -388,14 +387,13 @@ A file adds a tool with `A.paint.tool({ key, name, icon, tip, order, kind, opts,
 | `BOX`, `SOLIDBOX` | shape | a box, outlined by the brush or filled | |
 | `OVAL`, `SOLIDOVAL` | shape | an ellipse from its middle out | `tv` off or on |
 | `SHAPE` | shape | the drag closed and filled, even-odd | |
-| `TEXT` | click | words | the TEXT panel |
+| `TEXT` | click | words | the TEXT settings |
 | `Brush kit, sampled` | shape | picks up a brush | `frames` 1..64 (1), `cut` off or on |
 | `DITHER` | click | an area in a pattern of the two colours | `level` 0..16 (8) |
 | `PICK` | click | takes the colour under the pointer | |
-| `MAGNIFY` | click | 1X, 2X, 4X | |
 | `GRADIENT` | click | an area shaded up the palette from the colour | `range` 2..32 (8), `dir` DOWN UP RIGHT LEFT OUT IN, `dither` (on) |
 | `FILL` | click | the area of one colour | |
-| `MOVE` | click | puts HERE for FLY | the FLY panel |
+| `MOVE` | click | puts HERE for FLY | the FLY settings |
 
 Outlines are the brush stamped along the path. Fills are the colour. An area is the pixels of one colour that touch by their sides.
 
@@ -421,7 +419,7 @@ There are ten built-in brushes, 0 to 9: round 1, 2, 3, 5, 7, 9 and square 2, 4, 
 
 **Protection.** `paint.protect` protects pixels in the drawing colour, or releases them. `paint.invertMask` swaps the protected and the free colours. `paint.freeMask` releases all. A protected pixel keeps its colour through every stroke and CLEAR.
 
-**View.** `paint.zoom` is 1, 2 or 4 and `paint.pan` moves the view. Keys on PAINT: V hides the tools, X swaps the two colours, B picks up a brush, `[` and `]` step the frames.
+**Keys.** On PAINT, X swaps the two colours, B picks up a brush, `[` and `]` step the frames.
 
 #### Words in a picture
 
@@ -429,7 +427,7 @@ TEXT's letters are the chip's own (`vse_type`), in any face that is in. The sett
 
 #### FLY: the brush moved over frames
 
-The panel is FLY and its commands are `paint.move.*`. It draws the brush into the frames, a step a frame, moving and turning in depth. It makes a picture. To move a thing while the song plays, use Motion ([43.33](#4333-motion-scenes-and-an-appearances-own-clock)).
+The commands for FLY are `paint.move.*`. It draws the brush into the frames, a step a frame, moving and turning in depth. It makes a picture. To move a thing while the song plays, use Motion ([43.33](#4333-motion-scenes-and-an-appearances-own-clock)).
 
 | Setting | Command | Range | Default |
 |---|---|---|---|
@@ -447,7 +445,7 @@ The panel is FLY and its commands are `paint.move.*`. It draws the brush into th
 | EYE | `eye` | 64..1024 | 256 |
 | DIRECTION | `way` | FROM HERE, TO HERE | TO HERE |
 
-`paint.move.preset` sets a ready-made move: SPIN IN, FLY ACROSS, TUMBLE, CARD FLIP, ZOOM AWAY, REVOLVE, SPIRAL, SWOOP IN. `paint.move.draw` draws it from the frame shown, adding copies of the last frame where it needs more. The whole move is one undo step. It is refused, with the reason, when it would pass 64 frames or the clip memory. `paint.move.play` flips through the frames.
+`paint.move.preset` sets a ready-made move: SPIN IN, FLY ACROSS, TUMBLE, CARD FLIP, ZOOM AWAY, REVOLVE, SPIRAL, SWOOP IN. `paint.move.draw` draws it from the frame shown, adding copies of the last frame where it needs more. The whole move is one undo step. It is refused, with the reason, when it would pass 64 frames or the clip memory.
 
 TO HERE runs the move backwards with its easing turned round, and the last step lands exactly as a plain stamp.
 
@@ -459,12 +457,12 @@ TO HERE runs the move backwards with its easing turned round, and the last step 
 
 | Command | What it does |
 |---|---|
-| `paint.spread` | a ramp between the drawing and the background colour. `paint.rampPreview` tries one first |
+| `paint.spread` | a ramp between the drawing and the background colour |
 | `paint.copyColour` | copies the drawing colour into the background's place |
 | `paint.swap` | exchanges two entries and their pixels in every frame, so the picture looks the same. Cycles keep their ranges |
 | `paint.palette` | DEFAULT, GREYS or TV SAFE |
 
-**Colour cycling** turns a run of the palette while the picture plays. It takes no clip memory. A picture has at most four cycles, each `{ lo, hi, rate, beat, rev, on }`. `paint.cycleAdd`, `cycleDel`, `cycleSet` and `cycleFrom` edit them and `cyclePreview` shows them on the canvas.
+**Colour cycling** turns a run of the palette while the picture plays. It takes no clip memory. A picture has at most four cycles, each `{ lo, hi, rate, beat, rev, on }`. `paint.cycleAdd`, `cycleDel`, `cycleSet` and `cycleFrom` edit them.
 
 The rule, the same in PAINT (`PT.cycleAt`) and in the chip:
 
@@ -472,18 +470,13 @@ The rule, the same in PAINT (`PT.cycleAt`) and in the chip:
 - `steps = floor(t * rate / fps)`, where t is the frame period. With `beat`, rate is steps a beat: `floor(t * tempo * rate / (6000 * fps))`, tempo in hundredths of a beat a minute.
 - With n entries from a and `s = steps mod n`, entry a + i shows the colour of a + ((i - s) mod n). With `rev` it is (i + s).
 
-#### The TV panel
+#### TV colours
 
-- **SAFE AREAS** (`paint.guides`): ACTION is 288 x 180, TITLE is 256 x 160. A set may crop what is outside.
-- **SHOW THE KEY** (`paint.key`) draws colour 0 as a checker.
-- **TWITTER** (`paint.twitter`) marks lines one pixel high that would flicker on an interlaced set. A pixel counts when its luma (299 R + 587 G + 114 B, white 15,000) differs by 3,750 or more, the same way, from the pixels above and below. Four in a row are marked.
 - **Legal colours.** Y = 0.299 R + 0.587 G + 0.114 B, U = 0.492 (B - Y), V = 0.877 (R - Y), and C is the length of (U, V). A colour is illegal when Y + C is over 1.10 or Y - C is under -0.20. `paint.makeSafe` pulls each illegal colour toward its own grey until it is legal.
-
-Nothing on this panel is in the song except MAKE SAFE's colours.
 
 #### Photos
 
-`paint.photo.import` takes a PNG or JPEG. `paint.photo.take` takes the frame shown. While the panel is open the photo lies over the canvas as the picture will have it. `paint.photo.keep` stores it as the frame, one undo step. `paint.photo.drop` lets it go. `paint.photo.set key value` changes a setting:
+`paint.photo.import` takes a PNG or JPEG. `paint.photo.take` takes the frame shown. `paint.photo.keep` stores it as the frame, one undo step. `paint.photo.drop` lets it go. `paint.photo.set key value` changes a setting:
 
 | Key | Values | Default |
 |---|---|---|
@@ -727,7 +720,7 @@ The commands are `solid.*`. A solid is a shape with the same keys as the flat on
 | a pixel FLAT, SMOOTH, and dithered | 2, 4, and 1 more |
 | WIRE: an edge, a pixel | 16, 3 |
 
-**The library** (`solid.lib`, `solid.folder`, `solid.find`) has solids in the folders PRIMITIVES, POLYHEDRA, LETTERS & NUMBERS, SYMBOLS, NATURE, ARCHITECTURE, VEHICLES, FURNITURE, FOOD, CREATURES, ABSTRACT and PARAMETRIC. Each is made by code when it is wanted, with at most 900 corners and 1,400 triangles. `solid.add item="FOLDER/NAME"` adds one. The song keeps the name.
+**The library** has solids in the folders PRIMITIVES, POLYHEDRA, LETTERS & NUMBERS, SYMBOLS, NATURE, ARCHITECTURE, VEHICLES, FURNITURE, FOOD, CREATURES, ABSTRACT and PARAMETRIC. Each is made by code when it is wanted, with at most 900 corners and 1,400 triangles. `solid.add item="FOLDER/NAME"` adds one. The song keeps the name.
 
 **A model of your own.** `solid.import` reads OBJ and STL, thins the model to at most 600 corners and 1,000 triangles, and packs it into the song.
 
@@ -788,7 +781,7 @@ The library has FILMS and PHOTOS. The code is `ui/os/app/art.js`.
 |---|---|
 | `vid.photoCat`, `vid.photoPick` | the drawer, the photo |
 | `vid.photoPut` | the photo in the slot with its card. One undo step |
-| `vid.photoPaint` | the photo held on PAINT's PHOTO panel, to change and KEEP |
+| `vid.photoPaint` | the photo held in PAINT, to change and KEEP |
 
 The photos are PNGs of 8-bit indexes. `ART.readPNG` decodes them itself, so their indexes and palette arrive exactly, in the browser and in node. `vid.libSlot` picks the slot for both kinds. Test: `tests/commands/art.js`.
 

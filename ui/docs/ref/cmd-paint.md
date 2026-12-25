@@ -29,19 +29,15 @@ Table: Commands on this page
 | [`paint.cycleAdd`](#paint-cycleadd) | Adds a color cycle: a run of colors that move along by one place again and again, so that still pixels seem to flow. |
 | [`paint.cycleDel`](#paint-cycledel) | Removes a color cycle from the picture. |
 | [`paint.cycleFrom`](#paint-cyclefrom) | Moves a color cycle to the run between the background color and the drawing color. |
-| [`paint.cyclePreview`](#paint-cyclepreview) | Runs the color cycles on the paint page while the song is stopped, or stops them. |
-| [`paint.cycleRange`](#paint-cyclerange) | Chooses which color cycle the cycle panel shows. |
+| [`paint.cycleRange`](#paint-cyclerange) | Selects a color cycle. |
 | [`paint.cycleSet`](#paint-cycleset) | Changes one setting of a color cycle. |
 | [`paint.delFrame`](#paint-delframe) | Deletes the shown frame from the picture. |
 | [`paint.fg`](#paint-fg) | Sets the color that the tools draw in. |
 | [`paint.frame`](#paint-frame) | Chooses the frame of the picture that is shown and painted on. |
 | [`paint.freeMask`](#paint-freemask) | Releases every protected color, so that painting can change any pixel. |
 | [`paint.grab`](#paint-grab) | Copies a box of the picture and makes it the brush. |
-| [`paint.guides`](#paint-guides) | Shows guide lines over the picture for the edges that a television hides. |
 | [`paint.gun`](#paint-gun) | Sets how much red, green or blue the drawing color has. |
 | [`paint.invertMask`](#paint-invertmask) | Protects the colors that were free, and frees the colors that were protected. |
-| [`paint.key`](#paint-key) | Shows color 0 as a checker pattern on the paint page, to mark where the layer below shows through, or shows it as black again. |
-| [`paint.magnify`](#paint-magnify) | Shows the picture twice as large around a point. |
 | [`paint.makeSafe`](#paint-makesafe) | Moves each color that is too bright or too strong for television toward gray until it is legal. |
 | [`paint.mode`](#paint-mode) | Sets how a picked-up brush puts its pixels on the picture. |
 | [`paint.move.cyclic`](#paint-move-cyclic) | Sets whether the flight stops one step before its end, so that the frames repeat without a pause. |
@@ -53,7 +49,6 @@ Table: Commands on this page
 | [`paint.move.eye`](#paint-move-eye) | Sets how far the viewer is from the picture. |
 | [`paint.move.hold`](#paint-move-hold) | Sets how many frames the brush rests where it lands, with its trail gone. |
 | [`paint.move.place`](#paint-move-place) | Sets the place where the flight starts or lands, both x and y at once. |
-| [`paint.move.play`](#paint-move-play) | Plays the frames of the picture on the paint page, or stops them. |
 | [`paint.move.preset`](#paint-move-preset) | Sets every number of the flight to a ready-made move. |
 | [`paint.move.ramp`](#paint-move-ramp) | Draws the steps of the flight in a run of colors that begins at the drawing color. |
 | [`paint.move.steps`](#paint-move-steps) | Sets how many times the brush is drawn along the flight. |
@@ -66,11 +61,8 @@ Table: Commands on this page
 | [`paint.move.x`](#paint-move-x) | Sets the horizontal place where the flight of the brush starts, or where it lands when `paint.move.way` is 1. |
 | [`paint.move.y`](#paint-move-y) | Sets the vertical place where the flight of the brush starts, or where it lands when `paint.move.way` is 1. |
 | [`paint.new`](#paint-new) | Makes a painting of its own beside the eight shared slots, and selects it. |
-| [`paint.onion`](#paint-onion) | Shows the frame before in blue and the next frame in pink under the frame being painted, or stops showing them. |
 | [`paint.opt`](#paint-opt) | Changes one setting of the selected tool. |
 | [`paint.palette`](#paint-palette) | Replaces the whole palette of the picture with a ready-made one. |
-| [`paint.pan`](#paint-pan) | Moves the enlarged view over the picture. |
-| [`paint.panel`](#paint-panel) | Chooses the panel that the paint page shows under the colors. |
 | [`paint.photo.drop`](#paint-photo-drop) | Lets the photo go and leaves the picture as it was. |
 | [`paint.photo.import`](#paint-photo-import) | Asks for a PNG or JPEG file and shows it as the picture could look in 256 colors. |
 | [`paint.photo.keep`](#paint-photo-keep) | Puts the photo, as it is shown, into the frame of the picture. |
@@ -78,7 +70,6 @@ Table: Commands on this page
 | [`paint.photo.take`](#paint-photo-take) | Takes the shown frame as the photo, so that the photo settings can change it. |
 | [`paint.pick`](#paint-pick) | Takes the drawing color from a pixel of the picture. |
 | [`paint.protect`](#paint-protect) | Protects every pixel that has the drawing color, so that painting cannot change it. |
-| [`paint.rampPreview`](#paint-ramppreview) | Shows on the paint page how a gradient between the drawing color and the background color looks, before `paint.spread` makes it. |
 | [`paint.slot`](#paint-slot) | Chooses the picture that the other `paint` commands work on. |
 | [`paint.spread`](#paint-spread) | Fills the palette places between two colors with an even gradient from one to the other. |
 | [`paint.stroke`](#paint-stroke) | Draws on the shown frame with a tool, as a drag of the mouse does. |
@@ -90,8 +81,6 @@ Table: Commands on this page
 | [`paint.text.size`](#paint-text-size) | Sets the height of the words. |
 | [`paint.text.words`](#paint-text-words) | Sets the words that the TEXT tool draws and that `paint.text.brush` picks up. |
 | [`paint.tool`](#paint-tool) | Chooses the tool that draws. |
-| [`paint.twitter`](#paint-twitter) | Marks the rows where a line one pixel high flickers on an interlaced television, or removes the marks. |
-| [`paint.zoom`](#paint-zoom) | Sets how large the paint page shows the picture. |
 
 ## paint.addFrame
 
@@ -114,7 +103,7 @@ song.video.clips[0].n: was 1, now 2
 song.video.clips[0].fd length: was 1, now 2
 ```
 
-See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.beats`](cmd-paint.md#paint-beats), [`paint.onion`](cmd-paint.md#paint-onion).
+See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.beats`](cmd-paint.md#paint-beats).
 
 ## paint.air
 
@@ -512,7 +501,7 @@ Table: Arguments of paint.cycleDel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the one the panel shows. |
+| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
 
 Needs: a picture with a color cycle.
 
@@ -540,7 +529,7 @@ Table: Arguments of paint.cycleFrom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the one the panel shows. |
+| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
 
 Needs: a picture with a color cycle, and two different colors.
 
@@ -556,30 +545,13 @@ The song does not change.
 
 See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleSet`](cmd-paint.md#paint-cycleset).
 
-## paint.cyclePreview
-
-```text
-paint.cyclePreview
-```
-
-Runs the color cycles on the paint page while the song is stopped, or stops them.
-
-```spl alone
-paint.slot value=0
-paint.cyclePreview
-```
-
-The song does not change.
-
-See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.move.play`](cmd-paint.md#paint-move-play).
-
 ## paint.cycleRange
 
 ```text
 paint.cycleRange value=WHOLE
 ```
 
-Chooses which color cycle the cycle panel shows. The other cycle commands use it when `k` is left out.
+Selects a color cycle. The other cycle commands use it when `k` is left out.
 
 Table: Arguments of paint.cycleRange
 
@@ -611,7 +583,7 @@ Table: Arguments of paint.cycleSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the one the panel shows. |
+| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the selected cycle. |
 | `key` | string | Yes |  |  | "lo" the first color, "hi" the last color, "rate" the speed, "beat" what the speed counts, "rev" the direction or "on". |
 | `value` | whole number | Yes |  |  | "lo", "hi" and "rate" run from 0 to 255. "beat" is 0 for steps a second or 1 for steps a beat. "rev" is 0 for up or 1 for down. "on" is 0 or 1. |
 
@@ -627,7 +599,7 @@ paint.cycleSet k=0 key="rate" value=4
 song.video.clips[0].cycle[0].rate: was 8, now 4
 ```
 
-See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cyclePreview`](cmd-paint.md#paint-cyclepreview).
+See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd).
 
 ## paint.delFrame
 
@@ -748,28 +720,6 @@ The song does not change.
 
 See also: [`paint.brush`](cmd-paint.md#paint-brush), [`paint.mode`](cmd-paint.md#paint-mode), [`paint.move.draw`](cmd-paint.md#paint-move-draw).
 
-## paint.guides
-
-```text
-paint.guides value=WHOLE
-```
-
-Shows guide lines over the picture for the edges that a television hides.
-
-Table: Arguments of paint.guides
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 OFF, 1 ACTION for the area where movement is seen, 2 TITLE for the smaller area where words are safe, or 3 BOTH. |
-
-```spl alone
-paint.guides value=2
-```
-
-The song does not change.
-
-See also: [`paint.twitter`](cmd-paint.md#paint-twitter), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
-
 ## paint.gun
 
 ```text
@@ -815,44 +765,6 @@ The song does not change.
 
 See also: [`paint.protect`](cmd-paint.md#paint-protect), [`paint.freeMask`](cmd-paint.md#paint-freemask).
 
-## paint.key
-
-```text
-paint.key
-```
-
-Shows color 0 as a checker pattern on the paint page, to mark where the layer below shows through, or shows it as black again.
-
-```spl alone
-paint.key
-```
-
-The song does not change.
-
-See also: [`vid.blend`](cmd-video.md#vid-blend), [`paint.bg`](cmd-paint.md#paint-bg).
-
-## paint.magnify
-
-```text
-paint.magnify pts=LIST
-```
-
-Shows the picture twice as large around a point. From four times as large it goes back to the whole picture.
-
-Table: Arguments of paint.magnify
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  | A list with one point, `[[x, y]]`, in pixels. |
-
-```spl alone
-paint.magnify pts=[[160, 100]]
-```
-
-The song does not change.
-
-See also: [`paint.zoom`](cmd-paint.md#paint-zoom), [`paint.pan`](cmd-paint.md#paint-pan).
-
 ## paint.makeSafe
 
 ```text
@@ -872,7 +784,7 @@ paint.makeSafe
 song.video: added a map
 ```
 
-See also: [`paint.palette`](cmd-paint.md#paint-palette), [`paint.guides`](cmd-paint.md#paint-guides).
+See also: [`paint.palette`](cmd-paint.md#paint-palette).
 
 ## paint.mode
 
@@ -916,7 +828,7 @@ paint.move.cyclic value=1
 
 The song does not change.
 
-See also: [`paint.move.steps`](cmd-paint.md#paint-move-steps), [`paint.move.play`](cmd-paint.md#paint-move-play).
+See also: [`paint.move.steps`](cmd-paint.md#paint-move-steps).
 
 ## paint.move.draw
 
@@ -944,7 +856,7 @@ song.video.clips[0].n: was 1, now 8
 song.video.clips[0].fd length: was 1, now 8
 ```
 
-See also: [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.move.play`](cmd-paint.md#paint-move-play), [`paint.grab`](cmd-paint.md#paint-grab).
+See also: [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.grab`](cmd-paint.md#paint-grab).
 
 ## paint.move.dx
 
@@ -1102,27 +1014,6 @@ paint.move.place pts=[[160, 100]]
 The song does not change.
 
 See also: [`paint.move.x`](cmd-paint.md#paint-move-x), [`paint.move.y`](cmd-paint.md#paint-move-y), [`paint.move.way`](cmd-paint.md#paint-move-way).
-
-## paint.move.play
-
-```text
-paint.move.play
-```
-
-Plays the frames of the picture on the paint page, or stops them. The song stays where it is.
-
-Needs: a picture with two frames or more.
-
-```spl alone
-paint.slot value=0
-paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
-paint.addFrame
-paint.move.play
-```
-
-The song does not change.
-
-See also: [`paint.beats`](cmd-paint.md#paint-beats).
 
 ## paint.move.preset
 
@@ -1397,24 +1288,6 @@ song.video: added a map
 
 See also: [`paint.slot`](cmd-paint.md#paint-slot), [`vid.place`](cmd-video.md#vid-place).
 
-## paint.onion
-
-```text
-paint.onion
-```
-
-Shows the frame before in blue and the next frame in pink under the frame being painted, or stops showing them.
-
-> **Note:** Only the paint page looks different. The picture does not change.
-
-```spl alone
-paint.onion
-```
-
-The song does not change.
-
-See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.addFrame`](cmd-paint.md#paint-addframe).
-
 ## paint.opt
 
 ```text
@@ -1465,54 +1338,6 @@ song.video: added a map
 ```
 
 See also: [`paint.colour`](cmd-paint.md#paint-colour), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
-
-## paint.pan
-
-```text
-paint.pan dx=WHOLE dy=WHOLE
-```
-
-Moves the enlarged view over the picture.
-
-Table: Arguments of paint.pan
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `dx` | whole number | Yes |  |  | The number of pixels to the right. A number below 0 goes left. |
-| `dy` | whole number | Yes |  |  | The number of pixels down. A number below 0 goes up. |
-
-Needs: a view that is enlarged.
-
-```spl alone
-paint.zoom value=2
-paint.pan dx=40 dy=20
-```
-
-The song does not change.
-
-See also: [`paint.zoom`](cmd-paint.md#paint-zoom), [`paint.magnify`](cmd-paint.md#paint-magnify).
-
-## paint.panel
-
-```text
-paint.panel key=TEXT
-```
-
-Chooses the panel that the paint page shows under the colors.
-
-Table: Arguments of paint.panel
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  | "TOOL", "BRUSH", "TEXT", "MOVE", "PALETTE", "CYCLE", "TV" or "PHOTO". |
-
-```spl alone
-paint.panel key="PALETTE"
-```
-
-The song does not change.
-
-See also: [`paint.tool`](cmd-paint.md#paint-tool), [`paint.palette`](cmd-paint.md#paint-palette).
 
 ## paint.photo.drop
 
@@ -1672,32 +1497,6 @@ The song does not change.
 
 See also: [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.clear`](cmd-paint.md#paint-clear).
 
-## paint.rampPreview
-
-```text
-paint.rampPreview value=WHOLE
-```
-
-Shows on the paint page how a gradient between the drawing color and the background color looks, before `paint.spread` makes it.
-
-Table: Arguments of paint.rampPreview
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 hides it, 1 shows the gradient and 2 shows it moving as a color cycle. |
-
-Needs: a drawing color and a background color at least two places apart.
-
-```spl alone
-paint.fg value=48
-paint.bg value=32
-paint.rampPreview value=1
-```
-
-The song does not change.
-
-See also: [`paint.spread`](cmd-paint.md#paint-spread).
-
 ## paint.slot
 
 ```text
@@ -1755,7 +1554,7 @@ song.video.clips[0].pal[36]: was 2048, now 1072
 and 10 more changes
 ```
 
-See also: [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.colour`](cmd-paint.md#paint-colour).
+See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.colour`](cmd-paint.md#paint-colour).
 
 ## paint.stroke
 
@@ -1960,7 +1759,7 @@ Table: Arguments of paint.tool
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  | "DRAW", "AIRBRUSH", "LINE", "CURVE", "BOX", "SOLIDBOX", "OVAL", "SOLIDOVAL", "SHAPE", "TEXT", "DITHER", "BRUSH", "PICK", "MAGNIFY", "GRADIENT", "FILL" or "MOVE". |
+| `key` | string | Yes |  |  | "DRAW", "AIRBRUSH", "LINE", "CURVE", "BOX", "SOLIDBOX", "OVAL", "SOLIDOVAL", "SHAPE", "TEXT", "DITHER", "BRUSH", "PICK", "GRADIENT", "FILL" or "MOVE". |
 
 ```spl alone
 paint.tool key="AIRBRUSH"
@@ -1969,44 +1768,6 @@ paint.tool key="AIRBRUSH"
 The song does not change.
 
 See also: [`paint.opt`](cmd-paint.md#paint-opt), [`paint.stroke`](cmd-paint.md#paint-stroke), [`paint.brush`](cmd-paint.md#paint-brush).
-
-## paint.twitter
-
-```text
-paint.twitter
-```
-
-Marks the rows where a line one pixel high flickers on an interlaced television, or removes the marks.
-
-```spl alone
-paint.twitter
-```
-
-The song does not change.
-
-See also: [`paint.guides`](cmd-paint.md#paint-guides), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
-
-## paint.zoom
-
-```text
-paint.zoom value=WHOLE
-```
-
-Sets how large the paint page shows the picture.
-
-Table: Arguments of paint.zoom
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 1 for the whole picture, 2 for twice as large or 4 for four times as large. |
-
-```spl alone
-paint.zoom value=2
-```
-
-The song does not change.
-
-See also: [`paint.magnify`](cmd-paint.md#paint-magnify), [`paint.pan`](cmd-paint.md#paint-pan).
 
 ## Related topics
 

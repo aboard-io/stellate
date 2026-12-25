@@ -233,7 +233,7 @@ const setRoom = (/** @type {Song} */ s) => (s.paths || []).length < window.S88.L
 let wanders = 0;
 /** a set list into the song's PATHS library (one undo step), chosen on the cube @param {Song} s @param {GenrePlace[]} list @param {string} name0 */
 const setList = (s, list, name0) => { const M = window.S88, all = s.paths || [], base = name0.toUpperCase().slice(0, 12); let name = base, k = 1; while (all.some(q => q.name === name)) name = base + ' ' + ++k;
-  D().gset = name; U.pathSel = all.length; Host.say(name + ': ' + list.map(p => p.name).join(', '));
+  D().gset = name; Host.say(name + ': ' + list.map(p => p.name).join(', '));
   return [window.S88Ops.set(['paths'], all.concat([M.libPath({ name, col: all.length % 8, places: setPlaces(list), loop: -1 })]))]; };
 
 // ======================================================================= themes and their variations; the song's rules
@@ -826,7 +826,7 @@ C.defs('design', [
     run: (c, a) => edit(g => { const k = a.f === 'hi' ? 'bpmHi' : 'bpmLo', v = a.value | 0; if (!v) { delete g.bpmLo; delete g.bpmHi; return; } g[k] = clamp(v, 40, 240); if (!g.bpmLo) g.bpmLo = g.bpm; if (!g.bpmHi) g.bpmHi = g.bpm; if (g.bpmHi < g.bpmLo) { if (k === 'bpmHi') g.bpmLo = g.bpmHi; else g.bpmHi = g.bpmLo; } }) },
   { id: 'design.genre.script', args: {}, label: 'AS A SCRIPT', short: 'SCRIPT', icon: 'shText', when: has, whyNot: () => 'Open a genre first',
     tip: 'The genre as SPL', gen: () => ({}),
-    run: () => scriptShown().then(text => { U.spl.src = text.slice(0, 20000); U.spl.err = ''; U.spl.line = 0; const k = (A.DESIGN_TOOLS || []).findIndex(t => t.name === 'SCRIPT'); if (k >= 0) return C.exec('design.tool', { value: k }); return null; }) },
+    run: () => scriptShown().then(text => { U.spl.src = text.slice(0, 20000); U.spl.err = ''; const k = (A.DESIGN_TOOLS || []).findIndex(t => t.name === 'SCRIPT'); if (k >= 0) return C.exec('design.tool', { value: k }); return null; }) },
   { id: 'design.genre.save', args: {}, label: 'SAVE THE GENRE…', icon: 'save', when: has, whyNot: () => 'Open a genre first', tip: 'Save as yours',
     prompt: { title: 'SAVE A GENRE', text: 'Its name:', value: () => { const n = (draft() || { name: '' }).name || 'GENRE'; return (isFactory(n) ? mine(n) : n).slice(0, 24); }, max: 24 }, gen: (c, r) => ({ value: 'MINE ' + rnd(r, 99) }),
     run: (c, a) => { const g = /** @type {BandGenre} */ (draft()), name = String(a.value || '').toUpperCase().trim().slice(0, 24);

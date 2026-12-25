@@ -59,7 +59,7 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
   (`rack.*`: a knob, a cord, a module, the case, the matrix lines, the corners of its cube; `A.rackError` says why one was
   refused), and an instrument with a page of its own (`instrument.*`). A whole sound goes on a track by `sound.put` (`sound.js`).
 - `mix.js`: MIX (sections 3 and 35): the inserts (`insert.*`), the sends, levels, pans, roles, the effects and their
-  chain (`fx.*`), the master (`mix.*`, `song.master`), SMART MIX. Shared: `A.mixCols` (the strips in order),
+  chain (`fx.*`), the master (`mix.*`, `song.master`), SMART MIX. Shared:
   `A.smartReport`, `A.smartItems`, `A.cutText`; `A.mixLo` for a page.
 
 - `consoles.js`: a CONSOLE for the song (`mix.console`, `mix.consoleAmount`, `mix.consoleOff`), worked out by

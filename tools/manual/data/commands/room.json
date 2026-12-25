@@ -92,8 +92,7 @@
    "example": "room.open name=\"acid-line\"\nroom.lesson",
    "see": [
     "room.show",
-    "room.step",
-    "room.counts"
+    "room.step"
    ]
   },
   "room.show": {
@@ -156,15 +155,6 @@
    "see": [
     "room.roll",
     "mix.ab"
-   ]
-  },
-  "room.counts": {
-   "about": "Shows how many touches and seconds you used for each step, or hides them. The numbers stay on this computer.",
-   "needs": "a studio that is open",
-   "changes": "the screen, not the song",
-   "example": "room.open name=\"acid-line\"\nroom.counts",
-   "see": [
-    "room.lesson"
    ]
   },
   "room.coach": {

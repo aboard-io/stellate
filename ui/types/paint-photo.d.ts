@@ -56,8 +56,8 @@ interface PhotoSetting { key: keyof PhotoValues; label: string; tip: string; min
 /** window.S88App.paint.photo */
 interface PaintPhotoApi {
   maths: PaintPhotoMaths;
-  /** the photo held (the session's; null: none), its name, and whether it is shown over the canvas */
-  src: PhotoImage | null; name: string; live: number;
+  /** the photo held (the session's; null: none) and its name */
+  src: PhotoImage | null; name: string;
   /** the hook the screen fills: a picked file's bytes decoded (the browser's decoder); null where there is none */
   decode: ((f: { name: string; base64: string }) => Promise<PhotoImage | null>) | null;
   OWN: string[]; SETTINGS: PhotoSetting[];

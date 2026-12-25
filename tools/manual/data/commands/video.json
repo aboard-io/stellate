@@ -395,8 +395,7 @@
    },
    "example": "vid.blend ch=1 value=2",
    "see": [
-    "vid.fader",
-    "paint.key"
+    "vid.fader"
    ]
   },
   "vid.font": {
@@ -564,15 +563,7 @@
    },
    "example": "vid.scrub step=64",
    "see": [
-    "vid.cuePlay",
-    "vid.timeZoom"
-   ]
-  },
-  "vid.showMusic": {
-   "about": "Shows the notes of the song above the layers in the sequence, or hides them. They help to line up cuts with the music.",
-   "example": "vid.showMusic",
-   "see": [
-    "vid.timeZoom"
+    "vid.cuePlay"
    ]
   },
   "vid.sel": {
@@ -666,9 +657,7 @@
     "k": "The cue, counted from 0. -1 is the picture the layer opens with."
    },
    "example": "vid.place ch=1 bar=4 backdrop=\"SUNRISE\"\nvid.findClip k=0 ch=1",
-   "see": [
-    "vid.timeZoom"
-   ]
+   "see": []
   },
   "vid.generatorName": {
    "about": "Renames a saved scene, everywhere it appears.",
@@ -771,18 +760,6 @@
     "vid.capture"
    ]
   },
-  "vid.timeZoom": {
-   "about": "Sets how many bars of the sequence fit in the window.",
-   "args": {
-    "bars": "8, 16, 32 or 64. 0 shows the whole song.",
-    "k": "The cue that the view stays around. Left out, the selected cue."
-   },
-   "example": "vid.timeZoom bars=16",
-   "see": [
-    "vid.findClip",
-    "vid.showMusic"
-   ]
-  },
   "vid.cart": {
    "about": "Takes out the cartridge with the typefaces 4 to 11, or puts it back. Without it, words in those faces are drawn in SANS.",
    "example": "vid.cart",
@@ -797,20 +774,6 @@
    "see": [
     "vid.font",
     "vid.cart"
-   ]
-  },
-  "vid.wipeFam": {
-   "about": "Chooses the family of wipes that the sheet of wipes shows.",
-   "args": {
-    "value": "The family, counted from 0."
-   },
-   "ranges": {
-    "value": "0 to 16"
-   },
-   "example": "vid.wipeFam value=2",
-   "see": [
-    "vid.wipeSheet",
-    "vid.cueWipe"
    ]
   },
   "vid.wipeSheet": {
@@ -852,21 +815,6 @@
    "see": [
     "vid.screen",
     "vid.fps"
-   ]
-  },
-  "vid.full": {
-   "about": "Fills the window with the picture, or goes back. The Escape key also goes back.",
-   "example": "vid.full",
-   "see": [
-    "vid.fullOff"
-   ]
-  },
-  "vid.fullOff": {
-   "about": "Goes back from the full picture to the page.",
-   "needs": "the picture filling the window.",
-   "example": "vid.full\nvid.fullOff",
-   "see": [
-    "vid.full"
    ]
   },
   "vid.knob": {
@@ -1087,8 +1035,7 @@
    "example": "vid.libPick k=2",
    "see": [
     "vid.libPut",
-    "vid.libSlot",
-    "vid.libOpen"
+    "vid.libSlot"
    ]
   },
   "vid.libNote": {
@@ -1372,15 +1319,7 @@
    },
    "example": "vid.social format=\"9:16\"",
    "see": [
-    "vid.wide",
-    "vid.titleCard"
-   ]
-  },
-  "vid.titleCard": {
-   "about": "Shows the title, the key and the tempo of the song in the frame from `vid.social`, or hides them.",
-   "example": "vid.social format=\"9:16\"\nvid.titleCard",
-   "see": [
-    "vid.social"
+    "vid.wide"
    ]
   },
   "vid.render": {
@@ -1391,28 +1330,6 @@
     "vid.social"
    ]
   },
-  "vid.libKind": {
-   "about": "Chooses what the library shows.",
-   "args": {
-    "value": "0 films or 1 photos."
-   },
-   "example": "vid.libKind value=1",
-   "see": [
-    "vid.libOpen",
-    "vid.photoCat"
-   ]
-  },
-  "vid.libOpen": {
-   "about": "Opens the library of films and photos.",
-   "args": {
-    "value": "0 films or 1 photos."
-   },
-   "example": "vid.libOpen value=1",
-   "see": [
-    "vid.libPick",
-    "vid.photoPick"
-   ]
-  },
   "vid.photoCat": {
    "about": "Chooses which group of photos the library shows.",
    "args": {
@@ -1420,8 +1337,7 @@
    },
    "example": "vid.photoCat value=1",
    "see": [
-    "vid.photoPick",
-    "vid.libOpen"
+    "vid.photoPick"
    ]
   },
   "vid.photoPick": {
@@ -1453,13 +1369,6 @@
     "vid.photoPick",
     "paint.photo.set",
     "paint.photo.keep"
-   ]
-  },
-  "vid.boxPick": {
-   "about": "Selects an item of the playlist, so that its settings are shown.",
-   "example": "vid.boxPick n=0",
-   "see": [
-    "vid.boxAdd"
    ]
   },
   "vid.boxAdd": {

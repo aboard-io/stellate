@@ -4083,17 +4083,8 @@
       "k",
       "value"
     ],
-    "fm.op": [
-      "k",
-      "op",
-      "value"
-    ],
     "fm.send": [
       "k",
-      "value"
-    ],
-    "fm.slot": [
-      "i",
       "value"
     ],
     "fm.slotHear": [
@@ -5362,15 +5353,7 @@
       "key",
       "value"
     ],
-    "motion.tab": [
-      "key",
-      "value"
-    ],
     "motion.text": [
-      "value"
-    ],
-    "motion.tool": [
-      "key",
       "value"
     ],
     "motion.track": [
@@ -5696,9 +5679,6 @@
       "value"
     ],
     "paint.cycleFrom": [],
-    "paint.cyclePreview": [
-      "value"
-    ],
     "paint.cycleRange": [
       "value"
     ],
@@ -5716,9 +5696,6 @@
     "paint.fg": [
       "value"
     ],
-    "paint.focus": [
-      "value"
-    ],
     "paint.frame": [
       "value"
     ],
@@ -5729,21 +5706,11 @@
       "pts",
       "value"
     ],
-    "paint.guides": [
-      "value"
-    ],
     "paint.gun": [
       "gun",
       "value"
     ],
     "paint.invertMask": [
-      "value"
-    ],
-    "paint.key": [
-      "value"
-    ],
-    "paint.magnify": [
-      "pts",
       "value"
     ],
     "paint.makeSafe": [
@@ -5762,9 +5729,6 @@
       "pts",
       "value"
     ],
-    "paint.move.play": [
-      "value"
-    ],
     "paint.move.preset": [
       "value"
     ],
@@ -5772,23 +5736,11 @@
       "copy",
       "value"
     ],
-    "paint.onion": [
-      "value"
-    ],
     "paint.opt": [
       "key",
       "value"
     ],
     "paint.palette": [
-      "value"
-    ],
-    "paint.pan": [
-      "dx",
-      "dy",
-      "value"
-    ],
-    "paint.panel": [
-      "key",
       "value"
     ],
     "paint.photo.drop": [
@@ -5815,9 +5767,6 @@
       "value"
     ],
     "paint.protect": [
-      "value"
-    ],
-    "paint.rampPreview": [
       "value"
     ],
     "paint.slot": [
@@ -5856,12 +5805,6 @@
     ],
     "paint.tool": [
       "key",
-      "value"
-    ],
-    "paint.twitter": [
-      "value"
-    ],
-    "paint.zoom": [
       "value"
     ],
     "patch.set": [
@@ -6057,17 +6000,6 @@
     ],
     "perform.clearTrack": [
       "t",
-      "value"
-    ],
-    "perform.hold": [
-      "v",
-      "value"
-    ],
-    "perform.play": [
-      "v",
-      "value"
-    ],
-    "perform.record": [
       "value"
     ],
     "perform.smooth": [
@@ -6613,9 +6545,6 @@
     "room.copy": [
       "value"
     ],
-    "room.counts": [
-      "value"
-    ],
     "room.ear.pick": [
       "i",
       "value"
@@ -7093,21 +7022,11 @@
     "solid.data": [
       "value"
     ],
-    "solid.find": [
-      "value"
-    ],
-    "solid.folder": [
-      "value"
-    ],
     "solid.grow": [
       "beats",
       "value"
     ],
     "solid.import": [
-      "value"
-    ],
-    "solid.lib": [
-      "on",
       "value"
     ],
     "solid.light": [
@@ -7315,9 +7234,6 @@
       "key",
       "value",
       "scene"
-    ],
-    "spl.find": [
-      "value"
     ],
     "spl.insert": [
       "id",
@@ -8221,13 +8137,6 @@
       "d",
       "value"
     ],
-    "vid.boxPage": [
-      "value"
-    ],
-    "vid.boxPick": [
-      "n",
-      "value"
-    ],
     "vid.boxPre": [
       "n",
       "value"
@@ -8327,12 +8236,6 @@
       "ch",
       "value"
     ],
-    "vid.full": [
-      "value"
-    ],
-    "vid.fullOff": [
-      "value"
-    ],
     "vid.fx": [
       "ch",
       "value"
@@ -8373,13 +8276,7 @@
       "generator",
       "value"
     ],
-    "vid.libKind": [
-      "value"
-    ],
     "vid.libLen": [
-      "value"
-    ],
-    "vid.libOpen": [
       "value"
     ],
     "vid.libPick": [
@@ -8393,10 +8290,6 @@
       "value"
     ],
     "vid.mangle": [],
-    "vid.more": [
-      "open",
-      "value"
-    ],
     "vid.photoCat": [
       "value"
     ],
@@ -8449,10 +8342,6 @@
       "k",
       "value"
     ],
-    "vid.scenes": [
-      "open",
-      "value"
-    ],
     "vid.screen": [
       "value"
     ],
@@ -8462,9 +8351,6 @@
     ],
     "vid.sel": [
       "ch",
-      "value"
-    ],
-    "vid.showMusic": [
       "value"
     ],
     "vid.social": [
@@ -8479,15 +8365,6 @@
       "ch",
       "value"
     ],
-    "vid.timeMenu": [
-      "open",
-      "value"
-    ],
-    "vid.timeZoom": [
-      "bars",
-      "k",
-      "value"
-    ],
     "vid.title": [
       "text",
       "font",
@@ -8495,9 +8372,6 @@
       "speed",
       "knobs",
       "seed",
-      "value"
-    ],
-    "vid.titleCard": [
       "value"
     ],
     "vid.view": [
@@ -8509,12 +8383,6 @@
       "value"
     ],
     "vid.wide": [
-      "value"
-    ],
-    "vid.wipeFam": [
-      "value"
-    ],
-    "vid.wipePage": [
       "value"
     ],
     "vid.wipeSheet": [
@@ -8655,10 +8523,6 @@
       "value"
     ],
     "words.open": [
-      "value"
-    ],
-    "words.pick": [
-      "i",
       "value"
     ],
     "words.pron": [

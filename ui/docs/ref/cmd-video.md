@@ -54,7 +54,6 @@ Table: Commands on this page
 | [`vid.boxLook`](#vid-boxlook) | Chooses how the letters of an item are finished. |
 | [`vid.boxMove`](#vid-boxmove) | Moves an item one place earlier or later in the playlist. |
 | [`vid.boxMusic`](#vid-boxmusic) | Chooses the music of an item. |
-| [`vid.boxPick`](#vid-boxpick) | Selects an item of the playlist, so that its settings are shown. |
 | [`vid.boxPre`](#vid-boxpre) | Sets the picture of an item to one of its ready-made looks. |
 | [`vid.boxRandom`](#vid-boxrandom) | Gives an item a new picture by chance: another generator with other settings. |
 | [`vid.boxSecs`](#vid-boxsecs) | Sets how many seconds an item lasts, when `vid.boxLen` counts seconds. |
@@ -102,8 +101,6 @@ Table: Commands on this page
 | [`vid.font`](#vid-font) | Chooses the typeface of a WORDS layer. |
 | [`vid.fps`](#vid-fps) | Sets how many frames the video draws in a second. |
 | [`vid.from`](#vid-from) | Chooses the track whose notes and loudness drive a layer. |
-| [`vid.full`](#vid-full) | Fills the window with the picture, or goes back. |
-| [`vid.fullOff`](#vid-fulloff) | Goes back from the full picture to the page. |
 | [`vid.fx`](#vid-fx) | Puts a picture effect from the design page on a layer, or takes it off. |
 | [`vid.gen`](#vid-gen) | Chooses the generator that draws a layer when no cue has given it a scene. |
 | [`vid.generatorName`](#vid-generatorname) | Renames a saved scene, everywhere it appears. |
@@ -117,12 +114,10 @@ Table: Commands on this page
 | [`vid.layer`](#vid-layer) | Sets what a layer shows when no cue changes it, from a saved scene or a slot. |
 | [`vid.level`](#vid-level) | Lets the loudness of a track set how strongly a layer shows, or stops that. |
 | [`vid.libCat`](#vid-libcat) | Changes the catalogue number that the library gives for a film. |
-| [`vid.libKind`](#vid-libkind) | Chooses what the library shows. |
 | [`vid.libLen`](#vid-liblen) | Sets how many frames of a film the library brings into a slot. |
 | [`vid.libLicence`](#vid-liblicence) | Changes what the library says about who owns a film and how it may be used. |
 | [`vid.libName`](#vid-libname) | Renames a film of the library. |
 | [`vid.libNote`](#vid-libnote) | Writes a note about a film of the library. |
-| [`vid.libOpen`](#vid-libopen) | Opens the library of films and photos. |
 | [`vid.libPick`](#vid-libpick) | Selects a film of the library, so that its note and its source are shown. |
 | [`vid.libPut`](#vid-libput) | Puts the selected film of the library into a clip slot, with its note and its source. |
 | [`vid.libSlot`](#vid-libslot) | Chooses the clip slot that films, icons and photos from the library go into. |
@@ -155,20 +150,16 @@ Table: Commands on this page
 | [`vid.scrub`](#vid-scrub) | Shows the picture as it is at one moment of the song. |
 | [`vid.seed`](#vid-seed) | Sets the number from which a generator draws its colors and shapes. |
 | [`vid.sel`](#vid-sel) | Selects a layer, so that its settings are shown. |
-| [`vid.showMusic`](#vid-showmusic) | Shows the notes of the song above the layers in the sequence, or hides them. |
 | [`vid.social`](#vid-social) | Frames the picture for the place where the film is shown. |
 | [`vid.solo`](#vid-solo) | Shows a layer alone, or ends that. |
 | [`vid.source`](#vid-source) | Opens the settings and the ready-made looks of a layer's generator. |
 | [`vid.speed`](#vid-speed) | Sets how fast the generator of a layer moves. |
 | [`vid.text`](#vid-text) | Sets the words that a WORDS layer shows from the start of the song. |
-| [`vid.timeZoom`](#vid-timezoom) | Sets how many bars of the sequence fit in the window. |
 | [`vid.title`](#vid-title) | Saves a scene of words among the scenes of the song. |
-| [`vid.titleCard`](#vid-titlecard) | Shows the title, the key and the tempo of the song in the frame from `vid.social`, or hides them. |
 | [`vid.trails`](#vid-trails) | Sets how much of the last picture stays while the next is drawn, so that movement leaves a smear. |
 | [`vid.trig`](#vid-trig) | Chooses what starts the envelope of a layer. |
 | [`vid.visible`](#vid-visible) | Shows or hides a layer. |
 | [`vid.wide`](#vid-wide) | Sets the size of the picture. |
-| [`vid.wipeFam`](#vid-wipefam) | Chooses the family of wipes that the sheet of wipes shows. |
 | [`vid.wipeSheet`](#vid-wipesheet) | Opens the sheet of all wipes to choose one for a cue. |
 | [`vid.wipeTry`](#vid-wipetry) | Runs a wipe once over the picture, to see it. |
 | [`vid.wprog`](#vid-wprog) | Chooses the wipe design that a layer uses for cues whose wipe is -2. |
@@ -1106,7 +1097,7 @@ vid.blend ch=1 value=2
 song.video: added a map
 ```
 
-See also: [`vid.fader`](cmd-video.md#vid-fader), [`paint.key`](cmd-paint.md#paint-key).
+See also: [`vid.fader`](cmd-video.md#vid-fader).
 
 ## vid.boxAd
 
@@ -1432,28 +1423,6 @@ vid.boxMusic n=0 value=0
 The song does not change.
 
 See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxBars`](cmd-video.md#vid-boxbars).
-
-## vid.boxPick
-
-```text
-vid.boxPick n=WHOLE
-```
-
-Selects an item of the playlist, so that its settings are shown.
-
-Table: Arguments of vid.boxPick
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
-
-```spl alone
-vid.boxPick n=0
-```
-
-The song does not change.
-
-See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd).
 
 ## vid.boxPre
 
@@ -2559,8 +2528,6 @@ vid.findClip k=0 ch=1
 
 The song does not change.
 
-See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom).
-
 ## vid.font
 
 ```text
@@ -2636,41 +2603,6 @@ song.tracks[0].vid: added 2
 ```
 
 See also: [`vid.env`](cmd-video.md#vid-env), [`vid.level`](cmd-video.md#vid-level), [`vid.trig`](cmd-video.md#vid-trig).
-
-## vid.full
-
-```text
-vid.full
-```
-
-Fills the window with the picture, or goes back. The Escape key also goes back.
-
-```spl alone
-vid.full
-```
-
-The song does not change.
-
-See also: [`vid.fullOff`](cmd-video.md#vid-fulloff).
-
-## vid.fullOff
-
-```text
-vid.fullOff
-```
-
-Goes back from the full picture to the page.
-
-Needs: the picture filling the window.
-
-```spl alone
-vid.full
-vid.fullOff
-```
-
-The song does not change.
-
-See also: [`vid.full`](cmd-video.md#vid-full).
 
 ## vid.fx
 
@@ -2992,28 +2924,6 @@ This command has no example here. The film library loads a moment after a script
 
 See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libTitle`](cmd-video.md#vid-libtitle).
 
-## vid.libKind
-
-```text
-vid.libKind value=WHOLE
-```
-
-Chooses what the library shows.
-
-Table: Arguments of vid.libKind
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 films or 1 photos. |
-
-```spl alone
-vid.libKind value=1
-```
-
-The song does not change.
-
-See also: [`vid.libOpen`](cmd-video.md#vid-libopen), [`vid.photoCat`](cmd-video.md#vid-photocat).
-
 ## vid.libLen
 
 ```text
@@ -3099,28 +3009,6 @@ This command has no example here. The film library loads a moment after a script
 
 See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libName`](cmd-video.md#vid-libname).
 
-## vid.libOpen
-
-```text
-vid.libOpen value=WHOLE
-```
-
-Opens the library of films and photos.
-
-Table: Arguments of vid.libOpen
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 films or 1 photos. |
-
-```spl alone
-vid.libOpen value=1
-```
-
-The song does not change.
-
-See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.photoPick`](cmd-video.md#vid-photopick).
-
 ## vid.libPick
 
 ```text
@@ -3141,7 +3029,7 @@ vid.libPick k=2
 
 The song does not change.
 
-See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.libOpen`](cmd-video.md#vid-libopen).
+See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libSlot`](cmd-video.md#vid-libslot).
 
 ## vid.libPut
 
@@ -3387,7 +3275,7 @@ vid.photoCat value=1
 
 The song does not change.
 
-See also: [`vid.photoPick`](cmd-video.md#vid-photopick), [`vid.libOpen`](cmd-video.md#vid-libopen).
+See also: [`vid.photoPick`](cmd-video.md#vid-photopick).
 
 ## vid.photoPaint
 
@@ -3842,7 +3730,7 @@ vid.scrub step=64
 
 The song does not change.
 
-See also: [`vid.cuePlay`](cmd-video.md#vid-cueplay), [`vid.timeZoom`](cmd-video.md#vid-timezoom).
+See also: [`vid.cuePlay`](cmd-video.md#vid-cueplay).
 
 ## vid.seed
 
@@ -3891,22 +3779,6 @@ The song does not change.
 
 See also: [`vid.source`](cmd-video.md#vid-source).
 
-## vid.showMusic
-
-```text
-vid.showMusic
-```
-
-Shows the notes of the song above the layers in the sequence, or hides them. They help to line up cuts with the music.
-
-```spl alone
-vid.showMusic
-```
-
-The song does not change.
-
-See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom).
-
 ## vid.social
 
 ```text
@@ -3927,7 +3799,7 @@ vid.social format="9:16"
 
 The song does not change.
 
-See also: [`vid.wide`](cmd-video.md#vid-wide), [`vid.titleCard`](cmd-video.md#vid-titlecard).
+See also: [`vid.wide`](cmd-video.md#vid-wide).
 
 ## vid.solo
 
@@ -4025,29 +3897,6 @@ song.video: added a map
 
 See also: [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.font`](cmd-video.md#vid-font), [`vid.look`](cmd-video.md#vid-look), [`vid.title`](cmd-video.md#vid-title).
 
-## vid.timeZoom
-
-```text
-vid.timeZoom bars=WHOLE [k=WHOLE]
-```
-
-Sets how many bars of the sequence fit in the window.
-
-Table: Arguments of vid.timeZoom
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `bars` | whole number | Yes |  |  | 8, 16, 32 or 64. 0 shows the whole song. |
-| `k` | whole number | No |  |  | The cue that the view stays around. Left out, the selected cue. |
-
-```spl alone
-vid.timeZoom bars=16
-```
-
-The song does not change.
-
-See also: [`vid.findClip`](cmd-video.md#vid-findclip), [`vid.showMusic`](cmd-video.md#vid-showmusic).
-
 ## vid.title
 
 ```text
@@ -4076,23 +3925,6 @@ song.video: added a map
 ```
 
 See also: [`vid.place`](cmd-video.md#vid-place), [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.cueWords`](cmd-video.md#vid-cuewords).
-
-## vid.titleCard
-
-```text
-vid.titleCard
-```
-
-Shows the title, the key and the tempo of the song in the frame from `vid.social`, or hides them.
-
-```spl alone
-vid.social format="9:16"
-vid.titleCard
-```
-
-The song does not change.
-
-See also: [`vid.social`](cmd-video.md#vid-social).
 
 ## vid.trails
 
@@ -4193,28 +4025,6 @@ song.video: added a map
 ```
 
 See also: [`vid.social`](cmd-video.md#vid-social), [`vid.fps`](cmd-video.md#vid-fps), [`vid.echo`](cmd-video.md#vid-echo).
-
-## vid.wipeFam
-
-```text
-vid.wipeFam value=WHOLE
-```
-
-Chooses the family of wipes that the sheet of wipes shows.
-
-Table: Arguments of vid.wipeFam
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes | 0 to 16 |  | The family, counted from 0. |
-
-```spl alone
-vid.wipeFam value=2
-```
-
-The song does not change.
-
-See also: [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 
 ## vid.wipeSheet
 

@@ -28,7 +28,6 @@ Table: Commands on this page
 | [`room.coach`](#room-coach) | Chooses how much help the counterpoint studio gives while you write. |
 | [`room.compare`](#room-compare) | Plays the step as it was before your changes. |
 | [`room.copy`](#room-copy) | Copies the script of the studio, so that you can change it and run it as a studio of your own. |
-| [`room.counts`](#room-counts) | Shows how many touches and seconds you used for each step, or hides them. |
 | [`room.ear.pick`](#room-ear-pick) | Answers the question in the ear studio. |
 | [`room.ear.play`](#room-ear-play) | Plays the question in the ear studio, or plays it again. |
 | [`room.edit`](#room-edit) | Leaves the studio and keeps its song in place of yours, so that you can work on it with every page. |
@@ -318,25 +317,6 @@ and 197 more changes
 
 See also: [`room.floppy`](cmd-room.md#room-floppy), [SPL, a tour](../spl.md), [The command line](../repl.md).
 
-## room.counts
-
-```text
-room.counts
-```
-
-Shows how many touches and seconds you used for each step, or hides them. The numbers stay on this computer.
-
-Needs: a studio that is open. Changes: the screen, not the song.
-
-```spl alone
-room.open name="acid-line"
-room.counts
-```
-
-The song does not change.
-
-See also: [`room.lesson`](cmd-room.md#room-lesson).
-
 ## room.ear.pick
 
 ```text
@@ -545,7 +525,7 @@ room.lesson
 
 The song does not change.
 
-See also: [`room.show`](cmd-room.md#room-show), [`room.step`](cmd-room.md#room-step), [`room.counts`](cmd-room.md#room-counts).
+See also: [`room.show`](cmd-room.md#room-show), [`room.step`](cmd-room.md#room-step).
 
 ## room.melody.bars
 

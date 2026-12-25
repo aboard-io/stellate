@@ -716,9 +716,6 @@ const toneSet = (/** @type {boolean} */ on) => {
 vid.background = (/** @type {number} */ now) => {
   const s = M.song;
   if (loop && (U.page!=='vid' || playing() || loop.song!==s || vid.VIEWS[vid.ui().view]!=='TIMELINE')) vid.stopPreview();
-  if (U.vid && vid.ui().scoreBars && (U.page !== 'vid' || vid.VIEWS[U.vid.view] !== 'TIMELINE')) {
-    delete vid.ui().scoreBars; delete vid.ui().timelineStart;
-  }
   // The engine acknowledges STOP asynchronously. Keep the requested
   // ruler position until both the chart and the engine have stopped.
   if (U.vid && vid.ui().scrub != null) {

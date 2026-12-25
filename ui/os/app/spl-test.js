@@ -531,11 +531,7 @@
         if (!a.name) for (const r of done) lines.push(...T.say(r));
         const bad = done.filter(r => !r.ok);
         U.spl.out = lines.slice(-200);
-        Object.assign(
-          U.spl,
-          { err: '', line: 0 },
-          bad.length && !a.name ? { err: bad[0].name, line: bad[0].failures[0].line } : {},
-        );
+        U.spl.err = bad.length && !a.name ? bad[0].name : '';
         Host.say(
           !done.length
             ? 'No test is called ' + a.name

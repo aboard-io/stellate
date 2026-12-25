@@ -70,7 +70,6 @@ interface S88AppApi {
   wordAt(line: string, track: number): number; // (voice.js)
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number;
-  pathSel(): number;
   pathMath: any; // (voice.js: the VOICE operator the pages edit)
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: THE VOICE's values, in order)
@@ -426,7 +425,6 @@ interface S88AppApi {
   courseMap(): { title: string, focus: string, passed: boolean[] }[];
   course(): { map: boolean, name: string, title: string, at: number, phases: number, phase: string, card: string[], cues: string[], task: string, check: number | string, example: boolean, passed: boolean, next: boolean, exampleOk: boolean, voices: number[], cantus: number, cantusOf: number, restore: boolean, mend: boolean, resume: number, done: string } | null;
   courseProgress(name: string): { passed: number, skipped: number, at: number, finished: boolean, kept: boolean, done: Record<string, string> };
-  courseCue():number;
   courseGuide():{pad?:number;complete?:boolean[];done:number;total:number;ok:boolean;at:number;issue?:CPMark;text:string}|null;
   courseScore(): { cf: CPNote[], cp: CPNote[], at: number, keys: number[], interval?: CPVert } | null;
   /** (FUX, os/app/course.js) the room's grid: the cantus a column a bar, the places to strike, the rows, the line, the
@@ -470,7 +468,7 @@ interface S88AppApi {
   /** why the last change to a rack was refused ('' it was made) */ rackError?: string;
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackLook(g: MicroGraph | null | undefined, style?: string): Record<string, string>; rackScript(p: MicroProg | null | undefined): string;
   designDraft(p: MicroProg, source: string, statements: any[]): { trace?: Pick<S88EffectRead,"prog"|"sourceLines">; controls: Record<number, FaceControl>; title?: string; warning?: string; error?: string; line?: number };
-  designBuffer(p: MicroProg | null): { text:string|null; terr:string; tline:number };
+  designBuffer(p: MicroProg | null): { text:string|null };
   /** a design as the SPL that makes it, and made again from such a text in its place */ designText(p: MicroProg | null | undefined): string; effectTargets(): {list:EffectTarget[]; active:EffectTarget|undefined}; designFromText(src: string, only?: boolean): Promise<{ ok: boolean; error: string; line: number }>;
 }
 /** a factory genre as a place in GENRE DESIGN's cube: its tempo, swing, drum hits a bar of 16, steps a bar, year and tradition */

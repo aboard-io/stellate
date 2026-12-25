@@ -2,8 +2,7 @@
 // picture of a frame a step, each frame exactly what the DVE's DV.move makes on blank frames with the same brush and
 // settings, and one undo step takes all of it; TO HERE is the move backwards (SPIN IN lands as a plain stamp); STILL
 // draws every step into the one frame; frames past the picture's end are added as copies of its last; a move past 64
-// frames or past the clip memory's room says why; the MOVE tool puts HERE with a press; the ready-made moves; the
-// preview draws an outline a step; PLAY flips through the frames; the lints hold with the panel shown.
+// frames or past the clip memory's room says why; the MOVE tool puts HERE with a press; the ready-made moves.
 'use strict';
 module.exports = (H, assert) => {
   const { M, K, V } = H, C = window.S88C, A = window.S88App, PT = A.paint, vid = A.vid, DV = window.S88Dve, R = window.S88Raster, MV = PT.move;
@@ -11,7 +10,7 @@ module.exports = (H, assert) => {
   const lints = what => { K.lint.clear(); K.cmdless.clear(); K.tipless.clear(); H.frames(1); K.overlaps.clear(); K.bounds.clear(); H.frames(1);
     assert.deepStrictEqual([[...K.lint.keys()], [...K.cmdless], [...K.tipless], [...K.overlapCheck()], [...K.boundsCheck()]], [[], [], [], [], []], 'the lints hold on ' + what); };
   const free = () => { let f = 7; while (f >= 0 && vid.clips(M.song)[f]) f--; if (f < 0) { C.exec('vid.clipDel', { slot: 7 }, { confirmed: true }); f = 7; } return f; };
-  const open = slot => { H.page('vid'); C.exec('vid.view', { value: 8 }); C.exec('paint.slot', { value: slot }); C.exec('paint.panel', { key: 'MOVE' }); H.frames(2); };
+  const open = slot => { H.page('vid'); C.exec('vid.view', { value: 8 }); C.exec('paint.slot', { value: slot }); H.frames(2); };
   const same = (a, b) => a.length === b.length && Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0;
   const frame = (slot, k) => PT.frameOf(M.song, slot, k);
   const blank = () => R.make(PT.W, PT.H);

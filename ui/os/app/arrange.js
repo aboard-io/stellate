@@ -171,13 +171,6 @@ A.sceneGuide = (s,k) => {
     action:{cmd:shared ? 'cell.copyNotes' : 'cell.editNotes', args, label:shared ? 'COPY NOTES' : 'EDIT NOTES'}
   };
 };
-const SIDE = 152;
- // width of the monitor and the PERFORM panel
-const BW = [8, 16, 32];
-const view = { gw: 600, total: 64 };
- // the timeline's width and length, from the last frame (the scroll commands keep to them)
-const maxScroll = () => Math.max(0, view.total - view.gw / BW[U.arrange.zoom]);
-const scrollTo = (/** @type {number} */ b) => { U.arrange.scroll = clamp(b, 0, maxScroll()); };
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const secArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => c.s.sections.length ? { k: rnd(r, c.s.sections.length) } : null;
 const hasSec = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.sections[a.k];
@@ -337,7 +330,7 @@ C.defs('arrange', [
       U.arrange.at=a.k;
       if (!a.show) return;
       // The next frame clamps against the new song, even on the first visit.
-      U.arrange.view=0; U.arrange.scroll=E.sectionStart(c.s,a.k); U.arrange.manualAt=Host.now();
+      U.arrange.view=0;
       Host.go('arrange');
     } },
   { id: 'section.add', args: { at: 'int?', bars: 'int?', blank: 'bool?', name: 'str?' }, label: 'ADD SECTION', short: 'ADD SECTION', icon: 'plus', tip: (c, a) => a.blank ? 'A new scene here where every track rests, on its neighbour\'s chords' : 'Capture the current patterns for four bars after this section. Muted tracks rest', when: c => E.sceneRoom(c.s) && c.s.sections.length < 512, whyNot: c => E.sceneRoom(c.s) ? '' : E.SCENES_FULL, gen: (c, r) => r() < 0.5 ? {} : { at: rnd(r, c.s.sections.length + 1), bars: 1 + rnd(r, 8), blank: r() < 0.5 },
@@ -510,5 +503,5 @@ A.formTake = (s, list) => {
   return [O.set(['sections'], secs)];
 };
 // what the page's drawing reads
-A.arrangeParts = { eachHit, stepsPerBar, VIEWS, SIDE, BW, view, scrollTo, rnd, soundName };
+A.arrangeParts = { eachHit, stepsPerBar, VIEWS, rnd, soundName };
 })();

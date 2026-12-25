@@ -35,19 +35,15 @@ interface PaintPalMaths {
   /** the runs of a frame that twitter: [y, x0, x1] each */
   twitter(px: ArrayLike<number>, w: number, h: number, pal: number[], step?: number, run?: number): number[][];
 }
-/** CYCLE's screen state (U.paint.opt.CYCLE): the preview on, the cycle shown */
-interface PaintCycleUi { preview: number; sel: number; ramp?: number }
-/** TV's screen state (U.paint.opt.TV): the twitter guide on */
-interface PaintTvUi { twitter: number }
+/** CYCLE's screen state (U.paint.opt.CYCLE): the cycle selected */
+interface PaintCycleUi { sel: number }
 interface PaintApi {
   palMaths: PaintPalMaths;
   cyclePal: PaintPalMaths['cyclePal']; cycleAt: PaintPalMaths['cycleAt']; spread: PaintPalMaths['spread']; legal: PaintPalMaths['legal']; illegal: PaintPalMaths['illegal'];
   safe: PaintPalMaths['safe']; safePal: PaintPalMaths['safePal']; twitter: PaintPalMaths['twitter'];
   rampCycle(a: number, b: number): VidCycle;
   cycleUi(): PaintCycleUi;
-  tvUi(): PaintTvUi;
-  /** the safe areas' choices (U.paint.guides) and the ready-made palettes */
-  GUIDES: string[]; READY: string[];
+  READY: string[];
   readyPal(i: number): number[];
   /** the slot's picture's palette and cycles (an empty slot's: a new picture's) */
   palOf(s: Song): number[];

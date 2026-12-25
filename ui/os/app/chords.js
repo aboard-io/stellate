@@ -434,7 +434,7 @@ C.defs('global', [
     run: (c, a) => { const pr = PS(c.s)[a.p], all = c.s.paths || [], beatMs = 60000 / Math.max(20, c.s.bpm || 120), path = H.pathOf(pr.chords, c.s);
       const places = path.slice(0, M.PATH_MAX).map((e, i, l) => { const q = H.placePoint(e.at); return M.place({ x: Math.min(127, q[0]), y: q[1], z: q[2], time: Math.round((i ? l[i - 1].beats : l[l.length - 1].beats) * beatMs), smooth: 0 }); });
       let name = String(pr.name || 'CHORDS').toUpperCase().slice(0, 12), k = 1; while (all.some(q => q.name === name)) name = String(pr.name || 'CHORDS').toUpperCase().slice(0, 12) + ' ' + ++k;
-      U.pathSel = all.length; Host.say(name + ' is in the library: drag it onto a cube'); return [O.set(['paths'], all.concat([M.libPath({ name, col: all.length % 8, places, loop: 0 })]))]; } },
+      Host.say(name + ' is in the library: drag it onto a cube'); return [O.set(['paths'], all.concat([M.libPath({ name, col: all.length % 8, places, loop: 0 })]))]; } },
   { id: 'prog.lay', args: { p: 'int', i: 'int' }, writes: ['progs', 'prog'], label: 'A SEQUENCE FROM A PATH OF THE LIBRARY', icon: 'link', when: (c, a) => !!PS(c.s)[a.p] && !!(c.s.paths || [])[a.i],
     whyNot: (c, a) => PS(c.s)[a.p] ? 'No such path in the library' : 'No such sequence',
     tip: (c, a) => 'The chords from ' + (((c.s.paths || [])[a.i] || {}).name || 'a path') + ': each place the nearest triad, its time the beats',

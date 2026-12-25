@@ -281,7 +281,6 @@ A track with the older `lyric` field has its text put on its notes as it loads. 
 |---|---|
 | `words.open`, `words.edit i` | types the words for the pattern, or for one note |
 | `words.set idxs syl` | puts syllables on notes |
-| `words.pick i` | shows how one note's word is sung |
 | `words.pron word value`, `words.unpron word` | the song's own pronunciation, set and taken off |
 | `note.word i value`, `note.lead i value` | one note's `w` and `cl`; a lead under 0 is as they come |
 | `track.lang`, `track.wordsFrom` | the language, and whose words |

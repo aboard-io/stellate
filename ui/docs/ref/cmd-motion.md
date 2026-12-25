@@ -34,7 +34,6 @@ Table: Commands on this page
 | [`motion.scene`](#motion-scene) | Chooses the scene that the other `motion` commands change. |
 | [`motion.set`](#motion-set) | Sets one property of the selected shape that stays the same for the whole scene. |
 | [`motion.slot`](#motion-slot) | Sets the picture slot that the scene is drawn into while it plays. |
-| [`motion.tab`](#motion-tab) | Chooses the panel of settings beside the stage on the motion page. |
 | [`motion.text`](#motion-text) | Sets the words of the selected TEXT shape or LETTER solid. |
 | [`motion.track`](#motion-track) | Chooses the track whose notes the scene follows. |
 | [`motion.wait`](#motion-wait) | Makes the shape hold the key at or before the cursor until a note plays, or lets it move on again. |
@@ -737,32 +736,6 @@ song.video.motion[0].slot: was 7, now 2
 ```
 
 See also: [`motion.air`](cmd-motion.md#motion-air), [`vid.clip`](cmd-video.md#vid-clip).
-
-## motion.tab
-
-```text
-motion.tab key=TEXT
-```
-
-Chooses the panel of settings beside the stage on the motion page.
-
-Table: Arguments of motion.tab
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  | "SCENE" for the scene, "SHAPE" for the selected shape, or "CHANNEL" for the whole layer. |
-
-Errors: "SHAPE" is refused when no shape is selected.
-
-```spl alone
-motion.new
-motion.add kind="BOX"
-motion.tab key="SHAPE"
-```
-
-The song does not change.
-
-See also: [`motion.layer`](cmd-motion.md#motion-layer).
 
 ## motion.text
 

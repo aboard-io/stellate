@@ -10,7 +10,6 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const GROUP_COL = ['t2', 't7'];
 A.GROUP_COL = GROUP_COL;
 U.mix = U.mix || /** @type {UiState['mix']} */ ({});
-U.mix.pads = U.mix.pads || {}; // the drum tracks whose pad strips are open (by track: the screen's, not the song's)
 // ======================================================================= the model
 const groups = (/** @type {Song | null | undefined} */ s) => (s && s.groups) || [];
 A.groups = () => groups(M.song);

@@ -52,8 +52,8 @@ export const pageOfCommand = id => { let best = null; for (const [name, , starts
 
 /** commands that are still in the program and change only what one of those screens showed. The Studio shows none of it */
 const SHOWN = new Set(('auto.show preset.hear op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step vid.previewLoop vid.previewMix chords.pick '
-  + 'chord.select design.rackLook motion.tool op.rack paint.focus room.melody.half perform.hold perform.play perform.record '
-  + 'perform.smooth perform.stop vid.timeMenu vid.scenes vid.more vid.view vid.wipePage vid.boxPage course.show ').trim().split(' '));
+  + 'chord.select design.rackLook op.rack room.melody.half '
+  + 'perform.smooth perform.stop vid.view course.show ').trim().split(' '));
 /** the manual leaves out what only an old screen showed */
 const WAYS = new Set('go.to go.map go.song go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (SHOWN.has(id) || /^go\./.test(id));
 

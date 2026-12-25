@@ -136,7 +136,6 @@ const focusPart = (k, part) => {
   const m = mineOf(k, part); if (!m.f || m.p < 0) return;
   if (A.selectTrack) A.selectTrack(part); U.track = part;
   M.song.tracks[part].cur = m.p; U.arrange.at = Math.max(0, m.f.k); U.page = 'studios';
-  if (part > 0) U.roll.scroll = [0, 28, 50, 57][part]; // (the roll opens where the part lives: a bass low, a melody above middle C)
 };
 
 // ---- does your part fit the genre? Its rules, read from the genre: the drummer's lanes, the themes, the mode
@@ -550,7 +549,7 @@ C.watchers.push((/** @type {string} */ id, /** @type {CommandArgs} */ a) => {
   if (id === 'transport.play' || (id === 'arrange.locate' && M.song.band?.study)) { U.room.keys++; return; }
   if (!U.room.ran.includes(id)) U.room.ran.push(id); // (the check `ran`: a command you used this turn)
   if ((/^(room\.|go\.|transport\.|menu\.|view\.)/.test(id) && id !== 'room.roll') || id === 'step.velocity') return; // (an accent's velocity rides with it: one touch)
-  U.room.touches++; if (id === 'edit.undo') U.room.undos++;
+  U.room.touches++;
 });
 
 /** the step done: on to its recap, with what it took */
@@ -560,9 +559,7 @@ A.roomTick = () => {
   if (flowing()) { flowTick(); return; }
   if (!U.room.touches && !U.room.keys) return; // (met before you did anything, as a step tried during GOAL leaves it, is not yet done: your turn needs a move)
   if (!A.roomMet()) return;
-  const secs = Math.round((Date.now() - U.room.t0) / 1000);
-  U.room.stats[U.room.step] = { touches: U.room.touches, secs };
-  U.room.done[U.room.step] = true; U.room.phase = 'recap'; U.room.found = 0; save();
+  U.room.done[U.room.step] = true; U.room.phase = 'recap'; save();
   Host.say('DONE: ' + spec.lesson[U.room.step].goal.toUpperCase());
 };
 
@@ -582,9 +579,9 @@ function flowTick() {
   if (U.room.won) return; // (an exercise done, still going round: NEXT moves on, when you have heard enough)
   const st0 = spec.lesson[U.room.step], heardIt = !!st0 && !!st0.check && (st0.check.listened != null || !!st0.check.waits); // (waits: a step done, then heard round until NEXT: TAPE's two loops)
   if (!U.room.touches && !U.room.keys && !heardIt && !(U.room.pre && Date.now() - U.room.t0 > 1200)) return;
-  const k = U.room.step, st = spec.lesson[k], secs = Math.round((Date.now() - U.room.t0) / 1000);
-  U.room.stats[k] = { touches: U.room.touches, secs }; U.room.done[k] = true;
-  U.room.praise = String(st.recap || ''); U.room.praised = Date.now();
+  const k = U.room.step, st = spec.lesson[k];
+  U.room.done[k] = true;
+  U.room.praise = String(st.recap || '');
   Host.say('GOOD: ' + String(st.goal).toUpperCase());
   if (spec.surface === 'counterpoint' || heardIt) { U.room.won = 1; if (bandOn < 0) save(); return; } // (to hear round and round, as long as you like: nothing moves until NEXT)
   if (k >= spec.lesson.length - 1) { U.room.finished = 1; save(); return; }
@@ -626,8 +623,8 @@ function notice() {
   const k = spec.lesson.findIndex((st, i) => !U.room.done[i] && !pre.has(i) && st.check && st.check.played == null && !st.check.passes && met(st.check));
   if (k < 0) return;
   const st = spec.lesson[k];
-  U.room.done[k] = true; U.room.stats[k] = { touches: U.room.moves, secs: 0 };
-  if (U.room.lesson) Object.assign(U.room, { step: k, phase: 'recap', found: 1, finished: 0 });
+  U.room.done[k] = true;
+  if (U.room.lesson) Object.assign(U.room, { step: k, phase: 'recap', finished: 0 });
   save(); Host.say('YOU FOUND IT YOURSELF: ' + st.goal.toUpperCase());
 }
 
@@ -665,7 +662,7 @@ async function goStep(k) {
   endCompare();
   bandOut();
   if (!spec.lesson.length) { U.room.step = 0; U.room.phase = 'do'; U.room.finished = 0; save(); return; }
-  U.room.step = Math.max(0, Math.min(spec.lesson.length - 1, k)); U.room.phase = 'goal'; U.room.said = ''; U.room.found = 0; U.room.hDo = Doc.history.length;
+  U.room.step = Math.max(0, Math.min(spec.lesson.length - 1, k)); U.room.phase = 'goal'; U.room.said = '';
   const s = spec.lesson[U.room.step];
   if (s.section && s.part != null) focusPart(s.section, s.part);
   const kind = A.roomKinds[spec.surface]; if (kind && kind.step) kind.step();
@@ -714,7 +711,7 @@ function rollLine(t, seed) {
   if (out.length < 5) return rollLine(t, seed + 7919);
   return out;
 }
-function beginDo() { stepBefore = JSON.stringify(M.song); stepAfter = ''; Object.assign(U.room, { ab: 0, won: 0, phase: 'do', ran: [], t0: Date.now(), touches: 0, undos: 0, keys: 0, said: '', hDo: Doc.history.length, found: 0 }); heard = 0; heardAt = 0; { const kind = spec && A.roomKinds[spec.surface]; if (kind && kind.begin) kind.begin(); } base = stepsOf(); if (spec && spec.surface === 'counterpoint') U.course.open = 0; }
+function beginDo() { stepBefore = JSON.stringify(M.song); stepAfter = ''; Object.assign(U.room, { ab: 0, won: 0, phase: 'do', ran: [], t0: Date.now(), touches: 0, keys: 0, said: '' }); heard = 0; heardAt = 0; { const kind = spec && A.roomKinds[spec.surface]; if (kind && kind.begin) kind.begin(); } base = stepsOf(); if (spec && spec.surface === 'counterpoint') U.course.open = 0; }
 
 // ---- opening and leaving
 /** @param {string} id */
@@ -771,11 +768,11 @@ async function open(id, fresh = false, initialGenre = "") {
   if (room.surface === 'band' && A.chart().state !== 'STOPPED') C.exec('transport.stop'); // (another song stops the engine, not the transport's state: left playing, nothing starts it again)
   spec = room;
   const k = room.surface !== 'counterpoint' && !take ? null : kept[room.surface === 'band' ? id + ':' + U.room.genre : id]; // (a flowing lesson follows the music: nothing written, it starts at the top)
-  Object.assign(U.room, { id, title: room.title, prev, done: k ? k.done.slice() : [], stats: [], finished: 0, take: take ? 1 : 0, moves: 0 });
+  Object.assign(U.room, { id, title: room.title, prev, done: k ? k.done.slice() : [], finished: 0, take: take ? 1 : 0, moves: 0 });
   { const vs = voicesOf(M.song), n = (M.song.micro || []).length; U.room.progs = {}; vs.forEach((/** @type {number} */ t, i) => { U.room.progs[t] = n - vs.length + i; }); } // (a rack a voice, in the order the setup built them)
-  Object.assign(U.room, { sel: -1, praise: '', praised: 0, paused: 0 });
+  Object.assign(U.room, { sel: -1, praise: '', paused: 0 });
   { const first = Object.keys(U.room.progs).map(Number).sort((p1, p2) => p1 - p2)[0]; if (first != null && room.parts) U.room.prog = U.room.progs[first]; } // (the first voice's rack shown while the drums are written)
-  opened = JSON.stringify(M.song); base = stepsOf(); scanned = 0; U.room.hDo = 0;
+  opened = JSON.stringify(M.song); base = stepsOf(); scanned = 0;
   pre = new Set(room.lesson.map((st, i) => st.check && met(st.check) ? i : -1).filter(i => i >= 0)); // (met as it opens: not something you found)
   await goStep(k ? Math.min(k.step, room.lesson.length - 1) : 0);
   if (room.surface === 'rack') selectRack();
@@ -801,16 +798,14 @@ C.defs('studios', [
   { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left', tip: 'Leave the studio and get your song back, the studio keeps what you made', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { leave(false); } },
   { id: 'room.edit', args: {}, label: 'OPEN IN EDITOR', icon: 'pencil', tip: 'Keep this song and open it in the full machine', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
-    run: () => { const rack = spec && spec.surface === 'rack' && !spec.steps, ns = (A.roomPattern()?.notes || []).map((/** @type {Note} */ q) => q.n);
+    run: () => { const rack = spec && spec.surface === 'rack' && !spec.steps;
       const band = !!spec && spec.surface === 'band';
       leave(true); if (rack) { selectRack(); C.exec('go.design'); return; }
       if (band) { C.exec('go.arrange'); return; }
-      C.exec('go.notes'); if (ns.length) U.roll.scroll = Math.max(0, Math.min(...ns) - 3); } }, // (a room with a sequencer made a line: on to its notes, in view)
+      C.exec('go.notes'); } }, // (a room with a sequencer made a line: on to its notes)
   { id: 'room.fresh', args: {}, label: 'START FRESH', icon: 'newdoc', tip: 'Build the studio anew. Your take is kept: LEAVE and come back for it',
     when: () => !!U.room.id && !!spec && spec.surface === 'rack' && !U.room.busy, whyNot: () => 'No studio with a take open', gen: () => ({}),
     run: async () => { const id = U.room.id; keepTake(); const prev = U.room.prev; spec = null; U.room.id = ''; await open(id, true); U.room.prev = prev; return null; } },
-  { id: 'room.counts', args: {}, label: 'HOW IT WENT', icon: 'check', on: () => !!U.room.counts, tip: 'Show or hide the touches and seconds each step took. Nobody else sees them.',
-    when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}), run: () => { U.room.counts = U.room.counts ? 0 : 1; } },
   { id: 'room.copy', args: {}, label: 'MAKE YOUR OWN', icon: 'pencil', tip: 'Copy this studio\'s script into the editor, then RUN it as a studio of yours',
     when: () => !!U.room.id && !U.room.busy, whyNot: () => 'No studio open', gen: () => ({}),
     run: async () => {

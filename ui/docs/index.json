@@ -14957,7 +14957,7 @@
   "group": "Commands",
   "number": "7.102",
   "path": "ref/cmd-motion",
-  "cells": 28,
+  "cells": 27,
   "heads": [
    {
     "id": "motion-add",
@@ -15056,10 +15056,6 @@
     "text": "motion.slot"
    },
    {
-    "id": "motion-tab",
-    "text": "motion.tab"
-   },
-   {
     "id": "motion-text",
     "text": "motion.text"
    },
@@ -15085,7 +15081,7 @@
   "group": "Commands",
   "number": "7.103",
   "path": "ref/cmd-op",
-  "cells": 39,
+  "cells": 37,
   "heads": [
    {
     "id": "cube-make",
@@ -15132,16 +15128,8 @@
     "text": "fm.name"
    },
    {
-    "id": "fm-op",
-    "text": "fm.op"
-   },
-   {
     "id": "fm-send",
     "text": "fm.send"
-   },
-   {
-    "id": "fm-slot",
-    "text": "fm.slot"
    },
    {
     "id": "fm-slothear",
@@ -15269,7 +15257,7 @@
   "group": "Commands",
   "number": "7.104",
   "path": "ref/cmd-paint",
-  "cells": 82,
+  "cells": 71,
   "heads": [
    {
     "id": "paint-addframe",
@@ -15348,10 +15336,6 @@
     "text": "paint.cycleFrom"
    },
    {
-    "id": "paint-cyclepreview",
-    "text": "paint.cyclePreview"
-   },
-   {
     "id": "paint-cyclerange",
     "text": "paint.cycleRange"
    },
@@ -15380,24 +15364,12 @@
     "text": "paint.grab"
    },
    {
-    "id": "paint-guides",
-    "text": "paint.guides"
-   },
-   {
     "id": "paint-gun",
     "text": "paint.gun"
    },
    {
     "id": "paint-invertmask",
     "text": "paint.invertMask"
-   },
-   {
-    "id": "paint-key",
-    "text": "paint.key"
-   },
-   {
-    "id": "paint-magnify",
-    "text": "paint.magnify"
    },
    {
     "id": "paint-makesafe",
@@ -15442,10 +15414,6 @@
    {
     "id": "paint-move-place",
     "text": "paint.move.place"
-   },
-   {
-    "id": "paint-move-play",
-    "text": "paint.move.play"
    },
    {
     "id": "paint-move-preset",
@@ -15496,24 +15464,12 @@
     "text": "paint.new"
    },
    {
-    "id": "paint-onion",
-    "text": "paint.onion"
-   },
-   {
     "id": "paint-opt",
     "text": "paint.opt"
    },
    {
     "id": "paint-palette",
     "text": "paint.palette"
-   },
-   {
-    "id": "paint-pan",
-    "text": "paint.pan"
-   },
-   {
-    "id": "paint-panel",
-    "text": "paint.panel"
    },
    {
     "id": "paint-photo-drop",
@@ -15542,10 +15498,6 @@
    {
     "id": "paint-protect",
     "text": "paint.protect"
-   },
-   {
-    "id": "paint-ramppreview",
-    "text": "paint.rampPreview"
    },
    {
     "id": "paint-slot",
@@ -15590,14 +15542,6 @@
    {
     "id": "paint-tool",
     "text": "paint.tool"
-   },
-   {
-    "id": "paint-twitter",
-    "text": "paint.twitter"
-   },
-   {
-    "id": "paint-zoom",
-    "text": "paint.zoom"
    },
    {
     "id": "related-topics",
@@ -15961,7 +15905,7 @@
   "group": "Commands",
   "number": "7.107",
   "path": "ref/cmd-room",
-  "cells": 36,
+  "cells": 35,
   "heads": [
    {
     "id": "room-another",
@@ -16010,10 +15954,6 @@
    {
     "id": "room-copy",
     "text": "room.copy"
-   },
-   {
-    "id": "room-counts",
-    "text": "room.counts"
    },
    {
     "id": "room-ear-pick",
@@ -16613,7 +16553,7 @@
   "group": "Commands",
   "number": "7.111",
   "path": "ref/cmd-sound",
-  "cells": 43,
+  "cells": 40,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -16696,24 +16636,12 @@
     "text": "solid.data"
    },
    {
-    "id": "solid-find",
-    "text": "solid.find"
-   },
-   {
-    "id": "solid-folder",
-    "text": "solid.folder"
-   },
-   {
     "id": "solid-grow",
     "text": "solid.grow"
    },
    {
     "id": "solid-import",
     "text": "solid.import"
-   },
-   {
-    "id": "solid-lib",
-    "text": "solid.lib"
    },
    {
     "id": "solid-light",
@@ -17589,7 +17517,7 @@
   "group": "Commands",
   "number": "7.115",
   "path": "ref/cmd-video",
-  "cells": 155,
+  "cells": 146,
   "heads": [
    {
     "id": "film-add",
@@ -17766,10 +17694,6 @@
    {
     "id": "vid-boxmusic",
     "text": "vid.boxMusic"
-   },
-   {
-    "id": "vid-boxpick",
-    "text": "vid.boxPick"
    },
    {
     "id": "vid-boxpre",
@@ -17960,14 +17884,6 @@
     "text": "vid.from"
    },
    {
-    "id": "vid-full",
-    "text": "vid.full"
-   },
-   {
-    "id": "vid-fulloff",
-    "text": "vid.fullOff"
-   },
-   {
     "id": "vid-fx",
     "text": "vid.fx"
    },
@@ -18020,10 +17936,6 @@
     "text": "vid.libCat"
    },
    {
-    "id": "vid-libkind",
-    "text": "vid.libKind"
-   },
-   {
     "id": "vid-liblen",
     "text": "vid.libLen"
    },
@@ -18038,10 +17950,6 @@
    {
     "id": "vid-libnote",
     "text": "vid.libNote"
-   },
-   {
-    "id": "vid-libopen",
-    "text": "vid.libOpen"
    },
    {
     "id": "vid-libpick",
@@ -18172,10 +18080,6 @@
     "text": "vid.sel"
    },
    {
-    "id": "vid-showmusic",
-    "text": "vid.showMusic"
-   },
-   {
     "id": "vid-social",
     "text": "vid.social"
    },
@@ -18196,16 +18100,8 @@
     "text": "vid.text"
    },
    {
-    "id": "vid-timezoom",
-    "text": "vid.timeZoom"
-   },
-   {
     "id": "vid-title",
     "text": "vid.title"
-   },
-   {
-    "id": "vid-titlecard",
-    "text": "vid.titleCard"
    },
    {
     "id": "vid-trails",
@@ -18222,10 +18118,6 @@
    {
     "id": "vid-wide",
     "text": "vid.wide"
-   },
-   {
-    "id": "vid-wipefam",
-    "text": "vid.wipeFam"
    },
    {
     "id": "vid-wipesheet",
@@ -18701,7 +18593,7 @@
   "group": "Commands",
   "number": "7.118",
   "path": "ref/cmd-words",
-  "cells": 7,
+  "cells": 6,
   "heads": [
    {
     "id": "words-edit",
@@ -18714,10 +18606,6 @@
    {
     "id": "words-open",
     "text": "words.open"
-   },
-   {
-    "id": "words-pick",
-    "text": "words.pick"
    },
    {
     "id": "words-pron",

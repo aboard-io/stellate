@@ -34,11 +34,8 @@ Table: Commands on this page
 | [`solid.camKey`](#solid-camkey) | Adds a key for the camera and the lights at the cursor. |
 | [`solid.camKeyDel`](#solid-camkeydel) | Removes the camera key at the cursor. |
 | [`solid.data`](#solid-data) | Sets the numbers that the selected chart draws. |
-| [`solid.find`](#solid-find) | Searches every folder of the library of models by name. |
-| [`solid.folder`](#solid-folder) | Opens one folder of the library of models. |
 | [`solid.grow`](#solid-grow) | Adds keys to the selected chart so that it builds up piece by piece from the start of the scene. |
 | [`solid.import`](#solid-import) | Opens the computer's file window to choose an OBJ or STL model, and adds the model to the scene. |
-| [`solid.lib`](#solid-lib) | Shows the library of models beside the scene, or puts it away. |
 | [`solid.light`](#solid-light) | Sets one value of one of the two lights on the solids. |
 | [`solid.spin`](#solid-spin) | Turns the selected solid around over the whole scene. |
 | [`sound.add`](#sound-add) | Adds a copy of the track's sound to the track's list of sounds. |
@@ -485,7 +482,7 @@ solid.add kind="LETTER" text="HELLO"
 song.video.motion[0].shapes length: was 0, now 1
 ```
 
-See also: [`solid.spin`](cmd-sound.md#solid-spin), [`solid.lib`](cmd-sound.md#solid-lib), [`solid.cam`](cmd-sound.md#solid-cam), [Video](../video.md).
+See also: [`solid.spin`](cmd-sound.md#solid-spin), [`solid.cam`](cmd-sound.md#solid-cam), [Video](../video.md).
 
 ## solid.amb
 
@@ -641,52 +638,6 @@ song.video.motion[0].shapes[0].data: was "SALES 12, RENT 7, ADS 4, TAX 5", now "
 
 See also: [`solid.grow`](cmd-sound.md#solid-grow), [`solid.add`](cmd-sound.md#solid-add).
 
-## solid.find
-
-```text
-solid.find value=TEXT
-```
-
-Searches every folder of the library of models by name.
-
-Table: Arguments of solid.find
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  | Part of a name, up to 16 characters. An empty text shows the folder again. |
-
-```spl alone
-motion.new
-solid.find value="star"
-```
-
-The song does not change.
-
-See also: [`solid.folder`](cmd-sound.md#solid-folder), [`solid.add`](cmd-sound.md#solid-add).
-
-## solid.folder
-
-```text
-solid.folder value=WHOLE
-```
-
-Opens one folder of the library of models.
-
-Table: Arguments of solid.folder
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | 0 PRIMITIVES, 1 POLYHEDRA, 2 LETTERS & NUMBERS, 3 SYMBOLS, 4 NATURE, 5 ARCHITECTURE, 6 VEHICLES, 7 FURNITURE, 8 FOOD, 9 CREATURES, 10 ABSTRACT, 11 PARAMETRIC. |
-
-```spl alone
-motion.new
-solid.folder value=1
-```
-
-The song does not change.
-
-See also: [`solid.lib`](cmd-sound.md#solid-lib), [`solid.find`](cmd-sound.md#solid-find).
-
 ## solid.grow
 
 ```text
@@ -727,30 +678,7 @@ Needs: a person to choose the file. A script cannot name it.
 
 This command has no example here. It opens the computer's file window, and a script cannot choose the file.
 
-See also: [`solid.add`](cmd-sound.md#solid-add), [`solid.lib`](cmd-sound.md#solid-lib).
-
-## solid.lib
-
-```text
-solid.lib [on=WHOLE]
-```
-
-Shows the library of models beside the scene, or puts it away.
-
-Table: Arguments of solid.lib
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `on` | whole number | No |  |  | 1 shows the library and 0 puts it away. Without it, the command switches between the two. |
-
-```spl alone
-motion.new
-solid.lib on=1
-```
-
-The song does not change.
-
-See also: [`solid.folder`](cmd-sound.md#solid-folder), [`solid.find`](cmd-sound.md#solid-find), [`solid.add`](cmd-sound.md#solid-add).
+See also: [`solid.add`](cmd-sound.md#solid-add).
 
 ## solid.light
 

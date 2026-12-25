@@ -623,7 +623,7 @@ function applyEffect(c) {
   }
   built=null;
   effect=null;
-  Object.assign(U.spl,{src:checked.text,err:'',line:0,ran:1,out:[]});
+  Object.assign(U.spl,{src:checked.text,err:'',ran:1,out:[]});
   Host.go('mix');
 }
 
@@ -653,7 +653,7 @@ function applyVoice() {
   }
   voice=null;
   built=null;
-  Object.assign(U.spl,{ran:d.result.cmds,err:'',line:0,out:d.result.out.slice(-200)});
+  Object.assign(U.spl,{ran:d.result.cmds,err:'',out:d.result.out.slice(-200)});
   Host.go('table');
   Host.say(d.program.name+' on '+A.tr().name+', operator '+'ABCD'[U.op]);
 }
@@ -695,7 +695,7 @@ async function previewVoice(/** @type {CommandArgs} */ a) {
   voice=null;
   const {result,program}=await A.buildVoice(src);
   if (at!==revision || src!==U.spl.src || base!==M.song) return;
-  U.spl.err=result.error || ''; U.spl.line=result.line || 0;
+  U.spl.err=result.error || '';
   if (!program) { Host.say(U.spl.err); return; }
   voice={src,base,program,frames:A.designVoiceFrames(program),source:false,result};
 }
@@ -728,7 +728,6 @@ async function showVideo() {
   // position and let Place or Replace make the first change to the sequence.
   if (destination) {
     ui.sel=destination.ch; ui.cue=-1;
-    ui.timelineStart=Math.max(0,destination.bar-Math.floor((ui.timeBars||8)/2));
     C.exec('vid.scrub',{step:destination.bar*16});
   }
   C.exec('vid.previewLoop',saved.scene);
@@ -1008,7 +1007,7 @@ A.splRun = async src => {
     (src.includes('design.dsp') && A.designPatchIssue?.(parsedTools)) ||
     (src.includes('design.pixel') && window.S88Pix.inspectPictures(parsedTools)));
   if (issue) {
-    Object.assign(U.spl,{line:issue.line,err:issue.error,ran:0,out:[]});
+    Object.assign(U.spl,{err:issue.error,ran:0,out:[]});
     return {ok:false,...issue,out:[],cmds:0,steps:0};
   }
   built = null; savedVideo=null;
@@ -1031,7 +1030,7 @@ A.splRun = async src => {
     voice=null;
     const saved=A.designProg(M.song);
     if (saved) built={src,program:saved};
-    Object.assign(U.spl,{ran:result.cmds,err:'',line:0,out:result.out.slice(-200)});
+    Object.assign(U.spl,{ran:result.cmds,err:'',out:result.out.slice(-200)});
     return result;
   }
   const targetPixel=pixelTarget();
@@ -1042,12 +1041,12 @@ A.splRun = async src => {
       const spec=await A.readStudio(src);
       if (!Host.openStudio) throw Error('Preview this studio in the browser.');
       Host.openStudio(spec.title,src);
-      Object.assign(U.spl,{ran:0,err:'',line:0,out:[spec.title]});
+      Object.assign(U.spl,{ran:0,err:'',out:[spec.title]});
       return {ok:true,studio:true,cmds:0,steps:0,out:[spec.title]};
     } catch (e) {
       const error=String(e instanceof Error?e.message:e);
       const line=Number(/** @type {{line?:number}} */ (e)?.line)||0;
-      Object.assign(U.spl,{ran:0,err:error,line,out:[]});
+      Object.assign(U.spl,{ran:0,err:error,out:[]});
       return {ok:false,cmds:0,steps:0,out:[],error,line};
     }
   }
@@ -1137,7 +1136,7 @@ A.splRun = async src => {
   const program = M.song.micro?.[firstNew];
   if (r.ok && !applied && program && !program.error && M.song.micro?.length === firstNew + 1 &&
       U.design.prog === firstNew && A.designProg(M.song) === program) built = {src, program};
-  U.spl.out = r.out.slice(-200); U.spl.err = r.ok ? '' : r.error || ''; U.spl.line = r.ok ? 0 : r.line || 0; U.spl.ran = r.cmds;
+  U.spl.out = r.out.slice(-200); U.spl.err = r.ok ? '' : r.error || ''; U.spl.ran = r.cmds;
   return r;
 };
 
@@ -1229,13 +1228,13 @@ function copyScene(scene,src,program,clip) {
   recalledBackdrop=savedBackdrop(U.spl.name);
   Object.assign(draft,{base:M.song,src,original:undefined,originalText:draft.backdrop?src:undefined});
   rememberVideo({generator:list.length});
-  U.spl.out=[]; U.spl.err=''; U.spl.line=0; U.spl.ran=ops.length;
+  U.spl.out=[]; U.spl.err=''; U.spl.ran=ops.length;
   return {ok:true,out:[],cmds:ops.length,steps:0};
 }
 /** @param {NonNullable<ReturnType<typeof savedBackdrop>>} target @param {string} src @param {boolean} [asCopy] @param {boolean} [only] @returns {SplResult} */
 function updateBackdrop(target,src,asCopy=false,only=false) {
   const fail=(/** @type {string} */ error)=>{
-    U.spl.err=error; U.spl.line=U.spl.ran=0;
+    U.spl.err=error; U.spl.ran=0;
     return {ok:false,error,out:[],cmds:0,steps:0};
   };
   const live=savedBackdrop(target.path), plan=A.pixelPlan(src), draft=A.pixelDraft();
@@ -1266,7 +1265,7 @@ function updateBackdrop(target,src,asCopy=false,only=false) {
   recalledBackdrop=savedBackdrop(target.path);
   rememberVideo({generator:target.index});
   if (draft) { draft.base=M.song; draft.originalText=src; }
-  U.spl.out=[]; U.spl.err=''; U.spl.line=0; U.spl.ran=ops.length;
+  U.spl.out=[]; U.spl.err=''; U.spl.ran=ops.length;
   return {ok:true,out:[],cmds:ops.length,steps:0};
 }
 
@@ -1356,7 +1355,7 @@ A.splOpen = (name,stillWanted) => { const p = A.splFind(name); if (!p) return Pr
     if (family && src!=null) src=window.S88Pix.wipeScripts(JSON.parse(src))[id-parseInt(family,10)];
     else if (src!=null && dataKind(p)) src=dataScript(p,JSON.parse(src));
     if ((stillWanted && !stillWanted()) || src == null || (patch && !src)) return { ok: false, path: p, src: '' };
-    A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
+    A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null; U.spl.out = []; U.spl.ran = 0; U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.name = p; if (U.design) U.design.tool = SCRIPT;
     if (test.voice || test.draft) test.stop();
     openedSource=U.spl.src;
     factoryPanel=p.startsWith('panels/') ? U.spl.src : '';
@@ -1367,7 +1366,7 @@ const SCRIPT = 6; // (DESIGN's SCRIPT tool: A.DESIGN_TOOLS)
 /** a script of the player's own into the editor, on DESIGN's SCRIPT tool (a studio's copy: MAKE YOUR OWN) @param {string} src @param {string} name */
 A.splEdit = (src, name) => {
   A.closePanel(); revision++; picture=null; pixel=null; voice=null; effect=null; pending=null;
-  Object.assign(U.spl, { out: [], ran: 0, src: String(src).slice(0, 20000), err: '', line: 0, name });
+  Object.assign(U.spl, { out: [], ran: 0, src: String(src).slice(0, 20000), err: '', name });
   openedSource=U.spl.src; factoryPanel=''; savedVideo=null; destination=null; recalledScene=null; recalledPixel=null; recalledBackdrop=null;
   if (U.design) U.design.tool = SCRIPT; C.exec('go.design');
 };
@@ -1592,7 +1591,7 @@ A.pixelEdit=()=>{
 /** @param {InstalledPixel} target @param {string} src @param {number} [sceneIndex] @param {boolean} [asCopy] @param {number} [clip] @returns {SplResult} */
 function updatePixel(target,src,sceneIndex,asCopy=false,clip) {
   const fail=(/** @type {string} */ error)=>{
-    U.spl.err=error; U.spl.line=U.spl.ran=0;
+    U.spl.err=error; U.spl.ran=0;
     return {ok:false,error,out:[],cmds:0,steps:0};
   };
   const p=A.pixelPlan(src);
@@ -1653,7 +1652,7 @@ function updatePixel(target,src,sceneIndex,asCopy=false,clip) {
   U.spl.src=text;
   if (sceneIndex!=null) rememberVideo({generator:sceneIndex});
   if (draft) { draft.base=M.song; draft.src=U.spl.src; draft.original=undefined; }
-  U.spl.out=[]; U.spl.err=''; U.spl.line=0; U.spl.ran=ops.length;
+  U.spl.out=[]; U.spl.err=''; U.spl.ran=ops.length;
   return {ok:true,out:[],cmds:ops.length,steps:0};
 }
 
@@ -1984,7 +1983,7 @@ async function runPicture(/** @type {string} */ src) {
       }
     } else { r.ok=false; r.error='Check the picture settings'; }
   }
-  U.spl.out=r.out.slice(-200); U.spl.err=r.error||''; U.spl.line=r.line||0; U.spl.ran=r.ok?r.cmds:0;
+  U.spl.out=r.out.slice(-200); U.spl.err=r.error||''; U.spl.ran=r.ok?r.cmds:0;
   return r;
 }
 C.defs('global', [
@@ -2070,7 +2069,7 @@ C.defs('global', [
       revision++; picture=null; pixel=null; voice=null; pending=null;
       effect=test.loop && typing?.src===a.value && A.effectDraft() ? typing : null;
       typing=null;
-      U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; U.spl.line = 0; } },
+      U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; } },
   { id: 'spl.listen', args: { draft: 'bool' }, label: (c,a) => a.draft ? 'DRAFT' : 'SONG', icon: 'play',
     tip: (c,a) => a.draft ? 'Hear the edited move once without changing the song' : 'Hear the transition currently in this section',
     on: (c,a) => !!M.status?.remix?.transition && !!M.status.remix.preview === a.draft && A.sectionAtBar(M.heardSteps()/16) === U.arrange.at,
@@ -2078,8 +2077,8 @@ C.defs('global', [
     whyNot: 'Open a transition script and choose a section in Arrange',
     gen: () => ({draft:true}), run: (c,a) => A.listenTransition(a.draft) },
   { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
-    gen: () => ({}), run: () => roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { Object.assign(U.spl, { err: '', line: 0 }); Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
-      (/** @type {any} */ e) => { Object.assign(U.spl, { err: String(e.message || e), line: e.line | 0 }); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
+    gen: () => ({}), run: () => roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { U.spl.err = ''; Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
+      (/** @type {any} */ e) => { U.spl.err = String(e.message || e); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
       if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
       if (r.studio) return;
       const updated=A.backdropEdit();
@@ -2127,8 +2126,5 @@ C.defs('global', [
       const value = (U.spl.src && !U.spl.src.endsWith('\n') ? U.spl.src + '\n' : U.spl.src) + line + '\n';
       if (value.length>20000) return Host.say('Make room for another command in the script.');
       C.exec('spl.text',{value}); } },
-  // FIND: what to look for; each run asks the editor for the next match (the page meets it: U.spl.seek)
-  { id: 'spl.find', args: { value: 'str' }, label: 'FIND', noIcon: 'a field', tip: 'Find in the script', when: (c, a) => !!String(a.value || '').length, whyNot: () => 'Type what to find',
-    gen: () => ({ value: 'song' }), run: (c, a) => { U.spl.find = String(a.value).slice(0, 60); U.spl.seek = (U.spl.seek | 0) + 1; } },
 ]);
 })();

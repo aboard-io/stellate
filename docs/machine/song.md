@@ -449,9 +449,9 @@ A performance move turns a control while the song plays, in time with it. The mo
 | STEP | on the next sixteenth |
 | 1/4, 1/2, 1 BAR, 2 BARS, 4 BARS, 8 BARS | glides over that long |
 
-The song's default is `perform.smooth`. A move can go ONCE, LOOP or PINGPONG, and RECORD writes it into the pattern as a lane. The voices follow a move every 16 samples and the strips every sample, so a slow filter fade has no steps in it.
+The song's default is `perform.smooth`. The voices follow a move every 16 samples and the strips every sample, so a slow filter fade has no steps in it.
 
-The commands are in `ui/os/app/perform.js`: `perform.smooth`, `perform.play`, `perform.hold` and `perform.record` for how a move goes, and `perform.stop`, `perform.clearLane` and `perform.clearTrack` to undo.
+The commands in `ui/os/app/perform.js` include `perform.stop` to stop moves and `perform.clearLane` and `perform.clearTrack` to remove recorded moves.
 
 ### Host parameters
 

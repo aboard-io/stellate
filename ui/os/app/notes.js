@@ -223,9 +223,6 @@ const mlist = (/** @type {CommandCtx} */ c, /** @type {MangleAt} */ a) => onOp(a
 const mmax = (/** @type {MangleAt} */ a) => onOp(a) ? (M.MAX_OP_MANGLES || 2) : 16;
 const mmode = (/** @type {CommandCtx} */ c, /** @type {MangleAt} */ a) => onOp(a) ? 0 : c.tr.mode;
  // (a layer is polyphonic: a POLY track's mangles)
-const mselGet = (/** @type {MangleAt} */ a) => onOp(a) ? ((U.opMangle || {})[/** @type {number} */ (a.op)] === undefined ? 0 : /** @type {Record<number, number>} */ (U.opMangle)[/** @type {number} */ (a.op)]) : U.roll.mangle;
- // (an operator's chain: its first open, until one is chosen)
-const mselSet = (/** @type {MangleAt} */ a, /** @type {number} */ v) => { if (onOp(a)) { U.opMangle = Object.assign({}, U.opMangle, { [/** @type {number} */ (a.op)]: v }); } else U.roll.mangle = v; };
 const at0 = (/** @type {MangleAt} */ a) => onOp(a) ? { op: a.op } : {};
 // (the walk's way in to a command on the pattern's mangles: one added first, or a second for LATER)
 const mNeeds = (/** @type {number} */ n) => (/** @type {CommandCtx} */ c) => c.pat && (c.pat.mangles || []).length < n ? /** @type {[string, object]} */ (['mangle.add', { type: 'THIN' }]) : null;
@@ -627,16 +624,16 @@ C.defs('notes', [
   { id: 'mangle.add', args: { op: 'int?', type: 'str' }, label: (c, a) => a.type || 'A MANGLE', icon: 'pMangle', tip: (c, a) => (D.mangleDef(a.type) || {}).tip || '',
     when: (c, a) => !!D.mangleDef(a.type) && (!onOp(a) || opOk(c, a)) && mlist(c, a).length < mmax(a) && D.manglesFor(mmode(c, a)).some(d => d.type === a.type),
     gen: (c, r) => { const d = D.manglesFor(c.tr.mode); return d.length ? { type: d[rnd(r, d.length)].type } : null; },
-    run: (c, a) => { const l = mlist(c, a); mselSet(a, l.length); Host.say('Added ' + a.type + (onOp(a) ? ' to operator ' + 'ABCD'[a.op] : ' to ' + c.pat.name)); const m = D.newMangle(a.type, !onOp(a) && c.tr.mode === 3);
+    run: (c, a) => { const l = mlist(c, a); Host.say('Added ' + a.type + (onOp(a) ? ' to operator ' + 'ABCD'[a.op] : ' to ' + c.pat.name)); const m = D.newMangle(a.type, !onOp(a) && c.tr.mode === 3);
       return onOp(a) ? [Array.isArray(A.soundOp(c, a.op).mangles) ? O.insert(ML(c, a), l.length, m) : O.set(ML(c, a), [m])] : E.addMangle(c.s, c.t, c.p, m); } },
   { id: 'mangle.saveSet', needs: mNeeds(1), args: {}, label: 'SAVE MANGLE SET…', icon: 'save', when: (c, a) => A.mangleChain(c, a).length > 0, tip: 'Keep this chain of mangles as a set of your own',
     prompt: { title: 'SAVE MANGLE SET', text: 'A name for this set:', value: (c, a) => A.mangleChain(c, a).map(m => m.type).join(' ').slice(0, 14), max: 14 }, gen: (c, r) => ({ value: 'SET ' + rnd(r, 99) }),
     run: (c, a) => { const chain = A.mangleChain(c, a), mode = a.op != null ? 0 : c.tr.mode;
       return L.saveUser('mangles', a.value, { name: a.value, cat: 'USER', tracks: ({ 0: 'POLY', 1: 'MONO', 2: 'MONO', 3: 'DRUMS' })[mode] || 'ALL', mangles: A.clone(chain) }).then(() => { Host.say('Saved the mangle set ' + a.value); return null; }); } },
   { id: 'mangle.bypass', needs: mNeeds(1), args: { i: 'int', op: 'int?' }, label: 'BYPASS A MANGLE', icon: 'power', when: (c, a) => !!mlist(c, a)[a.i], on: (c, a) => !!(mlist(c, a)[a.i] || {}).on, tip: (c, a) => (mlist(c, a)[a.i] || {}).on ? 'Bypass this mangle' : 'Turn this mangle on', gen: mArgs, run: (c, a) => [O.set(ML(c, a).concat(a.i, 'on'), mlist(c, a)[a.i].on ? 0 : 1)] },
-  { id: 'mangle.left', args: { i: 'int', op: 'int?' }, label: 'EARLIER', icon: 'left', when: (c, a) => a.i > 0 && !!mlist(c, a)[a.i], tip: 'Earlier in the chain', gen: mArgs, run: (c, a) => { mselSet(a, a.i - 1); return onOp(a) ? [O.move(ML(c, a), a.i, 1, a.i - 1)] : E.moveMangle(c.s, c.t, c.p, a.i, a.i - 1); } },
-  { id: 'mangle.right', needs: mNeeds(2), args: { i: 'int', op: 'int?' }, label: 'LATER', icon: 'right', when: (c, a) => a.i >= 0 && a.i < mlist(c, a).length - 1, tip: 'Later in the chain', gen: mArgs, run: (c, a) => { mselSet(a, a.i + 1); return onOp(a) ? [O.move(ML(c, a), a.i, 1, a.i + 1)] : E.moveMangle(c.s, c.t, c.p, a.i, a.i + 1); } },
-  { id: 'mangle.remove', needs: mNeeds(1), args: { i: 'int', op: 'int?' }, label: 'REMOVE A MANGLE', icon: 'trash', when: (c, a) => !!mlist(c, a)[a.i], tip: (c, a) => onOp(a) ? 'Remove this mangle' : 'Remove this mangle and its lanes', gen: mArgs, run: (c, a) => { mselSet(a, -1); return onOp(a) ? [O.remove(ML(c, a), a.i)] : E.removeMangle(c.s, c.t, c.p, a.i); } },
+  { id: 'mangle.left', args: { i: 'int', op: 'int?' }, label: 'EARLIER', icon: 'left', when: (c, a) => a.i > 0 && !!mlist(c, a)[a.i], tip: 'Earlier in the chain', gen: mArgs, run: (c, a) => { return onOp(a) ? [O.move(ML(c, a), a.i, 1, a.i - 1)] : E.moveMangle(c.s, c.t, c.p, a.i, a.i - 1); } },
+  { id: 'mangle.right', needs: mNeeds(2), args: { i: 'int', op: 'int?' }, label: 'LATER', icon: 'right', when: (c, a) => a.i >= 0 && a.i < mlist(c, a).length - 1, tip: 'Later in the chain', gen: mArgs, run: (c, a) => { return onOp(a) ? [O.move(ML(c, a), a.i, 1, a.i + 1)] : E.moveMangle(c.s, c.t, c.p, a.i, a.i + 1); } },
+  { id: 'mangle.remove', needs: mNeeds(1), args: { i: 'int', op: 'int?' }, label: 'REMOVE A MANGLE', icon: 'trash', when: (c, a) => !!mlist(c, a)[a.i], tip: (c, a) => onOp(a) ? 'Remove this mangle' : 'Remove this mangle and its lanes', gen: mArgs, run: (c, a) => { return onOp(a) ? [O.remove(ML(c, a), a.i)] : E.removeMangle(c.s, c.t, c.p, a.i); } },
   { id: 'mangle.param', args: { i: 'int', k: 'str', op: 'int?', value: 'int|str' }, label: 'A MANGLE SETTING', noIcon: 'a field', when: (c, a) => !!mlist(c, a)[a.i] && !!a.k, tip: (c, a) => a.k ? String(a.k).toUpperCase() : '',
     gen: (c, r) => { const x = mArgs(c, r); if (!x) return null; const d = D.mangleDef(c.pat.mangles[x.i].type); if (!d || !d.p.length) return null; const [k, , kind, lo, hi] = d.p[rnd(r, d.p.length)]; return Object.assign(x, { k, value: kind === 'n' ? lo + rnd(r, hi - lo + 1) : kind === 'o' ? rnd(r, D.optsOf(lo).length) : 'SONG' }); },
     run: (c, a) => { const m = mlist(c, a)[a.i], d = D.mangleDef(m.type), q = d && d.p.find(x => x[0] === a.k); let v = a.value; if (q && q[2] === 'n') v = clamp(Math.round(v), q[3], q[4]); if (q && q[2] === 'o') v = clamp(v | 0, 0, D.optsOf(q[3]).length - 1);
@@ -830,11 +827,6 @@ function rowsOf(p,f=foldMode(),high=96) {
   }
   return [...set].sort((a,b)=>b-a);
 }
-/** @type {NotesParts['scrollRoll']} */
-function scrollRoll(d, folded, shown) {
-  if (folded) U.roll.fscroll = clamp((U.roll.fscroll || 0) - d * 2, 0, Math.max(0, folded.length - shown));
-  else U.roll.scroll = clamp(U.roll.scroll + d * 2, 0, 127 - shown);
-}
 // ======================================================================= mangle sets: every one, grouped, and SAVE
 // the chain a mangle editor shows: the pattern's, or (at.op) an operator's
 A.mangleChain = (c, at = {}) => { c = c || C.ctx(); if (at && at.op != null) { const op = A.soundOp ? A.soundOp(c, at.op) : null; return (op && op.mangles) || []; } return (c.pat && c.pat.mangles) || []; };
@@ -877,5 +869,5 @@ A.readNotes = (notes,s) => {
 };
 // what the page's drawing reads
 /** @type {NotesParts} */
-A.notesParts = { BLACK, audition, rnd, selKey, sel, SHAPES, shapedAt, heldVals, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, mselGet, mselSet, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, drawPitches, drawHint, rollProgression, chordRows, rowsOf, scrollRoll };
+A.notesParts = { BLACK, audition, rnd, selKey, sel, SHAPES, shapedAt, heldVals, mangleDsts, dstLabel, laneName, onOp, ML, opOk, mlist, mmax, mmode, at0, ghostNotes, subsOf, subK, LETTER, subName, SUB_TIP, playingVar, topOf, GRIP, subWant, subGesture, grooveItems, boxStart, boxMove, selDrag, drawPitches, drawHint, rollProgression, chordRows, rowsOf };
 })();

@@ -263,7 +263,7 @@ C.defs('global', [
       const u = unitOf({ dst: a.dst }), amt = u.unit === 'ct' ? u.unshow(10) : 25; // (a pitch: 10 cents, a modest vibrato)
       const r = { src, dst: a.dst, amt }, P = PPt(t).concat('mod');
       Host.say(M.MOD_SRCS[src] + ' now moves ' + A.destLabel(a.dst, t) + ', route ' + (at + 1));
-      if (!a.stay) Host.go('mod'); U.modFocus = at; // (dragged: stay where the control is)
+      if (!a.stay) Host.go('mod'); // (dragged: stay where the control is)
       return at < mod.length ? [O.set(P.concat(at), r)] : [O.insert(P, at, r)];
     } },
   { id: 'lane.automate', args: { dst: 'str', t: 'int' }, label: (c, a) => 'AUTOMATE ' + A.destLabel(a.dst, a.t), icon: 'pPattern', requires: ['mod.dest'],

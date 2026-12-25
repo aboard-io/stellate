@@ -3,7 +3,6 @@
 'use strict';
 const Host = window.S88Host;
 const M = window.S88;
-const U = window.S88State.U;
 const C = window.S88C;
 const O = window.S88Ops;
 const E = window.S88Edits;
@@ -161,8 +160,6 @@ C.defs('notes', [
   { id: 'note.lead', args: { i: 'int', value: 'int' }, label: 'CONSONANTS EARLY', noIcon: "a drag on the word's left edge", requires: ['!drum', 'words.note'], tip: 'How early its consonants start before the beat',
     gen: (c, r) => { const x = noteArgs(c, r); return x && Object.assign(x, { value: r() < 0.2 ? -1 : rnd(r, 250) }); },
     run: (c, a) => E.setNote(c.s, c.t, c.p, a.i, { cl: a.value == null || a.value < 0 ? undefined : clamp(Math.round(a.value), 0, 400) }) },
-  { id: 'words.pick', args: { i: 'int' }, label: 'SHOW ITS WORD', noIcon: 'a click on a word', when: (c, a) => a.i === -1 || hasNote(c, a), tip: "Show how this note's word is sung, or put it away",
-    gen: (c, r) => r() < 0.2 ? { i: -1 } : noteArgs(c, r), run: (c, a) => { U.words.pick = a.i; } },
   { id: 'words.pron', args: { word: 'str' }, label: 'SAY IT THIS WAY', icon: 'rename', when: (c, a) => typeof a.word === 'string' && /^[a-z'\u0080-￿]+$/.test(a.word) && (a.value === undefined || ARPA.test(a.value)),
     tip: 'How this word sounds everywhere in this song, in sounds like R IY1 D',
     prompt: { title: 'SAY IT THIS WAY', text: 'Its sounds, as the dictionary writes them. A vowel has 1 when it is stressed', value: (c, a) => ((c.s.pron || {})[a.word]) || W.pron(a.word, W.lang(c.tr)).ph, max: 64 },

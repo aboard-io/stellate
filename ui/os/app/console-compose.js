@@ -107,7 +107,7 @@ Object.assign(W, {
     tell(w, /** @type {number[]} */ (c.sel)); links([['HEAR', 'hear'], ['SHOW', 'show'], ['UP AN OCTAVE', 'oct 1'], ['A THIRD ABOVE', 'harm']]);
   },
   hear: (/** @type {string[]} */ ws) => { const w = need(); if (!w) return; const sp = ws[0] === 'all' ? [0, lenOf(w)] : span(w); hear(w, sp); K.out('HEARING ' + spanName(sp)); },
-  show: (/** @type {string[]} */ ws) => { const w = need(); if (!w) return; const sp = ws[0] === 'all' ? [0, lenOf(w)] : span(w), t = text(w, sp); if (ws[0] === 'all') { cur().at = 0; cur().sel = null; } K.out(spanName(sp) + ' (' + cur().style.toUpperCase() + '): ' + t); if (!w.drum) U.console.prefill = '= ' + t; },
+  show: (/** @type {string[]} */ ws) => { const w = need(); if (!w) return; const sp = ws[0] === 'all' ? [0, lenOf(w)] : span(w), t = text(w, sp); if (ws[0] === 'all') { cur().at = 0; cur().sel = null; } K.out(spanName(sp) + ' (' + cur().style.toUpperCase() + '): ' + t); },
   rows: () => { const w = need(); if (!w) return; const sp = span(w), k = keyOf(); PH.rows(notesIn(w, sp).map((/** @type {any} */ o) => o.x), { key: k.key, from: sp[0], steps: sp[1] - sp[0] }).forEach((/** @type {string} */ r) => K.out(r)); },
   style: (/** @type {string[]} */ ws) => { const s = (ws[0] || '').toLowerCase().replace(/^interval$/, 'intervals').replace(/^note$/, 'notes');
     if (!/^(notes|intervals|tracker)$/.test(s)) return K.out('WRITTEN AS ' + cur().style.toUpperCase() + '. style notes, intervals OR tracker');

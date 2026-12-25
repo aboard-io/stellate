@@ -4553,7 +4553,7 @@
    "id": "1e068ae347",
    "text": "Every other kick",
    "at": [
-    "lessons/bounce:44 step(title)"
+    "lessons/bounce:43 step(title)"
    ]
   },
   {
@@ -5906,7 +5906,7 @@
    "id": "2601d09081",
    "text": "One frame changed. Does the same kick sound heavier?",
    "at": [
-    "lessons/bounce:56 say"
+    "lessons/bounce:55 say"
    ]
   },
   {
@@ -7870,7 +7870,7 @@
    "id": "327b90b2d4",
    "text": "In Paint, draw a splash on frame 1. Watch the landing again.",
    "at": [
-    "lessons/bounce:57 say"
+    "lessons/bounce:56 say"
    ]
   },
   {
@@ -10717,7 +10717,7 @@
    "id": "444caf39e3",
    "text": "Choose BACK to compare. The drummer never changes speed.",
    "at": [
-    "lessons/bounce:48 say"
+    "lessons/bounce:47 say"
    ]
   },
   {
@@ -13419,7 +13419,7 @@
    "id": "55de62fd4e",
    "text": "A different landing",
    "at": [
-    "lessons/bounce:50 step(title)"
+    "lessons/bounce:49 step(title)"
    ]
   },
   {
@@ -14462,7 +14462,7 @@
    "id": "5c5b75a49d",
    "text": "Choose NEXT. Keep tapping at the same speed.",
    "at": [
-    "lessons/bounce:42 say"
+    "lessons/bounce:41 say"
    ]
   },
   {
@@ -19003,7 +19003,7 @@
    "id": "77a1eb2274",
    "text": "Count four kicks. Tap the table each time the ball lands.",
    "at": [
-    "lessons/bounce:41 say"
+    "lessons/bounce:40 say"
    ]
   },
   {
@@ -24814,7 +24814,7 @@
    "id": "9c86da697b",
    "text": "Which kicks get a landing now? Count ONE two THREE four.",
    "at": [
-    "lessons/bounce:47 say"
+    "lessons/bounce:46 say"
    ]
   },
   {

@@ -232,58 +232,55 @@ declare var S88L: S88LibApi;
 
 // ======================================================================= state.js: window.S88State, the screen's state
 
-/** a scroll's state: a list's row (v), a text's (x, y) */
-interface ScrollPos { x?: number; y?: number; v?: number }
 /** a rectangle dragged out: x0, y0, x1, y1 */
 type DragBox = [number, number, number, number];
 /** the PERFORM page's REMIX */
 interface RemixUi { mode: string | null; len: number; hold: number; target: number; mix: number; seed: number; t0: number; seen?: number; bars: number; slice: number; amount: number; edit: number }
 /** a gesture being recorded on PERFORM */
 interface MotionUi { param: string; t0: number; pts: unknown[]; from: number; step0: number }
-/** the screen's state (S88State.U): what shows and where, the selection, the tools, the scrolls */
+/** the screen's state (S88State.U): what shows and where, the selection, the tools */
 interface UiState {
   page: string; track: number; pad: number; op: number; oct: number;
   // NOTES: tool 0 DRAW, 1 SELECT, 2 SUB; sel indexes into the notes; band, lline, sband: boxes and lines dragged out
   roll: {
     editCell?: { t: number; k: number; p: number; existing?: boolean;
       pendingCopy?:Op; copies?:WeakMap<Op,{source:number; target:number; from:number; to:number}> };
-    scroll: number; fscroll: number; fold: number; chord: number; view: number; tool: number; snap: number; sel: number[]; selKey: string;
+    fold: number; chord: number; view: number; tool: number; snap: number; sel: number[]; selKey: string;
     /** the pattern a surface has in front, whatever the track plays (C.front); null: the one it plays */
     pat: { t: number; p: number } | null;
     rhythm?: boolean;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;
-    band: DragBox | null; lane: number; ltool: number; lline: DragBox | null; mangle: number;
+    band: DragBox | null; lane: number; ltool: number; lline: DragBox | null;
     zoom: Record<'notes' | 'drum', { x: number; y: number }>; xs: number; lz: number; sub: number; sband: DragBox | null;
     /** a SUB's box being moved or resized */
     sedit: { want: SubRect; r: SubRect | null; k: number; drop: number } | null;
     /** the last tap on a note (a double tap) */
     tap: { i: number; t: number; x: number; y: number; gone: number } | null;
   };
-  words: { pick: number };
-  arrange: { zoom: number; scroll: number; follow: number; manualAt: number; at: number; view: number; stopBar?: number | null };
+  arrange: { at: number; view: number; stopBar?: number | null };
   table: {
     set: number; frame: number; tool: number; harm: number[]; view: number; aim: boolean;
     page: number; fresh: boolean; layer: number; zNow: number;
   };
-  sample: { loops: { start: number, end: number, score: number }[]; loopsOf: number; loopAt: number; cat: string | null; sel: string | number | null; q: string; audition: string | null; last: number; chopBy: number };
+  sample: { loops: { start: number, end: number, score: number }[]; loopsOf: number; loopAt: number; cat: string | null; sel: string | number | null; q: string; last: number; chopBy: number };
   /** AUDIO: the clip, the frames selected, the effect, GAIN, the recorder's in and out bars and count; drag: frames being swept */
   audio: { clip: number; sel: [number, number] | null; fx: number; gain: number; in: number; out: number; count: number; drag?: [number, number] | null; /** the splice's angle, ms (THE TAPE STUDIO) */ angle?: number; /** STRETCH: how many times longer, and its window (0 SHORT .. 2 LONG) */ by?: number; window?: number };
   mix: {
-    insertTrack: number; slot: number; scroll: number; busy: number;
+    insertTrack: number; slot: number; busy: number;
     /** MIX's view: 0 the strips, 1 THE STAGE (every track a point) */
     view: number;
     /** SMART MIX's report, open */
     smart: { report: any[]; master: any; notes: any; stub: boolean; n: number } | null;
-    /** the desk's (desk.js): pads open by track, the strip selected, A/B's two mixes */
-    pads: Record<number, boolean>; sel: { t?: number; pad?: number; g?: number } | null; ab: { cur: number; other: DeskMix } | null;
+    /** the desk's (desk.js): the strip selected, A/B's two mixes */
+    sel: { t?: number; pad?: number; g?: number } | null; ab: { cur: number; other: DeskMix } | null;
   };
   perform: {
-    held: Record<string, number>; targets: Record<string, number>; remix: RemixUi; record: number; play: number; hold: number;
+    held: Record<string, number>; targets: Record<string, number>; remix: RemixUi;
     motion: MotionUi | null; set: number; slide: number; open: number;
   };
   band: {
-    genre: string | null; seed: number; amount: number; said: string; sort: string; desc: number; q: string; reveal: string | null;
+    genre: string | null; seed: number; amount: number; sort: string; desc: number; q: string;
     members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;
   };
   files: { tab: number; kind: string; cat: string; q: string; feel: string; sel: number; songs: SongEntry[] | null; loading: boolean };
@@ -294,8 +291,8 @@ interface UiState {
     rackWide?: number;
     /** a list of the rack's modules: the one open to its knobs and jacks */
     rackOpen?: string;
-    /** the SPL view's: the text as typed (null: the design's own), what APPLY last said and its line */
-    text: string | null; terr: string; tline: number;
+    /** the SPL view's: the text as typed (null: the design's own) */
+    text: string | null;
     /** GENRE DESIGN's: the genre being designed, changed since saved, the search, the genre it was opened from */
     g: BandGenre | null; gdirty: number; gq: string; gsel: string;
     /** its view (PARTS THEMES SONG ABOUT), the theme and variation open on THEMES (0 the theme), the grid's zoom, the seed HEAR IT uses, SONG's scroll */
@@ -304,55 +301,48 @@ interface UiState {
     gdref?: { key: string, n: number, drums: Record<string, string> } | null; gset?: string;
     /** GENRE DESIGN's parts (section 49): the section picked (-1 none); the progression, theme and drum bar showing; the draft's own undo and redo */
     gsi?: number; gprog?: number; gtune?: number; gbeat?: number; gundo?: { key: string, g: string }[]; gredo?: { key: string, g: string }[] };
-  /** SPL (53): the script, its last run's output, the line that failed and why, the commands it ran */
-  spl: { src: string; out: string[]; err: string; line: number; ran: number; name: string; find: string; seek: number };
-  console: { open: number; log: { k: 'in' | 'out' | 'err' | 'say', s: string }[]; hist: string[]; at: { kind: 'section' | 'scene' | 'track' | 'pattern', i: number }[]; more: string[]; draft: string; hi: number; focus: number; scroll: number; n: number; cur: { at: number, unit: string, sel: number[] | null, style: string } | null; links: { label: string, line: string }[] | null; clip: { steps: number, notes: { s: number, n: number, l: number }[] } | null; prefill: string; tab: { stem: string | null, i: number, at: string } | null };
+  /** SPL (53): the script, its last run's output, any error, the commands it ran */
+  spl: { src: string; out: string[]; err: string; ran: number; name: string };
+  console: { open: number; log: { k: 'in' | 'out' | 'err' | 'say', s: string }[]; hist: string[]; at: { kind: 'section' | 'scene' | 'track' | 'pattern', i: number }[]; more: string[]; draft: string; hi: number; focus: number; n: number; cur: { at: number, unit: string, sel: number[] | null, style: string } | null; links: { label: string, line: string }[] | null; clip: { steps: number, notes: { s: number, n: number, l: number }[] } | null; tab: { stem: string | null, i: number, at: string } | null };
   more: Record<string, number>;
   /** each cube's view and turn, by its id; kept between visits */
   cubeView: Record<string, { v?: string, yaw?: number, pitch?: number }>;
   /** the selected place of each cube's path, by the cube's id */
   cubeSel: Record<string, number>;
   /** the cube laid over the page large (cube.focus, EXPAND), by its id; null: none */
-  cubeFocus: string | null; cubeGallery?: number; cubeRec: Record<string, number>; pathSel: number; pathPlace: number; pathAxis: number; pathEdit: number;
-  room: { won: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; undos: number; keys: number; tries: number; done: boolean[]; stats: { touches: number; secs: number }[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; hDo: number; found: number; counts: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; praised: number; pre: number; paused: number; coach?: string };
-  course: { demoAt?:number; staffTouch?: boolean; lanes?: boolean; open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number; hearing: string };
+  cubeFocus: string | null; cubeGallery?: number; cubeRec: Record<string, number>; pathAxis: number; pathEdit: number;
+  room: { won: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; keys: number; tries: number; done: boolean[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; pre: number; paused: number; coach?: string };
+  course: { open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number };
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
   midi: { tab: number; out: string[]; offset: number[]; clock: number[]; src: number; clockIn: string; web?: number };
   looper: { bar: number; loss?:boolean; deck?:number; lfo?:number };
   zones: { learn: { z: number; end: 'lo' | 'hi'; seen: number } | null; midi: number };
   /** notes held: on the screen's keyboard (by key id) and from the computer's keys */
   keys: { held: Record<string, number>; typed: Record<string, number> };
-  /** lists' scroll positions, by list id */
-  scrolls: Record<string, ScrollPos>;
   /** TAPE's frames swept, pixels */
   tapeSel: [number, number] | null;
-  /** the pop-over open, by id */
-  pop: string | null;
   chords: { p: number; sel: number; view: number; fifth?: number; walk?: { p: number, at: number[] } | null };
-  /** DRIVER: the table in focus, each table's row and scroll, the note AUDITION holds */
-  drv: { tab: number; row: number[]; scroll: number[]; held: { t: number; n: number } | null };
+  /** DRIVER: the table in focus, each table's row, the note AUDITION holds */
+  drv: { tab: number; row: number[]; held: { t: number; n: number } | null };
   chip: { mac: number; wave: number }; // CHIP (section 63)
   /** SOUND (57.9): the operator sound each operator was last loaded from, by sound and operator (its radar's ghost) */
   opFrom: Record<string, string>;
   /** SOUND: a TABLE operator's card shows its TONE (0) or its MORPH (1) */
   tableFace: number[];
-  modFocus: number; modScroll: number;
   /** the transport's statechart state (transport.js), set at start */
   transport: TransportState | null;
   // set by the pages when first used
-  /** NOTES: the mangle selected on each operator's chain */
-  opMangle?: Record<number, number>;
   /** SOUND: each operator's card, 'SOUND' or 'MANGLE' */
   opTab?: Record<number, string>;
   /** VOICE: the operator shown wide, and on which track; the throat shown */
   voiceWide?: number; voiceWideT?: number; voiceThroat: number; voiceValues?: number;
-  /** FM6 and FM4 (spec 70): the operator edited wide, on which track; the operator shown (1..6); MIDI in listened to */
-  fmWide?: number; fmWideT?: number; fmOp?: number; fmListen?: boolean; fmView?: number; fmBank?: FmBank | null; fmSlot: number;
+  /** FM6 and FM4 (spec 70): the operator edited wide, on which track; MIDI in listened to */
+  fmWide?: number; fmWideT?: number; fmListen?: boolean; fmView?: number; fmBank?: FmBank | null;
   /** the blocks' channel (ui/os/app/blocks.js) and the video page's (ui/os/app/video.js) */
   channel?: Record<string, any>;
-  vid?: { sel: number; view: number; fam: number; page: number; cue: number; full: number; box: number; clip: number; lib: number;
-    /** LIBRARY's kind (FILMS, PHOTOS), the photos' drawer and photo (43.37) */
-    libKind: number; photoCat: number; photo: number };
+  vid?: { sel: number; view: number; cue: number; clip: number; lib: number;
+    /** the photos' drawer and photo (43.37) */
+    photoCat: number; photo: number };
   /** PAINT (43.18, ui/os/app/paint.js) */
   paint?: PaintUi;
   /** HELP: the chapter, the command looked up, the page it came from */

@@ -449,7 +449,7 @@ song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].fm: added a list of 155
 ```
 
-See also: [`fm.import`](cmd-op.md#fm-import), [`fm.op`](cmd-op.md#fm-op), [`FM4`](ref-operators.md#fm4), [`sound`](lib-matrix.md#sound).
+See also: [`fm.import`](cmd-op.md#fm-import), [`FM4`](ref-operators.md#fm4), [`sound`](lib-matrix.md#sound).
 
 ## FM4
 
@@ -476,7 +476,7 @@ song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].fm: added a list of 116
 ```
 
-See also: [`fm.import`](cmd-op.md#fm-import), [`fm.op`](cmd-op.md#fm-op), [`FM6`](ref-operators.md#fm6), [`sound`](lib-matrix.md#sound).
+See also: [`fm.import`](cmd-op.md#fm-import), [`FM6`](ref-operators.md#fm6), [`sound`](lib-matrix.md#sound).
 
 ## PIANO
 

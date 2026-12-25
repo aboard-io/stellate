@@ -1,11 +1,10 @@
 // STELLATE 88 core: PAINT's palette, its colour cycling and the TV's graphics (docs/STELLATE88.md 43.18;
-// os/app/paint.js says how a panel and a command are added). First the maths, pure (a palette in, a new one out,
+// os/app/paint.js registers the tools). First the maths, pure (a palette in, a new one out,
 // nothing read from the screen or the clock, so node's tests load this file alone): a 12-bit colour's guns, SPREAD's
 // ramp, the colours a composite signal can carry and MAKE SAFE's pull toward grey, colour cycling as the chip turns a
-// clip's palette (the same rule, so the canvas's preview and the song's video agree) and the rows that twitter on an
-// interlaced set. Then the panels PALETTE, CYCLE and TV and their commands: each change to the picture's palette or
-// its cycles is one undo step, and an empty slot is made a picture first (one frame in the key colour). The drawing,
-// and the clock the preview turns by, are the screen's. Defines S88App.paint's
+// clip's palette and the rows that twitter on an
+// interlaced set. Then the commands: each change to the picture's palette or
+// its cycles is one undo step, and an empty slot is made a picture first (one frame in the key colour). Defines S88App.paint's
 // palette members (and module.exports in node: the maths).
 (function (root) {
 'use strict';
@@ -102,12 +101,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PM;
 const A = root.S88App; if (!A || !A.paint) return;
 const C = root.S88C, PT = A.paint, vid = A.vid, clamp = root.S88Host.clamp;
 Object.assign(PT, { palMaths: PM, cyclePal: PM.cyclePal, cycleAt: PM.cycleAt, spread: PM.spread, legal: PM.legal, illegal: PM.illegal, safe: PM.safe, safePal: PM.safePal, twitter: PM.twitter });
-// the screen's state of the panels (U.paint.opt, beside the tools' own): CYCLE's preview (on while the canvas turns the
-// colours) and the cycle shown; TV's twitter guide
-PT.cycleUi = () => { const o = PT.ui().opt; return /** @type {PaintCycleUi} */ (o.CYCLE || (o.CYCLE = { preview: 0, sel: 0 })); };
-PT.tvUi = () => { const o = PT.ui().opt; return /** @type {PaintTvUi} */ (o.TV || (o.TV = { twitter: 0 })); };
-// the safe areas' choices (U.paint.guides: 1 action, 2 title, 3 both) and the ready-made palettes
-PT.GUIDES = ['OFF', 'ACTION', 'TITLE', 'BOTH'];
+PT.cycleUi = () => { const o = PT.ui().opt; return /** @type {PaintCycleUi} */ (o.CYCLE || (o.CYCLE = { sel: 0 })); };
 PT.READY = ['DEFAULT', 'GREYS', 'TV SAFE'];
 /** @type {number[][]} */
 const ready = [];
@@ -143,10 +137,6 @@ PT.swapOps = (s, a, b) => {
   const fd = []; for (let k = 0; k < c.n; ++k) fd.push(vid.frameTo(PM.swapPx(PT.frameOf(s, slot, k) || blank(), a, b)));
   return vid.setOps(s, ['clips', slot], Object.assign({}, c, { pal, fd, data: '', n: fd.length }));
 };
-// ======================================================================= the panels (their drawing: the screen's)
-PT.panel({ key: 'PALETTE', name: 'PALETTE', tip: 'The picture\'s colours: red, green and blue, ramps, copies and swaps', order: 40 });
-PT.panel({ key: 'CYCLE', name: 'CYCLE', tip: 'Runs of the palette turned round as the picture plays', order: 50 });
-PT.panel({ key: 'TV', name: 'TV', tip: 'Safe areas, the key, twitter and the colours a TV can carry', order: 60 });
 // ======================================================================= the commands
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const has = (/** @type {CommandCtx} */ c) => !!PT.clip(c.s, PT.ui().slot);
@@ -175,18 +165,11 @@ C.defs('vid', [
   { id: 'paint.colour', args: { k: 'int', value: 'int' }, label: 'SET A COLOUR', noIcon: 'a number', tip: 'One of the picture\'s 256 colours set to a 12-bit red, green and blue',
     when: can, whyNot: FULL, gen: (c, r) => ({ k: rnd(r, 256), value: rnd(r, 4096) }),
     run: (c, a) => { const pal = PT.palOf(c.s).slice(); pal[clamp(a.k | 0, 0, 255)] = clamp(a.value | 0, 0, 4095); return PT.palOps(c.s, pal); } },
-  { id: 'paint.rampPreview', args: { value: 'int' }, label: 'TRY A RAMP', noIcon: 'a choice',
-    tip: (c, a) => ['Show the original colours', 'Preview the gradient between the two colours', 'Preview the gradient moving eight places per beat'][a.value] || 'Preview a gradient',
-    on: (c, a) => (PT.cycleUi().ramp || 0) === a.value,
-    when: (c, a) => !a.value || (Math.abs(PT.ui().fg - PT.ui().bg) >= 2 && (a.value !== 2 || nCyc(c) < PT.CYCLES)),
-    whyNot: () => Math.abs(PT.ui().fg - PT.ui().bg) < 2 ? 'Choose two colours with room between them' : 'The picture already has four cycles',
-    gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => { const o = PT.cycleUi(); o.ramp = clamp(a.value | 0, 0, 2); o.preview = 0; } },
   { id: 'paint.spread', args: { from: 'int?', to: 'int?', cycle: 'int?' }, label: 'SPREAD', icon: 'stairs', tip: (c, a) => a.cycle ? 'Keep the gradient and add its cycle to the picture' : 'Fill the colours between the drawing colour and background with a gradient',
     when: (c, a) => can(c) && (!a.cycle || nCyc(c) < PT.CYCLES) && Math.abs(byte(a.from, PT.ui().fg) - byte(a.to, PT.ui().bg)) >= 2, whyNot: (c, a) => !can(c) ? FULL : a.cycle && nCyc(c) >= PT.CYCLES ? 'The picture already has four cycles' : 'The drawing colour and the background must be two or more apart',
     gen: (c, r) => ({ from: rnd(r, 256), to: rnd(r, 256) }), run: (c, a) => {
       const u = PT.ui(), from = byte(a.from, u.fg), to = byte(a.to, u.bg), o = PT.cycleUi();
       const ops = PT.palOps(c.s, PM.spread(PT.palOf(c.s), from, to));
-      o.ramp = 0;
       if (!a.cycle) return ops;
       o.sel = nCyc(c);
       return vid.then(c.s, ops, s => PT.cycleOps(s, PT.cyclesOf(s).concat(PT.rampCycle(from, to))));
@@ -223,15 +206,6 @@ C.defs('vid', [
     when: (c, a) => kOf(c, a) >= 0 && kOf(c, a) < nCyc(c) && PT.ui().fg !== PT.ui().bg, whyNot: c => !nCyc(c) ? 'The picture has no cycles. + CYCLE adds one' : 'The drawing colour and the background are the same one',
     gen: (c, r) => nCyc(c) ? { k: rnd(r, nCyc(c)) } : null,
     run: (c, a) => { const k = kOf(c, a), u = PT.ui(); return PT.cycleOps(c.s, PT.cyclesOf(c.s).map((q, j) => j === k ? Object.assign({}, q, { lo: Math.min(u.fg, u.bg), hi: Math.max(u.fg, u.bg) }) : q)); } },
-  { id: 'paint.cyclePreview', args: {}, label: 'PREVIEW', icon: 'loop', tip: 'The canvas turns the colours as the picture will play, while it is lit',
-    on: () => !!PT.cycleUi().preview, gen: () => ({}), run: () => { const o = PT.cycleUi(); o.preview = o.preview ? 0 : 1; } },
-  // ---- the TV
-  { id: 'paint.guides', args: { value: 'int' }, label: 'SAFE AREAS', noIcon: 'a choice', tip: 'Guides over the picture for the edges a TV crops',
-    get: () => clamp(PT.ui().guides | 0, 0, 3), opts: () => PT.GUIDES.slice(), gen: (c, r) => ({ value: rnd(r, PT.GUIDES.length) }), run: (c, a) => { PT.ui().guides = clamp(a.value | 0, 0, 3); } },
-  { id: 'paint.key', args: {}, label: 'SHOW THE KEY', noIcon: 'its label', tip: 'Colour 0, the key, shown as a checker where the picture under will show',
-    on: () => !!PT.ui().key, gen: () => ({}), run: () => { const u = PT.ui(); u.key = u.key ? 0 : 1; } },
-  { id: 'paint.twitter', args: {}, label: 'TWITTER', noIcon: 'its label', tip: 'Mark the rows a line one pixel high would flicker on an interlaced TV',
-    on: () => !!PT.tvUi().twitter, gen: () => ({}), run: () => { const o = PT.tvUi(); o.twitter = o.twitter ? 0 : 1; } },
   { id: 'paint.makeSafe', args: {}, label: 'MAKE SAFE', icon: 'smooth', tip: 'Each colour too bright or too strong for TV pulled toward its own grey',
     when: c => can(c) && PM.illegal(PT.palOf(c.s)).length > 0, whyNot: c => !can(c) ? FULL : 'Every colour of the picture is legal for TV',
     gen: c => can(c) && PM.illegal(PT.palOf(c.s)).length ? {} : null, run: c => PT.palOps(c.s, PM.safePal(PT.palOf(c.s))) },
