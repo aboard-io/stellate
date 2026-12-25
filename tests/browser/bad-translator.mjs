@@ -50,6 +50,10 @@ try {
     const clean = async () => assert(await tracks() === was,'the song changed');
     const all = await heard();
     assert.deepEqual(all.map(q => q[0]),[-70,-35,0,35,70]);
+    const guide = p.locator('.bt-guide');
+    assert.match(await guide.textContent(),/Keep all adds/);
+    assert.match(await p.locator('.bt-speech').textContent(),/Press Play/);
+    assert.equal(await part('again').textContent(),'Try again');
     await shot('open');
 
     // One finger: tap for one, tap again for all.
@@ -61,6 +65,7 @@ try {
     assert.equal((await heard()).length,1);
     assert.equal(await part('keep').textContent(),'Keep one');
     await settle();
+    assert.match(await guide.textContent(),/Keep one replaces/);
     await shot('one');
     await part('written').click();
     assert(await part('keep').isDisabled());
@@ -103,11 +108,14 @@ try {
     assert.equal(await data('who'),'fitch');
     for (let i = 0; i < 5; i++) await p.keyboard.press('ControlOrMeta+z');
     await line('pell moss abbott fitch colin');
-    if (await data('who')) await person('fitch').press('Enter');
+    assert.equal(await data('mode'),'off');
+    assert(!await p.evaluate(() => S88.previewing()));
+    await person('fitch').press('Enter');
+    await person('fitch').press('Enter');
     assert.deepEqual(await heard(),all);
     await clean();
 
-    // Pardon, a round and a preset.
+    // Try again, a round and a preset.
     await part('again').click();
     assert.equal(await data('seed'),'8');
     assert.notDeepEqual(await heard(),all);
@@ -157,6 +165,7 @@ try {
     const count = await p.evaluate(() => S88.song.tracks[5].patterns.length);
     await part('keep').click();
     assert.equal(await p.evaluate(() => S88.song.tracks[5].patterns.length),count+5);
+    assert.match(await guide.textContent(),phone ? /More.*Pattern/ : /Pattern/);
     await shot('kept');
     await p.keyboard.press('ControlOrMeta+z');
     await clean();

@@ -53,12 +53,14 @@ function lanesOf(pat, origins) {
     if (lane.steps && lane.steps !== pat.len) return lane;
     const vals = lane.vals.map((v,i) => {
       const s = origins[i];
-      if (s == null || s === i) return v;
+      if (s == null) return v;
       if (lane.vals[s] !== -1 || origins[i-1] === s-1) return lane.vals[s] ?? v;
       // A hold at the join needs the value from the old approach.
       return lane.vals.slice(0,s).findLast(x => x !== -1) ?? -1;
     });
-    return { ...lane,vals };
+    if (!lane.handles) return { ...lane,vals };
+    const handles = origins.flatMap((s,i) => lane.handles.includes(s) ? [i] : []);
+    return { ...lane,vals,handles };
   });
 }
 
@@ -69,9 +71,9 @@ function usable(track, p) {
 }
 function target(c, a) {
   const t = a.t === undefined ? c.t : a.t;
-  const tr = c.s.tracks[t];
+  const tr = Number.isInteger(t) ? c.s.tracks[t] : undefined;
   const p = a.p === undefined ? (t === c.t ? c.p : tr?.cur ?? 0) : a.p;
-  return { t, p, tr, pat: tr?.patterns?.[p] };
+  return { t, p, tr, pat: Number.isInteger(p) ? tr?.patterns?.[p] : undefined };
 }
 
 // ------------------------------------------------------- heard, not written
@@ -80,35 +82,51 @@ function target(c, a) {
 let preview;
 function tuning(song,t) {
   const { key,scale,meter } = song;
-  return [key,scale,meter?.num,meter?.den,song.tracks[t]?.div].join('/');
+  return [key,scale,meter?.num,meter?.den,song.tracks[t]?.div,song.tracks[t]?.mode].join('/');
 }
-const recording = () => M.transport?.rec || M.rec || M.audioRec?.state
+const recording = () => M.transport?.rec || M.rec || M.audioRec?.state || M.audioRec?.armed
+  || window.S88Ops.get(M.song,['tapeTable','arm']) >= 0
   || ['ARMED','REC'].includes(M.tapeTable?.state) || M.tapeTable?.dub
-  || M.looper?.loops.some(l => ['REC','DUB'].includes(l.state) || l.pend === 'REC');
+  || M.looper?.loops.some(l => ['ARMED','REC','DUB'].includes(l.state) || ['REC','DUB'].includes(l.pend));
 
 /** Hear play(song) in place of the song. With nothing to try, OWNER lets go
  * of its own audition and leaves another room's alone. */
 function hold(owner, tried) {
-  if (!tried && preview && preview.owner !== owner) return;
+  if (tried && (!tried.pat || M.song.tracks[tried.t]?.patterns[tried.p] !== tried.pat))
+    tried = null;
+  if (!tried && preview?.owner !== owner) return;
   preview = tried && !recording() && !globalThis.document?.hidden
     ? { ...tried,owner,tuning:tuning(M.song,tried.t) } : null;
   M.commit?.();
 }
+function current({ t,p,pat,tuning:was }) {
+  return M.song.tracks[t]?.patterns[p] === pat && tuning(M.song,t) === was;
+}
 M.previewing = owner => !!preview && (!owner || preview.owner === owner);
 M.stopPreview = () => { if (preview) hold(preview.owner); };
 M.previewPattern = song => {
-  if (!preview) return song;
-  const { t,p,pat,play } = preview;
-  if (song.tracks[t]?.patterns[p] !== pat || tuning(song,t) !== preview.tuning)
-    return song;
-  return play(song);
+  if (!preview || song !== M.song) return song;
+  if (current(preview) && !recording() && !globalThis.document?.hidden) {
+    try { return preview.play(song); }
+    catch (error) { console.error(error); }
+  }
+  M.stopPreview();
+  return song;
 };
 window.S88Doc.listeners.push((why,ops) => {
   if (!preview) return;
-  const { t,p,pat } = preview;
-  if (why === 'load' || ops.some(op => !op.path.length)
-      || M.song.tracks[t]?.patterns[p] !== pat) M.stopPreview();
+  if (['load','undo','redo'].includes(why) || ops.some(op => !op.path.length)
+      || !current(preview) || recording()) abandon();
 });
+
+// The room's own cleanup may never run after an uncaught exception.
+function abandon() {
+  if (!preview) return;
+  M.stopPreview();
+  M.flush?.();
+}
+for (const event of ['pagehide','error','unhandledrejection'])
+  window.addEventListener?.(event,abandon);
 
 A.audition = { nearest,scaleOf,gather,carry,grid,lanesOf,usable,target,tuning,hold };
 })();

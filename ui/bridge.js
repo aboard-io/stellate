@@ -297,6 +297,11 @@ const onEvent = (name, fn) => (juce || /** @type {S88WebApi} */ (web)).addEventL
 const invoke = call;
 call = (cmd, ...args) => {
   if (privatePlayback()) {
+    if (cmd === 'transport' && args[0]?.rec) {
+      M.stopPreview?.();
+      M.flush();
+    }
+    if (cmd === 'loopKeep') return Promise.resolve(-1);
     if (['render','bake','getSong','recordLane'].includes(cmd)) return Promise.resolve(null);
     if (['audioRecord','audioCube','startResample','slicesToKit','loopCapture'].includes(cmd)
         || (cmd === 'loop' && ['REC','DUB','CYCLE'].includes(args[1]))
@@ -596,10 +601,6 @@ for (const k of ['mode', 'rec', 'metro', 'quant'])
   Object.defineProperty(M.transport, k, {
     get: () => T[k], enumerable: true,
     set: v => {
-      if (k === 'rec' && v && privatePlayback()) {
-        M.stopPreview?.();
-        M.flush();
-      }
       T[k] = v;
       call('transport', { [k]: v });
     },
@@ -673,7 +674,10 @@ function onStatus(raw) {
   st.pool.forEach((v, t) => { M.pool[t] = v; });
   Object.assign(T, st.transport);
   // A host can arm recording without going through the transport setter.
-  if (M.previewing?.() && (T.rec || st.resample || st.audioRec?.state)) {
+  const capture = (/** @type {string | null} */ x) => x === 'ARMED' || x === 'REC' || x === 'DUB';
+  if (M.previewing?.() && (T.rec || st.resample || st.audioRec?.state
+      || st.audioRec?.armed || st.tapeTable?.dub || capture(st.tapeTable?.state)
+      || st.looper?.loops?.some(/** @param {LoopState} l */ l => capture(l.state) || capture(l.pend)))) {
     M.stopPreview?.();
     M.flush();
   }
@@ -682,7 +686,8 @@ function onStatus(raw) {
   M.singer = Math.max(0, Math.min(1, (st.speechNow.f1 - 250) / 500)) * 2 - 1;
   // where each track's pattern is (not the song's: M.playSteps), and the pattern the engine plays (the song's, as an op)
   for (let t = 0; t < MAXT; ++t) M.playSteps[t] = t < n && st.playStep[t] >= 0 ? st.playStep[t] : -1;
-  if (M.song) {
+  // The audition can override the current pattern even on a real track.
+  if (M.song && !privatePlayback()) {
     /** @type {EngineOp[]} */
     const ops = [];
     M.song.tracks.forEach((tr, t) => { if (t < n && st.cur[t] !== tr.cur && tr.patterns[st.cur[t]]) ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); });
@@ -714,10 +719,15 @@ function onStatus(raw) {
     const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
     M.looper.monitor = !!lp.monitor; M.looper.io = lp.io | 0; M.looper.trim = lp.trim | 0; M.looper.late = lp.late | 0;
     // A queued status from the previous song must never erase incoming takes.
-    if (M.onLoops && !commitTimer && sentRevision === receivedRevision) M.onLoops();
+    if (M.onLoops && !privatePlayback() && !commitTimer && sentRevision === receivedRevision) M.onLoops();
   }
   M.postNow = st.post || null; // (docs/POST-OFFICE.md)
-  if (st.tapeTable) { M.tapeTable = st.tapeTable; M.tapeTable.when = performance.now(); if (M.onTapeTable && !commitTimer && sentRevision === receivedRevision) M.onTapeTable(); }
+  if (st.tapeTable) {
+    M.tapeTable = st.tapeTable;
+    M.tapeTable.when = performance.now();
+    if (M.onTapeTable && !privatePlayback() && !commitTimer && sentRevision === receivedRevision)
+      M.onTapeTable();
+  }
   if (st.audioRec) { Object.assign(M.audioRec, st.audioRec); if (st.audioRec.media !== mediaVersion) { mediaVersion = st.audioRec.media; refreshTakes(); } }
   if (samplesVersion >= 0 && st.samplesVersion !== samplesVersion) refreshSamples();
   syncCards();

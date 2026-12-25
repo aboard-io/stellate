@@ -41,11 +41,12 @@ let page;
 function stop() {
   if (!page) return;
   cancelAnimationFrame(page.frame);
-  page.dispose();
-  root.S88Plain.closeMenu();
   root.S88App.mishear.listen();
   root.S88.flush();
+  const old = page;
   page = null;
+  old.dispose();
+  root.S88Plain.closeMenu();
 }
 
 function mount(el, host) {
@@ -118,6 +119,10 @@ function mount(el, host) {
     write(keep,msg(all ? 'mishear-keep-all' : 'mishear-keep'));
     keep.title = msg(all ? 'mishear-keep-all-help' : 'mishear-keep-help');
     keep.disabled = !route || who === 'written' || !on;
+    const hint = all ? 'mishear-add' : who === 'written' ? 'mishear-compare' : 'mishear-replace';
+    write(guide,!route ? '' : !on ? msg('mishear-off') : msg(hint));
+    guide.hidden = !route;
+    keep.setAttribute('aria-description',keep.title);
     lastX = undefined;
     until = spoken = 0;
   }
@@ -203,12 +208,31 @@ function mount(el, host) {
   const keep = button('keep',() => {
     const all = who == null, args = all ? { t,p } : { t,p,who };
     const id = all ? 'mishear.keepAll' : 'mishear.keep';
-    if (C.exec(id,args) === false) { write(status,C.whyNot(id,args)); return; }
+    if (!M.previewing('mishear') || pattern() !== source || signatureOf() !== signature) {
+      retire();
+      refresh();
+      return;
+    }
+    if (C.exec(id,args) === false) {
+      const why = C.whyNot(id,args);
+      write(status,why);
+      write(guide,why);
+      return;
+    }
     const said = all ? msg('mishear-kept-all',{ count:route.players.length,track:track().name })
       : msg('mishear-kept',{ name:nameOf(who) });
-    if (!all) { who = 'written'; refresh(); }
-    aside(said,4200);
-    write(status,said);
+    if (all) {
+      const phone = root.matchMedia('(max-width: 1040px)').matches;
+      const next = msg(phone ? 'mishear-next-phone' : 'mishear-next');
+      write(guide,next);
+      aside(said,4200);
+      write(status,said+' '+next);
+    } else {
+      who = 'written';
+      refresh();
+      write(guide,said);
+      write(status,said);
+    }
   });
   const extra = h('div',{ class:'bt-extra',id:'bt-extra' },how,lines,which);
   const more = button('more',() => {
@@ -297,8 +321,9 @@ function mount(el, host) {
 
   const stage = h('div',{ class:'bt-stage' },picture,written,
     [...people.values()].map(q => q.frame),home,[...people.values()].map(q => q.el),speech,status,account);
-  const box = h('section',{ class:'pl bt','aria-describedby':'bt-account' },
-    h('div',{ class:'bt-bar' },onMenu,again,keep,more,extra),stage);
+  const guide = h('div',{ class:'bt-guide',id:'bt-guide' });
+  const box = h('section',{ class:'pl bt','aria-describedby':'bt-guide bt-account' },
+    h('div',{ class:'bt-bar' },onMenu,again,keep,more,extra),guide,stage);
   el.replaceChildren(box);
 
   // ----------------------------------------------------------- the drawing
@@ -409,10 +434,11 @@ function mount(el, host) {
   }
   function talk(ms) {
     const k = route ? speaker : -1;
-    const line = !route ? msg('mishear-empty') : ms < until ? remarkNow : !on ? msg('mishear-off')
+    const line = !route ? msg('mishear-empty') : ms < until ? remarkNow : !on ? msg('mishear-idle')
       : who === 'written' ? msg('mishear-written-says')
-      : k >= 0 ? remark(route,k,speakerAt) : msg('mishear-idle');
-    if (speech.lastElementChild.textContent === line || ms-spoken < 1500 && ms >= until) return;
+      : k >= 0 ? remark(route,k,speakerAt)
+      : who ? msg('mishear-'+who+'-rule') : msg('mishear-start');
+    if (speech.lastElementChild.textContent === line || spoken && ms-spoken < 1500 && ms >= until) return;
     spoken = ms;
     write(speech.lastElementChild,line);
     write(speech.firstElementChild,route && ms >= until && on && k >= 0 && who !== 'written'
@@ -421,7 +447,7 @@ function mount(el, host) {
 
   // ------------------------------------------------- when it stops being so
   function retire() {
-    M.stopPreview();
+    A.mishear.listen();
     on = false;
     signature = null;
   }
@@ -462,8 +488,9 @@ function mount(el, host) {
     if (route) play(ms);
     talk(ms);
   }
-  refresh();
   page = { box,dispose,frame:requestAnimationFrame(tick) };
+  try { refresh(); }
+  catch (error) { stop(); throw error; }
 }
 
 root.S88BadTranslator = { mount,stop,describe,version,remark };

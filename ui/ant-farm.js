@@ -40,11 +40,12 @@ let page;
 function stop() {
   if (!page) return;
   cancelAnimationFrame(page.frame);
-  page.dispose();
-  root.S88Plain.closeMenu();
   root.S88App.ants.listen();
   root.S88.flush();
+  const old = page;
   page = null;
+  old.dispose();
+  root.S88Plain.closeMenu();
 }
 
 function mount(el, host) {
@@ -103,7 +104,7 @@ function mount(el, host) {
   }
   function audition() {
     ants.listen(t,p,source,before || kept ? null : route);
-    if (route && !kept && !M.previewing()) before = true;
+    if (route && !kept && !M.previewing('ants')) before = true;
     box.dataset.mode = kept ? 'kept' : before ? 'original' : 'plan';
     stage.classList.toggle('original',before);
     write(compare,msg(before ? 'ants-listen' : 'ants-original'));
@@ -167,6 +168,11 @@ function mount(el, host) {
   });
   compare.title = msg('ants-compare');
   const keep = button('keep',() => {
+    if (!M.previewing('ants') || pattern() !== source || signatureOf() !== signature) {
+      retire();
+      refresh();
+      return;
+    }
     if (C.exec('ants.keep',{ t,p }) === false) {
       write(status,C.whyNot('ants.keep',{ t,p }));
       return;
@@ -275,7 +281,7 @@ function mount(el, host) {
     art.eyes.setAttribute('transform',`translate(0 ${look*4})`);
   }
   function retire() {
-    M.stopPreview();
+    A.ants.listen();
     before = true;
     kept = null;
     signature = null;
@@ -312,7 +318,7 @@ function mount(el, host) {
       t = 0;
       p = best(t) ?? 0;
     }
-    if (pattern() !== source || (route && !before && !kept && !M.previewing())) retire();
+    if (pattern() !== source || (route && !before && !kept && !M.previewing('ants'))) retire();
     if (signatureOf() !== signature) refresh();
     if (!width || !height) return;
     if (!art) print();
@@ -331,8 +337,9 @@ function mount(el, host) {
     if (route && (step !== lastStep || (step != null && !calm.matches)))
       walk(step,ms);
   }
-  refresh();
   page = { box,dispose,frame:requestAnimationFrame(tick) };
+  try { refresh(); }
+  catch (error) { stop(); throw error; }
 }
 
 root.S88AntFarm = { mount,stop,minutes,position,describe };

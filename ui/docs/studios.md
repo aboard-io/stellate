@@ -462,8 +462,8 @@ Table: The line
 | **Mrs Pell** | Hears every leap as a step. |
 | **Mr Moss** | Comes in a beat late, and leaves something out to catch up. |
 | **Mrs Abbott** | Only remembers the end. |
-| **Miss Fitch** | Is certain that it was a waltz. |
-| **Colin** | Brings every bar home to the first note of the scale. |
+| **Miss Fitch** | Accents every third beat like a waltz. |
+| **Colin** | Ends on the first note of the scale. On busy melodies he does it every bar. |
 
 To pass a pattern along:
 
@@ -472,11 +472,14 @@ To pass a pattern along:
    You hear the players in turn, from left to right. The song keeps its own notes.
 3. Tap a player to hear their version alone. Tap again for everybody.
 4. Drag a player to another place in the line, or to **Home**. Tap a face beside the door to ask them back.
-5. Press **Pardon?** to have it said again. The details change, and the habits stay.
-6. Press **Keep one** to write the version you hear into the pattern, or **Keep all** to add every version as a new pattern.
-   One undo takes it back.
+5. Press **Try again** for another version. Each player keeps the same habit.
+6. With one player selected, press **Keep one** to replace the pattern.
+   With the whole line selected, press **Keep all** to add new patterns and leave the original in place.
+   Find the new versions under **Pattern**. One undo takes back either choice.
 
-In a frame, a blue note differs from what that player was told, and a dotted one was left out. **As a round** has the players come in over each other, a bar apart.
+A blue note changed in pitch, time, length or loudness. A dotted outline marks a note left out. Tap **As written** to compare with the original.
+
+Choose **As a round** to hear the players overlap. Each plays twice. They start a bar apart, or half a pattern apart for a short tune.
 
 They stay in the scale and the meter of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
 

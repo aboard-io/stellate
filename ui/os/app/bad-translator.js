@@ -20,8 +20,8 @@ const valid = n => Number.isInteger(n) && n >= 0 && n <= 65535;
 function lineOf(x) {
   if (typeof x === 'string')
     x = Object.hasOwn(presets,x) ? presets[x] : x.split(/[\s,]+/).filter(Boolean);
-  const ok = Array.isArray(x) && x.length > 0 && new Set(x).size === x.length
-    && x.every(who => cast.includes(who));
+  const ok = Array.isArray(x) && x.length > 0 && x.length <= cast.length
+    && new Set(x).size === x.length && [...x].every(who => cast.includes(who));
   return ok ? [...x] : null;
 }
 function settings(song, args = {}) {
@@ -70,10 +70,13 @@ const errors = {
       const places = row.map((_,i) => i).slice(half).filter(i => late(i).length);
       const skips = places.filter(i => late(i).length < i);
       const from = skips.length ? skips : places;
+      // A pickup packed against the bar line cannot afford the delay.
+      if (!from.length && late(row.length).length < row.length) {
+        out.push(...row.map(q => as(q,scale)));
+        continue;
+      }
       const i = from.length ? from[Math.floor(vote()*from.length)] : row.length;
-      const played = [...late(i),...row.slice(i).map(q => as(q,scale))];
-      // (a note with no room to be late in is on time)
-      out.push(...played.length ? played : row.map(q => as(q,scale)));
+      out.push(...late(i),...row.slice(i).map(q => as(q,scale)));
     }
     return out;
   },
@@ -96,35 +99,40 @@ const errors = {
   // Miss Fitch knows it was a waltz. In three she is right.
   fitch(heard,{ scale,pulse,len,num,vote }) {
     if (num%3 === 0) return heard.map(q => as(q,scale));
-    const long = vote() < .35; // one, and three: the second beat is held
+    const long = vote() < .35;
     const out = [];
-    for (let bar = 0; bar < len; bar += 3*pulse) {
-      const end = Math.min(bar+3*pulse,len), here = within(heard,bar,end);
-      for (let s = bar; s < end; s += pulse) {
-        const strong = s === bar;
-        if (long && s === bar+pulse) continue;
-        const new_ = within(here,s,s+pulse);
-        const over = heard.findLast(q => q.s < s && ends(q) > s);
-        const q = new_.length ? new_.reduce((a,b) => b.v > a.v ? b : a)
-          : over ?? here.findLast(q => q.s < s) ?? here[0];
-        if (!q) break;
-        const load = say(q,s,q.n,scale,Math.max(q.s,over === q ? s : 0));
-        const again = out.at(-1)?.from === q.s;
-        const l = strong ? (long ? 2*pulse : pulse) : pulse/2;
-        load.voices = load.voices.map(v => {
-          v = { ...v,l,o:0,v:clamp((v.v ?? 100)*(strong ? 1.2 : .68)) };
-          if (again) { delete v.ph; delete v.x; if (v.w) v.w = '-'; }
-          return v;
-        });
-        load.l = Math.min(l,len-s);
-        load.v = Math.max(...load.voices.map(v => v.v));
-        out.push(hush(load,len-s));
+    for (let s = 0; s < len; s += pulse) {
+      const strong = s%(3*pulse) === 0;
+      const last = out.at(-1);
+      if (long && s%(3*pulse) === pulse && last?.s === s-pulse) continue;
+      // Keep the contour when the loudest attacks repeat one pitch.
+      // Re-accent a sustained instrument only on one. Leave words,
+      // chords and slides ringing, and never borrow from a future beat.
+      const beat = within(heard,s,s+pulse);
+      if (!beat.length && strong && heard.length > 1) {
+        const held = heard.findLast(q => q.s < s);
+        const v = held?.voices[0];
+        if (held?.voices.length === 1 && ends(held) > s && !v.w && !v.ph && !v.g && !v.x)
+          beat.push(held);
       }
+      if (!beat.length) continue;
+      const moving = beat.filter(q => q.n !== last?.n);
+      const q = (moving.length ? moving : beat).reduce((a,b) => b.v > a.v ? b : a);
+      const load = say(q,s,q.n,scale,Math.max(s,q.s));
+      const length = strong ? (long ? 2*pulse : pulse) : pulse/2;
+      load.voices = load.voices.map(v => ({
+        ...v,l:Math.max((v.l ?? 1)-Math.max(0,s-q.s),length),
+        v:clamp((v.v ?? 100)*(strong ? 1.2 : .68)),
+      }));
+      load.l = Math.max(...load.voices.map(v => v.l));
+      load.v = Math.max(...load.voices.map(v => v.v));
+      out.push(load);
     }
     return out;
   },
 
-  // Colin always goes home. The last note of every bar is the tonic, by step.
+  // Colin resolves a moving line each bar. Give slow phrases and
+  // chords room to breathe until their final cadence.
   colin(heard,{ scale,span,len,key,vote }) {
     const roots = scale.filter(n => n%12 === key);
     const out = heard.map(q => as(q,scale));
@@ -132,14 +140,19 @@ const errors = {
     for (let a = 0; a < len; a += span) {
       const row = out.filter(q => q.s >= a && q.s < a+span);
       if (!row.length) continue;
-      const put = (q,n) => { out[out.indexOf(q)] = { ...q,...carry(q,scale,n) }; };
-      const last = row.at(-1), home = nearest(roots.length ? roots : [heard[0].n],last.n);
+      const last = row.at(-1);
+      const moving = row.length > 2 && row.every(q => q.voices.length === 1);
+      if (!moving && last !== out.at(-1)) continue;
+      const home = nearest(roots.length ? roots : [heard[0].n],last.n);
       const by = scale[scale.indexOf(home)+way] ?? home;
-      if (row.length > 2) put(row.at(-2),by);
+      if (moving) {
+        const prev = row.at(-2);
+        out[out.indexOf(prev)] = carry(prev,scale,by);
+      }
       const rest = Math.min(a+span,len)-last.s;
       const settled = { ...last,l:Math.max(last.l,rest) };
       settled.voices = last.voices.map(v => ({ ...v,l:Math.max(v.l ?? 1,rest) }));
-      out[out.indexOf(last)] = { ...settled,...carry(settled,scale,home) };
+      out[out.indexOf(last)] = carry(settled,scale,home);
     }
     return out;
   },
@@ -147,12 +160,13 @@ const errors = {
 const clamp = v => Math.max(1,Math.min(127,Math.round(v)));
 
 // Notes that did not overlap when they were heard do not begin to.
-function settle(row, heard) {
+function settle(row, heard, len) {
   row.sort((a,b) => a.s-b.s);
-  const tied = new Set(heard.filter((q,i) => ends(q) > (heard[i+1]?.s ?? Infinity)).map(q => q.s));
+  const tied = new Set(heard.filter((q,i) => ends(q) > (heard[i+1]?.s ?? len)).map(q => q.s));
   return row.map((q,i) => {
-    const next = row[i+1];
-    return next && ends(q) > next.s && !tied.has(q.from) ? hush(q,next.s-q.s) : q;
+    const next = row[i+1]?.s ?? len;
+    if (ends(q) <= next || tied.has(q.from)) return q;
+    return hush(q,next-q.s);
   });
 }
 function originsOf(row, len) {
@@ -184,11 +198,16 @@ function pass(pat, song, options = {}) {
   const place = { scale,pulse,span,len,num:song.meter?.num ?? 4,key:song.key ?? 0 };
   let heard = written, lanes = pat.lanes || [];
   const players = line.map(who => {
-    const row = settle(errors[who](heard,{ ...place,vote:dice(seed,who) }),heard);
+    const row = settle(errors[who](heard,{ ...place,vote:dice(seed,who) }),heard,len);
     const kept = new Set(row.map(q => q.from));
     const left = heard.filter(q => !kept.has(q.s));
     lanes = lanesOf({ len,lanes },originsOf(row,len));
-    const loads = row.map(q => ({ ...q,new:q.s !== q.from || q.n !== q.was }));
+    const original = new Map(heard.map(q => [q.s,q]));
+    const loads = row.map(q => {
+      const before = original.get(q.from);
+      const changed = q.s !== q.from || q.n !== before.n || q.v !== before.v || q.l !== before.l;
+      return { ...q,new:changed };
+    });
     const player = { who,loads,left,lanes,notes:loads.flatMap(q => q.voices) };
     heard = loads;
     return player;
@@ -224,7 +243,7 @@ function turns(route, k) {
 const variants = (len,vars) => ({ notes:vars[0].notes,
   subs:[{ s:0,len,lo:0,hi:127,sel:0,vars }] });
 const roomFor = (song,n) =>
-  song.tracks.length+n <= (song.limits?.tracks || M.MAX_TRACKS);
+  song.tracks.length+n <= Math.min(song.limits?.tracks || M.MAX_TRACKS,M.MAX_TRACKS);
 
 /** the song with the line playing it. Each player is a track of their own, with
  * the instrument of this one, so that nobody has to stop for anybody. */
@@ -248,14 +267,20 @@ function perform(song, t, p, route, who) {
   // Count the times round from the start of the song, not of the section, or
   // a short section would never get to the end of the line.
   const clock = parts.length > 1 ? { clock:'FREE' } : {};
-  const free = (...path) => parts.length > 1 ? [O.set([...path,'clock'],'FREE')] : [];
   // A song with no room for the line hears it from the track itself.
   if (!roomFor(song,parts.length)) {
     const [first] = parts[0];
     const all = parts.length < 2 ? first : { ...first,...variants(len,
       first.subs[0].vars.map((_,i) => ({ rep:1,
         notes:parts.flatMap(([q]) => q.subs[0].vars[i].notes) }))) };
-    return O.applyAll(song,[O.set(['tracks',t,'patterns',p],all),...free('tracks',t)]);
+    // Play the chosen pattern even in scenes where this track rests.
+    const ops = [O.set(['tracks',t,'patterns',p],all),O.set(['tracks',t,'cur'],p)];
+    if (parts.length > 1) ops.push(O.set(['tracks',t,'clock'],'FREE'));
+    song.scenes?.forEach((sc,i) => {
+      const pats = Array.from({ length:song.tracks.length },(_,j) => j === t ? p : sc.pats[j] ?? -1);
+      ops.push(O.set(['scenes',i,'pats'],pats));
+    });
+    return O.applyAll(song,ops);
   }
   const level = (tr.level ?? 80)*(k < 0 && who == null && route.how === 'round' ? .7 : 1);
   const quiet = tr.patterns.map(q => ({ ...q,notes:[],mangles:[],subs:[] }));
@@ -285,9 +310,10 @@ const write = (t,p,pat,q) => {
 const save = (s,next) => [O.get(s,['labs'])
   ? O.set(['labs','mishear'],next) : O.set(['labs'],{ mishear:next })];
 
+const commandLine = line => typeof line === 'string' && lineOf(line);
 function problem(c, a) {
   const bad = a.seed !== undefined && !valid(a.seed)
-    || a.line !== undefined && !lineOf(a.line)
+    || a.line !== undefined && !commandLine(a.line)
     || a.how !== undefined && !hows.includes(a.how);
   return bad ? msg('mishear-invalid') : '';
 }
@@ -328,7 +354,7 @@ C.defs('mishear',[
     } },
   { id:'mishear.line',args:{ line:'str' },writes:['labs'],icon:'singer',
     label:() => msg('mishear-line'),tip:() => msg('mishear-line-help'),
-    when:(c,a) => !!lineOf(a.line),whyNot:(c,a) => lineOf(a.line) ? '' : msg('mishear-invalid'),
+    when:(c,a) => !!commandLine(a.line),whyNot:(c,a) => commandLine(a.line) ? '' : msg('mishear-invalid'),
     gen:(c,r) => ({ line:pick(r,Object.keys(presets)) }),
     run:(c,a) => save(c.s,settings(c.s,{ line:a.line })) },
   { id:'mishear.move',args:{ who:'str',to:'int' },writes:['labs'],icon:'singer',

@@ -13,6 +13,13 @@
 .bt .pl-b svg { flex: none }
 .bt [data-k=on], .bt [data-k=pattern] { max-width: 20vw }
 .bt [data-k=more] { display: none }
+.bt-guide {
+  text-align: center;
+  text-wrap: balance;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
 .bt-stage {
   flex: 1 1 0;
   min-height: 0;
@@ -40,7 +47,7 @@
   transition: left .28s, top .28s;
 }
 .bt .bt-written { border-radius: 2px; box-shadow: 0 0 0 2.5px #3b1a12 }
-.bt-frame > b { position: absolute; left: 11px; top: 4px; font: 700 14px/1.2 inherit; font-weight: 700 }
+.bt-frame > b { position: absolute; left: 11px; top: 4px; font-size: 14px; line-height: 1.2; font-weight: 700 }
 .bt-frame svg { position: absolute; inset: 0 }
 .bt-now { opacity: 0 }
 .playing .bt-now { opacity: 1 }
@@ -119,7 +126,8 @@
   .bt { padding: 6px; gap: 6px }
   .bt-bar, .bt-extra { flex-wrap: wrap; gap: 6px }
   .bt .pl-b { padding: 0 8px !important; gap: 3px; font-size: 13px }
-  .bt [data-k=on] { max-width: 34vw }
+  .bt [data-k=on] { max-width: min(34vw, 100vw - 250px) }
+  .bt-guide { font-size: 13px }
   .bt [data-k=pattern] { max-width: 34vw }
   .bt [data-k=more] { display: inline-flex }
   .bt-extra { display: none; width: 100% }

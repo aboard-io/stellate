@@ -187,7 +187,17 @@ let canHits = null;
 /** @type {Map<string, boolean>} */
 const canCache = new Map();
 /** @param {CommandArgs | undefined} a */
-const argKey = a => { if (!a) return ''; let s = ''; for (const k in a) { const v = a[k]; if (typeof v !== 'function') s += k + '=' + (v && typeof v === 'object' ? JSON.stringify(v) : v) + ';'; } return s; };
+const argKey = a => {
+  if (!a) return '';
+  let s = '';
+  for (const k in a) {
+    const v = a[k];
+    if (typeof v === 'function') continue;
+    const val = typeof v === 'number' ? String(v) : JSON.stringify(v);
+    s += k + '=' + val + ';';
+  }
+  return s;
+};
 C.can = (id, args) => {
   const c = reg.get(id); if (!c) return false; if (!c.when) return true;
   { const f = Host.frame(); if (canHits !== f) { canCache.clear(); canHits = f; } }
@@ -292,7 +302,7 @@ C.checkArgs = (id, args) => {
   for (const k in a) {
     if (a[k] === undefined) continue;
     if (k === 'value' && (c.value || c.prompt) && !decl.value) continue;
-    const t = decl[k]; if (!t) { out.push(id + ': takes no ' + k); continue; }
+    const t = Object.hasOwn(decl,k) && decl[k]; if (!t) { out.push(id + ': takes no ' + k); continue; }
     if (!t.replace(/\?$/, '').split('|').some(x => { const f = TYPES[x]; if (!f) throw new Error(id + ': no type ' + x); return f(a[k]); })) out.push(id + ': ' + k + ' is ' + JSON.stringify(a[k]) + ', not ' + t);
   }
   for (const k in decl) if (!decl[k].endsWith('?') && a[k] === undefined) out.push(id + ': needs ' + k);
