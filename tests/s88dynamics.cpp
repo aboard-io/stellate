@@ -56,6 +56,27 @@ void compP(float* p, double thr, double ratio, double atkMs, double relMs) {
 } // namespace
 
 int main() {
+    {
+        InsertProc ip;
+        ip.prepare(SR, false, true, true);
+        ip.provisionRing(INS_SURGICAL);
+        InsertSlot s;
+        s.type = INS_SURGICAL;
+        for (int k = 0; k < insertCapacity; ++k) s.p[k] = insertUnset(s.type, k);
+        s.p[6] = 25;
+        s.on = 0;
+        check(!ip.inPath(s, true), "disabled EQ is out of the path");
+        // Leave a marker in the detector between two planning calls. A second reset erases it.
+        float l[BLOCK] = {1}, r[BLOCK] = {}, meters[16];
+        s.on = 1;
+        ip.process(s, l, r, BLOCK, Clock{}, 1);
+        s.on = 0;
+        ip.bandMeters(meters);
+        check(meters[8] > -120, "EQ detector marker");
+        check(!ip.inPath(s, true), "disabled EQ stays out of the path");
+        ip.bandMeters(meters);
+        check(meters[8] > -120, "planning a cold slot does not clear EQ memory again");
+    }
     for (const float mix : {0.f, 25.f, 100.f}) {
         InsertProc normal, listen;
         normal.prepare(SR); listen.prepare(SR); listen.listen(true);

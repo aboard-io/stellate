@@ -143,7 +143,18 @@
 
 /* The selected point has a second grip for Q. Its gain is a separate
    keyboard slider at the same position, sharing the two-axis touch area. */
-.eq-tabs { display: grid; grid-template-columns: repeat(8, minmax(44px, 1fr)); overflow: auto }
+.ff-main > .eq-tabs { flex: none; min-width: 0 }
+.pl .eq-toggle { min-height: 44px; min-width: 44px }
+.pl .ff-set > .eq-toggle { align-self: center; padding-inline: 4px; white-space: normal }
+.eq-slope .ff-seg { flex-wrap: wrap }
+.eq-slope .ff-seg button { min-width: 44px }
+.eq-display { display: flex; flex: none; flex-wrap: wrap; gap: 4px; align-items: center; margin: 10px 0 8px; padding-top: 8px; border-top: 1px solid var(--pl-line) }
+.pl .ff .eq-toggle[aria-pressed=true] { background: var(--f); color: white; text-decoration: underline }
+.eq-output {
+  display: flex; gap: 4px; margin-inline-start: auto;
+  padding-inline-start: 6px; border-inline-start: 1px solid var(--pl-line);
+}
+.eq-tabs { display: grid; grid-template-columns: repeat(8, minmax(44px, 1fr)) }
 .pl .eq-tabs button { min-height: 44px; border-radius: 12px; font-weight: 700 }
 .pl .eq-tabs button[aria-pressed=true] { color: white; background: var(--f) }
 .eq-point { user-select: none; -webkit-touch-callout: none }
@@ -154,13 +165,29 @@
 .eq-point[data-channel="2"] i { border-radius: 5px }
 .eq-point[data-selected=true] { z-index: 1 }
 .eq-point[data-selected=true] i { background: var(--f); color: white }
+.eq-point[data-bypass=true] i {
+  background: transparent; color: var(--pl-ink); border-style: dashed;
+  text-shadow: 0 0 3px white; box-shadow: none;
+}
 .eq-axis-1, .eq-axis-2[data-selected=false] { pointer-events: none; opacity: 0 }
 .eq-axis-1:focus-visible { opacity: 1; z-index: 2 }
 .eq-axis-2 { cursor: ns-resize }
 .eq-axis-2[data-selected=true] i { border-style: dashed; color: var(--f); background: white }
+.fs .eq-peak { stroke: var(--pl-ink); stroke-width: 1.5 }
+.fs .eq-rail { stroke: var(--pl-card, white); stroke-width: 9 }
+.fs .eq-level { stroke: var(--f); stroke-width: 6 }
+.fs .eq-threshold { stroke: var(--pl-ink); stroke-width: 3 }
 .fs .eq-overlap { fill: var(--pl-ink); fill-opacity: .12; stroke: var(--pl-soft); stroke-width: 1 }
-.eq-overlay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.eq-overlay select { max-width: 100% }
+.eq-display label {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  min-width: 0; font-size: 13px; font-weight: 600;
+}
+.eq-display select { min-width: 44px; max-width: 142px }
+.eq-display .eq-overlay { margin-inline-start: 6px }
+.ff:has(.eq-tabs) .ff-more { flex: none; padding: 6px 0; border: 0 }
+.ff:has(.eq-tabs) .ff-more .ff-set { flex-wrap: wrap }
+.ff:has(.eq-tabs) .ff-more section { min-width: 0 }
+.ff:has(.eq-tabs) .ff-set { gap: 4px }
 .ff:has(.eq-tabs) .ff-by:empty { display: none }
 .ff:has(.eq-tabs) .ff-main .ff-hold { min-height: 52px }
 .ff:has(.eq-tabs) .ff-name { min-height: 44px }
@@ -170,12 +197,35 @@
     display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
   }
   .ff:has(.eq-tabs) .ff-c { min-width: 0 }
+  .ff:has(.eq-tabs) .eq-output {
+    grid-column: span 2; margin: 0; grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ff:has(.eq-tabs) .eq-display {
+    width: 100%; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .ff:has(.eq-tabs) .eq-display label {
+    grid-column: span 3; flex-direction: column; gap: 2px; align-items: stretch;
+  }
+  .ff:has(.eq-tabs) .eq-display select { width: 100%; max-width: none }
+  .ff:has(.eq-tabs) .eq-display button {
+    grid-column: span 2; padding-inline: 4px; white-space: normal;
+  }
+  .ff:has(.eq-tabs) .ff-set > .eq-toggle { font-size: 13px }
+  .ff:has(.eq-tabs) .ff-main .eq-slope { grid-column: span 2 }
+  .ff:has(.eq-tabs) .eq-slope button { padding-inline: 6px }
+  .ff:has(.eq-tabs) .ff-main .ff-more .pick { grid-column: span 1 }
+  .ff:has(.eq-tabs) .ff-more .pl-pick { max-width: 100%; min-width: 44px }
+  .ff:has(.eq-tabs) .ff-hold { max-width: 100% }
   .ff:has(.eq-tabs) .ff-name { padding: 0 2px; font-size: 12px; white-space: normal }
   .ff:has(.eq-tabs) .ff-name > .k-svg { display: none }
   .ff:has(.eq-tabs) .ff-main .pick { grid-column: span 2 }
   .ff:has(.eq-tabs) .ff-say { margin: 4px 0; font-size: 13px }
   .ff:has(.eq-tabs) .ff-pic { height: clamp(208px, 34dvh, 300px) }
 }
+@media (max-width: 380px) {
+  .eq-tabs { grid-template-columns: repeat(4, 1fr) }
+}
 @media (max-width: 350px) {
   .ff:has(.eq-tabs) .ff-main > .ff-set { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ff:has(.eq-tabs) .eq-display label { grid-column: span 6 }
 }

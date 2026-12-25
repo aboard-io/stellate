@@ -2754,6 +2754,9 @@ tree-gain-by = Gain by
 # Track > Free clip
 tree-gain-db = Gain db
 
+# The effect Surgical EQ
+tree-gain-scale = Gain scale
+
 # Tape > Table > Head
 tree-gap = Gap
 
@@ -3292,6 +3295,9 @@ tree-insert-1-p1 = Insert 1 P1
 tree-insert-1-p10 = Insert 1 P10
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p100 = Insert 1 P100
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p11 = Insert 1 P11
 
 # Choice for tracks.#.patch.mod.#.dst
@@ -3523,7 +3529,64 @@ tree-insert-1-p8 = Insert 1 P8
 tree-insert-1-p80 = Insert 1 P80
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p81 = Insert 1 P81
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p82 = Insert 1 P82
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p83 = Insert 1 P83
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p84 = Insert 1 P84
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p85 = Insert 1 P85
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p86 = Insert 1 P86
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p87 = Insert 1 P87
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p88 = Insert 1 P88
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p89 = Insert 1 P89
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p9 = Insert 1 P9
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p90 = Insert 1 P90
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p91 = Insert 1 P91
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p92 = Insert 1 P92
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p93 = Insert 1 P93
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p94 = Insert 1 P94
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p95 = Insert 1 P95
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p96 = Insert 1 P96
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p97 = Insert 1 P97
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p98 = Insert 1 P98
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p99 = Insert 1 P99
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-key-hp = Insert 2 key hp
@@ -3536,6 +3599,9 @@ tree-insert-2-p1 = Insert 2 P1
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p10 = Insert 2 P10
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p100 = Insert 2 P100
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p11 = Insert 2 P11
@@ -3769,7 +3835,64 @@ tree-insert-2-p8 = Insert 2 P8
 tree-insert-2-p80 = Insert 2 P80
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p81 = Insert 2 P81
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p82 = Insert 2 P82
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p83 = Insert 2 P83
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p84 = Insert 2 P84
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p85 = Insert 2 P85
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p86 = Insert 2 P86
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p87 = Insert 2 P87
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p88 = Insert 2 P88
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p89 = Insert 2 P89
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p9 = Insert 2 P9
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p90 = Insert 2 P90
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p91 = Insert 2 P91
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p92 = Insert 2 P92
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p93 = Insert 2 P93
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p94 = Insert 2 P94
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p95 = Insert 2 P95
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p96 = Insert 2 P96
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p97 = Insert 2 P97
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p98 = Insert 2 P98
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p99 = Insert 2 P99
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-key-hp = Insert 3 key hp
@@ -3782,6 +3905,9 @@ tree-insert-3-p1 = Insert 3 P1
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p10 = Insert 3 P10
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p100 = Insert 3 P100
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p11 = Insert 3 P11
@@ -4015,7 +4141,64 @@ tree-insert-3-p8 = Insert 3 P8
 tree-insert-3-p80 = Insert 3 P80
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p81 = Insert 3 P81
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p82 = Insert 3 P82
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p83 = Insert 3 P83
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p84 = Insert 3 P84
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p85 = Insert 3 P85
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p86 = Insert 3 P86
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p87 = Insert 3 P87
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p88 = Insert 3 P88
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p89 = Insert 3 P89
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p9 = Insert 3 P9
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p90 = Insert 3 P90
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p91 = Insert 3 P91
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p92 = Insert 3 P92
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p93 = Insert 3 P93
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p94 = Insert 3 P94
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p95 = Insert 3 P95
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p96 = Insert 3 P96
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p97 = Insert 3 P97
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p98 = Insert 3 P98
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p99 = Insert 3 P99
 
 # Design > Genre
 tree-insert-motion = Insert motion
@@ -6048,6 +6231,9 @@ tree-output-buse = Output buse
 # Song > Io
 tree-output-channels = Output channels
 
+# The effect Surgical EQ
+tree-output-trim = Output trim
+
 # Choice for video.motion.#.shapes.#.kind
 tree-oval = Oval
 
@@ -6722,6 +6908,9 @@ tree-pd = Pd
 
 # Choice for Filter
 tree-peak = Peak
+
+# The effect Surgical EQ
+tree-peak-hold = Peak hold
 
 # Chords > Chord
 tree-pedal = Pedal
@@ -8244,7 +8433,7 @@ tree-slit = Slit
 # Choice for tracks.#.patch.mod.#.dst
 tree-slop = Slop
 
-# Choice for Filter
+# The effect Surgical EQ
 tree-slope = Slope
 
 # Track > Ext plugin

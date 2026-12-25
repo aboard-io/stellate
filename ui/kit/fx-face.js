@@ -202,7 +202,7 @@ function picture(ctx, small, say) {
       if (sheet.picture.kind === 'surgical') {
         const slot = x(), p = ctx.full();
         return slot.key >= 0 && p.some((v, i) =>
-          i % 10 === 6 && v !== 50 && p[i + 3] >= 50);
+          i < 80 && i % 10 === 6 && p[80 + Math.floor(i / 10)] < 50 && v !== 50 && p[i + 3] >= 50);
       }
       const on = sheet.params.find(q => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
@@ -212,6 +212,7 @@ function picture(ctx, small, say) {
     probe: (kind, p) => { const prog = x().type === 'USER' ? host.song().micro[x().prog] : (root.S88Micro.PORTED || {})[x().type]; return prog && root.S88Effect.probe ? root.S88Effect.probe(prog, p, kind, { bpm: Number(host.song().bpm) || 120, mix: x().mix ?? 100 }) : null; },
     key: () => { const s = host.song(), tones = M().SCALES[s.scale] || M().SCALES.MAJOR; return { root: s.key || 0, tones: tones.reduce((a, k) => a | 1 << (k % 12), 0) }; },
     choose: i => ctx.choose?.(i), selected: () => ctx.selected ?? 0,
+    cleared: () => ctx.cleared,
     other: () => ctx.other ?? -1, solo: b => ctx.solo?.(b),
     put: ctx.put, done: host.paint, value: (k, v) => valueOf(sheet.params[k], v ?? x().p[k] ?? sheet.params[k].def, host.nice), say });
 }
@@ -416,7 +417,7 @@ function face(host, o = {}) {
     h('section', { 'aria-label': g.label || msg('fxface-more') },
       g.label && h('h3', null, g.label),
       h('div', { class: 'ff-set' }, g.knobs.map(k => add(control(ctx, k, 'S')))))));
-  let tabs;
+  let tabs, display;
   if (bank) {
     const numbers = Array.from({ length: 8 }, (_, i) =>
       h('button', { type: 'button', 'aria-label': msg('surgical-band', { n: i + 1 }),
@@ -440,6 +441,38 @@ function face(host, o = {}) {
     refreshOverlap();
     const keepOverlap = { show: refreshOverlap };
     shown.push(keepOverlap);
+    const output = h('div', { class: 'ff-set eq-output', role: 'group',
+      'aria-label': sheet.params[88].group },
+      add(control(ctx, 88, 'S')), add(control(ctx, 'mix', 'S')));
+    // Display choices use the same command and Undo path as the other knobs.
+    const toggle = k => {
+      const q = sheet.params[k];
+      const button = h('button', { type: 'button', class: 'pl-b pl-q eq-toggle',
+        'data-k': host.id + '.p.' + k, 'aria-label': q.label, title: q.tip,
+        onclick() {
+          ctx.put(k, ctx.x().p[k] >= 50 ? 0 : 100, once());
+          host.paint();
+        }
+      }, q.label);
+      button.show = () => button.setAttribute('aria-pressed', String(ctx.x().p[k] >= 50));
+      return add(button);
+    };
+    ctx.cleared = 0;
+    const clear = h('button', { type: 'button', class: 'pl-b pl-q',
+      'data-k': host.id + '.clear', onclick() { ++ctx.cleared; ctx.refresh(); }
+    }, msg('surgical-clear'));
+    clear.show = () => { clear.disabled = ctx.x().p[90] < 50; };
+    const zoom = sheet.params[91];
+    const scales = Object.entries(zoom.marks);
+    const select = h('select', { class: 'pl-pick', 'aria-label': zoom.label,
+      'data-k': host.id + '.p.' + zoom.k, title: zoom.tip,
+      onchange() { ctx.put(zoom.k, +select.value, once()); host.paint(); }
+    }, scales.map(([value, name]) => h('option', { value }, name)));
+    select.show = () => { select.selectedIndex = Math.round((ctx.x().p[zoom.k] ?? zoom.def) * .03); };
+    display = h('div', { class: 'eq-display', role: 'group',
+      'aria-label': sheet.params[89].group }, toggle(89), toggle(90), add(clear),
+      h('label', null, zoom.label, add(select)),
+      !host.single && h('label', { class: 'eq-overlay' }, msg('surgical-overlap'), overlap));
     const keep = shown.length;
     ctx.choose = i => {
       if (i === ctx.selected) return;
@@ -447,11 +480,17 @@ function face(host, o = {}) {
       shown.splice(keep);
       numbers.forEach((e, j) => e.setAttribute('aria-pressed', String(j === i)));
       const make = k => add(control(ctx, i * 10 + k, 'S'));
-      row.replaceChildren(...[0, 1, 2, 6, 3, 4].map(make));
+      const slope = add(control(ctx, 92 + i, 'S'));
+      slope.classList.add('eq-slope');
+      shown.push({ show() {
+        const shape = Math.round((ctx.x().p[i * 10 + 3] ?? 0) * .06);
+        slope.hidden = shape !== 3 && shape !== 4;
+      } });
+      row.replaceChildren(...[0, 1, 2].map(make), toggle(80 + i),
+        make(3), slope, make(4), make(5), make(6), output);
       aside.replaceChildren(h('section', null, h('h3', null, msg('surgical-dynamics')),
-        h('div', { class: 'ff-set' }, [5, 7, 8].map(make),
-          make(9), !host.single && add(hears(ctx)), add(control(ctx, 'mix', 'S'))),
-        !host.single && h('label', { class: 'eq-overlay' }, msg('surgical-overlap'), overlap)));
+        h('div', { class: 'ff-set' }, [7, 8].map(make),
+          make(9), !host.single && add(hears(ctx)))));
       ctx.refresh();
     };
     ctx.choose(0);
@@ -478,7 +517,13 @@ function face(host, o = {}) {
     if (note !== warning.textContent) { warning.hidden = !note; warning.textContent = note; }
     const s = t || ''; const d = { live: msg('fxface-live'), test: msg('fxface-test'), settings: msg('fxface-settings') }[w]; if (word.textContent !== d) { word.textContent = d; word.dataset.w = w; word.title = msg('fxface-' + w + '-tip'); } if (text.textContent !== s) text.textContent = s; });
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
-  const el = h('section', { class: 'ff fam-' + (sheet.family || 'none') + (o.inline ? ' inline' : ''), role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice), style: { '--track': host.color } }, head, h('div', { class: 'ff-body' }, h('div', { class: 'ff-main' }, tabs, pic && h('div', { class: 'ff-pic' }, pic), say, info, warning, hush, row), aside), bubble);
+  const main = h('div', { class: 'ff-main' }, tabs, bank && row, bank && aside, display,
+    pic && h('div', { class: 'ff-pic' }, pic), say, info, warning, hush, !bank && row);
+  const el = h('section', {
+    class: 'ff fam-' + (sheet.family || 'none') + (o.inline ? ' inline' : ''),
+    role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice),
+    style: { '--track': host.color }
+  }, head, h('div', { class: 'ff-body' }, main, !bank && aside), bubble);
   // ---- the value over the finger, while anything is dragged
   el.addEventListener('pointerdown', e => { const s = e.target.closest('[role=slider]'); if (!s) return; let moved = false;
     const at = q => { if (!moved && Math.hypot(q.clientX - e.clientX, q.clientY - e.clientY) < 3) return; moved = true; const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1; bubble.hidden = false; bubble.replaceChildren(h('small', null, s.getAttribute('aria-label')), s.dataset.read || s.getAttribute('aria-valuetext') || ''); const w = bubble.offsetWidth / 2; bubble.style.left = clamp((q.clientX - r.left) / z, w + 6, el.offsetWidth - w - 6) + 'px'; bubble.style.top = Math.max(6, (q.clientY - r.top) / z - (q.pointerType === 'touch' ? 92 : 66)) + 'px'; };

@@ -1,4 +1,5 @@
 // node tests/surgical-eq.test.mjs
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import create from '../ui/s88engine.js';
@@ -14,6 +15,72 @@ const gain = db => 50 + db / .36;
 const amplitude = x => 20 * Math.log10(x);
 const wave = (n, fn) => Float32Array.from({ length: n }, (_, i) => fn(i));
 const rms = x => Math.sqrt(x.reduce((s, v) => s + v * v, 0) / x.length);
+
+for (let i = 0; i < 8; ++i) {
+  const p = knobs({ [10 * i + 1]: 80, [80 + i]: 100 });
+  const band = S.surgicalBand(p, i, 48000, 5);
+  assert.equal(band.active, false);
+  assert.equal(S.surgicalCurve([band], 0, 100, 48000)(1000), 0);
+  p[80 + i] = 0;
+  assert(S.surgicalBand(p, i, 48000).active);
+}
+
+for (const mix of [0, 35, 100]) {
+  const trim = gain(-6);
+  const expected = amplitude(1 + mix / 100 * (10 ** (-6 / 20) - 1));
+  assert(Math.abs(S.surgicalCurve([], 0, mix, 48000, trim)(1000) - expected) < 1e-6);
+}
+
+// The checked-in wasm still stores both cuts and their slopes in one choice.
+// Probe its watched row so the same measurements work after the next wasm build.
+const movementStart = row => row.length === 91 ? 83 : 3 + flat.length;
+function design(kind) {
+  const shape = [0, 17, 33, 50, 50, 50, 67, 67, 67, 83, 100][kind];
+  return { 3: shape, 92: kind >= 3 && kind <= 8 ? ((kind - 3) % 3) * 50 : 0 };
+}
+
+// The checked-in engine's cuts still use bilinear SVFs. Keep checking those
+// measurements against that design until wasm is rebuilt.
+function bilinearCut(kind, edge, rate, f) {
+  const r = Math.tan(Math.PI * f / rate) / Math.tan(Math.PI * edge / rate);
+  const count = 2 ** ((kind - 3) % 3);
+  let x = .8, y = 0;
+  for (let i = 0; i < count; ++i) {
+    const a = 1 - r * r, b = 2 * r * Math.cos(Math.PI * (2 * i + 1) / (4 * count));
+    const scale = (kind < 6 ? -r * r : 1) / (a * a + b * b);
+    [x, y] = [(x * a + y * b) * scale, (y * a - x * b) * scale];
+  }
+  return amplitude(Math.hypot(.2 + x, y));
+}
+
+for (const rate of [44100, 48000]) for (const kind of [3, 4, 5, 6, 7, 8]) {
+  const fc = kind < 6 ? 18000 : 12000;
+  const p = knobs({ 0: hz(fc), ...design(kind) });
+  const curve = S.surgicalCurve([S.surgicalBand(p, 0, rate)], 0, 100, rate);
+  for (const f of [fc, kind < 6 ? 9000 : 18000]) {
+    const ratio = kind < 6 ? fc / f : f / fc;
+    const loss = 10 * Math.log10(1 + ratio ** (4 << ((kind - 3) % 3)));
+    assert(Math.abs(curve(f) + loss) < .1, JSON.stringify({ rate, kind, f, loss, db: curve(f) }));
+  }
+}
+const limited = S.surgicalBand(knobs({ 0: 100, 3: 50, 92: undefined }), 0, 32000);
+assert.equal(limited.hz, 15680);
+assert(limited.response(Math.PI).every(Number.isFinite));
+
+// S88_SURGICAL_NATIVE points to a freshly built tests/surgical-eq.cpp.
+// At half Mix the picture must agree in phase as well as magnitude.
+if (process.env.S88_SURGICAL_NATIVE) {
+  const rows = execFileSync(process.env.S88_SURGICAL_NATIVE, ['--curves'], { encoding: 'utf8' });
+  let worst = 0;
+  for (const line of rows.trim().split('\n')) {
+    const [rate, kind, knob, f, actual] = line.split(' ').map(Number);
+    const p = knobs({ 0: knob, ...design(kind) });
+    const curve = S.surgicalCurve([S.surgicalBand(p, 0, rate)], 0, 50, rate);
+    worst = Math.max(worst, Math.abs(actual - curve(f)));
+  }
+  console.log('Native cuts vs picture, worst dB', worst);
+  assert(worst < .001);
+}
 
 async function open(rate) {
   const m = await create({ wasmBinary: readFileSync('ui/s88engine.wasm'), print() {}, printErr() {} });
@@ -90,8 +157,18 @@ function magnitude(signal, f, rate) {
   return Math.hypot(x, y);
 }
 for (const rate of [44100, 48000]) {
-  const { audio, render } = await open(rate);
+  const { audio, render, m: mForRate } = await open(rate);
   const input = audio(wave(16384, i => i === 1024 ? .2 : 0));
+  let legacy;
+  render(input, flat, { each(i) {
+    if (!i) mForRate._s88_tap_watch(0, 0, 0, 2);
+    if (i === 2048) {
+      const row = JSON.parse(mForRate.UTF8ToString(mForRate._s88_status(0))).mix.insertNow[0];
+      legacy = row.length === 91;
+      assert(legacy || row.length === 3 + flat.length + 16);
+      mForRate._s88_tap_stop_all();
+    }
+  } });
   const [dry] = render(input);
   assert(rms(dry) > .0001);
   let worst = 0, picture = 0;
@@ -113,12 +190,15 @@ for (const rate of [44100, 48000]) {
     }
   }
   for (let kind = 1; kind <= 10; ++kind) {
-    const p = knobs([hz(3200), gain(4), width(.8), kind * 10]);
-    const [out] = render(input, p, { slot: { mix: 80 } });
+    const p = knobs({ 0: hz(3200), 1: gain(4), 2: width(.8), ...design(kind) });
+    const engine = legacy ? Object.assign(p.slice(), { 3: kind * 10 }) : p;
+    const [out] = render(input, engine, { slot: { mix: 80 } });
     const curve = S.surgicalCurve([S.surgicalBand(p, 0, rate)], 0, 80, rate);
     for (const f of [50, 750, 2000, 3200, 5000, 16000, 18000]) {
       const actual = amplitude(magnitude(out, f, rate) / magnitude(dry, f, rate));
-      picture = Math.max(picture, Math.abs(actual - curve(f)));
+      const expected = legacy && kind >= 3 && kind <= 8
+        ? bilinearCut(kind, 3200 * 2 ** ((kind < 6 ? -4 : 4) / 12), rate, f) : curve(f);
+      picture = Math.max(picture, Math.abs(actual - expected));
     }
   }
   const idealShelf = (f, fc, q, db, kind) => {
@@ -131,8 +211,8 @@ for (const rate of [44100, 48000]) {
       / ((1 - x2 / A) ** 2 + (k * x / sA) ** 2));
   };
   for (const [kind, fc, db] of [[1, 14000, 12], [2, 12000, -18], [2, 14000, 12], [10, 10000, 12]]) {
-    const p = knobs([hz(fc), gain(db), width(.7071), kind * 10]);
-    const [out] = render(input, p);
+    const p = knobs({ 0: hz(fc), 1: gain(db), 2: width(.7071), ...design(kind) });
+    const [out] = render(input, legacy ? Object.assign(p.slice(), { 3: kind * 10 }) : p);
     const curve = S.surgicalCurve([S.surgicalBand(p, 0, rate)], 0, 100, rate);
     for (const f of [100, 1000, 5000, 10000, 14000, 18000]) {
       const actual = amplitude(magnitude(out, f, rate) / magnitude(dry, f, rate));
@@ -207,6 +287,10 @@ for (const f of [40, 75]) {
 {
   const slowKey = audio(mid.map((v, i) => i < 12000 ? v : 0));
   const p = knobs([hz(1000), 50, width(1), 0, 0, 50, gain(-12), 10, 90, 100]);
+  const movement = () => {
+    const row = JSON.parse(m.UTF8ToString(m._s88_status(0))).mix.insertNow[0];
+    return row?.[movementStart(row)];
+  };
   let whileOff, afterOn;
   const [wet] = render(voice, p, { key: slowKey, each(i) {
     if (!i) m._s88_tap_watch(0, 0, 0, 2);
@@ -215,7 +299,7 @@ for (const f of [40, 75]) {
       whileOff = JSON.parse(m.UTF8ToString(m._s88_status(0))).mix.insertNow[0];
       call('setValues', [[['tracks', 0, 'inserts', 0, 'on'], 1]]);
     }
-    if (i === 20608) afterOn = JSON.parse(m.UTF8ToString(m._s88_status(0))).mix.insertNow[0]?.[83];
+    if (i === 20608) afterOn = movement();
   } });
   m._s88_tap_stop_all();
   assert.equal(whileOff, undefined, 'bypassed slot must not report frozen movement');
@@ -225,7 +309,7 @@ for (const f of [40, 75]) {
   let atZero;
   render(voice, p, { key: slowKey, slot: { mix: 0 }, each(i) {
     if (!i) m._s88_tap_watch(0, 0, 0, 2);
-    if (i === 8192) atZero = JSON.parse(m.UTF8ToString(m._s88_status(0))).mix.insertNow[0]?.[83];
+    if (i === 8192) atZero = movement();
   } });
   m._s88_tap_stop_all();
   assert.equal(atZero, 0, 'Mix 0 must report zero movement');
@@ -265,7 +349,7 @@ render(voice, dynamic, { key, each(i) {
 } });
 m._s88_tap_stop_all();
 assert.equal(watched.pdc.tracks[0], 0);
-assert(Math.abs(watched.insertNow[0][90] + 9) < .05);
+assert(Math.abs(watched.insertNow[0][movementStart(watched.insertNow[0]) + 7] + 9) < .05);
 
 // Hold an M point. Only the centre remains. Release and listen to the
 // difference with a flat insert, then release that and check both speakers.
@@ -313,7 +397,7 @@ for (const out of moving) for (let i = 1024; i < rate - 256; ++i) {
 }
 console.log('Largest second difference', click, where);
 assert(click < .015);
-const heavy = flat.map((v, i) => i % 10 === 1 ? 40 : v);
+const heavy = flat.map((v, i) => i < 80 && i % 10 === 1 ? 40 : v);
 // Interleave equal-length renders. Exclude song loading and the first pass.
 const jobs = {
   base: {}, flat: { p: flat },

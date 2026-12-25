@@ -9,6 +9,7 @@ const M = window.S88 = window.S88 || /** @type {S88Model} */ ({});
 /** @type {(v: number, a: number, b: number) => number} */
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 M.clamp = clamp;
+M.INSERT_CAPACITY = 100;
 
 // ======================================================================= the start-up log
 // Whatever loads or checks something while the machine starts writes a line here, when it happens, with what it found
@@ -435,7 +436,7 @@ M.DESTS = (() => {
   // the second filter (appended, as the engine's)
   V('FILTER 2 CUTOFF', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 RESONANCE', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 ENV', 'FILTER', 'lin', -127, 127, 0, 0, 'FILTER2');
   V('FILTER 2 SHAPE', 'FILTER', 'lin', 0, 127, 0, 0, 'FILTER2'); V('FILTER 2 PUSH', 'FILTER', 'lin', -24, 24, 0, 0, 'FILTER2');
-  for (let i = 1; i <= 3; ++i) for (let q = 17; q <= 80; ++q)
+  for (let i = 1; i <= 3; ++i) for (let q = 17; q <= M.INSERT_CAPACITY; ++q)
     row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'INSERT');
   return d;
 })();
@@ -822,7 +823,15 @@ M.INS_COST.BBD = 88;
   M.INSERT_TYPES.push({
     name: 'SURGICAL EQ', kind: 'filter', mix: 100, keyed: true,
     get help() { return /** @type {any} */ (window).S88L10n?.t('surgical-about') || 'Shape eight bands independently.'; },
-    params: Array.from({ length: 80 }, (_, k) => {
+    params: Array.from({ length: M.INSERT_CAPACITY }, (_, k) => {
+      if (k >= 92) return { id: 'slope' + (k - 91), label: 'SLOPE ' + (k - 91),
+        min: 0, max: 100, def: 0 };
+      if (k === 91) return { id: 'zoom', label: 'GAIN SCALE', min: 0, max: 100, def: 67 };
+      if (k === 89 || k === 90) return { id: k === 89 ? 'freeze' : 'hold',
+        label: k === 89 ? 'FREEZE' : 'PEAK HOLD', min: 0, max: 100, def: 0 };
+      if (k === 88) return { id: 'trim', label: 'OUTPUT TRIM', min: 0, max: 100, def: 50 };
+      if (k >= 80) return { id: 'bypass' + (k - 79), label: 'BYPASS ' + (k - 79),
+        min: 0, max: 100, def: 0 };
       const b = Math.floor(k / 10), j = k % 10;
       return { id: names[j].toLowerCase() + (b + 1), label: names[j].toUpperCase() + ' ' + (b + 1),
         min: 0, max: 100, def: j ? defaults[j] : 6 + b * 12 };

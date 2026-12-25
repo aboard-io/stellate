@@ -1219,7 +1219,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                         now.track = t; now.slot = k; now.mix = own.mix;
                         now.count = insertCapacity;
                         std::copy_n(own.p, now.count, now.p);
-                        for (int b = 0; b < 8; ++b) now.p[now.count++] = inserts[t][k].bandMove(b);
+                        inserts[t][k].bandMeters(now.p + now.count);
+                        now.count += 16;
                     }
                     continue;
                 }
@@ -1238,8 +1239,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     now.track = t; now.slot = k; now.mix = is.mix;
                     now.count = own.type == INS_SURGICAL ? insertCapacity : 16;
                     std::copy_n(is.p, now.count, now.p);
-                    if (own.type == INS_SURGICAL)
-                        for (int b = 0; b < 8; ++b) now.p[now.count++] = inserts[t][k].bandMove(b);
+                    if (own.type == INS_SURGICAL) {
+                        inserts[t][k].bandMeters(now.p + now.count);
+                        now.count += 16;
+                    }
                 }
             } else if (inserts[t][k].fading()) {
                 // Fade out smoothly when bypassed while playing so nothing clicks.
@@ -1497,8 +1500,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     now.mix = slot.mix;
                     now.count = insertCapacity;
                     std::copy_n(slot.p, now.count, now.p);
-                    for (int b = 0; b < 8; ++b)
-                        now.p[now.count++] = groupIns[g][k].bandMove(b);
+                    groupIns[g][k].bandMeters(now.p + now.count);
+                    now.count += 16;
                 }
                 if (gChanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
                 gr = std::max(gr, groupIns[g][k].reduction());
