@@ -41,7 +41,7 @@ function scope(c,data,lo=0,hi=1) {
 // Three synchronized decks. In/out marks refer to the original recording,
 // so reversing a splice never changes the boundaries of the cut.
 builders.radiophonic=(el,host)=>{
-  const mixScope=canvas(900,86), info=h('output',{}), cueName=h('input',{'aria-label':msg('sound-workshops-mix-name'),placeholder:msg('sound-workshops-mix-name'),maxLength:36});let closed=false;
+  const mixScope=canvas(900,86), info=h('output',{}), cueName=h('input',{class:'p-field','aria-label':msg('sound-workshops-mix-name'),placeholder:msg('sound-workshops-mix-name'),maxLength:36});let closed=false;
   const lab=hold('radiophonic',()=>build()), title=n=>n[0]+n.slice(1).toLowerCase();
   function render(k) {
     const {data,no}=B.mix(lab.st,k);
@@ -73,8 +73,8 @@ builders.radiophonic=(el,host)=>{
     const rev=button(msg('sound-workshops-reverse'),()=>{const on=lab.st.decks[k].reverse?0:1;set('reverse')(on);rev.setAttribute('aria-pressed',String(!!on));});
     rev.setAttribute('aria-pressed',String(!!d.reverse));
     return panel('Deck '+(k+1),source,name,view,file,
-      range('In · %',0,99,d.begin,set('begin',true)),range('Out · %',1,100,d.end,set('end',true)),
-      range('Speed',.25,3,d.speed,set('speed'),.05),range('Start · s',0,8,d.start,set('start'),.025),
+      range('In, %',0,99,d.begin,set('begin',true)),range('Out, %',1,100,d.end,set('end',true)),
+      range('Speed',.25,3,d.speed,set('speed'),.05),range('Start, s',0,8,d.start,set('start'),.025),
       range('Copies',1,32,d.count,set('count')),range('Level',0,100,d.level,set('level')),
       row(rev,button(msg('sound-workshops-solo'),()=>play(k))));
   };

@@ -839,7 +839,7 @@ function bindControlEvents(box) {
       updateDomFromState();
     }
   });
-  container.addEventListener('change', (e) => {
+  box.addEventListener('change', (e) => {
     if (e.target.matches('[data-md-presets]')) {
       const pid = e.target.value;
       DSP().applyPreset(runtime.state, pid);

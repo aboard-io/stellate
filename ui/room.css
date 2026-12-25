@@ -57,7 +57,7 @@ input::file-selector-button { min-height: 32px; margin-right: 8px; padding: 0 12
 /* a drawing on paper (Model D, the West Distributor, the Synthbook): its controls are the page's, over it */
 .paper { display: flex; flex-direction: column; gap: 14px; padding: 14px 20px 24px; }
 .paper-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.paper-say { margin: 0; color: var(--mut); } .paper-dot { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; font-size: 13px; }
+.paper-bar > select { flex: 0 1 auto; min-width: 0; } .paper-say { margin: 0; color: var(--mut); } .paper-dot { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; font-size: 13px; }
 .paper-dot i { width: 10px; height: 10px; border-radius: 50%; }
 
 /* a studio run from its script (ui/studio-runner.js) */

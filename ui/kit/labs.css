@@ -155,9 +155,9 @@
 /* the LFOs, in sight as the page goes by */
 .dl-rack { position: sticky; top: -9px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 8px; border: var(--b1); border-radius: var(--r); background: var(--surf); }
 .dl-tiles { flex: 1 1 600px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; min-width: 0; }
-.dl-lfo { display: flex; min-width: 0; height: 36px; border: var(--b1); border-radius: 8px; background: #fff; } .dl-lfo.on { outline: 2px solid var(--ink); }
+.dl-lfo { display: flex; overflow: hidden; min-width: 0; height: 36px; border: var(--b1); border-radius: 8px; background: #fff; } .dl-lfo.on { outline: 2px solid var(--ink); }
 .dl-lfo-face { flex: 1; min-width: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; } .dl-lfo-face canvas { display: block; width: 100%; height: 100%; }
-.dl-jack { flex: 0 0 24px; padding: 0; border: 0; border-left: var(--b1); background: var(--rec); color: #111; font: 600 12px var(--sans); cursor: grab; touch-action: none; } .dl-lfo.used .dl-jack { background: var(--pl-ink); }
+.dl-jack { flex: 0 0 24px; padding: 0; border: 0; border-left: var(--b1); background: var(--rec); color: #111; font: 600 12px var(--sans); cursor: grab; touch-action: none; } .dl-lfo.used .dl-jack { background: var(--pl-ink); color: #fff; }
 .dl-hint { position: absolute; left: 8px; top: 100%; padding: 4px 9px; border-radius: 8px; background: var(--ink); color: #fff; font: 600 13px var(--sans); pointer-events: none; }
 .dl .dl-lfos { border-top: 0; margin-top: -10px; }
 .dl-lfo-row { display: grid; grid-template-columns: 200px auto minmax(0, 1fr); gap: 8px 18px; align-items: center; }

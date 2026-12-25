@@ -34,24 +34,23 @@
 
 /* steps in order */
 .k-steps { display: flex; margin: 0; padding: 0; list-style: none; min-width: 0; }
-.k-step { flex: 1 1 0; min-width: 0; border-bottom: 3px solid var(--line); }
+.k-step { flex: 1 1 0; min-width: 0; border-bottom: 3px solid var(--line); border-radius: 2px; }
 .k-step-btn { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 36px; padding: 0 8px; border: 0; background: none; color: var(--mut);
   font: 600 var(--ctrl-fs) var(--sans); cursor: pointer; text-align: left; }
-.k-step-n { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid currentColor; flex: none; }
+.k-step-n { display: inline-grid; place-items: center; width: 20px; height: 22px; border-radius: 50%; background: var(--pl-well); flex: none; }
 .k-step.done { border-color: var(--ink); } .k-step.done .k-step-btn { color: var(--ink); }
-.k-step.active { border-color: var(--blue); } .k-step.active .k-step-btn { color: var(--ink); }
-.k-step.active .k-step-n { background: var(--pl-ink); border-color: var(--blue); color: #fff; }
+.k-step.active { border-color: var(--ink); } .k-step.active .k-step-btn { color: var(--ink); }
+.k-step.active .k-step-n { background: var(--pl-ink); color: #fff; }
 .k-step-btn:hover { background: var(--rec); }
 
 /* an effect: its icon on its family's colour */
 .k-fx { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.k-fx-tile { display: inline-grid; place-items: center; padding: 3px; background: var(--k-col, var(--ink)); color: #fff; --accent: #fff; --accent-in: var(--k-col, var(--ink)); flex: none; }
+.k-fx-tile { display: inline-grid; place-items: center; padding: 3px; border-radius: 6px; background: var(--k-col, var(--ink)); color: #fff; --accent: #fff; --accent-in: var(--k-col, var(--ink)); flex: none; }
 .k-fx-name { font: 600 var(--ctrl-fs) var(--sans); }
 .k-fx-word { font: 400 12px var(--sans); color: var(--mut); }
 
 .k-empty { display: grid; justify-items: center; align-content: center; gap: 10px; padding: 28px 16px; min-height: 140px; text-align: center; }
 .k-empty-txt { margin: 0; font: 400 13px/1.45 var(--sans); color: var(--mut); max-width: 44ch; }
-.k-error { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 12px; border: var(--b1); border-radius: var(--r); border-left: 6px solid var(--red); background: var(--surf); }
 
 @media (pointer: coarse) {
   .k-seg-btn, .k-more-sum, .k-step-btn { min-height: 44px; }
@@ -63,7 +62,3 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
-
-/* words on the bright fills: ink, where white fails 4.5:1 (green, amber, orange, cyan) */
-.p-btn.active.t-green, .p-btn.t-green.playing, .p-btn.primary.t-green { color: #111; }
-.p-btn.active.t-red { background: #C71C18; color: #fff; }

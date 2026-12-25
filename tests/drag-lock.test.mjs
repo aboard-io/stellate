@@ -38,22 +38,21 @@ function makeTarget() {
   };
 }
 
-function makeEnv(scrollContainers = []) {
+function makeEnv() {
   const win = makeTarget();
   const doc = makeTarget();
   doc.documentElement = { classList: makeClassList() };
   doc.body = { classList: makeClassList() };
   doc.visibilityState = 'visible';
-  doc.querySelectorAll = () => scrollContainers;
   return { win, doc };
 }
 
 test('acquire locks document/body, prevents touchmove, pins scroll, and releases cleanly', () => {
   const scroller = { scrollLeft: 60, scrollTop: 40, scrollWidth: 800, clientWidth: 390, scrollHeight: 800, clientHeight: 400 };
-  const { win, doc } = makeEnv([scroller]);
+  const { win, doc } = makeEnv();
   const lock = createDragLock(win, doc);
 
-  const release1 = lock.acquire({ pointerType: 'touch' });
+  const release1 = lock.acquire({ pointerType: 'touch', el: { parentElement: scroller } });
   assert.equal(lock.isLocked(), true);
   assert.equal(lock.count(), 1);
   assert.equal(doc.documentElement.classList.contains('s88-drag-lock'), true);
@@ -88,7 +87,7 @@ test('acquire locks document/body, prevents touchmove, pins scroll, and releases
 });
 
 test('blur safety releases stuck locks immediately', () => {
-  const { win, doc } = makeEnv([]);
+  const { win, doc } = makeEnv();
   const lock = createDragLock(win, doc);
   const rel = lock.acquire({ pointerType: 'touch' });
   assert.equal(lock.isLocked(), true);
@@ -100,7 +99,7 @@ test('blur safety releases stuck locks immediately', () => {
 });
 
 test('installAutoLock locks on draggable pointerdown without preventing default and unlocks on pointerup', () => {
-  const { win, doc } = makeEnv([]);
+  const { win, doc } = makeEnv();
   const lock = createDragLock(win, doc);
   lock.installAutoLock();
 

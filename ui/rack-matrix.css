@@ -6,9 +6,9 @@
 .mx-mod > *, .mx-side > * { z-index: 2; }
 .mx-mod::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; box-shadow: inset 0.6px 0 rgba(255, 255, 255, 0.75), inset -0.6px 0 rgba(0, 0, 0, 0.38); }
 .mx-mod > .mx-slot { position: absolute; }
-.mx-mod.is-sel::after { box-shadow: none; outline: 2px solid #1d5bff; outline-offset: -2px; z-index: 4; }
+.mx-mod.is-sel::after { box-shadow: none; outline: 2px solid #3a63cc; outline-offset: -2px; z-index: 4; }
 .mx-mod.is-lifted { opacity: 0.45; }
-.mx-mod.is-before::after { box-shadow: inset 4px 0 #1d5bff; z-index: 4; }
+.mx-mod.is-before::after { box-shadow: inset 4px 0 #3a63cc; z-index: 4; }
 .mx-panel { position: absolute; left: 0; right: 0; top: 178px; height: 307px; }
 .mx-bar { position: absolute; left: 0; right: 0; top: 178px; height: 2px; background: var(--job); opacity: 0.9; }
 .mx-title { position: absolute; left: 0; top: 178px; width: 100%; height: 15px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; }
@@ -47,6 +47,6 @@
 .mx-tag { position: fixed; z-index: 99999; display: flex; align-items: center; gap: 8px; max-width: min(320px, calc(100vw - 16px)); box-sizing: border-box; padding: 6px 9px 6px 6px; background: #ffffff; color: #111111; font: 700 11px/1.3 var(--sans); pointer-events: none; }
 .mx-tag b { flex: 0 0 auto; min-width: 24px; box-sizing: border-box; padding: 5px 4px; background: var(--l); color: #ffffff; text-align: center; font-size: 13px; line-height: 1; }
 /* (a ring on a light panel has to be dark) */
-.has-matrix :focus-visible { outline: 2px solid #1d5bff; outline-offset: -1px; }
+.has-matrix :focus-visible { outline: 2px solid #3a63cc; outline-offset: -1px; }
 .mx-jack .rk-jack { position: relative; width: 100%; }
 .mx-jack .rk-jack span { color: var(--ink); font: 600 8px/10px var(--sans); text-align: center; }

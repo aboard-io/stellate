@@ -3,7 +3,7 @@
  * Three layers:
  *   1. Adds html/body.s88-drag-lock (+ s88-touch-drag) for CSS overscroll/touch-action/overflow locking.
  *   2. Capturing non-passive touchmove preventDefault() so iOS Safari / Android Chrome cannot wiggle/pan.
- *   3. Scroll-position pinning on scrollable ancestors & major scroll containers while a drag is active.
+ *   3. Scroll-position pinning on scrollable ancestors while a drag is active.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -18,60 +18,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const DRAG_LOCK_SELECTOR = [
-    '[data-drag-lock]',
-    '.p-slider',
-    '.p-cube',
-    '.raw-cube-cvs',
-    '.raw-adsr-svg',
-    '.raw-eq-svg',
-    '.p-fx-svg',
-    '.raw-auto-svg',
-    '.raw-gq-svg',
-    '.cof-svg',
-    '.tonnetz-svg',
-    '.cof-voices-svg',
-    '.cof-row-grip',
-    '.th-lfo-tile',
-    '.raw-lfo-tile',
-    '.n9-lfo-big-cvs',
-    '.n9-lfo-cube-cvs',
-    '.n9-mseg-svg',
-    '.n9-flt-svg',
-    '[data-mseg-pt]',
-    '[data-mseg-crv]',
-    '[data-flt-svg]',
-    '.scene-resize',
-    '[data-sec-resize]',
-    '.op-lane-seg:not(.empty)',
-    '.tf-lane-canvas',
-    '.auto-pt',
-    '.auto-lane-canvas',
-    '.ne-note',
-    '.ne-note-resize',
-    '.ne-sub-tag',
-    '.ne-sub-edge',
-    '.nl-hit',
-    '.ne-grid',
-    '.ne-adj-canvas',
-    '.st-vis-cvs',
-    '.st-paint-cvs',
-    '.st-pocket-cvs',
-    '#vid-stage-cvs',
-  ].join(', ');
-
-  const SCROLL_CONTAINERS_SELECTOR = [
-    '.arrange-wrap',
-    '.raw-drawer-body',
-    '.ne-body',
-    '.cof-table',
-    '.cof-voices-mount',
-    '.studio-stage',
-    '.raw-learn',
-    '.wb-pane',
-  ].join(', ');
-
-  const IGNORE_INPUT_SELECTOR = 'input, textarea, select, .isl-mod-badge, .ne-key, .ne-step-head'; // (the note grid is panned by its edges)
+  // what is dragged says so with this attribute; what scrolls round it is found from it
+  const DRAG_LOCK_SELECTOR = '[data-drag-lock]';
+  const IGNORE_INPUT_SELECTOR = 'input, textarea, select';
 
   function createDragLock(win, doc) {
     const w = win || (typeof window !== 'undefined' ? window : null);
@@ -105,10 +54,6 @@
           top: Number(el.scrollTop) || 0,
         });
       };
-      if (d && typeof d.querySelectorAll === 'function') {
-        const nodes = d.querySelectorAll(SCROLL_CONTAINERS_SELECTOR);
-        for (let i = 0; i < nodes.length; i++) addSnap(nodes[i]);
-      }
       let cur = originEl && originEl.parentElement ? originEl.parentElement : null;
       while (cur) {
         if (
@@ -269,7 +214,6 @@
       count: () => activeCount,
       installAutoLock,
       DRAG_LOCK_SELECTOR,
-      SCROLL_CONTAINERS_SELECTOR,
     };
   }
 
@@ -279,6 +223,5 @@
   );
   defaultApi.createDragLock = createDragLock;
   defaultApi.DRAG_LOCK_SELECTOR = DRAG_LOCK_SELECTOR;
-  defaultApi.SCROLL_CONTAINERS_SELECTOR = SCROLL_CONTAINERS_SELECTOR;
   return defaultApi;
 });

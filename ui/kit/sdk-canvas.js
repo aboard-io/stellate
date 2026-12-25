@@ -6,7 +6,7 @@
 'use strict';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const pc = v => (Math.round(v * 10000) / 100) + '%', num = (v, d) => (Number.isFinite(Number(v)) && v != null ? Number(v) : d);
-const COL = { amber: '#FFB800', play: '#00C46A', mG: '#00C46A', rec: '#FF5147', mB: '#4B9BFF', mP: '#B07BFF', mO: '#FF8A3D', white: '#fff' }, hue = c => COL[c] || '#8B96A5';
+const COL = { amber: '#a26c00', play: '#22875a', mG: '#22875a', rec: '#c93a24', mB: '#3a63cc', mP: '#7d4cc2', mO: '#d9541e', white: '#fff' }, hue = c => COL[c] || '#59626a';
 const btn = (i, cls, style, body, label, data = '') => `<button type="button" class="p-btn sr-cv-pad ${cls}" data-cv="${i}"${data} aria-label="${esc(label)}" style="${style}">${body}</button>`;
 /** a grid's size, and what it is called among the studio's values */
 const grid = s => ({ rows: clamp(num(s.rows, 4) | 0, 1, 8), cols: clamp(num(s.cols, 8) | 0, 1, 16), key: String(s.key || 'grid') });
