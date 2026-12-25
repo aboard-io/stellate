@@ -3,37 +3,39 @@
 let genre = {
   name: "JAZZ", from: "SWING", group: "JAZZ", year: 1945, place: "New York", tempo: [124, 216],
   feel: {swing: 63},
+  key: "F",
   harmony: {
     voicing: "jazz",
     verse: [[{chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 3, then: 6}, {chord: 2, then: 5}, {chord: 1, then: {chord: 1, as: "7"}}, {chord: 4, then: {chord: 4, as: "m7"}}, {chord: 3, then: 6}, {chord: 2, then: 5}], [1, 6, 2, 5, 3, 6, 2, 5], [2, 5, 1, 1, 2, 5, 1, 1]],
     chorus: [[2, 5, 1, 6, 2, 5, 1, 1], [1, 6, 2, 5, 3, 6, 2, 5]],
     bridge: [[3, 3, 6, 6, 2, 2, 5, 5], [4, 4, 1, 1, 2, 2, 5, 5], [{chord: 3, as: "7"}, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}]],
+    settle: true, split: true,
   },
   form: {
-    energy: "auto",
+    plan: "aaba", bars: 8, energy: "auto", even: false,
     sections: [{role: "head", name: "Head", bars: 8}, {role: "head", name: "Head", bars: 8}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Head", bars: 8}, {role: "solo", name: "Solo", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "solo", name: "Solo", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "Head", bars: 8}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Head", bars: 8}],
+    key_change: 0,
   },
   dials: {
-    graces: 15, bends: 5, varies: 25, room: 15, answers: none, stops: none, fours: 10,
-    walking: 35, comping: 50, rich: 40, lilt: none, swells: none, accents: none,
+    graces: 15, bends: 5, varies: 25, room: 15, answers: none, stops: none, walking: 35,
+    comping: 50, rich: 40, swells: none, accents: none,
   },
   drums: {
     kick: [{at: 0, chance: 35}, {at: 8, chance: 25}, {at: 11, chance: 15}],
     snare: [{at: 3, chance: 20}, {at: 6, chance: 30}, {at: 10, chance: 35}, {at: 14, chance: 20}],
-    kit: "Jazz kit, model", level: 16,
+    level: 16, reverb: 25,
   },
   chords: {
     sound: {"Grand piano, model": 5, "Electric guitar, model": 2, "Vibraphone, model": 1},
-    player: "CONCERT GRAND", reverb: 35, effect: {type: "chorus", amount: 35, mix: 50},
-    grows: none,
+    player: "CONCERT GRAND", level: -1, pan: -12, reverb: 35,
+    effect: {type: "chorus", amount: 35, mix: 50}, grows: none,
   },
   lead: {
     sound: {"Tenor sax, model": 3, "Alto sax, model": 3, "Trumpet, model": 3},
-    player: "TENOR SAX", in_thirds: false, level: 0, echo: 15, reverb: 45, effect: none,
+    player: "TENOR SAX", in_thirds: false, level: 0, pan: 12, echo: 15, reverb: 45,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "two then walk"},
-  comping: {style: "jazz comping"},
   melody: {style: "bebop"},
   voice: {
     sound: "Trumpet, model", plays: "unison", player: "TRUMPET", octave: 0, level: -4,

@@ -1,38 +1,78 @@
-# SWING: a dance band in sections. Saxes and brass answer each other, the guitar chops every beat, and the last
-# chorus is the loudest.
+# SWING: a big band in sections. The saxes have the tune in close harmony, the brass answers, the guitar chops
+# every beat, and the last chorus is the loudest.
 let genre = {
-  name: "SWING", from: "TERRITORY", year: 1938, tempo: [136, 196],
+  name: "SWING", from: "TERRITORY", year: 1938, tempo: [144, 184],
   feel: {swing: 65, loose: true},
-  key: "F",
+  key: ["F", "A#", "D#", "C#"], tune_scale: "major",
   harmony: {
-    verse: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 1, then: {chord: 1, as: "7"}}, {chord: 4, then: {chord: 4, as: "minor"}}, {chord: 1, then: 6}, {chord: 2, then: 5}]],
-    chorus: [[1, 6, 2, 5, 3, 6, 2, 5], [{chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, 1, 1]],
-    bridge: [[2, 5, 1, 1], [{chord: 3, as: "7"}, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}]],
-    settle: true, split: true,
+    verse: [{chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 1, then: {chord: 1, as: "7"}}, {chord: 4, then: {chord: 4, as: "minor"}}, {chord: 1, then: 5}, 1],
+    chorus: [{chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 1, then: 6}, {chord: 2, then: 5}, {chord: 1, then: {chord: 1, as: "7"}}, {chord: 4, then: {chord: 4, as: "minor"}}, {chord: 1, then: 5}, 1],
+    bridge: [{chord: 3, as: "7"}, {chord: 3, as: "7"}, {chord: 6, as: "7"}, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, {chord: 5, as: "7"}, {chord: 5, as: "7"}],
+    settle: none, split: none,
   },
-  form: {plan: "aaba", energy: "rise", even: false},
+  form: {
+    plan: none, bars: none, energy: "rise", even: none,
+    sections: [{role: "intro", name: "Introduction", bars: 4}, {role: "head", name: "Saxes", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead"]}, {role: "head", name: "Saxes", bars: 8, with: ["drums", "bass", "chords", "rhythm", "lead", "counter"]}, {role: "bridge", name: "Bridge", bars: 8}, {role: "head", name: "Saxes", bars: 8}, {role: "solo", name: "Piano", bars: 16, with: ["drums", "bass", "chords", "rhythm"]}, {role: "solo", name: "Alto", bars: 16, with: ["drums", "bass", "chords", "rhythm", "lead", "counter"]}, {role: "bridge", name: "Clarinet", bars: 8, with: ["drums", "bass", "chords", "rhythm", "voice"]}, {role: "chorus", name: "Shout", bars: 8}, {role: "chorus", name: "Shout", bars: 8}, {role: "tag", name: "Tag", bars: 4}],
+    key_change: none,
+  },
   dials: {
-    bends: none, answers: 35, layers: none, stops: 10, fours: 5, rich: none, lilt: 10,
-    swells: 20, accents: 20,
+    bends: none, answers: 35, fours: 10, walking: 55, swells: 25, accents: 25,
   },
   drums: {
     kick: [{at: 0, chance: 70}, {at: 4, chance: 70}, {at: 8, chance: 70}, {at: 12, chance: 70}],
     snare: [{at: 4, chance: 40}, {at: 12, chance: 40}],
-    hat: [0, 4, 6, 8, 12, 14],
-    reverb: 25,
+    clap: [],
+    rim: [],
+    level: 5, reverb: 22,
   },
   bass: {level: 1, reverb: 0, effect: {type: "warm", amount: 25, mix: 50}},
   chords: {
-    sound: {"Grand piano, model": 3, "Electric guitar, model": 3}, player: "PIANO", level: -1,
-    pan: -12, reverb: 30,
+    sound: "Grand piano, model", pan: -14, reverb: 28, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Brass section, model", player: "HORNS", phrases: "vary", in_thirds: true,
-    sings: "JAZZ", level: 1, pan: 12, echo: 10, reverb: 35,
-    effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+    sound: "Alto sax, model", player: "SAXES", phrases: "vary", in_thirds: true, sings: "JAZZ",
+    level: 5, pan: 10, reverb: 30, moves: {shape: "vibrato", depth: 1},
   },
   melody: {style: "swing riff"},
-  counter: {sound: "Brass section, model", plays: "stabs", level: -14},
-  voice: {sound: "Clarinet, model", plays: "answers", level: -16},
+  rhythm: {sound: "Steel guitar, model", plays: "four to the bar", level: -13},
+  counter: {
+    sound: "Brass section, model", plays: "answers", player: "BRASS", level: -6,
+  },
+  voice: {
+    sound: "Clarinet, model", plays: "running", player: "CLARINET", level: -9,
+  },
   style: {glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Saxophones and brass working as sections, one answering the other",
+    "Four beats to the bar, all of them walked and strummed",
+    "The ride figure on the hi-hat, long and short",
+    "A song of 32 bars, solos inside it, and a loud last chorus",
+    "Music written for people to dance to",
+  ],
+  tempo: [140, 190],
+  meter: ["4/4"],
+  scale: ["major", "mixolydian"],
+  steps: {hat: [0, 4, 8, 12]},
+  chords: "many",
+  has: ["sax", "brass", "clarinet", "piano", "guitar", "upright bass", "jazz hat"],
+  lacks: ["banjo", "tuba", "singer"],
+  rhythm: "Bass, guitar and bass drum on all four, the hi-hat closing on two and four. Everyone leans on the same long and short eighths.",
+  melody: "Riffs, short and easy to remember, played by a whole section in harmony.",
+  harmony: "Sixth, second and fifth chords two to the bar, and a bridge of four dominants. Written in blocks of four or five notes that move together.",
+  instruments: "Four or five saxophones who double on clarinet, trumpets, trombones, piano, guitar, double bass, drums.",
+  form: "An introduction, the tune, solos with the sections behind them, and a shout chorus that climbs to the end.",
+  production: "A ballroom or a large studio, few microphones, the soloist walking up to one.",
+  who: "Duke Ellington, Fletcher Henderson, Count Basie, Benny Goodman, Chick Webb, Jimmie Lunceford",
+  where: "New York, Kansas City, and every ballroom with a radio line",
+  when: "1935 to 1946, with its roots in the 1920s",
+  from: ["New Orleans jazz", "Kansas City jazz", "dance bands"],
+  led_to: ["bebop", "jump blues", "western swing"],
+  hear: ["King Porter Stomp, Fletcher Henderson", "In the Mood, Glenn Miller"],
+  articles: ["Swing music", "Swing era", "In the Mood"],
+  sure: "well",
+  own: ["Tempos"],
+  cannot: ["One saxophone in two parts and one brass sound stand for thirteen horns"],
 }
