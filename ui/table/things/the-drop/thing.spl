@@ -1,0 +1,49 @@
+# A grand piano on a rope. Its strings, its fall and its landing are in the engine (src/stellate88/table/TheDrop.h).
+# @title The Drop
+# @about A grand piano on a rope. Its strings sing with what is played beneath it. It can also be let go.
+thing the-drop v1
+  knob HEIGHT = 30
+  knob DROP = 0
+  knob LANDS = 0
+  knob FELT = 25
+  knob ROOT = 0
+  knob STRINGS = 40
+  knob RING = 72
+  knob DRY = 100
+  knob CRASH = 70
+  native the-drop
+  stands 150 148 240
+  weighs 290000
+  price 1.6
+  control HEIGHT "Hangs at" linear 15 180 "cm" "How high it hangs. Lower, its strings hear more. Higher, it falls longer, is let go earlier and lands harder."
+  switch DROP "Let go" "It falls by its own weight and lands on the first beat of a bar. Undo hoists it again."
+  control LANDS "Lands on bar" choice 0 100 "" "The bar of the song it lands on, every time the song is played. At 0 it is the next one there is time for."
+  control FELT "Felt" choice 0 4 "" "Felt is woven between the strings you do not want. The others are left to sing, and to crash."
+  mark FELT 0 "None"
+  mark FELT 25 "Scale"
+  mark FELT 50 "Major"
+  mark FELT 75 "Minor"
+  mark FELT 100 "Played"
+  control ROOT "Chord on" choice 0 11 "st" "Where the chord stands, in semitones over the key of the song."
+  control STRINGS "Strings" linear 0 100 "%" "How loud the strings are that sing along."
+  control RING "Ring for" exp 0.5 20 "s" "How long a string in the middle rings. The bass rings longer, the top shorter."
+  control DRY "What is beneath" linear 0 100 "%" "How much of the sound beneath it goes straight on. At 0 only the strings are heard."
+  control CRASH "Crash" linear 0 100 "%" "How loud it lands. However loud, it stays under full scale."
+  main HEIGHT
+  group "The rope" DROP HEIGHT LANDS
+  group "The felt" FELT ROOT
+  group "The sound" STRINGS RING DRY CRASH
+  in "What is played beneath it"
+  out "That, and its strings"
+  handle HEIGHT up
+  handle RING across
+  preset "Sings along" HEIGHT 30 FELT 25 STRINGS 40 RING 72 DRY 100
+  preset "Low, in one chord" HEIGHT 0 FELT 75 STRINGS 80 RING 85 DRY 70
+  preset "Only the strings" HEIGHT 5 FELT 25 STRINGS 100 RING 90 DRY 0
+  preset "Follows the hands" HEIGHT 10 FELT 100 STRINGS 75 RING 78 DRY 85
+  preset "Lands on bar nine" HEIGHT 100 DROP 100 LANDS 9 FELT 25 STRINGS 55 RING 80 DRY 100 CRASH 85
+  when knocked "Nothing while it hangs: it does not touch the table. When it lies there, every string without felt answers."
+  when blown "It sways on its rope. When it lands it blows on whatever is near."
+  when wet "The strings go dull, until they have dried."
+  when tied "What comes in is played beneath it. That goes on, with the strings that sang along."
+  when alone "It hangs there."
