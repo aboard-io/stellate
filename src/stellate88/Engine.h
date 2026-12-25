@@ -373,6 +373,9 @@ public:
         return o > 0 ? o : cur == nullptr ? operatorsFree : operatorPool(cur->song);
     }
     int voiceLimit() const { return cur == nullptr ? 0 : cur->song.limits.voices; }
+    // a drum struck this hard by a hand (a key, a pad, a MIDI note) is an accented note, as a pattern's `a` is: 1..127, 0 none.
+    // The Mac drum machines set it (plugins/PluginShell.cpp); a pattern's notes are accented by the pattern alone
+    std::atomic<int> hardAccent { 0 };
     std::atomic<int> selected { 0 };
     // the last key down (section 59, KEY ZONES' LEARN): its count << 12 | its source (0 the screen, 1..16 a MIDI channel) << 7 | the key
     std::atomic<int> keySeen { 0 };
@@ -429,6 +432,7 @@ public:
     // a note on a MANGLE operator's layer j of track t (docs/STELLATE88.md 1): its own voices (always polyphonic), its patch
     int noteOnLayer(int t, int j, int note, int vel, int flags = 0, int snd = -1, int u = -2, int ut = -1, int lead = -1);
     void noteOffLayer(int t, int j, int note, int rvel = 64);
+    int handFlags(int t, int vel) const; // NOTE_ACCENT when a drum is struck as hard as hardAccent
     int liveNoteOn(int t, int note, int vel);
     void liveNoteOff(int t, int note, int rvel = 64);
     void recordOff(int t, int note, int rvel = 64);

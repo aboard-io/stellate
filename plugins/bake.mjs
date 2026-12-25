@@ -68,8 +68,8 @@ const KINDS = {
   drums(e) {
     const DM = W.S88DrumMachines, songs = e.kits.map(([name, from]) => { const k = kits.get(from); if (!k) throw new Error('No kit called ' + from); let s = single({ name: e.name.toUpperCase().slice(0, 14), mode: 3, kit: clone(k.kit || k.pads || k.patches) }); for (const p of DM.params(s.tracks[0])) if (p.label === 'LEVEL' && p.pad >= 0) s = O.applyAll(s, DM.ops(s, 0, p.key, p.value).ops); return { name, song: s }; });
     const base = songs[0].song, leaves = (a, b, p = []) => (b && typeof b === 'object' ? Object.keys(b).flatMap(k => leaves(a && a[k], b[k], [...p, Array.isArray(b) ? +k : k])) : a === b ? [] : [[p, b]]);
-    const params = DM.params(base.tracks[0]).filter(p => p.pad >= 0).map(p => { const N = 40, sets = new Map(); for (let i = 0; i <= N; ++i) for (const o of DM.ops(base, 0, p.key, p.min + (p.max - p.min) * i / N).ops) for (const [q, v] of leaves(null, o.value, o.path)) { if (typeof v !== 'number') continue; const k = q.join('.'); if (!sets.has(k)) sets.set(k, { path: q, t: [] }); sets.get(k).t[i] = v; }
-      return { name: nice(p.name), key: p.key, unit: '', min: 0, max: 10, sets: [...sets.values()].filter(s => new Set(s.t).size > 1) }; });
+    const params = DM.params(base.tracks[0]).filter(p => p.pad >= 0 || p.key === 'ACCENT.LEVEL').map(p => { const N = 40, sets = new Map(); for (let i = 0; i <= N; ++i) for (const o of DM.ops(base, 0, p.key, p.min + (p.max - p.min) * i / N).ops) for (const [q, v] of leaves(null, o.value, o.path)) { if (typeof v !== 'number') continue; const k = q.join('.'); if (!sets.has(k)) sets.set(k, { path: q, t: [] }); sets.get(k).t[i] = v; }
+      return { name: p.pad < 0 ? 'Accent' : nice(p.name), key: p.key, unit: '', min: 0, max: 10, sets: [...sets.values()].filter(s => new Set(s.t).size > 1) }; });
     return { params, presets: bank(params, songs) };
   },
   effect(e) {

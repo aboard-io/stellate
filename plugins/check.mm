@@ -97,14 +97,35 @@ struct Check {
         [web evaluateJavaScript:@"S88Page.pick(1); setTimeout(() => { S88Page.turn(0, 0.3); setTimeout(() => S88Page.note(48, 100), 200); }, 900); 0" completionHandler:nil];
         juce::MessageManager::getInstance()->runDispatchLoopUntil(2000);
         const double heard = level(render(p, 1, false, true));
-juce::MemoryBlock was, now; p.getStateInformation(was);
+        juce::MemoryBlock was, now; p.getStateInformation(was);
         if (!west) [web evaluateJavaScript:@"S88Page.edit([[['tracks', 0, 'midiCh'], 7]]); 0" completionHandler:nil];
         juce::MessageManager::getInstance()->runDispatchLoopUntil(500); p.getStateInformation(now);
         const float at = p.getParameters()[0]->getValue(); const int steps = p.getParameters()[0]->getNumSteps();
         std::cout << "  by its page: preset " << p.getProgramName(p.getCurrentProgram()) << ", " << p.getParameters()[0]->getName(40) << " " << p.getParameters()[0]->getCurrentValueAsText() << (effect ? juce::String() : ", a note " + juce::String(dB(heard), 1) + " dB") << "\n";
         if (p.getCurrentProgram() != 1) wrong("its page does not change the preset"); if (std::fabs(at - 0.3f) > (steps < 20 ? 0.3f : 0.01f) && p.getParameters()[0]->getText(0.3f, 40) != p.getParameters()[0]->getText(at, 40)) wrong("its page does not turn a parameter");
         if (!effect && heard < 0.0005) wrong("its page does not play a note"); if (!west && was == now) wrong("its page does not change the song");
+        if (name.endsWith("Machine")) pads(p, web);
         w.clearContentComponent(); ed.reset();
+    }
+
+    /** each pad of a drum machine's page, pressed low: the drum its MIDI note plays; and pressed near the top, an accent */
+    void pads(juce::AudioPluginInstance& p, WKWebView* web) {
+        juce::MemoryBlock st; const auto say = [&](NSString* js) { [web evaluateJavaScript:js completionHandler:nil]; juce::MessageManager::getInstance()->runDispatchLoopUntil(250); };
+        p.setCurrentProgram(0); render(p, .1, false, true); juce::MessageManager::getInstance()->runDispatchLoopUntil(400); // (the first kit has no drive, which would hold an accent down)
+        for (auto* q : p.getParameters()) if (q->getName(40) == "Accent") q->setValue(1.f);
+        render(p, 1, false, true); p.getStateInformation(st);
+        const auto print = [](const Sound& s) { std::vector<double> r; double e = 1e-12; const float* x = s.getReadPointer(0); const int n = s.getNumSamples(); for (int i = 0; i < n; ++i) e += double(x[i]) * x[i]; for (int lag : { 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233 }) { double c = 0; for (int i = lag; i < n; ++i) c += double(x[i]) * x[i - lag]; r.push_back(c / e); } double g = 0; int half = 0; while (half < n && g < .9 * e) { g += double(x[half]) * x[half]; ++half; } r.push_back(std::log10(double(std::max(1, half)) / RATE)); return r; }; // (a sound's colour and how long it is, whatever its loudness or its noise)
+        const auto key = [&](int note, int velocity) { auto q = at(st); Sound b(2, BLOCK), out(2, BLOCK * 60); for (int i = 0; i < 60; ++i) { b.clear(); juce::MidiBuffer m; if (i == 0) m.addEvent(juce::MidiMessage::noteOn(1, note, juce::uint8(velocity)), 0); q->processBlock(b, m); for (int c = 0; c < 2; ++c) out.copyFrom(c, i * BLOCK, b, c, 0, BLOCK); } return out; };
+        const auto press = [&](int k, double height) { render(p, 6, false, true); say([NSString stringWithFormat:@"{ const e = document.querySelectorAll('.pad')[%d], r = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, clientX: r.left + 9, clientY: r.top + r.height * %f })); } 0", k, height]); return render(p, 60. * BLOCK / RATE + .0001, false, true); };
+        const int n = what.name.startsWith("Boom") ? 16 : 11; std::vector<std::vector<double>> keys; for (int k = 0; k < n; ++k) keys.push_back(print(key(36 + k, 100)));
+        juce::StringArray off, lifts; double least = 1e9;
+        for (int k = 0; k < n; ++k) {
+            const Sound low = press(k, .7), top = press(k, .1); const auto is = print(low); int best = -1; double near = 1e9;
+            for (int j = 0; j < n; ++j) { double d = 0; for (size_t i = 0; i < is.size(); ++i) d += std::pow(is[i] - keys[size_t(j)][i], 2); if (d < near) { near = d; best = j; } }
+            if (best != k) off.add(juce::String(k + 1) + " as " + juce::String(best + 1)); lifts.add(juce::String(dB(level(top)) - dB(level(low)), 1)); least = std::min(least, dB(level(top)) - dB(level(low)));
+        }
+        std::cout << "  its pads: " << (off.isEmpty() ? "each plays its own note's drum" : "WRONG DRUM " + off.joinIntoString(", ")) << "; near the top, dB louder: " << lifts.joinIntoString(" ") << "\n";
+        if (!off.isEmpty()) wrong("a pad plays another drum"); if (least < 2) wrong("a pad's accent is no louder");
     }
 
     /** an Audio Unit where it was built, known to this program alone: the system need not have it installed */
@@ -118,6 +139,26 @@ juce::MemoryBlock was, now; p.getStateInformation(was);
         AudioComponentRegister(&d, (__bridge CFStringRef) c[@"name"], UInt32([c[@"version"] unsignedIntValue]), make);
         const auto s = [](NSString* t) { return juce::String::fromUTF8([t UTF8String]); };
         return "AudioUnit:" + juce::String([c[@"type"] isEqualToString:@"aumu"] ? "Synths/" : "Effects/") + s(c[@"type"]) + "," + s(c[@"subtype"]) + "," + s(c[@"manufacturer"]);
+    }
+
+    /** a drum machine: a note at 112 or harder is an accent, as loud as its Accent knob says; offline and live, in blocks of any size */
+    void accents() {
+        const auto strike = [&](float knob, int velocity, int block, bool live) {
+            juce::String error; auto p = formats.createPluginInstance(what, RATE, block, error); Sound out(2, int(RATE)); out.clear(); if (!p) { wrong(error); return out; }
+            p->setNonRealtime(!live); if (auto* c = p->getAudioUnitClient()) { const UInt32 yes = live ? 0 : 1; AudioUnitSetProperty(c->getAudioUnitHandle(), kAudioUnitProperty_OfflineRender, kAudioUnitScope_Global, 0, &yes, sizeof yes); }
+            p->enableAllBuses(); p->prepareToPlay(RATE, block);
+            const auto turn = [&] { for (auto* q : p->getParameters()) if (q->getName(40) == "Accent") q->setValue(knob); };
+            Sound b(2, block); juce::MidiBuffer none; turn();
+            for (int i = 0; i < 8; ++i) { if (live) juce::MessageManager::getInstance()->runDispatchLoopUntil(25); b.clear(); p->processBlock(b, none); } // (live: the knob reaches the song by the plug-in's own timer)
+            for (int at = 0; at + block <= out.getNumSamples(); at += block) { b.clear(); juce::MidiBuffer m; if (1034 >= at && 1034 < at + block) m.addEvent(juce::MidiMessage::noteOn(1, 37, juce::uint8(velocity)), 1034 - at); p->processBlock(b, m); for (int c = 0; c < 2; ++c) out.copyFrom(c, at, b, c, 0, block); }
+            return out;
+        };
+        juce::StringArray said;
+        for (const bool live : { false, true }) for (const int block : { 1, 64, 517 }) {
+            const juce::String how = (live ? "live, " : "") + juce::String("blocks of ") + juce::String(block); const double none = level(strike(0, 120, block, live)), full = level(strike(1, 120, block, live)), soft = apart(strike(0, 111, block, live), strike(1, 111, block, live));
+            said.add(how + " " + juce::String(dB(full) - dB(none), 1)); if (none < 0.0001 || dB(full) - dB(none) < 2) wrong("an accent is no louder, " + how); if (soft > 0.001) wrong("the Accent knob moves a soft note, " + how);
+        }
+        std::cout << "  an accent at full, dB louder: " << said.joinIntoString("; ") << "\n";
     }
 
     void run(const juce::File& file) {
@@ -168,6 +209,7 @@ juce::MemoryBlock was, now; p.getStateInformation(was);
         }
         std::cout << "  " << (deaf.isEmpty() ? juce::String("every parameter is heard") : "not heard: " + deaf.joinIntoString(", ")) << "\n";
         if (!effect) { auto a = at(states[0]); const double hush = level(render(*a, 4, false, true)); if (hush > 0.0005) std::cout << "  it plays by itself, " << juce::String(dB(hush), 1) << " dB\n"; }
+        if (what.name.endsWith("Machine")) accents();
         if (effect) {
             auto a = fresh(); const double hush = level(render(*a, 1, true, true)); if (hush > 0.001) wrong("it sounds with nothing going in: " + juce::String(dB(hush), 1) + " dB");
             auto b = fresh(); for (auto* q : b->getParameters()) { if (q->getName(40).endsWithIgnoreCase("mix")) q->setValue(0.f); if (q->getName(40) == "Output") q->setValue(1.f); }

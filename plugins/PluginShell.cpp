@@ -183,6 +183,7 @@ public:
         input.setSize(2, std::max(64, block));
         if (west) { west->prepare(rate); return; }
         studio->prepare(rate, std::max(64, block));
+        if (is.kind == "drums") studio->engine().hardAccent.store(112); // (a hard note is an accent, as in other drum plug-ins: how much, the ACCENT knob says)
         if (is.effect()) { // (the input is put into the first track, before its inserts)
             bool ok = false;
             studio->call("loopSet", Json::parse("[0,\"track\",0]"), ok);
@@ -298,7 +299,8 @@ public:
     // ---------------------------------------------------------------- the page's
     void note(int key, int velocity) {
         if (west) { if (velocity > 0) { west->setPower(true); west->noteOn(key, float(velocity) / 127.f); } return; }
-        s88::Command c { velocity > 0 ? s88::Command::NoteOn : s88::Command::NoteOff };
+        const bool drums = is.kind == "drums"; // (a drum's key counts from 36, as a MIDI note's does)
+        s88::Command c { velocity > 0 ? drums ? s88::Command::LiveNoteOn : s88::Command::NoteOn : drums ? s88::Command::LiveNoteOff : s88::Command::NoteOff };
         c.b = key; c.c = velocity > 0 ? velocity : 64;
         studio->command(c);
     }
