@@ -47,7 +47,12 @@ function mount(el, host) {
   stop();
   const { S88: M, S88C: C, S88App: A, S88Plain: P } = root;
   const { h } = P;
-  const t = host?.selectedTrack?.() ?? C.ctx().t;
+  // The track that has weather; or the chosen one; or the first with a slot free.
+  const chosen = host?.selectedTrack?.() ?? C.ctx().t;
+  const rained = k => A.inserts(M.song.tracks[k]).some(x => x.type === 'WEATHER');
+  const may = k => rained(k) || C.can('weather.use', { t: k });
+  const all = () => M.song.tracks.map((_, k) => k);
+  let t = [chosen, ...all().filter(rained), ...all()].find(may) ?? chosen;
   const track = () => M.song.tracks[t];
   const slots = () => track() ? A.inserts(track()) : [];
   const index = () => slots().findIndex(x => x.type === 'WEATHER');
@@ -105,9 +110,18 @@ function mount(el, host) {
     })), { label: msg('weather-presets') });
   });
   presets.setAttribute('aria-haspopup', 'menu');
+  const words = h('span');
+  const place = button('track', [words, P.icon('down', 14)], () => {
+    P.menu(place, all().map(k => ({
+      label: M.song.tracks[k].name, on: k === t, off: !may(k),
+      go() { move(k); place.focus(); },
+    })), { label: msg('weather-on-help') });
+  });
+  place.setAttribute('aria-haspopup', 'menu');
+  place.title = msg('weather-on-help');
   const bypass = button('bypass', '', () => run('insert.bypass', { slot: index() }));
   const extra = h('div', { class: 'wx-extra', id: 'wx-extra' },
-    controls.fog, controls.thunder, controls.distance, presets, bypass);
+    controls.fog, controls.thunder, controls.distance, place, presets, bypass);
   const more = button('more', [msg('weather-more'), P.icon('down', 14)], () => {
     const open = extra.classList.toggle('open');
     more.setAttribute('aria-expanded', String(open));
@@ -117,9 +131,13 @@ function mount(el, host) {
   const bar = h('div', { class: 'wx-bar' },
     controls.wind, controls.rain, controls.mix, more, extra);
   const use = button('use', msg('weather-use'), () => run('weather.use'));
-  const name = msg('weather-track', { track: track().name });
-  const box = h('section', { class: 'pl wx', 'aria-label': name, 'data-track': t },
+  const box = h('section', { class: 'pl wx' },
     P.defs(), h('div', { class: 'wx-top' }, use, bar, note), stage);
+  function move(k) {
+    t = k;
+    box.dataset.track = t;
+    if (index() < 0) run('weather.use');
+  }
   el.replaceChildren(box);
 
   let lastLine = '', lastSpoken = -Infinity, lastSlot, lastScene, lastDraw = -Infinity;
@@ -138,6 +156,10 @@ function mount(el, host) {
     if (!box.isConnected) { stop(); return; }
     page.frame = requestAnimationFrame(tick);
     if (document.hidden) return;
+    if (!track()) t = 0; // (its track was deleted)
+    write(words, msg('weather-on', { track: track().name }));
+    const title = msg('weather-track', { track: track().name });
+    if (box.getAttribute('aria-label') !== title) box.setAttribute('aria-label', title);
     const k = index(), slot = slots()[k];
     if (bar.hidden === !!slot) bar.hidden = !slot;
     if (use.hidden !== !!slot) use.hidden = !!slot;
@@ -178,7 +200,7 @@ function mount(el, host) {
       }
     }
   }
-  if (index() < 0) run('weather.use');
+  move(t);
   page = { box, frame: requestAnimationFrame(tick) };
 }
 

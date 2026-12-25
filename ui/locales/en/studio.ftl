@@ -4883,6 +4883,9 @@ weather-storm = Cancel the ferry
 weather-enable = Switch on
 weather-bypass = Bypass
 weather-track = Weather on { $track }
+# The track that has the weather, on its button.
+weather-on = On: { $track }
+weather-on-help = The track that makes the weather
 weather-idle = Ida is on the pier with two boots and one small umbrella.
 weather-left = Left boot.
 weather-right = Right boot.
