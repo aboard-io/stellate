@@ -104,7 +104,7 @@ function sounds(groups, options, msg) {
     }
     for (const e of f.items) {
       if (!named(e)) continue;
-      const [i, j] = folders.howMade(e, patchOf);
+      const [i, j] = e.saved?.family ? [0, 7] : folders.howMade(e, patchOf);
       (j == null ? bins[i] : instruments[j]).push(e);
     }
   }

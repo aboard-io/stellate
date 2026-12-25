@@ -8,3 +8,16 @@ test "{name} plays a note" for name in scripts("racks")
   expect s.peak < 1.5
   expect not s.silent or has (script("racks/" + name), "trackin(")
 end
+
+test "rack instrument links two knobs in opposite directions"
+  run_script("racks/east")
+  let pair = [{key: "mixer.g1.amt", from: 0, to: 90},
+              {key: "mixer.g2.amt", from: 80, to: 10}]
+  rack.instrument name="Dusk" family="Bass" slots=[{name: "Blend", targets: pair}]
+  track.knob t=1 key="Blend" value=75
+  expect song.tracks[1].patch.rack[0] is 75
+  let g = song.micro[len(song.micro) - 1].graph
+  expect g.instrument.family is "Bass"
+  expect g.moves[0].slot is g.moves[1].slot
+  expect g.moves[1].lo > g.moves[1].hi
+end

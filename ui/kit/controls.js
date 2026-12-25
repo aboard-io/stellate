@@ -126,5 +126,16 @@ function modules(title, kids, map = {}) {
   if (by.size < 2) return set(title, kids);
   return h('section', { class: 'pc-mods', role: 'group', 'aria-label': title || null }, title && h('h3', null, title), h('div', null, [...by].map(([n, l]) => set(n, l))));
 }
-root.S88Controls = { modules, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
+// One live slot, on the Sound tab, the Map and the instrument's face.
+function instrument(g, t) {
+  return root.S88Hosts.main(root.S88.song, t).map(p => control({
+    id: 'instrument.' + t + '.' + p.slot, song: 'tracks.' + t + '.host:' + p.key,
+    k: p.key, label: p.name, color: g.color(t), shape: 'dial', size: 'S',
+    value: p.value, def: p.def, step: p.step, min: 0, max: 100,
+    format: v => root.S88Units.percent(v),
+    set: (value, id) => g.act('track.knob', { t, key: p.key, value }, id),
+    done: g.paint
+  }));
+}
+root.S88Controls = { instrument, modules, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

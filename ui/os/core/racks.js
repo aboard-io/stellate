@@ -349,6 +349,15 @@ const rackAt = (song, t) => {
 /** what writes an edited patch back: the design compiled (at the same loudness for a knob), and its set printed again
  * @param {Song} song @param {{ design: number, table: number }} at @param {MicroGraph} g @param {{ gain?: boolean, quick?: boolean }} [o] */
 const editOps = (song, at, g, o = {}) => {
+  // Losing a module, wiring its input or releasing its last target retires the knob.
+  const graph = /** @type {any} */ (g);
+  if (graph.instrument) {
+    const moves = (graph.moves || []).filter((/** @type {any} */ m) =>
+      P().movable(g, m.node, m.param).ok);
+    const live = new Set(moves.map((/** @type {any} */ m) => m.slot));
+    const slots = graph.instrument.slots.filter((/** @type {any} */ s) => live.has(s.slot));
+    g = { ...graph, moves, instrument: { ...graph.instrument, slots } };
+  }
   const O = window.S88Ops, S = /** @type {any} */ (song), p = S.micro[at.design], e = entry(g, p.name, p.about, o.gain ? p.gain : undefined), ops = /** @type {Op[]} */ ([]);
   if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops };
   if (e.wave.code.length > MC().MAXLIVE) return { error: 'Longer than a voice runs: ' + e.wave.code.length + ' of ' + MC().MAXLIVE + ' instructions', ops };

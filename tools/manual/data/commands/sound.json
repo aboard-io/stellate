@@ -15,6 +15,18 @@
   "axis": "The axis of the cube: 0 for X, 1 for Y, 2 for Z."
  },
  "commands": {
+  "rack.instrument": {
+   "about": "Makes the selected rack a playable instrument and keeps its SPL in Sounds.",
+   "args": {
+    "name": "The name to show on the track and in Sounds, up to 24 characters.",
+    "family": "The group in Sounds where the instrument belongs, such as Bass or Keys.",
+    "module": "The panel name of a sound source to play on its own. Omit for the whole rack.",
+    "slots": "Up to eight knobs in order. Each has a name and a list of targets. Each target has a panel key and optional from and to values in panel units. Put the larger value first to reverse it. Omit slots to use the suggested knobs.",
+    "replace": "Set to true to replace a saved instrument with the same name."
+   },
+   "notes": "Use the knob name with track.knob or instrument.cc. A lane uses host: followed by the name. Values run from 0 to 100.",
+   "example": "use \"classics\"\ntrack.select t=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.instrument name=\"Silver bass\" family=\"Bass\""
+  },
   "sound.name": {
    "about": "Names the selected sound. A pad of a drum track takes the name when the track is in DRUMS.",
    "args": {

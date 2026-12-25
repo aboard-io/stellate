@@ -886,6 +886,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     }
     for (int j = 0; j < tr.nCodeLane; ++j) { const float ln = rt.glane[size_t(tr.codeLane[j])]; if (ln >= 0) moveByCode(dests()[size_t(tr.codeLane[j])].code, (ln - 64) / 64); }
     for (int k = 0; k < 4; ++k) { v.lfoAdd[k] = lfoRate[k]; v.lfoPosAdd[k] = lfoPos[k]; v.lfoNow[k] = src[k < 2 ? 2 + k : 10 + k]; }
+    unsigned routedRack = 0;
     if (v.gen) { // the general voice destinations: from the song's patch, a lane's value, the routes; glided through two 2 ms lags
         const Patch& base = basePatchOf(v);
         const float g = float(1 - s88m::exp(-double(n) / (0.002 * sr)));
@@ -901,6 +902,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 else { v.glM[j] += (ln - v.glM[j]) * g; v.glN[j] += (v.glM[j] - v.glN[j]) * g; }
             }
             const float val = destApplyVoice(d, *v.mp, base, v.glN[j], v.gxN[j]);
+            if (d.field == F_RACK) routedRack |= 1u << d.op;
             if (d.field == F_LFO_AMOUNT) v.lfoAmt[std::clamp(d.op, 0, 3)] = val;
         }
         v.genInit = true;
@@ -1015,11 +1017,26 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // where it is clean, the saturation only where DRIVE asks for it
     b.hr = 1;
     for (const Op& o : P.ops) if (isSingingOp(o)) { b.hr = std::max(1.f, VOICE_HEADROOM / drive); break; }
+    bool rackReady = false;
     bool alive = false;
     const float leak = age * 0.004f;
     for (int k = 0; k < 4; ++k) {
         const Op& o = P.ops[size_t(k)];
         OpState& s = v.ops[k];
+        if (!rackReady && (s.live || o.type == OP_NET)) {
+            rackReady = true;
+            for (int j = 0; j < 12; ++j) {
+                float& now = v.rackNow[j];
+                int& left = v.rackLeft[j];
+                const float goal = P.rack[j];
+                // Routes and lanes already have their own smoothing above.
+                if (v.fresh || (routedRack & (1u << j))) left = 0;
+                else if (goal != v.rackGoal[j]) left = int(esr * .05);
+                v.rackGoal[j] = goal;
+                if (left <= n) { now = goal; left = 0; }
+                else { now += (goal - now) * float(n) / float(left); left -= n; }
+            }
+        }
         if (s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waves.size()) { s.live->retune(S.waves[size_t(o.liveProg)]); const float hit = Juice::touch(v.vel); s.juice.set(S.waveJuice[size_t(o.liveProg)], float(sr), hit); if (s.liveWide) s.juiceR.set(S.waveJuice[size_t(o.liveProg)], float(sr), hit); s.live->setJuice(s.juice.amount(), sr, hit); } // (a rack's knob turned under the note)
         b.program[k] = n9::compile(o, cOn && P.chip.voice[k] != CV_NONE,
             s.live && o.liveProg >= 0 && size_t(o.liveProg) < S.waveSet.size());
@@ -1359,7 +1376,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 // (TRACK IN: the track named in Neural 9's inputs, as it was mixed a block ago, before its fader and its mute)
                 const int from = P.n9Input[size_t(k)].track;
                 const float* sd = from >= 0 && i + n <= tapFrames ? &subTapBuf[size_t((numGroups + from) * maxBlock + i)] : nullptr;
-                s.live->setLive(P.rack, P.rackCube ? yz : nullptr, bpm, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
+                s.live->setLive(v.rackNow, P.rackCube ? yz : nullptr, bpm, playing ? spanP0 + i / spanSps : 0, 1 / s16(), playing, sd);
             }
             s.liveShape = clampf(axis[0] / 127, 0, 1); // (52, LIVE: SHAPE, KNOB 1, from the table's X as the print's frames run)
             mip[k] = ws->levelFor(maxInc);

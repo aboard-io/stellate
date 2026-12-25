@@ -118,12 +118,46 @@ const WHAT = window.S88L10n.table(() => ({
   eqMid: [msg('rows-what-middle'), 0, 127],
   eqHigh: [msg('rows-what-high'), 0, 127]
 }));
-const sayWhat = id => { const i = ['sendA', 'sendB', 'sendC', 'sendD', 'sendE', 'sendF', 'sendG', 'sendH'].indexOf(id); return i >= 0 ? msg('rows-send-to', { effect: (S().fx || [])[i]?.type ? nice(S().fx[i].type).toLowerCase() : msg('rows-effect-number', { index: i + 1 }) }) : (WHAT[id] || [])[0] || nice((AU.params.find(p => p.id === id) || {}).label || id); };
+const sayWhat = id => {
+  if (id.startsWith('host:')) return id.slice(5);
+  const i = ['sendA', 'sendB', 'sendC', 'sendD', 'sendE', 'sendF', 'sendG', 'sendH'].indexOf(id);
+  if (i >= 0) return msg('rows-send-to', {
+    effect: (S().fx || [])[i]?.type ? nice(S().fx[i].type).toLowerCase() :
+      msg('rows-effect-number', { index: i + 1 })
+  });
+  return WHAT[id]?.[0] || nice(AU.params.find(p => p.id === id)?.label || id);
+};
 const lanes = () => S().automation || [], own = l => l && l.target && !l.target.module, whole = l => l && l.target && l.target.module === 'master' && l.target.param === 'master';
 function addLane(t, param) {
-  const s = S(), n = bars(), w = t < 0 ? [msg('rows-song-level'), 0, 100] : WHAT[param] || [param, 0, 127], q = M.PARAMS.findIndex(p => p.id === rampId(t, t < 0 ? 'master' : param)), v = clamp(((q >= 0 ? M.paramGet(s, q) : 50) - w[1]) / (w[2] - w[1]), 0, 1);
-  if (act('auto.add', { track: Math.max(0, t), param, ...(t < 0 ? { module: 'master' } : {}), label: t < 0 ? msg('rows-song-level') : sayWhat(param).slice(0, 24), name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase(), lo: w[1], hi: w[2], points: [{ bar: 0, val: v }, { bar: n, val: v }] })) say(msg('rows-automation-hint', { scope: t < 0 ? 'song' : 'track', name: t < 0 ? '' : nice(s.tracks[t].name), setting: t < 0 ? '' : sayWhat(param).toLowerCase() })); }
-const laneMenu = (el, t) => menu(el, [{ head: msg('rows-change-over-the-song', { name: nice(S().tracks[t].name) }) }, ...Object.keys(WHAT).filter(id => !/^send/.test(id) || (((S().fx || [])['ABCDEFGH'.indexOf(id[4])] || {}).type && S().fx['ABCDEFGH'.indexOf(id[4])].type !== 'OFF')).filter(id => !lanes().some(l => own(l) && l.target.track === t && l.target.param === id)).map(id => ({ label: sayWhat(id), go: () => addLane(t, id) })), ...(S().tracks[t].mode < 3 ? ['-', { label: msg('rows-a-wave-that-keeps-it-moving'), go: () => { if (!U.host && !on.waves) show('waves', true); moves().addWave(document.querySelector('[data-k=rows]') || el, t); } }] : [])], { label: msg('rows-automation') });
+  const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
+  const s = S(), n = bars(), title = msg('rows-song-level');
+  const w = host ? [host.name, 0, 100] : t < 0 ? [title, 0, 100] : WHAT[param] || [param, 0, 127];
+  const q = M.PARAMS.findIndex(p => p.id === rampId(t, t < 0 ? 'master' : param));
+  const v = host ? host.value : clamp(((q >= 0 ? M.paramGet(s, q) : 50) - w[1]) / (w[2] - w[1]), 0, 1);
+  if (act('auto.add', { track: Math.max(0, t), param, ...(t < 0 ? { module: 'master' } : {}),
+    label: t < 0 ? title : sayWhat(param).slice(0, 24),
+    name: ((t < 0 ? 'SONG' : s.tracks[t].name) + ' ' + param).toUpperCase(),
+    lo: w[1], hi: w[2], points: [{ bar: 0, val: v }, { bar: n, val: v }] })) {
+    say(msg('rows-automation-hint', { scope: t < 0 ? 'song' : 'track',
+      name: t < 0 ? '' : nice(s.tracks[t].name), setting: t < 0 ? '' : sayWhat(param).toLowerCase() }));
+  }
+}
+function laneMenu(el, t) {
+  const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...Object.keys(WHAT)];
+  const rows = entries.filter(id => {
+    const fx = id.startsWith('send') && S().fx?.['ABCDEFGH'.indexOf(id[4])];
+    if (id.startsWith('send') && (!fx?.type || fx.type === 'OFF')) return false;
+    return !lanes().some(l => own(l) && l.target.track === t && l.target.param === id);
+  }).map(id => ({ label: sayWhat(id), go: () => addLane(t, id) }));
+  if (S().tracks[t].mode < 3) rows.push('-', {
+    label: msg('rows-a-wave-that-keeps-it-moving'), go: () => {
+      if (!U.host && !on.waves) show('waves', true);
+      moves().addWave(document.querySelector('[data-k=rows]') || el, t);
+    }
+  });
+  return menu(el, [{ head: msg('rows-change-over-the-song', { name: nice(S().tracks[t].name) }) },
+    ...rows], { label: msg('rows-automation') });
+}
 function laneRow(l, W, tall = 48) {
   const t = l.target.track | 0, c = whole(l) ? GREY : color(t), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127, off = l.on === 0 || l.on === false;
   const text = v => { const x = lo + v * (hi - lo); return l.target.param === 'pan' ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
@@ -190,7 +224,9 @@ function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video
   VE().renderFrame(p, { secs: x => m ? m.at(x * 16) : x * 240 / (S().bpm || 120), selScene: i, selObjId: '', scrubFrac: clamp((V.vid_beat || 0) / beats, 0, 0.9999), syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { cv: window.S88NewSchool.clock(S(), b), level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
 
 // ======================================================================= what the page asks for
-const api = { transMenu, curve, stretch, laneRow, sayWhat, own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t && !String(l.target.param).startsWith('host:')), run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
+const api = { transMenu, curve, stretch, laneRow, sayWhat,
+  own: t => lanes().filter(l => own(l) && (l.target.track | 0) === t),
+  run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
   under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(on.waves ? moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)) : []); },

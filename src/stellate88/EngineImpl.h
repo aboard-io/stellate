@@ -173,6 +173,9 @@ struct Engine::Voice {
     double pitch = 60, pitchTarget = 60; // in semitones (MIDI note numbers); glides in pitch, acid style
     float glideMs = 0;
     bool held = false, fresh = false;
+    // Live slots bypass Machine::retune. Start at the patch and glide subsequent edits.
+    float rackNow[12] = {}, rackGoal[12] = {};
+    int rackLeft[12] = {};
     bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato
     bool accent = false, slid = false, struck = true; // (slid, struck, played: Kinds.h, Ctl)

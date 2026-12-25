@@ -90,6 +90,10 @@ C.about({
   'voice.k': op, 'voice.leg.k': num('The leg, from 0', 0), 'voice.x': axis('X'), 'voice.y': axis('Y'), 'voice.steps': num('How far the drag has gone; under 0 shorter', undefined, undefined, 'steps'), 'voice.v': pick('The picture', ['SQUARE', 'THROAT', 'CUBE']),
   'fm.k': op, 'fm.i': num('The slot of the bank, from 0', 0, 31), 'fm.value.i': { of: 'numbers', tip: 'The number of the voice, from 0, in its file\'s order', min: 0, max: (c, a) => W.S88Fm.LEN[patchAt(c).ops[a.k].type] - 1 }, 'fm.v': pick('The view', ['ENVELOPE', 'KEYS', 'BANK']), 'fm.d': way('up', 'down'),
   // racks and studios
+  'rack.family': say(W.S88L10n.t('rack-make-family')),
+  'rack.slots': say(W.S88L10n.t('rack-make-slots')),
+  'rack.module': say(W.S88L10n.t('rack-make-module')),
+  'rack.replace': say(W.S88L10n.t('rack-make-replace')),
   'rack.node': say('The part of the rack, by its id'), 'rack.even': say('Keep it as loud as it was'), 'rack.quick': say('While a drag goes on: the rack is built at the end'), 'rack.corner': num('The corner of the cube, from 0', 0, 7), 'rack.copy.from': num('The corner to copy, from 0', 0, 7), 'rack.copy.to': num('The corner that gets it, from 0', 0, 7),
   'rack.from': say('The part the cord leaves, by its id'), 'rack.out': num('Its output, from 0', 0), 'rack.to': say('The part the cord goes to, by its id'), 'rack.in': num('Its input, from 0', 0), 'rack.add': say('Beside the cords there already, not in their place'), 'rack.cord': say('Draw it as a cord'), 'rack.lifted': say('The cord it was, to take out {to, in, from, out}'), 'rack.cords': say('The cords: each {to, in, from, out}'),
   'rack.def': say('The module {lib, fn, title, args}'), 'rack.row': num('The row of the rack, from 0', 0), 'rack.before': say('The module it goes in front of, by name; none given: the end'), 'rack.spot': say('Where in the case {row, x}'), 'rack.x': num('Where along the row', 0, undefined, 'HP'), 'rack.size': say('The case {rows, hp, depth}'),

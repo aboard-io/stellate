@@ -2050,6 +2050,7 @@ This index lists every function, library function, command and block word of SPL
 
 - [rack](lib-racks.md#rack), The racks library
 - [rack_view](lib-sdk.md#rack-view), The sdk library
+- [rack.instrument](cmd-sound.md#rack-instrument), Sound commands
 - [radiate](lib-instrument.md#radiate), The instrument library
 - [radiophonic.choose](cmd-labs.md#radiophonic-choose), Lab commands
 - [radiophonic.clear](cmd-labs.md#radiophonic-clear), Lab commands

@@ -60,7 +60,14 @@ const KINDS = {
       const whole = M.song, t = whole.tracks.findIndex((_, i) => HS.at(whole, i)), tr = clone(whole.tracks[t]); if (t < 0) throw new Error(id + ': no rack');
       let doc = single({ name: e.name.toUpperCase(), mode: tr.mode, patch: tr.patch, inserts: tr.inserts }, { tables: clone(whole.tables), micro: clone(whole.micro) });
       (e.assign || []).forEach((key, i) => { const q = HS.assignOps(doc, 0, key, i); if (q.error) throw new Error(id + ' ' + key + ': ' + q.error); doc = O.applyAll(doc, q.ops); });
-      if (!params) params = HS.params(doc, 0).filter(p => p.slot >= 0).sort((a, b) => a.slot - b.slot).map(p => ({ name: e.names ? e.names[p.slot] : NAMES[p.label] || nice(p.label), key: p.key, unit: p.unit || '', min: p.min, max: p.max, ...(p.curve === 'log' ? { curve: 'log' } : {}), ...(p.names ? { names: p.names.map(nice) } : {}), sets: [{ path: ['tracks', 0, 'patch', 'rack', p.slot], t: [0, 100] }] }));
+      if (!params) params = HS.panelParams(doc, 0).filter(p => p.slot >= 0)
+        .sort((a, b) => a.slot - b.slot).map(p => ({
+          name: e.names ? e.names[p.slot] : NAMES[p.label] || nice(p.label),
+          key: p.key, unit: p.unit || '', min: p.min, max: p.max,
+          ...(p.curve === 'log' ? { curve: 'log' } : {}),
+          ...(p.names ? { names: p.names.map(nice) } : {}),
+          sets: [{ path: ['tracks', 0, 'patch', 'rack', p.slot], t: [0, 100] }]
+        }));
       const song = clone(HS.expand(doc)); delete song.micro; if (song.tracks[0].patch.ops[0].type === 'NET') song.tables = []; else song.micro = doc.micro;
       const meta = A.splMetadata['racks/' + id] || {}, title = String(meta.title || id).replace(new RegExp('^' + e.name + '\\s*', 'i'), '') || e.name; songs.push({ name: nice(title), song, doc });
     }

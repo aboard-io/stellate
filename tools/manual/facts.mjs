@@ -21,7 +21,7 @@ export const COMMAND_PAGES = [
   ['select', 'Selection commands', ['sel', 'sub']],
   ['mangle', 'Mangle commands', ['mangle', 'sdk']],
   ['track', 'Track, group and zone commands', ['track', 'group', 'zone', 'midi', 'tuning', 'plugin']],
-  ['sound', 'Sound commands', ['sound', 'preset', 'presets', 'solid', 'morph']],
+  ['sound', 'Sound commands', ['sound', 'preset', 'presets', 'solid', 'morph', 'rack.instrument']],
   ['op', 'Operator commands', ['op', 'fm', 'cube']],
   ['table', 'Wavetable commands', ['table']],
   ['modulation', 'Envelope, LFO and modulation commands', ['env', 'lfo', 'mod', 'filter']],

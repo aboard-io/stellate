@@ -209,7 +209,7 @@ ExprValues Engine::expression(const Voice& v) const { return noteValues(v); }
 // Neural 9's inputs, as it was mixed a block ago, before its fader and its mute (TRACK IN)
 void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     const int i = int(c.now - sampleClock);
-    const Patch& p = patchOf(v); c.rack = p.rack;
+    const Patch& p = patchOf(v); c.rack = v.fresh ? p.rack : v.rackNow;
     int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) from = p.n9Input[k].track;
     if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numGroups) + size_t(from)) * size_t(maxBlock) + size_t(i)];
 }

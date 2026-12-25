@@ -182,12 +182,38 @@ let treeOf = 0;
 const FRONT = /** @type {Record<string, string>} */ ({ tracks: 'track', patterns: 'pattern', pads: 'pad', kit: 'pad', ops: 'op', sections: 'section' });
 /** which of a list (tracks, lfo, fx): told (at), else in front, else the first @param {string} list @param {Any} at */
 const whichOf = (list, at) => { const k = FRONT[list]; return at[k || list] ?? (k ? /** @type {Any} */ (C.front())[k] : undefined) ?? 0; };
+// Instrument slots precede generic patch settings for every size of surface.
+/** @param {string} path @param {Any} at @returns {Leaf[]} */
+function hosted(path, at) {
+  if (path !== 'Track > Sound' || !window.S88Hosts) return [];
+  const t = whichOf('tracks', at), H = window.S88Hosts;
+  const front = H.main(M.song, t);
+  if (!front.length) return [];
+  const had = new Set(front.map((/** @type {Any} */ p) => p.slot));
+  const panel = H.panelParams(M.song, t);
+  const rest = panel.filter((/** @type {Any} */ p) => p.slot >= 0 && !had.has(p.slot))
+    .sort((/** @type {Any} */ a, /** @type {Any} */ b) => a.slot - b.slot);
+  const shorts = new Set();
+  return front.concat(rest).map((/** @type {Any} */ p) => {
+    const name = p.label || p.name;
+    const linked = p.main && panel.filter((/** @type {Any} */ k) => k.slot === p.slot);
+    const display = linked?.length === 1 ? linked[0] : p;
+    return { path: path + JOIN + name, name, short: alone8(name, shorts),
+      control: 'turned', by: ['track.knob'], id: 'track.knob', node: { p, t, display } };
+  });
+}
 /** a path as words, 'Track 2 > Sound > Layer 1', as its place and which of each list: a number says which, from 1 */
 function find(/** @type {string} */ path, /** @type {Any} */ at = {}) {
   const t = get(), which = { ...at }; let here = '';
   for (const w of String(path || '').trim().split(/\s*[>/]\s*/).filter(Boolean)) {
     const kids = /** @type {Place} */ (t.places.get(here)).kids, m = /^(.*\S)\s+(\d+)$/.exec(w), hit = (/** @type {string} */ s) => kids.find(k => last(k).toLowerCase() === s.toLowerCase());
-    const to = hit(w) || (m && hit(m[1])); if (!to) { const l = /** @type {Place} */ (t.places.get(here)).leaves.find(q => q.name.toLowerCase() === w.toLowerCase()); return l ? { place: t.places.get(here), leaf: l, at: which } : null; }
+    const to = hit(w) || (m && hit(m[1]));
+    if (!to) {
+      const place = /** @type {Place} */ (t.places.get(here));
+      const leaf = hosted(here, which).concat(place.leaves)
+        .find(q => q.name.toLowerCase() === w.toLowerCase());
+      return leaf ? { place, leaf, at: which } : null;
+    }
     const p = /** @type {Place} */ (t.places.get(to)); if (!hit(w) && m) { if (!p.list) return null; const list = /** @type {string} */ (p.list.split('.').pop()); which[FRONT[list] || list] = +m[2] - 1; } here = to;
   }
   return { place: t.places.get(here), leaf: undefined, at: which };
@@ -215,6 +241,12 @@ const INDEX = { 'tracks.#.cur': 'patterns', curScene: 'scenes' };
 /** @param {Leaf} l @param {Any} at @returns {MenuControl} */
 function control(l, at) {
   const o = /** @type {Any} */ ({ path: l.path, name: l.name, short: l.short, control: l.control, about: l.about });
+  if (l.id === 'track.knob' && l.node?.p) {
+    const { p, t, display } = l.node;
+    return { ...o, command: l.id, args: { t, key: p.key }, sets: 'value', enabled: true,
+      value: p.value, def: p.def, step: p.step, min: p.min, max: p.max, unit: p.unit,
+      curve: p.curve, text: brief(+display.value.toFixed(2) + (display.unit || ''), 10) };
+  }
   if (!l.song) return command(l, at, o);
   if (l.control === 'pad') { const [a, b] = l.song.split('+'), x = songPath(a, at), y = x.slice(0, -1).concat(b), F = Sch.at(x), G = Sch.at(y); return Object.assign(o, { song: x, songY: y, value: [O.get(M.song, x) ?? F.def, O.get(M.song, y) ?? G.def], x: { min: F.min, max: F.max }, y: { min: G.min, max: G.max }, text: '', enabled: !absent(x) }); }
   const path = songPath(l.song, at); if (l.by.length && absent(path)) return command({ ...l, id: l.by[0] }, at, o); // (not in the song until its command makes it)
@@ -260,7 +292,10 @@ const listed = p => { const t = get(), out = new Set(FIRSTS.get(p.path) || []); 
 /** @type {S88MenuApi['controls']} */
 const controls = (path, o = {}) => {
   const f = find(path, o.at || {}); if (!f || !f.place) return null;
-  const { knobs = 8, pads = 0 } = o, all = (f.leaf ? [f.leaf] : listed(f.place)).filter(l => lives(l, f.at)), K = all.filter(l => KNOBS.has(l.control)), P = all.filter(l => PADS.has(l.control));
+  const { knobs = 8, pads = 0 } = o;
+  const leaves = f.leaf ? [f.leaf] : hosted(f.place.path, f.at).concat(listed(f.place));
+  const all = leaves.filter(l => lives(l, f.at));
+  const K = all.filter(l => KNOBS.has(l.control)), P = all.filter(l => PADS.has(l.control));
   const pages = Math.max(1, knobs ? Math.ceil(K.length / knobs) : 0, pads ? Math.ceil(P.length / pads) : 0), page = Math.max(0, Math.min(pages - 1, (o.page || 0) | 0)), cut = (/** @type {Leaf[]} */ l, /** @type {number} */ n) => l.slice(page * n, page * n + n).map(x => control(x, f.at));
   return { path: f.place.path, name: f.place.name, at: f.at, page, pages, knobs: cut(K, knobs), pads: cut(P, pads), rest: all.filter(l => !KNOBS.has(l.control) && !PADS.has(l.control)).map(l => l.path), menu: f.place.kids };
 };
@@ -268,7 +303,10 @@ const controls = (path, o = {}) => {
 const list = (path = '', at = {}) => {
   const f = find(path, at), t = get(); if (!f || !f.place || f.leaf) return null;
   /** @type {MenuRow[]} */ const rows = f.place.kids.map(k => { const p = /** @type {Place} */ (t.places.get(k)); return { path: k, name: p.name, short: p.short, kind: 'menu', list: p.list }; });
-  return rows.concat(f.place.leaves.filter(l => lives(l, f.at)).map(l => ({ path: l.path, name: l.name, short: l.short, kind: l.control, command: l.id })));
+  const leaves = hosted(f.place.path, f.at).concat(f.place.leaves);
+  return rows.concat(leaves.filter(l => lives(l, f.at)).map(l => ({
+    path: l.path, name: l.name, short: l.short, kind: l.control, command: l.id
+  })));
 };
 /** @type {S88MenuApi['at']} */
 const at1 = (path, at = {}) => { const f = find(path, at); return f && f.leaf ? control(f.leaf, f.at) : null; };

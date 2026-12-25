@@ -16553,7 +16553,7 @@
   "group": "Commands",
   "number": "7.111",
   "path": "ref/cmd-sound",
-  "cells": 40,
+  "cells": 41,
   "heads": [
    {
     "id": "morph-aimpoint",
@@ -16606,6 +16606,10 @@
    {
     "id": "preset-load",
     "text": "preset.load"
+   },
+   {
+    "id": "rack-instrument",
+    "text": "rack.instrument"
    },
    {
     "id": "solid-add",

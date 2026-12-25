@@ -243,6 +243,14 @@ function sound() {
   const t = U.t, tr = cur(), T = ['tracks', t], c = color(t), hear = () => { if (!playing()) hearSoon(t); };
   if (tr.mode === 4) return window.S88DawClips && (tr.clips || []).length ? [] /* (a card for each: ui/daw-clips.js) */ : [{ el: h('p', { class: 'none' }, msg('daw-this-row-plays-recordings'), h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, msg('daw-record-and-edit'))), w: [4, 6, 99] }];
   if (tr.mode === 3) return drums(tr, t);
+  const rack = window.S88Hosts?.face(S(), t);
+  if (rack?.slots.length) {
+    const name = window.S88Hosts.at(S(), t).name;
+    return [{ id: 'instrument' + t, name, most: 8,
+      sections: [{ list: window.S88Controls.instrument(LENT, t) }] },
+      { el: soundCard(tr, name), w: [2, 2, 3] },
+      levelMod(t, msg('daw-level'), () => [])];
+  }
   const PP = T.concat('patch'), i = (tr.patch.ops || []).map((o, k) => k).filter(k => tr.patch.ops[k].type !== 'OFF' && tr.patch.ops[k].level > 0), pic = Z.shapeOf(tr), wc = i.find(k => tr.patch.ops[k].type === 'TABLE'), every = (at, F, name, only, o) => G.every(at, F, c, name, { only, ...o });
   /** one envelope for every layer: each moves by as much as the first does */
   const env = (label, f, max) => { const at0 = i[0], v0 = at0 == null ? 0 : tr.patch.ops[at0].env[f]; const cube = f !== 's', to = v => cube ? Math.cbrt(v / max) * 100 : v, from = v => cube ? Math.round((v / 100) ** 3 * max) : v;

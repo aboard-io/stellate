@@ -45,7 +45,13 @@ async function mine(add) {
   const own = async k => { await L.refreshUser(k).catch(() => {}); return (L.user[k] || []).map(u => { try { return { ...(typeof u.json === 'string' ? JSON.parse(u.json) : u.json), name: u.name }; } catch (e) { return null; } }).filter(Boolean); };
   for (const x of await own('patches')) if (x.patch) add('sounds', 'Yours', { id: 'mine:patches/' + x.name, name: g.nice(x.name), says: msg('browse-sound'), icon: 'synth:OSC', hear: true, use: true, del: () => L.api('deletePreset', 'patches', x.name), kept: { kit: false, ops: (s, t = 0) => [O.set(['tracks', t, 'patch'], M.patch(O.clone(x.patch)))] } });
   for (const x of await own('kits')) if (x.kit) add('sounds', 'Yours', { id: 'mine:kits/' + x.name, name: g.nice(x.name), says: msg('browse-kit'), icon: 'synth:KIT', hear: true, use: true, del: () => L.api('deletePreset', 'kits', x.name), kept: { kit: true, ops: (s, t = 0) => [O.set(['tracks', t, 'kit'], x.kit.map((p, k) => M.patch({ note: 36 + k, ...O.clone(p) })))] } });
-  for (const x of root.S88Hosts.saved()) add('sounds', 'Yours', { id: 'mine:instruments/' + x.name, name: x.name, says: msg('browse-instrument'), icon: 'studioOsc', use: true, del: () => root.S88Hosts.forget(x.name), saved: x });
+  for (const x of root.S88Hosts.saved()) {
+    add('sounds', x.family || 'Yours', {
+      id: 'mine:instruments/' + x.name, name: x.name,
+      says: msg('browse-instrument'), icon: 'studioOsc', use: true, hear: x.id === 'rack',
+      del: () => root.S88Hosts.forget(x.name), saved: x
+    });
+  }
   if (root.S88Rooms) try { await root.S88Rooms.need('room-script.js'); for (const n of root.S88Scripts.all()) add('scripts', 'Yours', { id: 'spl:mine/' + n, open: true, name: n, says: msg('browse-script'), icon: 'studyCode', del: () => root.S88Scripts.drop(n) }); } catch { /* (none are listed) */ }
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { song: () => A.keptSong(x.name) } });
 }
@@ -53,6 +59,9 @@ async function mine(add) {
 async function remove(e) { if (!e.del) return false; stop(); await e.del(); await again(); return true; }
 /** the lists made again: something was kept or thrown away */
 async function again() { byId = new Map(); hay = new Map(); coming = make(); await coming; if (g.shelvesChanged) g.shelvesChanged(); }
+root.addEventListener?.('s88instruments', () => {
+  if (coming) again();
+});
 let shelves = [], byId = new Map(), hay = new Map(), coming = null;
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), sentence = s => { s = String(s || ''); return s && s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase() : s; };
 
@@ -101,6 +110,12 @@ async function partHeard(i) {
 /** what a tile is, for hearing and using it: an aging machine is named by its id alone */
 const itemOf = e => e.item || (/^aging:/.test(e.id) ? { kind: 'wear', ref: e.id.slice(6), name: e.name } : null);
 async function heardAs(e) {
+  if (e.saved) {
+    const d = await root.S88Hosts.read(e.saved.src);
+    if (d.error) throw new Error(d.error);
+    return Au.sample(s => root.S88Hosts.presetOps(s, 0, d.data).ops,
+      Lib.phrase(e) || { notes: [[0, 60, 12, 100]] });
+  }
   const i = itemOf(e); if (e.kept) return e.kept.song ? e.kept.song() : Au.sample(e.kept.ops, e.kept.kit ? null : { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }, { drums: !!e.kept.kit }); if (i && PARTS[i.kind]) return partHeard(i);
   if (e.shelf === 'songs') return songOf(e); if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
   if (i.kind === 'recordings') return Au.sample(() => [O.set(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });

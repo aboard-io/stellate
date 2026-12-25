@@ -25,7 +25,13 @@ window.S88Rooms.made.face = async (el, g) => {
   const modules = (secs, id, most = 6) => secs.map((s, i) => ({ id: id + i, name: s.name, most, sections: [{ ...s, name: '' }] }));
   /** the knobs of a rack, a drum machine or a studio, by the part of it they are on */
   function knobs() {
-    const T = t(), by = new Map(), c = g.color(T); for (const p of window.S88Hosts.params(S(), T)) { const own = p.module ? null : /^((?:VOICE|LFO|FILTER|TRACK|FEEDBACK) \d+|DELAY|PULSE|ORBIT|TRAVEL|REVERB|FILTER) (.+)$/i.exec(p.name), m = p.module || p.group || (own ? own[1] : msg('face-all-of-it')); by.set(m, (by.get(m) || []).concat(own ? { ...p, label: own[2] } : p)); }
+    const T = t(), by = new Map(), c = g.color(T);
+    const group = /^((?:VOICE|LFO|FILTER|TRACK|FEEDBACK) \d+|DELAY|PULSE|ORBIT|TRAVEL|REVERB|FILTER) (.+)$/i;
+    for (const p of window.S88Hosts.panelParams(S(), T)) {
+      const own = p.module ? null : group.exec(p.name);
+      const m = p.module || p.group || (own ? own[1] : msg('face-all-of-it'));
+      by.set(m, (by.get(m) || []).concat(own ? { ...p, label: own[2] } : p));
+    }
     const turn = (p, v, id) => { A.U.track = T; g.act('track.knob', { t: T, key: p.key, value: v }, (id || 'k') + p.key); hear(); }, digits = p => Math.max(0, 2 - Math.floor(Math.log10(Math.max(.01, Math.abs(p.max - p.min)) / 10)));
     return [...by].map(([name, l]) => ({ name: g.nice(name), list: l.map(p => { const label = g.nice(p.label || p.name); if (p.names && p.names.length) return g.G.pick(label, p.names.map(n => g.nice(String(n))), Math.round(p.value - p.min), v => turn(p, p.min + v));
       const log = p.curve === 'log' && p.min > 0, to = v => log ? Math.log(v / p.min) / Math.log(p.max / p.min) * 1000 : (v - p.min) / ((p.max - p.min) || 1) * 1000, from = x => { const v = window.S88Hosts.fromNorm(p, x / 1000); return p.step && !log ? Math.round(v / p.step) * p.step : v; }, step = p.step && !log ? Math.max(1, p.step / ((p.max - p.min) || 1) * 1000) : 2.5, say = x => { const v = from(x); return +v.toFixed(Math.min(3, v >= 100 ? 0 : v >= 10 ? 1 : digits(p))) + (p.unit ? ' ' + String(p.unit).toLowerCase().replace(/^hz$/, 'Hz').replace(/^db$/, 'dB').replace(/^khz$/, 'kHz') : ''); };
@@ -52,10 +58,61 @@ window.S88Rooms.made.face = async (el, g) => {
       !own && a.def.face === 'frame' && st.song && one(msg('face-keys-play'), 'keysplay', st.song.tracks.map((q, i) => [i, g.nice(q.name)]).filter(([i]) => [0, 1].includes(st.song.tracks[i].mode)), st.play, v => set({ play: +v }))];
   }
   const strip = () => { low.hidden = wide; if (wide) return; const x = low.scrollLeft; low.replaceChildren(); low.className = 'fc-strip'; low.removeAttribute('style'); g.D.lay(low, modules(knobs(), 'fk')); low.scrollLeft = x; };
+  let detail = g.U.rackDetail ?? -1, source = null;
+  delete g.U.rackDetail;
+  function instrument(T, a, b) {
+    stop();
+    low.hidden = true;
+    top.className = 'fc-main';
+    top.replaceChildren();
+    const title = h('h2', null, a.name);
+    const open = b(msg('rack-make-open'), 'openrack', () => {
+      detail = T;
+      source = null;
+      paint();
+    });
+    const hearIt = b(msg('face-hear-it'), 'hearit', () =>
+      g.heard(T, g.homeNote(S().tracks[T]), 100, 1200));
+    const H = window.S88Hosts;
+    const code = b(msg('rack-make-text'), 'racktext', () => {
+      source = { t: T, text: H.write(S(), T) };
+      paint();
+    });
+    if (source?.t !== T) {
+      bar.replaceChildren(title, open, hearIt, code);
+      top.append(h('div', { class: 'fc-bank', role: 'group', 'aria-label': a.name },
+        CT.instrument(g, T)));
+      return;
+    }
+    const area = h('textarea', { class: 'pl-in', 'aria-label': msg('rack-make-text'),
+      spellcheck: false, oninput: e => { source.text = e.target.value; } });
+    area.value = source.text;
+    const back = b(msg('rack-make-close'), 'rackback', () => { source = null; paint(); });
+    const use = b(msg('rack-make-use'), 'rackuse', async () => {
+      const { data, error } = await H.read(area.value);
+      if (gone || T !== t() || !area.isConnected) return;
+      if (error || data.id !== 'rack') return g.say(error || msg('rack-make-no-rack'));
+      if (g.act('instrument.put', { t: T, data })) { source = null; g.paint(); }
+    });
+    bar.replaceChildren(title, use, back);
+    top.append(area);
+  }
   function paint() {
     if (gone) return; const T = t(), tr = S().tracks[T], kind = faceOf(g, T), a = at(T), x = low.scrollLeft; A.U.track = T; const b = (words, key, go) => h('button', { type: 'button', class: 'pl-b', 'data-k': key, onclick: go }, words);
+    const made = kind === 'rack' && window.S88Hosts.face(S(), T);
+    if (detail !== T || !made) detail = -1;
+    if (made && detail < 0) { instrument(T, a, b); return; }
     bar.replaceChildren(...[h('h2', null, g.nice(a && a.name || (tr.patch && kind === 'model' ? tr.patch.name : '') || tr.name)), S().tracks.some((q, i) => faceOf(g, i) && i !== T) && h('select', { class: 'pl-pick', 'aria-label': msg('face-which-sound'), 'data-k': 'which', onchange: e => { g.U.t = +e.target.value; g.paint(); } }, S().tracks.map((q, i) => (faceOf(g, i) || i === T) && h('option', { value: i, selected: i === T }, g.nice(q.name))).filter(Boolean)), h('span', { class: 'sp' }),
       ...(kind === 'studio' ? studio(T, a) : []), (kind === 'rack' || kind === 'drums' || kind === 'studio' && window.S88Hosts.params(S(), T).length) && h('button', { type: 'button', class: 'pl-b lamp', 'data-k': 'knobs', style: { '--l': '#ffd023' }, 'aria-pressed': String(!wide), title: msg('face-every-knob-of-it-by-the'), onclick: () => { wide = !wide; g.paint(); } }, msg('face-all-its-knobs')), kind && b(msg('face-hear-it'), 'hearit', () => g.heard(T, tr.mode === 3 ? g.U.pad : g.homeNote(tr), 100, 1200)), (kind === 'rack' || kind === 'studio') && b(msg('face-keep-as-my-own'), 'keephost', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(a.name), v => { const no = window.S88Hosts.save(S(), T, v.slice(0, 24)); g.say(no || msg('face-is-kept-under-sounds-yours', { value: v })); if (!no) g.browse.again(); })), kind === 'model' && b(msg('face-shape-its-sound'), 'neuron', () => g.enter('room:neuron')), kind === 'model' && b(msg('face-keep-as-my-own'), 'keep', e => g.ask(e.currentTarget, msg('face-keep-it-as'), g.nice(tr.patch.name || tr.name).slice(0, 14), v => { A.U.track = T; g.act('sound.keep', { value: v.slice(0, 14) }); }))].filter(Boolean));
+    if (made) {
+      wide = true;
+      bar.querySelector('[data-k=knobs]')?.remove();
+      bar.querySelector('[data-k=keephost]')?.remove();
+      bar.prepend(b(msg('rack-make-close'), 'rackback', () => {
+        detail = -1;
+        paint();
+      }));
+    }
     if (!['rack', 'drums', 'studio'].includes(kind)) stop(); low.hidden = false;
     const grab = kind === 'model' && top.contains(document.activeElement) && document.activeElement.closest('.mp-grab'), held = grab && { g: grab.dataset.g, far: !!grab.closest('[data-mp-side]') }; // (a microphone moved by the arrow keys is still in hand after)
     if (kind === 'model') { top.replaceChildren(); top.removeAttribute('style'); low.replaceChildren(); low.className = 'fc-strip'; low.removeAttribute('style'); model();

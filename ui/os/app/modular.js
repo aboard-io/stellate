@@ -164,6 +164,43 @@ C.defs('modular', [
       return refuse('This voice has no room for more knobs that differ.'); } },
 ]);
 
+// Associate a library write with its recorded op. SPL may group several of these.
+// Only restore a copy if it is still ours (another tab may have replaced it).
+const keeps = new WeakMap();
+window.S88Doc.listeners.push((why, ops, recorded) => {
+  if (why !== 'undo' && why !== 'redo') return;
+  for (const op of why === 'undo' ? recorded.slice().reverse() : recorded) {
+    const r = keeps.get(op);
+    if (!r) continue;
+    const [from, to] = why === 'undo' ? [r.item, r.before] : [r.before, r.item];
+    const current = HS().saved().find((/** @type {any} */ x) => x.name === r.item.name);
+    if (current?.src === from?.src) HS().replace(r.item.name, to);
+  }
+});
+const msg = /** @type {any} */ (window).S88L10n.t;
+C.defs('modular', [
+  { id: 'rack.instrument', ...RACK, noIcon: 'a form',
+    args: { name: 'str', family: 'str', slots: 'list?', module: 'str?', replace: 'bool?' },
+    label: () => msg('rack-make'), tip: () => msg('rack-make-tip'),
+    whyNot: () => msg('rack-make-no-rack'), gen: () => null,
+    run: (c, a) => {
+      A.rackError = '';
+      const r = HS().make(c.s, c.t, a);
+      if (r.error) return refuse(r.error);
+      const { item } = r;
+      const before = HS().saved().find((/** @type {any} */ x) => x.name === item.name);
+      if (before && !a.replace) return refuse(msg('rack-make-taken'));
+      if (HS().replace(item.name, item)) return refuse(msg('rack-make-full'));
+      const doc = window.S88Doc;
+      if (!doc.dispatch(r.ops, { label: msg('rack-make') })) {
+        HS().replace(item.name, before);
+        return false;
+      }
+      keeps.set(doc.history[doc.history.length - 1].ops[0], { before, item });
+      return true;
+    } },
+]);
+
 // ======================================================================= an instrument with a page of its own (os/core/hosts.js)
 // A rack or a studio a track plays: twelve of its knobs are RACK 1 to 12, which a lane, an LFO or a controller moves; what a studio
 // keeps is its state. T: the track.

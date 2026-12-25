@@ -174,5 +174,104 @@ module.exports = (H, assert) => {
   // buttons), finds a module by name, says where a cable's far end is, and follows a cable in the hand to the edge so
   // a cable is patched from one row to a jack off the view on another
   const BIG = RACK36;
+  const rackTrack = async id => {
+    await C.exec('song.init', {}, { confirmed: true });
+    const r = await A.splRun(fs.readFileSync(path.join(root, 'spl/racks', id + '.spl'), 'utf8'));
+    H.frames(1);
+    assert(r.ok, r.error);
+    C.exec('track.select', { t: 1 });
+  };
+  T['rack instrument: one undo for the song and library, independent copies'] = async () => {
+    await rackTrack('east');
+    assert(C.exec('instrument.cc', { t: 1, key: 'mixer.g1.amt', cc: 21 }));
+    const B = window.S88Hosts, before = M.song, n = Doc.history.length;
+    const name = 'Two reeds', opt = { name, family: 'Keys' };
+    const slots = [{ name: 'Blend', targets: [
+      { key: 'mixer.g1.amt', from: 0, to: 100 },
+      { key: 'mixer.g2.amt', from: 80, to: 0 }
+    ] }];
+    const kept = () => B.saved().find(x => x.name === name);
+    const draft = B.draft(before, 1);
+    assert.equal(draft.slots.length, 8);
+    assert.equal(draft.slots[0].name, 'Cutoff');
+    for (const bad of [Array(9).fill(slots[0]), [slots[0], slots[0]],
+      [{ name: 'Bad', targets: [{ key: 'none' }] }],
+      [{ name: 'Bad', targets: [{ key: 'mixer.g1.amt', from: 101 }] }]]) {
+      assert.equal(C.exec('rack.instrument', { ...opt, slots: bad }), false);
+      assert(A.rackError);
+    }
+    assert.equal(kept(), undefined);
+    assert(C.exec('rack.instrument', { ...opt, slots }), A.rackError);
+    assert.equal(Doc.history.length, n + 1);
+    assert.deepStrictEqual(M.song.tracks[1].host, before.tracks[1].host);
+    const { src } = kept();
+    assert.match(src, /let instrument =/);
+    assert.match(src, /Blend/);
+    Doc.undo();
+    assert.equal(kept(), undefined);
+    assert.deepStrictEqual(M.song, before);
+    Doc.redo();
+    assert.equal(kept().src, src);
+    const held = B.expand(M.song);
+    assert(C.exec('track.knob', { t: 1, key: 'Blend', value: 75 }));
+    assert.deepStrictEqual(M.editsBetween(held, B.expand(M.song)),
+      [[['tracks', 1, 'patch', 'rack', 0], 75]]);
+    const params = B.params(M.song, 1);
+    assert.equal(params.find(p => p.key === 'mixer.g1.amt').value, 75);
+    assert(Math.abs(params.find(p => p.key === 'mixer.g2.amt').value - 20) < .001);
+    assert(C.exec('instrument.cc', { t: 1, key: 'Blend', cc: 73 }));
+    assert(A.midiKnob(73, 127));
+    assert.equal(B.main(M.song, 1)[0].value, 100);
+    assert(C.exec('auto.add', { track: 1, param: 'host:Blend' }));
+    const job = B.automation(M.song, 0, 1, (_, bar) => bar);
+    assert(job.auto.length && job.auto.every(x => x[1] === 'setValues'));
+    const carried = window.S88SongSpl.write(M.song);
+    await C.exec('song.init', {}, { confirmed: true });
+    const found = await C.exec('library.find', { text: name, shelf: 'sounds' });
+    assert.equal(found.items[0].family, opt.family);
+    assert(await C.exec('library.use', { id: found.items[0].id, t: 2 }));
+    assert.equal(B.slotNames(M.song, 2)[0], 'Blend');
+    assert.equal(B.main(M.song, 2)[0].value, 50);
+    B.forget(name);
+    const reopened = await A.splRun(carried);
+    assert(reopened.ok, reopened.error);
+    assert.equal(B.main(M.song, 1)[0].value, 100);
+    assert.equal(B.face(M.song, 1).family, 'Keys');
+    const change = await B.read(src.replaceAll('Two reeds', 'Night').replace('Blend', 'Bite'));
+    assert(C.exec('instrument.put', { t: 1, data: change.data }), change.error);
+    assert.equal(B.at(M.song, 1).name, 'Night');
+    assert.equal(B.main(M.song, 1)[0].name, 'Bite');
+    assert(C.exec('instrument.release', { t: 1, key: 'Bite' }));
+    assert.deepStrictEqual(B.main(M.song, 1), []);
+  };
+  T['rack instrument: a panel on its own must make sound'] = async () => {
+    await rackTrack('east');
+    const args = { name: 'Pulse', family: 'Synth' };
+    assert.equal(C.exec('rack.instrument', { ...args, module: 'VCF' }), false);
+    assert.match(A.rackError, /audio/);
+    assert(C.exec('rack.instrument', { ...args, module: 'VCO 1' }), A.rackError);
+    const B = window.S88Hosts, a = B.at(M.song, 1);
+    assert.deepStrictEqual(A.rackOf(M.song.micro[a.design].graph).modules.map(m => m.name),
+      ['KEYS', 'VCO 1', 'OUT']);
+    assert(rms(await hear(M.song, 1, 48), 480, 16000) > .01);
+    B.forget(args.name);
+  };
+  T['rack instrument: the same eight on Sound and a device'] = async () => {
+    const B = window.S88Hosts, menu = window.S88Menu;
+    for (const id of ['silverfish', 'walnut', 'quintet', 'orrery']) {
+      await rackTrack(id);
+      const names = B.main(M.song, 1).map(p => p.name);
+      assert.equal(new Set(names).size, 8, id);
+      if (id === 'silverfish') assert.deepStrictEqual(names,
+        ['Cutoff', 'Reso', 'Env', 'Decay', 'Accent', 'Tune', 'Wave', 'Drive']);
+      const page = n => menu.controls('Track 2 > Sound', { knobs: 4, page: n }).knobs;
+      assert.deepStrictEqual([...page(0), ...page(1)].map(k => k.short), names);
+      const held = B.expand(M.song);
+      assert(menu.set(page(0)[0], 21));
+      assert.equal(B.main(M.song, 1)[0].value, 21);
+      assert.deepStrictEqual(M.editsBetween(held, B.expand(M.song)),
+        [[['tracks', 1, 'patch', 'rack', 0], 21]]);
+    }
+  };
   return T;
 };

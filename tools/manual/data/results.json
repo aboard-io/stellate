@@ -986,6 +986,7 @@
 "567402793b70":"",
 "567875a55198":"song.tracks[2].patterns[0].notes[0].s: was 0, now 1",
 "5681226bd087":"{src: 0, dst: \"OFF\", amt: 0}\n{src: 1, dst: \"CUTOFF\", amt: 30}",
+"568e2fdc7522":"song.tracks[1].patch.name: changed\nsong.tracks[1].patch.ops[0].wave: changed\nsong.tracks[1].patch.ops[0].pos: changed\nsong.tracks[1].patch.ops[0].table: changed\nand 18 more changes",
 "56af1aa770c7":"song.video.motion[0].bars: was 2, now 8",
 "56b3ced606ec":"song.zones[0].pedal: added 0",
 "56d114f3692d":"song.tracks[2].patch.lfo[0].shape: was 0, now 11\nsong.tracks[2].patch.lfo[0].steps length: was 0, now 32",
