@@ -1,5 +1,5 @@
 // What a recording says about itself: where its attacks are, its tempo, and where its bars begin (44.10). Runs in a worker
-// (the page's thread goes on), or as a library. Defines S88ClipAnalysis: onsets(x, rate) -> [frame], tempo(x, rate, onsets)
+// (the page's thread goes on), or as a library. Defines S88ClipAnalysis: onsets(x, rate) -> [frame], hits(x, rate), tempo(x, rate, onsets)
 // -> { bpm, sure (0..1), beat (a beat's frame), down (a bar's) }.   worker: {x, rate} -> {hits, tempo}
 (function (root) {
 'use strict';
@@ -39,6 +39,28 @@ function onsets(x, rate, nov = novelty(x, rate)) {
   }
   void E; return out;
 }
+/** The attacks that are hits: [{ at, loud }], from the first sample of each. What is held can beat against itself, and onsets
+ * takes that for attacks. A hit is louder after than before by 3.5 dB, over 15 ms: in all of it, or in its highs. */
+function hits(x, rate) {
+  const wide = Math.round(0.015 * rate), back = Math.round(0.006 * rate), out = [];
+  const rises = at => {
+    const before = [0, 0, 0], after = [0, 0, 0];
+    for (let i = Math.max(2, at - wide); i < Math.min(x.length, at + wide); ++i) {
+      const to = i < at ? before : after, one = x[i] - x[i - 1], two = one - x[i - 1] + x[i - 2];
+      to[0] += x[i] ** 2;
+      to[1] += one ** 2;
+      to[2] += two ** 2;
+    }
+    return after.some((e, k) => e > 1e-9 && e > before[k] * 2.24);
+  };
+  for (const found of onsets(x, rate)) {
+    let loud = 0, at = found;
+    for (let i = found; i < Math.min(x.length, found + 0.03 * rate); ++i) loud = Math.max(loud, Math.abs(x[i]));
+    while (at > found - back && at > 0 && Math.abs(x[at]) > loud * 0.003) --at;
+    if (loud && rises(at)) out.push({ at, loud });
+  }
+  return out;
+}
 /** the tempo between 70 and 180: the spacing the attacks repeat at, then made exact by a line through the beats it finds */
 function tempo(x, rate, hits, nov = novelty(x, rate)) {
   const { all, low, n } = nov, hz = rate / HOP;
@@ -74,7 +96,7 @@ function tempo(x, rate, hits, nov = novelty(x, rate)) {
   let d = 0; for (let j = 1; j < 4; ++j) if (bar[j] > bar[d] * 1.05) d = j;
   return { bpm: 60 * rate / per, beat: Math.max(0, Math.round(off)), down: Math.max(0, Math.round(off + d * per)), sure: Math.max(0, Math.min(1, (pick.on - 0.4) / 0.6)) * Math.min(1, first / zero * 3 + first / (sum / count) / 6) };
 }
-const api = { onsets, tempo, novelty, all: (x, rate) => { const nov = novelty(x, rate), hits = onsets(x, rate, nov); return { hits, tempo: tempo(x, rate, hits, nov) }; } };
+const api = { onsets, hits, tempo, novelty, all: (x, rate) => { const nov = novelty(x, rate), hits = onsets(x, rate, nov); return { hits, tempo: tempo(x, rate, hits, nov) }; } };
 root.S88ClipAnalysis = api; if (typeof module !== 'undefined') module.exports = api;
 if (typeof window === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { try { root.postMessage(api.all(e.data.x, e.data.rate)); } catch (err) { root.postMessage({ error: String(err && err.message || err) }); } };
 })(typeof self !== 'undefined' ? self : globalThis);

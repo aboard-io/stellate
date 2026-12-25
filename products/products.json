@@ -51,7 +51,13 @@
       "ui/bad-translator*", "ui/os/app/bad-translator.js", "docs/BAD-TRANSLATOR.md", "ui/kit/shelf/lab-bad-translator.webp",
       "tests/bad-translator*.mjs", "tests/commands/bad-translator*.js", "tests/browser/bad-translator.mjs",
       "ui/weather*", "ui/os/app/weather.js", "src/stellate88/Weather.*", "docs/WEATHER.md",
-      "tests/s88weather.cpp", "tests/commands/weather.js", "tests/browser/weather.mjs", "tests/weather*.mjs"]
+      "tests/s88weather.cpp", "tests/commands/weather.js", "tests/browser/weather.mjs", "tests/weather*.mjs",
+      "ui/third-copy*", "ui/advance-notice*", "ui/os/app/sheets.js", "ui/os/app/copier.js", "ui/os/app/notice.js",
+      "ui/kit/shelf/lab-third-copy.webp", "ui/kit/shelf/lab-advance-notice.webp",
+      "src/stellate88/AdvanceNotice.*", "docs/THIRD-COPY.md", "docs/ADVANCE-NOTICE.md", "tests/s88notice.cpp",
+      "tests/copy-room.mjs", "tests/third-copy.test.mjs", "tests/advance-notice.test.mjs",
+      "tests/commands/copier.js", "tests/commands/notice.js",
+      "tests/browser/third-copy.mjs", "tests/browser/advance-notice.mjs"]
   },
   "spl": {
    "kind": "product",
