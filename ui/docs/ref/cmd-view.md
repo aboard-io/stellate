@@ -139,7 +139,7 @@ Tells what the page is looking at.
 
 Needs: the page, open.
 
-> **Note:** It says it. A program that runs the command gets a map. `view` is `map` or `song`, `at` the id of the thing in front and `name` its name. `open` says whether it has the window, and `zoom` how near it is.
+> **Note:** It says it. A program that runs the command gets a map. Its `view` is `map` or `song`. Its `at` is the id of the thing in front, and `name` its name. Its `open` says whether it has the window, and `zoom` how near it is.
 
 This command has no example here. It needs the page, which it moves.
 
