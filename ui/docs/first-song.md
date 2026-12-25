@@ -68,7 +68,7 @@ To choose another sound for the bass:
    The finder opens at the sounds.
 3. Type `fat saw`.
 4. Click **Fat saw bass**.
-5. Click **Use on** at the foot, which has the name of the track after it.
+5. Click **Use on**, which has the name of the track after it.
    The track takes the sound and its name.
 6. Click the cross to close the finder.
 

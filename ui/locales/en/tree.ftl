@@ -546,6 +546,9 @@ tree-answer-me = Answer me
 # Picture
 tree-antialias = Antialias
 
+# Labs
+tree-ants = Ants
+
 # Choice for tracks.#.paraTrig
 tree-any = Any
 
@@ -7077,6 +7080,9 @@ tree-shimmer = Shimmer
 # Choice for tracks.#.patch.strip.insert.type
 tree-shoebox = Shoebox
 
+# Choice for labs.ants.preset
+tree-short = short
+
 # Choice for Wild model
 tree-shout = Shout
 
@@ -7533,6 +7539,9 @@ tree-store = Store
 # Track > Sound > Layer > Playback
 tree-stored-as = Stored as
 
+# Choice for labs.ants.preset
+tree-stores = stores
+
 # Studios > Play
 tree-story-mood = Story mood
 
@@ -7799,6 +7808,9 @@ tree-tape-loop = Tape loop
 
 # Arrange > Automation
 tree-target = Target
+
+# Choice for labs.ants.preset
+tree-tea = tea
 
 # Choice for video.motion.#.shapes.#.kind
 tree-teapot = Teapot

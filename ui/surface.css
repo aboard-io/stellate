@@ -1,7 +1,7 @@
 /* The surface (ui/surface.js): one plane, its cards, and what stays at the edges while it moves. The controls are kit/plain.css. */
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none } body { background: #d6dada } #daw { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; display: block }
 .plane { position: absolute; left: 0; top: 0 } .cards, .world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0 } .cards { transform: translateZ(0) } /* (the layer: it stays, and .world is scaled inside it. No will-change and nothing 3D from there in: docs/ZUI.md, 2) */
-:root { --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --bar-h: 52px; --finder-w: clamp(292px, 28vw, 356px) } /* (a phone's notch and its home bar, and shared chrome dimensions) */
+:root { --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --bar-h: 52px; --finder-w: clamp(272px, 24vw, 340px) } /* (a phone's notch and its home bar, and shared chrome dimensions) */
 #daw > .bar { position: absolute; left: 10px; right: 10px; top: calc(8px + var(--safe-t)); height: var(--bar-h); padding: 0 calc(8px + var(--cam-r, 0px)) 0 calc(10px + var(--cam-l, 0px)); border-radius: 15px; background: rgba(238,240,240,.96); box-shadow: 0 4px 18px rgba(24,30,34,.2); grid-template-columns: minmax(110px, 1fr) auto minmax(max-content, 1fr); gap: 8px 10px; z-index: 6 } #daw > .bar a { color: inherit; text-decoration: none }
 .it { position: absolute; animation: come .1s ease-out } @keyframes come { from { opacity: 0 } } .in { transform-origin: 0 0; overflow: hidden; display: flex; flex-direction: column; background: var(--pl-face); border-radius: 14px; box-shadow: 0 1px 0 #fff inset, 0 2px 9px rgba(24,30,34,.2) } .it.tr-card .in:not(.far) { box-shadow: 0 3px 0 var(--c) inset, 0 2px 9px rgba(24,30,34,.2) } .it.off .in { opacity: .55 } .it.sel > * { outline: 3px solid var(--pl-ink); outline-offset: 2px }
 .far { align-items: center; justify-content: center; gap: 6px; padding: 10px; text-align: center; background: color-mix(in srgb, var(--c) 9%, #fff) } .far b { font-size: 21px; line-height: 1.1; font-weight: 700; max-width: 100%; overflow-wrap: anywhere } .far.flat { flex-direction: row; gap: 10px; justify-content: flex-start; padding: 0 10px; border-radius: 8px; background: var(--c); color: #fff } .far.flat .sym { color: #fff !important } .far.flat small { font-size: 15px; opacity: .9; white-space: nowrap }
@@ -51,21 +51,62 @@ html, body { height: 100%; overflow: hidden; overscroll-behavior: none } body { 
 .bar > div:first-child { overflow: hidden }
 .ruler2 { position: absolute; left: 0; right: 0; top: calc(var(--bar-h) + 8px + var(--safe-t)); height: 56px; background: linear-gradient(#e4e7e7 88%, rgba(228,231,231,0)); border-bottom: 1px solid rgba(28,30,33,.06); pointer-events: auto; overflow: hidden; touch-action: auto } .pl .rsec { position: absolute; left: 0; top: 6px; height: 24px; padding: 0 5px; border-radius: 6px; background: #fbfbfa; box-shadow: 0 1px 2px rgba(24,30,34,.22); font-size: 13px; font-weight: 600; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .pl .rsec:hover { background: #fff } .pl .rsec.on { background: var(--pl-ink); color: #fff } .pl .rch { position: absolute; left: 0; top: 31px; height: 20px; padding: 0 4px; font-size: 12.5px; font-weight: 600; color: var(--pl-soft); white-space: nowrap } .pl .rch:hover { color: var(--pl-ink) } .ruler2 .grip { position: absolute; left: 0; top: 4px; width: 12px; height: 28px; cursor: ew-resize; touch-action: none }
 
-/* the library beside the song */
-.finder { position: absolute; inset-inline-start: 10px; top: calc(var(--bar-h) + 16px + var(--safe-t)); bottom: calc(12px + var(--safe-b)); width: var(--finder-w); z-index: 6; display: none; flex-direction: column; background: var(--pl-face); border-radius: 15px; box-shadow: 0 6px 26px rgba(24,30,34,.28); touch-action: auto; overflow: hidden } body.finding .finder { display: flex }
-.finder .top { display: flex; gap: 6px; padding-block: 10px 6px; padding-inline: 12px 8px } .finder .top .pl-in { flex: 1; min-width: 0 } .finder .way { display: flex; align-items: center; min-height: 0; padding: 0 8px; white-space: nowrap; overflow: hidden } .pl .finder .way .pl-b { min-height: 32px; padding: 0 6px !important } .finder .way i { color: var(--pl-soft); font-style: normal } .finder .way b { padding: 0 6px; overflow: hidden; text-overflow: ellipsis }
-.finder .list { flex: 1; min-height: 0; overflow: auto; padding: 4px 8px 12px; scrollbar-width: thin } .finder h3 { display: flex; justify-content: space-between; margin: 12px 10px 4px; font-size: 14px } .finder h3 small { color: var(--pl-soft); font-weight: 500 } .finder .none { padding: 14px 10px; color: var(--pl-soft) } .pl .finder .more { padding: 6px 10px; color: var(--pl-soft); font-weight: 600; font-size: 14px }
-.pl .finder .row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 4px 10px; border-radius: 9px; text-align: start; font-size: 15px } .finder .row .ic { width: 24px; flex: none; display: grid; place-items: center } .finder .row > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600 } .finder .row small { flex: 0 1 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--pl-soft); font-size: 13px } .pl .finder .row:hover { background: #eceeee } .pl .finder .row.on { background: var(--pl-ink); color: #fff } .finder .row.on small { color: #cfd4d4 } .pl .finder .row.playing .ic { color: var(--pl-hot) }
-.pl .finder .row.shelf { min-height: 56px } .finder .row.shelf b { display: block } .finder .row.shelf em { display: block; font-style: normal; font-weight: 500; font-size: 13px; color: var(--pl-soft); overflow: hidden; text-overflow: ellipsis }
-.hand { position: absolute; inset-inline-start: 10px; bottom: calc(12px + max(var(--safe-b), var(--dock, 0px))); width: var(--finder-w); z-index: 7; background: #fff; border-radius: 15px; box-shadow: 0 6px 26px rgba(24,30,34,.3); padding-block: 10px 12px; padding-inline: 14px 10px; touch-action: auto } .hand[hidden], body:not(.finding) .hand { display: none } .hand header { display: flex; align-items: center; gap: 11px } .hand header > span:nth-child(2) { flex: 1; min-width: 0 } .hand b { display: block; font-size: 18px; line-height: 1.15 } .hand small { color: var(--pl-soft); font-size: 13px } .hand p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.4; max-height: 5.6em; overflow: auto } .hand .acts { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px } .pl .hand .go { background: var(--pl-ink); color: #fff }
-body.finding .hand { inset-inline-start: 18px; width: calc(var(--finder-w) - 16px); bottom: 20px } body.finding .finder .list { padding-bottom: var(--hand-h, 12px) } body.finding.docked .dock { inset-inline-start: calc(var(--finder-w) + 20px) } body.finding .foot { inset-inline-start: calc(var(--finder-w) + 28px) }
+/* the library beside the song (ui/finder.js). Its type is in rem, so it grows with the reader's own size */
+.finder { position: absolute; inset-inline-start: 10px; top: calc(var(--bar-h) + 16px + var(--safe-t)); bottom: calc(12px + var(--safe-b));
+  width: var(--finder-w); z-index: 6; display: none; flex-direction: column; box-sizing: border-box;
+  font: 500 .9375rem/1.3 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  background: #fff; border-radius: 15px; box-shadow: 0 6px 26px rgba(24,30,34,.28); touch-action: auto; overflow: hidden;
+  --sheet: #fff; --paper: #f3f5f5; --soft: #dfe3e3; --ink: var(--pl-ink); --facts: var(--pl-soft); --edge: #9aa1a5; --focus: #1d5bff }
+body.finding .finder { display: flex }
+.finder [hidden] { display: none !important }
+.finder .top { flex: none; display: flex; gap: 6px; padding-block: 10px 8px; padding-inline: 12px 8px }
+.finder .top .pl-in { flex: 1; min-width: 0; font-size: 1rem; min-height: 36px; height: auto }
+.finder .where-in { flex: none; order: -1; display: flex; align-items: flex-start; padding: 6px 8px 0; max-height: 25%; overflow: auto }
+.finder .way { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; padding-top: 3px }
+.pl .finder .way .pl-b { min-height: 28px; height: auto; padding: 0 5px !important; white-space: normal; text-align: start; font-size: inherit }
+.finder .way i { color: var(--pl-soft); font-style: normal }
+.finder .way b { padding: 0 5px; overflow-wrap: anywhere }
+.finder .space { flex: 1; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) }
+.finder .said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) }
+/* (what a search finds lies where the columns are) */
+.finder .atlas-browser { grid-area: 1 / 1 }
+.finder .browser-lists, .finder .found { grid-area: 1 / 1; min-width: 0 }
+.finder .found { overflow: hidden auto; background: #fff; padding: 0 0 8px; scrollbar-width: thin }
+.finder.searching .browser-lists { visibility: hidden }
+.finder .found h3 { display: flex; justify-content: space-between; margin: 12px 12px 3px; font-size: .875rem; color: var(--pl-soft) }
+.finder .found h3 small { font-weight: 500; font-size: inherit }
+.finder .more { padding: 8px 12px; color: var(--pl-soft); font-weight: 600; cursor: pointer }
+.finder .row { box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  min-height: max(36px, 2.25rem); padding: 5px 12px; cursor: pointer; overflow-wrap: anywhere }
+.finder .row .ic { display: grid; place-items: center; width: 24px }
+.finder .row b { display: block; font-weight: 600 }
+.finder .row em { display: block; font-style: normal; font-size: .8125rem; color: var(--pl-soft) }
+.finder .row small { max-width: 8.5em; font-size: .8125rem; text-align: end; color: var(--pl-soft); font-variant-numeric: tabular-nums }
+.finder .row.shelf { min-height: 3.25rem }
+.finder .row.playing .ic { color: var(--pl-hot) }
+@media (hover: hover) { .finder :is(.row, .more):hover { background: #eef1f1 } }
+.finder .row[aria-selected=true], .finder .row[aria-selected=true]:hover { background: var(--pl-ink); color: #fff; font-weight: 500 }
+.finder .row[aria-selected=true] :is(em, small) { color: #cfd4d4 }
+.finder .row[aria-selected=true][tabindex="0"] { box-shadow: none }
+.finder :is(.row, .more):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px }
+.finder .widen { position: absolute; inset-inline-end: 0; top: 0; bottom: 0; width: 7px; z-index: 3; cursor: ew-resize; touch-action: none }
+.finder .widen:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--focus) 45%, transparent); outline: none }
+.finder .browser-preview { background: #fff }
+.finder .map-preview { font-size: .9375rem }
+@media (pointer: coarse) {
+  .finder .row { min-height: 44px }
+  .pl .finder :is(.pl-b, .way .pl-b) { min-height: 44px; min-width: 44px }
+  .finder .top .pl-in { min-height: 44px }
+  .finder .way { padding-top: 0 }
+}
+body.finding.docked .dock { inset-inline-start: calc(var(--finder-w) + 20px) } body.finding .foot { inset-inline-start: calc(var(--finder-w) + 28px) }
 .room { position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding-top: calc(var(--bar-h) + 14px + var(--safe-t)); box-sizing: border-box; z-index: 5; background: #e4e7e7; transition: clip-path .22s ease-out, opacity .2s; touch-action: pan-x pan-y; clip-path: inset(0 0 0 0) } .room.going { transition: clip-path .26s ease-in-out, opacity .26s ease-in }
 .letgo { position: absolute; left: 50%; top: calc(var(--bar-h) + 26px + var(--safe-t)); transform: translateX(-50%); z-index: 7; padding: 9px 16px; border-radius: 11px; background: var(--pl-ink); color: #fff; font-weight: 600; white-space: nowrap; pointer-events: none } .letgo[hidden] { display: none }
 @media (prefers-reduced-motion: reduce) { .room, .room.going { transition: none } }
 .room > .nroom { top: calc(var(--bar-h) + 14px + var(--safe-t)) } .room iframe { width: 100%; height: 100%; border: 0; display: block }
-@media (max-width: 820px) { .finder { left: 0; right: 0; width: auto; top: calc(var(--bar-h) + 12px + var(--safe-t)); bottom: 0; border-radius: 15px 15px 0 0 } .room { padding-top: calc(var(--bar-h) + 12px + var(--safe-t)) } .room > .nroom { top: calc(var(--bar-h) + 12px + var(--safe-t)) } .hand, body.finding .hand { left: 6px; right: 6px; width: auto; bottom: 6px } body.finding.docked .dock { inset-inline-start: 0 } body.finding .foot { inset-inline-start: 8px; display: none } }
+@media (max-width: 820px) { .finder { left: 0; right: 0; width: auto; top: calc(var(--bar-h) + 12px + var(--safe-t)); bottom: 0; border-radius: 15px 15px 0 0 } .room { padding-top: calc(var(--bar-h) + 12px + var(--safe-t)) } .room > .nroom { top: calc(var(--bar-h) + 12px + var(--safe-t)) } .finder .widen { display: none } body.finding.docked .dock { inset-inline-start: 0 } body.finding .foot { inset-inline-start: 8px; display: none } }
 .sq { width: 12px; height: 12px; border-radius: 2px; background: currentColor; display: inline-block }
-body.roomed .hand, body.roomed .foot, body.roomed .edge { display: none } body.roomed.finding .room { inset-inline-start: calc(var(--finder-w) + 20px) } .pl .crumb [data-k=leave] { flex: none; min-height: 32px; margin-inline-start: 4px }
+body.roomed .foot, body.roomed .edge { display: none } body.roomed.finding .room { inset-inline-start: calc(var(--finder-w) + 20px) } .pl .crumb [data-k=leave] { flex: none; min-height: 32px; margin-inline-start: 4px }
 #daw > .bar .song { flex: none }
 body.finding .ehead { left: calc(var(--finder-w) + 30px) } .pl.finding .erow { left: calc(var(--finder-w) + 28px) }
 @media (max-width: 820px) { body.finding .ehead { left: 10px } .pl.finding .erow { left: 8px } body.roomed.finding .room { inset-inline-start: 0 } }

@@ -1,6 +1,6 @@
 {
  "title": "The finder",
- "about": "The finder holds everything there is. Type to look for a thing, or choose a shelf. What you choose stands at the foot with what you can do with it.",
+ "about": "The finder holds everything there is. Type to look for a thing, or choose a shelf. What you choose is shown under the list, with what you can do with it beside its name.",
  "address": "#song",
  "do": [
   "key:/",
@@ -9,7 +9,7 @@
  ],
  "in": ".finder",
  "skip": [
-  "/^(?!find$|close the library|put it away|stop|hear|use on|show|open|start).*$/"
+  "/^(?!find$|close the library|back$|width of the library|height of the preview|put it away|stop|hear|use on|add it to the song|show it on the map|open|start).*$/"
  ],
  "controls": [
   {
@@ -29,7 +29,24 @@
    "sometimes": true
   },
   {
-   "part": "The thing in hand",
+   "name": "Back",
+   "range": "Button",
+   "about": "Goes back one step, to the group or the shelves.",
+   "sometimes": true
+  },
+  {
+   "name": "Width of the library",
+   "range": "Width",
+   "about": "Drag it, or use the left and right arrows. A wide finder has two lists."
+  },
+  {
+   "name": "Height of the preview",
+   "range": "20 to 80%",
+   "about": "Drag it, or use the up and down arrows. It gives more room to the list or to the thing under it.",
+   "sometimes": true
+  },
+  {
+   "part": "The chosen thing",
    "name": "Hear",
    "range": "ON, OFF",
    "about": "Plays the thing. You can press it while the song plays.",
@@ -37,7 +54,7 @@
    "sometimes": true
   },
   {
-   "part": "The thing in hand",
+   "part": "The chosen thing",
    "name": "Use",
    "range": "Button",
    "about": "Puts the thing on the chosen track. The button names the track.",
@@ -45,28 +62,35 @@
    "sometimes": true
   },
   {
-   "part": "The thing in hand",
+   "part": "The chosen thing",
+   "name": "Add it to the song",
+   "range": "Button",
+   "about": "Puts the sound on a new track.",
+   "sometimes": true
+  },
+  {
+   "part": "The chosen thing",
    "name": "Open",
    "range": "Button",
    "about": "Opens the song, the studio or the page.",
    "sometimes": true
   },
   {
-   "part": "The thing in hand",
+   "part": "The chosen thing",
    "name": "Change it first",
    "range": "Button",
    "about": "Opens the Compose room with this genre.",
    "sometimes": true
   },
   {
-   "part": "The thing in hand",
-   "name": "Show",
+   "part": "The chosen thing",
+   "name": "Show it on the map",
    "range": "Button",
-   "about": "Goes to the place on the plane where the thing stands.",
+   "about": "Goes to the thing on the map.",
    "sometimes": true
   },
   {
-   "part": "The thing in hand",
+   "part": "The chosen thing",
    "name": "Put it away",
    "range": "Button",
    "about": "Lets go of the thing.",

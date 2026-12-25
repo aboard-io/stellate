@@ -16,7 +16,7 @@ const b = await chromium.launch(); try {
   for (const o of ['SAWTOOTH', 'TRIANGLE', 'SINE']) await drag(await jack('901 LFO', o, 'out'), rate); assert.equal((await cables()).length, n + 4); const tails = p.locator(`.rk-tail[data-rk-of="${rate.slice(15, -2)}"]`); assert.equal(await tails.count(), 4); assert.equal(await p.locator(`.rk-ad-grip[data-rk-of="${rate.slice(15, -2)}"]`).count(), 1);
   await tails.nth(1).focus(); await p.keyboard.press('Delete'); await p.waitForTimeout(200); assert.equal(await tails.count(), 3); assert((await cables()).includes('901 LFO SQUARE > 901 LFO RATE CV'));
   { const r = await tails.first().boundingBox(); await p.mouse.move(r.x + 8, r.y + 8); await p.mouse.down(); await p.mouse.move(r.x + 8, r.y + 60, { steps: 4 }); const [x, y] = await p.place(() => { const r = document.querySelector('[data-rk-title="903A NOISE"]').getBoundingClientRect(); return [r.x + 20, r.y + 15]; }); await p.mouse.move(x, y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(200); assert.equal((await cables()).length, n + 2, 'an end pulled out and let go'); }
-  for (let i = 0; i < 6; ++i) await p.click('[data-rk-act="undo"]'); assert.equal((await cables()).length, n, 'each a step of undo');
+  for (let i = 0; i < 6; ++i) await p.page.getByRole('button', { name: 'Undo', exact: true }).click(); assert.equal((await cables()).length, n, 'each a step of undo');
   // OUT: both sides, and one cord into it goes to both
   assert.deepEqual(await p.evaluate(() => S88RackStudio.state.rack3.modules.find(m => m.name === 'OUT').jacks.map(j => j.name)), ['L', 'R']); assert.equal(await p.locator('.rk-ad.is-both').count(), 1);
   // the holes and their rings; the values

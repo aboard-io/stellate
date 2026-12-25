@@ -37,6 +37,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
+.browser-split > [hidden] { display: none }
 .browser-lists { display: flex; min-height: 44px; overflow: hidden }
 .browser-lists [role="listbox"] {
   flex: 1 1 0;

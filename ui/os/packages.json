@@ -386,6 +386,7 @@
     "post-office.js",
     "weather.js",
     "controls.js",
+    "ant-farm.js",
     "labs.js",
     "lab-drone.js",
     "lab-west.js",

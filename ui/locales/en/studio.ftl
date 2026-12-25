@@ -40,10 +40,8 @@ app-bar-and-beat = Bar and beat
 app-bpm = { $n } { -bpm }
 app-cancel = Cancel
 app-change-it-first = Change it first
-app-chosen = Chosen
 app-close = Close
 app-close-library = Close the library
-app-commands = Commands
 app-done = Done
 app-everything = Everything
 app-export = Export
@@ -94,7 +92,6 @@ app-scale = Scale
 app-setting-of-layer = { $name }, layer { $index }
 app-shelf = Shelf
 app-shortcut-announcement = Shortcuts: { $preset }
-app-show = Show
 app-song = Song
 app-start = Start
 app-stop = Stop
@@ -698,7 +695,11 @@ finder-search =
     .placeholder = Find anything
 finder-throw-away = Throw { $name } away
 finder-throw-away-for-good = Throw { $name } away for good?
-finder-where-it-stands-on-the-plane = Where it stands on the plane
+finder-show-on-map = Show it on the map
+finder-width = Width of the library
+finder-preview-height = Height of the preview
+finder-use-preview = Press Enter to use the preview. Escape returns to the list.
+finder-again = Try again: { $name }
 
 ## Folder
 
@@ -3164,19 +3165,15 @@ writing-written-as = Written as
 
 ## Library on the map
 library-this-song = This song
-library-open = Open { $name }
 library-select = Select { $name }
 library-put-in-scene = Add to this scene
 library-put-in-slot = Put in a clip slot
-library-put-on = Put it on { $name }
 library-add-to-song = Add it to the song
 library-change-preview = Change the sound in the preview
 library-layer-shape = Shape of { $name }, layer { $index }
 library-general-midi = General MIDI
-library-films-pictures = Films and pictures
 library-films = Films
 library-photos = Photos
-library-studios-rooms = Studios and rooms
 
 ## Studio labs
 
@@ -4957,6 +4954,49 @@ weather-read-wind-left = Wind bends the pitch and pans left.
 weather-read-wind-right = Wind bends the pitch and pans right.
 weather-read-bolt = Lightning. Thunder in { $count } s.
 weather-read-hat = The hit returns an octave down. There goes Ida’s hat.
+
+## Ant farm
+
+ants-title = Ant farm
+ants-about = Ants carry the notes of a pattern through the song’s scale. A good tunnel gets used again.
+ants-plan = New plan
+ants-plan-help = Ask Mr Pike for another route through the same notes.
+ants-keep = Keep
+ants-keep-help = Replace this pattern with the notes you hear. Undo brings the old pattern back.
+ants-invalid = Choose a plan number from 0 to 65535 and a listed policy.
+ants-empty = Choose a pitched track with notes and no active mangles or sub-patterns.
+ants-track = Ant farm on { $track }
+ants-on = On: { $track }
+ants-on-help = Choose the track whose notes the ants carry
+ants-original = Original
+ants-compare = Switch between the written pattern and the ants’ plan
+ants-listen = Hear plan
+ants-more = More
+ants-policy = Policy: { $name }
+ants-stores = Fill the stores
+ants-short = Shorter journeys
+ants-tea = Longer tea breaks
+ants-pattern = Pattern: { $name }
+ants-pattern-help = Choose a pattern on this track
+ants-seed = Plan { $seed }
+ants-idle = The foreman is available for work.
+ants-vote = We asked everyone in this tunnel.
+ants-agree = We got home by mistake. Put it in the plan.
+ants-cut = We’ve moved upstairs downstairs.
+ants-buried = That vacancy has been filled in.
+ants-teatime = Tea now runs from tea to tea.
+ants-local = All journeys are now local.
+ants-chord = One plank. Everyone’s on board.
+ants-redraw = Destroy all copies of the previous original.
+ants-kept = Temporary arrangements made permanent.
+ants-before = As things were before I took charge.
+ants-wait = Waiting for { $name } in the song.
+ants-account = Mr Pike’s plan { $seed } for { $track }, pattern { $name }. { $notes }, { $returns }.
+ants-returns = { $count ->
+    [one] { $count } return
+   *[other] { $count } returns
+    }
+ants-policy-help = Choose which journeys to favour
 weather-read-auto = Ida chooses the boot.
 weather-read-step = Rain drops on { $step }.
 weather-read-preset = Preset: { $preset }.

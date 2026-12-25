@@ -1,0 +1,204 @@
+// The library beside the song, on a desk and on a phone: its list, its preview, its search and its keys.
+// SHOTS=folder keeps a picture of each kind of thing.
+import assert from 'node:assert/strict';
+import { chromium, home } from './site.mjs';
+
+const shots = process.env.SHOTS, errors = [];
+const browser = await chromium.launch();
+
+/** a slow press that begins on the first list and ends when the columns are ready to take its place is still a press */
+async function slowPress() {
+  const p = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await p.goto(home('#song'));
+  await p.waitForFunction(() => window.S88Surface?.whole);
+  await p.keyboard.press('/');
+  const at = await p.evaluate(() => {
+    const box = document.querySelector('.finder [role=option]').getBoundingClientRect();
+    return { x: box.x + 60, y: box.y + box.height / 2 };
+  });
+  await p.mouse.move(at.x, at.y);
+  await p.mouse.down();
+  await p.waitForTimeout(600);
+  await p.mouse.up();
+  await p.locator('.finder .where-in').waitFor({ timeout: 5000 });
+  await p.close();
+}
+await slowPress();
+
+async function check(viewport) {
+  const phone = viewport.width < 500;
+  const context = await browser.newContext({ viewport, hasTouch: phone, isMobile: phone });
+  const p = await context.newPage();
+  p.on('pageerror', e => errors.push(String(e.stack || e)));
+  await p.goto(home());
+  await p.waitForFunction(() => window.S88Surface?.whole);
+  // Nothing of the columns is loaded until the library is opened.
+  assert(await p.evaluate(() => !window.S88AtlasColumnsView && !window.S88LibrarySource));
+
+  const lib = p.locator('.finder'), field = lib.getByRole('searchbox');
+  const row = name => lib.getByRole('option', { name }).first();
+  const chosen = () => p.evaluate(() => window.S88Surface.finder.chosen?.id);
+  const shown = lib.locator('.map-preview');
+  const button = name => shown.getByRole('button', { name });
+  const heard = () => p.evaluate(() => window.S88Surface.page.g.browse.on);
+  const song = () => p.evaluate(() => JSON.stringify(window.S88.song));
+  const shot = async name => {
+    await p.waitForTimeout(250);
+    if (shots) await p.screenshot({ path: `${shots}/${name}-${viewport.width}.png` });
+    // Nothing is wider than the panel, and no button is cut off.
+    const wide = await lib.evaluate(el => {
+      const box = el.getBoundingClientRect();
+      return [...el.querySelectorAll('.browser-preview, .map-preview, .map-actions, .map-content, .space, .found, [role=listbox]')]
+        .filter(e => e.offsetWidth && e.scrollWidth > e.clientWidth + 1).map(e => e.className)
+        .concat([...el.querySelectorAll('button')].filter(e => e.offsetWidth && e.getBoundingClientRect().right > box.right + 1).map(e => e.outerHTML.slice(0, 90)));
+    });
+    assert.deepEqual(wide, [], name);
+  };
+  const find = async (words, name) => {
+    await field.fill(words);
+    await p.waitForTimeout(150); // (it waits until the fingers rest)
+    await lib.locator('.found [role=group]').first().waitFor();
+    if (name) await row(name).click();
+  };
+
+  // The first list has every shelf, in order, and is the same when the columns take it over.
+  const before = await song();
+  await p.locator('[data-k=find]').click();
+  const top = ['Sounds', 'Effects', 'Parts', 'Songs', 'Genres', 'Racks', 'Studios', 'Pictures',
+    'Learn', 'Scripts', 'Commands', 'Manual'];
+  const names = () => lib.locator('[role=option]:visible b').allTextContents();
+  await p.waitForFunction(() => document.querySelector('.finder [role=option]'));
+  assert.deepEqual((await names()).slice(0, top.length), top);
+  await lib.locator('.browser-lists [role=option]').first().waitFor();
+  const seen = await names();
+  assert.deepEqual(seen, top.slice(0, seen.length));
+  assert(await lib.locator('.browser-preview').isHidden(), 'a folder has no preview');
+  await shot('shelves');
+
+  // By folders to a sound. One press hears it, and one more puts it on the chosen track.
+  await row(/^Sounds/).click();
+  await row(/^Modelled instruments|^Models/).click();
+  await shot('folder');
+  await find('flute model', /^Flute, model/);
+  await shown.locator('.mpic svg.mp').first().waitFor();
+  assert.equal(await chosen(), 'patches:flute-model');
+  await p.waitForFunction(() => window.S88Surface.page.g.browse.on === 'patches:flute-model');
+  assert.equal(await song(), before, 'hearing leaves the song alone');
+  await button('Stop').click();
+  assert.equal(await heard(), '');
+  await button('Hear').waitFor();
+  await shot('sound');
+  await p.evaluate(() => { const { g } = window.S88Surface.page; g.U.t = 3; g.paint(); });
+  await button(/^Use on /).click();
+  await p.waitForFunction(() => /flute/i.test(window.S88.song.tracks[3].name));
+
+  // The words are cleared, and the list is where the sound is.
+  await field.press('Escape');
+  await lib.locator('.browser-lists [data-id="lib/sounds/patches:flute-model"][aria-selected=true]').waitFor();
+  assert(await lib.locator('.where-in').isVisible());
+
+  await find('tape echo');
+  await lib.locator('.found [data-id^="inserts:"], .found [data-id^="fx:"]').first().click();
+  await shown.locator('.fxp').waitFor();
+  await shot('effect');
+  const kept = await song();
+  await find('bossa');
+  await lib.locator('.found [data-id="genre:bossa"]').click();
+  await shown.locator('.sv').waitFor();
+  await shot('genre');
+  assert.equal(await song(), kept, 'choosing a genre does not write it');
+  await find('bach');
+  const score = lib.locator('.found [role=group]').filter({ hasText: /^Songs/ }).getByRole('option').first();
+  await score.click();
+  await shown.locator('.sv, img').first().waitFor();
+  await shot('song');
+  await find('model d');
+  await lib.locator('.found [data-id^="rack:"]').first().click();
+  await button('Open').waitFor();
+  await shot('rack');
+  await find('piano');
+  await shot('search');
+  assert(await p.evaluate(() => window.S88Surface.page.g.found.size > 60));
+  await find('sidechain');
+  await lib.locator('.found [data-id^="manual."]').first().click();
+  await shown.locator('.dp').waitFor();
+  await shot('manual');
+
+  // A playing song goes on while things are chosen.
+  await p.evaluate(() => { const { g } = window.S88Surface.page; if (!g.playing()) g.play(); });
+  await p.waitForFunction(() => window.S88Surface.page.g.playing());
+  await find('flute model', /^Flute, model/);
+  await p.waitForFunction(() => window.S88Surface.page.g.browse.on);
+  await find('bossa');
+  await lib.locator('.found [data-id="genre:bossa"]').click();
+  await shown.locator('.sv').waitFor();
+  assert(await p.evaluate(() => window.S88Surface.page.g.playing()));
+  await p.evaluate(() => window.S88Surface.page.g.play());
+
+  if (!phone) {
+    // With the keys alone: down the shelves, into one, a sound is heard, and Escape goes out again.
+    await field.fill('');
+    await p.evaluate(() => window.S88Surface.finder.open('', ''));
+    await lib.locator('.where-in').waitFor({ state: 'hidden' });
+    await field.press('ArrowDown');
+    const at = () => p.evaluate(() => document.activeElement.dataset.id);
+    assert.equal(await at(), 'lib/sounds');
+    await p.keyboard.press('ArrowUp');
+    assert(await field.evaluate(e => e === document.activeElement), 'up from the first row is the search');
+    await p.keyboard.press('ArrowDown');
+    await p.keyboard.press('Enter');
+    await p.waitForFunction(() => /^lib\/sounds\//.test(document.activeElement.dataset.id));
+    await p.keyboard.press('ArrowDown');
+    await p.keyboard.press('/');
+    assert(await field.evaluate(e => e === document.activeElement), '/ is the search');
+    for (let i = 0; i < 5 && !await p.evaluate(() => window.S88Surface.finder.shut); i++) await p.keyboard.press('Escape');
+    assert(await p.evaluate(() => window.S88Surface.finder.shut), 'Escape goes out');
+
+    // Dragged onto a track.
+    await p.evaluate(() => window.S88Surface.finder.open('patches:flute-model', ''));
+    const thing = lib.locator('.browser-lists [data-id="lib/sounds/patches:flute-model"]');
+    await thing.waitFor();
+    const to = await p.evaluate(() => {
+      const { map: m, view: v } = window.S88Surface;
+      return { x: 700, y: (m.rowY[1] + m.CH / 2 - v.y) * v.z };
+    });
+    const was = await p.evaluate(() => window.S88.song.tracks[1].name);
+    await thing.hover();
+    await p.mouse.down();
+    await p.mouse.move(500, to.y, { steps: 4 });
+    await p.mouse.move(to.x, to.y, { steps: 4 });
+    await p.locator('.dropmark').waitFor();
+    await shot('drag');
+    await p.mouse.up();
+    await p.waitForFunction(was => window.S88.song.tracks[1].name !== was, was);
+    await p.locator('.dropmark').waitFor({ state: 'detached' });
+
+    // What is chosen is chosen on the Map too, and the way back leads to the same place.
+    await p.evaluate(() => window.S88Surface.go(true));
+    await p.waitForFunction(() => window.S88Surface.atlas?.ready &&
+      window.S88Surface.atlas.chosen === 'lib/sounds/patches:flute-model');
+    await p.evaluate(() => window.S88Surface.go(false));
+    await thing.waitFor();
+    assert.equal(await chosen(), 'patches:flute-model');
+
+    // Wider, it has two lists, and it is as wide the next time.
+    const edge = lib.getByRole('separator', { name: 'Width of the library' });
+    await edge.focus();
+    for (let i = 0; i < 20; i++) await p.keyboard.press('ArrowRight');
+    await p.waitForFunction(() => document.querySelectorAll('.finder .browser-lists [role=listbox]').length === 2);
+    await shot('wide');
+    for (let i = 0; i < 40; i++) await p.keyboard.press('ArrowLeft');
+
+    // With the reader's type at twice its size nothing is cut off.
+    await p.evaluate(() => { document.documentElement.style.fontSize = '32px'; window.S88Surface.finder.open('patches:flute-model', ''); });
+    await shown.waitFor();
+    await shot('large');
+  }
+  await context.close();
+}
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) await check(viewport);
+await browser.close();
+assert.deepEqual(errors, []);
+console.log('the library beside the song: ok');
+process.exit();

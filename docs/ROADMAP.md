@@ -19,7 +19,6 @@
 - One look for every room: move framed studios, labs, racks, and lessons onto the page's controls ([HIG.md](HIG.md)).
 - Every effect as a Eurorack module in the [Eurorack](EURORACK.md) drawer.
 - New little worlds that are also effects: Weather, then Ant Farm, The Aquarium, Bad Translator and The Moth.
-- The library beside the song on the Map: replace the finder list with Map columns, preview, and Use ([ZUI-STELLATE.md](ZUI-STELLATE.md)).
 
 ## Next
 

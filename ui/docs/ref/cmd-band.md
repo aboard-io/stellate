@@ -546,8 +546,8 @@ band.sliderLayer layer="drums" value=80
 
 ```result
 song.tracks[0].patterns[0].notes length: was 1, now 14
-song.tracks[0].patterns[1].notes length: was 1, now 14
-song.tracks[0].patterns[2].notes length: was 2, now 14
+song.tracks[0].patterns[1].notes length: was 2, now 14
+song.tracks[0].patterns[2].notes length: was 1, now 14
 song.tracks[0].patterns[3].notes length: was 1, now 14
 and 10 more changes
 ```

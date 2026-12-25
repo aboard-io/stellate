@@ -19,8 +19,9 @@ To open a rack and play it:
    The groups appear, such as **Eurorack** and **Walnut**.
 3. Click a group.
 4. Click a rack, for example **Acid case** in **Eurorack**.
+5. Click **Open**.
    The rack opens on a new track of the song.
-5. Click a key of the keyboard at the foot.
+6. Click a key of the keyboard at the foot.
    You hear the rack. **Hold** keeps a key down until you play another.
 
 **Close** in the bar goes back to the song, and the track stays there. Its notes are in the tab **Notes**, as for any other track. Undo takes the track out.
@@ -31,20 +32,22 @@ Table: The bar of a rack
 
 | Control | Function |
 | --- | --- |
-| The names at the top | Go to another kind of rack. |
 | The name of the patch | Shows the patches of this rack, to choose another. |
 | **Track** | Chooses the track that has the rack. |
-| **CUBE** | Puts eight patches of the rack on the corners of a [cube](cubes.md). The rack then plays a mixture of them. |
-| **SLOTS** | Lets the rack hear another track, or adds up to three more sounds beside it. |
-| **MODULES** | Shows the modules that you can add. |
-| **CASE** | Sets the size of the case and its power supply. |
-| **SAVE** | Keeps the rack under a name, and shows it as a script. |
-| **JUICE** | Adds what a real rack does to a sound: drive, a fuller bass and oscillators that drift. |
+| **Modules** or **Add a module** | Shows the modules that you can add. |
+| **Case** | Sets the size of the case and its power supply. |
+| **Save** | Keeps the rack under a name, and shows it as a script. |
+| **Cube** | Puts eight patches of the rack on the corners of a [cube](cubes.md). The rack then plays a mixture of them. |
+| **Slots** | Lets the rack hear another track, or adds up to three more sounds beside it. |
+| **Make this an instrument** | Keeps the rack with the other sounds, with up to eight knobs of your choice. |
+| **Cables** | Shows the cables or hides them. |
+| **Fit** | Shows the whole rack. |
+| **More** | Shows what the patch is, and has **Colour**, **Juice** and **Start again**. |
 | **Colour** | Chooses the colour of the panels. |
-| **CABLES** | Shows the cables or hides them. |
-| **FIT** | Shows the whole rack. |
-| **UNDO** | Takes back the last change to the rack. |
-| **START AGAIN** | Puts the patch back as it came. |
+| **Juice** | Adds what a real rack does to a sound: drive, a fuller bass and oscillators that drift. |
+| **Start again** | Puts the patch back as it came. |
+
+On a phone, everything after **Modules** is in **More**. While a module is chosen, the bar has the buttons that move it or take it out.
 
 A rack with one fixed panel has fewer of these buttons.
 
