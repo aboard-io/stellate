@@ -8,7 +8,7 @@
 const msg = window.S88L10n.t;
 const M = window.S88, A = window.S88App, P = window.S88Plain, CT = window.S88Controls, { h } = P, S = () => M.song, at = t => window.S88Hosts ? window.S88Hosts.at(S(), t) : null;
 const PANEL = ['hw-controls.css', 'kit/parts.css', 'kit/classic-panel.css', 'rack-studio.css', 'rack-matrix.css', 'rack-case.css', 'rack-cube.css', 'kit/hundred-panel.css', 'kit/rack.css',
-  'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/rack-signals.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js', 'kit/classic-drums.js',
+  'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/picker.js', 'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js', 'kit/classic-drums.js',
   ...['silverfish', 'boom', 'club', 'walnut', 'quintet', 'fieldcase', 'orrery'].map(n => 'kit/classics/' + n + '.js'), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js'];
 /** The panels' rules count for more than the page's plain look of a button, which would take the caps off their keys. The rules
  * stay in their own files (their pictures are found from there): each selector is only made to weigh two classes more */
