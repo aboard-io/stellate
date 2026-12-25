@@ -5,15 +5,15 @@
 const { C, INK, PAPER, pen, hash, blend } = root.S88GoodnightInk;
 const navy = '#23425a', boot = '#df4225', yolk = '#ffbc35', sea = '#7eb6b2';
 
-function shore(p, half, top, bottom, fog) {
+function band(g, half, y, end, colour) {
+  g.fillStyle = colour;
+  g.fillRect(-half, y, half * 2, end - y);
+}
+
+function shoreSky(p, half, top, bottom) {
   const { g } = p;
-  function band(y, end, colour) {
-    g.fillStyle = colour;
-    g.fillRect(-half, y, half * 2, end - y);
-  }
-  const horizon = -40;
-  band(top, bottom, PAPER);
-  band(top, -112, '#b8d8d5');
+  band(g, half, top, bottom, PAPER);
+  band(g, half, top, -112, '#b8d8d5');
   // The blue plate runs out of ink just short of the horizon.
   g.fillStyle = '#b8d8d5';
   for (let y = -112; y < -55; y += 2) {
@@ -27,10 +27,12 @@ function shore(p, half, top, bottom, fog) {
     }
     g.fill();
   }
+  p.dot(-half * 0.73, -92, 19, 19, '#f3b546');
+}
+
+function shoreHills(p, half) {
+  const { g } = p;
   const rock = half * 0.73;
-  p.dot(-rock, -92, 19, 19, '#f3b546');
-  g.save();
-  g.globalAlpha = 1 - Math.min(1, fog * 1.6);
   for (const side of [-1, 1]) {
     g.save();
     g.scale(side, 1);
@@ -40,6 +42,7 @@ function shore(p, half, top, bottom, fog) {
       '#4c797a', { line: 0 });
     g.restore();
   }
+  g.save();
   g.translate(rock, -52);
   p.shape([[-6,1],[-3,-26],[3,-26],[6,1]], C.cream, { raw: true, line: 1 });
   p.fill([[-5,-8],[-4,-15],[4,-15],[5,-8]], boot);
@@ -48,14 +51,22 @@ function shore(p, half, top, bottom, fog) {
   p.shape([[-5,-32],[0,-36],[5,-32]], boot, { raw: true });
   p.hatch([[0,-36,0,-40],[-2,-24,-2,-21],[1,-6,1,-3]]);
   g.restore();
-  if (fog > 0.03) {
-    g.save();
-    g.globalAlpha = fog;
-    for (let k = 0; k < 4; ++k)
-      p.oval(0, -54 - k*12, half*1.2, 10, C.white, { line: 0, off: 0 });
-    g.restore();
-  }
-  band(horizon, bottom, sea);
+}
+
+function shoreFog(p, half, fog) {
+  if (fog <= 0.03) return;
+  const { g } = p;
+  g.save();
+  g.globalAlpha = fog;
+  for (let k = 0; k < 4; ++k)
+    p.oval(0, -54 - k*12, half*1.2, 10, C.white, { line: 0, off: 0 });
+  g.restore();
+}
+
+function shoreSea(p, half, bottom) {
+  const { g } = p;
+  const horizon = -40;
+  band(g, half, horizon, bottom, sea);
   p.line([[-half,-40],[0,-40],[half,-40]], 1.4, { ink: navy });
   for (let i = 0; i < 82; ++i) {
     const x = (2*hash(i, 4)-1)*half, y = -38 + hash(i, 5)*(bottom+38);
@@ -74,6 +85,57 @@ function shore(p, half, top, bottom, fog) {
     p.dot(i*21+4, 10, 1.2);
   }
   p.oval(0, -1, 52, 3.8, '#965333', { line: 0 });
+}
+
+let cachedShore = null;
+function makeLayer(width, height, scale, u, base, render) {
+  const canvas = root.document.createElement('canvas');
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(u * scale, 0, 0, u * scale, width * scale / 2, base * scale);
+  const p = pen(ctx);
+  p.unit(u);
+  render(p);
+  return canvas;
+}
+
+function shore(p, width, height, scale, u, base, fog) {
+  const { g } = p;
+  const half = width / (2 * u) + 1, top = -base / u - 1, bottom = (height - base) / u + 1;
+  const alpha = 1 - Math.min(1, fog * 1.6);
+  if (typeof root.document?.createElement === 'function') {
+    const key = width + '|' + height + '|' + scale;
+    if (!cachedShore || cachedShore.key !== key) {
+      cachedShore = {
+        key,
+        sky: makeLayer(width, height, scale, u, base, lp => shoreSky(lp, half, top, bottom)),
+        hills: makeLayer(width, height, scale, u, base, lp => shoreHills(lp, half)),
+        sea: makeLayer(width, height, scale, u, base, lp => shoreSea(lp, half, bottom)),
+      };
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(cachedShore.sky, 0, 0);
+    if (alpha > 0) {
+      g.save();
+      g.globalAlpha = alpha;
+      g.drawImage(cachedShore.hills, 0, 0);
+      g.restore();
+    }
+    g.setTransform(u * scale, 0, 0, u * scale, width * scale / 2, base * scale);
+    shoreFog(p, half, fog);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(cachedShore.sea, 0, 0);
+    g.setTransform(u * scale, 0, 0, u * scale, width * scale / 2, base * scale);
+    return;
+  }
+  shoreSky(p, half, top, bottom);
+  g.save();
+  g.globalAlpha = alpha;
+  shoreHills(p, half);
+  g.restore();
+  shoreFog(p, half, fog);
+  shoreSea(p, half, bottom);
 }
 
 function cloud(p, s, y, still) {
@@ -100,7 +162,7 @@ function cloud(p, s, y, still) {
     // Leave the drop a clear path down the other edge.
     g.save();
     g.translate(0, y);
-    g.scale(-s.forecast, 1);
+    g.scale(s.bolt || -s.forecast, 1);
     p.shape([[-52,-3],[-76,35],[-60,31],[-82,73],
       [-36,19],[-54,22],[-30,-3]], '#ffcc38', { raw: true, line: 2.4 });
     p.fill([[-49,0],[-69,30],[-56,26],[-59,26],[-40,0]], C.cream);
@@ -262,7 +324,7 @@ function draw(g, width, height, scale, s, still = false) {
   const p = pen(g);
   p.unit(u);
   const y = -height*0.48/u;
-  shore(p, width/(2*u)+1, -base/u-1, (height-base)/u+1, s.fog);
+  shore(p, width, height, scale, u, base, s.fog);
   cloud(p, s, y, still);
   ida(p, s, still);
   water(p, s, y, still);

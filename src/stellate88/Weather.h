@@ -23,22 +23,24 @@ public:
 
 private:
     struct Drop {
-        int at = 0, side = 0, channel = 0;
+        int at = 0, side = 0, channel = 0, age = 0, dur = 0;
         bool onset = false;
         float size = 0, weight = 0;
-    } source, falling, playing;
+    } source, falling, playing, fading;
 
-    int head = 0, grain = 0, hold = 0;
-    int umbrella = 0, automatic = 0;
+    int head = 0, grain = 0, fadeGrain = 0, fadeLeft = 0, fadeLen = 1, hold = 0;
+    int umbrella = 0, automatic = 0, lastDiv = -1;
     int rest = 0, lull = 0;
-    int strike = 0, since = -1, delay = 0;
-    float depth = -1, booked = 0;
+    int strike = 0, since = -1, delay = 0, boomFade = 0;
+    bool strikeOnset = false, started = false, wasRunning = false;
+    float depth = -1, booked = 0, prevVol = 0;
     float peak = 0, light = 0, level = 0, brightness = 0;
     float low[2] = {}, coast[2] = {};
-    double phase = 0, freeStep = 0;
+    double phase = 0, freeStep = 0, lastBpm = 0;
     int64_t eighth = -1;
     bool armed = true;
 
-    void boundary(int64_t tick, float rain);
+    void boundary(int64_t tick, float rain, int barTicks, int dur, int cap);
+    void stopGrain();
 };
 }

@@ -746,13 +746,13 @@ M.INS_COST.BBD = 88;
 }
 {
   const words = /** @type {any} */ (window).S88L10n;
-  const ids = ['wind', 'rain', 'fog', 'thunder', 'distance'];
+  const ids = ['wind', 'rain', 'fog', 'thunder', 'distance', 'step'];
   M.INSERT_TYPES.push({
     name: 'WEATHER', mix: 65, help: words?.t('weather-about') || 'WEATHER',
     params: ids.map((id, k) => ({
       id, label: words?.t('weather-' + id) || id,
-      min: 0, max: k === 4 ? 1 : 100, def: [26, 60, 42, 48, 1][k],
-      ...(k === 4 ? { list: ['1 s', '2 s'] } : {}),
+      min: 0, max: k === 4 ? 1 : k === 5 ? 2 : 100, def: [26, 60, 42, 48, 1, 1][k],
+      ...(k === 4 ? { list: ['1 s', '2 s'] } : k === 5 ? { list: ['1/4', '1/8', '1/16'] } : {}),
     })),
   });
 }

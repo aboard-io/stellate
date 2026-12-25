@@ -4893,18 +4893,28 @@ weather-bad-side = Choose left, right or auto.
 weather-invalid = Choose a track and a Weather preset.
 weather-full = Free an insert on this track first.
 weather-missing = Add Weather to this track first.
-weather-bad-value = Choose a setting from 0 to 100, or a distance of 1 or 2 seconds.
+weather-bad-value = Choose a setting from 0 to 100, a distance of 1 or 2 seconds, or drops on 4, 8 or 16.
 weather-wind = Wind
 weather-rain = Rain
 weather-fog = Fog
 weather-thunder = Thunder
 weather-distance = Distance
+# Rain note value (quarters, eighths or sixteenths).
+weather-step = Drops
 weather-mix = Mix
 weather-wind-help = Louder playing pulls the pitch and pan further.
-weather-rain-help = Pieces of your last half beat land on eighth notes.
+weather-rain-help = Pieces of your last slice land on the chosen rain beat.
 weather-fog-help = Dark notes lose their top end. Bright ones clear the air.
 weather-thunder-help = A loud hit comes back at half speed.
 weather-distance-help = Seconds from lightning to thunder
+weather-step-help = How often rain drops land
+weather-step-on = Drops: { $step }
+# Quarter-note rain subdivision.
+weather-step-4 = 1/4
+# Eighth-note rain subdivision.
+weather-step-8 = 1/8
+# Sixteenth-note rain subdivision.
+weather-step-16 = 1/16
 weather-mix-help = Blend the weather with the original track.
 weather-time = { $count } s
 weather-amount = { $name } { $value }
@@ -4947,3 +4957,9 @@ weather-read-wind-left = Wind bends the pitch and pans left.
 weather-read-wind-right = Wind bends the pitch and pans right.
 weather-read-bolt = Lightning. Thunder in { $count } s.
 weather-read-hat = The hit returns an octave down. There goes Ida’s hat.
+weather-read-auto = Ida chooses the boot.
+weather-read-step = Rain drops on { $step }.
+weather-read-preset = Preset: { $preset }.
+weather-read-track = Weather on { $track }.
+weather-read-bypass = Weather bypassed.
+weather-read-enable = Weather switched on.

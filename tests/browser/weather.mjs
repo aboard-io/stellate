@@ -28,7 +28,7 @@ try {
         stage.height > innerHeight*0.7, items.length,
         items.every(r => r.width >= 44 && r.height >= 44 && r.bottom <= stage.top)];
     });
-    assert.deepEqual(size, [true, true, true, phone ? 4 : 9, true]);
+    assert.deepEqual(size, [true, true, true, phone ? 4 : 10, true]);
     assert.match(await p.locator('.wx-stage [role=status]').textContent(), /Ida/);
     await p.screenshot({ path: join(shots, 'weather-' + width + '.png') });
     const boot = side => p.getByRole('button', { name: new RegExp(side + ' boot') });

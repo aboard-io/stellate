@@ -21,10 +21,10 @@ One move takes one step of undo.
 | On the pier | In the headphones |
 | --- | --- |
 | Cloud swells and takes ink | Input peaks supply the water. More treble makes a heavier drop and favours a different boot. |
-| Ida's scarf blows sideways | Level drives a wandering stereo pan. A moving tape head bends the note as the scarf swings. |
-| A drop comes down to a boot | Each half beat, take a little window round the loudest part of the last half beat. Give it half a beat to fall. Play it on the next eighth, on the uncovered side. The splash lasts as long as the grain. |
+| Ida's scarf blows sideways | Level drives an equal-power stereo pan. A moving tape head bends the note in place (scaled by Mix, so part-wet mixes stay free of comb filtering and keep drum hits sharp). With Wind at 0, the dry sound passes untouched, sample for sample. |
+| A drop comes down to a boot | Each slice (eighths by default, or quarters or sixteenths behind More), take a little window round the loudest part of the last slice. Give it one slice to fall. Play it on the next beat, on the uncovered side. The splash lasts as long as the grain. |
 | The far shore disappears | On dark notes the low pass closes. Bright playing lifts the fog. |
-| Lightning, then a count in seconds | A loud attack books one return at the current volume and distance. At the count, the same hit comes back at half speed, an octave down. Ida's hat comes off. Then the rain has the pier to itself for 3.2 seconds. |
+| Lightning, then a count in seconds | A loud attack books one return at the current volume and distance. At the count, the same hit comes back at half speed, an octave down, smoothly below full scale. Ida's hat comes off. Then the rain has the pier to itself for 3.2 seconds. |
 
 The size of the drop follows the peak times the grain gain. It flattens
 on the toe and throws up a crown of water for the grain’s 80 ms.
@@ -49,12 +49,13 @@ without a booking she starts again at the top.
 
 ## At the desk
 
-Wind, rain, fog, thunder, distance (one or two seconds) and mix.
+Wind, rain, fog, thunder, distance (one or two seconds), drops (1/4, 1/8 or 1/16 behind More) and mix.
 Open `#lab:weather/in` for the selected track. If it is full, prefer a
 track with Weather, then one with a free slot. Use On to change tracks.
+When a track has more than one Weather, the room shows and works the first one that is on.
 The engine sends `status.weather[t]` to the room. Ida can work in an export.
 `weather.use { t, preset }` takes pier, drizzle, channel or storm.
-`weather.set { t, key, value }` takes a percentage or, for distance, seconds.
+`weather.set { t, key, value }` takes a percentage, seconds for distance, or `4`, `8` or `16` for `step`.
 
 `weather.umbrella { t, side }` takes `auto`, `left` or `right`. These are
 the insert’s modes 0, 1 and 2. Presets start on auto. In a script,

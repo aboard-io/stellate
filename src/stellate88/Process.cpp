@@ -1104,7 +1104,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const bool meter = slot.type == INS_USER && slot.prog >= 0;
                     const float input = meter ? peak() : 0.f;
                     inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyOf(slot, aL[t], aR[t], kl, kd));
-                    if (slot.type == INS_WEATHER && slot.mix > 0 && st.weather[t].slot < 0) {
+                    if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
                         st.weather[t] = inserts[t][k].weatherNow();
                         st.weather[t].slot = k;
                     }

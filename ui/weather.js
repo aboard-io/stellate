@@ -67,6 +67,38 @@ function describe(s) {
   return lines.join(' ') || msg('weather-idle');
 }
 
+function announcer(cooldown = 4000) {
+  let seen = false, lastManual = 0;
+  let lastStrike = -Infinity, lastReturn = -Infinity, previous;
+  return (s, ms) => {
+    if (!seen) {
+      seen = true;
+      lastManual = s.manual || 0;
+      previous = s;
+      return msg('weather-idle');
+    }
+    const manual = s.manual || 0;
+    const prev = previous;
+    previous = s;
+    if (manual !== lastManual) {
+      lastManual = manual;
+      return manual < 0 ? msg('weather-read-left')
+        : manual > 0 ? msg('weather-read-right')
+        : msg('weather-read-auto');
+    }
+    const struck = !!(s.seconds && !s.hat && (!prev?.seconds || prev.hat || s.elapsed < prev.elapsed));
+    if (struck && ms - lastStrike >= cooldown) {
+      lastStrike = ms;
+      return msg('weather-read-bolt', { count: s.seconds });
+    }
+    if (s.hat && !prev?.hat && ms - lastReturn >= cooldown) {
+      lastReturn = ms;
+      return msg('weather-read-hat');
+    }
+    return null;
+  };
+}
+
 let page;
 function stop() {
   if (!page) return;
@@ -80,15 +112,20 @@ function mount(el, host) {
   stop();
   const { S88: M, S88C: C, S88App: A, S88Plain: P } = root;
   const { h } = P;
-  // The track that has weather; or the chosen one; or the first with a slot free.
+  // The track that has an active weather; or the chosen one; or the first with a slot free.
   const chosen = host?.selectedTrack?.() ?? C.ctx().t;
+  const active = k => A.inserts(M.song.tracks[k]).some(x => x.type === 'WEATHER' && x.on !== 0);
   const rained = k => A.inserts(M.song.tracks[k]).some(x => x.type === 'WEATHER');
   const may = k => rained(k) || C.can('weather.use', { t: k });
   const all = () => M.song.tracks.map((_, k) => k);
-  let t = [chosen, ...all().filter(rained), ...all()].find(may) ?? chosen;
+  let t = [chosen, ...all().filter(active), ...all().filter(rained), ...all()].find(may) ?? chosen;
   const track = () => M.song.tracks[t];
   const slots = () => track() ? A.inserts(track()) : [];
-  const index = () => slots().findIndex(x => x.type === 'WEATHER');
+  const index = () => {
+    const list = slots();
+    const on = list.findIndex(x => x.type === 'WEATHER' && x.on !== 0);
+    return on >= 0 ? on : list.findIndex(x => x.type === 'WEATHER');
+  };
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   const canvas = h('canvas', { 'aria-hidden': 'true' });
   const g = canvas.getContext('2d');
@@ -110,6 +147,7 @@ function mount(el, host) {
   const write = (el, value) => {
     if (el.textContent !== value) el.textContent = value;
   };
+  const say = text => { if (text) write(speech, text); };
 
   // Native buttons sit on the two toes. Press the pinned one to let Ida choose.
   const boots = ['left', 'right'].map((side, i) => h('button', {
@@ -174,10 +212,30 @@ function mount(el, host) {
     controls[key] = slider;
   });
 
+  const stepValues = [4, 8, 16];
+  const slotStep = slot => slot?.p?.[5] === 0 ? 0 : slot?.p?.[5] === 2 ? 2 : 1;
+  const stepWords = h('span');
+  const stepBtn = button('step', [stepWords, P.icon('down', 14)], () => {
+    const cur = slotStep(slots()[index()]);
+    P.menu(stepBtn, stepValues.map((value, i) => ({
+      label: msg('weather-step-' + value), on: i === cur,
+      go() {
+        run('weather.set', { key: 'step', value });
+        say(msg('weather-read-step', { step: msg('weather-step-' + value) }));
+        stepBtn.focus();
+      },
+    })), { label: msg('weather-step-help') });
+  });
+  stepBtn.setAttribute('aria-haspopup', 'menu');
+  stepBtn.title = msg('weather-step-help');
   const presets = button('presets', [msg('weather-presets'), P.icon('down', 14)], () => {
     P.menu(presets, ['pier', 'drizzle', 'channel', 'storm'].map(preset => ({
       label: msg('weather-' + preset),
-      go() { run('weather.use', { preset }); presets.focus(); },
+      go() {
+        run('weather.use', { preset });
+        say(msg('weather-read-preset', { preset: msg('weather-' + preset) }));
+        presets.focus();
+      },
     })), { label: msg('weather-presets') });
   });
   presets.setAttribute('aria-haspopup', 'menu');
@@ -185,14 +243,22 @@ function mount(el, host) {
   const place = button('track', [words, P.icon('down', 14)], () => {
     P.menu(place, all().map(k => ({
       label: M.song.tracks[k].name, on: k === t, off: !may(k),
-      go() { move(k); place.focus(); },
+      go() {
+        move(k);
+        say(msg('weather-read-track', { track: M.song.tracks[k].name }));
+        place.focus();
+      },
     })), { label: msg('weather-on-help') });
   });
   place.setAttribute('aria-haspopup', 'menu');
   place.title = msg('weather-on-help');
-  const bypass = button('bypass', '', () => run('insert.bypass', { slot: index() }));
+  const bypass = button('bypass', '', () => {
+    const k = index(), wasOff = slots()[k]?.on === 0;
+    run('insert.bypass', { slot: k });
+    say(msg(wasOff ? 'weather-read-enable' : 'weather-read-bypass'));
+  });
   const extra = h('div', { class: 'wx-extra', id: 'wx-extra' },
-    controls.fog, controls.thunder, controls.distance, place, presets, bypass);
+    controls.fog, controls.thunder, controls.distance, stepBtn, place, presets, bypass);
   const more = button('more', [msg('weather-more'), P.icon('down', 14)], () => {
     const open = extra.classList.toggle('open');
     more.setAttribute('aria-expanded', String(open));
@@ -204,9 +270,10 @@ function mount(el, host) {
   const use = button('use', msg('weather-use'), () => run('weather.use'));
   const box = h('section', { class: 'pl wx' },
     P.defs(), h('div', { class: 'wx-top' }, use, bar, note), stage);
-  let read;
+  let read, speak = announcer(), boltSide = 0;
   function move(k) {
     read = reader();
+    boltSide = 0;
     t = k;
     box.dataset.track = t;
     if (index() < 0) run('weather.use');
@@ -214,7 +281,7 @@ function mount(el, host) {
   el.replaceChildren(box);
 
   let lastReport;
-  let lastLine = '', lastSpoken = -Infinity, lastSlot, lastScene, lastDraw = -Infinity;
+  let lastLine = '', lastSlot, lastScene, lastDraw = -Infinity;
   function print(line) {
     if (line === lastLine) return;
     lastLine = line;
@@ -230,6 +297,9 @@ function mount(el, host) {
     if (!box.isConnected) { stop(); return; }
     page.frame = requestAnimationFrame(tick);
     if (document.hidden) return;
+    // Read layout before any DOM writes to avoid forced reflows on mobile.
+    const w = stage.clientWidth, h = stage.clientHeight;
+    const scale = Math.min(2, root.devicePixelRatio || 1);
     if (!track()) t = 0; // (its track was deleted)
     write(words, msg('weather-on', { track: track().name }));
     const title = msg('weather-track', { track: track().name });
@@ -248,49 +318,46 @@ function mount(el, host) {
     if (changed && slot) {
       note.textContent = '';
       for (const slider of Object.values(controls)) slider.show(slot);
+      const stepLabel = msg('weather-step-' + stepValues[slotStep(slot)]);
+      write(stepWords, msg('weather-step-on', { step: stepLabel }));
       write(bypass, msg(slot.on === 0 ? 'weather-enable' : 'weather-bypass'));
     }
     lastSlot = slot;
     const live = M.status?.weather?.[t];
     const report = live && live.slot === k && slot?.on !== 0 && slot?.mix ? live : quiet;
     const manual = slot?.mode === 1 ? -1 : slot?.mode === 2 ? 1 : 0;
-    const s = manual ? { ...report, forecast: manual, manual } : report;
-    const w = stage.clientWidth, h = stage.clientHeight, scale = root.devicePixelRatio || 1;
+    const s = report === quiet && manual
+      ? { ...quiet, forecast: manual, manual }
+      : manual ? { ...report, manual } : report;
+    const strikeNow = !!(s.seconds && !s.hat);
+    if (strikeNow && (!lastScene?.seconds || lastScene.hat || s.elapsed < lastScene.elapsed))
+      boltSide = -s.forecast;
+    else if (!strikeNow) boltSide = 0;
+    const scene = boltSide ? { ...s, bolt: boltSide } : s;
     if (!w || !h) return;
     const resized = canvas.width !== Math.round(w*scale) || canvas.height !== Math.round(h*scale);
     if (resized) {
       canvas.width = Math.round(w*scale);
       canvas.height = Math.round(h*scale);
     }
-    print(read(s, ms));
+    print(read(scene, ms));
+    say(speak(scene, ms));
     if (!resized && !changed && report === lastReport) return;
-    const moved = s.forecast !== lastScene?.forecast;
-    if (resized || moved) targets(w, h, s.forecast);
-    const news = !!s.hat !== !!lastScene?.hat || s.seconds !== lastScene?.seconds;
+    const moved = scene.forecast !== lastScene?.forecast;
+    if (resized || moved) targets(w, h, scene.forecast);
+    const news = !!scene.hat !== !!lastScene?.hat || scene.seconds !== lastScene?.seconds;
     if (!resized && !changed && !moved && !news && calm.matches && ms-lastDraw < 250) return;
     lastReport = report;
     lastDraw = ms;
-    const previous = lastScene;
-    lastScene = s;
-    root.S88WeatherArt.draw(g, w, h, scale, s, calm.matches);
-    write(count, s.seconds && !s.hat ? msg('weather-count', {
-      now: Math.min(s.seconds-1, Math.floor(s.elapsed)), total: s.seconds,
+    lastScene = scene;
+    root.S88WeatherArt.draw(g, w, h, scale, scene, calm.matches);
+    write(count, scene.seconds && !scene.hat ? msg('weather-count', {
+      now: Math.min(scene.seconds-1, Math.floor(scene.elapsed)), total: scene.seconds,
     }) : '');
-    // A single short shower can fit between two general reports.
-    // Announce its arrival, the strike and the return without reading every frame.
-    const event = (s.drop && !previous?.drop && !previous?.splash)
-      || (s.seconds && !previous?.seconds) || (s.hat && !previous?.hat);
-    if (event || moved || s.manual !== previous?.manual || ms-lastSpoken > 1600 || s === quiet) {
-      const text = describe(s);
-      if (speech.textContent !== text) {
-        write(speech, text);
-        lastSpoken = ms;
-      }
-    }
   }
   move(t);
   page = { box, frame: requestAnimationFrame(tick) };
 }
 
-root.S88Weather = { mount, stop, quiet, bulletin, reader, describe };
+root.S88Weather = { mount, stop, quiet, bulletin, reader, describe, announcer };
 })(window);

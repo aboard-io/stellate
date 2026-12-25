@@ -95,3 +95,56 @@ test('lightning stays local and the hat clears the head for the whole return', (
   assert.ok(still(bolt) === still({ ...bolt, elapsed: 1.9 }));
   assert.ok(still({ ...bolt, hat: 0.01 }) === still({ ...bolt, hat: 1 }));
 });
+
+test('lightning stays on its latched side when the forecast moves', () => {
+  const a = print({ ...rain, seconds: 2, elapsed: 0.2, forecast: -1, bolt: 1 }, 1280, false);
+  const b = print({ ...rain, seconds: 2, elapsed: 0.2, forecast: 1, bolt: 1 }, 1280, false);
+  const c = print({ ...rain, seconds: 2, elapsed: 0.2, forecast: 1, bolt: -1 }, 1280, false);
+  assert.ok(b !== c);
+  assert.ok(a !== c);
+});
+
+test('static shore layers cache offscreen and reuse drawImage until resize', () => {
+  let created = 0, draws = 0;
+  const makeCtx = () => new Proxy({}, { get: (target, key) => target[key] ?? (() => {}) });
+  const prevDoc = globalThis.document;
+  globalThis.document = {
+    createElement(tag) {
+      assert.equal(tag, 'canvas');
+      ++created;
+      return { width: 0, height: 0, getContext: () => makeCtx() };
+    },
+  };
+  try {
+    const g = new Proxy({}, { get: (target, key) => target[key] ?? ((...args) => {
+      if (key === 'drawImage') ++draws;
+      for (const v of args) if (typeof v === 'number') assert.ok(Number.isFinite(v));
+    }) });
+    S88WeatherArt.draw(g, 390, 640, 2, rain, false);
+    const first = created;
+    assert.ok(first > 0 && draws > 0);
+    S88WeatherArt.draw(g, 390, 640, 2, { ...rain, fall: 0.9, fog: 0.5 }, false);
+    assert.equal(created, first);
+    S88WeatherArt.draw(g, 412, 640, 2, rain, false);
+    assert.ok(created > first || draws >= 4);
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test('screen reader announces user actions and throttled strikes without flooding', () => {
+  assert.equal(typeof S88Weather.announcer, 'function');
+  const speak = S88Weather.announcer();
+  assert.match(speak(quiet, 0), /Ida/);
+  assert.equal(speak(rain, 500), null);
+  assert.equal(speak({ ...rain, drop: 0.9, splash: 0.5, landed: 1 }, 2500), null);
+  assert.equal(speak({ ...rain, forecast: 1 }, 5000), null);
+  assert.match(speak({ ...rain, manual: 1, forecast: 1 }, 5100), /lands on the left/);
+  assert.match(speak({ ...rain, manual: 0, forecast: 1 }, 5200), /Ida/);
+  const strike = { ...rain, seconds: 2, elapsed: 0.01 };
+  assert.match(speak(strike, 6000), /Thunder in 2 s/);
+  assert.equal(speak({ ...strike, elapsed: 0.01 }, 7000), null);
+  assert.match(speak({ ...strike, hat: 0.2 }, 8000), /octave down/);
+  assert.equal(speak({ ...strike, hat: 0.2 }, 9000), null);
+  assert.match(speak({ ...strike, elapsed: 0.01 }, 11000), /Thunder in 2 s/);
+});
