@@ -245,7 +245,7 @@ Table: Arguments of voice.cons
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 % | 100 | The level. 100 is as the voice has them, and 0 leaves only vowels. |
+| `value` | number | Yes | 0 to 127 % | 100 | The level. 100 is as the voice has them, and 0 leaves only vowels. |
 
 Needs: a VOICE operator.
 
