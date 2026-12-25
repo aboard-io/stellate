@@ -465,9 +465,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // 0.2 ms at the top): the edge becomes the box's knock. A pickup has no box, and an electric keeps its edge.
     n.box = P.pickupM <= 0 && !nB;
     if (n.box)
-        for (int m = 0; m < NBOX; ++m) {
-            const double fm = std::min(180 * s88m::pow(2.0, 0.45 * m), 0.45 * c.sr), r = s88m::exp(-PI * fm / (1.5 * c.sr));
-            n.xA1[m] = float(-2 * r * s88m::cos(2 * PI * fm / c.sr)); n.xA2[m] = float(r * r); n.xS1[m] = n.xS2[m] = 0;
+        for (int m_ = 0; m_ < NBOX; ++m_) {
+            const double fm = std::min(180 * s88m::pow(2.0, 0.45 * m_), 0.45 * c.sr), r = s88m::exp(-PI * fm / (1.5 * c.sr));
+            n.xA1[m_] = float(-2 * r * s88m::cos(2 * PI * fm / c.sr)); n.xA2[m_] = float(r * r); n.xS1[m_] = n.xS2[m_] = 0;
         }
     { float y0 = 0; for (int j = 0; j < n.nM; ++j) y0 += n.zr[j];
       n.hold = nB ? 0 : y0; n.holdMul = float(s88m::exp(-2 * PI * std::clamp(0.5 * f1, 20.0, 80.0) / c.sr)); }
@@ -491,13 +491,13 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         const double bd = dyn(P.burstDyn), tilt = (pick - 0.5) * 6;
         n.nz = (c.seed ? c.seed : 1u) * 747796405u | 1u;
         for (int k = 0; k < NBURST; ++k) {
-            const double fc = 125 * s88m::pow(2.0, k), w = 2 * PI * std::min(fc, 0.4 * c.sr) / c.sr, al = s88m::sin(w) / (2 * 1.41421356);
+            const double fc_ = 125 * s88m::pow(2.0, k), w = 2 * PI * std::min(fc_, 0.4 * c.sr) / c.sr, al = s88m::sin(w) / (2 * 1.41421356);
             const double a0 = 1 + al;
             n.bB0[k] = float(al / a0); n.bA1[k] = float(2 * s88m::cos(w) / a0); n.bA2[k] = float(-(1 - al) / a0);
             // (white noise of unit variance through it: power pi/2 * bandwidth / Nyquist; scaled so the band holds the
             // power a sine of the band's level would)
-            const double frac = (PI / 2) * (fc / 1.41421356) / (c.sr / 2), lvl = P.burstDb[k] + bd + tilt * (k - 3);
-            n.bG[k] = fc < 0.45 * c.sr && lvl > -150 ? float(amp * s88m::pow(10.0, lvl / 20) / std::sqrt(2 * frac)) : 0.f;
+            const double frac = (PI / 2) * (fc_ / 1.41421356) / (c.sr / 2), lvl = P.burstDb[k] + bd + tilt * (k - 3);
+            n.bG[k] = fc_ < 0.45 * c.sr && lvl > -150 ? float(amp * s88m::pow(10.0, lvl / 20) / std::sqrt(2 * frac)) : 0.f;
             n.bS1[k] = n.bS2[k] = 0;
             if (n.bG[k] != 0) n.burst = true;
         }
@@ -729,7 +729,7 @@ void bridgeReturn(Note& n, float reaction) {
     const float g = 2 * n.landDone * n.landDone;
     for (int j = 0; j < n.nM && j < 6; ++j) {
         const float loss = 1.f - (n.pr[j] * n.pr[j] + n.pi[j] * n.pi[j]) - g * n.dmp[j];
-        if (loss > 0 && loss < .1f) n.zr[j] += reaction * loss / (j + 1);
+        if (loss > 0 && loss < .1f) n.zr[j] += reaction * loss / (float(j + 1));
     }
 }
 float tick(kind::Mem m, float) {

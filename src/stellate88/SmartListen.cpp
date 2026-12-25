@@ -20,13 +20,13 @@ struct KFilter {
     double b[2][3] = {}, a[2][2] = {}, z[2][2] = {};
     explicit KFilter(double sr) {
         {
-            const double K = std::tan(M_PI * 1681.974450955533 / sr), Q = 0.7071752369554196, Vh = std::pow(10.0, 3.999843853973347 / 20), Vb = std::pow(Vh, 0.4996667741545416);
+            const double K = s88m::tan(M_PI * 1681.974450955533 / sr), Q = 0.7071752369554196, Vh = s88m::pow(10.0, 3.999843853973347 / 20), Vb = s88m::pow(Vh, 0.4996667741545416);
             const double n = 1 + K / Q + K * K;
             b[0][0] = (Vh + Vb * K / Q + K * K) / n; b[0][1] = 2 * (K * K - Vh) / n; b[0][2] = (Vh - Vb * K / Q + K * K) / n;
             a[0][0] = 2 * (K * K - 1) / n; a[0][1] = (1 - K / Q + K * K) / n;
         }
         {
-            const double K = std::tan(M_PI * 38.13547087602444 / sr), Q = 0.5003270373238773, n = 1 + K / Q + K * K;
+            const double K = s88m::tan(M_PI * 38.13547087602444 / sr), Q = 0.5003270373238773, n = 1 + K / Q + K * K;
             b[1][0] = 1; b[1][1] = -2; b[1][2] = 1;
             a[1][0] = 2 * (K * K - 1) / n; a[1][1] = (1 - K / Q + K * K) / n;
         }
@@ -61,7 +61,7 @@ struct Ear {
             if (have >= 4) blocks.emplace_back((last[0] + last[1] + last[2] + last[3]) / 4, w);
         }
     }
-    static double db(double ms) { return ms > 1e-12 ? -0.691 + 10 * std::log10(ms) : -120; }
+    static double db(double ms) { return ms > 1e-12 ? -0.691 + 10 * s88m::log10(ms) : -120; }
     double loudness() const {
         auto over = [&](double gate) {
             double s = 0, n = 0;
@@ -80,9 +80,9 @@ struct Bands {
     std::vector<std::complex<double>> turn, a;
     int edge[Sight::NB + 1];
     explicit Bands(double sr) : win(N), turn(N / 2), a(N) {
-        for (int i = 0; i < N; ++i) win[size_t(i)] = 0.5 - 0.5 * std::cos(2 * M_PI * i / N);
-        for (int i = 0; i < N / 2; ++i) turn[size_t(i)] = std::polar(1.0, -2 * M_PI * i / N);
-        for (int b = 0; b <= Sight::NB; ++b) edge[b] = std::min(N / 2, std::max(b ? edge[b - 1] + 1 : 2, int(Sight::hz(b) * std::pow(2.0, -1.0 / 6) * N / sr)));
+        for (int i = 0; i < N; ++i) win[size_t(i)] = 0.5 - 0.5 * s88m::cos(2 * M_PI * i / N);
+        for (int i = 0; i < N / 2; ++i) turn[size_t(i)] = s88m::polar(1.0, -2 * M_PI * i / N);
+        for (int b = 0; b <= Sight::NB; ++b) edge[b] = std::min(N / 2, std::max(b ? edge[b - 1] + 1 : 2, int(Sight::hz(b) * s88m::pow(2.0, -1.0 / 6) * N / sr)));
     }
     void run(const float* L, const float* R, float* l, float* r) {
         for (int i = 0, j = 0; i < N; ++i) { // (in bit-reversed order)

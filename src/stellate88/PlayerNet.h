@@ -182,7 +182,7 @@ struct Model {
     static bool readU16(const uint8_t*& p, const uint8_t* end, uint16_t& v) {
         uint8_t b[2];
         if (!readBytes(p, end, b, 2)) return false;
-        v = uint16_t(b[0]) | (uint16_t(b[1]) << 8);
+        v = uint16_t(uint16_t(b[0]) | (uint16_t(b[1]) << 8));
         return true;
     }
 
@@ -1149,7 +1149,7 @@ struct DdspVoice {
                             peak += weights[fi] / (1.f + df * df);
                         }
                         const float hfTame = fh > 3800.f ? 1.f / (1.f + (fh - 3800.f) / 3000.f) : 1.f;
-                        const float vocalEnv = std::min(2.4f, std::pow(peak, 0.55f)) * hfTame;
+                        const float vocalEnv = std::min(2.4f, s88m::pow(peak, 0.55f)) * hfTame;
                         w *= (1.f - fOver) + fOver * vocalEnv;
                     }
                     if (sRing > 0.01f) {
@@ -1764,16 +1764,16 @@ struct DdspVoice {
                 bodyLp[c] += (t[c] - bodyLp[c]) * bodyDampCur;
             }
             const float s0 = 0.5f * (bodyLp[0] + bodyLp[1] + bodyLp[2] + bodyLp[3]);
-            const float s1 = 0.5f * (bodyLp[0] - bodyLp[1] + bodyLp[2] - bodyLp[3]);
+            const float s1_ = 0.5f * (bodyLp[0] - bodyLp[1] + bodyLp[2] - bodyLp[3]);
             const float s2 = 0.5f * (bodyLp[0] + bodyLp[1] - bodyLp[2] - bodyLp[3]);
             const float s3 = 0.5f * (bodyLp[0] - bodyLp[1] - bodyLp[2] + bodyLp[3]);
             const float fb = 0.26f + 0.22f * bodyMixCur;
             bodyBuf[0][bodyIdx] = dry * 0.55f + s0 * fb;
-            bodyBuf[1][bodyIdx] = -dry * 0.45f + s1 * fb;
+            bodyBuf[1][bodyIdx] = -dry * 0.45f + s1_ * fb;
             bodyBuf[2][bodyIdx] = dry * 0.45f + s2 * fb;
             bodyBuf[3][bodyIdx] = -dry * 0.35f + s3 * fb;
             bodyIdx = (bodyIdx + 1) & BODY_MASK;
-            const float wet = 0.38f * (s0 - s1 + s2 - s3);
+            const float wet = 0.38f * (s0 - s1_ + s2 - s3);
             out = dry * (1.f - 0.30f * bodyMixCur) + wet * bodyMixCur * 1.15f;
         }
 

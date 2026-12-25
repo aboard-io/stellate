@@ -66,10 +66,19 @@ runStep('Instruction & SPL Data Parity', () => {
   console.log(`ok   ${checks.length} instruction & SPL data parity checks clean`);
 });
 
+// One maths library: a sine from the system's libm rounds one way in the plugin and another in the browser, and the two
+// stop agreeing bit for bit (src/stellate88/Maths.h, tests/wasm_vs_native.mjs). HwAccel is the displays'.
+runStep('One maths library (src/stellate88: s88m::, never std::)', () => {
+  const dir = path.join(ROOT, 'src/stellate88'), bad = [], own = /std::(sin|cos|tan|exp|exp2|expm1|log|log2|log10|log1p|tanh|sinh|cosh|atan|asin|pow|atan2|hypot|polar)\(/;
+  for (const f of fs.readdirSync(dir)) if (/\.(h|cpp)$/.test(f) && !/^(HwAccel|Maths)\./.test(f)) fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((l, i) => { if (own.test(l.replace(/\/\/.*/, ''))) bad.push(f + ':' + (i + 1)); });
+  if (bad.length) throw new Error('std:: maths at ' + bad.join(', '));
+  console.log('ok   the engine computes its sines and powers with s88m::');
+});
+
 // 4. C++ Header Hygiene (include guard / #pragma once + LF endings)
 runStep('C++ Header Hygiene (src/stellate88/*.h, tests/s88_test_kit.h)', () => {
   // Generated table fragments included inside a single .cpp namespace (never standalone headers)
-  const TABLE_INCLUDES = new Set(['GuitarTables.h', 'PianoProfiles.h']);
+  const TABLE_INCLUDES = new Set(['GuitarTables.h', 'PianoProfiles.h', 'RadiationTables.h', 'StruckTables.h']);
   const headers = [];
   const engineDir = path.join(ROOT, 'src/stellate88');
   for (const f of fs.readdirSync(engineDir)) {

@@ -9,6 +9,7 @@
 // the phasor in doubles. The kernel steps every live mode a sample (four multiplies and two adds each, modes inner,
 // eight partial sums), which the compiler vectorises.
 #pragma once
+#include "Maths.h"
 #include "Port.h"
 
 namespace s88 {
@@ -33,7 +34,7 @@ struct FastString : ModalString {
         leave();
         ModalString::tune(hz, e);
         if (listen > 0) {
-            for (int i = 0; i < n; ++i) wout[i] = std::sin((i + 1) * PI * listen);
+            for (int i = 0; i < n; ++i) wout[i] = s88m::sin((i + 1) * PI * listen);
             outGain = 1;
         }
     }
@@ -85,7 +86,7 @@ struct FastString : ModalString {
         double tot = 0;
         for (int j = 0; j < nact; ++j) tot += sq(double(wz[j])) * (double(yr[j]) * yr[j] + double(yi[j]) * yi[j]);
         peak = std::max(peak, tot);
-        const double thr = peak * std::pow(10.0, cullDb / 10);
+        const double thr = peak * s88m::pow(10.0, cullDb / 10);
         for (int j = 0; j < nact;) {
             if (sq(double(wz[j])) * (double(yr[j]) * yr[j] + double(yi[j]) * yi[j]) < thr) {
                 --nact; ++culled;

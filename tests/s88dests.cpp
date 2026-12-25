@@ -47,6 +47,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     if (need == "PLUCK") op = "{\"type\":\"PLUCK\",\"level\":90,\"damp\":40}";
     if (need == "DRUM" || need == "DRUMS") op = "{\"type\":\"DRUM\",\"level\":90,\"snap\":40}";
     if (need == "NOISE") op = "{\"type\":\"OSC\",\"wave\":34,\"dens\":30,\"level\":70}"; // (section 31: VELVET's DENSITY)
+    if (need == "RACK") op = "{\"type\":\"TABLE\",\"live\":1,\"table\":\"R\",\"level\":70}"; // (a rack's twelve: a LIVE design whose level is their sum)
     if (need == "PMOD") op = "{\"type\":\"OSC\",\"wave\":2,\"level\":70,\"pmod\":60}";
     std::string ins0;
     std::string routes = "[";
@@ -66,6 +67,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     const std::string algo = need == "FM" ? "0" : "11"; // (FM AMOUNT: operators that modulate each other)
     const std::string patch = "{\"name\":\"P\",\"algo\":" + algo + ",\"filter\":" + std::string(need == "SHAPE" ? "16" : "1") + ",\"cut\":80,\"res\":20,\"level\":90,\"slop\":15,\"glide\":" + std::string(mono ? "80" : "0") +
                               ",\"menv\":{\"a\":50,\"d\":200,\"s\":30,\"r\":200},\"ops\":[" + ops + "],"
+                              + std::string(need == "FILTER2" ? "\"filter2\":" + std::string(d.id == "FILTER 2 SHAPE" ? "16" : "1") + ",\"cut2\":80,\"res2\":20,\"drive\":30," : "") +
                               "\"lfo\":[" + lfos + "],\"mod\":" + routes +
                               (need == "DRIVER" ? ",\"drv\":{\"rate\":0,\"vib\":{\"depth\":40,\"speed\":8,\"delay\":5},\"porta\":30,\"arp\":{\"rows\":[{\"t\":2,\"v\":0},{\"t\":2,\"v\":7},{\"c\":1,\"v\":0}]}}" : "") + (need == "MATRIX" ? ",\"n9Mat\":[[0,1,1,30],[0,2,1,30],[0,3,1,30],[1,0,1,30],[1,2,1,30],[1,3,1,30],[2,0,1,30],[2,1,1,30],[2,3,1,30],[3,0,1,30],[3,1,1,30],[3,2,1,30]]" : "") + "}";
     std::string notes;
@@ -88,15 +90,20 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     // (the vector pad's two: heard with the pad on, off its middle; Neural9)
     const std::string vec = d.id.rfind("VEC ", 0) == 0 ? ",\"vecOn\":1,\"vecX\":30,\"vecY\":30" : "";
     // (spec 73: a USER insert's P5..P16, heard through a program whose level is the twelve knobs' sum)
-    std::string micro;
+    std::string micro, sum = "[\"KADD\",8,128,129]";
+    for (int k = 130; k < 140; ++k) sum += ",[\"KADD\",8,8," + std::to_string(k) + "]";
+    sum += ",[\"KMULI\",8,8,0,0.16666],[\"BMULK\",0,0,8],[\"BMULK\",1,1,8]";
     if (need == "USER") {
-        micro = ",\"micro\":[{\"mc\":4,\"name\":\"K\",\"code\":[[\"KADD\",8,128,129]";
-        for (int k = 130; k < 140; ++k) micro += ",[\"KADD\",8,8," + std::to_string(k) + "]";
-        micro += ",[\"KMULI\",8,8,0,0.16666],[\"BMULK\",0,0,8],[\"BMULK\",1,1,8]]}]";
+        micro = ",\"micro\":[{\"mc\":4,\"name\":\"K\",\"code\":[" + sum + "]}]";
         ins0 = ",\"inserts\":[{\"type\":\"USER\",\"prog\":0,\"mix\":100},{\"type\":\"USER\",\"prog\":0,\"mix\":100},{\"type\":\"USER\",\"prog\":0,\"mix\":100}]";
     }
+    std::string tables;
+    if (need == "RACK") {
+        micro = ",\"micro\":[{\"mc\":4,\"name\":\"R\",\"tool\":\"VOICE\",\"lines\":[],\"init\":[],\"code\":[],\"gain\":1,\"wave\":{\"mc\":4,\"name\":\"R\",\"lines\":[],\"init\":[],\"code\":[" + sum + "]}}]";
+        tables = ",\"tables\":[{\"name\":\"R\",\"frames\":[\"" + std::string(342, 'f') + "==\"],\"design\":0}]";
+    }
     std::string ins = !ins0.empty() ? ins0 : !kit.empty() ? kit : need == "INSERT" ? ",\"inserts\":[{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80},{\"type\":\"DRIVE\",\"p\":[30,50,20,60],\"mix\":80}]" : "";
-    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
+    return "{\"v\":3,\"name\":\"D\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80" + micro + tables + ",\"tracks\":[{\"name\":\"A\",\"mode\":" + std::string(drums ? "3" : mono ? "1" : "0") +
            ",\"level\":80,\"pan\":0,\"sends\":[30,30,30],\"eq\":{\"on\":1,\"mid\":96},\"follow\":\"OFF\",\"lyric\":\"sa ta ka fa\",\"patch\":" + patch + ins + vec +
            ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"lanes\":" + lanes + "}]}],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],"
            "\"sections\":[{\"scene\":\"s1\",\"bars\":4}],\"fx\":[{\"type\":\"HALL\",\"ret\":80},{\"type\":\"PING-PONG\",\"ret\":80" +

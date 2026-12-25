@@ -52,7 +52,7 @@ struct Curve {
         double c[N], w[N], sum = 0;
         for (int i = 0; i < N; ++i) { c[i] = 1 + SPREAD * 3 * (2. * i / (N - 1) - 1); const double q = (c[i] - 1) / SPREAD; w[i] = s88m::exp(-q * q / 2); sum += w[i]; }
         for (int b = 0; b < BN; ++b) {
-            const double B = b / BS;
+            const double B = float(b) / BS;
             double over = 0;
             for (int i = 0; i < N; ++i) over += w[i] / sum * std::clamp((c[i] - B) / (SPREAD * .6) + .5, 0., 1.);
             still[b] = float(over);
@@ -68,7 +68,7 @@ struct Curve {
             double s0 = 0, y0 = 0; int k = 0;
             for (int i = 1; k < SN; ++i) {
                 const double s = i / double(SS), y = inside(s), e0 = s0 + BACK * y0, e = s + BACK * y;
-                for (; k < SN && k / SS <= e; ++k) m[b][k] = float(y0 + (y - y0) * (k / SS - e0) / (e - e0));
+                for (; k < SN && float(k) / SS <= e; ++k) m[b][k] = float(y0 + (y - y0) * (float(k) / SS - e0) / (e - e0));
                 s0 = s; y0 = y;
             }
         }
@@ -80,10 +80,10 @@ struct Curve {
     float at(float s, float b) const {
         const float x = cut(std::fabs(s) * SS, SN - 1.001f), y = cut(b * BS, BN - 1.001f);
         const int i = int(x), j = int(y);
-        const float f = x - i, g = y - j, p = m[j][i] + (m[j][i + 1] - m[j][i]) * f, q = m[j + 1][i] + (m[j + 1][i + 1] - m[j + 1][i]) * f, v = p + (q - p) * g;
+        const float f = x - float(i), g = y - float(j), p = m[j][i] + (m[j][i + 1] - m[j][i]) * f, q = m[j + 1][i] + (m[j + 1][i + 1] - m[j + 1][i]) * f, v = p + (q - p) * g;
         return s < 0 ? -v : v;
     }
-    float stays(float b) const { const float y = cut(b * BS, BN - 1.001f); const int j = int(y); return still[j] + (still[j + 1] - still[j]) * (y - j); }
+    float stays(float b) const { const float y = cut(b * BS, BN - 1.001f); const int j = int(y); return still[j] + (still[j + 1] - still[j]) * (y - float(j)); }
 };
 const Curve& theCurve() { static const Curve c; return c; }
 

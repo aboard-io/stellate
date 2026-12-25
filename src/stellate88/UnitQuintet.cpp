@@ -85,9 +85,9 @@ struct Voice {
             const double b = B.run(incB, wb, false, 0), m = envM + (bent ? 3 * n.pb * B.plain : 0); // (as it leaves the oscillator, its level with it)
             const double a = A.run(moved && n.pfa ? incA * s88m::exp2(std::clamp(m, -9., 9.)) : incA, wa + (n.ppa ? .16 * m : 0), n.sync && B.wrapped, B.at);
             const double x = drive * (lvA * a + lvB * b) + n.noise * white * .8 + 1e-5 * white;
-            const double g = moved && n.pfl ? gOf(base + m, sr) : fixed;
-            if (two) { state.run(x, g, damp); y[i] = soft(out * (n.chip == 3 ? 1.3 * state.band : state.at(n.shape))); }
-            else y[i] = soft(out * filter.run(x, g, k, c, POLES[0]));
+            const double g_ = moved && n.pfl ? gOf(base + m, sr) : fixed;
+            if (two) { state.run(x, g_, damp); y[i] = soft(out * (n.chip == 3 ? 1.3 * state.band : state.at(n.shape))); }
+            else y[i] = soft(out * filter.run(x, g_, k, c, POLES[0]));
         }
         return dc.run(half.down(y[0], y[1])) * 1.25;
     }

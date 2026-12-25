@@ -784,7 +784,7 @@ interface S88MicroApi {
   /** a voice design's frames: 256 points each, -1..1 (16 along SHAPE when it reads KNOB 1, else one) */
   voiceFrames(p: Partial<MicroProg>, shape: boolean, knobs?: number[], raw?: boolean): Float32Array[];
   /** (52, LIVE) the gain a print scales the design by */
-  voiceGain(p: Partial<MicroProg>, shape: boolean, knobs?: number[]): number;
+  voiceGain(p: Partial<MicroProg>, shape: boolean, knobs?: number[], rack?: boolean): number;
   /** THE BLOCKS: a sound block's own small patch round the test sound (none for NATIVE), and its sound */
   /** a graph with its BLOCKs opened into the nodes inside them, or what is wrong */
   flatten(graph: MicroGraph): MicroGraph | string;
@@ -924,6 +924,7 @@ interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parame
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
+  /** a library's text, once a script that names it has been run */ source(name:string):string|null;
   callValue(R: any, line: number, f: any, args: any[]): any;
   literalText(v:any,ind?:number):string;
   lossScript(d:{title:string;about:string;panel:any[]}):string;

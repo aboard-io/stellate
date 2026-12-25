@@ -18,6 +18,7 @@
 // Real-time rules as Kinds.h: nothing allocated after prepare(), a fixed amount of work a sample (the hammer's Newton
 // step is bounded). Doubles throughout: this is the proof, the engine's would be floats where the bookkeeping allows.
 #pragma once
+#include "Maths.h"
 #include <algorithm>
 #include <cmath>
 #include <complex>
@@ -168,7 +169,7 @@ struct ModalBank : Resonator {
     void build() {
         Y = 0;
         for (int i = 0; i < n; ++i) {
-            const double wc = 2 / dt * std::tan(om[i] * dt / 2); // prewarped: the discrete mode rings at om
+            const double wc = 2 / dt * s88m::tan(om[i] * dt / 2); // prewarped: the discrete mode rings at om
             kk[i] = m[i] * wc * wc;
             rr[i] = 2 * m[i] * sg[i] * (damped ? dampK * (1 + om[i] / 2000) : 1);
             const double D = 2 * m[i] + kk[i] * dt * dt / 2 + rr[i] * dt;
@@ -212,18 +213,18 @@ struct ModalString : ModalBank {
     double stiff = 1; // the stiffness as a piano's string has it by key (1), none (0), or more (B is set from it at the note)
     const char* name() const override { return "mstring"; }
     void tune(double hz, End) override {
-        L = std::min(2.0, std::max(0.05, 0.62 * std::pow(262.0 / hz, 0.85)));
+        L = std::min(2.0, std::max(0.05, 0.62 * s88m::pow(262.0 / hz, 0.85)));
         mu = T / sq(2 * L * hz);
         Z = std::sqrt(T * mu);
-        const double key = 69 + 12 * std::log2(hz / 440);
-        B = stiff * (std::exp(-7.54 + 0.104 * (key - 69)) + std::exp(-9.56 - 0.020 * (key - 69)));
+        const double key = 69 + 12 * s88m::log2(hz / 440);
+        B = stiff * (s88m::exp(-7.54 + 0.104 * (key - 69)) + s88m::exp(-9.56 - 0.020 * (key - 69)));
         const double base = hz / std::sqrt(1 + B);
         n = 0;
         for (int k = 1; k <= MAXM; ++k) {
             const double f = k * base * std::sqrt(1 + B * k * k);
             if (f > 0.45 * sr) break;
             const double w = 2 * PI * f;
-            setMode(n, f, b1 + b3 * w * w, mu * L / 2, std::sin(k * PI * x0), (k & 1 ? -1.0 : 1.0) * k * PI / L * T);
+            setMode(n, f, b1 + b3 * w * w, mu * L / 2, s88m::sin(k * PI * x0), (k & 1 ? -1.0 : 1.0) * k * PI / L * T);
             ++n;
         }
         yn = 1 / (2 * Z);
@@ -246,9 +247,9 @@ struct ModalString : ModalBank {
 struct ModalBar : ModalBank {
     double M = 0.15, x0 = 0.4, t60 = 2.5, f1 = 262;
     static double shape(double beta, double xx) {
-        if (beta > 20) return std::sqrt(2.0) * std::cos(beta * xx - PI / 4); // (inside the bar the ends' exponentials are gone)
-        const double s = (std::cosh(beta) - std::cos(beta)) / (std::sinh(beta) - std::sin(beta));
-        return std::cosh(beta * xx) + std::cos(beta * xx) - s * (std::sinh(beta * xx) + std::sin(beta * xx));
+        if (beta > 20) return std::sqrt(2.0) * s88m::cos(beta * xx - PI / 4); // (inside the bar the ends' exponentials are gone)
+        const double s = (s88m::cosh(beta) - s88m::cos(beta)) / (s88m::sinh(beta) - s88m::sin(beta));
+        return s88m::cosh(beta * xx) + s88m::cos(beta * xx) - s * (s88m::sinh(beta * xx) + s88m::sin(beta * xx));
     }
     const char* name() const override { return "bar"; }
     void tune(double hz, End) override {
@@ -259,7 +260,7 @@ struct ModalBar : ModalBank {
             const double beta = k == 0 ? 4.730040745 : k == 1 ? 7.853204624 : k == 2 ? 10.995607838 : (2 * k + 3) * PI / 2;
             const double f = hz * sq(beta / b0);
             if (f > 0.45 * sr) break;
-            const double tt = t60 * std::pow(hz / f, 0.7);
+            const double tt = t60 * s88m::pow(hz / f, 0.7);
             setMode(n, f, 6.91 / tt, M, shape(beta, x0), shape(beta, 0.5) * 2 * PI * f);
             ++n;
         }
@@ -291,7 +292,7 @@ struct Ring {
 struct End1 {
     double g = 0.99, p = 0, ap = 0, lp = 0, z = 0, sign = -1, damp = 1, dampT = 1, dampK = 0.001;
     void set(double gain, double fc, double frac, double sr) {
-        g = gain; p = std::exp(-2 * PI * fc / sr);
+        g = gain; p = s88m::exp(-2 * PI * fc / sr);
         frac = std::max(0.3, std::min(1.7, frac));
         ap = (1 - frac) / (1 + frac);
     }
@@ -304,7 +305,7 @@ struct End1 {
     }
     // its phase delay at w (radians a sample), the low-pass's and the all-pass's (z^-1 included)
     double delay(double w) const {
-        const std::complex<double> z1 = std::polar(1.0, -w);
+        const std::complex<double> z1 = s88m::polar(1.0, -w);
         const std::complex<double> H = (1 - p) / (1.0 - p * z1) * (ap + z1) / (1.0 + ap * z1);
         double ph = std::arg(H);
         while (ph > 0) ph -= 2 * PI;
@@ -363,7 +364,7 @@ struct Tube : Resonator {
     double out() const override { return (xEnd + yEnd) * 1e-3; }
     double energy() const override { return line.E; }
     double Ynom() const override { return 1 / Z; }
-    void damp(bool on) override { endF.dampT = on ? 0.9 : 1; endF.dampK = 1 - std::exp(-1 / (0.005 * sr)); }
+    void damp(bool on) override { endF.dampT = on ? 0.9 : 1; endF.dampK = 1 - s88m::exp(-1 / (0.005 * sr)); }
     int params(Param* p) override {
         p[0] = { "radius", "m", 0.002, 0.05, &radius }; p[1] = { "end cutoff", "Hz", 300, 12000, &fc };
         p[2] = { "loss", "", 0.8, 1, &gain };
@@ -383,7 +384,7 @@ struct WaveString : Resonator {
     Domain domain() const override { return Domain::Mech; }
     void prepare(double s) override { sr = s; nut.size(int(sr / 20) + 8); bridge.size(int(sr / 20) + 8); }
     void tune(double hz, End) override {
-        const double L = std::min(2.0, std::max(0.05, 0.62 * std::pow(262.0 / hz, 0.85)));
+        const double L = std::min(2.0, std::max(0.05, 0.62 * s88m::pow(262.0 / hz, 0.85)));
         mu = T / sq(2 * L * hz);
         Z = std::sqrt(T * mu);
         nut.w = bridge.w = Z / sr;
@@ -411,7 +412,7 @@ struct WaveString : Resonator {
     double Ynom() const override { return 1 / (2 * Z); }
     void damp(bool on) override {
         bridgeF.dampT = nutF.dampT = on ? 0.97 : 1;
-        bridgeF.dampK = nutF.dampK = 1 - std::exp(-1 / (0.005 * sr));
+        bridgeF.dampK = nutF.dampK = 1 - s88m::exp(-1 / (0.005 * sr));
     }
     int params(Param* p) override {
         p[0] = { "tension", "N", 100, 1200, &T }; p[1] = { "strike", "of L", 0.02, 0.5, &x0 };
@@ -456,31 +457,31 @@ struct Hammer : Exciter {
     // Askenfelt 1994, part I: C2 4.9 g, 4e8, 2.3; C4 2.97 g, 4.5e9, 2.5; C7 2.2 g, 1e12, 3), their masses with their
     // stiffnesses (docs/PIANO.md 8.1 doubles the mass for the shank, against stiffnesses of its own)
     void tune(double hz) override {
-        const double t = std::min(1.0, std::max(0.0, std::log2(hz / 65.4) / 5)); // C2 0 .. C7 1
-        const double lm = t < 0.4 ? std::log(4.9e-3) + (std::log(2.97e-3) - std::log(4.9e-3)) * t / 0.4
-                                  : std::log(2.97e-3) + (std::log(2.2e-3) - std::log(2.97e-3)) * (t - 0.4) / 0.6;
-        M = std::exp(lm) * heavy;
+        const double t = std::min(1.0, std::max(0.0, s88m::log2(hz / 65.4) / 5)); // C2 0 .. C7 1
+        const double lm = t < 0.4 ? s88m::log(4.9e-3) + (s88m::log(2.97e-3) - s88m::log(4.9e-3)) * t / 0.4
+                                  : s88m::log(2.97e-3) + (s88m::log(2.2e-3) - s88m::log(2.97e-3)) * (t - 0.4) / 0.6;
+        M = s88m::exp(lm) * heavy;
         p = t < 0.4 ? 2.3 + 0.2 * t / 0.4 : 2.5 + 0.5 * (t - 0.4) / 0.6;
-        K = t < 0.4 ? std::exp(std::log(4e8) + (std::log(4.5e9) - std::log(4e8)) * t / 0.4)
-                    : std::exp(std::log(4.5e9) + (std::log(1e12) - std::log(4.5e9)) * (t - 0.4) / 0.6);
+        K = t < 0.4 ? s88m::exp(s88m::log(4e8) + (s88m::log(4.5e9) - s88m::log(4e8)) * t / 0.4)
+                    : s88m::exp(s88m::log(4.5e9) + (s88m::log(1e12) - s88m::log(4.5e9)) * (t - 0.4) / 0.6);
         K *= hard;
     }
-    double V(double c) const { return c > 0 ? K * std::pow(c, p + 1) / (p + 1) : 0; }
-    double dV(double c) const { return c > 0 ? K * std::pow(c, p) : 0; }
+    double V(double c) const { return c > 0 ? K * s88m::pow(c, p + 1) / (p + 1) : 0; }
+    double dV(double c) const { return c > 0 ? K * s88m::pow(c, p) : 0; }
     double energy() const override { return 0.5 * M * vh * vh + V(xh - xs); }
     double sourceWork() const override { return src; }
     void on(double drive) override {
         const double before = energy();
         touched = gone = false;
         xh = xs - gap;                       // the hammer let go just under the string, at its speed
-        vh = 0.5 + (vmax - 0.5) * std::pow(drive, 1.3);
+        vh = 0.5 + (vmax - 0.5) * s88m::pow(drive, 1.3);
         src += energy() - before;            // the player's work: the new hammer's energy less the old one's
     }
     void off() override {}
     double solve(const Drive& d) override {
         const double c0 = xh - xs;
         const double a = dt * (vh - d.f0), bb = dt * (dt / (2 * M) + d.Y);
-        const double Rd = K * mu * (c0 > 0 ? std::pow(c0, p) : 0) / dt; // (its damping, a linear term in r this step)
+        const double Rd = K * mu * (c0 > 0 ? s88m::pow(c0, p) : 0) / dt; // (its damping, a linear term in r this step)
         double r;
         iters = 0;
         if (c0 <= 0 && c0 + a <= 0) { r = a; F = 0; }
@@ -672,8 +673,8 @@ struct Jet : Exciter {
     // travel shortened by (hz / 262)^-tilt
     double tilt = 0;
     void tune(double hz) override {
-        l = tauR * std::pow(hz / 261.63, -tilt) / hz * 0.4 * std::sqrt(2 * Pnom / RHO);
-        lpK = 1 - std::exp(-2 * PI * lpR * hz / sr);
+        l = tauR * s88m::pow(hz / 261.63, -tilt) / hz * 0.4 * std::sqrt(2 * Pnom / RHO);
+        lpK = 1 - s88m::exp(-2 * PI * lpR * hz / sr);
     }
     double supplyRatio = 1;
     void supply(double x) override { supplyRatio=x; }
@@ -700,7 +701,7 @@ struct Jet : Exciter {
             const double vac = read(tau) / Sm;
             const double b = h / 2;
             eta += (G * h * vac / U - eta) * lpK;
-            Q = W * b * U * (std::tanh((eta - y0 * b) / b) + noise * rnd());
+            Q = W * b * U * (s88m::tanh((eta - y0 * b) / b) + noise * rnd());
         }
         const double p = -(RHO * delta / Sm) * (Q - Qp) * sr;
         Qp = Q;
@@ -738,8 +739,8 @@ struct Body : Radiator {
     void retune() {
         const double f[NM] = { 180, 310, 460, 620, 900, 1400 }, q[NM] = { 18, 25, 22, 30, 28, 35 };
         for (int i = 0; i < NM; ++i) {
-            const double w = 2 * PI * std::min(f[i] * scale, 0.45 * sr) / sr, r = std::exp(-w / (2 * q[i]));
-            a1[i] = 2 * r * std::cos(w); a2[i] = r * r; g[i] = (1 - r) * 0.7;
+            const double w = 2 * PI * std::min(f[i] * scale, 0.45 * sr) / sr, r = s88m::exp(-w / (2 * q[i]));
+            a1[i] = 2 * r * s88m::cos(w); a2[i] = r * r; g[i] = (1 - r) * 0.7;
         }
         scaleSeen = scale;
     }

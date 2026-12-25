@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>mic</title>
+  <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" style="fill:var(--accent,#2cc)"/>
+  <path d="M5 11.500a7 7 0 0 0 14 0"/>
+  <line x1="12" y1="18.5" x2="12" y2="21.5"/>
+  <line x1="8" y1="21.5" x2="16" y2="21.5"/>
+</svg>

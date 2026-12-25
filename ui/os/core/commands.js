@@ -325,7 +325,7 @@ C.exec = (id, args = {}, o = {}) => withFront(o.at, () => {
   let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
   const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played ? { label, history: false } : { label, merge };
   if (Array.isArray(r)) { checkWrites(c, r); return r.length ? Doc.dispatch(r, how) : true; }
-  if (r && typeof r.then === 'function') return r.then((/** @type {any} */ x) => { checkWrites(c, x); if (Array.isArray(x) && x.length) Doc.dispatch(x, 'history' in how ? how : { label }); return x; });
+  if (r && typeof r.then === 'function') return r.then((/** @type {any} */ x) => { checkWrites(c, x); return Array.isArray(x) && x.length && !Doc.dispatch(x, 'history' in how ? how : { label }) ? false : x; });
   return r == null ? true : r;
 });
 // a value command: the value at its path, kept in its range

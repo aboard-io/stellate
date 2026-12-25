@@ -1,6 +1,7 @@
 // The four returns share one stereo output. Keep protection outside the
 // copying path, so the source, comparisons and printed takes stay exact.
 #pragma once
+#include "Maths.h"
 #include <algorithm>
 #include <cmath>
 
@@ -21,7 +22,7 @@ public:
         }
     }
     void mix(const float* left, const float* right, float* mainL, float* mainR, int n, double sr) {
-        const double pole = 1 - std::exp(-6.283185307179586 * 5 / sr);
+        const double pole = 1 - s88m::exp(-6.283185307179586 * 5 / sr);
         for (int i = 0; i < n; ++i) {
             const double l = removeDC(left[i], dcL, pole);
             const double r = removeDC(right[i], dcR, pole);

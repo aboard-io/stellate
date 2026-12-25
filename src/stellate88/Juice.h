@@ -5,6 +5,7 @@
 // was, to the bit. It answers the hand: a key struck softly comes through nearly clean, one struck hard is driven past the
 // middle, and a note cleans up as it dies, as a circuit does that bends only when it is pushed. It is as loud with it as without (tests/juice.test.mjs measures the racks).
 #pragma once
+#include "Maths.h"
 #include <algorithm>
 #include <cmath>
 
@@ -13,7 +14,7 @@ namespace s88 {
 struct Juice {
     void reset() { mid = mid2 = thin = q1 = tm = 0; s1 = 1; lo = hi = env = u1 = 0; r1 = 1; top = START; li = lq = ein = eout = 0; make = 1; now = -1; }
     // how hard a key struck at VEL (0..1) pushes: 1 at a velocity of 100
-    static float touch(float vel) { return std::min(1.45f, std::max(.08f, std::pow(std::max(0.f, vel) * 1.27f, 1.5f))); }
+    static float touch(float vel) { return std::min(1.45f, std::max(.08f, s88m::pow(std::max(0.f, vel) * 1.27f, 1.5f))); }
     // once a block: AMT 0..1, at the rate SR, HIT what touch() says
     void set(float amt, float sr, float hit = 1) {
         amt = std::min(1.f, std::max(0.f, amt));

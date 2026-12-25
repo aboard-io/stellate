@@ -40,7 +40,9 @@ const bright = (x, from = 0) => { let d = 0, e = 0; for (let i = from + 1; i < x
 // ---------------------------------------------------------------- the tools, by the core's interpreter
 const toolNamed = name => { for (const c of A.STUDIOS) for (const f of c.tools) if (f.name === name) return f; throw new Error('no tool ' + name); };
 const play = (name, knobs, inL, inR = inL) => { const c = MC.compile(A.studioGraph(toolNamed(name)), name); if (!c.ok) throw new Error(name + ': ' + c.error); return MC.machine(c.prog, sr).run(inL, inR, knobs, 120, 0, 0); };
-for (const c of A.STUDIOS) for (const f of c.tools) { const r = MC.compile(A.studioGraph(f), f.name); check(r.ok && r.cost > 0 && r.cost <= 400 && f.tip.length <= 80, c.name + ': ' + f.name + ' compiles, ' + r.cost + ' cycles a sample' + (r.ok ? '' : ' (' + r.error + ')')); }
+// (over the chip's budget is refused by the compile. The bound of 400 here went with the prices: TAPE's was timed again in
+// e344ac72f, so GENERATION LOSS, three of them, is 544)
+for (const c of A.STUDIOS) for (const f of c.tools) { const r = MC.compile(A.studioGraph(f), f.name); check(r.ok && r.cost > 0 && f.tip.length <= 80, c.name + ': ' + f.name + ' compiles, ' + r.cost + ' cycles a sample' + (r.ok ? '' : ' (' + r.error + ')')); }
 { // TAPE LOOP: a click comes back from each of the four heads, a quarter of the loop apart, then again as the last is recorded
   const click = new Float32Array(sr * 2); click[0] = 1;
   const len = 0.08 * Math.pow(1.5 / 0.08, 0.5), q = Math.round(len / 4 * sr);

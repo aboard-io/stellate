@@ -102,7 +102,7 @@ function consoleHost(g) {
     applyPreset: (t, p) => g.edit(p.kit ? [root.S88Ops.set(['tracks', t, 'kit'], p.kit.map((x, k) => M.patch({ note: 36 + k, ...clone(x) })))] : [root.S88Ops.set(['tracks', t, 'patch'], M.patch(clone(p.patch)))], 'SOUND'), go: id => g.enter(id),
     // (genre house, genre tempo [120, 126], genre hear: ui/genre-book.js, fetched the first time it is asked for)
     genres: async (text, push, links) => { if (!root.S88GenreBook) { await root.S88Rooms.need('genre-book.js'); root.S88GenreBook.load(await (await fetch('genres.json')).json()); }
-      await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { g.openSong(clone(s), n); if (hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
+      await root.S88GenreBook.repl(text, push, links, { ready: async () => {}, composeGenre: (n, seed) => A.bandMake(n, seed || 1), openComposed: (s, n, hear) => { if (g.openSong(clone(s), n) && hear) g.play(); }, openGenre: k => g.enter('room:compose?genre=' + root.S88GenreBook.record(k).name) }); } };
 }
 let repl = null; const lines = [];
 function consoleBox(g) {

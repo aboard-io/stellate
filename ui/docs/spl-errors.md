@@ -399,22 +399,6 @@ continue
 Line 1: CONTINUE OUTSIDE A LOOP
 ```
 
-### `A FUNCTION IS MADE AT THE TOP`
-
-A `def` stands inside another block. Move it out. A function given to `map` must have its `def` at the top level too.
-
-```text wrong
-repeat 2
-  def f()
-    return 1
-  end
-end
-```
-
-```result
-Line 2: A FUNCTION IS MADE AT THE TOP, NOT INSIDE ANOTHER BLOCK
-```
-
 ### `DEF WANTS A NAME`
 
 No plain name follows `def`.
@@ -444,16 +428,16 @@ Line 1: DEF F(A, B)
 
 ### `A FUNCTION'S INPUTS ARE NAMES`
 
-A parameter is not a plain name. SPL has no default values. Use [`fill`](ref/functions.md#fill).
+A parameter is not a plain name. A default value goes after its name, as in `by = 10`.
 
 ```text wrong
-def louder(by = 10)
-  return by
+def louder(10)
+  return 10
 end
 ```
 
 ```result
-Line 1: DEF F(A, B)
+Line 1: A FUNCTION'S INPUTS ARE NAMES
 ```
 
 ### `X TWICE`
@@ -634,7 +618,7 @@ Line 2: N IS ALREADY A NAME: SET IT WITHOUT LET
 
 ### `NO FUNCTION X`
 
-No function has the name. The `use` line of its library may be missing. A dotted name before a bracket gives this message too, since commands take no brackets.
+No function has the name. The `use` line of its library may be missing. A command takes no brackets: write `song.init`, not `song.init()`.
 
 ```text wrong
 say euclid(8, 3, 0)

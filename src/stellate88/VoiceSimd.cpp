@@ -401,11 +401,11 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 // a table op's frames per lane (when every lane blends as many frames: the reference's three cases)
                 Table4 tq[16];
                 f4 tw[8];
-                const bool table = tab[k], moving = table && !b0.tmx[k].still;
-                int tn = table ? b0.tc[k].n : 0;
-                const WaveSet* tabWs = table ? (o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0]) : nullptr;
+                const bool table_ = tab[k], moving = table_ && !b0.tmx[k].still;
+                int tn = table_ ? b0.tc[k].n : 0;
+                const WaveSet* tabWs = table_ ? (o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0]) : nullptr;
                 bool evenCorners = true;
-                if (table) for (int l = 1; l < 4; ++l) if (B[l]->tc[k].n != tn) evenCorners = false;
+                if (table_) for (int l = 1; l < 4; ++l) if (B[l]->tc[k].n != tn) evenCorners = false;
                 if (moving) { // each lane's frames and levels; a lane with fewer reads its first frame at weight 0 (adds +0)
                     const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
                     tn = 0;
@@ -419,7 +419,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             tq[q].n[l] = ws->size(sl);
                             tq[q].nd[l] = ws->size(sl);
                         }
-                } else if (table) {
+                } else if (table_) {
                     const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
                     for (int q = 0; q < tn; ++q)
                         for (int l = 0; l < 4; ++l) {
@@ -433,7 +433,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             tw[q][l] = has ? c.w[q] : 0.f;
                         }
                 }
-                if (vec[k] || table) {
+                if (vec[k] || table_) {
                     const m4 onw = wide(on);
                     const d4 fbv = simd::tod(fbk);
                     const bool fmOp = b0.program[k] == n9::Kernel::FM, bendable = b0.program[k] != n9::Kernel::FM && simd::any(wp[k] > 0);
@@ -466,7 +466,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                     for (int l = 0; l < 4; ++l) wq[l] = q < B[l]->tmx[k].n ? B[l]->tmx[k].w[q][j] : 0.f;
                                     w += tq[q].at(p) * wq;
                                 }
-                            } else if (table && !evenCorners) { // (lanes on different numbers of corners: each lane as the scalar voice adds them)
+                            } else if (table_ && !evenCorners) { // (lanes on different numbers of corners: each lane as the scalar voice adds them)
                                 for (int l = 0; l < 4; ++l) {
                                     const Corners& c = B[l]->tc[k];
                                     const int lv = B[l]->mip[k];
@@ -476,7 +476,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                     else { v = 0; for (int q = 0; q < c.n; ++q) v += tabWs->at(c.frame[q], lv, p[l]) * c.w[q]; }
                                     w[l] = v;
                                 }
-                            } else if (table) {
+                            } else if (table_) {
                                 if (tn == 1) w = tq[0].at(p);
                                 else if (tn == 2) { const f4 a = tq[0].at(p); w = a + (tq[1].at(p) - a) * tw[1]; }
                                 else { w = 0; for (int q = 0; q < tn; ++q) w += tq[q].at(p) * tw[q]; }
@@ -495,7 +495,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                     break;
                                 }
                             }
-                            if (bendable && !table) for (int l = 0; l < 4; ++l) if (wp[k][l] > 0 && on[l]) w[l] = eng::plainWave(o.wave, raw[l], dtp[l], pwv[k][l], (128 - wp[k][l]) / 256); // (BEND: the reference's own)
+                            if (bendable && !table_) for (int l = 0; l < 4; ++l) if (wp[k][l] > 0 && on[l]) w[l] = eng::plainWave(o.wave, raw[l], dtp[l], pwv[k][l], (128 - wp[k][l]) / 256); // (BEND: the reference's own)
                             if (ring) w *= ringJ[j];
                             mono[j] += w;
                             if (nu > 1) {

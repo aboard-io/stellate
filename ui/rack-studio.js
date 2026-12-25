@@ -139,7 +139,7 @@ const HOLDS = ['data-rk-juice', 'data-cu-side', 'data-cu-act', 'data-cu-corner',
 function draw() {
   const at = document.activeElement, el = state.el; if (!el || !el.isConnected) return;
   let keep = ''; if (at && el.contains(at)) { const a = HOLDS.find(x => at.hasAttribute(x)); keep = a ? `[${a}="${CSS.escape(at.getAttribute(a))}"]` : at.dataset.rkNode ? `[data-rk-node="${CSS.escape(at.dataset.rkNode)}"][data-rk-param="${CSS.escape(at.dataset.rkParam)}"]` : ''; }
-  redraw(el);
+  redraw(el); arrows(el);
   const next = keep && el.querySelector(keep); if (next && document.activeElement !== next) { next.focus({ preventScroll: true }); const g = next.closest('.k-rove'); if (g && root.S88Kit) root.S88Kit.rove(g, next); }
   if (el._rkRove) el._rkRove();
 }
@@ -450,16 +450,20 @@ function startCable(ev, b, tail) {
   document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
 }
 function neighbours(name) { const rows = [...state.el.querySelectorAll('.rk-rail')].map(r => [...r.querySelectorAll('[data-rk-module]')].map(m => m.dataset.rkModule).filter(n => !['KEYS', 'PANEL', 'OUT'].includes(n))), row = rows.findIndex(r => r.includes(name)); return { rows, row, i: row < 0 ? -1 : rows[row].indexOf(name) }; }
+/** where the module picked goes, a step that WAY: {row, before}, or null when there is nowhere */
+function step(way) {
+  const { rows, row, i } = neighbours(state.sel); if (row < 0) return null;
+  if (way === 'left') return i ? { row, before: rows[row][i - 1] } : null;
+  if (way === 'right') return i < rows[row].length - 1 ? { row, before: rows[row][i + 2] } : null;
+  if (way === 'up') return row ? { row: row - 1, before: rows[row - 1][i] } : null;
+  return row === rows.length - 1 && rows[row].length === 1 ? null : { row: row + 1, before: (rows[row + 1] || [])[i] };
+}
 function shift(way) {
   if (rackNow().graph.case) return CP().shift(way);
-  const n = state.sel, { rows, row, i } = neighbours(n); if (row < 0) return;
-  let to = row, before;
-  if (way === 'left') { if (!i) return; before = rows[row][i - 1]; }
-  if (way === 'right') { if (i === rows[row].length - 1) return; before = rows[row][i + 2]; }
-  if (way === 'up') { if (!row) return; to = row - 1; before = rows[to][i]; }
-  if (way === 'down') { if (row === rows.length - 1 && rows[row].length === 1) return; to = row + 1; before = (rows[to] || [])[i]; }
-  edit('MOVE ' + n, 'rack.move', { name: n, row: to, ...(before ? { before } : {}) });
+  const to = step(way); if (to) edit('MOVE ' + state.sel, 'rack.move', { name: state.sel, row: to.row, ...(to.before ? { before: to.before } : {}) });
 }
+/** the arrows with nowhere to go say so (and keep the focus: a key held at the edge is not thrown out of the bar) */
+function arrows(el) { const now = rackNow(); if (!now || now.graph.case) return; for (const b of el.querySelectorAll('.rkb-sel [data-rk-act]:not([data-rk-act=remove])')) b.setAttribute('aria-disabled', String(!step(b.dataset.rkAct))); }
 function dragModule(ev, b) {
   if (rackNow().graph.case) return CP().dragModule(ev, b);
   const name = b.dataset.rkTitle, at = { x: ev.clientX, y: ev.clientY }; let moved = false, spot = null;

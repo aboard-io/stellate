@@ -47,18 +47,18 @@ public:
         if (!target || amount == 0) return f;
         // Bring the read head home at the splice, including for a free clock.
         const double edge = std::min(1., double(std::min(frame,len-1-frame)) /
-            std::max(1., std::min(rate*.008, len*.1)));
+            std::max(1., std::min(rate*.008, double(len)*.1)));
         const double ramp = edge * edge * (3-2*edge);
         const double depth = amount * ramp;
         const double positive = (signal+1)*.5 * depth;
         switch (target) {
         case 1: f.gain = 1 - positive; break;
-        case 2: f.shift = signal * depth * std::min(rate*.012, len*.1); break;
+        case 2: f.shift = signal * depth * std::min(rate*.012, double(len)*.1); break;
         case 3:
             // Integrate speed into a fractional tape position. A weak spring
             // bounds drift even with an extremely slow or asymmetric waveform.
             speed += .17 * signal - speed / std::max(1., rate*.055);
-            f.shift = std::clamp(speed, -len*.1, len*.1) * depth;
+            f.shift = std::clamp(speed, double(-len)*.1, double(len)*.1) * depth;
             break;
         case 4: f.filter = positive; break;
         case 5: f.colour = positive; break;

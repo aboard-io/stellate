@@ -135,7 +135,7 @@ for (const [src, line, want] of fails2) {
 }
 { const r = await run2('use "loop"\nsay f()'); check(r.ok && r.out[0] === '1', 'a library that uses itself is loaded once'); }
 // ---- the machine's libraries (ui/spl/libraries/*.spl): each one functions only, read without a fault; EUCLID's rhythms as the
-// demo song's generator (tools/make_songs.js bj) makes them
+// song EUCLID has them
 {
   const dir = join(root, 'ui/spl/libraries'), files = readdirSync(dir).filter(f => /(?<!\.test)\.spl$/.test(f));
   const hostL = Object.assign({}, host, { lib: n => { try { return splRead('libraries', n); } catch (e) { return null; } } });

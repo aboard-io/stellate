@@ -54,6 +54,7 @@
 (async () => {
   const id = decodeURIComponent(location.hash.slice(1)), up = window.parent !== window && window.parent;
   if (!up || !up.S88Surface) { location.replace('./#' + encodeURIComponent(id) + '/in'); return; }
+  await up.S88Surface.page.g.X.videoReady(); // (the song's video is the page's too, and it is there before what the page has is taken over)
   // (what the page has already: the song, its commands, the engine, the lists. A room's own drawing is loaded here)
   const setLanguage = () => {
     document.documentElement.lang = up.S88L10n.lang();
@@ -78,12 +79,11 @@
     for (const [o, was] of seen) { try { if (Array.isArray(o)) { for (let i = o.length; i--;) if (mine(o[i])) o.splice(i, 1); continue; } if (o instanceof up.Set || o instanceof up.Map) for (const x of [...o.keys()]) if (mine(x) || o instanceof up.Map && mine(o.get(x))) o.delete(x);
       for (const k of Object.getOwnPropertyNames(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (!d || !d.writable || !mine(d.value)) continue; if (was.has(k)) o[k] = was.get(k); else delete o[k]; } } catch (e) { /* (a frozen one) */ } } });
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
-  await up.S88Surface.page.g.X.videoReady(); // (the song's video is the page's too)
   // (what studios, labs, racks, courses and genres are drawn with. A new one's files go here)
   const DRAWN = [
     'kernel.js', 'song-runner.js', 'spl-bridge.js', 'n9-pack.js', 'kit/icons.js',
     'kit/video-icons.js', 'kit/kit.js', 'kit/picker.js', 'kit/patch.js', 'kit/net.js', 'kit/genre-picks.js', 'kit/shelf.js',
-    'kit/sdk-panels.js', 'kit/window.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'kit/sub-lines.js', 'kit/life.js',
+    'kit/sdk-panels.js', 'kit/sdk-canvas.js', 'kit/window.js', 'kit/cube.js', 'kit/model-shapes.js', 'kit/model-pictures.js', 'kit/sub-lines.js', 'kit/life.js',
     'studio-components.js', 'studio-control.js', 'drag-lock.js', 'model-tuning.js', 'model-kit.js', 'spl-next.js', 'repl-engine.js', 'wb-ide.js',
     'learn-engine.js', 'studio-runner.js', 'kit/labs.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', 'kit/plain.js',
     'kit/controls.js', 'videotape.js', 'tape-studio.js', 'tape-room.js', 'tape-table.js',

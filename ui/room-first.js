@@ -206,7 +206,7 @@ root.S88First = function (el,g,reading) {
       button(msg('first-take-back'),'undo',()=>{stop(); store[id]=history.pop(); save(); draw();},null,!history.length));
     const next = button(i===8?msg('first-open-in-notes'):msg('first-next'),'next',()=>{
       if(i!==8) return move(1);
-      stop(); const s=songFor(g,style,d,order); g.leave(); g.openSong(s,s.name);
+      stop(); const s=songFor(g,style,d,order); g.leave(); if(!g.openSong(s,s.name)) return;
       Object.assign(g.U,{t:s.tracks.length-1,tab:'notes',shut:false});g.paint();
     },null,!ready);
     next.classList.add('go');

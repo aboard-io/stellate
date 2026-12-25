@@ -317,24 +317,18 @@ Line 1: WHAT IS ^?
 
 ## Where a comma may stand
 
-A comma stands between the items of a list, the entries of a map, the values of a call and the parameters of a function. One more comma after the last item is allowed in a list, in a map and in the parameters of a `def`. It is not allowed in a call.
+A comma stands between the items of a list, the entries of a map, the values of a call and the parameters of a function. One more comma after the last item is allowed.
 
 ```spl alone
 say [1, 2, 3,]
 say {a: 1, b: 2,}
+say max(1, 2,)
 ```
 
 ```result
 [1, 2, 3]
 {a: 1, b: 2}
-```
-
-```text wrong
-say max(1, 2,)
-```
-
-```result
-Line 1: WHAT IS )?
+2
 ```
 
 ## Errors in reading words

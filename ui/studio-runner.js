@@ -624,6 +624,24 @@ function renderSdkStudio(container, spec, host, roomPath) {
     playing: false,
   };
 
+  // (what an action does to the studio's values, its grids and the song is the SDK's, ui/os/app/sdk.js; the values are kept there)
+  const sdk = root.S88App && root.S88App.sdk;
+  if (sdk) { sdk.initVars(room.state); st.state = sdk.state.vars; sdk.setBindings(room); }
+  const canvases = [], moving = [], moved = [];
+  const canvasWith = i => ({ sdk, act: a => { runSdkAction(a); }, playNote: playOne, text: interp, tone: toneClass, reg: regAct, params: st.params, vars: st.state, cv: moved[i] || (moved[i] = {}) });
+  const still = () => { for (const stop of moving.splice(0)) stop(); };
+  runtime.activeCleanup.push(still);
+  function playOne(track, midi, ms) {
+    if (host && host.playNote) host.playNote(Number(track) || 0, midi, ms);
+    else playSynthTone(midi, { dur: ms / 1000, cutoff: 300 + st.params.cutoff * 3600 });
+  }
+  const onKey = ev => {
+    if (!sdk || ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat || !container.isConnected || (ev.target.closest && ev.target.closest('input, textarea, select, [contenteditable]'))) return;
+    const hit = sdk.state.keyBindings.find(b => b.key === String(ev.key).toLowerCase()); if (!hit) return;
+    ev.preventDefault(); runSdkAction(hit.action); paint();
+  };
+  if (root.document && root.document.addEventListener) { root.document.addEventListener('keydown', onKey); runtime.activeCleanup.push(() => root.document.removeEventListener('keydown', onKey)); }
+
   let beatTimer = 0;
   function stopJam() {
     st.playing = false;
@@ -673,17 +691,17 @@ function renderSdkStudio(container, spec, host, roomPath) {
     } else if (op === 'cycle' && act.key != null && Array.isArray(act.values) && act.values.length) {
       const idx = act.values.indexOf(st.state[act.key]);
       st.state[act.key] = act.values[(idx + 1) % act.values.length];
-    } else if ((op === 'chord' || op === 'chord_set') && Array.isArray(act.notes)) {
+    } else if (op === 'chord' && Array.isArray(act.notes)) {
       st.played = true;
       act.notes.forEach(m => {
-        if (host && host.playNote) host.playNote(Number(act.track) || 1, Number(m), 420);
+        if (host && host.playNote) host.playNote(act.track != null ? Number(act.track) || 0 : 1, Number(m), 420);
         else playSynthTone(Number(m), { dur: 0.45, cutoff: 300 + st.params.cutoff * 3600 });
       });
     } else if (op === 'note') {
       const m = Number(act.midi != null ? act.midi : act.note);
       if (!Number.isNaN(m)) {
         st.played = true;
-        if (host && host.playNote) host.playNote(Number(act.track) || 1, m, 260);
+        if (host && host.playNote) host.playNote(act.track != null ? Number(act.track) || 0 : 1, m, 260);
         else playSynthTone(m, { dur: 0.28, cutoff: 300 + st.params.cutoff * 3600 });
       }
     } else if (op === 'param' && act.target) {
@@ -696,9 +714,9 @@ function renderSdkStudio(container, spec, host, roomPath) {
       const vy = clamp(Number(act.value) || 0.8, 0, 1);
       st.autoPts.push({ x: bx, y: vy });
       st.autoPts.sort((a, b) => a.x - b.x);
-    } else if (op === 'write_chord' || op === 'chord_move' || op === 'transpose') {
-      st.played = true;
-      playSynthTone(op === 'transpose' ? 60 + (Number(act.semis) || 0) : 60, { dur: 0.3, cutoff: 1400 });
+    } else if (sdk) {
+      if (!/^(clear_pat|commit_grid|evolve_grid)$/.test(op)) st.played = true;
+      sdk.runAction(act);
     }
   }
 
@@ -739,39 +757,8 @@ function renderSdkStudio(container, spec, host, roomPath) {
     }
     if (k === 'canvas' || k === 'canvas_view') {
       const shapes = Array.isArray(node.shapes) ? node.shapes : (Array.isArray(node.items) ? node.items : []);
-      const els = shapes.map(it => {
-        const ik = it.shape || it.kind;
-        if (ik === 'text' || ik === 'draw_text') {
-          return `<div class="sr-cv-txt" style="left:${(it.x || 0) * 100}%;top:${(it.y || 0) * 100}%">${esc(interp(it.text || ''))}</div>`;
-        }
-        if (ik === 'ring' || ik === 'draw_ring') {
-          return `<div class="sr-cv-ring" style="left:${(it.x || 0.5) * 100}%;top:${(it.y || 0.5) * 100}%;height:${(it.r || 0.15) * 200}%"></div>`;
-        }
-        if (ik === 'rect' || ik === 'pad_rect' || ik === 'toggle' || ik === 'pad_toggle' || ik === 'circle' || ik === 'pad_circle' || ik === 'tri' || ik === 'pad_tri') {
-          const aid = regAct(it.on_tap || it.action || it.act);
-          const isToggle = ik === 'toggle' || ik === 'pad_toggle';
-          const isToggled = isToggle && it.key && !!st.state[it.key];
-          const w = (it.w || (it.r ? it.r * 2 : 0.2)) * 100;
-          const h = (it.h || (it.r ? it.r * 2 : 0.16)) * 100;
-          const left = (ik === 'circle' || ik === 'pad_circle') ? ((it.x || 0.5) - (it.r || 0.08)) * 100 : (it.x || 0) * 100;
-          const top = (ik === 'circle' || ik === 'pad_circle') ? ((it.y || 0.5) - (it.r || 0.08)) * 100 : (it.y || 0) * 100;
-          return `<button type="button" class="p-btn sr-cv-pad ${toneClass(it.color)}${isToggled ? ' active' : ''}" data-sdk-act="${aid}" data-sdk-toggle="${isToggle ? esc(it.key || '') : ''}" style="left:${left}%;top:${top}%;width:${w}%;height:${h}%">${esc(interp(it.label || 'PAD'))}</button>`;
-        }
-        if (ik === 'dot' || ik === 'drag_dot') {
-          const xt = it.x_target || it.x || {};
-          const yt = it.y_target || it.y || {};
-          const xp = Math.round((st.params[xt.param || 'cutoff'] != null ? st.params[xt.param || 'cutoff'] : 0.5) * 100);
-          const yp = Math.round((1 - (st.params[yt.param || 'send'] != null ? st.params[yt.param || 'send'] : 0.5)) * 100);
-          return `<div class="sr-cv-xy" data-sdk-xy-x="${esc(xt.param || 'cutoff')}" data-sdk-xy-y="${esc(yt.param || 'send')}" title="Drag ${esc(it.label || 'ORB')}">
-            <div class="sr-cv-orb" style="left:${xp}%;top:${yp}%">${esc(it.label || 'ORB')}</div>
-          </div>`;
-        }
-        if (ik === 'scope' || ik === 'poly' || ik === 'orbit' || ik === 'pendulum' || ik === 'bounce') {
-          return `<div class="sr-cv-txt" style="left:${(it.x || 0.1) * 100}%;top:${(it.y || 0.7) * 100}%">${esc(interp(it.label || ik.toUpperCase()))}</div>`;
-        }
-        return '';
-      }).join('');
-      return `<div class="sr-canvas-view">${els}</div>`;
+      canvases.push(shapes);
+      return root.S88SdkCanvas.html(shapes, canvasWith(canvases.length - 1));
     }
     if (k === 'xy_pad') {
       const xp = Math.round((st.params[(node.x && node.x.param) || 'cutoff'] || 0.5) * 100);
@@ -821,6 +808,7 @@ function renderSdkStudio(container, spec, host, roomPath) {
   function paint() {
     actionsMap.clear();
     actSeq = 0;
+    canvases.length = 0;
     const layoutHtml = renderNode(room.layout || { kind: 'panel', title: spec.title, body: { kind: 'chip_macros' } });
     const step = lesson[st.coachIdx];
     const done = checkLessonStep(step);
@@ -832,8 +820,10 @@ function renderSdkStudio(container, spec, host, roomPath) {
         <button type="button" class="p-btn t-amber" data-sdk-coach="1">NEXT</button>
       </div>` : '';
 
+    still();
     container.innerHTML = renderChrome(spec, layoutHtml + coachHtml);
     wireChrome(container, spec, host, roomPath);
+    container.querySelectorAll('.sr-canvas-view').forEach((el, i) => moving.push(root.S88SdkCanvas.start(el.parentElement, canvases[i], canvasWith(i))));
 
     container.querySelectorAll('[data-sdk-act]').forEach(btn => {
       btn.addEventListener('click', () => {

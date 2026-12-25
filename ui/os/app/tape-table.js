@@ -248,7 +248,7 @@ C.defs('tapeTable', [
   { id: 'tapeTable.record', args: {}, label: 'RECORD', icon: 'rec', tip: 'Record a new loop from the next bar, or now when nothing plays', when: open, whyNot: NONE, on: () => ['ARMED', 'REC'].includes(A.tapeNow()?.state), writes: ['tapeTable'], gen: () => ({}), run: c => { act('RECORD'); return forget(c); } },
   { id: 'tapeTable.dub', args: {}, label: 'OVERDUB', icon: 'plus', tip: 'Record on top of what is there, until pressed again', when: () => taped(), whyNot: 'Record a loop first', on: () => !!A.tapeNow()?.dub, run: () => act('DUB') },
   { id: 'tapeTable.again', args: {}, label: 'START AGAIN', icon: 'undo', tip: 'Put back the tape as it was recorded, unworn', when: () => taped(), whyNot: 'Record a loop first', run: () => act('RESTART') },
-  { id: 'tapeTable.erase', args: {}, label: 'ERASE', icon: 'clear', tip: 'Erase the tape and leave it as worn as it is. Start Again brings the recording back', when: () => taped(), whyNot: 'Record a loop first', run: () => act('ERASE') },
+  { id: 'tapeTable.erase', args: {}, label: 'ERASE', icon: 'eraser', tip: 'Erase the tape and leave it as worn as it is. Start Again brings the recording back', when: () => taped(), whyNot: 'Record a loop first', run: () => act('ERASE') },
   { id: 'tapeTable.clear', args: {}, label: 'TAKE THE TAPE OFF', icon: 'trash', tip: 'The table without its tape, ready for a new loop', writes: ['tapeTable'], when: c => open(c) && (!!table(c.s).tape || taped()), whyNot: 'There is no tape on it', gen: () => ({}),
     run: c => { off = taped(); act('CLEAR'); return table(c.s).tape ? [O.set(['tapeTable', 'tape'], undefined)] : null; } },
   ...[['on', 'ON', 'studioTape', 'The table sounds, or is silent and at rest'], ['run', 'TURN', 'play', 'The tape turns, or stops as a tape does'], ['back', 'BACKWARDS', 'undo', 'Run the tape the other way. It slows, stops and comes up to speed again, and in bars it comes up on a beat. The heads come in the other order, a record head lays its sound the other way, and bark scrapes against the grain. A new take is always recorded forwards'], ['hold', 'HOLD', 'lock', 'The tape plays on, and nothing wears it: the logs and magnets rest'], ['always', 'ALWAYS TURN', 'loop', 'Turn when the song is stopped too, or only with the song']].map(([key, label, icon, tip]) => ({
@@ -271,7 +271,7 @@ C.defs('tapeTable', [
       if (t.lock !== 'FREE' && !t.tape) return [set, ...fit(t, t.bars * pace(t)), O.set(['tapeTable', 'bars'], t.bars)];
       return [set, ...(t.lock === 'FREE' ? Object.entries(lasting(t, Math.min(lengthOf(t), most(t)))).map(([k, v]) => O.set(['tapeTable', k], v)) : [])];
     } },
-  { id: 'tapeTable.later', args: { value: 'num?' }, label: 'RUN ON', icon: 'fast', tip: 'Let laps go by unheard, in seconds: the logs, magnets and heads do to the tape just what they would have done. Again, and it stops there', when: () => taped(), whyNot: 'Record a loop first', on: () => (A.tapeNow()?.later || 0) > 0, run: (_c, a) => act('LATER', clamp(a.value || 1, 0.01, 10000)) },
+  { id: 'tapeTable.later', args: { value: 'num?' }, label: 'RUN ON', icon: 'clipForward', tip: 'Let laps go by unheard, in seconds: the logs, magnets and heads do to the tape just what they would have done. Again, and it stops there', when: () => taped(), whyNot: 'Record a loop first', on: () => (A.tapeNow()?.later || 0) > 0, run: (_c, a) => act('LATER', clamp(a.value || 1, 0.01, 10000)) },
   value('cut', 'SPLICE', 'How long a cut joins the ends. A long one carries a held chord over, a short one keeps a beat sharp', { step: 0.005, fmt: (/** @type {number} */ v) => C.fmt.ms(v * 1000) }),
   value('level', 'LEVEL', 'How loud the tape is in the song', { fmt: pct }),
   value('hiss', 'HISS', 'The noise of the tape itself', { fmt: pct }),
@@ -306,7 +306,7 @@ C.defs('tapeTable', [
     tip: (_c, a) => FAULTS[a.what || ''] || 'One thing wrong with a head, or its bias', when: (c, a) => !!table(c.s)?.heads[a.k] && (a.what === undefined || a.what in HeadsAre.RANGES), whyNot: 'No such setting of a head',
     gen: (_c, r) => { const l = Object.entries(HeadsAre.RANGES), [what, [lo, hi]] = l[rnd(r, l.length)]; return { k: rnd(r, HEADS), what, value: Math.round((lo + r() * (hi - lo)) * 100) / 100 }; },
     value: { path: (_c, a) => ['tapeTable', 'heads', a.k, 'set', a.what || 'worn'], step: 0.01 } },
-  { id: 'tapeTable.clean', args: { k: 'int?' }, label: 'CLEAN', icon: 'clear', tip: 'A cotton bud: take the oxide off a head, or off them all', writes: ['tapeTable'], when: open, whyNot: NONE, gen: (_c, r) => ({ k: rnd(r, HEADS) }),
+  { id: 'tapeTable.clean', args: { k: 'int?' }, label: 'CLEAN', icon: 'eraser', tip: 'A cotton bud: take the oxide off a head, or off them all', writes: ['tapeTable'], when: open, whyNot: NONE, gen: (_c, r) => ({ k: rnd(r, HEADS) }),
     run: (c, a) => { act('CLEAN', a.k ?? -1); return table(c.s).heads.map((/** @type {any} */ h, /** @type {number} */ k) => ((a.k == null || a.k === k) && h.set?.dirt > 0 ? O.set(['tapeTable', 'heads', k, 'set', 'dirt'], 0) : null)).filter(Boolean); } },
 
   // ---- what stands on the table
@@ -369,9 +369,9 @@ C.defs('tapeTable', [
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => TAPS.includes(t.kind)); return k >= 0 ? { k, value: [0, 2, 4, 8, 16][rnd(r, 5)] } : null; }, run: (_c, a) => [O.set(['tapeTable', 'things', a.k, 'every'], clamp(+a.value || 0, 0, 1024))] },
 
   // ---- something to put on it
-  { id: 'tapeTable.chord', args: { value: 'str?' }, label: 'RECORD A CHORD', icon: 'chords', tip: 'Hold a chord in the song\u2019s key and record it on the loop', writes: ['tapeTable'], when: c => open(c) && canMake(), whyNot: 'Here, record what you play', opts: () => CHORDS.map(x => ({ label: x.name, value: x.id })), get: () => '', noGen: 1,
+  { id: 'tapeTable.chord', args: { value: 'str?' }, label: 'RECORD A CHORD', icon: 'chord', tip: 'Hold a chord in the song\u2019s key and record it on the loop', writes: ['tapeTable'], when: c => open(c) && canMake(), whyNot: 'Here, record what you play', opts: () => CHORDS.map(x => ({ label: x.name, value: x.id })), get: () => '', noGen: 1,
     run: (c, a) => makeChord(c, CHORDS.find(x => x.id === a.value) || CHORDS[0]) },
-  { id: 'tapeTable.drone', args: { value: 'str?' }, label: 'RECORD A DRONE', icon: 'synth', tip: 'Record one of the Drone Lab\u2019s drones on the loop', writes: ['tapeTable'], when: c => open(c) && canMake() && !!drones(), whyNot: 'Here, record what you play', opts: () => (drones() ? drones().PRESETS.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) : []), get: () => '', noGen: 1,
+  { id: 'tapeTable.drone', args: { value: 'str?' }, label: 'RECORD A DRONE', icon: 'T_OSC', tip: 'Record one of the Drone Lab\u2019s drones on the loop', writes: ['tapeTable'], when: c => open(c) && canMake() && !!drones(), whyNot: 'Here, record what you play', opts: () => (drones() ? drones().PRESETS.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) : []), get: () => '', noGen: 1,
     run: (c, a) => { const D = drones(), s = D.preset(a.value || 'cab55'); s.root = c.s.key || 0; return made(c, D.song(s), [[0, D.root(s), 100]], 6, (D.PRESETS.find((/** @type {any} */ p) => p.id === a.value) || { name: 'DRONE' }).name); } },
 ].map((/** @type {any} */ c) => (c.gen ? c : { ...c, gen: () => (c.noGen || !c.writes ? null : {}) })));
 

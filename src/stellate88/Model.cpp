@@ -1847,7 +1847,7 @@ TxProgram transitionFromJson(const Json& steps) {
 static void readTrack(Song& s, const Json& j, int t) {
     Track& tr = s.tracks[size_t(t)];
     const Json& tj = j["tracks"][size_t(t)];
-    char nm[16];
+    char nm[24];
     std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
     tr.name = tj["name"].str(nm);
     tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
@@ -2249,7 +2249,7 @@ Song songFromJson(const Json& j0) {
         if (!gj.isObject() || s.nGroups >= numGroups) continue;
         GroupBus& g = s.groups[size_t(s.nGroups)];
         g = GroupBus {};
-        char nm[16];
+        char nm[24];
         std::snprintf(nm, sizeof nm, "GROUP %d", s.nGroups + 1);
         g.name = gj["name"].str(nm);
         g.level = clampf(num(gj, "level", 80), 0, 200);

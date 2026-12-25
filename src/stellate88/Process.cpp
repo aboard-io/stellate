@@ -663,8 +663,8 @@ void Engine::clockInBlock(const MidiEvent* midi, int numMidi, int n) {
     if (on) {
         const double r = sr > 0 ? sr : 48000;
         for (int i = 0; i < numMidi; ++i) {
-            const int st = midi[i].status;
-            if (st == 0xF8 || st == 0xFA || st == 0xFB || st == 0xFC || st == 0xF2) clkIn.message(st, midi[i].d1, midi[i].d2, double(clkInFrames + uint64_t(std::max(0, midi[i].offset))) / r);
+            const int st_ = midi[i].status;
+            if (st_ == 0xF8 || st_ == 0xFA || st_ == 0xFB || st_ == 0xFC || st_ == 0xF2) clkIn.message(st_, midi[i].d1, midi[i].d2, double(clkInFrames + uint64_t(std::max(0, midi[i].offset))) / r);
         }
         const ClockIn::Clock c = clkIn.advance(double(clkInFrames) / r);
         if (c.valid) setHostClock(c.playing, c.bpm, c.pos);
@@ -1160,7 +1160,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     for (int h = 0; h < 3; ++h) {
                         busChPh[t][h] += dInc * (1.0 + 0.17 * h);
                         if (busChPh[t][h] >= 1.0) busChPh[t][h] -= 1.0;
-                        const float d = float(280.0 + 170.0 * std::sin(busChPh[t][h] * 6.283185307));
+                        const float d = float(280.0 + 170.0 * s88m::sin(busChPh[t][h] * 6.283185307));
                         const int di = int(d);
                         const float fr = d - float(di);
                         const float s0 = ring[(wp - di) & 2047];
@@ -1303,7 +1303,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         // Tap post-EQ / pre-mute mono audio for Neural9 BUS IN coupling on next block (1-block latency, zero deadlock!)
         // When fbLoop > 0, apply 1-pole DC blocker + soft tanh limiter for bounded cybernetic feedback loops!
         if (!subTapBuf.empty()) {
-            float* tap = &subTapBuf[size_t(g * maxBlock)];
+            float* tap_ = &subTapBuf[size_t(g * maxBlock)];
             if (G.fbLoop > 0) {
                 const float drive = 0.65f + (float(G.fbLoop) / 100.f) * 2.2f;
                 const float trimFb = 0.4f + (float(G.fbLoop) / 100.f) * 0.58f;
@@ -1313,12 +1313,12 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const float dc = x - x1 + 0.995f * y1;
                     x1 = x;
                     y1 = std::fabs(dc) < 1e-20f ? 0.f : dc;
-                    tap[i] = std::tanh(y1 * drive) * trimFb;
+                    tap_[i] = s88m::tanh(y1 * drive) * trimFb;
                 }
                 subFbDc[g][0] = x1;
                 subFbDc[g][1] = y1;
             } else {
-                for (int i = 0; i < n; ++i) tap[i] = 0.5f * (gL[i] + gR[i]);
+                for (int i = 0; i < n; ++i) tap_[i] = 0.5f * (gL[i] + gR[i]);
             }
         }
         if (pdc.on) if (PdcLine* l = pdcGroup[g].get()) l->run(gL, gR, n, pdc.groupComp[g]);
@@ -1680,7 +1680,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             q->conv = m;
             for (auto& l : q->at) l.conv.setModel(m == DAC_8BIT, m == DAC_8BIT ? &ladders8[t] : &ladders[t]);
         }
-        if (RackOuts* a = rackOuts[t].get(); a != nullptr && a->model != m) { a->model = m; for (auto& c : a->conv) c.setModel(m == DAC_8BIT, m == DAC_8BIT ? &ladders8[t] : &ladders[t]); }
+        if (RackOuts* a = rackOuts[t].get(); a != nullptr && a->model != m) { a->model = m; for (auto& c_ : a->conv) c_.setModel(m == DAC_8BIT, m == DAC_8BIT ? &ladders8[t] : &ladders[t]); }
         if (m == convMode[t]) continue;
         convMode[t] = m;
         const bool e8 = m == DAC_8BIT;

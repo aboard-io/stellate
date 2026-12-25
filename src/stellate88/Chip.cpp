@@ -55,7 +55,7 @@ double chipQuantHz(double hz, int clock, int voice, bool buzzEnv) {
 
 int chipLevelIndex(float lin) {
     if (!(lin > 0)) return 0;
-    const double k = std::round(15 + 20 * std::log10(double(lin)) / 3);
+    const double k = std::round(15 + 20 * s88m::log10(double(lin)) / 3);
     return int(std::clamp(k, 0.0, 15.0));
 }
 
@@ -87,12 +87,12 @@ double chipNoiseHz(double hz, int clock) {
         std::array<std::vector<double>, numChipClocks> t;
         for (int p : { 4, 8, 16, 32, 64, 96, 128, 160, 202, 254, 380, 508, 762, 1016, 2034, 4068 }) t[CK_CONSOLE].push_back(1789773.0 / p);
         for (int p = 1; p <= 31; ++p) t[CK_BUZZER].push_back(2000000.0 / 16 / p);
-        for (int s = 0; s <= 13; ++s) for (double r : { 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0 }) t[CK_HANDHELD].push_back(524288.0 / r / std::pow(2.0, s + 1));
+        for (int s = 0; s <= 13; ++s) for (double r : { 0.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0 }) t[CK_HANDHELD].push_back(524288.0 / r / s88m::pow(2.0, s + 1));
         for (int p : { 16, 32, 64 }) t[CK_PSG].push_back(3579545.0 / 32 / p);
         return t;
     }();
     double best = TABLE[size_t(clock)][0], bd = 1e300;
-    for (double r : TABLE[size_t(clock)]) { const double d = std::fabs(std::log(r / hz)); if (d < bd) { bd = d; best = r; } } // (nearest in pitch)
+    for (double r : TABLE[size_t(clock)]) { const double d = std::fabs(s88m::log(r / hz)); if (d < bd) { bd = d; best = r; } } // (nearest in pitch)
     return best;
 }
 
@@ -108,18 +108,18 @@ const float* chipMinBlep() {
         constexpr size_t N = 16384;
         std::vector<cplx> a(N, cplx(0));
         for (int i = 0; i < NI; ++i) {
-            const double x = double(i - Z * OS) / OS, s = x == 0 ? 1 : std::sin(3.14159265358979323846 * x) / (3.14159265358979323846 * x);
-            const double w = 0.42 - 0.5 * std::cos(2 * 3.14159265358979323846 * i / (NI - 1)) + 0.08 * std::cos(4 * 3.14159265358979323846 * i / (NI - 1));
+            const double x = double(i - Z * OS) / OS, s = x == 0 ? 1 : s88m::sin(3.14159265358979323846 * x) / (3.14159265358979323846 * x);
+            const double w = 0.42 - 0.5 * s88m::cos(2 * 3.14159265358979323846 * i / (NI - 1)) + 0.08 * s88m::cos(4 * 3.14159265358979323846 * i / (NI - 1));
             a[size_t(i)] = s * w;
         }
         const FftPlan plan(static_cast<int>(N));
         plan.run(a, false, true);
-        for (auto& x : a) x = std::log(std::max(std::abs(x), 1e-12));
+        for (auto& x : a) x = s88m::log(std::max(s88m::hypot(x.real(), x.imag()), 1e-12));
         plan.run(a, true, true); // (the real cepstrum)
         for (size_t i = 1; i < N / 2; ++i) a[i] *= 2;
         for (size_t i = N / 2 + 1; i < N; ++i) a[i] = 0;
         plan.run(a, false, true);
-        for (auto& x : a) x = std::exp(x);
+        for (auto& x : a) { const double e = s88m::exp(x.real()); x = { e * s88m::cos(x.imag()), e * s88m::sin(x.imag()) }; }
         plan.run(a, true, true); // (the minimum-phase impulse)
         std::vector<float> t(size_t(MINBLEP_LEN * OS + 1));
         double acc = 0;

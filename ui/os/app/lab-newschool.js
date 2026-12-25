@@ -24,7 +24,7 @@ C.defs('newSchool', [
   { ...base, id: 'newSchool.move', args: { i: 'int', id: 'any', k: 'int', track: 'int?', signal: 'str?', port: 'str?', amount: 'int?' }, label: 'CHANGE A CABLE', noIcon: 'settings', tip: 'Another track, signal, socket or amount (-100 to 100) for cable k, counted from 0',
     when: (/** @type {any} */ _c, /** @type {any} */ a) => { const c = moved(a); return !!c && !wrong(a, c); }, whyNot: (/** @type {any} */ _c, /** @type {any} */ a) => { const c = moved(a); return !thing(a) ? NONE : !c ? 'It has no such cable' : wrong(a, c); },
     gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => { const p = at(a => cables(a).length > 0); return p && { ...p, k: 0, amount: n(r, 201) - 100 }; }, run: (/** @type {any} */ _c, /** @type {any} */ a) => edit(a, l => { l[a.k] = moved(a); }) },
-  { ...base, id: 'newSchool.unplug', args: { i: 'int', id: 'any', k: 'int?' }, label: 'UNPLUG', icon: 'close', tip: 'Take cable k out, counted from 0, or all of them',
+  { ...base, id: 'newSchool.unplug', args: { i: 'int', id: 'any', k: 'int?' }, label: 'UNPLUG', icon: 'del', tip: 'Take cable k out, counted from 0, or all of them',
     when: (/** @type {any} */ _c, /** @type {any} */ a) => (a.k == null ? cables(a).length > 0 : !!cables(a)[a.k]), whyNot: (/** @type {any} */ _c, /** @type {any} */ a) => (thing(a) ? 'It has no such cable' : NONE), gen: () => { const p = at(a => cables(a).length > 0); return p && { ...p, k: 0 }; }, run: (/** @type {any} */ _c, /** @type {any} */ a) => edit(a, l => { l.splice(a.k || 0, a.k == null ? l.length : 1); }) },
 ]);
 })();

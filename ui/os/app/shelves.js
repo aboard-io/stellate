@@ -35,7 +35,7 @@ const noPage = 'This needs the page', page = 'It moves the page', seen = () => !
 const go = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string} */ tip, /** @type {any} */ run, /** @type {any} */ args = {}, /** @type {any} */ gen = () => ({})) => ({ id, args, label, icon, tip, screen: page, when: seen, whyNot: noPage, writes: [], gen, run });
 
 C.defs('files', [
-  { id: 'library.find', args: { text: 'str', shelf: 'str?', max: 'int?' }, label: 'FIND', icon: 'search', writes: [], tip: 'Everything called that, best first: sounds, effects, songs, genres, studios, lessons and scripts', gen: () => ({ text: 'bass' }),
+  { id: 'library.find', args: { text: 'str', shelf: 'str?', max: 'int?' }, label: 'FIND', icon: 'magnifier', writes: [], tip: 'Everything called that, best first: sounds, effects, songs, genres, studios, lessons and scripts', gen: () => ({ text: 'bass' }),
     run: async (c, a) => { const s = shelves(); await s.ready(); const l = s.search(a.text, a.shelf || undefined); return list(l.map(told), Math.max(1, a.max || 20)); } },
   { id: 'library.hear', args: { id: 'str' }, label: 'HEAR IT', icon: 'speaker', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Hear a sound, an effect, a song or a genre, and leave the song as it is. The one that is playing stops', gen: () => ({ id: 'patches:poly-synth' }),
     run: async (c, a) => { const e = await known(a.id); if (!e) return false; if (!e.hear) { Host.say(e.name + ' has nothing to hear'); return false; } await shelves().hear(e); return shelves().on === e.id; } },
@@ -50,8 +50,8 @@ C.defs('ui', [
   go('go.song', 'SONG', 'pSong', 'The song’s own page, with its editor and its library', () => { A.nav.view(false); }),
   go('go.back', 'BACK', 'left', 'Close what is open, or go out one', () => { A.nav.back(); }),
   go('go.all', 'EVERYTHING', 'vidGlobe', 'All of it in the window', () => { A.nav.all(); }),
-  go('go.zoom', 'ZOOM', 'search', 'Nearer, over 1, or further, under 1: 2 is twice as near', (/** @type {any} */ c, /** @type {any} */ a) => { A.nav.zoom(a.by); }, { by: 'num' }, () => ({ by: 1.5 })),
-  go('go.places', 'PLACES', 'search', 'The places of the song with those words in them, and their ids', (/** @type {any} */ c, /** @type {any} */ a) => { return list(A.nav.places(a.text || '').map((/** @type {any} */ x) => ({ address: '#' + x.id, ...x })), 40); }, { text: 'str?' }, () => ({ text: 'bass' })),
-  go('go.where', 'WHERE', 'search', 'What the page is looking at', () => { const w = A.nav.where(); Host.say((w.name || w.at || 'Everything') + (w.open ? ', open' : '') + ', on the ' + w.view); return w; }),
+  go('go.zoom', 'ZOOM', 'magnifier', 'Nearer, over 1, or further, under 1: 2 is twice as near', (/** @type {any} */ c, /** @type {any} */ a) => { A.nav.zoom(a.by); }, { by: 'num' }, () => ({ by: 1.5 })),
+  go('go.places', 'PLACES', 'magnifier', 'The places of the song with those words in them, and their ids', (/** @type {any} */ c, /** @type {any} */ a) => { return list(A.nav.places(a.text || '').map((/** @type {any} */ x) => ({ address: '#' + x.id, ...x })), 40); }, { text: 'str?' }, () => ({ text: 'bass' })),
+  go('go.where', 'WHERE', 'magnifier', 'What the page is looking at', () => { const w = A.nav.where(); Host.say((w.name || w.at || 'Everything') + (w.open ? ', open' : '') + ', on the ' + w.view); return w; }),
 ]);
 })();

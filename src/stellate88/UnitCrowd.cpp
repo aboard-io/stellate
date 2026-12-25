@@ -64,7 +64,7 @@ struct Crowd : Unit {
             float voice = 0, breath = 0, f[3] = {};
             if (said == 0 && all <= 0) { // (no word asked for: the vowel, held)
                 const float w = std::min(.999f, std::max(0.f, c.in[Vowel])) * 2; const int a = int(w), b = std::min(2, a + 1);
-                const auto &p = WORDS[V[a]].p[WORDS[V[a]].hold], &r = WORDS[V[b]].p[WORDS[V[b]].hold]; const float z = w - a;
+                const auto &p = WORDS[V[a]].p[WORDS[V[a]].hold], &r = WORDS[V[b]].p[WORDS[V[b]].hold]; const float z = w - float(a);
                 f[0] = p.f1 + (r.f1 - p.f1) * z; f[1] = p.f2 + (r.f2 - p.f2) * z; f[2] = p.f3 + (r.f3 - p.f3) * z; voice = 1; k.wait -= float(dt); if (k.wait > 0) voice = 0;
             } else {
                 const Word& w = WORDS[k.word];
@@ -106,7 +106,7 @@ struct Crowd : Unit {
         for (int i = 0; i < knots; ++i) {
             Knot& k = q[i]; const float w = d.bi(), x = (g[i] * each + w * .10f) * k.voice + w * k.air * .35f;
             const float y = 1.5f * k.r[0].run(x) + 1.5f * k.r[1].run(x) + 1.2f * k.r[2].run(x) + 1.5f * k.r[3].run(x) + .5f * k.r[4].run(x);
-            const float p = (i + .5f) / knots; L += y * (1 - p); R += y * p;
+            const float p = (float(i) + .5f) / knots; L += y * (1 - p); R += y * p;
         }
         if (roar > 0) {
             const float a = d.bi(), b = d.bi(); float l = 0, r = 0;

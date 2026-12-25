@@ -46,6 +46,7 @@ neuron-a-drum-plays-its-voices-at = A drum plays its voices at their own levels
 neuron-a-sound = A sound
 neuron-a-walk-through-the-cube-or = A walk through the cube, or about the sound
 neuron-a-wave-and-what-it-moves = A wave, and what it moves
+neuron-a-recording = Recording
 neuron-across-to-its-second-sound-up = Across to its second sound, up its body
 neuron-add = Add
 neuron-add-a-point = Add a point

@@ -20,7 +20,7 @@ const M = window.S88, L = window.S88L, O = window.S88Ops;
 const KM = () => window.S88Keymaps;
 
 const need = (...f) => window.S88Rooms.need(...f);
-const put = (g, song, name) => { g.openSong(song, name); g.say(msg('files-is-open-undo-brings-the-last', { name: g.nice(M.song.name) })); };
+const put = (g, song, name) => { if (g.openSong(song, name)) g.say(msg('files-is-open-undo-brings-the-last', { name: g.nice(M.song.name) })); };
 /** a film. (A .webm is as often a recording of sound: it is a film only when it is dropped on the video editor) */
 const isFilm = f => /\.(mp4|m4v|mov)$/i.test(f.name || '') || /^video\/(?!webm)/.test(f.type || '');
 const isSound = f => !isFilm(f) && (/\.(wav|wave|aiff?|aifc|flac|mp3|m4a|aac|ogg|oga|opus|webm|caf)$/i.test(f.name || '') || /^audio\/(?!.*midi?$)/.test(f.type || ''));
