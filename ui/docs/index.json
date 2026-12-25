@@ -8157,7 +8157,7 @@
   "group": "Libraries",
   "number": "7.40",
   "path": "ref/lib-genres",
-  "cells": 65,
+  "cells": 66,
   "heads": [
    {
     "id": "genre",
@@ -14453,7 +14453,7 @@
   "group": "Commands",
   "number": "7.110",
   "path": "ref/cmd-design-genre",
-  "cells": 108,
+  "cells": 109,
   "heads": [
    {
     "id": "design-genre-bars",
