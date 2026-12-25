@@ -1,29 +1,73 @@
-# SACRED CONC
+# SACRED CONC: a psalm for a church that has lost its choir to a war. Two voices take the verse in turn and then
+# together, two violins comment, and a small organ and a bass hold it all. An alleluia comes back between the
+# verses.
 let genre = {
-  name: "SACRED CONC", from: "SECONDA PRAT", year: 1636, place: "Dresden", tempo: 72, key: "G",
+  name: "SACRED CONC", from: "SECONDA PRAT", year: 1636, place: "Dresden", tempo: [76, 92],
+  feel: {loose: false},
+  key: "G", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    verse: [[1, 4, 1, 5, 1, 6, 5, 1], [1, 5, 1, 4, 1, 7, 5, 1]],
-    chorus: [[1, 4, 1, 5, 1, 6, 5, 1], [1, 3, 7, 4, 1, 4, 5, 1]],
+    verse: [[1, {chord: 5, as: "major"}, 1, 4, 7, {chord: 3, as: "major"}, 4, {chord: 5, as: "major"}], [1, 4, 7, {chord: 3, as: "major"}, 1, 4, {chord: 5, as: "major"}, 1]],
+    chorus: [[{chord: 3, as: "major"}, 7, {chord: 3, as: "major"}, 4, 1, 4, {chord: 5, as: "major"}, {chord: 1, as: "major"}]],
+    bridge: [{chord: 3, as: "major"}, 7, 1, {chord: 5, as: "major"}], held: false, lean: false,
+  },
+  form: {
+    sections: [{role: "chorus", name: "Sinfonia", bars: 8, with: ["bass", "chords", "counter", "texture"]}, {role: "verse", name: "One voice", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "The other", bars: 8, with: ["bass", "chords", "voice", "texture"]}, {role: "chorus", name: "Alleluia", bars: 8, tempo: 116}, {role: "bridge", name: "Both, slower", bars: 8, tempo: 84, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Alleluia", bars: 8, tempo: [116, 92]}],
   },
   dials: {
-    trills: 20, answers: 20, imitation: 25, strum: none, clusters: none, rubato: 15,
-    pauses: none, swells: none, echoes: 20,
+    trills: 14, graces: none, melisma: 14, imitation: 30, strum: none, rubato: 10, pauses: none,
+    slows: 20, echoes: 25,
   },
-  drums: {kit: "Hand drum kit, sampled", reverb: 16},
-  bass: {sound: "Double bass, model", player: "UPRIGHT", reverb: 37},
+  bass: {level: 2, pan: 6, reverb: 36},
   chords: {
-    sound: "Pipe organ, model", player: "ORGAN", level: -1, pan: -2, reverb: 51,
-    grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "Pipe organ, model", player: "SMALL ORGAN", octave: 0, level: -8, pan: 0, reverb: 38,
   },
   lead: {
-    phrases: "pairs", in_thirds: true, sings: "ART SONG", pan: 4, chorus: 10, reverb: 51,
-    grows: none,
+    sound: "Soprano, sung", player: "SOPRANO", phrases: "pairs", sings: "CHORAL", octave: 1,
+    level: 2, pan: -8, reverb: 38,
   },
-  bassline: {style: "ground bass"},
-  melody: {
-    style: "aria", by: {song: 2, answer: 2}, notes: [3, 8], triplets: 0, leaps: 26,
-    phrases: {abab: 1, abcd: 2},
+  bassline: {style: "walking continuo"},
+  comping: {style: "slow pads"},
+  melody: {style: "aria", notes: [3, 7], leaps: 24, chromatic: 0},
+  texture: {sound: "Violin, model", plays: "unison", player: "VIOLIN 1", level: 0},
+  counter: {sound: "Violin, model", plays: "thirds", player: "VIOLIN 2", level: -2},
+  voice: {
+    sound: "Tenor duet, sung", plays: "varied", player: "TENOR", octave: -1, level: 2,
   },
-  counter: {sound: "Violin, model", plays: "answers", level: 1},
-  style: {sound: "choral", mix: "BAROQUE", glue: 2},
+  style: {sound: "choral", mix: "CHORAL"},
+}
+
+let reading = {
+  defines: [
+    "A few solo voices, not a full choir",
+    "Two violins with lines of their own",
+    "A small organ and a bass throughout",
+    "An alleluia returns between the verses",
+    "The voices first take turns, then sing together",
+  ],
+  tempo: [66, 104],
+  meter: ["4/4"],
+  scale: ["dorian", [0, 2, 3, 5, 7, 9, 10, 11]],
+  chords: "many",
+  has: ["soprano", "tenor", "violin", "pipe organ", "cello", "singer"],
+  lacks: ["drum kit", "harpsichord", "piano"],
+  rhythm: "Declaimed like good speech in the verses, quicker and dance-like in the alleluia.",
+  melody: "The words shape it: an important word is repeated higher. The violins copy the voices.",
+  harmony: "Still near the old church modes, with major chords at the cadences.",
+  instruments: "Soprano, tenor, two violins, a bass viol and organ.",
+  form: "Sinfonia, one voice, the other, alleluia, both, alleluia.",
+  production: "A church with few players in it: war and plague had emptied the choirs.",
+  who: "Heinrich Schütz; Johann Hermann Schein, Samuel Scheidt, later Dieterich Buxtehude",
+  where: "Dresden and Protestant Germany, on Italian models",
+  when: "17th century; this kind about 1636",
+  from: ["Venetian music for many choirs", "monody"],
+  led_to: ["church cantata"],
+  hear: [
+    "Kleine geistliche Konzerte, Heinrich Schütz",
+    "O quam tu pulchra es, Heinrich Schütz",
+    "Christ lag in Todesbanden, Johann Pachelbel",
+  ],
+  articles: ["Sacred concerto", "Heinrich Schütz"],
+  sure: "well",
+  own: ["Form and scoring of this example; tempo"],
+  cannot: ["The alleluia should turn to three beats"],
 }

@@ -16,7 +16,7 @@ let genre = {
     turns: none, runs: 35, hands: 25, broken: none, rubato: 12, pauses: none, hurries: 8,
     swells: 45, accents: none, contrast: 35,
   },
-  drums: {reverb: 11},
+  drums: {cycle: true, reverb: 11},
   bass: {level: 3, pan: -10},
   chords: {level: -6, pan: -8},
   lead: {phrases: "vary", level: 0, pan: 8},

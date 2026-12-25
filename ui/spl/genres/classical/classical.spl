@@ -19,7 +19,7 @@ let genre = {
   dials: {
     trills: 18, turns: 20, broken: 40, slows: 15, echoes: 25, contrast: 30, touch: 42,
   },
-  drums: {plays: false},
+  drums: {plays: false, cycle: true},
   bass: {sound: "Cello, model", player: "CELLOS", pan: 10, reverb: 25},
   chords: {player: "CONCERT GRAND", plays: "line", level: -3, pan: -4, reverb: 28},
   lead: {

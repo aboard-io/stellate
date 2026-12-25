@@ -1,31 +1,76 @@
-# SECONDA PRAT
+# SECONDA PRAT: a voice says what it feels and the music has to follow. Almost speech, over a bass that waits; a
+# sour note wherever the poem hurts; and one line, let me die, that keeps coming back.
 let genre = {
-  name: "SECONDA PRAT", group: "BAROQUE", year: 1610, place: "Venice", tempo: 84, key: "A#",
-  scale: "dorian", tune_scale: "dorian",
+  name: "SECONDA PRAT", group: "BAROQUE", year: 1610, place: "Venice", tempo: [54, 68],
+  feel: {loose: true},
+  key: "D", scale: "harmonic minor", tune_scale: "minor", tuning: "MEANTONE",
   harmony: {
-    verse: [[1, 1, 4, 5, 1, 4, 5, 1], [{chord: 1, then: 7}, {chord: 6, then: 5}, {chord: 1, then: 7}, {chord: 6, then: 5}]],
-    chorus: [[1, 1, 4, 5, 1, 4, 5, 1], [1, 4, 7, 3, 1, 4, 5, 1]], bridge: [1, 5, 6, 4],
-    settle: true, lean: true,
+    verse: [[1, 1, {chord: 7, as: "major"}, {chord: 7, as: "major"}, {chord: 3, as: "major"}, {chord: 3, as: "major"}, 5, 5], [1, {chord: 5, as: "m7"}, 4, 4, {chord: 2, as: "m7b5"}, 5, 5, 1]],
+    chorus: [[1, 4, 5, 1]], bridge: [{chord: 3, as: "major"}, {chord: 7, as: "major"}, 4, 5],
+    held: true, settle: true, lean: true,
   },
-  form: {plan: "arc", even: true},
+  form: {
+    even: true,
+    sections: [{role: "chorus", name: "Let me die", bars: 4}, {role: "verse", name: "Speech", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Let me die", bars: 4}, {role: "bridge", name: "Anger", bars: 8, tempo: [120, 132], with: ["bass", "chords", "lead", "texture"]}, {role: "verse", name: "Speech", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Let me die", bars: 4, tempo: [92, 74]}],
+    key_change: -1,
+  },
   dials: {
-    trills: 25, strum: 35, clusters: 10, rubato: 45, pauses: 15, slows: 20, swells: 20,
+    trills: 12, graces: 14, melisma: 12, strum: 35, rubato: 45, pauses: 25, slows: 25,
+    contrast: 30,
   },
-  drums: {plays: false, kit: "World kit, sampled", reverb: 18},
-  bass: {sound: "Cello, model", player: "CELLO", level: 1, reverb: 21},
+  drums: {plays: false, cycle: true},
+  bass: {
+    sound: "Cello, model", player: "BASS VIOL",
+    line: [[[0, 1, 14], [16, 1, 16]], [[0, 1, 16], [16, 1, 12], [28, 2, 4]]],
+    pan: 8, reverb: 30,
+  },
   chords: {
-    sound: "Harpsichord, model", player: "HARPSI", level: 1, pan: -19, reverb: 34,
+    sound: "Lute, synth", player: "THEORBO", octave: -1, level: 4, pan: -10, reverb: 28,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "CHORAL", level: -2,
-    pan: 22, reverb: 36, moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TANK", low: 6, high: 16},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG", level: 3,
+    reverb: 32,
   },
-  bassline: {style: "low voices"},
-  comping: {style: "continuo"},
-  melody: {
-    style: "recitative", by: {recite: 2, song: 3}, shape: {falls: 3, leap: 1}, leaps: 34,
-    chromatic: 26,
+  comping: {style: "sparse"},
+  melody: {style: "recitative"},
+  texture: {
+    sound: "Pipe organ, model", plays: "held", player: "SMALL ORGAN", level: -12,
   },
-  style: {sound: "opera", mix: "EARLY MUSIC", glue: 3},
+  style: {sound: "opera", mix: "CLASSICAL", glue: 0},
+}
+
+let reading = {
+  defines: [
+    "One voice, close to speech",
+    "A slow bass that waits for the words",
+    "Dissonances that hurt where the poem hurts",
+    "A line that comes back as a refrain",
+    "A big lute and a small organ, not an orchestra",
+  ],
+  tempo: [46, 80],
+  meter: ["4/4"],
+  scale: ["harmonic minor", "minor"],
+  chords: "many",
+  has: ["singer", "lute", "pipe organ", "cello", "bass"],
+  lacks: ["drum kit", "piano", "harpsichord"],
+  rhythm: "That of speaking: quick syllables, then a long one, then silence. The bass moves about once in half a bar.",
+  melody: "Repeated notes, sudden drops and small ornaments at the end of a line.",
+  harmony: "The rules about dissonance give way when the text asks for it, and that was the quarrel. Chords far from each other stand side by side.",
+  instruments: "A singer, a large lute, a small organ for the angry part, and a bowed bass.",
+  form: "A refrain, speech, the refrain, anger, speech, the refrain.",
+  production: "A chamber in a palace, singer and lute close together.",
+  who: "Claudio Monteverdi, who defended it by this name; Cipriano de Rore, Jacopo Peri, Giulio Caccini",
+  where: "Mantua, Florence and Venice",
+  when: "The dispute began in 1600; the name is from 1603 to 1605",
+  from: ["Italian madrigal"],
+  led_to: ["opera", "recitative", "basso continuo"],
+  hear: [
+    "Lamento d'Arianna, Claudio Monteverdi",
+    "Cruda Amarilli, Claudio Monteverdi",
+    "Amarilli, mia bella, Giulio Caccini",
+  ],
+  articles: ["Seconda pratica", "Monody", "Claudio Monteverdi"],
+  sure: "well",
+  own: ["The chords described; tempo"],
+  cannot: ["A dissonance cannot be placed on a chosen word", "The bass viol is a cello"],
 }

@@ -16,7 +16,7 @@ let genre = {
     trills: none, turns: 10, hands: 20, broken: 30, rubato: 15, pauses: 15, slows: none,
     accents: 45, echoes: none, contrast: 55, touch: none,
   },
-  drums: {kit: "Hand drum kit, sampled", reverb: 12},
+  drums: {cycle: false, kit: "Hand drum kit, sampled", reverb: 12},
   bass: {
     sound: "Grand piano, model", player: "CONCERT GRAND", level: 1, pan: -8, reverb: 28,
   },

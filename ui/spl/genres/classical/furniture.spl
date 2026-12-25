@@ -13,7 +13,7 @@ let genre = {
     graces: none, room: 15, broken: none, rubato: 0, pauses: none, slows: 0, swells: none,
     contrast: 0, touch: 34,
   },
-  drums: {reverb: 22},
+  drums: {cycle: true, reverb: 22},
   bass: {
     sound: "Cello, model", player: "CELLO",
     line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2]],

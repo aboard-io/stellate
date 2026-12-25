@@ -1,31 +1,89 @@
-# FUGUE
+# FUGUE: one line begins alone. A second enters with the same tune a fifth away while the first goes on against
+# it, then the pedals bring it in below; it wanders through a neighbouring key, and at last returns over a held
+# low note.
 let genre = {
-  name: "FUGUE", from: "CONTINUO",
-  about: "Listen for separate lines. The engine does not yet enforce a fugal exposition",
-  year: 1725, place: "Leipzig", tempo: 108,
+  name: "FUGUE", from: "CONTINUO", year: 1725, place: "Leipzig", tempo: [84, 100], meter: "4/4",
   feel: {loose: false},
-  key: "G",
+  key: "G", tune_scale: "harmonic minor",
   harmony: {
-    verse: [[1, 4, 5, 1, 1, 2, 5, 1], [{chord: 1, then: 5}, {chord: 1, then: 4}, {chord: 7, then: 3}, {chord: 6, then: 5}]],
-    chorus: [[1, 4, 5, 1, 1, 2, 5, 1], [1, 4, 7, 3, 6, 2, 5, 1]], bridge: [1, 5, 6, 4],
+    verse: [1, 1, 5, 1], chorus: [5, 5, {chord: 2, as: "7"}, 5],
+    bridge: [{chord: 6, as: "major"}, 4, {chord: 7, as: "major"}, {chord: 3, as: "major"}, 4, {chord: 2, as: "7"}, 5, 5],
   },
-  form: {plan: "arc", even: true},
+  form: {
+    energy: "auto",
+    sections: [{role: "verse", name: "Subject", bars: 4, with: ["lead"]}, {role: "chorus", name: "Answer", bars: 4, with: ["counter", "voice"]}, {role: "verse", name: "In the pedals", bars: 4, with: ["bass", "voice", "texture"]}, {role: "bridge", name: "Episode", bars: 8, with: ["chords", "texture", "voice"]}, {role: "chorus", name: "Middle entry", bars: 4, with: ["counter", "texture", "voice"]}, {role: "bridge", name: "Episode", bars: 8, with: ["chords", "texture", "lead"]}, {role: "verse", name: "Pedals again", bars: 4, with: ["bass", "voice", "texture", "chords"]}, {role: "verse", name: "Close", bars: 8, with: ["drone", "lead", "voice", "texture", "chords"], tempo: [98, 80]}],
+  },
   dials: {
-    trills: 20, graces: none, hands: 35, imitation: 50, drone: 10, broken: none, strum: none,
-    rubato: none, pauses: none, slows: 25, touch: 45,
+    trills: 10, graces: none, varies: 0, strum: none, rubato: none, slows: 10, contrast: 20,
+    touch: 58,
   },
-  drums: {reverb: 17},
-  bass: {player: "BASSES", level: -1, reverb: 34},
+  bass: {
+    sound: "Pipe organ, model", player: "PEDALS",
+    line: [[0, 1, 4], [4, 5, 4], [8, 5, 1], [9, 6, 1], [10, 4, 1], [11, 5, 1], [12, 3, 2], [14, 2, 2], [16, 1, 2], [18, 2, 2], [20, 3, 2], [22, 4, 2], [24, 5, 2], [26, 3, 2], [28, 1, 4], [32, 1, 2], [34, 2, 1], [35, 1, 1], [36, 3, 2], [38, 1, 2], [40, 5, 4], [44, 3, 2], [46, 2, 2], [48, 3, 4], [52, 2, 4], [56, 1, 8]],
+    level: 6, pan: 0, reverb: 44,
+  },
   chords: {
-    sound: "Pipe organ, model", player: "ORGAN", plays: "chords", level: -1, pan: -14,
-    reverb: 41, grows: none,
+    sound: "Pipe organ, model", player: "LEFT HAND", plays: "line", pan: -8, reverb: 44,
   },
   lead: {
-    sound: "Pipe organ, model", player: "ORGAN", phrases: "pairs", in_thirds: true,
-    level: 0, dark: 2, pan: 17, chorus: 10, echo: 0, reverb: 53,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Pipe organ, model", player: "RIGHT HAND",
+    line: [[0, 1, 4], [4, 5, 4], [8, 5, 1], [9, 6, 1], [10, 4, 1], [11, 5, 1], [12, 3, 2], [14, 2, 2], [16, 1, 2], [18, 2, 2], [20, 3, 2], [22, 4, 2], [24, 5, 2], [26, 3, 2], [28, 1, 4], [32, 1, 2], [34, 2, 1], [35, 1, 1], [36, 3, 2], [38, 1, 2], [40, 5, 4], [44, 3, 2], [46, 2, 2], [48, 3, 4], [52, 2, 4], [56, 1, 8]],
+    phrases: "vary", level: 0, pan: 6, reverb: 44, moves: none,
   },
   comping: {style: "counterpoint"},
-  melody: {style: "fugue subject"},
-  style: {glue: 2},
+  drone: {
+    sound: "Pipe organ, model", plays: "drone", player: "PEDAL POINT", level: 2,
+  },
+  texture: {
+    sound: "Pipe organ, model", plays: "skeleton", player: "INNER PART", octave: -1, level: -4,
+  },
+  counter: {
+    sound: "Pipe organ, model",
+    line: [[0, 1, 4], [4, 5, 4], [8, 5, 1], [9, 6, 1], [10, 4, 1], [11, 5, 1], [12, 3, 2], [14, 2, 2], [16, 1, 2], [18, 2, 2], [20, 3, 2], [22, 4, 2], [24, 5, 2], [26, 3, 2], [28, 1, 4], [32, 1, 2], [34, 2, 1], [35, 1, 1], [36, 3, 2], [38, 1, 2], [40, 5, 4], [44, 3, 2], [46, 2, 2], [48, 3, 4], [52, 2, 4], [56, 1, 8]],
+    player: "ANSWER", level: 0,
+  },
+  voice: {
+    sound: "Pipe organ, model",
+    line: [[2, 3, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4], [12, 5, 4], [18, 5, 2], [20, 5, 2], [22, 6, 2], [24, 7, 2], [26, 8, 2], [28, 5, 4], [34, 5, 2], [36, 5, 4], [40, 3, 1], [41, 4, 1], [42, 3, 1], [43, 2, 1], [44, 1, 4], [48, 1, 6], [54, 2, 2], [56, 3, 8]],
+    player: "COUNTERLINE", level: -3,
+  },
+}
+
+let reading = {
+  defines: [
+    "One tune begins alone",
+    "A second voice answers with it, a fifth away",
+    "The first goes on with a line of its own against it",
+    "The tune enters again low in the pedals",
+    "Free passages between the entries",
+    "A held low note before the end",
+  ],
+  tempo: [70, 112],
+  meter: ["4/4"],
+  scale: ["harmonic minor", [0, 2, 3, 5, 7, 8, 10, 11]],
+  chords: "many",
+  has: ["pipe organ", "pedals", "answer", "bass"],
+  lacks: ["drum kit", "singer", "piano"],
+  rhythm: "Never still: where one voice holds, another moves.",
+  melody: "A subject of four bars: a leap up a fifth, a small turn, and a run home. It can be recognised in any voice.",
+  harmony: "It comes from the lines meeting. The answer sits on the fifth, the episodes move by fifths through nearby keys.",
+  instruments: "An organ with two keyboards and pedals. A choir, a harpsichord or an orchestra can play one too.",
+  form: "Subject, answer, subject in the pedals, episode, a middle entry, episode, last entry, close.",
+  production: "A church with a long echo, each voice still clear.",
+  who: "Johann Sebastian Bach; Buxtehude and Pachelbel before him, Handel, later Mozart, Beethoven and Shostakovich",
+  where: "Northern and middle Germany",
+  when: "The strict kind from the 17th century; this one is near 1725",
+  from: ["imitative motet", "ricercar"],
+  led_to: ["development sections of symphonies", "later counterpoint"],
+  hear: [
+    "Fugue in G minor, BWV 578, J. S. Bach",
+    "The Art of Fugue, J. S. Bach",
+    "Preludes and Fugues, op. 87, Dmitri Shostakovich",
+  ],
+  articles: ["Fugue", "Counterpoint", "The Art of Fugue"],
+  sure: "well",
+  own: ["Tempo; ricercar; the subject is ours"],
+  cannot: [
+    "Three entries are complete, but a voice that has had the subject does not always go on: the band has a line for each player and no more",
+  ],
 }

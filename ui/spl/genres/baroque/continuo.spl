@@ -1,29 +1,75 @@
-# CONTINUO
+# CONTINUO: a bass line of four bars, going down by step, round and round. A cello plays it, a harpsichord and a
+# big lute make up the chords above it as they go, and a violin finds something new to say over every round.
 let genre = {
-  name: "CONTINUO", from: "SECONDA PRAT", year: 1602, place: "Florence", tempo: 72,
-  feel: {loose: true},
-  key: "E", scale: "minor", tune_scale: "minor",
+  name: "CONTINUO", from: "SECONDA PRAT", year: 1602, place: "Florence", tempo: [84, 104],
+  meter: "3/4", tuning: none,
   harmony: {
-    verse: [[1, 7, 6, 5], [{chord: 1, then: 7}, {chord: 6, then: 5}, {chord: 1, then: 4}, 5]],
-    chorus: [[1, 7, 6, 5], [1, 4, 7, 3, 6, 2, 4, 5]], bridge: [1, 5, 5, 1],
+    verse: [1, {chord: 7, as: "major"}, 6, 5], chorus: [1, {chord: 7, as: "major"}, 6, 5],
+    bridge: [1, {chord: 7, as: "major"}, 6, 5], held: false, settle: false, lean: false,
   },
-  form: {plan: "song", even: false},
+  form: {
+    energy: [20, 35, 45, 65, 85, 40],
+    sections: [{role: "intro", name: "The ground", bars: 4, with: ["bass"]}, {role: "verse", name: "Chords on it", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "Lute takes over", bars: 8, with: ["bass", "texture", "chords"]}, {role: "chorus", name: "Violin again", bars: 16}, {role: "bridge", name: "In long notes", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "All the fingers", bars: 16}, {role: "outro", name: "The ground", bars: 4, tempo: [96, 80]}],
+  },
   dials: {
-    trills: 15, graces: 15, broken: 20, strum: 40, clusters: none, rubato: 50, pauses: 20,
-    slows: 15, swells: none,
+    trills: 18, graces: 12, melisma: none, varies: 35, strum: 20, rubato: 15, pauses: none,
+    slows: 20, contrast: none, touch: 46,
   },
-  drums: {kit: "Hand drum kit, sampled", reverb: 13},
-  bass: {sound: "Double bass, model", player: "UPRIGHT"},
+  bass: {
+    player: "CELLO",
+    line: [[0, 1, 8], [8, 1, 4], [12, 1, 8], [20, 1, 4], [24, 1, 8], [32, 1, 4], [36, 1, 8], [44, -4, 4]],
+    level: 4, pan: 10, reverb: 24,
+  },
   chords: {
-    plays: "line", pan: -12, reverb: 30, grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "Harpsichord, model", player: "HARPSICHORD", octave: 0, level: -4, reverb: 24,
   },
   lead: {
-    phrases: "long", sings: "OPERA TENOR", pan: -3, echo: 10, reverb: 35,
-    moves: {shape: "vibrato", depth: 2}, grows: none,
+    sound: "Violin, model", player: "VIOLIN", sings: none, level: 2, reverb: 28,
+    moves: {shape: "vibrato", depth: 1},
   },
-  bassline: {style: "walking continuo"},
+  comping: {style: "continuo"},
   melody: {
-    style: "baroque run", by: {sequence: 3, song: 2}, notes: [5, 10], rests: 12,
+    style: "baroque run", by: {sequence: 3, song: 2, unfold: 1}, notes: [3, 7], leaps: 24,
+    chromatic: 0,
   },
-  style: {sound: "classical", mix: "BAROQUE"},
+  texture: {
+    sound: "Lute, synth", plays: "running", player: "THEORBO", octave: -1, level: 6,
+  },
+  style: {sound: "classical"},
+}
+
+let reading = {
+  defines: [
+    "A bass line that everything else is built on",
+    "A harpsichord and a lute make the chords up from it",
+    "A low bowed instrument plays the line itself",
+    "Four bars of bass that go round and round",
+    "A soloist who varies every round",
+  ],
+  tempo: [72, 116],
+  meter: ["3/4"],
+  scale: ["harmonic minor", "minor"],
+  chords: "few",
+  has: ["cello", "harpsichord", "lute", "violin", "bass"],
+  lacks: ["drum kit", "piano", "singer"],
+  rhythm: "A slow three in the bass. The violin divides it into smaller and smaller notes.",
+  melody: "The violin works in short sequences and spins them longer from one round to the next.",
+  harmony: "Home, then down a step at a time to the fifth. The player reads a bass note with figures over it and chooses how to strike the chord.",
+  instruments: "Any chord instrument and any low one. Harpsichord with cello was common for chamber music, organ with cello in church; here a large lute joins.",
+  form: "Variations on a ground: the bass alone, chords, lute, violin, violin with everything, the bass alone.",
+  production: "A small room. The chords are quieter than the two outer lines.",
+  who: "Lodovico Viadana, Giulio Caccini and Claudio Monteverdi at the start; everyone in Europe for 150 years",
+  where: "Florence, Venice and Rome, then all Europe",
+  when: "About 1600 to 1750",
+  from: ["lute song", "organ bass"],
+  led_to: ["trio sonata", "recitative", "the rhythm section, some say"],
+  hear: [
+    "L'Orfeo, Claudio Monteverdi",
+    "Sonata op. 5 no. 12, La Follia, Arcangelo Corelli",
+    "Le nuove musiche, Giulio Caccini",
+  ],
+  articles: ["Basso continuo", "Figured bass"],
+  sure: "well",
+  own: ["Viadana; the ground as an example; the last of led to"],
+  cannot: ["The large lute, the theorbo, is an ordinary lute sound played low"],
 }
