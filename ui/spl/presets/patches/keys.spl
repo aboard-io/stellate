@@ -438,14 +438,14 @@ push(presets, patch({
   about: "Three low drawbars, and a third harmonic that strikes and is gone.",
   patch: {
     filter: 0, slop: 0,
-    ops: [{type: "PHYS", wave: 33, vel: 50, pos: 32, posY: 124, posZ: 40, damp: 62, breath: 100, snap: 22, cons: 0, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+    ops: [{type: "PHYS", wave: 33, vel: 50, pos: 32, posY: 124, posZ: 40, damp: 62, breath: 100, snap: 22, cons: 85, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     mod: [{src: 7, dst: "OP A TABLE Z", amt: 100}],
   },
   flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
 }))
 
 # The organ of rock records: every key into one valve amplifier and one turning speaker, so a chord growls as one sound.
-# A harder touch drives it harder. The wheels' own amplifier and speaker are off; the patch's stand in for them, one of each for all the notes.
+# The speaker's p1 is its lever: 1 slow, 2 fast. A harder touch drives it harder. The wheels' own amplifier and speaker are off; the patch's stand in for them, one of each for all the notes.
 push(presets, patch({
   name: "Rock organ, model", cat: "Keys", group: "Organ", tags: ["held"],
   about: "Tonewheels driven hard into one valve amplifier and one turning speaker. The wheel speeds the speaker up.",
@@ -455,8 +455,8 @@ push(presets, patch({
       slots: [
         {name: "organ", unit: "PHYS:TONEWHEEL", level: 0, set: {drawbars: 0.72, perc: 0, rotary: 0, click: 0.6, drive: 0.1, harmonic: 0, scanner: 1}},
         {name: "touch", unit: "gain", level: 0, set: {level: 0}},
-        {name: "speaker", unit: "fx:ROTARY", level: 1, set: {mix: 100, p1: 50, p2: 64, p3: 70, p4: 50}}],
-      cables: [["organ.sound", "touch.in", 1], ["note.vel", "touch.level", 0.8], ["touch.out", "speaker.left", 1], ["touch.out", "speaker.right", 1], ["knob.x", "speaker.p1", 50]], joints: []}},
+        {name: "speaker", unit: "fx:ROTARY", level: 1, set: {mix: 100, p1: 1, p2: 64, p3: 70, p4: 50}}],
+      cables: [["organ.sound", "touch.in", 1], ["note.vel", "touch.level", 0.8], ["touch.out", "speaker.left", 1], ["touch.out", "speaker.right", 1], ["knob.x", "speaker.p1", 1]], joints: []}},
       {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
     mod: [{src: 7, dst: "OP A TABLE X", amt: 100}],
   },

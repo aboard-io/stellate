@@ -345,3 +345,42 @@ Every program falls into one of three buckets: **(1) Dedicated physical model** 
 3. **Remove `thread_local` from `Fit.h` under `__EMSCRIPTEN__`:** In single-threaded Web Workers, `Fit.h`'s `thread_local` degrades cleanly if guarded with `#ifdef __EMSCRIPTEN__` -> plain storage (avoids TLS emulation overhead in wasm).
 4. **Browser worker coordinator (JS):** Main thread holds one `CmaSession`, sends each dropped recording `ArrayBuffer` once to workers to compute/cache `Feat` (or computes `Feat` in IndexedDB), then dispatches `askCheap()` / `promote` slices to `N` Web Workers (`navigator.hardwareConcurrency - 1`) via `postMessage` and reports progress + live audition WAV/preset back to the UI.
 5. **Expose `StruckKeys.cpp`, `Guitar.cpp`, `Piano.cpp`, `Bowed.cpp` kinds in `renderModel()`:** Currently `fit_core.cpp` renders `brass`, `wind`, and `synth`; adding `bowed`, `flue`, `freereed`, `guitar`, `struck`, and `piano` (~20 lines each) lets browser workers fit every acoustic family through the same wasm module.
+
+## Second Round: Keys, Organs and Voices (3, 5, 10, 16, 17, 18, 21, 23, 52, 53)
+
+All ten play our own models. Loss is the fitter's, on notes held out of every fit (lower is better). CPU is one voice at
+48 kHz on a shared machine; the network beside them took 1.76%.
+
+| Program | Now plays | Model | Network | CPU | Judged by |
+|---|---|---|---|---|---|
+| 3 Honky-tonk | Honky-tonk piano, model | 27.3 | 37.8 | 1.6% | recordings of an upright in tune |
+| 5 Electric Piano 2 | FM piano, 6-op | 25.6 to 29.8 | 17.9 | 0.7% | what the program asks for (see below) |
+| 10 Music Box | Music box, model | none | none | 0.3% | physics |
+| 16 Drawbar Organ | Drawbar organ, model | none | none | 1.3% | physics |
+| 17 Percussive Organ | Percussion organ, model | none | none | 0.9% | physics |
+| 18 Rock Organ | Rock organ, model | none | none | 1.9% | physics |
+| 21 Accordion | Accordion, model | 17.8 | 19.3 | 0.7% | the median of 34 takes of the held-out keys |
+| 23 Tango Accordion | Bandoneon, model | none | none | 1.3% | physics |
+| 52 Choir Aahs | Choir aahs, model | 19.0 | 24.4 | 0.8% | recordings |
+| 53 Voice Oohs | Choir oohs, model | 26.4 | 33.9 | 0.7% | recordings |
+
+- **5 is behind the network on the score.** The recordings held are of a reed piano, and the second electric piano of
+  General MIDI is an FM one. The reed piano model, whose top octave now sounds, scores 14.6 and beats the network: put
+  `Reed piano, model` in the row to have it instead.
+- **21 is close.** On the first take of each key alone the network is nearer (12.7 against 20.2). Over all 34 takes the
+  model is nearer in 19. Two takes of one note by the same player differ by as much (18.2). A new fit did worse on the
+  held-out notes and was not kept.
+- **The choir** (`Choir.cpp`, FORMANT's CHOIR) is up to eight singers, each with a pitch, a throat, a vibrato and a time of
+  coming in and leaving. Aahs are eight, oohs four. The note's centre stays within 3 cents from key 36 to 84.
+- **The honky-tonk** is the upright with each key's three strings slipped apart (OUT OF TUNE), the middle one strongest, so
+  that it beats and the note stays in tune.
+- **The music box** has the partials of a bar clamped at one end: 1, 6.28 and 17.4 measured, 1, 6.27 and 17.55 in theory
+  (Euler and Bernoulli's beam). A tooth rings on after its key, as a tooth does.
+- **The organs** read the wheels' own gears. Their rotors were measured at 0.82 and 6.7 turns a second; a real cabinet's
+  horn turns at about 48 and 400 a minute, 0.8 and 6.7. The percussion is the third harmonic, 17 dB up at the stroke.
+- **What a patch's notes share now follows the wheel.** A part that all notes play into heard its knobs as written, never
+  as a route moved them. It takes them from the newest note, as it takes the pitch.
+
+What is weak: the percussion strikes on every key, where the real one waits for all keys to be up. The rock organ reads
+10 to 12 cents flat above key 84, in the swing of the fast horn and the scanner. The organ has five octaves
+and folds back past them. No recording of a music box, a tonewheel organ or a bandoneon was held to judge these by.

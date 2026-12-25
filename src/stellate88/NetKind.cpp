@@ -210,6 +210,7 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
         Shared* s = p->sharedOf(t, i); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
         p->used.store(now, std::memory_order_relaxed);
         Context c; c.num = u.num.get(); c.now = now; c.n = n; c.song = song; c.held = true; std::copy(u.knob, u.knob + 15, c.knob);
+        for (int k = 0; k < 3; ++k) c.knob[k] = kind::clip(c.knob[k] + s->moved[k], 0, 1);
         float a[lag] = {}, b[lag] = {};
         s->render(c, a, b, n);
         for (int k = 0; k < n; ++k) { L[k] += a[k] * gain * u.level; R[k] += b[k] * gain * u.level; }
@@ -274,6 +275,9 @@ void block(Mem m, const Ctl& c) {
         S.note = c.note; S.played = c.played; r->start(noteOf(c, slur), k);
     }
     r->control(k);
+    // (a wheel on the operator's X must turn the speaker they all share, not only the note's own units)
+    graph::Shared* all = S.pool->sharedOf(S.track, S.seat);
+    if (all != nullptr && all->newest == r) for (int i = 0; i < 3; ++i) all->moved[i] = k.knob[i] - u->knob[i];
 }
 float tick(Mem m, float pm) {
     St& S = state<St>(m); graph::Runtime* r = runOf(S); if (r == nullptr) return 0;
