@@ -26,10 +26,15 @@ let genre = {
     kit: "Loud room kit, sampled", level: 4, dark: 1, reverb: 10,
   },
   beat: {style: "machine", ghosts: 0},
-  bass: {sound: "Finger bass, model", dark: 1, effect: none},
+  bass: {
+    sound: "Finger bass, model",
+    line: [[[0, 1, 3], [3, 1, 1], [6, 2, 2], [8, 1, 4], [14, -2, 2]], [[0, 1, 4], [4, 3, 2], [6, 2, 2], [8, 1, 6]], [[0, 1, 2], [4, 1, 2], [8, 1, 2], [11, 2, 1], [12, -3, 3]]],
+    dark: 1, effect: none,
+  },
   chords: {
     sound: "Electric guitar, model", player: "GUITARS", amp: "fuzz", level: 0, pan: -14,
-    echo: 20, reverb: 35, moves: none, grows: {type: "TANK", low: 8, high: 30},
+    echo: 20, reverb: 35, effect: {type: "fuzz", amount: 45, mix: 60},
+    moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
   lead: {
     player: "HIGH VOICE", sings: "REGGAE", level: 0, pan: 6, echo: 45, reverb: 35,
