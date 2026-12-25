@@ -32,7 +32,7 @@ for (const [kind, names] of Object.entries({
   level: 'COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER',
   cycle: 'TREMOLO|AUTOPAN|ROTARY|TRANCE GATE|SPONSOR DUCK',
   drift: 'VHS|VINYL', pitch: 'PITCH FIX|HARMONIZER|FREQ SHIFT|RING MOD',
-  field: 'WIDER|DOUBLER|SPACE|ENSEMBLE', hits: 'CHOPPER|TRANSIENT|GRANULAR|LAUGH TRACK|USER',
+  field: 'WIDER|DOUBLER|SPACE|ENSEMBLE', hits: 'CHOPPER|TRANSIENT|GRANULAR|LAUGH TRACK|ADVANCE NOTICE|USER',
 })) for (const n of names.split('|')) KIND[n] = kind;
 
 /** the picture a unit has. unit: {type, p, mode, sync, div, send, picture (an SPL effect's own line)} */

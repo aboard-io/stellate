@@ -23,10 +23,10 @@ const list = FX.all();
 /** the settings of effect D as the engine is given them, where they start */
 const starts = d => Object.fromEntries(d.settings.map(q => [q.port, q.def * (q.by || 1)]));
 
-test('every effect there is: the inserts but the three that are none, and the factory\'s programs', () => {
+test('every effect there is: the inserts but the three that are none and the one that waits by the tempo, and the factory\'s programs', () => {
   const none = window.S88.INSERT_TYPES.map(t => t.name).filter(n => !FX.of(n));
-  assert.deepEqual(none.sort(), ['EXT HW', 'OFF', 'USER']);
-  assert.equal(list.length, window.S88.INSERT_TYPES.length - 3 + Object.keys(MC.OWN).length);
+  assert.deepEqual(none.sort(), ['ADVANCE NOTICE', 'EXT HW', 'OFF', 'USER']);
+  assert.equal(list.length, window.S88.INSERT_TYPES.length - 4 + Object.keys(MC.OWN).length);
   for (const d of list) { assert(FX.KINDS.some(k => k[0] === d.kind), d.name + ' is on no shelf: ' + d.kind); 
     const u = Units.get(d.unit); assert(u, d.unit); for (const q of d.settings) assert(u.in.some(i => i.name === q.port), d.name + ' ' + q.port);
     assert(d.about.length > 5, d.name); assert(!d.settings.some(q => !q.name), d.name); }

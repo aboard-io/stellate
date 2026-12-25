@@ -160,7 +160,7 @@ function mount(el, host) {
     box.dataset.busy = wall.busy;
     yard.setAttribute('aria-valuenow', early());
     yard.setAttribute('aria-valuetext', beats(early()));
-    if (!q || !width) { scene = null; return; }
+    if (!q || !width) { scene = null; dirty = true; return; }
     const n = q.sheet.left.length, all = q.bars * 4, cols = Math.max(120, Math.round(width));
     if (scene?.of !== q || scene.cols !== cols) scene = { of: q, cols, beats: all, dry: Art.outline(q.sheet, cols) };
     if (scene.from !== wall.wet) {
@@ -173,7 +173,8 @@ function mount(el, host) {
     dirty = true;
   }
   /** the shadow is wanted longer than the hit before it lets it be */
-  const stopped = () => scene?.hits?.[scene.main]?.long < early() - .03;
+  const room = () => { const h = scene?.hits, k = scene?.main; return k > 0 ? h[k].beat - h[k - 1].beat : Infinity; };
+  const stopped = () => room() < early() - .03;
   /** what the drummer says, or somebody who knows him */
   function words(ms, hit, shade) {
     if (ms - toldAt < 5000 && told) return told;
@@ -212,10 +213,12 @@ function mount(el, host) {
     } else hit = shade = 0;
     const text = words(ms, hit, shade);
     if (text != null && (ms - lineAt > 420 || !on) && line.textContent !== text) { write(line, text); lineAt = ms; }
-    if (!paint || !scene?.hits || !dirty && at == null) return;
+    if (!paint || !dirty && at == null) return;
     dirty = false;
+    if (!scene?.hits) { Art.draw(paint, width, height, { beats: 4, hits: [], main: -1, early: early(), at: null }); return; }
     Art.draw(paint, width, height, { ...scene, early: early(), at, hit: calm.matches ? 0 : hit, shade: calm.matches ? 0 : shade,
-      heard: wall.heard, held: !!hold, label: beats(stopped() ? scene.hits[scene.main].long : early()) });
+      heard: wall.heard, held: !!hold, label: beats(Math.min(room(), early())),
+      hits: scene.hits.map((q, k) => k === scene.main && q.long ? { ...q, long: Math.min(room(), early()) } : q) });
   }
   page = { box, observer, from: place, frame: requestAnimationFrame(tick) };
   if (!wall.on && !wall.busy) {

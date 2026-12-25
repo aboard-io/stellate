@@ -13626,7 +13626,7 @@
   "group": "Commands",
   "number": "7.98",
   "path": "ref/cmd-insert",
-  "cells": 36,
+  "cells": 40,
   "heads": [
    {
     "id": "aquarium-set",
@@ -13733,6 +13733,34 @@
     "text": "moth.use"
    },
    {
+    "id": "notice-hear",
+    "text": "notice.hear"
+   },
+   {
+    "id": "notice-listen",
+    "text": "notice.listen"
+   },
+   {
+    "id": "notice-live",
+    "text": "notice.live"
+   },
+   {
+    "id": "notice-print",
+    "text": "notice.print"
+   },
+   {
+    "id": "notice-set",
+    "text": "notice.set"
+   },
+   {
+    "id": "notice-stop",
+    "text": "notice.stop"
+   },
+   {
+    "id": "notice-use",
+    "text": "notice.use"
+   },
+   {
     "id": "post-bell",
     "text": "post.bell"
    },
@@ -13786,7 +13814,7 @@
   "group": "Commands",
   "number": "7.99",
   "path": "ref/cmd-labs",
-  "cells": 119,
+  "cells": 122,
   "heads": [
    {
     "id": "ants-keep",
@@ -13895,6 +13923,46 @@
    {
     "id": "controls-where",
     "text": "controls.where"
+   },
+   {
+    "id": "copier-bin",
+    "text": "copier.bin"
+   },
+   {
+    "id": "copier-copy",
+    "text": "copier.copy"
+   },
+   {
+    "id": "copier-glass",
+    "text": "copier.glass"
+   },
+   {
+    "id": "copier-hear",
+    "text": "copier.hear"
+   },
+   {
+    "id": "copier-keep",
+    "text": "copier.keep"
+   },
+   {
+    "id": "copier-lamp",
+    "text": "copier.lamp"
+   },
+   {
+    "id": "copier-lay",
+    "text": "copier.lay"
+   },
+   {
+    "id": "copier-set",
+    "text": "copier.set"
+   },
+   {
+    "id": "copier-stop",
+    "text": "copier.stop"
+   },
+   {
+    "id": "copier-use",
+    "text": "copier.use"
    },
    {
     "id": "drone-back",
@@ -20276,6 +20344,14 @@
     "text": "The moth"
    },
    {
+    "id": "third-copy",
+    "text": "Third Copy"
+   },
+   {
+    "id": "advance-notice",
+    "text": "Advance Notice"
+   },
+   {
     "id": "stoats",
     "text": "Stoats"
    },
@@ -21193,7 +21269,7 @@
   "group": "Reference Tables",
   "number": "9.15",
   "path": "ref/ref-inserts",
-  "cells": 66,
+  "cells": 67,
   "heads": [
    {
     "id": "trance-gate",
@@ -21458,6 +21534,10 @@
    {
     "id": "pitch-fix",
     "text": "PITCH FIX"
+   },
+   {
+    "id": "advance-notice",
+    "text": "ADVANCE NOTICE"
    },
    {
     "id": "related-topics",

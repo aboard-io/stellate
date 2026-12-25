@@ -47,6 +47,13 @@ Table: Commands on this page
 | [`moth.lamp`](#moth-lamp) | Leads the first working moth to a frequency. |
 | [`moth.set`](#moth-set) | Adjusts the first working moth. |
 | [`moth.use`](#moth-use) | Adds MOTH or switches it on. |
+| [`notice.hear`](#notice-hear) | Plays what was listened to round and round, apart from the song. |
+| [`notice.listen`](#notice-listen) | Listens to some bars of a track for hits, for [Advance Notice](#lab:advance-notice). |
+| [`notice.live`](#notice-live) | Adds the insert ADVANCE NOTICE to a track with the settings of the room. |
+| [`notice.print`](#notice-print) | Works out the shadow of a track and puts it on an audio track of its own, beside the hits. |
+| [`notice.set`](#notice-set) | Changes one setting of the shadow. |
+| [`notice.stop`](#notice-stop) | Stops what `notice.hear` plays. |
+| [`notice.use`](#notice-use) | Changes the settings to those of a shadow for a job. |
 | [`post.bell`](#post-bell) | Rings the bell on the counter. |
 | [`post.do`](#post-do) | Makes one of the six mistakes now, whatever MISTAKES is set to. |
 | [`post.move`](#post-move) | Moves what is in one pigeonhole to another, which changes when it is heard and from which side. |
@@ -856,6 +863,165 @@ song.tracks[0].inserts length: was 0, now 1
 ```
 
 See also: [`moth.set`](cmd-insert.md#moth-set), [`moth.lamp`](cmd-insert.md#moth-lamp), [`MOTH`](ref-inserts.md#moth).
+
+## notice.hear
+
+```text
+notice.hear [what=TEXT]
+```
+
+Plays what was listened to round and round, apart from the song.
+
+Table: Arguments of notice.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `what` | string | No |  |  | Choose `both`, `shadow` for the shadow alone, or `dry` for the hits alone. |
+
+Needs: something listened to.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`notice.stop`](cmd-insert.md#notice-stop).
+
+## notice.listen
+
+```text
+notice.listen [t=WHOLE] [bar=WHOLE] [bars=WHOLE]
+```
+
+Listens to some bars of a track for hits, for [Advance Notice](#lab:advance-notice). The song stays as it is.
+
+Table: Arguments of notice.listen
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `bar` | whole number | No |  |  | The first bar of the song to listen to, counted from 1. |
+| `bars` | whole number | No |  |  | How many bars, 1 to 4. Leave it out for one. |
+
+Needs: a track that plays in those bars.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`notice.hear`](cmd-insert.md#notice-hear), [`notice.print`](cmd-insert.md#notice-print).
+
+## notice.live
+
+```text
+notice.live [t=WHOLE]
+```
+
+Adds the insert ADVANCE NOTICE to a track with the settings of the room. It waits for each hit, and the mixer holds the rest of the song back by as much.
+
+Table: Arguments of notice.live
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+
+Needs: a free place on the track. Changes: the inserts on the track.
+
+```spl alone
+notice.live t=0
+```
+
+```result
+song.tracks[0].inserts length: was 0, now 1
+```
+
+See also: [`ADVANCE NOTICE`](ref-inserts.md#advance-notice), [`notice.print`](cmd-insert.md#notice-print).
+
+## notice.print
+
+```text
+notice.print [t=WHOLE] [from=WHOLE] [to=WHOLE]
+```
+
+Works out the shadow of a track and puts it on an audio track of its own, beside the hits. They stay as they are. The settings follow their automation from bar to bar.
+
+Table: Arguments of notice.print
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `from` | whole number | No |  |  | The first bar, counted from 1. Leave it out for the first of the song. |
+| `to` | whole number | No |  |  | The last bar. Leave it out for the last of the song. |
+
+Needs: a track with hits, and room for one more track. Changes: the tracks of the song.
+
+This command has no example here. The sound of a track is worked out by the page, with the song open.
+
+See also: [`notice.set`](cmd-insert.md#notice-set), [`notice.live`](cmd-insert.md#notice-live).
+
+## notice.set
+
+```text
+notice.set key=TEXT value=NUMBER
+```
+
+Changes one setting of the shadow.
+
+Table: Arguments of notice.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `key` | string | Yes |  |  | Choose `early`, `damage`, `water`, `tone`, `soft` or `level`. |
+| `value` | number | Yes |  |  | `early` is in beats, from 0.0625 to 4. The others are 0 to 100. |
+
+Changes: the shadow's settings in the song.
+
+```spl alone
+notice.set key="early" value=1
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`notice.use`](cmd-insert.md#notice-use), [`notice.print`](cmd-insert.md#notice-print).
+
+## notice.stop
+
+```text
+notice.stop
+```
+
+Stops what `notice.hear` plays.
+
+```spl alone
+notice.stop
+```
+
+The song does not change.
+
+See also: [`notice.hear`](cmd-insert.md#notice-hear).
+
+## notice.use
+
+```text
+notice.use preset=TEXT
+```
+
+Changes the settings to those of a shadow for a job.
+
+Table: Arguments of notice.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `preset` | string | Yes |  |  | Choose `best`, `breath`, `draught`, `puddle` or `rumour`. |
+
+Changes: the shadow's settings in the song.
+
+```spl alone
+notice.use preset="breath"
+```
+
+```result
+song.labs: added a map
+```
+
+See also: [`notice.set`](cmd-insert.md#notice-set).
 
 ## post.bell
 

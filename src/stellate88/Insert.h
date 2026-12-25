@@ -3,6 +3,7 @@
 #pragma once
 #include "Weather.h"
 #include "Moth.h"
+#include "AdvanceNotice.h"
 #include "Pitch.h"
 #include "Aquarium.h"
 #include "Shaper.h"
@@ -61,7 +62,7 @@ constexpr float GATE_HYST_DB = 3, GATE_HOLD_MS = 15;
 
 // ---- PDC (section 69): an insert's latency, in samples: how late its output is against its input. Every native type
 // is 0 (its delays, where it has them, are its sound: a DOUBLER's take, an echo, a pitch shifter's window) but the
-// PITCH FIX (its analysis and grain lookahead), the LIMITER (section 71), whose look-ahead delays the track in place, dry and wet, and those that run a curve (DRIVE, FUZZ,
+// PITCH FIX (its analysis and grain lookahead), ADVANCE NOTICE (it waits for each hit before it plays what goes ahead of it), the LIMITER (section 71), whose look-ahead delays the track in place, dry and wet, and those that run a curve (DRIVE, FUZZ,
 // EXCITER, MULTIMODE with a DRIVE), late by its filters (Shaper.h). A USER
 // program's is its machine's (microLatency). The engine reads it from the slot before the block, to line the paths up.
 // microLatency: the program's own report (verify's Prog::latency: an IFFT's frame; CONV none) and its declared delay
@@ -83,6 +84,7 @@ public:
         delete aqStore.exchange(nullptr);
         delete mothStore.exchange(nullptr);
         delete fixStore.exchange(nullptr);
+        delete noticeStore.exchange(nullptr);
         delete packStore.exchange(nullptr);
         delete mcNew.exchange(nullptr);
         delete mcOld.exchange(nullptr);
@@ -134,6 +136,7 @@ public:
     void tapGlass() { tapped = true; }
     MothReport mothNow() const { return moth ? moth->view : MothReport{}; }
     void lamp(int hz) { hand = hz; }
+    int shadows() const { return notices ? notices->shadows() : 0; }
     bool hasMoth() const { return mothAsked.load(); }
     WeatherReport weatherNow() const { return weather.sky; }
     // (a POST OFFICE: the audio thread's; its page's picture, or nullptr when it is not playing)
@@ -209,6 +212,10 @@ private:
     std::unique_ptr<intone::Fix> fix;
     std::atomic<intone::Fix*> fixStore { nullptr };
     std::atomic<bool> fixAsked { false };
+    // ADVANCE NOTICE: made off the audio thread, and told there of each new song
+    std::unique_ptr<AdvanceNotice> notices;
+    std::atomic<AdvanceNotice*> noticeStore { nullptr };
+    AdvanceNotice* noticeMade = nullptr; // (the same one, as the thread that made it knows it)
     std::unique_ptr<Moth> moth;
     std::atomic<Moth*> mothStore { nullptr };
     std::atomic<bool> mothAsked { false };

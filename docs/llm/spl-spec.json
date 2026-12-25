@@ -2933,6 +2933,52 @@
     "controls.where": [
       "value"
     ],
+    "copier.bin": [
+      "sheet",
+      "value"
+    ],
+    "copier.copy": [
+      "sheet",
+      "size",
+      "times",
+      "value"
+    ],
+    "copier.glass": [
+      "t",
+      "bar",
+      "bars",
+      "value"
+    ],
+    "copier.hear": [
+      "sheet",
+      "value"
+    ],
+    "copier.keep": [
+      "sheet",
+      "t",
+      "bar",
+      "value"
+    ],
+    "copier.lamp": [
+      "sizes",
+      "sheet",
+      "value"
+    ],
+    "copier.lay": [
+      "sheet",
+      "value"
+    ],
+    "copier.set": [
+      "key",
+      "value"
+    ],
+    "copier.stop": [
+      "value"
+    ],
+    "copier.use": [
+      "preset",
+      "value"
+    ],
     "course.back": [
       "value"
     ],
@@ -5686,6 +5732,37 @@
     ],
     "notes.transpose": [
       "d",
+      "value"
+    ],
+    "notice.hear": [
+      "what",
+      "value"
+    ],
+    "notice.listen": [
+      "t",
+      "bar",
+      "bars",
+      "value"
+    ],
+    "notice.live": [
+      "t",
+      "value"
+    ],
+    "notice.print": [
+      "t",
+      "from",
+      "to",
+      "value"
+    ],
+    "notice.set": [
+      "key",
+      "value"
+    ],
+    "notice.stop": [
+      "value"
+    ],
+    "notice.use": [
+      "preset",
       "value"
     ],
     "op.chorus": [

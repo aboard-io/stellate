@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The Model D has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -1733,6 +1733,127 @@
    "why": "A game block does it. See [The game block](../spl-games.md).",
    "see": [
     "stoats.level"
+   ]
+  },
+  "copier.glass": {
+   "about": "Prints some bars of a track and lays them on the glass of [the copier](#lab:third-copy) as the original. The song stays as it is. The sheets that lie there stay too.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "bar": "The first bar of the song to take, counted from 1. Leave it out for bar 1.",
+    "bars": "How many bars, 1 to 4. Leave it out for one."
+   },
+   "needs": "a track that plays in those bars",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "copier.copy",
+    "copier.lay"
+   ]
+  },
+  "copier.copy": {
+   "about": "Copies a sheet with the settings of the machine, and lays the copy on the glass. The next copy is then a copy of the copy.",
+   "args": {
+    "sheet": "The number of the sheet. Leave it out for the one on the glass.",
+    "size": "The size in percent, 50 to 200. At 141 it is 1.41 times as long and a tritone higher. Leave it out for the size that is set.",
+    "times": "How many copies to make, each of the one before. Leave it out for one."
+   },
+   "needs": "a sheet on the glass",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "copier.set",
+    "copier.lamp",
+    "copier.keep"
+   ]
+  },
+  "copier.lamp": {
+   "about": "Copies a sheet in several sizes under one lamp. They set off together and play as one sheet, a canon whose voices keep their own time and their own key.",
+   "args": {
+    "sizes": "The sizes in percent with a space between them. Leave it out for `\"71 100 141\"`.",
+    "sheet": "The number of the sheet. Leave it out for the one on the glass."
+   },
+   "needs": "a sheet on the glass",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "copier.copy",
+    "copier.keep"
+   ]
+  },
+  "copier.lay": {
+   "about": "Lays one of the sheets on the glass.",
+   "args": {
+    "sheet": "The number of the sheet. The original is the first."
+   },
+   "needs": "a sheet with that number",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "copier.hear",
+    "copier.bin"
+   ]
+  },
+  "copier.hear": {
+   "about": "Plays a sheet round and round, apart from the song.",
+   "args": {
+    "sheet": "The number of the sheet. Leave it out for the one on the glass."
+   },
+   "needs": "a sheet on the glass",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "copier.stop"
+   ]
+  },
+  "copier.stop": {
+   "about": "Stops the sheet that is playing.",
+   "example": "copier.stop",
+   "see": [
+    "copier.hear"
+   ]
+  },
+  "copier.keep": {
+   "about": "Keeps a sheet as a recording, and puts it on an audio track as a clip.",
+   "args": {
+    "sheet": "The number of the sheet. Leave it out for the one on the glass.",
+    "t": "An audio track for the clip, counted from 0. Leave it out for a new track.",
+    "bar": "The bar where the clip begins, counted from 1. Leave it out for the bar the original came from."
+   },
+   "needs": "a sheet on the glass",
+   "changes": "the tracks of the song",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "copier.copy"
+   ]
+  },
+  "copier.bin": {
+   "about": "Throws a sheet away. A clip that was kept from it stays in the song.",
+   "args": {
+    "sheet": "The number of the sheet. Leave it out for the one on the glass."
+   },
+   "needs": "a sheet on the glass",
+   "why": "The sound of a track is worked out by the page, with the song open.",
+   "see": [
+    "copier.lay"
+   ]
+  },
+  "copier.set": {
+   "about": "Changes one setting of the machine. The next copy is made with it.",
+   "args": {
+    "key": "Choose `size`, `contrast`, `crooked`, `wear`, `dirt`, `line`, `jam`, `jamAt` or `seed`.",
+    "value": "A number. `size` is 50 to 200 percent, `crooked` 0 to 12 degrees, `line` the pitch of the whistle in Hz, `seed` which of 999 machines it is, and the others 0 to 100."
+   },
+   "changes": "the copier's settings in the song",
+   "example": "copier.set key=\"contrast\" value=70",
+   "see": [
+    "copier.use",
+    "copier.copy"
+   ]
+  },
+  "copier.use": {
+   "about": "Changes the settings to those of a machine you may have met.",
+   "args": {
+    "preset": "Choose `best`, `toner`, `drum`, `hurry`, `jam` or `perfect`. `perfect` changes nothing."
+   },
+   "changes": "the copier's settings in the song",
+   "example": "copier.use preset=\"toner\"",
+   "see": [
+    "copier.set"
    ]
   }
  }

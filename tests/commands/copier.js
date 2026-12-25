@@ -89,7 +89,7 @@ module.exports = (H, assert) => {
       const level = M.song.tracks[0].level;
       A.sdk.paramApply(lane.target, .1);
       assert.equal(M.song.tracks[0].level, level);
-      assert(Math.abs(A.sdk.paramGet(lane.target).value - .42) < 1e-9);
+      assert(Math.abs(A.sdk.paramGet(lane.target).value - .3) < 1e-9);
       assert.deepEqual(window.S88Schema.validate(M.song), []);
       assert.equal(JSON.stringify(O.clone(M.song).labs.copier), JSON.stringify(M.song.labs.copier));
     }),

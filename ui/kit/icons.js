@@ -38,7 +38,7 @@ const FAMILIES = {
   width:   { word: 'Width',      colour: 'var(--fx-util)',   picture: 'field' },
 };
 const MEMBERS = {
-  delay: 'ECHO|PING-PONG|TAPE ECHO|FIR ECHO|PING-PONG II|MAIL ECHO|BBD|CLOUD|POST OFFICE|WEATHER|AQUARIUM',
+  delay: 'ECHO|PING-PONG|TAPE ECHO|FIR ECHO|PING-PONG II|MAIL ECHO|BBD|CLOUD|POST OFFICE|WEATHER|AQUARIUM|ADVANCE NOTICE',
   space: 'HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING|CONVOLVER|HALL 16|TANK|SHOEBOX|GRANULAR',
   mod: 'ENSEMBLE|FLANGER|PHASER|TREMOLO|AUTOPAN|ROTARY|TRANCE GATE|CHOPPER|SPONSOR DUCK|LAUGH TRACK',
   dyn: 'COMPRESSOR|PUMP|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER|TRANSIENT',
@@ -55,7 +55,7 @@ for (const [f, names] of Object.entries(MEMBERS)) for (const n of names.split('|
 function effect(name, own = '') {
   const n = String(name || 'OFF').toUpperCase();
   const id = n === 'PITCH FIX' ? 'fx:AUTO-TALENT' : n === 'MOTH' ? 'fx:FILTER' : n === 'AQUARIUM' ? 'fx:TANK'
-    : n === 'WEATHER' ? 'fx:CLOUD' : 'fx:' + n;
+    : n === 'WEATHER' ? 'fx:CLOUD' : n === 'ADVANCE NOTICE' ? 'fx:REVERSE' : 'fx:' + n;
   const icon = own || (ICONS && !ICONS[id] ? 'fx:USER' : id);
   const family = FAMILY_OF[n] || FAMILY_OF[icon.replace(/^fx:/, '')] || 'width', known = FAMILIES[family];
   return { name: n, icon: n === 'OFF' || n === 'NO FX' ? 'fx:OFF' : icon, family, colour: known.colour, word: known.word, picture: known.picture };

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Copier, RATE, chord, crest, drums, energy, likeness, loudest, noise, partial, rise, sheet, stillness } from './copy-room.mjs';
 
 const { copy, lamp, picture, ROOT2 } = Copier;
-const FIRST = { contrast: 42, wear: 32, crooked: .2 }; // (what the machine is set to: ui/os/app/copier.js)
+const FIRST = { contrast: 30, wear: 25, crooked: .2 }; // (what the machine is set to: ui/os/app/copier.js)
 const beat = drums();
 // (worn paper slips: a hit may be a millisecond or two from where it was)
 const sharp = (x, at) => Math.max(...[-96, -72, -48, -24, 0, 24, 48, 72, 96].map(by => rise(x, at + by)));

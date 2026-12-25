@@ -8,8 +8,8 @@
 //   wake(), play(name, layers), change(layers), stop(), at()   hears sheets round and round, apart from the song
 (function () {
 'use strict';
-const root = window, { S88: M, S88App: A, S88Ops: O, S88Edits: E } = root;
-const msg = /** @type {any} */ (root).S88L10n.t;
+const root = /** @type {any} */ (window), { S88: M, S88App: A, S88Ops: O, S88Edits: E } = root;
+const msg = root.S88L10n.t;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const PART = 65536;
 
@@ -105,7 +105,7 @@ const loud = sheet => {
 };
 const total = song => (song.sections || []).reduce((n, s) => n + (s.bars || 1) * (s.repeat || 1), 0);
 /** the first bar of the first 64 in which a track from T on plays, { t, bar }, or null. only(track): which will do */
-function somewhere(song, t, only = () => true) {
+function somewhere(song, t, only = /** @type {(track: any) => boolean} */ (() => true)) {
   for (let bar = 1; bar <= Math.min(64, total(song)); ++bar) {
     const k = played(song, t, bar, only);
     if (k >= 0) return { t: k, bar };
@@ -113,7 +113,7 @@ function somewhere(song, t, only = () => true) {
   return null;
 }
 /** the first track from T on that has something to play in a bar (from 1), or -1 */
-function played(song, t, bar, only = () => true) {
+function played(song, t, bar, only = /** @type {(track: any) => boolean} */ (() => true)) {
   let at = 0;
   const section = (song.sections || []).find(s => (at += (s.bars || 1) * (s.repeat || 1)) >= bar);
   const scene = (song.scenes || []).find(s => s.id === section?.scene), order = song.tracks.map((_, k) => (k + t) % song.tracks.length);

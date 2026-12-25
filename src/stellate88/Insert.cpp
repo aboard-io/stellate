@@ -33,6 +33,8 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (fixAsked.load()) fix.reset(new intone::Fix(int(sr)));
     delete mothStore.exchange(nullptr);
     if (mothAsked.load()) moth.reset(new Moth(sr));
+    delete noticeStore.exchange(nullptr);
+    if (noticeMade) { notices.reset(new AdvanceNotice(sr)); noticeMade = notices.get(); }
     delete aqStore.exchange(nullptr);
     if (withRing && (!lazyRing || aqAsked.load(std::memory_order_acquire))) {
         if (!aquarium) aquarium.reset(new Aquarium());
@@ -97,6 +99,11 @@ void InsertProc::provisionLib(int t) {
 InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); }
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
+    if (s.type == INS_NOTICE) {
+        s.netLate = notice::late(notice::lead(s.p[notice::EARLY], song.bpm, sr), sr);
+        if (!noticeMade) { noticeMade = new AdvanceNotice(sr); noticeMade->provision(s, song.bpm); noticeStore.store(noticeMade); }
+        else noticeMade->provision(s, song.bpm);
+    }
     if (insertCanLate(s, song, sr)) bypassLine.make(2);
     if (s.type == INS_USER && s.drone) {
         drone::Unit* k_ = droneU.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new drone::Unit();
@@ -200,6 +207,7 @@ void InsertProc::reset() {
     if (PdcLine* l = testLine.get()) l->reset();
     if (PdcLine* l = userDry.get()) l->reset();
     if (fix) fix->reset();
+    if (notices) notices->reset();
     phOff = 0;
     lastBeats = -1;
     if (pks) pks->reset();
@@ -222,6 +230,8 @@ static int bendLatency(const InsertSlot& s, double sr) {
 }
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
     if (s.type == INS_PITCHFIX) return intone::Fix::delay(sr, s.p[7]);
+    // (as the song was set: a lane on EARLY moves the shadows, and not what the mixer waits for)
+    if (s.type == INS_NOTICE) return s.netLate > 0 ? s.netLate : notice::late(notice::lead(s.p[notice::EARLY], song.bpm, sr), sr);
     if (s.type == INS_TEST_DELAY) return std::clamp(int(std::lround(s.p[0])), 0, PDC_CAP - 1);
     if (s.type == INS_EXT_HW) return 0; // (nothing goes out to the hardware yet: the sound passes as it is, so it is not late either)
     if (s.type == INS_USER && s.net) return s.netLate; // (a rack: Net.h, look)
@@ -286,6 +296,15 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         lat = s.on ? intone::Fix::delay(sr, s.p[7]) : 0;
         const FxCtx empty;
         fix->process(s, ctx ? *ctx : empty, L, R, n, tapSink);
+        return;
+    }
+    if (s.type == INS_NOTICE) {
+        if (!notices) notices.reset(noticeStore.exchange(nullptr));
+        if (!notices) { lat = 0; type = INS_OFF; return; }
+        if (type != INS_NOTICE) { reset(); notices->reset(); type = INS_NOTICE; }
+        clean = false;
+        lat = s.netLate > 0 ? s.netLate : notice::late(notice::lead(s.p[notice::EARLY], clk.bpm, sr), sr);
+        notices->process(s, L, R, n, lat);
         return;
     }
     if (s.type == INS_MOTH || (type == INS_MOTH && s.type == INS_OFF)) {

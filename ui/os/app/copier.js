@@ -9,9 +9,9 @@ const icon = 'noteCopy', ROOT2 = Math.SQRT2, MOST = 16, PAGE = [566, 400];
 
 const table = {
   size: { lo: 25, hi: 400, def: 100, step: 1 },
-  contrast: { lo: 0, hi: 100, def: 42, step: 1 },
+  contrast: { lo: 0, hi: 100, def: 30, step: 1 },
   crooked: { lo: 0, hi: 12, def: .2, step: .1 },
-  wear: { lo: 0, hi: 100, def: 32, step: 1 },
+  wear: { lo: 0, hi: 100, def: 25, step: 1 },
   dirt: { lo: 0, hi: 100, def: 0, step: 1 },
   line: { lo: 400, hi: 9000, def: 2349, step: 1 },
   jam: { lo: 0, hi: 100, def: 0, step: 1 },
@@ -21,10 +21,10 @@ const table = {
 const store = Desk.settings('copier', table);
 const clean = { size: 100, contrast: 0, crooked: 0, wear: 0, dirt: 0, line: 2349, jam: 0, jamAt: 50 };
 const presets = {
-  best: { ...clean, contrast: 42, crooked: .2, wear: 32 },
+  best: { ...clean, contrast: 30, crooked: .2, wear: 25 },
   toner: { ...clean, contrast: 66, crooked: .3, wear: 72 },
   drum: { ...clean, contrast: 34, crooked: .2, wear: 30, dirt: 55 },
-  hurry: { ...clean, contrast: 42, crooked: 5, wear: 32 },
+  hurry: { ...clean, contrast: 30, crooked: 5, wear: 25 },
   jam: { ...clean, contrast: 34, crooked: 1, wear: 30, jam: 55, jamAt: 72 },
   perfect: clean,
 };

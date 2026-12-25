@@ -377,7 +377,7 @@ function build(M) {
       // (Stoats, docs/STOATS.md: the level open, the shuffle each was left at, and a game of the person's own)
       stoats: obj({ level: str(40, ''), shuffles: obj({}, { open: true }), own: str(20000, '') }),
       // (Third Copy and Advance Notice: what their commands take is in ui/os/app/copier.js and notice.js)
-      copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 42), crooked: num(0, 12, 0.2), wear: num(0, 100, 32), dirt: num(0, 100, 0),
+      copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 30), crooked: num(0, 12, 0.2), wear: num(0, 100, 25), dirt: num(0, 100, 0),
         line: num(400, 9000, 2349), jam: num(0, 100, 0), jamAt: num(0, 100, 50), seed: num(0, 65535, 7) }),
       notice: obj({ early: num(1 / 16, 4, 0.5), damage: num(0, 100, 55), water: num(0, 100, 35), tone: num(0, 100, 50), soft: num(0, 100, 40), level: num(0, 100, 50) }),
       drone: any(null), west: any(null), videotape: any(null), filmLab: any(null), glitchLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), graphical: any(null), life: any(null) }),

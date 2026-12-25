@@ -565,7 +565,7 @@ Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'S
 Object.assign(M.INS_COST, { // (section 71)
   'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
   'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420,
+  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300,
 });
 M.INS_COST.USER = 0; // (its program's: M.insertCost)
 M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
@@ -791,6 +791,15 @@ M.INS_COST.BBD = 88;
       ...(lists[i] ? { list: lists[i] } : {}), ...(i === 2 || i === 7 ? { outside: true } : {}),
     })),
   });
+  // (EARLY in sixteenths of a beat, src/stellate88/AdvanceNotice.h)
+  M.INSERT_TYPES.push({
+    name: 'ADVANCE NOTICE', kind: 'time', mix: 100,
+    get help() { return /** @type {any} */ (window).S88L10n?.t('notice-about') || 'Advance Notice'; },
+    params: ['early', 'damage', 'water', 'tone', 'soft', 'level'].map((id, i) => ({
+      id, min: i ? 0 : 1, max: i ? 100 : 64, def: [8, 55, 35, 50, 40, 50][i],
+      get label() { return /** @type {any} */ (window).S88L10n?.t('notice-' + id) || id; },
+    })),
+  });
 }
 // Each effect's SETTING cube (docs/CUBE.md, "Kernel cubes"): its three most musical settings, X, Y and Z, each
 // 'id rule' and, where the engine reads its 0..100 as a quantity, 'scale low high unit' as an SPL control says it
@@ -802,6 +811,7 @@ M.FX_CUBE = {
   AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
   'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],
   MOTH: ['flutter lin', 'appetite lin', 'fray lin'],
+  'ADVANCE NOTICE': ['early lin', 'damage lin', 'water lin'],
   WEATHER: ['wind lin', 'rain lin', 'fog lin'],
   'TRANCE GATE': ['rate step', 'depth lin', 'smooth lin'], CHOPPER: ['slice step', 'chance lin', 'reverse lin'],
   FILTER: ['cutoff oct exp 40 15521 Hz', 'res lin', 'depth lin linear 0 4 oct'],
