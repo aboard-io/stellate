@@ -136,7 +136,6 @@ void paramsFor(const Job& j, const Vals& v, size_t noteIdx, ParamList& out);
 void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, std::vector<float>& out, double maxDur = 0);
 
 Parts compare(const Job& j, const Note& nt, const Feat& r, const Feat& m, bool cheap = false);
-Parts rankCompare(const Note& nt, const Feat& r, const Feat& m, bool detilt);
 Parts scoreNote(const Job& j, const Note& n, const Feat& m, bool cheap = false);
 void finish(const Job& j, Score& S, const std::vector<uint8_t>* mask = nullptr);
 Parts evalNote(const Job& j, const Vals& v, size_t noteIdx, Scratch& sc, bool cheap = false, Feat* outFeat = nullptr);

@@ -143,7 +143,7 @@ window.S88Rooms.made.model = async (el, g) => {
     },
     play: a => audio.play(a), compare: a => audio.compare(a),
     advanced() { bar.value = Math.round(100 * state.progress); },
-    closer() { model(); says(); }, trying: () => model()
+    closer() { model(); says(); }
   };
 
   // ================================================================ painting
@@ -165,9 +165,10 @@ window.S88Rooms.made.model = async (el, g) => {
     else if (n) {
       const now = places(n.now), was = places(n.was), gain = n.was - n.now;
       if (state.busy === 'fitting') line = msg('mfr-fitting', { near: near(n.now), now, was });
+      else if (!state.made && state.unsure()) line = msg('mfr-unsure');
       else if (!state.made) line = msg('mfr-begins', { near: near(n.now), name: m, now });
       else line = msg('mfr-result', { near: near(n.now), better: gain > 0.3 ? 'yes' : gain < -0.3 ? 'no' : 'same', name: m, now, was });
-      more = n.judged ? msg('mfr-judged', { count: held }) : msg('mfr-unjudged');
+      more = !state.made && state.unsure() ? '' : n.judged ? msg('mfr-judged', { count: held }) : msg('mfr-unjudged');
       const cents = state.usable().map(q => q.cents).sort((a, b) => a - b), off = cents[cents.length >> 1];
       if (state.kept && !state.busy) more = msg('mfr-kept', { name: state.kept });
       else if (Math.abs(off) > 12) more += ' ' + msg('mfr-tuning', { way: off > 0 ? 'sharp' : 'flat', cents: Math.abs(off) });
@@ -178,14 +179,14 @@ window.S88Rooms.made.model = async (el, g) => {
   }
   /** the instrument and the curves: again with each improvement */
   function model() {
-    const m = state.model || state.trying, note = front(), i = index(), heard = state.heard?.[i], best = state.best;
+    const m = state.model, note = front(), i = index(), heard = state.heard?.[i], best = state.best;
     if (m) {
       const patch = best ? J.preset(m, best.values) : m.patch, op = patch.ops.find(o => o.type === m.op.type);
       const W = Math.round(stands.clientWidth) || 480, H = Math.round(stands.clientHeight) || 210;
       stands.innerHTML = instrument(m, patch, W, H, note?.key ?? undefined);
       const s = window.S88ModelShapes.of(op), c = window.S88ModelShapes.look(op, note?.key ?? 60), t = s?.touch(c), how = t ? t.say(c.v(t.field || 'posY')) : '';
-      put(name, state.model ? m.name : msg('mfr-trying', { name: m.name }));
-      put(played, state.model ? how : '');
+      put(name, m.name);
+      put(played, how);
       stands.setAttribute('aria-label', m.name + '. ' + how);
     } else { put(name, msg('mfr-instrument')); put(played, ''); stands.replaceChildren(); stands.setAttribute('aria-label', msg('mfr-ask')); }
     const bars = !!m && J.inharmonic(m.op), mine = best?.played[i]?.features;
@@ -242,8 +243,10 @@ window.S88Rooms.made.model = async (el, g) => {
     const l = state.guesses.map(q => q.model);
     if (state.model && !l.some(m => m.name === state.model.name)) l.splice(3, 1, state.model);
     const key = l.map(m => m.name).join();
-    if (tiles !== key) { tiles = key; guesses.replaceChildren(...l.map(m => h('button', { type: 'button', class: 'mf-tile', onclick: () => run('begin', { name: m.name }) }, h('span', { html: instrument(m, m.patch, 132, 66) }), h('b', null, m.name)))); }
-    [...guesses.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(l[i].name === state.model?.name)); b.disabled = state.busy === 'fitting'; });
+    if (tiles !== key) { tiles = key; guesses.replaceChildren(...l.map(m => h('button', { type: 'button', class: 'mf-tile', onclick: () => run('begin', { name: m.name }) }, h('span', { html: instrument(m, m.patch, 132, 66) }), h('b', null, m.name), h('small')))); }
+    [...guesses.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(l[i].name === state.model?.name)); b.disabled = state.busy === 'fitting';
+      const q = state.guesses.find(x => x.model === l[i]);
+      put(b.lastChild, q ? msg('mfr-likely', { percent: Math.max(1, Math.round(100 * q.p)) }) : ''); });
     guesses.hidden = thing.querySelector('.mf-ask').hidden = !l.length;
   }
   function paint() {
@@ -251,6 +254,7 @@ window.S88Rooms.made.model = async (el, g) => {
     const has = !!state.samples, busy = state.busy, color = g.color(g.U.t);
     page.style.setProperty('--mine', color);
     page.classList.toggle('has', has);
+    page.classList.toggle('asks', has && !busy && !state.made && state.unsure());
     empty.hidden = has; work.hidden = controls.hidden = !has;
     if (!has && models.length && !samples.children.length) samples.replaceChildren(...KINDS.map(([n, words]) => [models.find(m => m.name === n), words]).filter(k => k[0]).map(([m, words]) => h('figure', null, h('span', { html: instrument(m, m.patch, 180, 92) }), h('figcaption', null, words()))));
     label();
@@ -261,7 +265,7 @@ window.S88Rooms.made.model = async (el, g) => {
     // (once there is a result, keeping it is the main thing to do)
     make.classList.toggle('mf-main', !state.made); keep.classList.toggle('mf-main', state.made);
     keep.hidden = !state.made || seeking;
-    if (busy === 'finding') bar.removeAttribute('value'); else bar.value = Math.round(100 * state.progress);
+    if (busy !== 'fitting') bar.removeAttribute('value'); else bar.value = Math.round(100 * state.progress);
     others.disabled = busy === 'fitting' || !models.length;
     put(hear, audio.round ? msg('mfr-play-stop') : msg('mfr-play'));
     hear.setAttribute('aria-pressed', String(audio.round));

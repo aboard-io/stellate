@@ -1,8 +1,8 @@
 // Model a recording, against the real page, engine, workers and speakers: a guitar made in the test plays five notes, the page
 // finds them and comes closer; what the speakers get is listened to; the sound is kept, played by the song's own engine, and undone.
 //   node tests/browser/model.mjs            SHOTS=dir keeps pictures. SLOW=4 makes the page and every worker
-//   take four times as long over everything, and says how long it all took
-import { chromium, home, root, serve } from './site.mjs';
+//   take four times as long over everything, and says how long it all took. BROWSER=webkit runs it there
+import { chromium, home, root, serve, webkit } from './site.mjs';
 import { record, named } from '../model-recording.mjs';
 import { writeWav } from '../../tools/wind_measure.mjs';
 import assert from 'node:assert/strict';
@@ -20,17 +20,27 @@ const there = slow ? await serve(join(root, 'ui'), (path, data) => {
   assert.ok(String(data).includes(line));
   return Buffer.from(String(data).replace(line, `await ready; const t0 = performance.now(); ${line} for (const end = performance.now() + ${slow - 1} * (performance.now() - t0); performance.now() < end;);`));
 }) : null;
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+const safari = process.env.BROWSER === 'webkit';
+const browser = await (safari ? webkit.launch() : chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }));
+// what the microphone hears: a cello, three notes
+const spoken = Buffer.from(writeWav(48000, (await record(named('Cello'), [43, 50, 57], {}, 0.4)).x)).toString('base64');
 try {
   for (const width of [390, 1280]) {
     const height = width === 390 ? 844 : 800;
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: width === 390, reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
-    await page.context().grantPermissions(['microphone']).catch(() => {});
     const errors = [], sent = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('request', r => { if (r.method() !== 'GET') sent.push(r.url()); });
     // what the speakers get, and how many workers are alive
-    await page.addInitScript(() => {
+    await page.addInitScript(spoken => {
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => {
+        const ac = new AudioContext(), to = ac.createMediaStreamDestination(), from = ac.createBufferSource();
+        from.buffer = await ac.decodeAudioData(Uint8Array.from(atob(spoken), c => c.charCodeAt(0)).buffer);
+        from.connect(to);
+        await ac.resume();
+        from.start();
+        return to.stream;
+      } } });
       const connect = AudioNode.prototype.connect, W = window.Worker;
       window.workers = 0;
       window.Worker = class extends W { constructor(...a) { super(...a); if (/fit-worker/.test(a[0])) { this.fit = true; ++window.workers; } } terminate() { if (this.fit) { this.fit = false; --window.workers; } super.terminate(); } };
@@ -43,7 +53,7 @@ try {
       /** the first eight harmonics of A2 at the speakers, dB against the strongest */
       window.harmonics = () => { const a = taps[taps.length - 1], all = taps.map(t => { const f = new Float32Array(t.frequencyBinCount); t.getFloatFrequencyData(f); return f; }), hz = a.context.sampleRate / a.fftSize; const l = Array.from({ length: 8 }, (_, h) => Math.max(...all.flatMap(f => [-1, 0, 1].map(d => f[Math.round(110 * (h + 1) / hz) + d])))), top = Math.max(...l); return l.map(v => v - top); };
       window.speakers = () => Math.max(...taps.map(a => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return 10 * Math.log10(d.reduce((s, v) => s + v * v, 1e-12) / d.length); }));
-    });
+    }, spoken);
     await page.goto(there ? there + '#room:model/in' : home('#room:model/in'));
     await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
     const room = page.locator('.r-model'), at = id => room.locator(`[data-mf=${id}]`), says = room.locator('.mf-says[role=status]');
@@ -67,8 +77,6 @@ try {
     if (slow) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: slow });
     let began = Date.now();
     await room.locator('input[type=file]').setInputFiles(file);
-    await state("s.busy === 'guessing' && s.trying");
-    await shot('trying');
     await state('s.start && !s.busy');
     const found = Date.now() - began;
     assert.deepEqual(await page.evaluate(() => window.S88App.modelFrom.notes.map(n => n.key)), [45, 50, 55, 59, 64]);
@@ -165,9 +173,19 @@ try {
     await room.getByRole('button', { name: 'A semitone higher' }).click();
     await state('s.notes[1].key === 51 && !s.made && s.start && !s.busy');
     await at('record').click();
-    await room.getByRole('button', { name: /^Stop · [1-9]/ }).waitFor({ timeout: 20000 });
+    await room.getByRole('button', { name: /^Stop · (9|1\d)/ }).waitFor({ timeout: 30000 });
     await at('record').click();
-    await state('!s.busy && s.samples && s.samples.length > 40000 && s.samples.length < 400000');
+    await state('!s.busy && s.start && s.notes.length !== 5');
+    assert.deepEqual(await page.evaluate(() => [window.S88App.modelFrom.model?.name, window.S88App.modelFrom.notes.map(n => n.key)]), ['Cello', [43, 50, 57]]);
+    // when the guess is not sure the page asks, with four to press, and pressing one is the answer
+    await page.evaluate(() => { const s = window.S88App.modelFrom; s.chosen = false; s.guesses.forEach((q, i) => { q.p = 0.4 - i * 0.1; }); s.changed(); });
+    assert.match(await says.innerText(), /Hard to tell/);
+    await fits();
+    await shot('unsure');
+    const third = room.locator('.mf-tile').nth(2), name3 = await third.locator('b').innerText();
+    await third.click();
+    await state(`!s.busy && s.start && s.model.name === ${JSON.stringify(name3)}`);
+    assert.doesNotMatch(await says.innerText(), /Hard to tell/);
     // leaving ends everything
     await page.evaluate(() => window.S88Surface.page.enter('room:reference'));
     await page.waitForFunction(() => !window.S88App.modelFrom.room && window.workers === 0);

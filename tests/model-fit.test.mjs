@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { render, writeWav } from '../tools/wind_measure.mjs';
-import { named, port, record } from './model-recording.mjs';
+import { catalog, named, port, record } from './model-recording.mjs';
 import { native, buildNative } from '../tools/fit/fit.mjs';
 
 const require = createRequire(import.meta.url), ui = new URL('../ui/', import.meta.url).pathname;
@@ -30,6 +30,8 @@ assert.deepEqual(N.find(hiss, R).map(n => n.why), ['unpitched']);
 const loud = x.slice(0, Math.round((at[1] - 0.2) * R)), top = loud.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
 assert.equal(N.find(loud.map(v => Math.max(-1, Math.min(1, v * 6 / top))), R)[0].why, 'clipped');
 assert.equal(N.find(new Float32Array(R), R).length, 0);
+const full = new Float32Array(R * 2); for (let i = R / 2; i < full.length; ++i) full[i] = 0.9999 * Math.sin(2 * Math.PI * 55 * i / R);
+assert.equal(N.find(full, R)[0].why, '', 'as loud as it can be is not clipped');
 const room = new Float32Array(R * 2); for (let i = 0; i < room.length; ++i) { s = Math.imul(s, 1664525) + 1013904223 | 0; room[i] = (s / 2 ** 31) * 1e-4; }
 assert.equal(N.find(room, R).length, 0, 'quiet room floor is silent, not a fake note');
 const cutShort = loud.slice(0, Math.round((at[0] + 0.45) * R));
@@ -45,6 +47,19 @@ assert.equal(kept.length, 1);
 assert.ok(notes[kept[0]].key > 45 && notes[kept[0]].key < 64);
 assert.deepEqual(N.held(notes.slice(0, 2)), []);
 ok('five notes are found where they begin, at their pitch; hiss and clipping are named, one note is kept back');
+
+// which instrument it is: the models themselves, one of each kind, and the recording above with its settings moved
+{
+  const p = port(), names = catalog.map(m => m.name), guess = async (samples, notes) => p.ask('guess', { samples, rate: R, notes, names });
+  assert.equal((await guess(x, notes))[0].name, 'Nylon guitar');
+  for (const [name, keys] of [['Cello', [43, 50, 57]], ['Alto sax', [55, 62, 69]], ['Trumpet', [60, 67, 74]], ['Marimba', [48, 58, 67]], ['Grand piano', [40, 55, 70]], ['Flute', [64, 72, 80]], ['Pipe organ', [48, 60, 72]]]) {
+    const rec = await record(named(name), keys, {}), said = await guess(rec.x, N.find(rec.x, R));
+    assert.ok(said.slice(0, 4).some(q => q.name === name), name + ': ' + said.slice(0, 4).map(q => q.name));
+    assert.ok(Math.abs(said.reduce((s, q) => s + q.p, 0) - 1) < 1e-6);
+  }
+  assert.deepEqual((await p.ask('guess', { samples: x, rate: R, notes, names: ['Harp', 'Oboe'] })).map(q => q.name), ['Harp', 'Oboe']);
+}
+ok('the guess knows the models, as likelihoods that add up to one');
 
 // 2. the search
 const recordings = notes.map(n => J.cut(x, n)), s1 = Search(1, port), heard = [];

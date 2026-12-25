@@ -10,8 +10,8 @@ const MOST = 12; // the notes a search listens to: more take longer and say litt
 const state = {
   /** @type {Float32Array | null} the recording, one channel at S88FitJob.RATE */ samples: null,
   /** @type {Any[]} */ notes: [], /** @type {number} the note in front */ at: 0,
-  /** @type {Any[]} the instruments it is nearest to, and what each is away */ guesses: [],
-  /** @type {Any} the instrument it begins from */ model: null, /** @type {Any} the one being tried */ trying: null,
+  /** @type {Any[]} the likeliest instruments, and how likely each is: { model, p } */ guesses: [], /** the person said which it is */ chosen: false,
+  /** @type {Any} the instrument it begins from */ model: null,
   /** @type {Any} as the library has it, played on these notes */ start: null,
   /** @type {Any} the best so far */ best: null,
   /** @type {Any[] | null} what was measured in the recording */ heard: null,
@@ -42,7 +42,6 @@ function discard(quiet = false) {
   state.stop?.abort();
   state.stop = null;
   state.busy = '';
-  state.trying = null;
   s?.close();
   if (had && !quiet) state.changed();
 }
@@ -98,7 +97,7 @@ state.load = async samples => {
 function clear() {
   discard(true);
   state.room?.play?.({ on: false });
-  Object.assign(state, { samples: null, notes: [], at: 0, guesses: [], model: null, trying: null, start: null, best: null, heard: null, busy: '', stop: null, error: '', made: false, kept: '', cut: false });
+  Object.assign(state, { samples: null, notes: [], at: 0, guesses: [], chosen: false, model: null, start: null, best: null, heard: null, busy: '', stop: null, error: '', made: false, kept: '', cut: false });
 }
 /** what has been found is of other notes, or of another instrument */
 const stale = () => Object.assign(state, { start: null, best: null, heard: null, made: false, kept: '' });
@@ -113,18 +112,19 @@ function reaching(models, notes) {
 }
 /** Which instrument it is most like. */
 async function guess() {
-  // (three notes tell as much as twelve: the lowest, the middle, the highest)
-  const l = usable().sort((a, b) => a.key - b.key), notes = l.length > 3 ? [l[0], l[l.length >> 1], l[l.length - 1]] : l;
+  const notes = usable();
   if (!notes.length) return false;
   stale();
-  state.guesses = [];
+  Object.assign(state, { guesses: [], chosen: false });
   const models = reaching(await catalog(), notes);
-  const near = await work('guessing', (s, stop) => s.nearest(models, notes, recordings(notes), { stop, progress: advanced(stop), hold: state.hold, trying: (/** @type {Any} */ m) => { if (!stop.aborted) { state.trying = m; state.room?.trying?.(); } } }), { notes });
-  state.trying = null;
-  if (!near || !near.length) return false;
-  state.guesses = state.tools.job.choices(near);
-  return begin(near[0].model);
+  const heard = await work('guessing', (s, stop) => s.guess(state.samples, state.tools.job.RATE, notes, models.map((/** @type {Any} */ m) => m.name)).then((/** @type {Any[]} */ l) => (stop.aborted ? null : l)), { workers: 1, notes });
+  const likely = heard ? state.tools.job.choices(heard, models) : [];
+  if (!likely.length) return false;
+  state.guesses = likely;
+  return begin(likely[0].model);
 }
+/** it is not plain which instrument this is, and nobody has said */
+state.unsure = () => !state.chosen && state.guesses.length > 1 && state.guesses[0].p < state.tools.job.SURE;
 /** Begin from this instrument: heard and measured as the library has it. @param {Any} model */
 async function begin(model) {
   state.model = model;
@@ -198,9 +198,9 @@ C.defs('sound', [
   { id: 'model.use', label: 'Use a note', icon: 'modelFrom', args: { n: 'int', on: 'bool?' }, writes: [], tip: 'Use a recorded note, or leave it out.',
     when: (/** @type {Any} */ _, /** @type {Any} */ a) => !!state.notes[a.n] && !state.notes[a.n].why, whyNot: first,
     run: (/** @type {Any} */ _, /** @type {Any} */ { n, on = !!state.notes[n].dropped }) => { discard(true); state.notes = state.notes.map((q, i) => (i === n ? { ...q, dropped: !on, spare: false } : q)); again(); return true; } },
-  { id: 'model.guess', label: 'Find the nearest instrument', icon: 'modelFrom', args: {}, writes: [], tip: 'Try the library’s modelled instruments on the recorded notes.', when: () => ready() && usable().length > 0, whyNot: first, run: guess },
+  { id: 'model.guess', label: 'Find the nearest instrument', icon: 'modelFrom', args: {}, writes: [], tip: 'Hear which of the library’s modelled instruments the notes are most like.', when: () => ready() && usable().length > 0, whyNot: first, run: guess },
   { id: 'model.begin', label: 'Begin from an instrument', icon: 'modelFrom', args: { name: 'str' }, writes: [], tip: 'Choose the modelled instrument that is nearest to yours.', when: () => !!state.samples, whyNot: first,
-    run: async (/** @type {Any} */ _, /** @type {Any} */ { name }) => { const m = (await catalog()).find((/** @type {Any} */ q) => q.name.toLowerCase() === String(name).replace(/, model$/i, '').toLowerCase()); return m ? begin(m) : false; } },
+    run: async (/** @type {Any} */ _, /** @type {Any} */ { name }) => { const m = (await catalog()).find((/** @type {Any} */ q) => q.name.toLowerCase() === String(name).replace(/, model$/i, '').toLowerCase()); if (!m) return false; state.chosen = true; return begin(m); } },
   { id: 'model.make', label: 'Make the model', icon: 'modelFrom', args: {}, writes: [], tip: 'Move the instrument’s settings until it sounds like the recording.', when: () => ready() && !!state.model && usable().length > 0, whyNot: first, run: fit },
   { id: 'model.stop', label: 'Stop and use the best', icon: 'modelFrom', args: {}, writes: [], tip: 'End the search and keep the best sound so far.', when: () => !!state.stop, whyNot: 'Nothing is being made.',
     run: () => { if (state.busy === 'fitting' && !state.stop.signal.aborted) state.stop.abort(); else discard(); return true; } },

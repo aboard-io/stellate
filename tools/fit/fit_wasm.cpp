@@ -48,19 +48,9 @@ int s88fit_recording(int note, const float* x, int n) {
     nt.ref = features(x, size_t(n), job.sr, nt.f0, scratch, false, true);
     return nt.ref.ok ? 1 : 0;
 }
-void s88fit_copy_ref(int dst, int src) {
-    if (dst < 0 || src < 0 || size_t(dst) >= job.notes.size() || size_t(src) >= job.notes.size()) return;
-    job.notes[size_t(dst)].ref = job.notes[size_t(src)].ref;
-}
 const char* s88fit_features(int note) { text = featJson(job.notes[size_t(note)].ref); return text.c_str(); }
 // A worker's part: one candidate against one note.
 void s88fit_eval(const double* v, int note, int cheap, double* out) { pack(evalNote(job, values(v), size_t(note), scratch, cheap != 0), out); }
-// Noise- and room-robust parts for instrument guessing (detilt=1 removes clamped mic/room tilt in Stage 1).
-void s88fit_eval_rank(const double* v, int note, int detilt, double* out) {
-    Feat F;
-    evalNote(job, values(v), size_t(note), scratch, false, &F);
-    pack(rankCompare(job.notes[size_t(note)], job.notes[size_t(note)].ref, F, detilt != 0), out);
-}
 // The same with what was heard: its audio stays in s88fit_audio, its parts in s88fit_hear_parts.
 const char* s88fit_hear(const double* v, int note) {
     Feat F;

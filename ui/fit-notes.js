@@ -129,6 +129,21 @@ function runs(x, sr) {
   y.set(x, pad);
   return segmentNotes(y, sr, { minS: 0.12 }).map(n => ({ ...n, start: Math.max(0, n.start - pad / sr), end: n.end - pad / sr }));
 }
+/** How often a wave stands against the top as if cut off there. A low note made as loud as it can be is near the top for many
+ * samples too, but it comes round: just outside them it has fallen no further than a round top would. */
+function flats(x, from, to) {
+  let n = 0;
+  for (let i = from, run = 0, top = 0; i <= to; ++i) {
+    const v = Math.abs(x[i] || 0);
+    if (i < to && v > 0.997) { ++run; top = Math.max(top, v); continue; }
+    if (run >= 4) {
+      const side = Math.min(Math.abs(x[i + 1] || 0), Math.abs(x[i - run - 2] || 0)), round = (top - 0.997) * ((run / 2 + 2) / (run / 2)) ** 2;
+      if (top - side > 3 * round + 0.003) ++n;
+    }
+    run = top = 0;
+  }
+  return n;
+}
 /** What a note is: its pitch, how loud, whether it is held or dies away, and why it cannot be used if it cannot. */
 function judge(x, sr, note) {
   const { start, end } = note, len = end - start, dt = Math.max(1, Math.round(sr * 0.01)) / sr, lv = levels(x, sr, start, end);
@@ -156,11 +171,7 @@ function judge(x, sr, note) {
   said.rise = rise;
   said.drop = Math.max(0, -late);
   said.sustained = len > 0.3 && (late > -3 || rise > 0.25);
-  let clipped = 0, run = 0;
-  for (let i = Math.round(start * sr), e = Math.min(x.length, Math.round(end * sr)); i < e; ++i) {
-    run = Math.abs(x[i]) > 0.997 ? run + 1 : 0;
-    if (run === 4) ++clipped;
-  }
+  const clipped = flats(x, Math.round(start * sr), Math.min(x.length, Math.round(end * sr)));
   said.why = len < 0.4 ? 'short' : top < -52 ? 'quiet' : clipped > 3 ? 'clipped'
     : note.byHand ? '' : said.key == null || said.sure < 0.5 ? 'unpitched' : strays > 1 ? 'moves' : '';
   said.attack = Math.max(0, peak) * dt;
@@ -170,8 +181,10 @@ function judge(x, sr, note) {
 function find(x, sr) {
   const notes = runs(x, sr).flatMap(run => strikes(x, sr, run)).slice(0, 200).map(n => judge(x, sr, n));
   const top = maxOf(notes.map(n => n.level), -200);
+  // (a string let go, or a hand laid on it, is no second note: far softer, at once after the first, at its pitch)
+  const after = (n, i) => i && n.start - notes[i - 1].end < 0.02 && n.key === notes[i - 1].key && n.level < notes[i - 1].level - 8;
   // (a breath, a chair, a finger on a string between the notes that were meant: not worth a line on the page)
-  const meant = notes.filter(n => n.level > top - 30 && (n.why !== 'short' && n.why !== 'unpitched' || n.level > top - 9));
+  const meant = notes.filter((n, i) => !after(n, i) && n.level > top - 30 && (n.why !== 'short' && n.why !== 'unpitched' || n.level > top - 9));
   return meant.slice(0, 24);
 }
 /** About every fifth usable note, from inside the range, kept back from the search: null under three notes. */

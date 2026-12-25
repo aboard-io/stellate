@@ -3,6 +3,8 @@
 // search. ui/fit-search.js asks. Nothing is shared between them, so no page needs special headers for it.
 (function () {
 'use strict';
+/** which instrument the notes sound like (ui/fit-guess.js): a second for a dozen notes, without the module */
+const guess = ({ samples, rate, notes, names }) => { const G = globalThis.S88FitGuess; return G.guess(notes.map(n => G.hear(samples, rate, n)), names); };
 /** what the module answers, as one function of a message. fit: the module, ready */
 function answers(fit) {
   const P = fit._s88fit_parts();
@@ -14,32 +16,14 @@ function answers(fit) {
   return {
     /** the notes of a whole recording (ui/fit-notes.js) */
     find: ({ samples, rate }) => globalThis.S88FitNotes.find(samples, rate),
-    open({ job, recordings, refOf }) {
+    guess,
+    open({ job, recordings }) {
       const json = JSON.stringify(job), n = fit.lengthBytesUTF8(json) + 1, at = fit._malloc(n);
       fit.stringToUTF8(json, at, n);
       notes = fit._s88fit_open(at);
       fit._free(at);
       if (notes < 0) throw new Error('The fitter cannot read its job.');
       dims = job.dims.length;
-      if (refOf) {
-        const first = new Map(), usable = [];
-        for (let i = 0; i < refOf.length; ++i) {
-          const r = refOf[i];
-          if (first.has(r)) {
-            const [src, ok] = first.get(r);
-            fit._s88fit_copy_ref(i, src);
-            usable.push(ok);
-          } else {
-            const x = recordings[r], p = fit._malloc(Math.max(4, x.length * 4));
-            if (x.length) fit.HEAPF32.set(x, p >> 2);
-            const ok = !!fit._s88fit_recording(i, p, x.length);
-            fit._free(p);
-            first.set(r, [i, ok]);
-            usable.push(ok);
-          }
-        }
-        return { usable };
-      }
       const usable = recordings.map((x, i) => {
         const p = fit._malloc(Math.max(4, x.length * 4));
         if (x.length) fit.HEAPF32.set(x, p >> 2);
@@ -56,16 +40,6 @@ function answers(fit) {
       for (let i = 0; i < n; ++i) {
         if (dims) fit.HEAPF64.set(values.subarray(pairs[2 * i] * dims, (pairs[2 * i] + 1) * dims), at >> 3);
         fit._s88fit_eval(at, pairs[2 * i + 1], cheap ? 1 : 0, at + dims * 8);
-        out.set(fit.HEAPF64.subarray((at >> 3) + dims, (at >> 3) + dims + P), i * P);
-      }
-      return out;
-    },
-    /** room- and noise-robust parts for instrument guessing */
-    scoreRank({ pairs, values, detilt }) {
-      const n = pairs.length / 2, out = new Float64Array(n * P), at = room((dims + P) * 8);
-      for (let i = 0; i < n; ++i) {
-        if (dims) fit.HEAPF64.set(values.subarray(pairs[2 * i] * dims, (pairs[2 * i] + 1) * dims), at >> 3);
-        fit._s88fit_eval_rank(at, pairs[2 * i + 1], detilt ? 1 : 0, at + dims * 8);
         out.set(fit.HEAPF64.subarray((at >> 3) + dims, (at >> 3) + dims + P), i * P);
       }
       return out;
@@ -101,14 +75,14 @@ function answers(fit) {
     }
   };
 }
-if (typeof module !== 'undefined') { require('./fit-notes.js'); module.exports = answers; return; }
+if (typeof module !== 'undefined') { require('./fit-notes.js'); require('./fit-guess-net.js'); require('./fit-guess.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
-w.importScripts('s88fit.js?1', 'fit-notes.js?2');
+w.importScripts('s88fit.js?1', 'fit-notes.js?2', 'fit-guess-net.js?1', 'fit-guess.js?1');
 let ready = null;
 const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?1' }).then(answers));
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {
   try {
-    const value = ask === 'find' ? globalThis.S88FitNotes.find(rest.samples, rest.rate) : (await init())[ask](rest);
+    const value = ask === 'find' ? globalThis.S88FitNotes.find(rest.samples, rest.rate) : ask === 'guess' ? guess(rest) : (await init())[ask](rest);
     const xfer = [];
     if (value?.audio) xfer.push(value.audio.buffer);
     if (value?.parts) xfer.push(value.parts.buffer);

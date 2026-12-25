@@ -1218,8 +1218,9 @@ mfr-use = Use this note
 mfr-leave = Leave it out
 mfr-private = The recording stays on this page. It is never saved in the song or sent anywhere.
 mfr-finding = Finding the notes…
-mfr-guessing = Trying the instruments nearest to it…
-mfr-trying = Trying { $name }
+mfr-guessing = Listening for which instrument it is…
+mfr-unsure = Hard to tell which instrument this is. Press yours.
+mfr-likely = { $percent }% likely
 mfr-ask = Choose the instrument nearest to yours.
 mfr-fitting = { $near ->
     [very] Very close:
