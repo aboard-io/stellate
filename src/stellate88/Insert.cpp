@@ -52,6 +52,7 @@ void InsertProc::provisionRing(int t) {
 // the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
 // SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
 void InsertProc::provisionPack(int t) {
+    if (t == INS_WEATHER) return;
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || t < INS_HARMONIZER || (insertSendFx(t) != FX_OFF && t != INS_SHOEBOX)) return;
     if (packAsked.exchange(true, std::memory_order_acq_rel)) return;
@@ -116,6 +117,7 @@ void InsertProc::provision(int t) {
 }
 
 void InsertProc::reset() {
+    weather = {};
     if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->reset();
     type = INS_OFF;
     wet = 0;
@@ -209,6 +211,12 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (s.type != INS_OFF) type = s.type;
     }
     const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
+    if (type == INS_WEATHER) {
+        weather.process(s, clk, sr, L, R, n, ring[0].data(), ring[1].data(),
+                        int(ring[0].size()), wet);
+        if (s.type == INS_OFF && wet < 1e-4f) type = INS_OFF;
+        return;
+    }
     if (type == INS_OFF || (target == 0 && wet < 1e-4f)) { wet = 0; type = s.type; return; }
     const float wk = float(1 - s88m::exp(-1 / (0.01 * sr)));
     if (type >= INS_HARMONIZER) { // the effects pack and the sends' programs (section 37)

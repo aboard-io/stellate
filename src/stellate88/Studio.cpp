@@ -1730,6 +1730,29 @@ std::string Studio::statusJson(bool withTape) const {
         for (int k = 0; k < 4; ++k) { if (k) o += ','; o += '['; num(s.lfoNow[t][k][0]); o += ','; num(s.lfoNow[t][k][1]); o += ']'; }
         o += ']';
     }
+    o += "],\"weather\":[";
+    for (int t = 0; t < nt; ++t) {
+        if (t) o += ',';
+        const auto& w = s.weather[t];
+        if (w.slot < 0) { o += "null"; continue; }
+        o += "{\"slot\":"; num(w.slot);
+        o += ",\"issue\":"; num(w.issue);
+        o += ",\"forecast\":"; num(w.forecast);
+        o += ",\"target\":"; num(w.target);
+        o += ",\"landed\":"; num(w.landed);
+        o += ",\"impact\":"; num(w.impact);
+        o += ",\"cloud\":"; num(w.cloud);
+        o += ",\"wind\":"; num(w.wind);
+        o += ",\"fog\":"; num(w.fog);
+        o += ",\"drop\":"; num(w.drop);
+        o += ",\"fall\":"; num(w.fall);
+        o += ",\"splash\":"; num(w.splash);
+        o += ",\"seconds\":"; num(w.seconds);
+        o += ",\"storm\":"; num(w.storm);
+        o += ",\"elapsed\":"; num(w.elapsed);
+        o += ",\"hat\":"; num(w.hat);
+        o += '}';
+    }
     o += "],\"drone\":["; // [t]: the Drone Lab sounding there, or null: lfo [place, its value for each voice], cube [x, y, z] 0..1, hz, node and insert levels
     for (int t = 0; t < nt; ++t) {
         if (t) o += ',';

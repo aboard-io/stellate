@@ -1469,6 +1469,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Wavetable commands](cmd-table.md)
 - [Wavetables and cubes](../limits.md#wavetables-and-cubes), Limits
 - [Wear that grows](../aging.md#wear-that-grows), Ageing and loss
+- [WEATHER](ref-inserts.md#weather), Insert effects
 - [What a box runs after](../documents.md#what-a-box-runs-after), How these documents work
 - [What a cell shows](../documents.md#what-a-cell-shows), How these documents work
 - [What a failure says](../spl-tests.md#what-a-failure-says), Tests

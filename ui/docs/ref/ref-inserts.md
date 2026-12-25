@@ -1548,6 +1548,29 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`io.hwInsert.set`](cmd-song.md#io-hwinsert-set).
 
+## WEATHER
+
+The track makes the weather. Ida forecasts which boot gets the next drop. Listen to the other side.
+
+Table: Controls of WEATHER
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **Wind** | 0 to 100 | 26 |  |
+| **Rain** | 0 to 100 | 60 |  |
+| **Fog** | 0 to 100 | 42 |  |
+| **Thunder** | 0 to 100 | 48 |  |
+| **Distance** | 1 s, 2 s | 2 s |  |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="WEATHER"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

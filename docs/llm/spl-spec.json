@@ -8580,6 +8580,21 @@
     "voice.wave": [
       "value"
     ],
+    "weather.set": [
+      "t",
+      "key",
+      "value"
+    ],
+    "weather.umbrella": [
+      "t",
+      "side",
+      "value"
+    ],
+    "weather.use": [
+      "t",
+      "preset",
+      "value"
+    ],
     "west.keep": [
       "t",
       "value"

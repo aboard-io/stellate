@@ -249,6 +249,7 @@ struct Status {
     bool lfoOn[numTracks][4] = {};
     float lfoNow[numTracks][4][2] = {}; // each LFO on the newest voice: where it is in its cycle (0..1), its value (-1..1); lfoRun: a voice is playing
     bool lfoRun[numTracks] = {};
+    WeatherReport weather[numTracks];
     drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
     post::Report post[numTracks];   // (the first POST OFFICE on a track, while it is open: PostOffice.h)
     // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place

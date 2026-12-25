@@ -20576,7 +20576,7 @@
   "group": "Reference Tables",
   "number": "9.15",
   "path": "ref/ref-inserts",
-  "cells": 62,
+  "cells": 63,
   "heads": [
    {
     "id": "trance-gate",
@@ -20825,6 +20825,10 @@
    {
     "id": "ext-hw",
     "text": "EXT HW"
+   },
+   {
+    "id": "weather",
+    "text": "WEATHER"
    },
    {
     "id": "related-topics",

@@ -1078,6 +1078,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 }
             }
         }
+        st.weather[t] = {};
         unsigned metered = 0;
         int late = pdc.padLat[t]; // (PDC: how late the insert's input is, for its KEY)
         for (int k = 0; k < tr.nInserts; ++k) // up to three inserts in series; each its own dice (the first's as when there was one)
@@ -1103,6 +1104,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const bool meter = slot.type == INS_USER && slot.prog >= 0;
                     const float input = meter ? peak() : 0.f;
                     inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyOf(slot, aL[t], aR[t], kl, kd));
+                    if (slot.type == INS_WEATHER && slot.mix > 0 && st.weather[t].slot < 0) {
+                        st.weather[t] = inserts[t][k].weatherNow();
+                        st.weather[t].slot = k;
+                    }
                     if (!meter) return;
                     auto& level = st.mix.userLevels[t][k];
                     const float hold = level.prog == slot.prog ? release : 0.f;

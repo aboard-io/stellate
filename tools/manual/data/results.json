@@ -1545,6 +1545,7 @@
 "894e03af8976":"[{do: \"say\", text: \"Now the filter opens.\"}, {do: \"knob\", module: \"LADDER\", knob: \"CUTOFF\", value: 6}]",
 "8957e6cb7124":"Violin and Cello",
 "8980a568bf8f":"song.tracks[5].patterns[0].notes length: was 0, now 28",
+"898252b00fe0":"song.tracks[2].inserts length: was 0, now 1",
 "8997a67e108e":"0\n4\n8",
 "89997fefb53c":"I MAJ\nVI MIN\nIV MAJ",
 "89bcc7121919":"song.tracks[1].patch.chip.ratio: was 1, now 0.5",
