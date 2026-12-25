@@ -10,6 +10,7 @@
 //   - Cost benchmark beside a 32-track song (0, 1 of each kind, 8 watchers).
 #include "Engine.h"
 #include "Micro.h"
+#include "Pitch.h"
 #include "Maths.h"
 #include <algorithm>
 #include <atomic>
@@ -405,6 +406,117 @@ void testTones() {
             }
         }
     }
+}
+
+// The note an effect heard and the one it gave. A voice slides from A3 to
+// B3 and is put on the nearest key: what is told is held to the voice that
+// went in, and to the sound that comes out.
+void testPitchTold(int rate, float range) {
+    TapBank bank;
+    bank.prepare(rate, 256);
+    const TapPlace place { TAP_PLACE_TRACK, 0, 1 };
+    const int id = bank.watch(place, TAP_PITCH), gain = bank.watch(place, TAP_GAIN);
+    intone::Fix told(rate), alone(rate);
+    InsertSlot s;
+    s.type = INS_PITCHFIX;
+    s.on = 1;
+    s.mix = 100;
+    const float knobs[] = { 0, 1, 0, 0, 100, 0, 50, range };
+    std::copy(std::begin(knobs), std::end(knobs), s.p);
+    FxCtx c;
+    const int late = intone::Fix::delay(rate, range), len = rate * 2 / 256 * 256;
+    const auto note = [&](double t) { return 57 + std::clamp(t - .5, 0., 1.) * 2; };
+    std::vector<float> out(static_cast<size_t>(len));
+    TapReadout r;
+    double phase = 0, worst = 0, off = 0;
+    int points = 0, silent = 0;
+    for (int at = 0; at < len; at += 256) {
+        float x[256], y[256], z[256];
+        for (int i = 0; i < 256; ++i) {
+            const double hz = 440 * s88m::exp2((note(double(at + i) / rate) - 69) / 12);
+            phase += 6.283185307179586 * hz / rate;
+            x[i] = y[i] = z[i] = float(.3 * s88m::sin(phase) + .1 * s88m::sin(2 * phase));
+        }
+        bank.beginBlock(at, 1);
+        CHECK(bank.placeNeedsPitch(place) && bank.placeNeedsSink(place), "nobody asked for the note");
+        auto& sink = bank.grSink();
+        sink.reset(at, 1, false, false, true);
+        told.process(s, c, x, y, 256, &sink);
+        bank.capturePair(place, nullptr, nullptr, x, y, 256, nullptr, &sink);
+        bank.endBlock();
+        std::vector<float> w(z, z + 256);
+        alone.process(s, c, w.data(), z, 256);
+        CHECK(!std::memcmp(x, w.data(), sizeof x), "telling the note changed the sound");
+        std::copy(x, x + 256, out.begin() + at);
+        CHECK(bank.read(gain, r) && r.count == 4 && r.values[0] == 0, "the note went into the gain");
+        CHECK(bank.read(id, r) && r.count == 4 && r.fresh && r.at == at + 256, "%d points at %.0f", r.count, r.at);
+        for (int j = 0; j < r.count; ++j) {
+            const double t = double(at + 64 * (j + 1) - late) / rate;
+            const float heard = r.values[size_t(j)], given = r.values[size_t(r.count + j)];
+            if (t < .1) continue;
+            if (heard == 0) { ++silent; continue; }
+            ++points;
+            worst = std::max(worst, std::fabs(heard - note(t)));
+            // (within a frame of where one key gives way to the next, it is on its way)
+            const double part = std::fabs(note(t) - std::floor(note(t)) - .5);
+            if (part > .2) off = std::max(off, double(std::fabs(given - std::round(note(t)))));
+        }
+    }
+    CHECK(points > 100 && silent == 0, "%d points, %d without a note", points, silent);
+    CHECK(worst < .06 && off < .06, "%d Hz: heard %.3f off, given %.3f off", rate, worst, off);
+    // The sound itself, once it rests: B3, counted by its rises.
+    int rises = 0, first = 0, last = 0;
+    for (int i = int(1.7 * rate); i < len; ++i)
+        if (out[size_t(i - 1)] < 0 && out[size_t(i)] >= 0) { if (!rises++) first = i; last = i; }
+    const double sung = 69 + 12 * s88m::log2(double(rises - 1) * rate / (last - first) / 440);
+    CHECK(std::fabs(sung - r.values.back()) < .05, "told %.3f, sounds %.3f", r.values.back(), sung);
+    std::printf("  pitch %d Hz, range %.0f: heard within %.1f cents, given within %.1f\n", rate, range, worst * 100, off * 100);
+}
+void testPitch() {
+    for (int rate : { 44100, 48000, 96000 }) testPitchTold(rate, 0);
+    testPitchTold(48000, 2);
+    // Where nothing listens for a note there is nothing to say, and the face
+    // must not call that live.
+    TapBank bank;
+    bank.prepare(48000, 256);
+    const int id = bank.watch({}, TAP_PITCH);
+    TapReadout r;
+    for (int b = 0; b < 4; ++b) {
+        bank.beginBlock(b * 256, 1);
+        auto& sink = bank.grSink();
+        sink.reset(b * 256, 1, false, false, true);
+        for (const TapGrSink* q : { static_cast<const TapGrSink*>(nullptr), static_cast<const TapGrSink*>(&sink) })
+            bank.capturePair({}, nullptr, nullptr, nullptr, nullptr, 256, nullptr, q);
+        bank.endBlock();
+    }
+    CHECK(bank.read(id, r) && !r.fresh && r.count == 0, "pitch from nowhere");
+}
+// The same through the whole engine, on a track and as a packet.
+void testPitchOnTrack() {
+    auto song = makeToneSong(1);
+    song->micro.push_back(makeSineSourceProg(446, .4f));
+    auto& tr = song->tracks[0];
+    tr.nInserts = 2;
+    tr.inserts[0].type = INS_USER;
+    tr.inserts[0].prog = 0;
+    tr.inserts[1].type = INS_PITCHFIX;
+    const float knobs[] = { 0, 1, 0, 0, 100, 0, 50, 2 };
+    std::copy(std::begin(knobs), std::end(knobs), tr.inserts[1].p);
+    for (int k = 0; k < 2; ++k) { tr.inserts[size_t(k)].on = 1; tr.inserts[size_t(k)].mix = 100; }
+    auto eng = std::make_unique<Engine>();
+    eng->prepare(48000, 256);
+    installSong(*eng, *song);
+    const int id = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_PITCH);
+    std::vector<float> L(256), R(256);
+    TapReadout r;
+    for (int b = 0; b < 200; ++b) { eng->process(L.data(), R.data(), nullptr, 256); eng->taps().read(id, r); }
+    const double truth = 69 + 12 * s88m::log2(446. / 440);
+    CHECK(r.fresh && r.values.size() >= 2 && std::fabs(r.values.front() - truth) < .03 && std::fabs(r.values.back() - 69) < .03,
+          "on a track: heard %.3f, given %.3f", r.values.empty() ? 0.f : r.values.front(), r.values.empty() ? 0.f : r.values.back());
+    eng->process(L.data(), R.data(), nullptr, 256);
+    std::vector<uint8_t> packet;
+    eng->taps().packOne(id, packet);
+    CHECK(packet.size() >= 32 && packet[4] == TAP_PITCH && (packet[6] & 1), "no packet");
 }
 
 void testSampleRegisters(const char* src = R"({
@@ -1008,6 +1120,8 @@ int main(int argc, char** argv) {
     testMidiClock();
     testBoundaries();
     testTones();
+    testPitch();
+    testPitchOnTrack();
     testSampleRegisters();
     testLevelAndSpectrumSharedFft();
     std::printf("[2/5] dynamics GR + hits\n"); std::fflush(stdout);

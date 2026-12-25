@@ -6,6 +6,7 @@
 namespace s88 {
 struct FxCtx;
 struct InsertSlot;
+struct TapGrSink;
 namespace intone {
 
 struct Point {
@@ -193,7 +194,9 @@ public:
     }
     explicit Fix(int rate);
     void reset();
-    void process(const InsertSlot&, const FxCtx&, float*, float*, int);
+    // The sink, while someone watches, is told the note heard and the note
+    // given, at the moment the sound of it comes out.
+    void process(const InsertSlot&, const FxCtx&, float*, float*, int, TapGrSink* = nullptr);
 };
 } // namespace intone
 } // namespace s88

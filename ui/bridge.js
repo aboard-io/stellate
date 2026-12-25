@@ -1094,7 +1094,7 @@ M.io = {
 {
   const TAP_MAX = 8;
   const TAP_FULL = 'At most eight taps can be watched at once.';
-  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3 };
+  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4 };
   const tapNow = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
   /** @type {Map<number, any>} */
   const watchersByLocal = new Map();
@@ -1130,6 +1130,11 @@ M.io = {
     if (kind === 2) {
       const inB = new Float32Array(96).fill(-120), outB = new Float32Array(96).fill(-120);
       return { inB, outB, payload: { at: 0, live: false, in: inB, out: outB } };
+    }
+    if (kind === 4) {
+      const heardB = new Float32Array(1024), givenB = new Float32Array(1024);
+      return { heardB, givenB, heardViews: views(heardB), givenViews: views(givenB),
+        payload: { at: 0, live: false, heard: heardB.subarray(0, 0), given: givenB.subarray(0, 0) } };
     }
     const pool = Array.from({ length: 2048 }, () => ({ at: 0, level: 0 }));
     return { pool, payload: { at: 0, live: false, hits: /** @type {{ at: number, level: number }[]} */ ([]) } };
@@ -1187,6 +1192,14 @@ M.io = {
           w.state.inB[i] = dv.getFloat32(pOff + i * 4, true);
           w.state.outB[i] = dv.getFloat32(pOff + (n + i) * 4, true);
         }
+      } else if (kind === 4) {
+        const n = Math.min(count, w.state.heardB.length);
+        for (let i = 0; i < n; ++i) {
+          w.state.heardB[i] = dv.getFloat32(pOff + i * 4, true);
+          w.state.givenB[i] = dv.getFloat32(pOff + (count + i) * 4, true);
+        }
+        pay.heard = w.state.heardViews[n];
+        pay.given = w.state.givenViews[n];
       } else if (kind === 3) {
         const n = Math.min(count, w.state.pool.length);
         pay.hits.length = n;
@@ -1216,6 +1229,7 @@ M.io = {
         if (w.kind === 0) pay.gr = w.state.grViews[0];
         else if (w.kind === 1) { pay.in = w.state.inViews[0]; pay.out = w.state.outViews[0]; pay.key = null; }
         else if (w.kind === 3) pay.hits.length = 0;
+        else if (w.kind === 4) { pay.heard = w.state.heardViews[0]; pay.given = w.state.givenViews[0]; }
         try { w.fn(pay); } catch (e) { console.error('STELLATE 88 tap watcher:', e); }
       }
   };
@@ -1247,7 +1261,7 @@ M.io = {
   M.watch = (place, kind, fn, opts) => {
     if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
     const at = parsePlace(place), kd = /** @type {Record<string, number>} */ (TAP_KINDS)[String(kind)];
-    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, or hits.');
+    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, hits or pitch.');
     const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
     const key = [...at, kd, hz].join('/'), one = { fn };
     let all = shared.get(key);

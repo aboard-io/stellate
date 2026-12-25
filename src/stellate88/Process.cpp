@@ -1158,11 +1158,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const auto run = [&](const InsertSlot& slot) {
                     const bool meter = slot.type == INS_USER && slot.prog >= 0;
                     const float input = meter ? peak() : 0.f;
-                    const bool insNeedSink = (insWatch && (tapBank.placeNeedsGr(insPl) || tapBank.placeNeedsKey(insPl) || tapBank.placeNeedsHits(insPl))) || chanNeedSink;
+                    const bool insNeedSink = (insWatch && tapBank.placeNeedsSink(insPl)) || chanNeedSink;
                     TapGrSink* sink = insNeedSink && slot.type != INS_OFF ? &tapBank.grSink() : nullptr;
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                     if (sink) sink->reset(clk.pos16, clk.inc16, insWatch && tapBank.placeNeedsKey(insPl),
-                                          insWatch && tapBank.placeNeedsHits(insPl));
+                                          insWatch && tapBank.placeNeedsHits(insPl), insWatch && tapBank.placeNeedsPitch(insPl));
                     const float* keyPtr = keyOf(slot, aL[t], aR[t], kl, kd);
                     inserts[t][k].process(slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
@@ -1403,11 +1403,12 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (G.inserts[size_t(k)].on && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) {
                 const int kd = late;
                 late += pdc.comp ? insertLatency(G.inserts[size_t(k)], S, sr) : 0;
-                const bool gNeedSink = (gInsWatch && (tapBank.placeNeedsGr(gInsPl) || tapBank.placeNeedsKey(gInsPl) || tapBank.placeNeedsHits(gInsPl))) || gChanNeedSink;
+                const bool gNeedSink = (gInsWatch && tapBank.placeNeedsSink(gInsPl)) || gChanNeedSink;
                 TapGrSink* sink = gNeedSink && G.inserts[size_t(k)].type != INS_OFF ? &tapBank.grSink() : nullptr;
                 if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
                 if (sink) sink->reset(clk.pos16, clk.inc16, gInsWatch && tapBank.placeNeedsKey(gInsPl),
-                                      (gInsWatch && tapBank.placeNeedsHits(gInsPl)) || (gChanNeedSink && tapBank.chanSink().wantHits));
+                                      (gInsWatch && tapBank.placeNeedsHits(gInsPl)) || (gChanNeedSink && tapBank.chanSink().wantHits),
+                                      gInsWatch && tapBank.placeNeedsPitch(gInsPl));
                 const float* keyPtr = keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd);
                 groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyPtr, sink);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, keyPtr, sink);
