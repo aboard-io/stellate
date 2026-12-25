@@ -1,14 +1,16 @@
 // written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again
 #pragma once
 #include "World.h"
+#include "Airbed.h"
 #include "Ball.h"
 #include "Fan.h"
 #include "Tape.h"
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 5;
+constexpr int KINDS = 6;
 inline const Kind KIND[KINDS] = {
+    { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1, []() -> Thing* { return new Airbed(); } },
     { "ball", dials::ball::LIST, 7, 20.f, 20.f, 40.f, 1900.f, 0, 1, []() -> Thing* { return new Ball(); } },
     { "fan", dials::fan::LIST, 8, 22.f, 30.f, 42.f, 2400.f, 1, 1, []() -> Thing* { return new Fan(); } },
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1, nullptr },

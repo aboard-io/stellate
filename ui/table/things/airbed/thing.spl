@@ -1,0 +1,64 @@
+# An air mattress with reeds and horns in its valves. Its air is in the engine (src/stellate88/table/Airbed.h).
+# @title Airbed
+# @about An air mattress with reeds and horns in its valves. Every note breathes the air of the others.
+thing airbed v1
+  knob TAUT = 60
+  knob LOAD = 20
+  knob PUMP = 50
+  knob STROKE = 40
+  knob HOLD = 60
+  knob VOICE = 50
+  knob GULP = 50
+  knob BEND = 25
+  knob JOIN = 0
+  knob LEAK = 10
+  knob MARBLES = 0
+  knob PLUG = 0
+  knob NOISE = 25
+  native airbed
+  stands 62 96 38
+  weighs 3800
+  price 4.5
+  control TAUT "Blown up to" exp 0.25 2.5 "kPa" "How hard the bed is. Hard, it is loud and quick to speak. Soft, it mumbles, and the horns give up first."
+  control LOAD "Suitcase on it" linear 0 30 "kg" "It presses the air out through the notes. While it sinks they hold; when it lies on the floor they are on their own."
+  control PUMP "Foot pump" choice 0 4 "" "One push of the foot, in time with the song."
+  mark PUMP 0 "Off"
+  mark PUMP 25 "1 bar"
+  mark PUMP 50 "1/2"
+  mark PUMP 75 "1/4"
+  mark PUMP 100 "1/8"
+  control STROKE "Each push" linear 0 3 "l" "How much air the foot sends in. Nobody can push into a bed that is hard already."
+  control HOLD "Regulator" linear 0 100 "%" "A small bellows between the pump and the bed, that lets in only what is missing. Off, you hear the foot."
+  control VOICE "In its valves" choice 0 2 "" "Reeds go sharp as the air runs out, and horns go flat. With both, the low notes are horns."
+  mark VOICE 0 "Reeds"
+  mark VOICE 50 "Both"
+  mark VOICE 100 "Horns"
+  control GULP "Air a note takes" exp 0.25 4 "x" "At 1 as real reeds and horns drink. More, and a chord sags sooner."
+  control BEND "Goes out of tune" linear 0 6 "x" "How far the pitch follows the air. At 1 as true reeds do. At 0 the reeds stay in tune."
+  switch JOIN "Notes pile up" "A new note joins the ones that are held, up to six, instead of taking over."
+  control LEAK "Leak" exp 0.003 3 "l/s" "There is always one. Far up you hear it, and the bed needs the foot."
+  control MARBLES "Marbles inside" choice 0 3 "" "The air carries each to the thirstiest valve, where it rattles like the pea in a whistle."
+  mark MARBLES 0 "None"
+  mark MARBLES 33 "One"
+  mark MARBLES 67 "Two"
+  mark MARBLES 100 "Three"
+  switch PLUG "Plug out" "The air goes, and the marbles with it. Put it back, and the bed is blown up again."
+  control NOISE "Its own noise" linear 0 100 "%" "The wheeze of the pump, the leak, and the marbles on the plastic."
+  main LOAD
+  group "Air" LOAD TAUT PUMP STROKE HOLD
+  group "Valves" VOICE GULP BEND JOIN
+  group "Trouble" MARBLES PLUG LEAK NOISE
+  out "The reeds and the horns"
+  handle LOAD up
+  handle GULP across
+  preset "Slept on once" TAUT 60 LOAD 20 PUMP 50 STROKE 40 HOLD 60 VOICE 50
+  preset "Five in the morning" TAUT 58 LOAD 0 PUMP 0 HOLD 0 VOICE 50 GULP 42 BEND 60 LEAK 25
+  preset "Properly regulated" TAUT 60 LOAD 0 PUMP 75 STROKE 90 HOLD 100 BEND 0 VOICE 0 NOISE 10
+  preset "Brass bed" TAUT 72 LOAD 45 PUMP 75 STROKE 60 HOLD 30 VOICE 100 BEND 20
+  preset "By foot" TAUT 55 LOAD 0 PUMP 75 STROKE 85 HOLD 0 VOICE 0 GULP 78 BEND 45 LEAK 55 NOISE 45
+  preset "Marble in the works" TAUT 65 LOAD 25 PUMP 50 STROKE 60 HOLD 70 VOICE 50 MARBLES 33 NOISE 40
+  when knocked "It quivers, and every note with it. The blow goes no farther."
+  when blown "Nothing. It lies too low to mind."
+  when wet "It gurgles until the air has dried it."
+  when tied "The string carries the reeds and the horns together."
+  when alone "It leaks. With the pump off it is limp by morning."

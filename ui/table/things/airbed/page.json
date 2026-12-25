@@ -1,0 +1,36 @@
+{
+  "id": "table/airbed",
+  "sentence": "Reeds and horns that all breathe from one air mattress.",
+  "chain": {
+    "makes": "Six valves, each with a reed or a horn in it, as long as there is air",
+    "shapes": "The pressure of the bed: what one note takes, the others miss",
+    "stands": "On the floor, slowly getting lower"
+  },
+  "play": {
+    "how": "Hold a chord and wait. Then play it again with the foot going.",
+    "range": [36, 84],
+    "riff": [[0, 43, 8], [0, 50, 8], [0, 59, 8], [0, 64, 8], [8, 41, 8], [8, 48, 8], [8, 57, 8], [8, 64, 8]]
+  },
+  "question": "As the chord sags, which of its notes go up, and which go down?",
+  "defines": [
+    { "what": "One chest", "listen": "Four notes sink sooner than one.",
+      "remove": { "set": "GULP", "to": 0 }, "then": "Each note takes so little that the others hardly miss it.",
+      "measure": { "of": "pressure lost in two seconds of a chord", "goes": "down" } },
+    { "what": "The pitch follows the air", "listen": "The reeds go sharp, the horns go flat, and the chord comes apart.",
+      "remove": { "set": "BEND", "to": 0 }, "then": "It gets softer, and stays in tune.",
+      "measure": { "of": "cents between a reed and a horn when the bed is half empty", "goes": "down" } },
+    { "what": "The foot", "listen": "Every push lifts the whole chord.",
+      "remove": { "set": "PUMP", "to": 0 }, "then": "It only goes down.",
+      "measure": { "of": "swing of the pressure at the foot's pace", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Five in the morning", "why": "Nobody is pumping. The chord ends when the bed does." },
+    { "name": "Marble in the works", "why": "The lowest note has a pea in it, as a whistle has." }
+  ],
+  "relatives": [
+    { "id": "model/wind/accordion", "why": "The same reeds, with somebody attentive at the bellows." },
+    { "id": "model/brass/trombone", "why": "The same horn, with lips." }
+  ],
+  "history": "Organs were pumped by foot until there was electricity, and had weights on their bellows for the reason the suitcase shows.",
+  "care": "No shoes on the bed."
+}
