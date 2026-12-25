@@ -11,17 +11,17 @@
 //   4. accepts or rejects: the held-out notes must improve, no check that passed before may fail, every value must
 //      sit inside its guard rail, and the model must stay inside its CPU bound; otherwise the old values stay, and why;
 //   5. reports (markdown and JSON) and renders the same notes before and after as WAVs, under --out (default
-//      /Users/ford/dev/stellate-ref/fit-reports/<instrument>), outside the repository;
+//      ~/dev/stellate-ref/fit-reports/<instrument>), outside the repository;
 //   6. with --apply and an accepted fit: writes tools/fit/fitted/<TABLE>.json and src/stellate88/FitTables.h, rebuilds,
 //      checks the shipped build scores as the fit did, and runs the kind's own tests (the description's `tests`); a
 //      failure puts the old values back.
-// The features of the recordings are cached in /Users/ford/dev/stellate-ref/fit-cache (or --cache).
+// The features of the recordings are cached in ~/dev/stellate-ref/fit-cache (or --cache).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, homedir } from 'node:os';
 import { analyse, readAudio, releaseClick, segmentNotes, writeWav } from '../wind_measure.mjs';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -432,9 +432,9 @@ export async function run(argv) {
   if (!refDir || !existsSync(refDir)) throw new Error(`${desc.name}: no recordings folder (${refDir}): give --ref or the description's ref`);
   const opts = {
     budget: +arg('budget', 120), threads: +arg('threads', Math.max(1, availableParallelism() - 2)), seed: +arg('seed', 1),
-    cache: arg('cache', '/Users/ford/dev/stellate-ref/fit-cache'), set: {},
+    cache: arg('cache', join(homedir(), 'dev/stellate-ref/fit-cache')), set: {},
   };
-  const out = arg('out', join('/Users/ford/dev/stellate-ref/fit-reports', desc.name));
+  const out = arg('out', join(homedir(), 'dev/stellate-ref/fit-reports', desc.name));
   mkdirSync(out, { recursive: true });
   const t0 = Date.now();
   if (!process.env.FIT_NO_BUILD) buildNative();
@@ -766,7 +766,7 @@ export async function runAll(argv) {
     rows.push(`| ${name} | ${R.accepted ? (R.applied?.done ? 'shipped' : rest.includes('--apply') ? 'accepted, not applied: ' + (R.applied?.why ?? '') : 'accepted') : 'rejected'} | ${R.loss.before.fit} to ${R.loss.after.fit} | ${R.loss.before.held} to ${R.loss.after.held} | ${tries} | ${(R.reasons ?? []).join('; ')} |`);
     say(rows.at(-1));
   }
-  const i = rest.indexOf('--out'), dir = i >= 0 ? dirname(rest[i + 1]) : '/Users/ford/dev/stellate-ref/fit-reports';
+  const i = rest.indexOf('--out'), dir = i >= 0 ? dirname(rest[i + 1]) : join(homedir(), 'dev/stellate-ref/fit-reports');
   writeFileSync(join(dir, 'summary.md'), ['# THE FIT: a family', '', `${new Date().toISOString()}`, '', '| instrument | result | fitted loss | held-out loss | runs | why not |', '|---|---|---|---|---|---|', ...rows, ''].join('\n'));
   return rows;
 }

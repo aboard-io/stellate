@@ -2,6 +2,8 @@
 // saxophones; what they share (the reed, the player, the air, the radiation: every WIND row is a scale on the size's
 // own value) is carried to the TENOR and the BARITONE, which are checked on their own recordings (tenor.mjs,
 // baritone.mjs) after.
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { presetOp } from './brass.mjs';
 
 const NAMES = ['soprano', 'alto', 'tenor', 'baritone', 'clarinet'];
@@ -35,7 +37,7 @@ export const saxGesture = n => ({ breath: 'play.breath.' + n.dyn, lip: 'play.lip
 export default {
   name: 'sax', kind: 'wind', table: 'WIND', modelNames: NAMES, models: [0, 1], carry: [2, 3],
   range: { 0: [56, 88], 1: [49, 81] }, op,
-  ref: '/Users/ford/dev/stellate-ref/winds-iowa',
+  ref: join(homedir(), 'dev/stellate-ref/winds-iowa'),
   tuneRange: { 0: [56, 88], 1: [49, 81], 2: [44, 76], 3: [37, 69] }, // (Reed.cpp SIZES low, 32 semitones over)
   recordings: [{ match: /^SopSax\.(NoVib|nonvib|Vib)\./i, model: 0 }, { match: /^AltoSax\./, model: 1 }],
   params: SAX_PARAMS,

@@ -113,7 +113,7 @@ Both are the donor's, not the exporter's, and `als-gate.js` Gate 3 prints them
 on every run rather than filing them here where nobody would read them again:
 
 ```
-/Users/ford/Music/Ableton/Factory Packs/Convolution Reverb/…/Convolution Reverb.amxd
+~/Music/Ableton/Factory Packs/Convolution Reverb/…/Convolution Reverb.amxd
 /Users/nsh/Library/Application Support/Ableton/Live 11 Core Library/…/Dotted Eighth Note.adv
 ```
 
@@ -248,7 +248,7 @@ audio track removed, four devices added, and every probe clip emptied:
 - **5 `TrackSendHolder`** (one return), `NextPointeeId` **24737**, 2,061
   pointee ids, none duplicated.
 - **12 distinct `<Path>` values, one of them absolute**:
-  `/Users/ford/Music/Ableton/Factory Packs/Convolution Reverb/…/Convolution Reverb Pro.amxd`
+  `~/Music/Ableton/Factory Packs/Convolution Reverb/…/Convolution Reverb Pro.amxd`
   — the same M4L hazard Ableton2 carries, on the same return track. **Nothing
   this exporter splices out of this file contains a `<Path>` at all**
   (measured: zero in the Saturator, the GlueCompressor and the Limiter), so the
@@ -351,7 +351,7 @@ more devices piled onto track 1**:
   every one of them `<Events />`.** So it answers none of steps 1, 2 or 4 of
   the ask below, exactly like donor 3.
 - **18 distinct `<Path>` values, four of them absolute** and all four naming
-  `/Users/ford/Music/Ableton/Factory Packs/…` — Convolution Reverb Pro, Color
+  `~/Music/Ableton/Factory Packs/…` — Convolution Reverb Pro, Color
   Limiter, Gated Delay, Surround Panner, i.e. **the four Max for Live devices**.
   Nothing this exporter splices out of this file names a user folder; see the
   path note under the extraction below.
@@ -762,7 +762,7 @@ cabasa `.aif` + 1 drum-loop `.wav`). A `SampleRef` is not a file; it is a
   <FileRef>
     <RelativePathType Value="3" />
     <RelativePath Value="Samples/Imported/Shake-Cabasa 1 Long.aif" />
-    <Path Value="/Users/ford/Desktop/Ableton2 Project/Samples/Imported/Shake-Cabasa 1 Long.aif" />
+    <Path Value="~/Desktop/Ableton2 Project/Samples/Imported/Shake-Cabasa 1 Long.aif" />
     <Type Value="2" />
     <LivePackName Value="" />
     <LivePackId Value="" />
@@ -797,10 +797,10 @@ says which one Live trusts, and the five values in this file are:
 | `RelativePathType` | count | `RelativePath` is relative to | example `Path` |
 |---|---|---|---|
 | `0` | 96 | nothing — both fields empty | `""` (a default-preset ref, no file) |
-| `3` | 62 | **the project folder** | `/Users/ford/Desktop/Ableton2 Project/Samples/Imported/…` |
+| `3` | 62 | **the project folder** | `~/Desktop/Ableton2 Project/Samples/Imported/…` |
 | `1` | 77 | an unresolved `../..` walk | `/../../../Users/ama/Desktop`, `/Volumes/data/tmp/trunk/Latin Percussion/…` |
 | `7` | 16 | the **Live application bundle** | `/Applications/Ableton Live 12 Suite.app/…/Drum Synth/DS Kick/…/DS Kick.amxd` |
-| `5` | 6 | a **Live Pack / library root** | `/Applications/…/Core Library/Racks/Drum Racks/Electronic/DS Drum Rack.adg`, `/Users/ford/Music/Ableton/Factory Packs/Latin Percussion/Drums/Instrument Kits/Cabasa.adg` |
+| `5` | 6 | a **Live Pack / library root** | `/Applications/…/Core Library/Racks/Drum Racks/Electronic/DS Drum Rack.adg`, `~/Music/Ableton/Factory Packs/Latin Percussion/Drums/Instrument Kits/Cabasa.adg` |
 
 **The rule for an export that must open on a machine that is not Paul's:**
 
@@ -819,7 +819,7 @@ says which one Live trusts, and the five values in this file are:
    (`Foo Project/Foo.als` + `Foo Project/Samples/Imported/*`), or a zip of one.
 5. **Types 1, 5 and 7 are hazards, not options.** All 99 of them in this donor
    name a machine:
-   - `/Users/ford/Desktop/Ableton2 Project/…` — this machine only;
+   - `~/Desktop/Ableton2 Project/…` — this machine only;
    - `/../../../Users/ama/Desktop` and
      `/Volumes/data/tmp/trunk/Latin Percussion/…` — a **different user account**
      and a **pack-builder's volume**, baked into the Latin Percussion pack's own

@@ -3,12 +3,14 @@
 // two levels used). A room is no measure of the attack, the noise, the level or the lowest
 // bands, so only the steady harmonics count (and the bands, lightly). Run with the saxophones' report:
 //   node tools/fit/fit.mjs tenor-check --from <sax report.json> --base <the WIND table before>
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import sax from './sax.mjs';
 
 export default {
   ...sax, name: 'tenor-check', models: [2], carry: [], musts: [],
   range: { 2: [44, 76] }, tuneRange: { 2: [44, 76] },
-  ref: '/Users/ford/dev/stellate-ref/flutes-reeds/tenorsax-vcsl/Non-Vibrato',
+  ref: join(homedir(), 'dev/stellate-ref/flutes-reeds/tenorsax-vcsl/Non-Vibrato'),
   recordings: [{ match: /_NV_Main_.*_vl[23]_rr1\.wav$/, model: 2 }],
   dynOf: name => (name.match(/_vl([23])_/) || [])[1] === '3' ? 'ff' : 'mf',
   masks: { 'Non-Vibrato': { A: 0, T: 0, N: 0, L: 0 } },
