@@ -34,6 +34,23 @@ To play from a MIDI keyboard:
 4. Play a key.
    The chosen track sounds.
 
+## Keeping what you played
+
+Play the keys or pads, or use a MIDI keyboard. If you hear a phrase you want,
+choose its track and press **Keep** beside the tempo. Each track remembers
+five minutes of notes in memory. Closing the song clears them.
+
+* With the song playing, the notes go where you played them. If a part went
+  round several times, Keep takes the last complete pass with notes.
+* With the song stopped, Keep suggests the tempo and where the first beat
+  falls. Choose **Use this tempo**, **Half** or **Double**. A pickup starts
+  in the bar before the first beat. **Keep the song tempo** places the first
+  note at the start of the chosen part. **Cancel** leaves the song alone.
+
+The notes keep their strength and bends. The sustain pedal lengthens them.
+With MPE they keep pressure and slide too. One **Undo** takes back the notes
+and any change of tempo.
+
 ## Recording notes from the keys
 
 To write what you play into a part:

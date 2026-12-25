@@ -13,6 +13,13 @@ body.pl { background: var(--pl-ground) }
 .pl .play { width: 56px; min-height: 42px } .pl .bar .pl-b[aria-pressed=true] { --l: #ffd023; color: #1c1e21; background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--l) 45%, #fff), var(--l) 78%); box-shadow: 0 0 11px 1px color-mix(in srgb, var(--l) 75%, transparent), 0 0 0 1px color-mix(in srgb, var(--l) 72%, #000) } .pl .bar .play[aria-pressed=true] { --l: #4fe08a }
 .lcd { display: flex; align-items: stretch; height: 44px; background: var(--pl-dark); color: #fff; border-radius: 11px; box-shadow: 0 2px 5px rgba(0,0,0,.5) inset, 0 1px 0 #fff; font-variant-numeric: tabular-nums; overflow: hidden }
 .lcd > * { display: flex; align-items: center; padding: 0 14px !important; font-size: 14px; font-weight: 500 }
+.pl .lcd [data-k] { min-width: 44px; min-height: 44px; justify-content: center; touch-action: manipulation }
+.pl .lcd [data-k=tempo-menu] { padding: 0 !important }
+.pl .lcd [data-k=tap-tempo] { min-width: 7ch }
+@media (max-width: 480px) {
+  .pl .lcd .pos { min-width: 52px; font-size: 15px }
+  .pl .lcd > [data-k] { padding-inline: 6px !important }
+}
 .lcd .pos { font-size: 19px; font-weight: 600; min-width: 74px }
 .pl .lcd button { color: #e3e6e6 } .pl .lcd button:hover { background: #3a3f45; color: #fff }
 .pl .lcd :focus-visible { outline-color: #fff; outline-offset: -4px }

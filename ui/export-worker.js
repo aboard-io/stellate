@@ -23,6 +23,11 @@ self.onmessage = async e => {
       progress: (/** @type {number} */ p) => { if (p - last >= 0.005 || p === 1) { last = p; self.postMessage({ progress: p }); } },
       rest: () => Date.now() - breath < 100 ? undefined : new Promise(ok => setTimeout(() => { breath = Date.now(); ok(undefined); }, 0)), // (so a stop is heard)
     });
+    if (r && d.job.printTrack != null) {
+      // The 32-bit writer keeps its WAV header separate from the PCM.
+      self.postMessage({ done: new Blob(r.files[0].parts.slice(1)) });
+      return;
+    }
     self.postMessage(r ? { done: X.packed(r, d.job) } : { stopped: true });
   } catch (err) { self.postMessage({ error: String(err && /** @type {any} */ (err).message || err) }); }
 };

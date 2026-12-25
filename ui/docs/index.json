@@ -640,6 +640,14 @@
     "text": "The menu of a track"
    },
    {
+    "id": "freezing-a-track",
+    "text": "Freezing a track"
+   },
+   {
+    "id": "bouncing-in-place",
+    "text": "Bouncing in place"
+   },
+   {
     "id": "adding-and-removing-a-track",
     "text": "Adding and removing a track"
    },
@@ -1152,6 +1160,10 @@
    {
     "id": "playing-from-the-keys",
     "text": "Playing from the keys"
+   },
+   {
+    "id": "keeping-what-you-played",
+    "text": "Keeping what you played"
    },
    {
     "id": "recording-notes-from-the-keys",
@@ -16776,6 +16788,10 @@
     "text": "song.swing"
    },
    {
+    "id": "song-taptempo",
+    "text": "song.tapTempo"
+   },
+   {
     "id": "song-tuning",
     "text": "song.tuning"
    },
@@ -17280,6 +17296,14 @@
     "text": "track.auxOut"
    },
    {
+    "id": "track-bounceinplace",
+    "text": "track.bounceInPlace"
+   },
+   {
+    "id": "track-capture",
+    "text": "track.capture"
+   },
+   {
     "id": "track-clock",
     "text": "track.clock"
    },
@@ -17314,6 +17338,10 @@
    {
     "id": "track-follow",
     "text": "track.follow"
+   },
+   {
+    "id": "track-freeze",
+    "text": "track.freeze"
    },
    {
     "id": "track-groove",
@@ -17446,6 +17474,10 @@
    {
     "id": "track-tuning",
     "text": "track.tuning"
+   },
+   {
+    "id": "track-unfreeze",
+    "text": "track.unfreeze"
    },
    {
     "id": "track-vca",

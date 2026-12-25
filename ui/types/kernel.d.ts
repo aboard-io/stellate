@@ -65,6 +65,7 @@ interface LossRoute {
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number; inserts?: any[] }
 interface Track {
+  freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   lossSends?: number[];
@@ -119,7 +120,7 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; fx: SongFx[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; fx: SongFx[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {

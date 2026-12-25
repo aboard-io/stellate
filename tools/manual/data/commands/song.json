@@ -9,6 +9,14 @@
   "documents"
  ],
  "commands": {
+  "song.tapTempo": {
+   "about": "Call once on each beat. The second call sets the tempo and the next calls steady it. Undo takes back the whole run.",
+   "why": "The time between calls sets the tempo.",
+   "see": [
+    "song.bpm",
+    "timeline"
+   ]
+  },
   "disk.delete": {
    "about": "Deletes a saved song from the disk box. The song that is open stays open.",
    "args": {

@@ -342,6 +342,13 @@ const withGrooves = (k, v) => {
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
 const playedSong = (/** @type {any} */ whole) => {
+  const current = whole === M.song;
+  // A bar tempo lands in one block. An ordinary fader edit glides for
+  // two seconds. This constant map exists only in the playback copy.
+  if (current && M.tappedBpm && whole.bpm === M.tappedBpm && !whole.tempo?.length) {
+    whole = { ...whole, tempo:[{ bar:0, bpm:whole.bpm }] };
+  }
+  if (M.playFrozen) whole = M.playFrozen(whole);
   const H = /** @type {any} */ (M).hosts;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
   const s = whole?.labs ? { ...whole } : whole; if (whole?.labs) delete s.labs;
@@ -352,9 +359,9 @@ const playedSong = (/** @type {any} */ whole) => {
       music.scenes = s.scenes.map((/** @type {any} */ {picture, ...sc}) => sc);
       music.sections = s.sections.map((/** @type {any} */ {picture, entrance, ...sec}) => sec);
     }
-    return H ? H.expand(music) : music;
+    return H ? H.expand(music,current) : music;
   }
-  return H ? H.expand(s) : s;
+  return H ? H.expand(s,current) : s;
 };
 M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGrooves);
 // what the engine has: the song as last sent (a copy), so an edit to patches alone goes as setValues, its changed values
@@ -551,6 +558,16 @@ async function fetchSong(why) {
   if (!json || json === 'null') return; // (it has none yet)
   if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; const next = H ? H.strip(got, M.song) : got;
     const current = /** @type {any} */ (M.song);
+    if (M.tappedBpm && !current.tempo?.length) {
+      if (current.tempo) next.tempo = current.tempo;
+      else delete next.tempo;
+    }
+    if (current.tracks.some((/** @type {Track} */ tr) => tr.freeze)) {
+      current.tracks.forEach((/** @type {Track} */ tr, /** @type {number} */ t) => {
+        if (tr.freeze) next.tracks[t] = tr;
+      });
+      next.automation = current.automation;
+    }
     if (current.labs) next.labs = current.labs;
     if (current.film) {
       next.film = current.film;
@@ -636,6 +653,9 @@ function applyParams(p) { // host automation and perform ramps: ops for the scre
     const q = M.PARAMS[i];
     if (q.track != null && !s.tracks[q.track]) continue;
     if (q.track != null && (s.tracks[q.track].host || { id: 'rack' }).id !== 'rack') continue; // (a studio's parts: their levels are worked out from the track's, never the other way)
+    // A print has neutral patch and EQ values. Never write them back over the source.
+    if (q.track != null && s.tracks[q.track].freeze &&
+        !['level','pan','sends'].includes(String(q.at[0]))) continue;
     if (M.paramGet(s, i) === p[i]) continue;
     const path = paramPath(s, i);
     if (guard && guard.size) {
@@ -690,7 +710,7 @@ function onStatus(raw) {
   if (M.song && !privatePlayback()) {
     /** @type {EngineOp[]} */
     const ops = [];
-    M.song.tracks.forEach((tr, t) => { if (t < n && st.cur[t] !== tr.cur && tr.patterns[st.cur[t]]) ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); });
+    M.song.tracks.forEach((tr, t) => { if (!tr.freeze && t < n && st.cur[t] !== tr.cur && tr.patterns[st.cur[t]]) ops.push({ op: 'set', path: ['tracks', t, 'cur'], value: st.cur[t] }); });
     if (ops.length) { if (M.onEngineOps) M.onEngineOps(ops); else ops.forEach(op => { M.song.tracks[+op.path[1]].cur = op.value; }); }
   }
   st.queued.forEach((q, t) => { M.trackState[t].queued = q; });
@@ -934,9 +954,12 @@ M.stop = () => call('stop');
 const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
 M.noteOn = (t, note, vel = 100) => toParts('noteOn', t, note, vel);
 M.noteOff = (t, note) => toParts('noteOff', t, note);
-M.liveNoteOn = (t, note, vel = 100) => toParts('liveNoteOn', t, note, vel);
-M.liveNoteOff = (t, note) => toParts('liveNoteOff', t, note);
-M.keyIn = (t, key, vel = 100) => toParts('keyIn', t, key, vel, 64); // (vel 0: the key up)
+M.liveNoteOn = (t, note, vel = 100) => { M.playedKey?.(t, note, vel); return toParts('liveNoteOn', t, note, vel); };
+M.liveNoteOff = (t, note) => { M.playedKey?.(t, note, 0); return toParts('liveNoteOff', t, note); };
+M.keyIn = (t, key, vel = 100, captured = false) => {
+  if (!captured) M.playedKey?.(t, key, vel, true);
+  return toParts('keyIn', t, key, vel, 64);
+};
 M.allOff = () => call('allOff');
 M.allOffSoft = () => call('allOffSoft');
 M.say = t => call('say', t);

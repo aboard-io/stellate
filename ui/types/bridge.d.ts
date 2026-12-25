@@ -86,6 +86,9 @@ interface S88Model {
   keyFocus: ((on: boolean) => any) | null;
 
   // the song to the engine
+  tappedBpm?: number;
+  playedKey?(t:number, key:number, velocity:number, zones?:boolean): void;
+  playFrozen?(song:Song): Song;
   songForEngine(source?: Song): string;
   previewing?: (owner?: string) => boolean;
   stopPreview?: () => void;
@@ -191,7 +194,8 @@ interface S88Model {
   sampleRate(): number; stepSamples(): number;
   play(): Promise<any>; stop(): Promise<any>;
   noteOn(t: number, note: number, vel?: number): Promise<any>; noteOff(t: number, note: number): Promise<any>;
-  liveNoteOn(t: number, note: number, vel?: number): Promise<any>; liveNoteOff(t: number, note: number): Promise<any>; keyIn(t: number, key: number, vel?: number): Promise<any>;
+  liveNoteOn(t: number, note: number, vel?: number): Promise<any>; liveNoteOff(t: number, note: number): Promise<any>;
+  keyIn(t: number, key: number, vel?: number, captured?: boolean): Promise<any>;
   allOff(): Promise<any>; allOffSoft(): Promise<any>;
   say(t: number): Promise<any>;
   select(t: number): Promise<any>;

@@ -46,6 +46,10 @@ Table: The menu of a track
 
 | Item | Function |
 | --- | --- |
+| **Freeze track** | Plays a take in place of the instrument and effects. |
+| **Unfreeze track** | Brings back the original track. |
+| **Bounce in place** | Makes an audio track and mutes the original. |
+| **Bounce this part in place** | Makes a copy of the chosen part as audio. |
 | **Change the sound** | Opens the finder at the sounds. |
 | **Rename** | Changes the name. |
 | **Change over the song** | Draws [a line](automation.md) that moves a control during the song. |
@@ -53,6 +57,26 @@ Table: The menu of a track
 | **Duplicate** | Adds a copy of the track, with its notes and its sound. |
 | **Move up**, **Move down** | Move the track one place. |
 | **Remove** | Removes the track and its notes. |
+
+## Freezing a track
+
+Open the three dots at the top of the drawer and choose **Freeze track**.
+The track plays a recording of itself. Its instruments, inserts and EQ are
+in the recording. The fader, pan, sends and their changes over the song
+still work. The group, returns and master still run as you listen.
+
+The head says **Frozen**. If the tempo changes, or you edit the track
+that keys a compressor, it says **Out of date**. Choose **Freeze track**
+again to hear the change. Choose **Unfreeze track** to go back to the
+original. Editing its notes, sound or effects unfreezes it in the same step.
+
+## Bouncing in place
+
+Choose **Bounce in place** in that menu. A new audio track appears beside
+the original, which is now muted. To take just one part, select the part
+first and choose **Bounce this part in place**. The recording starts on
+that part and includes the sound that dies away after it, up to 30 seconds.
+**Undo** removes the copy and puts the old track back as it was.
 
 ## Adding and removing a track
 

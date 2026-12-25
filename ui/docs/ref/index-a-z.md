@@ -172,6 +172,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Booleans](../spl-types.md#booleans), Types and values
 - [both](ref-articulations.md#both), Articulations
 - [Both sides at once](../effects.md#both-sides-at-once), The effect block
+- [Bouncing in place](../tracks.md#bouncing-in-place), Tracks
 - [Brass](ref-articulations.md#brass), Articulations
 - [BRASS](ref-operators.md#brass), Operators
 - [Brass](ref-wavetables.md#brass), Wave sets
@@ -493,6 +494,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Four pads, four counts](../rhythm.md#four-pads-four-counts), Rhythm from numbers
 - [Four voices](../chips.md#four-voices), Chip sounds and the music driver
 - [free](ref-articulations.md#free), Articulations
+- [Freezing a track](../tracks.md#freezing-a-track), Tracks
 - [FREQ SHIFT](ref-inserts.md#freq-shift), Insert effects
 - [Functions](../spl-functions.md)
 - [Functions](../spl-mangles.md#functions), The mangle block
@@ -591,6 +593,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [Keeping a copy](../files.md#keeping-a-copy), Songs and files
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
+- [Keeping what you played](../midi.md#keeping-what-you-played), MIDI
 - [Key zone](../song-format.md#key-zone), The song format
 - [Keyboard shortcuts](ref-keys.md)
 - [Keys](../recording.md#keys), Recording audio

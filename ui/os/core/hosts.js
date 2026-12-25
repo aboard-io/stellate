@@ -446,11 +446,21 @@ const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   return { ...got, tracks: got.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => dry(sounds(tr, back, song.tracks[t]))), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
-const expand = song => asNets(studios(song));
+const expand = (song, current = song === (M() || {}).song) => asNets(studios(song,current));
+/** Which stems belong to one studio, including its private bus when there is one.
+ * @param {any} song @param {number} t */
+const printOutputs = (song,t) => {
+  const map = new Map();
+  const out = studios(song,false,map), slot = map.get(t);
+  if (!slot) return { parts:[t] };
+  const bus = out.tracks[t].out;
+  if (bus > (song.groups || []).length) return { group:bus-1 };
+  return { parts:slot.parts.map((/** @type {any} */ p) => p.i) };
+};
 /** @param {any} song @returns {any} the same object when no track is a studio of several parts */
-const studios = song => {
-  if (!hosted(song)) { if (last.size && song === (M() || {}).song) last = new Map(); return song; }
-  const n = song.tracks.length, max = (M() && M().MAX_TRACKS) || 8, maxG = (M() && M().MAX_GROUPS) || 4, map = new Map();
+const studios = (song, current = song === (M() || {}).song, map = new Map()) => {
+  if (!hosted(song)) { if (last.size && current) last = new Map(); return song; }
+  const n = song.tracks.length, max = (M() && M().MAX_TRACKS) || 8, maxG = (M() && M().MAX_GROUPS) || 4;
   const out = { ...song, tracks: song.tracks.slice(), scenes: (song.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: Array.from({ length: n }, (_, i) => (s.pats || [])[i] ?? -1) })) };
   const list = (/** @type {string} */ k) => { if (out[k] === song[k]) out[k] = (song[k] || []).slice(); return out[k]; };
   song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
@@ -486,7 +496,7 @@ const studios = song => {
     const short = b.tracks.length - take.length, note = short ? 'The song has ' + max + ' tracks at most, so ' + short + ' of its ' + b.tracks.length + ' parts ' + (short > 1 ? 'are' : 'is') + ' not heard' : b.group && !room ? 'The song\'s four buses are used, so its own bus effects are not heard' : '';
     map.set(t, { t, parts: idx.map((/** @type {number} */ i, /** @type {number} */ k) => ({ i, key: b.keys[k] })), short, note });
   });
-  if (song === (M() || {}).song) last = map;
+  if (current) last = map;
   return out;
 };
 /** what the engine gives back (notes recorded), as the song keeps it: the parts gone, the first part's notes as they were played @param {any} got @param {any} song */
@@ -745,7 +755,7 @@ root.S88Hosts = {
   saved, save, saveState, forget, SLOTS,
   rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps,
   takeOffOps, stateOps, soundOps, brought, params, assignOps, releaseOps, setOps, fromNorm,
-  LANE_STEP, automation, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read,
+  LANE_STEP, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps
 };
 if (root.S88) root.S88.hosts = root.S88Hosts; // (the bridge sends the engine what expand() makes of a song)

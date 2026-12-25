@@ -125,9 +125,18 @@ The button at the head of the row chooses how the tempo moves inside each bar: *
 
 ## Changing the tempo and the swing of the whole song
 
-To change the tempo:
+Tap the number in the bar on each beat, or press **F8**. Two taps set the tempo.
+Keep tapping to steady it. Miss a beat or pause to start again.
+One **Undo** takes back the run. A recording locked to the bars follows the change.
 
-1. Click the tempo in the bar, such as 104 bpm.
+To tap with a pad, open the arrow beside the number and choose **Choose a MIDI pad for tempo**.
+Strike the pad once to choose it. From then on it sets the tempo instead of playing a note.
+Use the same menu to give the pad back.
+
+To enter a number, choose **Type a tempo** under the arrow.
+To change the tempo by ear:
+
+1. Click the arrow beside the tempo in the bar, such as 104 bpm.
    A small menu opens, with **Tempo** and **Swing**.
 2. Drag **Tempo**.
    The song changes speed at once.

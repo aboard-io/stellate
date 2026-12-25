@@ -109,6 +109,46 @@ async function carry(job) {
     zone: s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : null }));
 }
 
+// Render in the export worker and carry back float samples in take-sized parts.
+async function printTake(source,t,from,to) {
+  const rate = M.sampleRate();
+  const job = plan(source,{ range:'bars', from, to, format:'32f', tail:30,
+    rate:[44100,48000,96000].includes(rate) ? rate : 48000 });
+  if (job.error) throw new Error(job.error);
+  job.printTrack = t;
+  if (source.tracks[t].host && M.hosts) job.outputs = M.hosts.printOutputs(M.playFrozen(source),t);
+  await carry(job);
+  const roms = await root.S88Web.exportRoms(), w = new Worker('export-worker.js');
+  try {
+    const data = await new Promise((ok,no) => {
+      w.onmessage = e => {
+        if (e.data.error) no(new Error(e.data.error));
+        if (e.data.done) ok(e.data.done);
+      };
+      w.onerror = e => no(new Error(e.message));
+      w.postMessage({ roms, job });
+    });
+    if (M.song.tracks[t] == null) return false;
+    const size = 65536 * 8;
+    if (root.S88Takes) {
+      await root.S88Takes.ready();
+      const meta = { name:source.tracks[t].name, rate:job.rate, bpm:source.bpm };
+      return await root.S88Takes.put(0,meta,data.size/8,async k =>
+        new Float32Array(await data.slice(k*size,(k+1)*size).arrayBuffer()));
+    }
+    let id = 0;
+    for (let i = 0; i < data.size; i += size) {
+      const pcm = b64(new Uint8Array(await data.slice(i,i+size).arrayBuffer()));
+      id = await M.call('audioPut',id,{ name:source.tracks[t].name, rate:job.rate,
+        bpm:source.bpm, more:i ? 1 : 0, open:i+size < data.size ? 1 : 0 },pcm);
+      if (!(id > 0)) return false;
+    }
+    await M.refreshTakes();
+    return id;
+  } finally { w.terminate(); }
+}
+if (root.S88App) root.S88App.printTake = printTake;
+
 function save(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();

@@ -53,6 +53,7 @@ Table: Commands on this page
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
 | [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
+| [`song.tapTempo`](#song-taptempo) | Call once on each beat. |
 | [`song.tuning`](#song-tuning) | Chooses the tuning of the whole song from the list that comes with STELLATE. |
 | [`tempo.clear`](#tempo-clear) | Makes the tempo one all through: it takes away every point of the curve and the swell. |
 | [`tempo.point`](#tempo-point) | Puts a point on the tempo curve: the tempo at a bar. |
@@ -1144,6 +1145,18 @@ song.swing: was 50, now 58
 ```
 
 See also: [`song.bpm`](cmd-song.md#song-bpm), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`track.human`](cmd-track.md#track-human).
+
+## song.tapTempo
+
+```text
+song.tapTempo
+```
+
+Call once on each beat. The second call sets the tempo and the next calls steady it. Undo takes back the whole run.
+
+This command has no example here. The time between calls sets the tempo.
+
+See also: [`song.bpm`](cmd-song.md#song-bpm), [The page of the song](../timeline.md).
 
 ## song.tuning
 

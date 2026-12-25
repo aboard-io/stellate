@@ -7347,6 +7347,9 @@
     "song.swing": [
       "value"
     ],
+    "song.tapTempo": [
+      "value"
+    ],
     "song.tuning": [
       "value"
     ],
@@ -8087,6 +8090,18 @@
       "t",
       "value"
     ],
+    "track.bounceInPlace": [
+      "t",
+      "from",
+      "to",
+      "value"
+    ],
+    "track.capture": [
+      "t",
+      "tempo",
+      "bar",
+      "value"
+    ],
     "track.clock": [
       "value"
     ],
@@ -8117,6 +8132,10 @@
       "value"
     ],
     "track.follow": [
+      "t",
+      "value"
+    ],
+    "track.freeze": [
       "t",
       "value"
     ],
@@ -8254,6 +8273,10 @@
       "value"
     ],
     "track.tuning": [
+      "value"
+    ],
+    "track.unfreeze": [
+      "t",
       "value"
     ],
     "track.vca": [
