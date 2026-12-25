@@ -5,6 +5,7 @@
 #include "Moth.h"
 #include "AdvanceNotice.h"
 #include "Pitch.h"
+#include "SurgicalEq.h"
 #include "Aquarium.h"
 #include "Shaper.h"
 #include "Fx.h"
@@ -84,6 +85,7 @@ public:
         delete ringSpent;
         delete aqStore.exchange(nullptr);
         delete mothStore.exchange(nullptr);
+        delete surgicalStore.exchange(nullptr);
         delete fixStore.exchange(nullptr);
         delete noticeStore.exchange(nullptr);
         delete packStore.exchange(nullptr);
@@ -128,10 +130,23 @@ public:
     bool hasAquarium() const { return aquarium != nullptr || aqStore.load(std::memory_order_acquire) != nullptr; }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
+        if (s.type == INS_SURGICAL && !s.on) {
+            // A live input can be sounding with the transport stopped.
+            if (heldType == s.type && bypass < 1) return true;
+            if (surgical) surgical->reset();
+            heldType = INS_OFF;
+            bypass = 1;
+            return false;
+        }
         if (s.on || !running || s.type != heldType) heldType = s.on ? s.type : INS_OFF;
         return s.on || (heldType != INS_OFF && bypassLine.get());
     }
-    void listen(bool on) { difference = on; }
+    // 0 normal, 1 input minus output, 2..9 a temporary band audition.
+    void listen(int mode) {
+        difference = mode == 1;
+        audition = mode >= 2 && mode <= 9 ? mode - 2 : -1;
+    }
+    float bandMove(int i) const { return surgical ? surgical->move(i) : 0; }
     void routed(float* scratch, int delay, const InsertSlot& s, float* L, float* R, int n, const Clock& clk,
                 uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* sink = nullptr);
     void tapGlass() { tapped = true; }
@@ -212,6 +227,10 @@ private:
     bool uHave = false;
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;
+    int audition = -1;
+    std::unique_ptr<SurgicalEq> surgical;
+    std::atomic<SurgicalEq*> surgicalStore { nullptr };
+    std::atomic<bool> surgicalAsked { false };
     std::unique_ptr<intone::Fix> fix;
     std::atomic<intone::Fix*> fixStore { nullptr };
     std::atomic<bool> fixAsked { false };

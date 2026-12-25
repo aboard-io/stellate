@@ -137,6 +137,30 @@ const KINDS = {
     return { params, all: DM.params(base.tracks[0]).map(p => p.key), presets: bank(params, songs) };
   },
   effect(e) {
+    if (e.face) {
+      const sheet = W.S88Effect.sheet(W.S88Micro.NATIVE_FACES[e.face]);
+      const presets = [{ name: 'Flat', values: {} }, ...sheet.presets];
+      const ins = ['tracks', 0, 'inserts', 0];
+      const songs = presets.map(({ name, values }) => {
+        const p = sheet.params.map(q => values[q.k] ?? q.def);
+        const song = single({ name: e.face, inserts: [M.insert({ type: e.face, p, on: 1 })] });
+        Object.assign(song.mix, { limiter: 0, consoleOn: 0 });
+        song.tracks[0].level = 90.5;
+        return { name, song };
+      });
+      const params = sheet.params.map(q => ({
+        key: q.id, name: q.label, group: 'Band ' + (1 + Math.floor(q.k / 10)),
+        unit: q.unit, min: q.low, max: q.high,
+        ...(q.scale === 'exp' && { curve: 'log' }),
+        ...(q.marks && { names: Object.values(q.marks) }),
+        sets: [{ path: [...ins, 'p', q.k], t: [0, 100] }]
+      }));
+      params.push({ name: 'Mix', unit: '%', min: 0, max: 100,
+        sets: [{ path: [...ins, 'mix'], t: [0, 100] }] },
+        { name: 'On', unit: '', min: 0, max: 1, names: ['Off', 'On'],
+          sets: [{ path: [...ins, 'on'], t: [0, 1] }] });
+      return { params, sheet, presets: bank(params, songs) };
+    }
     const songs = e.presets.map(q => ({ name: q.name, song: single({ name: e.name.toUpperCase().slice(0, 14), inserts: q.chain.map((x, i) => ({ type: e.effect[i], p: x.p, steps: 65535, mix: x.mix, on: 1, ...(x.mode == null ? {} : { mode: x.mode }) })) }) }));
     for (const s of songs) { s.song.mix.limiter = 0; s.song.mix.consoleOn = 0; s.song.tracks[0].level = 90.5; }
     const params = e.effect.flatMap((type, k) => { const d = M.INSERT_TYPES.find(x => x.name === type), ins = ['tracks', 0, 'inserts', k], lead = k ? nice(type === 'VHS' ? 'Video' : type) + ' ' : '', word = s => (lead ? lead + String(s).toLowerCase() : nice(s));
@@ -155,7 +179,7 @@ for (const e of catalog.plugins) {
   const names = new Set(); for (const p of b.params) { if (names.has(p.name)) throw new Error(e.id + ': two knobs called ' + p.name); names.add(p.name); } const { presets: _p, racks: _r, rackPrefix: _x, kits: _k, drones: _d, assign: _a, names: _n, without: _o, ...about } = e;
   for (const p of b.params) delete p.field; shorts(b.params);
   if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
-  const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
+  const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.sheet && { sheet: b.sheet }), ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
   const tell = JSON.stringify({ kind: e.kind, all: b.all, covers: Object.fromEntries(b.params.map(p => [p.name, covers(p)])), reads: b.params.map(p => [0, .25, .5, .8, 1].map(x => V.text(p, x))) }); // (for tests/plugin-settings.test.mjs and plugins/settings-check.cpp: not built in)
   for (const [f, t] of [['plugin.json', meta], ['bank.txt', lines], ['settings.txt', tell]]) { const to = path.join(dir, f); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== t) fs.writeFileSync(to, t); }
   console.log(e.id.padEnd(18), String(b.params.length).padStart(3), 'knobs', String(b.presets.length).padStart(3), 'presets', String(Math.round(lines.length / 1024)).padStart(5), 'KB');

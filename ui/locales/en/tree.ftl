@@ -2625,6 +2625,9 @@ tree-freq = Freq
 # Choice for tracks.#.patch.strip.insert.type
 tree-freq-shift = Freq shift
 
+# The effect Surgical EQ
+tree-frequency = Frequency
+
 # Track > Pattern > Sub > Life
 tree-fresh = Fresh
 
@@ -3253,25 +3256,217 @@ tree-insert-1-p15 = Insert 1 P15
 tree-insert-1-p16 = Insert 1 P16
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p17 = Insert 1 P17
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p18 = Insert 1 P18
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p19 = Insert 1 P19
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p2 = Insert 1 P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p20 = Insert 1 P20
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p21 = Insert 1 P21
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p22 = Insert 1 P22
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p23 = Insert 1 P23
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p24 = Insert 1 P24
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p25 = Insert 1 P25
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p26 = Insert 1 P26
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p27 = Insert 1 P27
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p28 = Insert 1 P28
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p29 = Insert 1 P29
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p3 = Insert 1 P3
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p30 = Insert 1 P30
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p31 = Insert 1 P31
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p32 = Insert 1 P32
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p33 = Insert 1 P33
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p34 = Insert 1 P34
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p35 = Insert 1 P35
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p36 = Insert 1 P36
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p37 = Insert 1 P37
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p38 = Insert 1 P38
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p39 = Insert 1 P39
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p4 = Insert 1 P4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p40 = Insert 1 P40
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p41 = Insert 1 P41
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p42 = Insert 1 P42
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p43 = Insert 1 P43
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p44 = Insert 1 P44
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p45 = Insert 1 P45
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p46 = Insert 1 P46
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p47 = Insert 1 P47
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p48 = Insert 1 P48
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p49 = Insert 1 P49
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p5 = Insert 1 P5
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p50 = Insert 1 P50
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p51 = Insert 1 P51
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p52 = Insert 1 P52
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p53 = Insert 1 P53
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p54 = Insert 1 P54
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p55 = Insert 1 P55
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p56 = Insert 1 P56
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p57 = Insert 1 P57
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p58 = Insert 1 P58
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p59 = Insert 1 P59
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p6 = Insert 1 P6
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p60 = Insert 1 P60
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p61 = Insert 1 P61
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p62 = Insert 1 P62
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p63 = Insert 1 P63
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p64 = Insert 1 P64
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p65 = Insert 1 P65
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p66 = Insert 1 P66
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p67 = Insert 1 P67
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p68 = Insert 1 P68
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p69 = Insert 1 P69
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p7 = Insert 1 P7
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p70 = Insert 1 P70
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p71 = Insert 1 P71
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p72 = Insert 1 P72
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p73 = Insert 1 P73
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p74 = Insert 1 P74
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p75 = Insert 1 P75
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p76 = Insert 1 P76
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p77 = Insert 1 P77
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p78 = Insert 1 P78
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p79 = Insert 1 P79
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p8 = Insert 1 P8
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-1-p80 = Insert 1 P80
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-1-p9 = Insert 1 P9
@@ -3307,25 +3502,217 @@ tree-insert-2-p15 = Insert 2 P15
 tree-insert-2-p16 = Insert 2 P16
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p17 = Insert 2 P17
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p18 = Insert 2 P18
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p19 = Insert 2 P19
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p2 = Insert 2 P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p20 = Insert 2 P20
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p21 = Insert 2 P21
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p22 = Insert 2 P22
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p23 = Insert 2 P23
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p24 = Insert 2 P24
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p25 = Insert 2 P25
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p26 = Insert 2 P26
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p27 = Insert 2 P27
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p28 = Insert 2 P28
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p29 = Insert 2 P29
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p3 = Insert 2 P3
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p30 = Insert 2 P30
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p31 = Insert 2 P31
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p32 = Insert 2 P32
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p33 = Insert 2 P33
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p34 = Insert 2 P34
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p35 = Insert 2 P35
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p36 = Insert 2 P36
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p37 = Insert 2 P37
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p38 = Insert 2 P38
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p39 = Insert 2 P39
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p4 = Insert 2 P4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p40 = Insert 2 P40
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p41 = Insert 2 P41
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p42 = Insert 2 P42
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p43 = Insert 2 P43
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p44 = Insert 2 P44
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p45 = Insert 2 P45
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p46 = Insert 2 P46
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p47 = Insert 2 P47
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p48 = Insert 2 P48
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p49 = Insert 2 P49
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p5 = Insert 2 P5
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p50 = Insert 2 P50
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p51 = Insert 2 P51
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p52 = Insert 2 P52
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p53 = Insert 2 P53
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p54 = Insert 2 P54
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p55 = Insert 2 P55
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p56 = Insert 2 P56
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p57 = Insert 2 P57
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p58 = Insert 2 P58
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p59 = Insert 2 P59
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p6 = Insert 2 P6
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p60 = Insert 2 P60
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p61 = Insert 2 P61
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p62 = Insert 2 P62
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p63 = Insert 2 P63
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p64 = Insert 2 P64
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p65 = Insert 2 P65
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p66 = Insert 2 P66
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p67 = Insert 2 P67
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p68 = Insert 2 P68
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p69 = Insert 2 P69
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p7 = Insert 2 P7
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p70 = Insert 2 P70
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p71 = Insert 2 P71
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p72 = Insert 2 P72
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p73 = Insert 2 P73
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p74 = Insert 2 P74
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p75 = Insert 2 P75
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p76 = Insert 2 P76
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p77 = Insert 2 P77
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p78 = Insert 2 P78
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p79 = Insert 2 P79
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p8 = Insert 2 P8
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-2-p80 = Insert 2 P80
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-2-p9 = Insert 2 P9
@@ -3361,25 +3748,217 @@ tree-insert-3-p15 = Insert 3 P15
 tree-insert-3-p16 = Insert 3 P16
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p17 = Insert 3 P17
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p18 = Insert 3 P18
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p19 = Insert 3 P19
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p2 = Insert 3 P2
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p20 = Insert 3 P20
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p21 = Insert 3 P21
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p22 = Insert 3 P22
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p23 = Insert 3 P23
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p24 = Insert 3 P24
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p25 = Insert 3 P25
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p26 = Insert 3 P26
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p27 = Insert 3 P27
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p28 = Insert 3 P28
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p29 = Insert 3 P29
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p3 = Insert 3 P3
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p30 = Insert 3 P30
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p31 = Insert 3 P31
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p32 = Insert 3 P32
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p33 = Insert 3 P33
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p34 = Insert 3 P34
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p35 = Insert 3 P35
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p36 = Insert 3 P36
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p37 = Insert 3 P37
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p38 = Insert 3 P38
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p39 = Insert 3 P39
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p4 = Insert 3 P4
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p40 = Insert 3 P40
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p41 = Insert 3 P41
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p42 = Insert 3 P42
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p43 = Insert 3 P43
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p44 = Insert 3 P44
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p45 = Insert 3 P45
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p46 = Insert 3 P46
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p47 = Insert 3 P47
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p48 = Insert 3 P48
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p49 = Insert 3 P49
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p5 = Insert 3 P5
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p50 = Insert 3 P50
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p51 = Insert 3 P51
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p52 = Insert 3 P52
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p53 = Insert 3 P53
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p54 = Insert 3 P54
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p55 = Insert 3 P55
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p56 = Insert 3 P56
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p57 = Insert 3 P57
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p58 = Insert 3 P58
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p59 = Insert 3 P59
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p6 = Insert 3 P6
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p60 = Insert 3 P60
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p61 = Insert 3 P61
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p62 = Insert 3 P62
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p63 = Insert 3 P63
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p64 = Insert 3 P64
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p65 = Insert 3 P65
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p66 = Insert 3 P66
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p67 = Insert 3 P67
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p68 = Insert 3 P68
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p69 = Insert 3 P69
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p7 = Insert 3 P7
 
 # Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p70 = Insert 3 P70
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p71 = Insert 3 P71
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p72 = Insert 3 P72
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p73 = Insert 3 P73
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p74 = Insert 3 P74
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p75 = Insert 3 P75
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p76 = Insert 3 P76
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p77 = Insert 3 P77
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p78 = Insert 3 P78
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p79 = Insert 3 P79
+
+# Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p8 = Insert 3 P8
+
+# Choice for tracks.#.patch.mod.#.dst
+tree-insert-3-p80 = Insert 3 P80
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-insert-3-p9 = Insert 3 P9
@@ -8064,6 +8643,9 @@ tree-sung = Sung
 # Choice for oscillator waveform
 tree-supersaw = Supersaw
 
+# Choice for tracks.#.patch.strip.insert.type
+tree-surgical-eq = Surgical EQ
+
 # Track > Sound
 tree-surreal-hybrid = Surreal hybrid
 
@@ -8699,6 +9281,9 @@ tree-tricks = Tricks
 
 # Picture > Channel
 tree-trig = Trig
+
+# The effect Surgical EQ
+tree-trigger = Trigger
 
 # Mix
 tree-trim = Trim

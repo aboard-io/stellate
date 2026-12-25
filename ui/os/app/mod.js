@@ -49,7 +49,7 @@ const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.s
 // a route's amount in its unit (section 31: a pitch in cents, the cutoff in semitones, a level in dB)
 /** @type {(m: Partial<Route> | null | undefined) => RouteUnit} */
 const unitOf = m => M.routeUnit ? M.routeUnit(m && m.dst != null ? m.dst : 'OFF') : { show: a => a, unshow: v => v, min: -100, max: 100, step: 1, fmt: v => C.fmt.signed(Math.round(v)), unit: '%' };
-// (spec 73) a USER insert's P5..P16 listed only where the insert has that knob
+// List higher insert destinations only where the insert has that knob.
 /** @type {(id: string, t?: number) => boolean} */
 const destShown = (id, t) => { const m = /^INSERT (\d) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && D.insertParams(x, M.song).length >= +m[2]; };
 A.destShown = destShown;
@@ -214,7 +214,7 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (cmd === 'fx.feed') id = 'FEED ' + 'ABC'[a.k | 0]; // (song-wide: a track's route or lane moves it; the selected track's)
   else if (cmd === 'track.width') id = 'TRACK WIDTH';
   else if (cmd === 'fx.param' && a.j >= 0 && a.j < 4) id = 'FX ' + 'ABC'[a.k | 0] + ' P' + ((a.j | 0) + 1); // (song-wide, as FEED)
-  else if (cmd === 'insert.param' && a.k >= 0 && a.k < 16) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
+  else if (cmd === 'insert.param' && a.k >= 0 && a.k < 80) id = 'INSERT ' + ((a.slot | 0) + 1) + ' P' + (a.k + 1);
   else if (cmd === 'insert.mix') id = 'INSERT ' + ((a.slot | 0) + 1) + ' MIX';
   else if (cmd === 'lfo.pos') id = 'LFO ' + ((a.k | 0) + 1) + ' SHAPE'; // (a CUBE LFO's place in its set)
   else if (cmd === 'lfo.rate' || cmd === 'lfo.delay' || cmd === 'lfo.glide' || cmd === 'lfo.depth') id = 'LFO ' + ((a.k | 0) + 1) + ({ 'lfo.rate': ' RATE', 'lfo.delay': ' DELAY', 'lfo.glide': ' GLIDE', 'lfo.depth': ' AMOUNT' }[cmd]);

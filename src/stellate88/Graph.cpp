@@ -243,7 +243,7 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
     for (size_t s = 0; s < P.slots.size(); ++s) Walk::go(int(s), P, mark, P.order);
     for (size_t s = 0; s < P.slots.size(); ++s) { // (each setting at the most any corner or cord gives it)
         const auto& q = P.slots[s]; if (!q.d->spread) continue;
-        float top[16] = {};
+        float top[unit::maxIn] = {};
         for (size_t i = 0; i < q.d->in.size(); ++i) {
             const int k = unit::fxSetting(q.d->in[i].name); if (k < 0) continue;
             for (int c = 0; c < N.corners; ++c) top[k] = std::max(top[k], fromNorm(q.d->in[i], N.row[c][size_t(q.num) + i]));

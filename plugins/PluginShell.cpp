@@ -238,8 +238,14 @@ const Product& product() { static const Product p; return p; }
 // =============================================================================== the processor
 class ShellProcessor : public juce::AudioProcessor, private juce::Timer {
 public:
-    ShellProcessor() : AudioProcessor(product().effect() ? BusesProperties().withInput("Input", juce::AudioChannelSet::stereo(), true).withOutput("Output", juce::AudioChannelSet::stereo(), true)
-                                                         : BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)), is(product()) {
+    static BusesProperties buses() {
+        const auto stereo = juce::AudioChannelSet::stereo();
+        BusesProperties b;
+        if (product().effect()) b = b.withInput("Input", stereo, true);
+        if (product().id == "surgical-eq") b = b.withInput("Hears", stereo, false);
+        return b.withOutput("Output", stereo, true);
+    }
+    ShellProcessor() : AudioProcessor(buses()), is(product()) {
         done.assign(is.knobs.size(), 0.f); held.assign(is.knobs.size(), 0); moved = std::vector<Moved>(is.knobs.size()); said = std::vector<Said>(is.knobs.size());
         juce::AudioProcessorParameterGroup tree; juce::AudioProcessorParameterGroup* group = nullptr; // (a group is a module of the page: plugins/bake.mjs keeps each together)
         for (size_t i = 0; i < is.knobs.size(); ++i) {
@@ -283,13 +289,17 @@ public:
     juce::AudioProcessorEditor* createEditor() override;
     bool isBusesLayoutSupported(const BusesLayout& l) const override {
         const auto stereo = juce::AudioChannelSet::stereo(), mono = juce::AudioChannelSet::mono();
+        if (l.inputBuses.size() > 1) {
+            const auto& side = l.inputBuses[1];
+            if (!side.isDisabled() && side != mono && side != stereo) return false;
+        }
         return l.getMainOutputChannelSet() == stereo && (!is.effect() || l.getMainInputChannelSet() == stereo || l.getMainInputChannelSet() == mono);
     }
 
     void prepareToPlay(double rate, int block) override {
         const std::lock_guard<std::recursive_mutex> lock(mu);
         room = std::max(64, block);
-        input.setSize(2, room);
+        input.setSize(getBusCount(true) > 1 ? 3 : 2, room);
         for (auto& d : dry) d.assign(DRY, 0.f);
         dryAt = 0; wet = -1; rolling = false; late.clear(); early = 0;
         if (west) { west->prepare(rate); return; }
@@ -689,7 +699,19 @@ private:
                     input.copyFrom(0, 0, buffer, 0, at, len);
                     input.copyFrom(1, 0, buffer, getMainBusNumInputChannels() > 1 ? 1 : 0, at, len);
                     for (size_t c = 0; c < 2; ++c) for (int i = 0; i < len; ++i) dry[c][(dryAt + uint32_t(i)) % DRY] = input.getSample(int(c), i);
-                    e.setInput(input.getReadPointer(0), input.getReadPointer(1));
+                    // Copy before writing either output. With a mono main input,
+                    // the second output can share storage with the sidechain.
+                    const auto side = getBusCount(true) > 1 ? getChannelCountOfBus(true, 1) : 0;
+                    if (side) {
+                        const int firstKey = getMainBusNumInputChannels();
+                        input.copyFrom(2, 0, buffer, firstKey, at, len);
+                        if (side == 2) {
+                            input.addFrom(2, 0, buffer, firstKey + 1, at, len);
+                            input.applyGain(2, 0, len, .5f);
+                        }
+                    }
+                    e.setInput(input.getReadPointer(0), input.getReadPointer(1),
+                               side ? input.getReadPointer(2) : nullptr);
                 }
                 e.process(l + at, r + at, nullptr, len, events.data(), nm);
                 if (is.effect()) e.setInput(nullptr, nullptr);
@@ -794,6 +816,8 @@ public:
     }
     ~ShellEditor() override {
         if (proc.studio) proc.studio->engine().taps().stopAll();
+        if (proc.studio && proc.is.id == "surgical-eq")
+            proc.studio->command({ s88::Command::InsertListen, 0, 0, 0, 0 });
     }
     void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xfff4f1ea)); }
     void resized() override { web.setBounds(getLocalBounds()); proc.width = getWidth(); }
@@ -833,6 +857,19 @@ private:
             bool moved = seen.size() != proc.params.size(); seen.resize(proc.params.size());
             for (size_t k = 0; k < seen.size(); ++k) if (const float v = proc.params[k]->get(); v != seen[k] || moved) { seen[k] = v; moved = true; }
             if (moved) o->setProperty("p", stands()); o->setProperty("program", proc.program.load()); o->setProperty("changes", proc.changes.load());
+            if (proc.studio && proc.is.id == "surgical-eq") {
+                o->setProperty("rate", proc.getSampleRate());
+                const auto st = proc.studio->engine().status();
+                if (st.insertNowCount > 0) {
+                    const auto& now = st.insertNow[0];
+                    juce::Array<juce::var> row;
+                    row.add(now.track);
+                    row.add(now.slot);
+                    row.add(double(now.mix));
+                    for (int i = 0; i < now.count; ++i) row.add(double(now.p[i]));
+                    o->setProperty("row", juce::var(row));
+                }
+            }
             o->setProperty("loud", double(proc.loud.load())); o->setProperty("hold", proc.holding.load());
             return juce::var(o);
         }
@@ -849,6 +886,10 @@ private:
         if (cmd == "note") { proc.note(int(num(1, 60)), int(num(2, 0))); return true; }
         if (cmd == "hold") { proc.hold(num(1, 0) != 0); return true; }
         if (cmd == "status") return utf8(proc.status());
+        if (cmd == "insertListen" && proc.studio && proc.is.effect()) {
+            const int mode = std::clamp(int(num(1, 0)), 0, 9);
+            return proc.studio->command({ s88::Command::InsertListen, 0, 0, 0, mode });
+        }
         if (cmd == "tapWatch") {
             auto* o = new juce::DynamicObject();
             if (!proc.studio) {

@@ -144,7 +144,7 @@ function view(face) {
     tap = levels = null;
   };
   const visibility = () => {
-    if (doc.hidden || !visible) { release(); track.pause?.(); } else show(true);
+    if (doc.hidden || !visible) { made.stop?.(); release(); track.pause?.(); } else show(true);
   };
   const doc = root.document;
   const io = root.IntersectionObserver && new root.IntersectionObserver(entries => {
@@ -196,10 +196,11 @@ function view(face) {
     el.dataset.word = now.word;
     face.say?.(now.word, now.text, now.side, tap?.alerts(now.word === 'test') || []);
   }
+  made.mount?.(el);
   const ro = new ResizeObserver(() => { w = el.clientWidth; ht = el.clientHeight; was = ''; show(); });
   ro.observe(el);
   const track = root.S88FxPictures ? root.S88FxPictures.track({ el, show, end() {
-    ended = true; ro.disconnect(); io?.disconnect(); doc.removeEventListener('visibilitychange', visibility); release();
+    ended = true; made.stop?.(); ro.disconnect(); io?.disconnect(); doc.removeEventListener('visibilitychange', visibility); release();
   } }) : { see: () => null, close() {} };
   el.close = () => { track.close(); };
   el.show = () => show(true);
@@ -724,9 +725,372 @@ const parted = kind => face => {
   }
   return { two: !!b, reset() { a.reset?.(); b?.reset?.(); }, handles: a.handles.concat(sides), hear: (kind, d) => { a.hear(kind, d); b?.hear(kind, d); }, look, kinds: a.kinds.concat(b ? b.kinds : []) };
 };
-const SHAPES = { dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
+// The digital transfer of one band, including phase for parallel Mix.
+// The same sampled roots and causal correction as SurgicalEq.cpp.
+function surgicalBand(p, b, sr, move = 0) {
+  const k = 10 * b, kind = Math.round(p[k + 3] / 10);
+  const gain = (p[k + 1] - 50) * .36 + move;
+  let hz = 20 * 900 ** (p[k] / 100), q = .35 * (20 / .35) ** (p[k + 2] / 100);
+  const channel = Math.round(p[k + 4] / 25);
+  if (kind >= 3 && kind <= 8)
+    hz = clamp(hz * 2 ** ((kind < 6 ? -gain : gain) / 12), 20, 18000);
+  if (kind === 9) q = clamp(q * 2 ** (gain / 12), .1, 80);
+  const w = 2 * Math.PI * hz / sr;
+  const div = (x, y, a, c) => {
+    const d = a * a + c * c;
+    return [(x * a + y * c) / d, (y * a - x * c) / d];
+  };
+  const mul = ([x, y], [a, c]) => [x * a - y * c, x * c + y * a];
+  const sections = [];
+  let matched;
+  if ((!kind || kind === 1 || kind === 2 || kind === 10) && gain) {
+    const pair = (wr, d) => {
+      const wc = Math.min(wr, Math.PI), dc = d + Math.max(0, wr - Math.PI) * .5;
+      const r = wc * Math.sqrt(Math.abs(dc * dc - 1)), e = Math.exp(-wc * dc);
+      const a = -2 * e * (dc <= 1 ? Math.cos(r) : Math.cosh(r)), b2 = e * e;
+      return {
+        at: (ct, st) => [(1 + b2) * ct + a, (1 - b2) * st],
+        power: c => ((1 + b2) * c + a) ** 2 + (1 - b2) ** 2 * (1 - c * c)
+      };
+    };
+    let pole, zero, ideal;
+    if (!kind) {
+      const A = 10 ** (gain / 40);
+      pole = pair(w, .5 / (q * A));
+      zero = pair(w, .5 * A / q);
+      ideal = x => {
+        const d = (1 - x * x) ** 2;
+        return (d + (x * A / q) ** 2) / (d + (x / (A * q)) ** 2);
+      };
+    } else {
+      const a = 10 ** (gain / (kind === 10 ? 20 : 40)), dk = 1 / Math.min(q, 1.5);
+      const sa = Math.sqrt(a), v = kind === 10 ? 1 / a : 1;
+      pole = pair(kind === 1 ? w / sa : w * sa, dk * .5);
+      zero = pair(kind === 1 ? w * sa : w / sa, dk * .5);
+      ideal = x => {
+        const x2 = x * x;
+        return kind === 1
+          ? ((a * a - a * x2) ** 2 + (dk * a * sa * x) ** 2)
+            / ((1 - a * x2) ** 2 + (dk * sa * x) ** 2)
+          : v * v * ((1 - a * x2) ** 2 + (dk * sa * x) ** 2)
+            / ((1 - x2 / a) ** 2 + (dk * x / sa) ** 2);
+      };
+    }
+    const err = Array.from({ length: 11 }, (_, i) => {
+      const t = Math.PI * i / 10, x = t / w, c = Math.cos(t);
+      return .5 * Math.log(ideal(x) * pole.power(c) / zero.power(c));
+    });
+    err[10] += .62 * (err[9] - err[10]);
+    const lo = Math.min(...err), hi = Math.max(...err), h = [], c = [];
+    if (hi - lo < .001) h.push(Math.exp((lo + hi) * .5));
+    else {
+      err[0] *= .5;
+      err[10] *= .5;
+      for (let i = 0; i <= 10; i++) {
+        const sum = err.reduce((s, v, j) => s + v * Math.cos(i * j * Math.PI / 10), 0);
+        c.push(sum * (i && i < 10 ? .2 : .1));
+        h.push(i ? h.reduce((s, v, j) => s + (i - j) * c[i - j] * v / i, 0) : Math.exp(c[0]));
+      }
+    }
+    matched = (ct, st) => {
+      let x = h[h.length - 1], y = 0;
+      for (let j = h.length - 2; j >= 0; j--) {
+        const nx = x * ct + y * st + h[j];
+        y = y * ct - x * st;
+        x = nx;
+      }
+      return mul(div(...zero.at(ct, st), ...pole.at(ct, st)), [x, y]);
+    };
+  } else if (kind >= 3 && kind <= 8) {
+    const count = 2 ** ((kind - 3) % 3);
+    for (let i = 0; i < count; i++) {
+      const d = 2 * Math.cos(Math.PI * (2 * i + 1) / (4 * count));
+      sections.push(kind < 6 ? [1, d, 1, -d, -1] : [1, d, 0, 0, 1]);
+    }
+  } else if (kind === 9) sections.push([1, 1 / q, 1, -1 / q, 0]);
+  const tanHalfW = Math.tan(w / 2);
+  const response = (t, ct = Math.cos(t), st = Math.sin(t)) => {
+    if (matched) return matched(ct, st);
+    let z = [1, 0];
+    const th = ct > -1 + 1e-12 ? st / (1 + ct) : Math.tan(t / 2);
+    for (const [g, d, m, u, v] of sections) {
+      const r = th / (g * tanHalfW);
+      const [x, y] = div(v, r * u, 1 - r * r, d * r);
+      z = mul(z, [x + m, y]);
+    }
+    return z;
+  };
+  return { hz, channel, response, active: !!(matched || sections.length) };
+}
 
-const api = { ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
+// Display the selected component. A change of basis between successive
+// filters rotates both complex channels, preserving phase through the chain.
+function surgicalCurve(filters, channel, mix, sr) {
+  const active = filters.filter(b => b.active);
+  const read = (t, ct, st, side) => {
+    let l = side ? 0 : 1, r = side ? 1 : 0, a = 0, b = 0;
+    let ms = channel === 1 || channel === 2;
+    const rotate = () => {
+      [l, r] = [(l + r) * Math.SQRT1_2, (l - r) * Math.SQRT1_2];
+      [a, b] = [(a + b) * Math.SQRT1_2, (a - b) * Math.SQRT1_2];
+      ms = !ms;
+    };
+    for (const band of active) {
+      const ch = band.channel;
+      if (ch && (ch < 3) !== ms) rotate();
+      const [x, y] = band.response(t, ct, st);
+      if (!ch || ch % 2) [l, a] = [x * l - y * a, x * a + y * l];
+      if (!(ch % 2)) [r, b] = [x * r - y * b, x * b + y * r];
+    }
+    if (ms !== (channel === 1 || channel === 2)) rotate();
+    const wet = mix / 100;
+    return (l * wet + (side ? 0 : 1 - wet)) ** 2 + (a * wet) ** 2
+      + (r * wet + (side ? 1 - wet : 0)) ** 2 + (b * wet) ** 2;
+  };
+  return hz => {
+    const t = 2 * Math.PI * hz / sr, ct = Math.cos(t), st = Math.sin(t);
+    return db(Math.sqrt(channel ? read(t, ct, st, !(channel % 2))
+      : (read(t, ct, st, false) + read(t, ct, st, true)) / 2));
+  };
+}
+
+function surgicalShape(face) {
+  let spectrum, other, release, source = -1, drag, last, held;
+  let fresh = -Infinity, retry = 0, specDirty = true, specKey = '', specHtml = '';
+  const grips = [], { h } = root.S88Plain;
+  const stop = () => {
+    clearTimeout(held);
+    face.solo(-1);
+    drag = null;
+  };
+  const reset = () => {
+    release?.();
+    source = -1;
+    release = spectrum = other = null;
+    specDirty = true;
+    stop();
+  };
+  const overlay = t => {
+    if (source === t && (t < 0 || release || performance.now() < retry)) return;
+    release?.();
+    fresh = -Infinity;
+    retry = performance.now() + 1000;
+    source = t;
+    release = other = null;
+    specDirty = true;
+    if (t < 0) return;
+    try {
+      release = root.S88.watch({ t }, 'spectrum', d => {
+        if (source !== t) return;
+        other = d.live && d.out?.length ? d.out : null;
+        fresh = performance.now();
+        specDirty = true;
+      }, { hz: 30 });
+    } catch { other = null; }
+  };
+  function mount(el) {
+    if (face.small) return;
+    for (let b = 0; b < 8; b++) for (let axis = 0; axis < 3; axis++) {
+      const k = 10 * b + axis, q = face.sheet.params[k];
+      const e = h('div', { class: 'fs-grip eq-point eq-axis-' + axis, role: 'slider',
+        tabindex: 0, 'data-k': 'pic.' + face.id + '.' + q.id,
+        'aria-label': q.label, 'aria-valuemin': 0, 'aria-valuemax': 100,
+        'aria-description': msg('surgical-keys'),
+        'aria-keyshortcuts': 'Space Delete' }, h('i'));
+      el.append(e);
+      grips.push(e);
+      const change = (j, v, id) => face.put(j, clamp(v, 0, 100), id);
+      const flatten = () => {
+        const id = 'flat' + performance.now();
+        if (axis === 2) change(k, q.def, id);
+        else for (const j of [1, 3, 6]) change(10 * b + j, j === 3 ? 0 : 50, id);
+        face.done();
+      };
+      e.onfocus = () => face.choose(b);
+      e.onkeydown = ev => {
+        const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1,
+          PageUp: 10, PageDown: -10 }[ev.key];
+        if (ev.key === 'Delete' || ev.key === 'Backspace') flatten();
+        else if (ev.key === ' ') face.solo(b);
+        else if (d || ev.key === 'Home' || ev.key === 'End') {
+          const v = d ? face.p()[k] + d * (ev.shiftKey ? .1 : 1) : ev.key === 'Home' ? 0 : 100;
+          change(k, v, 'key.' + e.dataset.k);
+          face.done();
+        } else return;
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      e.onkeyup = ev => { if (ev.key === ' ') face.solo(-1); };
+      e.onblur = () => face.solo(-1);
+      e.oncontextmenu = ev => ev.preventDefault();
+      e.onwheel = ev => {
+        ev.preventDefault();
+        face.choose(b);
+        const j = b * 10 + 2;
+        change(j, face.p()[j] - Math.sign(ev.deltaY) * 2, 'width.' + j);
+        face.done();
+      };
+      e.onpointerdown = ev => {
+        if (drag || ev.button) return;
+        ev.preventDefault();
+        e.setPointerCapture(ev.pointerId);
+        e.focus({ preventScroll: true });
+        const start = performance.now(), id = 'eq.' + start, p = face.p();
+        const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1;
+        const spanW = Math.max(1, el.offsetWidth - 64);
+        const spanH = Math.max(1, el.offsetHeight - 58);
+        drag = { start, e, pointer: ev.pointerId };
+        held = setTimeout(() => {
+          if (drag && axis !== 2) { drag.solo = true; face.solo(b); }
+        }, 400);
+        e.onpointermove = m => {
+          if (drag?.pointer !== m.pointerId) return;
+          const dx = (m.clientX - ev.clientX) / z, dy = (m.clientY - ev.clientY) / z;
+          if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+          clearTimeout(held);
+          drag.moved = true;
+          const scale = m.shiftKey ? .2 : 1;
+          if (axis === 2) change(k, p[k] - dy * scale, id);
+          else {
+            change(k, p[k] + dx * 100 * scale / spanW, id);
+            change(k + 1, p[k + 1] - dy * 100 * scale / spanH, id);
+          }
+          e.dataset.read = axis === 2 ? face.value(k) : face.value(k) + ' · ' + face.value(k + 1);
+        };
+        e.onpointerup = m => {
+          if (drag?.pointer !== m.pointerId) return;
+          if (!drag.moved && !drag.solo) {
+            if (last?.e === e && start - last.start < 350) { flatten(); last = null; }
+            else last = drag;
+          } else last = null;
+          stop();
+          face.done();
+        };
+        e.onlostpointercapture = e.onpointercancel = stop;
+      };
+    }
+  }
+  let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
+  function look(w, ht, word) {
+    const small = face.small, selected = face.selected(), k = selected * 10;
+    const row = word === 'live' && face.place && root.S88.status?.mix?.insertNow?.find(
+      r => r[0] === (face.place.t ?? -1 - face.place.group) &&
+        r[1] === face.place.slot && r.length >= 91);
+    const settings = face.p(), sr = RATE();
+    const mix = row && face.modulated?.('mix') ? row[2] : face.mix();
+    // Only pull parameter values from the engine meter where a route or lane
+    // is moving them, so live edits never snap back to a stale meter row.
+    const p = row ? settings.map((v, i) =>
+      face.modulated?.(i) && Math.abs(row[i + 3] - v) > .05001 ? row[i + 3] : v) : settings;
+    const motion = row ? row.slice(83) : [];
+    const left = small ? 2 : 32, right = w - left;
+    const top = small ? 2 : 22, bottom = ht - (small ? 2 : 36);
+    const X = f => left + (right - left) * Math.log(f / 20) / Math.log(900);
+    const Y = v => bottom - (bottom - top) * clamp((v + 18) / 36, 0, 1);
+    const spec = d => bands(d, X, v => top + (bottom - top) * clamp(-v / 90, 0, 1));
+    if (!small) {
+      overlay(word ? face.other() : -1);
+      if (other && performance.now() - fresh >= 200) { other = null; specDirty = true; }
+      const sk = `${w}|${ht}|${word}|${!!spectrum}|${!!other}`;
+      if (specDirty || sk !== specKey) {
+        specDirty = false;
+        specKey = sk;
+        const out = [];
+        if (word && spectrum) {
+          out.push(draw('path', { class: 'fs-came', d: under(spec(spectrum.in), bottom) }),
+            draw('path', { class: 'fs-does strong', d: under(spec(spectrum.out), bottom) }));
+          if (other) out.push(draw('path', { class: 'eq-overlap', d: under(spec(other), bottom) }));
+          for (const v of [0, -45, -90])
+            out.push(words(right + 3, top + (bottom - top) * v / -90 + 4, v));
+        }
+        specHtml = out.join('');
+      }
+    } else specHtml = '';
+    const reach = small ? null : face.ghost(k + 1);
+    const key = JSON.stringify([p, settings, sr, selected, mix, motion, w, ht, reach]);
+    const changed = key !== signature;
+    if (changed) {
+      signature = key;
+      const shape = [], indices = Array.from({ length: 8 }, (_, i) => i);
+      const filters = indices.map(i => surgicalBand(p, i, sr, motion[i]));
+      const component = filters[selected].channel;
+      const response = surgicalCurve(filters, component, mix, sr);
+      if (!small) {
+        for (const v of [18, 9, 0, -9, -18]) {
+          shape.push(words(left - 5, Y(v) + 4, v, 'text-anchor="end"'),
+            draw('path', { class: v ? 'fs-grid' : 'fs-floor', d: line([[left, Y(v)], [right, Y(v)]]) }));
+        }
+        shape.push(words(2, 10, 'dB'));
+        for (const f of [20, 100, 1000, 10000, 18000]) {
+          if (w < 510 && f === 10000) continue;
+          const label = f === 18000 ? '18 kHz' : f >= 1000 ? f / 1000 + 'k' : f;
+          shape.push(words(X(f), ht - 5, label, 'text-anchor="middle"'),
+            draw('path', { class: 'fs-grid', d: line([[X(f), top], [X(f), bottom]]) }));
+        }
+      }
+      const steps = Math.min(Math.ceil(w), 280);
+      const hz = Array.from({ length: steps + 1 }, (_, i) => 20 * 900 ** (i / steps));
+      for (const b of filters) if (b.active)
+        for (let i = -8; i <= 8; i++) hz.push(clamp(b.hz * (1 + i * .004), 20, 18000));
+      hz.sort((a, b) => a - b);
+      const trace = fn => hz.map(f => [X(f), Y(fn(f))]);
+      const pts = trace(response);
+      if (motion.some(Boolean) || p.some((v, j) => v !== settings[j])) {
+        const bk = JSON.stringify([settings, sr]);
+        if (bk !== baseKey) {
+          baseKey = bk;
+          baseFilters = indices.map(i => surgicalBand(settings, i, sr));
+        }
+        const base = surgicalCurve(baseFilters, component, face.mix(), sr);
+        const before = trace(base);
+        shape.push(draw('path', { class: 'fs-does', d: line(pts.concat(before.reverse())) + 'Z' }),
+          draw('path', { class: 'fs-limit', d: line(before) }));
+      }
+      positions = filters.map((b, i) => {
+        const x = X(b.hz), y = Y(response(b.hz));
+        if (!small && i === selected) {
+          const range = (settings[k + 6] - 50) * .36;
+          const extent = reach || [settings[k + 1], settings[k + 1] + range / .36];
+          const ends = extent.map(v => {
+            const next = filters.slice();
+            next[i] = surgicalBand(settings, i, sr, (v - settings[k + 1]) * .36);
+            return [X(next[i].hz), Y(surgicalCurve(next, component, mix, sr)(next[i].hz))];
+          });
+          if (range || reach) shape.push(draw('path', { class: 'fs-limit', d: line(ends) }));
+        }
+        return [x, y, b.channel];
+      });
+      shape.push(draw('path', { class: 'fs-out', d: line(pts) }));
+      curve = shape.join('');
+    }
+    if (changed) grips.forEach((e, j) => {
+      const i = Math.floor(j / 3), axis = j % 3, idx = i * 10 + axis;
+      const [x, y, ch] = positions[i];
+      const active = selected === i;
+      e.dataset.selected = String(active);
+      e.dataset.channel = ch;
+      e.style.left = clamp(x, 22, w - 22) + 'px';
+      e.style.top = (axis === 2 ? y + (y > ht / 2 ? -45 : 45) : y) + 'px';
+      const mark = axis === 2 ? 'Q' : ['', 'M', 'S', 'L', 'R'][ch] + (i + 1);
+      if (e.firstChild.textContent !== mark) e.firstChild.textContent = mark;
+      e.setAttribute('aria-valuenow', settings[idx]);
+      e.setAttribute('aria-valuetext', face.value(idx) + ' · ' + face.value(i * 10 + 4));
+    });
+    const info = word ? msg('surgical-spectrum') : msg('surgical-hold');
+    const amount = row && mix > 0 && settings[k + 6] !== 50 ?
+      msg('surgical-movement', { n: selected + 1, db: f1(motion[selected]) }) : '';
+    const wait = word && source >= 0 && !other ? msg('surgical-wait') : '';
+    return { html: specHtml + curve, at: {}, word: word || 'settings',
+      text: [face.value(k + 4), info, amount, wait].filter(Boolean).join(' · ') };
+  }
+  return { mount, reset, stop, handles: [], look, kinds: ['spectrum'],
+    hear(kind, data) { if (kind === 'spectrum') { spectrum = data; specDirty = true; } } };
+}
+
+
+const SHAPES = { surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
+
+const api = { surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

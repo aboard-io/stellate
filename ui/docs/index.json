@@ -23039,7 +23039,7 @@
   "group": "Reference Tables",
   "number": "9.15",
   "path": "ref/ref-inserts",
-  "cells": 67,
+  "cells": 68,
   "heads": [
    {
     "id": "trance-gate",
@@ -23308,6 +23308,10 @@
    {
     "id": "advance-notice",
     "text": "ADVANCE NOTICE"
+   },
+   {
+    "id": "surgical-eq",
+    "text": "SURGICAL EQ"
    },
    {
     "id": "related-topics",

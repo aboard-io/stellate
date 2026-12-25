@@ -58,6 +58,10 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
 }
 
 void InsertProc::provisionRing(int t) {
+    if (t == INS_SURGICAL) {
+        if (!surgicalAsked.exchange(true)) surgicalStore.store(new SurgicalEq());
+        return;
+    }
     if (t == INS_PITCHFIX) {
         if (!fixAsked.exchange(true)) fixStore.store(new intone::Fix(int(sr)));
         return;
@@ -78,7 +82,7 @@ void InsertProc::provisionRing(int t) {
 // the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
 // SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
 void InsertProc::provisionPack(int t) {
-    if (t == INS_MOTH || t == INS_PITCHFIX) { provisionRing(t); return; } // pad strips too
+    if (t == INS_MOTH || t == INS_PITCHFIX || t == INS_SURGICAL) { provisionRing(t); return; } // pad strips too
     if (t == INS_WEATHER || t == INS_AQUARIUM) return;
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || t < INS_HARMONIZER || (insertSendFx(t) != FX_OFF && t != INS_SHOEBOX)) return;
@@ -156,6 +160,7 @@ void InsertProc::provision(int t) {
 
 void InsertProc::reset() {
     hand = 0;
+    audition = -1;
     if (type == INS_MOTH) {
         if (moth) moth->reset();
         type = INS_OFF;
@@ -214,6 +219,7 @@ void InsertProc::reset() {
     if (PdcLine* l = userDry.get()) l->reset();
     if (fix) fix->reset();
     if (notices) notices->reset();
+    if (surgical) surgical->reset();
     phOff = 0;
     lastBeats = -1;
     if (pks) pks->reset();
@@ -294,6 +300,36 @@ void InsertProc::routed(float* scratch, int delay, const InsertSlot& s, float* L
 }
 
 void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key, TapGrSink* tapSink) {
+    if (s.type == INS_SURGICAL || (type == INS_SURGICAL && s.type == INS_OFF)) {
+        if (!surgical) surgical.reset(surgicalStore.exchange(nullptr));
+        if (!surgical) return;
+        if (type != INS_SURGICAL) {
+            reset();
+            surgical->reset();
+            type = INS_SURGICAL;
+        }
+        clean = false;
+        lat = 0;
+        const float hz = key && s.keyHp > 0 ? float(eq::cutHz(s.keyHp)) : 0;
+        if (hz && hz != keyHz) {
+            if (keyHz <= 0) keyHpf.reset();
+            keyHpf.highpass(hz, .7071, sr);
+        }
+        keyHz = hz;
+        if (!hz) surgical->process(s, sr, L, R, n, key, audition);
+        else for (int at = 0; at < n; at += 128) {
+            float filtered[128];
+            const int count = std::min(n - at, 128);
+            for (int j = 0; j < count; ++j) {
+                filtered[j] = keyHpf.run(key[at + j], 0);
+                if (tapSink) tapSink->pushKeySample(filtered[j]);
+            }
+            surgical->process(s, sr, L + at, R + at, count, filtered, audition);
+        }
+        wet = surgical->wet() ? 1.f : 0.f;
+        if (s.type == INS_OFF && wet == 0) type = INS_OFF;
+        return;
+    }
     if (s.type == INS_PITCHFIX) {
         if (!fix) fix.reset(fixStore.exchange(nullptr));
         if (!fix) { lat = 0; type = INS_OFF; return; }
@@ -1060,7 +1096,7 @@ struct InsertNative final : mc::Native {
     InsertNative(int t, int mode, double rate) : sr(rate) {
         s.type = t;
         s.mode = mode;
-        for (int q = 0; q < 16; ++q) s.p[q] = insertUnset(t, q);
+        for (int q = 0; q < std::max(16, insertKnobs(t)); ++q) s.p[q] = insertUnset(t, q);
         ip.prepare(rate, true, false, false);
         ip.provision(t);
         ip.provisionRing(t);

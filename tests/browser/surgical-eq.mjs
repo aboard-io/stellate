@@ -1,0 +1,108 @@
+// node tests/browser/run.mjs surgical-eq
+import assert from 'node:assert/strict';
+import { chromium, home } from './site.mjs';
+
+const browser = await chromium.launch(), errors = [];
+try {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  p.on('pageerror', e => errors.push(e.message));
+  await p.goto(home(''));
+  await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+  const t = await p.evaluate(() => {
+    const t = window.S88.song.tracks.findIndex(x => x.mode === 0), C = window.S88C;
+    while (window.S88.song.tracks[t].inserts?.length)
+      if (C.exec('insert.remove', { t, slot: 0 }) === false) break;
+    C.exec('insert.add', { t, type: 'SURGICAL EQ' });
+    const g = window.S88Surface.page.g;
+    Object.assign(g.U, { t, tab: 'effects', shut: false });
+    g.paint();
+    return t;
+  });
+  const key = k => p.locator('[data-k="tracks.' + t + '.inserts.0.' + k + '"]').first();
+  const settings = () => p.evaluate(t => window.S88.song.tracks[t].inserts[0].p, t);
+  const points = p.locator('.ff .eq-point'), band = p.locator('.ff .eq-tabs button');
+  // Supply deterministic tap frames. Stand-ins must be labelled Test.
+  await p.evaluate(() => {
+    const M = window.S88;
+    window.auditions = [];
+    const call = M.call.bind(M);
+    M.call = (name, ...args) => {
+      if (name !== 'insertListen') return call(name, ...args);
+      window.auditions.push(args[3]);
+      return true;
+    };
+    M.watch = (place, kind, receive) => {
+      const bins = kind === 'spectrum' ? 96 : 16;
+      const data = { live: true, in: new Float32Array(bins).fill(-45),
+        out: new Float32Array(bins).fill(place.slot == null ? -36 : -40) };
+      const clock = setInterval(() => receive(data), 33);
+      return () => clearInterval(clock);
+    };
+    M.watch.fake = true;
+  });
+  await key('open').tap();
+  await points.first().waitFor();
+  await p.waitForSelector('.ff .fs-surgical[data-word=test] .fs-came');
+  await p.waitForSelector('.eq-point[aria-valuetext]');
+  assert.equal(await points.count(), 24);
+  assert.equal(await band.count(), 8);
+  assert(await p.locator('.ff').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
+  for (const locator of [band, points]) {
+    assert(await locator.evaluateAll(es => es.every(e => {
+      const r = e.getBoundingClientRect();
+      return e.tabIndex === 0 && e.getAttribute('aria-label') && r.width >= 44 && r.height >= 44;
+    })));
+  }
+  await band.nth(3).tap();
+  const point = points.nth(9), was = await settings(), r = await point.boundingBox();
+  const x = r.x + r.width / 2, y = r.y + r.height / 2;
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.waitForFunction(() => window.auditions.at(-1) === 5);
+  await p.mouse.up();
+  assert.equal(await p.evaluate(() => window.auditions.at(-1)), 0);
+  assert.deepEqual(await settings(), was);
+  await p.mouse.down();
+  await p.mouse.move(x + 15, y - 27, { steps: 5 });
+  await p.locator('.ff-bubble').waitFor();
+  assert((await p.locator('.ff-bubble').boundingBox()).y < y - 27);
+  await p.mouse.up();
+  const now = await settings();
+  assert(now[30] > was[30] && now[31] > was[31]);
+  await p.evaluate(() => window.S88Doc.undo());
+  assert.deepEqual(await settings(), was);
+  await point.hover();
+  await p.mouse.wheel(0, -30);
+  await p.waitForFunction(([t, q]) =>
+    window.S88.song.tracks[t].inserts[0].p[32] > q, [t, was[32]]);
+  for (let j = 0; j < 24; j++) {
+    const e = points.nth(j), i = 10 * Math.floor(j / 3) + j % 3;
+    await e.focus();
+    assert(await e.getAttribute('aria-valuetext'));
+    const v = (await settings())[i];
+    await e.press('ArrowDown');
+    assert((await settings())[i] < v);
+  }
+  await key('p.70').press('Enter');
+  const input = p.locator('.ff-type input');
+  await input.fill('7.325k');
+  await input.press('Enter');
+  assert(Math.abs(20 * 900 ** ((await settings())[70] / 100) - 7325) < .1);
+  const last = points.nth(21);
+  await last.tap();
+  await last.tap();
+  assert.equal((await settings())[71], 50);
+  await key('more').tap();
+  await p.locator('.eq-overlay select').selectOption({ index: 1 });
+  await point.scrollIntoViewIfNeeded();
+  await p.waitForSelector('.ff .eq-overlap');
+  await key('preset').click();
+  await p.getByText('Widen only the top', { exact: true }).last().click();
+  assert.equal((await settings())[74], 50);
+  assert.match(await last.textContent(), /S8/);
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await last.press('ArrowDown');
+  await p.waitForSelector('.fs-surgical[data-word=settings]');
+  assert.deepEqual(errors, []);
+  console.log('ok   Surgical EQ at 390 px, touch, keyboard, wheel, typing, preset and undo');
+} finally { await browser.close(); }

@@ -145,7 +145,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
                   INS_EXT_HW, INS_WEATHER, INS_AQUARIUM, INS_MOTH, INS_PITCHFIX,
                   // ADVANCE NOTICE (docs/ADVANCE-NOTICE.md): what a lossy codec gets wrong, let through before each hit; six settings
-                  INS_NOTICE,
+                  INS_NOTICE, INS_SURGICAL,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -156,7 +156,7 @@ constexpr int FIR_PRESETS = 5; // FIR ECHO's modes: five presets (FirEcho.h), th
 // an insert that runs one of the pack's send-capable programs (SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR): its FxType
 int insertPackFx(int insType);
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
-inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE; }
+inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
 inline bool insertRinged(int type) { return type == INS_AQUARIUM || type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
 extern const char* const INSERT_NAMES[INS_COUNT];
@@ -454,7 +454,8 @@ struct Driver {
 // trade); keyPad -1 the whole track, 0..15 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
 // on the LOW CUT's scale, 20..500 Hz), so the bass does not pump the detector. Missing: -1, -1, 0: as ever.
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
-struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
+constexpr int insertCapacity = 80;
+struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on a library insert's wet: its preset's loudness trim (s88level inserts)
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
@@ -472,6 +473,10 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
 inline float insertUnset(int type, int q) {
     constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
     if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
+    if (type == INS_SURGICAL && q >= 0 && q < insertCapacity) {
+        constexpr float defaults[] = { 0, 50, 30, 0, 0, 60, 50, 50, 50, 100 };
+        return q % 10 ? defaults[q % 10] : float(6 + 12 * (q / 10));
+    }
     constexpr float fix[] = { 0, 0, 0, 20, 85, 30, 50, 0 };
     if (type == INS_PITCHFIX && q >= 0 && q < 8) return fix[q];
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
@@ -486,7 +491,7 @@ inline float insertUnset(int type, int q) {
 // the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { return type == INS_SURGICAL ? insertCapacity : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST ? 13 : type == INS_AMP ? 6 : 4; }
 constexpr int maxInserts = 3; // a track's inserts, in series before its level and sends
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): one insert, the strip EQ, a level (100 is unity, 0..127), a pan (a

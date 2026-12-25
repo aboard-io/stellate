@@ -651,7 +651,7 @@
   /** @type {PictureKind[]} */ const PICTURES = ['taps', 'response', 'transfer', 'cycle', 'field'];
   /** @type {PictureRole[]} */ const ROLES = ['across', 'up', 'shade', 'width'];
   // the kinds a face draws from the sound as it plays, or from the settings: nothing is probed for these
-  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes'];
+  /** @type {PictureKind[]} */ const DRAWN = ['dip', 'loudness', 'curve', 'harmonics', 'filter', 'contour', 'notes', 'surgical'];
   const kindsSaid = PICTURES.concat(DRAWN).slice(0, -1).join(', ') + ' or ' + DRAWN[DRAWN.length - 1];
   // the jobs of the built-in effects (docs/PLUGIN-STANDARD.md, 5): a picture takes its family's color
   const FAMILIES = ['dynamics', 'eq', 'drive', 'echo', 'space', 'movement', 'stereo', 'pitch', 'grains', 'measure', 'synth'];
@@ -948,7 +948,7 @@
         if (started) throw bad(l.line, 'THE KNOBS, LINES AND STATES COME FIRST');
         const kind = m[1].toLowerCase(), n = word(m[2], l.line), v = m[3] == null ? NaN : +m[3];
         if (kind === 'knob') {
-          if (knobs.length >= MAX_KNOBS) throw bad(l.line, MAX_KNOBS + ' KNOBS AT MOST');
+          if (knobs.length >= 80) throw bad(l.line, '80 KNOBS AT MOST');
           const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A KNOB STARTS AT 0 TO 100');
           knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
           face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });
@@ -1050,8 +1050,14 @@
         else for (const [k, d] of Object.entries(loaded.defs)) if (!script || !(Object.hasOwn(allDefs, k) || Object.hasOwn(FNS, k) || chipOps.includes(k))) allDefs[k] = d;
       }
     }
+    // A native face may describe more controls than a chip program can read.
+    // Keep the verifier and its register limit unchanged.
+    const wide = knobs.length > MAX_KNOBS;
+    if (wide && !face.native)
+      throw bad(knobLines[MAX_KNOBS], MAX_KNOBS + ' KNOBS AT MOST');
     const hasLiveDecl = !!(liveDecl.gain || liveDecl.hits);
-    const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, knobs, defaults, lns, drawings, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast, hasLiveDecl ? liveDecl : null);
+    const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, wide ? [] : knobs, wide ? [] : defaults, lns, drawings, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast, hasLiveDecl ? liveDecl : null);
+    if (wide) { prog.knobs = knobs.slice(); prog.defaults = defaults.slice(); }
     if (face.native && started)
       throw bad(at, 'The sound of a native effect is in the engine. Write only its settings, its words and its picture.');
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))

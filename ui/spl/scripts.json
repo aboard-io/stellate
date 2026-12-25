@@ -354,6 +354,15 @@
    "icon": "link"
   },
   {
+   "id": "surgical-eq",
+   "name": "SURGICAL EQ",
+   "path": "spl/effects/filter/surgical-eq.spl",
+   "about": "Drag a point to lift or cut. Hold it to hear the band alone.",
+   "folder": "filter",
+   "makes": "SURGICAL EQ",
+   "icon": "fx:FILTER"
+  },
+  {
    "id": "wah",
    "name": "WAH",
    "path": "spl/effects/filter/wah.spl",

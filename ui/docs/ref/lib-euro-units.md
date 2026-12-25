@@ -1268,6 +1268,7 @@ Table: Knobs of trumpet
 | MUTE | `i_mute` `v` | 0 to 1 | 0 | 0 to 100 % |
 | TONGUE | `i_tongue` `v` | 0 to 1 | 0.7 | 0 to 100 % |
 | FLUTTER | `i_flutter` `v` | 0 to 1 | 0 | 0 to 100 % |
+| PLAYERS | `i_players` `v` | 0 to 1 | 0 | 0 to 100 % |
 | GROWL | `i_growl` `v` | 0 to 1 | 0 | 0 to 100 % |
 
 ```spl alone

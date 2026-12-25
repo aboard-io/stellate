@@ -24,7 +24,7 @@ namespace s88 {
 namespace unit {
 namespace {
 
-constexpr int BLOCK = 16, SETTINGS = 16;
+constexpr int BLOCK = 16, SETTINGS = insertCapacity;
 constexpr float FLOOR = 3e-5f; // (under this it is silence: the rack's own, UnitRack.cpp)
 
 struct FxDecl { Decl d; int type = 0; };
@@ -129,7 +129,7 @@ int modeOf(int type, const Json& config) {
 }
 InsertSlot slotOf(int type, const Json& config, const float* set) {
     InsertSlot s; s.type = type; s.mode = modeOf(type, config);
-    std::copy_n(set, SETTINGS, s.p);
+    std::copy_n(set, std::min(16, insertKnobs(type)), s.p);
     return s;
 }
 
@@ -159,7 +159,6 @@ std::unique_ptr<Unit> make(const Decl& d, const Json& config, double sr, std::st
 const char* keep(const std::string& s) { static std::deque<std::string> all; all.push_back(s); return all.back().c_str(); }
 
 FxDecl declare(int type) {
-    static const char* const P[SETTINGS] = { "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13", "p14", "p15", "p16" };
     FxDecl f; Decl& d = f.d; f.type = type;
     d.name = type == INS_USER ? "fx:program" : keep(std::string("fx:") + INSERT_NAMES[type]);
     d.tip = type == INS_USER ? "A microcode effect. config: its program" : "One of the machine's effects";
@@ -167,7 +166,7 @@ FxDecl declare(int type) {
     sound("left", "What it hears"); sound("right", "Its right side: the left, until a cord is in it");
     sound("key", "Another sound it listens to");
     d.in.push_back({ "mix", "", 0, 100, 100, Rate::Audio, Curve::Lin, "From the sound as it came to the effect alone" });
-    for (int i = 0; i < insertKnobs(type); ++i) d.in.push_back({ P[i], "", 0, 100, insertUnset(type, i), Rate::Audio, Curve::Lin, "A setting" });
+    for (int i = 0; i < insertKnobs(type); ++i) d.in.push_back({ keep("p" + std::to_string(i + 1)), "", 0, 100, insertUnset(type, i), Rate::Audio, Curve::Lin, "A setting" });
     d.out = { { "sound", "The effect, its left side" }, { "other", "Its right side" } };
     d.need = { type == INS_USER ? 4 : std::max(1, fxSlots(INS_COST[type])), 1, false };
     d.life = Life::Instrument; d.make = make; d.spread = true;

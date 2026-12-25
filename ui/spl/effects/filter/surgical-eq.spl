@@ -1,0 +1,344 @@
+# @title Surgical EQ
+# @insert SURGICAL EQ
+# @icon fx:FILTER
+# @about Drag a point to lift or cut. Hold it to hear the band alone.
+# The chip has sixteen knobs. Eight independent detectors, matched roots and
+# a causal correction for the top octave need the native insert.
+effect "SURGICAL EQ"
+  about "Cut a ring, clear space for a kick or lift the sides without touching the middle."
+  family eq
+  faceplate "Surgical EQ"
+  input B optional "Hears"
+
+  knob FREQ1 = 6
+  knob GAIN1 = 50
+  knob WIDTH1 = 30
+  knob SHAPE1 = 0
+  knob CHANNEL1 = 0
+  knob THRESH1 = 60
+  knob RANGE1 = 50
+  knob ATTACK1 = 50
+  knob RELEASE1 = 50
+  knob TRIGGER1 = 100
+  control FREQ1 "Frequency 1" exp 20 18000 "Hz" "Where the band sits."
+  control GAIN1 "Gain 1" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
+  control WIDTH1 "Width 1" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
+  control SHAPE1 "Shape 1" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  mark SHAPE1 0 "Bell"
+  mark SHAPE1 10 "Lo shelf"
+  mark SHAPE1 20 "Hi shelf"
+  mark SHAPE1 30 "Lo cut12"
+  mark SHAPE1 40 "Lo cut24"
+  mark SHAPE1 50 "Lo cut48"
+  mark SHAPE1 60 "Hi cut12"
+  mark SHAPE1 70 "Hi cut24"
+  mark SHAPE1 80 "Hi cut48"
+  mark SHAPE1 90 "Notch"
+  mark SHAPE1 100 "Tilt"
+  control CHANNEL1 "Channel 1" choice 0 4 "" "Middle is shared. Side is the difference."
+  mark CHANNEL1 0 "Stereo"
+  mark CHANNEL1 25 "Middle"
+  mark CHANNEL1 50 "Side"
+  mark CHANNEL1 75 "Left"
+  mark CHANNEL1 100 "Right"
+  control THRESH1 "Threshold 1" linear -60 0 "dB" "Start moving here. Reach full range 6 dB higher."
+  control RANGE1 "Range 1" linear -18 18 "dB" "How far to move. Zero holds the band still."
+  control ATTACK1 "Attack 1" exp 1 100 "ms" "Time to move 63 percent of the way."
+  control RELEASE1 "Release 1" exp 10 1000 "ms" "Time to return 63 percent of the way."
+  control TRIGGER1 "Trigger 1" choice 0 1 "" "Use the track under Hears or always follow this band."
+  mark TRIGGER1 0 "This"
+  mark TRIGGER1 100 "Hears"
+  group "Band 1" THRESH1 ATTACK1 RELEASE1 TRIGGER1
+
+  knob FREQ2 = 18
+  knob GAIN2 = 50
+  knob WIDTH2 = 30
+  knob SHAPE2 = 0
+  knob CHANNEL2 = 0
+  knob THRESH2 = 60
+  knob RANGE2 = 50
+  knob ATTACK2 = 50
+  knob RELEASE2 = 50
+  knob TRIGGER2 = 100
+  control FREQ2 "Frequency 2" exp 20 18000 "Hz" "Where the band sits."
+  control GAIN2 "Gain 2" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
+  control WIDTH2 "Width 2" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
+  control SHAPE2 "Shape 2" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  mark SHAPE2 0 "Bell"
+  mark SHAPE2 10 "Lo shelf"
+  mark SHAPE2 20 "Hi shelf"
+  mark SHAPE2 30 "Lo cut12"
+  mark SHAPE2 40 "Lo cut24"
+  mark SHAPE2 50 "Lo cut48"
+  mark SHAPE2 60 "Hi cut12"
+  mark SHAPE2 70 "Hi cut24"
+  mark SHAPE2 80 "Hi cut48"
+  mark SHAPE2 90 "Notch"
+  mark SHAPE2 100 "Tilt"
+  control CHANNEL2 "Channel 2" choice 0 4 "" "Middle is shared. Side is the difference."
+  mark CHANNEL2 0 "Stereo"
+  mark CHANNEL2 25 "Middle"
+  mark CHANNEL2 50 "Side"
+  mark CHANNEL2 75 "Left"
+  mark CHANNEL2 100 "Right"
+  control THRESH2 "Threshold 2" linear -60 0 "dB" "Start moving here. Reach full range 6 dB higher."
+  control RANGE2 "Range 2" linear -18 18 "dB" "How far to move. Zero holds the band still."
+  control ATTACK2 "Attack 2" exp 1 100 "ms" "Time to move 63 percent of the way."
+  control RELEASE2 "Release 2" exp 10 1000 "ms" "Time to return 63 percent of the way."
+  control TRIGGER2 "Trigger 2" choice 0 1 "" "Use the track under Hears or always follow this band."
+  mark TRIGGER2 0 "This"
+  mark TRIGGER2 100 "Hears"
+  group "Band 2" FREQ2 GAIN2 WIDTH2 SHAPE2 CHANNEL2 THRESH2 RANGE2 ATTACK2 RELEASE2 TRIGGER2
+
+  knob FREQ3 = 30
+  knob GAIN3 = 50
+  knob WIDTH3 = 30
+  knob SHAPE3 = 0
+  knob CHANNEL3 = 0
+  knob THRESH3 = 60
+  knob RANGE3 = 50
+  knob ATTACK3 = 50
+  knob RELEASE3 = 50
+  knob TRIGGER3 = 100
+  control FREQ3 "Frequency 3" exp 20 18000 "Hz" "Where the band sits."
+  control GAIN3 "Gain 3" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
+  control WIDTH3 "Width 3" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
+  control SHAPE3 "Shape 3" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  mark SHAPE3 0 "Bell"
+  mark SHAPE3 10 "Lo shelf"
+  mark SHAPE3 20 "Hi shelf"
+  mark SHAPE3 30 "Lo cut12"
+  mark SHAPE3 40 "Lo cut24"
+  mark SHAPE3 50 "Lo cut48"
+  mark SHAPE3 60 "Hi cut12"
+  mark SHAPE3 70 "Hi cut24"
+  mark SHAPE3 80 "Hi cut48"
+  mark SHAPE3 90 "Notch"
+  mark SHAPE3 100 "Tilt"
+  control CHANNEL3 "Channel 3" choice 0 4 "" "Middle is shared. Side is the difference."
+  mark CHANNEL3 0 "Stereo"
+  mark CHANNEL3 25 "Middle"
+  mark CHANNEL3 50 "Side"
+  mark CHANNEL3 75 "Left"
+  mark CHANNEL3 100 "Right"
+  control THRESH3 "Threshold 3" linear -60 0 "dB" "Start moving here. Reach full range 6 dB higher."
+  control RANGE3 "Range 3" linear -18 18 "dB" "How far to move. Zero holds the band still."
+  control ATTACK3 "Attack 3" exp 1 100 "ms" "Time to move 63 percent of the way."
+  control RELEASE3 "Release 3" exp 10 1000 "ms" "Time to return 63 percent of the way."
+  control TRIGGER3 "Trigger 3" choice 0 1 "" "Use the track under Hears or always follow this band."
+  mark TRIGGER3 0 "This"
+  mark TRIGGER3 100 "Hears"
+  group "Band 3" FREQ3 GAIN3 WIDTH3 SHAPE3 CHANNEL3 THRESH3 RANGE3 ATTACK3 RELEASE3 TRIGGER3
+
+  knob FREQ4 = 42
+  knob GAIN4 = 50
+  knob WIDTH4 = 30
+  knob SHAPE4 = 0
+  knob CHANNEL4 = 0
+  knob THRESH4 = 60
+  knob RANGE4 = 50
+  knob ATTACK4 = 50
+  knob RELEASE4 = 50
+  knob TRIGGER4 = 100
+  control FREQ4 "Frequency 4" exp 20 18000 "Hz" "Where the band sits."
+  control GAIN4 "Gain 4" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
+  control WIDTH4 "Width 4" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
+  control SHAPE4 "Shape 4" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  mark SHAPE4 0 "Bell"
+  mark SHAPE4 10 "Lo shelf"
+  mark SHAPE4 20 "Hi shelf"
+  mark SHAPE4 30 "Lo cut12"
+  mark SHAPE4 40 "Lo cut24"
+  mark SHAPE4 50 "Lo cut48"
+  mark SHAPE4 60 "Hi cut12"
+  mark SHAPE4 70 "Hi cut24"
+  mark SHAPE4 80 "Hi cut48"
+  mark SHAPE4 90 "Notch"
+  mark SHAPE4 100 "Tilt"
+  control CHANNEL4 "Channel 4" choice 0 4 "" "Middle is shared. Side is the difference."
+  mark CHANNEL4 0 "Stereo"
+  mark CHANNEL4 25 "Middle"
+  mark CHANNEL4 50 "Side"
+  mark CHANNEL4 75 "Left"
+  mark CHANNEL4 100 "Right"
+  control THRESH4 "Threshold 4" linear -60 0 "dB" "Start moving here. Reach full range 6 dB higher."
+  control RANGE4 "Range 4" linear -18 18 "dB" "How far to move. Zero holds the band still."
+  control ATTACK4 "Attack 4" exp 1 100 "ms" "Time to move 63 percent of the way."
+  control RELEASE4 "Release 4" exp 10 1000 "ms" "Time to return 63 percent of the way."
+  control TRIGGER4 "Trigger 4" choice 0 1 "" "Use the track under Hears or always follow this band."
+  mark TRIGGER4 0 "This"
+  mark TRIGGER4 100 "Hears"
+  group "Band 4" FREQ4 GAIN4 WIDTH4 SHAPE4 CHANNEL4 THRESH4 RANGE4 ATTACK4 RELEASE4 TRIGGER4
+
+  knob FREQ5 = 54
+  knob GAIN5 = 50
+  knob WIDTH5 = 30
+  knob SHAPE5 = 0
+  knob CHANNEL5 = 0
+  knob THRESH5 = 60
+  knob RANGE5 = 50
+  knob ATTACK5 = 50
+  knob RELEASE5 = 50
+  knob TRIGGER5 = 100
+  control FREQ5 "Frequency 5" exp 20 18000 "Hz" "Where the band sits."
+  control GAIN5 "Gain 5" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
+  control WIDTH5 "Width 5" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
+  control SHAPE5 "Shape 5" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  mark SHAPE5 0 "Bell"
+  mark SHAPE5 10 "Lo shelf"
+  mark SHAPE5 20 "Hi shelf"
+  mark SHAPE5 30 "Lo cut12"
+  mark SHAPE5 40 "Lo cut24"
+  mark SHAPE5 50 "Lo cut48"
+  mark SHAPE5 60 "Hi cut12"
+  mark SHAPE5 70 "Hi cut24"
+  mark SHAPE5 80 "Hi cut48"
+  mark SHAPE5 90 "Notch"
+  mark SHAPE5 100 "Tilt"
+  control CHANNEL5 "Channel 5" choice 0 4 "" "Middle is shared. Side is the difference."
+  mark CHANNEL5 0 "Stereo"
+  mark CHANNEL5 25 "Middle"
+  mark CHANNEL5 50 "Side"
+  mark CHANNEL5 75 "Left"
+  mark CHANNEL5 100 "Right"
+  control THRESH5 "Threshold 5" linear -60 0 "dB" "Start moving here. Reach full range 6 dB higher."
+  control RANGE5 "Range 5" linear -18 18 "dB" "How far to move. Zero holds the band still."
+  control ATTACK5 "Attack 5" exp 1 100 "ms" "Time to move 63 percent of the way."
+  control RELEASE5 "Release 5" exp 10 1000 "ms" "Time to return 63 percent of the way."
+  control TRIGGER5 "Trigger 5" choice 0 1 "" "Use the track under Hears or always follow this band."
+  mark TRIGGER5 0 "This"
+  mark TRIGGER5 100 "Hears"
+  group "Band 5" FREQ5 GAIN5 WIDTH5 SHAPE5 CHANNEL5 THRESH5 RANGE5 ATTACK5 RELEASE5 TRIGGER5
+
+  knob FREQ6 = 66
+  knob GAIN6 = 50
+  knob WIDTH6 = 30
+  knob SHAPE6 = 0
+  knob CHANNEL6 = 0
+  knob THRESH6 = 60
+  knob RANGE6 = 50
+  knob ATTACK6 = 50
+  knob RELEASE6 = 50
+  knob TRIGGER6 = 100
+  control FREQ6 "Frequency 6" exp 20 18000 "Hz" "Where the band sits."
+  control GAIN6 "Gain 6" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
+  control WIDTH6 "Width 6" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
+  control SHAPE6 "Shape 6" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  mark SHAPE6 0 "Bell"
+  mark SHAPE6 10 "Lo shelf"
+  mark SHAPE6 20 "Hi shelf"
+  mark SHAPE6 30 "Lo cut12"
+  mark SHAPE6 40 "Lo cut24"
+  mark SHAPE6 50 "Lo cut48"
+  mark SHAPE6 60 "Hi cut12"
+  mark SHAPE6 70 "Hi cut24"
+  mark SHAPE6 80 "Hi cut48"
+  mark SHAPE6 90 "Notch"
+  mark SHAPE6 100 "Tilt"
+  control CHANNEL6 "Channel 6" choice 0 4 "" "Middle is shared. Side is the difference."
+  mark CHANNEL6 0 "Stereo"
+  mark CHANNEL6 25 "Middle"
+  mark CHANNEL6 50 "Side"
+  mark CHANNEL6 75 "Left"
+  mark CHANNEL6 100 "Right"
+  control THRESH6 "Threshold 6" linear -60 0 "dB" "Start moving here. Reach full range 6 dB higher."
+  control RANGE6 "Range 6" linear -18 18 "dB" "How far to move. Zero holds the band still."
+  control ATTACK6 "Attack 6" exp 1 100 "ms" "Time to move 63 percent of the way."
+  control RELEASE6 "Release 6" exp 10 1000 "ms" "Time to return 63 percent of the way."
+  control TRIGGER6 "Trigger 6" choice 0 1 "" "Use the track under Hears or always follow this band."
+  mark TRIGGER6 0 "This"
+  mark TRIGGER6 100 "Hears"
+  group "Band 6" FREQ6 GAIN6 WIDTH6 SHAPE6 CHANNEL6 THRESH6 RANGE6 ATTACK6 RELEASE6 TRIGGER6
+
+  knob FREQ7 = 78
+  knob GAIN7 = 50
+  knob WIDTH7 = 30
+  knob SHAPE7 = 0
+  knob CHANNEL7 = 0
+  knob THRESH7 = 60
+  knob RANGE7 = 50
+  knob ATTACK7 = 50
+  knob RELEASE7 = 50
+  knob TRIGGER7 = 100
+  control FREQ7 "Frequency 7" exp 20 18000 "Hz" "Where the band sits."
+  control GAIN7 "Gain 7" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
+  control WIDTH7 "Width 7" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
+  control SHAPE7 "Shape 7" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  mark SHAPE7 0 "Bell"
+  mark SHAPE7 10 "Lo shelf"
+  mark SHAPE7 20 "Hi shelf"
+  mark SHAPE7 30 "Lo cut12"
+  mark SHAPE7 40 "Lo cut24"
+  mark SHAPE7 50 "Lo cut48"
+  mark SHAPE7 60 "Hi cut12"
+  mark SHAPE7 70 "Hi cut24"
+  mark SHAPE7 80 "Hi cut48"
+  mark SHAPE7 90 "Notch"
+  mark SHAPE7 100 "Tilt"
+  control CHANNEL7 "Channel 7" choice 0 4 "" "Middle is shared. Side is the difference."
+  mark CHANNEL7 0 "Stereo"
+  mark CHANNEL7 25 "Middle"
+  mark CHANNEL7 50 "Side"
+  mark CHANNEL7 75 "Left"
+  mark CHANNEL7 100 "Right"
+  control THRESH7 "Threshold 7" linear -60 0 "dB" "Start moving here. Reach full range 6 dB higher."
+  control RANGE7 "Range 7" linear -18 18 "dB" "How far to move. Zero holds the band still."
+  control ATTACK7 "Attack 7" exp 1 100 "ms" "Time to move 63 percent of the way."
+  control RELEASE7 "Release 7" exp 10 1000 "ms" "Time to return 63 percent of the way."
+  control TRIGGER7 "Trigger 7" choice 0 1 "" "Use the track under Hears or always follow this band."
+  mark TRIGGER7 0 "This"
+  mark TRIGGER7 100 "Hears"
+  group "Band 7" FREQ7 GAIN7 WIDTH7 SHAPE7 CHANNEL7 THRESH7 RANGE7 ATTACK7 RELEASE7 TRIGGER7
+
+  knob FREQ8 = 90
+  knob GAIN8 = 50
+  knob WIDTH8 = 30
+  knob SHAPE8 = 0
+  knob CHANNEL8 = 0
+  knob THRESH8 = 60
+  knob RANGE8 = 50
+  knob ATTACK8 = 50
+  knob RELEASE8 = 50
+  knob TRIGGER8 = 100
+  control FREQ8 "Frequency 8" exp 20 18000 "Hz" "Where the band sits."
+  control GAIN8 "Gain 8" linear -18 18 "dB" "Lift or cut. On a cut this shifts the edge, on a notch it changes the width."
+  control WIDTH8 "Width 8" exp 0.35 20 "Q" "Higher Q narrows the band. On cuts this sets the listening width."
+  control SHAPE8 "Shape 8" choice 0 10 "" "Choose a curve. Cut slopes are in dB per octave."
+  mark SHAPE8 0 "Bell"
+  mark SHAPE8 10 "Lo shelf"
+  mark SHAPE8 20 "Hi shelf"
+  mark SHAPE8 30 "Lo cut12"
+  mark SHAPE8 40 "Lo cut24"
+  mark SHAPE8 50 "Lo cut48"
+  mark SHAPE8 60 "Hi cut12"
+  mark SHAPE8 70 "Hi cut24"
+  mark SHAPE8 80 "Hi cut48"
+  mark SHAPE8 90 "Notch"
+  mark SHAPE8 100 "Tilt"
+  control CHANNEL8 "Channel 8" choice 0 4 "" "Middle is shared. Side is the difference."
+  mark CHANNEL8 0 "Stereo"
+  mark CHANNEL8 25 "Middle"
+  mark CHANNEL8 50 "Side"
+  mark CHANNEL8 75 "Left"
+  mark CHANNEL8 100 "Right"
+  control THRESH8 "Threshold 8" linear -60 0 "dB" "Start moving here. Reach full range 6 dB higher."
+  control RANGE8 "Range 8" linear -18 18 "dB" "How far to move. Zero holds the band still."
+  control ATTACK8 "Attack 8" exp 1 100 "ms" "Time to move 63 percent of the way."
+  control RELEASE8 "Release 8" exp 10 1000 "ms" "Time to return 63 percent of the way."
+  control TRIGGER8 "Trigger 8" choice 0 1 "" "Use the track under Hears or always follow this band."
+  mark TRIGGER8 0 "This"
+  mark TRIGGER8 100 "Hears"
+  group "Band 8" FREQ8 GAIN8 WIDTH8 SHAPE8 CHANNEL8 THRESH8 RANGE8 ATTACK8 RELEASE8 TRIGGER8
+
+  native "SURGICAL EQ"
+  main GAIN1
+  picture surgical
+  handle FREQ1 across
+  handle GAIN1 up
+  handle WIDTH1 width
+  live spectrum level
+  preset "Clean a vocal" { SHAPE1: "Lo cut12", FREQ1: "80Hz", FREQ3: "320Hz", GAIN3: "-3dB" }
+  preset "Make room for the kick" { FREQ1: "75Hz", RANGE1: "-6dB", THRESH1: "-32dB", ATTACK1: "3ms" }
+  preset "Tame a harsh guitar" { FREQ6: "3200Hz", WIDTH6: 55, RANGE6: "-5dB", THRESH6: "-30dB" }
+  preset "Widen only the top" { SHAPE8: "Hi shelf", FREQ8: "8000Hz", CHANNEL8: "Side", GAIN8: "3dB" }
+end

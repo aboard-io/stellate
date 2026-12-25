@@ -121,3 +121,15 @@ fxface-make-room-tip = This sound dips when another one hits
 fxface-room-kick = its kick
 fxface-print-first = Other tracks use this trigger. Print them before removing it?
 fxface-make-room-none = There is no other sound in this song yet.
+
+surgical-about = Shape eight bands on the whole track, the middle, the sides or either speaker.
+surgical-band = Band { $n }
+surgical-dynamics = When it moves
+surgical-overlap = Show overlap
+surgical-none = No other track
+surgical-hold = Hold to hear one band. Tap twice to flatten.
+surgical-spectrum = Grey in · Blue out · dBFS
+surgical-movement = Band { $n } · { $db } dB change
+surgical-key = Choose a kick under Hears.
+surgical-wait = Waiting for the other track
+surgical-keys = Arrows adjust. Hold Space to hear this band. Delete flattens it.

@@ -564,7 +564,7 @@ See also: [`insert.copy`](cmd-insert.md#insert-copy), [The effects rack](../effe
 ## insert.param
 
 ```text
-insert.param k=WHOLE [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
+insert.param k=WHOLE [slot=WHOLE] [t=WHOLE] value=NUMBER [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
 ```
 
 Sets one setting of an insert.
@@ -576,7 +576,7 @@ Table: Arguments of insert.param
 | `k` | whole number | Yes |  |  | The setting, counted from 0 in the order of [its entry](ref-inserts.md). For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `t` | whole number | No |  |  | The track, counted from 0. |
-| `value` | whole number | Yes | depends on the setting |  | The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0. |
+| `value` | number | Yes | depends on the setting |  | The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 | `loss` | whole number | No |  |  | A loop, counted from 0, in place of a track. |

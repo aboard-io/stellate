@@ -1183,6 +1183,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sub](../song-format.md#sub), The song format
 - [SUM WANTS A LIST OF NUMBERS](../spl-errors.md#sum-wants-a-list-of-numbers), Error messages
 - [Sung note commands](cmd-sung.md)
+- [SURGICAL EQ](ref-inserts.md#surgical-eq), Insert effects
 - [Swing](../spl-cookbook.md#swing), Recipes
 - [Sync](ref-wavetables.md#sync), Wave sets
 - [Syntax](../spl-tests.md#syntax), Tests
