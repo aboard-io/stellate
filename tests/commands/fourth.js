@@ -24,7 +24,7 @@ module.exports = (H, assert) => {
       const acts = page.push(s); page.stop(); assert.deepEqual(acts.map(a => a[0]).sort(), ['move', 'set', 'unpin']); assert.deepEqual(now(), s); doc.undo(); assert.equal(JSON.stringify(now()), was);
     },
     'fourth: kept as a track\'s instrument, it holds the crank; its settings are the track\'s'() {
-      run('use', { value: 'beat' }); const n = M.song.tracks.length; run('keep'); const tr = M.song.tracks[n]; assert.equal(tr.host.id, 'fourth'); assert.deepEqual(Schema.validate(M.song), []);
+      run('use', { value: 'beat' }); const n = M.song.tracks.length; run('keep'); const tr = M.song.tracks[n]; assert.equal(tr.host.id, 'fourth'); assert.deepEqual(Schema.validate(M.song), []); assert(M.song.scenes.every(x => x.pats[n] === 0), 'it turns in every scene');
       const g = window.S88Hosts.expand(M.song), on = g.tracks.find(t => (t.inserts || []).some(i => i.fourth)); assert(on, 'the engine is given it'); assert(on.patterns.some(p => p && p.notes.some(q => q.n === 0)), 'and its crank is held');
       C.exec('fourth.set', { control: 'drive.fly', value: 77, t: n }); assert.equal(M.song.tracks[n].host.state.drive.fly, 77); assert.notEqual(now().drive.fly, 77);
       doc.undo(); doc.undo(); assert.equal(M.song.tracks.length, n);

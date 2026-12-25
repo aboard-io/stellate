@@ -81,7 +81,7 @@ int main() {
     };
     const double springy = late(first(full("\"fly\":50"), PLUCK, 0)), stiff = late(first(full("\"direct\":1"), PLUCK, 0)), alone = late(first(a, PLUCK, 9));
     check(springy - stiff > 3 && springy - stiff < 15, "a chord holds a sprung wheel back, ms at 120", springy - stiff);
-    check(springy - alone > 2.5, "a quiet pin alone hardly does", springy - alone);
+    check(springy - alone > 2.5, "a quiet pin alone does not: the difference, ms", springy - alone);
     // teeth 15 against a sixteenth: its pins fall between releases, where a wheel with no flywheel stands still
     check(std::fabs(late(first(c, PLUCK, 14)) - late(first(a, PLUCK, 14))) > 20, "between releases a stiff drive waits for the next tooth, ms", late(first(c, PLUCK, 14)) - late(first(a, PLUCK, 14)));
 

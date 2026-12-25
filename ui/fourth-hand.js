@@ -14,6 +14,7 @@ function mount(el, host = {}) {
   if (page && el.contains(page.box)) return; stop();
   const { S88: M, S88C: K, S88Plain: P, S88Fourth: F, S88FourthPlayer: Player, S88FourthArt: Art, S88LabStore: Store } = root, { h } = P;
   const hosted = host.hosted || null, args = a => (hosted ? { ...a, t: hosted.t } : a), hold = Store.page('fourth', { t: () => (hosted ? hosted.t : null), moved(s) { state = s; fresh(); } });
+  const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   let state = hold.now(), hand = 0, chosen = null, plain = false, dragging = null, frame = 0, raf = 0, said = 0;
 
   // ---------------------------------------------------------------- doing things
@@ -80,12 +81,13 @@ function mount(el, host = {}) {
   let here = [0, 0], scene = null;
   function draw(now) {
     raf = 0; if (!page || page.box !== box) return; if (!box.isConnected) { stop(); return; } if (plain) { if (report()) again(); return; } if (!size()) { again(); return; }
-    const at = follow(now), f = at == null ? [0, 0, 0, 0] : between(at), pos = at ?? 0, n = last, d = Math.min(3, root.devicePixelRatio || 1);
+    // (for less motion the machine stands still: the line on the strip, and what each pin did, still tell)
+    const at = follow(now), moving = at != null && !calm.matches, f = moving ? between(at) : [0, 0, 0, 0], pos = moving ? at : 0, n = last, d = Math.min(3, root.devicePixelRatio || 1);
     // (a wheel whose pin or arbor is held stands still under the finger)
     here = [0, 1].map(q => (dragging && dragging.q === q ? dragging.here : pos + f[0]));
-    scene = { here, pos, comb: f[2], hammer: f[3], wheel: f[0], shaft: f[1], ring: n ? n.ring : [], drum: n ? n.drum : 0, going: at == null ? 0 : 1, time: now, hand, pin: chosen, lit: (q, id) => glow(q, id, now) };
+    scene = { here, pos, comb: f[2], hammer: f[3], wheel: f[0], shaft: f[1], ring: n ? n.ring : [], drum: n ? n.drum : 0, going: moving ? 1 : 0, time: now, hand, pin: chosen, lit: (q, id) => glow(q, id, now) };
     let g = pen(top); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, L.W, L.H); Art.drawSection(g, L, state, scene);
-    g = pen(flat); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S.W, S.H); Art.drawStrip(g, S, wheel(), { here: at == null ? null : pos + f[0], how: id => how.get(key(hand, id)) || null, lit: id => glow(hand, id, now), pin: chosen && chosen.q === hand ? chosen.id : null, name: i => F.noteName(state.low + i) });
+    g = pen(flat); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, S.W, S.H); Art.drawStrip(g, S, wheel(), { here: at == null ? null : at + f[0], how: id => how.get(key(hand, id)) || null, lit: id => glow(hand, id, now), pin: chosen && chosen.q === hand ? chosen.id : null, name: i => F.noteName(state.low + i) });
     place(); ++frame; if (n || dragging) again();
   }
   const again = () => { if (!raf) raf = requestAnimationFrame(draw); };

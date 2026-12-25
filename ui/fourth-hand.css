@@ -21,7 +21,8 @@
 .fh-plain { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 1180px; margin: 0 auto; }
 .fh-plain section { padding: 12px; border-radius: 12px; background: #f3f4f3; }
 .fh-plain h3 { margin: 0 0 10px; font-size: 16px; }
-.fh-dials { display: flex; flex-wrap: wrap; gap: 12px 10px; }
+.fh-dials { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 10px; }
+.fh .fh-dials .pl-b, .fh .fh-plain .pl-b { min-height: 44px; }
 .fh-pins { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .fh-pins li { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 8px; border-radius: 10px; background: #fff; }
 .fh-pins label { display: grid; gap: 3px; flex: 1 1 74px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--pl-soft); }

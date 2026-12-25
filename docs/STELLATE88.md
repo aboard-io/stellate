@@ -139,6 +139,7 @@ Some subjects have a document of their own, which goes further than this one:
 | Pictures | [PICTURES.md](PICTURES.md) |
 | Loss Studio | [SCENES-AND-LOSS.md](SCENES-AND-LOSS.md) |
 | The Tape Table | [TAPE-TABLE.md](TAPE-TABLE.md) |
+| The Fourth Hand | [FOURTH-HAND.md](FOURTH-HAND.md) |
 
 ### By number
 
