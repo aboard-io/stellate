@@ -109,7 +109,7 @@ patch Chip vibrato lead	8c1bd31b3584c093
 patch Chip wave bass	3e72d44dba5e7677
 patch Chip wave morph	a0080bd8445ff13f
 patch Choir in a bell	9ab567fc5046db43
-patch Choir on a saw	f7e2e7379612ed73
+patch Choir on a saw	a2dab971f9d4f53f
 patch Choir, sampled	d33a231288f6b46b
 patch Chorus pad	dc2b83ce999c9cc7
 patch Church bell, sampled	cd1f8cd2f9542baf
@@ -168,7 +168,7 @@ patch Flute, sampled	842e9dd440d909c3
 patch French horn, model	5b88278baa2acc07
 patch French horn, sampled	ffb4285d482198c3
 patch Fretless bass, sampled	0cbc46a4e98c04ef
-patch Frozen choir	7aa001a02eb9d58b
+patch Frozen choir	8828f84a2dab8cff
 patch Funk alto sax, model	31bb0ae4ae861d4f
 patch Fuzz guitar, sampled	927ae949934473ab
 patch Gamelan, FM	d3726efecfe7d75f
@@ -199,7 +199,7 @@ patch Harp, model	ce409348188df98b
 patch Harp, sampled	868d9779dc4b6ec1
 patch Harpsichord, model	b09e2356606bd10f
 patch Harpsichord, sampled	789727ace0556c22
-patch Held string spectrum	1cb372587d134dab
+patch Held string spectrum	5c3f223fad3910df
 patch Held yell	337b67865d49f4c7
 patch High woo	9b554ed07050903f
 patch Honky-tonk piano	dd8c24537fb5e8dd
@@ -326,7 +326,7 @@ patch Slap tubes, built	82f5906372841abb
 patch Slow FM drone	1ba9c54b08673fd7
 patch Slow strings, sampled	f2ee373fb52ff004
 patch Small bird	8010b36dc4b98e33
-patch Smeared strings	a9a7331f14fad563
+patch Smeared strings	ff3c1b7e5157af7b
 patch Soaring sync lead	e1f18235bc36f874
 patch Soft saw pad	9be9c99b1e2ae210
 patch Solid bass, 6-op	17727b1c3bc9b723
@@ -349,7 +349,7 @@ patch Steel guitar, sampled	054b9200bd94c957
 patch Steel pan, model	184c4c6ef5de8d8f
 patch Steel pans, sampled	9a52de7b3f704456
 patch Stopping train	f38f4f73e153840b
-patch Stretched piano	7cee4eb789e18a27
+patch Stretched piano	b00771d4c257cfbf
 patch String bass, synth	8af846f42feb96d7
 patch String into plate	2037630a6880c203
 patch String machine	794b02a76413f4e7
