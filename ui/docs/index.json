@@ -13309,7 +13309,7 @@
   "group": "Commands",
   "number": "7.96",
   "path": "ref/cmd-insert",
-  "cells": 32,
+  "cells": 35,
   "heads": [
    {
     "id": "aquarium-set",
@@ -13398,6 +13398,18 @@
    {
     "id": "insert-wander",
     "text": "insert.wander"
+   },
+   {
+    "id": "moth-lamp",
+    "text": "moth.lamp"
+   },
+   {
+    "id": "moth-set",
+    "text": "moth.set"
+   },
+   {
+    "id": "moth-use",
+    "text": "moth.use"
    },
    {
     "id": "post-bell",
@@ -19815,6 +19827,10 @@
     "text": "The aquarium"
    },
    {
+    "id": "the-moth",
+    "text": "The moth"
+   },
+   {
     "id": "ant-farm",
     "text": "Ant Farm"
    },
@@ -20724,7 +20740,7 @@
   "group": "Reference Tables",
   "number": "9.15",
   "path": "ref/ref-inserts",
-  "cells": 64,
+  "cells": 65,
   "heads": [
    {
     "id": "trance-gate",
@@ -20981,6 +20997,10 @@
    {
     "id": "aquarium",
     "text": "AQUARIUM"
+   },
+   {
+    "id": "moth",
+    "text": "MOTH"
    },
    {
     "id": "related-topics",

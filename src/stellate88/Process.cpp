@@ -297,6 +297,17 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMix:
         if (cur != nullptr) applyMixField(cur->song, c.a, c.b, c.c, c.d, c.x);
         break;
+    case Command::MothLamp:
+        if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts) {
+            if (!c.c) inserts[c.a][c.b].lamp(0);
+            else if (cur && c.a < cur->song.nTracks) {
+                const auto& track = cur->song.tracks[size_t(c.a)];
+                const auto& slot = track.inserts[size_t(c.b)];
+                if (c.b < track.nInserts && slot.on && slot.type == INS_MOTH)
+                    inserts[c.a][c.b].lamp(c.c);
+            }
+        }
+        break;
     case Command::TapGlass:
         if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks
             && c.b >= 0 && c.b < cur->song.tracks[size_t(c.a)].nInserts) {
@@ -1087,10 +1098,15 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         st.aquarium[t] = {};
         st.weather[t] = {};
+        st.moth[t] = {};
         unsigned metered = 0;
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
         for (int k = 0; k < tr.nInserts; ++k) // up to three inserts in series; each its own dice (the first's as when there was one)
-            if (tr.inserts[size_t(k)].on && dspFits[t][k] && !st.lowLatencyBypassed[t][k] && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
+            if (!tr.inserts[size_t(k)].on && tr.inserts[size_t(k)].type == INS_MOTH) {
+                // The last few milliseconds of the cut close in place.
+                inserts[t][k].process(tr.inserts[size_t(k)], aL[t], aR[t], n, clk, 0);
+            } else if (tr.inserts[size_t(k)].on && dspFits[t][k] && !st.lowLatencyBypassed[t][k]
+                       && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
                 const InsertSlot& own = tr.inserts[size_t(k)];
                 PdcSlot* kl = &pdcKey[t][k];
@@ -1115,6 +1131,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (slot.type == INS_AQUARIUM && st.aquarium[t].slot < 0) {
                         st.aquarium[t] = inserts[t][k].aquariumNow();
                         st.aquarium[t].slot = k;
+                    }
+                    if (slot.type == INS_MOTH && st.moth[t].slot < 0) {
+                        st.moth[t] = inserts[t][k].mothNow();
+                        st.moth[t].slot = k;
                     }
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
                         st.weather[t] = inserts[t][k].weatherNow();

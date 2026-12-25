@@ -442,6 +442,49 @@
     "aquarium.use",
     "aquarium.set"
    ]
+  },
+  "moth.use": {
+   "about": "Adds MOTH or switches it on. A preset replaces its settings.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "preset": "Choose `brushed`, `best`, `night` or `lace`. Omit it to keep the settings or start with Best jumper."
+   },
+   "needs": "a free place or a MOTH on the track",
+   "changes": "the inserts on the track",
+   "example": "moth.use t=0 preset=\"lace\"",
+   "see": [
+    "moth.set",
+    "moth.lamp",
+    "inserts:MOTH"
+   ]
+  },
+  "moth.set": {
+   "about": "Adjusts the first working moth. If all are off, adjusts the first one.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "key": "Choose `flutter`, `appetite`, `fray`, `mending` or `mix`.",
+    "value": "A whole number from 0 to 100."
+   },
+   "needs": "a MOTH on the track",
+   "changes": "the insert",
+   "example": "moth.use t=0\nmoth.set t=0 key=\"appetite\" value=72",
+   "see": [
+    "moth.use",
+    "insert.param"
+   ]
+  },
+  "moth.lamp": {
+   "about": "Leads the first working moth to a frequency. Release the lamp to follow the sound again. This leaves the song unchanged.",
+   "args": {
+    "t": "The track, counted from 0. Leave it out for the selected track.",
+    "hz": "A whole number from 63 to 16000 Hz. Send 0 to release."
+   },
+   "needs": "a track with MOTH switched on",
+   "example": "moth.use t=0\nmoth.lamp t=0 hz=2400",
+   "see": [
+    "moth.use",
+    "moth.set"
+   ]
   }
  }
 }

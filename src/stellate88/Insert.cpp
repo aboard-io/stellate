@@ -28,6 +28,8 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     delete ringStore.exchange(nullptr);
     const bool want = withRing && (!lazyRing || ringAsked.load(std::memory_order_acquire));
     for (auto& r : ring) r.assign(want ? size_t(sr * 3) : 0, 0);
+    delete mothStore.exchange(nullptr);
+    if (mothAsked.load()) moth.reset(new Moth(sr));
     delete aqStore.exchange(nullptr);
     if (withRing && (!lazyRing || aqAsked.load(std::memory_order_acquire))) {
         if (!aquarium) aquarium.reset(new Aquarium());
@@ -50,6 +52,10 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
 }
 
 void InsertProc::provisionRing(int t) {
+    if (t == INS_MOTH) {
+        if (!mothAsked.exchange(true)) mothStore.store(new Moth(sr));
+        return;
+    }
     if (!insertRinged(t) || !ringOk || !ringLazy) return;
     if (t == INS_AQUARIUM && !aqAsked.exchange(true, std::memory_order_acq_rel))
         delete aqStore.exchange(new Aquarium(), std::memory_order_acq_rel);
@@ -62,6 +68,7 @@ void InsertProc::provisionRing(int t) {
 // the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
 // SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
 void InsertProc::provisionPack(int t) {
+    if (t == INS_MOTH) { provisionRing(t); return; } // pad strips too
     if (t == INS_WEATHER || t == INS_AQUARIUM) return;
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || t < INS_HARMONIZER || (insertSendFx(t) != FX_OFF && t != INS_SHOEBOX)) return;
@@ -127,6 +134,13 @@ void InsertProc::provision(int t) {
 }
 
 void InsertProc::reset() {
+    hand = 0;
+    if (type == INS_MOTH) {
+        if (moth) moth->reset();
+        type = INS_OFF;
+        wet = 0;
+        return;
+    }
     if (type == INS_AQUARIUM) {
         // Keep the tank in place across repeated resets. It tracks tape
         // validity itself. A different program still gets its usual reset.
@@ -208,6 +222,26 @@ bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
 }
 
 void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key) {
+    if (s.type == INS_MOTH || (type == INS_MOTH && s.type == INS_OFF)) {
+        const bool off = !s.on || s.type == INS_OFF;
+        if (off) {
+            hand = 0;
+            if (type != INS_MOTH) return;
+        }
+        if (!moth) moth.reset(mothStore.exchange(nullptr));
+        if (!moth) return;
+        if (type != INS_MOTH) {
+            moth->reset();
+            wet = 0;
+            lat = 0;
+            type = INS_MOTH;
+        }
+        moth->process(s, L, R, n, hand, wet);
+        if (off && wet == 0) type = INS_OFF;
+        return;
+    }
+    hand = 0;
+    if (type == INS_MOTH) type = INS_OFF;
     if (s.type == INS_EXT_HW) { // an effect outside the computer: nothing is sent out yet, so the sound passes as it is
         if (type != INS_EXT_HW) { reset(); type = INS_EXT_HW; }
         clean = false;
@@ -873,7 +907,16 @@ struct InsertNative final : mc::Native {
     InsertProc ip;
     InsertSlot s;
     double sr = 48000;
-    InsertNative(int t, int mode, double rate) : sr(rate) { s.type = t; s.mode = mode; for (int q = 0; q < 16; ++q) s.p[q] = insertUnset(t, q); ip.prepare(rate, true, false, false); ip.provision(t); ip.provisionConv(s); ip.provisionLib(t); }
+    InsertNative(int t, int mode, double rate) : sr(rate) {
+        s.type = t;
+        s.mode = mode;
+        for (int q = 0; q < 16; ++q) s.p[q] = insertUnset(t, q);
+        ip.prepare(rate, true, false, false);
+        ip.provision(t);
+        ip.provisionRing(t);
+        ip.provisionConv(s);
+        ip.provisionLib(t);
+    }
     void reset() override { ip.reset(); }
     void run(float* L, float* R, int n, const float p[4], double bpm, double pos16, double inc16) override {
         for (int q = 0; q < 4; ++q) s.p[q] = p[q];

@@ -1598,6 +1598,30 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`aquarium.use`](cmd-insert.md#aquarium-use), [`aquarium.tap`](cmd-insert.md#aquarium-tap), [`WEATHER`](ref-inserts.md#weather).
 
+## MOTH
+
+[The moth](#lab:moth) circles the brightest partial and chews a narrow hole in the sound. The lamp follows the sound unless you hold it. Old holes stay at their original frequencies and mend on their own.
+
+Table: Controls of MOTH
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **Flutter** | 0 to 100 | 46 | Sets how far Kit flies round the lamp and how much the level and pitch flutter in that narrow band. |
+| **Appetite** | 0 to 100 | 62 | Sets how deep and how often Kit bites. At zero only the flutter remains. |
+| **Fray** | 0 to 100 | 38 | Takes out a little more sound just beside each cut, in time with the wings. |
+| **Mending** | 0 to 100 | 44 | Sets the time for a hole to close, from about five seconds at 0 to less than half a second at 100. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="MOTH"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`moth.use`](cmd-insert.md#moth-use), [`moth.set`](cmd-insert.md#moth-set), [`moth.lamp`](cmd-insert.md#moth-lamp).
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

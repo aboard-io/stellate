@@ -5441,6 +5441,21 @@
       "time",
       "value"
     ],
+    "moth.lamp": [
+      "t",
+      "hz",
+      "value"
+    ],
+    "moth.set": [
+      "t",
+      "key",
+      "value"
+    ],
+    "moth.use": [
+      "t",
+      "preset",
+      "value"
+    ],
     "motion.add": [
       "font",
       "fit",

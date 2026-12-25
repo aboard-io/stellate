@@ -9086,3 +9086,10 @@ tree-zone = Zone
 
 # Picture > Channel
 tree-zoom = Zoom
+
+# The effect Moth
+tree-use-moth = Use moth
+tree-appetite = Appetite
+tree-fray = Fray
+tree-mending = Mending
+tree-lamp = Lamp

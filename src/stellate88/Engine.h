@@ -110,6 +110,7 @@ struct Command {
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
         TapGlass,     // track and insert slot
+        MothLamp,     // track, slot, Hz (zero releases)
     } type = Play;
     int a = 0, b = 0, c = 0, d = 0;
     uint32_t u = 0;
@@ -251,6 +252,7 @@ struct Status {
     float lfoNow[numTracks][4][2] = {}; // each LFO on the newest voice: where it is in its cycle (0..1), its value (-1..1); lfoRun: a voice is playing
     bool lfoRun[numTracks] = {};
     AquariumReport aquarium[numTracks];
+    MothReport moth[numTracks];
     WeatherReport weather[numTracks];
     drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
     post::Report post[numTracks];   // (the first POST OFFICE on a track, while it is open: PostOffice.h)
