@@ -117,7 +117,8 @@ for (const rate of [44100, 48000, 96000, 192000]) {
   impL[1000] = 0.5; impR[1000] = -0.35;
   for (let i = 2000; i < 3000; ++i) { impL[i] = 0.3 * Math.sin(2 * Math.PI * 220 * i / rate); impR[i] = 0.15 * Math.sin(2 * Math.PI * 220 * i / rate); }
   const mImp = e.putAudio(impL, impR);
-  const warm = Math.ceil(rate * 0.08 / 128) * 128;
+  // (long enough for the effect of the song before to have faded out)
+  const warm = Math.ceil(rate * 0.2 / 128) * 128;
   const ref = render(e, [], mImp, N, [], { warm });
   const refAt = ref.L.findIndex(v => Math.abs(v) > 0.1);
   const p50 = pumpProg.defaults.slice(); p50[0] = 0; p50[7] = 100;
