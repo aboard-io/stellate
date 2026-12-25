@@ -75,6 +75,7 @@ struct SongClock {
     double bpm = 120;
     bool running = false;
     double time = 0; // seconds the engine has run, playing or not: what a track's voices agree on
+    const float* tune = nullptr; // fractional key pitches for a rack effect
 };
 struct NoteOn {
     double hz = 440;

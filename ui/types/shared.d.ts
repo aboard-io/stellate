@@ -206,6 +206,11 @@ interface ClaudeHost { use?(name: 'downloads'): DownloadsCap | Promise<Downloads
 declare function importScripts(...urls: string[]): void;
 /** emscripten's module for the engine (as ui/types/worklet.d.ts has it): the calls compute.js makes */
 interface S88EngineModule {
+  HEAPF32: Float32Array;
+  _s88_sung_build(id: number, request: number): number;
+  _s88_take_part(id: number, k: number): number;
+  _s88_take_part_frames(id: number, k: number): number;
+  _s88_take_put(id: number, meta: number, x: number, frames: number): number;
   HEAPU8: Uint8Array;
   lengthBytesUTF8(s: string): number; stringToUTF8(s: string, p: number, n: number): void; UTF8ToString(p: number): string;
   _malloc(n: number): number; _free(p: number): void;

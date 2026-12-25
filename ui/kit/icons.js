@@ -44,7 +44,7 @@ const MEMBERS = {
   dyn: 'COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER|TRANSIENT',
   filter: 'FILTER|MULTIMODE|WAH|FORMANT|EXCITER|RESONATOR|VOCODER|MOTH',
   drive: 'DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP|VHS|VINYL|LO-FI',
-  pitch: 'HARMONIZER|AUTO-TALENT|FREQ SHIFT|RING MOD',
+  pitch: 'PITCH FIX|HARMONIZER|AUTO-TALENT|FREQ SHIFT|RING MOD',
   out: 'EXT HW',
   width: 'WIDTH|WIDER|DOUBLER|SPACE',
 };
@@ -54,7 +54,7 @@ for (const [f, names] of Object.entries(MEMBERS)) for (const n of names.split('|
 /** an effect by its name; `own` an SPL effect's icon (its @icon line), whose family is that of the icon it borrows */
 function effect(name, own = '') {
   const n = String(name || 'OFF').toUpperCase();
-  const id = n === 'MOTH' ? 'fx:FILTER' : n === 'AQUARIUM' ? 'fx:TANK'
+  const id = n === 'PITCH FIX' ? 'fx:AUTO-TALENT' : n === 'MOTH' ? 'fx:FILTER' : n === 'AQUARIUM' ? 'fx:TANK'
     : n === 'WEATHER' ? 'fx:CLOUD' : 'fx:' + n;
   const icon = own || (ICONS && !ICONS[id] ? 'fx:USER' : id);
   const family = FAMILY_OF[n] || FAMILY_OF[icon.replace(/^fx:/, '')] || 'width', known = FAMILIES[family];

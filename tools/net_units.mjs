@@ -4,7 +4,8 @@
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync } from 'node:fs';
 const root = new URL('../', import.meta.url), require = createRequire(import.meta.url), out = new URL('ui/os/core/net-units.js', root);
-const m = await require(new URL('ui/s88engine.js', root).pathname)({ wasmBinary: readFileSync(new URL('ui/s88engine.wasm', root)), print() {}, printErr() {} }); m._s88_init(48000, 128);
+const dir = (process.env.S88_ENGINE_DIR || 'ui') + '/'; // (S88_ENGINE_DIR=build: a local build)
+const m = await require(new URL(dir + 's88engine.js', root).pathname)({ wasmBinary: readFileSync(new URL(dir + 's88engine.wasm', root)), print() {}, printErr() {} }); m._s88_init(48000, 128);
 const str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
 const call = cmd => JSON.parse(m.UTF8ToString(m._s88_call(str(cmd), str('[]'))));
 const num = x => +(+x).toPrecision(6), ins = [], outs = [], at = (list, x) => { const t = JSON.stringify(x); let i = list.findIndex(q => q === t); if (i < 0) i = list.push(t) - 1; return i; };

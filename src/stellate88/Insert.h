@@ -3,6 +3,7 @@
 #pragma once
 #include "Weather.h"
 #include "Moth.h"
+#include "Pitch.h"
 #include "Aquarium.h"
 #include "Shaper.h"
 #include "Fx.h"
@@ -59,7 +60,7 @@ constexpr float GATE_HYST_DB = 3, GATE_HOLD_MS = 15;
 
 // ---- PDC (section 69): an insert's latency, in samples: how late its output is against its input. Every native type
 // is 0 (its delays, where it has them, are its sound: a DOUBLER's take, an echo, a pitch shifter's window) but the
-// LIMITER (section 71), whose look-ahead delays the track in place, dry and wet, and those that run a curve (DRIVE, FUZZ,
+// PITCH FIX (its analysis and grain lookahead), the LIMITER (section 71), whose look-ahead delays the track in place, dry and wet, and those that run a curve (DRIVE, FUZZ,
 // EXCITER, MULTIMODE with a DRIVE), late by its filters (Shaper.h). A USER
 // program's is its machine's (microLatency). The engine reads it from the slot before the block, to line the paths up.
 // microLatency: the program's own report (verify's Prog::latency: an IFFT's frame; CONV none) and its declared delay
@@ -80,6 +81,7 @@ public:
         delete ringSpent;
         delete aqStore.exchange(nullptr);
         delete mothStore.exchange(nullptr);
+        delete fixStore.exchange(nullptr);
         delete packStore.exchange(nullptr);
         delete mcNew.exchange(nullptr);
         delete mcOld.exchange(nullptr);
@@ -191,6 +193,9 @@ private:
     bool uHave = false;
     void chopper(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed);
     Weather weather;
+    std::unique_ptr<intone::Fix> fix;
+    std::atomic<intone::Fix*> fixStore { nullptr };
+    std::atomic<bool> fixAsked { false };
     std::unique_ptr<Moth> moth;
     std::atomic<Moth*> mothStore { nullptr };
     std::atomic<bool> mothAsked { false };

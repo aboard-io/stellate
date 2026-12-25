@@ -523,7 +523,8 @@ Table: Effects for pitch and harmony
 | [RING MOD](ref/ref-inserts.md#ring-mod) | Multiplies the sound by a tone. | MODE, FREQ, DRIFT, SHAPE |
 | [FREQ SHIFT](ref/ref-inserts.md#freq-shift) | Moves every part of the sound by the same number of hertz. | SHIFT, FEEDBACK, SPREAD, CARRIER |
 | [RESONATOR](ref/ref-inserts.md#resonator) | Adds tuned strings that ring with the sound. | MODE, NOTE, FEEDBACK, DAMPING |
-| [AUTO-TALENT](ref/ref-inserts.md#auto-talent) | Moves the pitch to the notes of a scale. | KEY, SCALE, RETUNE, AMOUNT |
+| [AUTO-TALENT](ref/ref-inserts.md#auto-talent) | Follows the newest note played on the track. | KEY, SCALE, RETUNE, AMOUNT |
+| [PITCH FIX](ref/ref-inserts.md#pitch-fix) | Listens to one voice and tunes it. | KEY, SCALE, FOLLOW, SPEED, AMOUNT, EASE, FORMANT, LIVE |
 
 This cell plays them in the order of the table, after one plain bar. Listen to the pitch and not to the tone.
 

@@ -46,6 +46,7 @@ bool NetInsert::process(const InsertSlot& s, const float* L, const float* R, flo
     k.held = c.note < 0 || c.held; k.vel = c.note < 0 ? 1.f : std::min(1.f, std::max(0.f, c.velocity));
     for (int i = 0; i < 3; ++i) k.knob[i] = std::min(1.f, std::max(0.f, s.p[i] / 100));
     for (int i = 0; i < 12; ++i) k.knob[3 + i] = std::min(1.f, std::max(0.f, s.p[4 + i] / 100));
+    k.song.tune=c.tune;
     k.song.bpm = clk.bpm; k.song.step = clk.inc16 / 4; k.song.running = clk.running;
     const float up = float(1 / (.01 * rate));
     for (int i = 0; i < n; i += 16) {

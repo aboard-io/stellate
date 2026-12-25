@@ -1030,7 +1030,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     pdcPlan(S, dspFits);
     // ---- the effects pack (section 37): what its programs know of the song now (the key, the scale, the chord track at
     // this beat), and the keys an insert listens to (a track as one, before anything moves it)
+    const StruckNotes* strikes[numTracks];
+    for (int t=0; t<S.nTracks; ++t) strikes[t]=&trk[size_t(t)].struck;
     FxCtx songCtx;
+    songCtx.tracks=strikes;
+    songCtx.trackCount=S.nTracks;
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpm; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
     songCtx.scale = pack::scaleMask(S.scale);
@@ -1111,6 +1115,12 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (!tr.inserts[size_t(k)].on && tr.inserts[size_t(k)].type == INS_MOTH) {
                 // The last few milliseconds of the cut close in place.
                 inserts[t][k].process(tr.inserts[size_t(k)], aL[t], aR[t], n, clk, 0);
+            } else if (tr.inserts[size_t(k)].type == INS_PITCHFIX
+                       && !(tr.inserts[size_t(k)].on && dspFits[t][k] && !st.lowLatencyBypassed[t][k])) {
+                // Off, it goes on hearing, and leaves without a click.
+                InsertSlot off = tr.inserts[size_t(k)];
+                off.on = false;
+                inserts[t][k].process(off, aL[t], aR[t], n, clk, 0);
             } else if (tr.inserts[size_t(k)].on && dspFits[t][k] && !st.lowLatencyBypassed[t][k]
                        && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
@@ -1354,7 +1364,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 late += pdc.comp ? insertLatency(G.inserts[size_t(k)], S, sr) : 0;
                 groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd));
                 gr = std::max(gr, groupIns[g][k].reduction());
-            }
+            } else if (G.inserts[size_t(k)].type == INS_PITCHFIX)
+                groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, 0);
         st.mix.groupGr[g] = gr;
         groupEqs[g].process(G.eq, gL, gR, n);
         if (caught(gL, gR, n)) { for (auto& f : groupIns[g]) f.reset(); groupEqs[g].reset(); ++st.healed; }

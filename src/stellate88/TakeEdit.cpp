@@ -50,8 +50,10 @@ template <class Read, class Write> bool renderEffect(long n, const EffectSpec& f
     auto proc = std::make_unique<InsertProc>();
     proc->prepare(sr, true, false);
     proc->provision(fx.ins.type);
+    proc->provisionRing(fx.ins.type);
     FxCtx ctx;
     ctx.bpm = fx.bpm;
+    ctx.tune = fx.tuning;
     ctx.running = true;
     ctx.keyPc = ((fx.key % 12) + 12) % 12;
     ctx.scale = pack::scaleMask(fx.scale);
@@ -66,14 +68,20 @@ template <class Read, class Write> bool renderEffect(long n, const EffectSpec& f
     // (a pre-roll of silence first, as the track's insert has had before the clip: its parameters' glides settled)
     const long pre = long(sr / 2) / B * B;
     std::vector<float> zl(size_t(B), 0.f), zr(size_t(B), 0.f);
-    for (long i = -pre; i < n; i += B) {
-        const int m = int(std::min<long>(B, n - i));
+    // Flush the detector delay and keep exactly the selected length.
+    const int delay = s.type == INS_PITCHFIX ? intone::Fix::delay(sr) : 0;
+    for (long i = -pre; i < n + delay; i += B) {
+        const int m = int(std::min<long>(B, n + delay - i));
         clk.pos16 = fx.pos16 + double(i) * clk.inc16;
         ctx.pos16 = clk.pos16; ctx.inc16 = clk.inc16;
         if (i < 0) { std::fill(zl.begin(), zl.end(), 0.f); std::fill(zr.begin(), zr.end(), 0.f); proc->process(s, zl.data(), zr.data(), B, clk, fx.seed, &ctx, nullptr); continue; }
-        read(i, L, R, m);
+        const int valid = int(std::clamp(n-i,0L,long(m)));
+        read(i, L, R, valid);
+        std::fill(L+valid,L+m,0.f);
+        std::fill(R+valid,R+m,0.f);
         proc->process(s, L, R, m, clk, fx.seed, &ctx, nullptr);
-        if (!write(L, R, m)) return false;
+        int skip = int(std::clamp(delay-i,0L,long(m)));
+        if (skip<m && !write(L+skip, R+skip, m-skip)) return false;
     }
     return true;
 }

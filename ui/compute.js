@@ -29,7 +29,7 @@ const loadBanks = async () => {
   await load(m._s88_load_tables, 'tables');
 };
 self.onmessage = async e => {
-  /** @type {{ type: 'init', rate?: number } | { type: 'call', id: number, cmd: string, args?: unknown[] } | { type?: undefined }} */
+  /** @type {any} */
   const d = e.data || {};
   if (d.type === 'init') {
     ready = (async () => {
@@ -44,11 +44,46 @@ self.onmessage = async e => {
     let json;
     try {
       await ready;
-      if (d.cmd !== 'scala') await (banks ??= loadBanks());
+      if (d.cmd === 'sungPart') {
+        const x = d.data, meta = str(JSON.stringify(d.args[0])), p = m._malloc(x.byteLength);
+        if (!p) throw new Error('No room for this take');
+        m.HEAPF32.set(x, p >> 2);
+        const id = m._s88_take_put(1, meta, p, x.length / 2);
+        m._free(p);
+        m._free(meta);
+        self.postMessage({ type: 'result', id: d.id, json: String(id) });
+        return;
+      }
+      if (d.cmd === 'sungBuild') {
+        const job = str(JSON.stringify(d.args[0]));
+        const ok = m._s88_sung_build(1, job);
+        m._free(job);
+        self.postMessage({ type: 'result', id: d.id, json: String(ok) });
+        return;
+      }
+      if (d.cmd === 'sungRead') {
+        const k = d.args[0], p = m._s88_take_part(-1, k) >> 2;
+        if (!p) throw new Error('Missing fixed part');
+        const x = m.HEAPF32.slice(p, p + m._s88_take_part_frames(-1, k) * 2);
+        self.postMessage({ type: 'result', id: d.id, data: x }, { transfer: [x.buffer] });
+        return;
+      }
+      if (d.cmd === 'sungFree') {
+        m._s88_sung_build(1, 0);
+        d.cmd = 'audioGc';
+        d.args = [[]];
+      } else if (d.cmd !== 'scala' && d.cmd !== 'sungFind') await (banks ??= loadBanks());
+      if (d.cmd === 'sungFind') {
+        /** @type {any} */ (self).s88SungProgress = (/** @type {number} */ percent) =>
+          self.postMessage({ type: 'sungProgress', media: d.args[0].original, percent });
+      }
       const a = str(d.cmd), b = str(JSON.stringify(d.args || []));
       json = m.UTF8ToString(m._s88_call(a, b));
       m._free(a); m._free(b);
     } catch (err) { json = JSON.stringify({ error: d.cmd + ': ' + String(err && /** @type {Error} */ (err).message || err) }); }
-    self.postMessage({ type: 'result', id: d.id, json });
+    if (d.cmd === 'sungFind') {
+      delete /** @type {any} */ (self).s88SungProgress;
+      self.postMessage({ type: 'result', id: d.id, data: JSON.parse(json) });
+    } else self.postMessage({ type: 'result', id: d.id, json });
   }
 };

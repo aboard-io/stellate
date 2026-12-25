@@ -157,10 +157,12 @@ public:
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setAudioWorkgroupSync(&Processor::syncWorkerWorkgroup, this);
 #endif
+        studio.sung.defer = true;
         startTimerHz(30);
     }
     ~Processor() override {
         stopTimer();
+        sungPool.removeAllJobs(true, -1);
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setParallelTracks(false);
         studio.engine().setAudioWorkgroupSync(nullptr, nullptr);
@@ -511,11 +513,44 @@ public:
     std::mutex studioLock; // between the message thread and hosts that save or load state on other threads; never on the audio thread
     juce::Point<int> editorSize { screenW, screenH };
 
+    // The fixed takes that an edit asked for, made on a thread of their own.
+    // The studio's lock is held by the caller, and by the thread only to
+    // look and to hand over. The take from before plays until then.
+    void makeSung() {
+        for (;;) {
+            const s88::Json job = studio.sung.job();
+            if (job.isNull()) return;
+            const int ticket = job["ticket"].integer(0);
+            const s88::Media* m = studio.media().find(job["media"].integer(-1));
+            if (m == nullptr || !m->take) { studio.sung.cancel(ticket); continue; }
+            sungPool.addJob([this, job, ticket, media = *m] {
+                s88::SungCache heard;
+                {
+                    const std::lock_guard<std::mutex> lock(studioLock);
+                    if (!studio.sung.waits(ticket)) return; // (a later edit took its place)
+                    heard = studio.sung.cache;
+                }
+                const auto made = s88::SungStore::make(heard, media, job);
+                const std::lock_guard<std::mutex> lock(studioLock);
+                studio.sung.cache = std::move(heard);
+                studio.sungMade(ticket, made);
+            });
+        }
+    }
+    // A host that renders faster than life must never be given the old take.
+    void setNonRealtime(bool offline) noexcept override {
+        juce::AudioProcessor::setNonRealtime(offline);
+        const std::lock_guard<std::mutex> lock(studioLock);
+        studio.sungNow(offline);
+    }
+
 private:
+    juce::ThreadPool sungPool { 1 };
     void timerCallback() override {
         const std::lock_guard<std::mutex> lock(studioLock);
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
         studio.idle();
+        makeSung();
         // (section 69) the output's latency moves with the inserts (PDC): the host told when it does
         const int lat = studio.engine().latencySamples() + midiLead();
         if (lat != getLatencySamples()) setLatencySamples(lat);
@@ -670,6 +705,40 @@ private:
         return proc.studio.importAudioPcm(x.data(), size_t(len), ch, rd->sampleRate, name.toStdString());
     }
 
+    // Hold the immutable take, never the studio lock, while listening.
+    juce::ThreadPool analysis { 1 };
+    void findNotes(const s88::Json& opts, Done done) {
+        s88::Media media;
+        auto cache = std::make_shared<s88::SungCache>();
+        {
+            const std::lock_guard<std::mutex> lock(proc.studioLock);
+            if (auto m=proc.studio.media().find(opts["media"].integer(-1))) media=*m;
+            *cache = proc.studio.sung.cache;
+        }
+        juce::Component::SafePointer<Editor> page(this);
+        analysis.addJob([page,cache,media,opts,done=std::move(done)] {
+            auto progress=[page,id=media.id](int percent) {
+                juce::MessageManager::callAsync([page,id,percent] {
+                    if (!page) return;
+                    auto event=s88::Json::object();
+                    event.set("media",id);
+                    event.set("progress",percent*.01);
+                    page->web.emitEventIfBrowserIsVisible("sungProgress",juce::String(event.dump()));
+                });
+            };
+            auto result=toVar(s88::sungFind(*cache,&media,opts,progress));
+            // The edit that follows Find can reuse this very analysis.
+            juce::MessageManager::callAsync([page,done,result,heard=*cache] {
+                if (!page) return;
+                {
+                    const std::lock_guard<std::mutex> lock(page->proc.studioLock);
+                    page->proc.studio.sung.cache=heard;
+                }
+                done(result);
+            });
+        });
+    }
+
     void call(const Args& a, Done done) {
         pageReady = true; // (the page is up and talking: the status can go to it)
         const juce::String cmd = a.size() > 0 ? a[0].toString() : juce::String();
@@ -773,6 +842,7 @@ private:
         if (cmd == "clipboardSet") { juce::SystemClipboard::copyTextToClipboard(S(1)); done(juce::var(true)); return; }
         if (cmd == "clipboardGet") { done(juce::var(juce::SystemClipboard::getTextFromClipboard())); return; }
         if (cmd == "keyFocus") { if (a.size() > 1 && bool(a[1])) takeKeys(); done(juce::var(true)); return; }
+        if (cmd == "sungFind" && a.size()>1) { findNotes(toJson(a[1]),std::move(done)); return; }
         done(callNow(a));
     }
 
@@ -826,6 +896,7 @@ private:
         }
         const s88::Json r = st.call(cmdName, args, handled);
         if (!handled) return juce::var();
+        proc.makeSung();
         if (cmd == "settings") {
             juce::var v = toVar(r);
             if (auto* o = v.getDynamicObject()) {

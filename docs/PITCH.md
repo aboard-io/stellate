@@ -7,6 +7,8 @@ Two tools share one ear.
 
 Both are for one note at a time: a voice, a flute, a bass, a cello line. A chord is refused with a sentence that says so. Taking a chord apart is a later step and nothing here claims it.
 
+`sungFind` answers with `chords`, 0 to 1. Over .5 is where a page should refuse it. In 68 recordings of single notes, one was over. In 100 of real chords, nine were under. A bare fifth or octave can pass as one low note. Notes that ring over each other for a second count as a chord, and a short overlap does not. The effect cannot ask: it moves a chord as one sound where it repeats, and leaves the rest as it came.
+
 ## The ear (`Pitch.h`, `Pitch.cpp`)
 
 It answers, every 5 ms or so: the frequency, how sure it is, and whether there is a pitch at all. Range 50 to 1,600 Hz. It must not jump an octave on a breathy or creaky voice, must call S, T, breath and room noise unpitched, and must be within 3 cents on a steady tone at any level down to -50 dBFS.
@@ -23,9 +25,19 @@ It goes on a track, a send or a rack like any other insert, and a rack module co
 | FOLLOW | instead of a scale, the notes played on another track |
 | SPEED | how fast a note is pulled in, 0 to 400 ms. 0 is the robot |
 | AMOUNT | how far: all the way, or part of it |
-| EASE | leaves long notes and vibrato more of their own movement |
+| EASE | leaves long notes more of their own movement. The middle of the note is still brought to pitch |
 | FORMANT | moves the size of the throat, apart from the pitch, 12 semitones either way. 0 keeps the singer the singer |
+| LIVE | for singing through it. OFF is for a recording. HIGH, MIDDLE and LOW VOICE say how low the voice goes |
 | MIX | dry against fixed, lined up in time |
+
+| LIVE | Lowest note | Late by |
+| --- | --- | --- |
+| OFF | 50 Hz | 55 ms |
+| HIGH VOICE | 160 Hz | 6.4 ms |
+| MIDDLE VOICE | 100 Hz | 10.1 ms |
+| LOW VOICE | 70 Hz | 14.4 ms |
+
+A live voice is late by one period of its lowest note and no more. OFF uses the longer wait to look ahead: a jump or a gap of up to 15 ms is taken for a flaw in the voice and passed over. Changing LIVE is silent for 10 ms.
 
 It reports its delay to the mixer, so the track stays in time. What is unpitched passes as it came. In tune already and with nothing to move, it does not colour the sound. No allocation, lock or file on the audio thread. It must not click when a note, a setting or voicing changes.
 
@@ -52,6 +64,8 @@ A clip gets one more field, `sung`, and the take is never touched:
 A note that says nothing past `was` sounds bit for bit as it did, and so does everything between notes. The measured curve of pitch is not in the song: it is found again from the take, and cached by the take's checksum.
 
 ### How it is heard
+
+A note reaches 2 ms past its ends, to blend with a neighbour that was fixed too. In the plug-in the listening and the making are done on a thread of their own, and an offline render waits for them.
 
 The engine makes a second take of the same length from the take and `sung`, away from the audio thread, and the clip plays that one. Its parts with no edited note are the first take's own parts, shared. When one note is changed, only the parts under it are made again. Everything that plays clips (warp, loops, comps, fades, export, the plug-ins) works as it did. While the new take is being made the last one goes on playing.
 

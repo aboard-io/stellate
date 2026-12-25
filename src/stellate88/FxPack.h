@@ -44,6 +44,8 @@ struct StruckNotes {
 };
 
 struct FxCtx {
+    const StruckNotes* const* tracks = nullptr;
+    int trackCount = 0;
     double pos16 = 0, inc16 = 0, bpm = 120; // the block's first sample (sixteenths) and its step a sample
     bool running = false;
     int keyPc = 0;                          // the song's key, a pitch class

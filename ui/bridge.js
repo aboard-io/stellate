@@ -750,6 +750,9 @@ M.takes = [];
 let mediaVersion = -1;
 async function refreshTakes() { const l = await call('audioList'); M.takes = Array.isArray(l) ? l : []; M.onTakes && M.onTakes(); if (M.onTakesDrawn) M.onTakesDrawn(); }
 M.refreshTakes = refreshTakes;
+M.sungFind = opts => call('sungFind', opts);
+M.sungState = () => call('sungState', {});
+onEvent('sungProgress', json => M.onSungProgress?.(JSON.parse(json)));
 M.audioPeaks = (id, from, to, cols) => call('audioPeaks', id, from, to, cols);
 M.audioImport = (b64, name) => call('audioImport', b64, name || 'TAKE');
 M.audioEdit = (id, op, from, to, opts) => { M.flush(); return call('audioEdit', id, op, from, to, opts || {}); };

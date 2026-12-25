@@ -31,6 +31,7 @@ A **clip** puts part of a take on a track. A track holds up to 256 clips in `cli
 | `grain`, `flux` | 10 to 500 ms, 0 to 100 | 100, 25 | for TEXTURE |
 | `marks` | up to 4096 `[frame, sixteenths]` | none | markers |
 | `hits` | up to 20,000 frames | none | its attacks |
+| `sung` | up to 20,000 notes | none | [pitch, timing and voice edits](../PITCH.md#what-is-kept) in frames of the take |
 
 Clips may overlap, and then they add. The clip's sound goes through the track's inserts, EQ, sends and fader like any other sound.
 
@@ -97,6 +98,12 @@ SMART MIX measures an AUDIO track by playing its clips. It does not estimate it 
 | `audioRecord`, `audioRecStop` | starts and stops recording |
 | `audioGc` | forgets the takes that are not on a list |
 | `audioHash` | a checksum, for the tests |
+| `sungFind` | finds notes and a pitch curve in one voice or instrument. Pass `{media, from, len}` in take frames. A length of zero runs to the end |
+| `sungState` | returns `{ready, making}`. The second field lists the take numbers still being fixed |
+
+A clip with sung edits plays a second take of the same length. Only the parts touched by edits cost extra room.
+During a live edit the old sound plays until the replacement is ready. An offline render waits for the new sound.
+The recording and its checksum stay the same. The analysis curve stays out of the song.
 
 The commands a script or a button uses are `audio.*`. List them with `node tools/spl.js --commands audio.`
 

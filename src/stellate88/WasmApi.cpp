@@ -13,6 +13,9 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten/emscripten.h>
 #define S88_API extern "C" EMSCRIPTEN_KEEPALIVE
+EM_JS(void, sungProgress, (int percent), {
+    if (globalThis.s88SungProgress) globalThis.s88SungProgress(percent);
+});
 #else
 #define S88_API extern "C"
 #endif
@@ -71,6 +74,30 @@ S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     bool ok = false;
     s88::Json args = s88::Json::parse(argsJson != nullptr ? argsJson : "[]", &ok);
     if (!ok || !args.isArray()) args = s88::Json::array();
+    // Only the main browser worklet delegates its fixed takes. Export,
+    // node and offline rendering finish them before setSong returns.
+    if (cmd && !std::strcmp(cmd,"sungCancel")) {
+        studio->sung.cancel(args[0].integer(0));
+        return "true";
+    }
+    if (cmd && !std::strcmp(cmd,"sungJobs")) {
+        studio->sung.defer=true;
+        s88::Json jobs=s88::Json::array();
+        for (;;) {
+            auto job=studio->sung.job();
+            if (job.isNull()) break;
+            jobs.push(std::move(job));
+        }
+        result=jobs.dump();
+        return result.c_str();
+    }
+#ifdef __EMSCRIPTEN__
+    if (cmd && !std::strcmp(cmd,"sungFind")) {
+        const auto* m=studio->media().find(args[0]["media"].integer(-1));
+        result=s88::sungFind(studio->sung.cache,m,args[0],sungProgress).dump();
+        return result.c_str();
+    }
+#endif
     bool handled = false;
     const s88::Json r = studio->call(cmd != nullptr ? cmd : "", args, handled);
     result = handled ? r.dump() : "null";
@@ -129,6 +156,18 @@ S88_API int s88_take_put(int id, const char* meta, const float* x, int frames) {
     bool ok = false;
     const s88::Json m = s88::Json::parse(meta ? meta : "{}", &ok);
     return ok && x != nullptr && frames >= 0 ? studio->takePut(id, m, x, size_t(frames)) : -1;
+}
+S88_API int s88_sung_build(int id,const char* request) {
+    if (!studio) return 0;
+    auto& store=studio->mediaForRestore();
+    store.items.erase(-1);
+    if (!request) return 0;
+    const auto* m=store.find(id);
+    if (!m || !m->take) return 0;
+    auto take=s88::SungStore::make(studio->sung.cache,*m,s88::Json::parse(request));
+    if (!take) return 0;
+    store.items[-1].take=std::move(take);
+    return 1;
 }
 S88_API const float* s88_take_part(int id, int k) {
     const s88::Media* m = studio ? studio->media().find(id) : nullptr;

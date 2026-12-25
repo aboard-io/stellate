@@ -1622,6 +1622,34 @@ song.tracks[2].inserts length: was 0, now 1
 
 See also: [`moth.use`](cmd-insert.md#moth-use), [`moth.set`](cmd-insert.md#moth-set), [`moth.lamp`](cmd-insert.md#moth-lamp).
 
+## PITCH FIX
+
+Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay. To sing through it, set LIVE.
+
+Table: Controls of PITCH FIX
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **KEY** | 13 choices: SONG, C, C#, D, D# and on to B | SONG | Choose the root or keep the song’s key. |
+| **SCALE** | SONG, ALL, MAJOR, MINOR, MAJOR PENTATONIC, MINOR PENTATONIC | SONG | Keep the song’s scale, choose another or use ALL for all twelve notes. The tuning follows the song. |
+| **FOLLOW** | 33 choices: OFF, TRACK 1, TRACK 2, TRACK 3, TRACK 4 and on to TRACK 32 | OFF | Choose a track to follow its latest played note in place of the scale. A rack uses the scale. |
+| **SPEED** | 0 to 100 | 20 | Sets the time to pull a note into tune. Each step adds 4 ms, from instant to 400 ms. |
+| **AMOUNT** | 0 to 100 | 85 | Sets how far to pull each note, in percent. |
+| **EASE** | 0 to 100 | 30 | Leaves a held note more of its own vibrato. The middle of the note is still tuned. |
+| **FORMANT** | 0 to 100 | 50 | Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave. |
+| **LIVE** | OFF, HIGH VOICE, MIDDLE VOICE, LOW VOICE | OFF | While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording. |
+
+```spl alone
+track.select t=2
+insert.add t=2 type="PITCH FIX"
+```
+
+```result
+song.tracks[2].inserts length: was 0, now 1
+```
+
+See also: [`AUTO-TALENT`](ref-inserts.md#auto-talent), [`insert.add`](cmd-insert.md#insert-add).
+
 ## Related topics
 
 - [The effects rack](../effects-rack.md)

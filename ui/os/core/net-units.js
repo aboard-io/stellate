@@ -880,7 +880,14 @@ const IN = [
   ["p1","",0,100,46,1,0,"A setting"],
   ["p2","",0,100,62,1,0,"A setting"],
   ["p3","",0,100,38,1,0,"A setting"],
-  ["p4","",0,100,44,1,0,"A setting"]
+  ["p4","",0,100,44,1,0,"A setting"],
+  ["p1","",0,100,0,1,0,"A setting"],
+  ["p2","",0,100,0,1,0,"A setting"],
+  ["p3","",0,100,0,1,0,"A setting"],
+  ["p4","",0,100,20,1,0,"A setting"],
+  ["p5","",0,100,85,1,0,"A setting"],
+  ["p6","",0,100,30,1,0,"A setting"],
+  ["p8","",0,100,0,1,0,"A setting"]
 ];
 /** every output: [name, tip] */
 const OUT = [["sound","The crowd, one side"], ["other","The other side"], ["sound","The coil on the wall"], ["left","The mixer, left"], ["right","The mixer, right"], ["preamp",""], ["follower",""], ["ring","The ring modulator"], ["saw1",""], ["square1",""], ["triangle2",""], ["saw2",""], ["sine2",""], ["pulse2",""], ["saw3",""], ["pulse3",""], ["vcf","The filter"], ["adsr",""], ["ar",""], ["vca","The amplifier"], ["springs",""], ["keys","The keyboard, 0 volts at middle C"], ["gate",""], ["trigger",""], ["hiss","The noise"], ["inv_1",""], ["inv_2",""], ["lagged",""], ["held","The sample and hold"], ["clock",""], ["way_c","A or B, by turns"], ["way_a","C, half the time"], ["way_b","C, the other half"], ["sound","What reaches you"], ["force","The blow"], ["turn","A ramp down for each stroke"], ["force","The push of the teeth"], ["turn","A ramp for each turn"], ["sound","Its left side"], ["other","Its right"], ["left",""], ["right",""], ["osc_b","Oscillator B by itself"], ["sound","The rack"], ["other","Its right side"], ["out.1","What its SEND of that number says"], ["out.2","What its SEND of that number says"], ["out.3","What its SEND of that number says"], ["out.4","What its SEND of that number says"], ["out.5","What its SEND of that number says"], ["out.6","What its SEND of that number says"], ["out.7","What its SEND of that number says"], ["out.8","What its SEND of that number says"], ["bridge","The force on the bridge"], ["contact","Its speed where it is played"], ["sound","What it gives the air"], ["rim","Its speed at the mount"], ["bell","What it gives the air"], ["mouth","The pressure at the closed end"], ["sound","The strings on the board, one side"], ["force","Its push"], ["folds","A ramp for each opening of the folds"], ["out",""], ["sound",""], ["other","The other side, for a model that is stereo by itself"], ["force","The friction on what it plays"], ["flow","The air through it"], ["gap","How open it is"], ["push","The jet's pressure"], ["sound","The swarm, one side"], ["sound","One side"], ["breath","Its breath, 0 to 1 and over"], ["pull","Its other muscle, -1 to 1"], ["osc3","The third oscillator"], ["force",""], ["sound","The effect, its left side"]];
@@ -1125,7 +1132,8 @@ const LIST = [
   ["fx:POST OFFICE","One of the machine's effects","instrument",1,6,[834,835,836,837,858,859,840,860,861,843,856,862,863,864,865,866,867],[75,44],[]],
   ["fx:WEATHER","One of the machine's effects","instrument",1,8,[834,835,836,837,838,839,840,841,868,857],[75,44],[]],
   ["fx:AQUARIUM","One of the machine's effects","instrument",1,12,[834,835,836,837,869,870,871,872],[75,44],[]],
-  ["fx:MOTH","One of the machine's effects","instrument",1,12,[834,835,836,837,873,874,875,876],[75,44],[]]
+  ["fx:MOTH","One of the machine's effects","instrument",1,12,[834,835,836,837,873,874,875,876],[75,44],[]],
+  ["fx:PITCH FIX","One of the machine's effects","instrument",1,14,[834,835,836,837,877,878,879,880,881,882,844,883],[75,44],[]]
 ];
 /** the shipped patches */
 const LIBRARY = [

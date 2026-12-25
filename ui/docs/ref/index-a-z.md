@@ -895,6 +895,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PING-PONG](ref-inserts.md#ping-pong), Insert effects
 - [PING-PONG II](ref-inserts.md#ping-pong-ii), Insert effects
 - [Pitch and harmony](../effects-rack.md#pitch-and-harmony), The effects rack
+- [PITCH FIX](ref-inserts.md#pitch-fix), Insert effects
 - [Place](../song-format.md#place), The song format
 - [Places and numbers of bars](../spl-time.md#places-and-numbers-of-bars), Time in a script
 - [Places for notes](../memory.md#places-for-notes), Memory and the budget

@@ -7,7 +7,10 @@ export const root = new URL('../', import.meta.url), H = require('./headless.js'
 await H.ready;
 export const { S88App: A, S88C: C, S88Micro: MC, S88Racks: R, S88Doc: Doc, S88Hosts: Hosts, S88Ops: O, S88RackPasses: Passes } = window, M = H.M, V = H.V;
 export const clone = x => JSON.parse(JSON.stringify(x));
-const S88Engine = require(new URL('ui/s88engine.js', root).pathname), wasm = readFileSync(new URL('ui/s88engine.wasm', root)), tw = readFileSync(new URL('ui/tables.wav', root)), tj = readFileSync(new URL('ui/tables.json', root), 'utf8');
+const engineDir = process.env.S88_ENGINE_DIR || new URL('ui/', root).pathname;
+const base = require('node:path').resolve(engineDir, 's88engine');
+const S88Engine = require(base + '.js'), wasm = readFileSync(base + '.wasm');
+const tw = readFileSync(new URL('ui/tables.wav', root)), tj = readFileSync(new URL('ui/tables.json', root), 'utf8');
 export const lib = name => { for (const d of ['modular/', '']) { const p = new URL('ui/spl/libraries/' + d + name + '.spl', root); if (existsSync(p)) return readFileSync(p, 'utf8'); } return null; };
 export const file = id => readFileSync(new URL('ui/spl/racks/' + id + '.spl', root), 'utf8');
 /** an engine playing SONG: play(seconds) its left side, stereo(seconds), a call to it */

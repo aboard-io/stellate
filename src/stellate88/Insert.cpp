@@ -28,6 +28,8 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     delete ringStore.exchange(nullptr);
     const bool want = withRing && (!lazyRing || ringAsked.load(std::memory_order_acquire));
     for (auto& r : ring) r.assign(want ? size_t(sr * 3) : 0, 0);
+    delete fixStore.exchange(nullptr);
+    if (fixAsked.load()) fix.reset(new intone::Fix(int(sr)));
     delete mothStore.exchange(nullptr);
     if (mothAsked.load()) moth.reset(new Moth(sr));
     delete aqStore.exchange(nullptr);
@@ -52,6 +54,10 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
 }
 
 void InsertProc::provisionRing(int t) {
+    if (t == INS_PITCHFIX) {
+        if (!fixAsked.exchange(true)) fixStore.store(new intone::Fix(int(sr)));
+        return;
+    }
     if (t == INS_MOTH) {
         if (!mothAsked.exchange(true)) mothStore.store(new Moth(sr));
         return;
@@ -68,7 +74,7 @@ void InsertProc::provisionRing(int t) {
 // the pack's programs, for a lazy insert, the first time a song asks for one (or a doomed one, or AUTO-TALENT, or
 // SHOEBOX's swell): made, prepared and reset here, off the audio thread, and taken up by process()
 void InsertProc::provisionPack(int t) {
-    if (t == INS_MOTH) { provisionRing(t); return; } // pad strips too
+    if (t == INS_MOTH || t == INS_PITCHFIX) { provisionRing(t); return; } // pad strips too
     if (t == INS_WEATHER || t == INS_AQUARIUM) return;
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || t < INS_HARMONIZER || (insertSendFx(t) != FX_OFF && t != INS_SHOEBOX)) return;
@@ -207,6 +213,7 @@ static int bendLatency(const InsertSlot& s, double sr) {
     return s.type == INS_DRIVE || s.type == INS_EXCITER || s.type == INS_DIODE || s.type == INS_AMP || (s.type == INS_MULTIMODE && s.p[3] > 0) ? one : s.type == INS_FUZZ ? 2 * one - (sr > 50000 ? 0 : 1) : 0;
 }
 int insertLatency(const InsertSlot& s, const Song& song, double sr) {
+    if (s.type == INS_PITCHFIX) return intone::Fix::delay(sr, s.p[7]);
     if (s.type == INS_TEST_DELAY) return std::clamp(int(std::lround(s.p[0])), 0, PDC_CAP - 1);
     if (s.type == INS_EXT_HW) return 0; // (nothing goes out to the hardware yet: the sound passes as it is, so it is not late either)
     if (s.type == INS_USER && s.net) return s.netLate; // (a rack: Net.h, look)
@@ -222,6 +229,16 @@ bool insertCanLate(const InsertSlot& s, const Song& song, double sr) {
 }
 
 void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx, const float* key) {
+    if (s.type == INS_PITCHFIX) {
+        if (!fix) fix.reset(fixStore.exchange(nullptr));
+        if (!fix) { lat = 0; type = INS_OFF; return; }
+        if (type!=INS_PITCHFIX) { reset(); fix->reset(); type=INS_PITCHFIX; }
+        clean=false;
+        lat = s.on ? intone::Fix::delay(sr, s.p[7]) : 0;
+        const FxCtx empty;
+        fix->process(s,ctx ? *ctx : empty,L,R,n);
+        return;
+    }
     if (s.type == INS_MOTH || (type == INS_MOTH && s.type == INS_OFF)) {
         const bool off = !s.on || s.type == INS_OFF;
         if (off) {

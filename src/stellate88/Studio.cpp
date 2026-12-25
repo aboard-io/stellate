@@ -48,7 +48,7 @@ void Studio::publish(bool atBar) {
     resolveTables(s->song, s->bank.tables.get());
     applySampleLoops(s->song, s->bank);
     resolveSamples(s->song, s->bank);
-    resolveAudio(s->song, med, &warpPools); // (section 44)
+    resolveAudio(s->song, med, &warpPools, &sung, takeRoom()); // (section 44)
     noteCardsUsed(s->song);
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
@@ -291,7 +291,7 @@ bool Studio::setValues(const Json& edits) {
         resolveTables(snap->song, snap->bank.tables.get());
         applySampleLoops(snap->song, snap->bank);
         resolveSamples(snap->song, snap->bank);
-        resolveAudio(snap->song, med, &warpPools);
+        resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
         noteCardsUsed(snap->song);
         eng->setSnapshot(std::move(snap));
         eng->collectGarbage();
@@ -328,7 +328,7 @@ bool Studio::setValues(const Json& edits) {
     resolveSamples(snap->song, snap->bank);
     bool clips = false;
     for (int t = 0; t < snap->song.nTracks; ++t) clips = clips || !snap->song.tracks[size_t(t)].clips.empty();
-    if (clips) resolveAudio(snap->song, med, &warpPools); // (*last has the clips, not their takes)
+    if (clips) resolveAudio(snap->song, med, &warpPools, &sung, takeRoom()); // (*last has the clips, not their takes)
     noteCardsUsed(snap->song);
     eng->setSnapshot(std::move(snap));
     eng->collectGarbage();
@@ -404,7 +404,7 @@ bool Studio::editSong(const Json& edits) {
         resolveTables(snap->song, snap->bank.tables.get());
         applySampleLoops(snap->song, snap->bank);
         resolveSamples(snap->song, snap->bank);
-        resolveAudio(snap->song, med, &warpPools);
+        resolveAudio(snap->song, med, &warpPools, &sung, takeRoom());
         noteCardsUsed(snap->song);
         eng->setSnapshot(std::move(snap));
         eng->collectGarbage();
@@ -432,6 +432,7 @@ bool Studio::setSong(Json j) {
             if (!old.isObject() || std::fabs(v - paramFromJson(old, i)) > 1e-4f) onParamFromSong(i, v);
         }
     publish();
+    if (sung.failed) return false;
     loopsFromSong(old);
     tableFromSong(old);
     return true;
@@ -919,6 +920,8 @@ int Studio::editAudio(int id, int op, long from, long to, const Json& opts) {
         fx.pos16 = opts["at"].num(0);
         fx.key = int(doc["key"].integer(0));
         fx.scale = doc["scale"].str("MAJOR");
+        if (last && t<last->nTracks && last->tracks[size_t(t)].retuned)
+            fx.tuning=last->tracks[size_t(t)].tune.data();
         fx.seed = hash32(uint32_t(doc["seed"].integer(1)), uint32_t(t), 0x1A5u); // (as the track's first insert slot plays)
     }
     // (what there is room for, an hour at most)

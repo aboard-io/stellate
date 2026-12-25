@@ -2478,6 +2478,7 @@
 "d6b60df58fe5":"{do: \"param\", target: {track: 1, param: \"send\", label: \"SPACE\"}, value: 0.9}",
 "d6b6fcea12a9":"song.tracks[2].patterns[0].name: was \"A\", now \"THEME\"\nsong.tracks[2].patterns[0].len: was 16, now 32\nsong.tracks[2].patterns[0].notes length: was 0, now 2",
 "d6dc939dd4e3":"{label: \"STEP\", alts: [[0, 2], [2, 0]], together: false}",
+"d6eb52d3d96d":"song.tracks[2].inserts length: was 0, now 1",
 "d6f7e1f20b65":"60\n64\n67\n60\n64\n67",
 "d758968c398c":"80",
 "d761c4566c90":"x...\n[none, none]\n[]",

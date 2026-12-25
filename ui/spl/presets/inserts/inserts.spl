@@ -686,6 +686,42 @@ push(presets, insert({
   insert: {type: "AUTO-TALENT", p: [0, 2, 30, 100]},
 }))
 
+push(presets, insert({
+  name: "Gentle", cat: "Pitch", group: "Correction",
+  about: "Gives a held voice room to move.",
+  insert: {type: "PITCH FIX", p: [0, 0, 0, 35, 60, 55, 50]},
+}))
+
+push(presets, insert({
+  name: "Ballad", cat: "Pitch", group: "Correction",
+  about: "Let the voice slide into the note.",
+  insert: {type: "PITCH FIX", p: [0, 0, 0, 55, 92, 32, 50]},
+}))
+
+push(presets, insert({
+  name: "Pop", cat: "Pitch", group: "Correction",
+  about: "Pulls each note quickly into the song’s scale.",
+  insert: {type: "PITCH FIX", p: [0, 0, 0, 7, 100, 10, 50]},
+}))
+
+push(presets, insert({
+  name: "Robot", cat: "Pitch", group: "Correction",
+  about: "Steps straight from one note to the next.",
+  insert: {type: "PITCH FIX", p: [0, 0, 0, 0, 100, 0, 50]},
+}))
+
+push(presets, insert({
+  name: "Deep throat", cat: "Pitch", group: "Correction",
+  about: "Lowers the throat without moving the tune.",
+  insert: {type: "PITCH FIX", p: [0, 1, 0, 20, 0, 0, 25]},
+}))
+
+push(presets, insert({
+  name: "Follow the keys", cat: "Pitch", group: "Correction",
+  about: "Sings the notes played on track one.",
+  insert: {type: "PITCH FIX", p: [0, 0, 1, 5, 100, 0, 50]},
+}))
+
 # ---- Rhythm: gate
 
 push(presets, insert({

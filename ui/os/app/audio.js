@@ -57,6 +57,28 @@ A.audioGc = () => { if (!M.audioGc) return; const Doc = window.S88Doc, ids = new
   for (const e of (Doc.history || []).concat(Doc.future || [])) { const s = JSON.stringify(e); let m; while ((m = re.exec(s))) ids.add(+m[1]); }
   M.audioGc([...ids]); };
 if (window.S88Doc) window.S88Doc.listeners.push(why => { if (why === 'load') setTimeout(A.audioGc, 0); });
+/** A clip's fixed notes (docs/PITCH.md) after an edit that moves the take's frames. A note the edit goes through is let go.
+ * @param {any[]} notes @param {string} op @param {number} from @param {number} to @param {number} grown how much longer the take is */
+A.sungMoved = (notes, op, from, to, grown) => {
+  const shift = (/** @type {any} */ n, /** @type {number} */ by) => {
+    const m = { ...n, a: n.a + by, b: n.b + by };
+    if (n.start != null) m.start = n.start + by;
+    if (n.end != null) m.end = n.end + by;
+    return m;
+  };
+  const before = (/** @type {any} */ n) => n.b <= from, after = (/** @type {any} */ n) => n.a >= to;
+  if (op === 'CROP') return notes.filter(n => n.a >= from && n.b <= to).map(n => shift(n, -from));
+  if (op === 'REVERSE') return notes.filter(n => before(n) || after(n) || (n.a >= from && n.b <= to)).map(n => {
+    if (before(n) || after(n)) return n;
+    const m = { ...n, a: from + to - n.b, b: from + to - n.a };
+    delete m.start; delete m.end;
+    if (n.end != null) m.start = from + to - n.end;
+    if (n.start != null) m.end = from + to - n.start;
+    return m;
+  }).sort((x, y) => x.a - y.a);
+  if (op === 'CUT' || op === 'PASTE' || op === 'STRETCH') return notes.filter(n => before(n) || after(n)).map(n => before(n) ? n : shift(n, grown));
+  return notes;
+};
 // an edit of the chosen clip's take: a new take, the clip pointed at it (its trim kept inside the new length)
 /** @param {CommandCtx} c @param {string} op @param {object} [opts] @returns {Promise<Op[]>} */
 async function edit(c, op, opts) {
@@ -72,6 +94,10 @@ async function edit(c, op, opts) {
   await M.refreshTakes();
   if (op === 'COPY') { Host.say('Copied ' + fmtSecs(to - from, rateOf(cl))); return []; }
   const n2 = takeFrames({ media: id }), T = ['tracks', c.t, 'clips', k], ops = [O.set(T.concat('media'), id)];
+  if (cl.sung?.notes) {
+    const notes = A.sungMoved(cl.sung.notes, op, from, to, n2 - n);
+    if (notes !== cl.sung.notes) ops.push(O.set(T.concat('sung'), { ...cl.sung, notes }));
+  }
   if (op === 'CROP') { ops.push(O.set(T.concat('from'), 0), O.set(T.concat('len'), 0)); st().sel = null; }
   else if ((cl.len || 0) > 0 || (cl.from || 0) > 0) { const f2 = Math.min(cl.from || 0, Math.max(0, n2 - 1)); if (f2 !== cl.from) ops.push(O.set(T.concat('from'), f2)); if (cl.len && cl.len > 0 && f2 + cl.len > n2) ops.push(O.set(T.concat('len'), Math.max(0, n2 - f2))); }
   if (op === 'STRETCH') { if (cl.len && cl.len > 0) ops.push(O.set(T.concat('len'), Math.min(n2 - (cl.from || 0), cl.len + n2 - n))); if (s) st().sel = [from, to + n2 - n]; }

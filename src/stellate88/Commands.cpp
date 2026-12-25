@@ -256,6 +256,9 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (!x.empty()) std::memcpy(x.data(), b.data(), x.size() * 4);
         return importAudioPcm(x.data(), x.size() / size_t(ch), ch, D(1, 44100), a[3].str("TAKE"));
     }
+    if (cmd == "sungFind")
+        return sungFind(sung.cache,med.find(a[0]["media"].integer(-1)),a[0]);
+    if (cmd == "sungState") return sung.state();
     if (cmd == "audioList") {
         Json out = Json::array();
         const std::set<int> off = unloaded(), used = mediaOfSong(doc);

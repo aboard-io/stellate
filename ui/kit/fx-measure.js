@@ -30,7 +30,7 @@ for (const [kind, names] of Object.entries({
   transfer: 'DRIVE|FUZZ|CRUSHER|TAPE|DIODE CLIP|AMP',
   level: 'COMPRESSOR|LIMITER|NOISE GATE|MULTIBAND|DE-ESSER',
   cycle: 'TREMOLO|AUTOPAN|ROTARY|TRANCE GATE|SPONSOR DUCK',
-  drift: 'VHS|VINYL', pitch: 'HARMONIZER|FREQ SHIFT|RING MOD',
+  drift: 'VHS|VINYL', pitch: 'PITCH FIX|HARMONIZER|FREQ SHIFT|RING MOD',
   field: 'WIDER|DOUBLER|SPACE|ENSEMBLE', hits: 'CHOPPER|TRANSIENT|GRANULAR|LAUGH TRACK|USER',
 })) for (const n of names.split('|')) KIND[n] = kind;
 
