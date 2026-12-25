@@ -1,0 +1,45 @@
+/* The lessons on rules and chance (ui/lesson-views-chance.js): the picture of a machine, and the settings the step names */
+.ch { display: grid; grid-template-columns: minmax(280px, 640px) minmax(240px, 1fr); gap: 16px 36px; align-items: start; max-width: 1080px; }
+.ch-side { padding-top: 10px; } .ch-left, .ch-side, .ch-tools { display: grid; gap: 14px; min-width: 0; }
+.ch-pic { min-width: 0; display: grid; justify-items: center; } .ch-pic > * { max-width: 100%; }
+.ch-pic .tr-ring { max-width: 430px; } .ch-shape { fill: color-mix(in srgb, #a93a38 9%, transparent); stroke: #a93a38; stroke-width: 1.5; stroke-dasharray: 4 5; }
+.ch-said { margin: 0; text-align: center; font: 600 15px/1.35 var(--sans); min-height: 1.35em; font-variant-numeric: tabular-nums; }
+.ch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ch-set { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; }
+.ch-btn { min-height: 38px; padding: 0 14px; border: 0; border-radius: var(--r); background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 14px var(--sans); cursor: pointer; }
+.ch-btn[aria-pressed=true], .ch-btn.is-main { background: var(--pl-ink); color: #fff; } .ch-btn:disabled { opacity: .45; cursor: default; }
+.ch-btn.is-spent { background: none; box-shadow: inset 0 0 0 1px var(--line); color: var(--mut); text-decoration: line-through; }
+.ch-pm { min-width: 44px; padding: 0; font-size: 20px; } .ch-num { min-width: 2.4em; text-align: center; font: 600 17px var(--sans); font-variant-numeric: tabular-nums; } .ch-long { font-size: 10px; letter-spacing: 3px; padding: 0 10px; }
+.ch :is(.ch-btn, .ch-bar, .ch-hold, .ch-who):focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.ch svg text { font-family: var(--sans); text-anchor: middle; dominant-baseline: central; }
+.ch-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; } .ch-legend span { display: inline-flex; align-items: center; gap: 7px; } .ch-legend i { width: 20px; height: 13px; border-radius: 4px; box-sizing: border-box; }
+.ch-legend .k0 { background: #3566bf; } .ch-legend .k0.alt { background: #b8740a; } .ch-legend .k1 { border: 3px solid #a93a38; } .ch-legend .k1.alt { background: #a93a38; } .ch-legend .start { width: 0; height: 0; border-radius: 0; border: solid transparent; border-width: 0 6px 11px; border-bottom-color: var(--ink); }
+/* notes against time */
+.ch-roll { display: block; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; direction: ltr; }
+.ch-lane { fill: var(--pl-well); } .ch-lane.odd { fill: color-mix(in srgb, var(--pl-well) 55%, #fff); } .ch-lane.home { fill: #dcead9; }
+.ch-name { font-size: 12px; font-weight: 600; fill: var(--mut); } .ch-col { stroke: rgb(0 0 0 / 7%); } .ch-col.bar { stroke: var(--ink); stroke-width: 1.5; } .ch-now { fill: rgb(28 30 33 / 13%); }
+.ch-note { fill: #3566bf; } .ch-note.alt { fill: #b8740a; } .ch-note.off { fill: #6d8dcb; } .ch-note.k1 { fill: rgb(255 255 255 / 35%); stroke: #a93a38; stroke-width: 3; } .ch-note.k1.alt { fill: #a93a38; } .ch-note.on { stroke: var(--ink); stroke-width: 3; }
+.ch-rub { stroke: #a93a38; stroke-width: 2.6; stroke-linecap: round; } .ch-start { fill: var(--ink); } .ch-link { fill: none; stroke: #3566bf; stroke-width: 2.5; stroke-linejoin: round; opacity: .55; }
+.ch-hand { fill: transparent; cursor: pointer; } .ch-hand:hover { fill: rgb(28 30 33 / 6%); } .ch-hand:focus-visible { outline: none; stroke: var(--blue); stroke-width: 3; }
+/* the bells */
+.ch-bells { width: 100%; height: auto; direction: ltr; } .ch-ring { fill: transparent; } .ch-ring.on { fill: rgb(28 30 33 / 13%); } .ch-ring.again { fill: #f6dcd8; stroke: #a93a38; stroke-dasharray: 4 3; } .ch-ring.end { stroke: var(--green); stroke-width: 2; }
+.ch-path { fill: none; stroke: #c4cbcc; stroke-width: 2; } .ch-path.is-mine { stroke: #3566bf; stroke-width: 4; } .ch-seat { fill: var(--bg); } .ch-bell { font-size: 16px; font-weight: 600; fill: var(--ink); } .ch-bell.is-mine { fill: #3566bf; font-size: 19px; font-weight: 700; }
+/* the clock of twelve notes, and the arrows from note to note */
+.ch-clock, .ch-arrows { width: 100%; max-width: 400px; height: auto; direction: ltr; user-select: none; -webkit-user-select: none; } .ch-way { fill: none; stroke: #3566bf; stroke-width: 3; stroke-linejoin: round; } .ch-way.was { stroke: #aab1b2; stroke-width: 2; stroke-dasharray: 4 5; } .ch-way.two { stroke: #a93a38; stroke-width: 2; stroke-dasharray: 7 4; } .ch-first { fill: #3566bf; }
+.ch-spot { cursor: pointer; outline: none; } .ch-spot[aria-disabled] { cursor: default; } .ch-spot circle { fill: #f8f9f9; stroke: var(--line); stroke-width: 1.5; } .ch-spot:hover:not([aria-disabled]) circle { fill: #fff; } .ch-spot:focus-visible circle { stroke: var(--blue); stroke-width: 4; } .ch-spot.is-used circle { fill: #dfe7f5; } .ch-spot.on circle { fill: var(--pl-ink); } .ch-spot.on text { fill: #fff; }
+.ch-note-name { font-size: 16px; font-weight: 600; fill: var(--ink); } .ch-order { font-size: 12px; fill: var(--mut); } .ch-arrow path { fill: none; stroke: #7e93bd; } .ch-arrow .tip { fill: #7e93bd; stroke: none; } .ch-arrow.on path { stroke: #a93a38; } .ch-arrow.on .tip { fill: #a93a38; stroke: none; }
+/* the table of bars */
+.ch-table { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; width: 100%; } .ch-place { display: grid; gap: 4px; padding: 4px 2px; border-radius: 8px; min-width: 0; } .ch-place > b { text-align: center; font: 600 13px var(--sans); } .ch-place.on { background: rgb(28 30 33 / 13%); }
+.ch-bar { display: grid; place-items: center; min-height: 40px; padding: 2px; border: 0; border-radius: 6px; background: var(--pl-well); color: #8b9496; } .ch-bar svg { width: 100%; max-width: 54px; } .ch-bar rect { fill: currentColor; } button.ch-bar { cursor: pointer; background: var(--up); box-shadow: var(--lift); } .ch-bar.is-on, .ch-bar[aria-pressed=true] { background: #3566bf; color: #fff; }
+.ch-hold { min-height: 38px; padding: 0; border: 0; border-radius: 6px; background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 12px var(--sans); cursor: pointer; } .ch-hold[aria-pressed=true] { background: var(--pl-ink); color: #fff; }
+/* the players and the cards */
+.ch-band { display: grid; gap: 8px; width: 100%; } .ch-player { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 60px; padding: 4px 10px; border-radius: 12px; background: var(--pl-well); } .has-in .ch-player { grid-template-columns: 104px minmax(0, 1fr) 86px; }
+.ch-player svg { width: 100%; height: 38px; } .ch-player rect { fill: #aab1b2; } .ch-player.is-on { background: var(--up); box-shadow: var(--lift); } .ch-player.is-on rect { fill: #3566bf; } .ch-player.is-on rect.on { fill: #a93a38; } .ch-player.is-chosen { outline: 3px solid var(--pl-ink); }
+.ch-who { display: grid; align-content: center; justify-items: start; gap: 1px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink); text-align: start; } button.ch-who { cursor: pointer; } .ch-who b { font: 600 15px var(--sans); } .ch-who small { font: 500 13px var(--sans); color: var(--mut); }
+.ch-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .ch-card { min-height: 76px; border-radius: 12px; border-top: 7px solid #b8740a; font-size: 15px; white-space: normal; }
+@media (max-width: 760px) {
+  .ch { grid-template-columns: minmax(0, 1fr); gap: 12px; } .ch-side { display: contents; } .ch-left { gap: 8px; } .ch-btn { min-height: 44px; } .ch-pic .tr-ring { max-width: 280px; } .ch-pic:has(.ch-bells) { min-height: 230px; align-content: start; } .ch-clock, .ch-arrows { max-width: 340px; }
+  .ch-row { gap: 6px; } .ch-row > .ch-btn:not(.ch-pm, .ch-card) { padding: 0 10px; } .ch-hands.is-long { position: static; }
+  .ch-hands:not(.is-long) { position: sticky; bottom: 0; z-index: 4; margin: 0 -14px; padding: 8px 14px 14px; background: var(--bg); } .ch-tools { gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); } .ch-tools > :not(.is-step) { grid-column: 1 / -1; } .ch-table { gap: 2px; } .ch-place { padding: 4px 0; } .ch-bar { min-height: 36px; } button.ch-bar, .ch-hold { min-height: 44px; } .ch-hold { font-size: 11px; }
+  .ch-player { grid-template-columns: 92px minmax(0, 1fr); } .has-in .ch-player { grid-template-columns: 92px minmax(0, 1fr) 72px; } .ch-player { min-height: 54px; gap: 8px; } .ch-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ch-card { min-height: 60px; padding: 0 4px; font-size: 13px; }
+  .lr:has(.ch) .lr-learned.is-empty { display: none; }
+}

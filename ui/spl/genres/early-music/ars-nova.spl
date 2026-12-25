@@ -13,6 +13,7 @@ let genre = {
     slows: 15, swells: 10, accents: 15, touch: 48,
   },
   drums: {kit: "World kit, sampled", reverb: 19},
+  chant: {kind: none, plan: none},
   bass: {sound: "Bass choir, sung", player: "BASS SINGERS", reverb: 32},
   chords: {
     sound: "Soprano quartet, sung", player: "RECORDER", level: -4, pan: -24, reverb: 39,

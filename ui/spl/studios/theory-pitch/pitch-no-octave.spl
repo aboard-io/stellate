@@ -1,0 +1,21 @@
+# @title No octave
+# @icon mPOLY
+# @order 12
+# @about Scales of our own time that go round at a twelfth, a fifth, or nowhere at all
+use "room"
+use "tune"
+
+let room = {
+  title: "No octave", surface: "pitch",
+  lesson: [
+    starts(sliding("Three to one", "This sound has only odd harmonics. Find the still place near 1900.", 1900.5, 1903.5, "Three against one, a twelfth. A clarinet jumps by this and not by an octave when it is overblown."), {hold: [0], move: 1870, range: [1850, 1950], held: "odd", walk: ""}),
+    starts(ringing_bars("A new round", "Play bars 1, 7, 11 and 14. The last is the first again, a twelfth up.", [0, 6, 10, 13], "The Bohlen-Pierce scale: thirteen steps to the twelfth, and no octave in it. Three people found it on their own in the 1970s and 1980s."), {use: "tuning/new/bohlen-pierce-just", sound: "Marimba, model", sliding: false, hold: [], walk: ""}),
+    starts(sliding("Five to three", "Find the still place near 880.", 883, 886, "A pure major sixth, 884 cents. In this scale it does the work that the third does in a major chord."), {hold: [0], move: 905, range: [850, 920], walk: ""}),
+    starts(sliding("And seven to three", "The two are held. Find the third note, near 1470.", 1465.4, 1468.4, "3, 5 and 7: a chord at rest that no piano can play."), {hold: [0, 884.359], move: 1490, range: [1440, 1500]}),
+    shows(starts(chording("Two chords", "You hear 3 5 7. Play 5 7 9, and then 3 5 7 again.", [1, 0], "They are the major and the minor of this scale. New clarinets have been built to play it."), {sliding: false, hold: [], chords: [{name: "3 5 7", notes: [0, 6, 10]}, {name: "5 7 9", notes: [0, 4, 7]}], chord: 0}), {gaps: false}),
+    starts(choosing("Steps of 78 cents", "Choose Carlos alpha.", ["tuning/new/bohlen-pierce-just", "tuning/new/carlos-alpha"], "tuning/new/carlos-alpha", "Wendy Carlos looked for the step whose thirds and fifths are nearest to pure, and let the octave go. The ring here is one fifth round."), {chords: [], walk: "round"}),
+    starts(ringing_bars("Look for the octave", "Play the first bar, the 16th and the 17th.", [0, 15, 16], "One is 30 cents short of an octave, and the next is 48 past it. You cannot land on it."), {low: 0, high: 16, hold: []}),
+    starts(making("Your own", "Play at least six notes, in steps of 4, 5 or 9 bars.", 6, "Four steps make a minor third, five a major third and nine a fifth. The harmony is sweet, and the ground is gone."), {}),
+    taking("Add your tune and its tuning to your song.", "The octave is the most common choice there is. It is still a choice.")
+  ]
+}

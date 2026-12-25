@@ -192,8 +192,12 @@ async function run(command) {
   const apart = elsewhere(en);
   for (const error of validate(en, uses)) if (!apart.has(error.replace('Unused ', ''))) problem(error);
   for (const id of uncommented(en)) problem('Needs a comment for the translator: ' + id);
+  // The theory room gets its English directly from SPL. Check translations
+  // against the same ids without shipping another English copy to every page.
+  const { worldWords } = await import('./spl_world.mjs');
+  const originals = new Map([...en, ...messages([await worldWords()])]);
   for (const [code, lang] of Object.entries(catalogs)) {
-    if (code !== 'en') translation(code, en, messages(lang.files)).forEach(problem);
+    if (code !== 'en') translation(code, originals, messages(lang.files)).forEach(problem);
   }
   const old = lines(fs.readFileSync(baseline, 'utf8'));
   checkGrowth(old);

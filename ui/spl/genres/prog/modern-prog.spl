@@ -33,5 +33,5 @@ let genre = {
   melody: {
     style: "prog theme", by: {riff: 3, song: 2}, notes: [4, 10], range: [-5, 7], chromatic: 16,
   },
-  style: {sound: "rock"},
+  style: {sound: "rock", air: false},
 }

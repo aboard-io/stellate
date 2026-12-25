@@ -1,0 +1,24 @@
+# @title One chord
+# @about One chord: a minor seventh held for eight bars, with everything else moving.
+
+let example = {
+  name: "One chord",
+  kind: "vamp",
+  place: "Black American funk and modal jazz, from about 1960",
+  region: "North America",
+  who: "Funk bands and jazz groups",
+  bpm: 108,
+  parts: [
+    {name: "BASS", sound: "Finger bass, model", text: "d2@4 -@2 d2@2? a2@2 -@2 c2@2 d2@2? | d2@4 -@2 d2@2? a2@2 -@2 c2@2 d2@2? | d2@4 -@2 d2@2? a2@2 -@2 c2@2 d2@2? | d2@4 -@2 d2@2? a2@2 -@2 c2@2 d2@2? | d2@4 -@2 d2@2? a2@2 -@2 c2@2 d2@2? | d2@4 -@2 d2@2? a2@2 -@2 c2@2 d2@2? | d2@4 -@2 d2@2? a2@2 -@2 c2@2 d2@2? | d2@4 -@2 d2@2? a2@2 -@2 c2@2 d2@2?"},
+    {name: "CHORDS", sound: "Tine piano, FM", text: "-@6 [c4,d4,f4,a4]@2 -@6 [c4,d4,f4,a4]@2 | -@6 [c4,d4,f4,a4]@2 -@2 [c4,d4,f4,a4]@2 -@4 | -@6 [c4,d4,f4,a4]@2 -@6 [c4,d4,f4,a4]@2 | -@6 [c4,d4,f4,a4]@2 -@2 [c4,d4,f4,a4]@2 -@4 | -@6 [c4,d4,f4,a4]@2 -@6 [c4,d4,f4,a4]@2 | -@6 [c4,d4,f4,a4]@2 -@2 [c4,d4,f4,a4]@2 -@4 | -@6 [c4,d4,f4,a4]@2 -@6 [c4,d4,f4,a4]@2 | -@6 [c4,d4,f4,a4]@2 -@2 [c4,d4,f4,a4]@2 -@4"},
+    {name: "TUNE", sound: "Soprano sax, model", text: "-@16 | d5@2 f5@2 g5@4 -@2 a5@2 g5@4 | -@16 | a5@2 g5@2 f5@4 -@2 d5@6 | -@16 | e5@4 f5@4 a5@4 b5@4 | c6@4 b5@4 a5@8 | g5@2 f5@2 d5@8 -@4"},
+  ],
+  marks: [{at: 0, len: 128, says: "Dm7"}],
+  use: "The chord never moves, so nothing has to be resolved. The tune has B in it and not B flat, which makes the row D dorian.",
+  varies: "Much music of West Africa, India and the Arab world stays on one ground as well, each in a way of its own.",
+  sure: "varies",
+  source: ["Levine, The Jazz Theory Book", "Vincent, Funk: The Music, the People, and the Rhythm of the One", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/united-states/one-chord-vamp" thing=example play=true

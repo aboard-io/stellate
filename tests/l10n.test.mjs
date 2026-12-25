@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import L from '../ui/lib/l10n/index.js';
+import W from '../ui/os/music/world.js';
+import { check, worldWords } from '../tools/spl_world.mjs';
 import { build } from '../tools/l10n-build.mjs';
 import { scan } from '../tools/l10n-scan.mjs';
 import { compare, messages, translation, uncommented, validate } from '../tools/l10n.mjs';
@@ -16,8 +18,10 @@ for (const [code, meta] of Object.entries(L.languages)) {
   assert.deepEqual(meta.plurals.slice().sort(), new Intl.PluralRules(code).resolvedOptions()
     .pluralCategories.sort());
   assert.equal(meta.dir, ['ar', 'ur'].includes(code) ? 'rtl' : 'ltr');
-  assert.equal(meta.words, code === 'en');
-  assert.equal(meta.files?.length, code === 'en' ? 11 : undefined);
+  const dir = new URL('../ui/locales/' + code + '/', import.meta.url);
+  const files = fs.readdirSync(dir).filter(f => f.endsWith('.ftl'));
+  assert.equal(meta.words, files.length > 0);
+  assert.equal(meta.files?.length, files.length || undefined);
 }
 const read = path => fs.readFileSync(new URL('../ui/' + path, import.meta.url), 'utf8');
 const scripts = ['lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/catalog-en.js', 'lib/l10n/index.js', 'music-labels.js'];
@@ -41,7 +45,14 @@ function view(setting, without = []) {
     document: { documentElement: html }, localStorage: storage, URLSearchParams,
     navigator: { languages: ['de', 'zh-CN', 'hi'] }, __JUCE__: {}, console: { error() {} }
   });
-  for (const file of scripts) if (!without.some(name => file.endsWith('/' + name))) vm.runInContext(read(file), context, { filename: file });
+  for (const file of scripts) {
+    if (without.some(name => file.endsWith('/' + name))) continue;
+    vm.runInContext(read(file), context, { filename: file });
+    // This fixture has only the English script, even when translations are installed.
+    if (file.endsWith('/catalog.js')) for (const code of codes) {
+      if (code !== 'en') context.S88Catalog[code].words = false;
+    }
+  }
   return { html, storage, api: context.S88L10n, labels: context.S88MusicLabels };
 }
 assert.equal(view('bad').html.lang, 'zh-Hans');
@@ -115,6 +126,32 @@ for (const [id, entry] of entries) {
   for (const attr of entry.attrs) assert.ok(node[attr]?.trim(), id);
 }
 assert.deepEqual([...L.missing], []);
+
+assert.equal(L.t('lesson-room-finished', { name: 'A round' }), 'You finished “A round”.');
+assert.equal(L.t('lesson-room-finished', { name: 'Bali' }), 'You finished “Bali”.');
+const world = messages([await worldWords()]);
+assert.equal(world.get('world-lesson-rhythm-pulse-step-1-goal').words, 'Tap along');
+assert.equal(world.get('world-lesson-rhythm-pulse-step-7-goal').words, 'Take it with you');
+const pair = JSON.parse(read('spl/theory/index.json')).find(x => x.id === 'harmony/bali/a-pair-that-beats');
+const mark = 'world-record-harmony--bali--a-pair-that-beats-mark-1-says';
+assert.equal(world.get(mark).words, pair.marks[0].says);
+for (const tune of [101, -101, '23', null, Infinity]) {
+  const bad = structuredClone(pair);
+  bad.parts[1].tune = tune;
+  assert(check('example', bad).some(e => e.includes('tune')));
+  assert(!W.valid(bad));
+}
+const sampleLang = view('en').api;
+sampleLang.languages.es.files = [mark + ' = Test\nworld-lesson-rhythm-pulse-step-1-ask = Try'];
+sampleLang.setLang('es');
+const shown = W.recordWords(pair, sampleLang.fromSource);
+assert.equal(shown.marks[0].says, 'Test');
+assert.equal(shown.use, pair.use);
+assert.notEqual(shown.marks[0].says, pair.marks[0].says);
+const step = { goal: 'Tap along', ask: 'Tap', recap: 'Beat', check: { heard: ['GE'] } };
+const shownRoom = W.lessonWords('studio:rhythm-pulse', { lesson: [step] }, sampleLang.fromSource);
+assert.deepEqual(shownRoom.lesson, [{ ...step, ask: 'Try' }]);
+assert.equal(sampleLang.fromSource('world-unknown', 'File'), 'File');
 
 // A partial locale can supply the value while missing an individual attribute.
 const partial = view('en').api;

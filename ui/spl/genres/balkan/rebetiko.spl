@@ -20,8 +20,8 @@ let genre = {
   },
   bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 13},
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", plays: "line", level: 2, dark: 1,
-    pan: -21, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Steel guitar, model", player: "GUITAR", plays: "line", level: 2, dark: 1, pan: -21,
+    reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -2,
@@ -35,5 +35,5 @@ let genre = {
     range: [-2, 7], leaps: 14, phrases: {abab: 2, abac: 2},
   },
   counter: {sound: "Mandolin, model", plays: "answers"},
-  style: {sound: "world", mix: "BALKAN", glue: 3},
+  style: {sound: "world", mix: "BALKAN", air: true, glue: 3},
 }

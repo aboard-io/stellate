@@ -1,0 +1,23 @@
+# @title Silaba
+# @about Silaba: a kora tuning near the major scale.
+
+let scale = {
+  name: "Silaba",
+  kind: "kora tuning",
+  place: "Mali, Guinea, Senegal and the Gambia",
+  region: "Africa",
+  who: "Jali families, who play the kora, sing and keep histories",
+  steps: [0, 200, 400, 500, 700, 900, 1100],
+  names: ["do", "re", "mi", "fa", "sol", "la", "ti"],
+  king: 5,
+  rests: [1, 5],
+  phrases: [[1, 3, 5, 8, 5, 3], [8, 7, 6, 5, 4, 3, 2, 1]],
+  use: "The name means the main road. The leather rings on the neck are moved to go from one tuning to another.",
+  varies: "Players set the thirds and sevenths by ear, often a little to one side of the keys. Names and tunings differ from place to place.",
+  sure: "varies",
+  source: ["Wikipedia: Kora (instrument)",
+    "Which name goes with which row, and what a name means: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/west-africa/kora-silaba" thing=scale play=true

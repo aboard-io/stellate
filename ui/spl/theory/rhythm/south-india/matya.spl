@@ -1,0 +1,27 @@
+# @title Matya
+# @about Matya: ten beats, 4 + 2 + 4, the same forwards and backwards.
+use "world"
+
+let rhythm = {
+  name: "Matya",
+  native: "మఠ్య",
+  kind: "tala",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, who keep it with the hand, and mridangam players",
+  pulses: 10,
+  groups: [4, 2, 4],
+  step: 4,
+  tempo: 140,
+  hands: ["laghu", "drutam", "laghu"],
+  strokes: "dha - na - | tin - | dha - na -",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "A clap and a turn stand between two equal counts of four.",
+  varies: "The count given is the usual one. A tala of this family can take a laghu of three, four, five, seven or nine beats. The strokes only mark the hand signs: the drummer has no fixed pattern.",
+  sure: "sources",
+  source: ["Wikipedia: Tala (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/south-india/matya" thing=rhythm play=true

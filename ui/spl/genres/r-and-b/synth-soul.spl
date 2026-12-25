@@ -38,5 +38,5 @@ let genre = {
   melody: {
     style: "smooth soul", by: {song: 3, riff: 1}, notes: [4, 8], triplets: 14, held: 84,
   },
-  style: {sound: "synthpop", glue: 5},
+  style: {sound: "synthpop", air: true, glue: 5},
 }

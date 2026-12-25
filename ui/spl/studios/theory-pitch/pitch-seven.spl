@@ -1,0 +1,20 @@
+# @title Seven notes
+# @icon stairs
+# @order 4
+# @about Two fifths more, and the seven notes of major, Dorian and minor, and a third between
+use "room"
+use "tune"
+
+let room = {
+  title: "Seven notes", surface: "pitch",
+  lesson: [
+    starts(stacking("Two fifths more", "Here are five notes from F. Press Up a fifth twice.", 6, 0, "Seven notes: the white keys of a piano. The next fifth would be F sharp, too near to F to be a new place."), {path: "uuuu", from: "F", sound: "Harp, model"}),
+    shows(ringing_bars("The two narrow steps", "Play B and C, and then E and the high F.", [3, 4, 6, 7], "Five steps are whole and two are half. The half steps tell the ear where it is."), {gaps: true}),
+    starts(homing("Home on C", "Make C the home.", [0, 1, 2, 4, 5], 4, "This is the major scale. Its half steps come before the fourth note and before the octave."), {hold: [0]}),
+    homing("Home on D", "Make D the home.", [0, 1, 2, 4, 5], 5, "This is Dorian. Many Irish and English tunes live in it, and so does the tune of So What."),
+    homing("Home on A", "Make A the home.", [0, 1, 2, 4, 5], 2, "This is the natural minor. The notes have not changed since the first step."),
+    starts(choosing("A third between", "Choose Rast. Listen to the third note.", ["scale/europe/major", "scale/europe/minor", "scale/arab/rast"], "scale/arab/rast", "In Rast, a scale of Arab music, the third note lies between major and minor. No white or black key plays it."), {use: "scale/europe/major", walk: "round", hold: [0]}),
+    starts(making("Your own seven", "Play at least seven notes.", 7, "A tune that leans on its half steps sounds as if it is going somewhere."), {path: "uuuuuu", home: 4, low: 4, high: 11, hold: [702]}),
+    taking("Add your tune to your song.", "Seven notes from six fifths, and a new scale from each home you give them.")
+  ]
+}

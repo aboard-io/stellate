@@ -1,0 +1,21 @@
+# @title Timbila
+# @about Timbila: seven steps of nearly one size.
+
+let tuning = {
+  name: "Timbila",
+  said: "one of them is a mbila",
+  kind: "tuning",
+  place: "Inhambane, Mozambique",
+  region: "Africa",
+  who: "Chopi orchestras of ten or more xylophones, with dancers",
+  steps: [0, 171.429, 342.857, 514.286, 685.714, 857.143, 1028.571],
+  names: ["1", "2", "3", "4", "5", "6", "7"],
+  phrases: [[8, 7, 6, 5, 4, 3, 2, 1]],
+  use: "Every size of mbila in the orchestra is tuned alike, so that one tune can be shared from the lowest to the highest.",
+  varies: "These are exact sevenths of an octave. Makers tune by ear from one instrument that they trust, and come near to it.",
+  sure: "varies",
+  source: ["Wikipedia: Xylophone", "Wikipedia: Chopi people"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/mozambique/timbila" thing=tuning play=true

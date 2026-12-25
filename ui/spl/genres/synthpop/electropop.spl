@@ -32,5 +32,5 @@ let genre = {
   bassline: {style: "synth octaves"},
   comping: {style: "big chords"},
   melody: {style: "dance pop", by: {riff: 3, song: 1}, held: 56, repeats: 50},
-  style: {sound: "synthpop", mix: "SYNTHPOP", glue: 5},
+  style: {sound: "synthpop", mix: "SYNTHPOP", air: true, glue: 5},
 }

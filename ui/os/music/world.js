@@ -20,10 +20,71 @@ const KEY = /** @type {Record<string, number>} */ ({ c: 0, d: 2, e: 4, f: 5, g: 
 /** one part's line as notes. A word is c4@8, [c4,e4]@8 or -@8 (nothing), its length in steps, and `|` is for the eye. bad: the first word that is none of these */
 W.voice = text => { const notes = /** @type {any[]} */ ([]); let s = 0, bad = ''; for (const w of String(text || '').split(/\s+/)) { if (!w || w === '|') continue; const m = /^(-|\[?[a-g][#b]?\d(?:,[a-g][#b]?\d)*\]?)@(\d+)(!|\?)?$/.exec(w); if (!m) { bad = bad || w; continue; }
   if (m[1] !== '-') for (const q of m[1].replace(/[[\]]/g, '').split(',')) notes.push({ s, n: KEY[q[0]] + (q[1] === '#' ? 1 : q[1] === 'b' ? -1 : 0) + 12 * (+q[q.length - 1] + 1), l: +m[2], v: m[3] === '!' ? 116 : m[3] === '?' ? 62 : 92 }); s += +m[2]; } return { notes, len: s, bad }; };
-W.score = x => { const parts = (x.parts || []).map(p => Object.assign({ name: p.name, sound: p.sound }, W.voice(p.text))); return { parts, len: Math.max(0, ...parts.map(p => p.len)), marks: x.marks || [] }; };
-W.find = (kind, text) => { const q = plain(text); return W.all(kind).filter(x => [x.name, x.native, x.said, x.place, x.region, x.kind, x.id].some(v => plain(v).includes(q))); };
+W.score = x => {
+  const lines = /** @type {WorldPart[]} */ (x.parts || []);
+  const parts = lines.map(p => ({
+    name: p.name, sound: p.sound, tune: p.tune === undefined ? 0 : p.tune, ...W.voice(p.text)
+  }));
+  return { parts, len: Math.max(0, ...parts.map(p => p.len)), marks: x.marks || [] };
+};
+W.matches = (x, text) => {
+  const q = plain(text).trim();
+  return [x.name, x.native, x.said, x.place, x.region, x.kind, x.id].some(v => plain(v).includes(q));
+};
+W.find = (kind, text) => W.all(kind).filter(x => W.matches(x, text));
 /** letters without their marks, small @param {unknown} v */
 const plain = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+// Start with the first lesson on the map. After a visit stay in that subject
+// while there is more to do. Old progress has no time but still counts.
+W.follow = (subjects, progress) => {
+  const list = subjects.flatMap(q => q.lessons);
+  const at = (/** @type {{id: string}} */ x) => progress[x.id.replace(/^studio:/, '')];
+  const last = list.filter(at).sort((a, b) => (at(b).at || 0) - (at(a).at || 0))[0];
+  if (!last) return list.length ? { id: list[0].id, action: 'start' } : null;
+  if (!at(last).finished) return { id: last.id, action: 'resume' };
+  const i = list.indexOf(last);
+  const next = list.slice(i + 1).concat(list.slice(0, i)).find(x => !at(x)?.finished);
+  return next ? { id: next.id, action: 'next' } : null;
+};
+
+// The same walk makes the translator's template and the page's copy. Leave
+// playing data (including instrument names, note names and checks) untouched.
+/** @param {string} prefix @param {any} x @param {string[]} keys @param {WorldWords} say */
+function fields(prefix, x, keys, say) {
+  const out = { ...x };
+  for (const key of keys) {
+    if (typeof x[key] === 'string' && x[key]) out[key] = say(prefix + '-' + key, x[key]);
+  }
+  return out;
+}
+W.regionWords = (region, say) => say('world-region-' + region.toLowerCase().replaceAll(' ', '-'), region);
+W.recordWords = (x, say) => {
+  const key = 'world-record-' + x.id.replaceAll('/', '--');
+  const out = fields(key, x, ['name', 'said', 'kind', 'place', 'who', 'use', 'varies', 'time'], say);
+  if (x.region) out.region = W.regionWords(x.region, say);
+  if (x.source) out.source = x.source.map((s, i) => say(key + '-source-' + (i + 1), s));
+  if (x.marks) out.marks = x.marks.map((m, i) => fields(key + '-mark-' + (i + 1), m, ['says'], say));
+  if (x.parts) out.parts = x.parts.map((p, i) => {
+    const part = key + '-part-' + (i + 1);
+    return typeof p === 'string' ? say(part, p) : fields(part, p, ['name'], say);
+  });
+  return out;
+};
+W.lessonWords = (id, room, say) => {
+  const key = 'world-lesson-' + id.replace(/^studio:/, '');
+  const out = fields(key, room, ['title', 'about'], say);
+  if (room.lesson) out.lesson = room.lesson.map((/** @type {any} */ s, /** @type {number} */ i) => {
+    const step = key + '-step-' + (i + 1);
+    const copy = fields(step, s, ['goal', 'ask', 'recap'], say);
+    if (s.choices) copy.choices = s.choices.map((/** @type {any} */ c, /** @type {number} */ j) =>
+      fields(step + '-choice-' + (j + 1), c, ['label'], say));
+    if (s.show) copy.show = s.show.map((/** @type {any} */ a, /** @type {number} */ j) =>
+      a.do === 'say' ? fields(step + '-show-' + (j + 1), a, ['text'], say) : a);
+    return copy;
+  });
+  return out;
+};
 
 // ======================================================================= rhythm
 // strokes: a word a pulse, `|` for the eye, `-` nothing, `ti.ra.ki.ta` words that share a pulse
@@ -44,6 +105,11 @@ W.lengths = r => { const all = W.steps(r), rows = W.rows(r).map(n => { const l =
 // where each part of the cycle starts, and what the hands do there
 W.marks = r => { let p = 0; return (r.groups || []).map((len, i) => { const at = r.ends ? p + len - 1 : p, m = { step: at * (r.step || 1), pulse: at, len, sign: (r.hands || [])[i] || ((r.ends ? i === (r.groups || []).length - 1 : !i) ? 'start' : 'part') }; p += len; return m; }); };
 W.meter = r => /** @type {any} */ ({ num: Math.min(32, r.pulses || 4), den: r.triple ? 8 : r.step === 1 ? 16 : r.step === 2 ? 8 : 4, groups: (r.groups || []).slice(), cycleName: String(r.name).slice(0, 24), step: r.step || 1 });
+/** a rhythm as a song has it: at the song's own steps a pulse; and, turned, a cycle whose heavy stroke is its last, with that
+ * stroke on the first beat of the bar, where a band that counts from one hears it */
+W.fit = (r, m) => { let x = r; if (m && m.step && m.step !== r.step && !r.triple) x = Object.assign({}, r, { step: m.step }); if (!m || !m.turned || !r.ends) return x;
+  const on = (/** @type {any[]} */ l) => l.slice(-1).concat(l.slice(0, -1)), o = /** @type {WorldThing} */ (Object.assign({}, x, { ends: false })); if (r.strokes) o.strokes = on(W.pulsesOf(r.strokes)).map(w => w.join('.')).join(' '); if (r.hands) o.hands = on(r.hands); if (r.counts) o.counts = on(r.counts);
+  if (r.lines) o.lines = Object.fromEntries(Object.entries(r.lines).map(([k, l]) => [k, on([...l]).join('')])); if (r.late) o.late = Object.fromEntries(Object.entries(r.late).map(([k, l]) => [k, /[^.]$/.test((r.lines || {})[k] || '') ? on(l) : l])); return o; };
 W.bpm = r => Math.max(20, Math.min(300, Math.round((r.tempo || 120) * (r.triple ? 1 / 3 : (r.step || 1) / 4))));
 /** an even pattern of k hits over n steps, as near even as the steps allow: which records hold the same line */
 W.line = (r, row) => { const st = r.step || 1; return W.hits(r).filter(h => W.rows(r)[h.n] === row).map(h => h.s / st); };
@@ -82,10 +148,97 @@ W.phrase = (x, root0 = 60) => {
   return out;
 };
 
+// A copy belongs only to this song. Never register it on the shared shelf.
+W.inSong = (song, id) => song.theory?.own?.find(x => x.id === id) || W.get(id);
+W.records = (song, kind) => {
+  const mine = song.theory?.own || [];
+  return mine.filter(x => !kind || W.sort(x) === kind)
+    .concat(W.all(kind).filter(x => !mine.some(m => m.id === x.id)));
+};
+
+// Check a song's own records before playing them. A private sketch need not have
+// the sources and commentary required for publication on the shelf.
+const integer = (/** @type {any} */ n, /** @type {number} */ lo, /** @type {number} */ hi) =>
+  Number.isInteger(n) && n >= lo && n <= hi;
+const words = (/** @type {any} */ l) => Array.isArray(l) && l.every(v => typeof v === 'string');
+const dict = (/** @type {any} */ o) => o && typeof o === 'object' && !Array.isArray(o);
+W.valid = x => {
+  if (!dict(x) || typeof x.id !== 'string' || !x.id || x.id.length > 80 ||
+      typeof x.name !== 'string' || !x.name || x.name.length > 256 || JSON.stringify(x).length > 16384) return false;
+  for (const k of ['kind', 'native', 'said', 'place', 'region', 'who', 'use', 'varies', 'time', 'sure']) {
+    if (k in x && typeof x[k] !== 'string') return false;
+  }
+  for (const k of ['source', 'names', 'ratios', 'counts', 'hands']) {
+    if (k in x && !words(x[k])) return false;
+  }
+  const kind = W.sort(x);
+  if (kind === 'example') {
+    if (!Number.isFinite(x.bpm) || x.bpm < 20 || x.bpm > 300 ||
+        !Array.isArray(x.parts) || !integer(x.parts.length, 1, 8)) return false;
+    for (const p of x.parts) {
+      if (!dict(p) || !words([p.name, p.sound, p.text]) || !p.name || p.name.length > 16 || !p.sound ||
+          ('tune' in p && (!Number.isFinite(p.tune) || Math.abs(p.tune) > 100))) return false;
+    }
+    const q = W.score(x);
+    return integer(q.len, 1, 256) && q.parts.every(p => !p.bad && p.len === q.len &&
+      p.notes.length && p.notes.every(n => n.l > 0 && n.n <= 127)) &&
+      Array.isArray(q.marks) && q.marks.every(m => m && integer(m.at, 0, q.len - 1) &&
+        integer(m.len, 1, q.len - m.at) && typeof m.says === 'string');
+  }
+  if (kind === 'rhythm') {
+    const n = x.pulses;
+    if (!integer(n, 1, 64) || !integer(x.step, 1, 8) || W.steps(x) > 256 ||
+        !Number.isFinite(x.tempo) || x.tempo < 20 || x.tempo > 900 ||
+        !Array.isArray(x.groups) || !x.groups.every((/** @type {number} */ g) => integer(g, 1, n)) ||
+        x.groups.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) !== n ||
+        !Array.isArray(x.kit) || !integer(x.kit.length, 1, 8)) return false;
+    for (const d of x.kit) {
+      if (!dict(d) || !words([d.name, d.from]) || !d.name || !d.from.includes('/') ||
+          !integer(d.level, 1, 127) || !integer(d.by ?? 0, -127, 127)) return false;
+    }
+    const rows = W.rows(x);
+    for (const k of ['hits', 'lines', 'late']) if (k in x && !dict(x[k])) return false;
+    for (const [r, line] of Object.entries(x.lines || {})) {
+      if (!rows.includes(r) || typeof line !== 'string' || line.length > n || !/^[xXo.]+$/.test(line)) return false;
+    }
+    for (const [r, l] of Object.entries(x.late || {})) {
+      if (!rows.includes(r) || !Array.isArray(l) || !l.every(v => integer(v, -99, 99))) return false;
+    }
+    if ('strokes' in x) {
+      if (typeof x.strokes !== 'string') return false;
+      const pulses = W.pulsesOf(x.strokes);
+      if (pulses.length !== n || pulses.flat().length > 512) return false;
+      for (const w of pulses.flat()) {
+        if (w === '-') continue;
+        const pads = x.hits?.[w];
+        if (!words(pads) || pads.length > 8 || !pads.every((/** @type {string} */ r) => rows.includes(r))) return false;
+      }
+    }
+    return W.hits(x).length > 0;
+  }
+  if (kind !== 'scale' && kind !== 'tuning') return false;
+  const s = x.steps, per = x.period ?? 1200;
+  if (!Array.isArray(s) || s[0] !== 0 || s.length > 64 || !Number.isFinite(per) ||
+      per <= 0 || per > 100000 || !s.every((v, i) => Number.isFinite(v) &&
+        v < per && (!i || v > s[i - 1]))) return false;
+  const n = s.length;
+  for (const k of ['up', 'down', 'rests']) {
+    if (k in x && (!Array.isArray(x[k]) || !x[k].every(d => integer(d, 1, n)))) return false;
+  }
+  for (const k of ['king', 'second']) if (k in x && !integer(x[k], 1, n)) return false;
+  return (!('parts' in x) || words(x.parts)) && (!('phrases' in x) ||
+    Array.isArray(x.phrases) && x.phrases.length > 0 && x.phrases.every((/** @type {number[]} */ p) => Array.isArray(p) && p.length &&
+      p.every(d => integer(d, 1 - n, 2 * n + 1))));
+};
+
 // what of the shelf a song still keeps to: another scale, tuning or metre chosen since, and it is let go
-W.now = song => { const th = /** @type {any} */ (song).theory || {}, r = th.rhythm ? W.get(th.rhythm) : null, sc = th.scale ? W.get(th.scale) : null, tn = th.tuning ? W.get(th.tuning) : null, m = /** @type {any} */ (song).meter, M = root.S88;
+W.now = song => {
+  const th = song.theory || {}, m = song.meter, M = root.S88;
+  const r = W.inSong(song, th.rhythm);
+  const sc = W.inSong(song, th.scale);
+  const tn = W.inSong(song, th.tuning);
   const tuned = (/** @type {WorldThing} */ x) => { const t = W.tuning(x); return (t ? t.name : '') === (song.tuning && song.tuning.name || ''); };
-  return { rhythm: r && m && m.cycleName === String(r.name).slice(0, 24) ? r : null, scale: sc && (!M || song.scale === W.nearest(sc, M.SCALES)) && tuned(sc) ? sc : null, tuning: tn && tuned(tn) ? tn : null }; };
+  return { rhythm: r && m && m.cycleName === String(r.name).slice(0, 24) ? W.fit(r, m) : null, scale: sc && (!M || song.scale === W.nearest(sc, M.SCALES)) && tuned(sc) ? sc : null, tuning: tn && tuned(tn) ? tn : null }; };
 
 // ======================================================================= why does this work: what is in a song, named
 // Each finding is { id, a } : which sentence (theory-why-ID in the words) and its numbers. Only what can be counted.
@@ -94,7 +247,7 @@ W.why = song => {
   const r = now.rhythm, sc = now.scale, key = song.key || 0;
   if (r) add('cycle', { name: r.name, n: r.pulses, groups: (r.groups || []).join(' + ') }, r.id);
   // a line of a drum, against the timelines we know (as long as itself or half: said once, the longest)
-  song.tracks.forEach((tr, t) => { const p = tr.patterns[tr.cur || 0]; if (!p || !p.notes.length || p.notes.length > 2000) return;
+  song.tracks.forEach((/** @type {Track} */ tr, /** @type {number} */ t) => { const p = tr.patterns[tr.cur || 0]; if (!p || !p.notes.length || p.notes.length > 2000) return;
     if (tr.mode === 3) { if (r && t === W.trackOf(song)) { offs(tr, p, add); return; }
       const rows = new Map(); for (const n of p.notes) { if (!rows.has(n.n)) rows.set(n.n, new Set()); rows.get(n.n).add(n.s); }
       let hit = null; for (const [pad, at] of rows) { const len = (p.padSteps && p.padSteps[pad]) || p.len, k = known(at, len); if (k && (!hit || k.size > hit.size)) hit = Object.assign(k, { pad }); }
@@ -103,7 +256,7 @@ W.why = song => {
       cross(rows, p, tr, add); offs(tr, p, add); return; }
     if (tr.mode > 1 && tr.mode !== 0) return;
     const w = new Array(12).fill(0); for (const n of p.notes) w[(((n.n - key) % 12) + 12) % 12] += n.l || 1; const total = w.reduce((a, b) => a + b, 0) || 1;
-    if (sc && W.fits(sc)) { const out0 = w.reduce((a, x, k) => a + (W.say(sc, k).in ? 0 : x), 0) / total, rest = p.notes.filter(n => (n.l || 1) >= 3), on = rest.filter(n => W.say(sc, n.n - key).rest || W.say(sc, n.n - key).king).length;
+    if (sc && W.fits(sc)) { const out0 = w.reduce((a, x, k) => a + (W.say(sc, k).in ? 0 : x), 0) / total, rest = p.notes.filter((/** @type {any} */ n) => (n.l || 1) >= 3), on = rest.filter((/** @type {any} */ n) => W.say(sc, n.n - key).rest || W.say(sc, n.n - key).king).length;
       if (out0 < 0.02) add('inside', { part: tr.name, name: sc.name }, sc.id); else add('outside', { part: tr.name, name: sc.name, share: Math.round(out0 * 100) }, sc.id);
       if (rest.length > 1 && on / rest.length > 0.6) add('rests', { part: tr.name }); }
     else if (p.notes.length > 5) { const used = w.map((x, k) => x ? k : -1).filter(k => k >= 0); if (used.length === 5 && !used.some((k, i) => used.includes((k + 1) % 12))) add('five', { part: tr.name }); }
@@ -115,7 +268,7 @@ W.why = song => {
   if ((song.swing || 50) > 52) add('swing', { ratio: (/** @type {number} */ (song.swing) / (100 - /** @type {number} */ (song.swing))).toFixed(1) });
   return out;
 };
-W.trackOf = song => { const r = W.now(song).rhythm; return r ? song.tracks.findIndex(t => t.mode === 3 && t.name === W.trackName(r)) : -1; };
+W.trackOf = song => { const r = W.now(song).rhythm; return r ? song.tracks.findIndex((/** @type {Track} */ t) => t.mode === 3 && t.name === W.trackName(r)) : -1; };
 W.trackName = r => String(r.name).toUpperCase().slice(0, 16);
 /** a timeline whose hits are these steps, at any size and from the same start @param {Set<number>} at @param {number} len */
 const known = (at, len) => { let best = null; for (const x of W.all('rhythm')) { if (x.kind !== 'timeline' && x.kind !== 'cross') continue; const row = W.rows(x)[0], l = W.line(x, row), n = x.pulses || 1, k = len / n; if (l.length < 3 || ![1, 2, 4].includes(k) && ![2, 4].includes(len / n)) continue;

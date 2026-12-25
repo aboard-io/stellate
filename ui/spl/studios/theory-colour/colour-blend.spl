@@ -1,0 +1,20 @@
+# @title Blend or stand apart
+# @icon alike
+# @order 3
+# @about Two players who sound like one, or like two. What to choose when you write for them
+use "room"
+use "scoring"
+
+let room = {
+  title: "Blend or stand apart", surface: "colour",
+  lesson: [
+    start_with(start_with(opens_with(leaving_only("Hear both", "Bring back the second player.", ["FIRST", "SECOND"], "A horn and a muted trumpet. You hear two people."), "colour/europe/blend-and-contrast"), "sound", {SECOND: "Muted trumpet, model"}), "hear", ["FIRST"]),
+    giving_sound("Make them one", "The horn is at 500 Hz. Give the second player the sound nearest to it.", "SECOND", ["Bassoon, model", "Violin, model", "Muted trumpet, model"], ["Bassoon, model"], "The horn and the bassoon have their strength in the same place, so they blend. Composers in Europe have used this pair for two hundred years."),
+    giving_sound("Make them two", "Now give the second player the sound furthest from the horn.", "SECOND", ["Bassoon, model", "Violin, model", "Muted trumpet, model"], ["Muted trumpet, model"], "The notes are the same and you can follow each line. A jazz group or an Arab takht often wants this."),
+    by_ear(telling("Who is with the horn?", "Say what the second player is. Get three right.", "SECOND", ["Bassoon, model", "Violin, model", "Muted trumpet, model"], 3, "The bassoon is the hard one, because it hides in the horn.")),
+    start_with(weighing("Behind the tune", "The second player is too loud. Turn it down to between 45 and 65.", "SECOND", 45, 65, "A bright sound is heard even when it is soft. It needs less than a dark one."), "level", {SECOND: 95}),
+    start_with(placing_octave("Another place", "The bassoon is back. Move it down an octave, into the green field.", "SECOND", 40, 55, "You can follow the bassoon by itself now. Height tells parts apart, as colour does."), "sound", {SECOND: "Bassoon, model"}),
+    may_octave(may_sound(making_own("Your own pair", "Change the second player, or move it.", 2, "One sound or two? Both are good, if you meant it."), "SECOND", ["Bassoon, model", "Clarinet, model", "Cello, model", "Violin, model", "Harp, model", "Muted trumpet, model"]), "SECOND"),
+    keeping_piece("Add your pair to your song.", "Players blend by listening too. They start together, and match how loud and how wide they play.")
+  ]
+}

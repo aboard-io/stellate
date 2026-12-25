@@ -7,7 +7,7 @@ let genre = {
     voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
     bridge: [1, 1, 1, 1],
   },
-  timeline: {steps: none, follow: none},
+  timeline: {follow: none},
   dials: {
     dropouts: 25, octaves: none, acid: 60, hat_rolls: 0, stomp: none, pocket: none, space: none,
     dirt: 25,

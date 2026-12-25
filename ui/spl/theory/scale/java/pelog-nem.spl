@@ -1,5 +1,5 @@
 # @title Pelog, pathet nem
-# @about Pelog, pathet nem: five of pelog's seven notes: 1, 2, 3, 5 and 6.
+# @about Pelog, pathet nem: five of pelog's seven notes, with weight on 5 and 1.
 
 let scale = {
   name: "Pelog, pathet nem",
@@ -9,13 +9,14 @@ let scale = {
   who: "Gamelan players and singers",
   steps: [0, 120, 270, 670, 785],
   names: ["1", "2", "3", "5", "6"],
-  king: 5,
-  rests: [2, 5],
-  phrases: [[3, 2, 1], [5, 4, 3, 2]],
-  use: "Pathet lima and pathet nem use this set. Pathet barang puts 7 in the place of 1. The note 4 passes by as an ornament.",
+  king: 4,
+  second: 1,
+  rests: [1, 4],
+  phrases: [[2, 1, 0, -1]],
+  use: "Lines close 2 1 6 5. The note 4 passes by as an ornament, and 7 is rare.",
   varies: "Every gamelan is tuned to itself. This is a rounded average, not any one set.",
   sure: "varies",
-  source: ["Wikipedia: Pelog"],
+  source: ["Wikipedia: Pathet", "Wikipedia: Pelog"],
 }
 
 # hear it: this puts it in the song

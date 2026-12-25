@@ -1,0 +1,24 @@
+# @title The leading note
+# @about The leading note: one note raised in a minor key, so that it pulls up to home.
+
+let example = {
+  name: "The leading note",
+  kind: "chord cycle",
+  place: "Europe, from about the 1500s, and much popular music since",
+  region: "Europe",
+  who: "Church and court composers, then dance bands and singers",
+  bpm: 84,
+  parts: [
+    {name: "BASS", sound: "Cello, model", text: "a1@16 | d2@16 | e2@16 | a2@16 | f2@16 | d2@16 | e2@16 | a2@16"},
+    {name: "CHORDS", sound: "Harpsichord, model", text: "a3@2 c4@2? e4@2? c4@2? e4@2? c4@2? e4@2? c4@2? | a3@2 d4@2? f4@2? d4@2? f4@2? d4@2? f4@2? d4@2? | ab3@2 b3@2? e4@2? b3@2? e4@2? b3@2? e4@2? b3@2? | a3@2 c4@2? e4@2? c4@2? e4@2? c4@2? e4@2? c4@2? | a3@2 c4@2? f4@2? c4@2? f4@2? c4@2? f4@2? c4@2? | a3@2 d4@2? f4@2? d4@2? f4@2? d4@2? f4@2? d4@2? | ab3@2 b3@2? d4@2? e4@2? d4@2? b3@2? d4@2? b3@2? | a3@2 c4@2? e4@2? c4@2? e4@2? c4@2? e4@2? c4@2?"},
+    {name: "TUNE", sound: "Oboe, model", text: "a4@8 c5@8 | d5@8 f5@8 | e5@8 g#4@8 | a4@12 -@4 | c5@8 a4@8 | d5@8 a4@8 | b4@8 g#4@8 | a4@12 -@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "Am"}, {at: 16, len: 16, says: "Dm"}, {at: 32, len: 16, says: "E"}, {at: 48, len: 16, says: "Am"}, {at: 64, len: 16, says: "F"}, {at: 80, len: 16, says: "Dm"}, {at: 96, len: 16, says: "E7"}, {at: 112, len: 16, says: "Am"}],
+  use: "V has G sharp in it, and the minor scale has G. One key under home, G sharp has only one place it wants to go.",
+  varies: "Older church music raised it by ear at an ending and did not always write it down. Much folk song leaves it low.",
+  sure: "sources",
+  source: ["Piston, Harmony", "Grove Music Online: Leading note", "Grove Music Online: Musica ficta", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/everywhere/leading-note" thing=example play=true

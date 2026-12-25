@@ -1,0 +1,21 @@
+# @title Twelve bars
+# @icon steps
+# @order 6
+# @about The form of the blues: three lines, three chords, twelve bars
+use "room"
+use "changes"
+
+let room = {
+  title: "Twelve bars", surface: "changes", key: "C", manner: "blues", bpm: 132, band: {chords: "Upright piano, model", bass: "Upright bass, model", tune: "Alto sax, model"},
+  lesson: [
+    arriving("Three lines", "Each row is one line. Tap as each line begins.", ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "I7"], [1, 5, 9], 3, "Three lines of four bars. A singer often gives a line, gives it again, and then answers it."),
+    finding("The first move", "Press the bar where the chord first changes.", ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "I7"], [5], "The second line starts on IV. It is the same words over new ground."),
+    filling("Write the second line", "Put in IV7 twice, then I7 twice.", ["I7", "I7", "I7", "I7", "", "", "", "", "V7", "IV7", "I7", "I7"], ["I7", "IV7", "V7"], ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "I7"], "Two bars away, and two bars home."),
+    filling("Write the last line", "Put in V7, then IV7, then I7 twice.", ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "", "", "", ""], ["I7", "IV7", "V7"], ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "I7"], "V steps down to IV and then home. In a European hymn that order is rare. In a blues it is the sound of the last line."),
+    filling("Turn it round", "Put V7 in the last bar.", ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "I7"], ["I7", "IV7", "V7"], ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "V7"], "The end now sends you back to the top. Players call it the turnaround."),
+    filling("The quick change", "Put IV7 in the second bar.", ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "V7"], ["I7", "IV7", "V7"], ["I7", "IV7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "V7"], "Many bands do this. Older players had 11 bars, or 13, or as many as the words needed."),
+    with_keys(playing("Blue notes", "Play twelve notes from the row.", ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "V7"], ["C", "Eb", "F", "G", "Bb"], 12, 4, "E flat rubs against the E in the piano, and it is meant to. Black American singers bend between the two.")),
+    from_chords(making("Your own twelve", "Change two bars or more.", ["I7", "IV7", "V7", "ii7", "VI7", "bII7"], 2, [], "It is still a blues if the second line opens on IV and the last one finds its way home."), ["I7", "I7", "I7", "I7", "IV7", "IV7", "I7", "I7", "V7", "IV7", "I7", "I7"]),
+    keeping("Add your twelve bars to your song.", "Twelve bars, three chords, and all of them with a flat seventh, home too.")
+  ]
+}

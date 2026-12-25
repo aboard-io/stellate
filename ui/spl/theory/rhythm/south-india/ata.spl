@@ -1,0 +1,28 @@
+# @title Ata
+# @about Ata: fourteen beats, 5 + 5 + 2 + 2.
+use "world"
+
+let rhythm = {
+  name: "Ata",
+  native: "అట",
+  said: "khanda-jati ata",
+  kind: "tala",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, who keep it with the hand, and mridangam players",
+  pulses: 14,
+  groups: [5, 5, 2, 2],
+  step: 4,
+  tempo: 140,
+  hands: ["laghu", "laghu", "drutam", "drutam"],
+  strokes: "dha - na - na | dha - na - na | tin - | tin -",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "Two long counts of five, then two claps and turns. Many long varnams, the pieces that open a concert, are set in it.",
+  varies: "The count given is the usual one. A tala of this family can take a laghu of three, four, five, seven or nine beats. The strokes only mark the hand signs: the drummer has no fixed pattern.",
+  sure: "sources",
+  source: ["Wikipedia: Tala (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/south-india/ata" thing=rhythm play=true

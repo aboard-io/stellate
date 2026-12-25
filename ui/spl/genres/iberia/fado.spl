@@ -27,5 +27,5 @@ let genre = {
   comping: {style: "romantic chords"},
   melody: {style: "fado"},
   counter: {sound: "Mandolin, model", plays: "answers", level: -9},
-  style: {sound: "folk", mix: "FADO", glue: 3},
+  style: {sound: "folk", mix: "FADO", air: true, glue: 3},
 }

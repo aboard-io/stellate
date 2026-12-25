@@ -898,7 +898,8 @@ lesson-room-back = Back
 lesson-room-edit-spl = Edit SPL
 # The lesson called $name is done.
 lesson-room-finish = Finish
-lesson-room-finished = That is { $name }
+# The name is a complete title. Keep it as written, including capitals and proper names.
+lesson-room-finished = You finished “{ $name }”.
 lesson-room-getting-the-instruments-ready = Getting the instruments ready
 lesson-room-keep-as-my-song = Keep as my song
 lesson-room-keep-playing-or-start-again-from = Keep playing, or start again from the first step.
@@ -917,6 +918,42 @@ lesson-room-the-lesson-s-script = The lesson's script
 lesson-room-the-samples-are-still-loading = The samples are still loading
 lesson-room-watch-and-listen = Watch and listen.
 lesson-room-watch-and-listen-while-this-step = Watch and listen while this step is done once
+
+## Lesson chords
+
+lesson-chords-add-note = Add a note on top
+lesson-chords-choose = Chords to put in place { $n }
+lesson-chords-chosen = Place { $n } is chosen. Press another to choose it.
+lesson-chords-down = Slide down
+lesson-chords-finger = Fingers, eighth { $n } of 16
+lesson-chords-fingers = Where the fingers play
+lesson-chords-homes = The home note
+lesson-chords-keys = Piano keys: { $notes }
+lesson-chords-lower = Lower
+lesson-chords-lower-note = Lower { $note } by one key
+lesson-chords-not-here = Not on this chord. Wait for its place.
+lesson-chords-not-that = Not that one. Hear them again.
+lesson-chords-not-there = Not there. Listen once more.
+lesson-chords-off = The small number is how far it lies from the piano's key, in hundredths.
+lesson-chords-partial = Partial { $n }, { $note }, { $off } hundredths off
+lesson-chords-partials = Partials of the low note
+lesson-chords-place = Place { $n }: { $chord }, { $name }
+lesson-chords-place-empty = Place { $n }: empty
+lesson-chords-place-hidden = Place { $n }
+lesson-chords-places = The chords
+lesson-chords-raise = Raise
+lesson-chords-raise-note = Raise { $note } by one key
+lesson-chords-row = Notes to play
+lesson-chords-slide = Slide the chord in place { $n }
+lesson-chords-take-note = Take it off
+lesson-chords-tap = Tap
+lesson-chords-there = That lands.
+lesson-chords-this-one = This one
+lesson-chords-thumb = The thumb plays where there is a dark line: 1, 5, 9 and 13.
+lesson-chords-up = Slide up
+lesson-chords-voices = The notes of the chord
+lesson-chords-ways = Ways to hear it
+lesson-chords-yes = Yes, that is it.
 
 ## Lesson views
 
@@ -976,6 +1013,141 @@ lesson-voices-you = you
 
 ## Lesson views
 
+
+## The pitch lessons (ui/lesson-views-pitch.js)
+
+lesson-pitch-add = Add to my song
+lesson-pitch-added = It is in your song.
+# Where on the string the finger touches it, in hundredths of its length.
+lesson-pitch-along = { $n } along
+lesson-pitch-bars = Notes to play
+lesson-pitch-beats = { $n } beats a second
+lesson-pitch-cents = cents
+lesson-pitch-chords = Chords
+lesson-pitch-down = Down a pure third
+lesson-pitch-empty = Nothing yet
+lesson-pitch-finger = How much of the string sounds
+lesson-pitch-first = The first
+lesson-pitch-from = It starts on { $name }.
+lesson-pitch-higher = Start one higher
+lesson-pitch-home = Home on
+lesson-pitch-key = key { $key }
+lesson-pitch-less = Take one off
+# How much of the string sounds, in hundredths of its length.
+lesson-pitch-long = { $n } of 100
+lesson-pitch-lower = Start one lower
+lesson-pitch-meets = It meets the first note
+lesson-pitch-n-cents = { $n } cents
+lesson-pitch-note = The orange note
+lesson-pitch-other = It was the other one. Hear them again.
+lesson-pitch-over = cents past the first note
+# Two notes, and how many times each shakes while the other does.
+lesson-pitch-ratio = { $a } against { $b }
+lesson-pitch-ring = { $name }, { $n } notes in a ring
+lesson-pitch-rough = Rough
+lesson-pitch-second = The second
+lesson-pitch-size = Size of every fifth
+lesson-pitch-still = Still
+lesson-pitch-string = A string, of which { $n } parts in 100 sound
+lesson-pitch-string-parts = A string that shakes in { $n } parts
+lesson-pitch-this = This one
+lesson-pitch-tune = Your tune
+lesson-pitch-tunings = Scales and tunings
+lesson-pitch-under = cents short of the first note
+lesson-pitch-up = Up a fifth
+lesson-pitch-where = Where you touch it
+
+## More lesson views
+
+lesson-line-a-second = { $n } a second
+lesson-line-add = Add to my song
+lesson-line-added = It is in your song.
+lesson-line-back = Backwards
+lesson-line-behind = How late the second player is
+lesson-line-cents = { $n } cents
+lesson-line-grace-flips = Quick flips up
+lesson-line-grace-roll = Roll
+lesson-line-grace-shake = Shake
+lesson-line-grace-touch = Touch
+lesson-line-grace-turn = Turn
+lesson-line-grace-wave = Slow wave
+lesson-line-heard = Who is heard
+lesson-line-held = The note held under it
+lesson-line-high = high
+lesson-line-hint-grace = Press a note to put it on, and again to take it off.
+lesson-line-hint-keys = Press the names at the side, or the keys 1 to 9.
+lesson-line-hint-leave = Press a note to leave it out or put it back.
+lesson-line-hint-long = Press a note to make it wait, and again to let it go.
+lesson-line-hint-move = Drag a note up or down, or use the arrow keys.
+lesson-line-hint-slide = Press a note to slide into it.
+lesson-line-home = home
+lesson-line-laid = The line so far
+lesson-line-left-out = left out
+lesson-line-legend-home = Home
+lesson-line-legend-other = The second player
+lesson-line-legend-rest = A place to rest
+lesson-line-legend-way = ↑ only going up, ↓ only coming down
+lesson-line-line = The line
+lesson-line-listen = Listen
+lesson-line-low-word = low
+lesson-line-ms = { $ms } ms
+lesson-line-note = Note { $n }, { $name }
+lesson-line-notes = The notes of the scale
+lesson-line-nothing-laid = Nothing yet. Press a phrase.
+lesson-line-only-down = only coming down
+lesson-line-only-up = only going up
+lesson-line-ornaments = Ornaments
+lesson-line-over = Upside down
+lesson-line-phrases = Phrases
+lesson-line-pitch = The pitch of { $name }
+lesson-line-rate = How fast it goes
+lesson-line-rests = a place to rest
+lesson-line-scales = Scales
+lesson-line-shape-arch = Up and back
+lesson-line-shape-bowl = Down and back
+lesson-line-shape-fall = Falling
+lesson-line-shape-level = Level
+lesson-line-shape-rise = Rising
+lesson-line-shape-wave = Waves
+lesson-line-slide-long = How long the slide is
+lesson-line-slides = slides in
+lesson-line-take-out = Take out { $name }, phrase { $n }
+lesson-line-waits = waits
+lesson-line-which-shape = Which shape is it?
+
+## Lessons in form and colour
+
+lesson-colour-after = { $s } s after the start
+lesson-colour-apart = { $part }, beats a second
+lesson-colour-beats = { $n } beats a second
+lesson-colour-before = { $s } s before the start
+lesson-colour-block = Part { $n }
+lesson-colour-blocks = Parts of the piece
+lesson-colour-cell = { $part } in part { $n }
+lesson-colour-empty = Nothing yet. Add a part below.
+lesson-colour-gift = Note { $n } to { $part }
+lesson-colour-hear = Hear { $part }, or leave it out
+lesson-colour-higher = Octave higher
+lesson-colour-hint-give = Press a place on a lane to give that note to that player.
+lesson-colour-hint-layer = Press a place on a lane to let the part play there, or to silence it.
+lesson-colour-hint-letter = Press a part to change its letter.
+lesson-colour-hint-order = Add a part from the list. Press one in the piece to take it out.
+lesson-colour-letter = Part { $n }: { $letter }
+lesson-colour-level = { $part }, how loud
+lesson-colour-lies = From { $lo } to { $hi }
+lesson-colour-lower = Octave lower
+lesson-colour-middle = { $hz } Hz
+lesson-colour-none = no letter
+lesson-colour-not-this = Not this one
+lesson-colour-nothing-starts = Nothing starts there
+lesson-colour-partials = The bars are the first twelve partials of middle C, as measured. The number is the middle of the sound: higher is brighter.
+lesson-colour-place = { $name }, place { $n }. Take it out
+lesson-colour-sounds = Sounds for { $part }
+lesson-colour-take-out = Take this part out
+lesson-colour-tap = Tap when it starts
+lesson-colour-tap-beat = Tap with the beat
+lesson-colour-two-seconds = Two seconds of the note C5, louder and softer.
+lesson-colour-which = Which one?
 lesson-views-add-a-section = Add a section
 # A place with no chord in it.
 lesson-views-empty = Empty
@@ -992,6 +1164,153 @@ lesson-views-take-this-section-out = Take this section out
 lesson-views-the-key-s-chords = The key's chords
 lesson-views-your-chords = Your chords
 lesson-views-your-song = Your song
+
+## Rules and chance (ui/lesson-views-chance.js)
+
+lesson-chance-arrows-label = What the machine has heard, as arrows from note to note
+lesson-chance-ask = You heard the row
+lesson-chance-back-to = Back to { $n }
+lesson-chance-band-label = The four players
+lesson-chance-bar-choice = Bar { $bar }, choice { $n }
+lesson-chance-beat = Rhythm: how long each note is
+lesson-chance-beats = Notes in the rhythm
+lesson-chance-bell = Follow
+lesson-chance-bell-0 = Bell 1
+lesson-chance-bell-1 = Bell 2
+lesson-chance-bell-2 = Bell 3
+lesson-chance-bell-3 = Bell 4
+lesson-chance-bell-none = None
+lesson-chance-bells-label = The rows rung: { $rows }
+lesson-chance-by-shift = { $n } ahead
+lesson-chance-by-up = { $n } up
+lesson-chance-card-change = Change
+lesson-chance-card-follow = Follow
+lesson-chance-card-in = In or out
+lesson-chance-card-keep = Remember
+lesson-chance-card-recall = Bring back
+lesson-chance-card-solo = Solo
+lesson-chance-card-start = Start
+lesson-chance-card-stop = Stop
+lesson-chance-card-swap = Swap
+lesson-chance-clock-label = Twelve notes in a circle. The row: { $row }
+lesson-chance-count = { $n }
+lesson-chance-do-add = Add to the piece
+lesson-chance-do-back = Take back
+lesson-chance-do-both = Both pairs
+lesson-chance-do-clear = Clear
+lesson-chance-do-drop = Take the last away
+lesson-chance-do-first = First pair
+lesson-chance-do-forget = Forget
+lesson-chance-do-last = Last pair
+lesson-chance-do-middle = Middle pair
+lesson-chance-do-rule = Go on by the rule
+lesson-chance-each-rhythm = the rhythm starts
+lesson-chance-each-tune = the tune, round after round
+lesson-chance-entry = The second player starts
+lesson-chance-entry-0 = Not at all
+lesson-chance-entry-1 = 1 later
+lesson-chance-entry-2 = 2 later
+lesson-chance-entry-3 = 3 later
+lesson-chance-entry-4 = 4 later
+lesson-chance-first-player = First player
+lesson-chance-goes = to { $note }, { $n } times
+lesson-chance-guess = Your guess
+lesson-chance-held = Held
+lesson-chance-hint-arrows = Press the notes, or the keys 1 to 6.
+lesson-chance-hint-clock = Press a note to put it next in the row.
+lesson-chance-hint-ring = Press a place on the ring to put a hit there or take it out.
+lesson-chance-hint-roll = Press or draw on the picture to move the notes.
+lesson-chance-hint-table = Press a box to choose that bar.
+lesson-chance-hits = Hits
+lesson-chance-hold = Hold
+lesson-chance-hold-bar = Hold bar { $bar }
+lesson-chance-in = In
+lesson-chance-in-name = Bring in { $name }
+lesson-chance-less = Less
+lesson-chance-long = Note { $n }, length { $long }
+lesson-chance-memory = It looks back
+lesson-chance-memory-1 = One note
+lesson-chance-memory-2 = Two notes
+lesson-chance-more = More
+lesson-chance-new-number = New number
+lesson-chance-note-at = { $note }, number { $n } in the row
+lesson-chance-notes = Notes in the tune
+lesson-chance-nothing = nothing
+lesson-chance-on-top = the higher one
+lesson-chance-out = Out
+lesson-chance-out-name = Take out { $name }
+lesson-chance-over = Upside down
+lesson-chance-place = Place { $n }
+lesson-chance-player-follows = follows
+lesson-chance-player-forward = loud
+lesson-chance-player-leads = leads
+lesson-chance-player-plays = plays
+lesson-chance-player-silent = waits
+lesson-chance-player-softly = soft
+lesson-chance-pull = Pull to the green line
+lesson-chance-pull-0 = None
+lesson-chance-pull-1 = Light
+lesson-chance-pull-2 = Middle
+lesson-chance-pull-3 = Strong
+lesson-chance-ring = { $hits } hits in { $steps } steps
+lesson-chance-roll-label = The notes against time
+lesson-chance-say-again = A row came twice. Take it back.
+lesson-chance-say-all-together = All notes together
+lesson-chance-say-ends-home = It ends on the green line.
+lesson-chance-say-gaps = Gaps: { $gaps }
+lesson-chance-say-home = { $n } rows, and home
+lesson-chance-say-listen = The row, then one of its other ways
+lesson-chance-say-meet = They meet after { $n } notes.
+lesson-chance-say-next-bar = { $card }, at the next bar
+lesson-chance-say-no-rubs = Nothing rubs.
+lesson-chance-say-parts = The piece: { $list }
+lesson-chance-say-piece = Your game, from the first card to the last
+lesson-chance-say-right = Yes: { $way }. Here is the next.
+lesson-chance-say-rows = { $n } rows, none twice
+lesson-chance-say-rubs = 
+    { $n ->
+    [one] { $n } place rubs.
+   *[other] { $n } places rub.
+}
+lesson-chance-say-together = 
+    { $n ->
+    [0] Never the same note together
+    [one] The same note together once
+   *[other] The same note together { $n } times
+}
+lesson-chance-say-wrong = It was: { $way }. Here is the next.
+lesson-chance-second-player = Second player
+lesson-chance-seed = Number
+lesson-chance-shift = The second player
+lesson-chance-slow = Half as fast
+lesson-chance-spent = { $name }, would repeat a row
+lesson-chance-steps = Steps
+lesson-chance-stride = Longest step
+lesson-chance-table-label = Six choices for each of eight bars
+lesson-chance-tops = Bring out the top
+lesson-chance-tune = The tune
+lesson-chance-turn = Turned by
+lesson-chance-two = A second player
+lesson-chance-two-walk = A second walker
+lesson-chance-up = Higher by
+lesson-chance-up-0 = Nothing
+lesson-chance-up-2 = A third
+lesson-chance-up-4 = A fifth
+lesson-chance-up-7 = An octave
+lesson-chance-walk-label = The walk, note after note
+lesson-chance-way = How it goes
+lesson-chance-way-0 = As it is
+lesson-chance-way-1 = Backwards
+lesson-chance-way-2 = Upside down
+lesson-chance-way-3 = Both
+lesson-chance-way-walk = Each note comes from
+lesson-chance-way-walk-0 = A throw
+lesson-chance-way-walk-1 = A step
+lesson-chance-wild = It strays
+lesson-chance-wild-0 = Never
+lesson-chance-wild-1 = Seldom
+lesson-chance-wild-2 = Sometimes
+lesson-chance-wild-3 = Often
 
 ## Lesson decks
 

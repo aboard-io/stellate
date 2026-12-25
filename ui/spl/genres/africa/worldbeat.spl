@@ -7,7 +7,7 @@ let genre = {
     chorus: [[1, 4, 5, 4], [4, 1, 5, 4]], held: false,
   },
   turns: none,
-  timeline: {steps: none, follow: none},
+  timeline: {follow: none},
   dials: {
     thirds: none, answers: 20, layers: 30, broken: none, busy: 57, claps: 15, lilt: none,
     echo: 15,

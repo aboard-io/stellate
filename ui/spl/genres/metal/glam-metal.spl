@@ -31,5 +31,5 @@ let genre = {
     style: "anthem", solo: {line: 3, arpeggio: 1}, notes: [4, 7], repeats: 34,
     chorus: {simpler: 2, higher: 3},
   },
-  style: {glue: 4},
+  style: {air: false, glue: 4},
 }

@@ -1,0 +1,20 @@
+# @title Home and away
+# @icon chord
+# @order 1
+# @about Two chords: one that rests, and one that wants to go back
+use "room"
+use "changes"
+
+let room = {
+  title: "Home and away", surface: "changes", key: "C", manner: "broken", bpm: 100, band: {chords: "Grand piano, model", bass: "Upright bass, model"},
+  lesson: [
+    finding("Hear it leave", "Three places rest, and one leans away. Press the one that leans.", ["I", "I", "V", "I"], [3], "The resting chord is home. Players write it I. The one that leans is V, built on the fifth note from home."),
+    arriving("Hear it come home", "Tap each time the music comes home.", ["I", "V", "I", "V"], [1, 3], 6, "You felt where it would land before it did. That pull is what these two chords are for."),
+    choosing("Finished, or not", "Hear both endings. Choose the one that sounds finished.", [way("First ending", ["I", "V", "V", "I"]), way("Second ending", ["I", "V", "I", "V"])], 1, "It came to rest on I. The other one stopped on V, and left a question in the air."),
+    filling("Bring it home", "The last place is empty. Put home there.", ["I", "V", "V", ""], ["I", "V"], ["I", "V", "V", "I"], "V, then I: an ending that hymns, marches and dance tunes of Europe share, and much that grew from them."),
+    lasting(filling("Ask, then answer", "Let the first line end on V. Let the second end on I.", ["I", "V", "I", "", "I", "V", "V", ""], ["I", "V"], ["I", "V", "I", "V", "I", "V", "V", "I"], "The first line asks and the second answers. Those two endings are called a half cadence and a full one."), 8),
+    moving("Home can move", "Press G, and listen for home.", ["I", "V", "V", "I"], ["C", "G", "F"], "G", "Every note moved, and the pull did not. I and V are not notes: they say what a chord does here."),
+    from_chords(making("Your own", "Change two places or more. End at home.", ["I", "V"], 2, ["I"], "You can stay away as long as you like. The longer it is, the more home is worth."), ["I", "I", "I", "I"]),
+    keeping("Add your chords to your song.", "Home and away. A music on a drone, such as an Indian raga, never leaves home, and moves in other ways.")
+  ]
+}

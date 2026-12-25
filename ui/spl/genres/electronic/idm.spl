@@ -35,5 +35,5 @@ let genre = {
     style: "process", by: {additive: 2, riff: 2, arpeggio: 1}, notes: [5, 12], offbeat: 66,
     rests: 16, leaps: 46,
   },
-  style: {sound: "breakbeat", mix: "IDM"},
+  style: {sound: "breakbeat", mix: "IDM", air: true},
 }

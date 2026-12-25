@@ -36,5 +36,5 @@ let genre = {
   melody: {
     style: "ballad", notes: [4, 8], range: [-4, 9], leaps: 40, phrases: {abac: 3, aabc: 1},
   },
-  style: {sound: "dance-pop", mix: "EAST ASIAN"},
+  style: {sound: "dance-pop", mix: "EAST ASIAN", air: true},
 }

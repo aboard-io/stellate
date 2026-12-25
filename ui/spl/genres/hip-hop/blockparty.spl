@@ -35,5 +35,5 @@ let genre = {
     style: "rap hook", by: {recite: 2, answer: 3}, triplets: 0, rests: 30, repeats: 60,
   },
   flow: {style: "old school"},
-  style: {sound: "hip-hop", mix: "HIP HOP"},
+  style: {sound: "hip-hop", mix: "HIP HOP", air: true},
 }

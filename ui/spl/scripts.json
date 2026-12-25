@@ -1547,6 +1547,310 @@
    "icon": "studioReel"
   },
   {
+   "id": "chance-bells",
+   "name": "RINGING THE CHANGES",
+   "path": "spl/studios/theory-chance/chance-bells.spl",
+   "about": "Four bells, one kind of move, and no row rung twice",
+   "folder": "theory-chance",
+   "icon": "drumBell"
+  },
+  {
+   "id": "chance-cards",
+   "name": "A GAME WITH CARDS",
+   "path": "spl/studios/theory-chance/chance-cards.spl",
+   "about": "Four players, seven cards, and you decide who and when, but not what",
+   "folder": "theory-chance",
+   "icon": "hand"
+  },
+  {
+   "id": "chance-dice",
+   "name": "A WALTZ BY DICE",
+   "path": "spl/studios/theory-chance/chance-dice.spl",
+   "about": "Throw for every bar of a waltz, and find out why it always works",
+   "folder": "theory-chance",
+   "icon": "dice"
+  },
+  {
+   "id": "chance-even",
+   "name": "SPREAD THEM EVENLY",
+   "path": "spl/studios/theory-chance/chance-even.spl",
+   "about": "Put a few hits on a ring as evenly as they go, and find dance rhythms you know",
+   "folder": "theory-chance",
+   "icon": "noteOrbit"
+  },
+  {
+   "id": "chance-lengths",
+   "name": "ONE TUNE, TWO LENGTHS",
+   "path": "spl/studios/theory-chance/chance-lengths.spl",
+   "about": "A tune of five on a rhythm of four: how long until they meet?",
+   "folder": "theory-chance",
+   "icon": "layers"
+  },
+  {
+   "id": "chance-listener",
+   "name": "A MACHINE THAT LISTENS",
+   "path": "spl/studios/theory-chance/chance-listener.spl",
+   "about": "Play to it, see what it learns, and hear it answer",
+   "folder": "theory-chance",
+   "icon": "ear"
+  },
+  {
+   "id": "chance-phase",
+   "name": "OUT OF STEP",
+   "path": "spl/studios/theory-chance/chance-phase.spl",
+   "about": "Two players, one short line, and what happens when one moves ahead",
+   "folder": "theory-chance",
+   "icon": "fold"
+  },
+  {
+   "id": "chance-round",
+   "name": "A ROUND BY RULE",
+   "path": "spl/studios/theory-chance/chance-round.spl",
+   "about": "One line that keeps itself company: later, higher, upside down, half as fast",
+   "folder": "theory-chance",
+   "icon": "loop"
+  },
+  {
+   "id": "chance-row",
+   "name": "TWELVE NOTES IN A ROW",
+   "path": "spl/studios/theory-chance/chance-row.spl",
+   "about": "Every note once, then the same row backwards, upside down, and both",
+   "folder": "theory-chance",
+   "icon": "noteFlip"
+  },
+  {
+   "id": "chance-walk",
+   "name": "A WALK BY CHANCE",
+   "path": "spl/studios/theory-chance/chance-walk.spl",
+   "about": "The difference between throwing notes and taking steps",
+   "folder": "theory-chance",
+   "icon": "steps"
+  },
+  {
+   "id": "colour-blend",
+   "name": "BLEND OR STAND APART",
+   "path": "spl/studios/theory-colour/colour-blend.spl",
+   "about": "Two players who sound like one, or like two. What to choose when you write for them",
+   "folder": "theory-colour",
+   "icon": "alike"
+  },
+  {
+   "id": "colour-buzz",
+   "name": "THE BUZZ IS WANTED",
+   "path": "spl/studios/theory-colour/colour-buzz.spl",
+   "about": "Shells on a mbira, a film on a balafon, a curved bridge under a tanpura",
+   "folder": "theory-colour",
+   "icon": "accent"
+  },
+  {
+   "id": "colour-doubling",
+   "name": "DOUBLING",
+   "path": "spl/studios/theory-colour/colour-doubling.spl",
+   "about": "Two instruments on one tune, an octave apart or more. From the organ and the orchestra",
+   "folder": "theory-colour",
+   "icon": "noteCopy"
+  },
+  {
+   "id": "colour-klang",
+   "name": "A TUNE MADE OF COLOURS",
+   "path": "spl/studios/theory-colour/colour-klang.spl",
+   "about": "One line handed from player to player. Schoenberg named it in Vienna, and many others do it",
+   "folder": "theory-colour",
+   "icon": "palette"
+  },
+  {
+   "id": "colour-layers",
+   "name": "LAYERS",
+   "path": "spl/studios/theory-colour/colour-layers.spl",
+   "about": "Low and slow, high and quick: how a Javanese gamelan stays clear with so many players",
+   "folder": "theory-colour",
+   "icon": "layers"
+  },
+  {
+   "id": "colour-ombak",
+   "name": "A WAVE IN THE SOUND",
+   "path": "spl/studios/theory-colour/colour-ombak.spl",
+   "about": "Two gamelan keys tuned a little apart, so that they shimmer. From Bali",
+   "folder": "theory-colour",
+   "icon": "meter"
+  },
+  {
+   "id": "colour-range",
+   "name": "HIGH AND LOW",
+   "path": "spl/studios/theory-colour/colour-range.spl",
+   "about": "Where an instrument can play, how its sound changes there, and why parts need their own place",
+   "folder": "theory-colour",
+   "icon": "noteOctaveUp"
+  },
+  {
+   "id": "colour-voice",
+   "name": "ONE NOTE, MANY SOUNDS",
+   "path": "spl/studios/theory-colour/colour-voice.spl",
+   "about": "What makes a horn dark and a trumpet bright, when both play the same note",
+   "folder": "theory-colour",
+   "icon": "ear"
+  },
+  {
+   "id": "form-again",
+   "name": "THE SAME OR DIFFERENT",
+   "path": "spl/studios/theory-form/form-again.spl",
+   "about": "How a piece is made of parts that come back. AABA, the shape of many American songs",
+   "folder": "theory-form",
+   "icon": "pSong"
+  },
+  {
+   "id": "form-alap",
+   "name": "FROM SLOW TO FAST",
+   "path": "spl/studios/theory-form/form-alap.spl",
+   "about": "Two forms that gather speed: alap to gat in North India, and jo-ha-kyū in Japan",
+   "folder": "theory-form",
+   "icon": "right"
+  },
+  {
+   "id": "form-drop",
+   "name": "BUILD AND DROP",
+   "path": "spl/studios/theory-form/form-drop.spl",
+   "about": "Take the bass away, make them wait, and bring it back. House and techno, from Chicago and Detroit",
+   "folder": "theory-form",
+   "icon": "up"
+  },
+  {
+   "id": "form-montuno",
+   "name": "SONG, THEN MONTUNO",
+   "path": "spl/studios/theory-form/form-montuno.spl",
+   "about": "A song is sung once, then chorus and lead take turns while people dance. From Cuba",
+   "folder": "theory-form",
+   "icon": "hand"
+  },
+  {
+   "id": "form-rondo",
+   "name": "RONDO",
+   "path": "spl/studios/theory-form/form-rondo.spl",
+   "about": "One tune keeps coming back, with something new between. From France and Vienna",
+   "folder": "theory-form",
+   "icon": "loop"
+  },
+  {
+   "id": "form-sonata",
+   "name": "SONATA FORM",
+   "path": "spl/studios/theory-form/form-sonata.spl",
+   "about": "Two tunes in two keys, and how the second comes home. From Austria and Germany",
+   "folder": "theory-form",
+   "icon": "stairs"
+  },
+  {
+   "id": "form-verse",
+   "name": "VERSE AND REFRAIN",
+   "path": "spl/studios/theory-form/form-verse.spl",
+   "about": "One singer tells the story, and everyone joins in where the words come back",
+   "folder": "theory-form",
+   "icon": "singer"
+  },
+  {
+   "id": "form-wasla",
+   "name": "A SUITE IN ONE MAQAM",
+   "path": "spl/studios/theory-form/form-wasla.spl",
+   "about": "Different pieces joined into an evening. The wasla, from Aleppo and Cairo",
+   "folder": "theory-form",
+   "icon": "link"
+  },
+  {
+   "id": "chords-borrowed",
+   "name": "A BORROWED CHORD",
+   "path": "spl/studios/theory-harmony/chords-borrowed.spl",
+   "about": "A chord from the minor key, in a song that is major",
+   "folder": "theory-harmony",
+   "icon": "noteFlip"
+  },
+  {
+   "id": "chords-bossa",
+   "name": "BOSSA NOVA CHORDS",
+   "path": "spl/studios/theory-harmony/chords-bossa.spl",
+   "about": "A thumb that keeps the beat, fingers that do not, and soft sevenths",
+   "folder": "theory-harmony",
+   "icon": "laneBounce"
+  },
+  {
+   "id": "chords-home",
+   "name": "HOME AND AWAY",
+   "path": "spl/studios/theory-harmony/chords-home.spl",
+   "about": "Two chords: one that rests, and one that wants to go back",
+   "folder": "theory-harmony",
+   "icon": "chord"
+  },
+  {
+   "id": "chords-leading",
+   "name": "THE LEADING NOTE",
+   "path": "spl/studios/theory-harmony/chords-leading.spl",
+   "about": "One raised note that makes a minor key turn for home",
+   "folder": "theory-harmony",
+   "icon": "up"
+  },
+  {
+   "id": "chords-minor",
+   "name": "MINOR",
+   "path": "spl/studios/theory-harmony/chords-minor.spl",
+   "about": "One note, one key lower, and the light changes",
+   "folder": "theory-harmony",
+   "icon": "piano"
+  },
+  {
+   "id": "chords-one",
+   "name": "ONE CHORD",
+   "path": "spl/studios/theory-harmony/chords-one.spl",
+   "about": "Eight bars that stay where they are, and what moves instead",
+   "folder": "theory-harmony",
+   "icon": "loop"
+  },
+  {
+   "id": "chords-sevenths",
+   "name": "SEVENTHS",
+   "path": "spl/studios/theory-harmony/chords-sevenths.spl",
+   "about": "A fourth note on top, which can lean or can rest",
+   "folder": "theory-harmony",
+   "icon": "stairs"
+  },
+  {
+   "id": "chords-sliding",
+   "name": "SLIDING CHORDS",
+   "path": "spl/studios/theory-harmony/chords-sliding.spl",
+   "about": "A chord as one thick note, moved up and down whole",
+   "folder": "theory-harmony",
+   "icon": "slide"
+  },
+  {
+   "id": "chords-spectrum",
+   "name": "CHORDS FROM A SPECTRUM",
+   "path": "spl/studios/theory-harmony/chords-spectrum.spl",
+   "about": "A chord made of what is already inside one low note",
+   "folder": "theory-harmony",
+   "icon": "T_SPECTRA"
+  },
+  {
+   "id": "chords-three",
+   "name": "THREE CHORDS",
+   "path": "spl/studios/theory-harmony/chords-three.spl",
+   "about": "Home, a soft step away, and a strong one",
+   "folder": "theory-harmony",
+   "icon": "piano"
+  },
+  {
+   "id": "chords-twelve",
+   "name": "TWELVE BARS",
+   "path": "spl/studios/theory-harmony/chords-twelve.spl",
+   "about": "The form of the blues: three lines, three chords, twelve bars",
+   "folder": "theory-harmony",
+   "icon": "steps"
+  },
+  {
+   "id": "chords-two-five",
+   "name": "TWO, FIVE, ONE",
+   "path": "spl/studios/theory-harmony/chords-two-five.spl",
+   "about": "The three steps home that jazz is full of",
+   "folder": "theory-harmony",
+   "icon": "right"
+  },
+  {
    "id": "voices-against",
    "name": "AGAINST EACH OTHER",
    "path": "spl/studios/theory-harmony/voices-against.spl",
@@ -1641,6 +1945,198 @@
    "about": "Cantu a tenore, from Barbagia: one voice with the words, and three with a chord",
    "folder": "theory-harmony",
    "icon": "singer"
+  },
+  {
+   "id": "melody-bend",
+   "name": "BENDING TO A NOTE",
+   "path": "spl/studios/theory-melody/melody-bend.spl",
+   "about": "What happens between two notes: how far, how slowly, and to where",
+   "folder": "theory-melody",
+   "icon": "noteSlide"
+  },
+  {
+   "id": "melody-bhupali",
+   "name": "RAGA BHUPALI",
+   "path": "spl/studios/theory-melody/melody-bhupali.spl",
+   "about": "The same five notes, and what makes them one raga and not another",
+   "folder": "theory-melody",
+   "icon": "singer"
+  },
+  {
+   "id": "melody-contour",
+   "name": "CONTOUR",
+   "path": "spl/studios/theory-melody/melody-contour.spl",
+   "about": "The shape a tune draws, whatever its notes",
+   "folder": "theory-melody",
+   "icon": "laneCurve"
+  },
+  {
+   "id": "melody-desh",
+   "name": "A RAGA THAT COMES DOWN ANOTHER WAY",
+   "path": "spl/studios/theory-melody/melody-desh.spl",
+   "about": "Raga Desh: some notes are for climbing, others for coming down",
+   "folder": "theory-melody",
+   "icon": "studioEast"
+  },
+  {
+   "id": "melody-gusheh",
+   "name": "A GUSHEH",
+   "path": "spl/studios/theory-melody/melody-gusheh.spl",
+   "about": "A dastgah of Iran: short melodies, each higher, and the way home",
+   "folder": "theory-melody",
+   "icon": "mAUDIO"
+  },
+  {
+   "id": "melody-jins",
+   "name": "MOVING TO ANOTHER JINS",
+   "path": "spl/studios/theory-melody/melody-jins.spl",
+   "about": "A maqam is made of smaller pieces, and one can be changed for another",
+   "folder": "theory-melody",
+   "icon": "modelFrom"
+  },
+  {
+   "id": "melody-ornaments",
+   "name": "ORNAMENTS",
+   "path": "spl/studios/theory-melody/melody-ornaments.spl",
+   "about": "A touch, a shake, a flip and a roll, from four musics",
+   "folder": "theory-melody",
+   "icon": "noteRipple"
+  },
+  {
+   "id": "melody-phrase",
+   "name": "A PHRASE",
+   "path": "spl/studios/theory-melody/melody-phrase.spl",
+   "about": "Breath, saying it again, and an answer",
+   "folder": "theory-melody",
+   "icon": "noteSplit"
+  },
+  {
+   "id": "melody-rast",
+   "name": "RAST",
+   "path": "spl/studios/theory-melody/melody-rast.spl",
+   "about": "A third between major and minor, and who puts it where",
+   "folder": "theory-melody",
+   "icon": "studioOsc"
+  },
+  {
+   "id": "melody-rest",
+   "name": "WHERE TO REST",
+   "path": "spl/studios/theory-melody/melody-rest.spl",
+   "about": "The same five notes with another home",
+   "folder": "theory-melody",
+   "icon": "pin"
+  },
+  {
+   "id": "melody-two-ways",
+   "name": "ONE TUNE TWO WAYS",
+   "path": "spl/studios/theory-melody/melody-two-ways.spl",
+   "about": "Two players, one tune, each in their own manner",
+   "folder": "theory-melody",
+   "icon": "noteCopy"
+  },
+  {
+   "id": "melody-up-and-down",
+   "name": "UP AND DOWN",
+   "path": "spl/studios/theory-melody/melody-up-and-down.spl",
+   "about": "Steps, leaps and the way home, with five notes",
+   "folder": "theory-melody",
+   "icon": "scale"
+  },
+  {
+   "id": "pitch-comma",
+   "name": "THE COMMA",
+   "path": "spl/studios/theory-pitch/pitch-comma.spl",
+   "about": "Four fifths and a third do not agree, and what people did about it",
+   "folder": "theory-pitch",
+   "icon": "mixAlign"
+  },
+  {
+   "id": "pitch-equal",
+   "name": "EQUAL",
+   "path": "spl/studios/theory-pitch/pitch-equal.spl",
+   "about": "Twelve steps of one size: what it gives, what it costs, and rows of 19, 24 and 31",
+   "folder": "theory-pitch",
+   "icon": "grid16"
+  },
+  {
+   "id": "pitch-fifth",
+   "name": "THE FIFTH",
+   "path": "spl/studios/theory-pitch/pitch-fifth.spl",
+   "about": "Slide a note until it stops beating, and find the octave, the fifth and the fourth",
+   "folder": "theory-pitch",
+   "icon": "mPOLY"
+  },
+  {
+   "id": "pitch-five",
+   "name": "FIVE NOTES",
+   "path": "spl/studios/theory-pitch/pitch-five.spl",
+   "about": "Stack four fifths and have a scale, then hear other fives from China, Japan and Java",
+   "folder": "theory-pitch",
+   "icon": "layers"
+  },
+  {
+   "id": "pitch-gamelan",
+   "name": "A GAMELAN'S OWN TUNING",
+   "path": "spl/studios/theory-pitch/pitch-gamelan.spl",
+   "about": "Slendro and pelog, two instruments that shimmer together, and notes with weight",
+   "folder": "theory-pitch",
+   "icon": "drumBell"
+  },
+  {
+   "id": "pitch-no-octave",
+   "name": "NO OCTAVE",
+   "path": "spl/studios/theory-pitch/pitch-no-octave.spl",
+   "about": "Scales of our own time that go round at a twelfth, a fifth, or nowhere at all",
+   "folder": "theory-pitch",
+   "icon": "mPOLY"
+  },
+  {
+   "id": "pitch-seven",
+   "name": "SEVEN NOTES",
+   "path": "spl/studios/theory-pitch/pitch-seven.spl",
+   "about": "Two fifths more, and the seven notes of major, Dorian and minor, and a third between",
+   "folder": "theory-pitch",
+   "icon": "stairs"
+  },
+  {
+   "id": "pitch-sevens",
+   "name": "EQUAL SEVENS",
+   "path": "spl/studios/theory-pitch/pitch-sevens.spl",
+   "about": "Seven steps of one size, in Thailand and Mozambique, and a tune that keeps its shape wherever it starts",
+   "folder": "theory-pitch",
+   "icon": "steps"
+  },
+  {
+   "id": "pitch-string",
+   "name": "ONE STRING",
+   "path": "spl/studios/theory-pitch/pitch-string.spl",
+   "about": "Stop a string and touch it, and find the notes that every string has in it",
+   "folder": "theory-pitch",
+   "icon": "slide"
+  },
+  {
+   "id": "pitch-third",
+   "name": "A PURE THIRD",
+   "path": "spl/studios/theory-pitch/pitch-third.spl",
+   "about": "Three sizes of third, a seventh that barbershop singers love, and one third with no still place",
+   "folder": "theory-pitch",
+   "icon": "chord"
+  },
+  {
+   "id": "pitch-twelve",
+   "name": "WHY TWELVE",
+   "path": "spl/studios/theory-pitch/pitch-twelve.spl",
+   "about": "Go up in fifths until you are nearly home, and see how three peoples answered the gap",
+   "folder": "theory-pitch",
+   "icon": "magnifier"
+  },
+  {
+   "id": "pitch-wolf",
+   "name": "THE WOLF",
+   "path": "spl/studios/theory-pitch/pitch-wolf.spl",
+   "about": "Meantone has sweet chords, and one that howls. Tame it, and hear where it goes",
+   "folder": "theory-pitch",
+   "icon": "noteDrawTriad"
   },
   {
    "id": "rhythm-aksak",

@@ -1,0 +1,27 @@
+# @title Jove male mome
+# @about Jove male mome: a dance of eighteen quick counts, a seven and an eleven.
+use "world"
+
+let rhythm = {
+  name: "Jove male mome",
+  native: "йове мале моме",
+  kind: "dance",
+  place: "Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 18,
+  groups: [3, 2, 2, 2, 2, 3, 2, 2],
+  step: 2,
+  tempo: 420,
+  strokes: "dum - ka | tak - | tak - | dum - | tak - | dum - ka | tak - | tak -",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "A lesnoto and a kopanitsa, one after the other: slow, quick, quick, then quick, quick, slow, quick, quick.",
+  varies: "The drummer's strokes are free. These mark where each step of the dance begins.",
+  sure: "varies",
+  source: ["Wikipedia: Aksak",
+    "Folkdance Footnotes: Bulgarian dance rhythms"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/jove-male-mome" thing=rhythm play=true

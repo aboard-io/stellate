@@ -1,16 +1,19 @@
 // The theory shelf (docs/THEORY-PLAN.md): every rhythm, scale and tuning of ui/spl/theory/{rhythm,scale,tuning}/PLACE/NAME.spl, and every example of ui/spl/theory/SUBJECT/PLACE/NAME.spl,
-// run, checked, and written as one file the program reads, ui/spl/theory/index.json.
+// run, checked, and written as one file the program reads, ui/spl/theory/index.json. What a genre's composer needs of the
+// rhythms, scales and tunings, their steps and strokes without the words about them, goes to ui/generators/shelf.js too.
 //   node tools/spl_world.mjs           write it
+//   node tools/spl_world.mjs --words   print the translator's Fluent template
 //   node tools/spl_world.mjs --check   say if it is out of date, or if a value is wrong
 // What is checked: a name, a place, who plays it, how it is used, a source and how sure (sources, varies, own); a rhythm's
 // groups add up to its pulses, there is a stroke or nothing for every pulse, every stroke is one its drums have, every
 // drum is a pad of a kit the program has; a scale's steps climb inside its period, and its ways, rests and phrases
 // name notes it has; an example's parts are the same length, no longer than a pattern, each on a sound the program has.
+import { createRequire } from 'node:module';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-const UI = fileURLToPath(new URL('../ui/', import.meta.url)), DIR = join(UI, 'spl/theory'), OUT = join(DIR, 'index.json');
+const UI = fileURLToPath(new URL('../ui/', import.meta.url)), DIR = join(UI, 'spl/theory'), OUT = join(DIR, 'index.json'), SHELF = join(UI, 'generators/shelf.js');
 const read = f => readFileSync(join(UI, f), 'utf8');
 const box = vm.createContext({ window: { S88: {} }, console });
 for (const f of ['os/core/spl.js', 'os/music/world.js']) vm.runInContext(read(f), box, { filename: f });
@@ -35,6 +38,9 @@ export function check(kind, x) {
   if (kind === 'example') {
     const q = W.score(x); no(!(x.bpm >= 20 && x.bpm <= 300), 'has no bpm'); no(!q.parts.length || q.parts.length > 8, 'has no parts, or more than 8'); no(!q.len || q.len > 256, 'is not 1 to 256 steps long');
     for (const p of q.parts) { no(!p.name || p.name !== String(p.name).toUpperCase() || p.name.length > 16, 'has a part with no name, or one that is not in capitals or is over 16 letters'); no(!patches.has(p.sound), 'has the sound ' + p.sound + ', which the program does not'); no(p.bad, 'has ' + p.bad + ' in ' + p.name); no(p.len !== q.len, 'has ' + p.name + ' ' + p.len + ' steps long, of ' + q.len); no(!p.notes.length, 'has ' + p.name + ' with no notes'); }
+    for (const p of q.parts) {
+      no(!Number.isFinite(p.tune) || Math.abs(p.tune) > 100, p.name + ' needs tune in cents from -100 to 100');
+    }
     for (const m of q.marks) no(!int(m.at, 0, q.len - 1) || !int(m.len, 1, q.len - m.at) || !m.says, 'has a mark that is outside it, or says nothing');
     return bad;
   }
@@ -74,6 +80,24 @@ export async function gather() {
   }
   return { list, errors, text: '[\n' + list.map(x => JSON.stringify(x)).join(',\n') + '\n]\n' };
 }
+// ---- the composer's part of it: a script, since a genre is composed at once, in the page and in node, with nothing to wait for
+const NEEDS = { rhythm: ['name', 'kind', 'pulses', 'groups', 'step', 'triple', 'ends', 'tempo', 'hands', 'strokes', 'hits', 'lines', 'late', 'kit'], scale: ['name', 'kind', 'steps', 'period'], tuning: ['name', 'kind', 'steps', 'period'] };
+export function shelf(list) {
+  const line = x => { const o = { id: x.id }; for (const k of NEEDS[W.sort(x)]) if (x[k] !== undefined) o[k] = x[k];
+    if (o.hits) { const used = new Set(W.pulsesOf(o.strokes).flat()); o.hits = Object.fromEntries(Object.entries(o.hits).filter(([w]) => used.has(w))); } return JSON.stringify(o); };
+  return `// Made by tools/spl_world.mjs from ui/spl/theory: change the record there, then run it. The rhythms, scales and tunings of the
+// theory shelf as a genre's composer needs them. The rest of each record is in ui/spl/theory/index.json.
+(function (/** @type {any} */ root) {
+'use strict';
+const LIST = [
+${list.filter(x => NEEDS[W.sort(x)]).map(line).join(',\n')}
+];
+const AT = new Map(LIST.map(x => [x.id, x]));
+const API = { list: LIST, get: (/** @type {string | undefined} */ id) => AT.get(String(id || '')) || null };
+root.S88Shelf = API;
+if (typeof module !== 'undefined' && module.exports) module.exports = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+`; }
 // ---- the lessons: ui/spl/studios/theory-SUBJECT/NAME.spl, each with an @order line, and the lessons there were before
 export const SUBJECTS = ['sound', 'rhythm', 'pitch', 'melody', 'harmony', 'form', 'colour', 'words', 'writing', 'chance'];
 const ALSO = { sound: ['learn:ear', 'studio:oscillator-study'], rhythm: ['course:drums', 'studio:pulse', 'studio:drum-and-bass'], pitch: ['learn:cof', 'studio:tonnetz-lattice'], melody: ['course:counterpoint', 'studio:melody', 'studio:fux'], harmony: ['learn:chords', 'course:harmony', 'course:bass', 'studio:chord-compass'],
@@ -86,10 +110,60 @@ export function lessons(errors) {
     const also = ALSO[id].map(a => { const m = /^studio:(.+)$/.exec(a); return m ? { id: a, title: nice(tag(readFileSync(join(base, m[1] + '.spl'), 'utf8'), 'title') || m[1].replace(/-/g, ' ')) } : { id: a }; });
     return { id, lessons: own.map(({ order, ...x }) => x), also }; });
 }
+// Run the lessons too. A library or helper can supply a whole step, or part of a sentence.
+export async function template(list, subjects, errors) {
+  const lines = [], seen = new Set();
+  const say = (id, text) => {
+    if (!/^[a-z][a-z0-9_-]*$/.test(id) || seen.has(id)) errors.push('Bad or repeated message ' + id);
+    seen.add(id);
+    const value = text.replace(/[{}]/g, c => '{ "' + c + '" }').replace(/\n/g, '\n    ');
+    lines.push(id + ' = ' + value);
+    return text;
+  };
+  lines.push('## Regions');
+  for (const r of REGIONS) W.regionWords(r, say);
+  for (const x of list) {
+    lines.push('\n## ' + x.id);
+    W.recordWords(x, (id, text) => id.startsWith('world-region-') ? text : say(id, text));
+  }
+  for (const subject of subjects) for (const item of subject.lessons) {
+    const name = item.id.slice(7), file = 'spl/studios/theory-' + subject.id + '/' + name + '.spl';
+    const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
+    const result = await Spl.run(read(file), {
+      song: () => ({}), has: () => false, exec: () => false, check: () => [], whyNot: () => '',
+      lib: n => { try { return read('spl/libraries/' + n + '.spl'); } catch { return null; } }
+    }, session);
+    const room = session.vars.get('room');
+    if (!result.ok || !Array.isArray(room?.lesson)) {
+      errors.push(file + ': ' + (result.error || 'missing lesson'));
+      continue;
+    }
+    lines.push('\n## ' + file);
+    W.lessonWords(name, { ...item, lesson: room.lesson }, say);
+  }
+  return lines.join('\n') + '\n';
+}
+
+export async function worldWords() {
+  const { list, errors } = await gather();
+  const words = await template(list, lessons(errors), errors);
+  if (errors.length) throw Error(errors.join('\n'));
+  return words;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const { list, errors, text } = await gather(), less = '[\n' + lessons(errors).map(x => JSON.stringify(x)).join(',\n') + '\n]\n', LESS = join(DIR, 'lessons.json');
+  if (process.argv.includes('--words')) process.stdout.write(await worldWords());
+  else await build();
+}
+async function build() {
+  const { list, errors, text } = await gather(), subjects = lessons(errors);
+  await template(list, subjects, errors);
+  const less = '[\n' + subjects.map(x => JSON.stringify(x)).join(',\n') + '\n]\n', LESS = join(DIR, 'lessons.json');
   if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
   const n = k => list.filter(x => x.id.startsWith(k)).length, said = n('rhythm') + ' rhythms, ' + n('scale') + ' scales, ' + n('tuning') + ' tunings, ' + list.filter(x => W.sort(x) === 'example').length + ' examples';
-  if (process.argv.includes('--check')) { let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ } let said2 = ''; try { said2 = readFileSync(LESS, 'utf8'); } catch { /* none yet */ } if (was !== text || said2 !== less) { console.error('ui/spl/theory/index.json or lessons.json is out of date: node tools/spl_world.mjs'); process.exit(1); } console.log('ui/spl/theory/index.json: up to date (' + said + ')'); }
-  else { writeFileSync(OUT, text); writeFileSync(LESS, less); console.log(said); }
+  if (process.argv.includes('--check')) { let was = ''; try { was = readFileSync(OUT, 'utf8'); } catch { /* none yet */ } let said2 = ''; try { said2 = readFileSync(LESS, 'utf8'); } catch { /* none yet */ } let made = ''; try { made = readFileSync(SHELF, 'utf8'); } catch { /* none yet */ } if (was !== text || said2 !== less || made !== shelf(list)) { console.error('ui/spl/theory/index.json, lessons.json or ui/generators/shelf.js is out of date: node tools/spl_world.mjs'); process.exit(1); } console.log('ui/spl/theory/index.json: up to date (' + said + ')'); }
+  else { writeFileSync(OUT, text); writeFileSync(LESS, less); writeFileSync(SHELF, shelf(list)); console.log(said); }
+  // (the scales a genre may name that had no record yet: each goes from generators/scales.js when it has one)
+  const { WAITING, IDS } = createRequire(import.meta.url)('../ui/generators/scales.js'), here = Object.keys(WAITING).filter(k => list.some(x => x.id === IDS[k]));
+  if (here.length) console.log('Now on the shelf, so take them out of WAITING in ui/generators/scales.js: ' + here.join(', '));
 }

@@ -1,0 +1,26 @@
+# @title Sound-colour melody
+# @about Sound-colour melody: one line, handed from player to player.
+
+let example = {
+  name: "Sound-colour melody",
+  native: "Klangfarbenmelodie",
+  kind: "one line, many players",
+  place: "Vienna, from about 1910",
+  region: "Europe",
+  who: "Arnold Schoenberg gave it the name in his book on harmony in 1911. Anton Webern wrote such lines",
+  bpm: 84,
+  parts: [
+    {name: "FLUTE", sound: "Flute, model", text: "e4@8 -@24 | a4@8 -@24"},
+    {name: "TRUMPET", sound: "Muted trumpet, model", text: "-@8 g4@8 -@24 | c5@8 -@16"},
+    {name: "HARP", sound: "Harp, model", text: "-@16 f#4@8 -@24 | b4@8 -@8"},
+    {name: "CLARINET", sound: "Clarinet, model", text: "-@24 d#4@8 -@24 | g#4@8"},
+  ],
+  marks: [{at: 0, len: 64, says: "Eight notes, four players"}],
+  use: "Follow the line from one player to the next. The change of sound is part of the tune, as the change of pitch is.",
+  varies: "Schoenberg meant first of all colours that change on a held chord. Handing out the notes of a line is how the word is most often used now. Bell ringers, hocketing singers and many panpipe groups also share one line, each with their own reason.",
+  sure: "varies",
+  source: ["Arnold Schoenberg, Harmonielehre", "The New Grove Dictionary of Music, on Klangfarbenmelodie", "The line: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/europe/sound-colour-melody" thing=example play=true

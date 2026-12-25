@@ -32,7 +32,16 @@ root.S88LessonRoom.views.rhythm = (/** @type {any} */ c) => {
     live(drums, n.id + n.heard.join() + busy, () => { const held = document.activeElement && drums.contains(document.activeElement) ? [...drums.children].indexOf(/** @type {any} */ (document.activeElement)) : -1;
       drums.replaceChildren(...n.rows.map((/** @type {string} */ d, /** @type {number} */ i) => shelf.hits(r).some((/** @type {any} */ q) => q.n === i) || edit && edit.includes(d) ? h('button.ry-drum', { type: 'button', 'aria-pressed': String(n.heard.includes(d)), disabled: busy, 'data-drum': d, style: '--at:' + R.colours[i % 8], onclick: () => ex('beat.row', { row: d }) }, h('i', null), nice(d)) : null).filter(Boolean)); if (held >= 0 && drums.children[held]) /** @type {any} */ (drums.children[held]).focus(); });
     const pick = !fin && s.pick || []; hide(picks, !pick.length);
-    live(picks, pick.join() + n.id + busy, () => { const held = picks.contains(document.activeElement); picks.replaceChildren(...pick.map((/** @type {string} */ id) => { const x = shelf.get(id); return h('button.ry-drum.ry-pick', { type: 'button', 'aria-pressed': String(id === n.id), disabled: busy, 'data-rhythm': id, onclick: () => ex('beat.use', { id }) }, x ? x.name : id); })); if (held) { const b = /** @type {any} */ (picks.querySelector('[aria-pressed=true]')); if (b) b.focus(); } });
+    live(picks, pick.join() + n.id + busy, () => {
+      const held = picks.contains(document.activeElement);
+      picks.replaceChildren(...pick.map((/** @type {string} */ id) => {
+        const x = shelf.get(id);
+        const name = x ? shelf.recordWords(x, root.S88L10n.fromSource).name : id;
+        return h('button.ry-drum.ry-pick', { type: 'button', 'aria-pressed': String(id === n.id),
+          disabled: busy, 'data-rhythm': id, onclick: () => ex('beat.use', { id }) }, name);
+      }));
+      if (held) picks.querySelector('[aria-pressed=true]')?.focus();
+    });
     hide(turns, fin || !s.turn); live(turns, String(!!s.turn) + busy, () => turns.replaceChildren(...(s.turn ? [h('button.ry-drum', { type: 'button', disabled: busy, onclick: () => ex('beat.turn', { by: -1 }) }, msg('lesson-beat-one-sooner')), h('button.ry-drum', { type: 'button', disabled: busy, onclick: () => ex('beat.turn', { by: 1 }) }, msg('lesson-beat-one-later'))] : [])));
     live(sets, [U.room.step, fin, s.speed, s.swing, s.late, el.clientWidth < 500].join(), () => { dials = fin ? [] : [
       ...(s.speed ? [dial(msg('lesson-beat-tempo'), 40, 240, () => c.M.song.bpm, v => ex('song.bpm', { value: v }), v => String(v))] : []),

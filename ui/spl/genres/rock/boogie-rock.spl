@@ -23,4 +23,5 @@ let genre = {
   melody: {
     style: "rock riff", by: {riff: 2, recite: 1}, triplets: 24, range: [-2, 4], repeats: 40,
   },
+  style: {air: false},
 }

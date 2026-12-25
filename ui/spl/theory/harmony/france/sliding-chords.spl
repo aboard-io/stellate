@@ -1,0 +1,24 @@
+# @title Sliding chords
+# @about Sliding chords: one major chord, moved whole along with the tune.
+
+let example = {
+  name: "Sliding chords",
+  said: "planing",
+  kind: "parallel chords",
+  place: "Paris, about 1890 to 1920",
+  region: "Europe",
+  who: "Debussy, Ravel and others of their time",
+  bpm: 66,
+  parts: [
+    {name: "BASS", sound: "Double bass, model", text: "c2@16 | c2@16 | c2@16 | c2@16 | c2@16 | c2@16 | c2@16 | c2@16"},
+    {name: "CHORDS", sound: "Felt piano, sampled", text: "[c4,e4,g4]@16 | [d4,f#4,a4]@16 | [e4,ab4,b4]@16 | [d4,f#4,a4]@16 | [c4,e4,g4]@16 | [bb3,d4,f4]@16 | [ab3,c4,eb4]@16 | [c4,e4,g4]@16"},
+  ],
+  marks: [{at: 0, len: 16, says: "C"}, {at: 16, len: 16, says: "D"}, {at: 32, len: 16, says: "E"}, {at: 48, len: 16, says: "D"}, {at: 64, len: 16, says: "C"}, {at: 80, len: 16, says: "B♭"}, {at: 96, len: 16, says: "A♭"}, {at: 112, len: 16, says: "C"}],
+  use: "All the voices go the same way by the same distance. The ear stops hearing chords that lead, and hears one thick tune.",
+  varies: "The shape may be kept exactly, as here, or bend to fit the scale. A held low note often lies under it.",
+  sure: "sources",
+  source: ["Persichetti, Twentieth-Century Harmony", "The chords: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/france/sliding-chords" thing=example play=true

@@ -1,0 +1,20 @@
+# @title Harmonics 8 to 16
+# @about Harmonics 8 to 16: the notes one string or one pipe has in it, from the 8th to the 16th.
+
+let tuning = {
+  name: "Harmonics 8 to 16",
+  kind: "tuning",
+  place: "Wherever a string, a pipe or a voice sounds",
+  region: "Everywhere",
+  who: "Players of natural horns and trumpets, overtone singers, jaw harp players",
+  steps: [0, 203.91, 386.314, 551.318, 701.955, 840.528, 968.826, 1088.269],
+  names: ["8", "9", "10", "11", "12", "13", "14", "15"],
+  ratios: ["1/1", "9/8", "5/4", "11/8", "3/2", "13/8", "7/4", "15/8"],
+  phrases: [[1, 3, 5, 7], [5, 4, 3, 2, 1]],
+  use: "Each number is how many times faster the note is than the lowest one, three octaves down. The 11th, 13th and 14th fall between the keys of a piano.",
+  sure: "sources",
+  source: ["Wikipedia: Harmonic series (music)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/everywhere/harmonics" thing=tuning play=true

@@ -1,0 +1,23 @@
+# @title The borrowed fourth
+# @about The borrowed fourth: IV turns minor on its way home.
+
+let example = {
+  name: "The borrowed fourth",
+  kind: "chord cycle",
+  place: "Europe in the 1800s, and popular song since",
+  region: "Everywhere",
+  who: "Composers of songs, dance bands and pop writers",
+  bpm: 76,
+  parts: [
+    {name: "BASS", sound: "Upright bass, model", text: "c2@6 c2@2? g2@8 | f2@6 f2@2? c2@8 | f2@6 f2@2? c2@8 | c2@6 c2@2? g2@8 | c2@6 c2@2? g2@8 | f2@6 f2@2? c2@8 | f2@6 f2@2? c2@8 | c2@6 c2@2? g2@8"},
+    {name: "CHORDS", sound: "Felt piano, sampled", text: "[c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [c4,f4,a4]@6 [c4,f4,a4]@6 [c4,f4,a4]@4 | [c4,f4,ab4]@6 [c4,f4,ab4]@6 [c4,f4,ab4]@4 | [c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [c4,f4,a4]@6 [c4,f4,a4]@6 [c4,f4,a4]@4 | [c4,f4,ab4]@6 [c4,f4,ab4]@6 [c4,f4,ab4]@4 | [c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4"},
+    {name: "TUNE", sound: "Cello, model", text: "g4@8 e4@8 | a4@12 g4@4 | ab4@12 f4@4 | g4@12 -@4 | c5@8 g4@8 | a4@8 c5@8 | ab4@8 f4@8 | e4@12 -@4"},
+  ],
+  marks: [{at: 0, len: 16, says: "C"}, {at: 16, len: 16, says: "F"}, {at: 32, len: 16, says: "Fm"}, {at: 48, len: 32, says: "C"}, {at: 80, len: 16, says: "F"}, {at: 96, len: 16, says: "Fm"}, {at: 112, len: 16, says: "C"}],
+  use: "Listen to one voice: A, A flat, G. It falls a key at a time, and that small fall is what people hear as longing.",
+  sure: "sources",
+  source: ["Aldwell and Schachter, Harmony and Voice Leading", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/everywhere/borrowed-fourth" thing=example play=true

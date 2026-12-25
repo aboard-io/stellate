@@ -1,0 +1,23 @@
+# @title Bati minor
+# @about Bati minor: the low form of bati.
+
+let scale = {
+  name: "Bati minor",
+  native: "ባቲ",
+  kind: "qenet",
+  place: "Ethiopia and Eritrea",
+  region: "Africa",
+  who: "Azmari singers with the masenqo and krar, and Ethio-jazz bands",
+  steps: [0, 300, 500, 700, 1000],
+  names: ["C", "E flat", "F", "G", "B flat"],
+  king: 4,
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1]],
+  use: "Bati is a town, and its songs are often of love. This form shares its row with the minor pentatonic; the turns of the voice are its own.",
+  varies: "Players of masenqo and krar tune by ear; the keys are only near.",
+  sure: "own",
+  source: ["Wikipedia: Qenet", "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/ethiopia/bati-minor" thing=scale play=true

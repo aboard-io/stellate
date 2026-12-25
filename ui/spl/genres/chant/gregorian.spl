@@ -2,7 +2,8 @@
 # home.
 let genre = {
   name: "GREGORIAN", group: "CHANT", year: 750, place: "Metz", tempo: [60, 80],
-  key: ["D", "E", "F", "G"], scale: "dorian", tune_scale: "dorian",
+  key: ["D", "E", "F", "G"],
+  theory: {scale: "scale/europe/dorian"},
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     settle: true, lean: true,
@@ -13,6 +14,7 @@ let genre = {
     melisma: 0, drone: 0, rubato: 30, pauses: 30, swells: 20, echoes: 0, space: 60,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled"},
+  chant: {kind: "plain"},
   bass: {sound: "Low chant, sung", player: "BASSES", level: -1, reverb: 50},
   chords: {
     sound: "Schola, sung", player: "ORGAN",

@@ -1,0 +1,24 @@
+# @title Suznak
+# @about Suznak: Rast below and Hijaz above.
+
+let scale = {
+  name: "Suznak",
+  native: "سوزناك",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 200, 350, 500, 700, 800, 1100],
+  names: ["C", "D", "E half-flat", "F", "G", "A flat", "B"],
+  king: 5,
+  rests: [1, 5],
+  parts: ["Rast on 1", "Hijaz on 5"],
+  phrases: [[1, 2, 3, 4, 5], [5, 6, 7, 8], [8, 7, 6, 5]],
+  use: "A member of the Rast family. In a performance of Rast, going to Hijaz on the fifth and coming home is a common turn.",
+  varies: "Written to the nearest quarter tone. Players place the notes by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "varies",
+  source: ["Wikipedia: Arabic maqam", "Its upper jins: as commonly taught"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/suznak" thing=scale play=true

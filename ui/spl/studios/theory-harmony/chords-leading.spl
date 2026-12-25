@@ -1,0 +1,20 @@
+# @title The leading note
+# @icon up
+# @order 4
+# @about One raised note that makes a minor key turn for home
+use "room"
+use "changes"
+
+let room = {
+  title: "The leading note", surface: "changes", key: "A", manner: "held", bpm: 96, level: 60, band: {chords: "String section, cube", bass: "Double bass, model", tune: "Clarinet, model"},
+  lesson: [
+    choosing("Which way pulls", "Only the third chord differs. Choose the one that pulls harder to the last.", [way("First", ["i", "iv", "v", "i"]), way("Second", ["i", "iv", "V", "i"])], 2, "You heard a single note raised. It lies one key under home, and leans on it."),
+    bending("Raise it yourself", "The third chord has a G. Raise it by one key.", ["i", "iv", "v", "i"], 3, "E G# B", "The minor v became a major V. That raised G is the leading note: it leads up to A."),
+    with_keys(landing("Lean, then land", "Play G sharp in the third place, and A in the fourth.", ["i", "iv", "V", "i"], ["E", "F", "G#", "A"], [["G#", 3], ["A", 4]], 4, "You could not stop on G sharp. In a minor key of European music, singers feel that note as a promise.")),
+    finding("Hear it in a longer line", "One of these chords has the leading note. Press it.", ["i", "bVI", "iv", "V"], [4], "V again. The line stops there with its foot in the air, and the first chord answers."),
+    filling("Home without it", "Put ♭VII in the third place.", ["i", "iv", "", "i"], ["bVII", "V", "iv"], ["i", "iv", "bVII", "i"], "G stays plain here, a whole step under home. Much folk song and rock comes home this way, and wants no leading note."),
+    lasting(filling("Both in one tune", "End the first line on V. Come home in the second through V.", ["i", "iv", "i", "", "i", "bVI", "", "i"], ["i", "iv", "V", "bVII"], ["i", "iv", "i", "V", "i", "bVI", "V", "i"], "The leading note comes twice, both times just before home."), 8),
+    from_chords(making("Your own", "Change two places or more, and come home at the end.", ["i", "iv", "V", "v", "bVI", "bVII"], 2, ["i"], "V, v and ♭VII are three ways home: with a strong pull, a mild one, and a broad step."), ["i", "iv", "i", "i"]),
+    keeping("Add your chords to your song.", "One key under home, and it leads you there.")
+  ]
+}

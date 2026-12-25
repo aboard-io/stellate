@@ -1,0 +1,159 @@
+# CHANGES, part of SPL's standard library: the steps of a chord lesson (ui/spl/studios/theory-harmony/chords-*). A few chords go
+# round, each in a place, and each step asks for one thing done to them. The surface "changes" (ui/os/app/chords-room.js) measures it.
+#   use "changes"
+#   let room = {title: "Home and away", surface: "changes", key: "C", manner: "broken", lesson: [
+#     finding("Hear it leave", "Press the place that is away from home.", ["I", "I", "V", "I"], [3], "...") ]}
+# A chord is a numeral counted from the major scale on the home note, with b for a key lower, and its colour: I iv V7 ii7 Imaj7
+# bVI ii7b5. "" is an empty place. Places are counted from 1, notes are names: "C", "Eb", "F#".
+
+# ---- what a step asks
+# press the places where the chord is that you are asked for. The names are hidden
+def finding(goal, ask, chords, at, recap)
+  return {set: {chords: chords, hide: true}, goal: goal, ask: ask, show: [{do: "changes"}], check: {changes: {found: at}, waits: true}, recap: recap}
+end
+# tap N times, as the music comes to these places
+def arriving(goal, ask, chords, at, n, recap)
+  return {set: {chords: chords}, goal: goal, ask: ask, show: [{do: "changes"}], check: {changes: {landed: {at: at, n: n}}}, recap: recap}
+end
+# tap N times with a steady hand, one tap every so many steps (sixteenths)
+def keeping_time(goal, ask, chords, every, n, recap)
+  return {set: {chords: chords}, goal: goal, ask: ask, show: [{do: "changes"}], check: {changes: {landed: {every: every, n: n, within: 130}}}, recap: recap}
+end
+# put chords in, out of CHOICES, until the places hold WANT. CHORDS is what is there before, "" an empty place
+def filling(goal, ask, chords, choices, want, recap)
+  return {set: {chords: chords}, goal: goal, ask: ask, choose: choices, show: [{do: "changes"}], check: {changes: {are: want}, waits: true}, recap: recap}
+end
+# move whole chords up and down until the places hold WANT. BY is "scale" (the key's own notes) or "keys" (the shape kept)
+def sliding(goal, ask, chords, by, want, recap)
+  return {set: {chords: chords, shape: true}, goal: goal, ask: ask, slide: by, show: [{do: "changes"}], check: {changes: {are: want}, waits: true}, recap: recap}
+end
+# move the notes of the chord in place AT, a key at a time, until it has the notes WANT ("C Eb G")
+def bending(goal, ask, chords, at, want, recap)
+  return {set: {chords: chords, open: at}, goal: goal, ask: ask, keys: true, show: [{do: "changes"}], check: {changes: {tones: {at: at, want: want}}, waits: true}, recap: recap}
+end
+# the same, where a note has to be added on top first
+def growing(goal, ask, chords, at, want, recap)
+  let s = bending(goal, ask, chords, at, want, recap)
+  s.grow = true
+  return s
+end
+# play N notes of a row over the chords, of them so many different ones
+def playing(goal, ask, chords, row, n, kinds, recap)
+  return {set: {chords: chords}, goal: goal, ask: ask, pads: row, show: [{do: "changes"}], check: {changes: {notes: {n: n, kinds: kinds}}}, recap: recap}
+end
+# of the notes played, only these are counted
+def of_these(s, names)
+  let c = s.check
+  c.changes.notes.only = names
+  s.check = c
+  s.keys = true
+  return s
+end
+# play notes where they belong. PAIRS is a list of [note, place]
+def landing(goal, ask, chords, row, pairs, n, recap)
+  return {set: {chords: chords}, goal: goal, ask: ask, pads: row, show: [{do: "changes"}], check: {changes: {over: {pairs: pairs, n: n}}}, recap: recap}
+end
+# hear two ways (each made by way) and say which. ANSWER is counted from 1
+def choosing(goal, ask, ways, answer, recap)
+  let first = ways[0]
+  return {set: {chords: first.chords, partials: first.partials, full: true, hide: true}, goal: goal, ask: ask, versions: ways, show: [{do: "changes"}], check: {changes: {answer: answer}, waits: true}, recap: recap}
+end
+def way(name, chords)
+  return {name: name, chords: chords}
+end
+# a way whose home is another key
+def way_in(name, key, chords)
+  return {name: name, chords: chords, key: key}
+end
+# a way that is some partials of a low note, on the piano's keys or exactly in tune
+def way_of_partials(name, partials, exact)
+  return {name: name, partials: partials, exact: exact}
+end
+# the same chords from another home, one of HOMES
+def moving(goal, ask, chords, homes, to, recap)
+  return {set: {chords: chords}, goal: goal, ask: ask, homes: homes, show: [{do: "changes"}], check: {changes: {key: to}, waits: true}, recap: recap}
+end
+# write the hand's rhythm: the eighths of two bars it plays on, counted from 1. FROM is what is there before
+def fingers(goal, ask, chords, from, at, recap)
+  let first = []
+  let want = []
+  for k in from
+    push(first, (k - 1) * 2)
+  end
+  for k in at
+    push(want, (k - 1) * 2)
+  end
+  return {set: {chords: chords, hits: first}, goal: goal, ask: ask, hand: true, show: [{do: "changes"}], check: {changes: {hits: want}, waits: true}, recap: recap}
+end
+# add partials of a low note and take them out, until these sound and no others
+def stacking(goal, ask, from, want, recap)
+  return {set: {partials: from, exact: true}, goal: goal, ask: ask, partials: true, show: [{do: "changes"}], check: {changes: {partials: want}, waits: true}, recap: recap}
+end
+# your own: at least N changes, with the last chord one of ENDS (an empty list: any)
+def making(goal, ask, choices, n, ends, recap)
+  return {set: {}, goal: goal, ask: ask, choose: choices, show: [], check: {changes: {made: {n: n, ends: ends}}, waits: true}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def keeping(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {changes: {kept: true}}, recap: recap}
+end
+
+# ---- what a step starts from
+# another key, manner ("held" "broken" "song" "walk" "blues" "vamp" "bossa" "still") or tempo than the room's
+def in_key(s, key)
+  let x = s.set
+  x.key = key
+  s.set = x
+  return s
+end
+def in_manner(s, manner)
+  let x = s.set
+  x.manner = manner
+  s.set = x
+  return s
+end
+def at_tempo(s, bpm)
+  let x = s.set
+  x.bpm = bpm
+  s.set = x
+  return s
+end
+# these chords to start from, in a step that has none of its own
+def from_chords(s, chords)
+  let x = s.set
+  x.chords = chords
+  s.set = x
+  return s
+end
+# the chords last so many sixteenths each, 16 a bar
+def lasting(s, steps)
+  let x = s.set
+  x.len = steps
+  s.set = x
+  return s
+end
+# a tune over the chords, as the shelf writes one: "e5@4 g5@4 -@8"
+def with_tune(s, text)
+  let x = s.set
+  x.tune = text
+  s.set = x
+  return s
+end
+# the chord that sounds drawn on a piano's keys
+def with_keys(s)
+  s.keys = true
+  return s
+end
+# the names of the chords shown, or not
+def named(s)
+  let x = s.set
+  x.hide = false
+  s.set = x
+  return s
+end
+def unnamed(s)
+  let x = s.set
+  x.hide = true
+  s.set = x
+  return s
+end

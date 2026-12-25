@@ -1,0 +1,165 @@
+# SCORING, part of SPL's standard library: the steps of a lesson in form or in sound colour (ui/spl/studios/theory-form and
+# theory-colour). An example of the theory shelf goes round, and each step asks for one thing done to it. The surface "colour"
+# (ui/os/app/colour-room.js) measures it.
+#   use "room"
+#   use "scoring"
+#   let room = {title: "Rondo", surface: "colour", lesson: [ opens_with(tapping_starts("Hear it start again", "Tap ...", "new", 3, "..."), "form/europe/rondo") ]}
+# A part is named as its lane is (TUNE, BASS). A block is counted from 1, and its name is its mark up to the colon.
+
+# ---- what a step asks
+# tap N times where something starts. ON: "starts" (each block), "new" (a block unlike the one before), "beats", or a block's name
+def tapping_starts(goal, ask, on, n, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "taps"}], check: {piece: {tapped: {n: n, on: on}}}, recap: recap}
+end
+# give each block a letter: the same letter to blocks that are alike
+def lettering(goal, ask, letters, recap)
+  return {set: {}, goal: goal, ask: ask, letter: true, show: [{do: "answer"}], check: {piece: {letters: letters}, waits: true}, recap: recap}
+end
+# put the blocks in this order
+def ordering(goal, ask, names, recap)
+  return {set: {}, goal: goal, ask: ask, order: true, show: [{do: "answer"}], check: {piece: {order: names}, waits: true}, recap: recap}
+end
+# let parts play in these blocks and no others: {BASS: [2, 3, 4]}
+def layering(goal, ask, plan, recap)
+  return {set: {}, goal: goal, ask: ask, layer: keys(plan), show: [{do: "answer"}], check: {piece: {layers: plan}, waits: true}, recap: recap}
+end
+# hear these parts and no others
+def leaving_only(goal, ask, parts, recap)
+  return {set: {}, goal: goal, ask: ask, parts: true, show: [{do: "answer"}], check: {piece: {heard: parts}, waits: true}, recap: recap}
+end
+# give a part one of these sounds. RIGHT is the list of those that will do
+def giving_sound(goal, ask, part, among, right, recap)
+  return {set: {}, goal: goal, ask: ask, sounds: {part: part, among: tones(among)}, show: [{do: "answer"}], check: {piece: {sound: {part: part, any: right}}, waits: true}, recap: recap}
+end
+# say which of these sounds a part is playing, N times right
+def telling(goal, ask, part, among, n, recap)
+  return {set: {}, goal: goal, ask: ask, sounds: {part: part, among: tones(among)}, guess: {part: part, among: among}, show: [{do: "answer"}], check: {piece: {guessed: n}}, recap: recap}
+end
+# move a part by octaves until all of it is between two notes (60 is middle C)
+def placing_octave(goal, ask, part, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, octave: part, show: [{do: "answer"}], check: {piece: {span: {part: part, lo: lo, hi: hi}}, waits: true}, recap: recap}
+end
+# how loud a part is, 0 to 100
+def weighing(goal, ask, part, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, dial: {part: part, of: "level"}, show: [{do: "answer"}], check: {piece: {level: {part: part, lo: lo, hi: hi}}, waits: true}, recap: recap}
+end
+# tune a part away from its neighbour until they beat between LO and HI times a second, at the note C5
+def tuning_apart(goal, ask, part, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, dial: {part: part, of: "apart"}, show: [{do: "answer"}], check: {piece: {beats: {part: part, lo: lo, hi: hi}}, waits: true}, recap: recap}
+end
+# hand the notes of one line about, with at least so many changes of player, and so many players
+def handing(goal, ask, changes, using, recap)
+  return {set: {}, goal: goal, ask: ask, give: true, show: [{do: "answer"}], check: {piece: {handed: {changes: changes, using: using}}, waits: true}, recap: recap}
+end
+# listen for so many seconds, then press Next
+def hearing_out(goal, ask, secs, recap)
+  return {set: {}, goal: goal, ask: ask, show: [], check: {listened: secs}, recap: recap}
+end
+# your own: at least N changes, made with what the may_ words below give
+def making_own(goal, ask, n, recap)
+  return {set: {}, goal: goal, ask: ask, show: [], check: {piece: {made: n}, waits: true}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def keeping_piece(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {piece: {kept: true}}, recap: recap}
+end
+
+# ---- what a step gives you to work with, beside what it asks
+def may_order(s)
+  s.order = true
+  return s
+end
+def may_layer(s, parts)
+  s.layer = parts
+  return s
+end
+def may_sound(s, part, among)
+  s.sounds = {part: part, among: tones(among)}
+  return s
+end
+def may_give(s)
+  s.give = true
+  return s
+end
+def may_octave(s, part)
+  s.octave = part
+  return s
+end
+def may_weigh(s, part)
+  s.dial = {part: part, of: "level"}
+  return s
+end
+def may_tune(s, part)
+  s.dial = {part: part, of: "apart"}
+  return s
+end
+# the notes and the names of the blocks are not shown: the ear alone
+def by_ear(s)
+  s.blind = true
+  return s
+end
+# the blocks have numbers in place of their names, until the step is done
+def by_number(s)
+  s.numbered = true
+  return s
+end
+
+# ---- what a step starts from
+# one thing it starts from, among: use, order, hear, layers, sound, octave, level, fine, give, bpm
+def start_with(s, what, value)
+  let x = s.set
+  x[what] = value
+  s.set = x
+  return s
+end
+# an example of the shelf, as it stands there
+def opens_with(s, id)
+  return start_with(s, "use", id)
+end
+# only these parts are heard. An empty list brings them all back
+def parts_heard(s, parts)
+  return start_with(s, "hear", parts)
+end
+
+# ---- the program's instruments as they were measured: one note, middle C, for a third of a second. hz is the middle of its
+# sound: higher is brighter. bars are its first twelve partials, 9 the strongest and each one less 6 dB weaker
+def measured()
+  return {
+    "Kalimba, model": {hz: 262, bars: "920002000000"},
+    "Marimba, model": {hz: 262, bars: "901000000000"},
+    "Celesta, model": {hz: 262, bars: "900000000000"},
+    "Vibraphone, model": {hz: 263, bars: "911500000000"},
+    "Ooh choir, cube": {hz: 267, bars: "955332000000"},
+    "Harp, model": {hz: 272, bars: "965431000000"},
+    "Nylon guitar, model": {hz: 291, bars: "976554223201"},
+    "Grand piano, model": {hz: 370, bars: "986665542120"},
+    "Clarinet, model": {hz: 399, bars: "958563534332"},
+    "Pipe organ, model": {hz: 419, bars: "996746563426"},
+    "French horn, model": {hz: 497, bars: "998766654433"},
+    "Bassoon, model": {hz: 521, bars: "898554122101"},
+    "Gamelan, FM": {hz: 568, bars: "900808003030"},
+    "Flute, model": {hz: 594, bars: "998867655433"},
+    "Harmonium, model": {hz: 597, bars: "898665656454"},
+    "Aah choir, cube": {hz: 604, bars: "798764224333"},
+    "Violin, model": {hz: 669, bars: "899656664443"},
+    "Oud, model": {hz: 678, bars: "879544532333"},
+    "Harpsichord, model": {hz: 690, bars: "998726776156"},
+    "Cello, model": {hz: 771, bars: "988886676654"},
+    "Oboe, model": {hz: 806, bars: "889827764044"},
+    "Trombone, model": {hz: 809, bars: "999888766654"},
+    "Sitar, model": {hz: 997, bars: "889887777776"},
+    "Viola, model": {hz: 1037, bars: "989787677666"},
+    "Trumpet, model": {hz: 1449, bars: "678999987766"},
+    "Muted trumpet, model": {hz: 1605, bars: "246669866654"}
+  }
+end
+# some of them, for a step to show
+def tones(names)
+  let all = measured()
+  let out = []
+  for n in names
+    let m = all[n]
+    push(out, {sound: n, hz: m.hz, bars: m.bars})
+  end
+  return out
+end

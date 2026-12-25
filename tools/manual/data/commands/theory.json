@@ -8,10 +8,10 @@
  ],
  "commands": {
   "theory.use": {
-   "about": "Puts a rhythm, a scale, a tuning or an example in the song. Each part of an example gets a track.",
+   "about": "Puts a rhythm, a scale, a tuning or an example in the song. Each part of an example gets a track. Its optional `tune` shifts the sound by −100 to 100 cents.",
    "args": {
     "id": "The name of the entry on the shelf.",
-    "thing": "An entry of your own, as a map with the same fields, in place of `id`.",
+    "thing": "An entry of your own, as a map with the same fields. The song keeps it when you save or share it.",
     "play": "With `true`, the song plays afterwards.",
     "tempo": "With `true`, the song takes the tempo of the rhythm. Without it, only an empty song does.",
     "notes": "Hits of your own for the rhythm, in place of those on the shelf.",

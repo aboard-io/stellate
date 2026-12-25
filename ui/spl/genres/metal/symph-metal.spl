@@ -31,5 +31,5 @@ let genre = {
   },
   texture: {sound: "String section, sampled", plays: "held", level: -14},
   counter: {sound: "Wide choir, sung", plays: "counter", level: -8},
-  style: {glue: 4},
+  style: {air: false, glue: 4},
 }

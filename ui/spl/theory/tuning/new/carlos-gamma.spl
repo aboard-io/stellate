@@ -1,0 +1,21 @@
+# @title Carlos gamma
+# @about Carlos gamma: even steps of 35 cents, with chords that are nearly pure.
+
+let tuning = {
+  name: "Carlos gamma",
+  kind: "tuning",
+  place: "United States",
+  region: "New",
+  who: "Wendy Carlos, who found it but thought it too unwieldy for her record of 1986",
+  steps: [0, 35.1, 70.2, 105.3, 140.4, 175.5, 210.6, 245.7, 280.8, 315.9, 351, 386.1, 421.2, 456.3, 491.4, 526.5,
+    561.6, 596.7, 631.8, 666.9],
+  period: 702,
+  phrases: [[1, 10, 12, 21]],
+  use: "Nine steps make a minor third, eleven a major third and twenty a fifth. Carlos joked that it has too many notes.",
+  varies: "The size of the step is given to a tenth of a cent, as it is usually written.",
+  sure: "sources",
+  source: ["Wikipedia: Wendy Carlos scales"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/carlos-gamma" thing=tuning play=true

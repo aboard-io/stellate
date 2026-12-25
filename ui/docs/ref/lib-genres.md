@@ -511,7 +511,7 @@ changes(1, named("LIFT", "IV V I VI"))
 
 The song does not change.
 
-See also: [`verse`](lib-genres.md#verse), [`named`](lib-genres.md#named), [`cycle`](lib-grooves.md#cycle).
+See also: [`verse`](lib-genres.md#verse), [`named`](lib-changes.md#named), [`cycle`](lib-grooves.md#cycle).
 
 ## named
 

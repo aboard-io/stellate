@@ -97,7 +97,18 @@ function set(x) { if (!x) return; if (x.use) use(x.use); if (x.bpm) write([O.set
   for (const [row, at] of Object.entries(x.put || {})) for (const k of /** @type {number[]} */ (at)) put(rowOf(row), k - 1, true, false);
   if (x.hear) hear(x.hear.length ? x.hear : null, false); }
 /** a step's answer, for one that comes after it @param {any} c */
-function done(c) { for (const q of (c && c.all) || (c ? [c] : [])) { if (q.put) { if (q.put.only !== false) set({ empty: [q.put.row] }); set({ put: { [q.put.row]: q.put.at } }); } if (q.cycle && q.cycle !== st.id) use(q.cycle); if (q.turned != null) turn(q.turned - st.turn); if (q.late) late(rowOf(q.late.row), (q.late.lo + q.late.hi) / 2); } }
+function done(c) {
+  for (const q of (c && c.all) || (c ? [c] : [])) {
+    if (Array.isArray(q.heard)) hear(q.heard, false);
+    if (q.put) {
+      if (q.put.only !== false) set({ empty: [q.put.row] });
+      set({ put: { [q.put.row]: q.put.at } });
+    }
+    if (q.cycle && q.cycle !== st.id) use(q.cycle);
+    if (q.turned != null) turn(q.turned - st.turn);
+    if (q.late) late(rowOf(q.late.row), (q.late.lo + q.late.hi) / 2);
+  }
+}
 
 A.rhythmRoom = {
   now: () => { const r = thing(), p = pat(); return { id: st.id, t: st.t, thing: r, hits: p ? p.notes.filter((/** @type {Note} */ n) => n.n < TAPS[0]) : [], rows: r ? W.rows(r) : [], heard: heardRows(), turn: st.turn, kept: st.kept }; },
@@ -151,7 +162,13 @@ A.roomKinds.rhythm = /** @type {any} */ ({
       while (Date.now() < end && mine()) { const at = place(); if (at != null) for (const w of l) { const g = targets(w.on), here = ((at % g.len) + g.len) % g.len, p = w.pad || 0, was = last.get(p); if (was != null && here !== was) for (const q of g.at) if (was <= here ? q > was && q <= here : q > was || q <= here) { st.flash[p] = Date.now(); try { M.noteOn(st.t, TAPS[p], 112); setTimeout(() => M.noteOff(st.t, TAPS[p]), 90); } catch (e) { /* no engine */ } } last.set(p, here); } await wait(8); }
       return true; }
     if (x.do === 'puts') { for (const k of x.at || []) { put(rowOf(x.row), k - 1, true); await wait(320); } return true; }
-    if (x.do === 'answer') { const c = step() && step().check; if (c) done(c); await wait(Math.min(8000, Math.max(3000, total() * msStep() * unit()))); return true; }
+    if (x.do === 'answer') {
+      const c = step()?.check, before = heardRows();
+      if (c) done(c);
+      await wait(Math.min(8000, Math.max(3000, total() * msStep() * unit())));
+      if (mine() && (c?.all || [c]).some((/** @type {any} */ q) => Array.isArray(q?.heard))) hear(before, false);
+      return true;
+    }
     if (x.do === 'lates') { for (let v = lateOf(rowOf(x.row)); v < x.value; v += 5) { late(rowOf(x.row), v); await wait(150); } late(rowOf(x.row), x.value); await wait(2500); return true; }
     return false;
   },

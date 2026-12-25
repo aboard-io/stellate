@@ -1,0 +1,23 @@
+# @title Pelog, pathet lima
+# @about Pelog, pathet lima: five of pelog's seven notes, with weight on 2 and 5.
+
+let scale = {
+  name: "Pelog, pathet lima",
+  kind: "pathet",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "Gamelan players and singers",
+  steps: [0, 120, 270, 670, 785],
+  names: ["1", "2", "3", "5", "6"],
+  king: 2,
+  second: 4,
+  rests: [1, 2, 4],
+  phrases: [[4, 3, 2, 1]],
+  use: "The same five notes as pathet nem, with other weights. Older pieces close 5 4 2 1, later ones 5 3 2 1.",
+  varies: "Every gamelan is tuned to itself. This is a rounded average, not any one set.",
+  sure: "varies",
+  source: ["Wikipedia: Pathet", "Wikipedia: Pelog"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/java/pelog-lima" thing=scale play=true

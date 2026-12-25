@@ -1,0 +1,53 @@
+# @title Plain Bob Minimus
+# @about Four bells ring all of their 24 orders, each one once.
+
+# the bells from high to low, and the row they are in
+let bells = ["f5", "e5", "d5", "c5"]
+let row = [0, 1, 2, 3]
+let words = []
+
+# two bells beside each other change places
+def swap(l, a)
+  let q = l[a]
+  l[a] = l[a + 1]
+  l[a + 1] = q
+end
+
+for change in range(24)
+  for bell in row
+    push(words, bells[bell] + "@2")
+  end
+  if change % 2 == 0
+    # both pairs
+    swap(row, 0)
+    swap(row, 2)
+  elif change % 8 == 7
+    # the middle pair would bring the first row back, so the last pair goes instead
+    swap(row, 2)
+  else
+    swap(row, 1)
+  end
+end
+
+let example = {
+name: "Plain Bob Minimus",
+  said: "minimus means on four bells",
+  kind: "change ringing",
+  place: "England",
+  region: "Europe",
+  who: "Ringers in a church tower, one to a bell",
+  bpm: 110,
+  parts: [{name: "BELLS", sound: "Tubular bells, model", text: join(words, " ")}],
+  marks: [
+    {at: 0, len: 64, says: "Both pairs, the middle pair, and so on"},
+    {at: 56, len: 8, says: "The next change is of the last pair only, so that no row comes back"},
+    {at: 184, len: 8, says: "The last of the 24 rows. The next one is the first again"},
+  ],
+  use: "Each row has every bell once, and from one row to the next a bell moves one place at most. No row may come twice until all have been rung. The ringers know the path of their bell by heart.",
+  varies: "In a tower there is often a short wait after every second row. The notes here are F, E, D and C; every tower has its own.",
+  sure: "sources",
+  source: ["Wikipedia: Change ringing", "Wikipedia: Method ringing"],
+}
+
+# hear it: this puts it in the song
+theory.use id="chance/europe/plain-bob-minimus" thing=example play=true

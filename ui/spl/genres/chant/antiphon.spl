@@ -4,6 +4,7 @@ let genre = {
   name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: [60, 76], key: "G",
   form: {plan: "rondo"},
   dials: {rubato: 25, pauses: 25, slows: 15, swells: 25, echoes: 25, space: none},
+  chant: {plan: "frame"},
   chords: {
     sound: "Alto trio, sung",
     line: [[[0, 1, 2], [2, 2, 2], [4, 4, 2], [6, 3, 2], [8, 2, 2], [10, 1, 6]], [[0, 3, 2], [2, 2, 2], [4, 1, 4], [8, 2, 2], [10, 1, 6]]],

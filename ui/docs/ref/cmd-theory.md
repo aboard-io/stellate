@@ -105,14 +105,14 @@ See also: [`theory.use`](cmd-theory.md#theory-use), [Music of the world](../theo
 theory.use [id=TEXT] [thing=MAP] [play=TRUE] [tempo=TRUE] [notes=LIST] [swing=NUMBER]
 ```
 
-Puts a rhythm, a scale, a tuning or an example in the song. Each part of an example gets a track.
+Puts a rhythm, a scale, a tuning or an example in the song. Each part of an example gets a track. Its optional `tune` shifts the sound by −100 to 100 cents.
 
 Table: Arguments of theory.use
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | No |  |  | The name of the entry on the shelf. |
-| `thing` | map | No |  |  | An entry of your own, as a map with the same fields, in place of `id`. |
+| `thing` | map | No |  |  | An entry of your own, as a map with the same fields. The song keeps it when you save or share it. |
 | `play` | true or false | No |  |  | With `true`, the song plays afterwards. |
 | `tempo` | true or false | No |  |  | With `true`, the song takes the tempo of the rhythm. Without it, only an empty song does. |
 | `notes` | list | No |  |  | Hits of your own for the rhythm, in place of those on the shelf. |

@@ -33,5 +33,5 @@ let genre = {
   bassline: {style: "off the kick"},
   comping: {style: "synth pop"},
   melody: {style: "synth hook", notes: [6, 11], held: 48, leaps: 42, repeats: 26},
-  style: {sound: "trance"},
+  style: {sound: "trance", air: true},
 }

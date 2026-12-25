@@ -1,0 +1,85 @@
+# TUNE, part of SPL's standard library: the steps of a pitch lesson (ui/spl/studios/theory-pitch). A row of notes is played on
+# bars, a chord is held under it, and one note more can be slid until it stops beating. The surface "pitch"
+# (ui/os/app/pitch-room.js) measures it. Everything is in cents: 100 is a piano's half step, 1200 an octave.
+#   use "room"
+#   use "tune"
+#   let room = {title: "The fifth", surface: "pitch", lesson: [ starts(sliding("One note", "Slide the orange note until nothing beats.", -2.5, 2.5, "..."), {hold: [0], move: 45, range: [-60, 60]}) ]}
+# The first note of a row is 0, and so is the first of two sounds, and the first chord.
+
+# ---- what a step asks
+# slide the free note until it is between LO and HI cents
+def sliding(goal, ask, lo, hi, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "answer"}], check: {near: [lo, hi]}, recap: recap}
+end
+# stop the string so that A parts in B of it sound
+def stopping(goal, ask, a, b, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "answer"}], check: {stopped: [a, b]}, recap: recap, guides: [[1, 2], [2, 3], [3, 4], [4, 5]]}
+end
+# touch the string lightly where it shakes in these numbers of parts
+def ringing(goal, ask, parts, recap)
+  return {set: {string: 0.98}, goal: goal, ask: ask, touching: true, show: [{do: "answer"}], check: {rang: parts}, recap: recap}
+end
+# go up so many fifths, and down so many pure thirds
+def stacking(goal, ask, up, down, recap)
+  let s = {set: {walk: "path"}, goal: goal, ask: ask, stack: "up", show: [{do: "answer"}], check: {path: {up: up, down: down}}, recap: recap}
+  if down > 0
+    s.stack = "both"
+  end
+  return s
+end
+# make every fifth of the stack a little wider or smaller
+def sizing(goal, ask, lo, hi, recap)
+  return {set: {walk: "path"}, goal: goal, ask: ask, size: true, show: [{do: "answer"}], check: {wide: [lo, hi]}, recap: recap}
+end
+# play these bars in this order
+def ringing_bars(goal, ask, order, recap)
+  return {set: {walk: "", line: []}, goal: goal, ask: ask, bars: true, show: [{do: "answer"}], check: {went: order}, recap: recap}
+end
+# change to another scale or tuning, out of AMONG (their names on the shelf)
+def choosing(goal, ask, among, to, recap)
+  return {set: {}, goal: goal, ask: ask, pick: among, show: [{do: "answer"}], check: {chose: to}, recap: recap}
+end
+# start the same notes from another one, out of these
+def homing(goal, ask, among, k, recap)
+  return {set: {walk: "round"}, goal: goal, ask: ask, homes: among, gaps: true, show: [{do: "answer"}], check: {home: k}, recap: recap}
+end
+# hear each of these chords, by its place among the step's chords
+def chording(goal, ask, which, recap)
+  return {set: {}, goal: goal, ask: ask, show: [{do: "answer"}], check: {rung: which}, recap: recap}
+end
+# tell two sounds apart, twice: RIGHT is the one asked for. Each is {cents: [0, 702], says: "This one is still."}
+def telling(goal, ask, right, wrong, recap)
+  return {set: {}, goal: goal, ask: ask, tell: [right, wrong], show: [{do: "answer"}], check: {told: 2}, recap: recap}
+end
+# begin the tune K notes higher in the row
+def shifting(goal, ask, k, recap)
+  return {set: {}, goal: goal, ask: ask, shifts: true, gaps: true, show: [{do: "answer"}], check: {shifted: k}, recap: recap}
+end
+# your own: at least N notes, or N chords where the step has chords. It waits for Next
+def making(goal, ask, n, recap)
+  return {set: {}, goal: goal, ask: ask, write: true, bars: true, show: [], check: {wrote: n, waits: true}, recap: recap}
+end
+# the last step of every lesson: put what you made in your song
+def taking(ask, recap)
+  return {set: {}, goal: "Take it with you", ask: ask, keep: true, show: [], check: {taken: true}, recap: recap}
+end
+
+# ---- what a step starts from
+# USE a thing of the shelf, or a PATH of fifths ("uuuu"); HOLD these cents; MOVE is the free note and RANGE its two ends; STRING
+# is how much of the string sounds; LINE is a tune; CHORDS are {name, notes}; WALK "round" plays the row up and down; SOUND and
+# HELD are instruments. What is not named stays as the step before left it
+def starts(s, what)
+  let x = s.set
+  for k in keys(what)
+    x[k] = what[k]
+  end
+  s.set = x
+  return s
+end
+# what the picture shows besides: MARKS in cents, GAPS between the notes, how FAR the stack is from its first note
+def shows(s, what)
+  for k in keys(what)
+    s[k] = what[k]
+  end
+  return s
+end

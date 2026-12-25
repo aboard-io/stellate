@@ -1,0 +1,20 @@
+# @title Carlos beta
+# @about Carlos beta: even steps of 64 cents that never reach an octave.
+
+let tuning = {
+  name: "Carlos beta",
+  kind: "tuning",
+  place: "United States",
+  region: "New",
+  who: "Wendy Carlos, on her record Beauty in the Beast, 1986",
+  steps: [0, 63.8, 127.6, 191.4, 255.2, 319, 382.8, 446.6, 510.4, 574.2, 638],
+  period: 701.8,
+  phrases: [[1, 6, 7, 12]],
+  use: "Five steps make a minor third, six a major third and eleven a fifth. Its sevenths are nearer to pure than those of alpha.",
+  varies: "The size of the step is given to a tenth of a cent, as it is usually written.",
+  sure: "sources",
+  source: ["Wikipedia: Wendy Carlos scales"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/carlos-beta" thing=tuning play=true

@@ -128,6 +128,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `unmetered` | 0 or 1 | 0 | No meter: the beats are not counted |
 | `cycleName` | text, up to 24 characters | empty | What the cycle is called, such as Rupak |
 | `step` | whole number, 0 to 8 | 0 | The steps of the grid in one beat of the cycle. 0 when a bar is the usual sixteen |
+| `turned` | 0 or 1 | 0 | The cycle ends on its heavy stroke, and that stroke is on the first beat of the bar |
 
 ### Tempo point
 
@@ -696,7 +697,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `type` | one of 25 names: see [Operators](ref/ref-operators.md) | `OFF` | The kind of sound that it makes |
-| `wave` | whole number, 0 to 38: see [Waves](ref/ref-waves.md) | 0 | The wave, shape or model. The type decides the list |
+| `wave` | whole number, 0 to 45: see [Waves](ref/ref-waves.md) | 0 | The wave, shape or model. The type decides the list |
 | `pos` | number, 0 to 127 | 0 | The first main control of the type, or the place in a wave set |
 | `ratio` | number, 0 to 32 | 3 | The pitch over the note, as a place in this list: 0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 |
 | `fine` | number, -2400 to 2400 | 0 | The fine tuning, in cents |

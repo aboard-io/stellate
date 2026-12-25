@@ -1,0 +1,21 @@
+# @title Why twelve
+# @icon magnifier
+# @order 5
+# @about Go up in fifths until you are nearly home, and see how three peoples answered the gap
+use "room"
+use "tune"
+
+let room = {
+  title: "Why twelve", surface: "pitch",
+  lesson: [
+    shows(starts(stacking("Does it come home?", "Go up to five fifths, and read how far you are from the first note.", 5, 0, "Five fifths come within 90 cents of home. That is most of a half step, so you would hear it at once."), {path: "uu", from: "C", sound: "Harp, model"}), {far: true}),
+    shows(stacking("Two more", "Go on to seven fifths.", 7, 0, "Now 114 cents past it. Five and seven are the first good places to stop, and many scales have five notes or seven."), {far: true}),
+    shows(stacking("Twelve", "Go on to twelve. Listen to the last note and the first.", 12, 0, "Only 23 cents past: a quarter of a half step. Fifths never come home exactly, however far you go."), {far: true}),
+    starts(telling("Hear the gap", "Hear both. Press This one under the pair that is the same note twice.", {cents: [0, 0.01], says: "The same note twice."}, {cents: [0, 23.46], says: "The first note and the thirteenth."}, "The gap is called the Pythagorean comma. It was known in China too, by the second century before our era."), {walk: ""}),
+    shows(starts(choosing("Share it out", "Choose Twelve equal. Watch the steps become even.", ["tuning/china/shi-er-lu", "tuning/europe/equal"], "tuning/europe/equal", "Each fifth gives up 2 cents, and the ring closes. Zhu Zaiyu in China worked out the numbers in 1584, and Simon Stevin a year later in Europe."), {use: "tuning/china/shi-er-lu", walk: "round", hold: []}), {gaps: true}),
+    choosing("The next good place", "Choose Fifty-three equal.", ["tuning/europe/equal", "tuning/europe/fifty-three"], "tuning/europe/fifty-three", "After 12, the next stop that is much better is 53. Turkish theory measures its scales with that small step."),
+    choosing("Not every road is fifths", "Choose Slendro.", ["tuning/europe/equal", "tuning/europe/fifty-three", "tuning/java/slendro"], "tuning/java/slendro", "Five notes, and no chain of fifths in them. Twelve is one good answer, and it answers a question that not all music asks."),
+    starts(making("Go round the fifths", "Write at least six notes. Try steps of a fifth: seven bars up, or five down.", 6, "In twelve equal steps, seven up or five down always brings the same rest."), {use: "tuning/europe/equal"}),
+    taking("Add your tune to your song.", "Twelve is where a row of fifths comes nearest to closing, before the steps are too small to play.")
+  ]
+}

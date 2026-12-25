@@ -475,6 +475,39 @@
         "strap"
       ]
     },
+    "changes": {
+      "uses": [],
+      "exports": [
+        "arriving",
+        "at_tempo",
+        "bending",
+        "choosing",
+        "filling",
+        "finding",
+        "fingers",
+        "from_chords",
+        "growing",
+        "in_key",
+        "in_manner",
+        "keeping",
+        "keeping_time",
+        "landing",
+        "lasting",
+        "making",
+        "moving",
+        "named",
+        "of_these",
+        "playing",
+        "sliding",
+        "stacking",
+        "unnamed",
+        "way",
+        "way_in",
+        "way_of_partials",
+        "with_keys",
+        "with_tune"
+      ]
+    },
     "controls": {
       "uses": [],
       "exports": [
@@ -996,6 +1029,38 @@
         "notesof",
         "play",
         "step"
+      ]
+    },
+    "line": {
+      "uses": [],
+      "exports": [
+        "also",
+        "begins",
+        "gracing",
+        "hearing",
+        "holding",
+        "keeping",
+        "laying",
+        "leaping",
+        "leaving",
+        "making",
+        "moving",
+        "on",
+        "over",
+        "picking",
+        "pitching",
+        "players",
+        "rescaling",
+        "shaping",
+        "singing",
+        "sliding",
+        "slowing",
+        "speeding",
+        "starting",
+        "trailing",
+        "waiting",
+        "with_line",
+        "with_second"
       ]
     },
     "lists": {
@@ -2029,6 +2094,24 @@
         "writestep"
       ]
     },
+    "rules": {
+      "uses": [],
+      "exports": [
+        "also",
+        "by_hand",
+        "choose",
+        "counting",
+        "doing",
+        "given",
+        "listening",
+        "move",
+        "reaching",
+        "shown",
+        "starts",
+        "taking",
+        "trying"
+      ]
+    },
     "s85": {
       "uses": [
         "notes"
@@ -2041,6 +2124,39 @@
         "piece85",
         "said85",
         "sound85"
+      ]
+    },
+    "scoring": {
+      "uses": [],
+      "exports": [
+        "by_ear",
+        "by_number",
+        "giving_sound",
+        "handing",
+        "hearing_out",
+        "keeping_piece",
+        "layering",
+        "leaving_only",
+        "lettering",
+        "making_own",
+        "may_give",
+        "may_layer",
+        "may_octave",
+        "may_order",
+        "may_sound",
+        "may_tune",
+        "may_weigh",
+        "measured",
+        "opens_with",
+        "ordering",
+        "parts_heard",
+        "placing_octave",
+        "start_with",
+        "tapping_starts",
+        "telling",
+        "tones",
+        "tuning_apart",
+        "weighing"
       ]
     },
     "sdk": {
@@ -2293,6 +2409,26 @@
         "lane_repeat_cycle",
         "lane_v2f",
         "transform_pattern_notes"
+      ]
+    },
+    "tune": {
+      "uses": [],
+      "exports": [
+        "choosing",
+        "chording",
+        "homing",
+        "making",
+        "ringing",
+        "ringing_bars",
+        "shifting",
+        "shows",
+        "sizing",
+        "sliding",
+        "stacking",
+        "starts",
+        "stopping",
+        "taking",
+        "telling"
       ]
     },
     "universal-gm": {
@@ -2746,6 +2882,73 @@
       "t",
       "value"
     ],
+    "chance.do": [
+      "name",
+      "at",
+      "to",
+      "value"
+    ],
+    "chance.keep": [
+      "value"
+    ],
+    "chance.seed": [
+      "value"
+    ],
+    "chance.set": [
+      "name",
+      "value"
+    ],
+    "changes.answer": [
+      "value"
+    ],
+    "changes.grow": [
+      "off",
+      "value"
+    ],
+    "changes.hit": [
+      "s",
+      "value"
+    ],
+    "changes.keep": [
+      "value"
+    ],
+    "changes.key": [
+      "key",
+      "value"
+    ],
+    "changes.move": [
+      "voice",
+      "by",
+      "i",
+      "scale",
+      "value"
+    ],
+    "changes.note": [
+      "name",
+      "at",
+      "value"
+    ],
+    "changes.partial": [
+      "k",
+      "value"
+    ],
+    "changes.put": [
+      "word",
+      "i",
+      "value"
+    ],
+    "changes.select": [
+      "i",
+      "value"
+    ],
+    "changes.tap": [
+      "at",
+      "value"
+    ],
+    "changes.version": [
+      "i",
+      "value"
+    ],
     "chip.add": [
       "value"
     ],
@@ -2952,6 +3155,64 @@
       "value"
     ],
     "chords.pick": [
+      "value"
+    ],
+    "colour.apart": [
+      "part",
+      "cents",
+      "value"
+    ],
+    "colour.block": [
+      "name",
+      "value"
+    ],
+    "colour.give": [
+      "note",
+      "part",
+      "value"
+    ],
+    "colour.guess": [
+      "name",
+      "value"
+    ],
+    "colour.keep": [
+      "value"
+    ],
+    "colour.layer": [
+      "part",
+      "block",
+      "on",
+      "value"
+    ],
+    "colour.letter": [
+      "block",
+      "letter",
+      "value"
+    ],
+    "colour.level": [
+      "part",
+      "value"
+    ],
+    "colour.octave": [
+      "part",
+      "by",
+      "value"
+    ],
+    "colour.part": [
+      "part",
+      "value"
+    ],
+    "colour.sound": [
+      "part",
+      "name",
+      "value"
+    ],
+    "colour.tap": [
+      "at",
+      "value"
+    ],
+    "colour.unblock": [
+      "block",
       "value"
     ],
     "console.clear": [
@@ -5154,6 +5415,52 @@
     ],
     "limits.set": [
       "key",
+      "value"
+    ],
+    "line.flip": [
+      "way",
+      "value"
+    ],
+    "line.hear": [
+      "part",
+      "value"
+    ],
+    "line.keep": [
+      "value"
+    ],
+    "line.lay": [
+      "name",
+      "take",
+      "value"
+    ],
+    "line.low": [
+      "d",
+      "value"
+    ],
+    "line.note": [
+      "i",
+      "d",
+      "on",
+      "long",
+      "from",
+      "grace",
+      "value"
+    ],
+    "line.pick": [
+      "name",
+      "value"
+    ],
+    "line.play": [
+      "d",
+      "value"
+    ],
+    "line.set": [
+      "what",
+      "value",
+      "d"
+    ],
+    "line.use": [
+      "id",
       "value"
     ],
     "loop.bar": [
@@ -8609,6 +8916,62 @@
       "value"
     ],
     "transport.toggle": [
+      "value"
+    ],
+    "tune.chord": [
+      "k",
+      "value"
+    ],
+    "tune.down": [
+      "value"
+    ],
+    "tune.finger": [
+      "at",
+      "value"
+    ],
+    "tune.hear": [
+      "k",
+      "value"
+    ],
+    "tune.home": [
+      "k",
+      "value"
+    ],
+    "tune.keep": [
+      "value"
+    ],
+    "tune.less": [
+      "value"
+    ],
+    "tune.move": [
+      "cents",
+      "value"
+    ],
+    "tune.play": [
+      "k",
+      "value"
+    ],
+    "tune.shift": [
+      "by",
+      "value"
+    ],
+    "tune.size": [
+      "cents",
+      "value"
+    ],
+    "tune.tell": [
+      "k",
+      "value"
+    ],
+    "tune.touch": [
+      "at",
+      "value"
+    ],
+    "tune.up": [
+      "value"
+    ],
+    "tune.use": [
+      "id",
       "value"
     ],
     "tuning.export": [

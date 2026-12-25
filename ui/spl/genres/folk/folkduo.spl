@@ -25,5 +25,5 @@ let genre = {
     style: "folk song", held: 84, shape: {arch: 3, falls: 2}, leaps: 22,
     chorus: {higher: 2, same: 1},
   },
-  style: {sound: "folk", mix: "FOLK"},
+  style: {sound: "folk", mix: "FOLK", air: true},
 }

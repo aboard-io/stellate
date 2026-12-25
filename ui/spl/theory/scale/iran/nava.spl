@@ -1,0 +1,23 @@
+# @title Nava
+# @about Nava: calm, with a low third.
+
+let scale = {
+  name: "Nava",
+  native: "نوا",
+  kind: "dastgah",
+  place: "Iran",
+  region: "West Asia",
+  who: "Singers, and players of tar, setar, santur, kamancheh and ney",
+  steps: [0, 200, 300, 500, 700, 850, 1000],
+  names: ["G", "A", "B flat", "C", "D", "E koron", "F"],
+  king: 1,
+  rests: [1, 6],
+  phrases: [[0, 1, 2, 3], [3, 2, 1], [0, 1]],
+  use: "Phrases set out from the note below home. Some stop for a while on the koron, well above it.",
+  varies: "The koron, the lowered note, is not half of anything. Measured players put it anywhere from about 125 to 165 cents above the note below.",
+  sure: "varies",
+  source: ["Wikipedia: Dastgah"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/iran/nava" thing=scale play=true

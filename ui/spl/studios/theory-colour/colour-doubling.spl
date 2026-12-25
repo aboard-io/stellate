@@ -1,0 +1,20 @@
+# @title Doubling
+# @icon noteCopy
+# @order 4
+# @about Two instruments on one tune, an octave apart or more. From the organ and the orchestra
+use "room"
+use "scoring"
+
+let room = {
+  title: "Doubling", surface: "colour",
+  lesson: [
+    start_with(opens_with(leaving_only("Add an octave above", "Bring in the octave up. Leave the others out.", ["TUNE", "OCTAVE UP"], "The tune got brighter, and it is still one tune. This is doubling at the octave."), "colour/europe/doubling"), "hear", ["TUNE"]),
+    leaving_only("Add an octave below", "Now the octave down in place of the octave up.", ["TUNE", "OCTAVE DOWN"], "The tune got bigger, and not brighter. Orchestras do this with bassoons and cellos."),
+    leaving_only("Add a twelfth", "Now the twelfth up in place of the octave down.", ["TUNE", "TWELFTH UP"], "An octave and a fifth above. You can hear it as a second player, because it is as loud as the tune."),
+    weighing("Hide it", "Turn the twelfth down until it is no longer a note: between 25 and 45.", "TWELFTH UP", 25, 45, "The twelfth is the third partial of the tune. When it is soft, your ear takes it for a part of the sound. Organ builders have used this for centuries."),
+    start_with(start_with(giving_sound("One that lasts", "The octave down is a harpsichord, and it dies away. Give it a sound that holds.", "OCTAVE DOWN", ["Harpsichord, model", "Harp, model", "Bassoon, model", "Cello, model"], ["Bassoon, model", "Cello, model"], "A held sound and a held sound become one. A plucked one gives each note an edge, which you may want too."), "hear", ["TUNE", "OCTAVE DOWN"]), "sound", {"OCTAVE DOWN": "Harpsichord, model"}),
+    start_with(placing_octave("Two octaves up", "Move the octave up once more, into the green field.", "OCTAVE UP", 84, 96, "With a gap between them, the two come apart. A piccolo over a clarinet sounds like this."), "hear", ["TUNE", "OCTAVE UP"]),
+    start_with(may_sound(making_own("Your own mixture", "Choose who plays, and give the tune another sound.", 2, "That is what an organist does when pulling stops."), "TUNE", ["Clarinet, model", "Oboe, model", "Violin, model", "French horn, model", "Pipe organ, model", "Trumpet, model"]), "hear", []),
+    keeping_piece("Add your mixture to your song.", "Fifths and octaves that move with a tune add colour. They are not a second voice.")
+  ]
+}

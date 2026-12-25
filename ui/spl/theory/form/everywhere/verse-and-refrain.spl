@@ -1,0 +1,32 @@
+# @title Verse and refrain
+# @about Verse and refrain: a tune for new words each time, and one that comes back with the same words.
+
+let verse = "g4@4 g4@2 a4@2 b4@4 a4@4 | g4@4 e4@4 d4@8 | "
+let refrain = "d5@4 d5@2 e5@2 d5@4 b4@4 | c5@4 a4@4 g4@8 | "
+let guitar_v = "g2@4 [b3,d4]@4 g2@4 [b3,d4]@4 | c3@4 [c4,e4]@4 d3@4 [a3,d4]@4 | "
+let guitar_r = "g2@4 [b3,d4]@4 e3@4 [b3,e4]@4 | d3@4 [a3,c4]@4 g2@4 [b3,d4]@4 | "
+let rest = "-@32 | "
+let all = "[g3,b3,d4]@8 [g3,b3,e4]@8 | [f#3,a3,d4]@8 [g3,b3,d4]@8 | "
+
+let example = {
+  name: "Verse and refrain",
+  said: "a song where every verse has one tune is called strophic",
+  kind: "song form",
+  place: "Hymns, ballads, work songs, children's songs and pop songs in very many places",
+  region: "Everywhere",
+  who: "One singer who knows the verses, and everybody in the refrain",
+  bpm: 126,
+  parts: [
+    {name: "TUNE", sound: "Violin, model", text: verse + refrain + verse + refrain + verse + refrain},
+    {name: "GUITAR", sound: "Nylon guitar, model", text: guitar_v + guitar_r + guitar_v + guitar_r + guitar_v + guitar_r},
+    {name: "EVERYBODY", sound: "Accordion, model", text: rest + all + rest + all + rest + all},
+  ],
+  marks: [{at: 0, len: 32, says: "Verse: the first words"}, {at: 32, len: 32, says: "Refrain: all together"}, {at: 64, len: 32, says: "Verse: new words, the same tune"}, {at: 96, len: 32, says: "Refrain: all together, the same words"}, {at: 128, len: 32, says: "Verse: new words again"}, {at: 160, len: 32, says: "Refrain: all together"}],
+  use: "The verse tells the story, so its words change and its tune does not. The refrain has the same words every time, so everyone can join in.",
+  varies: "Many songs have verses alone and no refrain. In others the refrain is one line at the end of each verse. A pop song's refrain is called the chorus.",
+  sure: "varies",
+  source: ["The New Grove Dictionary of Music, on strophic form and on the refrain", "The tunes: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="form/everywhere/verse-and-refrain" thing=example play=true

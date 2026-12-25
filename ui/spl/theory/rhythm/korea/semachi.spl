@@ -1,0 +1,27 @@
+# @title Semachi
+# @about Semachi: three beats of three.
+use "world"
+
+let rhythm = {
+  name: "Semachi",
+  native: "세마치",
+  kind: "jangdan",
+  place: "Korea",
+  region: "East Asia",
+  who: "Players of the janggu, an hourglass drum, with folk songs such as Arirang",
+  pulses: 9,
+  groups: [3, 3, 3],
+  step: 2,
+  tempo: 300,
+  strokes: "deong - - | deong - deok | kung deok -",
+  hits: {deong: ["LOW", "HIGH"], kung: ["LOW"], deok: ["HIGH"], gi: ["GRACE"], deo: ["HIGH"], reo: ["GRACE"]},
+  kit: [tuned_drum("LOW", "World kit, model/FRAME DRUM", 108, -3), drum("HIGH", "Hand drum kit, model/CONGA SLAP", 92), drum("GRACE", "World kit, model/RIQ", 54)],
+  use: "The third beat turns over: a low stroke and then a high one.",
+  varies: "Players fill it and change the last beat. Books write the strokes with small differences.",
+  sure: "varies",
+  source: ["Wikipedia: Traditional Korean rhythm",
+    "Where each stroke falls: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/korea/semachi" thing=rhythm play=true

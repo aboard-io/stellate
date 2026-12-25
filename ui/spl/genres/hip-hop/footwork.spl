@@ -40,5 +40,5 @@ let genre = {
     style: "machine pattern", by: {riff: 3, recite: 1}, notes: [4, 10], triplets: 30,
     range: [-2, 6], repeats: 56,
   },
-  style: {sound: "house", mix: "HIP HOP", glue: 5},
+  style: {sound: "house", mix: "HIP HOP", air: true, glue: 5},
 }

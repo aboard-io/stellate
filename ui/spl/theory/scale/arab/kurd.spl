@@ -1,0 +1,24 @@
+# @title Kurd
+# @about Kurd: a low second and a low third.
+
+let scale = {
+  name: "Kurd",
+  native: "كرد",
+  kind: "maqam",
+  place: "The Arab world",
+  region: "West Asia",
+  who: "Singers, and players of oud, qanun, nay and violin",
+  steps: [0, 100, 300, 500, 700, 800, 1000],
+  names: ["D", "E flat", "F", "G", "A", "B flat", "C"],
+  king: 4,
+  rests: [1, 4],
+  parts: ["Kurd on 1", "Nahawand on 4"],
+  phrases: [[1, 2, 3, 4], [4, 3, 2, 1]],
+  use: "Its row can be played on a piano. Much popular song is in it.",
+  varies: "Written to the nearest quarter tone. Players place the notes by ear, and Cairo, Aleppo and Tunis do not agree. No one value is right.",
+  sure: "sources",
+  source: ["Wikipedia: Arabic maqam", "Wikipedia: Jins"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/arab/kurd" thing=scale play=true

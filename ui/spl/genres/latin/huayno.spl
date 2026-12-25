@@ -14,7 +14,7 @@ let genre = {
     sections: [{role: "verse", name: "Entrada", bars: 8, with: ["bass", "chords", "counter", "texture", "drums"]}, {role: "verse", name: "Copla", bars: 16}, {role: "chorus", name: "Second strain", bars: 16}, {role: "verse", name: "Interlude", bars: 8, with: ["bass", "chords", "counter", "texture", "drums"]}, {role: "verse", name: "Copla", bars: 16}, {role: "chorus", name: "Second strain", bars: 16}, {role: "chorus", name: "Fuga", bars: 16, tempo: [112, 120]}],
     key_change: -1,
   },
-  dials: {varies: 15, graces: 12, slides: 10, stomp: 10, accents: 30},
+  dials: {graces: 12, slides: 10, varies: 15, stomp: 10, accents: 30},
   drums: {
     kick: [{at: 0, hard: true}, 4],
     rim: [2, 3, 6, 7],
@@ -38,7 +38,7 @@ let genre = {
   texture: {sound: "Harp, model", plays: "varied", player: "HARP", level: -2},
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: 1},
   voice: {sound: "Flute, model", plays: "answers", player: "QUENA", level: 10},
-  style: {sound: "latin", mix: "LATIN", glue: 3},
+  style: {sound: "latin", mix: "LATIN", air: true, glue: 3},
 }
 
 let reading = {

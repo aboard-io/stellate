@@ -32,5 +32,5 @@ let genre = {
   bassline: {style: "blues shuffle"},
   comping: {style: "rock and roll guitar"},
   melody: {style: "blues", by: {riff: 3, song: 2}, triplets: 14, held: 68},
-  style: {sound: "hard-rock", mix: "ROCK"},
+  style: {sound: "hard-rock", mix: "ROCK", air: true},
 }

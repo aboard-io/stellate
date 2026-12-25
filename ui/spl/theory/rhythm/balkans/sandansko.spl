@@ -1,0 +1,27 @@
+# @title Sandansko horo
+# @about Sandansko horo: a dance of twenty-two quick counts, a nine and a thirteen.
+use "world"
+
+let rhythm = {
+  name: "Sandansko horo",
+  native: "санданско хоро",
+  kind: "dance",
+  place: "Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 22,
+  groups: [2, 2, 2, 3, 2, 2, 2, 3, 2, 2],
+  step: 2,
+  tempo: 420,
+  strokes: "dum - | tak - | tak - | dum - ka | dum - | tak - | tak - | dum - ka | tak - | tak -",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Three quick and a slow, twice, and two quick more to close.",
+  varies: "It is written as 9 + 13, and also as 9 + 9 + 4. The steps come out the same.",
+  sure: "varies",
+  source: ["Wikipedia: Aksak",
+    "Folkdance Footnotes: Bulgarian dance rhythms"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/sandansko" thing=rhythm play=true

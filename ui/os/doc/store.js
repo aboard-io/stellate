@@ -32,6 +32,11 @@ const changed = (why, ops = [], recorded = ops) => {
 Doc.load = (song, o = {}) => {
   let s = S.migrate(song);
   if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || 'OPEN' });
+  // A fresh load bypasses dispatch and its checks.
+  if (s.theory?.own !== undefined) {
+    const errors = S.validate(s).filter(e => e.startsWith('theory.'));
+    if (errors.length) return refuse(o, O.set(['theory'], s.theory), errors);
+  }
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   M.song = s; shadow = O.clone(s);
   if (!o.keepHistory) { history.length = 0; future.length = 0; }

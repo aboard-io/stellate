@@ -1,0 +1,20 @@
+# @title Contour
+# @icon laneCurve
+# @order 4
+# @about The shape a tune draws, whatever its notes
+use "room"
+use "line"
+
+let room = {
+  title: "Contour", surface: "line",
+  lesson: [
+    over(on(begins(starting(picking("Hear the shape", "Listen. Which way does it go?", ["arch", "fall", "wave"], "fall", "It falls from beginning to end. Singing that starts high and sinks is found all over the world."), "bpm", 96), "scale/europe/major", "8@4 7@4 6@8 5@4 4@4 3@8 2@4 1@12 -@16"), "Clarinet, model"), 1, "Low cello, sampled"),
+    with_line(picking("Another one", "Listen again. Which way does this one go?", ["arch", "fall", "wave"], "arch", "Up, and back. It is the shape most often found when people count the tunes of European folk song."), "1@4 2@4 3@4 5@4 6@8 5@4 4@4 3@4 2@4 1@8 -@16"),
+    with_line(shaping("Draw an arch", "Move the notes so that they climb, turn once, and come back.", "arch", [1, 3, 5, 6, 4, 2], "Which notes you took does not matter. The shape is only up and down."), "3@4 3@4 3@4 3@4 3@4 3@12"),
+    with_line(also(shaping("Turn it over", "Make it go down and come back up. Upside down does it in one press.", "bowl", [6, 5, 4, 3, 5, 6], "Turned over, a tune is still a relative of itself. Composers call this inversion."), "flip", true), "4@4 5@4 6@4 7@4 6@4 4@12"),
+    with_line(shaping("Make waves", "Let every note turn round: up, down, up, down.", "wave", [2, 4, 3, 5, 4, 6], "Waves keep a tune in one place and still moving. Many chants and lullabies do this."), "2@4 3@4 4@4 5@4 6@4 7@12"),
+    with_line(shaping("All the way down", "Start high, and go lower with every note.", "fall", [8, 6, 5, 3, 2, 1], "Tunes that only climb are rare. Voices start with a full breath, and sink as it runs out."), "1@4 2@4 3@4 4@4 5@4 6@12"),
+    also(with_line(making("Make it yours", "Change three notes, or turn it over or backwards.", 3, "Look at the line, and you can almost hear it."), "1@4 3@4 5@4 4@4 6@4 5@4 3@4 1@4"), "flip", true),
+    keeping("Add your tune to your song.", "Rising, falling, up and back, or in waves: people remember the shape before the notes.")
+  ]
+}

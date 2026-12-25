@@ -1,0 +1,24 @@
+# @title Gyemyeonjo
+# @about Gyemyeonjo: a mode of sorrow, in which three notes do most of the work.
+
+let scale = {
+  name: "Gyemyeonjo",
+  native: "계면조",
+  kind: "jo",
+  place: "Korea",
+  region: "East Asia",
+  who: "Singers of pansori, and players of sanjo",
+  steps: [0, 300, 500, 700, 1000],
+  names: ["la", "do", "re", "mi", "sol"],
+  king: 3,
+  rests: [1, 3],
+  phrases: [[4, 3, 1], [5, 4, 3, 2, 1]],
+  use: "In the south, three notes do most of the work: a low one that is shaken widely, a plain one in the middle, and a high one that breaks downward.",
+  varies: "The high note slides between two pitches, which a row of keys cannot show. Court music has a smoother form.",
+  sure: "own",
+  source: ["Wikipedia: Traditional music of Korea",
+    "The notes: from general knowledge; not checked against a source here"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/korea/gyemyeonjo" thing=scale play=true

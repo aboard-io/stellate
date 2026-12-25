@@ -108,6 +108,15 @@ Cellular automata as music, for LifeLab and LIFE SUBs; the engine has the same i
 - `RULES`, `FAMILIES`, `shape(name, rows, cols, rule)`, `shapesFor(rule)`: what there is to choose from.
 - `parse(text)`, `typed(text)`, `nameOf(rule)`: a rule's text, what a person types, what it is called.
 
+## Public API: `S88Chance`
+
+The machines of the lessons on rules and chance (`chance.js`): pure functions over plain data.
+
+- `machines`: each has `start(settings)`, `acts`, `score(state)` (its notes) and `facts(state)` (what a lesson checks).
+- `set(kind, state, name, value)`: one setting changed, held to what it may be.
+- `thing(kind, state, name)`: what it has made, as an example of the theory shelf.
+- `dice(seed)`, `next(seed)`: the same seed gives the same throws.
+
 ## Public API: `S88World`
 
 The theory shelf (docs/THEORY-PLAN.md): the records of ui/spl/theory, by id.
@@ -118,6 +127,16 @@ The theory shelf (docs/THEORY-PLAN.md): the records of ui/spl/theory, by id.
 - A scale or tuning: `keys` (the key each note sits on), `tuning` (the twelve keys at its cents), `nearest` (the engine's scale
   most like it), `degree`, `say` (what it says of one key: in it, on the way up, down, a rest), `phrase`.
 - A song: `now(song)` (what of the shelf it still keeps to), `why(song)` (what is in it, named, with only what can be counted).
+
+## Public API: `S88Changes`, `S88ChordHelp`
+
+The chords of the harmony lessons, and what a chord does where it stands.
+
+- `S88Changes`: a chord as a word counted from home (`I`, `ii7`, `bVI`). `read`, `tones`, `name`, `wordOf` (the word for some keys),
+  `voices` (each to its nearest note), `play(places, {key, manner})` (what the chords and the bass play, as the shelf writes it),
+  `partial(k)` and `tuning()` (the partials of one low note).
+- `S88ChordHelp.say(song, bar)`: `{does, a, next, thing}`, or null: a message and its words, the chords that often come next as the
+  song holds them, and a thing on the shelf to hear it by. `find(song, bar)`: which chord sounds there.
 
 ## Files
 
@@ -131,5 +150,7 @@ The theory shelf (docs/THEORY-PLAN.md): the records of ui/spl/theory, by id.
 - `abc.js`
 - `automata.js`
 - `world.js`
+- `line.js` (`S88Line`): a melody in the notes of a scale: reading it, its bends and ornaments, its shape, a scale's phrases
+- `chance.js`
 
 Uses: engine.

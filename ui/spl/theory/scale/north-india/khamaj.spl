@@ -1,0 +1,27 @@
+# @title Khamaj
+# @about Khamaj: a light raga with two sevenths.
+
+let scale = {
+  name: "Khamaj",
+  native: "खमाज",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 200, 400, 500, 700, 900, 1000, 1100],
+  names: ["Sa", "Re", "Ga", "Ma", "Pa", "Dha", "ni", "Ni"],
+  up: [1, 3, 4, 5, 6, 8],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  king: 3,
+  second: 8,
+  rests: [1, 3, 5],
+  phrases: [[7, 6, 4, 5, 6, 4, 3], [1, 3, 4, 5, 6, 8, 9]],
+  time: "Late evening",
+  use: "Re is left out going up. The high Ni climbs and the low ni falls. Much light singing, thumri above all, is in it.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side. Teachers and houses of singers differ on the weights and the phrases.",
+  sure: "sources",
+  source: ["Wikipedia: Khamaj (raga)", "Wikipedia: Khamaj (thaat)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/khamaj" thing=scale play=true

@@ -89,7 +89,7 @@ const RULES = [
   ['classical', (st, n) => ['classical', 'orchestral'].includes(st) && !/SCORE|TRAILER|SUSPENSE|HORROR|DRAMA|EPIC|NEWS|STING/.test(n), [['a cadence (V to I)', f => f.seq.some((c, i) => /^V7?$/i.test(c.deg) && f.seq[i + 1] && /^I$/i.test(f.seq[i + 1].deg)) || f.seq.some((c, i) => /^V$/i.test(c.deg) && /^i$/.test((f.seq[i + 1] || {}).deg || ''))]]],
   ['synthpop', (st, n) => st === 'synthpop', [['a drum machine', f => ['Boom kit', 'Club kit', 'Twelve-bit kit, sampled', 'Electro kit', 'Electronic kit, sampled', 'Rhythm box kit', 'Lo-fi kit, sampled', 'Boom kit, sampled'].includes(f.s.tracks[f.s.band.members[0]] ? f.s.tracks[f.s.band.members[0]].sound : 'Boom kit')]]],
   ['chant', (st, n) => st === 'chant' && !/ZEMA/.test(n), [['no drummer', f => f.s.band.members[0] < 0 || !f.drums.some(b => b && b.length)]]],
-  ['changes', (st, n) => !(band.ONE_IS_RIGHT || /^$/).test(n) && !['chant', 'techno'].includes(st), [['more than one chord', f => !f.ones]]],
+  ['changes', (st, n) => !band.oneIsRight(band.genre(n)), [['more than one chord', f => !f.ones]]],
 ];
 // Share the same tests with the multi-seed audit. A genre covered only by
 // the fallback chord-count rule has no style-specific test.

@@ -1,0 +1,24 @@
+# @title Two, five, one
+# @about Two, five, one: ii7, V7, Imaj7, the usual way home in jazz.
+
+let example = {
+  name: "Two, five, one",
+  kind: "chord cycle",
+  place: "Jazz, in the United States first and then everywhere",
+  region: "North America",
+  who: "Jazz players, and the songwriters they learned from",
+  bpm: 132,
+  parts: [
+    {name: "BASS", sound: "Upright bass, model", text: "d2@4 f2@4 a2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 e2@4 g2@4 a2@4 | c2@4 e2@4 g2@4 c#2@4 | d2@4 f2@4 a2@4 ab1@4 | g1@4 b1@4 d2@4 b1@4 | c2@4 e2@4 g2@4 a2@4 | c2@4 e2@4 g2@4 c#2@4"},
+    {name: "CHORDS", sound: "Upright piano, model", text: "[c4,d4,f4,a4]@4 -@2 [c4,d4,f4,a4]@4 -@6 | [b3,d4,f4,g4]@4 -@2 [b3,d4,f4,g4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [c4,d4,f4,a4]@4 -@2 [c4,d4,f4,a4]@4 -@6 | [b3,d4,f4,a4]@4 -@2 [b3,d4,f4,a4]@4 -@6 | [c4,e4,g4,a4]@4 -@2 [c4,e4,g4,a4]@4 -@6 | [c4,e4,g4,a4]@4 -@2 [c4,e4,g4,a4]@4 -@6"},
+    {name: "TUNE", sound: "Alto sax, model", text: "-@4 f5@4 a5@4 f5@2 e5@2 | d5@4 b4@4 f4@4 a4@4 | g4@8 -@8 | -@16 | -@4 d5@2 f5@2 a5@2 c6@2 a5@4 | ab5@4 f5@4 d5@4 b4@4 | c5@4 g4@8 -@4 | -@16"},
+  ],
+  marks: [{at: 0, len: 16, says: "Dm7"}, {at: 16, len: 16, says: "G7"}, {at: 32, len: 32, says: "Cmaj7"}, {at: 64, len: 16, says: "Dm7"}, {at: 80, len: 16, says: "G9"}, {at: 96, len: 32, says: "C6"}],
+  use: "Two inner notes do the work. C falls to B, then F falls to E, while the bass drops by fifths.",
+  varies: "Players change the colour of V7 freely, and may put another chord in its place.",
+  sure: "sources",
+  source: ["Levine, The Jazz Theory Book", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/united-states/two-five-one" thing=example play=true

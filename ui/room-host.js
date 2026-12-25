@@ -21,7 +21,18 @@ async function open(id, el, up) {
     setTrackFilter: (cut, res, rev, label) => { const t = now(); write([O.set(['tracks', t, 'patch', 'cut'], cut), O.set(['tracks', t, 'patch', 'res'], res)], { label: 'RACK ' + label }); }, setTrackParam: (t, k, v) => { t = clamp(+t || 0, 0, song().tracks.length - 1); v = clamp(+v || 0, 0, 1); const to = { cutoff: ['cut', 127], res: ['res', 127], drive: ['drive', 100] }[k]; if (to) patch(t, to[0], Math.round(v * to[1]), 'STUDIO ' + k.toUpperCase()); else if (k === 'level') write([O.set(['tracks', t, 'level'], Math.round(v * 100))], { label: 'STUDIO LEVEL', merge: 'lv' + t }); else if (k === 'pan') write([O.set(['tracks', t, 'pan'], Math.round(v * 200 - 100))], { label: 'STUDIO PAN', merge: 'pn' + t }); else if (k === 'send') write([O.set(['tracks', t, 'sends', 2], Math.round(v * 100))], { label: 'STUDIO SPACE', merge: 'sd' + t }); },
     stopPlayback: () => { if (g.playing()) g.play(); }, keepSong: (s, n) => { if (!g.openSong(clone(s), n)) return; g.say(msg('host-is-your-song-now-undo-brings', { value: n })); page.leave(); }, addRhythm: async w => { await up.S88C.exec('theory.use', up.structuredClone({ ...w, tempo: true })); g.say(msg('host-in-your-song-undo-takes-it')); g.paint(); }, enter: q => page.enter(q),
     /** the subject of the theory map this lesson is of: what comes after it, and the way back to the map */
-    lessonMap: async q => { const l = await up.S88L.fetchJSON('spl/theory/lessons.json'), s = (l || []).find(x => x.lessons.some(y => y.id === 'studio:' + q)); if (!s) return null; const i = s.lessons.findIndex(y => y.id === 'studio:' + q); return { next: s.lessons[i + 1] || null, open: () => { up.S88Rooms.theoryAt = 'map'; page.enter('room:theory'); } }; }, composeGenre: (n, seed) => up.S88App.bandMake(typeof n === 'string' ? n : n.name, seed || 1), openComposed: (s, n, hear) => { if (!g.openSong(clone(s), n)) return; if (hear) g.play(); else page.leave(); },
+    lessonMap: async q => {
+      const list = await up.S88L.fetchJSON('spl/theory/lessons.json');
+      const subject = list?.find(x => x.lessons.some(y => y.id === 'studio:' + q));
+      if (!subject) return null;
+      const i = subject.lessons.findIndex(y => y.id === 'studio:' + q);
+      const next = subject.lessons[i + 1];
+      return {
+        next: next ? up.S88World.lessonWords(next.id, next, up.S88L10n.fromSource) : null,
+        open: () => { up.S88Rooms.theoryAt = 'map'; page.enter('room:theory'); }
+      };
+    },
+    composeGenre: (n, seed) => up.S88App.bandMake(typeof n === 'string' ? n : n.name, seed || 1), openComposed: (s, n, hear) => { if (!g.openSong(clone(s), n)) return; if (hear) g.play(); else page.leave(); },
     getStudios: () => B.shelves.find(s => s.id === 'studios').families.flatMap(f => f.items).filter(x => x.src.kind === 'studio').map(x => x.src), getPictures: () => B.shelves.find(s => s.id === 'pictures').families.flatMap(f => f.items).map(x => x.src), getActiveRoom: () => ({ id: name, path: (e && e.src.path) || '', title: e ? e.name : name }), openInIde: path => { const x = B.shelves.flatMap(s => s.families).flatMap(f => f.items).find(x => x.id.startsWith('spl:') && x.src && x.src.path === path); if (x) page.enter(x.id); else g.say(msg('host-its-script-is-ui', { path })); },
     applyLossPreset: w => B.use(B.get('wear:' + w), now()), addPictureScene: w => { const x = B.get('pic:' + w); if (x && up.S88DawVideo) up.S88DawVideo.loop(g, x); else g.say(msg('host-the-video-did-not-load')); },
     sendImageToVideo: (url, n, dve) => (up.S88DawVideo && up.S88DawVideo.photo ? up.S88DawVideo.photo(g, url, n, (dve && dve.rz) || 0) : g.say(msg('host-the-video-has-no-place-for'))),

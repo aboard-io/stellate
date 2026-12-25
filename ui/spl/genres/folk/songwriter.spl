@@ -34,4 +34,5 @@ let genre = {
   melody: {
     style: "quiet song", held: 72, rests: 30, leaps: 22, phrases: {abac: 3, aaba: 1},
   },
+  style: {air: false},
 }

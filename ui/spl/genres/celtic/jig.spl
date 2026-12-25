@@ -33,5 +33,5 @@ let genre = {
   melody: {style: "jig"},
   percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: 5},
   counter: {sound: "Tin whistle, sampled", plays: "unison", level: 4},
-  style: {sound: "folk", mix: "CELTIC"},
+  style: {sound: "folk", mix: "CELTIC", air: true},
 }

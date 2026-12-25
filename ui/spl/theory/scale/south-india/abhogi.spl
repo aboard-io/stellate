@@ -1,0 +1,23 @@
+# @title Abhogi
+# @about Abhogi: five notes that leave out the fifth.
+
+let scale = {
+  name: "Abhogi",
+  kind: "raga",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, and players of veena, violin, flute and nadaswaram",
+  steps: [0, 200, 300, 500, 900],
+  names: ["Sa", "Ri", "Ga", "Ma", "Da"],
+  up: [1, 2, 3, 4, 5],
+  down: [1, 2, 3, 4, 5],
+  rests: [1, 4],
+  phrases: [[1, 2, 3, 4, 5, 6], [5, 4, 3, 2, 1]],
+  use: "No Pa and no Ni, so Ma and Da carry it. The north took it over, with a different weight.",
+  varies: "The twelve keys only stand near the notes. Many of them are not held still: a gamaka, a shake or a slide, is part of the note, and which one belongs to the raga.",
+  sure: "sources",
+  source: ["Wikipedia: Abhogi"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/south-india/abhogi" thing=scale play=true

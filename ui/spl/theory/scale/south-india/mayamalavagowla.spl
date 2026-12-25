@@ -1,0 +1,24 @@
+# @title Mayamalavagowla
+# @about Mayamalavagowla: the row beginners sing first.
+
+let scale = {
+  name: "Mayamalavagowla",
+  kind: "raga",
+  place: "South India",
+  region: "South Asia",
+  who: "Singers, and players of veena, violin, flute and nadaswaram",
+  steps: [0, 100, 400, 500, 700, 800, 1100],
+  names: ["Sa", "Ri", "Ga", "Ma", "Pa", "Da", "Ni"],
+  up: [1, 2, 3, 4, 5, 6, 7],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  rests: [1, 5],
+  phrases: [[1, 2, 3, 4, 5], [5, 4, 3, 2, 1], [5, 6, 7, 8]],
+  time: "Early morning",
+  use: "First exercises are sung in it, for its two halves are the same shape. Ga swings up toward Ma, and Ma stands still.",
+  varies: "The twelve keys only stand near the notes. Many of them are not held still: a gamaka, a shake or a slide, is part of the note, and which one belongs to the raga.",
+  sure: "sources",
+  source: ["Wikipedia: Mayamalavagowla"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/south-india/mayamalavagowla" thing=scale play=true

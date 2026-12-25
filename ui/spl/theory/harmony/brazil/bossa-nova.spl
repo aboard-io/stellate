@@ -1,0 +1,24 @@
+# @title Bossa nova chords
+# @about Bossa nova chords: soft sevenths, a steady thumb, and fingers that lean on it.
+
+let example = {
+  name: "Bossa nova chords",
+  kind: "chord cycle",
+  place: "Rio de Janeiro, from about 1958",
+  region: "South America",
+  who: "Singers with a guitar, and small groups",
+  bpm: 124,
+  parts: [
+    {name: "BASS", sound: "Nylon guitar, model", text: "d2@8 a1@8 | d2@8 a1@8 | e2@8 b1@8 | e2@8 b1@8 | e2@8 b1@8 | eb2@8 bb1@8 | d2@8 a1@8 | d2@8 a1@8"},
+    {name: "CHORDS", sound: "Nylon guitar, model", text: "[a3,c#4,d4,f#4]@4 -@2 [a3,c#4,d4,f#4]@4 -@2 [a3,c#4,d4,f#4]@4 | -@4 [a3,c#4,d4,f#4]@4 -@2 [a3,c#4,d4,f#4]@4 -@2 | [ab3,b3,d4,e4]@4 -@2 [ab3,b3,d4,e4]@4 -@2 [ab3,b3,d4,e4]@4 | -@4 [ab3,b3,d4,e4]@4 -@2 [ab3,b3,d4,e4]@4 -@2 | [g3,b3,d4,e4]@4 -@2 [g3,b3,d4,e4]@4 -@2 [g3,b3,d4,e4]@4 | -@4 [g3,bb3,c#4,eb4]@4 -@2 [g3,bb3,c#4,eb4]@4 -@2 | [f#3,a3,c#4,d4]@4 -@2 [f#3,a3,c#4,d4]@4 -@2 [f#3,a3,c#4,d4]@4 | -@4 [f#3,a3,b3,d4]@4 -@2 [f#3,a3,b3,d4]@4 -@2"},
+    {name: "TUNE", sound: "Flute, model", text: "-@6 f#5@6 e5@4 | c#5@6 a4@10 | -@6 g#5@6 f#5@4 | e5@6 b4@10 | -@6 g5@6 e5@4 | eb5@6 g4@10 | f#4@6 a4@6 c#5@4 | b4@16"},
+  ],
+  marks: [{at: 0, len: 32, says: "Dmaj7"}, {at: 32, len: 32, says: "E7"}, {at: 64, len: 16, says: "Em7"}, {at: 80, len: 16, says: "E♭7"}, {at: 96, len: 16, says: "Dmaj7"}, {at: 112, len: 16, says: "D6"}],
+  use: "The bass is the thumb, twice in a bar. The fingers play the chord between its beats, in a pattern of two bars taken from samba.",
+  varies: "Each guitarist has patterns of their own, and changes them as the words go. This is one common form.",
+  sure: "varies",
+  source: ["Faria, The Brazilian Guitar Book", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/brazil/bossa-nova" thing=example play=true

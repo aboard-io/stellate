@@ -1,0 +1,29 @@
+# @title Jhoomra
+# @about Jhoomra: fourteen slow beats, 3 + 4 + 3 + 4, with a skip in the first and third parts.
+use "world"
+
+let rhythm = {
+  name: "Jhoomra",
+  native: "झूमरा",
+  said: "also Jhumra",
+  kind: "tala",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Tabla players, under the slowest khyal singing",
+  pulses: 14,
+  groups: [3, 4, 3, 4],
+  step: 4,
+  tempo: 56,
+  hands: ["sam", "clap", "wave", "clap"],
+  strokes: "dhin -.dha ti.ra.ki.ta | dhin dhin dha.ge ti.ra.ki.ta | tin -.ta ti.ra.ki.ta | dhin dhin dha.ge ti.ra.ki.ta",
+  hits: tabla_strokes(),
+  kit: tabla(),
+  use: "It is played very slowly, so that a singer has room inside each beat. The dha that comes late in the second beat is how you know it.",
+  varies: "Schools and players change the strokes, and slow playing fills the gaps. This is one usual form of the theka.",
+  sure: "sources",
+  source: ["Wikipedia: Jhoomra",
+    "Tablatheka: Jhumra taal"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/north-india/jhoomra" thing=rhythm play=true

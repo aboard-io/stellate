@@ -1,0 +1,22 @@
+# @title A drone that buzzes
+# @about A drone that buzzes: four strings over a curved bridge, full of high partials.
+
+let example = {
+  name: "A drone that buzzes",
+  native: "जवारी",
+  said: "jivari is the buzz, and the shape of the bridge that makes it",
+  kind: "buzz",
+  place: "North and South India",
+  region: "South Asia",
+  who: "The player of the tanpura, behind a singer or an instrument",
+  bpm: 66,
+  parts: [{name: "TANPURA", sound: "Sitar, model", text: "g3@8 c4@8 c4@8 c3@8 | g3@8 c4@8 c4@8 c3@8"}],
+  marks: [{at: 0, len: 32, says: "Once: Pa, Sa, Sa, and the low Sa"}, {at: 32, len: 32, says: "Again: the same, without an end"}],
+  use: "The strings touch a wide curved bridge as they swing. That makes a buzz in which you can hear one partial after another go by. A singer tunes to it.",
+  varies: "Players put a thread under each string and move it until the buzz is right. The first string is Pa in many ragas, and Ma or Ni in ragas that leave Pa out.",
+  sure: "varies",
+  source: ["Joep Bor and others, The Raga Guide", "The strings here are the sitar's, which has such a bridge too. It stands in for the tanpura"],
+}
+
+# hear it: this puts it in the song
+theory.use id="colour/north-india/drone-with-buzz" thing=example play=true

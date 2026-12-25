@@ -3,6 +3,7 @@
 There are 516 genres, in ten families. Each family is the work of one agent, who reads about every genre in it, writes down what the music is, and makes the song agree. Fourteen are done and show what is wanted: House, Jazz, Concerto, Khyal, Gamelan, Gagaku, Highlife, Bulgarian, Dub, Thrash Metal, Trap, Huayno, Gregorian and Tarab.
 
 - [What a script holds](#what-a-script-holds)
+- [The theory shelf](#the-theory-shelf)
 - [The steps](#the-steps)
 - [The bar to reach](#the-bar-to-reach)
 - [The check](#the-check)
@@ -22,7 +23,7 @@ There are 516 genres, in ten families. Each family is the work of one agent, who
 | `tempo` | `[slowest, fastest]`, as the program counts them. Checked |
 | `meter` | Its meters: `["4/4"]`, `["7/8", "2+2+3/8"]`, or `["free"]` for a chant. Checked |
 | `scale` | Its scales. 85% of the tune, by length, must be in one of them. Checked |
-| `steps` | The strokes a drum cannot be without: `{kick: [0, 8]}`. They may run over 2, 4 or 8 bars: 16 is the first step of the second bar of 4/4. Leave it out where there are none. Checked |
+| `steps` | The strokes a drum cannot be without: `{kick: [0, 8]}`. They may run over 2, 4 or 8 bars: 16 is the first step of the second bar of 4/4. Leave it out where there are none, and where the rhythm is from the theory shelf: that is checked by itself. Checked |
 | `chords` | `"none"`, `"one"`, `"few"` (up to five) or `"many"` (four and more). Checked |
 | `has` `lacks` | Sounds that must be there, and must not: words from a sound, a track or a drum. `"brass\|trumpet"` is either. `"singer"`, `"chords"`, `"bass"` and `"drum kit"` are found by what they do. Checked |
 | `rhythm` `melody` `harmony` `instruments` `form` `production` | One to three short sentences each, 420 letters at most |
@@ -35,6 +36,35 @@ There are 516 genres, in ten families. Each family is the work of one agent, who
 | `cannot` | What this program cannot do of it |
 
 All of it is shown on the genre's page, so write for a person who wants to know the music.
+
+## The theory shelf
+
+Scales, cycles, timelines and tunings are written once, in `ui/spl/theory/KIND/PLACE/NAME.spl`, each with its sources and where musicians differ. The lessons play these records and so do the genres. Look there before you write a rhythm or a scale: `ls ui/spl/theory/rhythm/*` or `ui/generators/shelf.js`, a line each.
+
+```
+  meter: "4/4", tempo: [112, 136],
+  theory: {rhythm: "rhythm/north-india/tintal", step: 2, scale: "scale/north-india/yaman"},
+```
+
+| Field | Does |
+| --- | --- |
+| `theory.rhythm` | **A cycle** (tala, iqa', usul, colotomy, a dance): the drummer plays its strokes on its drums, over what you write in `drums`, and his track has its name. **A timeline** (a bell, claves): all lean on it, as with `timeline`, which still sets `follow` |
+| `theory.step` | The sixteenths in one pulse, where the music goes at another speed than the record. Tintal in eighths is `step: 2` |
+| `theory.player` | `"percussion"` when the second drummer plays it. For a timeline: he strikes it, on the record's bell. Without it a timeline is only leaned on |
+| `theory.scale` | Sets `scale`, `tune_scale` and the tuning. Write either of them as well where it differs |
+| `theory.tuning` | A tuning with a scale of the keyboard |
+
+- **The bar must hold the cycle.** Sixteen pulses at `step: 2` are two bars of 4/4. Where it does not fit, the message names the meter to write.
+- **Drums you add** to a cycle go on lanes of their own and should be light: `rim: [{at: 5, chance: 20}]`. Set `cycle: true` and `beat: {style: "cycle"}`.
+- **A cycle that ends on its gong** (Java, Bali) has the gong on the first beat of our bar. The song and the drum ruler know it is turned.
+- **Names of scales.** An id works wherever a scale is named: `tune_scale: "scale/arab/rast"`. So does its short name, `"rast"` or `"yaman"`, and the plain modes: `"minor"`, `"dorian"`. In a reading, use the short name.
+- **`"shur"` and `"chahargah"`** without an id are the old ones, on twelve keys. `"scale/iran/shur"` has the quarter tones: use that.
+- **A child does not take `theory` from its parent.** It takes the scale and not the cycle, so say its own.
+- **Not on the shelf?** Write the rhythm in `drums` or the scale as half steps, and put it in your report with its source. The folders have owners. These scales still have a name and no record: sikah, huzam, hijazkar, nikriz, nawa athar, todi, purvi, marwa, malkauns, durga, hamsadhvani, ritsu, pelog barang, iwato, ryukyu, jue, tizita minor.
+
+Whoever changes a record runs `node tools/spl_world.mjs`. It makes `ui/generators/shelf.js`, and says when a scale that was waiting has its record.
+
+A chant is `chant: {kind: "plain", plan: "frame", words: [...]}`: voices with no band. `style.air: true` is an exciter on the lead and the chords. Both were lists of names in the code.
 
 ## The steps
 
@@ -95,9 +125,9 @@ What defines it, from the articles: two-finger guitar picking, claves, major and
 ```
   practice: none,                                             # was "interlock"
   turns: [4, 2],                                              # four bars of the leader, two of the band
-  timeline: {steps: [0, 3, 6, 10, 12], follow: 65},           # everybody leans on the claves
-  percussion: {sound: "Hand drum kit, model", player: "CLAVES",
-    steps: {rim: [{at: 0, hard: true}, 3, 6, 10, 12], tom: [6, 7, 14]}},
+  theory: {rhythm: "rhythm/west-africa/kpanlogo-bell", player: "percussion"},
+  timeline: {follow: 65},                                     # everybody leans on the bell
+  percussion: {sound: "Hand drum kit, model", player: "CLAVES", steps: {tom: [6, 7, 14]}},
   counter: {sound: "Electric guitar, model", plays: "thirds"},
   voice: {sound: "Tenor duet, sung", plays: "refrain", player: "BAND SINGS"},
 ```
@@ -113,7 +143,7 @@ Its reading says what we cannot do: no seprewa, and no words in Twi, Fante or Ga
 - **The lead is silent** in an intro, a build and a solo. For music without those, use `role: "verse"` and give it a name.
 - **Melody notes.** `by: "line"` ignores `rhythms`. More than half the steps in `notes` makes a stream of sixteenths. Keep `graces`, `melisma`, `runs` and `trills` under 20 for a singer.
 - **`touch`** under 50 cuts notes short.
-- **A cycle of drums** (tala, iqa', colotomy) wants `cycle: true`, or the drummer fills over it. A cycle longer than a bar goes in `then`, or in `percussion.steps` with `bars`.
+- **A cycle of drums** that is not on the shelf wants `cycle: true`, or the drummer fills over it. A cycle longer than a bar goes in `then`, or in `percussion.steps` with `bars`.
 - **A seat with a `line`** plays one note at a time in `counter` and `voice`, and chords in `rhythm` and `texture`.
 - **A genre has five to nine dials**, and one alternative is written flat: `bridge: [1, 4]`, not `[[1, 4]]`.
 - **A new genre** is a new file and its place in the index. Nobody adds one in this round. Put it in your report.

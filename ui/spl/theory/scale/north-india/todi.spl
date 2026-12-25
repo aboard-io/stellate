@@ -1,0 +1,28 @@
+# @title Todi
+# @about Todi: a late morning raga with three low notes.
+
+let scale = {
+  name: "Todi",
+  native: "तोड़ी",
+  said: "Miyan ki Todi",
+  kind: "raga",
+  place: "North India, Pakistan and Bangladesh",
+  region: "South Asia",
+  who: "Singers, and players of sitar, sarod, sarangi and bansuri",
+  steps: [0, 100, 300, 600, 700, 800, 1100],
+  names: ["Sa", "re", "ga", "Ma sharp", "Pa", "dha", "Ni"],
+  up: [1, 2, 3, 4, 6, 7],
+  down: [1, 2, 3, 4, 5, 6, 7],
+  king: 6,
+  second: 3,
+  rests: [1, 6],
+  phrases: [[0, 2, 3, 2, 1], [3, 4, 6, 7, 8], [6, 5, 4, 3, 2, 1]],
+  time: "Late morning",
+  use: "Pa is left out going up, and is weak coming down. re, ga and dha are sung a little lower than the keys have them.",
+  varies: "The twelve keys only stand near the notes. Singers place several of them higher or lower, and move into them from the side. Teachers and houses of singers differ on the weights and the phrases.",
+  sure: "sources",
+  source: ["Wikipedia: Todi (raga)"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/north-india/todi" thing=scale play=true

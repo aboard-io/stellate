@@ -1,0 +1,20 @@
+# @title A phrase
+# @icon noteSplit
+# @order 3
+# @about Breath, saying it again, and an answer
+use "room"
+use "line"
+
+let room = {
+  title: "A phrase", surface: "line",
+  lesson: [
+    over(on(begins(starting(leaving("Let it breathe", "The tune never stops for air. Leave out notes 5 and 10.", [5, 10], "Two silences, and there are two phrases. A phrase is about as long as a breath, on strings and machines as well."), "bpm", 88), "scale/united-states/minor-pentatonic", "1@4 2@4 3@4 2@4 1@4 2@4 3@4 4@4 3@4 2@4 1@8 0@4 1@12"), "Clarinet, model"), 1, "Low cello, sampled"),
+    with_line(waiting("Let it land", "Make the last note of each phrase wait: both of the notes on 1.", 1, 2, "A longer note says that something is finished, even with no silence after it."), "3@4 4@4 3@4 2@4 1@6 -@4 3@4 2@4 3@4 2@4 1@6 -@4"),
+    laying("Say it again", "Lay the call twice.", [{name: "Call", text: "1@4 2@4 3@8 4@4 3@4 2@8"}, {name: "Answer", text: "3@4 2@4 0@4 2@4 1@12 -@4"}], ["Call", "Call"], "The first time it is news. The second time you know it, and wait for what comes next."),
+    laying("Answer it", "Lay the call, then the answer.", [{name: "Call", text: "1@4 2@4 3@8 4@4 3@4 2@8"}, {name: "Answer", text: "3@4 2@4 0@4 2@4 1@12 -@4"}], ["Call", "Answer"], "The call stops away from home, and the answer gets there. European books say antecedent and consequent."),
+    laying("Twice, and then the answer", "Lay call, call, answer.", [{name: "Call", text: "1@4 2@4 3@8 4@4 3@4 2@8"}, {name: "Answer", text: "3@4 2@4 0@4 2@4 1@12 -@4"}], ["Call", "Call", "Answer"], "A verse of the blues is made this way: a line, the same line, and a line that answers."),
+    with_line(moving("Change only the end", "Both phrases are the same. Bring the last note home, to 1.", [[12, 1]], "Same start, new end. It holds together, and still goes somewhere."), "1@4 2@4 3@8 4@4 3@4 2@8 1@4 2@4 3@8 4@4 3@4 2@8"),
+    also(also(making("Make it yours", "Lay three phrases or more, in your own order.", 3, "You have made a verse."), "move", false), "pieces", [{name: "Call", text: "1@4 2@4 3@8 4@4 3@4 2@8"}, {name: "Answer", text: "3@4 2@4 0@4 2@4 1@12 -@4"}, {name: "High", text: "5@4 6@4 5@8 4@4 5@4 3@8"}, {name: "Low", text: "1@4 0@4 -1@8 0@4 1@8 -@4"}]),
+    keeping("Add your verse to your song.", "Say it, say it again, answer it.")
+  ]
+}

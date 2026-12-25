@@ -1,0 +1,20 @@
+# @title Carlos alpha
+# @about Carlos alpha: even steps of 78 cents that never reach an octave.
+
+let tuning = {
+  name: "Carlos alpha",
+  kind: "tuning",
+  place: "United States",
+  region: "New",
+  who: "Wendy Carlos, on her record Beauty in the Beast, 1986",
+  steps: [0, 78, 156, 234, 312, 390, 468, 546, 624],
+  period: 702,
+  phrases: [[1, 5, 6, 10]],
+  use: "Four steps make a minor third, five a major third and nine a fifth. The row here starts again at the fifth.",
+  varies: "The size of the step is given to a tenth of a cent, as it is usually written.",
+  sure: "sources",
+  source: ["Wikipedia: Wendy Carlos scales"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/carlos-alpha" thing=tuning play=true

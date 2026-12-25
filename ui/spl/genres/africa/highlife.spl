@@ -4,11 +4,12 @@ let genre = {
   name: "HIGHLIFE", from: "PALM-WINE", year: 1928, place: "Accra", tempo: [104, 128],
   feel: {swing: 52},
   key: "C",
+  theory: {rhythm: "rhythm/west-africa/kpanlogo-bell", player: "percussion"},
   harmony: {
     verse: [[1, 4, 5, 1], [1, 1, 4, 5]], chorus: [[4, 5, 1, 1], [1, 4, 2, 5]], lean: false,
   },
   turns: [4, 2],
-  timeline: {steps: [0, 3, 6, 10, 12], follow: 65},
+  timeline: {follow: 65},
   dials: {
     slides: none, thirds: 0, answers: 0, broken: 0, busy: 55, cross: 25, lilt: 10,
   },
@@ -34,7 +35,7 @@ let genre = {
   melody: {style: "highlife guitar"},
   percussion: {
     sound: "Hand drum kit, model", plays: "bells",
-    steps: {rim: [{at: 0, hard: true}, 3, 6, 10, 12], tom: [6, 7, 14, {at: 15, chance: 60}], snare: [4, {at: 11, chance: 40}]},
+    steps: {tom: [6, 7, 14, {at: 15, chance: 60}], snare: [4, {at: 11, chance: 40}]},
     player: "CLAVES", level: -3,
   },
   counter: {sound: "Electric guitar, model", plays: "thirds", level: 2},
@@ -54,7 +55,6 @@ let reading = {
   tempo: [100, 132],
   meter: ["4/4"],
   scale: ["major", "mixolydian"],
-  steps: {rim: [0, 3, 6, 10, 12]},
   chords: "few",
   has: ["guitar", "claves", "conga", "brass|trumpet|singer", "bass"],
   lacks: ["synth"],

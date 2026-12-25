@@ -33,4 +33,5 @@ let genre = {
     style: "waltz", rhythms: [[0, 4, 6, 10], [0, 6], [0, 4, 6, 8, 10], [0, 3, 4, 6]], held: 95,
     range: [1, 9], shape: {wave: 3, arch: 1}, leaps: 32,
   },
+  style: {air: false},
 }

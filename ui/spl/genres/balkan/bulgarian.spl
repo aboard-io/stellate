@@ -4,7 +4,7 @@ let genre = {
   name: "BULGARIAN", group: "BALKAN",
   about: "Count two short steps and a long one: 2+2+3. The low voices hold one note while the tune leans on it",
   year: 1952, place: "Sofia", tempo: [168, 196], meter: "7/8", key: ["D", "E"],
-  scale: "phrygian", tune_scale: "phrygian",
+  theory: {rhythm: "rhythm/balkans/rachenitsa", scale: "scale/europe/phrygian"},
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
@@ -13,11 +13,10 @@ let genre = {
     sections: [{role: "verse", name: "Voices", bars: 8, with: ["lead", "voice"], tempo: 52}, {role: "verse", name: "Dance", bars: 8, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Song", bars: 16}, {role: "bridge", name: "Pipe", bars: 16, with: ["drums", "bass", "chords", "counter"]}, {role: "chorus", name: "Song", bars: 16}, {role: "verse", name: "Dance", bars: 16, tempo: [102, 112]}],
     key_change: -1,
   },
-  dials: {varies: 15, hurries: 10, trills: 10, graces: 10, accents: 30},
+  dials: {trills: 10, graces: 10, varies: 15, hurries: 10, accents: 30},
   drums: {
-    kick: [{at: 0, hard: true}, 8],
-    rim: [{at: 2, chance: 40}, 4, 6, 10, 12],
-    then: [{kick: [{at: 0, hard: true}, 8, 12], rim: [2, 4, 6, 10]}],
+    rim: [{at: 2, chance: 40}, 6, 10],
+    then: [{kick: [12], rim: [2, 6, 10]}],
     cycle: true, kit: "World kit, model", level: 4, reverb: 14,
   },
   beat: {style: "hand drums"},
@@ -43,7 +42,7 @@ let genre = {
     line: [[0, 1, 28], [28, 1, 26]],
     player: "ALTOS", level: 2,
   },
-  style: {sound: "world", mix: "BALKAN", glue: 2},
+  style: {sound: "world", mix: "BALKAN", air: true, glue: 2},
 }
 
 let reading = {
@@ -57,7 +56,6 @@ let reading = {
   tempo: [160, 210],
   meter: ["7/8", "2+2+3/8"],
   scale: ["phrygian", "minor", "hijaz"],
-  steps: {kick: [0, 8]},
   chords: "one",
   has: ["soprano", "alto", "mandolin", "shakuhachi", "violin", "frame drum"],
   lacks: ["drum kit"],

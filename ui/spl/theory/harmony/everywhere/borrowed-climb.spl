@@ -1,0 +1,24 @@
+# @title The borrowed climb
+# @about The borrowed climb: flat VI, flat VII, and home in major.
+
+let example = {
+  name: "The borrowed climb",
+  kind: "chord cycle",
+  place: "Rock, film and game music since the 1960s",
+  region: "New",
+  who: "Rock bands and composers for the screen",
+  bpm: 120,
+  parts: [
+    {name: "BASS", sound: "Finger bass, model", text: "c2@6 c2@2? g2@8 | c2@6 c2@2? g2@8 | ab1@6 ab1@2? eb2@8 | bb1@6 bb1@2? f2@8 | c2@6 c2@2? g2@8 | c2@6 c2@2? g2@8 | ab1@6 ab1@2? eb2@8 | bb1@6 bb1@2? f2@8"},
+    {name: "CHORDS", sound: "Poly brass", text: "[c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [c4,eb4,ab4]@6 [c4,eb4,ab4]@6 [c4,eb4,ab4]@4 | [d4,f4,bb4]@6 [d4,f4,bb4]@6 [d4,f4,bb4]@4 | [c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [c4,e4,g4]@6 [c4,e4,g4]@6 [c4,e4,g4]@4 | [c4,eb4,ab4]@6 [c4,eb4,ab4]@6 [c4,eb4,ab4]@4 | [d4,f4,bb4]@6 [d4,f4,bb4]@6 [d4,f4,bb4]@4"},
+    {name: "TUNE", sound: "Saw lead", text: "g4@6 c5@6 d5@4 | e5@12 d5@4 | eb5@6 c5@6 eb5@4 | f5@6 d5@6 f5@4 | e5@12 c5@4 | g5@16 | eb5@6 c5@6 ab4@4 | bb4@6 c5@6 d5@4"},
+  ],
+  marks: [{at: 0, len: 32, says: "C"}, {at: 32, len: 16, says: "A♭"}, {at: 48, len: 16, says: "B♭"}, {at: 64, len: 32, says: "C"}, {at: 96, len: 16, says: "A♭"}, {at: 112, len: 16, says: "B♭"}],
+  use: "Two major chords climb by whole steps to home. They belong to the minor key of the same home, and home is major all the same.",
+  varies: "Some analysts hear it as borrowing. Others hear rock as having a wider key of its own, with these chords inside it.",
+  sure: "sources",
+  source: ["Biamonte, Triadic Modal and Pentatonic Patterns in Rock Music (Music Theory Spectrum, 2010)", "The tune and the voices: our own"],
+}
+
+# hear it: this puts it in the song
+theory.use id="harmony/everywhere/borrowed-climb" thing=example play=true

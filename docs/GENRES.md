@@ -52,6 +52,8 @@ let genre = {
 | `group` `year` `place` | Where it is listed, and where it goes on the map |
 | `tempo` `meter` `feel` | The time. `[112, 118]` lets the seed choose |
 | `key` `scale` `tune_scale` `tuning` | The notes. A scale is a name, such as `"rast"`, `"pelog nem"` or `"bhairav"`, or a list of half steps: `[0, 1.5, 3, 5, 7, 8, 10]`. A quarter tone is .5, and the tuning follows |
+| `theory` | Its rhythm, scale and tuning from the theory shelf, by their ids: `{rhythm: "rhythm/arab/maqsum", scale: "scale/arab/rast"}`. [How](GENRE-READING.md#the-theory-shelf) |
+| `chant` | Voices with no band: `{kind: "plain", plan: "frame", words: [...]}` |
 | `harmony` | The chords of `verse`, `chorus` and `bridge`, how full they are, and how the lines follow them |
 | `form` | The plan, the sections every song must have, and how full each is. Or `sections` of its own, each with a `name`, its `bars`, who plays (`with`) and its `tempo` in hundredths of the song's |
 | `practice` | How the players share the time: a drone, answers, interlocking, free, or `"heterophony"`, one tune by everybody, each in their own way |

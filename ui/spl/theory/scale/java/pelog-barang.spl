@@ -1,0 +1,23 @@
+# @title Pelog, pathet barang
+# @about Pelog, pathet barang: pelog with 7 in the place of 1.
+
+let scale = {
+  name: "Pelog, pathet barang",
+  kind: "pathet",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "Gamelan players and singers",
+  steps: [0, 150, 550, 665, 830],
+  names: ["2", "3", "5", "6", "7"],
+  king: 4,
+  second: 1,
+  rests: [1, 4],
+  phrases: [[2, 1, 0, -1]],
+  use: "The note 7, called barang, takes the place of 1. Lines close 3 2 7 6. The row here begins on 2.",
+  varies: "Every gamelan is tuned to itself. This is a rounded average, not any one set.",
+  sure: "varies",
+  source: ["Wikipedia: Pathet", "Wikipedia: Pelog"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/java/pelog-barang" thing=scale play=true

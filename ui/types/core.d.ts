@@ -725,24 +725,92 @@ interface S88RhythmApi {
 }
 declare var S88Rhythm: S88RhythmApi;
 
+// ======================================================================= changes.js, chord-help.js: the chord lessons, and what a chord does
+/** a partial of a low note: so many times as fast, cents over it, the nearest key, and how far it lies from that key */
+interface ChangesPartial { k: number; cents: number; note: number; off: number }
+interface S88ChangesApi {
+  note(name: string): { letter: number; pc: number };
+  read(word: string): { word: string; degree: number; root: number; kind: string; small: boolean } | null;
+  show(word: string): string; tones(word: string, key: string): { pc: number; over: number; name: string }[]; name(word: string, key: string): string;
+  wordOf(notes: number[], key: string): string; names(notes: number[], key: string): string[];
+  voices(word: string, key: string, prev?: number[], middle?: number): number[]; shape(tones: { pc: number; over: number }[], prev?: number[]): number[]; low(pc: number, prev?: number): number;
+  text(notes: number[], len: number, v?: string): string; MANNERS: string[];
+  play(places: { word: string; notes?: number[]; len: number }[], o: { key: string; manner?: string; hits?: number[]; shape?: boolean }): { chords: string; bass: string; voiced: number[][] };
+  partial(k: number, low?: number): ChangesPartial; tuning(): { name: string; scale: number[]; keyed: number };
+}
+declare var S88Changes: S88ChangesApi;
+interface S88ChordHelpApi {
+  /** what the chord in a bar does, what often comes next (as the song would hold it), and where the shelf lets you hear it */
+  say(song: any, where: number | { p: number; i: number }): { does: string; a: Record<string, any>; next: any[]; thing: string } | null;
+  find(song: any, bar: number): { p: number; i: number } | null;
+}
+declare var S88ChordHelp: S88ChordHelpApi;
+
 // ======================================================================= world.js: window.S88World, the theory shelf
 /** a rhythm, a scale or a tuning of ui/spl/theory (docs/THEORY-PLAN.md has every field) */
+interface WorldPart { name: string; sound: string; text: string; tune?: number }
 interface WorldThing {
   id: string; name: string; native?: string; said?: string; kind: string; place: string; region: string; who: string; use: string; varies?: string; sure: string; source: string[];
   pulses?: number; groups?: number[]; step?: number; triple?: boolean; ends?: boolean; tempo?: number; hands?: string[]; counts?: string[]; strokes?: string; hits?: Record<string, string[]>; lines?: Record<string, string>; late?: Record<string, number[]>; kit?: { name: string; from: string; level: number; by?: number }[];
-  steps?: number[]; period?: number; names?: string[]; up?: number[]; down?: number[]; king?: number; second?: number; rests?: number[]; parts?: any[]; /** an example: its tempo, and what happens where */ bpm?: number; marks?: { at: number; len: number; says: string }[]; phrases?: number[][]; time?: string; ratios?: string[];
+  steps?: number[]; period?: number; names?: string[]; up?: number[]; down?: number[]; king?: number; second?: number; rests?: number[]; parts?: string[] | WorldPart[]; /** an example: its tempo, and what happens where */ bpm?: number; marks?: { at: number; len: number; says: string }[]; phrases?: number[][]; time?: string; ratios?: string[];
 }
 interface WorldHit { s: number; n: number; v: number; o: number; word?: string }
+type WorldWords = (id: string, text: string) => string;
 interface S88WorldApi {
-  put(list: WorldThing[]): void; get(id?: string): WorldThing | null; all(kind?: string): WorldThing[]; find(kind: string, text: string): WorldThing[]; sort(x: Partial<WorldThing>): 'rhythm' | 'scale' | 'tuning' | 'example'; EXAMPLES: string[]; subject(x: Partial<WorldThing>): string; voice(text?: string): { notes: { s: number; n: number; l: number; v: number }[]; len: number; bad: string }; score(x: WorldThing): { parts: { name: string; sound: string; notes: { s: number; n: number; l: number; v: number }[]; len: number; bad: string }[]; len: number; marks: { at: number; len: number; says: string }[] };
+  follow(subjects: { lessons: { id: string }[] }[], progress: Record<string, any>): { id: string; action: string } | null;
+  matches(x: WorldThing, text: string): boolean;
+  regionWords(region: string, say: WorldWords): string;
+  recordWords(x: WorldThing, say: WorldWords): WorldThing;
+  lessonWords(id: string, room: any, say: WorldWords): any;
+  valid(x: any): boolean;
+  inSong(song: Song, id?: string): WorldThing | null;
+  records(song: Song, kind?: string): WorldThing[];
+  put(list: WorldThing[]): void;
+  get(id?: string): WorldThing | null;
+  all(kind?: string): WorldThing[];
+  find(kind: string, text: string): WorldThing[];
+  sort(x: Partial<WorldThing>): 'rhythm' | 'scale' | 'tuning' | 'example';
+  EXAMPLES: string[];
+  subject(x: Partial<WorldThing>): string;
+  voice(text?: string): { notes: { s: number; n: number; l: number; v: number }[]; len: number; bad: string };
+  score(x: WorldThing): {
+    parts: ({ name: string; sound: string; tune: number } & ReturnType<S88WorldApi['voice']>)[];
+    len: number; marks: { at: number; len: number; says: string }[];
+  };
   pulsesOf(text?: string): string[][]; steps(r: WorldThing): number; rows(r: WorldThing): string[]; hits(r: WorldThing): WorldHit[]; lengths(r: WorldThing): number[] | null; line(r: WorldThing, row: string): number[];
-  marks(r: WorldThing): { step: number; pulse: number; len: number; sign: string }[]; meter(r: WorldThing): any; bpm(r: WorldThing): number;
+  marks(r: WorldThing): { step: number; pulse: number; len: number; sign: string }[]; meter(r: WorldThing): any; fit(r: WorldThing, m?: { step?: number, turned?: number } | null): WorldThing; bpm(r: WorldThing): number;
   keys(x: WorldThing): number[]; fits(x: WorldThing): boolean; tuning(x: WorldThing): any; nearest(x: WorldThing, scales: Record<string, number[]>): string; degree(x: WorldThing, d: number): number; degreeOf(x: WorldThing, semis: number): number;
   say(x: WorldThing, semis: number): { degree: number; in: boolean; up: boolean; down: boolean; rest: boolean; king: boolean; name: string; off: number };
   phrase(x: WorldThing, root?: number): { s: number; n: number; l: number; v: number }[];
-  now(song: any): { rhythm: WorldThing | null; scale: WorldThing | null; tuning: WorldThing | null }; why(song: any): { id: string; a: Record<string, any>; thing?: string }[]; trackOf(song: any): number; trackName(r: WorldThing): string;
+  now(song: any): { rhythm: WorldThing | null; scale: WorldThing | null; tuning: WorldThing | null };
+  why(song: Song): { id: string; a: Record<string, any>; thing?: string }[];
+  trackOf(song: Song): number; trackName(r: WorldThing): string;
 }
 declare var S88World: S88WorldApi;
+
+// ======================================================================= line.js: window.S88Line, a melody in the notes of a scale
+/** a note of a line: which of the scale's (from 1), how long in sixteenths, whether it sounds, the note it slides from, its ornament */
+interface LineNote { d: number; len: number; on: boolean; rest?: boolean; from?: number; ms?: number; grace?: string; side?: number; v?: number; short?: number; of?: string; in?: WorldThing }
+interface LineHow { ms: number; slide?: number; rate?: number; off?: number; root?: number; v?: number; s?: number; under?: WorldThing }
+interface S88LineApi {
+  GRACES: Record<string, string>; read(text?: string): { line: LineNote[]; bad: string }; word(n: LineNote): string; size(line: LineNote[]): number;
+  cents(x: WorldThing, d: number): number; near(x: WorldThing, cents: number, lo: number, hi: number): number; bend(x: WorldThing, n: LineNote, o: LineHow): number[] | null; notes(x: WorldThing, line: LineNote[], o: LineHow): any[];
+  fits(l: number[], shape: string): number[]; leaps(l: number[]): number; shapes(x: WorldThing): { n: number; rest: boolean }[][];
+  example(about: any, parts: { name: string; sound: string; notes: any[] }[], len: number, bpm: number, x: WorldThing): any;
+}
+declare var S88Line: S88LineApi;
+
+// ======================================================================= chance.js: window.S88Chance, music from a rule or a die
+/** a machine: its state is plain data, and everything it decides by chance comes from the state's seed */
+interface ChanceMachine {
+  start(x?: any): any; knobs(v: any): Record<string, { lo?: number; hi?: number; round?: boolean; of?: number[]; flip?: boolean }>; acts: Record<string, (v: any, at?: number, to?: number) => any>; set?(v: any, name: string): void; press?(name: string, at: number): number[] | null;
+  score(v: any): any; facts(v: any): Record<string, any>; [own: string]: any;
+}
+interface S88ChanceApi {
+  machines: Record<string, ChanceMachine>; dice(seed: number): () => number; next(seed: number): number; spread(n: number, k: number): number[]; lcm(a: number, b: number): number; gaps(at: number[], n: number): number[]; keyOf(scale: number[], d: number, base: number): number; FIVE: number[]; MAJOR: number[];
+  text(notes: { s: number; n: number; l: number; v: number }[], len: number): string; set(kind: string, v: any, name: string, value: number): boolean; thing(kind: string, v: any, name: string): any;
+}
+declare var S88Chance: S88ChanceApi;
 
 // ======================================================================= micro.js: window.S88Micro, the DSP-88's microcode (section 49)
 /** a node of DESIGN's graph */

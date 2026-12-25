@@ -42,5 +42,5 @@ let genre = {
     style: "sampled loop", by: {riff: 2, song: 2}, triplets: 10, held: 90, rests: 40, leaps: 38,
   },
   flow: {style: "boom bap"},
-  style: {sound: "chill", mix: "LO-FI", glue: 5},
+  style: {sound: "chill", mix: "LO-FI", air: true, glue: 5},
 }

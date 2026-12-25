@@ -39,5 +39,5 @@ let genre = {
     leaps: 26, figures: [[1, -1, -1], [-1, -1]],
   },
   flow: {style: "laid back"},
-  style: {glue: 5},
+  style: {air: true, glue: 5},
 }

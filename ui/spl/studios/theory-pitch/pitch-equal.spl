@@ -1,0 +1,20 @@
+# @title Equal
+# @icon grid16
+# @order 9
+# @about Twelve steps of one size: what it gives, what it costs, and rows of 19, 24 and 31
+use "room"
+use "tune"
+
+let room = {
+  title: "Equal", surface: "pitch",
+  lesson: [
+    shows(starts(sizing("Make the ring even", "Widen every fifth until the thirteenth note meets the first.", 699.9, 700.1, "All twelve steps are now 100 cents. This is equal temperament, on most pianos and guitars today."), {path: "uuuuuuuuuuuu", fifth: 697.5, from: "C", sound: "Harp, model"}), {far: true}),
+    starts(chording("Any key at all", "You hear C. Play F sharp, as far away as can be.", [2], "The same chord, moved. Music can wander through every key, and players can start on any note that suits the voice."), {use: "tuning/europe/equal", walk: "", held: "reed", hold: [], chords: [{name: "C", notes: [0, 4, 7]}, {name: "D", notes: [2, 6, 9]}, {name: "F sharp", notes: [6, 10, 13]}, {name: "G", notes: [7, 11, 14]}], chord: 0}),
+    starts(chording("What it costs", "This is C in just tuning. Play D.", [1], "C is still and D is rough: its fifth is a comma too narrow. Equal steps give up the first to be rid of the second."), {use: "tuning/europe/just", chord: 0}),
+    shows(starts(choosing("Nineteen", "Choose Nineteen equal.", ["tuning/europe/equal", "tuning/europe/nineteen", "tuning/europe/thirty-one"], "tuning/europe/nineteen", "Twelve is not the only number. Nineteen has purer minor thirds, and C sharp and D flat are two notes."), {use: "tuning/europe/equal", chords: [], hold: [], walk: "round"}), {gaps: true}),
+    choosing("Thirty-one", "Choose Thirty-one equal.", ["tuning/europe/equal", "tuning/europe/nineteen", "tuning/europe/thirty-one"], "tuning/europe/thirty-one", "Nearly meantone, with pure thirds and no wolf. Christiaan Huygens worked it out in the 17th century, and an organ in Haarlem was built for it in 1950."),
+    choosing("Twenty-four", "Choose Quarter tones.", ["tuning/europe/equal", "tuning/arab/quarter-tones"], "tuning/arab/quarter-tones", "Arab music is often written with these. They are a way to write it down: players place the notes by ear."),
+    starts(making("Your own, in any key", "Put at least four chords in a row.", 4, "Not one third in it is pure, and few people mind. What you are used to is part of what sounds right."), {use: "tuning/europe/equal", walk: "", chords: [{name: "C", notes: [0, 4, 7]}, {name: "D", notes: [2, 6, 9]}, {name: "F sharp", notes: [6, 10, 13]}, {name: "G", notes: [7, 11, 14]}]}),
+    taking("Add your chords to your song.", "Equal steps make every key alike. That is what they give, and what they take away.")
+  ]
+}

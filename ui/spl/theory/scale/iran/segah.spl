@@ -1,0 +1,23 @@
+# @title Segah
+# @about Segah: home is on a koron.
+
+let scale = {
+  name: "Segah",
+  native: "سه‌گاه",
+  kind: "dastgah",
+  place: "Iran",
+  region: "West Asia",
+  who: "Singers, and players of tar, setar, santur, kamancheh and ney",
+  steps: [0, 150, 350, 500, 650, 850, 1050],
+  names: ["E koron", "F", "G", "A koron", "B flat", "C", "D"],
+  king: 1,
+  rests: [1, 3],
+  phrases: [[1, 2, 1], [0, 1, 2, 1], [3, 2, 1]],
+  use: "The tune begins, waits and ends on the same note, and that note lies between the keys. The note below it, D, is sometimes lowered too.",
+  varies: "The koron, the lowered note, is not half of anything. Measured players put it anywhere from about 125 to 165 cents above the note below.",
+  sure: "varies",
+  source: ["Wikipedia: Dastgah", "Wikipedia: Segah"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/iran/segah" thing=scale play=true

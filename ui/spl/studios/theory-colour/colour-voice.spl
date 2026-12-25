@@ -1,0 +1,20 @@
+# @title One note, many sounds
+# @icon ear
+# @order 1
+# @about What makes a horn dark and a trumpet bright, when both play the same note
+use "room"
+use "scoring"
+
+let room = {
+  title: "One note, many sounds", surface: "colour",
+  lesson: [
+    opens_with(tapping_starts("Hear another player", "The tune stays the same. Tap when another instrument takes it.", "new", 3, "The notes were the same four times. What changed is the sound colour, or timbre."), "colour/everywhere/one-tune-four-players"),
+    opens_with(giving_sound("Find the brightest", "Give the note to the brightest sound.", "NOTE", ["French horn, model", "Violin, model", "Oboe, model", "Trumpet, model"], ["Trumpet, model"], "The trumpet has strong high partials. That is what bright means."), "colour/everywhere/one-note"),
+    giving_sound("Find the darkest", "Give the note to the darkest sound.", "NOTE", ["French horn, model", "Violin, model", "Oboe, model", "Trumpet, model"], ["French horn, model"], "Most of the horn is in the low partials. The note is still middle C."),
+    by_ear(telling("Which one is it?", "Say which instrument you hear. Get three right.", "NOTE", ["French horn, model", "Oboe, model", "Trumpet, model"], 3, "You told them apart by colour alone. Your ear does this in a fraction of a second.")),
+    giving_sound("Find the hollow one", "One sound has weak bars in places 2, 4 and 6. Give it the note.", "NOTE", ["Oboe, model", "Clarinet, model", "French horn, model", "Violin, model"], ["Clarinet, model"], "The clarinet is a pipe closed at one end, so its odd partials are the strong ones. That makes it sound hollow."),
+    by_ear(telling("Four of them", "Say which instrument you hear. Get three right.", "NOTE", ["Flute, model", "Clarinet, model", "Violin, model", "Trumpet, model"], 3, "How a note begins helps too: the breath of a flute, the bite of a bow.")),
+    start_with(may_sound(may_order(making_own("Your own players", "Give the first tune to another instrument, or change the order.", 2, "One tune, and it says something else with each player.")), "OBOE", ["Harp, model", "Clarinet, model", "Violin, model", "Oud, model", "Sitar, model", "Muted trumpet, model"]), "use", "colour/everywhere/one-tune-four-players"),
+    keeping_piece("Add your piece to your song.", "There is no scale for colour as there is for pitch. Bright and dark is only one of its sides.")
+  ]
+}

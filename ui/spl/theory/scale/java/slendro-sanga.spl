@@ -1,0 +1,23 @@
+# @title Slendro, pathet sanga
+# @about Slendro, pathet sanga: even steps, with weight on 5 and 1.
+
+let scale = {
+  name: "Slendro, pathet sanga",
+  kind: "pathet",
+  place: "Central Java, Indonesia",
+  region: "Southeast Asia",
+  who: "Gamelan players and singers",
+  steps: [0, 240, 480, 720, 960],
+  names: ["1", "2", "3", "5", "6"],
+  king: 4,
+  second: 1,
+  rests: [1, 4],
+  phrases: [[2, 1, 0, -1]],
+  use: "It follows pathet nem, in the middle of a night of shadow theatre. Lines close 2 1 6 5, and 3 is rare at the end of a phrase.",
+  varies: "Every gamelan is tuned to itself. This is a rounded average, not any one set.",
+  sure: "varies",
+  source: ["Wikipedia: Pathet", "Wikipedia: Slendro"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/java/slendro-sanga" thing=scale play=true

@@ -29,4 +29,5 @@ let genre = {
     leaps: 60,
   },
   counter: {sound: "French horn, model", plays: "counter", level: 3},
+  style: {air: true},
 }

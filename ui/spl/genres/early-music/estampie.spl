@@ -29,4 +29,5 @@ let genre = {
   melody: {style: "estampie"},
   percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
   drone: {sound: "Harmonium, model", plays: "drone", level: -13},
+  style: {air: false},
 }

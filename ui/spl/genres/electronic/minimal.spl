@@ -31,5 +31,5 @@ let genre = {
   bassline: {style: "minimal"},
   comping: {style: "minimal"},
   melody: {style: "process"},
-  style: {sound: "minimalism", mix: "AMBIENT", glue: 2},
+  style: {sound: "minimalism", mix: "AMBIENT", air: true, glue: 2},
 }

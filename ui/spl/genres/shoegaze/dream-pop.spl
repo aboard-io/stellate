@@ -33,5 +33,5 @@ let genre = {
     style: "guitar haze", by: {song: 3, tones: 1}, notes: [2, 5], shape: {falls: 3, arch: 1},
     leaps: 32,
   },
-  style: {sound: "shoegaze", mix: "DREAM POP"},
+  style: {sound: "shoegaze", mix: "DREAM POP", air: true},
 }

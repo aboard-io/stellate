@@ -1,0 +1,23 @@
+# @title Kürdî
+# @about Kürdî: a very small first step.
+
+let scale = {
+  name: "Kürdî",
+  kind: "makam",
+  place: "Turkey",
+  region: "West Asia",
+  who: "Singers, and players of tanbur, ney, kemençe, kanun and oud",
+  steps: [0, 91, 294, 498, 702, 792, 996],
+  names: ["Dügâh", "Kürdî", "Çargâh", "Neva", "Hüseyni", "Acem", "Gerdaniye"],
+  king: 4,
+  rests: [1, 4],
+  parts: ["Kürdî on 1", "Buselik on 4"],
+  phrases: [[1, 2, 3, 4], [4, 3, 2, 1]],
+  use: "Near the Phrygian scale. Above the octave the small step comes back.",
+  varies: "The values are those of the written theory, which cuts the octave in 53. Players are often measured somewhere else, most of all on the second and third notes.",
+  sure: "sources",
+  source: ["Wikipedia: Kürdî", "Wikipedia: Turkish makam"],
+}
+
+# hear it: this puts it in the song
+theory.use id="scale/turkey/kurdi" thing=scale play=true

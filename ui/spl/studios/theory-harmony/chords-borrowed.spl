@@ -1,0 +1,20 @@
+# @title A borrowed chord
+# @icon noteFlip
+# @order 8
+# @about A chord from the minor key, in a song that is major
+use "room"
+use "changes"
+
+let room = {
+  title: "A borrowed chord", surface: "changes", key: "C", manner: "broken", bpm: 88, band: {chords: "Tine piano, FM", bass: "Finger bass, model", tune: "Vibraphone, model"},
+  lesson: [
+    finding("The stranger", "One of these chords is not from this key. Press it.", ["I", "IV", "iv", "I"], [3], "That is iv, from C minor. In a major key players call it borrowed."),
+    bending("Borrow it yourself", "Lower the middle note of the third chord by one key.", ["I", "IV", "IV", "I"], 3, "F Ab C", "A became A flat. Only one note is borrowed, and the whole room darkens."),
+    with_keys(landing("A line that falls", "Play A, then A flat, then G as home comes.", ["I", "IV", "iv", "I"], ["G", "Ab", "A", "B"], [["A", 2], ["Ab", 3], ["G", 4]], 6, "Three keys side by side, going down. That line is why songwriters keep coming back to this chord.")),
+    in_manner(filling("Climb home", "Put ♭VI and ♭VII before the last home.", ["I", "", "", "I"], ["I", "IV", "bVI", "bVII", "V"], ["I", "bVI", "bVII", "I"], "Two major chords from the minor key, each a whole step under the next. Rock bands and film scores arrive this way."), "song"),
+    in_key(bending("A brighter end", "This one is minor. Raise the middle note of its last chord.", ["i", "iv", "V", "i"], 4, "A C# E", "Borrowed the other way: a major chord to end a minor piece. European church music did it long ago, and the name for it is a Picardy third."), "A"),
+    choosing("Hear it in a line", "Choose the one with a borrowed chord.", [way("First", ["I", "vi", "ii", "V"]), way("Second", ["I", "vi", "iv", "V"])], 2, "The third chord was iv where the other had ii. They share two of their three notes."),
+    from_chords(making("Your own", "Change two places or more. The last four chords here are borrowed.", ["I", "IV", "V", "vi", "iv", "bIII", "bVI", "bVII"], 2, [], "One is a shadow. If all of them are borrowed, you have moved into the minor key."), ["I", "vi", "IV", "I"]),
+    keeping("Add your chords to your song.", "One note from the other side, and back.")
+  ]
+}

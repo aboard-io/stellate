@@ -1,0 +1,20 @@
+# @title A raga that comes down another way
+# @icon studioEast
+# @order 6
+# @about Raga Desh: some notes are for climbing, others for coming down
+use "room"
+use "line"
+
+let room = {
+  title: "A raga that comes down another way", surface: "line",
+  lesson: [
+    over(on(begins(starting(singing("The way up", "Play Sa, Re, Ma, Pa, the high Ni, and Sa.", [1, 2, 4, 5, 8, 9], "Ga and Dha were passed by. The way up is the aroha, and in Desh it has five notes."), "bpm", 80), "scale/north-india/desh", "2@4 4@4 5@4 8@4 9@8 7@4 6@4 5@8 4@4 3@4 2@8 1@8"), "Flute, model"), 1, "Tanpura, synth"),
+    singing("The way down", "From the high Sa, play ni, Dha, Pa, Ma, Ga, Re, Sa.", [9, 7, 6, 5, 4, 3, 2, 1], "The way down is the avaroha. All seven notes are in it, and its ni is lower than the Ni you climbed with."),
+    with_line(leaving("Leave them out", "This climbs like a plain scale. Leave out Ga and Dha, notes 3 and 6.", [3, 6], "Now it climbs the way Desh does."), "1@4 2@4 3@4 4@4 5@4 6@4 8@4 9@20"),
+    with_line(moving("Come down on the low ni", "The second note is the climbing Ni. Bring it down one, to ni.", [[2, 7]], "Up by Ni, down by ni. In Desh each has its direction."), "9@8 8@8 6@4 5@8 4@4 3@4 2@12"),
+    with_line(sliding("Ma to Re", "Slide into Re, the third note, from Ma.", 3, 4, "The slide passes over Ga without stopping there. Listeners know Desh by this turn."), "5@4 4@8 2@12 3@4 0@4 1@16"),
+    with_line(waiting("Rest on Re", "Make both notes on Re wait.", 2, 2, "Re is the vadi. Desh is sung at night, and in songs of the rains."), "2@4 4@4 5@4 4@4 3@4 2@4 0@4 1@4"),
+    with_line(making("Make it yours", "Change three notes. The arrows by the names show which way each one goes.", 3, "You wrote with a rule that depends on where you are going."), "2@4 4@4 5@4 8@4 9@8 7@4 6@4 5@4 4@4 3@4 2@12"),
+    keeping("Add your Desh to your song.", "A scale is a ladder. A raga says which rungs to use on the way up.")
+  ]
+}

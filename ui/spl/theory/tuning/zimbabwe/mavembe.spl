@@ -1,0 +1,20 @@
+# @title Mavembe
+# @about Mavembe: a mbira tuning near the Phrygian mode.
+
+let tuning = {
+  name: "Mavembe",
+  kind: "tuning",
+  place: "Zimbabwe",
+  region: "Africa",
+  who: "Shona players of the mbira dzavadzimu",
+  steps: [0, 100, 300, 500, 700, 800, 1000],
+  names: ["1", "2", "3", "4", "5", "6", "7"],
+  phrases: [[1, 3, 5, 8, 5, 3]],
+  use: "It is also called Gandanga. A lower one of the same shape is Nemakonde.",
+  varies: "These are the nearest keys of a piano. Real sets differ from them and from each other, for each maker tunes by ear.",
+  sure: "varies",
+  source: ["Wikipedia: Mbira"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/zimbabwe/mavembe" thing=tuning play=true

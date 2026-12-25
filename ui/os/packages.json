@@ -52,7 +52,11 @@
     "S88Rhythm",
     "S88Abc",
     "S88Automata",
-    "S88World"
+    "S88World",
+    "S88Line",
+    "S88Changes",
+    "S88ChordHelp",
+    "S88Chance"
    ],
    "uses": [
     "engine"
@@ -67,7 +71,11 @@
     "rhythm.js",
     "abc.js",
     "automata.js",
-    "world.js"
+    "world.js",
+    "line.js",
+    "changes.js",
+    "chord-help.js",
+    "chance.js"
    ]
   },
   {
@@ -144,6 +152,7 @@
     "S88Company",
     "S88Ensemble",
     "S88Scales",
+    "S88Shelf",
     "S88Comping",
     "S88CompingStyles",
     "S88Flow",
@@ -154,6 +163,7 @@
    ],
    "uses": [
     "engine",
+    "music",
     "doc"
    ],
    "files": [
@@ -168,6 +178,7 @@
     "generators/comping.js",
     "generators/beat.js",
     "generators/flow.js",
+    "generators/shelf.js",
     "generators/scales.js",
     "generators/ensemble.js",
     "generators/company.js",
@@ -453,6 +464,11 @@
     "room-surfaces.js",
     "rhythm-room.js",
     "voices-room.js",
+    "pitch-room.js",
+    "line-room.js",
+    "chords-room.js",
+    "colour-room.js",
+    "chance-room.js",
     "dj.js",
     "dnb.js",
     "tape.js",

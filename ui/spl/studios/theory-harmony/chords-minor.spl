@@ -1,0 +1,20 @@
+# @title Minor
+# @icon piano
+# @order 3
+# @about One note, one key lower, and the light changes
+use "room"
+use "changes"
+
+let room = {
+  title: "Minor", surface: "changes", key: "C", manner: "broken", bpm: 92, band: {chords: "Felt piano, sampled", bass: "Upright bass, model"},
+  lesson: [
+    choosing("Two lights", "Hear both. Choose the minor one, which many people hear as darker.", [way("First", ["I", "IV", "I", "V"]), way("Second", ["i", "iv", "i", "v"])], 2, "The first is major and the second is minor. The home note is C in both."),
+    bending("One key lower", "Lower the middle note by one key.", ["I"], 1, "C Eb G", "One note moved by one key, and major became minor. That middle note is the third."),
+    in_key(bending("And back up", "Raise the middle note by one key.", ["i"], 1, "D F# A", "Now it is major. The outer two notes did not move, and by themselves they are neither."), "D"),
+    finding("Hear the minor one", "Four chords go round, and one is minor. Press it.", ["I", "IV", "vi", "V"], [3], "That is vi. A major key has minor chords inside it: ii, iii and vi. Small letters say minor."),
+    in_key(filling("Home is minor", "Put iv and v between the two homes.", ["i", "", "", "i"], ["i", "iv", "v"], ["i", "iv", "v", "i"], "Here all three chords are minor, and home is A."), "A"),
+    choosing("One set of keys, two homes", "Both use only white keys. Choose the one that rests on A minor.", [way_in("First", "A", ["i", "iv", "bVII", "i"]), way_in("Second", "C", ["I", "IV", "V", "I"])], 1, "C major and A minor share all their notes. What you return to decides which of them you are in."),
+    in_key(from_chords(making("Your own", "Change two places or more, and end on i.", ["i", "iv", "v", "bVI", "bVII", "bIII"], 2, ["i"], "Is minor sad? In some places people are taught so. Elsewhere they dance at weddings to it."), ["i", "i", "i", "i"]), "A"),
+    keeping("Add your minor chords to your song.", "Major and minor differ by one key, in the middle.")
+  ]
+}

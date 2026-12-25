@@ -37,5 +37,5 @@ let genre = {
   melody: {
     style: "lounge", by: {song: 2, riff: 2}, held: 95, rests: 32, chromatic: 12,
   },
-  style: {sound: "goth", mix: "GOTH"},
+  style: {sound: "goth", mix: "GOTH", air: true},
 }

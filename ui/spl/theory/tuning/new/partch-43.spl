@@ -1,0 +1,25 @@
+# @title Partch, forty-three
+# @about Partch, forty-three: forty-three steps from ratios of numbers up to eleven.
+
+let tuning = {
+  name: "Partch, forty-three",
+  kind: "tuning",
+  place: "United States",
+  region: "New",
+  who: "Harry Partch, who built the instruments for it and wrote Genesis of a Music, 1947",
+  steps: [0, 21.506, 53.273, 84.467, 111.731, 150.637, 165.004, 182.404, 203.91, 231.174, 266.871, 294.135,
+    315.641, 347.408, 386.314, 417.508, 435.084, 470.781, 498.045, 519.551, 551.318, 582.512, 617.488, 648.682,
+    680.449, 701.955, 729.219, 764.916, 782.492, 813.686, 852.592, 884.359, 905.865, 933.129, 968.826, 996.09,
+    1017.596, 1034.996, 1049.363, 1088.269, 1115.533, 1146.727, 1178.494],
+  ratios: ["1/1", "81/80", "33/32", "21/20", "16/15", "12/11", "11/10", "10/9", "9/8", "8/7", "7/6", "32/27",
+    "6/5", "11/9", "5/4", "14/11", "9/7", "21/16", "4/3", "27/20", "11/8", "7/5", "10/7", "16/11", "40/27", "3/2",
+    "32/21", "14/9", "11/7", "8/5", "18/11", "5/3", "27/16", "12/7", "7/4", "16/9", "9/5", "20/11", "11/6", "15/8",
+    "40/21", "64/33", "160/81"],
+  phrases: [[1, 15, 26, 35]],
+  use: "He wanted steps fine enough to follow a speaking voice, and chords of six notes that lie still.",
+  sure: "sources",
+  source: ["Wikipedia: Harry Partch", "The forty-three ratios: the program's drone tunings"],
+}
+
+# hear it: this puts it in the song
+theory.use id="tuning/new/partch-43" thing=tuning play=true

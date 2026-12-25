@@ -28,4 +28,5 @@ let genre = {
   bassline: {style: "pop bass"},
   comping: {style: "big chords"},
   melody: {style: "dance pop"},
+  style: {air: true},
 }

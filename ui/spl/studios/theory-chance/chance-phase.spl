@@ -1,0 +1,20 @@
+# @title Out of step
+# @icon fold
+# @order 4
+# @about Two players, one short line, and what happens when one moves ahead
+use "room"
+use "rules"
+
+let room = {
+  title: "Out of step", surface: "chance", thing: "Out of step",
+  lesson: [
+    starts(shown(reaching("One note ahead", "Two players play the same twelve notes together. Move the second one note ahead.", ["shift"], "shift", 1, "Nobody changed a note. Yet it sounds like a new pattern."), [choose("shift", 1)], 4), "phase", {}),
+    given(shown(trying("All the way round", "Go on, one note at a time, until you have heard all twelve places. Stay a little at each.", ["shift"], "shift", 12, "places", "Twelve patterns out of one line, and then they are together again."), [choose("shift", 2), choose("shift", 3), choose("shift", 4), choose("shift", 5), choose("shift", 6), choose("shift", 7), choose("shift", 8), choose("shift", 9), choose("shift", 10), choose("shift", 11), choose("shift", 0)], 2), {}),
+    given(shown(reaching("The other way about", "The second player is three ahead. Find the place where the first is three ahead.", ["shift"], "shift", 9, "Nine ahead is the same as three behind. The two have changed places."), [choose("shift", 2), choose("shift", 1), choose("shift", 0), choose("shift", 11), choose("shift", 10), choose("shift", 9)], 4), {shift: 3}),
+    given(shown(reaching("The tune on top", "Listen to the highest notes only. Then bring them out.", ["tops"], "tops", 1, "Nobody plays that tune. Your ear makes it from the top notes of both."), [choose("tops", 1)], 6), {shift: 9, tops: 0}),
+    given(shown(reaching("Most alike", "Find the place where the two play the same note most often. Twelve ahead does not count.", ["shift"], "most", 1, "Six ahead, and half the notes meet. Such places sound calm, and the others busy."), [choose("shift", 3), choose("shift", 4), choose("shift", 5), choose("shift", 6)], 4), {shift: 2, tops: 0}),
+    given(by_hand(shown(counting("Your own line", "Change four notes or more of the line.", ["shift"], "changed", 4, "changed", "The second player took your changes at once: there is only one line."), [move("put", 0, 2), move("put", 3, 0), move("put", 6, 5), move("put", 9, 0)], 4)), {shift: 2}),
+    given(shown(also(counting("Make a piece", "Choose four places in the order you like, and add each to the piece.", ["shift", "add", "drop"], "parts", 4, "parts", "Each part plays three times. The whole piece is one line and four numbers."), {most: {fact: "kinds", n: 3, word: "different"}}), [choose("shift", 0), move("add", -1, -1), choose("shift", 1), move("add", -1, -1), choose("shift", 5), move("add", -1, -1), choose("shift", 6), move("add", -1, -1)], 8), {parts: [], shift: 0}),
+    taking("Add your piece to your song.", "This is called phasing. Steve Reich found it with two tape loops in 1965, and wrote Piano Phase for two players in 1967. There the second player slides ahead little by little.")
+  ]
+}

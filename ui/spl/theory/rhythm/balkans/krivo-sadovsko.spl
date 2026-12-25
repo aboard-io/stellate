@@ -1,0 +1,27 @@
+# @title Krivo Sadovsko horo
+# @about Krivo Sadovsko horo: a dance of thirteen quick counts, 2 + 2 + 2 + 3 + 2 + 2.
+use "world"
+
+let rhythm = {
+  name: "Krivo Sadovsko horo",
+  native: "криво садовско хоро",
+  said: "krivo is crooked",
+  kind: "dance",
+  place: "Bulgaria",
+  region: "Europe",
+  who: "Dancers, and the tapan (a two-headed drum) that leads them",
+  pulses: 13,
+  groups: [2, 2, 2, 3, 2, 2],
+  step: 2,
+  tempo: 420,
+  strokes: "dum - | tak - | tak - | dum - ka | tak - | tak -",
+  hits: tapan_strokes(),
+  kit: tapan(),
+  use: "Six steps with the long one fourth. It is a kopanitsa with one more short step at the start.",
+  varies: "The drummer's strokes are free. One source counts it in fourteen.",
+  sure: "varies",
+  source: ["Wikipedia: Aksak"],
+}
+
+# hear it: this puts it in the song
+theory.use id="rhythm/balkans/krivo-sadovsko" thing=rhythm play=true

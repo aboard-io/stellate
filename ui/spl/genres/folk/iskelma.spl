@@ -35,5 +35,5 @@ let genre = {
     style: "enka", notes: [5, 8], shape: {falls: 3, arch: 2}, leaps: 34, chromatic: 14,
     figures: [[1, -1, -1], [-1, -1, -1]],
   },
-  style: {sound: "folk", mix: "SCHLAGER", glue: 3},
+  style: {sound: "folk", mix: "SCHLAGER", air: true, glue: 3},
 }

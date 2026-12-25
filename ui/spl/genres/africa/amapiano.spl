@@ -42,5 +42,5 @@ let genre = {
     rests: 36, leaps: 28,
   },
   percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 1},
-  style: {sound: "house", mix: "HOUSE", glue: 5},
+  style: {sound: "house", mix: "HOUSE", air: true, glue: 5},
 }

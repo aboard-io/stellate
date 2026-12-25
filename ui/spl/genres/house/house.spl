@@ -4,11 +4,12 @@ let genre = {
   name: "HOUSE", from: "DISCO", group: "HOUSE", year: 1984, place: "Chicago", tempo: [118, 128],
   feel: {swing: 55},
   key: ["A", "F", "C", "D"],
+  theory: {rhythm: "rhythm/caribbean/son-clave-3-2"},
   harmony: {
     verse: [[1, 1, 4, 4], [1, 4, 1, 4], [1, 7, 4, 4]], chorus: [[4, 5, 1, 1], [1, 3, 4, 5]],
     bridge: [[4, 4, 1, 1], [1, 1, 1, 1]],
   },
-  timeline: {steps: [0, 3, 6, 10, 12], follow: 45},
+  timeline: {follow: 45},
   dials: {
     layers: 40, dropouts: 15, octaves: 0, strum: none, pushes: none, fills: none, claps: 20,
     stomp: 0, pocket: 55, swells: none, space: 50,
@@ -38,7 +39,7 @@ let genre = {
   comping: {style: "house piano"},
   melody: {style: "club voice"},
   percussion: {sound: "Hand drum kit, model", plays: "congas", level: -4},
-  style: {sound: "house", mix: "HOUSE"},
+  style: {sound: "house", mix: "HOUSE", air: true},
 }
 
 let reading = {

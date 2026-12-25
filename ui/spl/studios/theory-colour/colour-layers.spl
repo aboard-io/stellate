@@ -1,0 +1,20 @@
+# @title Layers
+# @icon layers
+# @order 7
+# @about Low and slow, high and quick: how a Javanese gamelan stays clear with so many players
+use "room"
+use "scoring"
+
+let room = {
+  title: "Layers", surface: "colour",
+  lesson: [
+    start_with(opens_with(leaving_only("Add the plain tune", "The gong is alone. Bring in the balungan.", ["BALUNGAN", "GONG"], "The gong marks the round, and the balungan has the tune in plain notes. This is how a gamelan in Central Java is built."), "colour/java/layers"), "hear", ["GONG"]),
+    leaving_only("Twice as quick", "Bring in the bonang.", ["BONANG", "BALUNGAN", "GONG"], "It plays two notes to each note of the tune."),
+    leaving_only("Twice as quick again", "Bring in the gender.", ["GENDER", "BONANG", "BALUNGAN", "GONG"], "Four notes to each one. The higher an instrument is, the more it plays."),
+    start_with(placing_octave("Give it its place", "The gender is mixed up with the tune. Move it up into the green field.", "GENDER", 68, 84, "High and quick, low and slow. So four layers are clear at once."), "octave", {GENDER: -1}),
+    layering("One after another", "Let the bonang in from the second line on, and the gender in the last two.", {BONANG: [2, 3, 4], GENDER: [3, 4]}, "Each time something quicker comes in, the music opens up. The tune has not changed."),
+    start_with(start_with(weighing("Hear the tune", "The bonang covers the tune. Turn it down to between 40 and 60.", "BONANG", 40, 60, "Every layer is wanted, and none should cover another. Players in Java listen for the whole."), "layers", {BONANG: [1, 2, 3, 4], GENDER: [1, 2, 3, 4]}), "level", {BONANG: 100}),
+    may_layer(making_own("Your own layers", "Choose who plays in which line.", 3, "Leaving someone out changes the sound as much as bringing someone in."), ["GENDER", "BONANG", "BALUNGAN"]),
+    keeping_piece("Add your layers to your song.", "A dance track has the same plan: a slow bass, chords, and quick hats on top.")
+  ]
+}

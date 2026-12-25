@@ -17,4 +17,5 @@ let genre = {
   bassline: {style: "drone and pulse"},
   comping: {style: "heterophony"},
   melody: {style: "lute rolls"},
+  style: {air: false},
 }

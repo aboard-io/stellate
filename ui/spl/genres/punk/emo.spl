@@ -27,4 +27,5 @@ let genre = {
     notes: [5, 9], rests: 24, shape: {rises: 2, arch: 1, late: 2}, leaps: 36,
     phrases: {abcd: 1, abac: 2},
   },
+  style: {air: false},
 }
