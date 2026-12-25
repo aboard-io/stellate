@@ -724,7 +724,12 @@ private:
     Looper looper;
     TapeTable table;
     std::vector<float> tableIn, tableOut;
-    void playTable(int n, float* const* sl, float* const* sr2);
+    TapeWind tapeWind;               // (what the Table does to the tape that stands on it)
+    tabletop::Reel reel;             // the tape of this block, for the Table. tableOn: that Table, or null
+    std::vector<float> reelIn;
+    const tabletop::Spec* tableOn = nullptr;
+    void playTable(int n);           // the heads, before the tracks: a Table may have the tape on it
+    void sendTable(int n, float* const* sl, float* const* sr2);
     void recordTable(int n, const float* mainL, const float* mainR);
     LossReturn lossReturn;
     std::vector<float> loopBuf, lossBuf;

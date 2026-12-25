@@ -318,9 +318,10 @@ function solve(table, ids) {
   const l0 = bend(0, 0.5, 1); visits[0] = { id: V[0].id, k: V[0].k, s: V[0].s, l: V[0].l, own: V[0].own, i: 0, from: -l0, len: 2 * l0, begins: begins(T, 0), arc: V[0].arc };
   for (let i = 0; i < m; ++i) {
     const j = (i + 1) % m, [x0, y0] = foot(T, V[i], V[i].dir), [x1, y1] = foot(T, V[j], V[i].dir), z0 = H ? H[i][1] : MID, z1 = H ? H[j][0] : MID, len = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
-    parts.push({ arc: false, k: -1, x0, y0, x1, y1, z0, z1, from, len, ...(H && hung(T, i) ? { hung: len > 4 && airs < 24 ? ++airs : -1, sag: sagOf(len, z0, z1, by) } : {}) }); from += len;
+    parts.push({ arc: false, k: -1, x0, y0, x1, y1, z0, z1, from, len, ...(H && hung(T, i) ? { hung: len > 4 && airs < 24 ? ++airs : -1, sag: sagOf(len, z0, z1, by) } : len > 14 ? { low: 1 } : {}) }); from += len;
     if (j) { const start = from, l = bend(j, 0, 1); visits.push({ id: V[j].id, k: V[j].k, s: V[j].s, l: V[j].l, own: V[j].own, i: j, from: start, len: l, begins: begins(T, j), arc: V[j].arc }); } else bend(0, 0, 0.5);
   }
+  for (const p of parts) if (p.low) { if (airs < 24) p.low = ++airs; else delete p.low; } // (along the table, a wind only: after those that hang)
   const length = from || 1; let o = (table.start || 0) % length; if (o < 0) o += length;
   if (o > 1e-9) { // (the loop's beginning is not on its first bend: turned round to it)
     let i = parts.findIndex(p => p.from + p.len > o + 1e-12); if (i < 0) i = 0; const p = parts[i], f = p.len > 0 ? Math.max(0, (o - p.from) / p.len) : 0, sag = p.sag || 0, z = p.z0 + (p.z1 - p.z0) * f - 4 * sag * f * (1 - f), [a, b] = p.arc ? [{ ...p, len: p.len * f, turn: p.turn * f, z1: z }, { ...p, len: p.len * (1 - f), a: p.a + p.turn * f, turn: p.turn * (1 - f), z0: z }] : [{ ...p, len: p.len * f, x1: p.x0 + (p.x1 - p.x0) * f, y1: p.y0 + (p.y1 - p.y0) * f, z1: z, ...(sag ? { sag: sag * f * f } : {}) }, { ...p, len: p.len * (1 - f), x0: p.x0 + (p.x1 - p.x0) * f, y0: p.y0 + (p.y1 - p.y0) * f, z0: z, ...(sag ? { sag: sag * (1 - f) * (1 - f) } : {}) }];

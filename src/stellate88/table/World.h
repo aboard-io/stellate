@@ -2,6 +2,7 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
+#include "../TapeWind.h"
 
 namespace s88 {
 namespace tabletop {
@@ -11,6 +12,15 @@ struct Put {
     const Kind* kind = nullptr;
     float x = 0, y = 0, turn = 0;
     float dial[MOST_DIALS] = {};
+};
+
+// the song's loop of tape for this block, for the one thing that is its box (Tape.h): what the heads play, and what is led to it
+struct Reel {
+    const float *l = nullptr, *r = nullptr;
+    float *inL = nullptr, *inR = nullptr;
+    TapeWind* wind = nullptr;
+    uint64_t first = 0;              // the block's first sample, counted from when the engine began
+    float peak = 0;
 };
 
 struct Knock { int due = 0, to = -1; float how = 0; int deep = 0; };
@@ -125,6 +135,9 @@ public:
     }
 
     // ---- the table's own, below here
+    const Reel* reel = nullptr;      // null where the song has no tape, or nobody is listening
+    int reelAt = 0;                  // how far into the block this is
+    void toTape(Vec wind_, float shake) { if (reel && !silent) reel->wind->put(reel->first + uint64_t(reelAt), wind_.x, wind_.y, shake); }
     static constexpr int MOST_KNOCKS = 64, MOST_HITS = 32;
     struct Hit { int thing, note; float how; double pos16; } hits[MOST_HITS];
     Knock knocks[MOST_KNOCKS];

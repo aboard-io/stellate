@@ -287,7 +287,7 @@ function make(canvas) {
     });
     if (on && S.now.knocks) for (let i = 0; i + 2 < S.now.knocks.length; i += 3) if (S.now.knocks[i]) srcs.push(S.now.knocks[i], S.now.knocks[i + 1], S.now.knocks[i + 2]);
     if (on && S.now.rubs) S.path.rubs.forEach((r, i) => { const d = S.now.rubs[i]; if (d) srcs.push(r.at, d * 2, 0, r.on, d * 2, 0); });
-    if (on && S.now.sways) S.path.parts.forEach(q => { if (q.hung > 0) S.sways.set([q.from / L, (q.from + q.len) / L, S.now.sways[q.hung - 1] || 0], (q.hung - 1) * 3); });
+    if (on && S.now.sways) S.path.parts.forEach(q => { const no = q.hung > 0 ? q.hung : q.low; if (no) S.sways.set([q.from / L, (q.from + q.len) / L, S.now.sways[no - 1] || 0], (no - 1) * 3); });
     S.bows.set(bows.slice(0, 32)); S.pokes.set(pokes.slice(0, 32)); S.srcs.set(srcs.slice(0, 36));
   };
 

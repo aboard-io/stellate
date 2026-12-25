@@ -52,7 +52,7 @@ struct TapePath {
     struct Disc { float x, y, r; int thing; } disc[tapeThings + tapeHeads];
     struct More { int k; double at; } more[tapeMore]; // a log the tape meets a second time
     struct Rub { int k; double at, on; float len, press; int dir, face; } rub[tapeRubs]; // the tape lying on itself: S88TapePath.rubs says what each is
-    struct Hung { double at; float len, sag; } hung[tapeHung]; // a free length in the air: its middle, how long it is, how far it sags
+    struct Hung { double at; float len, sag, nx, ny; bool low; } hung[tapeHung]; // a free length in the air: its middle, how long it is, how far it sags, which way it faces. After those that hang, the long ones that run along the table (low), which only a wind moves
     int lines = 0, discs = 0, mores = 0, rubs = 0, hungs = 0;
     float pull = 1; // how tight the tape is, against a table's with no weight in it
     bool over[tapeThings] = {}; // the tape there lies on other tape, not against the thing itself
@@ -84,7 +84,7 @@ struct TapeMotion {
     struct Crumple { int k = -1; float cm = 0, press = 0; uint32_t seed = 0; } crumple; // (one made in this step, for the tape to keep)
 
     void start(const TapeThing* t); // as it was put down
-    struct Step { double dt, cm, laps, song, sixteenth; bool playing, rests; uint32_t seed; const TapeFlick* flick; int flicks; }; // cm: the tape's speed. song: where it is, in sixteenths; sixteenth: how long one is. rests: held
+    struct Step { double dt, cm, laps, song, sixteenth; bool playing, rests; uint32_t seed; const TapeFlick* flick; int flicks; float wind[2] = {}, knock = 0; }; // cm: the tape's speed. song: where it is, in sixteenths; sixteenth: how long one is. rests: held
     void step(const Step& s, const TapeThing* t, const TapePath& p, const TapeFloor& f);
     double shift(double at, const TapeThing* t, const TapePath& p, float* slack = nullptr) const; // cm
     bool fresh = true;  // not begun yet: the first step puts everything where it starts

@@ -1,0 +1,16 @@
+# The tape machine: the song's loop of tape, its posts and its heads, set out round a small box that strings go to.
+# @title Tape machine
+# @about The song's own loop of tape. Lead a sound in, and let it go round.
+thing tape v1
+  native tape
+  stands 11 15 7
+  weighs 1500
+  price 3
+  only one
+  in "Onto the tape"
+  out "What the heads hear"
+  when knocked "Its long lengths jump, and the pitch with them."
+  when blown "The tape sways where it runs free, and the pitch sways with it."
+  when wet "Nothing."
+  when tied "What a string leads in is recorded in place of the song. What it leads out is no longer heard by the microphones."
+  when alone "It goes round, and wears a little each time."

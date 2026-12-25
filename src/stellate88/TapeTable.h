@@ -14,6 +14,7 @@
 #include "TapeAir.h"
 #include "TapeWalk.h"
 #include "TapeNight.h"
+#include "TapeWind.h"
 #include <algorithm>
 #include <atomic>
 #include <cstddef>
@@ -159,6 +160,8 @@ public:
         double p0 = 0, sps = 1; // the song's place at the block's first sample (sixteenths), samples a sixteenth
         int n = 0;
         double sr = 48000;
+        uint64_t at = 0;              // the block's first sample, counted from when the engine began
+        const TapeWind* wind = nullptr; // a Table has it standing on it: the air there, and the knocks
     };
     void prepare(double sr, int maxBlock); // (off the audio thread)
     // RECORD, LOAD and ARM hand a reel over; the one before is done with once current() is the new one
@@ -266,7 +269,7 @@ private:
     double drive(const Ctx& c, const TableSettings& s, int i, double r0, double steps, bool turning, bool capturing); // the motor and the hand: how far it runs in this sample
     void loose(HeadRt& h, double u) { h.old = h.now; h.now = Reader {}; h.oldU = u; h.fade = h.old.base >= 0 ? fadeN : 0; h.run = 0; }
     void later(const TableSettings& s, long frames, double r); // the tape runs on, seen only by what wears it
-    void motion(const Ctx& c, const TableSettings& s, double dt, double cm, double song, bool heads);
+    void motion(const Ctx& c, const TableSettings& s, double dt, double cm, double song, bool heads, int i = 0); // (i: the sample of the block)
     void meet(const TableSettings& s); // the second meetings
     void past(const TableSettings& s, int k, bool wears, bool stands); // thing k: the places that went by it
     void rubbed(const TableSettings& s, bool wears); // the places where the tape lies on itself

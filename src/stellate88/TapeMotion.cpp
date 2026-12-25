@@ -60,14 +60,19 @@ void TapePath::make(const TapeThing* t, const TapeHead* heads, const int* way, i
         a = b;
     }
     for (int i = 0; i < n; ++i) v[i].len = s88m::hypot(v[i].arc * wide(v[i]), v[i].z1 - v[i].z0);
+    struct Low { double at; float len, nx, ny; } lows[tapeLines]; int nLow = 0;
     double from = v[0].len / 2; v[0].from = -from;
     for (int i = 0; i < n; ++i) {
         const int j = (i + 1) % n; const double len = s88m::hypot(run[i], v[j].z0 - v[i].z1);
         line[lines++] = { float(x[i][0]), float(x[i][1]), float(x[i][2]), float(x[i][3]), float(run[i]), from, from + len, float(v[i].z1), float(v[j].z0) };
-        if ((tapeHangs(t[v[i].k].kind) || tapeHangs(t[v[j].k].kind)) && len > 4 && hungs < tapeHung) hung[hungs++] = { from + len / 2, float(len), std::clamp(0.0044f * float(len * len) / (8 * 30 * pull), 0.f, 0.7f * std::max(0.f, float(v[i].z1 + v[j].z0) / 2 - 5.3f)) };
+        const float nx = float((x[i][3] - x[i][1]) / std::max(1e-6, run[i])), ny = float(-(x[i][2] - x[i][0]) / std::max(1e-6, run[i]));
+        const bool air = tapeHangs(t[v[i].k].kind) || tapeHangs(t[v[j].k].kind);
+        if (!air && len > 14) lows[nLow++] = { from + len / 2, float(len), nx, ny };
+        if (air && len > 4 && hungs < tapeHung) hung[hungs++] = { from + len / 2, float(len), std::clamp(0.0044f * float(len * len) / (8 * 30 * pull), 0.f, 0.7f * std::max(0.f, float(v[i].z1 + v[j].z0) / 2 - 5.3f)), nx, ny, false };
         from += len; if (j) { v[j].from = from; from += v[j].len; } else from += v[0].len / 2;
     }
     length = float(from);
+    for (int i = 0; i < nLow && hungs < tapeHung; ++i) hung[hungs++] = { lows[i].at, lows[i].len, 0, lows[i].nx, lows[i].ny, true };
     const auto place = [&](double d) { d = (d - start) / from; return d - std::floor(d); };
     for (int i = 0; i < hungs; ++i) hung[i].at = place(hung[i].at);
     int cut = -1; const int lines0 = lines; // (the line the loop begins on is two)
@@ -317,10 +322,13 @@ void TapeMotion::step(const Step& s, const TapeThing* t, const TapePath& p, cons
     for (int i = 0; i < tapeHung; ++i) {
         Sway& q = sway[i];
         if (i >= p.hungs || dt > 0.0005f) { q = Sway {}; continue; }
+        // the wind on its broad side, as tall as it is drawn: half the air's weight, by its speed twice, over how tight it is
+        const float across = s.rests ? 0.f : s.wind[0] * p.hung[i].nx + s.wind[1] * p.hung[i].ny, pushed = std::clamp(1.4e-8f / p.pull * across * std::fabs(across) * p.hung[i].len * p.hung[i].len, -4.f, 4.f);
+        if (p.hung[i].low && pushed == 0 && s.knock <= 0 && std::fabs(q.d) < 1e-4f && std::fabs(q.v) < 1e-3f) { q = Sway {}; continue; }
         any = true;
         const float l = p.hung[i].len, hz = std::min(9.f, 2590 * std::sqrt(p.pull) / (2 * std::max(20.f, l))), w = float(TAU) * hz; // sqrt(T / density): 2590 cm a second at thirty grams
-        const float air = s.rests ? 0.f : 1.1f * std::sqrt(std::min(4.f, l / 200) / p.pull) * breeze(s.seed + 401 + uint32_t(i), float(time * 0.9 - std::floor(time * 0.9 / 4096) * 4096));
-        q.v += (-w * w * (q.d - air) - 0.10f * w * q.v) * dt + (hit * 9 + chip * 3) / p.pull * (i & 1 ? -1 : 1); q.v = std::clamp(q.v, -120.f, 120.f); q.d = std::clamp(q.d + q.v * dt, -5.f, 5.f);
+        const float air = pushed + (s.rests || p.hung[i].low ? 0.f : 1.1f * std::sqrt(std::min(4.f, l / 200) / p.pull) * breeze(s.seed + 401 + uint32_t(i), float(time * 0.9 - std::floor(time * 0.9 / 4096) * 4096)));
+        q.v += (-w * w * (q.d - air) - 0.10f * w * q.v) * dt + (s.knock * 60 + (p.hung[i].low ? 0.f : hit * 9 + chip * 3)) / p.pull * (i & 1 ? -1 : 1); q.v = std::clamp(q.v, -120.f, 120.f); q.d = std::clamp(q.d + q.v * dt, -5.f, 5.f);
     }
     // what is heard of a blow itself: the tape and the table, struck
     if (dt > 0.0005f) { ty = tv = cy = cv = thump = tick = 0; still = !any; return; } // (laps gone by unheard)
