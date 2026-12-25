@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Prelude", bars: 8, with: ["drums", "bass", "chords", "texture", "voice", "percussion"]}, {role: "chorus", name: "Mukhda", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "voice"]}, {role: "verse", name: "Interlude", bars: 8, with: ["drums", "bass", "chords", "texture", "voice", "percussion"]}, {role: "verse", name: "Antara", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "voice"]}, {role: "chorus", name: "Mukhda", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "bridge", name: "Interlude", bars: 8, with: ["drums", "bass", "chords", "voice"]}, {role: "verse", name: "Antara, he sings", bars: 16, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "counter", "voice"]}, {role: "chorus", name: "Mukhda, both", bars: 16}, {role: "outro", name: "Strings", bars: 4, tempo: [96, 74]}],
+    sections: [{role: "verse", name: "Prelude", bars: 8, with: ["drums", "bass", "chords", "texture", "voice", "percussion"]}, {role: "chorus", name: "Mukhda", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "verse", name: "Interlude", bars: 8, with: ["drums", "bass", "chords", "texture", "voice", "percussion"]}, {role: "verse", name: "Antara", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "chorus", name: "Mukhda", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "voice"]}, {role: "bridge", name: "Interlude", bars: 8, with: ["drums", "bass", "chords", "voice"]}, {role: "verse", name: "Antara, he sings", bars: 16, with: ["drums", "bass", "chords", "percussion", "counter", "voice"]}, {role: "chorus", name: "Mukhda, both", bars: 16}, {role: "outro", name: "Strings", bars: 4, tempo: [96, 74]}],
   },
   dials: {trills: 8, melisma: 10, slides: 24, busy: 52, swells: 22, touch: 60},
   drums: {
@@ -19,14 +19,14 @@ let genre = {
     bell: [{at: 0, hard: true}, 2, 12],
     always: {bell: [0, 2, 12]},
     then: [{rim: [0, 3, 4, 6, 8, 11, 12, 14], bell: [0, 2, 10, 12]}],
-    steady: true, kit: "World kit, model", level: 31, pan: 8, reverb: 18,
+    steady: true, kit: "World kit, model", level: 8, pan: 8, reverb: 18,
   },
   beat: {style: "hand drums"},
   bass: {
     sound: "Double bass, model", player: "DOUBLE BASS", level: 8, reverb: 10,
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: 10, pan: -12, reverb: 28,
+    sound: "String section, sampled", player: "STRINGS", level: 4, pan: -12, reverb: 28,
   },
   lead: {
     sound: "Soprano, sung", player: "SHE SINGS", sings: "RAGA", level: 3, pan: 4, echo: 8,
@@ -38,7 +38,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {kick: [0, {at: 10, chance: 60}], tom: [3, 6, 11, 14], open_hat: [4, 12]},
-    player: "DHOLAK", level: 14,
+    player: "DHOLAK", level: 10,
   },
   texture: {
     sound: "Mandolin, model", plays: "arpeggio", player: "MANDOLIN", level: -13,

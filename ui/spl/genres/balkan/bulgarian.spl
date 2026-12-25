@@ -26,7 +26,7 @@ let genre = {
   },
   lead: {
     sound: "Soprano quartet, sung", player: "SOPRANOS", phrases: "long", sings: "FOLK",
-    level: 7, pan: 10, reverb: 30,
+    level: 4, pan: 10, reverb: 30,
   },
   bassline: {style: "asymmetric"},
   comping: {style: "asymmetric"},

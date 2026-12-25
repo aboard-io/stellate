@@ -2,6 +2,7 @@
 # leaves open, and a verse is as long as the singer needs it.
 let genre = {
   name: "DELTA BLUES", from: "FIELD HOLLER", year: 1929, place: "Clarksdale", tempo: [96, 112],
+  meter: "4/4",
   feel: {swing: 66, loose: true},
   key: ["E", "G", "A"], scale: "mixolydian",
   harmony: {
@@ -13,9 +14,7 @@ let genre = {
   },
   form: {
     plan: "blues", energy: "rise",
-    even: false,
     sections: [{role: "verse", name: "Guitar", bars: 4, with: ["bass", "chords", "percussion"]}, {role: "verse", name: "First verse", bars: 12}, {role: "bridge", name: "Second verse", bars: 13}, {role: "verse", name: "Third verse", bars: 12, tempo: 103}, {role: "chorus", name: "Slide", bars: 11, with: ["bass", "percussion", "counter", "chords"], tempo: 105}, {role: "verse", name: "Fourth verse", bars: 12, tempo: 108}, {role: "tag", name: "Last line", bars: 2, tempo: 104}],
-    key_change: 0,
   },
   practice: none,
   dials: {
@@ -25,7 +24,7 @@ let genre = {
   drums: {reverb: 9},
   bass: {sound: "Steel guitar, model", player: "THUMB", level: 3, reverb: 12},
   chords: {
-    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 10, pan: -8,
+    sound: "Steel guitar, model", player: "GUITAR", plays: "chords", level: 4, pan: -8,
     reverb: 14,
   },
   lead: {
@@ -37,10 +36,10 @@ let genre = {
     style: "blues", by: {riff: 2, answer: 2}, held: 70, range: [-5, 6], repeats: 34,
   },
   percussion: {
-    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: -10,
+    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 1,
   },
   counter: {
-    sound: "Steel guitar, model", plays: "answers", player: "SLIDE", level: 24,
+    sound: "Steel guitar, model", plays: "answers", player: "SLIDE", level: 4,
   },
   style: {glue: 3},
 }

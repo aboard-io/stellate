@@ -31,7 +31,7 @@ let genre = {
     sound: "Trombone, model", plays: "held", player: "TROMBONES", octave: -1, level: 0,
   },
   counter: {
-    sound: "Alto trio, sung", plays: "thirds", player: "ALTO, RIGHT", level: 0,
+    sound: "Alto trio, sung", plays: "alto", player: "ALTO, RIGHT", level: 0,
   },
   voice: {
     sound: "Tenor duet, sung", plays: "unison", player: "LOW, LEFT", octave: -1, level: 3,

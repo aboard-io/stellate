@@ -18,7 +18,7 @@ let genre = {
   },
   drums: {
     kick: [0, 12],
-    kit: "Rhythm box kit", level: -33, dark: 2, reverb: 12,
+    kit: "Rhythm box kit", level: 0, dark: 2, reverb: 12,
   },
   beat: {style: "machine"},
   bass: {
@@ -40,7 +40,7 @@ let genre = {
   },
   percussion: {
     sound: "World kit, model", plays: "hand drums",
-    steps: {clap: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]}, player: "TICK", level: -9,
+    steps: {clap: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18]}, player: "TICK", level: 0,
   },
   drone: {
     sound: "Synth strings, sampled", plays: "drone", player: "COLD STRINGS", level: -1,
@@ -52,7 +52,7 @@ let genre = {
   },
   texture: {sound: "String machine", plays: "held", player: "STRINGS"},
   counter: {
-    sound: "Synth brass, sampled", plays: "stabs", player: "STING", level: 12,
+    sound: "Synth brass, sampled", plays: "stabs", player: "STING", level: 4,
   },
   style: {sound: "synthwave", mix: "SCORE", glue: 3},
 }

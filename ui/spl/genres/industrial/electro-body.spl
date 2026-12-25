@@ -21,7 +21,7 @@ let genre = {
   },
   beat: {style: "machine"},
   bass: {
-    sound: "Square bass", player: "SEQUENCER", level: 3,
+    sound: "Square bass", player: "SEQUENCER", level: 1,
     effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {

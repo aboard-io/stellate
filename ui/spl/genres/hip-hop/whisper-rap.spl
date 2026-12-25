@@ -27,11 +27,11 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Reed piano, model", player: "WORN PIANO", level: 6, pan: -14, echo: 35, reverb: 30,
+    sound: "Reed piano, model", player: "WORN PIANO", level: 4, pan: -14, echo: 35, reverb: 30,
     effect: {type: "phaser", amount: 40, mix: 60}, grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: "Lead singer, sung", player: "MC", sings: "WHISPERED", octave: -1, level: 16,
+    sound: "Lead singer, sung", player: "MC", sings: "WHISPERED", octave: -1, level: 10,
     pan: -6, echo: 18, reverb: 20,
   },
   bassline: {style: "dub"},
@@ -42,7 +42,7 @@ let genre = {
   counter: {
     sound: "Muted trumpet, model",
     line: [[8, 5, 4], [12, 6, 2], [14, 5, 14], [40, 3, 4], [44, 2, 12]],
-    player: "FAR TRUMPET", level: 18,
+    player: "FAR TRUMPET", level: 0,
   },
   voice: {sound: "Alto, sung", plays: "refrain", player: "SHE", level: 0},
   style: {sound: "hip-hop", mix: "HIP HOP", air: true},

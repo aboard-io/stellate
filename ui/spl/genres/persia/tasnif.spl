@@ -8,7 +8,7 @@ let genre = {
   key: ["E", "D", "G"], scale: "homayun", tune_scale: "homayun",
   form: {
     energy: "auto",
-    sections: [{role: "verse", name: "Prelude", bars: 8, with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "verse", name: "First verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Interlude", bars: 4, with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "bridge", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "First verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain, slower", bars: 8, tempo: [98, 74]}],
+    sections: [{role: "verse", name: "Prelude", bars: 8, with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "verse", name: "First verse", bars: 16, with: ["drums", "bass", "chords", "lead", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Interlude", bars: 4, with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "bridge", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "First verse", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "counter"]}, {role: "chorus", name: "Refrain, slower", bars: 8, tempo: [98, 74]}],
   },
   practice: "heterophony",
   dials: {
@@ -20,18 +20,18 @@ let genre = {
     snare: [4, 6, 10],
     hat: [{at: 2, chance: 40}, {at: 8, chance: 50}],
     then: [{kick: [0], snare: [4, 6, 8, 10]}],
-    plays: true, cycle: true, kit: "World kit, model", level: 34, reverb: 16,
+    plays: true, cycle: true, kit: "World kit, model", level: 12, reverb: 16,
   },
   beat: {style: "hand drums"},
   bass: {sound: "Double bass, model", player: "BASS TAR", level: -6, reverb: 18},
-  chords: {level: 16, pan: -18, reverb: 22},
+  chords: {level: 4, pan: -18, reverb: 22},
   lead: {sound: "Alto, sung", phrases: "pairs", level: 0, pan: 2, reverb: 32},
   bassline: {style: "drone and pulse", notes: [1, 3]},
   melody: {
     style: "tarab", by: "song", notes: [3, 6], triplets: 0, rests: 26, repeats: 20,
     phrases: {abab: 2, abac: 2}, chorus: "higher",
   },
-  texture: {sound: "Dulcimer, model", plays: "running", player: "SANTUR", level: 11},
+  texture: {sound: "Dulcimer, model", plays: "running", player: "SANTUR", level: 4},
   counter: {sound: "Violin, model", plays: "varied", player: "KAMANCHEH", level: -2},
   voice: {
     sound: "Tenor duet, sung", plays: "unison", player: "ALL SING", octave: -1,

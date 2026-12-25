@@ -23,15 +23,15 @@ let genre = {
   },
   beat: {style: "broken machine"},
   bass: {
-    sound: "Sub bass", player: "SUB BASS", level: 3,
+    sound: "Sub bass", player: "SUB BASS", level: -4,
     effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
-    sound: "Tine piano, model", player: "SOUL CHORD", level: 10, pan: -10, chorus: 20, echo: 8,
+    sound: "Tine piano, model", player: "SOUL CHORD", level: 4, pan: -10, chorus: 20, echo: 8,
     reverb: 28, moves: {shape: "tremolo", depth: 25, every: "1/8"},
   },
   lead: {
-    sound: "Alto, sung", player: "CUT VOICE", level: 6, pan: 8, echo: 18, reverb: 24,
+    sound: "Alto, sung", player: "CUT VOICE", level: 2, pan: 8, echo: 18, reverb: 24,
   },
   bassline: {style: "sub"},
   comping: {style: "sampled chord"},
@@ -39,7 +39,7 @@ let genre = {
   percussion: {
     sound: "Tight boom machine kit",
     steps: {tom: [{at: 2, hard: true}, 4, {at: 7, hard: true}, 9, 12], rim: [{at: 6, hard: true}, {at: 14, hard: true}], snare: [{at: 28, hard: true}, 30, 31]},
-    bars: 2, player: "TOMS", level: -17,
+    bars: 2, player: "TOMS", level: -8,
   },
   voice: {
     sound: "Short yeah", plays: "answers",

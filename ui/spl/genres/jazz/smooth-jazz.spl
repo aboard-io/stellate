@@ -24,7 +24,7 @@ let genre = {
     kick: [0, 7, 10],
     open_hat: [],
     then: [{kick: [0, 7, 8, 14]}],
-    kit: "Electronic kit, sampled", level: -2, dark: 1, reverb: 16,
+    kit: "Electronic kit, sampled", level: 2, dark: 1, reverb: 16,
   },
   beat: {style: "drummer"},
   bass: {level: 3},

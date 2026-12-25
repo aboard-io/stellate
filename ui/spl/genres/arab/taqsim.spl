@@ -3,13 +3,13 @@
 let genre = {
   name: "TAQSIM", from: "OTTOMAN", group: "ARAB MAQAM",
   about: "Listen for the silences, which are as long as he likes, and for the way each phrase looks a little higher and then lands",
-  year: 1932, place: "Cairo", tempo: [50, 66], meter: "4/4",
+  year: 1932, place: "Cairo", tempo: [50, 66], meter: "none",
   feel: {swing: 52},
   key: ["D", "G", "C"], scale: "hijaz", tune_scale: "hijaz",
   harmony: {held: false, settle: true, lean: true},
   form: {
     energy: "arc",
-    sections: [{role: "verse", name: "Home", bars: 8, with: ["lead"]}, {role: "verse", name: "Home, again", bars: 8, with: ["bass", "lead", "drone"]}, {role: "bridge", name: "The fifth", bars: 8, tempo: 106, with: ["bass", "lead", "drone"]}, {role: "chorus", name: "The top", bars: 8, tempo: 112, with: ["bass", "lead", "drone"]}, {role: "chorus", name: "Running", bars: 4, with: ["lead", "drone"], tempo: [116, 124]}, {role: "verse", name: "The way down", bars: 8, tempo: [96, 70], with: ["bass", "lead", "drone"]}],
+    sections: [{role: "verse", name: "Home", bars: 8, with: ["lead"]}, {role: "verse", name: "Home, again", bars: 8, with: ["bass", "lead", "drone"]}, {role: "bridge", name: "The fourth", bars: 8, tempo: 106, with: ["bass", "lead", "drone"], key: "fourth up", scale: "nahawand"}, {role: "chorus", name: "The top", bars: 8, tempo: 112, with: ["bass", "lead", "drone"], key: "fourth up", scale: "nahawand"}, {role: "chorus", name: "Running", bars: 4, with: ["lead", "drone"], tempo: [116, 124]}, {role: "verse", name: "The way down", bars: 8, tempo: [96, 70], with: ["bass", "lead", "drone"]}],
   },
   practice: "flexible",
   dials: {
@@ -21,17 +21,16 @@ let genre = {
     snare: [],
     plays: false, cycle: false, kit: "World kit, sampled", level: 0, dark: 0,
   },
-  bass: {sound: "Oud, model", player: "LOW STRING", level: -30, reverb: 30},
+  bass: {sound: "Oud, model", player: "LOW STRING", level: -14, reverb: 30},
   chords: {player: "OUD 2", plays: "chords", level: 0, pan: 0, reverb: 0},
   lead: {
-    sound: "Oud, model", player: "OUD", phrases: "vary", level: 40, pan: 0,
-    reverb: 34,
+    sound: "Oud, model", player: "OUD", phrases: "vary", level: 32, pan: 0, reverb: 34,
   },
   bassline: {style: "drone", notes: [1, 1]},
   melody: {
     style: "maqam", by: {unfold: 5, song: 1}, notes: [4, 10], triplets: 10, rests: 42,
   },
-  drone: {sound: "Cello, model", plays: "drone", player: "CELLO"},
+  drone: {sound: "Cello, model", plays: "drone", player: "CELLO", level: 4},
 }
 
 let reading = {
@@ -43,7 +42,7 @@ let reading = {
     "It wanders to other modes and returns",
   ],
   tempo: [46, 70],
-  meter: ["4/4"],
+  meter: ["free"],
   scale: ["hijaz"],
   chords: "none",
   has: ["oud", "cello"],
@@ -62,9 +61,5 @@ let reading = {
   hear: ["Taqasim, Riad al-Sunbati", "Munir Bashir at Geneva, 1971"],
   articles: ["Taqsim", "Arabic maqam", "Oud"],
   sure: "well",
-  own: ["The players and records"],
-  cannot: [
-    "A change of mode in the middle: a song has one scale",
-    "A phrase of any length: the bars show",
-  ],
+  own: ["Which mode it visits: nahawand on the fourth, one way out of hijaz", "The players and records"],
 }

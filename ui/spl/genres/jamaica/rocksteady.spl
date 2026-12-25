@@ -20,7 +20,7 @@ let genre = {
     kick: [8],
     rim: [8],
     then: [{}, {}, {snare: [12, 14, 15]}],
-    kit: "Standard kit, sampled", level: 4, echo: 5, reverb: 18,
+    kit: "Standard kit, sampled", level: 1, echo: 5, reverb: 18,
   },
   bass: {
     sound: "Finger bass, model", player: "BASS",

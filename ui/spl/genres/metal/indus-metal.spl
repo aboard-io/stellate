@@ -19,7 +19,7 @@ let genre = {
     snare: [4, 12],
     hat: [0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15],
     rim: [15],
-    kit: "Electronic kit, sampled", level: 3, reverb: 1,
+    kit: "Electronic kit, sampled", level: 1, reverb: 1,
   },
   bass: {slides: true},
   chords: {

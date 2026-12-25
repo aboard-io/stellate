@@ -15,10 +15,10 @@ let genre = {
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],
     open_hat: [6],
     then: [{kick: [0, 7, 8, 10]}],
-    kit: "Standard kit, sampled", level: -20, reverb: 30,
+    kit: "Standard kit, sampled", level: -7, reverb: 30,
     effect: {type: "warm", amount: 30, mix: 60},
   },
-  bass: {sound: "Finger bass, model", level: -18},
+  bass: {sound: "Finger bass, model", level: -4},
   chords: {
     sound: "Steel guitar, model", player: "GUITAR", amp: none, level: 5, pan: -14, reverb: 35,
     effect: {type: "phaser", amount: 60, mix: 90},
@@ -36,12 +36,12 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {rim: [{at: 0, hard: true}, 4, 6, 8, {at: 12, hard: true}, 14], bell: [0, 2, {at: 10, chance: 40}, 12]},
-    player: "TABLA", level: -24,
+    player: "TABLA", level: -7,
   },
   drone: {
     sound: "Tanpura, synth", plays: "drone and fifth", player: "TANPURA", level: 5,
   },
-  counter: {sound: "Sitar, model", plays: "varied", player: "SITAR", level: 5},
+  counter: {sound: "Sitar, model", plays: "varied", player: "SITAR", level: -11},
 }
 
 let reading = {

@@ -9,18 +9,18 @@ let genre = {
     bridge: [4, 4, 5, 5],
   },
   form: {
-    sections: [{role: "intro", name: "SILLY SKIT", bars: 2, with: ["chords", "voice"]}, {role: "chorus", name: "SING BADLY", bars: 8}, {role: "verse", name: "ONE STORY", bars: 12}, {role: "verse", name: "ANOTHER ONE", bars: 12}, {role: "chorus", name: "SING BADLY", bars: 8}, {role: "verse", name: "SAME GIRL", bars: 12}, {role: "break", name: "BEAT CHANGES", bars: 4, with: ["drums", "bass", "counter"]}, {role: "chorus", name: "SING BADLY", bars: 8, times: 2}, {role: "outro", name: "STILL TALKING", bars: 4}],
+    sections: [{role: "intro", name: "SILLY SKIT", bars: 2, with: ["chords", "voice"]}, {role: "chorus", name: "SING BADLY", bars: 8}, {role: "verse", name: "ONE STORY", bars: 12}, {role: "verse", name: "ANOTHER ONE", bars: 12}, {role: "chorus", name: "SING BADLY", bars: 8}, {role: "verse", name: "SAME GIRL", bars: 12}, {role: "break", name: "BEAT CHANGES", bars: 4, with: ["drums", "bass"]}, {role: "chorus", name: "SING BADLY", bars: 8, times: 2}, {role: "outro", name: "STILL TALKING", bars: 4}],
   },
   turns: [4, 4],
   dials: {
-    room: 15, dropouts: 20, ghosts: none, half_time: 0, chops: 15, lilt: none, pocket: 60,
+    room: 15, dropouts: 10, ghosts: none, half_time: 0, chops: 15, lilt: none, pocket: 60,
     wear: 25,
   },
   drums: {
     kick: [{at: 0, hard: true}, {at: 3, chance: 45}, {at: 6, chance: 30}, 10, {at: 14, chance: 40}],
     open_hat: [{at: 10, chance: 35}],
     then: [{kick: [{at: 0, hard: true}, 3, 10, 11], snare: [{at: 4, hard: true}, {at: 12, hard: true}, {at: 15, chance: 60}]}],
-    kit: "Lo-fi kit, sampled", level: 3, reverb: 5, effect: {type: "warm", amount: 50, mix: 90},
+    kit: "Lo-fi kit, sampled", level: -4, reverb: 5, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
     sound: "Finger bass, model", level: 1, effect: {type: "warm", amount: 65, mix: 100},

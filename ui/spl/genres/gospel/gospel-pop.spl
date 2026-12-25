@@ -14,7 +14,7 @@ let genre = {
   },
   form: {
     even: false,
-    sections: [{role: "verse", name: "Keys", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["chords", "lead", "texture", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "drop", name: "Vamp", bars: 8}, {role: "drop", name: "Vamp", bars: 8}, {role: "tag", name: "Everybody", bars: 2}],
+    sections: [{role: "verse", name: "Keys", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "percussion"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "texture", "percussion"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Quiet", bars: 8, with: ["chords", "lead", "texture", "voice"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "drop", name: "Vamp", bars: 8}, {role: "drop", name: "Vamp", bars: 8}, {role: "tag", name: "Everybody", bars: 2}],
   },
   dials: {
     runs: 8, bends: none, layers: 20, rich: 50, pushes: 15, fills: 22, pocket: 55, slows: none,

@@ -16,17 +16,17 @@ let genre = {
   drums: {
     kick: [0, 6, 8],
     snare: [4, 12],
-    kit: "Room kit, sampled", level: 8, reverb: 12, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Room kit, sampled", level: 0, reverb: 12, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "drummer"},
   bass: {
     sound: "Picked bass, model", level: -3, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Harpsichord, model", player: "HARPSICHORD", level: 8, pan: -21, reverb: 18,
+    sound: "Harpsichord, model", player: "HARPSICHORD", level: 4, pan: -21, reverb: 18,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "SOFT ROCK", level: 6, pan: 3, echo: 6,
+    sound: "Lead singer, sung", player: "SINGER", sings: "SOFT ROCK", level: 4, pan: 3, echo: 6,
     reverb: 26, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "walking continuo"},
@@ -36,7 +36,7 @@ let genre = {
     chorus: {higher: 2, new: 2},
   },
   percussion: {
-    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 16,
+    sound: "Hand drum kit, model", plays: "tambourine", player: "TAMBOURINE", level: 4,
   },
   texture: {
     sound: "String quartet, model", plays: "held", player: "QUARTET", level: -1,

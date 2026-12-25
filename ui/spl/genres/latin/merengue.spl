@@ -50,7 +50,7 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {hat: [{at: 0, hard: true}, 2, {at: 4, hard: true}, 6, 7, {at: 8, hard: true}, 10, {at: 12, hard: true}, 14, 15]},
-    bars: 1, player: "GUIRA", level: -2,
+    bars: 1, player: "GUIRA", level: 0,
   },
   texture: {sound: "Alto sax, model", plays: "arpeggio", player: "ALTO SAX", level: 2},
   counter: {sound: "Tenor sax, model", plays: "sixths", player: "TENOR SAX", level: 0},

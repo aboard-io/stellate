@@ -11,7 +11,7 @@ let genre = {
     chorus: [[4, 5, 6, 1], [6, 4, 1, 5]],
   },
   form: {
-    sections: [{role: "intro", name: "Beat", bars: 4}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Hook", bars: 16}, {role: "verse", name: "Verse", bars: 16}, {role: "chorus", name: "Hook", bars: 16}, {role: "break", name: "Dance", bars: 8, with: ["drums", "bass", "percussion", "voice"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "outro", name: "Beat", bars: 4}],
+    sections: [{role: "intro", name: "Beat", bars: 4}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Hook", bars: 16}, {role: "verse", name: "Verse", bars: 16}, {role: "chorus", name: "Hook", bars: 16}, {role: "break", name: "Dance", bars: 8, with: ["drums", "bass", "percussion", "voice"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "outro", name: "Beat", bars: 4}],
   },
   timeline: {follow: 55},
   dials: {
@@ -47,12 +47,12 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {hat: [0, 1, {at: 2, hard: true}, 3, 4, 5, {at: 6, hard: true}, 7, 8, 9, {at: 10, hard: true}, 11, 12, 13, {at: 14, hard: true}, 15], tom: [7, {at: 15, chance: 60}]},
-    player: "SHAKER", level: 21,
+    player: "SHAKER", level: 2,
   },
   counter: {
-    sound: "Electric guitar, model", plays: "running", player: "GUITAR", octave: 0, level: 24,
+    sound: "Electric guitar, model", plays: "running", player: "GUITAR", octave: 0, level: 4,
   },
-  voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: 20},
+  voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: 4},
   style: {sound: "dance-pop", air: false},
 }
 

@@ -19,7 +19,7 @@ let genre = {
   drums: {
     kick: [0, {at: 7, chance: 50}, 10],
     then: none,
-    with_bass: true, level: -10, dark: 1, reverb: 16, effect: none,
+    with_bass: true, level: 0, dark: 1, reverb: 16, effect: none,
   },
   beat: {style: "soul"},
   bass: {sound: "Digital bass, 4-op", level: -5},
@@ -33,10 +33,10 @@ let genre = {
   comping: {style: "fingerpicked"},
   melody: {style: "pop hook", notes: [4, 8], offbeat: 26, range: [-3, 7]},
   percussion: {
-    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 16,
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 14,
   },
   rhythm: {sound: "Tine piano, model", plays: "held", player: "E PIANO"},
-  texture: {sound: "Slow strings, model", plays: "held", player: "STRINGS"},
+  texture: {sound: "Slow strings, model", plays: "held", player: "STRINGS", level: 7},
   counter: {sound: "Tenor duet, sung", plays: "thirds", player: "THE OTHERS"},
   voice: {sound: "Alto, sung", plays: "own", player: "SECOND VOICE"},
   style: {sound: "pop", air: true, glue: 3},

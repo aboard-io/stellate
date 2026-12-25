@@ -25,7 +25,7 @@ let genre = {
     hat: [{at: 2, chance: 60}, 3],
     then: [{kick: [4]}, {kick: [3, 4, 6]}, {kick: [2, 4, 6, 7]}],
     kit: "World kit, model",
-    level: 12, reverb: 14,
+    level: 8, reverb: 14,
   },
   chords: {
     sound: "Erhu, synth", player: "HUIHU", plays: "line", level: 4, pan: -8, reverb: 18,
@@ -38,7 +38,7 @@ let genre = {
   },
   percussion: {
     sound: "World kit, sampled", steps: {bell: [{at: 0, hard: true}, 6, {at: 8, hard: true}]}, bars: 2,
-    player: "GONGS", level: -6,
+    player: "GONGS", level: 0,
   },
   texture: {sound: "Mandolin, model", plays: "skeleton", player: "YUEQIN", octave: 0, level: 0},
   counter: {sound: "Flute, model", plays: "running", player: "DIZI", octave: 0, level: 3},

@@ -26,7 +26,7 @@ let genre = {
   drums: {plays: false},
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 1, reverb: 10},
   chords: {
-    sound: "Nylon guitar, model", player: "GUITAR", plays: "line", level: 16, pan: -14, reverb: 16,
+    sound: "Nylon guitar, model", player: "GUITAR", plays: "line", level: 4, pan: -14, reverb: 16,
   },
   lead: {
     sound: "Alto, sung", player: "SINGER", phrases: "long", sings: "CROONER", level: 5, pan: 0, echo: 8,
@@ -38,13 +38,13 @@ let genre = {
     style: "folk song", notes: [4, 7], rests: 20, leaps: 34, held: 92, range: [-4, 9], pickups: 45,
     rhythms: [[2, 4, 6, 8, 12], [0, 6, 8, 12], [2, 3, 4, 8, 14], [4, 6, 8, 10, 12]],
   },
-  percussion: {sound: "Hand drum kit, model", steps: {tom: [0, 3, 6, 8, 11, 14], kick: [{at: 8, chance: 40}]}, bars: 1, player: "CELLO", level: -10},
+  percussion: {sound: "Hand drum kit, model", steps: {tom: [0, 3, 6, 8, 11, 14], kick: [{at: 8, chance: 40}]}, bars: 1, player: "CELLO", level: 0},
   rhythm: {
-    sound: "Ukulele, model", player: "CAK", level: 12,
+    sound: "Ukulele, model", player: "CAK", level: 4,
     line: [[1, 5, 1], [3, 5, 1], [5, 5, 1], [7, 5, 1], [9, 5, 1], [11, 5, 1], [13, 5, 1], [15, 5, 1]],
   },
   texture: {
-    sound: "Ukulele, model", player: "CUK", level: 12,
+    sound: "Ukulele, model", player: "CUK", level: 4,
     line: [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 3, 2], [8, 1, 2], [10, 3, 2], [12, 5, 2], [14, 3, 2]],
   },
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: -1},

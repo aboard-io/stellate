@@ -34,7 +34,7 @@ let genre = {
     effect: {type: "warm", amount: 50, mix: 80}, grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
-    sound: "Lead singer, sung", player: "CREW", sings: "RAP", level: 8, echo: 30, reverb: 18,
+    sound: "Lead singer, sung", player: "CREW", sings: "RAP", level: 4, echo: 30, reverb: 18,
   },
   bassline: {style: "electro"},
   comping: {style: "cold synth"},
@@ -43,12 +43,12 @@ let genre = {
   percussion: {
     sound: "Boom machine kit",
     steps: {tom: [{at: 9, hard: true}, 11, {at: 14, chance: 60}], clap: [{at: 12, hard: true}]},
-    bars: 2, player: "HAND PLAYED", level: -14,
+    bars: 2, player: "HAND PLAYED", level: -8,
   },
   rhythm: {
     sound: "Orchestra hit, sampled",
     line: [[0, 1, 2], [54, 1, 2], [60, 1, 2]],
-    player: "ORCHESTRA", level: -30,
+    player: "ORCHESTRA", level: -24,
   },
   counter: {
     sound: "Square lead",

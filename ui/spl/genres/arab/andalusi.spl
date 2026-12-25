@@ -6,7 +6,7 @@ let genre = {
   year: 822, place: "Córdoba", tempo: [84, 100], meter: "3/4", key: ["E", "D", "A"],
   scale: "dorian", tune_scale: "dorian",
   form: {
-    sections: [{role: "verse", name: "Nashid", bars: 8, with: ["lead", "chords", "drone"], tempo: [72, 76]}, {role: "verse", name: "Basit", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"], tempo: 100}, {role: "bridge", name: "Basit, verse", bars: 16, tempo: 104}, {role: "verse", name: "Rebab", bars: 8, with: ["drums", "bass", "chords", "counter", "percussion"], tempo: 112}, {role: "chorus", name: "Muharrak", bars: 16, tempo: [124, 130]}, {role: "chorus", name: "Hazaj", bars: 16, tempo: [146, 156]}, {role: "outro", name: "Close", bars: 4, tempo: [150, 110]}],
+    sections: [{role: "verse", name: "Nashid", bars: 8, with: ["lead", "chords", "drone"], tempo: [72, 76]}, {role: "verse", name: "Basit", bars: 16, with: ["drums", "bass", "chords", "lead", "drone", "counter"], tempo: 100}, {role: "bridge", name: "Basit, verse", bars: 16, tempo: 104}, {role: "verse", name: "Rebab", bars: 8, with: ["drums", "bass", "chords", "counter"], tempo: 112}, {role: "chorus", name: "Muharrak", bars: 16, tempo: [124, 130]}, {role: "chorus", name: "Hazaj", bars: 16, tempo: [146, 156]}, {role: "outro", name: "Close", bars: 4, tempo: [150, 110]}],
   },
   turns: [6, 2],
   dials: {
@@ -17,10 +17,10 @@ let genre = {
     snare: [4, 8],
     hat: [{at: 6, chance: 60}, {at: 10, chance: 60}],
     then: [{kick: [0], snare: [4, 6, 8]}],
-    level: 15, reverb: 18,
+    level: 8, reverb: 18,
   },
   bass: {player: "LUTE", level: -3, reverb: 22},
-  chords: {player: "ZIRYAB'S LUTE", dark: 0, pan: -14, reverb: 26},
+  chords: {player: "ZIRYAB'S LUTE", level: 4, dark: 0, pan: -14, reverb: 26},
   lead: {sound: "Alto, sung", player: "SINGER", level: -3, pan: 6, reverb: 36},
   bassline: {notes: [1, 3]},
   melody: {

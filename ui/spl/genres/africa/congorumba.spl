@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Guitar", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "texture", "voice"], tempo: 96}, {role: "bridge", name: "Duet", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "texture", "voice"], tempo: 96}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "texture", "voice"], tempo: 98}, {role: "chorus", name: "Sebene", bars: 16, with: ["drums", "bass", "chords", "rhythm", "counter", "percussion"], tempo: 112}, {role: "chorus", name: "Sebene, voices", bars: 16, with: ["drums", "bass", "chords", "rhythm", "counter", "percussion", "voice"], tempo: 114}, {role: "solo", name: "Guitar", bars: 8, tempo: 114}, {role: "chorus", name: "Sebene", bars: 8, tempo: 114}, {role: "outro", name: "Goodnight", bars: 4, tempo: [108, 90]}],
+    sections: [{role: "intro", name: "Guitar", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"], tempo: 96}, {role: "bridge", name: "Duet", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "voice"], tempo: 96}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"], tempo: 98}, {role: "chorus", name: "Sebene", bars: 16, with: ["drums", "bass", "chords", "rhythm", "counter", "percussion"], tempo: 112}, {role: "chorus", name: "Sebene, voices", bars: 16, with: ["drums", "bass", "chords", "rhythm", "counter", "percussion", "voice"], tempo: 114}, {role: "solo", name: "Guitar", bars: 8, tempo: 114}, {role: "chorus", name: "Sebene", bars: 8, tempo: 114}, {role: "outro", name: "Goodnight", bars: 4, tempo: [108, 90]}],
   },
   timeline: {steps: [0, 3, 6, 10, 12], follow: 40},
   dials: {thirds: 40, layers: 0, broken: 30, lilt: 5, touch: 58},
@@ -21,12 +21,12 @@ let genre = {
     snare: [{at: 4, chance: 50}, {at: 12, chance: 70}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{snare: [4, {at: 7, chance: 50}, 12]}],
-    with_bass: true, kit: "Jazz kit, model", level: 33, reverb: 16,
+    with_bass: true, kit: "Jazz kit, model", level: 8, reverb: 16,
   },
   beat: {style: "latin"},
   bass: {level: -2, effect: {type: "warm", amount: 45, mix: 80}},
   chords: {
-    sound: "Electric guitar, model", player: "MI-SOLO", plays: "line", amp: "clean", level: 31,
+    sound: "Electric guitar, model", player: "MI-SOLO", plays: "line", amp: "clean", level: 4,
     dark: 1, pan: 16, echo: 10, reverb: 18,
   },
   lead: {
@@ -43,7 +43,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {rim: [0, 3, 6, 10, 12], tom: [6, 7, 14, 15], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14]},
-    player: "CONGAS", level: 13,
+    player: "CONGAS", level: 9,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "soukous", player: "RHYTHM GTR", level: -8,

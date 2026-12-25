@@ -33,7 +33,7 @@ let genre = {
   },
   percussion: {
     sound: "Hand drum kit, model", plays: "bells",
-    steps: {bell: [{at: 4, chance: 70}, {at: 12, chance: 45}]}, player: "COWBELL", level: -34,
+    steps: {bell: [{at: 4, chance: 70}, {at: 12, chance: 45}]}, player: "COWBELL", level: -1,
   },
   rhythm: {sound: "Grand piano, model", plays: "house piano", player: "PIANO"},
   texture: {sound: "GM choir pad", plays: "held", player: "SOFT CHOIR", level: 4},

@@ -15,7 +15,7 @@ let genre = {
   },
   form: {
     energy: [10, 30, 45, 70, 100, 30],
-    sections: [{role: "verse", name: "The question", bars: 8, with: ["voice", "drone", "texture"]}, {role: "verse", name: "Longing", bars: 8, with: ["bass", "chords", "voice", "counter"]}, {role: "chorus", name: "She sings", bars: 16, with: ["bass", "chords", "lead", "counter"]}, {role: "bridge", name: "Rising", bars: 16, tempo: [104, 122]}, {role: "chorus", name: "The height", bars: 8, tempo: [112, 88]}, {role: "outro", name: "Home at last", bars: 8, tempo: [80, 62], with: ["bass", "chords", "texture", "counter"]}],
+    sections: [{role: "verse", name: "The question", bars: 8, with: ["voice", "drone", "texture"], line: [[0, 1, 4], [4, 6, 8], [12, "#4", 4], [16, 5, 14], [36, 2, 4], [40, 7, 8], [48, "#5", 4], [52, 6, 14], [72, 3, 4], [76, 8, 14]]}, {role: "verse", name: "Longing", bars: 8, with: ["bass", "chords", "voice", "counter"]}, {role: "chorus", name: "She sings", bars: 16, with: ["bass", "chords", "lead", "counter"]}, {role: "bridge", name: "Rising", bars: 16, tempo: [104, 122]}, {role: "chorus", name: "The height", bars: 8, tempo: [112, 88]}, {role: "outro", name: "Home at last", bars: 8, tempo: [80, 62], with: ["bass", "chords", "texture", "counter"], lead: "counter", line: [[0, 1, 4], [4, 6, 8], [12, "#4", 4], [16, 5, 20], [48, 3, 12], [60, 2, 12], [72, 1, 24]]}],
     key_change: -1,
   },
   dials: {
@@ -36,7 +36,7 @@ let genre = {
   },
   percussion: {
     sound: "Orchestral kit, sampled", steps: {tom: [0, 6, 7, 8, 9, 10, 11]}, bars: 1,
-    player: "TIMPANI", level: -2,
+    player: "TIMPANI", level: 2,
   },
   drone: {
     sound: "Bass clarinet, model", plays: "held", player: "BASS CLAR.", octave: 1, level: -4,
@@ -83,7 +83,4 @@ let reading = {
   articles: ["Musikdrama", "Leitmotif", "Tristan chord"],
   sure: "well",
   own: ["Successors; the form as named here"],
-  cannot: [
-    "A motif cannot be tied to one meaning and brought back on another player at a chosen bar",
-  ],
 }

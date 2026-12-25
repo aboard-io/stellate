@@ -20,6 +20,7 @@ let genre = {
     rim: [3],
     then: none,
     with_bass: true, dark: 0, reverb: 10, effect: {type: "warm", amount: 40, mix: 70},
+    level: -3,
   },
   beat: {style: "rock"},
   bass: {level: 2, chorus: 0, effect: {type: "warm", amount: 30, mix: 60}},

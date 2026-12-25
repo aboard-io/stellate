@@ -6,7 +6,7 @@ let genre = {
   year: 1150, place: "Córdoba", tempo: [92, 112], meter: "6/8", key: ["D", "E", "G"],
   scale: "mixolydian", tune_scale: "mixolydian",
   form: {
-    sections: [{role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "The rival", bars: 8, with: ["drums", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Farewell verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 16, tempo: [104, 116]}],
+    sections: [{role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "The rival", bars: 8, with: ["drums", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Farewell verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 16, tempo: [104, 116]}],
   },
   dials: {
     trills: 5, graces: 6, melisma: none, varies: 15, drone: none, claps: 0, rubato: none,
@@ -17,10 +17,10 @@ let genre = {
     snare: [6, {at: 10, chance: 70}],
     hat: [0, 4, 6, 10],
     then: [{kick: [0, 8], snare: [6, 10]}],
-    level: 29, reverb: 12,
+    level: 8, reverb: 12,
   },
   bass: {level: -5, reverb: 14},
-  chords: {dark: 0, pan: -16, reverb: 18},
+  chords: {level: 4, dark: 0, pan: -16, reverb: 18},
   lead: {
     sound: "Lead singer, sung", player: "ZAJJAL", phrases: "pairs", sings: "FOLK", reverb: 20,
   },
@@ -31,7 +31,7 @@ let genre = {
   },
   percussion: {
     sound: "Hand drum kit, model", steps: {open_hat: [0, 4, 6, 10], clap: [0, 6]},
-    player: "TAMBOURINES", level: 29,
+    player: "TAMBOURINES", level: 8,
   },
   counter: {sound: "Shakuhachi, model", plays: "answers", player: "NAY"},
   voice: {

@@ -42,7 +42,6 @@ let genre = {
     style: "quiet song", by: {recite: 3, riff: 1}, notes: [3, 7], rests: 46, repeats: 60,
     phrases: {aaaa: 2, aaab: 2},
   },
-  percussion: {sound: "Hand drum kit, model", plays: "shaker", level: 0},
   texture: {sound: "Combo organ, synth", plays: "held", player: "ORGAN", level: -14},
   counter: {
     sound: "Fuzz guitar, sampled", plays: "varied", player: "GUITAR OUT", level: -4,

@@ -10,7 +10,7 @@ let genre = {
     bridge: [6, 7, 4, 5], held: false,
   },
   form: {
-    sections: [{role: "verse", name: "Orchestra", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["bass", "chords", "lead", "texture", "counter"], tempo: 94}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Farewell", bars: 4, tempo: [96, 78]}],
+    sections: [{role: "verse", name: "Orchestra", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "bridge", name: "Bridge", bars: 8, with: ["bass", "chords", "lead", "texture", "counter"], tempo: 94}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Farewell", bars: 4, tempo: [96, 78]}],
     key_change: 0,
   },
   practice: none, turns: none,
@@ -21,11 +21,11 @@ let genre = {
   drums: {
     snare: [{at: 4, chance: 60}, 6, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    steady: true, cycle: false, level: 34, reverb: 26,
+    steady: true, cycle: false, level: 8, reverb: 26,
   },
   bass: {level: 8, reverb: 16},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: 32, pan: -14,
+    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: 4, pan: -14,
     reverb: 34,
   },
   lead: {
@@ -38,7 +38,7 @@ let genre = {
     range: [-2, 8], leaps: 22, chorus: {higher: 3, new: 1},
   },
   percussion: {
-    sound: "World kit, model", steps: {hat: [0, 4, 6, 8, 12, 14]}, player: "RIQ", level: 34,
+    sound: "World kit, model", steps: {hat: [0, 4, 6, 8, 12, 14]}, player: "RIQ", level: 9,
   },
   texture: {sound: "Grand piano, model", plays: "arpeggio", player: "PIANO"},
   counter: {sound: "Shakuhachi, model", plays: "answers", player: "NEY"},

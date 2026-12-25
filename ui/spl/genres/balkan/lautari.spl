@@ -34,7 +34,7 @@ let genre = {
     chorus: {higher: 2, busier: 1},
   },
   rhythm: {
-    sound: "Accordion, model", plays: "stabs", player: "ACORDEON", level: -4,
+    sound: "Accordion, model", plays: "stabs", player: "ACORDEON", level: -8,
   },
   texture: {
     sound: "Accordion, model", plays: "running", player: "ACORDEON", level: 8,

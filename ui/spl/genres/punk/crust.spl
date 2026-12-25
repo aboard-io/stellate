@@ -1,0 +1,87 @@
+# CRUST: punk that has slept outside. A clean guitar in the ruins first; then the D-beat, one riff, one bark, and
+# a tune on the second guitar that is sadder than either.
+let genre = {
+  name: "CRUST", group: "HARDCORE PUNK",
+  about: "Listen for the kick that comes twice before the snare and once after, all the way through",
+  tags: ["CRUST PUNK", "STENCHCORE"], year: 1985, place: "Bristol", tempo: [176, 192],
+  key: ["D", "C#"], scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [[1, 1, 6, 7], [1, 1, 3, 2]],
+    chorus: [1, 6, 3, 7], bridge: [1, 1, 6, 5],
+  },
+  form: {
+    energy: "arc",
+    sections: [{role: "verse", name: "Ruins", bars: 8, with: ["bass", "rhythm", "counter"], tempo: 52}, {role: "verse", name: "Riff", bars: 8, with: ["drums", "bass", "chords"], tempo: 100}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8}, {role: "bridge", name: "March", bars: 8, with: ["drums", "bass", "chords", "lead"], tempo: 58, groove: {kick: [0, 6, 8, 14], snare: [4, 12], tom: [0, 3, 6, 8, 11, 14]}}, {role: "chorus", name: "Chorus", bars: 8, tempo: 104}, {role: "outro", name: "Ruins", bars: 4, with: ["bass", "rhythm", "counter"], tempo: [56, 44]}],
+  },
+  dials: {tremolo: 20, room: 10, stops: 8, chugs: 15, contrast: 35, dirt: 45},
+  drums: {
+    kick: [0, 6, 10],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    hat: [0, 4, 8, 12],
+    then: [{}, {}, {kick: [0, 6, 10], snare: [4, 12, 14]}],
+    steady: true, kit: "Loud room kit, sampled", level: 1, reverb: 8,
+  },
+  beat: {style: "metal"},
+  bass: {
+    sound: "Picked bass, model", player: "BASS", level: 4, reverb: 2,
+    effect: {type: "fuzz", amount: 55, mix: 70},
+  },
+  chords: {
+    sound: "Driven guitar, sampled", player: "GUITAR", amp: "fuzz", level: 4, pan: -20,
+    reverb: 10,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "BARK", phrases: "hold", sings: "RASP", level: 0,
+    pan: 4, reverb: 14,
+  },
+  bassline: {style: "rock eighths"},
+  comping: {style: "punk chords"},
+  melody: {style: "harsh voice", notes: [4, 8], rests: 30, range: [-2, 4]},
+  rhythm: {
+    sound: "Electric guitar, model", plays: "arpeggio", player: "CLEAN GUITAR", level: 4,
+    reverb: 40,
+  },
+  counter: {
+    sound: "Fuzz guitar, sampled", plays: "own", player: "LEAD GUITAR", level: -4, reverb: 30,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "unison", player: "EVERYBODY", octave: -1, level: -4,
+  },
+  style: {sound: "extreme-metal", mix: "PUNK", glue: 5},
+}
+
+let reading = {
+  defines: [
+    "Metal riffs in the bare setting of anarchist punk",
+    "Fast drums, often the D-beat",
+    "A voice that barks",
+    "A dark and ruined mood, with slow heavy parts between",
+  ],
+  tempo: [160, 210],
+  meter: ["4/4"],
+  scale: ["minor"],
+  steps: {snare: [4, 12]},
+  chords: "many",
+  has: ["kick", "snare", "picked bass", "driven guitar", "singer"],
+  lacks: ["keyboard", "piano", "brass"],
+  rhythm: "The D-beat: a kick, the snare, two kicks round the middle, the snare. The slow parts march on the toms.",
+  melody: "The voice barks on a few notes. Later bands give a guitar a sad, singable line above.",
+  harmony: "Minor, in power chords, moving as metal does.",
+  instruments: "Two guitars, bass, drums, a shout and its friends.",
+  form: "A grim slow opening, then verses and choruses at speed, with one heavy march.",
+  production: "Rough, grey, in a real room, with a dirty bass.",
+  who: "Amebix, Antisect, Hellbastard, Deviated Instinct, Doom, Anti Cimex",
+  where: "England, then Sweden, Japan, Brazil and the United States",
+  when: "From 1983 to 1986; the name is from a Hellbastard tape of 1986",
+  from: ["anarcho-punk", "D-beat", "heavy and early extreme metal"],
+  led_to: ["grindcore", "neo-crust", "blackened crust"],
+  hear: [
+    "Arise, Amebix, 1985",
+    "Out from the Void, Antisect, 1985",
+    "Ripper Crust, Hellbastard, 1986",
+  ],
+  articles: ["Crust punk", "D-beat"],
+  sure: "fairly",
+  own: ["The guitar tune over the riff, from the later bands", "Bristol for Amebix"],
+  cannot: ["A guitar that feeds back into the slow parts", "Two barking voices that trade words"],
+}

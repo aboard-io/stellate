@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Flute", bars: 2, with: ["bass", "chords", "voice"]}, {role: "verse", name: "Slow song", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "Second stanza", bars: 8, with: ["bass", "chords", "lead", "counter", "voice"]}, {role: "bridge", name: "News arrives", bars: 4, tempo: 150, with: ["bass", "chords", "texture", "rhythm"]}, {role: "chorus", name: "Quick song", bars: 8, tempo: 190, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "With fireworks", bars: 8, tempo: 190, with: ["bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Close", bars: 4, tempo: [190, 170]}],
+    sections: [{role: "intro", name: "Flute", bars: 2, with: ["bass", "chords", "voice"]}, {role: "verse", name: "Slow song", bars: 8, with: ["bass", "chords", "lead"]}, {role: "verse", name: "Second stanza", bars: 8, with: ["bass", "chords", "lead", "counter", "voice"]}, {role: "bridge", name: "News arrives", bars: 4, tempo: 150, with: ["bass", "chords", "texture", "rhythm"]}, {role: "chorus", name: "Quick song", bars: 8, tempo: 190, with: ["bass", "chords", "lead"], meter: "4/4", comping: "oompah", bassline: "oompah"}, {role: "chorus", name: "With fireworks", bars: 8, tempo: [195, 215], with: ["bass", "chords", "lead", "voice", "rhythm"], meter: "4/4", comping: "oompah", bassline: "oompah"}, {role: "verse", name: "Close", bars: 4, tempo: [190, 170]}],
     key_change: -1,
   },
   dials: {
@@ -77,8 +77,5 @@ let reading = {
   articles: ["Bel canto", "Cabaletta", "Vincenzo Bellini"],
   sure: "well",
   own: ["The singers named; tempo; harmony"],
-  cannot: [
-    "A note cannot swell and fade by itself while it is held",
-    "The quick song keeps the slow one's metre",
-  ],
+  cannot: ["A note cannot swell and fade by itself while it is held"],
 }

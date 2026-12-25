@@ -11,17 +11,17 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Organ", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "Round", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "A hymn's tune", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "All sing", bars: 8}, {role: "solo", name: "Organ", bars: 8, with: ["drums", "bass", "chords", "percussion"]}, {role: "verse", name: "Another tune", bars: 16}, {role: "chorus", name: "All sing", bars: 16}, {role: "outro", name: "Into the street", bars: 4, with: ["bass", "chords", "percussion"], tempo: [100, 94]}],
+    sections: [{role: "intro", name: "Organ", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "Round", bars: 8, with: ["drums", "bass", "chords"]}, {role: "verse", name: "A hymn's tune", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "All sing", bars: 8}, {role: "solo", name: "Organ", bars: 8, with: ["drums", "bass", "chords"]}, {role: "verse", name: "Another tune", bars: 16}, {role: "chorus", name: "All sing", bars: 16}, {role: "outro", name: "Into the street", bars: 4, with: ["bass", "chords"], tempo: [100, 94]}],
   },
   dials: {graces: 10, varies: 20, comping: 55, lilt: 15, touch: 55},
   drums: {
     kick: [0, 4, 8, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [{at: 4, chance: 60}, {at: 12, hard: true}],
-    steady: true, kit: "Hand drum kit, model", level: 40, dark: 1, reverb: 12,
+    steady: true, kit: "Hand drum kit, model", level: 9, dark: 1, reverb: 12,
   },
   beat: {style: "hand drums"},
-  bass: {sound: "Harmonium, model", player: "PEDAL BASS", level: 30, reverb: 14},
+  bass: {sound: "Harmonium, model", player: "PEDAL BASS", level: 10, reverb: 14},
   chords: {
     sound: {"Harmonium, model": 3, "Upright piano, model": 2}, player: "PEDAL ORGAN", pan: -4,
     reverb: 18,

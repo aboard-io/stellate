@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9038,
+ "count": 9060,
  "strings": [
   {
    "id": "001698d357",
@@ -537,6 +537,13 @@
    "text": "THE TRACK'S BANDS' LEVELS ON THE KEY'S BANDS",
    "at": [
     "effects/patch-bank-vocoder:7 design.dsp about="
+   ]
+  },
+  {
+   "id": "02424734b2",
+   "text": "Listen for guitar and bass as one animal, and for the long middle where the wah pedal wanders",
+   "at": [
+    "genres/stoner-rock:5 map:about"
    ]
   },
   {
@@ -5125,6 +5132,13 @@
    ]
   },
   {
+   "id": "146a438b09",
+   "text": "Listen for the voice breaking upward, over and over, and for the bowed string that catches it",
+   "at": [
+    "genres/mugham:5 map:about"
+   ]
+  },
+  {
    "id": "1472bf746f",
    "text": "through zero, INDEX deep, and its triangle is folded by TIMBRE. Jacks in: INDEX (more FM), TIMBRE (more fold),",
    "at": [
@@ -6655,6 +6669,13 @@
    "max": 40
   },
   {
+   "id": "1b1da24089",
+   "text": "Do not wait for a home note. Listen for a leap you have heard before, going the other way",
+   "at": [
+    "genres/serial:5 map:about"
+   ]
+  },
+  {
    "id": "1b1fd025d1",
    "text": "Write at least six notes. Try steps of a fifth: seven bars up, or five down.",
    "at": [
@@ -6809,6 +6830,13 @@
    "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
    "at": [
     "libraries/universal-gm:516 control(tip)"
+   ]
+  },
+  {
+   "id": "1bc5d31e65",
+   "text": "Listen for the drum that talks: it says the singer’s line back in his own melody",
+   "at": [
+    "genres/juju:5 map:about"
    ]
   },
   {
@@ -8672,6 +8700,13 @@
    "text": "A stranger reads it",
    "at": [
     "studios/writing-shape:14 compared(goal)"
+   ]
+  },
+  {
+   "id": "22b59c9621",
+   "text": "Listen for the word the music is painting: a run, a sigh, a sudden dance",
+   "at": [
+    "genres/madrigal:5 map:about"
    ]
   },
   {
@@ -11633,7 +11668,7 @@
    "id": "2e2a1ea2ee",
    "text": "An oud stands in for the pipa: both come from the Persian barbat",
    "at": [
-    "genres/pipa:6 map:about"
+    "genres/pipa:5 map:about"
    ]
   },
   {
@@ -12639,6 +12674,13 @@
    "text": "Bani is the bass, mtkmeli leads in the middle, and modzakhili is on top. In many songs a whole group sings bani.",
    "at": [
     "studios/voices-georgia:15 singing(recap)"
+   ]
+  },
+  {
+   "id": "31b91cedec",
+   "text": "Listen for the line that sparkles on top: it is two people, each playing where the other rests",
+   "at": [
+    "genres/gong-kebyar:5 map:about"
    ]
   },
   {
@@ -15727,6 +15769,13 @@
    "text": "Tap the dark syllables, and leave out the short.",
    "at": [
     "studios/words-aruz:12 beating(ask)"
+   ]
+  },
+  {
+   "id": "3c9f275720",
+   "text": "Listen for the kick that comes twice before the snare and once after, all the way through",
+   "at": [
+    "genres/crust:5 map:about"
    ]
   },
   {
@@ -23249,6 +23298,13 @@
    ]
   },
   {
+   "id": "5b215f3e67",
+   "text": "Listen for the violin that finishes the singer’s lines, and for the figure underneath that never changes",
+   "at": [
+    "genres/darkwave:5 map:about"
+   ]
+  },
+  {
    "id": "5b2217b255",
    "text": "Where it is struck, near the bridge or toward the middle",
    "at": [
@@ -24569,6 +24625,13 @@
    "max": 180
   },
   {
+   "id": "5f900eb280",
+   "text": "Find the seven strokes of the bell, then the four beats of the dancers, and hold on to both",
+   "at": [
+    "genres/ewe-drumming:5 map:about"
+   ]
+  },
+  {
    "id": "5f9180b83c",
    "text": "Oscillators multiplied together: a bell with no clear note.",
    "at": [
@@ -25168,6 +25231,13 @@
    "text": "Add your game to your song.",
    "at": [
     "studios/chance-cards:18 taking(ask)"
+   ]
+  },
+  {
+   "id": "61c8c965b1",
+   "text": "Count six, and feel the jump: the fifth beat is missing, because the dancers are in the air",
+   "at": [
+    "genres/galliard:5 map:about"
    ]
   },
   {
@@ -27121,6 +27191,13 @@
    ]
   },
   {
+   "id": "693e263a01",
+   "text": "Wait for the refrain. The second line of every couplet ends in it, and each time it means something else",
+   "at": [
+    "genres/ghazal:5 map:about"
+   ]
+  },
+  {
    "id": "694179f72f",
    "text": "Include these steps",
    "at": [
@@ -27157,6 +27234,13 @@
     "theory/timbila:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "694b764b40",
+   "text": "Listen for the castanets: they are never quite in twos and never quite in threes",
+   "at": [
+    "genres/gnawa:5 map:about"
+   ]
   },
   {
    "id": "6957d498fc",
@@ -28077,6 +28161,13 @@
     "theory/chiftitelli:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6ca3637c20",
+   "text": "Listen for the sway of a Cuban bass under a tune that could be Egyptian",
+   "at": [
+    "genres/taarab:5 map:about"
+   ]
   },
   {
    "id": "6caa2eeb92",
@@ -33873,6 +33964,13 @@
    "text": "path: a list of places and times, as [\"low\", 1, \"high\", 2]",
    "at": [
     "libraries/cube-paths:47 fail"
+   ]
+  },
+  {
+   "id": "82f06dbf87",
+   "text": "Listen for the heels on the box: they are a drummer, and they stop for the words",
+   "at": [
+    "genres/son-jarocho:5 map:about"
    ]
   },
   {
@@ -40258,6 +40356,13 @@
    "text": "No vowels, no consonants, and people know the phrase. The dundun, squeezed under the arm, is called a talking drum.",
    "at": [
     "studios/words-tone:14 comparing(recap)"
+   ]
+  },
+  {
+   "id": "9a2f55f86d",
+   "text": "Listen for the moment in the middle when the minor turns into the major and the tune opens up",
+   "at": [
+    "genres/kundiman:5 map:about"
    ]
   },
   {
@@ -46709,6 +46814,13 @@
    "at": [
     "presets/fx:179 map:about",
     "presets/inserts:281 map:about"
+   ]
+  },
+  {
+   "id": "b3a2a44a63",
+   "text": "Listen for two speeds at once: drums that never stop tumbling, and a bass walking at half their pace",
+   "at": [
+    "genres/jungle:5 map:about"
    ]
   },
   {
@@ -54355,6 +54467,13 @@
    ]
   },
   {
+   "id": "d074279a73",
+   "text": "Listen for four notes going down, which is how this music weeps",
+   "at": [
+    "genres/lute-song:5 map:about"
+   ]
+  },
+  {
    "id": "d07e6a443a",
    "text": "Orrery Temple",
    "at": [
@@ -55240,6 +55359,13 @@
    "text": "Add your beat to your song.",
    "at": [
     "studios/rhythm-pulse:17 keeping(ask)"
+   ]
+  },
+  {
+   "id": "d3d0506db1",
+   "text": "Listen for how short it is, and for the slow riff that makes the fast ones faster",
+   "at": [
+    "genres/grindcore:5 map:about"
    ]
   },
   {
@@ -61124,6 +61250,13 @@
    ]
   },
   {
+   "id": "e9733be296",
+   "text": "Listen for the low string, which never changes, and for how the guitar finishes what the singer began",
+   "at": [
+    "genres/tuareg-guitar:5 map:about"
+   ]
+  },
+  {
    "id": "e975a9f69c",
    "text": "Four ways to say one row, and not one new idea was needed.",
    "at": [
@@ -63891,6 +64024,13 @@
    ]
   },
   {
+   "id": "f3ca543e66",
+   "text": "Listen for how little there is besides drums and a voice, and for how full it is",
+   "at": [
+    "genres/fuji:5 map:about"
+   ]
+  },
+  {
    "id": "f3cd4632fc",
    "text": "Three",
    "at": [
@@ -64963,6 +65103,13 @@
    ]
   },
   {
+   "id": "f8aa222079",
+   "text": "Listen for the wood first. When the drums come in the pattern goes quiet, and everybody is still playing to it",
+   "at": [
+    "genres/candombe:5 map:about"
+   ]
+  },
+  {
    "id": "f8b2a15016",
    "text": "Find the size at which twelve fifths meet the first note.",
    "at": [
@@ -65882,6 +66029,13 @@
    "text": "FM bell tine index",
    "at": [
     "libraries/gm-bank:87 control(tip)"
+   ]
+  },
+  {
+   "id": "fc1e6c215c",
+   "text": "Listen for a tune you did not notice before. It was there all the time, between the two players",
+   "at": [
+    "genres/mbira:5 map:about"
    ]
   },
   {

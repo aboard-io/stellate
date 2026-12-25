@@ -8,7 +8,7 @@ let genre = {
   scale: "rast", tune_scale: "rast",
   harmony: {held: false, settle: true},
   form: {
-    sections: [{role: "verse", name: "Prelude", bars: 4, with: ["bass", "chords", "counter"]}, {role: "verse", name: "First hemistich", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "verse", name: "First verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "bridge", name: "The cry", bars: 8}, {role: "verse", name: "Reed", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "bridge", name: "Second verse", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "First verse", bars: 8, tempo: [100, 88]}],
+    sections: [{role: "verse", name: "Prelude", bars: 4, with: ["bass", "chords", "counter"]}, {role: "verse", name: "First hemistich", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "First verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "bridge", name: "The cry", bars: 8}, {role: "verse", name: "Reed", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "bridge", name: "Second verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "verse", name: "First verse", bars: 8, tempo: [100, 88]}],
   },
   turns: none,
   dials: {graces: 15, melisma: 12, drone: 0, rubato: 8, touch: 64, space: none},
@@ -17,11 +17,11 @@ let genre = {
     snare: [3, 10, 12],
     hat: [],
     rim: [],
-    level: 19, reverb: 20,
+    level: 9, reverb: 20,
   },
   beat: {style: "hand drums"},
   bass: {level: -6},
-  chords: {player: "LUTE", pan: -12, reverb: 28},
+  chords: {player: "LUTE", level: 4, pan: -12, reverb: 28},
   lead: {
     sound: "Cantor, sung", player: "COURT SINGER", phrases: "long", level: 3, pan: 4,
     reverb: 38,

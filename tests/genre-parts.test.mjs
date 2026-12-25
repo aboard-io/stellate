@@ -16,11 +16,12 @@ const ok = what => { ++n; console.log('ok   ' + what); };
 
 // ---- 1. the normaliser changes nothing: a genre with its parts written out builds the same song
 {
+  const firsts = (chords, bar) => { let at = 0; return chords.filter(c => { const first = at % bar === 0; at += c.beats; return first; }).map(c => c.deg); };   // (a bar may have a second chord)
   const names = B.genres().map(g => g.name).filter((_, i) => i % 23 === 0);
   for (const name of names) {
     const g = B.stellateGenre(name), P = B.genreParts(g);
     assert.equal(P.progs.length, g.cycles.length, name);
-    assert.deepEqual(P.progs.map(p => p.chords.map(c => c.deg)), g.cycles, name + ': the cycles are the progressions');
+    assert.deepEqual(P.progs.map((p, i) => firsts(p.chords, p.chords.reduce((a, c) => a + c.beats, 0) / g.cycles[i].length)), g.cycles, name + ': the cycles are the progressions');
     assert.deepEqual(P.tunes.map(l => l[0].text), g.themes, name + ': the themes are theme A');
     assert.deepEqual(P.beats[0].lanes, g.drums, name + ': the drums are bar A');
     const plain = Object.assign(clone(g), { own: 1 }), full = Object.assign(clone(plain), clone(P));

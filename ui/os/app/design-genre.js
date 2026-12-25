@@ -418,7 +418,25 @@ const playsLine = (g, q) => { if (q.prog == null && q.tunes == null && q.beat ==
   return ['sectionplays(' + [nm(q.prog, P.progs), nm((q.tunes || [])[0], P.tunes[0]), nm((q.tunes || [])[1], P.tunes[1]), nm((q.tunes || [])[2], P.tunes[2]), nm(q.beat, P.beats)].join(', ') + ')']; };
 /** @param {BandGenre} g @param {{ drums?: string, themes?: string, cycles?: boolean, run?: string }} [o] drums, themes: a grooves function that says them; cycles: named changes are the grooves library's; run: how to run it */
 // what a genre keeps of the one it came from that GENRE DESIGN has no control for
-const IDIOM = ['theory', 'plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'air', 'chant', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'then', 'timeline', 'turns', 'octaves'];
+const IDIOM = ['theory', 'plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'air', 'chant', 'voice', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'dials', 'melody', 'bassline', 'comping', 'beat', 'flow', 'then', 'timeline', 'turns', 'octaves', 'free', 'written', 'mutes', 'loops', 'opens', 'chop'];
+// the fields only `field` can write, for a genre changed from the one it came from
+const FIELD_KEYS = ['free', 'written', 'mutes', 'loops', 'opens', 'chop'];
+const FIELD_ONLY = ['drums.loop', 'lead.phrases', 'lead.line', 'lead.chop', ...['bass', 'chords', 'lead'].flatMap(m => [m + '.mute', m + '.loop', m + '.opens'])];
+/** a genre as the fields of its script, whatever a sketch of one leaves out @param {BandGenre} g */
+const fieldsOf = g => { const S = window.S88GenreSpl, plain = S.make(Object.assign(clone(S.PLAIN), { name: 'PLAIN' }), {}).genre; return S.read(Object.assign({}, plain, g, { colour: (g.colour || []).length ? g.colour : plain.colour })); };
+/** @param {BandGenre} g @returns {string[]} */
+const fieldLines = g => {
+  const S = window.S88GenreSpl, as = factory(String(/** @type {any} */ (g).as || '')); if (!S) return [];
+  const own = (g.sections || []).some(q => /** @type {any} */ (q).own), now = fieldsOf(g), was = as ? fieldsOf(as) : S.PLAIN;
+  return FIELD_ONLY.concat(own ? ['form.sections'] : []).filter(p => (p !== 'lead.line' || /** @type {any} */ (g).written) && S.get(now, p) !== undefined && JSON.stringify(S.get(now, p)) !== JSON.stringify(S.get(was, p))).map(p => 'field(' + Q(p) + ', ' + JSON.stringify(S.get(now, p)) + ')');
+};
+/** a genre with one field of its script changed, and what is wrong with the value, or '' @param {BandGenre} g @param {string} path @param {any} value @returns {[BandGenre | null, string]} */
+const withField = (g, path, value) => {
+  const S = window.S88GenreSpl, f = S.FIELD(path); if (!f) return [null, 'No field is called ' + path];
+  const whole = fieldsOf(g); S.set(whole, path, value === null ? S.get(S.PLAIN, path) : value);
+  const made = S.make(whole, { tuning: (/** @type {string} */ n) => (window.S88D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t });
+  return made.genre ? [made.genre, ''] : [null, (made.errors || []).map((/** @type {{ path: string, say: string }} */ e) => e.say || e.path).join('. ')];
+};
 /** a genre a script made as a map, opened as a draft; what is wrong with it, or '' @param {any} map */
 A.designGenreMap = map => {
   const S = window.S88GenreSpl, b = band(), whole = (/** @type {string} */ n) => { const g = factory(n); return g ? S.read(g) : null; };
@@ -469,6 +487,7 @@ const scriptOf = (g, o = {}) => {
     ...(g.each ? ['each(' + (g.each | 0) + ')'] : []), ...(g.barsLo || g.barsHi ? ['songlength(' + (g.barsLo | 0) + ', ' + (g.barsHi | 0) + ')'] : []),
     ...(g.must && g.must.length ? ['must([' + g.must.map(Q).join(', ') + '])'] : []), ...(g.norep ? ['norepeat()'] : []),
     ...(g.curve ? ['energy(' + Q(g.curve) + ')'] : []), ...(g.lift ? ['keychange(' + (g.lift | 0) + ')'] : []),
+    ...fieldLines(g),
     ...(g.code ? ['rulescode(' + Q(g.code).replace(/\n/g, '\\n').replace(/\t/g, '\\t') + ')'] : [])].join('\n') + '\n';
 };
 A.designGenreScript = scriptOf; A.designGenreFile = fileOf;
@@ -597,6 +616,11 @@ C.defs('design', [
   { id: 'design.genre.idiom', args: { value: 'str' }, label: 'WHOSE IDIOMS IT KEEPS', noIcon: 'typed', when: (c, a) => has() && (a.value === undefined || isFactory(String(a.value))), whyNot: () => 'Open a genre first, and name one of the factory\'s',
     tip: 'Keep another genre\'s kind of drummer, singer, form and mix', gen: () => has() ? { value: 'HOUSE' } : null,
     run: (c, a) => edit(g => { const f = /** @type {Record<string, any>} */ (factory(String(a.value))), G = /** @type {Record<string, any>} */ (g); for (const k of IDIOM) if (f[k] === undefined) delete G[k]; else G[k] = clone(f[k]); G.as = f.name; }) },
+  { id: 'design.genre.field', args: { path: 'str', value: 'any' }, label: 'ANY FIELD OF ITS SCRIPT', noIcon: 'typed', when: (c, a) => has() && !!window.S88GenreSpl && (a.path === undefined || !!window.S88GenreSpl.FIELD(String(a.path))), whyNot: () => 'Open a genre first, and name a field such as lead.chop',
+    tip: (c, a) => (a.path && window.S88GenreSpl?.FIELD(String(a.path)) || { about: 'Any field a genre\'s script has, by its path: lead.chop, bass.mute, form.sections. No value puts it back' }).about,
+    gen: (c, r) => has() ? [{ path: 'lead.chop', value: 'often' }, { path: 'bass.loop', value: 6 }, { path: 'chords.opens', value: 8 }, { path: 'lead.mute', value: true }][rnd(r, 4)] : null,
+    run: (c, a) => { const [made, wrong] = withField(/** @type {BandGenre} */ (draft()), String(a.path), a.value ?? null); if (!made) { Host.say(wrong); return; }
+      edit(g => { const G = /** @type {Record<string, any>} */ (g), M = /** @type {Record<string, any>} */ (made); Object.assign(G, M); for (const k of FIELD_KEYS.concat(IDIOM)) if (!(k in M)) delete G[k]; }); } },
   { id: 'design.genre.drums', args: { value: 'str' }, label: 'THE DRUMS, TYPED', noIcon: 'typed', when: has, whyNot: () => 'Open a genre first',
     tip: 'The drum pattern as text: lane letters K S C H O T R B, x a hit, X an accent',
     gen: (c, r) => has() ? { value: ['Kx...x...x...x... S....x.......x...', 'Kx.....x...x..... S....x.......x... Hx.x.x.x.x.x.x.x.', ''][rnd(r, 3)] } : null,

@@ -11,7 +11,7 @@ let genre = {
     bridge: [4, 4, 5, 5], settle: false, lean: false, split: false,
   },
   form: {
-    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "counter"]}, {role: "verse", name: "Band", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Groaner, Queens", bars: 16}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Groaner, Queens", bars: 16}, {role: "break", name: "Dance", bars: 8, with: ["drums", "bass", "percussion", "texture"]}, {role: "chorus", name: "Groaner, Queens", bars: 16}, {role: "outro", name: "Band", bars: 4}],
+    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "counter"]}, {role: "verse", name: "Band", bars: 8, with: ["drums", "bass", "chords", "percussion", "texture", "counter"]}, {role: "chorus", name: "Groaner, Queens", bars: 16}, {role: "solo", name: "Guitar", bars: 8, with: ["drums", "bass", "chords", "percussion", "texture", "counter"]}, {role: "chorus", name: "Groaner, Queens", bars: 16}, {role: "break", name: "Dance", bars: 8, with: ["drums", "bass", "percussion", "texture"]}, {role: "chorus", name: "Groaner, Queens", bars: 16}, {role: "outro", name: "Band", bars: 4}],
   },
   turns: [2, 2],
   dials: {
@@ -25,7 +25,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [2, 10],
     then: [{snare: [4, 12, {at: 14, chance: 60}]}],
-    kit: "Room kit, model", level: 37, reverb: 16,
+    kit: "Room kit, model", level: 8, reverb: 16,
   },
   bass: {
     sound: "Picked bass, model", player: "BASS GUITAR", level: -7, reverb: 0,
@@ -33,7 +33,7 @@ let genre = {
   },
   chords: {
     sound: "Electric guitar, model", player: "LEAD GUITAR", plays: "line", amp: "clean",
-    level: 45, pan: 16, reverb: 18, effect: {type: "chorus", amount: 25, mix: 35},
+    level: 7, pan: 16, reverb: 18, effect: {type: "chorus", amount: 25, mix: 35},
   },
   lead: {
     sound: "Lead singer, sung", player: "GROANER", sings: "BASS LEAD", level: -9, dark: 1,
@@ -47,7 +47,7 @@ let genre = {
     chorus: "new",
   },
   percussion: {
-    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 44,
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 13,
   },
   texture: {
     sound: "Accordion, model", plays: "stabs", player: "ACCORDION", level: -14,

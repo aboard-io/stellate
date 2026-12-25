@@ -21,7 +21,7 @@ let genre = {
     snare: [{at: 12, hard: true}],
     hat: [],
     then: [{kick: [{at: 0, hard: true}, 6, 8], snare: [{at: 12, hard: true}]}, {kick: [{at: 0, hard: true}, 6, 8], snare: [{at: 12, hard: true}]}, {kick: [{at: 0, hard: true}, 6, 8], snare: [8, 10, {at: 12, hard: true}, 14]}],
-    kit: "Loud room kit, sampled", level: 8, reverb: 34,
+    kit: "Loud room kit, sampled", level: 1, reverb: 34,
     effect: {type: "warm", amount: 35, mix: 60},
   },
   beat: {style: "hard and simple"},

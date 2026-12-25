@@ -32,7 +32,7 @@ let genre = {
     sound: "Brass section, model", player: "BRASS", level: 0, pan: -10, reverb: 26,
   },
   lead: {
-    sound: {"Flute, model": 4, "Alto sax, model": 1}, player: "FLUTE", octave: 0, level: 30,
+    sound: {"Flute, model": 4, "Alto sax, model": 1}, player: "FLUTE", octave: 0, level: 2,
     pan: 14, echo: 12, reverb: 34, effect: none, moves: none,
   },
   comping: {
@@ -45,7 +45,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model", plays: "congas",
     steps: {clap: [0, {at: 2, chance: 60}, 4, 6, {at: 8, chance: 60}, 10, 12, 14, 16, 18], snare: [{at: 18, chance: 40}], tom: [{at: 16, chance: 50}]},
-    player: "BONGOS", level: -40,
+    player: "BONGOS", level: 3,
   },
   rhythm: {
     sound: "Grand piano, model", plays: "unison",

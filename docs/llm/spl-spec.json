@@ -803,6 +803,7 @@
         "eighths",
         "energy",
         "feel",
+        "field",
         "form",
         "four",
         "fromsong",
@@ -3678,6 +3679,10 @@
     "design.genre.feel": [
       "swing",
       "on",
+      "value"
+    ],
+    "design.genre.field": [
+      "path",
       "value"
     ],
     "design.genre.flag": [

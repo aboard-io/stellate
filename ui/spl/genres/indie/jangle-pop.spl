@@ -24,7 +24,7 @@ let genre = {
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "Twelve-string, model", player: "GUITAR", plays: "line", amp: "clean", level: 12,
+    sound: "Twelve-string, model", player: "GUITAR", plays: "line", amp: "clean", level: 4,
     dark: 1, pan: -10, chorus: 40, reverb: 21, effect: {type: "warm", amount: 35, mix: 60},
   },
   lead: {

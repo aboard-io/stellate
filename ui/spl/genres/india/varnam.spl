@@ -18,10 +18,10 @@ let genre = {
     hat: [{at: 2, chance: 50}, {at: 4, chance: 50}, {at: 6, chance: 50}],
     rim: [0, 4, 6, {at: 8, hard: true}, 12, {at: 14, chance: 70}],
     then: [{rim: [0, 2, 4, 6, 8, 10, 12, 14], bell: [0, 8, 12]}],
-    level: 34,
+    level: 8,
   },
   bass: {player: "TANPURA", level: 1, pan: 0, reverb: 3},
-  chords: {sound: "Dulcimer, model", player: "VEENA", level: 34},
+  chords: {sound: "Dulcimer, model", player: "VEENA", level: 7},
   lead: {
     dark: 1, pan: -3, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
   },
@@ -30,7 +30,7 @@ let genre = {
     by: {song: 3, sequence: 2}, notes: [7, 12], rests: 8, leaps: 16, repeats: 8,
     phrases: {abab: 2, aabb: 2},
   },
-  counter: {sound: "Violin, model", plays: "unison", player: "VIOLIN", level: 13},
+  counter: {sound: "Violin, model", plays: "unison", player: "VIOLIN", level: 4},
   style: {glue: 4},
 }
 

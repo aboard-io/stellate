@@ -19,6 +19,7 @@ let genre = {
   drums: {
     hat: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
     open_hat: [{at: 14, chance: 50}],
+    level: 0,
     reverb: 12,
   },
   bass: {sound: "Finger bass, model", player: "BASS", level: -1},
@@ -36,11 +37,11 @@ let genre = {
     chorus: {higher: 3},
   },
   percussion: {
-    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: -40,
+    sound: "Hand drum kit, model", plays: "congas", player: "CONGAS", level: 0,
   },
   rhythm: {sound: "Grand piano, model", plays: "stabs", player: "PIANO"},
   texture: {
-    sound: "String ensemble, model", plays: "varied", player: "STRINGS", level: 6,
+    sound: "String ensemble, model", plays: "varied", player: "STRINGS", level: 4,
   },
   counter: {sound: "Alto sax, model", plays: "own", player: "SAX"},
   voice: {

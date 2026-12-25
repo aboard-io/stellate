@@ -29,11 +29,11 @@ let genre = {
   bass: {
     sound: "Upright bass, model",
     line: [[0, 1, 4], [6, 5, 2], [8, 8, 4], [14, 5, 2]],
-    level: -13, reverb: 10,
+    level: -8, reverb: 10,
   },
   chords: {player: "PIANO", level: -7, pan: -16, reverb: 24},
   lead: {
-    sound: "Vibraphone, model", player: "VIBES", phrases: "long", level: 30, pan: 10, echo: 10,
+    sound: "Vibraphone, model", player: "VIBES", phrases: "long", level: 4, pan: 10, echo: 10,
     reverb: 30,
   },
   comping: {style: "romantic chords", by: "broken"},
@@ -44,13 +44,13 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model", plays: "congas",
     steps: {tom: [0, {at: 3, chance: 60}, 8, {at: 11, chance: 60}], snare: [{at: 6, chance: 70}, 14], clap: [4, {at: 7, chance: 40}, 12, {at: 13, chance: 40}], bell: [{at: 10, chance: 20}]},
-    player: "BONGOS", level: -10,
+    player: "BONGOS", level: 1,
   },
   drone: {sound: "Gong, sampled", plays: "pulse", player: "GONG"},
   texture: {
     sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -9,
   },
-  counter: {sound: "Marimba, model", plays: "own", player: "MARIMBA", level: 30},
+  counter: {sound: "Marimba, model", plays: "own", player: "MARIMBA", level: 4},
   voice: {sound: "Night bird", plays: "skeleton", player: "BIRD CALLS", level: -8},
   style: {sound: "jazz", mix: "EXOTICA", glue: 2},
 }

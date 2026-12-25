@@ -10,7 +10,7 @@ let genre = {
     chorus: [[1, 4, 1, 5], [1, 4, 5, 1]], bridge: [2, 5, 1, 1], settle: true, split: true,
   },
   form: {
-    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "bass", "drums"]}, {role: "head", name: "Whistle", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "head", name: "Two whistles", bars: 16}, {role: "solo", name: "Guitar", bars: 8}, {role: "solo", name: "Whistle", bars: 16}, {role: "head", name: "Two whistles", bars: 16}, {role: "tag", name: "Police!", bars: 4}],
+    sections: [{role: "intro", name: "Guitar", bars: 4, with: ["chords", "bass", "drums"]}, {role: "head", name: "Whistle", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "head", name: "Two whistles", bars: 16}, {role: "solo", name: "Guitar", bars: 8}, {role: "solo", name: "Whistle", bars: 16}, {role: "head", name: "Two whistles", bars: 16}, {role: "tag", name: "Police!", bars: 4}],
   },
   dials: {
     graces: 12, slides: 30, bends: 15, walking: none, strum: 35, lilt: 20, touch: none,
@@ -20,7 +20,7 @@ let genre = {
     snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     clap: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
-    level: 14, reverb: 10,
+    level: 8, reverb: 10,
   },
   bass: {
     sound: "Double bass, model", player: "TEA-CHEST BASS", level: 5, reverb: 4, effect: none,
@@ -29,7 +29,7 @@ let genre = {
     sound: "Steel guitar, model", player: "GUITAR", level: 4, pan: -16, reverb: 10,
   },
   lead: {
-    sound: "Tin whistle, sampled", player: "PENNYWHISTLE", sings: "AFRO", level: 12, reverb: 16,
+    sound: "Tin whistle, sampled", player: "PENNYWHISTLE", sings: "AFRO", level: 4, reverb: 16,
     effect: none, moves: none,
   },
   bassline: {notes: [2, 4]},

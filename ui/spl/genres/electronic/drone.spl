@@ -1,7 +1,7 @@
 # DRONE: one chord, held. Two or three pitches tuned pure, a viola, a violin, a voice and a hum, each entering
 # quietly and staying. The music is what happens between the notes when nothing else does.
 let genre = {
-  name: "DRONE", group: "AMBIENT", year: 1964, place: "New York", tempo: 60,
+  name: "DRONE", group: "AMBIENT", year: 1964, place: "New York", tempo: 60, meter: "none",
   key: ["G", "D", "C"], scale: "mixolydian", tune_scale: [0, 5, 7, 10], tuning: "JUST",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
@@ -33,7 +33,7 @@ let genre = {
   },
   drone: {sound: "Slow FM drone", plays: "drone", player: "HUM", level: 0},
   texture: {
-    sound: "Bowed metal, sampled", plays: "unison", player: "GONG", level: -14,
+    sound: "Bowed metal, sampled", plays: "unison", player: "GONG", level: -8,
   },
   counter: {sound: "Viola, model", plays: "held", player: "VIOLA", level: -4},
   style: {sound: "ambient", mix: "AMBIENT", glue: 2},
@@ -47,7 +47,7 @@ let reading = {
     "Loudness and tone as the only events",
   ],
   tempo: [50, 80],
-  meter: ["4/4"],
+  meter: ["free"],
   scale: ["mixolydian"],
   chords: "none",
   has: ["cello", "viola", "voice", "hum", "gong"],
@@ -71,8 +71,5 @@ let reading = {
   articles: ["Drone music", "La Monte Young", "Theatre of Eternal Music"],
   sure: "well",
   own: ["Four Violins", "That it is entered rather than begun"],
-  cannot: [
-    "The program counts it in 4/4; the music itself has no beat",
-    "Three minutes, where a performance may last a night",
-  ],
+  cannot: ["Three minutes, where a performance may last a night"],
 }

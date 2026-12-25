@@ -22,12 +22,12 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 3, 10]}, {}, {kick: [0, 7, 10], snare: [4, 12, {at: 15, chance: 60}]}],
-    with_bass: true, kit: "Lo-fi kit, sampled", level: -1, dark: 1, reverb: 10,
+    with_bass: true, kit: "Lo-fi kit, sampled", level: 2, dark: 1, reverb: 10,
     effect: {type: "crush", amount: 75, mix: 60},
   },
   beat: {style: "boom bap"},
   bass: {
-    sound: "Sub bass", level: 1, effect: {type: "warm", amount: 40, mix: 70},
+    sound: "Sub bass", level: -4, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
     sound: {"Upright piano, model": 3, "Tine piano, model": 3, "Electric guitar, model": 2},

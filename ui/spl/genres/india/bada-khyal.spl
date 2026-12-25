@@ -15,7 +15,7 @@ let genre = {
     rim: [{at: 0, hard: true}, 4, 8, 10],
     bell: [{at: 0, hard: true}, 4, 8, 10],
     then: [{rim: [0, 1, 2, 3, 4, 8], bell: []}, {rim: [4, 8], bell: [0, 8, 10]}, {rim: [0, 1, 2, 3, 4, {at: 8, hard: true}], bell: [4]}],
-    level: 34, pan: 14, reverb: 16,
+    level: 13, pan: 14, reverb: 16,
   },
   bass: {level: 0},
   chords: {

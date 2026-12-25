@@ -12,7 +12,7 @@ let genre = {
     bridge: [{chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}, {chord: 1, as: "m7"}],
   },
   form: {
-    sections: [{role: "verse", name: "The figure", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "The figure", bars: 4, with: ["bass", "chords", "texture", "drums"]}, {role: "verse", name: "Sax", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "texture", "percussion", "drone"]}, {role: "verse", name: "Sax", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "texture", "percussion", "drone"]}, {role: "chorus", name: "Brass", bars: 8}, {role: "verse", name: "The figure", bars: 4, with: ["bass", "chords", "drums"]}, {role: "solo", name: "Sax alone", bars: 16, with: ["drums", "bass", "chords", "lead", "counter", "texture", "percussion", "drone"]}, {role: "chorus", name: "Brass", bars: 8}, {role: "chorus", name: "Brass", bars: 8}, {role: "tag", name: "Door shuts", bars: 2}],
+    sections: [{role: "verse", name: "The figure", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "The figure", bars: 4, with: ["bass", "chords", "texture", "drums"]}, {role: "verse", name: "Sax", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "verse", name: "Sax", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture"]}, {role: "chorus", name: "Brass", bars: 8}, {role: "verse", name: "The figure", bars: 4, with: ["bass", "chords", "drums"]}, {role: "solo", name: "Sax alone", bars: 16, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Brass", bars: 8}, {role: "chorus", name: "Brass", bars: 8}, {role: "tag", name: "Door shuts", bars: 2}],
   },
   dials: {
     graces: none, slides: 15, bends: 20, varies: none, room: none, stops: 15, fours: none,
@@ -50,7 +50,9 @@ let genre = {
     line: [[0, 1, 2], [2, 5, 2], [4, 1, 2], [6, 4, 1], [7, 3, 1], [8, 1, 2], [10, 5, 2], [12, 7, 2], [14, 5, 2]],
     player: "PIANO", octave: -1, level: -6,
   },
-  voice: {sound: "Trumpet, model", plays: "thirds", player: "TRUMPET", level: -6},
+  voice: {
+    sound: "Trumpet, model", plays: "thirds", player: "TRUMPET", level: -6, mute: true,
+  },
 }
 
 let reading = {

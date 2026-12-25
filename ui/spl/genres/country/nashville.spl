@@ -10,7 +10,7 @@ let genre = {
     settle: false,
   },
   form: {
-    sections: [{role: "verse", name: "Piano", bars: 4, with: ["drums", "bass", "chords", "texture", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Middle", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Middle", bars: 8}, {role: "verse", name: "Last verse", bars: 8}, {role: "tag", name: "Tag", bars: 4}],
+    sections: [{role: "verse", name: "Piano", bars: 4, with: ["drums", "bass", "chords", "texture", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Middle", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "solo", name: "Piano", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "chorus", name: "Middle", bars: 8}, {role: "verse", name: "Last verse", bars: 8}, {role: "tag", name: "Tag", bars: 4}],
   },
   dials: {
     graces: 10, slides: 10, varies: none, hands: 0, stops: none, strum: none, slows: 20,
@@ -21,7 +21,7 @@ let genre = {
     clap: [4, 12],
     hat: [0, 4, 6, 8, 12, 14],
     rim: [],
-    level: -2, reverb: 24,
+    level: 2, reverb: 24,
   },
   beat: {style: "brushes"},
   chords: {sound: "Grand piano, model", player: "PIANO", level: 0, reverb: 24},

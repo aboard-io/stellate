@@ -20,7 +20,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     then: [{kick: [{at: 0, hard: true}, 6, {at: 11, chance: 70}], snare: [{at: 4, hard: true}, {at: 9, chance: 50}, {at: 12, hard: true}]}],
-    kit: "Room kit, model", level: 6, reverb: 11,
+    kit: "Room kit, model", level: 1, reverb: 11,
   },
   bass: {
     sound: "Ladder bass", player: "BASS",
@@ -28,7 +28,7 @@ let genre = {
     level: -12, reverb: 3,
   },
   chords: {
-    sound: "Tine piano, model", player: "TINES", amp: none, level: 10, dark: 1, pan: -15,
+    sound: "Tine piano, model", player: "TINES", amp: none, level: 4, dark: 1, pan: -15,
     reverb: 16, effect: {type: "phaser", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: {type: "TAPE", low: 4, high: 12},
   },

@@ -133,7 +133,7 @@ module.exports = (H, assert) => {
     assert(/kick on every beat/.test(house.lesson[1].ask) && /four on the floor/.test(house.lesson[1].recap), 'the drums, read from the lanes');
     assert(/verse tells the story/.test(house.lesson[5].ask), 'a new section says what it is for');
     const blues = await A.readRoom(src, 'SLOW BLUES', form);
-    assert(/I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7/.test(blues.lesson[3].recap), blues.lesson[3].recap + ': the twelve-bar changes (a quick change to IV), as numerals');
+    assert(/I7 IV7 I7 I7 IV7 IV7 I7 I7 V7 IV7 I7 /.test(blues.lesson[3].recap), blues.lesson[3].recap + ': the twelve-bar changes (a quick change to IV), as numerals');
     const gamelan = await A.readRoom(src, 'GAMELAN', form);
     assert(gamelan.lesson.some((/** @type {any} */ st) => /pelog/i.test(st.recap)), 'a gamelan\'s keys: its pelog, not a chord');
     const sonata = await A.readRoom(src, 'MAZURKA');

@@ -21,11 +21,11 @@ let genre = {
     snare: [8],
     hat: [],
     then: none,
-    kit: "Brush kit, sampled", level: 4, reverb: 23,
+    kit: "Brush kit, sampled", level: -4, reverb: 23,
   },
   bass: {level: 3, reverb: 2},
   chords: {
-    level: 37, dark: 0, pan: -9, chorus: 15, reverb: 38,
+    level: 4, dark: 0, pan: -9, chorus: 15, reverb: 38,
     effect: {type: "warm", amount: 60, mix: 90},
   },
   lead: {sings: "WHISPERED", level: 0, pan: 23, reverb: 36},

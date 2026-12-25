@@ -29,13 +29,13 @@ let genre = {
     snare: [],
     clap: [],
     hat: [0, 1, 2, 3, 4, 6, 7],
-    kit: "Hand drum kit, model", level: -4, dark: 0, reverb: 14,
+    kit: "Hand drum kit, model", level: 0, dark: 0, reverb: 14,
   },
   bass: {sound: "Tuba, model", player: "OPHICLEIDE", level: 2, reverb: 10},
   chords: {
     sound: "Ukulele, model", player: "CAVAQUINHO", amp: none, level: 4, pan: -14, reverb: 12,
   },
-  lead: {sound: "Flute, model", player: "FLUTE", level: 5, pan: 6, reverb: 18},
+  lead: {sound: "Flute, model", player: "FLUTE", level: 2, pan: 6, reverb: 18},
   bassline: {style: "habanera", rhythms: [[0, 3, 4, 6], [0, 3, 4], [0, 4, 6, 7]], held: 50},
   comping: {style: "tango", rhythms: [[0, 1, 3, 4, 6], [1, 2, 3, 5, 6]], held: 35, change: 12},
   melody: {

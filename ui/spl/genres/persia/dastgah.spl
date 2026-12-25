@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     energy: "arc", even: true,
-    sections: [{role: "verse", name: "Tar alone", bars: 6, with: ["chords", "bass"]}, {role: "verse", name: "Daramad", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "counter", "voice"]}, {role: "verse", name: "Daramad, again", bars: 6}, {role: "bridge", name: "Shahnaz", bars: 8, tempo: 106}, {role: "chorus", name: "Owj", bars: 8, tempo: 112}, {role: "solo", name: "Kamancheh, tar", bars: 4}, {role: "verse", name: "Forud", bars: 8, tempo: [96, 72]}],
+    sections: [{role: "verse", name: "Tar alone", bars: 6, with: ["chords", "bass"]}, {role: "verse", name: "Daramad", bars: 8, with: ["drums", "bass", "chords", "lead", "counter"]}, {role: "verse", name: "Daramad, again", bars: 6}, {role: "bridge", name: "Shahnaz", bars: 8, tempo: 106}, {role: "chorus", name: "Owj", bars: 8, tempo: 112}, {role: "solo", name: "Kamancheh, tar", bars: 4}, {role: "verse", name: "Forud", bars: 8, tempo: [96, 72]}],
   },
   practice: "flexible",
   dials: {
@@ -21,7 +21,7 @@ let genre = {
   drums: {plays: false, kit: "World kit, sampled", reverb: 11},
   bass: {sound: "Cello, model", player: "LOW KAMANCHEH", level: -7, reverb: 26},
   chords: {
-    sound: "Banjo, model", player: "TAR", plays: "line", level: 17, pan: -16, reverb: 30,
+    sound: "Banjo, model", player: "TAR", plays: "line", level: 4, pan: -16, reverb: 30,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "MAQAM", level: 4,

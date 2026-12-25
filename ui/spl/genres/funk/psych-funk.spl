@@ -37,7 +37,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model", plays: "congas",
     steps: {clap: [4, 12], hat: [2, 6, 10, 14], tom: [{at: 7, chance: 60}, {at: 15, chance: 60}]},
-    player: "HANDCLAPS", level: -12,
+    player: "HANDCLAPS", level: -7,
   },
   rhythm: {
     sound: "Brass section, model", plays: "horn stabs", player: "HORNS", level: 0,

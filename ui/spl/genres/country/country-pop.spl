@@ -35,7 +35,7 @@ let genre = {
   comping: {style: "strum"},
   melody: {style: "pop hook", pickups: 50, chorus: {higher: 4, new: 1}},
   rhythm: {
-    sound: "Crunch guitar, sampled", plays: "held", player: "ELECTRIC", level: -16,
+    sound: "Crunch guitar, sampled", plays: "held", player: "ELECTRIC", level: -10,
   },
   texture: {
     sound: "Violin, model", plays: "skeleton", player: "FIDDLE", octave: 1, level: -8,

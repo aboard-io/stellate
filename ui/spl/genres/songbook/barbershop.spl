@@ -14,7 +14,7 @@ let genre = {
   },
   form: {
     energy: [50, 65, 85, 60, 90, 100], even: true,
-    sections: [{role: "verse", name: "Verse", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [88, 92]}, {role: "verse", name: "Verse", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "bridge", name: "Swing it", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: 124}, {role: "chorus", name: "Chorus", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [96, 84]}, {role: "chorus", name: "Tag", bars: 4, with: ["bass", "chords", "lead", "voice"], tempo: [72, 44]}],
+    sections: [{role: "verse", name: "Verse", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [88, 92]}, {role: "verse", name: "Verse", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["bass", "chords", "lead", "voice"]}, {role: "bridge", name: "Swing it", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: 124}, {role: "chorus", name: "Chorus", bars: 8, with: ["bass", "chords", "lead", "voice"], tempo: [96, 84]}, {role: "chorus", name: "Tag", bars: 4, with: ["bass", "chords", "lead", "voice"], tempo: [72, 44], chords: [1, {chord: "b6", as: "7"}, {chord: 5, as: "7"}, 1]}],
     key_change: 1,
   },
   dials: {

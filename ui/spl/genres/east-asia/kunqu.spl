@@ -33,7 +33,7 @@ let genre = {
     leaps: 18, held: 92,
   },
   texture: {sound: "Banjo, model", plays: "skeleton", player: "SANXIAN", level: 3},
-  counter: {sound: "Flute, model", plays: "unison", player: "DIZI", level: 4},
+  counter: {sound: "Flute, model", plays: "unison", player: "DIZI", level: 2},
   voice: {sound: "Harmonium, model", plays: "skeleton", player: "SHENG", octave: 0, level: -12},
   style: {sound: "world", mix: "EAST ASIAN", glue: 1},
 }

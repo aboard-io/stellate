@@ -17,7 +17,7 @@ let genre = {
   },
   drums: {
     kick: [{at: 0, hard: true}, 4, 8, 12],
-    kit: "Room kit, model", level: 11, reverb: 20,
+    kit: "Room kit, model", level: 9, reverb: 20,
   },
   bass: {
     sound: "Upright bass, model", player: "DOUBLE BASS", level: 3, reverb: 12,
@@ -45,7 +45,7 @@ let genre = {
     player: "STOMP CLAP", level: 2,
   },
   rhythm: {
-    sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: 8,
+    sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: 4,
   },
   counter: {sound: "Trumpet, model", plays: "counter", player: "TRUMPET", level: -2},
   voice: {

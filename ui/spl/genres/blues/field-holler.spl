@@ -2,7 +2,7 @@
 # low one. Far off, somebody may answer.
 let genre = {
   name: "FIELD HOLLER", from: "SPIRITUALS", group: "BLUES", year: 1853, place: "South Carolina",
-  tempo: [52, 64], key: ["G", "F", "A"], scale: "minor", tune_scale: "blues",
+  tempo: [52, 64], meter: "none", key: ["G", "F", "A"], scale: "minor", tune_scale: "blues",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     settle: true, lean: true,
@@ -17,18 +17,7 @@ let genre = {
     melisma: 18, slides: 20, bends: 35, leaps: 12, rubato: 50, pauses: 35, slows: none,
     swells: none, space: 62,
   },
-  drums: {
-    kick: [],
-    snare: [],
-    clap: [],
-    hat: [],
-    open_hat: [],
-    tom: [],
-    rim: [],
-    bell: [],
-    rolls: false, steady: false, cycle: false, with_bass: false, kit: "Hand drum kit, sampled",
-    level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 10,
-  },
+  drums: {kit: "Hand drum kit, sampled", reverb: 10},
   bass: {
     sound: "Double bass, model", player: "BASSES",
     line: [],
@@ -59,7 +48,7 @@ let reading = {
     "Words made up at work, about work",
   ],
   tempo: [48, 68],
-  meter: ["4/4"],
+  meter: ["free"],
   scale: ["blues", "penta minor", "minor"],
   chords: "none",
   has: ["singer"],
@@ -79,5 +68,5 @@ let reading = {
   articles: ["Field holler", "Melisma", "Origins of the blues"],
   sure: "fairly",
   own: ["Tempo, and the two recordings"],
-  cannot: ["The break into falsetto: the singer has one voice and no crack in it", "A song here has bars, and a holler has none"],
+  cannot: ["The break into falsetto: the singer has one voice and no crack in it"],
 }

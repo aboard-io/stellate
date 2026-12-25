@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     bars: 8,
-    sections: [{role: "intro", bars: 4, name: "HARMONICA IN"}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "solo", bars: 8, name: "GUITAR SOLO"}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "tag", bars: 4}],
+    sections: [{role: "intro", bars: 4, name: "HARMONICA IN"}, {role: "verse", bars: 8}, {role: "verse", bars: 8}, {role: "chorus", bars: 8}, {role: "verse", bars: 8, lead: ["voice", "lead"]}, {role: "solo", bars: 8, name: "GUITAR SOLO"}, {role: "chorus", bars: 8}, {role: "verse", bars: 8}, {role: "tag", bars: 4}],
   },
   dials: {
     graces: none, bends: none, thirds: 25, stops: 15, walking: 10, strum: 15, claps: 20,
@@ -25,8 +25,8 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", octave: 0, level: 5,
-    pan: -6, echo: 10, reverb: 29, effect: {type: "warm", amount: 35, mix: 60},
+    sound: "Electric guitar, model", player: "GUITAR", amp: "clean", octave: 0, pan: -6,
+    echo: 10, reverb: 29, effect: {type: "warm", amount: 35, mix: 60},
   },
   lead: {
     level: -2, dark: 1, pan: 2, reverb: 33, effect: none, moves: {shape: "vibrato", depth: 1},
@@ -74,5 +74,5 @@ let reading = {
   articles: ["Beat music", "Merseybeat", "British Invasion"],
   sure: "well",
   own: ["The harmonica", "Tempo in numbers"],
-  cannot: ["A crowd in a cellar", "Three singers who change places in one song"],
+  cannot: ["A crowd in a cellar", "Three singers who change places: one, and a pair who take half a verse"],
 }

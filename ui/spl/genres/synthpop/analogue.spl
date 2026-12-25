@@ -43,7 +43,7 @@ let genre = {
     player: "FIRST LINE", level: -11,
   },
   counter: {
-    sound: "Square lead", plays: "counter", player: "SECOND LINE", level: 11,
+    sound: "Square lead", plays: "counter", player: "SECOND LINE", level: 2,
   },
   voice: {sound: "Saw lead", plays: "own", player: "THIRD LINE"},
 }

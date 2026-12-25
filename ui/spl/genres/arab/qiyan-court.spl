@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Lute", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "First verse", bars: 16, with: ["bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "First verse", bars: 8}, {role: "bridge", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Joined", bars: 16}, {role: "verse", name: "Last words", bars: 8, with: ["chords", "lead"], tempo: [92, 76]}],
+    sections: [{role: "verse", name: "Lute", bars: 4, with: ["bass", "chords"]}, {role: "verse", name: "First verse", bars: 16, with: ["bass", "chords", "lead"]}, {role: "verse", name: "First verse", bars: 8}, {role: "bridge", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead"]}, {role: "verse", name: "Joined", bars: 16}, {role: "verse", name: "Last words", bars: 8, with: ["chords", "lead"], tempo: [92, 76]}],
   },
   practice: "heterophony", turns: [6, 2],
   dials: {
@@ -23,10 +23,11 @@ let genre = {
     hat: [{at: 4, chance: 70}, {at: 6, chance: 80}],
     rim: [{at: 8, chance: 30}],
     cycle: true, kit: "World kit, model", reverb: 16,
+    level: 2,
   },
   bass: {sound: "Oud, model", player: "LUTE, THUMB", level: -5, reverb: 24},
   chords: {
-    sound: "Oud, model", player: "OUD", plays: "line", level: 34, dark: 1, pan: -16, reverb: 26,
+    sound: "Oud, model", player: "OUD", plays: "line", level: 4, dark: 1, pan: -16, reverb: 26,
   },
   lead: {
     sound: "Alto, sung", player: "QAYNA", phrases: "pairs", sings: "MAQAM", level: 5, pan: 6,

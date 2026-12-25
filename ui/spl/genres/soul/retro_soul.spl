@@ -42,7 +42,7 @@ let genre = {
   drone: {
     sound: "Tubular bells, model",
     line: [[0, 1, 16], [32, 5, 16]],
-    player: "BELL", level: -24,
+    player: "BELL", level: -8,
   },
   counter: {
     sound: "Baritone sax, model", plays: "stabs",

@@ -21,7 +21,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [11],
     then: none,
-    level: -2, reverb: 16,
+    reverb: 16,
   },
   bass: {level: 2},
   chords: {level: -2, pan: -24, reverb: 25, grows: none},
@@ -37,12 +37,12 @@ let genre = {
   },
   percussion: {
     sound: "Room kit, model", steps: {kick: [{at: 0, hard: true}, 3, {at: 8, hard: true}, 11]},
-    player: "HEARTBEAT", level: 5,
+    player: "HEARTBEAT", level: 3,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "arpeggio", player: "GUITAR", level: 0,
   },
-  texture: {sound: "Drifting saw pad", plays: "held", player: "SYNTH", level: -18},
+  texture: {sound: "Drifting saw pad", plays: "held", player: "SYNTH", level: -13},
   counter: {sound: "Tenor sax, model", plays: "varied", player: "SAX", level: 5},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "BACKING", level: -8},
 }

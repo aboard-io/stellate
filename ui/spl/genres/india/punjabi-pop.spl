@@ -11,7 +11,7 @@ let genre = {
     bridge: [6, 6, 7, 7],
   },
   form: {
-    sections: [{role: "intro", name: "Tumbi loop", bars: 4, with: ["chords", "texture"]}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "drone", "rhythm", "texture", "counter", "voice"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "drone", "rhythm", "texture"]}, {role: "build", name: "Lift", bars: 4}, {role: "drop", name: "Dhol drop", bars: 8}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "drop", name: "Dhol drop", bars: 16}, {role: "outro", name: "Tumbi loop", bars: 4, with: ["chords", "texture", "bass"]}],
+    sections: [{role: "intro", name: "Tumbi loop", bars: 4, with: ["chords", "texture"]}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "counter", "voice"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "build", name: "Lift", bars: 4}, {role: "drop", name: "Dhol drop", bars: 8}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "voice"]}, {role: "drop", name: "Dhol drop", bars: 16}, {role: "outro", name: "Tumbi loop", bars: 4, with: ["chords", "texture", "bass"]}],
   },
   practice: none, turns: none,
   dials: {
@@ -30,10 +30,10 @@ let genre = {
   },
   beat: {style: "machine"},
   bass: {
-    sound: "Boom sub bass", player: "808", level: 25, reverb: 0,
+    sound: "Boom sub bass", player: "808", level: 8, reverb: 0,
     effect: {type: "warm", amount: 50, mix: 80},
   },
-  chords: {level: 6, pan: -8, echo: 16},
+  chords: {level: 4, pan: -8, echo: 16},
   lead: {
     phrases: "hold", sings: "RAGA", level: -3, pan: 0, echo: 20, reverb: 26,
     effect: {type: "chorus", amount: 30, mix: 40},
@@ -47,10 +47,10 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {kick: [{at: 0, hard: true}, {at: 6, hard: true}, {at: 14, hard: true}], snare: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15]},
-    player: "DHOL LOOP", level: -12,
+    player: "DHOL LOOP", level: -8,
   },
   texture: {sound: "Soft saw pad", plays: "held", player: "PAD", level: -15},
-  counter: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 34},
+  counter: {sound: "Flute, model", plays: "answers", player: "FLUTE", level: 2},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "DOUBLE", level: -2},
   style: {sound: "hip-hop", glue: 6},
 }

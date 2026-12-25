@@ -22,7 +22,7 @@ let genre = {
     hat: [0, {at: 1, chance: 35}, 2, 4, 6, {at: 7, chance: 45}, 8, 10, {at: 11, chance: 35}, 12, 14],
     rim: [{at: 7, chance: 40}, {at: 9, chance: 35}],
     then: [{kick: [0, {at: 5, chance: 50}, 8, {at: 11, chance: 40}], snare: [4, {at: 11, chance: 30}, 12]}],
-    kit: "Lo-fi kit, sampled", level: -22, dark: 1, reverb: 6,
+    kit: "Lo-fi kit, sampled", level: -1, dark: 1, reverb: 6,
     effect: {type: "crush", amount: 15, mix: 30},
   },
   beat: {style: "electro"},
@@ -50,7 +50,7 @@ let genre = {
     sound: "Glockenspiel, model", plays: "arpeggio", player: "BELLS", level: 2,
   },
   counter: {
-    sound: "Electric guitar, model", plays: "counter", player: "GUITAR", level: 30,
+    sound: "Electric guitar, model", plays: "counter", player: "GUITAR", level: 4,
   },
   voice: {sound: "Alto, sung", plays: "own", player: "HER VOICE", level: -9},
   style: {mix: "INDIE POP", glue: 3},

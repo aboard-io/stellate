@@ -42,7 +42,7 @@ let genre = {
     sound: "Electric guitar, model", plays: "strum", player: "GUITAR", level: 2,
   },
   texture: {
-    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -16,
+    sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -13,
   },
   counter: {
     sound: "Growl tenor sax, model", plays: "varied", player: "TENOR SAX", level: 4,

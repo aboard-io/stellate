@@ -29,15 +29,15 @@ let genre = {
     range: [-3, 4], leaps: 10,
   },
   percussion: {
-    sound: "Electronic kit, sampled", plays: "second drum", player: "BLIPS", level: -21,
+    sound: "Electronic kit, sampled", plays: "second drum", player: "BLIPS", level: 0,
   },
-  rhythm: {sound: "Synth pluck", plays: "arpeggio", player: "SEQUENCER"},
+  rhythm: {sound: "Synth pluck", plays: "arpeggio", player: "SEQUENCER", level: 2},
   counter: {
     sound: "Square lead", plays: "unison",
     line: [[0, 8, 4], [4, 7, 2], [6, 8, 2], [8, 5, 8], [16, 6, 4], [20, 5, 2], [22, 4, 2], [24, 5, 8]],
     player: "REFRAIN",
   },
-  voice: {sound: "Coded robot voice", plays: "own", player: "ROBOT", level: 28},
+  voice: {sound: "Coded robot voice", plays: "own", player: "ROBOT", level: 2},
 }
 
 let reading = {

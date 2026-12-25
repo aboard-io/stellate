@@ -39,7 +39,7 @@ let genre = {
     range: [-3, 5], repeats: 40, phrases: {aaaa: 2, aaab: 1},
   },
   drone: {
-    sound: "Swelling string drone", plays: "drone", player: "TONE", level: -14,
+    sound: "Swelling string drone", plays: "drone", player: "TONE", level: -10,
   },
   texture: {sound: "Drifting saw pad", plays: "held", player: "SYNTH", level: -12},
   counter: {

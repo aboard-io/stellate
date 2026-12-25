@@ -18,7 +18,7 @@ let genre = {
     kick: [{at: 0, hard: true}, 4],
     snare: [2, 6, {at: 7, chance: 40}],
     then: [{kick: [{at: 0, hard: true}, 4], snare: [2, 3, 6]}],
-    kit: "Room kit, model", level: -7, reverb: 14,
+    kit: "Room kit, model", level: 2, reverb: 14,
   },
   bass: {sound: "Tuba, model", player: "TUBA", level: 3, reverb: 14},
   chords: {sound: "Accordion, model", player: "ACCORDION", pan: -18, reverb: 14},
@@ -38,7 +38,7 @@ let genre = {
     sound: "Trumpet, model", plays: "thirds", player: "FLUGELHORN", level: 0,
   },
   voice: {
-    sound: "Trombone, model", plays: "counter", player: "TENOR HORN", level: 4,
+    sound: "Trombone, model", plays: "counter", player: "TENOR HORN", level: 2,
   },
   style: {sound: "folk", mix: "POLKA", air: true, glue: 3},
 }

@@ -23,12 +23,13 @@ let genre = {
     tom: [8, 10, 14],
     then: [{kick: [0, 6, 12], tom: [6, 8, 14], clap: [3, 4, 10, 11], hat: [0, 2, 4, 6, 8, 10, 12, 14]}],
     kit: "Hand drum kit, model", reverb: 10,
+    level: 2,
   },
   bass: {level: 3},
   chords: {
     sound: "Nylon guitar, model", player: "VENTILADOR",
     line: [[0, 5, 2], [2, 5, 1], [3, 5, 1], [4, 5, 2], [6, 5, 2], [8, 5, 1], [10, 5, 2], [12, 5, 2], [14, 5, 1], [15, 5, 1]],
-    level: 7, pan: -14, reverb: 10,
+    level: 4, pan: -14, reverb: 10,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "LATIN", level: 4,
@@ -45,10 +46,10 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {snare: [2, 6, {at: 8, hard: true}, 10, 14], bell: [0, 4, 8, 12]}, player: "PALMAS",
-    level: -6,
+    level: 2,
   },
   counter: {
-    sound: "Nylon guitar, model", plays: "own", player: "SOLO GUITAR", level: 7,
+    sound: "Nylon guitar, model", plays: "own", player: "SOLO GUITAR", level: 4,
   },
   voice: {sound: "Alto trio, sung", plays: "refrain", player: "CORO", level: 2},
   style: {sound: "folk", mix: "FLAMENCO", glue: 3},

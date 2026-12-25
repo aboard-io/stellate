@@ -28,10 +28,11 @@ let genre = {
     sound: "Saw lead", player: "ARPEGGIO",
     line: [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 7, 2], [8, 8, 2], [10, 7, 2], [12, 5, 2], [14, 3, 2]],
     octave: -1, dark: 2, chorus: 16, echo: 20, reverb: 30,
+    level: 7,
     moves: {shape: "wobble", depth: 35, every: "4 bars"},
   },
   lead: {
-    sound: "Pulse lead", player: "LONG SYNTH", level: 23, pan: 12, chorus: 20, echo: 26,
+    sound: "Pulse lead", player: "LONG SYNTH", level: 2, pan: 12, chorus: 20, echo: 26,
     reverb: 48,
   },
   bassline: {style: "drone"},
@@ -43,7 +44,7 @@ let genre = {
     sound: "Synth strings, sampled", plays: "drone", player: "DRONE", level: 16,
   },
   rhythm: {sound: "Pulse lead", plays: "arpeggio", player: "SECOND ARP"},
-  texture: {sound: "String machine", plays: "held", player: "PAD", level: 3},
+  texture: {sound: "String machine", plays: "held", player: "PAD", level: 0},
   style: {mix: "SYNTHWAVE"},
 }
 

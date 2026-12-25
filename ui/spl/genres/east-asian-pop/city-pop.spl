@@ -54,7 +54,7 @@ let genre = {
     sound: "Hand drum kit, model", steps: {tom: [6, 7, 14], snare: [2, 11], hat: [0, 2, 4, 6, 8, 10, 12, 14]}, bars: 1,
     player: "CONGAS", level: -6,
   },
-  rhythm: {sound: "Electric guitar, model", plays: "funk", player: "CLEAN GUITAR", level: 6},
+  rhythm: {sound: "Electric guitar, model", plays: "funk", player: "CLEAN GUITAR", level: 4},
   texture: {sound: "String machine", plays: "slow pads", player: "STRING SYNTH", level: -10},
   counter: {sound: "Brass section, model", plays: "varied", player: "BRASS", level: 0},
   voice: {sound: "Alto trio, sung", plays: "sixths", player: "BACKING", level: -4},

@@ -40,7 +40,7 @@ let genre = {
   percussion: {
     sound: "World kit, model", plays: "bells",
     steps: {bell: [0, 3, 6, 8, 11, 14], tom: [2, {at: 7, hard: true}, 10, 15]},
-    player: "BELLS, DRUMS", level: -22,
+    player: "BELLS, DRUMS", level: -7,
   },
   rhythm: {
     sound: "Combo organ, synth",
@@ -50,7 +50,7 @@ let genre = {
   texture: {
     sound: "Drifting formants",
     line: [[0, 1, 48]],
-    player: "TAPE", level: -30,
+    player: "TAPE", level: -24,
   },
   counter: {
     sound: "Alto sax, model",

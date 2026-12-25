@@ -10,7 +10,7 @@ let genre = {
     follow: "stay", verse: [[1, 1, 4, 5], [1, 1, 1, 1]], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
-    sections: [{role: "intro", name: "Names", bars: 4, with: ["drums", "percussion", "voice"]}, {role: "verse", name: "Concept", bars: 16, with: ["drums", "bass", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "drop", name: "Coupé", bars: 16}, {role: "verse", name: "Names", bars: 8, with: ["drums", "bass", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "break", name: "Drums", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "drop", name: "Décalé", bars: 16}, {role: "break", name: "Drums", bars: 4, with: ["percussion", "voice"]}, {role: "drop", name: "All together", bars: 16}, {role: "outro", name: "Drums", bars: 4, with: ["drums", "percussion"]}],
+    sections: [{role: "intro", name: "Names", bars: 4, with: ["drums", "percussion", "voice"]}, {role: "verse", name: "Concept", bars: 16, with: ["drums", "bass", "lead", "percussion", "voice"]}, {role: "drop", name: "Coupé", bars: 16}, {role: "verse", name: "Names", bars: 8, with: ["drums", "bass", "lead", "percussion", "voice"]}, {role: "break", name: "Drums", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "drop", name: "Décalé", bars: 16}, {role: "break", name: "Drums", bars: 4, with: ["percussion", "voice"]}, {role: "drop", name: "All together", bars: 16}, {role: "outro", name: "Drums", bars: 4, with: ["drums", "percussion"]}],
   },
   practice: none, turns: [2, 2],
   dials: {
@@ -38,7 +38,7 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {tom: [0, 3, 4, 7, 8, 11, {at: 12, hard: true}, 14], snare: [2, 6, 10, 13, 14], bell: [0, 8]},
-    player: "DJEMBE LOOP", level: -20,
+    player: "DJEMBE LOOP", level: -8,
   },
   counter: {
     sound: "Synth brass, sampled", plays: "stabs", player: "KEYBOARD", level: 5,

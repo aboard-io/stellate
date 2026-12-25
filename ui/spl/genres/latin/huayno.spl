@@ -18,7 +18,7 @@ let genre = {
   drums: {
     kick: [{at: 0, hard: true}, 4],
     rim: [2, 3, 6, 7],
-    cycle: true, kit: "World kit, model", level: -4, reverb: 18,
+    cycle: true, kit: "World kit, model", level: 0, reverb: 18,
   },
   beat: {style: "latin"},
   bass: {sound: "Harp, model", player: "HARP, LOW", level: 3, reverb: 3},
@@ -26,7 +26,7 @@ let genre = {
     sound: "Ukulele, model", player: "CHARANGO", level: -5, pan: -18, reverb: 19,
   },
   lead: {
-    sound: "Soprano, sung", player: "SINGER", phrases: "pairs", sings: "LATIN", level: 7,
+    sound: "Soprano, sung", player: "SINGER", phrases: "pairs", sings: "LATIN", level: 4,
     pan: -1, echo: 10, reverb: 28,
   },
   bassline: {style: "two beat"},
@@ -37,7 +37,7 @@ let genre = {
   },
   texture: {sound: "Harp, model", plays: "varied", player: "HARP", level: -2},
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: 1},
-  voice: {sound: "Flute, model", plays: "answers", player: "QUENA", level: 10},
+  voice: {sound: "Flute, model", plays: "answers", player: "QUENA", level: 2},
   style: {sound: "latin", mix: "LATIN", air: true, glue: 3},
 }
 

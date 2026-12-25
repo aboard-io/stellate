@@ -10,7 +10,7 @@ let genre = {
     verse: [[1, 4, 5, 4], [1, 4, 1, 5]], chorus: [[1, 4, 5, 4], [1, 5, 4, 5]],
   },
   form: {
-    sections: [{role: "intro", name: "Guitars", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "rhythm", "percussion", "voice", "counter"]}, {role: "break", name: "Drums", bars: 2, with: ["drums", "percussion"]}, {role: "chorus", name: "Sebene", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "chorus", name: "Shouts", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "solo", name: "Guitars", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture"]}, {role: "break", name: "Drums", bars: 2, with: ["drums", "percussion", "bass"]}, {role: "chorus", name: "Sebene", bars: 16}, {role: "outro", name: "Stop", bars: 4}],
+    sections: [{role: "intro", name: "Guitars", bars: 4}, {role: "verse", name: "Song", bars: 16, with: ["drums", "bass", "rhythm", "percussion", "voice", "counter"]}, {role: "break", name: "Drums", bars: 2, with: ["drums", "percussion"]}, {role: "chorus", name: "Sebene", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm"]}, {role: "chorus", name: "Shouts", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm", "voice"]}, {role: "solo", name: "Guitars", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "rhythm"]}, {role: "break", name: "Drums", bars: 2, with: ["drums", "percussion", "bass"]}, {role: "chorus", name: "Sebene", bars: 16}, {role: "outro", name: "Stop", bars: 4}],
   },
   practice: "interlock",
   timeline: {steps: none, follow: none},
@@ -22,13 +22,13 @@ let genre = {
     kick: [0, 4, 8, 12],
     snare: [{at: 0, hard: true}, 3, {at: 6, hard: true}, 10, {at: 12, hard: true}],
     then: [{snare: [{at: 0, hard: true}, 3, 6, 10, 12, 14, 15]}],
-    with_bass: false, kit: "Room kit, model", level: 21, reverb: 14,
+    with_bass: false, kit: "Room kit, model", level: 8, reverb: 14,
   },
   bass: {level: -3, effect: {type: "warm", amount: 50, mix: 80}},
-  chords: {level: 10, dark: 0, pan: -22, echo: 0, reverb: 16},
+  chords: {level: 4, dark: 0, pan: -22, echo: 0, reverb: 16},
   lead: {
     sound: "Electric guitar, model", player: "SOLO GUITAR", phrases: "vary", in_thirds: false,
-    sings: none, level: 27, pan: 22, echo: 14, reverb: 22,
+    sings: none, level: 4, pan: 22, echo: 14, reverb: 22,
     effect: {type: "chorus", amount: 40, mix: 50},
   },
   bassline: {
@@ -39,7 +39,7 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], tom: [6, 7, 14, 15]},
-    player: "SHAKER", level: 18,
+    player: "SHAKER", level: 10,
   },
   rhythm: {
     sound: "Muted guitar, sampled", plays: "afrobeat", player: "RHYTHM GTR", level: -18,

@@ -25,16 +25,18 @@ let genre = {
     plays: "chords", level: -6, pan: -12, reverb: 80,
   },
   lead: {
-    sound: "Grand piano, model", player: "PIANO", sings: none, level: 3, pan: 8, echo: 45,
-    reverb: 80,
+    sound: "Grand piano, model", player: "PIANO", sings: none, level: 3, loop: 37, pan: 8,
+    echo: 45, reverb: 80,
   },
   comping: {style: "slow pads"},
   melody: {style: "ambient", notes: [1, 4], rests: 50},
   texture: {sound: "Worn piano pad", plays: "held", player: "TAPE LOOP", level: -10},
   counter: {
-    sound: "Tubular bells, model", plays: "skeleton", player: "BELL", level: -7,
+    sound: "Tubular bells, model", plays: "skeleton", player: "BELL", level: -7, loop: 29,
   },
-  voice: {sound: "Alto trio, sung", plays: "counter", player: "VOICES", level: -6},
+  voice: {
+    sound: "Alto trio, sung", plays: "counter", player: "VOICES", level: -6, loop: 23,
+  },
 }
 
 let reading = {
@@ -45,7 +47,7 @@ let reading = {
     "A place more than a story",
   ],
   tempo: [50, 80],
-  meter: ["4/4"],
+  meter: ["free"],
   scale: ["penta major", "major"],
   chords: "few",
   has: ["piano", "voices", "bell", "pad", "tape loop"],
@@ -69,8 +71,4 @@ let reading = {
   articles: ["Ambient music", "Ambient 1: Music for Airports"],
   sure: "well",
   own: ["Harold Budd and Hiroshi Yoshimura among the pieces to hear"],
-  cannot: [
-    "The program counts it in 4/4; the music itself has no beat",
-    "Loops cannot have lengths that share no measure; players are only set apart",
-  ],
 }

@@ -9,7 +9,7 @@ let genre = {
     bridge: [1, 7, 4, 1, 1, 7, 4, 1],
   },
   form: {
-    sections: [{role: "intro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "solo", bars: 16, name: "GUITAR SOLO", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "bridge", bars: 16, name: "SLIDE OUT", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "counter"]}, {role: "outro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}],
+    sections: [{role: "intro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "verse", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "solo", bars: 16, name: "GUITAR SOLO", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"], lead: ["chords", "counter"]}, {role: "chorus", bars: 8, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}, {role: "bridge", bars: 16, name: "SLIDE OUT", with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "counter"]}, {role: "outro", bars: 4, with: ["drums", "percussion", "bass", "chords", "rhythm", "texture", "lead"]}],
   },
   dials: {
     slides: 25, bends: 20, varies: 15, stops: none, chugs: none, fills: 20, hurries: 10,
@@ -37,7 +37,7 @@ let genre = {
     style: "rock song", by: {song: 3, answer: 1}, triplets: 14, rests: 38,
     figures: [[-1, -1, 1], [1, -1, -2]],
   },
-  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -10},
+  percussion: {sound: "Hand drum kit, model", plays: "congas", level: -7},
   rhythm: {
     sound: "Upright piano, model", plays: "boogie", player: "PIANO", level: -9,
   },
@@ -85,7 +85,7 @@ let reading = {
   sure: "well",
   own: ["Tempo in numbers", "The chord round"],
   cannot: [
-    "Two guitars in thirds through a whole solo: only one player takes a solo",
+    "Two guitars in thirds through a whole solo: ours take it in turns",
     "A bottleneck on the string",
   ],
 }

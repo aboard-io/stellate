@@ -25,7 +25,7 @@ let genre = {
   },
   beat: {style: "boom bap"},
   bass: {
-    sound: {"Sub bass": 3, "Upright bass, model": 3}, level: -1,
+    sound: {"Sub bass": 3, "Upright bass, model": 3}, level: -4,
     effect: {type: "warm", amount: 50, mix: 90},
   },
   chords: {
@@ -35,7 +35,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 40, every: "1/4"}, grows: none,
   },
   lead: {
-    phrases: "vary", level: 7, pan: 0, echo: 25, reverb: 8, effect: none, moves: none,
+    phrases: "vary", level: 2, pan: 0, echo: 25, reverb: 8, effect: none, moves: none,
   },
   bassline: {style: "boom bap"},
   comping: {style: "sampled chord"},
@@ -44,12 +44,12 @@ let genre = {
   texture: {
     sound: "Dusty table", plays: "held",
     line: [[0, 1, 64]],
-    player: "DUST", level: -20,
+    player: "DUST", level: -17,
   },
   counter: {
     sound: "Muted trumpet, model", plays: "answers",
     line: [[4, 5, 2], [6, 8, 3], [10, 7, 1], [11, 5, 5], [36, 5, 2], [38, 8, 3], [42, 9, 4], [48, 8, 2], [51, 7, 6]],
-    player: "HORN SAMPLE", level: 14,
+    player: "HORN SAMPLE", level: 0,
   },
   style: {glue: 5},
 }

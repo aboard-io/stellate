@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "The springs", bars: 4, with: ["chords", "rhythm", "texture"]}, {role: "verse", name: "The river", bars: 16, with: ["bass", "chords", "lead", "counter", "rhythm"]}, {role: "bridge", name: "Village dance", bars: 8, tempo: 108, with: ["bass", "chords", "lead", "percussion", "voice"]}, {role: "verse", name: "The river", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm", "voice"]}, {role: "chorus", name: "The castle", bars: 12, tempo: [96, 84]}],
+    sections: [{role: "intro", name: "The springs", bars: 4, with: ["chords", "rhythm", "texture"]}, {role: "verse", name: "The river", bars: 16, with: ["bass", "chords", "lead", "counter", "rhythm"]}, {role: "bridge", name: "Village dance", bars: 16, tempo: 108, with: ["bass", "chords", "lead", "percussion", "voice"], meter: "2/4", comping: "polka", bassline: "oompah", melody: "polka"}, {role: "verse", name: "The river", bars: 8, with: ["bass", "chords", "lead", "counter", "rhythm", "voice"]}, {role: "chorus", name: "The castle", bars: 12, tempo: [96, 84]}],
   },
   dials: {
     graces: 12, runs: none, varies: none, rubato: 15, hurries: none, slows: 20, swells: 45,
@@ -23,7 +23,7 @@ let genre = {
   chords: {sound: "String section, sampled", level: -3, pan: -8},
   lead: {
     sound: "String quartet, model", player: "VIOLINS", phrases: "pairs", in_thirds: true,
-    level: 13, pan: -10, reverb: 38, moves: {shape: "vibrato", depth: 2},
+    level: 4, pan: -10, reverb: 38, moves: {shape: "vibrato", depth: 2},
   },
   melody: {
     style: "romantic", by: "song", notes: [3, 7], shape: {arch: 3, rises: 1}, leaps: 24,
@@ -33,7 +33,7 @@ let genre = {
     sound: "Orchestral kit, sampled", steps: {bell: [0, 6, 9], snare: [3], tom: [0]}, bars: 1,
     player: "DRUMS", level: 2,
   },
-  rhythm: {sound: "Flute, model", plays: "running", player: "FLUTES", level: 10},
+  rhythm: {sound: "Flute, model", plays: "running", player: "FLUTES", level: 2},
   texture: {sound: "Harp, model", plays: "arpeggio", player: "HARPS", level: 0},
   counter: {
     sound: "French horn, model", plays: "counter", player: "HORNS", level: -9,
@@ -76,5 +76,4 @@ let reading = {
   articles: ["Musical nationalism", "Má vlast", "Bedřich Smetana"],
   sure: "well",
   own: ["The scoring of the dance"],
-  cannot: ["The dance should change to two beats: a song has one metre"],
 }

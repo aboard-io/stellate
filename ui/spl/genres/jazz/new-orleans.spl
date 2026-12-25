@@ -45,7 +45,7 @@ let genre = {
   melody: {style: "horn riff", rests: 26},
   percussion: {
     sound: "Hand drum kit, model", steps: {bell: [0, 3, 6, 8, 11, 14], open_hat: [4, 12]},
-    bars: 1, level: -4,
+    bars: 1, level: 0,
   },
   counter: {
     sound: "Electric guitar, model",

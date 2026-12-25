@@ -24,7 +24,7 @@ let genre = {
     snare: [0, 4, 8, 12],
     hat: [4, 12],
     bell: [{at: 0, chance: 40}, {at: 8, chance: 30}],
-    plays: true, kit: "Brush kit, sampled", level: -14, reverb: 10,
+    plays: true, kit: "Brush kit, sampled", level: 2, reverb: 10,
   },
   beat: {style: "brushes"},
   bass: {sound: "Upright bass, model", player: "BASS", reverb: 5},
@@ -42,9 +42,9 @@ let genre = {
     sound: "String ensemble, model", plays: "held", player: "STRINGS", level: -21,
   },
   counter: {
-    sound: "Muted trumpet, model", plays: "answers", player: "MUTED TPT", level: 20,
+    sound: "Muted trumpet, model", plays: "answers", player: "MUTED TPT", level: 0,
   },
-  voice: {sound: "Tenor sax, model", plays: "own", player: "TENOR SAX", level: 9},
+  voice: {sound: "Tenor sax, model", plays: "own", player: "TENOR SAX", level: 4},
   style: {mix: "CROONER", air: true},
 }
 

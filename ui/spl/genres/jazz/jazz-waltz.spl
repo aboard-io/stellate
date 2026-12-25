@@ -26,7 +26,7 @@ let genre = {
     level: 10, reverb: 22,
   },
   chords: {sound: "Grand piano, model", level: 0},
-  lead: {sound: "Soprano sax, model", player: "SOPRANO SAX", level: 8},
+  lead: {sound: "Soprano sax, model", player: "SOPRANO SAX", level: 4},
   bassline: {style: "jazz waltz"},
   comping: {style: "jazz waltz"},
   melody: {by: {song: 2, line: 2}, notes: [3, 6], rests: 28},

@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "intro", name: "Bass and congas", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "head", name: "Tune", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "solo", name: "Organ", bars: 8}, {role: "solo", name: "Vibraphone", bars: 16}, {role: "bridge", name: "Horns", bars: 8}, {role: "head", name: "Tune", bars: 16}, {role: "break", name: "Bass and congas", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "head", name: "Tune", bars: 8}, {role: "outro", name: "Last note", bars: 4, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"], tempo: [100, 86]}],
+    sections: [{role: "intro", name: "Bass and congas", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "head", name: "Tune", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "voice"]}, {role: "solo", name: "Organ", bars: 8}, {role: "solo", name: "Vibraphone", bars: 16}, {role: "bridge", name: "Horns", bars: 8}, {role: "head", name: "Tune", bars: 16}, {role: "break", name: "Bass and congas", bars: 4, with: ["drums", "bass", "percussion"]}, {role: "head", name: "Tune", bars: 8}, {role: "outro", name: "Last note", bars: 4, with: ["drums", "bass", "chords", "lead", "percussion", "voice"], tempo: [100, 86]}],
   },
   dials: {trills: 10, graces: 12, ghosts: 25, lilt: 10, echo: 10},
   drums: {
@@ -21,7 +21,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [{at: 14, chance: 40}],
     then: [{kick: [0, 6, 10], snare: [4, 12, {at: 15, chance: 50}]}],
-    kit: "Jazz kit, model", level: 15, reverb: 18, effect: {type: "warm", amount: 35, mix: 50},
+    kit: "Jazz kit, model", level: 2, reverb: 18, effect: {type: "warm", amount: 35, mix: 50},
   },
   beat: {style: "jazz"},
   bass: {level: 6, effect: {type: "warm", amount: 40, mix: 70}},
@@ -42,10 +42,10 @@ let genre = {
   percussion: {
     sound: "Hand drum kit, model",
     steps: {tom: [{at: 0, chance: 50}, 6, 7, 14, 15], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14]},
-    player: "CONGAS", level: 11,
+    player: "CONGAS", level: 3,
   },
   counter: {
-    sound: "Electric guitar, model", plays: "answers", player: "WAH GUITAR", level: 19,
+    sound: "Electric guitar, model", plays: "answers", player: "WAH GUITAR", level: 11,
   },
   voice: {
     sound: "Tenor sax, model", plays: "unison", player: "TENOR SAX", level: -2,

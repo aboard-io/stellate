@@ -23,7 +23,7 @@ let genre = {
     clap: [],
     rim: [{at: 15, chance: 35}],
     then: [{kick: [0, 3, 10, {at: 13, chance: 30}]}],
-    kit: "Twelve-bit kit, sampled", level: -13, dark: 1, echo: 12, reverb: 10,
+    kit: "Twelve-bit kit, sampled", level: -5, dark: 1, echo: 12, reverb: 10,
     effect: {type: "warm", amount: 35, mix: 60},
   },
   beat: {style: "soul"},
@@ -36,7 +36,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 25, every: "1/4"},
   },
   lead: {
-    sound: "Flute, model", player: "FLUTE", phrases: "long", sings: none, level: 4, pan: 16,
+    sound: "Flute, model", player: "FLUTE", phrases: "long", sings: none, level: 2, pan: 16,
     echo: 36, reverb: 30,
   },
   bassline: {style: "dub"},
@@ -45,14 +45,14 @@ let genre = {
     style: "lounge", by: {song: 2, riff: 2}, notes: [3, 6], rests: 36, range: [1, 9], leaps: 18,
   },
   percussion: {
-    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 30,
+    sound: "Hand drum kit, model", plays: "shaker", player: "SHAKER", level: 5,
   },
   rhythm: {sound: "Nylon guitar, model", plays: "bossa", player: "GUITAR"},
   texture: {
-    sound: "Synth strings, sampled", plays: "held", player: "STRINGS", level: -16,
+    sound: "Synth strings, sampled", plays: "held", player: "STRINGS", level: -13,
   },
   counter: {
-    sound: "Vibraphone, model", plays: "counter", player: "VIBES", level: 30,
+    sound: "Vibraphone, model", plays: "counter", player: "VIBES", level: 4,
   },
   voice: {sound: "Alto, sung", plays: "skeleton", player: "FAR VOICE", level: -10},
   style: {sound: "chill", mix: "TRIP HOP", air: false},

@@ -10,22 +10,22 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "First hane", bars: 8}, {role: "chorus", name: "Teslim", bars: 8}, {role: "bridge", name: "Second hane", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "voice"]}, {role: "chorus", name: "Teslim", bars: 8}, {role: "verse", name: "Third hane", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter", "voice"], tempo: 102}, {role: "chorus", name: "Teslim", bars: 8, tempo: 102}, {role: "bridge", name: "Fourth hane", bars: 8, tempo: [124, 128]}, {role: "chorus", name: "Teslim", bars: 8, tempo: [100, 82]}],
+    sections: [{role: "verse", name: "First hane", bars: 8}, {role: "chorus", name: "Teslim", bars: 8}, {role: "bridge", name: "Second hane", bars: 8, with: ["drums", "bass", "chords", "lead", "drone", "texture"]}, {role: "chorus", name: "Teslim", bars: 8}, {role: "verse", name: "Third hane", bars: 8, with: ["drums", "bass", "chords", "drone", "texture", "counter"], tempo: 102}, {role: "chorus", name: "Teslim", bars: 8, tempo: 102}, {role: "bridge", name: "Fourth hane", bars: 20, tempo: [118, 124], meter: "6/8", groove: {kick: [{at: 0, hard: true}, 6], snare: [2, 4, 10]}}, {role: "chorus", name: "Teslim", bars: 8, tempo: [100, 82]}],
   },
   practice: "heterophony",
   dials: {trills: 12, graces: 18, slides: 10, varies: 35, swells: 15, touch: 64},
   drums: {
     kick: [{at: 0, hard: true}, 10, 12],
     snare: [6, {at: 14, hard: true}],
-    cycle: true, kit: "World kit, model", level: 19, dark: 1, reverb: 24,
+    cycle: true, kit: "World kit, model", level: 8, dark: 1, reverb: 24,
   },
   beat: {style: "hand drums"},
   bass: {sound: "Cello, model", player: "CELLO", level: 12, reverb: 24},
   chords: {
-    sound: "Oud, model", player: "TANBUR", plays: "line", level: 34, pan: -18, reverb: 28,
+    sound: "Oud, model", player: "TANBUR", plays: "line", level: 4, pan: -18, reverb: 28,
   },
   lead: {
-    sound: "Shakuhachi, model", player: "NEY", phrases: "pairs", level: 16, pan: 4, reverb: 40,
+    sound: "Shakuhachi, model", player: "NEY", phrases: "pairs", level: 4, pan: 4, reverb: 40,
   },
   bassline: {style: "drone and pulse", notes: [1, 3]},
   comping: {style: "heterophony"},
@@ -34,7 +34,7 @@ let genre = {
     phrases: {abac: 2, abcd: 2}, chorus: "new",
   },
   drone: {
-    sound: "Double bass, model", plays: "drone", player: "LOW STRING", level: -30,
+    sound: "Double bass, model", plays: "drone", player: "LOW STRING", level: -12,
   },
   texture: {sound: "Koto, model", plays: "running", player: "KANUN", level: 2},
   counter: {sound: "Violin, model", plays: "varied", player: "KEMENCE", level: 1},
@@ -76,9 +76,8 @@ let reading = {
     "Rhythm in Turkish music",
   ],
   sure: "well",
-  own: ["Which pieces"],
+  own: ["The strokes of the six in the fourth hane", "Which pieces"],
   cannot: [
-    "The fourth hane in six: a song has one metre, so it is only faster",
     "Makam's fifty-three steps: ours are twelve and a few between",
     "A tanbur is an oud here and a kanun a koto",
   ],

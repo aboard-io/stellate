@@ -48,7 +48,7 @@ let genre = {
   },
   percussion: {
     sound: "Boom machine kit", steps: {snare: [7, 15], rim: [3, 6, 11, 14], bell: [{at: 10, chance: 50}]}, bars: 1,
-    player: "SECOND BEAT", level: 6,
+    player: "SECOND BEAT", level: 4,
   },
   texture: {sound: "Synth pluck", plays: "arpeggiator", player: "PLUCK", level: -6},
   rhythm: {sound: "Poly synth", plays: "synth pop", player: "CHORD SYNTH", level: -8},

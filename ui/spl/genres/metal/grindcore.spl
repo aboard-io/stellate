@@ -1,0 +1,84 @@
+# GRINDCORE: under a minute of everything at once. Kick, snare and cymbal in one roll, a chord sawn across it, two
+# voices, one from the floor and one from the ceiling, and it is over.
+let genre = {
+  name: "GRINDCORE", group: "EXTREME-METAL",
+  about: "Listen for how short it is, and for the slow riff that makes the fast ones faster",
+  year: 1987, place: "Birmingham", tempo: [208, 232], key: ["C", "C#"], scale: "phrygian",
+  tune_scale: "phrygian",
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [[1, 2, 1, 2], [1, 1, "b5", 2]],
+    chorus: [1, "b5", 4, "b5"], bridge: [1, 1, 2, 2],
+  },
+  form: {
+    energy: "flat",
+    sections: [{role: "intro", name: "Bass alone", bars: 2, with: ["bass"]}, {role: "verse", name: "Blast", bars: 4, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Both voices", bars: 4}, {role: "verse", name: "Blast", bars: 4, with: ["drums", "bass", "chords", "lead"]}, {role: "break", name: "Grind", bars: 4, with: ["drums", "bass", "chords", "voice"], tempo: 46, groove: {kick: [0, 6, 8], snare: [4, 12], hat: [0, 4, 8, 12]}}, {role: "chorus", name: "Both voices", bars: 4, tempo: 104}, {role: "tag", name: "Stop", bars: 1}],
+  },
+  dials: {tremolo: 40, stops: 10, fills: 25, contrast: 30, dirt: 60},
+  drums: {
+    kick: [0, 2, 4, 6, 8, 10, 12, 14],
+    snare: [0, 2, 4, 6, 8, 10, 12, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: [{}, {kick: [0, 4, 8, 12], snare: [2, 6, 10, 14], hat: [0, 4, 8, 12]}, {}],
+    steady: true, kit: "Power kit, sampled", level: -1, reverb: 3,
+  },
+  beat: {style: "metal"},
+  bass: {
+    sound: "Picked bass, model", player: "BASS", level: 4, reverb: 0,
+    effect: {type: "fuzz", amount: 75, mix: 85},
+  },
+  chords: {
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 5, pan: -14, reverb: 6,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "GROWL", phrases: "hold", sings: "GROWL", level: 0,
+    pan: 8, reverb: 8,
+  },
+  bassline: {style: "punk eighths"},
+  comping: {style: "tremolo"},
+  melody: {
+    style: "harsh voice", by: "recite", notes: [8, 14], rests: 10, range: [-3, 1], repeats: 75,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "unison", player: "BARK", octave: 1, level: -3,
+  },
+  style: {sound: "extreme-metal", mix: "METAL", glue: 6},
+}
+
+let reading = {
+  defines: [
+    "Blast beats: kick, snare and cymbal in one very fast stream",
+    "Songs of a minute or less",
+    "Voices from a low growl to a shriek",
+    "Detuned guitars in power chords, and an overdriven bass",
+    "Sudden slow riffs",
+  ],
+  tempo: [180, 260],
+  meter: ["4/4"],
+  scale: [[0, 1, 3, 5, 6, 7, 8, 10], "phrygian"],
+  chords: "few",
+  has: ["kick", "snare", "fuzz guitar", "picked bass", "singer"],
+  lacks: ["keyboard", "piano", "strings"],
+  rhythm: "One quick figure shared evenly by kick, snare and cymbal, until it stops dead or drops to half speed and less.",
+  melody: "None: the voices are another percussion, and may have no words one can make out.",
+  harmony: "Power chords a half step or a tritone apart.",
+  instruments: "The hardcore band: guitar, bass, drums and voice, tuned low.",
+  form: "A few riffs, each for a moment, with no way back. Some songs last seconds.",
+  production: "Raw, dry and full to the edge; the bass is as dirty as the guitar.",
+  who: "Napalm Death, Repulsion, Siege, Extreme Noise Terror, Carcass, Brutal Truth",
+  where: "Birmingham and the rest of England; the United States",
+  when: "From the middle of the 1980s; the album Scum came in 1987",
+  from: ["hardcore punk", "crust", "thrash and death metal"],
+  led_to: ["powerviolence", "deathgrind", "mathcore"],
+  hear: [
+    "You Suffer, Napalm Death, 1.3 seconds long",
+    "Scum, Napalm Death, 1987",
+    "Horrified, Repulsion",
+  ],
+  articles: ["Grindcore", "Blast beat"],
+  sure: "well",
+  own: ["The chords a tritone apart"],
+  cannot: [
+    "Growl and shriek from one throat: the second voice is a pair of tenors",
+    "Guitars tuned as low as A",
+  ],
+}

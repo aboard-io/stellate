@@ -13,7 +13,7 @@ let genre = {
   },
   form: {
     energy: [15, 35, 60, 80, 40, 10], even: false,
-    sections: [{role: "verse", name: "Flute alone", bars: 4, with: ["lead"]}, {role: "verse", name: "Haze", bars: 8, with: ["bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Sliding chords", bars: 8, with: ["bass", "chords", "voice", "texture"], tempo: 108}, {role: "bridge", name: "Whole tones", bars: 8, with: ["bass", "chords", "counter", "rhythm", "texture"]}, {role: "verse", name: "Haze", bars: 8}, {role: "outro", name: "Last light", bars: 4, tempo: [88, 70], with: ["bass", "chords", "rhythm", "percussion"]}],
+    sections: [{role: "verse", name: "Flute alone", bars: 4, with: ["lead"]}, {role: "verse", name: "Haze", bars: 8, with: ["bass", "chords", "lead", "rhythm"]}, {role: "chorus", name: "Sliding chords", bars: 8, with: ["bass", "chords", "voice", "texture"], tempo: 108}, {role: "bridge", name: "Whole tones", bars: 8, with: ["bass", "chords", "counter", "rhythm", "texture"], scale: "whole tone"}, {role: "verse", name: "Haze", bars: 8}, {role: "outro", name: "Last light", bars: 4, tempo: [88, 70], with: ["bass", "chords", "rhythm", "percussion"]}],
   },
   dials: {
     runs: 15, slides: 10, broken: none, rich: 45, pauses: none, slows: none, swells: 35,
@@ -24,8 +24,8 @@ let genre = {
     sound: "Double bass, model", player: "BASSES", level: -4, pan: 0, reverb: 40,
   },
   chords: {
-    sound: "Slow strings, sampled", player: "MUTED STRGS", plays: "chords", level: -3, pan: 10,
-    reverb: 50,
+    sound: "Slow strings, sampled", player: "MUTED STRGS", plays: "chords", level: -3,
+    mute: true, pan: 10, reverb: 50,
   },
   lead: {
     sound: "Flute, model", player: "FLUTE", phrases: "long", pan: -6, reverb: 44,
@@ -35,7 +35,7 @@ let genre = {
   comping: {style: "slow pads"},
   melody: {style: "impression"},
   percussion: {
-    sound: "Orchestral kit, sampled", steps: {bell: [0]}, bars: 2, player: "CYMBALS", level: -8,
+    sound: "Orchestral kit, sampled", steps: {bell: [0]}, bars: 2, player: "CYMBALS", level: 1,
   },
   rhythm: {sound: "Harp, model", plays: "arpeggio", player: "HARPS", level: -5},
   texture: {sound: "Clarinet, model", plays: "held", player: "CLARINETS", level: -3},
@@ -79,5 +79,4 @@ let reading = {
   articles: ["Impressionism in music", "Prélude à l'après-midi d'un faune", "Claude Debussy"],
   sure: "well",
   own: ["Lili Boulanger; what it led to; gamelan"],
-  cannot: ["The tune stays in one scale when the chords turn to whole tones"],
 }

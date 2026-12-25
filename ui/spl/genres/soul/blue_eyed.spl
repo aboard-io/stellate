@@ -48,7 +48,7 @@ let genre = {
   rhythm: {
     sound: "Electric guitar, model", plays: "soul", player: "GUITAR", level: 0,
   },
-  counter: {sound: "Tenor sax, model", plays: "answers", player: "SAX", level: -20},
+  counter: {sound: "Tenor sax, model", plays: "answers", player: "SAX", level: -13},
   voice: {
     sound: "Tenor duet, sung", plays: "answers", player: "PARTNER", level: -6,
   },

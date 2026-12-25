@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Mawwal", bars: 8, with: ["bass", "lead", "counter"], tempo: [62, 66]}, {role: "verse", name: "Band", bars: 8, with: ["drums", "bass", "chords", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 16}, {role: "break", name: "Tabla", bars: 8, with: ["drums", "percussion"]}, {role: "chorus", name: "Refrain, faster", bars: 16, tempo: [106, 118]}, {role: "outro", name: "Cadence", bars: 4, tempo: 118}],
+    sections: [{role: "verse", name: "Mawwal", bars: 8, with: ["bass", "lead", "counter"], tempo: [62, 66]}, {role: "verse", name: "Band", bars: 8, with: ["drums", "bass", "chords", "percussion", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Verse", bars: 16}, {role: "break", name: "Tabla", bars: 8, with: ["drums", "percussion"]}, {role: "chorus", name: "Refrain, faster", bars: 16, tempo: [106, 118]}, {role: "outro", name: "Cadence", bars: 4, tempo: 118}],
   },
   practice: "heterophony", turns: [2, 2],
   dials: {trills: 15, melisma: 12, slides: 20, claps: 0, hurries: 10},
@@ -21,14 +21,14 @@ let genre = {
     hat: [4, 10, {at: 14, chance: 60}],
     always: {kick: [0, 2, 8], snare: [6, 12]},
     then: [{kick: [0, 2, 8], snare: [6, 10, 11, 12, 14]}],
-    steady: true, kit: "World kit, model", level: 28, reverb: 14,
+    steady: true, kit: "World kit, model", level: 8, reverb: 14,
   },
   beat: {style: "hand drums"},
   bass: {
     player: "BASS GUITAR", level: -3, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Accordion, model", player: "ACCORDION", plays: "line", level: 34, pan: -18,
+    sound: "Accordion, model", player: "ACCORDION", plays: "line", level: 4, pan: -18,
     reverb: 14,
   },
   lead: {
@@ -44,7 +44,7 @@ let genre = {
   percussion: {
     sound: "World kit, model",
     steps: {hat: [0, 2, 4, 6, 8, 10, 12, 14], open_hat: [{at: 12, chance: 40}], clap: [{at: 6, chance: 60}, 12]},
-    player: "RIQ, CLAPS", level: 34,
+    player: "RIQ, CLAPS", level: 11,
   },
   counter: {sound: "Oboe, model", plays: "answers", player: "MIZMAR", level: -9},
   voice: {

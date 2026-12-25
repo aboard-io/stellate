@@ -19,7 +19,7 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 3, chance: 60}, 6, {at: 8, chance: 40}, 10, {at: 14, chance: 50}],
     snare: [{at: 4, hard: true}, {at: 7, chance: 50}, {at: 10, chance: 35}, {at: 12, hard: true}, {at: 15, chance: 40}],
     then: [{kick: [{at: 0, hard: true}, 3, 6, 10, 12], snare: [{at: 3, chance: 50}, {at: 4, hard: true}, 7, {at: 12, hard: true}, 14]}],
-    with_bass: false, kit: "Room kit, model", level: 6, reverb: 18,
+    with_bass: false, kit: "Room kit, model", level: 1, reverb: 18,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
@@ -44,7 +44,7 @@ let genre = {
   },
   counter: {sound: "Tenor sax, model", plays: "answers", player: "SAX", level: 0},
   voice: {
-    sound: "Bass choir, sung", plays: "answers", player: "LOW MAN", octave: -1, level: 0,
+    sound: "Bass choir, sung", plays: "answers", player: "LOW MAN", octave: -1, level: -3,
   },
 }
 

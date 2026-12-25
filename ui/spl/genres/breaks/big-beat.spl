@@ -7,7 +7,7 @@ let genre = {
   key: ["E", "A"], scale: "mixolydian", tune_scale: "blues",
   harmony: {chorus: [[1, 1, 1, 7], [1, 1, 4, 1]], held: false},
   form: {
-    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums"]}, {role: "verse", name: "Riff", bars: 8, with: ["drums", "bass", "voice"]}, {role: "verse", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "voice"]}, {role: "build", name: "Long roll", bars: 8}, {role: "chorus", name: "Block", bars: 16}, {role: "verse", name: "Bass alone", bars: 4, with: ["bass"]}, {role: "verse", name: "Organ", bars: 8, with: ["drums", "bass", "texture"]}, {role: "build", name: "Longer roll", bars: 8}, {role: "chorus", name: "Block", bars: 16}, {role: "verse", name: "Drums", bars: 4, with: ["drums"]}],
+    sections: [{role: "verse", name: "Drums", bars: 8, with: ["drums"]}, {role: "verse", name: "Riff", bars: 8, with: ["drums", "bass", "voice"]}, {role: "verse", name: "Guitar", bars: 16, with: ["drums", "bass", "chords", "voice"]}, {role: "build", name: "Long roll", bars: 8, riser: true, opens: ["bass", "chords"]}, {role: "chorus", name: "Block", bars: 16}, {role: "verse", name: "Bass alone", bars: 4, with: ["bass"]}, {role: "verse", name: "Organ", bars: 8, with: ["drums", "bass", "texture"]}, {role: "build", name: "Longer roll", bars: 8, riser: true, opens: ["bass", "chords"]}, {role: "chorus", name: "Block", bars: 16}, {role: "verse", name: "Drums", bars: 4, with: ["drums"]}],
   },
   dials: {
     slides: 20, dropouts: none, stops: 25, ghosts: none, fills: 45, chops: none, accents: 30,
@@ -19,7 +19,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [{at: 14, chance: 50}],
     then: [{kick: [0, 2, 8, 9]}, {}, {kick: [0, 8, 11], snare: [{at: 4, hard: true}, {at: 12, hard: true}, 14, 15]}],
-    kit: "Loud room kit, sampled", level: 3, reverb: 12,
+    kit: "Loud room kit, sampled", level: 1, reverb: 12,
     effect: {type: "hard", amount: 65, mix: 75},
   },
   beat: {style: "funk", kicks: 30, ghosts: 20, turns: 25},
@@ -76,5 +76,5 @@ let reading = {
   articles: ["Big beat"],
   sure: "well",
   own: ["What it led to"],
-  cannot: ["A filter sweep over the whole mix", "No voices from old records: a crowd shouts instead"],
+  cannot: ["A filter sweep over the whole mix: the bass and the guitar have one each", "No voices from old records: a crowd shouts instead"],
 }

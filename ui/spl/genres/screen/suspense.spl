@@ -24,9 +24,10 @@ let genre = {
   },
   bass: {player: "BASSES", level: 2, reverb: 16},
   chords: {
-    sound: "Viola section, model", player: "VIOLAS", level: -9, pan: -10, reverb: 24,
+    sound: "Viola section, model", player: "VIOLAS", level: -9, mute: true, pan: -10,
+    reverb: 24,
   },
-  lead: {dark: 1, pan: 12, reverb: 28},
+  lead: {level: 5, dark: 1, pan: 12, reverb: 28},
   comping: {
     style: "film pulse", by: "pulse", notes: [12, 16],
     rhythms: [[0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15]], held: 35, moves: 12,
@@ -47,7 +48,9 @@ let genre = {
   counter: {
     sound: "Cello section, model", plays: "counter", player: "CELLOS", level: 2,
   },
-  voice: {sound: "Viola, model", plays: "own", player: "LONE VIOLA", level: 6},
+  voice: {
+    sound: "Viola, model", plays: "own", player: "LONE VIOLA", level: 4, mute: true,
+  },
 }
 
 let reading = {
@@ -80,7 +83,7 @@ let reading = {
   sure: "well",
   own: ["Cape Fear, the tempo, and Bartók and Stravinsky as sources"],
   cannot: [
-    "No mutes on the models: a darker tone stands for them",
+    "A mute on a bow is only a darker tone",
     "The shriek is one new repeated note, without the slide before it",
   ],
 }

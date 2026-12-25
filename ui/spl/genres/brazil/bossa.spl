@@ -39,11 +39,11 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     rim: [0, 3, 6, 10, 13],
     then: [{}],
-    kit: "Jazz kit, model", level: -8, reverb: 16,
+    kit: "Jazz kit, model", level: 1, reverb: 16,
   },
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: -2, reverb: 6},
   chords: {
-    sound: "Nylon guitar, model", player: "GUITAR", amp: "nylon", level: 14, pan: -10, reverb: 14,
+    sound: "Nylon guitar, model", player: "GUITAR", amp: "nylon", level: 6, pan: -10, reverb: 14,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "SMOOTH", level: -2,

@@ -18,17 +18,17 @@ let genre = {
     rim: [{at: 0, hard: true}, 2, 6, 10],
     bell: [{at: 0, hard: true}, 2, 6, 8],
     then: [{rim: [0, 2, {at: 6, hard: true}, 8, 10], bell: [6, 8, 10]}],
-    level: 32, pan: 12,
+    level: 12, pan: 12,
   },
-  chords: {level: 20, pan: -20, reverb: 16},
-  lead: {sound: "Alto, sung", phrases: "pairs", level: 6, pan: 2, reverb: 30},
+  chords: {level: 0, pan: -20, reverb: 16},
+  lead: {sound: "Alto, sung", phrases: "pairs", level: 4, pan: 2, reverb: 30},
   bassline: {rhythms: [[0, 6, 10]]},
   comping: {style: "plucked drone"},
   melody: {
     style: "tarab", by: "song", notes: [3, 7], triplets: 0, rests: 30,
     figures: [[1, -1, -1], [1, 1, -1, -1]], phrases: {aaab: 3, aabc: 1}, chorus: "same",
   },
-  counter: {sound: "Viola, model", plays: "varied", player: "SARANGI", level: 13},
+  counter: {sound: "Viola, model", plays: "varied", player: "SARANGI", level: 4},
   style: {glue: 4},
 }
 

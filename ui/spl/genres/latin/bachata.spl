@@ -43,7 +43,7 @@ let genre = {
   },
   chords: {
     sound: "Electric guitar, model", player: "REQUINTO", plays: "line", amp: "clean", octave: 1,
-    level: 10, dark: 0, pan: -12, echo: 15, reverb: 22, chorus: 25,
+    level: 4, dark: 0, pan: -12, echo: 15, reverb: 22, chorus: 25,
   },
   lead: {player: "SINGER", level: 2, dark: 0, echo: 18, reverb: 30, moves: none},
   bassline: {rhythms: [[0, 8, 12], [0, 6, 8, 12], [0, 8, 12, 14]], figures: [[0, 4, 7], [0, 4, 2], [0, 0, 4, 2]], held: 75},
@@ -56,10 +56,10 @@ let genre = {
     chorus: {higher: 2, new: 2},
   },
   percussion: {
-    sound: "Hand drum kit, model", steps: {bell: [0, 4, 8, 12]}, bars: 1, player: "BELL", level: -18,
+    sound: "Hand drum kit, model", steps: {bell: [0, 4, 8, 12]}, bars: 1, player: "BELL", level: 0,
   },
   rhythm: {sound: "Steel guitar, model", plays: "strum", player: "SEGUNDA", level: -3},
-  counter: {sound: "Electric guitar, model", plays: "running", player: "LEAD GUITAR", octave: 1, level: 8},
+  counter: {sound: "Electric guitar, model", plays: "running", player: "LEAD GUITAR", octave: 1, level: 7},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "CORO", level: -4},
   style: {air: true, glue: 3},
 }

@@ -11,7 +11,7 @@ let genre = {
     bridge: [4, 4, 1, 5],
   },
   form: {
-    sections: [{role: "intro", name: "Synth line", bars: 4}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "rhythm", "texture", "counter"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Hook", bars: 8}, {role: "break", name: "Tabla, claps", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "solo", name: "Synth", bars: 8}, {role: "chorus", name: "Hook", bars: 16}, {role: "outro", name: "Fade", bars: 4}],
+    sections: [{role: "intro", name: "Synth line", bars: 4}, {role: "chorus", name: "Hook", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "counter"]}, {role: "chorus", name: "Hook", bars: 8}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Hook", bars: 8}, {role: "break", name: "Tabla, claps", bars: 8, with: ["drums", "percussion", "bass"]}, {role: "solo", name: "Synth", bars: 8}, {role: "chorus", name: "Hook", bars: 16}, {role: "outro", name: "Fade", bars: 4}],
   },
   practice: none, turns: none,
   dials: {
