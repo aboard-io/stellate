@@ -1,0 +1,20 @@
+# @title Up and down
+# @icon scale
+# @order 1
+# @about Steps, leaps and the way home, with five notes
+use "room"
+use "line"
+
+let room = {
+  title: "Up and down", surface: "line",
+  lesson: [
+    over(on(begins(starting(singing("Up to the top", "Play the five notes from the bottom, and the high one after them.", [1, 2, 3, 4, 5, 6], "You went up. The top note has the name of the bottom one: it is the same note, an octave higher."), "bpm", 96), "scale/united-states/major-pentatonic", "3@4 2@4 1@8 3@4 5@4 4@8 5@4 4@4 3@8 2@4 3@4 1@8"), "Flute, model"), 1, "Harmonium, model"),
+    singing("And down again", "Start at the top, and come down one at a time.", [6, 5, 4, 3, 2, 1], "Down feels like letting go. In most singing, tunes come down more often than they go up by the end."),
+    with_line(moving("Mend the step", "One note stands far from the others. Bring the third note down next to them.", [[3, 3]], "Now it goes to the neighbour each time. That is moving by step."), "1@4 2@4 6@4 2@4 1@16"),
+    with_line(leaping("One leap", "Make one leap: move a note so that the line jumps once, over a note or more. Leave the rest in steps.", 1, [1, 2, 3, 5, 4], "A leap stands out, because the rest are steps. Most tunes in the world are mainly steps."), "1@4 2@4 3@4 4@4 4@16"),
+    with_line(moving("Turn back after it", "The tune leaps up to 6 and stays there. Bring the last two notes back down, to 5 and 3.", [[4, 4], [5, 3]], "After a leap a tune often turns and fills in what it jumped over. It is a habit, and not a law."), "1@4 2@4 5@4 5@4 5@16"),
+    with_line(moving("Come home", "The last note hangs in the air. Bring it to the home note.", [[8, 1]], "It is over now. The home note makes that happen, and the low note under it says where home is."), "3@4 2@4 1@4 3@4 5@4 4@4 3@4 2@20"),
+    also(with_line(making("Make it yours", "Change three notes. Keep mostly to steps, and come home.", 3, "It goes up, it comes down, and it is yours."), "1@4 2@4 3@4 2@4 3@4 4@4 3@4 1@4"), "rows", [1, 6]),
+    keeping("Add your tune to your song.", "Steps, a leap now and then, and a way home: that is enough for a tune.")
+  ]
+}

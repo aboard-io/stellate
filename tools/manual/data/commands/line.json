@@ -1,0 +1,95 @@
+{
+ "about": "These commands work the melody lessons. A line in a scale goes round, and the learner changes it.",
+ "intro": "They need a melody lesson to be open, such as `melody-bhupali`. [The library `line`](lib-line.md) makes the steps of these lessons.",
+ "guide": [
+  "theory",
+  "studios"
+ ],
+ "commands": {
+  "line.play": {
+   "about": "Plays a note of the scale of the lesson.",
+   "needs": "an open melody lesson",
+   "args": {
+    "d": "The note, counted from 1. 0 is the last note below the first."
+   },
+   "example": "room.open name=\"melody-up-and-down\"\nline.play d=1"
+  },
+  "line.note": {
+   "about": "Changes one note of the line: its pitch, whether it sounds, whether it waits, the note it slides from, or its ornament.",
+   "needs": "an open melody lesson",
+   "args": {
+    "i": "The place of the note in the line, counted from 1.",
+    "d": "The note of the scale, counted from 1.",
+    "on": "`false` leaves the note out.",
+    "long": "`true` makes the note wait.",
+    "from": "The note of the scale that it slides from.",
+    "grace": "The ornament: `\"wave\"`, `\"shake\"`, `\"touch\"`, `\"turn\"`, `\"flips\"` or `\"roll\"`. The same one again takes it off."
+   },
+   "example": "room.open name=\"melody-up-and-down\"\nline.note i=1 d=3"
+  },
+  "line.set": {
+   "about": "Sets how the line is played: the length of its slides, the speed of its ornaments, how late the second player is, or the pitch of one note.",
+   "needs": "an open melody lesson",
+   "args": {
+    "what": "`\"slide\"` in milliseconds, `\"rate\"` in times a second, `\"behind\"` in milliseconds, or `\"pitch\"` in cents above the first note.",
+    "value": "The value.",
+    "d": "For `\"pitch\"`, the note of the scale."
+   },
+   "example": "room.open name=\"melody-up-and-down\"\nline.set what=\"slide\" value=300"
+  },
+  "line.low": {
+   "about": "Holds a note of the scale under the line.",
+   "needs": "an open melody lesson",
+   "args": {
+    "d": "The note, counted from 1. 0 holds none."
+   },
+   "example": "room.open name=\"melody-up-and-down\"\nline.low d=1"
+  },
+  "line.use": {
+   "about": "Plays the same line in another scale.",
+   "needs": "an open melody lesson",
+   "args": {
+    "id": "The name of the scale on the shelf."
+   },
+   "example": "room.open name=\"melody-up-and-down\"\nline.use id=\"scale/europe/dorian\""
+  },
+  "line.lay": {
+   "about": "Lays a phrase of the step at the end of the line, or takes one out.",
+   "needs": "an open melody lesson",
+   "args": {
+    "name": "The name of the phrase.",
+    "take": "The phrase to take out, counted from 1."
+   },
+   "example": "room.open name=\"melody-phrase\"\nroom.step k=2\nline.lay name=\"Call\""
+  },
+  "line.hear": {
+   "about": "Hears a player, or leaves it out.",
+   "needs": "an open melody lesson",
+   "args": {
+    "part": "`\"TUNE\"`, `\"SECOND\"` or `\"LOW NOTE\"`."
+   },
+   "example": "room.open name=\"melody-up-and-down\"\nline.hear part=\"LOW NOTE\""
+  },
+  "line.flip": {
+   "about": "Turns the line upside down round its first note, or plays it from its end.",
+   "needs": "an open melody lesson",
+   "args": {
+    "way": "`\"over\"` or `\"back\"`."
+   },
+   "example": "room.open name=\"melody-up-and-down\"\nline.flip way=\"over\""
+  },
+  "line.pick": {
+   "about": "Says which shape the line has, in a step that asks.",
+   "needs": "an open melody lesson",
+   "args": {
+    "name": "The shape, such as `\"arch\"`."
+   },
+   "example": "room.open name=\"melody-contour\"\nline.pick name=\"fall\""
+  },
+  "line.keep": {
+   "about": "Says that the line goes in the open song. The button of the lesson puts it there.",
+   "needs": "an open melody lesson",
+   "example": "room.open name=\"melody-up-and-down\"\nline.keep"
+  }
+ }
+}

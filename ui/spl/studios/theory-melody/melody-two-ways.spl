@@ -1,0 +1,20 @@
+# @title One tune two ways
+# @icon noteCopy
+# @order 12
+# @about Two players, one tune, each in their own manner
+use "room"
+use "line"
+
+let room = {
+  title: "One tune two ways", surface: "line",
+  lesson: [
+    on(with_second(begins(starting(also(players("One of the two", "Two players are at it. Hear only the clarinet.", ["TUNE"], "This player turns round the tune, and fills in its long notes."), "rows", [4, 8]), "bpm", 80), "scale/arab/nahawand", "5@3 6@1 5@2 7@2 8@3 7@1 8@4 7@2 8@1 7@1 6@2 5@2 6@1 5@7"), "5@8 8@8 7@4 6@4 5@8", "Oud, sampled"), "Clarinet, model"),
+    also(players("And the other", "Now hear only the oud.", ["SECOND"], "It is the same tune with nothing added. Nobody has a second tune, and nobody plays chords."), "rows", [4, 8]),
+    also(players("Both at once", "Bring the clarinet back.", ["TUNE", "SECOND"], "This is heterophony. You hear it in the Arab world and Turkey, in China, Thailand and Ireland, each in its own way."), "rows", [4, 8]),
+    also(trailing("Not quite together", "Let the oud come between 60 and 140 ms late.", 60, 140, "They are in time, but not at the same instant. Now you can tell that there are two."), "rows", [4, 8]),
+    with_line(with_second(leaving("Leave room", "The clarinet plays every note. Leave out notes 2, 4 and 6.", [2, 4, 6], "The oud still has them. Leaving out is a way to vary as well."), "5@4 6@4 7@4 8@4 7@4 6@4 5@8", "Oud, sampled"), "5@4 6@4 7@4 8@4 7@4 6@4 5@8"),
+    with_line(gracing("One turns, one holds", "Put a turn on the first long note.", 1, ["turn", "touch", "shake"], "turn", "The oud holds the note, and the clarinet goes round it. Both are playing the one note."), "5@8 7@4 8@4 7@4 6@4 5@8"),
+    also(with_line(making("Make it yours", "The oud keeps the plain tune. Change three notes of the clarinet, and stay near it.", 3, "Your way, beside somebody else's."), "5@4 6@4 7@4 8@4 7@4 6@4 5@8"), "players", true),
+    keeping("Add both players to your song.", "One tune is enough for a whole band, if each of them knows it in their own way.")
+  ]
+}

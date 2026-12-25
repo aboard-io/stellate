@@ -1,0 +1,19 @@
+# @title Ornaments
+# @icon noteRipple
+# @order 11
+# @about A touch, a shake, a flip and a roll, from four musics
+use "room"
+use "line"
+
+let room = {
+  title: "Ornaments", surface: "line",
+  lesson: [
+    over(on(begins(starting(gracing("Just a touch", "Put a touch on the first long Ga, note 3.", 3, ["touch", "turn", "shake"], "touch", "A quick brush of the neighbour, and there you are. In North India it is a kan."), "bpm", 76), "scale/north-india/bhupali", "1@4 2@4 3@12 4@4 3@4 2@4 1@16"), "Flute, model"), 1, "Tanpura, synth"),
+    begins(gracing("Shake it", "In the south, put the shake on Ga, note 3.", 3, ["touch", "shake", "turn"], "shake", "This is kampita, one of the gamakas. In this raga, Ga swings up to Ma. Without the shake it is only a note."), "scale/south-india/mayamalavagowla", "1@4 2@4 3@16 4@8 5@16"),
+    starting(speeding("Find its speed", "Set the shake to between 4 and 6 a second.", 4, 6, "Neither a wobble nor a buzz. Teachers show this with the hand, and pupils copy it."), "rate", 2),
+    over(on(begins(starting(gracing("Flip the voice", "In Iran, put the quick flips on note 2.", 2, ["shake", "flips", "touch"], "flips", "Tahrir. The voice jumps up for an instant, and falls back to its note."), "rate", 0), "scale/iran/mahur", "5@4 8@16 7@4 6@4 5@8 4@4 3@4 2@20"), "Violin, model"), 1, "Harmonium, model"),
+    over(on(begins(starting(gracing("Roll it", "In Ireland, put the roll on the long note, note 2.", 2, ["turn", "roll", "flips"], "roll", "One long note, cut from above and tapped from below. Pipers cannot stop their sound, so this is how they part it."), "bpm", 100), "scale/europe/major", "3@2 5@6 5@2 6@2 5@2 3@2 2@6 3@2 5@2 3@2 2@2 1@2"), "Tin whistle, sampled"), 0, "Low cello, sampled"),
+    over(on(begins(starting(also(also(also(also(making("Make it yours", "Choose an ornament and press a note. Do it on three notes.", 3, "The tune is the same, and it has your hand on it."), "move", false), "graces", ["touch", "turn", "shake", "roll", "flips", "wave"]), "press", "grace"), "rows", [1, 5]), "bpm", 84), "scale/europe/dorian", "1@8 3@8 5@8 4@8 3@8 2@8 1@16"), "Flute, model"), 1, "Harmonium, model"),
+    keeping("Add your tune to your song.", "To one ear an ornament is added to a note. In many musics it is the note.")
+  ]
+}

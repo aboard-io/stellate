@@ -1,0 +1,20 @@
+# @title A gusheh
+# @icon mAUDIO
+# @order 9
+# @about A dastgah of Iran: short melodies, each higher, and the way home
+use "room"
+use "line"
+
+let room = {
+  title: "A gusheh", surface: "line",
+  lesson: [
+    over(on(begins(starting(singing("The way home", "Play E, D, C, the low B, and C.", [3, 2, 1, 0, 1], "A close like this is a forud. It comes back after every excursion. This is the dastgah Mahur."), "bpm", 84), "scale/iran/mahur", "1@4 2@8 3@4 2@4 1@4 2@8 3@4 2@4 1@4 0@4 1@16"), "Violin, model"), 1, "Harmonium, model"),
+    with_line(waiting("The witness", "Make both notes on D wait.", 2, 2, "The shahed, the witness, is the note a melody keeps coming to. In the opening of Mahur it is the second."), "1@4 2@4 3@4 4@4 3@4 2@4 0@4 1@8"),
+    laying("Go higher", "Lay the opening, then the higher one.", [{name: "Opening", text: "1@4 2@8 3@4 2@4 1@4 2@8"}, {name: "Higher", text: "4@4 5@8 6@4 5@4 4@4 5@8"}, {name: "Highest", text: "7@4 8@8 9@4 8@4 7@4 8@8"}, {name: "Coming home", text: "5@4 4@4 3@4 2@4 0@4 1@12"}], ["Opening", "Higher"], "Each short melody like these is a gusheh, a corner. The first one is the daramad, the way in."),
+    laying("Up and home", "Lay all four, from the opening to the way home.", [{name: "Opening", text: "1@4 2@8 3@4 2@4 1@4 2@8"}, {name: "Higher", text: "4@4 5@8 6@4 5@4 4@4 5@8"}, {name: "Highest", text: "7@4 8@8 9@4 8@4 7@4 8@8"}, {name: "Coming home", text: "5@4 4@4 3@4 2@4 0@4 1@12"}], ["Opening", "Higher", "Highest", "Coming home"], "Low, higher, highest, home. A whole dastgah goes this way, and may take an hour."),
+    with_line(gracing("Let the voice break", "Put the quick flips on the long high note, note 3.", 3, ["flips", "wave"], "flips", "This is tahrir: the voice flips up for a moment, again and again. Fiddle and lute players do it too."), "5@4 7@4 8@16 7@4 6@4 5@12 -@4"),
+    begins(singing("Another dastgah", "This is Shur. Play the low C, D, E koron, F.", [0, 1, 2, 3], "The koron is a lowered note, between the keys. Shur often begins on the note below home."), "scale/iran/shur", "0@4 1@8 2@4 3@8 2@4 1@4 0@4 1@16 -@12"),
+    begins(also(also(making("Make it yours", "Back in Mahur. Lay three melodies or more, and come home.", 3, "The order is the performer's, within what the teacher handed on."), "move", false), "pieces", [{name: "Opening", text: "1@4 2@8 3@4 2@4 1@4 2@8"}, {name: "Higher", text: "4@4 5@8 6@4 5@4 4@4 5@8"}, {name: "Highest", text: "7@4 8@8 9@4 8@4 7@4 8@8"}, {name: "Coming home", text: "5@4 4@4 3@4 2@4 0@4 1@12"}]), "scale/iran/mahur", ""),
+    keeping("Add your path to your song.", "The melodies here are ours. The real ones are the radif, and pupils learn it by heart.")
+  ]
+}
