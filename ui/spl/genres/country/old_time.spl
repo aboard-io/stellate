@@ -1,34 +1,73 @@
-# OLD-TIME: fiddle and banjo on the tune together, all the way through. Long, short-short in the bow, a drone
-# string ringing, and nobody takes a solo.
+# OLD-TIME: fiddle and banjo on the tune together, all the way through. Two parts, each played twice, round and
+# round until the dancers have had enough. Nobody takes a solo.
 let genre = {
-  name: "OLD-TIME", group: "STRING BAND", year: 1935, place: "Galax", tempo: [112, 128],
+  name: "OLD-TIME", group: "STRING BAND", year: 1935, place: "Galax", tempo: [112, 126],
   feel: {swing: 54, loose: true},
-  key: "E",
+  key: ["D", "A", "G"],
   harmony: {
-    verse: [[1, 1, 1, 5], [1, 7, 1, 1]], chorus: [1, 1, 5, 5, 1, 1, 5, 1], bridge: [1, 5, 5, 1],
-    settle: true, lean: true,
+    verse: [1, 1, 1, 5, 1, 1, 5, 1], chorus: [1, 1, 4, 1, 1, 1, 5, 1], bridge: [1, 1, 5, 1],
+    settle: none, lean: none,
   },
-  form: {plan: "strophic"},
-  dials: {
-    graces: 15, slides: 20, varies: 10, unison: 45, drone: 25, stomp: 0, lilt: 15,
+  form: {
+    plan: none, bars: none, energy: "rise", even: true,
+    sections: [{role: "verse", name: "Low part", bars: 8, with: ["lead", "drone"]}, {role: "verse", name: "Low part", bars: 8, with: ["lead", "chords", "drone"]}, {role: "chorus", name: "High part", bars: 8}, {role: "chorus", name: "High part", bars: 8}, {role: "verse", name: "Low part", bars: 8}, {role: "verse", name: "Low part", bars: 8}, {role: "chorus", name: "High part", bars: 8}, {role: "chorus", name: "High part", bars: 8}, {role: "verse", name: "Low part", bars: 8}, {role: "verse", name: "Low part", bars: 8}, {role: "tag", name: "Last strain", bars: 2}],
+    key_change: -1,
   },
+  practice: "heterophony",
+  dials: {graces: 15, slides: 18, varies: 15, unison: 40, lilt: 20, hurries: 8},
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 5},
   beat: {style: "dance"},
-  bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 14},
+  bass: {sound: "Upright bass, model", player: "UPRIGHT", reverb: 8},
   chords: {
-    sound: "Banjo, model", player: "BANJO", plays: "line", pan: -19, reverb: 21,
-    grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Banjo, model", player: "BANJO", plays: "line", level: 7, pan: -16, reverb: 10,
   },
   lead: {
-    sound: "Violin, model", player: "FIDDLE", phrases: "pairs", sings: "COUNTRY", level: -1,
-    pan: 18, echo: 10, reverb: 32, moves: {shape: "vibrato", depth: 2},
+    sound: "Violin, model", player: "FIDDLE", phrases: "pairs", sings: "COUNTRY", level: 2,
+    pan: 12, reverb: 14,
   },
   bassline: {style: "two beat"},
-  comping: {style: "strum"},
-  melody: {
-    style: "reel", range: [-2, 8], leaps: 26, repeats: 18, phrases: {aabb: 2, abac: 3},
+  comping: {style: "heterophony"},
+  melody: {style: "reel", range: [-2, 8], phrases: {aabb: 2, abac: 3}},
+  percussion: {
+    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: -12,
   },
-  counter: {sound: "Banjo, model", plays: "running", level: -1},
-  voice: {sound: "Violin, model", line: [[0, 8, 8], [8, 5, 8]], level: 0},
+  drone: {
+    sound: "Violin, model", plays: "drone and fifth", player: "OPEN STRING", level: -18,
+  },
+  rhythm: {
+    sound: "Steel guitar, model", plays: "boom chick", player: "GUITAR", level: -8,
+  },
   style: {sound: "folk", mix: "BLUEGRASS", glue: 3},
+}
+
+let reading = {
+  defines: [
+    "Fiddle and banjo play the same tune at the same time",
+    "No solos",
+    "A tune in two halves, one low and one high, each played twice",
+    "A bow stroke of one long and two short",
+    "An open string left ringing under the tune",
+  ],
+  tempo: [108, 130],
+  meter: ["4/4", "2/4"],
+  scale: ["major", "mixolydian", "penta major"],
+  chords: "few",
+  has: ["violin", "banjo", "steel guitar", "upright bass"],
+  lacks: ["singer", "drum kit", "mandolin", "electric"],
+  rhythm: "Made for square and contra dances: a steady lift on every beat, the banjo's down-stroke and thumb filling the gaps.",
+  melody: "Short phrases of a scale of five to seven notes that start again before they have quite finished.",
+  harmony: "First, fourth and fifth, or no chords at all. One key all evening, so that nobody has to retune.",
+  instruments: "Fiddle and a five-string banjo without a back, played with the nails down; guitar and bass came later.",
+  form: "The low part twice, the high part twice, as often as the caller wants, and a last phrase everyone knows.",
+  production: "A front porch or a fiddlers' convention: standing in a ring, one microphone or none.",
+  who: "Tommy Jarrell, Fred Cockerham, Uncle Dave Macon, Gid Tanner, the New Lost City Ramblers",
+  where: "The Appalachian mountains, with Galax, Virginia, and Round Peak, North Carolina, as famous corners",
+  when: "Older than the word: on record from the 1920s, revived in the 1950s, and played every week now",
+  from: ["Scottish and Irish fiddling", "the banjo of enslaved Africans", "minstrel songs"],
+  led_to: ["bluegrass", "country music"],
+  hear: ["Soldier's Joy, Gid Tanner and his Skillet Lickers", "Sally Ann, Tommy Jarrell and Fred Cockerham"],
+  articles: ["Old-time music", "Clawhammer", "Appalachian music"],
+  sure: "well",
+  own: ["Tempo and the two recordings"],
+  cannot: ["The two bow strokes and the banjo's down-stroke are not separate sounds"],
 }

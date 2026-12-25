@@ -1,36 +1,79 @@
-# COUNTRY: the bass takes root and fifth, the strum falls between, and the chords rarely leave one, four and
-# five.
+# COUNTRY: three chords and a story. The bass takes root and fifth, the strum falls between, a second voice
+# joins on the chorus, and an electric guitar says amen to every line.
 let genre = {
-  name: "COUNTRY", from: "HONKY-TONK", year: 1945, place: "Nashville", tempo: [96, 128],
+  name: "COUNTRY", from: "HONKY-TONK", year: 1945, place: "Nashville", tempo: [104, 126],
   feel: {swing: 54, on: 16},
-  key: "G",
+  key: ["G", "C", "D"], tune_scale: "penta major",
   harmony: {
-    verse: [[1, 1, 4, 1], [1, 4, 5, 1], [1, 5, 5, 1]], chorus: [[4, 1, 5, 1], [1, 4, 1, 5]],
-    bridge: [4, 4, 5, 5], held: true, settle: false,
+    verse: [[1, 1, 4, 1, 1, 1, 5, 5], [1, 4, 1, 5, 1, 4, 5, 1]],
+    chorus: [[4, 4, 1, 1, 4, 1, 5, 1], [4, 1, 5, 1, 4, 1, 5, 1]], held: none, settle: none,
+  },
+  form: {
+    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["drums", "bass", "chords", "counter"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm", "percussion", "drone"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "verse", name: "Fiddle", bars: 8, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Last verse", bars: 8, with: ["bass", "chords", "lead"]}, {role: "chorus", name: "Chorus", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm", "percussion", "drone"]}, {role: "tag", name: "Tag", bars: 2}],
+    key_change: 0,
   },
   dials: {
-    slides: 25, bends: none, room: none, thirds: 25, broken: 15, strum: 25, lilt: none,
+    slides: 18, bends: none, stops: 6, walking: none, strum: 25, accents: none, contrast: 15,
   },
   drums: {
-    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
-    rim: [],
-    then: [{snare: [4, 12, 14]}],
-    level: -1, dark: 1, reverb: 20,
+    snare: none,
+    clap: [0, 2, {at: 4, hard: true}, 6, 8, 10, {at: 12, hard: true}, 14, {at: 15, chance: 40}],
+    hat: none,
+    always: none,
+    kit: "Jazz kit, model", level: 2, reverb: 14,
   },
-  bass: {sound: {"Upright bass, model": 5, "Finger bass, model": 1}, reverb: 0},
+  beat: {style: "dance"},
+  bass: {reverb: 6},
   chords: {
-    sound: {"Steel guitar, model": 5, "Twelve-string, model": 1}, player: "STEEL GUITAR",
-    plays: "chords", amp: none, pan: 0, reverb: 0,
+    sound: "Steel guitar, model", player: "GUITAR", level: 7, dark: 1, pan: -12, reverb: 10,
   },
   lead: {
-    phrases: "vary", in_thirds: true, sings: "COUNTRY", dark: 1, pan: 8, echo: 15, reverb: 35,
-    moves: {shape: "vibrato", depth: 1},
+    phrases: "vary", sings: "COUNTRY", moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TAPE", low: 4, high: 12},
   },
   bassline: {style: "two beat"},
-  comping: {style: "boom chick"},
   melody: {style: "country"},
-  rhythm: {sound: "Steel guitar, model", plays: "strum", level: -12},
-  counter: {sound: "Tremolo guitar, sampled", plays: "answers", level: 8},
-  voice: {sound: "Violin, model", plays: "answers", level: -2},
+  texture: {
+    sound: "Violin, model", plays: "unison", player: "FIDDLE", octave: 1, level: 0,
+  },
+  counter: {
+    sound: "Electric guitar, model", plays: "answers", player: "LEAD GTR", level: 3,
+  },
+  voice: {
+    sound: "Tenor duet, sung", plays: "thirds", player: "HARMONY", level: -6,
+  },
   style: {glue: 4},
+}
+
+let reading = {
+  defines: [
+    "A story told in plain words",
+    "Root and fifth in the bass, strummed guitar between",
+    "Few chords, nearly always the first, fourth and fifth",
+    "A harmony voice above the tune in the chorus",
+    "A guitar or fiddle that fills the gap after each line",
+  ],
+  tempo: [100, 130],
+  meter: ["4/4", "3/4"],
+  scale: ["penta major", "major"],
+  steps: {kick: [0, 8]},
+  chords: "few",
+  has: ["singer", "steel guitar", "electric guitar", "violin", "upright bass", "tenor"],
+  lacks: ["sax", "synth", "brass", "banjo"],
+  rhythm: "The boom-chick: bass on one and three, strum or brushes on two and four, with a rattle like a train in between.",
+  melody: "Mostly five notes, close to speech, falling at the end of the line.",
+  harmony: "Three major chords. The second as a major chord before the fifth is the one luxury.",
+  instruments: "Acoustic guitar, electric guitar, fiddle, steel guitar, double bass, light drums.",
+  form: "Verses that move the story on, a chorus that says what it means, a turn for an instrument, a last verse with less behind it.",
+  production: "Clear and modest. Every word has to be understood.",
+  who: "Jimmie Rodgers, the Carter Family, Hank Williams, Johnny Cash, Loretta Lynn, Merle Haggard",
+  where: "The southern United States, with Nashville for a capital",
+  when: "On record since the 1920s; what is played here is the middle of the century",
+  from: ["Appalachian ballads", "old-time music", "blues", "gospel hymns"],
+  led_to: ["rockabilly", "country rock", "country pop"],
+  hear: ["I Walk the Line, Johnny Cash", "Coal Miner's Daughter, Loretta Lynn"],
+  articles: ["Country music", "Johnny Cash", "Carter Family", "Jimmie Rodgers"],
+  sure: "well",
+  own: ["Tempos and the two recordings"],
+  cannot: ["The story: the singer has a tune and no words"],
 }
