@@ -153,3 +153,22 @@
 .rk-make ~ .rk-mid [data-rk-node] { cursor: crosshair }
 .rk-make .mk-replace[hidden] { display: none }
 .rk-case .mk-linked { outline: 4px solid var(--amber, #ffd023); outline-offset: 1px }
+.mk-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+}
+.mk-tools button { min-height: 32px; white-space: normal }
+.mk-tools [hidden] { display: none }
+.mk-tools [data-make=zoom] { margin-left: auto }
+.rk-make ~ .rk-mid .rk-case * { touch-action: pan-x pan-y }
+@container rack (max-width: 540px) {
+  .rk-make .mk-range {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  .mk-range b { grid-column: 1 / -1 }
+  .mk-range button { min-height: 32px }
+}

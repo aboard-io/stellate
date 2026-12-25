@@ -27,8 +27,36 @@ try {
     if (width === 390) await cap.tap();
     else await cap.click();
     assert.equal(await p.locator('.mk-range').count(), 2);
+    if (width === 390) {
+      await action('more');
+      assert(await p.locator('.mk-range').last().evaluate(row => {
+        const box = row.closest('.rk-make');
+        return row.getBoundingClientRect().bottom <= box.getBoundingClientRect().bottom + 1;
+      }));
+    }
     await action('flip1');
     await p.fill('[data-mk=label]', 'Bite');
+    assert.match(await p.locator('[data-make=slot0]').getAttribute('aria-label'), /Bite/);
+    for (const row of await p.locator('.mk-range').all()) {
+      const name = await row.locator('b').textContent();
+      const unit = name.includes('CUTOFF') ? 'Hz' : '%';
+      for (const label of await row.locator('label').all()) {
+        assert((await label.textContent()).includes(unit));
+      }
+      for (const field of await row.locator('input, button').all()) {
+        assert((await field.getAttribute('aria-label')).includes(name));
+      }
+    }
+    if (width === 390) {
+      const scale = await p.evaluate(() => S88RackStudio.state.scale);
+      await action('zoom');
+      assert(await p.evaluate(() => S88RackStudio.state.scale) > scale);
+    }
+    await p.evaluate(track => {
+      S88C.exec('rack.juice', { value: 38 }, { at: { track }, history: false });
+      S88RackStudio.refresh();
+    }, track);
+    assert.equal(await p.locator('[data-mk=label]').inputValue(), 'Bite');
     assert.equal(await depth(), before);
     assert(await p.locator('.rk-make').evaluate(e => e.scrollWidth <= e.clientWidth + 1));
     await picture('make', p.page);

@@ -25,7 +25,15 @@ window.S88DawMoves = g => {
 const { nice, color, edit } = g, C = window.S88C, sayDst = d => (CAN.find(c => c[1] === d) || [])[0] || nice(String(d));
 /** a sound's lanes: {kind: 'line', l} or {kind: 'wave', i, on: what it moves}. A wave that moves nothing is not one */
 let laneCacheTick = -1; const laneCache = new Map();
-function lanes(t) { if (g.tick != null && laneCacheTick !== g.tick) { laneCacheTick = g.tick; laneCache.clear(); } if (laneCache.has(t)) return laneCache.get(t); const p = S().tracks[t].patch || {}, out = g.X.own(t).map(l => ({ kind: 'line', l, name: g.X.sayWhat(l.target.param), off: l.on === 0 || l.on === false }));
+function lanes(t) {
+  if (g.tick != null && laneCacheTick !== g.tick) {
+    laneCacheTick = g.tick;
+    laneCache.clear();
+  }
+  if (laneCache.has(t)) return laneCache.get(t);
+  const p = S().tracks[t].patch || {};
+  const out = g.X.own(t).map(l => ({ kind: 'line', l,
+    name: g.X.sayWhat(l.target.param, t), off: l.on === 0 || l.on === false }));
   if (S().tracks[t].mode !== 3 && S().tracks[t].mode !== 4) (p.lfo || []).forEach((l, i) => { const on = (p.mod || []).filter(r => r.src === SRC[i]).map(r => sayDst(r.dst)); if (on.length) out.push({ kind: 'wave', i, on, name: on.join(', ') }); }); laneCache.set(t, out); return out; }
 const noise = (n, k) => { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; }, STEP = [-1, 0.33, -0.33, 1, 0, -0.66, 0.66, -0.2];
 /** a wave at a place in its cycles, -1 to 1: the engine's shapes (Synth.cpp, lfoValue). What is random there is random here too, not the same */

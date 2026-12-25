@@ -184,7 +184,8 @@ const wideOf = g => { if (MC().auxWide(g)) return true; const out = g.nodes.find
 const entry = (g, name, about, gain) => {
   const mc = MC(), r = mc.compile(g, name, false, true);
   /** @type {MicroProg} */
-  const e = { mc: mc.VERSION, name: String(name).toUpperCase().slice(0, 24), knobs: (g.knobs || KNOBS).slice(0, 4), tool: 'VOICE', graph: g, cost: r.cost, lines: [], init: [], code: [],
+  const e = { mc: mc.VERSION, name: /** @type {any} */ (g).instrument ? name : String(name).toUpperCase().slice(0, 24),
+    knobs: (g.knobs || KNOBS).slice(0, 4), tool: 'VOICE', graph: g, cost: r.cost, lines: [], init: [], code: [],
     defaults: (g.defaults || [0, 50, 50, 50]).slice(0, 4) };
   if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code, ...(wideOf(g) ? { wide: 1 } : {}) }; // (wide: its right side is its own)
   if (about) e.about = about;
@@ -285,21 +286,40 @@ const auxOps = (song, t, k, to) => {
   const O = window.S88Ops, m = window.S88, gs = song.groups || [], out = [0, 1, 2, 3].map(i => i === k ? to : (song.tracks[t].auxOut || [])[i] || 0);
   return [...(to === gs.length + 1 && to <= m.MAX_GROUPS ? [O.set(['groups'], gs.concat([m.GROUP_DEFAULTS(gs.length)]))] : []), O.set(['tracks', t, 'auxOut'], out)];
 };
+/** Give a voice its own table reference. Only the design owns the display name.
+ * @param {any} song @param {any} entry @param {Op[]} ops @param {any} [old] */
+function install(song, entry, ops, old) {
+  const i = old?.design ?? song.micro?.length ?? 0;
+  const k = old?.table ?? song.tables?.length ?? 0;
+  if (i >= 64 || k >= 64) return '';
+  const other = (song.tables || []).filter((/** @type {any} */ _, /** @type {number} */ j) =>
+    j !== k);
+  const taken = new Set(D().romTables().concat(other).map((/** @type {any} */ x) => x.name));
+  const base = entry.graph.instrument && old ? song.tables[k].name : entry.name;
+  let name = base;
+  for (let n = 2; taken.has(name); ++n) name = base.slice(0, 20) + ' ' + n;
+  const table = { name, frames: print(entry) || [], design: i };
+  const O = window.S88Ops;
+  /** @param {string} key @param {number} index @param {any} value */
+  function put(key, index, value) {
+    if (!song[key]) return O.set([key], [value]);
+    return old ? O.set([key, index], value) : O.insert([key], index, value);
+  }
+  ops.push(put('micro', i, entry), put('tables', k, table));
+  return name;
+}
 /** what puts a built rack on track T of SONG: its design, its set, operator A playing it LIVE, its inserts, and its
  * notes when KEEP is off. One undo step's ops @param {Song} song @param {number} t @param {Built} x @param {{ notes?: boolean }} [o] @returns {Op[]} */
 const mountOps = (song, t, x, o = {}) => {
-  const O = window.S88Ops, S = /** @type {any} */ (song), tr = S.tracks[t], micro = S.micro || [], tables = S.tables || [], ops = /** @type {Op[]} */ ([]);
+  const O = window.S88Ops, S = /** @type {any} */ (song), tr = S.tracks[t];
+  const tables = S.tables || [], ops = /** @type {Op[]} */ ([]);
   const old = rackAt(song, t), only = old && S.tracks.every((/** @type {any} */ q, /** @type {number} */ i) => i === t || !JSON.stringify(q.patch || {}).includes(JSON.stringify(tables[old.table].name)) && !JSON.stringify(q.kit || []).includes(JSON.stringify(tables[old.table].name)));
   // (one that hangs on a track as an effect too stays as it is)
   const hung = old && S.tracks.concat(S.groups || []).some((/** @type {any} */ q) => q && (q.inserts || []).some((/** @type {any} */ x) => x && x.type === 'USER' && x.prog === old.design));
   const alone = only && !hung;
-  const i = alone ? old.design : micro.length, k = alone ? old.table : tables.length;
-  if (i >= 64) return [];
-  const e = /** @type {MicroProg} */ (x.entry), taken = new Set(D().romTables().concat(tables.filter((/** @type {any} */ _, /** @type {number} */ q) => q !== k)).map((/** @type {any} */ q) => q.name));
-  let name = e.name; for (let n = 2; taken.has(name); ++n) name = e.name.slice(0, 24 - String(n).length - 1) + ' ' + n;
-  const set = { name, frames: print(e) || [], design: i };
-  if (!S.micro) ops.push(O.set(['micro'], [e])); else ops.push(alone ? O.set(['micro', i], e) : O.insert(['micro'], i, e));
-  if (!S.tables) ops.push(O.set(['tables'], [set])); else ops.push(alone ? O.set(['tables', k], set) : O.insert(['tables'], k, set));
+  const name = install(song, x.entry, ops, alone ? old : null);
+  if (!name) return [];
+  const e = /** @type {MicroProg} */ (x.entry);
   const patch = D().initPatch(), op = patch.ops[0];
   Object.assign(op, { type: 'TABLE', table: name, live: x.op && x.op.live ? 1 : 0, morph: D().newMorph() });
   if (MC().readsShape(e.graph)) op.pos = Math.round((e.defaults[0] || 0) * 127 / 100);
@@ -325,8 +345,21 @@ const follow = (patch, op, was, g) => {
   const a = P().wants(was), b = P().wants(g), dst = (/** @type {any} */ r) => 'RACK ' + (r.slot + 1), src = (/** @type {any} */ r) => M().MOD_SRCS.indexOf(r.src); if (!was && g && g.moves && g.moves.length) patch.rack = P().stand(g, patch.rack); if (JSON.stringify(a) === JSON.stringify(b)) return false;
   if (b.cube) { patch.rackCube = 1; if (!a.cube) for (const [i, k] of ['pos', 'posY', 'posZ'].entries()) if (g.cube) op[k] = (g.cube.at || [0, 0, 0])[i];
     if (!a.cube && g.cube && g.cube.path) { patch.paths = [C8().path(g.cube.path.corners, M()._internal.SYNC_BEATS.indexOf(g.cube.path.beats))].concat(patch.paths || []).slice(0, 4); op.drive = 1; } } else if (a.cube) patch.rackCube = 0;
-  const mod = (patch.mod || []).filter((/** @type {any} */ r) => r && r.amt && !a.routes.some((/** @type {any} */ q) => r.src === src(q) && r.dst === dst(q)));
-  patch.mod = mod.concat(b.routes.map((/** @type {any} */ r) => M().route({ src: src(r), dst: dst(r), amt: 100 }))).slice(0, 32);
+  const mod = [], connected = new Set();
+  for (const route of patch.mod || []) {
+    if (!route?.amt) continue;
+    const old = a.routes.find((/** @type {any} */ q) =>
+      route.src === src(q) && route.dst === dst(q));
+    if (!old) { mod.push(route); continue; }
+    const live = b.routes.find((/** @type {any} */ q) => q.src === old.src);
+    if (!live) continue;
+    connected.add(live.src);
+    mod.push({ ...route, dst: dst(live) });
+  }
+  for (const r of b.routes) if (!connected.has(r.src)) {
+    mod.push(M().route({ src: src(r), dst: dst(r), amt: 100 }));
+  }
+  patch.mod = mod;
   if (b.routes.length) { const rack = Array.from({ length: 12 }, (_, i) => (patch.rack || [])[i] ?? 50); for (const r of b.routes) rack[r.slot] = 0; patch.rack = rack; }
   return true;
 };
@@ -356,7 +389,10 @@ const editOps = (song, at, g, o = {}) => {
       P().movable(g, m.node, m.param).ok);
     const live = new Set(moves.map((/** @type {any} */ m) => m.slot));
     const slots = graph.instrument.slots.filter((/** @type {any} */ s) => live.has(s.slot));
-    g = { ...graph, moves, instrument: { ...graph.instrument, slots } };
+    const next = { ...graph, moves };
+    if (slots.length) next.instrument = { ...graph.instrument, slots };
+    else delete next.instrument;
+    g = next;
   }
   const O = window.S88Ops, S = /** @type {any} */ (song), p = S.micro[at.design], e = entry(g, p.name, p.about, o.gain ? p.gain : undefined), ops = /** @type {Op[]} */ ([]);
   if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops };
@@ -367,5 +403,8 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { auxOps, JUICE, juiceOf, rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, useOps, rackAt, editOps };
+window.S88Racks = { install, follow, auxOps, JUICE, juiceOf, rackOf, dial,
+  lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param,
+  wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule,
+  mountOps, useOps, rackAt, editOps };
 })();

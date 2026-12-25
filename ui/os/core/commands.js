@@ -320,7 +320,7 @@ C.exec = (id, args = {}, o = {}) => withFront(o.at, () => {
   };
   if (!o.expect) told();
   /** @type {any} */
-  const r = c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args) : null;
+  const r = c.value ? C.setValue(c, ctx, args) : c.run ? c.run(ctx, args, o) : null;
   if (o.expect) { if (!Array.isArray(r) || !o.expect(r)) return 'no'; told(); }
   let label = o.label || id; if (!o.label) try { label = (typeof c.label === 'string' ? c.label : call(c.label, ctx, args, '') || id).replace(/…$/, ''); } catch (e) { /* the id, then */ }
   const g = c.value ? Host.gesture() : null, merge = o.merge || (g ? g + ':' + id : null), how = o.history === false || o.played ? { label, history: false } : { label, merge };

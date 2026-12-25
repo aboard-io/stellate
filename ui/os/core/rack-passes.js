@@ -28,7 +28,8 @@ const movable = (g, node, param) => {
   if (n.type === 'MODEL IN' || (n.type === 'JOINT IN' && param !== 'kind')) return { ok: true, how: 'model' }; // (a number of the patch's, not the program's)
   const i = T(n.type).ins.findIndex(q => q[0] === param);
   if (i < 0) return { ok: false, why: 'It is read once, as a note starts' };
-  if (wiredTo(g, n, i)) return { ok: false, why: 'A cable moves it already' };
+  if (wiredTo(g, n, i) || g.cube?.cords?.some((/** @type {any[]} */ wires) =>
+    wiredTo({ wires }, n, i))) return { ok: false, why: 'A cable moves it already' };
   return { ok: true, how: 'input' };
 };
 
@@ -49,7 +50,10 @@ const sourceOf = (/** @type {any} */ n) => (n.type === 'KNOB' && n.p && Math.rou
 /** { cube: does it follow the point, routes: [{ src, slot }] } @param {any} g */
 const wants = g => {
   const used = new Set(((g && g.moves) || []).map((/** @type {any} */ m) => m.slot)), free = Array.from({ length: SLOTS }, (_, i) => SLOTS - 1 - i).filter(i => !used.has(i)), src = [...new Set((((g && g.nodes) || [])).map(sourceOf))].filter(q => q >= 0).sort((a, b) => a - b);
-  return { cube: !!(g && g.cube) || src.some(q => q < 3), routes: src.filter(q => q >= 3 && SOURCES[q]).slice(0, free.length).map((q, i) => ({ src: SOURCES[q], slot: free[i] })) };
+  const hands = src.filter(q => q >= 3 && SOURCES[q]);
+  const routes = hands.slice(0, free.length).map((q, i) => ({ src: SOURCES[q], slot: free[i] }));
+  return { cube: !!g?.cube || src.some(q => q < 3), routes,
+    ...(hands.length > free.length ? { short: true } : {}) };
 };
 const sources = (/** @type {any} */ g) => {
   const w = wants(g);
@@ -234,12 +238,12 @@ const ride = (g, a) => {
     const slots = M.flatMap((/** @type {any} */ m) => {
       const knob = by.get(m.node);
       const name = knob.mod === n.mod && labels[knob.port];
-      return name ? [{ name, slot: m.slot }] : [];
+      return name ? [{ id: 'k/' + (m.slot + 1), name, slot: m.slot }] : [];
     });
     if (slots.length === 8) {
       const starts = stand(g);
       for (const s of slots) s.start = starts[s.slot];
-      g.instrument = { family, slots };
+      g.instrument = { family, slots, next: SLOTS + 1 };
     }
   }
   return '';

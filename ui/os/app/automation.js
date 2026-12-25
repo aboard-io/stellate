@@ -112,8 +112,17 @@ function lanes() {
   return s && Array.isArray(s.automation) ? s.automation : [];
 }
 
+// Resolve typed names once, including lanes created by the recorder or a room.
+/** @param {any} target */
+function binding(target) {
+  if (!String(target?.param).startsWith('host:')) return target;
+  const p = window.S88Hosts.knob(M.song, target.track ?? 0, target.param.slice(5));
+  return p?.main ? { ...target, param: 'host:' + p.key } : target;
+}
+
 /** Find an existing lane matching a ParamTarget @param {any} target @returns {{ lane: AutoLane, idx: number } | null} */
 function findLane(target) {
+  target = binding(target);
   const key = AA.sdk ? AA.sdk.targetKey(target) : '';
   const list = lanes();
   for (let i = 0; i < list.length; ++i) {
@@ -124,6 +133,10 @@ function findLane(target) {
 
 /** Build a clean default name for a ParamTarget @param {any} target */
 function laneName(target) {
+  if (String(target?.param).startsWith('host:')) {
+    const knob = window.S88Hosts.knob(M.song, target.track ?? 0, target.param.slice(5));
+    if (knob) return knob.name;
+  }
   const p = String((target && target.param) || 'cutoff').toUpperCase();
   if (target && target.label) return String(target.label).toUpperCase().slice(0, 24);
   if (['BPM', 'SWING', 'MASTER', 'VID.HUE', 'VID.BRIGHT'].includes(p)) return p;
@@ -158,6 +171,7 @@ const newId = () => { let n = lanes().length + 1; while (lanes().some(l => l.id 
 
 /** Create or find a lane for a target via undoable Doc ops @param {any} target @param {AutoPoint[]} [pts] */
 function ensureLane(target, pts) {
+  target = binding(target);
   const hit = findLane(target);
   if (hit) return hit.lane;
   const s = /** @type {any} */ (M.song);
@@ -183,7 +197,8 @@ function ensureLane(target, pts) {
 /** Seed a declarative automation lane from SPL room spec without duplicating existing targets @param {any} def */
 function seedLane(def) {
   if (!def || !def.target || !M.song) return null;
-  const hit = findLane(def.target);
+  const target = binding(def.target);
+  const hit = findLane(target);
   if (hit) return hit.lane;
   const s = /** @type {any} */ (M.song);
   const list = lanes().slice();
@@ -192,7 +207,7 @@ function seedLane(def) {
   const lane = /** @type {AutoLane} */ ({
     id,
     name: String(def.name || laneName(def.target)).slice(0, 24),
-    target: Object.assign({ track: 0, param: 'cutoff', label: '' }, def.target),
+    target: Object.assign({ track: 0, param: 'cutoff', label: '' }, target),
     mode: def.mode === 'offset' ? 'offset' : 'override',
     on: def.on === 0 ? 0 : 1,
     points: cleanPoints(Array.isArray(def.points) && def.points.length ? def.points : presetPoints('RISE')),
@@ -273,8 +288,8 @@ C.defs('arrange', [
     gen: () => ({ track: U.track | 0, param: 'cutoff' }),
     run: (c, a) => {
       const t = a.track != null ? clamp(a.track | 0, 0, Math.max(0, M.song.tracks.length - 1)) : (U.track | 0);
-      const p = String(a.param || 'cutoff');
-      const target = /** @type {any} */ ({ track: t, param: p, label: a.label ? String(a.label) : '' }); // (lo and hi: what 0 and 1 of the lane are)
+      const target = binding({ track: t, param: String(a.param || 'cutoff'),
+        label: a.label ? String(a.label) : '' });
       if (a.module) target.module = a.module; // (master, bus or send: the song's own, not the track's)
       if (a.lo != null) target.lo = a.lo; if (a.hi != null) target.hi = a.hi;
       const hit = findLane(target); // (one lane a target: two would fight over it)

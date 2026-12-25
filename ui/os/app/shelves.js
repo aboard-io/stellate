@@ -45,6 +45,9 @@ const shelves = () => A.shelves || plain;
 const known = async (/** @type {any} */ w) => {
   const s = shelves(); await s.ready(); const e = s.get(String(w)); if (e) return e;
   const l = s.search(String(w)).filter((/** @type {any} */ x) => fold(x.name) === fold(w)); if (l.length === 1) return l[0];
+  // A factory sound can be added after a personal instrument was saved.
+  const mine = l.find((/** @type {any} */ x) => x.saved);
+  if (mine) return mine;
   Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w); return null; };
 const told = (/** @type {any} */ e) => ({ id: e.id, address: '#' + e.id + (e.open ? '/in' : ''), name: e.name, shelf: e.shelf, family: e.family, about: e.about || '', hear: !!e.hear, use: !!e.use, open: !!e.open });
 /** a list found: said, for a script or a line typed, and given back */
