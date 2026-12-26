@@ -314,7 +314,7 @@ int main() {
         }
         // what rings out does so as it was left: a player out of breath does not get it back in the middle of dying away
         const Player tired { "BRASS", 5, 0, 600, 0, 100 };
-        Rig u(tired, note(0, 69, 60), 4), n(tired); u.play(); n.on(69); for (Rig* x : { &u, &n }) x->run(6.3);
+        Rig u(tired, note(0, 69, 60), 4), n(tired, note(0, 69, 60), 4); u.play(); n.play(); for (Rig* x : { &u, &n }) x->run(6.3);
         u.stop(); n.off(69); u.run(.3); n.run(.3);
         off = 0; for (int i = 0; i < 25; ++i) off = std::max(off, std::fabs(loud(u.out, 6.3 + i * .01, .01) - loud(n.out, 6.3 + i * .01, .01)));
         check(off < 1, "a note let go by STOP dies away as one let go by hand, dB apart in any 10 ms", off);
