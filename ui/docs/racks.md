@@ -14,7 +14,7 @@ Some racks are cases in which you can move every module. Others are one [whole i
 
 To open a rack and play it:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Racks**.
    The groups appear, such as **Eurorack** and **Whole instruments**.
 3. Click a group.
@@ -26,7 +26,7 @@ To open a rack and play it:
 
 To keep the rack in the song, click **Use** at the top right. Any change to the song keeps it too: a control turned, a cable moved, a module added, notes recorded. A key that you only play does not.
 
-The cross at the top right goes back to the song. A rack that you kept has a track of its own there, with its notes in the tab **Notes**. **Undo** takes back your changes one at a time, and the track goes with the first of them. A rack that you only looked at leaves the song as it was.
+The cross at the top right goes back to the song. A rack that you kept has a track of its own there, with its notes in the tab **Clip**. **Undo** takes back your changes one at a time, and the track goes with the first of them. A rack that you only looked at leaves the song as it was.
 
 ![A rack in its case: 1 the patch, 2 the track that it plays, 3 opens the modules, 4 sets the case, 5 the size of the picture, 6 an output, 7 an input, 8 the keyboard](img/racks-page.png)
 
@@ -149,7 +149,7 @@ To give each drum of a rack its own group:
 3. Choose **New group** beside **Out 2**.
 4. Choose **New group** beside **Out 3**.
 5. Click the cross at the top right.
-6. Click **Mix** under **Whole song** in the list of places.
+6. Press X to open the mixer.
    There are three new strips, one for each drum.
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.

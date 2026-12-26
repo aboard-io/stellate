@@ -38,7 +38,7 @@ Table: The groups on the shelf Studios
 
 To open a studio:
 
-1. Click **Library** in the bar.
+1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Studios**.
    The groups appear.
 3. Click a group, for example **Beats and lines**.

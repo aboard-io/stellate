@@ -8,7 +8,7 @@ A mangle changes the notes of a pattern while it plays. A transform lane does th
 
 Use a mangle for a change that follows a rule: an arpeggio, an echo, a second voice, or random variation. Use the transform lanes to draw a development over the bars of a pattern, such as a rise by an octave or a loss of density.
 
-To change the written notes, use [the tab Notes](notes.md). To change the sound and not the notes, use [effects](effects-rack.md).
+To change the written notes, use [the tab Clip](notes.md). To change the sound and not the notes, use [effects](effects-rack.md).
 
 Table: Mangles and transform lanes compared
 
@@ -16,7 +16,7 @@ Table: Mangles and transform lanes compared
 | --- | --- | --- |
 | What it is | A rule with settings | Values that you draw, one for each cell |
 | Can write notes of its own | Yes | No |
-| Where it is | **As it plays**, in the tab **Notes** | **Transforms**, in the tab **Notes** |
+| Where it is | **As it plays**, in the tab **Clip** | **Transforms**, in the tab **Clip** |
 
 ## How mangles work
 
@@ -36,7 +36,7 @@ To add a mangle to a pattern:
 
 1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
-3. Click the tab **Notes**.
+3. Click the tab **Clip**.
 4. Click **More**.
 5. Click **As it plays**.
 6. Click **Add a rule**.
@@ -106,7 +106,7 @@ To raise one beat by an octave:
 
 1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
-3. Click the tab **Notes**.
+3. Click the tab **Clip**.
 4. Click **More**.
 5. Click **Transforms**.
 6. Click **Octave**.

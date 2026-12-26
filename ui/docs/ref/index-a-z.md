@@ -1237,6 +1237,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The box Place in the waves](../cubes.md#the-box-place-in-the-waves), Cubes
 - [The box Voice](../voices.md#the-box-voice), Voices and lyrics
 - [The broadcast library](lib-broadcast.md)
+- [The browser](../studio-window.md#the-browser), The window
 - [The cabinet library](lib-cabinet.md)
 - [The cabinet-control library](lib-cabinet-control.md)
 - [The cabinet-filters library](lib-cabinet-filters.md)
@@ -1277,7 +1278,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The editor](../studio-window.md#the-editor), The window
 - [The editor](ref-controls.md#the-editor), Controls
 - [The editor Chords](../chords.md#the-editor-chords), Chords and voices
-- [The editor Mix](../mixing.md#the-editor-mix), Mixing
 - [The editor Video](../video.md#the-editor-video), Video
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)
@@ -1339,7 +1339,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Library window](../library.md#the-library-window), The Library
 - [The line and its answers](../repl.md#the-line-and-its-answers), The command line
 - [The line library](lib-line.md)
-- [The list of places](../studio-window.md#the-list-of-places), The window
 - [The lists library](lib-lists.md)
 - [The looper](../live.md#the-looper), Playing live
 - [The mangle block](../spl-mangles.md)
@@ -1353,6 +1352,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of a part](../timeline.md#the-menu-of-a-part), Arranging a song
 - [The menu of a track](../tracks.md#the-menu-of-a-track), Tracks
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
+- [The mixer](../mixing.md#the-mixer), Mixing
 - [The moth](../studios.md#the-moth), Studios and rooms
 - [The motif-ops library](lib-motif-ops.md)
 - [The motif-pitch library](lib-motif-pitch.md)

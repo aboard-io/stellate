@@ -3,53 +3,44 @@
     "address": "#song",
     "do": [
       "wait:600",
-      "click:Rows",
+      "click:css=[data-k=rows]",
+      "click:Transitions",
+      "wait:900",
+      "click:css=[data-k=rows]",
       "click:Feel",
-      "wait:300",
-      "click:Rows",
+      "wait:900",
+      "click:css=[data-k=rows]",
       "click:Tempo",
-      "wait:300",
-      "click:Rows",
+      "wait:900",
+      "click:css=[data-k=rows]",
       "click:Video",
       "wait:900"
     ],
     "marks": [
+      "css=[data-k=rows]",
+      "css=.sec[data-k=sec0]",
       [
-        309,
-        66
-      ],
-      [
-        590,
-        66
+        519,
+        125
       ],
       [
         519,
-        102
+        153
       ],
       [
         519,
-        130
+        190
       ],
       [
         519,
-        157
+        236
       ],
       [
         519,
-        213
+        284
       ],
-      [
-        519,
-        262
-      ],
-      [
-        309,
-        320
-      ],
-      [
-        590,
-        379
-      ]
+      "css=.head[data-t=\"0\"]",
+      "css=.cell.full"
     ]
   }
 }

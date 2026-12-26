@@ -12,7 +12,7 @@ To make a rhythm while the song plays and keep the pattern as it is, use [the EU
 
 ## Drawing a beat
 
-On a drum track, the tab **Notes** has a row for each drum and a cell for each step.
+On a drum track, the tab **Clip** has a row for each drum and a cell for each step.
 
 ![The notes of a drum track: 1 the tools, 2 a drum, 3 its menu, 4 a hit, 5 the loudness of the chosen drum, 6 how many hits to spread, 7 the steps to spread them over](img/rhythm-meter.png)
 
@@ -20,7 +20,7 @@ To draw a beat:
 
 1. Click the name of the drum track.
 2. Click the name of a part of the song.
-3. Click the tab **Notes**.
+3. Click the tab **Clip**.
 4. Click a cell to put a hit in.
    A second click takes it out.
 5. Drag along a row for more hits.
@@ -32,7 +32,7 @@ The menu of a row, the button with three dots, fills the row on every step, on e
 
 To spread hits over a row:
 
-1. Click the name of a drum on the tab **Notes**.
+1. Click the name of a drum on the tab **Clip**.
 2. Press **More**.
 3. Move along the panel to the box with the name of the drum.
 4. Drag **Hits, spread evenly** to 5.

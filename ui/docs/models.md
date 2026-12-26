@@ -36,7 +36,7 @@ The name of a preset says after a comma how it is made. *Model* is a model that 
 To put a model on a track:
 
 1. Click the name of the track.
-2. Click the tab **Sound**.
+2. Click the tab **Devices**.
 3. Click **Change the sound** on the coloured card.
    The Library opens at the sounds, in groups named after the way they are made.
 4. Click **Modelled instruments**, or type a word in **Search sounds, effects, songs**.
@@ -57,7 +57,7 @@ Table: Where the shouts, machines and patches are
 
 ## Changing the controls of a model
 
-Each model has controls of its own, such as the hammer, the breath or the length of the ring. They stand in the box of its layer in the tab **Sound**, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
+Each model has controls of its own, such as the hammer, the breath or the length of the ring. They stand in the box of its layer in the tab **Devices**, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
 
 To let a slow wave move a control, use [**What moves what**](modulation.md).
 
@@ -80,7 +80,7 @@ In a cell or another script, [`op.value`](ref/cmd-op.md#op-value) sets the same 
 
 ## Seeing the instrument and placing the microphones
 
-A track that plays a modelled instrument shows it in the tab **Sound**, drawn to scale from above and from the side. The coloured mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
+A track that plays a modelled instrument shows it in the tab **Devices**, drawn to scale from above and from the side. The coloured mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
 
 ![A modelled guitar in the tab Sound: 1 where it is played, 2 a microphone, 3 the microphones from the side, 4 turns them on, 5 how they pick up, 6 how far off they are, 7 the controls of the model](img/models-instrument.png)
 
@@ -209,7 +209,7 @@ phrase.put t=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a
 
 NEURON is a room that shows a sound as up to four voices. A voice can be a model, a wave cube, a recording or any other source. The four share a filter, and each has its own loudness.
 
-To open the sound of a track in it, click **Shape it** in the tab **Sound**. The address is [`#room:neuron/in`](#room:neuron/in).
+To open the sound of a track in it, click **Shape it** in the tab **Devices**. The address is [`#room:neuron/in`](#room:neuron/in).
 
 ![NEURON with a sound of two voices: 1 the ready sounds, 2 the voices, 3 the balance, 4 the chosen voice, 5 changes its source, 6 the filter of all voices, 7 the movements, 8 the loudness of the voice, 9 what moves what](img/models-neuron.png)
 
@@ -226,7 +226,7 @@ Table: The cards of NEURON
 
 To build a sound of two voices:
 
-1. Click **Shape it** in the tab **Sound**.
+1. Click **Shape it** in the tab **Devices**.
 2. Click **Voice 2** under **Blend**, if the sound has one voice.
    The new voice is the chosen one.
 3. Click **Change**.
