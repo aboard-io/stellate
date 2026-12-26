@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>fx:WEATHER</title>
+  <path d="M7 13.500a3.700 3.700 0 0 1-.4-7.400 5.200 5.200 0 0 1 10-.6 4 4 0 0 1 .4 8z"/>
+  <line x1="7.500" y1="17" x2="6.500" y2="21" stroke-width="2.5" style="stroke:var(--accent,#36e)"/>
+  <line x1="12.500" y1="17" x2="11.500" y2="21" stroke-width="2.5" style="stroke:var(--accent,#36e)"/>
+  <line x1="17.500" y1="17" x2="16.500" y2="21" stroke-width="2.5" style="stroke:var(--accent,#36e)"/>
+</svg>

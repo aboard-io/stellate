@@ -35,7 +35,7 @@ function insert(x, slot, at, name) {
     h('button', { type: 'button', class: 'on', 'data-k': `mx${id}.on${slot}`, 'aria-pressed': String(on), 'aria-label': msg('mixer-effect-switch-on-track', { effect: text, track: name }), title: on ? msg('mixer-on') : msg('mixer-off'),
       onclick: () => act('insert.bypass', { ...at, slot }) }, h('u')),
     h('button', { type: 'button', class: 'nm', 'data-k': `mx${id}.fx${slot}`, title: text, onclick: open,
-      oncontextmenu: e => { e.preventDefault(); menu(e.currentTarget, [{ label: msg('track-open-clip'), go: open }, { label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) }, '-', { label: msg('app-remove'), bad: true, go: () => act('insert.remove', { ...at, slot }) }], { label: text }); } }, whole(text)));
+      oncontextmenu: e => { e.preventDefault(); menu(e.currentTarget, [window.S88FxFace.heading(x, S(), text), { label: msg('track-open-clip'), go: open }, { label: on ? msg('mixer-turn-off') : msg('mixer-turn-on'), go: () => act('insert.bypass', { ...at, slot }) }, '-', { label: msg('app-remove'), bad: true, go: () => act('insert.remove', { ...at, slot }) }], { label: text }); } }, whole(text)));
 }
 /** the effects of a track or a group, and after the last of them the place for another */
 function inserts(list, at, name, most = places) {
