@@ -211,13 +211,14 @@ let shut = null;
 const dismissed = new WeakSet();
 const closeMenu = () => { if (shut) shut(); };
 /** a menu under an element. items: {label, note, go, on, bad} | {head} | '-' | an element */
+/** o: label, its name; closed, what is done when it has gone, however that was */
 function menu(at, items, o = {}) {
   closeMenu();
   // A slider can have several sources at once. Its handle may have
   // no actions before the sources, so separate only populated groups.
   const slider = at.matches?.('[role=slider]');
   const rows = items.filter(Boolean);
-  const box = h('div', { class: 'pl-pop', role: 'menu',
+  const box = h('div', { class: 'pl-pop' + (o.cls ? ' ' + o.cls : ''), role: 'menu',
     'aria-label': o.label || msg('control-menu') });
   for (const [n, i] of rows.entries()) {
     const prev = rows[n - 1];
@@ -267,7 +268,7 @@ function menu(at, items, o = {}) {
   // (closed again before this runs, it must not listen: it would shut every menu after it)
   setTimeout(() => { if (box.isConnected) document.addEventListener('pointerdown', away, true); }); box.addEventListener('keydown', key);
   // (the keyboard was in it: it goes back to what the menu is of, before what was chosen is done)
-  shut = () => { const held = box.contains(document.activeElement); shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); if (held) back(); };
+  shut = () => { const held = box.contains(document.activeElement); shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); if (held) back(); o.closed?.(); };
   const first = box.querySelector('input, [aria-checked=true], button'); if (first) first.focus({ preventScroll: false });
   return box;
 }
