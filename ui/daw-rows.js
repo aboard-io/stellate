@@ -7,14 +7,14 @@
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
 const M = window.S88, A = window.S88App, Doc = window.S88Doc, O = window.S88Ops, E = window.S88Edits, AU = window.S88Automation, P = window.S88Plain;
-const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_rows', VKEY = 's88_daw_video', GREY = '#4d5358';
+const { h, icon, knob, choice, slider, menu, closeMenu } = P, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), S = () => M.song, KEY = 's88_daw_lanes', VKEY = 's88_daw_video', GREY = '#4d5358';
 
 window.S88DawRows = g => {
 const { U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card } = g;
-let on = { chords: true, trans: true, feel: false, tempo: false, video: false, waves: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
+let on = { chords: true, trans: false, feel: false, tempo: false, video: false }; try { on = { ...on, ...JSON.parse(localStorage.getItem(KEY)) }; } catch (e) { /* (none kept) */ }
 let mv = null; const moves = () => mv || (mv = window.S88DawMoves({ ...g, X: api }));
 const show = (id, v = !on[id]) => { on[id] = v; try { localStorage.setItem(KEY, JSON.stringify(on)); } catch (e) { /* (not kept) */ } paint(); };
-const ROWS = [['chords', () => msg('rows-chords')], ['trans', () => msg('rows-transitions')], ['feel', () => msg('rows-feel')], ['tempo', () => msg('rows-tempo')], ['video', () => msg('rows-video')], ['waves', () => msg('rows-waves-under-each-sound')]];
+const ROWS = [['chords', () => msg('rows-chords')], ['trans', () => msg('rows-transitions')], ['feel', () => msg('rows-feel')], ['tempo', () => msg('rows-tempo')], ['video', () => msg('rows-video')]];
 const name = (words, ...kids) => h('div', { class: 'rh' }, words && h('b', null, words), kids);
 
 // ======================================================================= a line with points, along the bars
@@ -183,7 +183,6 @@ function laneMenu(el, t) {
   }).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
   if (S().tracks[t].mode < 3) rows.push('-', {
     label: msg('rows-a-wave-that-keeps-it-moving'), go: () => {
-      if (!U.host && !on.waves) show('waves', true);
       moves().addWave(document.querySelector('[data-k=rows]') || el, t);
     }
   });
@@ -313,8 +312,8 @@ const api = { chordsAlong, scenes: () => vid === 2 ? project().scenes.map(q => (
   run, rest, plain, videoMods, videoReady, drawFrame, film, laneMenu, show, isOn: id => !!on[id],
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || on.chords) && S().progs.length && chordRow(W, ppb), (all || on.trans) && transRow(W, ppb), (all || on.feel || null) && feelRow(W), (all || on.tempo || (S().tempo || []).length > 0) && tempoRow(W), (all || on.video) && videoRow(W, ppb), ...lanes().filter(whole).map(l => laneRow(l, W))].filter(Boolean),
-  under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(on.waves ? moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W)) : []); },
-  menu: el => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), '-', { head: msg('rows-change-over-the-song-2') }, { label: nice(S().tracks[U.t].name) + '\u2026', go: () => laneMenu(el, U.t) }, { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }], { label: msg('rows-rows') }) };
+  under(t, W) { return this.own(t).map(l => laneRow(l, W)).concat(moves().lanes(t).filter(q => q.kind === 'wave').map(q => moves().row(t, q, W))); },
+  menu: el => menu(el, [{ head: msg('rows-show-along-the-song') }, ...ROWS.map(([id, w]) => ({ label: w(), note: on[id] ? '\u2713' : '', on: on[id], go: () => show(id) })), { label: msg('rows-the-whole-song-s-level'), off: lanes().some(whole), go: () => addLane(-1, 'master') }], { label: msg('rows-rows') }) };
 return api;
 };
 })();

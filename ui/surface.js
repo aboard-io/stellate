@@ -11,7 +11,7 @@ const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keym
 const exec = (id, args) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
-let g, B, app, data, finder, pictures, drawn, bars;
+let g, B, app, data, finder, pictures, drawn, bars, top, dock;
 let room = null;        // the room that is open: { id, name, own, box, on }
 let world = null;       // the library's map, while it is open: { host, opening, atlas }
 let ready = false, whole = false;
@@ -65,6 +65,9 @@ const close = id => opened().includes(id) && app.run('place.close', { id }).ok;
 /** where the last press was, which says where in a lane it was */ let pressed = null;
 addEventListener('pointerdown', e => { pressed = { x: e.clientX }; }, true);
 
+/** the editors that lie over the song and the dock, and what the dock was at before */
+const ABOVE = ['moves', 'video'];
+let under = null;
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
@@ -74,6 +77,8 @@ function follow() {
   const { U } = g, at = editing(), want = U.shut ? null : Places.editor(U.tab, U.t);
   if (want === at || !U.shut && shows(at)) return;
   busy = true;
+  const before = Places.meaning(at)?.tab;
+  if (ABOVE.includes(U.tab) && !U.shut && !ABOVE.includes(before)) under = { tab: before || 'sound', shut: !before };
   if (want) open(want, at); else close(at);
   told = editing();
   busy = false;
@@ -89,7 +94,14 @@ function heed() {
   const { U } = g, at = editing(), q = Places.meaning(at);
   // (only another one: what the editors have asked for since is theirs to say)
   if (at !== told) {
+    const gone = Places.meaning(told)?.tab;
     told = at;
+    // (what lay over the song is closed: the dock is as it was under it)
+    if (!q && ABOVE.includes(gone) && under) {
+      const was = under;
+      under = null;
+      if (!was.shut) { Object.assign(U, was); return void requestAnimationFrame(g.paint); }
+    }
     if (q) {
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
       U.tab = q.tab;
@@ -266,7 +278,6 @@ function roomBody(box, thing) {
     el.replaceChildren(h('p', { class: 'rnone' }, msg('surface-this-did-not-open', { error: String(x?.message || x) })));
   });
   else mine.on = {};
-  barKey = '';
   bar();
   return {
     tools: mine.tools,
@@ -412,7 +423,7 @@ function toWorld(hash) {
 }
 
 // ======================================================================= the bar
-let barEl = null, barKey = '';
+
 const hostNow = () => { const e = room && B.get(shown()); return e?.host ? e : null; };
 /** the studio that is open, as it is, put on the chosen sound */
 function useRoom() {
@@ -422,80 +433,58 @@ function useRoom() {
   if (made) delete made.s85;
   B.use(made ? { ...e, now: () => ({ play: 0, song: made }) } : e, g.U.t);
 }
-const PLAY = '<svg width="21" height="21" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>';
-const STOP = '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>';
-const button = (key, label, onclick, inside, o = {}) =>
-  h('button', { type: 'button', class: 'pl-b', 'data-k': key, 'aria-label': label, title: label, onclick, ...o }, inside);
-
+/** the bar, the head of the dock and what a room has beside its name, as they are now */
 function bar() {
-  if (!barEl || !app) return;
-  const s = S(), on = g.playing(), hearing = !!A.reference?.monitor?.on, host = hostNow(), track = s.tracks[g.U.t];
-  const onMap = mapped(), side = !onMap && sideOpen();
-  const key = [W.S88L10n.lang(), Labels.noteSystem(), on, hearing, A.capture.fresh(), s.name, s.bpm, s.key, s.scale,
-    JSON.stringify(s.meter || null), g.U.loop, Doc.canUndo(), Doc.canRedo(), finder.shut, app.shell.effective, side,
-    host && host.id + g.U.t + track?.name].join('|');
-  if (key === barKey) return;
-  barKey = key;
-  $('h1.where').textContent = g.nice(s.name);
-  document.title = msg('surface-page-title', { song: g.nice(s.name) });
-  const undo = id => () => { if (W.S88C.when(id)) exec(id); };
-  const back = button('undo', msg('app-undo'), undo('edit.undo'), icon('undo'), { class: 'pl-b pl-q', disabled: !Doc.canUndo() });
-  // by the room the bar has at the size of its type, which the window alone does not tell
-  const wide = barEl.clientWidth, small = wide < 821, rows = wide < Places.ONE_ROW;
-  const left = h('div', null,
-    !onMap && button('side', msg('studio-places'), () => exec('go.side'), icon('menu', 18), { 'aria-pressed': String(side) }),
-    h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', onclick: e => g.songMenu(e.currentTarget) },
-      h('span', null, g.nice(s.name)), icon('down', 15)));
-  const middle = h('div', null,
-    button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back'), { class: 'pl-b hide-s' }),
-    h('button', { type: 'button', class: 'pl-b play', 'data-k': 'play', 'aria-label': on ? msg('app-stop') : msg('app-play'),
-      'aria-pressed': String(on), onclick: g.play, html: on ? STOP : PLAY }),
-    W.S88L10n.el(h('button', { type: 'button', class: 'pl-b hide-s', 'data-k': 'loop', 'aria-pressed': String(!!g.U.loop),
-      onclick: () => { g.loop(); bar(); } }, icon('loop')), 'app-repeat-part-button'),
-    hearing && h('button', { type: 'button', class: 'pl-b hearing', title: msg('ref-return'), 'data-k': 'hear-mine',
-      onclick: () => exec('reference.compare', { on: false }) }, msg('ref-hearing')),
-    h('div', { class: 'lcd' }, h('span', { class: 'pos', 'aria-label': msg('app-bar-and-beat') }, '1.1'),
-      ...W.S88Performance.controls(g),
-      h('button', { type: 'button', class: 'hide-s', title: msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
-        Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase())),
-    // the name of the song needs the first row to itself
-    rows && back, rows && W.S88Feedback.buttons());
-  const right = h('div', null,
-    !rows && back,
-    button('redo', msg('app-redo'), undo('edit.redo'), icon('redo'), { class: 'pl-b pl-q hide-s', disabled: !Doc.canRedo() }),
-    h('button', { type: 'button', class: 'pl-b', 'data-k': 'find', title: msg('app-library-tip'), 'aria-label': msg('app-library'),
-      'aria-pressed': String(!finder.shut), onclick: () => (finder.shut ? finder.open() : finder.close()) },
-      icon('search', 17), h('span', { class: 'hide-s' }, msg('app-library'))),
-    P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], onMap ? 'map' : 'classic', name => exec('go.shell', { name })),
-    !rows && W.S88Feedback.buttons());
-  barEl.classList.toggle('tight', wide < 1160);
-  barEl.classList.toggle('small', small);
-  barEl.classList.toggle('rows', rows);
-  g.keep(() => barEl.replaceChildren(left, middle, right));
-  barEl.querySelector('.pos').textContent = position;
-  room?.tools?.replaceChildren(...(host && track ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio',
+  if (!app || !top) return;
+  top.draw();
+  dock.paint();
+  $('h1.where').textContent = g.nice(S().name);
+  document.title = msg('surface-page-title', { song: g.nice(S().name) });
+  const host = hostNow(), track = S().tracks[g.U.t], now = host && track ? [host.id, g.U.t, track.name, W.S88L10n.lang()].join('|') : '';
+  if (!room?.tools || room.tools.dataset.is === now) return;
+  room.tools.dataset.is = now;
+  room.tools.replaceChildren(...(now ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'putstudio',
     title: msg('surface-it-becomes-the-instrument-of-this'), onclick: useRoom }, msg('app-use-on', { name: g.nice(track.name) }))] : []));
 }
-let position = '1.1';
 A.reference.hearingChanged = () => bar();
-/** the bar in its region of the shell. It is the same element in all of them */
-function barView(box) {
-  barEl = h('header', { class: 'bar' });
-  barKey = '';
-  pane(box, '').append(barEl);
-  requestAnimationFrame(bar);
-  return { show: bar, resize() { barKey = ''; bar(); }, close() {} };
-}
-// ---- the list of places at the side: folded away, or out over the page where there is no room beside it
-const sideOpen = () => finder.shut && !!$('#daw [data-in=side]:not(.rest)');
+// ---- the browser at the side. Whether it is open is remembered, and so is how wide it is and how high the dock
+const KEPT = 's88_song_view', MANY = 1200;
+let keptView = {};
+try { keptView = JSON.parse(localStorage.getItem(KEPT)) || {}; } catch { /* (none kept) */ }
+const keepView = o => { Object.assign(keptView, o); try { localStorage.setItem(KEPT, JSON.stringify(keptView)); } catch { /* (not kept) */ } };
+const sideOpen = () => !!finder && !finder.shut && (mapped() || small() || !!$('#daw [data-in=side]:not(.rest)'));
 function sideTurn(on) {
   if (sideOpen() === on) return;
-  if (!finder.shut) { finder.close(); if (sideOpen() === on) return; }
-  const { effective } = app.shell;
-  if (/phone/.test(effective) || innerWidth < 1000) app.run('shell.peek', on ? { region: 'side' } : {});
-  else app.run('shell.fold', { region: 'side', on, shell: effective });
-  requestAnimationFrame(bar);
+  if (!small()) keepView({ side: on });
+  if (!on) return finder.close();
+  if (finder.shut) finder.open(null); else app.run('place.open', { id: 'library' });
 }
+/** the sizes that a hand gave the browser and the dock, as their grips have them */
+for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
+  const grip = v.target.closest?.('.za-grip');
+  if (grip) setTimeout(() => { if (!small()) keepView({ sizes: { ...keptView.sizes, [grip.grip.region]: Math.round(grip.grip.px) } }); }, 80);
+}, true);
+function putSizes() {
+  for (const name of ['classic', 'tall']) for (const [region, px] of Object.entries(keptView.sizes || {})) {
+    if (region === 'side' || name === 'classic') app.run('shell.size', { shell: 'stellate/studio:' + name, region, px });
+  }
+}
+// ---- the dock under the song
+const isWhole = () => !!app && /tall/.test(app.shell.name);
+const dockPage = {
+  isPhone: () => !!app && /phone/.test(app.shell.effective),
+  isWhole,
+  /** whether the browser is what a phone shows, or: it is to be */
+  browser(on) { if (on) return finder.shut ? finder.open(null) : app.run('place.open', { id: 'library' }); return !finder.shut; },
+  song() { leave(); if (!finder.shut) finder.close(); g.U.shut = true; g.paint(); },
+  open(tab) {
+    leave();
+    if (small() && !finder.shut) finder.close();
+    g.TR.openAt(tab, g.U.t);
+  },
+  close() { if (isWhole()) shell('classic'); g.U.shut = true; g.paint(); },
+  whole() { shell(isWhole() ? 'classic' : 'tall'); },
+};
 
 // ======================================================================= the address
 let pushed = false, unwinding = false, still = false;
@@ -678,8 +667,9 @@ function back() {
   if (world) return world.atlas ? world.atlas.back() : close(world.id);
   if (leave()) return;
   if (history.state?.fromMap) return history.back();
-  if (!finder.shut) return finder.close();
-  const at = app.state.front;
+  if (!finder.shut && (small() || document.activeElement?.closest('.finder'))) return finder.close();
+  if (isWhole()) return void shell('classic');
+  const at = mapped() ? app.state.front : editing();
   if (at) close(at); else app.run('choose.out');
 }
 async function shell(name) {
@@ -687,7 +677,7 @@ async function shell(name) {
   leave();
   // (the editors may still have to hear of another song)
   if (!mapped()) repaint();
-  const from = mapped() ? null : editing();
+  const was = mapped(), from = was ? null : editing();
   if (name === 'map') {
     // (all of it is seen, with what one was at in its frame)
     if (from && has(from)) app.go(from, { afar: true }); else app.go('all', { now: true });
@@ -695,8 +685,7 @@ async function shell(name) {
     follow();
   }
   const r = app.run('shell.use', { name: 'stellate/studio:' + name });
-  if (r.ok && name === 'classic' && !phone()) { g.U.shut = false; follow(); }
-  barKey = '';
+  if (r.ok && (name === 'tall' || name === 'classic' && was && !phone())) { g.U.shut = false; follow(); }
   bar();
   return r.ok;
 }
@@ -793,7 +782,7 @@ document.addEventListener('keydown', e => {
   if (room) { if (act === 'view.back') stop(leave); return; }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
-  else if (act === 'transport.loop') say(() => { g.loop(); bar(); }, 'app-repeat-part');
+  else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');
   else if (act === 'transport.rewind') say(() => g.goBar(0), 'app-back-to-start');
   else if (act === 'view.back') stop(back);
   else if (own) return;
@@ -918,13 +907,13 @@ for (const e of ['touchend', 'touchcancel']) addEventListener(e, v => {
 const byItself = () => { if (touching) late = true; else g.paint(); };
 addEventListener('scroll', () => { if (gliding && resting) settle(); }, true);
 
-let kept = false;
+let kept = false, taking = false;
 function frame() {
   requestAnimationFrame(frame);
   if (document.hidden) return;
   // (Keep take is there once there is something to keep)
   const fresh = A.capture.fresh();
-  if (fresh !== kept) { kept = fresh; bar(); }
+  if (fresh !== kept || g.recording() !== taking) { kept = fresh; taking = g.recording(); bar(); }
 }
 
 let atlasHost = null; // (what tells the library that its pictures are others)
@@ -975,7 +964,7 @@ function newPlugin() {
       { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'group', 'master', 'mix', 'arrangement', 'chords', 'moves', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
-    views: { bar: { name: msg('studio-bar'), mount: barView } },
+    views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },
     start(host) { atlasHost = host; },
   };
 }
@@ -1014,6 +1003,8 @@ async function start() {
       const n = String(S().groups[i]?.name || '');
       return !n || /^(SUB|GROUP) \d$/.test(n) ? msg('mixing-group', { index: i + 1 }) : g.nice(n);
     },
+    busName: id => id === 'master' ? msg('daw-master') : id.startsWith('group') ? g.groupName(+id.slice(5)) : g.nice(S().fx[id.slice(3)]?.type || ''),
+    openPlace: id => visit(id),
     /** nothing is written in the song yet, and nothing is recorded in it */
     isEmpty: () => S().tracks.every(tr => !tr.clips?.length && tr.patterns.every(p => !p.notes.length)),
     paint: repaint, tick: 0, trackSaid, enter, leave,
@@ -1046,12 +1037,16 @@ async function start() {
     return finder.like(what, from);
   };
   W.S88SurfaceFeedback(g);
+  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
+  dock = W.S88DawDock(g, dockPage);
   const launch = W.S88Start.prepare(g);
   make();
   still = true;
   if (!launch.address) follow();
   if (launch.address && !arrive(launch.address)) { waiting = launch.address; follow(); }
   await app.ready;
+  putSizes();
+  if (finder.shut && !small() && (keptView.side ?? innerWidth >= MANY)) finder.appear();
   still = false;
   S88Surface.ready = ready = true;
   address();
@@ -1086,7 +1081,7 @@ function make() {
     history: { get canUndo() { return Doc.canUndo(); }, get canRedo() { return Doc.canRedo(); }, undo: () => exec('edit.undo'), redo: () => exec('edit.redo') },
   });
   for (const e of ['place', 'open', 'close']) app.on(e, soon);
-  app.on('shell', () => { barKey = ''; requestAnimationFrame(bar); });
+  app.on('shell', () => { top.again(); requestAnimationFrame(bar); });
   app.on('fault', f => console.error('atlas', f));
 }
 /** what the library says of itself, in the language of the page */
@@ -1124,7 +1119,6 @@ function soon() {
 /** another language: every name and body again. What is open stays open */
 function renew() {
   saidOf.clear();
-  barKey = '';
   app.update({ use: [plugin()], words: words() });
   plant();
   world?.again();

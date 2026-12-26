@@ -1,0 +1,70 @@
+// THE BAR OVER EVERYTHING: the song at the left, what plays it in the middle, and at the right undo, the level, and the choice of
+// the song or the map. It is one row, and the same whatever is open. Defines window.S88DawBar: a function of the page's helpers (g) and
+// of what the page does.
+(function () {
+'use strict';
+const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, Doc = W.S88Doc, C = W.S88C, P = W.S88Plain, Labels = W.S88MusicLabels, { h, icon } = P;
+const PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4l14 8-14 8z"></path></svg>';
+const STOP = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5h14v14H5z"></path></svg>';
+const button = (k, label, onclick, inside, o = {}) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, onclick, ...o }, inside);
+
+/** page: { side: { on(), turn() }, view(), go(name), more: elements of the moment } */
+W.S88DawBar = (g, page) => {
+let el = null, drawn = '';
+const tracked = () => { const s = M.song; return [s.name, s.bpm, s.key, s.scale, JSON.stringify(s.meter || null)]; };
+/** what was played just now, and not recorded, can still be kept */
+const keep = e => W.S88Performance.keep(g, e.currentTarget);
+
+function draw() {
+  if (!el) return;
+  const s = M.song, on = g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, view = page.view(), side = page.side.on();
+  const hearing = !!A.reference?.monitor?.on, fresh = !!A.capture.fresh(), wide = el.clientWidth;
+  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, view, side, hearing, fresh, Doc.canUndo(), Doc.canRedo(), wide].join('|');
+  if (now === drawn) return;
+  drawn = now;
+  const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
+  const left = h('div', null,
+    !small && !map && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
+    h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
+      small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
+    !small && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }),
+    hearing && button('hear-mine', msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' }));
+  const metre = s.meter || { num: 4, den: 4 };
+  const lcd = h('div', { class: 'lcd' },
+    h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') }),
+    !small && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
+    !small && h('button', { type: 'button', 'data-k': 'tempo-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': msg('app-tempo') + ', ' + msg('app-bpm', { n: Math.round(s.bpm) }), onclick: e => g.tempoMenu(e.currentTarget) },
+      h('b', null, String(Math.round(s.bpm * 10) / 10)), h('small', null, msg('bar-bpm'))),
+    !small && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title'), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
+    wide > 1090 && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
+      Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase()));
+  const middle = h('div', { role: 'group', 'aria-label': msg('bar-playing') },
+    !small && button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back')),
+    button('play', on ? msg('app-stop') : msg('app-play'), g.play, null, { 'aria-pressed': String(on), html: on ? STOP : PLAY }),
+    button('record', rec ? msg('bar-stop-recording') : msg('playing-record'), g.record, h('i', { class: 'dot' }), { 'aria-pressed': String(rec) }),
+    (!small || wide > 384) && button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped) }),
+    !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro) }),
+    lcd);
+  const right = h('div', null,
+    small && button('undo', msg('app-undo'), step('edit.undo'), icon('undo'), { disabled: !Doc.canUndo() }),
+    !small && [button('undo', msg('app-undo'), step('edit.undo'), icon('undo'), { disabled: !Doc.canUndo() }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { disabled: !Doc.canRedo() }),
+      h('span', { class: 'lr', title: msg('bar-level'), role: 'img', 'aria-label': msg('bar-level') }, ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m })))],
+    P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),
+    !small && W.S88Feedback.buttons());
+  el.classList.toggle('small', small);
+  g.keep(() => el.replaceChildren(left, middle, right));
+}
+return {
+  draw,
+  again() { drawn = ''; draw(); },
+  view(box) {
+    el = h('header', { class: 'bar' });
+    drawn = '';
+    const pane = h('div', { class: 'pane' }, el);
+    box.append(pane);
+    requestAnimationFrame(draw);
+    return { show: draw, resize: () => { drawn = ''; draw(); }, close() {} };
+  },
+};
+};
+})();

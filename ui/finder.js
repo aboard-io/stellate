@@ -612,7 +612,7 @@ function anew() {
 
 name();
 return {
-  el, open, close, put, get width() { return el.clientWidth; },
+  el, open, appear, close, put, get width() { return el.clientWidth; },
   /** its place has a size, or another one */
   fit() { if (!shut) view?.update(node); },
   /** the sounds like one: { id }, { t }, { t, pad }, { t, clip } or { file } */
