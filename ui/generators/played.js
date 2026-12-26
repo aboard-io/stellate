@@ -28,7 +28,7 @@ const K = (repeats, dynamics, accents, room) => ({ repeats, dynamics, accents, r
 const SEQUENCED = { all: 'exact', lead: 'close', counter: 'close', rhythm: 'close' }, FLAT = { all: 'level', lead: 'gentle', voice: 'gentle', counter: 'gentle', rhythm: 'gentle' };
 const BAND = { all: 'varied', drums: 'close', lead: 'close' };
 const KINDS = {
-  // (a sequencer plays them, and that is the sound: Kraftwerk's, a TB-303's, a tracker's, Reich's and Glass's)
+  // (a sequencer plays them, and that is the sound: a drum machine's, a bass box's, a tracker's, a minimalist's)
   techno: K(SEQUENCED, FLAT, 'even', 'none'), trance: K(SEQUENCED, FLAT, 'even', 'none'), chip: K('exact', 'level', 'even', 'none'), minimalism: K('exact', 'gentle', 'even', 'none'),
   synthwave: K(SEQUENCED, FLAT, 'first', 'none'), house: K({ ...SEQUENCED, chords: 'close', percussion: 'close' }, { ...FLAT, chords: 'gentle' }, 'offbeat', 'none'), breakbeat: K(SEQUENCED, FLAT, 'even', 'none'),
   synthpop: K({ ...SEQUENCED, chords: 'close' }, { ...FLAT, chords: 'gentle' }, 'backbeat', 'none'), 'dance-pop': K({ all: 'close', drums: 'exact' }, { all: 'gentle', drums: 'level' }, 'backbeat', 'leaves'),
