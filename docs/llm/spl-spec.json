@@ -7442,6 +7442,10 @@
       "quick",
       "value"
     ],
+    "rack.tune": [
+      "name",
+      "value"
+    ],
     "rack.unwire": [
       "cords",
       "value"
