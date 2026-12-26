@@ -135,7 +135,7 @@ function check(B, G, name, reading, seeds = SEEDS) {
   return out;
 }
 
-module.exports = { shape, check, unheard, players, PARTS, SEEDS };
+module.exports = { shape, check, lengths, unheard, players, PARTS, SEEDS };
 if (require.main === module) (async () => {
   const argv = process.argv.slice(2), R = require('./genres.js'), G = require('../ui/genre-spl.js'), { band } = await import('./genre_songs.mjs'), B = band();
   const { families } = JSON.parse(fs.readFileSync(path.join(R.DIR, 'families.json'), 'utf8')), at = R.folders(), n = argv.indexOf('--family'), all = JSON.parse(fs.readFileSync(path.join(R.DIR, 'index.json'), 'utf8')).genres;

@@ -75,8 +75,8 @@ ok(genres.filter(g => g.played).length + ' genres say how they are played, and e
 const PLAIN = { repeats: 'exact', dynamics: 'level', strums: 'block', room: 'none' }, strokes = (s, t) => bars(s, t).map(l => l.map(x => [x.s, x.n, x.o || 0, x.r || 1]).sort((a, b) => a[0] - b[0] || a[1] - b[1]));
 const same = (names, which) => { let n = 0; for (const name of names) { const g = B.genre(name), was = g.played, on = build(name); let off; try { g.played = PLAIN; off = build(name); } finally { if (was === undefined) delete g.played; else g.played = was; }
   on.tracks.forEach((t, i) => { if (which(t, g, on, i)) { assert.deepEqual(strokes(on, i), strokes(off, i), name + ' ' + t.name); ++n; } }); } return n; };
-const bells = same(genres.filter(g => (g.extras || []).some(x => /bell|clave|gong|shaker|timeline/i.test([x.name, x.who, x.plays]))).map(g => g.name), t => t.mode === 3 && /bell|clave|gong|shaker/i.test(t.name));
-assert(bells >= 10); ok(bells + ' bells, claves, gongs and shakers strike as they do with nobody playing them again');
+const METAL = /bell|clave|gong|shaker|timeline|triangle|bottle|\biron\b|ching|rattle|guacharaca|sekere|shekere/i, bells = same(genres.filter(g => (g.extras || []).some(x => METAL.test([x.name, x.who, x.plays]))).map(g => g.name), t => t.mode === 3 && METAL.test(t.name));
+assert(bells >= 20); ok(bells + ' bells, claves, triangles, bottles and shakers strike as they do with nobody playing them again');
 const cycles = same(['KHYAL', 'BADA KHYAL', 'KRITI', 'TAPPA', 'THUMRI', 'MUWASHSHAH', 'NUBA', 'CANDOMBE', 'EWE DRUMMING'].filter(n => B.genre(n)), (t, g, s, i) => i === s.band.members[0]); assert(cycles >= 5); ok(cycles + ' cycles keep every stroke');
 const sung = same(['SONGWRITER', 'PYGMY', 'GREGORIAN', 'BLUES', 'KHYAL'].filter(n => B.genre(n)), t => /sung$/.test(t.sound || '')); assert(sung >= 4); ok(sung + ' sung parts keep their words');
 

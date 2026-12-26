@@ -17,6 +17,10 @@ const { readings } = await R.run(JSON.parse(readFileSync(new URL('../ui/spl/genr
   assert.deepEqual(wrong({}), []); assert.deepEqual(wrong({ tempo: [60, 70] }), ['tempo']); assert.deepEqual(wrong({ meter: ['3/4'] }), ['meter']); assert.deepEqual(wrong({ scale: ['rast'] }), ['scale']);
   assert.deepEqual(wrong({ steps: { kick: [2] } }), ['kick']); assert.deepEqual(wrong({ chords: 'none' }), ['chords:']); assert.deepEqual(wrong({ has: ['sitar'] }), ['has']); assert.deepEqual(wrong({ lacks: ['club kick'] }), ['lacks']);
   ok('a wrong claim is caught'); }
+{ const count = bars => [...C.lengths(bars, 16).values()], n = (s, p, l) => ({ s, n: p, l });
+  assert.deepEqual(count([[n(0, 60, 5), n(4, 62, 12)], []]), [4, 12], 'the step of a slur is the next note\'s'); assert.deepEqual(count([[n(12, 60, 5)], [n(0, 62, 4)]]), [4, 4], 'over the bar line too');
+  assert.deepEqual(count([[n(0, 60, 16), n(4, 67, 4), n(8, 69, 4)], []]), [16, 4, 4], 'a voice held under another counts whole'); assert.deepEqual(count([[n(0, 60, 5), n(0, 64, 5), n(4, 62, 4)], []]), [5, 5, 4], 'and so does a chord'); assert.deepEqual(count([[n(0, 60, 5), n(4, 60, 4)], []]), [5, 4], 'and a note said again');
+  ok('a note counts for as long as it sounds'); }
 { for (const [name, r] of readings) assert.deepEqual(C.check(B, G, name, r).filter(c => !c.ok).map(c => name + ' seed ' + c.seed + ': ' + c.claim + ', ' + c.made), []);
   ok(readings.size + ' readings agree with their songs'); }
 { const parts = page(house, k => k); assert(parts.length > 3); const all = JSON.stringify(parts); assert(all.includes(house.defines[0]) && all.includes(house.hear[0]) && all.includes(house.articles[0]) && all.includes(house.cannot[0])); assert.deepEqual(page(null, k => k), []);

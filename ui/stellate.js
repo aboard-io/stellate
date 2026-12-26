@@ -3945,8 +3945,8 @@ B.build = (song, o) => {
     if (!listens) turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
     E.calling(music.bars[m], form.secs, player.name.toLowerCase());
     const chordal = m === 2 && !['unison', 'skeleton', 'running', 'fifths', 'held'].includes(way), told = player.sound || B.soundFor(pg, m).replace('PATCH:', '');
-    // (a hand drum whose figure is written keeps every stroke of it, and adds the light ones between: a bell or a cycle adds nothing)
-    const skin = !m && !!player.pattern && !player.plays && !keeps && /hand drum|world kit|samba|salsa|tabla|dhol/i.test(told) && !/bell|clave|gong|agogo|cascara|shaker|maraca|cabasa|guiro|tambourine|clap|block|cymbal|taal|tala/i.test(player.name + ' ' + (player.who || '')), manner = by(seatName, told, player.who || player.name);
+    // (a drum with a skin, whose figure is written, keeps every stroke of it and adds light ones between: iron, wood, glass, a loop and a cycle add nothing)
+    const skin = !m && !!player.pattern && !player.plays && !keeps && /hand drum|world kit|samba|salsa|tabla|dhol/i.test(told) && /conga|djembe|tabla\b|tablas|darbuka|derbouka|dholak|dhol\b|ghatam|kpanlogo|atabaque|tombak|bongo|goema|tamburello|tabor|tbel|hand drums|\b(riq|tar|toms?|timbales)\b/i.test(player.name + ' ' + (player.who || '')) && !/loop/i.test(player.name + ' ' + (player.who || '')), manner = by(seatName, told, player.who || player.name);
     if (skin && manner.repeats !== 'exact') manner.repeats = 'close';
     // (one who listens has a way of his own to break a chord, whatever the chords' player does)
     const breaks = listens ? (way === 'arpeggio' ? { style: 'arpeggio' } : undefined) : pg.comping;
