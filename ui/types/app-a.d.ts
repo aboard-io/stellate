@@ -622,7 +622,7 @@ interface S88AppApi {
   songFile?(kind: 'disk' | 'project' | 'score'): Promise<{ name: string; bytes: Uint8Array; mime: string } | null>;
   /** the page that can render a song, for song.export (ui/export-page.js) */
   noteFile: { names: RegExp; read(b: Uint8Array, name?: string): Promise<any>; can(a: any): boolean; save(a: any): { files: string[] } };
-  exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean }; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
+  exporter?: { plan(o: any): { error?: string }; run(o: any): Promise<any>; stop(): void; busy(): boolean }; lfoMoved(ops: any[]): any[]; editBy(ops: any[], label: string, merge?: string | null, more?: { history?: boolean; played?: boolean; at?: FrontPlace }): boolean;
   // (notes.js)
   selectAfterEdit(c: CommandCtx, ops: Op[], after: number[], target?:number): Op[];
   copyCellNotes(c:CommandCtx,k:number,t:number,edit?:{field:'notes'|'subs';value:Note[]|Sub[];selection:number[]}):Op[];

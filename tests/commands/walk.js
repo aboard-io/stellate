@@ -63,6 +63,14 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
     await go(wired(), ['op.modular', { k: 0, name: 'east' }, { track: 3 }], ['rack.cube', {}]);
   };
   T['walk: a song that names no scale has one'] = async () => { const s = W.SONGS.empty(); assert(M.SCALES[s.scale]); await go(s, ['note.chord', { s: 2, n: 60, shape: 'OPEN', l: 2 }]); };
+  T['walk: an LFO whose point is turned by a knob of a surface, or by a controller, stands there and is saved there'] = async () => {
+    const pos = ['tracks', 1, 'patch', 'lfo', 0, 'pos'], song = wired(s => { s.tracks[1].midiKnobs = { 20: 'patch.lfo.0.pos' }; });
+    assert(O.get(song, pos) !== 40 && M.lfoPlace(song.tracks[1].patch.lfo[0].shape) >= 0, 'a shape with a place');
+    const l = (await go(song, ['midi.move', { cc: 20, v: 40 }])).tracks[1].patch.lfo[0]; assert.deepStrictEqual([l.shape, l.pos], [13, 40]);
+    W.start(song); G.S88App.editBy([O.set(pos, 40)], 'POS'); const k = M.song.tracks[1].patch.lfo[0]; assert.deepStrictEqual([k.shape, k.pos], [13, 40]);
+    assert.deepStrictEqual(G.S88Schema.migrate(O.clone(M.song)).tracks[1].patch.lfo[0], O.clone(k), 'saved');
+  };
+  T['walk: a voice given to THE SINGER is saved whole'] = async () => { const s = wired(); s.tracks[1].patch.ops[0] = M.op({ type: 'VOICE' }); const S = G.S88Schema.migrate(O.clone(s)); await go(S, ['voice.sung', { t: 1 }]); };
   T['walk: which tape it is, is a whole number'] = async () => { await go(wired(), ['tapeTable.use', { value: 'BARK' }], ['tapeTable.seed', { value: 7.6 }]); assert.strictEqual(M.song.tapeTable.seed, 8); };
   T['walk: a command that takes two steps of undo is undone when the history is full, and the history stays as long'] = async () => {
     const Doc = G.S88Doc; W.start(W.SONGS['general-midi'] ? W.SONGS['general-midi']() : W.SONGS.empty());

@@ -172,6 +172,7 @@ module.exports = H => {
     if (!can && !same(before, M.song)) throw new Fault(id + ' cannot, and does', where(before, M.song));
     if (same(before, M.song)) { if (can && got !== false && Host.said.length === said && o.silent) o.silent(step); return can; }
     check(id, l0, before, args);
+    if (id === 'song.auditionEnd') return true; // (the song that was kept aside, and its own history with it)
     // there and back
     const after = M.song, n = Doc.history.length - 1 - Doc.history.lastIndexOf(top); // (counted from the step before: a full history lets its first go)
     if (n > 0) {
@@ -187,7 +188,7 @@ module.exports = H => {
   const check = (/** @type {string} */ id, /** @type {string[] | null} */ was, /** @type {any} */ before, /** @type {any} */ args = {}) => {
     const s = M.song, bad = S.validate(s);
     if (bad.length) throw new Fault(id + ' leaves the song invalid', bad.slice(0, 3).join('; '));
-    if (was) { const now = loose(s).filter(x => !was.includes(x) && !(/ insert$/.test(x) && (/^(lane|mod|lfo)\./.test(id) || (!/^(insert|track)\./.test(id) && was.some(y => / insert$/.test(y)))))); /* (a lane may be made for a slot before there is an insert in it, and a sound or a clip with such a one is copied with it) */ if (now.length) throw new Fault(id + ' leaves ' + now[0], [...new Set(now)].slice(0, 4).join('; ')); }
+    if (was && id !== 'mix.ab') { /* (the other mix has other inserts: what names those of this one waits for it to come back) */ const now = loose(s).filter(x => !was.includes(x) && !(/ insert$/.test(x) && (/^(lane|mod|lfo)\./.test(id) || (!/^(insert|track)\./.test(id) && was.some(y => / insert$/.test(y)))))); /* (a lane may be made for a slot before there is an insert in it, and a sound or a clip with such a one is copied with it) */ if (now.length) throw new Fault(id + ' leaves ' + now[0], [...new Set(now)].slice(0, 4).join('; ')); }
     if (before) carried(id, before, s, args);
     const again = S.migrate(JSON.parse(text(s)));
     if (!same(again, s)) throw new Fault(id + ' is not saved whole', where(s, again));
