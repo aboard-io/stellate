@@ -165,6 +165,8 @@ Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The f
 
 A tune does it by the phrase. The second time, it ends on another note of the chord. The fourth, its last bar goes somewhere else. A chorus is a hook, so only its fourth time differs, and a sung line keeps a note for each syllable.
 
+What is written soft beside what is written loud stays beside it. `dynamics` moves a note a little from where the composer put it, and no further.
+
 `dynamics` does not reach a singer: his level hardly follows the velocity of a note, and his vowels do.
 
 One place decides which parts are kept: `kept` in `ui/generators/played.js`. It gives the reason, and every move asks it. A kept part has the notes, the lengths and the places it is written with. Only its loudness is the player's.
@@ -191,6 +193,7 @@ One place decides which parts are kept: `kept` in `ui/generators/played.js`. It 
 | A `line` with no style to make one, `as written`, `loop`, refrains | The genre wrote them out |
 | A strummer with choked and brushed strokes: samba, choro, funk, disco | The strokes are told apart already. A second change on top would blur them |
 | Hip-hop and trap drums and bass | The loop is the instrument |
+| The low strings of PIPA | A pulse under a battle: a ghost stroke or a held note in it is heard as a stumble |
 
 A written pattern for a hand drum keeps every stroke, and may gain light ones between. A strumming hand keeps going: a stroke may be lighter, never missing. What it strikes together is on strings of its own, and each string stops when it is struck again. With `block` the chord strikes all at once, and the playback does not spread it either. A section of players (strings, brass, reeds) reads its part, so it adds nothing but another inversion or a longer chord.
 
