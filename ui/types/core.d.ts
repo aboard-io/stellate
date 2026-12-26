@@ -938,7 +938,7 @@ declare var S88Racks: { [more: string]: any };
 interface S88RackPassesApi {
   SLOTS: number; SOURCES: string[];
   /** a knob put on the next of the twelve: '' or why not; and where the twelve stand for a rack's knobs */
-  ride(g: any, a: any): string; stand(g: any, rack?: number[]): number[];
+  ride(g: any, a: any): string; stand(g: any, rack?: number[], of?: (m: any) => boolean): number[];
   wants(g: MicroGraph | null | undefined): any;
   /** the graph the compiler gets, or, whole, before its models are taken out of it */
   prepare(g: MicroGraph, whole?: boolean): MicroGraph;
@@ -964,8 +964,8 @@ interface S88RackCubeApi {
 declare var S88RackCube: S88RackCubeApi;
 /** a rack among the engine's models (os/core/rack-net.js) */
 interface S88RackNetApi {
-  /** the most cables between a rack and its models */
-  CABLES: number;
+  /** the most cables between a rack and its models, and how loud a rack with models is */
+  CABLES: number; MODELS: number;
   has(g: MicroGraph | null | undefined): boolean;
   /** a model's module put on the rack; '' or why not */
   add(g: MicroGraph, a: CommandArgs): string;
@@ -973,6 +973,8 @@ interface S88RackNetApi {
   /** a design as a NEURON patch, or a cube of eight; null where it cannot be one */
   netOf(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
   config(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
+  /** why the engine cannot hold what a design is played as, or '' */
+  over(e: any): string;
   filled(net: any, micro: MicroProg[], o?: any): any;
   norm(i: NetUnitInput, v: number): number;
   sides(u: NetUnit, p: NetUnit['port'][number]): string[];
@@ -981,6 +983,9 @@ interface S88RackNetApi {
   unitOf(n: any): any;
 }
 declare var S88RackNet: S88RackNetApi;
+/** a whole instrument as one module of a rack (os/core/rack-whole.js) */
+declare var S88Wholes: any;
+declare var S88SynthbookLab: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
 interface RackFx {
   name: string; unit: string; kind: string; about: string; modes: string[] | null; mix: number | null; key: boolean; program?: any;

@@ -429,15 +429,13 @@ def shake(pitch, plan, syl, at, h, dice, wanders, strength):
             # of two long notes one after the other, one shakes early and one late
             delay = draw(chance, v['begins'] if held >= 1.0 else v['begins_short'],
                          *((0.2, 0.5) if early else (0.6, 0.95)))
-            last = j == len(starts) - 1 and (s['rest'] or s.get('breath') or i == len(syl) - 1)
-            stops = draw(chance, v['stops'], *((0.5, 0.95) if last else (0.2, 0.7)))
+            stops = 0.3 * draw(chance, v['stops'], 0.2, 0.7)
             if u > share * min(1.0, 0.35 + 0.9 * strength):
                 continue
             f = np.arange(round(a / HOP), min(round(b / HOP), len(pitch)))
             t = f * HOP - a
             delay = min(delay, 0.45 * held)
-            dies = 0.25 if last and held > 1 else 0.08
-            swell = np.clip((t - delay) / 0.2, 0, 1) * np.clip((long - 0.6 * stops - t) / dies, 0, 1)
+            swell = np.clip((t - delay) / 0.2, 0, 1) * np.clip((long - stops - t) / 0.08, 0, 1)
             along = np.clip(t / long, 0, 1)
             quicker = 0.08 * np.clip((along - 0.7) / 0.3, 0, 1) * (held > 0.8)
             wide = np.interp(along, (0.05, 0.25, 0.6, 0.85, 1), (0.55, 0.75, 1.0, 1.1, 1.0)) if held > 0.8 else GROWS[0]

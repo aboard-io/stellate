@@ -1,0 +1,41 @@
+# The drive of a clockwork. Its train and its tick are in the engine (src/stellate88/table/Mainspring.h).
+# @title Spring drive
+# @about It turns every wheel that touches it, in time with the song or at its own speed, and ticks.
+thing mainspring v1
+  knob CLOCK = 0
+  knob SPEED = 40
+  knob BEAT = 0
+  knob HAND = 50
+  knob TICK = 34
+  native mainspring
+  stands 13 13 27
+  weighs 1900
+  gear 10 3.6 6 drives
+  solid cylinder 0 0 6 5.1 21
+  price 0.3
+  control CLOCK "Keeps time" choice 0 2 "" "With the song, at its own speed, or only as you turn it."
+  mark CLOCK 0 "With the song"
+  mark CLOCK 50 "By itself"
+  mark CLOCK 100 "By hand"
+  control SPEED "Its own speed" linear 40 240 "bpm" "How fast it goes by itself. The balls fly out as it goes faster."
+  control BEAT "Out of beat" linear 50 75 "%" "Every second tick comes late, and what is struck with it. That is swing."
+  control HAND "Turn it" linear -16 16 "steps" "Turns the train on or back by hand. The pegs that go by strike."
+  control TICK "Tick" linear 0 1 "" "How loud the escapement ticks."
+  main SPEED
+  group "Time" CLOCK SPEED BEAT
+  group "Hand" HAND
+  group "Sound" TICK
+  out "The tick"
+  belt 0 0 15 1.6
+  handle SPEED up
+  handle HAND across
+  preset "With the song" CLOCK 0 BEAT 0 TICK 34 HAND 50
+  preset "Leans" CLOCK 0 BEAT 40 TICK 34 HAND 50
+  preset "Shuffles" CLOCK 0 BEAT 67 TICK 30 HAND 50
+  preset "By itself, slowly" CLOCK 50 SPEED 16 BEAT 30 TICK 50 HAND 50
+  preset "By hand" CLOCK 100 TICK 60 HAND 50
+  when knocked "The balls shake."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "A belt carries its turning to anything with a wheel."
+  when alone "It ticks for as long as the song plays."

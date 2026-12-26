@@ -52,6 +52,7 @@ Doc.checkpoint = () => {
   };
 };
 
+let shared = false; // (somebody else has changed this song: see clear)
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
   let s = S.migrate(song);
@@ -64,7 +65,7 @@ Doc.load = (song, o = {}) => {
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   M.song = s; shadow = O.clone(s); look = null;
   if (!o.keepHistory) { history.length = 0; future.length = 0; }
-  ++Doc.loads;
+  ++Doc.loads; shared = false;
   changed('load'); return true;
 };
 Doc.ensure = () => { if (!shadow && M.song) { M.song = S.migrate(M.song); shadow = O.clone(M.song); } };
@@ -76,7 +77,7 @@ Doc.dispatch = (ops, o = {}) => {
   if (o.source !== 'engine' && Doc.refuseEdit?.()) return false;
   Doc.ensure(); if (!quiet) Doc.sync();
   // (another song comes: what was only looked at does not go with this one)
-  if (!taking && ops.some(op => !op.path.length)) Doc.settle();
+  if (!taking && ops.some(op => !op.path.length)) Doc.lookDone();
   let d = M.song;
   for (const op of ops) {
     /** @type {string[]} */ const errs = S.checkOp(d, op);
@@ -102,8 +103,16 @@ Doc.dispatch = (ops, o = {}) => {
     future.length = 0;
     if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded });
   }
+  if (/** @type {any} */ (o.source) === 'remote') shared = true;
   if (Doc.log) Doc.log.push({ label: o.label, ops, source: o.source || 'user' });
   changed(o.source || 'user', ops, recorded, { played: !!o.played, look: taking });
+  return true;
+};
+// what belongs to a step already made, and was not ready then (the levels of a song that plays): no step of its own, so
+// that step's undo and redo have it too
+Doc.settle = (ops, step) => {
+  if (!Doc.dispatch(ops, { label: step?.label, history: false })) return false;
+  if (step && history.includes(step)) step.ops = step.ops.concat(O.clone(ops));
   return true;
 };
 /** @param {DispatchOpts} o @param {Op} op @param {string[]} errs @returns {false} */
@@ -116,7 +125,7 @@ function refuse(o, op, errs) {
 // ======================================================================= a look
 // A room (a rack, a studio) may need a track and a sound before there is anything to see. What it takes to open is a LOOK: it
 // is in the song, so that it is heard, but it is no step of undo, and Doc.own is the song without it. When the room is closed
-// (Doc.settle) the song is as it was. The first step that changes a part of what was taken keeps it: at the end all from that
+// (Doc.lookDone) the song is as it was. The first step that changes a part of what was taken keeps it: at the end all from that
 // step on is one step, with the look under it. Doc.keep keeps it with nothing changed (Use), which is a step itself.
 /** first: the step that keeps it. before: the last step there was @type {{ entry: HistoryEntry, first: HistoryEntry | null, before: HistoryEntry | null } | null} */
 let look = null;
@@ -143,20 +152,20 @@ const record = e => {
 const gone = (e, now) => { if (look && look.first === e) look.first = now; };
 /** WORK takes what a room needs to open: LABEL is its name if it is kept @template T @param {string} label @param {() => T} work @returns {T} */
 Doc.look = (label, work) => {
-  Doc.settle(); Doc.sync(); Doc.seal();
+  Doc.lookDone(); Doc.sync(); Doc.seal();
   look = { entry: { label, ops: [], inv: [], merge: null }, first: null, before: history[history.length - 1] || null };
   taking = true;
   let done = false;
   try { const got = work(); Doc.sync(); done = true; return got; }
-  finally { taking = false; if (!done) Doc.settle(); }
+  finally { taking = false; if (!done) Doc.lookDone(); }
 };
 /** the room is closed. True: what it took has gone again */
-Doc.settle = () => {
+Doc.lookDone = () => {
   if (!look || taking) return false;
   Doc.sync();
   const { entry, first, before } = look, own = Doc.own();
-  // (something else in the song uses it by now, a design say: then it stays)
-  const used = !first && S.invariants(own).some((/** @type {string} */ e) => !S.invariants(M.song).includes(e));
+  // (something else in the song uses it by now, a design say, or somebody else has written in it: then it stays)
+  const used = !first && (!whole(entry.inv, entry.ops) || S.invariants(own).some((/** @type {string} */ e) => !S.invariants(M.song).includes(e)));
   look = null;
   if (used) history.splice(history.indexOf(/** @type {HistoryEntry} */ (before)) + 1, 0, entry);
   if (first) under(entry, first);
@@ -189,7 +198,7 @@ Doc.keep = () => {
   return true;
 };
 /** the song without what is only looked at: what is kept of it */
-Doc.own = () => look && Doc.looked() ? O.applyAll(M.song, O.clone(look.entry.inv)) : M.song;
+Doc.own = () => look && Doc.looked() && whole(look.entry.inv, look.entry.ops) ? O.applyAll(M.song, O.clone(look.entry.inv)) : M.song;
 
 /** @param {number} from */
 function takeRun(from) {
@@ -276,6 +285,19 @@ Doc.provisional = () => {
     },
   };
 };
+// Playing together (app/jam.js), a step may have written the whole of a pattern that somebody else has changed since: to undo
+// it would take their notes away. There and back again must be the song as it is now. If it is not, the step stays as it is
+/** @param {Op[]} there @param {Op[]} back */
+function whole(there, back) {
+  if (!shared) return true;
+  try { return O.equal(O.applyAll(O.applyAll(M.song, there), back), M.song); } catch { return false; /* its place is not there any more */ }
+}
+/** @param {Op[]} there @param {Op[]} back */
+function clear(there, back) {
+  if (whole(there, back)) return true;
+  Doc.onRefused?.('Somebody else has changed this since. It stays as it is');
+  return false;
+}
 Doc.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
@@ -284,6 +306,7 @@ Doc.undo = () => {
   if (look && history[history.length - 1] === look.entry) { history.pop(); look.first = null; changed('undo'); return look.entry.label; }
   const e = /** @type {HistoryEntry} */ (history.pop());
   gone(e, null);
+  if (!clear(e.inv, e.ops)) return null;
   replay(e.inv);
   future.push(e);
   changed('undo', e.inv, e.ops);
@@ -293,7 +316,7 @@ Doc.redo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
   const e = future.pop();
-  if (!e) return null;
+  if (!e || !clear(e.ops, e.inv)) return null;
   replay(e.ops);
   record(e);
   changed('redo', e.ops);

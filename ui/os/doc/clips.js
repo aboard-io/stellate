@@ -33,7 +33,7 @@ function split(c, s, T, C) {
   const v = Math.round(g.at(s)), p = Math.min(g.loops - 1, Math.floor(v / g.len)), u = v - p * g.len, out = [];
   const part = (at, from, len, loops) => tidy({ ...c, at, from, len, loops, fadeIn: 0, fadeOut: 0, passes: null });
   if (p > 0) out.push(part(c.at, g.from, g.len, p));
-  const a = g.place(p * g.len + 1e-7);
+  const a = p > 0 ? g.place(p * g.len + 1e-7) : c.at;
   if (u > 0) out.push(part(a, c.rev ? g.from + g.len - u : g.from, u, 1), part(g.place(v), c.rev ? g.from : g.from + u, g.len - u, 1));
   else out.push(part(a, g.from, g.len, 1));
   if (p + 1 < g.loops) out.push(part(g.place((p + 1) * g.len + 1e-7), g.from, g.len, g.loops - p - 1));

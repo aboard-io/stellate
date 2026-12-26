@@ -1,0 +1,14 @@
+{
+  "id": "drone-clock", "name": "Drone clock", "from": "KEYS", "machine": true,
+  "things": [
+    {"slot":0,"kind":"stepgears","x":0,"y":0,"turn":0,"set":{}},
+    {"slot":1,"kind":"mainspring","x":18.2,"y":0,"turn":0,"set":{"TICK":5}},
+    {"slot":2,"kind":"needleplate","x":10.8,"y":18.7,"turn":60,"set":{"COUNT":0,"TIMES":78.6,"SECOND":60,"SLIP":40,"WIDE":70,"DEEP":45,"LEVEL":80}},
+    {"slot":3,"kind":"singwheel","x":-10.9,"y":16.6,"turn":126,"set":{"COUNT":20.8,"LEATHER":43.2,"PRESS":32,"SINGS":100,"DEGREE":0,"OCTAVE":50,"APART":13.8,"RING":85,"LEVEL":55}},
+    {"slot":4,"kind":"singwheel","x":-18.4,"y":-2.4,"turn":194,"set":{"COUNT":12.5,"LEATHER":70.5,"PRESS":45,"SINGS":66.7,"DEGREE":0,"OCTAVE":25,"APART":7.5,"RING":50,"LEVEL":78}},
+    {"slot":5,"kind":"singwheel","x":-8.4,"y":-17.3,"turn":248,"set":{"COUNT":16.7,"LEATHER":41.1,"PRESS":45,"SINGS":33.3,"DEGREE":33.3,"OCTAVE":50,"APART":17.5,"RING":80,"LEVEL":70}},
+    {"slot":6,"kind":"singwheel","x":9.8,"y":-14.6,"turn":308,"set":{"COUNT":4.2,"LEATHER":51.6,"PRESS":38,"SINGS":0,"DEGREE":66.7,"OCTAVE":75,"APART":10,"RING":70,"LEVEL":68}},
+    {"slot":7,"kind":"out","x":33,"y":20,"turn":0,"set":{}}
+  ],
+  "strings": [[3,0,2,0,100,0],[4,0,2,0,100,0],[5,0,2,0,100,0],[6,0,2,0,100,0],[2,0,7,0,100,0]], "mics": [[-24,-46,54],[24,-46,54]], "bars": 64, "level": 70
+}

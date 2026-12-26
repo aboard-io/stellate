@@ -6,7 +6,7 @@
 // Studio's rack page (ui/rack-studio.js) both use it, so the two never read a rack two ways.
 (function () {
 'use strict';
-const MC = () => window.S88Micro, D = () => window.S88D, M = () => window.S88, X = () => window.S88RackMatrix, K = () => window.S88RackCase, P = () => window.S88RackPasses, C8 = () => window.S88RackCube, FX = () => window.S88RackFx;
+const MC = () => window.S88Micro, D = () => window.S88D, M = () => window.S88, X = () => window.S88RackMatrix, K = () => window.S88RackCase, P = () => window.S88RackPasses, C8 = () => window.S88RackCube, FX = () => window.S88RackFx, W = () => window.S88Wholes;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** @typedef {Record<string, MicroNodeType>} Types */
@@ -40,6 +40,7 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
     T.outs.forEach((q, i) => { const as = n.jout && n.jout[String(q[0])]; if (as || (own && !(voice && n.type === 'IN' && i > 0))) jack(n, 'out', i, as || ''); });
     for (const q of T.params || []) { const as = n.knobs && n.knobs[String(q[0])]; if (as || (own && n.type !== 'IN' && n.type !== 'OUT'))
       m.knobs.push({ name: as || up(q[0]), node: n.id, param: String(q[0]), value: n.p && n.p[q[0]] != null ? +n.p[q[0]] : +q[1], min: +q[2], max: +q[3], def: fx && fx[String(q[0])] ? +fx[String(q[0])].def : +q[1], ...(fx && fx[String(q[0])] || n.dial && n.dial[String(q[0])] ? { dial: { ...(fx || {})[String(q[0])], ...(n.dial || {})[String(q[0])] } } : {}) }); }
+    if (/** @type {any} */ (n).inner) m.knobs.push(...W().knobs(n)); // (a whole instrument's: the knobs of the parts it is built of)
   }
   for (const w of g.wires) {
     const a = by.get(w.from), b = by.get(w.to); if (!a || !b || !NTs[a.type] || !NTs[b.type]) continue;
@@ -133,7 +134,7 @@ const namedPairs = (/** @type {unknown} */ spec) => /** @type {[string, string][
 const faceNames = (/** @type {unknown} */ spec, /** @type {string[]} */ have) => { /** @type {Record<string, string>} */ const o = {};
   for (const [k, v] of namedPairs(spec)) { if (k && have.includes(k)) o[k] = String(v || k).toUpperCase().slice(0, 10); }
   return Object.keys(o).length ? o : null; };
-const nodeOf = (/** @type {MicroGraph} */ g, /** @type {unknown} */ id) => g.nodes.find(n => n.id === id) || null;
+const nodeOf = (/** @type {MicroGraph} */ g, /** @type {unknown} */ id) => (W() ? W().nodeOf(g, id) : g.nodes.find(n => n.id === id) || null);
 const newId = (/** @type {MicroGraph} */ g, /** @type {string} */ type) => { const base = type.toLowerCase().replace(/[^a-z]/g, '') || 'n'; let k = 1; while (g.nodes.some(n => n.id === base + k)) ++k; return base + k; };
 /** a node added, with its module, jacks and knobs when a module's function made it (design.add's arguments) @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const add = (g, NTs, a) => {
@@ -157,7 +158,7 @@ const param = (g, NTs, a) => { const n = nodeOf(g, a.id), q = n && NTs[n.type].p
   n.p = { ...n.p, [a.name]: n.slider ? clamp(Math.round(a.value), n.slider[1], n.slider[2]) : clamp(+a.value, q[2], q[3]) }; };
 /** a cable into a socket, in place of what was there; with ADD, beside it, and the two are added (micro.js, summed). A joint takes several @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const wire = (g, NTs, a) => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to)), inName = NTs[t.type].ins[a.in][0], f = /** @type {MicroNode} */ (nodeOf(g, a.from)), outName = NTs[f.type].outs[a.out][0];
-  g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName) && (a.add ? w.from === a.from && (w.out === a.out || w.out === outName) : t.type !== 'JOINT IN' || w.from === a.from))); g.wires.push(/** @type {any} */ ({ from: a.from, out: outName, to: a.to, in: inName, ...(a.cord ? { cord: 1 } : {}) })); };
+  g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName) && (a.add ? w.from === a.from && (w.out === a.out || w.out === outName) : t.type !== 'JOINT IN' || w.from === a.from))); g.wires.push(/** @type {any} */ ({ from: a.from, out: outName, to: a.to, in: inName, ...(a.cord ? { cord: 1 } : {}), ...(a.normal ? { normal: 1 } : {}) })); };
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm) && (a.from == null || w.from === a.from) && (a.out == null || w.out === a.out || w.out === ((NTs[(nodeOf(g, w.from) || { type: '' }).type] || { outs: [] }).outs[a.out] || [])[0]))); };
 /** a module and every cable of it out of the rack @param {MicroGraph} g @param {string} name */
@@ -193,8 +194,9 @@ const entry = (g, name, about, gain) => {
   if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code, ...(wideOf(g) ? { wide: 1 } : {}) }; // (wide: its right side is its own)
   if (about) e.about = about;
   if (g.nodes.some(n => n.mod)) /** @type {any} */ (e).juice = juiceOf(g);
-  const err = !r.ok ? r.error : r.prog && r.prog.natives && r.prog.natives.length ? 'A VOICE CALLS NO MACHINE BLOCK' : '';
-  if (err) { e.error = err; e.cost = 0; delete e.wave; }
+  const inside = r.ok && W() ? W().wrong(g) : '', err = inside ? inside : !r.ok ? r.error : r.prog && r.prog.natives && r.prog.natives.length ? 'A VOICE CALLS NO MACHINE BLOCK' : '';
+  const why = err || (e.wave && window.S88RackNet ? window.S88RackNet.over(e) : '');
+  if (why) { e.error = why; e.cost = 0; delete e.wave; }
   // (52, LIVE: played as loud as the print. A rack no more than twice as loud as it is: its cords carry about 1, and one whose
   // filter is shut for the printed cycle was turned up by hundreds, into the engine's clamp)
   else if (e.wave) { const loud = mc.voiceGain(e.wave, mc.readsShape(g), e.defaults.slice(1), true); e.gain = gain || +(g.nodes.some(n => n.mod) ? Math.min(2, loud) : loud).toPrecision(6); }
@@ -210,7 +212,7 @@ const print = e => e.wave && !e.error ? MC().voiceFrames(e.wave, MC().readsShape
 /** @param {string} src @param {{ lib: (name: string) => any, graph?: MicroGraph }} o */
 const run = async (src, o) => {
   const built = /** @type {Built[]} */ ([]), other = /** @type {string[]} */ ([]), notesOf = /** @type {Record<number, any>} */ ({});
-  let t = 1, tool = 0, reason = '';
+  let t = 1, tool = 0, reason = ''; const whole = /** @type {Map<Built, { id: string, fx: string[] }>} */ (new Map());
   /** @type {Built | null} */ let b = null;
   const track = (/** @type {number} */ i) => notesOf[i] = notesOf[i] || { name: 'TRACK ' + (i + 1), patch: {}, inserts: [], len: 16, notes: [], mode: 0 };
   const open = (/** @type {MicroGraph} */ graph) => { b = { t, graph, name: 'VOICE ' + (built.length + 1), op: null, patch: {}, inserts: [], len: 16, notes: [] }; built.push(b); };
@@ -250,6 +252,7 @@ const run = async (src, o) => {
     'design.param': a => { const n = b && nodeOf(b.graph, a.id); if (!b || !n || !MC().NODES[n.type].params.some((/** @type {any} */ q) => q[0] === a.name)) { reason = n ? n.type + ' has no ' + a.name : 'No node ' + a.id; return false; } param(b.graph, MC().NODES, a); },
     'design.wire': a => { const NTs = MC().NODES, f = b && nodeOf(b.graph, a.from), to = b && nodeOf(b.graph, a.to);
       if (!b || !f || !to || f === to && !a.cord || !NTs[f.type].outs[a.out] || !NTs[to.type].ins[a.in]) { reason = 'No such jack'; return false; } wire(b.graph, NTs, a); },
+    'design.whole': a => { if (!b || !W().get(a.id)) { reason = 'There is no whole instrument called ' + a.id; return false; } whole.set(b, { id: String(a.id), fx: Array.isArray(a.fx) ? a.fx.map(String) : [] }); },
     'design.juice': a => { if (!b) return false; /** @type {any} */ (b.graph).juice = juiceOf({ juice: a.amount }); },
     'design.matrix': () => { if (!b) return false; X().start(b.graph); },
     'design.side': a => !!b && X().side(b.graph, a), 'design.slider': a => { reason = 'No such slider'; return !!b && X().slider(b.graph, a); }, 'design.link': a => !!b && X().link(b.graph, a),
@@ -267,7 +270,7 @@ const run = async (src, o) => {
       if (!on[id]) { other.push(id); return true; }
       if (b && /^design\./.test(id) && id !== 'design.use') delete b.entry;
       return on[id](a) !== false; } });
-  for (const x of built) { const n = track(x.t); Object.assign(x, { patch: n.patch, inserts: n.inserts, len: n.len, notes: n.notes, trackName: n.name, mode: n.mode }); K().fix(x.graph); compiled(x); }
+  for (const x of built) { const n = track(x.t); Object.assign(x, { patch: n.patch, inserts: n.inserts, len: n.len, notes: n.notes, trackName: n.name, mode: n.mode }); const id = whole.get(x), no = id ? W().wrap(x, id.id, id.fx) : ''; if (no) return { ok: false, error: no, line: 0, out: [], built: [], other, song }; if (id) delete x.entry; K().fix(x.graph); compiled(x); }
   return { ok: result.ok, error: result.error || '', line: result.line || 0, out: result.out || [], built, other, song };
 };
 /** a module of the catalogue (ui/spl/racks.json: { lib, fn, title, args }) made on graph G by its own SPL function: a new
@@ -336,6 +339,8 @@ const mountOps = (song, t, x, o = {}) => {
   // (one that hangs on a track as an effect too stays as it is)
   const hung = old && S.tracks.concat(S.groups || []).some((/** @type {any} */ q) => q && (q.inserts || []).some((/** @type {any} */ x) => x && x.type === 'USER' && x.prog === old.design));
   const alone = only && !hung;
+  // (an instrument that is one voice has it written on it: another program of it may be several, rack.program)
+  if (x.mode === 1 && x.entry && x.entry.graph && W().list(x.entry.graph).length) { const e = clone(x.entry); for (const q of W().list(e.graph)) q.node.mono = 1; x = { ...x, entry: e, graph: e.graph }; }
   const name = install(song, x.entry, ops, alone ? old : null);
   if (!name) return [];
   const e = /** @type {MicroProg} */ (x.entry);
@@ -354,7 +359,7 @@ const mountOps = (song, t, x, o = {}) => {
   const kept = (tr.inserts || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && !(old && (q.type === 'SPRING' || q.type === 'BBD'))), list = x.inserts.map(type => M().insert({ type })).concat(kept).slice(0, 3);
   if (JSON.stringify(list) !== JSON.stringify(tr.inserts || [])) ops.push(O.set(['tracks', t, 'inserts'], list));
   // (one with no springs and no repeats of its own stands in a little of the song's room)
-  if (!list.length && (tr.sends || []).every((/** @type {number} */ v) => !v)) ops.push(O.set(['tracks', t, 'sends', 0], ROOM));
+  if (!list.length && !W().list(x.graph).some((/** @type {any} */ q) => q.node.fx) && (tr.sends || []).every((/** @type {number} */ v) => !v)) ops.push(O.set(['tracks', t, 'sends', 0], ROOM));
   if (o.notes && tr.patterns && tr.patterns[0]) ops.push(O.set(['tracks', t, 'patterns', 0, 'len'], x.len), O.set(['tracks', t, 'patterns', 0, 'notes'], clone(x.notes)));
   return ops;
 };

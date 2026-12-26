@@ -34,7 +34,8 @@ set("911envelope.r", "v", 160)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
+design.whole id="system55"
 play(r, 1500)
 patch.value key="gain" value=0.00
 pattern.len value=16
-note.add notes=[{s: 0, n: 36, l: 2, v: 100}, {s: 4, n: 39, l: 2, v: 100}, {s: 8, n: 36, l: 2, v: 100}, {s: 10, n: 43, l: 2, v: 100}, {s: 14, n: 34, l: 2, v: 100}]
+note.add notes=[{s: 0, n: 36, l: 1.6, v: 100}, {s: 4, n: 39, l: 1.6, v: 100}, {s: 8, n: 36, l: 1.6, v: 100}, {s: 10, n: 43, l: 1.6, v: 100}, {s: 14, n: 34, l: 1.6, v: 100}]

@@ -15,6 +15,15 @@ struct Put {
     const Kind* kind = nullptr;
     float x = 0, y = 0, turn = 0;
     float dial[MOST_DIALS] = {};
+    int pins = 0;                    // its pegs, in the order they stand round it: at which step, and how high (0..1)
+    float pin[MOST_PINS][2] = {};
+    int root = -1;                   // the gear that turns it, -1 for none; how far its rim goes for one step of that one's
+    float ratio = 0;
+    int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
+
+    float steps() const { const Gear& g = kind->gear; return g.dial < 0 ? g.steps : dial[g.dial]; }
+    float arm() const { return std::max(kind->gear.reach, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
+    float rim() const { return steps() * kind->gear.step * 0.15915494f; }
 
     Vec local(Vec p) const {
         const float c = s88m::cos(turn), s = s88m::sin(turn);
@@ -23,13 +32,20 @@ struct Put {
     Contact touch(const Loose& q) const {
         Contact hit;
         const Vec p = local(q.at);
-        for (int i = 0; i < kind->parts; ++i) kind->solids[i].touch(p, q.r, hit);
+        each([&](const Solid& part, float out) { part.touch(p - Vec { out, 0, 0 }, q.r, hit); });
         if (hit.depth > 0) {
             const float c = s88m::cos(turn), s = s88m::sin(turn);
             const Vec n = hit.normal;
             hit.normal = { n.x * c - n.y * s, n.x * s + n.y * c, n.z };
         }
         return hit;
+    }
+    // each of its solids, and how far out along its own x it stands
+    template <class F> void each(F&& f) const {
+        const Gear& g = kind->gear;
+        const float r = g.step > 0 ? rim() : 0;
+        for (int i = 0; i < kind->parts; ++i) f(kind->solids[i], g.rim >> i & 1 ? arm() : 0.f);
+        if (g.step > 0) f(Solid(Solid::CYLINDER, 0, 0, 0, std::max(0.5f, r - 0.15f), g.high), 0.f);
     }
 };
 
@@ -74,6 +90,9 @@ public:
                                          // stopped it goes on by itself: what keeps to bars reads this
     bool running = false;                // the song is
     bool silent = false;                 // catching up: movement only, nobody is listening
+    int span = STEP;                     // the samples this step is to last: fewer at the end of a round
+    int past = 0;                        // the song came down in the middle of this step: so many of its samples are gone by
+    bool unheard(int at) const { return silent || at < past; } // a blow at that sample is over, and nobody heard it
     int note = -1;                       // the last note struck on the track
     int key = 0; uint32_t scale = 0xAB5; // the song's key and scale, for easy resting places
     uint32_t seed = 1;
@@ -86,8 +105,20 @@ public:
 
     // whose turn it is, and in play() how far into the step's 16 samples the sound has got
     int self = 0, into = 0;
+    // how far each gear's rim goes by in this step, in steps: from where to where
+    struct Rim { double from = 0, to = 0; } rim[MOST_THINGS];
     const Put& me() const { return put[self]; }
     float dial(int k) const { return put[self].dial[k]; }
+
+    // the note so many degrees up the song's scale from its key, 0 the key itself, in this octave
+    float degree(int d, int octave) const {
+        int many = 0, list[12];
+        for (int i = 0; i < 12; ++i) if (scale >> i & 1) list[many++] = i;
+        if (!many) list[many++] = 0;
+        const int up = d >= 0 ? d / many : -((many - 1 - d) / many);
+        return float(12 * (octave + 1 + up) + key + list[d - up * many]);
+    }
+    static double hertz(float note) { return 440 * std::pow(2.0, (double(note) - 69) / 12); }
 
     // the same number for the same place in the same song, whoever asks and whenever. 0..1
     float dice(uint32_t n) const { return some(seed * 7919u + uint32_t(self) * 104729u + n); }
@@ -95,6 +126,8 @@ public:
         x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
         return float(x >> 8) * (1.f / 16777216.f);
     }
+    // what dies away comes to an end: not to numbers so small that they never do, and cost ten times as much on the way
+    static void settle(float& x) { if (std::fabs(x) < 1e-7f) x = 0; }
     // -1..1, going smoothly from one of its places to the next
     float drift(uint32_t what, double t) const {
         const double f = std::floor(t);
@@ -170,10 +203,10 @@ public:
             const Kind* k = put[i].kind;
             if (i == self || !k) continue;
             const Vec p = put[i].local({ x, y, 0 });
-            for (int j = 0; j < k->parts; ++j) {
-                const float h = k->solids[j].roof(p);
+            put[i].each([&](const Solid& part, float out) {
+                const float h = part.roof(p - Vec { out, 0, 0 });
                 if (h > top) { top = h; at = i; }
-            }
+            });
         }
         if (at < 0) return false;
         const int was = self;
@@ -205,7 +238,11 @@ public:
     Air air[MOST_THINGS];
     uint32_t next = 0;
     int samples = 0;
-    Vec source(int i) const { return { put[i].x, put[i].y, put[i].kind->h * 0.6f }; }
+    Vec source(int i) const {
+        const Put& p = put[i];
+        const float out = p.kind->gear.rim ? p.arm() + (p.kind->gear.pins ? 8.f : 3.5f) : 0.f; // (what a wheel's hammer strikes stands beyond its rim)
+        return { p.x + s88m::cos(p.turn) * out, p.y + s88m::sin(p.turn) * out, p.kind->h * 0.6f };
+    }
     const Reel* reel = nullptr;      // null where the song has no tape, or nobody is listening
     int reelAt = 0;                  // how far into the block this is
     void toTape(Vec wind_, float shake) { if (reel && !silent) reel->wind->put(reel->first + uint64_t(reelAt), wind_.x, wind_.y, shake); }

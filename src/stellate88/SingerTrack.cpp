@@ -5,6 +5,9 @@
 // and end as ever, for the operators beside her and for what the screen shows, but her operator is silent in them.
 // The patch's filter and envelope do not touch her. A choir, a second SINGER in a patch, a MANGLE's layer, SAY IT, and
 // an engine without her card sing with SUNG instead (singerOf in Model.h; `singer` in Commands.cpp says which it is).
+//
+// There is a man too, with a card of his own. The operator's voice type says which of them sings (singsLow in Model.h);
+// everything said of her here is true of him. A track has one singer: the first of its sounds that asks says who.
 #include "EngineImpl.h"
 #include "EngineRt.h"
 #include "SingerLine.h"
@@ -25,7 +28,7 @@ void Engine::SingersGone::operator()(Singers* s) const { delete s; }
 std::unique_ptr<Engine::Singers, Engine::SingersGone> Engine::makeSingers() { return std::unique_ptr<Singers, SingersGone>(new Singers()); }
 
 namespace {
-constexpr int LOWEST = 55, HIGHEST = 76;    // G3 to E5: where a tune should lie
+constexpr struct { int lowest, highest; } HOME[singer::SINGERS] = { { 55, 76 }, { 43, 64 } }; // where a tune should lie: G3 to E5, G2 to E4
 // what brings her as loud as the engine's other singers, before the card's own gain
 constexpr float LEVEL = 1.5f;
 
@@ -38,12 +41,15 @@ const singer::Studio* studioFor(double rate) {
     all.push_back(std::make_unique<const singer::Studio>(rate));
     return all.back().get();
 }
+// The card of the one who sings a track: hers, or his where its first singer is a tenor or lower
+const singer::Card* cardFor(const Track& t) { return singer::card(t.byMan ? singer::MAN : singer::WOMAN); }
 // Whole octaves, as few as will do: a tune that mostly fits is left alone
 int octaves(const Track& t) {
+    const auto home = HOME[t.byMan];
     int most = -1, best = 0;
     for (int o : { 0, 1, -1, 2, -2 }) {
         int fit = 0, all = 0;
-        for (const Pattern& p : t.patterns) for (const NoteEv& n : p.notes) { ++all; fit += n.n + 12 * o >= LOWEST && n.n + 12 * o <= HIGHEST; }
+        for (const Pattern& p : t.patterns) for (const NoteEv& n : p.notes) { ++all; fit += n.n + 12 * o >= home.lowest && n.n + 12 * o <= home.highest; }
         if (all == 0) return 0;
         if (o == 0 && fit * 10 >= all * 8) return 0;
         if (fit > most) { most = fit; best = o; }
@@ -95,7 +101,7 @@ std::vector<double> phraseSteps(const Song& s, int t, int pat) {
 }
 uint64_t readFrom(const Song& s, const Track& t, const Op& o) {
     Mark m;
-    const singer::Card* card = singer::card();
+    const singer::Card* card = cardFor(t);
     m.of(&card, sizeof card);
     m.all(s.bpm, o.phrasing, o.phraseAs, o.cons);
     markNotes(m, t);
@@ -150,7 +156,7 @@ std::vector<singer::Reading> readTrack(const Song& s, const Track& t, const Op& 
         for (int take = 0; take < HER_TAKES; ++take) {
             singer::Chance chance = words;
             chance.words("take " + std::to_string(take) + " ");
-            const auto read = singer::readSong(notes, singer::card()->habits, double(o.cons) / 50, style, strength, chance.s, over);
+            const auto read = singer::readSong(notes, cardFor(t)->habits, double(o.cons) / 50, style, strength, chance.s, over);
             for (size_t i = 0; i < read.size(); ++i) {
                 singer::Reading& r = her[size_t(take) * t.words.size() + size_t(whose[i].first)];
                 r = read[i];
@@ -169,7 +175,7 @@ singer::Line::Kind kindOf(const Word* w) {
 // ---- made here, off the audio thread: what all share when the engine or the card is new, a line the first time a track
 // asks for her. Without a card there is nothing to make
 void Engine::prepareSingers() {
-    if (singer::card() == nullptr || maxBlock <= 0) return;
+    if ((singer::card(singer::WOMAN) == nullptr && singer::card(singer::MAN) == nullptr) || maxBlock <= 0) return;
     singer::prepareLine();
     singers->studio.store(studioFor(sr), std::memory_order_release);
 }
@@ -185,6 +191,8 @@ void Engine::provisionSingers(Song& s) {
         const Op* wanted = singerOf(tr.patch);
         for (const auto& sound : tr.sounds) if (wanted == nullptr) wanted = singerOf(sound.patch);
         if (wanted == nullptr) continue;
+        tr.byMan = singsLow(*wanted);
+        if (cardFor(tr) == nullptr) continue;
         tr.herOctaves = octaves(tr);
         if (singers->studio.load(std::memory_order_acquire) == nullptr) prepareSingers();
         if (singers->studio.load(std::memory_order_acquire) == nullptr) continue;
@@ -206,7 +214,7 @@ void Engine::provisionSingers(Song& s) {
         if (s.singers == 0 || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
         Mark m;
         markNotes(m, tr);
-        m.all(s.swing, s.swingDiv, tr.shuffle, tr.groove, tr.human, tr.wordsFrom, tr.into);
+        m.all(tr.byMan, s.swing, s.swingDiv, tr.shuffle, tr.groove, tr.human, tr.wordsFrom, tr.into);
         for (const Scene& x : s.scenes) m.num(x.pats[t]);
         for (const Section& x : s.sections) m.all(x.scene, x.bars, x.repeat);
         tr.herNotes = m.made();
@@ -215,8 +223,9 @@ void Engine::provisionSingers(Song& s) {
 
 // The line made for track t, or null: she has no card, or the track has no notes for her
 singer::Line* Engine::lineOf(int t) const {
-    if (cur == nullptr || t < 0 || t >= numTracks || singer::card() == nullptr || singers->studio.load(std::memory_order_acquire) == nullptr) return nullptr;
+    if (cur == nullptr || t < 0 || t >= numTracks || singers->studio.load(std::memory_order_acquire) == nullptr) return nullptr;
     const Track& tr = cur->song.tracks[size_t(t)];
+    if (cardFor(tr) == nullptr) return nullptr;
     return tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO ? nullptr : singers->line[size_t(t)].load(std::memory_order_acquire);
 }
 // The line that sings what is played on track t now
@@ -414,9 +423,9 @@ void Engine::singAgain() {
 bool Engine::renderSinger(int t, int i0, int i1) {
     singer::Line* line = lineOf(t);
     if (line == nullptr || !line->busy()) return false;
-    const singer::Card* card = singer::card();
     TrackRt& rt = trk[size_t(t)];
     const Track& tr = cur->song.tracks[size_t(t)];
+    const singer::Card* card = cardFor(tr);
     // the patch she sings by: as the sounding note has it, moved by its lanes and routes
     const Voice* v = rt.lastVoice >= 0 ? &voices[size_t(t * numVoices + rt.lastVoice)] : nullptr;
     const int snd = tr.soundOk(line->singsWith());

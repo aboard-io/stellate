@@ -83,8 +83,8 @@ set(back, "amt", 1)
 wire(tube, back, 0)
 patch(vca.out, jack(tube, 0))
 patch(jack(back, 0), r.out)
+design.whole id="tonewheel" fx=["ROTARY"]
 play(r, 400)
-insert.add t=1 type="ROTARY"
 patch.value key="gain" value=-2.00
 pattern.len value=16
 note.add notes=[{s: 0, n: 48, l: 7, v: 100}, {s: 0, n: 55, l: 7, v: 100}, {s: 0, n: 64, l: 7, v: 100}, {s: 8, n: 53, l: 7, v: 100}, {s: 8, n: 57, l: 7, v: 100}, {s: 8, n: 63, l: 7, v: 100}]

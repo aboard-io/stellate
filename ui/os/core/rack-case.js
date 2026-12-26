@@ -7,7 +7,7 @@
 // Its commands (design.case, design.place, design.own, design.dial) are run by os/core/racks.js and by DESIGN.
 (function () {
 'use strict';
-const root = typeof window !== 'undefined' ? window : globalThis, R = () => root.S88Racks;
+const root = typeof window !== 'undefined' ? window : globalThis, R = () => root.S88Racks, W = () => /** @type {any} */ (root).S88Wholes;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 
 // ======================================================================= the panel: where each part goes
@@ -197,6 +197,9 @@ const faces = g => {
 const sizes = g => {
   const types = new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n.type])), out = /** @type {any[]} */ ([]);
   for (const m of faces(g).modules) {
+    const own0 = (g.case.mods || {})[m.name] || {}, whole = W() && W().at(g, m.name);
+    // (a whole instrument: several rows high, its face as wide as that makes it. It has a supply of its own)
+    if (whole) { const z = W().size(whole.whole); out.push({ name: m.name, hp: z.hp, rows: z.rows, whole: whole.whole.id, row: own0.row || 0, x: own0.x == null ? -1 : own0.x, depth: own0.depth || 40, plus: own0.plus || 0, minus: own0.minus || 0, five: own0.five || 0, group: '', plate: '' }); continue; }
     const p = panel(m, k => R().dial(k, types.get(k.node) || '', m.name)), own = (g.case.mods || {})[m.name] || {}, n = m.nodes.length;
     out.push({ name: m.name, hp: p.hp, row: own.row == null ? m.row || 0 : own.row, x: own.x == null ? -1 : own.x, depth: own.depth || 30, plus: own.plus == null ? 5 * n : own.plus, minus: own.minus == null ? 4 * n : own.minus, five: own.five || 0, group: own.group || '', plate: own.plate || '' });
   }
@@ -209,14 +212,34 @@ const settle = (list, hp) => {
   let from = hp; for (let i = list.length; i-- > 0;) { const m = list[i]; m.x = Math.min(m.x, from - m.hp); from = m.x; }
   return from >= 0;
 };
+/** the same among TALL ones, which are more than a row high and stand still: a module goes to the nearer side of one. False: no room
+ * @param {any[]} list in order @param {number} hp @param {any[]} tall */
+const between = (list, hp, tall) => {
+  if (!tall.length) return settle(list, hp);
+  let end = 0, gaps = /** @type {any[]} */ ([]); for (const t of tall.slice().sort((a, b) => a.x - b.x)) { gaps.push({ x: end, hp: t.x - end, list: [] }); end = t.x + t.hp; } gaps.push({ x: end, hp: hp - end, list: [] });
+  const far = (/** @type {any} */ q, /** @type {any} */ m) => Math.max(0, q.x - m.x, m.x + m.hp - q.x - q.hp), used = (/** @type {any} */ q) => q.list.reduce((/** @type {number} */ s, /** @type {any} */ m) => s + m.hp, 0);
+  for (const m of list) { const q = gaps.filter(k => used(k) + m.hp <= k.hp).sort((a, b) => far(a, m) - far(b, m))[0]; if (!q) return false; q.list.push(m); }
+  for (const q of gaps) { for (const m of q.list) m.x -= q.x; settle(q.list, q.hp); for (const m of q.list) m.x += q.x; }
+  return true;
+};
 /** where every module stands: { list: [{ name, hp, row, x, ... }], rows }: rows past the case's hold what it has no room for @param {any} g */
 const places = g => {
   const hp = g.case.hp, all = sizes(g), rows = /** @type {any[][]} */ ([]), at = (/** @type {number} */ r) => (rows[r] = rows[r] || []);
-  for (const m of all.filter(q => q.x >= 0).sort((a, b) => a.x - b.x)) at(m.row).push(m);
-  const spill = /** @type {any[]} */ ([]);
-  for (let r = 0; r < rows.length; ++r) while (at(r).length && !settle(at(r), hp)) spill.push(at(r).pop());
-  const fits = (/** @type {number} */ r, /** @type {any} */ m) => { let end = 0; for (const q of at(r).concat([{ x: hp, hp: 0 }])) { if (q.x - end >= m.hp) { m.x = end; m.row = r; rows[r] = at(r).concat([m]).sort((a, b) => a.x - b.x); return true; } end = q.x + q.hp; } return false; };
-  for (const m of all.filter(q => q.x < 0).concat(spill)) { let done = fits(m.row, m); for (let r = 0; !done && r < g.case.rows; ++r) done = fits(r, m); for (let r = g.case.rows; !done; ++r) { if (m.hp > hp) { m.x = 0; m.row = r; if (!at(r).length) { at(r).push(m); done = true; } } else done = fits(r, m); } }
+  const spill = /** @type {any[]} */ ([]), stood = /** @type {any[]} */ ([]), over = (/** @type {number} */ r) => stood.filter(t => r >= t.row && r < t.row + (t.rows || 1));
+  // (a whole instrument first, where it is or as near as there is room: the rest stands round it)
+  for (const m of all.filter(q => q.rows).sort((a, b) => (a.x < 0 ? 1 : 0) - (b.x < 0 ? 1 : 0))) {
+    const clear = (/** @type {number} */ r, /** @type {number} */ x) => x + m.hp <= hp && stood.every(t => r + m.rows <= t.row || r >= t.row + t.rows || x + m.hp <= t.x || x >= t.x + t.hp);
+    const free = (/** @type {number} */ r) => [0, ...stood.map(t => t.x + t.hp)].sort((a, b) => a - b).find(x => clear(r, x));
+    const x0 = Math.min(Math.max(0, m.x), Math.max(0, hp - m.hp)); let r = m.row;
+    if (m.x < 0 || !clear(r, x0) || r + m.rows > g.case.rows) { let x = /** @type {number | undefined} */ (m.x < 0 ? undefined : free(r)); if (x == null || r + m.rows > g.case.rows) for (r = 0, x = undefined; x == null; ++r) { x = free(r); if (x != null || m.hp > hp && !over(r).length && !over(r + 1).length) { x = x ?? 0; break; } } m.x = x; m.row = r; } else m.x = x0;
+    stood.push(m);
+  }
+  for (const m of all.filter(q => q.x >= 0 && !q.rows).sort((a, b) => a.x - b.x)) at(m.row).push(m);
+  for (let r = 0; r < rows.length; ++r) while (at(r).length && !between(at(r), hp, over(r))) spill.push(at(r).pop());
+  const fits = (/** @type {number} */ r, /** @type {any} */ m) => { let end = 0; for (const q of at(r).concat(over(r)).sort((a, b) => a.x - b.x).concat([{ x: hp, hp: 0 }])) { if (q.x - end >= m.hp) { m.x = end; m.row = r; rows[r] = at(r).concat([m]).sort((a, b) => a.x - b.x); return true; } end = Math.max(end, q.x + q.hp); } return false; };
+  for (const m of all.filter(q => q.x < 0 && !q.rows).concat(spill)) { let done = fits(m.row, m); for (let r = 0; !done && r < g.case.rows; ++r) done = fits(r, m); for (let r = g.case.rows; !done; ++r) { if (m.hp > hp) { m.x = 0; m.row = r; if (!at(r).length) { at(r).push(m); done = true; } } else done = fits(r, m); } }
+  for (const t of stood) for (let r = 0; r < t.rows; ++r) at(t.row + r);
+  for (const t of stood) rows[t.row] = at(t.row).concat([t]).sort((a, b) => a.x - b.x); // (it is in its first row's list)
   for (let r = 0; r < Math.max(rows.length, g.case.rows); ++r) at(r);
   return { list: all, rows };
 };
@@ -225,6 +248,13 @@ const fix = g => { if (!g.case) return; const mods = /** @type {any} */ ({}), wa
 /** a module moved to HP X of ROW, the others there making way. False: there is no room for it @param {any} g @param {string} name @param {number} row @param {number} x */
 const move = (g, name, row, x) => {
   const { list } = places(g), m = list.find(q => q.name === name); if (!m || row < 0 || row >= g.case.rows) return false;
+  if (list.some(q => q.rows)) { // (among whole instruments: it is set down, and the rest finds its place again)
+    if (m.rows && row + m.rows > g.case.rows) return false; const wide = m.rows ? [] : list.filter(q => q.rows && row >= q.row && row < q.row + q.rows), at0 = clamp(Math.round(x), 0, g.case.hp - m.hp), hit = wide.find(q => at0 < q.x + q.hp && at0 + m.hp > q.x);
+    const to = !hit ? at0 : at0 + m.hp / 2 < hit.x + hit.hp / 2 && hit.x >= m.hp ? hit.x - m.hp : hit.x + hit.hp + m.hp <= g.case.hp ? hit.x + hit.hp : -1; if (to < 0) return false;
+    const mods = { ...g.case.mods }; for (const q of list) mods[q.name] = { ...mods[q.name], row: q.row, x: q.x }; mods[name] = { ...mods[name], row, x: to };
+    const next = { ...g, case: { ...g.case, mods } }, set = places(next); if (set.rows.length > g.case.rows) return false; const got = set.list.find(q => q.name === name); if (!got || got.row !== row) return false;
+    g.case = next.case; fix(g); return true;
+  }
   const want = clamp(Math.round(x), 0, g.case.hp - m.hp), mid = want + m.hp / 2, rest = list.filter(q => q !== m && q.row === row).sort((a, b) => a.x - b.x), i = rest.findIndex(q => q.x + q.hp / 2 > mid);
   m.row = row; m.x = want; const line = rest.slice(); line.splice(i < 0 ? line.length : i, 0, m);
   // (what stands to its left goes left as far as it can before anything is pushed right)
@@ -233,7 +263,7 @@ const move = (g, name, row, x) => {
   const mods = { ...g.case.mods }; for (const q of list) mods[q.name] = { ...mods[q.name], row: q.row, x: q.x }; g.case = { ...g.case, mods }; return true;
 };
 /** what each row holds of what it can: [{ hp, depth, plus, minus, five, n, over: ['depth', ...] }] @param {any} g */
-const usage = g => { const { rows } = places(g), c = g.case; return rows.map((list, r) => { const sum = (/** @type {string} */ k) => list.reduce((s, m) => s + m[k], 0), u = /** @type {any} */ ({ n: list.length, hp: sum('hp'), depth: Math.max(0, ...list.map(m => m.depth)), plus: sum('plus'), minus: sum('minus'), five: sum('five') }); u.over = r >= c.rows ? (list.length ? ['case'] : []) : ['hp', 'depth', 'plus', 'minus', 'five'].filter(k => u[k] > c[k]); return u; }); };
+const usage = g => { const { rows, list: all } = places(g), c = g.case, tall = all.filter(m => m.rows); return rows.map((own, r) => { const list = own.filter(m => !m.rows).concat(tall.filter(m => r >= m.row && r < m.row + m.rows)); const sum = (/** @type {string} */ k) => list.reduce((s, m) => s + m[k], 0), u = /** @type {any} */ ({ n: list.length, hp: sum('hp'), depth: Math.max(0, ...list.map(m => m.depth)), plus: sum('plus'), minus: sum('minus'), five: sum('five') }); u.over = r >= c.rows ? (list.length ? ['case'] : []) : ['hp', 'depth', 'plus', 'minus', 'five'].filter(k => u[k] > c[k]); return u; }); };
 /** what a module taken out leaves behind @param {any} g */
 const prune = g => { if (!g.case) return; const has = new Set(g.nodes.map((/** @type {any} */ n) => n.mod)); g.case = { ...g.case, mods: Object.fromEntries(Object.entries(g.case.mods || {}).filter(([k]) => has.has(k))) }; };
 

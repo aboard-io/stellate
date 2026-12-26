@@ -30,7 +30,7 @@ const fresh = () => { M.newSong(); Doc.load(M.song); level(0, 0.4); return { son
   check(M.song.tracks.length === was.n + 1, 'a look is in the song');
   check(!Doc.canUndo() && Doc.undo() === null, 'and there is nothing to undo');
   check(JSON.stringify(Doc.own()) === before, 'the song to keep is without it');
-  check(Doc.settle() === true && seen() === before, 'closed untouched, the song is as it was');
+  check(Doc.lookDone() === true && seen() === before, 'closed untouched, the song is as it was');
   check(Doc.history.length === 0 && Doc.future.length === redo, 'with the same steps of undo and redo');
   Doc.redo();
   check(seen() === was.song, 'and what was undone before can be done again');
@@ -39,12 +39,12 @@ const fresh = () => { M.newSong(); Doc.load(M.song); level(0, 0.4); return { son
   const was = fresh();
   look();
   level(was.n, 0.9, { history: false }); level(was.n, 0.5, { history: false });
-  check(Doc.settle() && seen() === was.song, 'a try that leaves no step does not keep it');
+  check(Doc.lookDone() && seen() === was.song, 'a try that leaves no step does not keep it');
 }
 {
   const was = fresh();
   look(); level(was.n, 0.7); level(was.n, 0.8);
-  check(Doc.settle() === false && M.song.tracks[was.n].level === 0.8, 'changed, it stays');
+  check(Doc.lookDone() === false && M.song.tracks[was.n].level === 0.8, 'changed, it stays');
   check(Doc.history.length === was.steps + 1, 'as one step');
   const now = seen(); Doc.undo();
   check(seen() === was.song, 'and one undo takes it away');
@@ -56,12 +56,12 @@ const fresh = () => { M.newSong(); Doc.load(M.song); level(0, 0.4); return { son
   look(); level(was.n, 0.7); Doc.undo();
   check(M.song.tracks.length === was.n + 1 && !Doc.canUndo(), 'a change undone in the room: the room keeps its track, and it is a look again');
   Doc.redo(); Doc.undo();
-  check(Doc.settle() && seen() === was.song && !Doc.canRedo(), 'closed, it goes, and there is nothing of it to redo');
+  check(Doc.lookDone() && seen() === was.song && !Doc.canRedo(), 'closed, it goes, and there is nothing of it to redo');
 }
 {
   const was = fresh();
   look(); level(1, 0.3);
-  check(Doc.settle() && M.song.tracks.length === was.n && M.song.tracks[1].level === 0.3, 'a change of another track stays, and does not keep the look');
+  check(Doc.lookDone() && M.song.tracks.length === was.n && M.song.tracks[1].level === 0.3, 'a change of another track stays, and does not keep the look');
   Doc.undo();
   check(seen() === was.song, 'and is undone as before');
 }
@@ -71,7 +71,7 @@ const fresh = () => { M.newSong(); Doc.load(M.song); level(0, 0.4); return { son
   level(was.n, 0.7); level(was.n, 0.8, { label: 'B' }); Doc.collapse(from, 'RUN'); Doc.undo();
   check(M.song.tracks.length === was.n + 1, 'a run of commands made one step leaves the look out of it');
   const hand = Doc.provisional(); level(was.n, 0.2); hand.cancel();
-  check(Doc.settle() && seen() === was.song, 'and a gesture cancelled is no change');
+  check(Doc.lookDone() && seen() === was.song, 'and a gesture cancelled is no change');
 }
 {
   const was = fresh();
@@ -80,7 +80,7 @@ const fresh = () => { M.newSong(); Doc.load(M.song); level(0, 0.4); return { son
   look(); look();
   check(M.song.tracks.length === was.n + 1, 'one look at a time');
   const back = Doc.checkpoint(); Doc.load(M.song); back();
-  check(Doc.settle() && seen() === was.song, 'and a song heard meanwhile does not end it');
+  check(Doc.lookDone() && seen() === was.song, 'and a song heard meanwhile does not end it');
 }
 {
   const was = fresh();
@@ -89,7 +89,7 @@ const fresh = () => { M.newSong(); Doc.load(M.song); level(0, 0.4); return { son
   Doc.undo();
   check(M.song.tracks.length === was.n + 1 && Doc.looked(), 'and undone while it is open, it is a look again');
   Doc.keep(); level(was.n, 0.7); Doc.undo();
-  check(!Doc.settle() && Doc.history.length === was.steps + 1, 'a change undone after that leaves it used, as one step');
+  check(!Doc.lookDone() && Doc.history.length === was.steps + 1, 'a change undone after that leaves it used, as one step');
   Doc.undo();
   check(seen() === was.song, 'and one undo takes it away');
 }

@@ -1,13 +1,15 @@
-"""What a singer does with a vowel as she climbs. `height.py` measures it (after singers.py) and writes height.json.
+"""What a singer does with a vowel as she climbs. `height.py` measures it (after singers.py) and writes
+height-women.json, or height-men.json when a man sings.
 
-Nine women of VocalSet, five vowels, every two semitones from middle C: how strong each harmonic is against the whole,
-the middle of the nine. From that comes one change for each of this singer's vowels at each pitch, in dB, put on top of
-whatever she sings, so that her own small movements and her glides go on as they were.
+Nine women of VocalSet, five vowels, every two semitones from middle C (or eleven men, from the C under it): how
+strong each harmonic is against the whole, the middle of the nine. From that comes one change for each of this
+singer's vowels at each pitch, in dB, put on top of whatever she sings, so that her own small movements and her
+glides go on as they were.
 
-The change is what the nine do between the low note and the high one, and one thing more. Her narrow hills and valleys
-fade as a note leaves the pitches she speaks at, and nothing broad of hers stays further than MOST from the nine. The
-few harmonics of a high note do not stand where the resonances of her speech were: one that falls into a valley is
-gone, and one that falls on a hill blares.
+The change is what the nine do between the low note and the high one, and one thing more. Her narrow hills and
+valleys are speech, and no singer has them: they go as she climbs, and on her low notes as far as SUNG says. And
+nothing broad of hers stays further than MOST from the nine. The few harmonics of a high note do not stand where the resonances of her speech
+were: one that falls into a valley is gone, and one that falls on a hill blares.
 
 The same women also belt: they take the chest voice up with them, and at C5 the harmonics over the first are 10 to 20 dB
 stronger. CHEST says how much of that she does: 0 is the light trained voice, 1 a belt.
@@ -24,17 +26,21 @@ from sheet import places
 from vocoder.grid import GRID, read
 
 HERE = Path(__file__).resolve().parent
-TABLE = HERE / 'height.json'
-FROM, STEPS = 262.0, 9          # Hz: nothing is changed here or lower; and so many pitches from here, a tone apart
-CHEST = 0.0
+TABLE = HERE / f"height-{where.ME['kind']}.json"
+FROM, STEPS = where.ME['height'], where.ME['steps']     # Hz: a lower note is changed as this one is; and so many
+                                # pitches from here, a tone apart
+CHEST = 0.0                     # or one for each pitch, as in ONE_THROAT: little below, more as she climbs, so that
+                                # the first harmonic does not end up alone and high and low sound like one person
+ONE_THROAT = np.interp(np.arange(STEPS), (0, 2, 5, 8), (0.1, 0.3, 0.6, 0.6))
 LEVELS = GRID[1::2]             # the table's frequencies: every other level of the envelope
 # which of the five sung vowels each of hers is like
 LIKE = dict(IY='i', IH='ie', EY='e', EH='e', AE='ea', AA='a', AH='a', AO='o', OW='o', UH='uo', UW='u', ER='eo')
 KEYS = [*LIKE, *NASALS]         # the nasals keep their shape: a shut mouth cannot follow the pitch
 ALIKE = 3.5                     # dB: vowels nearer than this to a frame have a say in what it is
 BROAD = 5.0                     # levels: what is narrower than this is a hill or a valley
-MOST = 8.0                      # dB
+MOST = where.ME['own']          # dB
 GONE = 0.5                      # octaves over FROM, where the hills and valleys are gone
+SUNG = 0.0                      # and how much of them is gone on the low notes already (the singer in the engine: 0)
 LOUDER = 3.0                    # dB an octave that is left of how much louder a high note is; the plan has the rest
 BLUR = 2                        # frames: how one sound's change passes into the next's. It looks 8 frames ahead
 
@@ -54,7 +60,8 @@ class Height:
     """`usual` is {sound: her own held envelope at FROM}. All that is needed later is `table`, dB for each of KEYS at
     each pitch and level, and `hers`, the shapes that say which vowel a frame is."""
 
-    def __init__(self, usual, chest=CHEST):
+    def __init__(self, usual, chest=None):
+        chest = np.broadcast_to(CHEST if chest is None else chest, STEPS)[:, None]
         told = json.loads(TABLE.read_text())
         self.hers = np.stack([shape(usual[v]) for v in LIKE])
         self.table = np.zeros((len(KEYS), STEPS, len(GRID)))
@@ -66,9 +73,9 @@ class Height:
                 own = usual[ph] - rows[0]
                 broad = gaussian_filter1d(own, BROAD, mode='nearest')
                 spoken = own - MOST * np.tanh(broad / MOST)
-                fade = np.clip(np.arange(STEPS) / 6 / GONE, 0, 1)[:, None]
+                fade = (SUNG + (1 - SUNG) * np.clip(np.arange(STEPS) / 6 / GONE, 0, 1))[:, None]
                 self.table[i] = rows - rows[0] - fade * spoken
-            for k in range(1, STEPS):
+            for k in range(STEPS):
                 hz = FROM * 2 ** (k / 6)
                 self.table[i, k] -= whole(usual[ph] + self.table[i, k], hz) - whole(usual[ph], FROM) - LOUDER * k / 6
 
@@ -112,7 +119,7 @@ def middle(hz, sizes, who):
 
 
 def main():
-    with np.load(where.MADE / 'singers.npz') as f:
+    with np.load(where.BASE / f"singers-{where.ME['kind']}.npz") as f:
         hz, sizes, vowel, who, way = (f[k] for k in ('hz', 'sizes', 'vowel', 'who', 'way'))
     belt = np.char.endswith(way, 'belt')
     out = {name: {v: middle(hz[m], sizes[m], who[m]) for v in 'iueoa' for m in [some & (vowel == v)]}

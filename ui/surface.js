@@ -328,7 +328,7 @@ function roomBody(box, thing) {
       mine.on?.close?.();
       if (!own) el.contentWindow?.S88RoomHost?.leave();
       // (a rack that was only looked at goes from the song again, with its track)
-      if (Doc.settle()) {
+      if (Doc.lookDone()) {
         A.U.track = g.U.t = Math.min(mine.from, S().tracks.length - 1);
         // (nothing of it rings on, for the next thing in its place to show)
         if (!g.playing()) M.allOff();

@@ -532,14 +532,12 @@ void Planner::shake(double start, double end, const Reading& r) {
     while (k < 4 && r.holds >= LONG[k + 1]) ++k;
     while (k > 0 && h.shakes[k] < 0) --k;
     const double share = k < 0 ? 0 : h.shakes[k];
-    const bool last = r.ends && !r.goesOn;
     Chance c = chanceFor(r.song, K_SHAKE, r.note);
     const double u = c.even(), depth = draw(c, h.depth, 0.15, 0.85);
     w.rate = draw(c, h.rate, 0.3, 0.7);
     // (of two long notes one after the other, one shakes early and one late)
     w.delay = std::min(draw(c, r.holds >= 1 ? h.begins : h.beginsShort, r.early ? 0.2 : 0.6, r.early ? 0.5 : 0.95), 0.45 * r.holds);
-    w.stops = 0.6 * draw(c, h.stops, last ? 0.5 : 0.2, last ? 0.95 : 0.7);
-    w.dies = last && r.holds > 1 ? 0.25 : 0.08;
+    w.stops = 0.3 * draw(c, h.stops, 0.2, 0.7);
     if (u > share * std::min(1.0, 0.35 + 0.9 * strength)) return;
     w.depth = depth * (0.25 + 0.75 * strength);
     w.turn = c.even();
@@ -608,7 +606,7 @@ double Planner::swings(const Wave& w, double t, const Swing* alive, double& size
     if (w.depth <= 0 || at <= w.delay || at >= lasts) return 0;
     static const double ALONG[] = { 0.05, 0.25, 0.6, 0.85, 1 }, WIDE[] = { 0.55, 0.75, 1.0, 1.1, 1.0 };
     const double done = clip(at / lasts), quick = w.longOne ? clip((done - 0.7) / 0.3) : 0;
-    size = clip((at - w.delay) / 0.2) * clip((lasts - w.stops - at) / w.dies);
+    size = clip((at - w.delay) / 0.2) * clip((lasts - w.stops - at) / 0.08);
     const double made = at + (quick > 0 ? 0.15 * 0.08 * lasts * quick * quick : 0);
     if (w.longOne) wide = along(done, ALONG, WIDE, 5);
     return 2 * PI * (w.turn + w.rate * (made + (alive ? alive->strays : 0)));

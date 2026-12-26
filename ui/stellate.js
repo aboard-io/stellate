@@ -487,13 +487,21 @@ function kindName(g) { return idiom(g) + ' ' + B.tagOf(g); }
 B.setCast = doc => { listedGenres = null; CAST = doc || null; return !!CAST; };
 B.cast = () => CAST;
 // the genre's vocal style: { style, about, range, op, solo, backing, legacy, speech, patch, sing } (null: no overlay)
+// Which of THE SINGERs a genre's lead is, by its voice and its range (docs/SINGER.md, "The switch"): 'woman', 'man', or ''
+// for speech, a robot, and a voice that growls or creaks, which neither has learned
+/** @param {BandGenreRef} g @param {any} v @returns {'' | 'man' | 'woman'} */
+function singerFor(g, v) {
+  const type = v.op?.voiceType ?? 1, M = (typeof window !== 'undefined' && window.S88) || S88, [low, high] = v.range || [48, 69];
+  if (v.keep || type > 3 || v.delivery || (v.sing?.growl || 0) > 25 || (v.sing?.fry || 0) > 40 || !M?.isHis) return '';
+  if ((/** @type {any} */ (g).flags || []).includes('HERS')) return 'woman'; // (a genre that says so)
+  return M.isHis(type, Array.from({ length: high - low + 1 }, (_, i) => low + i)) ? 'man' : 'woman';
+}
 B.vocalStyleFor = g => {
   if (!CAST || !CAST.voices || !g) return null;
   const name = g.voice && CAST.voices[g.voice] ? g.voice : B.isChant(g) ? 'CHANT' : (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD';
   const v = CAST.voices[name] || CAST.voices.LEAD;
   if (!v) return null;
-  const hers = !!(g.flags || []).includes('HERS') || (v.op?.voiceType ?? 1) === 2 || v.op?.voiceType === 3; // (an alto or a soprano, or a genre that says so)
-  return Object.assign({ style: CAST.voices[name] ? name : 'LEAD', hers }, clone(v));
+  return Object.assign({ style: CAST.voices[name] ? name : 'LEAD', by: singerFor(g, v) }, clone(v));
 };
 // the sounds a style casts: a solo singer (Lead singer, sung) or a choir; a whisper, a robot, a vocoder or a formant bass is
 // the genre's own choice of instrument and stays as it is
@@ -542,7 +550,10 @@ function castVoice(P, v, m, snd) {
   if (!P || !v || v.keep) return false;
   const vops = (P.ops || []).filter(o => o && o.type === 'VOICE');
   if (!vops.length) return false;
-  const keys = singKeys(), lead = m === 3, choir = CAST_CHOIR.test(snd || '') || vops[0].choir > 1;
+  // (SUNG may be THE SINGER now, a woman or a man, who sings what one person sang, an alto alone too. A choir keeps the old voice)
+  const M = (typeof window !== 'undefined' && window.S88) || S88, group = CAST_CHOIR.test(snd || '') || vops[0].choir > 1;
+  const given = m === 3 && !!v.by && (!group || snd === 'Alto, sung') && !!M?.sungIsHer?.();
+  const keys = singKeys(), lead = m === 3, choir = group && !given;
   vops.forEach(o => {
     const op = Object.assign({}, v.op || {});
     if (!lead) delete op.voiceType; // (a choir behind the singer keeps its own voices unless the style says)
@@ -553,9 +564,7 @@ function castVoice(P, v, m, snd) {
   });
   if (v.speech) P.speech = Object.assign({ rate: 100, size: 100, vib: 30, glide: 35 }, P.speech || {}, lead ? v.speech : { vib: v.speech.vib == null ? (P.speech || {}).vib : v.speech.vib });
   if (lead && v.patch) Object.assign(P, v.patch);
-  // (SUNG may be THE SINGER now: she is one woman, and sings what one woman sang. A choir and a man keep the old voice)
-  const M = (typeof window !== 'undefined' && window.S88) || S88;
-  if (lead && !CAST_CHOIR.test(snd || '') && v.hers && M && M.sungIsHer && M.giveHer && M.sungIsHer()) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)));
+  if (given && M?.giveHer) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)), v.by === 'man');
   return true;
 }
 B.castVoice = castVoice;
@@ -4519,7 +4528,7 @@ function matchMixLanes(before, after) {
       used.add(i);
       return i;
     });
-    for (const p of tr.patterns || []) for (const l of p.lanes || []) {
+    for (const p of tr.patterns || []) for (const l of [p, .../** @type {any} */ (p).srcs || []].flatMap(q => q.lanes || [])) {
       const slot = /^INSERT ([123]) (.+)$/.exec(l.dst);
       if (slot) {
         const i = to[Number(slot[1]) - 1];
@@ -4844,7 +4853,8 @@ function ownPattern(song, si, t) {
   if (tr.patterns.length >= 64) return null;
   let own = sc;
   if (sharedScene) { own = clone(sc); own.id = 's' + (Math.max(0, ...song.scenes.map(x => +String(x.id).slice(1) || 0)) + 1); song.scenes.push(own); sec.scene = own.id; }
-  tr.patterns.push(clone(tr.patterns[p])); own.pats[t] = tr.patterns.length - 1;
+  const q = clone(tr.patterns[p]);
+  tr.patterns.push(root.S88Edits ? root.S88Edits.ownPattern(/** @type {any} */ (song), q) : q); own.pats[t] = tr.patterns.length - 1;
   return tr.patterns[tr.patterns.length - 1];
 }
 B.ownPattern = ownPattern;
@@ -5348,7 +5358,10 @@ B.modeShift = (song, to) => {
   const a = colourOf(from), b = colourOf(to), da = degreesOf(from), db = degreesOf(to), key = song.key | 0;
   song.scale = to;
   const move = B.modeNote(key, from, to);
-  if (JSON.stringify(a) !== JSON.stringify(b)) (song.tracks || []).forEach(tr => { if (tr.mode === 3) return; (tr.patterns || []).forEach(p => (p.notes || []).forEach(n => { n.n = move(n.n); })); });
+  // (every variant of a SUB, and the music a clip has beside its notes: ui/os/doc/cells.js)
+  /** @param {any} p @returns {any[]} */
+  const all = p => [...(p.notes || []), ...(p.subs || []).flatMap((/** @type {any} */ u) => (u.vars || []).flatMap((/** @type {any} */ v) => v.notes || [])), ...(p.srcs || []).flatMap(all)];
+  if (JSON.stringify(a) !== JSON.stringify(b)) (song.tracks || []).forEach(tr => { if (tr.mode !== 3) (tr.patterns || []).forEach(p => all(p).forEach(n => { n.n = move(n.n); })); });
   // the chords keep their numerals (their functions); one whose quality was its degree's own takes the new one
   /** @param {number[]} st @param {number} d @param {string} q */
   const own = (st, d, q) => { const c = chordOf(st, 'PLAIN', d, false, 4).q, s7 = chordOf(st, 'SEVENS', d, false, 4).q; return q === c ? 'T' : q === s7 ? 'S' : null; };
