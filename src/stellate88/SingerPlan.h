@@ -41,8 +41,10 @@ constexpr int CHORUS = 8;
 using Under = std::array<float, CHORUS>;
 
 struct Syllable {
-    static constexpr int MOST = 24;
-    std::array<Said, MOST> onset, core, coda;
+    static constexpr int MOST = 24, EDGE = 10;  // (a whole word on one note is all in its core, but for its two ends)
+    std::array<Said, EDGE> onset;
+    std::array<Said, MOST> core;
+    std::array<Said, EDGE> coda;
     int nOnset = 0, nCore = 0, nCoda = 0;
     double start = 0, end = 0;
     float midi = 60, level = 1;
@@ -119,7 +121,7 @@ private:
 
 class Planner {
 public:
-    static constexpr int KEPT = 512;        // phones, a power of two
+    static constexpr int KEPT = 256;        // phones, a power of two
 
     void reset();
     void lively(uint32_t s) { seed = s; }   // no consonant is twice as long as before. 0: every one is exact
@@ -232,7 +234,7 @@ private:
     double over = 0, coreEnds = 0, stops = 0, slip = 0, phraseFrom = 0, phrasedFrom = NEVER;
     int sung = 0;
     Curve<256> lean;
-    Curve<1024> loud;
+    Curve<512> loud;
     static constexpr int FEW = 16;
     std::array<Scoop, FEW> scoops;
     std::array<Drop, FEW> drops;
@@ -241,7 +243,7 @@ private:
     int nScoops = 0, nDrops = 0, nEndings = 0, nIntakes = 0; // (counted on: the last FEW are kept)
     bool ending = false;                    // the last of `endings` is this phrase's, and not settled
 
-    static constexpr int MOVES = 96, WAVES = 96;
+    static constexpr int MOVES = 64, WAVES = 64;
     std::array<Move, MOVES> moves;
     std::array<Wave, WAVES> waves;
     int nMoves = 0, nWaves = 0;

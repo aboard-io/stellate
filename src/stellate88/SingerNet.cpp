@@ -93,9 +93,8 @@ bool Card::load(const uint8_t* data, size_t size) {
     if (high.steps < 2 || high.steps > 24) return false;
     uint16_t far[BLOCKS] = {};
     r.take(far, sizeof far);
-    int reach = 0;
-    for (int b = 0; b < BLOCKS; ++b) reach += KERNEL / 2 * (apart[b] = far[b]);
-    if (reach != REACH) return false;
+    static_assert(aheadOf(0) == REACH);
+    if (!std::equal(std::begin(APART), std::end(APART), far)) return false;
     float few[8] = {};
     r.take(few, sizeof few);
     much = few[0]; slow = few[1]; gain = few[2]; lowest = few[3]; highest = few[4]; most = few[5];
@@ -230,8 +229,8 @@ void Walk::grow(int to) {
             const auto roll = [&h] { h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; h *= 0x297A2D39u; h ^= h >> 15; return (double(h) + 0.5) / 4294967296.0; };
             const double a = roll(), b = roll(), n = std::sqrt(-2 * s88m::log(a)) * s88m::cos(2 * PI * b);
             const double keep = s88m::exp(-HOP / KEEPS[w >= MOVES]);
-            const double last = made > 0 ? double(raw[size_t((made - 1) & (KEPT - 1))][size_t(w)]) : 0;
-            raw[size_t(made & (KEPT - 1))][size_t(w)] = float(made > 0 ? keep * last + std::sqrt(1 - keep * keep) * n : n);
+            const double last = made > 0 ? double(raw[size_t((made - 1) % KEPT)][size_t(w)]) : 0;
+            raw[size_t(made % KEPT)][size_t(w)] = float(made > 0 ? keep * last + std::sqrt(1 - keep * keep) * n : n);
         }
 }
 void Walk::at(int frame, const Card& c, float* moves, float* manner) {
@@ -239,7 +238,7 @@ void Walk::at(int frame, const Card& c, float* moves, float* manner) {
     grow(frame + SOFT + 1);
     float now[WAYS] = {};
     for (int i = -SOFT; i <= SOFT; ++i)
-        for (int w = 0; w < WAYS; ++w) now[w] += SMOOTH[size_t(i + SOFT)] * raw[size_t(std::max(0, frame + i) & (KEPT - 1))][size_t(w)];
+        for (int w = 0; w < WAYS; ++w) now[w] += SMOOTH[size_t(i + SOFT)] * raw[size_t(std::max(0, frame + i) % KEPT)][size_t(w)];
     for (int w = 0; w < MOVES; ++w) moves[w] = now[w] * c.much;
     for (int w = 0; w < MANNERS; ++w) manner[w] = c.manner[w] + now[MOVES + w] * c.slow;
 }
@@ -252,21 +251,16 @@ void Net::reset() {
 void Net::again(int frame, int keep) {
     int heard = 0; // how far back a change has reached by each layer
     for (int k = 0; k <= BLOCKS + 1; ++k) {
-        if (k >= 1 && k <= BLOCKS) heard = REACH - ahead[k];
-        next[k] = std::min(next[k], std::max({ 0, frame - heard, keep - ahead[k] }));
+        if (k >= 1 && k <= BLOCKS) heard = REACH - ROOMS.ahead[k];
+        next[k] = std::min(next[k], std::max({ 0, frame - heard, keep - ROOMS.ahead[k] }));
     }
 }
 
 bool Net::step(const Card& c, Told& t, int goal) {
-    int far = 0;
-    for (int k = BLOCKS + 1; k >= 0; --k) {
-        ahead[k] = far;
-        if (k >= 1 && k <= BLOCKS) far += KERNEL / 2 * c.apart[k - 1];
-    }
     const int end = next[BLOCKS + 1];
     if (end >= goal) return false;
     int k = 0;
-    while (k <= BLOCKS && next[k] > end + ahead[k]) ++k;
+    while (k <= BLOCKS && next[k] > end + ROOMS.ahead[k]) ++k;
     const int j = next[k]++;
     alignas(16) float y[2 * WIDTH];
     alignas(16) int16_t in[KERNEL * WIDTH];
@@ -278,7 +272,7 @@ bool Net::step(const Card& c, Told& t, int goal) {
         c.begin.add(in, y, STEP);
         fix(y, WIDTH, STEP, layer(0, j));
     } else if (k <= BLOCKS) {
-        const int b = k - 1, d = c.apart[b];
+        const int b = k - 1, d = APART[b];
         for (int i = 0; i < KERNEL; ++i) {
             const int from = j + (i - KERNEL / 2) * d;
             if (from < 0) std::fill_n(in + i * WIDTH, WIDTH, int16_t(0));
@@ -300,11 +294,13 @@ bool Net::step(const Card& c, Told& t, int goal) {
         c.turn.add(in, y, STEP);
         for (int i = 0; i < WIDTH; ++i) y[i] = gelu(y[i]);
         fix(y, WIDTH, STEP, in);
-        float* o = &made[size_t(j & (KEPT - 1)) * SIZE];
+        alignas(16) float o[SIZE];
         std::copy(c.outB.begin(), c.outB.end(), o);
         c.out.add(in, o, STEP);
         for (int i = 0; i < BINS; ++i) o[i] = o[i] * c.envSpread[size_t(i)] + c.envMean[size_t(i)];
         for (int i = 0; i < BANDS; ++i) o[BINS + i] = o[BINS + i] * c.noiseSpread[size_t(i)] + c.noiseMean[size_t(i)];
+        std::copy_n(o, SHOWN, &made[size_t(j % FRAMES) * SHOWN]);
+        voice[size_t(j % SURE)] = o[SHOWN];
     }
     return true;
 }

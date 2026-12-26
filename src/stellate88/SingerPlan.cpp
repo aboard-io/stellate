@@ -53,7 +53,7 @@ bool syllableOf(const std::vector<SungEvent>& events, Syllable& out) {
         all[n++] = { uint8_t(s), uint8_t(e.stress > 0), part, doubled || (e.flags & PF_LONG) != 0 };
         doubled = false;
     }
-    const auto take = [](std::array<Said, Syllable::MOST>& a, int& k, Said s) { if (k < Syllable::MOST) a[size_t(k++)] = s; };
+    const auto take = [](auto& a, int& k, Said s) { if (k < int(a.size())) a[size_t(k++)] = s; };
     for (int i = 0; i < n; ++i) {
         if (from < 0 || i > to) take(out.coda, out.nCoda, all[i]);
         else if (i < from) take(out.onset, out.nOnset, all[i]);

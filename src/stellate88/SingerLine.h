@@ -10,6 +10,7 @@
 // block of sound ends, so a line is the same in blocks of any size. No memory is asked for here and nothing is locked.
 #pragma once
 #include "SingerLife.h"
+#include <atomic>
 #include <bitset>
 
 namespace s88 {
@@ -76,6 +77,10 @@ public:
         int track = 0;                      // whose pattern it is in
         Syllable s;                         // (s.note: the sound she sings it with)
     };
+    // room for one frame at this rate, and a place for each of `singers`. Off the audio thread; what there is stays
+    explicit Line(double sampleRate = 192000, int singers = CHORUS) { room(sampleRate); if (singers > 1) company(); }
+    void room(double sampleRate);           // (not while she sings: only a new rate changes anything)
+    void company();                         // a group is wanted: the others are let in when they next may
     void reset();
     void sung(const Note& n, const Clock& c); // notes come in order
     void press(int key, float midi, float level, Kind kind, const Syllable& s);
@@ -130,7 +135,7 @@ private:
         void input(int j, float* x) override;
     };
     static constexpr int PIECES = 12;       // a frame's work is done in so many pieces, evenly over its time
-    static constexpr int NOTES = 128, KEYS = 16, DONE = 32;
+    static constexpr int NOTES = 64, KEYS = 16, DONE = 24;
     void wake(double at, const Kept* first);
     void tick(const Card& c, const Studio& s, const Manners& m, double now);
     void fade(const Card& c, const Studio& s);
@@ -141,6 +146,7 @@ private:
     void give(Score& to, const Kept& k) const;
     void goOn(double now, bool full = false);
     void again();
+    void seat(int who, uint32_t seed);
     void drop(int from, int to);
     bool mute(const Kept& k) const { return (muted >> (k.note.track & 31)) & 1; }
     void byHand(double now, const Manners& m);
@@ -152,12 +158,13 @@ private:
     void chordNow(double when);
     double seconds(double sample) const { return (sample - origin) / rate; }
 
-    // `begun` is the same score with only the notes that have started. The song's notes that have not are kept in order:
-    // the first nGiven of them are in `score` as well, which can so be made again from `begun` at any time
-    Score score, begun, before, was;
+    // `begun` is the same score with only the notes that have started, but for the last of them, which is `latest`: its end
+    // may yet move. The song's notes that have not started are kept in order, and the first nGiven of them are in `score` as
+    // well, which can so be made again from `begun` at any time
+    Score score, begun;
     std::array<Kept, NOTES> kept;
     int nNotes = 0, nGiven = 0;
-    Kept latest;                            // the last that began (`before` is without it): its end may yet move
+    Kept latest;
     bool haveLatest = false;
     uint32_t muted = 0;
     int notes = 0;                          // how many she has heard of in this line
@@ -165,7 +172,12 @@ private:
     uint32_t chance = 1;
     Net net;
     Walk walk;
-    std::array<Throat, CHORUS> throats;
+    Throat leader;
+    using Others = std::array<Throat, CHORUS - 1>;
+    std::unique_ptr<Others> made;           // the rest of a group, once one is wanted,
+    std::atomic<Others*> waiting { nullptr }; // handed to the audio thread
+    Others* others = nullptr;               // and let in
+    Throat& throat(int who) { return who == 0 ? leader : (*others)[size_t(who - 1)]; }
     int group = 1;                          // how many of them sing,
     float wide = 0;                         // and how wide they stand
     Ear ear;
@@ -191,11 +203,11 @@ private:
     int lines = 0;                          // begun since the last stop
     bool rested = false;                    // this one had the time before it for a breath
     int waits = 6, most = 8;                // the frames from a key to what it does, and the work she may do at once (shareOf)
-    std::array<float, 1024> samples[2];     // the frame that is sounding, left and right (a frame is 960 samples at 192 kHz)
+    std::vector<float> samples[2], single;  // the frame that is sounding, left and right; and one of a group's
     int played = 0, held = 0;
     int rises = 0;                          // so many samples more until she is as loud as she is: she was let in late
     bool ending = false;                    // stopped: what sounded fades, in `tail`
-    std::array<float, 2048> tail[2];
+    std::vector<float> tail[2];
     int tailAt = 0, tailEnd = 0;
 };
 

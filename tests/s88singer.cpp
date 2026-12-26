@@ -168,33 +168,40 @@ void phrased() {
         p.reset();
         p.set(&h, 1, Vibrato());
         const double moved = want["starts"].num() - notes[0].start;
+        const std::string name = path.substr(path.rfind('/') + 1) + " as " + std::to_string(want["style"].integer());
+        const auto apart = [&](const char* what, double& most, double got, double is, double least, double t) {
+            if (std::fabs(got - is) > least && most <= least) std::printf("  %s at %.3f s: %.3f, not %.3f\n", what, t, got, is);
+            most = std::max(most, std::fabs(got - is));
+        };
+        // what she does at each moment, read while the notes come in as in a song: a plan does not keep what is long over
+        double tune = 0, loud = 0, airy = 0;
+        int seen = 0;
+        const auto hear = [&](double until) {
+            for (; seen * every < want["count"].integer() && seen * every * HOP < until; ++seen) {
+                const double t = seen * every * HOP;
+                apart("tune", tune, p.pitchAt(t), want["tune"][seen].num() / 1000, 0.002, t);
+                apart("level", loud, p.loudAt(t), want["loud"][seen].num() / 100, 0.02, t);
+                apart("breath", airy, p.airyAt(t), want["airy"][seen].num() / 100, 0.02, t);
+            }
+        };
         for (size_t i = 0; i < notes.size(); ++i) {
             Syllable& s = line[i];
             s.read = read[i]; s.late = read[i].late; s.midi = float(notes[i].midi); s.note = int(i);
             s.start = notes[i].start + moved + s.late; s.end = notes[i].end + moved;
             if (notes[i].carries && p.singing()) p.carry(s.start, s.end, s.midi, &s); else p.push(s);
+            if (p.size() > 64) hear(line[i - 8].start);
         }
         p.finish();
-        const std::string name = path.substr(path.rfind('/') + 1) + " as " + std::to_string(want["style"].integer());
+        hear(NEVER);
         const Json& ends = want["ends"];
         std::string sounds;
         for (int i = 0; i < p.size(); ++i) sounds += (i ? " " : "") + std::string(nameOf(p.phone(i).sound));
         check(sounds == want["sounds"].str(), name + ": the same sounds");
-        double time = 0, tune = 0, loud = 0, airy = 0, breath = 0;
+        double time = 0, breath = 0;
         for (int i = 0; i < std::min(p.size(), int(ends.size())); ++i) {
             const double far = std::fabs(p.phone(i).t1 - ends[i].num());
             if (far > 2e-5 && time <= 2e-5) std::printf("  sound %d, %s: %.5f, not %.5f\n", i, nameOf(p.phone(i).sound), p.phone(i).t1, ends[i].num());
             time = std::max(time, far);
-        }
-        const auto apart = [&](const char* what, double& most, double got, double is, double least, double t) {
-            if (std::fabs(got - is) > least && most <= least) std::printf("  %s at %.3f s: %.3f, not %.3f\n", what, t, got, is);
-            most = std::max(most, std::fabs(got - is));
-        };
-        for (int i = 0; i * every < want["count"].integer(); ++i) {
-            const double t = i * every * HOP;
-            apart("tune", tune, p.pitchAt(t), want["tune"][i].num() / 1000, 0.002, t);
-            apart("level", loud, p.loudAt(t), want["loud"][i].num() / 100, 0.02, t);
-            apart("breath", airy, p.airyAt(t), want["airy"][i].num() / 100, 0.02, t);
         }
         for (const Json& b : want["breaths"].items()) {
             const Planner::Intake* x = p.intakeAt((b[0].num() + b[1].num()) / 2);
@@ -239,7 +246,7 @@ std::vector<Frame> sing(const std::string& name, const Card& c, int count) {
         f.hz = float(std::round(440000 * s88m::exp2((p.pitchAt(j * HOP) - 69) / 12)) / 1000); // (the plan keeps three places)
         if (c.who == MAN) f.hz /= 2;
         dress(c, net.frame(j), Manners(), f);
-        voice[size_t(j)] = net.frame(j)[BINS + BANDS];
+        voice[size_t(j)] = net.sure(j);
     }
     int near = 0;
     for (int from = 0; from < count;) {

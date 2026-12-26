@@ -232,6 +232,7 @@ singer::Line::Kind kindOf(const Word* w) {
 void Engine::prepareSingers() {
     if ((singer::card(singer::WOMAN) == nullptr && singer::card(singer::MAN) == nullptr) || maxBlock <= 0) return;
     singer::prepareLine();
+    for (auto& line : singers->own) if (line) line->room(sr);
     singers->studio.store(studioFor(sr), std::memory_order_release);
 }
 // (a new rate: what was under way was at the old one)
@@ -261,9 +262,12 @@ void Engine::provisionSingers(Song& s) {
             singers->readings.fetch_add(1, std::memory_order_relaxed);
         }
         tr.her = read.her; tr.herBpm = read.bpm;
+        bool group = wanted->choir > 1;
+        for (const auto& sound : tr.sounds) if (const Op* o = singerOf(sound.patch)) group = group || o->choir > 1;
         for (const size_t k : { size_t(t), size_t(numTracks + t) }) {
+            if (group && singers->own[k]) singers->own[k]->company();
             if (singers->own[k] || (k >= numTracks && !tr.mixed)) continue;
-            singers->own[k] = std::make_unique<singer::Line>();
+            singers->own[k] = std::make_unique<singer::Line>(sr, group ? singer::CHORUS : 1);
             singers->line[k].store(singers->own[k].get(), std::memory_order_release);
         }
     }
