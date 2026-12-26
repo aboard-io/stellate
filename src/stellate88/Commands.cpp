@@ -426,7 +426,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         for (const auto& h : tabletop::hits(*spec, I(1, -1), D(2, 0), D(3, 16), std::clamp(D(4, 120), 20., 400.), eng->sampleRate(), I(5, -1), true)) { out.push(h.at); out.push(h.note); out.push(double(h.how)); }
         return out;
     }
-    if (cmd == "fourthHits") { // (the Fourth Hand as text, from, to in sixteenths) -> [at, meant, how, wheel, pin, lane, kind ...]: what will happen
+    if (cmd == "fourthTouch") { // (track, slot, arbor or -1, how far it has been drawn, radians forward; how far out, mm): a finger on a wheel of the Fourth Hand
+        const int track = I(0, -1), slot = I(1, -1);
+        if (track < 0 || track >= numTracks || slot < 0 || slot >= maxInserts) return false;
+        command({ C::FourthTouch, track, slot, I(2, -1), int(std::clamp(D(4, 8), 0., 100.) * 100), 0, float(D(3, 0)) });
+        return true;
+    }
+    if (cmd == "fourthHits") { // (the Fourth Hand as text, from, to in sixteenths) -> [at, meant, how, wheel, pin, lane, kind ...]: what will happen (wheel: the disc or the cam)
         const auto spec = fourth::read(a[0].str(""));
         Json out = Json::array();
         for (const auto& e : fourth::happens(*spec, D(1, 0), std::min(D(2, 16), D(1, 0) + 4096)))

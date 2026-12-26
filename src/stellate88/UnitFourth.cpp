@@ -1,6 +1,6 @@
 // THE FOURTH HAND IN A RACK (docs/RACKS.md, Whole instruments; docs/FOURTH-HAND.md): the very instrument an insert plays
 // (FourthHand.h), as a unit. It stands once for its track, as an effect does. While the song runs and the track has a pattern to
-// play, somebody is at the crank: the wheels turn with the song's own place, with no key down (Decl::self). A cord in CRANK is at it
+// play, somebody is at the crank: the train goes with the song's own place, with no key down (Decl::self). A cord in CRANK is at it
 // instead. A key plucks a tongue by hand; a cord in GATE does it instead, on the tongue that PITCH says.
 //
 // It gives what it plays, too: at each pluck GATE goes up for half a sixteenth and PITCH is that tongue's, in octaves from middle C
@@ -69,10 +69,10 @@ struct FourthHand final : Unit {
     }
     void end(const float* in, float* out) override {
         if (at == BLOCK) { run(in[Crank]); at = 0; }
-        for (int most = -1; next < hits && hit[next].at <= at; ++next) {
+        for (float most = -1; next < hits && hit[next].at <= at; ++next) {
             const int len = std::min(int(sr), std::max(FREE, int(.125 / std::max(1e-9, song.step)))); // (half a sixteenth)
-            if (hit[next].lane == fourth::DRUM) { drum.hit(len); continue; }
-            if (hit[next].lane > most) { most = hit[next].lane; pitch = float(turned->low + most - 60) / 12; }
+            if (hit[next].blow) { drum.hit(len); continue; }
+            if (hit[next].note > most) { most = hit[next].note; pitch = (most - 60) / 12; }
             if (gate.off != FREE && gate.on != len) gate.hit(len);
         }
         out[0] = 2 * L[at]; out[1] = 2 * R[at]; // (a rack's way out halves what comes to it)
@@ -83,15 +83,18 @@ struct FourthHand final : Unit {
     // what its face draws (ui/os/core/rack-lab.js reads it in this order). Places are told from the first frame's, which is a whole
     // number of them: a float has not the room for the song's
     int says(float* o, int most) override {
-        using R = fourth::Report; constexpr int all = 6 + R::FRAMES * 4 + R::EVENTS * 7 + R::STEEL + 2;
-        if (most < all) return 0;
+        using R = fourth::Report;
         R r; body.report(r); float* p = o;
-        const double first = r.turning ? r.from16 : std::floor(r.pos16);
-        *p++ = r.on ? 1.f : 0.f; *p++ = r.turning ? 1.f : 0.f; *p++ = float(std::lround(first * fourth::SEEN / fourth::PIECE)); *p++ = float(r.pos16 - first); *p++ = float(r.frames); *p++ = float(r.events);
-        for (int k = 0; k < R::FRAMES; ++k) { const fourth::Frame none, &f = k < r.frames ? r.frame[k] : none; *p++ = float(f.turned); *p++ = float(f.shaft); *p++ = float(f.comb); *p++ = float(f.hammer); }
-        for (int k = 0; k < R::EVENTS; ++k) { const fourth::Event none, &e = k < r.events ? r.event[k] : none; *p++ = float(e.at - first); *p++ = float(e.meant - first); *p++ = e.how; *p++ = float(e.wheel); *p++ = float(e.pin); *p++ = float(e.lane); *p++ = float(e.kind); }
-        for (float v : r.ring) *p++ = v;
-        *p++ = r.drum; *p++ = r.out;
+        const int combs = turned != nullptr ? turned->discs : 1, all = 11 + r.arbors + r.frames * (r.arbors + 3 + fourth::CAMS) + r.events * 7 + combs * fourth::TONGUES + fourth::CAMS;
+        if (most < all) return 0;
+        const double first = r.on ? r.from16 : std::floor(r.pos16);
+        *p++ = r.on ? 1.f : 0.f; *p++ = r.turning ? 1.f : 0.f; *p++ = float(std::lround(first * fourth::SEEN)); *p++ = float(r.pos16 - first);
+        *p++ = float(r.frames); *p++ = float(r.events); *p++ = float(r.arbors); *p++ = float(combs); *p++ = r.owed; *p++ = r.stalled ? 1.f : 0.f; *p++ = r.out;
+        for (int i = 0; i < r.arbors; ++i) *p++ = r.load[i];
+        for (int k = 0; k < r.frames; ++k) { const fourth::Frame& f = r.frame[k]; for (int i = 0; i < r.arbors; ++i) *p++ = float(f.turn[i]); *p++ = float(f.comb); *p++ = float(f.shaft); *p++ = float(f.slid); for (int16_t v : f.hammer) *p++ = float(v); }
+        for (int k = 0; k < r.events; ++k) { const fourth::Event& e = r.event[k]; *p++ = float(e.at - first); *p++ = float(e.meant - first); *p++ = e.how; *p++ = float(e.wheel); *p++ = float(e.pin); *p++ = float(e.lane); *p++ = float(e.kind); }
+        for (int q = 0; q < combs; ++q) for (uint8_t v : r.ring[q]) *p++ = float(v);
+        for (float v : r.struck) *p++ = v;
         return int(p - o);
     }
 };
@@ -107,7 +110,7 @@ In turn(const char* n, const char* tip, Rate rate = Rate::Control) { return { n,
 
 const Decl& fourthhand() {
     static const Decl d = [] {
-        Decl w { "fourthhand", "The Fourth Hand: a watch that plays, by the song's own time. config: fourth, what its page has told it", {
+        Decl w { "fourthhand", "The Fourth Hand: a clockwork that plays, by the song's own time. config: fourth, what its page has told it", {
             turn("crank", "With a cord here, its wheels turn while this is over a half. Without one, while the track plays", Rate::Audio), turn("wood", "More of the board, or less"), turn("level", "Louder, or softer") },
             { { "left" }, { "right" }, { "pitch", "The tongue it plucked last, in octaves from middle C" }, { "gate", "Up for half a sixteenth at each pluck" }, { "drum", "And at each blow of the hammer" } }, {},
             { fxHeavySlots, 1, false, true }, Life::Instrument, make };

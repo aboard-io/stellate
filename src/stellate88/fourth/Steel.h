@@ -1,5 +1,5 @@
-// THE FOURTH HAND's sound (docs/FOURTH-HAND.md): steel tongues in two rows on one comb, a sounding board they share, and a
-// round skin struck by a hammer. Each is a set of modes with a frequency, a loss and a weight. A pluck is added to what a
+// THE FOURTH HAND's sound (docs/FOURTH-HAND.md): steel tongues, a comb of them for each disc of pins, a sounding board they
+// share, and what the hammers fall on: a round skin, a bell, a block of wood. Each is a set of modes with a frequency, a loss and a weight. A pluck is added to what a
 // tongue is doing already, so one that still rings is met wherever it is.
 #pragma once
 #include "../Maths.h"
@@ -232,6 +232,48 @@ struct Skin {
     }
     float power() const { float p = slap * slap; for (const Mode& m : mode) p += m.power(); return p; }
     void still() { for (Mode& m : mode) m.re = m.im = 0; tight = slap = low = 0; }
+};
+
+// A bell and a block of wood: a few modes, a soft or a hard head. A clock's bell is thin at the lip, so its low modes come in
+// pairs a little apart, which beat; its hum is an octave under what one hears as its note. A block is short, and hollow under
+struct Struck {
+    static constexpr int MODES = 13;
+    Mode mode[MODES];
+    float weight[MODES] = {}, contact = 0.001f;
+    int used = 0;
+    void add(float f, float t60, float w, double sr) { if (used < MODES && f < 16000 && f < 0.45f * float(sr)) { mode[used].tune(f, t60, sr); weight[used++] = w; } }
+    void bell(float hz, float pad, double sr) {
+        clear();
+        const float at[8] = { 0.5f, 1, 1.19f, 1.51f, 2, 2.67f, 3.02f, 4.1f }, strong[8] = { 0.5f, 0.62f, 0.55f, 0.3f, 0.62f, 0.26f, 0.22f, 0.13f }, rings[8] = { 7, 4.4f, 3.4f, 1.9f, 2.2f, 1.1f, 0.8f, 0.5f };
+        const float size = s88m::pow(520 / hz, 0.6f), shut = 1 - 0.93f * pad;
+        for (int i = 0; i < 8; ++i) {
+            const float t = rings[i] * size * shut, apart = 0.35f + 0.25f * float(i);
+            if (i < 5) { add(hz * at[i] - apart, t, strong[i] * 0.56f, sr); add(hz * at[i] + apart, t * 0.9f, strong[i] * 0.44f, sr); }
+            else add(hz * at[i], t, strong[i], sr);
+        }
+        contact = 0.00022f;
+    }
+    void block(float hz, float pad, double sr) {
+        clear();
+        const float at[6] = { 0.41f, 1, 1.62f, 2.74f, 4.3f, 6.1f }, strong[6] = { 0.75f, 1, 0.34f, 0.3f, 0.14f, 0.08f }, rings[6] = { 0.12f, 0.15f, 0.07f, 0.045f, 0.03f, 0.02f };
+        for (int i = 0; i < 6; ++i) add(hz * at[i], rings[i] * (1 - 0.6f * pad) * s88m::pow(620 / hz, 0.4f), strong[i] * 1.5f, sr);
+        contact = 0.0003f;
+    }
+    // (no two blows are quite alike: each mode has a little more or less of this one)
+    void strike(float v, uint32_t dice) {
+        const float how = std::min(1.6f, v / 400), soft = contact / (0.35f + how);
+        for (int i = 0; i < used; ++i) {
+            dice = dice * 1664525u + 1013904223u;
+            const float x = TURN * mode[i].hz * soft, own = 1 + 0.16f * float(int32_t(dice)) * 4.6566e-10f;
+            mode[i].re += 0.36f * how * own * weight[i] / (1 + x * x);
+        }
+    }
+    float run() { float out = 0; for (int i = 0; i < used; ++i) out += mode[i].run(); return out; }
+    void rest() { for (Mode& m : mode) m.rest(); }
+    void skip(double n, double sr) { for (int i = 0; i < used; ++i) mode[i].skip(n, sr); }
+    float power() const { float p = 0; for (int i = 0; i < used; ++i) p += mode[i].power(); return p; }
+    void still() { for (Mode& m : mode) m.re = m.im = 0; }
+    void clear() { used = 0; for (Mode& m : mode) m = Mode {}; }
 };
 
 } // namespace fourth

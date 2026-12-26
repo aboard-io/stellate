@@ -1,15 +1,19 @@
-// THE FOURTH HAND's movement (docs/FOURTH-HAND.md): an escapement lets a shaft go a tooth at a time, a spring and a
-// flywheel carry that on, two pin wheels turn, their pins lift steel tongues on one sprung comb, and a longer pin lifts a
-// hammer. No sound here: it says when each thing let go, and how hard.
+// THE FOURTH HAND's movement (docs/FOURTH-HAND.md): a weight pulls a train of gears, an escapement lets it go a tooth each
+// sixteenth, and what the arbors carry does the work: pins lift the tongues of the combs, cams lift hammers, a cross steps, a
+// differential adds two trains, a snail slides the combs. No sound here: it says when each thing let go, and how hard.
 //
-// Time. One release of the escapement is one sixteenth of the song, and 0.2 s to the watch. The movement is solved in the
-// watch's own time, so the song's tempo, the sample rate and the size of a block cannot change what it does.
-// It is worked out four releases at a time. Each piece starts from a wheel turning evenly some releases earlier, long
-// enough for that beginning to be forgotten, so any place in a song can be had without the bars before it.
+// Every arbor is a body with an angle and a speed of its own. Teeth push while they touch and never pull; what a pin or a cam
+// takes is felt all the way up to the weight, which has one force and no more. A load past that stops the train.
 //
-// Lengths are millimetres and forces are in units of one tongue bent by 1 mm.
+// Time. A release of the escapement is one sixteenth of the song, and 0.2 s to the clock. Steps lie on the song's own grid, 400
+// to a sixteenth, so its tempo, the sample rate and the size of a block cannot change what it does. Where the first wheel should
+// be is worked out from the song's place, never added up, and the escapement draws it there: so nothing drifts.
+//
+// Lengths are millimetres, and forces are in units of one tongue bent by 1 mm. A mass is that force by s2/mm. Angles are radians,
+// each arbor's forward the way it is driven.
 #pragma once
 #include "../Maths.h"
+#include "Works.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -17,302 +21,430 @@
 namespace s88 {
 namespace fourth {
 
-constexpr int WHEELS = 2, PINS = 48, TONGUES = 25, DRUM = TONGUES; // (a pin's lane: a tongue, or the hammer)
-constexpr double SECONDS = 0.2;          // one release, to the watch
-constexpr int STEPS = 400, PIECE = 4;    // steps in a release (0.5 ms), releases in a piece
-constexpr int EVERY = 16, SEEN = PIECE * STEPS / EVERY; // the movement is kept for the picture every 16th step
-constexpr double PITCH = 4;              // mm of rim to a release, the same on every wheel: they share a tooth size
+constexpr double PI_ = 3.14159265358979323846, ROUND = 2 * PI_;
+constexpr double SECONDS = 0.2;          // one release, to the clock
+constexpr int STEPS = 400;               // to a release: 0.5 ms each
+constexpr double DT = SECONDS / STEPS;
+constexpr int EVERY = STEPS / SEEN;      // the movement is kept for the picture 16 times a release
+constexpr double FIRST = 8;              // the first wheel: 16 teeth of module 1, so a tooth a release is pi mm of its rim
+constexpr double PACE = PI_ / SECONDS;   // mm/s of that rim, in time
+constexpr double PLAY = 0.05;            // mm between the teeth of a mesh, with one flank touching
+constexpr double STIFF = 40, SOFT = 0.02, WASTE = 0.015; // a tooth's spring, its loss, and what a mesh rubs away
+constexpr double SPRING = 3;             // the escapement's: force for each mm the first wheel is behind
+constexpr double HOLD = 2.5;             // it holds back with no more than this: past it the clutch on its arbor slips
+constexpr double AIR = 3e-4;             // the fly: force by the square of the first wheel's speed
+constexpr double RUB = 0.03 * 8;         // a bearing's friction, as a torque
+constexpr double GRASP = 4, GRIP = 4;    // a finger: force for each mm it is ahead of the wheel, and the most it has
 constexpr double SLOPE = 0.35;           // how steeply a pin's face climbs
-constexpr double DROP = 0.06;            // how long the shaft takes to fall one tooth, in releases
-constexpr double LEVER = 8;              // the hammer rises 8 mm for each mm of pin
-constexpr double HAMMER_GAP = 0.02;
-constexpr double WEIGHT = 1000;          // mm/s2: what is left of the hammer's weight, balanced on its arm
-constexpr double STOCK_SPRING = 40000;   // mm/s2: the hammer's spring as it comes
+constexpr double OUTER = 14.6, LANE = 0.36; // the disc: the lowest tongue's ring, and the way to the next one in
+constexpr double DROP = 0.06;            // how long a tooth takes to fall, in releases
+constexpr double LEVER = 8, HAMMER_GAP = 0.02; // the hammer rises 8 mm for each mm of step
+constexpr double WEIGHT = 1000, STOCK_SPRING = 40000; // mm/s2 on the hammer: its own weight, balanced on its arm, and its spring
+constexpr double HEAD = 2e-5;            // the hammer's mass
+constexpr double BOUNCE = 0.18;
 constexpr double HEARD = 0.004;          // a tongue bent less than this is not heard
 
-struct Pin {
-    float turn = 0, high = 0.2f;
-    int lane = 0;
-    bool operator==(const Pin& o) const { return turn == o.turn && high == o.high && lane == o.lane; }
-};
-struct Wheel { int teeth = 16, pins = 0; float start = 0; Pin pin[PINS]; };
-struct Works {
-    Wheel wheel[WHEELS];
-    double gap = 0.04;                   // from the tongues to the wheel's surface
-    double stiff = 2;                    // the comb's mounting, in tongues
-    bool clamped = false, direct = false;
-    double fly = 14;                     // how fast the flywheel swings on its spring, rad/s: heavy is slow
-    double late = 0;                     // how late every second release is, in releases (beat error)
-    double spring = STOCK_SPRING;        // the hammer's
-    // the same movement: whatever else was turned, it need not be worked out again
-    bool operator==(const Works& o) const {
-        for (int q = 0; q < WHEELS; ++q) {
-            const Wheel &a = wheel[q], &b = o.wheel[q];
-            if (a.teeth != b.teeth || a.start != b.start || a.pins != b.pins || !std::equal(a.pin, a.pin + a.pins, b.pin)) return false;
-        }
-        return gap == o.gap && stiff == o.stiff && clamped == o.clamped && direct == o.direct && fly == o.fly && late == o.late && spring == o.spring;
-    }
-};
-
-enum Kind : uint8_t { TOUCH, LIFTED, PLUCK, MISS, STRIKE, RATTLE }; // LIFTED: the comb took the tongue off its pin. RATTLE: the hammer's bounce
-struct Event {
-    double at = 0;                       // releases from the start of the song
-    double meant = 0;                    // where the pin stands on an even wheel
-    float how = 0;                       // PLUCK: mm. MISS: mm it was short by. STRIKE, RATTLE: mm/s
-    int16_t pin = 0, lane = 0;
-    uint8_t wheel = 0;
-    Kind kind = PLUCK;
-};
-struct Frame { float turned = 0, shaft = 0, comb = 0, hammer = 0; }; // releases (from the frame's own time), mm
+// a gear of N teeth, as a rim: its inertia about its own middle
+inline double gearWeighs(int teeth) { const double r = teeth / 2.; return 0.00004 * (0.3 + r / 8) * r * r; }
 
 // beat error, in degrees of a balance that swings 270: how much later than even the second of two releases comes
-inline double beatError(double degrees) {
-    return 2 * s88m::asin(std::clamp(degrees, 0., 190.) / 270) / 3.14159265358979323846;
+inline double beatError(double degrees) { return 2 * s88m::asin(std::clamp(degrees, 0., 190.) / 270) / PI_; }
+
+// THE CROSS: how far the star has turned, in turns, when its driver has made X, with a step at every whole X; and its slope
+struct Star { double at, slope; };
+inline Star star(double x, int slots) {
+    const double k = std::floor(x + 0.5), a = ROUND * (x - k), own = PI_ / slots;
+    if (std::fabs(a) >= PI_ / 2 - own) return { (k + (a < 0 ? -0.5 : 0.5)) / slots, 0 };
+    const double q = s88m::sin(own), s = s88m::sin(a), c = s88m::cos(a);
+    return { k / slots + s88m::atan2(q * s, 1 - q * c) / ROUND, q * (c - q) / (1 - 2 * q * c + q * q) };
 }
 
-struct Piece {
-    static constexpr int MOST = 640;
-    long number = -1;
-    uint32_t serial = 0;
-    int events = 0;
-    Event event[MOST];
-    Frame frame[SEEN + 1];
-};
+// the shaft of the escapement: a tooth a release, half of it either side
+inline double shaft(double t, double late) {
+    const double k = std::floor(t + 0.5);
+    double at = k - 1.5;
+    for (int i = -1; i <= 1; ++i) {
+        const double when = k + i + (std::fmod(std::fabs(k + i), 2) > 0.5 ? late : 0), x = std::clamp((t - when) / DROP + 0.5, 0., 1.);
+        at += x * x * (3 - 2 * x);
+    }
+    return at;
+}
+
+inline void Works::plan() {
+    std::fill(rate, rate + ARBORS, 0.);
+    std::fill(even, even + ARBORS, false);
+    rate[0] = 1;
+    even[0] = true;
+    for (int i = 0; i < links; ++i) {
+        Link& l = link[i];
+        if (l.kind == ADDER) { rate[l.to] = rate[l.a] * l.ka + (l.b >= 0 ? rate[l.b] * l.kb : 0); even[l.to] = even[l.a] && (l.b < 0 || even[l.b]); }
+        else if (l.kind == CROSS) { rate[l.to] = rate[l.a] / l.slots; l.base = star(-l.when, l.slots).at; }
+        else { rate[l.to] = rate[l.a] * l.ra / l.rb; even[l.to] = even[l.a]; }
+    }
+    // (light arbors have softer teeth: as stiff as steps of this size can follow, whatever is hung on what)
+    for (int i = 0; i < links; ++i) {
+        Link& l = link[i];
+        const auto gives = [&](int k, double r) { return k < 0 ? 0 : r * r / std::max(1e-5, double(weighs[k])); };
+        const double q = l.kind == CROSS ? s88m::sin(PI_ / l.slots) : 0, arm = 8;
+        const double all = l.kind == ADDER ? gives(l.a, arm * l.ka) + gives(l.b, arm * l.kb) + gives(l.to, arm) : l.kind == CROSS ? gives(l.a, arm * q / (1 - q)) + gives(l.to, arm) : gives(l.a, l.ra) + gives(l.to, l.rb);
+        l.stiff = std::min(STIFF, 0.35 / (DT * DT * std::max(1e-9, all)));
+    }
+    whole = wheel;
+    rubs = AIR * PACE * PACE;
+    for (int i = 0; i < arbors; ++i) { whole += weighs[i] * rate[i] * rate[i] / (FIRST * FIRST); rubs += RUB * std::fabs(rate[i]) / FIRST; }
+    loss = 2 * 0.9 * std::sqrt(SPRING * whole);
+    // the shaft's jumps, through a spring and a flywheel, till they are the same each time round
+    const double own = fly * fly, drag = 2 * 0.9 * fly;
+    const int most = 4 + int(std::ceil(12 / (0.9 * fly * 2 * SECONDS)));
+    double x = 0, v = 0; // (releases, and releases a second)
+    for (int turn = 0; turn < most; ++turn) for (int i = 0; i < 2 * STEPS; ++i) {
+        if (i % (2 * STEPS / WAVE) == 0) { way[i / (2 * STEPS / WAVE)] = float(x); speed[i / (2 * STEPS / WAVE)] = float(v * PI_); }
+        const double t = double(i) / STEPS;
+        v += (own * (shaft(t, late) - t - x) - drag * v) * DT;
+        x += v * DT;
+    }
+    way[WAVE] = way[0];
+    speed[WAVE] = speed[0];
+    // (it goes that much before the song, so that a pin on an even release is on it)
+    const auto at = [&](const float* q, double t) { t = std::fmod(t + 200, 2) * WAVE / 2; const int i = int(t); return q[i % WAVE] + (q[i % WAVE + 1] - q[i % WAVE]) * (t - i); };
+    double lo = -1, hi = 1;
+    for (int i = 0; i < 40; ++i) { const double mid = (lo + hi) / 2; (mid + at(way, mid) < 0 ? lo : hi) = mid; }
+    early = lo;
+    float a[WAVE + 1], b[WAVE + 1];
+    for (int i = 0; i <= WAVE; ++i) { const double t = 2. * i / WAVE; a[i] = float(at(way, t + early) + early); b[i] = at(speed, t + early); }
+    std::copy(a, a + WAVE + 1, way);
+    std::copy(b, b + WAVE + 1, speed);
+}
+
+// what is asked of it from outside, a step at a time
+struct Hand { int arbor = -1; double to = 0, far = 8; }; // a finger on an arbor's wheel, FAR mm out: where it wants that arbor, radians
 
 class Train {
 public:
-    // everything that happens in releases number * 4 .. number * 4 + 4
-    static void solve(const Works& w, long number, Piece& out) {
-        pieces(w, number, number, [&](long) -> Piece& { return out; }, [](const Piece&) {});
+    static constexpr int QUEUE = 96;
+    // ---- what has happened and is not heard yet, in order
+    Event event[QUEUE];
+    int events = 0;
+    // ---- the bodies
+    double angle[ARBORS] = {}, speed[ARBORS] = {}, comb = 0, combSpeed = 0, hammer[CAMS] = {}, hammerSpeed[CAMS] = {};
+    float load[ARBORS] = {};             // what passes to each arbor, as a share of the weight's force
+    double force = 0, worked = 0;        // the escapement's now; and the work the weight and the finger have done
+    int slid = 0, lost = 0;              // the combs; whole turns of the escape wheel it has lost or been pushed on
+    long at = 0;                         // the step to come
+    bool frozen = false;                 // the song stands still: the escapement is off its wheel, which only rubs, and a finger can turn the train
+
+    static int warm(const Works& w) { return std::clamp(int(std::ceil(10 / (std::min(w.fly, 0.9 * std::sqrt(SPRING / w.whole)) * SECONDS))), 4, 10); }
+
+    // where the first wheel goes with no load, in mm of its rim, and how fast
+    static double meant(const Works& w, long k, double* fast = nullptr, double* gains = nullptr) {
+        constexpr int each = 2 * STEPS / Works::WAVE;
+        const long in = ((k % (2 * STEPS)) + 2 * STEPS) % (2 * STEPS);
+        const int i = int(in / each);
+        const double f = double(in % each) / each;
+        if (fast) *fast = PACE + w.speed[i] + (w.speed[i + 1] - w.speed[i]) * f;
+        if (gains) *gains = (w.speed[i + 1] - w.speed[i]) / (each * DT);
+        return (double(k) / STEPS + w.way[i] + (w.way[i + 1] - w.way[i]) * f) * PI_ ;
     }
-    // several in one go, which warm up once: `place` says where each is put, `done` has it when it is there
-    template <class P, class D> static void pieces(const Works& w, long first, long last, P&& place, D&& done) {
-        Train t(w);
-        const long from = first * PIECE, lead = t.warm();
-        t.begin(from - lead);
-        for (long k = from - lead; k < from; ++k) t.release(k, nullptr, nullptr);
-        for (long number = first; number <= last; ++number) {
-            Piece& out = place(number);
-            out.number = number;
-            out.events = 0;
-            for (int k = 0; k < PIECE; ++k) t.release(number * PIECE + k, &out, out.frame + k * STEPS / EVERY);
-            out.frame[SEEN] = t.frame(double((number + 1) * PIECE));
-            // (a hammer's blow is found after the pins of its step, so one may be a place or two late. In place: the
-            // library's stable sort asks for memory, and this is the audio thread)
-            for (int i = 1; i < out.events; ++i) {
-                const Event e = out.event[i];
-                int k = i;
-                for (; k > 0 && e.at < out.event[k - 1].at; --k) out.event[k] = out.event[k - 1];
-                out.event[k] = e;
+    // every arbor where the first one has it
+    static void lay(const Works& w, double first, double* to) {
+        std::fill(to, to + ARBORS, 0.);
+        to[0] = first;
+        for (int i = 0; i < w.links; ++i) {
+            const Link& l = w.link[i];
+            if (l.kind == ADDER) to[l.to] = to[l.a] * l.ka + (l.b >= 0 ? to[l.b] * l.kb : 0);
+            else if (l.kind == CROSS) to[l.to] = ROUND * (star(to[l.a] / ROUND - l.when, l.slots).at - l.base);
+            else to[l.to] = to[l.a] * (double(l.ra) / l.rb);
+        }
+    }
+    // from an even turn at a step of the song
+    void begin(const Works& w, long k) {
+        double next[ARBORS];
+        lay(w, meant(w, k) / FIRST, angle);
+        lay(w, meant(w, k + 1) / FIRST, next);
+        for (int i = 0; i < ARBORS; ++i) speed[i] = (next[i] - angle[i]) / DT;
+        at = k;
+        events = 0;
+        lost = 0;
+        frozen = false;
+        force = worked = 0;
+        comb = combSpeed = 0;
+        std::fill(load, load + ARBORS, 0.f);
+        find(w);
+        for (int c = 0; c < CAMS; ++c) { double slope; hammer[c] = std::max(0., rise(w, c, slope)); hammerSpeed[c] = 0; }
+    }
+    // the pins and steps that come next, for where the wheels are. What a pin held it holds no more
+    void find(const Works& w) {
+        for (int q = 0; q < DISCS; ++q) {
+            const Disc& d = w.disc[q];
+            std::fill(on[q], on[q] + PINS, int8_t(-1));
+            if (d.arbor < 0 || !d.pins) continue;
+            const double u = angle[d.arbor] / ROUND;
+            pass[q] = long(std::floor(u));
+            for (next[q] = 0; next[q] < d.pins && double(pass[q]) + d.pin[next[q]].turn < u - 1e-9; ++next[q]) {}
+            if (next[q] == d.pins) { next[q] = 0; ++pass[q]; }
+        }
+        for (int c = 0; c < CAMS; ++c) {
+            const Cam& m = w.cam[c];
+            if (m.arbor < 0 || !m.falls) continue;
+            const double u = angle[m.arbor] / ROUND;
+            turn[c] = long(std::floor(u)) - 1;
+            step_[c] = 0;
+            while (edge(w, c, turn[c], step_[c]) < u - 1e-9) if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; }
+            thrown[c] = -1;
+        }
+        slid = stair(w);
+    }
+    int stair(const Works& w) const {
+        const Snail& s = w.snail;
+        if (s.arbor < 0 || !s.stairs) return 0;
+        const double u = angle[s.arbor] / ROUND + s.start + 1e-4;
+        return s.stair[std::min(s.stairs - 1, int((u - std::floor(u)) * s.stairs))];
+    }
+    void frame(const Works& w, Frame& f) const {
+        for (int i = 0; i < w.arbors; ++i) { const double u = angle[i] / ROUND; f.turn[i] = uint16_t(int((u - std::floor(u)) * 65536) & 65535); }
+        const auto small = [](double v) { return int16_t(std::clamp(v * 1000, -32000., 32000.)); };
+        f.comb = small(comb);
+        { const double t = double(at) / STEPS + w.early; f.shaft = small(frozen ? 0 : shaft(t, w.late) - t); }
+        for (int c = 0; c < CAMS; ++c) f.hammer[c] = small(hammer[c]);
+        f.slid = int8_t(slid);
+    }
+    // what is kept in it: moving, and in springs
+    double energy(const Works& w) const {
+        double e = 0.5 * w.wheel * (speed[0] * FIRST) * (speed[0] * FIRST) + 0.5 * combMass * combSpeed * combSpeed + (w.clamped ? 0 : 0.5 * w.stiff * comb * comb);
+        for (int i = 0; i < w.arbors; ++i) e += 0.5 * w.weighs[i] * speed[i] * speed[i];
+        for (int i = 0; i < w.links; ++i) { double d, v; away(w.link[i], d, v); e += 0.5 * w.link[i].stiff * d * d; }
+        for (int c = 0; c < CAMS; ++c) e += HEAD * (0.5 * hammerSpeed[c] * hammerSpeed[c] + down(w, c) * hammer[c]);
+        for (int q = 0; q < DISCS; ++q) if (w.disc[q].arbor >= 0) for (int i = 0; i < w.disc[q].pins; ++i) if (on[q][i] >= 0) { const double b = bent(w, q, i, angle[w.disc[q].arbor] / ROUND); if (b > 0) e += 0.5 * b * b; }
+        return e;
+    }
+
+    // one step of the clock: 0.5 ms, a 400th of a sixteenth
+    void step(const Works& w, const Hand& hand) {
+        double turns[ARBORS] = {}, rubs[ARBORS];
+        std::fill(rubs, rubs + w.arbors, RUB);
+        const double when = double(at) / STEPS;
+        // the escapement: what it lets through of the weight
+        double fast = 0, gains = 0;
+        if (frozen) force = std::clamp(-0.3 * w.loss * speed[0] * FIRST, -HOLD, HOLD);
+        else {
+            const double back = behind(w, &fast, &gains);
+            force = std::clamp(w.whole * gains + w.rubs + SPRING * back + w.loss * (fast - speed[0] * FIRST), -HOLD, w.pull); // (what an empty train takes, and more as it falls behind)
+            // (what it has let go is a tooth of sixteen: a whole turn behind is none)
+            if (back > 16 * PI_) --lost; else if (back < -8 * PI_) ++lost;
+        }
+        const double first = speed[0] * FIRST;
+        turns[0] += (force - AIR * first * std::fabs(first)) * FIRST;
+        worked += std::max(0., force * first) * DT;
+        // a finger
+        if (hand.arbor >= 0 && hand.arbor < w.arbors) {
+            const double r = std::max(4., hand.far), push = std::clamp(GRASP * (hand.to - angle[hand.arbor]) * r - 0.05 * speed[hand.arbor] * r, -GRIP, GRIP);
+            turns[hand.arbor] += push * r;
+            worked += std::max(0., push * r * speed[hand.arbor]) * DT;
+        }
+        // the teeth
+        for (int i = 0; i < w.links; ++i) {
+            const Link& l = w.link[i];
+            double d, v;
+            const double slope = away(l, d, v);
+            double push = l.stiff * d + SOFT * v;
+            if (l.kind == TEETH) push = d > 0 ? std::max(0., push) : d < 0 ? std::min(0., push) : 0;
+            if (l.kind == ADDER) {
+                turns[l.to] += push * ARM;
+                turns[l.a] -= push * ARM * l.ka;
+                if (l.b >= 0) turns[l.b] -= push * ARM * l.kb;
+            } else if (l.kind == CROSS) {
+                turns[l.to] += push * ARM;
+                turns[l.a] -= push * ARM * slope;
+            } else {
+                turns[l.a] -= push * l.ra;
+                turns[l.to] += push * l.rb;
+                rubs[l.a] += WASTE * std::fabs(push) * l.ra;
+                rubs[l.to] += WASTE * std::fabs(push) * l.rb;
             }
-            done(static_cast<const Piece&>(out));
+            const double share = std::fabs(push * (l.kind == TEETH || l.kind == CHAIN ? l.rb : ARM) * w.rate[l.to]) / (w.pull * FIRST);
+            load[l.to] = float(std::max(share, load[l.to] * 0.997));
         }
-    }
-    // the same with no pieces: from a release to another in one go, to compare
-    template <class F> static void through(const Works& w, long from, long to, Piece& scratch, F&& tell) {
-        Train t(w);
-        const long lead = t.warm();
-        t.begin(from - lead);
-        for (long k = from - lead; k < from; ++k) t.release(k, nullptr, nullptr);
-        for (long k = from; k < to; ++k) {
-            scratch.events = 0;
-            t.release(k, &scratch, nullptr);
-            for (int i = 0; i < scratch.events; ++i) tell(scratch.event[i]);
+        // what the pins bear on, with the discs and the combs where they are
+        double lift = 0;
+        for (int q = 0; q < DISCS; ++q) {
+            const Disc& d = w.disc[q];
+            if (d.arbor < 0 || !d.pins) continue;
+            const double u = angle[d.arbor] / ROUND;
+            int i = next[q];
+            long p = pass[q];
+            for (int n = 0; n < d.pins; ++n) {
+                const Pin& pin = d.pin[i];
+                const double r = OUTER - LANE * pin.lane, x = (u - double(p) - pin.turn) * ROUND * r;
+                if (x < -1.2) break;
+                const double b = x < -pin.high / SLOPE ? -1 : pin.high + SLOPE * x - w.gap - comb;
+                if (b > 0) {
+                    if (on[q][i] < 0) {
+                        const int lane = pin.lane + slid;
+                        if (lane >= 0 && lane < TONGUES) { on[q][i] = int8_t(lane); say(when, double(p) + pin.turn, w, d.arbor, TOUCH, 0, pin.id, lane, q); }
+                    }
+                    if (on[q][i] >= 0) { lift += b; turns[d.arbor] -= b * SLOPE * r; }
+                } else if (on[q][i] >= 0) { say(when, double(p) + pin.turn, w, d.arbor, LIFTED, 0, pin.id, on[q][i], q); on[q][i] = -1; }
+                if (++i == d.pins) { i = 0; ++p; }
+            }
         }
-    }
-    int warm() const { return w.direct ? 4 : std::clamp(int(std::ceil(20 / (w.fly * SECONDS))), 6, 24); }
-
-private:
-    struct Near { const Pin* pin; int16_t index; uint8_t wheel; bool on, done; double meant, edge, high, from; };
-
-    explicit Train(const Works& works) : w(works) {
-        const double k = w.stiff;
-        mass = 2 / (90. * 90.); // (on a mounting of two tongues it swings 14 times a second)
-        loss = 2 * 0.35 * std::sqrt(k * mass);
-        drag = 2 * 0.9 * w.fly;
-        // the governor holds the wheels this far behind the shaft, so the watch is set that much ahead of the song
-        lag = w.direct ? 0 : drag / (w.fly * w.fly * SECONDS);
-        set = w.direct ? 0 : behind();
-        // (a stock blow from 2 mm lands on time: thrown up a little as the pin lets go, then down)
-        const double up = LEVER * SLOPE * PITCH / SECONDS, down = WEIGHT + STOCK_SPRING;
-        early = (up / down + std::sqrt(2 * (2 + up * up / down / 2) / down)) / SECONDS;
-    }
-    // The shaft goes by jumps, and the flywheel rounds them off, so it passes the moment of a release a little late, later
-    // when the releases are uneven. That much is known beforehand and is set right on the arbor: a pin alone on an even
-    // release lets go on it. What the pins themselves cost is not. (The jumps as sines, each through spring and flywheel)
-    double behind() const {
-        constexpr double PI = 3.14159265358979323846;
-        const double own = w.fly * w.fly;
-        double late = w.late / 2;
-        for (int m = 1; m <= 12; ++m) { // (of two releases)
-            const double by = PI * m / SECONDS, a = own - by * by, b = drag * by, size = a * a + b * b;
-            const double re = own * a / size, im = -own * b / size;
-            const double ahead = s88m::cos(PI * m * lag), by_ = s88m::sin(PI * m * lag); // (the watch is ahead)
-            if (m % 2 == 0) late -= 2 / (PI * m) * (re * by_ + im * ahead);
-            // each second tooth missing for as long as it is late
-            const double x = PI * m, sign = m % 2 ? -1 : 1;
-            const double c = -sign * s88m::sin(x * w.late) / x, d = sign * (1 - s88m::cos(x * w.late)) / x;
-            late -= (c * ahead - d * by_) * re - (c * by_ + d * ahead) * im;
-        }
-        return late;
-    }
-    void begin(long k) {
-        turned = double(k);
-        speed = 1 / SECONDS;
-        comb = combSpeed = hammer = hammerSpeed = 0;
-        many = 0;
-        for (auto& row : given) std::fill(row, row + PINS, -1e300);
-    }
-    double shaft(double t) { // the released shaft: one tooth a release, half of it either side
-        const double k = std::floor(t + 0.5);
-        if (k != tooth) {
-            tooth = k;
-            for (int i = 0; i < 3; ++i) falls[i] = k + i - 1 + (std::fmod(std::fabs(k + i - 1), 2) > 0.5 ? w.late : 0);
-        }
-        double at = k - 1.5;
-        for (const double when : falls) {
-            const double x = std::clamp((t - when) / DROP + 0.5, 0., 1.);
-            at += x * x * (3 - 2 * x);
-        }
-        return at;
-    }
-    double wheelAt() const { return turned + set; }
-    Frame frame(double t) { return { float(wheelAt() - t), float(shaft(t + lag) - t), float(comb), float(hammer) }; }
-
-    // the pins that may reach the comb while the wheel goes from here to two releases on
-    void gather() {
-        const double here = wheelAt(), to = here + 2.6;
-        int kept = 0;
-        for (int i = 0; i < many; ++i) if (!near[i].done) near[kept++] = near[i];
-        many = kept;
-        reached = 0;
-        soonest = 1e300;
-        for (int q = 0; q < WHEELS; ++q) {
-            const Wheel& g = w.wheel[q];
-            for (int i = 0; i < g.pins; ++i) {
-                const Pin& p = g.pin[i];
-                const double early_ = p.lane == DRUM ? early : 0;
-                const double first = (double(p.turn) - double(g.start)) * g.teeth;
-                for (double n = std::max(given[q][i] + 1, std::floor((here - first) / g.teeth)); ; n += 1) {
-                    const double meant = first + n * g.teeth, edge = meant - early_;
-                    if (edge > to) break;
-                    if (edge <= here) continue; // (it has let go)
-                    if (many == NEAR) break;
-                    given[q][i] = n;
-                    near[many++] = { &p, int16_t(i), uint8_t(q), false, false, meant, edge, double(p.high), edge - double(p.high) / (SLOPE * PITCH) };
+        // the hammers: on their cams, or on their way down
+        for (int c = 0; c < CAMS; ++c) {
+            const Cam& m = w.cam[c];
+            if (m.arbor < 0 || !m.falls) { hammer[c] = 0; continue; }
+            double slope;
+            const double top = rise(w, c, slope), g = down(w, c);
+            if (top > 0 && hammer[c] <= top) {
+                hammer[c] = top;
+                hammerSpeed[c] = 0;
+                bounced[c] = false;
+                turns[m.arbor] -= HEAD * g * slope;
+            } else if (hammer[c] > 0 || hammerSpeed[c] != 0) {
+                const double was = hammer[c];
+                hammerSpeed[c] -= g * DT;
+                hammer[c] += hammerSpeed[c] * DT;
+                if (hammer[c] <= 0) {
+                    const double f = std::clamp(was / std::max(1e-12, was - hammer[c]), 0., 1.), v = -hammerSpeed[c];
+                    if (v > 15 && thrown[c] >= 0) say(when + f / STEPS, thrownAt[c], w, m.arbor, bounced[c] ? RATTLE : STRIKE, v, m.fall[thrown[c]].id, DRUM, c);
+                    hammer[c] = 0;
+                    hammerSpeed[c] = v * BOUNCE > 95 ? v * BOUNCE : 0; // (a stiff spring rattles)
+                    bounced[c] = true;
                 }
             }
         }
-        reach(here);
-    }
-    // the pins whose faces have come to the tongues, in their order: the rest need no looking at till the next does
-    void reach(double here) {
-        if (here < soonest && reached > 0) return;
-        reached = 0;
-        soonest = 1e300;
-        for (int i = 0; i < many; ++i) {
-            if (near[i].done) continue;
-            if (near[i].from <= here) live[reached++] = int16_t(i);
-            else soonest = std::min(soonest, near[i].from);
-        }
-    }
-    void say(Piece* out, double at, const Near& n, Kind kind, double how) const {
-        if (!out || out->events >= Piece::MOST) return;
-        out->event[out->events++] = { at, n.meant, float(how), n.index, int16_t(n.pin->lane), n.wheel, kind };
-    }
-
-    void release(long k, Piece* out, Frame* frames) {
-        gather();
-        for (int i = 0; i < STEPS; ++i) {
-            const double t = double(k) + double(i) / STEPS;
-            if (frames && i % EVERY == 0) frames[i / EVERY] = frame(t);
-            step(t, out);
-        }
-    }
-    void step(double t, Piece* out) {
-        constexpr double dt = SECONDS / STEPS;
-        const double was = wheelAt();
-        double push = 0, lift = 0, top = -1;
-        // what each pin bears on, with the wheel and the comb where they are
-        for (int i = 0; i < reached; ++i) {
-            Near& n = near[live[i]];
-            if (n.done) continue;
-            const double x = (was - n.edge) * PITCH;
-            if (x < -n.high / SLOPE) continue;
-            const double z = n.high + SLOPE * x;
-            if (n.pin->lane == DRUM) { top = std::max(top, LEVER * (z - HAMMER_GAP)); continue; }
-            const double bent = z - w.gap - comb;
-            if (bent > 0) {
-                push += bent;
-                if (!n.on) { n.on = true; say(out, t, n, TOUCH, 0); }
-            } else if (n.on) { n.on = false; say(out, t, n, LIFTED, 0); }
-        }
-        // the hammer: on its pin, or on its way down
-        const double force = WEIGHT + w.spring;
-        if (top > 0 && hammer <= top) {
-            hammerSpeed = std::max(0., (top - hammer) / dt);
-            hammerSpeed = std::min(hammerSpeed, 200.);
-            bounced = false;
-            hammer = top;
-            lift = LEVER * force * HAMMER_LOAD;
-        } else if (hammer > 0 || hammerSpeed != 0) {
-            const double before = hammer;
-            hammerSpeed -= force * dt;
-            hammer += hammerSpeed * dt;
-            if (hammer <= 0) {
-                const double f = std::clamp(before / std::max(1e-12, before - hammer), 0., 1.), v = -hammerSpeed;
-                Near n = last;
-                if (v > 15) say(out, t + f / STEPS, n, bounced ? RATTLE : STRIKE, v);
-                hammer = 0;
-                hammerSpeed = v * BOUNCE > 95 ? v * BOUNCE : 0; // (a stiff spring rattles)
-                bounced = true;
-            }
-        }
-        // the comb
+        // the combs, on one mounting
         const double combWas = comb;
         if (w.clamped) comb = combSpeed = 0;
         else {
-            combSpeed += (push - w.stiff * comb - loss * combSpeed) / mass * dt;
-            comb += combSpeed * dt;
+            combSpeed += (lift - w.stiff * comb - 2 * 0.35 * std::sqrt(w.stiff * combMass) * combSpeed) / combMass * DT;
+            comb += combSpeed * DT;
             if (comb < -0.8 * w.gap) { comb = -0.8 * w.gap; combSpeed = std::max(0., combSpeed); }
         }
-        // the wheels
-        if (w.direct) turned = shaft(t + 1. / STEPS);
-        else {
-            // The pins' pull winds the drive's spring back. The spring stiffens as it winds: a third of a tooth at most, or
-            // a full chord would keep a light wheel waiting for the next release
-            const double heavy = w.fly * w.fly, pull = push + lift;
-            const double held = pull > 0 ? MOST_HELD * (1 - s88m::exp(-LOAD * SLOPE * pull / MOST_HELD)) : 0;
-            speed += (heavy * (shaft(t + lag) - turned) - drag * speed - heavy * held) * dt;
-            speed = std::max(0., speed);
-            turned += speed * dt;
+        // the arbors
+        for (int i = 0; i < w.arbors; ++i) {
+            const double own = w.weighs[i] + (i == 0 ? w.wheel * FIRST * FIRST : 0), rub = rubs[i] / own * DT;
+            double v = speed[i] + turns[i] / own * DT;
+            v = v > rub ? v - rub : v < -rub ? v + rub : 0;
+            speed[i] = v;
         }
-        // what a pin let go of on the way
-        const double is = wheelAt();
-        if (is >= soonest) reach(is);
-        for (int i = 0; i < reached; ++i) {
-            Near& n = near[live[i]];
-            if (n.done || n.edge > is) continue;
-            const double f = is > was ? std::clamp((n.edge - was) / (is - was), 0., 1.) : 1;
-            n.done = true;
-            if (n.pin->lane == DRUM) { last = n; continue; }
-            const double bent = n.high - w.gap - (combWas + (comb - combWas) * f);
-            say(out, t + f / STEPS, n, bent > HEARD ? PLUCK : MISS, std::fabs(bent));
+        // (a click on each cam's arbor, and on the first while a finger is at it: they do not go back)
+        if (hand.arbor >= 0 || frozen) speed[0] = std::max(0., speed[0]);
+        for (const Cam& m : w.cam) if (m.arbor >= 0) speed[m.arbor] = std::max(0., speed[m.arbor]);
+        // what let go on the way
+        for (int q = 0; q < DISCS; ++q) {
+            const Disc& d = w.disc[q];
+            if (d.arbor < 0 || !d.pins) continue;
+            const double was = angle[d.arbor] / ROUND, is = was + speed[d.arbor] * DT / ROUND;
+            for (int n = 0; n < d.pins; ++n) {
+                const Pin& pin = d.pin[next[q]];
+                const double here = double(pass[q]) + pin.turn;
+                if (here > is) break;
+                const double f = is > was ? std::clamp((here - was) / (is - was), 0., 1.) : 1;
+                const double b = pin.high - w.gap - (combWas + (comb - combWas) * f);
+                int8_t& held = on[q][next[q]];
+                say(when + f / STEPS, here, w, d.arbor, held >= 0 && b > HEARD ? PLUCK : MISS, std::fabs(b), pin.id, held >= 0 ? held : pin.lane + slid, q);
+                held = -1;
+                if (++next[q] == d.pins) { next[q] = 0; ++pass[q]; }
+            }
+            // (turned back by a finger: the pins slide back under their tongues)
+            for (int n = 0; n < d.pins && speed[d.arbor] < 0; ++n) {
+                const int back = next[q] ? next[q] - 1 : d.pins - 1;
+                if (double(pass[q] - (next[q] ? 0 : 1)) + d.pin[back].turn <= is + 1e-7) break;
+                if (!next[q]) --pass[q];
+                next[q] = back;
+            }
         }
+        for (int c = 0; c < CAMS; ++c) {
+            const Cam& m = w.cam[c];
+            if (m.arbor < 0 || !m.falls) continue;
+            const double is = (angle[m.arbor] + speed[m.arbor] * DT) / ROUND;
+            for (int n = 0; n < m.falls && edge(w, c, turn[c], step_[c]) <= is; ++n) {
+                thrown[c] = int8_t(step_[c]);
+                thrownAt[c] = double(turn[c]) + m.fall[step_[c]].turn;
+                if (++step_[c] == m.falls) { step_[c] = 0; ++turn[c]; }
+            }
+        }
+        for (int i = 0; i < w.arbors; ++i) angle[i] += speed[i] * DT;
+        slid = stair(w);
+        ++at;
     }
+    // how far the first wheel is from where the escapement has it go, mm of its rim
+    double behind(const Works& w, double* fast = nullptr, double* gains = nullptr) const { return meant(w, at, fast, gains) + lost * (16 * PI_) - angle[0] * FIRST; }
+    // something still moves
+    bool moves(const Works& w) const {
+        for (int i = 0; i < w.arbors; ++i) if (std::fabs(speed[i]) > 1e-3) return true;
+        for (double v : hammerSpeed) if (v != 0) return true;
+        return std::fabs(combSpeed) > 0.05;
+    }
+    // the oldest of what has happened has been heard
+    void heard(int n) { n = std::min(n, events); std::copy(event + n, event + events, event); events -= n; }
 
-    // How much a bent tongue holds the flywheel back, and the hammer's spring: against the drive's own spring, in releases
-    static constexpr double LOAD = 4, HAMMER_LOAD = 6e-7, MOST_HELD = 0.34;
-    static constexpr double BOUNCE = 0.18;
-    static constexpr int NEAR = 160;
-    const Works& w;
-    double mass = 0, loss = 0, drag = 0, lag = 0, set = 0, early = 0;
-    double turned = 0, speed = 0, comb = 0, combSpeed = 0, hammer = 0, hammerSpeed = 0;
-    Near near[NEAR], last {};
-    int many = 0, reached = 0;
-    int16_t live[NEAR];
-    double soonest = 0, tooth = -1e300, falls[3] = {}, given[WHEELS][PINS]; // given: the last turn of each pin that is in `near`
-    bool bounced = false;
+private:
+    static constexpr double ARM = 8;     // the length at which a cross and a differential push
+    static constexpr double combMass = 2 / (90. * 90.); // (on a mounting of two tongues it swings 14 times a second)
+    static double down(const Works& w, int c) { return WEIGHT + STOCK_SPRING * w.cam[c].spring; }
+    // how far a link's teeth are pressed into one another, mm (0 in the play between them), and how fast; a cross's slope
+    double away(const Link& l, double& d, double& v) const {
+        if (l.kind == ADDER) {
+            d = (angle[l.a] * l.ka + (l.b >= 0 ? angle[l.b] * l.kb : 0) - angle[l.to]) * ARM;
+            v = (speed[l.a] * l.ka + (l.b >= 0 ? speed[l.b] * l.kb : 0) - speed[l.to]) * ARM;
+            return 0;
+        }
+        if (l.kind == CROSS) {
+            const Star s = star(angle[l.a] / ROUND - l.when, l.slots);
+            d = (ROUND * (s.at - l.base) - angle[l.to]) * ARM;
+            v = (speed[l.a] * s.slope - speed[l.to]) * ARM;
+            return s.slope;
+        }
+        d = angle[l.a] * l.ra - angle[l.to] * l.rb;
+        v = speed[l.a] * l.ra - speed[l.to] * l.rb;
+        if (l.kind == TEETH && d < 0) d = d < -PLAY ? d + PLAY : 0;
+        return 0;
+    }
+    // where a step of a cam lets go, in its arbor's turns: before its moment by as long as the hammer falls
+    static double edge(const Works& w, int c, long t, int i) {
+        const Cam& m = w.cam[c];
+        const double high = LEVER * std::max(0., double(m.fall[i].high) - HAMMER_GAP), falls = std::sqrt(2 * high / (WEIGHT + STOCK_SPRING)) / SECONDS;
+        return double(t) + m.fall[i].turn - falls * w.rate[m.arbor] / 16;
+    }
+    // how high a cam has its hammer, and its slope there, mm for a radian: gently from the last step, steepest before the next
+    double rise(const Works& w, int c, double& slope) const {
+        const Cam& m = w.cam[c];
+        slope = 0;
+        if (m.arbor < 0 || !m.falls) return -1;
+        const int i = step_[c], b = i ? i - 1 : m.falls - 1;
+        const double to = edge(w, c, turn[c], i), from = edge(w, c, i ? turn[c] : turn[c] - 1, b), wide = std::max(1e-4, to - from);
+        const double x = std::clamp((angle[m.arbor] / ROUND - from) / wide, 0., 1.), high = LEVER * m.fall[i].high, top = high * x * x - LEVER * HAMMER_GAP;
+        if (top <= 0) return 0; // (the cam is short of its lever yet)
+        slope = 2 * high * x / (wide * ROUND);
+        return top;
+    }
+    double bent(const Works& w, int q, int i, double u) const {
+        const Pin& pin = w.disc[q].pin[i];
+        double x = u - pin.turn; // (the pin that is on is the nearest of them)
+        x = (x - std::floor(x + 0.5)) * ROUND * (OUTER - LANE * pin.lane);
+        return pin.high + SLOPE * x - w.gap - comb;
+    }
+    void say(double t, double turned, const Works& w, int arbor, Kind kind, double how, int pin, int lane, int wheel) {
+        if (events == QUEUE) return;
+        Event e;
+        e.at = t;
+        e.meant = w.even[arbor] && w.rate[arbor] > 0 ? turned * 16 / w.rate[arbor] : t;
+        e.how = float(how);
+        e.dice = uint32_t(int64_t(std::floor(turned * 977 + 0.5)) * 31 + pin);
+        e.pin = int16_t(pin);
+        e.lane = int16_t(lane);
+        e.wheel = uint8_t(wheel);
+        e.kind = kind;
+        // (two in one step may be told in the other order)
+        int i = events++;
+        for (; i > 0 && t < event[i - 1].at; --i) event[i] = event[i - 1];
+        event[i] = e;
+    }
+    long pass[DISCS] = {}, turn[CAMS] = {};
+    int next[DISCS] = {}, step_[CAMS] = {};
+    int8_t on[DISCS][PINS] = {}, thrown[CAMS] = {}; // on: the tongue a pin has, or -1
+    double thrownAt[CAMS] = {};
+    bool bounced[CAMS] = {};
 };
 
 } // namespace fourth
