@@ -2,9 +2,9 @@
 // STELLATE 88: how a part comes back. A song says things twice, and players who say a thing twice do not say it the same way:
 // the bass walks where it stood, the tune is broken into quicker notes, the chords leave room. A genre says what its players do:
 //   returns: {lead: ["divisions", "runs"], bass: "walks", chords: "room", counter: "sixths"}
-// one word for the first time a part comes back, the next for the second. After the last it is plain once and starts again.
+// one word for the first time a part comes back, the next for the second. The last word is for every time after that.
 // What is played is worked out from what was written, by rules a player would know. Nothing here throws dice.
-//   again(bars, secs)        which stretches of a part are an earlier stretch over again, and for which time
+//   again(bars, secs, tune)   which stretches of a part are an earlier stretch over again, and for which time
 //   play(bars, returns, c)   the four's bars, changed where they come back
 //   harmonised(H, secs, returns)   harmony: "relative": other chords the second time; turn: true: a bar that leads there
 // A seat beside the four names another of its own ways (company.js). No screen, no engine: notes in, notes out.
@@ -25,6 +25,7 @@ const WAYS = {
     lower: 'An octave down',
   },
   bass: {
+    leads: 'The last bar of each four walks by step into the next',
     walks: 'A step at a time into each new chord',
     moves: 'Through the notes of the chord, and by step into the next',
     climbs: 'The last bar of each four in the same rhythm, up through the chord',
@@ -36,9 +37,12 @@ const WAYS = {
     higher: 'The same strokes, each chord turned over: its lowest note on top',
     counter: 'A slow line of its own against the tune, after the first beat',
     replies: 'It says the end of the tune again where the tune breathes',
+    swaps: 'Where it has the tune: as the lead would',
+    divisions: 'Where it has the tune: as the lead would',
+    runs: 'Where it has the tune: as the lead would',
   },
   drums: {
-    lifts: 'The last bar of each four without the kick, and into the next with a roll',
+    lifts: 'The last bar of each eight without the kick, and into the next with a roll',
   },
 };
 
@@ -52,28 +56,30 @@ function stretches(secs) {
     return out;
   });
 }
-const said = l => new Set((l || []).map(x => x.s + ' ' + x.n));
-/** how much of one stretch is in another, note for note (0 to 1) */
-function alike(bars, a, b) {
-  let both = 0, all = 0;
-  for (let k = 0; k < Math.min(a.n, b.n); ++k) {
-    const x = said(bars[a.from + k]), y = said(bars[b.from + k]); let same = 0;
-    for (const n of x) if (y.has(n)) ++same;
-    both += same; all += x.size + y.size - same;
-  }
-  return all ? both / all : 0;
+/** whether one stretch is another over again: half its notes or more. A tune is known by its rhythm too, when some of its notes are others */
+function alike(bars, a, b, tune) {
+  const share = of => {
+    let both = 0, all = 0;
+    for (let k = 0; k < Math.min(a.n, b.n); ++k) {
+      const x = new Set((bars[a.from + k] || []).map(of)), y = new Set((bars[b.from + k] || []).map(of)); let same = 0;
+      for (const n of x) if (y.has(n)) ++same;
+      both += same; all += x.size + y.size - same;
+    }
+    return all ? both / all : 0;
+  };
+  const notes = share(x => x.s + ' ' + x.n); return notes >= 0.5 || (tune && notes + share(x => x.s) >= 1.4);
 }
 /** the stretches that are an earlier one over again: [{from, n, nth: 1 for the first time it comes back}] */
-function again(bars, secs) {
+function again(bars, secs, tune) {
   const l = stretches(secs), nth = l.map(() => 0), out = [];
   l.forEach((s, i) => {
-    let was = -1; for (let j = i - 1; j >= 0 && was < 0; --j) if (alike(bars, s, l[j]) >= 0.5) was = j;
+    let was = -1; for (let j = i - 1; j >= 0 && was < 0; --j) if (alike(bars, s, l[j], tune)) was = j;
     if (was >= 0) { nth[i] = nth[was] + 1; out.push({ ...s, nth: nth[i] }); }
   });
   return out;
 }
-/** the word for the nth time, or '' for as it was */
-const wordFor = (words, nth) => { const l = [].concat(words || []); return l[(nth - 1) % (l.length + 1)] || ''; };
+/** the word for the nth time, or '' for as it was. The last one stays */
+const wordFor = (words, nth) => { const l = [].concat(words || []), w = l[Math.min(nth, l.length) - 1]; return w === 'plain' ? '' : w || ''; };
 
 // ---- notes
 /** what the ways work with. c: {N, BT, starts, key, scale, H, secs, range(m), ms a step} */
@@ -116,6 +122,14 @@ const inside = s => Array.from({ length: s.n }, (_, k) => s.from + k);
 /** the shortest even note a player has time for here: half a beat, or a quarter of it in a slow song */
 const quick = (c, least) => { for (const u of [1, 2, 3].filter(u => c.BT % u === 0)) if (u * c.ms >= least) return u; return c.BT; };
 
+/** a player with the tune who is not the lead: the bars in which he has one note at a time, changed as the lead would change them */
+function asTune(way) {
+  return (c, bars, s, m) => {
+    const one = b => bars[m][b].length && new Set(bars[m][b].map(x => x.s)).size === bars[m][b].length, all = inside(s).filter(b => bars[m][b].length);
+    if (!all.length || !all.every(one)) return;
+    const his = [bars[0], bars[1], bars[2], bars[m]]; DO.lead[way]({ ...c, range: q => c.range(q === 3 ? m : q) }, his, s);
+  };
+}
 const DO = {
   lead: {
     divisions(c, bars, s) { broken(c, 3, bars[3], inside(s), Math.max(quick(c, 110), c.BT % 3 ? c.BT >> 1 || 1 : c.BT / 3), b => (b - s.from) % 4 > 1); },
@@ -144,8 +158,9 @@ const DO = {
     lower(c, bars, s) { shift(c, bars, s, -12); },
   },
   bass: {
-    walks(c, bars, s) { walk(c, bars, s, false); },
-    moves(c, bars, s) { walk(c, bars, s, true); },
+    leads(c, bars, s) { walk(c, bars, s, k => k % 4 === 3); },
+    walks(c, bars, s) { walk(c, bars, s, () => true); },
+    moves(c, bars, s) { walk(c, bars, s, () => true, true); },
     climbs(c, bars, s) {
       const H = hand(c, 1);
       for (const b of inside(s)) if ((b - s.from) % 4 === 3) {
@@ -192,12 +207,13 @@ const DO = {
       }
     },
     replies(c, bars, s) { reply(c, bars, s, 2); },
+    swaps: asTune('swaps'), divisions: asTune('divisions'), runs: asTune('runs'),
   },
   drums: {
     lifts(c, bars, s) {
       const [KICK, SNARE] = [0, 1];
       for (const b of inside(s)) {
-        if ((b - s.from) % 4 !== 3 || !bars[0][b].length) continue;
+        if ((b - s.from) % 8 !== 7 || !bars[0][b].length) continue;
         const back = bars[0][b].some(x => x.n === 2) ? 2 : SNARE, from = c.N - c.BT;
         bars[0][b] = bars[0][b].filter(x => x.n !== KICK || !x.s);
         for (let q = from; q < c.N; ++q) if (!bars[0][b].some(x => x.s === q && x.n === back)) bars[0][b].push({ s: q, n: back, l: 1, v: 62 + (q - from) * 9, o: 0 });
@@ -211,11 +227,11 @@ function shift(c, bars, s, by) {
   const [lo, hi] = c.range(3), l = inside(s).flatMap(b => bars[3][b]);
   if (l.every(x => x.n + by >= lo && x.n + by <= hi)) l.forEach(x => { x.n += by; });
 }
-/** the bass on its way: by step over the last two beats before a new chord; `on`: through the chord's notes before that */
-function walk(c, bars, s, on) {
+/** the bass on its way: by step over the last two beats before a new chord, in the bars asked for; `on`: through the chord's notes before that */
+function walk(c, bars, s, which, on = false) {
   const H = hand(c, 1), beats = c.N / c.BT, unit = beats < 3 ? c.BT / 2 : c.BT, two = c.N - 2 * unit;
   for (const b of inside(s)) {
-    const row = byStep(bars[1][b]); if (!row.length || !c.H[b + 1]) continue;
+    const row = byStep(bars[1][b]); if (!row.length || !c.H[b + 1] || !which(b - s.from)) continue;
     const now = H.pcs(b, two), to = H.pcs(b + 1, 0), first = row[0]; if (!now.length || !to.length) continue;
     if (now[0] !== to[0]) {
       const goal = H.near(to[0], first.n), up = first.n < goal ? 1 : -1, way = [H.step(goal, -2 * up), H.step(goal, -up)];
@@ -243,19 +259,22 @@ function play(bars, returns, c) {
   const was = bars.map(l => l.map(b => (b || []).map(x => ({ ...x })))), told = [];
   for (const m of [0, 2, 1, 3]) {
     const words = returns[SEATS[m]]; if (!words) continue;
-    for (const s of again(was[m], c.secs)) {
+    for (const s of again(was[m], c.secs, m === 3)) {
       const way = wordFor(words, s.nth); if (!way) continue;
       for (const q of [0, 1, 2, 3]) for (const b of inside(s)) bars[q][b] = (bars[q][b] || []).map(x => ({ ...x }));   // (bars may be shared)
-      DO[SEATS[m]][way](c, bars, s); told.push({ seat: SEATS[m], from: s.from, bars: s.n, way });
+      DO[SEATS[m]][way](c, bars, s, m); told.push({ seat: SEATS[m], from: s.from, bars: s.n, way });
     }
   }
   return told;
 }
-/** a player's bars beside the four: another of the ways it knows, where it comes back. make(way) is all its bars that way */
-function beside(own, words, secs, make) {
-  const made = new Map(), out = own.slice();
-  for (const s of again(own, secs)) {
+/** a player's bars beside the four: another of the ways it knows, where it comes back, or its tune changed as the lead would. make(way) is
+ * all its bars that way, where it has such ways; m: the seat of the four whose range it has; tune: the tune he follows, whose returns are his */
+function beside(own, words, c, m, make, tune) {
+  const made = new Map(), out = own.map(b => (b || []).map(x => ({ ...x }))), secs = c.secs;
+  for (const s of again(tune || own, secs, m === 3)) {
     const way = wordFor(words, s.nth); if (!way) continue;
+    if (Object.hasOwn(DO.lead, way)) { const four = [[], [], [], []]; four[m] = out; asTune(way)(c, four, s, m); continue; }
+    if (!make) continue;
     if (!made.has(way)) made.set(way, make(way));
     for (const b of inside(s)) out[b] = made.get(way)[b] || [];
   }
@@ -277,7 +296,10 @@ function put(h, r, { half = false, major = false } = {}) {
 const plainBar = h => h && !h.split && !h.a && h.mode.length === 7;
 const HARMONY = {
   /** home and the fourth give way to the chord a third under them, in the second half of each phrase */
-  relative(H, s) { for (let k = 0; k < s.bars - 1; ++k) { const h = H[s.start + k]; if (k % 4 > 1 && plainBar(h) && (h.r === 0 || h.r === 3)) put(h, mod(h.r - 2, 7)); } },
+  relative(H, s) {
+    let end = s.bars - 1; const last = H[s.start + end].r; while (end > 0 && H[s.start + end].r === last) --end;   // (it ends where it ended)
+    for (let k = 0; k <= end; ++k) { const h = H[s.start + k]; if (k % 4 > 1 && plainBar(h) && (h.r === 0 || h.r === 3)) put(h, mod(h.r - 2, 7)); }
+  },
   /** the last four bars go down by step from home to the fifth, and wait there */
   descends(H, s) { if (s.bars < 8 || !plainBar(H[s.start])) return; [0, 6, 5, 4].forEach((r, i) => put(H[s.start + s.bars - 4 + i], r, { major: r === 4 })); },
   /** each new chord through the chord a fifth over it, in the half bar before */
@@ -315,7 +337,10 @@ function harmonised(H, secs, returns) {
   return H;
 }
 
-const Returns = { WAYS, again, play, beside, harmonised, wordFor };
+/** the ways of a tune that any player who has one can take */
+const TUNE = { swaps: WAYS.lead.swaps, divisions: WAYS.lead.divisions, runs: WAYS.lead.runs };
+
+const Returns = { WAYS, TUNE, again, play, beside, harmonised, wordFor };
 root.S88Returns = Returns;
 if (typeof module !== 'undefined') module.exports = Returns;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -16,16 +16,18 @@ const ranges = [[0, 7], [28, 55], [45, 76], [59, 96]], place = () => { const h =
   company: (way, bars, range) => Co.compose('LEAD', way, { seed: 7, bars, secs, total: 32, N, BT: 4, starts: [0, 4, 8, 12], key: 0, scale, chords: h.map(x => [x.pc, x.pc2]), range }) }; };
 
 assert.deepEqual(R.again(four()[3], secs).map(s => [s.from, s.n, s.nth]), [[8, 8, 1], [16, 8, 2]]);
-assert.deepEqual([1, 2, 3, 4].map(n => R.wordFor(['walks', 'moves'], n)), ['walks', 'moves', '', 'walks']);
-ok('a part that comes back is found, an ending is not one, and the words come round with a plain time between');
+assert.deepEqual([1, 2, 3, 4].map(n => R.wordFor(['walks', '', 'moves'], n)), ['walks', '', 'moves', 'moves']);
+ok('a part that comes back is found, an ending is not one, and the last word stays');
 
 const seats = ['drums', 'bass', 'chords', 'lead'];
 for (const [m, seat] of seats.entries()) for (const way of Object.keys(R.WAYS[seat])) {
-  const was = four(), a = four(), b = four(); R.play(a, { [seat]: [way] }, place()); R.play(b, { [seat]: [way] }, place()); assert.deepEqual(a, b, way + ' is the same each time');
+  const words = { [seat]: [way, ''] }, was = four(), a = four(), b = four(); R.play(a, words, place()); R.play(b, words, place()); assert.deepEqual(a, b, way + ' is the same each time');
   for (const q of [0, 1, 2, 3]) for (const k of [...Array(8).keys(), ...Array.from({ length: 16 }, (_, i) => 16 + i)]) assert.deepEqual(a[q][k], was[q][k], way + ' leaves the first time, the plain time and the ending alone');
-  if (!['room', 'higher'].includes(way) || seat === 'lead') assert.notDeepEqual(a[m].slice(8, 16), was[m].slice(8, 16), seat + ' ' + way + ' changes what comes back');
+  if (seat === 'lead' || !['room', 'higher', ...Object.keys(R.TUNE)].includes(way)) assert.notDeepEqual(a[m].slice(8, 16), was[m].slice(8, 16), seat + ' ' + way + ' changes what comes back');
   for (const q of [1, 2, 3]) for (const x of a[q].flat()) assert.ok(Number.isInteger(x.n) && x.n >= ranges[q][0] && x.n <= ranges[q][1] && x.s >= 0 && x.s < N && x.l >= 1 && x.s + x.l <= N && scale.includes(((x.n % 12) + 12) % 12), seat + ' ' + way + JSON.stringify(x));
 }
+{ const c = place(), own = four()[3], tune = R.beside(own, ['plain', 'runs'], c, 3, null); assert.deepEqual(tune.slice(0, 16), own.slice(0, 16)); assert.ok(tune.slice(16, 24).flat().length > own.slice(16, 24).flat().length);
+  const chords = four()[2]; assert.deepEqual(R.beside(chords, 'runs', c, 2, null), chords, 'chords are not a tune'); }
 ok('every way of the four is in key, in range and in its bar, the same each time, and only where the part comes back');
 
 const h = H(), was = H(); R.harmonised(h, secs, { harmony: ['relative'], turn: true }); assert.deepEqual(h.slice(0, 7), was.slice(0, 7)); assert.deepEqual([h[10].r, h[14].r], [1, 1]);

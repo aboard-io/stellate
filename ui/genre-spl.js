@@ -262,7 +262,7 @@ const returning = (who, words, about) => F('returns.' + who, comeBack(words), r 
 for (const who of ['lead', 'bass', 'chords', 'drums']) returning(who, Returns.WAYS[who], 'What it does when it comes back: a word for the first time, another for the second');
 returning('harmony', Returns.WAYS.harmony, 'Other chords where the same ones come back. Not over a drone');
 F('returns.turn', flag, r => r.returns?.turn, (r, v) => { if (v) (r.returns ||= {}).turn = true; }, 'The bar before a part comes back leads there, by the chord a fifth above');
-for (const [who, role] of Object.entries(EXTRAS)) if (role !== 'DRUMS') returning(who, Company.WAYS[role], 'How it joins in when what it played comes back');
+for (const [who, role] of Object.entries(EXTRAS)) if (role !== 'DRUMS') returning(who, { ...Company.WAYS[role], ...Returns.TUNE }, 'What it does when what it played comes back: another of its ways, or its tune changed');
 
 // the drummer's bar, and what always and never happens in it
 for (const [name, k] of Object.entries(LANES)) F('drums.' + name, steps, r => { const t = r.drums[k]; if (!t) return []; const p = r.chance?.[k] || {}; return [...t].flatMap((c, i) => c === '.' ? [] : [c === 'X' || p[i] ? Object.assign({ at: i }, c === 'X' ? { hard: true } : {}, p[i] ? { chance: p[i] } : {}) : i]); },

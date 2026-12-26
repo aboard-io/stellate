@@ -207,19 +207,19 @@ A written pattern for a hand drum keeps every stroke, and may gain light ones be
 returns: {lead: ["divisions", "runs"], bass: ["walks", "moves"], chords: "room", turn: true}
 ```
 
-The first word is for the first time a part comes back, the second for the next time, up to four. After the last word it is played once as it was, and the words start again. `"plain"` is a time as it was.
+The first word is for the first time a part comes back, the second for the next time, up to four. The last word is for every time after that. `"plain"` is a time as it was, so `["plain", "runs"]` waits.
 
 | Player | Words |
 | --- | --- |
 | `lead` | `divisions` fills the long steps of the second half of each phrase. `runs` breaks the whole tune into quick even notes. `swaps` puts another note off the beat. `octaves` `higher` `lower` |
-| `bass` | `walks` steps into each new chord. `moves` goes through the chord as well. `climbs` goes up through the chord in the last bar of each four, in its own rhythm. `replies` says the end of the tune again. `tune` has the tune |
-| `chords` | `room` is quiet under a busy tune. `higher` turns each chord over. `counter` is a slow line against the tune. `replies` |
-| `drums` | `lifts` ends each four bars without the kick, and with a roll |
-| `rhythm` `texture` `counter` `voice` `drone` | Another of the ways that player knows, as in `plays` |
+| `bass` | `leads` walks by step in the last bar of each four. `walks` steps into each new chord. `moves` goes through the chord as well. `climbs` goes up through the chord in the last bar of each four, in its own rhythm. `replies` says the end of the tune again. `tune` has the tune |
+| `chords` | `room` is quiet under a busy tune. `higher` turns each chord over. `counter` is a slow line against the tune. `replies`. Where it has the tune, `swaps`, `divisions` and `runs` |
+| `drums` | `lifts` ends each eight bars without the kick, and with a roll |
+| `rhythm` `texture` `counter` `voice` `drone` | Another of the ways that player knows, as in `plays`. Or `swaps`, `divisions` and `runs`, where it has a tune of its own |
 | `harmony` | `relative`: home and the fourth give way to the chord a third below. `descends`: the last four bars step down from home to the fifth. `leaned`: each new chord comes through the one a fifth above it |
 | `turn` | `true`: the bar before a part comes back leads there, by the chord a fifth above |
 
-A part has come back when half its notes or more are those of an earlier stretch of eight bars, whatever the section is called. A section of sixteen bars is two stretches, so a loop changes after eight. An introduction, a break, a solo and an ending are left alone.
+A part has come back when most of its notes, or of its rhythm, are those of an earlier stretch of eight bars, whatever the section is called. A section of sixteen bars is two stretches, so a loop changes after eight. An introduction, a break, a solo and an ending are left alone.
 
 Nothing here is thrown by dice. Each word is a rule (`ui/generators/returns.js`), and the same song comes out the same. The notes stay in the key and inside the instrument. `harmony` and `turn` do nothing in a genre on one chord. Leave `returns` out where the music repeats on purpose: a gong cycle, a bell pattern, a drone.
 

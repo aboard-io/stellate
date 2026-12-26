@@ -3854,11 +3854,19 @@ B.build = (song, o) => {
   const dialled = (bars, range) => ({ bars, H, secs: form.secs, total: form.total, key: K.key, BN: K.BN, BT: K.BT, free: K.free, six: ['68', '98', '38'].includes(g.meter), scale: ch ? gx.mode : gx.subj, seed, range, sung: !!ch, last: K.BN - (B.pulse(K.meter).starts.at(-1) || 0), always: g.always, never: g.never, strokes: strokesOf(g), wait: g.wait });
   /** a player's range, and no lead above C6 but the high ones, the key change to come counted @param {BandGenre} g @returns {(m: number) => number[]} */
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
-  // (the dials work on what this makes)
+  // (the dials work on what this makes. first: the tune before it)
+  let first = /** @type {BandNote[][] | null} */ (null);
   if (returns) {
     const range = reach(g), bpm0 = o.bpm || B.bpmOf(g, seed), near = { secs: form.secs, total: form.total, N: K.BN, BT: K.BT, starts: B.pulse(K.meter).starts, key: K.key, scale: gx.subj };
     const company = (/** @type {string} */ way, /** @type {BandNote[][][]} */ bars, /** @type {number[]} */ range) => generators().company.compose('LEAD', way, { ...near, seed, bars, range, seat: '', chords: H.map(h => [h.pc, h.split ? h.pc2 : h.pc]) });
-    Returns.play(res.bars, returns, { ...near, H, range, company, ms: (K.meter === '128' ? 20000 : 15000) / bpm0 });
+    // (a tune the lead hands to another player is the tune all the same: it changes with the rest, and goes back out of his own part)
+    const with3 = (g.extras || []).filter(x => x.role === 'LEAD').map(x => x.name.toLowerCase()), given = form.secs.filter(s => s.own?.lead || s.with?.some(w => with3.includes(w)));
+    const whole = res.whole?.[3], tune = res.bars[3].map((l, b) => l.length || !whole || !given.some(s => b >= s.start && b < s.start + s.bars) ? l : whole[b] || []);
+    first = tune.map(l => l.map(x => ({ ...x })));
+    const music = [res.bars[0], res.bars[1], res.bars[2], tune], rests = res.bars[3].map(l => !l.length);
+    Returns.play(music, returns, { ...near, H, range, company, ms: (K.meter === '128' ? 20000 : 15000) / bpm0 });
+    if (whole) tune.forEach((l, b) => { if (l.length) whole[b] = l; });
+    tune.forEach((l, b) => { res.bars[3][b] = rests[b] ? [] : l; });
   }
   turning.play(dialled(res.bars, reach(g)), dials);
   for (const m of want) E.calling(res.bars[m] || [], form.secs, SEATED4[m]);
@@ -3973,7 +3981,10 @@ B.build = (song, o) => {
     };
     const music = { bars: [0, 1, 2, 3].map(i => i === m ? playing(K, form, H, before, own, soloing) : []) };
     // (the second time, another of the ways he knows: returns.js)
-    if (returns?.[seatName] && listens) music.bars[m] = Returns.beside(music.bars[m], returns[seatName], form.secs, (/** @type {string} */ other) => company.compose(player.role.toUpperCase(), other, heardBy(K, form, H, before, soloing)));
+    if (returns?.[seatName]) {
+      const c = { secs: form.secs.filter(s => !s.with || s.with.includes(seatName)), total: form.total, N: K.BN, BT: K.BT, starts: B.pulse(K.meter).starts, key: K.key, scale: gx.subj, H, range: reach(pg), ms: (K.meter === '128' ? 20000 : 15000) / (o.bpm || B.bpmOf(g, seed)) };
+      music.bars[m] = Returns.beside(music.bars[m], returns[seatName], c, m, listens ? (/** @type {string} */ other) => company.compose(player.role.toUpperCase(), other, heardBy(K, form, H, before, soloing)) : null, listens && m === 3 ? first : null);
+    }
     regions.forEach((r, i) => { const mine = genreCtx({ ...pg, meter: r.K.meter }, null, r.K.BN); mine.forceKit = own.forceKit; mine.own = own.own; lay(music.bars[m], r, playing(r.K, r.form, r.H, heard[i], mine, [])); });
     // (a player who listens walks the scale of a section that has its own)
     if (listens) for (const s of form.secs) if (s.own?.scale && !s.inner) {
