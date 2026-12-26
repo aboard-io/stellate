@@ -3,7 +3,8 @@
 // A stop is a silence and then a burst. For each P T K B D G that opens a syllable, the plan says where it should
 // be, and three things are measured there, 1 ms at a time:
 //   closed    ms of silence before the burst. After a voice: from 700 Hz to 2 kHz, 20 dB under the vowels beside
-//             it (a voice may hum on under that). After a hiss: over 2 kHz, 10 dB under the hiss
+//             it (a voice may hum on under that). After a hiss: over 2 kHz, 10 dB under the hiss,
+//             or 40 dB under the vowels, for a TH may be hardly louder than a silence
 //   burst     dB: how far the sound over 2 kHz (or from 700 Hz to 2 kHz, if that rises more) jumps up within 4 ms,
 //             before the voice is back
 //   loud      dB: how far under the vowels the loudest of the burst is. Quieter, and nobody hears it.
@@ -77,7 +78,7 @@ export function measureStop(audio, phones, i) {
   const hiss = hissed ? loudest(levels(audio, phones[i - 1].t0, phones[i - 1].t1)[2]) : 0;
   let closed = 0, run = 0;
   upper.forEach((_, k) => {
-    const quiet = hissed ? high[k] < hiss - 10 : mid[k] < vowel[1] - 20;
+    const quiet = hissed ? high[k] < Math.max(hiss - 10, vowel[2] - 40) : mid[k] < vowel[1] - 20;
     run = quiet && (at < 0 || k <= at + 2) ? run + 1 : 0;
     closed = Math.max(closed, run);
   });
