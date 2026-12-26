@@ -501,6 +501,7 @@ function keep(f) {
   const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
   const mine = !!on?.matches?.('.cell.full, .clip4') && on.getAttribute('aria-pressed') === 'true';
   const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]);
+  N.going();
   f();
   for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { if (e.dataset.bars == null) e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
   // (a clip that a key moved has another place, and so another name: the one that is chosen keeps the keyboard)
