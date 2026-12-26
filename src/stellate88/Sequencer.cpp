@@ -228,10 +228,8 @@ void Engine::launchScene(int i, const int8_t* pats, int setMask, int mutesBefore
     sceneAt = at;
 }
 
-void Engine::play() {
-    if (playing || cur == nullptr) return;
-    playing = true;
-    if (warpTail) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
+// a performance begins, by PLAY or by a host's: the dice, the clocks and what the players remember are as they are at every start
+void Engine::freshTake() {
     seedStreams(cur->song.seed); // a song replays the same each time
     cardOrigin = sampleClock;
     for (auto& f : fx) f.restart(); // (the send effects' oscillators too)
@@ -250,6 +248,13 @@ void Engine::play() {
         for (double& f : rt.lastFollow) f = -1;
         for (auto& r : rt.rr) for (int& x : r) x = 0;
     }
+}
+
+void Engine::play() {
+    if (playing || cur == nullptr) return;
+    playing = true;
+    if (warpTail) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
+    freshTake();
     if (mode == 1) enterLocatedBar();
     else queuedPreview = {};
     pos16 = mode == 1 ? double(startBar) * 16 : 0;

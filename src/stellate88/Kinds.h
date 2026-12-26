@@ -81,6 +81,9 @@ struct Ctl {
     int root = 0;                // the song's key, 0 C .. 11 B (a bagpipe's drones stand on it)
     double key = 440;            // the note's own pitch, bend and glide in it, whatever RATIO, FINE or FIXED make of hz
     bool fed = false;            // the algorithm feeds the operator another that sounds (SPECTRA's CROSS takes it as its tone)
+    // semitones the glide has still to go to its key, bend and tuning left out (0 there; NOT_TOLD by who knows of no glide)
+    static constexpr double NOT_TOLD = 1e6;
+    double way = NOT_TOLD;
     int n = 0, note = 60, wave = 0;
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
@@ -117,6 +120,7 @@ struct Ctl {
     const float* side = nullptr;
     RackLook* look = nullptr;          // what a rack's lamps ask of this voice (RackLook.h), or null
     uint64_t now = 0;
+    double clock = 0;                  // seconds since PLAY: what the hands' and the breath's unsteadiness runs on, so a song is played alike
     bow::BowHand* hand = nullptr;      // the track's bow (BowPlayer.h), for the bowed strings; null: a string played alone
 };
 using Start = void (*)(Mem, const Ctl&);

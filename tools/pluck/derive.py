@@ -52,7 +52,7 @@ I = dict(
               pluck=.12, fc=1.5, lossUp=1.15, fretLoss=[1.2, .8], buzz=[1.0, 5, .035, .010, .05, .12], noise=9, lean=2),
     # seven strings over a long lacquered board, no frets and no bridge but its end: the thumb's nail or flesh stops and slides
     guqin=dict(model=22, frm='dantranh', of=None, size=.55, open=[36, 38, 41, 43, 45, 48], L=1.10, frets=36, T=[62, 62, 60, 60, 58, 58], core=[.45e-3, .42e-3, .38e-3, .36e-3, .34e-3, .30e-3], E=STEEL,
-               pluck=.13, fc=.42, lossUp=.75, holds=.7, fretLoss=[.5, .35], lean=-2.5), # (silk, or steel under nylon, plucked by flesh and nail over a board as long as a person: dark where a dan tranh is bright)
+               pluck=.08, fc=.75, lossUp=1.6, holds=1, fretLoss=[1.6, .9], lean=-1, noise=8), # (silk, or steel under nylon, plucked by flesh and nail near the bridge: a crisp start that soon goes dark. A thumb on lacquer holds a string less firmly than a fret does, so a stopped note dies sooner than an open one. As dark and as long as a first guess had it, it was a fretless bass)
     # twenty-one strings on moving bridges, steel under nylon, false nails near the fixed bridge, a paulownia box
     guzheng=dict(model=23, frm='dantranh', of=None, size=.8, open=[38, 50, 62, 69, 74, 86], L=[1.10, .92, .68, .55, .45, .25], every=1, T=[110, 100, 90, 85, 80, 75], core=[.42e-3, .37e-3, .33e-3, .31e-3, .29e-3, .25e-3], E=STEEL, frets=0,
                  pluck=.05, fc=1.05, lossUp=.9),

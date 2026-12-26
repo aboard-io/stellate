@@ -64,7 +64,7 @@ int main() {
     check(slow > 3 * quick && past > 40 && shy > 40, "some are quick and some slow, some go past and some stop short: " + std::to_string(past) + " and " + std::to_string(shy) + " of 400");
 
     struct { const char* name; const char* type; int wave, glide, at; } const all[] = {
-        { "dobro", "GUITAR", 32, 90, 55 }, { "pedal steel", "GUITAR", 33, 160, 64 }, { "guqin", "GUITAR", 22, 110, 48 }, { "cornett", "BRASS", 5, 0, 67 } };
+        { "dobro", "GUITAR", 32, 90, 55 }, { "pedal steel", "GUITAR", 33, 160, 64 }, { "guqin", "GUITAR", 22, 110, 48 }, { "cornett", "BRASS", 5, 0, 67 }, { "clarinet", "WIND", 8, 0, 67 }, { "flute", "WIND", 10, 0, 74 } };
     for (const auto& k : all) {
         std::string notes;
         for (int bar_ = 0; bar_ < 3; ++bar_) {

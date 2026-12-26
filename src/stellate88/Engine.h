@@ -456,6 +456,7 @@ public:
     void noteOff(int t, int note, int rvel = 64); // rvel: the release velocity (section 57.3)
     float laneOut(int t, int dst) const; // tests: a lane's value on track t now (LaneDst; < 0 none), its shape applied
     double transport16() const { return pos16; } // tests: the transport, in sixteenths
+    double pitchNow(int t, int note) const;      // tests: where the voice that plays a key is now, in semitones; -1 there is none
     void setLane(int t, int dst, float v); // a lane's value on track t as the sequencer would set it (LaneDst; < 0 none): SMART MIX's meter
     // a note on a MANGLE operator's layer j of track t (docs/STELLATE88.md 1): its own voices (always polyphonic), its patch
     int noteOnLayer(int t, int j, int note, int vel, int flags = 0, int snd = -1, int u = -2, int ut = -1, int lead = -1);
@@ -670,7 +671,8 @@ private:
     void start(int t, int vi, int note, int vel, const Patch& P, bool drum, bool sayAll = false, int flags = 0, double glideFrom = -1, float neck = -1);
     const Patch& primeVoice(Voice& v, const Patch& base, int t); // (Dests.h: a voice's moved copy as its note starts)
     void hears(kind::Ctl& c, const Voice& v) const; // KindVoice.cpp
-    bool keeps(const Voice& v, const Patch& P, int snd) const; // Patch::keep: a voice still sounding, to be played again as it stands
+    bool breathGoesOn(const Voice& v, const Patch& P, int flags) const; // (Synth.cpp)
+    bool keeps(const Voice& v, const Patch& P, int snd, int flags) const; // Patch::keep: a voice still sounding, to be played again as it stands
     // the hand's way to the note v has just been given (SlideHand.h), from the pitch `from`; plucked: a new note, not a slur
     void moveHand(Voice& v, const Patch& P, double from, bool plucked);
     void strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags, bool glide);
@@ -957,6 +959,8 @@ private:
     LiveEv liveQ[maxLive];
     int numLive = 0;
     uint64_t sampleClock = 0;
+    uint32_t diceAt(int t, uint32_t count, uint32_t salt) const; // (Synth.cpp: a gesture's, by its place in the song)
+    void freshTake(); // (Sequencer.cpp: a performance begins, here or in a host)
     uint64_t cardOrigin = 0; // the sample PLAY was pressed on: the voice cards' slow drift runs from it (a song replays the same)
     int blockPos = 0;      // the sample in the block being handled (MIDI, events)
     double free16 = 0;     // the step clock while the transport is stopped (live ARPs, inserts)
