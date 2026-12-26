@@ -35,11 +35,11 @@
 .pl .pl-pop > button small { color: var(--pl-soft); font-size: 13px }
 .pl .pl-pop > button[aria-checked=true] { font-weight: 700 }
 .pl .pl-pop > button.bad { color: #b3260a }
-/* THE GRID (docs/GRID.md). The outer one is square: a unit and the gap after it, --cell. The inner one is a tenth of it, --mod: a unit is
-   9 and a gap 1. A line is one unit high and six cells wide, a standing one the same on its side, and anything bigger is whole cells with the
-   gaps between them, so every edge meets its neighbour's. In a line the first cell has what it is (its picture, a switch, an arrow), and its
-   name starts on the second. Under a finger the module grows and nothing changes in proportion */
-:root { --mod: 4px; --unit: calc(var(--mod) * 9); --cell: calc(var(--mod) * 10); --six: calc(var(--cell) * 6 - var(--mod)); --said: 13px } @media (pointer: coarse) { :root { --mod: 5px; --said: 15px } }
+/* THE GRID (docs/GRID.md). Sixes. The inner grid is a module, --mod. Six of them are a unit, the height of a line; six units with the gaps
+   between them, a module each, are its width; a standing one is the same on its side. A unit and its gap are a cell, and anything bigger is
+   whole cells, so every edge meets its neighbour's. In a line the first cell has what it is (its picture, a switch, an arrow) and its name
+   starts on the second. Under a finger the module grows and nothing changes in proportion */
+:root { --mod: 6px; --unit: calc(var(--mod) * 6); --cell: calc(var(--mod) * 7); --six: calc(var(--cell) * 6 - var(--mod)); --said: 13px } @media (pointer: coarse) { :root { --mod: 7.5px; --said: 15px } }
 .pl-in { height: 38px; border: 0; border-radius: var(--pl-r); background: #eceeee; padding: 0 12px; box-shadow: var(--pl-sunk); width: 100% }
 .pl-pick { appearance: none; -webkit-appearance: none; height: 34px; border: 0; border-radius: 9px; padding-block: 0; padding-inline: 11px 28px; font-weight: 600 !important; box-shadow: var(--pl-lift); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2 4l4 4 4-4' fill='none' stroke='%231c1e21' stroke-width='2'/%3E%3C/svg%3E") right 10px center/12px no-repeat, linear-gradient(#fff, #eceeee) }
 @media (pointer: coarse) { .pl-b, .pl .pl-seg button, .pl .pl-pop > button { min-height: 44px } }
@@ -58,65 +58,65 @@
 [dir="rtl"] .pl-pick { background-position: left 10px center, 0 0 }
 /* THE ONE CONTROL FOR A NUMBER (range in plain.js). Lying: the name, the value, and the fill behind them, on a rail one module high under the
    words. Standing: the same on its side, read from the foot up */
-.rg, .rg-strip, :is(.rg-pile, .lines) > :is(.fld, label) { --c: #555a60; --bg: color-mix(in srgb, var(--c) 8%, #fff); --edge: color-mix(in srgb, var(--c) 16%, #e2e6e6); --round: calc(var(--mod) * 1.25); font-size: var(--said); line-height: calc(var(--mod) * 4); color: var(--pl-ink, #1c1e21) }
-.rg { position: relative; display: flex; align-items: center; box-sizing: border-box; width: 100%; min-width: 0; height: var(--unit); padding: 0 calc(var(--mod) * 2.5) 0 0; border-radius: var(--round); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
+.rg, .rg-strip, :is(.rg-pile, .rg-lines) > :is(.fld, label) { --c: #555a60; --bg: color-mix(in srgb, var(--c) 8%, #fff); --edge: color-mix(in srgb, var(--c) 16%, #e2e6e6); --round: calc(var(--mod) * 1); font-size: var(--said); line-height: calc(var(--mod) * 3); color: var(--pl-ink, #1c1e21) }
+.rg { position: relative; display: flex; align-items: center; box-sizing: border-box; width: 100%; min-width: 0; height: var(--unit); padding: 0 calc(var(--mod) * 2) 0 0; border-radius: var(--round); cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none }
 .rg-way { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--bg); box-shadow: inset 0 0 0 1px var(--edge) }
-.rg-way i { position: absolute; inset: 0 auto 0 calc(min(var(--n), var(--mid)) * 100%); width: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--c), var(--c)) bottom / 100% calc(var(--mod) * .75) no-repeat, color-mix(in srgb, var(--c) 17%, transparent) }
-.rg-way u { position: absolute; bottom: 0; left: clamp(0px, calc(var(--n) * 100% - var(--mod) * .375), calc(100% - var(--mod) * .75)); width: calc(var(--mod) * .75); height: calc(var(--mod) * 1.75); border-radius: 1px 1px 0 0; background: var(--c) }
+.rg-way i { position: absolute; inset: 0 auto 0 calc(min(var(--n), var(--mid)) * 100%); width: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--c), var(--c)) bottom / 100% calc(var(--mod) * .5) no-repeat, color-mix(in srgb, var(--c) 17%, transparent) }
+.rg-way u { position: absolute; bottom: 0; left: clamp(0px, calc(var(--n) * 100% - var(--mod) * .25), calc(100% - var(--mod) * .5)); width: calc(var(--mod) * .5); height: calc(var(--mod) * 1.25); border-radius: 1px 1px 0 0; background: var(--c) }
 .rg-way q { quotes: none; position: absolute; bottom: 0; left: calc(var(--r) * 100%); width: 1px; height: var(--mod); background: color-mix(in srgb, var(--c) 45%, #999) }
 .rg-way q.def { background: color-mix(in srgb, var(--c) 70%, #333) }
-.rg-way s { position: absolute; top: 0; height: calc(var(--mod) * .75); left: calc((var(--n) - var(--by)) * 100%); width: calc(var(--by) * 200%); background: #0b7fc4; border-radius: 2px }
+.rg-way s { position: absolute; top: 0; height: calc(var(--mod) * .5); left: calc((var(--n) - var(--by)) * 100%); width: calc(var(--by) * 200%); background: #0b7fc4; border-radius: 2px }
 .rg-way em { position: absolute; inset: 0; background: color-mix(in srgb, var(--c) 38%, transparent); transform: scaleX(var(--m, 0)); transform-origin: left }
-.rg b { position: relative; flex: 1; min-width: 0; padding-inline-start: calc(var(--mod) * 2.5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-weight: 500 }
+.rg b { position: relative; flex: 1; min-width: 0; padding-inline-start: calc(var(--mod) * 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-weight: 500 }
 .rg output { position: relative; flex: none; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap }
-.rg-pic { position: relative; display: grid; place-items: center; flex: none; width: var(--cell); height: 100% } .rg-pic svg { width: calc(var(--mod) * 4.5); height: calc(var(--mod) * 4.5) } .rg-pic + b { padding-inline-start: 0 }
-.rg:not(.up) { container-type: inline-size } @container (max-width: 190px) { .rg-pic { display: none } .rg-pic + b { padding-inline-start: calc(var(--mod) * 2.5) } }
+.rg-pic { position: relative; display: grid; place-items: center; flex: none; width: var(--cell); height: 100% } .rg-pic svg { width: calc(var(--mod) * 3); height: calc(var(--mod) * 3) } .rg-pic + b { padding-inline-start: 0 }
+.rg:not(.up) { container-type: inline-size } @container (max-width: 190px) { .rg-pic { display: none } .rg-pic + b { padding-inline-start: calc(var(--mod) * 2) } }
 .rg.off { opacity: .45; cursor: default }
 .rg:focus-visible { outline: 2px solid var(--c); outline-offset: 1px }
-.rg input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; padding: 0 calc(var(--mod) * 2); border: 2px solid var(--c); border-radius: inherit; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; z-index: 2 }
+.rg input { position: absolute; inset: 0; box-sizing: border-box; width: 100%; padding: 0 calc(var(--mod) * 1.5); border: 2px solid var(--c); border-radius: inherit; background: #fff; color: inherit; font: inherit; font-size: 16px; font-weight: 700; z-index: 2 }
 /* a low bar in a row that says its name and value itself */
-.rg.thin { height: calc(var(--mod) * 4.5); padding: 0 } .rg.bare > :is(b, output, .rg-pic) { display: none }
+.rg.thin { height: calc(var(--mod) * 3.5); padding: 0 } .rg.bare > :is(b, output, .rg-pic) { display: none }
 /* standing: as wide as a line is high. While it is turned its value is said the right way up */
-.rg.up { flex-direction: column-reverse; justify-content: space-between; width: var(--unit); height: 100%; min-height: calc(var(--mod) * 35); padding: 0 0 calc(var(--mod) * 2.5); cursor: ns-resize; touch-action: pan-x }
-.rg.up :is(b, output) { writing-mode: vertical-rl; transform: rotate(180deg) } .rg.up .rg-pic { display: grid; width: 100%; height: var(--cell) } .rg.up b { padding-inline: calc(var(--mod) * 2.5) 0 } .rg.up .rg-pic + b { padding-inline-start: 0 }
-.rg.up i { inset: auto 0 calc(min(var(--n), var(--mid)) * 100%) 0; width: auto; height: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--c), var(--c)) right / calc(var(--mod) * .75) 100% no-repeat, color-mix(in srgb, var(--c) 17%, transparent) }
-.rg.up u { left: auto; right: 0; bottom: clamp(0px, calc(var(--n) * 100% - var(--mod) * .375), calc(100% - var(--mod) * .75)); width: calc(var(--mod) * 1.75); height: calc(var(--mod) * .75); border-radius: 1px 0 0 1px }
+.rg.up { flex-direction: column-reverse; justify-content: space-between; width: var(--unit); height: 100%; min-height: calc(var(--mod) * 20); padding: 0 0 calc(var(--mod) * 2); cursor: ns-resize; touch-action: pan-x }
+.rg.up :is(b, output) { writing-mode: vertical-rl; transform: rotate(180deg) } .rg.up .rg-pic { display: grid; width: 100%; height: var(--cell) } .rg.up b { padding-inline: calc(var(--mod) * 2) 0 } .rg.up .rg-pic + b { padding-inline-start: 0 }
+.rg.up i { inset: auto 0 calc(min(var(--n), var(--mid)) * 100%) 0; width: auto; height: calc(max(var(--n) - var(--mid), var(--mid) - var(--n)) * 100%); background: linear-gradient(var(--c), var(--c)) right / calc(var(--mod) * .5) 100% no-repeat, color-mix(in srgb, var(--c) 17%, transparent) }
+.rg.up u { left: auto; right: 0; bottom: clamp(0px, calc(var(--n) * 100% - var(--mod) * .25), calc(100% - var(--mod) * .5)); width: calc(var(--mod) * 1.25); height: calc(var(--mod) * .5); border-radius: 1px 0 0 1px }
 .rg.up q { left: auto; right: 0; bottom: calc(var(--r) * 100%); width: var(--mod); height: 1px }
-.rg.up s { top: auto; left: 0; bottom: calc((var(--n) - var(--by)) * 100%); width: calc(var(--mod) * .75); height: calc(var(--by) * 200%) }
+.rg.up s { top: auto; left: 0; bottom: calc((var(--n) - var(--by)) * 100%); width: calc(var(--mod) * .5); height: calc(var(--by) * 200%) }
 .rg.up em { transform: scaleY(var(--m, 0)); transform-origin: bottom }
-.rg.up.turning::after, .rg.up:focus-visible::after, .rg-strip.turning > output { content: attr(data-now); position: absolute; z-index: 5; bottom: calc(100% + var(--mod)); padding: var(--mod) calc(var(--mod) * 2); border-radius: var(--round); background: #1c1e21; color: #fff; font: inherit; font-weight: 700; white-space: nowrap; pointer-events: none }
+.rg.up.turning::after, .rg.up:focus-visible::after, .rg-strip.turning > output { content: attr(data-now); position: absolute; z-index: 5; bottom: calc(100% + var(--mod)); padding: var(--mod) calc(var(--mod) * 1.5); border-radius: var(--round); background: #1c1e21; color: #fff; font: inherit; font-weight: 700; white-space: nowrap; pointer-events: none }
 .rg.up:is(.turning, :focus-visible)::after { left: 50%; transform: translateX(-50%) }
-.rg.up.many { width: calc(var(--mod) * 6); font-size: 12px }
+.rg.up.many { width: calc(var(--mod) * 4.5); font-size: 12px }
 .rg.up input { inset: auto auto 50% 50%; width: 92px; height: 40px; transform: translate(-50%, 50%) }
 @media (pointer: coarse) { .rg.thin::before { content: ""; position: absolute; inset: -8px 0 } }
 /* a shape, one line high or several whole ones, with its corners to take hold of */
 .rg-strip { position: relative; display: flex; align-items: stretch; box-sizing: border-box; width: 100%; min-width: 0; height: calc(var(--cell) * var(--rise, 1) - var(--mod)); border-radius: var(--round); background: var(--bg); box-shadow: inset 0 0 0 1px var(--edge) }
 .pl .rg-name { flex: none; display: flex; align-items: center; min-width: calc(var(--cell) * 3); height: var(--unit); padding: 0; font: inherit; font-weight: 500; color: inherit }
-.rg-name svg { flex: none; width: var(--cell); height: calc(var(--mod) * 3) }
-.rg-shape { position: relative; flex: 1; min-width: 0; margin: calc(var(--mod) * 2) calc(var(--mod) * 2.5) calc(var(--mod) * 2) 0; touch-action: none } .rg-shape svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.rg-name svg { flex: none; width: var(--cell); height: calc(var(--mod) * 2) }
+.rg-shape { position: relative; flex: 1; min-width: 0; margin: calc(var(--mod) * 1.5) calc(var(--mod) * 2) calc(var(--mod) * 1.5) 0; touch-action: none } .rg-shape svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
 /* (tall enough: the name is over the shape, which has all the width) */
-.rg-strip.tall { flex-direction: column } .rg-strip.tall > .rg-shape { margin: 0 calc(var(--mod) * 2.5) calc(var(--mod) * 2.5) } .rg-strip.tall > .rg-name { align-self: flex-start }
+.rg-strip.tall { flex-direction: column } .rg-strip.tall > .rg-shape { margin: 0 calc(var(--mod) * 2) calc(var(--mod) * 2) } .rg-strip.tall > .rg-name { align-self: flex-start }
 .rg-shape .a { fill: var(--c); opacity: .16 } .rg-shape .l { fill: none; stroke: var(--c); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round }
 .rg-shape s { position: absolute; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--c) 18%, transparent); text-decoration: none; font-size: 11px; color: var(--pl-soft, #5c6468) } .rg-strip:not(.tall) .rg-shape s { font-size: 0 } .rg-shape s::after { content: attr(data-n); white-space: nowrap; position: absolute; bottom: 0; left: var(--mod) }
-.rg-shape i { position: absolute; width: calc(var(--mod) * 2); height: calc(var(--mod) * 2); margin: 0 0 calc(var(--mod) * -1) calc(var(--mod) * -1); border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--c); cursor: grab } .rg-shape i::before { content: ""; position: absolute; inset: calc(var(--mod) * -2.5) } .rg-shape i:focus-visible { outline: 2px solid var(--c); outline-offset: 2px }
+.rg-shape i { position: absolute; width: calc(var(--mod) * 1.5); height: calc(var(--mod) * 1.5); margin: 0 0 calc(var(--mod) * -.75) calc(var(--mod) * -.75); border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px var(--c); cursor: grab } .rg-shape i::before { content: ""; position: absolute; inset: calc(var(--mod) * -2) } .rg-shape i:focus-visible { outline: 2px solid var(--c); outline-offset: 2px }
 .rg-in { display: none } .rg-strip > output { display: none } .rg-strip.turning > output { display: block; right: 0 }
 /* a switch, a choice, a word to type and a button as lines too, wherever lines are: all of it is the place to press */
-:is(.rg-pile, .lines) > :is(.fld, label) { position: relative; display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between; gap: var(--mod) !important; box-sizing: border-box; width: 100% !important; min-width: 0; max-width: none; height: var(--unit); margin: 0; padding: 0 0 0 var(--cell); border-radius: var(--round); background: #fff; box-shadow: inset 0 0 0 1px #d8dddd; font-size: var(--said) !important; font-weight: 500 }
-:is(.rg-pile, .lines) > :is(.fld, label) > b { order: -1; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-weight: 500 }
-.pl :is(.rg-pile, .lines) > :is(.fld, label) > :is(.pl-pick, .pl-in) { flex: 1 1 50%; width: auto !important; min-width: 0; max-width: none; height: 100%; min-height: 0; padding-block: 0; margin-inline-start: calc(var(--cell) * -1); padding-inline: var(--cell) calc(var(--mod) * 2.5); border-radius: var(--round); background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555a60' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left calc(var(--mod) * 3.75) center; box-shadow: none; text-align: right; text-align-last: right; font: inherit; font-weight: 700 !important; text-overflow: ellipsis }
-.pl :is(.rg-pile, .lines) > :is(.fld, label) > .pl-in { background-image: none }
-.pl :is(.rg-pile, .lines) > .fld > .sw { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border-radius: var(--round); background: none; box-shadow: none }
-.pl :is(.rg-pile, .lines) > .fld > .sw i { position: absolute; top: calc(50% - var(--mod) * 2); left: calc(var(--mod) * 1.5); width: calc(var(--mod) * 7); height: calc(var(--mod) * 4); transform: none; border-radius: calc(var(--mod) * 2); background: radial-gradient(circle at calc(var(--mod) * 2) 50%, #fff calc(var(--mod) * 1.4), transparent calc(var(--mod) * 1.55)), #aab1b2; box-shadow: none }
-.pl :is(.rg-pile, .lines) > .fld > .sw[aria-checked=true] i { background: radial-gradient(circle at calc(var(--mod) * 5) 50%, #fff calc(var(--mod) * 1.4), transparent calc(var(--mod) * 1.55)), #1f9d57 }
-:is(.rg-pile, .lines) > .fld:has(> .sw[aria-checked=true]) { background: #e9f6ee; box-shadow: inset 0 0 0 1px #b5dcc4 }
-.pl :is(.rg-pile, .lines) > .pl-b { width: 100%; height: var(--unit); min-height: 0; border-radius: var(--round); font-size: var(--said) }
+:is(.rg-pile, .rg-lines) > :is(.fld, label) { position: relative; display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between; gap: var(--mod) !important; box-sizing: border-box; width: 100% !important; min-width: 0; max-width: none; height: var(--unit); min-height: 0; margin: 0; padding: 0 0 0 var(--cell); border-radius: var(--round); background: #fff; box-shadow: inset 0 0 0 1px #d8dddd; font-size: var(--said) !important; font-weight: 500 }
+:is(.rg-pile, .rg-lines) > :is(.fld, label) > b { flex: 1 1 auto; text-align: start; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-weight: 500 }
+.pl :is(.rg-pile, .rg-lines) > :is(.fld, label) > :is(.pl-pick, .pl-in) { position: absolute; inset: 0; width: 100% !important; min-width: 0; max-width: none; height: 100%; min-height: 0; padding-block: 0; padding-inline: 50% calc(var(--mod) * 2); border-radius: var(--round); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555a60' stroke-width='1.6'/%3E%3C/svg%3E") calc(var(--cell) / 2 - 5px) center no-repeat; box-shadow: none; text-align: end; text-align-last: end; font: inherit; font-weight: 700 !important; text-overflow: ellipsis }
+.pl :is(.rg-pile, .rg-lines) > :is(.fld, label) > .pl-in { background-image: none }
+.pl :is(.rg-pile, .rg-lines) > .fld > .sw { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border-radius: var(--round); background: none; box-shadow: none }
+.pl :is(.rg-pile, .rg-lines) > .fld > .sw i { position: absolute; top: calc(50% - var(--mod) * 1.5); left: var(--mod); width: calc(var(--mod) * 5); height: calc(var(--mod) * 3); transform: none; border-radius: calc(var(--mod) * 1.5); background: radial-gradient(circle at calc(var(--mod) * 1.5) 50%, #fff calc(var(--mod) * 1.05), transparent calc(var(--mod) * 1.17)), #aab1b2; box-shadow: none }
+.pl :is(.rg-pile, .rg-lines) > .fld > .sw[aria-checked=true] i { background: radial-gradient(circle at calc(var(--mod) * 3.5) 50%, #fff calc(var(--mod) * 1.05), transparent calc(var(--mod) * 1.17)), #1f9d57 }
+:is(.rg-pile, .rg-lines) > .fld:has(> .sw[aria-checked=true]) { background: #e9f6ee; box-shadow: inset 0 0 0 1px #b5dcc4 }
+.pl :is(.rg-pile, .rg-lines) > .pl-b { width: 100%; height: var(--unit); min-height: 0; border-radius: var(--round); font-size: var(--said) }
 /* piled up: lines in columns, standing ones side by side */
 .rg-pile { display: grid; grid-template-rows: repeat(var(--rows), var(--unit)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--mod); align-content: start; min-width: 0 }
 .rg-pile > .rg-strip { grid-row: span var(--rise, 1) }
 .rg-pile > .rg:not(:has(.rg-pic)) > b { padding-inline-start: var(--cell) }
 /* (two beside each other on a phone: too narrow for the first cell) */
-.rg-pile.slim > .rg > b { padding-inline-start: calc(var(--mod) * 2.5) } .rg-pile.slim .rg-name { min-width: 0 }
+.rg-pile.slim > .rg > b { padding-inline-start: calc(var(--mod) * 2) } .rg-pile.slim .rg-name { min-width: 0 } .rg-pile.slim > :is(.fld, label) { padding-inline-start: calc(var(--mod) * 2) } .rg-pile.slim > :is(.fld, label):has(> .pl-pick) { padding-inline-start: calc(var(--mod) * 4) } .pl .rg-pile.slim > :is(.fld, label) > .pl-pick { background-position-x: calc(var(--mod) * 1.5) } .rg-pile.slim > :is(.fld, label):has(> .pl-pick) > b { flex: 0 1 auto; max-width: 54%; white-space: normal; line-height: 1.15; overflow: visible } .rg-pile.slim > .fld:has(> .sw) { padding-inline-start: var(--cell) }
 .rg-ups { display: flex; flex-wrap: wrap; align-content: start; gap: var(--mod); min-width: 0 } .rg-ups > .rg.up { height: min(var(--six), 100%) } .phone .rg-ups > .rg.up { height: var(--six) }
 .g-cells > :is(.rg-pile, .rg-ups, .rg-strip) { align-self: stretch; justify-self: stretch; width: 100%; box-sizing: border-box } .g-cells > .rg-strip { height: 100% }
-.pc-mod .kn:has(> .rg:not(.up)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--mod) * 47)), 1fr)); gap: var(--mod) } .pc-mod .kn > .rg.up { flex: none }
+.pc-mod .kn:has(> .rg:not(.up)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--mod) * 31)), 1fr)); gap: var(--mod) } .pc-mod .kn > .rg.up { flex: none }
 [dir="rtl"] :is(.rg-way, .rg-shape) { direction: ltr }

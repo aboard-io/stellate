@@ -6,7 +6,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const { h, icon } = window.S88Plain, GAP = 8, CELL = 120, LINE = 40, IN = 4, HEAD = 40, PADX = 8, PADY = 8, BESIDE = 12, MOST = 4, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const { h, icon } = window.S88Plain, GAP = 12, CELL = 126, LINE = 42, IN = 6, HEAD = 42, PADX = 12, PADY = 12, BESIDE = 12, MOST = 4, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** how many cells a control takes, across and down, in R rows */
 const size = (e, R) => e.matches('.rg-pile, .rg-ups, .g-wide') ? [e.across, Math.min(e.down, R)]  : e.matches('.pc-pad') ? [2, Math.min(2, R)] : e.matches('.g-cube') ? [3, R] : e.querySelector('.sw') ? [1, 1] : [2, 1];
@@ -27,7 +27,7 @@ const pile = (list, tall, phone) => {
   let ups = list.filter(e => e.matches('.rg.up:not(.many)')); const many = list.filter(e => e.matches('.rg.many')), out = [];
   if (ups.length < 3 || ups.length > 6 || tall < 4) { ups.forEach(e => e.stand(false)); ups = []; }
   for (const set of [ups, many]) if (set.length) {
-    const e = h('div', { class: 'rg-ups' }, set), each = set === many ? (phone ? 35 : 28) : phone ? 50 : LINE;
+    const e = h('div', { class: 'rg-ups' }, set), each = set === many ? (phone ? 41 : 33) : phone ? 52.5 : LINE;
     e.across = phone ? 4 : Math.max(1, Math.ceil(set.length * each / CELL)); e.down = phone ? 2 * Math.ceil(set.length * each / 320) : 99; out.push(e);
   }
   // (a curve is a picture too: it has the height of the card)
@@ -96,7 +96,7 @@ function lay(body, mods, { wraps = false } = {}) {
   body.dataset.cols = String(phone ? 4 : Math.floor(W / CELL)); body.dataset.rows = String(R);
   const cells = (l, n) => {
     // (lines and what stands go under each other on a phone, each as high as it is)
-    if (phone && l.every(e => e.matches('.rg-pile, .rg-ups'))) return h('div', { class: 'g-cells', style: { 'row-gap': '5px' } }, l);
+    if (phone && l.every(e => e.matches('.rg-pile, .rg-ups'))) return h('div', { class: 'g-cells', style: { 'row-gap': 'var(--mod)' } }, l);
     const at = place(l, Math.max(1, n), R, phone) || place(l, Math.max(1, n), R, true);
     return h('div', { class: 'g-cells', style: { 'column-gap': phone ? '' : IN + 'px', 'grid-template-columns': `repeat(${Math.max(1, n)}, minmax(0, 1fr))`, 'grid-template-rows': phone ? `repeat(${at.rows}, 92px)` : `repeat(${Math.max(R, at.rows)}, minmax(0, 1fr))` } }, l.map((e, i) => {
       const [c, r, w, d] = at[i], alone = l.length === 1 && e.matches('.rg-pile, .rg-ups'); e.style.gridArea = alone ? '1 / 1 / -1 / -1' : `${r + 1} / ${c + 1} / span ${d} / span ${w}`; return e; }));

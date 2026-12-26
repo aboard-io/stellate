@@ -8,16 +8,16 @@ Drawn hardware is not part of this. A rack panel, a drawn synth and a thing on t
 
 | Measure | On a desk | Under a finger | What it is |
 | --- | --- | --- | --- |
-| Module, `--mod` | 4 px | 5 px | The inner grid. Everything is so many of it |
-| Unit, `--unit` | 9 modules, 36 px | 45 px | How high a line is |
-| Cell, `--cell` | 10 modules, 40 px | 50 px | A unit and the gap after it. The outer grid |
-| Six, `--six` | 236 px | 295 px | Six cells without the last gap: how wide a line is |
+| Module, `--mod` | 6 px | 7.5 px | The inner grid. Everything is so many of it |
+| Unit, `--unit` | 6 modules, 36 px | 45 px | How high a line is |
+| Cell, `--cell` | 7 modules, 42 px | 52.5 px | A unit and the gap after it. The outer grid |
+| Six, `--six` | 246 px | 307.5 px | Six cells without the last gap: how wide a line is |
 
 Anything bigger than a line is whole cells with the gaps between them, so its edges meet its neighbours'. A curve seven lines high ends where the seventh line ends.
 
-**Inside a line** the first cell has what the thing is: a picture, a switch, or an arrow for what opens. The name starts on the second cell. The value ends two and a half modules from the right. Text stands in the middle of the height. The rail along the bottom is under one module high.
+**Inside a line** the first cell has what the thing is: a picture, a switch, or an arrow for what opens. The name starts on the second cell. The value ends two modules from the right. Text stands in the middle of the height. The rail along the bottom is half a module high.
 
-**Between things:** one module between lines and between columns of lines; two modules round a card and between cards.
+**Between things:** one module between lines and between columns of lines; two modules round a card and between cards, so the lines of two cards are one unit apart.
 
 **On a phone** two lines share the width, so the picture is left out and the name moves to the edge.
 
@@ -53,6 +53,10 @@ Settings that make one shape become that shape. Attack, decay, hold and release 
 - Where lines beside it would be empty, it grows into them by whole lines. An EQ takes the height of its card.
 - **Its name opens it:** the settings it is made of are laid out under it.
 - The settings stay in the page while the shape is shut, so a controller, a song line and undo all move the shape.
+
+## Blocks
+
+Six lines are as high as a line is wide, so six make a square. A card that is shut shows its six most used settings, one block, and the dock is as high as a block needs. More and All settings open further blocks beside it.
 
 ## Order
 

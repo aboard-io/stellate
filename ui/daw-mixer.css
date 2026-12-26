@@ -23,13 +23,13 @@
 .pl .mxadd { width: 100%; height: 22px; display: grid; place-items: center; border-radius: 4px; color: var(--pl-soft) }
 .pl .mxadd:hover { background: #e4e9e9; color: var(--pl-ink) }
 .mxr.snd { padding: 1px 0; border-bottom: 1px solid #d5dada }
-.mxs { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 3px; height: 23px; font-size: 11px; font-weight: 600; color: var(--pl-soft) }
-.panr { height: 26px; display: grid; grid-template-columns: minmax(0, 1fr) 27px; align-items: center; gap: 4px }
+.mxs { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 6px; height: 27px; font-size: 11px; font-weight: 600; color: var(--pl-soft) }
+.panr { height: 30px; display: grid; grid-template-columns: minmax(0, 1fr) 27px; align-items: center; gap: 4px }
 .panr small { font-size: 11px; font-weight: 600; color: var(--pl-soft); text-align: end; white-space: nowrap }
-.mxst .keys { display: flex; justify-content: center; align-items: center; gap: 3px; height: 30px }
+.mxst .keys { display: flex; justify-content: center; align-items: center; gap: 4px; height: 32px }
 .mxst .keys small { font-size: 11px; font-weight: 600; color: var(--pl-soft) }
 .pl .mxst .keys .hb { width: 25px; height: 24px }
-.mxst > .mxf { flex: 1 1 90px; min-height: 0; display: flex; justify-content: center; gap: 5px; padding: 0 5px }
+.mxst > .mxf { flex: 1 1 90px; min-height: 0; display: flex; justify-content: center; gap: 7px; padding: 4px 5px }
 .mxf .marks { position: relative; width: 19px }
 .mxf .marks i { position: absolute; right: 0; bottom: calc(10px + (100% - 20px) * var(--n)); transform: translateY(50%); font: 500 10px/1 "Avenir Next", Avenir, system-ui, sans-serif; color: #5f676b; white-space: nowrap }
 .pl .mxf .rg.up { height: 100%; min-height: 0 }
