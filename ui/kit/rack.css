@@ -30,7 +30,7 @@
 .rkb.is-phone .rkb-patch { flex: 1 1 auto; min-width: 0; max-width: 100%; justify-content: space-between; }
 .rkb.is-phone .rkb-track { flex: 1 1 auto; min-width: 0; }
 .rkb.is-phone .rkb-track .pl-pick { width: 100%; max-width: none; padding-inline: 8px 22px; }
-.rkb.is-phone .rkb-add, .rkb.is-phone [data-rc-act="modules"], .rkb.is-phone .rkb-more { flex: 0 0 auto; padding: 0 9px !important; }
+.rkb.is-phone [data-rc-act="modules"], .rkb.is-phone .rkb-more { flex: 0 0 auto; padding: 0 9px !important; }
 .rkb.is-phone .pl-b, .rkb.is-phone .pl-pick, .rkb.is-phone .pl-seg button,
 .rkb-head:has(.rkb.is-phone) .rkb-pop .pl-b,
 .rkb-head:has(.rkb.is-phone) .rkb-pop .pl-pick,

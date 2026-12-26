@@ -1601,7 +1601,7 @@
       );
     const paintTop = () => {
       top.replaceChildren(
-        h('h2', null, msg('video-room-title')),
+        window.S88Rooms.title(msg('video-room-title')),
         clock,
         h(
           'label',

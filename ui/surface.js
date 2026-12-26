@@ -241,7 +241,11 @@ async function fill(mine, el, e) {
   if (mine.gone) return;
   let on;
   if (mine.own.key === 'manual') on = await chapter(mine.id, el, e.at || e.view);
-  else { el.replaceChildren(); on = await W.S88Rooms.mount(mine.id, el, g); }
+  else {
+    el.replaceChildren();
+    W.S88Rooms.under(app.thing(mine.id)?.name || '');
+    on = await W.S88Rooms.mount(mine.id, el, g);
+  }
   if (mine.gone) return void on.close?.();
   mine.on = on;
   if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
