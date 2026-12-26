@@ -23,7 +23,7 @@ const cord = (from, to, more = {}) => C.exec('rack.wire', { from: from.node, out
 const put2 = async def => { const had = new Set(R.rackOf(graph()).modules.map(m => m.name)); assert.notEqual(await C.exec('rack.module', { def }), false, A.rackError); return R.rackOf(graph()).modules.find(m => !had.has(m.name)).name; };
 const jackOf = (x, name) => R.rackOf(graph()).modules.find(m => m.name === x.name).jacks.find(j => j.name === name);
 
-for (const w of W.ALL) test(w.title + ' is one module, and another beside it changes nothing of it', async () => {
+for (const w of W.ALL.filter(q => !q.machine)) test(w.title + ' is one module, and another beside it changes nothing of it', async () => {
   await put(w.id); const x = W.list(graph()); assert.equal(x.length, 1); assert.equal(x[0].whole, w);
   const before = R.rackOf(graph()).modules, mine = before.find(m => m.name === x[0].name); assert.deepEqual(before.map(m => m.name).filter(n => !/^(KEYS|OUT|IN)$/.test(n)), [x[0].name]);
   if (!w.own) assert.deepEqual(['PITCH', 'GATE', ...w.jacks.map(j => j.name)].filter(n => !mine.jacks.some(j => j.name === n && j.dir === 'in')), []);

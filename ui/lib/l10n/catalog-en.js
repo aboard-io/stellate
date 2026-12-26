@@ -2206,6 +2206,18 @@ rack-whole-riff = Its tune in a pattern
 rack-whole-steps = Its steps in a pattern
 rack-whole-tune-in = The tune of { $name } is a new pattern
 rack-whole-apart-tip = Put the modules this instrument is built of in its place
+rack-tracks-most = A song has { $most } drum machines in its racks at most. Take one out, or put this one on a track by itself.
+rack-tracks-room = The engine plays { $most } tracks at most, and a drum machine in a rack is one of them. Take out a track or a machine first.
+rack-tracks-keys = The keys play { $name }. To play the others, choose Give the keys to the rack in its menu
+rack-tracks-give = { $name ->
+    [x] Give the keys to the rack
+   *[other] Give the keys to { $name }
+  }
+rack-tracks-give-this = Give it the keys
+rack-tracks-give-rack = Give the keys to the rack
+rack-tracks-keys-tip = Who the track's keys and its piano roll play. The others keep the beats and notes they have
+rack-tracks-kit = Kit
+rack-tracks-own-kit = Its own
 rack-whole-taken-apart = { $name } is modules now
 rack-case-saved = { $name } saved
 rack-case-that-is-a-studio-not-a = That is a studio, not a rack

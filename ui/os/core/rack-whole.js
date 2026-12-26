@@ -2,6 +2,8 @@
 // rack as one module: its own engine beside the rack's program (rack-net.js), its own face (ui/rack-whole.js), and a few jacks.
 // Another module put in the rack stands beside it, and nothing about it changes. There is one kind of module for all of them:
 //   a model    the engine plays it whole (the walnut, the field case): MODEL { unit: "walnut" }
+//   a track    a drum machine: its kit, its beat and its strips (rack-tracks.js). MODEL { unit: "track", whole: "boom" }. A jack that
+//              strikes each of its drums, and one that gives it, stand in for PITCH and GATE
 //   a patch    it is built of the rack's own parts: MODEL { unit: "rack", whole: "dx7", inner: { nodes, wires }, gain }. Its patch
 //              runs as a program of its own in a slot of its own, so what else is in the rack takes none of its room
 // Every one of them has PITCH (1 is an octave) and GATE, which the engine gives any unit (Graph.cpp, plays). A node of a patch
@@ -14,7 +16,7 @@ const root = /** @type {any} */ (typeof window !== 'undefined' ? window : global
 const R = () => root.S88Racks, P = () => root.S88RackPasses, N = () => root.S88RackNet, MC = () => root.S88Micro;
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** @typedef {{ name: string, port?: string, into?: string, by?: number, how?: 'add' | 'oct' | 'times' }} WholeJack */
-/** @typedef {{ id: string, title: string, rack: string, unit?: string, page?: string, lab?: string, w: number, h: number, rows: number, own?: boolean, jacks: WholeJack[], outs: [string, string][] }} Whole */
+/** @typedef {{ id: string, title: string, rack: string, unit?: string, page?: string, lab?: string, machine?: string, kit?: string, w: number, h: number, rows: number, own?: boolean, jacks: WholeJack[], outs: [string, string][] }} Whole */
 
 const LEVEL = /** @type {WholeJack} */ ({ name: 'LEVEL', into: 'out', how: 'times' });
 const cut = (/** @type {string} */ into, name = 'CUTOFF') => /** @type {WholeJack} */ ({ name, into, how: 'oct' }), add = (/** @type {string} */ name, /** @type {string} */ into, by = 1) => /** @type {WholeJack} */ ({ name, into, by, how: 'add' });
@@ -22,8 +24,14 @@ const port = (/** @type {string} */ name, /** @type {string} */ p) => /** @type 
 const STEREO = /** @type {[string, string][]} */ ([['left', 'OUT L'], ['right', 'OUT R']]);
 /** a page of the Synth Book's drawings that is a rack of parts (ui/synthbook-pages.js): its patch, its face the drawing @param {string} id @param {string} title @param {string} rack @param {WholeJack[]} jacks @returns {Whole} */
 const drawn = (id, title, rack, jacks) => ({ id, title, rack, page: id, w: 1180, h: 770, rows: 2, jacks: [...jacks, LEVEL], outs: [] });
+/** a drum machine (os/core/drum-machines.js): KIT is its own in the library @param {string} id @param {string} title @param {string} kit @param {number} w @param {number} h @returns {Whole} */
+const machine = (id, title, kit, w, h) => {
+  const voices = () => root.S88DrumMachines.defs[id].voices.map((/** @type {any[]} */ v) => v[1]);
+  return { id, title, kit, rack: '', unit: 'track', machine: id, w, h, rows: 2, get jacks() { return voices().map((/** @type {string} */ v, /** @type {number} */ k) => port(v, 'strike' + (k + 1))); }, get outs() { return [...voices().map((/** @type {string} */ v, /** @type {number} */ k) => ['pad' + (k + 1), v]), ...STEREO]; } };
+};
 /** @type {Whole[]} */
 const ALL = [
+  machine('boom', 'Boom Machine', 'Boom machine kit', 1200, 566), machine('club', 'Club Machine', 'Club machine kit', 1200, 640),
   { id: 'fieldcase', title: 'Field Case', rack: 'field-case', unit: 'fieldcase', w: 1262, h: 716, rows: 2, own: true, jacks: [], outs: [] },
   { id: 'walnut', title: 'Walnut', rack: 'model-d', unit: 'walnut', w: 1290, h: 832, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('EMPHASIS', 'emphasis'), port('LEVEL', 'volume'), port('EXT IN', 'in')], outs: [['out', 'OUT'], ['osc3', 'OSC 3']] },
   { id: 'quintet', title: 'Quintet', rack: 'quintet', unit: 'quintet', w: 1290, h: 634, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: [...STEREO, ['osc_b', 'OSC B']] },
@@ -130,12 +138,19 @@ const jacks = g => {
 // ---- made
 /** the jacks every one has put on the module of MODEL N, and its own @param {any} g @param {any} n @param {Whole} w */
 const plate = (g, n, w) => {
+  if (w.machine) return;
   const id = headOf(n), base = { mod: n.mod, x: n.x, y: n.y, ...(n.face ? { face: n.face } : {}), ...(n.row ? { row: n.row } : {}) }, has = (/** @type {string} */ q) => g.nodes.some((/** @type {any} */ x) => x.id === q);
   const into = (/** @type {string} */ part, /** @type {any} */ o) => { if (!has(id + '.' + part)) g.nodes.push({ id: id + '.' + part, type: 'MODEL IN', ...base, p: { v: 0 }, ...o }); };
   if (!w.own) { into('i_pitch', { port: 'pitch', jin: { in: 'PITCH' } }); into('i_gate', { port: 'gate', jin: { in: 'GATE' } }); }
   // (a model's: those it is patched by are named as they are here)
   if (w.unit) for (const q of g.nodes) if (q.mod === n.mod) { const j = q.type === 'MODEL IN' && w.jacks.find(x => x.port === q.port), o = q.type === 'MODEL OUT' && w.outs.find(x => x[0] === q.port); if (j) q.jin = { in: j.name }; if (o) q.jout = { out: o[1] }; }
   let k = 0; for (const j of w.jacks) if (j.into) into('i_' + j.name.toLowerCase().replace(/\W/g, ''), { port: 'in.' + ++k, jin: { in: j.name }, into: j.into, ...(j.by != null && j.by !== 1 ? { by: j.by } : {}), ...(j.how && j.how !== 'add' ? { how: j.how } : {}) });
+};
+/** drum machine W put in rack G, both its sides to OUT where nothing is there yet: '' or why not @param {any} g @param {Whole} w */
+const put = (g, w) => {
+  const id = w.id, mod = w.title.toUpperCase(), base = { mod, x: 200, p: {} }; let y = 60, out = g.nodes.find((/** @type {any} */ n) => n.type === 'OUT'); if (!out) g.nodes.push(out = { id: 'out', type: 'OUT', x: 480, y: 150 });
+  const nodes = [{ id: id + '.model', type: 'MODEL', ...base, y, unit: 'track', whole: id }, ...w.jacks.map(j => ({ id: id + '.i_' + j.port, type: 'MODEL IN', ...base, y: y += 30, p: { v: 0 }, port: j.port, jin: { in: j.name } })), ...w.outs.map(([p, label]) => ({ id: id + '.o_' + p, type: 'MODEL OUT', ...base, y: y += 30, port: p, jout: { out: label } }))];
+  g.nodes.splice(g.nodes.indexOf(out), 0, ...nodes); for (const [p, side] of [['left', 'L'], ['right', 'R']]) g.wires.push({ from: id + '.o_' + p, out: 'out', to: out.id, in: side, normal: 1 }); return '';
 };
 /** a rack of parts, built, as the one instrument it is: the design's graph is what X has, and X is changed. A model's rack is one
  * already, and gets its PITCH and GATE. FX: the types of the effects that are its own @param {any} x what S88Racks.run built @param {string} id @param {string[]} [fx] */
@@ -161,7 +176,7 @@ const join = (g, built, patch) => {
   const mine = built.graph.nodes.filter((/** @type {any} */ n) => n.mod === x.name), own = new Set(mine.map((/** @type {any} */ n) => n.id)), to = (/** @type {string} */ id) => head + id.slice(was.length);
   out.nodes.push(...clone(mine).map((/** @type {any} */ n) => ({ ...n, id: to(n.id), mod: name, row: undefined })));
   out.wires.push(...built.graph.wires.filter((/** @type {any} */ w) => own.has(w.from) && own.has(w.to)).map((/** @type {any} */ w) => ({ ...w, from: to(w.from), to: to(w.to) })));
-  const put = out.nodes.find((/** @type {any} */ n) => n.id === head + '.model'); fit(put, built, patch);
+  const put = out.nodes.find((/** @type {any} */ n) => n.id === head + '.model'); if (!x.whole.machine) fit(put, built, patch);
   const used = new Set((out.moves || []).map((/** @type {any} */ m) => m.slot).concat(P().wants(out).routes.map((/** @type {any} */ r) => r.slot))), free = Array.from({ length: P().SLOTS }, (_, i) => i).filter(i => !used.has(i)), at0 = (/** @type {string} */ id) => id.startsWith(was + SEP) ? head + id.slice(was.length) : own.has(id) ? to(id) : '';
   const moves = clone(built.graph.moves || []).map((/** @type {any} */ m) => ({ ...m, node: at0(m.node) })).filter((/** @type {any} */ m) => m.node), asked = [...new Set(moves.map((/** @type {any} */ m) => m.slot))], place = new Map(asked.map((k, i) => [k, free.includes(/** @type {number} */ (k)) ? k : undefined]));
   for (const k of asked) if (place.get(k) == null) place.set(k, free.find(i => ![...place.values()].includes(i)));
@@ -201,10 +216,10 @@ const program = (g, name, other) => {
 };
 
 // ---- how it stands in a case (rack-case.js): so many rows high, its face as tall as they are, in proportion, and its jacks at its edge
-const RAIL = 14, EDGE = 4, EAR = 2; // (an instrument with patch points of its own has only its name there)
+const RAIL = 14, EDGE = 4, EAR = 2, PAIR = 7; // (an instrument with patch points of its own has only its name there; a drum machine has two rows of jacks)
 const tall = (/** @type {number} */ rows) => { const K = root.S88RackCase; return rows * K.H + (rows - 1) * RAIL; };
 /** { rows, hp, w, h, k: how far the face is scaled, plate: how wide the jacks are, in px } @param {Whole} w */
-const size = w => { const K = root.S88RackCase, h = tall(w.rows), k = h / w.h, face = Math.ceil(w.w * k / K.HP), side = w.own ? EAR : EDGE; return { rows: w.rows, hp: face + side, h, k, w: (face + side) * K.HP, plate: side * K.HP, face: face * K.HP }; };
+const size = w => { const K = root.S88RackCase, h = tall(w.rows), k = h / w.h, face = Math.ceil(w.w * k / K.HP), side = w.own ? EAR : w.machine ? PAIR : EDGE; return { rows: w.rows, hp: face + side, h, k, w: (face + side) * K.HP, plate: side * K.HP, face: face * K.HP }; };
 /** a case for the wholes of G, when a module is put beside one: as many rows as the instrument, and wide enough for something beside it.
  * It grows a row when it is full @param {any} g */
 const cased = g => { if (g.case) return; const s = list(g).map((/** @type {any} */ x) => size(x.whole)); if (!s.length) return; const wide = Math.max(...s.map((/** @type {any} */ q) => q.hp)); root.S88RackCase.start(g, { rows: Math.max(...s.map((/** @type {any} */ q) => q.rows)), hp: wide <= 96 ? 104 : wide <= 114 ? 126 : wide + 12, depth: 100, plus: 5000, minus: 5000, five: 5000 }); g.case.grow = 1; };
@@ -223,12 +238,12 @@ const fit = (node, built, patch) => {
 /** the wholes of a rack kept before they had jacks: each given its plate, and its wires to OUT heard until they are patched elsewhere, as
  * those put in a rack now are. Nothing it sounds like changes. G has all that already: G itself @param {any} g */
 const adopt = g => {
-  if (list(g).every((/** @type {any} */ x) => x.whole.own || g.nodes.some((/** @type {any} */ n) => n.mod === x.name && n.type === 'MODEL IN' && n.port === 'gate'))) return g; g = clone(g);
+  if (list(g).every((/** @type {any} */ x) => x.whole.own || x.whole.machine || g.nodes.some((/** @type {any} */ n) => n.mod === x.name && n.type === 'MODEL IN' && n.port === 'gate'))) return g; g = clone(g);
   for (const x of list(g)) {
     plate(g, x.node, x.whole); const by = new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n])), away = g.wires.filter((/** @type {any} */ w) => (by.get(w.from) || {}).mod === x.name && (by.get(w.from) || {}).type === 'MODEL OUT' && (by.get(w.to) || {}).mod !== x.name);
     if (away.length && away.every((/** @type {any} */ w) => (by.get(w.to) || {}).type === 'OUT' && !w.normal)) for (const w of away) w.normal = 1;
   }
   return g;
 };
-root.S88Wholes = { ALL, SEP, adopt, lab, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, wrap, join, apart, program, size, cased };
+root.S88Wholes = { ALL, SEP, adopt, lab, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, put, wrap, join, apart, program, size, cased };
 })();

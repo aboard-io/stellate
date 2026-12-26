@@ -194,7 +194,9 @@ const entry = (g, name, about, gain) => {
   if (r.prog) e.wave = { mc: r.prog.mc, name: e.name, lines: r.prog.lines, init: r.prog.init, code: r.prog.code, ...(wideOf(g) ? { wide: 1 } : {}) }; // (wide: its right side is its own)
   if (about) e.about = about;
   if (g.nodes.some(n => n.mod)) /** @type {any} */ (e).juice = juiceOf(g);
-  const inside = r.ok && W() ? W().wrong(g) : '', err = inside ? inside : !r.ok ? r.error : r.prog && r.prog.natives && r.prog.natives.length ? 'A VOICE CALLS NO MACHINE BLOCK' : '';
+  // (what runs by itself, whatever the keys do, is a program of its own: rack-net.js)
+  const nets = window.S88RackNet, own = r.ok && nets && nets.has(g) ? nets.parts(P().prepare(g, true)).own : null, by_itself = own && !own.empty ? mc.compile(own.graph, name, false, true) : null;
+  const inside = r.ok && W() ? W().wrong(g) || (by_itself && !by_itself.ok ? by_itself.error : '') : '', err = inside ? inside : !r.ok ? r.error : r.prog && r.prog.natives && r.prog.natives.length ? 'A VOICE CALLS NO MACHINE BLOCK' : '';
   const why = err || (e.wave && window.S88RackNet ? window.S88RackNet.over(e) : '');
   if (why) { e.error = why; e.cost = 0; delete e.wave; }
   // (52, LIVE: played as loud as the print. A rack no more than twice as loud as it is: its cords carry about 1, and one whose
