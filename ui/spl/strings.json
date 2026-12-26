@@ -220,13 +220,6 @@
    ]
   },
   {
-   "id": "00d82f80df",
-   "text": "Give the third section four bars. The groove will play twice before the song comes back around.",
-   "at": [
-    "tutorials/bigger:62 map:ask"
-   ]
-  },
-  {
    "id": "00d95281d1",
    "text": "Four operators whose brightness rises with the attack.",
    "at": [
@@ -471,7 +464,7 @@
    "id": "02074bb7d2",
    "text": "Felt hammers on steel plates over wooden boxes.",
    "at": [
-    "presets/mallets:455 map:about"
+    "presets/mallets:462 map:about"
    ]
   },
   {
@@ -662,13 +655,6 @@
    ]
   },
   {
-   "id": "0296a90729",
-   "text": "Press Show me to open Notes for Drums. The top row is the kick. Under A hit every, press Beat. Each beat now starts with a kick.",
-   "at": [
-    "tutorials/drop:11 map:ask"
-   ]
-  },
-  {
    "id": "0297b7775f",
    "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight squares.",
    "at": [
@@ -698,6 +684,13 @@
     "studios/melody-rest:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "02c859c86b",
+   "text": "Press the tempo at the top. Choose Type a tempo, write 132 and press Save.",
+   "at": [
+    "tutorials/rock:11 map:ask"
+   ]
   },
   {
    "id": "02c9a9cd3c",
@@ -850,14 +843,6 @@
    ]
   },
   {
-   "id": "03663755ad",
-   "text": "Press the part Verse on the ruler and choose Copy to vary.",
-   "at": [
-    "tutorials/acid:88 map:ask",
-    "tutorials/rock:81 map:ask"
-   ]
-  },
-  {
    "id": "038806e2ea",
    "text": "A chaotic system run fast: a storm with a low note inside.",
    "at": [
@@ -898,6 +883,13 @@
    "text": "A noisy tone falling for three seconds: play it after a drop.",
    "at": [
     "presets/texture:345 map:about"
+   ]
+  },
+  {
+   "id": "03b6807285",
+   "text": "Press + at the end of the strip. Do it twice. The copies play the same notes until you change one.",
+   "at": [
+    "tutorials/return:32 map:ask"
    ]
   },
   {
@@ -1091,6 +1083,13 @@
    ]
   },
   {
+   "id": "0461549669",
+   "text": "The main ruler counts 16 steps per block. Three blocks fit four bars of 3/4 in the clip.",
+   "at": [
+    "tutorials/minuet:88 map:recap"
+   ]
+  },
+  {
    "id": "04710e4909",
    "text": "Jue mode: the five notes heard from the third, jue.",
    "at": [
@@ -1190,7 +1189,7 @@
    "id": "050ac389c8",
    "text": "A voice turning through its vowels, with an echo.",
    "at": [
-    "presets/voice:56 map:about"
+    "presets/voice:68 map:about"
    ]
   },
   {
@@ -1204,7 +1203,7 @@
    "id": "05112da4ba",
    "text": "A row of bossed gongs resting on cords: bonang above, kenong in the middle.",
    "at": [
-    "presets/hands:70 hand(about)"
+    "presets/hands:76 hand(about)"
    ]
   },
   {
@@ -1354,6 +1353,14 @@
    ]
   },
   {
+   "id": "05be6f89fc",
+   "text": "Open Mixer, then Console: it is under ⋯, or below the tracks on a phone. Under Master, press Balance levels.",
+   "at": [
+    "tutorials/acid:102 map:ask",
+    "tutorials/rock:95 map:ask"
+   ]
+  },
+  {
    "id": "05bed9aa66",
    "text": "One note at the start",
    "at": [
@@ -1488,7 +1495,7 @@
    "id": "0644c0b15d",
    "text": "A rubber tip pins each string to an anvil; yarn stops it at the release.",
    "at": [
-    "presets/keys:276 map:about"
+    "presets/keys:283 map:about"
    ]
   },
   {
@@ -1610,7 +1617,7 @@
    "id": "06adf81bc4",
    "text": "A recorded wine glass, rubbed, over bell partials.",
    "at": [
-    "presets/mallets:323 map:about"
+    "presets/mallets:330 map:about"
    ]
   },
   {
@@ -1814,14 +1821,14 @@
    "id": "079e8c47f0",
    "text": "A drum rubbed from inside, which laughs and cries. The key is how hard the thumb presses. The mod wheel rubs to and fro.",
    "at": [
-    "presets/hands:62 hand(about)"
+    "presets/hands:68 hand(about)"
    ]
   },
   {
    "id": "07a1352bd5",
    "text": "The drum that leads a gamelan. C dah, C sharp ket, D tak, D sharp tung, E dhung, F lung, F sharp tok, G ndang.",
    "at": [
-    "presets/hands:60 drum(about)"
+    "presets/hands:66 drum(about)"
    ]
   },
   {
@@ -1892,13 +1899,6 @@
    "text": "The ranat of Thailand is tuned near to this: seven steps of about 171 cents, with no half step anywhere.",
    "at": [
     "studios/pitch-sevens:11 ringing_bars(recap)"
-   ]
-  },
-  {
-   "id": "07d03b092d",
-   "text": "Press the tempo at the top and set it to 132.",
-   "at": [
-    "tutorials/rock:11 map:ask"
    ]
   },
   {
@@ -2144,7 +2144,7 @@
    "id": "08ce9a1307",
    "text": "Tenors and basses in unison, as in plainchant.",
    "at": [
-    "presets/voice:393 map:about"
+    "presets/voice:405 map:about"
    ]
   },
   {
@@ -2311,7 +2311,7 @@
    "id": "09882b51c3",
    "text": "A guitar brought in with the volume knob: no attack at all.",
    "at": [
-    "presets/guitar:262 map:about"
+    "presets/guitar:270 map:about"
    ]
   },
   {
@@ -2482,7 +2482,7 @@
    "id": "0a668f1d2f",
    "text": "the model shapes its own decay: long steel strings on a hollow board",
    "at": [
-    "presets/guitar:615 plucked(about)"
+    "presets/guitar:624 plucked(about)"
    ]
   },
   {
@@ -2769,6 +2769,13 @@
    "text": "[c4,d4,f4,ab4]@4 -@2 [c4,d4,f4,ab4]@4 -@6 | [b3,d4,f4,g4]@4 -@2 [b3,d4,f4,g4]@4 -@6 | [a3,c4,eb4,g4]@4 -@2 [a3,c4,eb4,g4]@4 -@6 | [a3,c4,eb4,g4]@4 -@2 [a3,c4,eb4,g4]@4 -@6 | [ab3,c4,d4,f4]@4 -@2 [ab3,c4,d4,f4]@4 -@6 | [g3,b3,d4,f4]@4 -@2 [g3,b3,d4,f4]@4 -@6 | [g3,bb3,c4,eb4]@4 -@2 [g3,bb3,c4,eb4]@4 -@6 | [g3,a3,c4,eb4]@4 -@2 [g3,a3,c4,eb4]@4 -@6",
    "at": [
     "theory/two-five-one-minor:13 map:text"
+   ]
+  },
+  {
+   "id": "0b78522f18",
+   "text": "Press Show me for Keys in part 3, then Make this one different. Write one more note in the last beat of the first bar.",
+   "at": [
+    "tutorials/return:53 map:ask"
    ]
   },
   {
@@ -3157,7 +3164,7 @@
    "id": "0cd5ef039d",
    "text": "A steel tongue on the song's key, and a mouth that picks its overtones. The keys say which one is heard.",
    "at": [
-    "presets/hands:77 held(about)"
+    "presets/hands:83 held(about)"
    ]
   },
   {
@@ -3166,13 +3173,6 @@
    "at": [
     "studios/chance-listener:16 reaching(play)",
     "studios/chance-listener:17 counting(play)"
-   ]
-  },
-  {
-   "id": "0ce5485b6a",
-   "text": "Press Show me. Open the colored Keys tile, search for Rave chord stab, choose it and press Done. A stab is a short, sharp chord.",
-   "at": [
-    "tutorials/bigger:48 map:ask"
    ]
   },
   {
@@ -3195,6 +3195,13 @@
    "text": "OF",
    "at": [
     "libraries/euro-sequence:147 pot(label)"
+   ]
+  },
+  {
+   "id": "0cf8324f7f",
+   "text": "Press Show me to open the clip of the bass. Write at least six notes on two or more rows. Start two of them on squares side by side.",
+   "at": [
+    "tutorials/acid:60 map:ask"
    ]
   },
   {
@@ -3236,7 +3243,7 @@
    "id": "0d12ce5452",
    "text": "A recorded electric guitar with no drive.",
    "at": [
-    "presets/guitar:154 map:about"
+    "presets/guitar:162 map:about"
    ]
   },
   {
@@ -3331,6 +3338,13 @@
    "text": "Jacks in: PULSE IN. Out: OUT. Knobs: ATTACK, SUSTAIN, DECAY.",
    "at": [
     "libraries/west200-control:93 @module about"
+   ]
+  },
+  {
+   "id": "0d6e4cf576",
+   "text": "Press Show me to open the clip of the drums. In the top row, the kick, press the first step of each beat: 1, 5, 9 and 13.",
+   "at": [
+    "tutorials/acid:25 map:ask"
    ]
   },
   {
@@ -3453,7 +3467,7 @@
    "id": "0de42488e1",
    "text": "Pins plucking a steel comb on a thin wooden lid.",
    "at": [
-    "presets/mallets:466 map:about"
+    "presets/mallets:474 map:about"
    ]
   },
   {
@@ -3550,7 +3564,7 @@
    "id": "0e52dae702",
    "text": "The recorded pluck fading into a modelled string that rings on; harder is brighter.",
    "at": [
-    "presets/guitar:55 map:about"
+    "presets/guitar:60 map:about"
    ]
   },
   {
@@ -3716,7 +3730,7 @@
    "id": "0eca212f26",
    "text": "the model shapes its own decay: the skin takes the string's energy quickly",
    "at": [
-    "presets/guitar:487 plucked(about)"
+    "presets/guitar:496 plucked(about)"
    ]
   },
   {
@@ -4371,7 +4385,7 @@
    "id": "110c315bea",
    "text": "A square through the acid filter, short and rubbery.",
    "at": [
-    "presets/bass:388 map:about"
+    "presets/bass:394 map:about"
    ]
   },
   {
@@ -4870,7 +4884,7 @@
    "id": "1323c16f90",
    "text": "Reads the words on one flat note.",
    "at": [
-    "presets/voice:506 map:about"
+    "presets/voice:518 map:about"
    ]
   },
   {
@@ -5385,7 +5399,7 @@
    "id": "1523ead8f8",
    "text": "the model shapes its own decay: long strings on a hollow board",
    "at": [
-    "presets/guitar:610 plucked(about)"
+    "presets/guitar:619 plucked(about)"
    ]
   },
   {
@@ -5468,13 +5482,6 @@
     "racks/silverfish-square:5 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "157d845d25",
-   "text": "Press 110 bpm at the top. Drag the tempo slider to 96 beats per minute.",
-   "at": [
-    "tutorials/minuet:18 map:ask"
-   ]
   },
   {
    "id": "159c30d169",
@@ -5565,7 +5572,7 @@
    "id": "15e9ddd409",
    "text": "Gut-like strings on a deep bowl with no frets.",
    "at": [
-    "presets/guitar:491 map:about"
+    "presets/guitar:500 map:about"
    ]
   },
   {
@@ -6266,7 +6273,7 @@
    "id": "194c295330",
    "text": "Recorded orchestral chimes.",
    "at": [
-    "presets/mallets:213 map:about"
+    "presets/mallets:218 map:about"
    ]
   },
   {
@@ -6608,7 +6615,7 @@
    "id": "1a9b0dccec",
    "text": "Tonewheels driven hard into one valve amplifier and one turning speaker. The wheel speeds the speaker up.",
    "at": [
-    "presets/keys:451 map:about"
+    "presets/keys:460 map:about"
    ]
   },
   {
@@ -6691,13 +6698,6 @@
    "text": "The low strings are the thumb. Tap with it.",
    "at": [
     "studios/chords-bossa:11 keeping_time(ask)"
-   ]
-  },
-  {
-   "id": "1ae28c1408",
-   "text": "Open Notes for the bass. On a C, write a note on every other step of the first bar: eight notes, two to a beat.",
-   "at": [
-    "tutorials/rock:74 map:ask"
    ]
   },
   {
@@ -6793,13 +6793,6 @@
    "text": "stop",
    "at": [
     "studios/chance-cards:17 reaching(play)"
-   ]
-  },
-  {
-   "id": "1b48dd000a",
-   "text": "This track plays one note at a time (MONO), which is what lets one note slide into the next.",
-   "at": [
-    "tutorials/acid:56 map:recap"
    ]
   },
   {
@@ -7142,7 +7135,7 @@
    "text": "A choir's spectrum laid over a saw.",
    "at": [
     "presets/kinds:136 map:about",
-    "presets/voice:342 map:about"
+    "presets/voice:354 map:about"
    ]
   },
   {
@@ -7329,6 +7322,13 @@
    ]
   },
   {
+   "id": "1d6998fd05",
+   "text": "Use the button below to fit four repeats of your dance into the first part.",
+   "at": [
+    "tutorials/minuet:84 map:ask"
+   ]
+  },
+  {
    "id": "1d699ceb1d",
    "text": "Ten sawtooths on one key, spread right across the room.",
    "at": [
@@ -7397,7 +7397,14 @@
    "id": "1d8f118bf8",
    "text": "A solid body, clean through its pickup, with no amplifier.",
    "at": [
-    "presets/guitar:308 map:about"
+    "presets/guitar:316 map:about"
+   ]
+  },
+  {
+   "id": "1d945eee7a",
+   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Rave chord stab, choose it and press Use on Keys. A stab is a short, sharp chord.",
+   "at": [
+    "tutorials/bigger:48 map:ask"
    ]
   },
   {
@@ -7576,7 +7583,7 @@
    "id": "1e3b4f1c0a",
    "text": "Three courses of thin steel on a long neck, brushed with a flake of cherry bark.",
    "at": [
-    "presets/guitar:526 map:about"
+    "presets/guitar:535 map:about"
    ]
   },
   {
@@ -8280,13 +8287,6 @@
    ]
   },
   {
-   "id": "20eb7ab7e4",
-   "text": "Open Video and press Add, in the scene. The scenes that are there already can stay.",
-   "at": [
-    "tutorials/mirror:12 map:ask"
-   ]
-  },
-  {
    "id": "20ed40ab21",
    "text": "A verse, then the chorus",
    "at": [
@@ -8536,7 +8536,7 @@
    "id": "21d64db23b",
    "text": "Every drawbar out over a recorded church organ.",
    "at": [
-    "presets/keys:299 map:about"
+    "presets/keys:308 map:about"
    ]
   },
   {
@@ -8601,7 +8601,7 @@
    "id": "220722676c",
    "text": "A string that buzzes on a curved bridge over ringing strings.",
    "at": [
-    "presets/guitar:476 map:about"
+    "presets/guitar:485 map:about"
    ]
   },
   {
@@ -8638,13 +8638,6 @@
    "text": "The roughest place",
    "at": [
     "studios/sound-rough:15 measuring(goal)"
-   ]
-  },
-  {
-   "id": "22243ff8f5",
-   "text": "Open Sound for Keys and press the name of its sound. Search for Electric guitar, model, then Done.",
-   "at": [
-    "tutorials/rock:53 map:ask"
    ]
   },
   {
@@ -8687,7 +8680,7 @@
    "id": "22401a9926",
    "text": "A recorded piano played back in grains that hold as long as the key.",
    "at": [
-    "presets/keys:610 map:about"
+    "presets/keys:622 map:about"
    ]
   },
   {
@@ -9061,7 +9054,7 @@
    "id": "23a6e43ff3",
    "text": "Four people clapping. C bright, C sharp dull, D with the fingers, D sharp twice. The mod wheel spreads them apart.",
    "at": [
-    "presets/hands:26 held(about)"
+    "presets/hands:32 held(about)"
    ]
   },
   {
@@ -9118,7 +9111,7 @@
    "id": "23ca846bb2",
    "text": "A recorded electric bass slapped with the thumb.",
    "at": [
-    "presets/bass:54 map:about"
+    "presets/bass:55 map:about"
    ]
   },
   {
@@ -9585,7 +9578,7 @@
    "id": "253f2993fe",
    "text": "A recorded tower bell; the pitch heard is not the key's.",
    "at": [
-    "presets/mallets:223 map:about"
+    "presets/mallets:228 map:about"
    ]
   },
   {
@@ -9924,6 +9917,13 @@
    ]
   },
   {
+   "id": "26cab8d742",
+   "text": "Press Show me for Drums in the middle part. Press Make this one different. Press ⋯ beside the kick and choose Clear the row.",
+   "at": [
+    "tutorials/drop:50 map:ask"
+   ]
+  },
+  {
    "id": "26d5459125",
    "text": "Metallic",
    "at": [
@@ -9971,7 +9971,7 @@
    "id": "2703cd6b95",
    "text": "A recorded hammered dulcimer that rings into the next note.",
    "at": [
-    "presets/guitar:584 map:about"
+    "presets/guitar:593 map:about"
    ]
   },
   {
@@ -10393,7 +10393,7 @@
    "id": "28a40472a7",
    "text": "Bent cosines struck like a small digital piano.",
    "at": [
-    "presets/keys:597 map:about"
+    "presets/keys:609 map:about"
    ]
   },
   {
@@ -10486,7 +10486,7 @@
    "id": "290ca53d77",
    "text": "Small round bells on a strap. C is one stroke of the strap, C sharp shakes it while the key is held.",
    "at": [
-    "presets/hands:43 held(about)"
+    "presets/hands:49 held(about)"
    ]
   },
   {
@@ -10522,6 +10522,13 @@
    "text": "The key you play. GATE is held while it is, VELOCITY how hard it was struck. The oscillators follow the key",
    "at": [
     "libraries/euro-sources:5 @module about"
+   ]
+  },
+  {
+   "id": "2950e6bf82",
+   "text": "Still in the second scene, press the menu beside Comes in by and choose something else.",
+   "at": [
+    "tutorials/mirror:47 map:ask"
    ]
   },
   {
@@ -10652,6 +10659,13 @@
    ]
   },
   {
+   "id": "29cccf6bbf",
+   "text": "Under In this scene, press Circle. Then, under Where it is, drag it as far from the right side as the first is from the left.",
+   "at": [
+    "tutorials/mirror:40 map:ask"
+   ]
+  },
+  {
    "id": "29ccd6f5d0",
    "text": "A round, quiet bass with no edge on it.",
    "at": [
@@ -10753,21 +10767,21 @@
    "id": "2a168df1c8",
    "text": "A recorded accordion with a light tremolo.",
    "at": [
-    "presets/keys:519 map:about"
+    "presets/keys:528 map:about"
    ]
   },
   {
    "id": "2a222216d2",
    "text": "Hammer, strings and a board against the wall.",
    "at": [
-    "presets/keys:102 map:about"
+    "presets/keys:104 map:about"
    ]
   },
   {
    "id": "2a308d0306",
    "text": "the model shapes its own decay: thin steel at a low pull rings long",
    "at": [
-    "presets/guitar:527 plucked(about)"
+    "presets/guitar:536 plucked(about)"
    ]
   },
   {
@@ -10829,6 +10843,13 @@
    "max": 180
   },
   {
+   "id": "2a4597807b",
+   "text": "Press the tempo at the top. Choose Type a tempo, write 96 and press Save.",
+   "at": [
+    "tutorials/minuet:18 map:ask"
+   ]
+  },
+  {
    "id": "2a46c87e0d",
    "text": "Press NEW BED and listen to the same tune over other chords, then NEXT.",
    "at": [
@@ -10858,6 +10879,13 @@
    "max": 180
   },
   {
+   "id": "2a7abd026c",
+   "text": "This track plays one note at a time, which is what lets one note slide into the next.",
+   "at": [
+    "tutorials/acid:56 map:recap"
+   ]
+  },
+  {
    "id": "2a84e5c662",
    "text": "Leave 1, 3, 5 and 7, and take out the rest.",
    "at": [
@@ -10875,7 +10903,7 @@
    "id": "2a89cfed90",
    "text": "the model shapes its own decay: a short ring from a small box",
    "at": [
-    "presets/guitar:467 plucked(about)"
+    "presets/guitar:476 plucked(about)"
    ]
   },
   {
@@ -10889,7 +10917,7 @@
    "id": "2a9bbcf117",
    "text": "Each string doubled by a thin one an octave up.",
    "at": [
-    "presets/guitar:99 map:about"
+    "presets/guitar:106 map:about"
    ]
   },
   {
@@ -11266,6 +11294,13 @@
    ]
   },
   {
+   "id": "2c2d02d010",
+   "text": "Stop playback. Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars. The buttons over the notes change only the pattern.",
+   "at": [
+    "tutorials/drop:31 map:ask"
+   ]
+  },
+  {
    "id": "2c2d2b559e",
    "text": "The modelled grand with hard hammers.",
    "at": [
@@ -11307,6 +11342,13 @@
    "text": "Add episode 1 and the refrain once more.",
    "at": [
     "studios/form-rondo:15 ordering(ask)"
+   ]
+  },
+  {
+   "id": "2c578f1c91",
+   "text": "Press Show me to open Video, then press Add, beside Copy. The scenes that are there already can stay.",
+   "at": [
+    "tutorials/mirror:12 map:ask"
    ]
   },
   {
@@ -11606,7 +11648,7 @@
    "id": "2d846cc882",
    "text": "A concert harp; every string rings until the key lets go.",
    "at": [
-    "presets/guitar:594 map:about"
+    "presets/guitar:603 map:about"
    ]
   },
   {
@@ -11774,6 +11816,13 @@
    "text": "Wider noise",
    "at": [
     "studios/sound-masking:13 setting(goal)"
+   ]
+  },
+  {
+   "id": "2dfdee8257",
+   "text": "Find Verse in the strip above Chords. Drag its right end to the left until it says 2 bars.",
+   "at": [
+    "tutorials/return:25 map:ask"
    ]
   },
   {
@@ -11959,7 +12008,7 @@
    "id": "2eb108eb0a",
    "text": "Slack silk struck by a broad wooden plectrum, buzzing on frets as wide as a finger.",
    "at": [
-    "presets/guitar:501 map:about"
+    "presets/guitar:510 map:about"
    ]
   },
   {
@@ -12016,7 +12065,7 @@
    "id": "2ee9ed7b5d",
    "text": "A synthesised string with the recorded nylon guitar's attack.",
    "at": [
-    "presets/guitar:411 map:about"
+    "presets/guitar:420 map:about"
    ]
   },
   {
@@ -12313,13 +12362,6 @@
    "max": 180
   },
   {
-   "id": "2fef9bc9e9",
-   "text": "Section 2 has a pattern of its own now. Section 1 still plays the first.",
-   "at": [
-    "tutorials/acid:98 map:recap"
-   ]
-  },
-  {
    "id": "2ff2945281",
    "text": "Semi +1",
    "at": [
@@ -12454,7 +12496,7 @@
    "id": "30113b3dc6",
    "text": "the model shapes its own decay: the skin takes the wire's energy quickly",
    "at": [
-    "presets/guitar:537 plucked(about)"
+    "presets/guitar:546 plucked(about)"
    ]
   },
   {
@@ -12643,7 +12685,7 @@
    "id": "30db81bdb3",
    "text": "Steel bars under plastic mallets, with no tubes. Play it from C5 up.",
    "at": [
-    "presets/mallets:137 map:about"
+    "presets/mallets:140 map:about"
    ]
   },
   {
@@ -12715,7 +12757,7 @@
    "id": "3136fcc6ec",
    "text": "A recorded celesta, small and round.",
    "at": [
-    "presets/mallets:423 map:about"
+    "presets/mallets:430 map:about"
    ]
   },
   {
@@ -12935,7 +12977,7 @@
    "id": "32025f38c4",
    "text": "NEW RIVER: ",
    "at": [
-    "songs/new-river:281 say"
+    "songs/new-river:289 say"
    ]
   },
   {
@@ -13110,7 +13152,7 @@
    "id": "32bd91172f",
    "text": "Four operators: a tine's ping over a round body.",
    "at": [
-    "presets/keys:126 map:about"
+    "presets/keys:130 map:about"
    ]
   },
   {
@@ -13212,6 +13254,13 @@
    "text": "SAWTOOTH, SQUARE. Knobs: RATE (Hz).",
    "at": [
     "libraries/cabinet:139 @module about"
+   ]
+  },
+  {
+   "id": "3313f8c924",
+   "text": "Press Show me to open the devices of Keys. Press Replace and search for Electric guitar, model. Choose it and press Use on Keys.",
+   "at": [
+    "tutorials/rock:53 map:ask"
    ]
   },
   {
@@ -13324,7 +13373,7 @@
    "id": "3376fc8f35",
    "text": "A choir in open harmony, spread across the room.",
    "at": [
-    "presets/voice:273 map:about"
+    "presets/voice:285 map:about"
    ]
   },
   {
@@ -13408,13 +13457,6 @@
    ]
   },
   {
-   "id": "33bbb86ba2",
-   "text": "Open Notes for Keys and press any row inside the first beat. That writes a note.",
-   "at": [
-    "tutorials/return:11 map:ask"
-   ]
-  },
-  {
    "id": "33c532c4e0",
    "text": "CHIP · AUTO · STAGE",
    "at": [
@@ -13484,7 +13526,7 @@
    "id": "340151b5af",
    "text": "Three bass singers together; type the words.",
    "at": [
-    "presets/voice:289 map:about"
+    "presets/voice:301 map:about"
    ]
   },
   {
@@ -14597,7 +14639,7 @@
    "id": "38072ef86d",
    "text": "A recorded music box.",
    "at": [
-    "presets/mallets:433 map:about"
+    "presets/mallets:440 map:about"
    ]
   },
   {
@@ -14862,7 +14904,7 @@
    "id": "39037af82d",
    "text": "A recorded gong with an FM shimmer; no clear note.",
    "at": [
-    "presets/mallets:233 map:about"
+    "presets/mallets:238 map:about"
    ]
   },
   {
@@ -14928,7 +14970,7 @@
    "id": "394b4476d6",
    "text": "A tom on every key, exactly tuned, whose note drops a little as the skin settles.",
    "at": [
-    "presets/mallets:175 struck(about)"
+    "presets/mallets:180 struck(about)"
    ]
   },
   {
@@ -15231,17 +15273,10 @@
    ]
   },
   {
-   "id": "3a412b6c39",
-   "text": "In part 1, open the notes of the guitar and press Make this one different, so part 2 keeps its chord. Then choose its notes and press Remove.",
-   "at": [
-    "tutorials/rock:88 map:ask"
-   ]
-  },
-  {
    "id": "3a4829d960",
    "text": "Two steel drums and their bell. C low, D sharp high, C sharp and E on the rim too, F the shell, F sharp the bell.",
    "at": [
-    "presets/hands:50 drum(about)"
+    "presets/hands:56 drum(about)"
    ]
   },
   {
@@ -15423,7 +15458,7 @@
    "id": "3ac2138b69",
    "text": "The thumb knocks the string down on the frets.",
    "at": [
-    "presets/bass:116 map:about"
+    "presets/bass:120 map:about"
    ]
   },
   {
@@ -15651,7 +15686,7 @@
    "id": "3b8f19cdd0",
    "text": "Three detuned oscillators through a 24 dB ladder: warm and solid.",
    "at": [
-    "presets/bass:192 map:about"
+    "presets/bass:198 map:about"
    ]
   },
   {
@@ -15724,7 +15759,7 @@
    "id": "3bd87be382",
    "text": "Two operators in simple ratios, clear and long.",
    "at": [
-    "presets/mallets:285 map:about"
+    "presets/mallets:290 map:about"
    ]
   },
   {
@@ -15825,6 +15860,13 @@
    "max": 180
   },
   {
+   "id": "3c2a4192c5",
+   "text": "Choose Accent, beside Slide, and draw a bar up under a different beat.",
+   "at": [
+    "tutorials/acid:74 map:ask"
+   ]
+  },
+  {
    "id": "3c345dc0de",
    "text": "Add your ii, V, I to your song.",
    "at": [
@@ -15843,7 +15885,7 @@
    "id": "3c472472d5",
    "text": "Eight singers on aah, each a little off the others; men low on the keyboard, women high.",
    "at": [
-    "presets/voice:255 map:about"
+    "presets/voice:267 map:about"
    ]
   },
   {
@@ -15929,7 +15971,7 @@
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
-    "presets/guitar:604 map:about"
+    "presets/guitar:613 map:about"
    ]
   },
   {
@@ -16125,7 +16167,7 @@
    "id": "3d3a01beec",
    "text": "One thin wire over goatskin on a gourd, flicked by a fingernail.",
    "at": [
-    "presets/guitar:536 map:about"
+    "presets/guitar:545 map:about"
    ]
   },
   {
@@ -16384,7 +16426,7 @@
    "id": "3e7ce00666",
    "text": "A choir on ooh as a cube of waves, dark and round.",
    "at": [
-    "presets/voice:121 map:about"
+    "presets/voice:133 map:about"
    ]
   },
   {
@@ -16493,7 +16535,7 @@
    "id": "3efeb18efc",
    "text": "A recorded fretless bass that sings and slides between notes.",
    "at": [
-    "presets/bass:65 map:about"
+    "presets/bass:66 map:about"
    ]
   },
   {
@@ -16736,17 +16778,17 @@
    ]
   },
   {
-   "id": "4024430fba",
-   "text": "Press Add Dropify below. To use it in any song, open the section before the drop and choose Transition, then Dropify under Rises.",
-   "at": [
-    "tutorials/bigger:25 map:ask"
-   ]
-  },
-  {
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
     "libraries/universal-gm:519 control(tip)"
+   ]
+  },
+  {
+   "id": "403353e81d",
+   "text": "Press Show me to open the clip of Keys. Press any row inside the first beat. That writes a note.",
+   "at": [
+    "tutorials/return:11 map:ask"
    ]
   },
   {
@@ -16822,6 +16864,13 @@
    ]
   },
   {
+   "id": "408fba4204",
+   "text": "Press Show me, then Replace. Search for String quartet and choose String quartet, model. Press Use on Lead.",
+   "at": [
+    "tutorials/minuet:54 map:ask"
+   ]
+  },
+  {
    "id": "40945d12ca",
    "text": "Layers of a gamelan: low sounds seldom, high sounds often, all of one tune.",
    "at": [
@@ -16848,7 +16897,7 @@
    "id": "40b470435c",
    "text": "A recorded electric bass played with a pick: a harder edge.",
    "at": [
-    "presets/bass:44 map:about"
+    "presets/bass:45 map:about"
    ]
   },
   {
@@ -17098,7 +17147,7 @@
    "id": "419d1dab11",
    "text": "Twenty-one steel strings under nylon on moving bridges: bright, long and flowing.",
    "at": [
-    "presets/guitar:614 map:about"
+    "presets/guitar:623 map:about"
    ]
   },
   {
@@ -17207,6 +17256,13 @@
    ]
   },
   {
+   "id": "42126ac326",
+   "text": "Press the tempo at the top. Choose Type a tempo, write 124 and press Save.",
+   "at": [
+    "tutorials/acid:11 map:ask"
+   ]
+  },
+  {
    "id": "42146c0c68",
    "text": "One string",
    "at": [
@@ -17254,6 +17310,13 @@
     "pictures/80-tunnel:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "42500436b2",
+   "text": "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is under ⋯). Press the bass note, then Remove.",
+   "at": [
+    "tutorials/drop:43 map:ask"
+   ]
   },
   {
    "id": "42597b393a",
@@ -17569,7 +17632,7 @@
    "id": "43a7d82e82",
    "text": "A bent cosine that opens like a resonant filter and closes.",
    "at": [
-    "presets/bass:276 map:about"
+    "presets/bass:282 map:about"
    ]
   },
   {
@@ -17643,7 +17706,7 @@
    "id": "43f8a29283",
    "text": "The string touched at its middle: a clear, bell-like octave.",
    "at": [
-    "presets/guitar:325 map:about"
+    "presets/guitar:334 map:about"
    ]
   },
   {
@@ -17721,7 +17784,7 @@
    "id": "443b7fa618",
    "text": "A sticky pad pulls each reed up and lets it go; mellow, with little bark.",
    "at": [
-    "presets/keys:224 map:about"
+    "presets/keys:230 map:about"
    ]
   },
   {
@@ -17912,7 +17975,7 @@
    "id": "44e64c406c",
    "text": "A voice squeezed through a speech coder, buzzing.",
    "at": [
-    "presets/voice:472 map:about"
+    "presets/voice:484 map:about"
    ]
   },
   {
@@ -18540,7 +18603,7 @@
    "id": "47584dc4e9",
    "text": "A hollow square with a sine under it.",
    "at": [
-    "presets/bass:179 map:about"
+    "presets/bass:185 map:about"
    ]
   },
   {
@@ -18636,13 +18699,6 @@
     "studios/colour-voice:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "47b040861b",
-   "text": "Press Show me to open Notes for Bass. Start a low note in the first square. Drag right to hold it for a beat.",
-   "at": [
-    "tutorials/drop:18 map:ask"
-   ]
   },
   {
    "id": "47b2151f70",
@@ -19041,7 +19097,7 @@
    "id": "4941921020",
    "text": "A sine that falls into its note like a long kick drum and rings on.",
    "at": [
-    "presets/bass:138 map:about"
+    "presets/bass:144 map:about"
    ]
   },
   {
@@ -19116,7 +19172,7 @@
    "id": "49d625dda2",
    "text": "A quill slips off the string, one loudness for every touch.",
    "at": [
-    "presets/keys:287 map:about"
+    "presets/keys:295 map:about"
    ]
   },
   {
@@ -19291,6 +19347,13 @@
    "text": "With headphones: a high tone, then a low one of the same strength. Make them sound equally loud.",
    "at": [
     "studios/sound-near:16 setting(ask)"
+   ]
+  },
+  {
+   "id": "4a87680a32",
+   "text": "Press Show me to open the devices of Bass. Press Replace and search for Picked bass, model. Choose it and press Use on Bass.",
+   "at": [
+    "tutorials/rock:67 map:ask"
    ]
   },
   {
@@ -19510,7 +19573,7 @@
    "id": "4bab4624c4",
    "text": "A dented note whose octave and twelfth swell in after the strike.",
    "at": [
-    "presets/mallets:148 map:about"
+    "presets/mallets:152 map:about"
    ]
   },
   {
@@ -19657,7 +19720,7 @@
    "id": "4c2afcbd02",
    "text": "The same bass with a pick: a nearer, harder pluck.",
    "at": [
-    "presets/bass:93 map:about"
+    "presets/bass:95 map:about"
    ]
   },
   {
@@ -19926,13 +19989,6 @@
    ]
   },
   {
-   "id": "4d1a010492",
-   "text": "Press Show me, then the colored sound tile for Keys. Search for Harpsichord and choose Harpsichord, model. Press Done.",
-   "at": [
-    "tutorials/minuet:32 map:ask"
-   ]
-  },
-  {
    "id": "4d1cd7bf6b",
    "text": "A fourth note on top, which can lean or can rest",
    "at": [
@@ -20140,7 +20196,7 @@
    "id": "4e4930693f",
    "text": "the model shapes its own decay: the bar lets each string ring and slide",
    "at": [
-    "presets/guitar:544 plucked(about)"
+    "presets/guitar:553 plucked(about)"
    ]
   },
   {
@@ -20522,13 +20578,6 @@
    "text": "280 Hz: twice 440, less 600. It is called a difference tone, or a combination tone.",
    "at": [
     "studios/sound-difference:17 matching(recap)"
-   ]
-  },
-  {
-   "id": "4fa005a75b",
-   "text": "In Order, press the first of your two scenes. Then make it 2 bars long.",
-   "at": [
-    "tutorials/mirror:54 map:ask"
    ]
   },
   {
@@ -21426,7 +21475,7 @@
    "id": "52b4a62ef4",
    "text": "The recorded clean guitar with some drive.",
    "at": [
-    "presets/guitar:186 map:about"
+    "presets/guitar:194 map:about"
    ]
   },
   {
@@ -21637,13 +21686,6 @@
    "at": [
     "libraries/genre-ears:29 step(ask)",
     "libraries/genre-ears:90 step(ask)"
-   ]
-  },
-  {
-   "id": "536f42f953",
-   "text": "Press Less to put the transforms away. In part 2, open the notes of the bass and press Make this one different. Then add a note or take one out.",
-   "at": [
-    "tutorials/acid:95 map:ask"
    ]
   },
   {
@@ -22228,13 +22270,6 @@
    ]
   },
   {
-   "id": "556d448018",
-   "text": "Press Show me, then the colored sound tile for Lead. Search for String quartet and choose String quartet, model. Press Done.",
-   "at": [
-    "tutorials/minuet:54 map:ask"
-   ]
-  },
-  {
    "id": "556d621fa1",
    "text": "Find the darkest",
    "at": [
@@ -22370,7 +22405,7 @@
    "id": "55ffb44e1e",
    "text": "the model shapes its own decay: the string buzzes on the fret while its swing lasts",
    "at": [
-    "presets/guitar:502 plucked(about)"
+    "presets/guitar:511 plucked(about)"
    ]
   },
   {
@@ -22464,7 +22499,7 @@
    "id": "56928ae3d3",
    "text": "A chain of waves, one after another, in time.",
    "at": [
-    "presets/keys:626 map:about"
+    "presets/keys:638 map:about"
    ]
   },
   {
@@ -23170,7 +23205,7 @@
    "id": "594783d08b",
    "text": "The drum of the south of India. C thom, C sharp tha, D nam, D sharp thi, E dhin, F chapu, F sharp ki, G tham.",
    "at": [
-    "presets/hands:58 drum(about)"
+    "presets/hands:64 drum(about)"
    ]
   },
   {
@@ -23299,7 +23334,7 @@
    "id": "59d2351bbb",
    "text": "Three people snapping. C is loud, C sharp soft. The mod wheel spreads them apart.",
    "at": [
-    "presets/hands:29 held(about)"
+    "presets/hands:35 held(about)"
    ]
   },
   {
@@ -23335,7 +23370,7 @@
    "id": "5a04feba34",
    "text": "A saw through a diode ladder with a short envelope; accents bite and slides glide.",
    "at": [
-    "presets/bass:366 map:about"
+    "presets/bass:372 map:about"
    ]
   },
   {
@@ -23427,13 +23462,6 @@
    "max": 180
   },
   {
-   "id": "5a7970fb57",
-   "text": "Open Drums in the middle part. Press Make this one different. On the kick row, press Clear under A hit every.",
-   "at": [
-    "tutorials/drop:50 map:ask"
-   ]
-  },
-  {
    "id": "5a7c269061",
    "text": "In a textbook of that time each of these had to resolve. Debussy and others let them float by, as colours.",
    "at": [
@@ -23480,7 +23508,7 @@
    "id": "5ab17a0ec9",
    "text": "A recorded choir on aah and ooh.",
    "at": [
-    "presets/voice:305 map:about"
+    "presets/voice:317 map:about"
    ]
   },
   {
@@ -24040,13 +24068,6 @@
    "max": 40
   },
   {
-   "id": "5c84c61847",
-   "text": "Along in Pictures, change Loops to Shapes, then press Circle.",
-   "at": [
-    "tutorials/mirror:19 map:ask"
-   ]
-  },
-  {
    "id": "5c8ed1e354",
    "text": "Each tile opens from its own centre. Change columns to 8 for five rows of eight dots.",
    "at": [
@@ -24166,7 +24187,7 @@
    "id": "5d0e79c459",
    "text": "Four operators and a long, bright ring.",
    "at": [
-    "presets/mallets:183 map:about"
+    "presets/mallets:188 map:about"
    ]
   },
   {
@@ -24317,7 +24338,7 @@
    "id": "5d7c24d6f1",
    "text": "Several synthesised singers on one vowel.",
    "at": [
-    "presets/voice:325 map:about"
+    "presets/voice:337 map:about"
    ]
   },
   {
@@ -24439,7 +24460,7 @@
    "id": "5de671d341",
    "text": "A recorded choir cut into small grains and scattered.",
    "at": [
-    "presets/voice:177 map:about"
+    "presets/voice:189 map:about"
    ]
   },
   {
@@ -24591,7 +24612,7 @@
    "id": "5e9f4ef143",
    "text": "Low men's voices, slow in and slow out, for one held line.",
    "at": [
-    "presets/voice:360 map:about"
+    "presets/voice:372 map:about"
    ]
   },
   {
@@ -24612,7 +24633,7 @@
    "id": "5eaa9dba0f",
    "text": "A recorded choir taken apart into sine waves and put together again.",
    "at": [
-    "presets/voice:144 map:about"
+    "presets/voice:156 map:about"
    ]
   },
   {
@@ -24929,7 +24950,7 @@
    "id": "5f9180b83c",
    "text": "Oscillators multiplied together: a bell with no clear note.",
    "at": [
-    "presets/mallets:198 map:about"
+    "presets/mallets:203 map:about"
    ]
   },
   {
@@ -25266,7 +25287,7 @@
    "id": "60f38cfe35",
    "text": "Sine waves at a glass's ratios, a little sharp.",
    "at": [
-    "presets/mallets:358 map:about"
+    "presets/mallets:365 map:about"
    ]
   },
   {
@@ -25386,6 +25407,13 @@
    "text": "Nobody lands on the line. Most people tap a little early and do not know it.",
    "at": [
     "studios/rhythm-late:11 tapping(recap)"
+   ]
+  },
+  {
+   "id": "6148b740c6",
+   "text": "Give the third part four bars. The groove will play twice before the song comes back around.",
+   "at": [
+    "tutorials/bigger:62 map:ask"
    ]
   },
   {
@@ -25872,7 +25900,7 @@
    "id": "62e225b6ee",
    "text": "A recorded bell tree and wind chimes: a glitter with no note.",
    "at": [
-    "presets/mallets:246 map:about"
+    "presets/mallets:251 map:about"
    ]
   },
   {
@@ -25886,7 +25914,7 @@
    "id": "62febf7f61",
    "text": "A recorded steel-string acoustic guitar.",
    "at": [
-    "presets/guitar:36 map:about"
+    "presets/guitar:41 map:about"
    ]
   },
   {
@@ -25896,6 +25924,13 @@
     "loss/disc:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "6317d01574",
+   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Harpsichord and choose Harpsichord, model. Press Use on Keys.",
+   "at": [
+    "tutorials/minuet:32 map:ask"
+   ]
   },
   {
    "id": "631af36503",
@@ -25988,7 +26023,7 @@
    "id": "6355badd82",
    "text": "A held low voice over a recorded church organ.",
    "at": [
-    "presets/voice:376 map:about"
+    "presets/voice:388 map:about"
    ]
   },
   {
@@ -26108,7 +26143,7 @@
    "id": "63f5d31a64",
    "text": "A choir on aah as a cube of waves.",
    "at": [
-    "presets/voice:98 map:about"
+    "presets/voice:110 map:about"
    ]
   },
   {
@@ -26210,7 +26245,7 @@
    "id": "64465f4219",
    "text": "Two sines and nothing above them: weight under a mix.",
    "at": [
-    "presets/bass:151 map:about"
+    "presets/bass:157 map:about"
    ]
   },
   {
@@ -26701,6 +26736,13 @@
    ]
   },
   {
+   "id": "65e71773ad",
+   "text": "Press Show me for the guitar in part 1. Press Make this one different (on a phone it is under ⋯), so part 2 keeps its chord. Then press each note, and Remove.",
+   "at": [
+    "tutorials/rock:88 map:ask"
+   ]
+  },
+  {
    "id": "65eb5a4b23",
    "text": "Land on sam",
    "at": [
@@ -26811,7 +26853,7 @@
    "id": "665ee9d393",
    "text": "the model shapes its own decay: three strings a key, undamped",
    "at": [
-    "presets/guitar:605 plucked(about)"
+    "presets/guitar:614 plucked(about)"
    ]
   },
   {
@@ -27854,7 +27896,7 @@
    "id": "6a5da80b76",
    "text": "the model shapes its own decay: flesh on an ebony board stops the string",
    "at": [
-    "presets/guitar:627 plucked(about)"
+    "presets/guitar:636 plucked(about)"
    ]
   },
   {
@@ -27904,7 +27946,7 @@
    "id": "6aa6a0feac",
    "text": "Three oscillators an octave apart through a closed filter.",
    "at": [
-    "presets/bass:164 map:about"
+    "presets/bass:170 map:about"
    ]
   },
   {
@@ -28348,7 +28390,7 @@
    "id": "6c0500ff04",
    "text": "One soprano; type the words.",
    "at": [
-    "presets/voice:45 map:about"
+    "presets/voice:57 map:about"
    ]
   },
   {
@@ -28624,13 +28666,6 @@
     "loss/motion:3 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "6d4de6f429",
-   "text": "Choose Accent, beside Slide, and draw a bar up under a different note.",
-   "at": [
-    "tutorials/acid:74 map:ask"
-   ]
   },
   {
    "id": "6d50f30f8e",
@@ -29001,7 +29036,7 @@
    "id": "6ea4d7174a",
    "text": "A recorded harp with a synthesised string to ring on.",
    "at": [
-    "presets/guitar:555 map:about"
+    "presets/guitar:564 map:about"
    ]
   },
   {
@@ -29536,7 +29571,7 @@
    "id": "7052ded58c",
    "text": "Thimbles down a ribbed steel board. C down, C sharp up, D short, D sharp short and up, E a tap.",
    "at": [
-    "presets/hands:40 held(about)"
+    "presets/hands:46 held(about)"
    ]
   },
   {
@@ -29805,7 +29840,7 @@
    "id": "7149b8c20f",
    "text": "The recorded distorted guitar as one gliding voice with late vibrato.",
    "at": [
-    "presets/guitar:117 map:about"
+    "presets/guitar:125 map:about"
    ]
   },
   {
@@ -30021,7 +30056,7 @@
    "id": "71ea347dcb",
    "text": "A sine bent by a curve: clean when soft, buzzing when hard.",
    "at": [
-    "presets/bass:323 map:about"
+    "presets/bass:329 map:about"
    ]
   },
   {
@@ -30231,7 +30266,7 @@
    "id": "72bc3f8a3a",
    "text": "Two detuned saws beating slowly against each other.",
    "at": [
-    "presets/bass:257 map:about"
+    "presets/bass:263 map:about"
    ]
   },
   {
@@ -30249,6 +30284,13 @@
    ]
   },
   {
+   "id": "72d72e818a",
+   "text": "Press Show me, then Make this one different. Keep the first bass note. Add a low note at the start of each remaining beat, on two rows or more. Scroll right for the last one.",
+   "at": [
+    "tutorials/drop:71 map:ask"
+   ]
+  },
+  {
    "id": "72d884d122",
    "text": "Twin shells, snappy HP noise.",
    "at": [
@@ -30259,7 +30301,7 @@
    "id": "72ea3a32e2",
    "text": "Pairs of short steel strings under a pick.",
    "at": [
-    "presets/guitar:481 map:about"
+    "presets/guitar:490 map:about"
    ]
   },
   {
@@ -30341,6 +30383,13 @@
    "max": 180
   },
   {
+   "id": "7345b1ff10",
+   "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Club kit. Choose it and press Use on Drums.",
+   "at": [
+    "tutorials/acid:18 map:ask"
+   ]
+  },
+  {
    "id": "7356f1fee0",
    "text": "Put the player where you want. Change two things.",
    "at": [
@@ -30420,10 +30469,17 @@
    "max": 180
   },
   {
+   "id": "7389e53123",
+   "text": "Press Show me to open the clip of Drums. The top row is the kick. Press ⋯ beside its name and choose Fill every beat. Each beat now starts with a kick.",
+   "at": [
+    "tutorials/drop:11 map:ask"
+   ]
+  },
+  {
    "id": "738d631f44",
    "text": "A recorded koto with a long release.",
    "at": [
-    "presets/guitar:568 map:about"
+    "presets/guitar:577 map:about"
    ]
   },
   {
@@ -30582,6 +30638,13 @@
    ]
   },
   {
+   "id": "743fc15240",
+   "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Room kit, model. Choose it and press Use on Drums.",
+   "at": [
+    "tutorials/rock:18 map:ask"
+   ]
+  },
+  {
    "id": "74421bebf6",
    "text": "Move a point through a cube of waves, then of chords and of drums",
    "at": [
@@ -30604,13 +30667,6 @@
     "studios/melody-phrase:9 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "74677ccd75",
-   "text": "Open Notes for Drums. In the top row, the kick, press the first step of each beat: 1, 5, 9 and 13.",
-   "at": [
-    "tutorials/acid:25 map:ask"
-   ]
   },
   {
    "id": "746dbd9ed4",
@@ -30710,7 +30766,7 @@
    "id": "74d305ad7c",
    "text": "A recorded palm-muted electric guitar with an echo.",
    "at": [
-    "presets/guitar:295 map:about"
+    "presets/guitar:303 map:about"
    ]
   },
   {
@@ -30867,13 +30923,6 @@
    "max": 180
   },
   {
-   "id": "7562be389e",
-   "text": "In part 3, open the notes of Keys and press Make this one different. Write one more note in the last beat of the first bar.",
-   "at": [
-    "tutorials/return:53 map:ask"
-   ]
-  },
-  {
    "id": "757a32aefa",
    "text": "One arrow out of each note, so nothing is left to chance. It can only repeat you.",
    "at": [
@@ -30892,13 +30941,6 @@
    "text": "Synth bass filter cutoff",
    "at": [
     "libraries/gm-bank:508 control(tip)"
-   ]
-  },
-  {
-   "id": "75880a8198",
-   "text": "Stop. Press Show me. Tap the kick name on the left. In the Loud strip below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
-   "at": [
-    "tutorials/bigger:18 map:ask"
    ]
   },
   {
@@ -31097,13 +31139,6 @@
    ]
   },
   {
-   "id": "764fa9b3f4",
-   "text": "Press the part again and choose Copy to vary. Do it twice. The copies play the same notes until you change one.",
-   "at": [
-    "tutorials/return:32 map:ask"
-   ]
-  },
-  {
    "id": "7653658ad9",
    "text": "The first move",
    "at": [
@@ -31121,7 +31156,7 @@
    "id": "765c269bf7",
    "text": "A vowel from trains of short pulses, near an old speech chip.",
    "at": [
-    "presets/voice:86 map:about"
+    "presets/voice:98 map:about"
    ]
   },
   {
@@ -31142,7 +31177,7 @@
    "id": "766277a61a",
    "text": "A hollowed block of hard wood under a stick, tuned to the key.",
    "at": [
-    "presets/mallets:169 struck(about)"
+    "presets/mallets:174 struck(about)"
    ]
   },
   {
@@ -31702,7 +31737,7 @@
    "id": "78adfe2435",
    "text": "Two basses for the slow second line of organum.",
    "at": [
-    "presets/voice:410 map:about"
+    "presets/voice:422 map:about"
    ]
   },
   {
@@ -31942,6 +31977,13 @@
     "stellate-85/launch-window:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "796a223467",
+   "text": "Press Show me for the bass in part 2, then Make this one different. Add a note or take one out.",
+   "at": [
+    "tutorials/acid:95 map:ask"
+   ]
   },
   {
    "id": "7973f8facd",
@@ -32439,13 +32481,6 @@
    ]
   },
   {
-   "id": "7ba7dc1e0e",
-   "text": "Open Notes for the guitar. On the first step, write a C, and a G seven rows above it.",
-   "at": [
-    "tutorials/rock:60 map:ask"
-   ]
-  },
-  {
    "id": "7bae1cc5ab",
    "text": "Universal Trained Instrument (ML GM-128)",
    "at": [
@@ -32913,7 +32948,7 @@
    "id": "7d61609f0d",
    "text": "Three altos in harmony; type the words.",
    "at": [
-    "presets/voice:205 map:about"
+    "presets/voice:217 map:about"
    ]
   },
   {
@@ -33012,7 +33047,7 @@
    "id": "7da96f5cbb",
    "text": "the model shapes its own decay: a pickup and no body to take the string's energy",
    "at": [
-    "presets/guitar:549 plucked(about)"
+    "presets/guitar:558 plucked(about)"
    ]
   },
   {
@@ -33063,6 +33098,13 @@
    "at": [
     "libraries/euro-sound:277 normal(label)",
     "libraries/euro-sound:386 normal(label)"
+   ]
+  },
+  {
+   "id": "7dcab3a57b",
+   "text": "Press + at the end of the strip. It adds a copy of the last part, with the same notes. Press it again, so that you have three parts.",
+   "at": [
+    "tutorials/drop:37 map:ask"
    ]
   },
   {
@@ -33158,7 +33200,7 @@
    "text": "Free reeds in a wooden box.",
    "at": [
     "presets/models:50 map:about",
-    "presets/keys:573 map:about"
+    "presets/keys:584 map:about"
    ]
   },
   {
@@ -33301,13 +33343,6 @@
    "text": "Six fits into twelve, so all gaps are alike. You can no longer hear where the ring begins.",
    "at": [
     "studios/chance-even:16 reaching(recap)"
-   ]
-  },
-  {
-   "id": "7e94e6188c",
-   "text": "Open Sound for Bass and press the name of its sound. Search for Picked bass, model, then Done.",
-   "at": [
-    "tutorials/rock:67 map:ask"
    ]
   },
   {
@@ -33681,6 +33716,13 @@
    "max": 40
   },
   {
+   "id": "8008e1441b",
+   "text": "Press Show me to open the clip of Bass. Start a low note in the first square. Drag right to hold it for a beat.",
+   "at": [
+    "tutorials/drop:18 map:ask"
+   ]
+  },
+  {
    "id": "801323a189",
    "text": "Four waves at once from one oscillator. TUNE is times the key; KEYS off runs it at RATE. V/OCT and FM move its pitch in",
    "at": [
@@ -33691,7 +33733,7 @@
    "id": "801512fff0",
    "text": "RIVER ROAD: ",
    "at": [
-    "songs/band-river-road:37 say"
+    "songs/band-river-road:52 say"
    ]
   },
   {
@@ -33809,7 +33851,7 @@
    "id": "8088c065a2",
    "text": "A recorded FM electric piano, glassy.",
    "at": [
-    "presets/keys:147 map:about"
+    "presets/keys:151 map:about"
    ]
   },
   {
@@ -33901,13 +33943,6 @@
     "wipes/13-blinds:2 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "80e1fb291d",
-   "text": "Open Sound for Bass and press the name of its sound. Under Bass, choose Acid bass, then Done.",
-   "at": [
-    "tutorials/acid:53 map:ask"
-   ]
   },
   {
    "id": "80efa35ba9",
@@ -34197,7 +34232,7 @@
    "id": "8222d87647",
    "text": "The palm on the strings by the bridge: a short, dark thud.",
    "at": [
-    "presets/guitar:319 map:about"
+    "presets/guitar:328 map:about"
    ]
   },
   {
@@ -34359,7 +34394,7 @@
    "id": "830404d4db",
    "text": "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
    "at": [
-    "presets/keys:469 map:about"
+    "presets/keys:478 map:about"
    ]
   },
   {
@@ -34650,7 +34685,7 @@
    "id": "83eecf1263",
    "text": "A wavetable of bells, plain and long.",
    "at": [
-    "presets/mallets:259 map:about"
+    "presets/mallets:264 map:about"
    ]
   },
   {
@@ -34731,6 +34766,13 @@
    "text": "Raise the tempo over 180. Try to feel each beat.",
    "at": [
     "studios/rhythm-pulse:13 speeding(ask)"
+   ]
+  },
+  {
+   "id": "8467925e71",
+   "text": "Press More (on a phone, ⋯), then Transforms, then Slide. Draw a bar up in the lane under the notes. It slides the notes of that beat.",
+   "at": [
+    "tutorials/acid:67 map:ask"
    ]
   },
   {
@@ -34974,13 +35016,6 @@
    ]
   },
   {
-   "id": "8556c1ff85",
-   "text": "Open Sound for Drums and press Change the kit. Search for Room kit, model, then Done.",
-   "at": [
-    "tutorials/rock:18 map:ask"
-   ]
-  },
-  {
    "id": "855742fc45",
    "text": "A noise snare with a short tuned body.",
    "at": [
@@ -35007,7 +35042,7 @@
    "id": "857442ded7",
    "text": "Four short nylon strings on a small box.",
    "at": [
-    "presets/guitar:466 map:about"
+    "presets/guitar:475 map:about"
    ]
   },
   {
@@ -35348,14 +35383,14 @@
    "id": "86b628b064",
    "text": "the model shapes its own decay: a short ring from a very small box",
    "at": [
-    "presets/guitar:517 plucked(about)"
+    "presets/guitar:526 plucked(about)"
    ]
   },
   {
    "id": "86c301fd17",
    "text": "Tonewheels on a full set of drawbars, the speaker turning slowly.",
    "at": [
-    "presets/keys:426 map:about"
+    "presets/keys:435 map:about"
    ]
   },
   {
@@ -35725,13 +35760,6 @@
    "text": "These tunings are made by ear and by hand, one set at a time. No table can hold them.",
    "at": [
     "studios/pitch-gamelan:18 taking(recap)"
-   ]
-  },
-  {
-   "id": "88409f0534",
-   "text": "Open Bass in the middle part. Press Make this one different. Select the bass note and press Remove until the middle is empty.",
-   "at": [
-    "tutorials/drop:43 map:ask"
    ]
   },
   {
@@ -36238,7 +36266,7 @@
    "id": "8a26a10261",
    "text": "Gut strings on a broad bridge that buzzes. Each is gone before the pattern comes round to it.",
    "at": [
-    "presets/guitar:456 map:about"
+    "presets/guitar:465 map:about"
    ]
   },
   {
@@ -36246,6 +36274,13 @@
    "text": "Jacks in: IN 1, BY 1, IN 2, BY 2. Out: OUT 1, OUT 2. Knobs: DEPTH 1, DEPTH 2.",
    "at": [
     "libraries/hundred:141 @module about"
+   ]
+  },
+  {
+   "id": "8a3ec2f4c7",
+   "text": "Stop. Press Show me. Tap the kick name on the left. In the Loudness strip below the grid, drag across all eight kicks at about half height. Leave the master volume alone.",
+   "at": [
+    "tutorials/bigger:18 map:ask"
    ]
   },
   {
@@ -36437,7 +36472,7 @@
    "id": "8aec66d777",
    "text": "A saw with a fast FM edge that rattles at the front of the note.",
    "at": [
-    "presets/bass:306 map:about"
+    "presets/bass:312 map:about"
    ]
   },
   {
@@ -36497,7 +36532,7 @@
    "id": "8b1c534627",
    "text": "More resonance and a deeper sweep: every accent squelches.",
    "at": [
-    "presets/bass:377 map:about"
+    "presets/bass:383 map:about"
    ]
   },
   {
@@ -37147,7 +37182,7 @@
    "id": "8d251b88e5",
    "text": "A recorded harmonica over a reed wave, played as a melodica.",
    "at": [
-    "presets/keys:481 map:about"
+    "presets/keys:490 map:about"
    ]
   },
   {
@@ -37155,6 +37190,13 @@
    "text": "Never the same twice",
    "at": [
     "studios/chance-bells:12 counting(goal)"
+   ]
+  },
+  {
+   "id": "8d2b3a776a",
+   "text": "Press Copy, beside Add, to get another scene like it.",
+   "at": [
+    "tutorials/mirror:33 map:ask"
    ]
   },
   {
@@ -37300,7 +37342,7 @@
    "id": "8db037efc4",
    "text": "Seventeen bamboo pipes round a cup, played in still clusters that breathe in and out.",
    "at": [
-    "presets/keys:660 map:about"
+    "presets/keys:672 map:about"
    ]
   },
   {
@@ -37329,7 +37371,7 @@
    "id": "8dd174bb91",
    "text": "Tonewheels and a rotary speaker, from braked through slow to fast.",
    "at": [
-    "presets/keys:415 map:about"
+    "presets/keys:424 map:about"
    ]
   },
   {
@@ -37480,7 +37522,7 @@
    "id": "8e547b7754",
    "text": "Thick bronze bars over a trough. Letting go of the key damps the bar, as the player's other hand does.",
    "at": [
-    "presets/hands:67 hand(about)"
+    "presets/hands:73 hand(about)"
    ]
   },
   {
@@ -37516,7 +37558,7 @@
    "id": "8e745247f1",
    "text": "The low drawbars with a click at the front.",
    "at": [
-    "presets/keys:314 map:about"
+    "presets/keys:323 map:about"
    ]
   },
   {
@@ -37725,13 +37767,6 @@
    "max": 180
   },
   {
-   "id": "8f4c08b108",
-   "text": "In the new scene, press the circle in the list. Drag it as far from the right side as the first is from the left.",
-   "at": [
-    "tutorials/mirror:40 map:ask"
-   ]
-  },
-  {
    "id": "8f4ccd7710",
    "text": "Add your tune and its drone to your song.",
    "at": [
@@ -37890,7 +37925,7 @@
    "id": "8fa381c94a",
    "text": "A long-necked bass lute in gut: six strings to stop, and eight long ones that ring on below.",
    "at": [
-    "presets/guitar:531 map:about"
+    "presets/guitar:540 map:about"
    ]
   },
   {
@@ -38383,7 +38418,7 @@
    "id": "918bcb267b",
    "text": "Four pairs of steel on a long neck, the two low pairs in octaves.",
    "at": [
-    "presets/guitar:506 map:about"
+    "presets/guitar:515 map:about"
    ]
   },
   {
@@ -38884,7 +38919,7 @@
    "id": "934809ab6a",
    "text": "One alto; type the words.",
    "at": [
-    "presets/voice:34 map:about"
+    "presets/voice:46 map:about"
    ]
   },
   {
@@ -39021,6 +39056,13 @@
    "text": "Every bassline listens to your chords and drums. Pick a groove that locks in, or refine it in the Note Editor.",
    "at": [
     "libraries/step-compose:10 map:hint"
+   ]
+  },
+  {
+   "id": "93f285f74e",
+   "text": "Press Add Dropify below. In any song, choose Transitions under Lanes and press + at the end of the part before the drop. Dropify is under Rises.",
+   "at": [
+    "tutorials/bigger:25 map:ask"
    ]
   },
   {
@@ -39209,7 +39251,7 @@
     "scores/bach-contrapunctus-1:19 map:text",
     "scores/bach-fugue-c:19 map:text",
     "scores/bach-invention-8:19 map:text",
-    "scores/bach-kommst-du:20 map:text",
+    "scores/bach-kommst-du:23 map:text",
     "scores/bach-menuet-g:19 map:text",
     "scores/bach-o-haupt:19 map:text",
     "scores/bach-prelude-c:19 map:text",
@@ -39220,7 +39262,7 @@
     "scores/beethoven-fur-elise:19 map:text",
     "scores/beethoven-op18-4-minuet:18 map:text",
     "scores/beethoven-pathetique-2:19 map:text",
-    "scores/borodin-nocturne:22 map:text",
+    "scores/borodin-nocturne:24 map:text",
     "scores/boulanger-elle-etait:18 map:text",
     "scores/brahms-intermezzo:19 map:text",
     "scores/brahms-wiegenlied:19 map:text",
@@ -39231,17 +39273,17 @@
     "scores/chaminade-ete:18 map:text",
     "scores/chopin-fantaisie-impromptu:23 map:text",
     "scores/chopin-minute-waltz:20 map:text",
-    "scores/chopin-prelude-4:29 map:text",
+    "scores/chopin-prelude-4:36 map:text",
     "scores/chopin-raindrop:19 map:text",
     "scores/chopin-revolutionary:18 map:text",
-    "scores/clara-er-ist-gekommen:19 map:text",
-    "scores/clara-liebst-du:19 map:text",
+    "scores/clara-er-ist-gekommen:22 map:text",
+    "scores/clara-liebst-du:39 map:text",
     "scores/coleridge-taylor-when-i-am-dead:18 map:text",
     "scores/debussy-arabesque-1:19 map:text",
     "scores/debussy-clair-de-lune:19 map:text",
     "scores/debussy-mandoline:18 map:text",
     "scores/dowland-come-again:20 map:text",
-    "scores/dvorak-american-lento:19 map:text",
+    "scores/dvorak-american-lento:25 map:text",
     "scores/farrenc-berger:18 map:text",
     "scores/faure-apres-un-reve:18 map:text",
     "scores/foster-hard-times:19 map:text",
@@ -39257,7 +39299,7 @@
     "scores/handel-rejouissance:20 map:text",
     "scores/haydn-emperor-2:18 map:text",
     "scores/haydn-lark-4:18 map:text",
-    "scores/hensel-schwanenlied:21 map:text",
+    "scores/hensel-schwanenlied:27 map:text",
     "scores/janequin-oyseaux:19 map:text",
     "scores/joplin-bethena:19 map:text",
     "scores/joplin-entertainer:19 map:text",
@@ -39266,11 +39308,11 @@
     "scores/josquin-el-grillo:20 map:text",
     "scores/kappore:20 map:text",
     "scores/knize-monferrina:19 map:text",
-    "scores/mayer-scherzo:22 map:text",
+    "scores/mayer-scherzo:29 map:text",
     "scores/mendelssohn-gondola:19 map:text",
     "scores/milan-pavan:19 map:text",
     "scores/mozart-alla-turca:20 map:text",
-    "scores/mozart-fantasy-d-minor:23 map:text",
+    "scores/mozart-fantasy-d-minor:24 map:text",
     "scores/mozart-horn-duet:20 map:text",
     "scores/mozart-k421-minuet:18 map:text",
     "scores/mozart-nachtmusik:19 map:text",
@@ -39285,19 +39327,19 @@
     "scores/sanz-preludio:19 map:text",
     "scores/satie-gymnopedie-1:18 map:text",
     "scores/satie-gymnopedie-3:18 map:text",
-    "scores/satie-je-te-veux:22 map:text",
+    "scores/satie-je-te-veux:42 map:text",
     "scores/scarlatti-c-major:19 map:text",
     "scores/schubert-ave-maria:19 map:text",
     "scores/schubert-forelle:19 map:text",
     "scores/schubert-gretchen:19 map:text",
-    "scores/schubert-impromptu-gb:23 map:text",
+    "scores/schubert-impromptu-gb:25 map:text",
     "scores/schubert-leiermann:18 map:text",
     "scores/schubert-moment-3:19 map:text",
     "scores/schubert-standchen:18 map:text",
     "scores/schumann-foreign-lands:19 map:text",
     "scores/schumann-im-wunderschonen:18 map:text",
     "scores/schumann-the-wild-rider:17 map:text",
-    "scores/schumann-traumerei:33 map:text",
+    "scores/schumann-traumerei:41 map:text",
     "scores/scriabin-etude:19 map:text",
     "scores/sor-etude-14:19 map:text",
     "scores/sousa-stars-and-stripes:18 map:text",
@@ -39308,7 +39350,7 @@
     "scores/tchaikovsky-january:19 map:text",
     "scores/tchaikovsky-mazurka-in-d-minor:17 map:text",
     "scores/tchaikovsky-old-french-song:19 map:text",
-    "scores/viardot-havanaise:19 map:text",
+    "scores/viardot-havanaise:38 map:text",
     "songs/band-acid-house:13 map:text",
     "songs/band-afrobeat:13 map:text",
     "songs/band-bossa:13 map:text",
@@ -40028,7 +40070,7 @@
    "id": "96ef924175",
    "text": "A recorded guitar through a distorted amplifier.",
    "at": [
-    "presets/guitar:202 map:about"
+    "presets/guitar:210 map:about"
    ]
   },
   {
@@ -40036,13 +40078,6 @@
    "text": "Put it on 1 and 5.",
    "at": [
     "studios/rhythm-usul:14 placing(ask)"
-   ]
-  },
-  {
-   "id": "96fb841e7c",
-   "text": "Open Sound for Drums and press Change the kit. Under Electronic kit, choose Club kit, then Done.",
-   "at": [
-    "tutorials/acid:18 map:ask"
    ]
   },
   {
@@ -40495,7 +40530,7 @@
    "id": "98b8f477c5",
    "text": "A bar, a pickup and no body: long notes that glide and never land on a fret.",
    "at": [
-    "presets/guitar:548 map:about"
+    "presets/guitar:557 map:about"
    ]
   },
   {
@@ -40509,7 +40544,7 @@
    "id": "98bf2aca93",
    "text": "Three silk strings and a skin, struck by one broad plectrum.",
    "at": [
-    "presets/guitar:486 map:about"
+    "presets/guitar:495 map:about"
    ]
   },
   {
@@ -40680,6 +40715,22 @@
    ]
   },
   {
+   "id": "996fcbffb3",
+   "text": "Press + at the end of the strip above Chords. It adds a copy of Verse.",
+   "at": [
+    "tutorials/acid:88 map:ask",
+    "tutorials/minuet:92 map:ask",
+    "tutorials/rock:81 map:ask"
+   ]
+  },
+  {
+   "id": "9972862f5a",
+   "text": "Bright is how much of the top gets through. Playing it by hand is the sound of acid house.",
+   "at": [
+    "tutorials/acid:84 map:recap"
+   ]
+  },
+  {
    "id": "9976498bc5",
    "text": "KICK",
    "at": [
@@ -40765,7 +40816,7 @@
    "id": "99c21f7960",
    "text": "Two recorded sets of strings, the second an octave up.",
    "at": [
-    "presets/keys:259 map:about"
+    "presets/keys:266 map:about"
    ]
   },
   {
@@ -40904,7 +40955,7 @@
    "id": "9a54f180f7",
    "text": "Two tenors, the second in harmony; type the words.",
    "at": [
-    "presets/voice:194 map:about"
+    "presets/voice:206 map:about"
    ]
   },
   {
@@ -40962,7 +41013,7 @@
    "id": "9a9070dd18",
    "text": "A choir that adds a fifth to every note; type the words.",
    "at": [
-    "presets/voice:238 map:about"
+    "presets/voice:250 map:about"
    ]
   },
   {
@@ -41012,7 +41063,7 @@
    "id": "9ac5b3be4f",
    "text": "The Lao mouth organ: rows of bamboo pipes, a buzzing chord that never stops for breath.",
    "at": [
-    "presets/keys:670 map:about"
+    "presets/keys:682 map:about"
    ]
   },
   {
@@ -41029,13 +41080,6 @@
    "at": [
     "instruments/bowed-bar:12 control(tip)",
     "instruments/bowed-plate:7 knob(tip)"
-   ]
-  },
-  {
-   "id": "9accc0d614",
-   "text": "Press Copy, in the scene, to get another like it.",
-   "at": [
-    "tutorials/mirror:33 map:ask"
    ]
   },
   {
@@ -41109,7 +41153,7 @@
    "text": "Brass tongues and the player's mouth.",
    "at": [
     "presets/models:48 map:about",
-    "presets/keys:562 map:about"
+    "presets/keys:573 map:about"
    ]
   },
   {
@@ -41123,7 +41167,7 @@
    "id": "9b311f2fbf",
    "text": "A sung vowel over a sine: the note opens like a mouth.",
    "at": [
-    "presets/bass:237 map:about"
+    "presets/bass:243 map:about"
    ]
   },
   {
@@ -41165,7 +41209,7 @@
    "id": "9b6420ec82",
    "text": "A struck bell's own modes; the pitch is an octave or two under the key.",
    "at": [
-    "presets/mallets:274 map:about"
+    "presets/mallets:279 map:about"
    ]
   },
   {
@@ -41514,7 +41558,7 @@
    "id": "9d05157234",
    "text": "A recorded hollow-body guitar, dark and round.",
    "at": [
-    "presets/guitar:170 map:about"
+    "presets/guitar:178 map:about"
    ]
   },
   {
@@ -41544,7 +41588,7 @@
    "at": [
     "songs/acid-jam:133 say",
     "songs/acid-line:145 say",
-    "songs/band-river-road:37 say",
+    "songs/band-river-road:52 say",
     "songs/fifty-hertz:199 say",
     "songs/fugue-stellate:64 say",
     "songs/fugue:172 say",
@@ -41662,13 +41706,6 @@
     "effects/pitch-fix:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "9d7f9ad322",
-   "text": "Set the song to 3/4. Count ONE, two, three. Each bar in Notes now has three beats, with four squares per beat.",
-   "at": [
-    "tutorials/minuet:11 map:ask"
-   ]
   },
   {
    "id": "9d80af9930",
@@ -41822,7 +41859,7 @@
    "id": "9e3acbb77d",
    "text": "Four sopranos in harmony over a recorded choir; type the words.",
    "at": [
-    "presets/voice:221 map:about"
+    "presets/voice:233 map:about"
    ]
   },
   {
@@ -41887,7 +41924,7 @@
    "id": "9e6e63d118",
    "text": "A recorded reed organ over a reed wave.",
    "at": [
-    "presets/keys:500 map:about"
+    "presets/keys:509 map:about"
    ]
   },
   {
@@ -41902,7 +41939,7 @@
    "id": "9e864cef87",
    "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
    "at": [
-    "presets/guitar:532 plucked(about)"
+    "presets/guitar:541 plucked(about)"
    ]
   },
   {
@@ -42406,7 +42443,7 @@
    "id": "a0633597fd",
    "text": "A cello played with the flesh of a finger: round, woody and soon gone, as in keroncong.",
    "at": [
-    "presets/guitar:626 map:about"
+    "presets/guitar:635 map:about"
    ]
   },
   {
@@ -42500,7 +42537,7 @@
    "id": "a0c3914ac4",
    "text": "Reads the words in a thin, synthetic voice.",
    "at": [
-    "presets/voice:495 map:about"
+    "presets/voice:507 map:about"
    ]
   },
   {
@@ -42535,7 +42572,7 @@
    "id": "a0edfd7f18",
    "text": "A recorded tonewheel organ, overdriven.",
    "at": [
-    "presets/keys:329 map:about"
+    "presets/keys:338 map:about"
    ]
   },
   {
@@ -43216,7 +43253,7 @@
    "id": "a3961518bb",
    "text": "the model shapes its own decay: pairs beating as they fall, the low ones with an octave",
    "at": [
-    "presets/guitar:507 plucked(about)"
+    "presets/guitar:516 plucked(about)"
    ]
   },
   {
@@ -43252,7 +43289,7 @@
    "id": "a3ae417773",
    "text": "A folded iron bell and a stick: a dry clank that rings on one note. Play it high and low, a third or a fourth apart.",
    "at": [
-    "presets/mallets:166 struck(about)"
+    "presets/mallets:171 struck(about)"
    ]
   },
   {
@@ -43389,7 +43426,7 @@
    "id": "a421a2c043",
    "text": "One man's voice, free and close, before the others answer.",
    "at": [
-    "presets/voice:421 map:about"
+    "presets/voice:433 map:about"
    ]
   },
   {
@@ -43490,7 +43527,7 @@
    "id": "a4b98c93bd",
    "text": "Two synthesised strings, open and buzzing, for a drone that never stops.",
    "at": [
-    "presets/guitar:440 map:about"
+    "presets/guitar:449 map:about"
    ]
   },
   {
@@ -43598,13 +43635,6 @@
    ]
   },
   {
-   "id": "a511e6367b",
-   "text": "CUT is how much of the top gets through. Playing it by hand is the sound of acid house.",
-   "at": [
-    "tutorials/acid:84 map:recap"
-   ]
-  },
-  {
    "id": "a515b191c1",
    "text": "It still wanders, but it comes back. That is what a home note does in a tune.",
    "at": [
@@ -43687,7 +43717,7 @@
    "id": "a5544d83dc",
    "text": "A barrel of wood with a hide on each end and a thick stick. The mod wheel moves from the middle out to the wooden rim.",
    "at": [
-    "presets/mallets:172 struck(about)"
+    "presets/mallets:177 struck(about)"
    ]
   },
   {
@@ -43848,7 +43878,7 @@
    "id": "a5adaefb8a",
    "text": "A flat-top with steel strings: brighter and longer, a pick's edge.",
    "at": [
-    "presets/guitar:87 map:about"
+    "presets/guitar:93 map:about"
    ]
   },
   {
@@ -43885,7 +43915,7 @@
    "id": "a5c8133731",
    "text": "A small valve amplifier turned up: clean when soft, rough when hard.",
    "at": [
-    "presets/guitar:340 amplified(about)"
+    "presets/guitar:349 amplified(about)"
    ]
   },
   {
@@ -44234,7 +44264,7 @@
    "id": "a762b8d2a4",
    "text": "The barrel drum of the Punjab. C the dagga's bass, C sharp pressed, D the tilli's cane, D sharp its rim, E both.",
    "at": [
-    "presets/hands:52 drum(about)"
+    "presets/hands:58 drum(about)"
    ]
   },
   {
@@ -44392,14 +44422,6 @@
    ]
   },
   {
-   "id": "a7eb572520",
-   "text": "Open Mix. At its far end, under Whole song, press Balance it for me.",
-   "at": [
-    "tutorials/acid:102 map:ask",
-    "tutorials/rock:95 map:ask"
-   ]
-  },
-  {
    "id": "a7f39d19b1",
    "text": "Play 2-3 on the rim. Hit two and three first, then one, the and of two, and four. Add two or more tom hits per bar.",
    "at": [
@@ -44535,7 +44557,7 @@
    "id": "a87219176c",
    "text": "the model shapes its own decay: pairs of strings beating as they fall",
    "at": [
-    "presets/guitar:482 plucked(about)"
+    "presets/guitar:491 plucked(about)"
    ]
   },
   {
@@ -44853,7 +44875,7 @@
    "id": "a98d2769ac",
    "text": "The old barrel drum of dhrupad. C ga, C sharp ka, D ta, D sharp ti, E din, F na, F sharp te, G dha.",
    "at": [
-    "presets/hands:56 drum(about)"
+    "presets/hands:62 drum(about)"
    ]
   },
   {
@@ -44977,7 +44999,7 @@
    "id": "aa0aa058d2",
    "text": "Two squares an octave apart: a small transistor organ.",
    "at": [
-    "presets/keys:399 map:about"
+    "presets/keys:408 map:about"
    ]
   },
   {
@@ -45061,13 +45083,6 @@
    "text": "The roll speeds up. The last beat of silence makes room for the impact.",
    "at": [
     "tutorials/drop:60 map:recap"
-   ]
-  },
-  {
-   "id": "aa695b2248",
-   "text": "Press Verse in the black strip above Drums and choose Copy to vary.",
-   "at": [
-    "tutorials/minuet:92 map:ask"
    ]
   },
   {
@@ -46096,6 +46111,13 @@
    "max": 40
   },
   {
+   "id": "ae93e8729b",
+   "text": "Listen for the quiet kick, the roll and the gap. The clap and the stab arrive with the bass. Choose Transitions under Lanes, remove Dropify, and use Undo to compare.",
+   "at": [
+    "tutorials/bigger:8 map:finish"
+   ]
+  },
+  {
    "id": "aec3584a8c",
    "text": "Find the place where it feels good, between 10 and 30 thousandths.",
    "at": [
@@ -46279,6 +46301,13 @@
    "text": "G stays plain here, a whole step under home. Much folk song and rock comes home this way, and wants no leading note.",
    "at": [
     "studios/chords-leading:15 filling(recap)"
+   ]
+  },
+  {
+   "id": "af3a70ebf0",
+   "text": "Part 2 has a pattern of its own now. Part 1 still plays the first.",
+   "at": [
+    "tutorials/acid:98 map:recap"
    ]
   },
   {
@@ -46644,7 +46673,7 @@
    "id": "b07dfb0b2d",
    "text": "the model shapes its own decay: the skin under the bridge takes the strings' energy quickly",
    "at": [
-    "presets/guitar:620 plucked(about)"
+    "presets/guitar:629 plucked(about)"
    ]
   },
   {
@@ -47011,13 +47040,6 @@
    ]
   },
   {
-   "id": "b20d705857",
-   "text": "Open Sound for the bass. While the song plays, turn Bright a long way down and back up.",
-   "at": [
-    "tutorials/acid:81 map:ask"
-   ]
-  },
-  {
    "id": "b215b6f74d",
    "text": "Up, and back. It is the shape most often found when people count the tunes of European folk song.",
    "at": [
@@ -47151,7 +47173,7 @@
    "id": "b2a57ca974",
    "text": "Short strings under leather hammers, a pickup and no soundboard.",
    "at": [
-    "presets/keys:91 map:about"
+    "presets/keys:92 map:about"
    ]
   },
   {
@@ -47311,7 +47333,7 @@
    "id": "b345b945c4",
    "text": "A fingertip on six strings and a body that knocks; the open strings ring along.",
    "at": [
-    "presets/guitar:76 map:about"
+    "presets/guitar:81 map:about"
    ]
   },
   {
@@ -47568,7 +47590,7 @@
    "id": "b43f703dbf",
    "text": "A stepped digital wavetable, bright and nasal.",
    "at": [
-    "presets/bass:222 map:about"
+    "presets/bass:228 map:about"
    ]
   },
   {
@@ -47774,13 +47796,6 @@
    ]
   },
   {
-   "id": "b4db00e621",
-   "text": "Press Verse in the black strip and choose Copy to vary. Open the first section again and repeat until you have three parts.",
-   "at": [
-    "tutorials/drop:37 map:ask"
-   ]
-  },
-  {
    "id": "b4df91cfe3",
    "text": ", then ",
    "at": [
@@ -47841,6 +47856,13 @@
     "racks/orrery-bronze:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "b51484e5da",
+   "text": "Press Show me to open the devices of the bass. While the song plays, turn Bright a long way down and back up.",
+   "at": [
+    "tutorials/acid:81 map:ask"
+   ]
   },
   {
    "id": "b51e6c6e5a",
@@ -47925,7 +47947,7 @@
    "id": "b55ebffbb7",
    "text": "Four strings fingered over a pickup, with no amplifier.",
    "at": [
-    "presets/bass:82 map:about"
+    "presets/bass:83 map:about"
    ]
   },
   {
@@ -48071,7 +48093,7 @@
    "id": "b5fae1c377",
    "text": "Four operators, a hard knock and a hollow body.",
    "at": [
-    "presets/bass:207 map:about"
+    "presets/bass:213 map:about"
    ]
   },
   {
@@ -48233,7 +48255,7 @@
    "id": "b68095324a",
    "text": "One moment of a recorded choir held still.",
    "at": [
-    "presets/voice:160 map:about"
+    "presets/voice:172 map:about"
    ]
   },
   {
@@ -48940,7 +48962,7 @@
    "text": "Free reeds blown from a keyboard.",
    "at": [
     "presets/models:52 map:about",
-    "presets/keys:585 map:about"
+    "presets/keys:597 map:about"
    ]
   },
   {
@@ -49151,7 +49173,7 @@
    "id": "b9ee5c8c29",
    "text": "Small thick bronze discs that ring for many seconds.",
    "at": [
-    "presets/mallets:300 map:about"
+    "presets/mallets:305 map:about"
    ]
   },
   {
@@ -49173,7 +49195,7 @@
    "id": "ba0a61293d",
    "text": "Two banks of steel tongues, a little apart.",
    "at": [
-    "presets/keys:536 map:about"
+    "presets/keys:545 map:about"
    ]
   },
   {
@@ -49194,7 +49216,7 @@
    "id": "ba1a83584e",
    "text": "The Cuban guitar of three pairs, two of them in octaves: loud, sweet and in front.",
    "at": [
-    "presets/guitar:511 map:about"
+    "presets/guitar:520 map:about"
    ]
   },
   {
@@ -49222,7 +49244,7 @@
    "id": "ba3ea368ff",
    "text": "A recorded synthesiser crystal: a soft ping with a halo.",
    "at": [
-    "presets/mallets:374 map:about"
+    "presets/mallets:381 map:about"
    ]
   },
   {
@@ -49462,7 +49484,7 @@
    "id": "bafdd692a6",
    "text": "Words on breath alone, with no pitch.",
    "at": [
-    "presets/voice:446 map:about"
+    "presets/voice:458 map:about"
    ]
   },
   {
@@ -49729,7 +49751,7 @@
    "id": "bbd84ddbaa",
    "text": "Hanging tubes; the note heard is an octave under what they sound.",
    "at": [
-    "presets/mallets:311 map:about"
+    "presets/mallets:317 map:about"
    ]
   },
   {
@@ -49925,7 +49947,7 @@
    "id": "bc7f8883a5",
    "text": "Ten nylon strings in five pairs on a tiny round-backed box, for strumming at full speed.",
    "at": [
-    "presets/guitar:521 map:about"
+    "presets/guitar:530 map:about"
    ]
   },
   {
@@ -49996,7 +50018,7 @@
    "id": "bcb0093fb7",
    "text": "the model shapes its own decay: the head takes the string's energy quickly",
    "at": [
-    "presets/guitar:472 plucked(about)"
+    "presets/guitar:481 plucked(about)"
    ]
   },
   {
@@ -50111,10 +50133,10 @@
    ]
   },
   {
-   "id": "bd3a2f23ef",
-   "text": "Press Show me, then the colored sound tile for Bass. Search for Cello and choose Cello, model. Press Done.",
+   "id": "bd3dc78ac6",
+   "text": "Press Show me to open the devices of Bass. Press Replace and search for Acid bass. Choose it and press Use on Bass.",
    "at": [
-    "tutorials/minuet:69 map:ask"
+    "tutorials/acid:53 map:ask"
    ]
   },
   {
@@ -50185,7 +50207,7 @@
    "id": "bd71b17e12",
    "text": "The recorded clean guitar through a deep, quick tremolo.",
    "at": [
-    "presets/guitar:133 map:about"
+    "presets/guitar:141 map:about"
    ]
   },
   {
@@ -50322,7 +50344,7 @@
    "id": "be2d5127ba",
    "text": "A hammer on a steel tine beside a coil; played hard, the note barks.",
    "at": [
-    "presets/keys:202 map:about"
+    "presets/keys:206 map:about"
    ]
   },
   {
@@ -50721,7 +50743,7 @@
    "id": "bfb35da015",
    "text": "Every valve flat out into four big speakers. It sings and sustains.",
    "at": [
-    "presets/guitar:343 amplified(about)"
+    "presets/guitar:352 amplified(about)"
    ]
   },
   {
@@ -50921,7 +50943,7 @@
    "id": "c06d1f281b",
    "text": "A recorded electric bass played with the fingers.",
    "at": [
-    "presets/bass:34 map:about"
+    "presets/bass:35 map:about"
    ]
   },
   {
@@ -50961,13 +50983,6 @@
    "text": "EURO BODY",
    "at": [
     "libraries/euro-units:78 @module"
-   ]
-  },
-  {
-   "id": "c08ac47e7a",
-   "text": "Press the tempo at the top and set it to 124.",
-   "at": [
-    "tutorials/acid:11 map:ask"
    ]
   },
   {
@@ -51241,7 +51256,7 @@
    "id": "c170a3e24f",
    "text": "The great drum of samba. C open, C sharp muted, D the middle, D sharp the bare hand, E the rim.",
    "at": [
-    "presets/hands:48 drum(about)"
+    "presets/hands:54 drum(about)"
    ]
   },
   {
@@ -51266,13 +51281,6 @@
    "at": [
     "studios/writing-beats:17 choice(label)",
     "studios/writing-numbers:17 choice(label)"
-   ]
-  },
-  {
-   "id": "c181e9ce5d",
-   "text": "Open Notes for Drums. In the kick row, press steps 1, 9 and 11: beat 1, beat 3 and just after it.",
-   "at": [
-    "tutorials/rock:25 map:ask"
    ]
   },
   {
@@ -51309,6 +51317,13 @@
    "text": "Warm flared horn recording, analog weight.",
    "at": [
     "presets/recipes:123 map:about"
+   ]
+  },
+  {
+   "id": "c1c2cb5202",
+   "text": "In Order, press the first of your two scenes. Then press 2, beside Bars.",
+   "at": [
+    "tutorials/mirror:54 map:ask"
    ]
   },
   {
@@ -51351,7 +51366,7 @@
    "id": "c2012a6c07",
    "text": "A recorded classical guitar.",
    "at": [
-    "presets/guitar:20 map:about"
+    "presets/guitar:25 map:about"
    ]
   },
   {
@@ -51469,7 +51484,7 @@
    "id": "c284597afe",
    "text": "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
    "at": [
-    "presets/guitar:392 map:about"
+    "presets/guitar:401 map:about"
    ]
   },
   {
@@ -51925,7 +51940,7 @@
    "id": "c433b5ea0b",
    "text": "Both drums. C ge, C sharp ke, D na, D sharp te, E tin, F tun, F sharp re, G dha, G sharp tirakita, A dhin.",
    "at": [
-    "presets/hands:54 drum(about)"
+    "presets/hands:60 drum(about)"
    ]
   },
   {
@@ -52127,7 +52142,7 @@
    "id": "c4f80fffdd",
    "text": "A synthesised plucked string an octave down, bright at the pluck.",
    "at": [
-    "presets/bass:286 map:about"
+    "presets/bass:292 map:about"
    ]
   },
   {
@@ -52142,7 +52157,7 @@
    "id": "c50f2059db",
    "text": "A recorded sitar with a long buzzing ring.",
    "at": [
-    "presets/guitar:350 map:about"
+    "presets/guitar:359 map:about"
    ]
   },
   {
@@ -52255,7 +52270,7 @@
    "id": "c598283dbd",
    "text": "A recorded harpsichord; velocity hardly changes it.",
    "at": [
-    "presets/keys:236 map:about"
+    "presets/keys:243 map:about"
    ]
   },
   {
@@ -52392,7 +52407,7 @@
    "id": "c625c6b2ec",
    "text": "Four singers on ooh, close and soft.",
    "at": [
-    "presets/voice:264 map:about"
+    "presets/voice:276 map:about"
    ]
   },
   {
@@ -52845,7 +52860,7 @@
    "id": "c7c800b82c",
    "text": "A recorded banjo, short and bright.",
    "at": [
-    "presets/guitar:366 map:about"
+    "presets/guitar:375 map:about"
    ]
   },
   {
@@ -52880,7 +52895,7 @@
    "id": "c7eb1045f9",
    "text": "Four operators standing for four drawbars.",
    "at": [
-    "presets/keys:356 map:about"
+    "presets/keys:365 map:about"
    ]
   },
   {
@@ -52949,13 +52964,6 @@
     "racks/matrix-cabinet-ping:6 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "c81f11aa70",
-   "text": "Listen for the quiet kick, the roll and the gap. The clap and the stab arrive with the bass. Try removing Dropify in Transitions and use Undo to compare.",
-   "at": [
-    "tutorials/bigger:8 map:finish"
-   ]
   },
   {
    "id": "c8201ee7b8",
@@ -53209,7 +53217,7 @@
    "id": "c929a7d496",
    "text": "A recorded thumb piano.",
    "at": [
-    "presets/mallets:444 map:about"
+    "presets/mallets:451 map:about"
    ]
   },
   {
@@ -53585,7 +53593,7 @@
    "id": "ca87e14ed0",
    "text": "Steel tongues plucked by the thumbs over a box.",
    "at": [
-    "presets/mallets:477 map:about"
+    "presets/mallets:486 map:about"
    ]
   },
   {
@@ -53846,6 +53854,13 @@
    "max": 40
   },
   {
+   "id": "cb9727aa78",
+   "text": "Press Show me for Keys in part 2. Press Make this one different (on a phone it is under ⋯). Then press the note, and Remove.",
+   "at": [
+    "tutorials/return:39 map:ask"
+   ]
+  },
+  {
    "id": "cb9abb6fe7",
    "text": "The 1004: one oscillator, five waves at once, and a mix of them made in the module, each level from full to full",
    "at": [
@@ -54088,6 +54103,13 @@
    "max": 40
   },
   {
+   "id": "ccb338b39e",
+   "text": "Press Show me to open the clip of the bass. On a C, write a note on every other step of the first bar: eight notes, two to a beat.",
+   "at": [
+    "tutorials/rock:74 map:ask"
+   ]
+  },
+  {
    "id": "ccba18b086",
    "text": "The whole mix",
    "at": [
@@ -54143,7 +54165,7 @@
    "id": "ccdc85e3f2",
    "text": "A recorded synthesiser pad like a bow on glass.",
    "at": [
-    "presets/mallets:384 map:about"
+    "presets/mallets:391 map:about"
    ]
   },
   {
@@ -54188,13 +54210,6 @@
    "text": "Close, squelch, snap, slide, accent, sweep: that is the acid line. Now a second box to answer it.",
    "at": [
     "studios/acid-line:79 step(recap)"
-   ]
-  },
-  {
-   "id": "cd217c0969",
-   "text": "Use the button below to fit four repeats of your dance into the first section.",
-   "at": [
-    "tutorials/minuet:84 map:ask"
    ]
   },
   {
@@ -54321,13 +54336,6 @@
    ]
   },
   {
-   "id": "cd928f152c",
-   "text": "The main ruler counts 16 steps per block. Three blocks fit four bars of 3/4 in Notes.",
-   "at": [
-    "tutorials/minuet:88 map:recap"
-   ]
-  },
-  {
    "id": "cd9706c8a8",
    "text": "Hold the iso",
    "at": [
@@ -54393,6 +54401,13 @@
    ]
   },
   {
+   "id": "cdda2fc173",
+   "text": "Press Show me to open the clip of the drums. In the kick row, press steps 1, 9 and 11: beat 1, beat 3 and just after it.",
+   "at": [
+    "tutorials/rock:25 map:ask"
+   ]
+  },
+  {
    "id": "cdde34060e",
    "text": "Chords & Keys",
    "at": [
@@ -54441,7 +54456,7 @@
    "id": "cdf38afa7e",
    "text": "A recorded breath for the attack, a saw for the note.",
    "at": [
-    "presets/keys:642 map:about"
+    "presets/keys:654 map:about"
    ]
   },
   {
@@ -55008,6 +55023,20 @@
    ]
   },
   {
+   "id": "d001fadd9a",
+   "text": "Press Show me, then Replace. Search for Cello and choose Cello, model. Press Use on Bass.",
+   "at": [
+    "tutorials/minuet:69 map:ask"
+   ]
+  },
+  {
+   "id": "d00d9b172b",
+   "text": "Press Show me to open the clip of the guitar. On the first step, write a C, and a G seven rows above it.",
+   "at": [
+    "tutorials/rock:60 map:ask"
+   ]
+  },
+  {
    "id": "d01195ca55",
    "text": "Hear the complex oscillator",
    "at": [
@@ -55208,7 +55237,7 @@
    "id": "d09c9a57fc",
    "text": "Steel strings over a tight skin: loud and soon gone.",
    "at": [
-    "presets/guitar:471 map:about"
+    "presets/guitar:480 map:about"
    ]
   },
   {
@@ -55258,7 +55287,7 @@
    "id": "d0bfcebad0",
    "text": "Seven strings on a long lacquered board: quiet, low, and slid from note to note by the thumb.",
    "at": [
-    "presets/guitar:609 map:about"
+    "presets/guitar:618 map:about"
    ]
   },
   {
@@ -55533,7 +55562,7 @@
    "id": "d1e6349dc6",
    "text": "Reads the typed words in a deep plain voice.",
    "at": [
-    "presets/voice:484 map:about"
+    "presets/voice:496 map:about"
    ]
   },
   {
@@ -55571,13 +55600,6 @@
    "text": "A second voice a fifth up.",
    "at": [
     "presets/fx:215 map:about"
-   ]
-  },
-  {
-   "id": "d1fa945724",
-   "text": "In part 2, open the notes of Keys and press Make this one different. Then choose the note and press Remove.",
-   "at": [
-    "tutorials/return:39 map:ask"
    ]
   },
   {
@@ -55710,7 +55732,7 @@
    "id": "d280ebd814",
    "text": "the model shapes its own decay: three pairs, two of them in octaves",
    "at": [
-    "presets/guitar:512 plucked(about)"
+    "presets/guitar:521 plucked(about)"
    ]
   },
   {
@@ -55797,7 +55819,7 @@
    "id": "d2bd0fa716",
    "text": "No frets: the string sings against the bare wood.",
    "at": [
-    "presets/bass:104 map:about"
+    "presets/bass:107 map:about"
    ]
   },
   {
@@ -56058,7 +56080,7 @@
    "id": "d3a6efaf41",
    "text": "A dancer on a wooden floor. C toe, C sharp heel, D stamp, D sharp brush, E shuffle, F flap, G cramp roll.",
    "at": [
-    "presets/hands:32 held(about)"
+    "presets/hands:38 held(about)"
    ]
   },
   {
@@ -56639,7 +56661,7 @@
    "id": "d5a790a947",
    "text": "the model shapes its own decay: pairs of short nylon strings, soon gone",
    "at": [
-    "presets/guitar:522 plucked(about)"
+    "presets/guitar:531 plucked(about)"
    ]
   },
   {
@@ -56690,7 +56712,7 @@
    "id": "d5d73f248a",
    "text": "A recorded clav, short and snapping.",
    "at": [
-    "presets/keys:247 map:about"
+    "presets/keys:254 map:about"
    ]
   },
   {
@@ -56786,13 +56808,6 @@
    ]
   },
   {
-   "id": "d63c3ee529",
-   "text": "Press Show me, then Make this one different. Keep the first bass note. Add a low note at the start of each remaining beat. Use at least two different rows.",
-   "at": [
-    "tutorials/drop:71 map:ask"
-   ]
-  },
-  {
    "id": "d641a02818",
    "text": ": one player for several ",
    "at": [
@@ -56804,6 +56819,13 @@
    "text": "It falls half way between kenong strokes, and stays silent the first time, just after the great gong.",
    "at": [
     "studios/rhythm-colotomy:13 tapping(recap)"
+   ]
+  },
+  {
+   "id": "d667903b89",
+   "text": "Set the song to 3/4. Count ONE, two, three. Each bar in the clip now has three beats, with four squares per beat.",
+   "at": [
+    "tutorials/minuet:11 map:ask"
    ]
   },
   {
@@ -56825,7 +56847,7 @@
    "id": "d67a9da79e",
    "text": "Aluminium bars with the motor off.",
    "at": [
-    "presets/mallets:114 map:about"
+    "presets/mallets:115 map:about"
    ]
   },
   {
@@ -56841,7 +56863,7 @@
    "at": [
     "songs/channel-88:280 say",
     "songs/karaoke-mall:301 say",
-    "songs/new-river:281 say",
+    "songs/new-river:289 say",
     "songs/quarterly-results:207 say"
    ]
   },
@@ -57420,7 +57442,7 @@
    "id": "d89b1d5772",
    "text": "A recorded tine electric piano, warm when soft.",
    "at": [
-    "presets/keys:163 map:about"
+    "presets/keys:167 map:about"
    ]
   },
   {
@@ -57608,6 +57630,13 @@
    ]
   },
   {
+   "id": "d917e2bf9a",
+   "text": "Press Show me for the third part, then Make this one different. Add open hats on row 5, Club open, halfway between kicks. Start in the third square and repeat every four squares.",
+   "at": [
+    "tutorials/drop:64 map:ask"
+   ]
+  },
+  {
    "id": "d919229809",
    "text": "Add the bass and the tenor to the lead.",
    "at": [
@@ -57785,7 +57814,7 @@
    "id": "d9f8b8f8df",
    "text": "Three nylon strings to a note, a bridge on fish skin and two quick picks.",
    "at": [
-    "presets/guitar:619 map:about"
+    "presets/guitar:628 map:about"
    ]
   },
   {
@@ -57873,7 +57902,7 @@
    "id": "da638ab894",
    "text": "A recorded pipe organ that fades in its room.",
    "at": [
-    "presets/keys:378 map:about"
+    "presets/keys:387 map:about"
    ]
   },
   {
@@ -58175,7 +58204,7 @@
    "id": "db6805ee2a",
    "text": "A steel reed in a charged plate: hollow when soft, a growl when hard.",
    "at": [
-    "presets/keys:213 map:about"
+    "presets/keys:218 map:about"
    ]
   },
   {
@@ -58227,7 +58256,7 @@
    "id": "db8e4d2810",
    "text": "A struck steel disc that rings for many seconds.",
    "at": [
-    "presets/mallets:342 map:about"
+    "presets/mallets:349 map:about"
    ]
   },
   {
@@ -58291,7 +58320,7 @@
    "id": "dbd68b8f8a",
    "text": "A soprano's vowel made from bursts of sine, held as long as the key.",
    "at": [
-    "presets/voice:74 map:about"
+    "presets/voice:86 map:about"
    ]
   },
   {
@@ -58317,7 +58346,7 @@
    "id": "dbe735b02b",
    "text": "The recorded clean guitar, each note opening a resonant filter.",
    "at": [
-    "presets/guitar:237 map:about"
+    "presets/guitar:245 map:about"
    ]
   },
   {
@@ -58692,7 +58721,7 @@
    "id": "dd16a94c59",
    "text": "the model shapes its own decay: pairs of strings stopped by the finger alone",
    "at": [
-    "presets/guitar:492 plucked(about)"
+    "presets/guitar:501 plucked(about)"
    ]
   },
   {
@@ -59099,13 +59128,6 @@
    ]
   },
   {
-   "id": "deb36da0e7",
-   "text": "Press Show me for the third part, then Make this one different. Add open hats on row 5 halfway between kicks. Start in the third square and repeat every four squares.",
-   "at": [
-    "tutorials/drop:64 map:ask"
-   ]
-  },
-  {
    "id": "deb5014c5b",
    "text": "Keep the voices in order. Avoid crossing a neighbor or moving past the note your neighbor just sang.",
    "at": [
@@ -59454,7 +59476,7 @@
    "id": "dfeb9dd716",
    "text": "The recorded distorted guitar over a saw, held and blurred.",
    "at": [
-    "presets/guitar:276 map:about"
+    "presets/guitar:284 map:about"
    ]
   },
   {
@@ -59929,7 +59951,7 @@
    "id": "e1b4a74465",
    "text": "Long silk-like strings on a hollow board; notes ring on.",
    "at": [
-    "presets/guitar:599 map:about"
+    "presets/guitar:608 map:about"
    ]
   },
   {
@@ -59943,7 +59965,7 @@
    "id": "e1da445aa1",
    "text": "Four operators with a high bell at the front of each note.",
    "at": [
-    "presets/keys:179 map:about"
+    "presets/keys:183 map:about"
    ]
   },
   {
@@ -60294,7 +60316,7 @@
    "id": "e35530949a",
    "text": " TRACKS",
    "at": [
-    "songs/new-river:281 say",
+    "songs/new-river:289 say",
     "studios/grain-study:28 say",
     "studios/oscillator-study:42 say",
     "studios/tape-study:28 say"
@@ -60349,6 +60371,13 @@
    "text": "Writes a drum pattern on a steady kick.",
    "at": [
     "presets/mangles:207 map:about"
+   ]
+  },
+  {
+   "id": "e3a36991a1",
+   "text": "Scroll down to Pictures. Change Loops to Shapes, then press Circle.",
+   "at": [
+    "tutorials/mirror:19 map:ask"
    ]
   },
   {
@@ -60973,7 +61002,7 @@
    "id": "e60079bdc2",
    "text": "A finger hooks the string and lets it snap on the frets.",
    "at": [
-    "presets/bass:126 map:about"
+    "presets/bass:131 map:about"
    ]
   },
   {
@@ -60987,7 +61016,7 @@
    "id": "e6061da1e9",
    "text": "A band of a saw driven hard, then closed down again, so it growls low in the throat.",
    "at": [
-    "presets/bass:339 map:about"
+    "presets/bass:345 map:about"
    ]
   },
   {
@@ -61169,7 +61198,7 @@
    "id": "e69aca1ab3",
    "text": "Three low drawbars, and a third harmonic that strikes and is gone.",
    "at": [
-    "presets/keys:438 map:about"
+    "presets/keys:447 map:about"
    ]
   },
   {
@@ -61331,7 +61360,7 @@
    "id": "e7107c31a9",
    "text": "Voices in harmony on a flat, buzzing pitch.",
    "at": [
-    "presets/voice:435 map:about"
+    "presets/voice:447 map:about"
    ]
   },
   {
@@ -61524,13 +61553,6 @@
    "text": "Turn SQUELCH up past two-thirds until the diode filter bites on every peak.",
    "at": [
     "studios/breaks-resample:29 step(ask)"
-   ]
-  },
-  {
-   "id": "e7d35554ee",
-   "text": "Open Notes for the bass. Write at least six notes on two or more rows, with two of them side by side.",
-   "at": [
-    "tutorials/acid:60 map:ask"
    ]
   },
   {
@@ -61812,13 +61834,6 @@
    "max": 40
   },
   {
-   "id": "e903ebea18",
-   "text": "Stop playback. Press Verse in the black strip above Drums. Choose 2 bars in that menu. The buttons by Notes change only the pattern.",
-   "at": [
-    "tutorials/drop:31 map:ask"
-   ]
-  },
-  {
    "id": "e90c20a6c5",
    "text": "C is still and D is rough: its fifth is a comma too narrow. Equal steps give up the first to be rid of the second.",
    "at": [
@@ -61850,7 +61865,7 @@
    "id": "e926c8ca86",
    "text": "Four short steel strings on a very small box: the bright chop of samba and choro.",
    "at": [
-    "presets/guitar:516 map:about"
+    "presets/guitar:525 map:about"
    ]
   },
   {
@@ -62081,7 +62096,7 @@
    "id": "e9a4c5ab82",
    "text": "A stick along a notched gourd. C long, C sharp long and back, D short, D sharp short and back, E a tap.",
    "at": [
-    "presets/hands:37 held(about)"
+    "presets/hands:43 held(about)"
    ]
   },
   {
@@ -62264,7 +62279,7 @@
    "id": "ea4d1973f7",
    "text": "the model shapes its own decay: the flat bridge keeps the high partials alive",
    "at": [
-    "presets/guitar:477 plucked(about)"
+    "presets/guitar:486 plucked(about)"
    ]
   },
   {
@@ -62504,7 +62519,7 @@
    "id": "eb28bf0a0f",
    "text": "Two tongues an octave apart and no tremolo.",
    "at": [
-    "presets/keys:547 map:about"
+    "presets/keys:557 map:about"
    ]
   },
   {
@@ -62556,7 +62571,7 @@
    "id": "eb4625de6c",
    "text": "A recorded shamisen: a hard plectrum on skin.",
    "at": [
-    "presets/guitar:376 map:about"
+    "presets/guitar:385 map:about"
    ]
   },
   {
@@ -62860,13 +62875,6 @@
    ]
   },
   {
-   "id": "ec5cf4d1d9",
-   "text": "Still in the second scene, press Comes in by and choose something else.",
-   "at": [
-    "tutorials/mirror:47 map:ask"
-   ]
-  },
-  {
    "id": "ec651e35ff",
    "text": "Read down",
    "at": [
@@ -63165,13 +63173,6 @@
    ]
   },
   {
-   "id": "ed975f927c",
-   "text": "Press More, then Transforms, then Slide. Draw a bar up in the lane under the notes, below one of them.",
-   "at": [
-    "tutorials/acid:67 map:ask"
-   ]
-  },
-  {
    "id": "ed9cd053ba",
    "text": "Two walks that do not know each other. Where they meet is chance too.",
    "at": [
@@ -63463,7 +63464,7 @@
    "id": "ee9527f56d",
    "text": "Short hard bars under hard rubber mallets.",
    "at": [
-    "presets/mallets:125 map:about"
+    "presets/mallets:127 map:about"
    ]
   },
   {
@@ -63524,13 +63525,6 @@
    ]
   },
   {
-   "id": "eed23f5771",
-   "text": "Press the part Verse on the ruler, over the song, and choose 2 bars. Dragging its right edge does the same.",
-   "at": [
-    "tutorials/return:25 map:ask"
-   ]
-  },
-  {
    "id": "eed99be570",
    "text": "Loop Fill",
    "at": [
@@ -63584,8 +63578,8 @@
    "id": "ef2818c656",
    "text": "the model shapes its own decay: each partial dies at its own rate, the highs first",
    "at": [
-    "presets/guitar:595 plucked(about)",
-    "presets/guitar:600 plucked(about)"
+    "presets/guitar:604 plucked(about)",
+    "presets/guitar:609 plucked(about)"
    ]
   },
   {
@@ -63823,7 +63817,7 @@
    "id": "f031c26426",
    "text": "Resonance and drive turned up until the filter sings over the note.",
    "at": [
-    "presets/bass:410 map:about"
+    "presets/bass:416 map:about"
    ]
   },
   {
@@ -64253,7 +64247,7 @@
    "id": "f1f388a6df",
    "text": "A recorded drawbar organ with more drawbars over it.",
    "at": [
-    "presets/keys:341 map:about"
+    "presets/keys:350 map:about"
    ]
   },
   {
@@ -64381,7 +64375,7 @@
    "id": "f266e62936",
    "text": "the model shapes its own decay: the palm takes the highs first, then the note",
    "at": [
-    "presets/guitar:320 plucked(about)"
+    "presets/guitar:329 plucked(about)"
    ]
   },
   {
@@ -64561,7 +64555,7 @@
    "id": "f304b0fc8f",
    "text": "The acid filter nearly shut, so the line stays low and round.",
    "at": [
-    "presets/bass:399 map:about"
+    "presets/bass:405 map:about"
    ]
   },
   {
@@ -64972,7 +64966,7 @@
    "id": "f4ce47aef6",
    "text": "Four operators in a stack, struck and slowly clearing.",
    "at": [
-    "presets/mallets:400 map:about"
+    "presets/mallets:407 map:about"
    ]
   },
   {
@@ -65592,7 +65586,7 @@
    "id": "f7551522b8",
    "text": "A recorded synthesiser bass, short and round.",
    "at": [
-    "presets/bass:296 map:about"
+    "presets/bass:302 map:about"
    ]
   },
   {
@@ -65644,7 +65638,7 @@
    "id": "f78fb2cbe8",
    "text": "the model shapes its own decay: each string's own fall over a small solid body",
    "at": [
-    "presets/guitar:497 plucked(about)"
+    "presets/guitar:506 plucked(about)"
    ]
   },
   {
@@ -65761,7 +65755,7 @@
    "id": "f81d0eef99",
    "text": "Words carried by a saw instead of a throat.",
    "at": [
-    "presets/voice:457 map:about"
+    "presets/voice:469 map:about"
    ]
   },
   {
@@ -65904,7 +65898,7 @@
    "id": "f88e8f095b",
    "text": "An old upright: strings slipped out of tune, and hammers packed hard.",
    "at": [
-    "presets/keys:113 map:about"
+    "presets/keys:116 map:about"
    ]
   },
   {
@@ -66034,7 +66028,7 @@
    "id": "f9404dd71a",
    "text": "The recorded distorted guitar over a low octave, thick.",
    "at": [
-    "presets/guitar:218 map:about"
+    "presets/guitar:226 map:about"
    ]
   },
   {
@@ -66743,7 +66737,7 @@
    "id": "fbb33819a7",
    "text": "the model shapes its own decay: few partials, and they ring long",
    "at": [
-    "presets/guitar:326 plucked(about)"
+    "presets/guitar:335 plucked(about)"
    ]
   },
   {
@@ -66893,7 +66887,7 @@
    "id": "fc40375886",
    "text": "A steel bar on six strings over an aluminium cone; notes slide into one another.",
    "at": [
-    "presets/guitar:543 map:about"
+    "presets/guitar:552 map:about"
    ]
   },
   {
@@ -67036,7 +67030,7 @@
    "id": "fcd004576a",
    "text": "A recorded mandolin, high double strings.",
    "at": [
-    "presets/guitar:424 map:about"
+    "presets/guitar:433 map:about"
    ]
   },
   {
@@ -67173,7 +67167,7 @@
    "id": "fd6389f4d0",
    "text": "Two resonant bands moving against each other with the drive between them, like a mouth.",
    "at": [
-    "presets/bass:353 map:about"
+    "presets/bass:359 map:about"
    ]
   },
   {
@@ -67245,6 +67239,13 @@
    ]
   },
   {
+   "id": "fd8b5dc8a1",
+   "text": "One man, learned from a real voice; type the words.",
+   "at": [
+    "presets/voice:35 map:about"
+   ]
+  },
+  {
    "id": "fd8e45bac7",
    "text": "Direction",
    "at": [
@@ -67270,7 +67271,7 @@
    "id": "fd9550cf6c",
    "text": "Four steel strings under false nails: hard, bright and quick, with a dry wooden body.",
    "at": [
-    "presets/guitar:496 map:about"
+    "presets/guitar:505 map:about"
    ]
   },
   {
@@ -67515,7 +67516,7 @@
    "id": "fed5d6b017",
    "text": "The hanging gongs of a gamelan, from the great one that swells and sinks to the kempul above it.",
    "at": [
-    "presets/hands:72 hand(about)"
+    "presets/hands:78 hand(about)"
    ]
   },
   {
@@ -67560,7 +67561,7 @@
    "id": "fef7f82dd5",
    "text": "The recorded clean guitar with a synthesised string to hold it: made for fuzz and echo.",
    "at": [
-    "presets/guitar:248 map:about"
+    "presets/guitar:256 map:about"
    ]
   },
   {

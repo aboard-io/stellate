@@ -187,6 +187,8 @@
 .nums { position: absolute; top: 17px; height: 21px; background-repeat: no-repeat; background-position: 0 0, 0 14px; cursor: pointer; touch-action: none; font: 600 11px/20px "Avenir Next", system-ui, sans-serif; color: var(--pl-soft); font-variant-numeric: tabular-nums }
 .nums span { position: absolute; top: 0; pointer-events: none }
 .parts { position: absolute; top: 38px; left: 0; height: 27px }
+/* the end of a part is on the part, not on the chords under it */
+.parts .grip { top: 0 }
 .pl .sec { position: absolute; top: 2px; height: 23px; padding: 0 0 0 7px; border-radius: 4px; background: #fbfbfa; box-shadow: 0 0 0 1px var(--line) inset; font-size: 12.5px; font-weight: 600; text-align: start; white-space: nowrap }
 /* (parts in a row with one name are one plate, with a short tick between them) */
 .pl .sec.run { border-radius: 4px 0 0 4px; box-shadow: 1px 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset }

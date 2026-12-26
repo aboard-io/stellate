@@ -66,7 +66,7 @@ function tree(g, { rooms, groups = [], book = [], shelves = [], lessons = null }
   return { id: 'all', name: msg('app-everything'), kind: 'work', children: [
     { id: 'whole', name: g.nice(s.name), kind: 'whole', children: [
       { id: 'song', name: msg('app-song'), kind: 'arrangement' }, ...over, ...tracks,
-      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first' })) : []), ...shared,
+      ...(g.isEmpty() ? FIRST.map(([, name], i) => ({ id: 'first' + i, name: msg(name), kind: 'first', data: { door: true } })) : []), ...shared,
       leaf('master', OF_MIX.master, 'master'),
     ] },
     folder('rooms', msg('shelves-studios'), [folder('rooms.own', msg('studio-rooms'), rooms.map(r => ({ ...r, kind: 'room' })), 'studios', { data: { first: rooms.map(r => r.id) } }),

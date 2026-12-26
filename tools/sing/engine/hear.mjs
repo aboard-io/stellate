@@ -52,7 +52,7 @@ export async function start({ rate = 48000, block = 128, cards = ['singer'] } = 
 
 export const patchOf = (more = {}, speech = {}) => ({
   name: 'SINGER', algo: 11, filter: 0, level: 80, speech: { rate: 100, size: 100, vib: 0, glide: 0, ...speech },
-  ops: [{ type: 'VOICE', engine: SINGER, choir: 1, level: 100, vel: 50, breath: 50, effort: 50, cons: 50, singRing: 0,
+  ops: [{ type: 'VOICE', engine: SINGER, voiceType: 2, choir: 1, level: 100, vel: 50, breath: 50, effort: 50, cons: 50, singRing: 0,
     env: { a: 1, d: 0, s: 100, r: 50 }, ...more }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }],
 });
 

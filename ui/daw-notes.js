@@ -387,7 +387,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     .map(n => [n, cyc ? msg('notes-pattern-rounds', { count: n }) : msg('notes-pattern-bars', { count: n })]);
   const long = n => run('pattern.len', { value: n * spb }), length = msg('notes-pattern-length');
   const barsPick = () => h('select', { class: 'pl-pick', 'data-k': 'length', 'aria-label': length, onchange: e => long(lengths[e.target.selectedIndex][0]) },
-      !lengths.some(([n]) => n === p.len / spb) && h('option', { selected: true, disabled: true }, String(p.len / spb)),
+      !lengths.some(([n]) => n === p.len / spb) && h('option', { selected: true, disabled: true }, msg('notes-pattern-bars', { count: +(p.len / spb).toFixed(2) })),
       lengths.map(([n, w]) => h('option', { selected: n === p.len / spb }, w)));
   const double = () => h('button', { type: 'button', class: 'pl-b', 'data-k': 'double', disabled: !can('pattern.double'),
     title: msg('notes-twice-as-long-with-the-notes'), onclick: () => run('pattern.double') }, msg('notes-double'));

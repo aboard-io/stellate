@@ -65,25 +65,26 @@ function stands(i) {
   if (k === 'lag') return { times: ['lag_time'] };
   return k === 'wheel' ? { along: 'wheel' } : null; // (what the hand and the dice do is set by nothing here)
 }
-function glass() {
+function glass(face) {
+  const sun = 'or-sun-' + face.name.replace(/\W/g, '-'); // (a page may have two of them)
   let stars = '', rnd = 7; const next = () => (rnd = rnd * 16807 % 2147483647) / 2147483647;
   for (let i = 0; i < 110; ++i) { const a = next() * 6.283, d = Math.sqrt(next()) * 168; stars += `<circle class="or-star" cx="${(d * Math.cos(a)).toFixed(1)}" cy="${(d * Math.sin(a)).toFixed(1)}" r="${(0.25 + 0.65 * next() ** 3).toFixed(2)}"/>`; }
   const rings = [0.01, 0.1, 1, 10, 100].map(t => `<circle class="or-orbit" r="${outAt(t).toFixed(1)}"/>`).join('');
   const times = [0.1, 1, 10].map(t => `<text x="0" y="${(2 - outAt(t)).toFixed(1)}" text-anchor="middle">${msg('orrery-seconds', { n: t })}</text>`).join('');
-  return `<div class="or-glass" style="left:${C.x - C.r}px;top:${C.y - C.r}px;width:${2 * C.r}px;height:${2 * C.r}px" role="group" aria-label="${msg('orrery-glass')}"><svg viewBox="-172 -172 344 344"><defs><radialGradient id="or-sun"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs><g aria-hidden="true">${stars}${rings}<g class="or-times">${times}</g><text data-or="caption" x="0" y="16" text-anchor="middle" font-size="6" fill="#fff">Settings · Live —</text><circle data-or="sun" r="0" fill="url(#or-sun)"/><g data-or="orbits"></g><g data-or="rays"></g><g data-or="words" class="or-word"></g></g><g data-or="planets"></g><g data-or="grips"></g></svg></div><output class="or-tag" data-or="tag" aria-hidden="true" hidden></output>`;
+  return `<div class="or-glass" style="left:${C.x - C.r}px;top:${C.y - C.r}px;width:${2 * C.r}px;height:${2 * C.r}px" role="group" aria-label="${msg('orrery-glass')}"><svg viewBox="-172 -172 344 344"><defs><radialGradient id="${sun}"><stop offset="0" stop-color="#fffbe8"/><stop offset=".35" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff9a2a" stop-opacity="0"/></radialGradient></defs><g aria-hidden="true">${stars}${rings}<g class="or-times">${times}</g><text data-or="caption" x="0" y="16" text-anchor="middle" font-size="6" fill="#fff">Settings · Live —</text><circle data-or="sun" r="0" fill="url(#${sun})"/><g data-or="orbits"></g><g data-or="rays"></g><g data-or="words" class="or-word"></g></g><g data-or="planets"></g><g data-or="grips"></g></svg></div><output class="or-tag" data-or="tag" aria-hidden="true" hidden></output>`;
 }
 root.S88Classics.define('orrery', { face: 'low', w: W, h: H, ink: INK, controls,
   body: P => P.plate(0, 0, W, H, BLACK, 'satin', 1, 'cl-body') + P.plate(12, 12, W - 24, 62, '#101730', 'satin', 4, 'cl-inset') + P.plate(12, 82, W - 24, 396, NIGHT, 'satin', 5, 'cl-raised') + P.plate(12, 486, W - 24, 72, BRASS, 'brushed', 6, 'cl-raised') + P.plate(12, 566, 492, 178, NIGHT, 'satin', 2, 'cl-raised') + P.plate(512, 566, W - 524, 178, '#080c1a', 'satin', 7, 'cl-inset') + P.plate(12, 752, W - 24, 128, BLACK, 'satin', 9, 'cl-inset'),
   print: P => P.word('ORRERY', 38, 51, { size: 17, track: 0.55, wide: 1.15, pen: 2, anchor: 'start' }) + title(P, 'ONE', 34, 420, 102) + title(P, 'TWO', 34, 420, 230) + title(P, 'BETWEEN THEM', 34, 420, 358) + title(P, 'FILTER', 850, 1130, 102) + title(P, 'TOUCH', 850, 976, 358) + title(P, 'TWELVE VOICES', 982, 1108, 358) + title(P, 'OUT', 1114, 1250, 358)
     + [[34, 426, 210], [34, 426, 338], [864, 1256, 338]].map(q => P.line(q[0], q[2], q[1], q[2])).join('') + `<g style="--pt-ink:#1d1608">${FROM.map((q, i) => (q ? P.word(q.name, domeX(i), 550, { size: 4.9, track: 0.12 }) : '')).join('')}</g>`
     + PROGRAMS.slice(0, 8).map((_, i) => P.word(String(i + 1), 1000 + 32 * i, 67, { size: 4.6 })).join('') + P.word('PITCH', 58, 874, { size: 4.6 }) + P.word('WHEEL', 118, 874, { size: 4.6 }) + P.word('BANK', 972, 67, { size: 4.6 }),
-  over: P => glass() + SHAPES.map(([t, q], i) => `<button type="button" class="or-shape" data-cl-pick="" data-or-shape data-to="${i}" aria-pressed="false" aria-label="Filter shape: ${t}" title="${t}" style="left:${860 + 28.6 * (i % 10) - (i > 9 ? -14 : 0)}px;top:${i > 9 ? 214 : 190}px;--cap:#2a3350;--pt-at:${PT().ink('cl-tile', '#2a3350')}"><svg viewBox="0 0 19 12" aria-hidden="true"><path d="${curve(q)}"/></svg></button>`).join('')
+  over: (P, face) => glass(face) + SHAPES.map(([t, q], i) => `<button type="button" class="or-shape" data-cl-pick="" data-or-shape data-to="${i}" aria-pressed="false" aria-label="Filter shape: ${t}" title="${t}" style="left:${860 + 28.6 * (i % 10) - (i > 9 ? -14 : 0)}px;top:${i > 9 ? 214 : 190}px;--cap:#2a3350;--pt-at:${PT().ink('cl-tile', '#2a3350')}"><svg viewBox="0 0 19 12" aria-hidden="true"><path d="${curve(q)}"/></svg></button>`).join('')
     + FROM.map((q, i) => (q ? `<button type="button" class="or-mover" data-or-mover="${i}" aria-pressed="false" aria-label="${q.name} in the hand" title="${q.name}${q.says ? ': ' + q.says.toLowerCase() : ''}. Press, and the beads say how far it moves each thing" style="left:${domeX(i) - 19}px;top:${DOMES - 19}px;--cap:${q.cap};--pt-at:${PT().ink('cl-dome', q.cap)}"></button>` : '')).join('')
     + Object.keys(BEADS).map(k => beadHtml(k, controls.find(c => c.k === k))).join('')
     + [1, 2, 3].map(i => `<label class="cl-leaf or-from" data-cl-leaf="track${i}" hidden style="left:34px;top:${LEAF - 12}px;width:100px"><select data-or-set="track${i}_from" aria-label="Track ${i} bends">${option(FROM)}</select></label>`).join('') + `<label class="cl-leaf or-from" data-cl-leaf="lag" hidden style="left:34px;top:${LEAF - 12}px;width:100px"><select data-or-set="lag_from" aria-label="Lag slows">${option(FROM)}</select></label>`
     + `<svg class="pt-ink" aria-hidden="true" data-or="hand"></svg>`
     + `<div class="or-routes" style="left:524px;top:575px;width:742px" role="group" aria-label="The twenty routes">${Array.from({ length: ROUTES }, (_, i) => `<div class="or-route is-free" data-or-route="${i + 1}"><select data-or-set="m${i + 1}_from" aria-label="Route ${i + 1}: what moves">${option(FROM, '-')}</select><select data-or-set="m${i + 1}_to" aria-label="Route ${i + 1}: what it moves">${option(TO, '-')}</select><div class="or-amount" role="slider" tabindex="0" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-label="Route ${i + 1}: how far"><i></i></div><button type="button" class="or-off" aria-label="Route ${i + 1} off" title="Off">×</button></div>`).join('')}</div>`,
-  tick: (box, track) => alive(box, track),
+  tick: (box, track, face) => alive(box, track, face),
   programs: { x: 900, first: 1000, by: 32, y: 50, cap: IVORY, list: PROGRAMS },
   wheels: [{ k: 'bend', x: 58, y: 811, back: true, name: 'pitch wheel', cap: IVORY }, { k: 'wheel', x: 118, y: 811, name: 'modulation wheel', cap: BLUE }],
   keys: { x: 164, y: 758, low: 24, high: 108, white: '#f0e8d2', black: '#151b30' },
@@ -91,8 +92,9 @@ root.S88Classics.define('orrery', { face: 'low', w: W, h: H, ink: INK, controls,
 
 
 // ======================================================================= what is set, and its hands
-let hand = 6; // (the mover in the hand stays there from patch to patch)
-function alive(box, track) {
+const hands = new Map(); // (by panel, the mover in the hand: it stays there from patch to patch)
+function alive(box, track, face) {
+  const mine = new Set(face.module.knobs.map(k => k.node)), which = track + ' ' + face.name; let hand = hands.get(which) ?? 6; // (a rack may have two: each has its own numbers and its own hand)
   const HS = root.S88Hosts, put = (set, label, merge) => { // (several at once are one step back)
     const was = root.S88.song; root.S88C.exec('track.knobs', { t: track, set: Object.fromEntries(Object.keys(set).map(k => [keys[k], set[k] * scale[k]])) }, { label, ...(merge ? { merge } : {}) });
     if (root.S88.song !== was) { const RS = root.S88RackStudio, at = HS.at(root.S88.song, track); if (RS && at) RS.state.seen = root.S88.song.micro[at.design]; look(); } }; // (this panel shows it already: the page is not drawn again under the hand)
@@ -103,7 +105,7 @@ function alive(box, track) {
   function look() {
     const tr = root.S88.song.tracks[track]; if (!tr) return;
     const a = HS.at ? HS.at(root.S88.song, track) : null, g = a && root.S88.song.micro[a.design]; if (g === seen && tr.patch.rack === look.rack) return; seen = g; look.rack = tr.patch.rack;
-    for (const p of HS.params(root.S88.song, track)) { const m = /\.i_(\w+)$/.exec(p.node); if (m || /i_/.test(p.node)) { const k = m ? m[1] : p.node.slice(p.node.indexOf('i_') + 2); keys[k] = p.key; scale[k] = p.scale || 1; val[k] = p.value / scale[k]; has[k] ||= { min: p.min / scale[k], max: p.max / scale[k], start: p.def / scale[k] }; } }
+    for (const p of HS.params(root.S88.song, track)) { if (!mine.has(p.node)) continue; const m = /\.i_(\w+)$/.exec(p.node); if (m || /i_/.test(p.node)) { const k = m ? m[1] : p.node.slice(p.node.indexOf('i_') + 2); keys[k] = p.key; scale[k] = p.scale || 1; val[k] = p.value / scale[k]; has[k] ||= { min: p.min / scale[k], max: p.max / scale[k], start: p.def / scale[k] }; } }
     routes = Array.from({ length: ROUTES }, (_, i) => ({ i: i + 1, from: Math.round(val[`m${i + 1}_from`]), to: Math.round(val[`m${i + 1}_to`]), amount: val[`m${i + 1}_amount`] })); shown();
   }
   const used = q => q.from > 0 && q.to > 0, of = to => routes.find(q => q.from === hand && q.to === to);
@@ -137,7 +139,7 @@ function alive(box, track) {
   box.addEventListener('change', ev => { const s = ev.target.closest('[data-or-set]'); if (!s) return; ev.stopPropagation(); const k = s.dataset.orSet, m = /^m(\d+)_/.exec(k), more = m && routes[+m[1] - 1].amount === 0 ? { [`m${m[1]}_amount`]: 0.3 } : {}; put({ [k]: +s.value, ...more }, 'ROUTE'); });
   box.addEventListener('click', ev => {
     const s = ev.target.closest('[data-or-shape]'); if (s) { ev.stopImmediatePropagation(); put({ shape: +s.dataset.to }, 'FILTER SHAPE'); return; }
-    const b = ev.target.closest('[data-or-mover]'); if (b) { hand = +b.dataset.orMover; shown(); }
+    const b = ev.target.closest('[data-or-mover]'); if (b) { hands.set(which, hand = +b.dataset.orMover); shown(); }
   }, true);
   box.addEventListener('keydown', ev => { const b = ev.target.closest('[data-or-mover]'), by = b && { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!by) return; const q = box.querySelector(`[data-or-mover="${+b.dataset.orMover + by}"]`); if (q) q.focus({ preventScroll: true }); ev.preventDefault(); ev.stopPropagation(); });
 

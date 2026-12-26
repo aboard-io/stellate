@@ -1,0 +1,35 @@
+# Six arbors that one of them turns, each slower than the last by its own wheels. All it does is turn (ui/os/core/tabletop.js, trains).
+# @title Step gears
+# @about Six small gears that turn at six speeds. Stand a wheel at another one and it goes slower or faster.
+thing stepgears v1
+  native stepgears
+  stands 33 31 29
+  weighs 2600
+  gear 6 3.6 6
+  arbor 9 0 1
+  arbor 4.5 7.794 0.5
+  arbor -4.5 7.794 0.33333333
+  arbor -9 0 0.25
+  arbor -4.5 -7.794 0.2
+  arbor 4.5 -7.794 0.125
+  solid cylinder 0 0 0 9.2 1.6
+  solid cylinder 0 0 0 7.6 17
+  solid cylinder 9 0 0 3.3 17
+  solid cylinder 4.5 7.794 0 3.3 17
+  solid cylinder -4.5 7.794 0 3.3 17
+  solid cylinder -9 0 0 3.3 17
+  solid cylinder -4.5 -7.794 0 3.3 17
+  solid cylinder 4.5 -7.794 0 3.3 17
+  solid cylinder 0 0 17 11.8 12
+  solid cylinder 9 0 17 3.4 12
+  solid cylinder 4.5 7.794 17 4.8 12
+  solid cylinder -4.5 7.794 17 5.7 12
+  solid cylinder -9 0 17 6.3 12
+  solid cylinder -4.5 -7.794 17 6.8 12
+  solid cylinder 4.5 -7.794 17 7.6 12
+  price 0.1
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing. It is oiled."
+  when tied "Nothing. It turns what stands in its teeth."
+  when alone "It stands still until something turns one of its gears."

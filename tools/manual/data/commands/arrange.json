@@ -218,7 +218,7 @@
   },
   "section.autoTx": {
    "about": "Adds a transition to each section that needs one, chosen from the names of the scenes. A section that already has a transition keeps it.",
-   "notes": "A BUILD goes before a chorus, peak, drop or hook. A FILTER DROP goes before a bridge or break, and a STUTTER before a solo. An ECHO OUT goes from a chorus to a verse or outro. The last section gets a SLOWDOWN.",
+   "notes": "A BUILD goes before a chorus, peak, drop or hook. A FILTER DROP goes before a bridge or break, and a STUTTER before a solo. An ECHO OUT goes from a chorus to a verse or outro. The last section gets a SLOWDOWN. None of them plays over sung words. A transition starts after the last word, and is shorter if it must be. Where there is no room, a FILTER DROP takes its place, or nothing.",
    "needs": "at least 2 sections",
    "example": "section.copy k=0 vary=1\nscene.rename i=0 value=\"VERSE\"\nscene.rename i=1 value=\"CHORUS\"\nsection.autoTx",
    "see": [

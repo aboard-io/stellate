@@ -28,5 +28,18 @@ module.exports = (H, assert) => {
     const B = M.band, cast = B.cast();
     for (const v of Object.keys(cast.voices)) assert.ok(B.PHRASINGS.includes(cast.phrasing[v]), v);
   };
+  T['voice phrasing: a low part is the man\'s, a high one the woman\'s'] = () => {
+    const was = M.SUNG, B = M.band, by = voiceType => M.singerOn({ patch: { ops: [{ type: 'VOICE', engine: 6, voiceType }] } });
+    assert.deepStrictEqual([0, 1, 2, 3].map(by), ['man', 'man', 'woman', 'woman'], 'by the voice type');
+    assert.deepStrictEqual([M.isHis(1, [48, 55, 62]), M.isHis(1, [60, 67, 72]), M.isHis(2, [48, 55])], [true, false, false], 'a tenor\'s part over his notes is not his');
+    const lead = name => { const v = B.vocalStyleFor(B.genre(name)); return [v.style, v.by]; };
+    assert.deepStrictEqual(lead('DELTA BLUES'), ['BLUES', 'woman'], 'the genre says so');
+    assert.deepStrictEqual(lead('COUNTRY'), ['COUNTRY', 'man']);
+    try {
+      const patch = () => ({ ops: [{ type: 'VOICE', engine: 5, voiceType: 0 }], speech: {} });
+      assert.strictEqual(M.giveHer(patch(), 1, true).ops[0].voiceType, 0, 'a bass stays one');
+      assert.strictEqual(M.giveHer(patch(), 1).ops[0].voiceType, 2);
+    } finally { M.SUNG = was; }
+  };
   return T;
 };

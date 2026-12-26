@@ -26,11 +26,11 @@ near(T.loud(0.25), 1, 1e-9, 'the end of the scale is -12 dBFS'); near(T.rms(Floa
   let far = 0, compared = 0;
   for (const id of Object.keys(D.PRESETS)) for (const running of [1, 0]) {
     const s = Store.state('west', { labs: {} }) || {}; const st = JSON.parse(JSON.stringify(D.applyPreset({ ...JSON.parse(JSON.stringify(s)) }, id) || s)); st.running = running; st.rates = st.rates.map(r => Math.min(r, 0.09)); // (slow enough to be seen, on the lowest note)
-    const b = await R.run(text('ui/spl/racks/west-distributor.spl'), { lib }); assert(b.ok, b.error); const g = JSON.parse(JSON.stringify(b.built[0].graph)); Lab.dial(g, st, null);
-    const probes = [0, 1, 2, 3].flatMap(c => [...'ABCDE'].map(o => ({ node: 'dial' + (c + 1) + '.v' + o, port: 0 }))).filter(q => g.nodes.some(n => n.id === q.node)); assert(probes.length >= 16, 'the rack has its voltages: ' + probes.length);
-    const read = X.reader(g, probes, { note: 24 }), rt = D.rest(st, D.createRuntime()); let was = 0;
-    for (let i = 1; i <= 40; ++i) { const now = i * 0.11, its = read.to(now, 1); D.rackTick(st, rt, now - was, 1); was = now;
-      probes.forEach((q, k) => { const mine = rt.volts[q.node[4] - 1]['ABCDE'.indexOf(q.node.at(-1))]; if (!Number.isFinite(its[k])) return; ++compared; far = Math.max(far, Math.abs(mine - its[k])); }); } }
+    const b = await R.run(text('ui/spl/racks/west-distributor.spl'), { lib }); assert(b.ok, b.error); const g = JSON.parse(JSON.stringify(b.built[0].graph)); Lab.dial(g, st, null); const its = Lab.unit(g).node.inner;
+    const probes = [0, 1, 2, 3].flatMap(c => [...'ABCDE'].map(o => ({ node: 'dial' + (c + 1) + '.v' + o, port: 0 }))).filter(q => its.nodes.some(n => n.id === q.node)); assert(probes.length >= 16, 'the rack has its voltages: ' + probes.length);
+    const read = X.reader(its, probes, { note: 24 }), rt = D.rest(st, D.createRuntime()); let was = 0;
+    for (let i = 1; i <= 40; ++i) { const now = i * 0.11, seen = read.to(now, 1); D.rackTick(st, rt, now - was, 1); was = now;
+      probes.forEach((q, k) => { const mine = rt.volts[q.node[4] - 1]['ABCDE'.indexOf(q.node.at(-1))]; if (!Number.isFinite(seen[k])) return; ++compared; far = Math.max(far, Math.abs(mine - seen[k])); }); } }
   console.log('  the dials:', compared, 'voltages, the farthest', far.toFixed(4)); assert(compared > 3000); assert(far < 0.03, 'the page and the rack agree: ' + far);
   // (too fast to be seen: what it comes to on the whole)
   { const st = JSON.parse(JSON.stringify(Store.state('west'))), slow = D.createRuntime(), quick = D.createRuntime(), sum = Array(20).fill(0), gate = [0, 0, 0, 0]; st.running = 1; st.rates = [1, 1, 1, 1]; for (let i = 0; i < 1000; ++i) { D.rackTick(st, slow, 0.001); slow.volts.flat().forEach((v, k) => { sum[k] += v / 1000; }); slow.lpg.forEach((v, k) => { gate[k] += v / 1000; }); }

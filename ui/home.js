@@ -197,6 +197,8 @@ function show() {
       h('footer',null,msg('start-come-back-here'))));
   switchTo('Learn');
   document.body.append(dialog); dialog.showModal();
+  // (a link followed, or a step back, while this page is open: it makes way for the place)
+  addEventListener('hashchange', () => { if (!dialog?.open) return; dialog.close(); dialog.remove(); dialog = null; }, { once: true });
 }
 root.S88Start = {prepare,show,example,
   get open() { return !!dialog?.open; },

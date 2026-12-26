@@ -809,6 +809,7 @@ struct Track {
     double herBpm = 120;
     uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
     int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
+    bool byMan = false;       // and whether it is the man who sings it
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
     int word = 0;
@@ -1276,6 +1277,8 @@ std::string voiceTypesJson();
 VoiceTypeInfo voiceFromJson(const Json& j, int voiceType);
 // the tract length (cm) a voice type sings with (BASS 19 .. SOPRANO 14.6; ROBOT, WHISPER a tenor's; GIANT 26)
 float voiceTypeLen(int voiceType);
+// Is this a man's voice? A tenor's throat is 17.5 cm long, an alto's 15.6 (M.singsLow in ui/model.js is the same)
+inline bool singsLow(const Op& o) { return voiceTypeLen(o.voiceType) >= 16; }
 
 // small helpers
 void applyDecay(Track& t);                  // the DECAY macro onto the envelopes

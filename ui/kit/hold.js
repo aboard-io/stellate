@@ -67,6 +67,7 @@ for (const kind of ['pointerup', 'pointercancel']) W.addEventListener(kind, (/**
 // ---- a control that a finger may also only be passing over, on its way to scroll what is around it. The finger has it when it goes
 // where nothing scrolls, or when it has rested on it for a moment; until then nothing is changed. A mouse and a pen have it at once
 const RESTS = 220, SURE = 5; // (ms, and px)
+/** the press that something is being asked about already @type {Event | null} */ let last = null;
 /** the ways in which something around a thing can be scrolled @param {HTMLElement} el */
 function scrolls(el) {
   const ways = { x: false, y: false };
@@ -101,7 +102,9 @@ function over(el, begin, tap) {
     has = false;
     forget();
     if (e.pointerType !== 'touch') return begin(e);
-    if (e.button || !e.isPrimary) return;
+    // (of two that stand in one another the inner one is asked)
+    if (e.button || !e.isPrimary || last === e) return;
+    last = e;
     const ways = scrolls(el), { clientX, clientY } = e;
     asks = { e, ways, timer: W.setTimeout(() => take(clientX, clientY), RESTS) };
     if (!ways.x && !ways.y) take(clientX, clientY);

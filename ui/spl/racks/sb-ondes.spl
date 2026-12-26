@@ -93,11 +93,11 @@ patch(env.out, vca.cv)
 patch(vca.out, jack(input, 0))
 patch(jack(s4, 0), lvl.input)
 patch(lvl.out, r.out)
+design.whole id="ondes" fx=["SPRING"]
 play(r, 2500)
 track.mode v=1
 patch.value key="glide" value=45
 patch.value key="glideMode" value=1
-insert.add t=1 type="SPRING"
 patch.value key="gain" value=0.00
 pattern.len value=16
 note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 63, l: 4, v: 100}, {s: 8, n: 67, l: 4, v: 100}, {s: 12, n: 62, l: 4, v: 100}]

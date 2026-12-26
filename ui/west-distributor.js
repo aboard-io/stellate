@@ -6,7 +6,9 @@
 // The page draws and runs commands: what it is set to is the song's (song.labs.west), what can be done to it is
 // ui/os/core/lab-west.js, its commands ui/os/app/lab-west.js, its sound a rack on a track (ui/os/core/rack-player.js). In the native
 // plug-in there is no song: the same acts run on the state here, and the plug-in is told. With neither, a Web Audio engine plays it.
-// Exports window.S88WestDistributor = { mount, stop, runtime }.
+// In a rack it is one module with this drawing for its face (ui/rack-whole.js): make(hand) is another of it, set to the state of HAND, which
+// says what a turn and a note do.
+// Exports window.S88WestDistributor = { mount, stop, runtime, make, picture }.
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
@@ -14,7 +16,10 @@ const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const DSP = () => root.S88WestDistributorDsp, Store = root.S88LabStore, Player = () => root.S88RackPlayer && root.S88RackPlayer.of('west');
 const NS = 'http://www.w3.org/2000/svg';
 
-const isNative = () => !!(root.__JUCE__ && root.__JUCE__.backend);
+/** the drawing and all it is doing. HAND (null: the page) is a panel's in a rack: { state, track, turn(set, grip, held), done(), note(n, velocity), off(), say(text) }
+ * @param {any} [hand] */
+function make(hand = null) {
+const isNative = () => !hand && !!(root.__JUCE__ && root.__JUCE__.backend);
 const _wdJuceCalls = new Map();
 let _wdJuceNextId = 3e9;
 let _wdJuceBound = false;
@@ -48,7 +53,7 @@ function pushNativeState() {
 
 // ---------------------------------------------------------------- the commands
 /** a command of its sound: { play, note, strike, stop }; false where there is none to run */
-const commanded = () => !isNative() && !!(root.S88C && root.S88C.get('west.play') && root.S88 && root.S88.song);
+const commanded = () => !!hand || !isNative() && !!(root.S88C && root.S88C.get('west.play') && root.S88 && root.S88.song);
 const turning = ch => runtime.state.running && (runtime.state.rates[ch] || 0) > 0.005;
 /** the lab's state as it is now, in the page's copy: a dial of the page's own sound that is turning stays where it has come to, and the power as it is */
 function take(s) {
@@ -57,15 +62,24 @@ function take(s) {
   if (leads) redrawLeads(); if (runtime.box && runtime.dom) { const sc = runtime.box.querySelector('[data-wd-scale]'); if (sc) sc.value = st.scale; const pre = runtime.box.querySelector('[data-wd-presets]'); if (pre) pre.value = st.preset; paintFrame(); }
 }
 /** one act by its name (lab-west.js) */
-const run = (act, args) => !!runtime.page && runtime.page.run(act, args) !== false;
+const run = (act, args) => {
+  if (!hand) return !!runtime.page && runtime.page.run(act, args) !== false;
+  const lab = Store.get('west'); if (lab.acts[act](runtime.state, args)) return false; const at = String(act === 'lead' ? args.from : args.to), id = at[0] + '.' + at[1];
+  turn(act === 'lead' ? { ['lead' + id]: args.to } : { ['pin' + id]: Store.at(runtime.state, lab.setting(runtime.state, 'pin' + id).path) }); return true;
+};
 /** a hand on a control: what it moved goes to the commands, one drag one step */
-const turn = (id, value) => { const p = runtime.page; if (!p) return; const s = p.now(), lab = Store.get('west'), x = lab.setting(s, id); if (!x) return; const set = o => { Store.at(o, x.path.slice(0, -1))[x.path[x.path.length - 1]] = value; }; set(s); set(runtime.state); p.push(isNative() || !root.S88Doc ? runtime.state : s); };
+const turn = values => {
+  const lab = Store.get('west'), set = o => { for (const [id, value] of Object.entries(values)) { const x = lab.setting(o, id); if (x) Store.at(o, x.path.slice(0, -1))[x.path[x.path.length - 1]] = value; } };
+  if (hand) { set(runtime.state); hand.turn(values, runtime.grip, runtime.drags.size > 0); return; }
+  const p = runtime.page; if (!p) return; const s = p.now(); set(s); set(runtime.state); p.push(isNative() || !root.S88Doc ? runtime.state : s);
+};
 /** what a knob drawn here is called there: mix:1:2 is mix2.3 */
 const named = id => { const [kind, a, b] = id.split(':'), n = +a + 1; return a == null ? kind : kind === 'mix' ? 'mix' + n + '.' + (+b + 1) : kind === 'vs' ? 'vs' + n + '.' + 'abcde'[+b] : (kind === 'dist' ? 'level' : 'rate') + n; };
 const report = e => setStatus(String((e && e.message) || e));
 /** its sound: on, a note, all four gates struck, off */
 function sound(what, midi) {
   const st = runtime.state, was = st.power; st.power = what !== 'off';
+  if (hand) { if (what === 'off') hand.off(); else hand.note(what === 'note' ? midi : 48, what === 'strike' ? 118 : 110); return; } // (C3 is the note it says, and another key moves all of it)
   if (isNative()) { if (what === 'note') westNoteNative(midi); else if (what === 'strike') westStrikeNative(); else tellNative(); return; }
   if (commanded()) { const r = root.S88C.exec(what === 'off' ? 'west.stop' : what === 'on' ? 'west.play' : 'west.' + what, what === 'note' ? { value: midi } : {}); if (r === false && what !== 'off') { st.power = was; setStatus(root.S88C.whyNot('west.play')); } else if (r && r.catch) r.catch(e => { st.power = false; report(e); }); return; }
   if (what === 'off') { if (runtime.audio) runtime.audio.stop(); return; }
@@ -93,6 +107,8 @@ const runtime = {
   dom: null,
   statusMsg: 'Press Power to hear it.',
   keyHandler: null,
+  drags: new Set(), // the fingers on it, each what ends it
+  grip: 0, // one hand on one control: one step of undo
 };
 
 // Geometry constants matching uploaded drawing proportions inside 1160x760 viewBox
@@ -220,7 +236,7 @@ function renderKnobSvg(id, cx, cy, r, val, title, dataAttrs, showDots) {
       dots += `<circle cx="${f1(dx)}" cy="${f1(dy)}" r="1.35" fill="#231e16" opacity="0.78"/>`;
     }
   }
-  return `<g class="wd-knob" data-wd-knob="${esc(id)}" ${dataAttrs || ''} role="slider" aria-label="${esc(title)}" aria-valuemin="0" aria-valuemax="1" aria-valuenow="${f1(val)}">
+  return `<g class="wd-knob" data-wd-knob="${esc(id)}" ${dataAttrs || ''} role="slider" tabindex="0" aria-label="${esc(title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(val * 100)}">
     <title>${esc(title)}</title>
     ${dots}
     <circle class="wd-knob-hit" cx="${cx}" cy="${cy}" r="${r + 4}"/>
@@ -244,9 +260,9 @@ function renderSvgMarkup(state) {
       const idx = ch * 3 + k;
       const jx = MIX_JACK_X[idx];
       const jy = MIX_JACK_Y + ((idx % 3) - 1) * 0.9;
-      mixJacks.push(`<g class="wd-jack" data-wd-target="mix:${ch}:${k}">
+      mixJacks.push(`<g class="wd-jack" data-wd-target="mix:${ch}:${k}" role="button" tabindex="${idx ? -1 : 0}" aria-label="Mixer ${ch + 1} ${chs[ch].inputs[k]}">
         <title>Ch ${ch + 1} (${chs[ch].name}) — ${chs[ch].inputs[k]} jack</title>
-        <circle class="wd-knob-hit" cx="${jx}" cy="${jy}" r="8"/>
+        <circle class="wd-knob-hit" cx="${jx}" cy="${jy}" r="11"/>
         <path class="wd-jack-ring" d="${sketchCircleD(jx, jy, 4.8, 300 + idx, 0.14, 0.4)}"/>
         <circle class="wd-jack-dot" cx="${jx}" cy="${jy}" r="2.8" fill="${chs[ch].color}" data-wd-mjdot="${ch}:${k}"/>
       </g>`);
@@ -297,9 +313,9 @@ function renderSvgMarkup(state) {
     ));
     for (let o = 0; o < 5; o++) {
       const ox = DIST_COLS_X[o];
-      distEls.push(`<g class="wd-jack" data-wd-target="dist:${ch}:${o}" data-wd-pin="${ch}:${o}">
+      distEls.push(`<g class="wd-jack" data-wd-target="dist:${ch}:${o}" data-wd-pin="${ch}:${o}" role="button" tabindex="${ch || o ? -1 : 0}" aria-label="Distributor ${ch + 1} to ${outs[o].code}">
         <title>Distributor ${ch + 1} → ${outs[o].code} (${outs[o].label}) — click to pin or complete repatch</title>
-        <circle class="wd-knob-hit" cx="${ox}" cy="${ry}" r="8.5"/>
+        <circle class="wd-knob-hit" cx="${ox}" cy="${ry}" r="15"/>
         <path class="wd-jack-ring" d="${sketchCircleD(ox, ry, 5.2, 620 + ch * 9 + o, 0.17, 0.65)}"/>
         <circle class="wd-jack-dot" cx="${ox}" cy="${ry}" r="3.2" data-wd-djdot="${ch}:${o}"/>
       </g>`);
@@ -340,7 +356,7 @@ function renderSvgMarkup(state) {
     const cy = VS_COMPASS_Y;
     const r = VS_COMPASS_R;
     const sk = (ch % 2 ? 1 : -1) * 2.8;
-    vsEls.push(`<g class="wd-compass" data-wd-compass="${ch}" role="application" aria-label="Compass ${ch + 1} ${chs[ch].name}">
+    vsEls.push(`<g class="wd-compass" data-wd-compass="${ch}" role="slider" tabindex="0" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-label="Compass ${ch + 1} ${chs[ch].name}">
       <title>Drag inside compass ${ch + 1} (${chs[ch].name}) to steer A/B/C/D/E spatial voltages</title>
       <circle class="wd-knob-hit" cx="${cx}" cy="${cy}" r="${r + 4}"/>
       <path class="wd-compass-quad" d="M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 0 0 ${cx - r} ${cy} Z" fill="${chs[ch].color}" data-wd-cquad="${ch}:0"/>
@@ -377,9 +393,9 @@ function renderSvgMarkup(state) {
     for (let o = 0; o < 5; o++) {
       const mx = VS_MAT_X[o];
       const my = VS_MAT_Y[ch];
-      vsMatEls.push(`<g class="wd-jack" data-wd-src="${ch}:${o}">
+      vsMatEls.push(`<g class="wd-jack" data-wd-src="${ch}:${o}" role="button" tabindex="${ch || o ? -1 : 0}" aria-label="Voltage ${ch + 1} ${outs[o].code}">
         <title>Voltage Source ${ch + 1}·${outs[o].code} — click then click any top Distributor or Mixer jack to repatch</title>
-        <circle class="wd-knob-hit" cx="${mx}" cy="${my}" r="8"/>
+        <circle class="wd-knob-hit" cx="${mx}" cy="${my}" r="11"/>
         <path class="wd-jack-ring" d="${sketchCircleD(mx, my, 4.6, 980 + ch * 7 + o, 0.17, 0.65)}"/>
         <circle class="wd-jack-dot" cx="${mx}" cy="${my}" r="2.7" fill="${chs[ch].color}" data-wd-vsdot="${ch}:${o}"/>
       </g>`);
@@ -405,7 +421,7 @@ function renderSvgMarkup(state) {
     <path class="wd-power-lead is-black" d="M ${PWR_BLK_X} ${PWR_TERM_Y + 6} C 1020 480, 932 490, 750 492"/>
   `;
 
-  return `<svg class="wd-svg" viewBox="0 -30 1160 772" width="1160" height="772" role="img" aria-label="West Distributor quadraphonic modular synthesizer schematic">
+  return `<svg class="wd-svg" viewBox="0 -30 1160 772" width="1160" height="772" role="group" aria-label="West Distributor quadraphonic modular synthesizer schematic">
     <defs>
       <filter id="wd-paper-grain" x="0%" y="0%" width="100%" height="100%">
         <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="5" seed="17" result="noise"/>
@@ -479,18 +495,21 @@ function renderSvgMarkup(state) {
     <circle cx="${PWR_BLK_X}" cy="${PWR_TERM_Y}" r="5.5" fill="#201b14" stroke="#1e1912" stroke-width="1.5"/>
 
     <!-- 3 pilot switches on bottom right of Power Supply unit -->
-    <g class="wd-switch" data-wd-btn="power" role="button" aria-label="Power on or off">
+    <g class="wd-switch" data-wd-btn="power" role="button" tabindex="0" aria-label="Power on or off">
       <title>POWER — energize West Distributor & audio engine</title>
+      <circle class="wd-knob-hit" cx="1040" cy="264" r="12"/>
       <circle class="wd-switch-body" cx="1040" cy="264" r="6.5"/>
       <circle class="wd-switch-led" cx="1040" cy="264" r="3" data-wd-led="power"/>
     </g>
-    <g class="wd-switch" data-wd-btn="orbit" role="button" aria-label="Pause or run orbits">
+    <g class="wd-switch" data-wd-btn="orbit" role="button" tabindex="0" aria-label="Pause or run orbits">
       <title>ORBIT — run or freeze quadrature voltage orbits</title>
+      <circle class="wd-knob-hit" cx="1064" cy="264" r="12"/>
       <circle class="wd-switch-body" cx="1064" cy="264" r="6.5"/>
       <circle class="wd-switch-led" cx="1064" cy="264" r="3" data-wd-led="orbit"/>
     </g>
-    <g class="wd-switch" data-wd-btn="strike" role="button" aria-label="Strike all low pass gates">
+    <g class="wd-switch" data-wd-btn="strike" role="button" tabindex="0" aria-label="Strike all low pass gates">
       <title>STRIKE — ping all 4 vactrol low-pass gates</title>
+      <circle class="wd-knob-hit" cx="1088" cy="264" r="12"/>
       <circle class="wd-switch-body" cx="1088" cy="264" r="6.5"/>
       <circle class="wd-switch-led" cx="1088" cy="264" r="3" data-wd-led="strike"/>
     </g>
@@ -541,6 +560,7 @@ function renderMarginHtml(state) {
 }
 
 function setStatus(msg) {
+  if (hand) { hand.say(msg); return; }
   runtime.statusMsg = msg;
   if (runtime.box) {
     const el = runtime.box.querySelector('[data-wd-status]');
@@ -746,14 +766,16 @@ function redrawLeads() {
   cacheLeadDom();
 }
 
+/** the track its rack is on, or -1 */
+const track = () => (hand ? hand.track : root.S88WestLab ? root.S88WestLab.track() : -1);
 /** the rack on its track: what its dials have come to in the note that sounds, on the sound's own clock. A new note starts them again */
 function follow() {
-  const T = root.S88True, D = DSP(), st = runtime.state, rt = runtime.rt, t = root.S88WestLab ? root.S88WestLab.track() : -1, P = Player(), M = root.S88;
+  const T = root.S88True, D = DSP(), st = runtime.state, rt = runtime.rt, t = track(), P = Player(), M = root.S88;
   const keys = (t >= 0 && M.status && M.status.heldNotes && M.status.heldNotes[t]) || [], note = keys[keys.length - 1] || 0, key = note ? note + ':' + (P && P.held && P.held.n === note ? P.held.at : 0) : '', now = T.clock();
   if (!note || !T.sounds(t)) { runtime.struck = ''; D.rest(st, rt); return; }
   if (key !== runtime.struck) { runtime.struck = key; runtime.at = now; D.rest(st, rt); }
   // (a rack's ramp runs at so many cycles of its note, unless a rate in real Hz is cabled to it)
-  const q = root.S88Racks.rackAt(M.song, t), g = q && M.song.micro[q.design].graph, real = !!g && g.wires.some(w => w.to === 'dial1.turn');
+  const q = root.S88Racks.rackAt(M.song, t), all = q && M.song.micro[q.design].graph, whole = all && root.S88WestLab.unit(all), g = whole ? whole.node.inner : all, real = !!g && g.wires.some(w => w.to === 'dial1.turn');
   D.rackTick(st, rt, now - runtime.at, real ? 1 : 440 * 2 ** ((note - 69) / 12)); runtime.at = now;
 }
 
@@ -765,6 +787,7 @@ function tick(ts) {
   // (the page's own small sound, where there is no engine, is made from what its dials say, so they go on whether they are seen or not)
   if (!isNative() && !commanded() && st.power) { D.stepControlTick(st, rt, dt); if (runtime.audio) runtime.audio.sync(st, rt); }
   const secs = runtime.pace.due(ts); if (!secs) { runtime.raf = root.requestAnimationFrame(tick); return; }
+  if (hand) st.power = T.sounds(hand.track);
   if (isNative()) {
     if (!runtime.asked) { runtime.asked = true; nativeCall('wdTelemetry').then(raw => {
       runtime.asked = false; if (!raw || !runtime.state) return;
@@ -798,7 +821,8 @@ function bindEvents() {
         if (runtime.host && runtime.host.openInIde) runtime.host.openInIde('spl/racks/west-distributor.spl', 'WEST DISTRIBUTOR', 'racks');
         return;
       } else if (act === 'orbit') { // (stopped: the dials stay where they have come to, and are kept there)
-        const s = { ...runtime.page.now(), running: st.running ? 0 : 1, compass: st.compass.map((c, ch) => ({ ...(runtime.rt.hand[ch] || c) })) }; st.running = s.running; st.compass = s.compass.map(c => ({ ...c })); runtime.page.push(isNative() ? st : s);
+        const s = { ...(hand ? st : runtime.page.now()), running: st.running ? 0 : 1, compass: st.compass.map((c, ch) => ({ ...(runtime.rt.hand[ch] || c) })) }; st.running = s.running; st.compass = s.compass.map(c => ({ ...c }));
+        if (hand) turn(Object.assign({ orbit: st.running }, ...st.compass.map((c, i) => ({ ['compass' + (i + 1) + '.x']: c.x, ['compass' + (i + 1) + '.y']: c.y })))); else runtime.page.push(isNative() ? st : s);
         setStatus(st.running ? 'Quadrature orbits running.' : 'Orbits paused. Drag the compass dials by hand.');
         paintFrame();
       } else if (act === 'strike') {
@@ -885,63 +909,48 @@ function bindEvents() {
     });
   }
 
-  // Pointer drag for all 42 knobs & 4 circular compass dials
+  // The 42 knobs and the 4 dials: under a finger, or by the arrow keys
   const svg = box.querySelector('.wd-svg');
   if (svg) {
+    const lab = Store.get('west'), valueOf = id => Store.at(st, lab.setting(st, id).path), unit = v => Math.max(0, Math.min(1, v)), pc = v => Math.round(v * 100) + '%';
+    const near = (ev, q) => ev.target.closest && ev.target.closest(q);
+    /** what EL says of where it stands */
+    const read = el => { const d = el.dataset, v = d.wdKnob ? valueOf(named(d.wdKnob)) : 0, c = d.wdKnob ? null : st.compass[+d.wdCompass]; el.setAttribute('aria-valuenow', Math.round((c ? c.x : v) * 100)); el.setAttribute('aria-valuetext', c ? pc(c.x) + ', ' + pc(c.y) : pc(v)); };
+    const put = (el, v) => { turn({ [named(el.dataset.wdKnob)]: unit(v) }); read(el); paintFrame(); };
+    const point = (el, x, y) => {
+      const ch = +el.dataset.wdCompass, far = Math.max(1, Math.hypot(x, y)); x /= far; y /= far; turn({ ['compass' + (ch + 1) + '.x']: x, ['compass' + (ch + 1) + '.y']: y });
+      runtime.rt.angle[ch] = Math.atan2(y, x); runtime.rt.hand[ch] = { x, y }; runtime.rt.trails[ch].push([x, y]); if (runtime.rt.trails[ch].length > 18) runtime.rt.trails[ch].shift(); read(el); paintFrame();
+    };
+    /** one finger, from its press E to its end, wherever that is and whatever becomes of the drawing */
+    const drag = (e, move) => {
+      const over = ev => { if (ev && ev.pointerId !== undefined && ev.pointerId !== e.pointerId) return; for (const [t, f] of ON) root.removeEventListener(t, f, true); runtime.drags.delete(over); if (hand) hand.done(); };
+      const ON = [['pointermove', ev => { if (ev.pointerId === e.pointerId) move(ev); }], ['pointerup', over], ['pointercancel', over], ['pagehide', over], ['blur', ev => { if (ev.target === root) over(); }]];
+      for (const [t, f] of ON) root.addEventListener(t, f, true); runtime.drags.add(over);
+    };
     svg.addEventListener('pointerdown', ev => {
-      const knob = ev.target.closest('[data-wd-knob]');
-      if (knob) {
-        ev.preventDefault();
-        const id = knob.getAttribute('data-wd-knob');
-        const control = named(id), readVal = () => Store.at(st, Store.get('west').setting(st, control).path);
-        const writeVal = v => { const nv = Math.max(0, Math.min(1, v)); knob.setAttribute('aria-valuenow', f1(nv)); turn(control, nv); };
-        const startY = ev.clientY;
-        const startV = readVal();
-        const onMove = mv => {
-          const sens = mv.shiftKey ? 340 : 130;
-          writeVal(startV + (startY - mv.clientY) / sens);
-          paintFrame();
-        };
-        const onUp = () => {
-          root.removeEventListener('pointermove', onMove);
-          root.removeEventListener('pointerup', onUp);
-        };
-        root.addEventListener('pointermove', onMove);
-        root.addEventListener('pointerup', onUp);
-        return;
-      }
-
-      const comp = ev.target.closest('[data-wd-compass]');
-      if (comp) {
-        ev.preventDefault();
-        const ch = Number(comp.getAttribute('data-wd-compass'));
-        const cx = VS_BAY_CX[ch];
-        const cy = VS_COMPASS_Y;
-        const updateFromEvent = e => {
-          const pt = svg.createSVGPoint();
-          pt.x = e.clientX;
-          pt.y = e.clientY;
-          const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-          let dx = (loc.x - cx) / (VS_COMPASS_R * 0.85);
-          let dy = (loc.y - cy) / (VS_COMPASS_R * 0.85);
-          const mag = Math.hypot(dx, dy);
-          if (mag > 1) { dx /= mag; dy /= mag; }
-          turn('compass' + (ch + 1) + '.x', dx); turn('compass' + (ch + 1) + '.y', dy);
-          runtime.rt.angle[ch] = Math.atan2(dy, dx);
-          runtime.rt.trails[ch].push([dx, dy]);
-          if (runtime.rt.trails[ch].length > 18) runtime.rt.trails[ch].shift();
-          paintFrame();
-        };
-        updateFromEvent(ev);
-        const onUp = () => {
-          root.removeEventListener('pointermove', updateFromEvent);
-          root.removeEventListener('pointerup', onUp);
-        };
-        root.addEventListener('pointermove', updateFromEvent);
-        root.addEventListener('pointerup', onUp);
-      }
+      ++runtime.grip; last = null; const el = near(ev, '[data-wd-knob], [data-wd-compass]'); if (!el || ev.button || ev.isPrimary === false) return;
+      ev.preventDefault(); el.focus({ preventScroll: true, focusVisible: false }); try { svg.setPointerCapture(ev.pointerId); } catch (_) { /* a pointer made by a script */ }
+      if (el.dataset.wdKnob) { const y = ev.clientY, v = valueOf(named(el.dataset.wdKnob)); drag(ev, mv => put(el, v + (y - mv.clientY) / (mv.shiftKey ? 340 : 130))); return; }
+      const to = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svg.getScreenCTM().inverse()); point(el, (q.x - VS_BAY_CX[+el.dataset.wdCompass]) / (VS_COMPASS_R * 0.85), (q.y - VS_COMPASS_Y) / (VS_COMPASS_R * 0.85)); };
+      drag(ev, to); to(ev);
     });
+    // (a row of jacks is one stop on the way through the page, and the arrows go along it and from row to row)
+    let last = null;
+    svg.addEventListener('keydown', ev => {
+      const el = near(ev, '[data-wd-knob], [data-wd-compass], .wd-jack, .wd-switch'); if (!el || ev.metaKey || ev.ctrlKey || ev.altKey) return; if (last !== el) { last = el; ++runtime.grip; }
+      const d = el.dataset, x = { ArrowRight: 1, ArrowLeft: -1 }[ev.key] || 0, y = { ArrowUp: 1, ArrowDown: -1 }[ev.key] || 0, by = (x || y) * (ev.shiftKey ? 0.01 : 0.05) || { PageUp: 0.2, PageDown: -0.2 }[ev.key] || 0, end = { Home: 0, End: 1 }[ev.key];
+      if (d.wdKnob) { if (!by && end == null) return; put(el, by ? valueOf(named(d.wdKnob)) + by : end); }
+      else if (d.wdCompass) { if (!x && !y) return; const c = runtime.rt.hand[+d.wdCompass] || st.compass[+d.wdCompass], n = ev.shiftKey ? 0.01 : 0.05; point(el, c.x + x * n, c.y - y * n); }
+      else if (ev.key === ' ' || ev.key === 'Enter') { if (!ev.repeat) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); }
+      else if ((x || y) && el.classList.contains('wd-jack')) {
+        const src = d.wdSrc != null, [kind, a, b] = src ? ['', ...d.wdSrc.split(':')] : d.wdTarget.split(':'), i = +a * 3 + +b + x, id = kind === 'mix' ? `[data-wd-target="mix:${Math.floor(i / 3)}:${(i + 3) % 3}"]` : `[data-wd-${src ? 'src="' : 'target="dist:'}${+a - y}:${+b + x}"]`, to = svg.querySelector(id);
+        if (to) { el.setAttribute('tabindex', -1); to.setAttribute('tabindex', 0); to.focus({ preventScroll: true }); }
+      } else return;
+      ev.preventDefault(); ev.stopPropagation();
+    });
+    svg.querySelectorAll('[data-wd-knob], [data-wd-compass]').forEach(read);
   }
+  if (hand) return; // (a rack has the page's own keys)
 
   // Typing keyboard plays touch plates (A S D F G H J K)
   const KEYS = { a: 0, s: 2, d: 4, f: 5, g: 7, h: 9, j: 11, k: 12 };
@@ -959,7 +968,7 @@ function bindEvents() {
 }
 
 function mount(container, host) {
-  if (!container || !DSP()) return;
+  if (hand || !container || !DSP()) return;
   stop();
   runtime.box = container;
   runtime.host = host || null;
@@ -986,23 +995,35 @@ function mount(container, host) {
       } catch (_) {}
     });
   }
+  start(container.firstElementChild);
+}
+/** the drawing in BOX at work */
+function start(box) {
+  runtime.box = box; if (!runtime.rt) runtime.rt = DSP().createRuntime();
   cacheDom();
   bindEvents();
   paintFrame();
   runtime.lastTs = 0; const T = root.S88True;
-  runtime.pace = T.pace(container); runtime.needle = T.needle(); runtime.struck = ''; runtime.level = T.level(() => { const t = root.S88WestLab ? root.S88WestLab.track() : -1; return t >= 0 && T.sounds(t) ? { t } : null; });
+  runtime.pace = T.pace(box); runtime.needle = T.needle(); runtime.struck = ''; runtime.level = T.level(() => { const t = track(); return t >= 0 && T.sounds(t) ? { t } : null; });
   runtime.raf = root.requestAnimationFrame(tick);
 }
 
+/** a panel of it in a rack, in BOX, which has its picture in it: what ends it */
+function face(box) { runtime.state = { ...hand.state, power: false }; start(box); return stop; }
+
 function stop() {
+  for (const over of [...runtime.drags]) over();
   if (runtime.raf) { root.cancelAnimationFrame(runtime.raf); runtime.raf = 0; }
   if (runtime.keyHandler) { root.removeEventListener('keydown', runtime.keyHandler); runtime.keyHandler = null; }
   if (runtime.audio) runtime.audio.stop();
   if (runtime.level) { runtime.level.stop(); runtime.level = null; }
-  if (runtime.page) { runtime.page.stop(); runtime.page = null; } const P = Player(); if (P && P.changed) { P.changed = null; if (P.on) P.stop(); }
+  if (runtime.page) { runtime.page.stop(); runtime.page = null; } const P = hand ? null : Player(); if (P && P.changed) { P.changed = null; if (P.on) P.stop(); }
   if (runtime.state) runtime.state.power = false;
   runtime.dom = null;
 }
 
-root.S88WestDistributor = { mount, stop, runtime };
+return { mount, stop, runtime, face, picture: renderSvgMarkup };
+}
+const page = make();
+root.S88WestDistributor = { mount: page.mount, stop: page.stop, runtime: page.runtime, picture: page.picture, make };
 })(typeof window !== 'undefined' ? window : globalThis);

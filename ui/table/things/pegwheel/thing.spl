@@ -1,0 +1,72 @@
+# A wheel of pegs, a hammer, and what it strikes. Its turning and its blows are in the engine (src/stellate88/table/Pegwheel.h).
+# @title Peg wheel
+# @about Each peg lifts a hammer and drops it on a drum, a tin or a bell. Put pegs in, take them out, slide them.
+thing pegwheel v1
+  knob COUNT = 44.8
+  knob GEAR = 71.4
+  knob WORN = 12
+  knob STRIKES = 0
+  knob TUNE = 50
+  knob RING = 50
+  knob HARD = 50
+  knob LEVEL = 78
+  knob HAMMER = 100
+  native pegwheel
+  stands 36 19 17
+  weighs 1500
+  gear COUNT 3.6 17
+  pins
+  solid cylinder 8.2 0 0 7.4 14 rim
+  solid box 17.4 0 0 2.4 4 13 rim
+  solid box 4.4 0 7.5 26.4 1 5.5 rim
+  price 1.4
+  control COUNT "Steps round" choice 3 32 "" "How many steps the wheel has. Wheels of different counts cross each other."
+  control GEAR "Turns" choice 0 7 "" "A gear inside turns the pegs slower or faster than the teeth."
+  mark GEAR 0 "¼"
+  mark GEAR 14.3 "⅓"
+  mark GEAR 28.6 "½"
+  mark GEAR 42.9 "⅔"
+  mark GEAR 57.1 "¾"
+  mark GEAR 71.4 "1"
+  mark GEAR 85.7 "1½"
+  mark GEAR 100 "2"
+  control WORN "Worn" linear 0 100 "%" "Each peg is late by its own small amount, and always the same one."
+  control STRIKES "Strikes" choice 0 12 "" "What stands under the hammer."
+  mark STRIKES 0 "Big drum"
+  mark STRIKES 8.3 "Snare"
+  mark STRIKES 16.7 "Wooden hands"
+  mark STRIKES 25 "Closed hat"
+  mark STRIKES 33.3 "Open hat"
+  mark STRIKES 41.7 "Small drum"
+  mark STRIKES 50 "Wood block"
+  mark STRIKES 58.3 "Tin can"
+  mark STRIKES 66.7 "Bell"
+  mark STRIKES 75 "Bronze bar"
+  mark STRIKES 83.3 "Shaker"
+  mark STRIKES 91.7 "Tambourine"
+  mark STRIKES 100 "The table"
+  control TUNE "Tuned" linear -12 12 "st" "Tightens or slackens what is struck."
+  control RING "Rings" linear 0 100 "%" "A cloth on it, or none."
+  control HARD "Hammer" linear 0 100 "%" "From felt to bare wood."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  switch HAMMER "Hammer down" "Lift the hammer off and the wheel turns without a sound."
+  main LEVEL
+  group "Wheel" COUNT GEAR WORN
+  group "Struck" STRIKES TUNE RING HARD
+  group "Hammer" LEVEL HAMMER
+  out "What it strikes"
+  prints
+  belt 0 0 15 1.6
+  handle LEVEL up
+  handle TUNE across
+  preset "Big drum" STRIKES 0 LEVEL 82
+  preset "Snare" STRIKES 8.3 LEVEL 76
+  preset "Closed hat" STRIKES 25 LEVEL 62 HARD 40
+  preset "Five against sixteen" STRIKES 50 COUNT 6.9 LEVEL 68
+  preset "Slack tin" STRIKES 58.3 TUNE 24 RING 80 HARD 70 WORN 60
+  preset "Knocks the table" STRIKES 100 LEVEL 80
+  when knocked "A hard knock makes the hammer jump and strike."
+  when blown "Nothing."
+  when wet "A drum's skin goes slack and dries again."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."
