@@ -18,9 +18,11 @@ list.push(...await first.page.evaluate(() => Object.entries(window.S88Rooms.LIST
 list.push(...await first.page.evaluate(() => window.S88Surface.page.g.browse.shelves.find(s => s.id === 'racks').families
   .map(f => f.items[0]).filter(Boolean).map(e => [window.S88Shelf.thumb(e.src), e.id])));
 const todo = [...new Map(list)].filter(([n]) => want.test(n) && !(missing && existsSync(out + n + '.webp'))), n = todo.length; let bytes = 0;
+/** a room that opens on a list is photographed with something of it open */
+const BEFORE = { 'lab-stoats': async p => { await p.waitForSelector('.st-tile'); await p.fill('[data-k=find]', 'Batucada'); await p.locator('.st-one[data-id="samba-batucada"]').click(); await p.waitForSelector('[data-ready]'); await p.click('[data-k=show]'); await p.locator('[role=menuitem], [role=menuitemradio]').last().click(); } };
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
-    if (p) await p.page.close(); p = await room(ctx, x[1]); const whole = p.locator('.rk-case .cl-face, .rk-case .wh-sheet').first(), is = x[0].startsWith('rack-') && await whole.count() > 0; if (is) await p.page.setViewportSize({ width: 1280, height: 1500 }); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
+    if (p) await p.page.close(); p = await room(ctx, x[1]); const whole = p.locator('.rk-case .cl-face, .rk-case .wh-sheet').first(), is = x[0].startsWith('rack-') && await whole.count() > 0; if (is) await p.page.setViewportSize({ width: 1280, height: 1500 }); await BEFORE[x[0]]?.(p); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
     const png = await (is ? whole : p.page.locator('.room')).screenshot(); // (a whole instrument: its face, all of it)
     const url = await first.page.evaluate(async ([src, W, H, is]) => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const k = Math[is ? 'min' : 'max'](W / i.width, H / i.height), c = document.createElement('canvas'); c.width = W; c.height = H; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; if (is) { q.fillStyle = '#23262b'; q.fillRect(0, 0, W, H); } q.drawImage(i, (W - i.width * k) / 2, is ? (H - i.height * k) / 2 : 0, i.width * k, i.height * k); return c.toDataURL('image/webp', 0.72); }, [png.toString('base64'), W, H, !!is]);
     const d = Buffer.from(url.split(',')[1], 'base64'); bytes += d.length; writeFileSync(out + x[0] + '.webp', d); console.log(x[0]);
