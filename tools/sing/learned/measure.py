@@ -210,6 +210,31 @@ def joins(singer):
         print(f"   {path.name.split('.')[0]:10} ", show(moving(frames['env'], frames['voiced'], 5)))
 
 
+def lost_stops(sheets, sounds):
+    """Stops that open a syllable in the kept-back sentences: how many the stops test finds lost, hers and the net's."""
+    import subprocess
+
+    from vocoder import write_wav
+    out = where.MADE / 'held'
+    out.mkdir(exist_ok=True)
+    print('stops lost in the kept-back sentences (tools/sing/tests/stops.mjs)')
+    for who in ('hers', 'net', 'net, one manner'):
+        rows = []
+        for one in sheets:
+            wav, plan = out / f"{one['name']}.wav", out / f"{one['name']}.json"
+            x = sounds[one['name']][who]
+            write_wav(wav, x / np.abs(x).max() * 0.9)
+            plan.write_text(json.dumps(dict(phones=one['phones'])))
+            got = subprocess.run(['node', where.HERE.parent / 'tests' / 'stops.mjs', wav, plan, '--json'],
+                                 stdin=subprocess.DEVNULL, capture_output=True, text=True).stdout
+            rows += json.loads(got)['stops']
+        by = {ph: [bool(r['lost']) for r in rows if r['ph'] == ph] for ph in 'PTKBDG'}
+        middle = [round(float(np.median([r[k] for r in rows])), 1) for k in ('closed', 'burst', 'loud')]
+        print(f'   {who:16} {sum(map(sum, by.values()))} of {len(rows)}:',
+              ', '.join(f'{ph} {sum(x)}/{len(x)}' for ph, x in by.items()),
+              '; closed %.0f ms, burst %.1f dB, %.1f dB against the vowel (medians)' % tuple(middle))
+
+
 def recognised(sounds):
     """Which of the kept-back sentences was that? The recogniser of pocketsphinx, choosing among them all."""
     import re
@@ -260,5 +285,6 @@ if __name__ == '__main__':
     one_person(singer, SPEECH)
     held_notes(singer)
     joins(singer)
+    lost_stops(SPEECH, sounds)
     eight_bits(weights)
     recognised(sounds)
