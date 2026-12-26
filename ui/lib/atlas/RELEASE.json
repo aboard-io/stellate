@@ -1,6 +1,6 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "345857e3c2d0a61e5a9c189b6466ccaa9c413dd4",
+ "commit": "b7a589d52861d330db8bac0abd62f4282d43b85e",
  "files": {
   "docs/LIBRARY.md": "12239cdb533e8377",
   "docs/ZUI-DESIGN.md": "10b1fcf102dfe615",
@@ -320,7 +320,7 @@
   "ui/lib/atlas/src/page/faces.js": "e29f10c76180b775",
   "ui/lib/atlas/src/page/list.js": "d6b9fc72ab7867cc",
   "ui/lib/atlas/src/page/look.js": "035dffb2ab05be03",
-  "ui/lib/atlas/src/page/map.js": "aef93d5c562ec1a0",
+  "ui/lib/atlas/src/page/map.js": "1bf4d498465d82f6",
   "ui/lib/atlas/src/page/menu.js": "c7866931ae7eb7d4",
   "ui/lib/atlas/src/page/pinch.js": "5c0a96c9c524b95d",
   "ui/lib/atlas/src/page/print.js": "bc401e546beda44a",

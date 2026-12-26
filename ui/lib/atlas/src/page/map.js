@@ -76,7 +76,7 @@ function mountMap(box, app) {
     for (const [name, q] of mine) {
       let e = uses.get(name);
       if (!e) uses.set(name, e = el.appendChild(h('div', { class: 'atlas-uses' })));
-      e.hidden = map?.lock.state !== 'free';
+      e.hidden = !['free', 'approach'].includes(map?.lock.state ?? '');
       if (e.hidden) continue;
       e.style.zoom = String(unit);
       try {
