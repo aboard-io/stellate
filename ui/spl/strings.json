@@ -38984,6 +38984,13 @@
    ]
   },
   {
+   "id": "9335955734",
+   "text": "i7 bVImaj7 VIImaj7 v7",
+   "at": [
+    "songs/river:8 map:text"
+   ]
+  },
+  {
    "id": "9335eebca0",
    "text": "Now Cantonese: the weather is very good today. Tap each syllable.",
    "at": [
@@ -41649,13 +41656,6 @@
    "text": "A tape loop is a few inches joined end to end. Anything said over and over turns into music.",
    "at": [
     "studios/tape:46 tapestep(recap)"
-   ]
-  },
-  {
-   "id": "9d12a7fd83",
-   "text": "i7 VI7 VII7 v7",
-   "at": [
-    "songs/river:8 map:text"
    ]
   },
   {

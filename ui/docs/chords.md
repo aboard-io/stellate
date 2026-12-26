@@ -103,9 +103,17 @@ For an even smaller change, play C/E followed by Am7/E. Keep E in the bass, hold
 
 Select a chord. Press its up or down arrow or drag it vertically to move through the bass notes one at a time. The chord shows the inversion and a short description such as “1st inversion · bass steps up to F”.
 
-**Lowest note** lists the choices from low to high. Look for **smoothest** to see which one gives the least bass movement between the surrounding chords. Below the buttons you can compare that choice with your own.
+**Lowest note** lists the choices from low to high. To pick **smoothest**, the editor checks how far the bass moves into this chord and on to the next. It favours a bass that holds the same note or moves in steps. Below the buttons you can compare that choice with your own.
 
-Use **Loop chords** to hear the bass note you chose. Most tracks follow the chord using their own settings, so changing the inversion may make little or no difference when you play the song.
+Play the song to hear your inversions, custom or held bass notes and any notes you’ve placed by hand. Here’s how each track follows the chords.
+
+- A bass track plays your chosen note in place of the root and keeps its other notes. Over G it might play G G D G. Change G to G/B and you’ll hear B B D B.
+- When a track plays three or more notes together, each moves to the nearest chord note. If no bass track follows the chords, the track puts your chosen note at the bottom.
+- Tunes played one note at a time and arpeggios keep their notes. If no bass track follows the chords and this is the lowest track, it plays your chosen note in place of the root.
+
+With the root at the bottom, the chord sounds just as it did before.
+
+Tracks set to **As written** ignore the chords. Below the inversion buttons, press **Make every sound follow** beside the track names.
 
 ## Changing the key
 
@@ -134,7 +142,9 @@ Table: The ways a track can follow
 | **By semitones** | Shifts every note by the same number of semitones as the chord root. |
 | **Chord notes** | Moves each note onto a note of the current chord. |
 
-Press **Make every sound follow** to set all tracks at once. In a script, use [`track.follow`](ref/cmd-track.md#track-follow) for a single track.
+Press **Make every sound follow** to set all tracks at once. The editor rewrites patterns where it can so you hear the same notes. If a pattern repeats over different chords, its notes now move with each chord.
+
+In a script, use [`track.follow`](ref/cmd-track.md#track-follow) for a single track.
 
 ## In SPL
 

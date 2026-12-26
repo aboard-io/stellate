@@ -711,7 +711,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         o.set("rules", lang == LANG_EN ? arpabet(nrlRules(w)) : std::string());
         return o;
     }
-    if (cmd == "adoptFollow") return adoptFollow(migrateSong(a[0].isString() ? Json::parse(a[0].str()) : a[0])); // (a song in, as v3, following where it can)
+    if (cmd == "adoptFollow") return adoptFollow(migrateSong(a[0].isString() ? Json::parse(a[0].str()) : a[0]), I(1, 0) != 0); // (a song in, as v3, following where it can)
     if (cmd == "spell") { // (chord, prev notes?, low?) -> notes, the bass first
         Chord c;
         double beats = 4;

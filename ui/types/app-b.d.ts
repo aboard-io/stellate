@@ -228,9 +228,9 @@ type AudioClipField = [string, number, number, number, number, string];
 interface AudioTool { op: string; icon: string; sel?: boolean; tip: string | (() => string) }
 /** a path through the vowel square (a VOICE operator's morph): from a point, through points 0..127 a side */
 interface VoicePath { on: number; from: { x: number; y: number; z: number }; stages: { x?: number; y?: number; z?: number; time: number; sync: number }[]; loop: number }
-/** a song as the engine's adoptFollow gives it back (shell.js): each track's follow and notes ([s, n, ...] or a note), the sequences' home chords */
+/** a song as the engine's adoptFollow gives it back (shell.js): each track's follow and notes ([s, n, ...] or a note), how many of its patterns the chords will move, the sequences' home chords */
 interface AdoptedSong {
-  tracks?: ({ follow?: string; patterns?: { notes?: (Note | number[] | null)[] }[] } | null)[];
+  tracks?: ({ follow?: string; moved?: number; patterns?: { notes?: (Note | number[] | null)[] }[] } | null)[];
   progs?: ({ home?: Chord | null } | null)[];
 }
 /** a PERFORM control (A.PERF): k its perform id (M.paramIndex's key), the lane it writes (M.LANES' id), a short name;

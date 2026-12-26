@@ -275,7 +275,7 @@
  {
   "name": "chords",
   "title": "Chords and voices",
-  "about": "A chord is several notes that sound together. A progression is the row of chords under a part of the song, and each chord in it has a length in beats. Tracks can follow the chords as they change.",
+  "about": "Play a C major chord (C, E and G). Keep those notes and play A below them. Hear how that one low note changes the sound to A minor seventh (Am7).",
   "part": "composer",
   "group": "Composer",
   "number": "1.2",

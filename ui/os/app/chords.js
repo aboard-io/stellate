@@ -384,7 +384,7 @@ C.defs('global', [
   { id: 'chord.inv', get: (c, a) => ((PS(c.s)[a.p].chords[a.i] || {}).inv || 0) | 0, opts: () => ['ROOT POS', '1ST INV', '2ND INV', '3RD INV'], args: { i: 'int', p: 'int', value: 'int' }, writes: ['progs', 'prog'], label: 'INVERSION', noIcon: 'a choice', requires: ['chords.chord'], tip: 'Which tone is lowest: root position, first, second, third inversion', gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { value: rnd(r, 4) }) : null; }, run: (c, a) => setChord(c, a, { inv: clamp(a.value | 0, 0, 3), voicing: '' }) }, // (notes dragged on VOICES would hide it)
   // one step through the inversions there are, in the order of the lowest note as it sounds here (S88ChordWhy), and no further
   // than the last. A slash bass and notes of its own give way: they would hide it
-  { id: 'chord.invert', args: { d: 'int', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: (c, a) => a.d < 0 ? 'TURN IT DOWN' : 'TURN IT UP', icon: 'chord', requires: ['chords.chord'], when: (c, a) => okChord(c, a) && !!nextTurn(c.s, a),
+  { id: 'chord.invert', args: { d: 'int', i: 'int', p: 'int' }, writes: ['progs', 'prog'], label: (c, a) => a.d < 0 ? 'INVERT DOWN' : 'INVERT UP', icon: 'chord', requires: ['chords.chord'], when: (c, a) => okChord(c, a) && !!nextTurn(c.s, a),
     whyNot: 'There is no inversion further that way', tip: (c, a) => { const v = okChord(c, a) ? nextTurn(c.s, a) : null; return v ? 'Turn it to ' + v.name : 'Turn the chord so that another of its notes is the lowest'; },
     gen: (c, r) => { const x = chordArgs(c, r); return x ? Object.assign(x, { d: r() < 0.5 ? -1 : 1 }) : null; },
     run: (c, a) => { const v = nextTurn(c.s, a); return v ? setChord(c, a, { inv: v.inv, voicing: '', bass: '' }) : []; } },
@@ -414,7 +414,7 @@ C.defs('global', [
       if (was.pedal) ch.pedal = O.clone(was.pedal); if (was.addBass) ch.addBass = 1; return putChord(c, a, ch); } },
   // ---- the harmony cube (docs/CUBE.md part two, step 3): walk the lattice from a chord, a sequence from a path, the
   // song's frame moved (a key change). The sequences stay the truth: the cube is a way to see and edit them.
-  { id: 'prog.smooth', args: { p: 'int' }, writes: ['progs', 'prog'], label: 'SMOOTH VOICES', icon: 'chord', when: (c, a) => progHas(c, a), whyNot: progWhy, tip: 'Turn the chords so that the bass moves as little as it can', gen: progArgs,
+  { id: 'prog.smooth', args: { p: 'int' }, writes: ['progs', 'prog'], label: 'SMOOTH BASS', icon: 'chord', when: (c, a) => progHas(c, a), whyNot: progWhy, tip: 'Choose inversions that help the bass move in smaller steps', gen: progArgs,
     run: (c, a) => { const was = PS(c.s)[a.p].chords, now = window.S88ChordWhy.smooth(was, c.s); return now.some((x, i) => x !== was[i]) ? setProg(c, a.p, now) : []; } },
   { id: 'chord.walk', args: { i: 'int', move: 'str', p: 'int' }, label: (c, a) => WALKS[a.move] || 'WALK THE LATTICE', icon: 'chord', when: (c, a) => okChord(c, a) && H.MOVES.includes(a.move) && PS(c.s)[a.p].chords.length < 512,
     whyNot: (c, a) => okChord(c, a) && !H.MOVES.includes(a.move) ? 'A move is P, L, R, UP or DOWN' : '',

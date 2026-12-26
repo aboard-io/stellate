@@ -28,7 +28,7 @@
   {
    "name": "Smooth bass",
    "range": "Button",
-   "about": "Turns the chords so that the bass moves as little as it can."
+   "about": "Chooses inversions that help the bass move in smaller steps."
   },
   {
    "name": "Notes",

@@ -5312,6 +5312,10 @@ grid-more-of = More of { $name }
 harmony-adds-after = Add after { $chord }
 harmony-adds-it = Add it
 harmony-another-bass = Custom bass note
+harmony-as-written = { $count ->
+    [one] { $names } plays as written and ignores the chords.
+   *[other] { $names } play as written and ignore the chords.
+}
 harmony-as-it-is = As it is
 harmony-bass-goes = { $way ->
     [up] bass { $from } up { $far } to { $to }
@@ -5422,8 +5426,8 @@ harmony-scale = Scale
 harmony-shared = { $count ->
    *[other] { $count } parts share these chords ({ $parts }).
     }
-harmony-smooth-about = Choose inversions that keep bass movement to a minimum
-harmony-smooth-already = The bass already moves as little as possible.
+harmony-smooth-about = Choose inversions that help the bass move in smaller steps
+harmony-smooth-already = Smooth bass found no changes to make.
 harmony-smooth-voices = Smooth bass
 harmony-smoothed = { $count ->
     [one] Changed one chord ({ $chords }). Bass movement went from { $before } to { $now } semitones.
@@ -5441,7 +5445,6 @@ harmony-to-start = To start
 harmony-try = Hear the move to { $chord }
 harmony-turn-and-why = { $turn } · { $why }
 harmony-turn-first = 1st inversion
-harmony-turn-heard = Use Loop chords to hear this bass note. Tracks in the song may play a different one.
 harmony-turn-root = root position
 harmony-turn-second = 2nd inversion
 harmony-turn-third = 3rd inversion
