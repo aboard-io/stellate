@@ -30,7 +30,7 @@ let genre = {
   },
   beat: {style: "machine"},
   bass: {
-    sound: "Boom sub bass", player: "808", level: 8, reverb: 0,
+    sound: "Boom sub bass", player: "SUB BASS", level: 8, reverb: 0,
     effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {level: 9, pan: -8, echo: 16},
