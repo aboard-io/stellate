@@ -78,7 +78,7 @@ The Studio is what you see when STELLATE opens: the song, with the drawer under 
 
 It gives the others a song to work on. It takes sounds from the Modeler, the Rack and the Voice, and songs from the Composer and Play. **Export** in the menu of the song makes files for other programs.
 
-Read next: [The window](studio-window.md), [The page of the song](timeline.md) and [Mixing](mixing.md).
+Read next: [The window](studio-window.md), [Arranging a song](timeline.md) and [Mixing](mixing.md).
 
 ## Modeler
 

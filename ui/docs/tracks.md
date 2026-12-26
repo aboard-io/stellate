@@ -131,7 +131,7 @@ To hear one track alone:
 4. Click each lit **S** again.
    All the tracks are heard.
 
-**M** has the opposite effect: it takes one track out. A mute belongs to the song and is kept with it. To take a track out of one part only, give it no notes there: see [The page of the song](timeline.md#building-the-form-of-a-song).
+**M** has the opposite effect: it takes one track out. A mute belongs to the song and is kept with it. To take a track out of one part only, give it no notes there: see [Arranging a song](timeline.md#building-the-form-of-a-song).
 
 ## Sending tracks through a group
 

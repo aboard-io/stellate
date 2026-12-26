@@ -12,7 +12,7 @@ To write the notes of a chord part yourself, use [the note editor](notes.md) or 
 
 ## The tab Chords
 
-The page of the song shows the chords under the names of its parts. The tab **Chords** in the drawer has the chords of the chosen part, one card for each.
+Arranging a song shows the chords under the names of its parts. The tab **Chords** in the drawer has the chords of the chosen part, one card for each.
 
 A click on a card plays the chord. **Next** has chords that often follow the last one, and a click adds one. **Where they play** says how many parts use these chords, and which tracks move with them.
 

@@ -143,7 +143,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Pan | The place of a sound between left and right. |
 | Partial | One sine wave in a sound. [The sound of a track](sound.md#a-tone-from-partials) |
 | Path | A line through a cube that the sound follows. |
-| Pattern | A piece of music on one track, which a section can play. [The page of the song](timeline.md#patterns-scenes-and-sections) |
+| Pattern | A piece of music on one track, which a section can play. [Arranging a song](timeline.md#patterns-scenes-and-sections) |
 | Phase | The place in its cycle where a wave is. |
 | Phrase | A musical sentence. In a script, notes written as text. [Notation in scripts](spl-notation.md#phrases) |
 | Pitch | How high or low a note is. |
@@ -173,10 +173,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Sample | A short recording that plays as an instrument. Also one of the numbers that make up a digital sound. [Samples](samples.md) |
 | Sample rate | The number of samples in a second. |
 | Scale | The notes that a piece uses, in order of pitch. [Scales](ref/ref-scales.md) |
-| Scene | One pattern for each track, played together. For video, a picture that moves with the song. [The page of the song](timeline.md#patterns-scenes-and-sections) |
+| Scene | One pattern for each track, played together. For video, a picture that moves with the song. [Arranging a song](timeline.md#patterns-scenes-and-sections) |
 | Score | Music written on staves. [The score](score.md) |
 | Script | A text of commands and functions in SPL. [The SPL language](spl.md) |
-| Section | A named stretch of a song that plays a scene for some bars. The screen calls it a part. [The page of the song](timeline.md#patterns-scenes-and-sections) |
+| Section | A named stretch of a song that plays a scene for some bars. The screen calls it a part. [Arranging a song](timeline.md#patterns-scenes-and-sections) |
 | Seed | A number that fixes the results of chance, so that they are the same each time. [Music that writes itself](generative.md#chance-and-seeds) |
 | Semitone | The smallest interval on a piano, a twelfth of an octave. |
 | Send | A control that gives a part of the sound to a shared effect. [Mixing](mixing.md#sharing-an-effect-between-tracks) |
@@ -196,10 +196,10 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Take | One recording of a part. [Recording](recording.md) |
 | Tempo | The speed of the music, in beats a minute. |
 | Timbre | The colour of a sound: what makes two instruments different at one pitch. |
-| Timeline | The song from left to right in time, with its parts and tracks. [The page of the song](timeline.md) |
+| Timeline | The song from left to right in time, with its parts and tracks. [Arranging a song](timeline.md) |
 | Track | One part of a song, with its sound and its patterns. [Tracks](tracks.md) |
 | Transient | The short, loud start of a sound. |
-| Transition | A change from one section or picture to the next. [The page of the song](timeline.md#adding-a-transition) |
+| Transition | A change from one section or picture to the next. [Arranging a song](timeline.md#adding-a-transition) |
 | Transpose | To move notes up or down by one interval. |
 | Tremolo | A regular change of level. |
 | Tuning | The pitches that the notes have. [Tunings](tunings.md) |
@@ -230,4 +230,4 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Harmony | Notes that sound together, and the way in which chords follow each other. [Chords](chords.md) |
 | Hertz, Hz | Vibrations in a second. |
 | High-pass filter | A filter that removes the low sounds. [Filters](filters.md) |
-| Part | A section of the song. On the shelf Parts of the Library, something that a sound is built from. [The page of the song](timeline.md) |
+| Part | A section of the song. On the shelf Parts of the Library, something that a sound is built from. [Arranging a song](timeline.md) |

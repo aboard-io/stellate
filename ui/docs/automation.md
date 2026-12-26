@@ -225,5 +225,5 @@ Table: Commands for song lanes
 
 - [Modulation](modulation.md) moves a control with waves and envelopes.
 - [Mixing](mixing.md) describes the controls of the mix.
-- [The page of the song](timeline.md) describes the parts and the tempo.
+- [Arranging a song](timeline.md) describes the parts and the tempo.
 - [Commands for automation](ref/cmd-automation.md) lists every command for both kinds of lane.

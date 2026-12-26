@@ -29,7 +29,7 @@ To repeat one part of the song:
    The button lights, and the part starts again each time it ends.
 3. Press the button again to let the song continue.
 
-[The page of the song](timeline.md) describes the parts.
+[Arranging a song](timeline.md) describes the parts.
 
 ## Bending the sound while it plays
 
@@ -203,7 +203,7 @@ The two levels follow a sine and a cosine. The loudness then stays about the sam
 
 ## Related topics
 
-- [The page of the song](timeline.md) describes parts and transitions.
+- [Arranging a song](timeline.md) describes parts and transitions.
 - [Recording audio](recording.md) puts recordings on a track, where you can edit them.
 - [Studios](studios.md) describes the instruments made for playing by touch.
 - [Commands for loops and decks](ref/cmd-loop.md) lists the commands of the looper and the decks.
