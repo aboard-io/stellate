@@ -214,7 +214,7 @@ int Engine::screenNote(int t, int n) const {
 
 void Engine::runCommand(const Command& c) {
     switch (c.type) {
-    case Command::Play: play(); break;
+    case Command::Play: if (!playing) { play(); playUntil = c.a > 0 ? pos16 + c.a : 0; } break;
     case Command::Stop: stop(); break;
     case Command::NoteOn: noteOn(c.a, c.b, c.c); break;
     case Command::NoteOff: noteOff(c.a, c.b, c.c); break;
@@ -1973,7 +1973,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         nFf = freeForm.collectMidi(S, ffSec0, ffSec1, ffBeat0, ffBeat1, n, ffMidiBuf.data(), int(ffMidiBuf.size()));
         sequence(p1);
         // beats: the metronome, and an armed resample starts on a bar
-        for (; barNext * 4 < p1 && numPending < maxPending; barNext += 1) pend[numPending++] = { barNext * 4, ev::BEAT, 0, uint8_t(rtmod(long(barNext), 4) == 0 ? 1 : 0), 0, 0 };
+        for (; barNext * 4 < p1 && numPending < maxPending; barNext += 1) schedule(barNext * 4, ev::BEAT, 0, rtmod(long(barNext), 4) == 0 ? 1 : 0, 0);
         // take the events that fall in this block
         // (on a curve each at the first sample at or after its own time, a note's end two before; else by the block's tempo)
         for (int i = 0; i < numPending;) {
@@ -1985,12 +1985,12 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x, e.before, e.from, e.own, e.upVel };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, e.seq, e.x, e.before, e.from, e.own, e.upVel };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
         }
-        // by position, and events at one position (a chord, a bar's first hits) in the order taken: a total order, so every
+        // by position, and events at one position (a chord, a bar's first hits) in the order queued: a total order, so every
         // standard library sorts them alike (std::sort leaves ties where it likes: libc++ and libstdc++ parted above 16 events)
         if (warpOn) std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.off != b.off ? a.off < b.off : a.pos != b.pos ? a.pos < b.pos : a.seq < b.seq; });
         else std::sort(due, due + nd, [](const Due& a, const Due& b) { return a.pos < b.pos || (a.pos == b.pos && a.seq < b.seq); });

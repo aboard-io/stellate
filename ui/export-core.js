@@ -295,7 +295,7 @@ async function render(eng, job, io = {}) {
   };
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
-  eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play');
+  eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16); // (this much and no more: the next pass's first note may be early)
   const chores = async () => {
     if (done - lastStatus < rate / 30) return true;
     lastStatus = done; if (eng.idle) eng.idle(); else eng.status(); // (the engine's chores, as often as the page has them done)
@@ -339,7 +339,7 @@ async function render(eng, job, io = {}) {
       eng.call('stop');
       eng.call('setSong', JSON.stringify(soloSong));
       for (let i = 0; i < Math.round(rate * 0.15); i += BLOCK) eng.process(BLOCK);
-      eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play');
+      eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16); // (this much and no more: the next pass's first note may be early)
       let sd = 0, sStop = false, sSkip = late, sQuiet = 0, sai = 0;
       const bufL = new Float32Array(SIZE), bufR = new Float32Array(SIZE); let bn = 0;
       while (true) {

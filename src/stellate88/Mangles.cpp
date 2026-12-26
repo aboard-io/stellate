@@ -1352,6 +1352,7 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
                 if (nt.g && q == 0) x.flags |= MNote::G;
                 if (nt.a) x.flags |= MNote::A;
                 if (rolls) x.flags |= MNote::SWAY;
+                if (q > 0) x.flags |= MNote::MORE;
                 if (nt.c == 4) x.flags |= MNote::FILL;
                 if (nt.c == 5) x.flags |= MNote::NOFILL;
                 if (q == 0 && nt.flam > 0 && c.bpm > 0) { // (the light stroke on the step, the note after it)
