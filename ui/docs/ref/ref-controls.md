@@ -1341,8 +1341,8 @@ Table: The chord editor
 | **Part** | Each part of the song | Chooses the part. |
 | **Key** | 12 choices | Sets the key of the song. |
 | **Scale** | 16 choices | Sets the scale of the song. |
-| **Hear them round** | ON, OFF | Plays the chords again and again. |
-| **Smooth voices** | Button | Turns the chords so that the bass moves as little as it can. |
+| **Loop chords** | ON, OFF | Plays the chords again and again. |
+| **Smooth bass** | Button | Chooses inversions that help the bass move in smaller steps. |
 | **Notes** | ON, OFF | Shows the notes of each chord, and where they go. |
 | **Known progressions** | Menu | Puts in a progression that many songs use. |
 | **More about chords** | Menu | Opens the tuning, and the music of the world. |
@@ -1354,8 +1354,8 @@ Table: The chord editor. Chords along the part
 | --- | --- | --- |
 | **A chord** | Drag | Chooses the chord. Drag it along to move it, and up or down to turn it. |
 | **Length** | 1 to 64 beats | Sets how long the chord lasts. |
-| **Turn it up** | Button | Goes to the next inversion up. |
-| **Turn it down** | Button | Goes to the next inversion down. |
+| **Invert up** | Button | Goes to the next inversion up. |
+| **Invert down** | Button | Goes to the next inversion down. |
 | **Add a chord** | Menu | Adds a chord after the last one. |
 
 Table: The chord editor. The notes of each chord
