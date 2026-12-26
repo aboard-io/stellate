@@ -99,7 +99,7 @@ const jacks = g => {
     else if (j.by !== 1) { by = node('Cx', { b: j.by }); wire(ctl, by, 0); }
     const T = MC().NODES[n.type], sum = node(j.how === 'oct' ? 'Cx' : 'C+'), at = T.ins.findIndex((/** @type {any} */ q) => q[0] === param); wire(by, sum, 1);
     if (at < 0) { // (a number, or the knob that is in its place: what it goes to hears the sum)
-      for (const w of g.wires) if (w.from === id) w.from = sum;
+      g.wires = g.wires.map((/** @type {any} */ w) => (w.from === id ? { ...w, from: sum } : w)); // (the song's own are not written on)
       wire(id, sum, 0); continue;
     }
     const had = g.wires.findIndex((/** @type {any} */ w) => w.to === id && P().inPort(n, w.in) === at), own = n.p && n.p[param] != null ? +n.p[param] : +(T.params.find((/** @type {any} */ q) => q[0] === param) || [0, 0])[1];
@@ -175,12 +175,12 @@ const program = (g, name, other) => {
 };
 
 // ---- how it stands in a case (rack-case.js): so many rows high, its face as tall as they are, in proportion, and its jacks at its edge
-const RAIL = 14, EDGE = 4;
+const RAIL = 14, EDGE = 4, EAR = 2; // (an instrument with patch points of its own has only its name there)
 const tall = (/** @type {number} */ rows) => { const K = root.S88RackCase; return rows * K.H + (rows - 1) * RAIL; };
 /** { rows, hp, w, h, k: how far the face is scaled, plate: how wide the jacks are, in px } @param {Whole} w */
-const size = w => { const K = root.S88RackCase, h = tall(w.rows), k = h / w.h, face = Math.ceil(w.w * k / K.HP), side = w.own ? 0 : EDGE; return { rows: w.rows, hp: face + side, h, k, w: (face + side) * K.HP, plate: side * K.HP, face: face * K.HP }; };
+const size = w => { const K = root.S88RackCase, h = tall(w.rows), k = h / w.h, face = Math.ceil(w.w * k / K.HP), side = w.own ? EAR : EDGE; return { rows: w.rows, hp: face + side, h, k, w: (face + side) * K.HP, plate: side * K.HP, face: face * K.HP }; };
 /** a case for the wholes of G, when a module is put beside one: as many rows as the instrument, and wide enough for something beside it.
  * It grows a row when it is full @param {any} g */
-const cased = g => { if (g.case) return; const s = list(g).map((/** @type {any} */ x) => size(x.whole)); if (!s.length) return; const wide = Math.max(...s.map((/** @type {any} */ q) => q.hp)); root.S88RackCase.start(g, { rows: Math.max(...s.map((/** @type {any} */ q) => q.rows)), hp: wide <= 92 ? 104 : wide <= 114 ? 126 : wide + 12, depth: 100, plus: 5000, minus: 5000, five: 5000 }); g.case.grow = 1; };
+const cased = g => { if (g.case) return; const s = list(g).map((/** @type {any} */ x) => size(x.whole)); if (!s.length) return; const wide = Math.max(...s.map((/** @type {any} */ q) => q.hp)); root.S88RackCase.start(g, { rows: Math.max(...s.map((/** @type {any} */ q) => q.rows)), hp: wide <= 96 ? 104 : wide <= 114 ? 126 : wide + 12, depth: 100, plus: 5000, minus: 5000, five: 5000 }); g.case.grow = 1; };
 root.S88Wholes = { ALL, SEP, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, wrong, jacks, plate, wrap, join, apart, program, size, cased };
 })();

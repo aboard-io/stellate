@@ -11,15 +11,16 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** the page's hooks, from ui/rack-studio.js: { state, rackNow, edit, addModule, panelHtml, say, lib, draw, song, mountRack, scale } */
 let P = null;
 const C = { open: '', q: '', group: '', shown: new Map(), watch: null, src: '', wrote: null, name: '', spl: '', scope: 0, kind: '' };
-const FX = () => root.S88RackFx;
+const FX = () => root.S88RackFx, WF = () => root.S88WholeFace, WH = () => root.S88Wholes;
 
-const GROUPS = ['VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'EFFECT', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'MATRIX', 'WEST'];
-const NAMES = { VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', MATRIX: 'Matrix', WEST: 'West' };
+const GROUPS = ['WHOLE', 'VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'EFFECT', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'MATRIX', 'WEST'];
+const NAMES = { WHOLE: 'Whole instruments', VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', MATRIX: 'Matrix', WEST: 'West' };
 const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: '#b8432f', EFFECT: '#27406b', CONTROL: '#e8e2d2', SEQUENCE: '#1d2126', RANDOM: '#5a4a78', MODEL: '#8a5a33', UTILITY: '#9aa0a8', YOURS: '#1f5c4a' };
 const groupOf = d => d.group && GROUPS.includes(d.group) ? d.group : d.lib === 'own' ? 'YOURS' : /^cabinet/.test(d.lib) ? 'CABINET' : /^matrix/.test(d.lib) ? 'MATRIX' : /^west/.test(d.lib) ? 'WEST' : 'UTILITY';
 const titleOf = d => d.title.replace(/^(EURO|CABINET|MATRIX|WEST(?= \d{3} )) /, '');
 /** every module there is: the catalogue's, this case's own, and every effect (os/core/rack-fx.js) */
-const defs = g => (P.state.data.modules || []).filter(d => d.lib !== 'east').concat([...new Set(Object.values((g && g.case && g.case.own) || {}))].flatMap(src => K().own(src).defs)).concat(P.song ? FX().defs(P.song()) : FX().defs());
+const wholes = () => WH().ALL.map(w => ({ lib: 'whole', fn: w.id, whole: w.id, title: w.title, group: 'WHOLE', about: (P.state.data.racks.find(r => r.id === w.rack) || {}).about || '' }));
+const defs = g => wholes().concat(P.state.data.modules || []).filter(d => d.lib !== 'east').concat([...new Set(Object.values((g && g.case && g.case.own) || {}))].flatMap(src => K().own(src).defs)).concat(P.song ? FX().defs(P.song()) : FX().defs());
 /** the shelves of the effects, in their order, as words */
 const SHELF = {
   space: () => msg('rack-fx-kind-space'), echo: () => msg('rack-fx-kind-echo'), modulation: () => msg('rack-fx-kind-modulation'),
@@ -46,12 +47,13 @@ function look(base, place) {
 const METERS = [['hp', 'HP', ''], ['depth', 'Depth', ' mm'], ['plus', '+12 V', ' mA'], ['minus', '−12 V', ' mA'], ['five', '+5 V', ' mA']];
 function meters(u, c, r) {
   if (r >= c.rows) return `<div class="rc-use is-over"><b>No room in the case</b></div>`;
-  return `<div class="rc-use" data-rc-use="${r}">${METERS.filter(([k]) => k !== 'five' || u.five).map(([k, name, unit]) => `<span class="${u.over.includes(k) ? 'is-over' : ''}">${name} <b>${u[k]}</b> of ${c[k]}${unit}<i><u style="width:${clamp(100 * u[k] / c[k], 0, 100).toFixed(0)}%"></u></i></span>`).join('')}</div>`;
+  return `<div class="rc-use" data-rc-use="${r}">${c.rows > 1 ? `<span>${msg('rack-case-row', { row: r + 1 })}</span>` : ''}${METERS.filter(([k]) => k !== 'five' || u.five).map(([k, name, unit]) => `<span class="${u.over.includes(k) ? 'is-over' : ''}">${name} <b>${u[k]}</b> of ${c[k]}${unit}<i><u style="width:${clamp(100 * u[k] / c[k], 0, 100).toFixed(0)}%"></u></i></span>`).join('')}</div>`;
 }
 /** the rows, each module at its HP @param {any} g @param {any} rack */
 function rails(g, rack) {
   const at = K().places(g), use = K().usage(g), c = g.case, HP = K().HP, w = Math.round(c.hp * HP), base = R().lookOf(g, 'east');
-  return at.rows.map((list, r) => `<div class="rk-rail rc-rail${r >= c.rows ? ' is-out' : ''}" data-rk-row="${r}" style="width:${w}px">${list.map(p => { const m = rack.modules.find(q => q.name === p.name); return m ? `<div class="rc-at" style="left:${(p.x * HP).toFixed(2)}px">${P.panelHtml(m, look(base, p), { at: p.x + r * 7, stripe: look(base, p).trim })}</div>` : ''; }).join('')}</div>${meters(use[r], c, r)}`).join('');
+  const wh = new Map(P.state.wholes.map(q => [q.name, q]));
+  return at.rows.map((list, r) => `<div class="rk-rail rc-rail${r >= c.rows ? ' is-out' : ''}" data-rk-row="${r}" style="width:${w}px">${list.map(p => { const m = rack.modules.find(q => q.name === p.name), one = wh.get(p.name), left = `style="left:${(p.x * HP).toFixed(2)}px"`; return one ? `<div class="rc-at is-whole" ${left}>${WF().html(one, P.faceOf(one))}</div>` : m ? `<div class="rc-at" ${left}>${P.panelHtml(m, look(base, p), { at: p.x + r * 7, stripe: look(base, p).trim })}</div>` : ''; }).join('')}</div>`).join('') + `<div class="rc-feet" style="width:${w}px">${at.rows.map((_, r) => meters(use[r], c, r)).join('')}</div>`;
 }
 
 // ======================================================================= the drawer
@@ -75,6 +77,7 @@ function cards(g) {
 /** a module's panel and what it takes, made once by its own function in a case of its own */
 function shown(d) {
   const key = keyOf(d); if (!C.shown.has(key)) C.shown.set(key, (async () => {
+    if (d.whole) { const w = WH().get(d.whole), x = await WF().build(w, { read: P.fetchText, lib: P.lib }), s = WH().size(w); return { ...x, name: x.face.name, whole: w, hp: s.hp, tall: s.h }; }
     const g0 = { nodes: [{ id: 'in', type: 'IN', x: 0, y: 0, p: {} }, { id: 'out', type: 'OUT', x: 0, y: 0, p: {} }], wires: [], looks: [] }; K().start(g0, { rows: 1, hp: 208 });
     const r = await R().addModule(g0, d, 0, P.lib); if (!r.ok) return { error: r.error };
     const p = K().places(r.graph).list.find(q => q.name === r.name); return { graph: r.graph, name: r.name, place: p, hp: p.hp };
@@ -82,15 +85,17 @@ function shown(d) {
 }
 /** what the case in hand wears, for the modules in the drawer */
 const LOOK = () => { const now = P.rackNow(); return R().lookOf(now && now.graph, 'east'); };
+const inert = html => html.replace(/<button /g, '<span ').replace(/<\/button>/g, '</span>').replace(/ (tabindex|data-rk-[a-z]+|data-wh-[a-z]+|role|aria-[a-z]+|id)="[^"]*"/g, '');
 function picture(x) {
+  if (x.whole) return inert(WF().html(x.face, P.faceOf(x.face)));
   const was = P.state.types, sel = P.state.sel; P.state.types = new Map(x.graph.nodes.map(n => [n.id, n.type])); P.state.sel = '';
-  const w = look(LOOK(), x.place); try { return P.panelHtml(K().faces(x.graph).modules.find(m => m.name === x.name), w, { at: x.name.length, stripe: w.trim }).replace(/<button /g, '<span ').replace(/<\/button>/g, '</span>').replace(/ (tabindex|data-rk-[a-z]+|role|aria-[a-z]+|id)="[^"]*"/g, ''); } finally { P.state.types = was; P.state.sel = sel; }
+  const w = look(LOOK(), x.place); try { return inert(P.panelHtml(K().faces(x.graph).modules.find(m => m.name === x.name), w, { at: x.name.length, stripe: w.trim })); } finally { P.state.types = was; P.state.sel = sel; }
 }
 const facts = p => `${p.hp} HP · ${p.depth} mm · ${p.plus} mA`;
 /** the cards on the screen get their panels as they come into it */
 function look1() {
   if (C.watch) C.watch.disconnect(); C.watch = null; const el = P.state.el, list = el && el.querySelector('.rc-list'); if (!list) return; const now = P.rackNow(), all = defs(now && now.graph);
-  const fill = async b => { const d = all[Number(b.dataset.rcDef)], x = d && await shown(d); if (!x || !b.isConnected) return; const pic = b.querySelector('.rc-pic'); if (x.error) { pic.textContent = x.error; return; } b.querySelector('.rc-facts').textContent = facts(x.place) + (d.heavy ? ' · ' + msg('rack-fx-heavy') : ''); const w = x.hp * K().HP, s = Math.min(0.46, (b.clientWidth - 12) / w); pic.style.height = Math.round(K().H * s) + 'px'; pic.innerHTML = `<span class="rc-mini is-small" aria-hidden="true" style="width:${w}px;transform:scale(${s.toFixed(3)})">${picture(x)}</span>`; };
+  const fill = async b => { const d = all[Number(b.dataset.rcDef)], x = d && await shown(d); if (!x || !b.isConnected) return; const pic = b.querySelector('.rc-pic'); if (x.error) { pic.textContent = x.error; return; } b.querySelector('.rc-facts').textContent = (x.whole ? msg('rack-whole-size', { hp: x.hp, rows: x.whole.rows }) : facts(x.place)) + (d.heavy ? ' · ' + msg('rack-fx-heavy') : ''); const w = x.hp * K().HP, s = Math.min(0.46, (b.clientWidth - 12) / w); pic.style.height = Math.round((x.tall || K().H) * s) + 'px'; pic.innerHTML = `<span class="rc-mini is-small" aria-hidden="true" style="width:${w}px;transform:scale(${s.toFixed(3)})">${picture(x)}</span>`; };
   root.S88Parts.show(list); C.watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { C.watch.unobserve(e.target); fill(e.target); } }), { root: list, rootMargin: '200px' });
   list.querySelectorAll('.rc-card').forEach(b => C.watch.observe(b));
 }
@@ -165,7 +170,7 @@ function scopes() {
 }
 
 // ======================================================================= the hands
-const spotAt = (e, hp, off = 0) => { const rail = [...P.state.el.querySelectorAll('.rc-rail')].find(r => { const b = r.getBoundingClientRect(); return e.clientY >= b.top - 20 && e.clientY <= b.bottom + 20 && e.clientX >= b.left - 60 && e.clientX <= b.right + 60; }); if (!rail) return null; const b = rail.getBoundingClientRect(), s = b.width / rail.offsetWidth, g = P.rackNow().graph; return { rail, row: Number(rail.dataset.rkRow), x: clamp(Math.round(((e.clientX - b.left) / s - off) / K().HP), 0, Math.max(0, g.case.hp - hp)), s }; };
+const spotAt = (e, hp, off = 0) => { const far = r => { const b = r.getBoundingClientRect(); return Math.max(b.top - e.clientY, e.clientY - b.bottom, (b.left - e.clientX) / 3, (e.clientX - b.right) / 3, 0); }, rail = [...P.state.el.querySelectorAll('.rc-rail')].filter(r => far(r) <= 20).sort((a, c) => far(a) - far(c))[0]; if (!rail) return null; const b = rail.getBoundingClientRect(), s = b.width / rail.offsetWidth, g = P.rackNow().graph; return { rail, row: Number(rail.dataset.rkRow), x: clamp(Math.round(((e.clientX - b.left) / s - off) / K().HP), 0, Math.max(0, g.case.hp - hp)), s }; };
 function mark(spot, hp) {
   const box = P.state.el.querySelector('.rk-case'); if (!box) return; let m = box.querySelector('.rc-mark'); if (!spot) { if (m) m.remove(); return; }
   if (!m || m.parentElement !== spot.rail) { if (m) m.remove(); m = document.createElement('div'); m.className = 'rc-mark'; spot.rail.appendChild(m); } m.style.left = spot.x * K().HP + 'px'; m.style.width = hp * K().HP + 'px'; m.dataset.x = spot.x;

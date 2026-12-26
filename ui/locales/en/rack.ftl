@@ -181,6 +181,14 @@ rack-studio-lines-count = { $count ->
 
 rack-case-copied = Copied
 rack-case-row-full = Row { $row } has no room for { $name }
+rack-case-row = Row { $row }
+rack-whole-size = { $hp } HP · { $rows ->
+    [one] { $rows } row
+   *[other] { $rows } rows
+}
+rack-whole-apart = Take it apart
+rack-whole-apart-tip = Put the modules this instrument is built of in its place
+rack-whole-taken-apart = { $name } is modules now
 rack-case-saved = { $name } saved
 rack-case-that-is-a-studio-not-a = That is a studio, not a rack
 rack-case-this-browser-does-not-let-a = This browser does not let a page copy. Select the text instead.

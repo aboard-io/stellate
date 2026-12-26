@@ -983,6 +983,7 @@ interface S88RackNetApi {
 declare var S88RackNet: S88RackNetApi;
 /** a whole instrument as one module of a rack (os/core/rack-whole.js) */
 declare var S88Wholes: any;
+declare var S88SynthbookLab: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
 interface RackFx {
   name: string; unit: string; kind: string; about: string; modes: string[] | null; mix: number | null; key: boolean; program?: any;

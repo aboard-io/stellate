@@ -61,6 +61,33 @@ test('taken apart it is modules again, and sounds alike', async () => {
   assert.equal(W.list(graph()).length, 0); assert(R.rackOf(graph()).modules.length > 8); const b = await heard(); assert(Math.abs(rms(b.l) / rms(a.l) - 1) < .15, String(rms(b.l) / rms(a.l)));
 });
 
+test('taken apart with a cord in a jack of it, and after its face was turned', async () => {
+  await put('dx7'); await C.exec('rack.module', { def: LFO }); const x = W.list(graph())[0], lfo = R.rackOf(graph()).modules.find(m => /LFO/.test(m.name)).jacks.find(j => j.dir === 'out');
+  assert.notEqual(C.exec('rack.wire', { from: lfo.node, out: lfo.port, to: jackOf(x, 'BRIGHT').node, in: 0 }), false, A.rackError); const was = clone(graph()); R.entry(clone(graph()), 'X'); await heard(.1); assert.deepEqual(clone(graph()), was, 'played, it is not written on');
+  assert.notEqual(C.exec('rack.face', { name: x.name, set: { index: .8 } }), false, A.rackError); await heard(.1);
+  assert.notEqual(await C.exec('rack.apart', { name: x.name }), false, A.rackError); assert.equal(W.list(graph()).length, 0);
+});
+
+test('the controls of a drawn face turn what they turn, once, and one Undo puts them back', async () => {
+  for (const [id, k] of [['dx7', 'index'], ['juno60', 'cutoff'], ['k5', 'harm.3']]) {
+    await put(id); const x = W.list(graph())[0], a = await heard(), was = clone(graph()); assert(k in window.S88SynthbookLab.faceOf(x), id + ' has ' + k);
+    assert.notEqual(C.exec('rack.face', { name: x.name, set: { [k]: .95 } }), false, A.rackError); assert.equal(window.S88SynthbookLab.faceOf(W.list(graph())[0])[k], .95); assert(!same(a, await heard()), id + ' ' + k + ' is heard');
+    await C.exec('edit.undo', {}); assert.deepEqual(clone(graph()), was); assert(same(a, await heard()));
+  }
+});
+
+test('another program of an instrument in a case: what stands beside it and what is patched stay', async () => {
+  await put('orrery'); await C.exec('rack.module', { def: LFO }); const x = W.list(graph())[0], lfo = R.rackOf(graph()).modules.find(m => /LFO/.test(m.name)).jacks.find(j => j.dir === 'out'); C.exec('rack.wire', { from: lfo.node, out: lfo.port, to: jackOf(x, 'CUTOFF').node, in: 0 });
+  const other = JSON.parse((await import('node:fs')).readFileSync(new URL('../ui/spl/racks.json', import.meta.url), 'utf8')).racks.find(r => /^orrery-/.test(r.id)), a = await heard(), was = clone(graph()); assert(other, 'it has programs');
+  assert.notEqual(await C.exec('rack.program', { name: x.name, id: other.id }), false, A.rackError); assert(!same(a, await heard())); assert.equal(graph().wires.length, was.wires.length); assert.deepEqual(graph().case, was.case); assert.equal(R.rackOf(graph()).modules.length, R.rackOf(was).modules.length);
+  await C.exec('edit.undo', {}); assert.deepEqual(clone(graph()), was); assert(same(a, await heard()));
+});
+
+test('a rack with a whole instrument in it, written as SPL and read again', async () => {
+  await put('dx7'); await C.exec('rack.module', { def: LFO }); const was = clone(graph()), a = await heard(), text = Hosts.write(M.song, 1), { data, error } = await Hosts.read(text); assert(!error, error);
+  await C.exec('instrument.put', { t: 1, data }); assert.deepEqual(clone(graph()).nodes.map(n => n.id).sort(), was.nodes.map(n => n.id).sort()); assert(same(a, await heard()));
+});
+
 test('two whole instruments in one rack, one playing the other', async () => {
   await put('dx7'); assert.notEqual(await C.exec('rack.module', { def: { whole: 'walnut' } }), false, A.rackError); const x = W.list(graph()); assert.equal(x.length, 2);
   const out = R.rackOf(graph()).modules.find(m => m.name === x[1].name).jacks.find(j => j.name === 'OSC 3'), a = await heard();

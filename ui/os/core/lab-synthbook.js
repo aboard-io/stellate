@@ -90,7 +90,7 @@ const outside = (/** @type {any} */ p, /** @type {Map<string, any>} */ at, /** @
 const unbend = (/** @type {number} */ x, /** @type {any} */ w) => { const v = w.curve === 'log' ? Math.log(Math.max(x, 1e-9) / w.lo) / Math.log(w.hi / w.lo) : w.hi === w.lo ? 0 : (x - w.lo) / (w.hi - w.lo); return Math.max(0, Math.min(1, w.curve === 'sq' ? Math.sqrt(Math.max(0, v)) : v)); };
 /** the controls of the face of X ({ whole, node }, S88Wholes.at) as they stand: as it was last left, or read off its parts */
 const faceOf = (/** @type {any} */ x) => {
-  const p = pageOf(x.whole.page), out = read({ page: p.id }).sheets[p.id], had = x.node.sheet || {}, seen = new Set();
+  const p = pageOf(x.whole.page), out = read({ page: p.id }).sheets[p.id], had = { ...(x.node.sheet || {}) }, seen = new Set();
   for (const w of wiresOf(p)) if (!OUTSIDE.test(w.place) && !seen.has(w.control)) {
     const i = w.place.lastIndexOf('/'), n = x.node.inner.nodes.find((/** @type {any} */ q) => q.id === w.place.slice(0, i)), name = w.place.slice(i + 1), T = n && root.S88Micro.NODES[n.type].params.find((/** @type {any[]} */ q) => q[0] === name); if (!T) continue;
     seen.add(w.control); const v = unbend(n.p && n.p[name] != null ? +n.p[name] : +T[1], w), flag = (controls(p.id).get(w.control) || {}).flag; if (!(had[w.control] != null && Math.abs(bend(had[w.control], w) - bend(v, w)) < 1e-4 * Math.abs(w.hi - w.lo))) had[w.control] = flag ? Math.round(v) : +v.toFixed(4);
