@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { banks } from '../../../tests/banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const engine = resolve(process.env.ENGINE ?? join(root, 'ui'));
@@ -19,15 +20,10 @@ export async function start({ rate = 48000, block = 128, cards = ['singer'] } = 
   const m = await factory({ wasmBinary, print() {}, printErr() {} });
   const text = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, block);
-  for (const [json, wav, load] of [['samples.json', 'samples.wav', '_s88_load_library'], ['tables.json', 'tables.wav', '_s88_load_tables']]) {
-    if (!m[load]) continue;
-    const bytes = readFileSync(join(root, 'ui', wav)), p = m._malloc(bytes.length), j = text(readFileSync(join(root, 'ui', json), 'utf8'));
-    m.HEAPU8.set(bytes, p);
-    m[load](j, p, bytes.length);
-    m._free(p); m._free(j);
-  }
+  banks(m, factory); // (the lists, and then what her song reads of them)
   for (const name of cards) {
     const bytes = readFileSync(join(root, 'ui/cards', name + '.bin')), p = m._malloc(bytes.length), n = text(name);
+    if (!p) throw new Error(name + ': no memory for it');
     m.HEAPU8.set(bytes, p);
     const json = join(root, 'ui/cards', name + '.json'), j = existsSync(json) ? text(readFileSync(json, 'utf8')) : 0;
     if (!m._s88_load_card(n, j, p, bytes.length)) throw new Error(name + ': the engine will not have this card');
