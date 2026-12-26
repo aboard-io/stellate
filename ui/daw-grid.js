@@ -7,7 +7,7 @@
 (function () {
 'use strict';
 const msg = window.S88L10n.t;
-const { h, icon } = window.S88Plain, GAP = 10, PITCH = 92, HEAD = 34, PADX = 12, PADY = 11, MOST = 3, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const { h, icon } = window.S88Plain, GAP = 10, PITCH = 80, LINE = 30, HEAD = 34, PADX = 12, PADY = 11, MOST = 4, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** how many cells a control takes, across and down, in R rows */
 const size = (e, R) => e.matches('.rg-pile, .rg-ups') ? [e.across, Math.min(e.down, R)]  : e.matches('.pc-pad') ? [2, Math.min(2, R)] : e.matches('.g-cube') ? [3, R] : e.querySelector('.sw') ? [1, 1] : [2, 1];
@@ -19,16 +19,24 @@ function place(list, n, R, deep) {
     if (!got) return null; for (let x = 0; x < w; ++x) for (let y = 0; y < d; ++y) full.add(key(got[0] + x, got[1] + y)); out.push([...got, w, d]); rows = Math.max(rows, got[1] + d); }
   return Object.assign(out, { rows });
 }
-/** infosliders pile up: lines as many to a column as the panel is high, then another column beside; standing ones side by side.
- *  tall: how many lines go in a column */
+/** EVERYTHING IS A LINE (docs/CONTROLS.md): a number, a switch, a choice, a word to type and a button are one height, and pile up in columns
+ *  two cells wide, down and then across, in the order they came. What stands: three to six of one kind, to be compared side by side; a
+ *  pair, or a crowd on a phone, lies down with the rest. tall: how many lines a column holds. first: what stands goes before the lines */
+const isLine = e => e.matches('.rg, .fld, label, .pl-b') && !e.querySelector('.pc-cube');
 const pile = (list, tall, phone) => {
-  const is = (e, up) => e.matches('.rg') && e.matches('.up') === up, ups = list.filter(e => is(e, true)), lines = list.filter(e => is(e, false)), out = [];
-  if (ups.length) { const e = h('div', { class: 'rg-ups' }, ups); e.across = phone ? 4 : Math.max(1, Math.ceil((ups.length * (ups[0].matches('.many') ? 27 : 33) + 8) / PITCH)); e.down = phone ? 2 * Math.ceil(ups.length / 7) : 99; out.push(e); }
+  if (list.some(e => e.matches('.rg-pile, .rg-ups'))) return list;
+  let ups = list.filter(e => e.matches('.rg.up:not(.many)')); const many = list.filter(e => e.matches('.rg.many')), out = [];
+  if (ups.length < 3 || ups.length > 6 || tall < 4) { ups.forEach(e => e.stand(false)); ups = []; }
+  for (const set of [ups, many]) if (set.length) {
+    const e = h('div', { class: 'rg-ups' }, set), each = set === many ? (phone ? 33 : 27) : phone ? 47 : 33;
+    e.across = phone ? 4 : Math.max(1, Math.ceil((set.length * each + GAP) / PITCH)); e.down = phone ? 2 * Math.ceil(set.length * each / 320) : 99; out.push(e);
+  }
+  const lines = list.filter(e => isLine(e) && !ups.includes(e) && !many.includes(e));
   if (lines.length) {
     const beside = phone ? 2 : Math.ceil(lines.length / tall), rows = Math.ceil(lines.length / beside), e = h('div', { class: 'rg-pile', style: { '--rows': rows } }, lines);
-    e.across = phone ? 4 : 2 * beside; e.down = phone ? Math.ceil(rows * 47 / 102) : 99; out.push(e);
+    e.across = phone ? 4 : 2 * beside; e.down = phone ? 99 : 99; e.rows = rows; out.push(e);
   }
-  return out.length ? [...out, ...list.filter(q => !q.matches('.rg'))] : list;
+  return [...out, ...list.filter(q => !isLine(q))];
 };
 /** the fewest columns that hold them */
 const columns = (list, R) => { let n = list.length ? 1 : 0; while (n && n < 60 && !place(list, n, R)) n++; return n; };
@@ -56,8 +64,10 @@ function lay(body, mods, { wraps = false } = {}) {
   mods = mods.filter(Boolean); const st = getComputedStyle(body), W = body.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight), all0 = body.clientHeight - parseFloat(st.paddingTop) - parseFloat(st.paddingBottom); if (!(W >= 40)) return; /* (nor is what is off the page, which has no width at all) */
   const fixed = W < 640 ? 0 : mods.reduce((n, m) => n + (m.px ? m.px + GAP : 0), 0); const phone = W < 640, rows = wraps && !phone, H = rows ? clamp((all0 - GAP) / 2, 220, 340) : all0, N = phone ? 4 : Math.max(8, Math.round((W - fixed + GAP) / PITCH)), pitch = (W - fixed + GAP) / N, room = H - HEAD - 2 * PADY, R = phone ? 2 : clamp(Math.floor(room / 84), 2, 5), px = u => u * pitch - GAP;
   const all = mods.map(m => { if (m.el) return { m, w: m.w, cur: 0, shown: [] };
-    const is = open(m.id), first = m.sections[0], tall = Math.max(3, Math.floor((room + 3) / 30)), own = (first.list || []).filter(Boolean), list = pile(own.some(e => e.matches('.rg')) ? own.concat((m.extra || []).filter(Boolean)) : own, tall, phone), most = m.most || MOST; let show = list, cut = false;
-    if (!is && list.length && columns(list, R) > most) { const keep = m.last ? list.slice(-m.last) : [], rest = m.last ? list.slice(0, -m.last) : list; let n = rest.length; while (n > 1 && columns(rest.slice(0, n).concat(keep), R) > most) n--; show = rest.slice(0, n).concat(keep); cut = true; }
+    const is = open(m.id), first = m.sections[0], tall = Math.max(3, Math.floor((room + 3) / LINE)), own = (first.list || []).filter(Boolean), list = pile(own.some(e => e.matches('.rg')) ? own.concat((m.extra || []).filter(Boolean)) : own, tall, phone), whole = own, most = m.most || MOST; let show = list, cut = false;
+    if (!is && whole.length && columns(list, R) > most) {
+      const keep = m.last ? whole.slice(-m.last) : [], rest = m.last ? whole.slice(0, -m.last) : whole, some = n => pile(rest.slice(0, n).concat(keep), tall, phone);
+      let n = rest.length; while (n > 1 && columns(some(n), R) > most) n--; show = some(n); cut = true; }
     const more = is && m.more ? m.more(list) : [], shown = [{ ...first, list: show }, ...(is ? m.sections.slice(1).concat(more) : [])].map((s, i) => { const l = i ? pile((s.list || []).filter(Boolean), tall, phone) : (s.list || []).filter(Boolean), cols = columns(l, R), b = s.body ? s.w || [2, 2, 2] : [0, 0, 0]; const text = i ? (s.name || '').length * 7.6 + 14 : (m.name || '').length * 8.4 + (m.icon ? 28 : 0) + (m.actsW || 0) + 2 * PADX + (cut || is || m.more || m.sections.length > 1 ? 58 : 0), least = Math.max(1, Math.ceil((text + GAP) / pitch)); return { s, l, b, cols: b[0] ? cols : Math.max(cols, Math.min(least, 4)), over: b[0] ? Math.max(0, least - cols - b[0]) : 0 }; });
     return { m, is, shown, can: cut || is || !!m.more || m.sections.length > 1 }; });
   // what is drawn starts at its least and is given the room there is, a column at a time, to the one that has least of what it wants

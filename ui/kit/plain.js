@@ -90,18 +90,20 @@ function valued(e, o, show) {
  *  Drag it; hold Shift for a fifth of the speed; the arrows, Page Up and Down, Home and End; a number typed on it, or Enter, to type
  *  one; a double click puts it back. e.sees(v) shows a value that something else has set; e.typed() asks for one */
 function range(o) {
-  const lo = o.min ?? 0, hi = o.max ?? 100, C = o.curve, span = hi - lo || 1;
+  const lo = o.min ?? 0, hi = o.max ?? 100, C = o.curve, span = hi - lo || 1; let up = !!o.up;
   const place = C ? v => clamp(C.from(v), 0, 1) : v => clamp((v - lo) / span, 0, 1), value = C ? C.to : f => lo + f * span;
   const mid = o.mid === true ? 0.5 : typeof o.mid === 'number' ? place(o.mid) : 0, rest = o.def == null ? null : place(o.def);
   const marks = (o.marks || []).map(m => Array.isArray(m) ? m : [m, '']), at = (f, more) => ({ style: { '--r': f.toFixed(4) }, ...more });
-  const e = h('div', { class: ['rg', o.up && 'up', o.thin && 'thin', o.bare && 'bare', o.disabled && 'off'].filter(Boolean).join(' '), title: o.about || (o.bare || o.up ? o.label : null) },
+  const e = h('div', { class: ['rg', o.thin && 'thin', o.bare && 'bare', o.disabled && 'off'].filter(Boolean).join(' '), title: o.about || o.label },
     h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'), (o.moves || []).map(m => h('s', { title: m.name, style: { '--by': Math.min(1, Math.abs(m.by)) } })),
       marks.map(m => h('q', at(place(m[0]), { title: m[1] || null }))), rest != null && rest > 0.01 && rest < 0.99 && h('q', at(rest, { class: 'def' })), h('u')),
-    o.icon && !o.up && h('span', { class: 'rg-pic' }, o.icon), h('b', null, o.label), h('output'));
+    o.icon && h('span', { class: 'rg-pic' }, o.icon), h('b', null, o.label), h('output'));
   if (o.color) e.style.setProperty('--c', o.color);
-  e.style.setProperty('--mid', mid); e.setAttribute('aria-orientation', o.up ? 'vertical' : 'horizontal');
-  const out = e.lastChild, long = () => { const r = e.getBoundingClientRect(); return Math.max(60, o.up ? r.height : r.width); };
-  const along = (ev, from) => clamp(place(from.v) + (o.up ? from.y - ev.clientY : ev.clientX - from.x) / long() * (ev.shiftKey ? 0.2 : 1), 0, 1);
+  e.style.setProperty('--mid', mid);
+  /** stood up, or laid down again: what lays a set out may think better of it (ui/daw-grid.js) */
+  e.stand = yes => { up = yes; e.classList.toggle('up', yes); e.setAttribute('aria-orientation', yes ? 'vertical' : 'horizontal'); return e; }; e.stand(up);
+  const out = e.lastChild, long = () => { const r = e.getBoundingClientRect(); return Math.max(60, up ? r.height : r.width); };
+  const along = (ev, from) => clamp(place(from.v) + (up ? from.y - ev.clientY : ev.clientX - from.x) / long() * (ev.shiftKey ? 0.2 : 1), 0, 1);
   const caught = (f, ev) => { if (!ev.shiftKey) for (const m of marks) if (Math.abs(place(m[0]) - f) < 5 / long()) return m[0]; return value(f); };
   valued(e, { ...o, place, at: (ev, from) => caught(along(ev, from), ev) }, (f, text, live) => { e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
   e.typed = first => {

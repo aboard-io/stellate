@@ -100,6 +100,17 @@
 .rg.up.many { width: 24px; font-size: 12px }
 .rg.up input { inset: auto auto 50% 50%; width: 92px; height: 40px; transform: translate(-50%, 50%); border-radius: 6px }
 @media (pointer: coarse) { .rg { --h: 44px; font-size: 15px } .rg.thin { --h: 28px } .rg.thin::before { content: ""; position: absolute; inset: -8px 0 } .rg.up { width: 44px; font-size: 14px; min-height: 150px } .rg.up.many { width: 30px } }
+/* a switch, a choice, a word to type and a button as lines too, wherever lines are: all of it is the place to press */
+:is(.rg-pile, .lines) > :is(.fld, label) { --c: #555a60; position: relative; display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between; gap: 6px !important; box-sizing: border-box; width: 100% !important; min-width: 0; max-width: none; height: 27px; margin: 0; padding: 0 0 0 8px; border-radius: 5px; background: #fff; box-shadow: inset 0 0 0 1px #d2d7d7; font-size: 13px !important; font-weight: 500 }
+:is(.rg-pile, .lines) > :is(.fld, label) > b { order: -1; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: inherit; font-weight: 500 }
+.pl :is(.rg-pile, .lines) > :is(.fld, label) > :is(.pl-pick, .pl-in) { flex: 1 1 50%; width: auto !important; min-width: 0; max-width: none; height: 100%; min-height: 0; padding-block: 0; padding-inline: 4px 22px; border-radius: 5px; background-color: transparent; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555a60' stroke-width='1.6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; box-shadow: none; text-align: right; text-align-last: right; font: inherit; font-weight: 700 !important; text-overflow: ellipsis }
+.pl :is(.rg-pile, .lines) > :is(.fld, label) > .pl-in { background-image: none; padding-inline-end: 8px }
+.pl :is(.rg-pile, .lines) > .fld > .sw { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border-radius: 5px; background: none; box-shadow: none }
+.pl :is(.rg-pile, .lines) > .fld > .sw i { position: absolute; top: 50%; right: 8px; width: 24px; height: 14px; margin-top: -7px; transform: none; border-radius: 7px; background: radial-gradient(circle at 7px 50%, #fff 5px, transparent 5.6px), #aab1b2; box-shadow: none }
+.pl :is(.rg-pile, .lines) > .fld > .sw[aria-checked=true] i { background: radial-gradient(circle at 17px 50%, #fff 5px, transparent 5.6px), #1f9d57 }
+:is(.rg-pile, .lines) > .fld:has(> .sw[aria-checked=true]) { background: #e6f5ec; box-shadow: inset 0 0 0 1px #9fd0b4 }
+.pl :is(.rg-pile, .lines) > .pl-b { width: 100%; height: 27px; min-height: 0; border-radius: 5px; font-size: 13px }
+@media (pointer: coarse) { :is(.rg-pile, .lines) > :is(.fld, label), .pl :is(.rg-pile, .lines) > .pl-b { height: 44px; font-size: 15px !important } }
 /* piled up: lines in columns, standing ones side by side */
 .rg-pile { display: grid; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px 6px; align-content: start; min-width: 0 }
 .rg-ups { display: flex; flex-wrap: wrap; gap: 3px; height: 100%; min-width: 0 }
