@@ -20,7 +20,7 @@ const U = { zoom: 1, ppb: 12, bus: null, mark: null, view: 'arrange', t: 0, k: 0
 
 // ======================================================================= words and colours
 const nice = window.S88Settings.nice;
-const PAL = ['#b8740a', '#cf5522', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'], tint = c => `color-mix(in srgb, ${c} 17%, #fff)`, color = t => PAL[t % 8];
+const PAL = ['#a66808', '#c64e1c', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'], tint = c => `color-mix(in srgb, ${c} 17%, #fff)`, color = t => PAL[t % 8];
 const roleOf = tr => { const s = (tr.name + ' ' + (tr.patch && tr.patch.name)).toUpperCase(); return tr.mode === 3 ? 'drum' : tr.mode === 4 ? 'audio' : /BASS|SUB|ACID|CELLO/.test(s) ? 'bass' : /FLUTE|VIOLIN|SAX/.test(s) ? 'lead' : /SING|VOICE|VOCAL|CHOIR|SOPRANO|ALTO|TENOR/.test(s) ? 'voice' : /PAD|STRING|ORGAN|SWARM/.test(s) ? 'pad' : /LEAD|FLUTE|VIOLIN|SYNTH/.test(s) ? 'lead' : 'keys'; };
 const deep = (o, path) => path.reduce((x, k) => x == null ? x : x[k], o);
 let sayTimer = 0;
@@ -39,7 +39,7 @@ const plainly = s => String(s).replace(/\b[A-Z][A-Z0-9'&+-]*(?: [A-Z0-9][A-Z0-9'
 const say = said => {
   const s = plainly(said);
   $('.say')?.remove();
-  const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = place();
+  const e = h('div', { class: 'say', onclick: () => e.remove() }, h('span', null, s)), at = place();
   const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
   if (at) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
   else e.classList.add('alone');
@@ -48,8 +48,10 @@ const say = said => {
   const over = () => e.scrollHeight > e.clientHeight + 1;
   for (let size = base; size >= base * 0.8; --size) { e.style.fontSize = size + 'px'; if (!over()) break; }
   if (at && over()) Object.assign(e.style, { height: 'auto', minHeight: at.height + 'px' });
+  // (read aloud from an element that is always there: ui/keymaps.js)
+  KM()?.announce(s);
   clearTimeout(sayTimer);
-  sayTimer = setTimeout(() => e.remove(), Math.max(2600, String(s).length * 55));
+  sayTimer = setTimeout(() => e.remove(), Math.max(4000, String(s).length * 70));
 };
 /** a change to the song: by the command that makes it (A.editBy, ui/os/app/shell.js) */
 const edit = (ops, label, merge) => { const n = Doc.errors.length, ok = A.editBy(ops, label, merge); if (!ok && Doc.errors.length > n) say(msg('daw-that-can-t-be-done-here')); return ok; };

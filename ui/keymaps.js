@@ -273,20 +273,25 @@ function match(e) {
 }
 
 let liveEl = null;
+/** the one element whose words are read aloud. It is there from the start: words that come together with their element are often not read */
+function live() {
+  if (liveEl?.isConnected) return liveEl;
+  liveEl = document.getElementById('s88-live');
+  if (!liveEl) {
+    liveEl = document.createElement('div');
+    liveEl.id = 's88-live';
+    liveEl.className = 'where';
+    liveEl.setAttribute('role', 'status');
+    liveEl.setAttribute('aria-live', 'polite');
+    liveEl.setAttribute('aria-atomic', 'true');
+    document.body.append(liveEl);
+  }
+  return liveEl;
+}
+if (typeof document !== 'undefined') { if (document.body) live(); else document.addEventListener('DOMContentLoaded', live, { once: true }); }
 function announce(text) {
   if (typeof document === 'undefined' || !document.body || !text) return;
-  if (!liveEl || !liveEl.isConnected) {
-    liveEl = document.getElementById('s88-live');
-    if (!liveEl) {
-      liveEl = document.createElement('div');
-      liveEl.id = 's88-live';
-      liveEl.className = 'where';
-      liveEl.setAttribute('role', 'status');
-      liveEl.setAttribute('aria-live', 'polite');
-      liveEl.setAttribute('aria-atomic', 'true');
-      document.body.append(liveEl);
-    }
-  }
+  live();
   // Toggle text cleanly so repeated identical announcements still fire for screen readers
   const s = String(text);
   liveEl.textContent = '';

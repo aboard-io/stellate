@@ -53,9 +53,11 @@ try {
       await p.evaluate(t => window.S88Surface.page.g.say(t), words);
       const q = await p.locator('.say').evaluate(e => {
         const r = e.getBoundingClientRect(), bar = document.querySelector('.bar').getBoundingClientRect();
-        return { role: e.getAttribute('role'), over: r.bottom - bar.bottom, out: e.scrollHeight - e.clientHeight, left: r.left, right: innerWidth - r.right };
+        return { over: r.bottom - bar.bottom, out: e.scrollHeight - e.clientHeight, left: r.left, right: innerWidth - r.right };
       });
-      assert.equal(q.role, 'status');
+      // (read aloud from the one element that is always there, and not twice)
+      await p.waitForFunction(t => document.querySelector('#s88-live[role=status]').textContent === t, words);
+      assert.equal(await p.locator('.say[role=status]').count(), 0);
       assert.ok(q.over <= 0 && q.out <= 1 && q.left >= 0 && q.right >= 0, words + ': ' + JSON.stringify(q));
     }
     await p.locator('.say').click();
