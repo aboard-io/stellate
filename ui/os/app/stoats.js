@@ -7,13 +7,37 @@ const msg = /** @type {any} */ (window).S88L10n.t;
 /** @typedef {{ tile: string, count: number, chance: number }} Cell */
 const TRACK = 'STOATS', SOFT = 64, LOUD = 112;
 
-/** @type {any} */ let own = null, ownText = '', ours = null;
+/** @type {any} */ let own = null, ownText = '', ours = null, whole = null; // (whole: ours with the book)
 /** the game: ours, and the levels the song brings (game.make) */
 function game(song = M.song) {
   ours = ours || G.from(A.games.stoats);
-  const src = song?.labs?.stoats?.own ?? ''; if (!src) return ours;
+  const src = song?.labs?.stoats?.own ?? '', all = whole || ours; if (!src) return all;
   if (src !== ownText) { ownText = src; try { own = G.from(src).levels.map((/** @type {any} */ l) => ({ ...l, id: 'own_' + l.id, own: true })); } catch (e) { own = []; } }
-  return { ...ours, levels: ours.levels.concat(own) };
+  return { ...all, levels: all.levels.concat(own) };
+}
+/** the drums of a pattern in the book (ui/stoats/*.json), each with its actor */
+const DRUMS = /** @type {Record<string, string>} */ ({ kick: 'maud', snare: 'orrin', clap: 'alder', hat: 'tick', open: 'fenn', rim: 'nettie', bell: 'bram', tom: 'otto' });
+const GRID = /** @type {Record<string, { div: number, whole: number }>} */ ({ 16: { div: 1, whole: 16 }, 8: { div: 0, whole: 8 }, '8t': { div: 3, whole: 12 } }); // (whole: the steps of a whole note)
+/** the patterns of the book, once the room has read them @type {Map<string, any>} */ const book = new Map();
+/** @type {Record<string, any>} */ let mixes = {};
+/** a pattern of the book as a level. Every path begins bare, and the time straight: the player builds all of it
+ *  @param {any} p @param {any} family */
+function fromBook(p, family) {
+  const { div, whole } = GRID[p.grid || '16'], [num, den] = (p.metre || '4/4').split('/').map(Number), triple = den === 8 && div === 3;
+  const goal = /** @type {Record<string, string>} */ ({}), blank = /** @type {Record<string, string>} */ ({});
+  let len = 1; for (const [k, row] of Object.entries(p.drums)) { const r = goal[DRUMS[k]] = String(row).replace(/\s/g, ''), n = G.row(ours, r); if (n.at(-1)?.tile !== 'burrow') len = Math.max(len, n.length); }
+  for (const who of Object.keys(goal)) blank[who] = '.'.repeat(len);
+  const bar = triple ? num : num * whole / den, beat = triple ? 3 : whole / 4, parts = p.groups || Array(Math.ceil(bar / beat)).fill(beat);
+  return { id: p.id, name: p.id.replace(/-/g, ' ').toUpperCase(), title: p.name, book: true, family: family.id, goal, start: blank, names: Object.fromEntries(Object.entries(p.names || {}).map(([k, v]) => [DRUMS[k], v])),
+    div, bar, len, groups: parts, metre: p.metre || '4/4', meter: triple ? { num: num / 3, den: 4 } : { num, den },
+    set: { tempo: p.tempo, shuffle: p.swing ? Math.round((p.swing - 50) * 4) : 0, found: 0, kit: p.kit || family.kit, sky: p.sky || family.sky } };
+}
+/** take in the book: { kits, families }, as text, so that a room in a page of its own can hand it over */
+function learn(/** @type {string} */ src) {
+  ours = ours || G.from(A.games.stoats); const read = JSON.parse(src); mixes = read.kits || mixes;
+  for (const f of read.families || []) for (const p of f.patterns) book.set(p.id, fromBook(p, f));
+  whole = { ...ours, levels: ours.levels.concat([...book.values()]) };
+  return book.size;
 }
 const levelOf = (/** @type {any} */ song, /** @type {string} */ id) => game(song).levels.find((/** @type {any} */ l) => l.id === id) || null;
 const size = (/** @type {string} */ name) => game().tiles.find((/** @type {any} */ t) => t.name === name)?.set.strength ?? 0;
@@ -26,6 +50,8 @@ const HEIGHT = ['bram', 'fenn', 'tick', 'nettie', 'alder', 'orrin', 'otto', 'mau
 const STANDARD = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL'];
 /** whose drum a pad is @param {any} tr @param {number} pad @returns {string} */
 function who(tr, pad) {
+  // (the levels' own track has every kind of drum in its own place, whatever it is called)
+  if (tr.name === TRACK && pad < 8) return game().actors.find((/** @type {any} */ a) => a.plays === STANDARD[pad]).id;
   const name = String(tr.kit?.[pad]?.name || STANDARD[pad] || '').toUpperCase(), plays = (TRADES.find(([, r]) => r.test(name)) || ['TOM'])[0];
   return game().actors.find((/** @type {any} */ a) => a.plays === plays).id;
 }
@@ -121,7 +147,7 @@ function near(/** @type {any} */ song, /** @type {any} */ level, /** @type {numb
     });
   }
   for (const n of want.values()) out.missing.push({ pad: n.n, s: n.s });
-  if (Math.abs(out.shuffle) <= 6) out.shuffle = 0;
+  if (Math.abs(out.shuffle) <= (level.book ? 16 : 6)) out.shuffle = 0; // (by ear: four per cent either way)
   out.done = out.right === out.of && !out.extra.length && !out.paths.length && !out.shuffle;
   return out;
 }
@@ -150,16 +176,28 @@ function place(/** @type {any} */ song = M.song) {
   const l = level(song), t = song.tracks.findIndex((/** @type {any} */ x) => x.mode === 3 && x.name === TRACK); if (!l || t < 0) return null;
   const p = song.tracks[t].patterns.findIndex((/** @type {any} */ x) => x.name === l.name.slice(0, 16)); return p < 0 ? null : { t, p };
 }
-/** the level heard by itself at its own tempo, for the room that is open: yours, or the pattern as it should be. Nothing is written */
-function listen(on = false, goal = false) {
+/** a level's paths, so many times round with every path out to that length, then as much silence: it can be stopped in peace
+ *  @param {any} tr @param {any} l @param {number} rounds @param {string} only an actor, or '' for all of them */
+function heard(tr, l, rounds, only) {
+  const b = beat(tr, l.goal), notes = /** @type {any[]} */ ([]), end = b.len * rounds, pad = only ? padOf(tr, only) : -1;
+  for (const n of b.notes) if (!only || n.n === pad) for (let s = n.s; s < end; s += b.padSteps?.[n.n] || b.len) notes.push({ ...n, s });
+  return { len: end + b.len, padSteps: [], notes: notes.sort((a, c) => a.s - c.s || a.n - c.n) };
+}
+/** the level heard by itself at its own tempo, for the room that is open: yours, or the pattern as it should be. Nothing is written.
+ *  rounds: the pattern so many times and then silence; only: one actor's drum; slow: at three fifths of the tempo
+ *  @param {boolean} [on] @param {boolean} [goal] @param {{ rounds?: number, only?: string, slow?: boolean }} [how] */
+function listen(on = false, goal = false, { rounds = 0, only = '', slow = false } = {}) {
   const at = on ? place() : null, l = level();
   A.audition.hold('stoats', at && l && { ...at, pat: M.song.tracks[at.t].patterns[at.p], stays: true, play: (/** @type {any} */ song) => {
     const now = place(song), lv = level(song); if (!now || !lv) return song;
     const { t, p } = now, rest = (/** @type {any[]} */ pats) => song.tracks.map((/** @type {any} */ _, /** @type {number} */ i) => i === t ? p : -1).slice(0, Math.max(pats.length, t + 1));
-    return { ...song, bpm: lv.set.tempo || song.bpm, swing: 50, meter: { num: 4, den: 4 },
+    const right = (/** @type {any} */ tr, /** @type {any} */ q) => rounds ? heard(tr, lv, rounds, only) : { padSteps: [], ...beat(tr, only ? { [only]: lv.goal[only] } : lv.goal), ...(only ? { len: q.len } : {}) };
+    return { ...song, bpm: Math.max(20, Math.round((lv.set.tempo || song.bpm) * (slow ? 0.6 : 1))), swing: 50, meter: { num: 4, den: 4, ...lv.meter }, tempo: [],
+      // (a song goes round by its sections: one here that lasts longer than anybody will listen, so no path is cut short)
+      sections: song.sections?.length ? [{ on: 1, scene: song.sections[0].scene, bars: 256, repeat: 64 }] : [],
       scenes: song.scenes.map((/** @type {any} */ sc) => ({ ...sc, pats: rest(sc.pats), padMute: [] })),
       tracks: song.tracks.map((/** @type {any} */ tr, /** @type {number} */ i) => i !== t ? tr.mute && !tr.solo ? tr : { ...tr, mute: 1, solo: 0 }
-        : { ...tr, cur: p, mute: 0, solo: 0, ...(goal ? { shuffle: lv.set.shuffle || 0, patterns: tr.patterns.map((/** @type {any} */ q, /** @type {number} */ k) => k === p ? { ...q, padSteps: [], ...beat(tr, lv.goal) } : q) } : {}) }) };
+        : { ...tr, cur: p, mute: 0, solo: 0, ...(goal ? { shuffle: lv.set.shuffle || 0, patterns: tr.patterns.map((/** @type {any} */ q, /** @type {number} */ k) => k === p ? { ...q, ...right(tr, q) } : q) } : {}) }) };
   } });
 }
 
@@ -180,10 +218,16 @@ const rowOk = (/** @type {any} */ c, /** @type {any} */ a) => {
   try { const r = G.row(game(c.s), a.row ?? ''); return r.length ? '' : msg('stoats-bad-row'); } catch (e) { return String(/** @type {any} */ (e).message); }
 };
 // (the first eight, the same trades in the same places in every kit: a level keeps its beat when another level changes the kit)
-const kitNamed = (/** @type {string} */ name) => { const p = /** @type {any} */ (window).S88Library?.named(A.L?.presets?.kits || /** @type {any} */ (window).S88L?.presets?.kits || [], name); return p?.kit ? p.kit.slice(0, 8).map((/** @type {any} */ q, /** @type {number} */ k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) : null; };
+const kitNamed = (/** @type {string} */ name) => { if (mixes[name]) return kitMixed(mixes[name]); const p = /** @type {any} */ (window).S88Library?.named(A.L?.presets?.kits || /** @type {any} */ (window).S88L?.presets?.kits || [], name); return p?.kit ? p.kit.slice(0, 8).map((/** @type {any} */ q, /** @type {number} */ k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) : null; };
+/** a kit of the book's own: a drum of the library in each place, as 'its kit: its name or number' */
+function kitMixed(/** @type {Record<string, string>} */ mix) {
+  const all = A.L?.presets?.kits || /** @type {any} */ (window).S88L?.presets?.kits || [], places = Object.fromEntries(Object.entries(DRUMS).map(([k, id]) => [game().actors.find((/** @type {any} */ a) => a.id === id).plays, mix[k]]));
+  const kit = STANDARD.map((n, k) => { const [from, name] = places[n].split(': '), p = /** @type {any} */ (window).S88Library?.named(all, from)?.kit, q = p && (p[Number(name)] || p.find((/** @type {any} */ x) => x.name === name)); return q && M.patch(Object.assign({ note: 36 + k }, A.clone(q))); });
+  return kit.every(Boolean) ? kit : null;
+}
 const labs = (/** @type {any} */ s, /** @type {any} */ value) => O.get(s, ['labs']) ? O.set(['labs', 'stoats'], value) : O.set(['labs'], { stoats: value });
 const known = (/** @type {any} */ c, /** @type {any} */ a) => a.id === 'own' || levelOf(c.s, a.id) ? (a.id !== 'own' && !c.s.tracks.some((/** @type {any} */ x) => x.mode === 3 && x.name === TRACK) && c.s.tracks.length >= A.maxTracks() ? msg('stoats-no-room') : '')
-  : msg('stoats-which-level', { levels: ['own', ...game(c.s).levels.map((/** @type {any} */ l) => l.id)].join(', ') });
+  : msg('stoats-which-level', { levels: ['own', ...game(c.s).levels.filter((/** @type {any} */ l) => !l.book).map((/** @type {any} */ l) => l.id), ...(book.size ? [...book.keys()].slice(0, 3).concat('…') : [])].join(', ') });
 const drums = (/** @type {any} */ c, /** @type {() => number} */ r) => { const l = c.s.tracks.map((/** @type {any} */ t, /** @type {number} */ i) => t.mode === 3 ? i : -1).filter((/** @type {number} */ i) => i >= 0); return l.length ? l[Math.floor(r() * l.length)] : -1; };
 
 C.defs('stoats', [
@@ -214,19 +258,23 @@ C.defs('stoats', [
       const s = c.s, was = state(s), at = place(s), kept = { ...was.shuffles, ...(at ? { [was.level]: s.tracks[at.t].shuffle || 0 } : {}) };
       if (a.id === 'own') return was.level ? [labs(s, { ...was, level: '', shuffles: kept })] : [];
       const l = levelOf(s, a.id), t0 = s.tracks.findIndex((/** @type {any} */ x) => x.mode === 3 && x.name === TRACK), t = t0 < 0 ? s.tracks.length : t0, kit = kitNamed(l.set.kit), ops = /** @type {any[]} */ ([]);
+      const div = l.div ?? 1, fresh16 = (/** @type {any} */ tr) => Object.assign(E.newPattern(name, 16), beat(tr, startOf(l)), l.len ? { len: l.len } : {});
       const name = l.name.slice(0, 16), found = l.set.found ?? l.set.shuffle ?? 0, fresh = a.again || kept[a.id] == null, shuffle = fresh ? found : kept[a.id];
       if (t0 < 0) { // (its own drum track, resting in every part of the song)
         const drums = kit || STANDARD.map((n, k) => M.patch({ name: n, note: 36 + k }));
-        const tr = E.addTrack(s, { name: TRACK, mode: 3, level: 90, kit: drums, shuffle })[0].items[0];
-        tr.patterns = [Object.assign(E.newPattern(name, 16), beat(tr, startOf(l)))]; tr.cur = 0;
+        const tr = E.addTrack(s, { name: TRACK, mode: 3, level: 90, kit: drums, shuffle, div })[0].items[0];
+        tr.patterns = [fresh16(tr)]; tr.cur = 0;
         ops.push(O.insert(['tracks'], t, tr), ...s.scenes.map((/** @type {any} */ sc, /** @type {number} */ k) => O.set(['scenes', k, 'pats'], sc.pats.concat(Array(Math.max(0, t - sc.pats.length)).fill(-1), [-1]))));
       } else {
         const tr = s.tracks[t], k = tr.patterns.findIndex((/** @type {any} */ q) => q.name === name), base = kit ? { ...tr, kit } : tr;
-        if (k < 0 && tr.patterns.length >= E.PATTERNS_MAX) return [];
+        // (a pattern of the book that was opened and left bare gives up its place. With no place left, the oldest goes)
+        const bare = l.book && k < 0 ? tr.patterns.findIndex((/** @type {any} */ q) => !q.notes.length) : -1, full = tr.patterns.length >= E.PATTERNS_MAX, to = k >= 0 ? k : bare >= 0 ? bare : full ? l.book ? 0 : -1 : tr.patterns.length;
+        if (to < 0) return [];
         if (kit && kit.map((/** @type {any} */ q) => q.name).join() !== (tr.kit || []).map((/** @type {any} */ q) => q.name).join()) ops.push(O.set(['tracks', t, 'kit'], kit));
-        if (k < 0) ops.push(O.insert(['tracks', t, 'patterns'], tr.patterns.length, Object.assign(E.newPattern(name, 16), beat(base, startOf(l)))));
-        else if (a.again) ops.push(O.set(['tracks', t, 'patterns', k], { ...E.newPattern(name, 16), ...beat(base, startOf(l)) }));
-        if (tr.cur !== (k < 0 ? tr.patterns.length : k)) ops.push(O.set(['tracks', t, 'cur'], k < 0 ? tr.patterns.length : k));
+        if (to === tr.patterns.length) ops.push(O.insert(['tracks', t, 'patterns'], to, fresh16(base)));
+        else if (k < 0 || a.again) ops.push(O.set(['tracks', t, 'patterns', to], fresh16(base)));
+        if (tr.cur !== to) ops.push(O.set(['tracks', t, 'cur'], to));
+        if ((tr.div ?? 1) !== div) ops.push(O.set(['tracks', t, 'div'], div));
         if ((tr.shuffle || 0) !== shuffle) ops.push(O.set(['tracks', t, 'shuffle'], shuffle));
       }
       if (!ops.length && was.level === a.id && was.shuffles?.[a.id] === shuffle) return []; // (open already)
@@ -239,8 +287,8 @@ C.defs('stoats', [
     run(/** @type {any} */ c, /** @type {any} */ a) {
       const s = c.s, at = /** @type {any} */ (place(s)), k = a.scene ?? A.playingScene(), from = s.tracks[at.t], pat = E.ownPattern(s, A.clone(from.patterns[at.p])); if (!s.scenes[k]) return [];
       const was = keptAt(s), t = was < 0 ? s.tracks.length : was, ops = /** @type {any[]} */ ([]), rest = (/** @type {number[]} */ pats) => pats.concat(Array(Math.max(0, t + 1 - pats.length)).fill(-1));
-      if (was < 0) { const tr = E.addTrack(s, { name: pat.name, mode: 3, level: from.level, kit: A.clone(from.kit), shuffle: from.shuffle || 0 })[0].items[0]; tr.patterns = [pat]; tr.cur = 0; ops.push(O.insert(['tracks'], t, tr)); }
-      else ops.push(O.insert(['tracks', t, 'patterns'], s.tracks[t].patterns.length, pat), O.set(['tracks', t, 'shuffle'], from.shuffle || 0));
+      if (was < 0) { const tr = E.addTrack(s, { name: pat.name, mode: 3, level: from.level, kit: A.clone(from.kit), shuffle: from.shuffle || 0, div: from.div ?? 1 })[0].items[0]; tr.patterns = [pat]; tr.cur = 0; ops.push(O.insert(['tracks'], t, tr)); }
+      else ops.push(O.insert(['tracks', t, 'patterns'], s.tracks[t].patterns.length, pat), O.set(['tracks', t, 'shuffle'], from.shuffle || 0), O.set(['tracks', t, 'div'], from.div ?? 1));
       s.scenes.forEach((/** @type {any} */ sc, /** @type {number} */ i) => { if (was >= 0 && i !== k) return; const pats = rest(sc.pats); if (i === k) pats[t] = was < 0 ? 0 : s.tracks[t].patterns.length; ops.push(O.set(['scenes', i, 'pats'], pats)); });
       return ops;
     } },
@@ -263,5 +311,5 @@ function gameNo(/** @type {any} */ a) {
   return odd ? msg('stoats-make-odd', { name: odd.id || odd.name, actors: mine.actors.map((/** @type {any} */ x) => x.id).join(', ') }) : '';
 }
 
-A.stoats = { game, view, text, put, beat, startOf, near, late, sounds, who, padOf, level, place, state, listen, sizeOf, TRACK, HEIGHT };
+A.stoats = { game, learn, DRUMS, view, text, put, beat, startOf, near, late, sounds, who, padOf, level, place, state, listen, sizeOf, TRACK, HEIGHT };
 })();

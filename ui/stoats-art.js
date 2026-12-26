@@ -58,6 +58,16 @@ const HEAD = [
   'DFFCCCCCC',
   '.DFCCCC..',
 ];
+// the same head turned to whoever is making that sound, ears up
+const FACE = [
+  'DD.....DD',
+  'DPF...FPD',
+  'DPFFFFFPD',
+  '.FEFFFEF.',
+  'DFFFFFFFD',
+  'DFCCNCCFD',
+  '.DCCCCCD.',
+];
 const BODY = [
   '.DFCCC..',
   '.DFCCC..',
@@ -74,6 +84,7 @@ const LEGS = {
   land: ['..BBAAAA.', '.BB...AAA', 'BB.....AA', 'B......AAA'],
   under: ['..BBAAA..', '.BBB.AA..', '.BB..AA..', '....AAAA.'],
   push: ['..AAABBB.', '.AAA..BBB', 'AAA....BB', 'AA.......'],
+  tap: ['..BBAAA..', '..BB..AA.', '..BB...AA', '..BBB....'],
   fly: ['.AAAABBBB', 'AAA....BBB', 'AA.......B', '..........'],
 };
 const LOOK = {
@@ -118,7 +129,7 @@ const TURN = { carry: -1.05, up: -1.75, half: -0.5, hit: 0.35, after: 0.1 };
 /** one picture of a stoat. leg: a key of LEGS (and `swap`); arm: a key of TURN; lift: how far off the ground; tail 0 to 2
  *  @param {string} who @param {{ leg?: string, swap?: boolean, arm?: string, lift?: number, tail?: number, blink?: boolean, winter?: boolean, wave?: number }} o */
 function stoat(who, o = {}) {
-  const k = LOOK[who], p = new Px(SIZE.w, SIZE.h), fur = o.winter ? WINTER : SUMMER[k.fur], [dark, mid, light] = fur, lean = o.leg && o.leg !== 'stand' ? 1 : 0;
+  const k = LOOK[who], p = new Px(SIZE.w, SIZE.h), fur = o.winter ? WINTER : SUMMER[k.fur], [dark, mid, light] = fur, lean = o.leg && !['stand', 'tap'].includes(o.leg) ? 1 : 0;
   const pal = { F: mid, D: dark, L: light, C: '#fff1d0', K: '#d9bf97', E: o.blink ? dark : '#1a1016', N: '#1a1016', P: '#f0a48a', A: mid, B: dark };
   if (o.winter) { pal.C = '#ffffff'; pal.K = '#cfd8e4'; }
   const wide = k.wide || 0, body = k.short ? BODY.slice(0, BODY.length - k.short) : BODY, foot = SIZE.foot - (o.lift || 0), x = SIZE.x - 5 - Math.floor(wide / 2);
@@ -145,8 +156,10 @@ function stoat(who, o = {}) {
     for (let i = 0; i < 12; ++i) { const y = neck + 1 + Math.round(Math.sin(i / 2.2 + f * 1.6) * 1.4 + i * (lean ? 0.1 : 0.55)), c = i % 4 < 2 ? c1 : '#fff1d0'; p.box(x - i, y, 1, 3, c); }
   }
   // head
-  p.rows(x + Math.ceil(wide / 2) + lean, top, HEAD, pal);
-  hat(p, k.hat, x + Math.ceil(wide / 2) + lean, top + 1, k.cloth);
+  const hx = x + Math.ceil(wide / 2) + lean, turned = o.head === 'back' ? HEAD.map(q => [...q].reverse().join('')) : o.head === 'face' ? FACE : HEAD;
+  p.rows(hx - (o.head ? 1 : 0), top - (o.head === 'back' ? 1 : 0), turned, pal);
+  // (a hat sits further back on a head that listens, and the ears are out in front of it)
+  hat(p, k.hat, hx - (o.head ? 1 : 0), top + (o.head ? 0 : 1), k.cloth); if (o.head === 'face') p.rows(hx - 1, top, FACE.slice(0, 2), pal);
   // the arm, and what is in it
   const arm = o.arm || 'carry', low = ['bellows', 'cracker'].includes(k.tool) && arm === 'carry', turn = low ? 0.35 : TURN[arm], sx = x + 4 + wide + lean, sy = neck + 2;
   const reach = low ? [3, 4] : { carry: [4, 2], up: [1, -2], half: [4, -1], hit: [5, 2], after: [4, 3] }[arm];
@@ -156,15 +169,18 @@ function stoat(who, o = {}) {
 /** the pictures of a stoat on the move, in order over two paces, and how it swings */
 const STRIDE = [['land', false, 0], ['under', false, 0], ['push', true, 1], ['fly', true, 3], ['land', true, 0], ['under', true, 0], ['push', false, 1], ['fly', false, 3]];
 const ARMS = ['carry', 'up', 'half', 'hit', 'after'];
+/** and how it listens: to whoever is making that sound, a foot that taps, over its shoulder, with its eyes shut */
+const EARS = [{ head: 'face' }, { head: 'face', leg: 'tap', tail: 1 }, { head: 'back', tail: 1 }, { head: 'face', blink: true, tail: 2 }, { head: 'back', leg: 'tap', tail: 2 }];
 /** all of them on one sheet: a row for each stoat, first standing, then its stride with each arm */
 function sheet(winter) {
-  const who = Object.keys(LOOK), wide = 2 + STRIDE.length * ARMS.length, p = document.createElement('canvas'); p.width = wide * SIZE.w; p.height = who.length * SIZE.h; const g = p.getContext('2d');
+  const who = Object.keys(LOOK), wide = 2 + STRIDE.length * ARMS.length + EARS.length, p = document.createElement('canvas'); p.width = wide * SIZE.w; p.height = who.length * SIZE.h; const g = p.getContext('2d');
   who.forEach((id, r) => {
     const put = (i, o) => g.drawImage(canvas(stoat(id, { winter, ...o })), i * SIZE.w, r * SIZE.h);
     put(0, { arm: 'carry' }); put(1, { arm: 'carry', blink: true, tail: 1 });
     ARMS.forEach((arm, a) => STRIDE.forEach(([leg, swap, lift], s) => put(2 + a * STRIDE.length + s, { leg, swap, lift, arm, tail: [0, 0, 1, 2][s % 4], wave: s })));
+    EARS.forEach((o, n) => put(2 + ARMS.length * STRIDE.length + n, o));
   });
-  return { el: p, who, at: (id, stride, arm) => ({ x: (stride < 0 ? -1 - stride : 2 + ARMS.indexOf(arm) * STRIDE.length + stride) * SIZE.w, y: who.indexOf(id) * SIZE.h, w: SIZE.w, h: SIZE.h }) };
+  return { el: p, who, at: (id, stride, arm) => ({ x: (stride < -2 ? ARMS.length * STRIDE.length - 1 - stride : stride < 0 ? -1 - stride : 2 + ARMS.indexOf(arm) * STRIDE.length + stride) * SIZE.w, y: who.indexOf(id) * SIZE.h, w: SIZE.w, h: SIZE.h }) };
 }
 
 // ---------------------------------------------------------------- what they hit
@@ -218,6 +234,9 @@ function thing(who, tile, o = {}) {
   const p = new Px(THING.w, THING.h), n = o.count || 1, chance = o.chance ?? 100;
   if (n === 1) draw(p, who, tall(who, tile), THING.x, THING.foot, o.state);
   else { const h = Math.round(tall(who, tile) * 0.55) + 1, step = Math.min(7, 22 / n); for (let i = 0; i < n; ++i) { const one = new Px(THING.w, THING.h); draw(one, who, Math.max(4, h - Math.floor(n / 4)), Math.round(THING.x + (i - (n - 1) / 2) * step), THING.foot, o.state, true); one.outline(INK); p.paste(one, 0, 0); } }
+  // (written over it as in music: an accent over a loud one, brackets round a soft one. Its size is not the only sign)
+  if (tile === 'loud') p.rows(THING.x - 4, THING.foot - tall(who, tile) * (n > 1 ? 0.55 : 1) - 9, ['yyy......', '.yyyy....', '...yyyyy.', '.....yyyy', '...yyyyy.', '.yyyy....', 'yyy......'], { y: '#ffe08a' });
+  if (tile === 'soft') { const side = n === 1 ? 9 : 14; p.rows(THING.x - side - 1, THING.foot - 9, ['.y', 'y.', 'y.', 'y.', 'y.', 'y.', '.y'], { y: '#fff6e0' }); p.rows(THING.x + side, THING.foot - 9, ['y.', '.y', '.y', '.y', '.y', '.y', 'y.'], { y: '#fff6e0' }); }
   p.outline(INK);
   if (chance >= 100) return p;
   // (let down into the hole: the less likely, the less of it shows)
@@ -342,5 +361,5 @@ function trunk(s, h, from, to) {
   return p;
 }
 
-root.S88StoatsArt = { SKY, sky, clouds, hills, ground, trunk,  Px, canvas, weave, hash, ridge, stoat, sheet, STRIDE, ARMS, SIZE, LOOK, INK, thing, mole, burrow, label, THING, TALL, BARK, WOOD };
+root.S88StoatsArt = { SKY, sky, clouds, hills, ground, trunk,  Px, canvas, weave, hash, ridge, stoat, sheet, STRIDE, ARMS, EARS, SIZE, LOOK, INK, thing, mole, burrow, label, THING, TALL, BARK, WOOD };
 })(window);
