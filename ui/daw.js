@@ -409,8 +409,14 @@ function padEffect(t, pad) {
 function effectMenu(el, at, add = (name, group) => { if (addEffect(at, name, group)) paint(); }) {
   const known = new Set(GOOD.flatMap(g => g[1])), item = (name, group) => ({ label: nice(name), go: () => add(name, group) });
   menu(el, [...GOOD.flatMap(([g, l]) => [{ head: g }, ...l.filter(offered).map(x => item(x, g))]), '-',
-    at.t != null && { label: msg('fxface-make-room') + '…', note: msg('fxface-make-room-tip'), go: () => roomFor(at.t, el) },
+    at.t != null && { label: msg('fxface-make-room'), note: msg('fxface-make-room-tip'), go: () => roomFor(at.t, el) },
     { label: msg('daw-all-the-others'), go: () => menu(el, M.offeredInserts().filter(y => !known.has(y.name)).map(y => item(y.name))) }].filter(Boolean), { label: msg('daw-effects') });
+}
+/** another effect that every track can send to: which one, and then it has a strip. A place that stands empty is used first */
+function sharedMenu(el) {
+  const slots = S().fx || [], free = slots.findIndex(f => f.type === 'OFF');
+  const add = value => { if (free >= 0 ? act('fx.type', { k: free, value }) : act('fx.add', { value })) paint(); };
+  menu(el, M.FX_TYPES.flatMap((name, i) => name === 'OFF' ? [] : [{ label: nice(name), go: () => add(i) }]), { label: msg('mixer-add-shared') });
 }
 /** a setting under its whole name, and its value in hertz, decibels or milliseconds, where the effect says what they are: [setting, options] */
 function inUnits(x, q, k, o) {
@@ -656,7 +662,7 @@ const meterMenu = el => {
   ...theoryDoor('rhythm', msg('theory-more-rhythms'))], { label: msg('meter-title') });
 };
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

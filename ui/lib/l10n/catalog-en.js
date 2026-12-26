@@ -9286,6 +9286,7 @@ dock-tracks = Tracks
 dock-two = { $of } · { $name }
 dock-whole = Fill the window
 mixer-add-group = Add group
+mixer-add-shared = Add a shared effect
 mixer-all-channels = All channels
 mixer-more = More for the mixer
 mixer-output = Output

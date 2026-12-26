@@ -5,7 +5,7 @@
 // shows what the strips do not: the console and its room, where each track goes, and the groups' levels. Defines window.S88DawMixer: a function of the page's helpers (g).
 (function () {
 'use strict';
-const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu, slider, fader, range } = P;
+const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, P = W.S88Plain, SI = W.S88SynthIcons, { h, icon, menu, fader, range } = P;
 const S = () => M.song, busy = x => !!x && x.type !== 'OFF';
 const T = W.S88DawTracks, { INK, toLevel, toUp, dbText } = T;
 /** the rows of a strip that a hand may put away */
@@ -13,7 +13,7 @@ const KEPT = 's88_mixer';
 let rows = {};
 try { rows = JSON.parse(localStorage.getItem(KEPT)) || {}; } catch { /* (none kept) */ }
 /** px: a row of an effect or a send, what is always there, and the least a fader has */
-const ROW = 24, TALL = 45, REST = 183, LEAST = 72;
+const ROW = 24, SEND = 30, TALL = 45, REST = 183, LEAST = 72;
 /** where a fader's numbers are */
 const MARKS = [0, -6, -12, -24, -48];
 
@@ -21,6 +21,8 @@ W.S88DawMixer = g => {
 const { U, nice, color, tint, act, paint, TR } = g, R = W.S88DawMixing(g);
 /** how many places for effects every strip has: one more than the most that any of them has. And how high a row is */
 let places = 1, row = ROW;
+/** a send is a bar with its name in it, as Pan is */
+const tall = () => row === TALL ? TALL + 6 : SEND;
 const shared = () => (S().fx || []).map((f, i) => ({ f, i })).filter(q => busy(q.f));
 
 /** one effect of a strip: its light, and its name, which opens it */
@@ -42,10 +44,12 @@ function inserts(list, at, name) {
 }
 /** how much goes to each of the shared effects */
 function sends(q, path, name) {
-  return h('div', { class: 'mxr snd', style: { height: shared().length * row + 'px' } }, shared().map(({ f, i }) => {
+  return h('div', { class: 'mxr snd', style: { height: shared().length * tall() + 'px' } }, shared().map(({ f, i }) => {
     const to = nice(f.type), id = path.join('.') + '.sends.' + i;
-    return h('div', { class: 'mxs' }, h('span', { 'aria-hidden': 'true', title: to }, whole(to, row === TALL ? 14 : 7)), slider({ id, song: id, label: msg('mixer-send-of', { name, to }), value: q.sends?.[i] || 0, def: 0, max: 100, color: INK,
-      format: v => dbText(v), about: to, set: g.set([...path, 'sends', i], 'SEND'), done: paint }));
+    const e = range({ id, song: id, label: to, about: msg('mixer-send-of', { name, to }), value: q.sends?.[i] || 0, def: 0, max: 100, color: INK,
+      format: v => dbText(v), short: v => v > 0.02 ? dbText(v).replace(/\s*dB$/, '').replace(/[.,]\d+$/, '') : '', set: g.set([...path, 'sends', i], 'SEND'), done: paint });
+    e.setAttribute('aria-label', msg('mixer-send-of', { name, to }));
+    return h('div', { class: 'mxs' }, e);
   }));
 }
 /** the fader, its numbers and its meter, and under them the level it stands at */
@@ -65,7 +69,7 @@ function strip(o, show) {
   const own = e => !e.target.closest('button, .rg'), blank = (n, cls = '') => h('div', { class: 'mxr ' + cls, style: { height: n + 'px' } });
   return h('div', { class: 'mxst' + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.name, 'data-strip': o.id, 'data-card': o.id, style: { '--c': o.c, '--tint': tint(o.c) },
     onclick: e => { if (own(e)) o.choose(); }, ondblclick: e => { if (own(e)) o.open(); }, oncontextmenu: e => { if (!o.more || e.defaultPrevented) return; e.preventDefault(); o.more(e.currentTarget.querySelector('.foot')); } },
-  o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(places * row)), show.snd && (o.snd || blank(shared().length * row)),
+  o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(places * row)), show.snd && (o.snd || blank(shared().length * tall())),
   o.pan || h('div', { class: 'mxr panr' }), h('div', { class: 'keys' }, o.keys || ''), ...level(o),
   h('button', { type: 'button', class: 'foot', 'data-k': 'st' + o.id, 'aria-pressed': String(!!o.on), title: o.title || o.name, onclick: o.choose, ondblclick: o.open }, icon(o.sign, 15), h('span', null, o.name)));
 }
@@ -118,7 +122,7 @@ function draw(box) {
   places = Math.min(M.MAX_INSERTS, 1 + Math.max(...[...S().tracks, ...S().groups || []].map(q => (q.inserts || []).filter(busy).length)));
   row = small ? TALL : ROW;
   // (the sends are there where the faders are still tall with them)
-  const show = { ins: rows.ins ?? (small || high - REST - places * ROW > LEAST), snd: all > 0 && (rows.snd ?? (small || high - REST - (places + all) * ROW > LEAST + 40)) };
+  const show = { ins: rows.ins ?? (small || high - REST - places * ROW > LEAST), snd: all > 0 && (rows.snd ?? (small || high - REST - places * ROW - all * SEND > LEAST + 40)) };
   seen = show;
   if (U.console) {
     const body = h('div', { class: 'body', 'data-scroll': 'console' });
@@ -148,8 +152,8 @@ function tools() {
   const all = shared().length;
   if (U.console) return [button('console', msg('daw-console'), true, msg('mixer-console-about'), () => { U.console = false; paint(); })];
   return [button('ins', msg('mixer-effects'), seen.ins, msg('mixer-show-effects'), () => turn('ins', seen.ins)), all > 0 && button('snd', msg('mixing-sends'), seen.snd, msg('mixer-show-sends'), () => turn('snd', seen.snd)),
-    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: e => menu(e.currentTarget, [
-      { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-add-group'), go: () => act('group.add', {}) }], { label: msg('mixer-more') }) }, icon('more', 18))];
+    h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: ({ currentTarget: el }) => menu(el, [
+      { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-add-group'), go: () => act('group.add', {}) }, (S().fx || []).length < M.MAX_FX && { label: msg('mixer-add-shared'), go: () => g.sharedMenu(el) }], { label: msg('mixer-more') }) }, icon('more', 18))];
 }
 return { draw, tools, says: () => [seen.ins, seen.snd, !!U.console, shared().length].join() };
 };
