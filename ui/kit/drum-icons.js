@@ -52,14 +52,14 @@ const T = {
 /** what a drum may be called, the plainest word last: the first that fits is it @type {[RegExp, string][]} */
 const CALLED = [
   [/\bbrush\b(?!.*\b(kick|clap|hat|tom|ride|rim)\b)/, 'brush'],
+  [/\bride\b/, 'ride'],
   [/\b(sleigh|jingle|tambourine|tamb|riq)\b/, 'tambourine'],
   [/\btriangle\b/, 'triangle'],
   [/\b(finger cymbals|bell tree|chimes?|bells?|agogo|kenong|kethuk|kempyang)\b/, 'bell'],
   [/\bcowbell\b/, 'cowbell'],
   [/\b(gong|kempul|suwukan|tam-?tam)\b/, 'gong'],
-  [/\bopen\b(?!.*\b(conga|bongo|cuica)\b)/, 'open'],
+  [/\b(ohh|open)\b(?!.*\b(conga|bongo|cuica|toms?|rim|tone|snare|triangle|surdo)\b)/, 'open'],
   [/\b(hat|hihat|hi-hat|hh|chh|pedal hat)\b/, 'hat'],
-  [/\bride\b/, 'ride'],
   [/\b(crash|cymbal|splash|china)\b/, 'crash'],
   [/\b(rim|side ?stick|cross ?stick|rimshot)\b/, 'rim'],
   [/\b(snare|sd|snr)\b/, 'snare'],

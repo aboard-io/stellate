@@ -164,9 +164,8 @@ function ownStep(was, ops, inv) {
     const next = O.apply(now, O.clone(op));
     if (op.op === 'set' && op.path.length && op.value && typeof op.value === 'object') {
       // (what this edit itself changed is the person's, wherever it is)
-      const own = O.get(/** @type {NonNullable<typeof Doc.atRest>} */ (Doc.atRest)(next), op.path), done = O.diff(O.get(now, op.path), op.value);
-      if (own === undefined) { if (done.every(d => d.path.length)) op.value = undefined; }
-      else op.value = O.applyAll(O.clone(own), O.clone(done));
+      const own = O.get(/** @type {NonNullable<typeof Doc.atRest>} */ (Doc.atRest)(next, true), op.path), done = O.diff(O.get(now, op.path), op.value);
+      if (own !== undefined) op.value = O.applyAll(O.clone(own), O.clone(done));
     }
     now = next;
   }
@@ -336,7 +335,7 @@ let open = null;
 let look = null;
 let taking = false, away = 0, songs = 0, looks = 0;
 Doc.here = null; // set by the page: () => (() => void), what is chosen now, and the way to choose it again
-Doc.atRest = null; // set by the page: a song without what plays has moved in it
+Doc.atRest = null; // set by the page: a song without what plays has moved in it (with true, what a lane brought stays, at its first values)
 /** @param {Op} op */
 const whole = op => !op.path.length;
 /** which scene and which patterns are in hand: Play moves them, and a rack may be heard with the song @param {Op} op */

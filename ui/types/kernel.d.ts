@@ -224,7 +224,7 @@ interface S88DocApi {
   /** the song to save, send or export: without what is only looked at, and as it is when nothing plays */
   own(): Song;
   /** set by the page: what is chosen now, and the way to choose it again; a song without what plays has moved in it */
-  here: (() => () => void) | null; atRest: ((song: Song) => Song) | null;
+  here: (() => () => void) | null; atRest: ((song: Song, whole?: boolean) => Song) | null;
   /** which document this is, and which look at it */
   standing(): { song: number; look: number };
   /** how many songs have been loaded */

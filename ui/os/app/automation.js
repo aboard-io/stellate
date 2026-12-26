@@ -293,7 +293,7 @@ C.defs('arrange', [
       const target = binding({ track: t, param: String(a.param || 'cutoff'),
         label: a.label ? String(a.label) : '' });
       // (one drum of the kit, by its pad)
-      if (a.pad >= 0 && M.song.tracks[t].mode === 3) target.pad = a.pad | 0;
+      if (a.pad != null && a.pad >= 0 && M.song.tracks[t].mode === 3) target.pad = a.pad | 0;
       if (a.module) target.module = a.module; // (master, bus or send: the song's own, not the track's)
       if (a.lo != null) target.lo = a.lo; if (a.hi != null) target.hi = a.hi;
       const hit = findLane(target); // (one lane a target: two would fight over it)

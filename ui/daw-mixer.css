@@ -93,5 +93,5 @@
 .mxst.ofkit .foot { background: var(--tint); color: var(--pl-ink); box-shadow: 0 3px 0 var(--c) inset } .mxst.ofkit .foot svg { color: var(--c) }
 .small .mxst.ofkit { flex: 1; width: auto; max-width: none }
 .mxln.ofkit { padding-inline-start: 30px } .mxln.ofkit .tile { background: var(--tint); color: var(--c) }
-.pl .lines > .pl-b.eachdrum { position: relative; min-height: 42px; justify-content: flex-start; padding: 0 24px !important; font-size: 14px; background: var(--pl-face) }
+.pl .lines > .pl-b.eachdrum { position: relative; min-height: 48px; justify-content: flex-start; padding: 0 24px !important; font-size: 14px; background: var(--pl-face) }
 .eachdrum::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 6px; background: var(--c) }
