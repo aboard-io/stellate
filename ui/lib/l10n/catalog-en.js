@@ -5094,6 +5094,10 @@ grid-more-of = More of { $name }
 harmony-adds-after = Add after { $chord }
 harmony-adds-it = Add it
 harmony-another-bass = Another note below
+harmony-as-written = { $count ->
+    [one] { $names } plays as written, whatever the chord.
+   *[other] { $names } play as written, whatever the chord.
+}
 harmony-as-it-is = As it is
 harmony-bass-goes = { $way ->
     [up] bass { $from } up { $far } to { $to }
@@ -5223,7 +5227,6 @@ harmony-to-start = To start
 harmony-try = Hear the move to { $chord }
 harmony-turn-and-why = { $turn } · { $why }
 harmony-turn-first = 1st inversion
-harmony-turn-heard = Hear them round plays the lowest note. The sounds of this song follow the chord, and choose their own.
 harmony-turn-root = root position
 harmony-turn-second = 2nd inversion
 harmony-turn-third = 3rd inversion

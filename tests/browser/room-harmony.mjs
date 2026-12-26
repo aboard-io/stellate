@@ -44,6 +44,15 @@ await page.locator('.room .h-slot[data-i="1"] small').filter({ hasText: /inversi
 await undo(); assert.equal(JSON.stringify(await chords()), first);
 const held = await page.locator('.room [data-k=ch1]').boundingBox(); await page.mouse.move(held.x + 40, held.y + 30); await page.mouse.down();
 await page.mouse.move(held.x + 40, held.y + 30 - way * 24, { steps: 6 }); await page.mouse.up(); assert.equal(await invOf(), rising[from + way]); await undo(); assert.equal(JSON.stringify(await chords()), first);
+// what a turned chord says ends before the buttons on it, whichever chord and inversion it is; and the sounds that do not follow it are named beside a way to make them
+const turnTo = (i, inv) => ev(([i, inv]) => { const l = structuredClone(S88.song.progs[0].chords); l[i].inv = inv; S88C.exec('prog.chords', { p: 0, chords: l }); }, [i, inv]);
+for (const i of [1, 2]) for (const inv of [1, 2, 3]) {
+  await turnTo(i, inv); await page.locator(`.room [data-k=ch${i}]`).click(); await page.waitForTimeout(80);
+  const spare = await ev(() => { const s = document.querySelector('.r-harmony .h-slot.on'), r = document.createRange(); r.selectNodeContents(s.querySelector('small')); return s.querySelector('.h-turns').getBoundingClientRect().left - r.getBoundingClientRect().right; });
+  assert.ok(spare > 3, `chord ${i}, inversion ${inv}: ${spare}`); assert.match(await page.locator('.h-still p').textContent(), /as written/);
+  await undo();
+}
+assert.equal(JSON.stringify(await chords()), first); assert.equal(await page.locator('.h-still').count(), 0, 'a chord on its root says nothing of it');
 // all of them at once, and what that changed is said; the reasons are there to read, with a kind of effect on each
 await page.locator('[data-k=h-smooth]').click(); await page.locator('.h-foot .told').waitFor(); assert.notEqual(JSON.stringify(await chords()), first); await undo(); assert.equal(JSON.stringify(await chords()), first);
 const cards = await page.locator('.h-card').count(); assert.ok(cards >= 5 && cards <= 7); assert.equal(await page.locator('.h-take strong').count(), cards);

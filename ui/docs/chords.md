@@ -105,7 +105,15 @@ The chord then says what it is, and what the bass does: "1st inversion, bass ste
 
 **Lowest note** has all the inversions of the chord, from the lowest up. One has the words **leads best**. Its lowest note makes the smoothest way from the chord before to the chord after. The text under the buttons says why, and says it of the one you chose too.
 
-**Hear them round** plays the lowest note. Most tracks of a song follow the chord and not its lowest note, so an inversion does not change what they play.
+The tracks that follow the chords play the lowest note:
+
+- A bass plays it where it had the root. Its other notes stay.
+- A track that plays whole chords goes to the nearest notes of the chord. If no bass follows the chords, it plays the lowest note itself.
+- A tune keeps its notes.
+
+It is the same for **Another note below** and **Held under the rest**. A chord with its root lowest plays as before.
+
+A track set to **As written** does not change. If there is one in the part, the editor names it under the buttons, with **Make every sound follow** beside it.
 
 ## Changing the key
 
@@ -139,7 +147,7 @@ Table: The ways a track can follow
 | **By semitones** | Moves every note by the same number of semitones as the root. |
 | **Chord notes** | Moves each note to a note of the chord. |
 
-**Make every sound follow**, in the same box, sets all the tracks at once. In a script, [`track.follow`](ref/cmd-track.md#track-follow) sets one.
+**Make every sound follow**, in the same box, sets all the tracks at once. The song plays as before, if each pattern can be written over the home chord. A pattern that repeats over different chords moves with them. In a script, [`track.follow`](ref/cmd-track.md#track-follow) sets one.
 
 ## In SPL
 
