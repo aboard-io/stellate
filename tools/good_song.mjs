@@ -26,7 +26,7 @@ export function unsung(B) {
 // one of each kind that has a tune, changes and an ending to spoil
 const TO_SPOIL = ['NOCTURNE', 'MINUET', 'SWING', 'JIG', 'TANGO', 'HOUSE', 'WEST FILM', 'OTTOMAN'];
 // printed music, on the instruments of a genre near it; few that everybody knows
-const PRINTED = [['NOCTURNE', 'mendelssohn-gondola'], ['ETUDE', 'scriabin-etude'], ['PIANO SONATA', 'mozart-fantasy-d-minor'], ['CHARACTER', 'burgmuller-arabesque'], ['RAGTIME', 'joplin-bethena'],
+const PRINTED = [['NOCTURNE', 'mendelssohn-gondola'], ['ETUDE', 'scriabin-etude'], ['CHARACTER', 'burgmuller-arabesque'], ['RAGTIME', 'joplin-bethena'],
   ['STRING QT', 'mayer-scherzo'], ['STRING QT', 'saint-georges-rondeau'], ['FUGUE', 'bach-kommst-du'], ['FUGUE', 'buxtehude-nun-bitten'], ['CHARACTER', 'schumann-foreign-lands']];
 
 const JOBS = {
@@ -36,7 +36,7 @@ const JOBS = {
     const one = (spoil, at) => ({ id: 'x-' + slug(genre) + '-' + spoil, kind: 'song', genre, seed: SEED, ...at, spoil: spoil === 'plain' || spoil === 'ending' ? null : spoil });
     return [one('plain', mid), ...['shuffled', 'looped', 'offkey', 'flat'].map(s => one(s, mid)), one('ending', last), one('cut', last)];
   }),
-  scores: () => PRINTED.map(([players, score]) => ({ id: 'p-' + score, kind: 'song', score, players, secs: 180 })),
+  scores: () => PRINTED.map(([players, score]) => ({ id: 'p-' + score, kind: 'song', score, players, whole: true })),
   seeds: (B, names) => names.flatMap(genre => [1, 2, 3, 4].map(seed => ({ id: 's-' + slug(genre) + '-' + seed, kind: 'song', genre, seed, whole: true }))),
 };
 
