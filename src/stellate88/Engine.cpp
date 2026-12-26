@@ -412,6 +412,8 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     cur = p;
     warpAgain(); // (before a note let go below asks where it is: the old song's map may be gone)
     Song& S = cur->song;
+    anyLent = anyStruck = false;
+    for (int t = 0; t < S.nTracks; ++t) { const Track& tr = S.tracks[size_t(t)]; anyLent = anyLent || tr.lent || tr.joins >= 0; anyStruck = anyStruck || tr.struck; }
     if (held) for (int t = 0; t < numTracks; ++t) {
         const int m = S.tracks[size_t(t)].mode;
         if (keysNow[t] == (m != MODE_DRUMS && m != MODE_AUDIO)) continue;
@@ -1216,7 +1218,7 @@ void Engine::deskMasks() {
             key(ps.insert);
             bool moved = false; // a lane or a route on the pad's strip splits it too
             if (tr.genT) for (int q = 0; q < 5; ++q) { const size_t d = size_t(padStripDest(p) + q); moved = moved || rt.glane[d] >= 0 || rt.tx[d] != 0 || rt.txN[d] != 0; }
-            if (!ps.pass() || moved) padSplit[t] |= 1 << p;
+            if (!ps.pass() || moved || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
         }
     }
     for (int g = 0; g < S.nGroups; ++g) for (int k = 0; k < S.groups[size_t(g)].nInserts; ++k) key(S.groups[size_t(g)].inserts[size_t(k)]);
@@ -1355,6 +1357,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             const uint64_t now=sampleClock+uint64_t(begin);
             unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpm, playing };
             song.tune=tr.retuned ? tr.tune.data() : hostTuned ? hostTune.data() : nullptr;
+            song.near=&near; song.at=begin;
             nets.before(tr.nets,t,now,end-begin,song);
             plate.start=begin;
             renderSpan(begin,end);

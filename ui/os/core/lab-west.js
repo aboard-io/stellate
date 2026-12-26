@@ -103,12 +103,17 @@ const faceOf = (/** @type {any} */ x) => {
 const turned = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ at, /** @type {any} */ x, /** @type {any} */ controls, /** @type {boolean} */ quick) => {
   const was = faceOf(x), is = Store.clone(was);
   for (const [k, v] of Object.entries(controls || {})) {
+    if (k === 'patch' || k === 'leads') { const no = k === 'patch' ? acts.use(is, { value: v }) : v === 'own' ? acts.resetLeads(is, {}) : 'The leads can only go back to their own'; if (no) return { error: no, ops: [] }; continue; }
     const l = /^lead([1-4])\.([a-e])$/.exec(k); if (l) { const no = acts.lead(is, { from: l[1] + l[2], to: v }); if (no) return { error: no, ops: [] }; continue; }
     const q = /** @type {any} */ (setting(is, k)); if (!q) return { error: RACK + ' has no ' + k, ops: [] }; const i = q.path.length - 1, to = Store.at(is, q.path.slice(0, -1)), n = clamp(v, q.lo, q.hi, NaN);
     if (q.names ? !q.names.includes(v) : isNaN(n)) return { error: q.name + ' is not ' + v, ops: [] }; to[q.path[i]] = q.names ? v : q.int ? Math.round(n) : n;
   }
   const g = Store.clone(song.micro[at.design].graph); set(root.S88Wholes.at(g, x.name).node, is, was); const r = R().editOps(song, at, g, { gain: true, quick }); return { error: r.error || '', ops: r.error ? [] : r.ops };
 };
+/** what its page has beside the drawing, for its menu in a rack (os/core/rack-whole.js, menu) @param {any} x */
+const menu = x => { const s = faceOf(x); return [
+  { key: 'patch', say: 'rack-whole-patch', value: s.preset, choices: Object.values(D.PRESETS).map((/** @type {any} */ p) => [p.id, p.name]) },
+  { key: 'scale', say: 'rack-whole-scale', value: s.scale, choices: SCALES.map(n => [n, n]) }, { key: 'leads', say: 'rack-whole-leads', set: 'own' }]; };
 /** its tank on the track, where it is not whole: how much of it is heard */
 const tank = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ s) => { const at = R().rackAt(song, t); if (at && unit(song.micro[at.design].graph)) return []; const i = ((song.tracks[t] || {}).inserts || []).findIndex((/** @type {any} */ x) => x && x.type === 'SPRING'); return i < 0 ? [] : [root.S88Ops.set(['tracks', t, 'inserts', i, 'mix'], wet(s))]; };
 /** what the lab changed from WAS to IS, on a face that stands at NOW: its own hand turned the rest */
@@ -121,5 +126,5 @@ const track = (song = root.S88 && root.S88.song) => (song && R() ? song.tracks.f
 /** the rack moved with the lab: ops @param {any} was @param {any} is @param {any} [song] */
 const follow = (was, is, song = root.S88 && root.S88.song) => { const t = track(song); if (t < 0) return []; const at = R().rackAt(song, t), g = Store.clone(song.micro[at.design].graph), x = unit(g), ops = was.spring === is.spring ? [] : tank(song, t, is); if (x) { const now = faceOf(x); set(x.node, moved(was, is, now), now); } return x || parts(g, is, was) ? ops.concat(R().editOps(song, at, g, { gain: true, quick: true }).ops) : ops; };
 Store.define({ id: 'west', title: 'WEST DISTRIBUTOR', fresh: () => read(null), read, setting, keys: () => KEYS, acts, rest, follow });
-root.S88WestLab = { dial, track, tank, unit, faceOf, turned, /** a whole one as it ships: its parts as its face says, @param {any} n */ ship: n => set(n, read(null), null), RACK, fromName, toName };
+root.S88WestLab = { dial, track, tank, unit, faceOf, turned, menu, /** a whole one as it ships: its parts as its face says, @param {any} n */ ship: n => set(n, read(null), null), RACK, fromName, toName };
 })(typeof window !== 'undefined' ? window : globalThis);

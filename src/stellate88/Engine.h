@@ -1004,6 +1004,19 @@ private:
     std::vector<float> silence;   // maxBlock of it: the key of a voice that is muted
     std::vector<float> ownKey;                 // maxBlock: a slot's own signal as its key (when it high-passes it)
     int padSplit[numTracks] = {}, padKeyMask[numTracks] = {};
+    // ---- the whole tracks in a rack (Track::joins, Track::lent; UnitTrack.cpp)
+    struct Near final : unit::Neighbours {
+        Engine& e;
+        explicit Near(Engine& of) : e(of) {}
+        const float* sound(int track, int pad, int side) const override;
+        void strike(int track, int pad, int at, bool down) override;
+    } near { *this };
+    bool anyLent = false, anyStruck = false; // (of the song: with none, nothing here is done)
+    bool lends(int t) const { return anyLent && (cur->song.tracks[size_t(t)].lent || cur->song.tracks[size_t(t)].joins >= 0); }
+    void lendTrack(int t, int i0, int i1); // a span of its pads' strips, as soon as they are played: a rack may hear them in it
+    void joinTracks(int n);
+    bool shut(int t) const; // muted, or left out by a solo
+    float trackMoved(int t, int d, float own) const; // a track destination's value now
     uint32_t trackKeyMask = 0;
     static inline thread_local float* tlsVoiceOut = nullptr; // where a voice plays (nullptr: its track)
     static inline thread_local std::vector<std::unique_ptr<VoiceBlock>>* tlsVblocks = nullptr;

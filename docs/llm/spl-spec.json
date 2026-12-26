@@ -7390,6 +7390,12 @@
       "value"
     ],
     "rack.flat": [],
+    "rack.inside": [
+      "name",
+      "run",
+      "args",
+      "value"
+    ],
     "rack.instrument": [
       "name",
       "family",
@@ -7401,6 +7407,10 @@
     "rack.juice": [
       "value",
       "quick"
+    ],
+    "rack.keys": [
+      "name",
+      "value"
     ],
     "rack.link": [
       "row",
@@ -7460,6 +7470,10 @@
       "node",
       "k",
       "quick",
+      "value"
+    ],
+    "rack.tune": [
+      "name",
       "value"
     ],
     "rack.unwire": [

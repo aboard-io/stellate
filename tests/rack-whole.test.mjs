@@ -23,7 +23,7 @@ const cord = (from, to, more = {}) => C.exec('rack.wire', { from: from.node, out
 const put2 = async def => { const had = new Set(R.rackOf(graph()).modules.map(m => m.name)); assert.notEqual(await C.exec('rack.module', { def }), false, A.rackError); return R.rackOf(graph()).modules.find(m => !had.has(m.name)).name; };
 const jackOf = (x, name) => R.rackOf(graph()).modules.find(m => m.name === x.name).jacks.find(j => j.name === name);
 
-for (const w of W.ALL) test(w.title + ' is one module, and another beside it changes nothing of it', async () => {
+for (const w of W.ALL.filter(q => !q.machine)) test(w.title + ' is one module, and another beside it changes nothing of it', async () => {
   await put(w.id); const x = W.list(graph()); assert.equal(x.length, 1); assert.equal(x[0].whole, w);
   const before = R.rackOf(graph()).modules, mine = before.find(m => m.name === x[0].name); assert.deepEqual(before.map(m => m.name).filter(n => !/^(KEYS|OUT|IN)$/.test(n)), [x[0].name]);
   if (!w.own) assert.deepEqual(['PITCH', 'GATE', ...w.jacks.map(j => j.name)].filter(n => !mine.jacks.some(j => j.name === n && j.dir === 'in')), []);
@@ -104,6 +104,25 @@ test('the West Distributor: its face is what it sounds like, its leads are its o
   await C.exec('rack.param', { node: W.find(graph(), 'distributor.level2'), name: 'amt', value: .11, even: true }); assert.equal(L.faceOf(x()).distLevel[1], .11, 'turned at the part, the face shows it');
   assert.equal(L.track(), 1); await C.exec('west.set', { control: 'level3', value: .33 }); assert.equal(inner('distributor.level3').amt, .33); assert.equal(inner('distributor.level2').amt, .11, 'and nothing else moves');
   await put('west'); edit(g => number(g, .5, jackOf(x(), 'LEVEL').node)); const half = await heard(); assert(Math.abs(rms(half.l) / rms(a.l) - .5) < .03, 'LEVEL ' + rms(half.l) / rms(a.l));
+});
+
+test('what a page has beside its drawing is in the instrument\'s menu, and every control of its lab is turned in a rack', async () => {
+  const run = (name, set) => C.exec('rack.face', { name, set }), cur = () => M.song.tracks[1].patterns[M.song.tracks[1].cur];
+  for (const w of W.ALL.filter(q => q.page)) {
+    await put(w.id); await C.exec('rack.module', { def: LFO }); const x = () => W.list(graph())[0], L = W.lab(w), menu = W.menu(x()), base = clone(graph()), first = L.faceOf(x()), n = M.song.tracks[1].patterns.length;
+    if (w.lab) { // the West Distributor: its patches, its scales, its leads
+      assert.deepEqual(menu.map(q => q.key), ['patch', 'scale', 'leads']); const a = await heard();
+      for (const q of menu.slice(0, 2)) { assert(q.choices.length > 2 && q.choices.some(([v]) => v === q.value), q.key); const other = q.choices.find(([v]) => v !== q.value)[0]; assert.notEqual(run(x().name, { [q.key]: other }), false, A.rackError); assert.equal(W.menu(x()).find(m => m.key === q.key).value, other); assert(!same(a, await heard()), q.key + ' is heard'); await C.exec('edit.undo', {}); assert.deepEqual(clone(graph()), base); }
+      run(x().name, { 'lead2.c': 'mix4.1' }); assert.notEqual(run(x().name, { leads: 'own' }), false, A.rackError); assert.deepEqual(L.faceOf(x()).leads.map(l => [L.fromName(l), L.toName(l)]).sort(), first.leads.map(l => [L.fromName(l), L.toName(l)]).sort()); assert.equal(run(x().name, { patch: 'none' }), false);
+      const S = window.S88LabStore.get('west'); for (const k of S.keys()) { const c = S.setting(first, k); assert.notEqual(run(x().name, { [k]: c.names ? c.names[1] : c.hi }), false, k + ': ' + A.rackError); } continue;
+    }
+    assert.equal(menu[0].key, 'as'); const all = [...L.controls(w.page).keys()]; assert.notEqual(run(x().name, Object.fromEntries(all.map(k => [k, .3]))), false, w.id + ': ' + A.rackError);
+    for (const q of L.wiresOf(L.pageOf(w.page))) { const i = q.place.lastIndexOf('/'), m = x().node.inner.nodes.find(z => z.id === q.place.slice(0, i)), T = m && MC.NODES[m.type].params.find(z => z[0] === q.place.slice(i + 1)); if (T) assert(Math.max(q.lo, q.hi) > T[2] * 1.5, w.id + ' ' + q.control + ' has its way in the part it turns'); }
+    assert.notEqual(run(x().name, { as: 'drawn' }), false, w.id + ': ' + A.rackError); assert.deepEqual(L.faceOf(x()), clone(L.sheetOf(L.pageOf(w.page))), w.id + ' as drawn');
+    const p = L.pageOf(w.page), tune = menu.find(q => q.run); assert.equal(!!tune, !!(p.notes || (p.riff || []).length), w.id); if (!tune) continue;
+    assert.notEqual(C.exec(tune.run, { name: x().name }), false, w.id); assert.equal(M.song.tracks[1].patterns.length, n + 1); assert.deepEqual(cur().notes.map(q => [q.s, q.n]), L.tuneAt(x()).notes.map(q => [q.s, q.n]));
+    if (p.notes) { const was = JSON.stringify(cur().notes), k = all.find(q => { const s = { ...first, [q]: first[q] > .5 ? 0 : 1 }; return JSON.stringify(p.notes(s)) !== JSON.stringify(p.notes(first)); }); assert(k, w.id); run(x().name, { [k]: first[k] > .5 ? 0 : 1 }); assert.notEqual(JSON.stringify(cur().notes), was, w.id + ': a step moves its pattern'); }
+  }
 });
 
 test('another program of an instrument in a case: what stands beside it and what is patched stay', async () => {

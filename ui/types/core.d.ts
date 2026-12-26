@@ -970,6 +970,8 @@ interface S88RackNetApi {
   /** a model's module put on the rack; '' or why not */
   add(g: MicroGraph, a: CommandArgs): string;
   split(g: MicroGraph): { graph: MicroGraph; cables: any[]; error: string };
+  /** the two parts of a rack: a note's, and its own, which always runs */
+  parts(g: MicroGraph): { voice: any; own: any; error: string };
   /** a design as a NEURON patch, or a cube of eight; null where it cannot be one */
   netOf(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
   config(e: any, o?: { scale?: any; key?: number; effect?: boolean }): any;
@@ -985,6 +987,8 @@ interface S88RackNetApi {
 declare var S88RackNet: S88RackNetApi;
 /** a whole instrument as one module of a rack (os/core/rack-whole.js) */
 declare var S88Wholes: any;
+/** a whole track in a rack (os/core/rack-tracks.js) */
+declare var S88RackTracks: any;
 declare var S88SynthbookLab: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
 interface RackFx {
