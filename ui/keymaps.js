@@ -212,6 +212,17 @@ function formatCombo(combo) {
   }).join(mac ? '' : '+');
 }
 
+// What the pointer has pressed since the keyboard last went anywhere, by its data-k where it has one (the page is made again under it)
+const pressed = new Set();
+if (typeof document !== 'undefined') {
+  addEventListener('pointerdown', e => { const on = e.target.closest?.('button, [role], a, summary'); if (on) pressed.add(on.dataset.k || on); }, true);
+  addEventListener('keydown', e => { if (/^(Tab|Arrow|F6$)/.test(e.key)) pressed.clear(); }, true);
+}
+/** Whether the keyboard has gone to this control, so that Space and Return press it. One that was pressed with the pointer has them only
+ *  after the keyboard has moved: a person who has muted a track with the mouse, and presses Space, wants the song to play. (The browser
+ *  says :focus-visible of it as soon as any key is down.) */
+const reached = el => !!el?.matches?.(':focus-visible') && !pressed.has(el.dataset.k || el);
+
 /** whether a key belongs to the field that it was pressed in. A fader has the keys that turn it, and the others are the page's */
 function inField(e) {
   const f = e.target.closest?.('input, select, textarea, [contenteditable]');
@@ -276,6 +287,7 @@ const api = {
   normCombo,
   match,
   inField,
+  reached,
   announce,
   onChange,
 };

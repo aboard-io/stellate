@@ -535,13 +535,20 @@ function clock(b) {
 }
 let lastBar = -1, moved = -9999; addEventListener('wheel', () => { moved = performance.now(); }, { passive: true }); addEventListener('touchmove', () => { moved = performance.now(); }, { passive: true });
 let line = null, lastPos = '', wasOn = false, wasWait = false;
-function frame() {
-  requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : at; if (on) at = b;
-  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); X.drawFrame(on ? b : 0); window.S88Controls.follow(); window.S88ModelPictures.tick(); N.tick(); if (!line?.isConnected) line = $('.surface .head2');
-  if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
+/** Where it is and how loud: the clocks, the meters and the playhead. Each frame, and at once where the page is made again, or they
+ *  would be empty until the next one */
+function seen(on = playing(), b = on ? barNow() : at) {
+  if (!line?.isConnected) line = $('.surface .head2');
   const secs = on && (U.loop || U.view === 'remix') ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b;
   clock(b); TR.frame();
   if (line) line.style.transform = `translateX(${Math.max(1, clamp(U.view === 'arrange' ? secs : b, 0, bars()) * U.ppb)}px)`;
+  return secs;
+}
+function frame() {
+  requestAnimationFrame(frame); const on = playing(), b = on ? barNow() : at; if (on) at = b;
+  if (on && U.view === 'arrange') X.run(U.loop ? secStart(U.k) + Math.max(0, b - from) % Math.max(1, S().sections[U.k] ? S().sections[U.k].bars : 4) : b); X.drawFrame(on ? b : 0); window.S88Controls.follow(); window.S88ModelPictures.tick(); N.tick();
+  if (on !== wasOn) { wasOn = on; if (!on) X.rest(); if (!P.dragging) paint(); }
+  const secs = seen(on, b);
   if (on && !P.dragging && U.view === 'arrange' && line && b - lastBar > 0.5 | b < lastBar) { lastBar = b; const v = line.closest('.surface'), hd = v.querySelector('.left').offsetWidth, x = secs * U.ppb; if (v.scrollWidth > v.clientWidth + 4 && performance.now() - moved > 3000 && (x < v.scrollLeft || x > v.scrollLeft + v.clientWidth - hd - 20)) v.scrollLeft = Math.max(0, x - 30); }
   if (U.tab === 'mix' && !U.shut) for (const e of document.querySelectorAll('.fd[data-m]')) { const m = e.dataset.m, v = m === 'master' ? M.masterMeter || 0 : M.meters[m] || 0; e.firstChild.style.setProperty('--m', clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1).toFixed(3)); }
   if (U.tab === 'mix' && !U.shut) { const X = (M.status && M.status.mix) || {}; for (const e of document.querySelectorAll('.gr')) { const k = e.dataset.gr, v = on ? Math.abs((k === 'bus' ? X.bus : (X.dyn || [])[k]) || 0) : 0; for (const i of e.children) i.classList.toggle('on', v >= i.dataset.db); } }
@@ -559,7 +566,7 @@ addEventListener('pagehide', flushSong);
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSong(); });
 /** Space presses the control the keyboard is on, as Enter does. Anywhere else it plays */
 const PRESSED = 'button, summary, a[href], [role=button], [role=radio], [role=tab], [role=option], [role=switch], [role=checkbox]';
-const presses = e => e.key === ' ' && !!e.target.closest?.(PRESSED)?.matches(':focus-visible');
+const presses = e => e.key === ' ' && KM().reached(e.target.closest?.(PRESSED));
 const keys = e => { if ((KM() ? KM().inField(e) : e.target.closest('input, select, textarea')) || e.defaultPrevented) return;
   if (presses(e)) return;
   if (C.keyOf(e) === 'f8' && !e.target.closest('.pl-pop')) {
@@ -599,7 +606,7 @@ const meterMenu = el => {
   ...theoryDoor('rhythm', msg('theory-more-rhythms'))], { label: msg('meter-title') });
 };
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, barNow, where: () => playing() ? barNow() : at, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

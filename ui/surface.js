@@ -173,6 +173,13 @@ function heed() {
 }
 
 // ======================================================================= the bodies
+/** what was made again has the clocks, the meters and the playhead as they are now, before it is on the screen. Once for all of it */
+let unseen = false;
+function seen() {
+  if (unseen) return;
+  unseen = true;
+  queueMicrotask(() => { unseen = false; g.seen(); });
+}
 /** a body that is drawn again after each change to the song, but not while it is covered */
 function body(box, draw, more = {}) {
   let rests = false, late = false;
@@ -181,6 +188,7 @@ function body(box, draw, more = {}) {
       if (rests || !box.clientWidth) { late = true; return; }
       late = false;
       draw();
+      seen();
       if (goals.has(more.id)) queueMicrotask(() => land(more.id));
     },
     resize() { g.keep(self.paint); },
@@ -509,6 +517,7 @@ function useRoom() {
 function bar() {
   if (!app || !top) return;
   top.draw();
+  seen();
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
   document.title = msg('surface-page-title', { song: g.nice(S().name) });
@@ -917,7 +926,7 @@ document.addEventListener('keydown', e => {
   if (act === 'library.alike') stop(() => finder.likeThis());
   else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');
   // (Enter and Space press what the keyboard has gone to. After a press of the mouse on it they are the song's again)
-  else if (e.key === 'Enter' && (mapped() || e.target.closest?.(CONTROL)?.matches(':focus-visible'))) return;
+  else if (e.key === 'Enter' && (mapped() || KM().reached(e.target.closest?.(CONTROL)))) return;
   else if (act === 'transport.rewind' || e.key === 'Home' && !e.target.closest?.('[role=slider], [role=tab], [role=treeitem], [role=option]')) say(() => g.goBar(0), 'app-back-to-start');
   else if (act === 'transport.record') stop(() => g.record());
   else if (act === 'track.mute' || act === 'track.solo') stop(() => pressHead(act.slice(6)));
