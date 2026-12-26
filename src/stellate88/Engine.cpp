@@ -561,7 +561,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         const int choke = kit[size_t(tr.padOf(note))].choke;
         if (choke) for (int i = 0; i < int(kit.size()); ++i) if (i != tr.padOf(note) && kit[size_t(i)].choke == choke) outNoteOff(t, i, 64, ANYONE);
     }
-    if (!outNoteOn(t, note, vel)) return -1; // (MIDI out, section 60: LOCAL OFF, other gear plays it)
+    if (!outNoteOn(t, note, tr.midiPort > 0 ? struckAs(t, note, vel, tr.sound(pg), pg, flags) : vel)) return -1; // (MIDI out, section 60: LOCAL OFF, other gear plays it)
     Voice* vs = &voices[size_t(t * numVoices)];
     {   // what it sings (start and retarget read it); a breath: the singer rests, the line is let go
         TrackRt& rt = trk[size_t(t)];

@@ -87,6 +87,9 @@ struct FreeMidiEvent {
     int chan = 0;
     float bend = 0.0f;
     uint32_t own = 0; // whose note: an end lets go the start with its number (Engine::Stroke)
+    double at = 0;    // a start's place in the song and its length, sixteenths, as they are written
+    float len = 0;
+    bool brief = false; // an end on the very sample of its own start
 };
 
 class FreeFormEngine {
@@ -138,7 +141,7 @@ private:
         uint8_t active = 0;
         bool beats = false; // (what its end is counted in)
         int chan = 0;
-        double end = 0;
+        double start = 0, end = 0;
         uint32_t own = 0;
     };
     ActiveNote* freeNote();

@@ -68,7 +68,11 @@ struct Bowed {
     float cents[PLAYERS], late[PLAYERS], stop[PLAYERS], rise[PLAYERS], wobble[PLAYERS], vib[PLAYERS], ratio[PLAYERS];
     float stroke[PLAYERS], beat[PLAYERS], hold[PLAYERS]; // TREMOLO: how far through a stroke, how long it is, how strong
     float way[PLAYERS], last[PLAYERS];
-    float waits[PLAYERS], rocks[PLAYERS]; // THE TOUCH: when this player's vibrato comes, and how wide
+    // THE TOUCH (Touch.h). A player's own on this note, as thrown: when his vibrato comes, how wide, how quick; when his bow turned
+    // last and which turn that was; and the half cycle his wave moves on by when the bow next stands still
+    float waits[PLAYERS], rocks[PLAYERS], quicker[PLAYERS], began[PLAYERS], falls[PLAYERS];
+    int turns[PLAYERS];
+    uint32_t own;
     Rng rng;
     int n, section, turn;
     float age, off, gain, hiss, grit, open, bite, pole, lock, m1, m2, s1, s2, share;
@@ -76,6 +80,12 @@ struct Bowed {
     radiation::RadiatorOf<radiation::BANDS> radM, radS;
 };
 static_assert(sizeof(Bowed) <= size_t(memLen) * sizeof(float));
+// Player i's throw for his nth turn, 0..1: by the note's own dice and nothing counted in blocks, so it is the same at any block or rate
+float turnOf(const Bowed& s, int i, int n, uint32_t what) {
+    uint32_t x = (s.own + uint32_t(i) * 7919u) ^ (uint32_t(n) * 8 + what) * 0x9E3779B9u;
+    x ^= x >> 16; x *= 0x7FEB352Du; x ^= x >> 15; x *= 0x846CA68Bu; x ^= x >> 16;
+    return float(x >> 8) / float(1 << 24);
+}
 inline Bowed& bowed(Mem m) { return *static_cast<Bowed*>(static_cast<void*>(m.buf)); }
 
 void bowSet(Mem m, const Ctl& c) {
@@ -95,14 +105,29 @@ void bowSet(Mem m, const Ctl& c) {
     s.grit = weight * .35f;
     s.open = 6; // (the corner is under the bow for a sixth of the cycle, about)
     const float shake = clip(c.op->damp / 50, 0, 2) * b.rock, tremolo = clip(c.op->snap / 50 - 1, 0, 1);
-    const float base = float(c.hz / c.sr);
+    const float base = float(c.hz / c.sr), loose = std::min(1.5f, c.loose);
+    const bool touched = c.loose > 0;
+    // A held note is longer than a bow: each desk turns when its own bow is out, and swells in its own time (Touch.h). Tremolo has
+    // its own bows, a stroke of them a tenth as long
+    const auto bowLasts = [&](int i, int n) { return tremolo > 0 ? float((1 / (5.8 + 8.8 * double(tremolo))) * (1 + .16 * (2 * double(turnOf(s, i, n, 0)) - 1))) : 1.5f + 1.1f * turnOf(s, i, n, 0); };
     for (int i = 0; i < s.n; ++i) {
         const float t = s.age - s.late[i];
         const bool on = t >= 0 && !(s.let && s.age - s.off >= s.stop[i]);
         float speed = 1, scratch = 1 + s.bite;
         // A bow that turns: each stroke its own length and strength, and no two players together. The sign is the wave's.
+        if (!touched) s.turns[i] = -1;
+        else if (on) {
+            if (s.turns[i] < 0 || (tremolo > 0) != (s.beat[i] < .4f)) { s.turns[i] = std::max(0, s.turns[i]); s.beat[i] = bowLasts(i, s.turns[i]); s.began[i] = std::max(0.f, t) - s.beat[i] * (tremolo > 0 ? 1.f : .5f) * turnOf(s, i, s.turns[i], 1); } // (part of the way along it)
+            for (int most = 0; t - s.began[i] >= s.beat[i]; ++most) {
+                if (most > 8) { s.began[i] = t; break; }
+                s.began[i] += s.beat[i]; ++s.turns[i]; s.way[i] = -s.way[i];
+                s.beat[i] = bowLasts(i, s.turns[i]); s.hold[i] = 1 + .22f * (2 * turnOf(s, i, s.turns[i], 2) - 1);
+                if (turnOf(s, i, s.turns[i], 3) < s.lock) s.falls[i] = .5f;
+            }
+            s.stroke[i] = clip((t - s.began[i]) / s.beat[i], 0, 1);
+        }
         if (tremolo > 0 && on) {
-            s.stroke[i] += dt / s.beat[i];
+            if (!touched) s.stroke[i] += dt / s.beat[i];
             if (s.stroke[i] >= 1) {
                 s.stroke[i] -= 1; s.way[i] = -s.way[i];
                 s.beat[i] = float((1 / (5.8 + 8.8 * double(tremolo))) * (1 + .16 * s.rng.bi()));
@@ -112,22 +137,18 @@ void bowSet(Mem m, const Ctl& c) {
             speed = s.hold[i] * (s.way[i] > 0 ? 1.08f : .92f) * std::min(1.f, .35f + 3.2f * x) * (1 - .45f * x * x);
             scratch = 2.6f + 3.4f * std::max(0.f, 1 - 5 * x); // (the hairs drag as they turn)
         }
-        // A held note is longer than a bow: each desk turns when its own bow is out, and swells in its own time (Touch.h).
-        const bool turns = c.loose > 0 && tremolo <= 0 && on;
-        bool turned = false;
+        const bool turns = touched && tremolo <= 0 && on;
         if (turns) {
-            s.stroke[i] += dt / s.beat[i];
-            if (s.stroke[i] >= 1) { s.stroke[i] -= 1; s.way[i] = -s.way[i]; s.beat[i] = 1.5f + 1.1f * s.rng.uni(); turned = true; }
-            const float edge = std::min(t > s.beat[i] * s.stroke[i] + .01f ? s.stroke[i] : 1.f, 1 - s.stroke[i]) * s.beat[i];
-            const float dip = clip(1 - edge / .07f, 0, 1);
-            speed = float(s88m::exp(.115 * double(c.loose) * 1.9 * double(bow::restless(c.dice + uint32_t(i) * 7919u, .9 * s.age + i)))) * c.air * (1 - .75f * dip * dip);
+            const float edge = std::min(s.turns[i] > 0 ? s.stroke[i] : 1.f, 1 - s.stroke[i]) * s.beat[i]; // (seconds to the nearest turn)
+            const float dip = clip(1 - edge / .07f, 0, 1), deep = std::min(1.f, c.loose) * .75f;
+            speed = float(s88m::exp(.115 * double(c.loose) * 1.9 * double(bow::restless(s.own + uint32_t(i) * 7919u, .9 * s.age + i)))) * c.air * (1 - deep * dip * dip);
             scratch *= 1 + .8f * dip;
         }
-        if (turned && s.rng.uni() < s.lock) s.ph[i] += s.ph[i] < .5f ? .5f : -.5f;
         // As the bow turns the string rings on, and mostly the new stroke falls in with it: the wave turned over and moved half
         // a period on, which leaves the note itself unbroken. Without this a tremolo's fundamental splits in two,
         // as it does in recordings of a double bass below its middle: long heavy strings fall in less often.
-        if (tremolo > 0 && s.bow[i] * s.last[i] < 0 && s.rng.uni() < s.lock) s.ph[i] += s.ph[i] < .5f ? .5f : -.5f;
+        // (with a player, to the sample: bowTick)
+        if (tremolo > 0 && !touched && s.bow[i] * s.last[i] < 0 && s.rng.uni() < s.lock) s.ph[i] += s.ph[i] < .5f ? .5f : -.5f;
         s.last[i] = s.bow[i];
         s.to[i] = on ? s.way[i] * speed : 0.f;
         s.press[i] = on ? scratch : 0.f;
@@ -135,9 +156,9 @@ void bowSet(Mem m, const Ctl& c) {
         // The hands, two players a block: a slow drift, a trembling, and the finger's rocking once the note is settled.
         if (c.n == 0 || ((i ^ s.turn) & 3) == 0) {
             const float settle = 1 + 1.2f * float(s88m::exp(-std::max(0.f, t) / .1f));
-            const float rock = shake * (c.loose > 0 ? clip((t - s.waits[i]) * 2.2f, 0, 1) * s.rocks[i] : clip((t - .16f) * 3, 0, 1));
-            const float at = t * s.vib[i] + s.wobble[i];
-            const float drift = 2.5f * bow::restless(c.seed + uint32_t(i) * 7919u, 1.1 * s.age + i) + 1.2f * s.rng.bi();
+            const float rock = shake * (c.loose > 0 ? clip((t - .16f - loose * s.waits[i]) * 2.2f, 0, 1) * (1 + loose * s.rocks[i]) : clip((t - .16f) * 3, 0, 1));
+            const float at = t * s.vib[i] * (touched ? 1 + loose * s.quicker[i] : 1) + s.wobble[i];
+            const float drift = 2.5f * bow::restless((touched ? s.own : c.seed) + uint32_t(i) * 7919u, 1.1 * s.age + i) + 1.2f * (touched ? bow::restless(s.own ^ (uint32_t(i) * 104729u + 0x5bd1u), 60. * s.age) : s.rng.bi());
             const float cents = apart * (s.cents[i] * settle + drift) + rock * float(s88m::sin(TAU * at));
             s.ratio[i] = 1 + cents * .00057762f + cents * cents * 1.6682e-7f;
         }
@@ -152,7 +173,8 @@ void bowStart(Mem m, const Ctl& c) {
     s.section = (c.wave - PHYS_SECTIONS) & 3;
     s.share = ownPart(c) ? shareOf(builds[s.section], c.note) : 1.f;
     if (s.share <= 0) return;
-    s.rng.s = c.seed * 2654435761u | 1u;
+    s.own = c.loose > 0 ? c.dice : c.gesture();
+    s.rng.s = (c.loose > 0 ? s.own : c.seed) * 2654435761u | 1u;
     s.n = playersOf(c, PLAYERS);
     const Build& b = builds[s.section];
     const float apart = clip(c.op->detune / 12, 0, 4), quick = 1.35f - .8f * c.vel;
@@ -181,15 +203,16 @@ void bowStart(Mem m, const Ctl& c) {
         s.colour[i] = float(k * (trait(s.section, i, 6) > 0 ? .9 : -.55));
         s.ratio[i] = 1;
     }
-    if (c.loose > 0) { // the desks: each its own moment, its own weight on the string, its own hand (Touch.h)
-        touch::Dice d(c.dice);
+    // the desks: each its own moment, its own weight on the string, its own hand (Touch.h). Thrown for every note, though there is no
+    // player on it yet: PLAYER may be turned up under it
+    touch::Dice d(s.own);
+    for (int i = 0; i < s.n; ++i) { s.waits[i] = .45f * d.uni(); s.rocks[i] = .45f * d.bi(); s.quicker[i] = .07f * d.bi(); s.turns[i] = -1; }
+    if (c.loose > 0) {
         const float k = std::min(1.5f, c.loose);
         for (int i = 0; i < s.n; ++i) {
             s.late[i] = i == first ? 0.f : apart * .030f * d.uni() * quick;
             s.rise[i] *= float(s88m::exp2(double(k) * (.5 * d.throw_() - .5 * double(c.vel))));
             s.stop[i] = apart * (.045f + .045f * k) * d.uni();
-            s.waits[i] = .16f + k * .45f * d.uni(); s.rocks[i] = 1 + k * .45f * d.bi(); s.vib[i] *= 1 + .07f * k * d.bi();
-            s.beat[i] = 1.5f + 1.1f * d.uni(); s.stroke[i] = .5f * d.uni();
             s.way[i] = (d.uni() < .85f ? 1.f : -1.f) * (c.wet > 0 ? -1.f : 1.f);
         }
         s.bite *= (c.wet > 0 ? 1.f : 1.7f) * float(s88m::exp2(double(k) * .5 * d.throw_()));
@@ -242,7 +265,11 @@ float bowTick(Mem m, float pm) {
         const float a = p * s.per[i], b = (p - 1) * s.per[i];
         const float w = 2 * p - 1 - (a < 1 ? a * (2 - a) - 1 : 0.f) - (b > -1 ? b * (b + 2) + 1 : 0.f);
         const float slip = 1 - p * s.open, under = slip > 0 ? slip * slip : 0.f;
-        s.bow[i] += (s.to[i] - s.bow[i]) * s.rate[i];
+        const float was = s.bow[i], now = was + (s.to[i] - was) * s.rate[i];
+        s.bow[i] = now;
+        const float falls = was * now <= 0 ? s.falls[i] : 0.f; // (the bow stands still: here the wave may move and nothing is heard of it)
+        s.ph[i] = p + falls;
+        s.falls[i] -= falls;
         s.weight[i] += (s.press[i] - s.weight[i]) * s.rate[i];
         const float x = s.bow[i] * w + s.weight[i] * hair * (s.hiss + s.grit * under);
         const float v3 = x - s.i2[i], v1 = s.a1[i] * s.i1[i] + s.a2[i] * v3, v2 = s.i2[i] + s.a2[i] * s.i1[i] + s.a3[i] * v3;

@@ -1786,14 +1786,34 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
 
 // What falls at one moment on an instrument that has a player (both hands of a piano): the keys let go, then the chord from the bottom up. As taken, the order
 // hangs on the size of the blocks before, and a hand would find its fingers otherwise in each.
-void Engine::inOrder(Due* d, int n) const {
-    const auto ours = [&](const Due& e) { return e.layer < 0 && ((e.type & 7) == ev::ON || (e.type & 7) == ev::OFF) && cur->song.tracks[size_t(playsOn[e.t])].patch.player > 0; };
-    const auto rank = [](const Due& e) { return ((e.type & 7) == ev::ON ? 1 << 14 : 0) + (e.note << 7) + e.t; };
-    for (int i = 1; i < n; ++i) {
-        if (d[i - 1].pos != d[i].pos || !ours(d[i])) continue;
-        int at = i;
-        for (int j = i - 1; j >= 0 && d[j].pos == d[at].pos; --j)
-            if (playsOn[d[j].t] == playsOn[d[at].t] && ours(d[j]) && rank(d[j]) > rank(d[at])) { std::swap(d[j], d[at]); std::swap(d[j].off, d[at].off); at = j; }
+void Engine::inOrder(Due* d, int n) {
+    // (by the sound the note plays, which may have a player where the track's own has none)
+    const auto ours = [&](const Due& e) {
+        if (e.layer >= 0 || ((e.type & 7) != ev::ON && (e.type & 7) != ev::OFF)) return false;
+        const Track& tr = cur->song.tracks[size_t(playsOn[e.t])];
+        return tr.sound(tr.soundOk(e.pat > 0 ? e.pat - 1 : trk[size_t(playsOn[e.t])].snd)).player > 0;
+    };
+    const auto rank = [&](int i) { const Due& e = d[i]; return (int(playsOn[e.t]) << 15) + ((e.type & 7) == ev::ON ? 1 << 14 : 0) + (e.note << 7) + e.t; };
+    for (int a = 0, b; a < n; a = b) {
+        for (b = a + 1; b < n && d[b].pos == d[a].pos;) ++b;
+        int m = 0;
+        for (int i = a; b - a > 1 && i < b; ++i) if (ours(d[i])) dueSlots[m] = dueOrder[m] = uint16_t(i), ++m;
+        if (m < 2) continue;
+        // each instrument keeps the places its notes have, and fills them in its order
+        std::sort(dueSlots, dueSlots + m, [&](int i, int j) { const int p = playsOn[d[i].t], q = playsOn[d[j].t]; return p != q ? p < q : i < j; });
+        std::sort(dueOrder, dueOrder + m, [&](int i, int j) { const int p = rank(i), q = rank(j); return p != q ? p < q : i < j; });
+        for (int i = 0; i < m; ++i) dueFrom[dueSlots[i]] = dueOrder[i];
+        const auto put = [&](int at, const Due& e) { const int off = d[at].off; d[at] = e; d[at].off = off; };
+        for (int i = 0; i < m; ++i) {
+            const int first = dueSlots[i];
+            if (dueFrom[first] == first) continue;
+            const Due held = d[first];
+            for (int at = first;;) {
+                const int from = dueFrom[at]; dueFrom[at] = uint16_t(at);
+                if (from == first) { put(at, held); break; }
+                put(at, d[from]); at = from;
+            }
+        }
     }
 }
 
@@ -2033,7 +2053,11 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if (fe.track >= 0 && fe.track < numTracks) {
                 TrackRt& frt = trk[size_t(fe.track)];
                 switch (fe.kind) {
-                case FreeMidiEvent::NoteOn: striking.own = fe.own; noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1); striking = {}; break;
+                case FreeMidiEvent::NoteOn: // (a clip's note is written, and has a place and a length as a pattern's has)
+                    striking.own = fe.own; frt.nextPos = std::max(0., fe.at); frt.nextLen = -fe.len;
+                    noteOn(fe.track, fe.note, fe.value, 0, -1, -2, -1, -1);
+                    striking = {}; frt.nextPos = -1; frt.nextLen = 0;
+                    break;
                 case FreeMidiEvent::NoteOff: noteOff(fe.track, fe.note, fe.value, fe.own); break;
                 case FreeMidiEvent::Bend: frt.bend = fe.bend; break;
                 case FreeMidiEvent::Cc:
@@ -2106,6 +2130,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
     else free16 += n / sps;
     expectedPos = p1;
+    cameTo = playing ? p1 : -1;
 
     tapFrames = notesOnly ? 0 : n;
     if (!notesOnly) mix(mainL, mainR, trackOuts, n);

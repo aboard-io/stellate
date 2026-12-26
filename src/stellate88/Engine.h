@@ -13,6 +13,7 @@
 #include "Audio.h"
 #include "Looper.h"
 #include "TapeTable.h"
+#include "Touch.h"
 #include "LossReturn.h"
 #include "ClockIn.h"
 #include "Converter.h"
@@ -305,6 +306,8 @@ struct Status {
 
 // For tests: the notes the engine starts, in order (pos16 is the transport's, -1 for a live note while stopped)
 struct NoteLogEntry { double pos16; int t, n, v, flags; int layer = -1; }; // layer: a MANGLE operator's layer (-1 the track's own)
+// ... and the player's stroke for each (Touch.h), with the sample it began on
+struct StrokeLogEntry { uint64_t at; int t, n; touch::Stroke hit; };
 
 // the strips of pads 9 to 16 of a track (Engine::padMore): what pads 1 to 8 have in the engine's own arrays
 struct PadMore {
@@ -492,6 +495,7 @@ public:
     void remixStop(bool now) { if (now) remixer.stop(); else remixer.release(); }
     void clearLive();
     std::vector<NoteLogEntry>* noteLog = nullptr; // tests: reserve() it first; the engine stops at capacity
+    std::vector<StrokeLogEntry>* strokeLog = nullptr; // (the same)
     // tests that read only the notes: the sequencer runs and every note is triggered (and logged), but no voice is
     // rendered and nothing mixed; the output is silence. Voices never end, so the pool steals as it fills: a test of
     // the pool, or of the sound, leaves it off
@@ -728,6 +732,9 @@ private:
     ExprValues expression(const Voice& v) const; // (Expr.h)
     float leaning(int track, double pos) const; // (ScorePlayer.h)
     struct Throw throwFor(int track, int flags = 0) const; // (Touch.h)
+    const struct Chest& windOf(int track, uint64_t now); // (the one bellows of a track's free reeds)
+    static float fingersOf(const Patch& P); // seconds over which a chord's fingers land, at PLAYER 50; 0 none
+    int struckAs(int t, int note, int vel, const Patch& P, int pg, int flags) const; // the velocity as the player strikes it, for MIDI out
     void tell(kind::Ctl& c, const Op& o, const Voice& v) const;
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
@@ -857,6 +864,10 @@ private:
     bool hostTuned = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
     bool hostWasPlaying = false;
     double expectedPos = -1;
+    // How far the place has gone back since PLAY, sixteenths, all told. A place in the song and this together only ever go on, so a
+    // host that loops and a song that comes round are the same passage of time to a player's dice (Touch.h). cameTo: how far
+    // the song had come when it went back; under 0 nothing plays
+    double wentBack = 0, cameTo = -1;
     float params[numParams] = {};
     bool paramSet[numParams] = {};
 
@@ -869,7 +880,8 @@ private:
     int numPending = 0;
     struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; int16_t x; int32_t before; double from; uint32_t own; uint8_t upVel; }; // (seq: its place as taken, which orders events at one position)
     Due due[maxPending];
-    void inOrder(Due* d, int n) const;
+    uint16_t dueSlots[maxPending], dueOrder[maxPending], dueFrom[maxPending]; // (inOrder's)
+    void inOrder(Due* d, int n);
 
     // buffers
     std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)

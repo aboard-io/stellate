@@ -328,6 +328,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note,uint8_t(flags>>NOTE_JOIN&3)), // (a line on a bow: one stroke, whatever string)
             std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t,flags));
     v.gesture.neck=neck;
+    if (strokeLog != nullptr && strokeLog->size() < strokeLog->capacity()) strokeLog->push_back({ sampleClock + uint64_t(std::max(0, blockPos)), t, note, v.gesture.hit });
     struckNow(v); v.over = false;
     exprStart(v, false);
     v.gen = tr.nGenV > 0; // (a general voice destination: its own copy of the patch, from its first control block)
@@ -668,7 +669,7 @@ void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags,
 // (A ninety-sixth of a step apart is another note: finer than that is the arithmetic of finding the place)
 uint32_t Engine::diceAt(int t, uint32_t count, uint32_t salt) const {
     const double at = trk[size_t(t)].nextPos;
-    return at >= 0 ? hash32(cur->song.seed, uint32_t(t), uint32_t(std::llround(at * 96)), salt) : hash32(cur->song.seed ^ 0x11FEu, uint32_t(t), count, salt);
+    return at >= 0 ? hash32(cur->song.seed, uint32_t(t), touch::tick(at + wentBack), salt) : hash32(cur->song.seed ^ 0x11FEu, uint32_t(t), count, salt);
 }
 
 void Engine::moveHand(Voice& v, const Patch& P, double from, bool plucked) {

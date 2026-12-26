@@ -142,6 +142,7 @@ void Engine::songHandover() {
     scenePending = -1;
     for (auto& rt : trk) { rt.queued = -1; rt.silent = false; rt.muteHold = -1; }
     pos16 = double(songBar) * 16;
+    cameTo -= over; // (the bar's edge, wherever the block began)
     relocate(pos16); // (from the bar's first step: those already due play at the block's start)
     pos16 += over;
 }
@@ -240,13 +241,15 @@ void Engine::endTake() {
         const auto mine = voices.begin() + t * numVoices;
         if (std::any_of(mine, mine + numVoices, [](const Voice& v) { return v.on && v.held; })) continue;
         if (rt.performer.sound >= 0) rt.before = rt.performer; // (what still rings is as it was let go)
-        rt.performer = {};
+        const auto arm = rt.performer.arm;
+        rt.performer = {}; rt.performer.arm = arm;
         for (auto& h : rt.bowHand) h = {};
     }
 }
 
 // a performance begins, by PLAY or by a host's: the dice, the clocks and what the players remember are as they are at every start
 void Engine::freshTake() {
+    wentBack = 0; cameTo = -1;
     seedStreams(cur->song.seed); // a song replays the same each time
     cardOrigin = sampleClock;
     for (auto& f : fx) f.restart(); // (the send effects' oscillators too)
@@ -255,7 +258,7 @@ void Engine::freshTake() {
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY
-        rt.moves = 0; rt.starts = 0;
+        rt.moves = 0; rt.starts = 0; rt.performer.arm = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
         for (auto& r : rt.rr) for (int& x : r) x = 0;
@@ -312,6 +315,8 @@ void Engine::stop() {
 }
 
 void Engine::relocate(double pos) {
+    if (cameTo > pos + 1e-6) wentBack += std::round((cameTo - pos) * 96) / 96;
+    cameTo = pos;
     warpSeat = true; // (a place given: on a curve, the whole sample playing up to it reaches)
     const Song& S = cur->song;
     if (numPending > 0 || pos != 0) allOffSoft();
@@ -587,7 +592,6 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             const double starts = sways ? swayed(tr, written) : place(tr, written), end = written + lasts;
             lasts = std::max(0.0, (!sways && std::fabs(starts - written) < 1e-6 ? place(tr, end) : swayed(tr, end)) - starts);
         }
-        if (rt.looking && at < rt.lookFrom - 1e-9) return; // (it had sounded before the jump)
         if (numPending + 3 > maxPending) return; // (its key down and its key up, or neither)
         const double start = at;
         int vel = x.v;
@@ -597,6 +601,14 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         const double late = scored ? S.play.late(at) : 0;
         double end = at + lasts;
         if (scored) { vel = std::clamp(int(std::lround(float(vel) + S.play.lean(t, at))), 1, 127); end += S.play.late(end); at += late; }
+        // a chord's fingers do not land as one (Touch.h). The lowest leads, and each note lasts as long as it was written to
+        if (lay < 0 && !drum && !singing && ins.mode == MODE_POLY && !(x.flags & MNote::G) && !sp.drv.on && sp.player > 0) {
+            const double fingers = double(std::min(1.5f, .02f * sp.player) * fingersOf(sp)) * bpmNear(at) / 15;
+            bool over = false;
+            if (fingers > 0) for (int q = 0; q < bar.n && !over; ++q) { const MNote& y = bar.e[q]; over = std::fabs(y.t - x.t) < 1e-4f && y.n < x.n && !(y.flags & (fill ? MNote::NOFILL : MNote::FILL)); }
+            if (over) { const double lag = std::min(lasts / 4, fingers * double(touch::lags(hash32(S.seed, uint32_t(playsOn[t]), 0, 0x70C4u) | 1u, start + wentBack, x.n))); at += lag; end += lag; }
+        }
+        if (rt.looking && std::max(start, at) < rt.lookFrom - 1e-9) return; // (it had sounded before the jump)
         // the syllable it sings: its own, or (a choir part singing another track's words) the one sounding there when it
         // starts (the same one again: the vowel carried on)
         // its place in its chord, from the top (a part singing another track's words takes the same place's)
@@ -654,7 +666,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
         // (a pad has no key up of its own, but the gear it plays has)
         if (!drum || ins.midiPort > 0) { const int b2 = numPending; // (never before its key is down, however short: on a curve the block sees to that)
-            schedule(warpOn ? end : std::max(end - 2 / s16(), at - early + 1.5 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = at - early; pend[numPending - 1].len = float(start + lasts - pend[numPending - 1].pos); pend[numPending - 1].own = own; } }
+            schedule(warpOn ? end : std::max(end - 2 / s16(), at - early + 1.5 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = at - early; pend[numPending - 1].len = float(start + lasts - pend[numPending - 1].pos); pend[numPending - 1].own = own; pend[numPending - 1].pat = int16_t(snd + 1); } }
     }
 }
 
