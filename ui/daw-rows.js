@@ -242,9 +242,9 @@ const turned = new Map(), HO = () => window.S88Hosts;
 function knobRun(l, v) { const t = l.target.track | 0, key = String(l.target.param).slice(5), now = performance.now(), was = turned.get(l.id) || {}, still = was.last === v; was.last = v; turned.set(l.id, was); if (!S().tracks[t] || v === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(v - was.at) < HO().LANE_STEP)) return; was.at = v; was.when = now;
   const p = HO().params(S(), t).find(x => x.key === key); if (!p) return; const id = 'host.' + t + '.' + key; if (!hand.has(id)) hand.set(id, [null, p.value, t, key]); window.S88C.exec('track.knob', { t, key, value: HO().fromNorm(p, v) }, { played: true }); }
 function rest() { const all = [...hand.values()]; hand.clear(); sent.clear(); turned.clear(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
-/** a copy of the song as it is without what the lanes have moved, to keep */
+/** a copy of the song without what the lanes have moved, and without a rack that is only looked at, to keep */
 function plain() {
-  let s = O.clone(S());
+  let s = O.clone(window.S88Doc.own());
   for (const [path, value, t, key] of hand.values()) {
     if (value == null) continue;
     if (!path && s.tracks[t]) {
@@ -256,7 +256,7 @@ function plain() {
   }
   return s;
 }
-A.songAtRest = () => hand.size ? plain() : S();
+A.songAtRest = () => hand.size ? plain() : window.S88Doc.own();
 
 // ======================================================================= the video: its row, and its place in the drawer. Loaded when first shown
 let vid = 0, proj = null, vkey = ''; const V = { vid_sel_scene: 0, vid_sel_obj: '', vid_part: '', vid_dialog: '', zoom_row: 'video', vid_sync_playhead: true }, rt = {}, VE = () => window.S88VideoEngine, VP = () => window.S88VideoPictures, VA = o => window.S88Video.act(o);

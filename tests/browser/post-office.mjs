@@ -14,7 +14,8 @@ const where = (p, id, row, col) => p.place(([id, row, col]) => {
   return [r.left + q.x + q.w / 2, r.top + q.y + q.h / 2];
 }, [id, row, col]);
 const ran = p => p.evaluate(() => window.S88C.ran.filter(c => c.id.startsWith('post.')).map(c => [c.id, c.args]));
-const history = p => p.evaluate(() => window.S88Doc.history.length);
+/** the steps that can be undone in the room (what it took to open is under the first of them, and is none itself) */
+const history = p => p.evaluate(() => { const D = window.S88Doc; let n = 0; while (D.canUndo()) { D.undo(); ++n; } for (let i = 0; i < n; ++i) D.redo(); return n; });
 const office = p => p.evaluate(() => { const at = window.S88App.postOffice(window.S88.song); return window.S88App.inserts(window.S88.song.tracks[at.t])[at.slot]; });
 
 async function fits(p, fraction) {
