@@ -173,6 +173,7 @@ A tune does it by the phrase. The second time, it ends on another note of the ch
 | Minimalism | The piece is the figure and how it slowly changes |
 | Gamelan, gong kebyar, mbira's rattle, Ewe bells, candombe's drums, and every genre that interlocks | A part fits into the gaps of another: move one note and both are lost |
 | The tune of a raga, a maqam, a dastgah or a court piece | Its phrases have rules of their own, and a changed ending may be a wrong one |
+| A blues tune | It is a line, the same line again, and an answer: the second is the first |
 | A drone: a tanpura, sympathetic strings, any player in the `drone` seat | It is there to be the same |
 | Any bell, clave, gong, clap, shaker or `timeline` | The others find their place by it |
 | Gagaku and yayue | The part is fixed, and handed down |

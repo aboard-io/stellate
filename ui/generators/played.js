@@ -36,7 +36,8 @@ const KINDS = {
   'hip-hop': K({ all: 'close', drums: 'exact', bass: 'exact' }, { all: 'gentle', drums: 'level' }, 'backbeat', 'none'), trap: K({ all: 'close', drums: 'exact', bass: 'exact' }, FLAT, 'even', 'none'), chill: K({ all: 'close', drums: 'exact' }, 'gentle', 'backbeat', 'leaves'),
   dub: K({ all: 'close' }, 'gentle', 'offbeat', 'leaves'), ambient: K('close', 'shaped', 'even', 'none'),
   reggae: K({ ...BAND, chords: 'close' }, 'gentle', 'offbeat', 'answers'),
-  funk: K(BAND, 'shaped', 'first', 'answers'), soul: K(BAND, 'shaped', 'backbeat', 'answers'), gospel: K(BAND, 'wide', 'backbeat', 'answers'), blues: K({ ...BAND, chords: 'free' }, 'wide', 'backbeat', 'answers'),
+  funk: K(BAND, 'shaped', 'first', 'answers'), soul: K(BAND, 'shaped', 'backbeat', 'answers'), gospel: K(BAND, 'wide', 'backbeat', 'answers'), blues: K({ ...BAND, chords: 'free', lead: 'exact', voice: 'exact', counter: 'exact' }, 'wide', 'backbeat', 'answers'),
+  // (blues: a line, the same line again, and an answer to it: the second is the first)
   jazz: K({ ...BAND, chords: 'free' }, 'shaped', 'swing', 'answers'), vintage: K(BAND, 'shaped', 'swing', 'answers'),
   pop: K(BAND, 'shaped', 'backbeat', 'leaves'), rock: K(BAND, 'shaped', 'backbeat', 'leaves'), 'hard-rock': K({ ...BAND, chords: 'close' }, 'gentle', 'backbeat', 'leaves'), punk: K({ ...BAND, chords: 'close' }, 'gentle', 'backbeat', 'none'),
   grunge: K(BAND, 'shaped', 'backbeat', 'none'), goth: K({ ...BAND, bass: 'close' }, 'gentle', 'backbeat', 'none'), metal: K({ all: 'close' }, 'gentle', 'first', 'none'), 'extreme-metal': K({ all: 'close' }, 'gentle', 'first', 'none'),
@@ -127,8 +128,8 @@ const CHORDS = {
     (row, { c }) => { const H = strokes(row), w = H.length > 3 && weakest(c, H.slice(1)); if (!w) return null; w.notes.forEach(x => { x.v = Math.max(1, x.v - 12); }); return row; },
     // the same chord in another position, from the middle of the bar
     (row, { c }) => inverted(row, c, c.N / 2),
-    // a short stroke held, or a held one short
-    (row, { c }) => { const H = strokes(row), i = H.length > 1 ? H.length - 2 : -1; if (i < 0) return null; const gap = H[i + 1].s - H[i].s; if (gap < 2) return null; const long = H[i].notes[0].l >= gap; if (!long && c.how === 'section') return null; H[i].notes.forEach(x => { x.l = long ? Math.max(1, gap >> 1) : gap; }); return row; },
+    // a short stroke held
+    (row, { c }) => { const H = strokes(row), i = H.length > 1 ? H.length - 2 : -1; if (i < 0) return null; const gap = H[i + 1].s - H[i].s; if (gap < 2) return null; if (H[i].notes[0].l >= gap || c.how === 'section') return null; H[i].notes.forEach(x => { x.l = gap; }); return row; },
   ], [
     // two strokes where there was one, the second lighter
     (row, { c }) => { if (c.how === 'section') return null; const H = strokes(row), h = H.filter(q => isBeat(c, q.s) && q.s >= c.N / 2 && !H.some(p => p.s > q.s && p.s <= q.s + half(c)) && q.s + half(c) < c.N)[0]; if (!h) return null; strike(row, h.notes[0], h.s + half(c), Math.max(1, half(c) - (c.BT > 3 ? 1 : 0)), h.notes.slice(-3).map(x => x.n), loud(h) - 12); return row; },
@@ -160,7 +161,7 @@ const CHORDS = {
   bass: [[], [
     (row, { c }) => { const H = strokes(row); if (H.length < 2) return null; const p = before(c, H, 0, c.BT === 4 ? 1 : half(c)); if (!p) return null; strike(row, p[1].notes[0], p[0], 1, [p[1].notes[0].n], loud(p[1]) - 28); return row; },
     (row, { c }) => { const H = strokes(row), w = H.length > 3 && weakest(c, H.slice(1)); if (!w) return null; const was = H[H.indexOf(w) - 1].notes[0]; was.l = Math.max(was.l, w.s + w.notes[0].l - was.s); return row.filter(x => x.s !== w.s); },
-    (row, { c }) => { const H = strokes(row), h = H.length > 1 && H.at(-1); if (!h) return null; const x = h.notes[0], room = c.N - x.s; if (room < 2) return null; x.l = x.l >= room ? Math.max(1, room >> 1) : room; return row; },
+    (row, { c }) => { const H = strokes(row), h = H.length > 1 && H.at(-1); if (!h) return null; const x = h.notes[0], room = c.N - x.s; if (room < 2 || x.l >= room) return null; x.l = room; return row; },
   ], [
     // up an octave, or the fifth, on a stroke that is not the first
     (row, { c, b }) => { const h = strokes(row).filter(q => q.s >= c.N / 2).pop(); if (!h) return null; const x = h.notes[0], up = [12, -12].map(d => x.n + d).find(n => inside(c, n) && n <= 60); if (up == null) return null; x.n = up; return row; },
@@ -194,6 +195,7 @@ const HITS = { drums: [[], [
   ]] };
 /** the chord with its lowest note on top, or its highest below, from a step on */
 function inverted(row, c, from) {
+  const low = Math.min(...row.map(x => x.n)); if (c.how === 'strummed' && low < 55 || new Set(row.map(x => mod(x.n, 12))).size < 3) return null;   // (a guitar keeps its bottom, and a power chord is what it is)
   const H = strokes(row).filter(h => h.s >= from && h.notes.length > 1 && h.notes.length < 6); if (!H.length) return null;
   const up = H.every(h => inside(c, h.notes[0].n + 12) && h.notes[0].n + 12 - h.notes.at(-1).n < 9), down = !up && H.every(h => inside(c, h.notes.at(-1).n - 12) && !h.notes.some(x => x.n === h.notes.at(-1).n - 12)); if (!up && !down) return null;
   for (const h of H) { const x = up ? h.notes[0] : h.notes.at(-1), n = x.n + (up ? 12 : -12); if (h.notes.some(y => y !== x && y.n === n)) continue; x.n = n; if (up) x.v = Math.max(1, x.v - 8); }   // (what comes to the top is not to jump out)
@@ -209,8 +211,9 @@ function retold(bars, c, how) {
   const met = new Map(), sung = /sung$|spoken|\byell\b/i.test(c.sound || ''), sign = l => l.map(b => (b || []).map(x => x.s + '.' + x.n).join()).join('|');
   for (const s of c.secs) {
     if (s.inner || s.own?.line) continue;
-    // (the notes the tune has used: a scale has more, and a blues or a pentatonic tune leaves them out for a reason)
-    const used = new Set(bars.slice(s.start, s.start + s.bars).flatMap(b => (b || []).map(x => mod(x.n - c.key, 12)))), own = c.scale(s).filter(d => used.has(d)); c.now = own.length > 3 ? own : c.scale(s); const hook = /CHORUS|REFRAIN|HOOK|DROP/.test(s.role || '');
+    // (the notes the tune is made of, a twelfth of it or more: a scale has others, and a blues or a pentatonic tune leaves them out for a reason)
+    const long = {}; let whole = 0; for (const b of bars.slice(s.start, s.start + s.bars)) for (const x of b || []) { const d = mod(x.n - c.key, 12); long[d] = (long[d] || 0) + x.l; whole += x.l; }
+    const own = c.scale(s).filter(d => long[d] >= whole / 12); c.now = own.length > 3 ? own : c.scale(s); const hook = /CHORUS|REFRAIN|HOOK|DROP/.test(s.role || '');
     for (let k = 0; k + 1 < s.bars; k += 4) {
       const from = s.start + k, size = Math.min(4, s.bars - k), was = bars.slice(from, from + size), sig = sign(was); if (!was.some(b => b?.length)) continue;
       const n = met.get(sig) || 0, twice = !n && size === 4 && was[0]?.length && sign(was.slice(0, 2)) === sign(was.slice(2)); met.set(sig, n + 1);
@@ -243,9 +246,11 @@ function retold(bars, c, how) {
 }
 
 // ---- 4. room for the tune
+/** a player's level over the song, before and after: he steps back here and forward there, and is no quieter for it */
+const levelOf = bars => mean(bars.flatMap(b => (b || []).map(x => x.v))), restore = (bars, was) => { const by = was - levelOf(bars); if (Math.abs(by) > 0.4) for (const b of bars) for (const x of b || []) x.v = clamp(Math.round(x.v + by), 1, 126); return bars; };
 /** an accompaniment that hears the tune. c.tune: its bars, c.reply: whether this player is the one who answers */
 function room(bars, c, how) {
-  if (how === 'none' || c.drums) return bars;
+  if (how === 'none' || c.drums) return bars; const level = levelOf(bars);
   for (const s of c.secs) {
     if (s.inner || ['SOLO', 'BREAK', 'INTRO'].includes(s.role)) continue;
     const sung = Array.from({ length: s.bars }, (_, k) => c.tune[s.start + k]?.length || 0); if (!sung.some(Boolean)) continue;
@@ -271,7 +276,7 @@ function room(bars, c, how) {
       reply.forEach(([s, n], i) => strike(kept, like, s, Math.max(1, (reply[i + 1]?.[0] ?? c.N) - s), i === reply.length - 1 && chords ? [n, chordal(c, n - 4, b, s, true)].filter((q, j, l) => l.indexOf(q) === j) : [n], v - 3 * i)); bars[b] = sorted(tidy(kept));
     }
   }
-  return bars;
+  return restore(bars, level);
 }
 
 // ---- 2. how loud
@@ -287,7 +292,7 @@ function weight(c, s, where) {
 // (four bars grow into the next four, and those rise and come home)
 /** the bars with their loudness given by the beat, the phrase and the line. c.line: one note at a time, a tune or beside it */
 function shaped(bars, c, how, where) {
-  const by = (WIDE[how] || 0) * (c.line && (FRETTED.test(c.sound) || HARPS.test(c.sound)) ? 0.6 : 1); if (!by) return bars;   // (a plucked string falls away fast: a soft note among loud ones is soon lost)
+  const by = (WIDE[how] || 0) * (FRETTED.test(c.sound) || HARPS.test(c.sound) ? 0.6 : 1); if (!by) return bars;   // (a plucked string falls away fast: a soft note among loud ones is soon lost)
   for (const s of c.secs) {
     const four = Math.min(4, s.bars), low = v => v < 58 ? 58 - (58 - v) * 0.45 : v > 106 ? 106 + (v - 106) * 0.5 : v, was = mean(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => x.v)));
     const wrote = new Map(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => [x, x.v])));
@@ -338,7 +343,7 @@ function held(h, c, b, neck, most) {
   const pc = c.chord(b, h.s); if (pc.length < 3) return null; const T = h.notes.at(-1).n, root = c.root(b, h.s); let best = null;
   for (let p = 0; p <= 9; ++p) {
     const fingers = neck.map(open => { const can = []; for (let f = p ? p : 0; f <= p + 4 && f < 15; ++f) can.push(open + f); if (p < 4) can.unshift(open); return can.find(n => pc.includes(mod(n, 12)) && n >= c.range[0] && n <= c.range[1]); });
-    let l = fingers.filter(n => n != null).sort((x, y) => x - y).filter((n, i, q) => q.indexOf(n) === i && n <= T + 3); if (l.length < 3) continue;
+    let l = fingers.filter(n => n != null).sort((x, y) => x - y).filter((n, i, q) => q.indexOf(n) === i && n <= T); if (l.length < 3) continue;
     l = l.slice(-most); while (neck.length > 5 && l.length > 3 && mod(l[0], 12) !== root) l.shift();   // (a small instrument plays inversions)
     const cost = Math.abs(l.at(-1) - T) * 1.2 + pc.filter(q => !l.some(n => mod(n, 12) === q)).length * 4 + (mod(l[0], 12) === root ? 0 : 2) + (most - l.length) * 0.8 + p * 0.1;
     if (!best || cost < best.cost) best = { cost, l };
@@ -359,7 +364,7 @@ function voiced(bars, c) {
 /** the notes of each chord in the order and the strength a hand strikes them. c.ms: a step in thousandths of a second,
  * c.dial: the genre's strum dial, 0 to 100 */
 function strummedBars(bars, c, how) {
-  if (how === 'block') return bars;
+  if (how === 'block') return bars; const level = levelOf(bars);
   const late = (x, ms, base) => { let o = Math.round(base + ms / c.ms * 100); if (o > 48) { const on = Math.round(o / 100) || 1; if (x.s + on < c.N && x.l > on) { x.s += on; x.l -= on; o -= 100 * on; } } x.o = clamp(o, -48, 48); };
   bars.forEach((row, b) => {
     if (!row?.length) return; const H = strokes(row), quick = c.BT === 4 && H.some(h => h.s % 2), gone = new Set();
@@ -373,12 +378,12 @@ function strummedBars(bars, c, how) {
         h.notes.forEach((x, k) => { late(x, k * each, base); x.v = clamp(Math.round(x.v - 6 + 8 * k / (n - 1)), 1, 126); });
       } else if (how === 'hands') {
         h.notes.forEach((x, k) => { if (!c.dial) late(x, (n - 1 - k) * 3 + r() * 5, base); x.v = clamp(x.v + (k === n - 1 ? 4 : k ? -8 : -3), 1, 126); });
-      } else if (how === 'section') h.notes.forEach((x, k) => { late(x, r() * 16, base); x.v = clamp(Math.round(x.v + (k === n - 1 ? 3 : -5) + 6 * (r() - 0.5)), 1, 126); });
+      } else if (how === 'section') h.notes.forEach((x, k) => { late(x, r() * 9, base); x.v = clamp(Math.round(x.v + (k === n - 1 ? 3 : -5) + 6 * (r() - 0.5)), 1, 126); });
     });
     if (gone.size) bars[b] = row.filter(x => !gone.has(x));
     sorted(bars[b]);
   });
-  return bars;
+  return restore(bars, level);
 }
 
 /** what a player does with what is written, all but the strings: the repeats, the room, the loudness. The bars themselves are

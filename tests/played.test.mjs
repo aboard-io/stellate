@@ -16,7 +16,7 @@ assert.deepEqual(P.play(figure(), c(), H({ repeats: 'exact' })), figure(), 'exac
 const varied = P.play(figure(), c(), H()); assert.deepEqual(notes(varied)[0], notes(figure())[0], 'the first time is as written');
 assert(new Set(notes(varied).map(String)).size >= 3, 'and then it is not a copy'); assert.deepEqual(varied, P.play(figure(), c(), H()), 'the same seed, the same playing');
 assert(varied.flat().every(x => x.n >= 48 && x.n <= 84 && scale.includes(x.n % 12) && x.s >= 0 && x.s < 16 && x.l >= 1 && x.v >= 1 && x.v <= 126));
-const loud = P.play(figure(), c(), H({ repeats: 'exact', dynamics: 'wide' })), v = loud.flat().map(x => x.v); assert(Math.max(...v) - Math.min(...v) > 25); assert.deepEqual(notes(loud), notes(figure()), 'loudness moves no note');
+const loud = P.play(figure(), c({ sound: 'Grand piano, model' }), H({ repeats: 'exact', dynamics: 'wide' })), v = loud.flat().map(x => x.v); assert(Math.max(...v) - Math.min(...v) > 25); assert.deepEqual(notes(loud), notes(figure()), 'loudness moves no note');
 const strum = P.strummed(P.voiced(figure(), c()), c(), 'strummed')[0], down = strum.filter(x => x.s === 0).sort((a, b) => a.n - b.n), up = strum.filter(x => x.s === 6).sort((a, b) => a.n - b.n);
 assert(down.length > 3 && down.every((x, i) => !i || x.o > down[i - 1].o && x.v <= down[i - 1].v), 'down from the bass, the bass the heaviest');
 assert(up.length <= 3 && up.every((x, i) => !i || x.o < up[i - 1].o) && Math.max(...up.map(x => x.v)) < down[0].v, 'up from the top, with fewer strings, lighter');
@@ -25,6 +25,8 @@ const told = P.play(tune(), line(), H({ repeats: 'close' })), phrase = k => Stri
 assert(new Set([0, 4, 8, 12].map(phrase)).size >= 3, 'a tune that comes back ends another way'); assert(told.flat().every(x => scale.includes(x.n % 12)));
 assert.deepEqual(sang.map(b => b.length), tune().map(b => b.length), 'a singer has a note for every syllable');
 assert.deepEqual(notes(P.play(tune(), line({ secs: [{ start: 0, bars: 8, role: 'CHORUS', nth: 0 }, { start: 8, bars: 4, role: 'CHORUS', nth: 1 }] }), H())).slice(4, 12), notes(tune()).slice(4, 12), 'a hook is a hook');
+const level = l => { const v = l.flat().map(x => x.v); return v.reduce((a, b) => a + b, 0) / v.length; }, busy = () => Array.from({ length: 8 }, () => [0, 2, 4, 6, 8, 10, 12, 14].map(s => ({ s, n: 76, l: 2, v: 90 })));
+assert(Math.abs(level(P.strummed(P.play(figure(), c({ tune: busy() }), H({ dynamics: 'shaped', room: 'leaves' })), c(), 'strummed')) - 80) < 3, 'a hand is no quieter for being a hand');
 ok('exact, varied, wide and strummed do what their words say');
 
 // ---- the genres
