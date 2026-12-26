@@ -3,8 +3,8 @@
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
-  gap: 8px;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px;
   background: var(--pl-ground);
 }
 .mt [hidden], .mt > span:empty { display: none }
@@ -23,7 +23,7 @@
   flex: 1 1 0;
   min-height: 0;
   position: relative;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -56,12 +56,12 @@
 .mt-hz {
   right: 3%;
   top: 2%;
-  font-size: clamp(13px, 1.4vw, 18px);
+  font-size: clamp(14px, 1.4vw, 18px);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: #ffb47f;
 }
 @media (max-height: 640px) {
   .mt-hint { display: none }
-  .mt-line { top: 93%; font-size: 16px }
+  .mt-line { top: 93%; font-size: 18px }
 }

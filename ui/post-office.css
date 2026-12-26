@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px;
+  padding: 6px;
   height: 100vh;
   height: 100dvh;
   background: var(--pl-ground);
@@ -38,17 +38,17 @@
   left: 50%;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 12px;
   transform: translate(-50%, -50%);
-  padding: 5px 7px 5px 13px;
+  padding: 6px 6px 6px 12px;
   background: #f8edd3;
   color: #1e2d48;
   box-shadow: 0 2px 4px rgb(38 22 12 / 35%);
-  font: 600 14px/1.2 "Gill Sans", "Gill Sans MT", Cabin, sans-serif;
+  font: 600 14px/18px "Gill Sans", "Gill Sans MT", Cabin, sans-serif;
   white-space: nowrap;
   pointer-events: none;
 }
-.po-notice b { font-weight: 700; min-width: 24px; padding: 4px 6px; background: #1e2d48; color: #fffaf0; font-size: 17px; text-align: center }
+.po-notice b { font-weight: 700; min-width: 24px; padding: 3px 6px; background: #1e2d48; color: #fffaf0; font-size: 18px; text-align: center }
 /* what the office has to say, printed, on the front of the counter */
 .po-card {
   position: absolute;
@@ -56,7 +56,7 @@
   max-width: min(330px, 92%);
   width: max-content;
   transform: translate(-50%, -50%) rotate(-0.8deg);
-  padding: 7px 16px 8px;
+  padding: 6px 18px;
   background: #fffaf0;
   color: #1e2d48;
   border-top: 5px solid #1e2d48;
@@ -68,5 +68,5 @@
 }
 .po-read { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap }
 @media (max-width: 480px) {
-  .po { padding: 6px; gap: 4px }
+  .po { padding: 6px; gap: 6px }
 }

@@ -7,14 +7,14 @@
   background: #15110d;
 }
 .hw [hidden] { display: none !important }
-.hw .pl-b, .hw .pl-pop > button, .hw select { min-width: 44px; min-height: 44px }
-.hw .pl-b { padding: 0 11px !important; gap: 5px; color: #1c1e21 }
+.hw .pl-b, .hw .pl-pop > button, .hw select { min-width: var(--tap); min-height: var(--tap) }
+.hw .pl-b { padding: 0 12px !important; gap: 6px; color: #1c1e21 }
 .hw-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 8px;
+  gap: 6px;
+  padding: 6px;
   background: linear-gradient(#6d4a2c, #593a21);
 }
 .hw [data-k=board] span:first-child {
@@ -58,7 +58,7 @@
   bottom: 9px;
   text-align: center;
   pointer-events: none;
-  font: italic clamp(16px, 4.3vw, 21px)/1.2 Georgia, serif;
+  font: italic clamp(18px, 4.3vw, 21px)/1.2 Georgia, serif;
   opacity: .85;
 }
 .hw-stick {
@@ -90,23 +90,23 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 10px;
-  padding: 9px 8px max(9px, env(safe-area-inset-bottom));
+  gap: 6px 12px;
+  padding: 6px 6px max(6px, env(safe-area-inset-bottom));
   color: #fbf0dd;
   background: linear-gradient(#a3754a, #7d5431 9px, #5e3d22);
   box-shadow: 0 -5px 11px rgba(0,0,0,.4);
 }
-.hw-tools { display: flex; gap: 4px; padding: 3px; border-radius: 13px; background: rgba(30,16,6,.36) }
+.hw-tools { display: flex; gap: 6px; padding: 3px; border-radius: 12px; background: rgba(30,16,6,.36) }
 .hw .hw-tools button {
   width: 62px;
-  height: 54px;
+  height: 60px;
   padding: 3px 0 0;
-  border-radius: 10px;
+  border-radius: 6px;
   font: 600 12px/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   color: #fbf0dd;
 }
 .hw .hw-tools button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b; box-shadow: 0 1px 4px rgba(0,0,0,.4) }
-.hw-tools svg { width: 54px; height: 27px; margin: 0 auto }
+.hw-tools svg { width: 54px; height: 24px; margin: 0 auto }
 .hw-extra { max-width: calc(var(--cell) * 18 - var(--mod)) }
 .hw .rg { --c: #a8650f }
 .hw .hw-tray > .rg { flex: 0 1 var(--six); width: auto }
@@ -122,7 +122,7 @@
     bottom: 100%;
     max-height: 62vh;
     overflow: auto;
-    padding: 12px 8px;
+    padding: 12px 6px;
     background: rgba(74,46,24,.97);
     box-shadow: 0 -6px 18px rgba(0,0,0,.4);
   }
