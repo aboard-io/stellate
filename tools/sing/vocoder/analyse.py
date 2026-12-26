@@ -192,11 +192,14 @@ def without_noise(sizes, lets, f0, powers, rate):
 def envelope(power, f0, voiced, rate):
     """(frames, BINS) in dB: the smoothest curve whose reading at k x f0 is the harmonic's size.
 
-    Where harmonics lie closer than the grid's points, their powers are averaged first. An unvoiced frame's
-    envelope is drawn between its neighbours', so that the voice starts with the shape it will have."""
+    Where harmonics lie closer than the grid's points, their powers are averaged first. Under the first harmonic and
+    over the last nothing was heard, and the nearest level is held. Over the top of a narrow recording it is 60 dB
+    less. An unvoiced frame's envelope is drawn between its neighbours', so that the voice starts with the shape it
+    will have."""
     bend = np.diff(np.eye(BINS), 2, axis=0)
     slope = np.diff(np.eye(BINS), axis=0)
-    smooth = 0.01 * bend.T @ bend + 0.0005 * slope.T @ slope
+    bent = 0.01 * bend.T @ bend
+    steps = np.arange(BINS - 1)
     env = np.zeros((len(f0), BINS))
     top = min(HIGH, 0.47 * rate)
     for j in np.flatnonzero(voiced):
@@ -207,7 +210,9 @@ def envelope(power, f0, voiced, rate):
         i = np.minimum(at.astype(int), BINS - 2)
         a = np.zeros((n, BINS))
         a[np.arange(n), i], a[np.arange(n), i + 1] = 1 - (at - i), at - i
-        env[j] = np.linalg.solve(a.T @ a + smooth, a.T @ level)
+        flat = np.where((steps < i[0]) | (steps > i[-1]), 10.0, 0.0005)
+        env[j] = np.linalg.solve(a.T @ a + bent + (slope.T * flat) @ slope, a.T @ level)
+        env[j, GRID > top] -= 60
     on = np.flatnonzero(voiced)
     if not len(on):
         return np.full_like(env, FLOOR)
@@ -230,7 +235,7 @@ def analyse(x, rate, low=65.0, high=1100.0):
     rest = x - voice_part(sizes, f0, cycles, rate)
     powers = noise_powers(rest, rate, f0, voiced, attacks(x, rate, voiced))
     shares = np.interp(np.log(f0), *share_table())
-    powers = np.where(voiced[:, None], powers / shares[:, None], powers)
+    powers = np.where(voiced[:, None] & (powers > 1e-12), powers / shares[:, None], powers)
     clean = without_noise(sizes, lets, f0, powers, rate)
     frames = {'env': envelope(clean, f0, voiced, rate), 'voiced': voiced.astype(float), 'hop': HOP,
               'noise': np.maximum(10 * np.log10(powers), FLOOR)}
