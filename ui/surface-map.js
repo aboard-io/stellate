@@ -118,27 +118,31 @@ const rowsNow = () => S().tracks.length + (g.isEmpty() ? 1 : 0);
 const planned = box => Plan.song(box, { rows: rowsNow(), top: Plan.LANES.length, shape: plan() });
 
 // ======================================================================= the pictures
-/** the notes of a track on the bars of the whole song: { k, from, to, notes: [at, long, pitch] in bars }, for each part it plays in */
+/** the clips of a track on the bars of the whole song, as they are cut and moved there, the same as in the Song view:
+ * { name, from, to, empty, notes: [at, long, pitch] in bars } */
 const played = new Map();
 function clips(t) {
   const s = S(), tr = s.tracks[t], from = [s.sections, s.scenes, tr.patterns, tr.clips, tr.mode, s.meter], had = played.get(t);
   if (had && from.every((x, i) => x === had.from[i])) return had;
   const drum = tr.mode === 3, out = [];
   let low = Infinity, high = -Infinity, count = 0;
-  if (tr.mode === 4) for (const c of g.clipSpans(t)) out.push({ k: -1, from: c.from, to: c.to, notes: [] });
-  else s.sections.forEach((q, k) => {
-    const p = tr.patterns[g.patAt(k, t)], at = g.secStart(k), long = g.secBars(q), per = g.perBar(tr), notes = [];
-    if (!p) return;
-    for (let o = 0; o < long * per; o += p.len) for (const n of p.notes) {
-      if (n.s >= p.len || o + n.s >= long * per) continue;
+  if (tr.mode === 4) for (const c of g.clipSpans(t)) out.push({ name: '', from: c.from, to: c.to, notes: [] });
+  else for (const c of W.S88Cells.clips(s, t)) {
+    const per = W.S88Cells.steps(tr), notes = [];
+    // (a piece for each part it stands in: its pattern goes round from the step it begins at)
+    for (const { pat, from, to, phase } of c.list) for (let o = from - phase; o < to; o += pat.len) for (const n of pat.notes) {
+      const at = o + n.s;
+      if (n.s >= pat.len || at < from || at >= to) continue;
       const pitch = drum ? -n.n : n.n;
-      notes.push([at + (o + n.s) / per, (drum ? Math.min(.5, n.l) : n.l) / per, pitch]);
+      notes.push([at / per, (drum ? Math.min(.5, n.l) : n.l) / per, pitch]);
       low = Math.min(low, pitch);
       high = Math.max(high, pitch);
     }
     count += notes.length;
-    out.push({ k, from: at, to: at + long, notes });
-  });
+    // (a pattern can also make its notes by itself)
+    const empty = !notes.length && !c.list.some(q => q.pat.subs?.length);
+    out.push({ name: g.nice(c.list[0].name), from: c.from / per, to: c.to / per, empty, notes });
+  }
   // (what nearly touches is joined, more and more, until there are few enough)
   for (let gap = .03; count > MARKS; gap *= 2) count = out.reduce((sum, c) => sum + (c.notes = joined(c.notes, gap)).length, 0);
   const now = { from, l: out, low, high };
@@ -163,9 +167,26 @@ function rulesOf(sheet, about) {
   }
   return rules.get(sheet);
 }
-const image = (inside, w, h, style = '', cls = '', box = `0 0 ${w} ${h}`) => URL.createObjectURL(new Blob([
+const image = (inside, w, h, style = '', cls = '', box = `0 0 ${w} ${h}`) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${w}" height="${h}" class="${cls}">` +
-  (style ? `<style>${style.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>` : '') + inside + '</svg>'], { type: 'image/svg+xml' }));
+  (style ? `<style>${style.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</style>` : '') + inside + '</svg>';
+/** The pictures that were made here have addresses, and the browser holds each until it is given back. Those that were asked for
+ * longest ago are, and are made again if they are needed: MOST is more than can be in sight at once */
+const MOST = 400, addresses = new Map();
+/** a picture for KEY, made once. kept: where it is found by that @param {any} key @param {{ get: any, set: any, delete: any }} kept */
+function addressed(key, kept, svg) {
+  const had = kept.get(key), url = had || URL.createObjectURL(new Blob([svg()], { type: 'image/svg+xml' }));
+  kept.set(key, url);
+  addresses.delete(url);
+  addresses.set(url, () => kept.delete(key));
+  for (const [old, forget] of addresses) {
+    if (addresses.size <= MOST) break;
+    addresses.delete(old);
+    URL.revokeObjectURL(old);
+    forget();
+  }
+  return url;
+}
 
 /** Pictures are made between the frames of the map, one at a time, so none of them holds a frame up. make: true when it is there */
 const due = new Map();
@@ -190,21 +211,25 @@ function next() {
 }
 /** a modelled instrument as it stands in the room, or the sign of the machine that a sound is made with: { src, name, wide, sign }.
  * sign: that of every sound, all of one size, for where there is no room for the instrument itself */
-const sounds = new WeakMap();
+const sounds = new WeakMap(), stood = new WeakMap(), machines = new Map();
+const signOf = id => addressed(id, machines, () => image(
+  W.S88Plain.icon(id, 24).innerHTML.replaceAll('currentColor', '#1c1e21'), 96, 96, '', '', '0 0 24 24'));
 function soundPicture(t) {
   const tr = S().tracks[t], key = tr.mode === 3 ? tr.kit : tr.patch || tr, is = W.S88SynthIcons.of(tr), had = key && sounds.get(key);
-  if (had?.id === is.id) return had;
+  if (had?.id === is.id) {
+    const sign = signOf(is.id);
+    return { ...had, sign, src: had.svg ? addressed(key, stood, () => had.svg) : sign };
+  }
   // (its sign, until it is drawn)
-  if (key && !had) later(key, () => { sounds.set(key, soundOf(tr, is)); return true; });
-  return had || { id: is.id, name: is.name, wide: 1, src: '', sign: '' };
+  if (key) later(key, () => { sounds.set(key, soundOf(tr, is)); return true; });
+  return { id: is.id, name: is.name, wide: 1, src: '', sign: '' };
 }
 function soundOf(tr, is) {
   const model = tr.mode < 3 && (tr.patch.ops || []).filter(o => busy(o) && o.level > 0)
     .map(o => W.S88LibraryPreview?.instrument(o, tr.patch, pictures) || pictures.modelPic(o, tr.patch)).find(Boolean);
   const drawn = model ? model.querySelector('svg') : null;
-  const sign = image(W.S88Plain.icon(is.id, 24).innerHTML.replaceAll('currentColor', '#1c1e21'), 96, 96, '', '', '0 0 24 24');
-  return { id: is.id, name: is.name, wide: drawn ? 360 / 210 : 1, src: drawn
-    ? image(drawn.innerHTML, 360, 210, rulesOf('model-pictures.css', '.mp'), 'mp') : sign, sign };
+  return { id: is.id, name: is.name, wide: drawn ? 360 / 210 : 1,
+    svg: drawn ? image(drawn.innerHTML, 360, 210, rulesOf('model-pictures.css', '.mp'), 'mp') : '' };
 }
 /** what an effect does, as its face in the list has it. '' while it is still measured */
 const doing = new WeakMap();
@@ -213,11 +238,10 @@ const asked = new WeakMap();
 const shownAll = l => l.every(([x, color, send]) => effectPicture(x, color, send) || performance.now() - asked.get(x) > 4000);
 function effectPicture(x, color, send) {
   if (!asked.has(x)) asked.set(x, performance.now());
-  const had = doing.get(x);
-  if (had) return had;
+  if (doing.has(x)) return addressed(x, doing);
   later(x, () => {
     const text = W.S88FxPictures.image({ song: S, get: () => x, send }, 150, 90, changed);
-    if (text) doing.set(x, image(text, 150, 90, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp'));
+    if (text) addressed(x, doing, () => image(text, 150, 90, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp'));
     return !!text;
   });
   return '';
@@ -234,9 +258,8 @@ const GLYPHS = {
 const marked = new Map();
 function mark(x, color, send) {
   const kind = W.S88FxMeasure.kindOf({ ...x, send }), key = kind + color;
-  if (!marked.has(key)) marked.set(key, image(`<path d="${GLYPHS[kind] || GLYPHS.hits}" fill="${kind === 'decay' ? color : 'none'}" stroke="${color}"
+  return addressed(key, marked, () => image(`<path d="${GLYPHS[kind] || GLYPHS.hits}" fill="${kind === 'decay' ? color : 'none'}" stroke="${color}"
     stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"></path>`, 72, 72, '', '', '0 0 24 24'));
-  return marked.get(key);
 }
 /** its picture is drawn from this width on */
 const READS = 38;
@@ -258,15 +281,15 @@ function even(pen, id) {
 }
 /** An effect as a card: its picture, and its name in one line or two under it. All of the effects of the tracks have as many lines as
  * the longest of their names takes, and so have those that are shared: so all have the same picture or mark, and all a name or none */
-function card(pen, x, color, box, { send = false, plate = true, named = false } = {}) {
+function card(pen, x, color, box, { send = false, plate = true } = {}) {
   const { x: x0, y, w } = box, h = box.h - Near.footOf(w, box.h);
   if (plate) pen.rect(x0, y, w, box.h, { fill: x.on === 0 || x.on === false ? 'lane' : 'plate', corner: Math.min(6, h / 6) });
   const name = g.nice(x.type), look = { size: 'note', weight: 'opens', ink: 'dark' }, fits = q => pen.measure(q, look) <= w - 6;
   const kind = (send ? S().fx.map(q => [q, color, true]) : S().tracks.flatMap((tr, t) => (tr.inserts || []).map(q => [q, g.color(t)])))
     .filter(([q]) => busy(q)), all = kind.map(([q]) => g.nice(q.type));
   const one = all.every(fits), two = !one && h >= 56 && all.every(q => fits(q) || q.split(/(?<=[\s-])/).length > 1);
-  // (named: it is a place of its own on the map, so it has its name, if not all of it)
-  const rows = h >= 40 && (w >= (one || two ? 40 : 52) || named) ? two ? 2 : 1 : 0, foot = rows * 14 + (rows ? 2 : 0);
+  // (one of them cannot have its whole name: then the pictures are alone, and all have their names a little nearer)
+  const rows = h >= 40 && (one || two) ? two ? 2 : 1 : 0, foot = rows * 14 + (rows ? 2 : 0);
   const src = shownAll(kind) && effectPicture(x, color, send), room = h - foot - 4, wide = Math.min(w - 4, room * 150 / 90), top = (room - wide * .6) / 2;
   const small = src && wide >= READS ? 0 : Math.min(w - 2, 22, h - 4);
   if (small >= 5) pen.image(mark(x, color, send), x0 + (w - small) / 2, y + (h - foot - small) / 2, small, small, name);
@@ -274,19 +297,16 @@ function card(pen, x, color, box, { send = false, plate = true, named = false } 
   if (rows) pen.wrap(name, x0 + 3, small >= 5 ? y + (h - foot + small) / 2 + 2 : y + 4 + top + wide * .6, w - 6, rows, look);
 }
 
-const clipName = (k, t) => { const p = S().tracks[t].patterns[g.patAt(k, t)]; return p ? g.nice(p.name) : ''; };
 /** The clips of all of the tracks have their names in one way. It is found once for a width, for each row asks for it */
 let clipsNamed = { at: '', of: null, say: null };
 function clipNames(pen, look) {
-  const { sections, tracks } = S(), at = pen.w + '|' + g.tick;
+  const at = pen.w + '|' + g.tick;
   if (clipsNamed.of === S() && clipsNamed.at === at) return clipsNamed.say;
   const least = new Map();
-  sections.forEach((q, k) => {
-    const room = g.secBars(q) / g.bars() * pen.w - 8;
-    tracks.forEach((tr, t) => {
-      const name = tr.mode === 4 ? '' : clipName(k, t);
-      if (name) least.set(name, Math.min(room, least.get(name) ?? Infinity));
-    });
+  S().tracks.forEach((_, t) => {
+    for (const { name, from, to } of clips(t).l) if (name) {
+      least.set(name, Math.min((to - from) / g.bars() * pen.w - 8, least.get(name) ?? Infinity));
+    }
   });
   clipsNamed = { at, of: S(), say: written(pen, look, [...least]) };
   return clipsNamed.say;
@@ -366,9 +386,8 @@ const pictured = {
     for (const c of l) {
       const x = X(c.from), w = Math.max(1, X(c.to) - x - 1);
       // (one that nothing is written in is pale)
-      const none = c.k >= 0 && !c.notes.length;
-      pen.rect(x, 0, w, pen.h, { fill: none ? 'tint' + t % COLORS : ink(t), corner: Math.min(5, pen.h / 5, w / 3) });
-      if (named && c.k >= 0) pen.text(say(clipName(c.k, t), w - 7), x + 4, 3, { ...look, ink: none ? 'dark' : 'note' });
+      pen.rect(x, 0, w, pen.h, { fill: c.empty ? 'tint' + t % COLORS : ink(t), corner: Math.min(5, pen.h / 5, w / 3) });
+      if (named && c.name) pen.text(say(c.name, w - 7), x + 4, 3, { ...look, ink: c.empty ? 'dark' : 'note' });
       // (from far off a clip is a shape)
       if (pen.h < 10 || pen.w / bars < 3) continue;
       const lift = (many - (high - low + 1)) / 2;
@@ -437,7 +456,7 @@ const pictured = {
     const group = thing.id.startsWith('group'), i = Number(thing.id.match(/\d+/)[0]);
     const x = group ? { type: thing.name } : S().fx[i];
     if (!x) return;
-    if (!group) return card(pen, x, '#555a60', { x: 0, y: 0, w: pen.w, h: pen.h }, { send: true, named: true });
+    if (!group) return card(pen, x, '#555a60', { x: 0, y: 0, w: pen.w, h: pen.h }, { send: true });
     pen.rect(0, 0, pen.w, pen.h, { fill: 'plate', corner: 6 });
     if (pen.h > 15) pen.wrap(thing.name, 4, 4, pen.w - 8, 2, { size: 'note', weight: 'opens', ink: 'dark' });
   },
@@ -491,7 +510,8 @@ function folder(pen, thing) {
   const icon = library()?.icon(thing.id), size = Math.min(40, pen.h, pen.w);
   if (icon) pen.image(iconOf(icon), 0, 0, size, size, '');
 }
-const drawnOf = new Map();
+/** what each thing of the library looks like: an address, or { svg } */
+const drawnOf = new Map(), entries = new Map();
 function entry(pen, thing) {
   const from = library(), { id } = thing;
   if (!from) return;
@@ -500,7 +520,8 @@ function entry(pen, thing) {
     drawnOf.set(id, '');
     later(id, () => { pictureOf(id).then(src => { if (src) { drawnOf.set(id, src); changed(); } }, () => {}); });
   }
-  const src = drawnOf.get(id), icon = from.icon(id), wide = Math.min(pen.w, pen.h * 1.6), size = Math.min(40, pen.h, pen.w);
+  const own = drawnOf.get(id), src = own?.svg ? addressed(id, entries, () => own.svg) : own;
+  const icon = from.icon(id), wide = Math.min(pen.w, pen.h * 1.6), size = Math.min(40, pen.h, pen.w);
   if (src) pen.image(src, 0, 0, wide, wide / 1.6, thing.name); else if (icon) pen.image(iconOf(icon), 0, 0, size, size, '');
 }
 /** a chapter says what it is about, and under that what is in it, as far as there is room */
@@ -519,10 +540,9 @@ function chapter(pen, thing) {
 }
 const signs = new Map();
 function iconOf(name) {
-  if (!signs.has(name)) signs.set(name, image((/^synth:/.test(name) ? W.S88Plain.icon(name, 24).innerHTML : W.S88Icons.svg(name, 24)
+  return addressed(name, signs, () => image((/^synth:/.test(name) ? W.S88Plain.icon(name, 24).innerHTML : W.S88Icons.svg(name, 24)
     .replace(/var\(--accent-in,var\(--accent,([^()]+)\)\)|var\(--accent,([^()]+)\)/g, '$1$2')).replaceAll('currentColor', '#1c1e21'),
   96, 96, '', '', '0 0 24 24'));
-  return signs.get(name);
 }
 rulesOf('daw.css', '.fxp');
 rulesOf('model-pictures.css', '.mp');
@@ -632,12 +652,11 @@ function names(pen, at) {
 }
 /** a level as a share of a fader's length, as the mixer shows it */
 const loud = v => Math.max(0, Math.min(1, 1 + Math.log10(Math.max(v || 0, 1e-4)) / 2.4));
-/** the part of the song that is at X of the window in the lane of a track, or null */
-function partAt(id, x) {
+/** the bar of the song that is at X of the window in the lane of a track, or null */
+function barAt(id, x) {
   const q = lanes(id);
   if (!q || x < q.x || x > q.x + q.w) return null;
-  const bar = (x - q.x) / q.w * g.bars();
-  return S().sections.findLastIndex((_, k) => g.secStart(k) <= bar);
+  return (x - q.x) / q.w * g.bars();
 }
 const PAPER = { part: '#dfe3e3', chord: '#f3ead0', lane: '#eceeee', plate: '#fbfbf9', note: '#ffffff', dark: '#1c1e21', faint: '#8a9095',
   lit: '#2f9e5b', now: '#d23b1e', loop: '#2b62c4' };
@@ -652,6 +671,6 @@ const colors = () => Object.fromEntries([
 const here = draw => (pen, thing) => /^t\d/.test(thing.id) && !S().tracks[trackOf(thing.id)] ? undefined
   : draw(/^(t\d+\.(notes|sound|effects|strip)|bus\d+)$/.test(thing.id) ? even(pen, thing.id) : pen, thing);
 for (const [name, draw] of Object.entries(pictured)) pictured[name] = here(draw);
-return { layouts, turned, pictures: pictured, studio, studios, shelf, folder, entry, chapter, flow, partAt, colors, ink };
+return { layouts, turned, pictures: pictured, studio, studios, shelf, folder, entry, chapter, flow, barAt, colors, ink };
 };
 })(window);

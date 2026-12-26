@@ -114,9 +114,10 @@ function heed() {
       U.tab = q.tab;
       if (q.card) U.open.add(q.card);
       if (q.tab === 'notes' && pointed != null && mapped()) {
-        U.k = drawn.partAt(at, pointed) ?? U.k;
         // (it is the clip that is chosen in the Song view too)
-        U.mark = { t: U.t, at: g.secStart(U.k) };
+        const bar = drawn.barAt(at, pointed), clip = bar != null && g.TR.hand.clips(U.t).find(c => bar >= c.from && bar < c.to);
+        if (bar != null) U.k = S().sections.findLastIndex((_, k) => g.secStart(k) <= bar);
+        U.mark = { t: U.t, at: clip ? Math.max(clip.from, g.secStart(U.k)) : g.secStart(U.k) };
       }
     }
     U.shut = !q;
@@ -1158,6 +1159,6 @@ const S88Surface = W.S88Surface = {
   get finder() { return finder; },
   known: id => !!Places.address(id),
   /** for a room in it (ui/room-host.js) */
-  page: { get g() { return g; }, get touching() { return touching; }, enter, leave },
+  page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave },
 };
 })();
