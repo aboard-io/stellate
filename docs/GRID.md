@@ -21,13 +21,29 @@ Anything bigger than a line is whole cells with the gaps between them, so its ed
 
 **On a phone** two lines share the width, so the picture is left out and the name moves to the edge.
 
+## The scales
+
+Everything else is measured in the same module. These are all the sizes there are. A style takes one of them, and `node tools/grid-check.mjs` counts the ones that do not.
+
+| What | Sizes on a desk | Ratio |
+| --- | --- | --- |
+| Space between things and inside them | 3, 6, 12, 18, 24, 36, 48 | halves, then whole modules |
+| Height of what is pressed | 24, 30, 36, 42 | 4 to 7 modules |
+| Height of a bar or a row | 42, 48, 60, 84 | 7, 8, 10 and 14 modules |
+| Type | 12, 14, 18, 24, 30 | each about 1.3 times the last but one |
+| Height of a line of type | 18, 24, 30, 36 | whole modules |
+| Corners | 3, 6, 12 | a half, one and two modules |
+
+Under a finger the module is 7.5 px, so a line is 45 px and type is 15 px. Hairlines of 1 and 2 px are lines, not sizes, and are left alone.
+
 ## The control: `range(o)`
 
 One bar is its own name, its value and the place to drag.
 
 - **Drag** anywhere on it. With Shift it goes a fifth as fast.
-- **Type** a number, or press Enter, to write the value.
-- **Double-click** puts it back to its usual value, which a small notch marks.
+- **Type** a number, press Enter, or press the number itself, to write the value.
+- **Double-click** puts it back to its usual value, which a small hollow diamond marks while it is elsewhere.
+- **The right button**, or a finger that rests on it, has these in words, and teaches it a MIDI controller.
 - **Arrows, Page Up and Down, Home and End** move it.
 - **From the middle:** a setting with two sides (`mid`) fills from its middle: pan, tune, a gain in dB.
 - **What moves it:** a blue line on the top edge shows how far a modulation takes it.
@@ -47,7 +63,7 @@ Each is a line of the same size, in the same columns. All of the line is the pla
 
 ## Shapes: `strip(o)`
 
-Settings that make one shape become that shape. Attack, decay, hold and release are an envelope. The bands of an EQ are its curve.
+Settings that make one shape become that shape. Attack, decay, hold and release are an envelope. The bands of an EQ are its curve. A filter's brightness and edge are one point on its curve. A slow wave's speed and amount are one point on the wave.
 
 - A shape is **one line high**. Its corners are dragged there; the hand goes further than the corner does, so a low line can still be set finely.
 - Where lines beside it would be empty, it grows into them by whole lines. An EQ takes the height of its card.

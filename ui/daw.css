@@ -98,7 +98,7 @@ body.pl { background: var(--pl-ground) }
   .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 8px } .hide-s { display: none !important }
 }
 /* a wave's shape and time (ui/daw-moves.js) */
-.mvpick { display: flex; gap: 6px; padding: 4px } .mvpick .pl-pick { flex: 1; min-width: 0; min-height: 30px; font-size: 13px; padding-block: 0; padding-inline: 8px 22px; background-position: right 6px center } .mvpop { width: 250px; padding: 0 6px 6px } .wv { background: #f7f8f8; border-radius: 8px; overflow: hidden }
+.mvlines { display: grid; gap: var(--mod); width: 100% } .mvpop { display: grid; gap: var(--mod); width: var(--six); padding: var(--mod) calc(var(--mod) * 2) calc(var(--mod) * 2) } .wv { background: #f7f8f8; border-radius: 8px; overflow: hidden }
 
 /* the note editor (ui/daw-notes.js): a toolbar, the names, the grid, and how loud under it; the names, the bars and the loudness stay as it scrolls */
 .body.stack { flex-direction: column; gap: 9px; overflow: hidden; padding-bottom: 14px }

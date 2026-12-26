@@ -1041,6 +1041,8 @@ async function readBook() {
 function repaint() {
   finder?.refresh();
   if (P.dragging || !app) return;
+  // (a number that is being typed stays until it is written)
+  if (P.typing?.isConnected) return P.typing.addEventListener('typed', repaint, { once: true });
   // (what two fingers came down on stays there until they are up, or the page would no longer hear them)
   if (gliding || W.S88Hold.several && touching) { late = true; return; }
   g.tick++;

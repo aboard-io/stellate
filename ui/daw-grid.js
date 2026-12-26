@@ -38,6 +38,8 @@ const pile = (list, tall, phone) => {
     // (a shape grows into the lines that would be empty, up to four)
     let free = phone ? (shaped.length + lines.length) % 2 + 2 * shaped.length : tall * beside - lines.length; for (const q of shaped) { const n = 1 + Math.min(phone ? 2 : 3, Math.floor(free / shaped.length)); q.rise(n); }
     const all = lines.reduce((n, q) => n + (q.rise ? +q.style.getPropertyValue('--rise') : 1), 0), rows = phone || beside > 1 ? Math.ceil(all / beside) : all, e = h('div', { class: 'rg-pile' + (phone ? ' slim' : ''), style: { '--rows': rows } }, lines);
+    // (on a phone a name has the room that its choice leaves)
+    if (phone) for (const q of lines) { const pick = q.querySelector?.(':scope > .pl-pick'); if (pick) q.style.setProperty('--word', String(pick.selectedOptions[0]?.text.length || 3)); }
     e.across = phone ? 4 : 2 * beside; e.down = phone ? 99 : 99; e.rows = rows; out.push(e);
   }
   return [...out, ...list.filter(q => !isLine(q))];

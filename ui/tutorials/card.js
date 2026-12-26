@@ -91,7 +91,9 @@ const PLACES = {
   tempo: () => top('tempo-menu'), key: () => top('key-menu'), metre: () => top('metre-menu'), library: () => '.bar ' + key('side') + ', ' + key('dock.browser'),
   part: n => key('sec' + (n - 1)), end: n => key('grip' + (n - 1)), 'add part': () => key('addsec'), transition: n => key('tn' + (n - 1)),
   tab: k => key('dock.' + k), sound: () => { const l = [...doc.querySelectorAll('.draw ' + key('sound'))]; return l.length ? l : '.draw ' + key('instrument.menu'); }, // (a phone has it in the menu)
-  pick: found, cut: () => '.draw [data-k$=".patch.cut"]',
+  pick: found, 
+  // (the point on the filter's curve; a bar where its settings are laid out)
+  cut: () => '.draw :is(.rg-strip i[data-song$=".patch.cut"], .rg:not(.rg-in *)[data-k$=".patch.cut"])',
   notes: () => key('roll'), drum: n => key('row' + (n - 1)), fill: n => key('rowmenu' + (n - 1)), under: () => key('loud'),
   // (a phone has these two in More)
   double: () => key(doc.querySelector(key('double')) ? 'double' : 'more'), only: () => shared() && !doc.querySelector(key('different')) ? key('more') : key('different'),
