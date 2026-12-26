@@ -537,7 +537,7 @@ const MOVES = window.S88L10n.table(() => [
 ]);
 /** moves held while the song plays */
 function moves() {
-  return [{ w: [6, 8, 99], tall: true, whole: true, el: h('div', { class: 'moves' }, MOVES.map(([m, n, about], i) => { let on = false; const b = h('button', { type: 'button', class: 'move', 'data-k': 'mv' + i, 'aria-label': msg('daw-hold-it-while-the-song-plays', { value: n, about }) }, n, h('small', null, about));
+  return [{ w: [6, 8, 99], tall: true, whole: true, el: h('div', { class: 'moves' }, MOVES.map(([m, n, about], i) => { let on = false; const b = h('button', { type: 'button', class: 'move', 'data-held': '', 'data-k': 'mv' + i, 'aria-label': msg('daw-hold-it-while-the-song-plays', { value: n, about }) }, n, h('small', null, about));
     const go = () => { if (on) return; if (!playing()) { say(msg('daw-play-the-song-then-hold-a')); return; } on = true; b.classList.add('on'); if (M.flush) M.flush(); M.remix(m, { hold: 1, target: U.only ? U.t : -1 }); }, end = () => { if (!on) return; on = false; b.classList.remove('on'); M.remixStop(); };
     b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); go(); }); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } }); b.addEventListener('keyup', end); b.addEventListener('blur', end); return b; })) },
     { id: 'moveson', name: msg('daw-what-they-move'), sections: [{ w: [3, 3, 3], body: h('div', { class: 'g-list words' }, choice(msg('daw-moves-on'), [[false, msg('daw-everything')], [true, nice(cur().name)]], !!U.only, v => { U.only = v; paint(); }), h('p', null, msg('daw-hold-a-move-while-the-song'))) }] }];

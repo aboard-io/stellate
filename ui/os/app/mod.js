@@ -229,10 +229,11 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
 /** the setting at a place in the song, as a route names it: a sound's, a drum's of a kit, an effect's, the track's own. null: no route
  *  can move it. pad: the drum whose routes they are, or -1
  *  @type {(at: string) => {id: string, t: number, pad: number} | null} */
-A.destAt = at => {
+A.destAt = (at, drum = U.pad) => {
   const m = /^tracks\.(\d+)\.(.+)$/.exec(String(at || '')), t = m ? +m[1] : -1, tr = m && M.song?.tracks[t];
   if (!m || !tr || tr.mode === 4) return null;
-  const kit = /^kit\.(\d+)\.(.+)$/.exec(m[2]), own = kit ? 'patch.' + kit[2] : m[2], pad = kit ? +kit[1] : tr.mode === 3 ? U.pad : -1;
+  const kit = /^kit\.(\d+)\.(.+)$/.exec(m[2]), own = kit ? 'patch.' + kit[2] : m[2], pad = kit ? +kit[1] : tr.mode === 3 ? drum : -1;
+  if (pad >= 0 && !tr.kit?.[pad]) return null;
   /** @type {(re: RegExp) => string[]} */
   const has = re => { const q = re.exec(own); return q ? q.slice(1) : []; };
   const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [lfo, what] = has(/^patch\.lfo\.(\d)\.(\w+)$/);

@@ -10,7 +10,7 @@ interface S88AppApi {
   /** the destination a control bound to this command moves, or null */
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
-  destAt(at: string): { id: string; t: number; pad: number } | null; // (mod.js)
+  destAt(at: string, drum?: number): { id: string; t: number; pad: number } | null; // (mod.js)
   /** what moves the setting at this place in the song, and by how much of its length */
   movedAt(at: string): { by: number; name: string }[]; // (mod.js)
   /** a destination as a person reads it */

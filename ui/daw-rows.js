@@ -254,6 +254,17 @@ function addLane(t, param) {
       name: t < 0 ? '' : nice(s.tracks[t].name), setting: t < 0 ? '' : sayWhat(param, t).toLowerCase() }));
   }
 }
+/** the line over the song for the setting at a place in it: { on: it has one, go: shows it, or draws the first }, or null */
+function laneFor(at) {
+  const m = /^tracks\.(\d+)\.(?:kit\.(\d+)\.)?(.+)$/.exec(at || '');
+  if (!m) return null;
+  const t = +m[1], pad = m[2] == null ? -1 : +m[2];
+  const id = pad >= 0 ? OF_DRUM.find(k => AU.pads[k].at.join('.') === m[3])
+    : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (A.knobAt(at)?.main && m[3].startsWith('host:') ? m[3] : '');
+  if (!id) return null;
+  const on = api.own(t, pad).some(l => l.target.param === id);
+  return { on, go: () => { if (on) opened(t, pad); else if (pad >= 0) addDrumLane(t, pad, id); else addLane(t, id); } };
+}
 function laneMenu(el, t, pad) {
   if (pad >= 0) return drumMenu(el, t, pad);
   const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...Object.keys(WHAT)];
@@ -482,7 +493,7 @@ const tempoLine = () => {
 const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? project().scenes.map(q => ({ name: nice(q.name), bars: vBars(q) })) : [], hueOf, transMenu, curve, stretch, laneRow, sayWhat, sayLane, laneKey,
   /** the lines of a track: all of them, or with a pad those of that drum, or with -1 those that are no drum's */
   own: (t, pad) => lanes().filter(l => own(l) && (l.target.track | 0) === t && (pad == null || (l.target.pad ?? -1) === pad)),
-  run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, opened, show, isOn,
+  run, rest, played, plain, videoMods, videoReady, drawFrame, film, laneMenu, laneFor, opened, show, isOn,
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...lanes().filter(l => whole(l) && !U.songLanesOff).map(l => laneRow(l, W))].filter(Boolean),
   under(t, W, pad = -1) {

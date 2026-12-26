@@ -4471,8 +4471,9 @@ midi-knobs-follows-nothing = { $knob } follows nothing now
 # Opens the settings that a small drawing (an envelope, a filter) is made of
 midi-knobs-lay-out-its-settings = Lay out its settings
 midi-knobs-midi = MIDI
-# Over the four LFOs in the menu of a control: each is ticked where it moves the control.
+# Over the LFOs, envelopes and so on in the menu of a control: each is ticked where it moves the control.
 midi-knobs-moved-by = Moved by
+midi-knobs-its-line = A line drawn over the song
 midi-knobs-no-longer-teaching-knobs = No longer teaching knobs
 midi-knobs-put-it-back = Put it back
 # A controller is one knob of a keyboard, known by its number, $index.
@@ -6143,3 +6144,12 @@ snap-sixteenth = 1/16
 snap-off = Off
 snap-of = Snap: { $to }
 snap-fit-about = Show the whole song
+
+# The menus of the right button (ui/right-click.js): in a field, on a link, and on the bare page.
+right-cut = Cut
+right-copy = Copy
+right-paste = Paste
+right-all = Select all
+right-open = Open in a new tab
+right-link = Copy the link
+right-comment = Comment on something here
