@@ -166,10 +166,15 @@ function later(key, make) {
 }
 function next() {
   making = 0;
-  const [first] = due;
-  if (!first) return;
-  due.delete(first[0]);
-  if (first[1]()) changed();
+  // (as many as go in half a frame, and then they are shown together)
+  const until = performance.now() + 8;
+  let some = false;
+  for (const [key, make] of due) {
+    due.delete(key);
+    some = make() || some;
+    if (performance.now() > until) break;
+  }
+  if (some) changed();
   if (due.size) making = setTimeout(next, 4);
 }
 /** a modelled instrument as it stands in the room, or the sign of the machine that a sound is made with: { src, name, wide } */
@@ -313,7 +318,7 @@ const pictured = {
     const q0 = under ? pen.w - 10 : pen.w - w - 14;
     // (a name that does not fit whole is left to a nearer look)
     const one = fits(name), two = !one && !under && pen.h >= 34 && name.includes(' ') && name.split(' ').every(fits);
-    const words = pen.h >= 15 && (one || two), x = under || !words ? (pen.w - w) / 2 : 4;
+    const words = pen.h >= 12.5 && (one || two), x = under || !words ? (pen.w - w) / 2 : 4;
     pen.image(src, x, under ? 3 + (room - h) / 2 : (pen.h - h) / 2, w, h, name);
     if (!words) return;
     if (under) pen.text(name, 5, pen.h - 19, { ...look, most: q0, align: 'center' });

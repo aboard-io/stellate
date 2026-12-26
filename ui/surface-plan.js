@@ -19,12 +19,13 @@ const LEAST_ROWS = 6;
  * side in each band under the song, where that is not left to their shape */
 const MAP = {
   wide: { across: { names: 10, song: 46, sound: 10, effects: 14, mix: 7, shared: 7, master: 6 },
-    down: { song: 68, studios: 13, library: 9.5, manual: 9.5 } },
+    down: { song: 68, studios: 13, library: 9.5, manual: 9.5 }, lane: .026 },
   tall: { across: { names: 16, song: 30, sound: 10.6, effects: 12, mix: 7, shared: 12, master: 12.4 },
-    down: { song: 56, studios: 16, library: 9, manual: 19 }, grid: { studios: 2, library: 3, manual: 2 } },
+    down: { song: 56, studios: 16, library: 9, manual: 19 }, grid: { studios: 2, library: 3, manual: 2 }, lane: .026 },
 };
+// (lane: the least height of a row over the tracks, as a share of the song's, so that its name can be read however many tracks there are)
 /** a low window, such as a phone on its side: the bands under the song have two rows each, so that names go in whole */
-MAP.low = { across: MAP.wide.across, down: { song: 58, studios: 14, library: 13, manual: 15 }, grid: { studios: 5, library: 4, manual: 6 } };
+MAP.low = { across: MAP.wide.across, down: { song: 58, studios: 14, library: 13, manual: 15 }, grid: { studios: 5, library: 4, manual: 6 }, lane: .07 };
 /** which plan a window has, by its size in px */
 const shapeOf = box => box.w < box.h ? MAP.tall : box.h < 480 ? MAP.low : MAP.wide;
 /** the lanes over the tracks, on the same bars: the parts of the song, its chords, what is done to all of it, and its film */
@@ -65,7 +66,7 @@ function bands(box, { down }, rows, top) {
 function song(box, { rows, top = 1, shape }) {
   const across = along(shape.across, box.w), many = Math.max(1, rows);
   // (a row over the tracks is half as high as a track's, and the names of the stages have one of their own)
-  const each = box.h / (many + (top + 1) * .5), low = each * .5;
+  const low = Math.max(box.h / (many * 2 + top + 1), box.h * (shape.lane || 0)), each = (box.h - low * (top + 1)) / many;
   return { across, stages: [0, low], each,
     over: Array.from({ length: top }, (_, i) => [low * (i + 1), low]),
     rows: Array.from({ length: rows }, (_, i) => [low * (top + 1) + each * i, each]),

@@ -5,11 +5,11 @@ import { BUDGET, drawing, placed } from '../draw/pen.js';
 
 /** the least room under a name, in px at type 1 */
 const LEVELS = /** @type {const} */ ([['page', 360, 240], ['face', 150, 90], ['glance', 56, 20]]);
-const PER_FRAME = 4, SLOW = 8, TIMES = 3, KEPT = 900;
+const PER_FRAME = 4, FIRST = 10, SLOW = 8, TIMES = 3, KEPT = 900;
 
 /** @param {any} app @param {() => void} wake asks for another frame */
 function createFaces(app, wake) {
-  /** @type {Map<string, { d: any, level: string, thing: any, look: any, how: any, measure: any, on: string }>} */ const kept = new Map();
+  /** @type {Map<string, { d: any, level: string, thing: any, look: any, how: any, measure: any, on: string, stale?: boolean }>} */ const kept = new Map();
   /** what went wrong, by kind. After three times a kind draws nothing more @type {Map<string, number>} */ const bad = new Map();
   /** @type {Set<string>} */ const told = new Set();
   let spent = 0, frame = -1;
@@ -30,12 +30,13 @@ function createFaces(app, wake) {
     if (k.bare && at < 0 && w >= 6 && h >= 3) at = LEVELS.findLastIndex(([n]) => k.draw?.[n]);
     if (at < 0 || (bad.get(kind) || 0) >= TIMES) return null;
     const [level] = LEVELS[at], how = k.draw[level], was = kept.get(t.id);
-    const near = was && was.thing === t && was.look === look && was.how === how && was.measure === measure && was.on === on;
+    const near = was && !was.stale && was.thing === t && was.look === look && was.how === how && was.measure === measure && was.on === on;
     const loose = k.bare ? 8 : 16;
     if (near && Math.abs(was.d.w - w) <= was.d.w / loose && Math.abs(was.d.h - h) <= was.d.h / loose) return was.d;
     const now = Math.floor(performance.now() / 12);
     if (now !== frame) { frame = now; spent = 0; }
-    if (spent > PER_FRAME) {
+    // (what shows nothing yet goes before what only has to be better)
+    if (spent > (was ? PER_FRAME : FIRST)) {
       // (the one there is does for a moment, a little larger or smaller, so that nothing goes out while the map moves)
       wake();
       return was && was.thing === t && was.look === look ? was.d : null;
@@ -81,7 +82,8 @@ function createFaces(app, wake) {
       return draw;
     },
     level: (/** @type {string} */ id) => kept.get(id)?.level,
-    clear() { kept.clear(); },
+    /** all are to be drawn again. Until its turn comes, each is seen as it was */
+    clear() { for (const q of kept.values()) q.stale = true; },
   };
 }
 export { createFaces };
