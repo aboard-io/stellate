@@ -92,7 +92,7 @@ function onMessage(msg) {
   if (msg.t === 'snapshot' && msg.song) {
     applyingRemote = true;
     try {
-      Doc.load(msg.song, { keepHistory: false });
+      Doc.load(msg.song, { source: 'remote' });
       pushLog('Synced full song from ' + (msg.name || 'PEER'));
       Host.say('JAM: Synced song from ' + (msg.name || 'PEER'));
     } finally {

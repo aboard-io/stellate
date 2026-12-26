@@ -70,7 +70,7 @@ To add an effect to a track:
 
 1. Click the name of the track.
 2. Open the tab **Effects**.
-3. Click **Add an effect**.
+3. Click **Add effect**.
    A menu shows the effects by kind.
 4. Choose **Drive**, under **Colour**.
    A box with **Drive** in it appears.

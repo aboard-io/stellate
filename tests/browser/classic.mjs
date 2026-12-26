@@ -396,6 +396,13 @@ try {
   await q.keyboard.press('Space');
   assert.equal(!!await song(q, 's.tracks[2].mute'), false, 'by Tab, Space presses it');
   assert.equal(await q.evaluate(() => S88Surface.page.g.playing()), false);
+  // also when the page is made again while it is held down, by Space or by the mouse
+  const again = async () => assert.equal(await q.evaluate(async () => { const was = document.querySelector('[data-k="tr2.mute"]'); S88Surface.page.g.paint(); await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f))); return was.isConnected; }), false);
+  await q.keyboard.down('Space'); await again(); await q.keyboard.up('Space');
+  assert.equal(!!await song(q, 's.tracks[2].mute'), true, 'Space, the page made again under it');
+  { const m = await q.evaluate(() => { const { x, y } = document.querySelector('[data-k="tr2.mute"]').getBoundingClientRect(); return { x, y }; }); await q.mouse.move(m.x + 5, m.y + 5); await q.mouse.down(); await again(); await q.mouse.up(); }
+  assert.equal(!!await song(q, 's.tracks[2].mute'), false, 'the mouse, the page made again under it');
+  assert.equal(await q.evaluate(() => S88Surface.page.g.playing()), false);
 
   // a loop is heard again: the playhead comes back by itself
   { const a = await bar(q, '.loops', 5); await drag(q, [a[0] - 3, a[1]], [a[0] + 3, a[1]]); }
@@ -487,13 +494,17 @@ try {
     assert.equal(await effects(1), put);
   }
   await until(() => [...document.querySelectorAll('.dv [data-card^=fx1]')].some(e => /phaser/i.test(e.textContent)));
-  await phaser('[data-k$=".menu"]');
+  // (this time by the right button on its head: the menu is the same one)
+  await q.locator('.dv [data-card^=fx1]').filter({ hasText: /phaser/i }).locator('header, .fst-top').first().locator('b, span').first().click({ button: 'right' });
   await q.locator('.pl-pop').getByRole('menuitem', { name: 'Remove' }).click();
   assert.equal(await effects(1), had);
 
   // the strip and the head say the same, whichever of them is turned
   await q.evaluate(() => S88Surface.visit('mix'));
   await tabIs(q, 'mixer');
+  await k(q, 'mx.menu').click();
+  assert.deepEqual(await q.locator('.pl-pop [role=menuitem]').allTextContents(), ['Console', 'Balance levels', 'Add group']);
+  await q.keyboard.press('Escape');
   await q.locator('.mxst [data-k="tr2.mute"]').click();
   await until(() => [...document.querySelectorAll('[data-k="tr2.mute"]')].length === 2 && [...document.querySelectorAll('[data-k="tr2.mute"]')].every(e => e.getAttribute('aria-pressed') === 'true'));
   await q.keyboard.press('ControlOrMeta+z');

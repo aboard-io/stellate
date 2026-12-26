@@ -140,6 +140,8 @@ interface S88OpsApi {
   get(doc: any, path: Path): any;
   apply<D>(doc: D, op: Op): D;
   invert(doc: any, op: Op): Op;
+  /** what was done from WAS to ITS, done to NOW */
+  follow(was: any, its: any, now: any, there?: (path: Path) => Path | null): any;
   applyAll<D>(doc: D, ops: Op[]): D;
   invertAll(doc: any, ops: Op[]): Op[];
   equal(a: any, b: any): boolean;
@@ -176,7 +178,9 @@ interface FoldReport { name: string; how: string; into: string; sound?: number }
 /** an undo step (store.js): the ops, and the ops that undo them */
 interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean; /** recorded by the engine */ heard?: boolean }
 /** how a dispatch is remembered (store.js) */
-interface DispatchOpts { label?: string; history?: boolean; played?: boolean; settles?: boolean; source?: 'user' | 'engine' | 'remote'; merge?: string | null }
+/** where a gesture began (store.js) */
+interface Mark { songs: number; after: HistoryEntry | null }
+interface DispatchOpts { label?: string; history?: boolean; played?: boolean; settles?: boolean; trial?: boolean; again?: () => unknown; source?: 'user' | 'engine' | 'remote'; merge?: string | null }
 /** what a listener is told besides (store.js) */
 interface DocNews { played?: boolean; look?: boolean; others?: Op[] }
 /** ui/os/doc/store.js: window.S88Doc */
@@ -189,13 +193,17 @@ interface S88DocApi {
   listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
-  load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;
+  load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   seal(): void;
   /** a gesture under one hand: the step it began after, and everything since made one step */
   settle(ops: Op[], step?: HistoryEntry): boolean;
-  mark(): HistoryEntry | null; gather(mark: HistoryEntry | null): void;
+  mark(): Mark; gather(mark: Mark | null, label?: string): void;
+  /** what is only tried (trial) is taken off */
+  tried(): boolean; trying(): boolean; beneath<T>(work: () => T): T;
+  /** each track's number, and its patterns', which stay with them */
+  whos(): { id: number; patterns: number[] }[];
   /** a run of commands: the look for changes made in place once at its start and once at its end (same: nothing was, so it is left out) */
   begin(same?: boolean): void;
   end(same?: boolean): void;
@@ -207,7 +215,8 @@ interface S88DocApi {
   /** what a room takes only to open, unless it has it: in the song, but no step of undo until a command writes the song */
   look<T>(label: string, work: () => T, has: () => boolean): T | undefined;
   /** the room is closed; true when what it took has gone again, false when it is kept, or there was nothing */
-  lookDone(): boolean;
+  /** (room: only if it is that one still, which room() told) */
+  lookDone(room?: unknown): boolean; room(): unknown;
   /** is something only looked at? Kept with nothing changed, it is a step of undo */
   looked(): boolean; keep(): boolean;
   /** the song to save, send or export: without what is only looked at, and as it is when nothing plays */

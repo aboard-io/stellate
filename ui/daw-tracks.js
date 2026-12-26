@@ -303,8 +303,9 @@ function parts(ppb, began, small) {
 // ======================================================================= the clips
 /** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
 /** from, long: what of the song is in the picture, in px */
-function draw(cv, t, from, long, ppb, rh) {
-  const s = S(), tr = s.tracks[t], c = g.sized(cv, long, rh), end = from + long, col = color(t), spb = g.perBar(tr);
+/** the bars behind a row, the same behind tracks, returns and the master. It gives the picture to draw on */
+function paper(cv, from, long, ppb, rh) {
+  const c = g.sized(cv, long, rh), end = from + long;
   cv.style.left = from + 'px';
   c.translate(-from, 0);
   c.fillStyle = '#e9e7e0';
@@ -317,6 +318,10 @@ function draw(cv, t, from, long, ppb, rh) {
     c.fillStyle = `rgba(28,30,33,${i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / 4) === 0 ? .07 : .04})`;
     c.fillRect(Math.round(i / by * ppb), 0, 1, rh - 1);
   }
+  return c;
+}
+function draw(cv, t, from, long, ppb, rh) {
+  const s = S(), tr = s.tracks[t], c = paper(cv, from, long, ppb, rh), end = from + long, col = color(t), spb = g.perBar(tr);
   if (g.marks.has(t)) return; // (each recording draws itself: ui/daw-marks.js)
   const names = [], alpha = tr.mute ? 0.35 : 1, all = K.clips(s, t), px = ppb / spb;
   all.forEach((q, n) => {
@@ -390,10 +395,11 @@ function arrange(box) {
   const put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
   g.X.top(wide, ppb).forEach(put);
   // (the pictures are as wide as the window and a little more, wherever in the song that is: a long song close up is more than a browser can draw)
-  const pictures = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
+  const pictures = [], papers = [], seen = { from: 0, to: 0 }, room = box.clientWidth;
   const show = at => {
     Object.assign(seen, wide <= room + 2 * BESIDE ? { from: 0, to: wide } : { from: Math.round(clamp(at - BESIDE, 0, wide - room)), to: Math.round(Math.min(wide, at + room + BESIDE)) });
     pictures.forEach((cv, t) => draw(cv, t, seen.from, seen.to - seen.from, ppb, rh));
+    papers.forEach(cv => paper(cv, seen.from, seen.to - seen.from, ppb, rh));
   };
   const scrolled = e => {
     const el = e.currentTarget, at = el.scrollLeft;
@@ -414,7 +420,7 @@ function arrange(box) {
   });
   put({ h: 52, row: h('div', { class: 'xrow', style: { height: '52px' } }), head: h('div', { class: 'rowend' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'add',
     'aria-haspopup': 'menu', disabled: s.tracks.length >= A.maxTracks(), onclick: e => addMenu(e.currentTarget) }, icon('plus', 16), msg('track-add'))) });
-  for (const q of buses(small)) { left.append(q); right.append(h('div', { class: 'track bus', 'data-row': q.dataset.bus })); }
+  for (const q of buses(small)) { const cv = h('canvas', { 'aria-hidden': 'true' }); papers.push(cv); left.append(q); right.append(h('div', { class: 'track bus', 'data-row': q.dataset.bus }, cv)); }
   right.append(h('div', { class: 'head2' }));
   show(U.from * ppb);
   return [h('div', { class: 'surface', 'data-bars': '', onscroll: scrolled },

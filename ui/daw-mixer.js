@@ -140,7 +140,7 @@ function tools() {
   if (U.console) return [button('console', msg('daw-console'), true, msg('mixer-console-about'), () => { U.console = false; paint(); })];
   return [button('ins', msg('mixer-effects'), seen.ins, msg('mixer-show-effects'), () => turn('ins', seen.ins)), all > 0 && button('snd', msg('mixing-sends'), seen.snd, msg('mixer-show-sends'), () => turn('snd', seen.snd)),
     h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'mx.menu', 'aria-haspopup': 'menu', 'aria-label': msg('mixer-more'), title: msg('mixer-more'), onclick: e => menu(e.currentTarget, [
-      { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('mixer-add-group'), go: () => act('group.add', {}) }], { label: msg('mixer-more') }) }, icon('more', 18))];
+      { label: msg('daw-console'), go: () => { U.console = true; paint(); } }, { label: msg('daw-balance-it-for-me'), go: () => g.balance() }, { label: msg('mixer-add-group'), go: () => act('group.add', {}) }], { label: msg('mixer-more') }) }, icon('more', 18))];
 }
 return { draw, tools, says: () => [seen.ins, seen.snd, !!U.console, shared().length].join() };
 };

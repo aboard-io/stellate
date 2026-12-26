@@ -93,7 +93,7 @@ To write a bass line:
 To choose another sound for the bass:
 
 1. Click the three dots on the head of the track Bass.
-2. Choose **Change the sound…**.
+2. Choose **Replace instrument…**.
    The Library opens at the left, at the sounds.
 3. Click the field **Search sounds, effects, songs**, and type `fat saw`.
 4. Click **Fat saw bass**.
