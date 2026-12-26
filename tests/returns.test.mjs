@@ -31,7 +31,7 @@ for (const [m, seat] of seats.entries()) for (const way of Object.keys(R.WAYS[se
 ok('every way of the four is in key, in range and in its bar, the same each time, and only where the part comes back');
 
 const h = H(), was = H(); R.harmonised(h, secs, { harmony: ['relative'], turn: true }); assert.deepEqual(h.slice(0, 7), was.slice(0, 7)); assert.deepEqual([h[10].r, h[14].r], [1, 1]);
-for (const way of Object.keys(R.WAYS.harmony)) { const x = R.harmonised(H(), secs, { harmony: [way] }); assert.notDeepEqual(x.slice(8, 16), was.slice(8, 16), way); assert.deepEqual(x.slice(24), was.slice(24), way); }
+for (const way of Object.keys(R.WAYS.harmony)) { const home = () => { const l = H(); for (const k of [7, 15, 23, 31]) l[k] = { ...l[0] }; return l; }, w = home(), x = R.harmonised(home(), secs, { harmony: [way] }); assert.notDeepEqual(x.slice(8, 16), w.slice(8, 16), way); assert.deepEqual(x.slice(24), w.slice(24), way); }
 ok('the second time has other chords, the first and the ending have their own');
 
 const song = (genre, returns) => JSON.stringify(B.build(null, { genre, seed: 7, returns })), all = { lead: ['divisions'], bass: ['walks'], chords: ['higher'] };

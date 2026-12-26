@@ -17,9 +17,10 @@ const THIN = ['INTRO', 'BUILD', 'BREAK', 'TAG', 'OUTRO', 'SOLO'];
 /** the ways, by seat */
 const WAYS = {
   lead: {
-    divisions: 'Its long steps filled with the notes between, in the second half of each phrase',
+    passing: 'Its long steps filled with the notes between, in the middle of each phrase: the start and the cadence are as they were',
+    divisions: 'The same in the whole second half of each phrase',
     runs: 'Broken into quick even notes from first to last',
-    octaves: 'The notes on the beat with the octave under them',
+    octaves: 'The notes on the beat with their octave, over them where there is room',
     higher: 'An octave up',
     lower: 'An octave down',
   },
@@ -36,6 +37,7 @@ const WAYS = {
     higher: 'The same strokes, each chord turned over: its lowest note on top',
     counter: 'A slow line of its own against the tune, after the first beat',
     replies: 'It says the end of the tune again where the tune breathes',
+    passing: 'Where it has the tune: as the lead would',
     divisions: 'Where it has the tune: as the lead would',
     runs: 'Where it has the tune: as the lead would',
   },
@@ -120,6 +122,8 @@ const inside = s => Array.from({ length: s.n }, (_, k) => s.from + k);
 /** the shortest even note a player has time for here: half a beat, or a quarter of it in a slow song */
 const quick = (c, least) => { for (const u of [1, 2, 3].filter(u => c.BT % u === 0)) if (u * c.ms >= least) return u; return c.BT; };
 
+/** the long steps of a tune filled in the bars asked for of each four */
+const eased = (c, bars, s, which) => broken(c, 3, bars[3], inside(s), Math.max(quick(c, 110), c.BT % 3 ? c.BT >> 1 || 1 : c.BT / 3), b => which.includes((b - s.from) % 4));
 /** a player with the tune who is not the lead: the bars in which he has one note at a time, changed as the lead would change them */
 function asTune(way) {
   return (c, bars, s, m) => {
@@ -130,12 +134,13 @@ function asTune(way) {
 }
 const DO = {
   lead: {
-    divisions(c, bars, s) { broken(c, 3, bars[3], inside(s), Math.max(quick(c, 110), c.BT % 3 ? c.BT >> 1 || 1 : c.BT / 3), b => (b - s.from) % 4 > 1); },
+    passing(c, bars, s) { eased(c, bars, s, [1, 2]); },
+    divisions(c, bars, s) { eased(c, bars, s, [2, 3]); },
     runs(c, bars, s) { broken(c, 3, bars[3], inside(s), quick(c, 95), () => true); },
     octaves(c, bars, s) {
       const [lo, hi] = c.range(3);
       for (const b of inside(s)) for (const x of line(bars[3][b])) {
-        const n = [x.n - 12, x.n + 12].find(q => q >= lo && q <= hi); if (x.s % c.BT || n == null) continue;
+        const n = [x.n + 12, x.n - 12].find(q => q >= lo && q <= hi); if (x.s % c.BT || n == null) continue;
         if (!bars[3][b].some(y => y.s === x.s && y.n === n)) bars[3][b].push({ ...x, n, v: Math.max(20, x.v - 10) });
       }
     },
@@ -192,7 +197,7 @@ const DO = {
       }
     },
     replies(c, bars, s) { reply(c, bars, s, 2); },
-    divisions: asTune('divisions'), runs: asTune('runs'),
+    passing: asTune('passing'), divisions: asTune('divisions'), runs: asTune('runs'),
   },
   drums: {
     lifts(c, bars, s) {
@@ -287,19 +292,13 @@ const HARMONY = {
   },
   /** the last four bars go down by step from home to the fifth, and wait there */
   descends(H, s) { if (s.bars < 8 || !plainBar(H[s.start])) return; [0, 6, 5, 4].forEach((r, i) => put(H[s.start + s.bars - 4 + i], r, { major: r === 4 })); },
-  /** each new chord through the chord a fifth over it, in the half bar before */
-  leaned(H, s) {
-    for (let k = 1; k < s.bars; ++k) {
-      const h = H[s.start + k], to = H[s.start + k + 1]; if (!to || !plainBar(h) || k % 2 === 0) continue;
-      const r = mod(to.r + 4, 7); if (to.a || to.r === h.r || r === h.r || mod(h.mode[r] - h.mode[to.r], 12) !== 7) continue;
-      put(h, r, { half: true, major: true });
-    }
-  },
+  /** the last four bars go home by fifths: the sixth, the second, the fifth and home */
+  closes(H, s) { if (s.bars < 8 || !plainBar(H[s.start]) || H[s.start + s.bars - 1].r) return; [5, 1, 4].forEach((r, i) => put(H[s.start + s.bars - 4 + i], r, { major: r === 4 })); },
 };
 WAYS.harmony = {
   relative: 'Home and the fourth give way to the chord a third below, in the second half of each phrase',
   descends: 'The last four bars step down from home to the fifth',
-  leaned: 'Each new chord comes through the one a fifth above it',
+  closes: 'The last four bars go home by fifths: the sixth, the second, the fifth, home',
 };
 /** how often the chords of each section have been before, whatever the section is called: a second part on the chords of the first counts */
 function sectionsAgain(H, secs) {
@@ -323,7 +322,7 @@ function harmonised(H, secs, returns) {
 }
 
 /** the ways of a tune that any player who has one can take */
-const TUNE = { divisions: WAYS.lead.divisions, runs: WAYS.lead.runs };
+const TUNE = { passing: WAYS.lead.passing, divisions: WAYS.lead.divisions, runs: WAYS.lead.runs };
 
 const Returns = { WAYS, TUNE, again, play, beside, harmonised, wordFor };
 root.S88Returns = Returns;

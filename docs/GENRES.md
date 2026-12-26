@@ -211,12 +211,12 @@ The first word is for the first time a part comes back, the second for the next 
 
 | Player | Words |
 | --- | --- |
-| `lead` | `divisions` fills the long steps of the second half of each phrase. `runs` breaks the whole tune into quick even notes. `octaves` `higher` `lower` |
+| `lead` | `passing` fills the long steps in the middle of each phrase, and leaves its start and its cadence. `divisions` fills those of the whole second half. `runs` breaks the whole tune into quick even notes. `octaves` `higher` `lower` |
 | `bass` | `leads` walks by step in the last bar of each four. `walks` steps into each new chord. `moves` goes through the chord as well. `climbs` goes up through the chord in the last bar of each four, in its own rhythm. `replies` says the end of the tune again. `tune` has the tune |
-| `chords` | `room` is quiet under a busy tune. `higher` turns each chord over. `counter` is a slow line against the tune. `replies`. Where it has the tune, `divisions` and `runs` |
+| `chords` | `room` is quiet under a busy tune. `higher` turns each chord over. `counter` is a slow line against the tune. `replies`. Where it has the tune, `passing`, `divisions` and `runs` |
 | `drums` | `lifts` ends each eight bars without the kick, and with a roll |
-| `rhythm` `texture` `counter` `voice` `drone` | Another of the ways that player knows, as in `plays`. Or `divisions` and `runs`, where it has a tune of its own |
-| `harmony` | `relative`: home and the fourth give way to the chord a third below. `descends`: the last four bars step down from home to the fifth. `leaned`: each new chord comes through the one a fifth above it |
+| `rhythm` `texture` `counter` `voice` `drone` | Another of the ways that player knows, as in `plays`. Or `passing`, `divisions` and `runs`, where it has a tune of its own |
+| `harmony` | `relative`: home and the fourth give way to the chord a third below. `descends`: the last four bars step down from home to the fifth. `closes`: the last four bars go home by fifths, sixth, second, fifth, home |
 | `turn` | `true`: the bar before a part comes back leads there, by the chord a fifth above |
 
 A part has come back when most of its notes, or of its rhythm, are those of an earlier stretch of eight bars, whatever the section is called. A section of sixteen bars is two stretches, so a loop changes after eight. An introduction, a break, a solo and an ending are left alone.
