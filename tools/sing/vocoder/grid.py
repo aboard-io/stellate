@@ -62,6 +62,17 @@ def phase_matrix():
     return np.stack([np.interp(GRID, f, p) for p in phase], 1)
 
 
+# A noise that rises by SLOW dB or less in a frame rises all through it. One that rises by SHARP or more waits, and
+# does it in the last fifth: a burst is there in a millisecond. A straight line in dB would be heard before it.
+SLOW, SHARP, SHORT = 8.0, 16.0, 5.0
+
+
+def climb(rise, t, clip):
+    """How far from one frame's level to the next's, at t (0 to 1) of the way. `clip` is numpy's or torch's."""
+    haste = 1 + (SHORT - 1) * clip((rise - SLOW) / (SHARP - SLOW), 0, 1)
+    return clip(1 - (1 - t) * haste, 0, 1)
+
+
 def band_gains(hz):
     """(BANDS, len(hz)): each band's filter. Their squares sum to one between LOW and HIGH."""
     x = (erb(hz) - ERB_LOW) / (ERB_HIGH - ERB_LOW) * BANDS
