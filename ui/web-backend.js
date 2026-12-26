@@ -168,7 +168,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
   await ac.audioWorklet.addModule('faults.js').catch(() => {}); // (first: it tells what the rest let go of, and they work without it)
   await ac.audioWorklet.addModule('clockin.js?2'); // (MIDI clock in, section 60: the worklet reads it)
-  await ac.audioWorklet.addModule('worklet.js?18'); // (a changed file needs a new tag: tools/cache_tags.mjs)
+  await ac.audioWorklet.addModule('worklet.js?19'); // (a changed file needs a new tag: tools/cache_tags.mjs)
 };
 // The sound opened again with another buffer. A new engine is made beside the one that is heard and given all it holds; only then,
 // and only if nothing has sounded or been asked for meanwhile, is it the one that is heard. If anything goes wrong the old one goes on.
@@ -223,7 +223,8 @@ function farewell() {
   const over = safari && node && flags.get(node);
   if (!over || !ctx) return;
   Atomics.store(over, 0, 1);
-  if (ctx.state !== 'running' || unplugged) return;
+  Atomics.notify(over, 0); // (asleep, or silent, its thread is woken by this: ui/worklet.js, awaitEnd)
+  if ((ctx.state !== 'running' || unplugged) && !('waitAsync' in Atomics)) return;
   const from = performance.now();
   while (!Atomics.load(over, 1) && performance.now() - from < PARTING);
 }
@@ -275,14 +276,6 @@ async function boot() {
     if (node && !unplugged) { try { node.disconnect(); unplugged = true; } catch (err) { /* not connected */ } }
     if (ctx.state === 'running') { wanted = true; ctx.suspend().catch(() => {}); }
     if (!e.persisted) ctx.close().catch(() => {});
-  });
-  // (with the sound asleep, as before the first press, no block comes to see the flag, but a message is still read: so it is sent a
-  // little sooner. A page that then stays, since what it opened was a file to save, has its engine made again.)
-  window.addEventListener('beforeunload', () => {
-    if (!ctx || ctx.state === 'running' || !node || !safari) return;
-    const asleep = node;
-    asleep.port.postMessage({ type: 'dispose', sweep: true });
-    setTimeout(() => { if (node === asleep) void revive(); }, 1500);
   });
   window.addEventListener('pageshow', e => {
     if (e.persisted && unplugged && node && ctx && ctx.state !== 'closed') { node.connect(speakers(ctx)); unplugged = false; }
