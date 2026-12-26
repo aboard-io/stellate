@@ -113,8 +113,9 @@
 .pl .hb.lanes, .pl .hb.more { background: none } .pl .hb.lanes:hover, .pl .hb.more:hover { background: rgba(28,30,33,.12) }
 .pl .hb.m[aria-pressed=true] { background: #e8573f; color: #fff }
 .pl .hb.s[aria-pressed=true] { background: #f2c21f }
-.pl .hb.r u { width: 10px; height: 10px; border-radius: 50%; background: var(--pl-hot) }
-.pl .hb.r[aria-pressed=true] { background: var(--pl-hot) } .pl .hb.r[aria-pressed=true] u { background: #fff }
+/* (not ready to record: a grey ring; ready: red) */
+.pl .hb.r u { width: 11px; height: 11px; box-sizing: border-box; border-radius: 50%; border: 2px solid #7d8488 }
+.pl .hb.r[aria-pressed=true] { background: var(--pl-hot) } .pl .hb.r[aria-pressed=true] u { background: #fff; border-color: #fff }
 .pl .hb.lanes[aria-pressed=true] { background: var(--pl-ink); color: #fff }
 /* (left and right go out from the middle) */
 .pl-sl.pan i { background: linear-gradient(90deg, #c3c8c8 min(var(--v), 50%), var(--c) min(var(--v), 50%) max(var(--v), 50%), #c3c8c8 max(var(--v), 50%)) }
@@ -128,30 +129,40 @@
 .arr.small .hb { position: relative; z-index: 0 }
 .arr.small .hb::after { content: ""; position: absolute; z-index: -1; inset: 8px 4px; border-radius: 6px; background: rgba(28,30,33,.09) }
 .pl .arr.small .hb[aria-pressed=true]::after { background: #e8573f } .pl .arr.small .hb.s[aria-pressed=true]::after { background: #f2c21f }
-.pl .arr.small .rowtop { padding: 0; align-items: center }
-.pl .arr.small .rowtop .pl-b { width: 43px; min-width: 43px; min-height: 44px }
+.pl .arr.small .rowtop { padding: 0; flex-wrap: wrap; align-content: space-between; gap: 0 }
+.pl .arr.small .rowtop .pl-b { width: 44px; min-width: 44px; min-height: 44px }
+.pl .rowtop .song { display: flex; align-items: center; gap: 4px; width: 100%; height: 22px; padding: 0 4px 0 9px; font-size: 13px; font-weight: 700; text-align: start }
+.rowtop .song span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .arr.small .rowend .pl-b { min-height: 44px }
 
 /* ---- the ruler: the loop, the bars and the parts */
 .ruler { position: sticky; top: 0; z-index: 3; box-sizing: border-box; background: var(--ground); border-bottom: 1px solid var(--line) }
 .loops { position: absolute; top: 0; height: 17px; background: rgba(28,30,33,.07); cursor: crosshair; touch-action: none }
-.lp { position: absolute; top: 1px; bottom: 1px; box-sizing: border-box; border-radius: 4px; background: #b4babb; cursor: grab }
-.lp.on { background: #2b62c4 }
+.lp { position: absolute; top: 1px; bottom: 1px; box-sizing: border-box; border-radius: 4px; background: rgba(255,255,255,.55); box-shadow: 0 0 0 1.5px #8d9596 inset; cursor: grab }
+.lp.on { background: #2b62c4; box-shadow: none }
 .lp i { position: absolute; top: 0; bottom: 0; width: 9px; max-width: 40%; cursor: ew-resize }
-.lp i::after { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: 2px; border-radius: 1px; background: rgba(255,255,255,.85) }
+.lp i::after { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: 2px; border-radius: 1px; background: #8d9596 }
+.lp.on i::after { background: rgba(255,255,255,.85) }
 .lp i[data-end=from] { left: 0 } .lp i[data-end=to] { right: 0 } .lp i[data-end=to]::after { left: auto; right: 3px }
 .nums { position: absolute; top: 17px; height: 21px; background-repeat: no-repeat; background-position: 0 0, 0 14px; cursor: pointer; touch-action: none; font: 600 11px/20px "Avenir Next", system-ui, sans-serif; color: var(--pl-soft); font-variant-numeric: tabular-nums }
 .nums span { position: absolute; top: 0; pointer-events: none }
 .parts { position: absolute; top: 38px; left: 0; height: 27px }
 .pl .sec { position: absolute; top: 2px; height: 23px; padding: 0 0 0 7px; border-radius: 4px; background: #fbfbfa; box-shadow: 0 0 0 1px var(--line) inset; font-size: 12.5px; font-weight: 600; text-align: start; white-space: nowrap }
-.pl .sec.again { box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset, -1px 0 0 var(--line) inset }
-.sec span { position: relative; z-index: 1; pointer-events: none }
+/* (parts in a row with one name are one plate, with a short tick between them) */
+.pl .sec.run { border-radius: 4px 0 0 4px; box-shadow: 1px 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset }
+.pl .sec.again { border-radius: 0 4px 4px 0; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset, -1px 0 0 var(--line) inset }
+.pl .sec.again.run { border-radius: 0; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset }
+.sec.again::before { content: ""; position: absolute; left: 0; bottom: 1px; width: 1px; height: 5px; background: #a3abac }
+.sec span { position: relative; pointer-events: none }
+.sec.run { z-index: 1 } .sec.again { z-index: 0 }
 .pl .sec:hover { background: #fff }
-.pl .sec[aria-pressed=true] { background: var(--pl-ink); color: #fff }
+/* (the part that is chosen: a line under it, over whatever name its plate has) */
+.pl .sec[aria-pressed=true] { background-color: #dde6e8 }
+.sec[aria-pressed=true]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pl-ink) }
 .pl .addsec { position: absolute; top: 38px; width: 28px; min-width: 28px; min-height: 26px; padding: 0 !important }
 .secheld { position: sticky; z-index: 3; float: left; margin-top: 40px; height: 23px; padding: 0 7px; border-radius: 0 4px 4px 0; background: #fbfbfa; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset; font-size: 12.5px; font-weight: 600; line-height: 23px; white-space: nowrap; pointer-events: none }
 .secheld[hidden] { display: none }
-.secheld.on { background: var(--pl-ink); color: #fff }
+.secheld.on { background: #dde6e8; box-shadow: 0 1px 0 var(--line) inset, 0 -3px 0 var(--pl-ink) inset }
 
 /* ---- a lane of its own over the tracks, or under one: chords, tempo, automation */
 .rh { box-sizing: border-box; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-block: 0; padding-inline: 12px 4px; font-size: 13px; background: var(--ground); border-bottom: 1px solid var(--line) }

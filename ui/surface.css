@@ -85,6 +85,7 @@ body { background: #f4f3ee }
 .finder [hidden] { display: none !important }
 .finder .top { flex: none; display: flex; gap: 6px; padding-block: 10px 8px; padding-inline: 12px 8px }
 .finder .top .pl-in { flex: 1; min-width: 0; font-size: 1rem; min-height: 36px; height: auto }
+.pl .finder .likes { flex: none; justify-content: flex-start; gap: 10px; margin: 0 4px 4px; padding: 0 8px !important; min-height: 32px; font-weight: 600 !important }
 .finder .where-in { flex: none; order: -1; display: flex; align-items: flex-start; padding: 6px 8px 0; max-height: 25%; overflow: auto }
 .finder .way { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; padding-top: 3px }
 .pl .finder .way .pl-b { min-height: 28px; height: auto; padding: 0 5px !important; white-space: normal; text-align: start; font-size: inherit }
@@ -106,7 +107,6 @@ body { background: #f4f3ee }
 .finder .row b { display: block; font-weight: 600 }
 .finder .row em { display: block; font-style: normal; font-size: .8125rem; color: var(--pl-soft) }
 .finder .row small { max-width: 8.5em; font-size: .8125rem; text-align: end; color: var(--pl-soft); font-variant-numeric: tabular-nums }
-.finder .row.shelf { min-height: 3.25rem }
 .finder .row.playing .ic { color: var(--pl-hot) }
 @media (hover: hover) { .finder :is(.row, .more):hover { background: #eef1f1 } }
 .finder .row[aria-selected=true], .finder .row[aria-selected=true]:hover { background: var(--pl-ink); color: #fff; font-weight: 500 }

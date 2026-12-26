@@ -3,7 +3,7 @@
 // order, as its channel in the mixer (ui/daw-mixer.js). Defines window.S88DawTracks: a function of the page's helpers (g).
 (function () {
 'use strict';
-const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, O = W.S88Ops, C = W.S88C, P = W.S88Plain, Units = W.S88Units, SI = W.S88SynthIcons;
+const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, O = W.S88Ops, E = W.S88Edits, C = W.S88C, P = W.S88Plain, Units = W.S88Units, SI = W.S88SynthIcons;
 const { h, icon, slider, menu } = P;
 const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -16,7 +16,7 @@ const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { 
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
 /** how wide the heads are, how high the ruler is, and the room after the last bar */
-const SMALL = 640, HEAD = { big: 296, small: 132 }, RULER = 66, AFTER = 52;
+const SMALL = 640, HEAD = { big: 296, small: 133 }, RULER = 66, AFTER = 52;
 const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big;
 /** a shared effect, a group and the master have no colour of their own */
 const INK = '#555a60';
@@ -155,9 +155,24 @@ function choose(t) {
   if (['chords', 'moves', 'video'].includes(U.tab)) U.tab = 'sound';
   paint();
 }
+/** the part whose clip of this track is open under the song: the one there is, or else the one at the playhead, or the next */
+function partOf(t, k = U.k) {
+  const l = S().sections.map((_, j) => j).filter(j => g.patAt(j, t) >= 0);
+  if (!l.length || l.includes(k)) return k;
+  const now = E.sectionAt(S(), g.where())?.k ?? k;
+  return l.find(j => j >= now) ?? l.at(-1);
+}
+/** the clip that is open is one there is, and is the one that is marked */
+function mend() {
+  if (U.tab !== 'notes' || U.shut || U.bus || S().tracks[U.t].mode === 4) return;
+  const k = partOf(U.t);
+  if (k !== U.k) { U.k = k; U.sel = []; }
+  if (U.mark?.t !== U.t) U.mark = { t: U.t, k };
+}
 function chooseCell(k, t) {
   if (U.k !== k || U.t !== t) U.sel = [];
-  Object.assign(U, { bus: null, k, t, mark: { t, k } });
+  // (an empty place is chosen on the song. What is open under it stays with a clip)
+  Object.assign(U, { bus: null, t, mark: { t, k } }, g.patAt(k, t) >= 0 || U.tab !== 'notes' ? { k } : {});
   A.U.track = t;
   if (!g.playing()) g.goBar(g.secStart(k));
   paint();
@@ -173,8 +188,8 @@ function openAt(tab, t) {
 /** a clip opened: its notes, or its wave. An empty place gets a clip first */
 function openCell(k, t) {
   if (S().tracks[t].mode === 4) return openAt('sound', t);
-  chooseCell(k, t);
   if (g.patAt(k, t) < 0 && !act('cell.newNotes', { k, t })) return;
+  chooseCell(k, t);
   openAt('notes', t);
 }
 const again = k => S().sections.filter(y => y.scene === S().sections[k].scene).length > 1;
@@ -262,8 +277,8 @@ function parts(ppb, began) {
     const more = k > 0 && name(k) === name(k - 1), from = began[k], long = g.secBars(x);
     let last = k;
     while (last + 1 < n && name(last + 1) === name(k)) ++last;
-    return [h('button', { type: 'button', class: 'sec' + (more ? ' again' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }),
-      'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: long * ppb - 1 + 'px' },
+    return [h('button', { type: 'button', class: 'sec' + (more ? ' again' : '') + (last > k ? ' run' : ''), 'data-k': 'sec' + k, 'aria-pressed': String(U.k === k), title: msg('daw-bars', { part: name(k), value: long }),
+      'aria-label': msg('surface-part-said', { name: name(k), index: k + 1, bar: from + 1, count: long }), style: { left: from * ppb + 'px', width: long * ppb - (last > k ? 0 : 1) + 'px' },
       onclick: () => { U.k = k; U.mark = null; if (!g.playing()) g.goBar(from); paint(); }, ondblclick: () => C.exec('transport.loopBars', { from, to: from + long }),
       oncontextmenu: e => { e.preventDefault(); U.k = k; g.secMenu(e.currentTarget, k); } }, more ? '' : h('span', null, g.fitted(name(k), (end(last) - from) * ppb))),
     h('i', { class: 'grip', 'data-k': 'grip' + k, title: msg('daw-drag-to-make-longer-or-shorter', { part: name(k) }), style: { left: end(k) * ppb - 7 + 'px' },
@@ -279,24 +294,29 @@ function draw(cv, t, wide, ppb, rh, began) {
   c.fillRect(0, 0, wide, rh - 1);
   for (let x = 0, i = 0; x < wide; x += one, ++i) { c.fillStyle = one > ppb || i % 4 === 0 ? 'rgba(28,30,33,.15)' : 'rgba(28,30,33,.06)'; c.fillRect(Math.round(x), 0, 1, rh - 1); }
   if (g.marks.has(t)) return; // (each recording draws itself: ui/daw-marks.js)
+  const names = [], alpha = tr.mute ? 0.35 : 1;
   s.sections.forEach((q, k) => {
     const p = g.patAt(k, t);
     if (p < 0) return;
-    const pat = tr.patterns[p], x = began[k] * ppb, w = g.secBars(q) * ppb - 1, len = pat.len / spb * ppb, top = 2, high = rh - 5, bar = 16;
+    // (one clip after itself is one shape, with its name once)
+    const more = k > 0 && g.patAt(k - 1, t) === p, on = k + 1 < s.sections.length && g.patAt(k + 1, t) === p;
+    const pat = tr.patterns[p], x = began[k] * ppb, w = g.secBars(q) * ppb - (on ? 0 : 1), len = pat.len / spb * ppb, top = 2, high = rh - 5, bar = 16;
     c.save();
-    if (tr.mute) c.globalAlpha = 0.35;
-    c.beginPath(); c.roundRect(x, top, w, high, 5); c.clip();
+    c.globalAlpha = alpha;
+    c.beginPath(); c.roundRect(x, top, w, high, [more ? 0 : 5, on ? 0 : 5, on ? 0 : 5, more ? 0 : 5]); c.clip();
     c.fillStyle = col; c.fillRect(x, top, w, high);
     c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x, top, w, bar);
-    c.fillStyle = 'rgba(255,255,255,.38)';
+    c.fillStyle = 'rgba(255,255,255,.5)';
+    if (more) c.fillRect(Math.round(x), top + bar, 1, high);
+    c.fillStyle = 'rgba(255,255,255,.25)';
     if (len >= 6) for (let r = x + len; r < x + w - 2; r += len) c.fillRect(Math.round(r), top + bar, 1, high);
-    c.fillStyle = '#fff';
-    c.font = '600 11px "Avenir Next", Avenir, system-ui, sans-serif';
-    c.textBaseline = 'middle';
-    c.fillText(g.fitted(nice(pat.name), w, 11), x + 6, top + bar / 2 + 0.5);
+    if (more) names.at(-1).long += w; else names.push({ name: nice(pat.name), x: x + 6, y: top + bar / 2 + 0.5, long: w });
     g.drawNotes(c, tr, pat, x + 1, w, top + bar + 3, high - bar - 6, g.secBars(q) * spb, 'rgba(255,255,255,.95)');
     c.restore();
   });
+  Object.assign(c, { globalAlpha: alpha, fillStyle: '#fff', font: '600 11px "Avenir Next", Avenir, system-ui, sans-serif', textBaseline: 'middle' });
+  for (const n of names) c.fillText(g.fitted(n.name, n.long, 11), n.x, n.y);
+  c.globalAlpha = 1;
 }
 const touch = () => matchMedia('(pointer: coarse)').matches;
 /** what is pressed for each part of a track: its clip, or the empty place where one can be */
@@ -318,6 +338,7 @@ function arrange(box) {
   const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
   const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
   const left = h('div', { class: 'left' }, h('div', { class: 'rowtop', style: { height: RULER + 'px' } },
+    small && h('button', { type: 'button', class: 'song', 'data-k': 'song-name', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) }, h('span', null, nice(s.name)), icon('down', 13)),
     quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget), null, { 'aria-haspopup': 'menu' }), h('span', { class: 'sp' }),
     quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12)));
   const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
@@ -360,7 +381,7 @@ function frame() {
   }
 }
 Object.assign(g, { record, recording });
-return { arrange, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+return { arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
 };
 Object.assign(W.S88DawTracks, { toLevel, toUp, dbText, meterOf, headWide, INK });
 })();

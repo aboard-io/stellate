@@ -41,7 +41,7 @@ try {
       const c = cv.getContext('2d'), left = cv.getBoundingClientRect().left, lane = document.querySelector('.arr .lane').getBoundingClientRect().left;
       const wide = g.barWide(document.querySelector('.arr').closest('.pane')), to = document.querySelector('.surface').getBoundingClientRect();
       // (a part begins with a white line over the lanes)
-      const at = S88.song.sections.map((_, k) => lane + g.secStart(k) * wide).filter(x => x > to.left + 230 && x < to.right - 20);
+      const at = S88.song.sections.map((_, k) => lane + g.secStart(k) * wide).filter(x => x > to.left + 306 && x < to.right - 20);
       return at.map(x => {
         const row = c.getImageData(Math.round((x - left - 4) * d), 120 * d, 9 * d, 1).data;
         return Array.from({ length: 9 * d }, (_, i) => row[i * 4 + 3]).findIndex(a => a > 40) / d - 3;
@@ -69,7 +69,7 @@ try {
     for (let bar = 0.5; bar < g.bars() - 12; bar += 2.5) {
       v.scrollLeft = bar * wide;
       await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-      const real = v.scrollLeft / wide, k = S88.song.sections.findLastIndex((_, k) => g.secStart(k) <= real + 0.01);
+      const real = v.scrollLeft / wide, k = S88.song.sections.findLastIndex((_, k) => g.secStart(k) <= real + 1.5 / wide);
       const name = [...v.querySelectorAll('.secheld:not([hidden]), .sec span')].map(e => ({ e, r: e.getBoundingClientRect() }))
         .find(x => x.r.right > left + 2 && x.r.left < left + 12);
       out.push({ bar: real, part: g.secName(k), said: name?.e.textContent });

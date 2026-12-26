@@ -67,7 +67,8 @@ body.pl { background: var(--pl-ground) }
 
 .say { position: fixed; z-index: 60; display: grid; place-items: center start; box-sizing: border-box; padding: 2px 14px; overflow: hidden; background: #24292e; color: #fff; border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 1.2; cursor: pointer }
 /* (a page with no bar has it over the rest) */
-.say.alone { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 10px 18px; box-shadow: 0 8px 28px rgba(0,0,0,.35) }
+.say.alone { left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 90vw; padding: 10px 18px; box-shadow: 0 8px 28px rgba(0,0,0,.35); pointer-events: none }
+.say.alone button { pointer-events: auto }
 
 .xrow { position: relative }
 .pl .chd { position: absolute; top: 3px; bottom: 3px; border-radius: 5px; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, #000); font-size: 12.5px; font-weight: 600; padding: 0; overflow: hidden; white-space: nowrap; border-inline-start: 3px solid var(--c) } .pl .chd:hover { background: color-mix(in srgb, var(--c) 38%, #fff) }

@@ -154,7 +154,7 @@ const items = (g, el) => {
     { label: msg('bar-metronome'), on: metro, go: () => C.exec('transport.metro') },
     { label: msg('app-back-to-start'), go: () => g.goBar(0) },
     { label: msg('app-redo'), off: !window.S88Doc.canRedo(), go: () => C.exec('edit.redo') },
-    { label: msg('song-menu-comment'), go: () => window.S88Feedback.choose() }, '-'] : [];
+    { label: msg('bar-loop'), on: A.barLoop.on(), go: () => g.TR.toggleLoop() }, '-'] : [];
   return [
     ...playing,
     { label: msg('song-menu-new-song'), go: () => { g.openSong(g.blankSong()); g.U.tab = 'notes'; g.U.shut = false; g.paint(); } },

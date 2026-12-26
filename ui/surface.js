@@ -457,7 +457,14 @@ function sideTurn(on) {
   if (sideOpen() === on) return;
   if (!small()) keepView({ side: on });
   if (!on) return finder.close();
+  const over = room?.id;
   if (finder.shut) finder.open(null); else app.run('place.open', { id: 'library' });
+  // (a room that is open stays the one that is at: a window is only seen while it is)
+  if (over && !small()) app.run('place.open', { id: over });
+}
+/** the browser as it was left, or, in a wide window that has not had it yet, open */
+function besides() {
+  if (finder.shut && !small() && !room && (keptView.side ?? innerWidth >= MANY)) finder.appear();
 }
 /** the sizes that a hand gave the browser and the dock, as their grips have them */
 for (const e of ['pointerup', 'keyup']) addEventListener(e, v => {
@@ -679,6 +686,8 @@ async function shell(name) {
   if (!mapped()) repaint();
   const was = mapped(), from = was ? null : editing();
   if (name === 'map') {
+    // (the browser is beside the song, and waits there: on the map it has the window to itself)
+    if (!finder.shut) finder.close();
     // (all of it is seen, with what one was at in its frame)
     if (from && has(from)) app.go(from, { afar: true }); else app.go('all', { now: true });
     g.U.shut = true;
@@ -686,6 +695,7 @@ async function shell(name) {
   }
   const r = app.run('shell.use', { name: 'stellate/studio:' + name });
   if (r.ok && (name === 'tall' || name === 'classic' && was && !phone())) { g.U.shut = false; follow(); }
+  if (was && name !== 'map') besides();
   bar();
   return r.ok;
 }
@@ -871,6 +881,7 @@ function repaint() {
   if (gliding) { late = true; return; }
   g.tick++;
   g.U.docked = !room;
+  g.TR.mend();
   plant();
   follow();
   g.keep(() => {
@@ -1046,7 +1057,7 @@ async function start() {
   if (launch.address && !arrive(launch.address)) { waiting = launch.address; follow(); }
   await app.ready;
   putSizes();
-  if (finder.shut && !small() && (keptView.side ?? innerWidth >= MANY)) finder.appear();
+  besides();
   still = false;
   S88Surface.ready = ready = true;
   address();

@@ -42,7 +42,7 @@ function draw() {
     !small && button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back')),
     button('play', on ? msg('app-stop') : msg('app-play'), g.play, null, { 'aria-pressed': String(on), html: on ? STOP : PLAY }),
     button('record', rec ? msg('bar-stop-recording') : msg('playing-record'), g.record, h('i', { class: 'dot' }), { 'aria-pressed': String(rec) }),
-    (!small || wide > 384) && button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped) }),
+    !small && button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped) }),
     !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro) }),
     lcd);
   const right = h('div', null,
@@ -50,7 +50,7 @@ function draw() {
     !small && [button('undo', msg('app-undo'), step('edit.undo'), icon('undo'), { disabled: !Doc.canUndo() }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { disabled: !Doc.canRedo() }),
       h('span', { class: 'lr', title: msg('bar-level'), role: 'img', 'aria-label': msg('bar-level') }, ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m })))],
     P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),
-    !small && W.S88Feedback.buttons());
+    W.S88Feedback.buttons());
   el.classList.toggle('small', small);
   g.keep(() => el.replaceChildren(left, middle, right));
 }

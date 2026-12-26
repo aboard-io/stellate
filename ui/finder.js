@@ -37,16 +37,15 @@ const list = h('div', { class: 'found', role: 'listbox' });
 const body = h('div', { class: 'space' }, list);
 const status = h('p', { class: 'said', role: 'status' });
 const el = h('aside', { class: 'finder' },
-  h('div', { class: 'top' }, field, likes), top, body, status);
+  h('div', { class: 'top' }, field), likes, top, body, status);
 
 /** the names that are said of its parts, in the language of the page */
 function name() {
   for (const [e, words] of [
     [el, msg('app-library')], [back, msg('library-back')],
-    [likes, msg('alike-find')], [way, msg('app-shelf')], [list, msg('app-library')]
+    [way, msg('app-shelf')], [list, msg('app-library')]
   ]) e.setAttribute('aria-label', words);
-  likes.title = msg('alike-find');
-  likes.replaceChildren(sign('alike', 20));
+  likes.replaceChildren(sign('alike', 18), msg('alike-find'));
 }
 
 // ---- the size of the reader's type, against 16 px
@@ -58,8 +57,9 @@ function fill(row, { id, icon: image, name, says = '', about = '' }) {
   row.classList.toggle('shelf', !!about);
   row.classList.toggle('playing', !!B.on && B.on === id);
   row.dataset.item = id || '';
+  row.title = about;
   row.replaceChildren(sign(image, about ? 22 : 18),
-    h('span', {}, h('b', {}, name), about && h('em', {}, about)),
+    h('span', {}, h('b', {}, name)),
     ...(says === '' ? [] : [h('small', {}, says)]));
   return [name, says, about].filter(x => x !== '').join(', ');
 }

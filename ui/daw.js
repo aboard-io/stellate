@@ -174,7 +174,7 @@ const addHere = (el, k, t) => { const tr = S().tracks[t], used = tr.patterns.map
 /** the room for the bars in BOX, and how wide they are all together before a hand has made them wider */
 const headWide = window.S88DawTracks.headWide;
 const laneRoom = box => box.clientWidth - headWide(box) - 54;
-const laneLeast = box => Math.max(laneRoom(box), bars() * (box.clientWidth < 640 ? 9 : 7));
+const laneLeast = box => Math.max(laneRoom(box), bars() * (box.clientWidth < 640 ? 9 : 5));
 /** how wide a bar of the song is in BOX, at the zoom it has */
 const barWide = box => Math.round(laneLeast(box) * U.zoom) / bars();
 /** the zoom at which COUNT bars are what is seen in BOX. An address may ask for more bars than a hand can: then all of them fit */
@@ -182,20 +182,19 @@ const zoomFor = (box, count) => {
   const room = laneRoom(box), least = laneLeast(box), seen = count < bars() ? room + 54 : room;
   return clamp(seen / count * bars() / least, Math.min(1, room / least), 12);
 };
-/** as much of a name as there is room for, with the number it is told by: Verse 2, Ver 2, V2 */
+/** a name where there is room for it: whole, or its beginning and …, or its first letter and its number (V2), or nothing */
 let pen = null;
 function fitted(name, px, font = 12.5) {
   pen ||= document.createElement('canvas').getContext('2d');
   pen.font = `600 ${font}px "Avenir Next", Avenir, system-ui, sans-serif`;
   const fits = text => pen.measureText(text).width <= px - 11;
   if (fits(name)) return name;
-  const [, words, number] = name.match(/^(.*?)\s*(\d*)$/), l = [...words];
-  for (let n = l.length - 1; n > 2; --n) {
-    const short = l.slice(0, n).join('').trim() + (number ? ' ' + number : '…');
+  for (let n = name.length - 1; n > 3; --n) {
+    const short = name.slice(0, n).trim() + '…';
     if (fits(short)) return short;
   }
-  const one = (l[0] || '') + number;
-  return fits(one) ? one : '';
+  const [, words, number] = name.match(/^(.*?)\s*(\d*)$/), one = [...words][0] + number;
+  return number && fits(one) ? one : '';
 }
 /** the bar each part begins at, all in one go: secStart(k) counts from the first each time */
 const starts = () => {
@@ -207,17 +206,17 @@ function holdName(view) {
   const s = S(), ruler = view?.querySelector('.ruler'), held = ruler?.querySelector('.secheld');
   if (!held) return;
   const began = starts(), from = view.scrollLeft, end = k => (began[k] + secBars(s.sections[k])) * U.ppb;
-  const at = s.sections.findIndex((_, k) => end(k) > from + 1);
+  const at = s.sections.findIndex((_, k) => end(k) > from + 2);
   let a = Math.max(0, at), b = a;
-  // (parts in a row with one name are one, but the chosen one has its own)
-  const same = (j, k) => s.sections[j] && s.sections[k] && secName(j) === secName(k) && j !== U.k && k !== U.k;
+  // (parts in a row with one name are one)
+  const same = (j, k) => s.sections[j] && s.sections[k] && secName(j) === secName(k);
   while (same(a - 1, a)) --a;
   while (same(b, b + 1)) ++b;
   held.hidden = at < 0 || began[a] * U.ppb >= from;
   if (held.hidden) return;
   const long = end(b) - began[a] * U.ppb;
   held.textContent = fitted(secName(a), long);
-  held.classList.toggle('on', a === U.k);
+  held.classList.toggle('on', at === U.k);
   held.classList.toggle('tight', long < 62);
   held.style.transform = `translateX(${Math.min(0, end(b) - 2 - from - held.offsetWidth)}px)`;
 }

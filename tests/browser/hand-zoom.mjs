@@ -52,7 +52,8 @@ try {
     const m = await open('#song');
     await m.evaluate(() => window.S88C.exec('go.shell', { name: 'map' }));
     await m.waitForTimeout(900);
-    await m.mouse.click(280, 250);
+    // (on the map a click goes nearer to a clip: the whole song is opened by its place)
+    await m.evaluate(() => { window.S88Surface.app.run('place.open', { id: 'song' }); });
     await m.locator('.surface').waitFor();
     await m.waitForTimeout(700);
     await pinch(m, key, -30, 500, 300, 4);
