@@ -7452,6 +7452,36 @@ drone-lab-the-same-from-behind-you = The same from behind you
 drone-lab-the-voices-round-your-head-from = The voices round your head, from above
 drone-lab-thousands = { $value }k
 drone-lab-time = Time
+drone-lab-clock = Rate
+drone-lab-damper-bar = Damper bar
+drone-lab-damper-bar-tip = Each peg moves all engaged dampers, including its own. Turn left to close them or right to lift them. In the centre they move independently.
+drone-lab-bar-direction = − Close · + Lift
+drone-lab-free = Free
+drone-lab-peg-tip = Put a peg in a hole or take it out. Set high from 0 to 100 for its height. A steep peg can throw a heavy damper clear.
+drone-lab-damper-weight = Damper weight
+drone-lab-damper-weight-tip = A heavy damper can lift off a steep peg and land late. Raise Soft to give the peg a gentler slope.
+drone-lab-in-time = In time
+drone-lab-on-wheel = On a wheel
+drone-lab-wheel = Wheel { $index }
+drone-lab-cycles = LFO cycles
+drone-lab-revolutions = Wheel turns
+drone-lab-tied = LFO { $numbers }
+drone-lab-wheel-period =
+    { $holes ->
+        [one] 1 hole
+       *[other] { $holes } holes
+    } · { $turn } s per turn · { $cycle } s per LFO cycle
+drone-lab-rate-paused = { $name } (paused until Free)
+drone-lab-connect-lfo = Connect LFO { $index }
+drone-lab-lfo-used =
+    { $count ->
+        [one] LFO { $index }, on one control
+       *[other] LFO { $index }, on { $count } controls
+    }
+drone-lab-pulse = Pulse
+drone-lab-pulse-time = Keep the pulse in time with the song
+drone-lab-pulse-tempo = Pulse tempo
+drone-lab-hole = Wheel { $index }, hole { $hole }
 drone-lab-voice-grip = Voice { $index }, { $name }
 drone-lab-voice-number = Voice { $index }
 drone-lab-voice-to-voice = Voice to voice

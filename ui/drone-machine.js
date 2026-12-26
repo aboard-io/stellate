@@ -88,6 +88,12 @@ function wheel(g, k, s) {
     const z = q * (0.8 + 0.6 * peg), d = 1.2 + 2 * peg; E.disc(g, px + d * 0.8, py + d, z, INK, 0); E.disc(g, px, py, z, INK, 0); E.disc(g, px - z * 0.3, py - z * 0.34, z * 0.34, WHITE, 0); }
   E.disc(g, 1.8, 2.4, hub, INK, 0); E.disc(g, 0, 0, hub, WHITE, 1.4); E.rings(g, 0, 0, hub - 4, hub, 1.9, 0.05, 0.8); E.disc(g, 0, 0, hub - 4, WHITE, 0.8); words(g, String(k + 1), 0, 1, hub * 1.1, 'center', '');
   g.restore(); words(g, D.ratio(m.api.st(), m.api.st().voices[k])[0], x + 10, y - r - high - 28, 16, 'left');
+  // Engrave the LFO numbers on the other side of the damper from the pitch.
+  const tied = w.tied;
+  for (let i = 0; i < tied.length; i += 4) {
+    const text = msg('drone-lab-tied', { numbers: tied.slice(i, i + 4).join(', ') });
+    words(g, text, x - 10, y - r - high - 28 - 15 * (i / 4), 14, 'right', '');
+  }
   if (Math.abs(w.goal - w.R) > 0.8) ghost(() => dashed(g, () => g.arc(x, y, w.goal * m.z, 0, TAU)));
 }
 /** the felt over a disc's topmost hole: down on it, or up off a peg */
@@ -243,7 +249,7 @@ function draw(t) {
   if (live && live.turns) m.turns = live.turns; m.turns = m.turns || [0, 0, 0, 0];
   // the clock: the engine's, and between two of its reports our own
   const c = s.pulse; m.rate = c.div ? api.bpm() / M._internal.LFO_DIV_BEATS[c.div] : D.ticks(quick('rate', c.rate)); if (live) { m.beat += m.rate / 60 * dt; const off = (live.tick || 0) - m.beat; m.beat += m.calm || Math.abs(off) > 0.6 ? off : off * 0.12; }
-  const late = c.swing / 200, whole = Math.floor(m.beat), when = i => i + (i % 2 ? late : 0), i0 = m.beat < when(whole) ? whole - 1 : whole, step = m.calm ? i0 : i0 + ease(clamp(1 - (when(i0 + 1) - m.beat) / 0.42, 0, 1));
+  const late = c.swing / 200, when = i => i + (i % 2 ? late : 0), i0 = D.tooth(m.beat, c.swing), step = m.calm ? i0 : i0 + ease(clamp(1 - (when(i0 + 1) - m.beat) / 0.42, 0, 1));
   // the wheels: how large, where, and how far round
   const R = [], turn = [], bite = []; s.voices.forEach((v, i) => { const w = m.wheels[i]; R.push(SIZE(slowly('oct' + i, OCT(D.ratio(s, v)[1]) + v.fine / 1200))); turn.push(slow('turn' + i, s.arrange[i], dt, 0.4)); bite.push(i ? slowly('bite' + i, tieOf(s, i) / 100) : 0); w.on = slow('on' + i, D.heard(s, v) ? 1 : 0, dt, Math.max(0.5, heavy)); w.shut = quick('shut' + i, v.shut / 100); w.goal = SIZE(OCT(D.ratio(st, st.voices[i])[1]) + st.voices[i].fine / 1200);
     const at = (live && live.cube && live.cube[i]) || [v.x / 127, v.y / 127, v.z / 127], key = v.cube + at.map(q => q.toFixed(3)) + M.TABLE_ROM.length; if (w.key !== key) { w.key = key; w.want = shape(v.cube, at.map(q => q * 127)); w.move = true; }
@@ -251,7 +257,9 @@ function draw(t) {
   const P = train(R, turn, bite), [bx, by, bw, bh] = L.train, lo = [0, 1].map(q => Math.min(...P.map((p, i) => p[q] - R[i] - 9))), hi = [0, 1].map(q => Math.max(...P.map((p, i) => p[q] + R[i] + 9))), z = slow('fit', Math.min(1.25, bw / (hi[0] - lo[0]), bh / (hi[1] - lo[1] + 16)), dt, 0.5), ox = bx + bw / 2 - (lo[0] + hi[0]) / 2 * z, oy = by + bh / 2 - (lo[1] + hi[1]) / 2 * z; m.z = z;
   let before = null; m.wheels.forEach((w, i) => { w.x = ox + P[i][0] * z; w.y = oy + P[i][1] * z; w.R = R[i]; w.r = R[i] * z; w.high = 5.6 * z; w.teeth = Math.max(7, Math.round(TAU * R[i] / 17));
     if (!before) w.theta = (w.theta + cycles / w.teeth * TAU) % TAU; else { const a = Math.atan2(w.y - before.y, w.x - before.x), u = before.teeth * (a - before.theta) / TAU; w.theta = (a + Math.PI - TAU * (0.5 - u) / w.teeth) % TAU; } before = w;
-    const thin = clamp(w.r * 0.1, 6, 11); w.inner = w.r - w.high - thin; w.hole = clamp(w.r * 0.052, 3, 6.5); w.ring = w.inner - w.hole - 6; w.band = w.ring - w.hole - 4; w.hub = clamp(w.r * 0.17, 10, 18); const v = s.voices[i], n = v.holes, d = -(v.shut > 0.5 || w.shut > 0.02 ? step : 0) / n * TAU; w.disc = d; });
+    const thin = clamp(w.r * 0.1, 6, 11); w.inner = w.r - w.high - thin; w.hole = clamp(w.r * 0.052, 3, 6.5); w.ring = w.inner - w.hole - 6; w.band = w.ring - w.hole - 4; w.hub = clamp(w.r * 0.17, 10, 18); w.tied = D.tied(s, i);
+    const v = s.voices[i], moving = v.shut > 0.5 || w.shut > 0.02;
+    w.disc = -(moving || w.tied.length ? step : 0) / v.holes * TAU; });
   const size = v => 104 + v * (L.room[2] - 104) / 100; m.R = size(slowly('space', s.space)); m.wall = size(st.space);
   const g = cvs.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(sheet(L, k), 0, 0, W, H); g.setTransform(k, 0, 0, k, 0, 0);
   tubes(g, L, s, live); m.wheels.forEach((_, i) => wheel(g, i, s)); m.wheels.forEach((_, i) => damper(g, i, s, live)); seismograph(g, L, s, live); room(g, L, s, live); pendulum(g, L, s); weight(g, L, st); desk.draw(g, L, s, live, st);
