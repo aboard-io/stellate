@@ -5,6 +5,7 @@
 //    loads into a brand-new Studio instance, re-renders, and asserts BIT-IDENTICAL audio (and again for C).
 // 2. Feeds malformed, truncated, out-of-range, and extreme JSON inputs into Studio::setSong() +
 //    Engine::process() and asserts zero crashes, finite bounded output, and healed == 0.
+// 4. The page's own song, whole, which a host saves beside the one that is played (Studio::pageSong).
 // 3. A host saves, and gives a song back, while the page has something in the song that is only heard (Studio::ownSong).
 #include "s88_test_kit.h"
 #include "../src/stellate88/Studio.h"
@@ -233,6 +234,34 @@ static void testLoadDuringLook(Suite& t) {
     t.check(restored(st) == before + 1, "and the page is told");
 }
 
+static void testPageSong(Suite& t) {
+    Studio st;
+    st.prepare(48000.0, 512);
+    const Json own = small("MINE", 1, 7);
+    const auto page = [&] { bool ok = false; Json j = Json::parse(st.pageSong(), &ok); t.check(ok, "it is JSON"); return j; };
+    const std::string text = R"({"name":"MINE","labs":{"drone":1},"tracks":[{"mode":0,"kindWas":{"AUDIO":{"mode":)" + std::to_string(int(MODE_AUDIO)) + R"(,"clips":[{"media":12}]}}}]})";
+    t.check(st.setSong(own) && page().isNull(), "a page that has said nothing: there is none");
+    t.check(!st.pageSong(text, st.songVersion() - 1) && page().isNull(), "one that has not seen the last notes is refused");
+    t.check(st.pageSong(text, st.songVersion()) && page()["song"].dump() == Json::parse(text).dump() && !page().has("sent"), "the page's song is kept as it is");
+    t.check(st.pageMedia().count(12) == 1 && mediaOfSong(st.savedSong()).count(12) == 0, "with the takes that only it has");
+    const Json was = st.song();
+    int level = -1;
+    for (int i = 0; i < numParams && level < 0; ++i) {
+        char id[32], name[32];
+        if (std::string(paramInfo(i, id, name).id) == "t1_level") level = i;
+    }
+    st.paramFromHost(level, 33.f);
+    t.check(page()["sent"].dump() == was.dump(), "the host moves a level: the song there was before goes with it");
+    // a session, saved and opened again
+    const std::string song = st.savedSong().dump(), kept = st.pageText(), sent = st.pageSent();
+    Studio next;
+    next.prepare(48000.0, 512);
+    t.check(next.restoreSong(song), "the session is opened");
+    next.restorePage(kept, sent);
+    t.check(next.pageSong() == st.pageSong(), "with the page's song, and what it was sent");
+    t.check(next.restoreSong(small("HOST", 1, 8).dump()) && next.pageSong() == "null", "another session, from before: nothing of the last one");
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -241,5 +270,6 @@ int main(int argc, char** argv) {
     suite.add("adversarial-json-resilience", testAdversarialJson);
     suite.add("save-during-a-look", testSaveDuringLook);
     suite.add("load-during-a-look", testLoadDuringLook);
+    suite.add("the-pages-own-song", testPageSong);
     return suite.run(argc, argv);
 }

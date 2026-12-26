@@ -510,8 +510,38 @@ bool Studio::backToOwn() {
 bool Studio::restoreSong(const std::string& json) {
     if (!setSong(json)) return false;
     ownDoc = Json();
+    ownPage.clear();
+    ownPageOf.clear();
     ++restoredVer;
     return true;
+}
+
+// ---------------------------------------------------------------- the page's own song
+bool Studio::pageSong(std::string text, int seen) {
+    if (seen != songVer || !doc.isObject()) return false;
+    restorePage(std::move(text), {});
+    return true;
+}
+
+void Studio::restorePage(std::string text, std::string sent) {
+    ownPage = std::move(text);
+    ownPageOf = ownPage.empty() ? std::string() : !sent.empty() ? std::move(sent) : (ownDoc.isObject() ? ownDoc : doc).dump();
+}
+
+std::string Studio::pageSent() const {
+    return ownPage.empty() || (ownDoc.isObject() ? ownDoc : doc).dump() == ownPageOf ? std::string() : ownPageOf;
+}
+
+std::string Studio::pageSong() const {
+    if (ownPage.empty()) return "null";
+    const std::string sent = pageSent();
+    return "{\"song\":" + ownPage + (sent.empty() ? "" : ",\"sent\":" + sent) + "}";
+}
+
+std::set<int> Studio::pageMedia() const {
+    bool ok = false;
+    const Json page = ownPage.empty() ? Json() : Json::parse(ownPage, &ok);
+    return ok ? mediaOfSong(page) : std::set<int>();
 }
 
 template <class Write> void Studio::inBoth(const std::vector<Json>& path, Write&& write) {
