@@ -401,6 +401,9 @@ Clips of about ten seconds went to listeners who were not told what was sung (26
 - SUNG, with the band: hardly a word in any song. Hers, with the band: 7 words in 10, and 9 in 10 in NEW RIVER.
 - Of seven places heard in both orders, now against before, now was chosen all fourteen times.
 
+His words, 26 December 2026: in four songs of folk and country, 8 in 10 were heard with the band and 9 in 10 alone. FOLKDUO was the
+clearest, and COUNTRY the hardest (6 in 10 with the band).
+
 What stood in her way was mostly not her:
 
 - **The words were laid a word to a note**, whatever the note. The composer now begins a line where a phrase of the tune
