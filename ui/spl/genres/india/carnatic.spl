@@ -9,7 +9,7 @@ let genre = {
   key: ["E", "D", "F"], scale: "phrygian", tune_scale: "phrygian",
   form: {
     energy: "rise",
-    sections: [{role: "verse", name: "Alapana", bars: 8, with: ["bass", "chords", "lead"], tempo: [62, 68]}, {role: "verse", name: "Pallavi", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "bridge", name: "Niraval", bars: 12, with: ["drums", "bass", "chords", "lead", "percussion"], tempo: 104}, {role: "chorus", name: "Kalpanaswaram", bars: 16, with: ["drums", "bass", "lead", "percussion", "counter"], tempo: [108, 118]}, {role: "break", name: "Tani avartanam", bars: 12, with: ["drums", "percussion", "bass"], tempo: [116, 126]}, {role: "verse", name: "Pallavi", bars: 4, tempo: 118}, {role: "outro", name: "Close", bars: 2, tempo: [112, 80]}],
+    sections: [{role: "verse", name: "Alapana", bars: 8, with: ["bass", "chords", "lead"], tempo: [62, 68]}, {role: "verse", name: "Pallavi", into: "steps", bars: 8, with: ["drums", "bass", "chords", "lead", "percussion"]}, {role: "bridge", name: "Niraval", bars: 12, with: ["drums", "bass", "chords", "lead", "percussion"], tempo: 104}, {role: "chorus", name: "Kalpanaswaram", bars: 16, with: ["drums", "bass", "lead", "percussion", "counter"], tempo: [108, 118]}, {role: "break", name: "Tani avartanam", bars: 12, with: ["drums", "percussion", "bass"], tempo: [116, 126]}, {role: "verse", name: "Pallavi", into: "steps", bars: 4, tempo: 118}, {role: "outro", name: "Close", bars: 2, tempo: [112, 80]}],
   },
   turns: [2, 2],
   dials: {

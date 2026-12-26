@@ -1,7 +1,7 @@
 # YACHT SOUL
 let genre = {
   name: "YACHT SOUL", from: "SOFT ROCK", year: 1976, place: "San Francisco", tempo: [100, 118],
-  feel: {swing: 54},
+  feel: {swing: 54, on: 16},
   key: "F", scale: "dorian", tune_scale: "dorian",
   harmony: {
     voicing: "sevenths", verse: [[1, 1, 4, 4, 1, 1, 5, 5], [1, 1, 4, 4, 7, 7, 3, 3]],

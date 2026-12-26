@@ -2,7 +2,7 @@
 let genre = {
   name: "ROCK & ROLL", group: "ROCK AND ROLL", year: 1955, place: "St. Louis",
   tempo: [150, 176],
-  feel: {swing: 60, loose: true},
+  feel: {swing: 57, on: 8, loose: true},
   key: "G", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {
     voicing: "dominant", follow: "semitone", verse: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],

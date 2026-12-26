@@ -6,6 +6,7 @@
 //   turns      a leader's bars and the group's, in turn (call and response); refrain is what the group sings
 //   seated     who is in a section, where it names its players
 //   pace       a section's own speed, as points of the song's tempo
+//   ringing    plucked strings left to sound until something stops them
 //   looped     a part that goes round in a length of its own, whatever the bar has
 //   chopped    a held syllable cut and said over
 //   rebarred   music written in one bar, set in the bars of another
@@ -89,10 +90,86 @@ function called(c) {
   const n = line.length; line.forEach((x, i) => { x.n = i === n - 1 ? home : step(home, Math.max(0, Math.round(start * (1 - i / Math.max(1, n - 1)) + (i % 2 ? 1 : 0)))); });
   return line;
 }
-/** a player's bars with those of the sections it is not in left empty. name: drums, bass, chords, lead or a seat */
-const seated = (bars, secs, name) => secs.some(s => s.with) ? bars.map((b, i) => { const s = secAt(secs, i); return s.with && !s.with.includes(name) ? [] : b; }) : bars;
-/** the sections' own speeds as [bar, factor] points, straight from one to the next, or null */
-const pace = secs => !secs.some(s => s.tempo) ? null : secs.flatMap(s => { const [a, z] = [].concat(s.tempo || 100).map(x => x / 100); return [[s.start, a], [s.start + s.bars - 0.01, z ?? a]]; });
+/** a player's bars with those of the sections it is not in left empty, but for the last bar of one it calls the end of (calls).
+ * name: drums, bass, chords, lead or a seat */
+const seated = (bars, secs, name) => secs.some(s => s.with || s.calls) ? bars.map((b, i) => { const s = secAt(secs, i), calls = s.calls?.includes(name); return (s.with ? s.with.includes(name) : !calls) || (calls && i === s.start + s.bars - 1) ? b : []; }) : bars;
+/** a player who comes in to call the end of a section grows to the loudness of his next bar, where everyone follows him */
+function calling(bars, secs, name) {
+  const mean = l => (l || []).reduce((sum, x) => sum + x.v, 0) / ((l || []).length || 1), size = l => Math.max(0, ...l.map(x => x.s)) || 1;
+  for (const s of secs) if (s.calls?.includes(name) && !s.with?.includes(name)) {
+    const b = s.start + s.bars - 1, l = bars[b] || [], by = mean(bars[b + 1]) / (mean(l) || 1);
+    if (l.length && by > 1) l.forEach(x => { x.v = Math.min(126, Math.round(x.v * by * (0.75 + 0.25 * x.s / size(l)))); });
+  }
+}
+/** does a band lead into a new speed, over the bar before it, or step to it? A difference nobody would notice is a step. So is
+ * one with a plain ratio (twice, half, half as fast again: the old beat counts the new one) and one so large that it is another
+ * piece. What lies between sounds like a mistake with nothing to prepare it. ratio: the new speed by the old */
+const leadsIn = ratio => { const r = Math.max(ratio, 1 / ratio); return r > 1.08 && r < 1.62 && Math.abs(r / 1.5 - 1) > 0.04; };
+/** the sections' own speeds as [bar, factor] points, or null. One speed is kept to the section's end, two are a straight way
+ * from the first to the second, and more are a way through them all, evenly spaced: a slow piece that breathes. The next section steps to its own (two points at one bar), or is led into over the last bar
+ * before it, or as many bars as its `into` counts (never more than half the section): as its `into` says, or by the size of the change */
+function pace(secs) {
+  if (!secs.some(s => s.tempo)) return null;
+  const ways = secs.map(s => { const l = [].concat(s.tempo || 100).map(x => x / 100); return l.length > 1 ? l : [l[0], l[0]]; });
+  return secs.flatMap((s, i) => {
+    const way = ways[i], z = way[way.length - 1], end = s.start + s.bars, next = secs[i + 1], to = next && ways[i + 1][0], each = s.bars / (way.length - 1);
+    const points = way.map((x, k) => [s.start + k * each, x]);
+    const leads = next && to !== z && (next.into ? next.into !== 'steps' : leadsIn(to / z));
+    if (!leads) return points;
+    const from = s.bars - Math.min(+next.into || 1, s.bars / 2), k = Math.min(way.length - 2, Math.floor(from / each));   // (where it starts to turn, on the way it was going)
+    return [...points.filter(p => p[0] < s.start + from), [s.start + from, way[k] + (way[k + 1] - way[k]) * (from / each - k)], [end, to]];
+  });
+}
+
+/** the strings of what is fingerpicked, low to high as its player holds it, then its frets, by the name of its sound: the
+ * engine's own (GuitarTables.h, and tests/ensemble.test.mjs holds them together). A steel guitar's, where it is not here.
+ * None: a string to a key, as a harp has */
+const COURSES = { steel: [[40, 45, 50, 55, 59, 64], 20], nylon: [[40, 45, 50, 55, 59, 64], 19], ukulele: [[67, 60, 64, 69], 19], sitar: [[36, 43, 48, 55, 60], 20],
+  bouzouki: [[48, 53, 57, 62], 26], cavaquinho: [[62, 67, 71, 74], 17], charango: [[67, 72, 76, 69, 76], 18] };
+const EVERY = /\b(harp|koto|guzheng|qanun|dulcimer|theorbo)\b/i;
+const strung = sound => EVERY.test(sound) ? null : COURSES[Object.keys(COURSES).find(k => String(sound).toLowerCase().includes(k))] || COURSES.steel;
+/** the string a key is played on and how far up it, by the fret the hand is at: the engine's own choice (Guitar.cpp placeOf) */
+function stopped(neck, n, hand = 0) {
+  if (!neck) return { string: n, fret: 0 };
+  const [strings, frets] = neck;
+  const far = i => Math.abs(n - strings[i] - hand);
+  let best = -1; strings.forEach((o, i) => { if (n >= o && n - o <= frets && (best < 0 || far(i) <= far(best))) best = i; });
+  if (best < 0 && n > strings[0]) best = strings.length - 1;   // (past the top fret: further up the last string)
+  return best < 0 ? { string: 0, fret: n - strings[0] } : { string: best, fret: n - strings[best] };
+}
+/** notes held for as long as the string would sound: until it is played again, or the fingers leave it for another chord. An
+ * open string has no finger on it, and rings on into a chord that has its note. The same key again is let go as it is struck. For
+ * another key the finger lands on the string a sixteenth before: two notes that met exactly would cross as soon as a player is a
+ * hair late, and the second be a slur and not a pluck. No note is made shorter but for that, and where the hand leaves it.
+ * c: {hands: the bars of each hand on the one instrument, sound, N, chord(bar, step): the notes of the chord there, 0..11}
+ * The last hand is the fingers'. It sits at the fret, up to the seventh, where the fewest of its notes in a row share a string
+ * (a chord played high and all on the top string cannot ring), and that fret is the answer; a thumb stays at the nut */
+function ringing(c) {
+  const strings = strung(c.sound), fingers = c.hands[c.hands.length - 1], hand = strings ? seat(strings, fingers) : 0, total = Math.max(...c.hands.map(h => h.length)), all = [], on = new Map();
+  for (const bars of c.hands) bars.forEach((l, b) => (l || []).forEach(x => { const at = stopped(strings, x.n, bars === fingers ? hand : 0), e = { x, t: b * c.N + x.s, ...at }; all.push(e); if (!on.has(at.string)) on.set(at.string, []); on.get(at.string).push(e); }));
+  const plays = Array.from({ length: total }, (_, b) => c.hands.some(h => h[b]?.length)), half = c.N / 2;
+  for (const { x, t, string, fret } of all) {
+    let end = Math.min(total * c.N, t + 2 * c.N);                       // (by two bars there is little left of it)
+    const next = on.get(string).filter(e => e.t > t).sort((a, b) => a.t - b.t || (a.x.n === x.n ? 1 : -1))[0];   // (of two at once, another key)
+    const off = next ? Math.max(t + 1, next.t - (next.x.n === x.n ? 0 : 1)) : Infinity;
+    if (off <= end) end = off;
+    const here = c.chord(Math.floor(t / c.N), t % c.N), same = here.join();
+    let stop = Infinity;                                                // (and here it is damped, however long it was written)
+    for (let u = (Math.floor(t / half) + 1) * half; u < Math.min(stop, total * c.N, Math.max(end, t + x.l)); u += half) {
+      const b = Math.floor(u / c.N), next = c.chord(b, u % c.N);
+      if (!plays[b] || (next.join() !== same && (fret || !next.includes(mod(x.n, 12))))) stop = u;   // (a bar's rest is a hand laid on the strings)
+    }
+    x.l = Math.min(Math.max(x.l, end - t), off - t, stop - t);
+  }
+  return hand;
+}
+/** the fret a hand is best at: where notes that follow one another in a bar are least often on one string */
+function seat(strings, bars) {
+  const kinds = [...new Map(bars.filter(l => l?.length).map(l => [l.map(x => x.s + '.' + x.n).join(), l])).values()];
+  const clash = at => kinds.reduce((sum, l) => { const seen = new Map(); for (const x of l) { const { string } = stopped(strings, x.n, at); if (seen.has(string) && seen.get(string) !== x.n) ++sum; seen.set(string, x.n); } return sum; }, 0);
+  let best = 0, least = clash(0); for (let at = 1; at <= 7; ++at) { const k = clash(at); if (k < least) { least = k; best = at; } }
+  return best;
+}
 
 /** the first steps of a part in each section, round and round to its end. A section that begins with a rest longer than
  * the loop keeps what it has */
@@ -146,7 +223,42 @@ function handed(tune, secs, name, range) {
   return out;
 }
 
-const API = { looped, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, pace };
+/** a hand that strums a stroke a step on a guitar's neck has more than one stroke: the strong ones are the whole chord, left to
+ * ring; of the soft ones between, the left hand chokes those on the way up, a little lighter, and those on the way down brush the
+ * top two strings. A strum with nothing to choke is another style, and is left as it is. bars: notes by bar, N steps each, changed
+ * as they are. Strong: near the loudest of its own bar and the bars beside it, or the loudest its bar has. Gives the steps of a bar
+ * where the hand chokes: never one that has a strong stroke */
+function strummed(bars, N) {
+  const loudest = bars.map(l => (l || []).reduce((m, x) => Math.max(m, x.v), 0)), open = new Set(), soft = [];
+  const at = (b, s) => (bars[b + Math.floor(s / N)] || []).filter(x => x.s === (s + N) % N);
+  bars.forEach((bar, b) => { for (const s of new Set((bar || []).map(x => x.s))) {
+    const chord = at(b, s), v = Math.max(...chord.map(x => x.v));
+    if (v >= 0.8 * Math.max(loudest[b - 1] || 0, loudest[b], loudest[b + 1] || 0) || v === loudest[b]) { open.add(s); continue; }
+    if (chord.length < 2 || chord.some(x => x.l > 1) || ![-1, 1].some(d => at(b, s + d).some(y => chord.some(x => x.n === y.n)))) continue;
+    soft.push({ s, chord });
+  } });
+  const choke = new Set(soft.map(x => x.s).filter(s => s % 2 && !open.has(s))), drop = new Set();
+  if (!choke.size) return choke;
+  for (const { s, chord } of soft) {
+    if (choke.has(s)) chord.forEach(x => { x.v = Math.round(x.v * 0.85); });
+    else if (s % 2 === 0) chord.sort((x, y) => y.n - x.n).forEach((x, i) => { if (i > 1) drop.add(x); else x.v = Math.min(127, Math.round(x.v * 1.1)); });   // (two strings have to be heard beside four)
+  }
+  bars.forEach((bar, b) => { if (bar) bars[b] = bar.filter(x => !drop.has(x)); });
+  return choke;
+}
+/** a swung off-beat written as its beat's last sixteenth moves to the eighth, where the song's swing takes it. lists: a pattern
+ * and the ways its SUBs may go, {notes}, which go by what is written in any of them: a chord moves whole, or stays */
+function offBeats(lists, kit) {
+  const on = x => (kit ? x.n : 0) + ':', has = new Set(lists.flatMap(l => (l.notes || []).map(x => on(x) + x.s)));
+  for (const l of lists) if (l.notes) l.notes = l.notes.filter(x => {
+    if (!Number.isInteger(x.s) || x.s % 4 !== 3 || Math.abs(x.o || 0) > 20) return true;   // (further off than a player's touch, it is a third of a beat, or a grace)
+    if (has.has(on(x) + (x.s - 1))) return !kit;                                           // (the off-beat is taken: the kit's double goes, a line's run stays)
+    x.s -= 1; if (!kit) x.l = (x.l || 1) + 1;
+    return true;
+  });
+}
+
+const API = { COURSES, offBeats, secAt, looped, strummed, chopped, rebarred, moved, leading, handed, varied, timeline, replying, refrain, seated, calling, pace, leadsIn, ringing, stopped, strung };
 root.S88Ensemble = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

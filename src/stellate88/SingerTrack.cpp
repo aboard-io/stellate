@@ -263,12 +263,13 @@ void Engine::singerRelease(int t, bool now) {
 void Engine::singersStop() {
     for (auto& l : singers->line) if (singer::Line* line = l.load(std::memory_order_acquire)) line->stop();
 }
-// What a track (-1: all) had scheduled from `step` on is not to be played after all: another pattern or song starts there
+// What a track (-1: all) had scheduled from `step` on is not to be played after all: another pattern or song starts there.
+// (A note that is down already, by its consonants or a loose hand, keeps its end)
 void Engine::unschedule(int t, double step) {
     for (int i = 0; i < numPending;) {
         const int type = pend[i].type & 7;
         const bool note = type == ev::ON || type == ev::OFF || type == ev::HR || type == ev::STEP;
-        if (note && (t < 0 || pend[i].t == t) && pend[i].step >= step - 1e-6) pend[i] = pend[--numPending];
+        if (note && (t < 0 || pend[i].t == t) && pend[i].step >= step - 1e-6 && (type != ev::OFF || pend[i].from >= pos16)) pend[i] = pend[--numPending];
         else ++i;
     }
     for (int u = 0; u < numTracks; ++u)

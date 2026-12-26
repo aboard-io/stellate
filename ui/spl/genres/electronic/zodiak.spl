@@ -7,7 +7,7 @@ let genre = {
   harmony: {held: true},
   form: {
     energy: "arc",
-    sections: [{role: "verse", name: "Organ", bars: 8, with: ["drone", "chords"]}, {role: "verse", name: "Cello and flute", bars: 12, with: ["drone", "bass", "counter"]}, {role: "verse", name: "Something falls", bars: 4, with: ["percussion", "bass"]}, {role: "verse", name: "Drums gather", bars: 12, with: ["drums", "chords", "drone", "bass"], tempo: 112}, {role: "chorus", name: "Guitar", bars: 16, with: ["drums", "chords", "drone", "bass", "lead"], tempo: 128}, {role: "verse", name: "Ruins", bars: 8, with: ["chords", "counter", "percussion"], tempo: 80}, {role: "verse", name: "Organ", bars: 8, with: ["drone"]}],
+    sections: [{role: "verse", name: "Organ", bars: 8, with: ["drone", "chords"]}, {role: "verse", name: "Cello and flute", bars: 12, with: ["drone", "bass", "counter"]}, {role: "verse", name: "Something falls", bars: 4, with: ["percussion", "bass"]}, {role: "verse", name: "Drums gather", bars: 12, with: ["drums", "chords", "drone", "bass"], tempo: 112}, {role: "chorus", name: "Guitar", bars: 16, with: ["drums", "chords", "drone", "bass", "lead"], tempo: 128}, {role: "verse", name: "Ruins", into: "steps", bars: 8, with: ["chords", "counter", "percussion"], tempo: 80}, {role: "verse", name: "Organ", bars: 8, with: ["drone"]}],
   },
   practice: "flexible",
   dials: {

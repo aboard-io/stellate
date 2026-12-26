@@ -2,7 +2,7 @@
 let genre = {
   name: "SURF", from: "ROCK & ROLL", year: 1961, place: "Southern California", dated: "common",
   tempo: [144, 176],
-  feel: {swing: 50},
+  feel: {swing: 50, on: 16},
   key: "E", scale: "harmonic minor", tune_scale: "harmonic minor",
   harmony: {
     voicing: "triads", follow: "degree", verse: [[1, 1, 6, 5], [1, 7, 6, 5], [1, 4, 5, 5]],

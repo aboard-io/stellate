@@ -12,7 +12,7 @@ let genre = {
     settle: true,
   },
   form: {
-    even: true,
+    into: "steps", even: true,
     sections: [{role: "verse", name: "First strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Adorned", bars: 8}, {role: "chorus", name: "Second strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "chorus", name: "Adorned", bars: 8}, {role: "bridge", name: "Third strain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "bridge", name: "Adorned", bars: 8, tempo: [98, 86]}, {role: "verse", name: "Galliard", bars: 16, meter: "3/4", tempo: 150, melody: {style: "court dance", rhythms: [[0, 4, 8], [0, 6, 8]]}, groove: {kick: [{at: 0, hard: true}, 4, 8]}}, {role: "chorus", name: "Galliard", bars: 16, meter: "3/4", tempo: [150, 128], melody: {style: "court dance", rhythms: [[0, 4, 8], [0, 6, 8]]}, groove: {kick: [{at: 0, hard: true}, 4, 8]}}],
     key_change: -1,
   },

@@ -123,6 +123,15 @@ const tests = {
     for (const at of [1.2, 1.6, 2.2, 3.7, 4.2]) near(key(x, at, at + 0.12), 64, `the new one, ${at} s`);
     silent(x, 3, 3.3, 'its rest');
   },
+  async 'a queued pattern: a note that had begun early, for its consonants, is let go'() {
+    const beside = { ...tone.ops[0], level: 60 }, patch = patchOf();
+    patch.ops[1] = beside; // (a tone that sounds as long as the key is down)
+    const e = await open(song([{ ...track(Array.from({ length: 16 }, (_, i) => note(i * 4, 64, 4, '[S T R AA1]')), { patch }) }].map(t => ({ ...t, patterns: [{ ...t.patterns[0], len: 16, notes: t.patterns[0].notes.slice(0, 4) }, { name: 'B', len: 16, notes: [] }] }))));
+    e.call('play'); heard(e.sec(1.95), 1, 1.9, 'the first pattern'); // (50 ms before the bar: its first consonants have begun)
+    e.call('queuePattern', 0, 1);
+    e.sec(2.5);
+    silent(e.sec(1), 0, 1, 'the second');
+  },
   async 'a section whose sound is hers, after one that is not'() {
     const s = song([track([], { patch: tone, sounds: [{ name: 'HER', patch: patchOf() }], patterns: [{ name: 'A', len: 16, notes: [note(0, 60, 15, 'la')] }, { name: 'B', len: 16, notes: [note(0, 67, 15, 'lee')] }] })],
       { scenes: [{ id: 'a', name: 'A', pats: [0] }, { id: 'b', name: 'B', pats: [1] }], sections: [{ scene: 'a', bars: 1 }, { scene: 'b', bars: 1, pc: [1] }, { scene: 'a', bars: 1, pc: [0] }] });

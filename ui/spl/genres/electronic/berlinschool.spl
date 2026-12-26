@@ -10,7 +10,7 @@ let genre = {
     bridge: [6, 6, 7, 7],
   },
   form: {
-    sections: [{role: "verse", name: "Wind", bars: 8, with: ["texture", "voice"], tempo: 90}, {role: "verse", name: "Strings", bars: 8, with: ["texture", "chords"], tempo: 90}, {role: "verse", name: "Sequence", bars: 16, with: ["bass", "texture"]}, {role: "verse", name: "Second sequence", bars: 16, with: ["bass", "chords", "rhythm"]}, {role: "chorus", name: "Lead", bars: 16, with: ["bass", "chords", "rhythm", "lead"]}, {role: "chorus", name: "Lead and flute", bars: 16}, {role: "verse", name: "Sequence", bars: 8, with: ["bass", "rhythm"]}, {role: "verse", name: "Strings", bars: 8, with: ["texture", "chords", "counter"], tempo: 86}],
+    into: none, sections: [{role: "verse", name: "Wind", bars: 8, with: ["texture", "voice"], tempo: 90}, {role: "verse", name: "Strings", bars: 8, with: ["texture", "chords"], tempo: 90}, {role: "verse", name: "Sequence", bars: 16, with: ["bass", "texture"]}, {role: "verse", name: "Second sequence", bars: 16, with: ["bass", "chords", "rhythm"]}, {role: "chorus", name: "Lead", bars: 16, with: ["bass", "chords", "rhythm", "lead"]}, {role: "chorus", name: "Lead and flute", bars: 16}, {role: "verse", name: "Sequence", bars: 8, with: ["bass", "rhythm"]}, {role: "verse", name: "Strings", bars: 8, with: ["texture", "chords", "counter"], tempo: 86}],
   },
   practice: none,
   dials: {

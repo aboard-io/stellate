@@ -1,7 +1,7 @@
 # SOPHISTI-POP
 let genre = {
   name: "SOPHISTI-POP", group: "ART POP", year: 1984, place: "London", tempo: [84, 104],
-  feel: {swing: 60, on: 8, loose: true},
+  feel: {swing: 56, on: 16, loose: true},
   key: "E", scale: "dorian", tune_scale: "dorian",
   harmony: {
     follow: "semitone",

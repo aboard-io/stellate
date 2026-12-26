@@ -145,6 +145,7 @@ struct DrvState {
     float cut0 = 110;  // the patch's cutoff as the note started (a SET row's value is from 0)
     float vib = 0;     // the vibrato now, semitones
     int chord[8] = {}, nchord = 0; // notes folded into this voice (chord > 0), ascending
+    uint32_t chordOwn[8] = {};     // (and the stroke each came with: Voice::own)
 };
 // how long a note's glide takes (ms; 0 none): the patch's, a slide's 60 ms, or a driver's portamento (a tick at a time)
 inline float glideTime(const Patch& P, int flags) { return P.glide > 0 ? P.glide : (flags & Engine::NOTE_SLIDE) ? 60.f : P.drv.porta > 0 ? 1.f : 0.f; }
@@ -181,11 +182,17 @@ struct Engine::Voice {
     uint64_t liftedAt = 0; // (the sample its key came up on)
     bool over = false;     // the transport let it go: it rings out, and no note that begins takes it up (Engine::endTake)
     uint32_t ownDice = 1;  // (what it throws from then on)
-    uint64_t number = 0;   // which note of the take it is: its own small drift is drawn off it
+    uint32_t seed = 1;     // its own dice (its small drift, its noise), thrown once as it is struck: see Engine::struckNow. A slur keeps them
     // Live slots bypass Machine::retune. Start at the patch and glide subsequent edits.
     float rackNow[12] = {}, rackGoal[12] = {};
     int rackLeft[12] = {};
     bool says = false;   // (SAY IT: SUNG reads the line)
+    // whose note this is (Engine::Stroke): the number its key down and its key up were given, 0 a hand's. Only a key up with
+    // the same number lets it go, so an end that comes late cannot stop the stroke after it, nor a pattern a player's key
+    uint32_t own = 0;
+    double from = 0;     // where that stroke was written, and how its key comes up
+    uint8_t upVel = 64;
+    bool written = false, left = false; // (from the sequence, so "from" is a place; left: its own key is up, and another track holds it down)
     bool posted = false; // (its key was pressed by another track's POST OFFICE: that letter's key up is the one that lets it go)
     bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato
@@ -215,6 +222,8 @@ struct Engine::Voice {
     Choir* choir() { return choirs[choirOp < 0 ? 0 : choirOp]; }
     double res[24] = {};
     int stack[16] = {};
+    uint32_t stackOwn[16] = {}; // (each key's stroke, and the track that struck it)
+    int8_t stackBy[16] = {};
     int nstack = 0;
     // (Filter.h, Antialias.h, VoiceCard.h): the ZDF filter, the drive's ADAA shaper per channel, the crush's
     // anti-alias filter, this slot's tolerances, and the fade of a voice that was stolen (Engine::steal)
@@ -242,18 +251,19 @@ struct Engine::Voice {
 
 // notes played live through a chain of mangles (Live.cpp): the track's own (its TrackRt) and each MANGLE operator's layer
 struct LiveRt {
-    struct Out { int16_t n = 0; uint64_t on = 0; };
+    struct Out { int16_t n = 0; uint64_t on = 0; uint32_t own = 0; }; // (own: the key that made it)
     Out outs[128][12];
     uint8_t nouts[128] = {};
     int arpStage = -1;            // the mangle index of the ARP that collects live notes
     int arpN[128][8] = {};        // the notes each key put into the ARP
     uint8_t arpNn[128] = {};
+    uint32_t arpBy[128] = {};     // (the channels that have the key down)
     int held[32] = {}, heldV[32] = {}, nheld = 0;
     bool latched = false;
     int keysDown = 0;
     void clear() {
         nheld = 0; latched = false; keysDown = 0; arpStage = -1;
-        for (int n = 0; n < 128; ++n) { nouts[n] = 0; arpNn[n] = 0; }
+        for (int n = 0; n < 128; ++n) { nouts[n] = 0; arpNn[n] = 0; arpBy[n] = 0; }
     }
 };
 
@@ -269,7 +279,8 @@ struct LayerRt {
 struct Engine::TrackRt : LiveRt {
     // PLAYS INTO (Hands.cpp), on a track others play into: the tracks holding each key (a bit each; [0] its own voices',
     // [1 + j] its MANGLE layer j's) and when each was last struck
-    uint32_t keys[1 + maxLayers][128] = {};
+    uint64_t keys[1 + maxLayers][128] = {}; // (two bits a track: its sequence's, and 32 up its hand's)
+    uint32_t stroke[1 + maxLayers][128] = {}; // the last stroke this track's own sequence put on each key
     uint64_t struckAt[1 + maxLayers][128] = {};
     uint8_t struckVel[1 + maxLayers][128] = {};
     float hand[3] = { -1, -1, -1 }; // this track's own pedal lanes: SUSTAIN, SOSTENUTO, SOFT (the instrument's lane has them all together)
@@ -279,7 +290,7 @@ struct Engine::TrackRt : LiveRt {
     Performer performer, before; // (before: as the last take left it, for the notes of that take still ringing out)
     // the hand that slides (SlideHand.h): its moves since PLAY, the sample the last began on, and that one's dice
     uint32_t moves = 0, moveSeed = 1;
-    uint32_t starts = 0; // (and the notes it has started since PLAY: Kinds.h gesture)
+    uint32_t starts = 0; // (and the notes it has struck since PLAY: a live note's gesture, and every voice's seed)
     uint64_t movedAt = 0;
     bool moved = false;      // (it has moved, in this take)
     float moveSince = 0;     // (and the seconds between it and the one before: a chord's strings all go by it)
@@ -295,6 +306,10 @@ struct Engine::TrackRt : LiveRt {
     int snd = 0;     // the sound a note without one plays (live, MIDI): the last a scheduled note or a scene set
     uint32_t stolen = 0; // notes taken from this track by the budget (section 22): the screen flashes the track
     double queuedAt = 0, origin = 0;
+    // after a jump: the steps before lookTo are only looked at for what still has to sound, at lookFrom or after it
+    long lookTo = 0;
+    double lookFrom = 0;
+    bool looking = false;
     long k = 0;
     int pass = 0;
     int playStep = -1, playPass = 0, playBefore = 0; // (playPass: the pass the step is on, for a SUB's variant)
@@ -332,9 +347,8 @@ struct Engine::TrackRt : LiveRt {
     float pressure = 0;            // the channel's pressure (MIDI's aftertouch), 0..1 (section 57.3)
     float polyPressure[128] = {};  // each key's own
     float slide = 0;               // the channel's CC 74, -1..1 about its rest
-    KeyExpr kx[128];               // the MPE notes' own, by the note they play (a DRUMS track: the pad)
+    KeyExpr kx[17][128];           // the MPE notes' own, by their channel and the note they play (a DRUMS track: the pad)
     int16_t nextX = -1;            // the curves of the note starting now (Track::exprs)
-    float recX[128][XD_COUNT] = {}; // what the recording last wrote of each
     uint8_t keyRel[128] = {};      // a key let go under the pedal: its release velocity, for when the pedal lets it go
     bool sustain = false;
     float pedal = 0;               // the sustain pedal's value, 0..1 (a PIANO patch's dampers follow it part way: PianoField.h)
@@ -346,13 +360,14 @@ struct Engine::TrackRt : LiveRt {
     bool sostenuto = false;
     bool sostCaught[128] = {};
     kind::Lfo fmLfo[numOps];       // (70.1) FM6 and FM4's one LFO for the instrument, a place's: its voices read it
-    bool sustained[128] = {};
+    uint32_t sustained[128] = {}; // (a bit for each keyboard whose key is up and waits)
     float altPan = 1;
     int rr[maxPads][numOps] = {};
     // notes being recorded
-    bool recHeld[128] = {};
-    double recAt[128] = {};
-    int recS[128] = {}, recPat[128] = {}, recN[128] = {};
+    // (own: whose, 0 none; at: where it was written, in steps; heard: where it was played, in sixteenths; x: its expression as last written)
+    struct Rec { uint32_t own = 0; double at = 0, heard = 0; int s = 0, pat = 0, n = 0; float x[XD_COUNT] = {}; };
+    Rec rec[32];
+    Rec* recOf(uint32_t own) { for (Rec& r : rec) if (r.own == own) return &r; return nullptr; }
     // the voices' memory across notes: the last pitch (poly glide) and accents in a row (the acid line's sweep)
     double lastPitch = -1;
     uint64_t lastStartAt = 0; // the sample the last note started on (poly glide: a chord's notes don't slide into each other)

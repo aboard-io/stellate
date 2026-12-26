@@ -7,14 +7,14 @@
    "name": "Composer",
    "does": "Pick a genre, turn the dials, get a song",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
-   "files": ["ui/lesson-views-notes.js", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/**", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/spl/genres/**", "docs/GENRE*", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/browser/genre-slider.mjs", "tests/compose*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "ui/spl/tests/genres.test.spl", "ui/spl/libraries/genre*.test.spl", "ui/spl/libraries/grooves.test.spl"]
+   "files": ["ui/lesson-views-notes.js", "ui/kit/genre-picks.js", "ui/stellate.js", "ui/genre*", "ui/generators/**", "tests/melody*", "tests/generators*", "ui/cast.json", "ui/spl/genres/**", "docs/GENRE*", "tools/*genre*", "tools/test_band.js", "tools/cast_render*", "tests/genre*", "tests/browser/genre-slider.mjs", "tests/compose*", "tests/chord*", "tests/harmony*", "tests/bassline*", "tests/ensemble*", "tests/counterpoint*", "tests/phrase*", "tests/drums.test.mjs", "tests/fixtures/band/**", "tests/chart*", "tests/performer.test.mjs", "tests/parts.test.mjs", "tools/band*", "tools/cast_check.js", "ui/spl/tests/genres.test.spl", "ui/spl/libraries/genre*.test.spl", "ui/spl/libraries/grooves.test.spl"]
   },
   "voice": {
    "kind": "product",
    "name": "Voice",
    "does": "Type words, get a singer or a speaker",
    "uses": ["song", "engine", "presets", "design", "spl"],
-   "files": ["src/stellate88/Speech*", "src/stellate88/Singer*", "tests/s88singer.cpp", "tests/singer.test.mjs", "tests/singer-play.test.mjs", "tests/fixtures/singer/**", "ui/cards/singer.bin", "src/stellate88/Voice*", "src/stellate88/Vox*", "ui/spl/voices/**", "docs/VOICE*", "docs/SINGER.md", "tools/sing/**", "tools/vox*/**", "tools/voice*", "tests/voice*", "tests/s88voice*", "tests/s88words*", "tests/karaoke*", "tests/Formants.h", "tools/cmudict/**", "tools/cmudict_rules.cpp", "tools/make_cmudict.js", "tools/make_sung_cube.py", "tools/sing_*", "tools/tract_fit.cpp"]
+   "files": ["src/stellate88/Speech*", "src/stellate88/Singer*", "tests/s88singer.cpp", "tests/singer.test.mjs", "tests/singer-play.test.mjs", "tests/singer-band.test.mjs", "tests/fixtures/singer/**", "ui/cards/singer.bin", "src/stellate88/Voice*", "src/stellate88/Vox*", "ui/spl/voices/**", "docs/VOICE*", "docs/SINGER.md", "tools/sing/**", "tools/vox*/**", "tools/voice*", "tests/voice*", "tests/s88voice*", "tests/s88words*", "tests/karaoke*", "tests/Formants.h", "tools/cmudict/**", "tools/cmudict_rules.cpp", "tools/make_cmudict.js", "tools/make_sung_cube.py", "tools/sing_*", "tools/tract_fit.cpp"]
   },
   "rack": {
    "kind": "product",

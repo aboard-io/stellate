@@ -338,6 +338,7 @@ Six hearings each, of one song. `node tools/listen/ears.mjs words` counts them.
 
 `build/engine/s88singer` checks the first four and the phrasing (`cost` measures). `node tests/singer.test.mjs` plays her in a
 track, and `node tests/singer-play.test.mjs` does to her what people do: stops, jumps, tempos, other songs, keys.
+`node tests/singer-band.test.mjs` holds her to the band: in swing, a bending tempo, a loop and after a jump, live and exported.
 `node tools/sing/engine/hear.mjs` writes a phrase or a song, as the engine sings it.
 
 ## A new voice
