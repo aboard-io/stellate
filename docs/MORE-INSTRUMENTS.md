@@ -56,7 +56,7 @@ The places of the strong modes follow the size of the skin and the tube. How sha
 
 The uilleann preset adds the engine's drones on the song's key. It has no regulators.
 
-**Breath.** The air over the edge of the ney, the kaval and the quena goes into the pipe, which colours it as it does the note; a little comes straight to the ear. It keeps step with the tone, so a loud note is no noisier than a soft one, and a little of it comes ahead of the tone. A held note's noise is 24 to 33 dB under its tone (`tools/listen/noise.py`), 20 to 23 on the lowest soft ones; a recorded flute's is 21 to 37. White, straight to the ear and growing as the square of the breath, as it first was, it was static.
+**Breath.** The air over the edge of the ney, the kaval and the quena goes into the pipe, which colours it as it does the note; a little comes straight to the ear. It keeps step with the tone, so a loud note is no noisier than a soft one, and a little of it comes ahead of the tone. A held note's noise is 23 to 33 dB under its tone (`tools/listen/noise.py`); a recorded flute's is 21 to 37. White, straight to the ear and growing as the square of the breath, as it first was, it was static.
 
 **Overtones.** `tools/model_lab/flue_kin.py` holds what each of the three was asked for and finds the jet, the edge and the radiation that give it. The quena's are read off a measured spectrum of A4 (Diaz and Mendes, DAFx-15: the second to the fifth 10, 22, 30 and 40 dB under the first). The ney's strong twelfth and the kaval's forward odd ones are guesses from how players describe them. The cornett's place between a flugelhorn and a trumpet is a guess too.
 

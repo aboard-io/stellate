@@ -21,8 +21,8 @@ constexpr int BLOCK = 256;
 struct Knobs { const char* name; const char* json; };
 const Knobs KNOBS[] = {
     { "at rest", "" },
-    { "all down", ",\"pos\":0,\"posY\":0,\"posZ\":0,\"damp\":0,\"snap\":0,\"dens\":0,\"cons\":0,\"breath\":0" },
-    { "all up", ",\"pos\":127,\"posY\":127,\"posZ\":127,\"damp\":100,\"snap\":100,\"dens\":100,\"cons\":100,\"breath\":100" },
+    { "all down", ",\"pos\":0,\"posY\":0,\"posZ\":0,\"damp\":0,\"snap\":0,\"dens\":0,\"cons\":0,\"breath\":0,\"sub\":0" },
+    { "all up", ",\"pos\":127,\"posY\":127,\"posZ\":127,\"damp\":100,\"snap\":100,\"dens\":100,\"cons\":100,\"breath\":100,\"sub\":100" }, // (sub: PLAYERS at four, whose all-passes ran away on a low horn, its own rate under twice their corner)
     { "muted", ",\"snap\":80" }, // (a tuba in a harmon mute, a stopped horn)
 };
 
@@ -35,9 +35,10 @@ std::string song(const char* kind, int model, const char* knobs) {
 }
 
 // a voice that runs away, or begins again and again, sits against its limiter, between these two (a low bell may well be
-// louder: it falls). pinned: how much of the held note sits there
+// louder: it falls). pinned: how much of the held note sits there. died: it ran into the limiter and was dead silent before
+// it was let go: what a model does that ran away until it was no number, and gave nothing after
 constexpr float CEILING = .4f, OVER = .5f;
-struct Heard { float peak = 0; bool finite = true; double ends = -1; float late = 0; double pinned = 0; };
+struct Heard { float peak = 0; bool finite = true; double ends = -1; float late = 0; double pinned = 0; bool died = false; };
 // one key held for a fifth of a second; ends: when its voice was given back
 Heard play(const std::string& s, double sr, int key, double most) {
     Studio st;
@@ -63,6 +64,7 @@ Heard play(const std::string& s, double sr, int key, double most) {
         }
         if (b > 1 && b < off) h.pinned += double(high) / BLOCK / (off - 2);
         h.peak = std::max(h.peak, top);
+        if (b == off - 1) h.died = h.pinned > .005 && top < 1e-7f;
         h.late = top;
         if (b > off + 2 && st.engine().status().pool[0] == 0) { h.ends = b * BLOCK / sr; break; }
     }
@@ -84,10 +86,10 @@ int main(int argc, char** argv) {
                 if (one >= 0) { if (key) continue; key = one; }
                 const Heard h = play(s, sr, key, .5);
                 ++count;
-                const bool ok = h.finite && h.peak < 4 && h.pinned < .5;
+                const bool ok = h.finite && h.peak < 4 && h.pinned < .5 && !h.died;
                 if (!ok) ++bad;
                 if (!ok || all) std::printf("%s %s %d, %s, key %d at %.0f: peak %.3f, %.0f%% at the ceiling%s\n", ok ? "    " : "FAIL",
-                    d->name, m, k.name, key, sr, double(h.peak), 100 * h.pinned, h.finite ? "" : ", not a number");
+                    d->name, m, k.name, key, sr, double(h.peak), 100 * h.pinned, !h.finite ? ", not a number" : h.died ? ", then dead" : "");
             }
             // (let go, a sound may ring on; after half a minute it is over or it is silent, and a silent voice is a voice lost)
             const Heard h = play(s, 48000, 60, 30);

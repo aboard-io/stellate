@@ -45,19 +45,19 @@ const FlueDef DEFS[12] = {
 // aim off the edge (off), its swing, its travel and what it still follows (jg, tj, fj), the eddies' loss (kv), the far
 // end's share (mixe) and the holes' cutoff (fc), found for the harmonics it is known by (tools/model_lab/flue_kin.py);
 // the unsteadiness of the jet (jet); the breath over the edge, a little straight to the ear (air) and most of it into the pipe
-// (bore), whose resonances colour it; how much of it comes ahead of the tone (gust); how hard and how fast it starts;
+// (bore), whose resonances colour it; how much of it a louder note sheds, a power (hush); how much of it comes ahead of the tone (gust); how hard and how fast it starts;
 // the cents a doubling of the breath would push it sharp, which its player lips back (steady); its loudness, dB an octave up (even)
 // (docs/MORE-INSTRUMENTS.md)
-struct Kin { int like; double chiff, rise, gust; fitted::Line off, jg, tj, fj, kv, mixe, fc, jet, air, bore, steady, even; };
+struct Kin { int like; double chiff, rise, gust; fitted::Line off, jg, tj, fj, kv, mixe, fc, jet, air, bore, hush, steady, even; };
 const Kin KIN[4] = {
-    { 4, .7, 1.2, 5, { .4446f, .5231f }, { 7.964f, 7.219f }, { .06874f, .1177f }, { 1.382f, 2.217f }, { 1.35f, 1.161f }, { .3268f, .9f }, { 1.303f, 1.523f }, { .02f, .02f }, { .0016f, .0045f }, { .016f, .045f }, { -4.5f, -1.f }, { -2.5f, -2.5f } },
-    { 4, .8, 1.1, 4, { .2179f, .1804f }, { 6.889f, 3.783f }, { .04507f, .06094f }, { 1.212f, 1.859f }, { .929f, .7196f }, { .4778f, .6738f }, { 1.299f, .7827f }, { .02f, .02f }, { .0014f, .0036f }, { .014f, .036f }, { -1.5f, 8.f }, { -1.5f, -1.5f } },
-    { 4, 1.3, .8, 3, { .6736f, .0668f }, { 1.711f, 4.631f }, { .1201f, .1089f }, { 2.587f, 3.112f }, { .1072f, 1.114f }, { .8363f, .5135f }, { .4484f, 1.409f }, { .02f, .02f }, { .003f, .003f }, { .03f, .03f }, { -1.5f, 15.f }, { 2.f, 2.f } },
-    { 2, 1.6, .8, 0, { .375f, .375f }, { 2, 2 }, { .12f, .12f }, { 2, 2 }, { .3f, .3f }, { .4f, .4f }, { 1, 1 }, { .078f, .078f }, { .0242f, .0242f }, { 0, 0 }, { 0, 0 }, { -2.4f, -2.4f } }, // (a duct aims it for the player: it speaks at once)
+    { 4, .7, 1.2, 5, { .4446f, .5231f }, { 6.85f, 7.219f }, { .06874f, .1177f }, { 1.382f, 2.217f }, { 1.35f, 1.161f }, { .3268f, .9f }, { 1.303f, 1.523f }, { .02f, .02f }, { .0012f, .0045f }, { .0117f, .045f }, { 0, .5f }, { -4.5f, -1.f }, { -3.8f, -2.5f } },
+    { 4, .8, 1.1, 4, { .2179f, .1804f }, { 5.9f, 3.783f }, { .04507f, .06094f }, { 1.212f, 1.859f }, { .929f, .7196f }, { .4778f, .6738f }, { 1.299f, .7827f }, { .02f, .02f }, { .0012f, .0036f }, { .0122f, .036f }, { 0, .5f }, { -1.5f, 8.f }, { -3.7f, -1.5f } },
+    { 4, 1.3, .8, 3, { .6736f, .0668f }, { 1.711f, 4.631f }, { .1201f, .1089f }, { 2.587f, 3.112f }, { .1072f, 1.114f }, { .8363f, .5135f }, { .4484f, 1.409f }, { .02f, .02f }, { .003f, .003f }, { .03f, .03f }, { .5f, .5f }, { -1.5f, 15.f }, { 2.f, 2.f } },
+    { 2, 1.6, .8, 0, { .375f, .375f }, { 2, 2 }, { .12f, .12f }, { 2, 2 }, { .3f, .3f }, { .4f, .4f }, { 1, 1 }, { .078f, .078f }, { .0242f, .0242f }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { -2.4f, -2.4f } }, // (a duct aims it for the player: it speaks at once)
 };
 constexpr radiation::Table KIN_RAD[4] = {
     { 4, 2.2f, { { 1, 420.f, .3f, .7f }, { 2, 5500.f, -1.8f, .7f }, { 0, 677.f, 7.8f, .9f }, { 0, 1623.f, 1.f, 1.1f } } },
-    { 4, 3.4f, { { 1, 420.f, -4.2f, .7f }, { 2, 5500.f, -.5f, .7f }, { 0, 1077.f, 2.3f, .9f }, { 0, 2129.f, -.1f, 1.1f } } },
+    { 4, 3.7f, { { 1, 420.f, -4.2f, .7f }, { 2, 5500.f, -.5f, .7f }, { 0, 1077.f, 2.3f, .9f }, { 0, 2129.f, -.1f, 1.1f } } },
     { 4, 2.0f, { { 1, 420.f, 2.5f, .7f }, { 2, 5500.f, -4.3f, .7f }, { 0, 884.f, .4f, .9f }, { 0, 2201.f, 1.7f, 1.1f } } },
     { 3, 2.3f, { { 1, 900.f, -3.f, .7f }, { 2, 9000.f, -4.f, .7f }, { 0, 2600.f, 4.f, 1.f } } } };
 const Line PIPE { 0, 2047 }, JET { 2048, 511 };
@@ -133,7 +133,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.nzT = clip(o.breath / 100, 0, 1) / 0.3f;                         // (NOISE 30: as fitted)
     S.nj = float(fNJ); S.nd = float(fND);
     // (blown harder, the tone gains on its breath: in the recorded flutes the loud notes are never the noisier)
-    const double hush = kin ? s88m::pow(double(share), -.5) : 1;
+    const double hush = kin ? s88m::pow(double(share), -fitted::at(kin->hush, fx)) : 1;
     S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
     S.gust = float(FITP("gust", kin ? kin->gust : 0));
     S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);

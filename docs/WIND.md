@@ -1280,6 +1280,12 @@ stillness).
   its period by .98). The new model matches there by .06, and passes on all 35 keys at three velocities. (The check is
   only good at the keys it names: a recorded key 48 has its odd partials 16 dB down, and would nearly fail it.)
 - **TONGUE under 50** (no preset is there) starts a brass note on the breath, over a tenth of a second.
+- **Every brass slur clicked**: the ring the bore loses went in one sample. It takes 3 ms.
+- **Brass went sharp as it was played louder**, 5 to 20 cents from soft to loud, the most in the trombone's low octave and the
+  horn's: a loud wave is steeper and comes round sooner. The player lips it back (`STEADY`): within about 5 cents on the
+  presets, 7 on the plunger trombone's low B flat.
+- **PLAYERS ran away on the lowest keys.** So big a horn is worked out at a few thousand samples a second, and the section's
+  all-passes were tuned past half of that: a burst at the limiter, then silence. `tests/s88edges.cpp` holds it now.
 
 ## 16. The whole keyboard: the family rule and the bend (`Family.h`)
 
