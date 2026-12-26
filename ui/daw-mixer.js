@@ -44,7 +44,7 @@ function inserts(list, at, name) {
 function sends(q, path, name) {
   return h('div', { class: 'mxr snd', style: { height: shared().length * row + 'px' } }, shared().map(({ f, i }) => {
     const to = nice(f.type), id = path.join('.') + '.sends.' + i;
-    return h('div', { class: 'mxs' }, h('span', { 'aria-hidden': 'true', title: to }, whole(to, 7)), slider({ id, song: id, label: msg('mixer-send-of', { name, to }), value: q.sends?.[i] || 0, def: 0, max: 100, color: INK,
+    return h('div', { class: 'mxs' }, h('span', { 'aria-hidden': 'true', title: to }, whole(to, row === TALL ? 14 : 7)), slider({ id, song: id, label: msg('mixer-send-of', { name, to }), value: q.sends?.[i] || 0, def: 0, max: 100, color: INK,
       format: v => dbText(v), about: to, set: g.set([...path, 'sends', i], 'SEND'), done: paint }));
   }));
 }

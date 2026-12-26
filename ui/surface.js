@@ -11,6 +11,7 @@ const $ = q => document.querySelector(q), S = () => M.song, KM = () => W.S88Keym
 const exec = (id, args) => W.S88C.exec(id, args);
 const phone = () => innerWidth / type() < 821;
 
+let inView = ''; // (the track that was last brought into view: chosenInView)
 let g, B, app, data, finder, pictures, drawn, bars, top, dock;
 let room = null;        // the room that is open: { id, name, own, box, on }
 let ready = false, whole = false;
@@ -223,6 +224,7 @@ function song(region) {
     surface().scrollLeft = g.U.from * g.barWide(box);
     g.holdName(surface());
     wholeRows(surface());
+    chosenInView(surface());
   };
   const mine = { box, draw, view: () => box.querySelector('.arr'), down: y => { surface().scrollTop += y; } }, stop = bars.show(mine);
   box.addEventListener('scroll', e => {
@@ -249,7 +251,8 @@ function work(region, thing) {
     over.replaceChildren(...(said ? [said] : []));
     region.classList.toggle('named', !!said);
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
-    if (mapped() || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    // (a phone has one mixer, on the Map as in the song)
+    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
@@ -488,7 +491,7 @@ function toWorld(hash) {
   const go = async id => {
     await travel(id);
     // (it sets out in the next frame or the one after)
-    const frame = () => new Promise(requestAnimationFrame), map = [...app.stage.frames.values()].find(f => f.view === 'map')?.body?.map;
+    const frame = () => new Promise(requestAnimationFrame), map = theMap();
     await frame();
     do await frame(); while (map?.model.moving);
   };
@@ -594,6 +597,20 @@ function wholeRows(surface) {
   const end = may.reduce((a, b) => Math.abs(b - room) < Math.abs(a - room) ? b : a), px = Math.round((all - end) / type);
   if (px < 160 || Math.abs(px - (grip?.px ?? asked / type)) < 1) return;
   requestAnimationFrame(() => { if (app.shell.effective === 'stellate/studio:classic') app.run('shell.size', { shell: 'stellate/studio:classic', region: 'work', px }); });
+}
+/** the dock opens over the lower tracks, and the mixer can choose one that is out of sight: the track that is chosen comes into view */
+function chosenInView(/** @type {HTMLElement} */ surface) {
+  const now = g.U.t + (g.U.shut ? '' : ' with the dock'), was = inView;
+  inView = now;
+  if (!was || was === now || small() || mapped()) return;
+  // (once the dock has the size it comes to rest at)
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const seen = $('#daw [data-in=main] .surface') || surface, head = seen.querySelector(`.arr .head[data-t="${g.U.t}"]`), top = seen.querySelector('.rowtop');
+    if (!head || !top || inView !== now) return;
+    const at = head.getBoundingClientRect(), over = top.getBoundingClientRect().bottom - at.top, under = at.bottom - seen.getBoundingClientRect().top - seen.clientHeight;
+    if (over > 1) seen.scrollTop = head === seen.querySelector('.arr .head') ? 0 : seen.scrollTop - over; // (the first, with the lanes over it)
+    else if (under > 1) seen.scrollTop += under;
+  }));
 }
 function putSizes() {
   for (const name of ['classic', 'tall']) for (const [region, px] of Object.entries(keptView.sizes || {})) {
@@ -847,6 +864,10 @@ const places = q => {
   })(JSON.parse(shape), '');
   return out;
 };
+/** the map itself, when the window has one */
+const theMap = () => [...app.stage.frames.values()].find(f => f.view === 'map')?.body?.map;
+/** how near the map is: how many windows wide all of it would be. The song's own page is always 1 */
+const across = () => { const map = mapped() && theMap(); return map ? Math.round(100 * map.view.z / map.el.clientWidth) / 100 : 1; };
 A.nav = {
   song() { offMap(); leave(); if (/map/.test(app.shell.name)) shell('classic'); },
   library(shelf) { finder.open(shelf, ''); },
@@ -865,8 +886,8 @@ A.nav = {
   },
   bars: by => bars.zoom(by),
   zoom(by) {
-    const key = [...app.keys].find(([, n]) => n === (by > 1 ? 'map.nearer' : 'map.further'));
-    return key && $('.za-map')?.dispatchEvent(new KeyboardEvent('keydown', { key: key[0], bubbles: true }));
+    const map = mapped() && theMap(), r = map && map.el.getBoundingClientRect();
+    return !!map && map.run('eye.zoom', { factor: by, x: r.width / 2, y: r.height / 2 }) !== false;
   },
   found: (count, names) => count ? msg('library-found', { count, names }) : msg('app-nothing-found'),
   /** (on the map the library is there too) */
@@ -875,7 +896,7 @@ A.nav = {
     // (the library beside the song is not where one is)
     const beside = !mapped() && !small(), is = id => beside && id === 'library' ? null : id;
     const id = room?.id || is(app.state.front) || editing() || is(app.chosen) || 'song';
-    return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: 1 };
+    return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room || mapped() && !!app.state.front, zoom: across() };
   },
 };
 
@@ -1290,8 +1311,11 @@ function make() {
   app.on('fault', f => console.error('atlas', f));
 }
 /** what the library says of itself, in the language of the page */
-const words = () => Object.fromEntries(Object.keys(Places.shells())
-  .map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')]));
+const words = () => ({
+  ...Object.fromEntries(Object.keys(Places.shells()).map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')])),
+  // (what is behind a room, when its cross is read out: "Back to the song")
+  get all() { return mapped() ? 'everything' : msg('export-file-song'); },
+});
 let size = '';
 function sized() {
   const { style, classList } = document.documentElement;

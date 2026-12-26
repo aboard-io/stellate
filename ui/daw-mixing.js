@@ -100,7 +100,7 @@ window.S88Daw.plug('mix', g => {
   const shared = () => { const order = M.fxOrderOf(S()), on = order.map((k, i) => ({ k, i })).filter(q => busy((S().fx || [])[q.k])); if (on.length < 2) return [];
     return [{ name: msg('mixer-order-of-the-shared-effects'), w: [4, 4, 5], body: () => chain(g, { list: on.map(q => ({ at: q.i, name: nice(S().fx[q.k].type), on: true })), id: 'fxo', c: '#0f8193', from: msg('mixing-sends'), to: msg('app-song'), move: (from, to) => act('fx.order', { from, to }) }),
       list: on.filter(q => M.fxNext(S(), q.k) >= 0).map(q => g.K(msg('mixer-into', { from: nice(S().fx[q.k].type), to: nice(S().fx[M.fxNext(S(), q.k)].type) }), ['fx', q.k, 'feed'], { def: 0, color: '#0f8193', shape: 'cap', icon: 'send', about: msg('mixer-how-much-of-it-goes-on') })) }]; };
-  const some = shared(), where = { id: 'where', name: msg('mixer-where-it-goes'), sections: [{ w: [4, 5, 8], body: map }], more: some.length ? () => shared() : null, before: 'ret' };
+  const some = shared(), where = { id: 'where', name: msg('mixer-where-it-goes'), sections: [{ fits: true, w: [4, 5, 8], body: map }], more: some.length ? () => shared() : null, before: 'ret' };
 
   // ======================================================================= a group, as a channel
   const EQ = window.S88L10n.table(() => ([[msg('mixing-low-cut'), 'cut'], [msg('mixing-low'), 'low'], [msg('mixing-middle'), 'mid'], [msg('mixing-middle-at'), 'midF'], [msg('mixing-high'), 'high']])), hz = v => Units.hz(v), full = e => Object.assign({}, A.EQ_DEF, M.EQ_MORE(), e);

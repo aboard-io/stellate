@@ -18,7 +18,7 @@
 .mxi { display: flex; align-items: center; height: 22px; margin-bottom: 1px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px #d5dada inset }
 .pl .mxi .on { flex: none; width: 18px; height: 22px; display: grid; place-items: center }
 .mxi .on u { width: 7px; height: 7px; border-radius: 50%; background: #2f9e5c } .mxi.off .on u { background: #b9c0c1 }
-.pl .mxi .nm { flex: 1; height: 22px; font-size: 12px; font-weight: 600; text-align: start; padding: 0 2px 0 0 }
+.pl .mxi .nm { flex: 1; height: 22px; font-size: 12px; font-weight: 600; text-align: start; padding: 0 5px 0 0; letter-spacing: -.015em }
 .pl .mxi.off .nm { color: var(--pl-soft) }
 .pl .mxadd { width: 100%; height: 22px; display: grid; place-items: center; border-radius: 4px; color: var(--pl-soft) }
 .pl .mxadd:hover { background: #e4e9e9; color: var(--pl-ink) }
@@ -58,17 +58,18 @@
 .mxln .lvl { grid-area: 3 / 2 / 4 / 4; height: 4px }
 .mxln .lvl::after { clip-path: inset(0 calc(100% - var(--m, 0) * 100%) 0 0); background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
 .pl .mxln .hb { grid-row: 1 / 4; width: 44px; height: 44px; font-size: 14px; border-radius: 9px }
-.mxone { height: calc(100% - 44px); min-height: 460px } .mxone .mxst { height: 100% }
+/* (as high as the window, or as what is in it: its name is never cut off) */
+.mxone { display: flex; min-height: max(460px, calc(100% - 52px)) } .mxone .mxst { flex: 1 }
 /* (under a finger: 44 px) */
 .small .mxst > .mxf { flex: 1 0 170px }
 .small .mxi { height: 44px; margin-bottom: 2px } .pl .small .mxi .on { width: 44px; height: 44px } .pl .small .mxi .nm { height: 44px; font-size: 13px } .pl .small .mxadd { height: 44px }
-.small .mxr, .small .mxs { padding-inline: 8px }
+.small .mxr { padding-inline: 8px } .small .mxs { padding-inline: 0 } /* (every name begins at one edge) */
 .mxr em { display: none }
 .small .mxr em { display: block; font: 600 13px/1.2 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-soft) }
 .small .mxs { height: 43px; grid-template-columns: 92px minmax(0, 1fr); font-size: 13px }
 .pl .small .mxst .keys { height: 50px } .pl .small .mxst .keys .hb { width: 44px; height: 44px }
 .pl .small .foot { height: 44px; font-size: 14px }
-.pl .small .mxr.out { height: 46px; font-size: 14px; color: var(--pl-ink); justify-content: flex-start } .small .mxr.out em { width: 92px }
+.pl .small .mxr.out { height: 46px; padding-inline: 13px !important; font-size: 14px; color: var(--pl-ink); justify-content: flex-start } .small .mxr.out em { width: 92px }
 .small .panr { height: 46px; grid-template-columns: 89px minmax(0, 1fr) 36px } .small .panr small { font-size: 13px }
 
 /* ---- the devices: a wire goes through all of them, with a + on it */

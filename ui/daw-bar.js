@@ -25,6 +25,7 @@ function draw() {
   if (now === drawn) return;
   drawn = now;
   const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
+  const mine = hearing && button('hear-mine', msg('ref-hearing') + '. ' + msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' });
   const left = h('div', null,
     !small && !map && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
     // (the Map has no browser: the song's name stands where it does in Song)
@@ -32,7 +33,7 @@ function draw() {
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
       small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
     !small && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }),
-    hearing && button('hear-mine', msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' }));
+    !small && mine);
   const metre = its?.metre || s.meter || { num: 4, den: 4 };
   const lcd = h('div', { class: 'lcd' },
     h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') }),
@@ -52,7 +53,8 @@ function draw() {
     button('record', rec ? msg('bar-stop-recording') : msg('playing-record'), g.record, h('i', { class: 'dot' }), { 'aria-pressed': String(rec), ...idle }),
     button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped), ...idle }),
     !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro), ...idle }),
-    lcd);
+    // (on a phone it has the place of the bar and beat, and nothing else moves)
+    small && mine || lcd);
   const right = h('div', null,
     !small && [button('undo', msg('app-undo'), its ? () => g.undo() : step('edit.undo'), icon('undo'), { 'aria-disabled': String(its ? !its.canUndo() : !Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!!its || !Doc.canRedo()), ...idle }),
       wide > 940 && h('span', { class: 'lr', title: msg('bar-level'), role: 'img', 'aria-label': msg('bar-level') }, ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m })))],

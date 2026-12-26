@@ -254,8 +254,9 @@ body { background: #f4f3ee }
 @media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 
 /* Keep Stop available beside the one-press return to the song. */
-#daw .bar .hearing { min-height: 44px; background: var(--pl-ink); color: var(--pl-up); font-weight: 800 !important }
-#daw .bar .hearing + .lcd { display: none }
+#daw .bar .hearing { flex: none; width: 72px; min-width: 0; height: 40px; min-height: 40px; padding: 0 !important; background: var(--pl-ink); color: var(--pl-up); font-size: 12px !important; font-weight: 600 !important; line-height: 1.2; letter-spacing: 0; white-space: normal; overflow-wrap: normal; text-align: center }
+#daw .bar.small .hearing { width: 60px; height: 44px; min-height: 44px; font-size: 11px !important }
+@media (max-width: 345px) { #daw .bar.small [data-k=loop]:has(~ .hearing) { display: none } #daw .bar.small .hearing { width: 52px; font-size: 10px !important } }
 /* what the library says of itself (the shell, the place in front) is on the pressed button and in the title already:
    it is for a screen reader. The program's own messages are g.say */
 #daw .za-status { width: 1px; height: 1px; inset: 0 auto auto 0; padding: 0; overflow: hidden; clip-path: inset(50%) }

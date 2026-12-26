@@ -41,7 +41,8 @@ try {
       const connect = AudioNode.prototype.connect;
       AudioNode.prototype.connect = function (dest, ...rest) {
         const result = connect.call(this, dest, ...rest);
-        if (dest === this.context.destination) {
+        // (a rehearsal of the song's sounds is made offline, and heard by nobody)
+        if (dest === this.context.destination && !(this.context instanceof OfflineAudioContext)) {
           const a = this.context.createAnalyser();
           a.fftSize = 4096;
           a.smoothingTimeConstant = 0;
@@ -147,6 +148,13 @@ try {
     await ref.click();
     await page.waitForFunction(() => window.heard().ref);
     await hearing.waitFor();
+    // (nothing of the bar is on another part of it, or past its edge)
+    assert.deepEqual(await page.evaluate(() => {
+      const all = [...document.querySelectorAll('.bar button, .bar .lcd')].filter(e => e.checkVisibility() && !e.parentElement.closest('button, .lcd'))
+        .map(e => [e.dataset.k || e.textContent, e.getBoundingClientRect(), e]);
+      return all.filter(([, a, e]) => a.left < 0 || a.right > innerWidth || e.scrollWidth > e.clientWidth + 1 ||
+        all.some(([, b, o]) => o !== e && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)).map(q => q[0]);
+    }), []);
     await pictures(true);
     await shown('reference', 'Hearing Reference at the speakers and in the top bar');
     await hearing.click();

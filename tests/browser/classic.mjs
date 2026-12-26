@@ -519,6 +519,24 @@ try {
     await q.keyboard.press('Escape');
   }
 
+  // The track that is chosen stands whole over the dock, also when it is chosen in the mixer
+  {
+    const whole = t => q.waitForFunction(t => {
+      const box = document.querySelector('[data-in=main] .surface'), at = box.querySelector(`.head[data-t="${t}"]`).getBoundingClientRect(), all = box.getBoundingClientRect();
+      return at.top >= box.querySelector('.rowtop').getBoundingClientRect().bottom - 1 && at.bottom <= all.top + box.clientHeight + 1;
+    }, t, { timeout: 4000 });
+    const last = await q.evaluate(() => window.S88.song.tracks.length - 1);
+    if (!await q.locator('.mxst').count()) await k(q, 'dock.mixer').click();
+    await k(q, 'stt' + last).click();
+    await whole(last);
+    await k(q, 'stt0').click();
+    await whole(0);
+    await k(q, 'dock.devices').click();
+    await k(q, 'tr1').click();
+    // (its pane has arrived, and has the front)
+    await q.waitForFunction(() => /^t1\b/.test(window.S88Surface.app.state.front));
+  }
+
   // F6 goes round the parts of the window, and out of the browser again; Shift goes the other way
   {
     const part = () => q.evaluate(() => { const e = document.activeElement; return e.closest('.finder') ? 'browser' : e.closest('.bar') ? 'bar' : e.closest('.za-f')?.dataset.in; });
@@ -732,6 +750,37 @@ try {
   await f.keyboard.type('flute');
   await f.waitForFunction(() => document.activeElement === document.querySelector('.finder input') && document.activeElement.value === 'flute');
   assert.equal(await f.evaluate(() => S88Surface.page.g.playing()), false);
+  // ---- on a phone nothing in the mixer crosses the border of what it is in, and the Map has the same mixer as the song
+  {
+    const crosses = (box, inside) => f.evaluate(([box, inside]) => [...document.querySelectorAll(box)].filter(e => e.checkVisibility()).flatMap(e => {
+      const r = e.getBoundingClientRect();
+      return [...e.querySelectorAll(inside)].filter(x => { const q = x.getBoundingClientRect(); return q.width && (q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.bottom > r.bottom + 0.5); }).map(x => (e.dataset.card || e.className) + ': ' + (x.dataset.k || x.className || x.tagName));
+    }), [box, inside]);
+    const all = 'button, select, input, output, em, .pl-sl, .pl-fd, .foot';
+    await f.evaluate(() => { location.hash = '#mix'; });
+    await f.locator('.mxall.lines').waitFor();
+    assert.deepEqual(await crosses('.mxln', all), []);
+    const high = await f.locator('.mxln').evaluateAll(l => [...new Set(l.map(e => e.offsetHeight))]);
+    assert.equal(high.length, 1, 'rows of ' + high);
+    await k(f, 'stt0').tap();
+    await f.locator('.mxone').waitFor();
+    assert.deepEqual(await crosses('.mxone .mxst', all), []);
+    const left = await f.locator('.mxone :is(.mxr.out em, .mxs > span, .panr em)').evaluateAll(l => [...new Set(l.filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().left)))]);
+    assert.equal(left.length, 1, 'names that begin at ' + left);
+    await f.locator('.mxwrap button').first().tap();
+    await k(f, 'mx.console').tap();
+    await f.locator('.g-mod').first().waitFor();
+    assert.deepEqual(await crosses('.g-mod', all), []);
+    await f.locator('.mxwrap button').first().tap();
+    await f.getByRole('button', { name: 'Map', exact: true }).tap();
+    await f.waitForTimeout(600);
+    await f.evaluate(() => { location.hash = '#mix'; });
+    await f.locator('.mxall.lines').waitFor();
+    await f.evaluate(() => { location.hash = '#t0.strip'; });
+    await f.locator('.g-mod.strip').first().waitFor();
+    await f.waitForTimeout(400);
+    assert.deepEqual(await crosses('.g-mod.strip', all), []);
+  }
   await f.context().close();
 
   assert.deepEqual(errors, [], 'no errors in the page');
