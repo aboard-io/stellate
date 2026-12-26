@@ -33,44 +33,13 @@ const look = o => { const t = (String(o.k ?? '').replace(/^\d+$/, '') + ' ' + o.
 const glyph = (n, size, x, y, c, w = 2.1) => `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${ICONS[n] || ICONS.dial}" fill="none" stroke="${c}" stroke-width="${n === 'dots' ? 4 : w}" stroke-linecap="round" stroke-linejoin="round"></path></svg>`;
 const short = t => String(t).replace(/ percent$/, '%').replace(/^-/, '\u2212').replace(/^(Left|Right) (\d+).*/, (_, s, n) => s[0] + ' ' + n), read = o => o.format || (v => Math.round(v));
 
-let shaded = false;
-const shade = () => { if (shaded) return; shaded = true; document.body.append(h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pc-lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"></stop><stop offset=".5" stop-color="#fff" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".2"></stop></linearGradient><linearGradient id="pc-pale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#dfe3e4"></stop></linearGradient></defs></svg>' })); };
-const COG = Array.from({ length: 97 }, (_, i) => { const a = i / 96 * Math.PI * 2, r = 35.5 + Math.cos(a * 14) * 2.2; return (i ? 'L' : 'M') + (50 + Math.cos(a) * r).toFixed(1) + ' ' + (50 + Math.sin(a) * r).toFixed(1); }).join('') + 'Z';
+/** a setting as the one bar (ui/kit/plain.js), in the colour and with the picture of what it does to the sound. What is compared side by
+ *  side stands: a sound's times, an EQ's bands. o.shape 'fader' or 'slider', or o.up, says otherwise */
+const range = (o, l) => P.range({ ...o, up: o.up ?? l.shape === 'fader', color: l.hue, moves: o.moves || root.S88App?.movedAt?.(o.song || o.id), format: v => short(read(o)(v)),
+  icon: l.icon !== 'dial' && h('span', { html: `<svg width="16" height="16">${glyph(l.icon, 16, 0, 0, l.hue, 2.2)}</svg>` }) });
+/** one of many the same: partials, steps. n of all: its place in the row, which gives its shade */
+const bar = (o, n, all) => { const e = P.range({ ...o, up: true, color: `color-mix(in srgb, ${HUES.tone} ${100 - n / Math.max(1, all - 1) * 100}%, ${HUES.time})` }); e.classList.add('many'); return e; };
 
-/** a knob with its picture and its value on its face. cap: solid; cog: ridged, for steps and tuning; dial: pale, with marks round it */
-function round(o, l) {
-  shade(); const px = { L: 100, M: 76, S: 60 }[l.size] || 76, c = l.hue, a0 = Math.PI * 0.75, at = (f, r) => { const a = a0 + f * Math.PI * 1.5; return (50 + Math.cos(a) * r).toFixed(2) + ' ' + (50 + Math.sin(a) * r).toFixed(2); }, arc = (a, b) => `M${at(a, 45)}A45 45 0 ${b - a > 2 / 3 ? 1 : 0} 1 ${at(b, 45)}`, pale = l.shape === 'dial', ink = pale ? c : '#fff';
-  const body = l.shape === 'cog' ? `<path d="${COG}" fill="${c}"></path><path d="${COG}" fill="url(#pc-lit)"></path><circle cx="50" cy="50" r="30.500" fill="${c}"></circle>` : pale ? `<circle cx="50" cy="50" r="36" fill="url(#pc-pale)"></circle><circle cx="50" cy="50" r="35" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width="1.500"></circle>` : `<circle cx="50" cy="50" r="37" fill="${c}"></circle><circle cx="50" cy="50" r="37" fill="url(#pc-lit)"></circle><circle cx="50" cy="50" r="31" fill="${c}"></circle>`;
-  const marks = pale ? Array.from({ length: 11 }, (_, i) => `M${at(i / 10, 42)}L${at(i / 10, 47)}`).join('') : '';
-  const e = h('div', { class: 'pl-knob look s' + l.size, title: o.about || o.label, style: { width: px + 16 + 'px' } }), face = h('span', { html: `<svg width="${px}" height="${px}" viewBox="0 0 100 100"><path d="${marks || arc(0, 1)}" fill="none" stroke="${c}" stroke-opacity="${pale ? 0.45 : 0.2}" stroke-width="${pale ? 2 : 6}" stroke-linecap="round"></path><path class="v" fill="none" stroke="${c}" stroke-width="${pale ? 4 : 6}" stroke-linecap="round"></path><ellipse cx="50" cy="55" rx="36" ry="36" fill="rgba(24,30,34,.2)"></ellipse>${body}${glyph(l.icon, 23, 38.5, 22, ink)}<text x="50" y="66" text-anchor="middle" fill="${pale ? '#1c1e21' : '#fff'}"></text><circle class="p" r="5" fill="#fff" stroke="${c}" stroke-width="3"></circle></svg>` });
-  const val = face.querySelector('.v'), dot = face.querySelector('.p'), num = face.querySelector('text'); e.append(face, h('b', null, o.label));
-  return valued(e, { ...o, at: (ev, from, lo, hi) => from.v + (from.y - ev.clientY + (ev.clientX - from.x) * 0.5) / (ev.shiftKey ? 900 : 180) * (hi - lo) }, (f, text) => { const m = o.mid ? 0.5 : 0, t = short(text); val.setAttribute('d', arc(Math.min(m, f), Math.max(m, f) + 0.001)); const [x, y] = at(f, 45).split(' '); dot.setAttribute('cx', x); dot.setAttribute('cy', y); num.textContent = t; num.setAttribute('font-size', Math.min(l.size === 'S' ? 22 : 20, 104 / Math.max(1, t.replace(/\p{M}|\p{Cf}/gu, '').length))); });
-}
-/** a fader standing up: its cap carries the picture, its value is over it. With o.mid it fills from the middle */
-function stand(o, l) {
-  const e = h('div', { class: 'pc-fd', title: o.about || o.label, style: { '--c': l.hue, '--m': o.mid ? 0.5 : 0 } }, h('output'), h('div', { class: 'way' }, h('i'), o.meter && h('em'), h('u', { html: `<svg width="18" height="18">${glyph(l.icon, 18, 0, 0, '#fff', 2.3)}</svg>` })), h('b', null, o.label)), way = e.children[1];
-  return valued(e, { ...o, at: (ev, from, lo, hi) => from.v + (from.y - ev.clientY) / Math.max(30, way.getBoundingClientRect().height - 26) * (hi - lo) * (ev.shiftKey ? 0.2 : 1) }, (f, text) => { e.style.setProperty('--n', f.toFixed(4)); e.firstChild.textContent = short(text); });
-}
-/** a slider lying down, for left and right and for how much is sent on */
-function lie(o, l) {
-  const e = h('div', { class: 'pc-sl', title: o.about || o.label, style: { '--c': l.hue, '--m': o.mid ? 0.5 : 0 } }, h('span', null, h('b', null, o.label), h('output')), h('div', { class: 'way' }, h('i'), h('u', { html: `<svg width="18" height="18">${glyph(l.icon, 18, 0, 0, '#fff', 2.3)}</svg>` }))), way = e.children[1];
-  return valued(e, { ...o, at: (ev, from, lo, hi) => from.v + (ev.clientX - from.x) / Math.max(30, way.getBoundingClientRect().width - 34) * (hi - lo) * (ev.shiftKey ? 0.2 : 1) }, (f, text) => { e.style.setProperty('--n', f.toFixed(4)); e.querySelector('output').textContent = short(text); });
-}
-/** AN INFOSLIDER: a setting in one line, or (up) standing: for what is compared side by side, as a sound's times or an EQ's bands. It is the name, the value, how much, and the place to drag. A notch marks where it
- *  rests, and one that has a middle fills from there. They pile up, as wide as their column */
-function info(o, l, up) {
-  const lo = o.min ?? 0, hi = o.max ?? 100, rest = o.def == null ? null : clamp((o.def - lo) / (hi - lo || 1), 0, 1);
-  const e = h('div', { class: 'pc-is' + (up ? ' up' : ''), 'aria-orientation': up ? 'vertical' : 'horizontal', title: o.about || o.label, style: { '--c': l.hue, '--m': o.mid ? 0.5 : 0 } },
-    h('i'), rest != null && rest > 0.02 && rest < 0.98 && h('em', { style: { '--r': rest } }),
-    l.icon !== 'dial' && h('u', { html: `<svg width="16" height="16">${glyph(l.icon, 16, 0, 0, l.hue, 2.2)}</svg>` }), h('b', null, o.label), h('output'));
-  return valued(e, { ...o, at: (ev, from) => from.v + (up ? (from.y - ev.clientY) / Math.max(60, e.getBoundingClientRect().height) : (ev.clientX - from.x) / Math.max(60, e.getBoundingClientRect().width)) * (hi - lo) * (ev.shiftKey ? 0.2 : 1) },
-    (f, text) => { e.style.setProperty('--n', f.toFixed(4)); e.lastChild.textContent = short(text); });
-}
-/** (a trial: every number as an infoslider. ?lines: standing where a fader stood, else lying; ?lines=up: all standing; ?lines=flat: all lying) */
-const LINES = /[?&]lines(?:=(\w+))?/.exec(root.location?.search || '');
-/** one of many the same, as a bar to pull up: partials, steps. n of all: its place in the row, which gives its shade */
-const bar = (o, n, all) => { const e = h('div', { class: 'pc-bar', title: o.about || o.label, style: { '--c': `color-mix(in srgb, ${HUES.tone} ${100 - n / Math.max(1, all - 1) * 100}%, ${HUES.time})` } }, h('div', { class: 'way' }, h('i')), h('b', null, o.label)), way = e.firstChild; return valued(e, { ...o, jump: true, at: (ev, from, lo, hi) => { const r = way.getBoundingClientRect(); return lo + clamp((r.bottom - ev.clientY) / r.height, 0, 1) * (hi - lo); } }, f => e.style.setProperty('--n', f.toFixed(4))); };
-/** a press that is a finger's only once it is sure: ui/kit/hold.js. A tap is a press in one place */
 const held = (el, begin, tap) => (root.S88Hold?.over ? root.S88Hold.over(el, begin, tap) : el.addEventListener('pointerdown', begin));
 /** a pad for two settings at once. x, y: {label, value, min, max}; set([x, y], dragId) */
 function pad(o) {
@@ -126,7 +95,7 @@ function cube(o) {
 /** called each frame by a page that has cubes: those on it follow the engine */
 const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = true; e.follow(); } else if (e.was) cubes.delete(e); } };
 /** the control for a setting. o as for knob(), with k its key; o.shape, o.size, o.hue and o.icon say otherwise */
-const control = o => tag(make(o), o.k, o.label), make = o => { const l = look(o); if (typeof o.size === 'string' && o.size.length > 1) l.size = o.size === 'big' ? 'L' : 'S'; if (LINES) return info(o, l, LINES[1] ? LINES[1] === 'up' : l.shape === 'fader'); return l.shape === 'fader' ? stand(o, l) : l.shape === 'slider' ? lie(o, l) : round(o, l); };
+const control = o => tag(make(o), o.k, o.label), make = o => range(o, look(o));
 /** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */
 const tag = (e, k, label) => { if (e) e.pcFor = { k: String(k ?? ''), hue: Object.keys(HUES).find(q => HUES[q] === look({ k, label }).hue) }; return e; };
 const FEW = 6;
@@ -156,5 +125,5 @@ function instrument(g, t) {
     done: g.paint
   }));
 }
-root.S88Controls = { instrument, modules, tag, control, bar, info: (o, up) => info(o, look(o), up), pad, cube, follow, look, HUES, ICONS };
+root.S88Controls = { instrument, modules, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

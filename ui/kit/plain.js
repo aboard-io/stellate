@@ -38,8 +38,9 @@ function valued(e, o, show) {
   const lo = o.min ?? 0, hi = o.max ?? 100, step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), snap = v => clamp(Math.round(v / step) * step, lo, hi);
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
-  const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show((v - lo) / (hi - lo || 1), text(), live); };
+  const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show(o.place ? o.place(v) : (v - lo) / (hi - lo || 1), text(), live); };
   const put = (n, id, live) => { n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
+  e.put = put;
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
   e.tabIndex = o.disabled ? -1 : 0; if (o.disabled) e.setAttribute('aria-disabled', 'true'); if (o.id) e.dataset.k = o.id; if (o.song) e.dataset.song = o.song; // (song: where its number is in the song, when its id is not that)
@@ -71,31 +72,53 @@ function valued(e, o, show) {
   return e;
 }
 
-/** a knob. {id, label, value, min, max, def, format, color, mid (drawn from the middle), size: 'big'|'small', set(v, dragId), done()} */
-function knob(o) {
-  const px = o.size === 'big' ? 84 : o.size === 'small' ? 40 : 56, R = 42, a0 = Math.PI * 0.75, pt = (f, r) => { const a = a0 + f * Math.PI * 1.5; return (50 + Math.cos(a) * r).toFixed(2) + ' ' + (50 + Math.sin(a) * r).toFixed(2); };
-  const arc = (a, b) => `M${pt(a, R)}A${R} ${R} 0 ${(b - a) > 2 / 3 ? 1 : 0} 1 ${pt(b, R)}`;
-  const face = h('span', { html: `<svg width="${px}" height="${px}" viewBox="0 0 100 100"><path d="${arc(0, 1)}" fill="none" stroke="#c9cece" stroke-width="7" stroke-linecap="round"></path><path class="v" fill="none" stroke="${o.color || '#555a60'}" stroke-width="7" stroke-linecap="round"></path><circle cx="50" cy="55" r="31" fill="rgba(24,30,34,.16)"></circle><circle cx="50" cy="50" r="31" fill="url(#pl-cap)"></circle><circle cx="50" cy="50" r="25" fill="url(#pl-dish)"></circle><path class="p" stroke="#1c1e21" stroke-width="5.500" stroke-linecap="round"></path></svg>` });
-  const name = h('b', null, o.label), e = h('div', { class: 'pl-knob ' + (o.size || ''), title: o.about });
-  e.append(face, name);
-  const val = face.querySelector('.v'), ptr = face.querySelector('.p');
-  o = Object.assign({}, o, { at: (ev, from, lo, hi) => from.v + (from.y - ev.clientY + (ev.clientX - from.x) * 0.5) / (ev.shiftKey ? 900 : 180) * (hi - lo) });
-  return valued(e, o, (f, text, live) => { const m = o.mid ? 0.5 : 0; val.setAttribute('d', arc(Math.min(m, f), Math.max(m, f) + 0.001)); ptr.setAttribute('d', `M${pt(f, 12)}L${pt(f, 23)}`); name.textContent = live ? text : o.label; });
+/** THE ONE CONTROL FOR A NUMBER: a bar that is its own name, value and place to drag. Everything that has a value uses it, lying in a
+ *  pile or standing (the same bar on its side, words and all). What it can be told:
+ *    id, song            its name, and where in the song its number is
+ *    label, about        what it is called; a line on what it does
+ *    value, def          where it stands, and where a double click puts it (a notch marks the place)
+ *    min, max, step      how far it goes, and by how much
+ *    curve               {to(share), from(value)}: where a value stands along the bar, when that is not even: hertz, seconds, decibels
+ *    mid                 it fills from the middle, or from this value: pan, gain, tuning
+ *    format, parse       the value in words, and words as a value (what is typed)
+ *    marks               [value, ...] or [[value, name], ...]: places it catches on as it is dragged
+ *    moves               [{by, name}]: what moves it, by how much of its length either way: drawn as a span along the edge
+ *    meter               it has a level to show behind it: set --m, 0 to 1
+ *    up, thin, bare      standing; low, for a row in a list; with no words, where the page says them beside it
+ *    icon, color         a small picture (an element), and the colour of its kind
+ *    set(v, gesture), done()
+ *  Drag it; hold Shift for a fifth of the speed; the arrows, Page Up and Down, Home and End; a number typed on it, or Enter, to type
+ *  one; a double click puts it back. e.sees(v) shows a value that something else has set; e.typed() asks for one */
+function range(o) {
+  const lo = o.min ?? 0, hi = o.max ?? 100, C = o.curve, span = hi - lo || 1;
+  const place = C ? v => clamp(C.from(v), 0, 1) : v => clamp((v - lo) / span, 0, 1), value = C ? C.to : f => lo + f * span;
+  const mid = o.mid === true ? 0.5 : typeof o.mid === 'number' ? place(o.mid) : 0, rest = o.def == null ? null : place(o.def);
+  const marks = (o.marks || []).map(m => Array.isArray(m) ? m : [m, '']), at = (f, more) => ({ style: { '--r': f.toFixed(4) }, ...more });
+  const e = h('div', { class: ['rg', o.up && 'up', o.thin && 'thin', o.bare && 'bare', o.disabled && 'off'].filter(Boolean).join(' '), title: o.about || (o.bare || o.up ? o.label : null) },
+    h('span', { class: 'rg-way' }, o.meter && h('em'), h('i'), (o.moves || []).map(m => h('s', { title: m.name, style: { '--by': Math.min(1, Math.abs(m.by)) } })),
+      marks.map(m => h('q', at(place(m[0]), { title: m[1] || null }))), rest != null && rest > 0.01 && rest < 0.99 && h('q', at(rest, { class: 'def' })), h('u')),
+    o.icon && !o.up && h('span', { class: 'rg-pic' }, o.icon), h('b', null, o.label), h('output'));
+  if (o.color) e.style.setProperty('--c', o.color);
+  e.style.setProperty('--mid', mid); e.setAttribute('aria-orientation', o.up ? 'vertical' : 'horizontal');
+  const out = e.lastChild, long = () => { const r = e.getBoundingClientRect(); return Math.max(60, o.up ? r.height : r.width); };
+  const along = (ev, from) => clamp(place(from.v) + (o.up ? from.y - ev.clientY : ev.clientX - from.x) / long() * (ev.shiftKey ? 0.2 : 1), 0, 1);
+  const caught = (f, ev) => { if (!ev.shiftKey) for (const m of marks) if (Math.abs(place(m[0]) - f) < 5 / long()) return m[0]; return value(f); };
+  valued(e, { ...o, place, at: (ev, from) => caught(along(ev, from), ev) }, (f, text, live) => { e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  e.typed = first => {
+    if (o.disabled || e.querySelector('input')) return;
+    const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }); let over = false;
+    const end = keep => { if (over) return; over = true; const n = keep ? (o.parse || number)(box.value) : NaN; box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
+    for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
+    box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
+    box.addEventListener('blur', () => end(true)); e.append(box); box.focus(); if (first == null) box.select();
+  };
+  e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); e.typed(digit ? ev.key : null); } });
+  return e;
 }
-
-/** a slider lying down. {id, label, value, min, max, color, set, done} */
-function slider(o) {
-  const e = h('div', { class: 'pl-sl', title: o.about }, h('i'), h('u')); if (o.color) e.style.setProperty('--c', o.color);
-  o = Object.assign({ jump: false }, o, { at: (ev, from, lo, hi) => from.v + (ev.clientX - from.x) / Math.max(40, e.clientWidth - 16) * (hi - lo) });
-  return valued(e, o, f => { e.style.setProperty('--n', f.toFixed(4)); e.style.setProperty('--v', (f * 100).toFixed(1) + '%'); });
-}
-
-/** a fader standing up, with a meter in its slot (set --m, 0 to 1). {id, label, value, min, max, color, set, done} */
-function fader(o) {
-  const e = h('div', { class: 'pl-fd' }, h('i', null, h('em')), h('u')); e.style.setProperty('--c', o.color || '#555a60');
-  o = Object.assign({}, o, { at: (ev, from, lo, hi) => from.v + (from.y - ev.clientY) / Math.max(40, e.clientHeight - 20) * (hi - lo) });
-  return valued(e, o, f => e.style.setProperty('--n', f.toFixed(4)));
-}
+/** a number as a person writes it: 1,5 or 8k or -3 dB or 25 left */
+const number = text => { const m = /([-\u2212+]?)\s*(\d*[.,]?\d+)\s*(k?)/i.exec(String(text)); if (!m) return NaN; const v = parseFloat(m[2].replace(',', '.')) * (m[3] ? 1000 : 1); return /[-\u2212]/.test(m[1]) || /\bleft\b|\dL$/i.test(text) ? -v : v; };
+/** as it was asked for before there was one: a slider is a low bar whose words are beside it, a fader stands with its meter */
+const knob = o => range(o), slider = o => range({ thin: true, bare: true, ...o }), fader = o => range({ up: true, bare: true, meter: true, ...o });
 
 /** one of a few, side by side. items: [[value, words]] */
 const choice = (label, items, now, pick) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, t)));
@@ -126,5 +149,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, icon, ICONS, valued, knob, slider, fader, choice, menu, closeMenu, defs, dragging: false };
+root.S88Plain = { h, icon, ICONS, valued, range, knob, slider, fader, choice, menu, closeMenu, defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
