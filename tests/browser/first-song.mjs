@@ -11,9 +11,35 @@ try {
   const enter=id=>page.evaluate(id=>S88Surface.page.g.enter(id),id);
   const key=k=>page.locator('.r-learn [data-k="'+k+'"]');
   const tap=async(...keys)=>{for(const k of keys) await key(k).click()};
-  for(const genre of ['house','minuet','soul','folk']){
+  // House has a lesson of its own: a loop that goes round while layers are added to it, and never starts again.
+  {
+    await page.evaluate(()=>{const f=S88Audition.player; S88Audition.player=(...a)=>window.lessonPlayer=f(...a)});
+    const at=()=>page.evaluate(()=>window.lessonPlayer.status?.transport);
+    await tap('genre-house');
+    assert.ok(await key('next').isDisabled());
+    await tap('fix-kick-none');
+    await page.waitForFunction(()=>window.lessonPlayer.status?.transport?.posSteps>2);
+    // (each step's own advice is taken until it has none left)
+    for(let step=0;step<9;++step){
+      for(let n=0;n<8 && await page.locator('.hs-says .pl-b').count();++n) await page.locator('.hs-says .pl-b').first().click();
+      assert.equal(await page.locator('.hs-says .try').count(),0,'step '+(step+1)+' is never satisfied');
+      const was=(await at()).posSteps; await page.waitForTimeout(400); const now=await at();
+      if(step<8) assert.ok(now.playing && now.posSteps!==was && (now.posSteps<was || now.posSteps-was<8),'the loop goes on at step '+(step+1));
+      await tap('next');
+    }
+    // a layer is silenced, and heard again
+    await tap('layer-kick'); assert.equal(await key('layer-kick').getAttribute('aria-pressed'),'false'); await tap('layer-kick');
+    await tap('next');
+    await page.waitForSelector('.first-stage',{state:'detached'});
+    const song=await page.evaluate(()=>({issues:S88Schema.validate(S88.song),drums:S88.song.tracks.filter(t=>t.mode===3).length,tracks:S88.song.tracks.length,bars:S88.song.sections.reduce((a,x)=>a+x.bars,0),swing:S88.song.swing}));
+    assert.deepEqual(song,{issues:[],drums:3,tracks:6,bars:48,swing:56});
+    await enter('learn:first');
+    await key('layer-hook').waitFor();
+    console.log('house OK');
+  }
+  for(const genre of ['minuet','soul','folk']){
     const triple=genre==='minuet';
-    if(genre!=='house') await tap('styles');
+    await tap('styles');
     await tap('genre-'+genre);
     assert.ok(await key('next').isDisabled());
     const note=Math.floor(Math.random()*7), other=(note+1)%7;
