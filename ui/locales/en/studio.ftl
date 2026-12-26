@@ -203,6 +203,8 @@ control-level = Level
 control-modulation = Modulation
 control-more = More
 control-options = Options
+control-envelope = Envelope
+control-eq-curve = Curve
 control-pitch = Pitch
 # How much room is around the sound: echo, reverb.
 control-space = Space

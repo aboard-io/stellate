@@ -98,6 +98,36 @@ const follow = () => { for (const e of cubes) { if (e.isConnected) { e.was = tru
 const control = o => tag(make(o), o.k, o.label), make = o => range(o, look(o));
 /** what a control is for, so a set can be divided. A list or a switch is told by its page: tag(element, key, label) */
 const tag = (e, k, label) => { if (e) e.pcFor = { k: String(k ?? ''), hue: Object.keys(HUES).find(q => HUES[q] === look({ k, label }).hue) }; return e; };
+/** SETTINGS THAT MAKE ONE SHAPE BECOME IT, one line high: attack, decay, hold and release an envelope; an EQ's bands its curve. list: controls
+ *  in their order; the shape stands where the first of them did. opened: which are laid out; flip(id) */
+const ENV = { a: 0.28, d: 0.27, r: 0.3 };
+const envelope = (parts, o) => {
+  const has = k => !!parts[k], w = { a: has('a') ? ENV.a : 0, d: has('d') ? ENV.d : 0, r: has('r') ? ENV.r : 0 }, rest = 1 - w.a - w.d - w.r;
+  const bend = f => { const xa = w.a * (f.a ?? 0), xd = xa + w.d * (f.d ?? 0), top = has('s') ? f.s : has('d') ? 0.35 : 1, xs = xd + rest, xr = xs + w.r * (f.r ?? 0); return { a: [xa, 1], d: [xd, top], s: [xs, top], r: [xr, 0] }; };
+  return P.strip({ ...o, parts, path: f => { const b = bend(f); return [[0, 0], b.a, b.d, b.s, b.r]; }, handles: [
+    has('a') && { label: parts.a.getAttribute('aria-label'), at: f => bend(f).a, x: ['a', w.a] },
+    has('d') && { label: parts.d.getAttribute('aria-label'), at: f => bend(f).d, x: ['d', w.d], y: has('s') ? 's' : null },
+    has('r') && { label: parts.r.getAttribute('aria-label'), at: f => bend(f).r, x: ['r', w.r] }].filter(Boolean) });
+};
+const EQS = ['low', 'lowF', 'high', 'highF', 'mid', 'midF', 'midQ', 'cut', 'mid2', 'mid2F', 'mid2Q', 'top'];
+const equal = (parts, o) => {
+  const M = root.S88, x = hz => clamp(Math.log(hz / 20) / Math.log(1000), 0, 1), y = d => clamp(0.5 + d / 40, 0.02, 0.98), eq = f => ({ on: 1, ...Object.fromEntries(EQS.map(k => [k, (f['eq' + k] ?? 0.5) * 127])) });
+  const at = (gain, freq, hz) => f => [x(M[hz](f['eq' + freq] * 127)), y(M.eqDb(f['eq' + gain] * 127))];
+  return P.strip({ ...o, parts, fill: 0.5, lines: [[x(100), '100'], [x(1000), '1k'], [x(10000), '10k']], path: f => { const g = M.eqCurve(eq(f)); return Array.from({ length: 61 }, (_, i) => [i / 60, y(g(20 * 1000 ** (i / 60)))]); },
+    handles: [['low', 'lowF', 'eqLowHz'], ['mid', 'midF', 'eqMidHz'], ['mid2', 'mid2F', 'eqMidHz'], ['high', 'highF', 'eqHighHz']].filter(q => parts['eq' + q[0]] && parts['eq' + q[1]]).map(([g, f, hz]) => ({ label: parts['eq' + g].getAttribute('aria-label'), at: at(g, f, hz), x: ['eq' + f, 1], y: 'eq' + g })) });
+};
+function gather(list, id, opened, flip) {
+  const key = e => e.matches?.('.rg') && e.pcFor?.k || '', whose = e => String(e.dataset.k || '').replace(/\.?\w+$/, ''), out = [], used = new Set();
+  for (const e of list) {
+    if (used.has(e)) continue;
+    const k = key(e), env = /^[adsr]$/.test(k), eq = /^eq\w/.test(k); if (!env && !eq) { out.push(e); continue; }
+    const mine = list.filter(q => !used.has(q) && whose(q) === whose(e) && (env ? /^[adsr]$/ : /^eq\w/).test(key(q))), parts = Object.fromEntries(mine.map(q => [key(q), q]));
+    if (env ? !(parts.a && parts.r) : !(parts.eqlow && parts.eqlowF)) { out.push(e); continue; }
+    mine.forEach(q => { used.add(q); q.stand(false); }); const at = 'shape:' + id + ':' + whose(e), open = opened.has(at), o = { label: msg(env ? 'control-envelope' : 'control-eq-curve'), color: env ? HUES.time : HUES.tone, open, flip: () => flip(at) };
+    const shape = env ? envelope(parts, o) : equal(parts, o); shape.wide = !env; out.push(shape); if (open) out.push(...mine);
+  }
+  return out;
+}
 const FEW = 6;
 const jobs = () => ({
   level: msg('control-level'), tone: msg('control-tone'), pitch: msg('control-pitch'), time: msg('control-time'), space: msg('control-space'),
@@ -125,5 +155,5 @@ function instrument(g, t) {
     done: g.paint
   }));
 }
-root.S88Controls = { instrument, modules, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
+root.S88Controls = { instrument, modules, gather, tag, control, bar, pad, cube, follow, look, HUES, ICONS };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

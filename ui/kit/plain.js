@@ -105,7 +105,9 @@ function range(o) {
   const out = e.lastChild, long = () => { const r = e.getBoundingClientRect(); return Math.max(60, up ? r.height : r.width); };
   const along = (ev, from) => clamp(place(from.v) + (up ? from.y - ev.clientY : ev.clientX - from.x) / long() * (ev.shiftKey ? 0.2 : 1), 0, 1);
   const caught = (f, ev) => { if (!ev.shiftKey) for (const m of marks) if (Math.abs(place(m[0]) - f) < 5 / long()) return m[0]; return value(f); };
-  valued(e, { ...o, place, at: (ev, from) => caught(along(ev, from), ev) }, (f, text, live) => { e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  valued(e, { ...o, place, at: (ev, from) => caught(along(ev, from), ev) }, (f, text, live) => { e.share = f; e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  /** a share of its length, as a hand on a picture of it gives it (strip, below) */
+  e.turn = (f, id) => e.put(value(clamp(f, 0, 1)), id, true); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
     if (o.disabled || e.querySelector('input')) return;
     const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }); let over = false;
@@ -116,6 +118,55 @@ function range(o) {
   };
   e.addEventListener('keydown', ev => { if (ev.target !== e || ev.metaKey || ev.ctrlKey || ev.altKey) return; const digit = /^[0-9.,-]$/.test(ev.key); if (digit || ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); e.typed(digit ? ev.key : null); } });
   return e;
+}
+/** A SHAPE ONE LINE HIGH, made of the settings it stands for: an envelope, an EQ, a filter. It is drawn in the line, and its corners are
+ *  taken hold of there. The settings stay in it unseen, so what moves them moves it; a press on its name lays them out under it.
+ *    label, color, open, flip()   its name; whether its settings are laid out, and the press that does it
+ *    parts        {key: range}
+ *    path         ({key: share}) => [[x, y], ...], 0 to 1 from the bottom left
+ *    lines        [[x, name], ...]: lines to read it by
+ *    fill         the height it is filled from (0, or .5 for a gain)
+ *    handles      [{label, at: shares => [x, y], x: [key, how much of the width it moves over], y: key}] */
+function strip(o) {
+  const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), area = document.createElementNS(NS, 'path'), line = document.createElementNS(NS, 'path');
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none'); area.setAttribute('class', 'a'); line.setAttribute('class', 'l'); svg.append(area, line);
+  const way = h('span', { class: 'rg-shape' }), say = h('output'), kids = Object.values(o.parts);
+  const e = h('div', { class: 'rg-strip', role: 'group', 'aria-label': o.label }, h('button', { type: 'button', class: 'rg-name', 'aria-expanded': String(!!o.open), title: o.label, onclick: o.flip }, icon(o.open ? 'up' : 'down', 12), h('span', null, o.label)), way, say, !o.open && h('span', { class: 'rg-in' }, kids));
+  if (o.color) e.style.setProperty('--c', o.color); way.append(...(o.lines || []).map(([x, n]) => h('s', { 'data-n': n, style: { left: x * 100 + '%' } })), svg);
+  const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
+  const dots = o.handles.map(q => {
+    const mine = [q.x && o.parts[q.x[0]], q.y && o.parts[q.y]].filter(Boolean), d = h('i', { role: 'slider', tabindex: 0, 'aria-label': q.label, title: q.label }); d.dataset.song = mine[0].dataset.song || mine[0].dataset.k || '';
+    const tell = () => { say.textContent = mine.map(p => p.says()).join(', '); d.setAttribute('aria-valuetext', say.textContent); };
+    const begin = ev => {
+      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); d.focus({ preventScroll: true });
+      const id = 'shape' + (++drags), w = Math.max(40, way.getBoundingClientRect().width), f0 = shares(), at = { x: ev.clientX, y: ev.clientY };
+      const move = to => { const k = to.shiftKey ? 0.2 : 1;
+        if (q.x) o.parts[q.x[0]].turn(f0[q.x[0]] + (to.clientX - at.x) / (w * q.x[1]) * k, id);
+        // (a line is too low to set a height in: the hand goes further than the corner does)
+        if (q.y) o.parts[q.y].turn(f0[q.y] + (at.y - to.clientY) / 110 * k, id);
+        draw(); tell(); };
+      const end = () => { root.S88Plain.dragging = false; e.classList.remove('turning'); draw(); mine.forEach(p => p.settle()); };
+      if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end, cancel() { for (const [k, f] of Object.entries(f0)) o.parts[k].turn(f, id); end(); } })) return; }
+      else { const off = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', off); end(); }; addEventListener('pointermove', move); addEventListener('pointerup', off); }
+      root.S88Plain.dragging = true; e.classList.add('turning'); tell();
+    };
+    d.addEventListener('pointerdown', begin);
+    d.addEventListener('keydown', ev => { const by = { ArrowRight: [q.x && o.parts[q.x[0]], 0.01], ArrowLeft: [q.x && o.parts[q.x[0]], -0.01], ArrowUp: [q.y && o.parts[q.y], 0.01], ArrowDown: [q.y && o.parts[q.y], -0.01] }[ev.key]; if (!by?.[0]) return;
+      ev.preventDefault(); ev.stopPropagation(); by[0].turn(by[0].share + by[1] * (ev.shiftKey ? 5 : 1), 'key:' + d.dataset.song); draw(); tell(); });
+    way.append(d); tell(); return [d, q];
+  });
+  say.textContent = '';
+  const n = v => v.toFixed(2);
+  function draw() {
+    const f = shares(), p = o.path(f), t = p.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), foot = n(100 - (o.fill || 0) * 100);
+    line.setAttribute('d', t); area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
+    for (const [d, q] of dots) { const [x, y] = q.at(f); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; }
+  }
+  // (what a song line, a controller or another page sets is seen here too)
+  let due = 0; for (const p of kids) p.shown = live => { if (!live && !due) due = requestAnimationFrame(() => { due = 0; draw(); }); };
+  /** so many whole lines high */
+  e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
+  draw(); return e;
 }
 /** a number as a person writes it: 1,5 or 8k or -3 dB or 25 left */
 const number = text => { const m = /([-\u2212+]?)\s*(\d*[.,]?\d+)\s*(k?)/i.exec(String(text)); if (!m) return NaN; const v = parseFloat(m[2].replace(',', '.')) * (m[3] ? 1000 : 1); return /[-\u2212]/.test(m[1]) || /\bleft\b|\dL$/i.test(text) ? -v : v; };
@@ -151,5 +202,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, icon, ICONS, valued, range, knob, slider, fader, choice, menu, closeMenu, defs, dragging: false };
+root.S88Plain = { h, icon, ICONS, valued, range, strip, knob, slider, fader, choice, menu, closeMenu, defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
