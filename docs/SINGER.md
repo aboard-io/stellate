@@ -35,6 +35,22 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 - **vocoder**: frames and f0 to 48 kHz sound: harmonics whose phase never jumps, and shaped noise. The same code
   makes every sound. `analyse` is its other half, recording to frames.
 
+### The plan, exactly
+
+- `phones` follow each other with no gap, from 0 to the end. `t0` of a nucleus is its beat (a second vowel in the
+  same note comes after it). `stress` is 0, 1 or 2, a consonant having its syllable's. **AH with stress 0 is the
+  weak vowel of "the"** (the speaker's labels call it AX), ER with stress 0 likewise.
+- `note` counts the notes from 0, and `word` is the word's text. A rest is PAU, with note -1, no word and part
+  `none`. A PAU of 40 ms parts two of the same vowel sung one after the other.
+- A diphthong (AY AW OY EY OW) also has `glide`: the moment its second half begins. Until then it holds its first.
+- A vowel held over several notes is **one phone**, with the first note's number. Only the pitch changes under it.
+- A consonant that ends one word and begins the next is one phone, a little longer.
+- `f0` has a value for each frame, silence too, and one more at the end. `beats` has one time for each note.
+- Beside these: `notes` (each note's MIDI number), `crowded` (notes whose consonants cannot all fit) and `guessed`
+  (words that are not in the dictionary, whose sounds the letter rules made up).
+
+`tools/sing/phrases` has six phrases (`row.json`) and their plans (`row.plan.json`).
+
 ### The frames, exactly
 
 - Frame j stands at j x 0.005 s. n frames make n x 240 samples. The last frame is held for its 5 ms.
