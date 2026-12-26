@@ -1,5 +1,55 @@
 # Handwriting
 
+One room, two things to do with chalk. **Sheet** is a musical sketchpad: draw whole tracks and drum lines on ruled paper that
+knows the harmony. **Board** is the blackboard whose sound is the chalk itself; it is the second half of this page.
+
+## The sheet: what was decided
+
+"Let me scribble whole tracks and drum lines. Let it be very layered, I can see everything transparent on top of everything
+else. The combination of paper with chordal and scale locking is phenomenal."
+
+Three visions were written apart and then compared.
+
+**What it is.** A stack of clear sheets, one for each track. Time runs across, in the song's own bars. A chalk is a track: its
+colour, its name, its sound. The chalk in hand is at full strength and brings its own ruling over the whole height (pitch lines,
+or the lines of a kit); the others lie under it, seen through, and the rest of the song is behind them all, very faint.
+
+**The gestures.** The tray chooses the intention; the hand supplies the detail.
+
+| Chalk | On a pitched track | On drums |
+| --- | --- | --- |
+| Line | A tune. Its rise is pitch, its thickness loudness. A tap is a dot | A tick is a hit, a longer tick a louder one. A long line is a row of hits, and a slanting one a fill |
+| Dots | Taps are short notes. Drag, and the chalk skips along the line in time | The same as a line |
+| Shade | A held chord, which swells with the hand | A soft roll |
+| Scribble | Each turn of the hand is a note: a tremolo, a trill, a run | Each turn is a stroke: a roll |
+| Rubber | Rubs out what is under it. What is left on either side stays | |
+| Hand | Takes hold of marks: move, copy, stretch, turn over, straighten | |
+
+- **Slides or Keys** is the chalk's own. A violin slides: one line is one bowed note, bent as it is drawn. A piano has keys: each
+  ruled line that is crossed is a new note, and a wobble on one line is not. The chalk starts as its instrument would.
+- **The ruled lines are the lock.** Free; the song's key; the chord of the moment, whose lines are cut at each change of harmony
+  and go on at the next chord's notes; pure ratios over the key; and every scale and tuning of the theory shelf. **Pull** says how strongly a line is
+  drawn to them. It is a smooth staircase, so a glide is still a glide, and a quick tremble (vibrato) is left alone. The lock is
+  the track's and not the mark's: change it and what is drawn settles on the new lines. The note editor uses the same one.
+- **Time has its own**: a grid, and how strongly the starts of notes are drawn to it.
+- A line held across a change of chord goes to the nearest note of the new one. (One of the three would have held it and offered the other as a
+  choice. Under a lock called Chords a line that leaves the chord is a fault, and the way to hold it is the key.)
+- **Straighten** eases marks to the lines and the grid by an amount. It is kept beside the mark, always worked out from the hand
+  as it was drawn, and never touches loudness, vibrato or how dense a roll is. One Undo.
+
+**One calculation.** The notes are a function of the marks, the lock, the chords and the tempo (`ui/os/music/chalk.js`). The
+picture, the preview and the saved clips all come from it, so they cannot differ. While the room is open the engine plays the song as it
+would be if everything were saved.
+
+**Save to grid** writes ordinary notes in ordinary clips, where they were drawn: other parts that share a pattern keep theirs. The notes that came from the
+sheet are marked, so saving again replaces them and no others. The drawing stays with its track, and the clip opens it again.
+
+**Left out.** Handwriting recognition, making new tunings here, automatic accompaniment, turning Board writing into tunes, a drum strip of
+its own at the bottom (the drums have the whole sheet when their chalk is in hand; one of the three wanted the strip, but a finger needs
+44 px and a kit has eight lines), and a lock for each mark.
+
+# The board
+
 A blackboard at `#lab:handwriting/in`. Write on it and it sounds as chalk does: a scrape, a tap, a squeal. Lift the chalk
 and it writes the same again, in time. The writing is part of the song, so it plays with the room shut and in an export.
 
