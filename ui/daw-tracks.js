@@ -358,7 +358,7 @@ const touch = () => matchMedia('(pointer: coarse)').matches;
 const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-strings-voices-synths', 0], ['folder-recordings', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
 /** the song in BOX, which it goes by. What it is made of, for the page to put in the box */
 function arrange(box) {
-  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 62 : 58, began = g.starts();
+  const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 70 : 58, began = g.starts();
   const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
   const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
   const drop = (k, label, words, go) => h('button', { type: 'button', class: 'pl-b pl-q drop', 'data-k': k, 'aria-label': label, title: label, 'aria-haspopup': 'menu', onclick: go }, words, icon('down', 13));
