@@ -187,6 +187,7 @@ An insert is `type`, `p` (up to 16 controls, 0 to 100), `mix` 0 to 100 (100), `o
 | `mangles` | 8 are played | | [section 4](#4-mangles) |
 | `lanes` | up to 32 | | below |
 | `subs` | up to 8 | | [section 19](#19-subs) |
+| `spans`, `srcs`, `made` | | | the clips in a pattern that was written for one section ([below](#clips)) |
 
 A pad with its own length keeps its own count from the start of the section, so a 3 step hat runs against a 16 step kick.
 
@@ -482,6 +483,7 @@ A scene says which pattern each track plays, or that it rests. A section puts a 
 | `padMute` | 0 to 65535 a track | pads left out ([section 23](#23-pad-mute-and-solo)) |
 | `prog` | a sequence's id | its chords; the first sequence when left out |
 | `color` | | |
+| `made` | an id, or `rest` | the scene it is a copy of, made when a clip was put in one section; `rest`, a section after the end of the song |
 
 | Section field | Range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -490,6 +492,8 @@ A scene says which pattern each track plays, or that it rests. A section puts a 
 | `repeat` | 1 to 64 | 1 | |
 | `pc` | -1 to 15 a track | -1 | the sound the track changes to ([22.1](#221-eight-tracks)) |
 | `transition` | | none | what happens at its end: `mode`, `beat`, `beats` and up to 16 `steps`, or an SPL `source` |
+| `on` | 1 to 256 | none | it was cut from the section before it, which had so many bars |
+| `grown` | 0, 1 | 0 | it was put after the end of the song, for a clip |
 
 A song has 1 to 64 scenes and up to 512 sections. A song of one scene loops it.
 
@@ -502,9 +506,35 @@ The engine is in one of two modes. In the song it plays the sections in order. I
 | `section.add`, `section.append`, `section.copy`, `section.ghost`, `section.unlink`, `section.move`, `section.bars`, `section.scene`, `section.remove` | the order; `ghost` repeats a section with the same scene, `copy` with a scene of its own |
 | `section.transition`, `section.txLen`, `section.autoTx` | transitions |
 | `cell.set`, `cell.newNotes`, `cell.copyNotes`, `cell.pad` | one track in one section |
-| `cell.move`, `cell.trim`, `cell.split`, `cell.repeat`, `cell.clear`, `cell.copy`, `cell.paste` | a clip of a track where it is on the bars, from 0: `at` is a bar it plays in. A clip that starts or stops inside a section is a pattern of that section alone, and the pattern's `spans` say where in it a clip is (ui/os/doc/cells.js) |
+| `cell.move`, `cell.trim`, `cell.split`, `cell.repeat`, `cell.clear`, `cell.copy`, `cell.paste` | a clip of a track where it is on the bars, from 0: `at` is a bar it plays in. ([below](#clips)) |
 
 The Studio's arrangement shows the sections along the top with a row a track under them. The code is `src/stellate88/Song3.cpp`, `Commands.cpp` and `ui/os/app/arrange.js`. The engine test is `tests/s88arrange.cpp`.
+
+### Clips
+
+A clip is a stretch of the song over music that goes round for ever, before it and after it. An edit moves the stretch, or the music under it, and changes nothing else: every other clip sounds as it did, and a clip trimmed in and pulled out again is the clip it was. A note that sounds across an end that was moved stops there. A note across a split goes on. Clips that touch stay two.
+
+A clip that is a section from end to end is the pattern itself. Any other is written into a pattern of that section alone, as long as the section, with every note that is heard and where it is heard. The variants of its SUBs, the notes that play every second, third or fourth time, the notes that come up by chance and those that LINKS choose are the ones that were heard there. A clip that stays where it is keeps its chances when an end is moved or it is cut. One that is put somewhere else, or pasted, is thrown for again there, as its pattern would be.
+
+A note changed by hand in such a pattern is changed in the music of the clip: in the variant it belongs to, with its condition. The variants that are not heard in the clip, and its pads that are mute, stay as they are. A note that is heard more than once and was changed on one of the times is changed on that one only. A lane that was taken away is gone.
+
+| Field of a pattern | Meaning |
+| --- | --- |
+| `spans` | the clips in it: `s` and `len`, where each is; `name`; `loop`, how long its music is; `at`, the step of the music it starts on; `on` and `more`, it goes on from the section before, or into the next |
+| `spans` `stop`, `nat`, `rest` | an end that was moved: where its notes are cut, where it ended before and where they were cut then |
+| `spans` `of`, `id` | whose the clip is: the pattern it was cut from has this `id`. When the clip is whole again it is that pattern, and never another that only sounds the same. A pattern has an `id` only while a clip says so |
+| `spans` `die` | where its chances fall: the seed, the track, the pattern, and the step of the song where the music began |
+| `spans` `mute` | the pads that are mute in this clip and not in its section: a step of the music, then a bit for each pad |
+| `spans` `src`, `srcs` | where the notes in the pattern do not tell all of the music, its place in `srcs`, which has it whole. `hand` in it has the steps that were changed on one time round only |
+| `made`, `spare` | a clip put it here; it is empty, and only keeps the place of one that was taken away, for the chances of the patterns after it go by their place |
+
+A pad that is mute in a clip is mute wherever the clip goes, and a pad that is heard in it is heard. The section takes a copy of its scene for that, if it must.
+
+A clip or a recording put past the end makes the song longer: a section where all rests up to it, and one for it. They go when it does. A section longer than 256 steps of a track is cut in two or more where one of its clips is edited, at a bar where its chords start again, and not inside its transition. It is one section again when nothing needs the cut and nothing was set on the later ones since. If there is no such bar within 256 steps the edit is refused, and says so. The patterns, scenes and sections an edit made are taken away by the edit that leaves them without use; `cell.clear` keeps the pattern.
+
+Two things cannot be kept where clips of different patterns share a section. It has one chain of mangles, the longest clip's. A lane at -1 holds the value of the clip before it.
+
+`ui/os/doc/cell-music.js` has the music of a clip, and `ui/os/doc/cells.js` writes it into the song. `tests/cells-fuzz.test.mjs` edits clips and notes at random and compares every note with a plain list of clips, whose notes `tests/clip-notes.mjs` works out by itself.
 
 ### Scene names
 

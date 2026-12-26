@@ -2,7 +2,7 @@
 
 <!-- start -->
 
-The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows the same places as boxes on one surface.
+The window has a bar at the top, a list of places at the left and the song beside it. The editor for what you choose opens under the song. A second view, the map, shows all of it on one surface that you zoom.
 
 The buttons **Song** and **Map** in the bar change from one view to the other, and the music plays on.
 
@@ -46,7 +46,6 @@ Table: The list of places
 | **Whole song** | **Chords**, **Mix**, **Perform** and **Video**, which belong to every track. |
 | **Rooms** | Screens for one kind of work, such as **Score** and **Export**. |
 | **Library** | [Everything that you can put in a song](library.md). |
-| **Map of the library** | The same things, as [a map that you zoom](library.md#the-map-of-the-library). |
 
 To go to a place:
 
@@ -125,31 +124,40 @@ A lesson, a rack, a studio and a chapter of this manual open in the same way, fr
 
 ## The map
 
-The map shows the places of the list as boxes: the song, the tracks, the whole song, the rooms and the Library. It has no list and no editor under it. A box that holds others opens as you come nearer.
+The map shows the whole program on one surface. The song is at the top, from left to right as the sound goes. First come the clips, then the sound of each track and its effects. The mix, the shared effects and the master follow. Under the song are the studios, the Library and this manual. A thing is always in the same place, in every song.
 
-![The map: 1 the song, 2 the tracks, 3 the parts of a track, 4 the whole song, 5 the rooms, 6 the Library, 7 goes back to the song and its editors](img/studio-window-overview.png)
+![The map: 1 the clips on the bars of the song, 2 the sounds, 3 the effects, 4 the channels, 5 the shared effects, 6 the master, 7 the studios, 8 the Library, 9 the manual, 10 goes back to the song and its editors](img/studio-window-overview.png)
+
+As you come nearer, each thing shows more. A clip has its name and then its notes. An effect has its name and then two knobs, and **+** after the last one adds another. A channel has **M**, **S**, its volume, its pan and what it sends to the shared effects.
 
 To work on the map:
 
 1. Click **Map** in the bar.
-2. Click a track.
-   The map goes nearer, until its four places fill the window.
-3. Click a place, such as **Sound**.
-   It opens over the whole window, with its tabs.
-4. Press Escape, or click the cross.
+2. Turn the wheel, or pinch, over the channel of a track.
+   The map comes nearer, and the controls of the channel appear.
+3. Drag its volume.
+4. Click a clip.
+   Its notes open over the whole window.
+5. Press Escape, or click the cross.
    The map is back where it was.
+
+While the song plays, a line goes over the clips. The clips that sound have a light edge, and each channel shows its level.
 
 Table: Ways to move on the map
 
 | Action | Effect |
 | --- | --- |
-| Click a box | Goes to it. If it holds no other boxes, opens it. |
+| Click a clip, a sound, an effect or a channel | Opens it. |
+| Click a group of studios or a shelf of the Library | Goes nearer to it. |
+| Drag a control | Turns it. |
 | Wheel of a mouse, or a pinch | Goes nearer or further, at the pointer. |
+| Pinch out of what is open | Goes back to the map. |
 | Drag an empty place | Moves the map. |
 | The arrow keys | Go from box to box. |
 | Return | Goes to the chosen box, or opens it. |
 | + and - | Go nearer and further. |
 | 0 | Shows all of it. |
+| / | Finds a thing by its name. |
 | Escape | Goes one step out. |
 
 ## Addresses

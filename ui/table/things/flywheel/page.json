@@ -1,0 +1,92 @@
+{
+  "id": "table/flywheel",
+  "sentence": "A heavy wheel that goes on when you have let go of it.",
+  "chain": {
+    "makes": "A cord wound round an axle, and a hand that pulls it",
+    "shapes": "Six kilograms of iron, most of it at the rim",
+    "stands": "On a gear, whose teeth turn whatever touches them"
+  },
+  "play": {
+    "how": "Drag across it, fast, to pull the cord. Let it back and pull again. Stand a drum wheel or a music box in its teeth and hear it slow down.",
+    "range": [
+      48,
+      72
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        4
+      ],
+      [
+        4,
+        67,
+        4
+      ]
+    ]
+  },
+  "question": "How many pulls does it take to reach the speed of the song?",
+  "defines": [
+    {
+      "what": "Weight",
+      "listen": "It takes three pulls to get going, and a long time to stop.",
+      "remove": {
+        "set": "WEIGHT",
+        "to": 0
+      },
+      "then": "One pull and it is off, and in a second or two it has stopped.",
+      "measure": {
+        "of": "seconds until it stands still",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "The song draws it in",
+      "listen": "Near the right speed it settles into time.",
+      "remove": {
+        "set": "BEAT",
+        "to": 0
+      },
+      "then": "It goes by at its own speed, and drifts slower.",
+      "measure": {
+        "of": "steps it is off the beat, after four bars",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "It runs down",
+      "listen": "Everything it turns slows with it.",
+      "remove": {
+        "set": "SPEED",
+        "to": 50
+      },
+      "then": "A foot on the treadle keeps it going for ever.",
+      "measure": {
+        "of": "its speed after a minute",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "A millstone",
+      "why": "Forty kilograms. Once it goes, nothing on the table can stop it but the brake."
+    },
+    {
+      "name": "Light and free",
+      "why": "It runs down in a second or two, and pays no attention to the song."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/mainspring",
+      "why": "A drive that needs nobody."
+    },
+    {
+      "id": "table/cog",
+      "why": "It carries the turning further off."
+    }
+  ],
+  "history": "A potter's kick wheel is a flywheel. It keeps turning while both hands are in the clay.",
+  "care": "Pull straight. The cord rubs on its eye."
+}

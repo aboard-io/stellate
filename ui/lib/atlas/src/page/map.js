@@ -153,6 +153,7 @@ function mountMap(box, app) {
 
   /** goes on from what the state says to what the map shows */
   let pending = '', waits = false;
+  /** where the eye was before something opened that the map cannot open by itself @type {any} */ let left = null;
   function show() {
     const target = app.state().chosen;
     if (target !== pending) pending = app.immediate(target) ? target : '';
@@ -165,6 +166,11 @@ function mountMap(box, app) {
       map.model.shows({ ...s.look, type: app.laid().said });
       // (one that has not come yet is gone to when it is here)
       if (id !== null && app.growing(id)) return;
+      if (id === null && left) {
+        // (but not when something else has been chosen in it: that is gone to)
+        if (at === 'free' && s.chosen === left.id) map.fly(left.view);
+        left = null;
+      }
       if (id !== null) into(id);
       else if (sent !== '' && at !== 'locked') {
         // (it was closed before the map had come to it: the map does not go on, or it would open it again when it arrives)
@@ -197,7 +203,13 @@ function mountMap(box, app) {
   function into(id) {
     const t = map.lock.id === id ? null : app.thing(id);
     if (!t) return;
-    if (!app.openOf(t)) { map.go(id, { now: true }); return; }
+    if (app.openOf(t)?.near === false || !app.openOf(t)) {
+      // (it is never the map's own, so where the eye was is kept here)
+      left = { id, view: left?.view || { ...map.view } };
+      map.go(id, { now: true });
+      return;
+    }
+    left = null;
     sent = id;
     map.go(id, { lock: true, now: true });
   }

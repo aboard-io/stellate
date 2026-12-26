@@ -52,6 +52,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck k
 list(APPEND S88_ENGINE_SOURCES src/stellate88/HandKind.cpp src/stellate88/HandBlows.cpp src/stellate88/Cuica.cpp src/stellate88/JawHarp.cpp) # HAND (docs/HANDS.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp
     src/stellate88/Outdoors.cpp src/stellate88/Indoors.cpp src/stellate88/Tutti.cpp) # WILD (docs/WILD.md; its units are found below)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/SingerPhrase.cpp src/stellate88/SingerPlan.cpp src/stellate88/SingerNet.cpp src/stellate88/SingerSound.cpp src/stellate88/SingerLife.cpp src/stellate88/SingerLine.cpp src/stellate88/SingerTrack.cpp) # THE SINGER (docs/SINGER.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/NetKind.cpp src/stellate88/NetInsert.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
 # its units: a new model is one file, Unit*.cpp, with S88_UNIT(name) in it. The list is read from the files as they are built
@@ -267,6 +268,9 @@ add_test(NAME s88hand COMMAND s88wild HAND fuzz 60) # (docs/HANDS.md)
 add_executable(s88tabla tests/s88tabla.cpp) # (a pair of drums: what one stroke takes from another)
 target_link_libraries(s88tabla PRIVATE s88_engine)
 add_test(NAME s88tabla COMMAND s88tabla)
+add_executable(s88beaten tests/s88beaten.cpp) # (a clockwork's hammers: what rings of the last blow goes on under the next)
+target_link_libraries(s88beaten PRIVATE s88_engine)
+add_test(NAME s88beaten COMMAND s88beaten)
 add_executable(s88skinread tests/s88skinread.cpp src/stellate88/Struck.cpp) # (the numbers of a drum, read from a file by the tools that fit it)
 target_compile_definitions(s88skinread PRIVATE GUITAR_FIT)
 target_link_libraries(s88skinread PRIVATE s88_engine)
@@ -643,6 +647,9 @@ add_test(NAME s88chip COMMAND s88chip WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # The words (spec 21.x): the CMU dictionary, the NRL rules, syllables, melismas, Latin and kana, the stream's timing,
 # and the engine singing the syllables on the notes (a SUB's variants, a choir part by time, an ARP)
+add_executable(s88singer tests/s88singer.cpp) # (THE SINGER against tools/sing, her other half in Python)
+target_link_libraries(s88singer PRIVATE s88_engine)
+add_test(NAME s88singer COMMAND s88singer WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 add_executable(s88words tests/s88words.cpp)
 target_link_libraries(s88words PRIVATE s88_engine)
 target_compile_definitions(s88words PRIVATE S88_CMUDICT_SOURCE="${CMAKE_SOURCE_DIR}/tools/cmudict/cmudict.dict")

@@ -49,6 +49,7 @@ Doc.checkpoint = () => {
   };
 };
 
+let shared = false; // (somebody else has changed this song: see clear)
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
   let s = S.migrate(song);
@@ -61,7 +62,7 @@ Doc.load = (song, o = {}) => {
   for (const f of Doc.rules) { const more = f(null, s); if (Array.isArray(more)) for (const op of more) if (!S.checkOp(s, op).length) s = O.apply(s, O.clone(op)); }
   M.song = s; shadow = O.clone(s);
   if (!o.keepHistory) { history.length = 0; future.length = 0; }
-  ++Doc.loads;
+  ++Doc.loads; shared = false;
   changed('load'); return true;
 };
 Doc.ensure = () => { if (!shadow && M.song) { M.song = S.migrate(M.song); shadow = O.clone(M.song); } };
@@ -96,8 +97,16 @@ Doc.dispatch = (ops, o = {}) => {
     future.length = 0;
     if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded });
   }
+  if (/** @type {any} */ (o.source) === 'remote') shared = true;
   if (Doc.log) Doc.log.push({ label: o.label, ops, source: o.source || 'user' });
   changed(o.source || 'user', ops, recorded, { played: !!o.played });
+  return true;
+};
+// what belongs to a step already made, and was not ready then (the levels of a song that plays): no step of its own, so
+// that step's undo and redo have it too
+Doc.settle = (ops, step) => {
+  if (!Doc.dispatch(ops, { label: step?.label, history: false })) return false;
+  if (step && history.includes(step)) step.ops = step.ops.concat(O.clone(ops));
   return true;
 };
 /** @param {DispatchOpts} o @param {Op} op @param {string[]} errs @returns {false} */
@@ -188,11 +197,20 @@ Doc.provisional = () => {
     },
   };
 };
+// Playing together (app/jam.js), a step may have written the whole of a pattern that somebody else has changed since: to undo
+// it would take their notes away. There and back again must be the song as it is now. If it is not, the step stays as it is
+/** @param {Op[]} there @param {Op[]} back */
+function clear(there, back) {
+  if (!shared) return true;
+  try { if (O.equal(O.applyAll(O.applyAll(M.song, there), back), M.song)) return true; } catch { /* its place is not there any more */ }
+  Doc.onRefused?.('Somebody else has changed this since. It stays as it is');
+  return false;
+}
 Doc.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
   const e = history.pop();
-  if (!e) return null;
+  if (!e || !clear(e.inv, e.ops)) return null;
   replay(e.inv);
   future.push(e);
   changed('undo', e.inv, e.ops);
@@ -202,7 +220,7 @@ Doc.redo = () => {
   if (Doc.refuseEdit?.()) return null;
   Doc.sync();
   const e = future.pop();
-  if (!e) return null;
+  if (!e || !clear(e.ops, e.inv)) return null;
   replay(e.ops);
   history.push(e);
   changed('redo', e.ops);

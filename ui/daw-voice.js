@@ -69,6 +69,14 @@ window.S88Daw.plug('sound', g => {
       if (g.paint) g.paint();
     };
     const isSinger = !!(W && W.sings && W.sings(tr));
+    // THE SINGER is one woman or one man, each with a card, a file: when somebody else sings their notes, say so
+    const her = ((tr.patch && tr.patch.ops) || []).find(o => o && o.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine);
+    const who = her && M.singsLow(her) ? 'man' : 'woman', card = who === 'man' ? M.hisCard : M.herCard;
+    const herState = her && card ? card.state : '', load = window.S88Web?.loadSinger;
+    const herWords = !her ? '' : (her.choir | 0) > 1 ? msg('voice-singer-choir')
+      : herState === 'loading' ? msg('voice-singer-loading') : herState === 'missing' ? msg('voice-singer-missing') : '';
+    const herLine = herWords && h('p', { class: 'v-her', role: 'status', 'data-k': 'vocal.her' }, herWords,
+      herState === 'missing' && load && h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'vocal.load', onclick: () => load(who) }, msg('voice-singer-load')));
     return {
       id: 'lyrics' + t,
       first: isSinger ? 1 : 0,
@@ -81,6 +89,7 @@ window.S88Daw.plug('sound', g => {
           const langSel = h('select', { class: 'pl-pick', 'data-k': 'vocal.lang', 'aria-label': msg('voice-singing-lang'), style: { flex: '1', 'min-width': '0' }, onchange: e => { act('track.lang', { value: langs[e.target.selectedIndex] || 'EN' }); } },
             langs.map(code => h('option', { value: code, selected: code === curLang }, singing[code]?.() || code)));
           return h('div', { style: { display: 'flex', 'flex-direction': 'column', gap: '7px', height: '100%', 'justify-content': 'center' } },
+            herLine,
             h('label', { style: { display: 'flex', 'align-items': 'center', gap: '6px', 'font-size': '12.5px', 'font-weight': '600' } }, msg('voice-singing-lang'), langSel),
             area,
             h('div', { style: { display: 'flex', gap: '6px', 'justify-content': 'flex-end' } },

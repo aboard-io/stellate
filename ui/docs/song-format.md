@@ -734,7 +734,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `posZ` | number, 0 to 127 | 0 | The third main control, or the third axis of a wave set |
 | `live` | 0 or 1 | 0 | Works the wave set out as it plays, from the design that made it |
 | `voice` | object, or `null` | none | The singer's own voice, when it is not one of the types: see [Voice](#voice) |
-| `engine` | whole number, 0 to 5 | 3 | How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG |
+| `engine` | whole number, 0 to 6 | 3 | How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER |
 | `seng` | list, 0 to 4 of -1 to 5 | empty | The engine of each singer. -1 uses `engine` |
 | `glottis` | whole number, 0 to 1 | 0 | The source of the voice: 0 PULSE, 1 WAVE |
 | `len` | 0, or 13 to 19 | 0 | The length of the throat, in centimetres. 0 is the length of the type |
@@ -766,6 +766,8 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `vsq` | number, 0 to 100 | 0 | How far the vowels go to the place of `pos` and `posY` |
 | `singCoarse` | whole number, -48 to 48 | 0 | Transposes the singer, in semitones |
 | `singFine` | number, -50 to 50 | 0 | Tunes the singer, in cents |
+| `phrasing` | number, 0 to 100 | 80 | How much SINGER phrases as a person does |
+| `phraseAs` | whole number, 0 to 3 | 1 | As whom SINGER phrases: 0 a concert singer, 1 a folk singer, 2 patter, 3 a popular singer |
 | `mangles` | list, 0 to 2 objects | empty | Mangles of the operator's own notes: see [Mangle](#mangle) |
 | `sync` | whole number, 0 to 4 | 0 | The operator that restarts this one: 0 none, 1 to 4 are A to D |
 | `ring` | whole number, 0 to 4 | 0 | The operator that rings this one: 0 none, 1 to 4 are A to D |
@@ -891,7 +893,11 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `mangles` | list, 0 to 16 objects | empty | The mangles, in order: see [Mangle](#mangle) |
 | `lanes` | list, 0 to 32 objects | empty | The lanes: see [Lane](#lane) |
 | `subs` | list, 0 to 8 objects | empty | The sub patterns: see [Sub](#sub) |
-| `spans` | list, 0 to 256 objects | empty | The clips inside it, where a clip starts or stops part way through a part of the song. Each has `s`, the step where it starts, its `len` in steps, its `name`, and `on`, 1 when it goes on from the part before |
+| `spans` | list, 0 to 256 objects | empty | The clips inside it, where a clip starts or stops part way through a part of the song. `s` and `len` say where each is, in steps, and `name` what it is called. `loop` is the length of its music, `at` the step of the music it starts on, and `src` the place of that music in `srcs`. `on` is 1 when it goes on from the part before, `more` when it goes on in the next. `of` is the `id` of the pattern it was cut from, `stop` the step of the music where its notes are cut, and `nat` and `rest` where it ended and was cut before that end was moved. `die` is where its chances fall: the seed, the track, the pattern and the step of the song its music began on. `mute` lists the pads left out of its notes, each time a step of the music and then a bit for each pad. `plays` is how often a LIFE SUB had played before |
+| `srcs` | list, 0 to 256 objects | empty | The music of the clips inside it, where the notes here do not tell all of it. Each is a pattern without a name. Its `hand` has the steps that were changed on one time round only: `at`, a step of the music, and the `notes` and the values of `lanes` that are there instead |
+| `made` | 0 or 1 | 0 | 1 when a clip put this pattern here. It goes when no part plays it |
+| `id` | whole number, 1 to 1,000,000,000 | 1 | A number for the clips cut from this pattern to name it by |
+| `spare` | 0 or 1 | 0 | 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are |
 | `shaped` | object, open, or `null` | none | What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it |
 
 ## Note
@@ -996,11 +1002,14 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 | `color` | text, up to 12 characters | empty | The colour of the scene |
 | `lanes` | list, 0 to 32 objects | empty | Lanes that belong to the scene: see [Lane](#lane) |
 | `prog` | text, up to 16 characters | empty | The chord sequence of the scene, by its `id`. Empty is the first one |
+| `made` | text, up to 16 characters | empty | The `id` of the scene this one was copied from, for a clip. `rest` is a scene where every track rests, after the old end of the song |
 
 ## Section
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `on` | whole number, 1 to 256 | 1 | The part was cut from the one before it, for a clip. This is how many bars that one had |
+| `grown` | 0 or 1 | 0 | 1 when the part was put after the end of the song for a clip. It goes when the clip does |
 | `picture` | any, or `null` | none | The section's part of the film. The engine does not read it |
 | `entrance` | any, or `null` | none | How the section's picture comes in. The engine does not read it |
 | `scene` | text, up to 16 characters | required | The scene that the section plays, by its `id` |

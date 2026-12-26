@@ -543,7 +543,7 @@ Op opFrom(const Json& j) {
     if (o.ownVoice) o.voice = voiceFromJson(j["voice"], o.voiceType);
     // the singing voice (section 21): missing, an older song's singer sings as it did, only better. ENGINE missing is CUBE:
     // the default when it was saved (SUNG since 2026-12-16, for a new singer; ui/os/doc/schema.js S.engineKept the same)
-    o.engine = std::clamp(inum(j, "engine", 3), 0, 5); // (Speech.h SingEngine: KLATT .. SUNG)
+    o.engine = std::clamp(inum(j, "engine", 3), 0, 6); // (Speech.h SingEngine: KLATT .. SINGER)
     o.glottis = std::clamp(inum(j, "glottis", o.glottis), 0, 1);
     if (j["seng"].isArray()) for (int i = 0; i < 4; ++i) o.seng[i] = std::clamp(j["seng"][size_t(i)].isNumber() ? int(j["seng"][size_t(i)].integer(-1)) : -1, -1, 5);
     o.len = num(j, "len", o.len);
@@ -576,6 +576,8 @@ Op opFrom(const Json& j) {
     o.vstyle = std::clamp(inum(j, "style", o.vstyle), 0, 9);
     o.singCoarse = std::round(clampf(num(j, "singCoarse", 0), -48, 48));
     o.singFine = clampf(num(j, "singFine", 0), -50, 50);
+    o.phrasing = clampf(num(j, "phrasing", 80), 0, 100);
+    o.phraseAs = std::clamp(inum(j, "phraseAs", 1), 0, 3);
     o.sync = std::clamp(inum(j, "sync", 0), 0, numOps);
     o.ring = std::clamp(inum(j, "ring", 0), 0, numOps);
     o.sub = clampf(num(j, "sub", 0), 0, 100);

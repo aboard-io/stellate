@@ -1680,6 +1680,7 @@ This index lists every function, library function, command and block word of SPL
 - [mix.summing](cmd-mix.md#mix-summing), Mixer commands
 - [mix.summingDrive](cmd-mix.md#mix-summingdrive), Mixer commands
 - [mix.tape](cmd-mix.md#mix-tape), Mixer commands
+- [mix.voiceRoom](cmd-mix.md#mix-voiceroom), Mixer commands
 - [mix.wander](cmd-mix.md#mix-wander), Mixer commands
 - [mix.width](cmd-mix.md#mix-width), Mixer commands
 - [mix3](lib-west.md#mix3), The west library
@@ -2976,25 +2977,35 @@ This index lists every function, library function, command and block word of SPL
 - [table.use](cmd-table.md#table-use), Wavetable commands
 - [tabletop.add](cmd-tabletop.md#tabletop-add), Table commands
 - [tabletop.bars](cmd-tabletop.md#tabletop-bars), Table commands
+- [tabletop.bring](cmd-tabletop.md#tabletop-bring), Table commands
 - [tabletop.choose](cmd-tabletop.md#tabletop-choose), Table commands
 - [tabletop.cloth](cmd-tabletop.md#tabletop-cloth), Table commands
 - [tabletop.forget](cmd-tabletop.md#tabletop-forget), Table commands
 - [tabletop.from](cmd-tabletop.md#tabletop-from), Table commands
 - [tabletop.gesture](cmd-tabletop.md#tabletop-gesture), Table commands
+- [tabletop.learn](cmd-tabletop.md#tabletop-learn), Table commands
 - [tabletop.level](cmd-tabletop.md#tabletop-level), Table commands
 - [tabletop.light](cmd-tabletop.md#tabletop-light), Table commands
 - [tabletop.mic](cmd-tabletop.md#tabletop-mic), Table commands
 - [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
 - [tabletop.off](cmd-tabletop.md#tabletop-off), Table commands
+- [tabletop.pattern](cmd-tabletop.md#tabletop-pattern), Table commands
+- [tabletop.pegs](cmd-tabletop.md#tabletop-pegs), Table commands
+- [tabletop.pin](cmd-tabletop.md#tabletop-pin), Table commands
+- [tabletop.pins](cmd-tabletop.md#tabletop-pins), Table commands
 - [tabletop.place](cmd-tabletop.md#tabletop-place), Table commands
 - [tabletop.pour](cmd-tabletop.md#tabletop-pour), Table commands
 - [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
 - [tabletop.print](cmd-tabletop.md#tabletop-print), Table commands
+- [tabletop.printAll](cmd-tabletop.md#tabletop-printall), Table commands
 - [tabletop.set](cmd-tabletop.md#tabletop-set), Table commands
+- [tabletop.shift](cmd-tabletop.md#tabletop-shift), Table commands
+- [tabletop.slide](cmd-tabletop.md#tabletop-slide), Table commands
 - [tabletop.string](cmd-tabletop.md#tabletop-string), Table commands
 - [tabletop.take](cmd-tabletop.md#tabletop-take), Table commands
 - [tabletop.tie](cmd-tabletop.md#tabletop-tie), Table commands
 - [tabletop.turn](cmd-tabletop.md#tabletop-turn), Table commands
+- [tabletop.unpin](cmd-tabletop.md#tabletop-unpin), Table commands
 - [tabletop.untie](cmd-tabletop.md#tabletop-untie), Table commands
 - [tabletop.use](cmd-tabletop.md#tabletop-use), Table commands
 - [tabs](lib-sdk.md#tabs), The sdk library
@@ -3523,6 +3534,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.pathClear](cmd-voice.md#voice-pathclear), Voice commands
 - [voice.pathLoop](cmd-voice.md#voice-pathloop), Voice commands
 - [voice.pathOn](cmd-voice.md#voice-pathon), Voice commands
+- [voice.phrasing](cmd-voice.md#voice-phrasing), Voice commands
 - [voice.pull](cmd-voice.md#voice-pull), Voice commands
 - [voice.rate](cmd-voice.md#voice-rate), Voice commands
 - [voice.rd](cmd-voice.md#voice-rd), Voice commands
@@ -3537,6 +3549,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.square](cmd-voice.md#voice-square), Voice commands
 - [voice.stage](cmd-voice.md#voice-stage), Voice commands
 - [voice.style](cmd-voice.md#voice-style), Voice commands
+- [voice.sung](cmd-voice.md#voice-sung), Voice commands
 - [voice.tongue](cmd-voice.md#voice-tongue), Voice commands
 - [voice.type](cmd-voice.md#voice-type), Voice commands
 - [voice.vib](cmd-voice.md#voice-vib), Voice commands

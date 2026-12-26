@@ -850,7 +850,7 @@ Adds a transition to each section that needs one, chosen from the names of the s
 
 Needs: at least 2 sections.
 
-> **Note:** A BUILD goes before a chorus, peak, drop or hook. A FILTER DROP goes before a bridge or break, and a STUTTER before a solo. An ECHO OUT goes from a chorus to a verse or outro. The last section gets a SLOWDOWN.
+> **Note:** A BUILD goes before a chorus, peak, drop or hook. A FILTER DROP goes before a bridge or break, and a STUTTER before a solo. An ECHO OUT goes from a chorus to a verse or outro. The last section gets a SLOWDOWN. None of them plays over sung words. A transition starts after the last word, and is shorter if it must be. Where there is no room, a FILTER DROP takes its place, or nothing.
 
 ```spl alone
 section.copy k=0 vary=1

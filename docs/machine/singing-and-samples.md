@@ -89,6 +89,8 @@ The pitch and the words:
 | `overshoot` | 0 to 100 | 40 | how far a slide runs past its note | `voice.overshoot` |
 | `legato` | 0 to 100 | 50 | how slowly the pitch moves between notes | `voice.legato` |
 | `diction` | 0 to 100 | 50 | how clearly the consonants are said | `voice.diction` |
+| `phrasing` | 0 to 100 | 80 | SINGER only: how much she phrases as a person does | `voice.phrasing` |
+| `phraseAs` | 0 to 3 | 1 | SINGER only: as whom, SONG, FOLK, PATTER or POPULAR. Choosing SINGER takes the genre's | |
 | `inhale` | 0 to 100 | 0 | BREATH SYNC: a breath before a phrase | `voice.inhale` |
 
 The choir:

@@ -1,0 +1,92 @@
+{
+  "id": "table/cam",
+  "sentence": "A wheel that is not round, and a rod that knows it.",
+  "chain": {
+    "makes": "An edge that comes nearer and goes away again as the wheel turns",
+    "shapes": "A spring that holds the rod against it",
+    "stands": "At the elbow of whatever stands beside it, one of whose controls it moves"
+  },
+  "play": {
+    "how": "Stand it in the teeth of a wheel, and turn it until the blue end of its rod touches another thing. Drag up on it to push harder.",
+    "range": [
+      48,
+      72
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        4
+      ],
+      [
+        4,
+        67,
+        4
+      ]
+    ]
+  },
+  "question": "What would you like to have moved for you, once in a bar?",
+  "defines": [
+    {
+      "what": "A push that comes round",
+      "listen": "What stands at its end swells and sinks once in a turn.",
+      "remove": {
+        "set": "THROW",
+        "to": 50
+      },
+      "then": "The rod goes in and out and nothing is moved.",
+      "measure": {
+        "of": "how far the other thing's control goes",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "A spring",
+      "listen": "The rod stays on the cam all the way round.",
+      "remove": {
+        "set": "SPRING",
+        "to": 0
+      },
+      "then": "It flies off each lobe, and lands late with a knock.",
+      "measure": {
+        "of": "seconds the rod is off the cam",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "The knock",
+      "listen": "A small wooden knock where the rod lands after a drop.",
+      "remove": {
+        "set": "LEVEL",
+        "to": 0
+      },
+      "then": "It works in silence.",
+      "measure": {
+        "of": "loudness of the landing",
+        "goes": "down"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "It flies",
+      "why": "A weak spring and a fast cam. The rod has its own idea of the rhythm."
+    },
+    {
+      "name": "On and off",
+      "why": "Half the time the other thing is silent."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/pegwheel",
+      "why": "Pegs strike. A cam leans."
+    },
+    {
+      "id": "table/fan",
+      "why": "A fan that turns up and down by itself."
+    }
+  ],
+  "history": "Cams worked the hammers of mills a thousand years before they worked the valves of an engine.",
+  "care": "A drop of oil where the rod runs."
+}
