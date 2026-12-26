@@ -43,7 +43,7 @@ def by_note(plan):
 
 def tests():
     sung = HERE.parents[2] / 'build' / 'sing' / 'learned' / 'sung'
-    for plan in sorted((HERE.parent / 'phrases').glob('*.plan.json')):
+    for plan in [*sorted((HERE.parent / 'phrases').glob('*.plan.json')), sung / 'vowels.plan.json']:
         name = plan.name.replace('.plan.json', '')
         notes = sung / f'{name}.notes.json'
         notes.write_text(json.dumps(by_note(json.loads(plan.read_text()))))

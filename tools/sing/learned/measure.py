@@ -181,6 +181,24 @@ def held_notes(singer):
                                       for g, x in out.items()})
 
 
+def eight_bits(name):
+    """How much is lost when each weight is one byte, with a scale for each row."""
+    import torch
+    plan = json.loads((where.HERE.parent / 'phrases' / 'row.plan.json').read_text())
+    full, small = Singer(name), Singer(name)
+    with torch.no_grad():
+        for p in small.net.parameters():
+            if p.dim() > 1:
+                step = p.abs().flatten(1).amax(1).clamp(min=1e-9) / 127
+                step = step.view(-1, *[1] * (p.dim() - 1))
+                p.copy_((p / step).round() * step)
+    a, b = full.sing(plan)[0], small.sing(plan)[0]
+    count = sum(p.numel() for p in full.net.parameters())
+    print(f"in 8 bits: {count / 1e6:.2f} MB; the envelope is {np.abs(a['env'] - b['env']).mean():.2f} dB off,"
+          f" the noise {np.abs(a['noise'] - b['noise'])[:, :16].mean():.2f},"
+          f" voicing in {np.mean(a['voiced'] != b['voiced']):.2%} of frames")
+
+
 def joins(singer):
     """The worst moments of the sung lines against the worst of her speech: where the voice goes on, in 25 ms."""
     speech = np.concatenate([moving(s['env'], s['voiced'], 5) for s in SPEECH])
@@ -234,11 +252,13 @@ def far(a, b):
 
 
 if __name__ == '__main__':
-    singer = Singer(sys.argv[1] if len(sys.argv) > 1 else 'second.pt')
+    weights = sys.argv[1] if len(sys.argv) > 1 else 'second.pt'
+    singer = Singer(weights)
     SPEECH = [s for s in data.load().values() if s['held']]
     sounds = {}
     kept_back(singer, SPEECH, sounds)
     one_person(singer, SPEECH)
     held_notes(singer)
     joins(singer)
+    eight_bits(weights)
     recognised(sounds)

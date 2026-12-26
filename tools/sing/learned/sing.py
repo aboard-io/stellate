@@ -112,11 +112,31 @@ def even_loudness(x, target=LOUD):
     return x * min(gain, 0.98 / np.abs(x).max())
 
 
+def vowel_plan():
+    """Five vowels that are easily confused, on four notes: is each still itself, and still her?"""
+    phones, f0, beats, notes, t = [], [], [], [], 0.0
+    for midi in (60, 64, 67, 72):
+        for vowel in 'AE IH AH UH ER'.split():
+            for ph, part, lasts in (('PAU', 'none', 0.15), ('B', 'onset', 0.05), (vowel, 'nucleus', 0.7),
+                                    ('D', 'coda', 0.06)):
+                if part == 'nucleus':
+                    beats.append(t)
+                note = len(notes) if part != 'none' else -1
+                phones.append(dict(ph=ph, stress=int(part != 'none'), part=part, t0=t, t1=t + lasts, note=note, word=''))
+                f0 += [440 * 2 ** ((midi - 69) / 12)] * round(lasts / HOP)
+                t = round(t + lasts, 3)
+            notes.append(midi)
+    phones.append(dict(ph='PAU', stress=0, part='none', t0=t, t1=t + 0.2, note=-1, word=''))
+    return dict(hop=HOP, phones=phones, f0=f0 + f0[-1:] * 41, beats=beats, notes=notes)
+
+
 def main():
     torch.set_num_threads(1)
-    given = [Path(a) for a in sys.argv[1:]] or sorted((where.HERE.parent / 'phrases').glob('*.plan.json'))
     out = where.MADE / 'sung'
     out.mkdir(parents=True, exist_ok=True)
+    (out / 'vowels.plan.json').write_text(json.dumps(vowel_plan()))
+    given = [Path(a) for a in sys.argv[1:]] or \
+        [*sorted((where.HERE.parent / 'phrases').glob('*.plan.json')), out / 'vowels.plan.json']
     singer = Singer()
     for path in given:
         plan = json.loads(path.read_text())
