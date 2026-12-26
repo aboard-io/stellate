@@ -81,6 +81,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `tracks` | list, 1 to 32 objects | required | The tracks: see [Track](#track) |
 | `tempo` | list, 0 to 256 objects | empty | The points of the tempo curve: see [Tempo point](#tempo-point) |
 | `swell` | number, -50 to 50 | 0 | Leans the time inside every bar, in percent. The bar keeps its length |
+| `play` | object, or `null` | none | How players bring a printed score to life: `amount` in percent, where the `phrases` end, which track has the `tune` from where on, and the swells written on held notes, in `loud`. Places are in sixteenths from the start |
 | `scenes` | list, 1 to 64 objects | 1 | The scenes: see [Scene](#scene) |
 | `sections` | list, 0 to 512 objects | empty | The arrangement, in order: see [Section](#section) |
 | `markers` | list, 0 to 512 objects | empty | The markers on the song, each with a name and a time |
@@ -890,6 +891,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `mangles` | list, 0 to 16 objects | empty | The mangles, in order: see [Mangle](#mangle) |
 | `lanes` | list, 0 to 32 objects | empty | The lanes: see [Lane](#lane) |
 | `subs` | list, 0 to 8 objects | empty | The sub patterns: see [Sub](#sub) |
+| `spans` | list, 0 to 256 objects | empty | The clips inside it, where a clip starts or stops part way through a part of the song. Each has `s`, the step where it starts, its `len` in steps, its `name`, and `on`, 1 when it goes on from the part before |
 | `shaped` | object, open, or `null` | none | What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it |
 
 ## Note
@@ -915,6 +917,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `cl` | whole number, -1 to 400 | -1 | How long before the beat the consonants start, in milliseconds. -1 is as long as they are |
 | `rv` | whole number, 0 to 127 | 64 | The release velocity |
 | `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
+| `j` | whole number, 0 to 15 | 0 | On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.

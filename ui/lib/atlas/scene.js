@@ -35,7 +35,7 @@ function create(o) {
   /** @type {Kept} */ let kept = { open: new Map(), sizes: new Map(), packed: new Set(), fresh: new Map() };
   /** @type {Shown[]} */ let shown = [];
   /** @type {Map<string, Shown>} */ let byId = new Map();
-  /** Only held headings have a separate hit area. @type {any[]} */ let bars = [];
+  /** Only held headings have a separate hit area. @type {any[]} */ let bars = [], /** @type {number} */ names = 0;
 
   /** like: a kind of thing to light everywhere. from, turn: where things were on the screen before the map was turned about,
    * and how far they have come, 0..1. under: how many of what is found each container holds. calm: 'lit' pales the rest,
@@ -66,7 +66,7 @@ function create(o) {
     setIn(drawn.list, look);
     kept = seen.next;
     ({ shown, byId } = seen);
-    ({ bars } = drawn);
+    ({ bars, names } = drawn);
     return { list: drawn.list, busy: seen.busy, holes: seen.holes };
   }
   /** Held headings are drawn last, so hit them first. @param {number} x @param {number} y */
@@ -76,11 +76,15 @@ function create(o) {
   }
   return {
     build, bar,
+    /** the held heading itself, with what a press on it does @param {number} x @param {number} y */
+    barAt: (x, y) => bars.findLast(q => inBox(q, x, y)) || null,
     /** what words were measured with is no longer true: they are measured again */
     forget() { stale = true; },
     /** the look that the last list was made with */
     get look() { return look; },
     get bars() { return bars; },
+    /** where in the list the held names begin, which lie over all the rest */
+    get names() { return names; },
     get shown() { return shown; },
     /** @param {number} x @param {number} y @returns {Shown | null} */
     at: (x, y) => bar(x, y) || shown.findLast(s => inBox(s, x, y)) || null,

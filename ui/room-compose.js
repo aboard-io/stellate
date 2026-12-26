@@ -477,7 +477,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
     const tabs = [['genre', msg('compose-from-a-genre')], ['slider', msg('compose-genre-slider')], ['idea', msg('compose-from-an-idea')]];
     el.replaceChildren(
       h('div', { class: 'rbar' },
-        h('h2', null, msg('compose-write-a-song')),
+        window.S88Rooms.title(msg('compose-write-a-song')),
         choice(msg('compose-begin-from'), tabs, st.tab, v => {
           hush();
           if (st.tab === 'slider') leaveSlider();

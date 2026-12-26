@@ -11,6 +11,7 @@ let genre = {
   form: {
     sections: [{role: "verse", name: "The plain tune", bars: 8, with: ["bass"]}, {role: "verse", name: "One to one", bars: 8, with: ["bass", "counter"]}, {role: "verse", name: "Two to one", bars: 8, with: ["bass", "voice"]}, {role: "verse", name: "Many to one", bars: 8, with: ["bass", "texture"]}, {role: "verse", name: "Always late", bars: 8, with: ["bass", "rhythm"]}, {role: "chorus", name: "Free", bars: 16, with: ["bass", "lead", "chords"], tempo: [100, 90]}],
   },
+  played: {repeats: "exact", dynamics: "shaped", room: "none"},
   dials: {
     trills: 8, melisma: none, varies: 0, imitation: none, slows: 10, touch: 70,
   },

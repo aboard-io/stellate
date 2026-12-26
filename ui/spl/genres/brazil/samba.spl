@@ -10,6 +10,7 @@ let genre = {
     chorus: [[4, 4, 3, {chord: 6, as: "7"}, 2, 5, 1, 1], [1, {chord: 1, as: "7"}, 4, 4, 3, {chord: 6, as: "7"}, 2, 5]],
     bridge: [2, 5, 1, 6], settle: false,
   },
+  played: {repeats: "exact", dynamics: "level", strums: "block", room: "none"},
   form: {
     even: true,
     sections: [

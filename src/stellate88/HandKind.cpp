@@ -93,7 +93,7 @@ bool rolling(const Hands& h, int i) { return !h.one[i].off && h.one[i].play.held
 
 void setOne(Hands& h, int i, const Ctl& c) {
     auto& o = h.one[i]; const Kit& k = kitOf(h.wave);
-    o.play.sr = c.sr; o.play.vel = c.vel; o.play.held = c.held;
+    o.play.sr = c.sr; o.play.vel = c.vel; o.play.held = c.held; o.play.loose = c.loose; o.play.hit = c.dice + uint32_t(i) * 7919u;
     o.play.noise = h.wave == HAND_GUIRO ? .4f : h.wave == HAND_WASHBOARD ? .2f : h.wave == HAND_SLEIGH ? .17f : .5f; // (ridge on ridge and bell on bell, a blow's hiss heaps up: they ring instead)
     o.bare = tuneOf(o, k, c); o.play.tune = o.bare * (o.bend != 0 ? s88m::pow(2., o.bend * h.bent / 12) : 1.);
     const Touch t = touchOf(h, o, k, c, blowOf(h, i));

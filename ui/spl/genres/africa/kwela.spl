@@ -32,6 +32,7 @@ let genre = {
     sound: "Tin whistle, model", player: "PENNYWHISTLE", sings: "AFRO", level: 4, reverb: 16,
     effect: none, moves: none,
   },
+  played: {repeats: {bass: "exact"}, dynamics: {bass: "gentle"}},
   bassline: {notes: [2, 4]},
   melody: {
     style: "mbaqanga", by: {riff: 3, answer: 1}, notes: [6, 10], offbeat: 42, triplets: 10,

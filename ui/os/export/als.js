@@ -1085,7 +1085,7 @@ function alsFromScore(donorXml, score, opts = {}) {
         (sig && pow2Near(sig[1]) !== sig[1] ? " " + sig[0] + "/" + sig[1] : "");
       const laneNotes = v.notes(lane.notes);
       const session = midiClip(tpl, { name: clipName, beats: v.beats, time: 0,
-                                      notes: laneNotes, id: clipId++, sig, color });
+                                      notes: laneNotes.filter((n) => !n.past), id: clipId++, sig, color });
       t = putSessionClip(t, bi, session);
       arrangement.push({ name: clipName, at: v.beat0, len: v.beats, id: clipId++,
                          notes: laneNotes.map((n) => ({ ...n, at: v.beat0 + (n.plays ?? n.beat), dur: n.rings || n.dur, key: Math.round(n.midi) })) });

@@ -54,16 +54,16 @@ const song = (g, box, draw) => ({
     const [bars, row] = text.split(','), r = ranged(bars), v = () => box.querySelector('.surface');
     if (!r || !v()) return;
     g.U.zoom = g.zoomFor(box, r.to - r.from);
+    g.U.from = r.from;
     draw();
     const s = v(), lane = s.querySelector('.track'), t = /^t(\d+)$/.exec(row || '');
-    s.scrollLeft = r.from * (lane.offsetWidth - 52) / g.bars();
     s.scrollTop = t ? (s.querySelector(`.track[data-t="${t[1]}"]`)?.offsetTop || 0) - lane.offsetTop : 0;
   },
 });
 
 /** an editor of cards: the first that is in view, and a + when its More is open. An effect that is open is fx and its place */
 const cards = (g, box, paint) => {
-  const scroller = () => box.querySelector('.body') || box, Face = root.S88FxFace;
+  const scroller = () => box.querySelector('.body, .mxall') || box, Face = root.S88FxFace;
   const all = () => [...box.querySelectorAll('[data-card]')];
   return {
     read() {

@@ -1347,11 +1347,13 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
                 x.n = int16_t(nt.n);
                 x.u = q == 0 ? nt.u : int16_t(-1); x.lead = nt.lead; // (a ratchet's repeats carry the vowel on)
                 x.rv = uint8_t(nt.rv);
+                x.j = uint8_t(q == 0 ? nt.j : (nt.j & ~JOIN_HOW) | JOIN_STROKE);
                 x.x = nt.x; // (a ratchet's repeats each from the curves' start)
                 x.v = clampVel(float(laneVel > 0 ? laneVel : nt.v) * (1 - float(q) * 0.12f));
                 if (nt.g && q == 0) x.flags |= MNote::G;
                 if (nt.a) x.flags |= MNote::A;
                 if (rolls) x.flags |= MNote::SWAY;
+                if (q > 0) x.flags |= MNote::MORE;
                 if (nt.c == 4) x.flags |= MNote::FILL;
                 if (nt.c == 5) x.flags |= MNote::NOFILL;
                 if (q == 0 && nt.flam > 0 && c.bpm > 0) { // (the light stroke on the step, the note after it)

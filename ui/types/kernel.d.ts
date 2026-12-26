@@ -14,8 +14,10 @@ type Op = SetOp | SpliceOp | MoveOp;
 interface Note {
   s: number; n: number; l?: number; v?: number; p?: number; c?: number; r?: number; o?: number; g?: number; a?: number;
   id?: number; lines?: SubLine[]; group?: number; place?: number;
-  w?: string; ph?: string; cl?: number; rv?: number; f?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
+  w?: string; ph?: string; cl?: number; rv?: number; f?: number; j?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
 }
+/** the score player (docs/SCORE-PLAYER.md), in steps from the song's start: phrases' beginnings, [step, track] who has the tune, and by track [step, velocity, ...] the printed swells */
+interface ScorePlay { amount?: number; phrases?: number[]; tune?: number[][]; loud?: number[][] }
 interface Mangle { type: string; on?: number; p?: Record<string, any>; prog?: number }
 interface Lane { handles?:number[]; steps?:number; tail?:number[]; dst: string; vals: number[]; play?: string; on?: number; shape?: string; intensity?: number }
 interface SubLine { from: number; when: 'PLAYS' | 'RESTS'; then: 'PLAY' | 'STOP' }
@@ -54,7 +56,7 @@ interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; 
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
-interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }
+interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: { s: number; len: number; name?: string; on?: number }[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
 interface LossRoute {
   slit?:number; contrast?:number; filmRate?:number; weave?:number; grain?:number; dust?:number;
@@ -112,7 +114,7 @@ interface SongData {
   /** the film: its own strip of scenes, or following the music (os/app/film.js) */
   film?: any;
   v?: number; name?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any;
-  master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; meter?: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null;
+  master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; play?: ScorePlay | null; meter?: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null;
   theory?: {
     rhythm: string; scale: string; tuning: string; guide?: string; example?: string; own?: WorldThing[];
   } | null;
@@ -174,7 +176,7 @@ interface S88DocApi {
   checkpoint(): () => void;
   refuseEdit?: () => boolean;
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
-  rules: ((was: Song | null, is: Song) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
+  rules: ((was: Song | null, is: Song, ops?: Op[]) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
   listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
   rules: ((was: any, is: any) => any)[];
@@ -191,6 +193,10 @@ interface S88DocApi {
   /** (SPL, 53) the undo steps since history had `from`, made one */
   collapse(from: number, label: string): void;
   cancelRun(from:number, redo:HistoryEntry[]):void;
+  /** what a hand does until it is let go: kept, or cancelled as if it had never been (ui/kit/hold.js) */
+  provisional(): { keep(): void; cancel(): void };
+  /** how many songs have been loaded */
+  loads: number;
   sync(label?: string): boolean;
   undo(): string | null;
   redo(): string | null;
@@ -351,6 +357,8 @@ declare var S88Limits: S88LimitsApi;
 declare var S88Names: S88NamesApi;
 declare var S88Schema: S88SchemaApi;
 declare var S88Edits: S88EditsApi;
+/** ui/os/doc/cells.js: the clips of a track where they are on the bars */
+declare var S88Cells: any;
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
 declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
 declare var S88Clips: Record<string, (...a: any[]) => any>;

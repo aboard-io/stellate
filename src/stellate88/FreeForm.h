@@ -87,6 +87,9 @@ struct FreeMidiEvent {
     int chan = 0;
     float bend = 0.0f;
     uint32_t own = 0; // whose note: an end lets go the start with its number (Engine::Stroke)
+    double at = 0;    // a start's place in the song and its length, sixteenths, as they are written
+    float len = 0;
+    bool brief = false; // an end on the very sample of its own start
 };
 
 class FreeFormEngine {
@@ -98,8 +101,9 @@ public:
     static double warpSrcToDst(const std::vector<FreeWarpPt>& pts, double src);
     static double warpDstToSrc(const std::vector<FreeWarpPt>& pts, double dst);
     static float fadeGain(double t, double dur, double fadeIn, double fadeOut, int curve);
-    static double secondsToBeats(const Song& s, double sec);
-    static double beatsToSeconds(const Song& s, double beats);
+    // (outside: another clock's tempo, which the song keeps instead of its own; 0 none)
+    static double secondsToBeats(const Song& s, double sec, double outside = 0);
+    static double beatsToSeconds(const Song& s, double beats, double outside = 0);
     static std::string formatSmpte(double sec, double fps);
 
     void reset();
@@ -115,7 +119,7 @@ public:
     // Collect sample-accurate MIDI events for all free-form MIDI tracks across [sec0, sec1) / [beat0, beat1).
     // Returns number of events written (<= maxOut). Never allocates.
     int collectMidi(const Song& s, double sec0, double sec1, double beat0, double beat1,
-                    int blockFrames, FreeMidiEvent* out, int maxOut);
+                    int blockFrames, FreeMidiEvent* out, int maxOut, double outside = 0);
 
     // Pop any still-held notes when stopping or seeking so no notes hang.
     // Returns number of NoteOff events written (<= maxOut). Never allocates.
@@ -138,7 +142,7 @@ private:
         uint8_t active = 0;
         bool beats = false; // (what its end is counted in)
         int chan = 0;
-        double end = 0;
+        double start = 0, end = 0;
         uint32_t own = 0;
     };
     ActiveNote* freeNote();

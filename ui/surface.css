@@ -4,7 +4,7 @@ body { background: #f4f3ee }
 :root { --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px) } /* (a phone's notch and its home bar) */
 #daw { position: fixed; inset: var(--safe-t) 0 var(--safe-b); touch-action: manipulation; user-select: none; -webkit-user-select: none; display: block }
 /* (the editors scroll by themselves) */
-#daw .za-in:has(> .surface, > .body, > .room, > .mv, > .finder, > #library-map) { overflow: hidden !important }
+#daw .za-in:has(> .surface, > .body, > .room, > .mv, > .finder) { overflow: hidden !important }
 
 /* (the name of a place stands in line with what is under it) */
 #daw .za-f > .za-h { padding-inline-start: 12px }
@@ -13,7 +13,6 @@ body { background: #f4f3ee }
 #daw .za-tabs button:focus-visible { outline-offset: -4px; border-radius: 6px }
 #daw .rtools { flex: none } .pl #daw .rtools .pl-b { min-height: 44px }
 /* (what is open on the library's map has a heading of its own) */
-#daw .za-f:has(#library-map.opened) > .za-h { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%) }
 
 /* what an editor is drawn in, at the size of the reader's type (ui/surface.js) */
 #daw .pane { position: absolute; left: 0; top: 0; width: 100%; height: 100%; font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
@@ -35,35 +34,6 @@ body { background: #f4f3ee }
 /* (the name of the page, for who hears it) */
 .where { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%) }
 
-/* the bar: the song, what plays it, and the ways to the rest. Where it has no room for that in one line it has two */
-#daw .bar { height: 100%; box-sizing: border-box; padding: 0 12px; gap: 8px 12px; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); border-bottom: 1px solid var(--za-color-line, #d9d5c8) }
-#daw .bar > div:first-child { overflow: hidden }
-#daw .bar .song { flex: 0 1 auto; overflow: hidden }
-#daw .bar .song span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-#daw .bar.tight > div { gap: 6px }
-#daw .bar.tight .lcd > * { padding: 0 9px !important }
-.pl #daw .bar.tight .pl-b { padding: 0 9px !important }
-#daw .bar.tight [data-k=find] span.hide-s, #daw .bar.tight [data-k=redo], #daw .bar.small .hide-s { display: none !important }
-#daw .bar.small { padding: 6px 8px; gap: 8px }
-#daw .bar:not(.rows) > div:nth-child(2) { grid-area: 1 / 2 / 2 / 3 }
-#daw .bar.rows { grid-template: 44px 44px / minmax(0, 1fr) auto }
-#daw .bar.rows > div:nth-child(2) { grid-area: 2 / 1 / 3 / 3; justify-content: flex-start }
-/* (a phone on its side with its camera in the corner: the bar steps aside, and nothing else does) */
-@media (orientation: landscape) { #daw .bar { padding-inline: max(8px, var(--cam-l, 0px)) max(8px, var(--cam-r, 0px)) } }
-#daw .bar.small .lcd { flex: 1; min-width: 0 }
-#daw .bar.small .lcd > [data-k=capture] { width: min-content; line-height: 1.15; white-space: normal }
-.pl #daw .bar.small :is(.pl-b, .song), .pl #daw .bar.small .pl-seg button { min-height: 44px; min-width: 44px }
-
-/* the song: its sounds down, its parts across */
-#daw .surface { height: 100%; box-sizing: border-box; border-radius: 0; box-shadow: none; background: var(--za-color-ground, #f4f3ee) }
-#daw .arr .left, #daw .arr .rowtop, #daw .ruler { background: var(--za-color-ground, #f4f3ee); border-radius: 0 }
-.arr:not(.small) { grid-template-columns: 216px 1fr }
-.arr.small { grid-template-columns: 124px 1fr }
-.arr.small .head { grid-template-columns: 26px 1fr auto; gap: 0 6px; padding: 0 4px }
-.arr.small .head .tile { width: 26px; height: 26px; grid-row: 1 / 4 }
-.arr.small .head .name { grid-column: 2 / 4; align-self: center; font-size: 13px }
-.arr.small .head .btns { grid-row: 2; grid-column: 2 / 4; justify-content: space-between }
-.arr.small .head .pl-sl { display: none }
 /* an editor */
 #daw .draw { border-radius: 0; box-shadow: none; background: #fff }
 #daw .draw > .body { position: absolute; inset: 0; box-sizing: border-box; background: none }
@@ -82,7 +52,6 @@ body { background: #f4f3ee }
 .room { position: absolute; inset: 0 }
 .room > .nroom:focus, .room > .nroom:focus-visible { outline: none !important }
 .room iframe { width: 100%; height: 100%; border: 0; display: block }
-#daw #library-map { position: absolute; inset: 0 }
 .pc-mod { background: #f0f2f2; border-radius: 13px; padding: 9px 9px 11px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 8px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { justify-content: space-evenly }
 .note { margin: 6px 12px; color: var(--pl-soft); display: flex; gap: 8px } .fld { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; min-width: 96px; max-width: 170px; min-height: 76px; font-size: 13px } .fld b { font-weight: 600 } .fld .pl-pick { max-width: 160px } .fld .pl-in { width: 150px }
 .label { font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--pl-ink) } .label small { font-weight: 500; font-size: .5em; color: var(--pl-soft); margin-inline-start: .6em }
@@ -97,8 +66,11 @@ body { background: #f4f3ee }
 .mvall { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px 8px }
 .pl .mvall .pl-b { gap: 8px; min-width: 0; max-width: 100%; height: auto; font-size: 13px } .mvall b { color: var(--pl-soft); font-weight: 600 }
  .mvnone { margin: 0; padding-block: 34px 30px; padding-inline: calc(var(--head) + 22px) 20px; max-width: 640px; font-size: 16px; color: var(--pl-soft); box-sizing: content-box }
-@media (max-width: 700px) { .mvhead small { display: none } .mvtop { padding: 6px 8px } .pl .mvadd .pl-b { padding: 0 5px; font-size: 12px } .mvadd .pl-b svg { display: none } }
-@media (max-width: 700px) { .mvhead .mvpick { display: none } .mvhead .kn { flex-direction: column; justify-content: center } }
+.mv.small .mvhead small, .mv.small .mvadd svg { display: none }
+.mv.small .mvtop { padding: 6px }
+.pl .mv.small .mvadd .pl-b { padding: 0 5px; font-size: 12px }
+.mv.small .mvpick { display: none }
+.mv.small .kn { flex-direction: column; justify-content: center }
 
 /* a modelled instrument on its card: a picture, turned from the card's own knobs */
 .mpic { display: block; width: 100%; height: 100%; pointer-events: none } .pl .mpic .mp { background: none }
@@ -111,6 +83,7 @@ body { background: #f4f3ee }
 .finder [hidden] { display: none !important }
 .finder .top { flex: none; display: flex; gap: 6px; padding-block: 10px 8px; padding-inline: 12px 8px }
 .finder .top .pl-in { flex: 1; min-width: 0; font-size: 1rem; min-height: 36px; height: auto }
+.pl .finder .likes { flex: none; justify-content: flex-start; gap: 10px; margin: 0 4px 4px; padding: 0 8px !important; min-height: 32px; font-weight: 600 !important }
 .finder .where-in { flex: none; order: -1; display: flex; align-items: flex-start; padding: 6px 8px 0; max-height: 25%; overflow: auto }
 .finder .way { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; padding-top: 3px }
 .pl .finder .way .pl-b { min-height: 28px; height: auto; padding: 0 5px !important; white-space: normal; text-align: start; font-size: inherit }
@@ -132,7 +105,6 @@ body { background: #f4f3ee }
 .finder .row b { display: block; font-weight: 600 }
 .finder .row em { display: block; font-style: normal; font-size: .8125rem; color: var(--pl-soft) }
 .finder .row small { max-width: 8.5em; font-size: .8125rem; text-align: end; color: var(--pl-soft); font-variant-numeric: tabular-nums }
-.finder .row.shelf { min-height: 3.25rem }
 .finder .row.playing .ic { color: var(--pl-hot) }
 @media (hover: hover) { .finder :is(.row, .more):hover { background: #eef1f1 } }
 .finder .row[aria-selected=true], .finder .row[aria-selected=true]:hover { background: var(--pl-ink); color: #fff; font-weight: 500 }
@@ -265,8 +237,8 @@ body { background: #f4f3ee }
   .start-switch {margin-top:10px}
 }
 
-/* the narrowest phones: the song's bar keeps to its two rows */
-@media (max-width: 370px) { #daw .bar { padding-inline: 8px } #daw .bar > div { gap: 3px; flex-wrap: nowrap; min-width: 0 } #daw .bar .pl-seg button { padding: 0 6px } #daw .bar .pl-b { padding: 0 7px !important } #daw .bar [data-k=putstudio] { max-width: 100px; overflow: hidden; text-overflow: ellipsis } }
+/* the narrowest phones: the bar that plays is on the ruler */
+@media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 
 /* Keep Stop available beside the one-press return to the song. */
 #daw .bar .hearing { min-height: 44px; background: var(--pl-ink); color: var(--pl-up); font-weight: 800 !important }

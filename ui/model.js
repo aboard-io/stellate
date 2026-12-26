@@ -1831,12 +1831,24 @@ const vowelArc = x => { // -1 (IY) .. +1 (UW) along the vowel arc
   return [a.f1 + (b.f1 - a.f1) * f, a.f2 + (b.f2 - a.f2) * f, a.f3 + (b.f3 - a.f3) * f];
 };
 // a song's tempo curve as the engine has it (src/stellate88/Tempo.cpp; docs/STELLATE88.md, "The tempo curve"): null where
-// the tempo is one, else at(step) seconds from the song's start, step(seconds) back, bpm(step), and secs, the whole song
+// the tempo is one and nobody breathes, else at(step) seconds from the song's start, step(seconds) back, bpm(step), and secs, the whole song
 M.TEMPO_TO = ['HOLD', 'LINE', 'LATE', 'EARLY'];
+// the breaths a score's players take together at its phrases' ends (ScorePlay::breaths and TempoMap::breathe): [[step, how
+// many sixteenths late all are there]], in order. Closer than half a bar they are smaller, so time never turns back
+M.breathsOf = (song, cells) => {
+  const play = song.play, amount = play ? clamp(+(play.amount ?? 50), 0, 100) / 50 : 0, starts = /** @type {number[]} */ ([]);
+  if (!play || !amount) return [];
+  // (in the engine's single precision: two starts a hair apart are one there or two, and here the same)
+  const f = Math.fround;
+  (play.phrases || []).filter((_, i) => i % 2 === 0).map(x => f(+x || 0)).sort((a, b) => a - b).forEach(at => { if (!starts.length || at - starts[starts.length - 1] >= f(0.02)) starts.push(at); });
+  const all = starts.map((at, i) => [at, f(f(amount) * f(i + 1 === starts.length ? 1.5 : i % 4 === 0 ? 0.55 : 0.34))]).slice(1).filter(b => b[0] > 0 && b[0] <= cells);
+  return all.map(([at, late], i) => [at, late * Math.min(8, i ? at - all[i - 1][0] : 8, i + 1 < all.length ? all[i + 1][0] - at : 8) / 8]); // (Tempo.h, APART)
+};
 M.tempoMap = song => {
   const pts = (song.tempo || []).map(p => ({ at: Math.round(clamp(+(p.bar || 0), 0, 9999) * 16), bpm: clamp(+(p.bpm || 120), 20, 300), to: M.TEMPO_TO.indexOf(p.to || 'HOLD') })).sort((a, b) => a.at - b.at);
   const swell = clamp(+(song.swell || 0), -50, 50) / 100, cells = (song.sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) * 16;
-  if ((!pts.length && !swell) || !cells) return null;
+  const breaths = M.breathsOf(song, cells);
+  if ((!pts.length && !swell && !breaths.length) || !cells) return null;
   if (!pts.length || pts[0].at > 0) pts.unshift({ at: 0, bpm: clamp(+(song.bpm || 120), 20, 300), to: 0 });
   /** @type {(cell: number) => number} */
   const seg = cell => { let k = 0; while (k + 1 < pts.length && pts[k + 1].at <= cell) ++k; return k; };
@@ -1848,12 +1860,40 @@ M.tempoMap = song => {
   /** @type {(c: number, f: number) => number} */
   const within = (c, f) => { const k = seg(c); let t = 0; for (let i = 0; i < 5; ++i) t += GW[i] * len(k, c + GX[i] * f); return t * f; };
   const cum = [0]; for (let c = 0; c < cells; ++c) cum.push(cum[c] + within(c, 1));
+  // the time and the place as they are without the breaths, past the end as well
+  const ends = len(seg(cells - 1), cells - 1e-9);
   /** @type {(p: number) => number} */
-  const at = p => { const n = Math.floor(p / cells), q = p - n * cells, c = Math.min(cells - 1, Math.floor(q)); return n * cum[cells] + cum[c] + within(c, q - c); };
-  return { secs: cum[cells], at,
-    bpm: p => { const q = p - Math.floor(p / cells) * cells; return 15 / len(seg(Math.floor(q)), q); },
-    step: t => { const n = Math.floor(t / cum[cells]), r = t - n * cum[cells]; let lo = 0, hi = cells; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= r) lo = m; else hi = m; }
-      let f = (r - cum[lo]) / (cum[lo + 1] - cum[lo]); for (let i = 0; i < 4; ++i) f = clamp(f - (within(lo, f) - (r - cum[lo])) / len(seg(lo), lo + f), 0, 1); return n * cells + lo + f; } };
+  const plain = p => { const c = clamp(Math.floor(p), 0, cells - 1), f = p - c; return cum[c] + (f > 1 ? within(c, 1) + (f - 1) * ends : within(c, f)); };
+  /** @type {(t: number) => number} */
+  const unplain = t => {
+    if (t > cum[cells]) return cells + (t - cum[cells]) / ends;
+    let lo = 0, hi = cells; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= t) lo = m; else hi = m; }
+    let f = (t - cum[lo]) / (cum[lo + 1] - cum[lo]); for (let i = 0; i < 4; ++i) f = clamp(f - (within(lo, f) - (t - cum[lo])) / len(seg(lo), lo + f), 0, 1);
+    return lo + f;
+  };
+  /** how late a place is, and how fast that grows @type {(p: number) => number[]} */
+  const late = p => {
+    let out = 0, slope = 0, lo = 0, hi = breaths.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (breaths[m][0] <= p - 10) lo = m + 1; else hi = m; }
+    for (; lo < breaths.length && breaths[lo][0] < p + 6; ++lo) { const [b, much] = breaths[lo], d = p - b, over = d <= 0 ? 6 : 10, u = 1 - Math.abs(d) / over; out += much * u * u; slope += much * 2 * u / (d <= 0 ? over : -over); }
+    return [out, slope];
+  };
+  const first = late(0)[0], secs = plain(cells + late(cells)[0] - first);
+  /** @type {(p: number) => number} */
+  const at = p => { const n = Math.floor(p / cells), q = p - n * cells; return n * secs + plain(q + late(q)[0] - first); };
+  return { secs, at,
+    bpm: p => { const q = p - Math.floor(p / cells) * cells, [l, slope] = late(q), x = q + l - first; return 15 / (len(seg(Math.floor(x)), x) * (1 + slope)); },
+    step: t => {
+      const n = Math.floor(t / secs), want = unplain(clamp(t - n * secs, 0, secs));
+      let lo = 0, hi = cells, q = Math.min(want, cells);
+      for (let i = 0; i < 60 && breaths.length; ++i) {
+        const [l, slope] = late(q), off = q + l - first - want;
+        if (off > 0) hi = q; else lo = q;
+        if (Math.abs(off) < 1e-11) break;
+        q -= off / (1 + slope); if (q < lo || q > hi) q = (lo + hi) / 2;
+      }
+      return n * cells + q;
+    } };
 };
 // internals the sound engine shares
 M._internal = { W_NOISE, W_METAL, W_TABLE, SYNC_BEATS, LFO_DIV_BEATS, DIV_STEPS, ECHO_BEATS, PH, synthSample, lfoValue, vowelArc, lfo, route };

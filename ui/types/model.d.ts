@@ -403,7 +403,9 @@ interface S88Model {
   // LFO shapes
   lfoShapeAt(shape: number, p: number, L?: Partial<Lfo> | null): number;
   TEMPO_TO: string[];
-  tempoMap(song: { bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[]; swell?: number; sections?: { bars?: number; repeat?: number }[] }): TempoMap | null;
+  /** the breaths of a score's players: [[step, how many sixteenths late]] */
+  breathsOf(song: { play?: { amount?: number; phrases?: number[] } | null }, cells: number): number[][];
+  tempoMap(song: { play?: { amount?: number; phrases?: number[] } | null; bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[]; swell?: number; sections?: { bars?: number; repeat?: number }[] }): TempoMap | null;
   lfoPicture(L: Partial<Lfo> & { shape: number }, cycles: number, pts: number): number[];
 
   /** the band composer (ui/stellate.js; band.d.ts), once it has loaded */

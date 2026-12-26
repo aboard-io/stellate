@@ -49,12 +49,14 @@ Table: Commands on this page
 | [`song.mode`](#song-mode) | Moves the song into another scale on the same key, with its chords and its notes. |
 | [`song.modulate`](#song-modulate) | Moves the song to another key or scale, with its chords and its notes. |
 | [`song.name`](#song-name) | Sets the name of the song. |
+| [`song.player`](#song-player) | How much the players shape a score: the tune in front, phrases that rise and fall and end, long notes that live. 0 plays exactly what is written. |
 | [`song.put`](#song-put) | Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. |
 | [`song.scale`](#song-scale) | Sets the scale of the song. |
 | [`song.swell`](#song-swell) | Makes every bar breathe: above 0 its first half goes faster and its second half slower, and below 0 the other way. |
 | [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
 | [`song.tapTempo`](#song-taptempo) | Call once on each beat. |
 | [`song.tuning`](#song-tuning) | Chooses the tuning of the whole song from the list that comes with STELLATE. |
+| [`song.zoom`](#song-zoom) | Makes the bars of the song wider or narrower. |
 | [`tempo.clear`](#tempo-clear) | Makes the tempo one all through: it takes away every point of the curve and the swell. |
 | [`tempo.point`](#tempo-point) | Puts a point on the tempo curve: the tempo at a bar. |
 | [`tempo.pointDel`](#tempo-pointdel) | Takes a point out of the tempo curve. |
@@ -1039,6 +1041,22 @@ song.name: was "UNTITLED", now "NIGHT TRAIN"
 
 See also: [`file.rename`](cmd-song.md#file-rename).
 
+## song.player
+
+```text
+song.player value=NUMBER
+```
+
+How much the players shape a score: the tune in front, phrases that rise and fall and end, long notes that live. 0 plays exactly what is written.
+
+Table: Arguments of song.player
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes | 0 to 100 | 50 |  |
+
+See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.name`](cmd-song.md#song-name), [`song.put`](cmd-song.md#song-put), [`song.scale`](cmd-song.md#song-scale).
+
 ## song.put
 
 ```text
@@ -1182,6 +1200,26 @@ song.tuning: added a map
 ```
 
 See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md).
+
+## song.zoom
+
+```text
+song.zoom by=NUMBER
+```
+
+Makes the bars of the song wider or narrower. The tab Movement of a track goes with it.
+
+Table: Arguments of song.zoom
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `by` | number | Yes |  |  | How many times as wide. 2 is twice as wide, 0.5 half, and 0 shows the whole song. |
+
+Needs: the page, open.
+
+This command has no example here. It needs the page, which it moves.
+
+See also: [`go.zoom`](cmd-view.md#go-zoom).
 
 ## tempo.clear
 

@@ -7,6 +7,7 @@
 #define S88_TEST_RT_ALLOC_GUARD_IMPL
 #include "s88_test_kit.h"
 #include "../src/stellate88/Studio.h"
+#include "../src/stellate88/Performer.h"
 #include "../src/stellate88/Tempo.h"
 #include <algorithm>
 #include <cmath>
@@ -187,6 +188,55 @@ int main() {
         if (from < 2.5) check(on.size() == 1 && on[0].b1 == 60 && std::fabs(double(on[0].at) - 0.39 * 0.125 * SR) < 300, "a late eighth still to come is heard, once");
         else check(on.empty(), "one that has gone by is not");
     }
+    // ---------------------------------------------------------------- a host goes to a place: what sounded before it is over, what is still to sound is heard
+    {
+        const auto from = [&](const std::string& text, double at, double place) { // (played from the top to `at`, then from `place`: the attacks after the jump, in sixteenths)
+            Rig r(text);
+            const double block = 64 / (0.125 * SR);
+            for (double p = 0; p < at - 1e-9; p += block) { r.e().setHostClock(true, 120, p); r.run(64, { 64 }); }
+            const long f0 = r.frame;
+            for (double p = place; p < place + 1.5; p += block) { r.e().setHostClock(true, 120, p); r.run(64, { 64 }); }
+            std::string s;
+            for (const Ev& x : r.only(0x90)) if (x.at >= f0) { char b[40]; std::snprintf(b, sizeof b, " %d@%.2f", x.b1, place + double(x.at - f0) / (0.125 * SR)); s += b; }
+            return s;
+        };
+        const auto is = [&](const std::string& got, const std::string& want, const std::string& what) { check(got == want, what + ":" + got); };
+        is(from(lone(n4(3, 60, 1), "\"groove\":-100,", 50, 16, 16), 8, 2.75), "", "a track half a sixteenth early: step 3 sounded at 2.5, and not again from 2.75");
+        is(from(lone(n4(3, 60, 1), "\"groove\":-100,", 50, 16, 16), 8, 2.25), " 60@2.50", "from 2.25 it is still to come");
+        is(from(lone(n4(3, 60, 1), "\"groove\":-100,", 50, 16, 16), 8, 3), " 60@3.00", "and from the very place it is written at it is played at once");
+        is(from(lone(n4(4, 60, 1, -40), "", 50, 16, 16), 8, 3.75), "", "a note's own offset, early");
+        std::string roll = n4(15, 60, 1, 40);
+        roll.insert(roll.size() - 1, ",\"r\":4");
+        is(from(lone(roll, "", 50, 16, 32), 8, 16), " 60@16.15", "a roll that runs over the bar's end: its last stroke is heard from the next bar");
+        // (and loose with the time: from any place, only what the song without the jump has there)
+        std::string all;
+        for (int s = 0; s < 32; ++s) all += (s ? "," : "") + n4(s, 40 + s, 1, s % 3 * 20 - 20);
+        const std::string loose = lone(all, "\"human\":100,\"groove\":-60,", 50, 16, 32);
+        Rig whole(loose);
+        for (double p = 0; p < 24; p += 64 / (0.125 * SR)) { whole.e().setHostClock(true, 120, p); whole.run(64, { 64 }); }
+        int wrong = 0, places = 0;
+        for (double place = 6.125; place < 20; place += 0.375) {
+            if (std::fabs(place - std::round(place)) < 1e-9) continue;
+            std::string want;
+            for (const Ev& x : whole.only(0x90)) { const double p = double(x.at) / (0.125 * SR); if (p >= place - 1e-6 && p < place + 1.45) want += " " + std::to_string(x.b1); }
+            std::string got = from(loose, 2, place), keys;
+            for (size_t i = got.find(' '); i != std::string::npos; i = got.find(' ', i + 1)) { const size_t z = got.find('@', i); if (std::stod(got.substr(z + 1)) < place + 1.45) keys += got.substr(i, z - i); }
+            ++places; wrong += keys != want;
+            if (keys != want) std::printf("     from %g:%s, not%s\n", place, keys.c_str(), want.c_str());
+        }
+        check(wrong == 0, "a loose track from " + std::to_string(places) + " places between the steps: the notes the song has from there (" + std::to_string(wrong) + " wrong)");
+    }
+    // ---------------------------------------------------------------- a render that ends where the song does has none of the next pass
+    for (const int end : { 0, 16 }) {
+        Rig r(lone(n4(0, 60, 1, -20) + "," + n4(8, 62, 1), "", 50, 16, 16));
+        Command c { Command::Play };
+        c.a = end;
+        r.st.command(c);
+        r.run(long(2 * SR), { 128 });
+        std::string s;
+        for (const Ev& x : r.only(0x90)) { char b[40]; std::snprintf(b, sizeof b, " %d@%.1f", x.b1, double(x.at) / (0.125 * SR)); s += b; }
+        check(s == (end ? " 60@0.0 62@8.0" : " 60@0.0 62@8.0 60@15.8"), std::string(end ? "PLAY to sixteenth 16: the early first note is the first pass's alone:" : "PLAY on and on: the next pass's early note sounds before the bar:") + s);
+    }
     // ---------------------------------------------------------------- however far the swing, no note ends before it starts
     {
         bool ends = true, any = true;
@@ -325,6 +375,79 @@ int main() {
         for (size_t k = 16; k < 48 && bars; k += 16) bars = on[k].at == long(SR * 2) * long(k / 16);
         if (bars) bent = on[8].at > 48000 + 2000 && on[8].at < 48000 * 1.5;
         check(bars && bent, "a scene looping with a swell: its bars two seconds each at 120, the middle of them late");
+    }
+    // ---------------------------------------------------------------- the breaths of a score's players
+    {
+        TempoMap m;
+        m.makeSteady(0, 256);
+        m.breathe({ { 32, .34 }, { 64, .55 }, { 65, .34 }, { 65, .34 }, { 67, 1.1 }, { 256, 3 } });
+        double back = 0, least = 9;
+        for (double p = -30; p < 600; p += 0.113) { back = std::max(back, std::fabs(m.place(m.at(p)) - p)); least = std::min(least, m.at(p + .01) - m.at(p)); }
+        check(back < 1e-9 && least > .02, "time never turns back, however near the breaths, and the place at a place's time is the place (" + say(back) + ", " + say(least) + ")");
+        check(std::fabs(m.at(32) - 32.34 * 15) < 1e-9 && std::fabs(m.at(48) - 48 * 15) < 1e-9, "all are late together at a breath, and on time again after it");
+        check(std::fabs(m.at(256) - 259 * 15) < 1e-9 && std::fabs(m.at(300) - m.at(256) - m.at(44)) < 1e-9, "the last breath makes the song longer, and each pass begins as the first");
+    }
+    { // what is written at one place is one stroke, decided by its first note: a chord under a slur
+        Performer p;
+        const auto at = [](double place, uint8_t join) { Throw d { 12345, .4f, 8, place }; d.join = join; return d; };
+        (void)p.press(0, 48000, 1, 0, 69, .7f, false, false, at(0, JOIN_ANY));
+        const Gesture one = p.press(24000, 48000, 1, 1, 71, .7f, true, false, at(4, JOIN_SLUR));
+        const unsigned strokes = p.count;
+        const Gesture two = p.press(24000, 48000, 1, 2, 76, .7f, true, false, at(4, JOIN_SLUR));
+        check(p.count == strokes && two.connection == one.connection && two.connection > 0 && two.stroke == one.stroke && two.hit.carry == one.hit.carry, "a chord under a slur is one step of the bow");
+    }
+    // a tune with a phrase every bar and a half, a kit and a recording beside it, all leaving on MIDI
+    const auto scored = [&](int amount, const std::string& phrases, double len = 1, int human = 0, const std::string& more = "") {
+        std::string notes, hits;
+        for (int s = 0; s < 64; ++s) { notes += (s ? "," : "") + n4(s, 40 + s % 40, len); if (s % 2 == 0) hits += (s ? "," : "") + n4(s, 36, 1); }
+        return "{\"v\":4,\"name\":\"C\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":80," + more + "\"play\":{\"amount\":" + std::to_string(amount) + ",\"phrases\":[" + phrases + "],\"tune\":[[0,0]]},\"tracks\":["
+               "{\"name\":\"LEAD\",\"level\":100,\"human\":" + std::to_string(human) + ",\"midiPort\":1,\"midiOutCh\":1,\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + notes + "]}]},"
+               "{\"name\":\"KIT\",\"mode\":3,\"level\":100,\"midiPort\":1,\"midiOutCh\":10,\"kit\":[{\"note\":36}],\"patterns\":[{\"name\":\"A\",\"len\":64,\"notes\":[" + hits + "]}]}],"
+               "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],"
+               "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
+    };
+    {
+        const std::string arches = "0,10,24,30,48,60,64,64";
+        Rig r(scored(50, arches));
+        r.e().clockOutMask = 1;
+        r.play();
+        const long whole = std::lround(65.5 * 0.125 * SR);
+        r.run(whole * 2 - 64, { 128 });
+        std::vector<Ev> tune, kit, ticks;
+        for (const Ev& x : r.got) { if (x.b0 == 0xF8) ticks.push_back(x); else if ((x.b0 & 0xF0) == 0x90) ((x.b0 & 15) == 0 ? tune : kit).push_back(x); }
+        long apart = 0, off = 0;
+        for (size_t k = 0; k < kit.size() && 2 * k < tune.size(); ++k) apart = std::max(apart, std::labs(kit[k].at - tune[2 * k].at));
+        for (size_t k = 0; k < tune.size() && 6 * k < ticks.size(); ++k) off = std::max(off, std::labs(ticks[6 * k].at - tune[k].at));
+        check(tune.size() == 128 && kit.size() == 64 && apart == 0, "the drums breathe with the tune (at most " + std::to_string(apart) + " samples apart)");
+        check(ticks.size() >= 768 && off <= 1, "and so does the MIDI clock (" + std::to_string(off) + ")");
+        check(tune.size() == 128 && std::fabs(double(tune[24].at) - 24.34 * 0.125 * SR) < 2, "a phrase begins a third of a sixteenth late");
+        bool same = tune.size() == 128;
+        for (size_t k = 0; same && k < 64; ++k) same = tune[k + 64].at == tune[k].at + whole && tune[k + 64].b2 == tune[k].b2;
+        check(same, "the second time round is played as the first, its phrases, its weight and its time");
+    }
+    {
+        bool ends = true, any = true;
+        for (const std::string& near : { std::string("0,0,2,2,4,4,6,6,32,40,64,64"), std::string("0,0,5,5,5,5,5.5,5.5,6,6,6,6,64,64") }) for (const double len : { 0.04, 1.0 }) {
+            const auto h = heard(scored(100, near, len, 60), 15, { 64, 1000 });
+            any = any && h.size() >= 60;
+            for (const Heard& x : h) if (x.on < 58) ends = ends && x.off > x.on;
+        }
+        check(any && ends, "short phrases, and two that begin at one place: still no note ends before it starts");
+        Rig a(scored(0, "0,10,24,30,48,60,64,64")), b(scored(0, "")); // (AMOUNT 0: nobody waits)
+        for (Rig* r : { &a, &b }) { r->play(); r->run(SR * 9, { 128 }); }
+        check(a.got == b.got && a.out == b.out, "at SCORE PLAYER 0 nobody waits");
+        Rig h(scored(50, "0,10,24,30,48,60,64,64")); // (a host leads: its time is the one time)
+        std::vector<Ev> on;
+        for (int k = 0; k < 400; ++k) { h.e().setHostClock(true, 120, double(k) * 256 / (0.125 * SR)); h.run(256, { 256 }); }
+        on = h.only(0x90);
+        bool with = on.size() > 20;
+        for (const Ev& x : on) with = with && std::fabs(std::remainder(double(x.at), 0.125 * SR)) < 2;
+        check(with, "under a host's clock the notes keep the host's time");
+    }
+    // ---------------------------------------------------------------- a slowing inside a bar, as a score's reader writes it
+    {
+        const auto h = heard(lone(n4(0, 60, 1) + "," + n4(8, 62, 1) + "," + n4(12, 64, 1) + "," + n4(15, 65, 1), "", 50, 16, 16, 120, "\"tempo\":[{\"bar\":0,\"bpm\":120},{\"bar\":0.5,\"bpm\":60},{\"bar\":0.75,\"bpm\":30}],"), 14, { 128 });
+        check(h.size() >= 4 && near(h[1].on, 8) && near(h[2].on, 16) && near(h[3].on, 28), "points inside a bar are where they are written, with no road said");
     }
     // ---------------------------------------------------------------- an older song, and a host
     {

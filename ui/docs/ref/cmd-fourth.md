@@ -6,7 +6,7 @@ The Fourth Hand is a watch that plays. Pins on two wheels lift steel tongues on 
 
 [The Fourth Hand](#lab:fourth-hand) is in the song, or it is a track's instrument.
 
-Its tongues share one mounting on springs. A loud pin lifts the whole comb, so a quiet pin at the same moment bends its tongue less, or misses it. `fourth.set control="comb.held" value=1` clamps the comb, and the lost notes come back.
+Its tongues share one mounting on springs. A loud pin lifts the whole comb. A quiet pin at the same moment then bends its tongue less, or misses it. `fourth.set control="comb.held" value=1` clamps the comb, and the lost notes come back.
 
 Table: Commands on this page
 
@@ -186,7 +186,7 @@ Table: Arguments of fourth.print
 
 Needs: a pin that is heard, and room for two tracks.
 
-This command has no example here. It asks the sound engine what will happen, and the machine that makes this page has none.
+This command has no example here. It asks the sound engine for its result, and the machine that makes this page has none.
 
 See also: [`fourth.keep`](cmd-fourth.md#fourth-keep).
 

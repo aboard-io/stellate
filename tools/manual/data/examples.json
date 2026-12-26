@@ -2296,5 +2296,26 @@
  },
  "zone.vlo": {
   "src": "zone.add\nzone.vlo z=0 value=88"
+ },
+ "cell.move": {
+  "src": "cell.move t=5 at=0 to=1"
+ },
+ "cell.repeat": {
+  "src": "cell.repeat t=5 at=0"
+ },
+ "cell.trim": {
+  "src": "cell.trim t=5 at=0 to=2"
+ },
+ "cell.split": {
+  "src": "cell.split t=5 at=1"
+ },
+ "cell.clear": {
+  "src": "cell.clear t=5 at=0"
+ },
+ "cell.copy": {
+  "src": "cell.copy t=5 at=0"
+ },
+ "cell.paste": {
+  "src": "cell.copy t=5 at=0\ncell.paste t=5 at=4"
  }
 }

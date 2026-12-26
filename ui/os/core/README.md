@@ -77,13 +77,9 @@ headless (`tests/core.test.mjs`).
 - **`S88TapeHeads`** is what can be wrong with a head of the Tape Table and how each looks (docs/TAPE-HEADS.md): the settings and
   their starting points, and its shapes, as numbers.
 - **`S88TapePath`** is the way of the Tape Table's tape (docs/TAPE-TABLE.md): one closed line, threaded and pulled tight round its posts
-  and logs, over its hooks, and never through anything. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `settle(things)`. The commands and the picture share it.
-- **`S88TapeGround`** is the Tape Mountain's ground (docs/TAPE-MOUNTAIN.md): how high it is anywhere, and the tape's path over
-  it, slope counted. `ground(hill, x, y)`, `on(hill)`, `grow`, `over`, `faces`.
+  and logs, over its hooks, and never through anything. `solve(things)`, `point(path, s)`, `nearest(path, x, y)`, `clear(table, was)`. The commands and the picture share it.
 - **`S88TapeTime`** is the Tape Table in time: the stretches of the loop as lengths of music, and a head kept so many sixteenths after
   another, by where it stands.
-- **`S88TapeWalk`** is how its rabbits get from place to place: `way` round what stands there, `walk`, `round` and `push` (a cart,
-  and the rabbit behind it) as rows of seconds, x, y and the way they face, and `at(leg, seconds)`. The engine follows the rows.
 - **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,
   wires and groups, each box a line of the script; `layout(graph, width)`, where they go in a column. No drawing here.
 - **`S88PNG`**: the song as a floppy PNG: `exportSong`, `importSong`, the picture, `deflate` and `inflate`.

@@ -45,6 +45,8 @@ interface BandCycle { id: string; name: string; by: string; meter: any; steps: n
 interface BandGenre {
   motion?: { m: number; type: string; low: number; high: number }[];
   tradition?: string; score?: string; tuning?: Tuning; practice?: string;
+  /** how its players play (ui/generators/played.js), one word for all of them or one for each seat */
+  played?: Partial<Record<'repeats' | 'dynamics' | 'accents' | 'strums' | 'room', string | Record<string, string>>>;
   /** how its tunes are made: the melody engine's parameters (melody.js); seed: the tune's own dice */
   melody?: { style?: string; seed?: number; [parameter: string]: unknown };
   /** the other generators' parameters: the bass line, how chords are struck, the drummer, a rapper's flow */
@@ -206,6 +208,10 @@ interface BandNote {
   slideNext?: number; crash?: number; ghost?: number;
   /** what is sung on it, in a chant */
   tok?: string;
+  /** a stroke the hand damps as it is struck (ensemble.js, strummed): taken off again when the pattern is whole */
+  hush?: number;
+  /** the tune, given to a player who is not the lead (ensemble.js, handed): it is held as written, and does not ring on */
+  tune?: number;
 }
 /** a member's bar: its notes and its word (THEME AGAIN GROWS ...) */
 interface BandPart { notes: BandNote[]; w: string }
@@ -340,7 +346,7 @@ interface BandSong extends SongData {
   clips?: unknown; loop?: unknown;
 }
 /** a note of a pattern in a band's song: its length and velocity always there (writeMember's; the schema's) */
-type BandPatternNote = Note & { l: number; v: number };
+type BandPatternNote = Note & { l: number; v: number; hush?: number };
 /** a SUB of a band's pattern */
 interface BandSub { s: number; len: number; lo: number; hi: number; sel?: number; vars: { rep: number; notes: BandPatternNote[] }[]; type?: SubTypeId; life?: SubLifeData }
 interface BandPattern extends Pattern { notes: BandPatternNote[]; subs?: BandSub[] }

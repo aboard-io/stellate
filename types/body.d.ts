@@ -13,6 +13,8 @@ export interface Open {
   scroll: 'none' | 'x' | 'y' | 'both';
   /** whether it has a scale of its own. A pinch in it then changes that, and not the map */
   zoom?: 'none' | 'x' | 'both';
+  /** false: coming near it on a map, or a press there, goes to it like any folder. Only a command opens it */
+  near?: boolean;
   /** Fills the box. It is called once, and the box stays the same element until `close`.
    * A drag that is the body's own calls `preventDefault` in `pointerdown` */
   mount(box: HTMLElement, thing: Thing, ctx: BodyHost, was: { kept: Json | undefined }): Body | void;

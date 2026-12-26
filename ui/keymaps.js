@@ -1,4 +1,4 @@
-// Customizable pro keymaps (Stellate, Logic, Ableton) + user overrides + ARIA live status announcements.
+// Customizable pro keymaps (our own, and two that hands may know from elsewhere) + user overrides + ARIA live status announcements.
 // Zero dependencies. Works in browser (window.S88Keymaps) and Node (module.exports).
 (function (root) {
 'use strict';
@@ -25,7 +25,7 @@ const PRESETS = {
     'drawer.toggle': '',
     'drawer.notes': '',
   },
-  logic: {
+  pencil: {
     'transport.toggle': 'space',
     'transport.rewind': 'enter',
     'transport.loop': 'c',
@@ -43,7 +43,7 @@ const PRESETS = {
     'drawer.toggle': 'x',
     'drawer.notes': 'p',
   },
-  ableton: {
+  classic: {
     'transport.toggle': 'space',
     'transport.rewind': 'home',
     'transport.loop': 'cmd+l',

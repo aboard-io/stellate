@@ -276,11 +276,18 @@ This index lists every function, library function, command and block word of SPL
 - [carrying](lib-hear.md#carrying), The hear library
 - [carrying](lib-signs.md#carrying), The signs library
 - [ceil](functions.md#ceil), Built-in functions
+- [cell.clear](cmd-pattern.md#cell-clear), Pattern and note commands
+- [cell.copy](cmd-pattern.md#cell-copy), Pattern and note commands
 - [cell.copyNotes](cmd-pattern.md#cell-copynotes), Pattern and note commands
 - [cell.editNotes](cmd-pattern.md#cell-editnotes), Pattern and note commands
+- [cell.move](cmd-pattern.md#cell-move), Pattern and note commands
 - [cell.newNotes](cmd-pattern.md#cell-newnotes), Pattern and note commands
 - [cell.pad](cmd-pattern.md#cell-pad), Pattern and note commands
+- [cell.paste](cmd-pattern.md#cell-paste), Pattern and note commands
+- [cell.repeat](cmd-pattern.md#cell-repeat), Pattern and note commands
 - [cell.set](cmd-pattern.md#cell-set), Pattern and note commands
+- [cell.split](cmd-pattern.md#cell-split), Pattern and note commands
+- [cell.trim](cmd-pattern.md#cell-trim), Pattern and note commands
 - [cello](lib-euro-units.md#cello), The euro-units library
 - [chain](lib-instrument.md#chain), The instrument library
 - [chain](lib-presets.md#chain), The presets library
@@ -2751,12 +2758,14 @@ This index lists every function, library function, command and block word of SPL
 - [song.mode](cmd-song.md#song-mode), Song and file commands
 - [song.modulate](cmd-song.md#song-modulate), Song and file commands
 - [song.name](cmd-song.md#song-name), Song and file commands
+- [song.player](cmd-song.md#song-player), Song and file commands
 - [song.put](cmd-song.md#song-put), Song and file commands
 - [song.scale](cmd-song.md#song-scale), Song and file commands
 - [song.swell](cmd-song.md#song-swell), Song and file commands
 - [song.swing](cmd-song.md#song-swing), Song and file commands
 - [song.tapTempo](cmd-song.md#song-taptempo), Song and file commands
 - [song.tuning](cmd-song.md#song-tuning), Song and file commands
+- [song.zoom](cmd-song.md#song-zoom), Song and file commands
 - [songlength](lib-genres.md#songlength), The genres library
 - [sort](functions.md#sort), Built-in functions
 - [sound](lib-matrix.md#sound), The matrix library

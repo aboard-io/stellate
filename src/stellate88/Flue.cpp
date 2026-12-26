@@ -55,6 +55,12 @@ const Kin KIN[4] = {
     { 4, 1.3, .8, 3, { .6736f, .0668f }, { 1.711f, 4.631f }, { .1201f, .1089f }, { 2.587f, 3.112f }, { .1072f, 1.114f }, { .8363f, .5135f }, { .4484f, 1.409f }, { .02f, .02f }, { .003f, .003f }, { .03f, .03f }, { .5f, .5f }, { -1.5f, 15.f }, { 2.f, 2.f } },
     { 2, 1.6, .8, 0, { .375f, .375f }, { 2, 2 }, { .12f, .12f }, { 2, 2 }, { .3f, .3f }, { .4f, .4f }, { 1, 1 }, { .078f, .078f }, { .0242f, .0242f }, { 0, 0 }, { 0, 0 }, { 0, 0 }, { -2.4f, -2.4f } }, // (a duct aims it for the player: it speaks at once)
 };
+// The flute breathes as the ney does: most of its breath goes into the pipe and sounds with the note, a gust of it comes ahead of
+// the tone, a soft note has the larger share, and a low one takes its time. (It was a hiss straight to the ear that grew as the
+// square of the breath: as much at a note's start as in its middle, and little of it heard as a player's.) By the recorded
+// flute's measure, docs/WIND.md 20; the names are Kin's
+struct Blown { double gust; fitted::Line rise, air, bore, hush; };
+constexpr Blown FLUTE_BREATH { 6, { 1.5f, .4f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f } };
 constexpr radiation::Table KIN_RAD[4] = {
     { 4, 2.2f, { { 1, 420.f, .3f, .7f }, { 2, 5500.f, -1.8f, .7f }, { 0, 677.f, 7.8f, .9f }, { 0, 1623.f, 1.f, 1.1f } } },
     { 4, 3.7f, { { 1, 420.f, -4.2f, .7f }, { 2, 5500.f, -.5f, .7f }, { 0, 1077.f, 2.3f, .9f }, { 0, 2129.f, -.1f, 1.1f } } },
@@ -79,7 +85,7 @@ struct Flue {
     float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
     float puff = 0; double puffHz = 0; // (a cavity's first push)
     float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
-    float vPh = 0, fPh = 0, vHz = 5, bend = 0, pulse = 0, vibEnv = 0, kVib = 0.0001f;
+    float vibWait = .25f, vPh = 0, fPh = 0, vHz = 5, bend = 0, pulse = 0, vibEnv = 0, kVib = 0.0001f;
     Biquad cav, air, small, hiss;
     Rng rng;
     radiation::Radiator radi;
@@ -124,11 +130,12 @@ void control(Mem m, const Ctl& c, bool first) {
     S.played = c.played;
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
+    const Blown* flute = S.model == 0 ? &FLUTE_BREATH : nullptr;
     const double fTJ = FITP("tj", own(&Kin::tj, fitted::FLUE_TJ)), fOff = FITP("off", own(&Kin::off, fitted::FLUE_OFF)), fFJ = FITP("fj", own(&Kin::fj, fitted::FLUE_FJ));
     const double fFC = FITP("fc", own(&Kin::fc, fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
     S.pipe.jg = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.pipe.kv = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
     S.mixE = float(FITP("mixe", own(&Kin::mixe, fitted::FLUE_MIXE))); S.xi = float(FITP("xi", fit(fitted::FLUE_XI)));
-    const double fNJ = FITP("nj", own(&Kin::jet, fitted::FLUE_NJ)), fND = (S.model == 4 ? .7 : 1) * FITP("nd", own(&Kin::air, fitted::FLUE_ND)) /* (the shakuhachi's lowest notes, loud, were a fifth air) */, fCh = (kin ? kin->chiff : 1) * FITP("chiff", fit(fitted::FLUE_CHIFF));
+    const double fNJ = FITP("nj", own(&Kin::jet, fitted::FLUE_NJ)), fND = (S.model == 4 ? .7 : 1) * FITP("nd", flute ? fitted::at(flute->air, fx) : own(&Kin::air, fitted::FLUE_ND)) /* (the shakuhachi's lowest notes, loud, were a fifth air) */, fCh = (kin ? kin->chiff : 1) * FITP("chiff", fit(fitted::FLUE_CHIFF));
     // ---- the player
     const float vel = clip(c.vel, 0, 1), share = .32f + .864f * vel; // (1 at velocity 100)
     const float B = clip(c.pos, 0, 1) / 0.8f;                         // (BREATH 102: as fitted)
@@ -138,12 +145,12 @@ void control(Mem m, const Ctl& c, bool first) {
     S.nzT = clip(o.breath / 100, 0, 1) / 0.3f;                         // (NOISE 30: as fitted)
     S.nj = float(fNJ); S.nd = float(fND);
     // (blown harder, the tone gains on its breath: in the recorded flutes the loud notes are never the noisier)
-    const double hush = kin ? s88m::pow(double(share), -fitted::at(kin->hush, fx)) : 1;
-    S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
-    S.gust = float(FITP("gust", kin ? kin->gust : 0));
+    const double hush = kin || flute ? s88m::pow(double(share), -fitted::at(kin ? kin->hush : flute->hush, fx)) : 1;
+    S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : flute ? fitted::at(flute->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
+    S.gust = float(FITP("gust", kin ? kin->gust : flute ? flute->gust : 0));
     S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);
-    S.vibT = clip(c.posZ, 0, 1);
-    S.vHz = H.vib; S.bend = H.bend;
+    S.vibT = clip(c.posZ * c.shakeDeep, 0, 1); S.vibWait = c.shakeWait;
+    S.vHz = H.vib * c.shakeRate; S.bend = H.bend;
     // ---- the pipe
     const double hz = (c.hz < 12 ? 12 : c.hz > 8000 ? 8000 : c.hz) * size, T = sr / hz;
     const double up = 12 * s88m::log2(hz / 440) + 69 - H.low;
@@ -166,7 +173,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
         S.tongue = TG; S.seed = c.gesture();
         // (a flute's lips find the note as the breath builds; a duct is always aimed, and speaks in half the time)
-        S.ease = float((kin ? kin->rise : 1) * FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
+        S.ease = float((kin ? kin->rise : flute ? fitted::at(flute->rise, fx) : 1) * FITP("ease", row == 2 || row == 3 || row == 5 ? .4 : 1)) * (2.2f + 6.f * (1 - vel) * (1 - vel));
         S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
         S.tHold = 0.004 + 0.008 * TG;
         S.tauK = rate(0.002 + 0.010 * (1 - TG));
@@ -210,7 +217,7 @@ float core(Flue& S, float* b, float pm) {
     tongueAway(S);
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
     // ---- the breath: its pulse (after a moment), its small wander, the tongue
-    S.vibEnv += ((S.held && S.t > 0.25 ? 1.f : 0.f) - S.vibEnv) * S.kVib;
+    S.vibEnv += ((S.held && S.t > double(S.vibWait) ? 1.f : 0.f) - S.vibEnv) * S.kVib;
     S.vPh += S.vHz * dt; if (S.vPh >= 1) S.vPh -= 1;
     S.pulse = S.vib / (S.vib + .35f) * S.vibEnv * s88m::sin(2 * float(PI) * S.vPh); // (a little goes far, and it never runs wild)
     const float pulse = S.pulse;
@@ -232,7 +239,7 @@ float core(Flue& S, float* b, float pm) {
         // (the breath over the edge: in step with the tone, with a little ahead of it, and most of it goes into the pipe,
         // which sounds it as it does the note. White and straight to the ear, growing as the square, it was static)
         const float t = S.nz * u * (ur + S.gust * S.swell) * S.hiss.run(S.rng.bi());
-        S.swell *= S.swellK; wash = S.bore * t; hiss = S.nd * t;
+        S.swell = snap0(S.swell * S.swellK); wash = S.bore * t; hiss = S.nd * t;
     } else hiss = (S.nd * S.nz + 0.25f * burst * S.nd) * u * u * S.hiss.run(S.rng.bi());
     const float dp = wash + S.pipe.push(b, S.w, u, jd, S.off + (S.nj * S.nz * (1 + 3 * burst) + 0.5f * burst) * eddy);
     // ---- the air column answers

@@ -792,7 +792,7 @@ M.looper = { sel: 0, cc: 80, learn: false, loops: [emptyLoop(), emptyLoop(), emp
 // THE TAPE TABLE (docs/TAPE-TABLE.md): M.tapeTable as the status says it ({state EMPTY ARMED REC PLAY, dub, laps, speed, pos,
 // done, left, later, whole, dry, heads, turns, swings, taking, moves, knocks, melt, flicked, rocked, tape}); M.onTapeTable: the commands', each status. M.tableSnapshot():
 // the tape as worn as it is, kept as a take, to be saved with the song (its song.tapeTable.tape)
-M.tapeTable = { state: 'EMPTY', dub: false, frames: 0, steps: 0, laps: 0, speed: 0, pos: 0, done: 0, input: 0, peak: 0, left: 1, later: 0, whole: 0, dry: false, heads: [0, 0, 0, 0], headAt: [0, 0, 0, 0], turns: [], swings: [], taking: [], moves: [], knocks: [], melt: [], works: [], flicked: 0, rocked: 0, night: null, when: 0 };
+M.tapeTable = { state: 'EMPTY', dub: false, frames: 0, steps: 0, laps: 0, speed: 0, pos: 0, done: 0, input: 0, peak: 0, left: 1, later: 0, whole: 0, dry: false, heads: [0, 0, 0, 0], turns: [], swings: [], taking: [], moves: [], knocks: [], melt: [], works: [], flicked: 0, rocked: 0, when: 0 };
 M.onTapeTable = null;
 M.tableSnapshot = async song => {
   if (!song || !song.tapeTable) return;
@@ -1335,12 +1335,16 @@ M.io = {
       if (hidden()) pause();
       else if (w.engineId < 0) start().catch(console.error);
     };
+    // (another engine is heard, a larger buffer's or one made again after a failure: it is asked in turn)
+    const again = () => { ++generation; watchersByEngine.delete(w.engineId); w.engineId = -1; start().catch(console.error); };
+    if (web) web.addEventListener('s88renewed', again);
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', visibility);
     visibility();
     return () => {
       if (w.stopped) return;
       w.stopped = true;
       watchersByLocal.delete(localId);
+      if (web && web.removeEventListener) web.removeEventListener('s88renewed', again);
       if (typeof document !== 'undefined') document.removeEventListener?.('visibilitychange', visibility);
       pause();
       syncStaleTimer();

@@ -34,7 +34,7 @@ Table: The bar of a rack
 | --- | --- |
 | The name of the patch | Shows the patches of this rack, to choose another. |
 | **Track** | Chooses the track that has the rack. |
-| **Modules** or **Add a module** | Shows the modules that you can add. |
+| **Modules** | Shows the modules that you can add. |
 | **Case** | Sets the size of the case and its power supply. |
 | **Save** | Keeps the rack under a name, and shows it as a script. |
 | **Cube** | Puts eight patches of the rack on the corners of a [cube](cubes.md). The rack then plays a mixture of them. |
@@ -47,7 +47,7 @@ Table: The bar of a rack
 | **Juice** | Adds what a real rack does to a sound: drive, a fuller bass and oscillators that drift. |
 | **Start again** | Puts the patch back as it came. |
 
-A rack in the style of the West Coast, such as West 208, opens its modules in a list with pictures. On a phone, everything after **Modules** is in **More**. While a module is chosen, the bar has the buttons that move it or take it out.
+A rack without a case, such as West 208, has no **Case** and no **Save**. Its list of modules opens at those of its own maker. On a phone, everything after **Modules** is in **More**. While a module is chosen, the bar has the buttons that move it or take it out.
 
 A rack with one fixed panel has fewer of these buttons.
 
@@ -81,13 +81,14 @@ The colours of the cables say what they carry: red for sound, yellow for a contr
 
 ## Adding and removing modules
 
-To add a module to a case:
+To add a module to a rack:
 
 1. Click **Modules**.
    A list of modules opens at the right.
 2. Click a kind, such as **Filters**, or write a word in **Find a module**.
+   **Enter** then adds the first module in the list.
 3. Click a module.
-   It goes into the first free place in the case, with no cables.
+   In a case it goes into the first free place. In a rack without a case it goes after the chosen module, or at the end. It has no cables.
 4. Click **Modules** again to close the list.
 
 To move a module or to take it out:

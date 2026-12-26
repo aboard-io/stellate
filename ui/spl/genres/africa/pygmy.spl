@@ -15,6 +15,7 @@ let genre = {
     sections: [{role: "verse", name: "One voice", bars: 4, with: ["lead"]}, {role: "verse", name: "Two voices", bars: 8, with: ["lead", "bass", "drums"]}, {role: "verse", name: "Three voices", bars: 8, with: ["lead", "bass", "chords", "drums"]}, {role: "chorus", name: "All the parts", bars: 16}, {role: "verse", name: "Thinning", bars: 8, with: ["drums", "chords", "voice", "counter"]}, {role: "chorus", name: "All the parts", bars: 16}, {role: "outro", name: "Into the trees", bars: 4, with: ["bass", "chords", "voice"]}],
   },
   practice: "interlock",
+  played: {repeats: {all: "varied", drums: "exact", percussion: "exact"}, dynamics: "gentle", accents: "even", room: "none"},
   dials: {leaps: 35, varies: 30, imitation: 20, layers: 0, cross: 0, touch: 62},
   drums: {
     clap: [0, 3, 6, 9],

@@ -91,7 +91,7 @@ inline void envStep(OpState& s, const Env& e, int n, float leak, double sr) {
         const float sus = e.s / 100;
         s.env += (sus - s.env) * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, e.d * sr / 1000)));
     } else if (s.st == 4) {
-        s.env -= s.env * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, (s.fast ? 12 : e.r) * sr / 1000)));
+        s.env -= s.env * float(1 - s.mEnv.exp(-4.6 * n / std::max(1.0, double(s.fast ? 12.f : std::max(e.r, s.ring)) * sr / 1000)));
         if (s.env < 2e-4f + leak) { s.env = 0; s.st = 0; s.done = true; }
     }
 }
@@ -326,12 +326,13 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     // during a held note without inventing a second note-on.
     if (!drum && !layer && (P0.player>0 || std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){
         return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK || o.type==OP_PHYS ||
-               o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT;
+               o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT || o.type==OP_HAND;
     })))
         v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,
-            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note), // (a line on a bow: one stroke, whatever string)
-            std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}));
+            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,note,uint8_t(flags>>NOTE_JOIN&3)), // (a line on a bow: one stroke, whatever string)
+            std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t,flags));
     v.gesture.neck=neck;
+    if (strokeLog != nullptr && strokeLog->size() < strokeLog->capacity()) strokeLog->push_back({ sampleClock + uint64_t(std::max(0, blockPos)), t, note, v.gesture.hit });
     struckNow(v); v.over = false;
     exprStart(v, false);
     v.gen = tr.nGenV > 0; // (a general voice destination: its own copy of the patch, from its first control block)
@@ -349,7 +350,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.drv = DrvState(); // ---- the music driver (section 24): its tables from the top, tick 0 on this sample
     if (P.drv.on) {
         v.drv.on = true;
-        v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own;
+        v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own; v.drv.chordBy[0] = int8_t(v.by);
         v.drv.nchord = 1;
         v.drv.cut0 = P.cut;
     }
@@ -359,6 +360,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.move = {};
     if (!drum && !layer) moveHand(v, P, v.pitch, true);
     if (!drum && !layer) { rt.lastPitch = note; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos)); rt.lastVoice = vi; }
+    v.muted = (flags & NOTE_MUTED) != 0;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glideFrom >= 0; v.struck = true; ++v.played;
     if (!layer) rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (layer ? 0.f : rt.accRun - 1)) : 0.f;
@@ -642,7 +644,7 @@ bool Engine::breathGoesOn(const Voice& v, const Patch& P, int flags) const {
     if (v.held) return true;
     if (how->soon > 0 && since(trk[size_t(v.t)].lastStartAt) > double(how->soon)) return false;
     const double gap = since(v.liftedAt);
-    return gap <= wind::GAP && s88m::exp(-4.6 * gap * 1000 / std::max(5.f, o->env.r)) >= wind::LEFT;
+    return gap <= wind::GAP && s88m::exp(-4.6 * gap / wind::breathOut(o->type == OP_BRASS, o->wave, o->env.r)) >= wind::LEFT;
 }
 bool Engine::keeps(const Voice& v, const Patch& P, int snd, int flags) const {
     if (!(P.keep || breathGoesOn(v, P, flags)) || !v.on || v.over || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
@@ -672,7 +674,7 @@ void Engine::strikeAgain(Voice& v, int note, int vel, const Patch& P, int flags,
 // (A ninety-sixth of a step apart is another note: finer than that is the arithmetic of finding the place)
 uint32_t Engine::diceAt(int t, uint32_t count, uint32_t salt) const {
     const double at = trk[size_t(t)].nextPos;
-    return at >= 0 ? hash32(cur->song.seed, uint32_t(t), uint32_t(std::llround(at * 96)), salt) : hash32(cur->song.seed ^ 0x11FEu, uint32_t(t), count, salt);
+    return at >= 0 ? hash32(cur->song.seed, uint32_t(t), touch::tick(at + wentBack), salt) : hash32(cur->song.seed ^ 0x11FEu, uint32_t(t), count, salt);
 }
 
 void Engine::moveHand(Voice& v, const Patch& P, double from, bool plucked) {
@@ -705,15 +707,18 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
     const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
-    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note);
+    const uint8_t join = uint8_t(flags >> NOTE_JOIN & 3);
+    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, note, join);
+    const bool turns = v.held && join >= JOIN_STROKE && bowedOnly(P); // (marked a stroke of its own: the bow turns on the string)
     if (v.gesture.slot>=0)
-        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,v.held || flows,v.gesture.hand>=0);
+        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,note,float(vel)/127,(v.held && !turns) || flows,v.gesture.hand>=0,throwFor(v.t,flags));
     v.note = note;
     v.posted = false;
     owned(v, striking);
     v.byHer = striking.hers && lineOf(v.t) != nullptr;
     v.pitchTarget = keyPitch(v.t, note);
     v.glideMs = glideTime(P, flags);
+    if (v.drv.nchord > 1) { v.drv.chord[0] = note; v.drv.chordOwn[0] = v.own; v.drv.chordBy[0] = int8_t(v.by); v.drv.nchord = 1; } // (gone on to another key: the chord it was cycling through is over)
     const double was = v.pitch;
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;
     else if (v.pitch != v.pitchTarget) ++rt.glides;
@@ -728,6 +733,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     if (!v.held) v.nstack = 0;
     if (v.nstack >= 16) { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); std::memmove(v.stackOwn, v.stackOwn + 1, sizeof(uint32_t) * 15); std::memmove(v.stackBy, v.stackBy + 1, 15); v.nstack = 15; }
     v.stackOwn[v.nstack] = v.own; v.stackBy[v.nstack] = int8_t(v.by); v.stack[v.nstack++] = note;
+    v.muted = (flags & NOTE_MUTED) != 0;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glide; v.struck = false; ++v.played;
     rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (rt.accRun - 1)) : 0.f;
@@ -803,6 +809,10 @@ void Engine::release(Voice& v, bool fast) {
         if (singing && cur != nullptr && isSingingOp(patchOf(v).ops[size_t(i)])) continue;
         if (s.st && s.st < 4) s.st = 4;
         if (fast) s.fast = true;
+        // (a bow leaves the string ringing: BowPlayer.h)
+        const Patch& P = patchOf(v);
+        const Op& o = P.ops[size_t(i)];
+        s.ring = o.type == OP_PHYS && kind::bowedOf(o.wave) >= 0 ? bow::RING * std::min(1.f, P.player / 100) * v.gesture.scored : 0.f;
         if (s.live != nullptr) s.live->setNote(0, v.vel); // (THE RACKS: the key let go, the design's GATE falls)
     }
     v.mst = 3;

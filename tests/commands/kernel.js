@@ -357,6 +357,32 @@ module.exports = (H, assert) => {
     } finally { Doc.load(original); }
   };
 
+  T['undo: what a hand does is kept or cancelled whole, with undo, redo and what was recorded meanwhile left alone'] = () => {
+    const original = V.clone(M.song), O = window.S88Ops, bpm = (v, how = {}) => Doc.dispatch([O.set(['bpm'], v)], { label: 'BPM', ...how });
+    try {
+      Doc.load(V.clone(original));
+      for (let i = 0; i < 300; ++i) bpm(80 + i % 60); // (as many steps as are kept)
+      bpm(150); Doc.undo();
+      const song = json(M.song), undo = [...Doc.history], redo = [...Doc.future];
+      const same = why => { assert.strictEqual(json(M.song), song, why); assert.deepStrictEqual(Doc.history, undo, why); assert.deepStrictEqual(Doc.future, redo, why); };
+      let hand = Doc.provisional();
+      for (let i = 0; i < 20; ++i) bpm(200 + i);
+      hand.cancel(); hand.cancel(); same('twenty steps cancelled');
+      Doc.provisional().cancel(); same('nothing done');
+      Doc.provisional().keep(); same('nothing kept');
+
+      hand = Doc.provisional(); bpm(222); hand.keep(); hand.cancel();
+      assert.strictEqual(M.song.bpm, 222); assert.strictEqual(Doc.canRedo(), false);
+
+      hand = Doc.provisional(); bpm(230); Doc.fromEngine([O.set(['name'], 'Recorded')], 'RECORDED'); bpm(231); hand.cancel();
+      assert.strictEqual(M.song.bpm, 222); assert.strictEqual(M.song.name, 'Recorded');
+      Doc.undo(); assert.notStrictEqual(M.song.name, 'Recorded'); assert.strictEqual(M.song.bpm, 222);
+
+      hand = Doc.provisional(); bpm(90); Doc.load(V.clone(original)); hand.cancel();
+      assert.strictEqual(json(M.song), json(original), 'another song is not touched');
+    } finally { Doc.load(original); }
+  };
+
   T['section.remove: a section made with patterns of its own goes with them, and changes only what it says it may'] = () => {
     const C = window.S88C, start = V.clone(M.song), first = M.song.scenes.find(x => x.id === M.song.sections[0].scene), t = M.song.tracks.findIndex((x, i) => first.pats[i] >= 0 && x.patterns[first.pats[i]]), said = C.writeErrors.length;
     try {

@@ -325,7 +325,7 @@ function toAlsScore(song, opts = {}) {
     for (const tm of trackMeta) {
       if (tm.skip) continue;
       const { t, tr, dmap } = tm;
-      const D = DIVS[tr.div ?? 1] || 1, { timing, onThird } = getMod('S88Ring', './ring.js'), plays = timing(song, tr, D);
+      const D = DIVS[tr.div ?? 1] || 1, { timing, onThird, rounds } = getMod('S88Ring', './ring.js'), plays = timing(song, tr, D);
       const pi = w.sc && w.sc.pats ? w.sc.pats[t] : -1;
       const p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null;
       const quiet = (w.sc && w.sc.padMute && w.sc.padMute[t]) || 0;
@@ -335,7 +335,6 @@ function toAlsScore(song, opts = {}) {
       if (p) {
         const len = Math.max(1, p.len || 16);
         const secSteps = (w.s1 - w.s0) * 16;
-        const loops = Math.ceil((secSteps / D) / len);
         const grown = Sub && typeof Sub.grown === 'function' ? Sub.grown(song, t, p, w.si) : null;
         const emitNote = (x, s0) => {
           if (x.c === 4) return;
@@ -346,31 +345,34 @@ function toAlsScore(song, opts = {}) {
             if (w.s0 * 16 + s0 * D < winStartStep - 1e-6 || w.s0 * 16 + s0 * D >= winEndStep - 1e-6) continue;
             const long = reps > 1 ? q + 1 < reps ? 0.9 / reps : Math.max(0.9 / reps, (x.l || 1) - q / reps) : x.l || 1;
             const [at, dur] = plays((s0 + (x.o || 0) / 100 + q / reps) * D, long * D, reps > 1 && !onThird((s0 + (x.o || 0) / 100) * D)), heard = w.s0 * 16 + at, durSteps = Math.max(0.05, dur);
-            const absStep = clamp(heard, winStartStep, winEndStep - 0.05);   // (a scene's own clip has it at its edge, the arrangement where it is)
+            // a scene's own clip has as much of the note as sounds within it, or none; the arrangement has the note where it is
+            const absStep = clamp(heard, winStartStep, winEndStep - 0.05), ends = Math.min(heard + durSteps, winEndStep), full = Math.min(durSteps, toBar * 16 - heard);
             const midi = dmap ? dmap[((Math.round(x.n) % dmap.length) + dmap.length) % dmap.length] : clamp(Math.round(x.n), 0, 127);
             const vel = clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127);
             // Scale by k so als.js paceView divides back down to exact musical beats
             notes.push({
               midi,
               beat: r4(((absStep - winStartStep) / 4) * k),
-              dur: r4(Math.max(0.02, Math.min(durSteps, winEndStep - absStep) / 4) * k),
+              dur: r4(Math.max(0.02, (ends - absStep) / 4) * k),
+              ...(heard > winEndStep - 0.05 ? { past: 1 } : {}),
               ...(Math.abs(heard - absStep) > 1e-6 ? { plays: r4((heard - winStartStep) / 4 * k) } : {}),
-              ...(durSteps > winEndStep - absStep + 1e-6 ? { rings: r4(Math.min(durSteps, toBar * 16 - absStep) / 4 * k) } : {}),   // (over the end of the section: the arrangement's)
+              ...(full > ends - absStep + 1e-6 ? { rings: r4(Math.max(0.02, full / 4) * k) } : {}),   // (over an edge of the section: the arrangement's)
               vel,
             });
           }
         };
-        for (let b = 0; b < loops * len; b += len) {
-          const batch = (grown && grown[(b / len) % grown.length]) || p.notes || [];
+        const first = w.s0 * 16 / D;
+        for (const [n, b] of rounds(tr, first, len, secSteps / D)) {
+          const batch = (grown && grown[n % grown.length]) || p.notes || [];
           for (const x of batch) {
             const own = dmap && (p.padSteps || [])[x.n] > 0 && p.padSteps[x.n] !== len;
-            if (!own && x.s < len && b + x.s < secSteps / D) emitNote(x, b + x.s);
+            if (!own && x.s < len && b + x.s >= 0 && b + x.s < secSteps / D) emitNote(x, b + x.s);
           }
         }
         if (dmap && p.padSteps) {
           for (const x of p.notes || []) {
             const n = p.padSteps[x.n];
-            if (n > 0 && n !== len && x.s < n) for (let b = 0; b + x.s < secSteps / D; b += n) emitNote(x, b + x.s);
+            if (n > 0 && n !== len && x.s < n) for (const [, b] of rounds(tr, first, n, secSteps / D)) if (b + x.s >= 0 && b + x.s < secSteps / D) emitNote(x, b + x.s);
           }
         }
 
@@ -378,9 +380,9 @@ function toAlsScore(song, opts = {}) {
         for (const l of p.lanes || []) {
           if (l.on === 0 || !Array.isArray(l.vals) || !l.vals.length) continue;
           const pts = [];
-          const totalL = Math.ceil((w.bBar - w.aBar) * 16 / D);
+          const totalL = Math.ceil((w.bBar - w.aBar) * 16 / D), into = Math.round((tr.clock === 'FREE' ? w.aBar : w.aBar - w.s0) * 16 / D);
           for (let s = 0; s < totalL; s++) {
-            const v = l.vals[s % l.vals.length];
+            const v = l.vals[(into + s) % l.vals.length];
             if (v < 0) continue;
             const norm = clamp(v / 127, 0, 1);
             const at = Math.max(0, plays(s * D, 0)[0]), barPos = r4(at / 16);   // (a lane moves with its notes)
@@ -490,8 +492,8 @@ function toAlsScore(song, opts = {}) {
     for (let s = 0; s < totalSteps; ++s) {   // (each sixteenth: a pause is over in a beat)
       const absS = fromBar * 16 + s;
       const dt = tempoMap.at(absS + 1) - tempoMap.at(absS);
-      const bpm = dt > 1e-6 ? Math.round(clamp(15 / dt, 20, 300) * 100) / 100 : baseBpm;
-      if (Math.abs(bpm - lastBpm) > 0.05) {
+      const bpm = dt > 1e-6 ? r4(clamp(15 / dt, 20, 999)) : baseBpm;   // (Live's own ends: a swell may go faster than a song's tempo can be said to)
+      if (Math.abs(bpm - lastBpm) > 0.0005) {
         tempoSegs.push({ at: beatAt, bpm });
         lastBpm = bpm;
       }

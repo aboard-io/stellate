@@ -5,7 +5,10 @@
 //   main -> worklet: {type: 'call', id, cmd, args}  {type: 'library' | 'tables', id, json, bytes}  {type: 'midi', status, d1, d2}
 //                    {type: 'card', id, name, json, bytes}: a card of samples put in (no bytes: taken out; THE GM CARD, section 58)
 //                    {type: 'clock', on?, msgs?: [[status, d1, d2, frame]]}: MIDI clock in (section 60; on: it leads)
-//   worklet -> main: {type: 'ready'}  {type: 'result', id, json}  {type: 'status', json} (about 30 a second)
+//   worklet -> main: {type: 'ready'}  {type: 'result', id, json}
+//                    {type: 'status', json, wall, behind}: about 30 a second; the wall's clock here, and the least the sound was
+//                    behind it since the last, both in seconds (ui/sound-buffer.js counts the gaps from them)
+//                    {type: 'heard', tracks}: a rehearsal's (ui/rehearsal.js), in place of the status: the tracks that have sounded
 //                    {type: 'midiout', frame, ev: Int32Array (3 a message: frame in the block, port << 8 | bytes,
 //                    b0 << 16 | b1 << 8 | b2)}: MIDI out, a block's; {type: 'clockin', lock, bpm, playing} with the status
 /* global S88Engine, sampleRate, registerProcessor, AudioWorkletProcessor */
@@ -21,7 +24,7 @@ globalThis.__s88now = perf && typeof perf.now === 'function' ? () => perf.now() 
 const CLOCK = realClock ? 'performance.now' : 'Date.now (1 ms)';
 if (typeof globalThis.performance === 'undefined') globalThis.performance = /** @type {any} */ ({ now: () => (typeof currentTime === 'number' ? currentTime : 0) * 1000 });
 class S88Processor extends AudioWorkletProcessor {
-  /** @param {{ processorOptions: { wasm: ArrayBuffer } }} options */
+  /** @param {{ processorOptions: { wasm: ArrayBuffer, rehearsal?: Rehearsal } }} options */
   constructor(options) {
     super();
     /** @type {S88EngineModule | null} */
@@ -31,6 +34,9 @@ class S88Processor extends AudioWorkletProcessor {
     this.disposed = false;
     this.frames = 0;
     this.ticks = 0;
+    this.behind = Infinity;
+    /** @type {(Rehearsal & { from: number, done: number, heard: Set<number> }) | null} */
+    this.rehearsal = options.processorOptions.rehearsal ? { ...options.processorOptions.rehearsal, from: 0, done: 0, heard: new Set() } : null;
     /** @type {WorkletTiming} */
     this.js = { ms: 0, peak: 0, late: 0, blocks: 0, slow: /** @type {{ cmd: string, ms: number } | null} */ (null) }; // (the whole process(): the engine, the copies, the status; since the last cpu call)
     // MIDI clock in (section 60, ui/clockin.js, loaded before this file): on, it leads the engine as a host's clock does
@@ -72,6 +78,22 @@ class S88Processor extends AudioWorkletProcessor {
     const m = /** @type {S88EngineModule} */ (this.m), n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n);
     m.stringToUTF8(s, p, n);
     return p;
+  }
+
+  /** a command to the engine, its answer let go @param {string} cmd @param {...unknown} args */
+  tell(cmd, ...args) {
+    const m = /** @type {S88EngineModule} */ (this.m), a = this.str(cmd), b = this.str(JSON.stringify(args));
+    m._s88_call(a, b); m._free(a); m._free(b);
+  }
+
+  /** A rehearsal's block, before it is made: every sound struck once and let go, then the song. false: its time is up (a page cannot
+   *  stop an offline context, so it stops itself) @param {number} n */
+  rehearse(n) {
+    const R = /** @type {NonNullable<S88Processor['rehearsal']>} */ (this.rehearsal), now = globalThis.__s88now(), held = 0.25 * sampleRate;
+    if (!R.done) { R.from = now; for (const [t, key] of R.strikes) this.tell('noteOn', t, key, 100); }
+    if (R.done < held && R.done + n >= held) { for (const [t, key] of R.strikes) this.tell('noteOff', t, key); this.tell('play'); }
+    R.done += n;
+    return now - R.from <= R.ms;
   }
 
   /** a message from the page, once the engine is there @param {any} d */
@@ -129,6 +151,7 @@ class S88Processor extends AudioWorkletProcessor {
     } else if (d.type === 'clock') {
       if (d.on !== undefined) { this.clockOn = !!d.on && !!this.clock; if (this.clock) this.clock.reset(); this.clockQ = []; if (!this.clockOn && m._s88_host_clock) m._s88_host_clock(0, 0, 0, 0); }
       if (this.clockOn && Array.isArray(d.msgs)) for (const x of d.msgs) this.clockQ.push(x);
+      if (d.id != null) this.port.postMessage({ type: 'result', id: d.id, json: 'true' });
     } else if (d.type === 'tapSab') {
       if (d.sab) {
         this.tapSabHdr = new Int32Array(d.sab, 0, 16);
@@ -172,6 +195,8 @@ class S88Processor extends AudioWorkletProcessor {
     const m = this.m, out = outputs[0];
     if (!m || !out || !out[0]) return true;
     const n = out[0].length, t0 = globalThis.__s88now();
+    this.behind = Math.min(this.behind, t0 / 1000 - currentTime);
+    if (this.rehearsal && !this.rehearse(n)) { this.disposed = true; this.m = null; return false; }
     // the microphone, when the page has connected it (section 44: the AUDIO track's recorder); mono is both sides
     const inp = inputs && inputs[0];
     if (m._s88_input) {
@@ -189,7 +214,7 @@ class S88Processor extends AudioWorkletProcessor {
       m._s88_host_clock(h.valid ? 1 : 0, h.playing ? 1 : 0, h.bpm, h.pos);
     }
     m._s88_process(n);
-    if (m._s88_midi_out) { // MIDI out (section 60): the block's, to the page, which sends each at its frame
+    if (m._s88_midi_out && !this.rehearsal) { // MIDI out (section 60): the block's, to the page, which sends each at its frame
       const k = m._s88_midi_out();
       if (k > 0) { const p = m._s88_midi_out_data() >> 2; this.port.postMessage({ type: 'midiout', frame: currentFrame, ev: m.HEAP32.slice(p, p + 3 * k) }); }
     }
@@ -230,8 +255,14 @@ class S88Processor extends AudioWorkletProcessor {
     this.frames += n;
     if (this.frames >= sampleRate / 30) { // the status, as the plugin's editor sends it; the tape's picture every so often
       this.frames = 0;
-      const json = m.UTF8ToString(m._s88_status(++this.ticks % 8 === 0 ? 1 : 0));
-      this.port.postMessage({ type: 'status', json });
+      const json = m.UTF8ToString(m._s88_status(++this.ticks % 8 === 0 ? 1 : 0)), R = this.rehearsal;
+      if (R) { // (nobody looks at it: only which tracks have sounded)
+        const before = R.heard.size; JSON.parse(json).meters.forEach((/** @type {number} */ x, /** @type {number} */ t) => { if (x > 0) R.heard.add(t); });
+        if (R.heard.size > before) this.port.postMessage({ type: 'heard', tracks: [...R.heard] });
+        return true;
+      }
+      this.port.postMessage({ type: 'status', json, wall: t0 / 1000, behind: this.behind });
+      this.behind = Infinity;
       if (this.clockOn && this.clock) { const c = this.clock.state(currentFrame / sampleRate); this.port.postMessage({ type: 'clockin', lock: c.lock, bpm: c.bpm, playing: c.playing }); }
     }
     const ms = globalThis.__s88now() - t0, J = this.js;
