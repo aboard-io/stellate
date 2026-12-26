@@ -305,7 +305,7 @@ function view(o) {
     show();
   }
   const once = (x, y, word) => { if (!t) return; put(x, y, word); if (o.done) o.done(); };
-  dot.addEventListener('pointerdown', ev => {
+  root.S88Hold.over(dot, ev => {
     if (ev.button || !t || !g || held) return; ev.preventDefault(); ev.stopPropagation(); dot.focus({ preventScroll: true }); dot.setPointerCapture(ev.pointerId); root.S88Plain.dragging = true; el.dataset.held = '';
     // (the page may be drawn larger or smaller than it is: the hand's way is measured in the picture's own size)
     const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1; held = { width: g.x1 - g.x0, height: g.y1 - g.y0, id: ev.pointerId, merge: 'picture' + performance.now() + '.' + (++drags), x: ev.clientX, y: ev.clientY, vx: t.x.v, fx: placeX(t), fy: (t.y.v - t.y.min) / span(t.y), z };

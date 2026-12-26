@@ -170,7 +170,7 @@ interface FoldReport { name: string; how: string; into: string; sound?: number }
 /** an undo step (store.js): the ops, and the ops that undo them */
 interface HistoryEntry { label: string; ops: Op[]; inv: Op[]; merge?: string | null; inPlace?: boolean }
 /** how a dispatch is remembered (store.js) */
-interface DispatchOpts { label?: string; history?: boolean; source?: 'user' | 'engine'; merge?: string | null }
+interface DispatchOpts { label?: string; history?: boolean; played?: boolean; source?: 'user' | 'engine'; merge?: string | null }
 /** ui/os/doc/store.js: window.S88Doc */
 interface S88DocApi {
   checkpoint(): () => void;
@@ -178,7 +178,7 @@ interface S88DocApi {
   /** what must hold of a part of the song whoever changed it, and who says why a change was refused */
   rules: ((was: Song | null, is: Song, ops?: Op[]) => Op[] | { no: string } | null)[]; onRefused: ((why: string) => void) | null;
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
-  listeners: ((why: string, applied: Op[], recorded: Op[]) => void)[];
+  listeners: ((why: string, applied: Op[], recorded: Op[], more?: { played?: boolean }) => void)[];
   rules: ((was: any, is: any) => any)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
   load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean }): boolean;

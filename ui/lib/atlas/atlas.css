@@ -4,6 +4,9 @@
 .atlas-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
 .atlas.moving { cursor: grabbing }
 .atlas-lock { position: absolute; left: 0; top: 0; background: var(--za-color-surface); border-radius: 0; overflow: hidden; box-shadow: 0 0 0 1px var(--za-color-line) }
+/* the controls that a plug-in has in things: only they are pressed, and what is between them is the map's */
+.atlas-uses { position: absolute; inset: 0; overflow: clip; pointer-events: none }
+.atlas-uses[hidden] { display: none }
 .atlas-lock[hidden], .atlas-hint[hidden] { display: none }
 .atlas.locking .atlas-lock { border-radius: var(--za-shape-corner-large); pointer-events: none }
 .atlas-in { position: absolute; inset: 0; display: flex; flex-direction: column; user-select: text; -webkit-user-select: text; touch-action: pan-x pan-y }

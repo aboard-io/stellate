@@ -76,19 +76,19 @@ const remove = c => run(c, c.i == null ? 'cell.clear' : 'clip.remove', {}, null)
 const double = c => c.i == null ? run(c, 'cell.repeat', {}, c.to) : run(c, 'clip.dup', {}, c.to);
 const cutAt = c => { const at = g.where(); return at > c.from + 0.01 && at < c.to - 0.01 ? at : null; };
 const split = (c, at = cutAt(c)) => { if (at == null) return g.say(msg('hands-playhead-inside')); return c.i == null ? run(c, 'cell.split', { at }, at) : run(c, 'clip.split', { at: at * 16 }, at); };
-/** kept, to be pasted @type {{ long: number, i?: number, clip?: any } | null} */
-let kept = null;
+// What is kept, to be pasted, is A.clipKept, for the hand and for the commands alike: notes as cell.copy keeps them, or { clip, bars }, a recording
 function copy(c) {
   if (c.i == null) C.exec('cell.copy', { t: c.t, at: c.from });
-  kept = { long: c.to - c.from, ...c.i != null && { clip: O.clone(S().tracks[c.t].clips[c.i]) } };
+  else A.clipKept = { clip: O.clone(S().tracks[c.t].clips[c.i]), bars: c.to - c.from };
 }
 /** put down at the playhead, on the track in front; the playhead goes to its end, so that the next one comes after it */
 function paste(at = grid(g.where()), t = U.t) {
+  const kept = A.clipKept;
   if (!kept) return false;
   const c = { t, from: at, to: at, name: '', ...kept.clip && { i: 0 } }, on = recorded(t);
   if (on !== !!kept.clip) { g.say(msg('hands-other-kind')); return false; }
   const done = kept.clip ? run(c, 'clip.add', { clip: { ...kept.clip, at: at * 16 } }, at) : run(c, 'cell.paste', { at }, at);
-  if (done && !g.playing()) g.goBar(at + kept.long);
+  if (done && !g.playing()) g.goBar(at + (kept.clip ? kept.bars : kept.long / kept.steps));
   return done;
 }
 
@@ -98,7 +98,7 @@ function clipMenu(el, c, open) {
   menu(el, [
     { label: msg('track-open-clip'), go: open },
     { label: msg('daw-rename'), go: () => rename(el, c) },
-    ...c.i == null ? [{ label: msg('daw-make-this-one-different'), go: () => { if (act('cell.copyNotes', { k: U.k, t: c.t })) open(); } }] : [],
+    ...c.i == null ? [{ label: msg('daw-make-this-one-different'), go: () => { if (different(c)) open(); } }] : [],
     { label: msg('track-loop-clip'), go: () => C.exec('transport.loopBars', { from: Math.floor(c.from + 1e-6), to: Math.ceil(c.to - 1e-6) }) },
     '-',
     { label: msg('hands-cut'), note: keyName('X'), go: () => { copy(c); remove(c); } },
@@ -110,16 +110,31 @@ function clipMenu(el, c, open) {
 }
 function rename(el, c) {
   if (c.i != null) return g.ask(el, msg('daw-name'), c.name, name => run(c, 'clip.set', { set: { name } }, c.from));
-  const p = g.patAt(c.k, c.t);
-  if (p >= 0) g.ask(el, msg('daw-name'), nice(S().tracks[c.t].patterns[p].name), v => edit([O.set(['tracks', c.t, 'patterns', p, 'name'], v.slice(0, 16)),
-    // (the clips inside it that have its name)
-    ...(S().tracks[c.t].patterns[p].spans || []).map((_, i) => O.set(['tracks', c.t, 'patterns', p, 'spans', i, 'name'], v.slice(0, 16)))], 'RENAME CLIP'));
+  g.ask(el, msg('daw-name'), c.name, v => {
+    const name = v.slice(0, 16), done = new Set(), ops = [], { patterns } = S().tracks[c.t];
+    // (a clip that is a stretch of a part's notes has a name of its own there; its neighbours keep theirs)
+    for (const { p, i } of K.at(S(), c.t, c.from)?.list || []) {
+      const spans = K.spans(patterns[p]), at = ['tracks', c.t, 'patterns', p], n = spans && i % spans.length;
+      if (done.has(p + '.' + n)) continue;
+      done.add(p + '.' + n);
+      if (spans) ops.push(O.set([...at, 'spans', n, 'name'], name));
+      if (!spans || spans.length === 1) ops.push(O.set([...at, 'name'], name));
+    }
+    if (ops.length) edit(ops, 'RENAME CLIP');
+  });
+}
+/** the notes of a clip are its own from here on, in every part it stands in. (A part has one pattern, so another clip in it goes along) */
+function different(c) {
+  const merge = 'apart' + performance.now(), parts = new Set((K.at(S(), c.t, c.from)?.list || []).map(q => q.k));
+  return [...parts].filter(k => act('cell.copyNotes', { k, t: c.t }, merge)).length > 0;
 }
 /** the keys of the song's clips. true: it was one of them */
 function keys(e) {
   const c = chosen(), cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
-  if (e.target.closest('.pl-pop, .dock, [role=slider], [role=tablist], .browse')) return false;
-  if (cmd && !e.altKey && !e.shiftKey && k === 'v') return !!kept && (paste(), true);
+  if (e.target.closest('[role=slider], [role=tablist]')) return false;
+  const inBar = !!e.target.closest('.bar'), moves = /^arrow/.test(k) || k === 'enter';
+  if (inBar && moves) return false; // (there they go from button to button)
+  if (cmd && !e.altKey && !e.shiftKey && k === 'v') return !!A.clipKept && (paste(), true);
   if (!c) return false;
   if (cmd && !e.altKey && !e.shiftKey) {
     if (k === 'c') copy(c); else if (k === 'x') { copy(c); remove(c); } else if (k === 'd') double(c); else return false;
@@ -221,6 +236,6 @@ const hears = (c, open, on) => ({
   ondblclick: () => open(),
   oncontextmenu: e => { e.preventDefault(); W.S88Hold.cancel(); clipMenu(e.currentTarget, c, open); },
 });
-return { snaps, snapName, unit, placeText, clips, chosen, choose, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, get kept() { return !!kept; } };
+return { snaps, snapName, unit, placeText, clips, chosen, choose, hears, keys, copy, paste, remove, double, split, move, trim, clipMenu, get kept() { return !!A.clipKept; } };
 };
 })();
