@@ -5301,6 +5301,9 @@ tree-mix-in = Mix in
 # Track
 tree-mix-was = Mix was
 
+# Track > Sound > Layer > Singers
+tree-mixed = Mixed
+
 # Choice for Song > Scale
 tree-mixolydian = Mixolydian
 

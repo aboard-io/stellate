@@ -36,8 +36,8 @@ function of(t) {
 
 // ---- the steps that time is cut into, each made of whole ones of the next. A number is years; 'm', 'd',
 // 'h' and minutes are what a year is made of
-/** @typedef {{ id: string, years: number, bin: boolean }} Unit years: how long one is, about. bin: things
- * are gathered by it (twos do not go into fives) */
+/** @typedef {{ id: string, years: number, bin: boolean, edges?: number[] }} Unit years: how long one is, about. bin: things
+ * are gathered by it (twos do not go into fives). edges: where each begins, when they are not of one length */
 /** @type {Unit[]} */ const UNITS = [];
 for (let p = 10; p >= 0;
   --p) for (const k of [5, 2, 1]) if (k * 10 ** p <= 5e9) UNITS.push(
@@ -46,10 +46,31 @@ for (const [id, n] of /** @type {Array<[string, number]>} */ (
   [['q', 4], ['m', 12], ['w', 73], ['d', 365]])) UNITS.push({ id, years: 1 / n, bin: true });
 for (const n of [360, 180, 60, 30, 10, 5, 1]) UNITS.push({ id: n + 'min', years: n / 525600, bin: true });
 
+// ---- and the steps for a view of so much time that no one length fits it: by how long ago. A billion years, a hundred million, and so
+// on down to what is written, each a tenth of the one before; 'ago3' has two more in each. They end where anything ends
+const BEGIN = -15e9, END = 3000;
+/** @param {number[]} parts @param {number[]} late */
+const back = (parts, late) => {
+  const out = [BEGIN];
+  for (let p = 10; p >= 3; --p) for (const k of parts) if (k * 10 ** p <= 10e9 && k * 10 ** p >= 1e4) out.push(1 - k * 10 ** p);
+  return [...out.filter((x, i) => i < 1 || x > BEGIN), ...late, END];
+};
+/** @type {Unit[]} */ const UNEVEN = [
+  { id: 'ago', years: 1e10, bin: true, edges: back([1], [1, 1500]).filter(x => x !== 1 - 1e10) },
+  { id: 'ago3', years: 1e10, bin: true, edges: back([5, 2, 1], [-4999, -1999, -999, 1, 1000, 1500, 1800, 1900, 2000]) },
+];
+/** @param {string} id @returns {Unit | undefined} */
+const unit = id => UNITS.find(u => u.id === id) || UNEVEN.find(u => u.id === id);
+
 /** The start of the step that a moment is in. There was no year 0: a century before our era is 500 to 401
  * BC, and the first of it is the years 1 to 99
  * @param {number} t @param {Unit} u */
 function floor(t, u) {
+  if (u.edges) {
+    let i = u.edges.length - 1;
+    while (i > 0 && u.edges[i] > t) --i;
+    return u.edges[i];
+  }
   if (u.years >= 1) return t < 1 ? Math.floor((t - 1) / u.years) * u.years + 1
     : Math.max(1, Math.floor(t / u.years) * u.years);
   const q = of(t);
@@ -62,6 +83,7 @@ function floor(t, u) {
 }
 /** The start of the next step after one's start @param {number} t @param {Unit} u */
 function next(t, u) {
+  if (u.edges) return u.edges.find(x => x > t) ?? Infinity;
   if (u.years >= 1) return t < 1 ? t + u.years : Math.round(Math.floor(t / u.years) + 1) * u.years;
   const q = of(t);
   if (u.id === 'q') return q.m >= 9 ? q.y + 1 : at(q.y, q.m + 3);
@@ -85,6 +107,11 @@ function year(y, fine = 1) {
     return String(Number(n.toFixed(places))) + (big ? ' billion' : ' million') + ' years ago';
   }
   const q = Math.floor(y);
+  // (so far back no single year is known, and none is told where the whole is of hundreds)
+  if (back > 5000 && fine >= 10) {
+    const step = 10 ** Math.floor(Math.log10(fine));
+    return commas(Math.round((1 - q) / step) * step) + ' BC';
+  }
   return q > 999 ? String(q) : q > 0 ? 'AD ' + q : commas(1 - q) + ' BC';
 }
 const two = (/** @type {number} */ n) => String(n).padStart(2, '0'),
@@ -93,6 +120,7 @@ const two = (/** @type {number} */ n) => String(n).padStart(2, '0'),
  * otherwise only what is new at it
  * @param {number} t its start @param {Unit} u @param {boolean} [whole] */
 function label(t, u, whole = false) {
+  if (u.edges) return t <= -13.8e9 ? year(-13.8e9, 1e8) : year(t, Math.abs(t) / 10);
   if (u.years >= 1) return year(t, u.years);
   const q = of(t), y = year(q.y), day = `${q.d} ${MONTHS[q.m]}`;
   if (u.id === 'q' || u.id === 'm') return whole ? `${MONTHS[q.m]} ${y}` : q.m === 0 ? y : MONTHS[q.m];
@@ -134,4 +162,4 @@ function span(from, to) {
     : `${clock(a.min)} to ${clock(b.min + 1)}, ${a.d} ${MONTHS[a.m]} ${year(a.y)}`;
 }
 
-export { MONTHS, UNITS, at, of, floor, next, year, label, said, span, leap, monthDays };
+export { MONTHS, UNITS, UNEVEN, unit, at, of, floor, next, year, label, said, span, leap, monthDays };
