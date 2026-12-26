@@ -130,11 +130,12 @@ void control(Mem m, const Ctl& c, bool first) {
     S.played = c.played;
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
+    const Blown* flute = S.model == 0 ? &FLUTE_BREATH : nullptr;
     const double fTJ = FITP("tj", own(&Kin::tj, fitted::FLUE_TJ)), fOff = FITP("off", own(&Kin::off, fitted::FLUE_OFF)), fFJ = FITP("fj", own(&Kin::fj, fitted::FLUE_FJ));
     const double fFC = FITP("fc", own(&Kin::fc, fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
     S.pipe.jg = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.pipe.kv = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
     S.mixE = float(FITP("mixe", own(&Kin::mixe, fitted::FLUE_MIXE))); S.xi = float(FITP("xi", fit(fitted::FLUE_XI)));
-    const double fNJ = FITP("nj", own(&Kin::jet, fitted::FLUE_NJ)), fND = (S.model == 4 ? .7 : 1) * FITP("nd", own(&Kin::air, fitted::FLUE_ND)) /* (the shakuhachi's lowest notes, loud, were a fifth air) */, fCh = (kin ? kin->chiff : 1) * FITP("chiff", fit(fitted::FLUE_CHIFF));
+    const double fNJ = FITP("nj", own(&Kin::jet, fitted::FLUE_NJ)), fND = (S.model == 4 ? .7 : 1) * FITP("nd", flute ? fitted::at(flute->air, fx) : own(&Kin::air, fitted::FLUE_ND)) /* (the shakuhachi's lowest notes, loud, were a fifth air) */, fCh = (kin ? kin->chiff : 1) * FITP("chiff", fit(fitted::FLUE_CHIFF));
     // ---- the player
     const float vel = clip(c.vel, 0, 1), share = .32f + .864f * vel; // (1 at velocity 100)
     const float B = clip(c.pos, 0, 1) / 0.8f;                         // (BREATH 102: as fitted)
@@ -144,9 +145,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.nzT = clip(o.breath / 100, 0, 1) / 0.3f;                         // (NOISE 30: as fitted)
     S.nj = float(fNJ); S.nd = float(fND);
     // (blown harder, the tone gains on its breath: in the recorded flutes the loud notes are never the noisier)
-    const Blown* flute = S.model == 0 ? &FLUTE_BREATH : nullptr;
     const double hush = kin || flute ? s88m::pow(double(share), -fitted::at(kin ? kin->hush : flute->hush, fx)) : 1;
-    if (flute) S.nd = float(fitted::at(flute->air, fx));
     S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : flute ? fitted::at(flute->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
     S.gust = float(FITP("gust", kin ? kin->gust : flute ? flute->gust : 0));
     S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);
@@ -240,7 +239,7 @@ float core(Flue& S, float* b, float pm) {
         // (the breath over the edge: in step with the tone, with a little ahead of it, and most of it goes into the pipe,
         // which sounds it as it does the note. White and straight to the ear, growing as the square, it was static)
         const float t = S.nz * u * (ur + S.gust * S.swell) * S.hiss.run(S.rng.bi());
-        S.swell *= S.swellK; wash = S.bore * t; hiss = S.nd * t;
+        S.swell = snap0(S.swell * S.swellK); wash = S.bore * t; hiss = S.nd * t;
     } else hiss = (S.nd * S.nz + 0.25f * burst * S.nd) * u * u * S.hiss.run(S.rng.bi());
     const float dp = wash + S.pipe.push(b, S.w, u, jd, S.off + (S.nj * S.nz * (1 + 3 * burst) + 0.5f * burst) * eddy);
     // ---- the air column answers

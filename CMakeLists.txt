@@ -710,6 +710,11 @@ add_test(NAME s88gestures COMMAND s88gestures WORKING_DIRECTORY ${CMAKE_BINARY_D
 add_executable(s88touch tests/s88touch.cpp)
 target_link_libraries(s88touch PRIVATE s88_engine)
 add_test(NAME s88touch COMMAND s88touch WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# a reed's quick notes; with Reed.cpp inside it, to look into the bore
+add_executable(s88reeds tests/s88reeds.cpp)
+target_include_directories(s88reeds PRIVATE src/stellate88)
+target_link_libraries(s88reeds PRIVATE s88_engine)
+add_test(NAME s88reeds COMMAND s88reeds WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88hands tests/s88hands.cpp)
 target_link_libraries(s88hands PRIVATE s88_engine)
 add_test(NAME s88hands COMMAND s88hands WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
