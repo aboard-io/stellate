@@ -18,7 +18,7 @@ let genre = {
       {role: "chorus", name: "Jaleo", bars: 16, with: ["drums", "percussion", "bass", "chords", "lead", "voice", "texture"]},
       {role: "break", name: "Tambora", bars: 4, with: ["drums", "percussion"]},
       {role: "chorus", name: "Jaleo", bars: 32, with: ["drums", "percussion", "bass", "chords", "lead", "voice", "texture", "counter"], tempo: [103, 108]},
-      {role: "outro", name: "Stop", bars: 2},
+      {role: "outro", name: "Stop", tempo: 108, bars: 2},
     ],
   },
   turns: [2, 2],

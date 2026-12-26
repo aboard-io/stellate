@@ -3,7 +3,7 @@
 let genre = {
   name: "PHILLYSOUL", from: "SOUL", year: 1972, place: "Philadelphia", dated: "stellate",
   tempo: [104, 122],
-  feel: {swing: 56},
+  feel: {swing: 54},
   key: "F",
   harmony: {
     verse: [[1, 4, 2, 5, 1, 4, 2, 5], [{chord: 1, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}, {chord: 1, as: "maj7"}, {chord: 3, as: "m7"}, {chord: 2, as: "m7"}, {chord: 5, as: "7"}]],

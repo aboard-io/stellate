@@ -526,10 +526,11 @@ function address() {
 }
 // ---- where one is in a place, written once it has been the same for a moment. An address that was followed stays as it was
 // given until a hand moves something: it may say more than a small window can show
-let looked = '', landed = null;
+let looked = '', landed = null, stirred = -999;
+for (const e of ['wheel', 'touchmove']) addEventListener(e, () => { stirred = performance.now(); }, { capture: true, passive: true });
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
 function settled() {
-  if (document.hidden || still || waiting || !ready || unwinding || arriving || goals.size) return;
+  if (document.hidden || still || waiting || !ready || unwinding || arriving || goals.size || performance.now() - stirred < 240) return;
   if (room) named();
   const now = '#' + Where.join(here());
   if (now !== looked) { looked = now; return; }

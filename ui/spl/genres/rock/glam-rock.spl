@@ -1,7 +1,7 @@
 # GLAM ROCK
 let genre = {
   name: "GLAM ROCK", from: "ROCK", group: "HARD-ROCK", year: 1971, tempo: [100, 130],
-  feel: {swing: 60},
+  feel: {swing: 66, on: 8},
   key: "G", scale: "major", tune_scale: "major",
   harmony: {
     follow: "semitone", verse: [[1, 1, 4, 1, 1, 1, 5, 4], [1, 1, 4, 4, 5, 5, 1, 1]],

@@ -11,7 +11,7 @@ const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** a fader goes finely near the top and quickly at the bottom, as one of a desk does. up: 0 to 100, level: as the song keeps it */
 const LAW = 2.2;
 const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
-const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }) : msg('track-silent');
+const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }).replace('-', '−') : msg('track-silent');
 /** what a meter shows of a peak, 0 to 1 */
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
@@ -141,8 +141,7 @@ function buses(small) {
   });
   const returns = (s.fx || []).flatMap((f, i) => f.type === 'OFF' ? [] : [bus('bus' + i, { sign: 'pad', title: msg('track-return'), name: nice(f.type),
     keys: h('small', null, msg('track-return')), vol: volume('rlv' + i, nice(f.type), ['fx', i, 'ret'], f.ret, INK, 60) })]);
-  return [...groups, ...returns, bus('master', { sign: 'audio', title: msg('daw-master'), name: msg('daw-master'), keys: h('small', null, msg('track-whole-song')),
-    vol: volume('mlv', msg('daw-master'), ['master'], s.master, INK, 85) })];
+  return [...groups, ...returns, bus('master', { sign: 'audio', title: msg('daw-master'), name: msg('daw-master'), vol: volume('mlv', msg('daw-master'), ['master'], s.master, INK, 85) })];
 }
 
 // ======================================================================= what is chosen, and what opens
@@ -236,7 +235,8 @@ function scrub(ev) {
   if (ev.button) return;
   const el = ev.currentTarget;
   let last = -1;
-  const to = e => { const b = clamp(Math.floor(barAt(e, el) + 0.02), 0, g.bars() - 1); if (b !== last) { last = b; g.goBar(b); } };
+  // (while it plays it goes on from the start of a bar)
+  const to = e => { const u = g.playing() ? 1 : hand.unit(), b = clamp(Math.floor(barAt(e, el) / u + 0.02) * u, 0, g.bars() - u); if (b !== last) { last = b; g.goBar(b); } };
   if (W.S88Hold.start(ev, { move: to, end: paint, cancel: paint })) to(ev);
 }
 /** the loop: drawn by dragging, moved by its middle, made longer or shorter at its ends, and pressed to turn it on or off */
@@ -293,10 +293,17 @@ function parts(ppb, began) {
 // ======================================================================= the clips
 /** one track's clips along the song: each with its name and its notes, and a faint line where its pattern begins again */
 function draw(cv, t, wide, ppb, rh, began) {
-  const s = S(), tr = s.tracks[t], c = g.sized(cv, wide, rh), col = color(t), spb = g.perBar(tr), one = ppb >= 9 ? ppb : ppb * 4;
+  const s = S(), tr = s.tracks[t], c = g.sized(cv, wide, rh), col = color(t), spb = g.perBar(tr);
   c.fillStyle = '#e9e7e0';
   c.fillRect(0, 0, wide, rh - 1);
-  for (let x = 0, i = 0; x < wide; x += one, ++i) { c.fillStyle = one > ppb || i % 4 === 0 ? 'rgba(28,30,33,.15)' : 'rgba(28,30,33,.06)'; c.fillRect(Math.round(x), 0, 1, rh - 1); }
+  // (every other four bars are a little darker. A line for each four bars, for each bar, and for the beats once there is room)
+  c.fillStyle = 'rgba(28,30,33,.035)';
+  for (let x = 4 * ppb; x < wide; x += 8 * ppb) c.fillRect(Math.round(x), 0, Math.round(4 * ppb), rh - 1);
+  const by = ppb >= 176 ? 16 : ppb >= 48 ? 4 : ppb >= 8 ? 1 : 0.25;
+  for (let i = 0; i / by * ppb < wide; ++i) {
+    c.fillStyle = `rgba(28,30,33,${i % (4 * by) === 0 ? .22 : i % by === 0 ? .12 : i % (by / 4) === 0 ? .07 : .04})`;
+    c.fillRect(Math.round(i / by * ppb), 0, 1, rh - 1);
+  }
   if (g.marks.has(t)) return; // (each recording draws itself: ui/daw-marks.js)
   const names = [], alpha = tr.mute ? 0.35 : 1, all = K.clips(s, t), px = ppb / spb;
   all.forEach((q, n) => {
@@ -354,10 +361,15 @@ function arrange(box) {
   const s = S(), small = box.clientWidth < SMALL, ppb = U.ppb = g.barWide(box), wide = Math.round(ppb * g.bars()), rh = small ? 62 : 58, began = g.starts();
   const all = U.zoom <= Math.min(1, g.zoomFor(box, g.bars())) + 1e-6;
   const quick = (k, label, sign, go, off, more) => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': k, 'aria-label': label, title: label, 'aria-disabled': off == null ? null : String(!!off), onclick: go, ...more }, icon(sign, 18));
+  const drop = (k, label, words, go) => h('button', { type: 'button', class: 'pl-b pl-q drop', 'data-k': k, 'aria-label': label, title: label, 'aria-haspopup': 'menu', onclick: go }, words, icon('down', 13));
   const left = h('div', { class: 'left' }, h('div', { class: 'rowtop', style: { height: RULER + 'px' } },
     small && h('button', { type: 'button', class: 'song', 'data-k': 'song-name', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) }, h('span', null, nice(s.name)), icon('down', 13)),
-    quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget), null, { 'aria-haspopup': 'menu' }), h('span', { class: 'sp' }),
-    quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12)));
+    small ? quick('rows', msg('track-lanes-over'), 'rows', e => g.X.menu(e.currentTarget, ['-', { head: msg('notes-snap') }, ...hand.snaps()]), null, { 'aria-haspopup': 'menu' }) : [
+      drop('grid:snap', msg('snap-of', { to: hand.snapName() }), [h('small', null, msg('notes-snap')), hand.snapName()], e => menu(e.currentTarget, hand.snaps(), { label: msg('notes-snap') })),
+      drop('rows', msg('track-lanes-over'), msg('track-lanes'), e => g.X.menu(e.currentTarget))],
+    h('span', { class: 'sp' }),
+    quick('narrow', msg('daw-narrower'), 'zoomout', () => C.exec('song.zoom', { by: 1 / 1.6 }), all), quick('wide', msg('daw-wider'), 'zoomin', () => C.exec('song.zoom', { by: 1.6 }), U.zoom >= 12),
+    !small && h('button', { type: 'button', class: 'pl-b pl-q fit', 'data-k': 'fit', title: msg('snap-fit-about'), 'aria-label': msg('snap-fit-about'), 'aria-disabled': String(!!all), onclick: () => C.exec('song.zoom', { by: 0 }) }, msg('notes-fit'))));
   const right = h('div', { class: 'lane', style: { width: wide + AFTER + 'px' } }, ruler(wide, ppb, began, box));
   const put = x => { x.head.style.height = x.h + 'px'; left.append(x.head); right.append(x.row); };
   g.X.top(wide, ppb).forEach(put);
@@ -382,7 +394,11 @@ function arrange(box) {
 }
 
 // ======================================================================= the meters, wherever one is on the page
+/** what each meter shows now @type {WeakMap<Element, { v: number, top: number, at: number }>} */
 const heights = new WeakMap();
+/** ms: how long the highest peak stays before it falls */
+const STAYS = 1500;
+let ran = false;
 function peak(at) {
   if (at === 'master') return M.masterMeter || 0;
   if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
@@ -390,11 +406,17 @@ function peak(at) {
 }
 function frame() {
   turn();
+  const on = g.playing(), fresh = on && !ran, now = performance.now();
+  ran = on;
   for (const e of document.querySelectorAll('.lvl')) {
-    const v = Math.round(meterOf(peak(e.dataset.m)) * 200) / 200;
-    if (heights.get(e) === v) continue;
-    heights.set(e, v);
-    e.style.setProperty('--m', v);
+    const loud = peak(e.dataset.m), v = Math.round(meterOf(loud) * 200) / 200, was = heights.get(e) || { v: -1, top: -1, at: 0 };
+    const top = v >= was.top ? v : now - was.at < STAYS ? was.top : Math.max(v, Math.round((was.top - 0.015) * 1000) / 1000);
+    if (v !== was.v) e.style.setProperty('--m', v);
+    if (top !== was.top) e.style.setProperty('--p', top);
+    // (too loud is said until the song is started again)
+    if (fresh) e.classList.remove('over');
+    if (loud >= 1) e.classList.add('over');
+    heights.set(e, { v, top, at: v >= was.top ? now : was.at });
   }
 }
 Object.assign(g, { record, recording });

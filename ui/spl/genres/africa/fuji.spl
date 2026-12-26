@@ -4,14 +4,14 @@ let genre = {
   name: "FUJI", group: "NIGERIAN",
   about: "Listen for how little there is besides drums and a voice, and for how full it is",
   year: 1970, place: "Ibadan", tempo: [124, 140],
-  feel: {swing: 55, loose: true},
+  feel: {swing: 53, loose: true},
   key: ["A", "G", "B"], scale: "minor", tune_scale: "penta minor",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Opening praise", bars: 4, with: ["lead", "drone"], tempo: 70}, {role: "verse", name: "Drums", bars: 4, with: ["drums", "percussion", "texture"]}, {role: "verse", name: "Lines", bars: 16, with: ["drums", "percussion", "texture", "lead"]}, {role: "chorus", name: "Chorus answers", bars: 16, with: ["drums", "percussion", "texture", "lead", "voice", "counter"]}, {role: "verse", name: "Drums talk", bars: 8, with: ["drums", "percussion", "texture"], tempo: [104, 108]}, {role: "verse", name: "Lines", bars: 16, with: ["drums", "percussion", "texture", "lead"], tempo: 108}, {role: "chorus", name: "Chorus answers", bars: 16, with: ["drums", "percussion", "texture", "lead", "voice", "counter"], tempo: [108, 114]}, {role: "tag", name: "Cut", bars: 2, with: ["drums", "percussion"]}],
+    sections: [{role: "verse", name: "Opening praise", bars: 4, with: ["lead", "drone"], tempo: 70}, {role: "verse", name: "Drums", into: "steps", bars: 4, with: ["drums", "percussion", "texture"]}, {role: "verse", name: "Lines", bars: 16, with: ["drums", "percussion", "texture", "lead"]}, {role: "chorus", name: "Chorus answers", bars: 16, with: ["drums", "percussion", "texture", "lead", "voice", "counter"]}, {role: "verse", name: "Drums talk", bars: 8, with: ["drums", "percussion", "texture"], tempo: [104, 108]}, {role: "verse", name: "Lines", bars: 16, with: ["drums", "percussion", "texture", "lead"], tempo: 108}, {role: "chorus", name: "Chorus answers", bars: 16, with: ["drums", "percussion", "texture", "lead", "voice", "counter"], tempo: [108, 114]}, {role: "tag", name: "Cut", tempo: 114, bars: 2, with: ["drums", "percussion"]}],
   },
   turns: [2, 1],
   timeline: {steps: [0, 3, 6, 10, 12], follow: 35},

@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     energy: "rise", even: true,
-    sections: [{role: "verse", name: "Naghma", bars: 8, with: ["drums", "bass", "chords", "drone"]}, {role: "verse", name: "Alap", bars: 6, with: ["lead", "chords", "drone"], tempo: [58, 64]}, {role: "verse", name: "Mukhra", bars: 16, tempo: 100, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "voice"]}, {role: "bridge", name: "Girah", bars: 8, with: ["drums", "bass", "chords", "lead", "drone", "counter", "voice"], tempo: 102}, {role: "verse", name: "Mukhra", bars: 8, tempo: 108, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "voice"]}, {role: "chorus", name: "Sargam", bars: 16, tempo: [112, 124]}, {role: "verse", name: "Takrar", bars: 16, tempo: [128, 156]}],
+    sections: [{role: "verse", name: "Naghma", bars: 8, with: ["drums", "bass", "chords", "drone"]}, {role: "verse", name: "Alap", bars: 6, with: ["lead", "chords", "drone"], tempo: [58, 64]}, {role: "verse", name: "Mukhra", into: "steps", bars: 16, tempo: 100, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "voice"]}, {role: "bridge", name: "Girah", bars: 8, with: ["drums", "bass", "chords", "lead", "drone", "counter", "voice"], tempo: 102}, {role: "verse", name: "Mukhra", into: "steps", bars: 8, tempo: 108, with: ["drums", "bass", "chords", "lead", "percussion", "drone", "voice"]}, {role: "chorus", name: "Sargam", bars: 16, tempo: [112, 124]}, {role: "verse", name: "Takrar", bars: 16, tempo: [128, 156]}],
   },
   practice: "heterophony", turns: [2, 2],
   dials: {

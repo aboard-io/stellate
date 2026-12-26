@@ -2,7 +2,7 @@
 let genre = {
   name: "MADCHESTER", from: "PSYCH ROCK", group: "MADCHESTER", year: 1990, place: "Manchester",
   tempo: [108, 124],
-  feel: {swing: 58, loose: false},
+  feel: {on: 16, swing: 58, loose: false},
   key: "A",
   harmony: {
     follow: "degree", verse: [[1, 7, 4, 1], [1, 1, 7, 1]], chorus: [[1, 7, 4, 1], [1, 4, 7, 4]],

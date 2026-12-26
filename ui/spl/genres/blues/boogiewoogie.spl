@@ -29,7 +29,7 @@ let genre = {
     pan: 10, reverb: 16,
   },
   bassline: {
-    style: "boogie", notes: [8, 8], rhythms: [[0, 2, 4, 6, 8, 10, 12, 14]], change: 0,
+    style: "boogie", notes: [8, 8], rhythms: [[0, 2, 4, 6, 8, 10, 12, 14]], change: 1,
   },
   melody: {style: "boogie", range: [2, 14]},
   style: {sound: "vintage", mix: "BLUES", glue: 2},
