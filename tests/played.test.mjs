@@ -20,6 +20,11 @@ const loud = P.play(figure(), c(), H({ repeats: 'exact', dynamics: 'wide' })), v
 const strum = P.strummed(P.voiced(figure(), c()), c(), 'strummed')[0], down = strum.filter(x => x.s === 0).sort((a, b) => a.n - b.n), up = strum.filter(x => x.s === 6).sort((a, b) => a.n - b.n);
 assert(down.length > 3 && down.every((x, i) => !i || x.o > down[i - 1].o && x.v <= down[i - 1].v), 'down from the bass, the bass the heaviest');
 assert(up.length <= 3 && up.every((x, i) => !i || x.o < up[i - 1].o) && Math.max(...up.map(x => x.v)) < down[0].v, 'up from the top, with fewer strings, lighter');
+const tune = () => Array.from({ length: 16 }, () => [[0, 72], [4, 76], [8, 74], [10, 72], [12, 67]].map(([s, n]) => ({ s, n, l: 2, v: 90, o: 0 }))), line = more => c({ seat: 'lead', m: 3, line: true, sound: 'Clarinet, model', secs: [{ start: 0, bars: 16, role: 'VERSE', nth: 0 }], range: [55, 90], ...more });
+const told = P.play(tune(), line(), H({ repeats: 'close' })), phrase = k => String(notes(told.slice(k, k + 4))), sang = P.play(tune(), line({ sound: 'Lead singer, sung' }), H());
+assert(new Set([0, 4, 8, 12].map(phrase)).size >= 3, 'a tune that comes back ends another way'); assert(told.flat().every(x => scale.includes(x.n % 12)));
+assert.deepEqual(sang.map(b => b.length), tune().map(b => b.length), 'a singer has a note for every syllable');
+assert.deepEqual(notes(P.play(tune(), line({ secs: [{ start: 0, bars: 8, role: 'CHORUS', nth: 0 }, { start: 8, bars: 4, role: 'CHORUS', nth: 1 }] }), H())).slice(4, 12), notes(tune()).slice(4, 12), 'a hook is a hook');
 ok('exact, varied, wide and strummed do what their words say');
 
 // ---- the genres

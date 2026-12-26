@@ -163,6 +163,8 @@ played: {repeats: {all: "varied", drums: "exact"}, accents: "offbeat", room: "an
 
 Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The first time a figure is heard it is as written. The change is one a player makes: a ghost note, a stroke only brushed, another inversion, a push, a step into the next chord. The same seed makes the same ones, and they are notes of the song like any other.
 
+A tune does it by the phrase. The second time, it ends on another note of the chord. The fourth, its last bar goes somewhere else. A chorus is a hook, so only its fourth time differs, and a sung line keeps a note for each syllable.
+
 **What stays exact, and why:**
 
 | What | Why |
@@ -170,6 +172,7 @@ Left out, the genre's `style` says (`KINDS` in `ui/generators/played.js`). The f
 | Techno, trance, house and break drums and bass; robot pop, the Berlin school, chip music | A sequencer plays them, and that is the sound |
 | Minimalism | The piece is the figure and how it slowly changes |
 | Gamelan, gong kebyar, mbira's rattle, Ewe bells, candombe's drums, and every genre that interlocks | A part fits into the gaps of another: move one note and both are lost |
+| The tune of a raga, a maqam, a dastgah or a court piece | Its phrases have rules of their own, and a changed ending may be a wrong one |
 | A drone: a tanpura, sympathetic strings, any player in the `drone` seat | It is there to be the same |
 | Any bell, clave, gong, clap, shaker or `timeline` | The others find their place by it |
 | Gagaku and yayue | The part is fixed, and handed down |

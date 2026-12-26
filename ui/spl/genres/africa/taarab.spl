@@ -14,6 +14,7 @@ let genre = {
     even: true,
     sections: [{role: "verse", name: "Bashraf", bars: 8, with: ["drums", "bass", "chords", "counter", "texture", "rhythm"], lead: ["counter", "texture"]}, {role: "verse", name: "First verse", bars: 16, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "bridge", name: "Violins", bars: 4, with: ["drums", "bass", "chords", "counter", "texture", "rhythm"], lead: "counter"}, {role: "chorus", name: "Kiitikio", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "counter", "percussion"]}, {role: "verse", name: "Qanun alone", bars: 4, with: ["rhythm", "drone"], lead: "rhythm", tempo: 90}, {role: "verse", name: "Second verse", bars: 16, with: ["drums", "bass", "chords", "lead", "texture", "percussion"]}, {role: "bridge", name: "Violins", bars: 4, with: ["drums", "bass", "chords", "counter", "texture", "rhythm", "percussion"], lead: "counter"}, {role: "chorus", name: "Kiitikio", bars: 16, with: ["drums", "bass", "chords", "lead", "voice", "counter", "percussion", "texture"], tempo: [100, 88]}],
   },
+  played: {repeats: {all: "varied", drums: "close", lead: "exact", voice: "exact", counter: "exact"}},
   dials: {
     trills: 12, graces: 10, melisma: 14, slides: 16, tremolo: 10, varies: 25, swells: 22,
   },

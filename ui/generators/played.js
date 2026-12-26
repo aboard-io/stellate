@@ -1,7 +1,8 @@
 // @ts-nocheck
 // STELLATE 88: how a part is played. The other generators write what is played: a figure of four bars that comes round for as
 // long as its section lasts. A player does not play it the same each time, and this is what a hand does with it:
-//   repeats    the second time, the fourth and the eighth something small is different, and the last leads into what follows
+//   repeats    the second time, the fourth and the eighth something small is different, and the last leads into what follows. A tune
+//              answers itself the second time and ends somewhere else the fourth
 //   dynamics   accents where the style puts them, a phrase that goes somewhere, a last note softer, a wind that breathes
 //   strums     a hand crosses the strings, down strokes from the bass and up strokes from the top; a harp rolls
 //   room       lighter where the tune moves, and an answer where it rests
@@ -45,14 +46,14 @@ const KINDS = {
   classical: K('close', 'wide', 'first', 'leaves'), orchestral: K('close', 'wide', 'first', 'leaves'), opera: K('close', 'wide', 'first', 'leaves'), choral: K('exact', 'shaped', 'first', 'none'), early: K({ all: 'close', drums: 'close' }, 'shaped', 'first', 'leaves'), chant: K('exact', 'gentle', 'even', 'none'),
 };
 const PLAIN = K(BAND, 'shaped', 'first', 'leaves');
-const DRONES = /tanpura|tambura|sympathetic|chikari|\bdrone\b|\bpedal note\b/i;
+const DRONES = /tanpura|tambura|sympathetic|chikari|\bdrone\b|\bloop\b|\bpedal note\b/i;
 const say = (v, seat) => v == null || typeof v === 'string' ? v : v[seat] ?? v.all;
 /** how one player of a genre plays: {repeats, dynamics, accents, strums, room} in words. own is the genre's `played`, who the
- * player's name on the track */
-function hands(own, kind, seat, sound = '', who = '') {
+ * player's name on the track, modal: a raga or a maqam, whose phrases are its own */
+function hands(own, kind, seat, sound = '', who = '', modal = false) {
   // (a drone is there to be the same: a tanpura's four strings go round for as long as the piece)
   const S = seat === 'drone' || DRONES.test(sound + ' ' + who) ? K('exact', 'gentle', 'even', 'none') : KINDS[kind] || PLAIN, get = k => say(own?.[k], seat) ?? say(S[k], seat);
-  return { repeats: get('repeats') || 'exact', dynamics: get('dynamics') || 'level', accents: get('accents') || 'first', strums: say(own?.strums, seat) || strummed(sound), room: get('room') || 'none' };
+  return { repeats: modal && ['lead', 'voice', 'counter'].includes(seat) && !say(own?.repeats, seat) ? 'exact' : get('repeats') || 'exact', dynamics: get('dynamics') || 'level', accents: get('accents') || 'first', strums: say(own?.strums, seat) || strummed(sound), room: get('room') || 'none' };
 }
 
 // ---- the hand a sound has
@@ -99,10 +100,11 @@ function again(bars, c, how) {
     for (let k = 0; k < s.bars; ++k) {
       const b = s.start + k, row = bars[b]; if (!row?.length) continue;
       const sig = row.map(x => x.s + (c.drums ? '.' + x.n : '')).sort().join(), n = met.get(sig) || 0; met.set(sig, n + 1);
-      if (!n || !c.drums && c.seat !== 'bass' && new Set(row.map(x => x.s)).size < 2) continue;   // (the first time it is heard as it is written)
+      const held = !c.drums && c.seat !== 'bass' && !c.low && new Set(row.map(x => x.s)).size < 2; if (!n || held && row.length < 3) continue;   // (the first time it is heard as it is written)
       // the first two bars of a section say it plainly; the third time a section comes back there is more to say
       let size = due(k, s.bars) + how - 2 + (pass > 1 && k % 2 ? 1 : 0); if (how === 1 && size < 1) continue; if (k === 0 || size < 1) continue;
-      size = Math.min(3, size);
+      size = Math.min(3, size); if (c.how === 'section' && due(k, s.bars) === 3) size = 3;   // (an arranger leads a section into the next eight bars)
+      if (held) { const to = n % 2 && inverted(row.map(x => ({ ...x })), c, 0); if (to) bars[b] = sorted(tidy(to)); continue; }   // (a chord held for the bar comes back in another position)
       const kind = c.drums ? 'drums' : c.seat === 'bass' || c.low ? 'bass' : strokes(row).some(h => h.notes.length > 1) ? 'chords' : 'line', list = moves[kind][size], at = { c, b, k, next: bars[b + 1]?.length && k + 1 < s.bars ? bars[b + 1] : null, late: s.start + s.bars - 1 === b };
       for (let i = 0; i < list.length; ++i) { const to = list[(turn + count + i) % list.length](row.map(x => ({ ...x })), at); if (to) { bars[b] = sorted(tidy(to)); break; } }
       if (size === 3) { const more = moves[kind][1], to = more[(turn + count) % more.length](bars[b].map(x => ({ ...x })), at); if (to && how > 1) bars[b] = sorted(tidy(to)); }
@@ -126,7 +128,7 @@ const CHORDS = {
     // the same chord in another position, from the middle of the bar
     (row, { c }) => inverted(row, c, c.N / 2),
     // a short stroke held, or a held one short
-    (row, { c }) => { const H = strokes(row), i = H.length > 1 ? H.length - 2 : -1; if (i < 0) return null; const gap = H[i + 1].s - H[i].s; if (gap < 2) return null; const long = H[i].notes[0].l >= gap; H[i].notes.forEach(x => { x.l = long ? Math.max(1, gap >> 1) : gap; }); return row; },
+    (row, { c }) => { const H = strokes(row), i = H.length > 1 ? H.length - 2 : -1; if (i < 0) return null; const gap = H[i + 1].s - H[i].s; if (gap < 2) return null; const long = H[i].notes[0].l >= gap; if (!long && c.how === 'section') return null; H[i].notes.forEach(x => { x.l = long ? Math.max(1, gap >> 1) : gap; }); return row; },
   ], [
     // two strokes where there was one, the second lighter
     (row, { c }) => { if (c.how === 'section') return null; const H = strokes(row), h = H.filter(q => isBeat(c, q.s) && q.s >= c.N / 2 && !H.some(p => p.s > q.s && p.s <= q.s + half(c)) && q.s + half(c) < c.N)[0]; if (!h) return null; strike(row, h.notes[0], h.s + half(c), Math.max(1, half(c) - (c.BT > 3 ? 1 : 0)), h.notes.slice(-3).map(x => x.n), loud(h) - 12); return row; },
@@ -143,18 +145,17 @@ const CHORDS = {
   // one note at a time: a broken chord, a riff, a montuno
   line: [[], [
     (row, { c, b }) => { const w = weakest(c, strokes(row).filter(h => h.s >= c.N / 2)); if (!w) return null; const x = w.notes[0]; x.n = chordal(c, x.n, b, x.s, true); return row; },
-    (row, { c }) => { const H = strokes(row), w = H.length > 4 && weakest(c, H.slice(1)); if (!w) return null; const was = H[H.indexOf(w) - 1].notes[0]; was.l = Math.max(was.l, w.s + w.notes[0].l - was.s); return row.filter(x => x !== w.notes[0]); },
+    (row, { c }) => { const H = strokes(row), w = H.length > 4 && weakest(c, H.slice(1)); if (!w) return null; w.notes[0].v = Math.max(1, w.notes[0].v - 10); return row; },
     (row, { c }) => { const H = strokes(row), p = before(c, H, 0, 1); if (!p) return null; const from = H.filter(h => h.s < p[0]).pop(); if (!from) return null; strike(row, from.notes[0], p[0], 1, [from.notes[0].n], from.notes[0].v - 24); return row; },
   ], [
     // the last notes the other way round
     (row, { c }) => { const l = strokes(row).filter(h => h.s >= c.N / 2).map(h => h.notes[0]); if (l.length < 3 || new Set(l.map(x => x.n)).size < 2) return null; const ns = l.map(x => x.n).reverse(); l.forEach((x, i) => { x.n = ns[i]; }); return row; },
     // thumb and finger together on a beat
-    (row, { c, b }) => { const h = strokes(row).find(q => q.s && isBeat(c, q.s)); if (!h) return null; const x = h.notes[0], n = [3, 4, 5, 7, 8, 9].map(d => x.n + d).find(q => c.chord(b, h.s).includes(mod(q, 12)) && inside(c, q)); if (!n) return null; row.push(copy(x, { n, v: Math.max(1, x.v - 8) })); return row; },
+    (row, { c, b }) => { const h = strokes(row).find(q => q.s && isBeat(c, q.s)); if (!h) return null; const x = h.notes[0], n = [3, 4, 5, 7, 8, 9].map(d => x.n + d).find(q => c.chord(b, h.s).includes(mod(q, 12)) && inside(c, q)); if (!n) return null; row.push(copy(x, { n, v: Math.max(1, x.v - 18) })); return row; },
   ], [
     // steps that lead into the next bar's first note
     (row, { c, next }) => { const to = next && strokes(next)[0]; if (!to || to.s > c.BT || c.BT < 3) return null; const H = strokes(row), at = c.N - c.BT, was = H.filter(h => h.s < at).pop(); if (!was) return null; const goal = to.notes[0].n, way = goal >= was.notes[0].n ? -1 : 1, ns = [step(c, goal, 2 * way), step(c, goal, way)]; if (!ns.every(n => inside(c, n))) return null;
       const kept = row.filter(x => x.s < at); ns.forEach((n, i) => strike(kept, was.notes[0], at + i * half(c), half(c), [n], was.notes[0].v + 4 * i)); return kept; },
-    (row, { c }) => { const H = strokes(row), last = H.filter(h => h.s < c.N - c.BT).pop(); if (!last || H.length < 4) return null; last.notes[0].l = c.N - last.s; return row.filter(x => x.s < c.N - c.BT); },
   ]],
   bass: [[], [
     (row, { c }) => { const H = strokes(row); if (H.length < 2) return null; const p = before(c, H, 0, c.BT === 4 ? 1 : half(c)); if (!p) return null; strike(row, p[1].notes[0], p[0], 1, [p[1].notes[0].n], loud(p[1]) - 28); return row; },
@@ -197,6 +198,48 @@ function inverted(row, c, from) {
   const up = H.every(h => inside(c, h.notes[0].n + 12) && h.notes[0].n + 12 - h.notes.at(-1).n < 9), down = !up && H.every(h => inside(c, h.notes.at(-1).n - 12) && !h.notes.some(x => x.n === h.notes.at(-1).n - 12)); if (!up && !down) return null;
   for (const h of H) { const x = up ? h.notes[0] : h.notes.at(-1), n = x.n + (up ? 12 : -12); if (h.notes.some(y => y !== x && y.n === n)) continue; x.n = n; if (up) x.v = Math.max(1, x.v - 8); }   // (what comes to the top is not to jump out)
   return row;
+}
+
+// ---- a tune that comes round again
+/** a line again, phrase by phrase: the second time it answers itself with another last note, the fourth it goes somewhere else to
+ * end, and between them a step fills a leap. A chorus is a hook: only its fourth time is different. Words keep their notes: a
+ * sung line has as many as it had */
+function retold(bars, c, how) {
+  if (!how) return bars;
+  const met = new Map(), sung = /sung$|spoken|\byell\b/i.test(c.sound || ''), sign = l => l.map(b => (b || []).map(x => x.s + '.' + x.n).join()).join('|');
+  for (const s of c.secs) {
+    if (s.inner || s.own?.line) continue;
+    // (the notes the tune has used: a scale has more, and a blues or a pentatonic tune leaves them out for a reason)
+    const used = new Set(bars.slice(s.start, s.start + s.bars).flatMap(b => (b || []).map(x => mod(x.n - c.key, 12)))), own = c.scale(s).filter(d => used.has(d)); c.now = own.length > 3 ? own : c.scale(s); const hook = /CHORUS|REFRAIN|HOOK|DROP/.test(s.role || '');
+    for (let k = 0; k + 1 < s.bars; k += 4) {
+      const from = s.start + k, size = Math.min(4, s.bars - k), was = bars.slice(from, from + size), sig = sign(was); if (!was.some(b => b?.length)) continue;
+      const n = met.get(sig) || 0, twice = !n && size === 4 && was[0]?.length && sign(was.slice(0, 2)) === sign(was.slice(2)); met.set(sig, n + 1);
+      const time = n || (twice ? 1 : 0); if (!time || hook && time % 4 !== 3) continue;
+      const notes = []; was.forEach((b, i) => { bars[from + i] = (b || []).map(x => ({ ...x })); }); for (let i = 0; i < size; ++i) for (const h of strokes(bars[from + i])) notes.push({ b: from + i, h, x: h.notes.at(-1) });
+      const last = notes.at(-1); if (notes.length < 4 || last.h.notes.length > 1) continue;
+      const top = Math.max(...notes.map(e => e.x.n)), low = Math.min(...notes.map(e => e.x.n)), fits = q => inside(c, q) && q <= top + 3 && q >= low - 3 && onScale(c, q), beside = notes.at(-2);
+      // where it ends: the next note of the chord, over it or under it by turns
+      const end = way => { for (let d = 2; d < 10; ++d) { const q = last.x.n + d * way; if (c.chord(last.b, last.x.s).includes(mod(q, 12)) && fits(q)) return q; } return null; };
+      if (time % 4 === 3) {
+        // the last bar a third higher, or lower where there is no room, and home by the chord
+        const tail = notes.filter(e => e.b === last.b && e !== last), way = tail.every(e => fits(step(c, e.x.n, 2))) ? 1 : -1, to = end(way) ?? end(-way);
+        if (tail.length && tail.every(e => e.h.notes.length === 1 && fits(step(c, e.x.n, 2 * way)))) tail.forEach(e => { const n = step(c, e.x.n, 2 * way), q = isBeat(c, e.x.s) ? chordal(c, n, e.b, e.x.s) : n; e.x.n = fits(q) ? q : n; });
+        if (to != null) last.x.n = to;
+      } else if (time % 2) {
+        const way = time % 4 === 1 ? 1 : -1, to = end(way) ?? end(-way); if (to == null) continue;
+        const near = step(c, to, to > last.x.n ? -1 : 1); last.x.n = to; if (beside.h.notes.length === 1 && beside.x.l <= c.BT && !isBeat(c, beside.x.s) && fits(near)) beside.x.n = near;
+      } else if (how > 1 || time > 1) {
+        const i = notes.findIndex((e, i) => i && notes[i + 1] && e.h.notes.length === 1 && e.x.l >= c.BT && e.b === notes[i + 1].b && notes[i + 1].x.s === e.x.s + e.x.l && [3, 4].includes(Math.abs(notes[i + 1].x.n - e.x.n)));
+        if (i > 0 && !sung) { const e = notes[i], h = half(c); bars[e.b].push(copy(e.x, { s: e.x.s + e.x.l - h, l: h, n: step(c, e.x.n, Math.sign(notes[i + 1].x.n - e.x.n)), v: Math.max(1, e.x.v - 8), g: undefined, a: undefined })); e.x.l -= h; }
+        else { const e = notes.find((q, i) => i > 1 && q !== last && q.h.notes.length === 1 && !isBeat(c, q.x.s) && notes[i - 1].x.n === q.x.n && fits(step(c, q.x.n, 1))); if (e) e.x.n = step(c, e.x.n, 1); }
+      }
+      // and an instrument with time to spare walks into what follows
+      const next = bars[from + size]?.length && k + size < s.bars ? strokes(bars[from + size])[0] : null, at = c.N - half(c);
+      if (!sung && how > 1 && next && !next.s && last.b === from + size - 1 && last.x.s + last.x.l <= at && time % 2) { const q = step(c, next.notes[0].n, last.x.n < next.notes[0].n ? -1 : 1); if (fits(q)) bars[last.b].push(copy(last.x, { s: at, l: half(c), n: q, v: Math.max(1, last.x.v - 8), g: undefined, a: undefined })); }
+      for (let i = 0; i < size; ++i) bars[from + i] = sorted(tidy(bars[from + i] || []));
+    }
+  }
+  return bars;
 }
 
 // ---- 4. room for the tune
@@ -244,7 +287,7 @@ function weight(c, s, where) {
 // (four bars grow into the next four, and those rise and come home)
 /** the bars with their loudness given by the beat, the phrase and the line. c.line: one note at a time, a tune or beside it */
 function shaped(bars, c, how, where) {
-  const by = WIDE[how] || 0; if (!by) return bars;
+  const by = (WIDE[how] || 0) * (c.line && (FRETTED.test(c.sound) || HARPS.test(c.sound)) ? 0.6 : 1); if (!by) return bars;   // (a plucked string falls away fast: a soft note among loud ones is soon lost)
   for (const s of c.secs) {
     const four = Math.min(4, s.bars), low = v => v < 58 ? 58 - (58 - v) * 0.45 : v > 106 ? 106 + (v - 106) * 0.5 : v, was = mean(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => x.v)));
     const wrote = new Map(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => [x, x.v])));
@@ -283,7 +326,7 @@ function spoken(bars, c, s, by) {
       // the tongue and the bow: a step is tied to the one before it, a leap and a note said again are struck
       if (c.slurs && next && next.t - e.t - e.x.l <= 0 && next.t - e.t >= 1 && !e.more.length) {
         const by = Math.abs(next.x.n - e.x.n), pair = e.x.s % c.BT === 0 && e.x.l < c.BT || e.x.l >= c.BT && i % 4 === 1;   // (two and two: the one on the beat, and the one after it)
-        if (by && by <= 4 && pair) e.x.l = next.t - e.t + 1; else if (e.x.l > 2 && by > 4) e.x.l -= 1;
+        if (by && by <= 4 && pair) e.x.l = next.t - e.t + 1; else if (c.blown && e.x.l > 2 && by > 4) e.x.l -= 1;
       }
     });
   }
@@ -322,9 +365,9 @@ function strummedBars(bars, c, how) {
     if (!row?.length) return; const H = strokes(row), quick = c.BT === 4 && H.some(h => h.s % 2), gone = new Set();
     H.forEach((h, i) => {
       const n = h.notes.length; if (n < 2) return; const v = mean(h.notes.map(x => x.v)), hard = clamp((v - 50) / 60, 0, 1), base = Math.min(...h.notes.map(x => x.o || 0)), short = h.notes[0].l <= 1, r = dice(c.seed + ' hand ' + c.seat + ' ' + b % 8 + ' ' + h.s);
-      if (how === 'strummed') {
-        const up = c.BT === 4 ? (quick ? h.s % 2 === 1 : h.s % 4 === 2) : c.BT === 3 ? h.s % 3 === 2 : h.s % 4 === 2, each = (15 - 7 * hard) * (up ? 0.75 : 1) * (short ? 0.7 : 1) * (1 + (c.dial || 0) / 60) * (0.88 + 0.24 * r()) * (n > 4 ? 0.85 : 1), l = up ? h.notes.slice().reverse() : h.notes;
-        l.forEach((x, k) => { if (up && k >= 3 && n > 3) { gone.add(x); return; } late(x, k * each, base); x.v = clamp(Math.round(x.v + (up ? -5 - 3 * k : 5 - 7 * k / (n - 1))), 1, 126); });
+      if (how === 'strummed') {   // (a beat is a down stroke, in any metre)
+        const up = c.starts.includes(h.s) ? false : c.BT === 4 ? (quick ? h.s % 2 === 1 : h.s % 4 === 2) : c.BT === 3 ? h.s % 3 === 2 : h.s % 4 === 2, each = (15 - 7 * hard) * (up ? 0.75 : 1) * (short ? 0.7 : 1) * (1 + (c.dial || 0) / 60) * (0.88 + 0.24 * r()) * (n > 4 ? 0.85 : 1), l = up ? h.notes.slice().reverse() : h.notes;
+        l.forEach((x, k) => { if (up && k >= 3 && n > 3) { gone.add(x); return; } late(x, k * each, base); x.v = clamp(Math.round(x.v + (up ? -4 - 2 * k : 5 - 7 * k / (n - 1))), 1, 126); });
       } else if (how === 'rolled') {
         const each = (h.notes[0].l >= c.BT ? 34 : short ? 9 : 18) * (1.15 - 0.4 * hard) * (0.9 + 0.2 * r()) * (1 + (c.dial || 0) / 100);
         h.notes.forEach((x, k) => { late(x, k * each, base); x.v = clamp(Math.round(x.v - 6 + 8 * k / (n - 1)), 1, 126); });
@@ -345,6 +388,7 @@ function play(bars, c, H) {
   Object.assign(c, { blown, slurs: !c.line || c.poly || /sung$|spoken/.test(tone) ? '' : TIES.test(tone) ? 'pairs' : FRETTED.test(tone) && !/mandolin/i.test(tone) || /\b(oud|sitar)\b/i.test(tone) ? 'pairs' : '' });
   // (a section reads its part: no player of it adds a stroke or an answer of his own)
   const desk = H.strums === 'section', how = c.fixed ? 0 : desk && !c.line ? Math.min(1, HOW[H.repeats] || 0) : HOW[H.repeats] || 0; c.how = H.strums; if (desk || H.strums === 'strummed') c.reply = false;   // (nor does a strumming hand stop to pick a reply)
+  if (c.line && how) retold(bars, c, how);
   if (!c.line && how) { again(bars, c, how); room(bars, c, H.room); }
   return shaped(bars, c, H.dynamics, H.accents);
 }
