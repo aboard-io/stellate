@@ -43,14 +43,14 @@
 @media (orientation: landscape) { #daw .bar { padding-inline: max(12px, var(--cam-l, 0px)) max(12px, var(--cam-r, 0px)) } }
 @media (max-width: 1160px) { #daw .bar:not(.small) { gap: 6px } .bar:not(.small) .lcd { margin-inline-start: 2px } .bar:not(.small) .lcd > * { padding: 0 6px !important } .bar:not(.small) .lr { width: var(--tap) } }
 @media (max-width: 960px) { .bar:not(.small) .clock { display: none } }
-#daw .bar.small { grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px; padding: 0 3px }
+#daw .bar.small { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 3px; padding: 0 3px 0 0 }
 .pl .bar.small .pl-q, .pl .bar.small .song { width: var(--tap); min-height: var(--tap); padding: 0 !important; justify-content: center }
 .pl .bar.small .pl-q, .pl .bar.small .song { flex: none }
 .bar.small .pl-seg { flex: none; padding: 0 }
 .pl .bar.small .pl-seg button { min-height: var(--tap); min-width: var(--tap); padding: 0 6px; font-size: 14px }
 .bar.small > div { gap: 0 }
 .bar.small > div:nth-child(2) { justify-content: center }
-.bar.small .lcd { flex: 0 1 60px; min-width: 0; height: var(--tap); margin: 0 }
+.bar.small .lcd { flex: 0 1 60px; min-width: 0; height: var(--tap); margin: 0; margin-inline-end: 3px }
 .bar.small .lcd .pos { font-size: 14px; min-width: 0; flex: 1; padding: 0 3px !important }
 
 /* ---- a meter: how loud something is now */

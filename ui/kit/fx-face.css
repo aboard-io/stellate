@@ -56,6 +56,9 @@
 .ff-c.pick { grid-template-columns: minmax(0, 1fr) auto; column-gap: 6px } .ff-c.pick > .ff-hold { order: 2 } .ff-c.pick > .ff-by { order: 3 }
 .pl .ff-c.pick > .ff-name { justify-content: flex-start; padding-inline-start: 12px } .ff-c.pick > .ff-name > span:first-child { overflow: hidden; text-overflow: ellipsis }
 .ff-hold .pl-pick { height: var(--unit); max-width: 160px }
+/* (a choice is a line too: its name at the left, what is chosen at the right, in one frame) */
+.ff-c.pick:has(> .ff-hold > .pl-pick) { grid-template-columns: auto minmax(0, 1fr); border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #d8dddd }
+.pl .ff-c.pick > .ff-hold > .pl-pick { width: 100%; max-width: none; padding-inline: 6px 30px; box-shadow: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555a60' stroke-width='1.6'/%3E%3C/svg%3E") right 12px center no-repeat; text-align: end; text-align-last: end; font-size: var(--said); font-weight: 700 }
 .ff-name > span:last-child { color: #8a9094 } .pl .ff-name:hover { background: rgba(28,30,33,.07) }
 .ff-by { grid-column: 1 / -1; min-height: 18px; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px } .ff-by:empty { display: none }
 .pl .ff-by button { position: relative; padding: 0 6px; border-radius: 6px; font-size: 12px; font-weight: 600; line-height: 18px; color: #fff; background: var(--pl-ink); white-space: nowrap }
@@ -112,8 +115,6 @@
 .ff-listening { padding: 2px 6px; border-radius: 6px; background: var(--f); color: #fff; font-size: 12px; font-weight: 700 }
 .pl .ff-lamp { margin-inline-end: 2px }
 .pl .fst-pic { cursor: pointer; position: relative; flex: 1 1 60px; min-height: 42px; width: 100%; padding: 0; border-radius: 6px }
-.fst-main { display: grid; grid-template-columns: auto minmax(50px, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; font-weight: 600 }
-.fst-main .rg { min-width: 0 } .fst-main output { min-width: 40px; text-align: end }
 
 /* ---- a phone, or a page enlarged: laid out again, never shrunk */
 @media (max-width: 720px) {

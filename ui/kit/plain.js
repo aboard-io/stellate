@@ -39,7 +39,8 @@ function valued(e, o, show) {
   let v = clamp(o.value ?? lo, lo, hi);
   const text = () => o.format ? o.format(v) : root.S88L10n ? root.S88L10n.number(Math.round(v)) : String(Math.round(v));
   const paint = live => { e.setAttribute('aria-valuenow', String(+v.toFixed(2))); e.setAttribute('aria-valuetext', text()); if (o.short) e.dataset.short = o.short(v); show(o.place ? o.place(v) : (v - lo) / (hi - lo || 1), text(), live); };
-  const put = (n, id, live) => { n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
+  // (a value between two steps stays as it is until it is turned)
+  const put = (n, id, live) => { if (n !== v) n = snap(n); if (n !== v) { v = n; paint(live); o.set(v, id); } };
   e.put = put;
   e.sees = (n, live) => { v = clamp(n, lo, hi); paint(live); }; // (turned by something else: a picture's handle)
   e.setAttribute('role', 'slider'); e.setAttribute('aria-label', o.label); e.setAttribute('aria-valuemin', lo); e.setAttribute('aria-valuemax', hi);
@@ -110,7 +111,7 @@ function range(o) {
   const caught = (f, ev) => { if (!ev.shiftKey) for (const m of marks) if (Math.abs(place(m[0]) - f) < 5 / long()) return m[0]; return value(f); };
   // (a press on the number that turns nothing asks for one: a finger has no Enter to press)
   const pressed = ({ x, y }) => { const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
-  valued(e, { ...o, place, pressed, at: (ev, from) => caught(along(ev, from), ev) }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
+  valued(e, { ...o, place, pressed, at: (ev, from) => { const f = along(ev, from); return f === place(from.v) ? from.v : caught(f, ev); } }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
   /** a share of its length, as a hand on a picture of it gives it (strip, below) */
   e.turn = (f, id) => e.put(value(clamp(f, 0, 1)), id, true); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
@@ -141,7 +142,12 @@ function strip(o) {
   const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
   const dots = o.handles.map(q => {
     const mine = [q.x && o.parts[q.x[0]], q.y && o.parts[q.y]].filter(Boolean), d = h('i', { role: 'slider', tabindex: 0, 'aria-label': q.label, title: q.label }); d.dataset.song = mine[0].dataset.song || mine[0].dataset.k || '';
-    const tell = () => { say.textContent = mine.map(p => p.says()).join(', '); d.setAttribute('aria-valuetext', say.textContent); };
+    // (its number is that of the first setting it moves, and its words are those of both)
+    d.told = () => {
+      for (const a of ['aria-valuemin', 'aria-valuemax', 'aria-valuenow']) d.setAttribute(a, mine[0].getAttribute(a));
+      const words = mine.map(p => p.says()).join(', '); d.setAttribute('aria-valuetext', words); return words;
+    };
+    const tell = () => { say.textContent = d.told(); };
     const begin = ev => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); d.focus({ preventScroll: true });
       const id = 'shape' + (++drags), w = Math.max(40, way.getBoundingClientRect().width), f0 = shares(), at = { x: ev.clientX, y: ev.clientY };
@@ -167,7 +173,7 @@ function strip(o) {
   function draw() {
     const f = shares(), p = o.path(f), t = p.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), foot = n(100 - (o.fill || 0) * 100);
     line.setAttribute('d', t); area.setAttribute('d', t + 'L' + n(p.at(-1)[0] * 100) + ' ' + foot + 'L' + n(p[0][0] * 100) + ' ' + foot + 'Z');
-    for (const [d, q] of dots) { const [x, y] = q.at(f); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; }
+    for (const [d, q] of dots) { const [x, y] = q.at(f); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; d.told(); }
   }
   // (what a song line, a controller or another page sets is seen here too)
   let due = 0; for (const p of kids) p.shown = live => { if (!live && !due) due = requestAnimationFrame(() => { due = 0; draw(); }); };

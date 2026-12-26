@@ -7,10 +7,11 @@ import vm from 'node:vm';
 const ui = new URL('../ui/', import.meta.url);
 const all = JSON.parse(readFileSync(new URL('os/packages.json', ui), 'utf8')).packages;
 const files = n => { const p = all.find(q => q.name === n); return p.files.map(f => p.dir === '..' ? f : `os/${p.dir}/${f}`); };
+/** the studios, and what they stand on */ const HOSTS = files('core').filter(f => /\/(lab-s85|hosts|host-studios|rack-tracks|racks|net-units|rack-net|rack-whole|micro)\.js$/.test(f));
 const copy = x => JSON.parse(JSON.stringify(x)), wait = ms => new Promise(done => setTimeout(done, ms));
 
 // ---- the plug-in: DOC is heard, OWN is what is saved where it is another, and TOLD is all that it was told, in turn
-let doc = null, own = null, restored = 0, songVersion = 4, told = [];
+let doc = null, own = null, whole = null, wholeOf = '', restored = 0, songVersion = 4, told = [];
 const saved = () => own || doc;
 const put = (song, path, value) => {
   let o = song;
@@ -24,6 +25,11 @@ const CALLS = {
   setValues: edits, editSong: edits,
   ownSong: text => { own = text === null ? null : JSON.parse(text); return true; },
   backToOwn: () => { if (!own) return false; doc = own; own = null; return true; },
+  pageSong: (text, seen) => { if (seen !== songVersion) return false; whole = text; wholeOf = JSON.stringify(saved()); return true; },
+  getPageSong: () => {
+    const now = JSON.stringify(saved());
+    return Buffer.from(whole ? `{"song":${whole}${now === wholeOf ? '' : ',"sent":' + wholeOf}}` : 'null').toString('base64');
+  },
   getSong: () => Buffer.from(JSON.stringify(doc)).toString('base64'),
 };
 const events = new Map();
@@ -41,7 +47,7 @@ async function page(song) {
     fetch: async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' }), __JUCE__: { backend: juce } };
   ctx.window = ctx.globalThis = ctx;
   vm.createContext(ctx);
-  for (const f of [...files('engine').filter(f => f !== 'web-backend.js'), 'os/host/host.js', ...files('music'), ...files('doc')]) {
+  for (const f of [...files('engine').filter(f => f !== 'web-backend.js'), 'os/host/host.js', ...files('music'), ...files('doc'), 'stellate-85-voices.js', ...HOSTS]) {
     vm.runInContext(readFileSync(new URL(f, ui), 'utf8'), ctx, { filename: f });
   }
   const { S88: M, S88Doc: Doc, S88Ops: O } = ctx;
@@ -109,7 +115,7 @@ check(doc.name !== 'PREVIEW' && own === null, 'nor when it stops');
 // ---- the host opens another session while something is looked at
 Doc.dispatch([O.set(['name'], 'MINE')], { label: 'NAME' }); Doc.look('RACK', newTrack, () => false); await now(); await status(ctx);
 check(saved().tracks.length === 3 && doc.tracks.length === 4, 'a rack is looked at');
-doc = { ...copy(saved()), name: 'HOST' }; own = null; ++restored; await status(ctx); await now();
+doc = { ...copy(saved()), name: 'HOST' }; own = whole = null; ++restored; await status(ctx); await now();
 check(M.song.name === 'HOST' && M.song.tracks.length === 3 && !Doc.looked(), 'the page has the song that the host opened');
 check(doc.name === 'HOST' && saved().tracks.length === 3 && own === null, 'and so has the plug-in');
 
@@ -118,6 +124,29 @@ Doc.look('RACK', newTrack, () => false); await now();
 check(doc.tracks.length === 4 && saved().tracks.length === 3, 'a rack is looked at, and the window is closed');
 const next = await page();
 check(next.S88.song.name === 'HOST' && next.S88.song.tracks.length === 3 && doc.tracks.length === 3 && own === null, 'the new window has the song without it');
+
+// ---- the page's own song goes with it: what the engine is never sent, and a studio that it has as several tracks
+{
+  const { S88: M, S88Doc: Doc, S88Ops: O } = next, note = { s: 4, n: 45, l: 1, v: 90, p: 100, c: 0, r: 1, o: 0 };
+  Doc.dispatch([O.set(['labs'], { drone: { root: 40 } }), O.set(['tracks', 1, 'kindWas'], { AUDIO: { mode: 5, clips: [] } })], { label: 'LAB' });
+  const H = next.S88Hosts;
+  Doc.dispatch(H.mountOps(M.song, 0, 's85', { state: { ...H.get('s85').fresh(), part: 'ALL' } }), { label: 'STUDIO' });
+  await status(next); M.commit(); await wait(900);
+  check(whole && JSON.parse(whole).labs?.drone.root === 40 && !doc.labs, 'the plug-in is given the whole song, and plays the other');
+  check(M.song.tracks.length === 3 && doc.tracks.length === 5, 'where the studio is the three tracks that play it');
+  // the session is saved, a note and a level come after, with the window closed; and it is opened again
+  const session = copy({ doc: saved(), whole, wholeOf });
+  session.doc.tracks[1].patterns[0].notes.push(note); session.doc.tracks[1].level = 12;
+  ({ doc, whole, wholeOf } = copy(session)); own = null;
+  const later = await page(), s = later.S88.song;
+  check(s.labs?.drone.root === 40 && !!s.tracks[1].kindWas?.AUDIO, 'opened again, the labs and the other kinds are there');
+  check(s.tracks[0].host?.id === 's85' && s.tracks.length === 3 && s.tracks[1].level === 12 && s.tracks[1].patterns[0].notes.some(n => n.s === 4 && n.n === 45), 'and the studio is one track, with the note and the level that came after elsewhere');
+  // and with the window open: the host gives it back
+  await status(later);
+  later.S88Doc.dispatch([O.set(['labs'], { drone: { root: 50 } })], { label: 'LAB' });
+  ({ doc, whole, wholeOf } = copy(session)); own = null; ++restored; await status(later);
+  check(later.S88.song.labs?.drone.root === 40 && later.S88.song.tracks.length === 3, 'and with the window open it is the session that counts');
+}
 
 console.log(failures ? failures + ' failed' : 'The host saves the song and nothing else');
 process.exit(failures ? 1 : 0);

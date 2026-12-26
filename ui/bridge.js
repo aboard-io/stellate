@@ -19,6 +19,9 @@
 //   getSong() -> json text            the song with the patterns playing now
 //   ownSong(json or null) -> bool     the plugin: the song without what is only heard (a rack that is looked at, a pattern that is
 //                                    tried), which the host saves; null: there is nothing in it that is only heard
+//   pageSong(json, songVersion) -> bool   the plugin: the page's own song, whole, which the host saves beside the played one: the labs, the
+//                                    film, a studio as one track. False: the engine has notes that this page has not seen
+//   getPageSong() -> json text       {song, sent?}: that song, and what the engine had when it came, if it has changed since; or null
 //   backToOwn() -> bool               the engine's song is that one again: a page begins, and the one that asked for more has gone
 //   status() -> json text             the status (below), on demand
 //   play()   stop()   allOff()   allOffSoft()
@@ -299,7 +302,7 @@ if (juce) {
   call = (cmd, ...args) => new Promise((resolve, reject) => {
     const id = nextId++;
     // Only JUCE wraps the score to avoid repeatedly escaping its JSON in the event.
-    calls.set(id, cmd === 'getSong' ? (/** @type {string} */ encoded) => {
+    calls.set(id, cmd === 'getSong' || cmd === 'getPageSong' ? (/** @type {string} */ encoded) => {
       try { resolve(new TextDecoder().decode(fromBase64(encoded))); }
       catch (error) { reject(error); }
     } : resolve);
@@ -533,9 +536,8 @@ function cleanTape(back, length) {
 /** @param {any} source what is heard */
 function tellOwn(source) {
   if (!juce) return;
-  const Doc = window.S88Doc;
-  if (source === M.song && !Doc?.looked() && !Doc?.trying()) return;
-  const song = Doc.own();
+  if (!M.ownSong || source === M.song && !M.heardOnly?.()) return;
+  const song = M.ownSong();
   // (the open song may be written in place. What a look or a trial keeps is not)
   if (ownText !== null && song === ownOf && song !== M.song) return;
   const text = M.songForEngine(song);
@@ -546,9 +548,55 @@ function tellOwn(source) {
 }
 /** all that is heard is the song's own, and the engine has it */
 function ownAgain() {
-  if (ownText === null || !songItself || window.S88Doc?.looked() || window.S88Doc?.trying()) return;
+  if (ownText === null || !songItself || M.heardOnly?.()) return;
   ownText = ownOf = null;
   void call('ownSong', null);
+}
+// ---- the engine has the song as it is played: a studio as its several tracks, and nothing of the labs, the film or a track's other
+// kinds. So the page's own song goes to the plug-in too, whole, for the host to save beside that, a moment after the last change
+/** what the plug-in was given last @type {string | null} */ let pageText = null;
+/** @type {ReturnType<typeof setTimeout> | null} */ let pageTimer = null;
+let pageSince = 0;
+function tellPage() {
+  if (pageTimer) clearTimeout(pageTimer);
+  pageTimer = null;
+  if (!juce || !M.ownSong || !M.onHostSong) return;
+  if (commitTimer || unheard()) { pageSoon(); return; } // (the engine's song and this are to be the same one)
+  const text = JSON.stringify(M.ownSong());
+  if (text === pageText) return;
+  pageText = text;
+  void call('pageSong', text, songVersion).then(ok => { if (ok === false && pageText === text) { pageText = null; pageSoon(); } });
+}
+/** it is a long text: told when the hand has rested, or after three seconds of it */
+function pageSoon() {
+  if (!juce) return;
+  if (pageTimer) clearTimeout(pageTimer); else pageSince = performance.now();
+  pageTimer = setTimeout(tellPage, Math.max(0, Math.min(400, pageSince + 3000 - performance.now())));
+}
+/** the song that the host kept with GOT, the engine's: the page's own, with what the engine has done since; or null
+ * @param {any} got @returns {Promise<any>} */
+async function pagesOwn(got) {
+  const text = juce && await invoke('getPageSong');
+  if (!text || text === 'null') return null;
+  let kept = null;
+  try { kept = JSON.parse(text); } catch (e) { console.error('The page\'s own song could not be read', e); }
+  const { song, sent: then } = kept || {}, H = /** @type {any} */ (M).hosts;
+  if (!song?.tracks) return null;
+  let own = song;
+  if (then) {
+    // (the page may still be loading)
+    if (!M.follow && typeof document !== 'undefined' && document.readyState === 'loading') await new Promise(done => document.addEventListener('DOMContentLoaded', done, { once: true }));
+    if (!M.follow) return null;
+    if (H) H.expand(song, true); // (which of the engine's tracks are parts of which studio)
+    const strip = (/** @type {any} */ x) => H ? H.strip(x, song) : x;
+    own = M.follow(strip(then), strip(got), song, (/** @type {any[]} */ path) => path);
+  }
+  // (these are the engine's to say)
+  const tracks = own.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => ({ ...tr, cur: got.tracks[t]?.cur ?? tr.cur }));
+  own = { ...own, tracks };
+  if (got.loops) own.loops = got.loops;
+  if (own.tapeTable && got.tapeTable?.tape) own.tapeTable = { ...own.tapeTable, tape: got.tapeTable.tape };
+  return own;
 }
 /** was the open song what was sent last? (Not a preview of it, nor the one it is compared with) */ let songItself = true;
 /** @param {boolean} [heard] the notes that the engine recorded are fetched already */
@@ -556,6 +604,7 @@ const sendSong = heard => {
   if (!heard && overNotes()) { void notesFirst(); return; }
   sendPlayed();
   ownAgain();
+  pageSoon();
 };
 const sendPlayed = () => {
   commitTimer = null; lastCommit = performance.now();
@@ -651,10 +700,15 @@ async function fetchNow(why) {
   // (with no song here yet there is no other document it could be for: M.standing itself may have come only since it was asked)
   if (privatePlayback() || M.monitorSong?.() || revision < restoreRevision || (M.song && M.standing?.().song !== of)) return;
   if (!json || json === 'null') return; // (it has none yet)
-  if (!M.onEngineSong || !M.song) { loadSong(json); M.onSongChanged && M.onSongChanged(M.song); return; }
   const got = typeof json === 'string' ? JSON.parse(json) : json;
+  if (!M.onEngineSong || !M.song) {
+    const own = await pagesOwn(got);
+    loadSong(own ? JSON.stringify(own) : json);
+    if (M.onSongChanged) M.onSongChanged(M.song);
+    return;
+  }
   const { follow } = M;
-  if (!why || !base || !follow) { M.onEngineSong(strip(got, M.song), why); return; } // (its own song, when the program starts)
+  if (!why || !base || !follow) { M.onEngineSong(await pagesOwn(got) || strip(got, M.song), why); return; } // (its own song, when the program starts)
   const before = JSON.parse(String(was));
   // (which pattern plays is told by the status)
   before.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { if (got.tracks[t]) got.tracks[t].cur = tr.cur; });
@@ -672,10 +726,12 @@ async function fetchNow(why) {
  * looked at in the last one is gone with it */
 async function hostOpened() {
   if (commitTimer) clearTimeout(commitTimer);
-  commitTimer = null; sent = null; ownText = ownOf = null;
+  commitTimer = null; sent = null; ownText = ownOf = pageText = null;
   M.stopPreview?.();
   const text = await invoke('getSong');
-  if (text && text !== 'null') M.onHostSong?.(JSON.parse(text));
+  if (!text || text === 'null') return;
+  const got = JSON.parse(text);
+  M.onHostSong?.(await pagesOwn(got) || got);
 }
 /** where a place in the song is now: its track and its pattern may have been moved since, or taken away (null). FROM, TO: who was
  * who then, and is now @param {any[]} [from] @param {any[]} [to] @returns {(path: any[]) => any[] | null} */

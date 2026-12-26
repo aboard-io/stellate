@@ -112,6 +112,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return ok && ownSong(std::move(j));
     }
     if (cmd == "backToOwn") return backToOwn();
+    if (cmd == "pageSong") return a[0].isString() && pageSong(a[0].str(), I(1, -1));
+    if (cmd == "getPageSong") return pageSong();
     if (cmd == "setValues") return setValues(a[0]);
     if (cmd == "editSong") return editSong(a[0]);
     if (cmd == "net.units") return unit::describe(); // (Unit.h: every unit a NET patch may use, its inputs, outputs and ports)
@@ -491,6 +493,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "audioGc") { // (ids): the takes the screen's history still points at; the rest (and none the song plays) go
         std::set<int> keep = mediaOfSong(doc);
         for (int id : mediaOfSong(ownDoc)) keep.insert(id);
+        for (int id : pageMedia()) keep.insert(id);
         for (int id : tableTakes()) keep.insert(id);
         for (int id : loopTakes()) keep.insert(id); // (61.5: the loops' takes)
         for (const auto& v : a[0].items()) if (v.isNumber()) keep.insert(int(v.integer(-1)));

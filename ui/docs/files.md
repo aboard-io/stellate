@@ -29,6 +29,16 @@ Table: The ways to keep a song
 
 > **Warning:** A link does not have the recordings of the song. A disk has them.
 
+### In another music program
+
+When STELLATE 88 runs as a plug-in, the music program saves the whole song in its own session, with its recordings, its film and what the labs are set to. You do not have to save the song in STELLATE too. The session does not keep these:
+
+- The steps that you can undo.
+- A rack, a pattern or a value that you are only trying.
+- The place where you were on the page.
+
+A change goes to the session about half a second after your hand rests.
+
 ## The menu of the song
 
 Click the name of the song at the left of the bar to open its menu.
