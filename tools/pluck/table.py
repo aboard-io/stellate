@@ -71,8 +71,8 @@ SKORD = ['key', 'nMode', 'nStroke', 'hz', 'loss', 'g', 'dead', 'band', 'rise', '
 def skins(only=()):  # (only: these rows alone are written again)
     from skins import SKIN
     from settle import settle
-    path = os.path.join(ROOT, 'src/stellate88/StruckTables.h'); was = open(path).read().split('\n')
-    n = max(s['at'] for s in SKIN.values()) + 1; at = [i for i, l in enumerate(was) if re.match(r'    (\{ "[^"]+",|\{\},) // \d+: ', l)] + [was.index('};')]
+    path = os.path.join(ROOT, 'src/stellate88/StruckTables.h'); was = open(path).read().split('\n') if only else ['};']
+    n = max(s['at'] for s in SKIN.values()) + 1; names = {s['at']: name for name, s in SKIN.items()}; at = [i for i, l in enumerate(was) if re.match(r'    (\{ "[^"]+",|\{\},) // \d+: ', l)] + [was.index('};')]
     kept = lambda i: was[at[i]:at[i + 1]]
     rows = [None] * n
     for name, s in SKIN.items():
@@ -80,10 +80,9 @@ def skins(only=()):  # (only: these rows alone are written again)
         if os.path.exists(f): rows[s['at']] = (name, json.load(open(f)))
     out = ['// The struck instruments (Struck.h Skin), written by python tools/pluck/table.py from tools/pluck/fitted/*.json (each the', '// fit of tools/pluck/drumfit.py). Generated: never edit by hand. Included by Struck.cpp only, inside its namespace.', '// clang-format off', 'constexpr int NSKINS = %d;' % n, 'const Skin SKINS[NSKINS] = {']
     for i, r in enumerate(rows):
+        if only and names.get(i) not in only and i < len(at) - 1: out += kept(i); continue  # (as it stands, whether or not its fit is here)
         if r is None: out.append('    {}, // %d: not fitted' % i); continue
-        name, j = r
-        if only and name not in only: out += kept(i); continue
-        p = settle(name, j['prof']); p.setdefault('contact', [0]); out.append('    { "%s", // %d: %s' % (name.upper(), i, j.get('note') or '%d strokes fitted, %d held out' % tuple(j['strokes']))); line = '     '
+        name, j = r; p = settle(name, j['prof']); p.setdefault('contact', [0]); out.append('    { "%s", // %d: %s' % (name.upper(), i, j.get('note') or '%d strokes fitted, %d held out' % tuple(j['strokes']))); line = '     '
         for k in SKORD:
             if k in ('g', 'band'):
                 w = len(p[k]) // 3; s = '{ ' + ', '.join(arr(p[k][a * w:a * w + w], w) for a in range(3)) + ' }'

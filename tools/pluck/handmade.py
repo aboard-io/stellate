@@ -11,6 +11,7 @@ HandStrokes.inc's order of PLACE. The numbers are from what has been measured an
 import json, os, sys
 import numpy as np
 from scipy.special import jn_zeros, jv
+from skins import short
 HERE = os.path.dirname(os.path.abspath(__file__))
 OCT = 125 * 2 ** (np.arange(16) / 2)
 Z01 = jn_zeros(0, 1)[0]
@@ -55,7 +56,7 @@ def shell(modes, where, loss=60., slope=.03):  # wood or metal struck, or stirre
 
 
 def noise(low, peak, wide=1.6, under=-60.):    # a slap's bands: a hill about `peak` Hz, `low` dB at its top
-    return [max(under, low - 10 * (abs(np.log2(f / peak)) / wide) ** 2 * (1.5 if f < peak else 1)) if f < 13000 else -200. for f in OCT]
+    return [max(under, low - 10 * (abs(np.log2(f / peak)) / wide) ** 2 * (1.5 if f < peak else 1)) + d if f < 13000 else -200. for f, d in zip(OCT, short())]
 
 
 def keep(name, at, key, rows, band, seed=1, fast=(300, .3), slow=(40, .4), slowDb=-22., **more):
@@ -80,19 +81,18 @@ def keep(name, at, key, rows, band, seed=1, fast=(300, .3), slow=(40, .4), slowD
 def make():
     R = lambda s: np.random.default_rng(s)
     # surdo: two heads on a deep metal shell, 50 to 60 cm, a soft beater: the hoop, the open note, the middle
-    keep('surdo', 39, 36, plain(65.4, (.93, .45, .06), .07, 3.4, 4.2, 700, 1.32, rng=R(39))
-         + shell([(212, .5), (330, .45), (486, .5), (742, .6), (1090, .5), (1530, .3)], [3.5, 3.2, 3.2], 20, .02),
-         [noise(-22, 900), noise(-38, 280, 1.4), noise(-36, 250, 1.4)], fast=(210, .4), slow=(26, .5), slowDb=-22., fc=[110., 210., 600.], lev=[-12., 0., 4.5], glide=26., contact=4.)
+    keep('surdo', 39, 36, plain(65.4, (.93, .45, .06), .07, 3.4, 5.5, 700, 1.32, rng=R(39))
+         + shell([(486, .5), (742, .8), (1090, .9), (1530, .6), (2280, .4)], [1., .02, .01], 40, .03),
+         [noise(-14, 1500), noise(-31, 280, 1.4), noise(-27, 250, 1.4)], fast=(210, .4), slow=(26, .5), slowDb=-22., fc=[110., 210., 600.], lev=[-12., 0., 4.5], glide=26.)
     # timbales: one thin head high on a shallow steel shell, a thin stick: the shell (cascara), the open head, the middle
-    steel = [(618, .5), (905, .8), (1340, 1.), (1785, .9), (2390, .8), (3120, .6), (4080, .35), (5400, .2)]
+    steel = [(618, .5), (905, .8), (1340, 1.), (1785, .9), (2390, .8), (3120, .7), (4080, .5), (5400, .35)]
     keep('timbale', 40, 57, plain(208, (.97, .42, .08), .10, 5.2, 4.2, 2600, None, .004, rng=R(40)) + shell(steel, [2.6, .16, .1], 22, .012),
-         [noise(-17, 3400, 1.5), noise(-21, 2000, 1.5), noise(-22, 1700, 1.5)], fast=(260, .3), slow=(30, .4), slowDb=-20., fc=[1500., 3200., 8000.], lev=[-13., 0., 4.5], glide=34., contact=.45)
-    # dhol: the dagga, a thick goat skin with paste inside, beaten by a bent stick; the tilli, thin, beaten by a cane; one mango log
-    log = [(196, .55), (287, .8), (412, .7), (605, .5), (930, .3)]
-    keep('dagga', 41, 41, plain(88, (.94, .55, .12), .09, 6.5, 5., 620, 1.5, .008, rng=R(41)) + shell(log, [2., 1.8, 1.7], 21, .025),
-         [noise(-22, 1100), noise(-30, 600, 1.6), noise(-30, 500, 1.6)], fast=(240, .4), slow=(34, .5), slowDb=-20., fc=[320., 700., 1900.], lev=[-11., 0., 4.5], glide=48., contact=2.4)
-    keep('tilli', 42, 41, plain(268, (.95, .5, .1), .08, 11., 7., 2600, None, .006, rng=R(42)) + shell(log, [1.2, .3, .3], 34, .03),
-         [noise(-15, 2600, 1.5), noise(-16, 2200, 1.6), noise(-18, 1800, 1.6)], fast=(330, .3), slow=(48, .4), slowDb=-18., fc=[1700., 3600., 9000.], lev=[-12., 0., 4.5], glide=22., contact=.9)
+         [noise(-9, 4200, 1.5), noise(-13, 2600, 1.5), noise(-14, 2200, 1.5)], fast=(260, .3), slow=(30, .4), slowDb=-20., fc=[1500., 3200., 8000.], lev=[-13., 0., 4.5], glide=34.)
+    # dhol: the dagga, a thick goat skin with paste inside, beaten by a bent stick; the tilli, thin, beaten by a cane
+    keep('dagga', 41, 41, plain(88, (.94, .55, .12), .09, 6.5, 8., 620, 1.5, .008, rng=R(41)) + shell([(390, .5), (610, .6), (980, .5), (1450, .3)], [1., .12, .06], 60, .04),
+         [noise(-12, 1800), noise(-18, 700, 1.6), noise(-17, 600, 1.6)], fast=(240, .4), slow=(34, .5), slowDb=-20., fc=[320., 700., 1900.], lev=[-11., 0., 4.5], glide=48.)
+    keep('tilli', 42, 41, plain(268, (.95, .5, .1), .08, 14., 9., 3400, None, .006, rng=R(42)) + shell([(520, .4), (980, .6), (1620, .5), (2450, .4)], [1.4, .2, .15], 70, .03),
+         [noise(-6, 3600, 1.5), noise(-6, 3300, 1.6), noise(-8, 2600, 1.6)], fast=(330, .3), slow=(48, .4), slowDb=-18., fc=[1700., 3600., 9000.], lev=[-12., 0., 4.5], glide=22.)
     # pakhawaj, right: ta (the rim, a finger resting: the first shape held), din (open), ti (shut). Left, wet dough: ka, ., ga.
     # One log of sheesham, 60 cm: its air and wood answer between 150 and 600 Hz, which is what is heard of the bass far off
     ring = [9., 4.6, 4.4, 6.5, 9., 16, 26, 38, 55]; barrel = [(172, .6), (254, .85), (371, .7), (548, .45)]

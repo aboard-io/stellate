@@ -26,7 +26,7 @@ const Stroke SLEIGH_STROKES[] = {
 };
 const Stroke SURDO_STROKES[] = {
     { "open", { { SURDO_, .5f } } },
-    { "muted", { { SURDO_, .5f, -3, 0, .22f } } },
+    { "muted", { { SURDO_, .5f, -3, 0, .34f } } },
     { "middle", { { SURDO_, 1 } } },
     { "hand", { { SURDO_, .8f, -13, 0, .28f, 1 } } },
     { "rim", { { SURDO_, 0 } } },
@@ -44,7 +44,7 @@ const Stroke TIMBALE_STROKES[] = {
 };
 const Stroke DHOL_STROKES[] = {
     { "dagga", { { DAGGA_, 1 } }, 1.1f, 60 },
-    { "dagga, pressed", { { DAGGA_, .6f, -4, 0, .18f, 1 } } },
+    { "dagga, pressed", { { DAGGA_, .6f, -4, 0, .3f, 1 } } },
     { "tilli", { { TILLI_, .5f } } },
     { "tilli, rim", { { TILLI_, 0 } } },
     { "both", { { DAGGA_, 1 }, { TILLI_, .5f, -1, 2 } }, 1.1f, 60 },

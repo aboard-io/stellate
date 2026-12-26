@@ -5,8 +5,8 @@ import os, copy, numpy as np, lab, drumfit as d
 AT = dict(jazzkick=-11.1, roomkick=-10.3, jazzsnare=-13.5, roomsnare=-11.9, jazztom=-8.1, floortom=-8., sidestick=-14.8, closedhat=-26., openhat=-14.3, ride=-19.2, crash=-17.8,
           conga=-17., bongo=-18., dayan=-18.3, bayan=-17.4, djembe=-16., frame=-16., shaker=-26., tambourine=-22., timpani=-14., darbuka=-16., cajon=-15., claves=-21., woodblock=-19., cowbell=-18., triangle=-21., agogo=-19., taiko=-5., tom=-12.,
           tablaopen=-17., tablashut=-19., guiro=-29., sleighbell=-17., kettle=-16.,
-          surdo=-9., timbale=-15., dagga=-11., tilli=-16., pakhawaj_r=-15., pakhawaj_l=-12., mridangam_r=-15., mridangam_l=-12.,
-          kendang_big=-12., kendang_small=-15., washboard=-31., saron=-16., gong=-13., tabla_tap=-19.)
+          surdo=-9., timbale=-15., dagga=-11., tilli=-16., pakhawaj_r=-16.5, pakhawaj_l=-15.3, mridangam_r=-19.8, mridangam_l=-16.8,
+          kendang_big=-20.2, kendang_small=-23., washboard=-31., saron=-16., gong=-13., tabla_tap=-19.)
 MF = [0, .5, 1]
 
 

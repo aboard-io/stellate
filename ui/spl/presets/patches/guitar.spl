@@ -451,6 +451,16 @@ push(presets, patch({
   },
 }))
 
+push(presets, patch({
+  name: "Buzzing lyre, synth", cat: "Guitar", group: "Lutes", tags: ["finger"],
+  about: "Gut strings on a broad bridge that buzzes. Each is gone before the pattern comes round to it.",
+  patch: {
+    cut: 104, drive: 8, fenv: 10, menv: {a: 0, d: 1200, s: 30, r: 500}, panMode: 1, width: 30,
+    ops: [{type: "PLUCK", wave: 1, pos: 62, vel: 35, env: {a: 0, d: 5000, s: 40, r: 500}, damp: 20}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 10}, {src: 7, dst: "CUTOFF", amt: -20}],
+  },
+}))
+
 push(presets, plucked("Ukulele, model", {
   cat: "Guitar", group: "Lutes", home: 67, tags: ["finger"],
   about: "Four short nylon strings on a small box.",

@@ -1,13 +1,26 @@
 """PLUCK LAB, the struck instruments: where each is in StruckTables.h, the recordings it is fitted to, stroke by stroke from
 the rim (PLACE 0) to the middle (1), and what is known of it. A stroke: (pattern under ~/dev/stellate-ref/drums, regex
-whose group 1 is the layer). loud: the level a mf stroke is set to (rms of its first 100 ms, dB)."""
+whose group 1 is the layer). loud: the level a mf stroke is set to (rms of its first 100 ms, dB).
+contact: ms the hand is on the skin (Struck.h). rumble: for each stroke, Hz under which its recordings hold the table and not the drum."""
+import math
 V, K, W, I = 'vcsl/', 'kit-virtuosity/Samples/', 'worldpercussion-freepats/*/samples/', 'handpercussion-iowa/'
 C = 'cymbals-iowa/'
+
+
+def short(sr=48000, bands=16):
+    """dB each noise band (125 Hz up by half octaves) used to fall short of its number at 48 kHz, when Struck.cpp reckoned its
+    filter's width roughly. The bands of what was worked out by ear and eye then are written less this, and sound as they did"""
+    out = []
+    for b in range(bands):
+        f = 125 * 2 ** (b / 2); al = math.sin(2 * math.pi * min(f, .42 * sr) / sr) / (2 * 2.87)
+        out.append(20 * math.log10(1 / math.sqrt(math.pi * (f / 2.87) / (sr / 2)) / math.sqrt((1 + al) / (2 * al))) if f < .46 * sr else 0.)
+    return out
+
 SKIN = dict(
     conga=dict(at=0, key=53, strokes=[(V + 'conga/Conga_HitFM_*.wav', r'_v(\d)_'), (V + 'conga/Conga_HitN_*.wav', r'_v(\d)_')]),
     bongo=dict(at=1, key=68, strokes=[(V + 'bongos/BongoH_HitMuted1_*.wav', r'_v(\d)_'), (V + 'bongos/BongoH_Hit1_*.wav', r'_v(\d)_')]),
-    dayan=dict(hum=1, at=2, key=61, strokes=[('tabla-zenodo/Na_Test*.wav', None), ('tabla-zenodo/Tin_Test*.wav', None), ('tabla-zenodo/Te_Test*.wav|tabla-zenodo/Ti_Test*.wav', None)], secs=.9),
-    bayan=dict(hum=1, at=3, key=40, strokes=[('tabla-zenodo/Ka_Test*.wav', None), ('tabla-zenodo/Ge_Test*.wav', None)], secs=.9),
+    dayan=dict(hum=1, contact=.4, at=2, key=61, strokes=[('tabla-zenodo/Na_Test*.wav', None), ('tabla-zenodo/Tin_Test*.wav', None), ('tabla-zenodo/Te_Test*.wav|tabla-zenodo/Ti_Test*.wav', None)], secs=.9),
+    bayan=dict(hum=1, contact=.4, rumble=[70, 0], at=3, key=40, strokes=[('tabla-zenodo/Ka_Test*.wav', None), ('tabla-zenodo/Ge_Test*.wav', None)], secs=.9),
     djembe=dict(at=4, key=60, strokes=[(V + 'darbuka/Darbuka_3_*.wav', r'_vl(\d)_'), (V + 'darbuka/Darbuka_2_*.wav', r'_vl(\d)_'), (V + 'darbuka/Darbuka_1_*.wav', r'_vl(\d)_')], scale=.62),
     frame=dict(at=5, key=50, strokes=[(V + 'frame-drum/HDrumL_HitMuted_*.wav', r'_v(\d)_'), (V + 'frame-drum/HDrumL_Hit_*.wav', r'_v(\d)_')]),
     shaker=dict(low=500, leastslow=16, at=6, glide=0, key=60, strokes=[(V + 'shaker-small/Mid_ShakerHighFaster_*.wav', None)], modes=0, quiet=.25),

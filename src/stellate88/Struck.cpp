@@ -156,7 +156,7 @@ void render(Hit& h) {
         for (int l = 0; l < 8; ++l) { h.zr[j + l] = kind::snap0(zr[l]); h.zi[j + l] = kind::snap0(zi[l]); }
     }
     float loud = 0;
-    float band[NBAND]; int live[NBAND], n = 0;
+    int live[NBAND], n = 0;
     for (int b = 0; b < NBAND; ++b) if (h.amp[b] > 0) {
         const float e = h.amp[b] * (h.ef[b] + h.es[b]);
         if (e < 2e-6f) { h.amp[b] = 0; continue; }
@@ -193,7 +193,11 @@ void render(Hit& h) {
         y += h.nM ? head : 50 * h.in[t]; // (a shaker has no modes to push: the gourd moves as it is moved, faintly)
         h.out[t] = std::isfinite(y) ? kind::clip(y, -4, 4) : 0.f;
     }
-    (void)band;
+    for (int i = 0; i < n; ++i) { // (what dies away dies to nothing: a denormal is slow in a browser)
+        const int b = live[i];
+        h.up[b] = kind::snap0(h.up[b]); h.ef[b] = kind::snap0(h.ef[b]); h.es[b] = kind::snap0(h.es[b]); h.s1[b] = kind::snap0(h.s1[b]); h.s2[b] = kind::snap0(h.s2[b]);
+    }
+    h.grainAmp = kind::snap0(h.grainAmp); h.swing = kind::snap0(h.swing); h.follow = kind::snap0(h.follow); h.grain = kind::snap0(h.grain);
     if (h.grain > 0) h.grain *= .9995f;
     std::memset(h.in, 0, sizeof h.in);
     if (loud < 3e-6f || loud < h.top * 1e-5f) { h.quiet += CHUNK; if (h.quiet > 512 && !(p.roll > 0 && p.held)) h.over = true; } else h.quiet = 0;
@@ -209,8 +213,8 @@ void start(float* mem, const Skin& s, const Play& p, float force) {
     h.tuned = float(tunedOf(p)); h.lossed = float(lossOf(s, p));
     for (int b = 0; b < NBAND; ++b) {
         const double f = 125 * s88m::pow(2., .5 * b), w = 2 * PI * std::min(f, .42 * p.sr) / p.sr, al = s88m::sin(w) / (2 * 2.87), a0 = 1 + al;
-        // (white noise of unit variance through it, scaled so the band holds the power of a sine of its level)
-        const double frac = (PI / 2) * (f / 2.87) / (p.sr / 2), k = f < .46 * p.sr ? 1 / std::sqrt(2 * frac) : 0;
+        // (white noise of unit variance through it leaves al / (1 + al) of its power, whatever the rate: scaled so the band holds the power of a sine of its level)
+        const double k = f < .46 * p.sr ? std::sqrt((1 + al) / (2 * al)) : 0;
         h.b0[b] = float(al / a0 * k); h.a1[b] = float(2 * s88m::cos(w) / a0); h.a2[b] = float(-(1 - al) / a0);
         h.upMul[b] = float(s88m::exp(-1000 / (std::max(s.rise[b], .05) * p.sr)));
     }
