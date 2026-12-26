@@ -286,6 +286,11 @@ interface S88EditsApi {
   musics(pat: Pattern): { at: Path; q: any }[];
   anew(pat: any): any;
   sameMangles(was: Song | null, is: Song): Op[] | null;
+  /** what puts the notes NOW right, where one lies over another at its pitch and an edit of WAS made it so */
+  overlaps(was: Note[], now: Note[], mode: number): { cut: [number, number][]; gone: number[]; words: [number, number][] };
+  cleared(is: Song, t: number, p: number, was: Note[]): Op[];
+  oneAtATime(was: Song | null, is: Song, ops?: Op[]): Op[] | null;
+  byRule: WeakSet<Op>;
   clearPattern(s: Song, t: number, p: number): Op[];
   replacePattern(s: Song, t: number, p: number, q: { notes: Note[]; len?: number; subs?: Sub[]; padSteps?: number[] }): Op[];
   // notes

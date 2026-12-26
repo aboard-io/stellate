@@ -63,17 +63,37 @@ A.selectAfterEdit = (c, ops, after, target=c.p) => {
   if (ops.length) selections.set(ops[0], { key: selKey(c), result:c.t+':'+target, before: sel(c), after: after.slice() });
   return ops;
 };
+/** the notes numbered IDXS, once the rule has taken out some of them (E.oneAtATime) @param {number[]} idxs @param {Op[]} ops @param {string} key */
+const afterRule = (idxs, ops, key) => ops.reduce((l, o) => {
+  if (!E.byRule.has(o) || o.op !== 'splice' || o.path[1] + ':' + o.path[3] !== key) return l;
+  const at = /** @type {number} */ (o.at);
+  return l.filter(i => i !== at).map(i => i > at ? i - 1 : i);
+}, idxs);
 window.S88Doc.listeners.push((why, applied, recorded) => {
   const undo = why === 'undo', replay = undo || why === 'redo';
   const ops = replay ? recorded : applied;
+  // (what the rule took out: the rest are counted again, and what was chosen is kept by its number for undo)
+  if (!replay && U.roll.sel.length && !ops.some(o => selections.has(o)) && ops.some(o => E.byRule.has(o))) {
+    const key = U.roll.selKey;
+    selections.set(ops[0], { key, result: key, before: U.roll.sel.slice(), after: U.roll.sel.slice() });
+  }
   // A collapsed run restores the earliest input or the last result.
   for (let k = 0; k < ops.length; k++) {
     const i = undo ? ops.length - 1 - k : k;
-    const entry = selections.get(ops[i]);
+    let entry = selections.get(ops[i]);
     if (!entry) continue;
+    if (!replay && ops.some(o => E.byRule.has(o))) { const { result } = entry; entry = { ...entry, after: afterRule(entry.after, ops, result) }; }
     if (!replay && recorded[i]) selections.set(recorded[i], entry);
     const c = C.ctx();
     if (selKey(c) === (undo ? entry.key : entry.result)) setSel(c, undo ? entry.before : entry.after);
+  }
+  // What is played while it records is in the song already, from the engine: the same rule, as part of the same step
+  if (why === 'engine' && recorded.length) {
+    const step = window.S88Doc.history[window.S88Doc.history.length - 1];
+    if (!step?.heard || !step.ops.some(o => o.path[2] === 'patterns' && o.path[4] === 'notes')) return;
+    let was; try { was = O.applyAll(M.song, O.clone(step.inv)); } catch { return; }
+    const more = E.oneAtATime(was, M.song, step.ops);
+    if (more) window.S88Doc.settle(more, step);
   }
 });
 const addAndSelect = (/** @type {CommandCtx} */ c, /** @type {Note[]} */ notes) =>
@@ -200,7 +220,7 @@ const ZOOM = /** @type {{ x: [number, number], y: [number, number] }} */ ({ x: [
 const zoomKept = (/** @type {CommandCtx} */ c) => c.tr.mode === 4 ? U.roll.zoom.sung ||= { x: 0, y: 0 } : U.roll.zoom[c.drum ? 'drum' : 'notes'], zoomAxes = (/** @type {{ axis?: string }} */ a) => /** @type {('x' | 'y')[]} */ (a.axis === 'both' ? ['x', 'y'] : a.axis === 'x' || a.axis === 'y' ? [a.axis] : []);
 const zoomTo = (/** @type {CommandCtx} */ c, /** @type {{ to?: number, d?: number }} */ a, /** @type {'x' | 'y'} */ k) => { if (a.to != null) return a.to > 0 ? clamp(a.to, ...ZOOM[k]) : 0; const was = zoomKept(c)[k] || A.rollFit[k]; return clamp(was * Math.pow(1.3, a.d || 0), k === 'x' ? Math.max(ZOOM.x[0], Math.min(was, A.rollFit.least)) : ZOOM.y[0], ZOOM[k][1]); };
 const LP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'lanes']);
-window.S88Doc.rules.push(E.sameMangles);
+window.S88Doc.rules.push(E.sameMangles, E.oneAtATime);
 const MP = (/** @type {CommandCtx} */ c) => /** @type {Path} */ ( ['tracks', c.t, 'patterns', c.p, 'mangles']);
 const S3 = window.S88Schema;
 // what a lane can move: the perform parameters and sound targets, and each mangle's parameters
