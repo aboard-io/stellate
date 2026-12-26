@@ -105,7 +105,7 @@ void plans() {
     Habits h;
     habitsFrom("tools/sing/plan/lengths.json", h);
     for (const char* name : PHRASES) {
-        const Json want = read("tools/sing/phrases/" + std::string(name) + ".plan.json");
+        const Json want = read("tests/fixtures/singer/" + std::string(name) + ".plan.json");
         const Json ask = read("tools/sing/phrases/" + std::string(name) + ".json")["vibrato"];
         Vibrato v;
         if (ask.isObject()) v = { float(ask["rate"].num()), float(ask["depth"].num()), float(ask["delay"].num(0.3)) };
@@ -332,7 +332,7 @@ void lines() {
 void wav(const std::string& path, const std::string& name, int rate) {
     // (from where the phrase's plan begins, so that tools/sing/tests can measure the one by the other)
     std::vector<float> x = asInASong(name, rate, 128);
-    x.erase(x.begin(), x.begin() + long((1 - read("tools/sing/phrases/" + name + ".plan.json")["beats"][0].num()) * rate + 0.5));
+    x.erase(x.begin(), x.begin() + long((1 - read("tests/fixtures/singer/" + name + ".plan.json")["beats"][0].num()) * rate + 0.5));
     const float gain = float(s88m::pow(10.0, double(card()->gain) / 20));
     std::ofstream f(path, std::ios::binary);
     const auto u32 = [&](uint32_t v) { for (int i = 0; i < 4; ++i) f.put(char(v >> (8 * i))); };

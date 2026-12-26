@@ -64,13 +64,20 @@ struct Habits {
     static constexpr int PLACES = 5;
     Burst burst[8][2][PLACES][3][2];
     Burst place[8][PLACES], any[8];
+    float differs = 0;                      // how much a consonant's length differs from one time to the next, as a share
 };
+
+// A vibrato as it is at one moment, from who sings (SingerLife.h): cycles turned, cents, and how it begins
+struct Swing { double turns = 0, depth = 0, grows = 1, grown = 1; };
+// Numbers that look like chance, about 0 with a spread of 1: the same for the same three
+float chanceOf(uint32_t seed, uint32_t what, uint32_t when);
 
 class Planner {
 public:
     static constexpr int KEPT = 256;        // phones, a power of two
 
     void reset();
+    void lively(uint32_t s) { seed = s; }   // no consonant is twice as long as before. 0: every one is exact
     // `lead` scales the consonants: 1 as she speaks them, 0 the least they can be, 2 as long again
     void set(const Habits* h, double lead, Vibrato v) { habits = h; stretch = lead; vibrato = v; }
 
@@ -100,7 +107,9 @@ public:
     const Phone& phone(int i) const { return phones[size_t(i & (KEPT - 1))]; }
     Phone around(int i) const;              // any place: before the start and past the end too
     int placeOf(double t, int from) const;  // the phone t is in, looking from phone `from` on
-    double pitchAt(double t);               // MIDI. t may not go back by more than the last few seconds
+    // `alive`: the vibrato as it is now, in place of a machine's
+    double pitchAt(double t, const Swing* alive = nullptr);
+    //             // (MIDI. t may not go back by more than the last few seconds)
 
     double changed = NEVER;                 // what was planned is no longer so, from here on
 
@@ -126,6 +135,7 @@ private:
 
     const Habits* habits = nullptr;
     double stretch = 1;
+    uint32_t seed = 0;
     Vibrato vibrato;
     std::array<Phone, KEPT> phones;
     int count = 0;

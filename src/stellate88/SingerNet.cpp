@@ -88,8 +88,9 @@ bool Card::load(const uint8_t* data, size_t size) {
         swell[1][i] = pulse[0][i] * float(s88m::sin(double(pulse[1][i])));
     }
     r.floats(climb, BINS);
-    static_assert(sizeof(Life) == sizeof(float) * (8 + BINS + BANDS), "all floats, on the card too");
+    static_assert(sizeof(Life) == sizeof(float) * (16 + BINS + BANDS), "all floats, on the card too");
     r.take(&life, sizeof life);
+    habits.differs = life.consonant;
     return r.ok && r.p == r.end;
 }
 

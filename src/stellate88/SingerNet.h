@@ -36,7 +36,14 @@ struct Card {
     float swell[2][BANDS] = {};
     std::vector<float> climb;               // dB an octave: what each level does past her own pitches
     // what a living singer adds (SingerLife.h): cents, dB and seconds, and the shape of a breath she takes
-    struct Life { float quick = 0, slow = 0, sway = 0, spent = 0, airy = 0, dip = 0, rest = 1, more = 0, flicker[BINS] = {}, intake[BANDS] = {}; } life;
+    struct Life {
+        float quick = 0, slow = 0;          // the pitch: a stray soon forgotten, and one that lasts
+        float sway = 0, spent = 0, airy = 0, dip = 0; // the level: any time, at a phrase's end, its breath there, at its start
+        float rest = 1, inhale = 0;         // a rest this long has a breath in it, no longer than that
+        float rate = 0, depth = 0, grows = 1, grown = 1; // a vibrato's cycles, as shares; what it begins at, and until when
+        float beat = 0, furthest = 0, pace = 0, consonant = 0; // how far off the beat; how much a consonant's length differs
+        float flicker[BINS] = {}, intake[BANDS] = {};
+    } life;
     bool load(const uint8_t* data, size_t size);
     static bool is(const uint8_t* data, size_t size);
 };

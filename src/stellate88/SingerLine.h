@@ -62,7 +62,7 @@ private:
     static constexpr int DUE = 64, KEYS = 16;
     void wake(double at);
     void tick(const Card& c, const Studio& s, const Manners& m);
-    void take(double now);
+    void take(double now, const Card& card);
     // what she is told to sing: the plan, and the vowel a "-" goes on with
     struct Score { Planner plan; Syllable vowel; bool haveVowel = false; };
     void give(Score& to, const Due& d) const;   // (its times in seconds)
@@ -75,7 +75,9 @@ private:
     // its mind (forget) goes back to it
     Score score, begun, was;
     std::array<Due, DUE> given;
-    int nGiven = 0;
+    int nGiven = 0, notes = 0;              // (and how many she was given in this line)
+    double from = 0;                        // where the last was written
+    uint32_t chance = 1;
     Net net;
     Walk walk;
     Sound sound;

@@ -113,6 +113,9 @@ void Line::wake(double at) {
     walk.reset(seed);
     sound.reset(seed);
     life.reset(seed);
+    score.plan.lively(chance = seed);
+    begun.plan.lively(seed);
+    notes = 0;
     ear.near = near = 0;
     ear.last = -1;
     turned = -1;
@@ -164,7 +167,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* out, int
 void Line::tick(const Card& c, const Studio& s, const Manners& m) {
     const double now = frame * HOP;
     if (nDone > 0) byHand(now);
-    take(now);
+    take(now, c);
     if (score.plan.changed < NEVER) {
         // (what is about to sound stays as it was, while the rest is worked out again)
         net.again(std::max(0, int(score.plan.changed / HOP)), frame + int(WAITS / HOP));
@@ -201,7 +204,7 @@ void Line::give(Score& to, const Due& d) const {
     to.haveVowel = true;
     plan.push(x);
 }
-void Line::take(double now) {
+void Line::take(double now, const Card& card) {
     int k = 0;
     for (; k < nDue; ++k) {
         Due d = due[size_t(k)];
@@ -209,6 +212,12 @@ void Line::take(double now) {
         if (d.start > now + AHEAD || nGiven == DUE) break;
         if (nKeys > 0 || d.kind == BREATH) continue;        // (the hands have her; a breath is a rest)
         if (d.start < now + WAITS) { d.end = std::max(d.end, now + WAITS + 0.1); d.start = now + WAITS; }
+        // a little off the beat, but for a line's first note
+        const double least = std::min(notes > 0 ? d.start - from : d.end - d.start, d.end - d.start);
+        const double most = std::min(double(card.life.furthest), double(card.life.pace) * least * 2);
+        from = d.start;
+        if (notes++ > 0 && most > 0)
+            d.start += std::max(-most, std::min(most, std::min(double(card.life.beat), most / 2) * double(chanceOf(chance, 99, uint32_t(notes)))));
         give(score, d);
         given[size_t(nGiven++)] = d;
     }
@@ -291,7 +300,8 @@ Frame Line::frameAt(const Card& c, const Manners& m, int j) {
     const int from = std::max(0, frameFrom(p.t0));
     const int to = p.t1 >= NEVER ? from + 100000 : frameFrom(p.t1);
     Frame f;
-    f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP) + double(m.bend + life.stray(c, j) / 100) - 69) / 12));
+    life.next(c, j, m.vibrato);
+    f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP, &life.swing()) + double(m.bend + life.stray(c) / 100) - 69) / 12));
     dress(c, net.frame(j), m, f);
     if (isVowel(p.sound) || isNasal(p.sound)) f.voiced = 1;
     else {

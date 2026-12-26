@@ -13,16 +13,18 @@ namespace singer {
 class Life {
 public:
     void reset(uint32_t seed);
-    // cents: how far the pitch strays at a frame. Frames are asked for in order
-    float stray(const Card& c, int frame);
+    // Time goes on by a frame. Frames are asked for in order
+    void next(const Card& c, int frame, const Vibrato& v);
+    float stray(const Card& c) const { return walk[0] * c.life.quick + walk[1] * c.life.slow; } // cents
+    const Swing& swing() const { return vibrato; }
     // the frame as she sings it then. `near` is the plan's sound at the frame; `rested`: there is time to take a breath
     void breathe(const Card& c, const Planner& plan, int near, int frame, bool rested, Frame& f);
 private:
-    static constexpr int STRAYS = 3;
-    float roll(uint32_t what, int frame) const; // a normal number, the same for a seed
+    static constexpr int STRAYS = 5;
     std::array<float, STRAYS> walk {};
     std::array<float, BINS> flick {};
     float level = 0, airy = 0;
+    Swing vibrato;
     uint32_t seed = 1;
     double begins = 0;                      // where this phrase began
 };

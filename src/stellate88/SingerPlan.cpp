@@ -57,6 +57,13 @@ bool syllableOf(const std::vector<SungEvent>& events, Syllable& out) {
     return from >= 0;
 }
 
+float chanceOf(uint32_t seed, uint32_t what, uint32_t when) {
+    uint32_t h = seed ^ (when * 0x9E3779B1u) ^ (what * 0x85EBCA77u);
+    const auto next = [&h] { h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; h *= 0x297A2D39u; h ^= h >> 15; return (double(h) + 0.5) / 4294967296.0; };
+    const double a = next(), b = next();
+    return float(std::sqrt(-2 * s88m::log(a)) * s88m::cos(2 * PI * b));
+}
+
 void Planner::reset() {
     count = 0; active = started = false; begun = 0; now = 0; nMoves = nWaves = 0; free = 0; changed = NEVER; lineNo = 0;
 }
@@ -68,6 +75,10 @@ void Planner::add(Run& r, Said s, int part, double more) const {
     s.part = uint8_t(part);
     r.said[r.n] = s;
     double full = l.full * more;
+    if (seed != 0) {
+        const double chance = double(chanceOf(seed, uint32_t(r.n * 2 + (part == CODA)), uint32_t(lineNo)));
+        full = std::max(double(l.least), full * (1 + double(habits->differs) * std::max(-3.5, std::min(3.5, chance))));
+    }
     if (stretch < 1) full = l.least + stretch * (full - l.least);
     else if (stretch > 1) full *= stretch;
     r.full[r.n] = full;
@@ -328,14 +339,13 @@ void Planner::mark(double when, float midi, char how) {
     latest = midi;
 }
 void Planner::wave(double start, double end) {
-    if (vibrato.depth <= 0) return;
     if (nWaves == WAVES) { std::copy(waves.begin() + 1, waves.end(), waves.begin()); --nWaves; }
     waves[size_t(nWaves++)] = { start, end, vibrato, lineNo };
 }
 void Planner::trimWaves(double end) {
     for (int i = 0; i < nWaves; ++i) if (waves[size_t(i)].line == lineNo) waves[size_t(i)].end = std::min(waves[size_t(i)].end, end);
 }
-double Planner::pitchAt(double t) {
+double Planner::pitchAt(double t, const Swing* alive) {
     int done = 0; // (moves long over become the pitch they moved to)
     while (done < nMoves && moves[size_t(done)].end < t - 4) base += moves[size_t(done++)].by;
     if (done) { std::copy(moves.begin() + done, moves.begin() + nMoves, moves.begin()); nMoves -= done; }
@@ -352,7 +362,9 @@ double Planner::pitchAt(double t) {
         const Wave& w = waves[size_t(i)];
         const double since = t - w.start - w.v.delay;
         const double swell = clip(since / 0.25) * clip((w.end - 0.06 - t) / 0.08);
-        if (swell > 0) pitch += swell * double(w.v.depth) / 100 * s88m::sin(2 * PI * double(w.v.rate) * since);
+        if (swell <= 0) continue;
+        if (alive) pitch += swell * (alive->grows + (1 - alive->grows) * clip(since / alive->grown)) * alive->depth / 100 * s88m::sin(2 * PI * alive->turns);
+        else pitch += swell * double(w.v.depth) / 100 * s88m::sin(2 * PI * double(w.v.rate) * HOP * std::ceil(since / HOP - 1e-6)); // (whole frames, as pitch.py counts them)
     }
     return pitch;
 }

@@ -24,6 +24,9 @@ from net import BANDS, BINS, CURVES, HIGHEST, LOWEST, MANNERS, MOST, MOVES, REAC
 from phones import ALL, BURSTING  # noqa: E402
 from sheet import HOP, NUMBERS  # noqa: E402
 from sing import INTAKE, Singer  # noqa: E402
+from plan import life as astray, plan as plan_of  # noqa: E402
+from plan.__main__ import notes_of, write as write_plan  # noqa: E402
+from plan.plan import BREATH, INHALE  # noqa: E402
 from vocoder import render  # noqa: E402
 from vocoder.grid import GRID, LAG, PULSE  # noqa: E402
 
@@ -90,9 +93,15 @@ def lengths():
     return out.tobytes()
 
 
+def exact(name):
+    """A phrase's plan with no chance in it."""
+    phrase = json.loads((HERE.parent / f'phrases/{name}.json').read_text())
+    return plan_of(notes_of(phrase), phrase.get('vibrato'), life=False)
+
+
 def wall(singer, name):
     """A phrase with her movements and her manner standing still, so that two answers can be compared."""
-    plan = json.loads((HERE.parent / f'phrases/{name}.plan.json').read_text())
+    plan = exact(name)
     count = min(len(plan['f0']), round(plan['phones'][-1]['t1'] / HOP))
     f0 = np.asarray(plan['f0'][:count], 'f4')
     still = np.zeros((count, MOVES), 'f4'), np.tile(singer.manner, (count, 1)).astype('f4')
@@ -116,8 +125,9 @@ def force(singer):
 def living(singer):
     """What is not the net's: her breath's pulse, her climb, and the numbers of life.py."""
     pulse = np.stack([PULSE, np.full(BANDS, LAG)]) if singer.pulse is None else singer.pulse
-    few = [*life.STRAY, life.SWAY, life.SPENT, life.AIRY, DIP, life.REST, 0]
-    flicker = np.interp(GRID, *life.FLICKER) if hasattr(life, 'FLICKER') else np.zeros(BINS)
+    few = [astray.WANDER[0][0], astray.WANDER[1][0], life.SWAY, life.SPENT, life.AIRY, DIP, BREATH, INHALE,
+           astray.RATE, astray.DEPTH, *astray.GROWS, astray.BEAT, astray.FURTHEST, astray.PACE, astray.CONSONANT]
+    flicker = np.interp(GRID, *life.FLICKER)
     return (floats(pulse) + floats(singer.net.climb.numpy()) + floats(few) + floats(flicker)
             + floats(singer.breath() + INTAKE))
 
@@ -181,6 +191,7 @@ def main():
         env, noise = apart(whole[name], eighth)
         print(f'  {name:9s} the 8 bits: harmonics {env:.2f} dB, noise {noise:.2f} dB, '
               f'voicing {np.mean(whole[name]["voiced"] != eighth["voiced"]):.2%}')
+        write_plan(plan, FIXTURES / f'{name}.plan.json')
         at = np.arange(3, len(f0), EVERY)
         voiced = ''.join('1' if v else '0' for v in eighth['voiced'])
         tone, _ = render(eighth, f0, parts=True)
