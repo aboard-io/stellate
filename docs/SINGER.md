@@ -248,9 +248,10 @@ hers. A track has one singer; the first of its sounds that asks says who.
 **The man's key.** From about F3 up he is pinched, and the higher the more: nothing tried on the voice itself mended that
 (vibrato, effort, a darker or a brighter card, the colour of trained men). So a genre's song is written in his key, as a
 band moves one for its singer (`toHim` in `ui/stellate.js`). The whole tune comes down until its middle is a little under
-C3, and of the five nearest places the one that moves the key least is taken. In the 203 genres he leads, his highest note is
-then A#3, and the bass and the chords stay in their own ranges. If the key was asked for it stays, and the tune
-comes down by octaves. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
+C3, and of the five nearest places the one that moves the key least is taken. The bass and the chords stay in their own
+ranges. If the key was asked for it stays, and the tune comes down by octaves. A key change near the end, a section in
+another key or a second voice could still take him out of his range, so every man's part is settled last of all between D2 and A#3
+(`openForHim`): all of it an octave down if that serves it best, or else a section, a phrase or a note. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
 liked the first.
 
 What a finger puts into a step (`FINGERS` in `ui/genre-dials.js`: trills, graces, turns, rolls, slides, bends, tremolo) is not
@@ -259,8 +260,15 @@ his card says that he steps quickly from note to note inside a word (`quick`), a
 first note. Hers says neither.
 
 **One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
-patch's filter and envelope do not reach her. From a chord she takes the highest note. A choir, a mangle's layer, SAY IT, a
+patch's filter and envelope do not reach her. From a chord she takes the highest note. A mangle's layer, SAY IT, a
 second SINGER in one patch, and an engine without her card sing with SUNG.
+
+**Groups.** SINGERS from 2 to 8 makes a group. They share one line (one plan, one run of the net: that is what costs), and each has a
+sound of their own: a little early or late, a little off in tune, with a throat, a breath and a vibrato of their own
+(`person` in `SingerLine.cpp`). SCATTER, DETUNE, BLEND and SPREAD say how far apart they are. They share the notes of a chord from
+the top down; HARMONY gives a chord to a single note. MIXED (`mixed`) is men beside women: two lines, one from
+each card, the men an octave under. A blind listener chose them over the old voice's choirs every time, and
+still hears one mouth: they change vowel together.
 
 **Time.** A song schedules her track 1.7 s ahead, so she knows the next words, and how long each note is. Her
 consonants are early and her vowel is on the beat. A frame takes twelve pieces of work, spread evenly over its 5 ms, on
@@ -478,14 +486,14 @@ in the lowest of three keys the owner heard.
 These are hers:
 
 - a new VOICE;
-- the genres where one woman sings (120 of them). An alto or a soprano is hers, and so is a tenor whose range lies mostly over E4
+- the genres where one woman sings. An alto or a soprano is hers, and so is a tenor whose range lies mostly over E4
   (FALSETTO);
 - a lead or a second voice whose sound is "Alto, sung" or "Soprano, sung", whatever register the genre's style is written for;
 - the songs whose scripts say `voice.sung`: NEW RIVER and RIVER ROAD. (It goes by the voice type and the notes, as
   the genres do.) What only she needs there (the key, the levels, room in
   the band) stands under `if`, so with 5 those songs are what they were.
 
-A tenor or a bass is his (203 genres). A genre may say who it is, in `lead`: `hers: true` is a
+A tenor or a bass is his, and so is one who raps, speaks or growls in the style: he sings it plainly. A genre may say who it is, in `lead`: `hers: true` is a
 woman though the style is a man's (DELTA BLUES), `his: true` a man though the style is a woman's (MBUBE, BOY BAND, SLOW JAM).
 
 To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. A song already saved keeps the voice
@@ -496,10 +504,8 @@ The presets "Alto, sung" and "Soprano, sung" are hers whatever the switch says: 
 
 What still has the old voice (`node tools/sing/engine/uses.mjs` lists it):
 
-1. The men, and their presets "Lead singer, sung" and "Cantor, sung".
-2. 59 genres that speak or rap, growl or creak, which neither singer has learned, and every choir.
-3. The tenor and the bass of `choir` and `hymn` (the soprano and the alto are hers: blind, 4 of 4 for her, both
-   songs, both orders), and the printed scores in `ui/spl/scores` that have a voice.
+1. The presets "Whisper" and "Narrator, spoken", in BRISTOLSOUND, MEMPHIS RAP and AVANT-FUNK.
+2. Songs saved with it, and the printed scores in `ui/spl/scores` that have a voice.
 
 ### What duets and choirs still need
 

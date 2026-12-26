@@ -70,11 +70,13 @@ interface BandGenre {
   styleTag?: string; form?: string; feel?: BandFeel; blues?: number; majorTonic?: number; scale?: string;
   /** the kind of record it sounds like (B.styleOf), the mix it takes (B.tagOf), how the singer sings, how hard kit and master are pushed */
   style?: string; tag?: string; voice?: string;
+  /** what its singers sing when nobody writes a lyric */
+  words?: { lang: string, text: BandLyricText };
   /** the genre whose idioms it keeps, for one of yours */
   as?: string;
   /** more players (a texture, another voice); how often a hit plays, by lane and step; the steps a lane always and never plays;
    * how full the song is from start to end, 0..1; what a song may use instead, and how often (B.rollGenre); genres mixed in */
-  extras?: (BandPlayer & { trim?: number, plays?: string, who?: string, octave?: number, pan?: number, echo?: number, reverb?: number, mute?: number, loop?: number, written?: [number, number | string, number][], opens?: number, round?: number, lanes?: Record<string, { at: number, hard?: boolean, chance?: number }[]> })[];
+  extras?: (BandPlayer & { trim?: number, plays?: string, who?: string, words?: string, octave?: number, pan?: number, echo?: number, reverb?: number, mute?: number, loop?: number, written?: [number, number | string, number][], opens?: number, round?: number, lanes?: Record<string, { at: number, hard?: boolean, chance?: number }[]> })[];
   /** no beat (meter: none); the lead's line where it is played as written; who is muted; the beats of a part that goes round on its own; the bars a filter takes to open; how often a syllable is chopped */
   free?: number; writes?: number; written?: [number, number | string, number][]; mutes?: Record<number, number>; loops?: Record<number, number>; opens?: Record<number, number>; chop?: number;
   /** a player beside the four */ extra?: boolean; octaves?: Record<number, number>; /** how far its tunes come down to the man who sings them */ down?: number; turns?: [number, number]; timeline?: { steps?: number[], follow?: number }; /** ids of the theory shelf (ui/spl/theory) */ theory?: { rhythm?: string, step?: number, player?: string, scale?: string, tuning?: string }; /** its rhythm, ready to play: B.rollGenre */ cycle?: BandCycle; chant?: BandChant; /** an exciter on the lead and the chords */ air?: number; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
@@ -127,7 +129,7 @@ interface BandGenreSection { role: string; bars: number; reps: number; keep: num
  * away, its scale, its chords; the styles its players take; the drummer's bar; its tune as written; who has the tune;
  * whose filter opens; a rising noise */
 interface BandOwnMusic { meter?: BandMeter; key?: number; scale?: string; chords?: BandChange[]; comping?: string | object; bassline?: string | object; melody?: string | object;
-  groove?: Record<string, BandHit[]>; line?: [number, number | string, number][]; lead?: string[]; opens?: string[]; riser?: number }
+  groove?: Record<string, BandHit[]>; line?: [number, number | string, number][]; lead?: string[]; opens?: string[]; riser?: number; words?: string }
 /** a section in its own metre while it is written: a song of its own, and how its steps lie in the song's */
 interface BandRegion { s: BandSection; K: BandSongCtx; form: BandForm; H: BandHarm[]; of: { N: number, T: number }; into: { N: number, T: number } }
 /** a genre or only its name (what the style rules read) */

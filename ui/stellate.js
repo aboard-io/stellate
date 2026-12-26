@@ -5082,7 +5082,7 @@ const LYRIC_OF_STYLE = { rock: 'rock', 'hard-rock': 'rock', grunge: 'rock', goth
   dub: 'reggae', reggae: 'reggae', soul: 'soul', gospel: 'gospel', funk: 'soul', jazz: 'jazz', vintage: 'jazz', blues: 'blues', folk: 'folk', latin: 'latin', world: 'world',
   classical: 'sacred', orchestral: 'sacred', opera: 'sacred', choral: 'sacred', chant: 'sacred', ambient: 'dream', minimalism: 'dream', early: 'early', chip: 'pop' };
 const JAPAN = /J-POP|CITY POP|ENKA|SHIBUYA|VISUAL|ANIME|KAYO|J JAZZ|VERSAILLES|GROUP SOUNDS/;
-B.lyricBankOf = g => { const st = styleOfG(g), key = JAPAN.test(idiom(g)) ? 'japan' : LYRIC_OF_STYLE[st] || 'pop', bank = LYRICS[key]; const lang = Object.keys(bank)[0]; return { key, lang, text: bank[lang] }; };
+B.lyricBankOf = g => { if (g.words) return { key: 'own', ...g.words }; const st = styleOfG(g), key = JAPAN.test(idiom(g)) ? 'japan' : LYRIC_OF_STYLE[st] || 'pop', bank = LYRICS[key]; const lang = Object.keys(bank)[0]; return { key, lang, text: bank[lang] }; };
 // a text into syllables, one a note: 'mor-ning' is 'mor-' then 'ning'
 /** @param {string | null | undefined} text */
 const sylls = text => String(text || '').toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z' \-]/g, ' ').split(/\s+/).filter(Boolean).flatMap(w => { const p = w.split('-').filter(Boolean); return p.map((x, i) => i + 1 < p.length ? x + '-' : x); });
@@ -5172,8 +5172,8 @@ function singWords(out, t, units, bank, custom, chop = false, rap = false, laid 
   let verses = 0, notesSung = 0, lastSi = -1, q = { lines: [['ah']], i: 0, at: 0 };   // (a section's first unit sets it)
   /** @param {string} role */
   const kindOf = role => ['CHORUS', 'DROP', 'HEAD', 'TAG', 'OUTRO'].includes(role) ? 'chorus' : role === 'BRIDGE' ? 'bridge' : 'verse';
-  /** @param {'verse' | 'chorus' | 'bridge'} kind @param {number} n @returns {string[][]} */
-  const linesOf = (kind, n) => { const l = String(custom || (kind === 'verse' ? txt.verse[n % txt.verse.length] + ', ' + txt.verse[(n + 1) % txt.verse.length] : (txt[kind] || txt.chorus).join(', '))).split(/[,.;:!?\n]+/).map(sylls).filter(x => x.length); return l.length ? l : [['ah']]; };
+  /** @param {'verse' | 'chorus' | 'bridge'} kind @param {number} n @param {string} [own] the section's own words @returns {string[][]} */
+  const linesOf = (kind, n, own) => { const l = String(custom || own || (kind === 'verse' ? txt.verse[n % txt.verse.length] + ', ' + txt.verse[(n + 1) % txt.verse.length] : (txt[kind] || txt.chorus).join(', '))).split(/[,.;:!?\n]+/).map(sylls).filter(x => x.length); return l.length ? l : [['ah']]; };
   /** a word a note @param {BandPatternNote[]} notes @returns {BandPatternNote[]} */
   const each = notes => {
     const cur = q.lines.flat(), res = notes.map(n => { const c = Object.assign({}, n); delete c.w; return c; }), ks = startsOf(res);
@@ -5183,7 +5183,7 @@ function singWords(out, t, units, bank, custom, chop = false, rap = false, laid 
   out.sections.forEach((x, i) => {
     const u = units.secs[i]; if (!u) return;
     const sc = out.scenes.find(k => k.id === x.scene), p = sc ? sc.pats[t] : -1; if (p < 0) return;
-    if (u.si !== lastSi) { const kind = kindOf(u.role); if (kind === 'verse' && u.role === 'VERSE') verses++; q = { lines: linesOf(kind, kind === 'verse' ? Math.max(0, verses - 1) : 0), i: 0, at: 0 }; lastSi = u.si; }
+    if (u.si !== lastSi) { const kind = kindOf(u.role); if (kind === 'verse' && u.role === 'VERSE') verses++; q = { lines: linesOf(kind, kind === 'verse' ? Math.max(0, verses - 1) : 0, u.own?.words), i: 0, at: 0 }; lastSi = u.si; }
     let pat = out.tracks[t].patterns[p];
     const loops = Math.max(1, Math.round(u.bars * /** @type {number} */ (units.BN) / pat.len)), was = plain.get(p) || { notes: clone(pat.notes), subs: clone(pat.subs || []) };
     if (!was.notes.length) return;
@@ -5240,7 +5240,12 @@ function wordsOfBuild(out, g, gx, units, o) {
   const bank = B.lyricBankOf(g);
   const own = o && o.lyric ? String(o.lyric) : null, laid = /** @type {BandPatternNote[][][]} */ ([]), n = singWords(out, t, units, bank, own, !!g.chop, !!gx.rap, laid);
   // whoever sings behind the singer sings of the same thing (one who has only OOH and AH keeps them)
-  out.tracks.forEach((tr, i) => { if (i !== t && sings(i) && castable(tr.sound) && !/^((ooh?|a+h|mm+|la|men)( |$))+$/.test(tr.lyric || '')) singWords(out, i, units, bank, own, false, false, [], laid); });
+  out.tracks.forEach((tr, i) => {
+    if (i === t || !sings(i) || !castable(tr.sound)) return;
+    const seat = (out.band.added || []).find(a => a.track === i)?.seat, theirs = !own && (g.extras || []).find(x => x.name.toLowerCase() === seat)?.words;   // (words of their own)
+    if (theirs) singWords(out, i, units, bank, theirs);
+    else if (!/^((ooh?|a+h|mm+|la|men)( |$))+$/.test(tr.lyric || '')) singWords(out, i, units, bank, own, false, false, [], laid);
+  });
   out.band.sung = { track: t, bank: o && o.lyric ? 'COMPOSE' : bank.key, lang: bank.lang, notes: n, rap: !!gx.rap };
 }
 

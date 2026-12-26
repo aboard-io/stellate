@@ -201,6 +201,7 @@ const SECTION = {
   groove: ['the drummer\'s bar in it, such as {kick: [0, 8], snare: [4, 12]}', groove],
   line: ['its tune, played as written: notes as [step, degree, length], up to 32 bars', (v, f, c) => free(v, 32)(f, c)],
   lead: ['who has the tune, or a list of players who take it in turns, such as ["lead", "counter"]', v => typeof v === 'string' ? who([v]) : who(v)],
+  words: ['what is sung in it, a hyphen between the syllables of a word: "o-ver the moun-tain, the wind is sing-ing"', v => text(v)],
   opens: ['the players whose filter opens from its start to its end', who], riser: ['a rising noise as long as the section', flag],
 };
 const sectionOk = (s, f, c) => {
@@ -214,7 +215,7 @@ const sectionOk = (s, f, c) => {
 const same1 = v => copy(v), OWN_MUSIC = {
   meter: [x => meterOf({ meter: x }), meterId], key: [x => uncode(WORDS.away, x), v => code(WORDS.away, v)],
   scale: [x => scaleWord(WORDS.tune_scale, x), v => scaleId(WORDS.tune_scale, v)], chords: [x => x.map(chordOut), v => v.map(chordIn)],
-  comping: [same1, same1], bassline: [same1, same1], melody: [same1, same1], line: [same1, same1], lead: [x => x.length > 1 ? copy(x) : x[0], v => [].concat(v)], opens: [same1, same1], riser: [Boolean, Number],
+  comping: [same1, same1], bassline: [same1, same1], melody: [same1, same1], line: [same1, same1], words: [same1, same1], lead: [x => x.length > 1 ? copy(x) : x[0], v => [].concat(v)], opens: [same1, same1], riser: [Boolean, Number],
   groove: [x => Object.fromEntries(Object.entries(x).map(([k, l]) => [LANE_OF[k], copy(l)])), v => Object.fromEntries(Object.entries(v).map(([k, l]) => [LANES[k], copy(l)]))],
 };
 const sectionOut = s => {
@@ -303,6 +304,12 @@ flagged('lead.in_thirds', 'HARM', 'A second voice in the choruses');
 flagged('lead.tremolo', 'TREM', 'Long notes are picked over and over');
 flagged('lead.hers', 'HERS', 'A woman sings it, though its way of singing is a man\'s');
 flagged('lead.his', 'HIS', 'A man sings it, though its way of singing is a woman\'s');
+const LANGUAGES = { english: 'EN', latin: 'LA', japanese: 'JA', spanish: 'ES', korean: 'KO', french: 'FR', german: 'DE', italian: 'IT', portuguese: 'PT' };
+const VERSES = ['verse', 'chorus', 'bridge'];
+F('words', v => !isMap(v) || !v.verse || !v.chorus ? 'needs {verse: ["the lines"], chorus: ["the lines"]}, and may have a bridge and a language' : v.language !== undefined && !LANGUAGES[v.language] ? 'has a language that needs ' + says(Object.keys(LANGUAGES))
+  : Object.keys(v).some(k => k !== 'language' && !(VERSES.includes(k) && Array.isArray(v[k]) && v[k].length && v[k].every(l => typeof l === 'string' && l))) ? 'needs lines in quotes for its verse, its chorus and its bridge' : '',
+  r => r.words && { ...(r.words.lang === 'EN' ? {} : { language: Object.keys(LANGUAGES).find(k => LANGUAGES[k] === r.words.lang) }), ...copy(r.words.text) },
+  (r, v) => { r.words = { lang: LANGUAGES[v.language || 'english'], text: Object.fromEntries(VERSES.filter(k => v[k]).map(k => [k, copy(v[k])])) }; }, 'What its singers sing, when nobody writes them a lyric: lines for the verses, taken in turn, the chorus and the bridge, a hyphen between the syllables of a word');
 F('lead.sings', text, r => r.voice, (r, v) => { r.voice = v.toUpperCase(); }, 'How the singer sings', 'voice');
 const MUTED = 'Muted: a mute in the bell of a horn, a hand on the strings of anything plucked, a darker tone for the rest';
 const LOOPED = 'The beats of its part that go round, whatever the bar has: 5 or 7 beside a band in four, or loops that never meet';
@@ -343,6 +350,7 @@ for (const [who, role] of Object.entries(EXTRAS)) {
   F(who + '.bars', whole(1, 16), r => of(r)?.round, (r, v) => { to(r).round = v; }, 'The bars its steps take to come round');
   }
   F(who + '.player', v => text(v) || (/^[^"\\]{1,12}$/.test(v.trim()) ? '' : 'needs a name of 12 letters or fewer'), r => of(r)?.who, (r, v) => { to(r).who = v.trim().toUpperCase(); }, 'Who plays it');
+  if (role === 'LEAD') F(who + '.words', text, r => of(r)?.words, (r, v) => { to(r).words = v; }, 'What it sings, if it is a voice with words of its own. Left out, it sings the singer\'s');
   if (role !== 'DRUMS') F(who + '.octave', whole(-3, 3), r => of(r)?.octave, (r, v) => { to(r).octave = v; }, 'Octaves up, or down below 0, from where its sound lies');
   F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
   const own = (key, ok, about) => F(who + '.' + key, ok, r => of(r)?.[key], (r, v) => { to(r)[key] = v; }, about);
@@ -382,7 +390,7 @@ const shelved = (o, b) => { const id = b.theory?.scale; if (id) for (const k of 
 /** what b says that a does not: over(a, differ(a, b)) is b */
 const differ = (a, b) => { const o = {}; a = copy(a); b = copy(b); for (const g in MAKERS) { const w = WRITTEN[g]; if (!same(a[g]?.style, b[g]?.style)) delete a[g]; if (w && b[g]) { if (a[w]) delete a[w].line; if (b[w]) delete b[w].line; } else if (w && b[w]?.line) delete a[g]; } for (const f of FIELDS) { const x = get(a, f.path), y = get(b, f.path); if (!same(x, y)) set(o, f.path, y === undefined ? null : copy(y)); } for (const g in MAKERS) if (b[g] && o[g] && Object.values(o[g]).includes(null)) o[g] = copy(b[g]);
   const id = o.theory?.scale; if (id) for (const k of ['scale', 'tune_scale']) if (b[k] === scaleNamed(id, k)) delete o[k]; else o[k] = copy(b[k]); return o; };
-const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score', 'console', 'theory', ...Object.keys(EXTRAS)];   // (a child does not take these from its parent: who else is in the room, and which cycle of the theory shelf it keeps, is its own business)
+const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score', 'console', 'theory', 'words', ...Object.keys(EXTRAS)];   // (a child does not take these from its parent: who else is in the room, and which cycle of the theory shelf it keeps, is its own business)
 /** a map with everything its parent and its blends give it. of(name) is another genre's whole map */
 function resolve(m, of) {
   const from = typeof m.from === 'string' && m.from ? m.from.toUpperCase() : '', P = from && from !== String(m.name || '').toUpperCase() ? of(from) : null;
