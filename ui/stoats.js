@@ -165,7 +165,8 @@ function mount(el, host) {
 
   // ------------------------------------------------------------ the pattern, for a moment
   function showMenu() { const l = level(); P.menu(does.show, order(l).map(who => ({ label: label(who), go: () => look([who]) })).concat({ label: msg('stoats-show-all'), go: () => look(order(l)) }), { label: msg('stoats-show-tip') }); }
-  function look(who) { help.looks++; const me = peek = { who, until: performance.now() + LOOK_MS }; tell(msg('stoats-look')); refresh(); setTimeout(() => { if (peek !== me || !page) return; peek = null; refresh(); tell(msg('stoats-looked'), [], who[0]); }, LOOK_MS); }
+  function look(who) { help.looks++; const me = peek = { who, drawn() { me.drawn = () => {}; setTimeout(away, LOOK_MS); } }, away = () => { if (peek !== me || !page) return; peek = null; refresh(); tell(msg('stoats-looked'), [], who[0]); };
+    tell(msg('stoats-look')); refresh(); if (plain) me.drawn(); else setTimeout(() => me.drawn(), 3000); } // (it lasts from when it can be seen, which on a slow machine is later)
   /** the song as it is seen: with some of the pattern's own paths in it while one looks */
   function song() {
     const l = level(), spot = here(); if (!peek || !l || !spot) return M.song;
@@ -257,7 +258,7 @@ function mount(el, host) {
     grid.replaceChildren(...rows.map((q, row) => h('div', { role: 'row', 'aria-label': drum(q) }, p.lines.map((_, f) => h('div', { class: 'st-name' + (clear(q) ? ' done' : ''), role: f ? 'presentation' : 'rowheader', 'aria-hidden': f ? 'true' : null, 'aria-label': clear(q) ? msg('stoats-path-done', { drum: drum(q) }) : null, title: msg('stoats-row-name', { drum: drum(q), who: msg(WHO[q.who]) }), style: { left: px(p.left), top: `calc(${px(p.y(row, f) + 4)} + 2px)` } }, drum(q))),
       Array.from({ length: n }, (_, i) => { const s = bar * n + i, f = p.line(i), c = i - p.lines[f].from; return h('div', { role: 'gridcell', class: 'st-cell' + (s >= q.len && !(s === q.len && q.cells[s]) ? ' past' : ''), id: `st-${row}-${s}`, 'data-row': row, 'data-step': s, tabindex: -1, 'aria-label': nameCell(q, s), style: { left: px(p.left + c * p.pace), top: px(p.y(row, f) - p.pitch + 6), width: px(p.pace), height: px(p.pitch) } }); }))));
     for (const [i, num] of on) { const f = p.line(i); grid.append(h('i', { class: 'st-beat', 'aria-hidden': 'true', 'data-beat': i, style: { left: px(p.left + (i - p.lines[f].from) * p.pace), top: px(f * p.strip + 2), width: px(p.pace) } }, String(num))); }
-    focusCell(mine); if (!stage) return; const me = ++wanted; stage.set(world, p).then(ok => { if (ok && me === wanted) { plan = p; wait.hidden = true; stage.tall(field.scrollHeight > field.clientHeight + 4); box.dataset.ready = String(+(box.dataset.ready || 0) + 1); still = false; draw(performance.now()); } }, fail);
+    focusCell(mine); if (!stage) return; const me = ++wanted; stage.set(world, p).then(ok => { if (ok && me === wanted) { plan = p; wait.hidden = true; stage.tall(field.scrollHeight > field.clientHeight + 4); box.dataset.ready = String(+(box.dataset.ready || 0) + 1); still = false; draw(performance.now()); peek?.drawn(); } }, fail);
   }
   function drawTable() {
     const n = per(view), wide = box.clientWidth || 390, first = new Map(beats(n)), g = metre().groups, unit = new Set(g).size === 1 ? g[0] : 1, room = Math.floor((wide - (wide < 700 ? 16 : 150)) / 46), cols = Math.min(n, Math.max(unit, Math.floor(room / unit) * unit)), mine = table.contains(document.activeElement);

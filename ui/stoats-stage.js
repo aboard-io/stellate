@@ -163,7 +163,8 @@ async function create(host, on) {
     W.last = W.last || [];
     W.things.forEach(q => { q.next = 'still'; });
     now.rows.forEach((r, row) => {
-      const data = W.rows[row], len = data.len, walkers = W.walkers[row]; let used = 0;
+      const data = W.rows[row]; if (!data) return; // (another pattern, whose picture is still being made)
+      const len = data.len, walkers = W.walkers[row]; let used = 0;
       const show = (n, f, stride, arm) => { const a = walkers[used++]; if (!a) return; a.graphics.use(W.look(data.who, stride, arm)); a.graphics.isVisible = true; a.z = stride < 0 ? 15 : 20; a.pos = v(Math.round(P.left + (n + HEEL) * P.pace) - REACH - Art.SIZE.x, P.y(row, f) - Art.SIZE.foot); };
       if (now.listen) { hark(now, row, show); for (; used < walkers.length;) walkers[used++].graphics.isVisible = false; W.last[row] = null; return; }
       if (r.pos == null || now.calm) { if (W.page === 0) show(0.5 + REACH / P.pace, 0, r.blink ? -2 : -1, 'carry'); for (; used < walkers.length;) walkers[used++].graphics.isVisible = false; }

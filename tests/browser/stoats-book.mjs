@@ -41,6 +41,8 @@ async function play([width, height]) {
   await press('[data-k=mine]'); await press('.st-next [data-k=keep]'); const clip = await p.evaluate(() => { const tr = S88.song.tracks.find(x => x.name === 'ROCK FIRST'); return tr && [tr.patterns[0].notes.length, S88.song.scenes[S88App.playingScene()].pats[S88.song.tracks.indexOf(tr)]]; }); assert.deepEqual(clip, [Object.values(goal).join('').replace(/\./g, '').length, 0]); assert.match(await words(), /track of its own/);
   // on to the next: another pattern, bare, and heard at once
   await press('[data-k=next]'); await p.waitForFunction(() => S88App.playing()); assert.notEqual(await p.evaluate(() => S88App.stoats.level().id), 'rock-first'); assert.deepEqual(await paths(), {}); await press('[data-k=listen]');
+  // from three drums to five: the picture is made anew, and nothing is drawn on the old one
+  await press('[data-k=level]'); await p.fill('[data-k=find]', 'Batucada'); await press('[data-id=samba-batucada]'); await p.waitForFunction(() => S88App.playing()); await p.waitForTimeout(1200); assert.deepEqual(errors, []); await press('[data-k=listen]');
   // a bar of seven, folded where a beat begins; and about it
   await press('[data-k=level]'); await p.fill('[data-k=find]', 'Seven-eight rock'); await press('[data-id=odd-seven-rock]'); await p.waitForTimeout(700); await press('[data-k=listen]'); const beats = await p.locator('.st-beat').allTextContents(); assert.deepEqual(beats.slice(0, 3), ['1', '2', '3']); await shot('seven');
   await press('[data-k=more]'); await p.getByRole('menuitem', { name: 'About this pattern' }).click(); assert.match(await p.locator('.st-about').textContent(), /What to listen for.*Why it moves people.*It comes from/s); await fits('about it'); await shot('about');
