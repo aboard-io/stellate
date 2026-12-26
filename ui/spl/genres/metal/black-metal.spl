@@ -23,7 +23,7 @@ let genre = {
     sound: "Fuzz guitar, sampled", amp: "fuzz", level: 6, pan: -24, reverb: 17, grows: none,
   },
   lead: {
-    sings: "SCREAM", level: -6, pan: 20, reverb: 45, grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Driven guitar, sampled", player: "LEAD GUITAR", level: -8, pan: 20, reverb: 45, grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "rock eighths"},
   comping: {style: "tremolo"},
@@ -46,7 +46,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["phrygian", "minor", "harmonic minor"],
   chords: "many",
-  has: ["fuzz guitar", "bass", "singer"],
+  has: ["fuzz guitar", "bass"],
   lacks: ["organ", "piano", "power snare"],
   rhythm: "Snare in unbroken eighths, bass drum twice that; now and then a slow march.",
   melody: "It is in the guitar: long chains of repeated notes moving by step. The voice has rhythm more than pitch.",
@@ -63,5 +63,5 @@ let reading = {
   articles: ["Black metal", "Early Norwegian black metal scene"],
   sure: "well",
   own: ["Tempo in numbers", "The records to hear"],
-  cannot: ["The shriek is a sung scream; ours is rounder than the real one"],
+  cannot: ["The shriek: a second guitar has that part"],
 }

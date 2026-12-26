@@ -21,7 +21,7 @@ let genre = {
   },
   bass: {reverb: 0, effect: {type: "warm", amount: 40, mix: 70}},
   chords: {level: 0, pan: -6, reverb: 15},
-  lead: {in_thirds: false, sings: "THRASH", level: -2, pan: 15, reverb: 19},
+  lead: {in_thirds: false, sound: "Driven guitar, sampled", player: "LEAD GUITAR", level: -5, pan: 15, reverb: 19},
   bassline: {style: "hard riff"},
   comping: {style: "fast riff"},
   melody: {
@@ -44,7 +44,7 @@ let reading = {
   scale: ["phrygian"],
   steps: {snare: [2, 6, 10, 14]},
   chords: "few",
-  has: ["guitar", "bass", "power kick", "power snare", "singer"],
+  has: ["guitar", "bass", "power kick", "power snare"],
   lacks: ["organ", "synth"],
   rhythm: "Snare between the beats, bass drum in eighths. The guitar's right hand locks to the feet.",
   melody: "Few notes, shouted in the rhythm of the riff. The tune is in the guitars.",
@@ -62,6 +62,7 @@ let reading = {
   sure: "well",
   own: ["Tempo in numbers"],
   cannot: [
+    "A shout: a lead guitar has the singer's part",
     "The solo is a busy riff and not a shredded one: we have no sweep picking",
     "The drum kit is sampled: our model kits are lighter",
   ],

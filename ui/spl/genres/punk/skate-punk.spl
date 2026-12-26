@@ -17,7 +17,7 @@ let genre = {
   beat: {style: "hard and simple"},
   bass: {effect: {type: "fuzz", amount: 60, mix: 70}},
   chords: {sound: "Crunch guitar, sampled", amp: "crunch", pan: -20, reverb: 13},
-  lead: {sings: "PUNK", pan: 17, reverb: 21},
+  lead: {sound: "Lead singer, sung", player: "SINGER", sings: "PUNK", pan: 17, reverb: 21},
   bassline: {style: "melodic pop"},
   melody: {
     style: "pop punk", notes: [7, 10], held: 90, shape: {wave: 3, rises: 1}, leaps: 20,

@@ -49,7 +49,7 @@ BERLINSCHOOL	ELECTRONIC	ambient	Berlin	1972	stellate	CUSTOM	4/4			111	MINOR	MINO
 BHANGRA	SOUTH ASIAN	world	Jalandhar	1972	stellate	CUSTOM	4/4	HETEROPHONY		100	MAJOR	PENTA MAJOR	Dhol kit, model	Harmonium, model	Tumbi, model	Lead singer, sung	INDIAN	—
 BIG BEAT	BREAKS	breakbeat	Brighton	1997	stellate	CUSTOM	4/4			120	MIXOLYDIAN	BLUES	Loud room kit, sampled	Picked bass, model	Electric guitar, model	Screaming acid bass	BREAKBEAT	—
 BIGROOM	RAVE	trance	Amsterdam	2012	stellate	CUSTOM	4/4			128	MINOR	MINOR	Rumble club machine kit	Boom sub bass	Supersaw	Square lead	HOUSE	—
-BLACK METAL	EXTREME-METAL	extreme-metal	Oslo	1993	stellate	CUSTOM	4/4			168	PHRYGIAN	PHRYGIAN	Room kit, sampled	Picked bass, model	Fuzz guitar, sampled	Lead singer, sung	METAL	—
+BLACK METAL	EXTREME-METAL	extreme-metal	Oslo	1993	stellate	CUSTOM	4/4			168	PHRYGIAN	PHRYGIAN	Room kit, sampled	Picked bass, model	Fuzz guitar, sampled	Driven guitar, sampled	METAL	—
 BLEAK PROG	PROG ROCK	rock	London	1976	stellate	CUSTOM	4/4			116	MINOR	MINOR	Standard kit, sampled	Picked bass, model	Steel guitar, model	Lead singer, sung	PROG ROCK	—
 BLEEP TECHNO	UK BASS	techno	Sheffield	1989	stellate	CUSTOM	4/4			122	MINOR	PENTA MINOR	Boom machine kit	Boom sub bass	FM pluck	Chip thin pulse	TECHNO	—
 BLOCKPARTY	HIP-HOP	hip-hop	Bronx	1973	stellate	CUSTOM	4/4			109	DORIAN	BLUES	Loud room kit, sampled	Finger bass, model	Muted guitar, sampled	Lead singer, sung	HIP HOP	—
@@ -114,7 +114,7 @@ COUPE-DECALE	IVORIAN DANCE	house	Abidjan	2003	stellate	CUSTOM	4/4			127	MAJOR	PE
 CRIME JAZZ	FILM SCORE	jazz	Los Angeles	1955	stellate	CUSTOM	4/4			120	MINOR	BLUES	Jazz kit, model	Upright bass, model	Electric guitar, model	Growl tenor sax, model	JAZZ	—
 CROONER	POPULAR SONG	vintage	Los Angeles	1931	stellate	CUSTOM	4/4			76	MAJOR	MAJOR	Brush kit, sampled	Upright bass, model	Grand piano, model	Lead singer, sung	CROONER	—
 CRUNK	SOUTHERN RAP	hip-hop	Memphis	1997	stellate	CUSTOM	4/4			79	PHRYGIAN	PHRYGIAN	Boom machine kit	Boom sub bass	Saw lead	Lead singer, sung	HIP HOP	—
-CRUST	HARDCORE PUNK	extreme-metal	Bristol	1985	stellate	CUSTOM	4/4			184	MINOR	MINOR	Loud room kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	PUNK	—
+CRUST	HARDCORE PUNK	extreme-metal	Bristol	1985	stellate	CUSTOM	4/4			184	MINOR	MINOR	Loud room kit, sampled	Picked bass, model	Driven guitar, sampled	Driven guitar, sampled	PUNK	—
 CUBAN RUMBA	AFRO-CUBAN	latin	Matanzas	1956	stellate	CUSTOM	4/4			100	MAJOR	MAJOR	Hand drum kit, model	Finger bass, model	Grand piano, model	Lead singer, sung	LATIN	—
 CUMBIA	COLOMBIAN	latin	Barranquilla	1960	stellate	CUSTOM	4/4			92	MINOR	MINOR	Hand drum kit, model	Upright bass, model	Accordion, model	Lead singer, sung	LATIN	—
 DANCE-POP	CLUB POP	dance-pop	New York	1983	stellate	CUSTOM	4/4			117	MAJOR	MAJOR	Electronic kit, sampled	Digital bass, 4-op	Poly synth	Lead singer, sung	DISCO	—
@@ -125,7 +125,7 @@ DANZON	AFRO-CUBAN	latin	Matanzas	1879	stellate	CUSTOM	2/4			78	MAJOR	MAJOR	Salsa
 DARKWAVE	POST-PUNK	goth	Amsterdam	1984	stellate	CUSTOM	4/4			112	HARMONIC MIN	MINOR	Electronic kit, sampled	Picked bass, model	String machine	Lead singer, sung	GOTH	—
 DASTGAH	PERSIAN	world	Tehran	1925	stellate	CUSTOM	4/4	FLEXIBLE		60	SHUR	SHUR		Cello, model	Banjo, model	Lead singer, sung	PERSIAN	12-TET approximation, instrument proxy
 DEADPAN GLAM	HARD-ROCK	hard-rock	London	1972	stellate	CUSTOM	4/4			100	MAJOR	MAJOR	Room kit, sampled	Upright bass, model	Steel guitar, model	Lead singer, sung	ROCK	—
-DEATH METAL	EXTREME-METAL	extreme-metal	Tampa	1990	stellate	CUSTOM	4/4			198	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Lead singer, sung	METAL	—
+DEATH METAL	EXTREME-METAL	extreme-metal	Tampa	1990	stellate	CUSTOM	4/4			198	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Driven guitar, sampled	METAL	—
 DEATHROCK	GOTH	goth	Pomona	1982	stellate	CUSTOM	4/4			155	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	GOTH	—
 DEEP FUNK	FUNK	funk	Cincinnati	1970	stellate	CUSTOM	4/4			112	MIXOLYDIAN	BLUES	Room kit, sampled	Finger bass, model	Tonewheel organ, model	Tenor sax, model	FUNK	—
 DEEP HOUSE	HOUSE	house	Chicago	1985	common	CUSTOM	4/4			118	MINOR	DORIAN	Deep club machine kit	Sub bass	Tine piano, model	Lead singer, sung	HOUSE	—
@@ -150,7 +150,7 @@ DUNGEONSYNTH	AMBIENT	ambient	Notodden	1994	stellate	CUSTOM	4/4			76	MINOR	MINOR	
 DUSSELDORF	ELECTRONIC	synthpop	Düsseldorf	1977	stellate	CUSTOM	4/4			102	DORIAN	MINOR	Rhythm box kit	Ladder bass	String machine	Vocoder voice	SYNTHPOP	—
 ELECTRO	ELECTRO	hip-hop	New York	1982	stellate	CUSTOM	4/4			124	MINOR	MINOR	Planet boom machine kit	Ladder bass	String machine	Lead singer, sung	ELECTRO	—
 ELECTRO BODY	INDUSTRIAL	techno	Brussels	1984	stellate	CUSTOM	4/4			122	PHRYGIAN	PHRYGIAN	Hard club machine kit	Square bass	Pulse lead	Lead singer, sung	INDUSTRIAL	—
-ELECTRO-INDU	INDUSTRIAL	techno	Vancouver	1986	stellate	CUSTOM	4/4			110	PHRYGIAN	PHRYGIAN	Driven boom machine kit	Ladder bass	Bowed metal, sampled	Lead singer, sung	INDUSTRIAL	—
+ELECTRO-INDU	INDUSTRIAL	techno	Vancouver	1986	stellate	CUSTOM	4/4			110	PHRYGIAN	PHRYGIAN	Driven boom machine kit	Ladder bass	Bowed metal, sampled	Vocoder voice	INDUSTRIAL	—
 ELECTROPOP	CLUB POP	dance-pop	New York	2008	stellate	CUSTOM	4/4			124	MINOR	MINOR	Club kit	Saw lead	Supersaw	Lead singer, sung	POP	—
 EMO	PUNK	rock	Chicago	1999	stellate	CUSTOM	4/4			132	MAJOR	MAJOR	Power kit, sampled	Picked bass, model	Electric guitar, model	Lead singer, sung	PUNK	—
 ENGLISHPSYCH	PSYCHEDELIA	rock	St John's Wood	1967	stellate	CUSTOM	4/4			112	MAJOR	MAJOR	Standard kit, sampled	Picked bass, model	Upright piano, model	Lead singer, sung	PSYCH ROCK	—
@@ -199,7 +199,7 @@ GOLDEN AGE	FILM SCORE	orchestral	Los Angeles	1935	stellate	CUSTOM	4/4			98	MAJOR
 GONG KEBYAR	INDONESIAN	world	Jagaraga	1915	stellate	CUSTOM	4/4			142	PELOG	Selisir	Kendang kit, model	Finger bass, model	Grand piano, model	Saron, model	GAMELAN	—
 GOSPEL	GOSPEL	gospel	Chicago	1932	stellate	CUSTOM	4/4			80	MAJOR	MAJOR	Room kit, model	Upright bass, model	Tonewheel organ, model	Lead singer, sung	GOSPEL	—
 GOSPEL POP	GOSPEL	gospel	New York	1985	stellate	CUSTOM	4/4			107	MAJOR	PENTA MAJOR	Electronic kit, sampled	Finger bass, model	Tine piano, model	Lead singer, sung	GOSPEL	—
-GOTHIC METAL	METAL	metal	Halifax	1991	stellate	CUSTOM	4/4			86	HARMONIC MIN	MINOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	METAL	—
+GOTHIC METAL	METAL	metal	Halifax	1991	stellate	CUSTOM	4/4			86	HARMONIC MIN	MINOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Cello, model	METAL	—
 GOTHIC ROCK	GOTH	goth	Northampton	1979	stellate	CUSTOM	4/4			112	MINOR	MINOR	Standard kit, sampled	Picked bass, model	Crunch guitar, sampled	Lead singer, sung	GOTH	—
 GOTHSYNTH	SYNTHPOP	synthpop	Milan	1990	stellate	CUSTOM	4/4			106	MINOR	MINOR	Electronic kit, sampled	Ladder bass	Harmonium, model	Lead singer, sung	SYNTHPOP	—
 GQOM	SA CLUB	techno	Durban	2012	stellate	CUSTOM	4/4			125	PHRYGIAN	PENTA MINOR	Club kit	Sub bass	String section, sampled	Lead singer, sung	HOUSE	—
@@ -207,13 +207,13 @@ GRAND OPERA	OPERA	opera	Paris	1836	stellate	CUSTOM	4/4			112	HARMONIC MIN	MINOR	
 GREBO	PUNK	rock	Stourbridge	1990	stellate	CUSTOM	4/4			115	MINOR	MINOR	Twelve-bit kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	PUNK	—
 GREGORIAN	CHANT	chant	Metz	750	stellate	ARC	4/4	RESPONSE		70	DORIAN	DORIAN			Schola, sung	Cantor, sung	CHANT	free timing
 GRIME	UK BASS	hip-hop	London	2003	stellate	CUSTOM	4/4			140	PHRYGIAN	PHRYGIAN	Driven boom machine kit	Square bass	Square lead	Lead singer, sung	HIP HOP	—
-GRINDCORE	EXTREME-METAL	extreme-metal	Birmingham	1987	stellate	CUSTOM	4/4			220	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Lead singer, sung	METAL	—
+GRINDCORE	EXTREME-METAL	extreme-metal	Birmingham	1987	stellate	CUSTOM	4/4			220	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Fuzz guitar, sampled	METAL	—
 GRUNGE	GRUNGE	grunge	Seattle	1991	stellate	CUSTOM	4/4			111	MINOR	PENTA MINOR	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Lead singer, sung	GRUNGE	—
 GUQIN	CHINESE	world	Beijing	1425	stellate	CUSTOM	4/4			52	PENTA MAJOR	PENTA MAJOR		Guqin, model	Grand piano, model	Guqin, model	EAST ASIAN	—
 GYPSY JAZZ	JAZZ	jazz	Paris	1934	stellate	CUSTOM	4/4			194	DORIAN	HARMONIC MIN		Upright bass, model	Steel guitar, model	Violin, model	JAZZ	—
 HABANERA	AFRO-CUBAN	latin	Havana	1860	stellate	CUSTOM	2/4			66	MINOR	MINOR		Cello, model	Nylon guitar, model	Soprano, sung	LATIN	—
 HAMBONE	BLUES	blues	Chicago	1955	stellate	CUSTOM	4/4			106	MIXOLYDIAN	BLUES	Room kit, model	Upright bass, model	Tremolo guitar, sampled	Lead singer, sung	BLUES	—
-HARDCORE	HARDCORE PUNK	extreme-metal	Washington	1980	stellate	CUSTOM	4/4			194	MINOR	PENTA MINOR	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Lead singer, sung	PUNK	—
+HARDCORE	HARDCORE PUNK	extreme-metal	Washington	1980	stellate	CUSTOM	4/4			194	MINOR	PENTA MINOR	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Driven guitar, sampled	PUNK	—
 HARDCORERAVE	RAVE	techno	Essex	1991	stellate	CUSTOM	4/4			146	MINOR	MINOR	Hard club machine kit	Reese bass	Upright piano, model	Soprano, sung	TECHNO	—
 HARDINGFELE	FIDDLE MUSIC	folk	Bø	1849	stellate	CUSTOM	4+3+3/8			178	LYDIAN	0 2 4 6 7 9 11		Viola, model	Violin, model	Violin, model	NORDIC	—
 HEARTLAND	ROCK	rock	Asbury Park	1975	stellate	CUSTOM	4/4			129	MIXOLYDIAN	MIXOLYDIAN	Acoustic kit, sampled	Picked bass, model	Grand piano, model	Lead singer, sung	ROCK	—
@@ -242,7 +242,7 @@ INDIE FOLK	FOLK ROCK	folk	London	2009	stellate	CUSTOM	4/4			129	MAJOR	MAJOR	Room
 INDIETRONICA	SYNTHPOP	synthpop	Seattle	2003	stellate	CUSTOM	4/4			111	MAJOR	MAJOR	Lo-fi kit, sampled	Square bass	Drifting saw pad	Lead singer, sung	INDIE POP	—
 INDO JAZZ	JAZZ FUSION	jazz	London	1966	stellate	CUSTOM	5/4	HETEROPHONY		120	DORIAN	DORIAN	Tabla kit, model	Upright bass, model	Sitar, model	Alto sax, model	JAZZ	—
 INDUS	INDUSTRIAL	techno	London	1977	stellate	CUSTOM	4/4			98	PHRYGIAN	PHRYGIAN	Rhythm box kit	Square bass	Bowed metal, sampled	Lead singer, sung	INDUSTRIAL	—
-INDUS DANCE	INDUSTRIAL	techno	Chicago	1988	stellate	CUSTOM	4/4			125	MINOR	MINOR	Bright club machine kit	Ladder bass	Driven guitar, sampled	Lead singer, sung	INDUSTRIAL	—
+INDUS DANCE	INDUSTRIAL	techno	Chicago	1988	stellate	CUSTOM	4/4			125	MINOR	MINOR	Bright club machine kit	Ladder bass	Driven guitar, sampled	Vocoder voice	INDUSTRIAL	—
 INDUS METAL	INDUSTRIAL	extreme-metal	Chicago	1988	stellate	CUSTOM	4/4			119	PHRYGIAN	PHRYGIAN	Electronic kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	METAL	—
 INDUS ROCK	INDUSTRIAL	hard-rock	Cleveland	1989	stellate	CUSTOM	4/4			113	MINOR	MINOR	Electronic kit, sampled	Ladder bass	Fuzz guitar, sampled	Lead singer, sung	INDUSTRIAL	—
 INSTR HIP	BEAT MUSIC	hip-hop	San Francisco	1996	stellate	CUSTOM	4/4			85	MINOR	MINOR	Loud room kit, sampled	Upright bass, model	Grand piano, model	Cello, model	HIP HOP	—
@@ -308,7 +308,7 @@ MENTO	JAMAICAN	folk	Kingston	1952	stellate	CUSTOM	4/4			106	MAJOR	MAJOR	Hand dru
 MERENGUE	LATIN DANCE	latin	Santo Domingo	1955	stellate	CUSTOM	4/4			144	MAJOR	MAJOR	Hand drum kit, model	Finger bass, model	Accordion, model	Lead singer, sung	LATIN	—
 MERSEYBEAT	ROCK AND ROLL	rock	Liverpool	1963	stellate	CUSTOM	4/4			142	MAJOR	MAJOR	Standard kit, sampled	Finger bass, model	Electric guitar, model	Lead singer, sung	ROCK	—
 METAL	METAL	metal	Birmingham	1978	common	CUSTOM	4/4			133	MINOR	MINOR	Loud room kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	METAL	—
-METALCORE	EXTREME-METAL	extreme-metal	Westfield	2002	stellate	CUSTOM	4/4			158	MINOR	MINOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	METAL	—
+METALCORE	EXTREME-METAL	extreme-metal	Westfield	2002	stellate	CUSTOM	4/4			158	MINOR	MINOR	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Driven guitar, sampled	METAL	—
 MIAMI BASS	ELECTRO	hip-hop	Miami	1986	stellate	CUSTOM	4/4			131	MINOR	PENTA MINOR	Long boom machine kit	Boom sub bass	Poly synth	Lead singer, sung	HIP HOP	—
 MINIMAL	MODERN CLASSICAL	minimalism	New York	1968	stellate	CUSTOM	4/4	INTERLOCK		104	MAJOR	MAJOR		Bass clarinet, model	Grand piano, model	Marimba, model	AMBIENT	—
 MINNEAPOLIS	SYNTHPOP	synthpop	Minneapolis	1982	stellate	CUSTOM	4/4			124	MIXOLYDIAN	MIXOLYDIAN	Twelve-bit kit, sampled	Ladder bass	Muted guitar, sampled	Lead singer, sung	FUNK	—
@@ -427,7 +427,7 @@ SALSA	LATIN DANCE	latin	New York	1973	stellate	CUSTOM	4/4			95	MINOR	MINOR	Salsa
 SAMBA	BRAZILIAN	latin	Rio de Janeiro	1939	stellate	CUSTOM	2/4			99	MAJOR	MAJOR	Samba kit, model	Nylon guitar, model	Cavaquinho, model	Lead singer, sung	BRAZIL	—
 SCHLAGER	POPULAR SONG	vintage	Hamburg	1965	stellate	CUSTOM	4/4			115	MAJOR	MAJOR	Room kit, model	Upright bass, model	Nylon guitar, model	Lead singer, sung	SCHLAGER	—
 SCOTSFIDDLE	FIDDLE MUSIC	folk	Dunkeld	1796	stellate	CUSTOM	4/4			123	MIXOLYDIAN	MIXOLYDIAN		Cello, model	Violin, model	Violin, model	CELTIC	—
-SCREAMO	HARDCORE PUNK	extreme-metal	San Diego	1994	stellate	CUSTOM	4/4			154	MINOR	PHRYGIAN	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	PUNK	—
+SCREAMO	HARDCORE PUNK	extreme-metal	San Diego	1994	stellate	CUSTOM	4/4			154	MINOR	PHRYGIAN	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Driven guitar, sampled	PUNK	—
 SEA SHANTY	FOLK	folk	Liverpool	1961	stellate	CUSTOM	4/4			97	DORIAN	DORIAN	World kit, model	Bass choir, sung	Lead singer, sung	Lead singer, sung	FOLK	—
 SEANNOS	IRISH	folk	Carna	1957	stellate	CUSTOM	3/4	FLEXIBLE		62	MIXOLYDIAN	0 2 3.5 5 7 9 10.5		Bass choir, sung	Alto trio, sung	Lead singer, sung	CELTIC	free timing
 SECONDA PRAT	BAROQUE	opera	Venice	1610	stellate	CUSTOM	4/4		MEANTONE	61	HARMONIC MIN	MINOR		Bass viol, model	Theorbo, model	Lead singer, sung	CLASSICAL	preset tuning approximation
@@ -448,7 +448,7 @@ SKOLION	ANCIENT	early	Tralles	100	stellate	CUSTOM	12/8			64	MIXOLYDIAN	MIXOLYDIA
 SLOW BLUES	BLUES	blues	Chicago	1952	parent	CUSTOM	12/8			62	BLUES	BLUES	Room kit, model	Upright bass, model	Electric guitar, model	Lead singer, sung	BLUES	—
 SLOW JAM	R&B	soul	Charlotte	1991	stellate	CUSTOM	4/4			66	MAJOR	MAJOR	Long boom machine kit	Synth bass, sampled	FM piano, sampled	Lead singer, sung	R&B	—
 SLOWCORE	INDIE ROCK	rock	Boston	1989	stellate	CUSTOM	4/4			65	MINOR	MINOR	Brush kit, sampled	Picked bass, model	Electric guitar, model	Lead singer, sung	INDIE ROCK	—
-SLUDGE METAL	EXTREME-METAL	extreme-metal	New Orleans	1991	stellate	CUSTOM	4/4			70	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Lead singer, sung	METAL	—
+SLUDGE METAL	EXTREME-METAL	extreme-metal	New Orleans	1991	stellate	CUSTOM	4/4			70	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Fuzz guitar, sampled	Fuzz guitar, sampled	METAL	—
 SMOOTH JAZZ	JAZZ FUSION	jazz	Los Angeles	1986	stellate	CUSTOM	4/4			95	MAJOR	PENTA MAJOR	Electronic kit, sampled	Finger bass, model	Tine piano, model	Soprano sax, model	JAZZ	—
 SOCA	TRINIDAD	pop	Port of Spain	1979	stellate	CUSTOM	4/4			139	MAJOR	MAJOR	Tight boom machine kit	Square bass	Poly synth	Lead singer, sung	CARIBBEAN	—
 SOFT FOLK	FOLK	folk	Chapel Hill	1970	stellate	CUSTOM	4/4			75	MAJOR	MAJOR	Room kit, model	Double bass, model	Steel guitar, model	Lead singer, sung	FOLK	—
@@ -499,7 +499,7 @@ TECHNO	TECHNO	techno	Detroit	1988	stellate	CUSTOM	4/4			131	MINOR	PENTA MINOR	Ha
 TECHNO-POP	SYNTHPOP	synthpop	Tokyo	1978	stellate	CUSTOM	4/4			129	DORIAN	PENTA MINOR	Room kit, model	Ladder bass	Poly synth	Square lead	SYNTHPOP	—
 TEEN POP	TEEN POP	dance-pop	Stockholm	1998	stellate	CUSTOM	4/4			97	HARMONIC MIN	MINOR	Twelve-bit kit, sampled	Slap bass, sampled	Grand piano, model	Lead singer, sung	POP	—
 TERRITORY	EARLY JAZZ	vintage	Kansas City	1932	stellate	CUSTOM	4/4			192	MAJOR	MIXOLYDIAN	Jazz kit, model	Upright bass, model	Upright piano, model	Tenor sax, model	SWING	—
-THRASH METAL	EXTREME-METAL	extreme-metal	San Francisco	1983	stellate	CUSTOM	4/4			182	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Lead singer, sung	METAL	—
+THRASH METAL	EXTREME-METAL	extreme-metal	San Francisco	1983	stellate	CUSTOM	4/4			182	PHRYGIAN	PHRYGIAN	Power kit, sampled	Picked bass, model	Driven guitar, sampled	Driven guitar, sampled	METAL	—
 THUMRI	HINDUSTANI	world	Varanasi	1890	stellate	CUSTOM	3+4/8	HETEROPHONY		65	MIXOLYDIAN	MIXOLYDIAN	Tabla kit, model	Tanpura, synth	Harmonium, model	Alto, sung	INDIAN	raga grammar and tala
 TIN PAN	POPULAR SONG	vintage	New York	1924	stellate	CUSTOM	4/4			135	MAJOR	MAJOR		Upright piano, model	Upright piano, model	Lead singer, sung	SHOW TUNE	—
 TORCH BREAKS	DOWNTEMPO	chill	Manchester	1996	stellate	CUSTOM	4/4			87	MINOR	MINOR	Electronic kit, sampled	Double bass, model	String section, sampled	Lead singer, sung	TRIP HOP	—

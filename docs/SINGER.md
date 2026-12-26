@@ -493,7 +493,7 @@ These are hers:
   the genres do.) What only she needs there (the key, the levels, room in
   the band) stands under `if`, so with 5 those songs are what they were.
 
-A tenor or a bass is his, and so is one who raps, speaks or growls in the style: he sings it plainly. A genre may say who it is, in `lead`: `hers: true` is a
+A tenor or a bass is his, and so is one who raps or speaks in the style: he sings it plainly. A genre may say who it is, in `lead`: `hers: true` is a
 woman though the style is a man's (DELTA BLUES), `his: true` a man though the style is a woman's (MBUBE, BOY BAND, SLOW JAM).
 
 To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. A song already saved keeps the voice
@@ -506,6 +506,10 @@ What still has the old voice (`node tools/sing/engine/uses.mjs` lists it):
 
 1. The presets "Whisper" and "Narrator, spoken", in BRISTOLSOUND, MEMPHIS RAP and AVANT-FUNK.
 2. Songs saved with it, and the printed scores in `ui/spl/scores` that have a voice.
+
+Where a style shouts, growls or screams, nobody sings: neither of them can. A guitar has the part in DEATH METAL, BLACK METAL,
+GRINDCORE, METALCORE's verses, SLUDGE METAL, THRASH METAL, HARDCORE, CRUST and SCREAMO, a cello in GOTHIC METAL, and the vocoder in
+INDUS DANCE and ELECTRO-INDU. INDUS METAL and DOOM METAL are sung low and level.
 
 ### What duets and choirs still need
 

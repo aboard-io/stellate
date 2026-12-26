@@ -30,7 +30,7 @@ let genre = {
     grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {
-    player: "SINGER", sings: "RASP", level: 0, pan: -2, echo: 30, reverb: 24,
+    sound: "Vocoder voice", player: "VOCODER", level: 0, pan: -2, echo: 30, reverb: 24,
     effect: {type: "crush", amount: 60, mix: 80}, moves: {shape: "vibrato", depth: 1},
   },
   comping: {style: "cold synth"},
