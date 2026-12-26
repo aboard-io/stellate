@@ -32,6 +32,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A Euclidean rhythm](../spl-cookbook.md#a-euclidean-rhythm), Recipes
 - [A file that does not open](../troubleshooting.md#a-file-that-does-not-open), Troubleshooting
 - [A film of three shots](../video.md#a-film-of-three-shots), Video
+- [A filter on a whole track](../filters.md#a-filter-on-a-whole-track), Filters
 - [A first song](../first-song.md)
 - [A first song](../spl.md#a-first-song), SPL, a tour
 - [A formula for each pixel](../spl-pictures.md#a-formula-for-each-pixel), Picture programs
@@ -89,7 +90,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A walk through it](../cubes.md#a-walk-through-it), Cubes
 - [A wave drawn in steps](../modulation.md#a-wave-drawn-in-steps), Modulation
 - [A wave from numbers](../sound.md#a-wave-from-numbers), The sound of a track
-- [A wave that repeats](../modulation.md#a-wave-that-repeats), Modulation
 - [A whole script](../spl.md#a-whole-script), SPL, a tour
 - [A wipe](../spl-pictures.md#a-wipe), Picture programs
 - [ABC](../spl-notation.md#abc), Notation in strings
@@ -112,8 +112,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Adding a scene](../video.md#adding-a-scene), Video
 - [Adding a transition](../timeline.md#adding-a-transition), Arranging a song
 - [Adding a voice and its words](../voices.md#adding-a-voice-and-its-words), Voices and lyrics
-- [Adding a wave](../automation.md#adding-a-wave), Automation
 - [Adding an effect](../effects-rack.md#adding-an-effect), The effects rack
+- [Adding an LFO](../automation.md#adding-an-lfo), Automation
 - [Adding and removing a track](../tracks.md#adding-and-removing-a-track), Tracks
 - [Adding and removing modules](../racks.md#adding-and-removing-modules), Modular racks
 - [Adding controls](../first-song.md#adding-controls), A first song
@@ -135,6 +135,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [AN EXPRESSION ENDS TOO SOON](../spl-errors.md#an-expression-ends-too-soon), Error messages
 - [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
 - [An instrument made of parts](../grand-tour.md#an-instrument-made-of-parts), The grand tour
+- [An LFO in a script](../modulation.md#an-lfo-in-a-script), Modulation
 - [Analysis](../song-format.md#analysis), The song format
 - [Ant Farm](../studios.md#ant-farm), Studios and rooms
 - [Any value](../spl-tests.md#any-value), Tests
@@ -249,14 +250,15 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Choosing a console](../mixing.md#choosing-a-console), Mixing
 - [Choosing a cube and moving the point](../cubes.md#choosing-a-cube-and-moving-the-point), Cubes
 - [Choosing a genre in the Library](../genres.md#choosing-a-genre-in-the-library), Genres and the composer
+- [Choosing a kind](../envelopes.md#choosing-a-kind), Envelopes
 - [Choosing a kit](../drum-kits.md#choosing-a-kit), Drum kits
 - [Choosing a model as a preset](../models.md#choosing-a-model-as-a-preset), Models of instruments
 - [Choosing a sound](../tracks.md#choosing-a-sound), Tracks
 - [Choosing a tool](../spl-tools.md#choosing-a-tool), Tools
 - [Choosing a tuning](../tunings.md#choosing-a-tuning), Tunings and scales
+- [Choosing a type](../filters.md#choosing-a-type), Filters
 - [Choosing an algorithm and operators](../sound.md#choosing-an-algorithm-and-operators), The sound of a track
 - [Choosing an effect](../effects-rack.md#choosing-an-effect), The effects rack
-- [Choosing and setting a filter](../filters.md#choosing-and-setting-a-filter), Filters
 - [Choosing how many notes sound at once](../memory.md#choosing-how-many-notes-sound-at-once), Memory and the budget
 - [Choosing what to change](../making-changes.md#choosing-what-to-change), Making changes
 - [Choosing where a command works](../repl.md#choosing-where-a-command-works), The command line
@@ -366,6 +368,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drawing a beat](../rhythm.md#drawing-a-beat), Rhythm from numbers
 - [Drawing a change over the bars](../mangles.md#drawing-a-change-over-the-bars), Mangles and transform lanes
 - [Drawing notes](../notes.md#drawing-notes), Notes and the note editor
+- [Drawing one](../envelopes.md#drawing-one), Envelopes
 - [Drawing shapes that move](../pictures.md#drawing-shapes-that-move), Pictures
 - [Drawing the dip](../pump.md#drawing-the-dip), Pump
 - [Drawing the notes of a song](../pictures.md#drawing-the-notes-of-a-song), Pictures
@@ -408,6 +411,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [ENSEMBLE](ref-inserts.md#ensemble), Insert effects
 - [Envelope](../song-format.md#envelope), The song format
 - [Envelope, LFO and modulation commands](cmd-modulation.md)
+- [Envelopes](../envelopes.md)
 - [ENVELOPES](ref-destinations.md#envelopes), Modulation destinations
 - [Envelopes, filters and equalisers](../making-changes.md#envelopes-filters-and-equalisers), Making changes
 - [Equality](../spl-types.md#equality), Types and values
@@ -664,12 +668,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [LFO shapes and rates](ref-lfo.md)
 - [LFOs](../studios.md#lfos), Studios and rooms
 - [LFOS](ref-destinations.md#lfos), Modulation destinations
+- [LFOs along the song](../modulation.md#lfos-along-the-song), Modulation
 - [Libraries](../spl.md#libraries), SPL, a tour
 - [Libraries that use libraries](../spl-modules.md#libraries-that-use-libraries), Modules
 - [Library path](../song-format.md#library-path), The song format
 - [LifeLab](../generative.md#lifelab), Generative music
 - [LIMITER](ref-inserts.md#limiter), Insert effects
 - [Limits](../effects.md#limits), The effect block
+- [Limits](../envelopes.md#limits), Envelopes
 - [Limits](../limits.md)
 - [Limits](../panels.md#limits), Panels and controls
 - [Limits](../spl-evaluation.md#limits), How a script runs
@@ -1268,7 +1274,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The console session](../spl-evaluation.md#the-console-session), How a script runs
 - [The controls](../grand-tour.md#the-controls), The grand tour
 - [The controls library](lib-controls.md)
-- [The controls of the filter](../filters.md#the-controls-of-the-filter), Filters
 - [The counterpoint course](../counterpoint.md#the-counterpoint-course), Counterpoint
 - [The course library](lib-course.md)
 - [The cube library](lib-cube.md)
@@ -1291,6 +1296,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)
 - [The effects rack](../effects-rack.md)
+- [The envelopes of a sound](../envelopes.md#the-envelopes-of-a-sound), Envelopes
 - [The euclid library](lib-euclid.md)
 - [The euro library](lib-euro.md)
 - [The euro-control library](lib-euro-control.md)
@@ -1308,6 +1314,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Export room](ref-controls.md#the-export-room), Controls
 - [The expression of one note](../midi.md#the-expression-of-one-note), MIDI
 - [The families of models](../models.md#the-families-of-models), Models of instruments
+- [The filter on its line](../filters.md#the-filter-on-its-line), Filters
 - [The five machines](../aging.md#the-five-machines), Ageing and loss
 - [The fm library](lib-fm.md)
 - [The form of a block](../spl-blocks.md#the-form-of-a-block), Blocks and other programs
@@ -1340,6 +1347,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The kinds of track](../tracks.md#the-kinds-of-track), Tracks
 - [The length of a step on a track](../spl-time.md#the-length-of-a-step-on-a-track), Time in a script
 - [The lesson library](lib-lesson.md)
+- [The LFOs of a sound](../modulation.md#the-lfos-of-a-sound), Modulation
 - [The libraries for scripts](../spl-modules.md#the-libraries-for-scripts), Modules
 - [The Library](../library.md)
 - [The Library](ref-controls.md#the-library), Controls
@@ -1460,7 +1468,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The vocoder](../effects-rack.md#the-vocoder), The effects rack
 - [The voices and the macros](../chips.md#the-voices-and-the-macros), Chip sounds and the music driver
 - [The voicing library](lib-voicing.md)
-- [The waves of a track](../modulation.md#the-waves-of-a-track), Modulation
 - [The ways out](../exporting.md#the-ways-out), Exporting
 - [The west library](lib-west.md)
 - [The west200 library](lib-west200.md)
