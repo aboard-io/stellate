@@ -300,6 +300,7 @@ window.S88Rooms.made.io = async (el, g) => {
         busEditor('out', msg('io-output-cue-buses-up-to-32'), io.outputBuses),
 
         // ---- Track Routing Matrix
+        // (on a phone each track is a block, and each cell says its column: data-of, ui/room-io.css)
         h('section', { class: 'rcard io-wide', 'aria-label': msg('io-track-routing-matrix') },
           h('h3', null, msg('io-track-routing-arm-monitoring-headphone-cues')),
           h('div', { class: 'io-table-wrap' },
@@ -330,12 +331,12 @@ window.S88Rooms.made.io = async (el, g) => {
                   h('span', null, Units.percent((cues[ci] || 0) * 100)));
                 return h('tr', null,
                   h('td', null, h('span', { class: 'io-tname' }, h('i', { class: 'io-dot', style: { background: PAL[t % PAL.length] } }), g.nice(tr.name))),
-                  h('td', null, inSel),
-                  h('td', null, outS),
-                  h('td', null, h('button', { type: 'button', class: 'pl-b io-arm' + (tr.arm ? ' on' : ''), 'data-k': 'arm-' + t, 'aria-pressed': String(!!tr.arm), onclick: () => { g.act('io.track.arm', { t }); paint(); } }, tr.arm ? msg('io-arm-2') : msg('io-arm'))),
-                  h('td', null, monSel),
-                  h('td', null, cueControl(0)),
-                  h('td', null, cueControl(1)));
+                  h('td', { 'data-of': msg('io-input-bus') }, inSel),
+                  h('td', { 'data-of': msg('io-output-bus') }, outS),
+                  h('td', { 'data-of': msg('io-arm') }, h('button', { type: 'button', class: 'pl-b io-arm' + (tr.arm ? ' on' : ''), 'data-k': 'arm-' + t, 'aria-pressed': String(!!tr.arm), onclick: () => { g.act('io.track.arm', { t }); paint(); } }, tr.arm ? msg('io-arm-2') : msg('io-arm'))),
+                  h('td', { 'data-of': msg('io-monitor') }, monSel),
+                  h('td', { 'data-of': msg('io-cue-a') }, cueControl(0)),
+                  h('td', { 'data-of': msg('io-cue-b') }, cueControl(1)));
               }))))),
 
         // ---- MIDI Routing, Clock & MPE

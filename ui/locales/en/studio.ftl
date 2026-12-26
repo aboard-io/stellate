@@ -1170,6 +1170,13 @@ io-browser-audio = Sound through the browser
 io-browser-audio-backend = Sound through the browser
 io-buffer = Buffer
 io-buffer-size = Buffer size
+io-buffer-auto = Automatic
+io-buffer-live = Small, for playing live
+io-buffer-songs = Large, for listening
+io-buffer-gaps = { $gaps ->
+        [one] { $gaps } gap in the sound
+       *[other] { $gaps } gaps in the sound
+    } since the page opened
 # A bus routes one or more audio channels to a shared destination.
 io-bus-name = { $dir ->
         [in] New input bus name

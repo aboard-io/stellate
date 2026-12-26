@@ -99,7 +99,7 @@ function cards() {
 
 /** an effect taken by its name goes with the hand, and is put before or after the ones it passes */
 function drag(box, at) {
-  if (box.classList.contains('phone')) return; // (there they lie one under another, and the menu of each moves it)
+  if (box.matches('.phone, .rows')) return; // (there they lie in rows, and the menu of each moves it)
   const all = [...box.querySelectorAll('[data-slot]')];
   if (all.length < 2) return;
   all.forEach((e, i) => {
