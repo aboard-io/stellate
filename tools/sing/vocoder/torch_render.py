@@ -27,12 +27,16 @@ def read(levels, hz):
     return levels.gather(2, i) * (1 - w) + levels.gather(2, i + 1) * w
 
 
-def render_torch(env, hiss, voiced, f0, seed=1, start=0):
+def render_torch(env, hiss, voiced, f0, seed=1, start=0, pulse=None):
     """env (batch, frames, 64), hiss (batch, frames, 20), voiced and f0 (batch, frames): (batch, samples).
 
     Gradients go to all four. Memory grows with batch x frames x (11000 / the lowest f0): train on pieces of a
-    second or two. `start` moves the noise along, so that a net does not learn one noise by heart."""
-    matrix, pulse = tables(env.device, env.dtype)
+    second or two. `start` moves the noise along, so that a net does not learn one noise by heart. `pulse` is the frames' own,
+    (depth, lag), if they have one."""
+    matrix, depth = tables(env.device, env.dtype)
+    lag = torch.full_like(depth, LAG)
+    if pulse is not None:
+        depth, lag = (torch.as_tensor(np.asarray(p), dtype=env.dtype, device=env.device) for p in pulse)
     f0 = f0.clamp(min=20)
     batch, frames = f0.shape
     count = int(HIGH / float(f0.detach().min()))
@@ -51,8 +55,8 @@ def render_torch(env, hiss, voiced, f0, seed=1, start=0):
     line = lambda x: x[..., None] * (1 - t) + held(x)[..., None] * t
     angle = 2 * np.pi * k[:, None] * cycle[:, :, None, :]
     tone = (line(size) * torch.cos(angle + line(phase))).sum(2)
-    beat = line(voiced) * torch.cos(2 * np.pi * cycle - LAG)
-    swell = torch.sqrt(1 + pulse[:, None] * beat[:, :, None, :])
+    beat = line(voiced)[:, :, None, :] * torch.cos(2 * np.pi * cycle[:, :, None, :] - lag[:, None])
+    swell = torch.sqrt(1 + depth[:, None] * beat)
     grain = torch.as_tensor(noise(frames * SPAN, seed, start), dtype=env.dtype, device=env.device)
     grain = grain.reshape(BANDS, frames, SPAN).transpose(0, 1)
     hiss = hiss.clamp(min=FLOOR)

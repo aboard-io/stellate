@@ -100,6 +100,8 @@ def retime(frames, sung, made):
         return np.where(jump, x[near], a * (1 - w) + b * w)
     out = {'env': moved(frames['env']), 'noise': np.maximum(moved(frames['noise']), FLOOR),
            'voiced': frames['voiced'][near], 'hop': HOP}
+    if 'pulse' in frames:
+        out['pulse'] = frames['pulse']
     return out, at
 
 
