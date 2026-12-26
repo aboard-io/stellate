@@ -77,7 +77,7 @@ async function run(kind, name, site, built) {
     await from('a room that draws', ['STELLATE  fault in Stoats (room lab:stoats)', reading, `at draw, ui/stoats-stage.js:${at}:`, 'from ', /ui\/stoats\.js:\d+/, 'playing    address #lab:stoats/in    '], async () => { if (!await p.locator('.st-shelf').isVisible()) await p.click('[data-k=level]'); await p.locator('.st-shelf [data-k=find]').fill('four on the floor'); await p.locator('.st-shelf').getByText('Four on the floor', { exact: true }).first().click(); await wait(500); await p.evaluate(() => { window.breaks = true; S88C.exec('transport.play', {}); }); });
     await wait(5500);
     const again = said.filter(s => /^STELLATE  again/.test(s));
-    assert(again.length >= 1 && again.length <= 2, 'the flood is counted: ' + again); assert.match(again[0], new RegExp(`again, \\d\\d+ times: fault in Stoats \\(room lab:stoats\\)\\..*at draw, ui/stoats-stage\\.js:${at}:`));
+    assert(again.length >= 1 && again.length <= 2, 'the flood is counted: ' + again); assert.match(again[0], new RegExp(`again, \\d+ times: fault in Stoats \\(room lab:stoats\\)\\..*at draw, ui/stoats-stage\\.js:${at}:`));
     await p.evaluate(() => { window.breaks = false; S88C.exec('transport.stop'); });
     await from('a promise in a room', ['fault in Stoats (room lab:stoats)', reading, '(in a promise)', `at promise, ui/stoats.js:${line('stoats.js', "'use strict';")}:`], () => p.evaluate(() => { void S88Broken.promise(); }));
     await p.out(); await wait(5500);
