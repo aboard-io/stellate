@@ -24,6 +24,8 @@ struct PanGains {
         else { const float r = R + L * gr; L = L * gl; R = r; }
     }
 };
+inline bool isVerb(int t) { return t == FX_HALL || t == FX_PLATE || t == FX_ROOM || t == FX_GATED || t == FX_SHIMMER; }
+inline bool isEcho(int t) { return t == FX_ECHO || t == FX_PINGPONG || t == FX_TAPE; }
 } // namespace
 
 void Biquad::lowpass(double hz, double q, double sr) {
@@ -47,26 +49,43 @@ void Biquad::allpass(double hz, double q, double sr) {
 FxSlotProc::FxSlotProc() = default;
 FxSlotProc::~FxSlotProc() = default;
 
-void FxSlotProc::prepare(double rate) {
+void FxSlotProc::prepare(double rate, int one) {
     sr = rate;
+    only = one;
     for (Near& b : bend) b.reset();
-    // the reverbs and echoes (Reverb.cpp)
-    if (!verb) verb = std::make_unique<Reverb>();
-    if (!echo) echo = std::make_unique<Echo>();
-    if (!rvs) rvs = std::make_unique<Reverse>();
-    if (!spring) spring = std::make_unique<Spring>();
-    if (!harm) harm = std::make_unique<Harmonizer>();
-    if (!rotary) rotary = std::make_unique<Rotary>();
-    if (!dim) dim = std::make_unique<Space>();
-    if (!reso) reso = std::make_unique<Resonator>();
-    spring->prepare(sr); harm->prepare(sr); rotary->prepare(sr); dim->prepare(sr); reso->prepare(sr);
-    verb->prepare(sr);
-    echo->prepare(sr);
-    rvs->prepare(sr);
-    for (auto& d : dl) d.init(size_t(sr * 0.02));
-    for (auto& d : ens) d.init(size_t(sr * 0.06));
+    // what the program runs on, and no more: a slot is made anew for another
+    auto make = [&](auto& p, bool want) {
+        if (!want) { p.reset(); return; }
+        if (!p) p = std::make_unique<typename std::decay_t<decltype(p)>::element_type>();
+        p->prepare(sr);
+    };
+    const bool all = only == ALL;
+    make(verb, all || isVerb(only)); // (Reverb.cpp)
+    make(echo, all || isEcho(only));
+    make(rvs, all || only == FX_REVERSE);
+    make(spring, all || only == FX_SPRING); // (FxPack.h)
+    make(harm, all || only == FX_HARMONIZER);
+    make(rotary, all || only == FX_ROTARY);
+    make(dim, all || only == FX_SPACE);
+    make(reso, all || only == FX_RESONATOR);
+    for (auto& d : dl) if (all || only == FX_FLANGER) d.init(size_t(sr * 0.02)); else d.free();
+    for (auto& d : ens) if (all || only == FX_ENSEMBLE) d.init(size_t(sr * 0.06)); else d.free();
     dirty = true;
     reset();
+}
+
+bool FxSlotProc::has(int t) const {
+    switch (t) {
+    case FX_REVERSE: return rvs != nullptr;
+    case FX_SPRING: return spring != nullptr;
+    case FX_HARMONIZER: return harm != nullptr;
+    case FX_ROTARY: return rotary != nullptr;
+    case FX_SPACE: return dim != nullptr;
+    case FX_RESONATOR: return reso != nullptr;
+    case FX_FLANGER: return !dl[0].buf.empty();
+    case FX_ENSEMBLE: return !ens[0].buf.empty();
+    default: return isVerb(t) ? verb != nullptr : isEcho(t) ? echo != nullptr : true;
+    }
 }
 
 void FxSlotProc::reset() {
@@ -99,14 +118,15 @@ void FxSlotProc::restart() {
 }
 
 void FxSlotProc::set(const FxSlot& slot, double newBpm) {
+    const int want = has(slot.type) ? slot.type : FX_OFF;
     float np[4];
     for (int i = 0; i < 4; ++i) np[i] = clampf(slot.p[i], 0, 100) / 100;
     for (int i = 0; i < 4; ++i) raw[i] = clampf(slot.p[i], 0, 100);
-    const bool changed = slot.type != type || np[0] != p[0] || np[1] != p[1] || np[2] != p[2] || np[3] != p[3]
+    const bool changed = want != type || np[0] != p[0] || np[1] != p[1] || np[2] != p[2] || np[3] != p[3]
         || slot.sync != sync || slot.div != div || (slot.sync && newBpm != bpm);
     if (!changed && !dirty) return;
-    if (slot.type != type) reset();
-    type = slot.type;
+    if (want != type) reset();
+    type = want;
     for (int i = 0; i < 4; ++i) p[i] = np[i];
     sync = slot.sync; div = slot.div; bpm = newBpm;
     dirty = false;

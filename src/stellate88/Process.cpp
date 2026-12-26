@@ -303,18 +303,18 @@ void Engine::runCommand(const Command& c) {
         if (cur != nullptr && c.a == MIX_SWING && playing) singAgain();
         break;
     case Command::InsertListen:
-        if (c.c == 1) groupIns[c.a][c.b].listen(c.d);
-        else if (c.c == 2) { if (c.b < padsMade(c.a)) padIn(c.a, c.b).listen(c.d); }
-        else inserts[c.a][c.b].listen(c.d);
+        if (c.c == 1) { if (auto& p = groupIns[c.a][c.b]) p->listen(c.d); }
+        else if (c.c == 2) { if (c.b < padsMade(c.a)) if (auto& p = padIn(c.a, c.b)) p->listen(c.d); }
+        else if (auto& p = inserts[c.a][c.b]) p->listen(c.d);
         break;
     case Command::MothLamp:
-        if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts) {
-            if (!c.c) inserts[c.a][c.b].lamp(0);
+        if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts && inserts[c.a][c.b]) {
+            if (!c.c) inserts[c.a][c.b]->lamp(0);
             else if (cur && c.a < cur->song.nTracks) {
                 const auto& track = cur->song.tracks[size_t(c.a)];
                 const auto& slot = track.inserts[size_t(c.b)];
                 if (c.b < track.nInserts && slot.on && slot.type == INS_MOTH)
-                    inserts[c.a][c.b].lamp(c.c);
+                    inserts[c.a][c.b]->lamp(c.c);
             }
         }
         break;
@@ -322,10 +322,10 @@ void Engine::runCommand(const Command& c) {
         if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks
             && c.b >= 0 && c.b < cur->song.tracks[size_t(c.a)].nInserts) {
             const InsertSlot& sl = cur->song.tracks[size_t(c.a)].inserts[size_t(c.b)];
-            if (sl.on && sl.type == INS_AQUARIUM) inserts[c.a][c.b].tapGlass();
+            if (sl.on && sl.type == INS_AQUARIUM && inserts[c.a][c.b]) inserts[c.a][c.b]->tapGlass();
         }
         break;
-    case Command::Post: if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts) inserts[c.a][c.b].postAct(c.c, c.d, int(c.x)); break;
+    case Command::Post: if (c.a >= 0 && c.a < numTracks && c.b >= 0 && c.b < maxInserts && inserts[c.a][c.b]) inserts[c.a][c.b]->postAct(c.c, c.d, int(c.x)); break;
     case Command::Table: table.act(c.a, c.reel, c.x); if (c.u) tableSeen.store(c.u, std::memory_order_release); break;
     case Command::Loop: // ---- THE LOOPER (section 60)
         switch (c.b) {
@@ -548,13 +548,13 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
             const std::vector<Patch>& kit = tr.kitOf(trk[size_t(t)].snd);
             for (int p = 0; padSplit[t] >> p && p < int(kit.size()); ++p) {
                 const InsertSlot& ps = kit[size_t(p)].strip.insert;
-                if (((padSplit[t] >> p) & 1) && padIn(t, p).inPath(ps, playing) && !(insHush[t] && ps.type == INS_USER) && pdcPad[t][p].get() != nullptr) pdc.padLat[t] = std::max(pdc.padLat[t], insertLatency(ps, S, sr));
+                if (((padSplit[t] >> p) & 1) && runs(padIn(t, p), ps) && !(insHush[t] && ps.type == INS_USER) && pdcPad[t][p].get() != nullptr) pdc.padLat[t] = std::max(pdc.padLat[t], insertLatency(ps, S, sr));
             }
         }
         int L = pdc.padLat[t] + tr.netLate;
         for (int k = 0; k < tr.nInserts; ++k) {
             const InsertSlot& is = tr.inserts[size_t(k)];
-            int insLat = (inserts[t][k].inPath(is, playing) && fits[t][k] && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
+            int insLat = (trackInsertRuns(t, k, is) && fits[t][k] && !(insHush[t] && is.type == INS_USER)) ? insertLatency(is, S, sr) : 0;
             if (auto es = externalInsertSlot(t, k); es && is.on) insLat += es->effectiveLatencySamples();
             if (shouldBypassForLowLatency(armed, st.lowLatencyOn, insLat, llLimit)) {
                 st.lowLatencyBypassed[t][k] = 1;
@@ -581,7 +581,7 @@ void Engine::pdcPlan(const Song& S, const bool (*fits)[maxInserts]) {
         const GroupBus& G = S.groups[size_t(g)];
         int L = pdc.groupIn[g];
         for (int k = 0; k < G.nInserts; ++k)
-            if (groupIns[g][k].inPath(G.inserts[size_t(k)], playing) && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) L += insertLatency(G.inserts[size_t(k)], S, sr);
+            if (runs(groupIns[g][k], G.inserts[size_t(k)]) && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) L += insertLatency(G.inserts[size_t(k)], S, sr);
         pdc.groupLat[g] = L;
         if (!fed[g]) continue;
         if (const int o = into(g); o >= 0) { pdc.groupIn[o] = std::max(pdc.groupIn[o], L); fed[o] = true; }
@@ -922,7 +922,7 @@ void Engine::healVoices(int t) { // the track's voices and what follows them, st
     rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = 0;
     convs[t].reset();
     if (RackOuts* a = rackOuts[t].get()) a->silence();
-    for (int p = 0; p < padsMade(t); ++p) { padIn(t, p).reset(); padEq(t, p).reset(); padStrip(t, p).reset(); }
+    for (int p = 0; p < padsMade(t); ++p) { if (auto& i = padIn(t, p)) i->reset(); padEq(t, p).reset(); padStrip(t, p).reset(); }
     ++st.healed;
 }
 
@@ -999,8 +999,8 @@ void Engine::lendTrack(int t, int i0, int i1) {
         if (!((padSplit[t] >> p) & 1) || p >= int(kit.size())) { padStrip(t, p).reset(); continue; }
         const PadStrip& ps = kit[size_t(p)].strip;
         float *pL = padOut(t, p) + i0, *pR = pL + maxBlock;
-        if (ps.insert.type != INS_OFF && padIn(t, p).inPath(ps.insert, playing) && !(insHush[t] && ps.insert.type == INS_USER))
-            padIn(t, p).routed(insertDry.data(), insertLatency(ps.insert, cur->song, sr), ps.insert, pL, pR, n, clk, hash32(cur->song.seed, uint32_t(t), 0x9AD0u + uint32_t(p)), nullptr, nullptr);
+        if (ps.insert.type != INS_OFF && runs(padIn(t, p), ps.insert) && !(insHush[t] && ps.insert.type == INS_USER))
+            padIn(t, p)->routed(insertDry.data(), insertLatency(ps.insert, cur->song, sr), ps.insert, pL, pR, n, clk, hash32(cur->song.seed, uint32_t(t), 0x9AD0u + uint32_t(p)), nullptr, nullptr);
         padEq(t, p).process(ps.eq, pL, pR, n);
         float v[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
         if (tr.genT) for (int q = 0; q < 5; ++q) v[q] = trackMoved(t, padStripDest(p) + q, v[q]);
@@ -1119,7 +1119,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     // the key a slot listens to (nullptr: the track itself, as ever); its own signal when it only high-passes it
     // ---- PDC (section 69): a KEY is the voices as they are, before any insert; the slot that hears it is as late as
     // the inserts before it make its input (kd), so its KEY goes through that delay too (its slot's line, kl)
-    auto keyLate = [&](const float* k, PdcSlot* kl, int kd, int half) -> const float* {
+    auto keyLate = [&](const float* k, Part<PdcLine>* kl, int kd, int half) -> const float* {
         PdcLine* l = pdc.on && kl != nullptr ? kl->get() : nullptr;
         if (l == nullptr) return k;
         float* d = &pdcKeyBuf[size_t(half * maxBlock)];
@@ -1128,7 +1128,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         return d;
     };
     const auto quiet = [&](int t) { return shut(t); }; // (muted, or left out by a solo)
-    auto keyOf = [&](const InsertSlot& s, const float* L, const float* R, PdcSlot* kl = nullptr, int kd = 0) -> const float* {
+    auto keyOf = [&](const InsertSlot& s, const float* L, const float* R, Part<PdcLine>* kl = nullptr, int kd = 0) -> const float* {
         if (!insertKeyed(s.type)) return nullptr;
         int kt, kp;
         if (keyTap(s, kt, kp) && s.type == INS_SURGICAL && kp < 0 && quiet(kt) && trackSings(S.tracks[size_t(kt)], trk[size_t(kt)].snd)) return silence.data(); // (room is made for a voice that is heard)
@@ -1193,8 +1193,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const PadStrip& ps = kit[size_t(p)].strip;
                 float* pL = padOut(t, p);
                 float* pR = pL + maxBlock;
-                const bool padRuns = ps.insert.type != INS_OFF && padIn(t, p).inPath(ps.insert, playing) && !(insHush[t] && ps.insert.type == INS_USER);
-                if (padRuns) padIn(t, p).routed(insertDry.data(), insertLatency(ps.insert, S, sr), ps.insert, pL, pR, n, clk, hash32(S.seed, uint32_t(t), 0x9AD0u + uint32_t(p)), nullptr, keyOf(ps.insert, pL, pR));
+                const bool padRuns = ps.insert.type != INS_OFF && runs(padIn(t, p), ps.insert) && !(insHush[t] && ps.insert.type == INS_USER);
+                if (padRuns) padIn(t, p)->routed(insertDry.data(), insertLatency(ps.insert, S, sr), ps.insert, pL, pR, n, clk, hash32(S.seed, uint32_t(t), 0x9AD0u + uint32_t(p)), nullptr, keyOf(ps.insert, pL, pR));
                 if (kitLine != nullptr) if (PdcLine* l = pdcPad[t][p].get()) l->run(pL, pR, n, pdc.comp ? pdc.padLat[t] - (padRuns ? insertLatency(ps.insert, S, sr) : 0) : 0);
                 padEq(t, p).process(ps.eq, pL, pR, n);
                 float ps5[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
@@ -1237,24 +1237,25 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int k = 0; k < tr.nInserts; ++k) { // up to three inserts in series; each its own dice (the first's as when there was one)
             const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int8_t(k) };
             const bool insWatch = tWatch && tapBank.placeWatched(insPl);
-            if (!tr.inserts[size_t(k)].on && tr.inserts[size_t(k)].type == INS_MOTH) {
+            InsertProc* const ip = inserts[t][k].get(); // (none for an empty slot)
+            if (ip != nullptr && !tr.inserts[size_t(k)].on && tr.inserts[size_t(k)].type == INS_MOTH) {
                 // The last few milliseconds of the cut close in place.
                 if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                inserts[t][k].process(tr.inserts[size_t(k)], aL[t], aR[t], n, clk, 0);
+                ip->process(tr.inserts[size_t(k)], aL[t], aR[t], n, clk, 0);
                 if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
-            } else if (tr.inserts[size_t(k)].type == INS_PITCHFIX
-                       && !(inserts[t][k].inPath(tr.inserts[size_t(k)], playing) && dspFits[t][k] && !st.lowLatencyBypassed[t][k])) {
+            } else if (ip != nullptr && tr.inserts[size_t(k)].type == INS_PITCHFIX
+                       && !(ip->inPath(tr.inserts[size_t(k)], playing) && dspFits[t][k] && !st.lowLatencyBypassed[t][k])) {
                 // Off, it goes on hearing, and leaves without a click.
                 InsertSlot off = tr.inserts[size_t(k)];
                 off.on = false;
                 if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                inserts[t][k].process(off, aL[t], aR[t], n, clk, 0);
+                ip->process(off, aL[t], aR[t], n, clk, 0);
                 if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
-            } else if (inserts[t][k].inPath(tr.inserts[size_t(k)], playing) && dspFits[t][k] && !st.lowLatencyBypassed[t][k]
+            } else if (trackInsertRuns(t, k, tr.inserts[size_t(k)]) && dspFits[t][k] && !st.lowLatencyBypassed[t][k]
                        && !(insHush[t] && tr.inserts[size_t(k)].type == INS_USER)) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
                 const InsertSlot& own = tr.inserts[size_t(k)];
-                PdcSlot* kl = &pdcKey[t][k];
+                Part<PdcLine>* kl = &pdcKey[t][k];
                 const int kd = pdc.comp ? late : 0;
                 late += insertLatency(own, S, sr);
                 if (auto es = externalInsertSlot(t, k)) {
@@ -1264,6 +1265,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     late += es->effectiveLatencySamples();
                     continue;
                 }
+                if (ip == nullptr) continue;
                 { int kt, kp; tctx.side = (own.type == INS_VOCODER || own.type == INS_USER) && keyTap(own, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 1) : nullptr; } // (a VOCODER's modulator, a USER program's second input: its tap)
                 const auto peak = [&]() {
                     float level = 0;
@@ -1282,19 +1284,19 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const bool hostKey = inputKey && !t && !k && slot.type == INS_SURGICAL;
                     const float* keyPtr = hostKey ? inputKey + outBase
                         : keyOf(slot, aL[t], aR[t], kl, kd);
-                    inserts[t][k].routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
+                    ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
                     if (chanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
                     if (slot.type == INS_AQUARIUM && st.aquarium[t].slot < 0) {
-                        st.aquarium[t] = inserts[t][k].aquariumNow();
+                        st.aquarium[t] = ip->aquariumNow();
                         st.aquarium[t].slot = k;
                     }
                     if (slot.type == INS_MOTH && st.moth[t].slot < 0) {
-                        st.moth[t] = inserts[t][k].mothNow();
+                        st.moth[t] = ip->mothNow();
                         st.moth[t].slot = k;
                     }
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
-                        st.weather[t] = inserts[t][k].weatherNow();
+                        st.weather[t] = ip->weatherNow();
                         st.weather[t].slot = k;
                     }
                     if (!meter) return;
@@ -1310,7 +1312,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                         now.track = t; now.slot = k; now.mix = own.mix;
                         now.count = insertCapacity;
                         std::copy_n(own.p, now.count, now.p);
-                        inserts[t][k].bandMeters(now.p + now.count);
+                        ip->bandMeters(now.p + now.count);
                         now.count += 16;
                     }
                     continue;
@@ -1331,16 +1333,16 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     now.count = own.type == INS_SURGICAL ? insertCapacity : 16;
                     std::copy_n(is.p, now.count, now.p);
                     if (own.type == INS_SURGICAL) {
-                        inserts[t][k].bandMeters(now.p + now.count);
+                        ip->bandMeters(now.p + now.count);
                         now.count += 16;
                     }
                 }
-            } else if (inserts[t][k].fading()) {
+            } else if (ip != nullptr && ip->fading()) {
                 // Fade out smoothly when bypassed while playing so nothing clicks.
                 InsertSlot off = tr.inserts[size_t(k)];
                 off.type = INS_OFF;
                 if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                inserts[t][k].process(off, aL[t], aR[t], n, clk, 0);
+                ip->process(off, aL[t], aR[t], n, clk, 0);
                 if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
             } else if (insWatch) {
                 tapBank.capturePair(insPl, aL[t], aR[t], aL[t], aR[t], n, nullptr, nullptr);
@@ -1365,8 +1367,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 pushLive(on + uint64_t(std::max(1.0, q.len)), ev::OFF, q.to, q.note, 64, NOTE_POSTED);
             }
             st.post[t].on = false;
-            for (int k = tr.nInserts; k-- > 0;) if (tr.inserts[size_t(k)].on) if (const post::Report* q = inserts[t][k].postReport()) if (q->on) st.post[t] = *q;
-            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].drone) if (const drone::Unit* d = inserts[t][k].droneUnit()) {
+            for (int k = tr.nInserts; k-- > 0;) if (tr.inserts[size_t(k)].on) if (const post::Report* q = inserts[t][k] ? inserts[t][k]->postReport() : nullptr) if (q->on) st.post[t] = *q;
+            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].drone) if (const drone::Unit* d = inserts[t][k] ? inserts[t][k]->droneUnit() : nullptr) {
                 d->report(st.drone[t]);
                 const bool seen = tWatch && tapBank.placeNeeds(chanPl, TAP_DRONE); // (from the next block on, and no longer than it is watched)
                 d->look(seen);
@@ -1399,10 +1401,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             }
             st.fourth[t].on = false;
             for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].fourth)
-                if (const fourth::Unit* u = inserts[t][k].fourthUnit()) u->report(st.fourth[t]);
+                if (const fourth::Unit* u = inserts[t][k] ? inserts[t][k]->fourthUnit() : nullptr) u->report(st.fourth[t]);
             if (st.tabletopTrack == t) st.tabletopTrack = -1;
-            if (st.tabletopTrack < 0) for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].tabletop) if (const tabletop::Unit* u = inserts[t][k].tabletopUnit()) { u->report(st.tabletop); st.tabletopTrack = t; }
-            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on) gr = std::max(gr, inserts[t][k].reduction());
+            if (st.tabletopTrack < 0) for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].tabletop) if (const tabletop::Unit* u = inserts[t][k] ? inserts[t][k]->tabletopUnit() : nullptr) { u->report(st.tabletop); st.tabletopTrack = t; }
+            for (int k = 0; k < tr.nInserts; ++k) if (tr.inserts[size_t(k)].on && inserts[t][k]) gr = std::max(gr, inserts[t][k]->reduction());
             st.mix.dynGr[t] = gr;
             for (int k = 0; k < maxInserts; ++k)
                 if (!(metered & (1u << k))) st.mix.userLevels[t][k] = {};
@@ -1421,8 +1423,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         if (chanWatch) tapBank.captureChanPost(chanPl, aL[t], aR[t], n, chanNeedSink ? &tapBank.chanSink() : nullptr);
         if (caught(aL[t], aR[t], n)) {
-            for (auto& f : inserts[t]) f.reset();
-            for (int p = 0; p < padsMade(t); ++p) { padIn(t, p).reset(); padEq(t, p).reset(); padStrip(t, p).reset(); }
+            for (auto& f : inserts[t]) if (f) f->reset();
+            for (int p = 0; p < padsMade(t); ++p) { if (auto& i = padIn(t, p)) i->reset(); padEq(t, p).reset(); padStrip(t, p).reset(); }
             eqs[t].reset(); ++st.healed;
         }
         if (pdc.on) if (PdcLine* l = pdcTrack[t].get()) l->run(aL[t], aR[t], n, pdc.trackComp[t]); // (PDC: in time with the others)
@@ -1585,7 +1587,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int k = 0; k < G.nInserts; ++k) {
             const TapPlace gInsPl { TAP_PLACE_GROUP, int8_t(g), int8_t(k) };
             const bool gInsWatch = gWatch && tapBank.placeWatched(gInsPl);
-            if (groupIns[g][k].inPath(G.inserts[size_t(k)], playing) && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) {
+            if (runs(groupIns[g][k], G.inserts[size_t(k)]) && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) {
                 const int kd = late;
                 late += pdc.comp ? insertLatency(G.inserts[size_t(k)], S, sr) : 0;
                 const bool gNeedSink = (gInsWatch && tapBank.placeNeedsSink(gInsPl)) || gChanNeedSink;
@@ -1595,7 +1597,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                                       (gInsWatch && tapBank.placeNeedsHits(gInsPl)) || (gChanNeedSink && tapBank.chanSink().wantHits),
                                       gInsWatch && tapBank.placeNeedsPitch(gInsPl));
                 const float* keyPtr = keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd);
-                groupIns[g][k].routed(insertDry.data(), insertLatency(G.inserts[size_t(k)], S, sr), G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyPtr, sink);
+                groupIns[g][k]->routed(insertDry.data(), insertLatency(G.inserts[size_t(k)], S, sr), G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyPtr, sink);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, keyPtr, sink);
                 const auto& slot = G.inserts[size_t(k)];
                 if (gInsWatch && slot.type == INS_SURGICAL && st.insertNowCount < 8) {
@@ -1605,20 +1607,20 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     now.mix = slot.mix;
                     now.count = insertCapacity;
                     std::copy_n(slot.p, now.count, now.p);
-                    groupIns[g][k].bandMeters(now.p + now.count);
+                    groupIns[g][k]->bandMeters(now.p + now.count);
                     now.count += 16;
                 }
                 if (gChanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
-                gr = std::max(gr, groupIns[g][k].reduction());
-            } else if (G.inserts[size_t(k)].type == INS_PITCHFIX) {
+                gr = std::max(gr, groupIns[g][k]->reduction());
+            } else if (groupIns[g][k] && G.inserts[size_t(k)].type == INS_PITCHFIX) {
                 if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
-                groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, 0);
+                groupIns[g][k]->process(G.inserts[size_t(k)], gL, gR, n, clk, 0);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, nullptr, nullptr);
-            } else if (groupIns[g][k].fading()) {
+            } else if (groupIns[g][k] && groupIns[g][k]->fading()) {
                 InsertSlot off = G.inserts[size_t(k)];
                 off.type = INS_OFF;
                 if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
-                groupIns[g][k].process(off, gL, gR, n, clk, 0);
+                groupIns[g][k]->process(off, gL, gR, n, clk, 0);
                 if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, nullptr, nullptr);
             } else if (gInsWatch) {
                 tapBank.capturePair(gInsPl, gL, gR, gL, gR, n, nullptr, nullptr);
@@ -1633,7 +1635,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         st.mix.groupGr[g] = gr;
         groupEqs[g].process(G.eq, gL, gR, n);
         if (gChanWatch) tapBank.captureChanPost(gChanPl, gL, gR, n, gChanNeedSink ? &tapBank.chanSink() : nullptr);
-        if (caught(gL, gR, n)) { for (auto& f : groupIns[g]) f.reset(); groupEqs[g].reset(); ++st.healed; }
+        if (caught(gL, gR, n)) { for (auto& f : groupIns[g]) if (f) f->reset(); groupEqs[g].reset(); ++st.healed; }
         // Tap post-EQ / pre-mute mono audio for Neural9 BUS IN coupling on next block (1-block latency, zero deadlock!)
         // When fbLoop > 0, apply 1-pole DC blocker + soft tanh limiter for bounded cybernetic feedback loops!
         if (!subTapBuf.empty()) {
@@ -1707,18 +1709,17 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
 #ifdef S88_MOVE_SILVERFISH
         continue; // The fixed bank has no sends. Their delay lines were never prepared.
 #endif
-        fx[k].set(slot, bpm);
-        fx[k].setClock(clk.pos16, clk.inc16);
-        fx[k].setCtx(&songCtx);
-        if (slot.type == FX_OFF || ran[k]) {
+        FxSlotProc* const unit = fx[k].get(); // (none for a slot that is off)
+        if (unit != nullptr) { unit->set(slot, bpm); unit->setClock(clk.pos16, clk.inc16); unit->setCtx(&songCtx); }
+        if (slot.type == FX_OFF || unit == nullptr || ran[k]) {
             if (slot.type == FX_OFF && tapBank.fxWatched(k))
                 tapBank.capturePair({ TAP_PLACE_FX, int8_t(k), -1 }, sl[k], sr2[k], nullptr, nullptr, n, nullptr, nullptr);
             continue;
         }
         float* fl = &fxOut[size_t(k * 2 * maxBlock)];
         float* fr = fl + maxBlock;
-        fx[k].process(sl[k], sr2[k], fl, fr, n);
-        if (caught(fl, fr, n)) { fx[k].reset(); ++st.healed; }
+        unit->process(sl[k], sr2[k], fl, fr, n);
+        if (caught(fl, fr, n)) { unit->reset(); ++st.healed; }
         if (tapBank.fxWatched(k))
             tapBank.capturePair({ TAP_PLACE_FX, int8_t(k), -1 }, sl[k], sr2[k], fl, fr, n, nullptr, nullptr);
         ran[k] = true;
@@ -1803,7 +1804,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         looper.process(c, nullptr, nullptr, left, right);
         for (int k = 0; k < numLoops; ++k) // (the generation copied in this block, through the loop's inserts)
             if (S.loss[k].on && S.loss[k].nInserts > 0)
-                lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts.data(), std::min(maxInserts, S.loss[k].nInserts), lossIns[k], S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
+{
+                InsertProc* procs[maxInserts];
+                for (int i = 0; i < maxInserts; ++i) procs[i] = lossIns[k][i].get();
+                lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts.data(), std::min(maxInserts, S.loss[k].nInserts), procs, S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
+            }
         lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();
     recordTable(n, mainL, mainR);
@@ -1992,6 +1997,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     struct TapScope { TapBank& tb; ~TapScope() { tb.endBlock(); } } tapScope { tapBank };
     lookBegin();
     blockPos = 0;
+    takeParts(); // (Parts.cpp: what is still on its way in or out)
     tidy(); // (Room.cpp)
     // (before the commands: a key struck by hand comes as one, and is of this block)
     for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();

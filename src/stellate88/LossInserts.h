@@ -31,8 +31,8 @@ public:
         LossJournal* want = on && made() ? &journal : nullptr;
         if (m.journal != want) { journal.clear(); m.journal = want; }
     }
-    // after the looper's block: the frames it copied through slots[0..n) (procs, one each), and back
-    void run(LossMemory& m, const Looper::Loop& loop, const InsertSlot* slots, int n, InsertProc* procs,
+    // after the looper's block: the frames it copied through slots[0..n) (procs, one each, or none yet), and back
+    void run(LossMemory& m, const Looper::Loop& loop, const InsertSlot* slots, int n, InsertProc* const* procs,
              const Song& song, const FxCtx& ctx, double sr, uint32_t seed) {
         if (m.journal != &journal || loop.len <= 0 || loop.steps <= 0) return;
         auto& j = journal;
@@ -57,7 +57,7 @@ public:
 private:
     // count frames through the chain: the journal's next (or silence, zeros) in; each one out written back to the frame
     // the chain's latency before it, clamped to 16 bits, and posted
-    void feed(LossMemory& m, const Looper::Loop& loop, const InsertSlot* slots, int n, InsertProc* procs,
+    void feed(LossMemory& m, const Looper::Loop& loop, const InsertSlot* slots, int n, InsertProc* const* procs,
               const Song& song, const FxCtx& ctx, double sr, uint32_t seed, int count, bool zeros) {
         auto& j = journal;
         const uint64_t t0 = j.fed + virt;
@@ -82,9 +82,9 @@ private:
         c.pos16 = clk.pos16; c.inc16 = clk.inc16; c.bpm = clk.bpm; c.running = true;
         int late = 0;
         for (int k = 0; k < n; ++k) {
-            if (!slots[k].on || slots[k].type == INS_OFF) continue;
-            procs[k].process(slots[k], bufL.data(), bufR.data(), count, clk, seed + uint32_t(k), &c, nullptr);
-            late += procs[k].latency();
+            if (!slots[k].on || slots[k].type == INS_OFF || procs[k] == nullptr) continue;
+            procs[k]->process(slots[k], bufL.data(), bufR.data(), count, clk, seed + uint32_t(k), &c, nullptr);
+            late += procs[k]->latency();
         }
         late = std::min(late, lateCap);
         lastLate = late;

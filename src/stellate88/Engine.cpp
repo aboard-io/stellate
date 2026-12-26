@@ -118,10 +118,6 @@ void Engine::prepare(double rate, int block) {
     sendBuf.assign(size_t(numFx * 2 * maxBlock), 0.f);
     fxOut.assign(size_t(numFx * 2 * maxBlock), 0.f);
     recMono.assign(size_t(maxBlock), 0.f);
-#ifndef S88_MOVE_SILVERFISH
-    for (auto& f : fx) f.prepare(sr);
-#endif
-    for (auto& tk : inserts) for (auto& f : tk) f.prepare(sr, true, true, true); // (the ring and the pack's programs made when a song asks: provisionRing, provisionPack)
     for (auto& e : eqs) e.prepare(sr);
     for (auto& p : places) p.prepare(sr); // (PLACE, section 67)
     outLimit.prepare(sr);
@@ -136,7 +132,6 @@ void Engine::prepare(double rate, int block) {
     groupBuf.assign(size_t(numGroups * 2 * maxBlock), 0.f);
     opBuf.assign(size_t(numTracks * numGroups * 2 * maxBlock), 0.f);
     for (auto& r : opStrips) for (auto& x : r) x.reset();
-    for (auto& r : pdcOp) for (auto& q : r) if (PdcLine* l = q.get()) l->reset();
     tapFrames = 0;
     subTapBuf.assign(size_t((numGroups + numTracks) * maxBlock), 0.f);
     for (auto& d : subFbDc) d[0] = d[1] = 0.f;
@@ -154,16 +149,6 @@ void Engine::prepare(double rate, int block) {
     pdcSendBuf.assign(size_t(numGroups * numFx * 2 * maxBlock), 0.f); // ---- PDC (section 69)
     insertDry.assign(size_t(2 * maxBlock), 0.f);
     pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f);
-    {
-        auto clear = [](PdcSlot& q) { if (PdcLine* l = q.get()) l->reset(); };
-        for (auto& q : pdcTrack) clear(q);
-        for (auto& q : pdcGroup) clear(q);
-        for (auto& r : pdcGroupSend) for (auto& q : r) clear(q);
-        for (auto& r : pdcKey) for (auto& q : r) clear(q);
-        for (auto& r : pdcPad) for (auto& q : r) clear(q);
-        clear(pdcLoop);
-        if (auto* m = meterLag.get()) m->clear();
-    }
     nClickQ = 0;
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
     loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
@@ -173,13 +158,10 @@ void Engine::prepare(double rate, int block) {
     reelIn.assign(size_t(2 * maxBlock), 0.f);
     tableOut.assign(size_t(2 * maxBlock), 0.f);
     lossReturn.reset();
-    for (auto& g : groupIns) for (auto& f : g) f.prepare(sr, true, true, true);
-    for (auto& g : lossIns) for (auto& f : g) f.prepare(sr, true, true, true);
     for (auto& e : groupEqs) e.prepare(sr);
     for (int t = 0; t < numTracks; ++t)
-        for (int p = 0; p < 8; ++p) { padIns[t][p].prepare(sr, false, false, true); padEqs[t][p].prepare(sr); padConvs[t][p].prepare(sr, &ladders[t], t); }
-    for (int t = 0; t < numTracks; ++t) if (PadMore* m = padMore[t].get()) readyPads(*m, t);
-    for (int t = 0; t < numTracks; ++t) { if (RackOuts* a = rackOuts[t].get()) readyOuts(*a, t); for (auto& q : pdcAux[t]) if (PdcLine* l = q.get()) l->reset(); }
+        for (int p = 0; p < 8; ++p) { padEqs[t][p].prepare(sr); padConvs[t][p].prepare(sr, &ladders[t], t); }
+    readyParts(); // (the inserts', the sends' and the delays' that the song there has: Parts.cpp)
     trim.prepare(sr); // ---- MXA-88
     master.prepare(sr);
     tapBank.prepare(sr, maxBlock);
@@ -206,7 +188,7 @@ RackOuts::Voice* Engine::auxVoice(const Voice& v) {
 }
 
 void Engine::readyPads(PadMore& m, int t) {
-    for (auto& l : m.at) { l.ins.prepare(sr, false, false, true); l.eq.prepare(sr); l.conv.prepare(sr, &ladders[t], t); }
+    for (auto& l : m.at) { l.eq.prepare(sr); l.conv.prepare(sr, &ladders[t], t); }
     m.conv = -1; // (its converters' model: set when the audio thread first runs them)
     m.buf.assign(size_t((maxPads - minPads) * 2 * maxBlock), 0.f);
     m.key.assign(size_t((maxPads - minPads) * maxBlock), 0.f);
@@ -214,60 +196,10 @@ void Engine::readyPads(PadMore& m, int t) {
 
 void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     if (s) graph::look(s->song, sr); // (Net.h)
-    // a send's program as an insert (section 37) gets its memory here, off the audio thread, the first time it is asked for
-    if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t)
-        for (int k = 0; k < std::min(maxInserts, s->song.tracks[size_t(t)].nInserts); ++k) {
-            inserts[t][k].provision(s->song.tracks[size_t(t)].inserts[size_t(k)].type);
-            inserts[t][k].provisionRing(s->song.tracks[size_t(t)].inserts[size_t(k)].type); // (a CHOPPER's, TAPE's or VINYL's ring)
-            inserts[t][k].provisionPack(s->song.tracks[size_t(t)].inserts[size_t(k)].type); // (the effects pack's programs)
-            inserts[t][k].provisionMicro(s->song.tracks[size_t(t)].inserts[size_t(k)], s->song); // (a USER insert's program)
-            inserts[t][k].provisionConv(s->song.tracks[size_t(t)].inserts[size_t(k)]); // (a CONVOLVER's impulse)
-        }
-    if (s) for (int g = 0; g < std::min(numGroups, s->song.nGroups); ++g)
-        for (int k = 0; k < std::min(maxInserts, s->song.groups[size_t(g)].nInserts); ++k) {
-            groupIns[g][k].provisionRing(s->song.groups[size_t(g)].inserts[size_t(k)].type);
-            groupIns[g][k].provisionPack(s->song.groups[size_t(g)].inserts[size_t(k)].type);
-            groupIns[g][k].provisionMicro(s->song.groups[size_t(g)].inserts[size_t(k)], s->song);
-            groupIns[g][k].provisionConv(s->song.groups[size_t(g)].inserts[size_t(k)]);
-        }
-    // a loop's inserts (the Loss Studio): their memory and the copy's journal, the first time a song asks
-    if (s) for (int k = 0; k < numLoops; ++k)
-        for (int i = 0; i < std::min(maxInserts, s->song.loss[k].nInserts); ++i) {
-            InsertSlot& is = s->song.loss[k].inserts[size_t(i)];
-            lossIns[k][i].provision(is.type);
-            lossIns[k][i].provisionRing(is.type);
-            lossIns[k][i].provisionPack(is.type);
-            lossIns[k][i].provisionMicro(is, s->song);
-            lossIns[k][i].provisionConv(is);
-            lossIns[k][i].provisionTest(is.type);
-            if (maxBlock > 0) lossChain[k].make(maxBlock);
-        }
-    // a DRUMS track's pads' inserts: every kit it may play (its own and its programs')
-    if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
-        auto& tr = s->song.tracks[size_t(t)];
-        if (tr.mode == MODE_DRUMS && tr.pads() > minPads && padMore[t].get() == nullptr) {
-            auto m = std::make_unique<PadMore>();
-            readyPads(*m, t);
-            padMore[t].p.store(m.release(), std::memory_order_release); // (made whole before the audio thread sees it)
-        }
-        auto padsOf = [&](std::vector<Patch>& kit) { for (int p = 0; p < std::min(padsMade(t), int(kit.size())); ++p) { padIn(t, p).provisionPack(kit[size_t(p)].strip.insert.type); padIn(t, p).provisionMicro(kit[size_t(p)].strip.insert, s->song); padIn(t, p).provisionConv(kit[size_t(p)].strip.insert); padIn(t, p).provisionTest(kit[size_t(p)].strip.insert.type); } };
-        padsOf(tr.kit);
-        for (auto& pr : tr.sounds) padsOf(pr.kit);
-    }
-    if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) // a rack's AUX OUTs (RackOuts.h)
-        if (rackOuts[t].get() == nullptr && maxBlock > 0 && s->song.auxOn(s->song.tracks[size_t(t)]) != 0) {
-            auto a = std::make_unique<RackOuts>();
-            readyOuts(*a, t);
-            rackOuts[t].p.store(a.release(), std::memory_order_release);
-        }
-    // ---- PDC (section 69): the lines a song with latency needs, made here the first time one asks (then kept)
     if (s) {
-        for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
-            for (int k = 0; k < std::min(maxInserts, s->song.tracks[size_t(t)].nInserts); ++k) inserts[t][k].provisionTest(s->song.tracks[size_t(t)].inserts[size_t(k)].type);
-        }
-        for (int g = 0; g < std::min(numGroups, s->song.nGroups); ++g)
-            for (int k = 0; k < std::min(maxInserts, s->song.groups[size_t(g)].nInserts); ++k) groupIns[g][k].provisionTest(s->song.groups[size_t(g)].inserts[size_t(k)].type);
-        if (pdcSong(s->song)) pdcProvision(s->song);
+        s->serial = newest.load(std::memory_order_relaxed) + 1;
+        newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)
+        makeParts(s->song, ONE_THREAD && !s->atBar && (cur == nullptr || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed)); // (Parts.cpp)
     }
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
     if (s) builtPools.provision(s->song, sr);
@@ -285,8 +217,9 @@ void Engine::testLatency(int t, int k, int samples) {
     int& nIns = t >= 0 ? S.tracks[size_t(t)].nInserts : S.groups[size_t(-1 - t)].nInserts;
     s.type = INS_TEST_DELAY; s.on = 1; s.mix = 100; s.p[0] = float(samples);
     nIns = std::max(nIns, k + 1);
-    (t >= 0 ? inserts[t][k] : groupIns[-1 - t][k]).provisionTest(INS_TEST_DELAY);
-    if (pdcSong(S)) pdcProvision(S);
+    makeParts(S, false);
+    partsDone = 0;
+    takeParts();
 }
 
 bool Engine::pdcSong(const Song& S) const {
@@ -306,33 +239,11 @@ bool Engine::pdcSong(const Song& S) const {
     return false;
 }
 
-// (the message thread) every track's and GROUP's line, the GROUPs' sends', each keyed slot's, a DRUMS track's kit's
-// when a pad of it has latency; the loops' last (the audio thread runs the plan once that one is there)
-void Engine::pdcProvision(const Song& S) {
-    // (half a megabyte each: only the song's own tracks, GROUPs and effects)
-    for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) pdcTrack[t].make(2);
-    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g) { pdcGroup[g].make(2); for (int k = 0; k < numFx; ++k) if (k < legacyFx || S.fx[size_t(k)].type != FX_OFF) pdcGroupSend[g][k].make(2); }
-    auto keyed = [](const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_VOCODER || s.type == INS_USER) && s.key >= 0; }; // (a USER program's KEY, its second input, 49.4)
-    for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
-        const Track& tr = S.tracks[size_t(t)];
-        for (int k = 0; k < std::min(maxInserts, tr.nInserts); ++k) if (keyed(tr.inserts[size_t(k)])) pdcKey[t][k].make(1);
-        bool late = false;
-        auto kitLate = [&](const std::vector<Patch>& kit) { for (const Patch& p : kit) late = late || insertCanLate(p.strip.insert, S, sr); };
-        kitLate(tr.kit);
-        for (const auto& pr : tr.sounds) kitLate(pr.kit);
-        if (S.auxOn(tr) != 0) for (auto& q : pdcAux[t]) q.make(2);
-        for (int g = 0, to = S.opOuts(tr); to >> g; ++g) if ((to >> g) & 1) pdcOp[t][g].make(2);
-        if (late) { for (int p = 0; p < tr.pads(); ++p) pdcPad[t][p].make(2); pdcPad[t][maxPads].make(2); } // (the kit's own voices' last)
-    }
-    for (int g = 0; g < std::min(numGroups, S.nGroups); ++g)
-        for (int k = 0; k < std::min(maxInserts, S.groups[size_t(g)].nInserts); ++k) if (keyed(S.groups[size_t(g)].inserts[size_t(k)])) pdcKey[numTracks + g][k].make(1);
-    meterLag.make();
-    pdcLoop.make(2);
-}
-
 void Engine::collectGarbage() {
     Snapshot* s = nullptr;
     while (retired.pop(s)) delete s;
+    Spent old;
+    while (spent.pop(old)) old.end(old.part); // (Part.h)
     reclaim(roomNow);
 }
 
@@ -373,6 +284,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     // retired only now: the message thread may delete it at once, so nothing above may read it after this
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
+    takeParts(); // (Parts.cpp)
     warpAgain(); // (before a note let go below asks where it is: the old song's map may be gone)
     Song& S = cur->song;
     anyLent = anyStruck = false;
@@ -1104,18 +1016,18 @@ void Engine::allOff() {
 void Engine::hushInserts() {
     for (int t = 0; t < numTracks; ++t) {
         insHush[t] = true;
-        for (auto& f : inserts[t]) f.reset();
-        for (auto& f : padIns[t]) f.reset();
-        if (PadMore* m = padMore[t].get()) for (auto& l : m->at) l.ins.reset();
+        for (auto& f : inserts[t]) if (f) f->reset();
+        for (auto& f : padIns[t]) if (f) f->reset();
+        if (PadMore* m = padMore[t].get()) for (auto& l : m->at) if (l.ins) l.ins->reset();
     }
     groupHush = true;
-    for (auto& g : groupIns) for (auto& f : g) f.reset();
-    for (auto& g : lossIns) for (auto& f : g) f.reset();
+    for (auto& g : groupIns) for (auto& f : g) if (f) f->reset();
+    for (auto& g : lossIns) for (auto& f : g) if (f) f->reset();
 }
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops
 void Engine::healAll() {
-    for (auto& f : fx) f.reset();
+    for (auto& f : fx) if (f) f->reset();
     hushInserts();
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
@@ -1127,7 +1039,7 @@ void Engine::healAll() {
     for (auto& f : subFbDc) f[0] = f[1] = 0;
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
     std::fill(busChBuf.begin(), busChBuf.end(), 0.f);
-    auto wipe = [](PdcSlot& q) { if (PdcLine* l = q.get()) l->wipe(); };
+    auto wipe = [](Part<PdcLine>& q) { if (PdcLine* l = q.get()) l->wipe(); };
     for (auto& q : pdcTrack) wipe(q);
     for (auto& q : pdcGroup) wipe(q);
     for (auto& r : pdcGroupSend) for (auto& q : r) wipe(q);
