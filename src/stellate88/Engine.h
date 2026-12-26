@@ -519,6 +519,8 @@ private:
     bool handMuted(int t) const;     // this track's notes are not to sound (its MUTE, another's SOLO)
     void quietHands();
     void letGo(int t);               // every key it holds on the instrument comes up
+    bool playersOn(int t) const;
+    int timesDown(int t, int note) const;
     bool sharesKeys(int t, int lay) const;
     int handOn(int s, int lay, int note, int vel, int flags, int snd, int u, int ut, int lead);
     void handOff(int s, int lay, int note, int rvel);

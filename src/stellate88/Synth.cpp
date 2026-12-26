@@ -632,8 +632,8 @@ bool Engine::breathGoesOn(const Voice& v, const Patch& P, int flags) const {
     if (how == nullptr || !v.on || (flags & (NOTE_ACCENT | NOTE_PHRASE))) return false;
     const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
     const auto since = [&](uint64_t then) { return now > then ? double(now - then) / sr : 0.; };
-    if (how->soon > 0 && since(trk[size_t(v.t)].lastStartAt) > double(how->soon)) return false;
     if (v.held) return true;
+    if (how->soon > 0 && since(trk[size_t(v.t)].lastStartAt) > double(how->soon)) return false;
     const double gap = since(v.liftedAt);
     return gap <= wind::GAP && s88m::exp(-4.6 * gap * 1000 / std::max(5.f, o->env.r)) >= wind::LEFT;
 }
