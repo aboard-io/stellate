@@ -352,11 +352,15 @@ async function fill(mine, el, e) {
     W.S88Rooms.under(app.thing(mine.id)?.name || '');
     // (a room for recordings, say, takes a track that has one. That is the room's choice, and not the hand's: see close)
     const was = mine.before = g.U.t;
-    on = await W.S88Rooms.mount(mine.id, el, g);
-    if (!mine.gone || g.U.t !== mine.left) mine.took = { was, now: g.U.t };
+    try { on = await W.S88Rooms.mount(mine.id, el, g); }
+    // (also when it did not open, or was closed meanwhile)
+    finally {
+      if (!mine.gone || g.U.t !== mine.left) mine.took = { was, now: g.U.t };
+      if (mine.gone) giveBack(mine);
+    }
   }
   // (closed while it was being made)
-  if (mine.gone) { on.close?.(); giveBack(mine); return g.paint(); }
+  if (mine.gone) { on.close?.(); return g.paint(); }
   mine.on = on;
   if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
   on.paint?.();
