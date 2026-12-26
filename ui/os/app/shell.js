@@ -41,7 +41,7 @@ const startLfos = () => [{}, { shape: 7 }, {}].map(o => M.lfo(Object.assign({ di
 const KINDS = {
   KEYS: { tip: 'a grand piano', make: (s, n) => ({ name: 'TRACK ' + n, mode: 0, level: 80, patch: M.patch({ name: 'GRAND PIANO', algo: 0, lfo: startLfos() }) }) },
   DRUMS: { tip: 'the drum kit the song has, or eight pads', make: (s, n) => { const has = s.tracks.find(t => t.mode === 3 && t.kit); return Object.assign({ name: 'DRUMS ' + n, mode: 3, level: 90 }, has ? { kit: A.clone(has.kit) } : {}); } },
-  VOICE: { tip: 'a singer, and words to sing', make: (s, n) => ({ name: 'VOX-ML ' + n, mode: 0, level: 84, lyric: 'la ah oh ee', patch: M.patch({ name: 'VOX-ML ' + n, algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
+  VOICE: { tip: 'a singer, and words to sing', make: (s, n) => ({ name: 'VOX-ML ' + n, mode: 0, level: 84, patch: M.patch({ name: 'VOX-ML ' + n, algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
     ops: [M.op({ type: 'VOICE', engine: 4, voiceType: 1, style: 1, choir: 1, level: 100, diction: 78, effort: 60, singRing: 24, env: { a: 10, d: 400, s: 88, r: 280 } })] }) }) },
 };
 C.need('tracks.room', c => c.s.tracks.length < A.maxTracks(), 'room for another track');

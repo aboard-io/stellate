@@ -367,3 +367,8 @@
 
 .wd-svg [tabindex]:focus { outline: none; }
 .wd-svg [tabindex]:focus-visible { outline: 2.5px solid #1d6bff; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wd-svg *, .wd-sheet * { animation: none !important; transition: none !important; }
+  .wd-sheet.is-powered .wd-lead-flow { opacity: 1; }
+}

@@ -7,7 +7,7 @@
 .r-script .go { font-weight: 700 }
 .r-script .sheet { padding: 0; display: flex; flex-direction: column; overflow: hidden }
 .r-script .ed { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; font: 14px/18px ui-monospace, Menlo, Consolas, monospace }
-.r-script .gut { position: sticky; left: 0; z-index: 1; padding-block: 12px 42px; padding-inline: 12px 6px; min-width: 46px; text-align: end; color: #8a9096; background: #f5f6f6; min-height: 100%; user-select: none; -webkit-user-select: none }
+.r-script .gut { position: sticky; left: 0; z-index: 1; padding-block: 12px 42px; padding-inline: 12px 6px; min-width: 46px; text-align: end; color: #656c72; background: #f5f6f6; min-height: 100%; user-select: none; -webkit-user-select: none }
 .r-script .gut .is-err { color: #fff; background: var(--pl-hot); border-radius: 3px; padding: 0 3px; margin: 0 -3px }
 .r-script .page { position: relative; flex: 1 0 auto; min-width: calc(100% - 46px); min-height: 100% }
 .r-script .page > pre { margin: 0; padding-block: 12px 42px; padding-inline: 12px 24px; min-height: 24px; font: inherit; white-space: pre; color: var(--pl-ink) } .r-script .page pre > div { min-height: 24px } .r-script .page pre .is-err { background: #fde4dd }

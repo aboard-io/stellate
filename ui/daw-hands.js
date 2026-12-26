@@ -250,7 +250,8 @@ function keysOfSeveral(e, list, cmd, k) {
 /** the keys of the song's clips. true: it was one of them */
 function keys(e) {
   const c = chosen(), cmd = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
-  if (e.target.closest('[role=slider], [role=tablist]')) return false;
+  // (the bars' ruler is a slider that keeps its own keys: ui/daw-tracks.js. The rest are the clips' while it is in hand)
+  if (e.target.closest('[role=slider]:not(.nums), [role=tablist]')) return false;
   const inBar = !!e.target.closest('.bar'), moves = /^arrow/.test(k) || k === 'enter';
   if (inBar && moves) return false; // (there they go from button to button)
   if (cmd && !e.altKey && !e.shiftKey && k === 'v') return !!A.clipKept && (paste(), true);
@@ -266,6 +267,15 @@ function keys(e) {
   if (k === 'backspace' || k === 'delete') { remove(c); return true; }
   if (k === 'enter' && e.target.matches?.('.cell, .clip4') && W.S88Keymaps.reached(e.target)) { TR().openClip(c); return true; }
   const side = { arrowleft: -1, arrowright: 1 }[k], up = { arrowup: -1, arrowdown: 1 }[k];
+  // (Shift: its end goes, as the loop's does; with Alt too, its start)
+  if (side && e.shiftKey) {
+    const by = side * unit(), least = Math.min(unit(), c.to - c.from);
+    const from = clamp(grid(c.from, c) + by, 0, c.to - least), to = Math.max(c.from + least, grid(c.to, c) + by);
+    if (e.altKey ? from !== c.from : to !== c.to) {
+      if (e.altKey ? trim(c, from, null) : trim(c, null, to)) { const now = chosen(); if (now) W.S88Keymaps.announce(msg('hands-bar', { at: placeText(now.from) }) + ', ' + longText(now.to - now.from)); }
+    }
+    return true;
+  }
   if (side) { const to = Math.max(0, grid(c.from) + side * unit()); if (to !== c.from) move(c, to, c.t, e.altKey); return true; }
   if (up) {
     // (to the next track that can have it)

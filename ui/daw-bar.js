@@ -58,8 +58,8 @@ function draw() {
       h('span', { class: 'its' }, metre.num + '/' + metre.den)],
     !small && !its && h('button', { type: 'button', 'data-k': 'tempo-menu', 'aria-haspopup': 'menu', title: msg('app-tempo'), 'aria-label': msg('app-tempo') + ', ' + msg('app-bpm', { n: Math.round(s.bpm) }), onclick: e => g.tempoMenu(e.currentTarget) },
       h('b', null, String(Math.round(s.bpm * 10) / 10)), h('small', null, msg('bar-bpm'))),
-    !small && !its && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title'), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
-    wide > 1090 && !its && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale'), onclick: e => g.keyMenu(e.currentTarget) },
+    !small && !its && h('button', { type: 'button', 'data-k': 'metre-menu', 'aria-haspopup': 'menu', title: msg('meter-title'), 'aria-label': msg('meter-title') + ', ' + (metre.num || 4) + '/' + (metre.den || 4), onclick: e => g.meterMenu(e.currentTarget) }, (metre.num || 4) + '/' + (metre.den || 4)),
+    wide > 1090 && !its && h('button', { type: 'button', 'data-k': 'key-menu', 'aria-haspopup': 'menu', title: msg('app-key-and-scale'), 'aria-label': msg('app-key-and-scale') + ', ' + Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase(), onclick: e => g.keyMenu(e.currentTarget) },
       Labels.noteName(s.key || 0) + ' ' + g.nice(s.scale).toLowerCase()),
     // (over what the display says of the song, which is not what is heard now: nothing else in the bar moves or gets narrower)
     !small && mine);

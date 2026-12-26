@@ -582,37 +582,16 @@
    "about": "Lets the voices drift apart in pitch."
   },
   {
-   "part": "Envelope",
-   "name": "Which envelope",
-   "range": "One for each voice",
-   "about": "Chooses the envelope that you draw.",
-   "sometimes": true
-  },
-  {
-   "part": "Envelope",
+   "part": "Envelopes",
    "name": "The drawing",
    "range": "Points",
-   "about": "Shows the envelope. Drag a point. The left and right arrows choose one, and with Shift they change its time.",
-   "on": "/^Envelope\\. /"
+   "about": "Shows one envelope on its line. Drag a point."
   },
   {
-   "part": "Envelope",
-   "name": "Attack, decay, hold",
-   "range": "ON, OFF",
-   "about": "Keeps the shape to four stages."
-  },
-  {
-   "part": "Envelope",
-   "name": "Pluck",
-   "range": "Button",
-   "about": "Puts in a ready shape. Swell, Long tail, Pulse, Bounce and Stairs are others.",
-   "on": "/^(pluck|swell|long tail|pulse|bounce|stairs)$/"
-  },
-  {
-   "part": "Envelope",
-   "name": "Draw it in points",
-   "range": "Button",
-   "about": "Changes the four stages into points that you can add to."
+   "part": "Envelopes",
+   "name": "The kind, such as ADSR",
+   "range": "ADSR, DAHDSR, AD, Curved, Loop, MSEG",
+   "about": "Opens the window of the envelope, to choose another kind or draw one."
   },
   {
    "part": "What moves what",

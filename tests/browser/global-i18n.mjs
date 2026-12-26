@@ -100,7 +100,11 @@ try {
     g.paint();
   });
   await page.waitForTimeout(300);
-  const lyricArea = page.locator('[data-k="vocal.lyric"]');
+  await page.evaluate(() => {
+    const g = window.S88Surface.page.g, k = window.S88App.W.sections(window.S88.song, g.U.t).find(x => x.notes).k;
+    document.querySelector(`[data-k="vocal.sec.${k}"]`).click();
+  });
+  const lyricArea = page.locator('textarea.words');
   const langSelect = page.locator('[data-k="vocal.lang"]');
   assert(await lyricArea.isVisible(), 'Lyric field should be visible in Sound drawer');
   assert(await langSelect.isVisible(), 'Singing language picker should be visible in Sound drawer');
@@ -108,9 +112,10 @@ try {
   await page.waitForTimeout(200);
   assert.equal(await page.evaluate(() => window.S88.song.tracks[window.S88Surface.page.g.U.t].lang), 'KO');
   await lyricArea.fill('사랑해');
-  await page.locator('[data-k="vocal.apply"]').click();
-  await page.waitForTimeout(300);
-  assert.equal(await page.evaluate(() => window.S88.song.tracks[window.S88Surface.page.g.U.t].lyric), '사랑해');
+  await lyricArea.press('Escape');
+  await page.waitForTimeout(400);
+  const syllables = await page.evaluate(() => window.S88App.W.sections(window.S88.song, window.S88Surface.page.g.U.t).find(x => x.notes).text);
+  assert.equal(syllables.replace(/-/g, ''), '사랑해');
   console.log('ok   Lyric field + singing language picker (KO)');
 
   // 3. Cyclic meter groupings & unmetered badge + microtonal piano roll keys

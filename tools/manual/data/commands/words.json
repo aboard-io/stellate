@@ -63,18 +63,67 @@
    ]
   },
   "words.flow": {
-   "about": "Writes a lyric over every pattern of the track, in the order the song plays them, one syllable for each note. The lyric starts again when it ends.",
+   "about": "Writes a whole lyric, a verse a section. Each verse starts at the first note of its section. An empty line goes between verses, or else each line is a verse. A line in square brackets is a heading, and is not sung.",
    "args": {
+    "text": "The words. A hyphen at the end of a syllable joins it to the next. No text takes all the words away.",
+    "syl": "The syllables of each verse, a list of lists of maps with the word `w`, in place of the ones made from the text."
+   },
+   "needs": "a track that is not DRUMS, with notes that the song plays",
+   "changes": "the syllables of the notes, and `wordsLeft` of the last pattern when there are more verses than sections. Sections after the last verse keep their words",
+   "errors": "`words.flow REFUSED` on a drum track, and on a track without notes.",
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}, {s: 8, n: 64, l: 2}]\nwords.flow text=\"oh ri- ver\"\nsay song.tracks[6].patterns[0].notes[0].w",
+   "see": [
+    "words.section",
+    "words.set"
+   ]
+  },
+  "words.section": {
+   "about": "Writes the words of one section, one syllable for each note, from its first note on. Notes after the last word hold its vowel. Words after the last note are kept with the pattern as `wordsLeft`.",
+   "args": {
+    "k": "The section, counted from 0.",
     "text": "The words. A hyphen at the end of a syllable joins it to the next. No text takes the words away.",
+    "silent": "True makes the notes after the last word silent, and false makes them hold its vowel. Without it they stay as they were.",
     "syl": "The syllables, a list of maps with the word `w`, in place of the ones made from the text."
    },
-   "needs": "a track that is not DRUMS",
-   "changes": "the lyric of the track, and the syllables of its notes",
-   "errors": "`words.flow REFUSED` on a drum track.",
-   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}, {s: 8, n: 64, l: 2}]\nwords.flow text=\"oh ri- ver\"\nsay song.tracks[6].lyric",
+   "needs": "notes of the track in that section",
+   "changes": "the syllables of the notes. Sections that play the same pattern sing the same words",
+   "errors": "`words.section REFUSED` when the track has no notes in that section.",
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}, {s: 8, n: 64, l: 2}]\nwords.section k=0 text=\"oh ri- ver\"",
    "see": [
-    "track.lyric",
-    "words.set"
+    "words.flow",
+    "words.set",
+    "cell.copyNotes"
+   ]
+  },
+  "words.voices": {
+   "about": "Chooses what a singing track makes of more than one note at a time, or gives it a second voice.",
+   "args": {
+    "how": "`\"TOGETHER\"`: all the notes of a chord sing the same syllable. `\"DOUBLE\"`: two singers on the one line. `\"ECHO\"`: the same words again, later, on a track that follows this one. `\"TOP\"`: the top note only. `\"HUM\"`: the notes under the top one hum, on a track that follows this one.",
+    "beats": "How much later the echo is, in beats. Notes that would start after the end of the pattern are left out.",
+    "apart": "Where the second singer of `DOUBLE` is: `\"SAME\"` or `\"OCTAVE\"`.",
+    "hum": "The vowel of `HUM`: `\"OO\"` or `\"AH\"`."
+   },
+   "ranges": {
+    "beats": "0.25 to 32"
+   },
+   "needs": "a singer on the track",
+   "changes": "the field `manyVoices` of the track, the number of its singers, the chance of its lower notes, and the track of the echo or hum",
+   "errors": "`words.voices REFUSED` on a track that follows another, and when an echo or a hum needs a track and the song is full.",
+   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nnote.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 62, l: 2}] words=\"oh ri-\"\nwords.voices how=\"ECHO\" beats=2\nsay song.tracks[7].name",
+   "see": [
+    "words.track",
+    "voice.singers"
+   ]
+  },
+  "words.track": {
+   "about": "Makes a second track with the same singer, for other words at the same time. Its patterns are as long, and have no notes.",
+   "needs": "a track that is not DRUMS, and room for another track",
+   "changes": "the tracks, and the scenes, which play the new track where they play this one",
+   "errors": "`words.track REFUSED` when the song is full.",
+   "example": "track.select t=6\nwords.track\nsay song.tracks[7].name",
+   "see": [
+    "words.voices",
+    "track.dup"
    ]
   }
  }

@@ -87,7 +87,7 @@ Use the literal builder kind by default. Treat these objects as read-only. Sever
 | `meter` mastering and extended sends, daw-freeform.js:155, :204, :229–241 | Segmented stem | Loudness, peak and routing | Owner, Mix | F3 D. Publish numeric values and routes to the map without mounting the meter loop. |
 | `playing` and `pad` settings, surface-map.js:64–69, daw.js:252 | Offset ticks and hit square | Groove, pad tuning and shape | Form, play settings or pad | F1 C. Suppress hits on approach and isolate pad effects. |
 | `sound` and `operator`, surface-map.js:71–74, daw.js:227 | Cone and cycle | Patch, layers and pitch | Page and Form | F3 C. The surrogate wave at surface-map.js:21 is synthetic. Show actual parameters until measured. |
-| Voice settings, lyrics and language, daw-voice.js:13–39 | Voice mark | Tuning and syllable count | Owner, Sound | F1. Textarea draft can disappear. Keep draft and language with track. |
+| Lyrics by section, language, and more than one note at a time, daw-lyrics.js | Voice mark | What each section has too few or too many of | Owner, Sound | |
 | `filter`, `shape`, `colour`, surface-map.js:75–77 | Slope, peak, clipped crest | Cutoff, envelope stages, drive and grit | Form each | F1 C. Use labelled settings for illustrative curves and remove live knobs. |
 | `modulation` and drawn envelopes, daw-moving.js:28–32, :73 | Paired arrows | Destinations and range | Page, draw or type | F2. Popup sized in vh. Put the curve in flow. |
 | `effect` and chain order, surface-map.js:105–108, daw.js:287, daw-mixing.js:91–103 | Family glyph | Response, order and bypass | Form, edit or remove | F1 C. Show order as data. Gate reorder and removal. |

@@ -273,25 +273,37 @@ function match(e) {
 }
 
 let liveEl = null;
+/** the one element whose words are read aloud. It is there from the start: words that come together with their element are often not read */
+let saidAt = 0, /** @type {string[]} */ saidNow = [];
+// (and what a new key brings is said by itself)
+if (typeof document !== 'undefined') document.addEventListener('keydown', () => { saidAt = 0; }, true);
+function live() {
+  if (liveEl?.isConnected) return liveEl;
+  liveEl = document.getElementById('s88-live');
+  if (!liveEl) {
+    liveEl = document.createElement('div');
+    liveEl.id = 's88-live';
+    liveEl.className = 'where';
+    liveEl.setAttribute('role', 'status');
+    liveEl.setAttribute('aria-live', 'polite');
+    liveEl.setAttribute('aria-atomic', 'true');
+    document.body.append(liveEl);
+  }
+  return liveEl;
+}
+if (typeof document !== 'undefined') { if (document.body) live(); else document.addEventListener('DOMContentLoaded', live, { once: true }); }
 function announce(text) {
   if (typeof document === 'undefined' || !document.body || !text) return;
-  if (!liveEl || !liveEl.isConnected) {
-    liveEl = document.getElementById('s88-live');
-    if (!liveEl) {
-      liveEl = document.createElement('div');
-      liveEl.id = 's88-live';
-      liveEl.className = 'where';
-      liveEl.setAttribute('role', 'status');
-      liveEl.setAttribute('aria-live', 'polite');
-      liveEl.setAttribute('aria-atomic', 'true');
-      document.body.append(liveEl);
-    }
-  }
-  // Toggle text cleanly so repeated identical announcements still fire for screen readers
-  const s = String(text);
+  live();
+  // Toggle text cleanly so repeated identical announcements still fire for screen readers. What is said in one moment is said
+  // together: "Added Keys. Library", or the last would put away the others before they were read
+  const s = String(text), now = Date.now();
+  if (now - saidAt > 400) { saidNow = []; saidAt = now; }
+  saidNow = [...saidNow.filter(q => q !== s), s];
+  const all = saidNow.join('. ');
   liveEl.textContent = '';
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (liveEl) liveEl.textContent = s; });
-  else liveEl.textContent = s;
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => { if (liveEl) liveEl.textContent = all; });
+  else liveEl.textContent = all;
 }
 
 function onChange(fn) {

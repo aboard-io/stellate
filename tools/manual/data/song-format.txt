@@ -328,6 +328,8 @@ role = What the automatic mixer takes the track for
 sounds = More sounds that a section can choose: see [Track sound](#track-sound)
 lang = The language of the words: English, Latin or Japanese
 wordsFrom = The track whose words this track sings. -1 is its own
+manyVoices = What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice)
+voiceOf = The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's
 playsInto = The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too
 eq = The equalizer: see [Equalizer](#equalizer)
 lossSends = The amounts to the four Loss loops
@@ -378,6 +380,18 @@ el = The height, in degrees. 90 is overhead
 dist = The distance, in metres
 doppler = Bends the pitch as the track moves
 air = Dulls the sound with distance
+@@end
+
+### More than one voice
+
+The engine does not read these. The commands that set them write what they mean into the sound, the chance of the notes and the track of the second voice.
+
+@@ tracks.[].manyVoices
+how = `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one
+beats = How much later the echo is, in beats
+apart = Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away
+hum = The vowel of `HUM`: `OO` or `AH`
+was = The number of singers, their harmony and their mixture before the choice, to go back to
 @@end
 
 ### Audio clip
@@ -553,6 +567,7 @@ ls = The first point of the loop. -1 is none
 le = The last point of the loop. -1 is none
 loop = How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point
 inv = Turns the envelope upside down
+beats = Makes the times of the points thousandths of a beat instead of milliseconds
 @@end
 
 ### LFO
@@ -729,6 +744,7 @@ morph = Moves the operator through its wave set: see [Morph](#morph)
 damp = How fast a string or a body dies away
 snap = The attack of a drum
 choir = The number of singers
+mixed = Makes a group of singers men and women, half and half
 harmony = What the singers sing: 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD
 voiceType{+: see [Voices](ref/ref-voices.md)} = The type of voice
 posY = The second main control, or the second axis of a wave set
@@ -899,6 +915,7 @@ srcs = The music of the clips inside it, where the notes here do not tell all of
 made = 1 when a clip put this pattern here. It goes when no part plays it
 id = A number for the clips cut from this pattern to name it by
 spare = 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are
+wordsLeft = Words that no note is left to sing. The lyrics editor shows them as left over. The engine does not read them
 shaped = What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it
 units{object: a machine's id to its own `notes`, `lanes` and other fields of a pattern} = What the drum machines in the track's rack play in this pattern.
 @@end

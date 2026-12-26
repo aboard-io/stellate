@@ -326,6 +326,8 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `sounds` | list, 0 to 15 objects | empty | More sounds that a section can choose: see [Track sound](#track-sound) |
 | `lang` | EN, LA, JA, ES, KO, FR, DE, IT, PT, IPA | `EN` | The language of the words: English, Latin or Japanese |
 | `wordsFrom` | whole number, -1 to 31 | -1 | The track whose words this track sings. -1 is its own |
+| `manyVoices` | object, or `null` | none | What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice) |
+| `voiceOf` | whole number, -1 to 31 | -1 | The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's |
 | `playsInto` | whole number, -1 to 31 | -1 | The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |
 | `lossSends` | list of 4 of 0 to 100 | 0, 0, 0, 0 | The amounts to the four Loss loops |
@@ -378,6 +380,18 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `dist` | number, 0.5 to 50 | 2 | The distance, in metres |
 | `doppler` | 0 or 1 | 0 | Bends the pitch as the track moves |
 | `air` | 0 or 1 | 1 | Dulls the sound with distance |
+
+### More than one voice
+
+The engine does not read these. The commands that set them write what they mean into the sound, the chance of the notes and the track of the second voice.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `how` | TOGETHER, DOUBLE, ECHO, TOP, HUM | required | `TOGETHER`: all the notes of a chord sing the same syllable. `DOUBLE`: two singers on the one line. `ECHO`: the same words again, later, on a track that follows this one. `TOP`: the top note only. `HUM`: the notes under the top one hum, on a track that follows this one |
+| `beats` | number, 0.25 to 32 | 2 | How much later the echo is, in beats |
+| `apart` | SAME, OCTAVE | `SAME` | Where the second singer of `DOUBLE` is: on the `SAME` note or an `OCTAVE` away |
+| `hum` | OO, AH | `OO` | The vowel of `HUM`: `OO` or `AH` |
+| `was` | object, or `null` | none | The number of singers, their harmony and their mixture before the choice, to go back to |
 
 ### Audio clip
 
@@ -553,6 +567,7 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `le` | whole number, -1 to 15 | -1 | The last point of the loop. -1 is none |
 | `loop` | NONE, REPEAT, ALTERNATE, HOLD | `NONE` | How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point |
 | `inv` | 0 or 1 | 0 | Turns the envelope upside down |
+| `beats` | 0 or 1 | 0 | Makes the times of the points thousandths of a beat instead of milliseconds |
 
 ### LFO
 
@@ -769,6 +784,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `singFine` | number, -50 to 50 | 0 | Tunes the singer, in cents |
 | `phrasing` | number, 0 to 100 | 80 | How much SINGER phrases as a person does |
 | `phraseAs` | whole number, 0 to 3 | 1 | As whom SINGER phrases: 0 a concert singer, 1 a folk singer, 2 patter, 3 a popular singer |
+| `mixed` | 0 or 1 | 0 | Makes a group of singers men and women, half and half |
 | `mangles` | list, 0 to 2 objects | empty | Mangles of the operator's own notes: see [Mangle](#mangle) |
 | `sync` | whole number, 0 to 4 | 0 | The operator that restarts this one: 0 none, 1 to 4 are A to D |
 | `ring` | whole number, 0 to 4 | 0 | The operator that rings this one: 0 none, 1 to 4 are A to D |
@@ -899,6 +915,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `made` | 0 or 1 | 0 | 1 when a clip put this pattern here. It goes when no part plays it |
 | `id` | whole number, 1 to 1,000,000,000 | 1 | A number for the clips cut from this pattern to name it by |
 | `spare` | 0 or 1 | 0 | 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are |
+| `wordsLeft` | text, up to 2000 characters | empty | Words that no note is left to sing. The lyrics editor shows them as left over. The engine does not read them |
 | `shaped` | object, open, or `null` | none | What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it |
 | `units` | object: a machine's id to its own `notes`, `lanes` and other fields of a pattern | none | What the drum machines in the track's rack play in this pattern. |
 

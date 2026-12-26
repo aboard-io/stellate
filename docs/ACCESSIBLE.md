@@ -9,12 +9,14 @@ STELLATE 88 has no surface made for a screen reader yet. This says what works no
 - **SPL makes a whole song with no screen.** `node tools/spl.js SONG.spl SONG.json` runs in a terminal and prints what the script says. Start with [the language guide](../ui/spl/README.md).
 - **Lessons, Acid, Pulse, Loss and the tutorials** are built from the Studio's own buttons, lists and sliders. In the loop studios the keys can place notes, move steps and draw curves.
 - **Documents** in the app are headings, text, boxes and buttons.
+- **The Studio's song can be made with the keyboard alone.** F6 goes round the parts of the window. The arrows go from place to place in the notes, and Enter writes one there and says so. Shift and the arrows make a clip longer or shorter. [All the keys](../ui/docs/ref/ref-keys.md).
 - **Less motion.** The pages follow the system's setting for reduced motion.
 
 ## What does not
 
 - **Pictures drawn as you work**, such as a waveform or an effect's shape, have a name but no reading of what they show.
-- **The timeline and the note editor** in the Studio are made for a pointer. No one has yet tried to make a song in it with VoiceOver, NVDA or JAWS, and there is no test for it.
+- **No one has yet made a song in the Studio with VoiceOver, NVDA or JAWS.** The keys have a test (`tests/browser/keyboard-song.mjs`), and a screen reader has none.
+- **Every clip is a stop of Tab.** In a long song, F6 is the quick way past them.
 
 ## The plan
 

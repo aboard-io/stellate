@@ -26035,6 +26035,13 @@
    ]
   },
   {
+   "id": "6322309372",
+   "text": "Press Show me to open the devices of the bass. While the song plays, hold the point on the Filter, which is Cutoff, and move it a long way left and back.",
+   "at": [
+    "tutorials/acid:81 map:ask"
+   ]
+  },
+  {
    "id": "6328176147",
    "text": "DSP Building Blocks",
    "at": [
@@ -33575,13 +33582,6 @@
    ]
   },
   {
-   "id": "7f41d66640",
-   "text": "Press Show me to open the devices of the bass. While the song plays, hold the point on the Filter, which is Bright, and move it a long way left and back.",
-   "at": [
-    "tutorials/acid:81 map:ask"
-   ]
-  },
-  {
    "id": "7f46bc9856",
    "text": "Until they meet",
    "at": [
@@ -40832,13 +40832,6 @@
    "text": "The 285 frequency shifter and balanced modulator. The shifter moves every partial of IN by SHIFT Hz, up at UP and",
    "at": [
     "libraries/west200-shapers:100 @module about"
-   ]
-  },
-  {
-   "id": "9972862f5a",
-   "text": "Bright is how much of the top gets through. Playing it by hand is the sound of acid house.",
-   "at": [
-    "tutorials/acid:84 map:recap"
    ]
   },
   {
@@ -51058,6 +51051,13 @@
    "text": "THE HATS' SHAPE",
    "at": [
     "courses/drums:65 phase(title)"
+   ]
+  },
+  {
+   "id": "c07f243ba4",
+   "text": "Cutoff is how much of the top gets through. Playing it by hand is the sound of acid house.",
+   "at": [
+    "tutorials/acid:84 map:recap"
    ]
   },
   {

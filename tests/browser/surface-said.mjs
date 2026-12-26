@@ -53,9 +53,11 @@ try {
       await p.evaluate(t => window.S88Surface.page.g.say(t), words);
       const q = await p.locator('.say').evaluate(e => {
         const r = e.getBoundingClientRect(), bar = document.querySelector('.bar').getBoundingClientRect();
-        return { role: e.getAttribute('role'), over: r.bottom - bar.bottom, out: e.scrollHeight - e.clientHeight, left: r.left, right: innerWidth - r.right };
+        return { over: r.bottom - bar.bottom, out: e.scrollHeight - e.clientHeight, left: r.left, right: innerWidth - r.right };
       });
-      assert.equal(q.role, 'status');
+      // (read aloud from the one element that is always there, and not twice)
+      await p.waitForFunction(t => document.querySelector('#s88-live[role=status]').textContent.endsWith(t), words);
+      assert.equal(await p.locator('.say[role=status]').count(), 0);
       assert.ok(q.over <= 0 && q.out <= 1 && q.left >= 0 && q.right >= 0, words + ': ' + JSON.stringify(q));
     }
     await p.locator('.say').click();
@@ -79,6 +81,12 @@ try {
     await run('room.open', { name: 'dj-decks' });
     await p.waitForFunction(() => document.body.classList.contains('roomed'));
     await p.waitForFunction(() => document.querySelector('.surface').closest('[inert], .rest'));
+    // The room has the keyboard, and Tab goes to the first thing in it, not to the top of the page.
+    if (width > 820) {
+      await p.waitForFunction(() => document.activeElement.matches('.nroom') && document.activeElement.querySelector('button'));
+      await p.keyboard.press('Tab');
+      assert.ok(await p.evaluate(() => document.activeElement.matches('.room .nroom *')));
+    }
     await run('go.arrange');
     await p.waitForFunction(() => !document.body.classList.contains('roomed') && document.querySelector('.surface, .draw').checkVisibility());
     await p.close();

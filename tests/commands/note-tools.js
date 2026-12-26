@@ -51,11 +51,6 @@ module.exports = (H, assert) => {
     C.exec('sub.resize', { k: 0, ...box, how: 'stretch' }); assert.deepStrictEqual(at(), [[1, 60, 1], [3, 64, 1], [15, 40, 1]]);
     const was = at(); for (let seed = 1; seed < 9; seed++) C.exec('sub.mutate', { k: 0, seed }); assert.strictEqual(list().length, 3); assert(list().filter(n => n.s < 4).every(n => n.n >= 60 && n.n <= 72)); assert.notDeepStrictEqual(show('n', 'v'), was); assert(list().some(n => n.s === 15 && n.n === 40)); C.exec('sub.dissolve', { k: 0 });
   };
-  T['note tools: a lyric runs on over the patterns in the order of the song'] = async () => {
-    const t = pitched(); on(t, [{ s: 0 }, { s: 4 }, { s: 8 }]); C.exec('words.flow', { text: 'one two', syl: [{ w: 'one' }, { w: 'two' }] });
-    const words = M.song.tracks[t].patterns.flatMap(p => p.notes.map(n => n.w)).filter(Boolean); assert(words.length >= 3); assert.strictEqual(M.song.tracks[t].lyric, 'one two'); assert.deepStrictEqual(new Set(words), new Set(['one', 'two']));
-    C.exec('words.flow', { text: '' }); assert(!M.song.tracks[t].patterns.some(p => p.notes.some(n => n.w)));
-  };
   T['note tools: the editor changes the song by commands alone'] = async () => {
     const src = fs.readFileSync(path.join(__dirname, '../../ui/daw-notes.js'), 'utf8'); assert(!/dispatch|\bedit\(|S88Ops/.test(src));
     for (const [, id] of src.matchAll(/(?:\brun0?|\bcan|\bit|\bb)\((?:'[^']*', )?'([a-z]+\.[A-Za-z]+)'/g)) assert(C.all().some(c => c.id === id), id);

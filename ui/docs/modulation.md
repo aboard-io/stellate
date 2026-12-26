@@ -32,10 +32,11 @@ Every sound has four LFOs. They stand beside it in the tab **Devices**, in the b
 
 To make an LFO move a control:
 
-1. Click the name of the track, and then the tab **Devices**.
-2. Click an LFO in the box **LFOs**.
-3. Choose its shape, and its length under **In time**. **Free** gives it a speed of its own.
-4. Click **LFO 1 moves…**, which has the number of the LFO, and choose a control.
+1. Click the name of the track.
+2. Click the tab **Devices**.
+3. Click an LFO in the box **LFOs**.
+4. Choose its shape, and its length under **In time**. **Free** gives it a speed of its own.
+5. Click the button **moves…**, which has the number of the LFO, and choose a control.
    The control appears under the LFO, with how far it moves. The cross beside it lets it go.
 
 You can also start at the control. Click it with the right button of the mouse, or hold your finger on it, and choose an LFO under **Moved by**.
@@ -52,7 +53,7 @@ To make a filter open and close once in each bar:
 2. Click the curve in the head of the track, or press A.
 3. Choose **Add an LFO…**.
    When the track has a line or an LFO already, this is in the menu of **Add automation** under it.
-4. Choose **Bright**.
+4. Choose **Cutoff**.
    The LFO appears under the track.
 5. Click the three dots of the LFO, and choose 1 bar under **In time**.
    The LFO now takes one bar.
@@ -97,12 +98,12 @@ To make a plucked sound:
    Its settings appear under the drawing.
 3. Drag **Attack** to the left.
    The note starts at once.
-4. Drag **Hold** down to 0.
+4. Drag **Sustain** down to 0.
    The note fades even while the key is held.
 5. Drag **Sweep** to the right in the box **Filter**.
    The filter opens at the start of each note and closes again.
 
-The box **Envelope** draws the same shapes, one for each voice. Drag a point of the drawing. Under **More** it has ready shapes, such as **Pluck** and **Swell**, and **Draw it in points**, which makes a line with up to 16 points.
+The box **Envelopes** has the same shapes, one for each voice, and the free one. Press the kind of one, such as **ADSR**, to choose another. There are also ready shapes, and a line that you draw with up to 16 points: see [Envelopes](envelopes.md).
 
 ## In SPL
 

@@ -23,7 +23,7 @@ To open the filter of a bass until the middle of the song:
 1. Click the name of the track.
 2. Click the curve in the head of the track, or press A.
    A menu shows what a line can move. When the track has a line already, click **Add automation** under it.
-3. Choose **Bright**.
+3. Choose **Cutoff**.
    A flat line appears under the track.
 4. Drag the first point down.
 5. Click the line high up, in the middle of the song.
@@ -41,7 +41,7 @@ Table: What a line can move
 | --- | --- |
 | **Level** | 0 to 100 |
 | **Pan** | Left to right |
-| **Bright**, **Edge** | 0 to 127 |
+| **Cutoff**, **Resonance** | 0 to 127 |
 | **Drive** | 0 to 127 |
 | **Length** | Shorter to longer |
 | The shared effects | How much of the track goes to each |
@@ -57,10 +57,10 @@ A line can move one drum and leave the others alone. To make the snare louder in
 
 1. Click the arrow in the head of the drum track.
    Each drum that the song plays gets a row under the track, with its level, **M**, **S** and its own curve.
-2. Click the curve in the row of the snare. On a phone, press the name of the drum, then **Automation of Snare**.
+2. Click the curve in the row of the snare. On a phone, the menu under the name of the drum has it as **Automation of** and the name.
 3. Choose **Level**, and draw the line.
 
-A drum has lines for **Level**, **Pan**, its sends, **Tune**, **Bright**, **Length**, **Drive** and **Grit**. The lines of the track itself still move the whole kit.
+A drum has lines for **Level**, **Pan**, its sends, **Tune**, **Cutoff**, **Length**, **Drive** and **Grit**. The lines of the track itself still move the whole kit.
 
 ### Hiding the lines
 

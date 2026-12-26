@@ -154,29 +154,7 @@ D.INSERT_TIP_0 = { OFF: 'No insert', 'TRANCE GATE': '16-step gate in time with t
 D.INSERT_TIP = {}; for (const t of D.INSERT_DEFS) D.INSERT_TIP[t.name] = D.INSERT_TIP_0[t.name] || D.sentence(t.help) || t.name;
 // ======================================================================= pictures of sound (docs/HIG.md 9: show it)
 // Each is a function a surface can plot: no drawing here. They are pictures to read at a glance, not measurements.
-// A filter's response: x 0..1 is 20 Hz to 20 kHz (even octaves), the answer 0..1 is -36 dB to +18 dB. By the type's
-// family (its name), the cutoff and resonance as the song holds them (0..127), SHAPE where the type has one.
-D.filterCurve = (type, cut = 64, res = 0, shape = 64) => {
-  const name = (D.FILTERS[type | 0] || 'OFF'), fc = 20 * Math.pow(1000, Math.max(0, Math.min(127, cut)) / 127), q = 0.6 + Math.max(0, Math.min(127, res)) / 127 * 9, sh = Math.max(0, Math.min(127, shape)) / 127;
-  const y = (/** @type {number} */ g) => Math.max(0, Math.min(1, (20 * Math.log10(Math.max(1e-4, g)) + 36) / 54));
-  const lp2 = (/** @type {number} */ r) => 1 / Math.sqrt((1 - r * r) * (1 - r * r) + (r / q) * (r / q)), lp1 = (/** @type {number} */ r) => 1 / Math.sqrt(1 + r * r);
-  const bp = (/** @type {number} */ r) => (r / q) * lp2(r) * Math.min(q, 2.5), peaks = (/** @type {number} */ f, /** @type {number[]} */ at, /** @type {number} */ w) => at.reduce((a, c) => a + Math.exp(-Math.pow(Math.log2(f / c) / w, 2)), 0.06);
-  /** @type {(f: number) => number} */
-  let g;
-  if (name === 'OFF') g = () => 1;
-  else if (/VOWEL|THROAT/.test(name)) { const V5 = [[730, 1090, 2440], [530, 1840, 2480], [270, 2290, 3010], [570, 840, 2410], [300, 870, 2240]], v = V5[Math.min(4, Math.floor(sh * 5))], k = fc / 632; g = f => peaks(f, v.map(c => c * k), 0.18 + 0.5 / q); }
-  else if (/COMB|FLANGE|RESONATOR|PHASER/.test(name)) { const neg = /-/.test(name), depth = 0.35 + 0.6 * (q / 9.6); g = f => { const c = Math.cos(Math.PI * f / fc * (name === 'PHASER' ? 0.5 : 2)); return 1 + depth * (neg ? -c : c) * (name === 'RESONATOR' ? Math.abs(c) : 1); }; }
-  else if (name === 'PEAK') g = f => 1 + (sh * 2 - 1) * 3 * Math.exp(-Math.pow(Math.log2(f / fc) * q / 2, 2));
-  else if (name === 'TILT') g = f => Math.pow(10, (sh * 2 - 1) * 0.6 * Math.max(-2, Math.min(2, Math.log2(f / fc) / 3)));
-  else if (/NOTCH/.test(name)) g = f => { const r = f / fc; return Math.abs(1 - r * r) * lp2(r); };
-  else if (/BAND/.test(name)) g = /24/.test(name) ? f => bp(f / fc) * bp(f / fc) : f => bp(f / fc);
-  else if (/HIGH/.test(name)) g = /24/.test(name) ? f => lp2(fc / f) * lp1(fc / f) * lp1(fc / f) : f => lp2(fc / f);
-  else if (/ 6$/.test(name)) g = f => lp1(f / fc);
-  else if (/12/.test(name)) g = f => lp2(f / fc);
-  else if (name === 'SLOPE') g = f => Math.pow(lp1(f / fc), sh * 4);
-  else g = f => lp2(f / fc) * lp1(f / fc) * lp1(f / fc); // (the ladders and the steep ones: 24 dB an octave)
-  return (/** @type {number} */ x) => y(g(20 * Math.pow(1000, Math.max(0, Math.min(1, x)))));
-};
+// (a filter's response, D.filterCurve, is in filter-curves.js)
 // a track's EQ as it bends the sound: x 0..1 is 20 Hz to 20 kHz, the answer -1..1 is -18 to +18 dB (a wave picture's
 // function), the engine's own response (M.eqCurve). e: the track's eq; off, a flat line.
 D.eqArt = e => { const f = M.eqCurve(e, M.sampleRate ? M.sampleRate() : 48000); return p => Math.max(-1, Math.min(1, f(20 * Math.pow(1000, p)) / 18)); };

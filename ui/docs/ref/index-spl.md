@@ -894,7 +894,9 @@ This index lists every function, library function, command and block word of SPL
 - [entry](lib-presets.md#entry), The presets library
 - [env](lib-racks.md#env), The racks library
 - [env.add](cmd-modulation.md#env-add), Envelope, LFO and modulation commands
+- [env.beats](cmd-modulation.md#env-beats), Envelope, LFO and modulation commands
 - [env.invert](cmd-modulation.md#env-invert), Envelope, LFO and modulation commands
+- [env.kind](cmd-modulation.md#env-kind), Envelope, LFO and modulation commands
 - [env.le](cmd-modulation.md#env-le), Envelope, LFO and modulation commands
 - [env.loop](cmd-modulation.md#env-loop), Envelope, LFO and modulation commands
 - [env.ls](cmd-modulation.md#env-ls), Envelope, LFO and modulation commands
@@ -999,6 +1001,7 @@ This index lists every function, library function, command and block word of SPL
 - [Filter](lib-euro-effects.md#filter), The euro-effects library
 - [filter.lay](cmd-modulation.md#filter-lay), Envelope, LFO and modulation commands
 - [filter.record](cmd-modulation.md#filter-record), Envelope, LFO and modulation commands
+- [filter.type](cmd-modulation.md#filter-type), Envelope, LFO and modulation commands
 - [filter.wander](cmd-modulation.md#filter-wander), Envelope, LFO and modulation commands
 - [filter1047](lib-matrix-sound.md#filter1047), The matrix-sound library
 - [filter291](lib-west200-shapers.md#filter291), The west200-shapers library
@@ -3645,8 +3648,11 @@ This index lists every function, library function, command and block word of SPL
 - [words.flow](cmd-words.md#words-flow), Lyric commands
 - [words.open](cmd-words.md#words-open), Lyric commands
 - [words.pron](cmd-words.md#words-pron), Lyric commands
+- [words.section](cmd-words.md#words-section), Lyric commands
 - [words.set](cmd-words.md#words-set), Lyric commands
+- [words.track](cmd-words.md#words-track), Lyric commands
 - [words.unpron](cmd-words.md#words-unpron), Lyric commands
+- [words.voices](cmd-words.md#words-voices), Lyric commands
 - [worn](lib-room.md#worn), The room library
 - [wrap](lib-cube.md#wrap), The cube library
 - [wrap_at](lib-lists.md#wrap-at), The lists library

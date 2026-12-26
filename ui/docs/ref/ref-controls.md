@@ -312,15 +312,12 @@ Table: Sound. Colour
 | **Crush** | 0 to 100 | Lowers the sample rate further. |
 | **Drift** | 0 to 100 | Lets the voices drift apart in pitch. |
 
-Table: Sound. Envelope
+Table: Sound. Envelopes
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Which envelope** | One for each voice | Chooses the envelope that you draw. |
-| **The drawing** | Points | Shows the envelope. Drag a point. The left and right arrows choose one, and with Shift they change its time. |
-| **Attack, decay, hold** | ON, OFF | Keeps the shape to four stages. |
-| **Pluck** | Button | Puts in a ready shape. Swell, Long tail, Pulse, Bounce and Stairs are others. |
-| **Draw it in points** | Button | Changes the four stages into points that you can add to. |
+| **The drawing** | Points | Shows one envelope on its line. Drag a point. |
+| **The kind, such as ADSR** | ADSR, DAHDSR, AD, Curved, Loop, MSEG | Opens the window of the envelope, to choose another kind or draw one. |
 
 Table: Sound. What moves what
 

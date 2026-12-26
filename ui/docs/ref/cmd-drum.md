@@ -790,6 +790,7 @@ pad.solo t=0 pad=0
 ```
 
 ```result
+song.tracks[0].solo: was 0, now 1
 song.tracks[0].padSolo: added 1
 ```
 

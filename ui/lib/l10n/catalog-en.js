@@ -1029,6 +1029,82 @@ controls-keys = Keyboard help
 controls-keys-help = Tab goes from the knobs to the steps and the pads. On a knob, the arrows turn it, Page Up and Page Down turn it ten times as far, and Home and End go to its two ends. On the steps and pads, the arrows move and Enter presses.
 controls-keys-more = [ and ] turn the page. M is the menu, Esc goes back up, W says where you are, and Space plays or stops.
 `,
+`envelope-title = Envelope
+envelope-choose = Kind of envelope: { $now }. Choose another
+envelope-kinds = Kinds
+envelope-starts = Shapes to start from
+envelope-which = Which envelope
+envelope-all-layers = Loudness, all layers
+envelope-loudness = Loudness
+envelope-free = Filter and free
+envelope-free-idle = It moves nothing yet. Turn up Sweep on the filter, or add a route from it.
+envelope-kind-adsr = ADSR
+envelope-about-adsr = Attack, decay, sustain, release
+envelope-kind-dahdsr = DAHDSR
+envelope-about-dahdsr = Waits, then holds its top
+envelope-kind-ad = AD
+envelope-about-ad = A hit: up, then away by itself
+envelope-kind-curve = Curved
+envelope-about-curve = ADSR with each part bent
+envelope-kind-loop = Loop
+envelope-about-loop = Goes round while a key is held
+envelope-kind-drawn = MSEG
+envelope-about-drawn = Drawn, with up to 16 points
+envelope-delay = Delay
+envelope-attack = Attack
+envelope-hold = Hold
+envelope-decay = Decay
+envelope-sustain = Sustain
+envelope-release = Release
+envelope-attack-bend = Attack bend
+envelope-decay-bend = Decay bend
+envelope-beats = { $value } beats
+envelope-point = Point { $index }
+envelope-point-of = Point { $index } of { $count }
+envelope-point-before = The point before
+envelope-point-after = The point after
+envelope-time = Time
+envelope-level = Level
+envelope-bend = Bend
+envelope-bend-of = Bend: { $name }
+envelope-add = Add a point
+envelope-add-here = Add a point here
+envelope-remove = Remove
+envelope-straight = Straighten
+envelope-key-up = Key up
+envelope-wait-here = Wait here
+envelope-loop-from = Loop from here
+envelope-loop-to = Loop to here
+envelope-in-beats = In beats
+envelope-grid = Snap to
+envelope-grid-off = Off
+envelope-upside-down = Upside down
+envelope-loop = Loop
+envelope-loop-none = None
+envelope-loop-repeat = Forwards
+envelope-loop-alternate = Back and forth
+envelope-loop-hold = Once, to the end
+envelope-start-pluck = Pluck
+envelope-start-about-pluck = A string, let go
+envelope-start-swell = Swell
+envelope-start-about-swell = Slow in, slow out
+envelope-start-tail30 = Long tail
+envelope-start-about-tail30 = Half a minute to silence
+envelope-start-pulse = Pulse
+envelope-start-about-pulse = Beats while held
+envelope-start-bounce = Bounce
+envelope-start-about-bounce = A ball, let fall
+envelope-start-clap = Clap
+envelope-start-about-clap = Three hits and a room
+envelope-start-reverse = Reverse
+envelope-start-about-reverse = Grows, then cut off
+envelope-start-sway = Sway
+envelope-start-about-sway = Back and forth, slowly
+envelope-start-duck = Duck
+envelope-start-about-duck = Dips and comes back
+envelope-start-stair = Stairs
+envelope-start-about-stair = Down in steps
+`,
 `fxface-preset = Preset
 fxface-as-it-starts = As it starts
 fxface-compare = Compare two versions
@@ -1152,6 +1228,157 @@ surgical-key = Choose a kick under Hears.
 surgical-wait = Waiting for the other track
 surgical-keys = Arrows adjust. Hold Space to hear this band. Delete flattens it.
 `,
+`shape-box-done = Done
+filter-title = Filter
+filter-choose = Filter type: { $now }. Choose another
+filter-types = Filter types
+filter-chain = The two filters
+filter-place-1 = Filter 1
+filter-place-2 = Filter 2
+filter-between = Between the two
+filter-on = On
+filter-off = Off
+filter-cutoff = Bright
+filter-edge = Edge
+filter-sweep = Sweep
+filter-sweep-about = How far each note's envelope moves the filter
+filter-follow = Follow
+filter-follow-about = High notes are brighter
+filter-push = Push
+filter-push-about = Louder or softer into the drive
+filter-drive = Drive
+filter-amount = Amount
+filter-family-low = Low-pass: takes the top away
+filter-family-high = High-pass: takes the bass away
+filter-family-band = Band-pass: keeps the middle
+filter-family-notch = Notch, peak and tilt
+filter-family-many = Several in one
+filter-family-comb = Comb, phase and resonator
+filter-family-voice = Voice
+filter-family-wild = Wild
+filter-jump-low = Low
+filter-jump-high = High
+filter-jump-band = Band
+filter-jump-notch = Notch
+filter-jump-many = Several
+filter-jump-comb = Comb
+filter-jump-voice = Voice
+filter-jump-wild = Wild
+filter-type-off = Off
+filter-about-off = The sound as it is
+filter-type-low-6 = Low 6
+filter-about-low-6 = A soft tone control
+filter-type-low-12 = Low 12
+filter-about-low-12 = Gentle and open
+filter-type-low-24 = Low 24
+filter-about-low-24 = Steep and round
+filter-type-acid-24 = Acid 24
+filter-about-acid-24 = Squelches on short notes
+filter-type-ladder-24 = Ladder 24
+filter-about-ladder-24 = Warm, every stage distorts
+filter-type-diode-24 = Diode 24
+filter-about-diode-24 = Rubbery, thin at the edge
+filter-type-ota-24 = OTA 24
+filter-about-ota-24 = Smooth, can keep its bass
+filter-type-clip-12 = Clip 12
+filter-about-clip-12 = Its edge is clipped, dirty
+filter-type-scream-12 = Scream 12
+filter-about-scream-12 = Howls when pushed
+filter-type-butter = Butter
+filter-about-butter = Clean and flat, 2 to 8 poles
+filter-type-ripple = Ripple
+filter-about-ripple = Steeper, with a slight wave
+filter-type-elliptic = Elliptic
+filter-about-elliptic = The steepest there is
+filter-type-slope = Slope
+filter-about-slope = Any steepness, 0 to 24 dB
+filter-type-lpg = LPG
+filter-about-lpg = A low-pass gate: a soft knock
+filter-type-led-12 = LED 12
+filter-about-led-12 = Fixed, an old computer's
+filter-type-high = High
+filter-about-high = Gentle, 12 dB
+filter-type-high-24 = High 24
+filter-about-high-24 = Steep and thin
+filter-type-band = Band
+filter-about-band = A wide band, 12 dB
+filter-type-band-24 = Band 24
+filter-about-band-24 = Narrow, like a telephone
+filter-type-dual-12 = Dual 12
+filter-about-dual-12 = A low cut and a high cut
+filter-type-notch = Notch
+filter-about-notch = Takes one place out
+filter-type-peak = Peak
+filter-about-peak = Lifts or dips one place
+filter-type-tilt = Tilt
+filter-about-tilt = Darker or brighter as a whole
+filter-type-pole-mix = Pole mix
+filter-about-pole-mix = Low, band, notch, then high
+filter-type-svf-morph = SVF morph
+filter-about-svf-morph = Low, notch, then high
+filter-type-svf-24 = SVF 24
+filter-about-svf-24 = Low, band, then high, steep
+filter-type-multi-12 = Multi 12
+filter-about-multi-12 = Low, band, then high, rough
+filter-type-chip-12 = Chip 12
+filter-about-chip-12 = Seven mixes, an 8-bit chip's
+filter-type-comb-plus = Comb +
+filter-about-comb-plus = Rings on a note, like a string
+filter-type-comb-minus = Comb −
+filter-about-comb-minus = Rings hollow, like a pipe
+filter-type-flange = Flange
+filter-about-flange = A jet passing over
+filter-type-phaser = Phaser
+filter-about-phaser = 2 to 12 stages, swirling
+filter-type-resonator = Resonator
+filter-about-resonator = String, bar, bell or drum
+filter-type-vowel = Vowel
+filter-about-vowel = Says A E I O U
+filter-type-throat = Throat
+filter-about-throat = Speaks U O I E A, fuller
+filter-type-fold-24 = Fold 24
+filter-about-fold-24 = Folds its own feedback
+filter-type-ring-24 = Ring 24
+filter-about-ring-24 = Metal in its feedback
+filter-type-chaos = Chaos
+filter-about-chaos = Two filters move each other
+filter-type-fm-cut = FM cut
+filter-about-fm-cut = Shaken by its own sound
+filter-type-crush-24 = Crush 24
+filter-about-crush-24 = Rough, few bits inside
+filter-shape-gain = Lift or dip
+filter-shape-tilt = Tilt
+filter-shape-poles = Steepness
+filter-shape-thin = Less bass
+filter-shape-bass = Keep bass
+filter-shape-mode = Mode
+filter-shape-morph = Morph
+filter-shape-clip = Clip
+filter-shape-high = Low cut
+filter-shape-vca = Loudness
+filter-shape-stages = Stages
+filter-shape-slope = Steepness
+filter-shape-vowel = Vowel
+filter-shape-damp = Damping
+filter-shape-mix = Mix
+filter-shape-ratios = Ratios
+filter-shape-ratio = Ratio
+filter-shape-fold = Fold
+filter-shape-depth = Depth
+filter-shape-crush = Crush
+filter-shape-led = LED stage
+filter-shape-ripple = Ripple
+filter-shape-stop = Depth
+filter-shape-scream = Scream
+filter-mix-low = Low
+filter-mix-band = Band
+filter-mix-high = High
+filter-mix-notch = Notch
+filter-mix-low-band = Low + band
+filter-mix-band-high = Band + high
+filter-mix-low-high = Low + high
+filter-mix-all = All
+`,
 `face-all-its-knobs = All its knobs
 face-all-of-it = All of it
 face-choose = Choose
@@ -1182,7 +1409,6 @@ neuron-a-wave-and-what-it-moves = A wave, and what it moves
 neuron-a-recording = Recording
 neuron-across-to-its-second-sound-up = Across to its second sound, up its body
 neuron-add = Add
-neuron-add-a-point = Add a point
 neuron-add-a-voice-and-blend-the = Add a voice, and blend the two here
 neuron-add-path = Path
 neuron-add-this-place = Add this place
@@ -1196,7 +1422,6 @@ neuron-amount = Amount
 neuron-another-sound = Another sound
 neuron-another-voice = Another voice
 neuron-another-walk = Another walk
-neuron-as-points-each-with-its-own = As points, each with its own time and level
 neuron-attack = Attack
 neuron-blend = Blend
 neuron-blend-of-the-voices = Blend of the voices
@@ -1218,10 +1443,6 @@ neuron-copies-apart = Copies apart
 neuron-count-places = { $count ->
     [one] { $count } place
    *[other] { $count } places
-    }
-neuron-count-points = { $count ->
-    [one] { $count } point
-   *[other] { $count } points
     }
 neuron-decay = Decay
 neuron-does-this-to = Does this to
@@ -1251,7 +1472,7 @@ neuron-goes-round = Goes round
 neuron-has-its-own-face = This sound is { $name }, which has a face of its own
 neuron-hear-it = Hear it
 neuron-high-notes-are-brighter = High notes are brighter
-neuron-hold = Hold
+neuron-hold = Sustain
 neuron-how-it-plays = How it plays
 neuron-how-much-of-it-is-let = How much of it is let through by
 neuron-how-much-of-the-top-you = How much of the top you hear
@@ -1263,7 +1484,6 @@ neuron-keep-it-as = Keep it as
 neuron-key-let-go = Key let go
 neuron-layers = Layers
 neuron-level = Level
-neuron-long-tail = Long tail
 neuron-loudness = Loudness
 neuron-morph = Morph
 neuron-movement = Movement
@@ -1292,8 +1512,6 @@ neuron-path-across = Path { $index } along { $axis }
 neuron-place = Place
 neuron-place-in = Place in { $name }
 neuron-place-number = Place { $index }
-neuron-points = Points
-neuron-ready-shapes = Ready shapes
 neuron-recipes = Recipes
 neuron-release = Release
 neuron-route = { $mode ->
@@ -1326,7 +1544,6 @@ neuron-sweep = Sweep
 neuron-take-away = Take away: { $label }
 neuron-take-it-away = Take it away
 neuron-take-it-out = Take it out
-neuron-take-one-away = Take one away
 neuron-take-the-last = Take the last
 neuron-take-the-path-away = Take the path away
 neuron-take-voice-out = Take voice { $index } out
@@ -4418,7 +4635,7 @@ daw-bars = { $value ->
     }
 daw-bass = Bass
 daw-before-the-effects = Before the effects
-daw-bright = Bright
+daw-bright = Cutoff
 daw-can-be-changed-alone = can be changed alone
 daw-change = Change { $name }
 daw-change-over-the-song = Change over the song…
@@ -4453,9 +4670,10 @@ daw-drive = Drive
 daw-drums = Drums
 daw-duplicate = Duplicate
 daw-each-sound-on-its-own = Each sound on its own
-daw-edge = Edge
+daw-edge = Resonance
 daw-effect-switch = { $effect } on
 daw-effect-switch-on-track = { $effect } on { $track }
+daw-effect-added = Added { $name }
 daw-every-console = Every console
 daw-everything = Everything
 daw-export = Export
@@ -4473,7 +4691,7 @@ daw-grit = Grit
 daw-hear-this-alone = Hear this alone
 daw-here-is-a-song-it-s = Here is a { $name } song. It’s yours to change
 daw-high-notes-are-brighter = High notes are brighter
-daw-hold = Hold
+daw-hold = Sustain
 daw-hold-a-move-while-the-song = Hold a move while the song plays. Let go and the song carries on in time.
 daw-hold-it-while-the-song-plays = { $value }, { $about }. Hold it while the song plays
 daw-how-far-from-the-grid-it = How far from the grid it strays
@@ -5433,9 +5651,9 @@ moves-add-a-wave = Add an LFO
 moves-all-through-the-song = All through the song
 moves-amount = Amount
 moves-builds-then-drops = Builds, then drops
-moves-can-bright = Bright
+moves-can-bright = Cutoff
 moves-can-drive = Drive
-moves-can-edge = Edge
+moves-can-edge = Resonance
 moves-can-loudness = Loudness
 moves-can-pitch = Pitch
 moves-can-place = Pan
@@ -5473,24 +5691,16 @@ moves-wave = LFO
 moves-which-cube = Cube
 moves-with-each-note = New with each note
 moving-add = Add
-moving-add-one-after = Add one after
 moving-all-of-it = All of it
 moving-begin-again-with = Begin again with
-moving-draw-it-in-points = Draw it in points
-moving-envelope = Envelope
-moving-envelope-left-and-right-choose-a = Envelope. Left and right choose a point; with Shift they
-    change its time, and up and down its level.
+moving-envelope = Envelopes
 moving-fewer = Fewer
-moving-free-envelope = Free envelope
-moving-from-here = From here
 moving-from-to = { $source } to { $target }
 moving-goes-back-to = Goes back to
 moving-goes-on-to-when-let-go = Goes on to, when let go
 moving-going-round = Going round
-moving-hold-here = Hold here
 moving-how-far = How far, { $what }
 moving-how-many-ticks = How many ticks
-moving-it-waits-here-while-the-key = It waits here while the key is down
 moving-kinds-envelopes = Envelopes
 moving-kinds-every-layer = Every layer
 moving-kinds-filter = Filter
@@ -5506,13 +5716,7 @@ moving-kinds-the-rack = The rack
 moving-kinds-the-singer = The singer
 moving-kinds-the-ticks = The ticks
 moving-kinds-the-waves = LFOs
-moving-layer = Layer
-moving-layer-named = { $name } { $index }
 moving-layer-number = Layer { $index }
-moving-loops-again-and-again = Again and again
-moving-loops-no = No
-moving-loops-stay-at-the-end = Stay at the end
-moving-loops-there-and-back = There and back
 moving-more = More…
 moving-more-to-move = More to move
 moving-no-tick = No
@@ -5525,22 +5729,8 @@ moving-nothing-moves-this-sound-by-itself = Nothing moves this sound by itself. 
     hand to move any setting.
 moving-only-as-much-as = Only as much as
 moving-only-as-much-as-for = Only as much as, for { $value }
-moving-point = Point { $index }
-moving-point-at = Point { $index }, { $time }, { $level }
-moving-point-attack = Attack { $time }
-moving-point-decay = Decay { $time }, hold { $level }
-moving-point-release = Release { $time }
-moving-points = Points
 moving-press-to-begin = Press to begin
 moving-remove = Remove { $what }
-moving-shape = Shape
-moving-shapes-attack-decay-hold = Attack, decay, hold
-moving-shapes-bounce = Bounce
-moving-shapes-long-tail = Long tail
-moving-shapes-pluck = Pluck
-moving-shapes-pulse = Pulse
-moving-shapes-stairs = Stairs
-moving-shapes-swell = Swell
 moving-src-a-step-lane = A step lane
 moving-src-chance = Chance
 moving-src-finger-slide = Finger slide
@@ -5570,7 +5760,6 @@ moving-start-pluck = Pluck
 moving-start-pulse-sweep = Pulse sweep
 moving-start-wave-bass = Wave bass
 moving-take-the-ticks-off = Take the ticks off
-moving-the-free-envelope-moves-nothing-until = The free envelope moves nothing until a route uses it.
 moving-tick = Tick { $index }
 moving-tick-by-tick = Tick by tick
 moving-ticks-bend = Bend
@@ -5582,13 +5771,10 @@ moving-ticks-level = Level
 moving-ticks-notes = Notes
 moving-ticks-pulse-width = Pulse width
 moving-ticks-tone-or-noise = Tone or noise
-moving-to-here = To here
-moving-upside-down = Upside down
 moving-wave = LFO { $index }
 moving-what-it-moves = What it moves
 moving-what-moves-it = What moves it
 moving-what-moves-what = What moves what
-moving-which-envelope = Which envelope
 moving-which-ticks = Which ticks
 notes-a-value-for-each-cell-drag = { $name }, a value for each cell. Drag across it to draw
 notes-add-notes-here = Add notes here
@@ -5620,7 +5806,23 @@ notes-fill-window = Fill the window with the notes
 notes-fit = Fit
 notes-glue = Glue
 notes-glue-help = Press a note to join it to the next one
-notes-grid-help = { $grid }. Number keys choose a tool. Arrows move what is selected, Delete removes it.
+notes-grid-help = { $grid }. The arrows move from place to place. Enter writes a note, or takes hold of the one there; then the arrows move it. Delete removes it, and Escape lets go. Square brackets make it shorter or longer. Number keys choose a tool.
+notes-place = { $name }, bar { $bar }, beat { $beat }{ $step ->
+        [1] {""}
+       *[other] , step { $step }
+    }. { $what ->
+        [written] Written
+        [gone] Removed
+        [chosen] Chosen, { $steps ->
+            [one] one step long
+           *[other] { $steps } steps long
+        }
+        [note] { $steps ->
+            [one] A note, one step long
+           *[other] A note, { $steps } steps long
+        }
+       *[empty] Empty
+    }
 notes-half-beat = Half beat
 notes-hear-it-and-choose-its-row = Hear it, and choose its row
 notes-how-loud-each-one-is = How loud each one is
@@ -6081,9 +6283,9 @@ rows-video = Video
 rows-video-scene = Video scene { $index }, { $name }
 rows-waves = LFOs
 rows-waves-under-each-sound = LFOs, under each sound
-rows-what-bright = Bright
+rows-what-bright = Cutoff
 rows-what-drive = Drive
-rows-what-edge = Edge
+rows-what-edge = Resonance
 rows-what-high = High
 rows-what-length = Length
 rows-what-level = Level
@@ -9604,6 +9806,7 @@ track-pan = Pan
 track-pan-of = Pan of { $name }
 track-played-drums = Show only the drums that play
 track-press-to-go-there = Press or drag to go to a bar
+track-where-it-plays = Where the song is
 track-return = Return
 track-silent = Silent
 track-volume = Volume
@@ -14533,10 +14736,8 @@ tree-zoom = Zoom
 `,
 `voice-all-tunings = All tunings
 voice-any-channel = Any
-voice-apply-lyrics = Apply
 voice-as-large-as-the-page = As large as the page
 voice-as-my-own = As my own
-voice-clear-lyrics = Clear
 voice-converter = Converter
 voice-converter-named = Converter { $name }
 voice-drag-it = Drag it
@@ -14569,8 +14770,6 @@ voice-lang-la = Church Latin
 voice-lang-pt = Portuguese
 voice-limit = { $name } { $value }
 voice-limits = Limits on the song
-voice-lyric-placeholder = Type lyrics, spaces or hyphens…
-voice-lyrics = Lyrics
 voice-midi-channel = MIDI channel
 voice-my-own = My own
 voice-nothing = Nothing
@@ -14587,7 +14786,6 @@ voice-play-this-sound-from-every-key = Play this sound from every key, then drag
 voice-plays = Plays
 voice-shape-drum = Shape this drum
 voice-shape-it = Edit sound
-voice-singer-choir = The Singer sings alone. With more than one, an older voice sings.
 voice-singer-load = Try again
 voice-singer-loading = The Singer is loading. Until then an older voice sings.
 voice-singer-missing = The Singer did not load, so an older voice sings.
@@ -14599,6 +14797,100 @@ voice-tuning = Tuning
 voice-up-or-down = Up or down
 voice-which-keys-play-what = Which keys play what
 voice-whole-sound = Instrument
+voice-lyrics = Lyrics
+voice-section-at = { $name }, bar { $bar }
+voice-bar = Bar { $bar }
+voice-no-words = No words yet
+voice-bars = Bars { $bars }
+voice-no-notes-here = No notes here
+voice-add-notes = Add notes
+voice-same-as = Same as { $name }
+voice-words-left = { $count ->
+    [one] { $count } syllable left over
+   *[other] { $count } syllables left over
+}
+voice-notes-hold = { $count ->
+    [one] { $count } note holds
+   *[other] { $count } notes hold
+}
+voice-notes-silent = { $count ->
+    [one] { $count } note silent
+   *[other] { $count } notes silent
+}
+voice-words-of = The words of { $name }
+voice-type-words = Type the words. A hyphen divides one: ri-ver
+voice-notes-wait = { $count ->
+    [one] There is { $count } note to sing.
+   *[other] There are { $count } notes to sing.
+}
+voice-notes-have-words = { $count ->
+    [one] { $words } of { $count } note has a syllable.
+   *[other] { $words } of { $count } notes have a syllable.
+}
+voice-the-rest = { $count ->
+    [one] The last note
+   *[other] The last { $count } notes
+}
+voice-hold = Hold
+voice-silent = Silent
+voice-left-over = No note for:
+voice-put-on-notes = Put them on the new notes
+voice-same-notes = Also sung in { $names }. What you type changes there too.
+voice-own-words = Give it words of its own
+voice-own-words-about = Makes a copy of the notes for this section, so that its words can differ
+voice-own-words-now = { $name } has notes and words of its own now.
+voice-show-notes = Show the notes
+voice-whole-lyric = Whole lyric
+voice-whole-lyric-about = A verse for each section that has notes, with an empty line between. A section that repeats sings the same words, so write it once.
+voice-whole-lyric-example = First verse goes here
+    
+    Then the chorus
+voice-cancel = Cancel
+voice-put-in = Apply
+voice-verses-put = { $count ->
+    [one] { $count } verse is in its section.
+   *[other] { $count } verses are in their sections.
+}
+voice-follows = This track follows { $name }. Edit the notes and words there, and it changes too.
+voice-go-to = Go to { $name }
+voice-more-than-one = More than one voice
+voice-how-together = Together
+voice-how-double = Double
+voice-how-echo = Echo
+voice-how-top = Top note only
+voice-how-hum = Hum
+voice-together-about = Every note of a chord sings the same syllable, a singer for each.
+voice-top-about = The highest note is sung. The notes under it stay, and are silent.
+voice-double-about = Two singers on the same line, never quite together.
+voice-second-singer = The second singer
+voice-same-note = Same note
+voice-an-octave = An octave apart
+voice-echo-about = The same words again, later, on the track { $name }.
+voice-later-by = Later by
+voice-beats = { $count ->
+    [one] { $count } beat
+   *[other] { $count } beats
+}
+voice-echo-loses = { $count ->
+    [one] { $count } note near the end of a section is not repeated.
+   *[other] { $count } notes near the end of a section are not repeated.
+}
+voice-hum-about = The highest note has the words. The notes under it hum on the track { $name }.
+voice-hum-on = What they hum
+voice-hum-oo = Ooh
+voice-hum-ah = Ah
+voice-two-tracks = Different words at the same time need two tracks.
+voice-make-second = Make a second track
+voice-words = Words
+voice-words-under = The words under the notes
+voice-press-for-words = Press here to type the words
+voice-word-here = The word on this note
+voice-word-tip = A space or a hyphen goes on to the next note
+voice-type-word = Type its word
+voice-no-more-notes = There are no more notes to sing
+voice-draw-first = Draw some notes first, then type their words
+voice-note-hums = hums
+voice-note-silent = silent
 `
 ];
 if (typeof module !== 'undefined' && module.exports) module.exports = files;
