@@ -10,7 +10,7 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 
 /** someone with a page of their own, who does lessons one after another */
 function beginner() {
-  let page, glass, says = '';
+  let page, glass, says = '', told = false;
   const k = id => page.locator(`[data-k="${id}"]:visible`).first();
   const rest = ms => page.waitForTimeout(ms);
 
@@ -123,7 +123,9 @@ function beginner() {
   /** a phone has less room over the notes: this is in the menu of the length */
   const different = async () => {
     if (await k('different').isVisible()) return press('Make this one different', k('different'));
-    await open('the length', k('length'));
+    // (a lesson says once where it is on a phone)
+    if (!told) { assert.ok(says.includes('menu of the length'), 'the text does not say where it is on a phone: ' + says); told = true; }
+    await go(k('length')); await rest(200);
     await choose('Make this one different');
   };
   const row = async (name, item) => {
@@ -197,7 +199,7 @@ function beginner() {
       ['Hear the original drop', hear(3, 5)],
       ['Soften the opening kicks', async () => {
         await open('the kick name', k('row0'));
-        assert.match(says, /Velocity, below the grid/); assert.match(await page.locator('.nelh').innerText(), /Velocity/);
+        assert.match(says, /Velocity below the grid/); assert.match(await page.locator('.nelh').innerText(), /Velocity/);
         const b = await k('loud').boundingBox(), y = b.y + b.height / 2;
         for (const s of eight) { const [x] = await at(s, 1); await drag([x, y], [x + 8, y]); }
       }, '[data-k=loud]'],
@@ -242,7 +244,7 @@ function beginner() {
         const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Cutoff/);
         await go(k('play')); await rest(600); await spot(knob, 'Cutoff'); // (the devices are drawn again as the song starts)
         const b = await knob.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
-        assert.match(says, /which is Cutoff/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
+        assert.match(says, /the Cutoff point/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
       }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['Copy the first part', parts(1), add],
       ['Vary the bass ending', async () => { await different(); await tap([15], 40); }, '[data-k=different]'],
