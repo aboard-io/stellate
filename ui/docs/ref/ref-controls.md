@@ -576,25 +576,21 @@ Table: Notes
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Tools** | Pointer, Pencil, Brush, Eraser, Scissors, Glue, Loudness | Chooses what a drag does. Keys 1 to 7 choose them. |
-| **Snap** | Bar, Beat, Half beat, Step, Off | Sets the grid that a note moves on. |
-| **Rows** | All, In the key, In use | Shows every note, the notes of the scale, or the notes that the pattern uses. |
+| **Tools** | Select, Pencil, Brush, Eraser, Scissors, Glue, Velocity | Chooses what a press and a drag do on the empty grid. Keys 1 to 7 choose them. |
+| **Record** | ON, OFF | Records what you play, after a bar is counted. |
+| **Step** | ON, OFF | Writes what you play one step at a time. |
+| **Keys** | ON, OFF | Shows the keys, and lets the letters of the computer play them. |
+| **Snap** | Bar, Beat, Half beat, Triplets, Step, Half step, Off | Sets the grid that a note moves on. |
 | **Zoom** | Zoom out, Zoom in, Fit | Shows more or fewer steps of the pattern. |
-| **Pattern length** | 1, 2 or 4 bars | Sets how long the pattern is before it repeats. |
-| **Double** | Button | Makes the pattern twice as long, with the notes again in the second half. |
+| **Pattern length** | 1, 2 or 4 bars, Twice as long | Sets how long the pattern is before it repeats. Twice as long has the notes again in the second half. |
 | **Make this one different** | Button | Gives the chosen part notes of its own, when other parts play the same ones. |
-| **More** | Button | Opens the changes that you can make to these notes, and Less closes them. |
+| **Transforms** | ON, OFF | Opens the changes that go bar by bar. |
+| **Rules** | ON, OFF | Opens the rules and lanes that change what plays. |
+| **SUB** | ON, OFF | Opens the boxes of notes that differ each time round. |
 | **The notes** | Grid | Shows the notes. The arrows move the chosen ones, and Delete takes them out. |
-| **How loud each one is** | Lane | Shows a line for each note. Drag it up or down. |
+| **Velocity** | Lane | Shows a line for each note. Drag it up or down. |
 
-Table: Notes. More for these notes
-
-| Control | Range | Function |
-| --- | --- | --- |
-| **More for these notes** | Change, Transforms, As it plays, Subs | Chooses what stands in the panel at the right. |
-| **Score** | Button | Opens the Score room with these notes. |
-
-Table: Notes. Change: in time
+Table: Notes. Time
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -605,7 +601,7 @@ Table: Notes. Change: in time
 | **Twice as fast** | Button | Halves the length of the pattern. |
 | **Twice as slow** | Button | Doubles the length of the pattern. |
 
-Table: Notes. Change: in pitch
+Table: Notes. Pitch
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -614,8 +610,9 @@ Table: Notes. Change: in pitch
 | **Octave down** | Button | Moves the notes down one octave. |
 | **Octave up** | Button | Moves the notes up one octave. |
 | **Upside down** | Button | Turns high notes low and low notes high. |
+| **The pencil writes** | One note, Triad, Seventh, Suspended, Open, Octave, Power | Sets what one press of the Pencil writes. |
 
-Table: Notes. Change: in loudness
+Table: Notes. Velocity
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -623,12 +620,21 @@ Table: Notes. Change: in loudness
 | **Fade** | Button | Makes the notes go from loud to quiet. |
 | **Up and back** | Button | Makes the notes louder to the middle, and quiet again. |
 | **All the same** | Button | Gives every note the same loudness. |
+| **Louder** | Button | Makes the notes louder by the same amount. |
+| **Softer** | Button | Makes the notes softer by the same amount. |
 
-Table: Notes. Change: one bar, going round
+Table: Notes. The menu of the length
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Bar** | Button | Repeats this bar over the whole pattern. |
+
+Table: Notes. View
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Rows** | All, In the key, In use | Shows every note, the notes of the scale, or the notes that the pattern uses. |
+| **These notes as sheet music** | Button | Opens the Score room with these notes. |
 
 ## Notes, for drums
 
@@ -642,16 +648,16 @@ Table: Notes, for drums
 | --- | --- | --- |
 | **A pad** | ON, OFF | Plays the drum, and chooses its row. |
 | **Fill, shift or clear** | Menu | Fills the row of this drum, moves it by a step, or clears it. |
-| **The grid** | Cells | Holds a hit where a cell is lit. Press a cell to put one in or to take it out. |
+| **The grid** | Cells | Holds a hit where a cell is lit. The Pencil puts one in, and a double press takes it out. |
 
-Table: Notes, for drums. More for these notes, for the chosen drum
+Table: Notes, for drums. Time, for the chosen drum
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Hits, spread evenly** | 0 to 32 | Puts this many hits in the row, as evenly as they go. |
 | **Steps before it repeats** | 1 to 32 | Sets the length that the hits are spread over. |
 
-Table: Notes, for drums. More for these notes
+Table: Notes, for drums. View
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -691,19 +697,19 @@ Table: Notes: Transforms. Put on whole
 | **Put on whole** | Time, Pitch, Order, Shape | Chooses a group of ready changes. |
 | **A change** | Button | Puts one ready change on the whole pattern, such as Legato, Half speed or Dotted. |
 
-## Notes: As it plays
+## Notes: Rules
 
 A lane here moves a control of the sound while the pattern plays, step by step.
 
 Open it at [`#t1.notes`](#t1.notes).
 
-Table: Notes: As it plays. Rules
+Table: Notes: Rules. Rules
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **Add a rule** | Button | Adds a rule that changes the notes as they play. |
 
-Table: Notes: As it plays. A setting, step by step
+Table: Notes: Rules. A setting, step by step
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -721,20 +727,20 @@ Table: Notes: As it plays. A setting, step by step
 | **This lane on** | ON, OFF | Turns the lane off and keeps what it holds. |
 | **Remove** | Button | Takes the lane out. |
 
-## Notes: Subs
+## Notes: SUB
 
 A sub is a box round some of the notes. It plays inside the pattern, and it can play in another way each time round.
 
 Open it at [`#t1.notes`](#t1.notes).
 
-Table: Notes: Subs. Subs
+Table: Notes: SUB. Subs
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **A sub** | ON, OFF | Chooses the box. |
 | **Draw a box** | Button | Lets you drag a box round some notes. |
 
-Table: Notes: Subs. The chosen sub
+Table: Notes: SUB. The chosen sub
 
 | Control | Range | Function |
 | --- | --- | --- |
@@ -742,7 +748,7 @@ Table: Notes: Subs. The chosen sub
 | **Change a few** | Button | Moves some notes and changes the loudness of some. |
 | **Make it plain notes** | Button | Keeps what plays, and takes the box away. |
 
-Table: Notes: Subs. Each time round
+Table: Notes: SUB. Each time round
 
 | Control | Range | Function |
 | --- | --- | --- |

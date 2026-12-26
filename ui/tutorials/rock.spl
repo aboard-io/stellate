@@ -112,7 +112,7 @@ let tutorial = {
     {
       goal: "Hold the guitar back",
       why: "Drums and bass alone already say what song this is. The listener hears a space where the guitar should be, and leans in.",
-      ask: "Press Show me for the guitar in part 1. Press Make this one different (on a phone it is under ⋯), so part 2 keeps its riff. Then press each note, and Remove. The button below clears them all.",
+      ask: "Press Show me for the guitar in part 1. Press Make this one different (on a phone it is in the menu of the length), so part 2 keeps its riff. Then press each note, and Remove. The button below clears them all.",
       at: "notes 1 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 3, silent: true}, {part: 2, track: 3, silent: false}],
       do: {say: "Clear them for me", own: true, notes: []},

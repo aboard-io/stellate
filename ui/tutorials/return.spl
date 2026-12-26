@@ -52,7 +52,7 @@ let tutorial = {
     {
       goal: "The first voice rests",
       why: "Taking away is as strong as adding. When the piano is missing, the listener hears its place, and waits.",
-      ask: "Press Show me for Keys in part 2. Press Make this one different (on a phone it is under ⋯). Then press the note, and Remove.",
+      ask: "Press Show me for Keys in part 2. Press Make this one different (on a phone it is in the menu of the length). Then press the note, and Remove.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 3, silent: false}, {part: 2, track: 3, silent: true}, {part: 2, track: 4, silent: false}],
       do: {say: "Do it for me", own: true, notes: []},

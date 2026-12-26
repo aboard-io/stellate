@@ -233,7 +233,7 @@
    "keys": [
     [
      "1 to 7",
-     "Choose a tool: Pointer, Pencil, Brush, Eraser, Scissors, Glue, Loudness. Drums have no Scissors and no Glue."
+     "Choose a tool: Select, Pencil, Brush, Eraser, Scissors, Glue, Velocity. Drums have no Scissors and no Glue."
     ],
     [
      "Arrows, with no note chosen",
@@ -284,8 +284,20 @@
      "Puts in a copy after them."
     ],
     [
-     "Command or Control while you drag",
-     "Changes the Pointer into the Pencil, and the Pencil into the Pointer."
+     "Shift while you click a note",
+     "Adds it to the chosen ones, or lets it go."
+    ],
+    [
+     "Shift while you drag a note",
+     "Keeps it in time or in pitch."
+    ],
+    [
+     "Command or Control while you drag a note",
+     "Moves it off the grid."
+    ],
+    [
+     "Command or Control while you drag on the empty grid",
+     "Draws a box, whichever tool you hold."
     ],
     [
      "Alt while you drag",
@@ -295,7 +307,7 @@
   },
   {
    "title": "Playing from the keys",
-   "about": "These keys play the chosen track while **Play from the keys** is on in the Perform tab.",
+   "about": "These keys play the chosen track while **Play from the keys** is on in the Perform tab, or **Keys** in the note editor. No other shortcut has a letter then.",
    "keys": [
     [
      "A S D F G H J K L",
@@ -310,8 +322,42 @@
      "Move the keys one octave down or up."
     ],
     [
+     "C, V",
+     "Make the letters play softer or louder."
+    ],
+    [
      "`Q` to `I`, `A` to `K`",
      "Play the pads, on a drum track."
+    ]
+   ]
+  },
+  {
+   "title": "Step",
+   "about": "These keys work while **Step** is on in the note editor.",
+   "keys": [
+    [
+     "A key that plays a note",
+     "Writes it at the red line, which moves on when you let go."
+    ],
+    [
+     "Space",
+     "Leaves a step empty."
+    ],
+    [
+     "Enter",
+     "Holds the last note through one more step."
+    ],
+    [
+     "Backspace",
+     "Takes back the last step."
+    ],
+    [
+     "Left, Right",
+     "Move the red line."
+    ],
+    [
+     "Escape",
+     "Turns Step off."
     ]
    ]
   },

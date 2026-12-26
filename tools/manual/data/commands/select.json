@@ -144,14 +144,17 @@
    ]
   },
   "sel.paste": {
-   "about": "Adds the copied notes after the selected ones, or at the playhead while the song plays, and selects them. With no selection and the song stopped, they start at step 0.",
+   "about": "Adds the copied notes at the step `at` and selects them. Without `at`, they go after the selected notes, or at the playhead while the song plays. With no selection and the song stopped, they start at step 0.",
    "errors": "`COPY SOME NOTES FIRST` when nothing was copied. `NO ROOM AFTER THE SELECTION` when they do not fit: clear the selection with `sel.none`. Drum hits paste only into a drum track, and notes only into a melodic one",
    "example": "track.select t=2\nphrase.put text=\"[c4 eb g c5]\"\nsel.all\nsel.copy\npattern.new\nsel.paste",
    "see": [
     "sel.copy",
     "sel.cut",
     "sel.dup"
-   ]
+   ],
+   "args": {
+    "at": "The step where the first copied note goes, counted from 0."
+   }
   },
   "sel.quantize": {
    "about": "Puts each selected note exactly on its step, and makes its length a whole number of steps.",
@@ -532,6 +535,76 @@
    "see": [
     "sub.add",
     "sub.resize"
+   ]
+  },
+  "sel.repeat": {
+   "about": "Plays each selected note again and again.",
+   "args": {
+    "every": "How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second.",
+    "to": "How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern.",
+    "shape": "The velocity from the first to the last: `LEVEL`, `RISING` or `FALLING`."
+   },
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 8}]\nsel.all\nsel.repeat every=2 to=\"NOTE\" shape=\"RISING\"",
+   "see": [
+    "sel.arp",
+    "note.edit",
+    "notes#the-menu-of-a-note"
+   ]
+  },
+  "sel.arp": {
+   "about": "Plays the selected notes one after another in place of together. One note alone takes the chord that the song has there.",
+   "args": {
+    "every": "How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second.",
+    "way": "The order: `UP`, `DOWN`, `UP DOWN`, `PLAYED` or `RANDOM`.",
+    "octaves": "How many octaves it goes through.",
+    "to": "How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern.",
+    "seed": "A whole number that decides a random order. The same number gives the same order."
+   },
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 8}, {s: 0, n: 64, l: 8}, {s: 0, n: 67, l: 8}]\nsel.all\nsel.arp every=1 way=\"UP DOWN\"",
+   "see": [
+    "note.arp",
+    "sel.repeat",
+    "notes#the-menu-of-a-note"
+   ]
+  },
+  "sel.chord": {
+   "about": "Makes a chord of each selected note, with the notes that the scale of the song has over it.",
+   "args": {
+    "shape": "The kind of chord, as in `roll.chord`."
+   },
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 8}]\nsel.all\nsel.chord shape=\"TRIAD\"",
+   "see": [
+    "note.chord",
+    "sel.strum"
+   ]
+  },
+  "sel.strum": {
+   "about": "Starts the notes of each selected chord a little after one another, as a hand plays strings.",
+   "args": {
+    "by": "The time between two notes, in hundredths of a step. Above 0 the lowest note is first, and below 0 the highest."
+   },
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 8}, {s: 0, n: 64, l: 8}, {s: 0, n: 67, l: 8}]\nsel.all\nsel.strum by=15",
+   "see": [
+    "sel.chord",
+    "sel.nudge"
+   ]
+  },
+  "sel.louder": {
+   "about": "Makes every selected note louder or softer by the same amount.",
+   "args": {
+    "by": "What is added to the velocity. A negative number makes the notes softer."
+   },
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 8}]\nsel.all\nsel.louder by=-20",
+   "see": [
+    "sel.velocity"
+   ]
+  },
+  "sel.slide": {
+   "about": "Holds each selected note until the next one starts, and glides into it. Run it again to take the slide off.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 2}, {s: 4, n: 67, l: 4}]\nsel.all\nsel.slide",
+   "see": [
+    "step.slide",
+    "sel.legato"
    ]
   }
  }

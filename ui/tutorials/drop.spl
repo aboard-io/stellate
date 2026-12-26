@@ -48,7 +48,7 @@ let tutorial = {
     {
       goal: "Take out the bass",
       why: "Low sounds carry the weight. Take them away and the floor goes from under the dancers, even if nothing else gets quieter.",
-      ask: "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is under ⋯). Press the bass note, then Remove.",
+      ask: "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is in the menu of the length). Press the bass note, then Remove.",
       at: "notes 2 2", focus: ["tab:clip", "notes", "only"],
       check: [{part: 1, track: 2, silent: false}, {part: 2, track: 2, silent: true}, {part: 3, track: 2, silent: false}],
       do: {say: "Do it for me", own: true, notes: []},

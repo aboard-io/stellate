@@ -59,7 +59,7 @@ try {
   assert.equal(await front(), `t${t}.notes`, 'a press on a clip opens its notes');
   const count = () => p.evaluate(t => S88.song.tracks[t].patterns.reduce((n, q) => n + q.notes.length, 0), t), had = await count();
   const roll = await p.locator('.roll.ne [data-k=roll]').boundingBox();
-  for (let i = 0; i < 8 && await count() === had; ++i) { await p.mouse.dblclick(Math.min(1300, roll.x + 90 + i * 57), Math.max(200, Math.min(700, roll.y + 60 + i * 23))); await p.waitForTimeout(250); }
+  for (let i = 0; i < 8 && await count() === had; ++i) { await p.mouse.click(Math.min(1300, roll.x + 90 + i * 57), Math.max(270 + i * 15, Math.min(700, roll.y + 60 + i * 23))); await p.waitForTimeout(250); }
   assert(await count() > had, 'a note is drawn');
   await shot('notes');
   await out(whole, 'the notes');

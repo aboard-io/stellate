@@ -238,7 +238,7 @@
    ]
   },
   "note.add": {
-   "about": "Adds one or more notes to the pattern shown now. The notes that are there stay, unless `mono` is `true`.",
+   "about": "Adds one or more notes to the pattern shown now. A new note cuts short an earlier one on the same key, or takes its place when both start together. The other notes stay, unless `mono` is `true`.",
    "args": {
     "notes": "The notes: a list of maps. Each needs `s`, 0 to 255, and `n`, 0 to 127. `l` is 1 and `v` is 100 when they are left out.",
     "mono": "`true` first removes the notes that start on the step of the first new note. Without it, nothing is removed.",
@@ -884,6 +884,24 @@
    "see": [
     "step.accent",
     "note.add"
+   ]
+  },
+  "note.arp": {
+   "about": "Writes the chord that the song has at a step, one note at a time, from a given key up.",
+   "args": {
+    "s": "The first step, counted from 0.",
+    "n": "The key to start from: the lowest note is the first one of the chord at or above it.",
+    "every": "How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second.",
+    "way": "The order: `UP`, `DOWN`, `UP DOWN`, `PLAYED` or `RANDOM`.",
+    "octaves": "How many octaves it goes through.",
+    "to": "How far it goes on: `BAR`, the end of the bar, or `PART`, the end of the pattern.",
+    "seed": "A whole number that decides a random order.",
+    "v": "The velocity of the notes, 1 to 127."
+   },
+   "example": "track.select t=2\nnote.arp s=0 n=60 every=1",
+   "see": [
+    "sel.arp",
+    "note.chord"
    ]
   }
  }

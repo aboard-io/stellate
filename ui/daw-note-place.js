@@ -117,12 +117,16 @@ window.S88DawNotePlace = (g, pitchesAt) => {
     x.front();
     if (key(x, grid, e)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
+  // (a press takes the keyboard along with it, and the grid must not move under it: only a key brings the place into sight)
+  let byHand = false;
+  addEventListener('pointerdown', () => { byHand = true; }, true);
+  addEventListener('keydown', () => { byHand = false; }, true);
   for (const kind of ['focusin', 'focusout']) addEventListener(kind, e => {
     const grid = gridOf(e), x = grid && grids.get(grid);
     if (!x) return;
     // (the page made again puts the keyboard back in it: that is no arrival)
     requestAnimationFrame(() => { if (grid.isConnected) x.redraw(); });
-    if (kind === 'focusin' && e.relatedTarget && grid.matches(':focus-visible')) { show(x, grid); say(x); }
+    if (kind === 'focusin' && !byHand && e.relatedTarget && grid.matches(':focus-visible')) { show(x, grid); say(x); }
   });
   /** a note is let go of with Escape: the place is where it was */
   const follow = x => { const n = x.pat().notes[x.sel()[0]]; if (n) places[id(x)] = { s: Math.floor(n.s), n: n.n }; };

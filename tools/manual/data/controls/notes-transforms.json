@@ -4,7 +4,6 @@
  "address": "#t1.notes",
  "do": [
   "click:Verse, part 3",
-  "click:More",
   "click:Transforms"
  ],
  "in": "[data-in=work] .body",

@@ -91,11 +91,10 @@ To draw a lane by hand:
 
 1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
-3. Click the tab **Clip**, and press **More**.
-4. Press **As it plays**.
-5. Choose a setting in the menu under **A setting, step by step**.
+3. Click the tab **Clip**, and press **Rules**.
+4. Choose a setting in the menu under **A setting, step by step**.
    The lane appears under the notes, in place of the loudness.
-6. Drag across the lane.
+5. Drag across the lane.
    Each step takes the height of the pointer.
 
 **Between steps** sets how one value goes to the next, and **Goes round** what happens at the end. **Steps** sets the length of the lane, which can differ from the length of the pattern.

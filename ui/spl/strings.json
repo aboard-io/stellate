@@ -1643,13 +1643,6 @@
    ]
   },
   {
-   "id": "06bb9ceaf3",
-   "text": "Press ⋯ over the notes, then Transforms, then Slide. Draw a bar up in the lane under the notes, below a beat where the line jumps. It slides the notes of that beat.",
-   "at": [
-    "tutorials/acid:81 map:ask"
-   ]
-  },
-  {
    "id": "06bbbcfa5c",
    "text": "What can be made of a gate. UP and DOWN: a pulse as A rises, as it falls. TOGGLE changes over at each rise of A. LATCH is",
    "at": [
@@ -4417,6 +4410,13 @@
    "text": "Full",
    "at": [
     "studios/sound-rough:20 one_way(label)"
+   ]
+  },
+  {
+   "id": "10d12228b9",
+   "text": "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is in the menu of the length). Press the bass note, then Remove.",
+   "at": [
+    "tutorials/drop:51 map:ask"
    ]
   },
   {
@@ -15955,6 +15955,13 @@
    "max": 40
   },
   {
+   "id": "3b24e71cdb",
+   "text": "Press Show me for Keys in part 2. Press Make this one different (on a phone it is in the menu of the length). Then press the note, and Remove.",
+   "at": [
+    "tutorials/return:55 map:ask"
+   ]
+  },
+  {
    "id": "3b2d56d1e0",
    "text": "It is still one line, and now it changes colour. Schoenberg gave this a name in 1911: Klangfarbenmelodie, a melody of sound colours.",
    "at": [
@@ -17725,13 +17732,6 @@
     "pictures/80-tunnel:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "42500436b2",
-   "text": "Press Show me for Bass in the middle part. Press Make this one different (on a phone it is under ⋯). Press the bass note, then Remove.",
-   "at": [
-    "tutorials/drop:51 map:ask"
-   ]
   },
   {
    "id": "42597b393a",
@@ -40730,6 +40730,13 @@
    ]
   },
   {
+   "id": "95fec70b26",
+   "text": "Press Transforms over the notes, then Slide. Draw a bar up in the lane under the notes, below a beat where the line jumps. It slides the notes of that beat.",
+   "at": [
+    "tutorials/acid:81 map:ask"
+   ]
+  },
+  {
    "id": "9601986603",
    "text": "DRIVE",
    "at": [
@@ -48733,13 +48740,6 @@
    ]
   },
   {
-   "id": "b4824878f9",
-   "text": "Press Show me for the guitar in part 1. Press Make this one different (on a phone it is under ⋯), so part 2 keeps its riff. Then press each note, and Remove. The button below clears them all.",
-   "at": [
-    "tutorials/rock:115 map:ask"
-   ]
-  },
-  {
    "id": "b484707443",
    "text": "Choose Hear. The last three pairs sound tense. In two voices, a second, fourth or seventh above the bass is a dissonance.",
    "at": [
@@ -51909,6 +51909,13 @@
    ]
   },
   {
+   "id": "bfce6a73b0",
+   "text": "Press Show me for the guitar in part 1. Press Make this one different (on a phone it is in the menu of the length), so part 2 keeps its riff. Then press each note, and Remove. The button below clears them all.",
+   "at": [
+    "tutorials/rock:115 map:ask"
+   ]
+  },
+  {
    "id": "bfd1b7c220",
    "text": "Hear both endings. Choose the one that sounds finished.",
    "at": [
@@ -55056,13 +55063,6 @@
     "racks/matrix-cabinet-wide:5 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "cb9727aa78",
-   "text": "Press Show me for Keys in part 2. Press Make this one different (on a phone it is under ⋯). Then press the note, and Remove.",
-   "at": [
-    "tutorials/return:55 map:ask"
-   ]
   },
   {
    "id": "cb9abb6fe7",
