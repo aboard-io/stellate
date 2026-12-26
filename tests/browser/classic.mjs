@@ -90,6 +90,33 @@ try {
   await tabIs(p, 'clip');
   assert.match(await p.locator('.dkof').innerText(), /Bass/);
 
+  // ---- the hand moves it along the bars, copies it with Alt, makes it shorter by its end, and puts it on another track
+  await k(p, 'dock.shut').click();
+  await p.waitForFunction(() => document.querySelector('.surface').offsetHeight > 500);
+  const clips = t => p.evaluate(t => S88Cells.clips(S88.song, t).map(c => [c.from / 16, c.to / 16]), t), start = await clips(1);
+  const at = async (t, bar) => p.evaluate(([t, bar]) => { const r = document.querySelector(`.track[data-t="${t}"]`).getBoundingClientRect(); return [r.left + (bar + 0.5) * S88Daw.ui.ppb, r.top + r.height / 2]; }, [t, bar]);
+  assert.deepEqual(start.slice(0, 3), [[4, 8], [8, 12], [12, 16]]);
+  await drag(p, await at(1, 5), await at(1, 33));
+  assert.ok((await clips(1)).some(c => c[0] === 32 && c[1] === 36) && !(await clips(1)).some(c => c[0] === 4), 'moved');
+  await picture(p, 'moved');
+  await p.keyboard.down('Alt');
+  await drag(p, await at(1, 33), await at(1, 37));
+  await p.keyboard.up('Alt');
+  assert.ok((await clips(1)).some(c => c[0] === 32) && (await clips(1)).some(c => c[0] === 36), 'copied');
+  { const c = await p.locator('.cell.full[aria-pressed=true]').boundingBox(), wide = await U(p, 'ppb'); await drag(p, [c.x + c.width - 3, c.y + 30], [c.x + c.width - 3 - 2 * wide, c.y + 30]); }
+  assert.ok((await clips(1)).some(c => c[0] === 36 && c[1] === 38), 'its end trimmed by two bars');
+  await drag(p, await at(1, 36), await at(2, 0));
+  assert.deepEqual((await clips(2))[0], [0, 2], 'on the track below, at the start');
+  await p.keyboard.press('Delete');
+  assert.deepEqual((await clips(2))[0], [2, 4], 'and taken away');
+  await k(p, 'c2.1').click();
+  await p.keyboard.press('ControlOrMeta+c');
+  await p.mouse.click(...await bar(p, '.nums', 1));
+  await p.keyboard.press('ControlOrMeta+v');
+  assert.deepEqual((await clips(1))[0], [0, 4], 'copied and pasted at the playhead');
+  for (let i = 0; i < 6; ++i) await p.keyboard.press('ControlOrMeta+z');
+  assert.deepEqual(await clips(1), start, 'and all of it undone');
+
   // ---- the head of a track opens its devices; the third tab is the mixer; Close closes all three
   await p.locator('.head[data-t="3"] .tile').dblclick();
   await tabIs(p, 'devices');

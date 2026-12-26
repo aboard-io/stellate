@@ -542,6 +542,9 @@ const keys = e => { if (e.target.closest('input, select, textarea') || e.default
     if (!e.repeat) C.exec('song.tapTempo');
     return e.preventDefault();
   }
+  // (the keys are the notes' while the keyboard is in them, or some are chosen; else they are the clips' on the song)
+  const onSong = U.docked && !LENT.onMap?.();
+  if (onSong && !(U.tab === 'notes' && !U.shut && (U.sel.length || e.target.closest('.dock'))) && TR.hand.keys(e)) return e.preventDefault();
   if (U.docked && N.keys(e)) return e.preventDefault(); const kmAct = KM() ? KM().match(e) : null; if (kmAct === 'transport.toggle' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); return; } if (kmAct === 'edit.undo') { e.preventDefault(); undo('edit.undo'); return; } if (kmAct === 'edit.redo') { e.preventDefault(); undo('edit.redo'); return; } const cmd = e.metaKey || e.ctrlKey; if (e.key === ' ' && !e.target.closest('.pl-pop')) { e.preventDefault(); play(); } else if (cmd && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(e.shiftKey ? 'edit.redo' : 'edit.undo'); } };
 
 async function openPage() {

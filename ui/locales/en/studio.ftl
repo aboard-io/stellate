@@ -6541,6 +6541,18 @@ dock-smaller = Under the song
 dock-tracks = Tracks
 dock-whole = Fill the window
 mixer-add-effect-to = Add an effect to { $name }
+# A clip of the song, taken along by the mouse or a finger: the bar it starts at
+hands-bar = Bar { $from }
+# One of its ends is taken along: where it starts and where it ends
+hands-bars-to = { $from } to { $to }
+hands-copy = Copy
+hands-cut = Cut
+hands-double = Duplicate
+hands-other-kind = This clip goes on a track of its own kind
+hands-paste = Paste
+hands-playhead-inside = Put the playhead inside the clip first
+hands-recording-stays = A recording stays on its own track
+hands-split = Split at the playhead
 # Between left and right, in a narrow column of the mixer
 mixer-centre = C
 mixer-left = { $value }L

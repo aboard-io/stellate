@@ -2916,6 +2916,14 @@
       "id",
       "value"
     ],
+    "cell.clear": [
+      "value"
+    ],
+    "cell.copy": [
+      "t",
+      "at",
+      "value"
+    ],
     "cell.copyNotes": [
       "k",
       "open",
@@ -2927,6 +2935,12 @@
       "t",
       "pad",
       "lane",
+      "value"
+    ],
+    "cell.move": [
+      "to",
+      "toT",
+      "copy",
       "value"
     ],
     "cell.newNotes": [
@@ -2944,11 +2958,25 @@
       "t",
       "value"
     ],
+    "cell.paste": [
+      "value"
+    ],
+    "cell.repeat": [
+      "value"
+    ],
     "cell.set": [
       "alone",
       "k",
       "p",
       "t",
+      "value"
+    ],
+    "cell.split": [
+      "value"
+    ],
+    "cell.trim": [
+      "from",
+      "to",
       "value"
     ],
     "chance.do": [

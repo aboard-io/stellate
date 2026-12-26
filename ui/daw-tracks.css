@@ -86,6 +86,16 @@
 .pl .cell[aria-pressed=true] { box-shadow: 0 0 0 2.5px var(--pl-ink) inset }
 .pl .cell.empty[aria-pressed=true] { box-shadow: 0 0 0 1.5px var(--pl-soft) inset }
 .pl .cell:focus-visible { outline-offset: -3px }
+.pl .cell.full { cursor: grab }
+/* (the clip that is chosen has its ends to take hold of, and goes with the finger) */
+.pl .track :is(.cell.full, .clip4)[aria-pressed=true] { touch-action: none }
+.pl .track :is(.cell.full, .clip4)[aria-pressed=true]::before, .pl .track :is(.cell.full, .clip4)[aria-pressed=true]::after { content: ""; position: absolute; top: 21px; bottom: 8px; inset-inline-start: 5px; width: 3px; border-radius: 2px; background: #fff; opacity: .9 }
+.pl .track :is(.cell.full, .clip4)[aria-pressed=true]::after { inset-inline: auto 5px }
+.pl .cell.going { background: rgba(233,231,224,.6) }
+.pl .clip4.going { opacity: .4 }
+.cellghost { position: absolute; z-index: 4; top: 2px; bottom: 3px; border-radius: 5px; background: color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 0 0 2px var(--c) inset, 0 4px 12px rgba(24,30,34,.3); pointer-events: none }
+.cellghost::after { content: attr(data-said); position: absolute; inset-inline-start: 6px; top: 1px; padding: 1px 6px; border-radius: 4px; background: var(--pl-ink); color: #fff; font: 600 11px/15px "Avenir Next", system-ui, sans-serif; white-space: nowrap }
+.cellghost.no { background: rgba(200,40,30,.25); box-shadow: 0 0 0 2px var(--pl-hot) inset }
 .head2 { position: absolute; z-index: 3; top: 17px; bottom: 0; left: -1px; width: 2px; background: var(--pl-hot); pointer-events: none }
 .head2::before { content: ""; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top: 8px solid var(--pl-hot); border-bottom: 0 }
 

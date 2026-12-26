@@ -1058,6 +1058,7 @@ async function start() {
   W.S88SurfaceFeedback(g);
   top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
   dock = W.S88DawDock(g, dockPage);
+  g.onMap = mapped;
   const launch = W.S88Start.prepare(g);
   make();
   still = true;

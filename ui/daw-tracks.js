@@ -3,7 +3,7 @@
 // order, as its channel in the mixer (ui/daw-mixer.js). Defines window.S88DawTracks: a function of the page's helpers (g).
 (function () {
 'use strict';
-const W = window, msg = W.S88L10n.t, M = W.S88, A = W.S88App, O = W.S88Ops, E = W.S88Edits, C = W.S88C, P = W.S88Plain, Units = W.S88Units, SI = W.S88SynthIcons;
+const W = window, msg = W.S88L10n.t, M = W.S88, K = W.S88Cells, A = W.S88App, O = W.S88Ops, E = W.S88Edits, C = W.S88C, P = W.S88Plain, Units = W.S88Units, SI = W.S88SynthIcons;
 const { h, icon, slider, menu } = P;
 const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -22,7 +22,7 @@ const headWide = box => box.clientWidth < SMALL ? HEAD.small : HEAD.big;
 const INK = '#555a60';
 
 W.S88DawTracks = g => {
-const { U, nice, color, tint, act, edit, paint } = g;
+const { U, nice, color, tint, act, edit, paint } = g, hand = W.S88DawHands(g);
 
 // ======================================================================= the loop
 /** some bars of the song that go round while it plays. They stay where they are while the loop is off */
@@ -167,12 +167,14 @@ function mend() {
   if (U.tab !== 'notes' || U.shut || U.bus || S().tracks[U.t].mode === 4) return;
   const k = partOf(U.t);
   if (k !== U.k) { U.k = k; U.sel = []; }
-  if (U.mark?.t !== U.t) U.mark = { t: U.t, k };
+  if (U.mark?.t === U.t && E.sectionAt(S(), Math.floor(U.mark.at + 1e-6))?.k === k) return;
+  const from = g.secStart(k), first = hand.clips(U.t).find(c => c.to > from && c.from < from + g.secBars(S().sections[k]));
+  U.mark = { t: U.t, at: Math.max(from, first?.from ?? from) };
 }
 function chooseCell(k, t) {
   if (U.k !== k || U.t !== t) U.sel = [];
   // (an empty place is chosen on the song. What is open under it stays with a clip)
-  Object.assign(U, { bus: null, t, mark: { t, k } }, g.patAt(k, t) >= 0 || U.tab !== 'notes' ? { k } : {});
+  Object.assign(U, { bus: null, t, mark: { t, at: g.secStart(k) } }, g.patAt(k, t) >= 0 || U.tab !== 'notes' ? { k } : {});
   A.U.track = t;
   if (!g.playing()) g.goBar(g.secStart(k));
   paint();
@@ -194,18 +196,18 @@ function openCell(k, t) {
   chooseCell(k, t);
   openAt('notes', t);
 }
+/** a clip opened, whichever it is */
+function openClip(c) {
+  hand.choose(c, c.i == null ? Math.max(c.from, U.mark?.at ?? c.from) : c.from);
+  openAt(c.i == null ? 'notes' : 'sound', c.t);
+}
 const again = k => S().sections.filter(y => y.scene === S().sections[k].scene).length > 1;
-/** the menu of a place on a track: for its clip, or for a new one */
+/** the menu of an empty place on a track: a new clip, the one that is kept, or one of the track's own */
 function cellMenu(el, k, t) {
-  const tr = S().tracks[t], p = g.patAt(k, t), used = tr.patterns.map((q, i) => ({ q, i })).filter(x => x.q.notes.length);
-  menu(el, p >= 0 ? [
-    { label: msg('track-open-clip'), go: () => openCell(k, t) },
-    { label: msg('daw-rename'), go: () => g.ask(el, msg('daw-name'), nice(tr.patterns[p].name), v => edit([O.set(['tracks', t, 'patterns', p, 'name'], v)], 'RENAME CLIP')) },
-    { label: msg('daw-make-this-one-different'), go: () => { if (act('cell.copyNotes', { k, t })) openCell(k, t); } },
-    { label: msg('track-loop-clip'), go: () => C.exec('transport.loopBars', { from: g.secStart(k), to: g.secStart(k) + g.secBars(S().sections[k]) }) },
-    '-', { label: msg('app-remove'), bad: true, go: () => act('cell.set', { k, t, p: -1, alone: again(k) }) },
-  ] : [
+  const tr = S().tracks[t], used = tr.patterns.map((q, i) => ({ q, i })).filter(x => x.q.notes.length);
+  menu(el, [
     { label: msg('track-new-clip'), go: () => openCell(k, t) },
+    ...hand.kept ? [{ label: msg('hands-paste'), go: () => hand.paste(g.secStart(k), t) }] : [],
     ...used.length ? [{ head: msg('track-clips-of', { name: nice(tr.name) }) }] : [],
     ...used.map(x => ({ label: nice(x.q.name), note: msg('daw-pattern-notes', { count: x.q.notes.length }),
       go: () => { if (act('cell.set', { k, t, p: x.i, alone: again(k) })) chooseCell(k, t); } })),
@@ -296,13 +298,11 @@ function draw(cv, t, wide, ppb, rh, began) {
   c.fillRect(0, 0, wide, rh - 1);
   for (let x = 0, i = 0; x < wide; x += one, ++i) { c.fillStyle = one > ppb || i % 4 === 0 ? 'rgba(28,30,33,.15)' : 'rgba(28,30,33,.06)'; c.fillRect(Math.round(x), 0, 1, rh - 1); }
   if (g.marks.has(t)) return; // (each recording draws itself: ui/daw-marks.js)
-  const names = [], alpha = tr.mute ? 0.35 : 1;
-  s.sections.forEach((q, k) => {
-    const p = g.patAt(k, t);
-    if (p < 0) return;
+  const names = [], alpha = tr.mute ? 0.35 : 1, all = K.clips(s, t), px = ppb / spb;
+  all.forEach((q, n) => {
     // (one clip after itself is one shape, with its name once)
-    const more = k > 0 && g.patAt(k - 1, t) === p, on = k + 1 < s.sections.length && g.patAt(k + 1, t) === p;
-    const pat = tr.patterns[p], x = began[k] * ppb, w = g.secBars(q) * ppb - (on ? 0 : 1), len = pat.len / spb * ppb, top = 2, high = rh - 5, bar = 16;
+    const plain = l => l && l.list.length === 1 && !l.list[0].phase, meets = (a, b) => plain(a) && plain(b) && a.to === b.from && a.list[0].p === b.list[0].p && a.list[0].k !== b.list[0].k;
+    const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(q.list[0].name);
     c.save();
     c.globalAlpha = alpha;
     c.beginPath(); c.roundRect(x, top, w, high, [more ? 0 : 5, on ? 0 : 5, on ? 0 : 5, more ? 0 : 5]); c.clip();
@@ -310,27 +310,42 @@ function draw(cv, t, wide, ppb, rh, began) {
     c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(x, top, w, bar);
     c.fillStyle = 'rgba(255,255,255,.5)';
     if (more) c.fillRect(Math.round(x), top + bar, 1, high);
-    c.fillStyle = 'rgba(255,255,255,.25)';
-    if (len >= 6) for (let r = x + len; r < x + w - 2; r += len) c.fillRect(Math.round(r), top + bar, 1, high);
-    if (more) names.at(-1).long += w; else names.push({ name: nice(pat.name), x: x + 6, y: top + bar / 2 + 0.5, long: w });
-    g.drawNotes(c, tr, pat, x + 1, w, top + bar + 3, high - bar - 6, g.secBars(q) * spb, 'rgba(255,255,255,.95)');
+    if (more && names.length) names.at(-1).long += w; else names.push({ name, x: x + 6, y: top + bar / 2 + 0.5, long: w });
+    for (const d of q.list) {
+      const at = d.from * px, wide1 = (d.to - d.from) * px, len = d.pat.len * px, plays = d.from * px - d.phase * px;
+      c.save();
+      c.beginPath(); c.rect(at, top, wide1, high); c.clip();
+      c.fillStyle = 'rgba(255,255,255,.25)';
+      if (len >= 6 && !d.pat.spans) for (let r = plays + len; r < at + wide1 - 2; r += len) if (r > at + 1) c.fillRect(Math.round(r), top + bar, 1, high);
+      g.drawNotes(c, tr, d.pat, plays + 1, wide1 + d.phase * px, top + bar + 3, high - bar - 6, d.to - d.from + d.phase, 'rgba(255,255,255,.95)');
+      c.restore();
+    }
     c.restore();
   });
   Object.assign(c, { globalAlpha: alpha, fillStyle: '#fff', font: '600 11px "Avenir Next", Avenir, system-ui, sans-serif', textBaseline: 'middle' });
   for (const n of names) c.fillText(g.fitted(n.name, n.long, 11), n.x, n.y);
   c.globalAlpha = 1;
 }
-const touch = () => matchMedia('(pointer: coarse)').matches;
-/** what is pressed for each part of a track: its clip, or the empty place where one can be */
-function cell(t, k, ppb, began) {
-  const tr = S().tracks[t], p = g.patAt(k, t), full = p >= 0, on = U.mark?.t === t && U.mark.k === k && !U.bus;
-  return h('button', { type: 'button', class: 'cell ' + (full ? 'full' : 'empty'), 'data-k': `c${k}.${t}`, 'aria-pressed': String(on),
-    'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(k), state: full ? 'full' : 'empty', pattern: full ? nice(tr.patterns[p].name) : '' }),
-    style: { left: began[k] * ppb + 'px', width: g.secBars(S().sections[k]) * ppb - 1 + 'px' },
-    // (where there is no double click, and at the keyboard, what is chosen already is opened)
-    onclick: e => { if (on && (!e.detail || touch())) openCell(k, t); else chooseCell(k, t); },
-    ondblclick: () => openCell(k, t), oncontextmenu: e => { e.preventDefault(); const el = e.currentTarget; cellMenu(el, k, t); } }, on && !full ? '+' : '');
+/** what is pressed on a track: its clips, and in a part where it has none, the place where one can be */
+function cells(t, ppb, began) {
+  const tr = S().tracks[t], held = U.mark?.t === t && !U.bus ? U.mark : null, seen = new Map(), list = hand.clips(t);
+  const own = list.map(c => {
+    const i = seen.get(c.k) || 0, on = !!held && held.at >= c.from - 1e-6 && held.at < c.to - 1e-6;
+    seen.set(c.k, i + 1);
+    return h('button', { type: 'button', class: 'cell full', 'data-k': `c${c.k}.${t}` + (i ? '.' + i : ''), 'aria-pressed': String(on),
+      'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(c.k), state: 'full', pattern: c.name }),
+      style: { left: c.from * ppb + 'px', width: Math.max(4, (c.to - c.from) * ppb - 1) + 'px' }, ...hand.hears(c, () => openClip(c), on) });
+  });
+  const none = S().sections.map((q, k) => k).filter(k => !list.some(c => c.to > began[k] + 1e-6 && c.from < began[k] + g.secBars(S().sections[k]) - 1e-6)).map(k => {
+    const on = !!held && held.at === began[k];
+    return h('button', { type: 'button', class: 'cell empty', 'data-k': `c${k}.${t}`, 'aria-pressed': String(on), 'aria-label': msg('daw-track-pattern', { name: nice(tr.name), part: g.secName(k), state: 'empty', pattern: '' }),
+      style: { left: began[k] * ppb + 'px', width: g.secBars(S().sections[k]) * ppb - 1 + 'px' },
+      onclick: e => { if (on && (!e.detail || touch())) openCell(k, t); else chooseCell(k, t); },
+      ondblclick: () => openCell(k, t), oncontextmenu: e => { e.preventDefault(); cellMenu(e.currentTarget, k, t); } }, on ? '+' : '');
+  });
+  return [...own, ...none];
 }
+const touch = () => matchMedia('(pointer: coarse)').matches;
 
 // ======================================================================= all of it
 const addMenu = el => menu(el, [['daw-drums', 3], ['daw-bass', 1], ['daw-keys-strings-voices-synths', 0], ['folder-recordings', 4]].map(([name, mode]) => ({ label: msg(name), go: () => g.addTrack(mode) })), { label: msg('track-add') });
@@ -349,7 +364,7 @@ function arrange(box) {
   s.tracks.forEach((_, t) => {
     const row = h('div', { class: 'track', 'data-t': t }), cv = h('canvas');
     row.append(cv);
-    if (g.marks.has(t)) g.marks.clips(row, t, ppb, rh); else s.sections.forEach((q, k) => row.append(cell(t, k, ppb, began)));
+    if (g.marks.has(t)) g.marks.clips(row, t, ppb, rh); else row.append(...cells(t, ppb, began));
     left.append(head(t, small));
     right.append(row);
     draw(cv, t, wide, ppb, rh, began);
@@ -383,7 +398,7 @@ function frame() {
   }
 }
 Object.assign(g, { record, recording });
-return { arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+return { hand, openClip, arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
 };
 Object.assign(W.S88DawTracks, { toLevel, toUp, dbText, meterOf, headWide, INK });
 })();
