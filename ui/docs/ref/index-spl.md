@@ -797,6 +797,7 @@ This index lists every function, library function, command and block word of SPL
 - [DRIVE](words-dsp.md#drive), Sound program nodes
 - [driver](lib-euro-shapers.md#driver), The euro-shapers library
 - [driver921a](lib-cabinet.md#driver921a), The cabinet library
+- [drone_lab](lib-classics.md#drone-lab), The classics library
 - [drone.back](cmd-labs.md#drone-back), Lab commands
 - [drone.carry](cmd-labs.md#drone-carry), Lab commands
 - [drone.choose](cmd-labs.md#drone-choose), Lab commands

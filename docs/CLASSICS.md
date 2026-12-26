@@ -15,6 +15,7 @@ was built, measured and left out.
 | QUINTET | Sequential Prophet-5 | a unit in a rack, five voices | built |
 | FIELD CASE | ARP 2600 | a unit in a rack, on a MONO track, with cords | built |
 | ORRERY | Oberheim Matrix-12 | a unit in a rack, twelve voices | built |
+| DRONE LAB | our own drone room ([DRONE](DRONE.md)) | a unit in a rack, one for its track | built |
 | WAVE CUBE | our own wave cubes ([CUBE](CUBE.md)) | a unit in a rack, as many voices as the track has | built |
 
 The makers' names are in this document only. Panels, menus and product text have ours. BOOM and CLUB are the names the drum
@@ -281,6 +282,16 @@ of what is in it (`keepSet`, `Tables.h`), and the mark goes in the unit's config
 | Another set under a held note | no gap, and no jump over 1.6 times the wave's own |
 | CPU, one cube, four voices | 4.8% of a core, 7.1% in the browser's engine (QUINTET at four voices 8.3% and 11.4%) |
 | CPU, three cubes in one rack, four voices of each | 7.0% of a core, 10.2% in the browser's engine |
+
+**DRONE LAB.** Our own drone room as a unit (`src/stellate88/UnitDrone.cpp`): the instrument an insert plays, driven by the notes and the
+cords of a rack ([RACKS](RACKS.md), A lab is a unit with a state). Its waves are found as a wave cube's are, by their marks.
+
+| Measured (`tests/rack-drone-whole.test.mjs`) | Here |
+| --- | --- |
+| Against the same program as a track's instrument, two programs | loudness within 1 dB, each octave within 3 dB on the average |
+| An effect put in under a held note | no gap, and no jump over 1.6 times the sound's own |
+| CPU, one drone, any number of keys | 4.1% of a core, 6.0% in the browser's engine (as a track's instrument 3.1% and 4.4%) |
+| CPU, two drones in one rack | 6.5% of a core, 9.4% in the browser's engine |
 
 ## Panels
 

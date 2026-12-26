@@ -2719,6 +2719,11 @@
     "sub": 1
    },
    {
+    "id": "drone-lab",
+    "text": "Drone Lab",
+    "sub": 1
+   },
+   {
     "id": "drum-machines",
     "text": "Drum machines",
     "sub": 1
@@ -6609,6 +6614,10 @@
    {
     "id": "acid",
     "text": "acid"
+   },
+   {
+    "id": "drone-lab",
+    "text": "drone_lab"
    },
    {
     "id": "related-topics",

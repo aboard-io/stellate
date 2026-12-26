@@ -161,6 +161,33 @@ Table: What else moves the point
 | **STEPS** | Plays the nearest wave alone, with no blend. |
 | The jacks **X**, **Y** and **Z** | A cable moves the point, on top of the knobs. |
 
+### Drone Lab
+
+Drone Lab is the [Drone Lab](studios.md#drone-lab) as an instrument in a rack. Hold a key: it is the root, and the four wheels sound over it. A drone in a rack has its own settings. They are not those of the Drone Lab of the song.
+
+![Drone Lab: 1 the program and the tuning, 2 the note, 3 the four voices, 4 the room, 5 where an effect goes in, 6 the filter bank](img/racks-drone.png)
+
+To change a voice:
+
+1. Open **Drone Lab** from the group **Whole instruments** in the Library.
+2. Hold a key, or play the pattern.
+3. Drag the rim of a wheel. A larger wheel is a lower note.
+4. Drag the round number on the rail under the wave to the wheel. The wave at the top is now that voice's.
+5. Drag the small weights **x**, **y** and **z** to change the wave.
+6. Click a hole in the wheel to put a peg in it. The voice then sounds each time the peg comes round.
+
+To put an effect in, click the plus on a tube, and choose one from the list. The four upper tubes have one voice each. The tube at the bottom has all of them.
+
+Table: The jacks of Drone Lab
+
+| Jack | Function |
+| --- | --- |
+| **CUBE X**, **CUBE Y**, **CUBE Z** | Moves all four voices across their cubes of waves. |
+| **FEEDBACK** | More of the circle of feedback, or less. |
+| **DRIVE**, **SPACE**, **LEVEL** | Moves the drive, the size of the room, and the loudness. |
+
+A track runs four heavy effects at once, and Drone Lab counts as one of them.
+
 ### Drum machines
 
 Boom Machine and Club Machine are whole instruments too. In a rack each has its own kit and its own beat. Two of the same kind have two beats. They all follow the tempo of the song and start and stop with it.

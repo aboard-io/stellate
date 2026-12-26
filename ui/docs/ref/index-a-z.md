@@ -373,6 +373,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DRIVE](ref-effects.md#drive), Send effects
 - [DRIVE](ref-inserts.md#drive), Insert effects
 - [DRIVER](ref-destinations.md#driver), Modulation destinations
+- [Drone Lab](../racks.md#drone-lab), Modular racks
 - [Drone Lab](../studios.md#drone-lab), Studios and rooms
 - [Dropping a file on the window](../files.md#dropping-a-file-on-the-window), Songs and files
 - [DRUM](ref-operators.md#drum), Operators

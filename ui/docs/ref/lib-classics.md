@@ -28,6 +28,7 @@ Table: Functions of classics
 | [`orrery`](#orrery) | Makes ORRERY, a synthesizer of twelve voices whose settings can move one another. |
 | [`chords`](#chords) | Writes chords in a short form. |
 | [`acid`](#acid) | Writes a line of notes from a string, one word for each step. |
+| [`drone_lab`](#drone-lab) | The drone room, whole: PROGRAM is one of its own, cab55 to begin with. |
 
 ## classic
 
@@ -594,6 +595,22 @@ say acid(36, "0 0/ 12! . 3 -")
 ```
 
 See also: [`silverfish`](lib-classics.md#silverfish), [`note.add`](cmd-pattern.md#note-add).
+
+## drone_lab
+
+```text
+drone_lab(r, program, at)
+```
+
+The drone room, whole: PROGRAM is one of its own, cab55 to begin with. It sounds as long as a key is down, and its tail after. AT: {x, y, z, feedback, drive, space, level}, each from -1 to 1, added to what the room is set to.
+
+Table: Parameters of drone_lab
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `r` | map | The rack that `rack` or `eurorack` returned. |
+| `program` |  |  |
+| `at` |  |  |
 
 ## Related topics
 

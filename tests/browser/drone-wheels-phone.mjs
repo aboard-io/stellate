@@ -20,6 +20,7 @@ try {
   assert.match(await p.locator('.dl-period').innerText(), /8 holes .* s per turn .* s per LFO cycle/);
   for (const width of [390, 1280, 375]) {
     await p.setViewportSize({width, height: 812});
+    await p.waitForFunction(phone => document.querySelector('.dl-holes').children[7].getBoundingClientRect().top > document.querySelector('.dl-holes').children[0].getBoundingClientRect().top === phone, width < 400); // (its own page is laid out a moment after the window)
     const rows = await p.locator('.dl-holes').evaluateAll(groups => groups.map(group => {
       const rects = [...group.children].map(b => b.getBoundingClientRect());
       return {left: rects[0].left, first: rects.filter(r => r.top === rects[0].top).length, count: rects.length};

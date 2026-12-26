@@ -90,5 +90,49 @@
       "css=.cl-wavecube [data-rk-node$='.i_key']",
       "css=.cl-wavecube [data-rk-node$='.i_wander']"
     ]
+  },
+  "racks-drone": {
+    "address": "#rack:drone-lab/in",
+    "size": [
+      1440,
+      1110
+    ],
+    "do": [
+      "wait:2500",
+      "frame:on"
+    ],
+    "part": [
+      210,
+      157,
+      1020,
+      862
+    ],
+    "pad": 0,
+    "marks": [
+      [
+        348,
+        174
+      ],
+      [
+        246,
+        216
+      ],
+      [
+        418,
+        470
+      ],
+      [
+        905,
+        390
+      ],
+      [
+        926,
+        650
+      ],
+      [
+        432,
+        868
+      ]
+    ]
   }
 }

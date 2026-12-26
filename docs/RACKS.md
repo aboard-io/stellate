@@ -36,13 +36,14 @@ one undo step.
 
 An instrument with a face of its own is one module (`ui/os/core/rack-whole.js`, `S88Wholes`). Its sound runs in an engine slot
 of its own, so it takes none of the rack's instructions, and a module put beside it changes nothing of it, to the sample
-(`tests/rack-whole.test.mjs`). There are three kinds, and one way to use them:
+(`tests/rack-whole.test.mjs`). There are four kinds, and one way to use them:
 
 - a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`);
 - a **patch**: a MODEL with `unit: 'rack'`, `whole: 'dx7'` and the patch in `inner`. A knob inside is named by its path,
   `dx7>op2.ph`. The drawn page's settings are in `sheet`.
 - a **track**: a MODEL whose unit is `track` (`boom`, `club`). It is a whole drum track of the engine, with its kit and its own beat,
   lent to the rack (below).
+- a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`), with the page's own state (below).
 
 `S88Wholes.ALL` is the list: id, title, rack file, rows, width, jacks. To add one, add a line there, and its rack file.
 
@@ -55,6 +56,7 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Orrery | CUTOFF, RESO, FM, WHEEL, LEVEL | OUT L, OUT R |
 | Silverfish | CUTOFF, RESO, ACCENT, LEVEL | OUT |
 | Wave Cube | X, Y, Z, LEVEL | OUT |
+| Drone Lab | CUBE X, CUBE Y, CUBE Z, FEEDBACK, DRIVE, SPACE, LEVEL | OUT L, OUT R |
 | DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |
 | CZ-101 | BRIGHT, RING, LEVEL | OUT |
 | PPG Wave | WAVE, CUTOFF, RESO, LEVEL | OUT |
@@ -73,6 +75,23 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | West Distributor | LEVEL. Its own leads are inside it, on its drawing | OUT L, OUT R |
 
 A stereo patch, or one with an effect of its own, gets OUT L and OUT R.
+
+### A lab is a unit with a state
+
+`ui/os/core/rack-lab.js` (`S88RackLabs`). What a lab is set to, and what can be done to it, are in `lab-store.js`, as for the song's
+own lab and for a track that has it as its instrument. In a rack the state is in the module's MODEL: `config: {program}` as it comes,
+`{state}` once it is changed, so two in one rack are two. `rack.face {name, set}` takes a control's name and value
+(`{'v1.x': 80}`), `use` and `tuning`, or `acts`, the list of the lab's acts that one gesture of the hand was. The lab's own commands go
+through `rack.inside`: `name="DRONE LAB" run="drone.connect" args={lfo: 1, to: "v1.x"}`.
+
+The Drone Lab's unit (`src/stellate88/UnitDrone.cpp`) is the very instrument that an insert plays (`Drone.h`), so it sounds the same
+within a decibel. It stands once for its track, as an effect does, and rings on until it is quiet: it is no hidden track and takes none
+of the song's 32. The newest note is its root; a cord into PITCH glides as its own GLIDE says, or bends it when the step is under half
+a semitone. Another state is the same drone going on: an effect put in under a sounding one is made off the audio thread.
+It counts as a heavy effect, of which a track runs four.
+
+Its face is the machine of its own page (`ui/drone-machine.js`), one for each module. What moves on it is what the unit says of itself:
+`Unit::says`, one frame for all the units of a track (`TAP_UNITS`, `M.watch(place, 'units')`).
 
 ### A drum machine is a track
 

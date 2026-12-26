@@ -29,7 +29,7 @@ function live(box, track, face, hand) {
   const said = T.units(() => ({ t: track })); let heard = null, at = null, moved = null;
   const now = () => { const f = said.said(face.name); if (f !== heard) { heard = f; at = f && L().drone.told(f); } return at; };
   const progress = () => { const t = st().travel, n = now(); if (!t) { moved = null; return 1; } if (n) moved = { n: t.n, x: n.moved >= 0 ? n.moved : 1 }; return moved && moved.n === t.n ? moved.x : 0; };
-  const tell = text => { if (m.said) m.said.textContent = text; }, inside = (run, args, label) => { const ok = root.S88C.exec('rack.inside', { name: face.name, run: NAME + '.' + run, args: args || {} }, { label: label || face.name }); if (ok === false) tell(root.S88App.rackError || ''); return ok !== false; };
+  const tell = text => { if (m.said) m.said.textContent = text; }, inside = (run, args, label) => { if (RS().state.turn) hand.done(); const ok = root.S88C.exec('rack.inside', { name: face.name, run: NAME + '.' + run, args: args || {} }, { label: label || face.name }); if (ok === false) tell(root.S88App.rackError || ''); return ok !== false; };
   let on = null, n = 0, when = 0;
   const draw = X.mount(box, { st, now, progress, tell, bpm: () => M().song.bpm || 120, voice: () => {}, add: () => {}, again: () => {}, run: inside, bands: () => { const q = now(); return q && q.bands; },
     shown: () => { const s = st(), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || n !== s.travel.n || t - when > 90) { on = D().here(s, x); n = s.travel.n; when = t; } return on; },
