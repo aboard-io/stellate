@@ -257,6 +257,7 @@ void Engine::collectGarbage() {
     while (spent.pop(old)) old.end(old.part); // (Part.h)
     reclaim(roomNow);
     oscLib().needAsked();
+    singersLetGo(); // (SingerTrack.cpp)
 }
 
 void Engine::swapIn() {

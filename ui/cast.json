@@ -9,6 +9,7 @@
   "delivery": "(in a voice) RAP: the line spoken on the rhythm, a chord tone near a reciting note, the long notes cut into syllables",
   "voices": "a vocal style each: about; range (the lead's MIDI notes, the line folded into them); op (the VOICE operator's controls today: voiceType 0 BASS 1 TENOR 2 ALTO 3 SOPRANO 4 ROBOT 5 WHISPER, breath, cons, vowel, detune); solo (op values for a solo singer: choir, harmony); backing (op values and a range for a choir that sings with or as the lead); legacy (op values only where the singing voice's new controls are absent: the old engine's stand-ins, as an octave-down second singer for a growl); speech (patch.speech: vib, rate, glide, size); patch (patch values: drive); sing (named targets for the singing voice of section 21: len cm, rd, effort, ring, growl, fry, open, tongue, nasal, vibRate, vibDelay, vibReg, scoop, overshoot, diction, legato, just, scatter, spread, blend, stage, inhale; applied when the engine has those controls, kept in song.band.cast either way)",
   "phrasing": "how THE SINGER phrases a vocal style (docs/SINGER.md, How singers phrase): SONG, FOLK, PATTER or POPULAR",
+  "him": "where the man of THE SINGERs leads, and who has his part everywhere else",
   "singerStyles": "style tag: vocal style, where no singer pattern matched the genre's name"
 },
 "voices": {
@@ -221,6 +222,54 @@
   "CROONER": "vintage", "RAGTIME": "vintage", "SHOW TUNE": "vintage", "CHANSON": "folk", "SCHLAGER": "folk", "POLKA": "folk",
   "WALTZ": "classical", "MARCH": "vintage", "KLEZMER": "world", "EXOTICA": "jazz", "SCORE": "orchestral", "SYNTH": "ambient",
   "CHIP": "chip", "POP": "pop", "CITY POP": "dance-pop", "DOO-WOP": "soul", "BARBERSHOP": "choral"
+},
+"him": {
+  "about": "Where the man of THE SINGERs leads. He is good low and slow, with a note to a syllable, and not yet anywhere else, so every other genre that would cast him gives his part to an instrument (`instead`), or to a woman (`hers`). A genre comes back to him when its name is added to `leads`. No group of men sings but in `groups`: eight copies of one man are a chant. Read by stellate.js, withoutHim. A track that asks for 'Man, sung' by name always has him.",
+  "leads": ["OUTLAW CTRY", "QAWWALI", "HONKY-TONK", "ALT COUNTRY", "NASHVILLE", "SOFT FOLK", "FIELD HOLLER", "LUTE SONG"],
+  "groups": ["QAWWALI"],
+  "hers": ["BARBERSHOP", "JUBILEE QT", "MBUBE", "SEA SHANTY"],
+  "instead": {
+    "LEAD": ["Tenor sax, model", "TENOR SAX"],
+    "SOUL": ["Tenor sax, model", "TENOR SAX"], "GOSPEL": ["Tenor sax, model", "TENOR SAX"], "SMOOTH": ["Alto sax, model", "ALTO SAX"],
+    "FALSETTO": ["Alto sax, model", "ALTO SAX"], "SOFT ROCK": ["Alto sax, model", "ALTO SAX"], "CROONER": ["Flugelhorn, model", "FLUGELHORN"],
+    "ROCK": ["Overdriven guitar, model", "LEAD GUITAR", "Crunch guitar, sampled"], "ARENA": ["Overdriven guitar, model", "LEAD GUITAR", "Crunch guitar, sampled"],
+    "GRUNGE": ["Fuzz guitar, sampled", "LEAD GUITAR", "Crunch guitar, sampled"], "PUNK": ["Crunch guitar, sampled", "LEAD GUITAR", "Crunch guitar, sampled"],
+    "THRASH": ["Driven guitar, sampled", "LEAD GUITAR", "Driven guitar, sampled"], "METAL TENOR": ["Driven guitar, sampled", "LEAD GUITAR", "Driven guitar, sampled"],
+    "DOOM": ["Fuzz guitar, sampled", "LEAD GUITAR", "Fuzz guitar, sampled"],
+    "GOTH": ["Long clean guitar", "LEAD GUITAR", "String machine"], "DEADPAN": ["Pulse lead", "SYNTH LEAD", "String machine"],
+    "POP": ["Square lead", "SYNTH LEAD"], "RAP": ["Vibraphone, model", "VIBES", "String section, sampled"], "SCREWED": ["Vibraphone, model", "VIBES", "String section, sampled"],
+    "WHISPERED": ["Muted trumpet, model", "MUTED TRUMPET", "String section, sampled"], "BLUES": ["Harmonica, model", "HARMONICA"],
+    "FOLK": ["Violin, model", "FIDDLE", "Accordion, model"], "COUNTRY": ["Pedal steel, model", "PEDAL STEEL"], "OUTLAW": ["Dobro, model", "DOBRO"],
+    "SHANTY": ["Accordion, model", "ACCORDION"], "ART SONG": ["Cello, model", "CELLO", "Viola, model"], "OPERA TENOR": ["Cello, model", "CELLO", "Viola, model"],
+    "ANCIENT": ["Recorder, model", "RECORDER", "Bass viol, model"], "CANTE": ["Nylon guitar, model", "GUITAR"], "BASS LEAD": ["Baritone sax, model", "BARITONE SAX"],
+    "LATIN": ["Trumpet, model", "TRUMPET"], "AFRO": ["Clean guitar, sampled", "LEAD GUITAR"], "REGGAE": ["Melodica, model", "MELODICA"],
+    "MAQAM": ["Ney, model", "NEY", "Violin section, model"], "RAGA": ["Sarangi, model", "SARANGI", "Harmonium, model"],
+    "DHRUPAD": ["Sarangi, model", "SARANGI", "Harmonium, model"], "QAWWALI": ["Harmonium, model", "HARMONIUM", "Harmonium, model"],
+    "ENKA": ["Jinghu, model", "JINGHU", "Erhu, model"], "BARBERSHOP": ["Clarinet, model", "CLARINET"]
+  },
+  "genres": {
+    "POST-PUNK": ["Clean guitar, sampled", "LEAD GUITAR"], "MADCHESTER": ["Clean guitar, sampled", "LEAD GUITAR"], "COLLEGE ROCK": ["Clean guitar, sampled", "LEAD GUITAR"],
+    "DEADPAN GLAM": ["Overdriven guitar, model", "LEAD GUITAR"], "PSYCH": ["Fuzz guitar, sampled", "LEAD GUITAR"], "BLEAK PROG": ["Long clean guitar", "LEAD GUITAR"],
+    "SPACE ROCK": ["Long clean guitar", "LEAD GUITAR"], "TUAREG GUITAR": ["Clean guitar, sampled", "LEAD GUITAR"], "CORRIDOS": ["Accordion, model", "ACCORDION"],
+    "FORRO": ["Violin, model", "RABECA"],
+    "CAJUN": ["Harmonica, model", "HARMONICA"], "ZYDECO": ["Harmonica, model", "HARMONICA"], "BLUEGRASS": ["Dobro, model", "DOBRO"], "APPALACHIAN": ["Harmonica, model", "HARMONICA"], "COUNTRY ROCK": ["Overdriven guitar, model", "LEAD GUITAR"],
+    "SAMBA": ["Flute, sampled", "FLUTE"], "SON CUBANO": ["Trumpet, model", "TRUMPET"], "MARIACHI": ["Violin, model", "VIOLIN"], "SALSA": ["Flute, sampled", "FLUTE"],
+    "BANDA": ["Clarinet, sampled", "CLARINET"], "CATALAN": ["Nylon guitar, model", "GUITAR"], "BACHATA": ["Nylon guitar, model", "GUITAR"],
+    "BOLERO": ["Violin, model", "VIOLIN"], "NUEVACANCION": ["Kaval, model", "FLUTE"], "CALYPSO": ["Steel pan, model", "STEEL PAN"], "SOCA": ["Steel pan, model", "STEEL PAN"],
+    "MBIRA": ["Marimba, model", "MARIMBA"], "EWE DRUMMING": ["Agogo, model", "BELL"], "CARNATIC": ["Kaval, model", "BAMBOO FLUTE"], "KRITI": ["Kaval, model", "BAMBOO FLUTE"], "VARNAM": ["Kaval, model", "BAMBOO FLUTE"], "BADA KHYAL": ["Shehnai, model", "SHEHNAI"],
+    "BHANGRA": ["Shehnai, model", "SHEHNAI"], "REBETIKO": ["Violin, model", "VIOLIN"], "ABBASID": ["Violin, model", "KAMANCHA"], "SEANNOS": ["Tin whistle, model", "WHISTLE"], "CHAZZANUT": ["Cello, model", "CELLO"],
+    "PIANO": ["Harmonica, model", "HARMONICA"], "PROG SOUL": ["Harmonica, model", "HARMONICA"], "BLUE-EYED": ["Harmonica, model", "HARMONICA"], "TAMBOURINE": ["Flugelhorn, model", "FLUGELHORN"],
+    "SLOW JAM": ["Flugelhorn, model", "FLUGELHORN"], "MANILA SOUND": ["Flugelhorn, model", "FLUGELHORN"], "YACHT ROCK": ["Flugelhorn, model", "FLUGELHORN"],
+    "BLUES": ["Tenor sax, model", "TENOR SAX"], "TRIP HOP": ["Alto sax, model", "ALTO SAX"], "BRISTOLSOUND": ["Muted trumpet, model", "MUTED TRUMPET"], "WHISPER RAP": ["Vibraphone, model", "VIBES"],
+    "SYNTHPOP": ["Square lead", "SYNTH LEAD"], "NEW WAVE": ["Saw lead", "SYNTH LEAD"], "COLD WAVE": ["Square lead", "SYNTH LEAD"], "DANCE-ROCK": ["Clean guitar, sampled", "LEAD GUITAR"], "ROBOT POP": ["Vocoder voice", "VOCODER"],
+    "ALT HIP-HOP": ["Flute, sampled", "FLUTE"], "JAZZ RAP": ["Alto sax, model", "ALTO SAX"], "BOUNCE": ["Trumpet, model", "TRUMPET"], "TRAP": ["Flute, sampled", "FLUTE"], "DRILL": ["Flute, sampled", "FLUTE"],
+    "G-FUNK": ["Saw lead", "SYNTH LEAD"], "CRUNK": ["Saw lead", "SYNTH LEAD"], "GRAND OPERA": ["Violin, model", "VIOLIN"], "GRIME": ["Square lead", "SYNTH LEAD"], "EURODANCE": ["Saw lead", "SYNTH LEAD"], "FUNK CARIOCA": ["Square lead", "SYNTH LEAD"],
+    "MAHRAGANAT": ["Square lead", "SYNTH LEAD"], "ELECTRO": ["Vocoder voice", "VOCODER"], "MIAMI BASS": ["Vocoder voice", "VOCODER"], "RAP ROCK": ["Fuzz guitar, sampled", "LEAD GUITAR"],
+    "DANCEHALL": ["Melodica, model", "MELODICA"], "SOUNDSYSTEM": ["Melodica, model", "MELODICA"], "HIPLIFE": ["Clean guitar, sampled", "LEAD GUITAR"], "COUPE-DECALE": ["Clean guitar, sampled", "LEAD GUITAR"], "ROCKABILLY": ["Tenor sax, model", "TENOR SAX"], "ROCK & ROLL": ["Tenor sax, model", "TENOR SAX"]
+  },
+  "seat": "Alto trio, sung",
+  "sounds": { "Bass choir, sung": "Cello section, model", "Low chant, sung": "Pipe organ, model", "Wide choir, sung": "Chorus of women, sung", "Chorus, sung": "Chorus of women, sung",
+    "Schola, sung": "Chorus of women, sung", "Organum pair, sung": "Alto trio, sung", "Chant and organ drone": "Pipe organ, model" }
 },
 "singerStyles": {
   "METAL": "METAL TENOR", "PUNK": "PUNK", "GRUNGE": "GRUNGE", "ROCK": "ROCK", "PROG ROCK": "ROCK", "PSYCH ROCK": "ROCK",

@@ -10,7 +10,7 @@ let example = {
   who: "Three singers, or two and a group on the bass, at a table, at work and at feasts",
   bpm: 66,
   parts: [
-    {name: "MODZAKHILI", sound: "Lead singer, sung", text: "g4@16 | a4@8 g4@8 | f4@8 g4@8 | g4@16 | a4@8 g4@8 | f4@8 e4@8 | d4@16 | c4@16"},
+    {name: "MODZAKHILI", sound: "Alto, sung", text: "g4@16 | a4@8 g4@8 | f4@8 g4@8 | g4@16 | a4@8 g4@8 | f4@8 e4@8 | d4@16 | c4@16"},
     {name: "MTKMELI", sound: "Aah soprano, synth", text: "c4@4 d4@4 e4@8 | f4@8 e4@8 | d4@8 c4@8 | f4@16 | f4@8 e4@8 | d4@8 c4@8 | bb3@16 | c4@16"},
     {name: "BANI", sound: "Aah choir, cube", text: "c3@16 | d3@8 c3@8 | bb2@8 c3@8 | c3@16 | d3@8 c3@8 | bb2@8 c3@8 | g3@16 | c4@16"},
   ],

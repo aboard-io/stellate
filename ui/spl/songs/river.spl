@@ -831,8 +831,14 @@ lead.patch = {
 
 # SINGER
 singer.patch = {
-  name: "CHOIR BOT", filter: 0, width: 70,
-  ops: [{type: "VOICE", detune: 14, env: {a: 20, d: 500, s: 90, r: 250}, choir: 3}],
+  name: "Alto, sung", filter: 0, cut: 127, width: 70, gain: -1.5, speech: {vib: 0, glide: 0},
+  ops: [
+    {
+      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 3, singRing: 100, voiceType: 2,
+      cons: 50, breath: 50, vibDelay: 500, env: {a: 1, d: 0, s: 100, r: 50},
+    },
+  ],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 singer.sounds = [
   {
@@ -864,19 +870,18 @@ singer.sounds = [
 
 # CHOIR
 choir.patch = {
-  name: "CHOIR 3", cut: 86, width: 70, gain: -3.8,
+  name: "Soprano quartet, sung", filter: 0, cut: 127, width: 70, gain: -4, speech: {vib: 0, glide: 0},
   ops: [
     {
-      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 120, d: 1000, s: 90, r: 900}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0, choir: 3, harmony: 3, voiceType: 3,
+      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 3, singRing: 100, voiceType: 3, choir: 4, harmony: 3,
+      cons: 50, breath: 50, vibDelay: 500, env: {a: 1, d: 0, s: 100, r: 50},
     },
     {
       type: "SAMPLE", level: 35, sample: "CHOIR AAH", vel: 40, env: {a: 300, d: 2000, s: 85, r: 900}, table: "",
       morph: {stages: []}, damp: 50, snap: 0,
     },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
   ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
+  mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
 }
 
 # VOICE

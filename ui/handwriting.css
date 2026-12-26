@@ -131,6 +131,9 @@
 }
 @media (max-width: 480px) {
   .hw-bar { gap: 6px; padding: 6px }
+  .hw-bar > .pl-b { flex: 1 1 auto; max-width: none }
+  .hw-tray { gap: 6px }
+  .hw-tray > .pl-b { flex: 1 1 30% }
   .hw .hw-tray > .rg { flex: 1 1 130px }
   .hw .hw-tools button { width: 56px }
 }

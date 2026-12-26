@@ -10,7 +10,7 @@ interface S88AppApi {
   /** the destination a control bound to this command moves, or null */
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
-  destAt(at: string): { id: string; t: number; pad: number } | null; // (mod.js)
+  destAt(at: string, drum?: number): { id: string; t: number; pad: number } | null; // (mod.js)
   /** what moves the setting at this place in the song, and by how much of its length */
   movedAt(at: string): { by: number; name: string }[]; // (mod.js)
   /** a destination as a person reads it */
@@ -120,6 +120,7 @@ interface S88AppApi {
   budget(): BudgetNow; // (budget.js)
   mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
   knobAt(at: string): { name: string; value: number; ops(u: number): any[] } | null; // (midi-knobs.js)
+  layersShape(t: number, f: string): { heard: number[]; value: number; read(u: number): number; ops(u: number): any[] };
   knobsLearned(): { cc: number; at: string }[];
   midiKnob(cc: number, v: number): boolean;
   keptSong(name: string): Promise<any>; // (dj.js)

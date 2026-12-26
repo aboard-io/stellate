@@ -193,8 +193,20 @@ void dropCard(Who who) {
 }
 
 // ====================================================================== what it is told
+// The vowel that a close one opens toward when it is held, or -1
+int opened(int sound) {
+    switch (sound) {
+        case IY: return IH;
+        case IH: case EY: return EH;
+        case UW: return UH;
+        case UH: case ER: return AH;
+        case AE: return AA;
+        default: return -1;
+    }
+}
+
 // tools/sing/learned/sheet.py: nothing reaches further than two sounds either way, and time is told near an edge only
-void told(const Planner& plan, const Card& card, int frame, int& near, float* x) {
+void told(const Planner& plan, const Card& card, int frame, int& near, float* x, float opens) {
     static constexpr double FADES[] = { 0.004, 0.010, 0.025, 0.060 }, BURSTS[] = { 0.005, 0.015, 0.040 };
     constexpr double NEAR = 0.125, BESIDE = 0.050, LONG = 0.25;
     near = plan.placeOf((frame + 0.5) * HOP, near);
@@ -205,7 +217,11 @@ void told(const Planner& plan, const Card& card, int frame, int& near, float* x)
     for (int k = 0; k < AROUND; ++k) {
         const Phone p = plan.around(near + k - 2);
         const float w = float(k < 2 ? was : k > 2 ? will : 1);
-        for (int i = 0; i < 24; ++i) *x++ = card.sound[size_t(p.sound * 24 + i)] * w;
+        const int wide = opens > 0 ? opened(p.sound) : -1;
+        const float much = wide < 0 ? 0.f : opens * float(std::min(1.0, std::max(0.0, (p.t1 - p.t0 - 0.12) / 0.15)));
+        const float* is = &card.sound[size_t(p.sound * 24)];
+        const float* goes = much > 0 ? &card.sound[size_t(wide * 24)] : is;
+        for (int i = 0; i < 24; ++i) *x++ = (is[i] + (goes[i] - is[i]) * much) * w;
         for (int i = 0; i < 4; ++i) *x++ = card.stress[size_t(p.stress * 4 + i)] * w;
         for (int i = 0; i < 4; ++i) *x++ = card.part[size_t(p.part * 4 + i)] * w;
     }

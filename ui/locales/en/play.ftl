@@ -25,7 +25,6 @@ decks-bpm-of = { $tempo } { -bpm }, { $time } of { $length }
 decks-choose-a-song = Choose a song
 decks-crossfader = Crossfader
 decks-deck = Deck { $value }
-decks-deck-is-empty = Deck { $value } is empty
 decks-decks = Decks
 decks-drag-it-to-move-the-song = Drag it to move the song under the line
 decks-faster-is-higher-too-as-on = Faster is higher too, as on a turntable

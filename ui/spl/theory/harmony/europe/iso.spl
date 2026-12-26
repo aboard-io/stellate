@@ -11,7 +11,7 @@ let example = {
   who: "Singers in Toskëria and Labëria: a taker, a turner and a group that holds the iso",
   bpm: 72,
   parts: [
-    {name: "TAKER", sound: "Lead singer, sung", text: "a4@8 c5@4 a4@4 | g4@8 e4@8 | g4@4 a4@4 g4@8 | e4@16 | d4@8 e4@4 g4@4 | a4@8 g4@8 | e4@4 d4@4 c4@8 | a3@16"},
+    {name: "TAKER", sound: "Alto, sung", text: "a4@8 c5@4 a4@4 | g4@8 e4@8 | g4@4 a4@4 g4@8 | e4@16 | d4@8 e4@4 g4@4 | a4@8 g4@8 | e4@4 d4@4 c4@8 | a3@16"},
     {name: "TURNER", sound: "Aah soprano, synth", text: "-@16 | e4@8 d4@8 | e4@8 d4@8 | c4@16 | a3@8 c4@8 | e4@8 d4@8 | c4@4 a3@4 g3@8 | a3@16"},
     {name: "ISO", sound: "Aah choir, cube", text: "a2@128"},
   ],

@@ -19,6 +19,7 @@ public:
     void apart(double turns, double less) { vibrato.turns = vibrato.strays = turns; calmer = less; }
     // Time goes on by a frame. Frames are asked for in order
     void next(const Card& c, int frame, const Vibrato& v);
+    float leans(const Card& c) const { return 0.35f * (level + 2 * walk[2] * c.life.sway); } // of effort, with the level
     float stray(const Card& c) const { return walk[0] * c.life.quick + walk[1] * c.life.slow; } // cents
     const Swing& swing() const { return vibrato; }
     // the frame as she sings it then. `near` is the plan's sound at the frame; `rested`: there is time to take a breath
@@ -27,6 +28,8 @@ public:
     // whatever vowels of hers it is like, not what it is called. `env` is the envelope SOON frames on, before life
     static constexpr int SOON = 8;
     void climbs(const Card& c, const float* env, int sound, Frame& f);
+    // A held vowel brought `much` of the way to the card's own shape of it, so that he is one man on all his notes
+    static void home(const Card& c, int sound, float opens, float much, Frame& f);
 private:
     void inhales(const Card& c, const Planner& plan, int near, double t, double start, double end, double loud, Frame& f) const;
     static constexpr int WIDE = 2 * SOON + 1;

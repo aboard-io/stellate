@@ -237,9 +237,17 @@ ok('no partial Live, no simulated Live, clipping reported and no leaked subscrip
   globalThis.S88.status = { mix: { insertNow: [staleRow] } };
   globalThis.S88Plain = { h: () => ({ append() {} }) };
   let isMod = false, cleared = 0;
-  const shape = S.SHAPES.surgical({
+  // Drive the fall and the gaps between tap callbacks without wall-clock waits.
+  let time = 1000, other = -1, beside;
+  const env = { clearTimeout, performance: { now: () => time }, S88Plain: globalThis.S88Plain,
+    S88: { status: globalThis.S88.status, watch(place, kind, receive) {
+      beside = receive;
+      return () => { beside = null; };
+    } } };
+  vm.runInNewContext(readFileSync(at('kit/fx-shapes.js'), 'utf8'), env);
+  const shape = env.S88FxShapes.SHAPES.surgical({
     id: 'eq', sheet: eq, small: false, place: { t: 0, slot: 0 },
-    p: () => p, mix: () => 100, selected: () => 0, other: () => -1,
+    p: () => p, mix: () => 100, selected: () => 0, other: () => other,
     cleared: () => cleared, ghost: () => null, modulated: k => isMod && k === 1,
     solo() {}, put() {}, done() {}, value: () => '0'
   });
@@ -259,16 +267,31 @@ ok('no partial Live, no simulated Live, clipping reported and no leaked subscrip
   assert.doesNotMatch(shape.look(400, 200, 'live').html, /eq-threshold/);
   p[90] = 100;
   const bins = new Float32Array([-20, -40]);
-  const frame = () => {
+  const show = () => shape.look(400, 200, '').html;
+  const frame = (ms = 100) => {
     shape.hear('spectrum', { in: bins, out: bins });
-    return shape.look(400, 200, 'live').html;
+    time += ms;
+    return show();
   };
   const peak = html => html.match(/class="eq-peak" d="([^"]+)"/)?.[1];
+  const output = html => html.match(/class="fs-does strong" d="([^"]+)"/)?.[1];
+  other = 1;
+  show();
+  beside({ live: true, out: bins });
+  const start = frame(1);
+  assert.match(peak(start), / 164L/, 'no jump from a stale clock');
   const first = frame();
-  bins.fill(-50);
+  assert(output(first).startsWith(peak(first)), 'peak follows the drawn output before level arrives');
+  bins.fill(-70);
   assert.equal(peak(frame()), peak(first));
+  time += 210;
+  const falling = show();
+  assert.match(falling, /eq-overlap/);
+  assert.notEqual(output(falling), output(first));
   p[89] = 100;
-  const frozen = frame();
+  const frozen = show();
+  assert.equal(output(frozen), output(falling));
+  assert.match(frozen, /eq-overlap/);
   bins.fill(-10);
   assert.equal(frame(), frozen);
   ++cleared;
@@ -276,7 +299,18 @@ ok('no partial Live, no simulated Live, clipping reported and no leaked subscrip
   p[89] = 0;
   assert.notEqual(peak(frame()), peak(first));
   shape.reset();
-  assert(!peak(shape.look(400, 200, '').html));
+  assert(!peak(show()));
+  other = -1;
+  p[89] = 100;
+  bins.fill(-96);
+  assert(!output(frame()));
+  bins.fill(-10);
+  assert.match(output(frame(0)), / 37.8L/, 'freeze armed in silence captures the first sound');
+  p[89] = 0;
+  bins.fill(-96);
+  for (let i = 0; i < 60; ++i) frame(33);
+  assert(!output(show()));
+  assert.equal(shape.moving(), false, 'silent taps settle');
   p[80] = p[89] = p[90] = 0;
   p[6] = 50;
   p[1] = 55;

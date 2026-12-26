@@ -25,7 +25,8 @@ const roleOf = tr => { const s = (tr.name + ' ' + (tr.patch && tr.patch.name)).t
 const deep = (o, path) => path.reduce((x, k) => x == null ? x : x[k], o);
 let sayTimer = 0;
 /** a message, for as long as it takes to read. It is on the display in the bar, which has nothing under it that is wanted
- * at that moment: anywhere else it would lie over the controls of some room. A press puts it away */
+ * at that moment: anywhere else it would lie over the controls of some room. A press puts it away, and is a press on what was
+ * under it there: the key that has just been chosen is pressed again to choose another */
 /** what the program says stands on the display. That of a phone has room for the bar and no more, so there it has all that is to the
     right of it: play and record are left */
 const place = () => {
@@ -39,7 +40,11 @@ const plainly = s => String(s).replace(/\b[A-Z][A-Z0-9'&+-]*(?: [A-Z0-9][A-Z0-9'
 const say = said => {
   const s = plainly(said);
   $('.say')?.remove();
-  const e = h('div', { class: 'say', role: 'status', onclick: () => e.remove() }, h('span', null, s)), at = place();
+  const away = ({ clientX, clientY }) => {
+    e.remove();
+    document.elementFromPoint(clientX, clientY)?.closest('.lcd button')?.click();
+  };
+  const e = h('div', { class: 'say', role: 'status', onclick: away }, h('span', null, s)), at = place();
   const base = 15 * Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16);
   if (at) Object.assign(e.style, { left: at.left + 'px', top: at.top + 'px', width: at.width + 'px', height: at.height + 'px' });
   else e.classList.add('alone');
@@ -337,9 +342,13 @@ function sound() {
       levelMod(t, msg('daw-level'), () => [])];
   }
   const PP = T.concat('patch'), i = (tr.patch.ops || []).map((o, k) => k).filter(k => tr.patch.ops[k].type !== 'OFF' && tr.patch.ops[k].level > 0), pic = Z.shapeOf(tr), wc = i.find(k => tr.patch.ops[k].type === 'TABLE'), every = (at, F, name, only, o) => G.every(at, F, c, name, { only, ...o });
-  /** one envelope for every layer: each moves by as much as the first does */
-  const env = (label, f, max) => { const at0 = i[0], v0 = at0 == null ? 0 : tr.patch.ops[at0].env[f]; const cube = f !== 's', to = v => cube ? Math.cbrt(v / max) * 100 : v, from = v => cube ? Math.round((v / 100) ** 3 * max) : v;
-    return knob({ id: i.length === 1 ? PP.concat('ops', at0, 'env', f).join('.') : 'env.' + f, k: f, label, value: to(v0), color: c, format: v => cube ? Units.ms(from(v)) : Units.percent(v), set: (v, id) => { const n = from(v); edit(i.map(k => { const w = tr.patch.ops[k].env[f]; return O.set(PP.concat('ops', k, 'env', f), clamp(Math.round(cube ? (v0 > 0 ? w * n / v0 : n) : w + n - v0), 0, cube ? 10000 : 100)); }), 'SHAPE', id + f); hear(); }, done: paint }); };
+  /** one envelope for every layer. One layer has its own place in the song, and several have one between them (ui/os/app/midi-knobs.js) */
+  const env = (label, f) => {
+    const q = window.S88App.layersShape(t, f), alone = i.length === 1 && PP.concat('ops', i[0], 'env', f).join('.');
+    return knob({ id: alone || 'env.' + f, song: alone || `tracks.${t}.env:${f}`, k: f, label, value: q.value * 100, color: c,
+      format: v => (f === 's' ? Units.percent(v) : Units.ms(q.read(v / 100))),
+      set: (v, id) => { edit(q.ops(v / 100), 'SHAPE', id + f); hear(); }, done: paint });
+  };
   const layers = i.map((k, j) => { const q = PP.concat('ops', k), op = tr.patch.ops[k], si = SI.ofOp(op), F = M.KINDS[op.type] && M.kindFields(op) || [], own = F.map(([key, label, tip]) => K(nice(label), q.concat(key), { max: /^pos/.test(key) || key === 'dens' ? 127 : 100, def: 50, hear, about: tip })), models = M.KINDS[op.type] && M.KINDS[op.type].models;
     const base = [K(msg('daw-level'), q.concat('level'), { hear }), K(msg('daw-fine-tune'), q.concat('fine'), { min: -100, max: 100, def: 0, mid: true, hear, format: v => Units.cents(v) }), K(msg('daw-touch'), q.concat('vel'), { def: 50, about: msg('daw-how-much-playing-harder-changes-it') })];
     return { id: 'model' + t + '.' + k, name: si.name + (i.length > 1 ? ' ' + (j + 1) : ''), icon: si.id, actsW: models && models.length > 1 && !op.inst ? 130 : 0, acts: [models && models.length > 1 && !op.inst && h('label', { class: 'fmode' }, h('select', { class: 'pl-pick', 'aria-label': msg('daw-which-model'), onchange: e => { edit([O.set(q.concat('wave'), e.target.selectedIndex)], 'MODEL'); hear(); } }, models.map((n, z) => h('option', { selected: (op.wave || 0) === z }, nice(n)))))],
@@ -348,7 +357,7 @@ function sound() {
   return [{ el: soundCard(tr, tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(tr.patch.name)), w: [2, 2, 2] }, ...Z.instrument(t), wc != null && { id: 'cube', name: msg('daw-place-in-the-waves'), sections: [{ w: [3, 3, 5], body: () => waveCube(PP.concat('ops', wc), t) }] }, ...layers,
     { id: 'play' + t, name: msg('daw-section-playing'), sections: [{ list: plays }], extra: [K(msg('daw-length'), T.concat('decay'), { def: 50, mid: true, hear, shape: 'dial' }), K(msg('daw-accent'), PP.concat('accent'), { def: 50, hear })], more: have => D.parts([...every(T, G.TF, msg('daw-in-time-hint'), ['follow', 'div', 'groove', 'human', 'shuffle', 'clock'], { lists: { div: M.DIVS } }), ...every(PP, G.PF, msg('daw-how-it-plays'), ['algo', 'glide', 'glideMode', 'keep', 'priority', 'again', 'voices', 'accent', 'choke', 'player', 'handling', 'board', 'sympathy', 'hammerNoise', 'speech', 'drv', 'chip', 'rackCube']), ...(!pic && i.some(k => window.S88ModelShapes.of(tr.patch.ops[k])) ? every(PP, G.PF, msg('parts-microphones'), G.MICS) : []), ...every(T, G.TF, 'MIDI', ['midiCh', 'midiPort', 'midiOutCh', 'midiLocal'])], have) },
     { id: 'filter' + t, name: msg('daw-filter'), sections: [{ list: [K(msg('daw-bright'), PP.concat('cut'), { max: 127, def: 110, hear, about: msg('daw-how-much-of-the-top-you') }), M.filterUses(M.FILTERS.indexOf(tr.patch.filter) >= 0 ? M.FILTERS.indexOf(tr.patch.filter) : tr.patch.filter | 0, 'res') && K(msg('daw-edge'), PP.concat('res'), { max: 127, def: 10, hear, about: msg('daw-a-peak-where-the-top-is') }), K(msg('daw-sweep'), PP.concat('fenv'), { min: -127, max: 127, def: 0, mid: true, hear, about: msg('daw-opens-or-shuts-as-each-note') }), K(msg('daw-follow'), PP.concat('keytrack'), { max: 100, def: 30, hear, about: msg('daw-high-notes-are-brighter') })] }], more: have => D.parts(G.filters(PP, c), have) },
-    { id: 'shape' + t, name: msg('daw-shape'), most: 4, sections: [{ list: [env(msg('daw-attack'), 'a', 5000), env(msg('daw-decay'), 'd', 8000), env(msg('daw-hold'), 's', 100)].concat(env(msg('daw-release'), 'r', 8000)) }], more: have => [{ name: msg('daw-all-of-it'), list: [K(msg('daw-length'), T.concat('decay'), { def: 50, mid: true, hear, shape: 'dial', about: msg('daw-all-of-it-shorter-or-longer') })] }, ...D.parts(i.flatMap((k, j) => every(PP.concat('ops', k, 'env'), G.OPF.fields.env, SI.ofOp(tr.patch.ops[k]).name + (i.length > 1 ? ' ' + (j + 1) : ''))), have)] },
+    { id: 'shape' + t, name: msg('daw-shape'), most: 4, sections: [{ list: [env(msg('daw-attack'), 'a'), env(msg('daw-decay'), 'd'), env(msg('daw-hold'), 's'), env(msg('daw-release'), 'r')] }], more: have => [{ name: msg('daw-all-of-it'), list: [K(msg('daw-length'), T.concat('decay'), { def: 50, mid: true, hear, shape: 'dial', about: msg('daw-all-of-it-shorter-or-longer') })] }, ...D.parts(i.flatMap((k, j) => every(PP.concat('ops', k, 'env'), G.OPF.fields.env, SI.ofOp(tr.patch.ops[k]).name + (i.length > 1 ? ' ' + (j + 1) : ''))), have)] },
     { id: 'colour' + t, name: msg('daw-colour'), sections: [{ list: [K(msg('daw-drive'), PP.concat('drive'), { max: 127, def: 0, hear }), K(msg('daw-grit'), PP.concat('grit'), { max: 127, def: 0, hear }), K(msg('daw-age'), PP.concat('age'), { max: 127, def: 0, hear, about: msg('daw-drift-and-wear') }), K(msg('daw-width'), PP.concat('width'), { def: 30, hear })] }], more: have => D.parts(every(PP, G.PF, msg('daw-colour'), G.COL, { lists: { rate: M.DAC_RATES } }), have) },
     !!tr.patch.filter2 && { id: 'filter2' + t, name: msg('daw-second-filter'), sections: [{ list: [K(msg('daw-bright'), PP.concat('cut2'), { max: 127, def: 127, hear, about: msg('daw-how-much-of-the-top-is') }), M.filterUses(tr.patch.filter2 | 0, 'res') && K(msg('daw-edge'), PP.concat('res2'), { max: 127, def: 0, hear }), K(msg('daw-sweep'), PP.concat('fenv2'), { min: -127, max: 127, def: 0, mid: true, hear, about: msg('daw-how-far-the-filter-s-shape') }), K(msg('daw-push'), PP.concat('push'), { min: -24, max: 24, def: 0, mid: true, hear, format: v => Units.db(v), about: msg('daw-louder-or-softer-into-the-drive') })] }], more: have => D.parts(every(PP, G.PF, msg('daw-second-filter'), G.FILT2), have) },
     levelMod(t, msg('daw-level'), have => D.parts(every(PP, G.PF, msg('daw-before-the-effects'), ['level', 'gain', 'panMode']), have))];
@@ -414,7 +423,7 @@ function padEffect(t, pad) {
   if (!x || x.type === 'OFF') return { w: [2, 2, 2], el: h('button', { type: 'button', class: 'g-add', 'data-k': 'addpadfx', onclick: e => menu(e.currentTarget, GOOD.flatMap(([g, l]) => [{ head: g }, ...l.filter(n => M.INSERT_TYPES.some(y => y.name === n)).map(n => ({ label: nice(n), go: () => act('insert.add', { ...a, type: n }) }))]), { label: msg('daw-effects') }) }, icon('plus', 22), msg('daw-an-effect-on', { name })) };
   const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0;
   if (x.type === 'SURGICAL EQ') return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools({ ...a, slot: 0 }, x, id, nice(x.type)) }) };
-  return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 66, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...T.params.map((q, k) => M.insertUses(x, q.id) && paramKnob(P.concat('p', k), ...inUnits(x, q, k, { set: (value, m) => act('insert.param', { ...a, slot: 0, k, value }, m) }))), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, slot: 0, value }, m) })] }],
+  return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 66, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...fxKnobs({ ...a, slot: 0 }, x), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, slot: 0, value }, m) })] }],
     acts: fxTools({ ...a, slot: 0 }, x, id, nice(x.type)) };
 }
 /** the effects there are, by what they do, and then all the others: the one that is chosen goes to the end of the chain of a track {t} or a group {g} */
@@ -436,6 +445,13 @@ function inUnits(x, q, k, o) {
   if (!real || real.scale === 'plain') return [q, o];
   return [{ ...q, label: real.label }, { ...o, about: real.tip || undefined, format: v => Face.valueOf(real, v, nice), parse: text => Face.typed(real, text) }];
 }
+/** a line for each setting of an effect. One written in SPL has them by the names its text gives them, and may have up to 16 */
+function fxKnobs(at, x) {
+  return window.S88D.insertParams(x, S()).map((q, k) => {
+    const set = (value, m) => act('insert.param', { ...at, k, value }, m);
+    return M.insertUses(x, q.id) && paramKnob(fxAt(at).concat('p', k), ...inUnits(x, q, k, { set }));
+  });
+}
 /** one effect of a track, a drum or a group as a card. moves: { first, last, by(-1 or 1) } where it stands among others */
 function fxCard(at, x, moves) {
   const path = fxAt(at), c = at.t != null ? color(at.t) : '#555a60', id = 'fx' + (at.t ?? 'g' + at.g) + '.' + at.slot, name = fxName(x);
@@ -443,7 +459,7 @@ function fxCard(at, x, moves) {
   if (onFace(x)) return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(at, c), tools }) };
   const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, mode = modeOf(path, x), side = moves && at.t != null ? window.S88DawMixing(LENT).listens(at, x) : [];
   return { id, name, off: !on, actsW: tools.length * 33 + (mode ? 142 : 0), last: 1,
-    sections: [{ w: [3, 3, 6], body: () => fxPic(at, c), list: [...T.params.map((q, j) => M.insertUses(x, q.id) && paramKnob(path.concat('p', j), ...inUnits(x, q, j))), ...side, K(msg('daw-amount'), path.concat('mix'), { def: T.mix ?? 100, color: c, about: msg('daw-how-much-of-it-you-hear') })] }],
+    sections: [{ w: [3, 3, 6], body: () => fxPic(at, c), list: [...fxKnobs(at, x), ...side, K(msg('daw-amount'), path.concat('mix'), { def: T.mix ?? 100, color: c, about: msg('daw-how-much-of-it-you-hear') })] }],
     acts: [mode, ...tools] };
 }
 /** on or off, earlier, later, out: an effect's four signs. On a phone what is earlier is above */
@@ -549,7 +565,7 @@ const MOVES = window.S88L10n.table(() => [
 ]);
 /** moves held while the song plays */
 function moves() {
-  return [{ w: [6, 8, 99], tall: true, whole: true, el: h('div', { class: 'moves' }, MOVES.map(([m, n, about], i) => { let on = false; const b = h('button', { type: 'button', class: 'move', 'data-k': 'mv' + i, 'aria-label': msg('daw-hold-it-while-the-song-plays', { value: n, about }) }, n, h('small', null, about));
+  return [{ w: [6, 8, 99], tall: true, whole: true, el: h('div', { class: 'moves' }, MOVES.map(([m, n, about], i) => { let on = false; const b = h('button', { type: 'button', class: 'move', 'data-held': '', 'data-k': 'mv' + i, 'aria-label': msg('daw-hold-it-while-the-song-plays', { value: n, about }) }, n, h('small', null, about));
     const go = () => { if (on) return; if (!playing()) { say(msg('daw-play-the-song-then-hold-a')); return; } on = true; b.classList.add('on'); if (M.flush) M.flush(); M.remix(m, { hold: 1, target: U.only ? U.t : -1 }); }, end = () => { if (!on) return; on = false; b.classList.remove('on'); M.remixStop(); };
     b.addEventListener('pointerdown', e => { b.setPointerCapture(e.pointerId); go(); }); b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } }); b.addEventListener('keyup', end); b.addEventListener('blur', end); return b; })) },
     { id: 'moveson', name: msg('daw-what-they-move'), sections: [{ w: [3, 3, 3], body: h('div', { class: 'g-list words' }, choice(msg('daw-moves-on'), [[false, msg('daw-everything')], [true, nice(cur().name)]], !!U.only, v => { U.only = v; paint(); }), h('p', null, msg('daw-hold-a-move-while-the-song'))) }] }];

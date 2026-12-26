@@ -84,7 +84,17 @@ C.defs('files', [
     run: async (c, a) => { const e = await known(a.id); if (!e) return false; if (!e.hear) { Host.say(e.name + ' has nothing to hear'); return false; } await shelves().hear(e); return shelves().on === e.id; } },
   { id: 'library.hush', args: {}, label: 'STOP HEARING', icon: 'stop', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Stop what is heard from the library', gen: () => ({}), run: () => { shelves().stop(); } },
   { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?' }, label: 'USE IT', icon: 'star', writes: ['tracks', 'fx', 'micro', 'machine', 'swing'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
-    run: async (c, a) => { const t = a.t == null ? c.t : a.t, e = await known(a.id); if (!e) return false; if (!e.use) { Host.say(e.open ? e.name + ' is a place. Go to #' + e.id + '/in' : e.name + ' cannot be put on a track'); return false; } return await shelves().use(e, t, { pad: a.pad, clip: a.clip }) !== false; } },
+    run: async (c, a) => {
+      // Register a click on an already listed entry before the library can close.
+      const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id);
+      if (!e) return false;
+      if (!e.use) {
+        Host.say(e.open ? e.name + ' is a place. Go to #' + e.id + '/in'
+          : e.name + ' cannot be put on a track');
+        return false;
+      }
+      return await shelves().use(e, t, { pad: a.pad, clip: a.clip }) !== false;
+    } },
   { id: 'library.alike', args: { id: 'str?', t: 'int?', pad: 'int?', clip: 'int?', toward: 'str?', kind: 'str?', max: 'int?' }, label: 'SOUNDS LIKE THIS', icon: 'alike', writes: [],
     tip: 'The sounds of the library that are most like one: like id, or like what a track, a pad or a clip plays. toward: brighter, darker, shorter, longer, rougher, smoother, lower or higher',
     when: (c, a) => (a.t == null || !!c.s.tracks[a.t]) && !unknownWay(a), whyNot: (c, a) => unknownWay(a) || 'There is no such track', gen: () => ({ id: 'patches:poly-synth', toward: 'brighter' }),

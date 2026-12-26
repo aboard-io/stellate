@@ -481,7 +481,7 @@ window.S88Rooms.made.compose = async (el, g, id) => {
   const paint = () => { const top = el.scrollTop, list = el.querySelector('.w-list'), y = list ? list.scrollTop : 0, x = (el.querySelector('.w-scroll') || {}).scrollLeft || 0;
     const tabs = [['genre', msg('compose-from-a-genre')], ['slider', msg('compose-genre-slider')], ['idea', msg('compose-from-an-idea')]];
     el.replaceChildren(
-      h('div', { class: 'rbar' },
+      h('div', { class: 'rbar w-from' },
         window.S88Rooms.title(msg('compose-write-a-song')),
         choice(msg('compose-begin-from'), tabs, st.tab, v => {
           hush();

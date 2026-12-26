@@ -94,7 +94,7 @@ function cellEl(B, c, g) {
     out.className = 'pcout' + (c.bad ? ' bad' : ''); out.textContent = c.bad ? (c.bad.line ? 'Line ' + c.bad.line + ': ' : '') + c.bad.text : c.out; };
   const changed = () => { c.knobs = []; c.parts = []; c.first = {}; c.values = {}; c.bad = null; planned(B).then(c.draw).catch(() => {}); c.out = ''; c.song = c.hear = null; c.ran = false; B.save(); if (on === id) quiet(); c.draw(); };
   ta.addEventListener('input', () => { c.src = ta.value; changed(); }); ta.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); run(B, c, g, true); } else if (e.key === 'Escape') ta.blur(); });
-  for (const k of ['pointerdown', 'dblclick', 'contextmenu']) el.addEventListener(k, e => e.stopPropagation()); // (the plane under it would take a drag as its own)
+  for (const k of ['pointerdown', 'dblclick']) el.addEventListener(k, e => e.stopPropagation()); // (the plane under it would take a drag as its own)
   return el;
 }
 function dress(el, chapter, g) {

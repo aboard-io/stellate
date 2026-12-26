@@ -27,6 +27,9 @@ struct Manners {                            // what can be asked of her
     Vibrato vibrato;
     float phrasing = 0;                     // 0..1: how much of a singer's own phrasing (SingerPhrase.h), and whose
     int style = 0;
+    float opens = 0;                        // 0..1: how far a close vowel opens when it is held
+    float one = 0;                          // 0..1: how far each held vowel comes to the card's own shape of it
+    bool clean = false;                     // a word's end is not left to hiss into the rest after it
     // a group (up to CHORUS): how far apart they are in time (0..1) and in tune (cents), how unlike their voices (0..2),
     // and how wide they stand (0..1)
     int singers = 1;
@@ -132,6 +135,7 @@ private:
         Line* line = nullptr;
         const Card* card = nullptr;
         int near = 0, last = -1;
+        float opens = 0;
         void input(int j, float* x) override;
     };
     static constexpr int PIECES = 12;       // a frame's work is done in so many pieces, evenly over its time

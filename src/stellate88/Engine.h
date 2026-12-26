@@ -337,6 +337,7 @@ public:
     const std::vector<LeftOut>& leftOut() const { return left_; } // what that song asks for and has not got: no memory (Reckon.h)
     void singersReset();
     int singerReadings() const; // how many times a track's phrases have been worked out
+    int singersKept() const;    // how many singers' lines there are
     void prepareSingers();   // THE SINGER's card has come, or the rate changed (not on the audio thread while it plays)
     void collectGarbage();
     bool command(const Command& c) { return commands.push(c); }
@@ -1003,6 +1004,7 @@ private:
     bool tempoSteps = false; // the song's tempo changes at a bar at once (no curve)
     bool sungIn = false;     // PLAY from inside a song, for a file: her first word there has its consonants before it
     void singersStop();
+    void singersLetGo(); // lines that no song needs any more (with collectGarbage: not on the audio thread)
     void singersHeed();
     bool renderSinger(int t, int i0, int i1);
     bool renderSingers(int t, bool men, int i0, int i1);

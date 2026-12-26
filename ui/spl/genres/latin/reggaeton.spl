@@ -29,7 +29,7 @@ let genre = {
     cycle: true, with_bass: true, kit: "Boom kit", level: 2, reverb: 8,
     effect: {type: "warm", amount: 45, mix: 80},
   },
-  bass: {sound: "Boom sub bass", player: "808", level: 0, effect: {type: "warm", amount: 45, mix: 70}},
+  bass: {sound: "Boom sub bass", player: "SUB BASS", level: 0, effect: {type: "warm", amount: 45, mix: 70}},
   chords: {
     sound: {"Synth pluck": 3, "Nylon guitar, model": 2}, player: "PLUCK", level: 2, pan: -12,
     echo: 22, reverb: 22, effect: {type: "chorus", amount: 40, mix: 60},
