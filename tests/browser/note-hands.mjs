@@ -109,8 +109,9 @@ try {
   for (const phone of [false, true]) {
     const e = await editor(0, phone), { has, put, at, drag, press, twice, two } = e, why = (phone ? 'phone' : 'desk') + ' drums: ';
     await put([], 'roll.draw'); await press(await at(4.5, 1)); assert.deepEqual(await has(), [[4, 1, 1]], why + 'one hit');
-    await press(await at(4.5, 1)); assert.deepEqual(await has(), [[4, 1, 1]], why + 'a press on it chooses it');
+    await press(await at(4.5, 1)); assert.deepEqual(await has(), [], why + 'the next press of the pencil takes it out'); await press(await at(4.5, 1)); assert.deepEqual(await has(), [[4, 1, 1]], why + 'and the next writes it again');
     await drag(...await two([4.5, 1], [6.5, 2])); assert.deepEqual(await has(), [[6, 2, 1]], why + 'and a drag moves it');
+    await put([[6, 2, 1]].map(([s, n, l]) => ({ s, n, l, v: 100, p: 100, r: 1, c: 0, g: 0, a: 0 })), 'roll.select'); await press(await at(6.5, 2)); assert.deepEqual(await has(), [[6, 2, 1]], why + 'Select: a press chooses it');
     await twice(await at(6.5, 2)); assert.deepEqual(await has(), [], why + 'twice takes it out');
     await put([], 'roll.brush'); await drag(...await two([0.5, 1], [5.5, 1])); assert.equal((await has()).length, 6, why + 'the brush');
     await e.c.close();
