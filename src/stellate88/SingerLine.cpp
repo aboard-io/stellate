@@ -8,6 +8,7 @@ constexpr double WAITS = 0.030;             // s: from a key to what it does
 constexpr double SMALL = 0.15;              // s: a gap between two notes this short is not a rest: she sings on
 constexpr double NEEDS = 1.1;               // s: how far ahead of what sounds the plan must reach
 constexpr double WARMS = 0.10;              // s: she starts to work so long before a line's first frame
+constexpr double BREATHES = 0.55;           // s: the silence before a line that is not her first, for a breath
 constexpr int GOAL = 64;                    // frames worked out ahead of the one that sounds
 constexpr int WINDOW = 40;                  // frames at each end of a rest where the voice may still be on
 constexpr double MADE_UP = 7520;            // Hz: her recordings end here
@@ -111,6 +112,7 @@ void Line::wake(double at) {
     if (nDue > 0) seed = seed * 31 + uint32_t(due[0].midi * 8);
     walk.reset(seed);
     sound.reset(seed);
+    life.reset(seed);
     ear.near = near = 0;
     ear.last = -1;
     turned = -1;
@@ -140,7 +142,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* out, int
                 Syllable x = due[0].kind == WORD ? due[0].s : ah();
                 x.start = 10; x.end = 11;
                 first.push(x);
-                const double from = due[0].start - (LEAD + 10 - first.phone(0).t1) * rate, begins = from - WARMS * rate;
+                const double from = due[0].start - ((lines > 0 ? BREATHES : LEAD) + 10 - first.phone(0).t1) * rate, begins = from - WARMS * rate;
                 if (now < begins) { i += int(std::min(double(n - i), std::ceil(begins - now))); continue; }
                 wake(std::max(from, now + WAITS * rate));
                 piece = long(std::floor((now - origin) / span * PIECES));
@@ -170,7 +172,7 @@ void Line::tick(const Card& c, const Studio& s, const Manners& m) {
         score.plan.changed = NEVER;
     }
     // nothing more to sing, and the last of it has gone
-    if (!score.plan.singing() && nKeys == 0 && now > score.plan.busyUntil() + 0.3) { awake = false; return; }
+    if (!score.plan.singing() && nKeys == 0 && nDue == 0 && now > score.plan.busyUntil() + 0.3) { awake = false; return; }
     last = frameAt(c, m, frame + 1);
     sound.next(s, last);
     // the whole frame's samples now, handed on as blocks ask for them: so they are the same in blocks of any size
@@ -179,7 +181,7 @@ void Line::tick(const Card& c, const Studio& s, const Manners& m) {
     played = 0;
     held = std::min(end - first, int(samples.size()));
     std::fill_n(samples.begin(), held, 0.f);
-    sound.add(s, samples.data(), held, std::max(0.0, std::ceil(from - 1e-6) - from));
+    sound.add(s, c, samples.data(), held, std::max(0.0, std::ceil(from - 1e-6) - from));
 }
 
 // ====================================================================== the song's notes, as they come near
@@ -289,7 +291,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int j) {
     const int from = std::max(0, frameFrom(p.t0));
     const int to = p.t1 >= NEVER ? from + 100000 : frameFrom(p.t1);
     Frame f;
-    f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP) + double(m.bend) - 69) / 12));
+    f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP) + double(m.bend + life.stray(c, j) / 100) - 69) / 12));
     dress(c, net.frame(j), m, f);
     if (isVowel(p.sound) || isNasal(p.sound)) f.voiced = 1;
     else {
@@ -309,6 +311,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int j) {
             f.voiced = turn.at(j - a) ? 1.f : 0.f;
         }
     }
+    life.breathe(c, score.plan, near, j, nKeys == 0 && j > seam + 100 && (near > 0 || lines > 1), f);
     for (int i = 0; i < BANDS; ++i) f.noise[i] += m.breath * f.voiced;
     level += (p.level - level) * (level <= 0 ? 1.f : 0.3f);
     f.gain = level;

@@ -32,6 +32,11 @@ struct Card {
     float manner[MANNERS] = {};
     std::vector<float> force;               // dB: what a step of effort does to each level and band
     Habits habits;
+    // how her breath swells with each pulse of the voice, in each band: cos and sin of how late, times how deep
+    float swell[2][BANDS] = {};
+    std::vector<float> climb;               // dB an octave: what each level does past her own pitches
+    // what a living singer adds (SingerLife.h): cents, dB and seconds, and the shape of a breath she takes
+    struct Life { float quick = 0, slow = 0, sway = 0, spent = 0, airy = 0, dip = 0, rest = 1, more = 0, flicker[BINS] = {}, intake[BANDS] = {}; } life;
     bool load(const uint8_t* data, size_t size);
     static bool is(const uint8_t* data, size_t size);
 };

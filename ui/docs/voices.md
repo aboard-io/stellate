@@ -207,7 +207,7 @@ Table: Commands for one voice
 | Command | Range | Function |
 | --- | --- | --- |
 | [`voice.type`](ref/cmd-voice.md#voice-type) | | Chooses the singer. |
-| [`voice.engine`](ref/cmd-voice.md#voice-engine) | 0 to 5 | Chooses the engine: 0 KLATT, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG. |
+| [`voice.engine`](ref/cmd-voice.md#voice-engine) | 0 to 6 | Chooses the engine: 0 KLATT, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER. |
 | [`voice.style`](ref/cmd-voice.md#voice-style) | | Chooses the way of singing, or speech. |
 | [`voice.vib`](ref/cmd-voice.md#voice-vib) | 0 to 100 | Sets the depth of the vibrato. |
 | [`voice.breath`](ref/cmd-voice.md#voice-breath) | 0 to 100 | Adds air to the tone. |

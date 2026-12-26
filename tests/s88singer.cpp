@@ -224,7 +224,7 @@ std::vector<float> sound(const std::vector<Frame>& f, const Studio& s, int parts
     for (size_t j = 0; j < f.size() && at < total; ++j) {
         v.next(s, f[std::min(j + 1, f.size() - 1)]);
         const size_t to = std::min(total, size_t(std::ceil(double(j + 1) * span - 1e-9)));
-        v.add(s, &out[at], int(to - at), double(at) - double(j) * span);
+        v.add(s, *card(), &out[at], int(to - at), double(at) - double(j) * span);
         at = to;
     }
     return out;

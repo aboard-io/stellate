@@ -51,7 +51,7 @@ bool Card::load(const uint8_t* data, size_t size) {
     Reader r { data + 8, data + size };
     uint16_t shape[16] = {};
     r.take(shape, sizeof shape);
-    const uint16_t want[] = { 1, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES };
+    const uint16_t want[] = { 2, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES };
     if (!std::equal(std::begin(want), std::end(want), shape)) return false;
     uint16_t far[BLOCKS] = {};
     r.take(far, sizeof far);
@@ -81,6 +81,15 @@ bool Card::load(const uint8_t* data, size_t size) {
     r.take(habits.burst, sizeof habits.burst);
     r.take(habits.place, sizeof habits.place);
     r.take(habits.any, sizeof habits.any);
+    float pulse[2][BANDS] = {};
+    r.take(pulse, sizeof pulse);
+    for (int i = 0; i < BANDS; ++i) {
+        swell[0][i] = pulse[0][i] * float(s88m::cos(double(pulse[1][i])));
+        swell[1][i] = pulse[0][i] * float(s88m::sin(double(pulse[1][i])));
+    }
+    r.floats(climb, BINS);
+    static_assert(sizeof(Life) == sizeof(float) * (8 + BINS + BANDS), "all floats, on the card too");
+    r.take(&life, sizeof life);
     return r.ok && r.p == r.end;
 }
 
@@ -243,9 +252,9 @@ void pitched(const Card& c, float f0, float* env, float* noise) {
         for (int i = 0; i < HIDDEN; ++i) y += c.pitchB[size_t(k * HIDDEN + i)] * h[i];
         bend[k] = c.most * s88m::tanh(y);
     }
-    const float pulses = 6.02f * (at - high);
+    const float past = at - high;           // (octaves)
     for (int i = 0; i < BINS; ++i) {
-        env[i] = pulses;
+        env[i] = past * c.climb[size_t(i)];
         for (int k = 0; k < CURVES; ++k) env[i] += bend[k] * WAVES[size_t(k * BINS + i)];
     }
     for (int i = 0; i < BANDS; ++i) {

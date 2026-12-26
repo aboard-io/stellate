@@ -9,7 +9,6 @@ namespace {
 using simd::f4;
 constexpr double PI = 3.14159265358979323846;
 constexpr double LOW = 50, HIGH = 11000, FADE = 500;  // Hz: the harmonics fade out over the last FADE under HIGH
-constexpr double LAG = 1;                             // radians: the breath swells a sixth of a period late
 constexpr double SLOW = 8, SHARP = 16, SHORT = 5;     // dB and a part of a frame: how a noise rises (grid.climb)
 constexpr int SPECTRUM = 8192;
 // each band's noise has a length of its own, so that together they never come round
@@ -28,11 +27,6 @@ double through(int band, double hz) {
     constexpr double SOFT = 0.15;
     const double x = (erb(hz) - ERB_LOW) / (ERB_HIGH - ERB_LOW) * BANDS;
     return s88m::sin(PI / 2 * clip((x - band + SOFT) / (2 * SOFT))) * s88m::sin(PI / 2 * clip((band + 1 - x + SOFT) / (2 * SOFT)));
-}
-// how far a band's power swells and falls with each pulse of the voice
-double pulse(int band) {
-    const double middle = hertz(ERB_LOW + (ERB_HIGH - ERB_LOW) * (band + 0.5) / BANDS);
-    return clip((middle - 1000) / 2000) * 0.4;
 }
 f4 all(float x) { f4 v; for (int i = 0; i < 4; ++i) v[i] = x; return v; }
 } // namespace
@@ -127,7 +121,7 @@ void Sound::next(const Studio& s, const Frame& f) {
     for (int i = 0; i < BANDS; ++i) quiet = quiet && a.level[i] <= -100 && b.level[i] <= -100;
 }
 
-void Sound::add(const Studio& s, float* out, int n, double into) {
+void Sound::add(const Studio& s, const Card& card, float* out, int n, double into) {
     for (int i = 0; i < BANDS; ++i) spun[i] += uint64_t(n);
     heard = heard || n > 0;
     if (quiet || n <= 0) return;
@@ -174,7 +168,7 @@ void Sound::add(const Studio& s, float* out, int n, double into) {
         }
         if (parts & 2) {
             constexpr int LOTS = BANDS / 4;
-            f4 size[LOTS], rise[LOTS], start[LOTS], swells[LOTS], at[LOTS];
+            f4 size[LOTS], rise[LOTS], start[LOTS], swells[LOTS], sways[LOTS], at[LOTS];
             const int16_t* grain[BANDS];
             int left[BANDS], begins[BANDS];
             for (int i = 0; i < BANDS; ++i) {
@@ -186,19 +180,20 @@ void Sound::add(const Studio& s, float* out, int n, double into) {
                 start[i / 4][i % 4] = loudness(double(a.level[i]) + up * first) * s.loud[i];
                 rise[i / 4][i % 4] = loudness(up * haste * step);
                 at[i / 4][i % 4] = float(begins[i]);
-                swells[i / 4][i % 4] = float(pulse(i));
+                swells[i / 4][i % 4] = card.swell[0][i];
+                sways[i / 4][i % 4] = card.swell[1][i];
                 const size_t loop = s.grain[i].size(), p = size_t((spun[i] - uint64_t(n - from)) % loop);
                 grain[i] = s.grain[i].data() + p;
                 left[i] = int(loop - p);
             }
-            double beat = 2 * PI * (c - std::floor(c)) - LAG;
+            double beat = 2 * PI * (c - std::floor(c));
             float re = float(s88m::cos(beat)), im = float(s88m::sin(beat));
             float re1 = float(s88m::cos(2 * PI * d)), im1 = float(s88m::sin(2 * PI * d));
             const float re2 = float(s88m::cos(2 * PI * c2)), im2 = float(s88m::sin(2 * PI * c2));
             float v = a.voiced + (b.voiced - a.voiced) * float(x);
             const float dv = (b.voiced - a.voiced) * float(step);
             for (int i = 0; i < m; ++i) {
-                const f4 when = all(float(i)), beats = all(v * re);
+                const f4 when = all(float(i)), beats = all(v * re), sides = all(v * im);
                 f4 sum = all(0);
                 for (int q = 0; q < LOTS; ++q) {
                     f4 g;
@@ -209,7 +204,7 @@ void Sound::add(const Studio& s, float* out, int n, double into) {
                     }
                     const auto rising = when > at[q];
                     size[q] = simd::sel(rising, size[q] * rise[q], simd::sel(when < at[q], size[q], start[q]));
-                    sum += g * size[q] * simd::sqrt(one + swells[q] * beats);
+                    sum += g * size[q] * simd::sqrt(one + swells[q] * beats + sways[q] * sides);
                 }
                 line[i] += sum[0] + sum[1] + sum[2] + sum[3];
                 v += dv;

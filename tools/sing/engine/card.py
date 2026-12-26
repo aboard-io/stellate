@@ -18,13 +18,14 @@ import torch
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path[:0] = [str(HERE.parent / 'learned'), str(HERE.parent)]
+import life  # noqa: E402
 import where  # noqa: E402
 from net import BANDS, BINS, CURVES, HIGHEST, LOWEST, MANNERS, MOST, MOVES, REACH, WIDTH  # noqa: E402
 from phones import ALL, BURSTING  # noqa: E402
 from sheet import HOP, NUMBERS  # noqa: E402
-from sing import Singer  # noqa: E402
+from sing import INTAKE, Singer  # noqa: E402
 from vocoder import render  # noqa: E402
-from vocoder.grid import GRID  # noqa: E402
+from vocoder.grid import GRID, LAG, PULSE  # noqa: E402
 
 CARD = ROOT / 'ui/cards/singer.bin'
 FIXTURES = ROOT / 'tests/fixtures/singer'
@@ -33,6 +34,7 @@ KINDS = 'vowel rest near shut other'.split()
 KERNEL, HIDDEN = 5, 16
 EVERY = 48           # the fixture keeps one frame in so many
 SOUNDING = 0.12      # s: how much of a phrase's sound it keeps
+DIP = 1.5            # dB: how much softer a phrase begins (life.effort)
 STEP = -0.75         # of her first manner: ten points of effort (see `force`)
 
 
@@ -111,10 +113,19 @@ def force(singer):
     return np.nan_to_num(np.concatenate(far))
 
 
+def living(singer):
+    """What is not the net's: her breath's pulse, her climb, and the numbers of life.py."""
+    pulse = np.stack([PULSE, np.full(BANDS, LAG)]) if singer.pulse is None else singer.pulse
+    few = [*life.STRAY, life.SWAY, life.SPENT, life.AIRY, DIP, life.REST, 0]
+    flicker = np.interp(GRID, *life.FLICKER) if hasattr(life, 'FLICKER') else np.zeros(BINS)
+    return (floats(pulse) + floats(singer.net.climb.numpy()) + floats(few) + floats(flicker)
+            + floats(singer.breath() + INTAKE))
+
+
 def write(singer, gain):
     net = singer.net
     curve = force(singer)
-    out = b'S88SING1' + struct.pack('<16H', 1, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
+    out = b'S88SING1' + struct.pack('<16H', 2, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
                                     BINS, BANDS, CURVES, HIDDEN, len(KINDS), 0, 0, 0)
     out += struct.pack(f'<{len(REACH)}H', *REACH)
     out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, 0, 0)
@@ -129,7 +140,7 @@ def write(singer, gain):
     a, b = net.pitched[0], net.pitched[2]
     for x in (a.weight[:, 0], a.bias, b.weight, b.bias):
         out += floats(x.detach().numpy())
-    return out + floats(singer.manner) + floats(curve) + lengths() + bursts(singer.bursts)
+    return out + floats(singer.manner) + floats(curve) + lengths() + bursts(singer.bursts) + living(singer)
 
 
 def loudness(singer):

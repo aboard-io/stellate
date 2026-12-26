@@ -100,3 +100,95 @@ each copy is from its recording, which is not the same as how it sounds.
 where it holds still, and leaves a burst, and the way from one sound to the next, near their own speed
 (`ladder/retime.py`). Where the singer breathes, the plan rests. `python -I tools/sing/vocoder/edges.py` measures the
 copies of the speaker's sentences by the kind of edge.
+
+## In the engine
+
+She is the seventh engine of a VOICE operator, SINGER (6), beside SUNG. The files are `src/stellate88/Singer*`:
+
+| File | What it does |
+|---|---|
+| `SingerPlan` | Words and notes to the plan of `tools/sing/plan`, a syllable at a time |
+| `SingerNet` | The card, and the net that makes 5 ms frames |
+| `SingerLife` | What `learned/life.py` adds: small strays, the ends of phrases, breaths taken |
+| `SingerSound` | Frames to sound, as `vocoder/render.py` does it |
+| `SingerLine` | One singer: the notes she is given, the time she needs, the hands on the keys |
+| `SingerTrack` | Her place on a track: which notes, which words, how loud, where |
+
+**One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
+patch's filter and envelope do not reach her. From a chord she takes the highest note. A choir, a mangle's layer, and an
+engine without her card sing with SUNG.
+
+**Time.** A song schedules her track 1.7 s ahead, so she knows the next words, and how long each note is. Her
+consonants are early and her vowel is on the beat. A frame takes twelve pieces of work, spread evenly over its 5 ms, on
+the audio thread. Nothing is made there: no memory, no locks. The clock is samples, so a song, a live set and an export
+are the same, in blocks of any size. The rate changes only the last step.
+
+- A change of words, notes or tempo reaches her up to 1.7 s late. The controls below act at once.
+- Another pattern, asked for as the first plays, does take over on its bar: what she was given after it is unsung.
+
+**By hand** nothing is known ahead, and she does this:
+
+- A key's first consonant starts 30 ms after it. Consonants take their shortest times (`least`), so the vowel comes
+  30 ms after the key for "ah" and about 100 ms for "stay". They cannot be early.
+- A note has no known length. The vowel is held until the key is let go, then the word's last consonants are sung.
+- Each key takes the next syllable of the words. On `-`, or on a second key while one is down with no word to sing,
+  the vowel moves to the new pitch at once.
+- No breath is taken, and she does not grow softer to a phrase's end, for the end is not known.
+
+**Her range.** She was recorded speaking, and is at home from G3 to E5. If less than 80 % of a track's notes are there,
+the whole track is moved by the octaves that suit it best. Set `COARSE` and the tune goes where it is put.
+
+**What moves her.** Each is a parameter: a lane, a route or a knob can turn it.
+
+| Setting | In the file | At rest | What it does |
+|---|---|---|---|
+| Breath | `breath` | 50 | 12 dB less or more noise in the voice |
+| Effort | `effort` | 50 | Softer and darker, or louder and brighter: her own way, learned |
+| Air | `singRing` | 0 | The top over 7.5 kHz. She has none; this is `widen`'s guess |
+| Consonants ahead | `cons` | 50 | How long consonants take before the beat: 0 the least, 100 twice as long |
+| Vibrato | `speech.vib` | 0 | 100 is 50 cents either way. `vibRate`, and `vibDelay` to when it is whole |
+| Move, tune | `singCoarse`, `singFine` | 0 | Steps and cents |
+
+Velocity makes her louder, by `vel`. `BEND` bends her. The other settings of a VOICE do nothing here.
+
+**What was measured** (25 December 2026, an M-series Mac with much else running):
+
+- The plan is the same as Python's in seven phrases: to 0.00001 s and 0.001 Hz.
+- 8 bits, a scale for each row: harmonics are 0.06 to 0.09 dB from the full weights. (6 bits: 0.3 dB. 4 bits: 1.3.)
+- The engine's frames are 0.03 dB from Python's with the same 8 bits, and its voicing is the same in every frame.
+- The harmonics' sound is 29 dB or more over its difference from Python's. The noise is another noise of the same size,
+  within 0.3 dB (0.5 at 44.1 and 96 kHz).
+- A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.85 MB; all of them share 4.4 MB.
+- The card is 2.1 MB to fetch. Her noises are made once, in 20 ms, off the audio thread.
+
+`build/engine/s88singer` checks the first four (`cost` measures). `node tests/singer.test.mjs` plays her in a track.
+`node tools/sing/engine/hear.mjs` writes a phrase or a song, as the engine sings it.
+
+## A new voice
+
+After training, one command:
+
+    python -I tools/sing/engine/card.py
+
+It writes `ui/cards/singer.bin` (weights, pitch, lengths, bursts, breath, and the numbers of `life.py`), says what the 8
+bits lose, and writes again what the test compares with. Nothing in C++ changes unless the net's shape does. Then run
+`s88singer` and `singer.test.mjs`. If `plan/lengths.json` changed, make the phrases' plans again first:
+`python -I -m plan` in `tools/sing`.
+
+## Retiring SUNG
+
+Not done: the owner hears her in a song first. `node tools/sing/engine/uses.mjs` lists what sings with SUNG.
+
+1. Presets, in `ui/spl/presets/patches/voice.spl`: "Alto, sung" and "Soprano, sung" are hers. The rest are men or choirs.
+2. A new singer: `M.SING_DEFAULTS.engine` in `ui/model.js`, the same in `Model.h`, and `op.kind` in `ui/os/app/sound.js`.
+3. Songs: the soprano and alto of `choir` and `hymn`. Change their scripts, and run `tools/make_songs.js`.
+4. Genres: `castVoice` in `ui/stellate.js` puts a style's settings on the singer. For her it must leave them out, and
+   set `M.SINGER_DEFAULTS`. In 395 genres one singer leads: 64 altos and 25 sopranos are hers now.
+5. Docs: `VOICE.md`, `VOICE-POP.md`, `ui/docs/voices.md`, `docs/machine/singing-and-samples.md`. Tests:
+   `voice-sung.test.mjs`, `s88voice.cpp`, `renamed.test.mjs`. Tools: `voice_fit.cpp`, `voice_sung.cpp`,
+   `make_sung_cube.py`. `SungTake` is something else (the tuning of recordings) and stays.
+
+**She is one woman.** 199 genres have a tenor and 62 a bass or a baritone. Do not shift her down for them: a man is a
+longer throat, not a lower woman. Teach the same net from a man of the same corpus (CMU Arctic `bdl` or `rms`, same
+sentences, same licence), and give him a card of his own. Until then men stay with SUNG. The same goes for 32 genres
+that speak or rap. A choir (13) wants several people: two women and two men, and not one woman four times.

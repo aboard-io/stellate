@@ -6,7 +6,7 @@
 // Her clock is the samples': notes are taken and frames worked out at moments set by the notes, never by where a
 // block of sound ends, so a line is the same in blocks of any size. No memory is asked for here and nothing is locked.
 #pragma once
-#include "SingerSound.h"
+#include "SingerLife.h"
 
 namespace s88 {
 namespace singer {
@@ -79,6 +79,7 @@ private:
     Net net;
     Walk walk;
     Sound sound;
+    Life life;
     Ear ear;
     std::array<Due, DUE> due;
     int nDue = 0;
