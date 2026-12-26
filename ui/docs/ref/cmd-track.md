@@ -57,7 +57,7 @@ Table: Commands on this page
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
-| [`track.drums`](#track-drums) | Show or hide each drum of the kit, under its track and in the mixer. |
+| [`track.drums`](#track-drums) | Shows or hides a row for each drum of a kit, under its track and in the mixer. |
 | [`track.dup`](#track-dup) | Copies the selected track, or track `t`, with its sound, patterns and mixer settings. |
 | [`track.dynamics`](#track-dynamics) | Sets how far apart the loud and soft notes of the track are. |
 | [`track.eq`](#track-eq) | Sets one control of the EQ of a track. |
@@ -1257,16 +1257,22 @@ See also: [`pattern.len`](cmd-pattern.md#pattern-len), [`track.clock`](cmd-track
 track.drums t=WHOLE [on=TRUE]
 ```
 
-Show or hide each drum of the kit, under its track and in the mixer.
+Shows or hides a row for each drum of a kit, under its track and in the mixer.
 
 Table: Arguments of track.drums
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  | The track, counted from 0. |
-| `on` | true or false | No |  |  |  |
+| `t` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `on` | true or false | No |  |  | `true` shows the rows and `false` hides them. Without it, the command changes from one to the other. |
 
-See also: [`track.dac`](cmd-track.md#track-dac), [`track.div`](cmd-track.md#track-div), [`track.dup`](cmd-track.md#track-dup), [`track.dynamics`](cmd-track.md#track-dynamics).
+Needs: a track in DRUMS.
+
+> **Note:** The command changes what the page shows, and not the song.
+
+This command has no example here. It opens rows on the page, so there is nothing to see in the song.
+
+See also: [`pad.mute`](cmd-drum.md#pad-mute), [`pad.solo`](cmd-drum.md#pad-solo), [`track.mode`](cmd-track.md#track-mode).
 
 ## track.dup
 

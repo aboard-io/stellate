@@ -729,6 +729,7 @@ morph = Moves the operator through its wave set: see [Morph](#morph)
 damp = How fast a string or a body dies away
 snap = The attack of a drum
 choir = The number of singers
+mixed = Makes a group of singers men and women, half and half
 harmony = What the singers sing: 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD
 voiceType{+: see [Voices](ref/ref-voices.md)} = The type of voice
 posY = The second main control, or the second axis of a wave set

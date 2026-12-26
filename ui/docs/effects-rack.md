@@ -147,10 +147,7 @@ The order changes the result. A reverb after a distortion is a clean room around
 
 The boxes in the tab **Devices** stand in the order of the chain, from left to right.
 
-To move an effect:
-
-1. Click an arrow at the top of its box.
-   The effect changes places with the one on that side.
+To move an effect, click an arrow at the top of its box. The effect changes places with the one on that side.
 
 Beside the arrows, the first sign turns the effect off and on, and the cross removes it. On a phone the boxes stand under each other, and the arrows point up and down. You can also drag the name of the effect earlier or later. The command [`insert.move`](ref/cmd-insert.md#insert-move) moves an effect to another track.
 

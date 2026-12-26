@@ -32,10 +32,11 @@ Every sound has four LFOs. They stand beside it in the tab **Devices**, in the b
 
 To make an LFO move a control:
 
-1. Click the name of the track, and then the tab **Devices**.
-2. Click an LFO in the box **LFOs**.
-3. Choose its shape, and its length under **In time**. **Free** gives it a speed of its own.
-4. Click **LFO 1 moves…**, which has the number of the LFO, and choose a control.
+1. Click the name of the track.
+2. Click the tab **Devices**.
+3. Click an LFO in the box **LFOs**.
+4. Choose its shape, and its length under **In time**. **Free** gives it a speed of its own.
+5. Click the button **moves…**, which has the number of the LFO, and choose a control.
    The control appears under the LFO, with how far it moves. The cross beside it lets it go.
 
 You can also start at the control. Click it with the right button of the mouse, or hold your finger on it, and choose an LFO under **Moved by**.

@@ -57,7 +57,7 @@ A line can move one drum and leave the others alone. To make the snare louder in
 
 1. Click the arrow in the head of the drum track.
    Each drum that the song plays gets a row under the track, with its level, **M**, **S** and its own curve.
-2. Click the curve in the row of the snare. On a phone, press the name of the drum, then **Automation of Snare**.
+2. Click the curve in the row of the snare. On a phone, the menu under the name of the drum has it as **Automation of** and the name.
 3. Choose **Level**, and draw the line.
 
 A drum has lines for **Level**, **Pan**, its sends, **Tune**, **Bright**, **Length**, **Drive** and **Grit**. The lines of the track itself still move the whole kit.

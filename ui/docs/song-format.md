@@ -769,6 +769,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `singFine` | number, -50 to 50 | 0 | Tunes the singer, in cents |
 | `phrasing` | number, 0 to 100 | 80 | How much SINGER phrases as a person does |
 | `phraseAs` | whole number, 0 to 3 | 1 | As whom SINGER phrases: 0 a concert singer, 1 a folk singer, 2 patter, 3 a popular singer |
+| `mixed` | 0 or 1 | 0 | Makes a group of singers men and women, half and half |
 | `mangles` | list, 0 to 2 objects | empty | Mangles of the operator's own notes: see [Mangle](#mangle) |
 | `sync` | whole number, 0 to 4 | 0 | The operator that restarts this one: 0 none, 1 to 4 are A to D |
 | `ring` | whole number, 0 to 4 | 0 | The operator that rings this one: 0 none, 1 to 4 are A to D |

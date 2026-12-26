@@ -59,7 +59,7 @@ Table: Arguments of auto.add
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the lane is for the selected track. The settings of the whole song do not use it. |
-| `pad` | whole number | No |  |  |  |
+| `pad` | whole number | No |  |  | The pad of a drum track, 0 to 7, when the lane is for one drum alone. Without it, the lane is for the whole track. |
 | `param` | string | No |  |  | The setting. For a track: `"cutoff"`, `"res"`, `"drive"`, `"fenv"`, `"glide"`, `"width"`, `"level"`, `"pan"` or `"send"`. For the song: `"bpm"`, `"swing"`, `"master"`, `"vid.hue"` or `"vid.bright"`. Without it, the setting is `"cutoff"`. |
 | `module` | string | No |  |  | The part of the song the lane is in when it is no track: `"master"`, a bus or a send. |
 | `label` | string | No |  |  | A name for the lane, up to 24 characters. Without it, the name is the track and the setting. |

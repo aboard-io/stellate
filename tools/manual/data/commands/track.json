@@ -1320,6 +1320,21 @@
    "see": [
     "plugin.load"
    ]
+  },
+  "track.drums": {
+   "about": "Shows or hides a row for each drum of a kit, under its track and in the mixer.",
+   "args": {
+    "t": "The drum track, counted from 0.",
+    "on": "`true` shows the rows and `false` hides them. Without it, the command changes from one to the other."
+   },
+   "needs": "a track in DRUMS",
+   "notes": "The command changes what the page shows, and not the song.",
+   "why": "It opens rows on the page, so there is nothing to see in the song.",
+   "see": [
+    "pad.mute",
+    "pad.solo",
+    "track.mode"
+   ]
   }
  }
 }

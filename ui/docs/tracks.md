@@ -40,7 +40,7 @@ Table: The head of a track
 
 **S** is there on the chosen track, and on a track that has the pointer over it. On a phone, the head has the name, **M** and the three dots.
 
-The head of a drum track has an arrow too. It opens the kit: a row for each drum under the track, with the level of the drum in its name, **M**, **S** and its [automation](automation.md). **Show more drums** at the end adds the drums that the song does not play. The arrow closes the kit again.
+The head of a drum track has an arrow too. It opens the kit: a row for each drum under the track, with the level of the drum in its name, **M**, **S** and its [automation](automation.md). The button **more drums** at the end adds the drums that the song does not play, and says how many there are. The arrow closes the kit again.
 
 ## The menu of a track
 
