@@ -124,8 +124,8 @@ So far one part repeats. A second part lets the song change. In the finished son
 
 To add a part, and to take the bass out of the first:
 
-1. Click the name Verse over the tracks. If no menu opens, click it once more.
-   The first click chooses a part, and the next opens its menu.
+1. Click the name Verse over the tracks. That chooses the part.
+   Then click the ⋯ after its name. That is its menu.
 2. Choose **Copy to vary**.
    A second Verse appears after the first.
 3. Click the first block of the track Bass with the right button.

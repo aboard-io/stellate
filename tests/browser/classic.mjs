@@ -227,6 +227,17 @@ try {
     assert.equal(await cut(), 0, 'nor after its edge was dragged by ' + by);
   }
 
+  // ---- the menu of a part: beside the name of the chosen one, by the right button, and by Enter on what is chosen
+  await p.evaluate(() => { S88Surface.visit('song'); document.querySelector('.surface').scrollLeft = 0; });
+  await p.waitForTimeout(300);
+  await k(p, 'sec0').click();
+  for (const ask of [() => k(p, 'sec0.menu').click(), () => p.locator('.parts [data-k=sec1]').click({ button: 'right' }), () => p.locator('.parts [data-k=sec1]').press('Enter')]) {
+    await ask();
+    await p.locator('.pl-pop').getByRole('menuitem', { name: /^Rename/ }).waitFor();
+    await p.keyboard.press('Escape');
+    assert.equal(await p.locator('.pl-pop').count(), 0);
+  }
+
   // ---- the browser is put away and comes back
   const browserOn = () => p.evaluate(() => !!document.querySelector('.finder')?.offsetWidth);
   const seen = await browserOn();
@@ -274,6 +285,36 @@ try {
   await f.waitForTimeout(200);
   assert.ok(await f.evaluate(() => { const r = document.querySelector('.roll'); return r.scrollWidth <= r.clientWidth + 1; }), 'the whole clip is in sight');
   assert.equal(await k(f, 'zoomfit').getAttribute('aria-disabled'), 'true');
+
+  // ---- a part of the song has its menu by touch: chosen, and pressed again; or a rest on it. So has a track
+  await f.evaluate(() => { S88Surface.visit('song'); });
+  await f.waitForTimeout(400);
+  const pop = f.locator('.pl-pop');
+  await f.evaluate(() => { const { g } = S88Surface.page; g.U.k = 0; g.paint(); });
+  await f.locator('.parts [data-k=sec1]').tap();
+  assert.equal(await pop.count(), 0, 'one press chooses a part');
+  const dots = f.locator('.parts [data-k="sec1.menu"]'), size = await dots.boundingBox();
+  assert.ok(size.width >= 44 && size.height >= 44, 'its menu is as large as a finger: ' + JSON.stringify(size));
+  await dots.tap();
+  assert.equal(await pop.getByRole('menuitem', { name: /^Rename/ }).count(), 1);
+  await f.keyboard.press('Escape');
+  assert.equal(await f.evaluate(() => document.activeElement.dataset.k), 'sec1.menu', 'and the keyboard is back on it');
+  for (const [what, name] of [['.parts [data-k=sec0]', /^Repeat it/], ['.head [data-k=tr1]', /^Duplicate/]]) {
+    const r = await f.locator(what).boundingBox(), touchPoints = [{ x: r.x + 10, y: r.y + 9 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints });
+    await pop.getByRole('menuitem', { name }).waitFor();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await f.waitForTimeout(150);
+    assert.equal(await pop.count(), 1, 'a finger that rested leaves the menu open as it goes');
+    await f.keyboard.press('Escape');
+  }
+  // ---- Replace on a phone: what is typed is searched for at once, and plays nothing
+  await f.evaluate(() => { S88Surface.visit('t1.sound'); });
+  await k(f, 'instrument.menu').tap();
+  await pop.getByRole('menuitem', { name: /^Replace/ }).tap();
+  await f.keyboard.type('flute');
+  await f.waitForFunction(() => document.activeElement === document.querySelector('.finder input') && document.activeElement.value === 'flute');
+  assert.equal(await f.evaluate(() => S88Surface.page.g.playing()), false);
   await f.context().close();
 
   assert.deepEqual(errors, [], 'no errors in the page');

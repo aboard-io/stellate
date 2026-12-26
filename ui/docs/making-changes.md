@@ -73,7 +73,7 @@ Table: What can be chosen
 | Thing | How to choose it | What you can then do |
 | --- | --- | --- |
 | Track | Click its name. | Change its notes, sound, effects and movement in the editor. |
-| Part | Click its name over the tracks. | See its notes and chords. Click it again for its menu. |
+| Part | Click its name over the tracks. | See its notes and chords. The ⋯ after its name is its menu. |
 | A track in one part | Click its block of notes. | Change those notes. |
 | Notes | Drag a box round them with the pointer tool. | Move, copy and remove them. |
 | A thing in the Library | Click it. | Hear it or use it: its buttons are beside its name, under the list. |
