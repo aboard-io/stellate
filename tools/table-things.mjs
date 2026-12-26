@@ -64,7 +64,10 @@ export function parse(text, name = '') {
       if (!(t.gear.step > 0) || !(t.gear.high > 0)) say('gear STEPS CENTIMETRES HIGH [drives] [reach CENTIMETRES]');
     } else if (w === 'arbor') { // arbor X Y RATIO: its teeth are not about its middle but here, and go by RATIO as far. As many as it has
       if (!t.gear || !(num(2) > 0)) say('arbor X Y RATIO, after gear'); else t.gear.arbors.push([num(0), num(1), num(2)]);
-    } else if (w === 'pins') t.pins = true;
+    } else if (w === 'lever') { t.lever = num(0); if (!(t.lever > 0) || !t.gear) say('lever CENTIMETRES, after gear: how far beyond its rim the end is that pushes');
+    } else if (w === 'pins') { // pins [STEP:HIGH ...]: it holds pegs, and how they stand in a new one
+      t.pins = true; if (a.length) t.pegs = a.map(q => q.split(':').map(Number)); if (t.pegs?.some(q => q.length !== 2 || q.some(v => !Number.isFinite(v)))) say('pins STEP:HIGH STEP:HIGH ...');
+    }
     else if (w === 'prints') t.prints = true;
     else if (w === 'only') t.one = true;
     else if (w === 'handle') { t.handles.push([a[0], a[1]]); if (!HANDLES.includes(a[1])) say(`a handle is ${HANDLES.join(', ')}`); }
@@ -143,7 +146,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(World\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }

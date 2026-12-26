@@ -1,0 +1,37 @@
+# A heavy wheel and a cord to pull (src/stellate88/table/Flywheel.h).
+# @title Flywheel
+# @about Pull the cord and it runs, and turns every wheel that touches it, until it has run down.
+thing flywheel v1
+  knob HAND = 0
+  knob WEIGHT = 56.7
+  knob BEAT = 100
+  knob SPEED = 0
+  knob BRAKE = 0
+  native flywheel
+  stands 20 18 21
+  weighs 6000
+  gear 14 3.6 16 drives
+  solid cylinder 0 0 0 5 20
+  solid box -10.4 1.8 0 4 4.8 17
+  solid box 9.7 0 5.8 2.4 3 3.6
+  price 0.2
+  control HAND "The cord" linear 0 24 "steps" "Pull it out fast. Let it back, and pull again. The harder you pull, the faster it goes."
+  control WEIGHT "It weighs" exp 0.5 40 "kg" "A heavy one takes more pulling and runs for longer."
+  switch BEAT "Falls in with the song" "When it goes at nearly the speed of the song, or half, or twice, the song draws it in."
+  control SPEED "Treadle" linear 0 240 "bpm" "A foot that keeps it from going slower than this. At 0 there is none."
+  switch BRAKE "Brake" "A block of wood against the rim."
+  main SPEED
+  group "Hand" HAND BRAKE
+  group "Wheel" WEIGHT SPEED BEAT
+  belt 0 0 18.2 1.6
+  handle HAND across
+  handle SPEED up
+  preset "By hand" WEIGHT 56.7 SPEED 0 BEAT 100
+  preset "Light and free" WEIGHT 15.8 SPEED 0 BEAT 0
+  preset "A millstone" WEIGHT 100 SPEED 0 BEAT 100
+  preset "A foot on it" WEIGHT 56.7 SPEED 37.5 BEAT 100
+  when knocked "Nothing. It weighs more than the table."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A belt carries its turning to anything with a wheel."
+  when alone "It runs down."

@@ -50,6 +50,8 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `arbor X Y RATIO` | the gear stands here and not in the middle, and its rim goes by RATIO as far. As many as it has: a wheel that stands at another one changes its speed. `t.rim.arbors` has them for the drawing |
 | `solid … rim` | X is measured from the wheel's rim (from 9.2 cm at the least), so it moves out as the wheel grows |
 | `pins` | it holds pegs: `t.pins` in the song, `[step, height]`, 48 at most, and `w.me().pin` in the engine |
+| `pins 0:100 6:50` | and these are in it when it is new, STEP:HEIGHT |
+| `lever 15` | its rod ends so many centimetres beyond its rim, and moves the main dial, or one of the handles, of what stands there. In the engine `leans(w)` says how far, 0 to 100 up or down; the table adds it to the dial at every step |
 | `prints` | it calls `w.hit()`: what it strikes can be written down as notes on a new track |
 | `only one` | a table has one of these at most |
 | `when knocked "…"` | the five questions |
@@ -80,6 +82,10 @@ looks at the sound: that is why a jump, a live take and an export come to the sa
 is your rim, in steps, before and after these samples. Then `w.rim[w.self]` has the same for every wheel, to the sample. A step
 of a rim is a sixteenth wherever it is, so a wheel of 16 goes round in a bar and one of 5 crosses it. A ring of wheels that
 would each have to turn both ways is jammed: its rims stand still. `w.span` is how many samples the step has.
+
+`Pins.h` has what every wheel with pins or teeth does: `pins::Shaft` turns with the train, with a belt or by itself, and `pins::pass` says
+which pins went by in this step, how high they are, how late and how far apart. `Board.h` is a small box of wood or a steel shell for
+things to stand on. `w.degree(d, octave)` is a note of the song's scale, and `w.hertz(note)` how fast it goes.
 
 **Sound**: `play(World&, in, out, n)`, 1 to 16 samples. It may read the body, and keeps what it likes: delay lines, filters. Give
 memory out in `provision(rate)`, never in `play`. `w.into` is how far into the step you are, so movement can be drawn smoothly

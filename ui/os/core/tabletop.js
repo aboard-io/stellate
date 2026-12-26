@@ -173,7 +173,7 @@ const state = (s, loop) => {
   }).map((/** @type {any} */ t) => {
     const k = kind(t.kind), set = /** @type {Record<string, number>} */ ({});
     for (const d of k.dials) if (t.set && t.set[d.id] != null) set[d.id] = clamp(num(t.set[d.id], d.rest), 0, 100);
-    return { slot: t.slot | 0, kind: t.kind, x: r1(clamp(num(t.x, 0), -FAR, FAR)), y: r1(clamp(num(t.y, 0), -FAR, FAR)), turn: facing(k.id, t.turn), set, ...(k.pins ? { pins: pegs(t.pins || [0, 4, 8, 12].map(q => [q, 80])) } : {}) };
+    return { slot: t.slot | 0, kind: t.kind, x: r1(clamp(num(t.x, 0), -FAR, FAR)), y: r1(clamp(num(t.y, 0), -FAR, FAR)), turn: facing(k.id, t.turn), set, ...(k.pins ? { pins: pegs(t.pins || k.pegs || [0, 4, 8, 12].map(q => [q, 80])) } : {}) };
   });
   const at = (/** @type {number} */ slot) => things.find((/** @type {any} */ t) => t.slot === slot);
   const seen = new Set();
@@ -208,6 +208,24 @@ const fits = (s, slot, belt) => s.things.filter((/** @type {any} */ t) => t.slot
 const put = (/** @type {any} */ s, /** @type {number} */ slot, /** @type {any} */ more, /** @type {any[]} */ loop = []) => state({ ...s, things: s.things.map((/** @type {any} */ t) => (t.slot === slot ? { ...t, ...more } : t)) }, loop);
 /** the same, for what may change the size of a wheel: the train closes up again @param {any} s @param {number} slot @param {any} more @param {any[]} loop */
 const grown = (s, slot, more, loop) => { const t = at(s, slot), next = { ...s, things: s.things.map((/** @type {any} */ o) => (o === t ? { ...t, ...more } : o)) }; return kind(t.kind).gear && steps(at(next, slot)) !== steps(t) ? resized(s, next, loop) : state(next, loop); };
+/** what the rod of a cam leans on: { slot, key (the dial it moves), x, y (its end) }, or with no slot when nothing stands there. null for what has no rod @param {any} s @param {any} t */
+const leans = (s, t) => {
+  const k = kind(t.kind); if (!k.lever) return null; const a = t.turn * Math.PI / 180, d = arm(t) + k.lever, x = t.x + Math.cos(a) * d, y = t.y + Math.sin(a) * d; let best = null, near = LEANS;
+  for (const o of s.things) {
+    if (o.slot === t.slot || !kind(o.kind).dials.length) continue; const b = o.turn * Math.PI / 180, X = (x - o.x) * Math.cos(b) + (y - o.y) * Math.sin(b), Y = (y - o.y) * Math.cos(b) - (x - o.x) * Math.sin(b);
+    for (const q of solidsOf(o)) { const box = q[0] === 'box', w = box ? q[4] / 2 : 0, h = box ? q[5] / 2 : 0, far = Math.hypot(Math.max(0, Math.abs(X - q[1]) - w), Math.max(0, Math.abs(Y - q[2]) - h)) - (box ? 0 : q[4]); if (far < near) { near = far; best = o; } }
+  }
+  if (!best) return { slot: -1, key: '', x, y };
+  const o = kind(best.kind), keys = [...new Set([o.main, ...o.handles.map((/** @type {any[]} */ q) => q[0]), ...o.dials.map((/** @type {any} */ q) => q.id)])].filter(id => { const q = dial(o, id); return q && (q.curve === 'linear' || q.curve === 'exp') && o.gear?.steps !== id; });
+  const key = keys[Math.min(keys.length - 1, meant(dial(k, 'PUSHES'), value(t, 'PUSHES')))]; return key ? { slot: best.slot, key, x, y } : { slot: -1, key: '', x, y };
+};
+const LEANS = 5; // cm: from how near the end of a rod reaches what it pushes
+/** what a pin of so high a place on a comb plays, as a note; null for a wheel that lifts a hammer (Comb.h, noteOf) @param {any} t @param {number} high @param {any} song */
+const noteAt = (t, high, song) => {
+  const k = kind(t.kind), v = (/** @type {string} */ id) => meant(dial(k, id), value(t, id)); if (!k.pins || !dial(k, 'TEETH')) return null;
+  const n = v('TEETH'), tooth = clamp(Math.floor(high / 100 * n - 0.005), 0, n - 1), l = root.S88?.SCALES?.[song?.scale] || [0, 2, 4, 5, 7, 9, 11], d = v('DEGREE') - 1 + tooth;
+  return 12 * (v('OCTAVE') + 1 + Math.floor(d / l.length)) + (song?.key | 0) + l[d % l.length];
+};
 /** how many holes a wheel has, or why it has none @param {any} s @param {number} slot */
 const wheel = (s, slot) => { const t = at(s, slot); return !t ? why('not-there') : kind(t.kind).pins ? steps(t) : why('no-pegs'); };
 const ACTS = {
@@ -367,7 +385,7 @@ const spec = (s, song) => {
   const M = root.S88, scale = song && M?.SCALES?.[song.scale];
   const mains = s.things.filter((/** @type {any} */ t) => kind(t.kind).main).slice(0, HANDS);
   const train = trains(s);
-  return JSON.stringify({ things: s.things.map((/** @type {any} */ t) => (train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio] } : t)), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed,
+  return JSON.stringify({ things: s.things.map((/** @type {any} */ t) => { const on = leans(s, t); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed,
     hands: mains.map((/** @type {any} */ t, /** @type {number} */ i) => [i, t.slot, kind(t.kind).main]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });
 };
 /** the insert that is the table @param {any} s @param {any} [song] */
@@ -391,5 +409,5 @@ if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('ta
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, arm, solidsOf, sizeOf, trains, pegs, WANTS, fits, plain, acts: ACTS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, pegs, WANTS, fits, plain, acts: ACTS, fresh, spec, insert, price, clone };
 })();

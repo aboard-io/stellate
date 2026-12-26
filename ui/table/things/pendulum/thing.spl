@@ -1,0 +1,92 @@
+# A pendulum with something to strike on either side (src/stellate88/table/Pendulum.h).
+# @title Pendulum
+# @about A brass bob strikes what stands on either side of it, and shakes the table a little each time.
+thing pendulum v1
+  knob KEEPS = 50
+  knob LENGTH = 47.7
+  knob SWING = 70
+  knob LATE = 0
+  knob PULLED = 60
+  knob STRIKES = 46.2
+  knob OTHER = 61.5
+  knob TUNE = 50
+  knob TUNE2 = 37.5
+  knob RING = 50
+  knob LEVEL = 64
+  native pendulum
+  stands 40 14 44
+  weighs 1500
+  solid box 0 0 0 38 12 2
+  solid box 0 -4.6 1.6 5 2 41
+  solid box -14 0 1.6 10 10 14
+  solid box 14 0 1.6 10 10 14
+  solid box 0 -2 29.8 2.2 6 2.4
+  solid box 0 0 30 7.6 2.8 11.6
+  solid box 0 1 6 22 3.4 7
+  price 1
+  control KEEPS "From side to side" choice 0 8 "" "How many steps it takes, or as gravity has it."
+  mark KEEPS 0 "Free"
+  mark KEEPS 12.5 "1 step"
+  mark KEEPS 25 "2 steps"
+  mark KEEPS 37.5 "3 steps"
+  mark KEEPS 50 "4 steps"
+  mark KEEPS 62.5 "6 steps"
+  mark KEEPS 75 "8 steps"
+  mark KEEPS 87.5 "12 steps"
+  mark KEEPS 100 "16 steps"
+  control LENGTH "Free, there and back" exp 0.4 4 "s" "How long a swing takes when it does not keep to the song. A longer one is slower."
+  control SWING "How wide" linear 0 100 "%" "A wide swing strikes harder."
+  control LATE "Starts at" linear 0 100 "%" "How far along its way it is when the song begins."
+  control PULLED "Drawn by knocks" linear 0 100 "%" "How much a knock on the table draws a free one into time with it."
+  control STRIKES "On the right" choice 0 13 "" "What stands on its right."
+  mark STRIKES 0 "Big drum"
+  mark STRIKES 7.7 "Snare"
+  mark STRIKES 15.4 "Wooden hands"
+  mark STRIKES 23.1 "Closed hat"
+  mark STRIKES 30.8 "Open hat"
+  mark STRIKES 38.5 "Small drum"
+  mark STRIKES 46.2 "Wood block"
+  mark STRIKES 53.8 "Tin can"
+  mark STRIKES 61.5 "Bell"
+  mark STRIKES 69.2 "Bronze bar"
+  mark STRIKES 76.9 "Shaker"
+  mark STRIKES 84.6 "Tambourine"
+  mark STRIKES 92.3 "The table"
+  mark STRIKES 100 "Nothing"
+  control OTHER "On the left" choice 0 13 "" "What stands on its left."
+  mark OTHER 0 "Big drum"
+  mark OTHER 7.7 "Snare"
+  mark OTHER 15.4 "Wooden hands"
+  mark OTHER 23.1 "Closed hat"
+  mark OTHER 30.8 "Open hat"
+  mark OTHER 38.5 "Small drum"
+  mark OTHER 46.2 "Wood block"
+  mark OTHER 53.8 "Tin can"
+  mark OTHER 61.5 "Bell"
+  mark OTHER 69.2 "Bronze bar"
+  mark OTHER 76.9 "Shaker"
+  mark OTHER 84.6 "Tambourine"
+  mark OTHER 92.3 "The table"
+  mark OTHER 100 "Nothing"
+  control TUNE "Right tuned" linear -12 12 "st" "How high the right one is."
+  control TUNE2 "Left tuned" linear -12 12 "st" "How high the left one is."
+  control RING "Rings" linear 0 100 "%" "How long they ring."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  main SWING
+  group "Swings" KEEPS LENGTH SWING LATE PULLED
+  group "Strikes" STRIKES OTHER TUNE TUNE2
+  group "Sound" RING LEVEL
+  out "What it strikes"
+  prints
+  handle SWING across
+  handle LENGTH up
+  preset "Block and bell" KEEPS 50 STRIKES 46.2 OTHER 61.5
+  preset "Slow bell" KEEPS 100 STRIKES 61.5 OTHER 100 TUNE 20.8 RING 85
+  preset "Two drums" KEEPS 25 STRIKES 0 OTHER 38.5
+  preset "One of a pair" KEEPS 0 LENGTH 47.7 PULLED 80 STRIKES 46.2 OTHER 100
+  preset "Knocks the table" KEEPS 50 STRIKES 92.3 OTHER 92.3 SWING 100
+  when knocked "A free one is drawn towards striking at that moment."
+  when blown "Nothing. The bob is brass."
+  when wet "Nothing."
+  when tied "Nothing. It has no wheel."
+  when alone "It swings for as long as it is let."

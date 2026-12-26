@@ -1,0 +1,63 @@
+// Which pegs of a turning wheel went by in this step, and when. For everything on the Table that has them (Pegwheel.h, Comb.h).
+//   a gear inside may turn the plate of pegs slower or faster than the teeth
+//   a nose that has had no time to come down is not lifted as far: the second of two close pegs is softer
+//   worn pegs stand a little late, each by its own amount, and always by the same one
+#pragma once
+#include "World.h"
+
+namespace s88 {
+namespace tabletop {
+namespace pins {
+
+constexpr double EDGE = 1e-6; // (a peg just where two steps of sixteen samples meet always belongs to the second, however the blocks fall)
+constexpr float GEARS[8] = { 0.25f, 1 / 3.f, 0.5f, 2 / 3.f, 0.75f, 1, 1.5f, 2 };
+inline double gearOf(float k) { return double(GEARS[std::clamp(int(k), 0, 7)]); }
+
+// an axle in a thing's body: turned by the wheels its own teeth are in, or by a belt, or by nothing
+struct Shaft {
+    double own = 0, at = 0;          // where it is when only a belt turns it; where it is, in steps of its rim
+    float belt = 0, rev = 0, pace = 0; // turns a second, asked and gone; steps a second
+    void drive(const World& w, double& from, double& to) {
+        from = own;
+        own += double(belt) * double(w.me().steps()) * w.span / w.sr;
+        to = own;
+        belt = 0;
+    }
+    void step(const World& w) {
+        const World::Rim r = w.rim[w.self];
+        at = r.to;
+        pace += (float((r.to - r.from) * w.sr / w.span) - pace) * std::min(1.f, w.dt * 30);
+        rev = pace / w.me().steps();
+    }
+    bool still() const { return std::fabs(rev) < 1e-4f && std::fabs(belt) < 1e-6f; }
+    int tell(float* to) const { to[0] = float(std::fmod(at, 65536.)); to[1] = pace; return 2; }
+};
+
+struct Passed { int at; float high, lift; uint32_t n; float step; bool back; int which; }; // samples into the step; how high; how freely it rose; the stroke's own number
+template <class F> void pass(World& w, double gear, float worn, F&& met) {
+    const Put& p = w.me();
+    const double count = double(p.steps()), f = w.rim[w.self].from * gear, t = w.rim[w.self].to * gear;
+    const bool back = t < f;
+    const double lo = (back ? t : f) - EDGE, hi = (back ? f : t) - EDGE;
+    if (!(hi > lo) || hi - lo > count) return;
+    for (int i = 0; i < p.pins; ++i) {
+        const double at = double(p.pin[i][0]);
+        if (at >= count) continue;
+        const double place = at + double(worn * worn * 0.24f * w.dice(uint32_t(at * 100) + 977u));
+        const double lap = back ? std::floor((hi - place) / count) : std::ceil((lo - place) / count), x = place + lap * count;
+        if (back ? !(x > lo && x <= hi) : !(x >= lo && x < hi)) continue;
+        double gap = count; // (to the peg before it: how long the nose has had to come down)
+        for (int k = 0; k < p.pins; ++k) if (k != i && double(p.pin[k][0]) < count) {
+            double d = back ? double(p.pin[k][0]) - at : at - double(p.pin[k][0]);
+            if (d <= 0) d += count;
+            gap = std::min(gap, d);
+        }
+        const uint32_t n = uint32_t(int64_t(std::floor(x * 16 + 0.5))) * 73u + uint32_t(w.self) * 7919u + w.seed * 104729u;
+        const double when = back ? (hi - x) / (hi - lo) : (x - lo) / (hi - lo);
+        met(Passed { int(when * w.span), p.pin[i][1], std::sqrt(std::clamp(float(gap) / 0.6f, 0.12f, 1.f)) * (back ? 0.6f : 1.f), n, p.pin[i][0], back, i });
+    }
+}
+
+} // namespace pins
+} // namespace tabletop
+} // namespace s88

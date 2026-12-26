@@ -19,6 +19,7 @@ struct Put {
     float pin[MOST_PINS][2] = {};
     int root = -1;                   // the gear that turns it, -1 for none; how far its rim goes for one step of that one's
     float ratio = 0;
+    int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
 
     float steps() const { const Gear& g = kind->gear; return g.dial < 0 ? g.steps : dial[g.dial]; }
     float arm() const { return std::max(kind->gear.reach, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
@@ -106,6 +107,16 @@ public:
     struct Rim { double from = 0, to = 0; } rim[MOST_THINGS];
     const Put& me() const { return put[self]; }
     float dial(int k) const { return put[self].dial[k]; }
+
+    // the note so many degrees up the song's scale from its key, 0 the key itself, in this octave
+    float degree(int d, int octave) const {
+        int many = 0, list[12];
+        for (int i = 0; i < 12; ++i) if (scale >> i & 1) list[many++] = i;
+        if (!many) list[many++] = 0;
+        const int up = d >= 0 ? d / many : -((many - 1 - d) / many);
+        return float(12 * (octave + 1 + up) + key + list[d - up * many]);
+    }
+    static double hertz(float note) { return 440 * std::pow(2.0, (double(note) - 69) / 12); }
 
     // the same number for the same place in the same song, whoever asks and whenever. 0..1
     float dice(uint32_t n) const { return some(seed * 7919u + uint32_t(self) * 104729u + n); }

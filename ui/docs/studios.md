@@ -482,12 +482,46 @@ Table: Settings of a singing wheel
 
 The needle plate draws a figure on smoked glass. The sound led through it goes where the needle goes: from side to side, and duller when the needle is far from you.
 
+### Build a machine
+
+The parts of these machines are things of their own. Choose **Add** and put one down. A wheel turns when its teeth touch a wheel that is turning.
+
+Table: Parts that turn or push
+
+| Part | What it is for |
+| --- | --- |
+| **Spring drive** | Turns what touches it, in time with the song. |
+| **Flywheel** | Drag its cord sideways and it runs, then slowly runs down. Turn **Falls in with the song** off and it keeps its own time. **Treadle** keeps it going. |
+| **Plain gear** | Hands the turning on to a wheel farther away. Drag it up to make it larger. |
+| **Step gears** | Turns what touches it at a half, a third, a quarter, a fifth or an eighth of the speed. |
+| **Cam and rod** | A wheel that is not round pushes a rod. The rod moves a setting of what stands at its end, such as the spring of a spring drum. |
+
+To join two things that are not beside each other, draw a line from the round end of one belt wheel to the other. A belt makes both go round equally often.
+
+Table: Things to play or to turn
+
+| Thing | What to do with it |
+| --- | --- |
+| **Music box** | Pins on a disc pluck a steel comb. Press a hole to put a pin in. Nearer the middle is a higher note, and the row under the picture names it. |
+| **Marble run** | Each pin lets a glass marble go down a stair of tuned bars. A high pin starts it at the top. The fork sends marbles down one stair, the other, or both by turns. |
+| **Steel tongues** | Drag a finger over them, play the keys, or tie a belt to the arm. Marbles that fall on them make them ring too. |
+| **Spring drum** | Drag the spring out and let it go, and it thunders. Drag up to close a hand round the spring. Every knock on the table is thunder in it. |
+| **Pendulum** | Its bob strikes what stands on either side. Drag sideways for how wide it swings. Set two of them free on one table, and they come to swing together. |
+| **Rubbed drum** | A crank draws a wet cloth along a stick, and the drum speaks. Drag up to press the skin with a thumb: the note rises. |
+
+Three machines to take apart:
+
+- **Clockwork** is the drum machine, three singing wheels, a music box, and steel tongues and a spring drum on belts.
+- **Marble works** has two marble runs, and a cam that draws out a spring for a whole bar and lets it go.
+- **Three music boxes** play discs of three sizes, so the tune comes round changed.
+
 In a script:
 
 ```spl
 tabletop.use preset="drums"
 tabletop.pattern name="FUNK"
 tabletop.pin slot=1 step=10 high=60
+tabletop.add kind="tongues" x=50 y=20
 ```
 
 ## A very long goodnight

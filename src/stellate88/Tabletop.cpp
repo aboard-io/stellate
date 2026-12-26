@@ -63,6 +63,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     s.key = ((j["key"].integer(0) % 12) + 12) % 12;
     s.scale = uint32_t(j["scale"].integer(0xAB5)) & 0xFFF;
     if (!s.scale) s.scale = 0xFFF;
+    std::string pushed[MOST_THINGS];
     for (const Json& t : j["things"].items()) {
         const int i = t["slot"].integer(-1), k = kindOf(t["kind"].str(""));
         if (i < 0 || i >= MOST_THINGS || k < 0 || s.put[i].kind) continue;
@@ -85,12 +86,18 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (p.kind->gear.step > 0) { // [the slot that turns it, how far for one of its steps]
             p.root = t["train"][0].integer(-1);
             p.ratio = std::clamp(float(t["train"][1].num(0)), 0.f, 64.f);
+            p.push = t["push"][0].integer(-1); // [the slot its lever leans on, the dial it moves]
+            pushed[i] = t["push"][1].str("");
         }
         s.things = std::max(s.things, i + 1);
         if (std::strcmp(p.kind->id, "tape") == 0) s.tape = i;
     }
     const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
     for (int i = 0; i < s.things; ++i) if (s.put[i].root >= 0 && (!there(s.put[i].root) || s.put[i].kind->gear.step <= 0)) s.put[i].root = -1;
+    for (int i = 0; i < s.things; ++i) if (Put& p = s.put[i]; p.push >= 0) {
+        p.pushes = there(p.push) && p.push != i ? dialOf(*s.put[p.push].kind, pushed[i]) : -1;
+        if (p.pushes < 0) p.push = -1;
+    }
     for (const Json& t : j["strings"].items()) {
         String q;
         q.from = t[0].integer(-1); q.fromEnd = t[1].integer(0);
@@ -213,6 +220,7 @@ struct Unit::State {
                     const Put& q = s.put[i];
                     p.pins = q.pins; std::copy_n(&q.pin[0][0], 2 * MOST_PINS, &p.pin[0][0]);
                     p.root = q.root; p.ratio = q.ratio;
+                    p.push = q.push; p.pushes = q.pushes;
                 }
                 continue;
             }
@@ -347,6 +355,26 @@ struct Unit::State {
             p.dial[d] = meant(q, at);
         }
     }
+    // the levers of cams: each moves a dial of what it leans on, from where the song has it, and two on one dial add up
+    std::pair<int, int> leant[MOST_THINGS] = {};
+    int nLeant = 0;
+    void lean(const Spec& s) {
+        float by[MOST_THINGS] = {};
+        for (int i = 0; i < s.things; ++i) {
+            const Put& p = s.put[i];
+            if (p.push < 0 || !w.thing[i] || !w.put[p.push].kind) continue;
+            w.self = i;
+            const float more = w.thing[i]->leans(w);
+            int n = 0;
+            while (n < nLeant && leant[n] != std::pair(p.push, p.pushes)) ++n;
+            if (n == nLeant) leant[nLeant++] = { p.push, p.pushes };
+            by[n] += more;
+        }
+        for (int n = 0; n < nLeant; ++n) {
+            const auto [i, d] = leant[n];
+            w.put[i].dial[d] = meant(w.put[i].kind->dials[d], std::clamp(raw[i][d] + by[n], 0.f, 100.f));
+        }
+    }
     static float laneAt(const Lane& l, double pos, float before) {
         const auto next = std::upper_bound(l.at.begin(), l.at.end(), pos, [](double p, const std::pair<double, float>& q) { return p < q.first; });
         if (next == l.at.begin()) return before;
@@ -360,7 +388,11 @@ struct Unit::State {
         for (int m = 0; m < 2; ++m)
             mic[m] = mic[m] + (s.mic[m] - mic[m]) * std::min(1.f, w.dt * 8);
         const float k = std::min(1.f, w.dt * 50);
+        for (const auto& [i, d] : leant) if (w.put[i].kind && d < w.put[i].kind->many) w.put[i].dial[d] = meant(w.put[i].kind->dials[d], raw[i][d]);
+        nLeant = 0;
+        for (auto& q : leant) q = { 0, 0 };
         for (int i = 0; i < s.things; ++i) if (s.put[i].kind) aim(s, i, hands, k);
+        lean(s);
         for (const String& q : s.strings) if (q.belt && w.thing[q.from] && w.thing[q.to]) {
             if (s.put[q.to].root >= 0 && s.put[q.to].root == s.put[q.from].root) continue; // (one train: that belt is in its ratios)
             w.self = q.to; w.thing[q.to]->turned(w, w.thing[q.from]->turns());

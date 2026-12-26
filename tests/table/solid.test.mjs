@@ -13,9 +13,13 @@ const POSES = {
   harp: [0, 100].map(TOUCH => ({ set: { TOUCH } })),
   pegwheel: [...Array.from({ length: 13 }, (_, i) => ({ set: { STRIKES: i / 12 * 100 } })), { set: { COUNT: 0 } }, { set: { COUNT: 100 } }, { set: { HAMMER: 0 } }],
   singwheel: [0, 33.3, 66.7, 100].flatMap(SINGS => [0, 16.7, 100].map(COUNT => ({ set: { SINGS, COUNT } }))),
+  cam: [...[0, 25, 50, 75, 100].map(SHAPE => ({ set: { SHAPE } })), { set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
+  marbles: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }], rubdrum: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }], cog: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
+  springdrum: [{ set: { PULL: 0 } }, { set: { PULL: 100 } }, { set: { GRIP: 100 } }],
+  pendulum: Array.from({ length: 14 }, (_, i) => ({ set: { STRIKES: i / 13 * 100 } })),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
-const ROPES = { airbed: ['trim'] }; // (a hose, that lies as it is pushed)
+const ROPES = { airbed: ['trim'], tongues: ['mallet', 'head'] }; // (a hose, that lies as it is pushed; and a finger's own stick, that gives way)
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };
 
 for (const k of T.THINGS) for (const pose of [{}, ...(POSES[k.id] || [])]) {

@@ -10,7 +10,7 @@
 //   worn        pegs that have been knocked about: each stands a little late by its own amount, and always by the same one
 //   no two      blows are alike: how hard and where comes from the peg and the lap, so a take is the same twice
 #pragma once
-#include "World.h"
+#include "Pins.h"
 #include "../Beaten.h"
 
 namespace s88 {
@@ -30,11 +30,6 @@ class Pegwheel : public Thing {
     double sr = 48000;
     float loud = 0;
 
-    static constexpr double EDGE = 1e-6; // (a peg just where two steps of sixteen samples meet always belongs to the second, however the blocks fall)
-    static float gearOf(float k) {
-        static constexpr float OF[8] = { 0.25f, 1 / 3.f, 0.5f, 2 / 3.f, 0.75f, 1, 1.5f, 2 };
-        return OF[std::clamp(int(k), 0, 7)];
-    }
     void fall(World& w, int at, float force, uint32_t n) {
         const beaten::Object& o = beaten::objectOf(int(w.dial(D::STRIKES)));
         b.hit = std::max(b.hit, force);
@@ -63,10 +58,8 @@ public:
         for (Due& q : due) if (q.at >= 0) q.at = std::max(0, q.at - lasted);
         lasted = w.span;
         const Put& p = w.me();
-        const double count = double(p.steps()), gear = double(gearOf(w.dial(D::GEAR)));
+        const double count = double(p.steps()), gear = pins::gearOf(w.dial(D::GEAR));
         const double f = w.rim[w.self].from * gear, t = w.rim[w.self].to * gear;
-        const bool back = t < f;
-        const double lo = (back ? t : f) - EDGE, hi = (back ? f : t) - EDGE;
         const float worn = w.dial(D::WORN) * 0.01f;
         b.at = w.rim[w.self].to;
         const float rev = float((t - f) / count * w.sr / w.span);
@@ -75,25 +68,8 @@ public:
         b.hit *= 1 - std::min(1.f, w.dt * 10);
         b.wet *= 1 - w.dt * 0.05f;
         b.shake *= 1 - std::min(1.f, w.dt * 8);
-        if (!(hi > lo) || hi - lo > count || w.dial(D::HAMMER) <= 0) return;
-        for (int i = 0; i < p.pins; ++i) {
-            const double at = double(p.pin[i][0]);
-            if (at >= count) continue;
-            const double place = at + double(worn * worn * 0.24f * w.dice(uint32_t(at * 100) + 977u));
-            const double lap = back ? std::floor((hi - place) / count) : std::ceil((lo - place) / count), x = place + lap * count;
-            if (back ? !(x > lo && x <= hi) : !(x >= lo && x < hi)) continue;
-            double gap = count; // (to the peg before it: how long the nose has had to come down)
-            for (int k = 0; k < p.pins; ++k) if (k != i && double(p.pin[k][0]) < count) {
-                double d = back ? double(p.pin[k][0]) - at : at - double(p.pin[k][0]);
-                if (d <= 0) d += count;
-                gap = std::min(gap, d);
-            }
-            const uint32_t n = uint32_t(int64_t(std::floor(x * 16 + 0.5))) * 73u + uint32_t(w.self) * 7919u + w.seed * 104729u;
-            const float lift = std::sqrt(std::clamp(float(gap) / 0.6f, 0.12f, 1.f)) * (back ? 0.6f : 1.f);
-            const float force = std::clamp(p.pin[i][1] * lift * (1 + (0.05f + 0.12f * worn) * (World::some(n) * 2 - 1)), 0.03f, 1.f);
-            const double when = back ? (hi - x) / (hi - lo) : (x - lo) / (hi - lo);
-            fall(w, int(when * w.span), force, n);
-        }
+        if (w.dial(D::HAMMER) <= 0) return;
+        pins::pass(w, gear, worn, [&](const pins::Passed& q) { fall(w, q.at, std::clamp(q.high * q.lift * (1 + (0.05f + 0.12f * worn) * (World::some(q.n) * 2 - 1)), 0.03f, 1.f), q.n); });
     }
     // a fist on the table: the hammer jumps and falls back
     void knocked(World& w, float how) override {

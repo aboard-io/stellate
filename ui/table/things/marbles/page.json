@@ -1,0 +1,92 @@
+{
+  "id": "table/marbles",
+  "sentence": "A tune that goes downstairs.",
+  "chain": {
+    "makes": "Glass marbles that fall a few centimetres",
+    "shapes": "Twelve bars on two stairs, each a hand's width of rosewood, steel or glass",
+    "stands": "On a wooden stair, under a wheel that lifts the marbles again"
+  },
+  "play": {
+    "how": "Tap a hole on the wheel to put a pin in. A high pin sends its marble from the top of the stair, a low one from farther down. Drag across it to change how long a marble falls.",
+    "range": [
+      48,
+      72
+    ],
+    "riff": [
+      [
+        0,
+        60,
+        4
+      ],
+      [
+        4,
+        67,
+        4
+      ]
+    ]
+  },
+  "question": "Can you hear how high it bounces?",
+  "defines": [
+    {
+      "what": "Every bar in turn",
+      "listen": "One pin is a run of notes and not one.",
+      "remove": {
+        "set": "GATE",
+        "to": 0
+      },
+      "then": "The wheel turns and no marble goes.",
+      "measure": {
+        "of": "notes in a bar",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Falling",
+      "listen": "The time from bar to bar is always the same, for the stair is even.",
+      "remove": {
+        "set": "HOPS",
+        "to": 0
+      },
+      "then": "It keeps to gravity and not to the song.",
+      "measure": {
+        "of": "milliseconds from bar to bar",
+        "goes": "stays"
+      }
+    },
+    {
+      "what": "Rosewood",
+      "listen": "Each note is warm and soon over.",
+      "remove": {
+        "set": "RING",
+        "to": 100
+      },
+      "then": "The bars ring on and run together.",
+      "measure": {
+        "of": "how long a bar rings",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "No cup",
+      "why": "They roll away over the table and strike what they meet. Stand the steel tongues in front of it."
+    },
+    {
+      "name": "Glass stair",
+      "why": "Glass on glass. Nothing has broken yet."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/comb",
+      "why": "One note to a pin."
+    },
+    {
+      "id": "table/tongues",
+      "why": "It stands well at the foot of the stair."
+    }
+  ],
+  "history": "Marbles of clay have been found with toys in Egyptian graves. The stair came later.",
+  "care": "Count the marbles now and then."
+}

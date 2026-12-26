@@ -9,8 +9,7 @@
 //               Glasses and bowls are never quite round, so each of their modes is two close ones as well
 //   the strings pull on one spruce box, and it is the box that is heard
 #pragma once
-#include "World.h"
-#include "../ModeBank.h"
+#include "Board.h"
 
 namespace s88 {
 namespace tabletop {
@@ -18,14 +17,15 @@ namespace tabletop {
 class Singwheel : public Thing {
     using D = dials::singwheel;
     enum What { GLASS, BAR, STRING, BOWL };
-    static constexpr int MODES = 32, WOOD = 40;
+    static constexpr int MODES = 32;
     struct Body {
         double own = 0, at = 0;
         float belt = 0, rev = 0, pace = 0, wet = 0, shake = 0;
         float press = 0, was = 0, swift = 0, swiftWas = 0; // how hard the leather leans on them, and how fast it goes by: now and a step ago
         float note = 0, hit = 0;
     } b;
-    unit::ModeBank bank[2], wood;
+    unit::ModeBank bank[2];
+    Board wood; // under the strings
     float Y[2] = {}, last[2] = {}, tuned = -1, apart = -1, rings = -1, touch = -1;
     int what = -1;
     double sr = 48000;
@@ -76,17 +76,6 @@ class Singwheel : public Thing {
         m.count(n);
         Y[k] = float(m.Y(0, 0));
     }
-    // the box under the strings
-    void carpenter() {
-        wood.count(WOOD);
-        for (int i = 0; i < WOOD; ++i) {
-            const double f = 148 * s88m::pow(1.092, double(i)) * (1 + 0.035 * (World::some(uint32_t(i) * 77 + 5) - 0.5));
-            const float g = wood.mode(i, f, 9 + 0.055 * f), a = World::some(uint32_t(i) * 131 + 9), c = World::some(uint32_t(i) * 57 + 3);
-            wood.b[0][i] = g * (0.35f + 0.9f * a) * float(9 / std::sqrt(1 + f / 700));
-            wood.op[0][i] = g * (c < 0.5f ? -1.f : 1.f) * (0.4f + 0.6f * c) * float(9 / std::sqrt(1 + f / 700));
-            wood.oq[0][i] = 0;
-        }
-    }
     // the pull of the leather on it: held while it can be, else slipping. leans: the most it can pull
     static float rub(float gap, float y, float leans, float grip) { // (gap: how much faster the leather is than it, if it were left alone)
         if (leans <= 0) return 0;
@@ -104,8 +93,7 @@ public:
     void provision(double rate) override {
         sr = rate;
         for (auto& m : bank) m.prepare(MODES, rate);
-        wood.prepare(WOOD, rate);
-        carpenter();
+        wood.prepare(rate);
         reset();
     }
     void reset() override {
@@ -198,10 +186,7 @@ public:
             }
             tink = 0;
             if (of == STRING) {
-                float none = 0, body = 0;
-                wood.free(&none, 1);
-                wood.step(&sum, 1, &body, 1, false);
-                sum = body + 0.6f * sum;
+                sum = wood.tick(sum) + 0.6f * sum;
             }
             const float v = sum * gain;
             peak = std::max(peak, std::fabs(v));

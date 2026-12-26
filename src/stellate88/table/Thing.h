@@ -81,6 +81,8 @@ public:
     virtual float turns() const { return 0; }        // and its own
     // a gear that turns all that touch it: how far its rim went by in this step, in steps, from and to. World::rim has it after
     virtual void drive(World&, double&, double&) {}
+    // how far its lever pushes what it leans on (Put::push), in a dial's 0..100, up or down. A pure look
+    virtual float leans(const World&) const { return 0; }
     virtual bool meets(World&, Loose&) { return false; } // a loose body reached it: true if it has dealt with that
 
     // ---- played

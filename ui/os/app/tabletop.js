@@ -62,7 +62,7 @@ const act = (name, args, gen, more = {}) => ({
 const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is the next round's first)
   const list = []; for (let i = 0; i + 2 < (hits?.length || 0); i += 3) { const at = hits[i], q = Math.floor(at + 0.5); if (q < len) list.push(M.note({ s: q, o: Math.round((at - q) * 100), n: as(hits[i + 1]), l: 1, v: Math.round(20 + 107 * hits[i + 2]) })); } return list;
 };
-const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, wheelOf = (/** @type {any} */ c, /** @type {any} */ t = undefined) => { const k = trackOf(c.s, t), s = k < 0 ? null : read(c.s, k); return s?.things.find(pegged); };
+const pegged = (/** @type {any} */ t) => !!T.kind(t.kind).pins, hammers = (/** @type {any} */ t) => pegged(t) && !!T.dial(T.kind(t.kind), 'STRIKES'), wheelOf = (/** @type {any} */ c, /** @type {any} */ t = undefined, like = pegged) => { const k = trackOf(c.s, t), s = k < 0 ? null : read(c.s, k); return s?.things.find(like); };
 const wheels = { needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !wheelOf(c) ? ['tabletop.use', { preset: 'drums' }] : null) };
 /** the program's genres that have a drummer */
 const beats = () => { const all = M.band?.genres() || []; if (kept.of !== all) Object.assign(kept, { of: all, list: all.map((/** @type {any} */ g) => M.band.stellateGenre(g.name)).filter((/** @type {any} */ g) => g && Object.values(g.drums || {}).some(l => /[^.]/.test(String(l)))) }); return kept.list; };
@@ -151,19 +151,19 @@ C.defs('tabletop', [
     label: () => msg('tabletop-pattern'), tip: () => msg('tabletop-pattern-tip'),
     opts: () => beats().map((/** @type {any} */ g) => ({ label: g.name, value: g.name })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.name == null || !beating(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => beating(c, a).why || '',
-    gen: (/** @type {any} */ c, /** @type {any} */ r) => { const l = beats(); return slotOf(c, pegged) != null && l.length ? { name: l[Math.floor(r() * l.length)].name } : null; },
+    gen: (/** @type {any} */ c, /** @type {any} */ r) => { const l = beats(); return slotOf(c, hammers) != null && l.length ? { name: l[Math.floor(r() * l.length)].name } : null; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = beating(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
   { id: 'tabletop.learn', args: { track: 'int', bar: 'int?', t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-learn'), tip: () => msg('tabletop-learn-tip'),
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && (a.track == null || !learning(c, a).why), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => learning(c, a).why || '',
-    gen: (/** @type {any} */ c) => { const k = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ i) => drummed(c, i)); return k >= 0 && slotOf(c, pegged) != null ? { track: k } : null; },
+    gen: (/** @type {any} */ c) => { const k = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ i) => drummed(c, i)); return k >= 0 && slotOf(c, hammers) != null ? { track: k } : null; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = learning(c, a); return d.next ? [O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; } },
   { id: 'tabletop.printAll', args: { t: 'int?' }, writes: ['tracks'], icon, noGen: true, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-print-all'), tip: () => msg('tabletop-print-all-tip'),
-    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wheelOf(c, a.t) && !printNo(c, a), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wheelOf(c, a.t) ? msg('tabletop-why-no-pegs') : printNo(c, a)),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wheelOf(c, a.t, hammers) && !printNo(c, a), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wheelOf(c, a.t, hammers) ? msg('tabletop-why-no-pegs') : printNo(c, a)),
     run: async (/** @type {any} */ c, /** @type {any} */ a) => {
       const song = M.song, s = read(c.s, trackOf(c.s, a.t)), len = 16 * s.bars, spec = T.spec(s, c.s), list = /** @type {any[]} */ ([]);
-      for (const x of s.things.filter(pegged)) { const pad = 'KSCHOTRB'.indexOf(T.WANTS[Math.round(T.meant(T.dial(T.kind(x.kind), 'STRIKES'), T.value(x, 'STRIKES')))][0]); list.push(...notesOf(await M.call('tabletopHits', spec, x.slot, 0, len, c.s.bpm, -1), len, () => pad)); }
+      for (const x of s.things.filter(hammers)) { const pad = 'KSCHOTRB'.indexOf(T.WANTS[Math.round(T.meant(T.dial(T.kind(x.kind), 'STRIKES'), T.value(x, 'STRIKES')))][0]); list.push(...notesOf(await M.call('tabletopHits', spec, x.slot, 0, len, c.s.bpm, -1), len, () => pad)); }
       if (M.song !== song) throw new Error(msg('tabletop-why-changed')); if (!list.length) throw new Error(msg('tabletop-why-no-hits'));
       const kit = /** @type {any} */ (window).S88Library?.named(/** @type {any} */ (window).S88L?.presets?.kits || [], 'Room kit, model')?.kit;
       A.addTrack({ name: msg('tabletop-drums-track').slice(0, 24), mode: 3, ...(kit ? { kit: kit.map((/** @type {any} */ p, /** @type {number} */ k) => M.patch(Object.assign({ note: 36 + k }, A.clone(p)))) } : {}), patterns: [{ ...E.newPattern('A', len), notes: list.sort((p, q) => p.s - q.s || p.n - q.n) }] }, { label: msg('tabletop-print-all') });
