@@ -149,7 +149,7 @@ A pause adds a beat, or half of one where the drums play, or two in a chant. `fo
 
 The composer writes a figure of a few bars, and it comes round for as long as its section lasts. `played` says what a player does with it. Each field is a word for everybody, or a word by player, with `all` for the rest:
 
-```spl
+```spl part
 played: {repeats: {all: "varied", drums: "exact"}, accents: "offbeat", room: "answers"}
 ```
 
