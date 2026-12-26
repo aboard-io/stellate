@@ -115,7 +115,7 @@ Turn decide(int sound, const float* sure, int frames) {
 void Line::Ear::input(int j, float* x) {
     if (j <= last) near = line->score.plan.first();
     last = j;
-    told(line->score.plan, *card, j, near, x);
+    told(line->score.plan, *card, j, near, x, opens);
     line->walk.at(j, *card, x + INPUTS - WAYS, x + INPUTS - MANNERS);
 }
 
@@ -304,6 +304,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
     begun.plan.set(&c.habits, m.lead, m.vibrato);
     ear.line = this;
     ear.card = &c;
+    ear.opens = m.opens;
     const double span = rate * HOP;
     if (clock != heardTo && (awake || fades())) hush(); // (the track was away: the time between is not made up for)
     heardTo = clock + uint64_t(n);
@@ -564,15 +565,16 @@ void Line::work(const Card& c) {
     for (int i = 0; i < pieces; ++i) if (!net.step(c, ear, std::max(1, frame + GOAL))) return;
 }
 
-// The frame of the plan that one of a group is at. Nobody keeps their distance: about three times a second each means to
-// be a little earlier or later, and goes there no faster than a quarter of the time that passes
+// The frame of the plan that one of a group is at. Everybody comes to a note at a moment of their own, up to 30 ms before
+// the first singer and 60 after, another on each note; and goes there no faster than half of the time that passes
 int Line::timeOf(const Manners& m, int j, int who) {
     Throat& one = throat(who);
     if (who == 0) return j;
-    constexpr int THINKS = 64;
-    const int at = j + who * 23, far = int(14 * m.scatter);
-    if (at % 4 == 0) {
-        const int means = std::clamp(int(std::lround(double(8 * m.scatter * chanceOf(chance + uint32_t(who), 95, uint32_t(at / THINKS))))), -far, far);
+    if ((j + who) % 2 == 0) {
+        const int at = score.plan.placeOf((j - one.behind + 0.5) * HOP, score.plan.first());
+        const float dice = std::fabs(chanceOf(chance, 97, uint32_t(score.plan.phone(at).note)));
+        const float place = float((who * 3 + int(dice * 100)) % (CHORUS - 1)) / (CHORUS - 2); // (no two of seven at one moment)
+        const int means = int(std::lround(double(std::min(1.f, 2 * m.scatter) * (18 * place - 6))));
         one.behind += (means > one.behind) - (means < one.behind);
     }
     return std::clamp(j - one.behind, 0, net.done() - 1);
@@ -595,7 +597,9 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
     const int begins = std::max(0, frameFrom(p.t0));
     const int to = p.t1 >= NEVER ? begins + 100000 : frameFrom(p.t1);
     Frame f;
-    life.next(c, heard, m.vibrato);
+    Vibrato v = m.vibrato;
+    v.rate *= 1 + 0.12f * self.tune;      // (a group's vibratos are not one)
+    life.next(c, heard, v);
     if (who > 0) { // (in tune as singers are: never quite, and on each sound a little otherwise)
         const float means = m.detune * (0.5f * self.tune + 0.5f * chanceOf(chance + uint32_t(who), 96, uint32_t(near)));
         one.off += (means - one.off) * 0.08f;
@@ -638,6 +642,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
             f.env[i] = as[k] + (as[k + 1] - as[k]) * std::min(1.f, std::max(0.f, x - float(k)));
         }
     }
+    if (m.clean && p.sound == PAU && f.voiced == 0) for (float& b : f.noise) b -= std::min(40.f, 7.f * float(j - begins + 1));
     life.breathe(c, score.plan, near, j, nKeys == 0 && j > seam + 100 && (near > 0 || rested), f);
     for (int i = 0; i < BANDS; ++i) f.noise[i] += (m.breath + self.breath * m.unlike) * f.voiced;
     one.level += (p.level - one.level) * (one.level <= 0 ? 1.f : 0.3f);

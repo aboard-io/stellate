@@ -545,6 +545,9 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     m.bend = float(rt.bend) + o->singCoarse + o->singFine / 100;
     m.vibrato = { o->vibRate, P.speech.vib / 2, o->vibDelay / 1000 }; // (100: half a semitone either way)
     m.style = o->phraseAs;
+    const bool his = card->who == singer::MAN, group = o->choir > 1;
+    m.clean = his || group;                 // (she is as she was, alone)
+    m.opens = group ? 0.5f : his ? 0.4f : 0.f;
     m.phrasing = o->phrasing / 100 * (m.style == singer::PATTER ? float(PATTER_LESS) : 1.f);
     if (o->choir > 1) {
         const bool beside = tr.mixed && menBeside(t) != nullptr;

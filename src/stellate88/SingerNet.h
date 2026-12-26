@@ -19,7 +19,8 @@ constexpr int NUMBERS = 21, AROUND = 5, NAMED = 32;
 constexpr int INPUTS = AROUND * NAMED + NUMBERS + WAYS;
 constexpr int REACH = 30;                   // frames either side of one that it hears
 constexpr int APART[BLOCKS] = { 1, 2, 4, 1, 2, 4, 1 }; // the blocks' dilations
-constexpr int GOAL = 48;                    // frames worked out ahead of the one that sounds
+constexpr int GOAL = 64;                    // frames worked out ahead of the one that sounds: with fewer, where the voice
+                                            // of a long consonant begins is judged before its end is known
 // How far layer k must be ahead of the end for the layers after it: begin, the blocks, the end
 constexpr int aheadOf(int k) {
     int far = 0;
@@ -74,7 +75,8 @@ const Card* card(Who who);                  // the one that is loaded, or null: 
 bool loadCard(const uint8_t* data, size_t size); // hers or his: the card says
 
 // What the net is told of a frame: tools/sing/learned/sheet.py, line for line
-void told(const Planner& plan, const Card& card, int frame, int& near, float* x);
+// opens: how far a close vowel that is held goes toward an open one (0..1), as singers let it
+void told(const Planner& plan, const Card& card, int frame, int& near, float* x, float opens = 0);
 
 // Her small movements: a slow unsteady walk for each way she moves. The same for a seed, wherever it is begun
 class Walk {

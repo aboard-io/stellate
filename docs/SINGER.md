@@ -270,6 +270,13 @@ the top down; HARMONY gives a chord to a single note. MIXED (`mixed`) is men bes
 each card, the men an octave under. A blind listener chose them over the old voice's choirs every time, and
 still hears one mouth: they change vowel together.
 
+Each of a group comes to a note at a moment of their own, from 30 ms before the first singer to 60 after (half of SCATTER or more
+gives all of it), another on each note, and has a vibrato of their own speed. A held close vowel (IH, IY, UH, UW, ER, EY, AE) opens
+toward the next more open one: by 0.5 in a group, by 0.4 when he sings alone, and not when she does. More than that and "river"
+is "rever". Heard blind against how it was, groups of men and of women were better in four of four listenings, and he alone in two of
+two. Harmonics whose phases wander, a pulse that varies from cycle to cycle, and vowels that roam made no difference that was heard,
+and are not built.
+
 **Time.** A song schedules her track 1.7 s ahead, so she knows the next words, and how long each note is. Her
 consonants are early and her vowel is on the beat. A frame takes twelve pieces of work, spread evenly over its 5 ms, on
 the audio thread. Nothing is made there: no memory, no locks. The clock is samples, so a song, a live set and an export
@@ -400,7 +407,7 @@ hand aims at the same, so on a new song that has settled it finds nothing to do.
   of 20 665.
 - The harmonics' sound is 29 dB or more over its difference from Python's. The noise is another noise of the same size,
   within 0.3 dB (0.6 at 44.1 and 96 kHz).
-- A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.36 MB, and 0.04 more in a group; all of them share 4.4 MB.
+- A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.40 MB, and 0.04 more in a group; all of them share 4.4 MB.
 - A card is 2.1 MB (1.9 MB gzipped) and takes as much memory; the page keeps a copy for exports. Her noises are made once, in 20 ms,
   off the audio thread.
 - He costs what she does: 4.4 % of a core in WebAssembly against 4.2 %, and SUNG's tenor 2.3 % (an M1 Ultra).
