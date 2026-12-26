@@ -62,7 +62,7 @@ const FRETTED = /guitar|banjo|mandolin|ukulele|cavaquinho|charango|\btres\b|bouz
 const KEYS = /piano|harpsichord|\bclav\b|celesta|vibraphone|marimba|glockenspiel|music box/i, MANY = /section|quartet|ensemble|brass, |slow strings|tremolo strings|horn, model|trumpet, model|trombone, model|clarinet, model|oboe, model|sax, model|flute, model|violin, model|viola, model|cello, model/i;
 const strummed = sound => /synth|pad\b|guitar wall|swelled|gliding/i.test(sound) ? 'block' : FRETTED.test(sound) ? 'strummed' : HARPS.test(sound) ? 'rolled' : KEYS.test(sound) ? 'hands' : MANY.test(sound) ? 'section' : 'block';
 /** played with breath, and so with places to take it */
-const BLOWN = /sax|flute|piccolo|trumpet|clarinet|oboe|bassoon|recorder|whistle|shakuhachi|\bney\b|kaval|quena|ocarina|pan pipes|trombone|tuba|horn|cornett|harmonica|melodica|duduk|suona|shehnai|sung$/i, BOWED = /violin|viola\b|cello|viol\b|erhu|jinghu|sarangi|fiddle/i;
+const BLOWN = /sax|flute|piccolo|trumpet|clarinet|oboe|bassoon|recorder|whistle|shakuhachi|\bney\b|kaval|quena|ocarina|pan pipes|trombone|tuba|horn|cornett|harmonica|melodica|duduk|suona|shehnai/i, BOWED = /violin|viola\b|cello|viol\b|erhu|jinghu|sarangi|fiddle/i;
 /** who may tie a note to the next: saxes, horns, bows and the end-blown flutes pass from one to the other cleanly. A trombone
  * smears a tie, and a flute, a clarinet, an oboe or a whistle goes sharp after one, so they tongue each note */
 const TIES = /sax|trumpet|flugelhorn|french horn|cornett|harmonica|kaval|\bney\b|bassoon|violin|viola\b|cello|viol\b|sarangi|fiddle/i;
@@ -294,7 +294,7 @@ function weight(c, s, where) {
 // (four bars grow into the next four, and those rise and come home)
 /** the bars with their loudness given by the beat, the phrase and the line. c.line: one note at a time, a tune or beside it */
 function shaped(bars, c, how, where) {
-  const by = (WIDE[how] || 0) * (FRETTED.test(c.sound) || HARPS.test(c.sound) ? 0.6 : 1); if (!by) return bars;   // (a plucked string falls away fast: a soft note among loud ones is soon lost)
+  const by = (WIDE[how] || 0) * (FRETTED.test(c.sound) || HARPS.test(c.sound) || /sung$/.test(c.sound || '') ? 0.6 : 1); if (!by) return bars;   // (a plucked string falls away fast: a soft note among loud ones is soon lost. A singer takes breath and joins vowels on his own, so his lengths are left alone)
   for (const s of c.secs) {
     const four = Math.min(4, s.bars), low = v => v < 58 ? 58 - (58 - v) * 0.45 : v > 106 ? 106 + (v - 106) * 0.5 : v, was = mean(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => x.v)));
     const wrote = new Map(bars.slice(s.start, s.start + s.bars).flatMap(l => (l || []).map(x => [x, x.v])));
