@@ -405,6 +405,10 @@ interface S88AppApi {
   consoles(): any[];
   consoleNamed(name: string): any;
   consoleNow(s?: any): any;
+  /** the loudness a song is made for, in LUFS */
+  loudnessAim(s?: any): number | undefined;
+  /** where its console puts each part, in dB against each other */
+  placesOf(s?: any): Promise<number[] | undefined>;
   consoleAt(amount: number): Op[];
   consoleReady(): Promise<void>;
   consoleSays(): any;

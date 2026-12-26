@@ -5,7 +5,7 @@
 (function (W) {
 'use strict';
 const down = new Set(); // the fingers on the glass, by pointer
-/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, song: any } | null} */
+/** @type {{ id: number, move?: (e: PointerEvent) => void, end?: (e: PointerEvent) => void, cancel?: () => void, mark: any, song: any } | null} */
 let now = null;
 let several = false, clearing = 0;
 const free = new Set();
@@ -19,15 +19,16 @@ const free = new Set();
 function start(e, o = {}) {
   if (several || down.size > 1) return null;
   cancel();
-  now = { id: e.pointerId, song: W.S88Doc.provisional(), ...o };
+  now = { id: e.pointerId, mark: W.S88Doc.mark(), song: W.S88Doc.provisional(), ...o };
   if (!o.waits) W.S88Plain.dragging = true;
   return now;
 }
-/** let go of: what it did is one with the song now */
+/** let go of: what it did is one with the song now, and one step */
 function finish(/** @type {any} */ e) {
   const was = now;
   if (!was) return;
   now = null;
+  W.S88Doc.gather(was.mark);
   was.song.keep();
   W.S88Plain.dragging = false;
   was.end?.(e);
@@ -106,7 +107,8 @@ function over(el, begin, tap) {
     if (e.button || !e.isPrimary || last === e) return;
     last = e;
     const ways = scrolls(el), { clientX, clientY } = e;
-    asks = { e, ways, timer: W.setTimeout(() => take(clientX, clientY), RESTS) };
+    // (a page that was busy hears late of a finger that has long gone on: what waits is heard first)
+    asks = { e, ways, timer: W.setTimeout(() => W.requestAnimationFrame(() => { if (asks?.e === e) asks.timer = W.setTimeout(() => take(clientX, clientY), 0); }), RESTS) };
     if (!ways.x && !ways.y) take(clientX, clientY);
   });
   el.addEventListener('touchmove', e => {
@@ -120,6 +122,12 @@ function over(el, begin, tap) {
     // (from where it came down: what it holds stays under it)
     take(asks.e.clientX, asks.e.clientY);
   }, { passive: false });
+  // (a finger that is going the way the page scrolls is not resting, even before the page goes)
+  el.addEventListener('pointermove', e => {
+    if (!asks || e.pointerId !== asks.e.pointerId) return;
+    const x = Math.abs(e.clientX - asks.e.clientX), y = Math.abs(e.clientY - asks.e.clientY);
+    if (Math.max(x, y) >= SURE && asks.ways[x > y ? 'x' : 'y']) forget();
+  });
   el.addEventListener('pointerup', e => { if (asks) { forget(); tap?.(e); } has = false; });
   el.addEventListener('pointercancel', () => { forget(); has = false; });
 }

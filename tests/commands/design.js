@@ -161,14 +161,19 @@ module.exports = (H, assert) => {
     const choir = after.band.added.find(p => after.tracks[p.track].name === 'CHOIR').track;
     assert.strictEqual(scene(72).pats[choir], scene(80).pats[choir]);
     assert.notStrictEqual(scene(72).prog, scene(80).prog);
-    assert.deepStrictEqual(pitches(after, choir, 72), [50, 53, 58]);
+    // (what is sung is the bar's own chord, whatever key the seed gives)
+    const sung = bar => [...new Set(pitches(after, choir, bar).map(n => n % 12))].sort((a, b) => a - b);
+    const chord = bar => [0, 2, 4].map(k => (after.key + [0, 2, 3, 5, 7, 8, 10][(after.band.harm[bar][0] + k) % 7]) % 12).sort((a, b) => a - b);
+    assert.deepStrictEqual(sung(72), chord(72));
     assert.deepStrictEqual(pitches(before, choir, 80), pitches(after, choir, 72));
-    assert.deepStrictEqual(pitches(after, choir, 80), [53, 57, 62]);
+    assert.deepStrictEqual(sung(80), chord(80));
+    assert.notDeepStrictEqual(sung(80), sung(72));
     assert.deepStrictEqual(pitches(after, choir, 81), pitches(before, choir, 81));
     assert.deepStrictEqual(b.flatten(after, 0), b.flatten(before, 0));
     const alternating = await A.genreRules({ ...g, code: source.replace('roots: [landing]', 'roots: [0, 0, 5, 0]') }, 1);
-    assert.deepStrictEqual(build(alternating).band.harm.slice(80, 84).map(h => h[0]), [5, 5, 4, 3]);
-    assert.deepStrictEqual(after.band.harm.slice(80,84).map(h => h[0]), [0,5,3,3]);
+    const roots = song => song.band.harm.slice(80, 84).map(h => h[0]), was = roots(before);
+    assert.deepStrictEqual(roots(build(alternating)), [was[0], was[1], 4, was[3]]);   // (0 keeps the genre's own chord)
+    assert.deepStrictEqual(roots(after), [0, ...was.slice(1)]);
     for (const value of ['[8]', '[2.5]', '["I"]', '[]', '2', '[1,2,3,4,5]']) {
       const bad = await A.genreRules({ ...g, code: source.replace('roots: [landing]', 'roots: ' + value) }, 1);
       assert.match(bad.error, /Section 15/);
@@ -194,14 +199,14 @@ module.exports = (H, assert) => {
     assert(!rules.error, rules.error);
     const build = opts => b.build(null, { genre: g.name, seed: 27, rules, ...opts });
     const song = build({}), bare = build({ rules: null });
-    assert.strictEqual(song.tracks.length, 8);
-    assert.deepStrictEqual(song.tracks.slice(4).map(t => t.name), ['RIM', 'LOW', 'AIR', 'HIGH']);
+    const own = bare.tracks.length;   // (the genre's band; whoever the script adds comes after it)
+    assert.deepStrictEqual(song.tracks.slice(own).map(t => t.name), ['RIM', 'LOW', 'AIR', 'HIGH']);
     assert(song.tracks.every(t => t.patterns.some(p => p.notes.length)));
-    assert.deepStrictEqual(song.tracks.slice(0, 4).map(t => t.patterns), bare.tracks.slice(0, 4).map(t => t.patterns));
+    assert.deepStrictEqual(song.tracks.slice(0, own).map(t => t.patterns), bare.tracks.map(t => t.patterns));
     assert.deepStrictEqual(song.tracks.map(t => t.patterns), build({}).tracks.map(t => t.patterns));
     assert.deepStrictEqual(S.validate(song), []);
     const pair = build({ members: ['keys'] });
-    assert.deepStrictEqual(pair.band.added.map(a => pair.tracks[a.track].name), ['AIR']);
+    assert.deepStrictEqual(pair.band.added.map(a => pair.tracks[a.track].name), ['SEQUENCER', 'AIR']);   // (the genre's own second pair of hands, and hers)
     assert.deepStrictEqual(S.validate(pair), []);
     assert.match((await read(Array(13).fill(list[0]))).error, /Sixteen tracks/);
     assert.match((await read([list[0], list[0]])).error, /Two players/);

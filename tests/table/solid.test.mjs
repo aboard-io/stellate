@@ -18,6 +18,9 @@ const POSES = {
   flywheel: [{ set: { HAND: 0 } }, { set: { HAND: 100 } }, { set: { WEIGHT: 100 } }],
   springdrum: [{ set: { PULL: 0 } }, { set: { PULL: 100 } }, { set: { GRIP: 100 } }],
   pendulum: Array.from({ length: 14 }, (_, i) => ({ set: { STRIKES: i / 13 * 100 } })),
+  chimes: [0, 50, 100].flatMap(OCTAVE => [[0, 0], [3.9, 0], [-3.9, 0], [0, 3.9]].map(p => ({ set: { OCTAVE }, told: [...p, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0, 0, 0] }))),
+  pipes: [0, 50, 100].flatMap(OCTAVE => [0, 33.3, 66.7, 100].map(SCREEN => ({ set: { OCTAVE, SCREEN }, told: [1, 1, 1, 1, 0, 0, 0, 0, 0.1, 1, 0, 0] }))),
+  gong: [0, 11, 22].flatMap(low => [0, 1].map(y => ({ told: [low, 0, y ? 5 : 0, y, 0.3 * y, 1, 0] }))),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
 const ROPES = { airbed: ['trim'], tongues: ['mallet', 'head'] }; // (a hose, that lies as it is pushed; and a finger's own stick, that gives way)

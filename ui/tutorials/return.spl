@@ -1,9 +1,9 @@
 # @title The return
-# @about Three sections from two notes: one part falls silent, then comes back
+# @about Three parts from two notes: one voice falls silent, then comes back
 let tutorial = {
   title: "The return",
   order: 10,
-  about: "Make three sections from two notes. One part falls silent in the middle, then comes back with a different ending.",
+  about: "Make three parts from two notes. One voice falls silent in the middle, then comes back with a different ending.",
   finish: "You have written a form: something is heard, it goes away, and it returns changed. The song keeps itself; the menu under its name gives you a file.",
   steps: [
     {
@@ -11,7 +11,7 @@ let tutorial = {
       ask: "Press Show me to open the clip of Keys. Press any row inside the first beat. That writes a note.",
       at: "notes 1 3", focus: ["tab:clip", "notes"],
       check: {track: 3, notes: 1, from: 1, to: 4},
-      recap: "The piano pattern repeats while the section plays. The same notes can appear in more than one section.",
+      recap: "The piano pattern repeats while the part plays. The same notes can appear in more than one part.",
     },
     {
       goal: "A second voice, lower",
@@ -29,10 +29,10 @@ let tutorial = {
     },
     {
       goal: "Three parts",
-      ask: "Press + at the end of the strip. Do it twice. The copies play the same notes until you change one.",
+      ask: "Press + at the end of the strip. Do it twice. Verse 2 and Verse 3 play the same notes until you change one.",
       at: "part 1", focus: ["add part"],
       check: {parts: 3},
-      recap: "Three sections, still only two notes. A change to a pattern they share is heard in all three.",
+      recap: "Three parts, still only two notes. A change to a pattern they share is heard in all three.",
     },
     {
       goal: "The first voice rests",
@@ -46,7 +46,7 @@ let tutorial = {
       ask: "Press Back to the start, then Play, and listen through all three parts.",
       at: "part 1", focus: ["play", "start"],
       check: {listen: [1, 2, 3]},
-      recap: "The third section is the first one again, but now it is a return, because you missed it.",
+      recap: "The third part is the first one again, but now it is a return, because you missed it.",
     },
     {
       goal: "A different ending",

@@ -162,8 +162,10 @@ function joined(notes, gap) {
 const rules = new Map();
 function rulesOf(sheet, about) {
   if (!rules.has(sheet)) {
-    const from = [...document.styleSheets].find(s => s.href?.split('?')[0].endsWith(sheet));
-    rules.set(sheet, from ? [...from.cssRules].map(r => r.cssText).filter(t => t.includes(about)).join('\n').replaceAll('.pl ', '') : '');
+    // (a build joins the page's sheets into one: then the rules are looked for in all of them)
+    const all = [...document.styleSheets].filter(s => s.href), from = all.filter(s => s.href.split('?')[0].endsWith(sheet));
+    rules.set(sheet, (from.length ? from : all).flatMap(s => [...s.cssRules]).map(r => r.cssText)
+      .filter(t => t.includes(about)).join('\n').replaceAll('.pl ', ''));
   }
   return rules.get(sheet);
 }

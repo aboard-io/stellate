@@ -498,7 +498,7 @@ Table: Parts that turn or push
 | **Flywheel** | Drag its cord sideways and it runs, then slowly runs down. Turn **Falls in with the song** off and it keeps its own time. **Treadle** keeps it going. |
 | **Plain gear** | Hands the turning on to a wheel farther away. Drag it up to make it larger. |
 | **Step gears** | Turns what touches it at a half, a third, a quarter, a fifth or an eighth of the speed. |
-| **Cam and rod** | A wheel that is not round pushes a rod. The rod moves a setting of what stands at its end, such as the spring of a spring drum. |
+| **Cam and rod** | A wheel that is not round pushes a rod. The rod moves a setting of what stands at its end, such as the spring of a spring drum, the crank of a gong or the flames of the pipes. |
 
 To join two things that are not beside each other, draw a line from the round end of one belt wheel to the other. A belt makes both go round equally often.
 
@@ -511,6 +511,9 @@ Table: Things to play or to turn
 | **Steel tongues** | Drag a finger over them, play the keys, or tie a belt to the arm. Marbles that fall on them make them ring too. |
 | **Spring drum** | Drag the spring out and let it go, and it thunders. Drag up to close a hand round the spring. Every knock on the table is thunder in it. |
 | **Pendulum** | Its bob strikes what stands on either side. Drag sideways for how wide it swings. Set two of them free on one table, and they come to swing together. |
+| **Wind chimes** | Drag up to open the window, and the wind plays them in gusts. Shut it and put a fan beside them instead. Drag sideways to draw the sail aside, then drag it back. |
+| **Singing pipes** | Each pipe sings while there is a flame under it, and stops a moment after. Drag up for higher flames. **Screen** puts a disc with windows over the flames, and a belt turns it, so that they sing by turns. With **Keys light them** on, a pipe burns while you hold its key. |
+| **Gong and water** | Play a key, then drag down: the gong goes into the water and its note goes down with it. Drag up and it comes back. Drag sideways to draw the beater back, then let it return to strike. A belt lifts the beater by itself. |
 
 Three machines to take apart:
 

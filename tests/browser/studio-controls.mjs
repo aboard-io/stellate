@@ -90,17 +90,17 @@ try {
   assert((await now(aToB))>5,'an across slider goes across');
   await p.page.close();
 
-  // ---- a finger turns a knob and the page stays
+  // ---- a finger that goes up or down at once scrolls what is round a knob (ui/kit/hold.js). Sideways, or up after a rest, it turns it and the page stays
   const c = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), t = await room(c,'lab:racks',{errors}); await sheet(t);
   const k = t.locator('#sheet .hw-knob[aria-label="Drive"]').first();
   await k.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'})); await t.waitForTimeout(200);
-  const b = await k.boundingBox(), x = b.x+b.width/2, y = b.y+b.height/2, cdp = await c.newCDPSession(t.page);
+  const b = await k.boundingBox(), cdp = await c.newCDPSession(t.page);
   const touch = (type,...pts) => cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(([x,y])=>({x,y}))});
-  await touch('touchStart',[x,y]); for (let i=1;i<=6;++i) await touch('touchMove',[x,y-i*6]); await touch('touchEnd');
-  await t.waitForTimeout(100);
-  const turned = +(await k.getAttribute('aria-valuenow'));
-  assert(turned>80,'a finger turned it to '+turned);
-  assert(Math.abs((await k.boundingBox()).y-b.y)<1,'the page did not scroll');
+  const value = async () => +(await k.getAttribute('aria-valuenow')), top = async () => (await k.boundingBox()).y, was = await value();
+  const swipe = async (dx, dy, rest = 0) => { const q = await k.boundingBox(), X = q.x + q.width / 2, Y = q.y + q.height / 2; await touch('touchStart', [X, Y]); await t.waitForTimeout(rest); for (let i = 1; i <= 6; ++i) await touch('touchMove', [X + dx * i / 6, Y + dy * i / 6]); await touch('touchEnd'); await t.waitForTimeout(400); };
+  await swipe(60, 0); const across = await value(); assert(across > was + 5, 'a finger across turned it from ' + was + ' to ' + across); assert(Math.abs(await top() - b.y) < 1, 'the page did not scroll');
+  await swipe(0, 30, 300); const up = await value(); assert(up < across - 5, 'a finger that rested first turned it from ' + across + ' to ' + up); assert(Math.abs(await top() - b.y) < 1, 'nor then');
+  await swipe(0, -60); assert.equal(await value(), up, 'a finger that scrolls does not turn it');
   await c.close();
 
   assert.deepEqual(errors,[]);

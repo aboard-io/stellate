@@ -2919,9 +2919,17 @@
     "cell.clear": [
       "value"
     ],
+    "cell.clearAll": [
+      "list",
+      "value"
+    ],
     "cell.copy": [
       "t",
       "at",
+      "value"
+    ],
+    "cell.copyAll": [
+      "list",
       "value"
     ],
     "cell.copyNotes": [
@@ -2943,6 +2951,13 @@
       "copy",
       "value"
     ],
+    "cell.moveAll": [
+      "list",
+      "by",
+      "down",
+      "copy",
+      "value"
+    ],
     "cell.newNotes": [
       "alone",
       "k",
@@ -2959,6 +2974,11 @@
       "value"
     ],
     "cell.paste": [
+      "value"
+    ],
+    "cell.pasteAll": [
+      "t",
+      "at",
       "value"
     ],
     "cell.repeat": [
