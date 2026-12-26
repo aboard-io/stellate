@@ -31,10 +31,32 @@ const PAGES = {
     js: ['kit/fx-shapes.js', 'kit/fx-pictures.js', 'kit/fx-face.js', '@surgical.js']
   } : { css: [], js: ['@effect.js'] },
 };
+
+// Every page is asked, as it is made, whether what its scripts call is there: a file left out of the lists above, or a member that the app's
+// scripts now ask of a stand-in (plugins/ui/song.js), draws an empty window and says nothing. A script that looks first (`X && X.f()`,
+// `X?.f()`) may do without. A whole file is missed only in a rack's page and a drum machine's, which are most of the app; the others are small,
+// and their scripts have halves that only the app comes to. SPARE is what is called on ways that no plug-in takes: other instruments' faces, a song given whole to an engine.
+const SPARE = { 'os/core/hosts.js': ['S88.editsBetween', 'S88.songForEngine', 'S88SongSpl', 'S88Spl'], 'rack-whole.js': ['S88WestLab', 'S88Sheet', 'S88SynthbookLab', 'S88WestDistributor'],
+  'kit/controls.js': ['S88Cube'], 'kit/fx-face.js': ['S88.call', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
+const bare = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
+function wants(js) {
+  const files = new Map([...LANG, ...js].map(f => [f, bare(read(f))])), made = new Map(), all = [...files.values()].join('\n'), bad = new Set(), word = (w, t) => w === 'push' || new RegExp('(?<![.\\w$])' + w + '\\b').test(t);
+  for (const t of files.values()) for (const m of t.matchAll(/\b\w+\.(S88\w*)\s*=(?!=)/g)) made.set(m[1], (made.get(m[1]) || '') + t);
+  for (const [f, t] of files) {
+    const names = new Map(); for (const m of t.matchAll(/\b(\w+) = (\(\) => )?root\.(S88\w*)(?=[,;])/g)) { const by = m[1] + (m[2] ? '\\(\\)' : ''); names.set(by, names.has(by) && names.get(by) !== m[3] ? '' : m[3]); } /* (two things by one letter: not told apart) */ for (const m of t.matchAll(/\broot\.(S88\w*)/g)) names.set('root\\.' + m[1], m[1]);
+    for (const [by, name] of names) if (name) for (const m of t.matchAll(new RegExp('(?<![.\\w$])' + by + '\\.(\\w+)\\(', 'g'))) {
+      const it = name + '.' + m[1], looks = more => new RegExp('(?<![.\\w$])' + by + more + '(\\?\\.| && | \\?|\\))').test(t); if (looks('\\.' + m[1]) || (SPARE[f] || []).some(s => s === name || s === it)) continue;
+      if (!made.has(name)) { if (js.includes('@song.js') && !looks('')) bad.add(`${f} calls ${it}, and no file of the page makes ${name}`); } else if (!word(m[1], made.get(name)) && !new RegExp('\\.' + m[1] + '\\s*=(?!=)').test(all)) bad.add(`${f} calls ${it}, which is not there`);
+    }
+  }
+  return [...bad];
+}
+let short = 0;
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
   const css = [...p.css, ...PLAIN.css], js = ['@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
+  for (const w of wants(js)) { ++short; console.error(e.id + ': ' + w); }
   for (const f of css) files.set(flat(f), read(f));
   const scripts = js.map(f => '// ' + f + '\n' + read(f)).join('\n;\n'), talk = LANG.map(read);
   files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts + (e.face ? [...words.keys()].filter(k => k.startsWith('fxface-')).map(k => JSON.stringify(k)).join(' ') : '')))}]};\n${talk.join('\n;\n')}\n;\nwindow.S88Plugin=${about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': read('kit/iconsvg.js') } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n` + scripts);
@@ -44,3 +66,4 @@ for (const e of catalog.plugins) {
   let size = 0; for (const [f, d] of files) { const to = path.join(dir, f), b = Buffer.from(d); size += b.length; if (!fs.existsSync(to) || !fs.readFileSync(to).equals(b)) fs.writeFileSync(to, b); }
   console.log(e.id.padEnd(18), String(files.size).padStart(3), 'files', String(Math.round(size / 1024)).padStart(5), 'KB');
 }
+if (short) process.exit(1);

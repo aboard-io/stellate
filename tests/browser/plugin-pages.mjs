@@ -1,7 +1,7 @@
 // The Mac plug-ins' pages (plugins/ui), each put together from the files the build gives it (plugins/bake.mjs, plugins/page.mjs), with a
 // stand-in for the plug-in under it. Each of them opens, draws, fits its window and has no errors; and a control, a preset and a key each
 // tell the plug-in, sound and drawing in one message that says which preset it belongs to.
-//   node tests/browser/plugin-pages.mjs [ID ...]
+//   node tests/browser/plugin-pages.mjs [ID ...]        (SHOTS=folder keeps a picture of each)
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
@@ -21,12 +21,12 @@ await new Promise(ok => server.listen(0, '127.0.0.1', ok)); server.unref(); cons
 /** the plug-in's side, in the page: it has the bank, answers as the shell does, and keeps what it was told */
 const under = bank => {
   const told = window.told = [], heard = [], S = window.shell = {program: 0, changes: 1, p: bank[0].p.slice(), song: bank[0].song, doc: bank[0].doc || null, map: bank[0].map || null, west: false};
-  const answer = (cmd, a, b, c, d) => {
+  const answer = (cmd, a, b, c, d, e) => {
     if (cmd === 'look') return {p: S.p, program: S.program, changes: S.changes, loud: 0, hold: false};
     if (cmd === 'open') return {song: JSON.stringify(S.song), doc: S.doc ? JSON.stringify(S.doc) : '', map: S.map ? JSON.stringify(S.map) : '', p: S.p, program: S.program, changes: S.changes};
     if (cmd === 'preset') { Object.assign(S, {program: a, changes: S.changes + 1, p: bank[a].p.slice(), song: bank[a].song, doc: bank[a].doc || null, map: bank[a].map || null}); return true; }
     if (cmd === 'turn') { if (c === S.changes) S.p[a] = b; return true; }
-    if (cmd === 'change') { if (a !== S.changes) return false; if (d) S.doc = JSON.parse(d); return true; }
+    if (cmd === 'change') { if (a !== S.changes) return false; if (d) S.doc = JSON.parse(d); for (const [i, x] of JSON.parse(e || '[]')) S.p[i] = x; return true; }
     if (cmd === 'wdGetState') return JSON.stringify(S.song); if (cmd === 'wdSetState') { if (b !== S.changes) return false; S.song = JSON.parse(a); return true; }
     if (cmd === 'wdPower') S.west = !!a; if (cmd === 'wdNote' || cmd === 'wdStrike') S.west = true; if (cmd === 'wdTelemetry') return JSON.stringify({power: S.west, vu: 0, leadVolt: [], outLevel: [], lpg: [], pulseFlash: [], compass: []});
     return cmd === 'status' ? 'null' : ''; };
@@ -47,7 +47,7 @@ for (const plug of list) {
     await p.addInitScript(under, bank); await p.goto(`${address}/${plug.id}/plugin.html`); await p.waitForFunction(() => window.S88Ready, null, {timeout: 20000}); await p.waitForTimeout(300);
     // it draws: more than a few colours, a name, the presets, and nothing over the window's edge
     await p.waitForFunction(() => !window.S88Cut().length, null, {timeout: 3000}).catch(() => {}); // (a big panel fits itself once its parts are measured)
-    assert.equal(await p.locator('#head h1').textContent(), plug.name); const drawn = await p.locator('#face').evaluate(f => f.querySelectorAll('svg *, canvas, img, [role=slider], button').length); assert(drawn > 5, 'its face is empty'); assert((await p.screenshot()).length > 20000, 'it draws nothing'); assert.deepEqual(await p.evaluate(() => window.S88Cut()), [], 'it runs over its window');
+    if (process.env.SHOTS) { await p.waitForTimeout(2500); await p.screenshot({path: join(process.env.SHOTS, plug.id + '.png')}); } assert.equal(await p.locator('#head h1').textContent(), plug.name); const drawn = await p.locator('#face').evaluate(f => f.querySelectorAll('svg *, canvas, img, [role=slider], button').length); assert(drawn > 5, 'its face is empty'); assert((await p.screenshot()).length > 20000, 'it draws nothing'); assert.deepEqual(await p.evaluate(() => window.S88Cut()), [], 'it runs over its window');
     if (plug.id === 'bucket' || plug.id === 'worn-tape') {
       const name = plug.id === 'bucket' ? 'Time' : 'Wow';
       const grips = p.locator('[data-grip="' + name + '"]');
@@ -81,6 +81,12 @@ for (const plug of list) {
     if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, control(plug), plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(100); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
     assert(moved.length, 'a control tells it nothing'); const last = moved[moved.length - 1]; assert.equal(last[0] === 'turn' ? last[3] : last[0] === 'change' ? last[1] : last[2], 2, 'which preset it was turned in');
     if (last[0] === 'change' && ['rack', 'drums', 'drone'].includes(plug.kind)) assert(moved.some(m => m[0] === 'change' && (m[2] || m[3]) && m[4]), 'its sound and its drawing go together'); if (last[0] === 'wdSetState') assert.equal(last[3], '2', 'the one parameter turned, and no other');
+    // a turn is one step: undone, the panel's song is as it was, and the plug-in has that
+    if (['rack', 'drums'].includes(plug.kind)) {
+      await p.waitForTimeout(1600); /* (two turns of one knob, one soon after the other, are one) */ const at = () => p.evaluate(() => [window.S88Doc.history.length, JSON.stringify(window.S88.song)]), [n, was] = await at(); await pages.drag(p, control(plug), 30); await p.waitForTimeout(700);
+      let [m, now] = await at(); if (now === was) { await pages.drag(p, control(plug), -30); await p.waitForTimeout(700); [m, now] = await at(); } assert.notEqual(now, was, 'a control turns nothing'); assert.equal(m, n + 1, 'a turn is one step');
+      await clear(); await p.evaluate(() => window.S88C.exec('edit.undo')); assert.deepEqual(await at(), [n, was], 'undone, it is as it was'); assert((await told('turn', 'change')).length, 'and the plug-in is told');
+    }
     // what was done is told before the window can close: nothing waits
     if (['rack', 'drums'].includes(plug.kind)) { await clear(); const now = await p.evaluate(() => { const S = window.S88, was = S.song; window.S88C.exec('track.mode', {v: was.tracks[0].mode === 1 ? 0 : 1}); return window.told.filter(x => x[0] === 'change').length; }); assert.equal(now, 1, 'an edit waits'); await p.evaluate(() => window.S88C.exec('edit.undo')); }
     // the host moved a parameter while the window was closed: the page's copy has it when it opens, and an edit of something else keeps it
