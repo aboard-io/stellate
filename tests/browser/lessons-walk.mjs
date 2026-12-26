@@ -204,10 +204,10 @@ function beginner() {
       ['Turn the roll into a rise', button('Add Dropify'), '[data-k=sec1]'],
       ['Make the gap a full beat', async () => {
         // (where the step before says that a transition is, and what the page then calls it)
-        await go(k('rows')); await go(page.locator('.pl-pop').getByText('Transitions', { exact: true })); await away();
+        // (the lane of transitions is there from when the first one was put on)
         assert.match(await k('tn1').innerText(), /Dropify/);
         await button('Use both bars')();
-      }, '[data-k=sec1]'],
+      }, '[data-k=tn1]'],
       ['Give the kick a backbeat', () => tap([5, 13, 21, 29], 3), '[data-k=row2]'],
       ['Choose a sound for the impact', sound('Rave chord stab', 'Keys'), replace],
       ['Save it for the drop', async () => { await different(); await tap([1], 60); }, only],
@@ -239,11 +239,11 @@ function beginner() {
       }, '[data-k=more]'],
       ['Accent another', async () => { await press('Accent', k('lane:accent')); await upUnder(1); }, '[data-k="lane:accent"]'],
       ['Sweep the filter', async () => {
-        const knob = page.locator('.draw [data-k="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Bright/);
+        const knob = page.locator('.draw .rg-strip i[data-song="tracks.1.patch.cut"]'); assert.match(await knob.getAttribute('aria-label'), /Bright/);
         await go(k('play')); await rest(600); await spot(knob, 'Bright'); // (the devices are drawn again as the song starts)
-        const b = await knob.boundingBox(), x = b.x + b.width / 2, y = b.y + 30;
-        assert.match(says, /hold Bright/); await drag([x, y], [x, y + 70], 400); await drag([x, y], [x, y - 90], 400);
-      }, '.draw [data-k="tracks.1.patch.cut"]'],
+        const b = await knob.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+        assert.match(says, /which is Bright/); await drag([x, y], [x - 70, y], 400); const n = await knob.boundingBox(); await drag([n.x + n.width / 2, n.y + n.height / 2], [n.x + 90, n.y + n.height / 2], 400);
+      }, '.draw .rg-strip i[data-song="tracks.1.patch.cut"]'],
       ['A second part', parts(1), add],
       ['Change the bass there', async () => { await different(); await tap([15], low + 3); }, '[data-k=different]'], // (More is still open)
       ['Balance the mix', balance, PHONE ? '[data-k="mx.console"]' : '[data-k="mx.menu"]'],

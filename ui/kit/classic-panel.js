@@ -138,10 +138,14 @@ const pause = () => { for (const q of on) if (q.pause) q.pause(); };
 root.document?.addEventListener('visibilitychange', () => {
   if (root.document.hidden) pause();
 });
-/** the panels in EL, all of them: FACES, on TRACK. One that has its hands already keeps them */
-function bind(el, faces, track) {
+/** the panels in EL, all of them: FACES, on TRACK. One that has its hands already keeps them. HAND is the rack page's (ui/rack-whole.js), for one that has a hand of its own */
+function bind(el, faces, track, hand) {
   const had = new Map(on.map(q => [q.box, q])); pause(); root.cancelAnimationFrame(frame);
-  on = [].concat(faces).flatMap(face => { const box = el.querySelector(`.cl-face[data-rk-module="${root.CSS.escape(face.name)}"]`); return box ? [had.get(box) || one(box, face, track)] : []; });
+  on = [].concat(faces).flatMap(face => {
+    const box = el.querySelector(`.cl-face[data-rk-module="${root.CSS.escape(face.name)}"]`), was = box && had.get(box); if (!was) return box ? [one(box, face, track, hand)] : [];
+    if (was.face.seen) face.seen = was.face.seen; // (it goes on reading there what its unit says)
+    return [was];
+  });
   if (!on.length) return;
   const run = () => {
     on = on.filter(q => { if (!q.box.isConnected && q.pause) q.pause(); return q.box.isConnected; }); if (!on.length) return;
@@ -150,18 +154,18 @@ function bind(el, faces, track) {
   };
   run();
 }
-function one(box, face, track) {
+function one(box, face, track, hand) {
   let live = null, pause = null;
   const knobs = followed(box, track, face.place); live = knobs;
   if (face.spec.line) { const o = { ...face.spec.line, track }; LN().bind(box, o); live = () => { knobs(); LN().tick(box, o); }; }
   wheels(box, track); if (face.spec.programs) programmer(box, face.name, box.dataset.clNow, face.spec.programs);
-  if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face); pause = see.pause; live = () => { before(); see(); }; }
+  if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face, hand); pause = see.pause; live = () => { before(); see(); }; }
   if (face.spec.drums) {
     const D = root.S88ClassicDrums, o = { ...face.spec.drums, ...face.place }; D.bind(box, o); D.voices(box, o); const go = transport(box); live = () => { knobs(); D.tick(box, o); go(); };
     box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-voice]'); if (b) o.pick(+b.dataset.clVoice); });
   }
   PT().show(box);
-  return { box, live, pause };
+  return { box, face, live, pause };
 }
 /** every wheel under a finger let go: the page is being left */
 const letGo = () => { for (const up of [...held]) up(); };

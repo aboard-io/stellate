@@ -20,7 +20,7 @@ const office = p => p.evaluate(() => { const at = window.S88App.postOffice(windo
 async function fits(p, fraction) {
   assert.deepEqual(await p.evaluate(fraction => {
     const stage = document.querySelector('.po canvas').getBoundingClientRect(), root = document.documentElement;
-    const bad = [...document.querySelectorAll('.po .pl-b, .po .pl-sl, .po .pl-pop button')].filter(b => {
+    const bad = [...document.querySelectorAll('.po .pl-b, .po .rg, .po .pl-pop button')].filter(b => {
       const r = b.getBoundingClientRect();
       return r.width && (r.width < 44 || r.height < 44 || r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight || (b.closest('.rbar') && r.bottom > stage.top));
     });

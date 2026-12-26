@@ -167,10 +167,10 @@ interface TempoMap { secs: number; at(step: number): number; step(secs: number):
 
 /** ui/model.js: window.S88 */
 interface S88Model {
-  /** who SUNG is: 5 the old voice, 6 THE SINGER */
-  SUNG: number;
-  /** a new song's voices are hers */
-  sungIsHer(): boolean;
+  /** who SUNG is, for a woman's part and a man's: 5 the old voice, 6 THE SINGER */
+  SUNG: { woman: number, man: number };
+  /** is a woman's part of a new song THE SINGER's, or, with his, a man's? */
+  sungIsNew(his?: boolean): boolean;
   /** a sound's VOICE operators sung by her; as: whose way of phrasing (band.PHRASINGS) */
   giveHer(patch: any, as?: number, his?: boolean): any;
   /** a tenor's throat or a longer one: the man sings it */

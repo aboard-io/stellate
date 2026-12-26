@@ -36,13 +36,14 @@ one undo step.
 
 An instrument with a face of its own is one module (`ui/os/core/rack-whole.js`, `S88Wholes`). Its sound runs in an engine slot
 of its own, so it takes none of the rack's instructions, and a module put beside it changes nothing of it, to the sample
-(`tests/rack-whole.test.mjs`). There are three kinds, and one way to use them:
+(`tests/rack-whole.test.mjs`). There are four kinds, and one way to use them:
 
-- a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`);
+- a **model**: a MODEL whose unit is the machine (`walnut`, `quintet`, `orrery`, `silverfish`, `fieldcase`, `wavecube`);
 - a **patch**: a MODEL with `unit: 'rack'`, `whole: 'dx7'` and the patch in `inner`. A knob inside is named by its path,
   `dx7>op2.ph`. The drawn page's settings are in `sheet`.
 - a **track**: a MODEL whose unit is `track` (`boom`, `club`). It is a whole drum track of the engine, with its kit and its own beat,
   lent to the rack (below).
+- a **lab**: a MODEL whose unit is an instrument that has a page of its own (`dronelab`, `fourthhand`, `eightyfive`), with the page's own state (below).
 
 `S88Wholes.ALL` is the list: id, title, rack file, rows, width, jacks. To add one, add a line there, and its rack file.
 
@@ -54,6 +55,10 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | Quintet | CUTOFF, RESO, WHEEL, LEVEL | OUT L, OUT R, OSC B |
 | Orrery | CUTOFF, RESO, FM, WHEEL, LEVEL | OUT L, OUT R |
 | Silverfish | CUTOFF, RESO, ACCENT, LEVEL | OUT |
+| Wave Cube | X, Y, Z, LEVEL | OUT |
+| Drone Lab | CUBE X, CUBE Y, CUBE Z, FEEDBACK, DRIVE, SPACE, LEVEL | OUT L, OUT R |
+| Fourth Hand | CRANK, WOOD, LEVEL | TONGUE, PLUCK, BLOW, OUT L, OUT R |
+| STELLATE 85 | LEVEL | CHIP, FM, SPEECH, DRUMS, OUT L, OUT R |
 | DX7 | BRIGHT, FEEDBACK, LEVEL | OUT |
 | CZ-101 | BRIGHT, RING, LEVEL | OUT |
 | PPG Wave | WAVE, CUTOFF, RESO, LEVEL | OUT |
@@ -72,6 +77,46 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 | West Distributor | LEVEL. Its own leads are inside it, on its drawing | OUT L, OUT R |
 
 A stereo patch, or one with an effect of its own, gets OUT L and OUT R.
+
+### A lab is a unit with a state
+
+`ui/os/core/rack-lab.js` (`S88RackLabs`). What a lab is set to, and what can be done to it, are in `lab-store.js`, as for the song's
+own lab and for a track that has it as its instrument. In a rack the state is in the module's MODEL: `config: {program}` as it comes,
+`{state}` once it is changed, so two in one rack are two. `rack.face {name, set}` takes a control's name and value
+(`{'v1.x': 80}`), `use` and `tuning`, or `acts`, the list of the lab's acts that one gesture of the hand was. The lab's own commands go
+through `rack.inside`: `name="DRONE LAB" run="drone.connect" args={lfo: 1, to: "v1.x"}`.
+
+The Drone Lab's unit (`src/stellate88/UnitDrone.cpp`) is the very instrument that an insert plays (`Drone.h`), so it sounds the same
+within a decibel. It stands once for its track, as an effect does, and rings on until it is quiet: it is no hidden track and takes none
+of the song's 32. The newest note is its root; a cord into PITCH glides as its own GLIDE says, or bends it when the step is under half
+a semitone. Another state is the same drone going on: an effect put in under a sounding one is made off the audio thread.
+It counts as a heavy effect, of which a track runs four.
+
+Its face is the machine of its own page (`ui/drone-machine.js`), one for each module. What moves on it is what the unit says of itself:
+`Unit::says`, one frame for all the units of a track (`TAP_UNITS`, `M.watch(place, 'units')`).
+
+The Fourth Hand's unit (`src/stellate88/UnitFourth.cpp`) plays by itself. While the song runs and the track has a pattern to play at
+that place, its wheels stand where the song is, with no key down (`Decl::self`, `SongClock::part`), so a stop, a jump and a rest are
+followed as they are by the one that is a track's instrument. No voice carries it: it stands in the voice of the rack's own, the copy of
+the patch that always runs (`rack-net.js`, `alone` in `S88Wholes.ALL`), with whatever its cords come from. A cord in CRANK turns it
+while it is over a half, in place of the track's part. A key plucks a tongue, at its own sample, and so does GATE at PITCH. What it plucks
+comes out: PLUCK is a gate of half a sixteenth, TONGUE the note in octaves, and BLOW is the hammer's gate. It counts as a heavy effect too.
+
+**What a face has no place for.** A panel with a `more` (`S88Classics.define`) has **All settings** in its menu, beside Take it apart:
+a sheet over the page, at the page's own size (`ui/kit/rack-lab-face.js`). The Fourth Hand's is the plain view of its page. The Drone Lab's
+(`S88RackLabFace.list`) is made from the lab's own settings, all of them in groups, with what the LFOs move and the feedback circle first.
+`S88RackLabFace.hold` is what a lab's face needs of the rack: its state, what its unit says, one gesture as one step.
+
+The STELLATE 85 is a lab whose sound is four tracks (`lab-s85.js`, `rack-tracks.js`, `src/stellate88/UnitEighty.cpp`). Its state is
+`{part, plays, piece}`: what the keys play (one part, or ALL: the three pitched ones by their ranges), whether the whole piece goes
+round with the song (SONG) or a pattern of it goes with each of the track's (PATTERNS), and the piece. `expand` gives its four parts four
+of the engine's 32 tracks, lent to the unit, which mixes them, sends each to its own jack, strikes and lets go the keys on the part
+they play (`Neighbours::strike`, `held`), and says how loud each is and what the wave is. A part with a cord in its own jack is not in
+OUT L and OUT R. The piece's tempo is not used: the song's is. A part sounds as the same part kept as a track of the song does, within
+half a decibel. It is one of the eight machines of a song, and it is refused, in words, when four tracks are not free.
+
+Its face is the studio's own page (`S88Stellate85.make()`), one for each module, laid out for one size (`.s5-set`), with `host.rack` for
+its state and its hand. PLAY is the song's transport. All settings is the same page as wide as the screen, which is the one for a phone.
 
 ### A drum machine is a track
 
@@ -132,7 +177,7 @@ height of its rows, with one plate of jacks at its right (Field Case has only it
 | `rack.apart {name}` | a patch opened to its modules. Cords in its jacks come out |
 
 The modular cabinets (Hundred, Matrix Cabinet, the big cabinets, west and east) are racks of modules already, and take a module
-as the real ones do. The instruments that are studios (The Fourth Hand, STELLATE 85, the drone room, the cubes) do not stand in a rack yet: they are not voices of the engine's graph.
+as the real ones do. STELLATE 85 does not stand in a rack yet: it is three tracks of the engine.
 
 ## Make this an instrument
 

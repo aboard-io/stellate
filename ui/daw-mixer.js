@@ -44,7 +44,7 @@ function inserts(list, at, name) {
 function sends(q, path, name) {
   return h('div', { class: 'mxr snd', style: { height: shared().length * row + 'px' } }, shared().map(({ f, i }) => {
     const to = nice(f.type), id = path.join('.') + '.sends.' + i;
-    return h('div', { class: 'mxs' }, h('span', { 'aria-hidden': 'true', title: to }, whole(to, 7)), slider({ id, song: id, label: msg('mixer-send-of', { name, to }), value: q.sends?.[i] || 0, def: 0, max: 100, color: INK,
+    return h('div', { class: 'mxs' }, h('span', { 'aria-hidden': 'true', title: to }, whole(to, row === TALL ? 14 : 7)), slider({ id, song: id, label: msg('mixer-send-of', { name, to }), value: q.sends?.[i] || 0, def: 0, max: 100, color: INK,
       format: v => dbText(v), about: to, set: g.set([...path, 'sends', i], 'SEND'), done: paint }));
   }));
 }
@@ -62,7 +62,7 @@ function level({ id, name, path, value, def, c, at }) {
 const whole = (text, wide = 11) => h('span', { style: text.length > wide ? { 'font-size': Math.max(76, 100 * wide / text.length) + '%' } : null }, text);
 /** every strip is made here. o: what is in each of its places, or nothing where it has none */
 function strip(o, show) {
-  const own = e => !e.target.closest('button, .pl-sl, .pl-fd'), blank = (n, cls = '') => h('div', { class: 'mxr ' + cls, style: { height: n + 'px' } });
+  const own = e => !e.target.closest('button, .rg'), blank = (n, cls = '') => h('div', { class: 'mxr ' + cls, style: { height: n + 'px' } });
   return h('div', { class: 'mxst' + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.name, 'data-strip': o.id, 'data-card': o.id, style: { '--c': o.c, '--tint': tint(o.c) },
     onclick: e => { if (own(e)) o.choose(); }, ondblclick: e => { if (own(e)) o.open(); }, oncontextmenu: e => { if (!o.more || e.defaultPrevented) return; e.preventDefault(); o.more(e.currentTarget.querySelector('.foot')); } },
   o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(places * row)), show.snd && (o.snd || blank(shared().length * row)),
@@ -71,7 +71,7 @@ function strip(o, show) {
 }
 /** one channel of a phone: its name and level over a fader that begins where all of them do, then M and S. Pressed, it is the whole strip */
 function line(o) {
-  const says = h('output', { class: 'db', 'aria-hidden': 'true' }, dbText(o.value ?? o.def)), put = g.set(o.path, 'VOLUME'), own = e => !e.target.closest('.hb, .pl-sl');
+  const says = h('output', { class: 'db', 'aria-hidden': 'true' }, dbText(o.value ?? o.def)), put = g.set(o.path, 'VOLUME'), own = e => !e.target.closest('.hb, .rg');
   const fd = slider({ id: 'mxl' + o.id, song: o.path.join('.'), label: msg('track-volume-of', { name: o.name }), max: 100, def: toUp(o.def), value: toUp(o.value ?? o.def), color: o.c, format: up => dbText(toLevel(up)),
     set: (up, drag) => { says.textContent = dbText(toLevel(up)); put(toLevel(up), drag); }, done: paint });
   return h('div', { class: 'mxln' + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.name, 'data-card': o.id, 'data-strip': o.id, style: { '--c': o.c, '--tint': tint(o.c) }, onclick: e => { if (own(e)) one(o); } },

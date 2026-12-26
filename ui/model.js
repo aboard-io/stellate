@@ -1241,10 +1241,12 @@ M.singerOn = tr => { const o = M.singerOf(tr?.patch) || (tr?.sounds || []).map((
 /** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside G2 to E4, where
  * his tunes lie: then it is hers @param {number | undefined} voiceType @param {number[]} notes */
 M.isHis = (voiceType, notes) => M.singsLow({ voiceType }) && notes.filter(n => n >= 43 && n <= 64).length * 2 >= notes.length;
-// WHO SUNG IS: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The switch"): with 6 the genres that
-// one person sings, the songs whose scripts ask for `voice.sung`, and a new VOICE are hers and his. After it: node tools/make_songs.js
-M.SUNG = 5;
-M.sungIsHer = () => M.SUNG === M.SINGER_DEFAULTS.engine;
+// WHO SUNG IS, for a woman's part and for a man's: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The
+// switch"): with 6 the genres that one person sings, the songs whose scripts ask for `voice.sung`, and a new VOICE (a woman) are
+// hers and his. After it: node tools/make_songs.js
+M.SUNG = { woman: 6, man: 5 };
+/** is a woman's part THE SINGER's, or, with his, a man's? */
+M.sungIsNew = (his = false) => M.SUNG[his ? 'man' : 'woman'] === M.SINGER_DEFAULTS.engine;
 /** a sound's VOICE operators sung by her, or by him, as they are at rest. as: whose way of phrasing (M.band.PHRASINGS) */
 M.giveHer = (patch, as = 1, his = false) => {
   for (const o of patch.ops || []) if (o && o.type === 'VOICE') {
@@ -1483,8 +1485,8 @@ M.genWave = (name, x, y, p, z = 0) => { // one shape of a generated set at phase
     p => st[Math.min(7, Math.floor(p * 8))], p => Math.abs(Math.sin(Math.PI * p)) * 2 - 1, p => (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1])).map(fn => Float32Array.from({ length: 256 }, (_, i) => fn(i / 256))) });
   M.GEN_SETS.forEach(g => M.TABLE_ROM.push(g)); }
 // a set by name (the ROM's; a song's own are found by the caller first) read as stored at a point: X, Y and Z 0..127, phase 0..1
-M.cubeAt = (name, pos, posY, p = 0, posZ = 0) => {
-  const set = M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
+M.cubeAt = (name, pos, posY, p = 0, posZ = 0) => { // (NAME, or a set itself: { frames, dims })
+  const set = typeof name === 'object' ? name : M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
   const d = set.dims || [set.frames.length, 1, 1], fx = Math.max(0, Math.min(1, pos / 127)) * (d[0] - 1), fy = Math.max(0, Math.min(1, posY / 127)) * (d[1] - 1);
   const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0, q = (p % 1 + 1) % 1 * 256, i = Math.floor(q) & 255, f = q - Math.floor(q);
   const fz = Math.max(0, Math.min(1, posZ / 127)) * (d[2] - 1), z0 = Math.floor(fz), az = fz - z0;

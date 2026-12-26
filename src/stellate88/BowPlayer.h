@@ -69,8 +69,10 @@ inline float even(int model, int note) {
 
 // The hands on a held note: the bow's speed and the pitch drift, and once the finger is settled it rocks, five and a half
 // times a second (tools/model_lab/bow_score.py). The lowest open string has no finger on it.
+// (Rock: how this one note is rocked. Said nothing, every note the same)
 struct Hands { float speed = 1; double pitch = 1; };
-inline Hands hold(int model, int note, float vel, uint32_t seed, double seconds, float time, float amount, float sings = 0) {
+struct Rock { float waits = .22f, grows = 2.6f, deep = 1, hz = 5.4f; };
+inline Hands hold(int model, int note, float vel, uint32_t seed, double seconds, float time, float amount, float sings = 0, const Rock& r = {}) {
     static constexpr int low[] = { 55, 48, 36, 28 };
     const auto ramp = [](float v) { return std::clamp(v, 0.f, 1.f); };
     const float in = amount * ramp((time - .05f) * 5);
@@ -78,8 +80,8 @@ inline Hands hold(int model, int note, float vel, uint32_t seed, double seconds,
     h.speed = 1 + in * (.16f * restless(seed, 1.3 * seconds) + .05f * restless(seed ^ 0x5bd1u, 7 * seconds));
     h.pitch = s88m::exp2(in * .0024f * (restless(seed ^ 0x77u, 1.4 * seconds) + .5f * restless(seed ^ 0xa11u, 8 * seconds)));
     if (note > low[model]) {
-        const float rock = amount * ramp((time - .22f + .12f * sings) * 2.6f) * (.55f + .45f * vel) * (1 + .9f * sings);
-        h.pitch *= s88m::exp2((model == 3 ? .011f : .0155f) * rock * s88m::sin(6.2831853f * (5.4f * time + .4f * restless(seed ^ 0x3c1u, .8 * seconds))));
+        const float rock = amount * r.deep * ramp((time - r.waits + .12f * sings) * r.grows) * (.55f + .45f * vel) * (1 + .9f * sings);
+        h.pitch *= s88m::exp2((model == 3 ? .011f : .0155f) * rock * s88m::sin(6.2831853f * (r.hz * time + .4f * restless(seed ^ 0x3c1u, .8 * seconds))));
     }
     return h;
 }

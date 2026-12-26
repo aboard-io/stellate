@@ -23,7 +23,7 @@ async function at(width) {
   const was = await p.evaluate(() => JSON.stringify(S88.song));
   const fit = await p.evaluate(() => {
     const stage = document.querySelector('.fk-stage').getBoundingClientRect();
-    const all = [...document.querySelectorAll('.fk button, .fk select, .fk .pl-sl')].map(e => [e.dataset.k, e.getBoundingClientRect()]).filter(([, r]) => r.width);
+    const all = [...document.querySelectorAll('.fk button, .fk select, .fk .rg')].map(e => [e.dataset.k, e.getBoundingClientRect()]).filter(([, r]) => r.width);
     return { wide: document.documentElement.scrollWidth <= innerWidth, tall: document.documentElement.scrollHeight <= innerHeight, stage: stage.height / innerHeight,
       small: all.filter(([, r]) => r.width < 43.9 || r.height < 43.9).map(q => q[0]), off: all.filter(([, r]) => r.right > innerWidth || r.bottom > innerHeight + 1).map(q => q[0]) };
   });

@@ -35,6 +35,9 @@ enum TapKind : uint8_t {
     // The sound itself, thinned out to about 12000 points a second: enough for a picture.
     TAP_WAVE = 7,
     TAP_RACK = 8,   // a track's rack: what its lamps ask of the newest note (RackLook.h, frame)
+    // the instruments of a track's rack that say more of themselves than their outputs do (Unit::says): for each, the mark of its
+    // slot's name (RackLook::tagOf, its last 24 bits), how many numbers follow, and those
+    TAP_UNITS = 9,
     TAP_KINDS
 };
 

@@ -36,7 +36,7 @@ let genre = {
     reverb: 30, effect: {type: "warm", amount: 45, mix: 60},
   },
   lead: {
-    player: "HE", phrases: "hold", sings: "SMOOTH", level: 0, pan: -5, chorus: 20, echo: 0,
+    his: true, player: "HE", phrases: "hold", sings: "SMOOTH", level: 0, pan: -5, chorus: 20, echo: 0,
     reverb: 48,
   },
   bassline: {style: "smooth soul"},

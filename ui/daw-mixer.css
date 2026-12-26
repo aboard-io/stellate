@@ -18,23 +18,21 @@
 .mxi { display: flex; align-items: center; height: 22px; margin-bottom: 1px; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px #d5dada inset }
 .pl .mxi .on { flex: none; width: 18px; height: 22px; display: grid; place-items: center }
 .mxi .on u { width: 7px; height: 7px; border-radius: 50%; background: #2f9e5c } .mxi.off .on u { background: #b9c0c1 }
-.pl .mxi .nm { flex: 1; height: 22px; font-size: 12px; font-weight: 600; text-align: start; padding: 0 2px 0 0 }
+.pl .mxi .nm { flex: 1; height: 22px; font-size: 12px; font-weight: 600; text-align: start; padding: 0 5px 0 0; letter-spacing: -.015em }
 .pl .mxi.off .nm { color: var(--pl-soft) }
 .pl .mxadd { width: 100%; height: 22px; display: grid; place-items: center; border-radius: 4px; color: var(--pl-soft) }
 .pl .mxadd:hover { background: #e4e9e9; color: var(--pl-ink) }
 .mxr.snd { padding: 1px 0; border-bottom: 1px solid #d5dada }
-.mxs { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 3px; height: 23px; font-size: 11px; font-weight: 600; color: var(--pl-soft) }
-.pl .mxs .pl-sl, .pl .panr .pl-sl { width: 100%; min-width: 0; height: 22px }
-.pl .mxs .pl-sl u, .pl .panr .pl-sl u { width: 11px; height: 11px }
-.panr { height: 26px; display: grid; grid-template-columns: minmax(0, 1fr) 27px; align-items: center; gap: 4px }
+.mxs { display: grid; grid-template-columns: minmax(0, 1fr) 40px; align-items: center; gap: 6px; height: 27px; font-size: 11px; font-weight: 600; color: var(--pl-soft) }
+.panr { height: 30px; display: grid; grid-template-columns: minmax(0, 1fr) 27px; align-items: center; gap: 4px }
 .panr small { font-size: 11px; font-weight: 600; color: var(--pl-soft); text-align: end; white-space: nowrap }
-.mxst .keys { display: flex; justify-content: center; align-items: center; gap: 3px; height: 30px }
+.mxst .keys { display: flex; justify-content: center; align-items: center; gap: 4px; height: 32px }
 .mxst .keys small { font-size: 11px; font-weight: 600; color: var(--pl-soft) }
 .pl .mxst .keys .hb { width: 25px; height: 24px }
-.mxst > .mxf { flex: 1 1 90px; min-height: 0; display: flex; justify-content: center; gap: 5px; padding: 0 5px }
+.mxst > .mxf { flex: 1 1 90px; min-height: 0; display: flex; justify-content: center; gap: 7px; padding: 4px 5px }
 .mxf .marks { position: relative; width: 19px }
 .mxf .marks i { position: absolute; right: 0; bottom: calc(10px + (100% - 20px) * var(--n)); transform: translateY(50%); font: 500 10px/1 "Avenir Next", Avenir, system-ui, sans-serif; color: #5f676b; white-space: nowrap }
-.pl .mxf .pl-fd { height: 100% }
+.pl .mxf .rg.up { height: 100%; min-height: 0 }
 .mxf .lvl { width: 8px; margin: 10px 0 }
 .mxf .nolvl { width: 8px }
 .mxf .two { display: flex; gap: 2px } .mxf .two .lvl { width: 5px }
@@ -56,22 +54,22 @@
 .pl .mxln .name { grid-area: 1 / 2 / 2 / 3; display: flex; align-items: center; gap: 3px; min-width: 0; height: 24px; padding: 0; font-size: 14px; font-weight: 600; text-align: start }
 .mxln .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .mxln .name svg { flex: none; color: var(--pl-soft) }
 .mxln .db { grid-area: 1 / 3 / 2 / 4; font-size: 12px; color: var(--pl-soft) }
-.mxln .pl-sl { grid-area: 2 / 2 / 3 / 4; width: 100%; height: 36px }
-.pl .mxln .pl-sl::before { content: ""; position: absolute; inset: -4px 0 }
+.mxln .rg { grid-area: 2 / 2 / 3 / 4 }
 .mxln .lvl { grid-area: 3 / 2 / 4 / 4; height: 4px }
 .mxln .lvl::after { clip-path: inset(0 calc(100% - var(--m, 0) * 100%) 0 0); background: linear-gradient(90deg, #35a566 62%, #e0b12a 82%, var(--pl-hot) 97%) }
 .pl .mxln .hb { grid-row: 1 / 4; width: 44px; height: 44px; font-size: 14px; border-radius: 9px }
-.mxone { height: calc(100% - 44px); min-height: 460px } .mxone .mxst { height: 100% }
+/* (as high as the window, or as what is in it: its name is never cut off) */
+.mxone { display: flex; min-height: max(460px, calc(100% - 52px)) } .mxone .mxst { flex: 1 }
 /* (under a finger: 44 px) */
 .small .mxst > .mxf { flex: 1 0 170px }
 .small .mxi { height: 44px; margin-bottom: 2px } .pl .small .mxi .on { width: 44px; height: 44px } .pl .small .mxi .nm { height: 44px; font-size: 13px } .pl .small .mxadd { height: 44px }
-.small .mxr, .small .mxs { padding-inline: 8px }
+.small .mxr { padding-inline: 8px } .small .mxs { padding-inline: 0 } /* (every name begins at one edge) */
 .mxr em { display: none }
 .small .mxr em { display: block; font: 600 13px/1.2 "Avenir Next", Avenir, system-ui, sans-serif; color: var(--pl-soft) }
-.small .mxs { height: 43px; grid-template-columns: 92px minmax(0, 1fr); font-size: 13px } .pl .small .mxs .pl-sl::before, .pl .small .panr .pl-sl::before { content: ""; position: absolute; inset: -11px 0 } .pl .small .mxf .pl-fd { width: 44px }
+.small .mxs { height: 43px; grid-template-columns: 92px minmax(0, 1fr); font-size: 13px }
 .pl .small .mxst .keys { height: 50px } .pl .small .mxst .keys .hb { width: 44px; height: 44px }
 .pl .small .foot { height: 44px; font-size: 14px }
-.pl .small .mxr.out { height: 46px; font-size: 14px; color: var(--pl-ink); justify-content: flex-start } .small .mxr.out em { width: 92px }
+.pl .small .mxr.out { height: 46px; padding-inline: 13px !important; font-size: 14px; color: var(--pl-ink); justify-content: flex-start } .small .mxr.out em { width: 92px }
 .small .panr { height: 46px; grid-template-columns: 89px minmax(0, 1fr) 36px } .small .panr small { font-size: 13px }
 
 /* ---- the devices: a wire goes through all of them, with a + on it */

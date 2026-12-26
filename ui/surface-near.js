@@ -26,8 +26,8 @@ const footOf = (w, h) => w >= KNOBS.w && h >= KNOBS.h + 56 ? KNOBS.h : 0;
 function knobs(at, x) {
   const color = at.t == null ? INK : g.color(at.t), o = { size: 'S', color };
   if (at.fx != null) {
-    const two = more => g.sharedKnobs(at.fx, { ...o, ...more }).filter(e => e.matches('[role=slider]')).slice(0, 2), l = two();
-    return l.every(e => e.matches('.pl-knob')) ? l : two(ROUND);
+    const two = more => g.sharedKnobs(at.fx, { ...o, ...more }).filter(e => e.matches('[role=slider]')).slice(0, 2);
+    return two();
   }
   const { params = [], mix } = M.INSERT_TYPES.find(q => q.name === x.type) || {}, path = ['tracks', at.t, 'inserts', at.slot];
   const all = params.map((q, j) => ({ ...q, j, k: q.id })).filter(q => !q.list && M.insertUses(x, q.id));

@@ -203,6 +203,12 @@ control-level = Level
 control-modulation = Modulation
 control-more = More
 control-options = Options
+control-envelope = Envelope
+control-eq-curve = Curve
+control-filter = Filter
+# The mark on a control where a double click puts it back
+control-usual = The usual value
+control-wave = Wave
 control-pitch = Pitch
 # How much room is around the sound: echo, reverb.
 control-space = Space
@@ -690,7 +696,7 @@ feedback-here = On this screen
 feedback-in-browser = These comments are kept in this browser.
 feedback-kept = Kept in this browser
 # name is the name of a control, such as Bright.
-feedback-knob = { $name } knob
+feedback-knob = { $name }
 feedback-list = Comments
 feedback-list-said = { $answered ->
     [0] Comments: { $open } open
@@ -927,6 +933,7 @@ folder-recording = Recording
 folder-recordings = Recordings
 folder-rhythm = Rhythm
 folder-rock = Rock
+folder-rooms = Rooms
 folder-sampled = Sampled
 # Music for films and games.
 folder-screen = Screen
@@ -1717,6 +1724,7 @@ parts-reduction = What its gate and compressor take off now
 parts-release = Release
 parts-s = S
 parts-put-up-two-microphones = Put up two microphones
+parts-take-the-microphones-down = Take the microphones down
 parts-solo-button = Solo { $value }
 parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it
@@ -4449,10 +4457,14 @@ midi-knobs-follow-another-controller = Follow another controller
 # A controller is one knob of a keyboard, known by its number, $index.
 midi-knobs-follows = { $knob } follows controller { $index }
 midi-knobs-follows-nothing = { $knob } follows nothing now
+# Opens the settings that a small drawing (an envelope, a filter) is made of
+midi-knobs-lay-out-its-settings = Lay out its settings
 midi-knobs-midi = MIDI
 midi-knobs-no-longer-teaching-knobs = No longer teaching knobs
+midi-knobs-put-it-back = Put it back
 # A controller is one knob of a keyboard, known by its number, $index.
 midi-knobs-stop-following = Stop following controller { $index }
+midi-knobs-type-a-value = Type a value
 midi-knobs-will-follow = Move a knob on your controller: { $knob } will follow it
 
 ## Kinds of sound

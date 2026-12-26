@@ -36,3 +36,16 @@
   .fh .fh-bar .pl-b { flex: 1 1 auto; padding: 0 10px !important; }
   .fh .fh-head .pl-seg button { padding: 0 9px; } .fh .fh-head .pl-b { padding: 0 9px !important; }
 }
+/* in a rack (ui/kit/classics/fourthhand.js): the two pictures are the panel, one under the other, with its name and its two switches over them */
+.cl-fourthhand > .fh-in, .cl-fourthhand .fh { position: absolute; inset: 0; }
+.cl-fourthhand .fh { gap: 0; padding: 0; background: none; font-size: 15px; }
+.cl-fourthhand .fh-bar { flex-wrap: nowrap; height: 48px; padding-left: 128px; }
+.cl-fourthhand .fh .fh-bar .pl-b { flex: none; min-height: 42px; padding: 0 11px !important; }
+.cl-fourthhand .fh .fh-bar .pl-pick { width: 110px; height: 42px; min-height: 42px; }
+.cl-fourthhand .fh .fh-both { display: flex; gap: 1px; }
+.cl-fourthhand .fh-paper { max-width: none; border-radius: 0; box-shadow: none; }
+.cl-fourthhand .fh-paper:last-child { border-radius: 0 0 6px 6px; }
+.cl-fourthhand .fh .fh-head { flex-wrap: nowrap; } .cl-fourthhand .fh .fh-head > span { flex: 1 1 auto !important; }
+.cl-fourthhand .fh .fh-head .pl-seg button, .cl-fourthhand .fh .fh-head .pl-b { padding: 0 11px !important; }
+.cl-fourthhand .fh .fh-grip { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+.cl-fourthhand > .fh-still { position: absolute; left: 0; top: 48px; width: 760px; }

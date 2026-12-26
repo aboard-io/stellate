@@ -36,6 +36,7 @@ Table: The voice models
 
 | Model | Function |
 | --- | --- |
+| **Singer** | Sings the words as one woman or one man, learned from real voices. An alto or a soprano is the woman, a tenor or a bass the man. A new voice is the woman. |
 | **Learned** | Makes the voice with a neural network. |
 | **Sung** | Uses values that were measured from recorded singers. |
 | **Resonator** | Puts a buzz through a set of filters. |

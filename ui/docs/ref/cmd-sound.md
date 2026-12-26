@@ -516,7 +516,8 @@ rack.module effect="HALL"
 ```
 
 ```result
-song.micro[0].graph.nodes length: was 15, now 25
+song.micro[0].graph.nodes length: was 17, now 27
+song.micro[0].graph.case: added a map
 ```
 
 See also: [`rack.instrument`](cmd-sound.md#rack-instrument), [`effect`](lib-euro-effects.md#effect).
@@ -961,7 +962,7 @@ song.tracks[2].patch.name: was "INIT", now "Tine piano, model"
 song.tracks[2].patch.filter: was 1, now 0
 song.tracks[2].patch.gain: was 0, now 5.8
 song.tracks[2].patch.slop: was 15, now 0
-and 25 more changes
+and 27 more changes
 ```
 
 See also: [`sound.gm`](cmd-sound.md#sound-gm), [`sound.builtHybrid`](cmd-sound.md#sound-builthybrid), [Models of instruments](../models.md).

@@ -28,7 +28,7 @@ body.pl { background: var(--pl-ground) }
 .card { flex: none; background: #fff; border-radius: 13px; box-shadow: 0 1px 2px rgba(24,30,34,.14), 0 3px 10px rgba(24,30,34,.08); padding: 11px 13px 12px; display: flex; flex-direction: column; min-width: 0 }
 .card h3 { margin: 0 0 9px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px }
 .card h3 .pl-b { min-height: 28px; min-width: 28px; padding: 0 6px !important }
-.kn.pk { flex-wrap: nowrap; align-items: stretch; gap: 4px 6px !important } .card:has(> .pk) { min-width: max-content } .kn .col { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; flex: none } .kn.pk > .pc-fd { flex: none }
+.kn.pk { flex-wrap: nowrap; align-items: stretch; gap: 4px 6px !important } .card:has(> .pk) { min-width: max-content } .kn .col { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; flex: none }
 .pl .fmode .pl-pick { height: 28px; font-size: 13px }
 .kn { display: flex; flex-wrap: wrap; gap: 8px 4px; align-content: center; flex: 1; justify-content: center }
 .well { background: var(--tint); border-radius: 10px; box-shadow: var(--pl-sunk) }
@@ -98,7 +98,7 @@ body.pl { background: var(--pl-ground) }
   .moves { grid-template-columns: repeat(3, 1fr); flex: none } .move small, .recbar .take:not(.live) { display: none } .grid .head { gap: 2px 8px } .hide-s { display: none !important }
 }
 /* a wave's shape and time (ui/daw-moves.js) */
-.mvpick { display: flex; gap: 6px; padding: 4px } .mvpick .pl-pick { flex: 1; min-width: 0; min-height: 30px; font-size: 13px; padding-block: 0; padding-inline: 8px 22px; background-position: right 6px center } .mvpop { width: 250px; padding: 0 6px 6px } .wv { background: #f7f8f8; border-radius: 8px; overflow: hidden }
+.mvlines { display: grid; gap: var(--mod); width: 100% } .mvpop { display: grid; gap: var(--mod); width: var(--six); padding: var(--mod) calc(var(--mod) * 2) calc(var(--mod) * 2) } .wv { background: #f7f8f8; border-radius: 8px; overflow: hidden }
 
 /* the note editor (ui/daw-notes.js): a toolbar, the names, the grid, and how loud under it; the names, the bars and the loudness stay as it scrolls */
 .body.stack { flex-direction: column; gap: 9px; overflow: hidden; padding-bottom: 14px }
@@ -135,37 +135,31 @@ body.pl { background: var(--pl-ground) }
 .nefirst label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 }
 
 /* the editor's grid (ui/daw-grid.js): modules on equal columns, controls in equal cells. What is in a cell never sets its size */
-.grid-lay { display: grid; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); gap: 10px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 20px } .grid-lay.phone { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content; overflow: hidden auto; align-content: start }
-.grid-lay.rows { grid-auto-flow: row; grid-template-rows: none; overflow: hidden auto; scroll-snap-type: none; align-content: start }
+.grid-lay { display: grid; grid-auto-flow: column; grid-template-rows: minmax(0, 1fr); gap: 12px; overflow: auto hidden; scroll-snap-type: x proximity; scroll-padding: 20px } .grid-lay.phone { grid-auto-flow: row; grid-template-rows: none; grid-auto-rows: max-content; overflow: hidden auto; align-content: start }
+.grid-lay.rows { display: flex; flex-flow: row wrap; overflow: hidden auto; scroll-snap-type: none; align-content: start }
+.grid-lay.rows > * { min-height: var(--g-h) } .grid-lay.rows > .g-mod { max-width: 100%; overflow: auto hidden }
 .grid-lay.rows > .moves { grid-auto-rows: minmax(0, 1fr) }
 /* (a module wider than the window: its sections go down, and it is as high as they need) */
-#daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 14px; overflow: visible } .g-mod.deep > .g-sec { max-width: 100% }
+#daw .grid-lay.rows > .g-mod.deep { flex-wrap: wrap; row-gap: 12px; overflow: visible } .g-mod.deep > .g-sec { max-width: 100% }
 .grid-lay.beyond { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent) }
 .grid-lay.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px); mask-image: linear-gradient(90deg, transparent, #000 32px) }
 .grid-lay.beyond.beyond-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 44px), transparent) }
 .draw.compact .card.g-mod { padding: 8px 0; overflow-y: auto; scrollbar-width: thin }
 .draw.compact .g-sec > header { margin-bottom: 4px; height: 22px }
-.pl .draw.compact .g-cells .pl-knob svg { width: 50px; height: 50px }
-.draw.compact .pc-fd { min-height: 112px }
-.draw.compact .pc-fd .way { min-height: 68px }
 @media (max-height: 760px) and (min-width: 821px) {
   .draw .card.g-mod { padding: 8px 0; overflow-y: auto; scrollbar-width: thin }
   .draw .g-sec > header { margin-bottom: 4px; height: 22px }
-  .pl .draw .g-cells .pl-knob svg { width: 50px; height: 50px }
-  .draw .pc-fd { min-height: 112px }
-  .draw .pc-fd .way { min-height: 68px }
 }
 .grid-lay > * { min-width: 0; scroll-snap-align: start; box-sizing: border-box } .pl .grid-lay > .g-el { width: 100%; height: 100% } .phone > .g-el { height: 190px !important } .phone > .g-el.g-tall { height: 380px !important }
-.card.g-mod { flex-direction: row; padding: 11px 0; overflow: hidden } .phone > .g-mod { overflow: visible; flex-wrap: wrap; row-gap: 14px } .phone > .g-mod > .g-sec { flex: 1 0 100% !important }
+.card.g-mod { flex-direction: row; padding: 12px 0; overflow: hidden } .phone > .g-mod { overflow: visible; flex-wrap: wrap; row-gap: 14px } .phone > .g-mod > .g-sec { flex: 1 0 100% !important }
 .g-sec { display: flex; flex-direction: column; padding: 0 12px } .g-sec + .g-sec { padding-inline-start: 11px; border-inline-start: 1px solid var(--pl-line) } .phone .g-sec + .g-sec { border-inline-start: 0; padding-inline-start: 12px }
 .pl .draw .card[data-card=song] .g-sec:first-child > header { height: 44px }
-.g-sec > header { flex: none; height: 26px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px } .g-sec h3, .g-sec h4 { margin: 0; min-height: 0; font-size: 15px; font-weight: 700; display: flex; gap: 7px; align-items: center; justify-content: flex-start; min-width: 0 } .g-sec h4 { font-size: 13px; color: var(--pl-soft); white-space: nowrap }
+.g-sec > header { flex: none; height: 36px; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px } .g-sec h3, .g-sec h4 { margin: 0; min-height: 0; font-size: 15px; font-weight: 700; display: flex; gap: 7px; align-items: center; justify-content: flex-start; min-width: 0 } .g-sec h4 { font-size: 13px; color: var(--pl-soft); white-space: nowrap }
 .g-sec h3 > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .g-acts { display: flex; align-items: center; gap: 4px; flex: none } .pl .g-acts .pl-b { min-height: 26px; min-width: 26px; padding: 0 6px !important; font-size: 13px } .pl .g-more { color: var(--pl-soft); gap: 3px } .pl .g-more:hover { color: var(--pl-ink) }
 .g-in { flex: 1; min-height: 0; display: flex; gap: 12px } .g-in.down { flex-direction: column } .g-in.down > .g-body { width: 100%; flex: none !important } .g-body { min-width: 0; min-height: 0; display: flex; flex-direction: column } .g-body > * { flex: 1; min-height: 0; min-width: 0 }
 .g-cells { flex: 1; min-width: 0; min-height: 0; display: grid; gap: 0 } .g-cells > * { min-width: 0; min-height: 0; align-self: center; justify-self: center; max-width: 100% } .g-sec.off .g-cells, .g-sec.off .g-body, .g-mod.off .g-cells, .g-mod.off .g-body { opacity: .45 }
-.pl .g-cells .pl-knob { width: 100% !important; gap: 3px } .pl .g-cells .pl-knob svg { width: 60px; height: 60px } .pl .g-cells .pl-knob.look b { font-size: 13px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.g-cells .pc-fd { height: 100%; align-self: stretch; width: 100% } .g-cells .pc-sl { width: calc(100% - 14px) } .g-cells .pc-pad { width: calc(100% - 12px); height: 100% } .g-cells .pc-pad .way { height: auto; flex: 1 } .g-cells .pc-bars { display: flex; gap: 3px; height: 100%; width: 100%; justify-content: center } .g-cells .pc-bar .way { height: auto; flex: 1 } .g-cells .g-cube { width: 100%; height: 100% }
-.g-cells label, .g-cells .fld { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 7px !important; width: calc(100% - 10px) !important; min-width: 0; max-width: none; min-height: 0; font-size: 13px !important; font-weight: 600 } .g-cells label .pl-pick, .g-cells .fld .pl-in { width: 100% !important; max-width: none } .g-cells .fld b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.g-cells .pc-pad { width: calc(100% - 12px); height: 100% } .g-cells .pc-pad .way { height: auto; flex: 1 } .g-cells .pc-bars { display: flex; gap: 3px; height: 100%; width: 100%; justify-content: center } .g-cells .pc-bar .way { height: auto; flex: 1 } .g-cells .g-cube { width: 100%; height: 100% }
+.g-cells > label, .g-cells > .fld { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 7px !important; width: calc(100% - 10px) !important; min-width: 0; max-width: none; min-height: 0; font-size: 13px !important; font-weight: 600 } .g-cells > label .pl-pick, .g-cells > .fld .pl-in { width: 100% !important; max-width: none } .g-cells > .fld b { font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .sw { width: 46px; height: 27px; border-radius: 14px; background: #b9bfc0; padding: 3px; box-shadow: var(--pl-sunk) } .sw i { display: block; width: 21px; height: 21px; border-radius: 50%; background: linear-gradient(#fff, #e2e5e5); box-shadow: 0 1px 3px rgba(0,0,0,.4) } .pl .sw[aria-checked=true] { background: var(--c, var(--pl-ink)) } .sw[aria-checked=true] i { margin-inline-start: 19px }
 .g-list { display: flex; flex-direction: column; gap: 8px; justify-content: center } .g-list.words { justify-content: flex-start } .g-list p { margin: 0; color: var(--pl-soft); font-size: 13px } .g-list > .pl-b { flex: none; width: 100% } .g-list > .pl-seg { flex: none } .pl .g-list > .pl-b { white-space: normal; line-height: 1.15; min-width: 0 } .pl .g-list > [data-k=desk] { gap: 4px; padding: 0 4px !important; font-size: 13px } .g-read { overflow: auto; font-size: 13px }
 /* the words of a singer: as much of them as there is room for */
@@ -182,6 +176,8 @@ body.pl { background: var(--pl-ground) }
 .phone .sw { position: relative } .phone .sw::before { content: ""; position: absolute; inset: -9px -2px }
 /* what is drawn in a module */
 .pads { display: grid; grid-auto-rows: 1fr; gap: 8px } .card.chord { align-items: stretch; text-align: center; padding: 10px } .ch, .songout { display: flex; gap: 6px; justify-content: space-between } .ch .rt { flex: 0 1 78px; min-width: 0 } .pl .lamps .pl-b, .pl .lamps button { min-width: 0; padding: 0 2px; letter-spacing: -.01em; margin: 0; width: 100%; box-sizing: border-box } .fd { display: flex; min-height: 0 } .songout .g-list { flex: 1; min-width: 0 }
+/* (two lamps for a finger are side by side) */
+.phone .ch .rt { flex-basis: 94px; width: 94px } .phone .ch .ms { align-self: stretch }
 .strip .nm { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: 15px; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 26px } .pl .strip .nm { padding: 0 } .ch .rt { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; width: 84px } .lamps { display: flex; flex-direction: column; gap: 6px; align-self: stretch } .ms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
 .eqpic svg { display: block } .pics svg { flex: 2 1 0; min-width: 0; width: 100% } .pics .mp-far { flex: 1 1 0 } .vside { display: flex; flex-direction: column } .vside .vthings { width: auto } .vside > .pl-b { flex: none } canvas.stage { aspect-ratio: auto; object-fit: contain } .chord { min-width: 0 }
 .strip header .g-more { flex: 0 99 auto; overflow: hidden }
@@ -292,9 +288,6 @@ body.pl { background: var(--pl-ground) }
 @media (pointer: coarse) {
   .sung-set { position: relative; padding-inline-end: 64px }
   .sung-set input.pl-in { position: absolute; inset-inline-end: 0; top: 8px; height: 44px; font-size: 16px }
-  .sung-set .pl-sl { height: 44px }
-  .sung-set .pl-sl i { top: 20px }
-  .sung-set .pl-sl u { top: 11px; width: 22px; height: 22px }
 }
 .g-two { display: flex; flex-direction: column; gap: 8px; height: 100% } .g-two > .g-add { flex: 1; min-height: 52px }
 .pl .nekey.rest { box-shadow: inset 4px 0 0 #3566bf }

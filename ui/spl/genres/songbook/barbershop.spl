@@ -36,7 +36,7 @@ let genre = {
     leaps: 18, chromatic: 14,
   },
   voice: {
-    sound: "Alto, sung", plays: "sixths", player: "TENOR", octave: 1, level: -11,
+    sound: "Cantor, sung", plays: "sixths", player: "TENOR", octave: 1, level: -11,
   },
   style: {sound: "choral", mix: "BARBERSHOP", glue: 2},
 }
@@ -53,7 +53,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["major"],
   chords: "many",
-  has: ["singer", "bass choir", "tenor duet", "alto"],
+  has: ["singer", "bass choir", "tenor duet", "cantor"],
   lacks: ["drum", "piano", "guitar", "synth", "violin"],
   rhythm: "Follows the words. A chord may be held as long as it sounds good; a middle part may swing.",
   melody: "Plain, by step and half step, from the songs of 1890 to 1920.",
