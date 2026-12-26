@@ -1328,13 +1328,13 @@ M.lfo = lfo; M.route = route;
 M.DEFAULTS = { patch: M.patch({}), op: M.op({}), lfo: lfo(), track: { level: 80, pan: 0, sends: [0, 0, 0], groove: 0, human: 0, shuffle: 0, div: 1 } };
 
 // ======================================================================= samples
-M.samples = []; // { name, group, vel, rr, cat, data: Float32Array, rate, root, loop, slices, user, card; cardIn: the card put in that it came from (THE GM CARD) }
-/** @type {Record<string, { bytes: Uint8Array, samples: { offset: number, len: number }[] }>} */
+M.samples = []; // { name, group, vel, rr, cat, len, data: Float32Array or null (M.recording), rate, root, loop, slices, user, card; cardIn: the card put in that it came from (THE GM CARD) }
+/** @type {Record<string, { json: string, blob: Blob, samples: { offset: number, len: number }[] }>} */
 M.cardBytes = M.cardBytes || {}; // a card's data as the browser fetched it (ui/web-backend.js: THE GM CARD, section 58)
 // Only the deployed web build stamps the ROMs. A second studio can reuse
 // the HTTP cache before the service worker finishes its first installation.
 const romStamp = ''; /* @ROM */
-/** @param {string} base @param {string} file */
+/** @param {string} base @param {string} file @returns {Promise<Blob>} */
 async function readRom(base,file) {
   const get = async (/** @type {string} */ path) => {
     const r = await (!base && romStamp ? fetch(path+'?rom='+romStamp,{cache:'force-cache'}) : fetch(base+path));
@@ -1351,10 +1351,10 @@ async function readRom(base,file) {
       for (let pass=0;pass<3;pass++) for (let i=2;i<buf.byteLength;i+=2)
         view.setUint16(i,view.getUint16(i,true)+view.getUint16(i-2,true),true);
       if (view.getUint32(0)!==0x52494646 || view.getUint32(4,true)+8!==buf.byteLength) throw Error('Bad bank header');
-      return buf;
+      return new Blob([buf]);
     } catch (e) { console.warn('Loading the original '+file,e); }
   }
-  return (await get(file)).arrayBuffer();
+  return (await get(file)).blob();
 }
 // The worklet, waveform display and offline renderer use the same indexes.
 const indexes=/** @type {Map<string, Promise<string>>} */ (new Map());
@@ -1367,41 +1367,56 @@ M.bankIndex=(file,base='')=>{
   indexes.set(file,pending);
   return pending;
 };
-// The library's audio, fetched once (the web backend hands the same bytes to the engine): samples.wav
-M.libraryBytes = (base = '') => M._libraryBytes || (M._libraryBytes = (async () => {
-  const buf = await readRom(base,'samples.wav');
-  BOOT.set('samples', { bytes: buf.byteLength });
-  return { buf, wav: true };
-})());
-// the WAV's data chunk as Float32 (16-bit or 8-bit PCM, mono)
-/** @param {ArrayBuffer} buf */
-function wavFloats(buf) {
-  const dv = new DataView(buf); let o = 12, bits = 16, start = -1, len = 0;
-  while (o + 8 <= buf.byteLength) {
-    const id = String.fromCharCode(dv.getUint8(o), dv.getUint8(o + 1), dv.getUint8(o + 2), dv.getUint8(o + 3)), sz = dv.getUint32(o + 4, true);
-    if (id === 'fmt ') bits = dv.getUint16(o + 22, true);
-    if (id === 'data') { start = o + 8; len = Math.min(sz, buf.byteLength - start); break; }
-    o += 8 + sz + (sz & 1);
-  }
-  if (start < 0) throw new Error('no data chunk');
-  if (bits === 16) { const n = len >> 1, out = new Float32Array(n); for (let i = 0; i < n; ++i) out[i] = dv.getInt16(start + 2 * i, true) / 32768; return out; }
-  const u = new Uint8Array(buf, start, len), out = new Float32Array(len); for (let i = 0; i < len; ++i) out[i] = (u[i] - 128) / 128; return out;
+// THE BANKS' FILES, samples.wav and tables.wav, 39 MB: each fetched once and kept as a Blob, which is the browser's to keep (on its
+// disk, if it likes) and not in the page's memory. The engines are sent what a song uses of it (ui/web-backend.js), and a
+// recording's floats are made here when something draws or plays it.   { json: its list, blob, at, bytes: where its data is }
+const banks = /** @type {Map<string, Promise<BankFile>>} */ (new Map());
+M.bank = (name, base = '') => {
+  const read = async () => {
+    const [json, blob] = await Promise.all([M.bankIndex(/** @type {'samples.json'} */ (name + '.json'), base), readRom(base, name + '.wav')]);
+    const v = new DataView(await blob.slice(0, 4096).arrayBuffer());
+    for (let o = 12; o + 8 <= v.byteLength;) {
+      const n = v.getUint32(o + 4, true);
+      if (v.getUint32(o) === 0x64617461) return { json, blob, at: o + 8, bytes: Math.min(n, blob.size - o - 8) };
+      o += 8 + n + (n & 1);
+    }
+    throw new Error(name + '.wav has no data');
+  };
+  if (base || !window.S88Web || window.S88Web.native) return read();
+  if (!banks.has(name)) banks.set(name, read().catch(e => { banks.delete(name); throw e; }));
+  return /** @type {Promise<BankFile>} */ (banks.get(name));
+};
+/** 16-bit PCM as floats @param {ArrayBuffer} b */
+const floats16 = b => { const x = new Int16Array(b), out = new Float32Array(x.length); for (let i = 0; i < x.length; ++i) out[i] = x[i] / 32768; return out; };
+// A RECORDING of M.samples whose frames are in a file: s.data is its floats if they have been read, or null, and then they are
+// read (M.sampleData(s) waits for them). The last eight asked for are kept
+const READ = Symbol('read'), shown = /** @type {Map<any, Promise<Float32Array> | Float32Array>} */ (new Map());
+class Recording {
+  /** @param {any} meta @param {() => Promise<Float32Array>} read */
+  constructor(meta, read) { Object.assign(this, meta); Object.defineProperty(this, READ, { value: read }); }
+  get data() { const d = shown.get(this); if (!d) M.sampleData(/** @type {any} */ (this)).catch(() => {}); return d instanceof Float32Array ? d : null; }
 }
-M.wavFloats = wavFloats;
+M.recording = (meta, read) => /** @type {any} */ (new Recording(meta, read));
+M.sampleData = async s => {
+  const read = s && /** @type {any} */ (s)[READ]; if (!read) return (s && s.data) || null;
+  const d = shown.get(s) || read(); shown.delete(s); shown.set(s, d); // (the newest at the end)
+  for (const k of shown.keys()) { if (shown.size <= 8) break; shown.delete(k); }
+  try { const x = await d; if (shown.has(s)) shown.set(s, x); return x; } catch (e) { shown.delete(s); throw e; }
+};
 // the library: samples.json (offset and len count samples; lo/hi and zone for multi-zone instruments) + samples.wav (16-bit)
 M.loadLibrary = async (base = '') => {
   // (on the native machine the sound chips load their own, a line of the machine's: this is the screen's copy)
   const native = !!(window.S88Web && window.S88Web.native);
   BOOT.begin('samples', native ? 'SAMPLES, CPU A' : 'SAMPLE ROM');
-  let lib = null;
+  let lib = /** @type {BankFile | null} */ (null);
   try {
     const meta = /** @type {SampleMeta[]} */ (JSON.parse(await M.bankIndex('samples.json',base)));
-    lib = await M.libraryBytes(base);
-    const pcm = wavFloats(lib.buf);
-    M.samples = meta.filter(m => m.offset + m.len <= pcm.length).map(m => ({ ...m, data: pcm.subarray(m.offset, m.offset + m.len), slices: null }));
+    const { blob, at, bytes } = lib = await M.bank('samples', base);
+    BOOT.set('samples', { bytes });
+    M.samples = meta.filter(m => (m.offset + m.len) * 2 <= bytes).map(m => M.recording({ ...m, slices: null }, async () => floats16(await blob.slice(at + m.offset * 2, at + (m.offset + m.len) * 2).arrayBuffer())));
   } catch (e) { M.samples = []; BOOT.fail('samples', 'The sample library (samples.wav) could not be read: ' + (e && /** @type {any} */ (e).message || e), 'Sounds made from samples will be silent. Reinstall, or reload to try again.'); }
   if (!M.samples.length) M.samples.push(synthSample('BLIP', 60, 0.3));
-  else { const buf = /** @type {{ buf: ArrayBuffer }} */ (lib).buf; BOOT.done('samples', M.bytesText(buf.byteLength) + ', ' + M.samples.length + ' SAMPLES', { bytes: buf.byteLength, count: M.samples.length }); }
+  else { const { bytes } = /** @type {BankFile} */ (lib); BOOT.done('samples', M.bytesText(bytes) + ', ' + M.samples.length + ' SAMPLES', { bytes, count: M.samples.length }); }
   await M.loadTables(base);
   M.libraryLoaded = true;
 };
@@ -1417,7 +1432,7 @@ M.sampleOf = op => typeof op.sample === 'string' ? Math.max(0, M.samples.findInd
 // slices (section 31; the engine's Bank::chop, the same steps): at the transients ('TRANSIENTS' or 'AUTO'), into `how`
 // equal parts, or 'GRID': a slice every n sixteenths at bpm
 M.chop = (si, how, bpm, n) => {
-  const s = M.samples[si]; if (!s) return [];
+  const s = M.samples[si]; if (!s || !s.data) return [];
   const d = s.data, out = [0], rate = s.rate || 32000, MAX = 32;
   if (how === 'GRID') { const g = Math.max(0.25, n || 1) * 15 / Math.max(20, bpm || 120) * rate; for (let p = g; p < d.length - g * 0.25 && out.length < MAX; p += g) out.push(Math.round(p)); }
   else if (how === 'AUTO' || how === 'TRANSIENTS') {
@@ -1494,29 +1509,30 @@ M.cubeAt = (name, pos, posY, p = 0, posZ = 0) => { // (NAME, or a set itself: { 
   const plane = (/** @type {number} */ z) => (rd(x0, y0, z) * (1 - ax) + rd(x0 + 1, y0, z) * ax) * (1 - ay) + (rd(x0, y0 + 1, z) * (1 - ax) + rd(x0 + 1, y0 + 1, z) * ax) * ay;
   return az ? plane(z0) * (1 - az) + plane(z0 + 1) * az : plane(z0);
 };
-// The web backend also needs the ROM for worklet recovery. Only retain
-// the shared browser copy. Native and alternate libraries load independently.
-let tables = /** @type {Promise<ArrayBuffer>|undefined} */ (undefined);
-M.tableBytes = (base = '') => {
-  const read = () => readRom(base,'tables.wav');
-  if (base || !window.S88Web || window.S88Web.native) return read();
-  return tables ??= read().catch(e => { tables = undefined; throw e; });
-};
+// (a wave cube off a card is up to 512 frames: its picture is kept at 16 bits, and the floats of the last eight that were drawn)
+const drawn = /** @type {Map<any, Float32Array[]>} */ (new Map());
+/** @param {any} set @param {Int16Array} pic 256 points a frame */
+const pictured = (set, pic) => Object.defineProperty(set, 'frames', { enumerable: true, get() {
+  const had = drawn.get(set); if (had) return had;
+  const l = Array.from({ length: pic.length / 256 }, (_, f) => Float32Array.from(pic.subarray(f * 256, f * 256 + 256), x => x / 32768));
+  drawn.set(set, l); if (drawn.size > 8) drawn.delete(drawn.keys().next().value);
+  return l;
+} });
 M.loadTables = async (base = '') => {
   BOOT.begin('tables', window.S88Web && window.S88Web.native ? 'TABLES, CPU A' : 'WAVETABLE ROM');
   try {
     const meta = /** @type {TableMeta[]} */ (JSON.parse(await M.bankIndex('tables.json',base)));
-    const buf = await M.tableBytes(base), pcm = wavFloats(buf);
+    const { blob, at, bytes } = await M.bank('tables', base), pcm = new Int16Array(await blob.slice(at, at + (bytes & ~1)).arrayBuffer());
     // a card's set (section 41): up to 512 frames of 1024 or 2048 points, shown as 256 (each point the mean of its run)
     const ptsOf = (/** @type {TableMeta} */ m) => m.card && (m.pts === 1024 || m.pts === 2048) ? m.pts : 256;
     const rom = /** @type {TableSet[]} */ (meta.filter(m => m.offset * 256 + m.frames * ptsOf(m) <= pcm.length).map(m => {
       const n = Math.min(m.card ? M.MAX_CARD_FRAMES : M.MAX_TABLE_FRAMES, m.frames), P = ptsOf(m), r = P / 256;
-      const frame = (/** @type {number} */ f) => { const a = m.offset * 256 + f * P; if (r === 1) return pcm.slice(a, a + 256);
-        const out = new Float32Array(256); for (let i = 0; i < 256; ++i) { let s = 0; for (let k = 0; k < r; ++k) s += pcm[a + i * r + k]; out[i] = s / r; } return out; };
-      return { name: m.name, cat: m.cat || 'ROM', card: m.card || null, dims: M.tableDims(m.dims, n), axes: Array.isArray(m.axes) ? m.axes.slice(0, 3).map(String) : null, // (axes: what grows along X, Y and Z, by hand)
-        frames: Array.from({ length: n }, (_, f) => frame(f)) }; }));
+      const set = /** @type {any} */ ({ name: m.name, cat: m.cat || 'ROM', card: m.card || null, dims: M.tableDims(m.dims, n), axes: Array.isArray(m.axes) ? m.axes.slice(0, 3).map(String) : null }); // (axes: what grows along X, Y and Z, by hand)
+      const from = m.offset * 256, pic = r === 1 ? pcm.slice(from, from + n * 256) : new Int16Array(n * 256);
+      if (r > 1) for (let i = 0; i < pic.length; ++i) { let s = 0; for (let k = 0; k < r; ++k) s += pcm[from + i * r + k]; pic[i] = Math.round(s / r); }
+      return pictured(set, pic); }));
     if (rom.length) { M.TABLE_ROM.forEach(b => { if (!rom.some(r => r.name === b.name)) rom.push(b); }); M.TABLE_ROM = rom; } // (the built-in sets and the generated ones after the ROM's own, as the engine has them)
-    BOOT.done('tables', M.bytesText(buf.byteLength) + ', ' + M.TABLE_ROM.length + ' SETS', { bytes: buf.byteLength, count: M.TABLE_ROM.length });
+    BOOT.done('tables', M.bytesText(bytes) + ', ' + M.TABLE_ROM.length + ' SETS', { bytes, count: M.TABLE_ROM.length });
   } catch (e) { BOOT.done('tables', 'NOT FOUND, ' + M.TABLE_ROM.length + ' BUILT-IN SETS', { count: M.TABLE_ROM.length, warn: true }); } // (no ROM file: the built-in sets)
 };
 M.decodeFrame = b => { const s = atob(b), out = new Float32Array(256); for (let i = 0; i < 256 && i < s.length; ++i) { const c = s.charCodeAt(i); out[i] = (c > 127 ? c - 256 : c) / 127; } return out; };

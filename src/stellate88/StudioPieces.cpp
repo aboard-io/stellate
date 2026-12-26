@@ -118,6 +118,12 @@ bool Studio::have(int i) {
     return !(lacked = true);
 }
 
+// A net's file can be had, after it could not (the page fetched it again)
+bool Studio::netAgain(const std::string& card) {
+    for (auto& n : pieces.nets) if (n.file == "cards/" + card + ".bin") { n.refused = false; publish(); return true; }
+    return false;
+}
+
 std::string Studio::need() {
     std::string s;
     for (Piece& p : pieces.out) {

@@ -179,6 +179,7 @@ public:
     void publish(bool atBar = false);
 
     // the big files a piece at a time (Pieces.h, StudioPieces.cpp)
+    bool netAgain(const std::string& card);       // a net that could not come can now: false, no net's name
     std::string need();                           // what is lacked and was not asked for yet, as JSON; or nothing
     uint8_t* pieceRoom(int id, size_t bytes);     // where a piece goes
     bool piecesDone();                            // those put in are taken up

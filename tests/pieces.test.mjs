@@ -83,3 +83,22 @@ test('a singer\'s net comes with a song that has her, sings, and goes when none 
   f.call('setSong', none); assert.ok(f.play(400).every(Number.isFinite)); assert.equal(f.raw('singer').card, false);
   assert.ok(before > 0);
 });
+test('in the worklet: PLAY waits for its sounds, a hand does not, and nothing waits for ever', async () => {
+  const { worklet } = await import('./worklet-scope.mjs');
+  const w = await worklet({ engine: await S88Engine({ wasmBinary, print() {}, printErr() {} }), pieces: S88Engine.pieces });
+  await w.ask({ type: 'library', json: lists.samples, bytes: files.samples.length }); await w.ask({ type: 'tables', json: lists.tables, bytes: files.tables.length });
+  const playing = () => { w.turn(30); return JSON.parse(w.said.findLast(d => d.type === 'status').json).transport.playing; }, wants = () => w.said.filter(d => d.type === 'need').at(-1).list;
+  const bring = list => w.tell({ type: 'pieces', list: list.map(([id, f, at, n]) => [id, Uint8Array.from(read(f, at, n)).buffer]) });
+  const set = k => w.ask({ type: 'call', cmd: 'setSong', args: [JSON.stringify(song({ type: 'SAMPLE', sample: groups[k] }))] });
+  await set(0); const said = [];
+  const play = w.ask({ type: 'call', cmd: 'play', args: [] }).then(() => said.push('play')), stop = w.ask({ type: 'call', cmd: 'stop', args: [] }).then(() => said.push('stop'));
+  await w.ask({ type: 'call', cmd: 'liveNoteOn', args: [0, 60, 100] }); assert.deepEqual(said, []); assert.equal(playing(), false);
+  bring(wants()); await play; await stop; assert.deepEqual(said, ['play', 'stop'], 'in order'); assert.equal(playing(), false);
+  await w.ask({ type: 'call', cmd: 'play', args: [] }); assert.equal(playing(), true, 'at once, its sounds being in');
+  await set(5); assert.equal(playing(), true); await w.ask({ type: 'call', cmd: 'stop', args: [] }); assert.equal(playing(), false, 'STOP waits for nothing');
+  void w.ask({ type: 'call', cmd: 'play', args: [] }); assert.equal(playing(), false); w.turn(48000 * 2.2 / 128); assert.equal(playing(), true, 'nobody brought them');
+  // a command that reads a sound is answered once it has it
+  const k = JSON.parse(lists.samples).findIndex(s => (s.group || s.name) === groups[9]); let got = null;
+  const chop = w.ask({ type: 'call', cmd: 'getSample', args: [k] }).then(r => { got = r; }); await new Promise(r => setTimeout(r, 5)); assert.equal(got, null);
+  bring(wants()); await chop; assert.ok(got.pcm || got.data || got.b64 || JSON.stringify(got).length > 1000);
+});

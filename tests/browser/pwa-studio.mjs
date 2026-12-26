@@ -32,7 +32,7 @@ try {
   await page.reload();
   await up();
   assert.equal(await page.evaluate(()=>S88.song.sections.length),scenes);
-  assert.equal(await page.evaluate(async()=>{await S88Web.banks();return (await S88.tableBytes()).byteLength>0;}),true);
+  assert.equal(await page.evaluate(async()=>{await S88Web.banks();return (await (await S88.bank('tables')).blob.slice(-4).arrayBuffer()).byteLength===4;}),true);
   assert.equal(await page.evaluate(async()=>(await (await fetch('cards/vox-ml.bin')).arrayBuffer()).byteLength),3594316,'the big voice model is there offline');
   for (const [id,sign] of [['studio:harmony-lab','.sr-sdk-panel'],['rack:cabinet-15','.rk-mod'],['lab:life','.lf-board']]) { await page.evaluate(i=>S88Surface.page.enter(i),id); await page.frameLocator('.room iframe').locator(sign).first().waitFor({timeout:40000}).catch(e=>{ throw new Error(id+' offline: '+e.message); }); await page.evaluate(()=>S88Surface.page.leave()); await page.waitForTimeout(500); }
   // the other pages have names of their own: the worker must not answer them with this one

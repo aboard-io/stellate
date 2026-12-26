@@ -20,6 +20,14 @@ declare var currentFrame: number;
 interface S88ClockInState { valid: boolean; playing: boolean; bpm: number; pos: number }
 declare var S88ClockIn: { ClockIn: new () => { reset(): void; message(st: number, d1: number, d2: number, t: number): void; advance(t: number): S88ClockInState; state(t: number): { lock: boolean; bpm: number; playing: boolean; pos: number } }; WINDOW: number; LOST: number } | undefined;
 
+/** a piece of a file: its number, the file, where in its data, how many bytes (0: all) */
+type PieceWanted = [id: number, file: string, at: number, bytes: number];
+/** the big files a piece at a time (wasm/post.js) */
+interface EnginePieces {
+  list(kind: 'library' | 'tables' | 'card', json: string, bytes: number, name?: string): boolean;
+  need(): PieceWanted[]; put(id: number, bytes: Uint8Array | null): boolean; done(): boolean; lacked(): boolean;
+}
+
 /** emscripten's module for the engine (src/stellate88/WasmApi.cpp's exports) */
 interface S88EngineModule {
   HEAPU8: Uint8Array; HEAP32: Int32Array; HEAPF32: Float32Array;
@@ -45,7 +53,7 @@ interface S88EngineModule {
   _s88_tap_data?: () => number;
   _s88_tap_error?: () => number;
 }
-declare var S88Engine: (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }) => Promise<S88EngineModule>;
+declare var S88Engine: { (o: { wasmBinary: ArrayBuffer; print(): void; printErr(): void }): Promise<S88EngineModule>; pieces(m: S88EngineModule): EnginePieces };
 
 // the clocks: the scope may have performance (Chrome's does, Safari's has not); __s88now is the engine's (Prof.h)
 declare var performance: { now(): number } | undefined;

@@ -15,7 +15,7 @@ try {
   await page.route('**/cards/singer.bin', r => gone ? r.fulfill({ status: 404, body: '' }) : r.continue());
   await page.goto(home());
   await whole(page);
-  await page.waitForFunction(() => S88.herCard && S88.herCard.state !== 'loading', null, { timeout: 60000 });
+  assert.equal(await page.evaluate(async () => { await S88Web.banks(); return S88.herCard; }), undefined, 'no song has her: her card is not fetched');
 
   // a track of hers, its sound open
   await page.evaluate(async () => {

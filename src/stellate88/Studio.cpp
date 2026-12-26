@@ -1410,6 +1410,7 @@ bool Studio::startCube(int t, const std::string& name) {
     snap->bank = bnk;
     addCubes(snap->song, unloaded());
     lookUp(*snap);
+    if ((lacked = waiting())) return false; // (its sounds are on their way: asked again when they are in)
     job->e->setSnapshot(std::move(snap));
     job->name = name.empty() ? tr["name"].str("TRACK") : name;
     job->frames.assign(size_t(cubeCells * 8), {});

@@ -69,6 +69,7 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
     if (!studio) studio = std::make_unique<s88::Studio>();
     const std::string nm = name != nullptr ? name : "";
     if (size <= 0) { studio->dropCard(nm); return 0; }
+    if (bytes == nullptr && studio->netAgain(nm)) return 1;
     if (bytes == nullptr) return studio->loadCard(nm, json != nullptr ? json : "{}", nullptr, size_t(size)); // (its list alone: Pieces.h)
     if (size >= 20 && (std::memcmp(bytes, "S88PNET1", 8) == 0 || std::memcmp(bytes, "S88PNET2", 8) == 0 || std::memcmp(bytes, "S88VOX4", 7) == 0)) {
         return s88::pnet::registry().loadCard(bytes, size_t(size)) ? 1 : 0;

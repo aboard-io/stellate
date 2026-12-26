@@ -8,7 +8,21 @@ globalThis.S88Engine = S88Engine;
 //   lacked()                         the command just given wants pieces first: put them in and give it again
 //   feed(read)                       where a file can be read at once: read(file, at, bytes) -> Uint8Array or null
 //   run(read, give)                  a command given, what it wants put in, and given again if it lacked that
+//   open({ lib, tables, cards })     an engine given all a page has, where files can be read at once (a worker, node, the bytes in
+//                                    hand): its read. Each file: { json, buf or blob, at?, bytes? }, a card's name too
 S88Engine.pieces = m => {
+  const NETS = /^(singer|singer-man|vox-ml)$/;
+  const source = (r, wav) => {
+    const all = r.buf && new Uint8Array(r.buf), size = all ? all.length : r.blob.size;
+    const bytes = (at, n) => all ? all.subarray(at, at + n) : new Uint8Array(new FileReaderSync().readAsArrayBuffer(r.blob.slice(at, at + n)));
+    const d = r.at != null ? r : wav ? S88Engine.wavData(bytes(0, 4096)) || { at: size, bytes: 0 } : { at: 0, bytes: size };
+    return { bytes: Math.min(d.bytes, size - d.at), read: (at, n) => bytes(d.at + at, n) };
+  };
+  // (a net that the page had no use for yet: a worker may wait for a file)
+  const fetched = file => {
+    if (typeof XMLHttpRequest === 'undefined' || typeof document !== 'undefined' || !file.startsWith('cards/')) return null;
+    try { const x = new XMLHttpRequest(); x.open('GET', file, false); x.responseType = 'arraybuffer'; x.send(); return x.status === 200 ? source({ buf: x.response }) : null; } catch (e) { return null; }
+  };
   const text = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   const P = {
     list(kind, json, bytes, name) {
@@ -29,6 +43,25 @@ S88Engine.pieces = m => {
       }
     },
     run(read, give) { const r = give(), again = P.lacked(); P.feed(read); return again ? give() : r; },
+    open({ lib, tables, cards = [] }) {
+      const files = {}, listed = !!(lib || tables);
+      if (lib) { files.samples = source(lib, true); P.list('library', lib.json, files.samples.bytes); }
+      if (tables) { files.tables = source(tables, true); P.list('tables', tables.json, files.tables.bytes); }
+      for (const c of cards) {
+        const f = source(c, false);
+        if (listed && NETS.test(c.name)) files['cards/' + c.name + '.bin'] = f; // (megabytes, and most songs have no use for them)
+        else if (listed && c.json && c.json !== '{}') { files[c.name] = f; P.list('card', c.json, f.bytes, c.name); }
+        else { // (a small one, whole)
+          const b = f.read(0, f.bytes), n = text(c.name), j = text(c.json || '{}'), p = m._malloc(b.length);
+          if (!p) throw new Error('no memory for ' + c.name);
+          m.HEAPU8.set(b, p); m._s88_load_card(n, j, p, b.length); m._free(n); m._free(j); m._free(p);
+        }
+      }
+      return (file, at, n) => {
+        if (!(file in files)) files[file] = fetched(file);
+        return files[file] && files[file].read(at, n || files[file].bytes);
+      };
+    },
   };
   return P;
 };

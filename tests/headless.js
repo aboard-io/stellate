@@ -111,7 +111,7 @@ function boot(opts = {}) {
     const result = ['getSong', 'getPageSong'].includes(d.params[0]) ? Buffer.from(value, 'utf8').toString('base64') : value;
     Promise.resolve().then(() => (listeners.__juce__complete || []).forEach(f => f({ promiseId: d.resultId, result })));
   } } };
-  global.fetch = async p => { const f = R + String(p).replace(/^\.\//, ''); const ok = fs.existsSync(f); return { ok, json: async () => JSON.parse(fs.readFileSync(f)), text: async () => fs.readFileSync(f, 'utf8'), arrayBuffer: async () => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } }; };
+  global.fetch = async p => { const f = R + String(p).replace(/^\.\//, ''); const ok = fs.existsSync(f); return { ok, json: async () => JSON.parse(fs.readFileSync(f)), text: async () => fs.readFileSync(f, 'utf8'), blob: async () => new Blob([fs.readFileSync(f)]), arrayBuffer: async () => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } }; };
   const origErr = console.error;
   console.error = (...a) => errors.push(a.map(x => String(x && x.stack || x)).join(' ').slice(0, 400));
   process.on('unhandledRejection', e => errors.push('REJECTION ' + (e && e.stack || e)));

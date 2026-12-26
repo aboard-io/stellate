@@ -455,5 +455,5 @@ D.romTables = () => {
   D._rom = [{ name: 'SAW', frames: T.slice(0, 8) }, { name: 'SQUARE', frames: T.slice(8, 16) }, { name: 'DRAWN', frames: T.slice(16, 24) }].filter(s => s.frames.length);
   return D._rom;
 };
-D.tableSets = song => D.romTables().map(s => ({ name: s.name, rom: true, frames: s.frames })).concat((song.tables || []).map(s => ({ name: s.name, rom: false, user: s, frames: s.frames.map(D.b64ToFrame) })));
+D.tableSets = song => D.romTables().map(s => ({ name: s.name, rom: true, get frames() { return s.frames; } })).concat((song.tables || []).map(s => ({ name: s.name, rom: false, user: s, frames: s.frames.map(D.b64ToFrame) })));
 })();
