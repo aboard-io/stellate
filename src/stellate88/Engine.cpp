@@ -548,8 +548,8 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_AUDIO) return -1; // (an AUDIO track plays its clips, no notes: section 44)
     TrackRt& rtp = trk[size_t(t)];
-    if (snd >= 0) rtp.snd = tr.soundOk(snd); // (a scheduled note's sound: what live notes play from now on)
-    const int pg = tr.soundOk(rtp.snd);
+    if (snd >= 0) rtp.snd = Track::bowed(tr.soundOk(snd)); // (a scheduled note's sound: what live notes play from now on, with the bow)
+    const int pg = tr.soundOk(snd >= 0 ? snd : rtp.snd);
     // a pad muted live never triggers: it neither sounds nor chokes its group (a drum machine's mute; the sequence, the mangles
     // and the SUBs go on as ever, Sequencer.cpp drops the scene's and the lanes' muted pads before they get here)
     if (tr.mode == MODE_DRUMS && (livePadMask(tr) >> tr.padOf(note)) & 1) return -1;

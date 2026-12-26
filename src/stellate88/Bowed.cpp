@@ -4,6 +4,7 @@
 // with four sets of constants, fitted to recordings (docs/BOWED-STRINGS.md; tools/fit/fitted/BOWED.json).
 #include "Kinds.h"
 #include "StringContact.h"
+#include "BridgeMute.h"
 #include "Model.h"
 #include "Radiation.h"
 #include "FiddleTune.h"
@@ -188,6 +189,7 @@ struct String {
     float fitted, dull, gain, nut, pole, lp, bridgeLoad, dcX, dcY, out;
     float shine, knee, low;           // how much of the top a touch of this weight brings, from where
     strings::Contact touch;           // a hammer or a finger's pluck, where a lane asks for one
+    strings::BridgeMute mute;
     radiation::RadiatorOf<radiation::BANDS> body;
 };
 static_assert(sizeof(String) <= size_t(stateBytes));
@@ -275,6 +277,7 @@ void set(Mem m, const Ctl& c) {
     s.rough = s.grit * hands;
     s.soft = s.hiss * hands;
     s.touch.prepare(c, .5f, c.posY);
+    s.mute.set(c.muted, bowedLike(bowedOf(c.wave)), c.sr, false);
     s.nut = (1 - .06f * (free ? rid : 1.f) * c.damping) * (1 - .3f * s.touch.mute); // (a finger resting on the string, where a lane lays one)
     // The loop's length: a period, less the filter's delay at the note and the sample between writing and reading.
     const double hz = std::max(1., c.hz) * s88m::exp2(-(s.cents + double(s.tuner.mend)) / 1200), a = 6.283185307179586 * hz / c.sr;
@@ -304,6 +307,7 @@ void start(Mem m, const Ctl& c) {
     s.body.set(which < 4 ? radiation::BOWED_RAD[which] : FIDDLE_RAD[which - 4], c.sr);
     study(s, c);
     set(m, c);
+    s.mute.set(c.muted, bowedLike(bowedOf(c.wave)), c.sr, true);
     s.neck = s.neckTarget;
     s.contact = s.target;
     s.bridge = std::max(1., s.contact * s.neck);
@@ -404,7 +408,7 @@ float tick(Mem m, float pm) {
     const float dc = drive - s.dcX + 0.9975f * s.dcY;
     s.dcX = drive;
     s.dcY = snap0(dc);
-    const float y = s.body.run(dc);
+    const float y = s.body.run(s.mute.run(dc));
     s.low += s.knee * (y - s.low);
     return s.level * (s.low + s.shine * (y - s.low));
 }

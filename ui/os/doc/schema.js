@@ -182,7 +182,7 @@ function build(M) {
   S.SUB_WHEN = ['PLAYS', 'RESTS']; S.SUB_THEN = ['PLAY', 'STOP']; S.SUB_HOW = ['RANDOM', 'IN TURN', 'SHUFFLE'];
   S.subLine = obj({ from: int(1, 1024, 1), when: oneOf(S.SUB_WHEN, 'PLAYS'), then: oneOf(S.SUB_THEN, 'PLAY') }, { req: ['from'] });
   S.note = obj({ id: int(0, 1024, 0), lines: arr(S.subLine, 0, 48), group: int(0, 8, 0), place: int(0, 255, 0), s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
-    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 3, 0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md)
+    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
   // parameter or a synth target by its name in LANE.DSTS ('CUTOFF', 'SEND A' ...), 'VELOCITY', or a mangle's parameter
   // as 'MANGLE <index in pattern.mangles> <parameter id>' ('MANGLE 0 hits').

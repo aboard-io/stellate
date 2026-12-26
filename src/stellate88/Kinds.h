@@ -117,6 +117,7 @@ struct Ctl {
     float touch = 0;                   // PLAYER as the touch reads it: 1 is a natural player, 0 none
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
+    bool muted = false;                // a bowed string's: the mute is on its bridge (BridgeMute.h)
     bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet
     float damping = 0, motion = -1;
     float handling = 0;
@@ -168,6 +169,7 @@ constexpr int PHYS_MELODICA = 32, PHYS_TONEWHEEL = 33, PHYS_PIPES = 34;
 constexpr int PHYS_SECTIONS = 35, PHYS_PIZZ = 39, PHYS_SECTIONS_END = 43, PHYS_AGOGO = 43; // Section.cpp: four bowed, then the four plucked
 // the wooden body (Wood.h) a PHYS model plays into: as bowedOf numbers them, -1 none
 inline bool sectionOf(int wave) { return wave >= PHYS_SECTIONS && wave < PHYS_SECTIONS_END; }
+inline bool pluckedSection(int wave) { return wave >= PHYS_PIZZ && wave < PHYS_SECTIONS_END; }
 constexpr int PHYS_MOUTH_ORGANS = PHYS_FIDDLES + 4; // a sho, a khaen: free reeds, each in a pipe of its own (FreeReed.cpp)
 inline bool freeReed(int wave) { return (wave >= 13 && wave <= 15) || wave == PHYS_MELODICA || wave == PHYS_MOUTH_ORGANS || wave == PHYS_MOUTH_ORGANS + 1; }
 inline int woodOf(int wave) { return bowedOf(wave) >= 0 ? bowedOf(wave) : sectionOf(wave) ? (wave - PHYS_SECTIONS) & 3 : -1; }

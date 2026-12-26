@@ -116,6 +116,46 @@ test('a later movement that begins with an upbeat keeps it short', () => {
   assert.deepEqual(MX.read(file, '', { movement: 2 }).bars.map(b => b.len), [1, 4]);
 });
 
+// ---- what the hands do
+const hows = p => p.notes.map(x => x.how || 0);
+test('pizz., arco and con sord. as they are said, in brackets or in other words', () => {
+  const says = text => Marks.hands(text);
+  for (const word of ['pizz.', 'Pizzicato', '[pizz]].', 'pizz. e dolce', 'arco, poi pizz.']) assert.deepEqual(says(word), { plucks: true }, word);
+  for (const word of ['arco', '[arco]', "coll'arco", 'pizz. poi arco']) assert.deepEqual(says(word), { plucks: false }, word);
+  for (const word of ['con sord.', 'con sordino', 'sord.', 'avec sourdine', 'mettez la sourdine', 'mit Dämpfer']) assert.deepEqual(says(word), { muted: true }, word);
+  for (const word of ['senza sord.', 'via sordino', 'sans sourdine', 'ôtez la sourdine', 'ohne Dämpfer', 'mutes off']) assert.deepEqual(says(word), { muted: false }, word);
+  assert.deepEqual(says('arco con sord.'), { plucks: false, muted: true });
+  for (const word of ['quasi pizz.', 'dolce', 'marcato', 'arcadian']) assert.equal(says(word), null, word);
+});
+test('a plucked note is under no slur, is lifted by no dot and rings its whole length', () => {
+  const n = read([attrs() + nt('C5', 12) + say('pizz.') + nt('D5', 12, { dot: true }) + nt('E5', 12) + say('arco') + nt('F5', 12, { dot: true })]).parts[0].notes;
+  assert.deepEqual(n.map(x => x.how || 0), [0, 4, 4, 0]); assert.deepEqual(n.map(x => x.j), [2, 0, 0, 3]);
+  near(n[1].d, 1, 1e-6, 'the whole of it'); assert.ok(n[3].d < 0.7, 'the bow is short');
+});
+test('what a file tells a machine is enough, and each part has its own hands', () => {
+  const sc = MX.read(score([attrs() + '<sound pizzicato="yes"/>' + nt('C5', 24) + '<sound pizzicato="no"/>' + nt('D5', 24)],
+    [attrs() + '<sound><play><mute>on</mute></play></sound>' + nt('C4', 24) + '<sound><play><mute>off</mute></play></sound>' + nt('D4', 24)], [attrs() + nt('C3', 48)]), 'x.xml');
+  assert.deepEqual(sc.parts.map(hows), [[4, 0], [8, 0], [0]]);
+});
+test('going back is going back to the bow, or the finger, of that bar', () => {
+  const p = read([attrs() + nt('C4', 48), FORWARD + nt('D4', 48), say('pizz.') + nt('E4', 48) + `<barline>${BACK}</barline>`, nt('F4', 48)]).parts[0];
+  assert.deepEqual(p.notes.map(x => [x.n, x.how || 0]), [[60, 0], [62, 0], [64, 4], [62, 0], [64, 4], [65, 4]]);
+});
+test('a new movement begins with the bow and no mute', () => {
+  const numbers = ['1', '2', '3', '1', '2'], bar = i => (i ? '' : attrs() + say('con sord.')) + (i === 2 ? say('pizz.') : i === 4 ? say('pizz.') : '') + nt('C5', 48);
+  const file = '<score-partwise><part-list><score-part id="P"><part-name>Violin</part-name></score-part></part-list><part id="P">'
+    + numbers.map((n, i) => `<measure number="${n}">${bar(i)}</measure>`).join('') + '</part></score-partwise>';
+  assert.deepEqual(hows(MX.read(file, 'x.xml').parts[0]), [8, 8, 12, 0, 4]);
+});
+test('a song made of it, and a page made of that, say it too; and an instrument with no bow does not', () => {
+  const bars = [attrs() + say('con sord.') + nt('C5', 24) + say('pizz.') + nt('D5', 24), nt('E5', 24) + say('arco') + nt('F5', 12) + say('senza sord.') + nt('G5', 12)];
+  const made = S.toSong(MX.read(score(bars, { name: 'Piano', bars }), 'x.xml'), lib).song; assert.deepEqual(Schema.validate(Schema.migrate(JSON.parse(JSON.stringify(made)))), []);
+  const j = made.tracks.map(t => t.patterns.flatMap(p => p.notes.map(x => (x.j || 0) & 12)));
+  assert.deepEqual(j, [[8, 12, 12, 8, 0], [0, 0, 0, 0, 0]]);
+  const page = MX.write(S.fromSong(made)).text;
+  assert.deepEqual(hows(MX.read(page, 'y.xml').parts[0]), [8, 12, 12, 8, 0], page);
+});
+
 // ---- and the song made of it in the page
 const bowed = (name, bar) => ({ name, bars: Array.from({ length: 16 }, (_, k) => (k ? '' : attrs() + mark('p')) + bar(k)) });
 const under = name => bowed(name, () => nt('G3', 24) + nt('F3', 24, { dot: true }));

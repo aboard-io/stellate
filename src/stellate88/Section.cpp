@@ -7,6 +7,7 @@
 // VIOLINS, VIOLAS, CELLOS, BASSES are bowed; TREMOLO turns each bow round on its own, several times a second (about ten strokes a
 // second in the middle of its range).
 // The four PIZZICATO ones are plucked: four players at most, each a string of modes let go by a finger.
+#include "BridgeMute.h"
 #include "Kinds.h"
 #include "Maths.h"
 #include "Model.h"
@@ -77,6 +78,7 @@ struct Bowed {
     int n, section, turn;
     float age, off, gain, hiss, grit, open, bite, pole, lock, m1, m2, s1, s2, share;
     bool let;
+    strings::BridgeMute muteM, muteS;
     radiation::RadiatorOf<radiation::BANDS> radM, radS;
 };
 static_assert(sizeof(Bowed) <= size_t(memLen) * sizeof(float));
@@ -180,6 +182,8 @@ void bowStart(Mem m, const Ctl& c) {
     const float apart = clip(c.op->detune / 12, 0, 4), quick = 1.35f - .8f * c.vel;
     s.radM.set(radiation::BOWED_RAD[s.section], c.sr);
     s.radS.set(radiation::BOWED_RAD[s.section], c.sr);
+    s.muteM.set(c.muted, s.section, c.sr, true);
+    s.muteS.set(c.muted, s.section, c.sr, true);
     s.gain = b.level * s.share / std::sqrt(float(s.n));
     s.bite = 1.2f * c.vel;
     const int first = int(s.rng.uni() * float(s.n)); // (somebody is always on time, so the section answers the key)
@@ -285,8 +289,8 @@ float bowTick(Mem m, float pm) {
     s.m2 += (1 - s.pole) * (s.m1 - s.m2);
     s.s1 += (1 - s.pole) * (side - s.s1);
     s.s2 += (1 - s.pole) * (s.s1 - s.s2);
-    if (m.side) *m.side = s.radS.run(snap0(s.s2));
-    return s.radM.run(snap0(s.m2));
+    if (m.side) *m.side = s.radS.run(s.muteS.run(snap0(s.s2)));
+    return s.radM.run(s.muteM.run(snap0(s.m2)));
 }
 
 // ---- plucked: every player a string of modes, let go by the flesh of a finger
@@ -305,6 +309,7 @@ struct Plucked {
     int n, section, turn, live;
     float age, share, gain, nc, thump, lp, kd;
     bool gone[STRINGS], let;
+    strings::BridgeMute muteM, muteS;
     radiation::RadiatorOf<radiation::BANDS> radM, radS;
 };
 static_assert(sizeof(Plucked) <= size_t(memLen) * sizeof(float));
@@ -328,7 +333,7 @@ void lossOf(Plucked& s, int i, const Ctl& c) {
     const double low = double(g.ring) * s88m::exp2((double(g.at) - c.note) / double(g.half)) * s88m::exp2((50 - double(c.op->damp)) / 25);
     for (int k = 0; k < MODES; ++k) {
         double t60 = low / (1 + c.hz * (k + 1) / double(g.dull)) + .03;
-        if (s.let) t60 = std::min(t60, .22);
+        if (s.let) t60 = std::min(t60, std::max(.22, .22 / 260 * double(c.op->env.r))); // (a long RELEASE: the finger stays)
         s.dec[i][k] = float(s88m::exp(-6.9078 / (t60 * c.sr)));
     }
 }
@@ -387,10 +392,21 @@ void pluckStart(Mem m, const Ctl& c) {
     s.n = std::min(playersOf(c, PLAYERS), g.most);
     s.radM.set(radiation::BOWED_RAD[s.section], c.sr);
     s.radS.set(radiation::BOWED_RAD[s.section], c.sr);
+    s.muteM.set(c.muted, s.section, c.sr, true);
+    s.muteS.set(c.muted, s.section, c.sr, true);
     s.gain = g.level * s.share / std::sqrt(float(s.n));
     // (the finger is as wide on a short string as on a long one, so a high note keeps fewer of its harmonics)
     s.nc = float(double(g.flesh) * s88m::exp2(1.8 * (double(c.pos) - .5) + 1.1 * (double(c.vel) - .63) + (double(g.at) - c.note) / 40));
     s.thump = 1;
+    // One player alone is heard for himself: no two of his plucks are as firm, or in the same place.
+    float along = 0;
+    if (s.n == 1) {
+        Rng hand { c.gesture() * 2654435761u | 1u };
+        hand.next();
+        s.nc *= float(s88m::exp2(.4 * double(hand.bi())));
+        s.thump = .75f + .35f * hand.bi();
+        along = .05f * hand.bi();
+    }
     s.kd = float(s88m::exp(-1 / (.0035 * c.sr)));
     const float apart = clip(c.op->detune / 12, 0, 4);
     const int first = int(s.rng.uni() * float(s.n));
@@ -398,7 +414,7 @@ void pluckStart(Mem m, const Ctl& c) {
         s.cents[i] = apart * (3.5f * trait(s.section, i, 1) + 2.5f * s.rng.bi());
         s.late[i] = i == first ? 0.f : apart * .02f * s.rng.uni();
         s.strong[i] = 1 + .13f * s.rng.bi();
-        s.place[i] = clip(.12f + .5f * c.posY + .07f * trait(s.section, i, 7) + .03f * s.rng.bi(), .04f, .48f);
+        s.place[i] = clip(.12f + .5f * c.posY + .07f * trait(s.section, i, 7) + .03f * s.rng.bi() + along, .04f, .48f);
         const float side = s.n > 1 ? .9f * seat(i) : 0.f;
         for (int k = 0; k < MODES; ++k) { s.gl[i * MODES + k] = 1; s.gr[i * MODES + k] = side; }
     }
@@ -425,8 +441,8 @@ float pluckTick(Mem m, float pm) {
     s.lp += .25f * (s.rng.bi() * hit - s.lp);
     const float mid = s.gain * (M[0] + M[1] + M[2] + M[3] + M[4] + M[5] + M[6] + M[7] + s.thump * s.lp) + .05f * pm;
     const float side = s.gain * (S[0] + S[1] + S[2] + S[3] + S[4] + S[5] + S[6] + S[7]);
-    if (m.side) *m.side = s.radS.run(snap0(side));
-    return s.radM.run(snap0(mid));
+    if (m.side) *m.side = s.radS.run(s.muteS.run(snap0(side)));
+    return s.radM.run(s.muteM.run(snap0(mid)));
 }
 
 } // namespace

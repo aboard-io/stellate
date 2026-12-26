@@ -591,7 +591,7 @@ constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
 // flam (JSON "f"): struck twice, a light stroke on the step and the note itself so many ms after it, at any tempo
-// j: how a bow joins it to the note before (ScorePlayer.h Join)
+// j: how a bow joins it to the note before, and whether it is plucked or muted (ScorePlayer.h Join)
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
 struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0, j = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; int16_t rule = -1; float flam = 0; }; // (x: its curves, Track::exprs; rule: its place in SubRules::notes when a SUB chooses if it plays, that SUB's index times 1024 added)
 
@@ -850,9 +850,16 @@ struct Track {
     struct Sound { std::string name; Patch patch; std::vector<Patch> kit; Base base[1 + maxPads]; std::vector<OpLayer> layers; };
     std::vector<Sound> sounds; // sounds 1..n
     static constexpr int maxSounds = 15;
-    int soundOk(int p) const { return p > 0 && p <= int(sounds.size()) ? p : 0; }
-    const Patch& sound(int p) const { p = soundOk(p); return p ? sounds[size_t(p - 1)].patch : patch; }
-    Patch& sound(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].patch : patch; }
+    // PLUCKED + p: sound p with its strings plucked, made where a note asks for pizz. (pluckStrings); plucks: of sound 0, 1..n
+    static constexpr int PLUCKED = 16;
+    std::vector<Patch> plucks;
+    int soundOk(int p) const {
+        if (p >= PLUCKED) return soundOk(p - PLUCKED) + (plucks.size() == sounds.size() + 1 ? PLUCKED : 0);
+        return p > 0 && p <= int(sounds.size()) ? p : 0;
+    }
+    static int bowed(int p) { return p & (PLUCKED - 1); } // the sound a plucked one was made of
+    const Patch& sound(int p) const { p = soundOk(p); return p >= PLUCKED ? plucks[size_t(p - PLUCKED)] : p ? sounds[size_t(p - 1)].patch : patch; }
+    Patch& sound(int p) { return const_cast<Patch&>(static_cast<const Track*>(this)->sound(p)); }
     // which pad a note plays: the one rule (ui/model.js M.padOf and M.padOfKey are the same two lines).
     //   A pattern's note (and noteOn's) is a pad number from 0, and wraps at the kit's length: pad = note mod pads().
     //   A key (the screen's, MIDI's) counts from C1, 36: pad = (key - 36) mod pads(). So key 36 is pad 1 of any kit, and
@@ -860,13 +867,13 @@ struct Track {
     int pads() const { return std::clamp(int(kit.size()), minPads, maxPads); }
     int padOf(int note) const { const int n = pads(); return ((note % n) + n) % n; }
     int padOfKey(int key, int first = 36) const { return padOf(key - first); }
-    const std::vector<Patch>& kitOf(int p) const { p = soundOk(p); return p ? sounds[size_t(p - 1)].kit : kit; }
-    std::vector<Patch>& kitOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].kit : kit; }
-    Base* basesOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].base : base; }
+    const std::vector<Patch>& kitOf(int p) const { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].kit : kit; }
+    std::vector<Patch>& kitOf(int p) { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].kit : kit; }
+    Base* basesOf(int p) { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].base : base; }
     // the layers of the patch (sound p's), its operators with a MANGLE chain: none on a drum track or in a patch without one
     std::vector<OpLayer> layers;
-    const std::vector<OpLayer>& layersOf(int p) const { p = soundOk(p); return p ? sounds[size_t(p - 1)].layers : layers; }
-    std::vector<OpLayer>& layersOf(int p) { p = soundOk(p); return p ? sounds[size_t(p - 1)].layers : layers; }
+    const std::vector<OpLayer>& layersOf(int p) const { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].layers : layers; }
+    std::vector<OpLayer>& layersOf(int p) { p = bowed(soundOk(p)); return p ? sounds[size_t(p - 1)].layers : layers; }
     bool hasLayers() const { if (!layers.empty()) return true; for (const auto& g : sounds) if (!g.layers.empty()) return true; return false; }
     float baseGlide = 0;
     float baseLevel = 80, basePan = 0, baseSends[numFx] = {}, baseDecay = 50; // as written: a lane's value is shifted by a perform move away from these

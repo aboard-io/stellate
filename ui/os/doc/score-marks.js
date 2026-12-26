@@ -7,12 +7,14 @@
 //   loudness(marks, end)       { at(t), hit(t), curve } from marks and hairpins: how loud, how much one note is leaned on
 //   tempoWords(words, bars)    rit., accel. and a tempo as [{t, by}], and a fermata's wait: how fast against the tempo
 //   phrases(parts, bars)       where the phrases begin; tunes(parts, phrases) who has the tune in each
+//   hands(text)                what a direction does to a string player's hands: pizz., arco, con sord., senza sord.
 //   joins(notes)               what a song's notes must say of how they are begun; bowed(patch) whether anything heeds it
+//   asked(notes, patch)        the same for one sound, with what is plucked and what is muted; strung(patch) whether it can be
 //   play(parts, score, at)     the song's `play`: what the score player goes by (docs/SCORE-PLAYER.md)
 (function (root) {
 'use strict';
 const X = /** @type {any} */ ({});
-/** @typedef {{t: number, d: number, n: number, v: number, j?: number}} Note */
+/** @typedef {{t: number, d: number, n: number, v: number, j?: number, how?: number}} Note (how: PLUCKED and MUTED) */
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 
 // ======================================================================= slurs and how a note is begun
@@ -46,6 +48,19 @@ X.length = x => {
   if (x.wedge) return 0.4;
   if (x.dot) return x.under || x.ten || x.slurs ? 0.82 : 0.6;
   return 1;
+};
+
+// ======================================================================= what the hands do
+X.PLUCKED = 4; X.MUTED = 8; // (added to a note's `j`)
+const PIZZ = /\bpizz|gezupft/i, ARCO = /\barco\b|\bbowed\b|mit bogen|gestrichen/i;
+const MUTE = /\bsord|\bsourd|d(ä|ae)mpfer|\bmute/i, OFF = /(^|[^a-z])(senza|via|sans|ohne|without|off|ôtez|otez|enlevez|ab)([^a-z]|$)/i;
+/** What a direction does to a string player's hands, or null: whether they pluck from here, and whether the mute is on
+ *  @param {string} text @returns {{plucks?: boolean, muted?: boolean} | null} */
+X.hands = text => {
+  const p = text.search(PIZZ), a = text.search(ARCO), out = /** @type {any} */ ({});
+  if (p >= 0 || a >= 0) out.plucks = p > a;
+  if (MUTE.test(text)) out.muted = !OFF.test(text);
+  return Object.keys(out).length && !/\bquasi\b/i.test(text) ? out : null;
 };
 
 // ======================================================================= ornaments
@@ -248,6 +263,18 @@ X.joins = notes => {
     before = near.concat(chord);
   }
   return out;
+};
+/** whether a sound is bowed strings and nothing else, one player's or a section's: it can be plucked, and muted (Model.cpp strung) @param {any} patch */
+X.strung = patch => {
+  const ops = ((patch && patch.ops) || []).filter((/** @type {any} */ o) => o.type !== 'OFF');
+  return X.bowed(patch) || ops.length > 0 && ops.every((/** @type {any} */ o) => o.type === 'PHYS' && o.wave >= 35 && o.wave <= 38);
+};
+/** All that a song's notes must say of the bow and the hands, for the sound they are played on, by the note's place in the list
+ *  @param {any[]} notes in order @param {any} patch @returns {number[]} */
+X.asked = (notes, patch) => {
+  if (!X.strung(patch)) return [];
+  const joins = X.bowed(patch) ? X.joins(notes) : [];
+  return notes.map((x, i) => ((x.how & X.PLUCKED) ? 0 : joins[i] || 0) + (x.how || 0));
 };
 /** What the score player goes by, in a song's steps: [a phrase's beginning, its highest place, ...] and where the music ends;
  *  [from, track] who has the tune; and each track's printed hairpins

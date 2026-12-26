@@ -356,6 +356,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.move = {};
     if (!drum && !layer) moveHand(v, P, v.pitch, true);
     if (!drum && !layer) { rt.lastPitch = note; rt.lastStartAt = sampleClock + uint64_t(std::max(0, blockPos)); rt.lastVoice = vi; }
+    v.muted = (flags & NOTE_MUTED) != 0;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glideFrom >= 0; v.struck = true; ++v.played;
     if (!layer) rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (layer ? 0.f : rt.accRun - 1)) : 0.f;
@@ -726,6 +727,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     if (!v.held) v.nstack = 0;
     if (v.nstack >= 16) { std::memmove(v.stack, v.stack + 1, sizeof(int) * 15); std::memmove(v.stackOwn, v.stackOwn + 1, sizeof(uint32_t) * 15); std::memmove(v.stackBy, v.stackBy + 1, 15); v.nstack = 15; }
     v.stackOwn[v.nstack] = v.own; v.stackBy[v.nstack] = int8_t(v.by); v.stack[v.nstack++] = note;
+    v.muted = (flags & NOTE_MUTED) != 0;
     v.accent = (flags & NOTE_ACCENT) != 0; v.slid = glide; v.struck = false; ++v.played;
     rt.accRun = v.accent ? std::min(rt.accRun + 1, 3.f) : 0.f;
     v.accAmt = v.accent ? P.accent / 100 * (1 + 0.3f * (rt.accRun - 1)) : 0.f;

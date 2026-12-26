@@ -275,7 +275,7 @@ export function toSong(e, source, patches) {
     return { name: p.name.slice(0, 24), mode: 'POLY', color: COLOR[i % 8], follow: 'OFF', ...trackOf(patches, p), patterns: [] };
   });
   const sounds = tracks.map(t => (t.playsInto ? tracks.find(q => q.name === t.playsInto) || {} : t).patch);
-  const joins = list.map((notes, i) => Marks.bowed(sounds[i]) ? Marks.joins(notes) : []);
+  const joins = list.map((notes, i) => Marks.asked(notes, sounds[i]));
   const scenes = [], sections = [], seen = new Map();
   for (let w = 0; w + 1 < at.length; ++w) {
     const a = at[w], b = at[w + 1], name = label(a, b);

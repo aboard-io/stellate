@@ -409,7 +409,7 @@ RackLook* Engine::looksAt(const Voice& v, int op) const {
 
 void Engine::hears(kind::Ctl& c, const Voice& v) const {
     c.voice = v.pad >= 0 ? v.pad : v.layer >= 0 ? 0 : v.slot;
-    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played;
+    c.accent = v.accent; c.slid = v.slid; c.struck = v.struck; c.played = v.played; c.muted = v.muted;
 }
 
 // One player has one pair of drums: an operator of one sound (every pad of a kit that has its tabla there), or of one MANGLE
@@ -517,7 +517,7 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
         if (!v.over && v.gesture.slot>=0 && !c.drum && scoring()>0) {
             c.sings=cur->song.play.sings(v.t,scorePlace(4*c.beat)); c.scored=scoring();
         }
-        if (!v.over && v.gesture.slot>=0 && c.held && !c.drum) c.lean=std::clamp(leaning(v.t,scorePlace(4*c.beat))-v.gesture.lean,-9.f,9.f);
+        if (!v.over && v.gesture.slot>=0 && c.held && !c.drum && !(o.type == OP_PHYS && kind::pluckedSection(o.wave))) c.lean=std::clamp(leaning(v.t,scorePlace(4*c.beat))-v.gesture.lean,-9.f,9.f);
         perform(c,o,v.over ? rt.before : rt.performer,hasBellows(o)&&patchOf(v).player>0&&v.gesture.slot>=0?windOf(v.t,now):Chest{},v.gesture,patchOf(v),rt.lane);
         articulate(c,o,rt.lane);
     }

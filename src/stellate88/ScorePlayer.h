@@ -18,7 +18,11 @@ enum Join : uint8_t {
     JOIN_ANY = 0,
     JOIN_SLUR = 1,    // under one slur, though they do not touch or are the same note
     JOIN_STROKE = 2,  // a stroke of its own, though they touch
-    JOIN_LIFTED = 3   // a stroke of its own that leaves the string ringing: a dot
+    JOIN_LIFTED = 3,  // a stroke of its own that leaves the string ringing: a dot
+    // and, added to those, what the hands do (docs/SCORE-PLAYER.md)
+    JOIN_HOW = 3,     // the part of it that is one of the four above
+    HAND_PLUCKED = 4, // pizz.: the finger, not the bow
+    HAND_MUTED = 8    // con sord.: the mute on the bridge
 };
 struct ScorePlay {
     struct Phrase { float at = 0, peak = 0; }; // where it begins, and its highest place

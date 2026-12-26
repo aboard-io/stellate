@@ -163,7 +163,7 @@ X.read = (src, file = '', opt = {}) => {
   const bars = Array.from({ length: total }, () => /** @type {any} */ ({})), len = Array(total).fill(0), meters = /** @type {any[]} */ ([]), keys = /** @type {any[]} */ ([]), named = Array(total).fill('');
   const tempo = /** @type {{m: number, at: number, bpm: number}[]} */ ([]), said = /** @type {{m: number, at: number, text: string, part: number}[]} */ ([]), waits = /** @type {{m: number, at: number, d: number}[]} */ ([]), staff = /** @type {any[]} */ ([]), scores = /** @type {any[]} */ ([]);
   all.forEach((/** @type {any} */ part, /** @type {number} */ pi) => {
-    const who = about.get(part.at.id) || { name: '', program: -1, drums: new Map(), level: null, pan: null }, staves = new Map(), marks = /** @type {any[]} */ ([]), slurs = Signs.slurs();
+    const who = about.get(part.at.id) || { name: '', program: -1, drums: new Map(), level: null, pan: null }, staves = new Map(), marks = /** @type {any[]} */ ([]), hands = /** @type {any[]} */ ([]), slurs = Signs.slurs();
     const notes = /** @type {any[]} */ ([]), graces = /** @type {Map<string, any[]>} */ (new Map()), split = voicesByStaff(lists[pi]);
     const lean = (/** @type {string} */ voice, /** @type {any} */ [note]) => { const g = graces.get(voice); if (g) placeGraces(g, note); graces.delete(voice); };
     let div = 1, move = /** @type {Record<string, number>} */ ({}), ending = /** @type {number[] | null} */ (null), number = 0;
@@ -184,6 +184,7 @@ X.read = (src, file = '', opt = {}) => {
           const s = x.tag === 'sound' ? x : kid(x, 'sound'), off = kid(x, 'offset'), at = Math.max(0, pos + (off ? +off.text / div : 0));
           if (s) { if (+s.at.tempo > 0) tempo.push({ m: i, at, bpm: +s.at.tempo }); for (const k of ['dacapo', 'dalsegno', 'fine', 'tocoda', 'coda', 'segno']) if (s.at[k]) bars[i][k] = true; }
           direct(x, s, i, at, marks, pi);
+          handle(x, s, i, at, hands);
         } else if (x.tag === 'barline') {
           const r = kid(x, 'repeat'), e = kid(x, 'ending'); if (r) { if (r.at.direction === 'forward') bars[i].forward = true; else bars[i].backward = +r.at.times || 2; }
           if (/light-light|light-heavy/.test(words(x, 'bar-style')) && x.at.location !== 'left') bars[i].double = true;
@@ -209,8 +210,33 @@ X.read = (src, file = '', opt = {}) => {
       len[i] = Math.max(len[i], far);
     });
     for (const v of [...graces.keys()]) lean(v, []);
-    const list = [...staves.values()].map((s, k) => ({ ...s, who, part: pi, first: !k })); staff.push(...list); scores.push({ part: pi, notes, marks, staves: list });
+    const list = [...staves.values()].map((s, k) => ({ ...s, who, part: pi, first: !k })); staff.push(...list); scores.push({ part: pi, notes, marks, hands, staves: list });
   });
+  /** a direction's pizz., arco and mute, by its words, else by what it tells a machine
+   *  @param {any} x @param {any} s its sound @param {number} m @param {number} at @param {any[]} hands */
+  function handle(x, s, m, at, hands) {
+    const staff = words(x, 'staff'), told = /** @type {any} */ ({}), play = s && kid(s, 'play');
+    if (s && s.at.pizzicato) told.plucks = s.at.pizzicato === 'yes';
+    if (play && words(play, 'mute')) told.muted = words(play, 'mute') !== 'off';
+    for (const d of kids(x, 'direction-type')) Object.assign(told, Signs.hands(kids(d, 'words').map((/** @type {any} */ y) => y.text).join(' ').replace(/\s+/g, ' ').trim()));
+    // (a value each: 1 with the bow, 2 plucked; 1 open, 2 muted)
+    if ('plucks' in told) hands.push({ m, at, staff, of: 'plucks', v: told.plucks ? 2 : 1 });
+    if ('muted' in told) hands.push({ m, at, staff, of: 'muted', v: told.muted ? 2 : 1 });
+  }
+  /** what a part's hands do at a place in the bars as they are played: PLUCKED and MUTED, for a staff
+   *  @param {any[]} hands @returns {(t: number, staff: string) => number} */
+  function handsAt(hands) {
+    // (a movement begins with the bow, and no mute, unless it says so)
+    const fresh = begins.flatMap(m => ['plucks', 'muted'].map(of => ({ m, at: 0, staff: '', of, v: 1 })));
+    hands = [...fresh, ...hands];
+    const lines = new Map(), says = (/** @type {string} */ of, /** @type {string} */ staff) => {
+      const id = of + staff;
+      if (!lines.has(id)) lines.set(id, travel(hands.filter(x => x.of === of && (!x.staff || x.staff === staff)), out, x => x.v, v => ({ v: v || 1 }), false));
+      return lines.get(id);
+    };
+    const on = (/** @type {any[]} */ line, /** @type {number} */ t) => { let v = 1; for (const x of line) if (x.t <= t + 1e-4) v = x.v; else break; return v === 2; };
+    return (t, staff) => (on(says('plucks', staff), t) ? Signs.PLUCKED : 0) + (on(says('muted', staff), t) ? Signs.MUTED : 0);
+  }
   /** a direction's marks, words, tempo and heading @param {any} x @param {any} s @param {number} i @param {number} at @param {any[]} marks @param {number} pi */
   function direct(x, s, i, at, marks, pi) {
     if (!opt.printed && s && +s.at.dynamics > 0 && !kids(x, 'direction-type').some((/** @type {any} */ d) => kid(d, 'dynamics'))) marks.push({ m: i, at, x: 'mf', v: +s.at.dynamics * 0.9 });
@@ -241,7 +267,7 @@ X.read = (src, file = '', opt = {}) => {
   const pace = Signs.tempoWords(heard, holds, base.map(x => x.t), t), fifths = (/** @type {number} */ i) => (keys.filter(q => q.m <= i).pop() || { fifths: 0 }).fifths;
   const played = scores.flatMap(p => {
     const loud = Signs.loudness(travel(p.marks, out, Signs.levelOf, v => ({ x: 'mf', v: v || Signs.FIRST }), false));
-    const notes = perform(rock(unhide(p.notes.filter(inside))), { quarter, above: !!opt.above, fifths }), by = unfold(notes, out, loud), swell = loud.curve.length > 1 ? loud.curve : [], marks = p.marks.filter(inside).length;
+    const notes = perform(rock(unhide(p.notes.filter(inside))), { quarter, above: !!opt.above, fifths }), by = unfold(notes, out, loud, p.hands.length ? handsAt(p.hands) : () => 0), swell = loud.curve.length > 1 ? loud.curve : [], marks = p.marks.filter(inside).length;
     const solo = along(said.filter(x => x.part === p.part && Signs.solo(x.text)), out).map(x => x.t);
     return p.staves.map((/** @type {any} */ s, /** @type {number} */ k) => {
       const more = !s.drum && !s.first;
@@ -318,20 +344,22 @@ function travel(list, out, valueOf, say, always) {
 }
 /** A part's notes over the bars as they are played, by staff: tied notes are one, in their voice and from one staff to another; a
  *  verse a time through; and nothing is slurred over a jump
- *  @param {any[]} notes @param {any[]} out @param {any} loud */
-function unfold(notes, out, loud) {
+ *  @param {any[]} notes @param {any[]} out @param {any} loud @param {(t: number, staff: string) => number} hands */
+function unfold(notes, out, loud, hands) {
   const by = new Map(), staves = new Map(), held = /** @type {any[]} */ ([]), pass = new Map();
   for (const x of notes) { if (!by.has(x.m)) by.set(x.m, []); by.get(x.m).push(x); }
   for (const b of out) {
     const turn = (pass.get(b.i) || 0) + 1, fresh = b.jump ? new Map() : null; pass.set(b.i, turn);
     for (const x of (by.get(b.i) || []).slice().sort((/** @type {any} */ a, /** @type {any} */ c) => a.at - c.at || a.i - c.i)) {
-      const at = Math.max(0, b.t + x.at), sounds = (/** @type {number} */ d) => x.start ? d : d * x.short;
+      // (a string that is plucked rings: a dot over it takes nothing off, and no slur joins it)
+      const at = Math.max(0, b.t + x.at), how = hands(b.t + x.at, x.staff.split(':').pop()), plucked = !!(how & root.S88ScoreMarks.PLUCKED);
+      const sounds = (/** @type {number} */ d) => x.start || plucked ? d : d * x.short;
       const ends = x.stop ? held.filter(h => h.y.n === x.n && Math.abs(h.y.t + h.y.d - at) < 0.02) : [], tied = ends.find(h => h.voice === x.voice) || ends[0];
       if (fresh && !fresh.has(x.voice)) fresh.set(x.voice, tied ? -1 : at);
       if (tied) { tied.y.d = at + sounds(x.d) - tied.y.t; if (x.start) tied.voice = x.voice; else held.splice(held.indexOf(tied), 1); continue; }
       const again = fresh && x.j === 1 && Math.abs(fresh.get(x.voice) - at) < 1e-6, w = (x.verses.find((/** @type {any} */ q) => q.n === String(turn)) || x.verses[0] || {}).w;
       const v = clamp(Math.round(x.own || loud.at(at + 1e-4) + loud.hit(at) + (x.accent ? 12 : 0) - (x.soft ? 8 : 0)), 1, 127);
-      const y = { t: at, d: Math.max(0.01, sounds(x.d)), n: x.n, v, j: again ? 2 : x.j, ...(w ? { w } : {}) };
+      const y = { t: at, d: Math.max(0.01, sounds(x.d)), n: x.n, v, j: plucked ? 0 : again ? 2 : x.j, ...(how ? { how } : {}), ...(w ? { w } : {}) };
       if (!staves.has(x.staff)) staves.set(x.staff, []); staves.get(x.staff).push(y);
       if (x.start) { for (let k = held.length; k--;) if (held[k].y.t + held[k].y.d < at - 0.02) held.splice(k, 1); held.push({ y, voice: x.voice }); }
     }
@@ -356,7 +384,7 @@ function toGrid(/** @type {any[]} */ notes, /** @type {number[]} */ starts, /** 
   const grid = beats.slice(0, -1).map((s, i) => { const whole = beats[i + 1] - s === DIV, list = whole ? [6, 8, 4, 3, 2] : [6, 3]; if (!on[i].length && !off[i].length) return 6; for (const l of [on[i].concat(off[i]), on[i]]) if (l.length) { const g = list.find(q => err(l, s, q) < 0.3); if (g) return g; } if (!on[i].length) return 3;
     let best = 6, cost = Infinity; for (const g of list) { const c = on[i].reduce((a, q) => a + Math.abs((q - s) / g - Math.round((q - s) / g)) * g, 0) / on[i].length + ({ 6: 0, 8: 0.5, 4: 0.7, 3: 0.6, 2: 1.2 })[/** @type {6} */ (g)]; if (c < cost) { best = g; cost = c; } } return best; });
   const snap = (/** @type {number} */ q) => { const i = beatOf(q), s = beats[i], g = grid[i]; return Math.min(beats[i + 1], s + Math.round((q - s) / g) * g); };
-  const out = notes.map(x => { let a = snap(x.t * DIV); if (a >= end) a = end - 3; const i = beatOf(a), least = grid[i]; let b = snap(Math.min(end, (x.t + x.d) * DIV)); if (b < a + least) b = Math.min(beats[i + 1], a + least); if (Math.abs(a - x.t * DIV) > 0.3) ++told.moved; return { a, b, n: x.n, v: x.v, w: x.w }; }).filter(x => x.b > x.a);
+  const out = notes.map(x => { let a = snap(x.t * DIV); if (a >= end) a = end - 3; const i = beatOf(a), least = grid[i]; let b = snap(Math.min(end, (x.t + x.d) * DIV)); if (b < a + least) b = Math.min(beats[i + 1], a + least); if (Math.abs(a - x.t * DIV) > 0.3) ++told.moved; return { a, b, n: x.n, v: x.v, w: x.w, how: x.how || 0 }; }).filter(x => x.b > x.a);
   return { notes: out, beats, trip: grid.map(g => g === 8 || g === 4 || g === 2), beatOf };
 }
 /** chords into voices, none of which sounds two things at once: four to a staff */
@@ -388,6 +416,11 @@ const toldTempo = tempos => {
   }
   return out;
 };
+/** the directions that take a string player's hands from one way to another (score-marks.js PLUCKED, MUTED), each with what it
+ *  tells a machine @param {number} was @param {number} is @returns {string[][]} */
+const sayHands = (was, is) => [
+  ...((was ^ is) & 8 ? [is & 8 ? ['con sord.', '<sound><play><mute>on</mute></play></sound>'] : ['senza sord.', '<sound><play><mute>off</mute></play></sound>']] : []),
+  ...((was ^ is) & 4 ? [is & 4 ? ['pizz.', '<sound pizzicato="yes"/>'] : ['arco', '<sound pizzicato="no"/>']] : [])];
 /** @param {any} sc @returns {{text:string, left:string[]}} */
 X.write = sc => {
   const S = root.S88Score, told = { moved: 0, held: 0 }, m = sc.meters[0] || { num: 4, den: 4 }, bar = Math.round(m.num * 4 / m.den * DIV), compound = m.den === 8 && m.num % 3 === 0 && m.num > 3, n = Math.max(1, Math.ceil(sc.end * DIV / bar - 1e-6)), end = n * bar, starts = Array.from({ length: n }, (_, i) => i * bar), k = sc.keys[0] || { fifths: 0, minor: false }, out = /** @type {string[]} */ ([]);
@@ -409,12 +442,22 @@ X.write = sc => {
   for (const x of sc.marks) { const i = Math.round(x.t * DIV / bar); if (i < n && markAt[i]) markAt[i].push(x.text); }
   groups.forEach((/** @type {any[]} */ g, /** @type {number} */ gi) => {
     const id = 'P' + (gi + 1), drums = g[0].drums, staves = g.map((/** @type {any} */ p) => { const z = toGrid(p.notes, starts, end, told), mean = p.notes.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / p.notes.length; return { ...z, said: '', voices: voices(z.notes, told), clef: drums ? '<sign>percussion</sign>' : mean < 57 ? '<sign>F</sign><line>4</line>' : '<sign>G</sign><line>2</line>' }; });
-    const at = staves.map(s => s.voices.map(() => 0)); let mark = '', open = staves.map(s => s.voices.map(() => /** @type {any} */ (null)));
+    const at = staves.map(s => s.voices.map(() => 0)); const hands = staves.map(() => 0); let mark = '', open = staves.map(s => s.voices.map(() => /** @type {any} */ (null)));
     out.push(`<part id="${id}">`);
     starts.forEach((s0, b) => {
       const s1 = s0 + bar; out.push(`<measure number="${b + 1}">`);
       if (!b) out.push(`<attributes><divisions>${DIV}</divisions><key><fifths>${drums ? 0 : k.fifths}</fifths>${drums ? '' : `<mode>${mode}</mode>`}</key><time><beats>${m.num}</beats><beat-type>${m.den}</beat-type></time>${g.length > 1 ? `<staves>${g.length}</staves>` : ''}${staves.map((s, i) => `<clef${g.length > 1 ? ` number="${i + 1}"` : ''}>${s.clef}</clef>`).join('')}</attributes>`);
       if (!gi) { for (const x of markAt[b]) out.push(`<direction placement="above"><direction-type><rehearsal>${esc(x)}</rehearsal></direction-type></direction>`); let pos = 0; for (const x of tempoAt[b]) { if (x.at > pos) out.push(`<forward><duration>${x.at - pos}</duration></forward>`); pos = x.at; const bpm = +x.bpm.toFixed(3); out.push(x.say && x.say !== true ? `<direction placement="above"><direction-type><words font-style="italic">${x.say}</words></direction-type><sound tempo="${bpm}"/></direction>` : x.say ? `<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>${+x.bpm.toFixed(1)}</per-minute></metronome></direction-type><sound tempo="${bpm}"/></direction>` : `<sound tempo="${bpm}"/>`); } if (pos) out.push(`<backup><duration>${pos}</duration></backup>`); }
+      // what a string player's hands do, where it changes
+      if (!drums) staves.forEach((s, si) => {
+        let pos = s0;
+        for (const x of s.notes.filter(x => x.a >= s0 && x.a < s1).sort((x, y) => x.a - y.a)) {
+          const say = sayHands(hands[si], x.how); hands[si] = x.how; if (!say.length) continue;
+          if (x.a > pos) out.push(`<forward><duration>${x.a - pos}</duration></forward>`); pos = x.a;
+          for (const [text, sound] of say) out.push(`<direction placement="above"><direction-type><words>${text}</words></direction-type>${g.length > 1 ? `<staff>${si + 1}</staff>` : ''}${sound}</direction>`);
+        }
+        if (pos > s0) out.push(`<backup><duration>${pos - s0}</duration></backup>`);
+      });
       // how loud the bar is, said when it is another mark than before
       const now = staves.flatMap(s => s.notes.filter(x => x.a >= s0 && x.a < s1)); if (now.length) { const v = now.reduce((a, x) => a + x.v, 0) / now.length, near = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff'].reduce((a, q) => Math.abs(LOUD[q] - v) < Math.abs(LOUD[a] - v) ? q : a); if (near !== mark && (!mark || Math.abs(LOUD[mark] - v) > 8)) { mark = near; out.push(`<direction placement="below"><direction-type><dynamics><${mark}/></dynamics></direction-type>${g.length > 1 ? '<staff>1</staff>' : ''}</direction>`); } }
       let first = true; staves.forEach((s, si) => s.voices.forEach((line, vi) => {

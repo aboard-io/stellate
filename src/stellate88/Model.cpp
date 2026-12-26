@@ -668,7 +668,7 @@ NoteEv noteFrom(const Json& j) {
         n.p = inum(j, "p", 100); n.c = inum(j, "c", 0); n.r = std::max(1, inum(j, "r", 1)); n.o = num(j, "o", 0);
         n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0;
     }
-    if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); n.flam = std::clamp(num(j, "f", 0), 0.f, 60.f); n.j = std::clamp(inum(j, "j", 0), 0, 3); }
+    if (j.isObject()) { n.g = inum(j, "g", 0) ? 1 : 0; n.a = inum(j, "a", 0) ? 1 : 0; n.lead = int16_t(std::clamp(inum(j, "cl", -1), -1, 400)); n.rv = std::clamp(inum(j, "rv", 64), 0, 127); n.flam = std::clamp(num(j, "f", 0), 0.f, 60.f); n.j = std::clamp(inum(j, "j", 0), 0, 15); }
     n.v = std::clamp(n.v, 1, 127);
     n.r = std::clamp(n.r, 1, 16);
     if (n.l <= 0) n.l = 1;
@@ -1790,6 +1790,53 @@ static void reaches(Song& s) {
     if (s.play.on) for (int t = 0; t < s.nTracks; ++t) s.play.reach.push_back(bowedOnly(s.tracks[size_t(t)].patch) ? 1.f : .5f);
 }
 
+// a patch of bowed strings and nothing else, one player's or a section's: it can be plucked (Track::plucks)
+static bool strung(const Patch& P) {
+    bool any = false;
+    for (const Op& o : P.ops) {
+        if (o.type == OP_OFF) continue;
+        if (o.type != OP_PHYS || kind::woodOf(o.wave) < 0 || kind::pluckedSection(o.wave)) return false;
+        any = true;
+    }
+    return any;
+}
+// A bowed sound as the same player plucks it: the string let go by a finger, as Iowa's plucked runs were measured (Section.cpp).
+// The instrument, its body, its place and its level are the bowed sound's. The string rings a while after its written end:
+// the finger stays on it until it is wanted elsewhere.
+static Patch pluckedOf(const Patch& from) {
+    Patch P = from;
+    for (Op& o : P.ops) {
+        if (o.type == OP_OFF) continue;
+        const bool section = kind::sectionOf(o.wave);
+        o.wave = kind::PHYS_PIZZ + (section ? kind::woodOf(o.wave) : kind::bowedLike(kind::bowedOf(o.wave)));
+        o.pos = 64; o.posY = 60; o.damp = 50;
+        if (!section) { o.posZ = 0; o.detune = 0; o.cons = 100; } // (one player, and every key)
+        o.env = Env { 0, 300, 100, 1500 };
+    }
+    P.cost = patchCost(P);
+    return P;
+}
+// the plucked sounds of the tracks that need them: where a note is marked pizz., on the track or on one that plays into it
+static void pluckStrings(Song& s) {
+    for (int t = 0; t < s.nTracks; ++t) {
+        Track& tr = s.tracks[size_t(t)];
+        tr.plucks.clear();
+        bool asked = false;
+        for (int from = 0; from < s.nTracks && !asked; ++from) {
+            if (from != t && s.tracks[size_t(from)].into != t) continue;
+            for (const Pattern& p : s.tracks[size_t(from)].patterns) for (const NoteEv& n : p.notes) asked = asked || (n.j & HAND_PLUCKED);
+        }
+        if (!asked || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
+        bool any = false;
+        for (int g = 0; g <= int(tr.sounds.size()); ++g) {
+            const Patch& P = g ? tr.sounds[size_t(g - 1)].patch : tr.patch;
+            tr.plucks.push_back(strung(P) ? pluckedOf(P) : P);
+            any = any || strung(P);
+        }
+        if (!any) tr.plucks.clear();
+    }
+}
+
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     if (doc["v"].integer(0) < 4) return false; // (an older song is migrated whole)
     for (int t : tracks) {
@@ -1804,6 +1851,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     }
     for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads()); // (after them all: a kit may have grown)
     reaches(s);
+    pluckStrings(s);
     return true;
 }
 
@@ -2074,6 +2122,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
     }
     if (!tracks.empty()) sectionPlays(s);
     reaches(s);
+    pluckStrings(s);
     return true;
 }
 
@@ -2338,6 +2387,7 @@ Song songFromJson(const Json& j0) {
         for (auto& l : s.play.loud) std::stable_sort(l.begin(), l.end(), first);
         reaches(s);
     }
+    pluckStrings(s);
     {
         const double swell = std::clamp(j["swell"].num(0), -50.0, 50.0);
         std::vector<TempoPoint> pts;

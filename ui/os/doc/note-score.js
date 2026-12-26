@@ -4,7 +4,7 @@
 //   { name, tempos: [{t, bpm}], meters: [{t, num, den}], keys: [{t, fifths, minor, mode?}], marks: [{t, text}], bars?: [{t, len, full}], end, left: [text],
 //     parts: [{ id, name, program (0..127, -1 not said), drums, into? (the id of the part whose instrument it plays),
 //       level?, pan?, sends?: [a, b, c] (each 0..127), moves?: {LEVEL: [[t, v 0..127]], PAN ...}, notes: [{t, d, n, v, w? (its syllable), b?, p? (bend in
-//       semitones and pressure, [t, v, t, v ...] from its start), j? (how it is begun: score-marks.js)}],
+//       semitones and pressure, [t, v, t, v ...] from its start), j? (how it is begun: score-marks.js), how? (4 plucked, 8 muted)}],
 //       swell?: [[t, v]] the loudness printed under held notes, solo?: [t] where it is asked to come out }],
 //     printed? (a page for a player to shape, not a performance: the song gets a score player), doubles?: [t] its double bars }
 //     (a drum part's n is a General MIDI drum key)
@@ -166,7 +166,7 @@ X.toSong = (score, o) => {
     const mean = p.notes.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / p.notes.length, sung = !p.drums && p.notes.some((/** @type {any} */ x) => x.w) && [52, 53, 54, 85, 91].includes(prog);
     const sound = sung ? mean > 68 ? 'Soprano, sung' : mean > 60 ? 'Alto, sung' : mean > 51 ? 'Cantor, sung' : 'Bass choir, sung' : X.soundOf(prog, heavy), rec = Lib(o.patches, sound) || o.patches.find(x => x.patch);
     p.patch = p.drums ? null : sung || !GMTable ? clone(rec.patch) : GMTable.patch(prog, { patches: o.patches, light: heavy }); p.sound = p.patch && (sung ? rec.name : p.patch.name);
-    p.joins = Marks && Marks.bowed(p.patch) ? Marks.joins(p.notes) : [];
+    p.joins = Marks ? Marks.asked(p.notes, p.patch) : [];
   }
 
   // ---- the bars, and where the first falls: an upbeat starts part way into a bar, so the bar lines fall where the song's do
@@ -285,7 +285,7 @@ X.fromSong = (song, o = {}) => {
         const len = Math.max(1, p.len || 16), steps = Math.round(long / D), made = o.grown && o.grown[t] && o.grown[t][k], put = (/** @type {any} */ x, /** @type {number} */ s0) => {
           if (x.c === 4 || (keys && ((quiet | (tr.padMute || 0)) >> (x.n % keys.length) & 1))) return; const reps = Math.max(1, x.r || 1);
           for (let q = 0; q < reps; ++q) { const s = at + (s0 + (x.o || 0) / 100 + q / reps) * D, l = (reps > 1 ? Math.max(0.9 / reps, q + 1 < reps ? 0 : (x.l || 1) - q / reps) : x.l || 1) * D; if (s < from - 1e-6 && s0 * D + at < from || s >= to - 1e-6) continue; const s1 = Math.max(from, s), e = x.x || {}, rel = (/** @type {number[]} */ b) => b.map((v, i) => i % 2 ? v : v * D / 4);
-            notes.push({ t: (s1 - from) / 4, d: Math.max(0.01, Math.min(l, to - s1)) / 4, n: keys ? keys[((Math.round(x.n) % keys.length) + keys.length) % keys.length] : clamp(Math.round(x.n), 0, 127), v: clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127), ...(x.w && !q ? { w: x.w } : {}), ...(e.b && e.b.length ? { b: rel(e.b) } : {}), ...(e.p && e.p.length ? { p: rel(e.p) } : {}) }); } };
+            notes.push({ t: (s1 - from) / 4, d: Math.max(0.01, Math.min(l, to - s1)) / 4, n: keys ? keys[((Math.round(x.n) % keys.length) + keys.length) % keys.length] : clamp(Math.round(x.n), 0, 127), v: clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127), ...(x.w && !q ? { w: x.w } : {}), ...(x.j & 12 ? { how: x.j & 12 } : {}), ...(e.b && e.b.length ? { b: rel(e.b) } : {}), ...(e.p && e.p.length ? { p: rel(e.p) } : {}) }); } };
         for (let b = 0; b < steps; b += len) for (const x of (made && made[b / len % made.length]) || p.notes || []) { const own = keys && (p.padSteps || [])[x.n] > 0 && p.padSteps[x.n] !== len; if (!own && x.s < len && b + x.s < steps) put(x, b + x.s); }
         if (keys && p.padSteps) for (const x of p.notes || []) { const n = p.padSteps[x.n]; if (n > 0 && n !== len && x.s < n) for (let b = 0; b + x.s < steps; b += n) put(x, b + x.s); }
         for (const l of p.lanes || []) if (l.on !== 0 && LANE_CC.includes(l.dst) && l.vals && l.vals.length) { const list = moves[l.dst] = moves[l.dst] || []; for (let s = 0; s < steps; ++s) { const v = l.vals[s % l.vals.length], q = at + s * D; if (v >= 0 && q >= from - 1e-6 && q < to) list.push([(q - from) / 4, v]); } }

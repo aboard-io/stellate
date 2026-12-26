@@ -661,10 +661,12 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
         const int before = numPending;
         schedule(at - early, ev::ON, t, x.n, vel, fl); // (a render shows the note on its step)
         if (numPending > before) { Pending& e = pend[numPending - 1]; e.from = start; e.own = own; e.upVel = uint8_t(std::clamp(int(x.rv), 0, 127)); e.u = int16_t(u); e.ut = int8_t(ut); e.lead = x.lead; e.x = x.x; e.layer = int8_t(lay); e.len = float(lasts) * (singing ? 1.f : -1.f); }
-        if (snd >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(snd + 1);
+        // (pizz.: the sound's plucked one)
+        const int as = lay < 0 && (x.j & HAND_PLUCKED) ? Track::PLUCKED + ins.soundOk(snd >= 0 ? snd : trk[size_t(playsOn[t])].snd) : snd;
+        if (as >= 0 && numPending > 0 && pend[numPending - 1].type == ev::ON) pend[numPending - 1].pat = int16_t(as + 1);
         // (a pad has no key up of its own, but the gear it plays has)
         if (!drum || ins.midiPort > 0) { const int b2 = numPending; // (never before its key is down, however short: on a curve the block sees to that)
-            schedule(warpOn ? end : std::max(end - 2 / s16(), at - early + 1.5 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = at - early; pend[numPending - 1].len = float(start + lasts - pend[numPending - 1].pos); pend[numPending - 1].own = own; pend[numPending - 1].pat = int16_t(snd + 1); } }
+            schedule(warpOn ? end : std::max(end - 2 / s16(), at - early + 1.5 / s16()), ev::OFF, t, x.n, x.rv); if (numPending > b2) { pend[numPending - 1].layer = int8_t(lay); pend[numPending - 1].from = at - early; pend[numPending - 1].len = float(start + lasts - pend[numPending - 1].pos); pend[numPending - 1].own = own; pend[numPending - 1].pat = int16_t(as + 1); } }
     }
 }
 
