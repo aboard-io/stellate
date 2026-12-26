@@ -71,8 +71,8 @@ struct Rack : Unit {
     }
     void end(const float* in, float* out) override {
         ph += inc; ph -= std::floor(ph);
-        double at = ph + double(in[InA]); at -= std::floor(at);
-        const float p[mc::NKNOB] = { shape, set[0], set[1], set[2], 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }, w = float(at);
+        double place = ph + double(in[InA]); place -= std::floor(place);
+        const float p[mc::NKNOB] = { shape, set[0], set[1], set[2], 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }, w = float(place);
         for (int i = 0; i < 8; ++i) m.auxIn[i] = in[A1 + i];
         float o[2] = {};
         m.liveSide(in + Key); // (a sample a call: always this one)

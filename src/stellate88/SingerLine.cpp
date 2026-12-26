@@ -156,12 +156,12 @@ void Line::fade(const Card& c, const Studio& s) {
     ending = false;
     tailAt = tailEnd = 0;
     if (frame < 0 || last.gain <= 0) return;
-    const double span = rate * HOP, from = origin + (frame + 1) * span;
+    const double span = rate * HOP, start = origin + (frame + 1) * span;
     for (; played < held; ++played) tail[size_t(tailEnd++)] = samples[size_t(played)];
     const int more = std::min(int(span), int(tail.size()) - tailEnd);
     std::fill_n(tail.begin() + tailEnd, more, 0.f);
     sound.next(s, last);
-    sound.add(s, c, &tail[size_t(tailEnd)], more, std::max(0.0, std::ceil(from - 1e-6) - from));
+    sound.add(s, c, &tail[size_t(tailEnd)], more, std::max(0.0, std::ceil(start - 1e-6) - start));
     tailEnd += more;
     for (int i = 0; i < tailEnd; ++i) tail[size_t(i)] *= 1 - float(i + 1) / float(tailEnd);
 }
@@ -291,12 +291,12 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* out, int
                 Syllable x = start.note.kind == WORD ? start.note.s : ah();
                 x.start = 10; x.end = 11;
                 first.push(x);
-                const double from = start.start - ((lines > 0 ? BREATHES : LEAD) + 10 - first.phone(0).t1) * rate, begins = from - WARMS * rate;
+                const double entry = start.start - ((lines > 0 ? BREATHES : LEAD) + 10 - first.phone(0).t1) * rate, begins = entry - WARMS * rate;
                 if (now < begins) { i += int(std::min(double(n - i), std::ceil(begins - now))); continue; }
-                const bool time = begunBefore || from >= now + waits * span;
-                wake(time ? from : now + waits * span, &start);
+                const bool time = begunBefore || entry >= now + waits * span;
+                wake(time ? entry : now + waits * span, &start);
                 rested = time && lines > 1; // (no breath before her first word in the song)
-                if (time && from < now) rises = int(span); // (let in while she sings already)
+                if (time && entry < now) rises = int(span); // (let in while she sings already)
                 piece = long(std::floor(((begunBefore ? std::min(begins, now) : now) - origin) / span * PIECES));
             }
         }
@@ -331,12 +331,12 @@ void Line::tick(const Card& c, const Studio& s, const Manners& m, double clock) 
     last = frameAt(c, m, frame + 1);
     sound.next(s, last);
     // the whole frame's samples now, handed on as blocks ask for them: so they are the same in blocks of any size
-    const double span = rate * HOP, from = origin + frame * span;
-    const int first = int(std::ceil(from - 1e-6) - std::ceil(origin - 1e-6)), end = int(std::ceil(from + span - 1e-6) - std::ceil(origin - 1e-6));
+    const double span = rate * HOP, start = origin + frame * span;
+    const int first = int(std::ceil(start - 1e-6) - std::ceil(origin - 1e-6)), end = int(std::ceil(start + span - 1e-6) - std::ceil(origin - 1e-6));
     held = std::min(end - first, int(samples.size()));
-    played = std::clamp(int(clock - std::ceil(from - 1e-6)), 0, held); // (0, but for a line that should have begun before)
+    played = std::clamp(int(clock - std::ceil(start - 1e-6)), 0, held); // (0, but for a line that should have begun before)
     std::fill_n(samples.begin(), held, 0.f);
-    sound.add(s, c, samples.data(), held, std::max(0.0, std::ceil(from - 1e-6) - from));
+    sound.add(s, c, samples.data(), held, std::max(0.0, std::ceil(start - 1e-6) - start));
 }
 
 // ====================================================================== the song's notes, as they come near
@@ -386,10 +386,10 @@ void Line::take(double now, const Card& card) {
         if (!k.heard && k.note.s.read.on()) { k.off = k.note.s.read.late; k.heard = true; from = start; ++notes; }
         if (!k.heard && k.note.kind != BREATH && !mute(k)) { // a little off the beat, but for a line's first note
             const double least = std::min(notes > 0 ? start - from : end - start, end - start);
-            const double most = std::min(double(card.life.furthest), double(card.life.pace) * least * 2);
+            const double reach = std::min(double(card.life.furthest), double(card.life.pace) * least * 2);
             from = start;
-            if (notes++ > 0 && most > 0)
-                k.off = std::max(-most, std::min(most, std::min(double(card.life.beat), most / 2) * double(chanceOf(chance, 99, uint32_t(notes)))));
+            if (notes++ > 0 && reach > 0)
+                k.off = std::max(-reach, std::min(reach, std::min(double(card.life.beat), reach / 2) * double(chanceOf(chance, 99, uint32_t(notes)))));
             k.heard = true;
         }
         if (when(k) < now + waits * HOP) k.soonest = now + waits * HOP;
@@ -497,16 +497,16 @@ Frame Line::frameAt(const Card& c, const Manners& m, int j) {
     if (score.plan.phone(near).t0 > (j + 0.5) * HOP) near = score.plan.placeOf((j + 0.5) * HOP, score.plan.first());
     const Phone& p = score.plan.phone(near);
     if (p.note >= 0) with = p.note;
-    const int from = std::max(0, frameFrom(p.t0));
-    const int to = p.t1 >= NEVER ? from + 100000 : frameFrom(p.t1);
+    const int begins = std::max(0, frameFrom(p.t0));
+    const int to = p.t1 >= NEVER ? begins + 100000 : frameFrom(p.t1);
     Frame f;
     life.next(c, j, m.vibrato);
     f.hz = 440 * s88m::exp2(float((score.plan.pitchAt(j * HOP, &life.swing()) + double(m.bend + life.stray(c) / 100) - 69) / 12));
     dress(c, net.frame(j), m, f);
     if (isVowel(p.sound) || isNasal(p.sound)) f.voiced = 1;
     else {
-        const bool rests = to - from > 2 * WINDOW;          // a long rest: its two ends are judged apart
-        const int a = rests && j >= to - WINDOW ? to - WINDOW : from, b = rests ? std::min(a + WINDOW, to) : to;
+        const bool rests = to - begins > 2 * WINDOW;          // a long rest: its two ends are judged apart
+        const int a = rests && j >= to - WINDOW ? to - WINDOW : begins, b = rests ? std::min(a + WINDOW, to) : to;
         if (j >= b) f.voiced = 0;
         else {
             if (turned != near || turnedFrom != a) {

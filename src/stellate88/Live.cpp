@@ -278,7 +278,7 @@ int Engine::liveNoteOn(int t, int n, int vel, int src) {
     const Track& tr = cur->song.tracks[size_t(t)];
     const Pattern& p = tr.patterns[size_t(std::clamp(rt.cur, 0, int(tr.patterns.size()) - 1))];
     const double raw = writtenAt(t, pos16) / DIV_STEPS[tr.div], q = quant / 100.0; // (as it would be written, to be heard here)
-    const double near = std::round(raw), at = raw + (near - raw) * q;
+    const double step = std::round(raw), at = raw + (step - raw) * q;
     const int s = rtmod(long(std::round(at)), p.loopSteps(tr.padOf(n)));
     int off = int(std::lround((at - std::round(at)) * 100));
     // (just on a third it would be read as a triplet's, and played where it is written: a hundredth of a step beside it is not)

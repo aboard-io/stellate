@@ -1177,7 +1177,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const TrackRt& rt = trk[size_t(t)];
         aL[t] = &trackBuf[size_t(t * 2 * maxBlock)];
         aR[t] = aL[t] + maxBlock;
-        const int og = S.outOf(tr);
         aMuted[t] = quiet(t);
         // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
         if (tr.mode == MODE_DRUMS && !lends(t)) {
