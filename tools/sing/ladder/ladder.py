@@ -39,6 +39,12 @@ def put(name, x, rate=48000):
     write_wav(OUT / f'{name}.wav', x, rate)
 
 
+def put_plan(name, phones, times):
+    """Where the phones of a sound are, for tools/sing/tests/stops.mjs."""
+    rows = [{**p, 't0': float(a), 't1': float(b)} for p, (a, b) in zip(phones, times)]
+    (OUT / f'{name}.plan.json').write_text(json.dumps({'phones': rows}, indent=1))
+
+
 def cents(sound, asked):
     return [round(c, 1) for c in tuning(sound, 48000, asked)]
 
@@ -111,6 +117,8 @@ def song(who, path, known):
     said = {'b': numbers(x, rate, copy, f0)}
     sung, made, key, pace = place(frames, f0, notes, known)
     print(who, ' '.join(f'{ph}@{a:.2f}' for ph, a, _ in sung))
+    put_plan(f'{who}-a-recording', made['phones'], [(a, b) for _, a, b in sung])
+    put_plan(f'{who}-d-our-pitch-and-time', made['phones'], [(p['t0'], p['t1']) for p in made['phones']])
     tune = [midi(n['midi']) + key for n in notes]
     ours = planned_pitch(sung, tune, len(f0))
     third = render(frames, ours)

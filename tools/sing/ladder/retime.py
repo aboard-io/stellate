@@ -9,6 +9,8 @@ from vocoder.grid import FLOOR
 
 STILL = 2.0          # dB: how much a frame may differ from its neighbours and still count as holding still
 QUICKEST = 0.35      # a frame that must give way keeps at least this much of its time
+HASTE = 0.08         # and this much in a stop too long for its place, whose silence and burst are kept
+CLOSED = 8           # frames of silence kept before a burst, and two after it
 JUMP = 9.0           # dB in one frame: not blended across
 
 
@@ -34,6 +36,16 @@ def give(frames):
     return np.maximum(free, 0.01)
 
 
+def stop_kept(free, frames, i0, i1):
+    """A stop's own silence and burst are the last of it to give way: without them the word has lost its D."""
+    free = free[i0:i1].copy()
+    loud = np.logaddexp.reduce(np.maximum(frames['noise'][i0:i1 + 1, 8:], -90) / 4.34, axis=1) * 4.34
+    if len(free) > CLOSED:
+        j = int(np.argmax(np.diff(loud))) + 1
+        free[max(0, j - CLOSED):j + 2] = 0.01
+    return free
+
+
 def spread(free, long):
     """The time each of a phone's frames gets, `long` frames in all."""
     each = np.ones(len(free))
@@ -41,6 +53,8 @@ def spread(free, long):
         return each + free * (long - len(free)) / free.sum()
     # squeezed: the still ones first; what they cannot give, all give
     least = QUICKEST ** free
+    if least.sum() > long:
+        least = HASTE ** free
     if least.sum() >= long:
         return least * long / least.sum()
     return least + (each - least) * (long - least.sum()) / (each - least).sum()
@@ -87,7 +101,8 @@ def retime(frames, sung, made):
             then = np.maximum(i1 - (t1 - now[inside]), i0)
             at[inside] = np.where(now[inside] < (t0 + t1) / 2, first, then) if t0 > 0 else then
         else:
-            ends = t0 + np.append(0, np.cumsum(spread(free[i0:i1], t1 - t0)))
+            own = stop_kept(free, frames, i0, i1) if ph in STOPS else free[i0:i1]
+            ends = t0 + np.append(0, np.cumsum(spread(own, t1 - t0)))
             at[inside] = np.interp(now[inside], ends, np.arange(i0, i1 + 1))
     at = np.clip(at, 0, last)
     under = np.minimum(at.astype(int), last - 1)
