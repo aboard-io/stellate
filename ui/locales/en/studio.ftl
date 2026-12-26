@@ -1960,7 +1960,7 @@ room-opening = Opening…
 ## Rooms
 
 rooms-all-chords = All the chords
-rooms-closer = Closer
+rooms-closer = Rooms
 rooms-compose = Compose
 rooms-decks = Decks
 rooms-export = Export

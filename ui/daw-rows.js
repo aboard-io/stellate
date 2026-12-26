@@ -174,7 +174,7 @@ function tempoMenu(el) { const t = S().tempo || [], sw = S().swell || 0; menu(el
   { head: msg('rows-each-bar') }, ...[[0, msg('rows-steady')], [6, msg('rows-starts-faster')], [-6, msg('rows-starts-slower')]].map(([value, label]) => ({ label, on: Math.sign(sw) === Math.sign(value), go: () => act('song.swell', { value }) }))], { label: msg('rows-tempo') }); }
 function tempoRow(W) {
   const s = S(), t = s.tempo || [], all = t.map(p => p.bpm).concat(s.bpm), lo = Math.max(20, Math.min(...all) - 20), hi = Math.min(300, Math.max(...all) + 20);
-  return { id: 'tempo', h: 46, head: h('div', { class: 'rh sub' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
+  return { id: 'tempo', h: 46, head: h('div', { class: 'rh' }, h('b', null, msg('rows-tempo')), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('rows-options-for-the-tempo'), onclick: e => tempoMenu(e.currentTarget) }, icon('more', 15))), row: curve({ w: W, h: 46, color: GREY, steps: true, label: msg('rows-tempo'), points: t.length ? t.map(p => ({ ...p, val: (p.bpm - lo) / (hi - lo) })) : [], text: v => Units.bpm(lo + v * (hi - lo)), set: (p, id) => act('tempo.points', { points: p.map(({ val, ...q }) => ({ to: 'LINE', ...q, bpm: Math.round(lo + val * (hi - lo)) })) }, id), done: paint }) };
 }
 
 // ======================================================================= a sound's own changes over the song
@@ -253,7 +253,7 @@ function laneRow(l, W, tall = 48) {
     ...shapes.map(([kind, label]) => ({ label, go: () => act('auto.preset', { id: l.id, kind }) })),
     '-', { label: msg('app-remove'), bad: true, go: () => act('auto.remove', { id: l.id }) }
   ]);
-  const head = h('div', { class: 'rh sub' + (off ? ' off' : '') }, h('b', null, what),
+  const head = h('div', { class: 'rh' + (whole(l) ? '' : ' sub') + (off ? ' off' : '') }, h('b', null, what),
     h('button', { type: 'button', class: 'pl-b pl-q',
       'aria-label': msg('rows-options-for-this-lane'), onclick: options }, icon('more', 15)));
   const label = whole(l) ? msg('rows-lane-song-level') :
