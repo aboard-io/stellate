@@ -205,6 +205,8 @@ interface BandNote {
   slideNext?: number; crash?: number; ghost?: number;
   /** what is sung on it, in a chant */
   tok?: string;
+  /** a stroke the hand damps as it is struck (ensemble.js, strummed): taken off again when the pattern is whole */
+  hush?: number;
 }
 /** a member's bar: its notes and its word (THEME AGAIN GROWS ...) */
 interface BandPart { notes: BandNote[]; w: string }
@@ -339,7 +341,7 @@ interface BandSong extends SongData {
   clips?: unknown; loop?: unknown;
 }
 /** a note of a pattern in a band's song: its length and velocity always there (writeMember's; the schema's) */
-type BandPatternNote = Note & { l: number; v: number };
+type BandPatternNote = Note & { l: number; v: number; hush?: number };
 /** a SUB of a band's pattern */
 interface BandSub { s: number; len: number; lo: number; hi: number; sel?: number; vars: { rep: number; notes: BandPatternNote[] }[]; type?: SubTypeId; life?: SubLifeData }
 interface BandPattern extends Pattern { notes: BandPatternNote[]; subs?: BandSub[] }

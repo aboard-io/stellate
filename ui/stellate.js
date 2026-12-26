@@ -1886,7 +1886,7 @@ function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
     const chunk = /** @type {BandNote[][]} */ ([]);
     for (let k = 0; k < s.bars; ++k) chunk.push(bars[s.start + k] || []);
     if (chunk.every(b => !b.length)) return;
-    const sig = chunk.map(b => JSON.stringify(b.map(x => [x.s, x.n, x.l, x.v, x.r, x.g, x.a, x.o, x.c, x.p])));
+    const sig = chunk.map(b => JSON.stringify(b.map(x => [x.s, x.n, x.l, x.v, x.r, x.g, x.a, x.o, x.c, x.p, x.hush])));
     const whole = opt.whole && opt.whole.has(si);
     let per = s.bars, sub = /** @type {BandSub | null} */ (null);
     for (let q = 1; q < s.bars && !whole; ++q) {
@@ -1900,7 +1900,7 @@ function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
     const len = per * BN, notes = /** @type {BandPatternNote[]} */ ([]);
     for (let k = 0; k < per; ++k) chunk[k].forEach(x => {
       const n = /** @type {BandPatternNote} */ ({ s: k * BN + x.s, n: x.n, l: opt.rings ? x.l : Math.max(1, Math.min(x.l, len - k * BN - x.s)), v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 });
-      if (x.g) n.g = 1; if (x.a) n.a = 1;
+      if (x.g) n.g = 1; if (x.a) n.a = 1; if (x.hush) n.hush = 1;
       notes.push(n);
     });
     notes.sort((a, b) => a.s - b.s || (a.o || 0) - (b.o || 0) || a.n - b.n);
@@ -3704,11 +3704,11 @@ const beatOf = K => K.meter === '128' ? 3 : 4;
 const rings = sound => /guitar|bass|banjo|mandolin|oud|lute|sitar|koto|harp|pluck|twelve|dulcimer|kalimba|shamisen|ukulele|steel|pizzicato|clav/i.test(sound) && !/bowed|bassoon|bass (section|clarinet)/i.test(sound);
 /** what is fingerpicked on open wood and rings; an electric guitar's length is the writer's, a drone's and a melody's too */
 const PICKED = /\b(nylon|steel) guitar, model|twelve-string|\b(lute|harp|theorbo|sitar|ukulele|charango|cavaquinho|bouzouki|dulcimer|koto|guzheng|qanun)\b|ringing nylon/i, FREE = /\b(harp|dulcimer|koto|guzheng|qanun)\b/i;
-/** the steps where the left hand chokes the strings: a stroke there is a dull knock, its highs gone first. In every pattern a lane of the
- * strings' damping @param {BandTrack} tr @param {Set<number>} steps @param {number} N */
-function handChokes(tr, steps, N) {
+/** the strokes the left hand chokes (ensemble.js, strummed): a stroke there is a dull knock, its highs gone first. In a pattern that has
+ * them, a lane of the strings' damping: written last, when every stroke is where it will be played @param {BandTrack} tr */
+function handChokes(tr) {
   const open = Math.round((tr.patch?.ops?.[0]?.damp ?? 50) * 1.27);
-  if (steps.size) for (const p of tr.patterns) setLane(p, 'OP A DAMP', Array.from({ length: p.len }, (_, s) => steps.has(s % N) ? CHOKED : open));
+  for (const p of tr.patterns) { const steps = generators().ensemble.hushed(p); if (steps) setLane(p, 'OP A DAMP', Array.from({ length: p.len }, (_, s) => steps.has(s) ? CHOKED : open)); }
 }
 const CHOKED = 14;
 /** what a hand strums and can stop on the neck, and a style that has it do so: samba, funk, disco, a skank. Only a modelled string has
@@ -3841,7 +3841,7 @@ B.build = (song, o) => {
   if (!ch) for (const m of [1, 2, 3]) if (g.mutes?.[m]) damped(res.bars[m], m, B.soundFor(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
   const chordAt = (/** @type {number} */ b, /** @type {number} */ s) => { const h = H[b], pc = !h ? [] : h.split && s >= K.BN / 2 && h.pc2 ? h.pc2 : h.pc; return pc.map(n => mod(n + K.key + (lift && b >= lift.bar ? lift.by : 0) + (E.secAt(form.secs, b).own?.key || 0), 12)).sort((x, y) => x - y); };   // (as it sounds: in the section's own key)
-  const chokes = !ch && !g.mutes?.[2] && res.bars[2] && chops(B.soundFor(g, 2), g.comping, K.BN) ? E.strummed(res.bars[2], K.BN) : null;
+  if (!ch && !g.mutes?.[2] && res.bars[2] && chops(B.soundFor(g, 2), g.comping, K.BN)) E.strummed(res.bars[2], K.BN);
   const ringing = ch ? null : letRing(g, [res.bars[1], res.bars[2]], K.BN, chordAt);
   const out = B.initSong(0);
   out.tables = [];
@@ -3871,7 +3871,6 @@ B.build = (song, o) => {
     perTrack.set(t, writeMember(out, K, units, t, written || res.bars[m], null, null, { sub: !ch && m < 3, rings: !!ringing && (m === 2 || (m === 1 && ringing.thumb)), whole: opening(SEATED4[m], g.opens?.[m]) ? all : lanesAt, drum: m === 0, part, cycle: m || g.cycle?.by ? undefined : g.cycle }));
     if (!tr.patterns.length) { out.tracks.pop(); perTrack.delete(t); members[m] = -1; continue; }
     dress(out, t, m, g, gx, o); if (m === 1 && ringing?.thumb) tr.mode = 0; if (m === 2 && ringing) handAt(tr.patch, ringing.hand, B.soundFor(g, 2));   // (a string under the thumb rings over the next one)
-    if (m === 2 && chokes) handChokes(tr, chokes, K.BN);
     if (ch) tr.lyric = ch.lyrics[m];
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
   }
@@ -3918,7 +3917,7 @@ B.build = (song, o) => {
     // whatever the chords' player does)
     const breaks = listens ? (way === 'arpeggio' ? { style: 'arpeggio' } : undefined) : pg.comping;
     const held = m !== 2 || player.mute ? null : letRing({ ...pg, comping: breaks || undefined, bassline: undefined, mutes: undefined }, [[], music.bars[2]], K.BN, chordAt);
-    const choked = m === 2 && !player.mute && chops(player.sound || B.soundFor(g, 2), breaks, K.BN) ? E.strummed(music.bars[2], K.BN) : null;
+    if (m === 2 && !player.mute && chops(player.sound || B.soundFor(g, 2), breaks, K.BN)) E.strummed(music.bars[2], K.BN);
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
     tr.patterns = []; tr.div = g.meter === '128' ? 3 : 1;
@@ -3934,7 +3933,6 @@ B.build = (song, o) => {
     if (player.reverb != null) tr.sends[0] = Math.round(player.reverb * 0.8); if (player.echo != null) tr.sends[1] = Math.round(player.echo * 0.8);   // (asked of this player alone: no ceiling but the slider's)
     tracks.set(player.name.toLowerCase(), [t, player.opens]);
     tr.name = keeps && keeps.name || player.who || player.name; tr.follow = written ? 'DEGREE' : 'OFF'; if (way === 'fifths') tr.mode = 0; if (seat && !tr.pan && player.pan == null) tr.pan = seat.pan;
-    if (choked) handChokes(tr, choked, K.BN);
     tr.cur = Math.max(0, line.find(p => p >= 0) || 0);
     added.push({ role: player.role, genre: g.name, track: t, seed: sd, seat: seatName, ...(way === 'fifths' ? { plays: way } : {}) });
   }
@@ -3954,8 +3952,9 @@ B.build = (song, o) => {
   // beat while the band sat near three fifths. Such a note moves to the off-beat eighth, where the song's swing takes it.
   if (out.swingDiv === 8 && out.swing > 50 && (g.meter === '44' || g.meter === '34')) for (const tr of out.tracks) {
     const kit = Array.isArray(tr.kit) || tr.mode === 3;
-    for (const p of tr.patterns) E.offBeats([p, ...(p.subs || []).flatMap(u => u.vars)], kit);
+    for (const p of tr.patterns) E.offBeats(p, kit);
   }
+  for (const tr of out.tracks) handChokes(tr);
   out.key = K.key; out.scale = scale;
   // where it is on the theory shelf: the note editor, the drum ruler, the guide and "This song" go by it
   const line = T?.rhythm && shelf88().get(T.rhythm)?.kind === 'timeline' ? T.rhythm : '', on = { rhythm: !line && g.cycle?.id || '', scale: T?.scale || scales88().on(g.subj) || scales88().on(g.mode), tuning: T?.tuning || '', guide: line };
@@ -4755,19 +4754,19 @@ function subOf1(chunk, BN, drum, whole) {
   const n = chunk.length, b0 = whole ? 0 : BN / 2;
   if (n < 2 || n > 64) return null;
   /** @param {BandNote[]} b */
-  const front = b => JSON.stringify(b.filter(x => x.s < b0).map(x => [x.s, x.n, x.l, x.v, x.r, x.g, x.a, x.o, x.c, x.p]));
+  const front = b => JSON.stringify(b.filter(x => x.s < b0).map(x => [x.s, x.n, x.l, x.v, x.r, x.g, x.a, x.o, x.c, x.p, x.hush]));
   const f0 = front(chunk[0]);
   if (chunk.some(b => b.some(x => x.s + (x.l || 1) > BN || (x.s < b0 && x.s + (x.l || 1) > b0)) || front(b) !== f0)) return null;
   /** @param {BandNote[]} b */
   const box = b => b.filter(x => x.s >= b0);
-  const kinds = /** @type {string[]} */ ([]), ids = chunk.map(b => { const k = JSON.stringify(box(b).map(x => [x.s, x.n, x.l, x.v, x.r, x.g, x.a, x.o, x.c, x.p])); let i = kinds.indexOf(k); if (i < 0) { kinds.push(k); i = kinds.length - 1; } return i; });
+  const kinds = /** @type {string[]} */ ([]), ids = chunk.map(b => { const k = JSON.stringify(box(b).map(x => [x.s, x.n, x.l, x.v, x.r, x.g, x.a, x.o, x.c, x.p, x.hush])); let i = kinds.indexOf(k); if (i < 0) { kinds.push(k); i = kinds.length - 1; } return i; });
   if (kinds.length < 2) return null;
   const chain = /** @type {{ id: number, rep: number, bar: number }[]} */ ([]); ids.forEach((id, i) => { const last = chain[chain.length - 1]; if (last && last.id === id && last.rep < 16) last.rep++; else chain.push({ id, rep: 1, bar: i }); });
   if (chain.length > 16) return null;
   const all = /** @type {BandNote[]} */ ([]).concat(...chunk.map(box));
   const lo = drum ? 0 : Math.min(...all.map(x => x.n)), hi = drum ? 7 : Math.max(...all.map(x => x.n));
   /** @param {BandNote} x */
-  const nt = x => { const o = /** @type {BandPatternNote & { g?: number, a?: number }} */ ({ s: x.s - b0, n: x.n - lo, l: x.l || 1, v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 }); if (x.g) o.g = 1; if (x.a) o.a = 1; return o; };
+  const nt = x => { const o = /** @type {BandPatternNote & { g?: number, a?: number }} */ ({ s: x.s - b0, n: x.n - lo, l: x.l || 1, v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 }); if (x.g) o.g = 1; if (x.a) o.a = 1; if (x.hush) o.hush = 1; return o; };
   const vars = chain.map((e, k) => ({ rep: e.rep, notes: k === 0 ? [] : box(chunk[e.bar]).map(nt) }));
   return { sub: { s: b0, len: BN - b0, lo, hi, sel: 0, vars }, bar: chunk[0] };
 }
