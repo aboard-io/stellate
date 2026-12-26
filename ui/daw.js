@@ -621,12 +621,13 @@ const keys = e => { if ((KM() ? KM().inField(e) : e.target.closest('input, selec
 
 async function openPage() {
   await Promise.all([Lib.ready(), L.presetsReady && (typeof L.presetsReady === 'function' ? L.presetsReady() : L.presetsReady)].filter(Boolean)); L.loadPresets('patches'); L.loadPresets('kits');
-  const kept = await window.S88KeptSong.get(), old = await window.S88KeptSong.bring(), put = song => C.exec('song.load', { song, fresh: true });
+  // (in the plug-in the song is the host's, and it is there already. What another session kept here is not put over it)
+  const { get, bring } = window.S88KeptSong, hosted = !!window.__JUCE__, kept = hosted ? null : await get(), old = hosted ? null : await bring(), put = song => C.exec('song.load', { song, fresh: true });
   // (the last song of the page this one replaced: opened if nothing was made here yet, else kept under Songs, Yours)
   if (old) { try { if (put(old.song) !== false) { if (kept) await L.saveSongCopy(); else if (old.video) localStorage.setItem('s88_daw_video', JSON.stringify({ key: String(old.song.id || '') + '|' + old.song.name, proj: old.video })); old.done(); } } catch (e) { console.warn('The last song of the old page was not kept: ' + (e && e.message || e)); } }
   window.S88Daw.hasDraft = !!(kept || old);
   if (kept) put(kept);
-  else if (!old && !window.__JUCE__ && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());
+  else if (!old && !hosted && new URLSearchParams(location.search).get('demo') !== 'river') put(blank());
   G = window.S88DawSettings({ nice, edit, K, paint }); D = window.S88DawGrid({ U, paint });
   Z = window.S88DawParts({ U, nice, color, tint, edit, act, set, say, paint, K, fxPic, panText, playing, hearSoon });
   N = window.S88DawNotes({ U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized, addHere, get enter() { return LENT && LENT.enter; } });

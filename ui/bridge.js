@@ -17,6 +17,9 @@
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   setValues([[path, value], ...]) -> bool  values already in the song changed (patches alone: read again cheaply)
 //   getSong() -> json text            the song with the patterns playing now
+//   ownSong(json or null) -> bool     the plugin: the song without what is only heard (a rack that is looked at, a pattern that is
+//                                    tried), which the host saves; null: there is nothing in it that is only heard
+//   backToOwn() -> bool               the engine's song is that one again: a page begins, and the one that asked for more has gone
 //   status() -> json text             the status (below), on demand
 //   play()   stop()   allOff()   allOffSoft()
 //   transport({mode: 'PATTERN'|'SONG', rec, metro, quant}) -> true
@@ -335,7 +338,7 @@ M.keyFocus = juce ? on => call('keyFocus', !!on) : /** @type {S88WebApi} */ (web
 // ------------------------------------------------------------------ the song
 /** @type {ReturnType<typeof setTimeout> | null} */
 let commitTimer = null;
-let lastCommit = 0, songVersion = -1, samplesVersion = -1;
+let lastCommit = 0, songVersion = -1, samplesVersion = -1, restored = -1;
 // GROOVE mangles name a genre; the engine plays its drum lanes, written into p.lanes from the Stellate genres as the
 // song is sent (never into the song itself: the screen's song changes only by its ops)
 /** @type {Map<string, string | null>} */
@@ -522,16 +525,47 @@ function cleanTape(back, length) {
   const clean = tapeClock()-cleanSince;
   return clean >= 30 || (back <= clean && length <= back);
 }
+// ---- the host saves its song at any time, and asks the engine for it. What is only heard (a rack that is looked at, a pattern or
+// a value that is tried, the song before a change) is no part of it. So the song without that is sent first, and is taken back
+// when the two are one again. (A browser's page saves its song itself)
+/** what the engine was told of it: the text, or null @type {string | null} */ let ownText = null;
+/** @type {any} */ let ownOf = null;
+/** @param {any} source what is heard */
+function tellOwn(source) {
+  if (!juce) return;
+  const Doc = window.S88Doc;
+  if (source === M.song && !Doc?.looked() && !Doc?.trying()) return;
+  const song = Doc.own();
+  // (the open song may be written in place. What a look or a trial keeps is not)
+  if (ownText !== null && song === ownOf && song !== M.song) return;
+  const text = M.songForEngine(song);
+  ownOf = song;
+  if (text === ownText) return;
+  ownText = text;
+  call('ownSong', text).then(ok => { if (ok === false && ownText === text) { ownText = null; console.error('The song to save was refused'); } });
+}
+/** all that is heard is the song's own, and the engine has it */
+function ownAgain() {
+  if (ownText === null || !songItself || window.S88Doc?.looked() || window.S88Doc?.trying()) return;
+  ownText = ownOf = null;
+  void call('ownSong', null);
+}
+/** was the open song what was sent last? (Not a preview of it, nor the one it is compared with) */ let songItself = true;
 /** @param {boolean} [heard] the notes that the engine recorded are fetched already */
 const sendSong = heard => {
   if (!heard && overNotes()) { void notesFirst(); return; }
+  sendPlayed();
+  ownAgain();
+};
+const sendPlayed = () => {
   commitTimer = null; lastCommit = performance.now();
   // a whole song in while it plays (COMPOSE's MIX IN, its UNDO): the engine takes it at the next bar, the place kept
   const atBar = M.replaceAtBar && !sentPreview && !M.previewing?.();
   M.replaceAtBar = false;
-  // A/B monitoring changes only the live transport. Saves and exports use the open song.
   const monitor = M.monitorSong?.();
   const source = monitor ?? M.previewPattern?.(M.song) ?? M.song;
+  songItself = source === M.song;
+  tellOwn(source);
   const wasPreview = sentPreview;
   sentPreview = !monitor && source !== M.song;
   if (wasPreview && !sentPreview) {
@@ -631,6 +665,16 @@ async function fetchNow(why) {
     sentOf = { song: follow(mine, its, sentOf.song, there), whos: sentOf.whos };
   }
   M.onEngineSong(follow(mine, its, M.song, pathTo(base.whos, M.whos?.())), why);
+  tellOwn(M.song); // (what was recorded is the song's own)
+}
+/** The host has given the engine another song, with a session it opened: the page has it too, as a song that is opened. What was
+ * looked at in the last one is gone with it */
+async function hostOpened() {
+  if (commitTimer) clearTimeout(commitTimer);
+  commitTimer = null; sent = null; ownText = ownOf = null;
+  M.stopPreview?.();
+  const text = await invoke('getSong');
+  if (text && text !== 'null') M.onHostSong?.(JSON.parse(text));
 }
 /** where a place in the song is now: its track and its pattern may have been moved since, or taken away (null). FROM, TO: who was
  * who then, and is now @param {any[]} [from] @param {any[]} [to] @returns {(path: any[]) => any[] | null} */
@@ -798,6 +842,9 @@ function onStatus(raw) {
   if (songVersion >= 0 && st.songVersion !== songVersion && !privatePlayback())
     fetchSong('RECORDED').then(() => { M.onRecord && M.onRecord(); });
   songVersion = st.songVersion;
+  const given = st.restored ?? -1;
+  if (restored >= 0 && given > restored) void hostOpened();
+  restored = given;
   if (st.cube) Object.assign(M.cubeJob, st.cube);
   if (st.looper) {
     const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
@@ -1444,6 +1491,8 @@ M.ready = (async () => {
   try { if (!juce && typeof localStorage !== 'undefined' && localStorage.getItem(PDC_KEY) === '0') M.pdc = false; } catch (e) { /* on, as ever */ }
   if ((settings.songVersion | 0) < 4) B.fail('song', 'the engine reads songs of version ' + (settings.songVersion | 0) + ', the screen writes version 4', 'update the plugin');
   if (studio) return M; // The studio supplies its own initial song and requested sound banks.
+  // (the window was closed while something was looked at)
+  if (juce) await call('backToOwn');
   await fetchSong();
   if (lazy && lib) {
     M.libraryLoaded = false;
