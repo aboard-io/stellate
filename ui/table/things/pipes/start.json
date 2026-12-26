@@ -1,0 +1,40 @@
+{
+ "id": "water-and-glass",
+ "name": "Water and glass",
+ "from": "KEYS",
+ "machine": true,
+ "things": [
+  { "slot": 0, "kind": "mainspring", "x": 0, "y": 0, "turn": 0, "set": { "TICK": 0 }
+  },
+  { "slot": 1, "kind": "cam", "x": -24.1, "y": 0, "turn": 180, "set": { "COUNT": 100, "SHAPE": 0, "THROW": 10, "PLACE": 25, "LEVEL": 0 }
+  },
+  { "slot": 2, "kind": "gong", "x": -74, "y": 0, "turn": 180, "set": { "UP": 95, "DEGREE": 66.7, "OCTAVE": 0, "STROKES": 0, "HARD": 38, "PLACE": 65, "RING": 72, "LEVEL": 95 }
+  },
+  { "slot": 3, "kind": "cog", "x": 24.1, "y": 0, "turn": 0, "set": { "COUNT": 100 }
+  },
+  { "slot": 4, "kind": "pipes", "x": 52, "y": 34, "turn": 0, "set": { "HEAT": 96, "SCREEN": 33.3, "TUNED": 100, "DEGREE": 0, "OCTAVE": 0, "LEVEL": 80 }
+  },
+  { "slot": 5, "kind": "vibraphone", "x": 70, "y": -34, "turn": 180, "set": { "MOTOR": 0, "GEAR": 85.7, "BARREL": 100, "STROKES": 0, "TUNED": 100, "DEGREE": 0, "OCTAVE": 50, "HARD": 22, "RING": 78, "LEVEL": 46 }
+  },
+  { "slot": 6, "kind": "chimes", "x": -10, "y": -60, "turn": 0, "set": { "BREEZE": 0, "TUNED": 50, "OCTAVE": 50, "RING": 72, "HARD": 22, "LEVEL": 95 }
+  },
+  { "slot": 7, "kind": "fan", "x": -46, "y": -62, "turn": 0, "set": { "SPEED": 72, "NEAR": 0, "SWEEP": 75, "WIDE": 43.8, "AIR": 0 }
+  }
+ ],
+ "strings": [
+  [ 1, 0, 2, 0, 100, 1
+  ],
+  [ 3, 0, 4, 0, 100, 1
+  ],
+  [ 3, 0, 5, 0, 100, 1
+  ]
+ ],
+ "mics": [
+  [ -40, -110, 60
+  ],
+  [ 40, -110, 60
+  ]
+ ],
+ "bars": 16,
+ "level": 80
+}

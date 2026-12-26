@@ -2,6 +2,7 @@
 // sample at a time: how fast the air goes by the hot gauze says how much heat it takes, and the heat pushes the air.
 //
 //   a pipe      is open at both ends. Its air has the modes of such a pipe, 1, 2, 3 and so on, a little flat of that at the top (ModeBank.h)
+//   how long    it is follows from its note: half as long as the sound is, less a little at each end. look.js draws it so
 //   the gauze   is a quarter of the way up, made hot by a flame under it. It gives its heat by King's law, as the root of the speed,
 //               and a sixth of a swing too late. That is all that makes it sing: from a certain heat on the lowest mode takes in more
 //               than it loses, and grows by itself. The root makes it stop growing, and gives it its upper notes
@@ -156,8 +157,8 @@ public:
         if (!sounding) for (int k = 0; k < MANY; ++k) { air[k].rest(); std::fill(line[k].begin(), line[k].end(), 0.f); }
     }
     bool quiet() const override { if (sounding) return false; for (float h : b.heat) if (h > 0) return false; return true; }
-    // each flame; how warm each pipe is; where the screen is, in turns, and how fast it goes; how the wind has the flames; water
-    int tell(float* to) const override { for (int k = 0; k < MANY; ++k) { to[k] = b.heat[k]; to[4 + k] = b.warm[k]; } to[8] = float(b.disc - std::floor(b.disc)); to[9] = b.rev; to[10] = b.gutter; to[11] = b.wet; return 12; }
+    // each flame; each pipe's note, that says how long it is; where the screen is, in turns, and how fast it goes; how the wind has the flames; water
+    int tell(float* to) const override { for (int k = 0; k < MANY; ++k) { to[k] = b.heat[k]; to[4 + k] = b.note[k]; } to[8] = float(b.disc - std::floor(b.disc)); to[9] = b.rev; to[10] = b.gutter; to[11] = b.wet; return 12; }
 };
 
 } // namespace tabletop

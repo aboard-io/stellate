@@ -4,20 +4,20 @@
 thing chimes v1
   knob BREEZE = 45
   knob HAND = 50
-  knob TUNED = 50
+  knob TUNED = 100
   knob DEGREE = 0
-  knob OCTAVE = 50
+  knob OCTAVE = 0
   knob HARD = 30
-  knob RING = 55
+  knob RING = 70
   knob LEVEL = 80
   native chimes
-  stands 27 27 67
-  weighs 3200
+  stands 27 27 95
+  weighs 4200
   solid cylinder 0 0 0 13.3 1.7
-  solid box -12.2 0 0 1.8 1.8 66
-  solid box -4.8 0 61 16.4 1.8 5.2
+  solid box -12.2 0 0 1.8 1.8 94
+  solid box -4.8 0 89 16.4 1.8 5.2
   solid cylinder 0 0 1.7 12.5 9
-  solid cylinder 0 0 10.7 10 52
+  solid cylinder 0 0 10.7 10 80
   price 1.5
   control BREEZE "A window" linear 0 100 "%" "How far the window is open. It comes in gusts. Shut it, and only what blows on the table moves them."
   control HAND "The sail" linear -100 100 "%" "Draw it aside, and let it back."

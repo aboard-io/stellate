@@ -11,18 +11,20 @@ let aside = null;
 // a step that replaced the whole song (COMPOSE's NEW SONG and MIX IN, an open): undone or redone while playing, the
 // engine takes the song at the next bar, where it is (replaceSong), as MIX IN brought it in
 const wholeSong = (/** @type {HistoryEntry | undefined} */ e) => !!(e && e.ops && e.ops.some(o => Array.isArray(o.path) && !o.path.length));
+/** what a step did, in plain words: move clip */
+const inWords = (/** @type {string} */ l) => { const w = window.S88Settings?.nice(l) || l; return /^[A-Z][a-z]/.test(w) ? w[0].toLowerCase() + w.slice(1) : w; };
 A.undo = () => {
   if (Doc.refuseEdit?.()) return null;
   if (wholeSong(Doc.history[Doc.history.length - 1]) && M.replaceSoon) M.replaceSoon();
   const any = Doc.canUndo(), l = Doc.undo();
-  if (l || !any) Host.say(l ? 'Undone: ' + l : 'Nothing to undo'); // (it says itself why one is not undone)
+  if (l || !any) Host.say(l ? 'Undone: ' + inWords(l) : 'Nothing to undo'); // (it says itself why one is not undone)
   return l;
 };
 A.redo = () => {
   if (Doc.refuseEdit?.()) return null;
   if (wholeSong(Doc.future[Doc.future.length - 1]) && M.replaceSoon) M.replaceSoon();
   const any = Doc.canRedo(), l = Doc.redo();
-  if (l || !any) Host.say(l ? 'Redone: ' + l : 'Nothing to redo');
+  if (l || !any) Host.say(l ? 'Redone: ' + inWords(l) : 'Nothing to redo');
   return l;
 };
 

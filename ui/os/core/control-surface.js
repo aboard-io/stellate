@@ -222,6 +222,8 @@ const INTENTS = {
  * @param {Any} intent */
 function send(intent) {
   const to = INTENTS[intent.type]?.(intent); if (!to) return false;
+  const lent = /** @type {any} */ (root).S88App?.lent;
+  if (lent && to[0] === 'edit.undo') { lent.undo(); return true; } // (a lesson is open: what was written there)
   if (C.when(to[0], to[1])) return C.exec(to[0], to[1]); // (not C.can: that answers once a frame, and two hands may come in one)
   say(C.whyNot(to[0], to[1]) || msg('controls-not-now')); return false;
 }
