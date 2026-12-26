@@ -190,6 +190,7 @@ interface S88DocApi {
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   seal(): void;
   /** a gesture under one hand: the step it began after, and everything since made one step */
+  settle(ops: Op[], step?: HistoryEntry): boolean;
   mark(): HistoryEntry | null; gather(mark: HistoryEntry | null): void;
   /** a run of commands: the look for changes made in place once at its start and once at its end (same: nothing was, so it is left out) */
   begin(same?: boolean): void;

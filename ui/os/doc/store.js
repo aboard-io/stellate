@@ -102,6 +102,13 @@ Doc.dispatch = (ops, o = {}) => {
   changed(o.source || 'user', ops, recorded, { played: !!o.played });
   return true;
 };
+// what belongs to a step already made, and was not ready then (the levels of a song that plays): no step of its own, so
+// that step's undo and redo have it too
+Doc.settle = (ops, step) => {
+  if (!Doc.dispatch(ops, { label: step?.label, history: false })) return false;
+  if (step && history.includes(step)) step.ops = step.ops.concat(O.clone(ops));
+  return true;
+};
 /** @param {DispatchOpts} o @param {Op} op @param {string[]} errs @returns {false} */
 function refuse(o, op, errs) {
   const msg = (o.label || 'EDIT') + ' refused: ' + O.describe(op) + ': ' + errs.slice(0, 3).join('; ');

@@ -101,6 +101,8 @@ interface S88AppApi {
   /** a sample's loop as this song plays it: a library sample's moved one (song.sampleLoops, 62.5), else its own; -1 none */
   sampleLoopOf(s: { name?: string; user?: boolean; loop?: number | null; loopEnd?: number | null } | null | undefined): { loop: number; loopEnd: number }; // (sample.js)
   band: BandList; // (genres.js)
+  /** SMART MIX hearing the song that is open, behind it (band.js) */
+  settling?: Promise<void>;
   bandMake(name: string, seed: number, lesson?: boolean): Promise<SongData>; // (genres.js)
   genreParts: { GS: GenreList; genres(): GenreRow[]; genreRec(name: string): GenreRow | null; famCol(f: string): string }; // (genres.js)
   /** a cube being made (RESAMPLE TO CUBE) */

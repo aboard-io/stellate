@@ -16,7 +16,6 @@ from scipy.signal import butter, sosfiltfilt
 import utterance
 import where
 from phones import ALL, BURSTING, INDEX, VOICELESS, rings
-from vocoder import read_wav
 
 STATES = 3
 HOP = 0.005
@@ -235,7 +234,7 @@ def main():
     names = where.sentences()
     heard, sheets, sound, voices, breath = {}, {}, {}, {}, {}
     for name in names:
-        x, rate = read_wav(where.CORPUS / 'wav' / f'{name}.wav')
+        x, rate = where.recording(name)
         with np.load(where.MADE / 'frames' / f'{name}.npz') as frames:
             voices[name], breath[name] = frames['voiced'], frames['noise']
         heard[name] = listen(x, rate, voices[name])
@@ -268,7 +267,7 @@ def main():
               for k in ('fit', 'worst') for v in [np.array([o[k] for n, o in out.items() if n not in held])]}
     for o in out.values():
         o['refused'] = bool(o['fit'] > limits['fit'] or o['worst'] > limits['worst']
-                            or o['dumb'] > 0.2 or o['loud'] > 0.5
+                            or o['dumb'] > where.ME['creaks'] or o['loud'] > 0.5
                             or any(p['t1'] <= p['t0'] for p in o['phones']))
     (where.MADE / 'labels.json').write_text(json.dumps(out))
     moves = np.array(moves) * 1000

@@ -9,6 +9,7 @@ import math
 import torch
 from torch import nn
 
+import where
 from phones import ALL
 from sheet import AROUND, NUMBERS
 
@@ -18,7 +19,7 @@ WIDTH = 160
 REACH = (1, 2, 4, 1, 2, 4, 1)
 CURVES = 5
 MOST = 3.0                   # dB: the most the pitch may do to any one curve
-LOWEST, HIGHEST = math.log2(150), math.log2(260)
+LOWEST, HIGHEST = map(math.log2, where.ME['speaks'])
 
 
 class Block(nn.Module):

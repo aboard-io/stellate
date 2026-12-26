@@ -145,7 +145,7 @@ public:
     // readAsset: the platform's reader of a file of ui/ by its path there (the plugin's resources, the native machine's
     // disk); the browser has none and hands the bytes to loadCard itself (ui/web-backend.js)
     std::function<bool(const std::string& path, std::vector<uint8_t>& out)> readAsset;
-    bool loadSinger(const uint8_t* data, size_t size); // THE SINGER's card (SingerNet.h)
+    bool loadSinger(const uint8_t* data, size_t size); // THE SINGER's card, or the man's (SingerNet.h)
     int loadCard(const std::string& name, const std::string& json, const uint8_t* data, size_t size); // samples added
     bool dropCard(const std::string& name);
     bool cardIn(const std::string& name) const { return bnk.hasCard(name); }
@@ -172,6 +172,8 @@ private:
     std::map<std::string, Json> cardMeta; // the cards of samples put in: what each said of itself (its programs)
     std::set<std::string> cardsUsed; // the ROM cards a sound of the song reads, found as it is handed to the engine (budgetJson)
     void noteCardsUsed(const Song& resolved);
+    bool manAsked = false;           // a song had the man, so his card was read (or could not be)
+    void bringTheMan(const Song& sg);
     Bank bnk;
     int songVer = 0, samplesVer = 0;
     std::unique_ptr<std::vector<float>> rsBuf;

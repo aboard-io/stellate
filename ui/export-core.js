@@ -377,9 +377,9 @@ async function render(eng, job, io = {}) {
   }
   const notes = job.midi || job.musicxml ? noteFiles(job, evs, rate) : { files: [], left: [] };
   if (io.progress) io.progress(1);
-  // (without her card SUNG sings her notes: the file says what it is)
-  const her = eng.call('singer');
-  if (her && !her.card && (her.tracks || []).length) notes.left.push('The Singer did not load, so another voice sings ' + her.tracks.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
+  // (without her card, or his, SUNG sings their notes: the file says what it is)
+  const singers = eng.call('singer') || {}, men = singers.men || [], missed = (singers.tracks || []).filter((/** @type {number} */ t) => men.includes(t) ? !singers.man : !singers.card);
+  if (missed.length) notes.left.push('The Singer did not load, so another voice sings ' + missed.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
   return { name, files, stems, notes: notes.files, left: notes.left, midi: job.midi ? notes.files[0].bytes : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }
 

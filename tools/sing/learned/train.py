@@ -21,7 +21,6 @@ import where
 from net import BANDS, BINS, MANNERS, MOVES, Critic, Net
 from phones import BURSTING, stop_places
 from sheet import told
-from vocoder import read_wav
 from vocoder.torch_render import render_torch
 
 DEVICE = 'mps'
@@ -208,7 +207,7 @@ def ways(net, sheets):
 def recordings(sheets):
     out = {}
     for name in sheets:
-        x, rate = read_wav(where.CORPUS / 'wav' / f'{name}.wav')
+        x, rate = where.recording(name)
         y = resample_poly(x - x.mean(), 48000 // rate, 1).astype('f4')
         out[name] = np.pad(y, (0, 240 * len(sheets[name]['env']) - len(y))) if len(y) < 240 * len(sheets[name]['env']) \
             else y[:240 * len(sheets[name]['env'])]

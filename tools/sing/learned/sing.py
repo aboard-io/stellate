@@ -137,7 +137,8 @@ class Singer:
             phones = [dict(rest, ph='PAU', t0=0, t1=0.2), dict(ph='HH', stress=1, part='onset', t0=0.2, t1=0.3),
                       dict(ph=vowel, stress=1, part='nucleus', t0=0.3, t1=0.6)]
             still = np.zeros((120, len(self.movement.ways)), 'f4')
-            noise = self.frames(phones, np.full(120, 200, 'f4'), moves=still)['noise'][46:56].mean(0)
+            f0 = np.full(120, where.ME['speaks'][1] * 0.77, 'f4')
+            noise = self.frames(phones, f0, moves=still)['noise'][46:56].mean(0)
             self.breaths[vowel] = noise - 10 * np.log10(np.sum(10 ** (noise / 10)))
         return self.breaths[vowel]
 
@@ -164,6 +165,12 @@ def even_loudness(x, target=LOUD):
     blocks = np.sqrt(np.mean(x[:len(x) // 2400 * 2400].reshape(-1, 2400) ** 2, 1))
     gain = 10 ** (target / 20) / np.sqrt(np.mean(np.sort(blocks)[len(blocks) // 2:] ** 2))
     return x * min(gain, 0.98 / np.abs(x).max())
+
+
+def lower(plan, semitones):
+    """The same song for a lower voice."""
+    f0 = [f * 2 ** (-semitones / 12) for f in plan['f0']]
+    return {**plan, 'f0': f0, 'notes': [n - semitones for n in plan['notes']]}
 
 
 def vowel_plan():
@@ -194,7 +201,7 @@ def main():
         [*sorted((where.HERE.parent / 'phrases').glob('*.plan.json')), out / 'vowels.plan.json']
     singer = Singer()
     for path in given:
-        plan = json.loads(path.read_text())
+        plan = lower(json.loads(path.read_text()), where.ME['down'])
         if not plain and 'breaths' in plan:
             plan = phrase(plan, PHRASED)
         since = time.time()

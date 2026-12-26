@@ -1230,14 +1230,27 @@ M.SING_DEFAULTS = { engine: 5, glottis: 0, len: 0, rd: 0.8, effort: 50, singRing
 // THE SINGER's (engine 6, docs/SINGER.md "In the engine") as she was recorded: what moves her is set from here. CONS is how
 // far her consonants lead the beat, RING the air over 7.5 kHz, which she has none of until it is asked for. PHRASING is how
 // much of a singer's own time, slides, vibrato and level she brings to the notes; whose (phraseAs) goes with the genre
-M.SINGER_DEFAULTS = { engine: 6, choir: 1, harmony: 0, breath: 50, effort: 50, singRing: 0, cons: 50, vel: 50, vibRate: 5.5, vibDelay: 500, phrasing: 80 };
-// WHO SUNG IS: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The switch"): with 6 the genres a
-// woman sings, the songs whose scripts ask for `voice.sung`, and a new VOICE are hers. After it: node tools/make_songs.js
+M.SINGER_DEFAULTS = { engine: 6, voiceType: 2, choir: 1, harmony: 0, breath: 50, effort: 50, singRing: 0, cons: 50, vel: 50, vibRate: 5.5, vibDelay: 500, phrasing: 80 };
+// There are two of them, a woman and a man, each with a card (ui/cards). The voice type says who sings: a tenor's throat or a
+// longer one is his (singsLow in src/stellate88/Model.h is the same)
+M.singsLow = o => (M.VOICE_LEN[o.voiceType ?? 1] || 17.5) >= 16;
+/** the operator THE SINGER sings, of a patch's (Model.h, singerOf): not a choir's @returns {any} */
+M.singerOf = patch => (patch?.ops || []).find(o => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && (o.choir ?? 1) <= 1 && !((o.seng?.[0] ?? -1) >= 0));
+/** who sings a track: 'woman', 'man' or '' */
+M.singerOn = tr => { const o = M.singerOf(tr?.patch) || (tr?.sounds || []).map(s => M.singerOf(s?.patch)).find(Boolean); return !o ? '' : M.singsLow(o) ? 'man' : 'woman'; };
+/** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside G2 to E4, where
+ * his tunes lie: then it is hers @param {number | undefined} voiceType @param {number[]} notes */
+M.isHis = (voiceType, notes) => M.singsLow({ voiceType }) && notes.filter(n => n >= 43 && n <= 64).length * 2 >= notes.length;
+// WHO SUNG IS: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The switch"): with 6 the genres that
+// one person sings, the songs whose scripts ask for `voice.sung`, and a new VOICE are hers and his. After it: node tools/make_songs.js
 M.SUNG = 5;
 M.sungIsHer = () => M.SUNG === M.SINGER_DEFAULTS.engine;
-/** a sound's VOICE operators sung by her, as she is at rest. as: whose way of phrasing (M.band.PHRASINGS) */
-M.giveHer = (patch, as = 1) => {
-  for (const o of patch.ops || []) if (o && o.type === 'VOICE') { Object.assign(o, M.SINGER_DEFAULTS, { phraseAs: as }); delete o.style; delete o.seng; }
+/** a sound's VOICE operators sung by her, or by him, as they are at rest. as: whose way of phrasing (M.band.PHRASINGS) */
+M.giveHer = (patch, as = 1, his = false) => {
+  for (const o of patch.ops || []) if (o && o.type === 'VOICE') {
+    const voiceType = M.singsLow(o) === his ? o.voiceType ?? 1 : his ? 1 : 2;
+    Object.assign(o, M.SINGER_DEFAULTS, { phraseAs: as, voiceType }); delete o.style; delete o.seng;
+  }
   patch.speech = Object.assign({}, patch.speech, { vib: 0, glide: 0 });
   patch.filter = 0;
   return patch;
