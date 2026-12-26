@@ -291,13 +291,14 @@ function remix() {
 }
 
 // ======================================================================= the editors
-/** the editor of one tab, put in BOX: every tab but Notes is modules on one grid (ui/daw-grid.js) */
+/** the editor of one tab, put in BOX: every tab but Notes and Chords is modules on one grid (ui/daw-grid.js) */
 /** only: the one card of the mixer that is asked for */
 function work(tab, box, only = '') {
+  if (tab === 'chords') return chords(box);
   const color1 = color(U.t), body = h('div', { class: 'body' + (tab === 'notes' ? ' stack' : ''), 'data-scroll': tab, style: { '--c': color1, '--tint': tint(color1) } });
   box.replaceChildren(body);
   if (tab === 'notes') N.notes(body);
-  else D.lay(body, withPlugs(({ sound, effects, chords, mix, moves, video: X.videoMods })[tab](), tab).filter(q => !only || q.id === only), { wraps: tab === 'moves' || tab === 'video' || body.clientHeight >= 480 });
+  else D.lay(body, withPlugs(({ sound, effects, mix, moves, video: X.videoMods })[tab](), tab).filter(q => !only || q.id === only), { wraps: tab === 'moves' || tab === 'video' || body.clientHeight >= 480 });
 }
 /** modules another file adds to a tab (ui/daw-mixing.js and its like): plug('mix', (g) => [modules]). They come after the tab's own, in the order they are plugged */
 const PLUGS = {}, plug = (tab, fn) => { (PLUGS[tab] = PLUGS[tab] || []).push(fn); }, plugged = tab => (PLUGS[tab] || []).flatMap(f => f(LENT) || []).filter(Boolean); let LENT = null;
@@ -471,32 +472,20 @@ function effects() {
 }
 
 // ======================================================================= Chords
-const ROOT = { I: 0, II: 1, III: 2, IV: 3, V: 4, VI: 5, VII: 6 };
-const chordName = ch => { const k = M.chordKeys(ch, S()); return k ? k[0].name + (M.CHORD_QUALITY_NAMES[ch.q] ?? '') : ch.deg; };
+const chordName = ch => window.S88ChordWhy.name(ch, S());
 const hearChord = async ch => { M.start(); const s = S(), ok = t => s.tracks[t] && s.tracks[t].mode === 0, t = ok(U.t) ? U.t : s.tracks.findIndex((_, i) => ok(i)); if (t < 0) return; const ns = await M.spell(ch, [], 48); (ns || []).forEach(n => heard(t, n, 85, 900)); };
-const keysPic = ch => { const on = new Set((M.chordKeys(ch, S()) || []).map(x => x.pc)), KB = window.S88Keybed, all = KB.lay(0, 11).keys, c = PAL[4]; return h('span', { 'aria-hidden': 'true', html: `<svg class="k" viewBox="0 0 98 40" preserveAspectRatio="none">${all.filter(k => !k.black).map(k => `<rect class="kb-w" x="${k.x * 98 + 0.5}" y="0.5" width="13" height="39" rx="2" fill="${on.has(k.n) ? c : '#fff'}" stroke="#bfc5c5"></rect>`).join('')}${all.filter(k => k.black).map(k => `<rect class="kb-b" x="${(k.x * 98).toFixed(2)}" y="0.5" width="${(k.w * 98).toFixed(2)}" height="${39 * KB.LONG}" rx="1.500" fill="${on.has(k.n) ? c : '#2b2e32'}"></rect>`).join('')}</svg>` }); };
-/** What a chord does where it stands, and what often follows it: choosing one of those writes the next chord. */
-function chordHelp(list, prog, at, put) {
-  const help = window.S88ChordHelp && window.S88ChordHelp.say(S(), { p: prog, i: at });
-  if (!help) return [];
-  const follow = next => {
-    const chord = { ...list[at], ...next };
-    put(list.map((old, i) => i === at + 1 ? chord : old));
-    hearChord(chord);
-  };
-  const last = at === list.length - 1;
-  return [{ head: msg(help.does, help.a) }, ...(last ? [] : help.next.map(next => ({ label: chordName(next), go: () => follow(next) })))];
-}
-/** the chords of the part in front, each a module, then what could come next and who follows */
-function chords() {
-  const s = S(), sc = sceneAt(U.k), i = s.progs.findIndex(p => p.id === (sc || {}).prog), pr = s.progs[Math.max(0, i)]; if (!pr) return [{ el: h('p', { class: 'none' }, msg('daw-this-song-has-no-chords-yet')), w: [4, 6, 99] }]; const out = [];
-  const at0 = ['progs', Math.max(0, i), 'chords'], list = pr.chords, uses = s.sections.filter((_, k) => (sceneAt(k) || {}).prog === pr.id).length, put = n => act('prog.chords', { p: at0[1], chords: n }), deg = list.length ? list[list.length - 1] : null;
-  list.forEach((ch, j) => out.push({ w: list.length > 6 ? [1, 2, 99] : [2, 2, 99], el: h('div', { class: 'card chord' }, h('button', { type: 'button', 'data-k': 'ch' + j, title: msg('daw-hear-it-or-change-it'), onclick: e => { hearChord(ch); const el = e.currentTarget, near = M.suggest(j ? [list[j - 1]] : [], s.key || 0, s.scale || 'MAJOR'); menu(el, [...chordHelp(list, at0[1], j, put), { head: msg('daw-goes-well-here') }, ...near.map(q => ({ label: chordName(q), on: q.deg === ch.deg && q.q === ch.q, go: () => { const n = { ...ch, deg: q.deg, q: q.q }; put(list.map((x, y) => y === j ? n : x)); hearChord(n); } })), { head: msg('daw-kind') }, h('div', { style: { display: 'grid', 'grid-template-columns': 'repeat(4,1fr)', gap: '3px', padding: '2px 6px 6px' } }, ['MAJ', 'MIN', '7', 'MAJ7', 'M7', 'SUS4', '9', 'DIM'].map(q => h('button', { type: 'button', class: 'pl-b' + (ch.q === q ? '' : ' pl-q'), onclick: () => { closeMenu(); const n = { ...ch, q }; put(list.map((x, y) => y === j ? n : x)); hearChord(n); } }, { MAJ: msg('daw-chord-major'), MIN: msg('daw-chord-minor') }[q] || M.CHORD_QUALITY_NAMES[q])))], { label: msg('daw-chord') }); } }, chordName(ch)), keysPic(ch),
-    h('div', { class: 'row' }, h('button', { type: 'button', class: 'pl-b pl-q', style: { 'min-height': '28px', padding: '0 6px !important' }, title: msg('daw-how-long-it-lasts'), onclick: e => menu(e.currentTarget, [2, 4, 8, 16].map(b => ({ label: msg('daw-beats', { value: b }), on: ch.beats === b, go: () => act('chord.beats', { p: at0[1], i: j, beats: b }) }))) }, msg('daw-beats', { value: ch.beats })), list.length > 1 && h('button', { type: 'button', class: 'pl-b pl-q', style: { 'min-height': '28px' }, 'aria-label': msg('daw-remove-chord', { chord: chordName(ch) }), onclick: () => act('chord.remove', { p: at0[1], i: j }) }, icon('close', 13)))) }));
-  out.push({ id: 'next', name: msg('daw-next'), sections: [{ w: [2, 2, 2], body: h('div', { class: 'g-list' }, M.suggest(deg ? [deg] : [], s.key || 0, s.scale || 'MAJOR').slice(0, 4).map(q => h('button', { type: 'button', class: 'pl-b', onclick: () => { put(list.concat({ ...q, beats: deg ? deg.beats : 4 })); hearChord(q); } }, icon('plus', 14), chordName(q)))) }] });
-  const f = s.tracks.map((tr, t) => ({ tr, t })).filter(x => x.tr.mode !== 3 && x.tr.mode !== 4), no = f.filter(x => (x.tr.follow || 'DEGREE') === 'OFF');
-  out.push({ id: 'follow', name: msg('daw-where-they-play'), sections: [{ fits: true, w: [3, 3, 3], body: h('div', { class: 'g-list words' }, h('p', null, uses > 1 ? msg('daw-these-chords-play-in-places', { count: uses }) : msg('daw-these-chords-play-in', { part: secName(U.k) })), f.length - no.length ? h('p', null, msg('daw-they-move', { name: window.S88L10n.list(f.filter(x => !no.includes(x)).map(x => nice(x.tr.name))) })) : h('p', null, msg('daw-no-sound-follows-them-yet')), no.length > 0 && h('button', { type: 'button', class: 'pl-b', title: no.map(x => nice(x.tr.name)).join(', '), onclick: () => C.exec('follow.adopt') }, msg('daw-make-every-sound-follow')),
-    uses > 1 && h('button', { type: 'button', class: 'pl-b', onclick: () => { const own = 'own' + performance.now(); if (s.sections.filter(x => x.scene === sc.id).length > 1 && !act('section.unlink', { k: U.k }, own)) return; if (act('scene.newProg', { k: E.sceneIndex(S(), S().sections[U.k].scene), open: false }, own)) say(msg('daw-only-changes-now', { part: secName(U.k) })); } }, msg('daw-different-chords-for', { part: secName(U.k) }))) }] }); return out;
+/** the chords of the part in front: the editor that is also a room (ui/room-harmony.js). It is made once, and drawn again as the page is */
+const desks = new WeakMap();
+function chords(box) {
+  const desk = desks.get(box);
+  if (desk && desk.el.parentNode === box) return void desk.view?.paint();
+  const el = h('div', { class: 'body nroom r-harmony', 'data-scroll': 'chords' }), mine = { el, view: null };
+  desks.set(box, mine);
+  box.replaceChildren(el);
+  window.S88Rooms.mount('room:harmony', el, LENT).then(view => { mine.view = view; view.paint?.(); }, error => {
+    console.error(error);
+    el.replaceChildren(h('p', { class: 'rnone' }, String(error.message || error)));
+  });
 }
 
 // ======================================================================= Mix
@@ -705,7 +694,7 @@ const meterMenu = el => {
   ...theoryDoor('rhythm', msg('theory-more-rhythms'))], { label: msg('meter-title') });
 };
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
+const helpers = () => ({ balance, zoomFor, wideOf, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, lendBar, inHand: () => inHand, undo, barNow, where: () => playing() ? barNow() : at, seen: () => { seen(); }, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, putEffect, effectMenu, sharedMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

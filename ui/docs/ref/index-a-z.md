@@ -269,7 +269,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chord qualities](ref-chords.md)
 - [Chord sequence](../song-format.md#chord-sequence), The song format
 - [Chord symbols](../spl-notation.md#chord-symbols), Notation in strings
-- [Chords](ref-controls.md#chords), Controls
+- [Chords](ref-keys.md#chords), Keyboard shortcuts
 - [Chords and tuning](../limits.md#chords-and-tuning), Limits
 - [Chords and voices](../chords.md)
 - [Chords from symbols](../spl-cookbook.md#chords-from-symbols), Recipes
@@ -612,6 +612,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Installing STELLATE as an app](../setting-up.md#installing-stellate-as-an-app), Setting up
 - [Installing STELLATE on the Home Screen](../phone.md#installing-stellate-on-the-home-screen), STELLATE on a phone
 - [Instruments and voices](../engineering.md#instruments-and-voices), Engineering notes
+- [Inversions](../chords.md#inversions), Chords and voices
 - [Isolation and limits](../spl-tests.md#isolation-and-limits), Tests
 
 ## J
@@ -784,6 +785,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [More and Less](../making-changes.md#more-and-less), Making changes
 - [MORE THAN 5000 COMMANDS](../spl-errors.md#more-than-5000-commands), Error messages
 - [MORE THAN 50000000 STEPS](../spl-errors.md#more-than-50000000-steps), Error messages
+- [More than one voice](../song-format.md#more-than-one-voice), The song format
+- [More than one voice](../voices.md#more-than-one-voice), Voices and lyrics
 - [MORE THAN WANTED](../spl-errors.md#more-than-wanted), Error messages
 - [Morph](../song-format.md#morph), The song format
 - [MOTH](ref-inserts.md#moth), Insert effects
@@ -1255,9 +1258,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The cabinet-systems library](lib-cabinet-systems.md)
 - [The cells of this chapter](../filters.md#the-cells-of-this-chapter), Filters
 - [The changes library](lib-changes.md)
-- [The Chords room](../chords.md#the-chords-room), Chords and voices
-- [The Chords room](ref-controls.md#the-chords-room), Controls
-- [The Chords room](ref-keys.md#the-chords-room), Keyboard shortcuts
+- [The chord editor](ref-controls.md#the-chord-editor), Controls
 - [The classics library](lib-classics.md)
 - [The clock shop](../clocks.md)
 - [The clockwork drum machine](../studios.md#the-clockwork-drum-machine), Studios and rooms
@@ -1402,6 +1403,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The rhythm library](lib-rhythm.md)
 - [The river-form library](lib-river-form.md)
 - [The room library](lib-room.md)
+- [The row of chords](../chords.md#the-row-of-chords), Chords and voices
 - [The rows](../timeline.md#the-rows), Arranging a song
 - [The rules](../counterpoint.md#the-rules), Counterpoint
 - [The rules library](lib-rules.md)
@@ -1519,6 +1521,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Two rates in one effect](../effects.md#two-rates-in-one-effect), The effect block
 - [Two sections](../spl-cookbook.md#two-sections), Recipes
 - [Types and values](../spl-types.md)
+- [Typing under the notes](../voices.md#typing-under-the-notes), Voices and lyrics
 
 ## U
 
@@ -1633,6 +1636,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Which reader takes which form](../spl-notation.md#which-reader-takes-which-form), Notation in strings
 - [While](../spl-statements.md#while), Statements
 - [Whole instruments](../racks.md#whole-instruments), Modular racks
+- [Why a chord could come next](../chords.md#why-a-chord-could-come-next), Chords and voices
 - [WIDER](ref-inserts.md#wider), Insert effects
 - [Wider and narrower bars](../timeline.md#wider-and-narrower-bars), Arranging a song
 - [WILD](ref-operators.md#wild), Operators

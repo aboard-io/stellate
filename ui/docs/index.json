@@ -286,16 +286,24 @@
     "text": "Purpose"
    },
    {
+    "id": "the-row-of-chords",
+    "text": "The row of chords"
+   },
+   {
     "id": "the-editor-chords",
     "text": "The editor Chords"
    },
    {
-    "id": "the-chords-room",
-    "text": "The Chords room"
+    "id": "why-a-chord-could-come-next",
+    "text": "Why a chord could come next"
    },
    {
     "id": "writing-a-progression",
     "text": "Writing a progression"
+   },
+   {
+    "id": "inversions",
+    "text": "Inversions"
    },
    {
     "id": "changing-the-key",
@@ -2830,6 +2838,15 @@
    {
     "id": "adding-a-voice-and-its-words",
     "text": "Adding a voice and its words"
+   },
+   {
+    "id": "typing-under-the-notes",
+    "text": "Typing under the notes",
+    "sub": 1
+   },
+   {
+    "id": "more-than-one-voice",
+    "text": "More than one voice"
    },
    {
     "id": "changing-the-singer",
@@ -14092,7 +14109,7 @@
   "group": "Commands",
   "number": "7.107",
   "path": "ref/cmd-chord",
-  "cells": 43,
+  "cells": 45,
   "heads": [
    {
     "id": "chord-add",
@@ -14125,6 +14142,10 @@
    {
     "id": "chord-inv",
     "text": "chord.inv"
+   },
+   {
+    "id": "chord-invert",
+    "text": "chord.invert"
    },
    {
     "id": "chord-move",
@@ -14249,6 +14270,10 @@
    {
     "id": "prog-set-rename",
     "text": "prog.set.rename"
+   },
+   {
+    "id": "prog-smooth",
+    "text": "prog.smooth"
    },
    {
     "id": "prog-time",
@@ -21668,7 +21693,7 @@
   "group": "Commands",
   "number": "7.143",
   "path": "ref/cmd-words",
-  "cells": 6,
+  "cells": 9,
   "heads": [
    {
     "id": "words-edit",
@@ -21687,12 +21712,24 @@
     "text": "words.pron"
    },
    {
+    "id": "words-section",
+    "text": "words.section"
+   },
+   {
     "id": "words-set",
     "text": "words.set"
    },
    {
+    "id": "words-track",
+    "text": "words.track"
+   },
+   {
     "id": "words-unpron",
     "text": "words.unpron"
+   },
+   {
+    "id": "words-voices",
+    "text": "words.voices"
    },
    {
     "id": "related-topics",
@@ -23260,10 +23297,6 @@
     "text": "Effects"
    },
    {
-    "id": "chords",
-    "text": "Chords"
-   },
-   {
     "id": "mixer",
     "text": "Mixer"
    },
@@ -23308,8 +23341,8 @@
     "text": "The Recording room"
    },
    {
-    "id": "the-chords-room",
-    "text": "The Chords room"
+    "id": "the-chord-editor",
+    "text": "The chord editor"
    },
    {
     "id": "the-compose-room-from-a-genre",
@@ -23932,8 +23965,8 @@
     "text": "Playing from the keys"
    },
    {
-    "id": "the-chords-room",
-    "text": "The Chords room"
+    "id": "chords",
+    "text": "Chords"
    },
    {
     "id": "the-score-room",
@@ -24538,6 +24571,11 @@
    {
     "id": "place",
     "text": "Place",
+    "sub": 1
+   },
+   {
+    "id": "more-than-one-voice",
+    "text": "More than one voice",
     "sub": 1
    },
    {

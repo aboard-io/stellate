@@ -383,6 +383,7 @@ This index lists every function, library function, command and block word of SPL
 - [chord.dup](cmd-chord.md#chord-dup), Chord and progression commands
 - [chord.fifth](cmd-chord.md#chord-fifth), Chord and progression commands
 - [chord.inv](cmd-chord.md#chord-inv), Chord and progression commands
+- [chord.invert](cmd-chord.md#chord-invert), Chord and progression commands
 - [chord.move](cmd-chord.md#chord-move), Chord and progression commands
 - [chord.pedal](cmd-chord.md#chord-pedal), Chord and progression commands
 - [chord.q](cmd-chord.md#chord-q), Chord and progression commands
@@ -2339,6 +2340,7 @@ This index lists every function, library function, command and block word of SPL
 - [prog.set.keep](cmd-chord.md#prog-set-keep), Chord and progression commands
 - [prog.set.remove](cmd-chord.md#prog-set-remove), Chord and progression commands
 - [prog.set.rename](cmd-chord.md#prog-set-rename), Chord and progression commands
+- [prog.smooth](cmd-chord.md#prog-smooth), Chord and progression commands
 - [prog.time](cmd-chord.md#prog-time), Chord and progression commands
 - [prog.toArrange](cmd-chord.md#prog-toarrange), Chord and progression commands
 - [prog.transpose](cmd-chord.md#prog-transpose), Chord and progression commands
@@ -3643,8 +3645,11 @@ This index lists every function, library function, command and block word of SPL
 - [words.flow](cmd-words.md#words-flow), Lyric commands
 - [words.open](cmd-words.md#words-open), Lyric commands
 - [words.pron](cmd-words.md#words-pron), Lyric commands
+- [words.section](cmd-words.md#words-section), Lyric commands
 - [words.set](cmd-words.md#words-set), Lyric commands
+- [words.track](cmd-words.md#words-track), Lyric commands
 - [words.unpron](cmd-words.md#words-unpron), Lyric commands
+- [words.voices](cmd-words.md#words-voices), Lyric commands
 - [worn](lib-room.md#worn), The room library
 - [wrap](lib-cube.md#wrap), The cube library
 - [wrap_at](lib-lists.md#wrap-at), The lists library

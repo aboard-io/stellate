@@ -40,7 +40,6 @@ const PLACES = [
   ['sight', 'learn:sight', '.sr-piano .white', '.sr-piano .black'],
   ['playing', null, '.py-w', '.py-b', card('moves', 5)],
   ['zones', null, '.kb-w', '.kb-b', card('sound', 2)],
-  ['chord-cards', null, '.kb-w', '.kb-b', card('chords', 0)],
 ];
 /** what is there: each black key against the two white ones it stands between */
 const measure = (p, white, black, up) => p.evaluate(([white, black, up]) => {

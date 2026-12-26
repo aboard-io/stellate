@@ -143,17 +143,22 @@ Table: Playing from the keys
 | Z, X | Move the keys one octave down or up. |
 | `Q` to `I`, `A` to `K` | Play the pads, on a drum track. |
 
-## The Chords room
+## Chords
 
-These keys work on a chord.
+These keys work on a chord, in the row over the song and in the editor Chords.
 
-Table: The Chords room
+Table: Chords
 
 | Key | What it does |
 | --- | --- |
 | Left, Right | Choose the chord before or after. |
 | Alt-Left, Alt-Right | Move the chord. |
+| Shift-Left, Shift-Right | Make the chord shorter or longer by one beat. |
+| Up, Down | Turn the chord to its next inversion. |
+| Cmd-D or Ctrl-D | Copies the chord. |
+| + | Opens the chords that could come next. |
 | Delete | Takes the chord out. |
+| Enter | Plays the chord. In the row over the song, it opens the editor too. |
 | Up, Down on a voice | Move that note of the chord by one semitone, and with Shift by one octave. |
 | Arrows on an edge | Make the chord shorter or longer by one beat. |
 

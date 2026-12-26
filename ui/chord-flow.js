@@ -1,0 +1,181 @@
+// THE CHORDS ALONG TIME, IN THE HAND: what the row over the song (ui/daw-rows.js) and the flow at the top of the chord editor
+// (ui/room-harmony.js) have in common. Both show the chords of a part on its beats, and in both a chord is chosen, moved, made
+// longer, turned, copied, added to and taken out in the same way, by a hand, a finger or the keyboard. Every one of them is a
+// command, and one step to undo. The chord that is chosen is S88State.U.chords { p, sel }, so the two always agree.
+// Defines window.S88ChordFlow: a function of the page's helpers (g).
+(function (W) {
+'use strict';
+const msg = W.S88L10n.t, M = W.S88, A = W.S88App, H = W.S88Chords, Why = W.S88ChordWhy, P = W.S88Plain, { menu } = P;
+const S = () => M.song, chosen = W.S88State.U.chords, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const FAR = 6, TURN = 24; // px: how far a hand goes before it means it, and from one inversion to the next
+let gestures = 0;
+
+W.S88ChordFlow = g => {
+const { U, act, say } = g;
+
+// ======================================================================= the chords of a part
+/** the chords part K plays, and where. turns: they go round again before the part ends, so the last of them leads to the first */
+function of(k = U.k) {
+  const s = S(), scene = g.sceneAt(k) || {}, p = Math.max(0, s.progs.findIndex(x => x.id === scene.prog)), pr = s.progs[p];
+  const list = pr ? pr.chords : [], total = list.reduce((a, c) => a + (c.beats || 4), 0), room = s.sections[k] ? g.secBars(s.sections[k]) * 4 : total;
+  const shares = !pr ? [] : s.sections.map((_, j) => j).filter(j => { const id = (g.sceneAt(j) || {}).prog; return (s.progs.find(x => x.id === id) || s.progs[0]) === pr; });
+  return { k, p, pr, list, total, room, shares, turns: total > 0 && total < room };
+}
+/** which of them is chosen: the first, while the chosen one is of other chords */
+const at = c => chosen.p === c.p ? clamp(chosen.sel, 0, Math.max(0, c.list.length - 1)) : 0;
+const starts = list => list.map((_, i) => list.slice(0, i).reduce((a, c) => a + (c.beats || 4), 0));
+const name = ch => Why.name(ch, S());
+/** its inversion in words, and what its lowest note does there: "1st inversion, bass steps up to F". Nothing for a chord on its root */
+function turnOf(c, i) {
+  const ch = c.list[i]; if (!ch || ch.voicing || ch.bass || !ch.inv) return null;
+  const v = Why.inversions(c.list, S(), i, c).find(x => x.on);
+  return v ? { short: msg('harmony-turn-' + v.turn), brief: msg('harmony-turn-and-why', { turn: msg('harmony-turn-' + v.turn), why: msg(v.why.brief, v.why.a) }), v } : null;
+}
+
+// ======================================================================= hearing
+let next = 0;
+const sound = notes => { M.start(); A.hearNotes(notes, S()); };
+/** a chord as it lies among its neighbours */
+function hear(c, i) { clearTimeout(next); const v = H.voiced(c.list, S())[i]; if (v) sound(v.notes); }
+/** the chord before it, and then this one: a move is heard as a move */
+function hearMove(list, i, before) {
+  clearTimeout(next);
+  const V = H.voiced(list, S()); if (!V[i]) return;
+  if (!V[before]) return sound(V[i].notes);
+  sound(V[before].notes); next = setTimeout(() => sound(V[i].notes), 600);
+}
+
+// ======================================================================= what is said once it is done
+/** what an edit in the song's row does out of sight: a part that ends before its chords do, and the other parts that play them */
+function tell(c) {
+  if (c.total > c.room && c.list.length) return say(msg('chords-run-past', { part: g.secName(c.k), bars: c.room / 4, lost: c.total - c.room }));
+  if (c.shares.length > 1) say(msg('chords-changed-in', { count: c.shares.length, parts: W.S88L10n.list([...new Set(c.shares.map(g.secName))]) }));
+}
+
+// ======================================================================= the edits
+/** chosen, and heard */
+function pick(k, i, quiet) {
+  const c = of(k); if (!c.list[i]) return;
+  U.k = k; A.U.arrange.at = k; Object.assign(chosen, { p: c.p, sel: i });
+  if (!quiet) hear(c, i);
+  g.paint();
+}
+function remove(k, i) {
+  const c = of(k);
+  if (c.list.length < 2) return say(msg('chords-one-is-left'));
+  Object.assign(chosen, { p: c.p }); act('chord.remove', { p: c.p, i });
+}
+const beats = (k, i, n, id) => { const c = of(k), now = c.list[i]?.beats || 4, to = clamp(Math.round(n), 1, 64); Object.assign(chosen, { p: c.p, sel: i }); return to !== now && act('chord.beats', { p: c.p, i, beats: to }, id); };
+const move = (k, i, to, id) => { const c = of(k); if (to < 0 || to >= c.list.length || to === i) return false; Object.assign(chosen, { p: c.p }); return act('chord.move', { p: c.p, i, to }, id); };
+const copy = (k, i, id) => { const c = of(k); Object.assign(chosen, { p: c.p }); return act('chord.dup', { p: c.p, i }, id); };
+/** one step up or down through the inversions there are. Silent at either end: there is no more */
+function turn(k, i, d, id) {
+  const c = of(k); Object.assign(chosen, { p: c.p, sel: i });
+  return W.S88C.when('chord.invert', { p: c.p, i, d }) && act('chord.invert', { p: c.p, i, d }, id);
+}
+/** a chord put after I, as long as that one, and heard after it */
+function add(k, i, ch) {
+  const c = of(k), from = c.list[i];
+  Object.assign(chosen, { p: c.p }); if (!act('chord.add', { p: c.p, i: from ? i : -1, chord: { ...ch, beats: from ? from.beats : 4 } })) return;
+  hearMove(of(k).list, from ? i + 1 : 0, from ? i : -1);
+}
+/** these chords for this part alone: the others keep theirs */
+function own(k) {
+  const s = S(), E = W.S88Edits, sc = g.sceneAt(k) || {}, id = 'own' + (++gestures), i = at(of(k));
+  if (s.sections.filter(x => x.scene === sc.id).length > 1 && !act('section.unlink', { k }, id)) return;
+  if (!act('scene.newProg', { k: E.sceneIndex(S(), S().sections[k].scene), open: false }, id)) return;
+  Object.assign(chosen, { p: of(k).p, sel: i });
+  say(msg('harmony-only-changes-now', { part: g.secName(k) })); g.paint();
+}
+
+// ======================================================================= menus
+/** what a menu hangs from, found again when the page was drawn since */
+const still = el => el.isConnected ? el : document.querySelector(`[data-k="${CSS.escape(el.dataset.k)}"]`) || document.body;
+/** chords to put after this one, each with its reason in a few words */
+function adding(el, k, i) {
+  const c = of(k), l = Why.offers(c.list, S(), c.list.length ? i : -1, c);
+  menu(el, [{ head: c.list[i] ? msg('chords-after', { chord: name(c.list[i]) }) : msg('harmony-to-start') }, ...l.map(f => ({ label: f.name, note: msg(f.why.head, f.why.a), go: () => add(k, i, f.chord) }))], { label: msg('chords-add') });
+}
+/** all that can be done with a chord. open: the editor at it, where it is not already there */
+function actions(el, k, i, open) {
+  const c = of(k), ch = c.list[i]; if (!ch) return;
+  pick(k, i, true);
+  const inv = Why.inversions(c.list, S(), i, c), on = inv.findIndex(v => v.on), far = v => v && { note: v.name + (v.best ? ', ' + msg('harmony-leads-best') : '') };
+  const done = f => () => { f(); tell(of(k)); };
+  menu(still(el), [{ head: msg('chords-in', { chord: name(ch), part: g.secName(k) }) },
+    { label: msg('chords-hear'), go: () => hear(of(k), i) },
+    open && { label: msg('chords-edit'), go: open },
+    { label: msg('chords-add-after'), note: '\u2026', go: () => adding(still(el), k, i) },
+    { label: msg('chords-copy'), go: done(() => copy(k, i)) }, '-',
+    { label: msg('chords-earlier'), off: !i, go: done(() => move(k, i, i - 1)) }, { label: msg('chords-later'), off: i === c.list.length - 1, go: done(() => move(k, i, i + 1)) },
+    { label: msg('chords-longer'), note: msg('count-beats', { count: (ch.beats || 4) + 1 }), go: done(() => beats(k, i, (ch.beats || 4) + 1)) },
+    { label: msg('chords-shorter'), off: (ch.beats || 4) < 2, note: (ch.beats || 4) > 1 ? msg('count-beats', { count: ch.beats - 1 }) : null, go: done(() => beats(k, i, ch.beats - 1)) },
+    { label: msg('chords-turn-up'), off: on >= 0 && !inv[on + 1], ...far(inv[on + 1]), go: done(() => turn(k, i, 1)) },
+    { label: msg('chords-turn-down'), off: on === 0, ...far(on > 0 && inv[on - 1]), go: done(() => turn(k, i, -1)) },
+    '-', { label: msg('app-remove'), bad: true, off: c.list.length < 2, go: done(() => remove(k, i)) },
+    c.shares.length > 1 && { label: msg('harmony-different-chords-for', { part: g.secName(k) }), go: () => own(k) }], { label: name(ch) });
+}
+
+// ======================================================================= the keyboard, on a chord that has it
+/** Left and Right go along the chords: with Alt they carry the chord, with Shift they set its length. Up and Down turn it.
+ *  o: { focus(i), enter(), tell } focus: the chord to stand on next. Whether the key was one of these */
+function keys(ev, k, i, o) {
+  const side = { ArrowLeft: -1, ArrowRight: 1 }[ev.key], rise = { ArrowUp: 1, ArrowDown: -1 }[ev.key], c = of(k), mod = ev.metaKey || ev.ctrlKey;
+  let to = i;
+  if (side && !mod) {
+    if (ev.shiftKey) beats(k, i, (c.list[i].beats || 4) + side, 'len' + c.p + '.' + i);
+    else { to = clamp(i + side, 0, c.list.length - 1); if (to !== i) ev.altKey ? move(k, i, to) : pick(k, to); }
+  } else if (rise && !mod && !ev.altKey) turn(k, i, rise);
+  else if (ev.key === 'Delete' || ev.key === 'Backspace') { remove(k, i); to = Math.min(i, of(k).list.length - 1); }
+  else if (mod && ev.key.toLowerCase() === 'd') { copy(k, i); to = i + 1; }
+  else if (ev.key === '+' || ev.key === '=' && !mod) adding(ev.currentTarget, k, i);
+  else if (ev.key === 'Enter' || ev.key === ' ') (o.enter || (() => pick(k, i)))();
+  else return false;
+  ev.preventDefault(); ev.stopPropagation();
+  if (o.tell && of(k).list !== c.list) tell(of(k));
+  if (ev.key !== '+' && ev.key !== '=') o.focus?.(to);
+  return true;
+}
+
+// ======================================================================= the hand
+/** Which way the hand goes says what it does: along, the chord goes to another place (with Alt, a copy of it does); up or down, it is
+ *  turned, one inversion at a time. view: { beat(x) beats from the first chord, redraw(), turns, tell }
+ *  @returns {{ far: boolean }} whether it went anywhere, for the press that comes after */
+function body(ev, k, i, view) {
+  const was = { far: false }, id = 'chord' + (++gestures), x0 = ev.clientX, y0 = ev.clientY, copies = ev.altKey, grip = view.beat(ev.clientX) - starts(of(k).list)[i];
+  let way = '', here = i, turns = 0;
+  const go = q => {
+    const dx = q.clientX - x0, dy = q.clientY - y0;
+    if (!way) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < FAR) return;
+      way = view.turns === false || Math.abs(dx) >= Math.abs(dy) ? 'along' : 'round'; was.far = true; P.dragging = true;
+      const c = of(k); Object.assign(chosen, { p: c.p, sel: i });
+      if (way === 'along' && copies && copy(k, i, id)) here = i + 1;
+    }
+    if (way === 'round') {
+      const want = Math.round(-dy / TURN); let moved = false;
+      while (turns !== want) { const d = want > turns ? 1 : -1; if (!turn(k, i, d, id)) break; turns += d; moved = true; }
+      if (moved) view.redraw();
+      return;
+    }
+    // (to the place that begins nearest to where the hand holds its beginning, among the others as they lie without it: so it
+    // never jumps back and forth between two of different lengths)
+    const { list } = of(k), others = list.filter((_, j) => j !== here), ends = [...starts(others), others.reduce((a, c) => a + (c.beats || 4), 0)], begins = view.beat(q.clientX) - grip;
+    const to = ends.reduce((best, b, j) => Math.abs(b - begins) < Math.abs(ends[best] - begins) ? j : best, 0);
+    if (to !== here && move(k, here, to, id)) { here = to; view.redraw(); }
+  };
+  // (a press that went nowhere draws nothing: the click that comes after it still finds what was pressed)
+  const over = () => { if (!way) return; setTimeout(() => { was.far = false; }, 0); if (view.tell) tell(of(k)); g.paint(); };
+  W.S88Hold.start(ev, { move: go, end: over, cancel: () => { if (!way) return; Object.assign(chosen, { sel: i }); view.redraw(); g.paint(); }, waits: true });
+  return was;
+}
+/** its right edge: how long it lasts. What comes after it goes later */
+function edge(ev, k, i, view) {
+  const id = 'edge' + (++gestures), c = of(k), from = c.list[i].beats || 4, x0 = ev.clientX, wide = view.wide();
+  Object.assign(chosen, { p: c.p, sel: i });
+  W.S88Hold.start(ev, { move: q => { if (beats(k, i, from + (q.clientX - x0) / wide, id)) view.redraw(); }, end: () => { if (view.tell && (of(k).list[i].beats || 4) !== from) tell(of(k)); g.paint(); }, cancel: () => { view.redraw(); g.paint(); } });
+}
+
+return { of, at, starts, name, turnOf, hear, hearMove, pick, remove, beats, move, copy, turn, add, own, adding, actions, keys, body, edge, tell, chosen };
+};
+})(/** @type {any} */ (window));

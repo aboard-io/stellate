@@ -167,18 +167,45 @@ H.pedalAt = (chords, i) => {
   return null;
 };
 // each chord as it sounds: its own notes (voice-led from the last, or its voicing), the root added below (addBass),
-// the pedal under it, and whether its voicing is the composer's (mine) or the voice leading's (AUTO)
-H.voiced = (chords, s) => { let near = 60;
-  return chords.map((ch, i) => {
-    const own = ownNotes(ch, s, near), tones = own || spellAuto(ch, s, near);
-    near = tones.reduce((a, b) => a + b, 0) / Math.max(1, tones.length);
+// the pedal under it, and whether its voicing is the composer's (mine) or the voice leading's (AUTO).
+// The bass goes to its nearest place, and the notes over it stay about the middle of the keyboard: led only from the
+// chord before, a long sequence sank by an octave every few chords
+const LOW = 33, FIRST_LOW = 38, TOP_LOW = 44; // the lowest a bass goes, the lowest a first root goes, and the highest place it is looked for from
+const MID = 60, MID_LOW = 57, MID_HIGH = 65;  // about where the notes over the bass lie, and how far that wanders
+const average = (/** @type {number[]} */ l) => l.reduce((a, b) => a + b, 0) / Math.max(1, l.length);
+/** @param {ChordLike} ch @param {KeyScale} s @param {number} mid @param {number | null} bass the bass before it */
+const spellNext = (ch, s, mid, bass) => {
+  if (!M.spellChord) return spellAuto(ch, s, mid);
+  // (the nearest of a name: from five semitones under the bass before it to six over)
+  // The first chord has its root lowest of all, and its inversions over that, as they are counted
+  const low = bass == null ? FIRST_LOW + (ch.bass ? 0 : mod(soundingRoot(ch, s) - FIRST_LOW, 12)) : Math.max(LOW, Math.min(TOP_LOW, bass - 5));
+  return M.spellChord(ch, [mid], low, s.key || 0, s.scale || 'MAJOR');
+};
+/** where the bass of a chord goes from the bass before it */
+H.nextBass = (ch, s, bass) => spellNext(ch, s, MID, bass)[0];
+H.voiced = (chords, s) => {
+  let mid = MID, /** @type {number | null} */ last = null;
+  const out = chords.map(ch => {
+    const own = ownNotes(ch, s, mid), tones = own || spellNext(ch, s, mid, last);
+    if (tones.length > 1) mid = Math.max(MID_LOW, Math.min(MID_HIGH, average(tones.slice(1))));
+    if (tones.length) last = tones[0];
     const all = tones.slice();
     /** @type {{ tones: number[], notes: number[], mine: boolean, bass: number | null, pedal: number | null, pedalFrom: number }} */
     const v = { tones, notes: all, mine: !!own, bass: null, pedal: null, pedalFrom: -1 };
     if (ch.addBass && all.length) { v.bass = Math.max(0, below(all, soundingRoot(ch, s))); all.unshift(v.bass); }
-    const pd = H.pedalAt(chords, i);
-    if (pd && all.length) { const pc = H.rootPc({ root: pd.note }, s); if (pc >= 0) { v.pedal = Math.max(0, below(all, pc)); v.pedalFrom = pd.from; all.unshift(v.pedal); } }
-    return v; }); };
+    return v;
+  });
+  // a held bass is one note, so it lies under every chord it is held under
+  out.forEach((v, i) => {
+    const pd = H.pedalAt(chords, i), pc = pd && v.notes.length ? H.rootPc({ root: pd.note }, s) : -1;
+    if (!pd || pc < 0) return;
+    const run = out.slice(pd.from, pd.from + pd.span).filter((w, j) => H.pedalAt(chords, pd.from + j)?.from === pd.from);
+    v.pedalFrom = pd.from;
+    v.pedal = Math.max(0, below(run.flatMap(w => w.bass == null ? w.tones : [w.bass, ...w.tones]), pc));
+  });
+  out.forEach(v => { if (v.pedal != null) v.notes.unshift(v.pedal); });
+  return out;
+};
 H.voiceLead = (chords, s) => H.voiced(chords, s).map(v => v.notes);
 // notes dragged on VOICES (MIDI, the pedal and an added root left out) as the chord keeps them: an inversion when they
 // are the chord's tones in close position (each once, inside an octave: {inv, voicing: null}), else the notes

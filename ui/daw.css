@@ -78,7 +78,18 @@ body.pl { background: var(--pl-ground) }
 .say.alone button { pointer-events: auto }
 
 .xrow { position: relative }
-.pl .chd { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, #000); font-size: 12px; font-weight: 600; padding: 0; overflow: hidden; white-space: nowrap; border-inline-start: 3px solid var(--c) } .pl .chd:hover { background: color-mix(in srgb, var(--c) 38%, #fff) }
+.pl .chd { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: color-mix(in srgb, var(--c) 20%, #fff); color: color-mix(in srgb, var(--c) 55%, #000); font-size: 12px; font-weight: 600; padding: 0; overflow: hidden; white-space: nowrap; border-inline-start: 3px solid var(--c) }
+.pl .chd:hover { background: color-mix(in srgb, var(--c) 38%, #fff) }
+.pl .chd.on { background: var(--c); color: #fff }
+.pl .chd-n { position: absolute; inset: 0; padding: 0; color: inherit; font: inherit; text-align: center; user-select: none; -webkit-user-select: none }
+/* (the part ends before this chord does) */
+.pl .chd.cut { border-inline-end: 3px solid #b3260a }
+/* (its way out and its edge are there when a hand is on it, and stay on the one that is chosen) */
+.pl .chd-x { position: absolute; right: 9px; top: 0; bottom: 0; width: 18px; padding: 0; display: grid; place-items: center; color: inherit; opacity: 0 }
+.chd-e { position: absolute; right: 0; top: 0; bottom: 0; width: 9px; cursor: ew-resize; opacity: 0; background: linear-gradient(currentColor, currentColor) center / 2px 60% no-repeat }
+.chd:is(:hover, .on, :focus-within) :is(.chd-x, .chd-e) { opacity: .8 }
+.pl .chd-x:hover { opacity: 1; background: rgba(255, 255, 255, .3) }
+@media (pointer: coarse) { .pl .chd:not(.on) :is(.chd-x, .chd-e) { display: none } .pl .chd-x { right: 24px; width: 36px } .chd-e { width: 24px } }
 .pl .trn { position: absolute; top: 3px; bottom: 3px; border-radius: 6px; background: linear-gradient(90deg, #aab1b2, var(--pl-ink)); color: #fff; font-size: 12px; font-weight: 600; padding: 0 6px; text-align: end; white-space: nowrap; display: flex; justify-content: flex-end; align-items: center } .trn span { overflow: visible; } .pl .trn .out { position: absolute; right: calc(100% + 5px); color: var(--pl-ink) } .trn .out.two { white-space: normal; overflow-wrap: normal; word-break: normal; width: min-content; font-size: 12px; line-height: 1 }
 .pl .chd.many { background: #f7f8f8; border-inline-start: 0; color: var(--pl-soft); text-align: start; padding: 0 6px; white-space: pre } .pl .chd.many:hover { background: #fff; color: var(--pl-ink) }
 

@@ -316,8 +316,8 @@
    ]
   },
   {
-   "title": "The Chords room",
-   "about": "These keys work on a chord.",
+   "title": "Chords",
+   "about": "These keys work on a chord, in the row over the song and in the editor Chords.",
    "keys": [
     [
      "Left, Right",
@@ -328,8 +328,28 @@
      "Move the chord."
     ],
     [
+     "Shift-Left, Shift-Right",
+     "Make the chord shorter or longer by one beat."
+    ],
+    [
+     "Up, Down",
+     "Turn the chord to its next inversion."
+    ],
+    [
+     "Cmd-D or Ctrl-D",
+     "Copies the chord."
+    ],
+    [
+     "+",
+     "Opens the chords that could come next."
+    ],
+    [
      "Delete",
      "Takes the chord out."
+    ],
+    [
+     "Enter",
+     "Plays the chord. In the row over the song, it opens the editor too."
     ],
     [
      "Up, Down on a voice",

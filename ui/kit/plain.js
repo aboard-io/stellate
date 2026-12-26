@@ -26,6 +26,7 @@ const ICONS = {
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
   power: 'M12 3v9M7.200 6.600a7.500 7.500 0 1 0 9.600 0', left: 'M20 12H5M11 6l-6 6 6 6', right: 'M4 12h15M13 6l6 6-6 6', over: 'M12 20V5M6 11l6-6 6 6', under: 'M12 4v15M6 13l6 6 6-6',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
+  play: 'M8 5l11 7-11 7z', copy: 'M9 9h11v11H9zM5 15V4h11',
   fwd: 'M9 6l6 6-6 6', back1: 'M15 6l-6 6 6 6', close: 'M6 6l12 12M18 6L6 18', more: 'M5 12h.01M12 12h.01M19 12h.01', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
   curve: 'M3 17c5 0 5-10 10-10s4 6 8 6', rows: 'M4 6h16M4 12h16M4 18h9', side: 'M4 5h16v14H4zM9.500 5v14', dock: 'M4 5h16v14H4zM4 14h16', whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', metro: 'M9 4h6l4 16H5zM12 15l6-9',
   mixer: 'M6 4v16M12 4v16M18 4v16M4 9h4M10 15h4M16 7h4', zoomout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6', zoomin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5M8 11h6M11 8v6',
@@ -196,12 +197,13 @@ const knob = o => range(o), slider = o => range({ thin: true, bare: true, ...o }
 const choice = (label, items, now, pick) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, t)));
 
 /** WHAT A MODULE CAN HAVE DONE TO IT, always in sight and in the same order: on or off, earlier, later, taken out. o: { id, name, on,
- *  power(), earlier(), later(), remove(), first, last, down: the modules lie under each other } */
+ *  power(), earlier(), later(), copy(), remove(), first, last, down: the modules lie under each other } */
 const tools = o => {
   const one = (what, sign, label, go, more) => go && h('button', { type: 'button', class: 'pl-b pl-q pl-tool', 'data-k': o.id + '.' + what, 'aria-label': label, title: label, onclick: go, ...more }, icon(sign, 16));
   return [one('on', 'power', msg('fxface-switch', { name: o.name }), o.power, { class: 'pl-b pl-q pl-tool power', 'aria-pressed': String(!!o.on) }),
     one('earlier', o.down ? 'over' : 'left', msg('kit-move-earlier', { name: o.name }), o.earlier, { disabled: !!o.first }),
     one('later', o.down ? 'under' : 'right', msg('kit-move-later', { name: o.name }), o.later, { disabled: !!o.last }),
+    one('copy', 'copy', msg('kit-copy', { name: o.name }), o.copy),
     one('remove', 'close', msg('fxface-remove', { name: o.name }), o.remove)].filter(Boolean);
 };
 

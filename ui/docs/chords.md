@@ -10,71 +10,106 @@ Use a progression to choose the harmony of a part of the song: which chords play
 
 To write the notes of a chord part yourself, use [the note editor](notes.md) or the cells on this page. To write two or more tunes that sound together, use [counterpoint](counterpoint.md).
 
+## The row of chords
+
+The song shows its chords in a row under the names of the parts. When there is room, each chord is a block as long as it sounds. When there is not, the row has only names. Press the magnifying glass with a plus to make the bars wider.
+
+Table: What you can do with a chord in the row
+
+| Action | With a hand | With the keyboard |
+| --- | --- | --- |
+| Hear it, and open the editor at it | Press it. | Enter |
+| Make it longer or shorter | Drag its right edge. | Shift and the left or right arrow |
+| Move it | Drag it along. | Alt and the left or right arrow |
+| Copy it | Hold Alt, and drag it along. | Ctrl and D, or Command and D on a Mac |
+| Turn it to its next [inversion](#inversions) | Drag it up or down. | The up and down arrows |
+| Add a chord after it | Press the right button, then **Add a chord after it**. | + |
+| Remove it | Press the cross on it. | Delete |
+
+The right button opens a menu with all of these. On a phone, hold a finger on the chord. The arrows alone go from chord to chord.
+
+Each of these is one step for **Undo**. A part keeps at least one chord.
+
 ## The editor Chords
 
-The song shows its chords under the names of the parts. A click on one opens the editor **Chords**, which has the chords of the chosen part, one card for each. **Chords** is also in the menu that the name of the song opens.
+![The chord editor: 1 the part, 2 the key, 3 the scale, 4 plays the chords round, 5 turns the chords so that the bass moves little, 6 shows the notes, 7 ready progressions, 8 the chords, 9 adds a chord, 10 the chosen chord, 11 what a press on a chord does, 12 a chord that could come next, 13 the chords that fit](img/chords-window.png)
 
-A click on a card plays the chord. **Next** has chords that often follow the last one, and a click adds one. **Where they play** says how many parts use these chords, and which tracks move with them.
+A press on a chord in the row opens the editor under the song. For more room, choose **Fill the window** in the menu with three dots. The [Chords room](#room:harmony/in) is the same editor.
 
-**All the chords** opens the Chords room, which has everything else.
+The chords of the part stand along the top. You can do the same things with them there as in the row over the song. Below them is the chosen chord, and beside it the chords that could follow. Two pictures of all the other chords come after those.
 
-## The Chords room
-
-![The Chords room: 1 the part, 2 the key, 3 the scale, 4 plays the chords round, 5 ready progressions, 6 a chord, 7 its length, 8 the notes of each chord, 9 what a click on a chord does, 10 the circle of fifths, 11 the lattice, 12 the chords that fit, 13 the chosen chord](img/chords-window.png)
-
-The chords of the part stand in a row at the top, with their notes as lines under them. Below are three pictures of all the other chords. The blue ones belong to the progression, and the pale yellow ones to the key.
-
-On the circle, the outer ring has the major chords and the ring inside it the minor chords. A neighbour is a fifth away. On the lattice, each corner is a note and each triangle is a chord of three of them. Two triangles that share a side share two notes.
-
-Table: The controls of the Chords room
+Table: The controls of the editor
 
 | Control | Function |
 | --- | --- |
 | **Hear them round** | Plays the chords round and round, without the song. |
+| **Smooth voices** | Turns the chords so that the bass moves as little as it can, and says which ones it turned. The first chord stays as it is, and so does a chord with a bass note of its own. |
+| **Notes** | Shows every note of each chord as a line, and where it goes in the next chord. |
 | **Known progressions** | Puts a well-known progression in place of the chords, such as a 12-bar blues. |
 | **Different chords for** and the name of the part | Gives the part its own copy of the chords. It is there while other parts use them too. |
-| **Hears it**, **Changes** the chord, **Adds it after** | Chooses what a click on a chord in the three pictures does. |
-| **Kind** | Sets the kind of chord, such as **Major 7** or **Sus 4**. [The chord qualities](ref/ref-chords.md) says what each one is. |
+| **Length** | Sets how long the chord lasts, in beats. |
 | **Lowest note** | Sets the inversion: which note of the chord is lowest. |
-| **Bass** | Puts another note under the chord. |
+| **Kind** | Sets the kind of chord, such as **Major 7** or **Sus 4**. [The chord qualities](ref/ref-chords.md) says what each one is. |
+| **Another note below** | Puts a note under the chord that need not be one of its own. |
 | **Held under the rest** | Holds one low note under this chord and those after it: a pedal. |
 | **Root below** | Adds the root an octave lower. |
-| **Repeat it** | Puts a copy after the chord. |
 
-The line under the name of the chosen chord says which of its notes are outside the key, and how far the notes move to the next chord.
+On a phone, the key, the scale, **Smooth voices**, **Notes** and **Known progressions** are in the menu with three dots.
+
+If the chords are longer than the part, the editor says how many beats are not heard, and a red line shows where the part ends. If they are shorter, they go round again.
+
+## Why a chord could come next
+
+**What could come next** offers up to seven chords. They are not all of one sort: each has a word for its effect.
+
+- **Home** comes to rest.
+- **Move on** goes to another place in the key.
+- **Tension** makes you wait for a chord that is not there yet.
+- **Surprise** brings in notes from outside the key.
+- **Colour** keeps most of what sounds now, and changes the light on it.
+
+Under the name of the chord is the reason for the move. After C, the chord Am7 has "Keep the sound of C": all the notes of C are still there, and A joins them. The small line at the foot says which notes stay, which ones move and how far, and what the bass does.
+
+A name with a stroke, such as G7/B, is offered with another note lowest, because the bass then leads better to the chord after it. The card says how.
+
+Press the triangle to hear the move without a change to the song. Press the card to add the chord. **Change** and the name of the chord makes the card replace the chosen chord. **Only hear it** makes every press harmless.
 
 ## Writing a progression
 
 To write a progression for one part:
 
-1. Open the [Chords room](#room:harmony/in).
-2. Choose the part in the first menu.
-3. Press **Different chords for** that part, if it is there.
+1. Press a chord of that part in the row.
+2. Press **Different chords for** that part, if it is there.
    The other parts now keep their chords.
-4. Press **Adds it after**.
-5. Click a chord on the circle, or one under **Chords that fit**.
-   It appears after the chosen chord, and is chosen itself.
-6. Press **Hear them round**.
+3. Press a card under **What could come next**.
+   The chord appears after the chosen one, and is chosen itself.
+4. Do the same again for each chord you want.
+5. Press **Hear them round**.
    The chords play round and round.
 
-To change one chord:
+You can also press any chord under **Chords that fit**, on the circle or on the lattice.
 
-1. Click the chord in the row at the top.
-   Its notes and its kind appear at the right.
-2. Choose another kind, such as **Minor 7**.
-3. Choose **1st** under **Lowest note**.
-   The third of the chord is now the lowest note.
-4. Drag the right edge of the chord to make it longer.
+On the circle, the outer ring has the major chords and the ring inside it the minor chords. A neighbour is a fifth away. On the lattice, each corner is a note and each triangle is a chord of three of them. Two triangles that share a side share two notes.
 
-Drag the chord itself to put it in another place. **Remove** takes it out.
+## Inversions
+
+The lowest note of a chord is most often its root. A chord with another of its notes lowest is an inversion. The notes are the same, but the bass goes another way. C, E and G with E lowest is the first inversion of C, and its name is C/E.
+
+To turn a chord:
+
+1. Press the chord in the editor.
+2. Press the small arrow up or down on it, or drag the chord up or down.
+   It goes to the next inversion, in the order of the lowest note. It never skips one.
+
+The chord then says what it is, and what the bass does: "1st inversion, bass steps up to F".
+
+**Lowest note** has all the inversions of the chord, from the lowest up. One has the words **leads best**. Its lowest note makes the smoothest way from the chord before to the chord after. The text under the buttons says why, and says it of the one you chose too.
+
+**Hear them round** plays the lowest note. Most tracks of a song follow the chord and not its lowest note, so an inversion does not change what they play.
 
 ## Changing the key
 
-To move the song to another key:
-
-1. Open the Chords room.
-2. Choose the key in the menu beside the part.
-   The chords and the notes of the whole song move to the new key.
+To move the song to another key, choose the key in the menu beside the part. The chords and the notes of the whole song move to the new key.
 
 The menu after it changes the scale. The chords and the notes then go to the same steps of the new scale.
 
@@ -84,15 +119,16 @@ The program chooses the octave of each note so that the hand moves as little as 
 
 To choose a note yourself:
 
-1. Click the chord in the row at the top.
+1. Press **Notes**, if the lines are not there.
+2. Press the chord at the top.
    Its lines have the names of the notes.
-2. Drag a line up or down.
+3. Drag a line up or down.
    The other notes stay where they are.
-3. Press **Smooth voices** to give the choice back to the program.
+4. Press **Place the notes for me** to give the choice back to the program.
 
 ## How a track follows the chords
 
-A pattern is written over the first chord, which is the home chord. When the chord changes, a track that follows moves its notes. **How each sound follows**, the last box of the Chords room, has a menu for each track.
+A pattern is written over the first chord, which is the home chord. When the chord changes, a track that follows moves its notes. **How each sound follows**, the last box of the editor, has a menu for each track.
 
 Table: The ways a track can follow
 
@@ -103,7 +139,7 @@ Table: The ways a track can follow
 | **By semitones** | Moves every note by the same number of semitones as the root. |
 | **Chord notes** | Moves each note to a note of the chord. |
 
-**Make every sound follow**, in **Chords**, sets all the tracks at once. In a script, [`track.follow`](ref/cmd-track.md#track-follow) sets one.
+**Make every sound follow**, in the same box, sets all the tracks at once. In a script, [`track.follow`](ref/cmd-track.md#track-follow) sets one.
 
 ## In SPL
 
@@ -228,7 +264,7 @@ say names
 - A progression repeats when it is shorter than its part of the song.
 - A chord outside the scale is allowed. A track set to **In the scale** still moves by steps of the scale.
 - A progression has up to 64 chords.
-- The commands for chords do more than the room: they reverse a progression, halve its lengths or move it by a fifth.
+- The commands for chords do more than the editor: they reverse a progression, halve its lengths or move it by a fifth.
 
 ## Related topics
 

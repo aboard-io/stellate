@@ -17,6 +17,7 @@ fxface-close = Close
 fxface-switch = { $name } on or off
 fxface-open = Open { $name }
 fxface-remove = Remove { $name }
+kit-copy = Copy { $name }
 # $name is an effect. Its place among the effects of the track.
 kit-move-earlier = Move { $name } earlier
 kit-move-later = Move { $name } later

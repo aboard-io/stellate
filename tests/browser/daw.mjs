@@ -67,7 +67,7 @@ try {
   };
   {
     const heights = new Set();
-    for (const [t, name] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'chords'], [3, 'moves'], [3, 'video']]) {
+    for (const [t, name] of [[0, 'sound'], [3, 'sound'], [4, 'effects'], [3, 'moves'], [3, 'video']]) {
       await p.evaluate(t => { window.S88Daw.ui.t = t; }, t); await tab(name); await settle(); await settle();
       const seen = await ev(grid);
       if (seen.sideways) heights.add(seen.height);

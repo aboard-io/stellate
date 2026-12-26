@@ -1,6 +1,6 @@
 {
- "title": "The Chords room",
- "about": "Holds the chords of one part: their order, their length, their notes and what fits them.",
+ "title": "The chord editor",
+ "about": "Holds the chords of one part: their order, their length, their notes, and what could come next.",
  "address": "#room:harmony/in",
  "in": ".nroom",
  "controls": [
@@ -26,9 +26,24 @@
    "about": "Plays the chords again and again."
   },
   {
+   "name": "Smooth voices",
+   "range": "Button",
+   "about": "Turns the chords so that the bass moves as little as it can."
+  },
+  {
+   "name": "Notes",
+   "range": "ON, OFF",
+   "about": "Shows the notes of each chord, and where they go."
+  },
+  {
    "name": "Known progressions",
    "range": "Menu",
    "about": "Puts in a progression that many songs use."
+  },
+  {
+   "name": "More about chords",
+   "range": "Menu",
+   "about": "Opens the tuning, and the music of the world."
   },
   {
    "name": "Different chords",
@@ -41,15 +56,33 @@
    "part": "Chords along the part",
    "name": "A chord",
    "range": "Drag",
-   "about": "Chooses the chord. Drag it to move it, and drag its right edge for its length.",
-   "on": "/, \\d+ beats?$/"
+   "about": "Chooses the chord. Drag it along to move it, and up or down to turn it.",
+   "on": "/, \\d+ beats?/"
   },
   {
    "part": "Chords along the part",
    "name": "Length",
-   "range": "1 to 16 beats",
+   "range": "1 to 64 beats",
    "about": "Sets how long the chord lasts.",
    "on": "/^Length of /"
+  },
+  {
+   "part": "Chords along the part",
+   "name": "Turn it up",
+   "range": "Button",
+   "about": "Goes to the next inversion up."
+  },
+  {
+   "part": "Chords along the part",
+   "name": "Turn it down",
+   "range": "Button",
+   "about": "Goes to the next inversion down."
+  },
+  {
+   "part": "Chords along the part",
+   "name": "Add a chord",
+   "range": "Menu",
+   "about": "Adds a chord after the last one."
   },
   {
    "part": "The notes of each chord",
@@ -59,10 +92,102 @@
    "on": "/^Voice \\d of /"
   },
   {
-   "part": "Chords that fit",
+   "part": "This chord",
+   "name": "Move earlier",
+   "range": "Button",
+   "about": "Puts the chord before the one in front of it.",
+   "on": "/^Move .* earlier$/"
+  },
+  {
+   "part": "This chord",
+   "name": "Move later",
+   "range": "Button",
+   "about": "Puts the chord after the next one.",
+   "on": "/^Move .* later$/"
+  },
+  {
+   "part": "This chord",
+   "name": "Copy",
+   "range": "Button",
+   "about": "Puts the same chord in again after it.",
+   "on": "/^Copy /"
+  },
+  {
+   "part": "This chord",
+   "name": "Remove",
+   "range": "Button",
+   "about": "Takes the chord out.",
+   "on": "/^Remove /"
+  },
+  {
+   "part": "This chord",
+   "name": "A beat shorter",
+   "range": "Button",
+   "about": "Takes a beat off the chord."
+  },
+  {
+   "part": "This chord",
+   "name": "Length",
+   "range": "1 to 16 beats",
+   "about": "Sets how long the chord lasts."
+  },
+  {
+   "part": "This chord",
+   "name": "A beat longer",
+   "range": "Button",
+   "about": "Adds a beat to the chord."
+  },
+  {
+   "part": "This chord",
+   "name": "Inversion",
+   "range": "3 or 4 choices",
+   "about": "Chooses the note of the chord that is lowest.",
+   "on": "/^[A-G][b#]?[a-z0-9]*(\\/[A-G][b#]?)?$/"
+  },
+  {
+   "part": "What could come next",
    "name": "Pressing a chord",
-   "range": "Hears it, Changes the chord, Adds it after",
-   "about": "Sets what a press does in this box."
+   "range": "Add after, Change, Only hear it",
+   "about": "Sets what a press on a chord does here and in the pictures."
+  },
+  {
+   "part": "What could come next",
+   "name": "A chord offered",
+   "range": "Button",
+   "about": "Adds the chord, or puts it in the place of the chosen one.",
+   "on": "/^[A-G][b#]?[a-z0-9]*(\\/[A-G][b#]?)?$/"
+  },
+  {
+   "part": "What could come next",
+   "name": "Hear the move",
+   "range": "Button",
+   "about": "Plays the move to that chord. The song does not change.",
+   "on": "/^Hear the move to /"
+  },
+  {
+   "part": "Kind of chord",
+   "name": "Kind",
+   "range": "18 choices",
+   "about": "Chooses the kind of the chord.",
+   "on": "/^(major|minor|major \\d|minor \\d+|\\d+|dim|half dim|aug|sus \\d|add \\d|fifth)$/"
+  },
+  {
+   "part": "Kind of chord",
+   "name": "Bass note",
+   "range": "13 choices",
+   "about": "Puts another note under the chord."
+  },
+  {
+   "part": "Kind of chord",
+   "name": "Held bass",
+   "range": "13 choices",
+   "about": "Holds one bass note under the chords that follow."
+  },
+  {
+   "part": "Kind of chord",
+   "name": "Root below",
+   "range": "ON, OFF",
+   "about": "Adds the root one octave lower."
   },
   {
    "part": "Chords that fit",
@@ -70,49 +195,6 @@
    "range": "Button",
    "about": "Hears the chord or puts it in. Those that fit best come first.",
    "on": "/^[A-G][b#]?(m|7|dim|aug)?$/"
-  },
-  {
-   "part": "This chord",
-   "name": "Kind",
-   "range": "18 choices",
-   "about": "Chooses the kind of the chord.",
-   "on": "/^(major|minor|major \\d|minor \\d+|\\d+|dim|half dim|aug|sus \\d|add \\d|fifth)$/"
-  },
-  {
-   "part": "This chord",
-   "name": "Inversion",
-   "range": "Root, 1st, 2nd, 3rd",
-   "about": "Chooses the note of the chord that is lowest."
-  },
-  {
-   "part": "This chord",
-   "name": "Bass note",
-   "range": "13 choices",
-   "about": "Puts another note under the chord."
-  },
-  {
-   "part": "This chord",
-   "name": "Held bass",
-   "range": "13 choices",
-   "about": "Holds one bass note under the chords that follow."
-  },
-  {
-   "part": "This chord",
-   "name": "Root below",
-   "range": "ON, OFF",
-   "about": "Adds the root one octave lower."
-  },
-  {
-   "part": "This chord",
-   "name": "Repeat it",
-   "range": "Button",
-   "about": "Puts the same chord in again after it."
-  },
-  {
-   "part": "This chord",
-   "name": "Remove",
-   "range": "Button",
-   "about": "Takes the chord out."
   },
   {
    "part": "How each sound follows",
