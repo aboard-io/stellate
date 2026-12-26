@@ -291,10 +291,13 @@ function menu(at, items, o = {}) {
       go([...items.slice(i + 1), ...items.slice(0, i + 1)].find(begins));
     }
   };
+  // (a choice in it can draw its page again, and leave the keyboard nowhere: Escape still closes it)
+  const lost = ev => { if (ev.key === 'Escape' && !box.contains(ev.target)) key(ev); };
+  document.addEventListener('keydown', lost, true);
   // (closed again before this runs, it must not listen: it would shut every menu after it)
   setTimeout(() => { if (box.isConnected) document.addEventListener('pointerdown', away, true); }); box.addEventListener('keydown', key);
   // (the keyboard was in it: it goes back to what the menu is of, before what was chosen is done)
-  shut = () => { const held = box.contains(document.activeElement); shut = null; document.removeEventListener('pointerdown', away, true); box.remove(); if (held) back(); o.closed?.(); };
+  shut = () => { const held = box.contains(document.activeElement) || document.activeElement === document.body; shut = null; document.removeEventListener('pointerdown', away, true); document.removeEventListener('keydown', lost, true); box.remove(); if (held) back(); o.closed?.(); };
   const first = box.querySelector('input, [aria-checked=true], button'); if (first) first.focus({ preventScroll: false });
   return box;
 }

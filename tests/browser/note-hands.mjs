@@ -115,7 +115,7 @@ try {
     await press(await at(1, 64), { button: 'right' }); await k('nm:arp').hover(); await tap('nm:every:1/16'); assert.deepEqual((await has()).map(n => n[1]), [60, 64, 67, 60]); assert.equal(await steps(), was + 1);
     await put(N([0, 60, 4]), 'roll.select'); await press(await at(8.2, 62), { button: 'right' }); await tap('nm:one'); assert.equal((await has()).length, 2); assert.equal((await has())[1][0], 8);
     // what More had stands in the bar: each a press away
-    for (const q of ['time', 'pitch', 'loud', 'view']) { await tap('notes:' + q); assert(await p.locator('.pl-pop').isVisible(), q); await p.keyboard.press('Escape'); }
+    for (const q of ['time', 'pitch', 'loud', 'view']) { await tap('notes:' + q); assert(await p.locator('.pl-pop').isVisible(), q); if (q === 'pitch') { await tap('What a press writes:1'); await tap('What a press writes:0'); } await p.keyboard.press('Escape'); assert.equal(await p.locator('.pl-pop').count(), 0, 'Escape closes ' + q); }
     await put(N([0, 60, 4]), 'roll.select'); await tap('notes:pitch'); await tap('w:Octave up'); await p.keyboard.press('Escape'); assert.deepEqual(await has(), [[0, 72, 4]]);
     for (const q of ['transforms', 'plays', 'subs']) { await tap('notes:' + q); assert(await p.locator('.nemore').isVisible(), q); await tap('notes:close'); assert.equal(await p.locator('.nemore').count(), 0); }
 

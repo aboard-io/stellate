@@ -98,7 +98,7 @@ function emptyFor(k, t, cur) {
   Doc.listeners.push(heard);
   // (what was played last can still be on its way when recording has stopped)
   const start = performance.now(), look = setInterval(() => {
-    if (recording() || M.unheard?.() || performance.now() - start < 1500) return;
+    if (recording() || beginning || M.unheard?.() || performance.now() - start < 1500) return;
     done();
     if (notes() !== 0) return;
     if (S().tracks[t].cur === p) A.editBy([O.set(['tracks', t, 'cur'], cur)], 'PATTERN IN HAND', null, { played: true });
@@ -106,10 +106,17 @@ function emptyFor(k, t, cur) {
     G.paint();
   }, 100);
 }
+/** it has been asked for, and the bars before it are being counted */ let beginning = false;
 /** the part goes round, with what is played written into it. The page's own repeat is put on, so its button says so too */
-async function record() { const { U, act, play, playing, say, paint } = G;
+async function record() {
   if (counting) return stopCount();
-  if (recording()) { C.exec('transport.rec'); return paint(); }
+  if (beginning) return;
+  if (recording()) { C.exec('transport.rec'); return G.paint(); }
+  beginning = true;
+  try { await begin(); } finally { beginning = false; }
+}
+async function begin() {
+  const { U, act, play, playing, say, paint } = G;
   const was = S().tracks[U.t].cur;
   if (G.patAt(U.k, U.t) < 0) emptyFor(U.k, U.t, was);
   const p = G.patAt(U.k, U.t);

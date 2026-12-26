@@ -200,14 +200,14 @@ function change(x) {
       x.drum && evenly(x),
       mod(msg('writing-the-song-s-beat'), h('p', null, msg('writing-swell-makes-each-bar-hurry-then')), set(...sl(x, msg('writing-swell'), 'songswell', S().swell || 0, -50, 50, (v, id) => x.run('song.swell', { value: Math.round(v) }, id), { step: 1, def: 0, format: v => Units.percent(v) })))],
     pitch: () => x.drum ? [] : [mod(msg('writing-in-pitch'), count, row(c(msg('writing-semitone-down'), 'notes.transpose', { d: -1 }), c(msg('writing-semitone-up'), 'notes.transpose', { d: 1 }), c(msg('writing-octave-down'), 'notes.transpose', { d: -12 }), c(msg('writing-octave-up'), 'notes.transpose', { d: 12 }), c(msg('writing-upside-down'), 'sel.flip', {}, msg('writing-high-notes-low-low-notes-high')))),
-      x.tr.mode === 0 && mod(msg('notes-pencil-writes'), choice(msg('writing-what-a-press-writes'), M.CHORDS.map((k, i) => [i, CHORDS[k] || nice(k)]), chord(), i => { const t = A.U.roll.tool; x.run('roll.chord', { value: i }); A.U.roll.tool = t; paint(); reopen('pitch'); }))],
+      x.tr.mode === 0 && mod(msg('notes-pencil-writes'), choice(msg('writing-what-a-press-writes'), M.CHORDS.map((k, i) => [i, CHORDS[k] || nice(k)]), chord(), i => { const t = A.U.roll.tool; x.run('roll.chord', { value: i }); A.U.roll.tool = t; paint(); pressed(i); }))],
     loud: () => [mod(msg('writing-in-loudness'), count, row(loud(msg('writing-swell'), f => 40 + f * 80, msg('writing-from-quiet-to-loud')), loud(msg('writing-fade'), f => 120 - f * 80, msg('writing-from-loud-to-quiet')), loud(msg('writing-up-and-back'), f => 40 + Math.sin(f * Math.PI) * 80), loud(msg('writing-all-the-same'), (f, v, m) => m)),
       row(c(msg('notes-louder'), 'sel.louder', { by: 10 }), c(msg('notes-softer'), 'sel.louder', { by: -10 })))],
     bars: () => bars > 1 ? [mod(msg('writing-one-bar-going-round'), h('p', null, msg('writing-keep-one-bar-and-let-it')), row(Array.from({ length: Math.min(16, bars) }, (_, b) => btn(msg('writing-bar', { value: (b + 1) }), () => { P.closeMenu(); keepBar(b); }))))] : [],
   };
 }
-/** a menu that was open, made again where it was: what was chosen in it shows */
-const reopen = k => requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector(`.nebar [data-k="notes:${k}"]`)?.click()));
+/** what was chosen in the menu that is open shows in it, and the menu stays */
+const pressed = i => document.querySelectorAll('.pl-pop .pl-seg button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
 /** a drum's row: so many hits as evenly as they go, and how many steps it goes round in */
 function evenly(x) { const pad = U.pad, len = E.padLength(x.pat(), pad), hits = x.pat().notes.filter(n => n.n === pad).length;
   return mod(x.names[pad], set(...sl(x, msg('writing-hits-spread-evenly'), 'euclid', Math.min(hits, len), 0, Math.min(32, len), (v, id) => { x.run('drum.euclid', { pad, hits: Math.round(v) }, id); x.redraw(); }), ...sl(x, msg('writing-steps-before-it-repeats'), 'padlen', len, 1, x.pat().len, (v, id) => { v = Math.round(v); x.run('drum.length', { pad, value: v === x.pat().len ? 0 : v }, id); x.redraw(); }))); }
