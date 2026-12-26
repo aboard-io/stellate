@@ -1,12 +1,13 @@
 """What a singer does with a vowel as she climbs. `height.py` measures it (after singers.py) and writes height.json.
 
 Nine women of VocalSet, five vowels, every two semitones from middle C: how strong each harmonic is against the whole,
-the middle of the nine. The change from the low note to the high one is put on this singer's own envelope, so what she
-has of her own (darker, brighter, where her resonances are) stays. Nobody's spectrum is taken, only what all do.
+the middle of the nine. From that comes one change for each of this singer's vowels at each pitch, in dB, put on top of
+whatever she sings, so that her own small movements and her glides go on as they were.
 
-Only her narrow hills and valleys fade as a note leaves the pitches she speaks at. A singer moves her mouth up there,
-and the few harmonics left do not stand where the spoken resonances were. Kept as they are, a harmonic that falls into
-a valley is gone, and one that falls on a hill blares.
+The change is what the nine do between the low note and the high one, and one thing more. Her narrow hills and valleys
+fade as a note leaves the pitches she speaks at, and nothing broad of hers stays further than MOST from the nine. The
+few harmonics of a high note do not stand where the resonances of her speech were: one that falls into a valley is
+gone, and one that falls on a hill blares.
 
 The same women also belt: they take the chest voice up with them, and at C5 the harmonics over the first are 10 to 20 dB
 stronger. CHEST says how much of that she does: 0 is the light trained voice, 1 a belt.
@@ -18,72 +19,80 @@ import numpy as np
 from scipy.ndimage import gaussian_filter1d
 
 import where
-from phones import ALL, INDEX
+from phones import ALL, NASALS, rings
 from sheet import places
 from vocoder.grid import GRID, read
 
 HERE = Path(__file__).resolve().parent
 TABLE = HERE / 'height.json'
 FROM, STEPS = 262.0, 9          # Hz: nothing is changed here or lower; and so many pitches from here, a tone apart
-CHEST = 0.3
+CHEST = 0.0
 LEVELS = GRID[1::2]             # the table's frequencies: every other level of the envelope
-# which of the five sung vowels each sound is like; the rest (M, a D's hum) keep their shape
-LIKE = dict(IY='i', IH='ie', EY='e', EH='e', AE='ea', AA='a', AH='a', AO='o', OW='o', UH='uo', UW='u', ER='eo',
-            AY='a', AW='a', OY='o', Y='i', W='u', L='o', R='eo')
-BROAD = 5.0                     # levels: what is wider than this is her own, and stays
-GONE = 0.5                      # octaves over FROM, where the narrow hills and valleys are gone
+# which of the five sung vowels each of hers is like
+LIKE = dict(IY='i', IH='ie', EY='e', EH='e', AE='ea', AA='a', AH='a', AO='o', OW='o', UH='uo', UW='u', ER='eo')
+KEYS = [*LIKE, *NASALS]         # the nasals keep their shape: a shut mouth cannot follow the pitch
+ALIKE = 3.5                     # dB: vowels nearer than this to a frame have a say in what it is
+BROAD = 5.0                     # levels: what is narrower than this is a hill or a valley
+MOST = 8.0                      # dB
+GONE = 0.5                      # octaves over FROM, where the hills and valleys are gone
 LOUDER = 3.0                    # dB an octave that is left of how much louder a high note is; the plan has the rest
 BLUR = 2                        # frames: how one sound's change passes into the next's. It looks 8 frames ahead
 
 
-def table(chest):
-    """(sounds, pitches, 64): dB of a harmonic there, against the whole; nothing for a sound that keeps its shape."""
-    told = json.loads(TABLE.read_text())
-    out = np.zeros((len(ALL), STEPS, len(GRID)))
-    for ph, kin in LIKE.items():
-        rows = np.mean([(1 - chest) * np.array(told['light'][v]) + chest * np.array(told['belt'][v]) for v in kin], 0)
-        out[INDEX[ph]] = [np.interp(np.log(GRID), np.log(LEVELS), r) for r in rows]
-    return out
-
-
 def whole(env, hz):
     """The power of all its harmonics, dB."""
-    return float(10 * np.log10(np.sum(10 ** (read(env, hz * np.arange(1, int(7000 / hz) + 1)[None]) / 10))))
+    return float(10 * np.log10(np.sum(10 ** (read(env[None], hz * np.arange(1, int(7000 / hz) + 1)[None]) / 10))))
+
+
+def shape(env):
+    """An envelope from 200 Hz to 5 kHz, its loudness taken away."""
+    e = env[..., (GRID > 200) & (GRID < 5000)]
+    return e - e.mean(-1, keepdims=True)
 
 
 class Height:
-    """Applies it to frames. `usual` is {sound: her own held envelope}: from it comes how much louder each sound would
-    be an octave up, and that is taken off again. How loud a high note is, is the plan's business."""
+    """`usual` is {sound: her own held envelope at FROM}. All that is needed later is `table`, dB for each of KEYS at
+    each pitch and level, and `hers`, the shapes that say which vowel a frame is."""
 
     def __init__(self, usual, chest=CHEST):
-        self.table = table(chest)
-        self.moves = np.array([p in LIKE for p in ALL], float)
-        self.growth = np.zeros((len(ALL), STEPS))
-        for ph, env in usual.items():
-            i = INDEX[ph]
+        told = json.loads(TABLE.read_text())
+        self.hers = np.stack([shape(usual[v]) for v in LIKE])
+        self.table = np.zeros((len(KEYS), STEPS, len(GRID)))
+        for i, ph in enumerate(KEYS):
+            if ph in LIKE:
+                rows = np.mean([(1 - chest) * np.array(told['light'][v]) + chest * np.array(told['belt'][v])
+                                for v in LIKE[ph]], 0)
+                rows = np.array([np.interp(np.log(GRID), np.log(LEVELS), r) for r in rows])
+                own = usual[ph] - rows[0]
+                broad = gaussian_filter1d(own, BROAD, mode='nearest')
+                spoken = own - MOST * np.tanh(broad / MOST)
+                fade = np.clip(np.arange(STEPS) / 6 / GONE, 0, 1)[:, None]
+                self.table[i] = rows - rows[0] - fade * spoken
             for k in range(1, STEPS):
                 hz = FROM * 2 ** (k / 6)
-                now = self.change(env[None], np.array([hz]), np.eye(len(ALL))[i:i + 1])
-                self.growth[i, k] = whole(now, hz) - whole(env[None], FROM) - LOUDER * k / 6
+                self.table[i, k] -= whole(usual[ph] + self.table[i, k], hz) - whole(usual[ph], FROM) - LOUDER * k / 6
+
+    def shares(self, env, phones):
+        """(frames, KEYS): what each frame is. An open sound is whatever vowels of hers it is like at that moment, not
+        what it is called: the end of AY is an IY, and an R or an L passes from one vowel to the next."""
+        far = np.mean((shape(env)[:, None] - self.hers) ** 2, 2)
+        like = np.exp(-(far - far.min(1, keepdims=True)) / (2 * ALIKE ** 2))
+        like /= like.sum(1, keepdims=True)
+        out = np.zeros((len(env), len(KEYS)))
+        for p, at in zip(phones, range(len(phones))):
+            here = places(phones, len(env)) == at
+            if p['ph'] in NASALS:
+                out[here, KEYS.index(p['ph'])] = 1
+            elif rings(p['ph']):
+                out[here, :len(LIKE)] = like[here]
+        return gaussian_filter1d(out, BLUR, axis=0, mode='nearest')
 
     def __call__(self, env, f0, phones):
-        kinds = np.array([INDEX[p['ph']] for p in phones])[places(phones, len(f0))]
-        shares = gaussian_filter1d(np.eye(len(ALL))[kinds], BLUR, axis=0, mode='nearest')
-        return self.change(env, np.asarray(f0, float), shares)
-
-    def change(self, env, f0, shares):
-        """env (frames, levels); shares (frames, sounds): how much each frame is of each sound."""
-        up = np.clip(np.log2(f0 / FROM) * 6, 0, STEPS - 1)
+        up = np.clip(np.log2(np.asarray(f0, float) / FROM) * 6, 0, STEPS - 1)
         k = np.minimum(up.astype(int), STEPS - 2)
-        w = (up - k)[:, None]
-        low, grown = shares @ self.table[:, 0], (shares @ self.growth)
-        rows = np.einsum('fs,sfl->fl', shares, self.table[:, k] * (1 - w) + self.table[:, k + 1] * w)
-        at = np.arange(len(f0))
-        louder = grown[at, k][:, None] * (1 - w) + grown[at, k + 1][:, None] * w
-        own = env - low
-        narrow = own - gaussian_filter1d(own, BROAD, axis=1, mode='nearest')
-        fade = np.clip(up / 6 / GONE, 0, 1) * (shares @ self.moves)
-        return env + rows - low - fade[:, None] * narrow - louder
+        w = (up - k)[:, None, None]
+        rows = self.table.transpose(1, 0, 2)
+        return env + np.einsum('fs,fsl->fl', self.shares(env, phones), rows[k] * (1 - w) + rows[k + 1] * w)
 
 
 def middle(hz, sizes, who):

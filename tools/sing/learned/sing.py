@@ -1,4 +1,7 @@
-"""Sing plans: sing.py [plan.json ...]. All of tools/sing/phrases if none is named.
+"""Sing plans: sing.py [--plain] [plan.json ...]. All of tools/sing/phrases if none is named.
+
+Each is phrased first, as tools/sing/phrasing does it (the owner chose that by ear); --plain sings the plan as it is.
+The plan that was sung is kept beside the sound.
 
 For each it writes NAME.wav and NAME.npz (docs/SINGER.md, "The frames, exactly") to build/sing/learned/sung: only
 what her recordings hold, up to 7.5 kHz. NAME-wide has the top that the vocoder's `widen` makes up.
@@ -18,11 +21,13 @@ from height import FROM, Height
 from net import Net
 from phones import BURSTING, NASALS, RINGING, VOWELS, stop_places
 from sheet import HOP, places, told
+from phrasing.phrase import phrase
 from vocoder import render, save, write_wav
 from vocoder.analyse import widen
 from vocoder.grid import EDGES, FLOOR, GRID
 
 SHUT = 0.025                 # s: the shortest closure that is heard as one
+PHRASED = 0.8                # how much of a singer's phrasing
 LOUD = -16.0                 # dB rms of a phrase's loud half
 
 
@@ -63,7 +68,8 @@ def decide(score, phones):
 class Singer:
     def __init__(self, weights='second.pt', much=0.65, slow=0.2):
         weights = where.MADE / weights
-        with np.load(weights.parent / 'ways.npz') as f:            # they belong together
+        self.ways = weights.parent / 'ways.npz'                    # they belong together
+        with np.load(self.ways) as f:
             self.movement = Movement(f['ways'])
             self.manner = f['manner']
             self.pulse = f['pulse'] if 'pulse' in f.files else None
@@ -183,15 +189,19 @@ def main():
     out = where.MADE / 'sung'
     out.mkdir(parents=True, exist_ok=True)
     (out / 'vowels.plan.json').write_text(json.dumps(vowel_plan()))
-    given = [Path(a) for a in sys.argv[1:]] or \
+    plain = '--plain' in sys.argv
+    given = [Path(a) for a in sys.argv[1:] if a != '--plain'] or \
         [*sorted((where.HERE.parent / 'phrases').glob('*.plan.json')), out / 'vowels.plan.json']
     singer = Singer()
     for path in given:
         plan = json.loads(path.read_text())
+        if not plain and 'breaths' in plan:
+            plan = phrase(plan, PHRASED)
         since = time.time()
         frames, f0 = singer.sing(plan)
         took = time.time() - since
         name = path.name.replace('.plan.json', '').replace('.json', '')
+        (out / f'{name}.plan.json').write_text(json.dumps(plan))
         for end, some in (('', frames), ('-wide', widen(frames, SLT))):
             save(out / f'{name}{end}.npz', dict(some, f0=f0))
             write_wav(out / f'{name}{end}.wav', even_loudness(render(some, f0)))
