@@ -232,7 +232,23 @@ function time(c, dials, bpm, steps) {
     if (s > 0) out.push({ bar: s / 16, bpm: into, to: 'LINE' });
     if (!s || (away !== into && s < c.total * steps)) out.push({ bar: s / 16, bpm: away, to: 'LINE' });
   }
-  return out;
+  return out.length > MOST_POINTS ? thinned(out) : out;
+}
+/** a curve of no more points than a song keeps (256). The place that bends it least goes first. The two points of a step go or
+ * stay together, a step only when every slope has gone, and the first and the last never */
+const MOST_POINTS = 256;
+function thinned(points) {
+  const at = []; for (const p of points) if (at.length && at[at.length - 1][0].bar === p.bar) at[at.length - 1].push(p); else at.push([p]);
+  /** how far the curve moves, in beats a minute, if this place is left out */
+  const bend = i => {
+    const [a, l, b] = [at[i - 1].at(-1), at[i], at[i + 1][0]], straight = a.bpm + (b.bpm - a.bpm) * (l[0].bar - a.bar) / (b.bar - a.bar);
+    return Math.max(...l.map(p => Math.abs(p.bpm - straight))) + (l.length > 1 ? 1000 : 0);
+  };
+  for (let n = points.length; n > MOST_POINTS && at.length > 2; ) {
+    let least = 1; for (let i = 2; i < at.length - 1; ++i) if (bend(i) < bend(least)) least = i;
+    n -= at.splice(least, 1)[0].length;
+  }
+  return at.flat();
 }
 /** the finished song's mix. c: {members} the track of each player */
 function sound(song, dials, c) { for (const [n, v] of turned(dials, 'sound')) DIALS[n].sound(song, v, c); return song; }

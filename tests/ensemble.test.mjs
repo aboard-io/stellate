@@ -34,6 +34,12 @@ const ok = s => console.log('ok   ' + s), C = [0, 4, 7], F = [0, 5, 9];
   assert.deepEqual(way(3).slice(0, 5), [[0, 0.56], [2, 0.58], [4, 0.55], [5, 0.56], [8, 0.96]], 'left where the turn starts');
   ok('a new speed is stepped to or led into');
 }
+{ // a swing someone asks for is the swing they get, however fast the song
+  const swing = o => B.build(null, { genre: 'DELTA BLUES', seed: 7, ...o }).swing;
+  assert.equal(swing({ swing: 100, bpm: 104 }), 75); assert.equal(swing({ swing: 100, bpm: 180 }), 75); assert.equal(swing({ swing: 40, bpm: 60 }), 60);
+  assert.ok(swing({ bpm: 180 }) < swing({ bpm: 80 }), 'the genre\'s own comes nearer to even as it gets faster');
+  ok('a swing asked for is left as it is');
+}
 { // Gong kebyar's slow part stays slow, and the drums bring the speed back in its last bar, louder as they go
   const s = B.build(null, { genre: 'GONG KEBYAR', seed: 7 }), f = s.band.form.find(x => /PENGAWAK/.test(x.label)), end = f.start + f.bars, slow = s.tempo.filter(p => p.bar >= f.start && p.bar < end).map(p => p.bpm);
   const drums = B.flatten(s, s.tracks.findIndex(t => t.name === 'DRUMS')), loud = l => l.reduce((n, x) => n + x.v, 0) / l.length;

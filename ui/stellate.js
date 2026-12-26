@@ -3932,8 +3932,8 @@ B.build = (song, o) => {
   out.swing = clamp(50 + Math.round(gx.swing / 4), 50, 75); out.swingDiv = gx.walk || g.plan === 'HEAD' || g.plan === 'BLUES' || g.meter === '128' ? 8 : 16;
   if (gx.feel && !ch) { out.swing = gx.feel.swing; out.swingDiv = gx.feel.div; }   // (the style's swing, section 28)
   // long and short eighths come nearer to even as they get faster (Friberg and Sundstrom, 2002): a hundredth for every ten beats
-  // a minute that the seed took the song from the middle of the genre's own tempo
-  if (out.swingDiv === 8 && out.swing > 54) out.swing = clamp(out.swing - Math.round((out.bpm - g.bpm) / 10), 53, 70);
+  // a minute that the seed took the song from the middle of the genre's own tempo. A swing someone asked for is left as it is
+  if (out.swingDiv === 8 && out.swing > 54 && o.swing == null) out.swing = clamp(out.swing - Math.round((out.bpm - g.bpm) / 10), 53, 75);
   // One swing for the whole band (Paul, 2026-12-14: "The swingy drums on Hot Swing 1 are just all over the place"). The
   // lanes and the ride write a swung off-beat as the beat's last sixteenth, a dotted figure. Where the song swings its
   // eighths the engine moves the third sixteenth and leaves the last alone, so the kit sat at three quarters of the

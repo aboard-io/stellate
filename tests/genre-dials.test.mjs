@@ -25,6 +25,12 @@ const same = (a, b) => assert.deepEqual(JSON.parse(JSON.stringify(a)), JSON.pars
 same(B.build(null, { genre: 'MINUET', seed: 5 }), B.build(null, { genre: 'MINUET', seed: 5 }));
 for (const s of [1, 7]) { const { bars } = hear('MINUET', s, { rubato: 100, hands: 100, trills: 100 }), g = B.genre('MINUET'); for (const m of [1, 2, 3]) { const [lo, hi] = B.castRange(g, m); assert.ok(bars[m].flat().every(x => x.n >= lo && x.n <= hi && x.s >= 0 && x.s < 12 && Math.abs(x.o || 0) <= 48)); } }
 for (const name of ['MINUET', 'NOCTURNE', 'TANGO']) { const { song } = hear(name, 7, { rubato: 100, pauses: 100, hurries: 100, slows: 100 }); assert.ok(song.tempo.length > 4 && song.tempo.every((p, i, a) => p.bpm >= 20 && p.bpm <= 300 && (!i || p.bar >= a[i - 1].bar))); }
+{ // a long song that breathes at every phrase: no more points than a song keeps, and the last section still has its own speed
+  const secs = [0, 1, 2, 3].map(i => ({ role: 'VERSE', nth: i, start: 60 * i, bars: 60, ...(i === 3 ? { tempo: 70, wait: 1 } : { wait: 1 }) })), c = { seed: 7, secs, total: 240, BN: 16, BT: 4 };
+  const l = D.time(c, { rubato: 100, pauses: 100 }, 100, 16), at = l.findIndex(p => p.bar === 180);
+  assert.ok(l.length > 200 && l.length <= 256, l.length + ' points'); assert.equal(l[0].bar, 0); assert.equal(l.at(-1).bar, 240); assert.ok(l.every((p, i) => !i || p.bar >= l[i - 1].bar));
+  assert.ok(at > 0 && l[at + 1].bar === 180 && l[at].bpm < 40 && l[at + 1].bpm > 60 && l[at + 1].bpm < 80, 'the pause at 180 and the speed after it are both kept: ' + JSON.stringify(l.slice(at - 1, at + 3)));
+}
 { // nobody lurches: a pause is a beat drawn out and then the old speed, a section keeps the speed it says to its end
   const secs = [{ role: 'VERSE', nth: 0, start: 0, bars: 8 }, { role: 'VERSE', nth: 1, start: 8, bars: 8, tempo: 50 }], c = o => ({ seed: 1, secs, total: 16, BN: 16, BT: 4, ...o });
   assert.deepEqual(D.time(c(), {}, 100, 16).map(p => [p.bar, p.bpm]), [[0, 100], [8, 100], [8, 50], [16, 50]]);
