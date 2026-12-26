@@ -22,10 +22,10 @@ public:
     // On a note higher than her vowel's first resonance she opens her mouth, and takes the resonance up to the note.
     // `env` is the envelope SOON frames on, before life; it changes f, the frame that is sung now
     static constexpr int SOON = 8;
-    void opens(const float* env, bool shut, Frame& f);
+    void opens(const float* env, int sound, Frame& f);
 private:
     static constexpr int WIDE = 2 * SOON + 1;
-    std::array<float, WIDE> firsts {}, closed {}; // the resonance, and whether the mouth is shut
+    std::array<float, WIDE> firsts {}, open {}, hums {}; // the resonance; does the sound ring; is it an M, N or NG
     bool opened = false;
     static constexpr int STRAYS = 5;
     std::array<float, STRAYS> walk {};

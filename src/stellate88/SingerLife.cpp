@@ -36,7 +36,7 @@ void Life::next(const Card& c, int frame, const Vibrato& v) {
 }
 
 // open_up of life.py: it smooths over 16 frames each way, and here it is 8
-void Life::opens(const float* env, bool shut, Frame& f) {
+void Life::opens(const float* env, int sound, Frame& f) {
     static const std::array<double, BINS> OCTAVE = [] { // where each level is
         std::array<double, BINS> x {};
         for (int i = 0; i < BINS; ++i) x[size_t(i)] = s88m::log2(levelHz(i));
@@ -53,17 +53,21 @@ void Life::opens(const float* env, bool shut, Frame& f) {
         all += w;
     }
     const float first = float(sum / all);
-    if (!opened) { firsts.fill(first); closed.fill(shut ? 1.f : 0.f); opened = true; }
+    const float hum = isNasal(sound), rings = isVowel(sound) || isNasal(sound) || isNear(sound);
+    if (!opened) { firsts.fill(first); open.fill(rings); hums.fill(hum); opened = true; }
     std::copy(firsts.begin() + 1, firsts.end(), firsts.begin());
-    std::copy(closed.begin() + 1, closed.end(), closed.begin());
+    std::copy(open.begin() + 1, open.end(), open.begin());
+    std::copy(hums.begin() + 1, hums.end(), hums.begin());
     firsts.back() = first;
-    closed.back() = shut ? 1.f : 0.f;
+    open.back() = rings;
+    hums.back() = hum;
     const auto smooth = [](const std::array<float, WIDE>& x, double sigma) {
         double y = 0, n = 0;
         for (int i = 0; i < WIDE; ++i) { const double w = s88m::exp(-0.5 * (i - SOON) * (i - SOON) / (sigma * sigma)); y += w * double(x[size_t(i)]); n += w; }
         return y / n;
     };
-    const double pitch = s88m::log2(double(f.hz)), lift = std::max(0.0, std::min(1.2, pitch - smooth(firsts, 4)));
+    const double pitch = s88m::log2(double(f.hz)), opens = smooth(open, 2);
+    const double lift = opens * std::max(0.0, std::min(1.2, pitch - smooth(firsts, 4)));
     if (lift > 0) {
         float was[BINS];
         std::copy(std::begin(f.env), std::end(f.env), was);
@@ -75,8 +79,9 @@ void Life::opens(const float* env, bool shut, Frame& f) {
             f.env[i] = was[k] + float(at - k) * (was[k + 1] - was[k]);
         }
     }
-    // a closed mouth cannot open: a hum stays a little under the vowels as those grow
-    const float under = float(4 * smooth(closed, 3) * std::max(0.0, std::min(1.3, pitch - s88m::log2(260.0))));
+    // a closed mouth cannot open: a hum stays a little under the vowels as those grow, and that inside a B, a D
+    // or a G does not grow at all
+    const float under = float((4 * smooth(hums, 2) + 8 * (1 - opens)) * std::max(0.0, std::min(1.3, pitch - s88m::log2(260.0))));
     for (int i = 0; i < BINS; ++i) f.env[i] -= under;
 }
 
