@@ -160,6 +160,23 @@ const zoomFor = (box, count) => {
 };
 /** how many parts from this one on have its name */
 const secRun = k => { const s = S().sections; let n = 1; while (k + n < s.length && secName(k + n) === secName(k)) ++n; return n; };
+/** the song in BOX nearer or further by hand, about a point of the window */
+function songPinch(box) {
+  const view = () => box.querySelector('.surface');
+  return window.S88Pinch.on(box, {
+    can: times => !!view() && (times > 1 ? U.zoom < 12 : U.zoom > 1),
+    pan(dx, dy) { const v = view(); if (v) { v.scrollLeft -= dx; v.scrollTop -= dy; } },
+    by(times, x) {
+      const was = view(), top = was.scrollTop, lane = was.querySelector('.lane').getBoundingClientRect().left;
+      const bar = Math.max(0, x - lane) / ppb;
+      U.zoom = clamp(U.zoom * times, 1, 12);
+      box.replaceChildren(arrange(box));
+      const v = view(), now = v.querySelector('.lane').getBoundingClientRect().left;
+      v.scrollLeft += now + bar * ppb - x;
+      v.scrollTop = top;
+    },
+  });
+}
 let pen = null;
 /** a name as it can be read in so many px: whole, or its first letters and its number, and never none @param {string} name @param {number} px */
 function fitted(name, px) {
@@ -521,7 +538,7 @@ async function openPage() {
   LENT = helpers(); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ zoomFor, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, songPinch, notesView: () => N.view(), songMenu, tempoMenu, exportMenu, play, playing, barNow, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange, work, headEl, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, loop: goLoop, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();

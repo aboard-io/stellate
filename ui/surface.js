@@ -114,7 +114,7 @@ function pane(box, name) {
 }
 function song(region) {
   const box = pane(region, ''), draw = () => box.replaceChildren(g.arrange(box));
-  return body(box, draw, { id: 'song', view: Where.song(g, box, draw) });
+  return body(box, draw, { id: 'song', view: Where.song(g, box, draw), close: g.songPinch(box) });
 }
 
 function work(region, thing) {
