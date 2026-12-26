@@ -11,7 +11,7 @@ const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** a fader goes finely near the top and quickly at the bottom, as one of a desk does. up: 0 to 100, level: as the song keeps it */
 const LAW = 2.2;
 const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
-const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }) : msg('track-silent');
+const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }).replace('-', '−') : msg('track-silent');
 /** what a meter shows of a peak, 0 to 1 */
 const meterOf = v => clamp(1 + Math.log10(Math.max(v, 1e-4)) / 2.4, 0, 1);
 
@@ -141,8 +141,7 @@ function buses(small) {
   });
   const returns = (s.fx || []).flatMap((f, i) => f.type === 'OFF' ? [] : [bus('bus' + i, { sign: 'pad', title: msg('track-return'), name: nice(f.type),
     keys: h('small', null, msg('track-return')), vol: volume('rlv' + i, nice(f.type), ['fx', i, 'ret'], f.ret, INK, 60) })]);
-  return [...groups, ...returns, bus('master', { sign: 'audio', title: msg('daw-master'), name: msg('daw-master'), keys: h('small', null, msg('track-whole-song')),
-    vol: volume('mlv', msg('daw-master'), ['master'], s.master, INK, 85) })];
+  return [...groups, ...returns, bus('master', { sign: 'audio', title: msg('daw-master'), name: msg('daw-master'), vol: volume('mlv', msg('daw-master'), ['master'], s.master, INK, 85) })];
 }
 
 // ======================================================================= what is chosen, and what opens
@@ -395,7 +394,11 @@ function arrange(box) {
 }
 
 // ======================================================================= the meters, wherever one is on the page
+/** what each meter shows now @type {WeakMap<Element, { v: number, top: number, at: number }>} */
 const heights = new WeakMap();
+/** ms: how long the highest peak stays before it falls */
+const STAYS = 1500;
+let ran = false;
 function peak(at) {
   if (at === 'master') return M.masterMeter || 0;
   if (at === 'left' || at === 'right') return M.masterLR?.[at === 'left' ? 0 : 1] || 0;
@@ -403,11 +406,17 @@ function peak(at) {
 }
 function frame() {
   turn();
+  const on = g.playing(), fresh = on && !ran, now = performance.now();
+  ran = on;
   for (const e of document.querySelectorAll('.lvl')) {
-    const v = Math.round(meterOf(peak(e.dataset.m)) * 200) / 200;
-    if (heights.get(e) === v) continue;
-    heights.set(e, v);
-    e.style.setProperty('--m', v);
+    const loud = peak(e.dataset.m), v = Math.round(meterOf(loud) * 200) / 200, was = heights.get(e) || { v: -1, top: -1, at: 0 };
+    const top = v >= was.top ? v : now - was.at < STAYS ? was.top : Math.max(v, Math.round((was.top - 0.015) * 1000) / 1000);
+    if (v !== was.v) e.style.setProperty('--m', v);
+    if (top !== was.top) e.style.setProperty('--p', top);
+    // (too loud is said until the song is started again)
+    if (fresh) e.classList.remove('over');
+    if (loud >= 1) e.classList.add('over');
+    heights.set(e, { v, top, at: v >= was.top ? now : was.at });
   }
 }
 Object.assign(g, { record, recording });
