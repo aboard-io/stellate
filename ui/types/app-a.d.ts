@@ -817,7 +817,11 @@ interface S88AppApi {
   /** a send slot set: the slot, and the chain's order with the reverbs last unless it was set by hand */
   fxSlotOps(s: Song, k: number, slot: FxSlot): Op[];
   /** the ops that make a track's inserts fn(list) */
-  insertOps(t: number, fn: (list: Insert[]) => Insert[]): Op[];
+  insertOps(t: number, fn: (list: Insert[]) => Insert[], s?: Song): Op[];
+  /** the track of the one who sings the words, alone (-1: nobody) */
+  leadVoice(s: Song): number;
+  /** what makes room in the band for that voice; roles: each track's part in the mix */
+  voiceRoomOps(s: Song, roles?: string[]): Op[];
   redo(): string | null;
   undo(): string | null;
 }

@@ -102,6 +102,9 @@ async function smartMixBuilt(song, genre) {
     const opts = band.smartMixOpts ? band.smartMixOpts(genre) : { profile: profile ? (band.smartProfile ? profile : { roleDb: profile.roleDb }) : undefined };
     const r = await M.call('smartMix', Object.assign({ song: JSON.stringify(song) }, opts));
     if (r && Array.isArray(r.ops) && r.ops.length) song = window.S88Ops.applyAll(song, r.ops);
+    // a sung lead: the band makes room for its words
+    const room = A.voiceRoomOps(/** @type {any} */ (song), (r?.report?.tracks || []).reduce((/** @type {string[]} */ a, /** @type {{ t: number, role: string }} */ q) => { a[q.t] = q.role; return a; }, []));
+    if (room.length) song = window.S88Ops.applyAll(song, room);
     // the genre's console: the song through it, still one step (docs/CONSOLES.md)
     if (A.consoleFor) { await L.presetsReady('consoles'); const desk = A.consoleFor(genre); if (desk) song = await A.throughConsole(song, desk.name); }
   } catch (e) { /* the song as the band made it */ }

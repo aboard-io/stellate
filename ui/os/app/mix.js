@@ -212,6 +212,45 @@ const pumpFor = (s, a) => {
   const kit = s.tracks[a.key]?.mode === 3 && !(Number(a.keyPad) >= 0);
   return sheet.params.map(q => q.id === 'KEYTOP' && !kit ? q.def : set[q.k] ?? q.def);
 };
+// ---- room for a voice that sings words (docs/SINGER.md, "With a band"). Two wide bells on each part that plays chords or a
+// tune, where a word's vowels and its consonants are told apart. They go down only while the voice sings, and only that much
+const VOICE_ROOM = [{ hz: 2500, q: 0.5, db: -4 }, { hz: 800, q: 0.7, db: -3 }];
+const VOICE_FROM = -45, VOICE_IN = 20, VOICE_OUT = 150; // dB she has to be over in the bell; ms down, and up again
+const VOICE_LIFT = { db: 3, hz: 2200, level: 1.5 };     // and the voice's own bell, if it has none yet, and dB on its fader
+const place = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.round(1000 * Math.log(v / lo) / Math.log(hi / lo)) / 10;
+/** @param {Song} s @param {number} key @returns {Insert} */
+const voiceBells = (s, key) => {
+  const x = Object.assign(newInsert(s, 'SURGICAL EQ'), { key, keyPad: -1, keyHp: 0 }), p = /** @type {number[]} */ (x.p).slice();
+  VOICE_ROOM.forEach((b, i) => {
+    p[i * 10] = place(b.hz, 20, 18000);
+    p[i * 10 + 2] = place(b.q, 0.35, 20);
+    p[i * 10 + 5] = (VOICE_FROM + 60) / 0.6;
+    p[i * 10 + 6] = Math.round(500 + b.db / 0.036) / 10;
+    p[i * 10 + 7] = Math.round(50 * Math.log10(VOICE_IN));
+    p[i * 10 + 8] = Math.round(50 * Math.log10(VOICE_OUT / 10));
+  });
+  return Object.assign(x, { p });
+};
+/** the track of the one who sings the words, alone: -1 for none @param {Song} s */
+A.leadVoice = s => s.tracks.findIndex(t => !t.mute && t.mode !== 3 && t.mode !== 4
+  && (t.patch?.ops || []).some((/** @type {any} */ o) => o && o.type === 'VOICE' && !((o.choir | 0) > 1))
+  && (!!t.lyric || (t.patterns || []).some(p => (p.notes || []).some(n => n.w))));
+/** what makes room for that voice; nothing where it has been made. roles: each track's part in the mix, as SMART MIX says
+ * @param {Song} s @param {string[]} roles @returns {Op[]} */
+A.voiceRoomOps = (s, roles = []) => {
+  const key = A.leadVoice(s), /** @type {Op[]} */ ops = [];
+  if (key < 0) return ops;
+  s.tracks.forEach((t, i) => {
+    const l = A.inserts(t), role = t.role && t.role !== 'AUTO' ? t.role : roles[i] || (t.mode === 1 ? 'BASS' : 'KEYS'), at = A.insertFree(l);
+    if (i === key || t.mode === 3 || t.mode === 4 || role === 'BASS' || role === 'DRUMS' || at >= MAX_INS) return;
+    if (l.some(x => x && x.type === 'SURGICAL EQ' && x.key === key)) return;
+    ops.push(...A.insOps(s, { t: i }, q => { q[at] = voiceBells(s, key); return q; }));
+  });
+  const eq = Object.assign({}, M.EQ_DEFAULTS(), s.tracks[key].eq || {});
+  if (ops.length && Math.abs(eq.mid - 64) < 0.5) ops.push(O.set(['tracks', key, 'eq'], Object.assign(eq, { on: 1, mid: 64 + 3.2 * VOICE_LIFT.db, midF: Math.round(55 + 72 * Math.log(VOICE_LIFT.hz / 1000) / Math.log(8)), midQ: 51 })));
+  if (ops.length) ops.push(O.set(['tracks', key, 'level'], Math.min(100, Math.round((s.tracks[key].level ?? 80) * 10 ** (VOICE_LIFT.level / 20)))));
+  return ops;
+};
 /** what may play as an insert: a music effect that works, or a rack @param {any} p */
 const playsAsInsert = p => !!p && !p.error && (isEffect(p) || (p.tool === 'VOICE' && !!p.graph));
 /** old gear a track is played through, as inserts (the Library draws them), and the send effect that stands for it on the whole mix */
@@ -277,6 +316,10 @@ C.defs('mix', [
       A.selectTrack(t); U.mix.slot = n;
       const x = Object.assign(A.userInsert(c.s, at, pumpFor(c.s, a) || undefined), { key: a.key, keyPad: a.keyPad ?? -1 });
       return /** @type {Op[]} */ (isNew ? [O.set(['micro'], (c.s.micro || []).concat([prog]))] : []).concat(putInsert(c, { ...a, t }, n, x)); } },
+  // a voice's words, clear of the band: what a song written here has from the start
+  { id: 'mix.voiceRoom', args: {}, writes: ['tracks.*.inserts', 'tracks.*.insert', 'tracks.*.eq', 'tracks.*.level'], label: 'MAKE ROOM FOR THE VOICE', short: 'VOICE ROOM', icon: 'fx:SURGICAL EQ',
+    when: c => A.voiceRoomOps(c.s, M.status?.mix?.role).length > 0, whyNot: c => A.leadVoice(c.s) < 0 ? 'Nobody sings words in this song' : 'There is room for the voice already',
+    tip: 'Turn the band down a little where the words are, only while the voice sings', run: c => A.voiceRoomOps(c.s, M.status?.mix?.role) },
   { id: 'mix.aging', args: { id: 'str', t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.insert', 'fx'], label: (c, a) => 'AGING: ' + String(a.id || '').toUpperCase(), short: 'AGING', noIcon: 'its name', when: (c, a) => !!agingOf(a) && (a.t == null || (!!T(c, a) && agingFit(c, a).length > 0)),
     whyNot: (c, a) => !agingOf(a) ? 'Aging is one of ' + A.AGING.map(x => x.id).join(', ') : !T(c, a) ? 'No such track' : 'Every insert is taken. Remove one first', tip: 'Play a track (t) through old gear, as inserts in its empty places. With no track, the first send effect becomes its room or its tape',
     gen: (c, r) => ({ id: A.AGING[rnd(r, A.AGING.length)].id, ...(r() < 0.8 ? { t: tg(c, r) } : {}) }),
