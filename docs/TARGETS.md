@@ -72,6 +72,8 @@ Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names
 
 Patches, patterns and drawn curves are not numbers. They stay in the saved state.
 
+STELLATE 88's saved state has two songs: the one the engine plays, and the page's own, whole (`Studio::pageSong`, `tellPage` in `ui/bridge.js`). The engine has a studio as the tracks that play it, and is never sent the labs, the film or a track's other kinds. The page opens its own again. If the engine's song has changed since the page last sent its own (a note recorded, a level moved by the host), the state also has the engine's song from that moment, and the page adds the difference.
+
 A move by the host lands in the West Distributor at the start of the block it comes in, eased over 4 ms. In the others a second thread puts it in the song, at most once every 2 ms, and the engine takes it at the next block. It is not placed at an exact sample.
 
 The Drone Lab's Key and Octave move the drone its Play button holds. A key played by hand or by the host sounds at its own pitch, whatever they say.

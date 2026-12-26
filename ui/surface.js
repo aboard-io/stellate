@@ -65,7 +65,9 @@ function open(id, instead) {
 }
 function close(id) {
   if (!opened().includes(id)) return false;
-  const held = !mapped() && partOf(document.activeElement) === 'dock', { ok } = app.run('place.close', { id });
+  const held = !mapped() && partOf(document.activeElement) === 'dock', over = id === 'library' && windowed(), { ok } = app.run('place.close', { id });
+  // (the browser may have been opened from the dock, and that is not brought out over the room that was opened since)
+  if (over && app.state.front !== over) app.run('place.front', { id: over });
   // (the keyboard goes back to the song, and not to what was opened last, which may be the search of the browser)
   if (held && !editing()) atSong();
   return ok;
@@ -332,6 +334,10 @@ function first(box, thing) {
   return { close() {} };
 }
 
+/** What cannot be seen is not heard: a room, or a thing of the library, is closed when something else is opened in its place. What
+ *  stands beside it, as the browser does, takes nothing of its place */
+function notSeen(box, id) { setTimeout(() => { if (box.closest('.za-f.rest')) close(id); }); }
+
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
   const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
@@ -359,6 +365,7 @@ function roomBody(box, thing) {
   bar();
   return {
     tools: mine.tools,
+    rest: () => notSeen(box, id),
     close() {
       mine.gone = true;
       mine.on?.close?.();
@@ -463,7 +470,7 @@ const leave = () => !!room && close(room.id);
 const entryOpen = () => opened().find(id => id.startsWith('lib/')) || null;
 /** what is open of the library is closed */
 function offMap() { const id = entryOpen(); if (id) close(id); }
-const entryBody = (box, thing) => W.S88LibraryMap.body(box, thing, {
+const entryBody = (box, thing) => ({ rest: () => notSeen(box, thing.id), ...W.S88LibraryMap.body(box, thing, {
   g, data, pictures, type, pressed: performance.now() - (pressed?.when || -1e4) < 700,
   open: (n, entry) => enter(entry),
   like: entry => finder.like({ id: entry.id }, () => toWorld('#map/in/' + encodeURIComponent(thing.id))),
@@ -474,7 +481,7 @@ const entryBody = (box, thing) => W.S88LibraryMap.body(box, thing, {
     if (track != null) g.U.t = track;
     app.go(track == null ? 'all' : `t${track}.sound`);
   },
-});
+}) });
 /** to a place of the library's own, by its address */
 function toWorld(hash) {
   const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
@@ -571,8 +578,8 @@ function sideTurn(on) {
   if (finder.shut) finder.open(null); else app.run('place.open', { id: 'library' });
   if (over) app.run('place.open', { id: over });
 }
-/** the window that lies over the song: a room, a studio, or Perform or Video. It is only seen while it is the one in front, so what is
- *  put beside it gives the front back */
+/** the window that lies over the song: a room, a studio, or Perform or Video. What is put beside it gives the front back, so that
+ *  Escape is still the window's */
 const windowed = () => covered() || (ABOVE.includes(editing()) ? editing() : '');
 /** the browser as it was left, or, in a wide window that has not had it yet, open */
 function besides() {
@@ -1046,8 +1053,7 @@ let reading = null;
 /** every chapter, read once: when the song is there, or sooner if the map is asked for */
 const book = () => reading ||= readBook().catch(e => console.error(e));
 async function readBook() {
-  const index = await json('docs/index.json'), texts = new Map();
-  g.index = index;
+  const texts = new Map(), index = await g.indexReady;
   g.readChapter = c => {
     const path = c.path || (/^(lib|cmd|words|ref|index)-|^functions$/.test(c.name) ? 'ref/' : '') + c.name;
     if (!texts.has(path)) texts.set(path, fetch('docs/' + path + '.md').then(r => r.ok ? r.text() : '').catch(() => ''));
@@ -1200,7 +1206,12 @@ const finderPage = () => ({
     const [name, at] = n.id.slice('lib/manual/'.length).split('#');
     chapterAt(name, at);
   },
-  done(gone) { if (gone && small()) finder.close(); },
+  /** (another song has the place of the room that was over the last one) */
+  done(gone) {
+    if (!gone) return;
+    leave();
+    if (small()) finder.close();
+  },
   drag: held,
 });
 
@@ -1240,6 +1251,7 @@ async function start() {
   });
   g.U.toSounds = g.toSounds;
   g.bookReady = json('docs/book.json');
+  g.indexReady = json('docs/index.json').then(l => g.index = l);
   W.S88MidiKnobs.dress(g);
   g.moves = W.S88DawMoves(g);
   g.marks = W.S88DawMarks(g);
@@ -1308,7 +1320,7 @@ function make() {
     history: { get canUndo() { return Doc.canUndo(); }, get canRedo() { return Doc.canRedo(); }, undo: () => exec('edit.undo'), redo: () => exec('edit.redo') },
   });
   for (const e of ['place', 'open', 'close']) app.on(e, soon);
-  app.on('shell', () => { top.again(); requestAnimationFrame(bar); });
+  app.on('shell', () => { narrowed(); top.again(); requestAnimationFrame(bar); });
   app.on('fault', f => console.error('atlas', f));
 }
 /** what the library says of itself, in the language of the page */
@@ -1334,13 +1346,17 @@ addEventListener('resize', () => {
   app.update({ use: [plugin(true)], type: type() });
 });
 let reshaping = 0, narrow = null;
-/** the map is made for the shape of the window. (A keyboard that comes up on a phone is no other shape) */
-function reshape() {
-  // (the browser that stood beside the song does not lie over it when the window is made narrow, and comes back with the room for it)
+/** The browser that stood beside the song does not lie over it when the window is made narrow, and comes back with the room for it.
+ *  (At once, before a room that it lies over is closed) */
+function narrowed() {
+  if (narrow === null) return;
   const was = narrow;
   narrow = /phone/.test(app.shell.effective);
-  if (narrow && was === false && !finder.shut) finder.close();
+  if (narrow && !was && !finder.shut) finder.close();
   if (!narrow && was) besides();
+}
+/** the map is made for the shape of the window. (A keyboard that comes up on a phone is no other shape) */
+function reshape() {
   if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || !drawn.turned()) return;
   data = W.S88LibraryMap.over(JSON.parse(shape), g, pictures);
   app.update({ data });

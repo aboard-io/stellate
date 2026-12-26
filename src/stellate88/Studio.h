@@ -48,6 +48,15 @@ public:
     Json savedSong() const;                       // for the host: the song without what is only heard, as it plays now
     bool backToOwn();                             // what was only heard goes: a page begins, and the one that asked for it has gone
     bool restoreSong(const std::string& json);    // a saved state in, whatever a page was looking at; status tells the page
+    // The page's own song. The engine is sent what is played: a studio as the tracks that play it, a rack as its patches,
+    // and nothing of what the labs are set to, the film, or a track's other kinds. So the page gives the whole of its song
+    // too, as a text that nothing here reads but for the takes in it. A host saves the two together
+    bool pageSong(std::string text, int seen);    // SEEN: the songVersion the page has. An older one is refused: notes are missing in it
+    std::string pageSong() const;                 // {"song": the text, "sent": the engine's song when it came, if that has changed since}, or null
+    const std::string& pageText() const { return ownPage; }
+    std::string pageSent() const;                 // the engine's song when the page's came, or nothing when it is the same still
+    void restorePage(std::string text, std::string sent); // after restoreSong
+    std::set<int> pageMedia() const;              // the takes that only the page's song has
     int songVersion() const { return songVer; }   // bumped when the song changes here (recording, chop to kit)
     int samplesVersion() const { return samplesVer; }
 
@@ -185,6 +194,7 @@ private:
     void bringTheMan(const Song& sg);
     Bank bnk;
     Json ownDoc; // (ownSong; null: the document is all there is)
+    std::string ownPage, ownPageOf; // (pageSong: its text, and the song that was here when it came)
     Json playingNow(Json song) const;
     // what the engine writes into the song (notes, takes, a parameter) goes into the one a host saves too, where both had the same there
     template <class Write> void inBoth(const std::vector<Json>& path, Write&& write);
