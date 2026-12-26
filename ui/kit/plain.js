@@ -53,11 +53,16 @@ function valued(e, o, show) {
   e.addEventListener('pointerdown', ev => {
     if (o.disabled || ev.button) return;
     ev.preventDefault(); ev.stopPropagation(); e.focus({ preventScroll: true }); e.setPointerCapture(ev.pointerId);
-    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }; root.S88Plain.dragging = true; paint(true);
+    const id = 'drag' + (++drags), from = { x: ev.clientX, y: ev.clientY, v }, move = q => put(o.at(q, from, lo, hi), id, true);
+    const up = () => { root.S88Plain.dragging = false; paint(false); o.done && o.done(); };
+    // (a second finger takes it back: ui/kit/hold.js. A page with no song has nothing to take back)
+    if (root.S88Hold && root.S88Doc?.provisional) { if (!root.S88Hold.start(ev, { move, end: up, cancel() { v = from.v; up(); } })) return; }
+    else {
+      const off = () => { for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.removeEventListener(k, f); up(); };
+      for (const [k, f] of [['pointermove', move], ['pointerup', off], ['pointercancel', off]]) e.addEventListener(k, f);
+    }
+    root.S88Plain.dragging = true; paint(true);
     if (o.jump) put(o.at(ev, from, lo, hi), id, true);
-    const move = q => put(o.at(q, from, lo, hi), id, true);
-    const up = () => { e.removeEventListener('pointermove', move); e.removeEventListener('pointerup', up); e.removeEventListener('pointercancel', up); root.S88Plain.dragging = false; paint(false); o.done && o.done(); };
-    e.addEventListener('pointermove', move); e.addEventListener('pointerup', up); e.addEventListener('pointercancel', up);
   });
   paint(false);
   return e;

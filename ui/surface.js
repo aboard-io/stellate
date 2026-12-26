@@ -71,10 +71,14 @@ let under = null;
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
 const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
+/** beside the song, a group, a shared effect and the master have their devices as a track has: each is an editor of its own */
+const busOf = id => !mapped() && /^(?:(?:bus|group)\d+|master)$/.test(id || '') ? id : '';
+/** the editor that is asked for */
+const wanted = () => !mapped() && g.U.bus && g.U.tab === 'sound' ? g.U.bus : Places.editor(g.U.tab, g.U.t);
 /** what the editors ask for (U) is opened. A room or the library stays where it is, over it */
 function follow() {
   if (!app || busy || covered()) return;
-  const { U } = g, at = editing(), want = U.shut ? null : Places.editor(U.tab, U.t);
+  const { U } = g, at = editing(), want = U.shut ? null : wanted();
   if (want === at || !U.shut && shows(at)) return;
   busy = true;
   const before = Places.meaning(at)?.tab;
@@ -85,6 +89,7 @@ function follow() {
 }
 /** whether an editor is the one that is asked for, or the part of it that belongs to one channel */
 function shows(id) {
+  if (busOf(id) || busOf(wanted())) return id === wanted();
   const q = Places.meaning(id);
   return !!q && q.tab === g.U.tab && (q.t == null || q.t === g.U.t);
 }
@@ -102,7 +107,7 @@ function heed() {
       under = null;
       if (!was.shut) { Object.assign(U, was); return void requestAnimationFrame(g.paint); }
     }
-    if (q) {
+    if (busOf(at)) { U.bus = at; U.tab = 'sound'; } else if (q) {
       if (q.t != null && q.t !== U.t) { U.sel = []; A.U.track = U.t = q.t; }
       U.tab = q.tab;
       if (q.card) U.open.add(q.card);
@@ -182,7 +187,8 @@ function work(region, thing) {
     // (while it closes, or another takes its place, it is not the one that is chosen)
     if (!shows(thing.id)) return;
     box.classList.toggle('compact', box.clientHeight < 300 && box.clientWidth > 640);
-    g.work(tab, box, card);
+    if (mapped() || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    (tab === 'mix' && !busOf(thing.id) ? g.MX : g.DV).draw(box);
   }, { id: thing.id, view, region, close() { if (region.contains(W.S88FxFace.now?.el)) W.S88FxFace.close(); } });
 }
 
@@ -648,6 +654,8 @@ function show(to) {
   const { U } = g;
   offMap();
   leave();
+  if (busOf(to.place)) return g.TR.openBus(to.place);
+  U.bus = null;
   if (to.t != null) A.U.track = U.t = Math.min(to.t, S().tracks.length - 1);
   if (to.k != null) U.k = Math.max(0, Math.min(to.k, S().sections.length - 1));
   if (to.pad != null) U.pad = to.pad;

@@ -131,7 +131,7 @@ function head(t, small) {
 /** the groups, the shared effects and the master: what the tracks go through */
 function buses(small) {
   const s = S(), bus = (id, o) => headOf({ at: { 'data-bus': id }, id: 'hd' + id, cls: ' bus', c: INK, small, on: U.bus === id,
-    choose: () => { U.bus = id; paint(); }, open: () => g.openPlace(id), ...o });
+    choose: () => { U.bus = id; paint(); }, open: () => openBus(id), ...o });
   const groups = (s.groups || []).map((q, i) => {
     const name = g.groupName(i), id = 'group' + i;
     return bus(id, { sign: 'mixer', title: msg('surface-group'), name, off: q.mute,
@@ -185,6 +185,8 @@ function openAt(tab, t) {
   U.shut = false;
   paint();
 }
+/** the devices of a group, a shared effect or the master */
+function openBus(id) { Object.assign(U, { bus: id, tab: 'sound', shut: false }); paint(); }
 /** a clip opened: its notes, or its wave. An empty place gets a clip first */
 function openCell(k, t) {
   if (S().tracks[t].mode === 4) return openAt('sound', t);
@@ -381,7 +383,7 @@ function frame() {
   }
 }
 Object.assign(g, { record, recording });
-return { arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
+return { arrange, mend, headOf, frame, loop, range, toggleLoop, choose, chooseCell, openAt, openBus, openCell, records, arm, key, mute, solo, armed, meter, volume, place, buses, addMenu };
 };
 Object.assign(W.S88DawTracks, { toLevel, toUp, dbText, meterOf, headWide, INK });
 })();

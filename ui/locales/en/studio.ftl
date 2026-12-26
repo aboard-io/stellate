@@ -253,7 +253,7 @@ daw-amount = Amount
 daw-an-effect-on = An effect on { $name }
 daw-as-it-is = As it is
 daw-attack = Attack
-daw-balance-it-for-me = Balance it for me
+daw-balance-it-for-me = Balance levels
 daw-balanced-undo-brings-your-levels-back = Balanced. Undo brings your levels back
 daw-bars = { $value ->
         [one] { $part }, one bar
@@ -270,8 +270,8 @@ daw-can-be-changed-alone = can be changed alone
 daw-change = Change { $name }
 daw-change-over-the-song = Change over the song…
 daw-change-the-kit = Change the kit
-daw-change-the-sound = Change the sound
-daw-change-the-sound-item = Change the sound…
+daw-change-the-sound = Replace instrument
+daw-change-the-sound-item = Replace instrument…
 daw-chord = Chord
 daw-chord-major = Major
 daw-chord-minor = Minor
@@ -455,7 +455,7 @@ daw-perform-shuffle = Shuffle
 daw-perform-shuffle-about = mixes up the beats
 daw-perform-stutter = Stutter
 daw-perform-stutter-about = repeats a slice
-daw-place = Place
+daw-place = Pan
 daw-place-in = Place in { $name }
 daw-place-in-the-waves = Place in the waves
 daw-plain-sound = Plain
@@ -533,7 +533,7 @@ daw-what-they-move = What they move
 daw-where-they-play = Where they play
 daw-which-model = Which model
 daw-whole-kit = Whole kit
-daw-whole-song = Whole song
+daw-whole-song = Master
 daw-wider = Wider
 daw-width = Width
 daw-writing-a-song = Writing a { $name } song…
@@ -543,8 +543,8 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 
 districts-add-effect = Add an effect
 districts-add-part = Add a part
-districts-add-sound = Add a sound
-districts-movement = Movement
+districts-add-sound = Add track
+districts-movement = Automation
 districts-shared = Shared
 
 ## Export
@@ -896,7 +896,7 @@ folder-experiments = Experiments
 folder-modelled-instruments = Modelled instruments
 folder-modulation = Modulation
 # Commands for settings that change over time.
-folder-movement = Movement
+folder-movement = Automation
 folder-music-theory-lessons = Music theory lessons
 folder-neural-cubes = Neural cubes
 # Pieces a neural sound is built from.
@@ -1323,7 +1323,7 @@ mixer-order-hint = { $count ->
        *[other] { $name }, { $index } of { $count }. The left and right arrows move it
     }
 mixer-order-of-the-shared-effects = Order of the shared effects
-mixer-place = Place
+mixer-place = Pan
 mixer-rename = Rename…
 mixer-rename-or-remove-it = Rename or remove it
 mixer-s = S
@@ -1331,7 +1331,7 @@ mixer-s-instrument = { $name }’s instrument
 mixer-sent-to = Sent to
 # Solo means listen to this track alone. $name is the track name.
 mixer-solo-button = Solo { $name }
-mixer-the-whole-song = The whole song
+mixer-the-whole-song = Master
 # Ducking lowers the track when another source plays.
 mixer-track-routing = { $route ->
         [instrument] { $track } plays { $destination }’s instrument
@@ -1344,12 +1344,12 @@ mixer-vca = All levels { $value }
 mixer-what-it-listens-for = What it listens for
 mixer-where-goes = Where { $name } goes
 mixer-where-it-goes = Where it goes
-mixer-whole-song = Whole song
+mixer-whole-song = Master
 
 ## Mixing
 
 # This effect goes down while another sound plays. What follows is a menu of sounds.
-mixing-ducked-by = Ducked by
+mixing-ducked-by = Sidechain
 mixing-group = Group { $index }
 mixing-high = High
 mixing-its-sounds-go-to-the-song = its sounds go to the song
@@ -1377,7 +1377,7 @@ moves-can-drive = Drive
 moves-can-edge = Edge
 moves-can-loudness = Loudness
 moves-can-pitch = Pitch
-moves-can-place = Place
+moves-can-place = Pan
 moves-can-pulse-width = Pulse width
 moves-can-through-the-cube-x = Through the cube, X
 moves-can-through-the-cube-y = Through the cube, Y
@@ -1646,7 +1646,7 @@ parts-cardioid = Cardioid
 parts-ceiling = Ceiling
 parts-ceiling-about = No peak goes over this
 parts-compressor = Compressor
-parts-compressor-short = Comp
+parts-compressor-short = Compressor
 parts-compressor-the-whole-song = Compressor, the whole song
 parts-desk = Desk
 parts-desk-drive = Desk drive
@@ -1664,25 +1664,25 @@ parts-gate = Gate
 # A gentle press on the whole song, so its parts hold together.
 parts-glue = Glue
 parts-high = High
-parts-high-at = High at
+parts-high-at = High freq
 parts-high-cut = High cut
 parts-how-hard-it-presses = How hard it presses
 parts-how-narrow-the-middle-band-is = How narrow the middle band is
 parts-how-narrow-the-upper-band-is = How narrow the upper band is
 parts-it-takes-no-notice-of-what = It takes no notice of what is under this
 parts-its-effects = Its effects
-parts-its-focus = Its focus
+parts-its-focus = Q
 parts-level = { $value } level
 parts-level-added-after-it = Level added after it
 parts-limiter = Limiter
 parts-low = Low
-parts-low-at = Low at
+parts-low-at = Low freq
 parts-low-cut = Low cut
 parts-m = M
 parts-make-up = Make up
 parts-microphones = Microphones
 parts-middle = Middle
-parts-middle-at = Middle at
+parts-middle-at = Mid freq
 parts-middle-below = Mono below
 parts-middle-below-about = Everything under this is in the middle
 parts-mute-button = Mute { $value }
@@ -1692,7 +1692,7 @@ parts-on = On
 parts-out = Out
 parts-pickup = Pickup
 # Pan positions this sound between the left and right speakers.
-parts-place = Place
+parts-place = Pan
 parts-presses-the-whole-song-together-4 = Presses the whole song together, 4 { -db } at most
 parts-ratio = Ratio
 # How hard a compressor presses: 4 to 1.
@@ -2087,7 +2087,7 @@ rows-what-length = Length
 rows-what-level = Level
 rows-what-low = Low
 rows-what-middle = Middle
-rows-what-place = Place
+rows-what-place = Pan
 rows-what-to-add = What to add
 rows-write-another-video = Write another video
 
@@ -2141,7 +2141,7 @@ score-write-it-in = Write it in
 
 settings-filter = Filter
 # Where the point stands between four sounds.
-settings-place = Place
+settings-place = Pan
 
 ## Shelves
 
@@ -6540,6 +6540,30 @@ dock-open = Open
 dock-smaller = Under the song
 dock-tracks = Tracks
 dock-whole = Fill the window
+mixer-add-effect-to = Add an effect to { $name }
+# Between left and right, in a narrow column of the mixer
+mixer-centre = C
+mixer-left = { $value }L
+mixer-right = { $value }R
+mixer-console-about = The console and its room, where each track goes, and the groups
+mixer-goes-to-short = Goes to { $to }
+mixer-low-cut-of-key = Sidechain low cut
+mixer-out-of = Output of { $name }: { $to }
+mixer-return-of = Return of { $name }
+mixer-send-of = Send of { $name } to { $to }
+mixer-show-effects = Show the effects of every strip
+mixer-show-sends = Show the sends of every strip
+mixer-turn-off = Turn off
+mixer-turn-on = Turn on
+dev-all = All settings
+dev-all-of = All the settings of { $name }
+dev-earlier = Move earlier
+dev-edit-sound = Edit sound…
+dev-later = Move later
+dev-replace = Replace
+dev-replace-instrument = Replace instrument
+dev-save-preset = Save preset
+dev-send = To { $to }
 track-add = Add track
 track-add-automation = Add automation
 track-arm = Record on { $name }

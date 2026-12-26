@@ -125,7 +125,7 @@ const TO_SIDE = { kind: 'library', to: 'side' }, TO_SONG = { id: 'song', to: 'ma
 const classic = {
   name: 'classic',
   about: 'The browser at the left, the song as tracks, and under it the dock: a clip, the devices of a track, or the mixer.',
-  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [264, '*'], rows: [HIGH, '*', TABS, 348],
+  area: ['bar bar', 'side main', 'side dock', 'side work'], columns: [264, '*'], rows: [HIGH, '*', TABS, 372],
   regions: { bar: BAR, side: SIDE, main: { shows: 'song', head: false }, dock: DOCK, work: { opened: true, drag: true, head: false } },
   layers: { room: { over: ['main', 'dock', 'work'], size: 'all' } },
   routes: [TO_SIDE, ...WINDOWS, TO_SONG, { to: 'work' }],

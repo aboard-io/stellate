@@ -324,7 +324,12 @@ const modeOf = (path, x) => { const T = M.INSERT_TYPES.find(y => y.name === x.ty
 /** a new effect, as the group it was chosen from means it */
 const newEffect = (name, group) => M.insert(name === 'BBD' && group === 'Echo' ? { type: name, mode: 3 } : { type: name });
 /** an effect at the end of a sound's chain */
-const addEffect = (t, name, group) => { if (written(name)) return putEffect({ t }, name); const x = newEffect(name, group), n = window.S88App.insertFree(S().tracks[t].inserts), m = 'fx+' + performance.now(); return act('insert.add', { t, type: name }, m) && (!x.mode || act('insert.mode', { t, slot: n, value: x.mode }, m)); };
+const addEffect = (at, name, group, m = 'fx+' + performance.now()) => {
+  if (typeof at === 'number') at = { t: at };
+  if (written(name)) return putEffect(at, name, m);
+  const x = newEffect(name, group), n = window.S88App.insertFree((at.t != null ? S().tracks[at.t] : S().groups[at.g]).inserts);
+  return act('insert.add', { ...at, type: name }, m) && (!x.mode || act('insert.mode', { ...at, slot: n, value: x.mode }, m));
+};
 const listed = (sel, min) => { sel.sees = v => { sel.selectedIndex = Math.round(v) - min; }; return sel; }; // (a list a picture's handle turns)
 const paramKnob = (path, q, o) => window.S88Controls.tag(paramKnob1(path, q, o), '', nice(q.label)), paramKnob1 = (path, q, o = {}) => q.list ? h('label', { style: { display: 'flex', 'flex-direction': 'column', 'align-items': 'center', gap: '7px', width: '100px', 'font-size': '13px', 'font-weight': 600 } }, listed(h('select', { class: 'pl-pick', 'data-k': path.join('.'), 'aria-label': nice(q.label), style: { width: '100px' }, onchange: e => { const v = q.min + e.target.selectedIndex; if (o.set) o.set(v); else edit([O.set(path, v)], q.label); } }, q.list.map((x, i) => h('option', { selected: Math.round(deep(S(), path) ?? q.def) === q.min + i }, nice(x)))), q.min), nice(q.label)) : K(nice(q.label), path, Object.assign({ min: q.min, max: q.max, def: q.def, mid: q.min < 0 }, o));
 /** what an effect does, drawn, with a handle on two of its settings (ui/kit/fx-pictures.js). at: {t, slot}, {t, pad}, {g, slot}, or {fx} for a shared one */
@@ -341,7 +346,7 @@ const Face = window.S88FxFace, onFace = x => !!x && x.type !== 'OFF' && Face.she
 /** a factory effect that is written in SPL and is not one of the machine's: the song gets its own copy */
 const written = n => (window.S88Micro.OWN || {})[n], offered = n => written(n) || M.INSERT_TYPES.some(y => y.name === n);
 /** a factory effect at the end of the chain of a track {t} or a group {g} */
-const putEffect = (at, name) => (written(name) ? act('insert.program', { ...at, prog: JSON.parse(JSON.stringify(written(name))) }) : act('insert.add', { ...at, type: name }));
+const putEffect = (at, name, m) => (written(name) ? act('insert.program', { ...at, prog: JSON.parse(JSON.stringify(written(name))) }, m) : act('insert.add', { ...at, type: name }, m));
 /** one press: this sound dips when another hits. The drums first */
 const roomFor = (t, el) => { const s = S(), all = s.tracks.map((x, i) => [x, i]).filter(([, i]) => i !== t).sort((a, b) => (b[0].mode === 3) - (a[0].mode === 3)), n = window.S88App.insertFree(s.tracks[t].inserts), put = args => { if (act('insert.makeRoom', { t, ...args })) { paint(); if (Face.wants()) Face.open(fxHost({ t, slot: n }, color(t))); } };
   menu(el, all.length ? all.map(([x, i]) => {
@@ -361,14 +366,28 @@ function padEffect(t, pad) {
   return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 78, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...T.params.map((q, k) => M.insertUses(x, q.id) && paramKnob(P.concat('p', k), q, { set: (value, m) => act('insert.param', { ...a, slot: 0, k, value }, m) })), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, slot: 0, value }, m) })] }],
     acts: [Z.lamp(on ? msg('daw-on') : msg('daw-off'), on, Z.LIGHT.in, { 'aria-label': msg('daw-effect-switch-on-track', { effect: nice(x.type), track: name }), onclick: () => act('insert.bypass', { ...a, slot: 0 }) }), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('daw-remove', { name: nice(x.type) }), onclick: () => act('insert.remove', { ...a, slot: 0 }) }, icon('close', 15))] };
 }
+/** the effects there are, by what they do, and then all the others: the one that is chosen goes to the end of the chain of a track {t} or a group {g} */
+function effectMenu(el, at, add = (name, group) => { if (addEffect(at, name, group)) paint(); }) {
+  const known = new Set(GOOD.flatMap(g => g[1])), item = (name, group) => ({ label: nice(name), go: () => add(name, group) });
+  menu(el, [...GOOD.flatMap(([g, l]) => [{ head: g }, ...l.filter(offered).map(x => item(x, g))]), '-',
+    at.t != null && { label: msg('fxface-make-room') + '…', note: msg('fxface-make-room-tip'), go: () => roomFor(at.t, el) },
+    { label: msg('daw-all-the-others'), go: () => menu(el, M.offeredInserts().filter(y => !known.has(y.name)).map(y => item(y.name))) }].filter(Boolean), { label: msg('daw-effects') });
+}
+/** one effect of a track, a drum or a group as a card. more: its menu, in place of a button that takes it out */
+function fxCard(at, x, more) {
+  const path = fxAt(at), c = at.t != null ? color(at.t) : '#555a60', id = 'fx' + (at.t ?? 'g' + at.g) + '.' + at.slot, name = fxName(x);
+  if (onFace(x)) return { id, w: [3, 3, 5], el: Face.strip(fxHost(at, c)) };
+  const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, mode = modeOf(path, x), side = more && at.t != null ? window.S88DawMixing(LENT).listens(at, x) : [];
+  return { id, name, off: !on, actsW: 78 + (mode ? 142 : 0), last: 1,
+    sections: [{ w: [3, 3, 6], body: () => fxPic(at, c), list: [...T.params.map((q, j) => M.insertUses(x, q.id) && paramKnob(path.concat('p', j), q)), ...side, K(msg('daw-amount'), path.concat('mix'), { def: T.mix ?? 100, color: c, about: msg('daw-how-much-of-it-you-hear') })] }],
+    acts: [mode, Z.lamp(on ? msg('daw-on') : msg('daw-off'), on, Z.LIGHT.in, { 'aria-label': msg('daw-effect-switch', { effect: name }), onclick: () => act('insert.bypass', at) }),
+      more ? h('button', { type: 'button', class: 'pl-b pl-q', 'aria-haspopup': 'menu', 'data-k': id + '.menu', 'aria-label': msg('daw-menu-for', { name }), onclick: e => more(e.currentTarget) }, icon('more', 16))
+        : h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('daw-remove', { name }), onclick: () => act('insert.remove', at) }, icon('close', 15))] };
+}
 function effects() {
-  const t = U.t, tr = cur(), I = ['tracks', t, 'inserts'], ins = tr.inserts || [], out = [Z.eq(t)];
-  ins.forEach((x, i) => { if (!x || x.type === 'OFF') return; const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, mode = modeOf(I.concat(i), x);
-    if (onFace(x)) { out.push({ id: 'fx' + t + '.' + i, w: [3, 3, 5], el: Face.strip(fxHost({ t, slot: i }, color(t))) }); return; }
-    out.push({ id: 'fx' + t + '.' + i, name: nice(x.type), off: !on, actsW: 78 + (mode ? 142 : 0), last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic({ t, slot: i }, color(t)), list: [...T.params.map((q, j) => M.insertUses(x, q.id) && paramKnob(I.concat(i, 'p', j), q)), K(msg('daw-amount'), I.concat(i, 'mix'), { def: T.mix ?? 100, about: msg('daw-how-much-of-it-you-hear') })] }],
-      acts: [mode, Z.lamp(on ? msg('daw-on') : msg('daw-off'), on, Z.LIGHT.in, { 'aria-label': msg('daw-effect-switch', { effect: nice(x.type) }), onclick: () => edit([O.set(I.concat(i, 'on'), on ? 0 : 1)], 'EFFECT') }), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('daw-remove', { name: nice(x.type) }), onclick: () => act('insert.remove', { t, slot: i }) }, icon('close', 15))] }); });
+  const t = U.t, ins = cur().inserts || [], out = [Z.eq(t), ...ins.map((x, slot) => x && x.type !== 'OFF' && fxCard({ t, slot }, x)).filter(Boolean)];
   const n = ins.filter(x => x && x.type !== 'OFF').length, add = (name, g) => { const slot = window.S88App.insertFree(cur().inserts); if (addEffect(t, name, g) && onFace(cur().inserts[slot]) && Face.wants()) { paint(); Face.open(fxHost({ t, slot }, color(t))); } };
-  if (n < M.MAX_INSERTS) out.push({ w: [2, 2, 2], el: h('div', { class: 'g-two' }, h('button', { type: 'button', class: 'g-add', 'data-k': 'addfx', onclick: e => { const el = e.currentTarget, known = new Set(GOOD.flatMap(g => g[1])); menu(el, GOOD.flatMap(([g, l]) => [{ head: g }, ...l.filter(x => offered(x)).map(x => ({ label: nice(x), go: () => add(x, g) }))]).concat('-', { label: msg('daw-all-the-others'), go: () => menu(el, M.offeredInserts().filter(y => !known.has(y.name)).map(y => ({ label: nice(y.name), go: () => add(y.name) }))) }), { label: msg('daw-effects') }); } }, icon('plus', 22), msg('districts-add-effect')), h('button', { type: 'button', class: 'g-add', 'data-k': 'makeroom', title: msg('fxface-make-room-tip'), onclick: e => roomFor(t, e.currentTarget) }, h('span', { 'aria-hidden': 'true', html: window.S88Icons ? window.S88Icons.svg('fx:PUMP', 22) : '' }), msg('fxface-make-room'))) });
+  if (n < M.MAX_INSERTS) out.push({ w: [2, 2, 2], el: h('div', { class: 'g-two' }, h('button', { type: 'button', class: 'g-add', 'data-k': 'addfx', onclick: e => effectMenu(e.currentTarget, { t }, add) }, icon('plus', 22), msg('districts-add-effect')), h('button', { type: 'button', class: 'g-add', 'data-k': 'makeroom', title: msg('fxface-make-room-tip'), onclick: e => roomFor(t, e.currentTarget) }, h('span', { 'aria-hidden': 'true', html: window.S88Icons ? window.S88Icons.svg('fx:PUMP', 22) : '' }), msg('fxface-make-room'))) });
   return out;
 }
 
@@ -432,10 +451,10 @@ function deskCard() {
 /** a label over a menu of named things, one of them or none */
 const pickOne = (label, key, all, now, cmd, none) => h('div', null, h('small', { style: { color: 'var(--pl-soft)' } }, label), h('button', { type: 'button', class: 'pl-b', 'data-k': key, 'aria-haspopup': 'menu', 'aria-label': label + ': ' + (now || none), style: { width: '100%', 'justify-content': 'space-between' }, onclick: e => menu(e.currentTarget, [{ label: none, on: !now, go: () => run(cmd, { value: 'OFF' }) }, '-', ...all.map(x => ({ label: x.name, note: x.hint, on: x.name === now, go: () => run(cmd, { value: x.name }) }))], { label }) }, now || none, icon('down', 14)));
 /** the console, every channel, the shared effects, and the whole song */
-function mix() {
+function mix(strips = true, shared = strips) {
   const s = S(), fx = (s.fx || []).map((f, i) => { if (f.type === 'OFF') return null; return { id: 'ret' + i, name: nice(f.type), actsW: 32, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic({ fx: i }, '#555a60'), list: [...sharedKnobs(i, { color: '#555a60' }), K(msg('daw-level'), ['fx', i, 'ret'], { def: 60, color: '#555a60' })] }],
     acts: [h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('daw-change', { name: nice(f.type) }), onclick: e => menu(e.currentTarget, M.FX_TYPES.filter(x => x !== 'OFF').map(x => ({ label: nice(x), on: x === f.type, go: () => act('fx.type', { k: i, value: M.FX_TYPES.indexOf(x) }) }))) }, icon('down', 14))] }; });
-  return [deskCard(), ...s.tracks.map((_, t) => Z.channel(t)), ...fx, { id: 'song', name: msg('daw-whole-song'), more: Z.songSet,
+  return [deskCard(), ...strips ? s.tracks.map((_, t) => Z.channel(t)) : [], ...shared ? fx : [], { id: 'song', name: msg('daw-whole-song'), more: Z.songSet,
     actsW: 94, acts: [h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-reference',
       title: msg('ref-title'), 'aria-label': msg('ref-title'),
       style: { 'min-height': '44px', 'min-width': '44px' },
@@ -539,7 +558,7 @@ async function openPage() {
   X = window.S88DawRows({ U, nice, color, tint, edit, act, say, secName, secStart, secBars, sceneAt, chordName, hearChord, bars, playing, paint, card, panText, patAt, perBar, K });
   document.body.prepend(defs()); Doc.listeners.push((why, ops, recorded) => { if (why === 'engine' && !(recorded && recorded.length)) { if ((ops || []).some(o => o.path && o.path[0] === 'tapeTable')) save(); return; } /* (a loop just recorded on the tape is kept without another edit) */ save(); if (!P.dragging) paint(); Face.follow(); }); addEventListener('resize', paint); document.addEventListener('keydown', keys); addEventListener('pointerdown', () => M.start(), { once: true, capture: true });
   if (window.S88KeptSong && window.S88KeptSong.startAutosave) window.S88KeptSong.startAutosave(() => X.plain(), 30000, () => ({ undoLabel: Doc.undoLabel ? Doc.undoLabel() : '', undoCount: Doc.undoCount ? Doc.undoCount() : 0 }));
-  LENT = helpers(); TR = LENT.TR = window.S88DawTracks(LENT); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
+  LENT = helpers(); TR = LENT.TR = window.S88DawTracks(LENT); LENT.MX = window.S88DawMixer(LENT); LENT.DV = window.S88DawDevices(LENT); { const voice = S().tracks.findIndex(t => t.mode === 4 && (t.clips || []).length); U.t = voice >= 0 ? voice : Math.min(4, S().tracks.length - 1); } paint(); frame(); window.S88Daw.ready = true; // (a song with a recording in it opens with the recording to see)
 }
 /** the metre of the song, chosen from those there are names for */
 const meterMenu = el => {
@@ -550,7 +569,7 @@ const meterMenu = el => {
   ...theoryDoor('rhythm', msg('theory-more-rhythms'))], { label: msg('meter-title') });
 };
 /** another page on the same song (ui/surface.js): it lends paint, and gets the songs, the keys that play and undo, and this page's helpers */
-const helpers = () => ({ zoomFor, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, barNow, where: () => playing() ? barNow() : at, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, sharedKnobs, padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
+const helpers = () => ({ zoomFor, holdName, headWide, laneRoom, barWide, notesView: () => N.view(), songMenu, tempoMenu, meterMenu, exportMenu, play, playing, barNow, where: () => playing() ? barNow() : at, goBar, heard, hearSoon, homeNote, nice, color, tint, edit, act, set, say, ask, secName, secStart, secBars, sceneAt, patAt, bars, perBar, range, drawNotes, chordName, hearChord, arrange: box => TR.arrange(box), starts, fitted, laneLeast, work, keep, K, knobs: sendKnobs, paramKnob, fxPic, fxHost, fxName, onFace, offered, putEffect, effectMenu, fxCard, sharedKnobs, soundCards: () => withPlugs(sound(), 'sound'), mixCards: () => withPlugs(mix(false, true), 'mix'), consoleCards: () => withPlugs(mix(false), 'mix').filter(q => !/^group\d/.test(q.id || '')), padEffect, modeOf, addEffect, panText, waveCube, balance, padsOf, secMenu, trackMenu, addTrack, chords, openSong: open, keyMenu, remix, moves1: moves, launch, sceneList, stopTake, withPlugs, clipSpans, exportSong, saveDisk: () => window.S88DawFiles.save(LENT), blankSong: blank, sized, paint, GOOD, X, Z, N, D, G, U });
 async function lend(host) { U.host = host; await openPage(); return LENT; }
 window.S88Daw = { lend, plug, ui: U, paint, ready: false };
 })();
