@@ -177,8 +177,12 @@ int main() {
         live.play(1); live.run(9, { midi(0x90, 60, 100) }); live.run(1, { midi(0x80, 60, 64) });
         live.run(18.5); // (a stroke lasts to the next: 28 to 32 are down, and then the pattern begins again)
         check(live.held(0) == 1, "a live key over the pattern's own leaves only the pattern's");
-        live.run(4.5); live.studio.command({ Command::Stop }); live.run(1);
-        check(live.held(0) == 0, "a live key over the pattern's own does not hang");
+        // (and in a rest: STOP would let go whatever hung)
+        Rig rest(song(track("R", TONE, note(0, 60, 4) + "," + note(4, 60, 4) + "," + note(8, 60, 4), LOOSE) + "," + idle));
+        rest.play(1); rest.run(9, { midi(0x90, 60, 100) }); rest.run(1, { midi(0x80, 60, 64) });
+        check(rest.held(0) == 1, "let go over the pattern's last stroke, that stroke is still held");
+        rest.run(3);
+        check(rest.held(0) == 0, "and in the rest after it nothing hangs");
     }
     { // whose key it is: an end lets go its own stroke and no other
         const std::string idle = track("L", TONE, "", INTO, "", 0, 2);
@@ -217,6 +221,60 @@ int main() {
         joined.run(6);
         at(joined, 0, "60", "the last song's ends are not the new one's");
         at(joined, 6, "", "whose own come when they should");
+    }
+    { // a chord folded by the driver out of two hands' keys: each hand's tone is its own
+        const std::string FOLD = "{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":90,\"drv\":{\"rate\":0,\"chord\":2},\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":10,\"s\":100,\"r\":30}}]}";
+        const auto two = [&](const std::string& more) { return song(track("R", FOLD, note(0, 60, 8)) + "," + track("L", TONE, note(0, 64, 24), INTO + more)); };
+        Rig r(two(""));
+        r.play(4);
+        r.studio.setSong(two(",\"mute\":1"));
+        r.run(2);
+        check(r.held(0) == 1, "MUTE on the hand that gave a folded chord its E: the C goes on");
+        r.run(4);
+        check(r.held(0) == 0, "and when the C comes up the muted hand's E is not left");
+    }
+    { // a piano string struck again under the pedal (KEEP) is a new key down: the pedal coming up does not let it go
+        const std::string KEEP = "{\"name\":\"P\",\"algo\":11,\"filter\":0,\"level\":90,\"keep\":1,\"voices\":4," + piano(0).substr(1 + piano(0).find(",\"sympathy\""));
+        const std::string UP = "{\"dst\":\"SUSTAIN PEDAL\",\"vals\":[127,127,127,127,127,127,0,0,0,0,0,0,0,0,0,0]}";
+        Rig r(song(track("R", KEEP, note(0, 60, 2) + "," + note(4, 60, 10), "", UP) + "," + track("L", TONE, "")));
+        r.play(5);
+        const int before = r.held(0);
+        r.run(4);
+        check(before >= 1 && r.held(0) == 1, "the pedal up under a key struck again: the key is still down (" + std::to_string(before) + ", " + std::to_string(r.held(0)) + ")");
+        r.run(6);
+        check(r.held(0) == 0, "until it is let go");
+    }
+    { // a chord's notes throw their dice in the order they are written, whatever another track plays at the same moment
+        const std::string PLUCK = "{\"name\":\"G\",\"algo\":11,\"filter\":0,\"level\":90,\"slop\":60,\"ops\":[{\"type\":\"GUITAR\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":3000,\"s\":100,\"r\":60}}]}";
+        const std::string chord = note(4, 48, 4) + "," + note(4, 55, 4) + "," + note(4, 60, 4) + "," + note(4, 64, 4);
+        Rig alone(song(track("R", PLUCK, chord) + "," + track("L", TONE, "")));
+        alone.play(10);
+        double most = 0;
+        std::string other;
+        for (int k = 0; k < 6; ++k) {
+            other += (k ? "," : "") + note(4, 40 + k, 1 + k % 3);
+            Rig beside(song(track("R", PLUCK, chord) + "," + track("L", TONE, other)));
+            beside.play(10);
+            most = std::max(most, apart(alone.tr[0], beside.tr[0], 0, 10) / energy(alone.tr[0], 4, 10));
+        }
+        check(energy(alone.tr[0], 4, 10) > 1e-3 && most < 1e-6, "a chord is the same chord beside another track's (" + std::to_string(most) + " apart)");
+    }
+    { // a key loose with the time, let go before it sounds and pressed again at once: the second press is held
+        const std::string LOOSE = "\"mangles\":[{\"type\":\"HUMANIZE\",\"on\":1,\"p\":{\"time\":40,\"vel\":0}}],\"lanes\"";
+        std::string text = song(track("R", TONE, "") + "," + track("L", TONE, "", "", "", 0, 2));
+        text.replace(text.find("\"lanes\""), 7, LOOSE);
+        Rig r(text);
+        r.run(1);
+        int lost = 0, left = 0;
+        const auto go = [&](double secs, const std::vector<MidiEvent>& m) { r.run(secs / 0.125, m); };
+        for (int k = 0; k < 40; ++k) {
+            go(0.006, { midi(0x90, 60, 100) }); go(0.006, { midi(0x80, 60, 64) });
+            go(0.15, { midi(0x90, 60, 100) });
+            lost += r.held(0) != 1;
+            go(0.15, { midi(0x80, 60, 64) });
+            left += r.held(0) != 0;
+        }
+        check(lost == 0 && left == 0, "a key pressed again before its first press has sounded is held (" + std::to_string(lost) + " of 40 lost, " + std::to_string(left) + " left)");
     }
     { // the left hand's pedal holds the right hand's note
         Rig r(song(track("R", piano(0), note(0, 60, 2)) + "," + track("L", TONE, "", INTO, PEDAL)));

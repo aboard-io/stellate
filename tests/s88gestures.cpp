@@ -38,9 +38,11 @@ std::string song(const Player& p, const std::string& notes = "", int bars = 1, c
 }
 struct Rig {
     Studio st; Sound out;
-    explicit Rig(const Player& p, const std::string& notes = "", int bars = 1) {
+    explicit Rig(const Player& p, const std::string& notes = "", int bars = 1, int seed = 7) {
         st.prepare(SR, 64);
-        if (!st.setSong(song(p, notes, bars))) check(false, "the song is read", 0);
+        std::string text = song(p, notes, bars);
+        text.replace(text.find("\"seed\":7"), 8, "\"seed\":" + std::to_string(seed));
+        if (!st.setSong(text)) check(false, "the song is read", 0);
         run(.3); out.clear();                          // (the desk fades itself up)
     }
     Engine& e() { return st.engine(); }
@@ -374,12 +376,18 @@ int main() {
             check(std::fabs(g.e().pitchNow(0, 64) - 64) < .01, "nor is a string that STOP let go slid along by the next hand, semitones off", g.e().pitchNow(0, 64) - 64);
         }
         // what rings out does so as it was left: a player out of breath does not get it back in the middle of dying away
+        // (two of the same player, both started by PLAY and struck by hand at one moment: the same note until it is let go)
         const Player tired { "BRASS", 5, 0, 600, 0, 100 };
-        Rig u(tired, note(0, 69, 60), 4), n(tired); u.play(); n.on(69); for (Rig* x : { &u, &n }) x->run(6.3);
-        u.stop(); n.off(69); u.run(.3); n.run(.3);
-        off = 0; for (int i = 0; i < 25; ++i) off = std::max(off, std::fabs(loud(u.out, 6.3 + i * .01, .01) - loud(n.out, 6.3 + i * .01, .01)));
-        // (a written note and a live one throw different dice: up to 1.2 dB over ten seeds. With his breath given back it is 2.5)
-        check(off < 1.6, "a note let go by STOP dies away as one let go by hand, dB apart in any 10 ms", off);
+        off = 0; double before = -300, least = 0;
+        for (int seed = 1; seed <= 10; ++seed) {
+            Rig u(tired, "", 4, seed), n(tired, "", 4, seed);
+            for (Rig* x : { &u, &n }) { x->play(); x->run(.05); x->on(69); x->run(6.3); }
+            before = std::max(before, apart(u.out, n.out, 0)); least = std::min(least, loud(u.out, 6.2, .1));
+            u.stop(); n.off(69); u.run(.3); n.run(.3);
+            for (int i = 0; i < 25; ++i) off = std::max(off, std::fabs(loud(u.out, 6.35 + i * .01, .01) - loud(n.out, 6.35 + i * .01, .01)));
+        }
+        check(before == -300 && least > -60, "two rigs play one note alike, and it sounds, dB", least);
+        check(off < 1, "a note let go by STOP dies away as one let go by hand, dB apart in any 10 ms over ten seeds", off);
         // a key held down as PLAY is pressed is still held, by the same player
         Rig k(tired, note(8, 40, 1)), j(tired, note(8, 40, 1)); for (Rig* x : { &k, &j }) { x->on(69); x->run(6.3); if (x == &k) x->play(); x->run(.4); }
         check(std::fabs(loud(k.out, 6.4, .2) - loud(j.out, 6.4, .2)) < .5, "a key held as PLAY is pressed sounds on as it did, dB apart", loud(k.out, 6.4, .2) - loud(j.out, 6.4, .2));

@@ -98,6 +98,22 @@ const linearToLevel = g => clamp(Math.round(g * 100 * 10) / 10, 0, 100);
 const panToUnit = p => r4(clamp((p || 0) / 200 + 0.5, 0, 1));
 const unitToPan = u => clamp(Math.round((u - 0.5) * 200), -100, 100);
 
+/** a tempo map of as many points as a song has room for: the least of the changes go first, and the point before one that goes takes
+ * the speed that lasts as long as the two did, so what comes after is where it was. tempos: {bar, bpm, to}, in order, given up */
+function thinned(tempos, most) {
+  while (tempos.length > most) {
+    let k = -1, least = Infinity;
+    for (let i = 1; i + 1 < tempos.length; ++i) {
+      const a = tempos[i - 1], b = tempos[i], long = Math.min(b.bar - a.bar, tempos[i + 1].bar - b.bar), by = Math.abs(b.bpm / a.bpm - 1) * long + (a.to === 'LINE' || b.to === 'LINE' ? 1e3 : 0);
+      if (by < least) { least = by; k = i; }
+    }
+    const a = tempos[k - 1], b = tempos[k], x = b.bar - a.bar, y = tempos[k + 1].bar - b.bar;
+    if (x + y > 0 && a.to !== 'LINE' && b.to !== 'LINE') a.bpm = r4((x + y) / (x / a.bpm + y / b.bpm));
+    tempos.splice(k, 1);
+  }
+  return tempos;
+}
+
 // ======================================================================= exporter
 /** Convert a Stellate 88 song to DAWproject XML documents + optional audio entries.
  * @param {any} song @param {{from?:number, to?:number, audio?:{name:string, bytes:Uint8Array, rate?:number, frames?:number, track?:number, time?:number, duration?:number}[]}} [opts] */
@@ -184,7 +200,7 @@ function toXml(song, opts = {}) {
 
     // Clips inside arrangement range
     const clipsXml = [], clips = [];   // (clips: the sections', before they are written)
-    const D = DIVS[tr.div ?? 1] || 1, { timing, onThird } = getRing(), plays = timing(song, tr, D);
+    const D = DIVS[tr.div ?? 1] || 1, { timing, onThird, rounds } = getRing(), plays = timing(song, tr, D);
     let curBar = 0;
     allSecs.forEach((sec, k) => {
       const bars = (sec.bars || 4) * (sec.repeat || 1);
@@ -204,7 +220,6 @@ function toXml(song, opts = {}) {
       const winStart = aBar * 16, winEnd = bBar * 16;
       const grown = Sub && typeof Sub.grown === 'function' ? Sub.grown(song, t, p, k) : null;
       const notes = [];
-      const loops = Math.ceil((secSteps / D) / len);
       const pushNote = (x, sOff) => {
         if (x.c === 4) return;
         const reps = Math.max(1, x.r || 1);
@@ -218,9 +233,9 @@ function toXml(song, opts = {}) {
           notes.push({ at: absStep / 4, dur: Math.max(0.01, Math.min(durSteps, toBar * 16 - absStep) / 4), key, vel });
         }
       };
-      for (let b = 0; b < loops * len; b += len) {
-        const batch = (grown && grown[(b / len) % grown.length]) || p.notes || [];
-        for (const x of batch) if (x.s < len && b + x.s < secSteps / D) pushNote(x, b + x.s);
+      for (const [n, b] of rounds(tr, s0 * 16 / D, len, secSteps / D)) {
+        const batch = (grown && grown[n % grown.length]) || p.notes || [];
+        for (const x of batch) if (x.s < len && b + x.s >= 0 && b + x.s < secSteps / D) pushNote(x, b + x.s);
       }
       if (notes.length) clips.push({ at: aBar * beatsPerBar, len: (bBar - aBar) * beatsPerBar, notes, name: (sc && sc.name) || p.name || ('Clip ' + (k + 1)) });
     });
@@ -271,7 +286,8 @@ function toXml(song, opts = {}) {
 
   // Tempo automation points
   const tempoPts = [];
-  const swell = clamp(+(song.swell || 0), -50, 50) / 100, points = (Array.isArray(song.tempo) ? song.tempo : []).slice().sort((a, b) => a.bar - b.bar);
+  let slowest = 20, fastest = 300;   // (what the file says its tempo may be)
+  const swell = clamp(+(song.swell || 0), -50, 50) / 100, points = (Array.isArray(song.tempo) ? song.tempo : []).map(p => ({ ...p, bar: Math.round(p.bar * 16) / 16 })).sort((a, b) => a.bar - b.bar);
   if (points.length || swell) {
     /** the speed at a bar, coming to it or (after) leaving it, and how it goes on: HOLD, LINE, EARLY or LATE */
     const speed = (bar, after) => {
@@ -280,16 +296,21 @@ function toXml(song, opts = {}) {
       const to = b ? a.to || 'HOLD' : 'HOLD', x = b ? (bar - a.bar) / (b.bar - a.bar) : 0, bent = to === 'HOLD' ? 0 : to === 'LATE' ? x * x : to === 'EARLY' ? x * (2 - x) : x;
       return { bpm: b ? a.bpm + (b.bpm - a.bpm) * bent : a.bpm, to, said: a.to || 'HOLD' };
     };
-    // a file has steps and straight lines: a bend, or a swell within the bar, goes in as short ones, a sixteenth each
+    // a file has steps and straight lines: a bend, or a swell within the bar, goes in as steps, a sixteenth each. Each has the speed
+    // that lasts what the engine takes over that sixteenth, so that every one after it is where it is heard (Tempo.cpp's integral).
+    // A swell may go faster than a song's own tempo can be said to: it is written so, and the file says how fast it goes
+    const GX = [0.046910077030668, 0.23076534494715845, 0.5, 0.7692346550528415, 0.953089922969332], GW = [0.11846344252809454, 0.23931433524968324, 0.28444444444444444, 0.23931433524968324, 0.11846344252809454];
+    const lasting = bar => 1 / GX.reduce((t, x, i) => t + GW[i] / speed(bar + x / 16, true).bpm * (1 - swell * Math.sin(2 * Math.PI * (bar + x / 16))), 0);
     const bent = bar => swell || ['LATE', 'EARLY'].includes(speed(bar, true).to), at = new Set([fromBar, toBar, ...points.map(p => p.bar)]);
     for (let s = fromBar * 16; s < toBar * 16; ++s) if (bent(s / 16)) at.add(s / 16).add((s + 1) / 16);
-    const write = (bar, value, line) => tempoPts.push(`          <RealPoint time="${r6((bar - fromBar) * beatsPerBar)}" value="${r4(clamp(value, 20, 300))}" interpolation="${line ? 'linear' : 'hold'}" />`);
-    let line = false;   // (how the last point goes on)
+    const write = (bar, value, line) => { slowest = Math.min(slowest, Math.floor(value)); fastest = Math.max(fastest, Math.ceil(value)); tempoPts.push(`          <RealPoint time="${r6((bar - fromBar) * beatsPerBar)}" value="${r6(value)}" interpolation="${line ? 'linear' : 'hold'}" />`); };
+    let line = false, bending = false;   // (how the last point goes on)
     for (const bar of [...at].filter(x => x >= fromBar && x <= toBar).sort((a, b) => a - b)) {
-      const by = 1 / (1 - swell * Math.sin(2 * Math.PI * bar)), into = speed(bar, false), away = speed(bar, true), slopes = !!swell || away.to !== 'HOLD', last = bar >= toBar;
-      if (line && (last || Math.abs(into.bpm - away.bpm) > 1e-6)) write(bar, into.bpm * by, true);   // (a slope needs its far end)
-      if (!last && (bar === fromBar || slopes || line || Math.abs(into.bpm - away.bpm) > 1e-6)) write(bar, away.bpm * by, slopes || away.said !== 'HOLD');
-      line = slopes;
+      const into = speed(bar, false), away = speed(bar, true), bends = !!bent(bar), slopes = !bends && away.to !== 'HOLD', last = bar >= toBar;
+      if (line && (last || bends || Math.abs(into.bpm - away.bpm) > 1e-6)) write(bar, into.bpm, true);   // (a slope needs its far end)
+      if (!last && bends) write(bar, lasting(bar), false);
+      else if (!last && (bar === fromBar || slopes || line || bending || Math.abs(into.bpm - away.bpm) > 1e-6)) write(bar, away.bpm, slopes || away.said !== 'HOLD');
+      line = slopes; bending = bends;
     }
   }
   if (!tempoPts.length) tempoPts.push(`          <RealPoint time="0" value="${r4(bpm)}" interpolation="hold" />`);
@@ -298,7 +319,7 @@ function toXml(song, opts = {}) {
 <Project version="1.0">
   <Application name="STELLATE 88" version="1.0" />
   <Transport>
-    <Tempo id="${id('tp_')}" unit="bpm" value="${r4(bpm)}" min="20" max="300" />
+    <Tempo id="${id('tp_')}" unit="bpm" value="${r4(bpm)}" min="${slowest}" max="${fastest}" />
     <TimeSignature id="${id('ts_')}" numerator="${num}" denominator="${den}" />
   </Transport>
   <Structure>
@@ -306,7 +327,7 @@ ${structure.join('\n')}
   </Structure>
   <Arrangement id="${id('arr_')}">
     <Lanes id="${id('lanes_')}" timeUnit="beats">
-      <TempoAutomation id="${id('ta_')}" unit="bpm" value="${r4(bpm)}" min="20" max="300">
+      <TempoAutomation id="${id('ta_')}" unit="bpm" value="${r4(bpm)}" min="${slowest}" max="${fastest}">
 ${tempoPts.join('\n')}
       </TempoAutomation>
       <TimeSignatureAutomation id="${id('tsa_')}" numerator="${num}" denominator="${den}">
@@ -552,7 +573,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
     key: 0,
     scale: 'MAJOR',
     meter: { num, den },
-    ...(tempos.length > 1 ? { tempo: tempos.slice(0, 256) } : {}),
+    ...(tempos.length > 1 ? { tempo: thinned(tempos, 256) } : {}),
     fx: fxOut,
     tracks: cleanTracks.length ? cleanTracks : [{ name: 'Track 1', color: 'ORANGE', mode: 0, level: 80, pan: 0, sends: [0, 0, 0], patterns: [{ name: 'A', len: 16, notes: [] }] }],
     scenes: scenes.length ? scenes : [{ id: 's1', name: 'A', color: 'ORANGE', pats: [0] }],

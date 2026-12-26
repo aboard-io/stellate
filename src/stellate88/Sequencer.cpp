@@ -285,6 +285,7 @@ void Engine::stop() {
     autoTxSec = -1; autoTxAt = -1;
     if (!playing) return;
     playing = false;
+    playUntil = 0;
     allOffSoft();
     endTake();
     freeForm.reset();
@@ -337,10 +338,13 @@ void Engine::relocate(double pos) {
         if (rt.muteHold >= 0) schedule(nextBar, ev::MUTE, t, 0, 0); // a scene still waiting: at the new bar
         rt.barK0 = -1;
         rt.carry.clear(); for (auto& R : rt.lay) { R.carry.clear(); R.barK0 = -1; }
-        // a swung step, or a late note, may be written before here and still have to sound: from the bar's start at most
-        const long bar = long(std::floor((pos - rt.origin) / 16 + 1e-9)) * barSteps(D), swayedTo = long(std::ceil(writtenAt(t, pos) / D - 1e-6));
-        rt.lookTo = here; rt.lookFrom = pos;
-        rt.k = std::clamp(std::min(here, swayedTo) - 1, std::min(bar, here), here);
+        // A swung step, a late note or a roll begun before here may still have to sound: the steps are read from the bar's start,
+        // and the last of the bar before, which has what runs over its end. And one written after here may have sounded already.
+        // What was due before here is over; but a note written at this very place is why one goes there, and is played at once
+        const long bar = long(std::floor((pos - rt.origin) / 16 + 1e-9)) * barSteps(D);
+        const long loose = long(std::ceil(0.65 + std::fabs(double(tr.groove)) / 200 / D)); // (its offset and HUMAN, in steps; its groove)
+        rt.lookTo = here; rt.lookPast = here + loose + 1; rt.lookFrom = pos;
+        rt.k = std::max(0L, std::min(bar, here) - 1 - loose);
         if (mode == 1 && !tr.sounds.empty()) { // (the sound the section there plays: live notes play it too)
             long into = 0;
             const int sec = S.sectionAt(long(std::floor(pos / 16 + 1e-9)), into);
@@ -394,7 +398,8 @@ double Engine::stepPos(int t, long k) const { // swing, shuffle and groove, in s
 
 void Engine::schedule(double pos, uint8_t type, int t, int note, int vel, int flags) {
     if (numPending >= maxPending) return;
-    pend[numPending++] = { pos, type, int8_t(t), uint8_t(note & 127), uint8_t(std::clamp(vel, 0, 127)), uint8_t(flags) };
+    pend[numPending] = { pos, type, int8_t(t), uint8_t(note & 127), uint8_t(std::clamp(vel, 0, 127)), uint8_t(flags) };
+    pend[numPending++].seq = queueCount++;
 }
 
 void Engine::buildTrackBar(int t, long k0) {
@@ -489,8 +494,9 @@ void Engine::scheduleStep(int t, long k) {
     const bool plays = stepSource(S, t, mode, rt.cur, rt.silent, k, pat, local, pass);
     if (plays && mode == 1) rt.cur = pat;
     if (k >= rt.lookTo) rt.lookTo = 0;
-    rt.looking = k < rt.lookTo;
-    if (const double at = stepPos(t, k); numPending < maxPending && !(rt.looking && at < rt.lookFrom - 1e-9)) {
+    if (k >= rt.lookPast) rt.lookPast = 0;
+    rt.looking = k < rt.lookPast;
+    if (const double at = stepPos(t, k); numPending < maxPending && !(k < rt.lookTo && at < rt.lookFrom - 1e-9)) {
         schedule(at, ev::STEP, t, local & 127, 0);
         Pending& e = pend[numPending - 1];
         e.pat = int16_t(plays ? pat : -1); e.local = int16_t(local); e.pass = int32_t(std::min(pass, 1 << 30)); e.before = int32_t(plays ? playsBefore(S, t, mode, k) : 0);
@@ -586,11 +592,14 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
             const double starts = sways ? swayed(tr, written) : place(tr, written), end = written + lasts;
             lasts = std::max(0.0, (!sways && std::fabs(starts - written) < 1e-6 ? place(tr, end) : swayed(tr, end)) - starts);
         }
-        if (rt.looking && at < rt.lookFrom - 1e-9) return; // (it had sounded before the jump)
         if (numPending + 3 > maxPending) return; // (its key down and its key up, or neither)
         const double start = at;
         int vel = x.v;
         humanizeNote(S, t, k0, lay < 0 ? i : i + 4096 * (lay + 1), D, tr.human, at, vel); // (a layer's own dice)
+        if (rt.looking && at < rt.lookFrom - 1e-9) { // (it had sounded before the jump, unless it is written at the very place)
+            const bool here = !(x.flags & MNote::MORE) && std::fabs(rt.origin + double(ks) * D - rt.lookFrom) < 1e-6;
+            if (!here) return;
+        }
         // the syllable it sings: its own, or (a choir part singing another track's words) the one sounding there when it
         // starts (the same one again: the vowel carried on)
         // its place in its chord, from the top (a part singing another track's words takes the same place's)
@@ -776,6 +785,7 @@ void Engine::sequenceTo(double p1, double limit) {
     const Song& S = cur->song;
     const double loopLen = double(S.loop[1] - S.loop[0]) * 16;
     // the tracks that sing another's words after the rest, so the words they take by time are there (spec 21.x)
+    if (playUntil > 0) limit = limit < 0 ? playUntil : std::min(limit, playUntil);
     for (int t0 = 0; t0 < 2 * S.nTracks; ++t0) {
         const int t = t0 % S.nTracks;
         if (S.tracks[size_t(t)].free) continue;

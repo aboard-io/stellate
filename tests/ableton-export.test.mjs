@@ -124,6 +124,18 @@ for (const file of songs) {
   const swung = await arranged({ ...short, swing: 66, swingDiv: 8, sections: [{ scene: 's1', bars: 1 }, { scene: 's3', bars: 1 }] });
   assert.deepEqual(swung.notes.sort((a, b) => a[0] - b[0]).map(x => x[0]), [3.83, 3.966, 4.66], 'as the engine plays them: ' + JSON.stringify(swung));
   console.log('ok   a string rings into a silent end, an early note is kept, and swing is heard');
+  // a scene's own clip has what sounds within it: an early note what is left of it, a roll no stroke past the end. The arrangement has all of it
+  const edges = { ...short, tracks: [{ ...waltz.tracks[0], patterns: [{ name: 'A', len: 16, notes: [{ s: 0, n: 52, l: 1, v: 90, o: -20 }, { s: 15, n: 45, l: 1, r: 4, v: 90, o: 40 }] }] }], sections: [{ scene: 's1', bars: 1 }, { scene: 's1', bars: 1 }, { scene: 's2', bars: 1 }] };
+  const box = (await S88ToAls.exportAls(edges, { donors })), own = [...box.xml.matchAll(/<ClipSlot>[\s\S]*?<\/ClipSlot>/g)].map(m => [...m[0].matchAll(/<MidiNoteEvent Time="([^"]*)" Duration="([^"]*)"/g)].map(x => [x[1] * 4, x[2] * 4].map(v => +v.toFixed(2)))).filter(l => l.length);
+  const near = (l, want) => assert.ok(l.length === want.length && l.every((x, i) => x.every((v, k) => Math.abs(v - want[i][k]) < 0.011)), JSON.stringify([l, want]));
+  assert.equal(own.length, 2); for (const l of own) near(l.sort((a, b) => a[0] - b[0]), [[0, 0.8], [15.4, 0.225], [15.65, 0.225], [15.9, 0.1]]);
+  const all = await arranged(edges); assert.deepEqual(all.notes.map(x => [x[0] * 4, x[1] * 4].map(v => +v.toFixed(2))).sort((a, b) => a[0] - b[0]).map(x => x[0]), [0, 15.4, 15.65, 15.8, 15.9, 16.15, 31.4, 31.65, 31.9, 32.15]);
+  // a track with a clock of its own; and a bend as long as the engine's, which may go faster than 300
+  const free = async clock => (await arranged({ ...short, tracks: [{ ...waltz.tracks[0], clock, patterns: [{ name: 'A', len: 12, notes: [{ s: 0, n: 52, l: 1, v: 90 }] }] }], sections: [{ scene: 's1', bars: 1 }, { scene: 's1', bars: 1 }] })).notes.map(x => x[0] * 4);
+  assert.deepEqual([await free('RESET'), await free('FREE')], [[0, 12, 0, 12], [0, 12, 8]]);
+  const swell = { ...short, bpm: 290, swell: 50, sections: [{ scene: 's1', bars: 4 }], tempo: [{ bar: 0, bpm: 290, to: 'LATE' }, { bar: 3, bpm: 150, to: 'HOLD' }] }, segs = S88ToAls.toAlsScore(swell).tempoSegs, map = globalThis.S88.tempoMap(swell); let t = 0, off = 0;
+  for (let s = 0; s < 64; ++s) { off = Math.max(off, Math.abs(t - map.at(s))); t += 15 / segs.filter(x => x.at <= s / 4 + 1e-9).at(-1).bpm; } assert.ok(off < 5e-4 && Math.max(...segs.map(x => x.bpm)) > 400, 'every sixteenth where the engine has it: ' + off);
+  console.log('ok   what a section\'s edge cuts, a FREE track, and a curve as long as the engine\'s');
 }
 
 // Ableton Move (.abl) smoke test + invariant checks
@@ -131,6 +143,9 @@ for (const file of songs) {
   const donor = await S88Move.donorJson();
   assert(S88Move.donorOk(donor), 'Move donor valid 4x8 shape');
   assert(S88Move.hasKit(donor), 'Move donor has drum kit');
+  const own = async clock => { const r = await S88Move.exportAbl({ name: 'FREE', bpm: 120, tracks: [{ name: 'GTR', mode: 0, clock, patch: { ops: [{ type: 'GUITAR' }] }, patterns: [{ name: 'A', len: 12, notes: [{ s: 0, n: 52, l: 1, v: 90 }] }] }], scenes: [{ id: 's1', name: 'ONE', pats: [0] }, { id: 's2', name: 'TWO', pats: [0] }], sections: [{ scene: 's1', bars: 1 }, { scene: 's2', bars: 1 }] }, { donor });
+    return JSON.parse(r.text).tracks.flatMap(t => t.clipSlots).filter(x => x.clip && x.clip.notes.length).map(x => x.clip.notes.map(n => n.startTime * 4)); };
+  assert.deepEqual([await own('RESET'), await own('FREE')], [[[0, 12]], [[0, 12], [8]]], 'a FREE track goes on through a new section');
   for (const file of ['river.json', 'band-jazz.json', 'acid-jam.json']) {
     const song = JSON.parse(readFileSync(new URL('../ui/songs/' + file, import.meta.url), 'utf8'));
     const res = await S88Move.exportAbl(song, { donor });

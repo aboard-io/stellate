@@ -65,7 +65,7 @@ struct MNote {
     int16_t u = -1, lead = -1;  // the syllable it sings (Track::words; -1: the vowel before, carried on), its consonants' lead (ms)
     uint8_t rv = 64;            // its release velocity (section 57.3)
     int16_t x = -1;             // its curves (Track::exprs)
-    enum : uint8_t { G = 1, A = 2, FILL = 4, NOFILL = 8, SWAY = 16 }; // (SWAY: one of a roll, which is played with the swing wherever in its step it falls)
+    enum : uint8_t { G = 1, A = 2, FILL = 4, NOFILL = 8, SWAY = 16, MORE = 32 }; // (SWAY: one of a roll, which is played with the swing wherever in its step it falls; MORE: not a roll's first)
 };
 // a place on a third of a beat of four, or of one sixteenth: a triplet's, written so, which has its long and short already
 inline bool onThird(double at) { const double f = at - std::floor(at); return std::fabs(f - 1 / 3.0) < 0.006 || std::fabs(f - 2 / 3.0) < 0.006; }
