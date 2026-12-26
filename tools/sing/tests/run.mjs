@@ -7,6 +7,7 @@ import { testBeat } from './beat.mjs';
 import { testPerson } from './person.mjs';
 import { testAlive } from './alive.mjs';
 import { testSeams } from './seams.mjs';
+import { testStops } from './stops.mjs';
 
 export function runAll(audio, { plan = null, thresholds = null } = {}) {
   const fr = cleanTrack(audio.x, audio.sr);
@@ -19,6 +20,7 @@ export function runAll(audio, { plan = null, thresholds = null } = {}) {
     testPerson(audio, ctx),
     testAlive(audio, ctx),
     testSeams(audio, ctx),
+    testStops(audio, ctx),
   ];
   const decided = tests.filter(t => t.pass !== null);
   const pass = decided.length > 0 && decided.every(t => t.pass);
