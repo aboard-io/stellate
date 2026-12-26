@@ -555,7 +555,7 @@ function castVoice(P, v, m, snd) {
   if (lead && v.patch) Object.assign(P, v.patch);
   // (SUNG may be THE SINGER now: she is one woman, and sings what one woman sang. A choir and a man keep the old voice)
   const M = (typeof window !== 'undefined' && window.S88) || S88;
-  if (lead && !CAST_CHOIR.test(snd || '') && v.hers && M && M.sungIsHer && M.sungIsHer()) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)));
+  if (lead && !CAST_CHOIR.test(snd || '') && v.hers && M && M.sungIsHer && M.giveHer && M.sungIsHer()) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)));
   return true;
 }
 B.castVoice = castVoice;

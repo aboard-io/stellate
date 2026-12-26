@@ -161,7 +161,7 @@ interface BandCast {
   crash?: { about?: string; styles?: string[]; kits?: Record<string, string> };
 }
 /** a genre's vocal style (B.vocalStyleFor): the voice and its name */
-type BandVocalStyle = BandVoice & { style: string };
+type BandVocalStyle = BandVoice & { style: string; hers?: boolean }; // (hers: one woman's part, sung by THE SINGER once SUNG is she)
 /** a genre's cast (B.castOf) */
 interface BandCastOf {
   genre: string; family: string; kit: string; sounds: string[]; amp: string;
