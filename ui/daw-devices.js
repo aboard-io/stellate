@@ -20,8 +20,10 @@ const dots = (k, name, go) => button(k, icon('more', 16), e => go(e.currentTarge
 function main(cards) {
   const of = (id, n) => (cards.find(q => String(q.id).startsWith(id))?.sections[0].list || []).filter(Boolean).slice(0, n);
   const shape = of('shape', 9), model = of('model', 4);
-  // (the shape's are faders, as high as the card: they come first)
-  return [...shape.slice(0, 1), ...shape.slice(1).slice(-1), ...model, ...of('filter', 6 - model.length)];
+  // (attack and release become one line, so there are six: a block as high as it is wide)
+  // (bright and edge are one line too)
+  const filter = of('filter', 6 - model.length), one = filter[1]?.pcFor?.k === 'res';
+  return [...shape.slice(0, 1), ...shape.slice(1).slice(-1), ...model, ...filter.slice(0, one ? 6 : 5 - model.length)];
 }
 function instrument(t) {
   const tr = S().tracks[t], sound = SI.of(tr), all = g.soundCards().filter(q => q.id && !ELSEWHERE.test(q.id));

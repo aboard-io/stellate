@@ -44,12 +44,12 @@ try {
 
   // ---- the frame: one bar, a head for every track with the same things on it, and the rows of what they go through
   assert.equal(await p.locator('.head[data-t]').count(), await song(p, 's.tracks.length'));
-  for (const what of ['.name', '.m', '.s', '.r', '.lvl', '.pl-sl:not(.pan)', '.pl-sl.pan', '.lanes', '.more']) {
+  for (const what of ['.name', '.m', '.s', '.r', '.lvl', '.rg.thin:not(.pan)', '.rg.pan', '.lanes', '.more']) {
     assert.equal(await p.locator('.head[data-t] ' + what).count(), await song(p, 's.tracks.length'), 'every head has ' + what);
   }
   assert.equal(await p.locator('.head[data-bus=master]').count(), 1);
   // the faders stand in one column, down to the master, and one says how loud it is while the hand is on it
-  assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .pl-sl:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
+  assert.equal(await p.evaluate(() => new Set([...document.querySelectorAll('.head > .rg.thin:not(.pan)')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.width].map(Math.round).join(); })).size), 1);
   const loud = () => p.evaluate(() => { const e = document.querySelector('[data-k=lv1]'); return [getComputedStyle(e, '::after').opacity, e.getAttribute('aria-valuetext')]; });
   assert.equal((await loud())[0], '0');
   await k(p, 'lv1').hover();
@@ -679,7 +679,7 @@ try {
       await f.waitForTimeout(80);
     }
   }
-  { const at = await f.evaluate(() => { const r = [...document.querySelectorAll('[data-in=main] :is(.pl-knob, .pc-fd, .pc-sl)')].map(e => e.getBoundingClientRect()).find(r => r.width && r.top > 200 && r.bottom < 780); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
+  { const at = await f.evaluate(() => { const r = [...document.querySelectorAll('[data-in=main] .rg')].map(e => e.getBoundingClientRect()).find(r => r.width && r.top > 200 && r.bottom < 780); return [r.left + r.width / 2, r.top + r.height / 2]; }), was = await whole();
     await finger(at, [at[0] + 6, at[1] + 60], 400);
     assert.notEqual(await whole(), was, 'after a rest on it the finger has the knob'); }
   { await f.evaluate(() => { for (const e of document.querySelectorAll('[data-in=main] *')) if (e.scrollTop) e.scrollTop = 0; });

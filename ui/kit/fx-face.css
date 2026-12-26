@@ -52,7 +52,7 @@
 .ff-c { display: flex; flex-direction: column; align-items: center; min-width: 92px }
 .ff-hold { display: grid; place-items: center; min-height: 78px }
 .ff-main > .ff-set .ff-hold { min-height: 102px }
-.ff-hold .pl-knob { width: auto !important } .ff-hold .pl-knob > b { display: none }
+
 .ff-hold .pl-pick { height: 40px; min-width: 104px; max-width: 160px }
 .pl .ff-name { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 8px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap }
 .ff-name > span:last-child { color: #8a9094 } .pl .ff-name:hover { background: rgba(28,30,33,.07) }
@@ -114,7 +114,7 @@
 .pl .ff-lamp { margin-inline-end: 2px }
 .pl .fst-pic { cursor: pointer; position: relative; flex: 1 1 60px; min-height: 40px; width: 100%; padding: 0; border-radius: 8px }
 .fst-main { display: grid; grid-template-columns: auto minmax(50px, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; font-weight: 600 }
-.fst-main .pl-sl { min-width: 0 } .fst-main output { min-width: 40px; text-align: end }
+.fst-main .rg { min-width: 0 } .fst-main output { min-width: 40px; text-align: end }
 
 /* ---- a phone, or a page enlarged: laid out again, never shrunk */
 @media (max-width: 720px) {
@@ -136,7 +136,7 @@
 .ff:focus { outline: none !important }
 @media (pointer: coarse) {
   .pl .ff :is(.pl-b, .ff-on, .ff-name, .pl-pick), .pl .ff .ff-seg button, .pl .fst :is(.pl-b, .ff-lamp, .fst-name) { min-height: 44px; min-width: 44px }
-  .fst-main .pl-sl { height: 44px } .fst-main .pl-sl i { top: 20px } .fst-main .pl-sl u { top: 14px }
+
 }
 @media (prefers-contrast: more) { .fs .fs-grid { stroke: #8c9395 } .ff-name > span:last-child { color: var(--pl-ink) } }
 .ff-say { flex-wrap: wrap; gap: 4px 12px }

@@ -38,7 +38,7 @@ try {
   await page.goto(home('lib/plain/demo.html'), { waitUntil: 'networkidle' });
   const iconTiles = await page.locator('.ic-tile svg path').count();
   assert(iconTiles > 5, 'plain demo renders real SVG icons');
-  await page.locator('.pl-knob').first().focus();
+  await page.locator('.rg').first().focus();
   await page.keyboard.press('ArrowUp');
   const logText = await page.locator('#drag-log').textContent();
   assert.match(logText, /Cutoff:/, 'plain knob responds to keyboard and logs dragId');

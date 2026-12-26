@@ -9,6 +9,8 @@ interface S88AppApi {
   W: WordsApi; // (words.js)
   /** the destination a control bound to this command moves, or null */
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
+  /** what moves the setting at this place in the song, and by how much of its length */
+  movedAt(at: string): { by: number; name: string }[]; // (mod.js)
   /** a destination as a person reads it */
   destLabel(id: string, t?: number | null, short?: boolean): string; // (mod.js)
   modLo: {
