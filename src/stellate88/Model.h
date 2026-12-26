@@ -37,7 +37,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace singer { class Line; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -807,6 +807,7 @@ struct Track {
     // it from song to song, and works it out again when what it comes from has changed)
     std::shared_ptr<const std::vector<singer::Reading>> her;
     double herBpm = 120;
+    std::shared_ptr<singer::Line> line, men; // who sings it, and the men beside the women (a song keeps the lines it needs)
     uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
     int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     int hisOctaves = 0;       // (and, in a group of men and women, to the men)

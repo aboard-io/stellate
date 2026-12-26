@@ -5,11 +5,13 @@
 //   s88singer frames   its net and its voicing give Python's frames (tests/fixtures/singer, by tools/sing/engine/card.py)
 //   s88singer sound    its harmonics are Python's, sample by sample, and its noise is as loud, at other rates too
 //   s88singer line     a line sung as in a song is the same in blocks of any size, and by hand it is never late
+//   s88singer goes     her line in the engine is there while a song needs it, and is let go when none does
 //   s88singer wav FILE PHRASE [RATE]   a phrase as a song sings it
 //   s88singer cost     what it takes on this machine
 #include "../src/stellate88/Json.h"
 #include "../src/stellate88/Maths.h"
 #include "../src/stellate88/SingerLine.h"
+#include "../src/stellate88/Studio.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -21,6 +23,8 @@ using namespace s88;
 using namespace s88::singer;
 
 namespace {
+using singer::Studio; // (the engine has a Studio and a Clock too)
+using singer::Clock;
 int bad = 0;
 void check(bool ok, const std::string& what) { if (!ok) { ++bad; std::printf("FAILED: %s\n", what.c_str()); } }
 const char* const PHRASES[] = { "row", "scale", "leaps", "slow", "fast", "clusters", "clementine", "moon" };
@@ -578,6 +582,58 @@ void groups() {
     check(alike < 0.75, "and the others are not copies of the first");
     asInASong("fast", 48000, 128, 1, m, &right, under);
 }
+// In the engine: a song with a singer on one track or two, or with none
+std::string songOf(int singers, int tracks = 2) {
+    std::string s = "{\"v\":4,\"name\":\"SHE GOES\",\"bpm\":96,\"tracks\":[";
+    for (int t = 0; t < tracks; ++t) {
+        const std::string op = t < singers ? "{\"type\":\"VOICE\",\"engine\":6,\"voiceType\":2,\"level\":100}" : "{\"type\":\"OFF\"}";
+        s += std::string(t ? "," : "") + "{\"name\":\"T\",\"mode\":1,\"level\":80,\"lyric\":\"row the boat a- long\",\"patch\":{\"name\":\"P\",\"level\":100,\"ops\":[" + op +
+            ",{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":["
+            "{\"s\":0,\"n\":64,\"l\":4,\"v\":100},{\"s\":4,\"n\":67,\"l\":4,\"v\":100},{\"s\":8,\"n\":65,\"l\":7,\"v\":100}]}]}";
+    }
+    return s + "],\"scenes\":[{\"id\":\"s0\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s0\",\"bars\":8}]}";
+}
+void goes() {
+    constexpr int BLOCK = 256;
+    // four seconds of a song that two sing, and what is done to it in the second one
+    const auto played = [](auto&& then, int& kept) {
+        auto st = std::make_unique<s88::Studio>();
+        st->prepare(48000, BLOCK);
+        st->setSong(songOf(2));
+        Command play;
+        play.type = Command::Play;
+        st->command(play);
+        std::vector<float> l(48000 * 4 / BLOCK * BLOCK), r(l.size());
+        for (size_t at = 0; at < l.size(); at += BLOCK) {
+            if (at == 48000 / BLOCK * BLOCK) then(*st);
+            st->engine().process(&l[at], &r[at], nullptr, BLOCK, nullptr, 0);
+            st->idle();
+            if (at == 48000 / BLOCK * BLOCK) kept = st->engine().singersKept();
+        }
+        kept = kept * 10 + st->engine().singersKept();
+        return l;
+    };
+    int kept = 0;
+    const std::vector<float> whole = played([](s88::Studio&) {}, kept);
+    check(kept == 22 && power(whole) > 1e-5, "goes: two sing, and both stay");
+    check(played([](s88::Studio& st) { st.setSong(songOf(2)); }, kept) == whole && kept == 22, "goes: the same song again is the same sound");
+    const std::vector<float> none = played([](s88::Studio& st) { st.setSong(songOf(0)); }, kept);
+    std::printf("goes      lines there a block after the song changed, and at the end: %d, %d\n", kept / 10, kept % 10);
+    check(kept == 20, "goes: a line stays until it is silent, and then goes");
+    // (she fades: the song's change does not cut her off)
+    const size_t at = 48000 / BLOCK * BLOCK;
+    float last = 0, step = 0, usual = 0;
+    for (size_t i = at - 4800; i < at; ++i) usual = std::max(usual, std::fabs(none[i] - none[i - 1]));
+    for (size_t i = at; i < at + 4800; ++i) step = std::max(step, std::fabs(none[i] - none[i - 1]));
+    for (size_t i = at + 24000; i < none.size(); ++i) last = std::max(last, std::fabs(none[i]));
+    check(step < 1.5f * usual && last < 1e-3f, "goes: she fades");
+    played([](s88::Studio& st) { st.setSong(songOf(1)); }, kept);
+    check(kept == 21, "goes: the one who still sings stays");
+    played([](s88::Studio& st) { st.setSong(songOf(0, 1)); }, kept);
+    check(kept % 10 == 0, "goes: with the track itself");
+    played([](s88::Studio& st) { st.setSong(songOf(0)); st.setSong(songOf(2)); }, kept);
+    check(kept == 22, "goes: gone and back before it was heard");
+}
 void wav(const std::string& path, const std::string& name, int rate) {
     // (from where the phrase's plan begins, so that tools/sing/tests can measure the one by the other)
     std::vector<float> x = asInASong(name, rate, 128);
@@ -618,6 +674,7 @@ int main(int argc, char** argv) {
         }
         if (what.empty() || what == "frames") under();
         if (what.empty() || what == "line") { lines(); glides(); groups(); }
+        if (what.empty() || what == "goes") goes();
         if (what == "cost") cost();
         if (what == "wav" && argc > 3) wav(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 48000);
     }

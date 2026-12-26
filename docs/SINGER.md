@@ -433,6 +433,7 @@ hand aims at the same, so on a new song that has settled it finds nothing to do.
 - The harmonics' sound is 29 dB or more over its difference from Python's. The noise is another noise of the same size,
   within 0.3 dB (0.6 at 44.1 and 96 kHz).
 - A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.40 MB, and 0.04 more in a group; all of them share 4.4 MB.
+  The 0.40 MB go when no song needs that singer and she is silent (`singersLetGo`, off the audio thread).
 - A card is 2.1 MB (1.9 MB gzipped) and takes as much memory; the page keeps a copy for exports. Her noises are made once, in 20 ms,
   off the audio thread.
 - He costs what she does: 4.4 % of a core in WebAssembly against 4.2 %, and SUNG's tenor 2.3 % (an M1 Ultra).
