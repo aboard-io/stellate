@@ -112,6 +112,40 @@ double sharp(const Sound& x, double from, double note) {
     for (double d = -.9; d <= .9; d += .01) { double s, p; tone(x, from, .5, String::hz(note + d), s, p); if (s > best) { best = s; at = d; } }
     return at;
 }
+// the third-octave bands from 2.2 times the note to 9 kHz, each in dB every half millisecond, from 30 ms before a note to 60 after,
+// averaged over all the notes that begin at `at`: what comes the same with every note stays, breath and chance go
+std::vector<std::vector<double>> joins(const Sound& x, const std::vector<double>& at, double f0) {
+    std::vector<std::vector<double>> all;
+    for (double fc = 125; fc < 9000; fc *= std::pow(2, 1 / 3.)) {
+        if (fc < 2.2 * f0) continue;
+        const double w = TAU * fc / SR, al = std::sin(w) / (2 * 4.3);
+        Sound y = x;
+        for (int twice = 0; twice < 2; ++twice) {
+            double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+            for (float& v : y) { const double in = v, out = (al * (in - x2) + 2 * std::cos(w) * y1 - (1 - al) * y2) / (1 + al); x2 = x1; x1 = in; y2 = y1; y1 = out; v = float(out); }
+        }
+        const int half = int(SR * std::max(.0015, .6 / f0));                       // (the power over 3 ms, or a cycle and a bit)
+        std::vector<double> window(size_t(2 * half + 1)); double area = 0;
+        for (int i = -half; i <= half; ++i) area += window[size_t(i + half)] = .5 + .5 * std::cos(TAU / 2 * i / (half + 1));
+        const auto level = [&](double secs) {
+            double e = 0; const int c = int(secs * SR);
+            for (int i = -half; i <= half; ++i) if (c + i >= 0 && size_t(c + i) < y.size()) e += window[size_t(i + half)] * y[size_t(c + i)] * y[size_t(c + i)];
+            return 10 * std::log10(e / area + 1e-12);
+        };
+        std::vector<double> mean(180);
+        for (double t : at) for (int i = 0; i < 180; ++i) mean[size_t(i)] += level(t - .03 + i * .0005) / double(at.size());
+        all.push_back(mean);
+    }
+    return all;
+}
+// the most any band that matters (not 50 dB under the strongest) falls in 4 ms as the notes meet
+double cut(const std::vector<std::vector<double>>& bands) {
+    double top = -200, most = 0;
+    const auto before = [](const std::vector<double>& b) { double s = 0; for (int i = 0; i < 50; ++i) s += b[size_t(i)] / 50; return s; };
+    for (const auto& b : bands) top = std::max(top, before(b));
+    for (const auto& b : bands) if (before(b) > top - 50) for (size_t i = 50; i + 8 < b.size(); ++i) most = std::max(most, b[i] - b[i + 8]);
+    return most;
+}
 std::string note(int s, int n, double l, int v = 90) { char b[96]; std::snprintf(b, sizeof b, "{\"s\":%d,\"n\":%d,\"l\":%g,\"v\":%d}", s, n, l, v); return b; }
 } // namespace
 
@@ -125,6 +159,20 @@ int main() {
     { // 2. the lowest string has more modes than a row of the room its rings are kept in (this copy of the model stops at a read past it)
         String s(SMOOTH_GUQIN, 36); Sound x; s.slide(36, 41, 60, x); s.go(1.5, x); s.slide(41, 36, 60, x); s.go(1.5, x);
         check(std::isfinite(loud(x, 0, 3)), "the longest string slides and dies away inside its own memory, dB", loud(x, 0, 3));
+    }
+    { // a tongued reed does not tick: the tip lands over some milliseconds and the fingers move under it. (It slammed the reed shut in
+      // one and a half with the fingers already moving: a splash of the bore between two lengths, cut off, the same on every note)
+        // (each limit lies between what the instrument did then, in brackets, and what it does now)
+        struct { const char* name; int wave, low; double most; } reeds[] = { { "clarinet", 8, 67, 10.9 /* 11.6 */ }, { "oboe", 4, 72, 12 /* 18.6 */ },
+            { "alto sax", 1, 62, 8.3 /* 9.2 */ }, { "tenor sax", 2, 55, 9.5 /* 12.2 */ }, { "English horn", 5, 65, 12 /* 17.3 */ }, { "shehnai", 17, 69, 14 /* 20.7 */ }, { "bassoon", 6, 48, 5.4 /* 6.1 */ } };
+        for (const auto& r : reeds) {
+            const int step[] = { 0, 2, 3, 5, 7, 8, 7, 5, 3, 2 };
+            Rig a({ "WIND", r.wave }); std::vector<double> at;
+            for (int i = 0; i < 20; ++i) { const int n = r.low + step[i % 10]; if (i) at.push_back(double(a.out.size()) / SR); a.on(n, i % 2 ? 80 : 96); a.run(.085); a.off(n); a.run(.009); }
+            a.run(.2);
+            const double c = cut(joins(a.out, at, String::hz(r.low + 4)));
+            check(c < r.most, (std::string("a tongued ") + r.name + " does not tick: the steepest a band falls in 4 ms, dB").c_str(), c);
+        }
     }
     const Player reeds[] = { { "BRASS", 5 }, { "BRASS", 0 }, { "WIND", 8 }, { "WIND", 10 }, { "WIND", 12 } };
     for (const Player& p : reeds) { // 3. let go and played again on one sample, or played again under a finger that is still down
