@@ -140,10 +140,11 @@ Boom Machine and Club Machine are whole instruments too. In a rack each has its 
 To put a second drum machine beside the first:
 
 1. Open **Boom Machine** from the group **Whole instruments** in the Library.
-2. Click **Modules**, then **Whole instruments**.
-3. Click **Club Machine**.
+2. Click **Modules**.
+3. Click **Whole instruments**.
+4. Click **Club Machine**.
    It appears under the first one, and you hear both.
-4. Click steps in its row of drums to give it a beat.
+5. Click steps in its row of drums to give it a beat.
 
 You need no cables for this. When you join **L** or **R** of a machine to another module, a filter for example, you hear the machine through that module only.
 
