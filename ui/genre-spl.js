@@ -182,12 +182,17 @@ const styled = id => (v, f, c) => {
   const no = Object.keys(v).find(k => !E.FIELDS[k]); return no ? 'has no ' + no : Object.keys(v).map(k => (bad => bad && k + ' ' + bad)(E.check(k, v[k], c.steps))).find(Boolean) || '';
 };
 const who = v => Array.isArray(v) && v.length && v.every(x => seats().includes(x)) ? '' : 'needs players from ' + says(seats());
+const INTO = { steps: 1, 'leads in': 1 };
+/** "steps", "leads in", or how many bars before the section the band starts to turn */
+const intoOk = v => typeof v === 'number' ? (Number.isInteger(v) && v >= 1 && v <= 16 ? '' : 'needs whole bars, 1 to 16') : word(INTO)(v);
+const intoIn = v => typeof v === 'number' ? v : v.toLowerCase();
 const SECTION = {
   role: ['what it is, such as verse', v => ROLES.includes(String(v).toUpperCase()) ? '' : 'needs ' + says(ROLES).toLowerCase()],
   name: ['what it is called', v => typeof v === 'string' && /^[^"\\]{1,16}$/.test(v) ? '' : 'needs a name of 16 letters or fewer'],
   bars: ['its bars', whole(1, 64)], times: ['how often it is played', whole(1, 8)], chance: ['how often a song has it', number(1, 100)],
-  with: ['who plays', who],
-  tempo: ['its speed in hundredths of the song\'s: 60, or [60, 100] from its start to its end', v => range(20, 300)(Array.isArray(v) ? v.slice().sort((a, b) => a - b) : v) && 'needs hundredths of the song\'s tempo: 60, or [60, 100] from its start to its end'],
+  with: ['who plays', who], calls: ['who comes in for its last bar only, to lead the others into what follows, such as ["drums"]', who],
+  tempo: ['its speed in hundredths of the song\'s: 60, or [60, 100] from its start to its end, or up to 17 it goes through on the way', v => { const l = [].concat(v); return l.length > 0 && l.length < 18 && l.every(x => !number(20, 300)(x)) ? '' : 'needs hundredths of the song\'s tempo: 60, or [60, 100] from its start to its end'; }],
+  into: ['how the band comes to its speed: "steps" to it on its first beat, "leads in" over the bar before, or 4 to turn over the last four. Left out, the size of the change says', intoOk],
   meter: ['its own bar, such as 7/8. What is written in the section is written in that bar', v => v !== NO_BEAT && stepsOf(v) ? '' : 'needs ' + says(Object.keys(METERS)) + ', or its groups of eighths'],
   key: ['how far its key is from the song\'s, such as "fifth up"', v => word(WORDS.away)(v)],
   scale: ['its own scale, for the chords and the tune', v => scaleIn(WORDS.tune_scale)(v)],
@@ -215,19 +220,21 @@ const same1 = v => copy(v), OWN_MUSIC = {
 const sectionOut = s => {
   const o = { role: s.role.toLowerCase() };
   if (s.name) o.name = s.name; if (s.bars) o.bars = s.bars; if (s.reps > 1) o.times = s.reps; if (s.keep < 100) o.chance = s.keep;
-  if (s.with) o.with = s.with.slice(); if (s.tempo) o.tempo = copy(s.tempo);
+  if (s.with) o.with = s.with.slice(); if (s.calls) o.calls = s.calls.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = s.into;
   for (const k in OWN_MUSIC) if (s.own?.[k] !== undefined) o[k] = OWN_MUSIC[k][0](s.own[k]);
   return o;
 };
 const sectionIn = s => {
   const o = { role: s.role.toUpperCase(), bars: s.bars || 0, reps: s.times || 1, keep: s.chance ?? 100, use: [-1, -1, -1] }, own = {};
-  if (s.name) o.name = s.name; if (s.with) o.with = s.with.slice(); if (s.tempo) o.tempo = copy(s.tempo);
+  if (s.name) o.name = s.name; if (s.with) o.with = s.with.slice(); if (s.calls) o.calls = s.calls.slice(); if (s.tempo) o.tempo = copy(s.tempo); if (s.into) o.into = intoIn(s.into);
   for (const k in OWN_MUSIC) if (s[k] !== undefined && s[k] !== false) own[k] = OWN_MUSIC[k][1](s[k]);
   if (Object.keys(own).length) o.own = own;
   return o;
 };
 F('form.sections', (v, f, c) => list(v, 'of sections') || v.map(s => sectionOk(s, f, c)).find(Boolean) || '', r => r.sections?.map(sectionOut), (r, v) => { if (v.length) r.sections = v.map(sectionIn); },
   'Its own sections in order, in place of the plan. Each has a role and may have ' + Object.entries(SECTION).filter(([k]) => k !== 'role').map(([k, [about]]) => k + ' (' + about + ')').join(', '));
+F('form.into', intoOk, r => r.into, (r, v) => { r.into = intoIn(v); }, 'How the band comes to a section\'s own speed: "steps" to it on the first beat, as from one movement to the next, "leads in" over the bar before, or how many bars it turns over. Left out, the size of each change says', INTO);
+F('form.wait', v => [].concat(v).length <= 2 && [].concat(v).every(x => typeof x === 'number' && x >= 0 && x <= 4) ? '' : 'needs beats from 0 to 4, or [with no drums, with the drums]', r => r.wait, (r, v) => { r.wait = copy(v); }, 'Beats that a pause adds, for the pauses dial. [2, 0] is two, and none where the drums play');
 F('form.must', v => list(v, 'of sections') || (v.every(x => ROLES.includes(String(x).toUpperCase())) ? '' : 'needs sections: ' + ROLES.join(', ').toLowerCase()), r => r.must?.map(x => x.toLowerCase()), (r, v) => { if (v.length) r.must = v.map(x => x.toUpperCase()); }, 'Sections every song has');
 F('form.length', v => Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 0 && x < 1000) && v[0] <= v[1] ? '' : 'needs [least, most] bars', r => r.barsHi ? [r.barsLo || 0, r.barsHi] : undefined, (r, v) => { [r.barsLo, r.barsHi] = v; }, 'The bars in a song, [least, most]');
 F('form.key_change', v => LIFTS.includes(v) ? '' : 'needs -1 for never, 0 for now and then, or 1 to 3 semitones', r => r.lift || 0, (r, v) => { if (v) r.lift = v; }, 'The key change at the peak: -1 never, 0 now and then, 1 to 3 up', { '-1': 1, 0: 1, 1: 1, 2: 1, 3: 1 });
@@ -240,6 +247,13 @@ F('timeline.follow', whole(0, 100), r => r.timeline?.follow, (r, v) => { (r.time
 
 // how it is played apart from what is written: each a number from 0 to 100 (genre-dials.js)
 for (const d of Object.values(DIALS)) F('dials.' + d.name, whole(0, 100), r => r.dials?.[d.name], (r, v) => { (r.dials ||= {})[d.name] = v; }, d.about + (d.mid ? ', 50 as written' : ''));
+
+// what a hand does with what is written (generators/played.js): a word for everybody, or by player. Left out, the kind of record says
+const Played = root.S88Played || require('./generators/played.js'), WHOSE = ['all', ...MEMBERS, ...Object.keys(EXTRAS)];
+const byPlayer = words => v => { if (!isMap(v)) return word(words)(v) + (typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : ', or players and a word for each, such as {all: "' + Object.keys(words)[0] + '"}'); const k = Object.keys(v).find(q => !WHOSE.includes(q)); if (k !== undefined) return 'has no player called ' + k + '. Use ' + says(WHOSE); return Object.entries(v).map(([q, x]) => word(words)(x) && q + ' ' + word(words)(x)).find(Boolean) || ''; };
+for (const [k, words, about] of [['repeats', Played.REPEATS, 'What changes when a figure comes round again. A sequencer, a gong cycle and a written score are exact'], ['dynamics', Played.DYNAMICS, 'How far its loudness moves with the phrase and the beat'], ['accents', Played.ACCENTS, 'Where it leans'],
+  ['strums', Played.STRUMS, 'How the notes of a chord are struck. Left out, the instrument says'], ['room', Played.ROOM, 'What an accompaniment does for the tune']])
+  F('played.' + k, byPlayer(words), r => r.played?.[k], (r, v) => { (r.played ||= {})[k] = typeof v === 'string' ? v.toLowerCase() : Object.fromEntries(Object.entries(v).map(([who, w]) => [who, w.toLowerCase()])); }, about, words);
 
 // the drummer's bar, and what always and never happens in it
 for (const [name, k] of Object.entries(LANES)) F('drums.' + name, steps, r => { const t = r.drums[k]; if (!t) return []; const p = r.chance?.[k] || {}; return [...t].flatMap((c, i) => c === '.' ? [] : [c === 'X' || p[i] ? Object.assign({ at: i }, c === 'X' ? { hard: true } : {}, p[i] ? { chance: p[i] } : {}) : i]); },

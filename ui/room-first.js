@@ -78,7 +78,7 @@ root.S88First = function (el,g,reading) {
     }
     const id = store.id, style = styles[id], d = store[id];
     if (!style) {
-      stage.replaceChildren(h('section',{class:'rcard first-intro'},h('h2',null,msg('first-write-my-first-song')),
+      stage.replaceChildren(h('section',{class:'rcard first-intro'},window.S88Rooms.title(msg('first-write-my-first-song')),
         h('p',null,msg('first-start-with-a-single-note-you')),
         h('div',{class:'first-styles'},Object.entries(styles).map(([key,s])=>
           h('button',{type:'button','data-k':'genre-'+key,onclick:()=>choose(key)},

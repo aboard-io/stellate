@@ -117,6 +117,8 @@ C.defs('ui', [
   go('go.back', 'BACK', 'left', 'Close what is open, or go out one', () => { A.nav.back(); }),
   go('go.all', 'EVERYTHING', 'vidGlobe', 'All of it in the window', () => A.nav.all()),
   go('go.zoom', 'ZOOM', 'magnifier', 'Nearer, over 1, or further, under 1: 2 is twice as near', (/** @type {any} */ c, /** @type {any} */ a) => A.nav.zoom(a.by), { by: 'num' }, () => ({ by: 1.5 })),
+  go('song.zoom', 'WIDTH OF THE BARS', 'magnifier', 'The bars of the song wider, over 1, or narrower, under 1: 2 is twice as wide, and 0 shows the whole song',
+    (/** @type {any} */ c, /** @type {any} */ a) => A.nav.bars(a.by), { by: 'num' }, () => ({ by: 1.6 })),
   go('go.places', 'PLACES', 'magnifier', 'The places of the song with those words in them, and their ids',
     (/** @type {any} */ c, /** @type {any} */ a) => {
       // The editor already has its list. Atlas may need to read a chapter.

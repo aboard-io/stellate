@@ -1,6 +1,6 @@
 {
  "about": "The Fourth Hand is a watch that plays. Pins on two wheels lift steel tongues on one comb, and the comb gives. These commands build it and run it.",
- "intro": "[The Fourth Hand](#lab:fourth-hand) is in the song, or it is a track's instrument.\n\nIts tongues share one mounting on springs. A loud pin lifts the whole comb, so a quiet pin at the same moment bends its tongue less, or misses it. `fourth.set control=\"comb.held\" value=1` clamps the comb, and the lost notes come back.",
+ "intro": "[The Fourth Hand](#lab:fourth-hand) is in the song, or it is a track's instrument.\n\nIts tongues share one mounting on springs. A loud pin lifts the whole comb. A quiet pin at the same moment then bends its tongue less, or misses it. `fourth.set control=\"comb.held\" value=1` clamps the comb, and the lost notes come back.",
  "args": {
   "t": "The track that has it as its instrument, counted from 0. Leave it out for the song's own."
  },
@@ -130,7 +130,7 @@
     "fourth.keep"
    ],
    "needs": "a pin that is heard, and room for two tracks",
-   "why": "It asks the sound engine what will happen, and the machine that makes this page has none."
+   "why": "It asks the sound engine for its result, and the machine that makes this page has none."
   }
  }
 }

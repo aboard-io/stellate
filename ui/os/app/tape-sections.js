@@ -5,7 +5,7 @@
 (function () {
 'use strict';
 const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O = window.S88Ops, Host = window.S88Host;
-const Path = /** @type {any} */ (window).S88TapePath, Ground = /** @type {any} */ (window).S88TapeGround, Time = /** @type {any} */ (window).S88TapeTime, Kit = A.tapeKit, table = Kit.table;
+const Path = /** @type {any} */ (window).S88TapePath, Time = /** @type {any} */ (window).S88TapeTime, Kit = A.tapeKit, table = Kit.table;
 const inTime = (/** @type {CommandCtx} */ c) => !!table(c.s) && table(c.s).lock !== 'FREE', FREE = 'By its own clock a loop has no beats. Set its clock to the song';
 const placeOf = (/** @type {any} */ t, /** @type {string} */ id) => Time.item(t, id)?.at || 0, list = (/** @type {string} */ id) => (id[0] === 'h' ? 'heads' : 'things');
 /** what stands on the tape, by name @param {any} t @param {string} id */
@@ -22,8 +22,8 @@ A.tapeSections = (more = [], s = M.song) => {
 A.tapeSnap = (id, s) => {
   const t = table(M.song), x = t && Time.item(t, id), n = A.tapeSteps(), g = t ? t.grid ?? 4 : 0; if (!x || !n || !(g > 0)) return s; s = Time.one(s);
   let from = x.after && on(t, x.after) ? x.after : ''; if (!from) { let least = Infinity; for (const q of Time.stops(t)) { const d = Time.gap(placeOf(t, q), s, 1); if (q !== id && Time.item(t, q).after !== id && d < least) { least = d; from = q; } } } if (!from) return s;
-  const is = Time.gap(placeOf(t, from), s, n), first = Math.round(is / g), path = Ground.on(t.hill).solve(t);
-  for (let i = 0; i < 12; ++i) { const k = first + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (is / g > first ? 1 : -1); if (k <= 0 || k * g >= n - 1e-6) continue; const at = Time.one(placeOf(t, from) + k * g / n); if (t.hill || Time.free(t, id, at, path)) return at; } return s;
+  const is = Time.gap(placeOf(t, from), s, n), first = Math.round(is / g), path = Path.solve(t);
+  for (let i = 0; i < 12; ++i) { const k = first + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (is / g > first ? 1 : -1); if (k <= 0 || k * g >= n - 1e-6) continue; const at = Time.one(placeOf(t, from) + k * g / n); if (Time.free(t, id, at, path)) return at; } return s;
 };
 
 /** one kept by another, and by nothing that would then be kept by it @param {any} t @param {string} id @param {string} by @param {number} gap */
@@ -56,8 +56,8 @@ C.defs('tapeTable', [
       const set = (/** @type {any} */ is) => ['heads', 'things'].filter(k => is[k].some((/** @type {any} */ x, /** @type {number} */ i) => x !== t[k][i])).map(k => O.set(['tapeTable', k], is[k]));
       if (v <= 0) { let is = t; for (const [p, q] of [[a.to, a.from], [a.from, a.to]]) if (Time.item(is, p).after === q) is = tied(is, p, '', 0); return is === t ? null : set(is); }
       if (v >= n - 1e-6) return said('The whole loop is ' + Time.say(n) + '. Make it longer first');
-      if (!moves) { if (t.hill) return said('Over a mountain, set a head'); const x = drawn(t, a.from, a.to, v); return x || said('The tape there cannot be made that long: something stands in the way'); }
-      const is = tied(t, moves, moves === a.to ? a.from : a.to, moves === a.to ? v : -v); if (!(t.hill) && Time.keep(is, n).off.includes(moves)) return said(BLOCKED); return set(is);
+      if (!moves) { const x = drawn(t, a.from, a.to, v); return x || said('The tape there cannot be made that long: something stands in the way'); }
+      const is = tied(t, moves, moves === a.to ? a.from : a.to, moves === a.to ? v : -v); if (Time.keep(is, n).off.includes(moves)) return said(BLOCKED); return set(is);
     } },
   { id: 'tapeTable.grid', args: { value: 'num' }, label: 'SNAP', noIcon: 'a choice', tip: 'What lengths snap to when something is dragged and the loop goes by the song\u2019s clock. The loop itself is rounded to it too, to a sixteenth at the least', writes: ['tapeTable'], when: inTime, whyNot: FREE,
     opts: () => Time.GRIDS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value })), get: c => table(c.s)?.grid ?? 4, gen: (_c, r) => ({ value: [0, 1, 2, 4, 16][Math.floor(r() * 5)] }), run: (_c, a) => [O.set(['tapeTable', 'grid'], Math.max(0, Math.min(64, +a.value || 0)))] },

@@ -12,6 +12,7 @@ let genre = {
     energy: "auto",
     sections: [{role: "verse", name: "Switch on", bars: 4, with: ["drums", "bass"]}, {role: "verse", name: "Words", bars: 8, with: ["drums", "bass", "lead", "rhythm"]}, {role: "chorus", name: "Machine sings", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm"]}, {role: "verse", name: "Words", bars: 8, with: ["drums", "bass", "lead", "rhythm", "percussion"]}, {role: "chorus", name: "Machine sings", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "percussion"]}, {role: "verse", name: "Numbers", bars: 4, with: ["drums", "voice", "percussion"]}, {role: "chorus", name: "Machine sings", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "percussion"]}],
   },
+  played: {repeats: "exact", dynamics: "level", accents: "even", room: "none"},
   dials: {locked: 20, layers: 20, octaves: 15, accents: none, touch: 32, echo: 18},
   drums: {
     hat: [2, 6, 10, 14],

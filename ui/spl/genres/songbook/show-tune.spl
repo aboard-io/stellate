@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     energy: [60, 30, 65, 75, 70, 80, 85, 100],
-    sections: [{role: "verse", name: "Vamp", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["bass", "chords", "lead"], tempo: [72, 80]}, {role: "chorus", name: "A", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "A", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "rhythm"]}, {role: "bridge", name: "B", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "voice"]}, {role: "chorus", name: "A", bars: 8}, {role: "bridge", name: "Dance", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "percussion"]}, {role: "chorus", name: "Up a key", bars: 8, tempo: [96, 70]}],
+    sections: [{role: "verse", name: "Vamp", bars: 4, with: ["drums", "bass", "chords", "texture"]}, {role: "verse", name: "Verse", bars: 8, with: ["bass", "chords", "lead"], tempo: [72, 80]}, {role: "chorus", name: "A", into: "steps", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "A", into: "steps", bars: 8, with: ["drums", "bass", "chords", "lead", "texture", "rhythm"]}, {role: "bridge", name: "B", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "voice"]}, {role: "chorus", name: "A", into: "steps", bars: 8}, {role: "bridge", name: "Dance", bars: 8, with: ["drums", "bass", "chords", "counter", "rhythm", "percussion"]}, {role: "chorus", name: "Up a key", bars: 8, tempo: [96, 70]}],
     key_change: 1,
   },
   dials: {

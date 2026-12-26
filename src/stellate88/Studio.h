@@ -163,7 +163,8 @@ public:
 private:
     Json sampleMeta(int i) const;
     void applyRecord(const RecordEvent& e);
-    std::map<std::array<int, 4>, std::array<std::vector<std::pair<float, float>>, XD_COUNT>> gestures; // the notes being recorded: track, pattern, step, note -> their own expression (Mpe.h)
+    std::map<std::array<int, 5>, std::array<std::vector<std::pair<float, float>>, XD_COUNT>> gestures; // the notes being recorded: track, pattern, step, note, finger -> their own expression (Mpe.h)
+    std::map<std::array<int, 4>, std::vector<std::pair<int, bool>>> fingers; // the fingers that made the notes at one place, in the notes' order, and which are still down
     std::unique_ptr<Engine> eng;
     Json doc;
     std::unique_ptr<Song> last; // what the last publish read (setValues starts from it)

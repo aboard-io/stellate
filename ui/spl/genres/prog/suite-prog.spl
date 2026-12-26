@@ -7,7 +7,7 @@ let genre = {
     chorus: [1, 1, 6, 6, 4, 4, 7, 7, 1, 1, 5, 5, 6, 7, 1, 1],
   },
   form: {
-    sections: [{role: "verse", bars: 16, name: "OVERTURE", with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "verse", bars: 16, name: "THE RULERS", with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", bars: 8, name: "A DISCOVERY", tempo: 65, with: ["rhythm"]}, {role: "verse", bars: 16, name: "A DISCOVERY", tempo: 70, with: ["rhythm", "lead", "bass", "texture"]}, {role: "solo", bars: 16, name: "THE REFUSAL", with: ["drums", "bass", "chords"]}, {role: "break", bars: 4, name: "A DREAM", tempo: 80, with: ["texture"]}, {role: "chorus", bars: 16, name: "GRAND FINALE", tempo: 110, with: ["drums", "bass", "chords", "lead", "texture", "counter"]}, {role: "outro", bars: 4}],
+    into: "steps", sections: [{role: "verse", bars: 16, name: "OVERTURE", with: ["drums", "bass", "chords", "texture", "counter"]}, {role: "verse", bars: 16, name: "THE RULERS", with: ["drums", "bass", "chords", "lead"]}, {role: "bridge", bars: 8, name: "A DISCOVERY", tempo: 65, with: ["rhythm"]}, {role: "verse", bars: 16, name: "A DISCOVERY", tempo: 70, with: ["rhythm", "lead", "bass", "texture"]}, {role: "solo", bars: 16, name: "THE REFUSAL", with: ["drums", "bass", "chords"]}, {role: "break", bars: 4, name: "A DREAM", tempo: 80, with: ["texture"]}, {role: "chorus", bars: 16, name: "GRAND FINALE", tempo: 110, with: ["drums", "bass", "chords", "lead", "texture", "counter"]}, {role: "outro", bars: 4}],
   },
   dials: {
     runs: 20, varies: none, hands: 5, imitation: 15, fills: none, slows: 20, swells: 25,

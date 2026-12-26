@@ -30,6 +30,12 @@ try {
   // ---- 1280, a mouse and the keyboard
   const d = await open(1280, 800), { p, id, key, rest, song } = d;
   assert.equal(await p.locator('.fst').count(), 2, 'a strip for each'); await d.shot('strip');
+  // stopped, each strip is the shape of its settings, and its two bars have their names
+  for (const e of await p.locator('.fst').all()) {
+    await e.scrollIntoViewIfNeeded();
+    await e.locator('.fst-pic path.fs-out').first().waitFor({ state: 'attached' });
+    assert.deepEqual(await e.locator('.fst-pic text').allTextContents().then(l => l.slice(-2)), ['In', 'Out']);
+  }
   await d.face(0); await tidy(p, 'Pump'); await d.shot('pump');
   assert.ok(['Test', 'Settings', 'Live'].includes(await p.locator('.ff-word').textContent()));
   assert.equal(await p.locator('.ff .hears .ff-name').textContent(), 'Hears');

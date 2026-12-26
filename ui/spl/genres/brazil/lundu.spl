@@ -2,7 +2,7 @@
 # hands clap, and the dancers mock the singer's sighs.
 let genre = {
   name: "LUNDU", group: "BRAZILIAN", year: 1798, place: "Salvador", tempo: [70, 84], meter: "2/4",
-  feel: {swing: 56, loose: true},
+  feel: {swing: 53, loose: true},
   key: ["G", "D", "C"],
   harmony: {
     verse: [[1, 5, 1, 5], [1, 1, 5, 5, 5, 5, 1, 1]], chorus: [5, 1, 5, 1], bridge: [5, 5, 1, 1],

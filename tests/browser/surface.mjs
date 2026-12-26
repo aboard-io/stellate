@@ -13,10 +13,10 @@ const page = async (width, height, at = '#song', more = {}) => {
 };
 const state = p => p.evaluate(() => {
   const { app, page: { g } } = window.S88Surface;
-  return { shell: app.shell.effective.split(':')[1], open: app.state.open.map(o => o.id), tab: g.U.tab, t: g.U.t, shut: g.U.shut, hash: location.hash };
+  return { shell: app.shell.effective.split(':')[1], open: app.state.open.map(o => o.id).filter(id => id !== 'library'), side: !!document.querySelector('.finder')?.checkVisibility(), tab: g.U.tab, t: g.U.t, shut: g.U.shut, hash: location.hash };
 });
 const until = (p, f, a) => p.waitForFunction(f, a, { timeout: 8000 });
-const isOpen = (p, id) => until(p, id => window.S88Surface.app.state.open.at(-1)?.id === id, id);
+const isOpen = (p, id) => until(p, id => window.S88Surface.app.state.open.map(o => o.id).filter(q => q !== 'library' || id === q).at(-1) === id, id);
 const command = (p, id, args = {}) => p.evaluate(([id, args]) => window.S88C.exec(id, args), [id, args]);
 /** nothing is wider than the page, and nothing that is pressed is smaller than a finger */
 const fits = async (p, why) => assert.deepEqual(await p.evaluate(() => {
@@ -30,10 +30,10 @@ const fits = async (p, why) => assert.deepEqual(await p.evaluate(() => {
 try {
   // ---- Classic: the song, the editor under it, the places at the side
   const p = await page(1280, 800, '#t2.notes');
-  assert.deepEqual(await state(p), { shell: 'classic', open: ['t2.notes'], tab: 'notes', t: 2, shut: false, hash: '#t2.notes' });
+  assert.deepEqual(await state(p), { shell: 'classic', open: ['t2.notes'], side: true, tab: 'notes', t: 2, shut: false, hash: '#t2.notes' });
   const boxes = await p.evaluate(() => ['.surface', '.draw'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.top, r.bottom, r.left]; }));
   assert(boxes[0][1] <= boxes[1][0] && boxes[0][2] === boxes[1][2], 'the editor is under the song');
-  await p.getByRole('tab', { name: 'Sound' }).click();
+  await p.getByRole('tab', { name: 'Devices' }).click();
   await isOpen(p, 't2.sound');
   assert.equal((await state(p)).tab, 'sound');
   // an editor that says what is open is followed, and so is a click in the song
@@ -41,11 +41,13 @@ try {
   await isOpen(p, 'mix');
   await p.locator('.head[data-t="1"] .name').click();
   await until(p, () => window.S88Surface.page.g.U.t === 1);
-  // closed, and opened again from the list at the side
-  await p.getByRole('button', { name: 'Close' }).first().click();
-  await until(p, () => !window.S88Surface.app.state.open.length);
+  // closed: the song has the room, over the three tabs
+  await p.getByRole('button', { name: 'Close', exact: true }).click();
+  await until(p, () => window.S88Surface.page.g.U.shut);
+  await p.waitForTimeout(200);
+  assert.deepEqual((await state(p)).open, []);
   assert.equal((await state(p)).shut, true);
-  assert(await p.evaluate(() => document.querySelector('.surface').getBoundingClientRect().bottom > innerHeight - 4), 'the song has the room');
+  assert(await p.evaluate(() => document.querySelector('.surface').getBoundingClientRect().bottom > innerHeight - 48), 'the song has the room');
 
   // ---- the sound goes on through every change of what is seen
   await p.getByRole('button', { name: 'Play', exact: true }).click();
@@ -103,23 +105,26 @@ try {
   await p.goBack();
   await until(p, () => !window.S88Surface.room);
   assert.deepEqual((await state(p)).open, ['t2.notes']);
-  // the library takes the side, and the editor stays
-  await p.getByRole('button', { name: 'Library', exact: true }).click();
-  await isOpen(p, 'library');
-  assert(await p.locator('.finder input').first().isVisible());
+  // the browser is put away and comes back at the side, and the editor stays
+  await p.getByRole('button', { name: 'Hide the browser', exact: true }).click();
+  await until(p, () => !document.querySelector('.finder')?.checkVisibility());
   assert((await state(p)).open.includes('t2.notes'));
+  await p.getByRole('button', { name: 'Show the browser', exact: true }).click();
+  await until(p, () => document.querySelector('.finder input')?.checkVisibility());
+  assert((await state(p)).open.includes('t2.notes'));
+  await p.locator('.finder input').first().focus();
   await p.keyboard.press('Escape');
-  await until(p, () => !window.S88Surface.app.state.open.some(o => o.id === 'library'));
-  // the map of the library, and out of it
-  await p.evaluate(() => { location.hash = '#map'; });
-  await until(p, () => window.S88Surface.mapped && window.S88Surface.atlas?.ready !== false);
+  await until(p, () => !document.querySelector('.finder')?.checkVisibility());
+  // the library on the Map, and out of it
+  await p.evaluate(() => { location.hash = '#map/at/lib'; });
+  await until(p, () => /map/.test(window.S88Surface.app.shell.effective));
   await command(p, 'go.song');
-  await until(p, () => !window.S88Surface.mapped);
+  await until(p, () => !/map/.test(window.S88Surface.app.shell.effective));
   await p.close();
 
   // ---- the map: a track is walked into, and what is opened has the page
   const m = await page(1280, 800);
-  await m.getByRole('button', { name: 'Map', exact: true }).click();
+  await m.locator('.bar').getByRole('button', { name: 'Map', exact: true }).click();
   await until(m, () => /:map$/.test(window.S88Surface.app.shell.effective));
   assert.deepEqual((await state(m)).open, []);
   assert.equal(await m.locator('.draw').count(), 0);
@@ -138,12 +143,13 @@ try {
     await command(q, 'go.place', { id });
     await q.waitForTimeout(250);
     await fits(q, id);
-    const small = await q.evaluate(() => [...document.querySelectorAll('#daw .za-h button, #daw .bar button')].filter(e => e.offsetWidth && !e.closest('.rest'))
+    const small = await q.evaluate(() => [...document.querySelectorAll('#daw .za-h button, #daw .bar button, #daw .dockhead button')].filter(e => e.offsetWidth && !e.closest('.rest'))
       .filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map(e => e.outerHTML.slice(0, 90)));
     assert.deepEqual(small, [], id);
   }
   await q.getByRole('button', { name: /^Back/ }).first().click();
-  await until(q, () => !window.S88Surface.app.state.open.length);
+  await q.getByRole('tab', { name: 'Tracks' }).click();
+  await until(q, () => !window.S88Surface.app.state.open.length && document.querySelector('.surface').checkVisibility());
   await q.close();
 
   // ---- type at 200%: the editor is larger whole, a press still lands on the note that is under it, and nothing goes sideways
@@ -178,7 +184,7 @@ try {
   await again.goto(home('').split('?')[0]);
   await until(again, () => window.S88Surface?.whole);
   await again.evaluate(() => document.querySelector('dialog[open]')?.close());
-  await again.getByRole('button', { name: 'Map', exact: true }).click();
+  await again.locator('.bar').getByRole('button', { name: 'Map', exact: true }).click();
   await again.waitForTimeout(400);
   await again.reload();
   await until(again, () => /map/.test(window.S88Surface?.app?.shell?.name || ''));

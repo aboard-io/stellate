@@ -508,6 +508,8 @@ function make(canvas) {
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
     /** closer (by > 1) or farther about a point of the canvas */
+    /** as far off as it goes */
+    get farthest() { return (S.goal || S.view).d >= (S.most || MOST) * 0.99; },
     zoom: (x, y, by) => { const v = S.goal || S.view, g = within({ ...v, d: v.d / by }), k = g.d / v.d, up = v.h || 0; let w = floor(x, y, EYE, v);
       if (S.path && S.path.parts.some(q => q.hung)) { // (or about the tape, or what holds it, up in the air under the pointer)
         let best = null, d = 30; const see = (p, r = 0) => { const [a, b, z] = screen(p), l = z > 0.5 ? Math.hypot(a - x, b - y) - r * S.unit / z : 1e9; if (l < d) { d = l; best = p; } }; for (const q of S.path.parts) if (q.hung) for (let i = 0; i <= 24; ++i) { const p = airAt(q, i / 24).p; see(p); } S.table.things.forEach((t, i) => { if (Path.hangs(t)) { const m = middle('t' + i); see(m.slice(0, 3), m[3]); } });

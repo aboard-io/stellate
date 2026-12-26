@@ -15,10 +15,10 @@ const trackOf = (song, t) => {
 const now = t => { const k = trackOf(M.song, t); return k < 0 ? null : read(M.song, k); };
 const NONE = () => msg('tabletop-why-no-table');
 /** the song's loop of tape as it stands about the tape machine's box: where the box is in it ([x, y] of the Tape Table, the free
- *  place nearest its middle), and all of it as solids, from the box. Null: no tape, or one that is on a mountain
+ *  place nearest its middle), and all of it as solids, from the box. Null: no tape
  *  @type {{ of: any, is: any }} */ const laid = { of: null, is: null };
 const loopOf = (/** @type {any} */ tape) => {
-  if (!tape || tape.hill || !(tape.things || []).length) return null;
+  if (!tape || !(tape.things || []).length) return null;
   if (laid.of === tape) return laid.is;
   const P = /** @type {any} */ (window).S88TapePath, Solid = /** @type {any} */ (window).S88TableSolid, path = P.solve(tape), n = Math.min(400, Math.ceil(path.length / 7));
   const on = Array.from({ length: n }, (_, i) => P.point(path, i / n));

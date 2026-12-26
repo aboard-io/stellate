@@ -19,6 +19,7 @@ let genre = {
       {role: "outro", name: "Outro", bars: 4, with: ["drums", "chords"]},
     ],
   },
+  played: {repeats: {all: "close", drums: "exact", bass: "exact"}, dynamics: {all: "gentle", drums: "level"}, accents: "even", room: "none"},
   dials: {dropouts: 25, stops: 15, claps: 10, room: 12, echo: 12, answers: 10, varies: 10},
   drums: {
     kick: [{at: 0, hard: true}, {at: 4, hard: true}, {at: 8, hard: true}, {at: 12, hard: true}],

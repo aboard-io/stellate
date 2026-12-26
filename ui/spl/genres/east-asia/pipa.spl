@@ -7,7 +7,7 @@ let genre = {
   tune_scale: "shang",
   harmony: {settle: false},
   form: {
-    sections: [{role: "verse", name: "Drums", bars: 4, with: ["bass", "counter"], tempo: [60, 130]}, {role: "verse", name: "The army gathers", bars: 8, with: ["lead", "bass"]}, {role: "chorus", name: "Falling in", bars: 8, with: ["lead", "bass"], tempo: [110, 116]}, {role: "verse", name: "Ambush", bars: 8, with: ["lead", "bass", "counter"], tempo: [124, 132]}, {role: "bridge", name: "Battle", bars: 16, with: ["lead", "counter", "bass"], tempo: [140, 160]}, {role: "chorus", name: "Retreat", bars: 8, with: ["lead", "bass"], tempo: [120, 90]}, {role: "verse", name: "At the Wu river", bars: 8, with: ["voice"], tempo: [62, 46]}],
+    sections: [{role: "verse", name: "Drums", bars: 4, with: ["bass", "counter"], tempo: [60, 130]}, {role: "verse", name: "The army gathers", bars: 8, with: ["lead", "bass"]}, {role: "chorus", name: "Falling in", bars: 8, with: ["lead", "bass"], tempo: [110, 116]}, {role: "verse", name: "Ambush", bars: 8, with: ["lead", "bass", "counter"], tempo: [124, 132]}, {role: "bridge", name: "Battle", bars: 16, with: ["lead", "counter", "bass"], tempo: [140, 160]}, {role: "chorus", name: "Retreat", bars: 8, with: ["lead", "bass"], tempo: [120, 90]}, {role: "verse", name: "At the Wu river", into: "leads in", bars: 8, with: ["voice"], tempo: [62, 46]}],
   },
   dials: {
     graces: 14, runs: 18, slides: 12, bends: 20, tremolo: 55, varies: 25, room: none,
@@ -31,6 +31,7 @@ let genre = {
   voice: {
     sound: "Pipa, model", plays: "skeleton", player: "ONE STRING", octave: 0, level: -9,
   },
+  played: {repeats: {bass: "exact"}, dynamics: "gentle"},
   style: {air: false},
 }
 

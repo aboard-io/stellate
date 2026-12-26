@@ -8,7 +8,7 @@ import { rulesOf } from '../look/theme.js';
 
 const PARTS = ['name', 'version', 'api', 'about', 'needs', 'replaces', 'tokens', 'words', 'rules', 'settings', 'state', 'kinds',
   'layouts', 'lenses', 'overlays', 'commands', 'effects', 'views', 'shells', 'start'];
-const KIND = ['name', 'color', 'sign', 'is', 'match', 'say', 'read', 'draw', 'open'];
+const KIND = ['name', 'color', 'sign', 'is', 'match', 'say', 'read', 'draw', 'bare', 'open'];
 /** what cannot be known of one alone */ const LATER = ['plugin.needs', 'plugin.replaces', 'command.replaces'];
 
 /** Checks a plug-in, freezes it and gives it back. It throws all that is wrong with it at once

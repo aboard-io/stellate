@@ -890,6 +890,7 @@ notes = The notes: see [Note](#note)
 mangles = The mangles, in order: see [Mangle](#mangle)
 lanes = The lanes: see [Lane](#lane)
 subs = The sub patterns: see [Sub](#sub)
+spans = The clips inside it, where a clip starts or stops part way through a part of the song. Each has `s`, the step where it starts, its `len` in steps, its `name`, and `on`, 1 when it goes on from the part before
 shaped = What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it
 @@end
 

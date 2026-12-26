@@ -11,8 +11,8 @@ let genre = {
     bridge: [6, 6, {chord: 2, as: "m7b5"}, {chord: 5, as: "7"}], settle: true,
   },
   form: {
-    even: true,
-    sections: [{role: "intro", name: "The wheel", bars: 2}, {role: "verse", name: "My peace is gone", bars: 8}, {role: "chorus", name: "Second verse", bars: 8}, {role: "verse", name: "My peace is gone", bars: 8}, {role: "chorus", name: "His walk", bars: 8, tempo: [102, 114]}, {role: "bridge", name: "The wheel stops", bars: 4, tempo: 62, with: ["lead", "bass"]}, {role: "verse", name: "My peace is gone", bars: 8, tempo: 98}, {role: "outro", name: "The wheel", bars: 2, tempo: [90, 74]}],
+    into: "steps", even: true,
+    sections: [{role: "intro", name: "The wheel", bars: 2}, {role: "verse", name: "My peace is gone", into: "leads in", bars: 8}, {role: "chorus", name: "Second verse", bars: 8}, {role: "verse", name: "My peace is gone", into: "leads in", bars: 8}, {role: "chorus", name: "His walk", bars: 8, tempo: [102, 114]}, {role: "bridge", name: "The wheel stops", bars: 4, tempo: 62, with: ["lead", "bass"]}, {role: "verse", name: "My peace is gone", into: "leads in", bars: 8, tempo: 98}, {role: "outro", name: "The wheel", bars: 2, tempo: [90, 74]}],
     key_change: -1,
   },
   dials: {

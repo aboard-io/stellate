@@ -2,7 +2,7 @@
 let genre = {
   name: "BOOGIE ROCK", from: "BLUES ROCK", year: 1977, place: "San Francisco",
   tempo: [118, 140],
-  feel: {swing: 59},
+  feel: {swing: 66},
   tune_scale: "blues",
   harmony: {
     verse: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], chorus: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],

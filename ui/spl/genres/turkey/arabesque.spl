@@ -12,7 +12,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "Strings", bars: 8, with: ["drums", "bass", "chords", "counter", "percussion"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Gazel", bars: 4, with: ["bass", "lead", "counter"], tempo: 80}, {role: "solo", name: "Bağlama", bars: 8, with: ["drums", "bass", "chords", "percussion", "texture", "counter"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Strings", bars: 4, tempo: [96, 76]}],
+    sections: [{role: "verse", name: "Strings", bars: 8, with: ["drums", "bass", "chords", "counter", "percussion"]}, {role: "verse", name: "Verse", bars: 16, with: ["drums", "bass", "chords", "lead", "percussion", "texture", "counter"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "verse", name: "Gazel", bars: 4, with: ["bass", "lead", "counter"], tempo: 80}, {role: "solo", name: "Bağlama", into: "steps", bars: 8, with: ["drums", "bass", "chords", "percussion", "texture", "counter"]}, {role: "verse", name: "Verse", bars: 8}, {role: "chorus", name: "Refrain", bars: 16}, {role: "outro", name: "Strings", bars: 4, tempo: [96, 76]}],
   },
   dials: {trills: 10, melisma: 18, slides: 18, slows: 15, swells: 28, touch: 62},
   drums: {

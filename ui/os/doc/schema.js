@@ -200,7 +200,9 @@ function build(M) {
   const subPanel = obj({ src: str(20000, ''), controls: arr(panelControl, 0, 16), input: arr(int(0, 167772159, 0), 0, 4096) }, { req: ['src', 'controls'] });
   // type: what makes its notes, and that type's own field (sub-types.js)
   S.sub = obj({ ...TYPES.fields({ obj, arr, int, num, bit, str, oneOf }), panel: subPanel, s: int(0, 255, 0), len: int(1, 256, 1), lo: int(0, 127, 0), hi: int(0, 127, 127), sel: int(0, 15, 0), vars: arr(S.subVar, 1, 16) }, { req: ['s', 'len', 'lo', 'hi', 'vars'] });
-  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
+  // spans: the clips in it, where it was written for a part with clips that start or stop inside the part (ui/os/doc/cells.js)
+  S.span = obj({ s: int(0, 255, 0), len: int(1, 256, 1), name: str(16, ''), on: bit(0) }, { req: ['s', 'len'] });
+  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(16, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
   // (lyric: a chant's, a word a note across the whole form, runs to 430 characters (ORGANUM, seed 8735); at 400 the
@@ -423,20 +425,11 @@ function build(M) {
       firstMedia:int(1,0x7FFFFFFF,1), latestMedia:int(1,0x7FFFFFFF,1), passCount:int(1,0x7FFFFFFF,1), passPhase:num(0,1,0) }, { req: ['k', 'media'] }), 0, 4),
     // THE TAPE TABLE (docs/TAPE-TABLE.md): a loop of tape, four heads on it (at: how far round), what stands on the table
     // (posts and logs by x, y in the room; their at is found from them), and the tape itself: the recording, and as worn
-    // hill: the mountain it goes over instead (ui/os/core/tape-ground.js). air: loudspeakers and microphones round it; z, over and
-    // faces are what the commands found out from where they stand. walk: rabbits, what they were told, and the walks that comes to
-    // (rows of seconds, x, y and the way they face: ui/os/core/tape-walk.js)
-    tapeTable: obj({ hill: obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, -6000), h: num(40, 25000, 3000), w: num(100, 80000, 5500), seed: int(0, 999, 1) }, { req: ['x', 'y', 'h', 'w'] }),
-      air: obj({ amp: num(0, 100, 0), hear: num(0, 100, 0), echo: num(0, 100, 50),
-        speakers: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50), over: arr(num(0, 100000, 0), 0, 2), cart: bit(0) }), 0, 4),
-        mics: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50), cart: bit(0) }), 0, 2),
-        faces: arr(obj({ x: num(-100000, 100000, 0), y: num(-100000, 100000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), size: num(0, 1, 0) }), 0, 6) }),
-      walk: obj({ rabbits: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), turn: num(0, 360, 90) }), 0, 8),
-        orders: arr(obj({ who: str(3, 'r0'), kind: oneOf(['GO', 'ROUND', 'WANDER'], 'GO'), at: num(-1, 159984, -1), beat: num(0.005, 2, 0.125), n: int(0, 0x7FFFFFFF, 0), by: str(3, ''), places: arr(num(-40000, 40000, 0), 0, 16),
-          legs: arr(obj({ who: str(3, 'r0'), lead: num(0, 1e6, 0), loop: num(0, 1e6, 0), rows: arr(num(-1e7, 1e7, 0), 4, 1200), heads: arr(num(-1, 1, 0), 0, 1200) }), 0, 2) }), 0, 64) }),
-      night: obj({ on: bit(1), stay: bit(0), seed: int(0, 65535, 7),
-        tricks: obj({ NEARER: bit(1), AWAY: bit(1), STEPS: bit(1), AFTERYOU: bit(1), WINDING: bit(1), POLISH: bit(1), MOTH: bit(1), BASKET: bit(1) }) }),
-       name: str(24, ''), on: bit(1), run: bit(1), always: bit(1), hold: bit(0), back: bit(0), lock: oneOf(['BARS', 'FREE'], 'BARS'), bars: num(0.25, 8192, 4), secs: num(0.1, 3600, 16), cm: num(1, 288000, 305), speed: num(2, 80, 19.05), cut: num(0.005, 2, 0.03),
+    // air: loudspeakers and microphones round it (ui/os/app/tape-air.js)
+    tapeTable: obj({ air: obj({ amp: num(0, 100, 0), hear: num(0, 100, 0),
+        speakers: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50) }), 0, 4),
+        mics: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), level: num(0, 100, 50) }), 0, 2) }),
+      name: str(24, ''), on: bit(1), run: bit(1), always: bit(1), hold: bit(0), back: bit(0), lock: oneOf(['BARS', 'FREE'], 'BARS'), bars: num(0.25, 8192, 4), secs: num(0.1, 3600, 16), cm: num(1, 288000, 305), speed: num(2, 80, 19.05), cut: num(0.005, 2, 0.03),
       level: num(0, 100, 85), keep: num(0, 100, 100), feed: num(0, 100, 0), hiss: num(0, 100, 20), from: int(-2, 15, -1), arm: int(-1, 9999, -1), seed: int(0, 65535, 88), sends: arr(num(0, 100, 0), 3, 3),
       // (after, gap: kept so many sixteenths of tape after a head, h0.., or a thing, t0..: ui/os/core/tape-time.js. grid: what lengths snap to)
       grid: num(0, 64, 4), heads: arr(obj({ kind: oneOf(['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], 'OFF'), at: num(0, 1, 0), after: str(3, ''), gap: num(-131072, 131072, 0), level: num(0, 100, 80), pan: num(-100, 100, 0),

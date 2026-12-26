@@ -20,7 +20,7 @@ try {
     assert.match(await p.locator('h1').textContent(), /River/);
 
     // A track says where it plays, also on a phone.
-    const said = await p.locator('.surface .head .name').evaluateAll(l => l.map(e => e.getAttribute('aria-label')));
+    const said = await p.locator('.surface .head[data-t] .name').evaluateAll(l => l.map(e => e.getAttribute('aria-label')));
     const plays = await p.evaluate(() => window.S88.song.tracks.length);
     assert.equal(said.length, plays);
     for (const text of said) assert.match(text, /, track \d+\. Plays /);
@@ -47,6 +47,19 @@ try {
         .map(e => e.outerHTML.slice(0, 120)));
       assert.deepEqual(bad, [], go);
     }
+
+    // What the program says is on the display in the bar, over none of what one works with, and a press puts it away.
+    for (const words of ['Play the song first', 'Nothing was played before this. Play some notes, and then keep them in the song']) {
+      await p.evaluate(t => window.S88Surface.page.g.say(t), words);
+      const q = await p.locator('.say').evaluate(e => {
+        const r = e.getBoundingClientRect(), bar = document.querySelector('.bar').getBoundingClientRect();
+        return { role: e.getAttribute('role'), over: r.bottom - bar.bottom, out: e.scrollHeight - e.clientHeight, left: r.left, right: innerWidth - r.right };
+      });
+      assert.equal(q.role, 'status');
+      assert.ok(q.over <= 0 && q.out <= 1 && q.left >= 0 && q.right >= 0, words + ': ' + JSON.stringify(q));
+    }
+    await p.locator('.say').click();
+    assert.equal(await p.locator('.say').count(), 0);
 
     // The song behind a room is not read.
     await run('room.open', { name: 'dj-decks' });

@@ -2,7 +2,7 @@
 # in broken threes, and a bass below hearing that carries the tune. Most of it is empty room.
 let genre = {
   name: "DUBSTEP", from: "UK GARAGE", year: 2005, tempo: [138, 142],
-  feel: {swing: 60},
+  feel: {swing: 57},
   key: ["E", "F", "D"], scale: "phrygian", tune_scale: "phrygian",
   harmony: {
     voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],

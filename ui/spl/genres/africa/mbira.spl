@@ -13,6 +13,7 @@ let genre = {
     even: true,
     sections: [{role: "verse", name: "Kushaura", bars: 8, with: ["drone", "rhythm"]}, {role: "verse", name: "Kutsinhira", bars: 8, with: ["drone", "rhythm", "counter"]}, {role: "verse", name: "Hosho", bars: 8, with: ["drums", "drone", "rhythm", "counter"]}, {role: "verse", name: "Mahonyera", bars: 16, with: ["drums", "drone", "rhythm", "counter", "lead"]}, {role: "verse", name: "Higher", bars: 8, with: ["drums", "drone", "rhythm", "counter", "texture"]}, {role: "chorus", name: "Huro", bars: 16, with: ["drums", "drone", "rhythm", "counter", "lead", "voice", "texture"]}, {role: "verse", name: "Hosho", bars: 8, with: ["drums", "drone", "rhythm", "counter"]}, {role: "verse", name: "One mbira", bars: 4, with: ["drone", "rhythm"], tempo: [96, 84]}],
   },
+  played: {repeats: {all: "close", percussion: "exact"}, dynamics: "gentle", accents: "even", room: "none"},
   dials: {leaps: 10, varies: 18, swells: 10, accents: 15, touch: 72},
   drums: {
     hat: [{at: 0, hard: true}, 1, {at: 2, chance: 60}, {at: 3, hard: true}, 4, {at: 5, chance: 60}, {at: 6, hard: true}, 7, {at: 8, chance: 60}, {at: 9, hard: true}, 10, {at: 11, chance: 60}],
