@@ -43,6 +43,7 @@ set("env.r", "v", 420)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
+design.whole id="juno60"
 play(r, 3000)
 insert.add t=1 type="BBD"
 patch.value key="gain" value=-1.00

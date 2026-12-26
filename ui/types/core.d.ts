@@ -964,8 +964,8 @@ interface S88RackCubeApi {
 declare var S88RackCube: S88RackCubeApi;
 /** a rack among the engine's models (os/core/rack-net.js) */
 interface S88RackNetApi {
-  /** the most cables between a rack and its models */
-  CABLES: number;
+  /** the most cables between a rack and its models, and how loud a rack with models is */
+  CABLES: number; MODELS: number;
   has(g: MicroGraph | null | undefined): boolean;
   /** a model's module put on the rack; '' or why not */
   add(g: MicroGraph, a: CommandArgs): string;
@@ -981,6 +981,8 @@ interface S88RackNetApi {
   unitOf(n: any): any;
 }
 declare var S88RackNet: S88RackNetApi;
+/** a whole instrument as one module of a rack (os/core/rack-whole.js) */
+declare var S88Wholes: any;
 /** an effect as a rack's module reads it (os/core/rack-fx.js): its settings, its modes, its own MIX (null: a setting of its own), its price */
 interface RackFx {
   name: string; unit: string; kind: string; about: string; modes: string[] | null; mix: number | null; key: boolean; program?: any;

@@ -93,6 +93,7 @@ patch(env.out, vca.cv)
 patch(vca.out, jack(input, 0))
 patch(jack(s4, 0), lvl.input)
 patch(lvl.out, r.out)
+design.whole id="ondes"
 play(r, 2500)
 track.mode v=1
 patch.value key="glide" value=45

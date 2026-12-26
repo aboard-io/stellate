@@ -17,13 +17,16 @@ const SLOTS = 12, FIRST = 4; // (KNOBs 5 to 16 of the compiled voice)
 
 const inPort = (/** @type {any} */ n, /** @type {any} */ x) => (typeof x === 'number' ? x : T(n.type).ins.findIndex(q => q[0] === x));
 const outPort = (/** @type {any} */ n, /** @type {any} */ x) => (typeof x === 'number' ? x : T(n.type).outs.findIndex(q => q[0] === x));
+const W = () => root.S88Wholes;
+/** node ID of a rack, one inside a whole instrument too (os/core/rack-whole.js), and the graph that it is in @param {any} g @param {string} id @returns {[any, any, string]} */
+const inside = (g, id) => { const at = W() && W().split(g, id); return at ? [at[0].inner, at[0].inner.nodes.find((/** @type {any} */ n) => n.id === at[1]), at[1]] : [g, g.nodes.find((/** @type {any} */ n) => n.id === id), id]; };
 const nodeMap = (/** @type {any} */ g) => new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n]));
 const wiredTo = (/** @type {any} */ g, /** @type {any} */ n, /** @type {number} */ i) => g.wires.some((/** @type {any} */ w) => w.to === n.id && inPort(n, w.in) === i);
 
 /** can this setting be moved while a note sounds? 'node' (a number of its own), 'input' (a free input of its name), or why not
- * @param {any} g @param {string} node @param {string} param */
-const movable = (g, node, param) => {
-  const n = g.nodes.find((/** @type {any} */ x) => x.id === node); if (!n || !T(n.type)) return { ok: false, why: 'It is not in this rack now' };
+ * @param {any} rack @param {string} name @param {string} param */
+const movable = (rack, name, param) => {
+  const [g, n, node] = inside(rack, name); if (!n || !T(n.type)) return { ok: false, why: 'It is not in this rack now' };
   if (n.type === 'NUMBER' && param === 'v') return { ok: true, how: 'node' };
   if (n.type === 'MODEL IN' || (n.type === 'JOINT IN' && param !== 'kind')) return { ok: true, how: 'model' }; // (a number of the patch's, not the program's)
   const i = T(n.type).ins.findIndex(q => q[0] === param);
@@ -49,7 +52,7 @@ const SOURCES = ['X', 'Y', 'Z', 'PRESSURE', 'MOD WHEEL', 'RELEASE VEL'], SRC0 = 
 const sourceOf = (/** @type {any} */ n) => (n.type === 'KNOB' && n.p && Math.round(+n.p.knob) >= SRC0 ? Math.round(+n.p.knob) - SRC0 : -1);
 /** { cube: does it follow the point, routes: [{ src, slot }] } @param {any} g */
 const wants = g => {
-  const used = new Set(((g && g.moves) || []).map((/** @type {any} */ m) => m.slot)), free = Array.from({ length: SLOTS }, (_, i) => SLOTS - 1 - i).filter(i => !used.has(i)), src = [...new Set((((g && g.nodes) || [])).map(sourceOf))].filter(q => q >= 0).sort((a, b) => a - b);
+  const used = new Set(((g && g.moves) || []).map((/** @type {any} */ m) => m.slot)), free = Array.from({ length: SLOTS }, (_, i) => SLOTS - 1 - i).filter(i => !used.has(i)), src = [...new Set(((g && g.nodes) || []).flatMap((/** @type {any} */ n) => (n.inner ? n.inner.nodes : [n])).map(sourceOf))].filter(q => q >= 0).sort((a, b) => a - b);
   const hands = src.filter(q => q >= 3 && SOURCES[q]);
   const routes = hands.slice(0, free.length).map((q, i) => ({ src: SOURCES[q], slot: free[i] }));
   return { cube: !!g?.cube || src.some(q => q < 3), routes,
@@ -199,9 +202,9 @@ const lean = (/** @type {any} */ g) => {
 
 /** the graph the compiler gets, or, WHOLE, before its models are taken out of it @param {any} g @param {boolean} [whole] @returns {any} */
 const prepare = (g, whole) => {
-  if (!g || !Array.isArray(g.nodes) || !(g.matrix || g.cube || g.case || (g.moves && g.moves.length) || g.nodes.some((/** @type {any} */ n) => sourceOf(n) >= 0 || n.type === 'MODEL'))) return g;
+  if (!g || !Array.isArray(g.nodes) || !(g.matrix || g.cube || g.case || g.jacks || (g.moves && g.moves.length) || g.nodes.some((/** @type {any} */ n) => sourceOf(n) >= 0 || n.type === 'MODEL'))) return g;
   const { matrix: m, cube: c0, moves: v, case: k, ...rest } = g, c = c0 && c0.cords && root.S88RackNet && root.S88RackNet.has(g) ? { ...c0, cords: c0.cords.map((/** @type {any[]} */ l) => l.filter(w => !joined(g, w))) } : c0, out = { ...rest, matrix: m, cube: c, moves: v, nodes: g.nodes.map((/** @type {any} */ n) => ({ ...n, p: { ...n.p } })), wires: (g.wires || []).slice() };
-  sources(out); moves(out); matrix(out); cube(out); if (k) lean(out);
+  sources(out); moves(out); if (g.jacks) W().jacks(out); matrix(out); cube(out); if (k) lean(out);
   delete out.matrix; delete out.cube; delete out.moves; return !whole && root.S88RackNet && root.S88RackNet.has(out) ? root.S88RackNet.split(out).graph : out;
 };
 /** where a value stands on a move's reach, 0 to 100, and back (CURVE: even in octaves) */
@@ -250,7 +253,7 @@ const ride = (g, a) => {
   return '';
 };
 /** where the twelve stand for the knobs of G as they are set @param {any} g @param {number[]} [rack] */
-const stand = (g, rack) => { const out = Array.from({ length: SLOTS }, (_, i) => (rack || [])[i] ?? 50); for (const m of g.moves || []) { const n = g.nodes.find((/** @type {any} */ x) => x.id === m.node), q = n && T(n.type).params.find((/** @type {any} */ x) => x[0] === m.param); if (q) out[m.slot] = Math.round(norm(m, n.p && n.p[m.param] != null ? +n.p[m.param] : +q[1]) * 1000) / 1000; } return out; };
+const stand = (g, rack) => { const out = Array.from({ length: SLOTS }, (_, i) => (rack || [])[i] ?? 50); for (const m of g.moves || []) { const n = inside(g, m.node)[1], q = n && T(n.type).params.find((/** @type {any} */ x) => x[0] === m.param); if (q) out[m.slot] = Math.round(norm(m, n.p && n.p[m.param] != null ? +n.p[m.param] : +q[1]) * 1000) / 1000; } return out; };
 
 root.S88RackPasses = { ride, stand, SLOTS, SOURCES, wants, prepare, movable, norm, denorm, inPort, outPort };
 })();

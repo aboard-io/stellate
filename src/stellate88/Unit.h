@@ -63,6 +63,9 @@ struct Decl {
     // that four of them together have it once, not four times; what turns its settings is their average; and the last note
     // stays until it is quiet
     bool spread = false;
+    // its envelopes hear the gate by themselves (a rack's program): a new gate in its GATE jack goes on with the voice as it is,
+    // where another unit is started again
+    bool regates = false;
     int findIn(const std::string& n) const { for (size_t i = 0; i < in.size(); ++i) if (n == in[i].name) return int(i); return -1; }
     int findOut(const std::string& n) const { for (size_t i = 0; i < out.size(); ++i) if (n == out[i].name) return int(i); return -1; }
     int findPort(const std::string& n) const { for (size_t i = 0; i < port.size(); ++i) if (n == port[i].name) return int(i); return -1; }

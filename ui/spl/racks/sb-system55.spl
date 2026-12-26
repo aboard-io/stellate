@@ -34,6 +34,7 @@ set("911envelope.r", "v", 160)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
+design.whole id="system55"
 play(r, 1500)
 patch.value key="gain" value=0.00
 pattern.len value=16

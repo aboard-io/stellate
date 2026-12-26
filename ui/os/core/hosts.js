@@ -87,8 +87,8 @@ function controls(g, rack = []) {
   const by = new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n]));
   const out = /** @type {any[]} */ ([]);
   for (const m of R().rackOf(g).modules) for (const k of m.knobs) {
-    const type = by.get(k.node).type;
-    const d = R().dial(k, type, m.name);
+    const type = k.type || by.get(k.node).type;
+    const d = R().dial(k.own ? { ...k, name: k.own } : k, type, k.part || m.name); // (a whole instrument's: as it is on the part it is on)
     d.min = Math.max(d.min, k.min * d.scale);
     d.max = Math.min(d.max, k.max * d.scale);
     const v = g.moves?.find((/** @type {any} */ q) =>
@@ -324,7 +324,7 @@ const assignOps = (song, t, key, slot) => {
   if (p.slot >= 0) return { ops: [], slot: p.slot };
   const g = clone(song.micro[a.design].graph), used = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot).concat(P().wants(g).routes.map((/** @type {any} */ r) => r.slot))); let k = slot == null ? -1 : slot;
   if (k < 0) for (k = 0; k < SLOTS && used.has(k);) ++k; if (k >= SLOTS) return { error: 'All twelve are used. Take one off first', ops: [] };
-  let lo = p.min / p.scale, hi = p.max / p.scale; const curve = p.curve === 'log' && lo > 0 ? 1 : 0, n = g.nodes.find((/** @type {any} */ q) => q.id === p.node), T = root.S88Micro.NODES[n.type].params.find((/** @type {any} */ q) => q[0] === p.param);
+  let lo = p.min / p.scale, hi = p.max / p.scale; const curve = p.curve === 'log' && lo > 0 ? 1 : 0, n = root.S88Wholes.nodeOf(g, p.node), T = root.S88Micro.NODES[n.type].params.find((/** @type {any} */ q) => q[0] === p.param);
   if (T) { lo = clamp(lo, T[2], T[3]); hi = clamp(hi, T[2], T[3]); }
   const move = { slot: k, node: p.node, param: p.param, lo, hi, curve }; g.moves = (g.moves || []).concat([move]);
   const e = R().editOps(song, a, g, { gain: true }); if (e.error) return { error: e.error, ops: [] };

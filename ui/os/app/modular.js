@@ -65,7 +65,7 @@ C.defs('modular', [
 // What the rack page does to a patch, by name, on the track in front: its knobs, cords, modules, case, matrix lines and corners. Each
 // is compiled as it is written; what will not compile is refused, and A.rackError says why. A rack that is a cube has eight
 // patches: CORNER (0 to 7, the first when not said) is the one changed. QUICK is a try while a hand is on it: nothing printed.
-const RK = () => window.S88Racks, KS = () => window.S88RackCase, C8 = () => window.S88RackCube, MX = () => window.S88RackMatrix, NT = () => window.S88Micro.NODES, HS = () => window.S88Hosts, FX = () => window.S88RackFx;
+const RK = () => window.S88Racks, KS = () => window.S88RackCase, C8 = () => window.S88RackCube, MX = () => window.S88RackMatrix, NT = () => window.S88Micro.NODES, HS = () => window.S88Hosts, FX = () => window.S88RackFx, WH = () => window.S88Wholes;
 /** @typedef {{ at: { design: number, table: number, op: number }, e: MicroProg, g: any }} RackHere */
 /** @param {CommandCtx} c @returns {RackHere | null} */
 const rackHere = c => { const at = c.tr && RK() ? RK().rackAt(c.s, c.t) : null, e = at && (c.s.micro || [])[at.design]; return e ? { at, e, g: e.graph } : null; };
@@ -89,6 +89,10 @@ const mods = c => { const h = rackHere(c); return h ? RK().rackOf(h.g).modules :
 const named = (/** @type {CommandCtx} */ c, /** @type {unknown} */ name) => mods(c).some(m => m.name === name);
 const RACK = { writes: ['micro', 'tables', 'tracks'], when: (/** @type {CommandCtx} */ c) => !!rackHere(c), whyNot: 'The track plays no rack', needs: (/** @type {CommandCtx} */ c) => /** @type {any} */ (c.drum || rackHere(c) ? null : ['op.modular', { k: 0, name: 'east' }]) };
 const CORNER = { corner: 'int?' }, pick = (/** @type {() => number} */ r, /** @type {any[]} */ l) => l[Math.floor(r() * l.length)];
+/** a rack of ui/spl/racks, run: what it built, or why not @param {string} id @returns {Promise<any>} */
+const builtRack = async id => { if (!/^[a-z0-9-]+$/.test(id)) return 'No rack called ' + id; const src = await L.fetchText('spl/racks/' + id + '.spl'); if (!src) return 'No rack called ' + id; const b = await RK().run(src, { lib: (/** @type {string} */ n) => A.splHost.lib(n) }); return b.ok && b.built.length ? b.built[0] : b.error || id + ' made no voice'; };
+/** a whole instrument put in rack G (os/core/rack-whole.js) @param {any} g @param {any} whole */
+const wholeInto = async (g, whole) => { const b = await builtRack(whole.rack), x = typeof b === 'string' ? null : WH().join(g, b); return x ? { ok: true, ...x, inserts: b.inserts } : { ok: false, error: typeof b === 'string' ? b : whole.title + ' could not be made' }; };
 /** how far a knob goes, in its node's own numbers: what VARY may do with it (nothing, to a level, a pitch or a count of beats) @param {any} g @param {any} n @param {string} p */
 const reachOf = (g, n, p) => {
   const label = n.knobs[p]; if (/^(LEVEL|MASTER|VOLUME|SMOOTH|TUNE|TRANSPOSE|PITCH|FINE|OCTAVE|BEATS|STEPS|CV|STEP|ROOT)/.test(label)) return null;
@@ -98,7 +102,7 @@ const reachOf = (g, n, p) => {
 C.defs('modular', [
   // EVEN: as loud as it was, so that a knob that is a level is heard as one
   { id: 'rack.param', ...RACK, args: { node: 'str', name: 'str', value: 'num', even: 'bool?', quick: 'bool?', ...CORNER }, label: 'A KNOB OF THE RACK', noIcon: 'drawn', tip: 'Turn a knob or a switch of the rack',
-    when: (c, a) => { const h = rackHere(c), n = h && h.g.nodes.find((/** @type {any} */ q) => q.id === a.node); return !!n && NT()[n.type].params.some((/** @type {any[]} */ q) => q[0] === a.name); }, whyNot: c => rackHere(c) ? 'The rack has no such knob' : 'The track plays no rack',
+    when: (c, a) => { const h = rackHere(c), n = h && WH().nodeOf(h.g, a.node); return !!n && NT()[n.type].params.some((/** @type {any[]} */ q) => q[0] === a.name); }, whyNot: c => rackHere(c) ? 'The rack has no such knob' : 'The track plays no rack',
     gen: (c, r) => { const k = pick(r, mods(c).flatMap(m => m.knobs)); return k ? { node: k.node, name: k.param, value: k.min + (k.max - k.min) * r(), even: true } : null; },
     run: (c, a) => rackEdit(c, a, g => { RK().param(g, NT(), { id: a.node, name: a.name, value: a.value }); }, { gain: a.even }) },
   { id: 'rack.juice', ...RACK, args: { value: 'num', quick: 'bool?', ...CORNER }, label: 'JUICE', noIcon: 'a slider', tip: 'What a real rack does to a sound: drive, fuller bass, oscillators that drift. 0 is none', gen: (c, r) => rackHere(c) ? { value: Math.floor(r() * 101) } : null,
@@ -113,14 +117,17 @@ C.defs('modular', [
   // a module of the library (racks.json says which there are), or one written here (its SRC). SPOT: { row, x } in a case; else ROW, before BEFORE
   // EFFECT instead: an effect by its name, "HALL", as a module (os/core/rack-fx.js)
   { id: 'rack.module', ...RACK, args: { def: 'obj?', effect: 'str?', row: 'int?', before: 'str?', spot: 'obj?', ...CORNER }, label: (c, a) => 'ADD ' + String(a.effect || (a.def || {}).title || 'A MODULE').toUpperCase(), icon: 'plus', tip: 'Add a module to the rack. It waits to be patched',
-    when: (c, a) => !!rackHere(c) && (!!a.effect || !!a.def && !!a.def.lib && !!a.def.fn), gen: c => rackHere(c) ? { def: { lib: 'east', fn: 'oscillator', title: 'OSCILLATOR', args: ((A.splModules || []).find((/** @type {ModuleDef} */ m) => m.lib === 'east' && m.fn === 'oscillator') || { args: [] }).args } } : null,
+    when: (c, a) => !!rackHere(c) && (!!a.effect || !!a.def && (!!WH().get(a.def.whole) || !!a.def.lib && !!a.def.fn)), gen: c => rackHere(c) ? { def: { lib: 'east', fn: 'oscillator', title: 'OSCILLATOR', args: ((A.splModules || []).find((/** @type {ModuleDef} */ m) => m.lib === 'east' && m.fn === 'oscillator') || { args: [] }).args } } : null,
     run: async (c, a) => {
       const h = /** @type {RackHere} */ (rackHere(c)), t = c.t; A.rackError = '';
       const title = 'EURO ' + String(a.effect).toUpperCase(), fx = a.effect && FX().defs(M.song).find((/** @type {any} */ d) => d.title === title);
       if (a.effect && !fx) return refuse('There is no effect called ' + a.effect);
-      const r = await RK().addModule(cornerOf(h.g, a), { title: 'MODULE', args: [], ...(fx || a.def) }, a.row || 0, (/** @type {string} */ n) => A.splHost.lib(n)); if (!r.ok) return refuse(r.error);
+      const whole = a.def && WH().get(a.def.whole), here = cornerOf(h.g, a); WH().cased(here); // (beside a whole instrument: both stand in a case, and it stays as it is)
+      const r = whole ? await wholeInto(here, whole) : await RK().addModule(here, { title: 'MODULE', args: [], ...(fx || a.def) }, a.row || 0, (/** @type {string} */ n) => A.splHost.lib(n)); if (!r.ok) return refuse(r.error);
       if ((M.song.micro || [])[h.at.design] !== h.e || !M.song.tracks[t]) return refuse('The rack has changed. Try it again');
-      if (r.graph.case) { const m = (!a.spot || KS().move(r.graph, r.name, a.spot.row, a.spot.x)) && KS().places(r.graph).list.find((/** @type {any} */ q) => q.name === r.name); if (!m || m.row >= r.graph.case.rows) return refuse('No room for ' + r.name + ' there. Take a module out, or choose a larger case.'); KS().fix(r.graph); }
+      if (whole && !r.graph.case) WH().cased(r.graph);
+      if (r.graph.case) { const c0 = r.graph.case, last = () => Math.max(...KS().places(r.graph).list.map((/** @type {any} */ q) => q.row + (q.rows || 1))); if (c0.grow || whole) while (last() > r.graph.case.rows && r.graph.case.rows < 6) r.graph.case = { ...r.graph.case, rows: r.graph.case.rows + 1 };
+        const m = (!a.spot || KS().move(r.graph, r.name, a.spot.row, a.spot.x)) && KS().places(r.graph).list.find((/** @type {any} */ q) => q.name === r.name); if (!m || m.row + (m.rows || 1) > r.graph.case.rows) return refuse('No room for ' + r.name + ' there. Take a module out, or choose a larger case.'); KS().fix(r.graph); }
       else if (a.row != null) RK().moveModule(r.graph, r.name, a.row, a.before);
       const next = folded(h.g, r.graph, a), full = FX().crowded(M.song, h.at.design, next); if (full) return refuse(full + '.');
       const e = RK().editOps(M.song, h.at, next); if (e.error) return refuse(e.error);
@@ -129,6 +136,18 @@ C.defs('modular', [
       return more.length && list.length + more.length <= 3 ? e.ops.concat([O.set(['tracks', t, 'inserts'], more.concat(list))]) : e.ops; } },
   { id: 'rack.remove', ...RACK, args: { name: 'str', ...CORNER }, label: (c, a) => 'REMOVE ' + (a.name || 'A MODULE'), icon: 'trash', tip: 'Take a module out of the rack, and every cord of it', when: (c, a) => named(c, a.name), whyNot: c => rackHere(c) ? 'The rack has no such module' : 'The track plays no rack',
     gen: (c, r) => { const m = pick(r, mods(c).filter(x => x.face)); return m ? { name: m.name } : null; }, run: (c, a) => rackEdit(c, a, g => RK().removeModule(g, a.name)) },
+  // the parts a whole instrument is built of, each a module in its place (os/core/rack-whole.js)
+  { id: 'rack.apart', ...RACK, args: { name: 'str', ...CORNER }, label: 'TAKE IT APART', noIcon: 'its label', tip: 'Put the modules this instrument is built of in its place', when: (c, a) => { const h = rackHere(c), x = h && WH().at(h.g, a.name); return !!x && !!x.node.inner; }, whyNot: c => rackHere(c) ? 'It is one circuit, with no modules to take apart' : 'The track plays no rack', needs: () => null,
+    gen: c => { const h = rackHere(c), x = h && WH().list(h.g).find((/** @type {any} */ q) => q.node.inner); return x ? { name: x.name } : null; }, run: (c, a) => { let why = ''; const r = rackEdit(c, a, g => { why = WH().apart(g, a.name); if (why) return false; KS().fix(g); }); return why ? refuse(why) : r; } },
+  // the controls of a drawn face, by the names the drawing gives them (os/core/lab-synthbook.js): { bright: 0.5 }. What each sets is beside the drawing
+  { id: 'rack.face', ...RACK, args: { name: 'str', set: 'obj', quick: 'bool?' }, label: (c, a) => String(a.name || 'ITS CONTROLS'), noIcon: 'drawn', tip: 'Turn the controls of an instrument\'s own face', when: (c, a) => { const h = rackHere(c), x = h && WH().at(h.g, a.name); return !!x && !!x.whole.page && !!window.S88SynthbookLab; }, whyNot: 'The rack has no such instrument', needs: () => null,
+    gen: () => null, run: (c, a) => { const h = /** @type {RackHere} */ (rackHere(c)); A.rackError = ''; const r = window.S88SynthbookLab.turned(c.s, c.t, h.at, WH().at(h.g, a.name), a.set, !!a.quick); return r.error ? refuse(r.error, !!a.quick) : r.ops; } },
+  // another of an instrument's own programs, put in it where it stands: its knobs, and what is patched to it stays
+  { id: 'rack.program', ...RACK, args: { name: 'str', id: 'str' }, label: (c, a) => String(a.id || 'A PROGRAM').replace(/-/g, ' ').toUpperCase(), noIcon: 'its keys', tip: 'Another of the instrument\'s own programs', when: (c, a) => { const h = rackHere(c); return !!h && !!WH().at(h.g, a.name) && !!a.id; }, whyNot: 'The rack has no such instrument', needs: () => null, gen: () => null,
+    run: async (c, a) => {
+      const h = /** @type {RackHere} */ (rackHere(c)), t = c.t; A.rackError = ''; const b = await builtRack(a.id); if (typeof b === 'string') return refuse(b); const now = rackHere({ ...c, s: M.song, t, tr: M.song.tracks[t] }); if (!now || now.e !== h.e) return refuse('The rack has changed. Try it again');
+      const g = O.clone(now.g), why = WH().program(g, a.name, b.graph); if (why) return refuse(why); const e = RK().editOps(M.song, now.at, g); if (e.error) return refuse(e.error);
+      const patch = O.clone(M.song.tracks[t].patch); patch.rack = window.S88RackPasses.stand(g, patch.rack); for (const k of ['gain', 'glide', 'glideMode', 'voices']) if (b.patch[k] != null) patch[k] = b.patch[k]; return e.ops.concat([O.set(['tracks', t, 'patch'], patch)]); } },
   // X: a place in a case, in HP
   { id: 'rack.move', ...RACK, args: { name: 'str', row: 'int', before: 'str?', x: 'int?', ...CORNER }, label: (c, a) => 'MOVE ' + (a.name || 'A MODULE'), noIcon: 'drawn', tip: 'Move a module along its row, or to another', when: (c, a) => named(c, a.name), whyNot: c => rackHere(c) ? 'The rack has no such module' : 'The track plays no rack',
     gen: (c, r) => { const h = rackHere(c), m = pick(r, mods(c).filter(x => x.face)); return m && h && !h.g.case ? { name: m.name, row: Math.floor(r() * 3) } : null; }, run: (c, a) => rackEdit(c, a, g => g.case && a.x != null ? KS().move(g, a.name, a.row, a.x) : RK().moveModule(g, a.name, a.row, a.before)) },

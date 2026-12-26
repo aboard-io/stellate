@@ -61,7 +61,10 @@ struct Program {
     struct S { const Decl* d = nullptr; Json config; std::string name, key; Life life = Life::Note; bool shared = false; int num = 0; };
     struct C { int from = -1, out = 0, to = 0, in = 0; bool audio = false; int num = 0; }; // from -1: a Source
     struct J { int a = 0, ap = 0, b = 0, bp = 0; unit::JointKind kind = unit::JointKind::Hold; int num = 0; };
-    std::vector<S> slots; std::vector<C> cables; std::vector<J> joints;
+    // a cable that plays a slot, in the place of the note: "x.pitch", octaves over the key (1 is an octave), and "x.gate", over a
+    // half it is held. Any unit of a voice's has the two, whatever inputs it has of its own
+    struct K { int from = -1, out = 0, to = 0; bool gate = false; int num = 0; };
+    std::vector<S> slots; std::vector<C> cables; std::vector<J> joints; std::vector<K> plays;
     std::vector<int> order;    // the slots, each after what feeds it wherever that can be
     int nums = 0, cost = 0;    // cost: slots of the pool a voice takes
     bool anyShared = false;
@@ -132,11 +135,15 @@ private:
         bool mine = false, awake = false, dead = false, ported = false, after = false, snap = false; // after: fed by a unit with ports
         std::vector<int> audio;                    // the inputs to work out each sample
         std::vector<int> cables;                   // the cables that end here
+        // (Program::K) what plays it besides the note: a cord in its PITCH, a cord in its GATE, and what they are at
+        bool tuned = false, gated = false, high = false, rose = false, down = false, begun = false; float oct = 0, open = 0;
     };
     void rows(const Context&, bool now);
     void inputs(const Context&, bool now);
     void gather(int s);
     void run(int s);
+    void played();                // the PITCH and GATE jacks, after a sample
+    void play(St& q, int slot, unit::Block& b); // and what a control block tells the unit of them
     const Program* P = nullptr;
     double sr = 48000;
     bool side = false; // the instrument's half

@@ -103,6 +103,7 @@ Decl declare() {
     for (const char* s : S) d.out.push_back({ s, "What its SEND of that number says" });
     d.shape = [](const Json& c) { return std::to_string(mc::shapeOf(mc::fromJson(c["prog"]))); };
     d.read = [](const Json& c) -> std::shared_ptr<const void> { return readConfig(c); };
+    d.regates = true;
     return d;
 }
 

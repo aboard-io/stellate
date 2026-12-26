@@ -83,6 +83,7 @@ set(back, "amt", 1)
 wire(tube, back, 0)
 patch(vca.out, jack(tube, 0))
 patch(jack(back, 0), r.out)
+design.whole id="tonewheel"
 play(r, 400)
 insert.add t=1 type="ROTARY"
 patch.value key="gain" value=-2.00

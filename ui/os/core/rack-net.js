@@ -14,7 +14,7 @@
 (function () {
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-const NT = () => root.S88Micro.NODES, P = () => root.S88RackPasses, U = () => root.S88NetUnits, FX = () => root.S88RackFx;
+const NT = () => root.S88Micro.NODES, P = () => root.S88RackPasses, U = () => root.S88NetUnits, FX = () => root.S88RackFx, W = () => root.S88Wholes;
 /** the unit a MODEL node is; an effect's by its own description (os/core/rack-fx.js) */
 const unitOf = (/** @type {any} */ n) => (FX() && FX().isFx(n.unit) ? FX().unit(n) : U().get(n.unit));
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
@@ -53,6 +53,7 @@ const add = (g, a) => {
   const joined = u.port.flatMap((/** @type {any} */ q) => sides(u, q).map(s => [q, s]));
   for (const o of u.out) { const label = o.name.toUpperCase() + (joined.some((/** @type {any[]} */ [q, s]) => s === 'out' && q.name === o.name) ? ' OUT' : ''); node('o_' + o.name.replace(/\W/g, ''), 'MODEL OUT', { outs: { out: label } }).port = o.name; }
   for (const [q, s] of joined) node((s === 'in' ? 'j_' : 'k_') + q.name, s === 'in' ? 'JOINT IN' : 'JOINT OUT', s === 'in' ? { ins: { joint: q.name } } : { outs: { joint: q.name } }).port = q.name;
+  const whole = W() && W().kind(m); if (whole) W().plate(g, m, whole);
   return '';
 };
 
@@ -127,15 +128,18 @@ const netOf = (e, o = {}) => {
       if (!m) { sets.get(n.mod)[i.to || n.port] = round(value(n, 'v') * by); continue; }
       const lo = norm(i, m.lo * by), hi = norm(i, m.hi * by); sets.get(n.mod)[i.to || n.port] = round(m.lo * by); cables.push(['knob.' + (m.slot + 1), slotName(n.mod) + '.' + (i.to || n.port), round((hi - lo) / span(i))]);
     }
+    // (a whole instrument built of parts: its own knobs that are moved, and what it hears: its voice's wiring, in its own slot)
+    for (const m of models) if (m.inner) cables.push(...wiring(W().entry(g, m), slotName(m.mod), !!o.effect));
     for (const c of s.cables) {
       const from = c.from[0] ? slotName(c.from[0]) + '.' + c.from[1] : 'rack.' + c.from[1];
       if (c.back != null) { cables.push([from, 'rack.in.' + (c.back + 1), 1]); continue; }
       const n = by.get(c.to.id), i = decl(n).in.find((/** @type {any} */ q) => q.name === n.port); if (i) cables.push([from, slotName(n.mod) + '.' + (i.to || n.port), round(unitAmount(i) * value(n, 'amt'))]);
+      else if (n.port === 'pitch' || n.port === 'gate') cables.push([from, slotName(n.mod) + '.' + n.port, round(value(n, 'amt'))]); // (which any unit has: Graph.cpp, plays)
     }
     const joints = (C && C.cords ? C.cords[k] : g.wires).filter((/** @type {any} */ w) => tie(by.get(w.from)) && tie(by.get(w.to))).map((/** @type {any} */ w) => {
       const a = /** @type {any} */ (by.get(w.from)), b = /** @type {any} */ (by.get(w.to)), port = (/** @type {any} */ n) => decl(n).port.find((/** @type {any} */ q) => q.name === n.port), kind = KINDS[Math.round(value(b, 'kind'))] || (port(a).domain === port(b).domain ? 'hold' : 'turn');
       return [slotName(a.mod) + '.' + a.port, slotName(b.mod) + '.' + b.port, kind, { amount: value(b, 'amount'), ratio: value(b, 'ratio'), stiff: value(b, 'stiff'), loss: value(b, 'loss') }]; });
-    const slots = models.map((/** @type {any} */ m) => ({ name: slotName(m.mod), unit: m.unit, ...(FX() && FX().isFx(m.unit) ? FX().slot(m, o) : m.unit === 'nest' && !m.config ? { config: U().library[Math.round(value(m, 'patch'))] || U().library[0] } : m.config ? { config: m.config } : {}), level: 0, set: sets.get(m.mod) }));
+    const slots = models.map((/** @type {any} */ m) => ({ name: slotName(m.mod), unit: m.unit, ...(m.inner ? { config: config(W().entry(g, m), o) } : FX() && FX().isFx(m.unit) ? FX().slot(m, o) : m.unit === 'nest' && !m.config ? { config: U().library[Math.round(value(m, 'patch'))] || U().library[0] } : m.config ? { config: m.config } : {}), level: 0, set: sets.get(m.mod) }));
     const late = models.some((/** @type {any} */ m) => FX() && FX().isFx(m.unit)) ? { through: through(s.graph) } : {};
     return { slots: [k ? { name: 'rack', unit: 'rack', ...life } : rack, ...slots], cables, joints, ...late };
   };
@@ -156,5 +160,5 @@ const filled = (net, micro, o = {}) => {
   }
   return JSON.stringify(j);
 };
-root.S88RackNet = { CABLES, unitOf, has, add, split, netOf, config, filled, norm, sides, own };
+root.S88RackNet = { CABLES, MODELS, unitOf, has, add, split, netOf, config, filled, norm, sides, own };
 })();

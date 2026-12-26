@@ -43,6 +43,7 @@ patch(jack(depth, 0), jack(input, 0))
 patch(jack(c.up, 0), vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
+design.whole id="radiophonic"
 play(r, 1500)
 insert.add t=1 type="BBD"
 insert.add t=1 type="SPRING"

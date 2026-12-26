@@ -662,6 +662,9 @@ C.defs('design', [
     run: (c, a) => editGraph(c, g => { const why = window.S88RackNet.add(g, a); if (why) Host.say(why); }) },
   { id: 'design.ride', args: { id: 'str', name: 'str?' }, label: 'RIDE', noIcon: 'script declaration', tip: 'Put a knob on the next of the twelve that lanes, LFOs and controllers move', when: okNode, gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackPasses.ride(g, a); if (why) Host.say(why); }) },
+  // (A WHOLE INSTRUMENT, os/core/rack-whole.js) the parts made so far are one module from here on, with a face of its own
+  { id: 'design.whole', args: { id: 'str' }, label: 'ONE INSTRUMENT', noIcon: 'script declaration', tip: 'Make this rack one module with a face and a few jacks', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && !!window.S88Wholes.get(a.id), whyNot: c => okPatch(c) ? 'No such instrument, or this is no voice' : NO_PATCH, gen: () => null,
+    run: (c, a) => editGraph(c, g => { const p = window.S88App.designProg(c.s), x = { graph: { ...g }, name: (p && p.name) || String(a.id) }, why = window.S88Wholes.wrap(x, String(a.id)); if (why) { Host.say(why); return; } for (const k of Object.keys(g)) delete /** @type {any} */ (g)[k]; Object.assign(g, x.graph); }) },
   // (A RACK AS A CUBE, os/core/rack-cube.js) the knobs and cords of each of its eight corners
   { id: 'design.cube', args: { value: 'obj|str' }, label: 'CORNERS', noIcon: 'script declaration', tip: 'Eight patches of this rack, one a corner of a cube', when: okPatch, whyNot: NO_PATCH, gen: () => null,
     run: (c, a) => editGraph(c, g => { window.S88RackCube.read(g, a.value); }) },
