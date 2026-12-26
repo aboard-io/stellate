@@ -168,7 +168,7 @@ TapeCell TapeReel::cellNow(int c) const {
     TapeCell q = cell[size_t(c / partCells)][c % partCells];
     if (q.epoch == epoch) return q;
     if (lazy != 1 || q.epoch < newAt) q = TapeCell {};
-    q.epoch = epoch; q.from = lazy == 2 ? TF_TAKE : TF_BLANK;
+    q.epoch = epoch & 0x3fffffffu; q.from = lazy == 2 ? TF_TAKE : TF_BLANK;
     return q;
 }
 float TapeReel::now(long f, int ch) const {
@@ -351,7 +351,7 @@ TapeCell& TapeTable::touch(int c) {
     TapeCell& q = reel->cell[size_t(c / TapeReel::partCells)][c % TapeReel::partCells];
     if (q.epoch == reel->epoch) return q;
     if (reel->lazy != 1 || q.epoch < reel->newAt) q = TapeCell {};
-    q.epoch = reel->epoch; q.from = reel->lazy == 2 ? TF_TAKE : TF_BLANK;
+    q.epoch = reel->epoch & 0x3fffffffu; q.from = reel->lazy == 2 ? TF_TAKE : TF_BLANK;
     return q;
 }
 

@@ -32,7 +32,7 @@ let genre = {
     sound: "Bassoon, model", plays: "skeleton", player: "BASSOON", octave: -1, level: 2,
   },
   texture: {
-    sound: "Viola, model", plays: "skeleton", player: "VIOLA", octave: -1, level: -2,
+    sound: "Viola, model", plays: "skeleton", player: "VIOLA", octave: -1, level: -10,
   },
   counter: {sound: "Oboe, model", plays: "thirds", player: "OBOE 2", level: 1},
   voice: {sound: "Oboe, model", plays: "unison", player: "OBOE 1", level: 3},

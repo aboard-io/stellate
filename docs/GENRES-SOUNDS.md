@@ -13,7 +13,7 @@ table stays as the readings left it. What the seats took:
 
 - Lutes and zithers: oud, saz, bouzouki, tres, cavaquinho, charango, tumbi, theorbo, biwa, pipa, guqin, guzheng, qanun.
 - Bows: erhu, jinghu, sarangi, bass viol. Slides: dobro, pedal steel. Plucked cello: kroncong.
-- Winds: ney, kaval, quena, tin whistle, uilleann pipes, cornett, khaen, sho (which also plays the sheng).
+- Winds: ney, kaval, quena, tin whistle, uilleann pipes, cornett, khaen, sho (which also plays the sheng); the last two sound two or three pipes at once.
 - Bronze: saron, kenong, and a gong kit. Strokes: tabla, pakhawaj, mridangam, dhol, kendang.
 - Hands and scrapers: claps, snaps, feet and taps; a samba kit, a salsa kit with a guiro, a washboard kit.
 
@@ -23,6 +23,9 @@ These rows of the map were not followed as written:
 - AL JEEL claps with its drum machine, as its records do.
 - NEWORLEANS keeps the trombone and the lead cornet open. A second cornet has the plunger.
 - HAMBONE, PSYCH FUNK, INDIE FOLK and QAWWALI clap from the samba kit, which also has their shaker or tambourine.
+- CHRISTMAS shakes its sleigh bells from the dhol kit, which has a pad of them.
+- CHORO has its cavaquinho from MAXIXE, in the chords, and needs no new seat.
+- JIG, GQOM and the Andean winds play in their own octave: a whistle sounds high without being moved.
 - KRONCONG plucks its cello in a seat with a written line, for a drum pad has one note.
 
 Still played by a neighbour: the veena, tar, santur, sanxian, gender, Portuguese guitar, requinto, vihuela and bajo sexto.

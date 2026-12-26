@@ -25,7 +25,7 @@ let genre = {
     pan: 8, reverb: 30,
   },
   chords: {
-    sound: "Theorbo, model", player: "THEORBO", octave: -1, level: -4, pan: -10, reverb: 28,
+    sound: "Theorbo, model", player: "THEORBO", level: 6, pan: -10, reverb: 28,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG", level: 3,

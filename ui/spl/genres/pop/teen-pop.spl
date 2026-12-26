@@ -26,7 +26,7 @@ let genre = {
     kit: "Twelve-bit kit, sampled", reverb: 12, effect: {type: "hard", amount: 14, mix: 35},
   },
   percussion: {
-    sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, player: "CLAPS", level: -12,
+    sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, player: "CLAPS", pan: 0, level: -5,
   },
   beat: {style: "machine"},
   bass: {sound: "Slap bass, sampled", level: -10, reverb: 3},

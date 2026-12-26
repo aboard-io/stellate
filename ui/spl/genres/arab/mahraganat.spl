@@ -54,7 +54,7 @@ let genre = {
     player: "TABLA LOOP", level: -8,
   },
   texture: {sound: "Saw lead", plays: "stabs", player: "SIREN", level: -17},
-  counter: {sound: "Oboe, model", plays: "own", player: "FAKE MIZMAR", level: -19},
+  counter: {sound: "Oboe, model", plays: "own", player: "FAKE MIZMAR", level: -27},
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "FRIENDS", level: -11,
   },

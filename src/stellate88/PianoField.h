@@ -273,7 +273,7 @@ public:
                 for (int j = 0, q = hAt; j < FIR_N; ++j, q = q + 1 == FIR_N ? 0 : q + 1) { sl += h[j] * hist[0][q]; sr += h[j] * hist[1][q]; }
             }
             if(pair) {
-                float a,b;
+                float a = 0, b = 0;
                 fieldPair.tick(.5f*(sl+sr)*gain,(direct*.7f+ty1*.5f)*side,true,a,b);
                 left[i]+=a;right[i]+=b;
                 continue;

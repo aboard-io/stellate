@@ -78,6 +78,7 @@ let reading = {
   own: ["Names, Todi as the raga, the order of parts in so short a song"],
   cannot: [
     "The ghatam: bongos",
+    "Hands on the tala: the ghatam has their seat",
     "A flight planned to end exactly on the line",
   ],
 }

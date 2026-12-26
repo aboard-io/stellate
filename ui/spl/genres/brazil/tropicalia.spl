@@ -53,7 +53,7 @@ let genre = {
     sound: "World kit, model", steps: {open_hat: [2, 6, 10, 14], tom: [0, 3, 6, 8, 11, 14]}, bars: 1,
     player: "TRIANGLE", level: -8,
   },
-  rhythm: {sound: "Nylon guitar, model", plays: "bossa", player: "NYLON GUITAR", level: 4},
+  rhythm: {sound: "Nylon guitar, model", plays: "bossa", player: "NYLON GUITAR", level: 9},
   texture: {sound: "String quartet, model", plays: "film strings", player: "ORCHESTRA", level: -4},
   counter: {sound: "Brass section, model", plays: "varied", player: "BRASS BAND", level: 0},
   voice: {sound: "Alto trio, sung", plays: "sixths", player: "MUTANTES", level: 0},

@@ -541,7 +541,7 @@ void Studio::tableFromSong(const Json& old) {
             const long f = head + from * cellFrames;
             TapeCell p;
             const int a = whole(f, 0), b = whole(f, 1);
-            p.epoch = r->epoch; p.from = a < 0 ? TF_BLANK : b < 0 ? TF_OWN : TF_TAKE;
+            p.epoch = r->epoch & 0x3fffffffu; p.from = a < 0 ? TF_BLANK : b < 0 ? TF_OWN : TF_TAKE;
             p.ox[0] = float(std::abs(a) - 1) / 32766; p.ox[1] = float(std::abs(b) - 1) / 32766;
             const auto get = [&](long at, int ch) { return float(whole(f + at, ch)) / 32767; };
             for (int ch = 0; ch < 2; ++ch) { p.ox[ch] = std::clamp(p.ox[ch], 0.f, 1.f); p.rough[ch] = std::clamp(get(1, ch), 0.f, 1.f) * 28; p.pull[ch] = std::clamp(get(2, ch), 0.f, 1.f); }

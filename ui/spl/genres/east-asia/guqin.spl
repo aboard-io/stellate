@@ -27,7 +27,7 @@ let genre = {
   bassline: {style: "gong", rhythms: [[0], [0, 12], [8]]},
   melody: {style: "long string", notes: [2, 5], rests: 38, leaps: 40},
   voice: {
-    sound: "Guqin, model", plays: "varied", player: "HARMONICS", octave: 1, level: 15,
+    sound: "Guqin, model", plays: "varied", player: "HARMONICS", octave: 1, level: 6,
   },
   style: {sound: "world", mix: "EAST ASIAN", air: true, glue: 2},
 }

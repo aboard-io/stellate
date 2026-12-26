@@ -35,7 +35,7 @@ let genre = {
     chorus: "higher",
   },
   rhythm: {
-    sound: "Grand piano, model", plays: "eighth notes", player: "PIANO", level: -14,
+    sound: "Grand piano, model", plays: "eighth notes", player: "PIANO", level: -1,
   },
   texture: {sound: "Poly synth", plays: "held", player: "SYNTH", level: -16},
   counter: {

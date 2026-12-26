@@ -42,7 +42,7 @@ let genre = {
     style: "danza", notes: [5, 8], rhythms: [[0, 1, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 6], [1, 2, 3, 4, 6, 7], [0, 1, 3, 4, 6]],
     offbeat: 45, leaps: 38, chromatic: 14, range: [1, 11], held: 60,
   },
-  rhythm: {sound: "Nylon guitar, model", plays: "boom chick", player: "GUITAR", level: 4},
+  rhythm: {sound: "Nylon guitar, model", plays: "boom chick", player: "GUITAR", level: 12},
   texture: none,
   counter: {sound: "Clarinet, model", plays: "sixths", player: "CLARINET", level: 2},
   voice: {sound: "Trombone, model", plays: "varied", player: "TROMBONE", level: 3},

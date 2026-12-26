@@ -33,7 +33,7 @@ let genre = {
   },
   rhythm: {
     sound: "Driven guitar, sampled", plays: "rock and roll guitar", player: "SECOND GTR",
-    level: -2,
+    level: -13,
   },
   style: {air: false},
 }

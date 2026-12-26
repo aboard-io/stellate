@@ -31,7 +31,7 @@ let genre = {
   percussion: {
     sound: "Clap and tap kit, model", steps: {kick: [4, 12]}, player: "FOOT", level: 17,
   },
-  rhythm: {sound: "Ukulele, model", plays: "strum", player: "UKULELE"},
+  rhythm: {sound: "Ukulele, model", plays: "strum", player: "UKULELE", level: -20},
   counter: {sound: "Clarinet, model", plays: "own", player: "CLARINET", level: -1},
   style: {mix: "SHOW TUNE", glue: 2},
 }

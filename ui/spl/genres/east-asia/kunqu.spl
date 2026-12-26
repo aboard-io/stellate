@@ -34,7 +34,7 @@ let genre = {
   },
   texture: {sound: "Banjo, model", plays: "skeleton", player: "SANXIAN", level: 3},
   counter: {sound: "Flute, model", plays: "unison", player: "DIZI", level: 2},
-  voice: {sound: "Sho, model", plays: "skeleton", player: "SHENG", octave: 1, level: 2},
+  voice: {sound: "Sho, model", plays: "fifths", player: "SHENG", level: 2},
   style: {sound: "world", mix: "EAST ASIAN", glue: 1},
 }
 
@@ -55,7 +55,7 @@ let reading = {
   lacks: ["gong", "erhu", "brass", "synth", "bass guitar"],
   rhythm: "One ban and three yan to the bar. The drummer leads the whole company with a clapper and a stick.",
   melody: "Water-mill singing: a line that never stops turning, in five notes in the southern tunes and seven in the northern.",
-  harmony: "None. The mouth organ keeps to the bare notes of the tune.",
+  harmony: "None but the fifths and octaves of the mouth organ, which follow the tune.",
   instruments: "Dizi first of all; sanxian, sheng, pipa, xiao; clapper and drum, and gongs for entrances and fights.",
   form: "A suite of tunes from slow to quicker, with speech between, and a coda.",
   production: "A garden or a small stage, no microphone; voice and flute as one sound.",

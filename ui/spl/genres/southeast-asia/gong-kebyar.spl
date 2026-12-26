@@ -33,12 +33,12 @@ let genre = {
   drone: {
     sound: "Saron, model", plays: "as written",
     line: [[0, 1, 16], [16, 4, 16], [32, 3, 16], [48, 2, 16]],
-    player: "JEGOGAN", level: 0, reverb: 38,
+    player: "JEGOGAN", octave: -1, level: 0, reverb: 38,
   },
   rhythm: {
     sound: "Saron, model", plays: "as written",
     line: [[0, 6, 1], [1, 7, 1], [3, 6, 1], [4, 7, 1], [6, 6, 1], [7, 7, 1], [8, 6, 1], [9, 7, 1], [11, 6, 1], [12, 7, 1], [14, 6, 1], [15, 7, 1]],
-    player: "POLOS", level: 8, pan: -28, reverb: 26,
+    player: "POLOS", octave: 1, level: 8, pan: -28, reverb: 26,
   },
   texture: {
     sound: "Kenong, model", plays: "running", player: "REYONG", octave: 1, level: 1, pan: 14,
@@ -46,7 +46,7 @@ let genre = {
   counter: {
     sound: "Saron, model", plays: "as written",
     line: [[1, 7, 1], [2, 8, 1], [4, 7, 1], [5, 8, 1], [7, 7, 1], [9, 7, 1], [10, 8, 1], [12, 7, 1], [13, 8, 1], [15, 7, 1]],
-    player: "SANGSIH", level: 8, pan: 28, reverb: 26,
+    player: "SANGSIH", octave: 1, level: 8, pan: 28, reverb: 26,
   },
   voice: {
     sound: "Saron, model", plays: "unison", player: "GANGSA", octave: 1, level: 0,

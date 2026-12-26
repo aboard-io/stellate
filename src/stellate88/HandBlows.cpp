@@ -3,7 +3,8 @@
 //              They set ringing what is there to ring: the pocket of air shut between two palms (its pitch falls as it opens again) and
 //              the flesh round it; or an aluminium plate, which then knocks against its own screws;
 //   a FLOOR    under a shoe, the measured panel of a wooden box (Struck.h's CAJON), one for the dancer: each blow is another on it;
-//   a ROOM     its first reflections, then a short dense tail (ROOM). A clap is over in five milliseconds. The rest of what one hears
+//   a ROOM     two hundred echoes at unrelated times, none of them fed back (ROOM): a small ring of delays has too few pitches of its
+//              own, and every blow rang with them. A clap is over in five milliseconds. The rest of what one hears
 //              of it is the room: without one it is a tick.
 #include "Hand.h"
 #include "Struck.h"
@@ -16,6 +17,7 @@ namespace {
 constexpr float PI = 3.14159265f;
 constexpr int NRING = 8, NTOUCH = 7, MOST = 6; // what rings in a thing; its contacts in a blow; blows, or people, at once
 constexpr float GIVES = .28f;                  // (a clap at arm's length is over 100 dB, for a millisecond: the air and the ear give way a little)
+constexpr float LIVELY = .62f;                 // how loud the room is, ROOM all the way up
 constexpr int CAJON = 22;                      // (its place in StruckTables.h)
 
 struct Ring { float hz, loss, size; };
@@ -25,21 +27,22 @@ struct Thing {                                 // what is struck
     float spread, width;                       // ms: the contacts' spread, and how long each lasts at mf
     float hiss;                                // air pressed out, through the same resonances
     float rattle;                              // knocks after the blow: a plate loose on its screws
+    float click;                               // the contacts themselves
 };
 enum Things { FLAT, CUPPED, FINGERS, SNAP, SNAP_SOFT, TOE, HEEL };
 // (a pair of hands as Repp heard them, 1987: palms flat across each other, 1 to 3 kHz; cupped, a peak under 1 kHz; fingers on a palm,
 // over 2 kHz. Four dry claps by one person give the shape of the first, and how soon it goes: 20 dB in 3 ms.)
 const Thing THINGS[] = {
-    { { { 235, 130, .10f }, { 460, 260, .20f }, { 1120, 620, 1.35f }, { 1640, 820, 1.35f }, { 2230, 950, 1.2f }, { 3150, 1200, .75f }, { 4700, 1500, .80f }, { 7600, 2000, .85f } }, 3.f, 1.3f, .11f, .5f, 0 },
-    { { { 175, 100, .17f }, { 360, 190, .28f }, { 690, 330, 1.6f }, { 980, 480, 1.05f }, { 1500, 700, .36f }, { 2300, 950, .22f }, { 3900, 1300, .14f }, { 6200, 1700, .09f } }, 5.f, 2.2f, .22f, .35f, 0 },
-    { { { 310, 200, .06f }, { 640, 360, .13f }, { 1900, 900, .72f }, { 2650, 1050, 1.f }, { 3500, 1200, 1.2f }, { 4900, 1500, 1.f }, { 6800, 1900, .8f }, { 9300, 2400, .6f } }, 1.5f, 1.7f, .08f, .45f, 0 },
+    { { { 235, 130, .10f }, { 460, 260, .20f }, { 1120, 620, 1.35f }, { 1640, 820, 1.35f }, { 2230, 950, 1.2f }, { 3150, 1200, .75f }, { 4700, 1500, .80f }, { 7600, 2000, .85f } }, 3.f, 1.3f, .11f, .5f, 0, .25f },
+    { { { 175, 100, .17f }, { 360, 190, .28f }, { 690, 330, 1.6f }, { 980, 480, 1.05f }, { 1500, 700, .36f }, { 2300, 950, .22f }, { 3900, 1300, .14f }, { 6200, 1700, .09f } }, 5.f, 2.2f, .22f, .35f, 0, .25f },
+    { { { 310, 200, .06f }, { 640, 360, .13f }, { 1900, 900, .72f }, { 2650, 1050, 1.f }, { 3500, 1200, 1.2f }, { 4900, 1500, 1.f }, { 6800, 1900, .8f }, { 9300, 2400, .6f } }, 1.5f, 1.7f, .08f, .45f, 0, .25f },
     // a finger let go from the thumb, on the pad below it: the hollow of the hand, which is a small jar with its mouth open
-    { { { 290, 180, .12f }, { 760, 320, .22f }, { 1480, 400, 1.1f }, { 1790, 540, .80f }, { 2700, 720, .75f }, { 3600, 950, .55f }, { 5400, 1300, .42f }, { 8100, 1800, .34f } }, 2.f, .5f, .08f, .25f, 0 },
-    { { { 260, 180, .13f }, { 640, 320, .26f }, { 1220, 420, 1.1f }, { 1500, 560, .60f }, { 2300, 800, .42f }, { 3200, 1000, .24f }, { 5000, 1400, .14f }, { 7600, 1800, .09f } }, 2.f, .8f, .13f, .3f, 0 },
+    { { { 290, 180, .12f }, { 760, 320, .22f }, { 1480, 400, 1.1f }, { 1790, 540, .80f }, { 2700, 720, .75f }, { 3600, 950, .55f }, { 5400, 1300, .42f }, { 8100, 1800, .34f } }, 2.f, .5f, .08f, .25f, 0, .25f },
+    { { { 260, 180, .13f }, { 640, 320, .26f }, { 1220, 420, 1.1f }, { 1500, 560, .60f }, { 2300, 800, .42f }, { 3200, 1000, .24f }, { 5000, 1400, .14f }, { 7600, 1800, .09f } }, 2.f, .8f, .13f, .3f, 0, .25f },
     // plates of cast aluminium, held at three screws: none of their few notes is in tune with another. The last of
     // each is the board just under it
-    { { { 2130, 270, .55f }, { 2780, 230, .80f }, { 3460, 250, 1.05f }, { 4320, 280, .90f }, { 5390, 340, .75f }, { 6480, 420, .55f }, { 7950, 520, .42f }, { 560, 80, .42f } }, 0, .35f, .07f, .02f, .34f },
-    { { { 1420, 280, .65f }, { 1930, 230, .95f }, { 2560, 240, 1.05f }, { 3280, 270, .85f }, { 4150, 320, .60f }, { 5330, 400, .42f }, { 6900, 520, .28f }, { 345, 62, .55f } }, 0, .55f, .10f, .02f, .30f },
+    { { { 2130, 620, .80f }, { 2780, 680, 1.2f }, { 3460, 780, 1.5f }, { 4320, 920, 1.4f }, { 5390, 1100, 1.25f }, { 6480, 1400, 1.1f }, { 7950, 1800, 1.f }, { 560, 80, .42f } }, 0, .30f, .05f, .02f, .40f, 1.5f },
+    { { { 1420, 540, .95f }, { 1930, 600, 1.35f }, { 2560, 690, 1.5f }, { 3280, 800, 1.35f }, { 4150, 960, 1.1f }, { 5330, 1200, .9f }, { 6900, 1550, .75f }, { 345, 62, .55f } }, 0, .45f, .07f, .02f, .36f, 1.3f },
 };
 
 // a blow: what, how loud (dB), when (ms), semitones; how hard it is on the floor, and where there (0 a low boom .. 1 a high knock);
@@ -57,7 +60,7 @@ const Stroke SNAPS[] = {
     { "soft", { { SNAP_SOFT, -4 } } },
 };
 const Stroke TAPS[] = {
-    { "toe", { { TOE, 0, 0, 0, 1.f, .85f } } },
+    { "toe", { { TOE, 0, 0, 0, 1.25f, .8f } } },
     { "heel", { { HEEL, 0, 0, 0, 1.5f, .4f } } },
     { "stamp", { { HEEL, 2, 0, -1, 2.f, .1f }, { TOE, -3, 5, 0, .8f, .7f } } },
     { "brush", { { TOE, -7, 0, 1, .16f, 1, 60 } } },
@@ -78,16 +81,27 @@ float dB(float v) { return s88m::pow(10.f, v / 20); }
 
 struct Touch { int at, len; float size; };
 struct Hit {                                   // one blow, and what it set ringing
-    float zr[NRING], zi[NRING], pr[NRING], pi[NRING], cr[NRING], ci[NRING], size[NRING], off[NRING]; // (off: this blow's own tuning; cr, ci: a sample's turn, at rest; pr, pi: now)
+    float zr[NRING], zi[NRING], pr[NRING], pi[NRING], cr[NRING], ci[NRING], size[NRING], now[NRING], off[NRING]; // (now: what this contact gives each; off: this blow's own tuning; cr, ci: a sample's turn, at rest; pr, pi: now)
     Touch touch[NTOUCH];
     float gain, pan, open, hiss, own, was, air;
     int thing, wait, again, t, last, drag, dragLen, blow;
 };
+struct Echoes {                                // one a millisecond or so, each at a chance place in its own, half for each ear
+    static constexpr int GROUPS = 25, EACH = 8, LONG = 6000;
+    int at[GROUPS][EACH] = {}, sign[GROUPS][EACH] = {}; // (the first four of a group lean to one ear, the rest to the other)
+    constexpr Echoes() {
+        uint32_t d = 0x2F6E2B1u;
+        for (int g = 0; g < GROUPS; ++g) for (int i = 0; i < EACH; ++i) {
+            for (int k = 0; k < 3; ++k) { d ^= d << 13; d ^= d >> 17; d ^= d << 5; }
+            at[g][(i % 2) * 4 + i / 2] = 84 + (g * EACH + i) * 29 + int((d >> 8) % 29); sign[g][(i % 2) * 4 + i / 2] = d & 64 ? 1 : -1;
+        }
+    }
+};
+constexpr Echoes ECHOES;
 struct Room {                                  // at 24 kHz or thereabouts: what comes back from a wall has no top octave
-    static constexpr int LINES = 8, TAPS = 7, EARLY = 900;
-    static constexpr int LEN[LINES] = { 151, 181, 211, 241, 271, 311, 353, 401 }, FLOATS = 2120 + EARLY;
-    float low[LINES], keep[LINES], in, mid, side, midTo, sideTo, damp, level;
-    int at[LINES], w, phase, every;
+    static constexpr int FLOATS = Echoes::LONG / 2;
+    float gain[Echoes::GROUPS], dull[3], low[3][4], in, mid, side, midTo, sideTo;
+    int w, phase, every;
 };
 struct Hands {
     Room room;
@@ -102,7 +116,7 @@ constexpr int HITS = int((sizeof(Hit) * MOST + 3) / 4), FOUR = int((sizeof(Hit) 
 static_assert(sizeof(Hands) <= stateBytes && HITS + Room::FLOATS <= memLen, "claps and their room fit an operator's memory");
 Hit* hitsOf(Mem m) { return reinterpret_cast<Hit*>(m.buf); }
 float* floorOf(Mem m) { return m.buf + FOUR; }
-float* roomOf(Mem m) { return m.buf + memLen - Room::FLOATS; }
+int16_t* roomOf(Mem m) { return reinterpret_cast<int16_t*>(m.buf + memLen - Room::FLOATS); }
 
 double tuneOf(const Ctl& c) {                  // (RATIO, FINE and a bend move it; once STROKE has taken the strokes off the keys, a key does too)
     const double written = 440 * s88m::pow(2., (c.note - 69) / 12.), keyed = c.op->cons >= .5f ? s88m::pow(2., (c.note - 60) / 12.) : 1.;
@@ -134,7 +148,7 @@ void land(Hands& h, Hit& q, const Blow& b) {
     q.t = 0; q.last = 0;
     for (int i = 0; i < NTOUCH; ++i) {
         Touch& t = q.touch[i];
-        float at = i ? spread * (.5f + .5f * roll(h.dice)) : 0, size = i ? .5f + .32f * roll(h.dice) : 1;
+        float at = i ? spread * (.5f + .5f * roll(h.dice)) : 0, size = i ? .42f + .3f * roll(h.dice) : 1;
         if (i >= first) {
             at = 1.6f + 3.1f * float(i - first) + 1.4f * roll(h.dice);
             size = a.rattle * s88m::exp(-.38f * float(i - first)) * (.7f + .5f * roll(h.dice));
@@ -145,8 +159,8 @@ void land(Hands& h, Hit& q, const Blow& b) {
     for (Touch& t : q.touch) t.size *= 2.f / (all * float(t.len)); // (however the push is shared out, its area is 1)
     q.open = a.open * (1 + .3f * roll(h.dice)); q.hiss = a.hiss * (.4f + .8f * h.vel);
     q.drag = q.dragLen = int(b.drag * (1 + .15f * roll(h.dice)) * k);
-    for (float& v : q.off) v = 1 + .022f * roll(h.dice); // (held a little otherwise, or trodden on elsewhere)
-    for (int i = 0; i < NRING; ++i) q.size[i] = a.ring[i].size * (1 + .3f * roll(h.dice)) * q.gain * s88m::pow(a.ring[i].hz / 1200, .9f * (h.vel - .8f)); // (a soft blow is a dull one)
+    for (float& v : q.off) v = 1 + (a.rattle > 0 ? .06f : .022f) * roll(h.dice); // (held a little otherwise, or trodden on elsewhere)
+    for (int i = 0; i < NRING; ++i) q.size[i] = a.ring[i].size * (1 + (a.rattle > 0 ? .55f : .3f) * roll(h.dice)) * q.gain * s88m::pow(a.ring[i].hz / 1200, .9f * (h.vel - .8f)); // (a soft blow is a dull one)
 }
 void enter(Hands& h, Hit& q, const Blow& b, float db, float ms, float semis) {
     q = {};
@@ -155,11 +169,15 @@ void enter(Hands& h, Hit& q, const Blow& b, float db, float ms, float semis) {
 void settle(Mem m, Hands& h, const Ctl& c) {
     const float d = 2 * clip(c.op->damp / 100, 0, 1) - 1, loss = s88m::pow(d < 0 ? 2.5f : 8.f, d), tune = float(tuneOf(c));
     for (int i = 0; i < h.count; ++i) ringsOf(h, hitsOf(m)[i], tune, loss);
-    h.foot.tune = 1.35f * tune; h.foot.hard = c.pos; h.foot.damp = clip(c.op->damp / 100 + .08f, 0, 1); // (boards over joists: a stiffer panel than the box it was measured on, and sooner still)
+    h.foot.tune = 1.35f * tune; h.foot.hard = c.pos; h.foot.damp = clip(c.op->damp / 100 + .12f, 0, 1); // (boards over joists: a stiffer panel than the box it was measured on, and sooner still)
     Room& r = h.room;
     const float size = clip(c.posY, 0, 1), rate = h.sr / float(r.every), t60 = .15f + .8f * size * size;
-    r.level = size * 1.8f; r.damp = std::min(1.f, 21500 / rate);
-    for (int i = 0; i < Room::LINES; ++i) r.keep[i] = s88m::pow(10.f, -3 * float(Room::LEN[i]) / (rate * t60));
+    for (int g = 0; g < Echoes::GROUPS; ++g) {
+        const float t = (84 + (float(g) + .5f) * 232) / rate, end = std::min(1.f, float(Echoes::GROUPS - g) / 6);
+        r.gain[g] = LIVELY * size * s88m::pow(10.f, -3 * t / t60) * end;
+    }
+    constexpr float CUT[3] = { 7000, 4600, 3200 }; // (the later, the more walls and air it has met)
+    for (int i = 0; i < 3; ++i) r.dull[i] = 1 - s88m::exp(-2 * PI * CUT[i] / rate);
 }
 void begin(Mem m, const Ctl& c) {
     Hands& h = state<Hands>(m); h = {};
@@ -200,20 +218,31 @@ void block(Mem m, const Ctl& c) {
 }
 void stepOn(Mem m, Hands& h, const Blow& b) {  // the foot's weight, on a floor that may still be sounding
     h.foot.place = clip(b.place + .12f * roll(h.dice), 0, 1);
-    const float force = .36f * b.floor * (1 + .15f * roll(h.dice));
+    const float force = .42f * b.floor * (1 + .15f * roll(h.dice));
     if (h.floorOn) struck::again(floorOf(m), struck::skinOf(CAJON), h.foot, force);
     else struck::start(floorOf(m), struck::skinOf(CAJON), h.foot, force);
     h.floorOn = true;
 }
+void shift(Hands& h, Hit& q) {                 // a loose plate sits otherwise after each knock (heard from the next block on)
+    for (float& v : q.off) v = clip(v * (1 + .04f * roll(h.dice)), .85f, 1.15f);
+}
 float strike(Hands& h, Hit& q, float push) {
     float x = push;
     if (q.t <= q.last) {
+        for (const Touch& t : q.touch) if (q.t == t.at) { // each meets another spot of the palm or the plate, and wakes the high ones otherwise
+            const Thing& a = THINGS[q.thing]; const bool first = &t == q.touch;
+            for (int i = 0; i < NRING; ++i) q.now[i] = q.size[i] * (first ? 1 : (1 + .6f * roll(h.dice)) * (a.ring[i].hz > 1000 && roll(h.dice) < 0 ? -1 : 1));
+            if (a.rattle > 0 && !first) shift(h, q);
+        }
         for (const Touch& t : q.touch) if (q.t >= t.at && q.t < t.at + t.len) x += t.size * (.5f - .5f * s88m::cos(2 * PI * (float(q.t - t.at) + .5f) / float(t.len)));
         q.air = std::max(q.air * h.airFall, x * float(q.touch[0].len));
     } else q.air = snap0(q.air * h.airFall);
     if (q.drag > 0) {                          // the edge of a plate over the grain of a board: a run of small contacts
         const float u = float(q.drag--) / float(q.dragLen);
-        if (roll(h.dice) > 1 - 5200 / h.sr) x += .15f * s88m::sin(PI * u) * std::fabs(roll(h.dice));
+        if (roll(h.dice) > 1 - 5200 / h.sr) {
+            x += .15f * s88m::sin(PI * u) * std::fabs(roll(h.dice)); shift(h, q);
+            for (int i = 0; i < NRING; ++i) q.now[i] = q.size[i] * roll(h.dice) * 1.6f;
+        }
     }
     if (q.air > 0) x += h.noise * q.hiss * q.air * roll(h.dice);
     if (q.open > 0 && (q.t & 15) == 0) { q.open = q.open > 1e-3f ? q.open * h.openFall : 0; bend(q); }
@@ -221,30 +250,32 @@ float strike(Hands& h, Hit& q, float push) {
     float y = 0;
     for (int i = 0; i < NRING; ++i) {
         const float r = q.zr[i] * q.pr[i] - q.zi[i] * q.pi[i], im = q.zr[i] * q.pi[i] + q.zi[i] * q.pr[i];
-        q.zr[i] = snap0(r); q.zi[i] = snap0(im + (i & 1 ? -x : x) * q.size[i]); y += r;
+        q.zr[i] = snap0(r); q.zi[i] = snap0(im + (i & 1 ? -x : x) * q.now[i]); y += r;
     }
     const float click = x - q.was; q.was = x;
-    return y + .25f * click * q.gain;
+    return y + THINGS[q.thing].click * click * q.gain;
 }
-void around(Room& r, float* mem) {
-    constexpr int MS10[Room::TAPS] = { 43, 79, 113, 161, 217, 289, 351 };
-    constexpr float BACK[Room::TAPS] = { .55f, -.46f, .42f, .36f, -.30f, .25f, .20f }, LEAN[Room::TAPS] = { -.6f, .7f, -.3f, .8f, -.8f, .4f, -.5f };
-    mem[r.w] = r.in;
-    float mid = 0, side = 0;
-    for (int i = 0; i < Room::TAPS; ++i) { const float v = mem[(r.w - MS10[i] * 24 / 10 + Room::EARLY) % Room::EARLY] * BACK[i]; mid += v; side += v * LEAN[i]; }
-    const float feed = .5f * (r.in + mem[(r.w - 118 + Room::EARLY) % Room::EARLY]);
-    r.w = (r.w + 1) % Room::EARLY;
-    float v[Room::LINES]; float* line = mem + Room::EARLY;
-    for (int i = 0; i < Room::LINES; ++i) {
-        r.low[i] = snap0(r.low[i] + r.damp * (line[r.at[i]] - r.low[i])); v[i] = r.low[i] * r.keep[i]; line += Room::LEN[i];
-        mid += .4f * v[i]; side += (i & 1 ? -.4f : .4f) * v[i];
+void around(Room& r, int16_t* mem) {
+    constexpr int LONG = Echoes::LONG;
+    mem[r.w] = int16_t(clip(r.in, -2, 2) * 16000);
+    float a[3] = {}, b[3] = {};
+    for (int g = 0; g < Echoes::GROUPS; ++g) {
+        int l = 0, q = 0;
+        for (int i = 0; i < Echoes::EACH; ++i) {
+            int k = r.w - ECHOES.at[g][i]; k += k < 0 ? LONG : 0;
+            (i < 4 ? l : q) += ECHOES.sign[g][i] * mem[k];
+        }
+        const int far = g < 3 ? 0 : g < 9 ? 1 : 2; const float v = r.gain[g] * (1 / 16000.f);
+        a[far] += v * float(l); b[far] += v * float(q);
     }
-    for (int d = 1; d < Room::LINES; d *= 2) for (int i = 0; i < Room::LINES; ++i) if (!(i & d)) { const float a = v[i], b = v[i + d]; v[i] = a + b; v[i + d] = a - b; }
-    line = mem + Room::EARLY;
-    for (int i = 0; i < Room::LINES; ++i) {
-        line[r.at[i]] = snap0(.35355339f * v[i] + (i % 3 == 1 ? -feed : feed)); line += Room::LEN[i]; r.at[i] = (r.at[i] + 1) % Room::LEN[i];
+    r.w = (r.w + 1) % LONG;
+    float left = 0, right = 0;
+    for (int i = 0; i < 3; ++i) {
+        float* z = r.low[i];
+        z[0] = snap0(z[0] + r.dull[i] * (a[i] - z[0])); z[1] = snap0(z[1] + r.dull[i] * (z[0] - z[1])); left += z[1];
+        z[2] = snap0(z[2] + r.dull[i] * (b[i] - z[2])); z[3] = snap0(z[3] + r.dull[i] * (z[2] - z[3])); right += z[3];
     }
-    r.midTo = mid; r.sideTo = side;
+    r.midTo = left + right; r.sideTo = .6f * (right - left);
 }
 float step(Mem m, float pm) {
     Hands& h = state<Hands>(m);
@@ -257,13 +288,14 @@ float step(Mem m, float pm) {
         const float y = h.level * strike(h, q, push);
         mid += y; side += y * q.pan;
     }
-    mid = GIVES * s88m::tanh(mid / GIVES);
+    const float most = h.wave == HAND_SNAPS ? .5f * GIVES : GIVES; // (a snap is a smaller sound, and a sharper one)
+    mid = most * s88m::tanh(mid / most);
     if (h.floorOn) mid += .9f * struck::tick(floorOf(m), push);
     Room& r = h.room;
     r.in += mid / float(r.every);
     if (++r.phase >= r.every) { r.phase = 0; r.mid = r.midTo; r.side = r.sideTo; around(r, roomOf(m)); r.in = 0; }
     const float u = float(r.phase) / float(r.every);
-    mid += r.level * (r.mid + (r.midTo - r.mid) * u); side += r.level * (r.side + (r.sideTo - r.side) * u);
+    mid += r.mid + (r.midTo - r.mid) * u; side += r.side + (r.sideTo - r.side) * u;
     if (waits || std::fabs(mid) + std::fabs(side) > 1e-5f) h.quiet = 0; else if (++h.quiet > int(.05f * h.sr)) h.over = true;
     if (m.side) *m.side = clip(side, -2, 2);
     return clip(mid, -2, 2);

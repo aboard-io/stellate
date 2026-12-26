@@ -160,7 +160,7 @@
 .dl-jack { flex: 0 0 24px; padding: 0; border: 0; border-left: var(--b1); background: var(--rec); color: #111; font: 600 12px var(--sans); cursor: grab; touch-action: none; } .dl-lfo.used .dl-jack { background: var(--pl-ink); color: #fff; }
 .dl-hint { position: absolute; left: 8px; top: 100%; padding: 4px 9px; border-radius: 8px; background: var(--ink); color: #fff; font: 600 13px var(--sans); pointer-events: none; }
 .dl .dl-lfos { border-top: 0; margin-top: -10px; }
-.dl-lfo-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(170px, .45fr); gap: 8px 18px; align-items: center; }
+.dl-lfo-row { display: grid; grid-template-columns: 200px minmax(0, 1fr) minmax(170px, .2fr); gap: 8px 18px; align-items: center; }
 .dl-lfo-big { padding: 0; border: var(--b1); border-radius: var(--r); background: #fff; cursor: pointer; } .dl-lfo-big canvas { display: block; width: 100%; height: 58px; } .dl-lfo-big span { display: block; padding: 2px 5px; border-top: var(--b1); font: 600 12px var(--sans); text-align: left; color: #111; }
 .dl-spread { padding-left: 12px; border-left: var(--b1); }
 .dl-goes { display: flex; flex-wrap: wrap; gap: 5px 12px; align-items: center; } .dl-goes-i { display: inline-flex; align-items: center; gap: 5px; font: 400 12px var(--sans); }
@@ -263,7 +263,7 @@
 .dl-gears { align-items: flex-end; font: 600 12px var(--sans); }
 .dl-gears label { display: grid; gap: 3px; }
 .dl-per { line-height: 44px; }
-.dl-period { flex-basis: 100%; font-weight: 400; }
+.dl-period { flex: 1 0 100%; width: 0; min-width: 100%; font-weight: 400; }
 .dl-tile-number, .dl .dl-connect { display: none; }
 .dl-clock [role=radio], .dl-gears select, .dl-pulse .p-btn, .dl-hole, .dl-lfo-row .hw-ctl, .dl-pulse .hw-ctl { min-width:44px; min-height:44px; }
 .dl-gears select { padding:0 6px; }

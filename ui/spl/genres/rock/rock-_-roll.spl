@@ -39,7 +39,7 @@ let genre = {
     sound: "Electric guitar, model", plays: "rock and roll guitar", player: "GUITAR", level: -4,
   },
   counter: {
-    sound: "Growl tenor sax, model", plays: "varied", player: "TENOR SAX", level: 0,
+    sound: "Growl tenor sax, model", plays: "varied", player: "TENOR SAX", level: 6,
   },
   style: {sound: "rock", mix: "ROCKABILLY"},
 }

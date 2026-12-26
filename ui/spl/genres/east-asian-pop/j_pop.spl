@@ -45,7 +45,7 @@ let genre = {
   comping: {style: "film strings"},
   melody: {style: "idol pop"},
   percussion: none,
-  rhythm: {sound: "Fuzz guitar, sampled", plays: "rock chords", player: "GUITARS", level: -10},
+  rhythm: {sound: "Fuzz guitar, sampled", plays: "rock chords", player: "GUITARS", level: -20},
   texture: {sound: "Grand piano, model", plays: "pop piano", player: "PIANO", level: -8},
   counter: {sound: "Poly synth", plays: "varied", player: "SYNTH LEAD", octave: 1, level: -4},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "BACKING", level: -4},

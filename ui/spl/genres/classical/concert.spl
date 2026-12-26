@@ -38,7 +38,7 @@ let genre = {
   rhythm: {
     sound: "Brass section, model", plays: "stabs", player: "BRASS", level: -4,
   },
-  texture: {sound: "Flute, model", plays: "held", player: "WINDS", level: 2},
+  texture: {sound: "Flute, model", plays: "held", player: "WINDS", level: -7},
   counter: {
     sound: "Cello, model", plays: "counter", player: "CELLOS", octave: -1, level: 2,
   },

@@ -52,7 +52,7 @@ I = dict(
               pluck=.12, fc=1.5, lossUp=1.15, fretLoss=[1.2, .8], buzz=[1.0, 5, .035, .010, .05, .12], noise=9, lean=2),
     # seven strings over a long lacquered board, no frets and no bridge but its end: the thumb's nail or flesh stops and slides
     guqin=dict(model=22, frm='dantranh', of=None, size=.55, open=[36, 38, 41, 43, 45, 48], L=1.10, frets=36, T=[62, 62, 60, 60, 58, 58], core=[.45e-3, .42e-3, .38e-3, .36e-3, .34e-3, .30e-3], E=STEEL,
-               pluck=.10, fc=.8, lossUp=1.1, fretLoss=[.8, .5]),
+               pluck=.13, fc=.42, lossUp=.75, holds=.7, fretLoss=[.5, .35], lean=-2.5), # (silk, or steel under nylon, plucked by flesh and nail over a board as long as a person: dark where a dan tranh is bright)
     # twenty-one strings on moving bridges, steel under nylon, false nails near the fixed bridge, a paulownia box
     guzheng=dict(model=23, frm='dantranh', of=None, size=.8, open=[38, 50, 62, 69, 74, 86], L=[1.10, .92, .68, .55, .45, .25], every=1, T=[110, 100, 90, 85, 80, 75], core=[.42e-3, .37e-3, .33e-3, .31e-3, .29e-3, .25e-3], E=STEEL, frets=0,
                  pluck=.05, fc=1.05, lossUp=.9),
@@ -81,11 +81,11 @@ I = dict(
     cello=dict(model=31, frm='upright', of=[0, 1, 2, 3], size=1.7, open=[36, 43, 50, 57], L=.69, frets=28, T=[132, 132, 138, 160], core=[.60e-3, .50e-3, .45e-3, .42e-3], E=STEEL * .5,
                pluck=.17, fc=1.5, lossUp=1., fretLoss=[2.6, 1.6], lean=0.8),
     # open G, a steel bar for a fret, finger picks; an aluminium cone under the bridge in place of a top
-    dobro=dict(model=32, frm='banjo', of=None, strings='steel', stringsOf=[0, 1, 2, 3, 4, 5], size=.72, open=[43, 47, 50, 55, 59, 62], L=.635, frets=26, T=[110, 110, 110, 105, 80, 80], core=[.50e-3, .45e-3, .40e-3, .36e-3, .41e-3, .36e-3], E=STEEL,
-               pluck=.075, fc=1.3, lossUp=1., holds=.5, fretLoss=[.25, .1], lean=3),
+    dobro=dict(model=32, frm='banjo', body='cone', of=None, strings='steel', stringsOf=[0, 1, 2, 3, 4, 5], size=.72, open=[43, 47, 50, 55, 59, 62], L=.635, frets=26, T=[110, 110, 110, 105, 80, 80], core=[.50e-3, .45e-3, .40e-3, .36e-3, .41e-3, .36e-3], E=STEEL,
+               pluck=.075, fc=1.3, lossUp=.7, holds=.27, fretLoss=[.12, .06]),
     # E9's strings, a bar and a pickup, no box to speak of
     pedalsteel=dict(model=33, frm='electric', of=[1, 2, 3, 4, 5, 5], size=1., open=[47, 52, 56, 59, 64, 68], L=.61, frets=30, T=[125, 125, 125, 130, 130, 125], core=[.50e-3, .46e-3, .44e-3, .43e-3, .35e-3, .28e-3], E=STEEL,
-                    pluck=.09, fc=1.4, lossUp=.8, fretLoss=[.2, .1]),
+                    pluck=.12, fc=.9, lossUp=.55, fretLoss=[.1, .05], lean=-2.5), # (and a tone control half down)
     # one thin wire over a small goatskin on a gourd, struck by the first finger's nail
     tumbi=dict(model=34, frm='banjo', of=[3], size=1.9, open=[60], L=.50, frets=16, T=[40], core=[.30e-3], E=STEEL,
                pluck=.07, fc=1.6, lossUp=.9, fretLoss=[1., .5], lean=2, holds=.25),
@@ -100,6 +100,19 @@ def weigh(d, Ls): # a string's weight from its tension; one of a single stuff is
 
 def shift(grid_hz, v, s): # what a box s times smaller has at f is what this one has at f / s
     return np.interp(np.log2(grid_hz / s), np.log2(grid_hz), v)
+
+
+def cone():
+    """a resonator's box: the air behind the coverplate's holes, and a spun aluminium cone 24 cm across. Light, stiff and nearly
+    without loss, so it speaks loudest between 500 Hz and 2 kHz, where a wooden top has fallen away, in many narrow peaks (the
+    bark). Where the strong modes lie and how high they stand is a guess; the many small ones between are what a thin shell has"""
+    import random; r = random.Random(32)
+    strong = [(118, 6, -6), (190, 7, -4), (292, 9, -2), (415, 11, 1), (560, 12, 4), (735, 13, 4), (980, 14, 6), (1290, 15, 7), (1700, 16, 7), (2280, 17, 2), (3050, 18, -5)]
+    shape = lambda f: float(np.interp(np.log2(f), np.log2([90, 200, 400, 600, 1300, 2200, 4000, 8000]), [-26, -20, -13, -7, -4, -6, -14, -26]))
+    m = strong + [(f, r.uniform(16, 30), shape(f) + r.uniform(-5, 3)) for f in (135 * 58 ** ((i + r.uniform(.1, .9)) / 69) for i in range(69))]
+    sign = [(-1) ** i for i in range(len(strong))] + [r.choice((-1, 1)) for _ in range(69)] # (two neighbours of opposite sign leave no hole between them)
+    hz, q, db, sign = map(np.array, zip(*sorted((*a, b) for a, b in zip(m, sign)))); loss = PI * hz / q
+    return hz, loss, 2 * loss * 10 ** (db / 20) * sign
 
 
 def build(n):
@@ -118,8 +131,9 @@ def build(n):
     P['G'] = P['G'] * d.get('holds', 1); P['burstDb'] = np.array(P['burstDb']) + d.get('noise', 0); P['octave'] = d.get('octave', [])
     if 'lean' in d: # (dB an octave about 1 kHz, from 250 Hz to 6 kHz: a stiffer, thinner or smaller box than its relative's gives more of the top)
         lean = lambda f: d['lean'] * np.log2(np.clip(f, 250, 6000) / 1000); P['H'] = P['H'] + lean(HHZ)
-        if P['nMode']: P['mG'] = np.array(P['mG'], float); n = int(P['nMode']); P['mG'][:n] *= 10 ** (lean(np.array(P['mHz'][:n], float) * s) / 20)
+        if P['nMode']: P['mG'] = np.array(P['mG'], float); m_ = int(P['nMode']); P['mG'][:m_] *= 10 ** (lean(np.array(P['mHz'][:m_], float) * s) / 20)
     if P['nMode']: P['mHz'] = np.array(P['mHz'][:int(P['nMode'])]) * s; P['mLoss'] = np.array(P['mLoss'][:int(P['nMode'])]) * s; P['mG'] = np.array(P['mG'][:int(P['nMode'])]) * s; q = P['mHz'] < 15000; P['mHz'], P['mLoss'], P['mG'] = P['mHz'][q], P['mLoss'][q], P['mG'][q]
+    if d.get('body') == 'cone': P['mHz'], P['mLoss'], P['mG'] = cone(); P['nMode'] = len(P['mHz'])
     P['pluckM'] = d['pluck'] if not d.get('every') else P['pluckM'] * .8
     P['fc'] = np.array(P['fc']) * d['fc']; P['course'], P['courseCents'] = d.get('course', 1), d.get('courseCents', 0); P['struck'] = d.get('struck', 0)
     P['fc'][0], P['fc'][2] = P['fc'][1] * .45, min(P['fc'][2], P['fc'][1] * 2.2); P['lev'] = [P['lev'][1] - 11, P['lev'][1], P['lev'][1] + 5] # (a relative's extremes are its player's, not the instrument's)

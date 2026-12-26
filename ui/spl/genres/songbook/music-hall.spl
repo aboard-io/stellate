@@ -36,7 +36,7 @@ let genre = {
     style: "music hall", notes: [4, 8], offbeat: 8, range: [-3, 7], leaps: 24,
   },
   rhythm: {
-    sound: "Violin, model", plays: "boom chick", player: "FIDDLE", level: -3,
+    sound: "Violin, model", plays: "boom chick", player: "FIDDLE", level: -10,
   },
   texture: {sound: "Bass choir, sung", plays: "held", player: "GALLERY", level: -14},
   counter: {sound: "Trumpet, model", plays: "answers", player: "CORNET", level: 0},

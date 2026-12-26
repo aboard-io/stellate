@@ -160,6 +160,11 @@ else()
   target_compile_options(s88_dsp_core PUBLIC -ffp-contract=off)
   target_compile_options(s88_micro PUBLIC -ffp-contract=off)
   target_compile_options(s88_engine PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
+  # GCC reads these more widely than clang, which has already checked the same code: a member shadowed by a local, two
+  # statements on a line, a plain struct cleared with memset. Its array-bounds check trips inside std::sort itself.
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(s88_engine PRIVATE -Wno-shadow -Wno-misleading-indentation -Wno-class-memaccess -Wno-array-bounds -Wno-dangling-reference)
+  endif()
   # (what the engine tells clang about one stretch of code is no fault in GCC, which has never heard of it)
   target_compile_options(s88_engine PRIVATE $<$<CXX_COMPILER_ID:GNU>:-Wno-unknown-pragmas>)
   # (x86-64 without AVX: the four-voice lanes' double and mask vectors are 256 bits wide and pass in memory, between the

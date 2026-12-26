@@ -53,7 +53,7 @@ let genre = {
   },
   texture: {sound: "Bowed metal, sampled", plays: "held", player: "HUM", level: -8},
   counter: {
-    sound: "Tin whistle, model", plays: "stabs", player: "WHISTLE", octave: 1, level: -11,
+    sound: "Tin whistle, model", plays: "stabs", player: "WHISTLE", level: -11,
   },
   voice: {
     sound: "Bass choir, sung", plays: "answers", player: "CHANT", octave: -1, level: -16,

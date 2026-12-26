@@ -20,11 +20,15 @@ Twenty-seven instruments that genres and lessons ask for by name, and that had o
 | SAZ | A D G, 80 cm | steel guitar | the first pair with an octave below it |
 | THEORBO | six stopped strings, eight that run on | nylon guitar | gut, and basses 140 to 165 cm long |
 | CELLO | C G D A | upright bass, smaller | flesh for a nut: the plucked cello of langgam and jazz |
-| DOBRO | G B D G B D | banjo's quick cone, steel strings | a bar for a fret, a metal cone |
+| DOBRO | G B D G B D | banjo's quick cone, steel strings | a bar for a fret, a metal cone of its own: 80 modes, the strong ones 118 Hz to 3 kHz |
 | PEDAL STEEL | six of the E9 strings | electric guitar | a bar, a pickup, almost no box |
 | TUMBI | one string | banjo | a goatskin the size of a hand |
 
 Three things are new in the engine: a course whose second string is an octave away, a fret that the string lies along and buzzes on, and a neck without frets. Slides are the patch's GLIDE.
+
+**The noise of the hand.** What rubs along a string is measured against the note as it is heard (`Guitar.cpp`, `rubOf`), follows how fast it moves, and ends when it stops. It was once measured against the pluck's force, before the body, and held for the whole slide: on a dobro, whose body answers far under that force, it came out 15 dB louder than the note. Now, in the worst 30 ms of a phrase, the slide's noise is about 45 dB under a guqin's note, 54 under a dobro's and 60 under a pedal steel's. How loud each rubs is a guess: no recording of a long slide was to be had. A slide under a bar or on bare wood also no longer starts with a jump. The pluck's own noise is held 20 dB under the note or more (22 for the biwa, 25 for the guqin): a Martin has 23, a dan tranh 18, a sitar 20 in the first 40 ms.
+
+The pedal steel's patch eases each note in as a foot on the volume pedal does, and shakes the bar slowly once the note is under way.
 
 Guessed: the slope of the box's voice above and below 1 kHz (`lean`, up to 3 dB an octave), the noise of the plectrum on the belly, and how much of a string's life the bridge takes.
 
@@ -43,11 +47,13 @@ The bow, the string and the finger are those of the fitted violin family (`Bowed
 
 The places of the strong modes follow the size of the skin and the tube. How sharp they are, and the hundreds of small ones, are guesses.
 
+How a stroke begins is in `Bowed.cpp` (`manners`). The viol's bow is laid on with its weight from the first, further from the bridge and on duller strings than a cello's. It used to start light: the string slipped up to nineteen times a cycle in the first 40 ms, and two to four times for 200 ms, where it should slip once, which sounded like static. Its voice is now 11 dB down at 1 to 2 kHz and 15 at 2 to 4 (D3, loud), near a recorded cello's soft notes; that a viol is like that is a guess.
+
 ## Blown
 
 | Model | Built on | What is its own |
 | --- | --- | --- |
-| WIND NEY, KAVAL, QUENA | the fitted shakuhachi | the range, the bore, the noise of the jet, where it is aimed, how it follows a swing of the breath |
+| WIND NEY, KAVAL, QUENA | the fitted shakuhachi | the range, the bore, the jet and where it is aimed, how it follows a swing of the breath, the breath in it |
 | WIND TIN WHISTLE | the fitted recorder | a thin tube, more chiff |
 | WIND UILLEANN | the fitted oboe's reed and cone | a narrower cone, smaller holes, the even breath of a bellows |
 | PHYS SHO, KHAEN | the harmonica's free reed | a bamboo pipe tuned near each reed (PIPE), both ways of the breath alike |
@@ -56,9 +62,13 @@ The places of the strong modes follow the size of the skin and the tube. How sha
 
 The uilleann preset adds the engine's drones on the song's key. It has no regulators.
 
+**Breath.** The air over the edge of the ney, the kaval and the quena goes into the pipe, which colours it as it does the note; a little comes straight to the ear. It keeps step with the tone, so a loud note is no noisier than a soft one, and a little of it comes ahead of the tone. A held note's noise is 23 to 33 dB under its tone (`tools/listen/noise.py`); a recorded flute's is 21 to 37. White, straight to the ear and growing as the square of the breath, as it first was, it was static.
+
+**Overtones.** `tools/model_lab/flue_kin.py` holds what each of the three was asked for and finds the jet, the edge and the radiation that give it. The quena's are read off a measured spectrum of A4 (Diaz and Mendes, DAFx-15: the second to the fifth 10, 22, 30 and 40 dB under the first). The ney's strong twelfth and the kaval's forward odd ones are guesses from how players describe them. The cornett's place between a flugelhorn and a trumpet is a guess too.
+
 ## In tune
 
-`tools/model_lab/tune.py` plays every key at two touches, measures how far off it is and writes the table that puts it right. After it the middle error is under 1 cent for the bowed ones, the flutes and the cornett, and 1.5 cents for the uilleann chanter. The worst keys inside a real range: the viol and the uilleann pipes, 4 to 9 cents.
+`tools/model_lab/tune.py` plays every key at two touches, measures how far off it is and writes the table that puts it right. After it the middle error is under 1 cent for the bowed ones, the flutes, the cornett and the uilleann chanter. The winds are measured at full breath, as their presets play. The worst keys inside a real range: the viol, 4 to 9 cents.
 
 ## What is not here
 

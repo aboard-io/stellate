@@ -47,7 +47,7 @@ let genre = {
     sound: "Combo organ, synth", plays: "arpeggio", player: "LITTLE ORGAN", level: 4,
   },
   texture: {
-    sound: "Glockenspiel, model", plays: "arpeggio", player: "BELLS", level: 2,
+    sound: "Glockenspiel, model", plays: "arpeggio", player: "BELLS", level: -8,
   },
   counter: {
     sound: "Electric guitar, model", plays: "counter", player: "GUITAR", level: 4,

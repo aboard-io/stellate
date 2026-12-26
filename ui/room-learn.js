@@ -314,7 +314,7 @@ root.S88Rooms.made.learn = async (el, g, id) => {
     return root.S88Notation(el,g,{steps,progress,keep,reading,voice:practice(g,'chords')});
   }
   if (what === 'theory') { await need('learn-engine.js'); return theory(el,g); }
-  if (what === 'first') { await need('learn-engine.js', 'room-first.js'); return root.S88First(el,g,reading); }
+  if (what === 'first') { await need('learn-engine.js', 'house-ear.js', 'room-house.js', 'room-first.js'); return root.S88First(el,g,reading); }
   return what === 'ear' ? ear(el, g) : what === 'cof' ? circle(el, g) : course(el, g, what);
 };
 })(window);

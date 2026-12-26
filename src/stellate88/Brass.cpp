@@ -55,14 +55,14 @@ const HornDef HORNS[6] = {
     { 29.14, 0, 0, 26, 65, 9, false, 720, 350, 2.5, 141, 1133, 0, 0, 0.0036, 5.50, 0.45, 1.6, 5.0 },            // tuba (BB-flat)
     // a cornett in A, of wood, with finger holes: the flugelhorn's numbers (nothing was fitted to one) in a thin cone that
     // hardly blares, its cutoff its holes', a mouthpiece like an acorn's cup, high and small, and half the breath
-    { 116.54, 0, 0, 57, 86, 6, false, 1500, 1250, 1.6, 272, 9790, 0, 0, 0.0036, 1.48, 0.34, 0.7, 5.6 },
+    { 116.54, 0, 0, 57, 86, 6, false, 1500, 1250, 1.6, 272, 9790, 0, 0, 0.0036, 1.48, 0.50, 0.7, 5.6 },
 };
 constexpr int CORNETT = 5;
 inline int like(int model) { return model == CORNETT ? 1 : model; }
 
 // the bells' radii (m: typical catalogue bells, trumpet 12.4 cm across, flugelhorn 15, trombone 21.6, horn 31, tuba 43).
 // How much the bell's beaming lifts the highs toward the listener (as a ratio, at most) is fitted: FitTables.h BRASS_BEAM
-constexpr radiation::Table CORNETT_RAD = { 4, .9f, { { 1, 260.f, -3.f, .7f }, { 2, 5200.f, -10.f, .7f }, { 0, 900.f, 4.f, 1.f }, { 0, 2100.f, 4.f, 1.1f } } };
+constexpr radiation::Table CORNETT_RAD = { 4, .9f, { { 1, 260.f, -3.f, .7f }, { 2, 5200.f, -7.f, .7f }, { 0, 900.f, 4.f, 1.f }, { 0, 2100.f, 4.f, 1.1f } } };
 const double BELL_R[6] = { 0.062, 0.076, 0.108, 0.155, 0.215, 0.013 };
 #ifdef BRASS_FIT
 #define HVN float(brassFitHvn)
@@ -124,7 +124,7 @@ struct Brass {
     // a slur's flick: the lips' resonance thrown past the new slot and let back (a fraction, signed), and its decay
     float kick = 0, kickK = 0;
     // (and the air lost at the valves as they move, a share of what comes back, and its fading)
-    float lose = 0, loseK = 0;
+    float lose = 0, loseK = 0, lost = 0, lostK = 1, gainT = 1, nlKT = 0; // (lost: that air as it is felt: a valve takes a few ms, and lost at once every slur clicked)
     // the note meant, in the player's mouth as it starts (Reed.cpp the same): its size, fading, phase and step
     float lead = 0, leadK = 0, leadP = 0, leadW = 0;
     // the bore's ring once the note is let go: a slack lip takes it in, an e-fold each 60 ms (stopped by shut, hard
@@ -155,6 +155,7 @@ struct Brass {
     int note0 = 60, note = -1, slot = 2, vSemis = 0;
     double size = 1; // (the horn against its family's: Family.h)
     double hz0 = 440, keyHz = 440, tunedHz = 0, fOpen = 116.54, fsV = 48000;
+    double steady = 0; // (the cents its loudness moves it, taken as the note starts)
     double refHz = 0, refTau = 0; // (the last full search of the bore: where, and the delay its filters add)
     int refSlot = 0;
     float side = 0; // (the horn's B-flat side: 1)
@@ -245,6 +246,16 @@ void finger(const HornDef& h, double f, double fOpen, int& slot, int& semis) {
 }
 
 #include "BrassTune.h"
+// a louder wave is a steeper one and comes round sooner: 10 to 20 cents sharp from soft to loud, which a player lips back.
+// The cents each horn moves, a + b * effort (1: a full fortissimo), low, middle and top of its range (measured through the
+// whole engine at four breaths and three touches; the cornett keeps within 3 and has none)
+constexpr float STEADY[6][2][3] = {
+    { { -13.f, -10.7f, -12.f }, { 18.8f, 18.2f, 18.3f } },
+    { { -12.4f, -6.07f, -9.92f }, { 21.5f, 8.49f, 16.3f } },
+    { { -5.61f, -8.53f, -0.224f }, { 14.9f, 24.f, 1.5f } },
+    { { -22.3f, -14.5f, -3.74f }, { 37.4f, 27.3f, 7.53f } },
+    { { -15.4f, -2.92f, -2.47f }, { 26.1f, 6.3f, 4.65f } },
+    { { 0, 0, 0 }, { 0, 0, 0 } } };
 // the table at d semitones over the model's lowest note, between its columns
 inline double tabAt(const float (&t)[5][TAB_N], int model, double d) {
     const double dd = d < 0 ? 0 : d > TAB_N - 1 ? TAB_N - 1 : d;
@@ -347,11 +358,25 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const double wh = 2 * PI * H.fPop * fPop, qPop = H.qPop, Mm = qPop / wh, Cm = 1 / (wh * qPop);
     S.al = float(1 / (2 * fs * Cm));
     S.be = float(1 / (2 * fs * Mm));
+    // ---- how hard it is blown
+    const float vel0 = clip(c.vel, 0, 1), under = vel0 < .13f ? .13f - vel0 : 0.f, vel = vel0 + .9f * under; // (the softest touch still speaks)
+    const float B = clip(c.pos, 0, 1) * (0.65f + 0.35f * vel);
+    // Over a full fortissimo (a preset's BREATH 90, velocity 118) more breath drove the lips off their slot, a semitone
+    // sharp and rough: a player's lips hold there and give no more, so past it the breath is heard as loudness and edge
+    double effort = B * B * s88m::pow(0.7 + 0.3 * double(vel) / 0.79, fPmV), past = 1;
+    { const double full = 0.478 * s88m::pow(1.053, fPmV), knee = 0.9 * full, room = 0.13 * full;
+      if (effort > knee) { const double held = knee + room * (1 - s88m::exp(-(effort - knee) / room)); past = effort / held; effort = held; } }
     // ---- the tables (BrassTune.h): the cents each note plays off its bore, and the lips' ratio that centres the slot
     // (read at the key, not at the pitch it is bent to: the slot stays the key's)
     const double dKey = 12 * s88m::log2(S.keyHz / (440 * s88m::pow(2.0, (H.lo - 69) / 12.0)));
     // (and the cents THE FIT measured each key off after it moved the model: FitTables.h BRASS_TUNE, docs/FIT.md)
     double tCents = tabAt(TUNE, like(S.model), dKey) + (S.model == CORNETT ? fitted::keyAt(CORNETT_TUNE, 0, dKey) : FITP("tune", fitted::keyAt(fitted::BRASS_TUNE, S.model, dKey)));
+    if (first || slur) {
+        const auto& t = STEADY[S.model]; const double x = clip(float(fx), 0, 1) * 2, e = effort / (0.478 * s88m::pow(1.053, fPmV));
+        const int j = x < 1 ? 0 : 1; const auto at = [&](const float (&l)[3]) { return l[j] + (l[j + 1] - l[j]) * (x - j); };
+        S.steady = FITP("steady", 1) * (at(t[0]) + at(t[1]) * e);
+    }
+    tCents += S.steady;
 #ifdef BRASS_FIT
     if (brassFitTune > -1e8) tCents = brassFitTune;
 #endif
@@ -400,7 +425,6 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.dH = S.dA * (S.vSemis == 1 || S.vSemis == 3 || S.vSemis >= 5 ? s88m::pow(2.0, -1 / 12.0) : s88m::pow(2.0, 1 / 12.0));
     if (S.dH > MAXD) S.dH = MAXD;
     // ---- the player
-    const float vel0 = clip(c.vel, 0, 1), under = vel0 < .13f ? .13f - vel0 : 0.f, vel = vel0 + .9f * under; // (the softest touch still speaks)
     // LIP: the lips' resonance, on the slot at the middle, a slot down or up at the ends (a
     // bend is the tubing's, above; LIP past half a slot lets the note fall into the next, a fall or a doit)
     const float sOff = (clip(c.posY, 0, 1) - 0.5f) * 2;
@@ -425,19 +449,13 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     }
     // BREATH: the mouth pressure (none at none: under about BREATH 15 the lips do not speak), a player blows harder for
     // the higher slots
-    const float B = clip(c.pos, 0, 1) * (0.65f + 0.35f * vel);
     S.closeK = float(fClose) * B; // (the embouchure holds the lips against this share of the mouth's push: more blown harder)
-    S.leakK = float(.008 * fLeak);
+    S.leakK = float(.008 * fLeak * (model == CORNETT || S.mute == 4 ? .5 : 1)); // (a small cup, lips well sealed; and a plunger softens the tone, not the hiss beside it: a soft low note was half hiss)
     const double up = s88m::pow(target / (fp * 4), 0.35);
     double upLo = 0.8; // (the low slots blown a little less: more, and the loudest breath tips them sharp off their slots)
 #ifdef BRASS_FIT
     if (brassFitUp > 0) upLo = brassFitUp;
 #endif
-    // Over a full fortissimo (a preset's BREATH 90, velocity 118) more breath drove the lips off their slot, a semitone
-    // sharp and rough: a player's lips hold there and give no more, so past it the breath is heard as loudness and edge
-    double effort = B * B * s88m::pow(0.7 + 0.3 * double(vel) / 0.79, fPmV), past = 1;
-    { const double full = 0.478 * s88m::pow(1.053, fPmV), knee = 0.9 * full, room = 0.13 * full;
-      if (effort > knee) { const double held = knee + room * (1 - s88m::exp(-(effort - knee) / room)); past = effort / held; effort = held; } }
     S.pmT = float((H.pm * fPm * 1.4 * effort) * (up < upLo ? upLo : up > 2.2 ? 2.2 : up));
     S.flT = c.flutter >= 0 ? c.flutter : clip(o.breath / 100, 0, 1);
     S.hv = first ? S.hvT : S.hv;
@@ -468,7 +486,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // (fLenV 1: the added tubing counts in full. fSteep scales the shipped strength, bpot times 1.5: at 1 and with no
     // tubing counted this is the shipped value to the bit)
     const double lenV = fLenV == 0 ? H.len : H.len * s88m::pow(2.0, fLenV * S.vSemis / 12.0);
-    S.nlK = float(H.bpot * lenV / C_AIR * fs * 1.2 / 142 / NSEC * double(BR) * 1.5 * fSteep * s88m::pow(past, 0.8));
+    S.nlKT = float(H.bpot * lenV / C_AIR * fs * 1.2 / 142 / NSEC * double(BR) * 1.5 * fSteep * s88m::pow(past, 0.8));
+    if (first) S.nlK = S.nlKT;
     // ---- a new note: the tongue, the accent
     if (first) {
         S.vel = vel;
@@ -493,7 +512,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
 #endif
         S.kick = float(c.note > was ? kA : -kA);
         S.kickK = rate(kT, fsR);
-        S.lose = float(FITP("lose", 0.65)); S.loseK = rate(FITP("loset", 2.4 / H.fOpen), fsR);
+        S.lose = float(FITP("lose", 0.65)); S.loseK = rate(FITP("loset", 2.4 / H.fOpen), fsR); S.lostK = rate(FITP("lostt", .003), fsR);
         S.lead = float(FITP("slead", 1)) * clip(1.5f - 3 * std::abs(sOff), 0, 1); S.leadK = float(s88m::exp(-1 / (FITP("leadt", .11) * (size > 1 ? size : 1) * fsR))); S.leadW = float(target / size / fsR);
         // (a trombonist's legato: a soft tongue between the notes, less as the slide smears)
         if (H.slide && SL < 0.6f) { S.tau = 0.95f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
@@ -564,7 +583,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // range, the bigger instrument's own note is the one evened. The horn's bell faces away and its hand is in it: as
     // loud as the rest here, and the tuba's wide bell as loud as the trumpet's
     { const double gc = ((H.fOpenB > 0 ? H.fOpenB : H.fOpen) * 4) / target;
-      S.gain = float((1 - 4 * under) * s88m::pow(past, 0.5) * (model == 3 ? 2.0 : model == 4 ? 1.6 : 1.0) * 0.35 * (gc < 0.25 ? 0.25 : gc > 6 ? 6 : gc) * s88m::pow(double(vel < 0.05f ? 0.05f : vel) / 0.79, fLvlV)); }
+      S.gainT = float((1 - 4 * under) * s88m::pow(past, 0.5) * (model == 3 ? 2.0 : model == 4 ? 1.6 : 1.0) * 0.35 * (gc < 0.25 ? 0.25 : gc > 6 ? 6 : gc) * s88m::pow(double(vel < 0.05f ? 0.05f : vel) / 0.79, fLvlV)); }
+    if (first) S.gain = S.gainT;
 }
 
 void start(Mem m, const Ctl& c, int model) {
@@ -665,9 +685,10 @@ float core(Brass& S, float* b, float pmod) {
     r = S.ap2.run(S.ap1.run(S.ap0.run(r)));
     r = -S.g * S.loss.run(r);
     if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;
-    S.lose -= S.lose * S.loseK;
+    S.lose -= S.lose * S.loseK; S.lost += (S.lose - S.lost) * S.lostK;
+    S.gain += (S.gainT - S.gain) * k; S.nlK += (S.nlKT - S.nlK) * k;
     S.off += ((S.held ? 0.f : 1.f) - S.off) * S.offK;
-    r *= S.rel * (1 - S.lose) * (1 - S.off * (1 - S.offG));
+    r *= S.rel * (1 - S.lost) * (1 - S.off * (1 - S.offG));
     const float q = r;
     // ---- the mouthpiece and the lips' flow, solved together: pc = a u + b0
     const float al = S.al, be = S.be;

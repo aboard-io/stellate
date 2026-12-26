@@ -306,7 +306,7 @@ void Remix::spliceBar(int bar, double barStart, double s16) {
             splSlot[j] = int8_t(src);
             same = same && src == j && !((splRev >> j) & 1);
         }
-        if (same) for (int j = 0; j < splN; ++j) splSlot[j] = SPLICE_EDITS[1].src[splN == 16 ? j : 2 * j] / (splN == 16 ? 1 : 2);
+        if (same) for (int j = 0; j < splN; ++j) splSlot[j] = int8_t(SPLICE_EDITS[1].src[splN == 16 ? j : 2 * j] / (splN == 16 ? 1 : 2));
     }
 }
 

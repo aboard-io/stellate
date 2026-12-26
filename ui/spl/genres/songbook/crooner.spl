@@ -36,7 +36,7 @@ let genre = {
     style: "crooner", notes: [3, 6], range: [-4, 6], leaps: 26, chromatic: 8,
   },
   rhythm: {
-    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -2,
+    sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: 10,
   },
   texture: {
     sound: "String ensemble, model", plays: "held", player: "STRINGS", level: -21,

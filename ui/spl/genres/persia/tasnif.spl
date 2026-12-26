@@ -31,7 +31,7 @@ let genre = {
     style: "tarab", by: "song", notes: [3, 6], triplets: 0, rests: 26, repeats: 20,
     phrases: {abab: 2, abac: 2}, chorus: "higher",
   },
-  texture: {sound: "Dulcimer, model", plays: "running", player: "SANTUR", level: 4},
+  texture: {sound: "Dulcimer, model", plays: "running", player: "SANTUR", level: 11},
   counter: {sound: "Violin, model", plays: "varied", player: "KAMANCHEH", level: -2},
   voice: {
     sound: "Tenor duet, sung", plays: "unison", player: "ALL SING", octave: -1,

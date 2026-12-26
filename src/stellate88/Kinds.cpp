@@ -446,7 +446,7 @@ const Field HAND_FIELDS[] = {
     { "cons", "TONGUE", "At 0 the tongue stands on the key of the song and a key is an overtone of it. Over 50 each key is a harp of its own", 0x20000 },
     { "dens", "PEOPLE", "One pair of hands, up to six", 0x3 },
     { "posZ", "APART", "How far apart they land", 0x3 },
-    { "posY", "ROOM", "The room they stand in: none, a small bright one, a hall", 0x7 },
+    { "posY", "ROOM", "The room they stand in: none, a small one, a large live one", 0x7 },
     { "posY", "SPEED", "How fast the stick or the arm goes", 0x38 },
     { "posY", "PLACE", "Each stroke as it is played in the middle, nearer the rim below, nearer the centre above", 0x1FC0 },
     { "posY", "PLACE", "On the boss in the middle, off it to either side", 0x8000 },
