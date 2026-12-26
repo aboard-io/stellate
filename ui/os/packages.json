@@ -8,6 +8,7 @@
    "exports": [
     "S88",
     "S88Boot",
+    "S88SoundBuffer",
     "S88MidiIO",
     "S88Web"
    ],
@@ -103,6 +104,7 @@
     "S88Score",
     "S88MidiFile",
     "S88ScoreMarks",
+    "S88ScoreFollow",
     "S88MusicXml"
    ],
    "uses": [
@@ -129,6 +131,7 @@
     "note-score.js",
     "midi-file.js",
     "score-marks.js",
+    "score-follow.js",
     "musicxml.js"
    ]
   },

@@ -43,6 +43,13 @@ SCORE PLAYER (`song.player`) turns it from 0 to 100. It stands at 50. At 0 the n
 
 The amounts are in steps of velocity, and a bowed string gives a sixth of a decibel for each. Other instruments give more, so they are asked for half as many steps.
 
+## Changing the song
+
+The lines go with the music. Move, copy, cut or resize a section and its phrases, tune, swells and tempo go with it, in the same step of undo. Move or remove a track and the tune and the swells follow it. Bars that are new hold what was before them. This is a rule on every change to a song, in `ui/os/doc/score-follow.js`.
+
 ## Checks
+
+`node tools/test.mjs "/^form:/"` moves sections and tracks of a score.
+
 
 `node tests/score-player.test.mjs` plays short lines on the violin. `node tests/score-read.test.mjs` and `node tests/note-files.test.mjs` read small files. `node tests/scores.test.mjs` runs every score.
