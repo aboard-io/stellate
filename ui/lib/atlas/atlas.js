@@ -8,8 +8,8 @@ import * as GL from './gl.js';
 import * as A from './math.js';
 import * as Model from './model.js';
 const REST = 180;
-/** what is drawn over the map, under the held names of its rows and columns @param {any[]} list @param {any[]} over @param {number} names */
-const under = (list, over, names) => over.length ? [...list.slice(0, names), ...over, ...list.slice(names)] : list;
+/** what is drawn over the map, under the held names of its rows and columns, but for what is to be on top @param {any[]} list @param {any[]} over @param {number} names */
+const under = (list, over, names) => over.length ? [...list.slice(0, names), ...over.filter(q => !q.top), ...list.slice(names), ...over.filter(q => q.top)] : list;
 /** @typedef {import('./index').View} View */
 /** @param {HTMLElement} el @param {{ source: any, traits?: (n: any, text?: boolean) => import('./index').LockTraits | null, mount?: (n: any, box: HTMLElement, map: any) => { close?: () => void, scale?: () => boolean } | void, words?: Record<string, string>, top?: number, foot?: () => number, address?: boolean | ((hash: string) => void), plain?: boolean, draw?: (canvas: HTMLCanvasElement, o: any) => any, layer?: string,
  *   moved?: (m: any) => void, ground?: string, icon?: (like: string) => string, look?: any, likes?: any[], commands?: any[], only?: (source: any, found: any) => any, told?: (words: string) => void, hosted?: boolean, history?: { readonly canUndo: boolean, undo(): void }, looks?: (now: any, failed: boolean) => void, over?: (shown: any[], size: { w: number, h: number }, map: any, list: any[]) => any[] }} o

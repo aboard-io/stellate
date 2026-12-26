@@ -4,7 +4,7 @@
 // first column and the first row of a table do. Numbers in, numbers out. No page in it. MIT
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
 /** A name where it stands now. stuck: it is held at the edge. column: what a press on it makes fill the window
- * @typedef {Rect & { name: string, side: 'top' | 'left', id: string | null, color: string, stuck: boolean, opens: boolean, end: boolean,
+ * @typedef {Rect & { name: string, side: 'top' | 'left', id: string | null, color: string, stuck: boolean, opens: boolean, end: boolean, on: boolean,
  *   column: { x: number, y: number, w: number, left: number } | null }} HeadAt */
 
 /** how wide a name is at the left edge, and how high one at the top, when they are held */ const WIDE = 132, HIGH = 26;
@@ -33,12 +33,12 @@ function headsAt(heads, f, d, win, top, U) {
       r.y = top;
     }
     // (what is held at the left covers what is under it, so a name at the top stands beside that)
-    const edge = q.side === 'left' || !left0 || f.x + left0 >= held ? 0 : held, from = c ? c.x : r.x;
+    const edge = left || f.x >= 0 ? 0 : Math.min(left0, Math.max(held, f.x + left0)), from = c ? c.x : r.x;
     if (!left && from + 1 >= f.x + left0 && r.x < edge) { r.w -= edge - r.x; r.x = edge; }
     // (what stands over the names at the left stays over them)
     else if (!left && r.x < 0 && from + 1 < f.x + left0) { r.w = Math.max(held, r.x + r.w); r.x = 0; }
     if (r.w <= 0 || r.h <= 0 || r.x > win.w || r.y > win.h || r.x + r.w < 0 || r.y + r.h < top) continue;
-    out.push({ ...r, name: q.name, side: q.side, id: q.id ?? null, color: q.color || '', stuck, opens: !!q.opens, end: q.align === 'end', column: c || null });
+    out.push({ ...r, name: q.name, side: q.side, id: q.id ?? null, color: q.color || '', stuck, opens: !!q.opens, on: !!q.on?.(), end: q.align === 'end', column: c || null });
   }
   return out;
 }

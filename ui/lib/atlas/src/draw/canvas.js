@@ -68,7 +68,8 @@ function drawer(cx, o) {
         if (img && q.w > 0 && q.h > 0) cx.drawImage(img, ...whole(q, img));
       } else if (q.op === 'drawing') {
         cx.save();
-        cutTo(q);
+        // (its sides are in its own measure, as its marks are)
+        cutTo({ ...q, w: q.w * q.unit, h: q.h * q.unit });
         cx.translate(q.x, q.y);
         cx.scale(q.unit, q.unit);
         marks(q.marks, share * q.a);

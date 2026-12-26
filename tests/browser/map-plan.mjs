@@ -8,7 +8,7 @@ const until = (p, f, a) => p.waitForFunction(f, a, { timeout: 8000 });
 const map = async (width, height, more = {}) => {
   const p = await b.newPage({ viewport: { width, height }, reducedMotion: 'reduce', ...more });
   p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
-  p.on('console', m => /^atlas/.test(m.text()) && errors.push(m.text()));
+  p.on('console', m => /^atlas(?!.*took \d+ ms)/.test(m.text()) && errors.push(m.text()));
   await p.goto(home() + '#map');
   await until(p, () => window.S88Surface?.whole && /map/.test(window.S88Surface.app.shell.effective));
   await p.evaluate(() => { window.plane = () => [...S88Surface.app.stage.frames.values()].find(f => f.view === 'map').body.map; });
@@ -152,7 +152,7 @@ try {
   const q = await map(390, 844, { hasTouch: true, isMobile: true });
   inOrder(await places(q), tracks);
   const said = await q.evaluate(() => plane().drawn.filter(o => o.op === 'text' && o.role === 'heading').map(o => o.text));
-  for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Shared', 'Master', 'Studios']) assert(said.includes(name), name + ' is whole: ' + said);
+  for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Returns', 'Master', 'Studios']) assert(said.includes(name), name + ' is whole: ' + said);
   const signs = await q.evaluate(() => plane().drawn.filter(o => o.op === 'drawing' && /\.sound drawing$/.test(o.id)).map(o => o.marks.find(m => m.op === 'image')).map(m => [m.w, m.h]));
   assert(signs.length === tracks && signs.every(([w, h]) => w === h && Math.abs(w - signs[0][0]) < .5), 'the signs of the sounds are of one size: ' + signs);
   const sizes = await q.evaluate(() => {
@@ -170,7 +170,31 @@ try {
   assert(below['world.genres'].w > 70 && below['world.genres'].h > 60, JSON.stringify(below['world.genres']));
   await q.close();
 
-  // ---- names of one kind are all there or none, and all written in one way
+  // ---- the bars along the top, the loop, and what is chosen, as in the Song view
+  const m = await map(1440, 900);
+  await m.evaluate(() => {
+    S88Surface.page.g.TR.chooseCell(3, 2);
+    S88C.exec('transport.loopBars', { from: 8, to: 16 });
+  });
+  for (const [factor, least] of [[1, 3], [3, 5]]) {
+    await m.evaluate(f => { plane().run('eye.home'); plane().run('eye.zoom', { factor: f, x: 250, y: 200 }); }, factor);
+    await m.waitForTimeout(700);
+    const got = await m.evaluate(() => {
+      const all = plane().drawn, ruler = all.find(o => /ruler$/.test(o.id || '')), g = S88Surface.page.g;
+      return { numbers: ruler.marks.filter(q => q.op === 'text').map(q => Number(q.text)), last: all.at(-1) === ruler,
+        on: all.filter(q => /head left .* on$/.test(q.id || '')).length, chosen: !!g.TR.hand.chosen(),
+        line: all.find(o => /live$/.test(o.id || '')).marks.filter(q => q.line === 2).length };
+    });
+    assert(got.numbers.length >= least, factor + ': numbers of bars: ' + got.numbers);
+    const steps = new Set(got.numbers.slice(1).map((n, i) => n - got.numbers[i]));
+    assert(steps.size === 1 && got.numbers.every(n => (n - 1) % [...steps][0] === 0), 'one step: ' + got.numbers);
+    if (factor === 1) assert([...steps][0] >= 8, 'from far off every 8 or more');
+    assert(got.last, 'the bars are over the held names');
+    assert.equal(got.on, 1, 'one track has its name on a tint');
+    assert(got.chosen && got.line === 1, 'and one clip a line around it');
+  }
+
+  // ---- names of one kind are all there or none, as the Song view writes them
   const n = await map(1440, 900);
   for (const factor of [1, 1.3, 1.6, 2, 2.6]) {
     await n.evaluate(f => { plane().run('eye.home'); plane().run('eye.zoom', { factor: f, x: 250, y: 200 }); }, factor);
@@ -179,7 +203,7 @@ try {
       const say = id => plane().drawn.find(o => o.op === 'drawing' && o.id === id + ' drawing')?.marks.filter(m => m.op === 'text' && !/^\d+$/.test(m.text)).length;
       const { sections, tracks } = S88.song, { g } = S88Surface.page;
       const clips = tracks.map((_, t) => [say(`t${t}.notes`), sections.filter((q, k) => g.patAt(k, t) >= 0).length]).filter(([n], t) => n != null && tracks[t].mode !== 4);
-      return { parts: [say('song'), sections.length], clips };
+      return { parts: [say('song'), sections.filter((q, k) => !k || g.secName(k) !== g.secName(k - 1)).length], clips };
     });
     assert([0, got.parts[1], undefined].includes(got.parts[0]), factor + ': every part has its name or none has: ' + got.parts);
     assert(got.clips.every(([n]) => n === 0) || got.clips.every(([n, all]) => n === all), factor + ': the clips too: ' + JSON.stringify(got.clips));

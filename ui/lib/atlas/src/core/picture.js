@@ -273,6 +273,7 @@ function heads(n, o, list, bars) {
     // (what is held covers what goes by under it)
     if (q.stuck || q.side === 'left') list.push({ op: 'rect', x: q.x, y: q.y, w: q.w, h: q.h, r: Math.min(6 * U, q.h / 4),
       color: look.paper, a, id: key });
+    if (q.on) list.push({ op: 'rect', x: q.x, y: q.y, w: q.w, h: q.h, r: Math.min(6 * U, q.h / 4), color: q.color || look.bar, a: a * 0.16, id: key + ' on' });
     bars.push(/** @type {any} */ ({ id: own, x: q.x, y: q.y, w: q.w, h: q.h, column: q.column, opens: q.opens }));
     // (the name is in the middle of what is in sight of a row)
     const y0 = Math.max(q.y, 0), y1 = Math.min(q.y + q.h, o.win.h), high = y1 - y0;
