@@ -47,6 +47,19 @@ struct cam {
         { "LEVEL", LINEAR, 0.f, 100.f, 40.f },
     };
 };
+struct chimes {
+    enum { BREEZE, HAND, TUNED, DEGREE, OCTAVE, HARD, RING, LEVEL };
+    static constexpr Dial LIST[] = {
+        { "BREEZE", LINEAR, 0.f, 100.f, 45.f },
+        { "HAND", LINEAR, -100.f, 100.f, 50.f },
+        { "TUNED", CHOICE, 0.f, 2.f, 50.f },
+        { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
+        { "OCTAVE", CHOICE, 3.f, 5.f, 50.f },
+        { "HARD", LINEAR, 0.f, 100.f, 30.f },
+        { "RING", LINEAR, 0.f, 100.f, 55.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
 struct cog {
     enum { COUNT };
     static constexpr Dial LIST[] = {
@@ -90,6 +103,20 @@ struct flywheel {
         { "BEAT", SWITCH, 0.f, 1.f, 100.f },
         { "SPEED", LINEAR, 0.f, 240.f, 0.f },
         { "BRAKE", SWITCH, 0.f, 1.f, 0.f },
+    };
+};
+struct gong {
+    enum { UP, HAND, STROKES, DEGREE, OCTAVE, PLACE, HARD, RING, LEVEL };
+    static constexpr Dial LIST[] = {
+        { "UP", LINEAR, 0.f, 100.f, 100.f },
+        { "HAND", LINEAR, 0.f, 100.f, 0.f },
+        { "STROKES", CHOICE, 1.f, 4.f, 0.f },
+        { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
+        { "OCTAVE", CHOICE, 2.f, 4.f, 0.f },
+        { "PLACE", LINEAR, 0.f, 100.f, 40.f },
+        { "HARD", LINEAR, 0.f, 100.f, 60.f },
+        { "RING", LINEAR, 0.f, 100.f, 60.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
     };
 };
 struct harp {
@@ -183,6 +210,22 @@ struct pendulum {
         { "TUNE2", LINEAR, -12.f, 12.f, 37.5f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 64.f },
+    };
+};
+struct pipes {
+    enum { HEAT, ONE, TWO, THREE, FOUR, SCREEN, KEYS, TUNED, DEGREE, OCTAVE, LEVEL };
+    static constexpr Dial LIST[] = {
+        { "HEAT", LINEAR, 0.f, 100.f, 75.f },
+        { "ONE", LINEAR, 0.f, 100.f, 100.f },
+        { "TWO", LINEAR, 0.f, 100.f, 100.f },
+        { "THREE", LINEAR, 0.f, 100.f, 100.f },
+        { "FOUR", LINEAR, 0.f, 100.f, 100.f },
+        { "SCREEN", CHOICE, 0.f, 3.f, 0.f },
+        { "KEYS", SWITCH, 0.f, 1.f, 0.f },
+        { "TUNED", CHOICE, 0.f, 2.f, 100.f },
+        { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
+        { "OCTAVE", CHOICE, 3.f, 5.f, 0.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 78.f },
     };
 };
 struct singwheel {

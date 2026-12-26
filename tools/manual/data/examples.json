@@ -2317,5 +2317,17 @@
  },
  "cell.paste": {
   "src": "cell.copy t=5 at=0\ncell.paste t=5 at=4"
+ },
+ "cell.moveAll": {
+  "src": "cell.moveAll list=[[5,0]] by=1"
+ },
+ "cell.clearAll": {
+  "src": "cell.clearAll list=[[5,0]]"
+ },
+ "cell.copyAll": {
+  "src": "cell.copyAll list=[[5,0]]"
+ },
+ "cell.pasteAll": {
+  "src": "cell.copyAll list=[[5,0]]\ncell.pasteAll t=5 at=4"
  }
 }

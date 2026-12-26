@@ -200,8 +200,8 @@ struct Performer {
         if (dice.hands) {
             // (by when the strokes begin alone: when a key was let go is known only to the block)
             g.hit=arm.stroke(dice.hands,dice.at,key,now,sr,chord,dice.length,dice.rate);
-            if (chord && slurred) { g.hit.weak=false; g.hit.carry=arm.sounding.carry; }
-            else if (slur) { g.hit.weak=false; g.hit.carry=arm.sounding.on && now>arm.since ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
+            if (chord && slurred) { g.hit.weak=false; g.hit.turn=0; g.hit.carry=arm.sounding.carry; }
+            else if (slur) { g.hit.weak=false; g.hit.turn=0; g.hit.carry=arm.sounding.on && now>arm.since ? touch::pushAt(arm.sounding,float(double(now-arm.since)/sr)) : 0.f; }
             arm.sounding=g.hit; arm.since=now;
         }
         if (!chord) ++count;

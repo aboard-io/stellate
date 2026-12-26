@@ -64,7 +64,7 @@ let tutorial = {
     },
     {
       goal: "Slide one note",
-      ask: "Press More (on a phone, ⋯), then Transforms, then Slide. Draw a bar up in the lane under the notes. It slides the notes of that beat.",
+      ask: "Press ⋯ over the notes, then Transforms, then Slide. Draw a bar up in the lane under the notes. It slides the notes of that beat.",
       at: "notes 1 2", focus: ["more", "transforms", "lane:glide"],
       check: {track: 2, slides: 1},
       recap: "A note that slides does not start again: the pitch glides to it from the note before.",
@@ -78,14 +78,14 @@ let tutorial = {
     },
     {
       goal: "Sweep the filter",
-      ask: "Press Show me to open the devices of the bass. While the song plays, turn Bright a long way down and back up.",
+      ask: "Press Show me to open the devices of the bass. While the song plays, hold Bright and turn it a long way down and back up.",
       at: "sound 2", focus: ["tab:devices", "cut"],
       check: {track: 2, sweep: 40},
       recap: "Bright is how much of the top gets through. Playing it by hand is the sound of acid house.",
     },
     {
       goal: "A second part",
-      ask: "Press + at the end of the strip above Chords. It adds a copy of Verse.",
+      ask: "Press + at the end of the strip above Chords. It adds Verse 2, a copy of Verse.",
       at: "part 1", focus: ["add part"],
       check: {parts: 2},
       recap: "The copy plays the same patterns, so the groove goes on.",

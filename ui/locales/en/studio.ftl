@@ -1596,6 +1596,8 @@ notes-make-different = Make this one different
 notes-notes = Notes
 notes-off = Off
 notes-only-changes-now = Only { $part } changes now
+# A part of the song was copied. $part is the copy's name, Verse 2.
+part-copied = { $part } plays the same notes until you change it
 notes-paste = Paste
 notes-pattern-bars = { $count ->
         [one] One bar
@@ -1711,7 +1713,7 @@ parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it
 # The sound of recording tape.
 parts-tape = Tape
-parts-the-whole-song = The whole song
+parts-the-whole-song = Master
 parts-the-whole-song-onto-tape = The whole song onto tape
 parts-this-channel-has-all-the-effects = This channel has all the effects it can hold
 parts-this-one-is-heard-through-a = This one is heard through a speaker. They stand in front of that.
@@ -2014,7 +2016,7 @@ rows-draw-it-as = Draw it as
 rows-each-bar = Each bar
 rows-effect-number = effect { $index }
 rows-feel = Feel
-rows-follow-music-scenes = Follow music scenes
+rows-follow-music-scenes = Follow the song’s parts
 rows-hear-it = Hear it
 rows-how-it-comes-in = How it comes in
 rows-in = { $name } in { $part }
@@ -2040,7 +2042,7 @@ rows-press-twice-for-the-full-screen = Press twice for the full screen
 rows-react-fade = Fade
 rows-react-size = Size
 rows-remove = Remove { $name }
-rows-repeat-section = Repeat section
+rows-repeat-section = Repeat part
 rows-rows = Rows
 rows-scene-length = Scene length
 rows-script = Script
@@ -2274,7 +2276,7 @@ start-open-a-song = Open a song
 start-open-the-editor = Open editor →
 start-open-the-example = Open a default song
 start-return = Shape a song
-start-return-about = Turn two notes into three sections.
+start-return-about = Turn two notes into three parts.
 start-sight = Piano sight-reading
 start-sight-about = Play a moving score on your MIDI keyboard, one hand at a time or together.
 start-tape-table = Play with tape loops
@@ -5065,7 +5067,7 @@ tap-forget = Stop tapping with the MIDI pad
 keep-short = Keep take
 keep-playing = Keep what I just played
 keep-empty = Play some notes first. Then keep them here.
-keep-room = Make room for another pattern and scene.
+keep-room = Make room for another pattern and part.
 keep-pickup = First beat about { $ms } ms into the phrase
 keep-first = First beat on the first note
 keep-guess = Use this tempo
@@ -6025,6 +6027,10 @@ mixer-open-channel = { $name }, open its channel
 mixer-add-effect-to = Add an effect to { $name }
 # A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
 hands-bar = Bar { $at }
+hands-clips = { $count ->
+    [one] { $count } clip
+   *[other] { $count } clips
+}
 hands-copy = Copy
 hands-cut = Cut
 hands-double = Duplicate

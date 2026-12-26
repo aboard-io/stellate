@@ -1681,7 +1681,10 @@ void Engine::voiceStatus(int t, float decay) {
 
 void Engine::releaseTrack(int t, bool hard) {
     singerRelease(t, hard);
-    if (hard) { trk[size_t(t)].performer={}; for (auto& l : trk[size_t(t)].laid) l.clear(); }
+    if (hard) { // (the player's hands are empty; but his next stroke is his next one, not his first again, every time a track is hushed)
+        auto& p = trk[size_t(t)].performer; const auto arm = p.arm; p = {}; p.arm.live = arm.live; p.arm.sound = arm.sound;
+        for (auto& l : trk[size_t(t)].laid) l.clear();
+    }
     for (int vi = 0; vi < 2 * numVoices; ++vi) { // (and its layers')
         Voice& v = voiceAt(t, vi);
         if (!v.on) continue;
