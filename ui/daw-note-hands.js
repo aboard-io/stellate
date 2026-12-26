@@ -103,6 +103,8 @@ return x => {
       shown = null;
       if (going) { tap = null; done?.(); return; }
       if (shift) { x.run('sel.toggle', { i }); return; }
+      // (a step of a drum is on or off: what the pencil writes with a press, it takes out with a press)
+      if (drum && !long && (x.tool() === TOOL.PENCIL || x.tool() === TOOL.BRUSH)) { x.run('notes.erase', { idxs: [i] }); return; }
       if (twice('note', at(n0), n0.n)) { x.run('notes.erase', { idxs: [i] }); return; }
       if (had && group.length > 1) x.run('sel.set', { idxs: [i] });
     });

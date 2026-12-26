@@ -533,7 +533,11 @@ function withoutHim(g) {
     if (isHe(snd)) return first ? leads ? snd : hers ? 'Alto, sung' : lead : hers ? 'Alto, sung' : seat;
     return him.sounds[snd] || (/^(Tenor duet|Chorus of men), sung$/.test(snd) ? hers ? him.seat : seat : snd);
   };
-  const out = clone(g);
+  // (a copy of what is changed below, and no more: there are hundreds of genres, and a whole copy of each was as much again)
+  const part = (/** @type {any} */ x) => Array.isArray(x) ? x.slice() : x && { ...x };
+  const out = { ...g, sounds: part(g.sounds) };
+  if (g.choose) out.choose = { ...g.choose, ...(g.choose.sounds && { sounds: part(g.choose.sounds) }) };
+  if (g.extras) out.extras = g.extras.map(x => ({ ...x }));
   if (hers && isHe(B.soundFor(g, 3))) out.flags = [...(g.flags || []).filter(f => f !== 'HIS'), 'HERS'];
   for (const m of [1, 2, 3]) {
     const was = B.soundFor(g, m), now = instead(was, m === 3);

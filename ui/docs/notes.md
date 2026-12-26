@@ -68,7 +68,7 @@ Table: The other tools
 | **Glue** | 6 | Joins a note to the next one. |
 | **Velocity** | 7 | Makes a note louder or softer as you drag up or down. |
 
-Drums work the same way. A hit has no length, so a drum track has no **Scissors** and no **Glue**, and the **Pencil** writes one hit. A press on a hit chooses it, and a double press deletes it.
+Drums work the same way. A hit has no length, so a drum track has no **Scissors** and no **Glue**, and the **Pencil** writes one hit. With the **Pencil** or the **Brush**, a press on a hit takes it out again. With **Select**, a press chooses the hit and a double press deletes it.
 
 On a phone, one finger on the empty grid moves the page of notes. To drag out a long note or a box, hold your finger still for a moment first. The **Brush** and the **Eraser** start at once. Two fingers scroll and zoom, and never write.
 
