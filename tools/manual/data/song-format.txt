@@ -553,6 +553,7 @@ ls = The first point of the loop. -1 is none
 le = The last point of the loop. -1 is none
 loop = How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point
 inv = Turns the envelope upside down
+beats = Makes the times of the points thousandths of a beat instead of milliseconds
 @@end
 
 ### LFO

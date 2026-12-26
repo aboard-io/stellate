@@ -86,16 +86,17 @@ The effect **Multimode** has all of these types, for all that a track plays. Add
 
 To open the filter at the start of each note:
 
-1. Press **All settings** on the instrument.
-2. Press **More** on the box **Filter**.
-3. Press the name **Filter** on the drawing.
-4. Drag **Bright** to about 40.
-5. Drag **Sweep** to about 50.
-6. Press the name **Envelope** under **Shape** in the same box.
-   The settings of the filter's own envelope appear.
-7. Drag **Hold** down to 0.
-8. Drag **Decay** to the left.
+1. Press the type on the line **Filter**.
+   The window of the filter opens. The filter's own envelope is a line in it.
+2. Drag **Bright** to about 40.
+3. Drag **Sweep** to about 50.
+4. Press the kind on the line **Envelope**, such as **ADSR**.
+   The window of the envelope opens.
+5. Drag **Sustain** down to 0.
+6. Drag **Decay** to the left.
    Each note of the track starts bright and turns dark.
+
+[Envelopes](envelopes.md) describes the other kinds.
 
 An LFO moves the cutoff in the same way, again and again. To connect one, press **Add** on the box **What moves what**: see [Modulation](modulation.md).
 

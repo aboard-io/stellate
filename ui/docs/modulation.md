@@ -97,12 +97,12 @@ To make a plucked sound:
    Its settings appear under the drawing.
 3. Drag **Attack** to the left.
    The note starts at once.
-4. Drag **Hold** down to 0.
+4. Drag **Sustain** down to 0.
    The note fades even while the key is held.
 5. Drag **Sweep** to the right in the box **Filter**.
    The filter opens at the start of each note and closes again.
 
-The box **Envelope** draws the same shapes, one for each voice. Drag a point of the drawing. Under **More** it has ready shapes, such as **Pluck** and **Swell**, and **Draw it in points**, which makes a line with up to 16 points.
+The box **Envelopes** has the same shapes, one for each voice, and the free one. Press the kind of one, such as **ADSR**, to choose another. There are also ready shapes, and a line that you draw with up to 16 points: see [Envelopes](envelopes.md).
 
 ## In SPL
 

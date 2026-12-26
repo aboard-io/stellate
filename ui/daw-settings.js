@@ -32,6 +32,9 @@ function one1(path, s, c, o = {}) {
   // (what bends a filter is another thing in each type, and is nothing in some)
   if (sound) { const type = deep(S(), path.slice(0, -1))['filter' + (two ? 2 : '')], n = M.FILTERS.indexOf(type) >= 0 ? M.FILTERS.indexOf(type) : type | 0; if (!M.filterUses(n, 'shape')) return null;
     return K(FB.shapeName(n), path, { max: 127, def: 64, color: c, format: FB.shapeSays(n) }); }
+  // (an envelope of points has its settings in its own window: ui/kit/envelope-box.js)
+  const own = window.S88EnvelopeBox.at(path.slice(0, -1).join('.'));
+  if (own && (k !== 'r' && window.S88EnvelopeBox.drawn(own) || !/^[adsr]$/.test(k))) return null;
   if (d.control === 'chosen') return d.values && typeof d.values[0] !== 'string' ? null : pick(label, d.choices, d.values ? d.values.indexOf(at) : at, i => put(d.values ? d.values[i] : i), path.join('.'));
   if (d.control === 'switched' && s.bool) return h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'data-k': path.join('.'), 'aria-checked': String(!!at), 'aria-label': label, onclick: () => put(at ? 0 : 1) }, h('i')), h('b', null, label));
   if (d.curve) return knob({ id: path.join('.'), k, label, about: o.about, value: T.placeAt(d, at) * 100, color: c, format: v => reads(d)(T.valueAt(d, v / 100)), set: (v, id) => edit([O.set(path, T.valueAt(d, v / 100))], label.toUpperCase(), id), done: g.paint });

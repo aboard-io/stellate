@@ -51,10 +51,9 @@ export function bands(sound) {
     return 10 * Math.log10(sum / (to - from + 1) + 1e-20);
   });
 }
-/** how loud SOUND is, MS at a time, 0 to 1 of its loudest */
+/** how loud SOUND is, MS at a time */
 export function loudness(sound, ms = 10) {
   const n = Math.round(ms / 1000 * RATE), out = [];
   for (let at = 0; at + n <= sound.length; at += n) out.push(Math.sqrt(sound.slice(at, at + n).reduce((s, v) => s + v * v, 0) / n));
-  const top = Math.max(...out, 1e-9);
-  return out.map(v => v / top);
+  return out;
 }

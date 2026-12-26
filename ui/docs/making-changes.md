@@ -67,6 +67,8 @@ To change a shape:
    Its settings appear as controls of their own, with their numbers.
 4. Press the name again to put them away.
 
+A filter and an envelope say their kind beside their name. Press it for the others: see [Filters](filters.md) and [Envelopes](envelopes.md).
+
 Use the points to find a sound by ear, and the settings when you want an exact number. With the arrow keys, Shift moves a point five times as far.
 
 ## More and Less

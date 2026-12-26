@@ -68,7 +68,7 @@ let now = null;
 function open(o) {
   close();
   const from = doc.activeElement?.dataset?.k, body = h('div', { class: 'sb-body' });
-  const el = h('section', { class: 'sb', role: 'dialog', 'aria-label': o.title, 'data-box': o.id, style: { '--c': o.color || '#555a60' } },
+  const el = h('section', { class: 'sb' + (o.wide ? ' sb-wide' : ''), role: 'dialog', 'aria-label': o.title, 'data-box': o.id, style: { '--c': o.color || '#555a60' } },
     h('header', null, h('h2', null, o.title), o.note && h('span', { class: 'sb-note' }, o.note), h('span', { class: 'sb-gap' }), ...(o.acts || []),
       h('button', { type: 'button', class: 'pl-b sb-x', 'data-k': 'shapebox.close', onclick: () => close(true) }, msg('shape-box-done'))), body);
   let due = 0;

@@ -99,6 +99,8 @@ const ONLY = [[/\.patch\.mic/, ['mics']], [/\.lfo\.N\.(pos|table)/, ['lfo']], [/
   [/\.kit\.N\.fshape/, []]];   // (a drum's: tests/browser/filter-types.mjs)
 /** what is not in these places: the name is in the menu of the track, the words are over the notes that sing them */
 const ELSEWHERE = ['tracks.T.name', 'tracks.T.lyric'];
+/** what an envelope with points has, in its window: tests/browser/envelope-kinds.mjs */
+const POINTS = /\.m?env\.(sus|ls|le|loop|inv)$/;
 
 const missing = {};
 let looked = 0;
@@ -108,7 +110,7 @@ for (const name of songs) {
   const have = new Set();
   for (const id of places) for (const k of await controls(id)) have.add(plain(k)).add(k.replace(/^(t|fd|pan|mic)\d+/, '$1T'));
   for (const k of WANT[name]) {
-    if (ELSEWHERE.includes(k) || ONLY.some(([a, where]) => a.test(k) && !where.includes(name))) continue;
+    if (ELSEWHERE.includes(k) || POINTS.test(k) || ONLY.some(([a, where]) => a.test(k) && !where.includes(name))) continue;
     ++looked;
     const also = ALSO.filter(([a]) => a.test(k)).map(([a, to]) => k.replace(a, to));
     if (![k, ...also].some(x => have.has(x))) (missing[k] ||= []).push(name || 'River');

@@ -15,7 +15,9 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`env.add`](#env-add) | Adds a point after the chosen one, 100 ms later and at the same level. |
+| [`env.beats`](#env-beats) | Puts the times of an envelope's points in the song's beats, or back in milliseconds. |
 | [`env.invert`](#env-invert) | Turns an envelope upside down, so that it falls where it rose. |
+| [`env.kind`](#env-kind) | Changes an envelope into another kind, as near to its old shape as that kind can be. |
 | [`env.le`](#env-le) | Makes the chosen point the end of the loop. |
 | [`env.loop`](#env-loop) | Sets how an envelope repeats between the start and the end of its loop. |
 | [`env.ls`](#env-ls) | Makes the chosen point the start of the loop. |
@@ -29,7 +31,7 @@ Table: Commands on this page
 | [`env.value`](#env-value) | Sets one of the four values of an envelope: attack, decay, sustain or release. |
 | [`filter.lay`](#filter-lay) | Makes the filter follow a path of the song's library: X moves the cutoff, Y the resonance and Z the envelope amount. |
 | [`filter.record`](#filter-record) | Keeps a movement of the filter as a path that loops, and routes it to the cutoff, the resonance and the envelope amount. |
-| [`filter.type`](#filter-type) | Which of the library's filters the sound goes through. |
+| [`filter.type`](#filter-type) | Chooses the type of a filter. |
 | [`filter.wander`](#filter-wander) | Makes a path that wanders slowly around the filter's settings, and routes it to the cutoff, the resonance and the envelope amount. |
 | [`lfo.delay`](#lfo-delay) | Sets how long an LFO takes to come in after a note starts. |
 | [`lfo.depth`](#lfo-depth) | Sets how much of an LFO reaches all of its routes. |
@@ -90,6 +92,40 @@ song.tracks[2].patch.ops[0].env.sus: was 1, now 2
 
 See also: [`env.remove`](cmd-modulation.md#env-remove), [`env.point`](cmd-modulation.md#env-point), [`env.pick`](cmd-modulation.md#env-pick).
 
+## env.beats
+
+```text
+env.beats where=TEXT k=WHOLE
+```
+
+Puts the times of an envelope's points in the song's beats, or back in milliseconds. At the tempo of the song it sounds the same.
+
+Table: Arguments of env.beats
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `where` | string | Yes | menv, op |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator. |
+| `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+
+Needs: an envelope with points. Changes: the envelope.
+
+Errors: `env.beats REFUSED` when the envelope has no points.
+
+```spl alone
+track.select t=2
+env.kind where="op" k=0 kind="LOOP"
+env.beats where="op" k=0
+```
+
+```result
+song.tracks[2].patch.ops[0].env.pts[0][0]: was 2, now 4
+song.tracks[2].patch.ops[0].env.pts[1][0]: was 400, now 800
+song.tracks[2].patch.ops[0].env.pts[2][0]: was 400, now 800
+song.tracks[2].patch.ops[0].env.beats: added 1
+```
+
+See also: [`env.kind`](cmd-modulation.md#env-kind).
+
 ## env.invert
 
 ```text
@@ -118,6 +154,41 @@ song.tracks[2].patch.ops[0].env.inv: added 1
 ```
 
 See also: [`env.mseg`](cmd-modulation.md#env-mseg), [`mod.amt`](cmd-modulation.md#mod-amt).
+
+## env.kind
+
+```text
+env.kind where=TEXT [k=WHOLE] kind=TEXT
+```
+
+Changes an envelope into another kind, as near to its old shape as that kind can be.
+
+Table: Arguments of env.kind
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `where` | string | Yes | menv, op, layers |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"layers"` the envelope of every operator that sounds. |
+| `k` | whole number | No |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
+| `kind` | string | Yes | ADSR, DAHDSR, AD, CURVE, LOOP, DRAWN |  | The kind: four stages, with a delay and a hold, a hit, bent, going round, or drawn. |
+
+Needs: a sound with that envelope. Changes: the envelope.
+
+Errors: `env.kind REFUSED` when the kind has no such name, or there is no such envelope.
+
+```spl alone
+track.select t=2
+env.kind where="op" k=0 kind="LOOP"
+```
+
+```result
+song.tracks[2].patch.ops[0].env.pts: added [[2,100,0],[400,30,40],[400,100,-40]]
+song.tracks[2].patch.ops[0].env.sus: added -1
+song.tracks[2].patch.ops[0].env.ls: added 0
+song.tracks[2].patch.ops[0].env.le: added 2
+and 1 more changes
+```
+
+See also: [`env.put`](cmd-modulation.md#env-put), [`env.shape`](cmd-modulation.md#env-shape).
 
 ## env.le
 
@@ -373,7 +444,7 @@ Table: Arguments of env.shape
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes | menv, op, morph |  | Whose envelope: `"menv"` is the mod envelope of the sound, `"op"` the envelope of an operator, and `"morph"` the morph envelope of an operator. |
 | `k` | whole number | Yes |  |  | The operator, 0 for A to 3 for D. The mod envelope has none, so it is not used with `"menv"`. |
-| `shape` | string | No | pluck, swell, tail30, pulse, bounce, stair |  | A ready shape: `"pluck"`, `"swell"`, `"tail30"`, `"pulse"`, `"bounce"` or `"stair"`. |
+| `shape` | string | No | pluck, swell, tail30, pulse, bounce, clap, reverse, sway, duck, stair |  | A ready shape: `"pluck"`, `"swell"`, `"tail30"`, `"pulse"`, `"bounce"`, `"clap"`, `"reverse"`, `"sway"`, `"duck"` or `"stair"`. |
 
 Needs: a sound with that envelope. Changes: the envelope.
 
@@ -522,19 +593,34 @@ See also: [`filter.wander`](cmd-modulation.md#filter-wander), [`filter.lay`](cmd
 filter.type value=WHOLE [which=WHOLE] [cut=NUMBER] [res=NUMBER] [shape=NUMBER]
 ```
 
-Which of the library's filters the sound goes through.
+Chooses the type of a filter. The cutoff, the resonance and SHAPE go where that type is heard, when they are not there already.
 
 Table: Arguments of filter.type
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
-| `which` | whole number | No |  |  |  |
-| `cut` | number | No |  |  |  |
-| `res` | number | No |  |  |  |
-| `shape` | number | No |  |  |  |
+| `value` | whole number | Yes | 0 to 40 |  | The type, by its number in the list of filters. 0 is OFF. |
+| `which` | whole number | No | 1, 2 |  | 1 is the filter of the sound, and 2 its second filter. Without it, 1. |
+| `cut` | number | No | 0 to 127 |  | The cutoff to give it. |
+| `res` | number | No | 0 to 127 |  | The resonance to give it. |
+| `shape` | number | No | 0 to 127 |  | The SHAPE to give it. |
 
-See also: [`filter.lay`](cmd-modulation.md#filter-lay), [`filter.record`](cmd-modulation.md#filter-record), [`filter.wander`](cmd-modulation.md#filter-wander).
+Needs: a track that is not AUDIO. Changes: the filter of the sound.
+
+Errors: `filter.type REFUSED` when there is no such type.
+
+```spl alone
+track.select t=2
+filter.type value=3 cut=70 res=60
+```
+
+```result
+song.tracks[2].patch.filter: was 1, now 3
+song.tracks[2].patch.cut: was 110, now 70
+song.tracks[2].patch.res: was 10, now 60
+```
+
+See also: [`env.kind`](cmd-modulation.md#env-kind).
 
 ## filter.wander
 

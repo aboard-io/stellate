@@ -55,3 +55,29 @@
   .sb-big { position: sticky; top: 0; z-index: 2; margin: 0 calc(var(--mod) * -1); padding: 0 var(--mod) var(--mod); background: var(--pl-face) } .sb-big > .rg-strip { height: 126px }
   .sb-tiles { overflow: visible; padding: 0; scroll-padding: 0 } .sb-tiles > section { scroll-margin-top: 132px } .sb-tile { scroll-margin-top: 170px }
 }
+
+/* ---- an envelope (ui/kit/envelope-box.js) */
+.pl .en-strip > .sb-head > .rg-name { padding-inline-start: calc(var(--mod) * 1.5) }
+.rg-shape .loop { fill: var(--c); opacity: .13; stroke: none } .rg-shape .up { fill: none; stroke: #8c9395; stroke-width: 1.25; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke }
+.sb-big .rg-shape i { background: #1d5bff; box-shadow: 0 0 0 2px #fff }
+.sb-big .rg-shape i.on { width: calc(var(--mod) * 3.5); height: calc(var(--mod) * 3.5); margin: 0 0 calc(var(--mod) * -1.75) calc(var(--mod) * -1.75) }
+.sb-big .rg-shape i:not(.bend) { z-index: 1 }
+.sb-big .rg-shape i.sus { border-radius: calc(var(--mod) * .5) }
+.sb-big .rg-shape i.bend { width: calc(var(--mod) * 1.75); height: calc(var(--mod) * 1.75); margin: 0 0 calc(var(--mod) * -.875) calc(var(--mod) * -.875); background: #fff; box-shadow: inset 0 0 0 2px #1d5bff; cursor: ns-resize }
+.sb-wide > .sb-body { grid-template-columns: 330px minmax(0, 1fr) }
+.en-main { min-height: 0; display: flex; flex-direction: column; padding: 2px var(--ff-pad) 0 0; gap: calc(var(--mod) * 2) } .en-main > .sb-big { flex: none }
+.en-main .sb-big > .rg-strip { height: 252px }
+.sb-pile > .sb-whole { grid-column: 1 / -1 }
+.en-shelf { min-height: 0; overflow: auto; margin: 0 -4px; padding: 0 4px var(--ff-pad); display: flex; flex-direction: column; gap: calc(var(--mod) * 2) } .en-shelf > .sb-tiles { flex: none; overflow: visible; padding: 0 }
+.en-places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mod) }
+.pl .en-places button { display: grid; justify-items: start; align-content: center; min-width: 0; min-height: 48px; padding: 4px 10px; border-radius: 6px; background: var(--pl-well); text-align: start } .en-places small { font-size: 12px; color: var(--pl-soft) }
+.en-places b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px }
+.pl .en-places button[aria-pressed=true] { background: #fff; box-shadow: inset 0 0 0 2px var(--c) }
+.en-which { display: grid; grid-template-columns: var(--tap) 1fr var(--tap); align-items: center; text-align: center } .en-which h4 { margin: 0 !important; color: var(--pl-ink) !important }
+.pl .en-step { min-height: var(--tap); padding: 0; justify-content: center }
+.en-acts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mod) } .pl .en-acts .pl-b { min-width: 0; min-height: var(--unit); padding: 0 8px; font-size: 14px; justify-content: center }
+.pl .en-acts .pl-b[aria-pressed=true] { background: var(--c); color: #fff }
+@media (max-width: 820px) {
+  .sb-wide > .sb-body { display: flex }
+  .en-main { display: contents } .en-main > .sb-big { order: -1 } .en-main .sb-big > .rg-strip { height: 190px } .en-shelf { overflow: visible }
+}

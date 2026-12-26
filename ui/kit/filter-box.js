@@ -51,8 +51,10 @@ function ofSound(path, which) {
     kept: () => ({ cut: patch()[k.cut] ?? k.free, res: patch()[k.res] ?? 0, shape: patch()[k.shape] ?? 64 }),
     cut: () => knob(msg('filter-cutoff'), k.cut, { max: 127, def: k.free }), res: () => knob(msg('filter-edge'), k.res, { max: 127, def: which === 'filter' ? 10 : 0 }),
     shaped: t => knob(shapeName(t), k.shape, { max: 127, def: D.filterStart(t).shape, format: shapeSays(t) }),
-    rest: () => [knob(msg('filter-sweep'), k.sweep, { min: -127, max: 127, def: 0, mid: true, about: msg('filter-sweep-about') }), knob(msg('filter-follow'), 'keytrack', { max: 100, def: 30, about: msg('filter-follow-about') })] };
+    rest: () => [knob(msg('filter-sweep'), k.sweep, { min: -127, max: 127, def: 0, mid: true, about: msg('filter-sweep-about') }), knob(msg('filter-follow'), 'keytrack', { max: 100, def: 30, about: msg('filter-follow-about') }), swept(at)] };
 }
+/** the envelope that Sweep opens it with */
+const swept = at => { const e = root.S88EnvelopeBox.strip({ t: at.track, pad: at.pad, which: 'menv' }); e.classList.add('sb-whole'); return e; };
 /** the one of a MULTIMODE effect: its settings go from 0 to 100, and its type is its mode */
 function ofInsert(at, path) {
   const x = () => deep(song(), path), T = M.INSERT_TYPES.find(y => y.name === 'MULTIMODE'), hear = () => { if (at.t != null && !g.playing()) g.hearSoon(at.t, at.pad); };

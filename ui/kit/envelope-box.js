@@ -1,0 +1,265 @@
+// AN ENVELOPE, wherever there is one: on its line, by its kind and its shape, and in a window where its kind is chosen and its points are
+// moved, bent, added and taken away. Which kinds there are, and what each is made of: ui/os/core/envelope-kinds.js.
+// Defines window.S88EnvelopeBox. A place is { t, pad, which }: a track, a pad of it or null, and 'layers' (the loudness of every layer
+// that sounds), 'op0' to 'op3' (of one of them) or 'menv' (what Sweep opens the filter with, and free to move anything).
+//   lend(g)               the page's helpers (ui/daw.js)
+//   at(path)              the place that the controls at PATH ('tracks.1.patch.menv', or 'env' for all layers) are of, or null
+//   strip(place, o)       its line: { label, color }. Its points are dragged there too
+//   open(place)           its window
+//   kind(place)           what says the kind and opens the window, for S88ShapeBox.headed() and line()
+//   drawn(place)          is it made of points?   places(t, pad): the envelopes of a sound, [{ which, name }]
+(function (root) {
+'use strict';
+const M = root.S88, C = root.S88C, D = root.S88D, P = root.S88Plain, B = root.S88ShapeBox, CT = root.S88Controls, U = root.S88Units, { h } = P, msg = root.S88L10n.t, NS = 'http://www.w3.org/2000/svg';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), FALL = 77, LONGEST = 30000, FREE = { a: 5, d: 300, s: 0, r: 300 };
+let g = null, count = 0;
+const lend = helpers => { g = helpers; }, gesture = () => 'envelope' + ++count, bpm = () => M.song.bpm || 120;
+
+// ================================================================== where an envelope is
+const soundOf = q => { const t = M.song.tracks[q.t]; return q.pad == null ? t?.patch : t?.kit?.[q.pad]; };
+const sounding = p => (p?.ops || []).flatMap((o, k) => (o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []));
+/** the envelopes that a place is */
+const those = q => (q.which === 'layers' ? sounding(soundOf(q)).map(k => ({ where: 'op', k })) : q.which === 'menv' ? [{ where: 'menv', k: 0 }] : [{ where: 'op', k: +q.which.slice(2) }]);
+const envAt = (q, x) => { const p = soundOf(q); return (x.where === 'menv' ? p?.menv : p?.ops?.[x.k]?.env) || (x.where === 'menv' ? FREE : null); };
+/** the one that is shown: of all layers, the first */
+const envOf = q => { const x = those(q)[0]; return x ? envAt(q, x) : null; };
+const layerName = (p, k, several, n) => { const name = root.S88SynthIcons.ofOp(p.ops[k]).name; return several ? name + ' ' + (n + 1) : name; };
+const places = (t, pad = null) => {
+  const p = soundOf({ t, pad }), l = sounding(p);
+  return [l.length > 1 && { which: 'layers', name: msg('envelope-all-layers') }, ...l.map((k, n) => ({ which: 'op' + k, name: l.length > 1 ? layerName(p, k, true, n) : msg('envelope-loudness') })), { which: 'menv', name: msg('envelope-free') }].filter(Boolean);
+};
+const at = path => {
+  if (path === 'env') return g && sounding(soundOf({ t: g.U.t, pad: null })).length ? { t: g.U.t, pad: null, which: sounding(soundOf({ t: g.U.t, pad: null })).length > 1 ? 'layers' : 'op' + sounding(soundOf({ t: g.U.t, pad: null }))[0] } : null;
+  const m = /^tracks\.(\d+)\.(?:patch|kit\.(\d+))\.(?:ops\.(\d+)\.env|(menv))$/.exec(path);
+  return m ? { t: +m[1], pad: m[2] == null ? null : +m[2], which: m[4] || 'op' + m[3] } : null;
+};
+const drawn = q => D.envKind(envOf(q)) !== 'ADSR';
+const hear = q => { if (!g.playing()) g.hearSoon(q.t, q.pad ?? undefined); };
+
+// ================================================================== changing it
+/** what NOW makes of the envelope MINE, when it made WAS of the first: the same change, not the same shape */
+function follow(mine, was, now) {
+  const next = { ...was, ...now }, a = D.envPoints(was), b = D.envPoints(next), m = D.envPoints(mine), longer = (x, from, to) => Math.round(clamp(from > 0 ? x * to / from : to, 0, LONGEST));
+  if (D.envKind(mine) !== D.envKind(was) || m.length !== a.length || a.length !== b.length) return { pts: null, sus: null, ls: null, le: null, loop: null, inv: null, beats: null, ...next };
+  const out = { ...now };
+  for (const k of ['a', 'd', 'r']) if (k in now) out[k] = longer(mine[k], was[k], now[k]);
+  if ('s' in now) out.s = clamp(mine.s + now.s - was.s, 0, 100);
+  if (now.pts) out.pts = m.map((p, i) => [longer(p[0], a[i][0], b[i][0]), clamp(p[1] + b[i][1] - a[i][1], 0, 100), b[i][2] === a[i][2] ? p[2] : b[i][2]]);
+  return out;
+}
+/** CHANGE is fields for env.put, or a function that says them of an envelope. was: what each was when the hand took hold */
+function put(q, change, merge, was = those(q).map(x => envAt(q, x))) {
+  const own = typeof change === 'function', o = { merge, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } };
+  those(q).forEach((x, i) => C.exec('env.put', { ...x, env: own ? change(was[i]) : i ? follow(was[i], was[0], change) : change }, o));
+}
+/** point I of the envelope E at TIME and LEVEL with BEND (each only if it is given); I past the last is the release */
+function moved(e, i, { time, level, bend }) {
+  const p = D.envPoints(e);
+  if (i >= p.length) return { r: Math.round(time) };
+  if (!e.pts?.length) return i ? { ...(time != null && { d: Math.min(10000, Math.round(time)) }), ...(level != null && { s: Math.round(level) }) } : { a: Math.min(10000, Math.round(time)) };
+  return { pts: p.map((x, j) => (j === i ? [Math.round(time ?? x[0]), Math.round(level ?? x[1]), Math.round(bend ?? x[2])] : x)) };
+}
+const shifted = (e, i, by) => { const f = v => (v == null || v < 0 ? v : by > 0 ? (v >= i ? v + 1 : v) : v === i ? -1 : v > i ? v - 1 : v), o = { sus: f(e.sus), ls: f(e.ls), le: f(e.le) }; return e.loop && e.loop !== 'NONE' && e.loop !== 'HOLD' && !(o.le > o.ls && o.ls >= 0) ? { ...o, loop: 'NONE' } : o; };
+const without = (e, i) => ({ pts: D.envPoints(e).filter((_, j) => j !== i), ...shifted(e, i, -1) });
+const withOne = (e, i, point, rest) => { const p = D.envPoints(e); if (rest) p[i] = rest; p.splice(i, 0, point); return { pts: p, ...shifted(e, i, 1) }; };
+const HAS = { ADSR: [1], DAHDSR: [3], AD: [], CURVE: [1] };
+/** which points go up and down in this kind */
+const lifts = (kind, i) => !HAS[kind] || HAS[kind].includes(i);
+
+// ================================================================== the picture
+/** time goes to the right, the more slowly the longer it is, or in beats. It begins again where the key goes up */
+const ways = beats => (beats ? { to: t => t / 1000, from: x => x * 1000 } : { to: t => Math.cbrt(t / 1000), from: x => x ** 3 * 1000 });
+function lay(e, span) {
+  const pts = D.envPoints(e), gate = D.envGate(e), way = ways(e.beats), last = pts.at(-1)[1], xs = [], starts = [];
+  let zero = 0, T = 0, off = -1;
+  const hold = e.beats ? Math.max(0.25, pts.reduce((n, p) => n + p[0], 0) / 1000 * 0.14) : 0.3;
+  pts.forEach((p, i) => { starts.push([zero, T]); T += p[0]; xs.push(zero + way.to(T)); if (i === gate) { off = xs[i] + hold; zero = off; T = 0; } });
+  const r = e.beats ? (e.r || 0) * bpm() / 60 : e.r || 0, end = last > 0 ? zero + way.to(T + r) : -1, whole = Math.max(xs.at(-1), off, end) * 1.03;
+  return { pts, gate, way, xs, starts, off, end, tail: [zero, T], span: span || Math.max(whole, e.beats ? 1 : 1.2) };
+}
+/** the line itself, through all its bends: [[x, y], ...], and where it only waits */
+function line(e, L) {
+  const y = v => (e.inv ? 1 - v / 100 : v / 100), out = [[0, y(0)]]; let x = 0, v = 0;
+  const leg = (x1, v1, bend) => { const n = Math.abs(bend) < 1 ? 1 : 24, x0 = x, v0 = v; for (let i = 1; i <= n; ++i) out.push([(x0 + (x1 - x0) * i / n) / L.span, y(v0 + (v1 - v0) * D.envBend(i / n, bend))]); x = x1; v = v1; };
+  L.pts.forEach((p, i) => { leg(L.xs[i], p[1], p[2]); if (i === L.gate) leg(L.off, p[1], 0); });
+  if (L.end >= 0) { const y0 = out.at(-1)[1], x0 = x; for (let i = 1; i <= 24; ++i) out.push([(x0 + (L.end - x0) * i / 24) / L.span, y0 * (1 - D.envBend(i / 24, FALL))]); }
+  return out;
+}
+const ticks = (e, L, grid) => {
+  if (e.beats) { const step = L.span > 12 ? 4 : L.span > 5 ? 1 : grid && L.span * 1000 / grid < 24 ? grid / 1000 : 0.25, l = []; for (let n = 0; n * step < (L.off < 0 ? L.span : L.off); ++n) l.push([n * step / L.span, Number.isInteger(n * step) ? String(n * step) : '']); return l; }
+  return [10, 100, 1000, 10000].map(t => [L.way.to(t) / L.span, U.ms(t)]).filter(([x]) => x < Math.min(0.96, L.off < 0 ? 1 : L.off / L.span));
+};
+/** o: { label, color, big, picked() -> which, pick(i), grid() -> ms or thousandths of a beat to snap to, menu(el, i, place) } */
+function plot(q, o) {
+  const svg = document.createElementNS(NS, 'svg'), path = c => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', c); svg.append(p); return p; };
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+  const loop = path('loop'), area = path('a'), curve = path('l'), up = path('up'), way = h('span', { class: 'rg-shape' }, svg), say = h('output');
+  const e = h('div', { class: 'rg-strip en-strip', role: 'group', 'aria-label': o.label, 'data-env': q.which }, h('button', { type: 'button', class: 'rg-name', title: o.label, 'data-k': 'env:' + q.t + '.' + (q.pad ?? '') + q.which, 'aria-haspopup': 'dialog', onclick: () => open(q) }, h('span', null, o.label)), way, say);
+  e.style.setProperty('--c', o.color || CT.HUES.time);
+  let span = 0, dots = [], rule = [];
+  const n = v => v.toFixed(2), now = () => envOf(q), kindNow = () => D.envKind(now()), grid = () => o.grid?.() || 0;
+  const time = (env, i) => { const p = D.envPoints(env); return i < p.length ? p[i][0] : env.r || 0; }, inWords = (env, t, r) => (env.beats && !r ? msg('envelope-beats', { value: U.number(t / 1000, { upTo: 2 }) }) : U.ms(t));
+  const words = i => { const env = now(), p = D.envPoints(env), kind = D.envKind(env); return i >= p.length ? inWords(env, env.r || 0, true) : inWords(env, p[i][0]) + (lifts(kind, i) ? ', ' + U.percent(p[i][1]) : ''); };
+  const nameOf = i => { const env = now(), l = D.envPoints(env), s = STAGES[D.envKind(env)]; return i >= l.length ? msg('envelope-release') : s ? s[i].map(k => msg('envelope-' + k)).join(', ') : msg('envelope-point', { index: i + 1 }); };
+  const bendWords = i => msg('envelope-bend-of', { name: nameOf(i) });
+  function draw() {
+    const env = now(); if (!env) return;
+    const L = lay(env, span), pts = line(env, L), d = pts.map(([x, y], i) => (i ? 'L' : 'M') + n(x * 100) + ' ' + n(100 - y * 100)).join(''), turning = env.loop === 'REPEAT' || env.loop === 'ALTERNATE';
+    curve.setAttribute('d', d); area.setAttribute('d', d + 'L' + n(pts.at(-1)[0] * 100) + ' 100L0 100Z');
+    up.setAttribute('d', L.off >= 0 ? 'M' + n(L.off / L.span * 100) + ' 0V100' : '');
+    loop.setAttribute('d', turning && env.le > env.ls ? 'M' + n(L.xs[env.ls] / L.span * 100) + ' 0H' + n(L.xs[env.le] / L.span * 100) + 'V100H' + n(L.xs[env.ls] / L.span * 100) + 'Z' : '');
+    if (o.big) {
+      // (a word that would run into the last one is left out)
+      const room = 62 / (way.clientWidth || 700); let said = -1; rule.forEach(x => x.remove());
+      rule = ticks(env, L, grid()).map(([x, w]) => { const fits = w && x - said > room; if (fits) said = x; return h('s', { 'data-n': fits ? w : '', style: { left: x * 100 + '%' } }); }); way.prepend(...rule);
+    }
+    const kind = D.envKind(env), want = [], y = v => (env.inv ? 1 - v / 100 : v / 100);
+    L.pts.forEach((p, i) => want.push({ i, x: L.xs[i], y: y(p[1]), sus: i === L.gate && !turning }));
+    if (L.end >= 0) want.push({ i: L.pts.length, x: L.end, y: 0 });
+    if (o.big && kind !== 'ADSR') L.pts.forEach((p, i) => { const from = i ? L.pts[i - 1][1] : 0, x0 = i ? (i - 1 === L.gate ? L.off : L.xs[i - 1]) : 0; if (from === p[1]) return;
+      const x = (x0 + L.xs[i]) / 2, at = y(from + (p[1] - from) * D.envBend(0.5, p[2]));
+      // (a ring needs room beside the points at both ends, or a finger takes the wrong one)
+      const wide = way.clientWidth || 700, high = way.clientHeight || 200, far = (px, v) => Math.hypot((x - px) / L.span * wide, (at - y(v)) * high);
+      if (Math.min(far(x0, from), far(L.xs[i], p[1])) > 18) want.push({ i, bend: true, x, y: at });
+    });
+    // (on a line there is room for a few to take hold of)
+    if (!o.big && want.length > 5) want.length = 0;
+    if (dots.length !== want.length || dots.some((x, i) => !!x.q.bend !== !!want[i].bend)) { const had = dots.findIndex(x => x.el === document.activeElement); dots.forEach(x => x.el.remove()); dots = want.map(w => handle(w)); way.append(...dots.map(x => x.el)); if (had >= 0) dots[Math.min(had, dots.length - 1)].el.focus({ preventScroll: true }); }
+    dots.forEach((x, j) => { x.q = want[j]; const { el, q: w } = x; el.style.left = n(clamp(w.x / L.span, 0, 1) * 100) + '%'; el.style.bottom = n(w.y * 100) + '%'; el.classList.toggle('sus', !!w.sus); el.classList.toggle('on', !w.bend && !!o.picked && o.picked() === w.i && w.i < L.pts.length); tell(x); });
+  }
+  function tell({ el, q: w }) {
+    const env = now(), p = D.envPoints(env), label = w.bend ? bendWords(w.i) : nameOf(w.i), text = w.bend ? String(p[w.i][2]) : words(w.i);
+    const [lo, hi, v] = w.bend ? [-100, 100, p[w.i][2]] : [0, LONGEST, time(env, w.i)];
+    for (const [k, x] of [['aria-label', label], ['aria-valuetext', text], ['aria-valuemin', lo], ['aria-valuemax', hi], ['aria-valuenow', v]]) el.setAttribute(k, x);
+    el.title = label; return text;
+  }
+  /** T, snapped: the point lies on the grid, and not only its leg */
+  const snapped = (L, i, t, free) => { const step = free ? 0 : grid(); if (!step) return t; const T = i < L.pts.length ? L.starts[i][1] : 0; return Math.max(0, Math.round((T + t) / step) * step - T); };
+  function handle(w) {
+    const el = h('i', { role: 'slider', tabindex: 0, class: w.bend ? 'bend' : null, 'data-point': (w.bend ? 'bend' : '') + w.i, 'data-k': o.big ? 'env.' + (w.bend ? 'bend' : 'point') + w.i : null }), me = { el, q: w };
+    const begin = ev => {
+      if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true });
+      const id = gesture(), i = me.q.i, was = those(q).map(x => envAt(q, x)), e0 = was[0], L = lay(e0), kind = D.envKind(e0), box = way.getBoundingClientRect(), from = { x: ev.clientX, y: ev.clientY }, p = L.pts[i], tall = Math.max(110, box.height);
+      if (!me.q.bend) o.pick?.(i); span = L.span * (i >= L.pts.length - 1 || L.gate === i ? 1.25 : 1);
+      const move = to => {
+        const k = to.shiftKey ? 0.2 : 1, dx = (to.clientX - from.x) / Math.max(40, box.width) * span * k, dy = (from.y - to.clientY) / tall * 100 * k * (e0.inv ? -1 : 1);
+        if (me.q.bend) { const rise = p[1] >= (i ? L.pts[i - 1][1] : 0); put(q, moved(e0, i, { bend: clamp(Math.round(p[2] + dy * 2 * (rise ? 1 : -1)), -100, 100) }), id, was); }
+        else {
+          const [zero, T] = i < L.pts.length ? L.starts[i] : L.tail, x = (i < L.pts.length ? L.xs[i] : L.end) + dx, r = i >= L.pts.length;
+          let t = Math.max(0, L.way.from(Math.max(0, x - zero)) - T); if (r && e0.beats) t = t * 60 / bpm();
+          // (of a drawing the point after it stays where it is)
+          const next = !HAS[kind] && kind !== 'ADSR' && i + 1 < L.pts.length && i !== L.gate ? L.pts[i + 1][0] : null, room = next == null ? LONGEST : p[0] + next;
+          t = clamp(r ? t : snapped(L, i, t, to.altKey), 0, Math.min(room, kind === 'ADSR' && !r ? 10000 : LONGEST));
+          let level = r || !lifts(kind, i) ? null : clamp(p[1] + dy, 0, 100); if (level != null && grid() && !to.altKey) level = Math.round(level / 5) * 5;
+          const change = moved(e0, i, { time: t, level }); if (next != null) change.pts[i + 1] = [Math.round(room - t), L.pts[i + 1][1], L.pts[i + 1][2]];
+          put(q, change, id, was);
+        }
+        draw(); say.textContent = tell(me);
+      };
+      const end = () => { P.dragging = false; span = 0; e.classList.remove('turning'); say.textContent = ''; draw(); hear(q); o.done?.(); };
+      if (!root.S88Hold.start(ev, { move, end, cancel: end })) { span = 0; return; }
+      P.dragging = true; e.classList.add('turning'); draw(); say.textContent = tell(me);
+    };
+    root.S88Hold.over(el, begin, () => { if (!me.q.bend) { o.pick?.(me.q.i); draw(); o.done?.(); } });
+    if (o.menu) { root.S88Hold.rests(el, () => { if (!me.q.bend) o.pick?.(me.q.i); draw(); o.menu(el, me.q.i, me.q.bend); }); el.addEventListener('contextmenu', ev => ev.stopPropagation()); }
+    el.addEventListener('focus', () => { if (!me.q.bend && !P.dragging && o.picked && o.picked() !== me.q.i) { o.pick(me.q.i); draw(); o.done?.(); } });
+    el.addEventListener('dblclick', ev => { ev.stopPropagation(); if (me.q.bend) { put(q, moved(now(), me.q.i, { bend: 0 })); draw(); hear(q); } else if (o.remove) o.remove(me.q.i); });
+    el.addEventListener('keydown', ev => {
+      const i = me.q.i, env = now(), p = D.envPoints(env)[i], kind = D.envKind(env), dir = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[ev.key], far = ev.shiftKey ? 5 : 1;
+      if (o.remove && (ev.key === 'Delete' || ev.key === 'Backspace') && !me.q.bend) { ev.preventDefault(); ev.stopPropagation(); return o.remove(i); }
+      if (o.menu && (ev.key === 'ContextMenu' || ev.key === 'F10' && ev.shiftKey || ev.key === 'Enter')) { ev.preventDefault(); ev.stopPropagation(); return o.menu(el, i, me.q.bend); }
+      if (!dir) return; ev.preventDefault(); ev.stopPropagation();
+      if (me.q.bend) put(q, moved(env, i, { bend: clamp(p[2] + (dir[0] || dir[1]) * 4 * far, -100, 100) }), 'key:bend' + i);
+      else if (dir[0]) { const t = time(env, i), step = i < D.envPoints(env).length && grid() || Math.max(1, t * 0.04); put(q, moved(env, i, { time: clamp(t + dir[0] * step * far, 0, LONGEST) }), 'key:time' + i); }
+      else if (p && lifts(kind, i)) put(q, moved(env, i, { level: clamp(p[1] + dir[1] * far, 0, 100) }), 'key:level' + i);
+      draw(); say.textContent = tell(me); hear(q); o.done?.();
+    });
+    return me;
+  }
+  // ---- on the line between the points: a press and a drag bend it, a double click puts a point there, and so does the menu
+  if (o.big) {
+    const where = ev => { const r = way.getBoundingClientRect(), L = lay(now()), x = clamp((ev.clientX - r.left) / r.width, 0, 1) * L.span, v = clamp(1 - (ev.clientY - r.top) / r.height, 0, 1) * 100, i = L.xs.findIndex((a, j) => x < a && (j - 1 !== L.gate || x > L.off)); return { L, x, v: Math.round(now().inv ? 100 - v : v), i: i < 0 ? L.pts.length : i }; };
+    e.addAt = ev => {
+      const { L, x, v, i } = where(ev), env = now(); if (L.pts.length >= M.MSEG_MAX || !env.pts?.length || L.gate >= 0 && i === L.gate + 1 && x < L.off || L.gate === L.pts.length - 1 && i > L.gate) return false;
+      const [zero, T] = L.starts[i] || L.tail, t = Math.round(snapped(L, Math.min(i, L.pts.length - 1), Math.max(0, L.way.from(Math.max(0, x - zero)) - T), false)), next = L.pts[i];
+      put(q, withOne(env, i, [t, v, 0], next && [Math.max(0, next[0] - t), next[1], next[2]]), gesture()); o.pick(i); draw(); hear(q); o.done?.(); return true;
+    };
+    way.addEventListener('dblclick', ev => { if (ev.target.closest('i')) return; ev.preventDefault(); e.addAt(ev); });
+    let last = null; way.addEventListener('pointerdown', ev => { last = ev; }, true);
+    root.S88Hold.rests(way, () => { if (last && !last.target.closest('i')) o.menuAt(way, last); }); way.addEventListener('contextmenu', ev => ev.stopPropagation());
+  }
+  e.redraw = draw; e.rise = v => { e.style.setProperty('--rise', v); e.classList.toggle('tall', v > 2); return e; };
+  draw(); return e;
+}
+/** what each point of a kind is called */
+const STAGES = { ADSR: [['attack'], ['decay', 'sustain']], DAHDSR: [['delay'], ['attack'], ['hold'], ['decay', 'sustain']], AD: [['attack'], ['decay']], CURVE: [['attack'], ['decay', 'sustain']] };
+
+const kindName = k => msg('envelope-kind-' + k.toLowerCase());
+const kind = q => ({ word: kindName(D.envKind(envOf(q))), label: msg('envelope-choose', { now: kindName(D.envKind(envOf(q))) }), id: 'envkind:' + q.t + '.' + (q.pad ?? '') + q.which, open: () => open(q) });
+const strip = (q, o = {}) => B.headed(plot(q, { label: msg('envelope-title'), ...o }), kind(q));
+
+// ================================================================== the window
+const small = e => { const L = lay(e); return line(e, L); };
+const POSE = { a: 60, d: 260, s: 55, r: 300 };
+let shapes = null;
+const kinds = () => [{ id: 'kinds', name: msg('envelope-kinds'), items: D.ENV_KINDS.map(k => ({ id: k, name: kindName(k), about: msg('envelope-about-' + k.toLowerCase()), points: small(k === 'DRAWN' ? { r: 200, pts: [[40, 90, 0], [120, 30, 50], [160, 75, -30], [200, 40, 40]], sus: 3 } : k === 'DAHDSR' ? { r: 300, pts: [[60, 0, 0], [80, 100, 0], [260, 100, 0], [500, 50, FALL]], sus: 3 } : k === 'CURVE' ? { r: 300, pts: [[160, 100, -60], [400, 45, 90]], sus: 1 } : { ...POSE, ...clean(D.envAs(POSE, k)) }) })) }];
+const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null));
+const starts = () => (shapes ||= [{ id: 'starts', name: msg('envelope-starts'), items: Object.entries(root.S88App.MSEG_SHAPES).map(([k, e]) => ({ id: k, name: msg('envelope-start-' + k), about: msg('envelope-start-about-' + k), points: small(e) })) }]);
+const LOOPS = ['NONE', 'REPEAT', 'ALTERNATE', 'HOLD'], GRIDS = { beats: [0, 1000, 500, 1000 / 3, 250, 500 / 3, 125], ms: [0, 10, 50, 100] };
+const snap = { beats: 250, ms: 0 };
+
+function open(q0) {
+  let q = q0, picked = 0, shelf = null; const mark = gesture(), kept = new Map(), all = () => places(q.t, q.pad), title = soundOf(q);
+  const back = document.activeElement?.closest?.('[data-k]')?.dataset.k;
+  const env = () => envOf(q), change = (c, id) => { put(q, c, id || gesture()); hear(q); }, box = () => B.now;
+  const choose = kindNow => {
+    const was = env(), from = D.envKind(was), key = k => q.which + ':' + k; if (from === kindNow) return hear(q);
+    kept.set(key(from), those(q).map(x => envAt(q, x))); const had = kept.get(key(kindNow));
+    // (a kind that was left has what it was left with)
+    if (had) those(q).forEach((x, i) => C.exec('env.put', { ...x, env: { pts: null, sus: null, ls: null, le: null, loop: null, inv: null, beats: null, ...had[i] } }, { merge: mark, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } }));
+    else C.exec('env.kind', { ...(q.which === 'layers' ? { where: 'layers' } : those(q)[0]), kind: kindNow }, { merge: mark, at: { track: q.t, ...(q.pad != null && { pad: q.pad }) } });
+    picked = 0; hear(q); g.paint();
+  };
+  const start = name => { const e = root.S88App.MSEG_SHAPES[name]; picked = 0; put(q, () => ({ pts: null, sus: null, ls: null, le: null, loop: null, inv: null, beats: null, ...JSON.parse(JSON.stringify(e)) }), mark); hear(q); g.paint(); };
+  const startNow = () => { const e = env(); return Object.entries(root.S88App.MSEG_SHAPES).find(([, x]) => JSON.stringify(x.pts) === JSON.stringify(e?.pts))?.[0]; };
+  const remove = i => { const e = env(); if (!e.pts || i >= e.pts.length || e.pts.length < 2) return; change(e2 => without(e2, Math.min(i, e2.pts.length - 1))); picked = Math.max(0, Math.min(i, e.pts.length - 2)); box()?.show(); };
+  const addAfter = i => { const e = env(), p = D.envPoints(e), next = p[i + 1], t = next ? Math.round(next[0] / 2) : e.beats ? 500 : 150; change(withOne(e, i + 1, [t, next ? Math.round((p[i][1] + next[1]) / 2) : Math.round(p[i][1] / 2), 0], next && [next[0] - t, next[1], next[2]])); picked = i + 1; box()?.show(); };
+  const loopTo = (e, k, i) => { const other = k === 'ls' ? 'le' : 'ls', o = { [k]: i, [other]: e[other] ?? -1, loop: !e.loop || e.loop === 'NONE' || e.loop === 'HOLD' ? 'REPEAT' : e.loop }; if (o.ls < 0) o.ls = 0; if (o.le < 0) o.le = e.pts.length - 1; if (o.le <= o.ls) { if (k === 'ls') o.le = e.pts.length - 1; else o.ls = 0; } return o.le > o.ls ? o : {}; };
+  const marks = (i, e) => { const turning = e.loop === 'REPEAT' || e.loop === 'ALTERNATE', n = e.pts.length; return [
+    { id: 'sus', label: msg('envelope-wait-here'), on: !turning && e.sus === i, go: () => change(e.sus === i && !turning ? { sus: -1 } : { sus: i, loop: 'NONE', ls: -1, le: -1 }) },
+    { id: 'ls', label: msg('envelope-loop-from'), on: turning && e.ls === i, off: i >= n - 1, go: () => change(turning && e.ls === i ? { loop: 'NONE', ls: -1, le: -1 } : loopTo(e, 'ls', i)) },
+    { id: 'le', label: msg('envelope-loop-to'), on: turning && e.le === i, off: i < 1, go: () => change(turning && e.le === i ? { loop: 'NONE', ls: -1, le: -1 } : loopTo(e, 'le', i)) }]; };
+  const menu = (el, i, bend) => { const e = env(), pts = e.pts?.length, then = f => () => { f(); box()?.show(); };
+    if (!pts || i >= pts) return;
+    P.menu(el, [{ head: msg('envelope-point', { index: i + 1 }) }, ...marks(i, e).map(m => ({ ...m, on: m.on || null, go: then(m.go) })), '-', { label: msg('envelope-straight'), off: !e.pts[i][2], go: then(() => change(moved(e, i, { bend: 0 }))) }, !bend && { label: msg('envelope-add'), off: pts >= M.MSEG_MAX, go: () => addAfter(i) }, !bend && { label: msg('envelope-remove'), bad: true, off: pts < 2, go: () => remove(i) }].filter(Boolean), { label: msg('envelope-point', { index: i + 1 }) }); };
+  const toggle = (label, id, on, go) => h('div', { class: 'fld' }, h('button', { type: 'button', class: 'sw', role: 'switch', 'data-k': 'env.' + id, 'aria-checked': String(!!on), 'aria-label': label, onclick: go }, h('i')), h('b', null, label));
+  const wide = e => { e.classList.add('sb-whole'); return e; }, list = (label, id, names, now, go) => h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'aria-label': label, 'data-k': 'env.' + id, onchange: e => go(e.target.selectedIndex) }, names.map((n, i) => h('option', { selected: i === now }, n))), h('b', null, label));
+  B.window({ id: 'envelope', title: msg('envelope-title'), note: q.pad == null ? g.nice(title?.name && title.name !== 'INIT' ? title.name : M.song.tracks[q.t].name) : g.padsOf(M.song.tracks[q.t])[q.pad], color: CT.HUES.time, back, wide: true, gone: () => !env(),
+    draw(body, me) {
+      const e = env(), kindNow = D.envKind(e), pts = D.envPoints(e), free = !HAS[kindNow] && kindNow !== 'ADSR', n = pts.length; picked = clamp(picked, 0, free ? n - 1 : n);
+      const big = plot(q, { label: msg('envelope-title'), big: true, picked: free ? () => picked : null, pick: i => { picked = Math.min(i, n - 1); }, grid: () => (e.pts?.length ? snap[env().beats ? 'beats' : 'ms'] : 0), done: () => me.show(), ...(free && { menu, remove, menuAt: (el, ev) => P.menu({ getBoundingClientRect: () => ({ left: ev.clientX, right: ev.clientX, top: ev.clientY, bottom: ev.clientY }), isConnected: true, focus() {} }, [{ label: msg('envelope-add-here'), off: n >= M.MSEG_MAX, go: () => big.addAt(ev) }], { label: msg('envelope-title') }) }), ...(!free && { menuAt() {} }) });
+      // ---- its settings. A time is turned as a cube, so that a short one can be set
+      const was = those(q).map(x => envAt(q, x)), path = i => ['envelope', q.which, i].join('.');
+      const setting = (key, label, value, make, o = {}) => { const time = o.time, top = o.max || LONGEST, to = v => (time ? Math.cbrt(clamp(v / top, 0, 1)) * 100 : v), from = v => (time ? Math.round((v / 100) ** 3 * top) : v);
+        const c = CT.control({ id: path(key), k: key, label, hue: 'time', color: CT.HUES.time, min: time ? 0 : o.min ?? 0, max: 100, value: to(value()), mid: o.mid, def: o.def, format: v => (time ? (o.beats ? msg('envelope-beats', { value: U.number(from(v) / 1000, { upTo: 2 }) }) : U.ms(from(v))) : o.min < 0 ? U.number(v, { upTo: 0 }) : U.percent(v)), set: (v, id) => { put(q, make(from(v)), id, was); big.redraw(); }, done: () => { hear(q); me.show(); } }); c.stand?.(false); return c; };
+      const time = (i, label) => setting(label + i, msg('envelope-' + label), () => pts[i][0], v => moved(e, i, { time: v }), { time: true, max: e.pts?.length ? LONGEST : 10000, beats: e.beats }), level = (i, label) => setting(label + i, msg('envelope-' + label), () => pts[i][1], v => moved(e, i, { level: v })), bend = (i, label) => setting('bend' + i, msg(label), () => pts[i][2], v => moved(e, i, { bend: v }), { min: -100, mid: true, def: 0 });
+      const release = D.envGate(e) === n - 1 || pts[n - 1][1] > 0 ? setting('release', msg('envelope-release'), () => e.r ?? 300, v => ({ r: v }), { time: true }) : null, pile = l => h('div', { class: 'rg-pile sb-pile' }, l.filter(Boolean));
+      const own = { ADSR: () => [time(0, 'attack'), time(1, 'decay'), level(1, 'sustain'), release], DAHDSR: () => [time(0, 'delay'), time(1, 'attack'), time(2, 'hold'), time(3, 'decay'), level(3, 'sustain'), release],
+        AD: () => [time(0, 'attack'), time(1, 'decay'), bend(0, 'envelope-attack-bend'), bend(1, 'envelope-decay-bend')], CURVE: () => [time(0, 'attack'), time(1, 'decay'), level(1, 'sustain'), release, bend(0, 'envelope-attack-bend'), bend(1, 'envelope-decay-bend')] }[kindNow];
+      const step = d => h('button', { type: 'button', class: 'pl-b en-step', 'data-k': 'env.step' + (d < 0 ? 'before' : 'after'), 'aria-label': msg(d < 0 ? 'envelope-point-before' : 'envelope-point-after'), disabled: picked + d < 0 || picked + d >= n, onclick: () => { picked += d; me.show(); } }, P.icon(d < 0 ? 'back1' : 'fwd', 14));
+      const act = (label, id, go, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'env.' + id, 'aria-pressed': o.on == null ? null : String(!!o.on), disabled: o.off, onclick: () => { go(); me.show(); } }, label);
+      const point = free && [h('div', { class: 'en-which' }, step(-1), h('h4', { 'aria-live': 'polite' }, msg('envelope-point-of', { index: picked + 1, count: n })), step(1)), pile([time(picked, 'time'), level(picked, 'level'), bend(picked, 'envelope-bend')]),
+        h('div', { class: 'en-acts' }, marks(picked, e).map(m => act(m.label, m.id, m.go, m)), act(msg('envelope-add'), 'add', () => addAfter(picked), { off: n >= M.MSEG_MAX }), act(msg('envelope-remove'), 'remove', () => remove(picked), { off: n < 2 }))];
+      const G = e.beats ? 'beats' : 'ms', gridName = v => (!v ? msg('envelope-grid-off') : e.beats ? { 1000: '1/4', 500: '1/8', 250: '1/16', 125: '1/32' }[v] || (v > 200 ? '1/8T' : '1/16T') : U.ms(v));
+      const whole = e.pts?.length ? pile([free && release, free && wide(list(msg('envelope-loop'), 'loop', LOOPS.map(l => msg('envelope-loop-' + l.toLowerCase())), Math.max(0, LOOPS.indexOf(e.loop || 'NONE')), i => { const L = LOOPS[i]; change(L === 'REPEAT' || L === 'ALTERNATE' ? { ...loopTo({ ...e, loop: L }, 'ls', Math.max(0, e.ls ?? 0)), loop: L } : { loop: L, ls: -1, le: -1, ...(L === 'NONE' && !(e.sus >= 0) && { sus: e.le >= 0 ? e.le : -1 }) }); })),
+        toggle(msg('envelope-in-beats'), 'beats', e.beats, () => change(x => D.envInBeats(x, !e.beats, bpm()))), list(msg('envelope-grid'), 'grid', GRIDS[G].map(gridName), Math.max(0, GRIDS[G].indexOf(snap[G])), i => { snap[G] = GRIDS[G][i]; me.show(); }), toggle(msg('envelope-upside-down'), 'inv', e.inv, () => change({ inv: e.inv ? null : 1 }))]) : null;
+      const which = all(), side = h('div', { class: 'sb-side' },
+        which.length > 1 && h('div', { class: 'en-places', role: 'group', 'aria-label': msg('envelope-which') }, which.map(w => h('button', { type: 'button', 'aria-pressed': String(w.which === q.which), 'data-k': 'envplace.' + w.which, onclick: () => { q = { ...q, which: w.which }; picked = 0; me.show(); } }, h('b', null, w.name), h('small', null, kindName(D.envKind(envOf({ ...q, which: w.which }))))))),
+        q.which === 'menv' && !(soundOf(q).fenv || soundOf(q).fenv2 || (soundOf(q).mod || []).some(r => M.MOD_SRCS[r?.src] === 'MOD ENV' && r.amt)) && h('p', { class: 'sb-say' }, msg('envelope-free-idle')),
+        own && pile(own()), point, whole);
+      if (!shelf) { shelf = B.tiles({ id: 'envelopekind', label: msg('envelope-kinds'), groups: kinds(), now: () => D.envKind(env()), pick: choose }); shelf.more = B.tiles({ id: 'envelopestart', label: msg('envelope-starts'), groups: starts(), now: startNow, pick: start }); body.replaceChildren(side, h('div', { class: 'en-main' }, h('div', { class: 'sb-big' }, big), h('div', { class: 'en-shelf' }, shelf, shelf.more))); }
+      else { body.firstChild.replaceWith(side); body.querySelector('.sb-big').replaceChildren(big); shelf.show(); shelf.more.show(); }
+    } });
+}
+root.S88EnvelopeBox = { lend, at, strip, open, kind, drawn, places, get ready() { return !!g; } };
+})(typeof window !== 'undefined' ? window : globalThis);

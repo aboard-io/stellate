@@ -61,7 +61,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Ducking | Lowering one sound while another plays. [Mixing](mixing.md#lowering-one-track-when-another-plays) |
 | Duty cycle | The part of its period for which a pulse wave is high. It changes the tone. |
 | Editor | The area under the song, with a tab for each kind of work. On a phone it fills the screen. [The window](studio-window.md#the-editor) |
-| Envelope | The course of a level or another value during a note. [The sound of a track](sound.md#shaping-a-note-with-an-envelope) |
+| Envelope | The course of a level or another value during a note. [Envelopes](envelopes.md) |
 | Equaliser, EQ | A set of filters that raise or lower parts of the sound. [Mixing](mixing.md#using-the-equaliser) |
 | Euclidean rhythm | A number of hits spread as evenly as possible over a number of steps. [Rhythm](rhythm.md#making-a-euclidean-rhythm) |
 | Fader | A control that slides, on drawn hardware and on MIDI controllers. The level of a track is its setting **Volume**. |

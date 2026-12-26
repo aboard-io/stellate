@@ -368,6 +368,7 @@ const playedSong = (/** @type {any} */ whole) => {
     whole = { ...whole, tempo:[{ bar:0, bpm:whole.bpm }] };
   }
   if (M.playFrozen) whole = M.playFrozen(whole);
+  if (/** @type {any} */ (M).envPlayed) whole = /** @type {any} */ (M).envPlayed(whole); // (an envelope in beats: os/core/envelope-kinds.js)
   const H = /** @type {any} */ (M).hosts;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
   const s = whole?.labs ? { ...whole } : whole; if (whole?.labs) delete s.labs;

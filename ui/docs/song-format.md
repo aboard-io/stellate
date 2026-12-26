@@ -553,6 +553,7 @@ An operator has an amplitude envelope in `env`, and a patch has a modulation env
 | `le` | whole number, -1 to 15 | -1 | The last point of the loop. -1 is none |
 | `loop` | NONE, REPEAT, ALTERNATE, HOLD | `NONE` | How the loop runs. REPEAT goes back at once, ALTERNATE goes back and forth, HOLD runs through and stays on the last point |
 | `inv` | 0 or 1 | 0 | Turns the envelope upside down |
+| `beats` | 0 or 1 | 0 | Makes the times of the points thousandths of a beat instead of milliseconds |
 
 ### LFO
 

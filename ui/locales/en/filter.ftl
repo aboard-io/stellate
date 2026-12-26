@@ -1,4 +1,4 @@
-### Filters and envelopes: the names of their kinds, and the windows they are chosen in
+### Filters: the names of their types, and the window they are chosen in
 ###
 ### In these messages:
 ### note  a musical note, never a remark
