@@ -507,7 +507,6 @@ Table: Things to play or to turn
 | **Steel tongues** | Drag a finger over them, play the keys, or tie a belt to the arm. Marbles that fall on them make them ring too. |
 | **Spring drum** | Drag the spring out and let it go, and it thunders. Drag up to close a hand round the spring. Every knock on the table is thunder in it. |
 | **Pendulum** | Its bob strikes what stands on either side. Drag sideways for how wide it swings. Set two of them free on one table, and they come to swing together. |
-| **Rubbed drum** | A crank draws a wet cloth along a stick, and the drum speaks. Drag up to press the skin with a thumb: the note rises. |
 
 Three machines to take apart:
 

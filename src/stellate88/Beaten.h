@@ -3,7 +3,9 @@
 // what they are: a TIN, a thin steel can whose wall bends in rings of three and more waves (its lowest rings are not in tune
 // with one another, and it is soft, so they die in a tenth of a second); and a pair of WOODEN HANDS, flat boards that shut
 // the air between them, three meetings of the boards within a few milliseconds.
-// What falls is never the same twice: how hard, where, and how stiff the felt is that time come from the stroke's own number.
+// What falls is never the same twice. Who lets it fall may say how and where (Fall): a peg always drops it on the same place.
+// Beside that it is a little off each time, by the stroke's own number; what still rings is struck as it moves; and the hammer
+// comes up off it and falls once more by itself, which is a second, small blow on what it has just set going.
 #pragma once
 #include "Struck.h"
 
@@ -23,22 +25,23 @@ struct Object {
     int also = -9;       // a second skin struck with it: the hammer's own knock, the loose lid (-9: none)
     float alsoGain = 0, alsoSemis = 0;
     float loose = 0.2f;  // how much its dense part differs from blow to blow: wires lie on a snare as they please
+    float back = 0;      // with how much of its speed the hammer comes up again
 };
 inline const Object& objectOf(int k) {
     static const Object LIST[WHATS] = {
-        { 9, 1.95f, 0, 0.72f, 0, 0.47f, 0.42f, 36, 0.05f, true, 28, 0.55f, -5 },
-        { 11, 0.50f, -2, 0.52f, 0.06f, 0.44f, 0.46f, 38, 0.02f, true, 15, 0.05f, -5, 0.5f },
+        { 9, 1.95f, 0, 0.72f, 0, 0.47f, 0.42f, 36, 0.05f, true, 28, 0.55f, -5, 0.2f, 0.17f },
+        { 11, 0.50f, -2, 0.52f, 0.06f, 0.44f, 0.46f, 38, 0.02f, true, 15, 0.05f, -5, 0.5f, 0.22f },
         { -2, 0.28f, 0, 0.5f, 0, 0.5f, 0.4f, 39, 0, false },
         { 16, 1.9f, 0, 0.42f, 0, 0.55f, 0.42f, 42, 0, false },
         { 17, 0.78f, -1, 0.40f, 0, 0.47f, 0.3f, 46, 0, false, 15, 0.05f, -3, 0.35f },
-        { 29, 0.72f, 0, 0.5f, 0, 0.58f, 0.42f, 45, 0.02f, true, 15, 0.07f, -7 },
-        { 24, 0.8f, -5, 0.45f, 0, 0.5f, 0.35f, 76, 0, false },
-        { -1, 0.17f, 0, 0.5f, 0, 0.5f, 0.45f, 56, 0, false, 49, 0.5f, -3 },
-        { 25, 0.9f, -4, 0.45f, 0, 0.42f, 0.4f, 67, 0, false, 15, 0.10f, -5 },
-        { 50, 1.2f, 0, 0.45f, 0, 0.52f, 0.4f, 12, 0, false, 15, 0.13f, -9 },
+        { 29, 0.72f, 0, 0.5f, 0, 0.58f, 0.42f, 45, 0.02f, true, 15, 0.07f, -7, 0.2f, 0.24f },
+        { 24, 0.8f, -5, 0.45f, 0, 0.5f, 0.35f, 76, 0, false, -9, 0, 0, 0.2f, 0.26f },
+        { -1, 0.17f, 0, 0.5f, 0, 0.5f, 0.45f, 56, 0, false, 49, 0.5f, -3, 0.2f, 0.24f },
+        { 25, 0.9f, -4, 0.45f, 0, 0.42f, 0.4f, 67, 0, false, 15, 0.10f, -5, 0.2f, 0.18f },
+        { 50, 1.2f, 0, 0.45f, 0, 0.52f, 0.4f, 12, 0, false, 15, 0.13f, -9, 0.2f, 0.18f },
         { 6, 1.25f, 0, 0.5f, 0, 0.5f, 0.5f, 82, 0, false },
         { 7, 1.2f, -2, 0.45f, 0, 0.55f, 0.45f, 54, 0, false },
-        { 22, 0.8f, -4, 0.5f, 0.2f, 0.5f, 0.5f, 77, 0.3f, false, 15, 0.12f, -8 }, // (and the table's own wood sounds with it, Tabletop.cpp)
+        { 22, 0.8f, -4, 0.5f, 0.2f, 0.5f, 0.5f, 77, 0.3f, false, 15, 0.12f, -8, 0.2f, 0.24f }, // (and the table's own wood sounds with it, Tabletop.cpp)
     };
     return LIST[k < 0 || k >= WHATS ? 0 : k];
 }
@@ -88,8 +91,11 @@ inline const struck::Skin& skinOf(const Object& o) {
     return SKINS.of[&o - &objectOf(0)];
 }
 
-// one object and what still rings of it: a new blow is on a fresh place in it, and stills most of what the last one left, as a
-// skin does that is pushed again. So what a stroke is does not hang on what was played before it
+// how it falls this time, beside how hard: where (0 its middle, 1 its edge), how hard a face it has, how much it comes up again. -1..1 each
+struct Fall { float where = 0, face = 0, back = 0; };
+
+// one object and what still rings of it. A new blow comes on a skin that is moving, so what the last one left goes on under it, a
+// little stilled by the hammer's head, and adds to the new or takes from it as they meet; what the one before that left is stilled
 struct Body {
     static constexpr int VOICES = 3;
     static constexpr int ALL = VOICES + 2; // (and two for what strikes with it)
@@ -98,24 +104,25 @@ struct Body {
     struck::Play play[ALL];
     float gain[ALL] = {};
     int next = 0;
-    struct More { int after = -1; float force = 0; int voice = 0; } more[4]; // (the boards' second and third meeting)
+    struct More { int after = -1; float force = 0; int voice = 0; } more[6]; // (the boards' second and third meeting; the hammer's own second fall)
     double sr = 48000;
 
     void reset() { for (auto& s : skin) s = nullptr; for (More& m : more) m = {}; }
     // force 0..1; semis, ring (0..1, a half as it is) and hard (0..1) from the dials; n: the stroke's own number
-    void strike(const Object& o, float force, float semis, float ring, float hard, uint32_t n) {
+    void strike(const Object& o, float force, float semis, float ring, float hard, uint32_t n, const Fall& fall = {}) {
         if (o.gain <= 0) return;
         const auto some = [&](uint32_t k) { uint32_t x = n * 2654435761u + k * 40503u + 7; x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return float(x >> 8) * (2.f / 16777216.f) - 1; };
-        const int was = (next + VOICES - 1) % VOICES;
-        if (skin[was]) struck::choke(mem[was], o.skinned ? 34 : 14);
+        for (int k = 1; k < VOICES; ++k) if (const int was = (next + VOICES - k) % VOICES; skin[was]) struck::choke(mem[was], k > 1 ? 34 : o.skinned ? 7 : 2.5);
+        for (More& m : more) if (m.voice == next) m.after = -1;
         const struck::Skin& s = skinOf(o);
         struck::Play p;
         p.sr = sr;
         p.tune = s88m::pow(2.f, (o.semis + semis + 0.12f * some(1)) / 12);
         p.vel = std::clamp(force * (1 + 0.12f * some(2)), 0.05f, 1.f);
-        p.hard = std::clamp(o.hard + (hard - 0.5f) * 0.9f + 0.4f * (force - 0.7f) + 0.13f * some(3), 0.f, 1.f); // (felt pressed hard is hard: a soft blow is a dull one)
-        p.place = std::clamp(o.place + 0.17f * (1 + some(4)), 0.f, 1.f);
-        p.damp = std::clamp(o.damp + (0.5f - ring) * 0.9f + 0.12f * some(9), 0.f, 1.f);
+        p.hard = std::clamp(o.hard + (hard - 0.5f) * 0.9f + 0.4f * (force - 0.7f) + 0.13f * some(3) + 0.24f * fall.face, 0.f, 1.f); // (felt pressed hard is hard: a soft blow is a dull one)
+        p.place = std::clamp(o.place + 0.30f + 0.28f * fall.where + 0.10f * some(4), 0.f, 1.f);
+        p.spot = std::clamp(0.24f + 0.22f * fall.where + 0.05f * some(12), 0.f, 0.6f);
+        p.damp = std::clamp(o.damp + (0.5f - ring) * 0.9f + 0.12f * some(9) + 0.10f * fall.where, 0.f, 1.f);
         p.noise = std::clamp(o.noise * (1 + o.loose * some(10)), 0.f, 1.f);
         p.seed = n * 2u + 1;
         skin[next] = &s; play[next] = p; gain[next] = o.gain;
@@ -132,6 +139,11 @@ struct Body {
         }
         if (o.skin == -2) for (int k = 0; k < 2; ++k) for (More& m : more) if (m.after < 0) {
             m = { int((k ? 9.5f + 1.6f * some(5) : 4.4f + 1.1f * some(6)) * 0.001f * float(sr)), k ? 0.95f : 0.7f, next };
+            break;
+        }
+        if (o.back > 0) for (More& m : more) if (m.after < 0) { // (up with a part of its speed, and down again: the harder it fell, the later)
+            const float up = o.back * (1 + 0.45f * fall.back + 0.12f * some(11));
+            m = { int(2 * up * 0.085f * std::sqrt(force) * float(sr)), up, next };
             break;
         }
         next = (next + 1) % VOICES;

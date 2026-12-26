@@ -2,6 +2,8 @@
 //   a gear inside may turn the plate of pegs slower or faster than the teeth
 //   a nose that has had no time to come down is not lifted as far: the second of two close pegs is softer
 //   worn pegs stand a little late, each by its own amount, and always by the same one
+//   a nose that has just dropped off a peg lets the wheel leap on by the play in its teeth: one close behind comes a little early
+//   and every peg has faults of its own, whittled as it was: Passed::own says them, the same at every turn
 #pragma once
 #include "World.h"
 
@@ -33,7 +35,17 @@ struct Shaft {
     int tell(float* to) const { to[0] = float(std::fmod(at, 65536.)); to[1] = pace; return 2; }
 };
 
-struct Passed { int at; float high, lift; uint32_t n; float step; bool back; int which; }; // samples into the step; how high; how freely it rose; the stroke's own number
+struct Passed {
+    int at; float high, lift; uint32_t n; float step; bool back; int which; // samples into the step; how high; how freely it rose; the stroke's own number
+    uint32_t wheel;                                                         // the wheel's own number
+    uint32_t peg() const { return wheel + uint32_t(step * 100) * 131u; }
+    // a fault of the peg's own, -1..1, for as long as it stands there. Pegs a beat or half a bar apart are never whittled alike
+    float own(uint32_t k) const {
+        static constexpr double APART[4] = { 0.2954, 0.3391, 0.4142, 0.2087 };
+        const double v = double(World::some(wheel + k * 977u)) + double(step) * APART[k & 3];
+        return float(v - std::floor(v)) * 2 - 1;
+    }
+};
 template <class F> void pass(World& w, double gear, float worn, F&& met) {
     const Put& p = w.me();
     const double count = double(p.steps()), f = w.rim[w.self].from * gear, t = w.rim[w.self].to * gear;
@@ -43,18 +55,19 @@ template <class F> void pass(World& w, double gear, float worn, F&& met) {
     for (int i = 0; i < p.pins; ++i) {
         const double at = double(p.pin[i][0]);
         if (at >= count) continue;
-        const double place = at + double(worn * worn * 0.24f * w.dice(uint32_t(at * 100) + 977u));
-        const double lap = back ? std::floor((hi - place) / count) : std::ceil((lo - place) / count), x = place + lap * count;
-        if (back ? !(x > lo && x <= hi) : !(x >= lo && x < hi)) continue;
         double gap = count; // (to the peg before it: how long the nose has had to come down)
         for (int k = 0; k < p.pins; ++k) if (k != i && double(p.pin[k][0]) < count) {
             double d = back ? double(p.pin[k][0]) - at : at - double(p.pin[k][0]);
             if (d <= 0) d += count;
             gap = std::min(gap, d);
         }
+        const float loose = std::min(1.f, worn * 8), late = (worn * worn * 0.24f + loose * 0.05f) * w.dice(uint32_t(at * 100) + 977u);
+        const double place = at + double(late) - 0.03 * double(loose) * std::exp(-std::max(0., gap - 1));
+        const double lap = back ? std::floor((hi - place) / count) : std::ceil((lo - place) / count), x = place + lap * count;
+        if (back ? !(x > lo && x <= hi) : !(x >= lo && x < hi)) continue;
         const uint32_t n = uint32_t(int64_t(std::floor(x * 16 + 0.5))) * 73u + uint32_t(w.self) * 7919u + w.seed * 104729u;
         const double when = back ? (hi - x) / (hi - lo) : (x - lo) / (hi - lo);
-        met(Passed { int(when * w.span), p.pin[i][1], std::sqrt(std::clamp(float(gap) / 0.6f, 0.12f, 1.f)) * (back ? 0.6f : 1.f), n, p.pin[i][0], back, i });
+        met(Passed { int(when * w.span), p.pin[i][1], std::sqrt(std::clamp(float(gap) / 0.6f, 0.12f, 1.f)) * (back ? 0.6f : 1.f), n, p.pin[i][0], back, i, uint32_t(w.self) * 7919u + w.seed * 15485863u });
     }
 }
 

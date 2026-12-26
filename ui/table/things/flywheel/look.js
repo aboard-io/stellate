@@ -25,7 +25,7 @@ S88TableLook('flywheel', {
     P.part('rim', 'enamel', 'red', { y: 5.9, turn: a, size: [1, thick, 1] }); P.part('spokes', 'metal', 'steel', { y: 5.9, turn: a, size: [1, thick, 1] }); P.part('axle', 'metal', 'steel', { turn: a });
     for (let i = 0; i <= wound; ++i) P.part('cord', 'string', [0.55, 0.45, 0.3], { y: 13.2 + i * 0.32 });
     P.part('frame', 'wood', 'walnut'); P.part('eye', 'metal', 'brass', { x: -9.3, y: 14.5, z: 1.45, tip: Math.PI / 2 });
-    const long = 1.6 + out * 13; P.in({ x: -10, y: 14.5, z: 1.45 }, () => { P.part('line', 'string', [0.55, 0.45, 0.3], { tip: Math.PI / 2, size: [1, long, 1] }); P.part('toggle', 'enamel', 'blue', { x: -long }); });
+    const long = 1.6 + out * 9; P.in({ x: -10, y: 14.5, z: 1.45 }, () => { P.part('line', 'string', [0.55, 0.45, 0.3], { tip: Math.PI / 2, size: [1, long, 1] }); P.part('toggle', 'enamel', 'blue', { x: -long }); });
     P.part('line', 'string', [0.55, 0.45, 0.3], { x: -0.2, y: 14.5, z: 1.45, tip: Math.PI / 2, size: [1, 9.8, 1] });
     P.part('block', 'wood', 'beech', { x: (t.v('BRAKE') > 0 ? 8.85 : 9.7), y: 7.6 });
   },

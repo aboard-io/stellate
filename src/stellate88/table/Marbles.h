@@ -8,6 +8,8 @@
 //               with a certain speed upwards and reaches the next with another: that is all falling is
 //               (up = g t / 2 - h / t, down = g t / 2 + h / t), and what it strikes with is both of them together
 //   the fork    over the stair sends a marble to one side or the other, and each side has bars of its own
+//   no two      marbles weigh the same, and no two bars lie level: each marble's own size and each bar's own faults stay as they
+//               are, and since nothing brings the same marble to the same pin every time round, no run is the last one again
 //   the end     is a cup that the wheel fills itself from, or nothing: then they roll away over the table
 #pragma once
 #include "Board.h"
@@ -20,9 +22,9 @@ class Marbles : public Thing {
     using D = dials::marbles;
     static constexpr int BARS = 6, SIDES = 2, EACH = 4, MOST = 8;
     static constexpr float DROP = 2.4f; // cm from bar to bar
-    struct Marble { int bar = -1, side = 0; float left = 0, whole = 0; uint32_t n = 0; }; // the bar it comes to next; seconds until then, and from the last
-    struct Body { pins::Shaft shaft; Marble m[MOST]; float hit = 0, shake = 0, hop = 0.15f; int gone = 0, struck = 0; } b;
-    struct Due { int at = -1, which = 0; float force = 0; uint32_t n = 0; } due[16];
+    struct Marble { int bar = -1, side = 0; float left = 0, whole = 0; uint32_t n = 0; int which = 0; float off = 0; }; // the bar it comes to next; seconds until then, and from the last
+    struct Body { pins::Shaft shaft; Marble m[MOST]; float hit = 0, shake = 0, hop = 0.15f; int gone = 0, struck = 0, next = 0; } b;
+    struct Due { int at = -1, which = 0; float force = 0; uint32_t n = 0; float size = 1; } due[16];
     unit::ModeBank wood;
     Board box;
     float tuned[BARS * SIDES] = {}, loud = 0, thud = 0, ping[2] = {}, turnC = 1, turnS = 0;
@@ -36,6 +38,9 @@ class Marbles : public Thing {
         const int from = int(w.dial(side ? D::RIGHT : D::LEFT)) - 1;
         return w.degree(from + (BARS - 1 - bar) * LEAP[int(w.dial(D::LEAPS))], int(w.dial(D::OCTAVE)));
     }
+    // a bar's own fault, a marble's own size
+    static float fault(int which, uint32_t k) { return World::some(uint32_t(which) * 613u + k * 977u + 5u) * 2 - 1; }
+    static float size(int marble) { return 1 + 0.32f * (World::some(uint32_t(marble) * 271u + 9u) * 2 - 1); }
     // how long from bar to bar
     static float hop(const World& w) {
         const int how = int(w.dial(D::HOPS));
@@ -56,21 +61,21 @@ class Marbles : public Thing {
             const float note = noteOf(w, k / BARS, k % BARS);
             if (!all && note == tuned[k]) continue;
             tuned[k] = note;
-            const double hz = World::hertz(note);
+            const double hz = World::hertz(note + 0.07f * fault(k, 1));
             for (int j = 0; j < EACH; ++j) {
                 const int i = k * EACH + j;
                 const double f = hz * AT[of][j];
-                const float g = wood.mode(i, f, (LOSS[of][0] + LOSS[of][1] * f) * (j ? 1.4 : 1) / longer);
+                const float g = wood.mode(i, f, (LOSS[of][0] + LOSS[of][1] * f) * (j ? 1.4 : 1) * (1 + 0.3 * double(fault(k, 2 + uint32_t(j)))) / longer);
                 wood.b[0][i] = 0;
-                wood.op[0][i] = g * (j == 0 ? 1.f : j == 1 ? 0.7f : 0.45f);
+                wood.op[0][i] = g * (j == 0 ? 1.f : j == 1 ? 0.7f : 0.45f) * (1 + (j ? 0.35f : 0.12f) * fault(k, 8 + uint32_t(j)));
                 wood.oq[0][i] = 0;
             }
         }
     }
     void strike(const Due& q) {
         const auto some = [&](uint32_t k) { return World::some(q.n * 31u + k * 977u) * 2 - 1; };
-        const float place = 0.5f + 0.32f * some(9); // (across the bar: in its middle its second mode has nothing of it)
-        static constexpr float BITE[3][EACH] = { { 1, 0.42f, 0.20f, 0.08f }, { 1, 0.62f, 0.42f, 0.26f }, { 1, 0.55f, 0.36f, 0.22f } };
+        const float place = 0.5f + 0.24f * fault(q.which, 20) + 0.2f * some(9); // (across the bar: in its middle its second mode has nothing of it)
+        static constexpr float BITE[3][EACH] = { { 1, 0.62f, 0.42f, 0.24f }, { 1, 0.62f, 0.42f, 0.26f }, { 1, 0.55f, 0.36f, 0.22f } };
         for (int j = 0; j < EACH; ++j) {
             const int i = q.which * EACH + j;
             steel_(i, 0.55f);
@@ -79,7 +84,7 @@ class Marbles : public Thing {
         }
         thud += q.force * (1 + 0.25f * some(70));
         // the marble itself is a ball of glass, and says so for a hundredth of a second
-        ping[0] += q.force * q.force * 0.22f * (1 + 0.4f * some(33));
+        ping[0] += q.force * q.force * 0.3f * (1 + 0.3f * some(33)) / q.size;
     }
     void steel_(int i, float k) { wood.p[i] *= k; wood.q[i] *= k; }
 
@@ -100,12 +105,16 @@ public:
 
     void land(World& w, Marble& m, int at) {
         const float t = std::max(0.075f, m.whole), g = 981, hard = m.whole > 0 ? g * t / 2 + DROP / t : 150;
-        const float force = std::clamp(std::sqrt(hard / 230) * 0.72f * (0.62f + 0.62f * World::some(m.n * 7u + uint32_t(m.bar) * 13u)), 0.1f, 1.f);
+        const float force = std::clamp(std::sqrt(hard / 230) * 0.72f * size(m.which) * (0.94f + 0.2f * fault(m.side * BARS + m.bar, 30) + 0.08f * (World::some(m.n * 7u + uint32_t(m.bar) * 13u) * 2 - 1)), 0.1f, 1.f);
         const int which = m.side * BARS + m.bar;
         b.hit = force; ++b.struck;
         w.hit(int(noteOf(w, m.side, m.bar)), force, float(at));
-        if (!w.silent) for (Due& q : due) if (q.at < 0) { q = { at, which, force, m.n * 91u + uint32_t(m.bar) }; break; }
-        if (++m.bar < BARS) { m.whole = hop(w) * (1 + 0.03f * (World::some(m.n * 3u + uint32_t(m.bar)) - 0.5f) * (int(w.dial(D::HOPS)) ? 0 : 1)); m.left += m.whole; return; }
+        if (!w.silent) for (Due& q : due) if (q.at < 0) { q = { at, which, force, m.n * 91u + uint32_t(m.bar), size(m.which) }; break; }
+        if (++m.bar < BARS) { // (a bar that does not lie level throws it a little higher or lower; over the whole stair it keeps its time)
+            const float beat = hop(w), off = beat * std::clamp(0.06f * fault(m.side * BARS + m.bar, 31) + 0.05f * (World::some(m.n * 3u + uint32_t(m.bar)) * 2 - 1), -0.1f, 0.1f);
+            m.whole = beat + off - m.off; m.off = off; m.left += m.whole;
+            return;
+        }
         m.bar = -1;
         if (w.dial(D::CUP) > 0) return;
         const Put& p = w.me();
@@ -128,7 +137,7 @@ public:
         if (w.dial(D::GATE) > 0) pins::pass(w, pins::gearOf(w.dial(D::GEAR)), 0, [&](const pins::Passed& q) {
             const int fork = int(w.dial(D::FORK));
             for (Marble& m : b.m) if (m.bar < 0) {
-                m = { std::clamp(BARS - int(std::ceil(q.high * BARS - 0.005f)), 0, BARS - 1), fork == 2 ? q.which & 1 : fork, float(q.at / w.sr), 0, q.n }; // (by turns: one pin's marbles go left, the next one's right)
+                m = { std::clamp(BARS - int(std::ceil(q.high * BARS - 0.005f)), 0, BARS - 1), fork == 2 ? q.which & 1 : fork, float(q.at / w.sr), 0, q.n, b.next++ % 7, 0 }; // (by turns: one pin's marbles go left, the next one's right)
                 break;
             }
         });

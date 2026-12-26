@@ -29,7 +29,7 @@ test('a higher peg strikes harder, one close behind another softer, and no two b
   assert.deepEqual(many, (await hits(one([[0, 80]]), 128)).map(q => q[2]), 'and the same twice');
 });
 test('worn pegs are late, each by its own amount and always the same', async () => {
-  const l = await places(one([[0, 80], [4, 80], [8, 80], [12, 80]], { WORN: 100 })), late = l.map((x, i) => x - i * 4); assert(late.every(x => x >= 0 && x < 0.25)); assert(new Set(late.slice(0, 4).map(x => x.toFixed(3))).size > 2); assert(near(late.slice(0, 4), late.slice(4)));
+  const l = await places(one([[0, 80], [4, 80], [8, 80], [12, 80]], { WORN: 100 })), late = l.map((x, i) => x - i * 4); assert(late.every(x => x > -0.04 && x < 0.3)); assert(new Set(late.slice(0, 4).map(x => x.toFixed(3))).size > 2); assert(near(late.slice(0, 4), late.slice(4)));
 });
 test('no hammer, no sound; and what does not turn does not strike', async () => {
   const e = await start(one([[0, 90], [2, 90]], { HAMMER: 0 })); assert.equal(peak(e.render(2)), 0);

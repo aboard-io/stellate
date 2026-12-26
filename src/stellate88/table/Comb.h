@@ -22,7 +22,7 @@ class Comb : public Thing {
         float belt = 0, rev = 0, pace = 0, hit = 0, wet = 0, shake = 0;
         int tooth = 0, blows = 0;
     } b;
-    struct Due { int at = -1, tooth = 0; float force = 0; uint32_t n = 0; } due[8];
+    struct Due { int at = -1, tooth = 0; float force = 0; uint32_t n = 0, peg = 0; } due[8];
     unit::ModeBank steel;
     Board wood;
     float tuned[MOST] = {}, rings = -1, hard = -1, shiver = 0, loud = 0, tap = 0;
@@ -53,7 +53,7 @@ class Comb : public Thing {
             }
         }
     }
-    void pluck(int tooth, float force, uint32_t n) {
+    void pluck(int tooth, float force, uint32_t n, uint32_t peg) {
         const auto some = [&](uint32_t k) { return World::some(n * 31u + k * 977u) * 2 - 1; };
         for (int j = 0; j < EACH; ++j) {
             const int i = tooth * EACH + j;
@@ -61,7 +61,7 @@ class Comb : public Thing {
             // (a round pin lets go slowly, and the high modes have settled by then)
             // (and one that bends it far lets go of it all at once: a loud note is a brighter one)
             const float bite = 0.35f + 1.5f * force * force, size = j == 0 ? 1.f : (j == 1 ? 0.16f + 0.75f * hard : 0.05f + 0.85f * hard * hard) * bite;
-            steel.q[i] += force * size * (1 + (j ? 0.45f : 0.06f) * some(uint32_t(j)));
+            steel.q[i] += force * size * (1 + (j ? 0.2f : 0.05f) * some(uint32_t(j)) + (j ? 0.6f * (World::some(peg + uint32_t(j) * 977u) * 2 - 1) : 0.f)); // (a pin's own edge, the same each time)
             steel.p[i] += force * size * 0.12f * some(uint32_t(j) + 9);
         }
         for (int i = 0; i < MOST * EACH; i += EACH) if (i != tooth * EACH) steel.p[i] += force * 0.022f * some(uint32_t(i) + 40);
@@ -102,10 +102,10 @@ public:
         pins::pass(w, gear, worn, [&](const pins::Passed& q) {
             const int tooth = toothOf(w, q.high);
             const bool beat = std::fabs(std::fmod(q.step, 4.f)) < 0.3f; // (those on the beat stand a little prouder)
-            const float force = (beat ? 0.84f : 0.58f) * q.lift * (1 + (0.16f + 0.1f * worn) * (World::some(q.n) * 2 - 1));
+            const float force = (beat ? 0.76f : 0.62f) * q.lift * (1 + (0.18f + 0.1f * worn) * q.own(1) + 0.05f * (World::some(q.n) * 2 - 1));
             b.hit = 1; b.tooth = tooth; ++b.blows;
             w.hit(int(noteOf(w, tooth)), force, float(q.at));
-            if (!w.silent) for (Due& d : due) if (d.at < 0) { d = { q.at, tooth, force, q.n }; break; }
+            if (!w.silent) for (Due& d : due) if (d.at < 0) { d = { q.at, tooth, force, q.n, q.peg() }; break; }
         });
     }
     void knocked(World& w, float how) override { b.shake = std::min(1.f, b.shake + how); if (!w.silent) shiver = std::max(shiver, how); }
@@ -118,7 +118,7 @@ public:
         if (shiver > 0.01f) { for (int k = 0; k < MOST; ++k) steel.p[k * EACH] += shiver * 0.10f * (World::some(uint32_t(w.now) * 7u + uint32_t(k)) * 2 - 1); tap += shiver; shiver = 0; }
         float peak = 0;
         for (int x = 0; x < n; ++x) {
-            for (Due& q : due) if (q.at >= 0 && q.at <= w.into + x) { pluck(q.tooth, q.force, q.n); q.at = -1; }
+            for (Due& q : due) if (q.at >= 0 && q.at <= w.into + x) { pluck(q.tooth, q.force, q.n, q.peg); q.at = -1; }
             float none = 0, v = 0; const Real0 nothing;
             steel.free(&none, 1);
             steel.step(&nothing.is, 1, &v, 1, false);

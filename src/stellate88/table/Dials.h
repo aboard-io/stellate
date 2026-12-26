@@ -185,20 +185,6 @@ struct pendulum {
         { "LEVEL", LINEAR, 0.f, 100.f, 64.f },
     };
 };
-struct rubdrum {
-    enum { COUNT, THUMB, LAUGHS, DEGREE, OCTAVE, HOLD, SHELL, TOUCHES, LEVEL };
-    static constexpr Dial LIST[] = {
-        { "COUNT", CHOICE, 4.f, 32.f, 14.3f },
-        { "THUMB", LINEAR, 0.f, 14.f, 14.3f },
-        { "LAUGHS", LINEAR, 0.f, 100.f, 45.f },
-        { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
-        { "OCTAVE", CHOICE, 3.f, 5.f, 50.f },
-        { "HOLD", LINEAR, 0.f, 100.f, 55.f },
-        { "SHELL", LINEAR, 0.f, 100.f, 60.f },
-        { "TOUCHES", SWITCH, 0.f, 1.f, 100.f },
-        { "LEVEL", LINEAR, 0.f, 100.f, 76.f },
-    };
-};
 struct singwheel {
     enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
     static constexpr Dial LIST[] = {

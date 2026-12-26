@@ -8,7 +8,8 @@
 //               place as the hammer takes to fall, so it is heard where the peg is
 //   too near    a nose that has had no time to come down is not lifted as far: the second of two close pegs is softer
 //   worn        pegs that have been knocked about: each stands a little late by its own amount, and always by the same one
-//   no two      blows are alike: how hard and where comes from the peg and the lap, so a take is the same twice
+//   its own     faults has every peg: a little too high or too low, and askew, so that the head always falls from it on the same
+//               place, off the middle. That is what one learns to know in a machine. The lap adds a very little to it
 #pragma once
 #include "Pins.h"
 #include "../Beaten.h"
@@ -24,20 +25,20 @@ class Pegwheel : public Thing {
         float belt = 0, rev = 0, pace = 0, hit = 0, wet = 0, shake = 0;
         int blows = 0;
     } b;
-    struct Due { int at = -1; float force = 0; uint32_t n = 0; } due[8];
+    struct Due { int at = -1; float force = 0; uint32_t n = 0; beaten::Fall how; } due[8];
     beaten::Body body_;
     int lasted = STEP;
     double sr = 48000;
     float loud = 0;
 
-    void fall(World& w, int at, float force, uint32_t n) {
+    void fall(World& w, int at, float force, uint32_t n, const beaten::Fall& how = {}) {
         const beaten::Object& o = beaten::objectOf(int(w.dial(D::STRIKES)));
         b.hit = std::max(b.hit, force);
         ++b.blows;
         w.hit(o.note, force, float(at));
         if (o.floor > 0) w.knock(o.floor * force);
         if (w.silent) return;
-        for (Due& q : due) if (q.at < 0) { q = { at, force, n }; return; }
+        for (Due& q : due) if (q.at < 0) { q = { at, force, n, how }; return; }
     }
 
 public:
@@ -69,7 +70,7 @@ public:
         b.wet *= 1 - w.dt * 0.05f;
         b.shake *= 1 - std::min(1.f, w.dt * 8);
         if (w.dial(D::HAMMER) <= 0) return;
-        pins::pass(w, gear, worn, [&](const pins::Passed& q) { fall(w, q.at, std::clamp(q.high * q.lift * (1 + (0.05f + 0.12f * worn) * (World::some(q.n) * 2 - 1)), 0.03f, 1.f), q.n); });
+        pins::pass(w, gear, worn, [&](const pins::Passed& q) { fall(w, q.at, std::clamp(q.high * q.lift * (1 + (0.20f + 0.14f * worn) * q.own(1) + 0.08f * (World::some(q.n) * 2 - 1)), 0.03f, 1.f), q.n, { q.own(2), q.own(3), q.own(4) }); });
     }
     // a fist on the table: the hammer jumps and falls back
     void knocked(World& w, float how) override {
@@ -85,7 +86,7 @@ public:
         float most = 0;
         for (int x = 0; x < n; ++x) {
             for (Due& q : due) if (q.at >= 0 && q.at <= w.into + x) {
-                body_.strike(o, q.force, w.dial(D::TUNE) - (o.skinned ? 3 * b.wet : 0), w.dial(D::RING) * 0.01f, w.dial(D::HARD) * 0.01f, q.n);
+                body_.strike(o, q.force, w.dial(D::TUNE) - (o.skinned ? 3 * b.wet : 0), w.dial(D::RING) * 0.01f, w.dial(D::HARD) * 0.01f, q.n, q.how);
                 q.at = -1;
             }
             const float v = body_.tick() * gain;

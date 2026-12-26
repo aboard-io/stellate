@@ -13,6 +13,7 @@ thing flywheel v1
   gear 14 3.6 16 drives
   solid cylinder 0 0 0 5 20
   solid box -10.4 1.8 0 4 4.8 17
+  solid box -15 1.5 12 12.8 2 5
   solid box 9.7 0 5.8 2.4 3 3.6
   price 0.2
   control HAND "The cord" linear 0 24 "steps" "Pull it out fast. Let it back, and pull again. The harder you pull, the faster it goes."

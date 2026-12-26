@@ -14,7 +14,6 @@
 #include "Needleplate.h"
 #include "Pegwheel.h"
 #include "Pendulum.h"
-#include "Rubdrum.h"
 #include "Singwheel.h"
 #include "Springdrum.h"
 #include "Stepgears.h"
@@ -62,6 +61,7 @@ inline const Solid fan_parts[] = {
 inline const Solid flywheel_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 5.f, 20.f },
     { Solid::BOX, -10.4f, 1.8f, 0.f, 4.f, 4.8f, 17.f },
+    { Solid::BOX, -15.f, 1.5f, 12.f, 12.8f, 2.f, 5.f },
     { Solid::BOX, 9.7f, 0.f, 5.8f, 2.4f, 3.f, 3.6f },
 };
 inline const Solid harp_parts[] = {
@@ -104,11 +104,6 @@ inline const Solid pendulum_parts[] = {
     { Solid::BOX, 0.f, -2.f, 29.8f, 2.2f, 6.f, 2.4f },
     { Solid::BOX, 0.f, 0.f, 30.f, 7.6f, 2.8f, 11.6f },
     { Solid::BOX, 0.f, 1.f, 6.f, 22.f, 3.4f, 7.f },
-};
-inline const Solid rubdrum_parts[] = {
-    { Solid::BOX, 6.f, 0.f, 0.f, 8.f, 7.f, 10.2f },
-    { Solid::BOX, 18.4f, 0.f, 0.f, 15.f, 15.f, 17.f },
-    { Solid::BOX, 28.4f, 1.4f, 0.f, 3.6f, 5.f, 11.5f },
 };
 inline const Solid singwheel_parts[] = {
     { Solid::BOX, 4.2f, 0.f, 0.f, 8.4f, 17.f, 15.f },
@@ -157,7 +152,7 @@ inline const Solid tongues_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 8.f, 10.2f, 2.8f },
     { Solid::CYLINDER, 0.f, 0.f, 9.f, 1.8f, 5.f },
 };
-constexpr int KINDS = 22;
+constexpr int KINDS = 21;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); } },
@@ -172,7 +167,7 @@ inline const Kind KIND[KINDS] = {
     { "fan", dials::fan::LIST, 8, 22.f, 30.f, 42.f, 2400.f, 1, 1,
       fan_parts, 3, []() -> Thing* { return new Fan(); } },
     { "flywheel", dials::flywheel::LIST, 5, 20.f, 18.f, 21.f, 6000.f, 0, 0,
-      flywheel_parts, 3, []() -> Thing* { return new Flywheel(); }, { 3.6f, 16.f, 14.f, -1, 0u, true, false, 9.2f } },
+      flywheel_parts, 4, []() -> Thing* { return new Flywheel(); }, { 3.6f, 16.f, 14.f, -1, 0u, true, false, 9.2f } },
     { "harp", dials::harp::LIST, 17, 20.f, 66.f, 14.f, 2100.f, 1, 1,
       harp_parts, 5, []() -> Thing* { return new Harp(); } },
     { "in", nullptr, 0, 14.f, 12.f, 20.f, 1800.f, 0, 1,
@@ -189,8 +184,6 @@ inline const Kind KIND[KINDS] = {
       pegwheel_parts, 3, []() -> Thing* { return new Pegwheel(); }, { 3.6f, 17.f, 0.f, 0, 7u, false, true, 9.2f } },
     { "pendulum", dials::pendulum::LIST, 11, 40.f, 14.f, 44.f, 1500.f, 0, 1,
       pendulum_parts, 7, []() -> Thing* { return new Pendulum(); } },
-    { "rubdrum", dials::rubdrum::LIST, 9, 44.f, 18.f, 18.f, 1400.f, 0, 1,
-      rubdrum_parts, 3, []() -> Thing* { return new Rubdrum(); }, { 3.6f, 12.6f, 0.f, 0, 7u, false, false, 5.8f } },
     { "singwheel", dials::singwheel::LIST, 10, 30.f, 17.f, 15.f, 1700.f, 0, 1,
       singwheel_parts, 2, []() -> Thing* { return new Singwheel(); }, { 3.6f, 12.f, 0.f, 0, 1u, false, false, 4.5f } },
     { "springdrum", dials::springdrum::LIST, 7, 46.f, 20.f, 20.f, 1700.f, 1, 1,

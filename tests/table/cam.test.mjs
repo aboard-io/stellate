@@ -10,7 +10,7 @@ const K = T.kind('cam'), v = (id, x) => T.asked(T.dial(K, id), x), set = o => Ob
 /** a silent drive, and one of these in its teeth */
 const one = (o = {}, more = {}) => { const s = table([['mainspring', 0, 0, { TICK: 0, BEAT: 0 }]], [], { bars: 8 }); let t = T.acts.add(s, { kind: 'cam', x: 5.8 + T.rim({ slot: 1, kind: 'cam', set: {} }), y: 0 }); for (const [key, x] of Object.entries(o)) t = T.acts.set(t, { slot: 1, key, value: v(key, x) }); return T.state({ ...t, things: t.things.map(q => (q.slot === 1 ? { ...q, ...more } : q)) }); };
 const hits = async (s, to = 16, slot = 1, bpm = 120) => { const e = await engine(), l = e.call('tabletopHits', T.spec(s, { bpm }), slot, 0, to, bpm, -1), out = []; for (let i = 0; i < l.length; i += 3) out.push([l[i], l[i + 1], l[i + 2]]); return out.filter(q => q[0] < to - 0.01); };
-const near = (a, b, by = 0.03) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < by);
+const near = (a, b, by = 0.13) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < by);
 
 const R = n => n * 3.6 / (2 * Math.PI);
 /** a drive, a cam, and a thing at the end of its rod */

@@ -40,7 +40,7 @@ drone clock (`stepgears`, `singwheel`, `needleplate`) came first. Then a list of
 | `table/springdrum` | A long spring on a skin: thunder, and all that shakes the table | 8.5, 8, 8 | built |
 | `table/flywheel` | A crank or cord, a weight, and a run-down | 8, 7, 9 | built |
 | `table/pendulum` | A bob between two things to strike; two of them fall in together through the wood | 9, 8, 7 | built |
-| `table/rubdrum` | A cloth on a stick on a skin, and a thumb | 9.5, 8, 5 | built |
+| | Rubbed drum: a cloth on a stick on a skin, and a thumb | 9.5, 8, 5 | built, then taken off |
 | `table/cog` | A gear that only hands the turning on | 6, 4, 6 | built, as hardware |
 | | Singing pipes on a bellows | 8, 7, 7 | next |
 | | Wind chimes | 7.5, 7, 7 | next |
@@ -48,6 +48,12 @@ drone clock (`stepgears`, `singwheel`, `needleplate`) came first. Then a list of
 | | Domino rail | 7, 6, 5 | no |
 | | Bell tree | 6, 6, 4 | no |
 | | Rain stick: heard as static | 3, 2, 2 | no |
+
+The rubbed drum was heard as a rubber toy that is squeezed, in every one of three tries (5 for realism at best), and what is not heard as
+itself is not shown. Its model is in the history at 1ac803f3e, `src/stellate88/table/Rubdrum.h`. It went wrong in this: a crank draws the
+cloth out and back in one smooth curve, so each stroke swells and dies the same way, and a skin of four shapes answers nearly with one tone.
+A next try needs a hand and not a crank (the pull starts with a jerk and changes its mind), a skin with its dozen shapes and the stick's own
+length in it, a grip that is lost and found again within a stroke, and a recording of a real one to fit that to before it is drawn.
 
 Added by the others, with marks from the one who thought of it: a gong lowered into water (9.5), a wheel of quills on a course of
 strings (9), a Geneva wheel that brings six bars round one at a time (9), and a vibraphone with vanes that a belt turns (9, thought of

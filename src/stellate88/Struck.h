@@ -38,6 +38,7 @@ struct Skin {
 struct Play {
     double sr = 48000, tune = 1;     // (tune: the pitch over the recording's)
     float vel = .8f, hard = .5f, place = .5f, press = 0, damp = .5f, noise = .5f, roll = 0;
+    float spot = 0;                  // how far off the place it was measured at the blow falls, 0..1 of the way to the edge: each shape has as much of it as it moves there
     bool held = true; uint32_t seed = 1;
 };
 void start(float* mem, const Skin& s, const Play& p, float force = 1); // (mem: kind::memLen floats)
