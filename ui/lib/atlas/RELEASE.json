@@ -1,6 +1,6 @@
 {
  "version": "1.0.0-rc.1",
- "commit": "602df37a897a9fa7bfc26d6226fc78f8dc9dfdb7",
+ "commit": "e65c900f328f5f622084772a00f77ae0387ff1d6",
  "files": {
   "docs/LIBRARY.md": "f04ab25f3c70e261",
   "docs/ZUI-DESIGN.md": "10b1fcf102dfe615",
@@ -254,7 +254,7 @@
   "ui/lib/atlas/look.css": "acc651210f38e37b",
   "ui/lib/atlas/marks.js": "2475b33eb817e973",
   "ui/lib/atlas/math.js": "9d94c0c7449867d1",
-  "ui/lib/atlas/model.js": "1df650fa624839ea",
+  "ui/lib/atlas/model.js": "bfe1eb5a0a8383df",
   "ui/lib/atlas/peer-link.js": "21fecb9f395867e5",
   "ui/lib/atlas/peers.js": "a9b3e5156ebbc2f4",
   "ui/lib/atlas/people-view.css": "efc7f866c4327e8d",
@@ -320,7 +320,7 @@
   "ui/lib/atlas/src/page/faces.js": "e29f10c76180b775",
   "ui/lib/atlas/src/page/list.js": "d6b9fc72ab7867cc",
   "ui/lib/atlas/src/page/look.js": "035dffb2ab05be03",
-  "ui/lib/atlas/src/page/map.js": "1bf4d498465d82f6",
+  "ui/lib/atlas/src/page/map.js": "3f1bd75a0960f585",
   "ui/lib/atlas/src/page/menu.js": "c7866931ae7eb7d4",
   "ui/lib/atlas/src/page/pinch.js": "5c0a96c9c524b95d",
   "ui/lib/atlas/src/page/print.js": "bc401e546beda44a",
