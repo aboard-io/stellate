@@ -52,7 +52,7 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 - A singer never does a thing twice the same, so the plan does not (`plan/life.py`, measured from twenty singers):
   vowels stray from their beats, consonants differ in length, held notes wander by about 8 cents, and each cycle of a
   vibrato has its own rate and depth. The chance in it starts from the words and notes, so one phrase always makes one
-  plan. `plan(..., life=False)` is exact. `beats` are the written ones. The wander is in `f0`: a voice adds none.
+  plan. The last consonant of a line is drawn out. `plan(..., life=False)` is exact. `beats` are the written ones. The wander is in `f0`: a voice adds none.
 
 `tools/sing/phrases` has six phrases (`row.json`) and their plans (`row.plan.json`).
 
@@ -82,6 +82,8 @@ its replacement, built from nothing. Three designs were made apart and agreed on
 - Frames made before the commit "The voice goes on over the joins" (25 December 2026) must be made again: `analyse`
   lost the first and last 20 ms of each voiced stretch to noise, counted the voice's own movement as breath, missed
   bursts, and stopped the voice for a moment between a hum and a vowel. `render` and `render_torch` changed with it.
+- "The breath comes in the singer's own pulses" (the same day) added `pulse` and took a wavering pitch out of the
+  `noise`. Half the bands change by less than 0.6 dB, one in ten by 4 or more. Frames without `pulse` still render.
 
 In Python: `sys.path.insert(0, 'tools/sing')`, then `from vocoder import analyse, render, load, save`, and
 `from vocoder.torch_render import render_torch` to train through.
