@@ -23,7 +23,7 @@ const layouts = {
   bands: {
     name: 'Bands', small: 'keep', fits: l => l.some(t => t.id === 'whole'),
     place(l, box) {
-      const at = Plan.bands(box, rowsNow(), Plan.LANES.length), gap = Math.min(box.w, box.h) * .008;
+      const at = Plan.bands(box, plan(), rowsNow(), Plan.LANES.length), gap = Math.min(box.w, box.h) * .008;
       const of = { whole: 'song', rooms: 'studios', library: 'library', manual: 'manual' };
       return l.map(t => {
         const [y, h] = at[of[t.id]];
@@ -44,7 +44,7 @@ const layouts = {
         if (t.kind === 'first') {
           const n = l.filter(q => q.kind === 'first').length, i = Number(t.id.slice(5));
           // (in a narrow window they take the room of the stages too, which have nothing in this row)
-          const w = ((Plan.shapeOf(whole).grid ? across.shared[0] : across.sound[0]) - across.song[0]) / n;
+          const w = ((whole.w < whole.h ? across.shared[0] : across.sound[0]) - across.song[0]) / n;
           return inset({ x: across.song[0] + w * i, y: at.rows.at(-1)[0], w, h: at.each }, gap);
         }
         const col = across[t.id];
@@ -75,7 +75,7 @@ const layouts = {
     name: 'Band', small: 'keep', fits: () => false,
     place(l, box, of) {
       const x = Plan.along(shape(), box.w).song[0], gap = Math.min(3, box.h * .02);
-      return Plan.grid(l.length, { x, y: 0, w: box.w - x, h: box.h }, Plan.shapeOf(whole).grid?.[{ rooms: 'studios' }[of?.id] || of?.id]).map(([x, y, w, h]) => inset({ x, y, w, h }, box.w * .001, gap));
+      return Plan.grid(l.length, { x, y: 0, w: box.w - x, h: box.h }, plan().grid?.[{ rooms: 'studios' }[of?.id] || of?.id]).map(([x, y, w, h]) => inset({ x, y, w, h }, box.w * .001, gap));
     },
     heads: (l, box, of) => [{ name: of?.name || '', at: [0, 0, Plan.along(shape(), box.w).names[1], box.h], side: 'left' }],
   },
@@ -92,12 +92,19 @@ const layouts = {
     },
   },
 };
-/** which of the two plans: by the box that the whole map has, for a row does not tell it. The map keeps the shape it starts with */
+/** which of the two plans: by the box that the whole map has, for a row does not tell it. */
 let whole = null;
-const shape = () => Plan.shapeOf(whole || (whole = { w: innerWidth, h: innerHeight })).across;
+/** the window is another shape than the map was made for (a phone was turned, a window was dragged): it is made again for this one */
+function turned() {
+  const now = { w: innerWidth, h: innerHeight };
+  if (!whole || Math.abs(Math.log(whole.w / whole.h * now.h / now.w)) < .12) return false;
+  whole = now;
+  return true;
+}
+const plan = () => Plan.shapeOf(whole ||= { w: innerWidth, h: innerHeight }), shape = () => plan().across;
 /** a song that nobody has written anything in yet has a row more, for what to do first */
 const rowsNow = () => S().tracks.length + (g.isEmpty() ? 1 : 0);
-const planned = box => Plan.song(box, { rows: rowsNow(), top: Plan.LANES.length, shape: { across: shape() } });
+const planned = box => Plan.song(box, { rows: rowsNow(), top: Plan.LANES.length, shape: plan() });
 
 // ======================================================================= the pictures
 /** the notes of a track on the bars of the whole song: { k, from, to, notes: [at, long, pitch] in bars }, for each part it plays in */
@@ -482,6 +489,9 @@ const colors = () => Object.fromEntries([
   ...Array.from({ length: COLORS }, (_, t) => [[ink(t), 0], ['half' + t, .55], ['tint' + t, .84]]
     .map(([name, pale]) => [name, { value: paler(g.color(t), pale), role: 'fill' }])).flat(),
   ...Object.entries(PAPER).map(([name, value]) => [name, { value, role: 'fill' }])]);
-return { layouts, pictures: pictured, studio, studios, shelf, flow, partAt, colors, ink };
+// (a map that is still showing the song before this one has tracks that are gone)
+const here = draw => (pen, thing) => /^t\d/.test(thing.id) && !S().tracks[trackOf(thing.id)] ? undefined : draw(pen, thing);
+for (const [name, draw] of Object.entries(pictured)) pictured[name] = here(draw);
+return { layouts, turned, pictures: pictured, studio, studios, shelf, flow, partAt, colors, ink };
 };
 })(window);

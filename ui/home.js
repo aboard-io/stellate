@@ -79,7 +79,7 @@ function prepare(g) {
   }
   save = () => {
     if (dialog?.open) return;
-    const at = surface().mapped && !location.hash.startsWith('#map') ? 'map' : location.hash.slice(1);
+    const at = surface().mapped && !location.hash.startsWith('#map') ? 'map/at/lib' : location.hash.slice(1);
     if (/^[sp]=/.test(at)) return; // A shared song is a one-time import.
     const finder = surface().finder, lesson = root.S88TutorialCard?.now;
     const value = { address: at, song: root.S88.song.id, empty: !root.S88Daw.hasDraft && !root.S88Doc.canUndo(), t:u.t, k:u.k, tab:u.tab, shut:u.shut,

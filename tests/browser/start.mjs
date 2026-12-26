@@ -119,7 +119,7 @@ try {
   await phone.getByText('Start a house track',{exact:true}).click();
   await phone.locator('.r-compose').waitFor();
   const shared=await browser.newPage();
-  await visit(shared,site+'#map');
+  await visit(shared,site+'#map/at/lib');
   assert.equal(await shared.locator(start).count(),0);
   await returnTo(shared);
   assert.ok(await shared.evaluate(()=>S88Surface.mapped));

@@ -111,7 +111,7 @@ try {
   await p.keyboard.press('Escape');
   await until(p, () => !window.S88Surface.app.state.open.some(o => o.id === 'library'));
   // the map of the library, and out of it
-  await p.evaluate(() => { location.hash = '#map'; });
+  await p.evaluate(() => { location.hash = '#map/at/lib'; });
   await until(p, () => window.S88Surface.mapped && window.S88Surface.atlas?.ready !== false);
   await command(p, 'go.song');
   await until(p, () => !window.S88Surface.mapped);

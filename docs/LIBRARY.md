@@ -276,8 +276,8 @@ interface Atlas {
   run(command: string, args?: object, o?: { group?: string }): Ran;
   /** true, or why not. It changes nothing */
   can(command: string, args?: object): true | string;
-  /** Select a loaded item or fetch it with get. now skips animation. */
-  go(id: string, o?: { open?: boolean; now?: boolean }): Promise<boolean>;
+  /** Select a loaded item or fetch it with get. now skips animation. afar: a map shows all of it, with the item in its frame. */
+  go(id: string, o?: { open?: boolean; now?: boolean; afar?: boolean }): Promise<boolean>;
   /** changes any of the options. The place is kept, and what is open stays open */
   update(o: Partial<Omit<AtlasOptions, 'open' | 'check'>>): void;
   /** a question that must be answered. Escape gives the safe answer */

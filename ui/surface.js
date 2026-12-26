@@ -48,6 +48,8 @@ function plant() {
   shape = now;
   data.set(next);
 }
+/** a place that there is now, seen or not */
+const has = id => shape.includes(JSON.stringify({ id }).slice(1, -1));
 const opened = () => app ? app.state.open.map(p => p.id) : [];
 /** the editor that is open, or null */
 const editing = () => opened().findLast(id => Places.meaning(id)) || null;
@@ -308,11 +310,13 @@ const small = () => !app || /phone|map/.test(app.shell.effective);
 /** out of the room that is open */
 const leave = () => !!room && close(room.id);
 
-// ---- the library's map, which has addresses of its own: #map/...
-let mapHash = '#map';
+// ---- the library's map, which has addresses of its own: #map/at/... (#map alone is the Map of the whole program)
+const ALL_OF_IT = '#map/at/lib';
+let mapHash = ALL_OF_IT;
 /** the map as a whole, or at one of its shelves: world.sounds */
 function worldBody(box, thing) {
-  if (thing.id !== 'world' && mapHash === '#map') mapHash = '#map/at/' + encodeURIComponent('lib/' + thing.id.slice(6));
+  if (mapHash === ALL_OF_IT && !allOfIt) mapHash = '#map/at/' + encodeURIComponent('lib/' + thing.id.slice(6));
+  allOfIt = false;
   const mine = world = { id: thing.id, host: null, atlas: null, opening: null };
   const start = () => {
     mine.host = h('main', { id: 'library-map' }, h('p', { role: 'status' }, msg('surface-opening')));
@@ -327,7 +331,7 @@ function worldBody(box, thing) {
     mine.atlas?.close();
     // (what is chosen on it, also while it is still on the way there)
     finder.follow(mine.atlas?.map?.chosen || mine.atlas?.where().at);
-    if (world === mine) { world = null; mapHash = '#map'; }
+    if (world === mine) { world = null; mapHash = ALL_OF_IT; }
     bar();
     g.paint();
   } };
@@ -353,18 +357,21 @@ async function loadWorld(mine, hash) {
 }
 /** from the map to the song. It is a step of the browser's history, so Back is the map again */
 function offMap() { if (world && close(world.id)) offTheMap = true; }
-let offTheMap = false;
+let offTheMap = false, allOfIt = false; // (allOfIt: an address asked for the whole of it, and not for the shelf that it opens in)
 /** the library's map, at an address of it */
 function toWorld(hash) {
   // (it opens at what is chosen in the library, if that is open)
-  if (hash === '#map' && !finder.shut && finder.node.startsWith('lib/')) hash = '#map/at/' + encodeURIComponent(finder.node);
+  if (hash === ALL_OF_IT && !finder.shut && finder.node.startsWith('lib/')) hash = '#map/at/' + encodeURIComponent(finder.node);
+  // (it opens in the place of the shelf that the address is in)
+  const at = decodeURIComponent(hash.split('/').slice(2).join('/')), shelf = at.startsWith('lib/') ? at.split('/')[1].split('.')[0] : B.get(at)?.shelf;
+  const of = ['world.' + shelf, 'world.sounds'].find(has);
+  if (!of) return false; // (the library is still being read)
   mapHash = hash;
+  allOfIt = hash === ALL_OF_IT;
   if (location.hash !== hash) history.pushState(null, '', hash);
   // (a map that is on its way out is not the one to go on with)
   const was = world, stays = was && opened().includes(was.id);
-  // (it opens in the place of the shelf that the address is in)
-  const at = decodeURIComponent(hash.split('/').slice(2).join('/')), shelf = at.startsWith('lib/') ? at.split('/')[1].split('.')[0] : B.get(at)?.shelf;
-  if (!stays) open(app.thing('world.' + shelf) ? 'world.' + shelf : 'world.sounds', room?.id);
+  if (!stays) open(of, room?.id);
   if (was && world === was) world.again();
   return world?.opening || true;
 }
@@ -484,9 +491,11 @@ function here() {
   return { place, at: place === cardAt() ? '' : read(place), song: place === 'song' ? '' : read('song') };
 }
 const heldPlace = () => { try { return decodeURIComponent(Where.split(location.hash.slice(1)).place); } catch { return ''; } };
+/** the library's map is open, or on its way: it writes its own address */
+const atWorld = () => !!world || opened().some(id => id.startsWith('world.'));
 /** the address of what is in front. A room is a step of the browser's history, so Back leaves it */
 function address() {
-  if (still || waiting || world || !ready) return;
+  if (still || waiting || atWorld() || !ready) return;
   const inside = covered(), now = here(), { place } = now, hash = '#' + Where.join(now);
   const stepped = offTheMap;
   offTheMap = false;
@@ -505,7 +514,7 @@ function address() {
 let looked = '', landed = null;
 const goals = new Map(); // (the views that are still to be gone to, by the ids of their places)
 function settled() {
-  if (document.hidden || still || waiting || world || !ready || unwinding || arriving || goals.size) return;
+  if (document.hidden || still || waiting || atWorld() || !ready || unwinding || arriving || goals.size) return;
   if (room) named();
   const now = '#' + Where.join(here());
   if (now !== looked) { looked = now; return; }
@@ -641,12 +650,17 @@ function back() {
 async function shell(name) {
   offMap();
   leave();
-  // (what one works on in the song is what the map is at, and the map is there to be seen first)
+  // (the editors may still have to hear of another song)
+  if (!mapped()) repaint();
   const from = mapped() ? null : editing();
-  if (name === 'map') { g.U.shut = true; follow(); }
+  if (name === 'map') {
+    // (all of it is seen, with what one was at in its frame)
+    if (from && has(from)) app.go(from, { afar: true }); else app.go('all', { now: true });
+    g.U.shut = true;
+    follow();
+  }
   const r = app.run('shell.use', { name: 'stellate/studio:' + name });
   if (r.ok && name === 'classic' && !phone()) { g.U.shut = false; follow(); }
-  if (name === 'map') { app.go('all', { now: true }); if (from) app.run('choose.set', { id: from }); }
   barKey = '';
   bar();
   return r.ok;
@@ -1045,10 +1059,20 @@ function sized() {
 }
 /** the window or the type is another size: the bar's place is made for it */
 addEventListener('resize', () => {
-  if (!app || type() + ' ' + grown() === size) return;
+  if (!app) return;
+  clearTimeout(reshaping);
+  reshaping = setTimeout(reshape, 120);
+  if (type() + ' ' + grown() === size) return;
   sized();
   app.update({ use: [plugin(true)], type: type() });
 });
+let reshaping = 0;
+/** the map is made for the shape of the window. (A keyboard that comes up on a phone is no other shape) */
+function reshape() {
+  if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) || !drawn.turned()) return;
+  data = W.S88AtlasLibrary.fromTree(JSON.parse(shape));
+  app.update({ data });
+}
 let coming = false;
 function soon() {
   if (coming) return;

@@ -60,7 +60,7 @@ const SCREENS = [
   { name: 'Bass, Sound', at: '#t1.sound', on: '[role=slider][data-k*=level]', is: /^Bass, .*Level knob$/ },
   { name: 'Keys, Notes', at: '#t2.p3', on: '[data-k=roll]', is: /^Keys, (Note )?[A-G]/, drawn: true },
   { name: 'Mix', at: '#mix', on: '[data-card=t1] [aria-label*=Mute]', is: /Mute Bass/ },
-  { name: 'Map of the library', at: '#map', on: '#library-map canvas', is: /^Map of the library, /, drawn: true },
+  { name: 'Map of the library', at: '#map/at/lib', on: '#library-map canvas', is: /^Map of the library, /, drawn: true },
   { name: 'Orrery Kestrel', at: '#rack:orrery-kestrel/in', on: '[role=slider][aria-label*=CUTOFF]', is: /CUTOFF knob$/ },
   { name: 'A first song', at: '#manual.first-song/in', on: '.room h1', is: /A first song/ },
 ];

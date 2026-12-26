@@ -275,7 +275,7 @@ async function check(viewport) {
     await p.locator('.dropmark').waitFor({ state: 'detached' });
 
     // What is chosen is chosen on the Map too, and the way back leads to the same place.
-    await p.evaluate(() => { location.hash = '#map'; });
+    await p.evaluate(() => { location.hash = '#map/at/lib'; });
     await p.waitForFunction(() => window.S88Surface.atlas?.ready &&
       window.S88Surface.atlas.chosen === 'lib/sounds/patches:flute-model');
     await p.evaluate(() => window.S88App.nav.song());

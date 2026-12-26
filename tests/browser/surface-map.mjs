@@ -159,7 +159,7 @@ async function check(browser, viewport) {
   const toggle = songBar.getByRole('button', { name: 'Map', exact: true });
   const viewShape = await shape(toggle);
   const toolShape = await shape(songBar.locator('[data-k=find]'));
-  await p.evaluate(() => { location.hash = '#map'; });
+  await p.evaluate(() => { location.hash = '#map/at/lib'; });
   await rest(p);
   await names(p, cdp);
   const map = p.locator('#library-map'), plane = p.locator('#library-plane');

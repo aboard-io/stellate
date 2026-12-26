@@ -134,7 +134,7 @@ function mount(host, options, pictures) {
         if (entry?.open || entry?.shelf === 'genres' || entry?.shelf === 'songs') return;
       }
     }
-    const next = '#map' + (hash ? '/' + hash.slice(1) : '');
+    const next = '#map/' + (hash ? hash.slice(1) : 'at/lib');
     if (next === location.hash) return;
     const locked = hash.startsWith('#in/');
     if (locked && !location.hash.startsWith('#map/in/')) {

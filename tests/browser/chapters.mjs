@@ -17,7 +17,7 @@ try {
   await p.locator('.words.page a[href^="#spl:songs/river"]').first().click();
   await p.waitForFunction(() => location.hash.startsWith('#spl:songs/river'));
   // a word that no title or heading has
-  await up('#map');
+  await up('#map/at/lib');
   await p.locator('#library-map .map-tools button').filter({ hasText: 'Find' }).click();
   await p.getByRole('searchbox', { name: 'Find on the map' }).fill('sidechain');
   await p.locator('.map-results button').filter({ hasText: /Manual/ }).first().waitFor();

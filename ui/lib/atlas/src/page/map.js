@@ -142,6 +142,12 @@ function mountMap(box, app) {
       } else if (at === 'locked') {
         sent = '';
         map.run('lock.close', undefined);
+      } else if (at === 'free' && app.hasMap() && app.afar(s.chosen) && app.thing(s.chosen)) {
+        // (all of it is to be seen, with this in its frame, and it no longer goes where it was sent before)
+        map.model.stop();
+        map.model.fly(map.model.home(), { ms: 0 });
+        map.model.choose(s.chosen);
+        app.afar('');
       } else if (at === 'free' && s.chosen !== was && s.chosen !== chosen()) {
         // (only what was chosen since: what a hand chose on the map just now is on its way here)
         if (s.chosen === null) map.run('choose.none', undefined);

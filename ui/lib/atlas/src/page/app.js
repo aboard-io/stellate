@@ -218,7 +218,7 @@ function createApp(at, o, more = {}) {
 
   // ---- what the library's own views and bodies ask
   /** @type {any} */ let laid = {};
-  let immediate = '', quiet = 0;
+  let immediate = '', afar = '', quiet = 0;
   const say = (/** @type {string} */ t) => {
     if (!t || shut) return;
     live.textContent = '';
@@ -329,7 +329,9 @@ function createApp(at, o, more = {}) {
     state: own, laid: () => laid, run, can: (/** @type {string} */ c) => api.can(c),
     pressed: (/** @type {string} */ c) => engine.pressed(c), entry, nameOf,
     /** a map says where the eye is, once it rests @param {any} at */ eye: at => engine.inner('eye.at', at),
-    still: stillNow, say, immediate: (/** @type {string} */ id) => immediate === id,
+    still: stillNow, say, immediate: (/** @type {string} */ id) => immediate === id, 
+    /** a map is to show all of it with this in its frame. '': it does now */
+    afar: (/** @type {string} */ id) => id ? afar === id : (afar = ''),
     hasMap, list: showList,
     tipOf: (/** @type {any} */ e) => e.command.doc + (o.shortcuts !== false && e.keys[0] ? ` (${keyName(e.keys[0])})` : ''),
     bars: () => ours().filter(e => e.command.touch === 'bar'),
@@ -945,11 +947,12 @@ function createApp(at, o, more = {}) {
       look: { paints: look.names, type: look.type }, say: wayTo(placeOf(own()).id || source.root).map((/** @type {any} */ t) => t.name).join(', '),
     }),
     /** @param {number} cols @param {number} rows */ toText: (cols, rows) => letters(...seen(), Math.max(1, cols | 0), Math.max(1, rows | 0)),
-    /** @param {string} id @param {{ open?: boolean, now?: boolean }} [q] */
+    /** @param {string} id @param {{ open?: boolean, now?: boolean, afar?: boolean }} [q] */
     async go(id, q = {}) {
+      afar = q.afar ? id : '';
       if (shut || !await find(id) || shut) return false;
       const was = instant;
-      if (q.now) { instant = true; immediate = id; }
+      if (q.now || q.afar) { instant = true; immediate = id; }
       try { return run(q.open ? 'place.open' : 'choose', { id }).ok; }
       finally { instant = was; immediate = ''; }
     },

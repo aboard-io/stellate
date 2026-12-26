@@ -23,7 +23,10 @@ const MAP = {
   tall: { across: { names: 16, song: 30, sound: 10.6, effects: 12, mix: 7, shared: 12, master: 12.4 },
     down: { song: 56, studios: 16, library: 9, manual: 19 }, grid: { studios: 2, library: 3, manual: 2 } },
 };
-const shapeOf = box => box.w >= box.h ? MAP.wide : MAP.tall;
+/** a low window, such as a phone on its side: the bands under the song have two rows each, so that names go in whole */
+MAP.low = { across: MAP.wide.across, down: { song: 58, studios: 14, library: 13, manual: 15 }, grid: { studios: 5, library: 4, manual: 6 } };
+/** which plan a window has, by its size in px */
+const shapeOf = box => box.w < box.h ? MAP.tall : box.h < 480 ? MAP.low : MAP.wide;
 /** the lanes over the tracks, on the same bars: the parts of the song, its chords, what is done to all of it, and its film */
 const LANES = ['song', 'chords', 'moves', 'video'];
 
@@ -52,14 +55,14 @@ function along(shares, long) {
 }
 
 /** Where the bands are in BOX, from the top down, for a song with so many rows of tracks, and TOP rows over them */
-function bands(box, rows, top) {
-  const { down } = shapeOf(box), over = (top + 1) * .5;
+function bands(box, { down }, rows, top) {
+  const over = (top + 1) * .5;
   return along({ ...down, song: down.song * Math.min(1, (rows + over) / (LEAST_ROWS + over)) }, box.h);
 }
 
 /** The song in its band. rows: how many tracks. top: how many rows stand over the tracks (sections, chords ...).
  * It gives the columns, the row over them with the names of the stages, the rows on the bars, and those of the tracks */
-function song(box, { rows, top = 1, shape = shapeOf(box) }) {
+function song(box, { rows, top = 1, shape }) {
   const across = along(shape.across, box.w), many = Math.max(1, rows);
   // (a row over the tracks is half as high as a track's, and the names of the stages have one of their own)
   const each = box.h / (many + (top + 1) * .5), low = each * .5;
