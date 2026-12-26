@@ -210,23 +210,42 @@ async function loadBanks(tables) {
   const tr = await post({ type: 'tables', json: tj, bytes: transfer }, [transfer]);
   if (why(tr)) throw new Error(why(tr));
   B.done('tables');
-  // THE SINGER, and the PlayerNet 100 Hz int8 neural controller ROM cards (core + 16 per-family GM Neural-DDSP cards; non-fatal if absent)
-  const pnetCards = ['vox-ml', 'singer', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm']
+  // the PlayerNet 100 Hz int8 neural controller ROM cards (core + 16 per-family GM Neural-DDSP cards; non-fatal if absent)
+  const pnetCards = ['vox-ml', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm']
     .concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
-  /** @type {{ name: string, buf: ArrayBuffer }[]} */
-  const pnetLoaded = [];
-  roms.pnet = pnetLoaded;
-  await Promise.all(pnetCards.map(async name => {
+  roms.pnet = [];
+  await Promise.all([loadSinger(), ...pnetCards.map(async name => {
     try {
       const r = await fetch('cards/' + name + '.bin', { cache: 'no-cache' });
       if (!r.ok) return;
       const buf = await r.arrayBuffer();
       if (buf.byteLength < 8) return;
-      pnetLoaded.push({ name, buf });
+      if (roms.pnet) roms.pnet.push({ name, buf });
       const copy = buf.slice(0);
       await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
     } catch (e) { /* optional neural ROM card */ }
-  }));
+  })]);
+}
+
+/** THE SINGER's card, fetched and put in the engine. Without it SUNG sings her notes, so the page says so
+ * (ui/daw-voice.js) and offers this again. True when she is in */
+async function loadSinger() {
+  const say = (/** @type {'loading' | 'in' | 'missing'} */ state, why = '') => { M.herCard = { state, why }; if (M.onHerCard) M.onHerCard(); };
+  say('loading');
+  try {
+    const r = await fetch('cards/singer.bin', { cache: 'no-cache' });
+    if (!r.ok) throw new Error('cards/singer.bin: ' + r.status);
+    const buf = await r.arrayBuffer(), copy = buf.slice(0);
+    const got = await post({ type: 'card', name: 'singer', json: '{}', bytes: copy }, [copy]);
+    if (!got || got.in !== true) throw new Error((got && got.error) || 'the engine refused cards/singer.bin');
+    roms.pnet = [...(roms.pnet || []).filter(c => c.name !== 'singer'), { name: 'singer', buf }];
+    say('in');
+    return true;
+  } catch (e) {
+    say('missing', String(e && /** @type {any} */ (e).message || e));
+    console.warn('THE SINGER: ' + (/** @type {any} */ (e).message || e));
+    return false;
+  }
 }
 
 // LISTEN ON (docs/CONSOLES.md): a radio, a car, a club between the engine and the speakers, from ui/presets/speakers.json:
@@ -270,7 +289,7 @@ function compare(/** @type {()=>void} */ reset) {
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
 /** @type {ArrayBuffer | null} */
 let wasmBytes = null;
-/** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer }, pnet?: { name: string, buf: ArrayBuffer }[] }} */
+/** @type {{ lib?: { json: string, buf: ArrayBuffer }, tables?: { json: string, buf: ArrayBuffer }, pnet?: { name: string, json?: string, buf: ArrayBuffer }[] }} */
 const roms = {};
 /** @returns {Promise<void>} */
 function plug() {
@@ -606,8 +625,8 @@ async function call(cmd, ...args) {
 }
 
 // ------------------------------------------------------------------ a third engine, off line (RENDER KARAOKE, 43.30)
-// The same engine on the page's own thread, with the ROMs (as compute.js's: not a song's recorded samples or audio
-// clips), run a block at a time by whoever asked: it plays no sound, and its samples and status are read as it goes.
+// The same engine on the page's own thread, with the ROMs and the cards in use, THE SINGER's too (not a song's
+// recorded samples or audio clips), run a block at a time by whoever asked: it plays no sound, and its samples and status are read as it goes.
 //   offline(rate) -> Promise<{rate, call(cmd, ...args) -> answer, process(n) -> [left, right] (n at most 128; views,
 //                            good until the next call), status() -> the status, free()}>
 /** @type {Promise<[ArrayBuffer,string,ArrayBuffer,string,ArrayBuffer]> | null} */
@@ -632,6 +651,7 @@ async function offline(/** @type {number} */ rate) {
   m._s88_init(rate, 128);
   const rom = (/** @type {(j: number, p: number, n: number) => unknown} */ fn, /** @type {string} */ json, /** @type {ArrayBuffer} */ wav) => { const u = new Uint8Array(wav), j = str(json), p = m._malloc(Math.max(1, u.length)); if (!p) throw new Error('no memory for the ROMs'); m.HEAPU8.set(u, p); fn(j, p, u.length); m._free(j); m._free(p); };
   rom(m._s88_load_library, roms[1], roms[2]); rom(m._s88_load_tables, roms[3], roms[4]);
+  for (const c of (await exportRoms()).cards) { const name = str(c.name); rom((j, p, n) => m._s88_load_card(name, j, p, n), c.json || '{}', c.buf); m._free(name); }
   return {
     rate,
     call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } },
@@ -786,7 +806,7 @@ window.S88Web = {
       sampleRate: ctx.sampleRate || 48000,
     };
   },
-  offline, exportRoms, compare,
+  offline, exportRoms, loadSinger, compare,
   budgetRaw: null, // (the memory budget as the screen last read it: os/app/budget.js puts it in; the engine calls up to no screen)
   call,
   addEventListener: (name, fn) => { (listeners[name] || (listeners[name] = new Set())).add(fn); },
