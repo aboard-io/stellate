@@ -350,6 +350,28 @@ track, and `node tests/singer-play.test.mjs` does to her what people do: stops, 
 exported, and four of her with each other.
 `node tools/sing/engine/hear.mjs` writes a phrase or a song, as the engine sings it.
 
+### In whole songs
+
+`node tools/sing/engine/whole.mjs` makes five songs with her, and the same as they were, and renders either from a bar on.
+Clips of about ten seconds went to listeners who were not told what was sung (26 December 2026).
+
+- SUNG, with the band: hardly a word in any song. Hers, with the band: 7 words in 10, and 9 in 10 in NEW RIVER.
+- Of seven places heard in both orders, now against before, now was chosen all fourteen times.
+
+What stood in her way was mostly not her:
+
+- **The words were laid a word to a note**, whatever the note. The composer now begins a line where a phrase of the tune
+  begins, carries a syllable over the notes left over, says no syllable faster than it can be said, and cuts no word in
+  two with a rest (`layLines` in `ui/stellate.js`; `tests/sung-words.test.mjs`). The words of its songs are divided into
+  syllables. Whoever sings behind the singer sings the same words, not a line about a river.
+- **A drive on her.** Styles that put a guitar's drive on every player put it on the singer too. Alone, 2 words in 10 were
+  heard with it, 9 without. A singer of words now has a touch of it at most.
+- **A guitar that plays her tune with her** hides her consonants (RIVER ROAD), and so does a shimmer on her. Turn them down.
+- **SMART MIX sets a singer anywhere** from 10 dB under the band to 8 over it. Level with it to 4 over, while she sings, was right.
+- **The key.** RIVER ROAD is a fourth lower for her. Its longest notes are still the hardest to follow.
+
+A QAWWALI has a party of men behind the lead. They are SUNG, and wait for a man's card.
+
 ## A new voice
 
 After training, one command:
