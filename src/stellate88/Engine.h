@@ -13,6 +13,7 @@
 #include "Audio.h"
 #include "Looper.h"
 #include "TapeTable.h"
+#include "Touch.h"
 #include "LossReturn.h"
 #include "ClockIn.h"
 #include "Converter.h"
@@ -305,6 +306,8 @@ struct Status {
 
 // For tests: the notes the engine starts, in order (pos16 is the transport's, -1 for a live note while stopped)
 struct NoteLogEntry { double pos16; int t, n, v, flags; int layer = -1; }; // layer: a MANGLE operator's layer (-1 the track's own)
+// ... and the player's stroke for each (Touch.h), with the sample it began on
+struct StrokeLogEntry { uint64_t at; int t, n; touch::Stroke hit; };
 
 // the strips of pads 9 to 16 of a track (Engine::padMore): what pads 1 to 8 have in the engine's own arrays
 struct PadMore {
@@ -449,7 +452,7 @@ public:
     void process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi = nullptr, int numMidi = 0);
 
     // direct calls for the audio thread or a headless test (not thread safe against process())
-    enum NoteFlags { NOTE_SLIDE = 1, NOTE_ACCENT = 2, NOTE_PHRASE = 4, NOTE_POSTED = 64 /* (a live event's alone) */ }; // a pattern note's g and a; PHRASE: a sung note after a rest (BREATH SYNC)
+    enum NoteFlags { NOTE_SLIDE = 1, NOTE_ACCENT = 2, NOTE_PHRASE = 4, NOTE_JOIN = 3 /* (bits 3 and 4: ScorePlayer.h Join) */, NOTE_PLUCKED = HAND_PLUCKED << NOTE_JOIN, NOTE_MUTED = HAND_MUTED << NOTE_JOIN /* (pizz.; a mute on its bridge) */, NOTE_POSTED = 128 /* (a live event's alone) */ }; // a pattern note's g and a; PHRASE: a sung note after a rest (BREATH SYNC)
     // snd: the track's sound (-1: the one it is on); u: the syllable it sings (in track ut's words; -1 the vowel before
     // carried on; -2 the pattern's next, a live note); lead: its consonants' ms before the beat (spec 21.x)
     // Whose a note is. The sequencer (and a live echo or arpeggio) gives each note a number as its key down and its key up are
@@ -492,6 +495,7 @@ public:
     void remixStop(bool now) { if (now) remixer.stop(); else remixer.release(); }
     void clearLive();
     std::vector<NoteLogEntry>* noteLog = nullptr; // tests: reserve() it first; the engine stops at capacity
+    std::vector<StrokeLogEntry>* strokeLog = nullptr; // (the same)
     // tests that read only the notes: the sequencer runs and every note is triggered (and logged), but no voice is
     // rendered and nothing mixed; the output is silence. Voices never end, so the pool steals as it fills: a test of
     // the pool, or of the sound, leaves it off
@@ -732,6 +736,13 @@ private:
     };
     void voiceFlush(Voice& v);
     ExprValues expression(const Voice& v) const; // (Expr.h)
+    float leaning(int track, double pos) const; // (ScorePlayer.h: pos, a place in the song)
+    double scorePlace(double pos16) const; // where in the song the transport's sixteenth is, on the pass it is in
+    float scoring() const; // how much of the score player there is now: 0 none, 1 natural
+    struct Throw throwFor(int track, int flags = 0) const; // (Touch.h)
+    const struct Chest& windOf(int track, uint64_t now); // (the one bellows of a track's free reeds)
+    static float fingersOf(const Patch& P); // seconds over which a chord's fingers land, at PLAYER 50; 0 none
+    int struckAs(int t, int note, int vel, const Patch& P, int pg, int flags) const; // the velocity as the player strikes it, for MIDI out
     void tell(kind::Ctl& c, const Op& o, const Voice& v) const;
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed);
@@ -798,6 +809,8 @@ private:
     void runLooper(int n, double p0, double sps);
     double spanP0 = 0, spanSps = 1; // (the block's first sixteenth and its samples per sixteenth: shaped lanes read the time)
     double s16() const { return sr * 60.0 / bpm / 4; }
+    // the tempo of the clock that leads us, the host's or MIDI's; 0: the song's own
+    double outsideBpm() const { return host.valid && syncToHost.load(std::memory_order_relaxed) ? std::clamp(host.bpm, 20.0, 400.0) : 0; }
     // ---- the tempo curve (Tempo.h): this block's clock where the song bends its tempo. warpX: the sample of the song it
     // starts on (whole, but for a swell whose tempo is being changed). Everything timed in it reads the map, so nothing
     // depends on where the blocks fall; bpm is then the block's average, for what takes one number
@@ -806,6 +819,8 @@ private:
     double warpX = 0, bpmBase = 120;                          // (the tempo a swell without points leans on)
     bool warpClock(TempoClock& w) const;  // the clock at pos16 (false: the steady one)
     double warpHere(const TempoClock& w) const; // pos16 as its sample
+    void warpAgain();                     // the clock on the song just put in, whose map it follows from now on
+    void warpOff();
     void warpBlock(int n);                // warpOn, warpX and bpm for a block of n
     int warpFrame(double pos) const;      // the block's frame a place falls on: the first at or after it
     double bpmNear(double pos) const { return warpOn ? sr * 15 / warp.samples16(pos) : bpm; }
@@ -861,19 +876,25 @@ private:
     bool hostTuned = false; std::array<float, 128> hostTune {}; char hostTuneName[32] = {}; // (MTS-ESP: setHostTuning)
     bool hostWasPlaying = false;
     double expectedPos = -1;
+    // How far the place has gone back since PLAY, sixteenths, all told. A place in the song and this together only ever go on, so a
+    // host that loops and a song that comes round are the same passage of time to a player's dice (Touch.h). cameTo: how far
+    // the song had come when it went back; under 0 nothing plays
+    double wentBack = 0, cameTo = -1;
     float params[numParams] = {};
     bool paramSet[numParams] = {};
 
     // pat: a STEP's pattern; an ON's sound + 1 (0: the track's). u, ut, lead: a sung note's syllable, the track whose
     // words it is in, its consonants' lead (NoteEv). chord: a STEP's (root | tones << 4)
     // layer: an ON or OFF for a MANGLE operator's layer (-1 the track's own)
-    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; double from = 0; uint32_t own = 0; uint8_t upVel = 64; uint32_t seq = 0; }; // (len: a STEP's length, in sixteenths; own, from, upVel: an ON's Stroke; an OFF's own, and where its ON is; seq: its place as queued, which orders events at one position: a step's lanes, then its notes as written)
+    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; int32_t before = 0; double from = 0; uint32_t own = 0; uint8_t upVel = 64; uint32_t seq = 0; float place = -1; /* in the score, a pass's own (nextPlace) */ }; // (len: a STEP's length, in sixteenths; own, from, upVel: an ON's Stroke; an OFF's own, and where its ON is; seq: its place as queued, which orders events at one position: a step's lanes, then its notes as written)
     static constexpr int maxPending = 4096;
     Pending pend[maxPending];
     int numPending = 0;
     uint32_t queueCount = 0; // (Pending::seq)
-    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; uint32_t seq; int16_t x; int32_t before; double from; uint32_t own; uint8_t upVel; };
+    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; uint32_t seq; int16_t x; int32_t before; double from; uint32_t own; uint8_t upVel; float place; };
     Due due[maxPending];
+    uint16_t dueSlots[maxPending], dueOrder[maxPending], dueFrom[maxPending]; // (inOrder's)
+    void inOrder(Due* d, int n);
 
     // buffers
     std::unique_ptr<wood::Voicing> woods[kind::BOWED_ALL]; // a body for each bowed string (Kinds.h bowedOf, Wood.h)

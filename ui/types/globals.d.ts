@@ -3,6 +3,9 @@ declare var module: { exports: any } | undefined;
 declare function require(id: string): any;
 // the screen's other modules (each file's own window.S88X), and what the hosts give
 /** the engine's backend in a browser (ui/web-backend.js) or on the native machine (src/machine/js/host.js); none in the plugin */
+declare var S88SoundBuffer: any;
+declare var S88SoundCarry: any;
+declare var S88Rehearsal: any;
 declare var S88Web: S88WebApi | undefined;
 /** the VSE-88's calls (ui/os/video/vse.js) */
 declare var S88Vse: S88VseApi;

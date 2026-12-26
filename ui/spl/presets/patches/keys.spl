@@ -79,6 +79,7 @@ push(presets, patch({
     board: 0, sympathy: 30, hammerNoise: 0,
     filter: 0, menv: {a: 0, d: 950, s: 0, r: 300},
     panMode: 3, width: 40, slop: 0,
+    player: 50, handling: 20,
     ops: [
       {type: "PIANO", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, detune: 12, dens: 50, sub: 0},
     ],
@@ -91,6 +92,7 @@ push(presets, patch({
   about: "Short strings under leather hammers, a pickup and no soundboard.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "STRUCK", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
@@ -102,6 +104,7 @@ push(presets, patch({
   about: "Hammer, strings and a board against the wall.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "STRUCK", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
@@ -113,6 +116,7 @@ push(presets, patch({
   about: "An old upright: strings slipped out of tune, and hammers packed hard.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "STRUCK", wave: 16, vel: 0, pos: 82, posY: 60, posZ: 64, damp: 50, snap: 62, cons: 42}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
@@ -202,6 +206,7 @@ push(presets, patch({
   about: "A hammer on a steel tine beside a coil; played hard, the note barks.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "STRUCK", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
@@ -213,6 +218,7 @@ push(presets, patch({
   about: "A steel reed in a charged plate: hollow when soft, a growl when hard.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "STRUCK", wave: 1, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
@@ -224,6 +230,7 @@ push(presets, patch({
   about: "A sticky pad pulls each reed up and lets it go; mellow, with little bark.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "STRUCK", wave: 2, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
@@ -276,6 +283,7 @@ push(presets, patch({
   about: "A rubber tip pins each string to an anvil; yarn stops it at the release.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "STRUCK", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
@@ -287,6 +295,7 @@ push(presets, patch({
   about: "A quill slips off the string, one loudness for every touch.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "STRUCK", wave: 4, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
@@ -536,6 +545,7 @@ push(presets, patch({
   about: "Two banks of steel tongues, a little apart.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "PHYS", wave: 13, vel: 50, pos: 110, posY: 64, posZ: 64, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as it is blown"},
@@ -547,6 +557,7 @@ push(presets, patch({
   about: "Two tongues an octave apart and no tremolo.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [
       {type: "PHYS", wave: 13, vel: 50, pos: 110, posY: 58, posZ: 127, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 18, d: 300, s: 100, r: 130}},
       {type: "PHYS", wave: 13, ratio: 5, level: 62, vel: 50, pos: 110, posY: 58, posZ: 127, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 18, d: 300, s: 100, r: 130}},
@@ -573,6 +584,7 @@ push(presets, patch({
   about: "Free reeds in a wooden box.",
   patch: {
     filter: 0, slop: 0,
+    player: 50, handling: 20,
     ops: [{type: "PHYS", wave: 15, vel: 50, pos: 110, posY: 64, posZ: 100, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
   flat: {env: "the model shapes its own tone as it is blown"},

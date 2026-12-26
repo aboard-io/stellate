@@ -1,0 +1,175 @@
+// A SCORE'S LINES FOLLOW ITS MUSIC. A song read from a score says, by the sixteenth, where its phrases are, who has the tune, how
+// held notes swell (`play`, docs/SCORE-PLAYER.md) and where it slows (`tempo`). Whichever command moves, copies, cuts or resizes a
+// section, or moves a track, the lines go with the notes, in the same step of undo. No screen. Defines window.S88ScoreFollow.
+//   follow(before, ops)   the ops that put `play` and `tempo` right after those ops, or [] (a rule of S88Doc: store.js)
+//
+// Each section is kept as the pieces of the old song it is made of. The ops move the pieces about, and the lines are cut and
+// joined again by them. A piece with no old music (an empty section, bars added to one) holds what was in force before it.
+(function (root) {
+'use strict';
+const X = /** @type {any} */ ({});
+/** @typedef {{a: number, len: number, blank?: boolean}} Piece from a sixteenth of the old song, so long */
+const O = () => root.S88Ops, round = (/** @type {number} */ x) => Math.round(x * 100) / 100;
+const passOf = (/** @type {any} */ s) => (s.bars || 4) * 16, longOf = (/** @type {any} */ s) => passOf(s) * (s.repeat || 1);
+const total = (/** @type {Piece[]} */ l) => l.reduce((n, p) => n + p.len, 0);
+
+/** the first `len` sixteenths of some pieces @param {Piece[]} list @param {number} len @returns {Piece[]} */
+function head(list, len) {
+  const out = /** @type {Piece[]} */ ([]);
+  for (const p of list) { if (len <= 0) break; out.push({ ...p, len: Math.min(p.len, len) }); len -= p.len; }
+  return out;
+}
+/** a section's pieces for its new length: what it had, once through or cut, then more of its last time through, or nothing
+ *  @param {Piece[]} had @param {any} was @param {any} is @returns {Piece[]} */
+function resize(had, was, is) {
+  const pass = passOf(was), want = passOf(is), n = is.repeat || 1, out = /** @type {Piece[]} */ ([]);
+  if (pass === want && n === (was.repeat || 1)) return had;
+  for (let k = 0; k < n; ++k) {
+    const from = Math.min(k, (was.repeat || 1) - 1) * pass, one = head(tail(had, from), Math.min(pass, want));
+    out.push(...one); if (total(one) < want) out.push({ a: 0, len: want - total(one), blank: true });
+  }
+  return out;
+}
+/** what is left after the first `skip` sixteenths @param {Piece[]} list @param {number} skip @returns {Piece[]} */
+function tail(list, skip) {
+  const out = /** @type {Piece[]} */ ([]);
+  for (const p of list) { if (skip >= p.len) { skip -= p.len; continue; } out.push({ ...p, a: p.a + skip, len: p.len - skip }); skip = 0; }
+  return out;
+}
+const sceneOf = (/** @type {any} */ song, /** @type {string} */ id) => (song.scenes || []).find((/** @type {any} */ x) => x.id === id);
+/** whether two scenes play the same patterns: a copy of one, or the same one */
+const alike = (/** @type {any} */ x, /** @type {any} */ y) => !!x && !!y && (x === y || JSON.stringify(x.pats) === JSON.stringify(y.pats));
+
+/** the pieces of each section after one op @param {any} song before it @param {any} next after it @param {Piece[][]} pieces @param {any} op */
+function sections(song, next, pieces, op) {
+  const was = song.sections, is = next.sections, k = op.path[1];
+  /** a section put in: the music of the nearest that plays the same, else nothing @param {any} s @param {number} near @param {Set<number>} [used] */
+  const put = (s, near, used) => {
+    let best = -1, cost = Infinity; const scene = sceneOf(next, s.scene);
+    was.forEach((/** @type {any} */ q, /** @type {number} */ i) => {
+      if (!alike(scene, sceneOf(song, q.scene) || sceneOf(next, q.scene))) return;
+      const c = Math.abs(i - near) + (q.scene === s.scene ? 0 : 0.5) + (longOf(q) === longOf(s) ? 0 : 0.25) + (used && used.has(i) ? 1000 : 0);
+      if (c < cost) { best = i; cost = c; }
+    });
+    if (best < 0) return [{ a: 0, len: longOf(s), blank: true }];
+    if (used) used.add(best); return resize(pieces[best], was[best], s);
+  };
+  if (op.path.length === 1 && op.op === 'splice') {
+    const items = (op.items || []).map((/** @type {any} */ s) => put(s, op.at - 1)); pieces.splice(op.at, op.n | 0, ...items); return pieces;
+  }
+  if (op.path.length === 1 && op.op === 'move') { pieces.splice(op.to, 0, ...pieces.splice(op.at, op.n)); return pieces; }
+  if (op.path.length === 1) { const used = /** @type {Set<number>} */ (new Set()); return is.map((/** @type {any} */ s, /** @type {number} */ i) => was[i] && was[i].scene === s.scene && !used.has(i) ? (used.add(i), resize(pieces[i], was[i], s)) : put(s, i, used)); }
+  if (typeof k !== 'number' || !was[k] || !is[k]) return pieces;
+  // (another scene of the song played here brings its own music; a new one, made for this place alone, is this music changed)
+  const other = is[k].scene !== was[k].scene && was.some((/** @type {any} */ q) => q.scene === is[k].scene);
+  pieces[k] = other ? put(is[k], k) : resize(pieces[k], was[k], is[k]); return pieces;
+}
+/** where each track came from after one op: its old place, or -1 @param {number[]} from @param {any} song @param {any} op */
+function tracks(from, song, op) {
+  if (op.path.length !== 1) return from;
+  if (op.op === 'move') { from.splice(op.to, 0, ...from.splice(op.at, op.n)); return from; }
+  const find = (/** @type {any} */ t) => song.tracks.findIndex((/** @type {any} */ q) => q.name === t.name && q.patterns.length === (t.patterns || []).length);
+  if (op.op === 'splice') {
+    // (a copy of a track swells as it does)
+    const items = (op.items || []).map((/** @type {any} */ t) => {
+      const same = (/** @type {any} */ q) => !!q && JSON.stringify(q.patterns) === JSON.stringify(t.patterns);
+      const k = same(song.tracks[op.at - 1]) ? op.at - 1 : song.tracks.findIndex(same); return k < 0 ? -1 : -2 - from[k];
+    });
+    from.splice(op.at, op.n | 0, ...items); return from;
+  }
+  return op.value.map((/** @type {any} */ t, /** @type {number} */ i) => song.tracks.length === op.value.length ? from[i] : from[find(t)] ?? -1);
+}
+
+/** @param {any} before @param {any[]} ops @returns {any[]} */
+X.follow = (before, ops) => {
+  const play = before && before.play; if (!play || !(play.phrases || []).length) return [];
+  const root0 = (/** @type {any} */ op) => op.path[0], mine = ops.filter(op => root0(op) === 'sections' || root0(op) === 'tracks' && op.path.length === 1);
+  if (!mine.length || ops.some(op => !op.path.length || root0(op) === 'play')) return [];
+  let at = 0, song = before, from = before.tracks.map((/** @type {any} */ _, /** @type {number} */ i) => i);
+  let pieces = before.sections.map((/** @type {any} */ s) => { const p = { a: at, len: longOf(s) }; at += p.len; return [p]; });
+  for (const op of ops) {
+    const next = O().apply(song, op);
+    if (root0(op) === 'sections') pieces = sections(song, next, pieces, op); else if (root0(op) === 'tracks') from = tracks(from, song, op);
+    song = next;
+  }
+  const list = joined(pieces.flat()), whole = list.length === 1 && !list[0].blank && list[0].a === 0 && list[0].len === at, kept = from.length === before.tracks.length && from.every((/** @type {number} */ x, /** @type {number} */ i) => x === i);
+  if (!list.length || (whole && kept)) return [];
+  const now = { ...play }, out = [];
+  if (!whole) {
+    now.phrases = phrases(play.phrases, list); now.tune = steps(play.tune || [], list, 1024);
+    if (play.loud) now.loud = play.loud.map((/** @type {number[]} */ l) => swells(l, list));
+    if ((before.tempo || []).length && !ops.some(op => root0(op) === 'tempo')) {
+      const tempo = tempos(before, list); if (tempo.length <= 256 && JSON.stringify(tempo) !== JSON.stringify(before.tempo)) out.push(O().set(['tempo'], tempo));
+    }
+  }
+  if (!kept) {
+    now.tune = (now.tune || []).map(([t, k]) => [t, from.indexOf(k)]).filter((/** @type {number[]} */ q) => q[1] >= 0).filter((/** @type {number[]} */ q, /** @type {number} */ i, /** @type {number[][]} */ l) => !i || q[1] !== l[i - 1][1]);
+    if (now.tune.length) now.tune[0][0] = Math.min(now.tune[0][0], (play.tune[0] || [0])[0]);
+    if (now.loud) now.loud = from.map((/** @type {number} */ k) => now.loud[k < -1 ? -2 - k : k] || []);
+  }
+  if (now.loud && !now.loud.some((/** @type {number[]} */ l) => l.length)) delete now.loud;
+  return [...out, O().set(['play'], now)];
+};
+/** pieces that follow on, made one @param {Piece[]} list @returns {Piece[]} */
+function joined(list) {
+  const out = /** @type {Piece[]} */ ([]);
+  for (const p of list) { const l = out[out.length - 1]; if (l && !!l.blank === !!p.blank && (p.blank || l.a + l.len === p.a)) l.len += p.len; else out.push({ ...p }); }
+  return out;
+}
+/** each piece and where it now is @param {Piece[]} list @param {(p: Piece, at: number, last: boolean) => void} f */
+function each(list, f) { let at = 0; list.forEach((p, i) => { f(p, at, i === list.length - 1); at += p.len; }); return at; }
+
+/** [beginning, highest place, ...] and the end: a cut begins a phrase, unless one begins within half a beat
+ *  @param {number[]} flat @param {Piece[]} list */
+function phrases(flat, list) {
+  const old = flat.map((x, i) => [x, flat[i + 1]]).filter((_, i) => !(i % 2)), end = old.pop()?.[0] ?? 0, out = /** @type {number[][]} */ ([]); let last = 0;
+  const all = each(list, (p, at, final) => {
+    const b = p.a + p.len, inside = p.blank ? [] : old.filter(q => q[0] >= p.a && q[0] < b && q[0] < end), on = old.filter(q => q[0] < p.a).pop();
+    if (!inside.length || inside[0][0] > p.a + 2) { const till = inside.length ? inside[0][0] : b, top = !p.blank && on && on[1] > p.a && on[1] < till ? on[1] : p.a + (till - p.a) * 0.6; out.push([at, at + top - p.a]); }
+    for (const q of inside) out.push([at + q[0] - p.a, at + Math.min(b, q[1]) - p.a]);
+    if (final) last = !p.blank && end > p.a && end <= b ? at + end - p.a : at + p.len;
+  });
+  const far = Math.min(last || all, all), kept = out.filter((q, i) => q[0] < far && (!i || q[0] > out[i - 1][0])).slice(0, 511);
+  return [...kept, [far, far]].flat().map(round);
+}
+/** what holds until the next: [[at, what], ...] @param {number[][]} old @param {Piece[]} list @param {number} most */
+function steps(old, list, most) {
+  const out = /** @type {number[][]} */ ([]); let now = old.length ? old[0][1] : 0;
+  const say = (/** @type {number} */ at, /** @type {number} */ v) => { now = v; if (out.length && out[out.length - 1][0] === at) out.pop(); if (!out.length || out[out.length - 1][1] !== v) out.push([round(at), v]); };
+  if (old.length) each(list, (p, at) => {
+    if (p.blank) { say(at, now); return; }
+    say(at, (old.filter(q => q[0] <= p.a).pop() || old[0])[1]);
+    for (const q of old) if (q[0] > p.a && q[0] < p.a + p.len) say(at + q[0] - p.a, q[1]);
+  });
+  return out.slice(0, most);
+}
+/** a line of [at, velocity, ...] @param {number[]} flat @param {Piece[]} list */
+function swells(flat, list) {
+  if (!flat.length) return [];
+  const old = flat.map((x, i) => [x, flat[i + 1]]).filter((_, i) => !(i % 2)), out = /** @type {number[][]} */ ([]);
+  // (two at one place are a jump: a piece begins after it, and ends before it)
+  const value = (/** @type {number} */ t, /** @type {boolean} */ after) => {
+    const a = old.filter(q => after ? q[0] <= t : q[0] < t).pop(), b = old.find(q => after ? q[0] > t : q[0] >= t);
+    return !a ? old[0][1] : !b ? a[1] : a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
+  };
+  each(list, (p, at) => {
+    if (p.blank) { const v = out.length ? out[out.length - 1][1] : old[0][1]; out.push([at, v], [at + p.len, v]); return; }
+    out.push([at, value(p.a, true)], ...old.filter(q => q[0] > p.a && q[0] < p.a + p.len).map(q => [at + q[0] - p.a, q[1]]), [at + p.len, value(p.a + p.len, false)]);
+  });
+  return root.S88ScoreMarks.tidy(out.map(([t, v]) => [round(t), Math.round(v)])).slice(0, 4096);
+}
+/** the tempo's points, by the bar @param {any} song @param {Piece[]} list */
+function tempos(song, list) {
+  const old = song.tempo.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.bar - b.bar), out = /** @type {any[]} */ ([]);
+  const same = (/** @type {any} */ a, /** @type {any} */ b) => a.bpm === b.bpm && (a.to || 'HOLD') === 'HOLD' && (b.to || 'HOLD') === 'HOLD';
+  const say = (/** @type {number} */ bar, /** @type {any} */ p) => { const q = { ...p, bar: Math.round(bar * 1000) / 1000 }; if (out.length && out[out.length - 1].bar === q.bar) out.pop(); if (!out.length || !same(out[out.length - 1], q)) out.push(q); };
+  each(list, (p, at) => {
+    const first = { bpm: song.bpm || 120, to: 'HOLD' }, on = p.blank ? out[out.length - 1] : old.filter((/** @type {any} */ q) => q.bar * 16 <= p.a + 0.01).pop();
+    say(at / 16, on ? { ...on, to: p.blank ? 'HOLD' : on.to } : first); if (p.blank) return;
+    for (const q of old) if (q.bar * 16 > p.a + 0.01 && q.bar * 16 < p.a + p.len - 0.01) say((at + q.bar * 16 - p.a) / 16, q);
+  });
+  return out;
+}
+root.S88ScoreFollow = X; if (root.S88Doc) root.S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is, /** @type {any[]} */ ops) => ops ? X.follow(was, ops) : null);
+if (typeof module !== 'undefined' && module.exports) module.exports = X;
+})(typeof window !== 'undefined' ? window : globalThis);

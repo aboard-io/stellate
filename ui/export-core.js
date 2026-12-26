@@ -130,6 +130,20 @@ function played(sc, evs, rate, times, from) {
 }
 /** a played part brought to the steps it is written on, for the page: swing and a player's touch are not notation */
 const square = (/** @type {any} */ p, /** @type {number} */ q) => p.notes.forEach((/** @type {any} */ x) => { const a = Math.round(x.t / q), e = Math.max(a + 1, Math.round((x.t + x.d) / q)); if (Math.abs(x.t / q - a) < 0.3) { x.t = a * q; x.d = (e - a) * q; } });
+/** What the score has the hands do, pizz. or con sord., given to the notes as they were played, which MIDI has no way to say: each
+ *  has its written note's, the nearest of its pitch, or where none is near (an echo, an ornament) what was asked for last
+ *  @param {any[]} heard in order of time @param {any[]} list as written */
+const hands = (heard, list) => {
+  if (!list.some(w => w.how)) return heard;
+  const written = list.slice().sort((a, b) => a.t - b.t); let last = 0;
+  return heard.map(x => {
+    while (last + 1 < written.length && written[last + 1].t <= x.t + 1e-3) ++last;
+    let own = written[last], near = 0.5;
+    for (let i = last; i >= 0 && written[i].t > x.t - 0.5; --i) if (written[i].n === x.n && x.t - written[i].t < near) { own = written[i]; near = x.t - own.t; }
+    for (let i = last + 1; i < written.length && written[i].t < x.t + near; ++i) if (written[i].n === x.n) { own = written[i]; break; }
+    return own.how ? { ...x, how: own.how } : x;
+  });
+};
 /** The notes as files, [{name, bytes, type}], and what they leave out. evs: what the engine played, for "played"
  * @param {ExportJob} job @param {{t:number, frame:number, b:number[]}[]} [evs] @param {number} [rate] */
 function noteFiles(job, evs = [], rate = 48000) {
@@ -137,7 +151,7 @@ function noteFiles(job, evs = [], rate = 48000) {
   const first = { name, events: MF.conductor(sc) }, tracks = job.midi === 'played' || job.musicxml === 'played' ? played(sc, evs, rate, job.times, job.from) : null, put = (/** @type {string} */ n, /** @type {Uint8Array} */ bytes) => files.push({ name: n, bytes, type: 'audio/midi' });
   if (job.midi) { const list = job.midi === 'played' ? tracks : MF.tracks(sc); put(name + '.mid', MF.file([first, ...list], end)); if (job.split) list.forEach((/** @type {any} */ t, /** @type {number} */ i) => put('MIDI/' + String(sc.parts[i].t + 1).padStart(2, '0') + ' ' + safe(t.name, 'Track') + '.mid', MF.file([first, t], end))); }
   if (job.musicxml) {
-    let page = sc; if (job.musicxml === 'played') { const got = MF.read(MF.file([first, ...tracks], end)), D = [2, 1, 0.5, 4 / 3, 2 / 3]; page = { ...sc, parts: got.parts.map((/** @type {any} */ p) => { const w = sc.parts[p.trk - 1]; square(p, D[(job.song.tracks[w.t] || {}).div ?? 1] / 4); return { ...w, notes: p.notes }; }) }; }
+    let page = sc; if (job.musicxml === 'played') { const got = MF.read(MF.file([first, ...tracks], end)), D = [2, 1, 0.5, 4 / 3, 2 / 3]; page = { ...sc, parts: got.parts.map((/** @type {any} */ p) => { const w = sc.parts[p.trk - 1]; square(p, D[(job.song.tracks[w.t] || {}).div ?? 1] / 4); return { ...w, notes: hands(p.notes, w.notes) }; }) }; }
     const r = MX.write(page); files.push({ name: name + '.musicxml', bytes: text(r.text), type: 'application/vnd.recordare.musicxml+xml' }); for (const x of r.left) if (!left.includes(x)) left.push(x);
   }
   return { files, left };

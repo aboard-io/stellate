@@ -197,10 +197,8 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
     if (w.freeRun) { dq = 1 / sr; qa = bend ? (x0 - clipX) * dq : (s0 - c.at) * secPerStep; if (native == 1) qa = std::round(qa * sr) * dq; }
     else { dq = ds; qa = s0 - c.at; }
     if (bend && !w.freeRun) { // (a curve that holds one tempo for as long as this clip lasts is a steady tempo to it)
-        const double len = bend->sample(c.at + qAll) - clipX;
-        bool steady = len > 0;
-        for (int k = 1; k < 16 && steady; ++k) steady = std::fabs(bend->sample(c.at + qAll * k / 16) - clipX - len * k / 16) < 1e-3;
-        if (steady) { dq = qAll / len; qa = (x0 - clipX) * dq; bend = nullptr; }
+        const double len = bend->sample(c.at + qAll) - clipX, at = c.at - bend->origin;
+        if (len > 0 && bend->map->steady(at, at + qAll) > 0) { dq = qAll / len; qa = (x0 - clipX) * dq; bend = nullptr; }
     }
     auto Q = [&](double i) { return bend && !w.freeRun ? bend->pos(x0 + i) - c.at : qa + i * dq; };
     const double E = 1e-3 * dq, qEnd = qAll - E; // (a clip is from its first sample to before its last, a thousandth of one allowed for rounding: one that begins where another ends neither misses a sample nor plays one twice)

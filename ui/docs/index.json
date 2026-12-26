@@ -19063,6 +19063,10 @@
     "text": "song.name"
    },
    {
+    "id": "song-player",
+    "text": "song.player"
+   },
+   {
     "id": "song-put",
     "text": "song.put"
    },

@@ -1,6 +1,6 @@
 // The loudness marks of a LilyPond score, and when each falls: many of the public-domain MIDI files leave them out, but the
 // engraving beside them has them. The file is read as text and never run. Only time and marks are worked out: durations,
-// voices, tuplets, repeats and names; pitches are kept as letters. tools/import_midi.mjs --dynamics uses it.
+// voices, tuplets, repeats and names; pitches are kept as letters. tools/import_midi.mjs --marks uses it.
 const num = s => { const m = /^(\d+|\\breve|\\longa)(\.*)((?:\*\d+(?:\/\d+)?)*)$/.exec(s); if (!m) return null; let d = m[1] === '\\breve' ? 8 : m[1] === '\\longa' ? 16 : 4 / +m[1], a = d; for (const _ of m[2]) d += a /= 2; for (const x of m[3].split('*').slice(1)) { const [p, q] = x.split('/'); d *= +p / (+q || 1); } return d; };
 export const MARKS = new Set('ppppp pppp ppp pp p mp mf f ff fff ffff fp sf sff sfz fz rfz rf sp spp sfp'.split(' '));
 
