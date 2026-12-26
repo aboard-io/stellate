@@ -192,7 +192,9 @@ function listen(on = false, goal = false, { rounds = 0, only = '', slow = false 
     const now = place(song), lv = level(song); if (!now || !lv) return song;
     const { t, p } = now, rest = (/** @type {any[]} */ pats) => song.tracks.map((/** @type {any} */ _, /** @type {number} */ i) => i === t ? p : -1).slice(0, Math.max(pats.length, t + 1));
     const right = (/** @type {any} */ tr, /** @type {any} */ q) => rounds ? heard(tr, lv, rounds, only) : { padSteps: [], ...beat(tr, only ? { [only]: lv.goal[only] } : lv.goal), ...(only ? { len: q.len } : {}) };
-    return { ...song, bpm: Math.max(20, Math.round((lv.set.tempo || song.bpm) * (slow ? 0.6 : 1))), swing: 50, meter: { num: 4, den: 4, ...lv.meter }, ...(lv.book ? { sections: [] } : {}),
+    return { ...song, bpm: Math.max(20, Math.round((lv.set.tempo || song.bpm) * (slow ? 0.6 : 1))), swing: 50, meter: { num: 4, den: 4, ...lv.meter }, tempo: [],
+      // (a song goes round by its sections: one here that lasts longer than anybody will listen, so no path is cut short)
+      sections: song.sections?.length ? [{ on: 1, scene: song.sections[0].scene, bars: 256, repeat: 64 }] : [],
       scenes: song.scenes.map((/** @type {any} */ sc) => ({ ...sc, pats: rest(sc.pats), padMute: [] })),
       tracks: song.tracks.map((/** @type {any} */ tr, /** @type {number} */ i) => i !== t ? tr.mute && !tr.solo ? tr : { ...tr, mute: 1, solo: 0 }
         : { ...tr, cur: p, mute: 0, solo: 0, ...(goal ? { shuffle: lv.set.shuffle || 0, patterns: tr.patterns.map((/** @type {any} */ q, /** @type {number} */ k) => k === p ? { ...q, ...right(tr, q) } : q) } : {}) }) };

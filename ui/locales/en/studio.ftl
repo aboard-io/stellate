@@ -5148,20 +5148,13 @@ stoats-about = A drum sequencer. Stoats walk through the bar, and what they meet
 stoats-opening = The stoats are getting their boots on.
 stoats-no-picture = The hill could not be drawn here. Plain has all of the notes.
 stoats-more = More
-stoats-hear = What you hear
-stoats-yours = Yours
-stoats-goal = The pattern
-stoats-goal-now = This is how the pattern goes. Choose Yours to go back to your own.
-stoats-goal-only = This is the pattern as it should be. Choose Yours to change yours.
 stoats-plain = Plain table
 stoats-shuffle-word = Shuffle
 stoats-shuffle-value = { $value } %
 stoats-add = Send out another stoat
 stoats-row-name = { $drum }: { $who }
 stoats-again = Start this level again
-stoats-keep-word = Keep it
 stoats-kept = Kept. { $name } has a track of its own in the song now.
-stoats-next = Next level
 stoats-hint = Hint
 # A part of a long pattern. Its number follows.
 stoats-part = Part
@@ -5170,8 +5163,6 @@ stoats-own-on = Your beat: { $track }
 stoats-own-about = Your own drums. Tap the path in front of a stoat to give it something to hit.
 stoats-add-drums = Add a drum track
 stoats-none = This song has no drum track yet. Add one from the menu above, or open a level.
-stoats-levels = Levels
-stoats-finished = finished
 stoats-hand = What you put down
 stoats-tool-hit = Hit
 stoats-tool-hit-tip = Press a step for a hit, again for loud, soft and nothing
@@ -5195,10 +5186,6 @@ stoats-percent = { $chance } %
 stoats-empty = Nothing
 stoats-place = bar { $bar }, beat { $beat }, step { $step }
 stoats-cell = { $drum }, { $place }: { $what }
-stoats-grid = { $drums ->
-    [one] One path
-   *[other] { $drums } paths
-  }. The arrow keys move, Space puts down or takes away, 1 to 6 choose what
 stoats-past = The path of { $drum } ends before that.
 stoats-kept-too = Also has { $things }
 stoats-also-sometimes = a condition on when it plays
@@ -5206,28 +5193,7 @@ stoats-also-flam = a flam
 stoats-also-word = a word
 stoats-also-line = a movement of its own
 stoats-also-two = another note in the same place
-stoats-right = { $right } of { $of } right
-stoats-missing = { $count } missing
-stoats-other = { $count ->
-    [one] 1 the wrong size
-   *[other] { $count } the wrong size
-  }
-stoats-extra = { $count } extra
-stoats-paths = { $count ->
-    [one] 1 path the wrong length
-   *[other] { $count } paths the wrong length
-  }
-stoats-more-shuffle = needs more shuffle
-stoats-less-shuffle = needs less shuffle
 stoats-done = All { $of } right. That is the pattern.
-stoats-more-shuffle-hint = The notes are right, but they march too straight. Turn up Shuffle, under More.
-stoats-less-shuffle-hint = The notes are right, but they limp too much. Turn down Shuffle, under More.
-stoats-hint-missing-row = Something is missing on the { $drum } path.
-stoats-hint-missing = { $drum } wants a hit at { $place }.
-stoats-hint-extra-row = There is one too many on the { $drum } path.
-stoats-hint-extra = { $drum } has one too many at { $place }.
-stoats-hint-other = { $drum }, { $place }: make it { $size }.
-stoats-hint-path = The path of { $drum } should be { $steps } steps long.
 stoats-who-maud = Maud
 stoats-who-orrin = Orrin
 stoats-who-alder = Mrs Alder
@@ -5312,7 +5278,9 @@ stoats-swing-value = { $value } %
 
 ## Stoats: the steps
 
-stoats-steps-help = Press a step for a hit, again for loud, soft and nothing. Hold it for a roll.
+stoats-steps-touch = Tap a step for a hit, again for loud, soft and nothing. Hold it for a roll.
+# $key is the name of a key on the keyboard, such as Command or Ctrl.
+stoats-steps-mouse = Click a step for a hit, again for loud, soft and nothing. { $key }-click it for a roll.
 stoats-grid-keys = { $drums ->
     [one] One path
    *[other] { $drums } paths
@@ -5325,6 +5293,7 @@ stoats-at-after = just after { $beat }
 stoats-at-half = halfway between { $beat } and { $next }
 stoats-at-before = just before { $next }
 stoats-at-step = at step { $step } of beat { $beat }
+# A place in a bar, such as “just before 3”, and which bar it is.
 stoats-at-bar = { $place } in bar { $bar }
 stoats-by-beat = right on one of the beats
 stoats-by-after = somewhere after { $beat }
@@ -5376,6 +5345,9 @@ stoats-coach-roll-near = The { $drum } stutters { $by }.
 stoats-coach-roll-at = The { $drum } { $at } is a roll of { $count }. Hold the step to make one.
 stoats-coach-single = One of the rolls on the { $drum } is really a single stroke.
 stoats-coach-single-at = The { $drum } { $at } is one stroke and not a roll.
+stoats-coach-chance = One { $drum } does not come every time. Hear it alone for a while.
+stoats-coach-chance-near = The { $drum } that cannot be relied on is { $by }.
+stoats-coach-chance-at = The { $drum } { $at } comes { $chance } % of the time. Maybe does that.
 stoats-coach-length = The { $drum } comes round sooner than the others do. Hear it alone and count until it repeats.
 stoats-coach-length-at = The path of the { $drum } is { $steps } steps long. Put a burrow after them.
 stoats-coach-swing = Every stroke is in its place, but the pattern limps and yours marches. Turn up Swing until they walk alike.
@@ -5434,8 +5406,7 @@ stoats-book-shut = Back to the hill
 stoats-book-wait = Fetching the book of patterns.
 stoats-book-lost = The book of patterns could not be read. Your own beat still works.
 stoats-book-again = Try again
-# Two ways to see the book: by family, or along one path from the easiest to the hardest.
-stoats-book-families = Families
+# The whole book along one line, from the easiest to the hardest.
 stoats-book-path = The path
 stoats-book-path-about = Every pattern in one line, from the easiest. Each adds one thing to what came before.
 stoats-book-next = Start here
@@ -5472,6 +5443,9 @@ stoats-grade-ear = Built by ear
 stoats-grade-hints = Built with hints
 stoats-grade-look = Built after a look
 stoats-swung = swung
+# Fifteen short exercises: beats that are nearly right.
+stoats-mend = Beats to mend
+stoats-mend-about = In each of these something is missing or wrong. Find it.
 ### Whole song
 ref-title = Finish the mix
 ref-door = Finish

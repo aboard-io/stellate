@@ -62,7 +62,7 @@
       "adds": "ghosts under the two-step",
       "why": "The plain two-step with whispers between. It does nothing for eight minutes and you would not have it stop.",
       "listen": "The loud drums are ones you know. What lies between the snares?" },
-    { "id": "break-steppers", "name": "Steppers", "tempo": 174, "level": 3,
+    { "id": "break-steppers", "name": "Jungle steppers", "tempo": 174, "level": 3,
       "from": ["break-dnb","four-floor"],
       "drums": {
         "kick": "X... x... X... x...",

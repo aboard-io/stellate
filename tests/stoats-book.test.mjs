@@ -64,7 +64,7 @@ const l10n = read('ui/locales/en/studio.ftl');
 // (a message as its name and the values it shows: only those it has a place for)
 const body = id => new RegExp(`^${id} = ([\\s\\S]*?)(?=^\\S|(?![\\s\\S]))`, 'm').exec(l10n)?.[1];
 const t = (id, a = {}) => { const words = body(id); assert(words, 'no words for ' + id); const used = [...new Set([...words.matchAll(/\$(\w+)/g)].map(m => m[1]))]; for (const k of used) assert(a[k] != null && !/undefined|NaN/.test(a[k]), id + ' wants ' + k); return id.replace('stoats-', '') + '(' + used.map(k => k + ': ' + a[k]).join(', ') + ')'; };
-const how = { t, name: k => k.toUpperCase() };
+const how = { msg: t, name: k => k.toUpperCase() };
 const rows = (p, over = {}) => Object.fromEntries(Object.keys({ ...p.drums, ...over }).map(k => [k, over[k] != null ? B.cells(over[k]) : p.drums[k]]));
 const bare = p => Object.fromEntries(Object.keys(p.drums).map(k => [k, Array(p.len).fill(null)]));
 const hints = (p, mine, swing = 0, last = '') => { const j = Coach.judge(p, mine, swing); return [1, 2, 3].map(n => Coach.hint(p, j, n, { ...how, last })); };
