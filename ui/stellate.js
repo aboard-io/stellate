@@ -1901,7 +1901,7 @@ function writeMember(song, K, form, t, bars, which, namePre, opt = {}) {
     const len = per * BN, notes = /** @type {BandPatternNote[]} */ ([]);
     for (let k = 0; k < per; ++k) chunk[k].forEach(x => {
       const n = /** @type {BandPatternNote} */ ({ s: k * BN + x.s, n: x.n, l: opt.rings ? x.l : Math.max(1, Math.min(x.l, len - k * BN - x.s)), v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 });
-      if (x.g) n.g = 1; if (x.a) n.a = 1; if (x.hush) n.hush = 1;
+      if (x.g) n.g = 1; if (x.a) n.a = 1; if (x.hush) n.hush = x.hush;
       notes.push(n);
     });
     notes.sort((a, b) => a.s - b.s || (a.o || 0) - (b.o || 0) || a.n - b.n);
@@ -3712,9 +3712,10 @@ function handChokes(tr) {
   for (const p of tr.patterns) { const steps = generators().ensemble.hushed(p); if (steps) setLane(p, 'OP A DAMP', Array.from({ length: p.len }, (_, s) => steps.has(s) ? CHOKED : open)); }
 }
 const CHOKED = 14;
-/** what a hand strums and can stop on the neck, and a style that has it do so: samba, funk, disco, a skank. Only a modelled string has
- * a hand on it to choke; a recorded one is as it was recorded */
-const NECK = /(guitar|banjo|mandolin|ukulele|cavaquinho|charango|cuatro|jarana).*, model$/i, chops = (/** @type {string} */ sound, /** @type {any} */ comping, /** @type {number} */ N) => !!comping && NECK.test(sound) && !/bass|steel guitar/i.test(sound) && generators().comping.params(comping, N).held <= 50;
+/** what a hand strums and chokes on the neck, in a style that has it do so: funk, disco, a skank. An electric guitar has only its strings
+ * to be heard, and a choked one is a tick; a cavaquinho or a nylon guitar has a box, which a damped string knocks like a wood block,
+ * so its strokes are left as they are written. A recorded sound is as it was recorded */
+const NECK = /electric guitar, model$/i, chops = (/** @type {string} */ sound, /** @type {any} */ comping, /** @type {number} */ N) => !!comping && NECK.test(sound) && generators().comping.params(comping, N).held <= 50;
 /** a broken or strummed chord on such an instrument, left to ring as its strings do. Where the bass is the same instrument it is
  * the player's thumb, on the same strings. A style that holds its notes for less of their time is a hand that stops them, and
  * is left alone. Says whether there is a thumb, and
@@ -4767,7 +4768,7 @@ function subOf1(chunk, BN, drum, whole) {
   const all = /** @type {BandNote[]} */ ([]).concat(...chunk.map(box));
   const lo = drum ? 0 : Math.min(...all.map(x => x.n)), hi = drum ? 7 : Math.max(...all.map(x => x.n));
   /** @param {BandNote} x */
-  const nt = x => { const o = /** @type {BandPatternNote & { g?: number, a?: number }} */ ({ s: x.s - b0, n: x.n - lo, l: x.l || 1, v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 }); if (x.g) o.g = 1; if (x.a) o.a = 1; if (x.hush) o.hush = 1; return o; };
+  const nt = x => { const o = /** @type {BandPatternNote & { g?: number, a?: number }} */ ({ s: x.s - b0, n: x.n - lo, l: x.l || 1, v: x.v | 0 || 90, p: x.p == null ? 100 : x.p, c: /** @type {number} */ (x.c) | 0, r: x.r || 1, o: /** @type {number} */ (x.o) | 0 }); if (x.g) o.g = 1; if (x.a) o.a = 1; if (x.hush) o.hush = x.hush; return o; };
   const vars = chain.map((e, k) => ({ rep: e.rep, notes: k === 0 ? [] : box(chunk[e.bar]).map(nt) }));
   return { sub: { s: b0, len: BN - b0, lo, hi, sel: 0, vars }, bar: chunk[0] };
 }
