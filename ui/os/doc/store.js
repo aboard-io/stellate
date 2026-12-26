@@ -153,6 +153,27 @@ Doc.load = (song, o = {}) => {
 };
 Doc.ensure = () => { if (!shadow && M.song) { M.song = S.migrate(M.song); shadow = O.clone(M.song); } };
 
+/** A step made while the song plays has nothing in it of what the lanes had moved just then: undone or done again later, that
+ *  would stay in the song. OPS are put right where they are, and what undoes them is returned
+ *  @param {Song} was the song before them @param {Op[]} ops @param {Op[]} inv @returns {Op[]} */
+function ownStep(was, ops, inv) {
+  const mine = Doc.atRest?.(was);
+  if (!mine || mine === was) return inv;
+  let now = was;
+  for (const op of ops) {
+    const next = O.apply(now, O.clone(op));
+    if (op.op === 'set' && op.path.length && op.value && typeof op.value === 'object') {
+      // (what this edit itself changed is the person's, wherever it is)
+      const own = O.get(/** @type {NonNullable<typeof Doc.atRest>} */ (Doc.atRest)(next), op.path), done = O.diff(O.get(now, op.path), op.value);
+      if (own === undefined) { if (done.every(d => d.path.length)) op.value = undefined; }
+      else op.value = O.applyAll(O.clone(own), O.clone(done));
+    }
+    now = next;
+  }
+  // (a place that is there only while a lane plays has nothing to go back to)
+  try { return O.invertAll(mine, ops); } catch { return inv; }
+}
+
 // ops in: checked, applied, remembered. o: {label, history (default true), source ('user' | 'engine'), merge (a key:
 // consecutive dispatches with the same key are one undo step, a drag), trial: it is only tried (see below)}. Returns true
 // when applied.
@@ -193,6 +214,7 @@ Doc.dispatch = (ops, o = {}) => {
   if (taking) taken(ops, inv);
   const hand = !!look && ops.every(inHand);
   const recorded = o.history !== false && !taking && !tries && !hand ? O.clone(ops) : [];
+  const step = recorded.length ? ownStep(was, recorded, inv) : inv;
   /** @type {Op[] | undefined} */ let others;
   if (taking || tries) others = [];
   else if (look && !recorded.length) others = hand || o.source === 'engine' || o.played || o.settles ? passing(ops, was) : [];
@@ -200,8 +222,8 @@ Doc.dispatch = (ops, o = {}) => {
   else if (base && !trial && was !== base) others = O.diff(base, was).concat(ops);
   if (recorded.length) {
     const top = history[history.length - 1];
-    if (o.merge && top && !look && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(inv).concat(top.inv); }
-    else others = record({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(inv), merge: o.merge || null, heard: o.source === 'engine' }, was) || others;
+    if (o.merge && top && !look && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(step).concat(top.inv); }
+    else others = record({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(step), merge: o.merge || null, heard: o.source === 'engine' }, was) || others;
     if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded, step: history[history.length - 1] });
     trim();
     future.length = 0;

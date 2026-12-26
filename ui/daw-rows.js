@@ -303,7 +303,7 @@ function laneRow(l, W, tall = 48, alone = false) {
   return { id: l.id, h: tall, head, row };
 }
 // played: each lane's value at the bar goes to the engine's own setting, which makes no step of undo; when the song stops, what was set by hand comes back
-const rampId = (t, param) => t < 0 ? param : 't' + (t + 1) + '_' + param, sent = new Map(), hand = new Map();
+const rampId = (t, param) => t < 0 ? param : 't' + (t + 1) + '_' + param, sent = new Map(), hand = new Map(), moved = new Set();
 const pathOf = q => q.path || (p => (p.track != null ? ['tracks', p.track] : []).concat(p.at))(M.PARAMS[q.index]);
 /** the studio on track T, whose parts take their settings from the song */
 const studioOn = q => { const p = q.index != null && M.PARAMS[q.index], tr = p && p.track != null && S().tracks[p.track]; return !!(tr && tr.host && tr.host.id !== 'rack'); };
@@ -320,6 +320,7 @@ function drumRun(q, v, ops) {
   const x = Math.round((q.lo + v * (q.hi - q.lo)) * q.half) / q.half;
   if (sent.get(q.id) === x) return;
   sent.set(q.id, x);
+  moved.add(q.id);
   const song = O.applyAll(S(), ops); // (another lane of this drum may have written just now)
   for (const [path, value] of AU.goes(song, { target: q.of }, handSet).writes(x)) {
     const id = path.join('.'), was = O.get(S(), path), inNew = [...hand.values()].some(([p, w]) => p && w === undefined && id.startsWith(p.join('.') + '.'));
@@ -331,7 +332,20 @@ function drumRun(q, v, ops) {
 const turned = new Map(), HO = () => window.S88Hosts;
 function knobRun(l, v) { const t = l.target.track | 0, key = String(l.target.param).slice(5), now = performance.now(), was = turned.get(l.id) || {}, still = was.last === v; was.last = v; turned.set(l.id, was); if (!S().tracks[t] || v === was.at || now - (was.when || 0) < 50 || (was.at != null && !still && Math.abs(v - was.at) < HO().LANE_STEP)) return; was.at = v; was.when = now;
   const p = HO().params(S(), t).find(x => x.key === key); if (!p) return; const id = 'host.' + t + '.' + key; if (!hand.has(id)) hand.set(id, [null, p.value, t, key]); window.S88C.exec('track.knob', { t, key, value: HO().fromNorm(p, v) }, { played: true }); }
-function rest() { const all = [...hand.values()]; hand.clear(); sent.clear(); turned.clear(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
+/** what goes back to a place that a lane moved. A strip that a lane brought to a drum goes again, unless a hand has set something
+ *  else in it since: then only what the lanes moved goes back */
+function backTo(song, path, value) {
+  const now = O.get(song, path);
+  if (value !== undefined || path.at(-1) !== 'strip' || !now) return value;
+  const first = window.S88.PAD_STRIP_DEFAULTS(), home = path.join('.') + '.';
+  let strip = O.clone(now);
+  for (const id of moved) if (id.startsWith(home)) {
+    const at = id.slice(home.length).split('.').map(k => /^\d+$/.test(k) ? Number(k) : k);
+    strip = O.apply(strip, O.set(at, O.get(first, at)));
+  }
+  return O.equal(strip, first) ? undefined : strip;
+}
+function rest() { const all = [...hand.values()].map(([p, v, ...of]) => [p, p ? backTo(S(), p, v) : v, ...of]); hand.clear(); sent.clear(); moved.clear(); turned.clear(); const ops = all.filter(([p, v]) => p && O.get(S(), p.slice(0, -1)) != null && O.get(S(), p) !== v).map(([p, v]) => O.set(p, v)); if (ops.length) A.editBy(ops, 'LANES AT REST', null, { played: true }); for (const [p, v, t, key] of all) if (!p && S().tracks[t] && v != null) window.S88C.exec('track.knob', { t, key, value: v }, { played: true }); }
 /** what the lanes have moved the song's own settings to, as they play: [place in the song, value] */
 const played = () => sent;
 /** a copy of SONG as it is without what the lanes have moved */
@@ -343,13 +357,15 @@ function rested(song) {
       const { ops } = HO().setOps(s, t, key, value);
       s = O.applyAll(s, ops);
     } else if (path && O.get(s, path.slice(0, -1)) != null) {
-      s = O.apply(s, O.set(path, value));
+      s = O.apply(s, O.set(path, backTo(s, path, value)));
     }
   }
   return s;
 }
 A.songAtRest = () => hand.size ? rested(S()) : S();
 window.S88Doc.atRest = song => hand.size ? rested(song) : song;
+// (a step undone puts back the song as the hand had it: the lanes that still play say again where they are)
+window.S88Doc.listeners.push(why => { if (why === 'undo' || why === 'redo') sent.clear(); });
 /** the song to keep */
 const plain = () => O.clone(window.S88Doc.own());
 
