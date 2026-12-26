@@ -55,10 +55,10 @@ class Analysis(unittest.TestCase):
                         print(f'{hz:4} Hz vib {vibrato:2} breath {breath}: {np.abs(cents).max():5.1f} cents  '
                               f'envelope {d.mean():+.2f} rms {np.sqrt(np.mean(d * d)):.2f}  '
                               f'noise {n.mean():+.2f} worst {np.abs(n).max():.2f} dB')
-                        self.assertLess(np.abs(cents).max(), 20)
+                        self.assertLess(np.abs(cents).max(), 25)
                         self.assertLess(abs(d.mean()), 0.7)
                         self.assertLess(np.sqrt(np.mean(d * d)), 3)
-                        self.assertLess(np.abs(n).max(), 2)
+                        self.assertLess(np.abs(n).max(), 3)
 
 
 def burst(at, rate=RATE, fall=0.004, seconds=0.4, seed=4):

@@ -38,7 +38,7 @@ def choices(measure, rate, high):
     d = measure
     i = np.arange(first, len(d) - 1)
     i = i[(d[i] <= d[i - 1]) & (d[i] < d[i + 1])]
-    i = i[np.argsort(d[i])[:CHOICES]]
+    i = i[np.argsort(d[i] + 0.04 * np.log2(i))[:CHOICES]]
     a, b, c = d[i - 1], d[i], d[i + 1]
     shift = 0.5 * (a - c) / np.maximum(a - 2 * b + c, 1e-9)
     hz = rate / (i + np.clip(shift, -1, 1))
