@@ -1,14 +1,12 @@
 {
  "title": "Notes",
  "about": "This tab holds the notes of one track in one part. Low notes are at the bottom, and time runs to the right.",
- "address": "#song",
+ "address": "#t1.notes",
  "do": [
-  "track:2",
   "click:Verse, part 3",
-  "click:Notes",
   "click:More"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "skip": [
   "/^[A-G][b#]?\\d$/"
  ],
@@ -29,6 +27,11 @@
    "about": "Shows every note, the notes of the scale, or the notes that the pattern uses."
   },
   {
+   "name": "Zoom",
+   "range": "Zoom out, Zoom in, Fit",
+   "about": "Shows more or fewer steps of the pattern."
+  },
+  {
    "name": "Pattern length",
    "range": "1, 2 or 4 bars",
    "about": "Sets how long the pattern is before it repeats."
@@ -37,6 +40,12 @@
    "name": "Double",
    "range": "Button",
    "about": "Makes the pattern twice as long, with the notes again in the second half."
+  },
+  {
+   "name": "Make this one different",
+   "range": "Button",
+   "about": "Gives the chosen part notes of its own, when other parts play the same ones.",
+   "sometimes": true
   },
   {
    "name": "More",

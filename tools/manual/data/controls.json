@@ -1,6 +1,6 @@
 {
  "about": "Every control of the window, screen by screen, with its range and what it does.",
- "intro": "The lists follow the window from the top: the bar, the tracks, the drawer with its tabs, the finder, and then the rooms. A name such as *The track's name* stands for a button that has a name of your own on it. In the program, stay on a control with the pointer to read what it does.",
+ "intro": "The lists follow the window from the top: the bar, the tracks, the editor under the song with its tabs, the Library, and then the rooms. A name such as *The track's name* stands for a button that has a name of your own on it. In the program, stay on a control with the pointer to read what it does.",
  "guide": [
   "studio-window"
  ],
@@ -12,7 +12,7 @@
   "part-menu",
   "track-head",
   "track-menu",
-  "drawer",
+  "editor",
   "sound-tab",
   "limits",
   "sound-drums",

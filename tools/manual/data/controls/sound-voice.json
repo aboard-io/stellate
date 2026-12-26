@@ -1,13 +1,11 @@
 {
  "title": "Sound, for a singer",
  "about": "A singer has a mouth, a throat and a way to sing. The rest of the controls are those of Sound.",
- "address": "#song",
+ "address": "#t6.sound",
  "do": [
-  "track:7",
-  "click:Sound",
-  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "limits",
   "sound-tab"

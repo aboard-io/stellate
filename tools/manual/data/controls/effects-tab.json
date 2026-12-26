@@ -1,20 +1,18 @@
 {
  "title": "Effects",
  "about": "This tab holds the equalizer and the effects of the chosen track, in the order that the sound goes through them.",
- "address": "#song",
+ "address": "#t1.effects",
  "do": [
-  "track:2",
-  "click:Effects",
-  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More$/.test(b.textContent.trim())&&b.click())"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "controls": [
   {
    "part": "The order",
    "name": "An effect",
    "range": "Button",
    "about": "Shows one effect in the chain. Drag it, or use the arrows, to change the order.",
-   "on": "/, \\d of \\d/"
+   "on": "/, \\d of (\\d|one)$/"
   },
   {
    "part": "The order",
@@ -28,6 +26,13 @@
    "name": "Add an effect",
    "range": "Menu",
    "about": "Puts an effect at the end of the chain. [Effects](ref/ref-effects.md) lists them."
+  },
+  {
+   "part": "The order",
+   "name": "Make room for…",
+   "range": "Menu",
+   "about": "Makes this track dip when another track hits.",
+   "sometimes": true
   },
   {
    "part": "EQ",
@@ -104,6 +109,13 @@
   },
   {
    "part": "Each effect",
+   "name": "Open",
+   "range": "Button",
+   "about": "Opens the face of the effect, with all of its controls, in the place of the editor.",
+   "on": "/^Open /"
+  },
+  {
+   "part": "Each effect",
    "name": "More",
    "range": "Button",
    "about": "Opens the rest of the controls of the effect, and Less closes them.",
@@ -114,7 +126,7 @@
    "name": "On",
    "range": "ON, OFF",
    "about": "Turns the effect on and off.",
-   "on": "/ on$/"
+   "on": "/ on or off$/"
   },
   {
    "part": "Each effect",
@@ -134,7 +146,8 @@
    "part": "Each effect",
    "name": "Amount",
    "range": "0 to 100",
-   "about": "Sets how much of the effect you hear."
+   "about": "Sets how much of the effect you hear.",
+   "sometimes": true
   }
  ]
 }

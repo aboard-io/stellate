@@ -417,7 +417,10 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   if (size.w === 390) {
     for (const id of ids('lib').slice(1)) {
       const notes = marks(list, id).filter(o => o.role === 'note');
-      assert(notes.length && notes.every(o => o.a < 1), id);
+      // (what is in a shelf is said in full ink, smaller and lighter than its name)
+      const name = marks(list, id).find(o => o.role === 'face');
+      assert(notes.length, id);
+      for (const o of notes) assert(o.size < name.size && o.weight < name.weight && o.size >= 13, id);
       if (cell(id).h > 100) assert.match(notes.at(-1).text, /^\d+ more$/);
     }
   }

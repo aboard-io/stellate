@@ -1,13 +1,11 @@
 {
  "title": "Limits on the song",
  "about": "This box stands at the end of the Sound tab. Each limit keeps the song inside what one kind of machine can play, and the engine then plays it that way.",
- "address": "#song",
+ "address": "#t8.sound",
  "do": [
-  "track:9",
-  "click:Sound",
-  "eval:document.querySelectorAll('.dock .body button').forEach(b=>/^More of (Limits on the song)$/.test(b.getAttribute('aria-label')||'')&&b.click())"
+  "eval:document.querySelectorAll('[data-in=work] .body button').forEach(b=>/^More of (Limits on the song)$/.test(b.getAttribute('aria-label')||'')&&b.click())"
  ],
- "in": ".dock .body",
+ "in": "[data-in=work] .body",
  "shares": [
   "sound-rec"
  ],

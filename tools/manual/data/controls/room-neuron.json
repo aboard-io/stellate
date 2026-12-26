@@ -221,6 +221,12 @@
    "about": "Takes the link out.",
    "on": "/^Take away: /",
    "sometimes": true
+  },
+  {
+   "name": "Pad",
+   "range": "8 choices",
+   "about": "Chooses the drum, on a drum track.",
+   "sometimes": true
   }
  ]
 }

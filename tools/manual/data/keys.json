@@ -29,21 +29,25 @@
     ],
     [
      "/",
-     "Opens the finder."
+     "Opens the Library."
     ],
     [
      "Escape",
-     "Closes what is on top: a menu, the finder or a room. With none of them open, it goes one step out."
+     "Closes what is on top: a menu, a room, the Library or the editor. On the map with nothing open, it goes one step out."
     ]
    ]
   },
   {
-   "title": "The plane",
-   "about": "These keys move you over the plane.",
+   "title": "The map",
+   "about": "These keys move you over the map of the studio. Press Tab until the map has the ring, or click an empty place on it.",
    "keys": [
     [
-     "0",
-     "Shows everything."
+     "Arrows",
+     "Go from one place to the next."
+    ],
+    [
+     "Enter",
+     "Goes to the place, or opens it."
     ],
     [
      "+ or =",
@@ -54,18 +58,18 @@
      "Goes further."
     ],
     [
-     "Arrows",
-     "Go from one card to the next."
+     "0",
+     "Shows everything."
     ],
     [
-     "F or Enter",
-     "Goes up to the card in hand until it fills the window, and back."
+     "Escape",
+     "Closes what is open, or goes one step out."
     ]
    ]
   },
   {
-   "title": "The finder",
-   "about": "These keys work while the finder is open.",
+   "title": "The Library",
+   "about": "These keys work while the Library is open.",
    "keys": [
     [
      "Down, Up",
@@ -85,7 +89,7 @@
     ],
     [
      "Escape",
-     "Clears the words, then goes back a step at a time, then closes the finder."
+     "Clears the words, then goes back a step at a time, then closes the Library."
     ]
    ]
   },
