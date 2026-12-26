@@ -148,8 +148,8 @@ const phone = {
   routes: [...WINDOWS, { to: 'main' }],
   narrow: [],
 };
-/** what has a screen to itself on the map, without the places beside it as tabs */
-const ALONE = ['room', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
+/** what has a screen to itself on the map, without the places beside it as tabs: there are hundreds of racks beside a rack */
+const ALONE = ['room', 'studio', 'chapter', 'shelf', 'library', 'arrangement'].map(kind => ({ kind, to: 'room' }));
 const map = {
   name: 'map',
   about: 'Everything on one map to zoom. What is opened grows from where it is.',

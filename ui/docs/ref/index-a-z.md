@@ -1330,6 +1330,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Library](../library.md)
 - [The Library](ref-controls.md#the-library), Controls
 - [The Library](ref-keys.md#the-library), Keyboard shortcuts
+- [The Library on the map](../library.md#the-library-on-the-map), The Library
 - [The Library window](../library.md#the-library-window), The Library
 - [The line and its answers](../repl.md#the-line-and-its-answers), The command line
 - [The line library](lib-line.md)
@@ -1340,7 +1341,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The mangles library](lib-mangles.md)
 - [The map](../studio-window.md#the-map), The window
 - [The map](ref-keys.md#the-map), Keyboard shortcuts
-- [The map of the library](../library.md#the-map-of-the-library), The Library
 - [The matrix library](lib-matrix.md)
 - [The matrix-control library](lib-matrix-control.md)
 - [The matrix-sound library](lib-matrix-sound.md)
