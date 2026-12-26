@@ -25,6 +25,26 @@ function from(song, place) {
   return song;
 }
 
+/** how long a song is, its changes of tempo and all */
+function length(song) {
+  const steps = song.sections.reduce((n, s) => n + s.bars, 0) * 16, marks = [...(song.tempo || [])].sort((a, b) => a.bar - b.bar); let t = 0;
+  for (let i = 0; i < steps; ++i) {
+    const at = i / 16, k = marks.findLastIndex(m => m.bar <= at), m = marks[k], next = marks[k + 1];
+    const bpm = !m ? song.bpm : m.to === 'LINE' && next ? m.bpm + (next.bpm - m.bpm) * (at - m.bar) / (next.bar - m.bar) : m.bpm;
+    t += 15 / bpm;
+  }
+  return t;
+}
+
+/** nothing after the last bar for as long as a take listens on, so that a song rings out and does not begin again */
+function ringOut(song) {
+  song.scenes.push({ ...song.scenes.at(-1), id: 'rest', name: 'REST', pats: song.tracks.map(() => -1) }); song.sections.push({ scene: 'rest', bars: Math.ceil(5 * song.bpm / 240) + 1 });
+  return song;
+}
+
+/** a band's song and how much of it to hear: a song shorter than the take rings out, and does not begin again */
+function ended(song) { const n = Math.min(secs, length(song) + 2.5); return [ringOut(song), n]; }
+
 async function play(song, seconds) {
   const e = await offline(RATE), half = [];
   e.call('setSong', JSON.stringify(song)); e.call('transport', { mode: 'SONG' }); e.call('play');
@@ -70,7 +90,9 @@ async function plan() {
     let s; try { s = B.build(null, { genre, seed }); } catch (e) { console.error(genre + ': ' + e.message); continue; }
     const rows = sections(B, s);
     if (kind === 'bands') {
-      const busy = r => r.notes.filter(n => n).length, bl = (s.meter === '128' ? 20000 : 15000) / s.bpm / 1000 * ({ 34: 12, 68: 12, 128: 12, 98: 18 }[s.meter] || 16), room = rows.filter(r => (1 - r.at) * s.band.bars * bl >= secs + 2), rowsIn = room.length > 1 ? room : rows.slice(0, 1), most = Math.max(...rowsIn.map(busy)), at = (rowsIn.slice(1).find(r => busy(r) === most) || rowsIn.find(r => busy(r) === most)).at;
+      const busy = r => r.notes.filter(n => n).length, left = at => length(from(structuredClone(s), at)), // (the engine begins a song again at its end: a scrap would be heard as a loop)
+        room = rows.filter(r => left(r.at) >= secs + 2), rowsIn = room.length > 1 ? room : rows.slice(0, 1),
+        most = Math.max(...rowsIn.map(busy)), at = (rowsIn.slice(1).find(r => busy(r) === most) || rowsIn.find(r => busy(r) === most)).at;
       jobs.push({ id: 'band-' + slug(genre), kind: 'band', genre, at, sounds: s.tracks.map(t => t.name + ': ' + t.sound) });
       continue;
     }
@@ -90,7 +112,7 @@ async function work(jobs) {
   for (const j of jobs) {
     const song = from(B.build(null, { genre: j.genre, seed }), j.at);
     if (j.kind === 'solo') song.tracks.forEach((t, i) => { t.mute = i === j.track ? 0 : 1; });
-    let x = await play(song, secs + (j.kind === 'solo' ? 12 : 0));
+    let x = j.kind === 'solo' ? await play(song, secs + 12) : await play(...ended(song)); // (a band's song may be shorter than the take)
     if (j.kind === 'solo') { const at = Math.max(0, x.findIndex(v => Math.abs(v) > 1e-3) - 2400); x = x.slice(at, at + secs * OUT_RATE); } // (from its first note on)
     j.file = path.join(out, j.id + '.wav'); Object.assign(j, wav(j.file, x));
     process.send(j);
