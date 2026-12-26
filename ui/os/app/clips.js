@@ -21,7 +21,9 @@ const by = (/** @type {any} */ a, /** @type {any} */ b) => a.at - b.at || 0;
 const put = (c, list, pick, more = []) => {
   if (list.length > MOST) { Host.say('A track has ' + MOST + ' clips at most'); return []; }
   const l = list.slice().sort(by); st().clip = pick ? l.indexOf(pick) : -1; st().sel = null;
-  return more.concat([O.set(['tracks', c.t, 'clips'], l)]);
+  const ops = more.concat([O.set(['tracks', c.t, 'clips'], l)]);
+  // (a song is as long as its sections: one put past the end is given some, and they go when it does)
+  return ops.concat(window.S88Cells.around(O.applyAll(c.s, ops), l.filter(x => !clips(c).includes(x))));
 };
 /** one clip made into another @param {CommandCtx} c @param {CommandArgs} a @param {any} n @returns {Op[]} */
 const change = (c, a, n) => { const l = clips(c).slice(), k = kOf(c, a); if (!n || O.equal(l[k], n)) return []; l[k] = n; return put(c, l, n); };
@@ -29,7 +31,7 @@ const from = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.wa
 const free = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = clipAt(c, a); return !!x && !x.comp; }, known = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => free(c, a) && !!take(clipAt(c, a).media);
 const WHY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = clipAt(c, a); return c.tr.mode !== 4 ? 'Make this an AUDIO track first' : !x ? 'Select a clip first' : x.comp ? 'This part belongs to a comp. Choose its parts in the lanes, or flatten the comp' : 'This recording is not here'; };
 const one = { k: 'int?' }, gen = () => ({}), needs = (/** @type {CommandCtx} */ c) => (c.tr.mode !== 4 ? /** @type {[string, CommandArgs]} */ (['track.mode', { v: 3 }]) : clips(c).length ? null : /** @type {[string, CommandArgs]} */ (['audio.import', {}]));
-const base = { writes: ['tracks.*.clips'], needs, whyNot: WHY, gen };
+const base = { writes: ['tracks.*.clips', 'scenes', 'sections'], needs, whyNot: WHY, gen };
 /** the settings of a clip that clip.set takes: their range, or how they are kept @type {Record<string, [number, number] | 'text' | 'word' | 'list'>} */
 const SETTINGS = { name: 'text', gain: [-60, 24], pitch: [-48, 48], loops: [1, 64], fadeIn: [0, 1e9], fadeOut: [0, 1e9], curve: [0, 2], mode: 'word', grain: [10, 500], flux: [0, 100], lock: [0, 1], bpm: [20, 300], mute: [0, 1], rev: [0, 1], col: [0, 7], hits: 'list' };
 A.CLIP_SETTINGS = SETTINGS;
@@ -48,7 +50,7 @@ const putComp = (c, n, solo) => {
   return put(c, list, was && !was.comp ? was : null, [O.set(['tracks', c.t, 'comps'], l)]);
 };
 const compWhy = 'There is no comp here. Select a recording made round a loop, and make one', compNeeds = () => /** @type {[string, CommandArgs]} */ (['comp.make', {}]);
-const comped = { writes: ['tracks.*.clips', 'tracks.*.comps'], whyNot: compWhy, needs: compNeeds, when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!compAt(c, a), gen: (/** @type {CommandCtx} */ c) => comps(c).length ? { id: comps(c)[0].id } : null };
+const comped = { writes: ['tracks.*.clips', 'tracks.*.comps', 'scenes', 'sections'], whyNot: compWhy, needs: compNeeds, when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!compAt(c, a), gen: (/** @type {CommandCtx} */ c) => comps(c).length ? { id: comps(c)[0].id } : null };
 
 C.defs('audio', [
   { ...base, id: 'clip.add', args: { clip: 'obj' }, needs: c => (c.tr.mode !== 4 ? ['track.mode', { v: 3 }] : null), label: 'ADD AUDIO', icon: 'plus', when: (c, a) => c.tr.mode === 4 && !!a.clip && clips(c).length < MOST, whyNot: c => c.tr.mode !== 4 ? 'Make this an AUDIO track first' : 'A track has ' + MOST + ' clips at most', tip: 'Put a clip of a recording on the track: its take (media), and where it starts (at, in sixteenths)',
