@@ -27,11 +27,21 @@ struct Dice {
     float throw_() { return 2.449f * (uni() + uni() - 1); }              // about one either way, never over two and a half
 };
 
+// What one partial is of what it was written, with `loose` dB of its own and the last stroke still moving in it (wet). Noughts in decibels
+// add up to more than nothing in power, by .115 of their spread squared. It gives back half of that, so that neither mean moves by more than
+// the ear hears; `back`: more, for a skin or a gong, whose many modes are heard as one lump of energy
+inline double partial(double loose, double wet, Dice& d, double back = .5) {
+    const double t = double(d.throw_());
+    return s88m::pow(10., (loose * t - .1151 * back * loose * loose) / 20) * (1 + .3 * wet * double(d.bi())) / std::sqrt(1 + .015 * wet * wet);
+}
+
 // One stroke, in units of the hand's own spread.
 struct Stroke {
     bool on = false;
     float force = 0, hard = 0, place = 0;
     bool weak = false;          // the up stroke, the finger after the thumb, the left hand
+    float turn = 0;             // half a step to the weaker hand (.5) or to the stronger (-.5) while the two take turns, so a run is as
+                                // loud as it is written; a stroke alone is neither (0)
     float wet = 0;              // how much the same key was still sounding from its last stroke, 0..1
     float length = 0;           // seconds the note is written to last (0: not known, a live one)
     uint32_t dice = 1;          // this note's own
@@ -98,7 +108,9 @@ struct Arm {
             // going on the beat, coming back off it, whatever the pace of the run
             const float gap = ago(before, at, now, sr, rate), step = written && before.at >= 0 ? float(std::clamp(at - before.at, 0., 99.)) : gap * rate;
             const float pace = step < .8f ? .5f : step < 1.6f ? 1.f : step < 2.6f ? 2.f : 3.f;
-            last.weak = gap < QUICK && (written ? (std::llround(std::fmod(x, 48.) / double(pace)) & 1) != 0 : !last.weak);
+            const bool turns = gap < QUICK;
+            last.weak = turns && (written ? (std::llround(std::fmod(x, 48.) / double(pace)) & 1) != 0 : !last.weak);
+            last.turn = turns ? last.weak ? .5f : -.5f : 0.f;
         }
         Stroke s = last; // (each finger is a little its own)
         s.force += .45f * d.throw_(); s.hard += .4f * d.throw_(); s.place += .4f * d.throw_();
@@ -121,6 +133,8 @@ struct Ways {
     float weakForce = 0, weakHard = 0, weakPlace = 0;
     float fingers = 0;                     // seconds over which a chord's fingers land
     float pairs = 0;                       // how much of each partial is its slightly split twin
+    float under = 0;                       // how far under what is written the arm aims, in spreads: where a harder stroke gains more than a softer
+                                           // one loses, so that the strokes together are as loud as they are written
 };
 
 // A breath, a bow or a bellows on one held note, t seconds in.
@@ -166,7 +180,7 @@ inline Bellows bellows(uint32_t seed, double at, float length) {
     const float edge = float(std::min(k <= 1 ? 9. : x - a, b - x)) * length; // seconds to the nearest turn (none before the first)
     Bellows h;
     h.in = k & 1;
-    h.push = 1.7f * (1 - 2.2f * (u - .4f) * (u - .4f)) - .9f + .8f * bow::restless(seed ^ 0x77u, 2.3 * x) + (h.in ? -.35f : .35f);
+    h.push = 1.7f * (1 - 2.2f * (u - .4f) * (u - .4f)) - 1.35f + .8f * bow::restless(seed ^ 0x77u, 2.3 * x) + (h.in ? -.35f : .35f);
     const float dip = std::clamp(1 - edge / .07f, 0.f, 1.f);
     const float out = dip * dip * (3 - 2 * dip);
     h.push = h.push * (1 - out) - 9.f * out;

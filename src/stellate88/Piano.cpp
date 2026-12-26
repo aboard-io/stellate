@@ -620,7 +620,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, bool unaCorda, int profile = 0) 
         const double k = i + 1, wn = 2 * PI * k * n.f0 * std::sqrt(1 + d.B * k * k);
         const double sig = d.sigma + d.b3 * wn * wn + n.strikeN * d.eps * epsAt(d, wn);
         n.phi[i] = float(shape(k));
-        if (c.loose > 0) n.phi[i] *= float(s88m::pow(10., double(c.loose) * (i ? 1 : .4) * dice.throw_() / 20) * (1 + .3 * double(c.wet) * dice.bi())); // (the string still moved, the felt has turned a little: Touch.h)
+        if (c.loose > 0) n.phi[i] *= float(touch::partial(double(c.loose) * (i ? 1 : .4), double(c.wet), dice)); // (the string still moved, the felt has turned a little: Touch.h)
         // exact steps of q'' + 2 sig q' + w^2 q = phi F / mass
         const double wd = std::sqrt(std::max(wn * wn - sig * sig, 1.0)), h = n.hstep;
         const double ex = s88m::exp(-sig * h), cs = s88m::cos(wd * h), sn = s88m::sin(wd * h);
