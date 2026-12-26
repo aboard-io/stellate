@@ -1682,7 +1682,7 @@
    "id": "06cd279df0",
    "text": "The tempo changes how many details you can follow in one beat.",
    "at": [
-    "libraries/genre-room:454 step(recap)"
+    "libraries/genre-room:479 step(recap)"
    ]
   },
   {
@@ -9236,7 +9236,7 @@
    "id": "236b626a44",
    "text": "Press ANOTHER. Listen for a change in touch, pace or distance.",
    "at": [
-    "libraries/genre-room:459 step(ask)"
+    "libraries/genre-room:484 step(ask)"
    ]
   },
   {
@@ -13618,6 +13618,13 @@
    ]
   },
   {
+   "id": "33467d5d00",
+   "text": "Listen for the same instruments in a different phrase. Which sound helped you recognise the style?",
+   "at": [
+    "libraries/genre-ears:97 step(recap)"
+   ]
+  },
+  {
    "id": "3346a0e241",
    "text": "Mix two or more lengths before the last note. Try 4, 2 or 1 step. Join the notes without gaps. End with an 8-step hold.",
    "at": [
@@ -16511,7 +16518,7 @@
    "id": "3cff7ffb46",
    "text": "Try the opening again",
    "at": [
-    "libraries/genre-room:461 step(goal)"
+    "libraries/genre-room:486 step(goal)"
    ]
   },
   {
@@ -17639,7 +17646,7 @@
    "id": "42047d670e",
    "text": "Count one bar",
    "at": [
-    "libraries/genre-room:447 step(goal)"
+    "libraries/genre-room:472 step(goal)"
    ]
   },
   {
@@ -18040,7 +18047,7 @@
    "id": "43a7c06cc9",
    "text": "The pitches and rhythms come from the same edition. The performance changes.",
    "at": [
-    "libraries/genre-room:460 step(recap)"
+    "libraries/genre-room:485 step(recap)"
    ]
   },
   {
@@ -21454,7 +21461,7 @@
    "id": "50bf00b4ef",
    "text": ". Open it in the editor to keep going.",
    "at": [
-    "libraries/genre-room:519 step(recap)"
+    "libraries/genre-room:552 step(recap)"
    ]
   },
   {
@@ -26393,7 +26400,7 @@
    "id": "6296ad3baf",
    "text": "Raise BPM at the top past {b}. Tap only the strongest beats.",
    "at": [
-    "libraries/genre-room:453 step(ask)"
+    "libraries/genre-room:478 step(ask)"
    ],
    "vars": [
     "b"
@@ -28507,7 +28514,7 @@
    "id": "6a2b6bc9b2",
    "text": "Lower BPM at the top below {b}. Count {m}.",
    "at": [
-    "libraries/genre-room:448 step(ask)"
+    "libraries/genre-room:473 step(ask)"
    ],
    "vars": [
     "b",
@@ -30617,7 +30624,7 @@
    "id": "7163c3adca",
    "text": ". This reading uses ",
    "at": [
-    "libraries/genre-room:446 step(recap)"
+    "libraries/genre-room:471 step(recap)"
    ]
   },
   {
@@ -31588,7 +31595,7 @@
    "id": "75247150f9",
    "text": "Next time round, listen for the change coming a beat early.",
    "at": [
-    "libraries/genre-room:457 step(recap)"
+    "libraries/genre-room:482 step(recap)"
    ]
   },
   {
@@ -35086,7 +35093,7 @@
    "id": "822947f5da",
    "text": "{o}. It runs at {b} beats a minute, {t}, in {m}. Now you write one.",
    "at": [
-    "libraries/genre-room:494 step(recap)"
+    "libraries/genre-room:519 step(recap)"
    ],
    "vars": [
     "o",
@@ -38679,7 +38686,7 @@
    "id": "8f34ff3a53",
    "text": "Hear your ",
    "at": [
-    "libraries/genre-room:515 step(goal)"
+    "libraries/genre-room:548 step(goal)"
    ]
   },
   {
@@ -44243,7 +44250,7 @@
    "id": "a3e40474ad",
    "text": "Compare two takes",
    "at": [
-    "libraries/genre-room:458 step(goal)"
+    "libraries/genre-room:483 step(goal)"
    ]
   },
   {
@@ -44797,7 +44804,7 @@
    "id": "a5a2ef3f44",
    "text": " song",
    "at": [
-    "libraries/genre-room:515 step(goal)"
+    "libraries/genre-room:548 step(goal)"
    ]
   },
   {
@@ -45357,7 +45364,7 @@
    "id": "a7c7e0681f",
    "text": "Tap the pulse and hum the tune together as it plays.",
    "at": [
-    "libraries/genre-room:462 step(ask)"
+    "libraries/genre-room:487 step(ask)"
    ]
   },
   {
@@ -47388,7 +47395,7 @@
    "id": "af4010c2a2",
    "text": " song, written by you. The song's form is ",
    "at": [
-    "libraries/genre-room:519 step(recap)"
+    "libraries/genre-room:552 step(recap)"
    ]
   },
   {
@@ -48089,7 +48096,7 @@
    "id": "b2237d066d",
    "text": " song. Listen to what the drums, the bass, the keys and the lead each do. Mute one to hear the rest.",
    "at": [
-    "libraries/genre-room:492 step(ask)"
+    "libraries/genre-room:517 step(ask)"
    ]
   },
   {
@@ -48679,7 +48686,7 @@
    "id": "b45b37f29c",
    "text": "That is a ",
    "at": [
-    "libraries/genre-room:519 step(recap)"
+    "libraries/genre-room:552 step(recap)"
    ]
   },
   {
@@ -48687,13 +48694,6 @@
    "text": "Three hits spread evenly over eight steps.",
    "at": [
     "presets/mangles:46 map:about"
-   ]
-  },
-  {
-   "id": "b46047d0ac",
-   "text": "Listen for the same instruments in a different phrase. Which sound helped you recognize the style?",
-   "at": [
-    "libraries/genre-ears:97 step(recap)"
    ]
   },
   {
@@ -48837,8 +48837,8 @@
    "text": "Hear ",
    "at": [
     "libraries/genre-ears:14 step(goal)",
-    "libraries/genre-room:445 step(goal)",
-    "libraries/genre-room:490 step(goal)"
+    "libraries/genre-room:470 step(goal)",
+    "libraries/genre-room:515 step(goal)"
    ]
   },
   {
@@ -50307,7 +50307,7 @@
    "id": "ba19ed1774",
    "text": "Hear the change",
    "at": [
-    "libraries/genre-room:455 step(goal)"
+    "libraries/genre-room:480 step(goal)"
    ]
   },
   {
@@ -56058,7 +56058,7 @@
    "id": "cf41e0162e",
    "text": "Source edition · ",
    "at": [
-    "libraries/genre-room:463 step(recap)"
+    "libraries/genre-room:488 step(recap)"
    ]
   },
   {
@@ -59385,7 +59385,7 @@
    "id": "db26fe16cc",
    "text": "The studio's band is playing a ",
    "at": [
-    "libraries/genre-room:492 step(ask)"
+    "libraries/genre-room:517 step(ask)"
    ]
   },
   {
@@ -62031,7 +62031,7 @@
    "id": "e4e6d8335e",
    "text": "Every section is yours now. Listen as it plays, and press HEAR THE BAND to compare.",
    "at": [
-    "libraries/genre-room:517 step(ask)"
+    "libraries/genre-room:550 step(ask)"
    ]
   },
   {
@@ -64109,7 +64109,7 @@
    "id": "ebd2a2ba2c",
    "text": "Write the ",
    "at": [
-    "libraries/genre-room:506 let goal"
+    "libraries/genre-room:531 let goal"
    ]
   },
   {
@@ -64176,7 +64176,7 @@
    "id": "ec15ee093a",
    "text": "Tap the start of each bar. Keep tapping through the gaps.",
    "at": [
-    "libraries/genre-room:449 step(recap)"
+    "libraries/genre-room:474 step(recap)"
    ]
   },
   {
@@ -66138,7 +66138,7 @@
    "id": "f33613ec13",
    "text": "Follow one part",
    "at": [
-    "libraries/genre-room:450 step(goal)"
+    "libraries/genre-room:475 step(goal)"
    ]
   },
   {
@@ -67186,7 +67186,7 @@
    "id": "f7cb5fbdbe",
    "text": "Feel the pulse",
    "at": [
-    "libraries/genre-room:452 step(goal)"
+    "libraries/genre-room:477 step(goal)"
    ]
   },
   {
