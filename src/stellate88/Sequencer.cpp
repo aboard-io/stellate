@@ -237,7 +237,7 @@ void Engine::endTake() {
     for (auto& v : voices) if (v.on && !v.held) v.over = true;
     for (int t = 0; t < numTracks; ++t) {
         TrackRt& rt = trk[size_t(t)];
-        rt.lastPitch = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
+        rt.lastPitch = -1; rt.inChord = false; rt.slid = -1; rt.lastStartAt = 0; rt.lastVoice = -1; rt.accRun = 0; rt.lastAccentAge = 0;
         rt.moved = false; rt.movedAt = 0; rt.moveSince = 0;
         const auto mine = voices.begin() + t * numVoices;
         if (std::any_of(mine, mine + numVoices, [](const Voice& v) { return v.on && v.held; })) continue;
