@@ -442,7 +442,7 @@ bits lose, and writes again what the test compares with. Nothing in C++ changes 
 With 6, these are hers or his:
 
 - a new VOICE: hers;
-- the genres that one person sings: 209 are his and 89 hers. A tenor or a bass is his, an alto or a soprano hers. A tenor whose range
+- the genres that one person sings: 225 are his and 98 hers. A tenor or a bass is his, an alto or a soprano hers. A tenor whose range
   lies mostly over E4 (FALSETTO) is hers, and so is a genre that says `hers: true` in `lead` (DELTA BLUES);
 - the songs whose scripts say `voice.sung`: NEW RIVER and RIVER ROAD, both hers. (It goes by the voice type and the notes, as
   the genres do.) What only she needs there (the key, the levels, room in
@@ -451,7 +451,7 @@ With 6, these are hers or his:
 To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. No other song changes. A song already
 saved keeps the voice it has.
 
-57 genres keep the old voice. They speak or rap, chant together, or growl and creak, which neither singer has learned.
+59 genres keep the old voice, and 13 choirs. They speak or rap, chant together, or growl and creak, which neither singer has learned.
 
 Not theirs yet, whatever the switch says. `node tools/sing/engine/uses.mjs` lists them.
 

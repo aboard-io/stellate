@@ -550,7 +550,10 @@ function castVoice(P, v, m, snd) {
   if (!P || !v || v.keep) return false;
   const vops = (P.ops || []).filter(o => o && o.type === 'VOICE');
   if (!vops.length) return false;
-  const keys = singKeys(), lead = m === 3, choir = CAST_CHOIR.test(snd || '') || vops[0].choir > 1;
+  // (SUNG may be THE SINGER now, a woman or a man, who sings what one person sang, an alto alone too. A choir keeps the old voice)
+  const M = (typeof window !== 'undefined' && window.S88) || S88, group = CAST_CHOIR.test(snd || '') || vops[0].choir > 1;
+  const given = m === 3 && !!v.by && (!group || snd === 'Alto, sung') && !!M?.sungIsHer?.();
+  const keys = singKeys(), lead = m === 3, choir = group && !given;
   vops.forEach(o => {
     const op = Object.assign({}, v.op || {});
     if (!lead) delete op.voiceType; // (a choir behind the singer keeps its own voices unless the style says)
@@ -561,9 +564,7 @@ function castVoice(P, v, m, snd) {
   });
   if (v.speech) P.speech = Object.assign({ rate: 100, size: 100, vib: 30, glide: 35 }, P.speech || {}, lead ? v.speech : { vib: v.speech.vib == null ? (P.speech || {}).vib : v.speech.vib });
   if (lead && v.patch) Object.assign(P, v.patch);
-  // (SUNG may be THE SINGER now, a woman or a man, who sings what one person sang. A choir keeps the old voice)
-  const M = (typeof window !== 'undefined' && window.S88) || S88;
-  if (lead && !CAST_CHOIR.test(snd || '') && v.by && M && M.sungIsHer && M.sungIsHer()) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)), v.by === 'man');
+  if (given) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)), v.by === 'man');
   return true;
 }
 B.castVoice = castVoice;
