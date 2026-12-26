@@ -79,9 +79,10 @@ try {
   await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
   await page.waitForTimeout(600);
 
-  // 1. Song menu exposes Language & Note names & Shortcuts selectors
+  // 1. Song menu, Settings: Language & Note names & Shortcuts selectors
   await page.locator('.bar .song').click();
-  await page.waitForTimeout(150);
+  await page.locator('.pl-pop').getByText('Settings', { exact: true }).click();
+  await page.locator('.pl-pop').getByText('Note names…', { exact: true }).waitFor();
   const menuText = await page.locator('.pl-pop').innerText();
   assert(/Language/.test(menuText) && /Note names/.test(menuText) && /Shortcuts/.test(menuText), 'Song menu missing global options: ' + menuText);
   await page.keyboard.press('Escape');
@@ -91,9 +92,9 @@ try {
   await page.evaluate(() => {
     const g = window.S88Surface.page.g;
     const s = window.S88.song;
-    const tWithPat = s.tracks.findIndex((tr, ti) => tr.mode < 3 && (tr.patterns || []).length > 0 && g.patAt(g.U.k, ti) >= 0);
-    const tAny = s.tracks.findIndex(tr => tr.mode < 3);
-    g.U.t = tWithPat >= 0 ? tWithPat : Math.max(0, tAny);
+    // (words are with a sound that sings them)
+    const sings = tr => tr.mode < 3 && window.S88App.W.sings(tr), heard = s.tracks.findIndex((tr, ti) => sings(tr) && g.patAt(g.U.k, ti) >= 0);
+    g.U.t = heard >= 0 ? heard : s.tracks.findIndex(sings);
     g.U.tab = 'sound';
     g.U.shut = false;
     g.paint();
