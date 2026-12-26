@@ -1,0 +1,102 @@
+{
+  "id": "table/geneva",
+  "sentence": "A wheel that turns all the time moves a wheel that waits, and so a round of pegs goes on to the next note.",
+  "chain": {
+    "makes": "Six bars, each cut to its own note",
+    "shapes": "A hammer that the pegs lift, and the bar that is under it now",
+    "stands": "On the table, with its teeth in the teeth of others"
+  },
+  "play": {
+    "how": "Put pegs in for the beat. The cage goes on by one bar at each turn. Give each bar the note you want there.",
+    "range": [
+      48,
+      72
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        3
+      ],
+      [
+        4,
+        48,
+        3
+      ],
+      [
+        8,
+        55,
+        3
+      ],
+      [
+        12,
+        55,
+        3
+      ]
+    ]
+  },
+  "question": "How often does the gear go round before the first bar comes again?",
+  "defines": [
+    {
+      "what": "Six notes",
+      "listen": "Each turn of the gear has a note of its own.",
+      "remove": {
+        "set": "PINS",
+        "to": 2
+      },
+      "then": "The note changes in the middle of the turn too.",
+      "measure": {
+        "of": "how many notes there are in a turn",
+        "goes": "up"
+      }
+    },
+    {
+      "what": "They ring",
+      "listen": "A bar goes on until the cage moves.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "Only a knock with a note in it.",
+      "measure": {
+        "of": "how long the sound goes on",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Felt on the hammer",
+      "listen": "It begins round.",
+      "remove": {
+        "set": "HARD",
+        "to": 100
+      },
+      "then": "Bare wood on the bar, and brighter.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Twice as often",
+      "why": "The melody goes round in three turns, and the beat in one."
+    },
+    {
+      "name": "Seven to a turn",
+      "why": "Seven steps and six notes: forty-two before it is where it was."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/pegwheel",
+      "why": "The same pegs and hammer, with one thing under it."
+    },
+    {
+      "id": "table/cam",
+      "why": "Its rod can move any dial of this one."
+    }
+  ],
+  "history": "Watchmakers in Geneva used it so that a spring could not be wound too far. In a film projector it holds each picture still.",
+  "care": "Oil the slots, not the pins."
+}

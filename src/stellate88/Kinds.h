@@ -121,6 +121,7 @@ struct Ctl {
     bool stays = false;                // a plucked one's: the finger stays on the string as the note ends (Section.cpp)
     bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet
     float damping = 0, motion = -1;
+    float mouth = 1;                   // how far the tube under a struck bar is open, 0..1: the Table's vanes shut it (table/Vibraphone.h)
     float handling = 0;
     float attackTime=0, attackDepth=0;
     float player = 0, connection = 0, shift = 0, air = 1, supply = 1, bowMotion = 1;

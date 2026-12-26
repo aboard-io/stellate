@@ -19,8 +19,11 @@ const POSES = {
   springdrum: [{ set: { PULL: 0 } }, { set: { PULL: 100 } }, { set: { GRIP: 100 } }],
   pendulum: Array.from({ length: 14 }, (_, i) => ({ set: { STRIKES: i / 13 * 100 } })),
   chimes: [0, 50, 100].flatMap(OCTAVE => [[0, 0], [3.9, 0], [-3.9, 0], [0, 3.9]].map(p => ({ set: { OCTAVE }, told: [...p, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0, 0, 0] }))),
-  pipes: [0, 50, 100].flatMap(OCTAVE => [0, 33.3, 66.7, 100].map(SCREEN => ({ set: { OCTAVE, SCREEN }, told: [1, 1, 1, 1, 0, 0, 0, 0, 0.1, 1, 0, 0] }))),
-  gong: [0, 11, 22].flatMap(low => [0, 1].map(y => ({ told: [low, 0, y ? 5 : 0, y, 0.3 * y, 1, 0] }))),
+  pipes: [0, 50, 100].flatMap(OCTAVE => [0, 33.3, 66.7, 100].map(SCREEN => ({ set: { OCTAVE, SCREEN }, told: [1, 1, 1, 1, ...[0, 4, 7, 12].map(n => 48 + 0.12 * OCTAVE * 2 + n), 0.1, 1, 0, 0] }))),
+  gong: [0, 15, 31].flatMap(low => [0, 1].map(y => ({ told: [low, 0, y ? 5 : 0, y, 0.3 * y, 1, 0, 27] }))),
+  vibraphone: [0, 50, 100].flatMap(OCTAVE => [0, 0.13, 0.25].map(v => ({ set: { OCTAVE }, told: [v, 2, v, 1, 1, 0, 0.5, 0, 0, 0, 0, 0] }))),
+  geneva: [0, 25, 50, 100].flatMap(COUNT => [0, 50, 100].flatMap(MADE => [0, 100].map(PINS => ({ set: { COUNT, MADE, PINS }, told: [3.3, 6, 0.5, 0, 0, 2, 0] })))),
+  quills: [0, 100].flatMap(DOWN => [0, 100].flatMap(PLACE => [0, 100].map(QUILLS => ({ set: { DOWN, PLACE, QUILLS }, told: [0.3, 1, 0.5, 0.4, 0, 0, 0, 60, 67] })))),
   needleplate: [{ set: { COUNT: 0 } }, { set: { COUNT: 100 } }],
 };
 const ROPES = { airbed: ['trim'], tongues: ['mallet', 'head'] }; // (a hose, that lies as it is pushed; and a finger's own stick, that gives way)

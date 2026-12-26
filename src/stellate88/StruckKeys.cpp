@@ -36,6 +36,7 @@ struct Voice {
     struct Noise { float env, fall, amp, b, a1, a2, y1, y2, x1, x2; } knock[2]; // the knock and the thump
     float tr, ti, tcr, tci, tIn, tOut, dry; // the tube on the lowest mode
     float fan, fanStep, fanDepth;
+    float mouth, mouthBy; int mouthFor; // how far something else has opened the tube, its way there and for how many samples
     float off, width, reach, flux0;         // the pickup
     float hB0, hB1, hA1, hX, hY;            // its coupling capacitor
     float lB0, lB1, lA1, lA2, l1, l2, l3, l4; // its coil
@@ -236,6 +237,7 @@ void start(Mem m, const Ctl& c, int model) {
     v.dry = 6.9078f / std::max(0.02f, L(TUBET));
     v.fanDepth = std::clamp(float(o.cons) / 100, 0.f, 1.f);
     v.fan = 0.25f;
+    v.mouth = c.mouth; v.mouthBy = 0; v.mouthFor = 0;
     v.damp = 0;
     v.dampGoal = 6.9078f / std::max(0.01f, L(DAMPT));
     turn(v, 1);
@@ -307,6 +309,7 @@ void block(Mem m, const Ctl& c) {
     const float bend = float(c.hz / v.hz0);
     if (again || std::abs(bend - 1 - v.bent) > 1e-6f) { v.bent = bend - 1; turn(v, bend); }
     v.held = c.held;
+    if (c.mouth != v.mouth) { v.mouthFor = std::max(1, c.n); v.mouthBy = (c.mouth - v.mouth) / float(v.mouthFor); }
     if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
     if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
     float e = 0;
@@ -379,6 +382,8 @@ float tick(Mem m, float pm) {
         v.ti = r * v.tci + v.ti * v.tcr;
         float g = v.tOut;
         if (v.fanStep > 0) { v.fan += v.fanStep; if (v.fan >= 1) v.fan -= 1; const float z = 4 * std::abs(v.fan - 0.5f) - 1; g *= 0.55f + 0.45f * z * (1.5f - 0.5f * z * z); }
+        if (v.mouthFor > 0) { --v.mouthFor; v.mouth += v.mouthBy; }
+        if (v.mouth != 1) g *= v.mouth;
         y += g * v.tr;
     }
     if (v.shape == STRING) y += x;

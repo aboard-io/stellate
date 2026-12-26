@@ -10,7 +10,7 @@
 //   the beater  hangs before it. A hand pulls it back and lets it go, or a cam on the belt's wheel does, once to four times a turn
 #pragma once
 #include "World.h"
-#include "../ModeBank.h"
+#include "Press.h"
 #include "../Struck.h"
 
 namespace s88 {
@@ -19,9 +19,9 @@ namespace tabletop {
 class Gong : public Thing {
     using D = dials::gong;
     static constexpr int FITTED = 15, LIST = 27, MODES = LIST * 2, THUD = 4;
-    static constexpr float WIDE = 20, OVER = 2, FAR = 22; // cm: the gong, how far over the water it hangs, how far it is let down
-    static constexpr float SWINGS = 9;                    // rad/s: the beater on its arm
-    static constexpr float AHEAD = 0.185f;                // s: from where it is let go to the gong
+    static constexpr float OVER = 2, FAR = 31;    // cm: its lower edge over the water, and how far it is let down (look.js has them too)
+    static constexpr float SWINGS = 5.72f;       // rad/s: the beater on its arm of 30 cm
+    static constexpr float AHEAD = 0.298f;       // s: from where it is let go to the gong
     struct Body {
         float low = 0, sinks = 0;             // how far it is let down, cm, and how fast
         float wave = 0, runs = 0, water = 0;  // the water at the gong, cm over where it rests; what was poured in
@@ -32,10 +32,12 @@ class Gong : public Thing {
         bool done = false;                    // it has struck, and is caught
         bool falls = false;                   // the cam has let go of it: nothing lifts it before it has struck
         int lobe = 0;
+        float half = 24;                      // the gong, cm
         bool fresh = true;
     } b;
     struct Due { int at = -1; float force = 0; uint32_t n = 0; } due[4];
     unit::ModeBank bronze;
+    Press<MODES> press;
     double base[MODES] = {}, loss[MODES] = {};
     float grow[MODES] = {}, size[LIST][2] = {}, sinksBy[MODES] = {}, sooner[MODES] = {};
     float at[MODES] = {}; // how deep each mode was last told it is
@@ -44,7 +46,9 @@ class Gong : public Thing {
     bool sounding = false;
 
     static float noteOf(const World& w) { return w.degree(int(w.dial(D::DEGREE)) - 1, int(w.dial(D::OCTAVE))); }
-    float deep() const { return std::clamp((b.low + b.wave + b.water - OVER) / WIDE, 0.f, 1.f); } // how much of it is under
+    // half as wide as such a gong is: the one that was measured gives 98 Hz and is 48 cm across. Lower ones than a man can lift are thinner, not wider
+    static float half(float note) { return std::clamp(24 * std::sqrt(98 / float(World::hertz(note))), 12.f, 27.f); }
+    float deep() const { return std::clamp((b.low + b.wave + b.water - OVER) / (2 * b.half), 0.f, 1.f); } // how much of it is under
     void shape(World& w) {
         const float note = noteOf(w), want = w.dial(D::RING) * 0.01f, now = deep();
         const bool all = note != tuned || want != ring;
@@ -70,7 +74,7 @@ class Gong : public Thing {
         for (int j = 0; j < THUD; ++j) bronze.op[0][MODES + j] = bronze.mode(MODES + j, KNOCK[j], 48 + 0.09 * KNOCK[j]);
         bool left = false;
         // (a few of them at each step while the water moves: every one is set some hundred times a second)
-        const float s = now * now * (3 - 2 * now);
+        const float x = std::min(1.f, now / 0.8f), s = x * x * (3 - 2 * x);
         for (int i = 0; i < MODES; ++i) {
             if (all || i % 16 == int(w.now % 16)) at[i] = now; else if (at[i] == now) continue; else { left = true; continue; }
             const float part = now > 0 ? s88m::pow(s, sooner[i]) : 0.f;
@@ -82,15 +86,15 @@ class Gong : public Thing {
     }
     void strike(World& w, const Due& q) {
         const auto some = [&](uint32_t k) { return World::some(q.n * 31u + k * 977u) * 2 - 1; };
-        const float place = std::clamp(w.dial(D::PLACE) * 0.01f + 0.3f * some(1), 0.f, 1.f), hard = w.dial(D::HARD) * 0.01f + 0.08f * some(2);
+        const float place = std::clamp(w.dial(D::PLACE) * 0.01f + 0.3f * some(1), 0.f, 1.f), hard = w.dial(D::HARD) * 0.01f + 0.16f * some(2);
         const float corner = float(base[0]) * 1.5f * s88m::pow(13.f, 0.45f * hard + 0.38f * q.force);
+        float* kick = press.start(bronze, 0, MODES, 1.4 / corner, w.sr); // (felt on what is swinging)
         for (int i = 0; i < MODES; ++i) {
             const int j = i / 2;
-            const float f = float(base[i]), g = size[j][0] * (1 - place) + size[j][1] * place;
-            const float dull = 1 / (1 + std::sqrt(f / corner) * (f / corner));
+            const float g = size[j][0] * (1 - place) + size[j][1] * place;
             const float slow = j < 4 ? 0.f : j < FITTED ? 0.10f * float(j) * (0.3f + 0.9f * q.force) : (0.8f + 1.8f * q.force) * (0.6f + 0.4f * World::some(uint32_t(i) * 67u));
-            bronze.p[i] *= 0.7f; bronze.q[i] *= 0.7f; // (felt on what is swinging)
-            bronze.q[i] += q.force * g * dull * (i & 1 ? 0.55f : 1.f) * (1 + 0.22f * some(uint32_t(i) + 9)) * s88m::exp(-slow);
+            bronze.p[i] *= 0.7f; bronze.q[i] *= 0.7f;
+            kick[i] = q.force * g * (i & 1 ? 0.55f : 1.f) * (1 + 0.40f * some(uint32_t(i) + 9)) * s88m::exp(-slow);
             grow[i] = slow * 1.35f;
         }
         for (int j = 0; j < THUD; ++j) bronze.q[MODES + j] += q.force * (0.55f - 0.4f * deep()) * (1 + 0.35f * some(uint32_t(j) + 60)) / (1 + float(j) * (0.9f - 0.8f * hard));
@@ -107,7 +111,7 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override { bronze.prepare(MODES + THUD, rate); (void)struck::skinOf(51); reset(); }
-    void reset() override { bronze.rest(); bronze.count(MODES + THUD); for (float& g : grow) g = 0; for (Due& q : due) q = {}; tuned = ring = under = -1; loud = 0; lasted = STEP; sounding = false; }
+    void reset() override { bronze.rest(); press.rest(); bronze.count(MODES + THUD); for (float& g : grow) g = 0; for (Due& q : due) q = {}; tuned = ring = under = -1; loud = 0; lasted = STEP; sounding = false; }
     void begin(World&) override { b = Body(); }
     void seam(World&) override { b.water = 0; }
     void turned(World&, float rev) override { b.belt = rev; }
@@ -117,6 +121,7 @@ public:
         lasted = w.span;
         const float dt = float(w.span / w.sr), want = (1 - w.dial(D::UP) * 0.01f) * FAR;
         // ---- the crank: a rope that takes its time
+        b.half = half(noteOf(w));
         if (b.fresh) { b.low = want; b.fresh = false; }
         b.sinks += (110 * (want - b.low) - 21 * b.sinks) * dt;
         const float was = deep(), by = b.sinks * dt;
@@ -124,8 +129,8 @@ public:
         World::settle(b.sinks);
         // ---- the water it pushes up runs to the walls and back
         const float in = deep() - was;
-        b.runs += in * WIDE * 7;
-        b.runs += (-118 * b.wave - 0.85f * b.runs) * dt;
+        b.runs += in * 2 * b.half * 4;
+        b.runs += (-46 * b.wave - 0.85f * b.runs) * dt;
         b.wave = std::clamp(b.wave + b.runs * dt, -2.2f, 2.2f);
         World::settle(b.wave); World::settle(b.runs);
         b.water *= 1 - dt * 0.02f; World::settle(b.water);
@@ -137,7 +142,7 @@ public:
         if (std::fabs(b.rev) > 1e-3f) {
             const double many = double(w.dial(D::STROKES)), u = (b.arm + double(b.rev * AHEAD)) * many, x = u - std::floor(u);
             // (no lobe of the cam is filed quite like the next)
-            const float tall = 0.80f + 0.2f * w.dice(uint32_t(int64_t(std::floor(u)) % 64) + 300u), y = std::clamp(float(b.rev > 0 ? x : 1 - x) / 0.8f, 0.f, 1.f);
+            const float tall = 0.62f + 0.38f * w.dice(uint32_t(int64_t(std::floor(u)) % 64) + 300u), y = std::clamp(float(b.rev > 0 ? x : 1 - x) / 0.8f, 0.f, 1.f);
             const int lobe = int(int64_t(std::floor(u)) % 4096);
             if (lobe != b.lobe && b.y > 0.4f) b.falls = true;
             b.lobe = lobe;
@@ -157,7 +162,7 @@ public:
     }
     void key(World& w, int, float how) override { b.y = 0; b.v = 4; b.done = true; meet(w, (0.2f + 0.8f * how) * (1 - 0.45f * deep())); }
     void knocked(World&, float how) override { b.v += 5 * how; b.done = false; b.runs += 9 * how; }
-    void wetted(World&, float grams) override { b.water = std::min(6.f, b.water + grams / 90); b.runs += std::min(6.f, grams * 0.08f); }
+    void wetted(World&, float grams) override { b.water = std::min(6.f, b.water + grams / 200); b.runs += std::min(6.f, grams * 0.08f); }
 
     void play(World& w, const Sound&, Sound& out, int n) override {
         if (w.into == 0 || tuned < 0) shape(w);
@@ -167,6 +172,7 @@ public:
             for (Due& q : due) if (q.at >= 0 && q.at <= w.into + x) { strike(w, q); q.at = -1; }
             unit::Real nothing = 0;
             float v = 0;
+            press.tick(bronze);
             bronze.free(nullptr, 0);
             bronze.step(&nothing, 1, &v, 1, false);
             v *= gain;
@@ -183,8 +189,8 @@ public:
         if (!sounding) bronze.rest();
     }
     bool quiet() const override { for (const Due& q : due) if (q.at >= 0) return false; return !sounding; }
-    // how far it is let down, cm; the water at it; how high the tank stands; the beater, 0 on the gong; the belt's wheel, in turns, and how fast; the last blow
-    int tell(float* to) const override { to[0] = b.low; to[1] = b.wave; to[2] = b.water; to[3] = b.y; to[4] = float(b.arm - std::floor(b.arm)); to[5] = b.rev; to[6] = b.hit; return 7; }
+    // how far it is let down, cm; the water at it; how high the tank stands; the beater, 0 on the gong; the belt's wheel, in turns, and how fast; the last blow; half its width
+    int tell(float* to) const override { to[0] = b.low; to[1] = b.wave; to[2] = b.water; to[3] = b.y; to[4] = float(b.arm - std::floor(b.arm)); to[5] = b.rev; to[6] = b.hit; to[7] = b.half; return 8; }
 };
 
 } // namespace tabletop

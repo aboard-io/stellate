@@ -9,7 +9,7 @@
 //               itself and has its own voice. No tube is quite round: each mode is two, and they beat
 #pragma once
 #include "World.h"
-#include "../ModeBank.h"
+#include "Press.h"
 
 namespace s88 {
 namespace tabletop {
@@ -29,19 +29,26 @@ class Chimes : public Thing {
     } b;
     struct Due { int at = -1, tube = 0; float force = 0; uint32_t n = 0; } due[8];
     unit::ModeBank brass;
+    Press<EACH> press[2]; // (it can be on two of them at once)
+    float heard[MANY * EACH] = {}; int turnsTo = 0;
     float tuned[MANY] = {}, ring = -1, loud = 0;
     int lasted = STEP;
     bool sounding = false;
 
     static float noteOf(const World& w, int k) { return w.tuned(k, int(w.dial(D::TUNED)), int(w.dial(D::DEGREE)), int(w.dial(D::OCTAVE))); }
     static constexpr double AT[PARTS] = { 1, 2.7565, 5.4039, 8.9330, 13.3443, 18.6379, 24.8135 };
-    // how long a tube of this note is, as it is drawn
-    static float longOf(float hz) { return 38 * s88m::pow(523.25f / hz, 0.2f); }
+    // how long a brass tube of this note is, 22 mm across: twice as long is two octaves lower. look.js draws it so
+    static float longOf(float hz) { return 42 * std::sqrt(523.25f / hz); }
     // how far a bar that is free at both ends moves in its mode k at a place along it, 0..1
     static float moves(int k, double at) {
         const double b = k == 0 ? 4.73004074 : k == 1 ? 7.85320462 : (k + 1.5) * 3.141592653589793, x = b * at;
         const double c = (std::cosh(b) - std::cos(b)) / (std::sinh(b) - std::sin(b));
         return float((std::cosh(x) + std::cos(x) - c * (std::sinh(x) + std::sin(x))) * 0.5);
+    }
+    void face(const World& w, int k) {
+        const float side = 0.45f * s88m::sin((float(STANDS[k]) + 0.5f) / MANY * 6.2831853f); // (each is heard from where it hangs)
+        const float a = 0.8f * w.drift(uint32_t(20000 + k * 700), double(w.now) * STEP / w.sr * (0.31 + 0.06 * k)), one = 1 - 0.5f * a, two = 1 + 0.8f * a;
+        for (int j = 0; j < EACH; ++j) { const int i = k * EACH + j; brass.op[0][i] = heard[i] * (j & 1 ? two : one); brass.op[1][i] = brass.op[0][i] * side; }
     }
     void shape(World& w) {
         const float want = w.dial(D::RING) * 0.01f;
@@ -57,10 +64,12 @@ class Chimes : public Thing {
                 const int i = k * EACH + j, m = j / 2;
                 const double apart = (0.35 + 0.9 * World::some(uint32_t(i / 2) * 91u + 5u)) * (1 + 0.5 * m), f = hz * AT[m] + (j & 1 ? apart : 0), high = f / 4500;
                 const float g = brass.mode(i, f, (0.32 + f / 1400 + high * high) / longer);
-                brass.op[0][i] = g * (j & 1 ? 0.62f : 1.f) * float(f / std::sqrt(f * f + 900. * 900.)); // (a thin tube hardly moves the air with its lowest)
-                brass.op[1][i] = brass.op[0][i] * 0.45f * s88m::sin((float(STANDS[k]) + 0.5f) / MANY * 6.2831853f); // (each is heard from where it hangs)
+                heard[i] = g * (j & 1 ? 0.62f : 1.f) * float(f / std::sqrt(f * f + 900. * 900.)); // (a thin tube hardly moves the air with its lowest)
             }
+            face(w, k);
         }
+        // (a tube turns on its cord, slowly, and shows now one side of its swing and now the other: one of them at each step)
+        if (!all) face(w, turnsTo = (turnsTo + 1) % MANY);
         // (the clapper itself, a turned piece of lime wood)
         static constexpr double KNOCK[WOOD] = { 412, 655, 1040, 1710 };
         for (int j = 0; j < WOOD; ++j) brass.op[0][MANY * EACH + j] = brass.mode(MANY * EACH + j, KNOCK[j], 55 + 0.05 * KNOCK[j]) * 0.5f;
@@ -68,15 +77,18 @@ class Chimes : public Thing {
     void strike(World& w, const Due& q) {
         const auto some = [&](uint32_t k) { return World::some(q.n * 31u + k * 977u) * 2 - 1; };
         const float hz = float(World::hertz(tuned[q.tube])), length = longOf(hz);
-        // where it is struck: the clapper hangs 21 cm under what the tubes hang from, and jumps about a little
-        const double at = std::clamp(double((21.f + 1.6f * some(1)) / length), 0.05, 0.95);
+        // where it is struck: the clapper hangs 24 cm under what the tubes hang from, and jumps about a little
+        const double at = std::clamp(double((24.f + 2.2f * some(1)) / length), 0.05, 0.95);
         const float hard = w.dial(D::HARD) * 0.01f, glance = World::some(q.n * 31u + 7u), // (one that only glances off is dull)
             corner = 520 * s88m::pow(12.f, 0.62f * hard + 0.14f * q.force) * s88m::pow(2.f, 0.9f * some(3) - 1.6f * glance * glance);
+        // (the wood lies on it for a moment, longer when it is soft or comes slowly)
+        const int from = q.tube * EACH;
+        Press<EACH>& on = press[press[0].left > 0 && press[0].from != from ? 1 : 0];
+        float* kick = on.start(brass, from, from + EACH, 1.5 / corner, w.sr);
         for (int j = 0; j < EACH; ++j) {
-            const int i = q.tube * EACH + j, m = j / 2;
-            const float f = hz * float(AT[m]), dull = 1 / (1 + std::sqrt(f / corner) * (f / corner));
-            brass.p[i] *= 0.8f; brass.q[i] *= 0.8f; // (the wood lies on it for a moment)
-            brass.q[i] += q.force * moves(m, at) * dull * (1 + 0.3f * some(uint32_t(j) + 9)) * (1.15f - 0.35f * glance);
+            const int i = from + j, m = j / 2;
+            brass.p[i] *= 0.8f; brass.q[i] *= 0.8f;
+            kick[j] = q.force * moves(m, at) * (1 + 0.45f * some(uint32_t(j) + 9)) * (1.15f - 0.35f * glance);
         }
         for (int j = 0; j < WOOD; ++j) brass.q[MANY * EACH + j] += q.force * (0.35f + 0.3f * hard) * (1 + 0.4f * some(uint32_t(j) + 40)) / (1 + float(j) * (1.2f - hard));
     }
@@ -92,7 +104,7 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override { brass.prepare(MANY * EACH + WOOD, rate); reset(); }
-    void reset() override { brass.rest(); brass.count(MANY * EACH + WOOD); for (float& t : tuned) t = -99; for (Due& q : due) q = {}; ring = -1; loud = 0; lasted = STEP; sounding = false; }
+    void reset() override { brass.rest(); for (auto& p : press) p.rest(); turnsTo = 0; brass.count(MANY * EACH + WOOD); for (float& t : tuned) t = -99; for (Due& q : due) q = {}; ring = -1; loud = 0; lasted = STEP; sounding = false; }
     void begin(World&) override { b = Body(); }
     void step(World& w) override {
         for (Due& q : due) if (q.at >= 0) q.at = std::max(0, q.at - lasted);
@@ -133,7 +145,7 @@ public:
             if (near <= 0) continue;
             const float gives = 1.55f * near / (1 / GRAMS + along * along / HEAVY);
             b.vx -= nx * gives / GRAMS; b.vy -= ny * gives / GRAMS; b.v[i] += along * gives / HEAVY;
-            if (near > 1.4f) meet(w, i, s88m::pow(near / 52, 1.0f) * (1 - 0.6f * std::min(1.f, b.wet)));
+            if (near > 1.4f) meet(w, i, 1.5f * near / (52 + 0.75f * near) * (1 - 0.6f * std::min(1.f, b.wet)));
         }
         for (int i = 0; i < MANY; ++i) { World::settle(b.s[i]); World::settle(b.v[i]); }
         World::settle(b.x); World::settle(b.y); World::settle(b.vx); World::settle(b.vy);
@@ -160,6 +172,7 @@ public:
             for (Due& q : due) if (q.at >= 0 && q.at <= w.into + x) { strike(w, q); q.at = -1; }
             unit::Real nothing = 0;
             float v[2] = {};
+            for (auto& p : press) p.tick(brass);
             brass.free(nullptr, 0);
             brass.step(&nothing, 1, v, 2, false);
             peak = std::max(peak, (std::fabs(v[0]) + std::fabs(v[1])) * gain);
