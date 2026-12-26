@@ -353,7 +353,7 @@ Numerals count the scale's degrees when it has seven notes, and the major scale'
 
 A track's `follow` moves its notes from the home chord, or the first chord where there is none, to the chord that sounds. DEGREE moves them inside the scale. SEMITONE moves the shape as it is. CHORD TONES sends each to the nearest tone of the chord. `spellChord` picks the keys of a chord so that they move as little as they can from the last.
 
-A chord whose lowest note is not its root (`inv`, `bass`, or a `pedal` that reaches it) is heard in what follows it. `playTurned` in `Mangles.cpp` works it out after the notes have moved, for the notes struck together:
+A chord whose lowest note is not its root (`inv`, `bass`, its own `voicing`, or a `pedal` that reaches it; `addBass` puts the root back) is heard in what follows it. `playTurned` in `Mangles.cpp` works it out after the notes have moved, for the notes struck together:
 
 - A track with the BASS role (`inferRole` in `Mix.cpp`) plays the lowest note where it would play the root, or where the pattern has the home chord's root. Its other notes stay.
 - Three notes or more at once go to the nearest tones of the chord. A note a whole tone from the chord's tones is a colour, and stays. When no BASS follows in the scene, the lowest of them is the chord's lowest note.

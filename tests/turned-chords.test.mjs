@@ -30,6 +30,8 @@ const turned = (s, i, how) => { const x = structuredClone(s); Object.assign(x.pr
   for (const bar of [0, 2, 3]) for (const t of ['BASS', 'PIANO']) assert.deepEqual(heard(e, sc, t, bar), heard(s, sc, t, bar), 'the chords beside it are as they were');
   assert.deepEqual(heard(turned(s, 1, { bass: 'G' }), sc, 'BASS', 1), heard(s, sc, 'BASS', 1), 'its own root below changes nothing');
   assert.deepEqual(heard(turned(s, 1, { pedal: { note: 'D', span: 1 } }), sc, 'BASS', 1).slice(0, 3), ['D2', 'D2', 'D3'], 'a held bass is the lowest note there is');
+  assert.deepEqual(heard(turned(s, 1, { inv: 1, addBass: 1 }), sc, 'BASS', 1), heard(s, sc, 'BASS', 1), 'the root doubled below is under the inversion');
+  assert.deepEqual(heard(turned(s, 1, { voicing: [4, 7, 12] }), sc, 'BASS', 1), heard(e, sc, 'BASS', 1), 'placed by hand with the third lowest');
 }
 
 { // no bass follows in River: the keys put the note at the bottom themselves, and what is as written stays

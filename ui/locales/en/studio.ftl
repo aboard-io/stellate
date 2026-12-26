@@ -1249,8 +1249,8 @@ harmony-adds-after = Add after { $chord }
 harmony-adds-it = Add it
 harmony-another-bass = Another note below
 harmony-as-written = { $count ->
-    [one] { $names } plays as written, whatever the chord.
-   *[other] { $names } play as written, whatever the chord.
+    [one] { $names } plays as written and ignores the chords.
+   *[other] { $names } play as written and ignore the chords.
 }
 harmony-as-it-is = As it is
 harmony-bass-goes = { $way ->
@@ -1369,8 +1369,8 @@ harmony-scale = Scale
 harmony-shared = { $count ->
    *[other] { $count } parts play these chords: { $parts }.
     }
-harmony-smooth-about = Turn the chords so that the bass moves by the smallest steps
-harmony-smooth-already = The bass moves as little as it can already.
+harmony-smooth-about = Choose inversions that help the bass move in smaller steps
+harmony-smooth-already = Smooth bass found no changes to make.
 # The notes of a chord move as little as they can to the next chord.
 harmony-smooth-voices = Smooth voices
 harmony-smoothed = { $count ->

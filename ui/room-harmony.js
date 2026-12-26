@@ -168,7 +168,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     under ? h('p', null, msg('harmony-held-under', { note: under.note, how: under.how })) : on ? h('p', null, h('b', null, msg('harmony-now-is', { chord: on.name })), ' ', msg(on.why.says, on.why.a)) : h('p', null, msg(ch.voicing ? 'harmony-own-notes' : 'harmony-own-bass', { note: Why.members(ch, S()).find(k => k.pc === V.tones[0] % 12)?.name ?? ch.bass ?? '' })),
     best && on && best !== on && !under && h('p', null, h('b', null, msg('harmony-best-is', { chord: best.name })), ' ', msg(best.why.says, best.why.a)),
     // (what follows plays the lowest note; what does not is named, only when there is such a note to play)
-    (under || ch.inv || ch.bass) && still().length > 0 && h('div', { class: 'h-still' }, h('p', null, msg('harmony-as-written', { count: still().length, names: listed(still().map(t => g.nice(S().tracks[t].name))) })), follow('still'))];
+    V.notes[0] % 12 !== M.chordPcs(ch, S().key || 0, S().scale || 'MAJOR')?.root && still().length > 0 && h('div', { class: 'h-still' }, h('p', null, msg('harmony-as-written', { count: still().length, names: listed(still().map(t => g.nice(S().tracks[t].name))) })), follow('still'))];
   };
   const hand = () => {
     const ch = now(); if (!ch) return null;

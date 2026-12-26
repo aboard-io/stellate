@@ -1295,7 +1295,13 @@ namespace {
 // to the chord's nearest notes, and puts the asked one lowest itself when no bass plays under it. A chord with its root
 // at the bottom never comes here, so it plays note for note as it always has. Nothing is kept: it is worked out when
 // such a bar is built, on the stack.
-inline int lowestOf(const Chord& ch) { return pmod(ch.pedal >= 0 ? ch.pedal : ch.bass, 12); }
+// The note at the bottom, as chordVoicing has it: a held bass is under everything, then the root doubled below, then the
+// lowest of the notes placed by hand, or the inversion's.
+int lowestOf(const Chord& ch) {
+    if (ch.pedal >= 0) return pmod(ch.pedal, 12);
+    if (ch.addBass) return pmod(ch.root, 12);
+    return pmod(ch.nv > 0 ? ch.root + *std::min_element(ch.voicing, ch.voicing + ch.nv) : ch.bass, 12);
+}
 inline bool turned(const Chord& ch) { return ch.n > 0 && lowestOf(ch) != pmod(ch.root, 12); }
 
 // How a track has its notes from the chords with these mangles: not at all; moved with them; or spelt out by a
