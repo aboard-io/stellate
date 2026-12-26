@@ -119,7 +119,7 @@
       "tests/l10n*", "tools/l10n*", "docs/LANGUAGES.md", "docs/ZUI*",
       "ui/lib/atlas/**", "ui/atlas*", "tools/atlas/**", "tools/atlas-vendor.mjs", "types/**", "src/atlas/**",
       "tests/atlas/**", "tests/atlas*", "tests/fixtures/atlas/**", "tests/fixtures/kinds/**",
-      "tests/basics.test.mjs"]
+      "tests/basics.test.mjs", "tests/typed.test.mjs"]
   },
   "design": {
    "kind": "shared",

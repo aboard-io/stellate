@@ -105,6 +105,7 @@ assert.ok(samples.subarray(2 * rate * 2 + 12000).some(x => Math.abs(x) > .001));
 
 // A studio forwards each MIDI event through keyIn for its parts.
 // Only the original event belongs in the track's capture buffer.
+require('../ui/kit/typed.js');
 require('../ui/kit/plain.js');
 require('../ui/midi-knobs.js');
 D.load(A.INIT.song());

@@ -116,8 +116,8 @@ function range(o) {
   e.turn = (f, id) => e.put(value(clamp(f, 0, 1)), id, true); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
     if (o.disabled || e.querySelector('input')) return;
-    const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }); let over = false;
-    const end = keep => { if (over) return; over = true; const n = keep ? (o.parse ? o.parse(box.value) : read(o, box.value, e.dataset.now || '')) : NaN; root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
+    const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }), was = first == null ? box.value : null; let over = false;
+    const end = keep => { if (over) return; over = true; const n = !keep || box.value === was ? NaN : o.parse ? o.parse(box.value) : root.S88Typed.read(o, box.value, e.dataset.now || ''); root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags)); o.done && o.done(); } };
     for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
     box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
     box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select(); else box.setSelectionRange(first.length, first.length);
@@ -181,31 +181,6 @@ function strip(o) {
   e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
   draw(); return e;
 }
-/** a number as a person writes it: 1,5 or 8k or -3 dB or 25 left */
-const number = text => { const m = /([-\u2212+]?)\s*(\d*[.,]?\d+)\s*(k?)/i.exec(String(text)); if (!m) return NaN; const v = parseFloat(m[2].replace(',', '.')) * (m[3] ? 1000 : 1); return /[-\u2212]/.test(m[1]) || /\bleft\b|\dL$/i.test(text) ? -v : v; };
-/** an amount in its own unit, whichever way it is written: 6k and 6 kHz are 6000, 250 ms is 0.25 */
-const amount = text => number(text) / (/\d\s*ms\b/i.test(text) ? 1000 : 1);
-const plainly = text => String(text).trim().toLowerCase().replace(/\u2212/g, '-').replace(/\s+/g, '');
-/** WHAT WAS TYPED, as the setting that would show it. A control says its value in words of its own (a level as decibels, a place
- *  along a filter as hertz), so what is typed is read the same way: -12 dB is wherever it says -12 dB. NaN: it cannot be read */
-function read(o, text, shown) {
-  const lo = o.min ?? 0, hi = o.max ?? 100, said = o.format, typed = amount(text);
-  if (!said) return typed;
-  const step = o.step || (hi - lo > 20 ? 1 : (hi - lo) / 100), steps = Math.round((hi - lo) / step), n = clamp(steps, 1, 1000);
-  const at = i => steps <= 1000 ? Math.min(hi, lo + i * step) : o.curve ? o.curve.to(i / n) : lo + (hi - lo) * i / n;
-  const places = Array.from({ length: n + 1 }, (_, i) => { const v = at(i), words = said(v); return { v, words, says: amount(words) }; });
-  const word = places.find(q => plainly(q.words) === plainly(text)); if (word && !Number.isFinite(typed)) return word.v;
-  if (!Number.isFinite(typed)) return NaN;
-  const told = places.filter(q => Number.isFinite(q.says)), same = q => Math.abs(q.says - q.v) <= Math.max((hi - lo) / 100, 1e-9);
-  if (!told.length || told.every(same)) return typed; // (it shows the number it is)
-  const rises = told.every((q, i) => !i || q.says >= told[i - 1].says), falls = told.every((q, i) => !i || q.says <= told[i - 1].says);
-  if (!rises && !falls || told.every(q => /^\s*[a-z]/i.test(q.words))) return word ? word.v : typed; // (names with numbers in them, C4 or 1/8: the name, or the number itself)
-  // (with no unit of its own it has the one that is showing, if that is anywhere the control goes: 6 beside 8 kHz is 6 kHz)
-  const unit = /[a-z]/i.test(text) ? null : /\d\s*(k|ms\b)/i.exec(shown), ends = [told[0].says, told[told.length - 1].says];
-  const inside = x => x >= Math.min(...ends) && x <= Math.max(...ends), meant = unit ? amount(text + unit[1]) : typed, want = inside(meant) ? meant : typed;
-  const off = q => Math.abs(q.says - want), least = Math.min(...told.map(off)), best = told.filter(q => off(q) <= least + 1e-9);
-  return best[best.length >> 1].v;
-}
 /** as it was asked for before there was one: a slider is a low bar whose words are beside it, a fader stands with its meter */
 const knob = o => range(o), slider = o => range({ thin: true, bare: true, ...o }), fader = o => range({ up: true, bare: true, meter: true, ...o });
 
@@ -238,5 +213,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, icon, ICONS, valued, range, read, strip, knob, slider, fader, choice, menu, closeMenu, defs, dragging: false };
+root.S88Plain = { h, icon, ICONS, valued, range, strip, knob, slider, fader, choice, menu, closeMenu, defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
