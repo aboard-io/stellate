@@ -4,7 +4,7 @@
 // its jacks, which is the same for all of them. Alone in a rack it is its own panel and nothing else.
 //   of(graph, rack)         its instruments, each { name, whole, node, module, spec or page }
 //   html(face, o)           one in a case; own(face, o) the panel by itself. O is what the rack page gives: { jack, dial, reading, track, rack, title, lamps, sel, look }
-//   bind(el, faces, hand)   every panel under the hand: HAND is { track, turn(name, set, done), note(n, velocity), off(), say(text) }
+//   bind(el, faces, hand)   every panel under the hand: HAND is { track, turn(name, set, grip, held), done(), note(n, velocity), off(), say(text) }
 //   build(whole, lib)       the rack it ships as, built, and its face: for a picture of it
 (function (root) {
 'use strict';
@@ -58,13 +58,14 @@ const html = (face, o) => {
 
 // ---- under the hand
 let live = null;
-function stop() { if (!live) return; root.cancelAnimationFrame(live.frame); live.level.stop(); live.wave.stop(); live = null; }
+let ends = [];
+function stop() { for (const end of ends.splice(0)) end(); if (!live) return; root.cancelAnimationFrame(live.frame); live.level.stop(); live.wave.stop(); live = null; }
 function bind(el, faces, hand) {
   stop(); CL().bind(el, faces.filter(q => q.spec), hand.track); const list = [];
   for (const q of faces) if (q.page) {
     const box = el.querySelector(`[data-wh-page="${root.CSS.escape(q.name)}"]`), svg = box && box.querySelector('.sb-svg'); if (!svg) continue;
     const st = SH().stateOf(q.page, LB().faceOf(q)); let held = null;
-    SH().bind(svg, q.page, st, { turn: set => hand.turn(q.name, set), note: (n, v) => { held = { at: Date.now() }; hand.note(n, v || 104); }, off: () => { held = null; hand.off(); }, say: hand.say });
+    ends.push(SH().bind(svg, q.page, st, { turn: (set, grip, held) => hand.turn(q.name, set, grip, held), done: hand.done, note: (n, v) => { held = { at: Date.now() }; hand.note(n, v || 104); }, off: () => { held = null; hand.off(); }, say: hand.say }));
     list.push({ svg, page: q.page, st, held: () => held });
   }
   if (!list.length) return;
@@ -84,5 +85,5 @@ const build = (whole, o) => {
   if (!built.has(whole.id)) built.set(whole.id, (async () => { const b = await R().run(await o.read('spl/racks/' + whole.rack + '.spl'), { lib: o.lib }); if (!b.ok || !b.built.length) throw new Error(b.error || whole.title); const g = b.built[0].graph; return { graph: g, face: of(g, R().rackOf(g))[0], about: b.built[0].about || '' }; })());
   return built.get(whole.id);
 };
-root.S88WholeFace = { of, alone, own, html, bind, stop, build, plugs };
+root.S88WholeFace = { of, alone, own, html, bind, stop: () => { stop(); CL().letGo(); }, build, plugs };
 })(typeof window !== 'undefined' ? window : globalThis);

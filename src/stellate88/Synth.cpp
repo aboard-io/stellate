@@ -395,6 +395,13 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     const Bank& bank = cur->bank;
     int voiceOp = -1;
     const Algo algo = algoOf(P);
+    uint32_t dice = seeds[size_t(t)]; // where the dice would be when LIVE, below, asks how its rack is off true, were a patch here that rack: a throw an operator, its drift, and one a phase
+    for (int i = 0; i < numOps; ++i) {
+        const Op& o = P.ops[size_t(i)];
+        const Kernel k = n9::program(o.type);
+        for (int n = k == Kernel::Model || k == Kernel::Graph || o.type == OP_FM || ((o.type == OP_OSC || o.type == OP_TABLE || o.type == OP_PD) && o.unison == 1) ? 1 : 9; n > 0; --n) { dice ^= dice << 13; dice ^= dice >> 17; dice ^= dice << 5; }
+    }
+    const uint32_t offTrue = hash32(dice, uint32_t(&v - voices.data()), 0xD71Fu); // (so a rack in a patch is off true just as it is by itself)
     for (int i = 0; i < numOps; ++i) {
         const Op& o = P.ops[size_t(i)];
         OpState& s = v.ops[i];
@@ -505,6 +512,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         case Kernel::Drum: s.dr.start(rnd(t), double(sampleClock + uint64_t(std::max(0, blockPos))) / sr); break;
         case Kernel::Choir: if (voiceOp < 0) voiceOp = i; s.mt = 0; break; // (mt: the vowel square's path, from the note)
         case Kernel::Model: case Kernel::Graph:
+            v.circuit = offTrue ^ uint32_t(i) * 2654435761u;
             kindStart(s, o, v, note, v.vel, rnd(t), sampleClock + uint64_t(std::max(0, blockPos)));
             if (o.builtVoxMask != 0) { if (voiceOp < 0) voiceOp = i; s.mt = 0; }
             break;

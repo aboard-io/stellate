@@ -4326,6 +4326,7 @@
     ],
     "design.whole": [
       "id",
+      "fx",
       "value"
     ],
     "design.wire": [
@@ -4335,6 +4336,7 @@
       "in",
       "add",
       "cord",
+      "normal",
       "value"
     ],
     "disk.delete": [

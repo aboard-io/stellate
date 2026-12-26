@@ -123,7 +123,7 @@ Table: The jacks of an instrument
 | Jack | Function |
 | --- | --- |
 | **PITCH** | Moves the pitch, one octave for each volt, on top of the note that is played. |
-| **GATE** | Plays the instrument while a gate is on. Without a cable, the keys play it. |
+| **GATE** | A cable here takes the instrument over from the keys: each gate plays it, at the pitch of the last key. Pull the cable out and the keys play it again. |
 | **LEVEL** | Moves the loudness. |
 | **OUT**, or **OUT L** and **OUT R** | The sound, in mono or in stereo. |
 

@@ -54,14 +54,16 @@ function carries(c) {
 }
 
 // ======================================================================= drawing
+/** what a cable in the GATE of a whole instrument does: '' for any other jack */
+const keysSay = (m, j) => (j.dir === 'in' && j.name === 'GATE' && (state.wholes || []).some(q => q.name === m.name) ? msg(j.wired ? 'rack-studio-gate-in' : 'rack-studio-gate-free') : '');
 /** what a jack is called aloud: its module and name, which way it goes, and what is in it */
 function jackSay(m, j) {
   const ends = (state.rack3 ? state.rack3.cables : []).filter(c => (j.dir === 'out' ? c.from : c.to).node === j.node && (j.dir === 'out' ? c.from : c.to).port === j.port).map(c => (j.dir === 'out' ? c.b + ' ' + c.to.name : c.a + ' ' + c.from.name));
-  return m.name + ' ' + j.name + ', ' + (j.dir === 'out' ? 'output' : 'input') + ', ' + (ends.length ? (j.dir === 'out' ? 'to ' : 'from ') + ends.join(' and ') : m.name === 'OUT' && j.dir === 'in' && m.jacks.some(q => q !== j && q.wired) ? 'plays what the other side plays' : 'free');
+  return m.name + ' ' + j.name + ', ' + (j.dir === 'out' ? 'output' : 'input') + ', ' + (ends.length ? (j.dir === 'out' ? 'to ' : 'from ') + ends.join(' and ') : m.name === 'OUT' && j.dir === 'in' && m.jacks.some(q => q !== j && q.wired) ? 'plays what the other side plays' : 'free') + (keysSay(m, j) ? '. ' + keysSay(m, j) : '');
 }
 const jackHtml = (m, j, label) => {
   const held = state.pick, on = held && held.module === m.name && held.jack.node === j.node && held.jack.port === j.port && held.jack.dir === j.dir;
-  return `<button type="button" class="rk-jack is-${j.dir}${j.kind === 'j' ? ' is-joint' : ''}${j.wired ? ' is-wired' : ''}${on ? ' is-held' : ''}" data-rk-jack="${j.dir}|${esc(j.node)}|${j.port}" data-rk-mod="${esc(m.name)}" tabindex="-1" aria-label="${esc(jackSay(m, j))}" title="${esc(m.name + ' ' + j.name)}: ${j.dir === 'out' ? 'an output. Drag a cable from it, or click it and then an input.' : j.wired ? 'an input with a cable. Click it to pull the cable out.' : 'an input. Drag a cable to it.'}">${D().jackIn(m, j)}${label == null ? '' : `<span>${esc(label || j.name)}</span>`}</button>`;
+  return `<button type="button" class="rk-jack is-${j.dir}${j.kind === 'j' ? ' is-joint' : ''}${j.wired ? ' is-wired' : ''}${on ? ' is-held' : ''}" data-rk-jack="${j.dir}|${esc(j.node)}|${j.port}" data-rk-mod="${esc(m.name)}" tabindex="-1" aria-label="${esc(jackSay(m, j))}" title="${esc(m.name + ' ' + j.name)}: ${j.dir === 'out' ? 'an output. Drag a cable from it, or click it and then an input.' : j.wired ? 'an input with a cable. Click it to pull the cable out.' : 'an input. Drag a cable to it.'}${keysSay(m, j) ? ' ' + esc(keysSay(m, j)) : ''}">${D().jackIn(m, j)}${label == null ? '' : `<span>${esc(label || j.name)}</span>`}</button>`;
 };
 /** a control's reading, V in the units shown */
 const reading = (v, d) => {
@@ -528,7 +530,7 @@ function redraw(el) {
       narrow ? ' is-narrow' : ''}${frame}"${finish}>${
     classic ? WF().own(classic, faceOf(classic)) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${sides[r] + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + mods[r].join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : CP().drawer(g)}</div>${classic && (classic.page ? classic.page.spec.keys : classic.spec.keys || (classic.spec.line || {}).pegs) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml()}</div>`;
   if (g.matrix) { bindMatrix(el); keepMatrix(el, rows, mods, sides, metal); }
-  if (WF()) WF().bind(el.querySelector('.rk-case'), classic ? [classic] : g.case ? state.wholes : [], { track: state.track, turn: turnFace, note: press, off: () => letGo(), say });
+  if (WF()) WF().bind(el.querySelector('.rk-case'), classic ? [classic] : g.case ? state.wholes : [], { track: state.track, turn: turnFace, done: finishTurn, note: press, off: () => letGo(), say });
   if (making) paintMaking();
   bindPage(el); place(); if (el._rkSee) el._rkSee.observe(el.querySelector('.rk-view')); /* (what is round it may settle after it is drawn) */ LP().watch(el, { graph: g, track: state.track, lamps: state.lamps, tell: lightKeys }); if (g.matrix) MX().lines(); PT().show(el.querySelector('.rk-case'));
   const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy; { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; CP().drawn(); } if (state.side) { const d = el.querySelector('.cu-drawer'); d.scrollTop = dy; CU().drawn(); }
@@ -552,11 +554,12 @@ function matrixKept(el, now, rack, rows, mods, sides, metal) {
   bindPage(el, fresh); if (fresh.some(n => n.querySelector('.rk-jack')) || box.querySelector('.rk-cable')) hang();
   LP().watch(el, { graph: now.graph, track: state.track, lamps: state.lamps, tell: lightKeys }); MX().lines(); return true;
 }
+const NEAREST = 4;
 /** how near a whole instrument has to come for a finger: until its smallest control but the keys is 44 px */
 function nearFor(unit) {
   const now = unit.getBoundingClientRect().width / unit.offsetWidth || 1;
-  const small = [...unit.querySelectorAll('[data-rk-node], [data-sb-knob], [data-sb-slider], [data-rk-jack]')].map(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) / now; }).filter(Boolean);
-  return Math.min(1.8, Math.max(1.15, 44 / Math.min(44, ...small)));
+  const small = [...unit.querySelectorAll('button, select, [tabindex], [data-rk-node], [data-rk-jack]')].filter(e => !e.matches('[data-rk-key], [data-sb-midi], [data-rk-title]')).map(e => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) / now; }).filter(Boolean);
+  return Math.min(NEAREST, Math.max(1.15, 44 / Math.min(44, ...small)));
 }
 /** a control moved by hand no longer shows what its module was made from */
 const stale = c => { const m = c && c.closest('.mx-mod'); if (m) m._was = null; };
@@ -675,20 +678,26 @@ function turn(el, value, done) {
   const node = el.dataset.rkNode, name = el.dataset.rkParam, num = value / (Number(el.dataset.rkScale) || 1);
   turned(node, name, el.getAttribute('aria-label') || 'Knob', () => (name === '@juice' ? ['rack.juice', { value }] : ['rack.param', { node, name, value: num, even: true }]), done); // (as loud as it was: a knob that is a level is heard as one)
 }
-/** a control of a drawn face, by the name the drawing has for it: SET is { its name: 0 to 1 } */
-function turnFace(module, set) {
-  const k = Object.keys(set)[0]; turned(module, k, module + ' ' + k, t => ['rack.face', { name: module, set: t.set = { ...t.set, ...set } }], false);
+/** controls of a drawn face, by the names the drawing has for them: SET is { its name: 0 to 1 }. All that one GRIP moves is one step, however long it is HELD */
+function turnFace(module, set, grip, held) {
+  const k = Object.keys(set)[0]; turned(module, 'grip ' + grip, module + ' ' + k, t => ['rack.face', { name: module, set: t.set = { ...t.set, ...set } }], false, held);
 }
-function turned(node, name, label, to, done) {
+function turned(node, name, label, to, done, held) {
   if (state.turn && (state.turn.node !== node || state.turn.name !== name)) finishTurn();
-  if (!state.turn) { const now = rackNow(); if (!now) return; state.turn = { node, name, was: now.entry, next: 0, end: 0, label }; }
+  if (!state.turn) { const now = rackNow(); if (!now) return; state.turn = { node, name, was: now.entry, song: song(), next: 0, end: 0, label }; }
   const t = state.turn; t.to = to(t);
   if (!t.next) t.next = setTimeout(() => { t.next = 0; if (state.turn === t) run(t.to[0], { ...t.to[1], quick: true }, { label: t.label, history: false }); }, 50);
-  clearTimeout(t.end); if (done) finishTurn(); else t.end = setTimeout(finishTurn, 500);
+  clearTimeout(t.end); if (done) finishTurn(); else if (!held) t.end = setTimeout(finishTurn, 500);
+}
+/** what a try wrote outside the rack, the tempo, the track's pattern, its effects, as it was in the song WAS: else that is no part of the one step back */
+function putBack(was) {
+  const O = root.S88Ops, now = song(), t = state.track, a = was && was.tracks[t], b = now && now.tracks[t]; if (!a || !b) return;
+  const ops = [...(was.bpm !== now.bpm ? [O.set(['bpm'], was.bpm)] : []), ...['inserts', 'patch', 'patterns', 'mode', 'level', 'sends', 'kit'].filter(k => a[k] !== b[k] && a[k] !== undefined).map(k => O.set(['tracks', t, k], a[k]))];
+  if (ops.length) root.S88Doc.dispatch(ops, { label: 'TURN', history: false });
 }
 function finishTurn() {
   const t = state.turn; if (!t) return; state.turn = null; clearTimeout(t.next); clearTimeout(t.end);
-  run('rack.patch', { entry: t.was }, { label: t.label, history: false }); root.S88App.rackError = ''; // (the tries put back: the turn is one step)
+  run('rack.patch', { entry: t.was }, { label: t.label, history: false }); putBack(t.song); root.S88App.rackError = ''; // (the tries put back: the turn is one step)
   if (run(t.to[0], t.to[1], { label: t.label }) === false) { say(sentence(root.S88App.rackError || 'It cannot be turned there'), true); draw(); return; }
   const now = rackNow(); if (state.key && now && program(now.entry) !== program(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)
   state.seen = (rackNow() || {}).entry;

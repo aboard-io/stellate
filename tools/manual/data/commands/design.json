@@ -311,7 +311,8 @@
     "to": "The node that the cable reaches, by its name.",
     "in": "The input, counted from 0.",
     "add": "1 leaves the cable that is in the input there, and the two are added.",
-    "cord": "1 allows a cable from a module to itself."
+    "cord": "1 allows a cable from a module to itself.",
+    "normal": "1 marks the cable of an instrument's own output. It is heard until that output is patched somewhere else."
    },
    "notes": "A cable that is in the input already is replaced.",
    "errors": "Refused when a node has no such output or input, or when both ends are the same node.",
@@ -770,7 +771,8 @@
   "design.whole": {
    "about": "Makes the open sound design one [whole instrument](../racks.md#whole-instruments): one module with its own face and a few jacks, whose parts are inside it. The rack files of the Synth Book's instruments end with it.",
    "args": {
-    "id": "The instrument that the design is, such as `\"dx7\"` or `\"juno60\"`. The design has the parts that the face of that instrument turns."
+    "id": "The instrument that the design is, such as `\"dx7\"` or `\"juno60\"`. The design has the parts that the face of that instrument turns.",
+    "fx": "The effects that are its own, a list such as `[\"BBD\", \"SPRING\"]`. They are on its way out, on nothing else, and go with it."
    },
    "needs": "an open sound design with those parts.",
    "see": [

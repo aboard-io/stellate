@@ -68,9 +68,23 @@ of its own, so it takes none of the rack's instructions, and a module put beside
 
 A stereo patch gets OUT L and OUT R. The fifteen drawn ones are mono today.
 
-PITCH is in octaves, on top of the note. GATE plays the instrument in place of the key while a cable is in it. The engine has both
-for any unit in a slot: `SLOT.pitch` and `SLOT.gate` (`src/stellate88/Graph.cpp`). A jack inside a patch is spliced in only while
-it has a cable, so an empty one costs nothing.
+PITCH is in octaves, on top of the note. The engine has it and GATE for any unit in a slot: `SLOT.pitch` and `SLOT.gate`
+(`src/stellate88/Graph.cpp`), read at every sample. A jack inside a patch is spliced in only while it has a cable, so an empty one
+costs nothing.
+
+**GATE is as hardware has it: a cable in it takes the instrument over from the keys, and pulling the cable gives the keys back.**
+While the cable is there the instrument is one voice of the rack's own. It plays with no key down, when the gate rises above a half,
+and a chord on the keyboard does not make more of it. Its pitch and how hard it is played are the track's last key (middle C at 100
+before there was one), plus what is in PITCH.
+
+**What stands beside changes nothing.** An instrument's output wires are normalled (`normal: 1` on the wire): they are heard until a
+cable takes that instrument's outputs somewhere else, so a EURO OUTPUT put in the rack silences nothing, and heard again when it is
+pulled. Its own effects are on its MODEL (`fx`) and go away with it. In a rack with others it brings its hold and its loudness
+(`hand`, `trim`). The voice mode, the note priority and the glide belong to the track, which the first instrument set: a second one
+is told so when it is put there. A module that puts its effect on the whole track is refused beside an instrument, with the name of
+the one to use. What is not patched to the output costs nothing: when one drawn instrument is all that is heard, the engine plays
+its rack as a voice of the track, the same to the sample as before it was mounted. A rack holds 15 instruments and effects that are
+heard at once, and 96 cables between them; an edit past that is refused.
 
 The first module beside an instrument puts both in a case: 104 HP, or 126 for a wide one, in as many rows as the instrument is
 tall. The case, the module and the place are one undo step. `ui/rack-whole.js` draws the instrument's own face at the

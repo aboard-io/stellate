@@ -635,7 +635,7 @@ C.defs('design', [
     get: (c, a) => { const n = nodeOf(patchOf(c), a.id), q = n && NT(c)[n.type].params.find(x => x[0] === a.name); return n && n.p && n.p[a.name] != null ? n.p[a.name] : q ? q[1] : 0; },
     gen: (c, r) => { const n = someNode(c, r, m => NT(c)[m.type].params.length > 0); if (!n) return null; const qs = NT(c)[n.type].params, q = qs[rnd(r, qs.length)]; return { id: n.id, name: q[0], value: q[2] + r() * (q[3] - q[2]) }; },
     run: (c, a) => editGraph(c, g => R88.param(g, NT(c), a)) },
-  { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int', add: 'int?', cord: 'int?' }, label: 'CABLE', icon: 'link', tip: 'Plug cable. add=1 leaves what is in the input there, and the two are added. cord=1 is a cable from a module to itself',
+  { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int', add: 'int?', cord: 'int?', normal: 'int?' }, label: 'CABLE', icon: 'link', tip: 'Plug cable. add=1 leaves what is in the input there, and the two are added. cord=1 is a cable from a module to itself. normal=1 is heard until the output is patched anywhere else',
     when: (c, a) => { const g = patchOf(c), f = nodeOf(g, a.from), t = nodeOf(g, a.to); return !!f && !!t && (a.from !== a.to || !!a.cord) && a.out >= 0 && a.out < NT(c)[f.type].outs.length && a.in >= 0 && a.in < NT(c)[t.type].ins.length; },
     gen: (c, r) => { const f = someNode(c, r, n => NT(c)[n.type].outs.length > 0), t = someNode(c, r, n => NT(c)[n.type].ins.length > 0); return f && t && f !== t ? { from: f.id, out: rnd(r, NT(c)[f.type].outs.length), to: t.id, in: rnd(r, NT(c)[t.type].ins.length) } : null; },
     run: (c, a) => editGraph(c, g => { R88.wire(g, NT(c), a); c.U.design.wire = null; }) },
@@ -663,8 +663,8 @@ C.defs('design', [
   { id: 'design.ride', args: { id: 'str', name: 'str?' }, label: 'RIDE', noIcon: 'script declaration', tip: 'Put a knob on the next of the twelve that lanes, LFOs and controllers move', when: okNode, gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackPasses.ride(g, a); if (why) Host.say(why); }) },
   // (A WHOLE INSTRUMENT, os/core/rack-whole.js) the parts made so far are one module from here on, with a face of its own
-  { id: 'design.whole', args: { id: 'str' }, label: 'ONE INSTRUMENT', noIcon: 'script declaration', tip: 'Make this rack one module with a face and a few jacks', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && !!window.S88Wholes.get(a.id), whyNot: c => okPatch(c) ? 'No such instrument, or this is no voice' : NO_PATCH, gen: () => null,
-    run: (c, a) => editGraph(c, g => { const p = window.S88App.designProg(c.s), x = { graph: { ...g }, name: (p && p.name) || String(a.id) }, why = window.S88Wholes.wrap(x, String(a.id)); if (why) { Host.say(why); return; } for (const k of Object.keys(g)) delete /** @type {any} */ (g)[k]; Object.assign(g, x.graph); }) },
+  { id: 'design.whole', args: { id: 'str', fx: 'list?' }, label: 'ONE INSTRUMENT', noIcon: 'script declaration', tip: 'Make this rack one module with a face and a few jacks. fx: the effects that are its own, on its way out and on nothing else', when: (c, a) => (a.fx || []).every((/** @type {any} */ t) => window.S88D.INSERTS.includes(String(t))) && okPatch(c) && toolNow() === 'VOICE' && !!window.S88Wholes.get(a.id), whyNot: c => okPatch(c) ? 'No such instrument, or this is no voice' : NO_PATCH, gen: () => null,
+    run: (c, a) => editGraph(c, g => { const p = window.S88App.designProg(c.s), x = { graph: { ...g }, name: (p && p.name) || String(a.id) }, why = window.S88Wholes.wrap(x, String(a.id), (a.fx || []).map(String)); if (why) { Host.say(why); return; } for (const k of Object.keys(g)) delete /** @type {any} */ (g)[k]; Object.assign(g, x.graph); }) },
   // (A RACK AS A CUBE, os/core/rack-cube.js) the knobs and cords of each of its eight corners
   { id: 'design.cube', args: { value: 'obj|str' }, label: 'CORNERS', noIcon: 'script declaration', tip: 'Eight patches of this rack, one a corner of a cube', when: okPatch, whyNot: NO_PATCH, gen: () => null,
     run: (c, a) => editGraph(c, g => { window.S88RackCube.read(g, a.value); }) },
@@ -837,7 +837,7 @@ A.rackScript = p => {
     const oi = typeof w.out === 'number' ? w.out : NTs[a.type].outs.findIndex(x => x[0] === w.out), ii = typeof w.in === 'number' ? w.in : NTs[b.type].ins.findIndex(x => x[0] === w.in);
     if (oi < 0 || ii < 0) continue;
     const s = said.get(a.id + ':' + oi + ':' + b.id + ':' + ii);
-    lines.push([!!s, 'design.wire from=' + q(a.id) + ' out=' + oi + ' to=' + q(b.id) + ' in=' + ii + (/** @type {any} */ (w).cord ? ' cord=1' : '') + (s ? '   ' + rem(s) : ''), b.type === 'JOINT IN' ? '' : b.id + ':' + ii]);
+    lines.push([!!s, 'design.wire from=' + q(a.id) + ' out=' + oi + ' to=' + q(b.id) + ' in=' + ii + (/** @type {any} */ (w).cord ? ' cord=1' : '') + (/** @type {any} */ (w).normal ? ' normal=1' : '') + (s ? '   ' + rem(s) : ''), b.type === 'JOINT IN' ? '' : b.id + ':' + ii]);
   }
   // (behind the faceplates first, then the cables you see, then the matrix. A second cable into one input says that it adds)
   lines.sort((x, y) => +x[0] - +y[0]); const fed = new Set(); for (const l of lines) { if (l[2] && fed.has(l[2])) l[1] = l[1].replace(/ in=\d+/, x => x + ' add=1'); fed.add(l[2]); }

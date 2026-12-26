@@ -68,6 +68,7 @@ function wheel(face, w, o) {
   const k = face.module.knobs.find(q => q.node.endsWith('.i_' + w.k)); if (!k) return ''; const d = o.dial(k), v = k.value * d.scale, cap = w.cap || '#1a1b1e';
   return `<div class="cl-wheel" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${esc(face.name + ' ' + (w.name || k.name))}" aria-valuemin="${f(d.min)}" aria-valuemax="${f(d.max)}" aria-valuenow="${f(v)}" data-cl-wheel="${k.node}.${k.param}" data-min="${d.min}" data-max="${d.max}"${w.back ? ' data-back="1"' : ''} style="left:${w.x - 16}px;top:${w.y - 51}px;--at:${frame9(v, d)};--cap:${cap};--pt-at:${PT().ink('cl-wheel', cap)}"></div>`;
 }
+const held = new Set(); // (the wheels under a finger)
 function wheels(box, track) {
   const H = () => root.S88Hosts, put = (el, v, done) => {
     const lo = +el.dataset.min, hi = +el.dataset.max; v = Math.max(lo, Math.min(hi, v)); turnWheel(el, v);
@@ -76,12 +77,13 @@ function wheels(box, track) {
     const mid = () => (+el.dataset.min + +el.dataset.max) / 2, now = () => +el.getAttribute('aria-valuenow'), span = +el.dataset.max - +el.dataset.min;
     el.addEventListener('pointerdown', ev => {
       if (ev.button) return; ev.preventDefault(); ev.stopPropagation(); el.focus({ preventScroll: true }); el.setPointerCapture(ev.pointerId); el.classList.add('is-dragging'); const y = ev.clientY, was = now(), k = 80 * el.getBoundingClientRect().height / 102;
-      const move = e => put(el, was + (y - e.clientY) / k * span), up = () => { el.classList.remove('is-dragging'); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); if (el.dataset.back) put(el, mid()); };
-      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+      // (followed on the window, and not on the wheel: the page may be drawn again under the finger, and one that goes back to its middle must)
+      const move = e => { if (e.pointerId === ev.pointerId) put(el, was + (y - e.clientY) / k * span); }, up = e => { if (e && e.pointerId !== undefined && e.pointerId !== ev.pointerId || e && e.type === 'blur' && e.target !== root) return; el.classList.remove('is-dragging'); for (const [t, f] of ON) root.removeEventListener(t, f, true); held.delete(up); if (el.dataset.back) put(el, mid()); };
+      const ON = [['pointermove', move], ['pointerup', up], ['pointercancel', up], ['blur', up], ['pagehide', up]]; for (const [t, f] of ON) root.addEventListener(t, f, true); held.add(up);
     });
     el.addEventListener('dblclick', () => put(el, el.dataset.back ? mid() : +el.dataset.min));
     el.addEventListener('keydown', ev => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 4, PageDown: -4 }[ev.key]; if (by) put(el, now() + by * span / 24); else if (ev.key === 'Home') put(el, +el.dataset.min); else if (ev.key === 'End') put(el, +el.dataset.max); else return; ev.preventDefault(); ev.stopPropagation(); });
-    if (el.dataset.back) el.addEventListener('keyup', () => put(el, mid()));
+    if (el.dataset.back) for (const t of ['keyup', 'focusout']) el.addEventListener(t, () => { if (now() !== mid()) put(el, mid()); });
   });
   box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-pick]'); if (!b) return; ev.stopPropagation(); picked(box, track, b.dataset.clPick, +b.dataset.to, b.getAttribute('aria-label')); });
   box.addEventListener('keydown', ev => { const b = ev.target.closest('.cl-keys [data-rk-key]'); if (!b) return; const by = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 12, ArrowDown: -12 }[ev.key]; if (!by) return; const q = box.querySelector(`.cl-keys [data-rk-key="${+b.dataset.rkKey + by}"]`); if (q) { b.tabIndex = -1; q.tabIndex = 0; q.focus({ preventScroll: true }); } ev.preventDefault(); ev.stopPropagation(); });
@@ -162,5 +164,7 @@ function one(box, face, track, machine) {
   PT().show(box);
   return { box, live, pause };
 }
-root.S88Classics = { read, define, html, bind, defs, kit };
+/** every wheel under a finger let go: the page is being left */
+const letGo = () => { for (const up of [...held]) up(); };
+root.S88Classics = { letGo, read, define, html, bind, defs, kit };
 })(typeof window !== 'undefined' ? window : globalThis);

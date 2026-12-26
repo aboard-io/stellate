@@ -51,6 +51,7 @@ bool Patch::read(const Json& j, Patch& o, std::string* why) {
             for (int k = 0; k < 3; ++k) if (q["life"].str() == lifeNames[k]) { s.life = Life(k); s.lifeSet = found = true; }
             if (!found) return fail(why, s.name + "'s life is note, player or instrument");
         }
+        s.own = s.life == Life::Instrument && q["own"].integer(0) != 0;
         s.level = finite(q["level"].num(d->need.heard ? 1 : 0), 0); s.pan = finite(q["pan"].num(0), 0);
         const Json& set = q["set"];
         if (set.isObject()) for (const auto& kv : set.members()) {
@@ -91,6 +92,7 @@ Json Patch::write() const {
         Json q = Json::object(); q.set("name", s.name); q.set("unit", s.unit);
         if (!s.config.isNull()) q.set("config", s.config);
         if (s.lifeSet) q.set("life", lifeNames[int(s.life)]);
+        if (s.own) q.set("own", 1);
         if (!s.set.empty()) { Json v = Json::object(); for (const auto& kv : s.set) v.set(kv.first, double(kv.second)); q.set("set", v); }
         q.set("level", double(s.level)); if (s.pan != 0) q.set("pan", double(s.pan));
         sl.push(q);
@@ -151,17 +153,17 @@ bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
     P = Program {}; N = Numbers {};
     if (cube.corner.empty()) return fail(why, "There is no patch");
     // the slots any corner has: one slot when its name, unit, config and life are the same
-    auto keyOf = [](const Slot& s) { const Decl* d = unit::find(s.unit); return s.name + "|" + s.unit + "|" + (d && d->shape ? d->shape(s.config) : s.config.dump()) + "|" + lifeNames[int(s.life)]; };
+    auto keyOf = [](const Slot& s) { const Decl* d = unit::find(s.unit); return s.name + "|" + s.unit + "|" + (d && d->shape ? d->shape(s.config) : s.config.dump()) + "|" + lifeNames[int(s.life)] + (s.own ? "|own" : ""); };
     std::map<std::string, int> at;
     for (const Patch& p : cube.corner) for (const Slot& s : p.slots) {
         const std::string k = keyOf(s);
         if (at.count(k)) continue;
-        Program::S q; q.d = unit::find(s.unit); q.config = s.config; q.name = s.name; q.key = k; q.life = s.life; q.shared = s.life == Life::Instrument;
+        Program::S q; q.d = unit::find(s.unit); q.config = s.config; q.name = s.name; q.key = k; q.life = s.life; q.shared = s.life == Life::Instrument; q.own = s.own;
         if (q.d == nullptr) return fail(why, "There is no unit called " + s.unit);
         at[k] = int(P.slots.size()); P.slots.push_back(q); N.data.push_back(q.d->read ? q.d->read(s.config) : nullptr);
         if (int(P.slots.size()) > maxSlots) return fail(why, "The corners have more than " + std::to_string(maxSlots) + " different slots between them");
         if (!q.shared) P.cost += q.d->need.slots;
-        P.anyShared = P.anyShared || q.shared;
+        P.anyShared = P.anyShared || q.shared; P.anyOwn = P.anyOwn || q.own;
     }
     for (auto& s : P.slots) { s.num = P.nums; P.nums += int(s.d->in.size()) + 2; }
     auto split = [](const std::string& s, std::string& a, std::string& b) { const size_t d = s.find('.'); if (d == std::string::npos) { a = s; b.clear(); } else { a = s.substr(0, d); b = s.substr(d + 1); } };
@@ -308,8 +310,8 @@ static int latenessOf(const Patch& p, double sr) {
         for (size_t i = 0; i < all.size(); ++i) {
             const Heard h = all[i]; int v = NEVER;
             if (h.fx) v = h.own + std::min(into(*h.s, "left", true), into(*h.s, "right", true));
-            else if (h.s->unit == "rack") {
-                const std::string key = h.out.compare(0, 4, "out.") == 0 ? h.out.substr(4) : h.out;
+            else if (h.s->unit == "rack") { // (a patch may have two that say what they are made of: the other's words have its name before them)
+                const std::string out = h.out.compare(0, 4, "out.") == 0 ? h.out.substr(4) : h.out, key = h.s->name == "rack" ? out : h.s->name + "/" + out;
                 bool said = false;
                 for (const auto& t : p.through) if (t.first == key) {
                     said = true;
@@ -395,13 +397,15 @@ bool Runtime::build(const Program& prog, double rate, bool whose, std::string* w
         }
         for (const auto& w_ : prog.plays) {
             if (w_.from == int(s)) q.u->heard |= uint64_t(1) << w_.out;
-            if (w_.to == int(s) && !whose) (w_.gate ? q.gated : q.tuned) = true; // (what a track has once is played by all its notes)
+            if (w_.to == int(s) && (!whose || d.own)) { (w_.gate ? q.gated : q.tuned) = true; q.played.push_back(int(&w_ - prog.plays.data())); } // (what the voices share is played by all of them)
         }
     }
     for (int s : prog.order) { // what is fed by a unit with ports runs after the joints
         St& q = st[size_t(s)]; if (!q.mine) continue;
         if (q.ported) { begun.push_back(s); continue; }
-        for (int c : q.cables) { const int f = prog.cables[size_t(c)].from; if (f >= 0 && st[size_t(f)].mine && (st[size_t(f)].ported || st[size_t(f)].after)) q.after = true; }
+        const auto late = [&](int f) { if (f >= 0 && st[size_t(f)].mine && (st[size_t(f)].ported || st[size_t(f)].after)) q.after = true; };
+        for (int c : q.cables) late(prog.cables[size_t(c)].from);
+        for (int c : q.played) late(prog.plays[size_t(c)].from);
     }
     joints.clear(); joints.prepare(sr);
     jointOf.assign(prog.joints.size(), -1);
@@ -437,7 +441,7 @@ void Runtime::attach(Shared* s) {
 }
 
 void Runtime::reset() {
-    for (auto& s : st) { if (s.u) s.u->reset(); s.dead = s.awake = false; s.high = s.rose = s.down = s.begun = false; s.oct = s.open = 0; for (float& o : s.out) o = 0; }
+    for (auto& s : st) { if (s.u) s.u->reset(); s.dead = s.awake = false; s.high = s.down = s.begun = s.due = s.pending = false; s.oct = 0; for (float& o : s.out) o = 0; }
     for (auto& e : ends) e->reset();
     joints.rest(); joints.touch();
     fresh = 1; leaving = false; fade = 0; age = 0; peak = 0; tail = 1; still.start({});
@@ -453,7 +457,7 @@ void Runtime::start(const NoteOn& n, const Context& c) {
         shared->newest = this; shared->hz = c.hz; shared->vel = c.vel;
         if (!n.slur) { part = 1.f / float(shared->were.count + 1); partStep = 0; }
     }
-    for (size_t s = 0; s < st.size(); ++s) if (st[s].mine) { St& q = st[s]; q.dead = false; NoteOn m = n; m.slur = n.slur && P->slots[s].life != Life::Note; if (!q.gated) q.u->start(m); else if (!n.slur) q.high = q.rose = q.down = q.begun = false; q.awake = n.slur && q.awake; }
+    for (size_t s = 0; s < st.size(); ++s) if (st[s].mine) { St& q = st[s]; q.dead = false; NoteOn m = n; m.slur = n.slur && P->slots[s].life != Life::Note; if (!q.gated && !q.tuned) q.u->start(m); else { q.on = m; q.pending = !q.gated; if (!n.slur) q.high = q.down = q.begun = false; } q.awake = n.slur && q.awake; }
     rows(c, fresh != 0);
 }
 
@@ -497,7 +501,8 @@ void Runtime::take(Runtime& w, const Context& at) {
         for (int i = 0; i < slotIn; ++i) { q.val[i] = p.val[i]; q.base[i] = p.base[i]; q.norm[i] = p.norm[i]; q.to_[i] = p.to_[i]; q.step[i] = 0; }
         for (int i = 0; i < maxOut; ++i) q.out[i] = p.out[i];
         q.awake = p.awake; q.dead = p.dead;
-        q.high = p.high; q.rose = p.rose; q.down = p.down; q.begun = p.begun || !p.gated; q.oct = p.oct;
+        q.high = p.high; q.down = p.gated ? p.down : true; q.begun = p.begun || !p.gated; q.oct = p.oct; q.pending = p.pending && !q.gated; q.on = p.on;
+        if (p.pending && !q.pending && !q.gated) q.u->start(p.on);
     }
     for (size_t k = 0; k < B.cables.size(); ++k) {
         const auto& c = B.cables[k]; const int f = was(c.from), t = was(c.to); cur[size_t(c.num)] = 0; ampl[k] = 0;
@@ -561,7 +566,12 @@ void Runtime::inputs(const Context& c, bool now) {
         float norm[slotIn]; for (int i = 0; i < n; ++i) norm[i] = set[i];
         const bool snap = now || q.snap; q.snap = false;
         for (int k : q.cables) { const auto& w = P->cables[size_t(k)]; if (w.audio) continue;
-            const float x = w.from < 0 ? src[w.out] : st[size_t(w.from)].mine ? st[size_t(w.from)].out[w.out] : shared ? shared->run.st[size_t(w.from)].out[w.out] : 0.f;
+            float x = 0;
+            if (side && w.from >= 0 && !st[size_t(w.from)].mine) { // (what the voices gave it, a sample ago)
+                auto& f = shared->feed[size_t(k)]; x = f[size_t(clock & (ring - 1))]; for (int j = 0; j < c.n; ++j) f[size_t((clock + uint64_t(j)) & (ring - 1))] = 0;
+                norm[w.in] += x * (w.in < n - 2 ? spanOf(P->slots[s].d->in[size_t(w.in)]) : w.in == n - 1 ? .5f : 1.f); continue;
+            }
+            x = w.from < 0 ? src[w.out] : st[size_t(w.from)].mine ? st[size_t(w.from)].out[w.out] : shared ? shared->run.st[size_t(w.from)].out[w.out] : 0.f;
             norm[w.in] += cur[size_t(w.num)] * x * (w.in < n - 2 ? spanOf(P->slots[s].d->in[size_t(w.in)]) : w.in == n - 1 ? .5f : 1.f); }
         for (int i = 0; i < n; ++i) {
             const bool level = i == n - 2, pan = i == n - 1;
@@ -594,18 +604,19 @@ void Runtime::control(const Context& c) {
         for (const auto& j : P->joints) if (!on && (j.a == int(s) || j.b == int(s)) && (cur[size_t(j.num)] > 1e-4f)) on = true;
         if (on && !q.awake) { // (it joins in under a sounding note)
             q.awake = true;
-            if (!now) { NoteOn m = note; m.slur = false; if (!q.gated) q.u->start(m); q.snap = true; }
+            if (!now) { NoteOn m = note; m.slur = false; if (q.gated || q.tuned) { q.on = m; q.pending = !q.gated; } else q.u->start(m); q.snap = true; }
         } else if (!on && q.awake && !leaving) { q.awake = false; for (float& o : q.out) o = 0; }
     }
     inputs(c, now);
     Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n; b.song = c.song; b.song.time = double(c.now) / sr;
     const bool told = c.num != nullptr && c.num->data.size() == st.size() && !leaving;
     for (size_t s = 0; s < st.size(); ++s) { St& q = st[s]; if (q.mine && q.awake && !q.dead) {
-        const bool fx = side && P->slots[s].d->spread; // (an effect knows what is played: the instrument's others never did)
-        b.hz = fx && shared->hz > 0 ? shared->hz : c.hz; b.held = fx ? shared->were.held > 0 : c.held; b.vel = fx ? shared->vel : c.vel;
+        const bool own = P->slots[s].own, fx = side && (own || P->slots[s].d->spread); // (an effect knows what is played, and a voice of the patch's own: the instrument's others never did)
+        const bool none = own && shared->hz <= 0;
+        b.hz = none ? 261.6255653 : fx && shared->hz > 0 ? shared->hz : c.hz; b.held = fx ? shared->were.held > 0 : c.held; b.vel = none ? 100.f / 127 : fx ? shared->vel : c.vel;
         b.in = q.val; b.data = told ? c.num->data[s].get() : nullptr;
-        if (q.tuned || q.gated) play(q, int(s), b);
-        q.u->control(b); } }
+        if (q.tuned || q.gated) { q.told = b; q.due = true; } else q.u->control(b); } }
+    gone = 0;
     for (size_t k = 0; k < P->joints.size(); ++k) if (jointOf[k] >= 0) {
         const float* v = &cur[size_t(P->joints[k].num)];
         const auto &A = st[size_t(P->joints[k].a)], &B = st[size_t(P->joints[k].b)];
@@ -616,30 +627,34 @@ void Runtime::control(const Context& c) {
     age += c.n;
 }
 
-// A cord in a unit's PITCH moves its note, and one in its GATE holds it and lets it go, while the key is down. A pulse shorter
-// than a control block is a whole one here; a gate that rises again before it was seen to fall is let go for one first
-void Runtime::play(St& q, int slot, Block& b) {
-    if (q.tuned) b.hz *= s88m::exp2(double(std::min(8.f, std::max(-8.f, std::isfinite(q.oct) ? q.oct : 0.f))));
-    if (!q.gated) return;
-    const bool key = b.held; bool down = key && (q.high || q.rose);
-    if (q.rose && key) {
-        if (q.down) down = false; // (and it stays risen until the next block)
-        else {
-            NoteOn m = note; m.hz = b.hz; m.slur = q.begun && P->slots[size_t(slot)].d->regates;
-            q.u->start(m); q.begun = true; q.rose = false;
-        }
-    } else q.rose = false;
-    q.down = down; b.held = down;
-}
-
-void Runtime::played() {
-    for (St& q : st) if (q.tuned || q.gated) q.oct = q.open = 0;
-    for (const auto& w : P->plays) {
-        St& q = st[size_t(w.to)]; if (!(w.gate ? q.gated : q.tuned)) continue;
-        const float x = (w.from < 0 ? src[w.out] : st[size_t(w.from)].mine ? st[size_t(w.from)].out[w.out] : 0.f) * cur[size_t(w.num)];
-        (w.gate ? q.open : q.oct) += x;
+// A cord in a unit's PITCH moves its note, and one in its GATE begins it and lets it go: in a key's voice while the key is down, in a
+// voice of the patch's own by itself. Both are read at the sample the unit is about to run, after what gives them has, so that a
+// gate begins its note where it rises, two in one block are two, and a pitch that steps with it is there. A pitch that only bends is
+// told once a block, as the note's own is. (Round a ring of cords one of them is a sample late: Program::order.)
+void Runtime::ready(int slot) {
+    St& q = st[size_t(slot)]; const bool own = P->slots[size_t(slot)].own;
+    float oct = 0, open = 0;
+    for (int k : q.played) {
+        const auto& w = P->plays[size_t(k)]; float x;
+        if (w.from < 0) x = src[w.out];
+        else if (st[size_t(w.from)].mine) x = st[size_t(w.from)].out[w.out];
+        else if (side) { float& f = shared->feed[P->cables.size() + size_t(k)][size_t(clock & (ring - 1))]; x = f; f = 0; }
+        else x = shared ? shared->run.st[size_t(w.from)].gone[w.out][size_t((clock - lag) & (ring - 1))] : 0.f;
+        (w.gate ? open : oct) += x * cur[size_t(w.num)];
     }
-    for (St& q : st) if (q.gated) { const bool high = q.open > .5f; if (high && !q.high) q.rose = true; q.high = high; }
+    oct = std::isfinite(oct) ? std::min(8.f, std::max(-8.f, oct)) : 0.f;
+    const auto note_ = [&](unit::NoteOn m) { m.hz = q.told.hz * s88m::exp2(double(oct)); if (own) { m.vel = q.told.vel; m.key = std::min(127, std::max(0, int(std::lround(69 + 12 * s88m::log2(float(m.hz / 440)))))); } return m; };
+    bool tell = q.due || std::fabs(oct - q.oct) > 1.f / 24;
+    if (q.gated) {
+        q.high = open > (q.high ? .4f : .5f);
+        const bool down = q.high && (own || q.told.held);
+        if (down && !q.down) { NoteOn m = note_(note); m.slur = q.begun && P->slots[size_t(slot)].d->regates; q.u->start(m); q.begun = true; }
+        tell = tell || down != q.down; q.down = down;
+    } else if (q.pending) { q.u->start(note_(q.on)); q.pending = false; tell = true; }
+    if (!tell) return;
+    Block b = q.told; b.hz *= s88m::exp2(double(oct)); if (q.gated) b.held = q.down;
+    b.n = std::max(1, b.n - gone); b.song.time += gone / sr; b.song.beat += gone * b.song.step;
+    q.u->control(b); q.due = false; q.oct = oct;
 }
 
 void Runtime::gather(int s) {
@@ -707,12 +722,13 @@ void Runtime::tick(float in, float& L, float& R) {
     src[S_TRACK] = otherLeft > 0 ? *other : 0.f; if (otherLeft > 0) { ++other; --otherLeft; }
     for (size_t k = 0; k < ampl.size(); ++k) ampl[k] += amplStep[k];
     part += partStep;
-    for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && !q.after) { gather(s); run(s); } }
+    for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && !q.after) { if (!q.played.empty()) ready(s); gather(s); run(s); } }
     if (!begun.empty()) {
         for (int s : begun) {
             St& q = st[size_t(s)];
             for (double& e : q.u->effort) e = 0;
             if (!q.awake || q.dead) { for (auto& l : q.u->line) l.f0 = 0; continue; }
+            if (!q.played.empty()) ready(s);
             gather(s); q.u->begin(q.val);
             if (q.u->lineMoved) { q.u->lineMoved = false; joints.touch(); }
         }
@@ -721,15 +737,19 @@ void Runtime::tick(float in, float& L, float& R) {
         for (int s : begun) { St& q = st[size_t(s)]; if (q.awake && !q.dead) run(s); }
         for (auto& e : ends) e->end(nullptr, nullptr);
     }
-    for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && q.after) { gather(s); run(s); } }
-    if (!P->plays.empty()) played();
-    if (!side && shared) // the voice's cables into the instrument
+    for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && q.after) { if (!q.played.empty()) ready(s); gather(s); run(s); } }
+    if (!side && shared) { // the voice's cables into the instrument
+        for (size_t k = 0; k < P->plays.size(); ++k) {
+            const auto& w = P->plays[k]; if (st[size_t(w.to)].mine || w.from < 0 || !st[size_t(w.from)].mine) continue;
+            shared->feed[P->cables.size() + k][size_t(clock & (ring - 1))] += st[size_t(w.from)].out[w.out];
+        }
         for (size_t k = 0; k < P->cables.size(); ++k) {
-            const auto& w = P->cables[k]; if (!w.audio || st[size_t(w.to)].mine || w.from < 0 || !st[size_t(w.from)].mine) continue;
+            const auto& w = P->cables[k]; if (st[size_t(w.to)].mine || w.from < 0 || !st[size_t(w.from)].mine) continue;
             const Decl& d = *P->slots[size_t(w.to)].d; // (into an effect's setting: the notes' average)
             const float g = d.spread && w.in < int(d.in.size()) && d.in[size_t(w.in)].lo >= 0 ? part : 1.f;
             shared->feed[k][size_t(clock & (ring - 1))] += ampl[k] * g * st[size_t(w.from)].out[w.out];
         }
+    }
     float l = 0, r = 0;
     for (size_t s = 0; s < st.size(); ++s) {
         St& q = st[s];
@@ -744,7 +764,7 @@ void Runtime::tick(float in, float& L, float& R) {
     }
     l = bend(l); r = bend(r);
     if (look && (++look->unitPace & unsigned(RackLook::EVERY - 1)) == 0) lookNow();
-    ++clock;
+    ++clock; ++gone;
     const float a = std::max(std::fabs(l), std::fabs(r)); peak = a > peak ? a : peak * .9997f;
     if (src[S_GATE] == 0 && !side && !always) { bool over = true; for (const St& q : st) if (q.mine && q.awake && !q.dead && !q.u->done()) { over = false; break; } if (over && !waits()) tail = std::max(0.f, tail - float(1 / (.006 * sr))); }
     L = l * tail; R = r * tail;
@@ -764,7 +784,7 @@ bool Shared::build(const Program& prog, double sr, std::string* why) {
     P = &prog;
     if (!run.build(prog, sr, true, why)) return false;
     run.attach(this);
-    feed.assign(prog.cables.size(), {});
+    feed.assign(prog.cables.size() + prog.plays.size(), {});
     busOf.assign(prog.slots.size() * maxPort, -1);
     for (size_t k = 0; k < prog.joints.size(); ++k) { // the ports the voices reach get a bus each and a bundle on it
         const auto& j = prog.joints[k];

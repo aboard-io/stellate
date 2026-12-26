@@ -43,7 +43,7 @@ try {
   // ---- the drawer: whole instruments, together, with their pictures; and two in one rack
   await p.locator('[data-rc-act=modules]').first().click(); await p.locator('[data-rc-group=WHOLE]').click(); await p.waitForFunction(() => document.querySelectorAll('.rc-card').length >= 20 && document.querySelector('.rc-card .cl-face, .rc-card .wh-sheet')); await p.waitForTimeout(500); await shot(p, 'drawer');
   await p.evaluate(() => window.S88C.exec('rack.module', { def: { whole: 'walnut' } })); await p.waitForFunction(() => document.querySelectorAll('.rk-case .wh-unit').length === 2); await p.waitForTimeout(400); await shot(p, 'two');
-  const cut = await mid(p, '.rk-case .cl-face [data-rk-node$=".i_cutoff"]'), hz = async () => (await song(p)).nodes.find(n => n.id === 'walnut.i_cutoff').p.v, had = await hz(); await drag(p, cut, [cut[0], cut[1] - 30]); await p.waitForTimeout(700); assert.notEqual(await hz(), had, 'the second one\'s knob is its own');
+  const cut = await mid(p, '.rk-case .cl-face [data-rk-node$=".i_cutoff"]'), hz = () => p.evaluate(() => window.S88Hosts.params(window.S88.song, window.S88RackStudio.state.track).find(k => k.key === 'walnut.i_cutoff.v').value), had = await hz(); await drag(p, cut, [cut[0], cut[1] - 30]); await p.waitForTimeout(700); assert.notEqual(await hz(), had, 'the second one\'s knob is its own');
 
   // ---- on a phone
   await p.setViewportSize({ width: 390, height: 844 }); await p.enter('rack:quintet'); await p.waitForSelector('.cl-face'); await add(p, 'CABINET 901 LFO'); await p.waitForSelector('.wh-unit'); await p.waitForTimeout(400);

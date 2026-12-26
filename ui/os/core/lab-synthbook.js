@@ -58,10 +58,15 @@ const wiresOf = (/** @type {any} */ p) => { let l = wires.get(p.id); if (!l) wir
 /** all that a page's controls, at V, set: place -> value */
 const places = (/** @type {any} */ p, /** @type {any} */ v) => { const out = new Map(Object.entries(p.fixed || {})); for (const w of wiresOf(p)) out.set(w.place, bend(v[w.control], w)); if (p.more) for (const [k, x] of Object.entries(p.more(v))) out.set(k, +(/** @type {number} */ (x)).toPrecision(5)); return out; };
 const OUTSIDE = /^(fx\d|kit|strip|patch|track|song)\//;
+/** the instrument in rack G that has the page's effects as its own (rack-whole.js), and the one place K, "fx0/mix", is of */
+const fxOwner = (/** @type {any} */ g, /** @type {string} */ name = '') => (g ? root.S88Wholes.list(g).find((/** @type {any} */ x) => x.node.fx && (!name || x.name === name)) : null);
+const fxAt = (/** @type {any} */ x, /** @type {string} */ k) => { const type = list((pageOf(x.whole.page) || {}).fx)[+k[2]]; const i = x.node.fx.findIndex((/** @type {any} */ q) => q.type === type); if (i < 0) return null; x.node.fx[i] = { ...x.node.fx[i] }; return x.node.fx[i]; };
 /** places set in a rack's graph; how many. (What a macro of the rack moves is the drawing's now: the macro lets it go) */
 const dial = (/** @type {any} */ g, /** @type {Map<string, any>} */ at, /** @type {string} */ name0 = '') => {
   let n = 0;
-  for (const [k, value] of at) if (!OUTSIDE.test(k)) {
+  for (const [k, value] of at) {
+    if (/^fx\d\//.test(k)) { const x = fxOwner(g, name0), q = x && fxAt(x, k); if (q) { const key = k.slice(4), i = /^p(\d)$/.exec(key); if (i) { q.p = q.p.slice(); q.p[+i[1]] = value; } else q[key] = value; ++n; } }
+    if (OUTSIDE.test(k)) continue;
     const i = k.lastIndexOf('/'), own = k.slice(0, i), name = k.slice(i + 1), id = root.S88Wholes.find(g, own, name0) || own, node = root.S88Wholes.nodeOf(g, id); // (its rack is one instrument, and this a part inside: rack-whole.js)
      if (!node || !root.S88Micro.NODES[node.type].params.some((/** @type {any[]} */ q) => q[0] === name)) throw new Error('The rack has no ' + k);
     if (g.moves) g.moves = g.moves.filter((/** @type {any} */ m) => m.node !== id || m.param !== name); root.S88Racks.param(g, root.S88Micro.NODES, { id, name, value }); ++n;
@@ -71,8 +76,9 @@ const dial = (/** @type {any} */ g, /** @type {Map<string, any>} */ at, /** @typ
 /** the places outside the rack, as ops on track T of SONG, which has the page's sound */
 const outside = (/** @type {any} */ p, /** @type {Map<string, any>} */ at, /** @type {any} */ song, /** @type {number} */ t) => {
   const O = root.S88Ops, tr = song.tracks[t], out = /** @type {any[]} */ ([]);
+  const rk = p.kit ? null : root.S88Racks.rackAt(song, t), g = rk && song.micro[rk.design].graph, own = !!fxOwner(g), alone = !g || root.S88Wholes.list(g).length < 2;
   for (const [k, v] of at) {
-    if (!OUTSIDE.test(k)) continue; const i = k.indexOf('/'), where = k.slice(0, i), key = k.slice(i + 1);
+    if (!OUTSIDE.test(k) || own && /^fx/.test(k) || !alone && /^(patch|track)/.test(k)) continue; const i = k.indexOf('/'), where = k.slice(0, i), key = k.slice(i + 1);
     if (where === 'song') out.push(O.set([key], Math.round(v)));
     else if (where === 'kit') out.push(...root.S88DrumMachines.ops(song, t, key, v).ops);
     else if (where === 'strip') { // (a pad's own high shelf, 64 flat: over its LEVEL's op, when that is moved too, since both are its strip)
@@ -141,7 +147,7 @@ const mount = (song, t, built, p = page(), v = sheet(st(), p)) => {
   /** @type {any[]} */ let ops;
   if (p.kit) { const kit = root.S88L.loadPresets('kits').find((/** @type {any} */ k) => k.name === p.kit); if (!kit) throw new Error('The drum machine could not be read'); ops = [O.set(['tracks', t, 'mode'], 3), O.set(['tracks', t, 'kit'], Store.clone(kit.kit)), O.set(['tracks', t, 'patch'], M.patch({ name: nameOf(p) })), ...(tr.host ? [O.set(['tracks', t, 'host'], null)] : [])]; }
   else { ops = root.S88Racks.mountOps(song, t, built, { notes: false }); if (!ops.length) return []; ops.push(O.set(['tracks', t, 'mode'], p.mono ? 1 : 0)); } // (one voice where the instrument has one, whatever the track was)
-  ops.push(O.set(['tracks', t, 'inserts'], list(p.fx).map((/** @type {string} */ type) => M.insert({ type })).concat(kept).slice(0, 3)));
+  ops.push(O.set(['tracks', t, 'inserts'], (built.graph && fxOwner(built.graph) ? [] : list(p.fx)).map((/** @type {string} */ type) => M.insert({ type })).concat(kept).slice(0, 3)));
   const next = O.applyAll(song, ops), more = outside(p, new Map([...at].filter(([k]) => k !== 'song/bpm')), next, t), empty = !song.tracks.some((/** @type {any} */ q) => list(q.patterns).some((/** @type {any} */ x) => list(x.notes).length));
   return ops.concat(more, empty ? [O.set(['bpm'], bpmOf(p, v))] : []); // (a song with nothing in it takes the page's own tempo)
 };

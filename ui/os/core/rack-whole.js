@@ -79,6 +79,18 @@ const entry = (g, n) => {
   e = R().entry(q, n.mod, '', n.gain || 1); if (!e.error && (!e.wave || e.wave.code.length > MC().MAXLIVE)) e.error = n.mod + ' is longer than a voice runs';
   made.set(key, e); if (made.size > 24) made.delete(made.keys().next().value); return e;
 };
+/** @type {WeakMap<object, any>} */ const plain = new WeakMap();
+/** design E as the engine plays it: when all that is heard of its rack is one instrument built of parts, that instrument's own patch
+ * by itself, a voice of the track as any rack is and at that cost. What else stands in the rack is no part of it @param {any} e */
+const played = e => {
+  if (!e || !e.graph || e.graph.cube || !e.wave || !list(e.graph).some((/** @type {any} */ x) => x.node.inner)) return e; let to = plain.get(e); if (to) return to;
+  const n = lone(e), q = n ? entry(e.graph, n) : null; to = q && !q.error ? { ...q, name: e.name, about: e.about } : e; plain.set(e, to); return to;
+};
+/** the one instrument of parts that is all that is heard of design E, as it was written and with no cord in it: its MODEL, or null @param {any} e */
+const lone = e => {
+  const g = e.graph, p = N().parts(P().prepare(g, true)), m = p.voice.models[0];
+  return !p.error && !p.own && p.voice.empty && p.voice.models.length === 1 && p.voice.heard.has(m.mod) && !m.n.hand && !m.n.trim && !g.nodes.some((/** @type {any} */ n) => n.type === 'MODEL IN' && n.mod === m.mod && g.wires.some((/** @type {any} */ w) => w.to === n.id)) ? m.n : null;
+};
 /** why a whole of the rack cannot be played, or '' @param {any} g */
 const wrong = g => { for (const x of list(g)) if (x.node.inner) { const e = entry(g, x.node); if (e.error) return String(e.error); } return ''; };
 /** the jacks of a patch in a slot, wired to the places they move (rack-passes.js, after the knobs' moves): what each brings is added to
@@ -120,26 +132,33 @@ const plate = (g, n, w) => {
   let k = 0; for (const j of w.jacks) if (j.into) into('i_' + j.name.toLowerCase().replace(/\W/g, ''), { port: 'in.' + ++k, jin: { in: j.name }, into: j.into, ...(j.by != null && j.by !== 1 ? { by: j.by } : {}), ...(j.how && j.how !== 'add' ? { how: j.how } : {}) });
 };
 /** a rack of parts, built, as the one instrument it is: the design's graph is what X has, and X is changed. A model's rack is one
- * already, and gets its PITCH and GATE @param {any} x what S88Racks.run built @param {string} id */
-const wrap = (x, id) => {
+ * already, and gets its PITCH and GATE. FX: the types of the effects that are its own @param {any} x what S88Racks.run built @param {string} id @param {string[]} [fx] */
+const wrap = (x, id, fx = []) => {
   const w = get(id), g = x.graph; if (!w) return 'There is no whole instrument called ' + id;
   if (w.unit) { for (const q of list(g)) if (q.whole === w) plate(g, q.node, w); return ''; }
   const e = R().entry(g, x.name, x.about); if (e.error) return String(e.error);
   const { moves, instrument, case: _c, ...flat } = g, mod = String(x.name).toUpperCase().slice(0, 16).trim(), head = id + SEP;
-  const n = /** @type {any} */ ({ id: id + '.model', type: 'MODEL', mod, x: 200, y: 60, p: {}, unit: 'rack', whole: id, inner: flat, gain: +(e.gain / N().MODELS).toPrecision(6) });
+  const own = fx.map(type => root.S88.insert({ type }));
+  const n = /** @type {any} */ ({ id: id + '.model', type: 'MODEL', mod, x: 200, y: 60, p: {}, unit: 'rack', whole: id, inner: flat, gain: +e.gain.toPrecision(6), ...(own.length ? { fx: own } : {}) });
   const next = /** @type {any} */ ({ knobs: g.knobs, defaults: g.defaults, juice: 0, nodes: [{ id: 'in', type: 'IN', x: 30, y: 150 }, n], wires: [], ...(moves && moves.length ? { moves: moves.map((/** @type {any} */ m) => ({ ...m, node: head + m.node })) } : {}), ...(instrument ? { instrument } : {}) });
-  plate(next, n, w); const wide = !!e.wave.wide;
+  plate(next, n, w); const wide = !!e.wave.wide || own.length > 0; // (its effects are in stereo)
   for (const [p, label] of wide ? [['sound', 'OUT L'], ['other', 'OUT R']] : [['sound', 'OUT']]) next.nodes.push({ id: id + '.o_' + p, type: 'MODEL OUT', mod, x: 200, y: 90, p: {}, port: p, jout: { out: label } });
-  next.nodes.push({ id: 'out', type: 'OUT', x: 480, y: 150 }); next.wires.push({ from: id + '.o_sound', out: 'out', to: 'out', in: 'L' }); if (wide) next.wires.push({ from: id + '.o_other', out: 'out', to: 'out', in: 'R' });
+  next.nodes.push({ id: 'out', type: 'OUT', x: 480, y: 150 }); next.wires.push({ from: id + '.o_sound', out: 'out', to: 'out', in: 'L', normal: 1 }); if (wide) next.wires.push({ from: id + '.o_other', out: 'out', to: 'out', in: 'R', normal: 1 });
   x.graph = next; return '';
 };
-/** whole instrument ID put into rack G, from the rack it ships as (BUILT). It waits to be patched, as any module does: { graph, name } @param {any} g @param {any} built */
-const join = (g, built) => {
+/** whole instrument ID put into rack G, from the rack it ships as (BUILT). It waits to be patched, as any module does.
+ * What its own rack had on the twelve knobs is on those that are free here. PATCH: the track's: { graph, name, moved: is a knob given } @param {any} g @param {any} built @param {any} [patch] */
+const join = (g, built, patch) => {
   const x = list(built.graph)[0], out = clone(g), ids = new Set(out.nodes.map((/** @type {any} */ n) => n.id)), mods = new Set(out.nodes.map((/** @type {any} */ n) => n.mod)); if (!x) return null;
   let head = headOf(x.node), name = x.name; const was = head; for (let k = 2; ids.has(head + '.model'); ++k) head = was + k; for (let k = 2; mods.has(name); ++k) name = x.name.slice(0, 16 - String(k).length - 1) + ' ' + k;
   const mine = built.graph.nodes.filter((/** @type {any} */ n) => n.mod === x.name), own = new Set(mine.map((/** @type {any} */ n) => n.id)), to = (/** @type {string} */ id) => head + id.slice(was.length);
   out.nodes.push(...clone(mine).map((/** @type {any} */ n) => ({ ...n, id: to(n.id), mod: name, row: undefined })));
   out.wires.push(...built.graph.wires.filter((/** @type {any} */ w) => own.has(w.from) && own.has(w.to)).map((/** @type {any} */ w) => ({ ...w, from: to(w.from), to: to(w.to) })));
+  const put = out.nodes.find((/** @type {any} */ n) => n.id === head + '.model'); fit(put, built, patch);
+  const used = new Set((out.moves || []).map((/** @type {any} */ m) => m.slot).concat(P().wants(out).routes.map((/** @type {any} */ r) => r.slot))), free = Array.from({ length: P().SLOTS }, (_, i) => i).filter(i => !used.has(i)), at0 = (/** @type {string} */ id) => id.startsWith(was + SEP) ? head + id.slice(was.length) : own.has(id) ? to(id) : '';
+  const moves = clone(built.graph.moves || []).map((/** @type {any} */ m) => ({ ...m, node: at0(m.node) })).filter((/** @type {any} */ m) => m.node), asked = [...new Set(moves.map((/** @type {any} */ m) => m.slot))], place = new Map(asked.map((k, i) => [k, free.includes(/** @type {number} */ (k)) ? k : undefined]));
+  for (const k of asked) if (place.get(k) == null) place.set(k, free.find(i => ![...place.values()].includes(i)));
+  const given = moves.map((/** @type {any} */ m) => ({ ...m, slot: place.get(m.slot) })).filter((/** @type {any} */ m) => m.slot != null); if (given.length) out.moves = (out.moves || []).concat(given);
   return { graph: clone(out), name };
 };
 /** module NAME taken apart: the parts it is built of, each a module, in its place in the rack. '' or why not @param {any} g @param {string} name */
@@ -163,7 +182,7 @@ const apart = (g, name) => {
 const program = (g, name, other) => {
   const x = at(g, name), y = list(other)[0]; if (!x || !y || x.whole !== y.whole) return 'That is not a program of ' + name;
   const a = headOf(x.node), b = headOf(y.node), here = (/** @type {string} */ id) => a + id.slice(b.length);
-  if (y.node.inner) { x.node.inner = clone(y.node.inner); x.node.gain = y.node.gain; delete x.node.sheet; }
+  if (y.node.inner) { x.node.inner = clone(y.node.inner); x.node.gain = y.node.gain; delete x.node.sheet; } if (y.node.fx) x.node.fx = clone(y.node.fx); else delete x.node.fx;
   for (const n of g.nodes) if (n.mod === name && n.type !== 'MODEL') { const q = other.nodes.find((/** @type {any} */ k) => here(k.id) === n.id); if (q) n.p = clone(q.p || {}); }
   // (cords from the instrument to itself are part of a program: a field case's)
   const mine = new Set(g.nodes.filter((/** @type {any} */ n) => n.mod === name).map((/** @type {any} */ n) => n.id)), own = new Set(other.nodes.filter((/** @type {any} */ n) => n.mod === y.name).map((/** @type {any} */ n) => n.id));
@@ -182,5 +201,27 @@ const size = w => { const K = root.S88RackCase, h = tall(w.rows), k = h / w.h, f
 /** a case for the wholes of G, when a module is put beside one: as many rows as the instrument, and wide enough for something beside it.
  * It grows a row when it is full @param {any} g */
 const cased = g => { if (g.case) return; const s = list(g).map((/** @type {any} */ x) => size(x.whole)); if (!s.length) return; const wide = Math.max(...s.map((/** @type {any} */ q) => q.hp)); root.S88RackCase.start(g, { rows: Math.max(...s.map((/** @type {any} */ q) => q.rows)), hp: wide <= 96 ? 104 : wide <= 114 ? 126 : wide + 12, depth: 100, plus: 5000, minus: 5000, five: 5000 }); g.case.grow = 1; };
-root.S88Wholes = { ALL, SEP, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, wrong, jacks, plate, wrap, join, apart, program, size, cased };
+/** the effects NODE has of its own, a string ensemble's chorus: they are in its way out and not on the track, so they are on nothing
+ * else and go with it. Each as an insert is written @param {any} node */
+const effects = node => (node.fx || []).filter((/** @type {any} */ q) => q && q.type !== 'OFF' && q.on !== 0);
+/** those of the instrument that design E is played as by itself (played, above): the engine has them on the track, where they are the same to the sample @param {any} e */
+const tail = e => { const n = !e || played(e) === e ? null : lone(e); return (n && n.fx) || []; };
+/** NODE plays as BUILT, a rack of its own from the shelf, was written to, whatever track it is on: how long it holds a note, how a soft one is
+ * quieter, and how loud it is beside a track that is PATCH's gain @param {any} node @param {any} built @param {any} patch */
+const fit = (node, built, patch) => {
+  if (built.mode === 1) node.mono = 1; else delete node.mono;
+  const o = built.op, by = Math.pow(10, (((built.patch || {}).gain || 0) - ((patch || {}).gain || 0)) / 20); delete node.hand; delete node.trim;
+  if (node.inner && o) node.hand = { a: o.a, d: o.d, s: o.s, r: o.r, vel: 50 }; if (Math.abs(by - 1) > 1e-4) node.trim = +by.toPrecision(6);
+};
+/** the wholes of a rack kept before they had jacks: each given its plate, and its wires to OUT heard until they are patched elsewhere, as
+ * those put in a rack now are. Nothing it sounds like changes. G has all that already: G itself @param {any} g */
+const adopt = g => {
+  if (list(g).every((/** @type {any} */ x) => x.whole.own || g.nodes.some((/** @type {any} */ n) => n.mod === x.name && n.type === 'MODEL IN' && n.port === 'gate'))) return g; g = clone(g);
+  for (const x of list(g)) {
+    plate(g, x.node, x.whole); const by = new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n])), away = g.wires.filter((/** @type {any} */ w) => (by.get(w.from) || {}).mod === x.name && (by.get(w.from) || {}).type === 'MODEL OUT' && (by.get(w.to) || {}).mod !== x.name);
+    if (away.length && away.every((/** @type {any} */ w) => (by.get(w.to) || {}).type === 'OUT' && !w.normal)) for (const w of away) w.normal = 1;
+  }
+  return g;
+};
+root.S88Wholes = { ALL, SEP, adopt, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, wrap, join, apart, program, size, cased };
 })();

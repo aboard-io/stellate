@@ -2137,6 +2137,8 @@ rack-studio-jack-in-hand = { $module } { $jack } in hand. Go to { $from ->
     [out] an input
    *[other] an output
     } with the arrows or Tab and press Enter. Escape lets go.
+rack-studio-gate-in = The cable plays this instrument. Pull it out and the keys play it.
+rack-studio-gate-free = The keys play this instrument. A cable here takes it over.
 rack-studio-let-go = Let go
 rack-studio-module-added = { $module } added. Patch it to be heard.
 rack-studio-no-cable = No cable in { $module } { $jack }

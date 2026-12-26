@@ -231,7 +231,7 @@ function render() {
   if (P) P.changed = () => { if (P.say) runtime.statusMsg = P.say; if (runtime.power !== P.on || P.say) { runtime.power = P.on; updateBar(); } };
 
   box.innerHTML = `<div class="paper">${renderNavHtml()}${renderControlsHtml(page)}<div class="sb-sheet">${DR().svg(page, runtime.pageState)}</div></div>`;
-  DR().bind(box.querySelector('.sb-svg'), page, runtime.pageState, { turn, note: playNote, off: releaseNote, say: text => { runtime.statusMsg = text; updateBar(); } });
+  if (runtime.unbind) runtime.unbind(); runtime.unbind = DR().bind(box.querySelector('.sb-svg'), page, runtime.pageState, { turn, note: playNote, off: releaseNote, say: text => { runtime.statusMsg = text; updateBar(); } });
   const T = root.S88True;
   if (runtime.level) { runtime.level.stop(); runtime.scope.stop(); }
   runtime.wave = null; runtime.vu = 0; runtime.pace = T.pace(box); runtime.needle = T.needle(); { const own = () => { const t = commanded() ? Lab.track() : -1; return t >= 0 && T.sounds(t) ? { t } : null; }; runtime.level = T.level(own); runtime.scope = T.wave(own); }

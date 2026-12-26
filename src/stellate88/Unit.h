@@ -89,6 +89,7 @@ struct NoteOn {
     bool slur = false; // the player goes on: what it was doing is not reset
     bool accent = false, slide = false; // the song's marks on it (slide: it slid here from the note before)
     int voice = 0;     // which of its track's voices plays it: a circuit that is always the same one
+    uint32_t circuit = 0; // how a rack's parts are off true in this note, as an operator's LIVE rack has it; 0 when nobody says
 };
 struct Block {
     const float* in = nullptr; // each input's value now, in its own unit

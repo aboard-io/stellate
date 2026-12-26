@@ -196,5 +196,7 @@
   color: #2b241c;
 }
 .sb-bar, .sb-knob, .sb-slider { touch-action:pinch-zoom; }
+.sb-svg [tabindex] { outline: none; }
+.sb-svg [tabindex]:focus-visible { outline: 2.5px solid var(--grip, #1d6bff); outline-offset: 2px; }
 .sb-plot { pointer-events:none; }
 .sb-svg .hw-dot { stroke:#fff9e8; }

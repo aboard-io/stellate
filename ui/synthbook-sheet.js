@@ -190,190 +190,142 @@ function plotted(svg, page, st, turn) {
     });
   }
   for (const draw of redraw) draw();
-  return { put, bars };
+  return { put, bars, show };
 }
 
-/** its controls under the hand: HAND is { turn(set), note(midi, velocity), off(), say(text) } */
+/** its controls under the hand: HAND is { turn(set, grip, held), done(), note(midi, velocity), off(), say(text) }. A GRIP is one press of a finger
+ * or one control under the arrow keys: all it moves is one step back, and done() is its end. Gives what ends it all: a page that is
+ * drawn again under a finger leaves no note sounding */
 function bind(svg, page, st, hand) {
-  const turn = hand.turn, playNote = hand.note, releaseNote = hand.off;
+  let grip = 0, pressed = false, last = null, held = null; const open = new Set();
+  const turn = set => hand.turn(set, grip, pressed), done = () => { if (hand.done) hand.done(); };
+  const playNote = (n, v) => { if (held) held.classList.remove('is-down'); held = svg.querySelector(`[data-sb-midi="${n}"]`); if (held) held.classList.add('is-down'); hand.note(n, v); };
+  const releaseNote = () => { if (held) held.classList.remove('is-down'); held = null; hand.off(); };
 
   svg.setAttribute('role', 'group');
   svg.style.setProperty('--grip', page.accent);
-  const { put, bars } = plotted(svg, page, st, turn);
+  /** one finger, from its press E to its end, wherever that is and whatever becomes of the drawing: MOVE each time it moves, then END, once */
+  const follow = (e, move, end) => {
+    const over = ev => { if (ev && ev.pointerId !== undefined && ev.pointerId !== e.pointerId) return; for (const [t, f] of ON) root.removeEventListener(t, f, true); open.delete(over); pressed = false; if (end) end(); done(); };
+    const ON = [['pointermove', ev => { if (ev.pointerId === e.pointerId && move) move(ev); }], ['pointerup', over], ['pointercancel', over], ['pagehide', over], ['blur', ev => { if (ev.target === root) over(); }]];
+    for (const [t, f] of ON) root.addEventListener(t, f, true); open.add(over);
+  };
+  const at = ev => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+  const unit = v => Math.max(0, Math.min(1, v));
+  svg.addEventListener('pointerdown', () => { ++grip; pressed = true; last = null; }, true);
+  svg.addEventListener('keydown', ev => { pressed = false; if (last !== ev.target) { last = ev.target; ++grip; } }, true);
+  const { put, bars, show } = plotted(svg, page, st, turn);
+  const names = Lab.controls(page.id), nameOf = k => (names.get(k) || { name: k }).name;
+
+  // ---- each of the drawing's controls: what it does, whatever moves it
+  const rock = rk => {
+    const id = rk.dataset.sbRocker, on = st.rockers[id] = !st.rockers[id]; turn({ [id]: +on });
+    rk.classList.toggle('is-on', on); rk.setAttribute('aria-checked', String(on));
+    const bar = rk.querySelector('.sb-rocker-bar'), body = rk.querySelector('.sb-rocker-body');
+    if (bar && body) { const by = Number(body.getAttribute('y')), bh = Number(body.getAttribute('height')), ny = on ? by + 7 : by + bh - 7; bar.setAttribute('y1', f1(ny)); bar.setAttribute('y2', f1(ny)); }
+    done();
+  };
+  const place = (xy, nx, ny) => {
+    const id = xy.dataset.sbXy, puck = xy.querySelector('[data-sb-xy-puck]'), { x, y, w, h } = xy.dataset; nx = unit(nx); ny = unit(ny);
+    st.xys[id] = { x: nx, y: ny }; turn({ [id + '.x']: nx, [id + '.y']: ny }); if (puck) { puck.setAttribute('cx', f1(+x + nx * w)); puck.setAttribute('cy', f1(+y + (1 - ny) * h)); } read(xy);
+  };
+  const plug = pin => {
+    const [id, r, c] = pin.dataset.sbPin.split(':'), k = `${r}:${c}`, most = (page.spec.matrices.find(m => m.id === id) || {}).most;
+    if (most && !st.matrices[id][k] && Object.values(st.matrices[id]).filter(Boolean).length >= most) { hand.say(`All ${most} routes are in use. Take a pin out first.`); return; }
+    st.matrices[id][k] = !st.matrices[id][k]; turn({ [`${id}.${+r + 1}.${+c + 1}`]: +st.matrices[id][k] }); pin.classList.toggle('is-on', st.matrices[id][k]); read(pin); done();
+  };
+  const press = step => {
+    const [id, k] = step.dataset.sbStep.split(':'), i = Number(k), on = st.steps[id][i] = !st.steps[id][i]; turn({ [`${id}.${i + 1}`]: +on });
+    step.classList.toggle('is-on', on); const rect = step.querySelector('rect'), led = step.querySelector('.sb-step-led');
+    if (rect) rect.setAttribute('fill-opacity', on ? '0.86' : '0.24'); if (led) led.setAttribute('fill', on ? '#ff2a1c' : '#3a332a'); read(step); done();
+  };
+  const slide = (rb, t) => { const id = page.spec.ribbon.id, ring = rb.querySelector('[data-sb-ribbon-ring]'); st.params[id] = t; if (ring) ring.setAttribute('cx', f1(+rb.dataset.x + t * rb.dataset.w)); turn({ [id]: t }); read(rb); };
+  /** the bars of bar's row, and one of them drawn at V */
+  const row = bar => { const id = bar.dataset.sbBar.split(':')[0]; return { id, box: page.spec.bars.find(b => b.id === id), all: [...svg.querySelectorAll('.sb-bar')].filter(el => el.dataset.sbBar.startsWith(id + ':')) }; };
+  const raise = ({ id, box, all }, i, v) => {
+    const h = Number(all[i].dataset.h), fill = all[i].querySelector('.sb-bar-fill'), tall = id === 'harm' ? v * h : Math.max(4, v * (box.h - 14)); st.bars[id][i] = v;
+    fill.setAttribute('y', f1(box.y + box.h - 6 - tall)); fill.setAttribute('height', f1(tall)); bars.get(all[i])?.(); if (id !== 'harm') read(all[i]);
+  };
+  const strike = key => { const rb = svg.querySelector('.sb-ribbon'); if (rb && st.params[page.spec.ribbon.id]) slide(rb, 0); playNote(Number(key.dataset.sbMidi), 108); }; // (at the keys the ring is at rest)
+
   svg.addEventListener('pointerdown', e => {
-    if (e.button || e.isPrimary === false) return;
-    const knob = e.target.closest('.sb-knob');
-    if (knob) {
-      e.preventDefault();
-      const id = knob.dataset.sbKnob;
-      const y0 = e.clientY, v0 = st.params[id] != null ? st.params[id] : 0.5;
-      knob.setPointerCapture(e.pointerId);
-      const move = ev => {
-        const v = Math.max(0, Math.min(1, v0 + (y0 - ev.clientY) / 120));
-        put({ [id]: v });
-      };
-      const up = () => {
-        knob.removeEventListener('pointermove', move);
-        knob.removeEventListener('pointerup', up);
-        knob.removeEventListener('pointercancel', up);
-      };
-      knob.addEventListener('pointercancel', up);
-      knob.addEventListener('pointermove', move);
-      knob.addEventListener('pointerup', up);
-      return;
-    }
-
-    const sl = e.target.closest('.sb-slider');
-    if (sl) {
-      e.preventDefault();
-      const id = sl.dataset.sbSlider;
-      const yTop = Number(sl.dataset.y), h = Number(sl.dataset.h), db = sl.dataset.drawbar === '1';
-      sl.setPointerCapture(e.pointerId);
-      const update = ev => {
-        const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-        const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-        const raw = Math.max(0, Math.min(1, (loc.y - yTop) / h));
-        const v = db ? raw : (1 - raw);
-        put({ [id]: v });
-      };
-      update(e);
-      const up = () => { sl.removeEventListener('pointermove', update); sl.removeEventListener('pointerup', up); };
-      sl.addEventListener('pointermove', update);
-      sl.addEventListener('pointerup', up);
-      return;
-    }
-
-    const rk = e.target.closest('.sb-rocker');
-    if (rk) {
-      const id = rk.dataset.sbRocker;
-      st.rockers[id] = !st.rockers[id]; turn({ [id]: +st.rockers[id] });
-      rk.classList.toggle('is-on', st.rockers[id]);
-      rk.setAttribute('aria-checked', String(st.rockers[id]));
-      const bar = rk.querySelector('.sb-rocker-bar');
-      const body = rk.querySelector('.sb-rocker-body');
-      if (bar && body) {
-        const by = Number(body.getAttribute('y')), bh = Number(body.getAttribute('height'));
-        const ny = st.rockers[id] ? by + 7 : by + bh - 7;
-        bar.setAttribute('y1', f1(ny)); bar.setAttribute('y2', f1(ny));
-      }
-      return;
-    }
-
-    const xy = e.target.closest('.sb-xy');
-    if (xy) {
-      e.preventDefault();
-      const id = xy.dataset.sbXy;
-      const x0 = Number(xy.dataset.x), y0 = Number(xy.dataset.y), w = Number(xy.dataset.w), h = Number(xy.dataset.h);
-      const puck = xy.querySelector('[data-sb-xy-puck]');
-      xy.setPointerCapture(e.pointerId);
-      const move = ev => {
-        const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-        const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-        const nx = Math.max(0, Math.min(1, (loc.x - x0) / w));
-        const ny = Math.max(0, Math.min(1, 1 - (loc.y - y0) / h));
-        st.xys[id] = { x: nx, y: ny }; turn({ [id + '.x']: nx, [id + '.y']: ny });
-        if (puck) { puck.setAttribute('cx', f1(x0 + nx * w)); puck.setAttribute('cy', f1(y0 + (1 - ny) * h)); }
-      };
-      move(e);
-      const up = () => { xy.removeEventListener('pointermove', move); xy.removeEventListener('pointerup', up); };
-      xy.addEventListener('pointermove', move);
-      xy.addEventListener('pointerup', up);
-      return;
-    }
-
-    const pin = e.target.closest('.sb-pin');
-    if (pin) {
-      const [id, r, c] = pin.dataset.sbPin.split(':');
-      const k = `${r}:${c}`, most = (page.spec.matrices.find(m => m.id === id) || {}).most;
-      if (most && !st.matrices[id][k] && Object.values(st.matrices[id]).filter(Boolean).length >= most) { hand.say(`All ${most} routes are in use. Take a pin out first.`); return; }
-      st.matrices[id][k] = !st.matrices[id][k]; turn({ [`${id}.${+r + 1}.${+c + 1}`]: +st.matrices[id][k] });
-      pin.classList.toggle('is-on', st.matrices[id][k]);
-      return;
-    }
-
+    if (e.button || e.isPrimary === false) return; const near = q => e.target.closest(q), hold = el => { e.preventDefault(); if (el.focus && el.hasAttribute('tabindex')) el.focus({ preventScroll: true, focusVisible: false }); try { svg.setPointerCapture(e.pointerId); } catch (_) { /* a pointer made by a script */ } };
+    const knob = near('.sb-knob');
+    if (knob) { hold(knob); const id = knob.dataset.sbKnob, y0 = e.clientY, v0 = st.params[id] != null ? st.params[id] : 0.5; follow(e, ev => { put({ [id]: unit(v0 + (y0 - ev.clientY) / 120) }); read(knob); }); return; }
+    const sl = near('.sb-slider');
+    if (sl) { hold(sl); const to = ev => { const raw = unit((at(ev).y - sl.dataset.y) / sl.dataset.h); put({ [sl.dataset.sbSlider]: sl.dataset.drawbar === '1' ? raw : 1 - raw }); read(sl); }; to(e); follow(e, to); return; }
+    const rk = near('.sb-rocker'); if (rk) { rock(rk); return; }
+    const xy = near('.sb-xy');
+    if (xy) { hold(xy); const to = ev => { const q = at(ev), { x, y, w, h } = xy.dataset; place(xy, (q.x - x) / w, 1 - (q.y - y) / h); }; to(e); follow(e, to); return; }
+    const pin = near('.sb-pin'); if (pin) { plug(pin); return; }
     // the bars are drawn across: the one under the pointer, and any it passed over since the last move
-    const partial = e.target.closest('[data-grip^="harm."]');
-    const bar = partial ? [...bars.keys()][+partial.dataset.grip.slice(5) - 1] : e.target.closest('.sb-bar');
+    const partial = near('[data-grip^="harm."]'), bar = partial ? [...bars.keys()][+partial.dataset.grip.slice(5) - 1] : near('.sb-bar');
     if (bar) {
-      e.preventDefault();
-      const id = bar.dataset.sbBar.split(':')[0], all = [...svg.querySelectorAll('.sb-bar')].filter(el => el.dataset.sbBar.startsWith(id + ':'));
-      const box = page.spec.bars.find(b => b.id === id), yTop = Number(bar.dataset.y), h = Number(bar.dataset.h);
-      const where = ev => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const loc = pt.matrixTransform(svg.getScreenCTM().inverse()); return { i: Math.max(0, Math.min(all.length - 1, Math.floor((loc.x - box.x) / box.w * all.length))), v: Math.max(0, Math.min(1, 1 - (loc.y - yTop) / h)) }; };
-      let last = where(e), active;
-      const mark = root.S88Doc?.mark?.();
-      svg.setPointerCapture(e.pointerId);
+      hold(bar); const r = row(bar), yTop = Number(bar.dataset.y), h = Number(bar.dataset.h), n0 = r.all.length;
+      const where = ev => { const q = at(ev); return { i: Math.max(0, Math.min(n0 - 1, Math.floor((q.x - r.box.x) / r.box.w * n0))), v: unit(1 - (q.y - yTop) / h) }; };
+      let last = where(e), active; const mark = root.S88Doc?.mark?.();
       const draw = ev => {
-        if (ev.pointerId !== e.pointerId) return;
-        const to = where(ev), set = {}, n = Math.abs(to.i - last.i);
-        active?.announce(false);
-        for (let k = n ? 1 : 0; k <= n; k++) {
-          const i = last.i + Math.sign(to.i - last.i) * k, v = n ? last.v + (to.v - last.v) * k / n : to.v; st.bars[id][i] = set[`${id}.${i + 1}`] = v;
-          const fill = all[i].querySelector('.sb-bar-fill');
-          const tall = id === 'harm' ? v * h : Math.max(4, v * (box.h - 14));
-          fill.setAttribute('y', f1(box.y + box.h - 6 - tall));
-          fill.setAttribute('height', f1(tall));
-          bars.get(all[i])?.();
-        }
-        active = bars.get(all[to.i]);
-        active?.announce(true);
-        last = to; turn(set);
+        const to = where(ev), set = {}, n = Math.abs(to.i - last.i); active?.announce(false);
+        for (let k = n ? 1 : 0; k <= n; k++) { const i = last.i + Math.sign(to.i - last.i) * k, v = n ? last.v + (to.v - last.v) * k / n : to.v; set[`${r.id}.${i + 1}`] = v; raise(r, i, v); }
+        active = bars.get(r.all[to.i]); active?.announce(true); last = to; turn(set);
       };
-      draw(e);
-      const up = ev => {
-        if (ev.pointerId !== e.pointerId) return;
-        active?.announce(false);
-        root.S88Doc?.gather?.(mark);
-        svg.removeEventListener('pointermove', draw); svg.removeEventListener('pointerup', up); svg.removeEventListener('pointercancel', up); };
-      svg.addEventListener('pointermove', draw); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-      return;
+      draw(e); follow(e, draw, () => { active?.announce(false); done(); root.S88Doc?.gather?.(mark); }); return;
     }
-
-    const step = e.target.closest('.sb-step');
-    if (step) {
-      const [id, idxS] = step.dataset.sbStep.split(':');
-      const i = Number(idxS);
-      st.steps[id][i] = !st.steps[id][i]; turn({ [`${id}.${i + 1}`]: +st.steps[id][i] });
-      step.classList.toggle('is-on', st.steps[id][i]);
-      const rect = step.querySelector('rect');
-      const led = step.querySelector('.sb-step-led');
-      if (rect) rect.setAttribute('fill-opacity', st.steps[id][i] ? '0.86' : '0.24');
-      if (led) led.setAttribute('fill', st.steps[id][i] ? '#ff2a1c' : '#3a332a');
-      return;
-    }
-
-    const rb = e.target.closest('.sb-ribbon');
-    if (rb) {
-      const x0 = Number(rb.dataset.x), w = Number(rb.dataset.w), lo = Number(rb.dataset.low);
-      const ring = rb.querySelector('[data-sb-ribbon-ring]'), id = page.spec.ribbon.id;
-      e.preventDefault();
-      rb.setPointerCapture(e.pointerId);
-      // (the lowest note held, and the ring where the finger is: every pitch between two keys is there)
-      const slide = ev => {
-        const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
-        const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-        const t = Math.max(0, Math.min(1, (loc.x - x0) / w));
-        if (ring) ring.setAttribute('cx', f1(x0 + t * w));
-        turn({ [id]: t });
-      };
-      slide(e); playNote(lo, 108);
-      const up = () => { rb.removeEventListener('pointermove', slide); rb.removeEventListener('pointerup', up); rb.removeEventListener('pointercancel', up); releaseNote(); };
-      rb.addEventListener('pointermove', slide);
-      rb.addEventListener('pointerup', up);
-      rb.addEventListener('pointercancel', up);
-      return;
-    }
-
-    const key = e.target.closest('[data-sb-midi]');
-    if (key) {
-      e.preventDefault();
-      const midi = Number(key.dataset.sbMidi);
-      key.classList.add('is-down');
-      if (page.spec.ribbon && st.params[page.spec.ribbon.id]) { st.params[page.spec.ribbon.id] = 0; turn({ [page.spec.ribbon.id]: 0 }); const ring = svg.querySelector('[data-sb-ribbon-ring]'); if (ring) ring.setAttribute('cx', f1(page.spec.ribbon.x)); } // (at the keys the ring is at rest)
-      playNote(midi, 108);
-      const up = () => { key.classList.remove('is-down'); releaseNote(); root.removeEventListener('pointerup', up); };
-      root.addEventListener('pointerup', up);
-    }
+    const step = near('.sb-step'); if (step) { press(step); return; }
+    const rb = near('.sb-ribbon');
+    // (the lowest note held, and the ring where the finger is: every pitch between two keys is there)
+    if (rb) { hold(rb); const to = ev => slide(rb, unit((at(ev).x - rb.dataset.x) / rb.dataset.w)); to(e); playNote(Number(rb.dataset.low), 108); follow(e, to, releaseNote); return; }
+    const key = near('[data-sb-midi]'); if (key) { hold(key); strike(key); follow(e, null, releaseNote); }
   });
+
+  // ---- and with no pointer: each has its name, says where it stands, and moves by the arrow keys. A row of them is one stop on the way
+  // through the page, and the arrows go along it
+  const pc = v => root.S88Units.percent(Math.round(v * 100)), TONES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  /** what EL says of where it stands */
+  function read(el) {
+    const d = el.dataset, say = (v, text) => { el.setAttribute('aria-valuenow', Math.round(v * 100)); el.setAttribute('aria-valuetext', text || pc(v)); };
+    if (d.sbKnob || d.sbSlider) say(st.params[d.sbKnob || d.sbSlider] ?? 0.5, show(d.sbKnob || d.sbSlider));
+    else if (d.sbXy) { const q = st.xys[d.sbXy]; say(q.x, pc(q.x) + ', ' + pc(q.y)); }
+    else if (d.sbBar) { const [id, k] = d.sbBar.split(':'); say(st.bars[id][+k]); }
+    else if (d.sbRibbon) say(st.params[page.spec.ribbon.id] || 0);
+    else if (d.sbPin) { const [id, r, c] = d.sbPin.split(':'); el.setAttribute('aria-checked', String(!!st.matrices[id][r + ':' + c])); }
+    else if (d.sbStep) { const [id, k] = d.sbStep.split(':'); el.setAttribute('aria-checked', String(!!st.steps[id][+k])); }
+  }
+  const name = (el, role, label, first = true) => { el.setAttribute('role', role); el.setAttribute('aria-label', label); el.setAttribute('tabindex', first ? 0 : -1); if (role === 'slider') { el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', 100); } read(el); };
+  const each = (q, f) => svg.querySelectorAll(q).forEach(f), dotted = text => text.split(':').map((k, i) => (i ? +k + 1 : k)).join('.');
+  each('.sb-knob', el => name(el, 'slider', nameOf(el.dataset.sbKnob))); each('.sb-slider', el => name(el, 'slider', nameOf(el.dataset.sbSlider)));
+  each('.sb-rocker', el => name(el, 'switch', nameOf(el.dataset.sbRocker))); each('.sb-xy', el => name(el, 'slider', el.dataset.sbXy.toUpperCase()));
+  each('.sb-pin', el => name(el, 'checkbox', nameOf(dotted(el.dataset.sbPin)), /:0:0$/.test(el.dataset.sbPin)));
+  each('.sb-bar', el => { if (!bars.has(el)) name(el, 'slider', nameOf(dotted(el.dataset.sbBar)), /:0$/.test(el.dataset.sbBar)); });
+  each('.sb-step', el => name(el, 'checkbox', nameOf(dotted(el.dataset.sbStep)), /:0$/.test(el.dataset.sbStep)));
+  each('.sb-ribbon', el => name(el, 'slider', nameOf(page.spec.ribbon.id)));
+  { const all = [...svg.querySelectorAll('[data-sb-midi]')], low = Math.min(...all.map(k => +k.dataset.sbMidi)); for (const k of all) { const n = +k.dataset.sbMidi; name(k, 'button', TONES[n % 12] + (Math.floor(n / 12) - 1), n === low); } }
+  const KEYED = '.sb-knob, .sb-slider, .sb-rocker, .sb-xy, .sb-pin, .sb-bar, .sb-step, .sb-ribbon, [data-sb-midi]';
+  const go = (from, q) => { const to = svg.querySelector(q); if (to) { from.setAttribute('tabindex', -1); to.setAttribute('tabindex', 0); to.focus({ preventScroll: true }); } };
+  let down = '';
+  const lift = () => { if (down) { down = ''; releaseNote(); } };
+  svg.addEventListener('keydown', ev => {
+    const el = ev.target.closest && ev.target.closest(KEYED); if (!el || ev.metaKey || ev.ctrlKey || ev.altKey) return; const d = el.dataset, k = ev.key, act = k === ' ' || k === 'Enter';
+    const x = { ArrowRight: 1, ArrowLeft: -1 }[k] || 0, y = { ArrowUp: 1, ArrowDown: -1 }[k] || 0, by = (x || y) * (ev.shiftKey ? 0.01 : 0.05) || { PageUp: 0.2, PageDown: -0.2 }[k] || 0, end = { Home: 0, End: 1 }[k];
+    const to = v => (by ? unit(v + by) : end);
+    const done_ = () => { ev.preventDefault(); ev.stopPropagation(); };
+    if (d.sbKnob || d.sbSlider) { const id = d.sbKnob || d.sbSlider, v = to(st.params[id] ?? 0.5); if (v == null) return; put({ [id]: v }); read(el); }
+    else if (d.sbXy) { const q = st.xys[d.sbXy], n = ev.shiftKey ? 0.01 : 0.05; if (!x && !y) return; place(el, q.x + x * n, q.y + y * n); }
+    else if (d.sbBar) { const r = row(el), i = r.all.indexOf(el); if (x) go(el, `[data-sb-bar="${r.id}:${i + x}"]`); else { const v = to(st.bars[r.id][i]); if (v == null) return; raise(r, i, v); turn({ [`${r.id}.${i + 1}`]: v }); } }
+    else if (d.sbRibbon) { if (act) { if (!ev.repeat) { down = k; playNote(Number(d.low), 108); } } else { const v = to(st.params[page.spec.ribbon.id] || 0); if (v == null) return; slide(el, v); } }
+    else if (d.sbRocker) { if (!act) return; if (!ev.repeat) rock(el); }
+    else if (d.sbPin) { const [id, r, c] = d.sbPin.split(':'); if (act) { if (!ev.repeat) plug(el); } else if (x || y) go(el, `[data-sb-pin="${id}:${+r - y}:${+c + x}"]`); else return; }
+    else if (d.sbStep) { const [id, i] = d.sbStep.split(':'); if (act) { if (!ev.repeat) press(el); } else if (x) go(el, `[data-sb-step="${id}:${+i + x}"]`); else return; }
+    else if (d.sbMidi) { if (act) { if (!ev.repeat) { down = k; strike(el); } } else if (x || y) go(el, `[data-sb-midi="${+d.sbMidi + x + 12 * y}"]`); else return; }
+    done_();
+  });
+  // (Space, as the kit has it for every control, and a screen reader's press come as a click with no pointer. A key pressed so has no end: a short note)
+  svg.addEventListener('click', ev => {
+    const el = !ev.detail && ev.target.closest && ev.target.closest(KEYED); if (!el) return; const d = el.dataset;
+    if (d.sbRocker) rock(el); else if (d.sbPin) plug(el); else if (d.sbStep) press(el); else if (d.sbMidi) { strike(el); setTimeout(() => { if (held === el) releaseNote(); }, 500); }
+  });
+  svg.addEventListener('keyup', ev => { if (ev.key === down) { lift(); ev.preventDefault(); } }); svg.addEventListener('focusout', lift);
+  return () => { for (const over of [...open]) over(); lift(); };
 }
 
 root.S88Sheet = { stateOf, svg, bind, show };
