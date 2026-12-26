@@ -126,7 +126,8 @@ static void blownBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     const float sure = std::clamp((c.vel - (pipe ? .42f : .2f)) * 2.5f, 0.f, 1.f); // (near its softest a pipe stops speaking: the breath only leans up)
     if (push < 0) push *= sure;
     c.vel = kind::clip(c.vel + [&](float d) { return d < 0 ? d * sure : d; }(k * (.12f + 1.05f * c.vel) * ((pipe ? .040f : .055f) * s.force - .025f * (weak - .35f))), .02f, 1);
-    c.air *= dB(k * push * (brass ? .9f : .85f));
+    // (a trombone and a horn are held steadier than a trumpet and a tuba, as measured)
+    c.air *= dB(k * push * (!brass ? .85f : o.wave == 2 ? .55f : o.wave == 3 ? .45f : o.wave == 4 ? .9f : .75f));
     if (pipe) c.vel = kind::clip(c.vel * dB(k * .7f * push), .02f, 1); // (a jet's loudness is more in its width than in its speed, which is the pitch)
     // How hard the lips and the reed are held is the player's too: the tone opens and shuts by as much as the loudness does, or more
     // (measured: .5 to 1 dB over the third partial for each dB; a flute and a clarinet move it freely), and each tonguing sets it anew.

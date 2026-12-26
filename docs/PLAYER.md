@@ -33,7 +33,7 @@ On the piano each hand reaches an octave with up to five fingers. On the guitar 
 
 A listener that heard every model alone in a song said much the same of nearly all: every stroke is alike, and held notes stand still. It was right. The same grand piano key struck ten times gave ten copies of one sound, to the last sample. Three things were wrong: 105 of the 165 model sounds had Player at 0; what the player did to a stroke came to under half a dB; and struck things and reeds had no player at all.
 
-So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It is worked out from the song's seed, the track and the note's place since PLAY. A song plays the same every time, and an export is what you heard.
+So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It is worked out from the song's seed, the track and the note's place in the song, never from a count of what was played before. So a song plays the same every time, at any block size, from any bar, after a stop or a jump, and an export is what you heard. Keys that fall at one moment are taken in one order: first those let go, then the chord from the bottom up.
 
 **A stroke** is one throw of an arm that drifts and puts itself right.
 
@@ -44,9 +44,9 @@ So there is one touch for all of them ([Touch.h](../src/stellate88/Touch.h)). It
 
 **A held note** is one breath or one bow. The pressure comes on, leans, tires and tapers over the written length, and level, tone and a few cents follow it. Most notes swell and settle. Some are leaned on at once, some grow all the way. A note too short for that has none of it. A slur carries the pressure over from the note it leaves. While the pitch is between two notes the pressure eases and the tone darkens. Vibrato waits for the note to settle, and no two waits are alike.
 
-**A bellows** is one for the whole instrument. It goes out and in, turns between notes where it can, and dips as it turns.
+**A bellows** is one for the whole instrument. It goes out and in, turns near a bar line (every one or two bars, or halfway, by the tempo), and dips as it turns.
 
-**A bar or a pan** rings in pairs a hair apart, so it beats as metal does.
+**A bar or a pan** rings in pairs a hair apart, so it beats as metal does. The blow is shared between the two, so the bar gives under the mallet as it did.
 
 **A section** is people: each desk has its own moment, weight, vibrato, swell and turn of the bow.
 
@@ -56,18 +56,28 @@ How far it goes was read off recordings with `tools/listen/spread.py`. Median di
 
 | | Real | Before | Now |
 | --- | --- | --- | --- |
-| Upright piano | .5, 2.9, 3.1 | .2, 1.2, 1.8 | .9, 2.2, 3.1 |
-| Grand piano | the upright's | 0, 0, 0 | .9, 2.3, 2.3 |
-| Electric guitar | .7, 2.0, 2.4 | .2, .8, 1.2 | @EG |
-| Finger bass | .9, 2.7, 2.5 | .3, .7, 1.0 | @FB |
+| Upright piano | .5, 2.9, 3.1 | .2, 1.2, 1.8 | 1.3, 1.6, 2.2 |
+| Grand piano | the upright's | 0, 0, 0 | 1.2, 2.1, 2.6 |
+| Electric guitar | .7, 2.0, 2.4 | .2, .8, 1.2 | 1.7, 3.4, 4.3 |
+| Finger bass | .9, 2.7, 2.5 | .3, .7, 1.0 | 1.6, 2.5, 3.1 |
 | Steel pan | .8, 3.2, 3.3 | .1, .6, .3 | @SP |
-| Hand drums | 1.4, 3.5, 3.0 | .1, .4, .3 | 1.4, 2.7, 2.3 |
+| Hand drums | 1.4, 3.5, 3.0 | .1, .4, .3 | 1.7, 3.1, 2.5 |
 
 And how far a held note of three seconds moves, slowly, from its softest to its loudest, in dB:
 
-| | Real | Before | Now |
+| Level, tone | Real | Before | Now |
 | --- | --- | --- | --- |
-@HELD
+| Trumpet | 3.5, 6.2 | .6, .2 | 4.5, 1.0 |
+| Trombone | 2.5, 2.1 | .6, .3 | 5.0, 1.8 |
+| French horn | 1.5, 3.3 | .6, .3 | 4.1, 2.1 |
+| Tuba | 4.4, 3.1 | .9, .8 | 4.0, .9 |
+| Flute | 3.8, 7.8 | .7, .9 | 2.4, 2.9 |
+| Clarinet | 2.8, 10 | .5, .5 | 1.8, 2.1 |
+| Alto saxophone | .9, 6.8 | .5, .4 | 1.7, 2.7 |
+| Bassoon | 1.7, 4.0 | .5, .2 | 1.9, .4 |
+| Accordion | | .3, .5 | 2.2, 1.8 |
+| Bandoneon | | 0, 0 | 2.3, .6 |
+| Harmonica | | 0, 0 | 1.8, 1.6 |
 
 ## The measurements
 

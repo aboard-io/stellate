@@ -104,7 +104,7 @@ const PF = {
   hammerNoise: ['HAMMER', 0, 100, 0, C.fmt.pct, 'Short wash after a piano strike. Raise Board and Strings to hear it'],
   sympathy: ['STRINGS', 0, 100, 0, C.fmt.pct, 'Open strings ring together when a key or the sustain pedal lifts the dampers'],
   handling: ['CONTACT NOISE', 0, 100, 50, C.fmt.pct, 'Player texture from fretted string movement, bow friction and reed key changes'],
-  player: ['PLAYER', 0, 100, 0, C.fmt.pct, 'How the preceding gesture changes touch, bow direction and breath. Zero follows the written controls alone.'],
+  player: ['PLAYER', 0, 100, 0, C.fmt.pct, 'How much of a player there is: strokes that differ, breath and bow that lean and tire, a chord that lands finger by finger. 50 is natural, 100 loose. Zero follows the written controls alone.'],
   slop: ['CARDS', 0, 100, 15, null, 'How much each voice differs from the others. 0 is exact'],
 };
 /** the voice settings that are one of a few: their choices @type {Record<string, () => any[]>} */

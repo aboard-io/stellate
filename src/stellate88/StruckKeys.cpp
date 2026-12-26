@@ -156,6 +156,8 @@ void start(Mem m, const Ctl& c, int model) {
     // the modes
     if (v.shape != STRING) {
         const int modes = std::clamp(int(s.modes), 1, NMODE);
+        struct { double hz, t, gain, reach; } twins[NMODE];
+        int nTwin = 0;
         for (int i = 0; i < modes; ++i) {
             double r = at(s.ratio[i], a), t = atLog(s.t60[i], a), g = at(s.gain[i], a);
             if (g < -90) continue;
@@ -167,13 +169,16 @@ void start(Mem m, const Ctl& c, int model) {
             const double jit = 1 + 0.045 * std::min(3, i) * v.rng.bi();
             const double reach = std::max(0.05, shape) * jit * touched(i);
             if (c.pairs > 0) { // (nothing real is quite round or quite straight: each shape is two, a hair apart, and they beat)
-                const double twin = double(c.pairs) * (1 + .5 * scatter(model, nk, 500 + i)), apart = std::min(.0016 * f0 * r, .25 + .5 * std::fabs(double(scatter(model, nk, 520 + i))) + .22 * i);
-                add(v, f0 * r, t, db(g) * (1 - twin), reach);
-                add(v, f0 * r + apart * (scatter(model, nk, 540 + i) > 0 ? 1 : -1), t * .88, db(g) * twin, reach);
+                // (the blow is shared between them, so the bar gives under it as one would)
+                const double twin = double(c.pairs) * std::max(.2, 1 + .5 * scatter(model, nk, 500 + i)), one = std::sqrt(1 - twin), other = std::sqrt(twin);
+                const double apart = std::min(.0016 * f0 * r, .25 + .5 * std::fabs(double(scatter(model, nk, 520 + i))) + .22 * i);
+                add(v, f0 * r, t, db(g) * one, reach * one);
+                twins[nTwin++] = { f0 * r + apart * (scatter(model, nk, 540 + i) > 0 ? 1 : -1), t * .88, db(g) * other, reach * other };
                 continue;
             }
             add(v, f0 * r, t, db(g), reach);
         }
+        for (int i = 0; i < nTwin; ++i) add(v, twins[i].hz, twins[i].t, twins[i].gain, twins[i].reach); // (after the rest, which the tube and a pan's bending know by their places)
     } else {
         const double B = std::max(0.f, L(STIFF)) * s88m::pow(4., double(zed));
         const double x0 = std::clamp(double(L(PLACE)) * s88m::pow(1.8, double(place)), 0.02, 0.5);
