@@ -369,6 +369,12 @@ time. A song from a script has its levels in the script.
   within 0.3 dB (0.6 at 44.1 and 96 kHz).
 - A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.85 MB; all of them share 4.4 MB.
 - The card is 2.1 MB to fetch. Her noises are made once, in 20 ms, off the audio thread.
+- Four of her at once, NEW RIVER in the page's engine on an M1 Ultra: 38 % of a core, 21 % without any of her and 26 % with
+  four of the old voice. Half the blocks take 1.0 ms of the 2.7 there are, 99 in 100 under 2.4 (the machine was busy).
+  Memory is the old voice's to within 1 MB.
+- On a phone, reckoned from how much slower one core is and not measured: about 60 % of a core on an iPhone 11 (1.6 times
+  slower). A cheap Android phone is about six times slower, and cannot play this song without her either; one of her costs
+  it a quarter of a core.
 
 `build/engine/s88singer` checks the first four and the phrasing (`cost` measures). `node tests/singer.test.mjs` plays her in a
 track, and `node tests/singer-play.test.mjs` does to her what people do: stops, jumps, tempos, other songs, keys.
@@ -395,6 +401,8 @@ What stood in her way was mostly not her:
   heard with it, 9 without. A singer of words now has a touch of it at most.
 - **A guitar that plays her tune with her** hides her consonants (RIVER ROAD), and so does a shimmer on her. Turn them down.
 - **SMART MIX set a singer anywhere** from 10 dB under the band to 8 over it. See "In the mix".
+- **A transition over her last words.** BUILD plays the last beats again, faster and faster, and ECHO OUT cuts the song. In RIVER
+  ROAD both fell on "river road" (bars 12, 20, 28 and 44), and were heard as a rattle and a hole. She sings through them now.
 - **The key.** RIVER ROAD is a fourth lower for her. Its longest notes are still the hardest to follow.
 
 A QAWWALI has a party of men behind the lead. They are SUNG, and wait for a man's card.
