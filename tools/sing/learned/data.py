@@ -1,0 +1,163 @@
+"""Her sentences, cut in pieces to learn from, with some of the vowels made long."""
+import json
+
+import numpy as np
+from scipy.ndimage import gaussian_filter1d
+from scipy.signal import lfilter
+
+import where
+from phones import GLIDING, NASALS
+from sheet import HOP, told
+
+KEPT = ('env', 'noise', 'voiced', 'f0')
+
+
+KEEPS = 0.12       # s: how long a movement remembers itself. Four women's held notes in VocalSet move so:
+                   # 0.37, 0.76, 1.45 and 1.86 dB in 5, 25, 100 and 300 ms (measure.py)
+
+
+class Movement:
+    """How she moves about a held sound: a few directions, and a slow unsteady walk along each.
+
+    The directions are hers. How fast she goes is a singer's: in speech no vowel is held for long enough to tell."""
+
+    def __init__(self, ways):
+        self.ways = ways                                   # (6, 84)
+        self.targets, self.slow_ways = {}, None
+
+    def draw(self, frames, rng, much=1.0):
+        return wander(frames, len(self.ways), rng, KEEPS) * much
+
+
+def wander(frames, ways, rng, long):
+    """A walk about nothing, of size one, that forgets itself in so many seconds."""
+    a = np.exp(-HOP / long)
+    x = lfilter([np.sqrt(1 - a * a)], [1, -a], rng.standard_normal((frames + 400, ways)), axis=0)[400:]
+    return gaussian_filter1d(x, 1.5, axis=0).astype('f4')
+
+
+def load(refused=False):
+    labels = json.loads((where.MADE / 'labels.json').read_text())
+    names = sorted(labels)
+    held = where.held_back([n for n in names if not labels[n]['refused']])
+    out = {}
+    for name in names:
+        if labels[name]['refused'] and not refused:
+            continue
+        with np.load(where.MADE / 'frames' / f'{name}.npz') as f:
+            one = {k: f[k] for k in KEPT}
+        one.update(phones=labels[name]['phones'], held=name in held, name=name)
+        out[name] = one
+    return out
+
+
+def steady(one, p):
+    """The frame of a sound where she holds the stillest. A gliding vowel is held on its first half."""
+    a, b = round(p['t0'] / HOP), round(p['t1'] / HOP)
+    long = b - a
+    lo = a + max(4, int(0.25 * long))
+    hi = a + int((0.5 if p['ph'] in GLIDING else 0.7) * long)
+    if long < 12 or hi - lo < 1:
+        return None
+    env = one['env']
+    at = np.arange(lo, hi + 1)
+    at = at[(at >= 3) & (at < len(env) - 4)]
+    at = at[one['voiced'][at] > 0.5]
+    if not len(at):
+        return None
+    return int(at[np.abs(env[at + 3] - env[at - 3])[:, :50].mean(1).argmin()])
+
+
+def target_name(p):
+    """Which held sound this is. The weak AH and ER are sounds of their own."""
+    return p['ph'] + ('0' if p['ph'] in ('AH', 'ER') and not p['stress'] else '')
+
+
+def targets(sheets, slow_ways):
+    """For each sound that can be held, one real moment of hers: the most usual of her longest and least breathy.
+
+    It is a single moment and not a mean, for a mean of many mouths is nobody's mouth. The slow manner of that
+    moment is taken off, and a sentence puts its own back on."""
+    found = {}
+    for one in sheets.values():
+        for p in one['phones'][1:-3]:
+            if p['part'] != 'nucleus' and p['ph'] not in NASALS and p['ph'] != 'L':
+                continue
+            s = steady(one, p)
+            if s is None or (p['part'] == 'nucleus' and not p['stress'] and target_name(p)[-1] != '0'):
+                continue
+            both = np.concatenate([one['env'][s - 2:s + 3], one['noise'][s - 2:s + 3]], 1).mean(0)
+            both = both - one['manner'][s] @ slow_ways
+            found.setdefault(target_name(p), []).append((p['t1'] - p['t0'], both))
+    out = {}
+    for name, rows in found.items():
+        rows.sort(key=lambda r: -r[0])
+        x = np.stack([r[1] for r in rows[:max(16, len(rows) // 4)]])
+        # the half with the least breath: one breathy moment would make every such note breathy
+        power = lambda y: np.log10(np.sum(10 ** (y / 10), 1))
+        x = x[np.argsort(power(x[:, 64:80]) - power(x[:, :50]))[:(len(x) + 1) // 2]]
+        e = x[:, :50]
+        far = np.abs(e[:, None] - e).mean(2)
+        out[name] = x[np.median(far, 1).argmin()].astype('f4')
+    return out
+
+
+def stretched(one, movement, rng, chance=0.35):
+    """The same sentence with some of its vowels held, and her own small movements going on through them.
+
+    A sound held for longer comes nearer to the target of its kind, all the way in a tenth of a second."""
+    pieces = {k: [] for k in (*KEPT, 'moves', 'manner')}
+    phones, late, done = [], 0.0, 0
+    for p in one['phones']:
+        q = dict(p, t0=p['t0'] + late)
+        if q.get('burst') is not None:
+            q['burst'] += late
+        sings = p['part'] == 'nucleus' or p['ph'] in NASALS or p['ph'] == 'L'
+        s = steady(one, p) if sings and rng.random() < chance * (1 if p['part'] == 'nucleus' else 0.4) else None
+        if s is not None:
+            more = int(np.exp(rng.uniform(np.log(12), np.log(240 if p['part'] == 'nucleus' else 60))))
+            for k in pieces:
+                pieces[k].append(one[k][done:s + 1])
+            w = (np.arange(1, more + 1) / (more + 1))[:, None]
+            z = movement.draw(more, rng)
+            z0, z1 = one['moves'][s], one['moves'][s + 1]
+            edge = np.minimum(1, np.minimum(np.arange(1, more + 1), np.arange(more, 0, -1)) / 8)[:, None]
+            z = z * edge + (z0 * (1 - w) + z1 * w) * (1 - edge)
+            i = np.arange(1, more + 1)
+            there = np.clip(np.minimum(i, more + 1 - i) / 20, 0, 1)[:, None]
+            there = there * there * (3 - 2 * there)
+            aim = movement.targets.get(target_name(p))
+            if aim is not None:
+                aim = aim + one['manner'][s] @ movement.slow_ways
+                aim = {'env': aim[:64], 'noise': aim[64:]}
+            about = {}
+            for k, ways in (('env', movement.ways[:, :64]), ('noise', movement.ways[:, 64:])):
+                a, b = one[k][s] - z0 @ ways, one[k][s + 1] - z1 @ ways
+                if k == 'noise':      # one frame's noise is a rough guess of itself: take the middle's
+                    a = b = one[k][s - 2:s + 4].mean(0) - one['moves'][s - 2:s + 4].mean(0) @ ways
+                base = a * (1 - w) + b * w
+                if aim is not None:
+                    base = base * (1 - there) + aim[k] * there
+                about[k] = base + z @ ways
+            pieces['env'].append(about['env'])
+            pieces['noise'].append(about['noise'])
+            pieces['voiced'].append(np.ones(more, 'f4'))
+            pieces['f0'].append(one['f0'][s] * (1 - w[:, 0]) + one['f0'][s + 1] * w[:, 0])
+            pieces['moves'].append(z)
+            pieces['manner'].append(np.repeat(one['manner'][s:s + 1], more, 0))
+            done = s + 1
+            late += more * HOP
+        q['t1'] = p['t1'] + late
+        phones.append(q)
+    out = {k: np.concatenate(v + [one[k][done:]]).astype('f4') for k, v in pieces.items()}
+    return dict(out, phones=phones, whole=late == 0)
+
+
+def piece(one, frames, rng):
+    """A cut of so many frames, with what the net is told of it. Short sentences are filled out with their end."""
+    names, numbers = told(one['phones'], len(one['env']))
+    n = len(names)
+    a = int(rng.integers(0, max(n - frames, 0) + 1))
+    at = np.minimum(np.arange(a, a + frames), n - 1)
+    out = {k: one[k][at] for k in (*KEPT, 'moves', 'manner')}
+    return dict(out, names=names[at], numbers=numbers[at], start=a)

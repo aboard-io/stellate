@@ -14,7 +14,7 @@
    "name": "Voice",
    "does": "Type words, get a singer or a speaker",
    "uses": ["song", "engine", "presets", "design", "spl"],
-   "files": ["src/stellate88/Speech*", "src/stellate88/Voice*", "src/stellate88/Vox*", "ui/spl/voices/**", "docs/VOICE*", "tools/vox*/**", "tools/voice*", "tests/voice*", "tests/s88voice*", "tests/s88words*", "tests/karaoke*", "tests/Formants.h", "tools/cmudict/**", "tools/cmudict_rules.cpp", "tools/make_cmudict.js", "tools/make_sung_cube.py", "tools/sing_*", "tools/tract_fit.cpp"]
+   "files": ["src/stellate88/Speech*", "src/stellate88/Voice*", "src/stellate88/Vox*", "ui/spl/voices/**", "docs/VOICE*", "docs/SINGER.md", "tools/sing/**", "tools/vox*/**", "tools/voice*", "tests/voice*", "tests/s88voice*", "tests/s88words*", "tests/karaoke*", "tests/Formants.h", "tools/cmudict/**", "tools/cmudict_rules.cpp", "tools/make_cmudict.js", "tools/make_sung_cube.py", "tools/sing_*", "tools/tract_fit.cpp"]
   },
   "rack": {
    "kind": "product",

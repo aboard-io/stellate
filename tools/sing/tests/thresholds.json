@@ -1,0 +1,35 @@
+{
+  "frozenFrom": "build/sing/real (VocalSet: female1, female2, female9, male2, male3; 40 unique WAVs)",
+  "arrival": {
+    "settleMedMax": 93.71,
+    "dropped": [
+      "startOffCents: present presets (35..48 c med) overlap real VocalSet singers (26..57 c med)",
+      "wrongWayCents: Lead (7.1 c) and Alto (7.5 c) sit inside real VocalSet legato range (3.6..11.8 c); only Soprano fails"
+    ]
+  },
+  "beat": {
+    "beatP90Max": 113.43,
+    "beatMaxMax": 144.37,
+    "dropped": [
+      "riseMs: Lead singer, sung (POP preset, 53 ms med) sits inside real singers (55..248 ms med); VocalSet classical swells overlap Alto/Soprano"
+    ]
+  },
+  "person": {
+    "joinMaxBandWorstTenthMax": 11.92,
+    "nonCornerSepRatioMin": 0.65
+  },
+  "alive": {
+    "timbMoveMedMin": 0.47,
+    "timbMoveMedMax": 4.17,
+    "step15msMedMax": 1.23,
+    "flutterRatioMedMax": 0.71,
+    "loopCorrMax": 0.9
+  },
+  "seams": {
+    "spikeRatioMax": 7.58,
+    "p99MinForSpike": 2.5,
+    "dropped": [
+      "raw jump30msDb.p99 alone: overlapped expressive real songs (up to 5.51 dB); replaced by spikeRatio = p99/med with 2.5 dB floor"
+    ]
+  }
+}
