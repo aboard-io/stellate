@@ -487,6 +487,13 @@
    ]
   },
   {
+   "id": "0215f9dd32",
+   "text": "Press Show me. Press Make this one different before adding notes (on a phone it is in the menu of the length). Tap the first square of the third part on a tinted A row.",
+   "at": [
+    "tutorials/bigger:63 map:ask"
+   ]
+  },
+  {
    "id": "021664151e",
    "text": "fires it at MODE 0. PULSE is the last tenth of each period, so a sequencer it moves plays its first stage first.",
    "at": [
@@ -21871,6 +21878,13 @@
    ]
   },
   {
+   "id": "5290934be8",
+   "text": "Press Show me for the bass in part 2, then Make this one different (on a phone it is in the menu of the length). Add or remove a note near the end of the bar.",
+   "at": [
+    "tutorials/acid:113 map:ask"
+   ]
+  },
+  {
    "id": "52961b14bb",
    "text": "Turn up the sound of the room, to 50% or more.",
    "at": [
@@ -28475,13 +28489,6 @@
    "text": "Connect the filter",
    "at": [
     "studios/east-coast:24 step(goal)"
-   ]
-  },
-  {
-   "id": "6a78efeb86",
-   "text": "Press Show me. Press Make this one different before adding notes. Tap the first square of the third part on a tinted A row.",
-   "at": [
-    "tutorials/bigger:63 map:ask"
    ]
   },
   {
@@ -36285,13 +36292,6 @@
    "max": 40
   },
   {
-   "id": "871fa97523",
-   "text": "Press Show me, then Make this one different. Keep the first bar. Hold each later note in turn and drag it up or down to a new light row. End on G.",
-   "at": [
-    "tutorials/minuet:113 map:ask"
-   ]
-  },
-  {
    "id": "872065e78a",
    "text": "The 208's pulser: a pulse every PERIOD seconds while MODE is 1 (cycling), or one PERIOD after a pulse or the key",
    "at": [
@@ -37099,6 +37099,13 @@
    "text": "VCA",
    "at": [
     "libraries/east:166 @module"
+   ]
+  },
+  {
+   "id": "8a227c8c71",
+   "text": "Press Show me, then Make this one different (on a phone it is in the menu of the length). Keep the first bar. Hold each later note in turn and drag it up or down to a new light row. End on G.",
+   "at": [
+    "tutorials/minuet:113 map:ask"
    ]
   },
   {
@@ -45175,13 +45182,6 @@
     "racks/matrix-cabinet-bell:5 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "a72786bc20",
-   "text": "Press Show me for the bass in part 2, then Make this one different. Add or remove a note near the end of the bar.",
-   "at": [
-    "tutorials/acid:113 map:ask"
-   ]
   },
   {
    "id": "a74141e3ef",

@@ -110,7 +110,7 @@ let tutorial = {
     {
       goal: "Answer on G",
       why: "Try singing the last two notes as F♯ up to G, then as A down to G. Both land on the tonic, but the semitone from F♯ can make the arrival sound more definite than the whole tone from A.",
-      ask: "Press Show me, then Make this one different. Keep the first bar. Hold each later note in turn and drag it up or down to a new light row. End on G.",
+      ask: "Press Show me, then Make this one different (on a phone it is in the menu of the length). Keep the first bar. Hold each later note in turn and drag it up or down to a new light row. End on G.",
       at: "notes 2 3", focus: ["tab:clip", "notes", "only"],
       check: {part: 2, track: 3, changed: 2, on: [1, 5, 9], in_key: true, own: true, ends: ["G"]},
       do: {say: "Write one for me", own: true, notes: [[1, "G4", 4], [5, "B4", 4], [9, "D5", 4], [13, "E5", 4], [17, "D5", 4], [21, "C5", 4], [25, "D5", 4], [29, "A4", 4], [33, "F#4", 4], [37, "G4", 12]]},
