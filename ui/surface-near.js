@@ -100,17 +100,19 @@ function put(box, at, edge) {
   names.style.clipPath = `inset(${TOP}px 0 0 0)`;
   const list = cards(at, edge), ids = new Set(list.map(q => q[0]));
   for (const [id, { el }] of now) if (!ids.has(id) && !(P.dragging && el.contains(document.activeElement))) { el.remove(); now.delete(id); }
-  let left = 3;
+  let late = false;
+  const until = performance.now() + 4;
   for (const [id, q, make, held] of list) {
     let one = now.get(id);
     // (what a hand is on stays as it is. A song that has changed has other values, and they are made anew, a few in a frame)
     if (!one || one.made !== g.tick && !P.dragging) {
-      if (!left--) return true;
+      if (late) return true;
       const el = one?.el || h('div', { class: 'near-card ' + id.replace(/[\d.].*$/, ''), role: 'group', 'aria-label': labelOf(id) });
       const focus = el.contains(document.activeElement) ? document.activeElement.dataset.k : null;
       el.replaceChildren(...make().filter(Boolean));
       if (focus) [...el.querySelectorAll('[data-k]')].find(e => e.dataset.k === focus)?.focus({ preventScroll: true });
       if (!one) (held ? names : things).append(el);
+      late = performance.now() > until;
       now.set(id, one = { el, w: one?.w || 0, h: one?.h || 0, made: g.tick });
     }
     const { style } = one.el;
