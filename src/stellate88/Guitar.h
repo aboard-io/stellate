@@ -109,6 +109,8 @@ double ratioOf(const Prof& p, int key, int n, double neck = 0);
 double gridHz(int i);
 // where the note in an operator's memory was played (for the tests)
 void lastPlace(const float* mem, int& string, int& fret);
+// how far a pedal steel's volume pedal is asked down, against as far as it goes (for the tests)
+float footAsked(const float* mem);
 // a pluck on a string still sounding: the new note takes up what the old one (was; live, or null) and the box were doing
 void inherit(float* mem, float* was, float* live);
 

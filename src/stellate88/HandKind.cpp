@@ -94,7 +94,7 @@ bool rolling(const Hands& h, int i) { return !h.one[i].off && h.one[i].play.held
 void setOne(Hands& h, int i, const Ctl& c) {
     auto& o = h.one[i]; const Kit& k = kitOf(h.wave);
     o.play.sr = c.sr; o.play.vel = c.vel; o.play.held = c.held;
-    o.play.noise = h.wave == HAND_GUIRO ? .4f : h.wave == HAND_WASHBOARD ? .2f : h.wave == HAND_SLEIGH ? .3f : .5f; // (ridge on ridge and bell on bell, a blow's hiss heaps up: they ring instead)
+    o.play.noise = h.wave == HAND_GUIRO ? .4f : h.wave == HAND_WASHBOARD ? .2f : h.wave == HAND_SLEIGH ? .17f : .5f; // (ridge on ridge and bell on bell, a blow's hiss heaps up: they ring instead)
     o.bare = tuneOf(o, k, c); o.play.tune = o.bare * (o.bend != 0 ? s88m::pow(2., o.bend * h.bent / 12) : 1.);
     const Touch t = touchOf(h, o, k, c, blowOf(h, i));
     o.play.hard = t.hard; o.play.place = t.place; o.play.press = t.press; o.play.damp = t.damp;
@@ -106,7 +106,7 @@ void startStrikes(Hands& h, const Ctl& c, const Stroke& s) {
     for (int i = 0; i < h.count; ++i) {
         auto& o = h.one[i]; const Blow& b = s.blow[i];
         o = {};
-        o.skin = &struck::skinOf(b.skin); o.play.seed = c.seed + uint32_t(i) * 7919u;
+        o.skin = &struck::skinOf(b.skin); o.play.seed = c.gesture() + uint32_t(i) * 7919u;
         o.tune = s88m::pow(2., b.semis / 12); o.gain = s88m::pow(10.f, b.db / 20);
         o.bend = s.bend; o.bendMs = s.bendMs; o.wait = int(b.ms * .001 * c.sr) + 1;
         if (h.wave == HAND_TABLA) { // (two hands are never quite together, nor one tap as loud as the last: 1 dB, 3 ms)
@@ -119,13 +119,16 @@ void startStrikes(Hands& h, const Ctl& c, const Stroke& s) {
 void startScrape(Hands& h, const Ctl& c, const Stroke& s) {
     const Blow& b = s.blow[0]; auto& o = h.one[0];
     o = {}; h.count = 1;
-    o.skin = &struck::skinOf(b.skin); o.play.seed = c.seed; o.tune = s88m::pow(2., b.semis / 12); o.gain = s88m::pow(10.f, b.db / 20); o.wait = 1;
+    o.skin = &struck::skinOf(b.skin); o.play.seed = c.gesture(); o.tune = s88m::pow(2., b.semis / 12); o.gain = s88m::pow(10.f, b.db / 20); o.wait = 1;
     h.way = h.wave == HAND_SLEIGH ? SHAKES : SCRAPES;
     h.place = b.place; h.length = b.ms * .001f; h.lean = b.place > .5f ? .8f : 1;
 }
 void begin(Mem m, const Ctl& c) {
     Hands& h = state<Hands>(m); h = {};
-    h.wave = std::clamp(c.wave, 0, int(HAND_GONG)); h.sr = c.sr; h.dice = c.seed * 2654435761u | 1u; h.held = c.held;
+    h.wave = std::clamp(c.wave, 0, int(HAND_GONG)); h.sr = c.sr; h.held = c.held;
+    // (what the hands do, and the grain of each blow, are the player's own throw, alike whatever block size the host asks for: a
+    // tabla's roll lays one blow on another, and by the grain alone its end came out 7 dB louder or softer)
+    h.dice = c.gesture() * 2654435761u | 1u;
     for (int i = 0; i < 3; ++i) (void)roll(h.dice);
     const Kit& k = kitOf(h.wave);
     h.stroke = strokeOf(k, c);
@@ -192,7 +195,7 @@ void jingle(Hands& h, Mem m) {             // the strap turns at each end of its
     const float rate = 2.4f + 9 * h.speed, turn = h.gone * rate * 2, near = turn - float(int(turn));
     const bool shaken = h.place > .5f;
     if (!h.held && shaken) { h.next = 1e9f; return; } // (put down: what rings, rings out)
-    const float thick = shaken ? 26 + 260 * s88m::exp(-near * 5.5f) : 210 * s88m::exp(-h.gone * 26); // bells a second
+    const float thick = shaken ? 36 + 260 * s88m::exp(-near * 5.5f) : 210 * s88m::exp(-h.gone * 26); // bells a second
     if (!shaken && h.gone > .25f) { h.next = 1e9f; return; }
     h.next = 1 / std::max(thick, 1.f) * (.4f + 1.2f * std::fabs(roll(h.dice)));
     const int groups = std::max(1, o.skin->nMode / 5), from = int(std::fabs(roll(h.dice)) * .999f * float(groups)) * 5;
