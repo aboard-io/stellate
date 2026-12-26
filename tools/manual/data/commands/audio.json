@@ -667,7 +667,7 @@
    "needs": "a comp",
    "changes": "what the track plays, without a step of undo",
    "notes": "Nothing is kept. Run it with no history.",
-   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.audition id=song.tracks[7].comps[0].id lane=1",
+   "example": "track.select t=7\ntrack.mode v=3\naudio.sample group=\"GRAND PIANO\"\nclip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}\ncomp.make k=1 len=2 name=\"RIFF\"\ncomp.audition id=song.tracks[7].comps[0].id lane=1\nsay song.tracks[7].clips[1].from",
    "see": [
     "comp.choose"
    ]

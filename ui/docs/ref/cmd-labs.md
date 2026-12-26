@@ -1555,7 +1555,7 @@ See also: [`drone.load`](cmd-labs.md#drone-load), [`drone.forget`](cmd-labs.md#d
 drone.set control=TEXT [t=WHOLE] value=NUMBER
 ```
 
-Puts one control of the drone at a value. For LFOs 1 to 12, `lfo2.wheel` selects peg wheel 1 to 4 or 0 to let go. `lfo2.over` sets the number of LFO cycles from 1 to 8. `lfo2.under` sets how many wheel turns they take, from 1 to 8. For example, 5 over 7 brings the two back together every seven turns. Setting `lfo2.rate` frees it from both clocks. `pulse.follower` sets the weight of the four dampers from 0 to 100. At 0 each peg opens its voice directly. A heavy damper can fly off a high peg and land late. With two or more dampers down, `pulse.bar` (−100 to 100) makes each peg lift all engaged dampers for positive values or close them for negative values, including its own. At 0 the dampers move independently.
+Puts one control of the drone at a value. For LFOs 1 to 12, `lfo2.wheel` selects peg wheel 1 to 4. The value 0 lets go of the wheel. The value of `lfo2.over` sets the number of LFO cycles from 1 to 8. `lfo2.under` sets how many wheel turns they take, from 1 to 8. For example, 5 over 7 brings the two back together every seven turns. Setting `lfo2.rate` frees it from both clocks. `pulse.follower` sets the weight of the four dampers from 0 to 100. At 0 each peg opens its voice directly. A heavy damper can fly off a high peg and land late. With two or more dampers down, `pulse.bar` goes from −100 to 100. At a positive value each peg lifts all engaged dampers, its own included. At a negative value it closes them. At 0 the dampers move independently.
 
 Table: Arguments of drone.set
 

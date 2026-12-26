@@ -19,8 +19,8 @@ const faceOf = (g, t) => { const tr = S().tracks[t], a = tr && at(t); return !tr
 
 window.S88Rooms.made.face = async (el, g) => {
   await window.S88Rooms.need('room-face.css');
-  const bar = h('div', { class: 'rbar' }), top = h('div', { class: 'fc-top' }), low = h('div', { class: 'fc-strip' }); el.append(bar, top, low); let wide = true, mounted = '', gone = false, failed = '';
-  const t = () => g.U.t, hear = () => { if (!g.playing()) g.hearSoon(t(), S().tracks[t()].mode === 3 ? g.U.pad : undefined); }, stop = () => { if (mounted && window.S88RackStudio) window.S88RackStudio.stopAll(); mounted = ''; };
+  const bar = h('div', { class: 'rbar' }), top = h('div', { class: 'fc-top' }), low = h('div', { class: 'fc-strip' }); el.append(bar, top, low); let leave = () => {}, wide = true, mounted = '', gone = false, failed = '';
+  const t = () => g.U.t, hear = () => { if (!g.playing()) g.hearSoon(t(), S().tracks[t()].mode === 3 ? g.U.pad : undefined); }, stop = () => { if (mounted && window.S88RackStudio) window.S88RackStudio.stopAll(); mounted = ''; leave(); leave = () => {}; };
   /** sections of settings as modules, each with its name */
   const modules = (secs, id, most = 6) => secs.map((s, i) => ({ id: id + i, name: s.name, most, sections: [{ ...s, name: '' }] }));
   /** the knobs of a rack, a drum machine or a studio, by the part of it they are on */
@@ -48,7 +48,9 @@ window.S88Rooms.made.face = async (el, g) => {
     try { if (kind !== 'studio') await panels(); if (kind === 'rack') await window.S88RackStudio.ready(); } catch (e) { failed = e.message; } if (gone || mounted !== id) return;
     if (failed) { top.replaceChildren(h('p', { class: 'rnone', style: { color: '#f4f1ea' } }, msg('face-its-panel-did-not-load-its'))); return; }
     if (kind === 'studio') { top.replaceChildren(h('iframe', { class: 'fc-in fc-studio', title: g.nice(a.name), allow: 'autoplay; microphone; midi', src: 'room.html#track:' + T })); return; }
-    const box = h('div', { class: 'fc-in' }); top.replaceChildren(box); if (kind === 'rack') window.S88RackStudio.mountTrack(box, T, { changed: () => { if (!gone) strip(); } }); else window.S88ClassicDrums.mount(box, T);
+    const box = h('div', { class: 'fc-in' }); top.replaceChildren(box); if (kind !== 'rack') { leave = window.S88ClassicDrums.mount(box, T); return; }
+    window.S88RackStudio.mountTrack(box, T, { changed: () => { if (!gone) strip(); } });
+    leave = () => window.S88RackStudio.leave(box);
   }
   /** what a studio on a track is asked: a setting ready made, what plays it, and what the keys play in it */
   function studio(T, a) {

@@ -122,7 +122,7 @@ C.defs('modular', [
       const h = /** @type {RackHere} */ (rackHere(c)), t = c.t; A.rackError = '';
       const title = 'EURO ' + String(a.effect).toUpperCase(), fx = a.effect && FX().defs(M.song).find((/** @type {any} */ d) => d.title === title);
       if (a.effect && !fx) return refuse('There is no effect called ' + a.effect);
-      const whole = a.def && WH().get(a.def.whole), here = cornerOf(h.g, a); WH().cased(here); // (beside a whole instrument: both stand in a case, and it stays as it is)
+      const whole = a.def && WH().get(a.def.whole), here = cornerOf(h.g, a); if (whole && !here.case && !WH().list(here).length && here.nodes.some((/** @type {any} */ n) => n.mod)) return refuse('This cabinet takes its own modules. Put ' + whole.title + ' in a case'); WH().cased(here); // (beside a whole instrument: both stand in a case, and it stays as it is)
       const r = whole ? await wholeInto(here, whole) : await RK().addModule(here, { title: 'MODULE', args: [], ...(fx || a.def) }, a.row || 0, (/** @type {string} */ n) => A.splHost.lib(n)); if (!r.ok) return refuse(r.error);
       if ((M.song.micro || [])[h.at.design] !== h.e || !M.song.tracks[t]) return refuse('The rack has changed. Try it again');
       if (whole && !r.graph.case) WH().cased(r.graph);

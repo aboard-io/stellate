@@ -382,7 +382,7 @@ function barHtml(rack) {
 
   const patchBtn = `<button type="button" class="pl-b rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="${esc(msg('rack-studio-patch') + (now ? ': ' + now.title : ''))}"><span>${esc(now ? now.title : msg('rack-studio-patch'))}</span><i aria-hidden="true">▾</i></button>`;
   const trackPick = `<label class="rkb-lbl rkb-track"><span class="rkb-word">${esc(msg('rack-studio-track'))}</span><select class="pl-pick" data-rk-sel="track" aria-label="${esc(msg('rack-studio-track'))}" title="${esc(msg('rack-studio-track'))}">${tracks}</select></label>`;
-  const addBtn = `<button type="button" class="pl-b rkb-add" data-rk-sel="add" aria-haspopup="dialog">${esc(msg('rack-studio-add-a-module'))}</button>`;
+  const addBtn = CP().buttons(['modules']);
   const makeBtn = `<button type="button" class="pl-b" data-rk-act="instrument">${esc(msg('rack-make'))}</button>`;
   const againBtn = `<button type="button" class="pl-b" data-rk-act="again" title="${esc(msg('rack-studio-start-again-tip'))}">${esc(msg('rack-studio-start-again'))}</button>`;
   const cablesBtn = state.classic ? '' : `<button type="button" class="pl-b" data-rk-act="cables" aria-pressed="${state.cables}">${esc(msg('rack-studio-cables'))}</button>`;
@@ -510,7 +510,7 @@ function redraw(el) {
   state.rack3 = rack; state.graph = g; state.classic = classic; state.lamps = classic ? [] : LP().list(rack.modules, g);
   const mods = g.matrix ? rows.map((list, r) => (list || []).map((m, i) => matrixHtml(m, metal, now.graph, r * 7 + i))) : [], sides = g.matrix ? rows.map((_, r) => MX().ends(now.graph, r, r < rows.length - 1, metal.plate)) : [];
   if (g.matrix && !making && !el.querySelector('.rk-make') &&
-      !state.side && matrixKept(el, now, rack, rows, mods, sides, metal)) {
+      !state.side && !CP().drawer(g) && matrixKept(el, now, rack, rows, mods, sides, metal)) {
     if (el._rkFit !== state.fit) place();
     return;
   }
@@ -526,12 +526,12 @@ function redraw(el) {
     <div class="rk-view"><div class="rk-size">
     <div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}${
       narrow ? ' is-narrow' : ''}${frame}"${finish}>${
-    classic ? WF().own(classic, faceOf(classic)) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${sides[r] + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + mods[r].join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${classic && (classic.page ? classic.page.spec.keys : classic.spec.keys || (classic.spec.line || {}).pegs) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml()}</div>`;
+    classic ? WF().own(classic, faceOf(classic)) : g.case ? CP().rails(g, rack) : !g.matrix ? railsHtml(rows, look) : rows.map((list, r) => `<div class="rk-rail has-matrix pt-plate" data-rk-row="${r}" style="${PT().plate(metal.plate, 50 + r)}">${sides[r] + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' + mods[r].join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : CP().drawer(g)}</div>${classic && (classic.page ? classic.page.spec.keys : classic.spec.keys || (classic.spec.line || {}).pegs) || held.list.some(m => m.jacks.some(j => j.name === 'PRESSURE') && HP() && HP().has(m)) ? '' : keysHtml()}</div>`;
   if (g.matrix) { bindMatrix(el); keepMatrix(el, rows, mods, sides, metal); }
   if (WF()) WF().bind(el.querySelector('.rk-case'), classic ? [classic] : g.case ? state.wholes : [], { track: state.track, turn: turnFace, note: press, off: () => letGo(), say });
   if (making) paintMaking();
   bindPage(el); place(); if (el._rkSee) el._rkSee.observe(el.querySelector('.rk-view')); /* (what is round it may settle after it is drawn) */ LP().watch(el, { graph: g, track: state.track, lamps: state.lamps, tell: lightKeys }); if (g.matrix) MX().lines(); PT().show(el.querySelector('.rk-case'));
-  const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy; if (g.case) { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; CP().drawn(); } if (state.side) { const d = el.querySelector('.cu-drawer'); d.scrollTop = dy; CU().drawn(); }
+  const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy; { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; CP().drawn(); } if (state.side) { const d = el.querySelector('.cu-drawer'); d.scrollTop = dy; CU().drawn(); }
 }
 const bindMatrix = el => MX().bind(el, { g: () => (rackNow() || {}).graph, rack: () => state.rack3, el: () => state.el, edit, say });
 // A matrix page is some five thousand elements, and a slider moved changes one module of it and a line. So each module
@@ -543,7 +543,7 @@ function keepMatrix(el, rows, mods, sides, metal) {
 }
 /** the page brought up to date in place; false when it has to be drawn whole */
 function matrixKept(el, now, rack, rows, mods, sides, metal) {
-  const box = el.querySelector('.rk-case'), page = el.querySelector('.rk-page'), mid = el.querySelector('.rk-mid'); if (!box || box._mx !== matrixShape(rows, metal) || el.querySelector('.cu-drawer')) return false;
+  const box = el.querySelector('.rk-case'), page = el.querySelector('.rk-page'), mid = el.querySelector('.rk-mid'); if (!box || box._mx !== matrixShape(rows, metal) || el.querySelector('.cu-drawer, .rc-drawer')) return false;
   const fresh = []; const swap = (was, html) => { if (!was || was._was === html) return; was.insertAdjacentHTML('afterend', html); const n = was.nextElementSibling; n._was = html; was.remove(); fresh.push(n); };
   while (page.firstElementChild !== mid) page.firstElementChild.remove(); page.insertAdjacentHTML('afterbegin', barHtml(rack));
   while (page.lastElementChild !== mid) page.lastElementChild.remove(); page.insertAdjacentHTML('beforeend', keysHtml());
@@ -898,29 +898,27 @@ async function addModule(def, spot = null) {
     const more = rackNow().whole.nodes.find(n => n.mod && !had.has(n.mod)); if (more) { state.sel = more.mod; say(msg('rack-studio-module-added',{module:more.mod})); }
   } finally { state.busy = false; draw(); const m = state.el.querySelector('[data-rk-module].is-sel'); if (m) m.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
-/** a patch or a module, picked by its picture */
+/** a patch, picked by its picture */
 function choose(what) {
   if (!state.data || state.busy || !RK()) return;
   if (state.more) { state.more = false; draw(); }
   const again = () => state.el.querySelector(`[data-rk-sel="${what}"]`);
-  if (what === 'patch') RK().pick({ title: msg('rack-studio-patch'), source: 'cabinet-patches', value: state.rack, again, pick: it => mountRack(it.id, { fresh: true }) });
-  else RK().pick({ title: msg('rack-studio-add-a-module'), source: 'cabinet-modules', again, pick: it => addModule(state.data.modules[Number(it.id)]) });
+  RK().pick({ title: msg('rack-studio-patch'), source: 'cabinet-patches', value: state.rack, again, pick: it => mountRack(it.id, { fresh: true }) });
 }
 /** a rack's script run, its first voice drawn small and large: [small, large] */
 async function pictureOf(id, paint) {
-  await ready(); let g = null; const one = /^module:(\d+)$/.exec(id);
-  if (one) { const r = await R().addModule(R().blank(), state.data.modules[Number(one[1])], 0, lib); if (r.ok) g = r.graph; }
-  else { const b = await R().run(await fetchText('spl/racks/' + id + '.spl'), { lib }); if (b.ok && b.built.length) g = b.built[0].graph; }
+  await ready();
+  const b = await R().run(await fetchText('spl/racks/' + id + '.spl'), { lib }), g = b.ok && b.built.length ? b.built[0].graph : null;
   if (!g) return ['', ''];
   const types = new Map(g.nodes.map(n => [n.id, n.type]));
-  if (g.matrix || one && /^matrix/.test(state.data.modules[Number(one[1])].lib)) { // (packed, as the page draws it)
-    g.matrix = g.matrix || { set: {} }; const rack = R().rackOf(g), of = matrixSpec(g, types, new Set()), rows = []; for (const m of rack.modules) if (m.face && (m.jacks.length || m.knobs.length)) (rows[m.row || 0] = rows[m.row || 0] || []).push(of(m));
+  if (g.matrix) { // (packed, as the page draws it)
+    const rack = R().rackOf(g), of = matrixSpec(g, types, new Set()), rows = []; for (const m of rack.modules) if (m.face && (m.jacks.length || m.knobs.length)) (rows[m.row || 0] = rows[m.row || 0] || []).push(of(m));
     const list = rows.filter(Boolean), look = R().lookOf(g, 'east'); return [RP().picture(list, look, true, false), RP().picture(list, look, true, true)]; }
   if (g.case) { const at = new Map(KS().places(g).list.map(p => [p.name, p])), rack = KS().faces(g), base = R().lookOf(g, 'east'); for (const m of rack.modules) m.row = at.get(m.name).row; rack.modules.sort((a, b) => at.get(a.name).x - at.get(b.name).x);
     const look = m => CP().look(base, at.get(m.name)); return [paint(rack, look, types, false), paint(rack, look, types, true)]; }
   const rack = R().rackOf(g), first = rack.modules.find(m => m.face) || {};
   for (const m of rack.modules) if (!m.face) m.like = first.face || '';
-  const look = m => R().lookOf(g, F().styleOf(m)); if (one) rack.modules = rack.modules.filter(m => m.face); return [paint(rack, look, types, false), paint(rack, look, types, true)];
+  const look = m => R().lookOf(g, F().styleOf(m)); return [paint(rack, look, types, false), paint(rack, look, types, true)];
 }
 /** the keyboard's cable: Enter takes one from a jack, Enter puts it in another, Escape lets go, Delete pulls one out */
 function byKey(b) {
@@ -964,12 +962,19 @@ const ACTS = {
   run: () => { if (state.hold && state.key) { state.hold = false; letGo(); } else { state.hold = true; lean(0); press(baseNote(), 100); } running(); },
   hold: () => { state.hold = !state.hold; if (!state.hold) letGo(); draw(); }, 'oct-': () => { state.oct = clamp(state.oct - 1, 0, 6); letGo(); draw(); }, 'oct+': () => { state.oct = clamp(state.oct + 1, 0, 6); letGo(); draw(); },
 };
+/** EL is thrown away: nothing outside of it is listened to for it any more */
+function leave(el) {
+  el._rkOff?.abort();
+  el._rkZoom?.stop();
+  el._rkSee?.disconnect();
+}
 function bindPage(el, only) {
   if (HW() && HW().bindKnobs) for (const at of only || [el.querySelector('.rk-case') || el]) HW().bindKnobs(at, (k, v, info) => { stale(k); turn(k, v, !!(info && info.done)); const names = k.getAttribute('aria-label') || '', m = state.rack3.modules.find(x => names.startsWith(x.name + ' ') && x.knobs.some(q => q.node === k.dataset.rkNode && q.param === k.dataset.rkParam)), q = m && m.knobs.find(x => x.node === k.dataset.rkNode && x.param === k.dataset.rkParam), d = q && R().dial(q, state.types.get(q.node) || '', m.name);
     if (q && q.name === 'BASE' && HP()) { HP().retune(state.el, v); if (state.hold && state.key && info && info.done) press(Math.round(v)); }
     const text = d ? reading(v, d) : null; if (text) say(names + ': ' + text); return text; });
   if (CP()) CP().bind(el, PAGE); CU().bind(el, PAGE); if (el._rkBound) return; el._rkBound = true;
   bindMaking(el);
+  el._rkOff = new AbortController();
   document.addEventListener('pointerdown', ev => {
     if (!state.more || state.el !== el || !el.isConnected) return;
     if (ev.target && ev.target.closest && ev.target.closest('.rkb-pop, [data-rk-act="more"]')) return;
@@ -977,7 +982,7 @@ function bindPage(el, only) {
     const wasIn = !!(pop && pop.contains(document.activeElement));
     const hitsCtl = !!(ev.target && ev.target.closest && ev.target.closest('button, select, input, textarea, [tabindex], [role=slider]'));
     closeMore(wasIn && !hitsCtl);
-  }, true);
+  }, { capture: true, signal: el._rkOff.signal });
   el.addEventListener('pointerdown', ev => {
     if (ev.button > 0 || !ev.target.closest) return;
     if (state.pick && state.pick.finger) return; // (a second finger, while the first still holds a jack)
@@ -1122,5 +1127,5 @@ const panels = graph => {
 const hangIn = (el, rack, scale, pick) => lend({ el, rack3: rack, scale, pick: pick || null }, hang);
 const sayJack = (rack, m, j) => lend({ rack3: rack }, () => jackSay(m, j));
 
-root.S88RackStudio = { ready, refresh, fetchText, lib, panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, mountCabinet, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
+root.S88RackStudio = { ready, refresh, leave, fetchText, lib, panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, mountTrack, mountCabinet, baseNote, act: name => ACTS[name](), rackOfRoom, mountRack, program: putProgram, layout, carries, state, H, stopAll: () => { finishTurn(); letGo(); LP().stop(); if (WF()) WF().stop(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

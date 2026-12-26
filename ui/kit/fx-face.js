@@ -643,7 +643,9 @@ function follow() { if (!now) return; const x = now.host.get(); if (!x || x.type
 function strip(host) {
   const { h, icon } = P(), ctx = context(host), { sheet } = ctx, q = sheet.params[sheet.main], name = nameOf({ label: sheet.name }, host.nice), go = () => open(host, { over: host.over });
   const lamp = onLamp(ctx, true), out = h('output'), listening = h('span', { class: 'ff-listening' }), pic = picture(ctx, true, (word, _, other, alerts = []) => {
-    const name = overBudget(host) ? msg('fxface-bypassed') : msg('fxface-' + word);
+    // (that it is heard is what its two bars say)
+    const name = overBudget(host) ? msg('fxface-bypassed') : word === 'test' ? msg('fxface-test') : '';
+    listening.hidden = !name && !alerts.length;
     listening.title = alerts.join(' · ');
     if (listening.textContent !== name) listening.textContent = name;
   });
