@@ -1,0 +1,116 @@
+# A gear whose crank brings six bars one after the other under a hammer (src/stellate88/table/Geneva.h).
+# @title Geneva wheel
+# @about Once in a turn it brings the next of six bars under the hammer, and holds it there. The pegs say when it strikes.
+thing geneva v1
+  knob COUNT = 38.5
+  knob PINS = 0
+  knob ONE = 0
+  knob TWO = 57.1
+  knob THREE = 71.4
+  knob FOUR = 42.9
+  knob FIVE = 0
+  knob SIX = 57.1
+  knob OCTAVE = 0
+  knob MADE = 0
+  knob HARD = 45
+  knob RING = 50
+  knob LEVEL = 82
+  knob HAMMER = 100
+  native geneva
+  stands 46 56 32
+  weighs 4200
+  gear COUNT 3.6 13
+  pins 0:85 6:45 10:60
+  solid box 15 0 0 24 50 30 rim
+  solid box 1.5 0 12 26 4 18 rim
+  solid box -0.8 14.5 8 15 4.4 8 turn 50 rim
+  price 1.0
+  control COUNT "Steps round" choice 6 32 "" "How many steps the wheel has."
+  control PINS "Next bar" choice 1 2 "" "How often in a turn the cage goes on to the next bar."
+  mark PINS 0 "Once a turn"
+  mark PINS 100 "Twice"
+  control ONE "First bar" choice 1 8 "" "Which note of the song's scale it is cut to."
+  mark ONE 0 "1"
+  mark ONE 14.3 "2"
+  mark ONE 28.6 "3"
+  mark ONE 42.9 "4"
+  mark ONE 57.1 "5"
+  mark ONE 71.4 "6"
+  mark ONE 85.7 "7"
+  mark ONE 100 "8"
+  control TWO "Second bar" choice 1 8 "" "Which note of the song's scale it is cut to."
+  mark TWO 0 "1"
+  mark TWO 14.3 "2"
+  mark TWO 28.6 "3"
+  mark TWO 42.9 "4"
+  mark TWO 57.1 "5"
+  mark TWO 71.4 "6"
+  mark TWO 85.7 "7"
+  mark TWO 100 "8"
+  control THREE "Third bar" choice 1 8 "" "Which note of the song's scale it is cut to."
+  mark THREE 0 "1"
+  mark THREE 14.3 "2"
+  mark THREE 28.6 "3"
+  mark THREE 42.9 "4"
+  mark THREE 57.1 "5"
+  mark THREE 71.4 "6"
+  mark THREE 85.7 "7"
+  mark THREE 100 "8"
+  control FOUR "Fourth bar" choice 1 8 "" "Which note of the song's scale it is cut to."
+  mark FOUR 0 "1"
+  mark FOUR 14.3 "2"
+  mark FOUR 28.6 "3"
+  mark FOUR 42.9 "4"
+  mark FOUR 57.1 "5"
+  mark FOUR 71.4 "6"
+  mark FOUR 85.7 "7"
+  mark FOUR 100 "8"
+  control FIVE "Fifth bar" choice 1 8 "" "Which note of the song's scale it is cut to."
+  mark FIVE 0 "1"
+  mark FIVE 14.3 "2"
+  mark FIVE 28.6 "3"
+  mark FIVE 42.9 "4"
+  mark FIVE 57.1 "5"
+  mark FIVE 71.4 "6"
+  mark FIVE 85.7 "7"
+  mark FIVE 100 "8"
+  control SIX "Sixth bar" choice 1 8 "" "Which note of the song's scale it is cut to."
+  mark SIX 0 "1"
+  mark SIX 14.3 "2"
+  mark SIX 28.6 "3"
+  mark SIX 42.9 "4"
+  mark SIX 57.1 "5"
+  mark SIX 71.4 "6"
+  mark SIX 85.7 "7"
+  mark SIX 100 "8"
+  control OCTAVE "Octave" choice 3 5 "" "How high."
+  mark OCTAVE 0 "3"
+  mark OCTAVE 50 "4"
+  mark OCTAVE 100 "5"
+  control MADE "Bars" choice 0 2 "" "What the bars are."
+  mark MADE 0 "Rosewood"
+  mark MADE 50 "Aluminium"
+  mark MADE 100 "Steel"
+  control HARD "Hammer" linear 0 100 "%" "From felt to bare wood."
+  control RING "Rings" linear 0 100 "%" "How long a bar rings."
+  control LEVEL "Loud" linear 0 100 "%" "How loud it is on the table."
+  switch HAMMER "Hammer down" "Lift the hammer off, and the cage goes round without a sound."
+  main LEVEL
+  group "Wheel" COUNT PINS
+  group "Bars" ONE TWO THREE FOUR FIVE SIX OCTAVE MADE
+  group "Sound" HARD RING LEVEL HAMMER
+  out "The bars"
+  prints
+  belt 0 0 11 1.6
+  handle LEVEL up
+  handle HARD across
+  preset "Six bars of bass" OCTAVE 0 MADE 0 HARD 45 RING 50 COUNT 38.5
+  preset "Twice as often" PINS 100 OCTAVE 50 MADE 0 ONE 0 TWO 28.6 THREE 57.1 FOUR 42.9 FIVE 71.4 SIX 57.1
+  preset "Aluminium" MADE 50 OCTAVE 50 HARD 35 ONE 0 TWO 57.1 THREE 28.6 FOUR 71.4 FIVE 42.9 SIX 57.1
+  preset "Seven to a turn" COUNT 3.8 OCTAVE 50 MADE 0
+  preset "Small steel ones" MADE 100 OCTAVE 100 HARD 30 RING 40
+  when knocked "The hammer jumps, and falls once."
+  when blown "Nothing."
+  when wet "The bars are dull until they are dry."
+  when tied "A belt between two wheels makes them turn as often as each other, whatever their counts."
+  when alone "It stands still until something turns it."

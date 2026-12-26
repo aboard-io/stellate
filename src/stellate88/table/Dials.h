@@ -52,11 +52,11 @@ struct chimes {
     static constexpr Dial LIST[] = {
         { "BREEZE", LINEAR, 0.f, 100.f, 45.f },
         { "HAND", LINEAR, -100.f, 100.f, 50.f },
-        { "TUNED", CHOICE, 0.f, 2.f, 50.f },
+        { "TUNED", CHOICE, 0.f, 2.f, 100.f },
         { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
-        { "OCTAVE", CHOICE, 3.f, 5.f, 50.f },
+        { "OCTAVE", CHOICE, 3.f, 5.f, 0.f },
         { "HARD", LINEAR, 0.f, 100.f, 30.f },
-        { "RING", LINEAR, 0.f, 100.f, 55.f },
+        { "RING", LINEAR, 0.f, 100.f, 70.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
     };
 };
@@ -105,16 +105,35 @@ struct flywheel {
         { "BRAKE", SWITCH, 0.f, 1.f, 0.f },
     };
 };
+struct geneva {
+    enum { COUNT, PINS, ONE, TWO, THREE, FOUR, FIVE, SIX, OCTAVE, MADE, HARD, RING, LEVEL, HAMMER };
+    static constexpr Dial LIST[] = {
+        { "COUNT", CHOICE, 6.f, 32.f, 38.5f },
+        { "PINS", CHOICE, 1.f, 2.f, 0.f },
+        { "ONE", CHOICE, 1.f, 8.f, 0.f },
+        { "TWO", CHOICE, 1.f, 8.f, 57.1f },
+        { "THREE", CHOICE, 1.f, 8.f, 71.4f },
+        { "FOUR", CHOICE, 1.f, 8.f, 42.9f },
+        { "FIVE", CHOICE, 1.f, 8.f, 0.f },
+        { "SIX", CHOICE, 1.f, 8.f, 57.1f },
+        { "OCTAVE", CHOICE, 3.f, 5.f, 0.f },
+        { "MADE", CHOICE, 0.f, 2.f, 0.f },
+        { "HARD", LINEAR, 0.f, 100.f, 45.f },
+        { "RING", LINEAR, 0.f, 100.f, 50.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 82.f },
+        { "HAMMER", SWITCH, 0.f, 1.f, 100.f },
+    };
+};
 struct gong {
     enum { UP, HAND, STROKES, DEGREE, OCTAVE, PLACE, HARD, RING, LEVEL };
     static constexpr Dial LIST[] = {
         { "UP", LINEAR, 0.f, 100.f, 100.f },
         { "HAND", LINEAR, 0.f, 100.f, 0.f },
         { "STROKES", CHOICE, 1.f, 4.f, 0.f },
-        { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
+        { "DEGREE", CHOICE, 1.f, 7.f, 66.7f },
         { "OCTAVE", CHOICE, 2.f, 4.f, 0.f },
-        { "PLACE", LINEAR, 0.f, 100.f, 40.f },
-        { "HARD", LINEAR, 0.f, 100.f, 60.f },
+        { "PLACE", LINEAR, 0.f, 100.f, 55.f },
+        { "HARD", LINEAR, 0.f, 100.f, 48.f },
         { "RING", LINEAR, 0.f, 100.f, 60.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
     };
@@ -228,6 +247,23 @@ struct pipes {
         { "LEVEL", LINEAR, 0.f, 100.f, 78.f },
     };
 };
+struct quills {
+    enum { DOWN, PLACE, SPEED, GEAR, QUILLS, FIRST, SECOND, OCTAVE, KEYS, HARD, RING, LEVEL };
+    static constexpr Dial LIST[] = {
+        { "DOWN", LINEAR, 0.f, 100.f, 55.f },
+        { "PLACE", LINEAR, 0.f, 100.f, 60.f },
+        { "SPEED", LINEAR, 0.f, 4.f, 22.5f },
+        { "GEAR", CHOICE, 0.f, 7.f, 57.1f },
+        { "QUILLS", CHOICE, 1.f, 12.f, 45.5f },
+        { "FIRST", CHOICE, 0.f, 8.f, 12.5f },
+        { "SECOND", CHOICE, 0.f, 8.f, 62.5f },
+        { "OCTAVE", CHOICE, 4.f, 5.f, 0.f },
+        { "KEYS", SWITCH, 0.f, 1.f, 0.f },
+        { "HARD", LINEAR, 0.f, 100.f, 18.f },
+        { "RING", LINEAR, 0.f, 100.f, 50.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
 struct singwheel {
     enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
     static constexpr Dial LIST[] = {
@@ -281,6 +317,23 @@ struct tongues {
         { "SHELL", LINEAR, 0.f, 100.f, 60.f },
         { "ARMS", CHOICE, 1.f, 3.f, 0.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 78.f },
+    };
+};
+struct vibraphone {
+    enum { MOTOR, SHAFT, GEAR, BARREL, STROKES, SWEEP, TUNED, DEGREE, OCTAVE, HARD, RING, LEVEL };
+    static constexpr Dial LIST[] = {
+        { "MOTOR", LINEAR, 0.f, 8.f, 30.f },
+        { "SHAFT", LINEAR, -50.f, 50.f, 50.f },
+        { "GEAR", CHOICE, 0.f, 7.f, 71.4f },
+        { "BARREL", CHOICE, 0.f, 5.f, 0.f },
+        { "STROKES", CHOICE, 1.f, 8.f, 42.9f },
+        { "SWEEP", LINEAR, 0.f, 100.f, 0.f },
+        { "TUNED", CHOICE, 0.f, 2.f, 50.f },
+        { "DEGREE", CHOICE, 1.f, 7.f, 0.f },
+        { "OCTAVE", CHOICE, 3.f, 5.f, 50.f },
+        { "HARD", LINEAR, 0.f, 100.f, 40.f },
+        { "RING", LINEAR, 0.f, 100.f, 50.f },
+        { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
     };
 };
 } // namespace dials
