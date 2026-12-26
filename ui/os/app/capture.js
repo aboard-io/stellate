@@ -367,10 +367,12 @@ D.listeners.push((why,ops) => {
 });
 C.defs('song', [
   { id:'song.tapTempo', args:{}, label:'Tap tempo', keys:['f8'], scope:'global', icon:'tempo', writes:['bpm','tempo'],
+    gen:() => ({}),
     tip:'Tap once on each beat. Two taps set the tempo.', run:tap }
 ]);
 C.defs('track', [
   { id:'track.capture', args:{ t:'int?', tempo:'str?', bar:'int?' },
+    gen:() => null, // (it keeps what a hand has played)
     label:'Keep what I just played', icon:'rec', writes:['tracks','sections','scenes','bpm'],
     tip:'Keep recent notes. When stopped, choose the suggested tempo or keep the song tempo.',
     run:capture }

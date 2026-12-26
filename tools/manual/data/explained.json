@@ -1,0 +1,7 @@
+[
+ {
+  "kind": "example",
+  "match": "song\\.player",
+  "why": "It needs a song that came from a score, and no command opens one."
+ }
+]

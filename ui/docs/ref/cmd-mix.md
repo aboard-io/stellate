@@ -1280,7 +1280,7 @@ See also: [`mix.glue`](cmd-mix.md#mix-glue), [`mix.gain`](cmd-mix.md#mix-gain).
 mix.voiceRoom
 ```
 
-Makes room for a sung lead. While the voice sings, each part with chords or a tune goes down 4 dB at 2.5 kHz and 3 dB at 800 Hz, and the voice itself comes up a little. When the voice rests, nothing changes.
+Makes room for a sung lead. While the voice sings, each part with chords or a tune goes down 4 dB at 2.5 kHz and 3 dB at 800 Hz. The voice itself comes up a little. When the voice rests, nothing changes.
 
 Needs: a track that sings words.
 
