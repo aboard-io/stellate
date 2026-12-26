@@ -128,7 +128,7 @@ Use it for a lead line with words, a choir, or a speaker. You make a track that 
 To open the Voice:
 
 1. Click the name of the track that is to sing.
-2. Click the three dots on its head, and choose **Change the sound…**.
+2. Click the three dots on its head, and choose **Replace instrument…**.
    The Library opens at the sounds.
 3. Click **Voice**, and choose a singer.
 4. Click **Use on**.

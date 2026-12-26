@@ -45,8 +45,8 @@ It has these boxes, and it scrolls to the side:
 
 To balance a song:
 
-1. Click **Mix** under **Whole song** in the list of places.
-2. Click **Balance it for me** in the box **Whole song**.
+1. Click **Mixer** under the tracks, or press X. On a phone, press **Mixer** at the top.
+2. Click the three dots at the right of the mixer's head, and choose **Balance levels**. On a phone, press **Console** first: the button is in the box **Whole song**.
    The page listens to the song, without a sound, for 10 to 20 seconds. You can go on working. The levels and equalisers of the tracks change, and so does the level of the song.
 3. Press Space to play the song.
 4. Raise the level of the track that matters most, and lower the ones that cover it.
@@ -176,7 +176,7 @@ To make the drums push a pad down:
 
 1. Click the name of the pad track.
 2. Open the tab **Effects**.
-3. Click **Add an effect**.
+3. Click **Add effect**.
 4. Choose **Compressor** in the list, under **Level**.
    Its box appears, and a box before it shows the chain with the menu **Ducked by**.
 5. Choose the drums in the menu **Ducked by**.

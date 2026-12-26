@@ -545,8 +545,8 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 
 ## Districts
 
-districts-add-effect = Add an effect
-districts-add-part = Add a part
+districts-add-effect = Add effect
+districts-add-part = Add part
 districts-add-sound = Add track
 districts-movement = Automation
 
@@ -2698,7 +2698,7 @@ video-film-drop-again = Drop the file in again
 video-room-across = Across
 # Opens the shelf of footage on a phone.
 video-room-add = Add
-video-room-add-an-effect = Add an effect
+video-room-add-an-effect = Add effect
 video-room-add-footage = Add footage
 video-room-add-footage-help = Bring in a film from this device
 # Puts a picture or film of the shelf on the time line.
@@ -6019,12 +6019,12 @@ dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
 dock-whole = Fill the window
-mixer-add-group = Add a group
+mixer-add-group = Add group
 mixer-all-channels = All channels
 mixer-more = More for the mixer
 mixer-output = Output
 mixer-open-channel = { $name }, open its channel
-mixer-add-effect-to = Add an effect to { $name }
+mixer-add-effect-to = Add effect to { $name }
 # A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
 hands-bar = Bar { $at }
 keys-mute-on = { $name } is muted
