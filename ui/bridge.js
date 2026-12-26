@@ -148,14 +148,15 @@
 //                     notes, env}} | {error}       cards() -> {NAME: that}     gmProgram(t, p) -> bool (p 128: the drum kit)
 //   (a MIDI program change on a track's channel puts that program on it, the card in: the song comes back changed)
 //   singer() -> {card, man, tracks, men, read}   are her voice and his in, which tracks sing with either, and which are his
-//   sungFind({media, ...}) -> the notes sung in a take        sungState() -> how far that has come
+//   sungFind({media, from, len}) -> {ok, notes: [{a, b, was}], curve, sure, chords} | {error}   what is sung in a take
+//   sungState() -> {ready, making: [media, ...]}   whether the retuned takes are made
 // The Table and the racks
 //   tabletopHits(table, slot, from, to, bpm, note or -1) -> [at, note, how hard, ...]   what a thing on the Table will strike
 //   fourthHits(hand, from, to) -> [at, meant, how, wheel, pin, lane, kind, ...]         what the Fourth Hand will do
 //   mothLamp(t, slot, hz) -> bool   The Moth's lamp, 63 to 16000 Hz, 0 for off     tapGlass(t, slot) -> bool   a tap on its glass
 //   insertListen(owner, slot, place, on) -> bool   hear what one insert does (place 0: a track's, 1: a group's, 2: a pad's)
-//   rackLook(serial, t, op, size, asks) -> what a rack's lamps read (RackLook.h)
-//   tapWatch(place, index, slot, kind) -> {id, error}   watch the sound at one place, for a scope or a meter
+//   rackLook(serial, t, op, size, asks) -> true   asks what a rack's lamps read: it comes with the status, as `rack` (RackLook.h)
+//   tapWatch(place, index, slot, kind) -> {id, error?}   watch the sound at one place, for a scope or a meter
 //   tapStop(id) -> bool   tapStopAll()   tapPack(id?) -> base64: what is watched, or one of them
 // The library (plugin: ~/Music/STELLATE 88/; browser: IndexedDB)
 //   listSongs() -> [{name, modified, png}]   saveSong(name, pngBase64) -> bool   createSong(name, pngBase64) -> bool (exclusive)   loadSong(name) -> pngBase64   deleteSong(name)
@@ -170,7 +171,7 @@
 //   microRun(prog, inL, inR, knobs4, rate) -> [L, R]   noteEval(design, inputs, salt, key, steps, chord) -> the notes it makes
 //   voiceRun(prog, phase, rate | rates, knobs4) -> L, a sample at a time at a voice's rate (LIVE, spec 52), or null
 //   microVerify(prog) -> {ok, cost, error, latency}   the program as the engine verifies it (its price, its frame's latency)
-//   microRest(prog) -> {can, why, key, runs, still, pos, kept}   may this program rest when nothing comes in
+//   microRest(prog) -> {ok, can, why, key, settles, free, runs, still, pos, kept, of}   may this program rest when nothing comes in
 //   restingNow(t) -> [slot, ...]   the inserts asleep now          restOn(on)   whether anything may rest at all
 //   builtCheck(desc) -> {ok, error, slots}            a BUILT instrument checked as the engine will build it (Built.h)
 // ====END

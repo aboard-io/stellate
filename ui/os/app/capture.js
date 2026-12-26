@@ -367,7 +367,7 @@ D.listeners.push((why,ops) => {
 });
 C.defs('song', [
   { id:'song.tapTempo', args:{}, label:'Tap tempo', keys:['f8'], scope:'global', icon:'tempo', writes:['bpm','tempo'],
-    gen:() => null, // (it goes by the clock)
+    gen:() => ({}),
     tip:'Tap once on each beat. Two taps set the tempo.', run:tap }
 ]);
 C.defs('track', [

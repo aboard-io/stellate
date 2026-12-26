@@ -296,7 +296,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* out, int
                 const bool time = begunBefore || entry >= now + waits * span;
                 wake(time ? entry : now + waits * span, &start);
                 rested = time && lines > 1; // (no breath before her first word in the song)
-                if (time && from < now) rises = int(span); // (let in while she sings already)
+                if (time && entry < now) rises = int(span); // (let in while she sings already)
                 piece = long(std::floor(((begunBefore ? std::min(begins, now) : now) - origin) / span * PIECES));
             }
         }
