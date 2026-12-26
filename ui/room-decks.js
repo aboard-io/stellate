@@ -53,7 +53,15 @@ window.S88Rooms.made.decks = async (el, g) => {
     if (d.state === 'READY' && d.secs) { const R = d.fineRate, f = d.fine, n = f.length, at = d.beat; c.lineWidth = 1;
       for (let b = Math.ceil(at - BEATS / 2); b <= at + BEATS / 2; ++b) { const x = mx + (b - at) * bw, bar = ((b % 4) + 4) % 4 === 0; c.fillStyle = bar ? 'rgba(28,30,33,.34)' : 'rgba(28,30,33,.11)'; c.fillRect(Math.round(x), 0, bar ? 2 : 1, ht); }
       c.fillStyle = HUE[k]; const px = 3; for (let x = 0; x < w; x += px) { const q = Math.floor((at + (x - mx) / bw) * R), v = n ? f[((q % n) + n) % n] : 0, y = Math.max(1, Math.min(1, v * 1.15) * (ht / 2 - 5)); c.globalAlpha = x < mx ? 0.42 : 1; c.fillRect(x, ht / 2 - y, px - 1, y * 2); } c.globalAlpha = 1; }
-    else { c.fillStyle = '#60666b'; c.font = '600 14px "Avenir Next", system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(d.state === 'LOADING' ? msg('decks-getting-it-ready', { value: Math.round(d.progress * 100) }) : msg('decks-deck-is-empty', { value: AB[k] }), mx, ht / 2 + 5); if (d.state === 'LOADING') { c.fillStyle = HUE[k]; c.fillRect(0, ht - 5, w * d.progress, 5); } return; }
+    else if (d.state === 'LOADING') {
+      c.fillStyle = '#60666b'; c.font = '600 14px "Avenir Next", system-ui, sans-serif'; c.textAlign = 'center';
+      c.fillText(msg('decks-getting-it-ready', { value: Math.round(d.progress * 100) }), mx, ht / 2 + 5);
+      c.fillStyle = HUE[k]; c.fillRect(0, ht - 5, w * d.progress, 5);
+      return;
+    } else {
+      // (no song: the wave is a flat line)
+      c.globalAlpha = 0.42; c.fillStyle = HUE[k]; c.fillRect(0, Math.round(ht / 2) - 1, w, 2); c.globalAlpha = 1;
+    }
     c.fillStyle = '#1c1e21'; c.fillRect(Math.round(mx) - 1, 0, 3, ht);
   }
   const fit = cv => { const w = cv.clientWidth, ht = cv.clientHeight, z = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * z) || cv.height !== Math.round(ht * z)) { cv.width = Math.round(w * z); cv.height = Math.round(ht * z); } const c = cv.getContext('2d'); c.setTransform(z, 0, 0, z, 0, 0); return { c, w, ht }; };
