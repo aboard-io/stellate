@@ -64,4 +64,6 @@ target_compile_options(fuzz_vse PRIVATE -fsanitize=fuzzer)
 target_link_options(fuzz_vse PRIVATE -fsanitize=fuzzer)
 add_test(NAME fuzz_vse_smoke
   COMMAND ${CMAKE_COMMAND} -E env ASAN_OPTIONS=detect_leaks=0:abort_on_error=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
-    $<TARGET_FILE:fuzz_vse> -runs=2000 -seed=1 -max_len=4096 ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/vse)
+    $<TARGET_FILE:fuzz_vse> -runs=2000 -seed=1 -max_len=4096
+      ${CMAKE_BINARY_DIR}/fuzz_new_vse ${CMAKE_SOURCE_DIR}/tests/fuzz/regressions/vse) # (new finds go to the scratch folder, not into the source)
+file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/fuzz_new_vse)

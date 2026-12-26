@@ -121,7 +121,10 @@ op.kind k=0 type="VOICE"
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "VOICE"
+song.tracks[2].patch.ops[0].cons: was 100, now 50
 song.tracks[2].patch.ops[0].breath: was 0, now 50
+song.tracks[2].patch.ops[0].voiceType: was 1, now 2
+and 4 more changes
 ```
 
 See also: [`voice.say`](cmd-voice.md#voice-say), [`voice.type`](cmd-voice.md#voice-type), [Singing voices](ref-voices.md), [`voices`](lib-course.md#voices).
