@@ -512,6 +512,23 @@ function put(x) {
 }
 
 // ---- opening and closing
+/** Where the library is not on the page yet, the keyboard is held for its search by a field nobody sees, in the same press (a phone
+ *  opens its keyboard for nothing else), and is handed over with what was typed as soon as the search is there. */
+function holdKeys() {
+  const input = h('input', { type: 'search', style: { position: 'fixed', top: '0', left: '0', width: '1px', height: '1px', padding: '0', border: '0', opacity: '0', 'font-size': '16px' }, 'aria-label': field.getAttribute('aria-label') || field.placeholder });
+  document.body.append(input);
+  input.focus({ preventScroll: true });
+  const until = performance.now() + 2000;
+  const over = () => {
+    if (!field.checkVisibility() && !shut && performance.now() < until) return requestAnimationFrame(over);
+    const mine = document.activeElement === input, text = input.value;
+    input.remove();
+    if (!mine || shut) return;
+    field.focus({ preventScroll: true });
+    if (text) { field.value = text; field.dispatchEvent(new Event('input', { bubbles: true })); }
+  };
+  requestAnimationFrame(over);
+}
 function open(id, q) {
   leaveNear(false);
   const was = shut;
@@ -531,6 +548,7 @@ function open(id, q) {
   field.select();
   page.dirty();
   if (was) page.room();
+  if ((id != null || q != null) && document.activeElement !== field) holdKeys();
   // The list is seen first. What it is made of next is loaded after that.
   if (view) {
     if (id == null) view.update(node);

@@ -1713,7 +1713,7 @@ parts-takes-away-everything-over-it = Takes away everything over it
 parts-takes-away-everything-under-it = Takes away everything under it
 # The sound of recording tape.
 parts-tape = Tape
-parts-the-whole-song = The whole song
+parts-the-whole-song = Master
 parts-the-whole-song-onto-tape = The whole song onto tape
 parts-this-channel-has-all-the-effects = This channel has all the effects it can hold
 parts-this-one-is-heard-through-a = This one is heard through a speaker. They stand in front of that.
@@ -6027,6 +6027,10 @@ mixer-open-channel = { $name }, open its channel
 mixer-add-effect-to = Add an effect to { $name }
 # A clip of the song, taken along by the mouse or a finger: the bar it comes to, and its beat (5.3)
 hands-bar = Bar { $at }
+hands-clips = { $count ->
+    [one] { $count } clip
+   *[other] { $count } clips
+}
 hands-copy = Copy
 hands-cut = Cut
 hands-double = Duplicate

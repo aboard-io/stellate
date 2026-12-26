@@ -502,10 +502,11 @@ function keep(f) {
   const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
   const mine = !!on?.matches?.('.cell.full, .clip4') && on.getAttribute('aria-pressed') === 'true';
   const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]);
+  N.going();
   f();
   for (const e of all()) { const w = sc.find(x => x[0] === name(e)); if (w) { if (e.dataset.bars == null) e.scrollLeft = w[1]; e.scrollTop = w[2]; } }
   // (a clip that a key moved has another place, and so another name: the one that is chosen keeps the keyboard)
-  const clip = '.cell.full[aria-pressed=true], .clip4[aria-pressed=true]', now = mine && document.activeElement !== on && document.querySelector(clip);
+  const clip = '.cell.full[data-main], .clip4[data-main]', now = mine && document.activeElement !== on && document.querySelector(clip);
   if (now) return now.focus({ preventScroll: true });
   if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) e.focus({ preventScroll: true }); }
 }
