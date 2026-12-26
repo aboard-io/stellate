@@ -6,7 +6,9 @@
   python3 -I tools/listen/spread.py partials         long notes: how far each partial goes its own way (a tone stands still when they do not)
                                                      (either: names after it, for those alone)
   python3 -I tools/listen/spread.py slurs [WAV...]   how one note becomes the next under one bow: how long it takes, and how far the tone falls
-  python3 -I tools/listen/spread.py ours DIR...      those two for our own: held-NAME-KEY-*.wav (3 s), rep-NAME-KEY-*.wav (struck every .6 s from .05, held .3)
+  python3 -I tools/listen/spread.py starts [DIR...]  how unlike each other the starts of short tongued notes are: how soon they come, how bright, how loud
+  python3 -I tools/listen/spread.py ends [DIR...]    where the pitch of a brass note goes as it ends (DIR: rep-NAME-KEY-VEL-*.wav, as for ours)
+  python3 -I tools/listen/spread.py ours DIR...      comes and partials for our own: held-NAME-KEY-*.wav (3 s), rep-NAME-KEY-*.wav (struck every .6 s from .05, held .3)
   python3 -I tools/listen/spread.py file KEY WAV...  the same for our own sound: a WAV with one note played again and again
 Needs numpy and ffmpeg. The recordings are read where they lie and nothing of them is kept."""
 import glob, io, os, re, subprocess, sys, tempfile, zipfile
@@ -291,6 +293,75 @@ def slurs(*files):
             if len(g): print('%-10s %-20s %3d   %3.0f %3.0f %3.0f   %3d   %4.1f' % (name[:10], what, len(g), *np.percentile(g[:, 1], [25, 50, 75]), (g[:, 1] < 16).sum(), np.median(g[:, 2])), flush=True)
 
 
+def start(x):
+    """one short note's start: octaves of ms from 10 to 70 % of its body, and its first 50 ms against the body: top over bottom, and level (dB)"""
+    e = np.sqrt(np.convolve(x ** 2, np.ones(int(.008 * SR)) / int(.008 * SR), 'same')); body = np.percentile(e[:SR // 2], 85); on = int(np.argmax(e > .1 * body)); up = max(on + 1, int(np.argmax(e > .7 * body)))
+    a, b = x[on:on + int(.05 * SR)], x[on + int(.07 * SR):on + int(.25 * SR)]
+    if len(b) < .1 * SR: return None
+    def two(y):
+        P = np.abs(np.fft.rfft(y * np.hanning(len(y)), 8192)) ** 2; f = np.fft.rfftfreq(8192, 1 / SR)
+        return np.array([10 * np.log10(P[f > 2000].sum() / P[(f > 30) & (f <= 2000)].sum() + 1e-9), 10 * np.log10((y ** 2).mean() + 1e-12)])
+    return np.r_[np.log2((up - on) / SR * 1000), two(a) - two(b)]
+
+
+def struck(d):
+    """a folder of ours: each name's files, as (key, its strokes)"""
+    out = defaultdict(list)
+    for f in sorted(glob.glob(d + '/rep-*.wav')):
+        m = re.match(r'rep-(.*?)-(\d+)-', os.path.basename(f)); x = load(f)
+        out[m[1]].append((int(m[2]), [x[int((.05 + .6 * i) * SR):int((.65 + .6 * i) * SR)] for i in range(1, 10)]))
+    return out
+
+
+def starts(*folders):
+    print('%-22s   n  median ms  apart: octaves, top dB, level dB (sd within one phrase or key)' % '')
+    def show(name, groups):
+        G = [np.array([v for v in g if v is not None]) for g in groups]; G = [g for g in G if len(g) > 1]
+        if not G: return
+        d = np.concatenate([(g - g.mean(0)) * np.sqrt(len(g) / (len(g) - 1)) for g in G]); a = np.concatenate(G)
+        print('%-22s %3d  %6.0f     %5.2f %5.1f %5.1f' % (name[:22], len(a), 2 ** np.median(a[:, 0]), *d.std(0)), flush=True)
+    for z in () if folders else ('trumpet', 'trombone', 'french horn'):
+        show(z, [[start(np.append(np.zeros(200), x[a:b])) for a, b in N] for N, x in ((cut(x), x) for _, x in phil(z, 'phrase.*staccat')) if len(N) >= 5])
+    for d in folders:
+        for n, keys in struck(d).items(): show('ours ' + n, [[start(np.append(np.zeros(200), x)) for x in xs] for _, xs in keys])
+
+
+ENDS = (-80, -40, 0, 30, 60, 90)
+def end(x, key):
+    """cents a note has moved since 120 ms before it is 3 dB under its last fifth of a second, at ENDS (ms)"""
+    f0 = 440 * 2 ** ((key - 69) / 12); T = SR / f0; e = np.sqrt(np.convolve(x ** 2, np.ones(SR // 50) / (SR // 50), 'same')); loud = np.flatnonzero(e > .3 * np.percentile(e, 90))
+    if len(loud) < .15 * SR: return None
+    b = loud[-1]; at = np.flatnonzero(e[:b + 1] > .7 * np.median(e[max(0, b - SR // 5):b]))[-1]; n = int(max(2.5 * T, .025 * SR)); lags = np.arange(int(T * .9), int(T * 1.12) + 1)
+    def pitch(ms):
+        a = at + int(ms * SR / 1000) - n // 2
+        if a < 0 or a + n + lags[-1] >= len(x): return np.nan
+        y = x[a:a + n]; c = np.array([(y * x[a + l:a + l + n]).sum() / np.sqrt((y * y).sum() * (x[a + l:a + l + n] ** 2).sum() + 1e-20) for l in lags]); k = int(np.argmax(c))
+        if c[k] < .6: return np.nan
+        d = .5 * (c[k - 1] - c[k + 1]) / (c[k - 1] - 2 * c[k] + c[k + 1]) if 0 < k < len(c) - 1 else 0
+        return 1200 * np.log2(SR / (lags[k] + d) / f0)
+    return np.array([pitch(ms) for ms in ENDS]) - pitch(-120)
+
+
+def ends(*folders):
+    """the recordings: chromatic runs of long notes (Iowa); a file whose notes do not come out one a key is left out"""
+    print('%-22s   n ' % '' + ' '.join('%5d' % v for v in ENDS) + '  ms: cents since 120 ms before')
+    def show(name, notes):
+        v = [n for n in notes if n is not None]
+        if v: print('%-22s %3d ' % (name[:22], len(v)) + ' '.join('%5.0f' % c for c in np.nanmedian(np.array(v), 0)), flush=True)
+    number = lambda n: {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}[n[0]] - ('b' in n) + 12 * (int(n[-1]) + 1)
+    for z in () if folders else ('Tuba', 'TenorTrombone', 'Horn'):
+        for how in ('pp', 'mf', 'ff'):
+            got = []
+            for f in sorted(glob.glob(REF + '/winds-iowa/dynamics/%s.%s.*.aif*' % (z, how))):
+                m = re.search(r'\.([A-G]b?\d)([A-G]b?\d)?\.aif', f); lo = number(m[1]); hi = number(m[2] or m[1]); x = load(f)
+                e = np.sqrt(np.convolve(x ** 2, np.ones(SR // 20) / (SR // 20), 'same')); edge = np.flatnonzero(np.diff(np.r_[0, e > .03 * e.max(), 0].astype(int)))
+                notes = [(a, b) for a, b in zip(edge[::2], edge[1::2]) if b - a > .4 * SR]
+                if len(notes) == hi - lo + 1: got += [end(x[a:b + SR // 5], lo + i) for i, (a, b) in enumerate(notes)]
+            show(z + ' ' + how, got)
+    for d in folders:
+        for n, keys in struck(d).items(): show('ours ' + n, [end(x, k) for k, xs in keys for x in xs])
+
+
 def ours(*folders):
     for d in folders:
         on, own = defaultdict(list), defaultdict(list)
@@ -311,5 +382,5 @@ if __name__ == '__main__':
             v = held_one(x[N[0][0]:N[0][1]], f) if len(N) == 1 else None
             if v and len(v[0]) > 55: table('  held', [moves(*v)])
     elif what == 'ours': ours(*sys.argv[2:])
-    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials', 'slurs'): globals()[what](*sys.argv[2:])
+    elif what in ('strokes', 'phrases', 'held', 'comes', 'partials', 'slurs', 'starts', 'ends'): globals()[what](*sys.argv[2:])
     else: print(__doc__); sys.exit(1)

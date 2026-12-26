@@ -30,10 +30,22 @@ function heard(st, d1, d2) {
   }
   return false;
 }
+/** the LFOs of its sound, each of them ticked where it moves this control. Chosen, one starts to move it, or lets it go */
+function lfos(at) {
+  const to = at && A.destAt(at), tr = to && M.song.tracks[to.t]; if (!to || /^LFO/.test(to.id)) return [];
+  const own = { at: { track: to.t, pad: to.pad >= 0 ? to.pad : null } }, p = to.pad >= 0 ? tr.kit[to.pad] : tr.patch, u = A.modLo.unitOf({ dst: to.id });
+  return ['-', { head: msg('midi-knobs-moved-by') }, ...[2, 3, 12, 13].map((src, i) => {
+    const k = (p.mod || []).findIndex(r => r && r.src === src && M.destId(r.dst) === to.id && r.amt);
+    return { label: msg('moving-wave', { index: i + 1 }), on: k >= 0, go: () => {
+      if (k >= 0) C.exec('mod.remove', { k }, own); else C.exec('mod.wire', { src: 'LFO ' + (i + 1), dst: to.id, amt: u.unit === 'ct' ? u.unshow(10) : 25, lfo: {} }, own);
+      g.paint();
+    } };
+  })];
+}
 function dress(page) {
   g = page; M.onMidiIn = heard;
   addEventListener('contextmenu', e => { const k = slider(e.target); if (!k || e.target.closest('input')) return; const at = placeOf(k), own = [k.typed && !k.ariaDisabled && { label: msg('midi-knobs-type-a-value'), note: k.dataset.now, go: () => k.typed() }, k.back && { label: msg('midi-knobs-put-it-back'), go: () => k.back() }, k.open && { label: msg('midi-knobs-lay-out-its-settings'), go: () => k.open() }].filter(Boolean); if (!at && !own.length) return; e.preventDefault(); e.stopPropagation(); const cc = at ? ccOf(at) : -1;
-    P.menu(k, [{ head: at ? nameOf(at) : k.getAttribute('aria-label') }, ...own, at && own.length && '-', at && { label: cc < 0 ? msg('midi-knobs-follow-a-controller') : msg('midi-knobs-follow-another-controller'), note: 'MIDI', go: () => ask(at) }, cc >= 0 && { label: msg('midi-knobs-stop-following',{index:cc}), go: () => { C.exec('midi.learn', { at, cc: -1 }); g.say(msg('midi-knobs-follows-nothing',{knob:nameOf(at)})); g.paint(); } }], { label: msg('midi-knobs-midi') }); }, true);
+    P.menu(k, [{ head: at ? nameOf(at) : k.getAttribute('aria-label') }, ...own, ...lfos(at), at && own.length && '-', at && { label: cc < 0 ? msg('midi-knobs-follow-a-controller') : msg('midi-knobs-follow-another-controller'), note: 'MIDI', go: () => ask(at) }, cc >= 0 && { label: msg('midi-knobs-stop-following',{index:cc}), go: () => { C.exec('midi.learn', { at, cc: -1 }); g.say(msg('midi-knobs-follows-nothing',{knob:nameOf(at)})); g.paint(); } }], { label: msg('midi-knobs-midi') }); }, true);
   addEventListener('pointerdown', e => { if (!going || e.button) return; const k = slider(e.target), at = k && placeOf(k); if (at) ask(at); }, true);
   addEventListener('keydown', e => { if (e.key !== 'Escape' || !wait && !going) return; e.preventDefault(); e.stopPropagation(); teach(false); g.say(msg('midi-knobs-no-longer-teaching-knobs')); g.paint(); }, true);
 }

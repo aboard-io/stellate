@@ -87,7 +87,7 @@ A voice is chosen by a click on its name under **Blend**. A dashed box, such as 
 
 ## Making the point move
 
-A slow wave moves the point round and round at its own speed. A path is a list of places with a time between them, and the point follows it on each note.
+An LFO moves the point round and round at its own speed. A path is a list of places with a time between them, and the point follows it on each note.
 
 To make the point follow a path:
 
@@ -101,9 +101,9 @@ To make the point follow a path:
 6. Click **Hear it**.
    The point goes along the path while the note sounds.
 
-**Another walk** makes a new path by chance. **Goes round** repeats it, and **Smooth** rounds its corners. **Take the last** removes the last place. **Wave** under **Movement** adds a slow wave instead, and **What moves what** says what it moves and how far.
+**Another walk** makes a new path by chance. **Goes round** repeats it, and **Smooth** rounds its corners. **Take the last** removes the last place. **LFO** under **Movement** adds an LFO instead, and **What moves what** says what it moves and how far.
 
-[Modulation](modulation.md) describes the slow waves. In a script, [`cube.wander`](ref/cmd-op.md#cube-wander) makes a slow path of eight places around the point. This cell plays one chord while the point wanders.
+[Modulation](modulation.md) describes the LFOs. In a script, [`cube.wander`](ref/cmd-op.md#cube-wander) makes a slow path of eight places around the point. This cell plays one chord while the point wanders.
 
 ```spl
 let walk = slider("walk", "Number of the walk", 1, 50, 7)
@@ -212,7 +212,7 @@ Table: Other cubes
 
 | Cube | Where | What a point gives |
 | --- | --- | --- |
-| LFO | [The slow waves](modulation.md) | The shape of an LFO. |
+| LFO | [The LFOs](modulation.md) | The shape of an LFO. |
 | Rhythm | [`rhythm_read`](ref/lib-cube-rhythm.md) in a script | A bar of one drum. |
 
 In the rhythm cube, X is the number of hits, Y is the syncopation and Z turns the bar. One place always gives the same bar, and more hits leave the old ones where they are. The next cells play a kick from one place and a hat from another.

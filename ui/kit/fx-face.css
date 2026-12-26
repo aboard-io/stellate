@@ -23,6 +23,7 @@
 .ff.inline > .ff-head > :is(.ff-icon, h2) { display: none } .ff.inline .ff-head { padding-inline-start: 6px } .picbox:empty { display: none }
 .ff.inline .ff-seg button { padding: 0 6px }
 .ff.inline[data-more] .ff-body { flex-direction: column } .ff.inline .ff-more { flex: none; border: 0 } .ff.inline .ff-pic { flex: none; height: 252px }
+.ff-head.shuts { cursor: pointer }
 .ff-head { flex: none; display: flex; align-items: center; gap: 6px; padding: 12px 12px 6px 18px; min-height: 60px }
 .ff-head h2 { margin: 0 6px 0 3px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap }
 .ff-icon { color: var(--f); --accent: var(--f); flex: none }

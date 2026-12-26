@@ -141,6 +141,29 @@ function measureCents(buf, start, len, midiNote, mult = 1) {
   return { cents: bestC, mag: bestM };
 }
 
+// How far the wheel at its top moves the spectrum of a short stroke, in cents: the shift at which bent and plain lie closest
+function moved(note) {
+  const len = 1920, at = i => 200 * 2 ** (i / 100), heard = bent => {
+    const sum = new Float64Array(500);
+    for (let k = 0; k < 4; k++) {
+      resetVoice();
+      if (bent) ev(0xE0, 127, 127);
+      ev(0x90, note, 90);
+      const w = render(len / BLK).map((v, i) => v * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (len - 1))));
+      for (let i = 0; i < sum.length; i++) sum[i] += dftMag(w, at(i)) ** 2;
+    }
+    return sum.map(x => 10 * Math.log10(x + 1e-20));
+  };
+  const plain = heard(false), bent = heard(true);
+  let least = Infinity, by = 0;
+  for (let d = -20; d <= 40; d++) {
+    let off = 0;
+    for (let i = 20; i < 460; i++) off += Math.abs(plain[i] - bent[i + d]);
+    if (off < least) { least = off; by = d; }
+  }
+  return by * 12;
+}
+
 // Check for strong sub-fundamental foldback aliasing at high note (C7 = 96, f0 = 2093 Hz)
 function aliasRatioDb(buf, midiNote, mult) {
   const f0 = 440 * Math.pow(2, (midiNote - 69) / 12) * mult;
@@ -278,8 +301,8 @@ for (const e of switched) {
     return rmsDb(b, b.length - 2048, b.length);
   };
   let dryTailDb = tail(false), susTailDb = tail(true);
-  // (of two strokes by a player one is the harder: where the pedal seems to have taken something away, it is the mean of twelve that says)
-  if (patch.player > 0 && susTailDb < dryTailDb - 0.5) for (let i = 1; i < 12; i++) { dryTailDb += (tail(false) - dryTailDb) / (i + 1); susTailDb += (tail(true) - susTailDb) / (i + 1); }
+  // (of two strokes by a player one is the harder, and a bird or a sea may be between two calls or two waves: where the pedal seems to have taken something away, it is the mean of twelve that says)
+  if ((patch.player > 0 || NO_PITCH.includes(e.prog)) && susTailDb < dryTailDb - 0.5) for (let i = 1; i < 12; i++) { dryTailDb += (tail(false) - dryTailDb) / (i + 1); susTailDb += (tail(true) - susTailDb) / (i + 1); }
   // (seashore: two seas are never the same, and a wave outlasts the key by seconds either way)
   // Percussive short-decay / undamped bells (13, 14, 112, 118) ring/decay naturally with tiny strike RNG; sustained sounds hold clearly
   const freeRing = [9, 12, 13, 14, 108, 112, 113, 115, 116, 117, 118, ...NO_PITCH].includes(e.prog);
@@ -298,10 +321,13 @@ for (const e of switched) {
     ev(0x90, tuneNote, 90);
     return 200 + heard(tuneNote + 2, measureCents(render(144), 4096, 12288, tuneNote + 2, mult).cents, true) - cents;
   };
-  let bendDelta = bent();
+  // (a woodblock is 24 dB down before that window opens, on two modes 130 cents apart, and either may be the louder: how far the whole of
+  // its first 40 ms has moved says how far it bent)
+  const over = HEARD[e.prog] < 0.1;
+  let bendDelta = over ? moved(tuneNote) : bent();
   const minBend = 150; // (every horn's bend is its tubing now: docs/WIND.md 16)
   // (a short stroke by a player is measured on what little rings, and no two are alike: the middle one of nine says)
-  if (pitched && patch.player > 0 && bendDelta < minBend) bendDelta = [bendDelta, ...Array.from({ length: 8 }, bent)].sort((a, b) => a - b)[4];
+  if (pitched && !over && patch.player > 0 && bendDelta < minBend) bendDelta = [bendDelta, ...Array.from({ length: 8 }, bent)].sort((a, b) => a - b)[4];
   if (pitched && bendDelta < minBend) failures.push(`prog ${e.prog} (${e.name}): pitch bend delta ${bendDelta.toFixed(1)}c < ${minBend}c`);
 
   // Mod wheel (CC 1)

@@ -199,6 +199,8 @@ const SINGKEY = { 'voice.len': 'TRACT LENGTH', 'voice.rd': 'RD', 'voice.effort':
   'voice.wharm': 'WHISTLE N', 'voice.just': 'PURE', 'voice.scatter': 'SCATTER', 'voice.spread': 'SPREAD', 'voice.blend': 'BLEND', 'voice.stage': 'STAGE' };
 const OPN = 'ABCD';
 /** @type {Record<string, string>} */
+const LFOKEY = { rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE' };
+/** @type {Record<string, string>} */
 const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
 /** @type {(cmd: string, a?: CommandArgs) => ModDest | null} */
 A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
@@ -224,15 +226,28 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (VIDKEY[cmd]) id = 'VID ' + ((a.ch != null ? a.ch | 0 : ((window.S88App.vidSel && window.S88App.vidSel()) | 0)) + 1) + ' ' + VIDKEY[cmd]; // (the picture's: MODULATE from VID's controls, Paul's "same idea")
   return id && M.destOf(id) ? { id, t } : null;
 };
+/** the setting at a place in the song, as a route names it: a sound's, a drum's of a kit, an effect's, the track's own. null: no route
+ *  can move it. pad: the drum whose routes they are, or -1
+ *  @type {(at: string) => {id: string, t: number, pad: number} | null} */
+A.destAt = at => {
+  const m = /^tracks\.(\d+)\.(.+)$/.exec(String(at || '')), t = m ? +m[1] : -1, tr = m && M.song?.tracks[t];
+  if (!m || !tr || tr.mode === 4) return null;
+  const kit = /^kit\.(\d+)\.(.+)$/.exec(m[2]), own = kit ? 'patch.' + kit[2] : m[2], pad = kit ? +kit[1] : tr.mode === 3 ? U.pad : -1;
+  /** @type {(re: RegExp) => string[]} */
+  const has = re => { const q = re.exec(own); return q ? q.slice(1) : []; };
+  const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [lfo, what] = has(/^patch\.lfo\.(\d)\.(\w+)$/);
+  const [key] = has(/^patch\.(\w+)$/), [slot, k] = has(/^inserts\.(\d+)\.p\.(\d+)$/), [mix] = has(/^inserts\.(\d+)\.mix$/), [send] = has(/^sends\.(\d)$/);
+  const id = opKey ? OPKEY[opKey] && `OP ${OPN[+op]} ${OPKEY[opKey]}` : step ? `OP ${OPN[+env]} ENV ${step.toUpperCase()}`
+    : what ? LFOKEY[what] && `LFO ${+lfo + 1} ${LFOKEY[what]}` : key ? PATCHKEY[key] : k ? `INSERT ${+slot + 1} P${+k + 1}` : mix ? `INSERT ${+mix + 1} MIX`
+    : send ? 'SEND ' + 'ABC'[+send] : { level: 'LEVEL', pan: 'PAN' }[own];
+  return id && M.destOf(id) ? { id, t, pad } : null;
+};
 /** what moves the setting at a place in the song, for its control to show: [{by: -1..1 of its length, name}]
  *  @type {(at: string) => {by: number, name: string}[]} */
 A.movedAt = at => {
-  const m = /^tracks\.(\d+)\.(?:(patch)\.)?(?:ops\.(\d)\.)?(\w+)(?:\.(\d))?$/.exec(String(at || '')), tr = m && M.song?.tracks[+m[1]];
-  if (!m || !tr?.patch?.mod?.length) return [];
-  const [, , patch, op, key, n] = m;
-  const id = op != null ? OPKEY[key] && 'OP ' + OPN[+op] + ' ' + OPKEY[key] : patch ? PATCHKEY[key] : key === 'sends' ? 'SEND ' + 'ABC'[+(n || 0)] : { level: 'LEVEL', pan: 'PAN' }[key];
-  if (!id) return [];
-  return tr.patch.mod.filter((/** @type {any} */ r) => r && r.amt && r.src > 0 && dstId(r) === id).map((/** @type {any} */ r) => ({ by: r.amt / 100, name: String(r.src) }));
+  const to = A.destAt(at), tr = to && M.song.tracks[to.t], p = tr && (to.pad >= 0 ? tr.kit?.[to.pad] : tr.patch), id = to?.id;
+  if (!p?.mod?.length) return [];
+  return p.mod.filter((/** @type {any} */ r) => r && r.amt && r.src > 0 && dstId(r) === id).map((/** @type {any} */ r) => ({ by: r.amt / 100, name: String(r.src) }));
 };
 /** @type {Record<string, string>} */
 const KEY_OF_DEST = Object.fromEntries(Object.entries(OPKEY).map(([k, v]) => [v, k]));

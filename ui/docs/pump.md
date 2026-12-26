@@ -80,7 +80,7 @@ Table: Presets of Pump
 To let something else move a setting of Pump:
 
 1. Open Pump, and click the name under the setting, such as **Depth**.
-2. Under **Move this**, choose what moves it, such as **Wave 1**.
+2. Under **Move this**, choose what moves it, such as **LFO 1**.
    A box asks how far it reaches.
 3. Drag **How far**.
    A gray band in the picture shows where the setting can go.

@@ -401,9 +401,9 @@ function padEffect(t, pad) {
   const a = { t, pad }, P = fxAt(a), x = deep(S(), P), c = color(t), name = padsOf(cur())[pad], id = 'padfx' + t;
   if (!x || x.type === 'OFF') return { w: [2, 2, 2], el: h('button', { type: 'button', class: 'g-add', 'data-k': 'addpadfx', onclick: e => menu(e.currentTarget, GOOD.flatMap(([g, l]) => [{ head: g }, ...l.filter(n => M.INSERT_TYPES.some(y => y.name === n)).map(n => ({ label: nice(n), go: () => act('insert.add', { ...a, type: n }) }))]), { label: msg('daw-effects') }) }, icon('plus', 22), msg('daw-an-effect-on', { name })) };
   const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0;
-  if (x.type === 'SURGICAL EQ') return { id, w: [3, 3, 5], el: Face.strip(fxHost(a, c)) };
-  return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 78, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...T.params.map((q, k) => M.insertUses(x, q.id) && paramKnob(P.concat('p', k), ...inUnits(x, q, k, { set: (value, m) => act('insert.param', { ...a, slot: 0, k, value }, m) }))), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, slot: 0, value }, m) })] }],
-    acts: [Z.lamp(on ? msg('daw-on') : msg('daw-off'), on, Z.LIGHT.in, { 'aria-label': msg('daw-effect-switch-on-track', { effect: nice(x.type), track: name }), onclick: () => act('insert.bypass', { ...a, slot: 0 }) }), h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('daw-remove', { name: nice(x.type) }), onclick: () => act('insert.remove', { ...a, slot: 0 }) }, icon('close', 15))] };
+  if (x.type === 'SURGICAL EQ') return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools({ ...a, slot: 0 }, x, id, nice(x.type)) }) };
+  return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 66, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...T.params.map((q, k) => M.insertUses(x, q.id) && paramKnob(P.concat('p', k), ...inUnits(x, q, k, { set: (value, m) => act('insert.param', { ...a, slot: 0, k, value }, m) }))), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, slot: 0, value }, m) })] }],
+    acts: fxTools({ ...a, slot: 0 }, x, id, nice(x.type)) };
 }
 /** the effects there are, by what they do, and then all the others: the one that is chosen goes to the end of the chain of a track {t} or a group {g} */
 function effectMenu(el, at, add = (name, group) => { if (addEffect(at, name, group)) paint(); }) {
@@ -424,16 +424,21 @@ function inUnits(x, q, k, o) {
   if (!real || real.scale === 'plain') return [q, o];
   return [{ ...q, label: real.label }, { ...o, about: real.tip || undefined, format: v => Face.valueOf(real, v, nice), parse: text => Face.typed(real, text) }];
 }
-/** one effect of a track, a drum or a group as a card. more: its menu, in place of a button that takes it out */
-function fxCard(at, x, more) {
+/** one effect of a track, a drum or a group as a card. moves: { first, last, by(-1 or 1) } where it stands among others */
+function fxCard(at, x, moves) {
   const path = fxAt(at), c = at.t != null ? color(at.t) : '#555a60', id = 'fx' + (at.t ?? 'g' + at.g) + '.' + at.slot, name = fxName(x);
-  if (onFace(x)) return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(at, c), more }) };
-  const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, mode = modeOf(path, x), side = more && at.t != null ? window.S88DawMixing(LENT).listens(at, x) : [];
-  return { id, name, off: !on, actsW: 78 + (mode ? 142 : 0), last: 1,
+  const tools = fxTools(at, x, id, name, moves);
+  if (onFace(x)) return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(at, c), tools }) };
+  const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, mode = modeOf(path, x), side = moves && at.t != null ? window.S88DawMixing(LENT).listens(at, x) : [];
+  return { id, name, off: !on, actsW: tools.length * 33 + (mode ? 142 : 0), last: 1,
     sections: [{ w: [3, 3, 6], body: () => fxPic(at, c), list: [...T.params.map((q, j) => M.insertUses(x, q.id) && paramKnob(path.concat('p', j), ...inUnits(x, q, j))), ...side, K(msg('daw-amount'), path.concat('mix'), { def: T.mix ?? 100, color: c, about: msg('daw-how-much-of-it-you-hear') })] }],
-    acts: [mode, Z.lamp(on ? msg('daw-on') : msg('daw-off'), on, Z.LIGHT.in, { 'aria-label': msg('daw-effect-switch', { effect: name }), onclick: () => act('insert.bypass', at) }),
-      more ? h('button', { type: 'button', class: 'pl-b pl-q', 'aria-haspopup': 'menu', 'data-k': id + '.menu', 'aria-label': msg('daw-menu-for', { name }), onclick: e => more(e.currentTarget) }, icon('more', 16))
-        : h('button', { type: 'button', class: 'pl-b pl-q', 'aria-label': msg('daw-remove', { name }), onclick: () => act('insert.remove', at) }, icon('close', 15))] };
+    acts: [mode, ...tools] };
+}
+/** on or off, earlier, later, out: an effect's four signs. On a phone what is earlier is above */
+function fxTools(at, x, id, name, moves) {
+  return window.S88Plain.tools({ id, name, on: x.on !== 0, down: innerWidth <= 640, first: moves?.first, last: moves?.last,
+    power: () => act('insert.bypass', at), remove: () => act('insert.remove', at),
+    ...(moves && { earlier: () => moves.by(-1), later: () => moves.by(1) }) });
 }
 function effects() {
   const t = U.t, ins = cur().inserts || [], out = [Z.eq(t), ...ins.map((x, slot) => x && x.type !== 'OFF' && fxCard({ t, slot }, x)).filter(Boolean)];

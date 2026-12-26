@@ -12,9 +12,9 @@ For a movement that is part of the sound and repeats whatever the notes are, use
 
 ## Lines along the song
 
-The curve in the head of a track shows what moves its sound: its lines and its waves. Each has a row under the track, on the bars of the song. The curve has the colour of the track when something moves.
+The curve in the head of a track shows what moves its sound: its lines and its LFOs. Each has a row under the track, on the bars of the song. The curve has the colour of the track when something moves.
 
-![A line under the track of a bass: 1 shows what moves the track, 2 adds a line or a wave, 3 the control that the line moves, 4 the menu of the line, 5 a point](img/automation-lanes.png)
+![A line under the track of a bass: 1 shows what moves the track, 2 adds a line or an LFO, 3 the control that the line moves, 4 the menu of the line, 5 a point](img/automation-lanes.png)
 
 A line has points at bars. The control moves in a straight line from one point to the next, and keeps its value after the last one. The left side of the picture is the start of the song.
 
@@ -66,22 +66,22 @@ A drum has lines for **Level**, **Pan**, its sends, **Tune**, **Bright**, **Leng
 
 The arrow beside **Add automation** hides the lines of that track or drum. The curve at the top left of the song hides every line, and shows them again. On a phone, this is **All automation** in the menu of lanes. A hidden line still plays, and its curve keeps the colour of the track.
 
-## Adding a wave
+## Adding an LFO
 
-A sound can also have waves. A wave repeats, and does not follow the form of the song.
+A sound can also have LFOs. An LFO is a slow wave that repeats, and does not follow the form of the song.
 
 To make a sound go from side to side:
 
 1. Click the name of the track.
 2. Click the curve in the head of the track, or press A.
-3. Choose **A wave that keeps it moving…**.
-   When the track has a line or a wave already, this is in the menu of **Add automation** under it.
+3. Choose **Add an LFO…**.
+   When the track has a line or an LFO already, this is in the menu of **Add automation** under it.
 4. Choose **Pan**.
-   A wave appears under the track, on the same bars.
-5. Click the three dots of the wave, and choose a length under **In time**, such as 1 bar.
-   The wave now takes one bar.
+   The LFO appears under the track, on the same bars.
+5. Click the three dots of the LFO, and choose a length under **In time**, such as 1 bar.
+   The LFO now takes one bar.
 
-[Modulation](modulation.md) describes the waves and everything else that moves a sound.
+[Modulation](modulation.md) describes the LFOs and everything else that moves a sound.
 
 ## Pattern lanes
 
@@ -238,7 +238,7 @@ Table: Commands for song lanes
 
 ## Related topics
 
-- [Modulation](modulation.md) moves a control with waves and envelopes.
+- [Modulation](modulation.md) moves a control with LFOs and envelopes.
 - [Mixing](mixing.md) describes the controls of the mix.
 - [Arranging a song](timeline.md) describes the parts and the tempo.
 - [Commands for automation](ref/cmd-automation.md) lists every command for both kinds of lane.

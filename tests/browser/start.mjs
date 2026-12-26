@@ -74,7 +74,7 @@ try {
   await card.locator('[data-k=tshow]').click();
   await p.locator('.draw [data-k=sound]').click();
   await p.getByPlaceholder('Search sounds, effects, songs').fill('String');
-  const variant=async name=>{await p.locator('.finder .row').filter({hasText:name}).first().click();await p.locator('.finder [data-k=use]').first().click()};
+  const variant=async name=>{await p.locator('.finder .row').filter({hasText:name}).first().click()};
   await variant('String section, cube');
   await p.waitForTimeout(900);
   assert.equal(await card.locator('h3').innerText(),'Choose the strings');

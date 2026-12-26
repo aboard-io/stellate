@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 9197,
+ "count": 9199,
  "strings": [
   {
    "id": "001698d357",
@@ -308,6 +308,13 @@
    "text": "Five steps are whole and two are half. The half steps tell the ear where it is.",
    "at": [
     "studios/pitch-seven:12 ringing_bars(recap)"
+   ]
+  },
+  {
+   "id": "013c1006d7",
+   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Rave chord stab and press it to put it on Keys. A stab is a short, sharp chord.",
+   "at": [
+    "tutorials/bigger:48 map:ask"
    ]
   },
   {
@@ -1197,7 +1204,7 @@
    "id": "050ac389c8",
    "text": "A voice turning through its vowels, with an echo.",
    "at": [
-    "presets/voice:68 map:about"
+    "presets/voice:74 map:about"
    ]
   },
   {
@@ -1515,6 +1522,13 @@
    "max": 40
   },
   {
+   "id": "064c4c2a85",
+   "text": "Press Show me to open the devices of Bass. Press Replace and search for Acid bass. Press it to put it on Bass.",
+   "at": [
+    "tutorials/acid:53 map:ask"
+   ]
+  },
+  {
    "id": "0657c97057",
    "text": "Now a part of it is yours, and the rest is still the dice.",
    "at": [
@@ -1735,6 +1749,13 @@
    "text": "The bridge has other notes, and now another sound as well. When the bass is back, so is home.",
    "at": [
     "studios/form-again:15 layering(recap)"
+   ]
+  },
+  {
+   "id": "0739e47a0e",
+   "text": "Six men on one tune, as a crew sings; from two notes on they share the chord.",
+   "at": [
+    "presets/voice:286 map:about"
    ]
   },
   {
@@ -2147,13 +2168,6 @@
     "theory/kpanlogo-bell:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "08ce9a1307",
-   "text": "Tenors and basses in unison, as in plainchant.",
-   "at": [
-    "presets/voice:405 map:about"
-   ]
   },
   {
    "id": "08dd7e0d5a",
@@ -4537,6 +4551,13 @@
    ]
   },
   {
+   "id": "118b145495",
+   "text": "The same woman in her high notes; type the words.",
+   "at": [
+    "presets/voice:63 map:about"
+   ]
+  },
+  {
    "id": "118de3988f",
    "text": "Cutoff",
    "at": [
@@ -4909,7 +4930,7 @@
    "id": "1323c16f90",
    "text": "Reads the words on one flat note.",
    "at": [
-    "presets/voice:518 map:about"
+    "presets/voice:517 map:about"
    ]
   },
   {
@@ -5507,6 +5528,13 @@
     "racks/silverfish-square:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "1587cc48cd",
+   "text": "One man, free and close, before the others answer.",
+   "at": [
+    "presets/voice:432 map:about"
+   ]
   },
   {
    "id": "159c30d169",
@@ -7168,7 +7196,7 @@
    "text": "A choir's spectrum laid over a saw.",
    "at": [
     "presets/kinds:136 map:about",
-    "presets/voice:354 map:about"
+    "presets/voice:367 map:about"
    ]
   },
   {
@@ -7431,13 +7459,6 @@
    "text": "A solid body, clean through its pickup, with no amplifier.",
    "at": [
     "presets/guitar:316 map:about"
-   ]
-  },
-  {
-   "id": "1d945eee7a",
-   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Rave chord stab, choose it and press Use on Keys. A stab is a short, sharp chord.",
-   "at": [
-    "tutorials/bigger:48 map:ask"
    ]
   },
   {
@@ -13323,13 +13344,6 @@
    ]
   },
   {
-   "id": "3313f8c924",
-   "text": "Press Show me to open the devices of Keys. Press Replace and search for Electric guitar, model. Choose it and press Use on Keys.",
-   "at": [
-    "tutorials/rock:53 map:ask"
-   ]
-  },
-  {
    "id": "331ee533f4",
    "text": "Fat supersaw analog, FM punch.",
    "at": [
@@ -13433,13 +13447,6 @@
    "text": "WEST 296 BANDS",
    "at": [
     "libraries/west200-shapers:130 @module"
-   ]
-  },
-  {
-   "id": "3376fc8f35",
-   "text": "A choir in open harmony, spread across the room.",
-   "at": [
-    "presets/voice:285 map:about"
    ]
   },
   {
@@ -13587,13 +13594,6 @@
     "theory/samba:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "340151b5af",
-   "text": "Three bass singers together; type the words.",
-   "at": [
-    "presets/voice:301 map:about"
-   ]
   },
   {
    "id": "3408e54805",
@@ -14030,6 +14030,13 @@
    "text": "Start high, and go lower with every note.",
    "at": [
     "studios/melody-contour:16 shaping(ask)"
+   ]
+  },
+  {
+   "id": "35a49e706b",
+   "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Club kit. Press it to put it on Drums.",
+   "at": [
+    "tutorials/acid:18 map:ask"
    ]
   },
   {
@@ -15647,6 +15654,13 @@
    ]
   },
   {
+   "id": "3b2f89a39a",
+   "text": "Six men who add a fifth over every note and a fourth under it; type the words.",
+   "at": [
+    "presets/voice:245 map:about"
+   ]
+  },
+  {
    "id": "3b38f377ce",
    "text": "Do not wait",
    "at": [
@@ -15881,6 +15895,13 @@
    ]
   },
   {
+   "id": "3c1a158b62",
+   "text": "Press Show me to open the devices of Keys. Press Replace and search for Electric guitar, model. Press it to put it on Keys.",
+   "at": [
+    "tutorials/rock:53 map:ask"
+   ]
+  },
+  {
    "id": "3c1c8b6b32",
    "text": "Measure each peak before it reaches the output so the gain can fall in time.",
    "at": [
@@ -15944,7 +15965,7 @@
    "id": "3c472472d5",
    "text": "Eight singers on aah, each a little off the others; men low on the keyboard, women high.",
    "at": [
-    "presets/voice:267 map:about"
+    "presets/voice:257 map:about"
    ]
   },
   {
@@ -16485,7 +16506,7 @@
    "id": "3e7ce00666",
    "text": "A choir on ooh as a cube of waves, dark and round.",
    "at": [
-    "presets/voice:133 map:about"
+    "presets/voice:139 map:about"
    ]
   },
   {
@@ -16920,13 +16941,6 @@
    "text": "Hold a note and listen to a single steady pitch.",
    "at": [
     "voices/sine:1 header"
-   ]
-  },
-  {
-   "id": "408fba4204",
-   "text": "Press Show me, then Replace. Search for String quartet and choose String quartet, model. Press Use on Lead.",
-   "at": [
-    "tutorials/minuet:54 map:ask"
    ]
   },
   {
@@ -18034,7 +18048,7 @@
    "id": "44e64c406c",
    "text": "A voice squeezed through a speech coder, buzzing.",
    "at": [
-    "presets/voice:484 map:about"
+    "presets/voice:483 map:about"
    ]
   },
   {
@@ -18283,6 +18297,13 @@
    "text": "Listen for the strings that rush in at the end of every line, and for a lowered second that makes each ending heavier",
    "at": [
     "genres/arabesque:5 map:about"
+   ]
+  },
+  {
+   "id": "45e6cbbd4d",
+   "text": "Press Show me, then Replace. Search for String quartet and press String quartet, model, to put it on Lead.",
+   "at": [
+    "tutorials/minuet:54 map:ask"
    ]
   },
   {
@@ -19409,13 +19430,6 @@
    ]
   },
   {
-   "id": "4a87680a32",
-   "text": "Press Show me to open the devices of Bass. Press Replace and search for Picked bass, model. Choose it and press Use on Bass.",
-   "at": [
-    "tutorials/rock:67 map:ask"
-   ]
-  },
-  {
    "id": "4a8a54fe9a",
    "text": "Towers",
    "at": [
@@ -20098,6 +20112,13 @@
     "racks/hundred-uplink:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4d49e2e637",
+   "text": "A woman, learned from a real voice, in her low notes; type the words.",
+   "at": [
+    "presets/voice:52 map:about"
+   ]
   },
   {
    "id": "4d5dd2cdc7",
@@ -21308,6 +21329,13 @@
    ]
   },
   {
+   "id": "51cd3aab21",
+   "text": "Press Show me, then Replace. Search for Cello and press Cello, model, to put it on Bass.",
+   "at": [
+    "tutorials/minuet:69 map:ask"
+   ]
+  },
+  {
    "id": "51d062b16b",
    "text": "A slow cloud that grows behind the note.",
    "at": [
@@ -21742,6 +21770,13 @@
    "text": "Light hammers on steel courses.",
    "at": [
     "presets/kinds:716 map:about"
+   ]
+  },
+  {
+   "id": "535e21bba5",
+   "text": "Five men on one low held line.",
+   "at": [
+    "presets/voice:385 map:about"
    ]
   },
   {
@@ -23581,7 +23616,7 @@
    "id": "5ab17a0ec9",
    "text": "A recorded choir on aah and ooh.",
    "at": [
-    "presets/voice:317 map:about"
+    "presets/voice:330 map:about"
    ]
   },
   {
@@ -24411,7 +24446,7 @@
    "id": "5d7c24d6f1",
    "text": "Several synthesised singers on one vowel.",
    "at": [
-    "presets/voice:337 map:about"
+    "presets/voice:350 map:about"
    ]
   },
   {
@@ -24533,7 +24568,7 @@
    "id": "5de671d341",
    "text": "A recorded choir cut into small grains and scattered.",
    "at": [
-    "presets/voice:189 map:about"
+    "presets/voice:195 map:about"
    ]
   },
   {
@@ -24682,13 +24717,6 @@
    "max": 40
   },
   {
-   "id": "5e9f4ef143",
-   "text": "Low men's voices, slow in and slow out, for one held line.",
-   "at": [
-    "presets/voice:372 map:about"
-   ]
-  },
-  {
    "id": "5ea14a3659",
    "text": "CABINET 903A NOISE",
    "at": [
@@ -24706,7 +24734,7 @@
    "id": "5eaa9dba0f",
    "text": "A recorded choir taken apart into sine waves and put together again.",
    "at": [
-    "presets/voice:156 map:about"
+    "presets/voice:162 map:about"
    ]
   },
   {
@@ -25999,13 +26027,6 @@
    "max": 180
   },
   {
-   "id": "6317d01574",
-   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Harpsichord and choose Harpsichord, model. Press Use on Keys.",
-   "at": [
-    "tutorials/minuet:32 map:ask"
-   ]
-  },
-  {
    "id": "631af36503",
    "text": "A bow on the edge of a steel plate.",
    "at": [
@@ -26096,7 +26117,7 @@
    "id": "6355badd82",
    "text": "A held low voice over a recorded church organ.",
    "at": [
-    "presets/voice:388 map:about"
+    "presets/voice:396 map:about"
    ]
   },
   {
@@ -26216,7 +26237,7 @@
    "id": "63f5d31a64",
    "text": "A choir on aah as a cube of waves.",
    "at": [
-    "presets/voice:110 map:about"
+    "presets/voice:116 map:about"
    ]
   },
   {
@@ -26490,6 +26511,13 @@
     "libraries/studios:169 map:hint"
    ],
    "max": 160
+  },
+  {
+   "id": "64f7456024",
+   "text": "One man, who sings the words you type; a genre whose singer is a woman gives the part to her.",
+   "at": [
+    "presets/voice:28 map:about"
+   ]
   },
   {
    "id": "64f947336b",
@@ -28476,13 +28504,6 @@
    ]
   },
   {
-   "id": "6c0500ff04",
-   "text": "One soprano; type the words.",
-   "at": [
-    "presets/voice:57 map:about"
-   ]
-  },
-  {
    "id": "6c0797babb",
    "text": "Grains",
    "at": [
@@ -28732,6 +28753,13 @@
    "text": "Follow each of the four bells. Look at its line and listen for it.",
    "at": [
     "studios/chance-bells:14 trying(ask)"
+   ]
+  },
+  {
+   "id": "6d22587110",
+   "text": "Eight men and women on one tune, the men an octave under; from two notes on they share the chord.",
+   "at": [
+    "presets/voice:308 map:about"
    ]
   },
   {
@@ -30473,13 +30501,6 @@
    "max": 180
   },
   {
-   "id": "7345b1ff10",
-   "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Club kit. Choose it and press Use on Drums.",
-   "at": [
-    "tutorials/acid:18 map:ask"
-   ]
-  },
-  {
    "id": "7356f1fee0",
    "text": "Put the player where you want. Change two things.",
    "at": [
@@ -30725,13 +30746,6 @@
    "text": "Hear the extra note in V7. Follow it down as the chord changes.",
    "at": [
     "courses/harmony:140 card(text)"
-   ]
-  },
-  {
-   "id": "743fc15240",
-   "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Room kit, model. Choose it and press Use on Drums.",
-   "at": [
-    "tutorials/rock:18 map:ask"
    ]
   },
   {
@@ -31246,7 +31260,7 @@
    "id": "765c269bf7",
    "text": "A vowel from trains of short pulses, near an old speech chip.",
    "at": [
-    "presets/voice:98 map:about"
+    "presets/voice:104 map:about"
    ]
   },
   {
@@ -31829,13 +31843,6 @@
    "text": "EURO CHASER",
    "at": [
     "libraries/euro-sound:163 @module"
-   ]
-  },
-  {
-   "id": "78adfe2435",
-   "text": "Two basses for the slow second line of organum.",
-   "at": [
-    "presets/voice:422 map:about"
    ]
   },
   {
@@ -33050,13 +33057,6 @@
    ]
   },
   {
-   "id": "7d61609f0d",
-   "text": "Three altos in harmony; type the words.",
-   "at": [
-    "presets/voice:217 map:about"
-   ]
-  },
-  {
    "id": "7d64ee5f00",
    "text": "DAMPING",
    "at": [
@@ -33104,6 +33104,13 @@
    "text": "Tap when it gets quicker.",
    "at": [
     "studios/form-alap:15 tapping_starts(ask)"
+   ]
+  },
+  {
+   "id": "7d89cc70e1",
+   "text": "Two men for the slow second line of organum.",
+   "at": [
+    "presets/voice:421 map:about"
    ]
   },
   {
@@ -34798,13 +34805,6 @@
    "text": "Cut it",
    "at": [
     "studios/tape:32 tapestep(goal)"
-   ]
-  },
-  {
-   "id": "83f8fa4cad",
-   "text": "One woman, learned from a real voice; type the words.",
-   "at": [
-    "presets/voice:23 map:about"
    ]
   },
   {
@@ -39029,13 +39029,6 @@
    "max": 180
   },
   {
-   "id": "934809ab6a",
-   "text": "One alto; type the words.",
-   "at": [
-    "presets/voice:46 map:about"
-   ]
-  },
-  {
    "id": "934da1c517",
    "text": "Reed recording contour, vocal formant chest.",
    "at": [
@@ -41063,13 +41056,6 @@
    ]
   },
   {
-   "id": "9a54f180f7",
-   "text": "Two tenors, the second in harmony; type the words.",
-   "at": [
-    "presets/voice:206 map:about"
-   ]
-  },
-  {
    "id": "9a5fc05a26",
    "text": "Go round the fifths",
    "at": [
@@ -41118,13 +41104,6 @@
    "text": "EURO LOW PASS GATE",
    "at": [
     "libraries/euro-shapers:61 @module"
-   ]
-  },
-  {
-   "id": "9a9070dd18",
-   "text": "A choir that adds a fifth to every note; type the words.",
-   "at": [
-    "presets/voice:250 map:about"
    ]
   },
   {
@@ -41967,13 +41946,6 @@
    ]
   },
   {
-   "id": "9e3acbb77d",
-   "text": "Four sopranos in harmony over a recorded choir; type the words.",
-   "at": [
-    "presets/voice:233 map:about"
-   ]
-  },
-  {
    "id": "9e41d67ba5",
    "text": "EAST COAST: ",
    "at": [
@@ -42656,7 +42628,7 @@
    "id": "a0c3914ac4",
    "text": "Reads the words in a thin, synthetic voice.",
    "at": [
-    "presets/voice:507 map:about"
+    "presets/voice:506 map:about"
    ]
   },
   {
@@ -43539,13 +43511,6 @@
    "text": "The ratio between the two sines decides which overtones appear. Whole numbers are harmonic. The rest are bells.",
    "at": [
     "studios/west-coast:38 step(recap)"
-   ]
-  },
-  {
-   "id": "a421a2c043",
-   "text": "One man's voice, free and close, before the others answer.",
-   "at": [
-    "presets/voice:433 map:about"
    ]
   },
   {
@@ -45429,6 +45394,13 @@
     "racks/silverfish-climb:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ab9b7ebb3e",
+   "text": "Eight men and women in open harmony, spread across the room.",
+   "at": [
+    "presets/voice:275 map:about"
+   ]
   },
   {
    "id": "ab9de9d3c0",
@@ -48210,6 +48182,13 @@
    "max": 180
   },
   {
+   "id": "b5f2e2d3fc",
+   "text": "Press Show me, then Replace. On a phone, Replace instrument is under ⋯. Search for Harpsichord and press Harpsichord, model, to put it on Keys.",
+   "at": [
+    "tutorials/minuet:32 map:ask"
+   ]
+  },
+  {
    "id": "b5f36888fc",
    "text": "Now upside down.",
    "at": [
@@ -48389,7 +48368,7 @@
    "id": "b68095324a",
    "text": "One moment of a recorded choir held still.",
    "at": [
-    "presets/voice:172 map:about"
+    "presets/voice:178 map:about"
    ]
   },
   {
@@ -49626,7 +49605,7 @@
    "id": "bafdd692a6",
    "text": "Words on breath alone, with no pitch.",
    "at": [
-    "presets/voice:458 map:about"
+    "presets/voice:457 map:about"
    ]
   },
   {
@@ -50272,13 +50251,6 @@
    "text": "In Mozambique",
    "at": [
     "studios/pitch-sevens:15 choosing(goal)"
-   ]
-  },
-  {
-   "id": "bd3dc78ac6",
-   "text": "Press Show me to open the devices of Bass. Press Replace and search for Acid bass. Choose it and press Use on Bass.",
-   "at": [
-    "tutorials/acid:53 map:ask"
    ]
   },
   {
@@ -51673,6 +51645,13 @@
    ]
   },
   {
+   "id": "c2c049650d",
+   "text": "Press Show me to open the devices of Bass. Press Replace and search for Picked bass, model. Press it to put it on Bass.",
+   "at": [
+    "tutorials/rock:67 map:ask"
+   ]
+  },
+  {
    "id": "c2c28529ea",
    "text": "The break in the voice",
    "at": [
@@ -52525,6 +52504,13 @@
    ]
   },
   {
+   "id": "c5da5383d1",
+   "text": "Six women on one tune; from two notes on they share the chord.",
+   "at": [
+    "presets/voice:297 map:about"
+   ]
+  },
+  {
    "id": "c60d65db1a",
    "text": "Make it go down and come back up. Upside down does it in one press.",
    "at": [
@@ -52557,7 +52543,7 @@
    "id": "c625c6b2ec",
    "text": "Four singers on ooh, close and soft.",
    "at": [
-    "presets/voice:276 map:about"
+    "presets/voice:266 map:about"
    ]
   },
   {
@@ -53586,6 +53572,13 @@
    "text": "Hum the pitch after the strike. Oscillator B carries it. We call B the carrier.",
    "at": [
     "lessons/bell:22 say"
+   ]
+  },
+  {
+   "id": "c9f2ceaaa8",
+   "text": "Six men in unison, as in plainchant.",
+   "at": [
+    "presets/voice:410 map:about"
    ]
   },
   {
@@ -55188,13 +55181,6 @@
    ]
   },
   {
-   "id": "d001fadd9a",
-   "text": "Press Show me, then Replace. Search for Cello and choose Cello, model. Press Use on Bass.",
-   "at": [
-    "tutorials/minuet:69 map:ask"
-   ]
-  },
-  {
    "id": "d00d9b172b",
    "text": "Press Show me to open the clip of the guitar. On the first step, write a C, and a G seven rows above it.",
    "at": [
@@ -55727,7 +55713,7 @@
    "id": "d1e6349dc6",
    "text": "Reads the typed words in a deep plain voice.",
    "at": [
-    "presets/voice:496 map:about"
+    "presets/voice:495 map:about"
    ]
   },
   {
@@ -57127,6 +57113,13 @@
    ]
   },
   {
+   "id": "d6f9d41fb3",
+   "text": "Four men, low and together; type the words.",
+   "at": [
+    "presets/voice:319 map:about"
+   ]
+  },
+  {
    "id": "d70066c1ea",
    "text": "LIFE SEQUENCER",
    "at": [
@@ -58485,7 +58478,7 @@
    "id": "dbd68b8f8a",
    "text": "A soprano's vowel made from bursts of sine, held as long as the key.",
    "at": [
-    "presets/voice:86 map:about"
+    "presets/voice:92 map:about"
    ]
   },
   {
@@ -60083,6 +60076,13 @@
    ]
   },
   {
+   "id": "e19b18a9fe",
+   "text": "Press Show me to open the devices of Drums. Press Replace (on a phone, Replace instrument is under ⋯) and search for Room kit, model. Press it to put it on Drums.",
+   "at": [
+    "tutorials/rock:18 map:ask"
+   ]
+  },
+  {
    "id": "e1a028fa78",
    "text": "Nothing sounds yet. Patch a cable from 259 COMPLEX 1 FINAL to 207 MIXER IN 2.",
    "at": [
@@ -60695,6 +60695,13 @@
     "libraries/tune:64 map:goal",
     "libraries/verse:62 map:goal",
     "libraries/voicing:64 map:goal"
+   ]
+  },
+  {
+   "id": "e4248efe5a",
+   "text": "Three women in harmony; type the words.",
+   "at": [
+    "presets/voice:223 map:about"
    ]
   },
   {
@@ -61508,6 +61515,13 @@
    ]
   },
   {
+   "id": "e70aa03961",
+   "text": "Four women in harmony; type the words.",
+   "at": [
+    "presets/voice:234 map:about"
+   ]
+  },
+  {
    "id": "e70e215ce9",
    "text": "stores the random voltage), G IN 1 to 3 and CV 1 to 3 (the gates), MIX 1 to 3. Out: PRE, ENV 1, PULSE 1, NOISE,",
    "at": [
@@ -61518,7 +61532,7 @@
    "id": "e7107c31a9",
    "text": "Voices in harmony on a flat, buzzing pitch.",
    "at": [
-    "presets/voice:447 map:about"
+    "presets/voice:446 map:about"
    ]
   },
   {
@@ -62973,6 +62987,13 @@
    "text": "CABINET 55 DUET: ",
    "at": [
     "racks/cabinet-55-duet:48 say"
+   ]
+  },
+  {
+   "id": "ec36acb613",
+   "text": "Two men, the second in harmony; type the words.",
+   "at": [
+    "presets/voice:212 map:about"
    ]
   },
   {
@@ -65899,7 +65920,7 @@
    "id": "f81d0eef99",
    "text": "Words carried by a saw instead of a throat.",
    "at": [
-    "presets/voice:469 map:about"
+    "presets/voice:468 map:about"
    ]
   },
   {
@@ -66143,13 +66164,6 @@
    "text": "Tap both hands together, then right, left, right. Repeat slowly.",
    "at": [
     "lessons/three:36 say"
-   ]
-  },
-  {
-   "id": "f9240699ae",
-   "text": "One singer with strong vibrato; type the words.",
-   "at": [
-    "presets/voice:11 map:about"
    ]
   },
   {
@@ -67386,7 +67400,7 @@
    "id": "fd8b5dc8a1",
    "text": "One man, learned from a real voice; type the words.",
    "at": [
-    "presets/voice:35 map:about"
+    "presets/voice:41 map:about"
    ]
   },
   {

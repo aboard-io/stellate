@@ -21,9 +21,8 @@ To play a sampled instrument:
    The Library opens at the sounds.
 3. Type `cello, sampled` in the field **Search sounds, effects, songs**.
 4. Click **Cello, sampled**.
-   It plays, and what you can do with it appears under the list.
-5. Click **Use on**, which has the name of the track after it.
    The track plays with the new sound.
+   To hear a sound before you use it, hold the button of the mouse, or your finger, on its name.
 
 In the console, `preset Cello, sampled` does the same for the active track. [The preset library](ref/lib-presets.md) lists every name.
 
