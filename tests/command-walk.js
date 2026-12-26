@@ -167,7 +167,7 @@ module.exports = H => {
     if (text(before) !== was) throw new Fault(id + ' writes in the song', where(JSON.parse(was), before));
     if (!can && !same(before, M.song)) throw new Fault(id + ' cannot, and does', where(before, M.song));
     if (same(before, M.song)) { if (can && got !== false && Host.said.length === said && o.silent) o.silent(step); return can; }
-    check(id, l0, before);
+    check(id, l0, before, args);
     // there and back
     const after = M.song, n = Doc.history.length - n0;
     if (n > 0) {
@@ -180,23 +180,24 @@ module.exports = H => {
     } else if (n0 < 200 && (Doc.history[n0 - 1] !== top || Doc.history[n0 - 1]?.ops.length === ops0) && O.diff(before, after).some((/** @type {any} */ op) => !(op.path[0] === 'curScene' || op.path[2] === 'cur'))) throw new Fault(id + ' leaves no undo step', where(before, after));
     return true;
   };
-  const check = (/** @type {string} */ id, /** @type {string[] | null} */ was, /** @type {any} */ before) => {
+  const check = (/** @type {string} */ id, /** @type {string[] | null} */ was, /** @type {any} */ before, /** @type {any} */ args = {}) => {
     const s = M.song, bad = S.validate(s);
     if (bad.length) throw new Fault(id + ' leaves the song invalid', bad.slice(0, 3).join('; '));
     if (was) { const now = loose(s).filter(x => !was.includes(x) && !(/^(lane|mod|lfo)\./.test(id) && / insert$/.test(x))); /* (a lane may be made for a slot before there is an insert in it) */ if (now.length) throw new Fault(id + ' leaves ' + now[0], [...new Set(now)].slice(0, 4).join('; ')); }
-    if (before) carried(id, before, s);
+    if (before) carried(id, before, s, args);
     const again = S.migrate(JSON.parse(text(s)));
     if (!same(again, s)) throw new Fault(id + ' is not saved whole', where(s, again));
   };
   /** what was moved or taken away: every name still names what it did, or is gone. (Only where the step kept the things themselves: they are the same objects)
-   * @param {string} id @param {any} before @param {any} after */
-  const carried = (id, before, after) => {
+   * @param {string} id @param {any} before @param {any} after @param {any} args */
+  const carried = (id, before, after, args) => {
     if (!/^(track\.(move|remove|dup)|group\.remove|insert\.(move|remove)|pattern\.(delete|dup)|design\.remove|scene\.delete)$/.test(id)) return;
     const key = (/** @type {any} */ x) => typeof x === 'object' && x ? (x.type ? x.type + text(x.p) : x.name) : x;
     const tally = (/** @type {any} */ s) => { const n = /** @type {Record<string, number>} */ ({}); for (const x of aims(s)) if (x.to) { const k = `${x.at.replace(/\.\d+/g, '')} ${x.kind} ${key(x.to)}`; n[k] = (n[k] || 0) + 1; } return n; };
     const a = tally(before), b = tally(after);
     if (id !== 'track.dup' && id !== 'pattern.dup') { for (const k in b) if (b[k] > (a[k] || 0)) throw new Fault(id + ' turns ' + k.split(' ').slice(0, 2).join(' ') + ' to another', k); }
-    if (/\.(dup|move)$/.test(id)) for (const k in a) if ((b[k] || 0) < a[k]) throw new Fault(id + ' loses ' + k.split(' ').slice(0, 2).join(' '), k);
+    const away = id === 'insert.move' && args.toT != null && args.toT !== args.t; // (a sound that waits stays with its track, and its routes to an insert that went are freed)
+    if (/\.(dup|move)$/.test(id)) for (const k in a) if (!(away && /^tracks\.(sounds|units)/.test(k)) && (b[k] || 0) < a[k]) throw new Fault(id + ' loses ' + k.split(' ').slice(0, 2).join(' '), k);
   };
 
   // ===================================================================== the walk
