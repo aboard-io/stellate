@@ -887,7 +887,7 @@ function paceView(boxes) {
                 beat0: paced || box.at != null ? tb : box.beat0,
                 beats: paced ? box.beats / k : box.beats,
                 notes: (ns) => (k === 1 ? ns
-                  : ns.map((n) => ({ ...n, beat: n.beat / k, dur: n.dur / k, ...(n.rings ? { rings: n.rings / k } : {}) }))) };
+                  : ns.map((n) => ({ ...n, beat: n.beat / k, dur: n.dur / k, ...(n.rings ? { rings: n.rings / k } : {}), ...(n.plays != null ? { plays: n.plays / k } : {}) }))) };
     tb += box.beats / k;
     return v;
   });
@@ -941,7 +941,7 @@ function alsFromScore(donorXml, score, opts = {}) {
   const next = () => nextId++;
   let trackId = 900;                                  // clones sit above the donor's 12..18
   let clipId = 1;
-  const views = paceView(boxes), songEnd = views.reduce((m, v) => Math.max(m, v.beat0 + v.beats), 0);
+  const views = paceView(boxes), songEnd = views.reduce((m, v) => Math.max(m, v.beat0 + v.beats), all && score.end || 0);
 
   /* THE COLUMN IS NAMED FOR WHAT IT DOES. Paul: "the column should be named
      'drums'". It used to read "v0 crunch_guitar" — the seat number and the
@@ -1088,11 +1088,11 @@ function alsFromScore(donorXml, score, opts = {}) {
                                       notes: laneNotes, id: clipId++, sig, color });
       t = putSessionClip(t, bi, session);
       arrangement.push({ name: clipName, at: v.beat0, len: v.beats, id: clipId++,
-                         notes: laneNotes.map((n) => ({ ...n, at: v.beat0 + n.beat, dur: n.rings || n.dur, key: Math.round(n.midi) })) });
+                         notes: laneNotes.map((n) => ({ ...n, at: v.beat0 + (n.plays ?? n.beat), dur: n.rings || n.dur, key: Math.round(n.midi) })) });
       notes.push(clipName + ": " + lane.notes.length + " notes over " + v.beats + " beats");
     });
-    // (a string that rings over a section's end rings on: ring.js. A scene's own clip ends with the scene)
-    const rings = arrangement.some((c) => c.notes.some((n) => n.rings));
+    // (a string that rings over a section's end rings on, and an early note sounds before it: ring.js. A scene's own clip ends with the scene)
+    const rings = arrangement.some((c) => c.notes.some((n) => n.rings || n.plays != null));
     const whole = rings ? ringOf().on(arrangement, songEnd) : arrangement;
     t = putArrangementClips(t, whole.map((c) => midiClip(tpl, { name: c.name, beats: c.len, time: c.at, id: c.id,
       notes: c.notes.map((n) => ({ ...n, beat: rings ? n.at - c.at : n.beat })), arrangement: true, sig, color })));

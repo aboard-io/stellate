@@ -86,4 +86,16 @@ const rep = await C.exec('song.import', { data, name: 'fugue.mid' }); assert.equ
 const e = await engine(M.song); e.call('transport', { mode: 'SONG', rec: false, metro: false }); e.call('play'); assert.ok(rms(e.play(3)) > 0.005, 'it is heard');
 const alone = clone(M.song), more = await C.exec('song.import', { text: xml(bar(1, attrs() + nt('C4', 48)) + bar(2, nt('E4', 48))), name: 'two.musicxml', add: true }); assert.equal(more.added, 1); assert.equal(M.song.tracks.length, 4); const sc = S.fromSong(M.song); assert.deepEqual(sc.parts[3].notes.map(x => [x.t, x.n]), [[0, 60], [4, 64]]); same({ ...S.fromSong(alone) }, { ...sc, parts: sc.parts.slice(0, 3) }, 1e-9, 'the parts it had');
 await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song.tracks), JSON.stringify(alone.tracks)); await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song), before); ok('the command, its undo, its parts added, and the sound');
+// ---- as it was played: a stroke too short for a tick is still one stroke, and what the engine sends late is taken back
+{
+  await import('../ui/export-core.js'); const X = globalThis.S88Export, one = { name: 'P', bpm: 120, tracks: [{ name: 'A', mode: 0, patterns: [{ len: 16, notes: [{ s: 1, n: 60, l: 1, v: 90 }] }] }], scenes: [{ id: 's', pats: [0] }], sections: [{ scene: 's', bars: 1 }] };
+  const job = { song: one, times: Array.from({ length: 17 }, (_, i) => i / 8), from: 0, to: 16, midi: 'played', mix: false, rate: 48000, format: '24', tail: 0 }, ev = (frame, on) => ({ t: 0, frame, b: [on ? 0x90 : 0x80, 60, on ? 90 : 64] });
+  const back = evs => MF.read(X.noteFiles(job, evs).files[0].bytes).parts.flatMap(p => p.notes).map(n => [n.t, n.d].map(x => +x.toFixed(3)));
+  const got = back([ev(6000, true), ev(6001, false), ev(6001, true), ev(6002, false), ev(12000, true), ev(18000, false)]);
+  assert.ok(got.length === 3 && got.every(n => n[1] > 0 && n[1] < 0.3), JSON.stringify(got)); assert.deepEqual(got[2], [0.5, 0.25]);
+  const LATE = 480, still = { rate: 48000, process: n => [new Float32Array(n), new Float32Array(n)], call: () => true, idle() {}, status: () => ({ mix: { latency: LATE, pdc: { total: LATE } } }) }; let at = -48000; at -= (128 - 48000 % 128) % 128;
+  const fake = { ...still, process: n => { fake.from = at; at += n; return still.process(n); }, midi: () => [[6000, true], [12000, false]].filter(([f]) => f + LATE >= fake.from && f + LATE < at).map(([f, on]) => ({ port: 1, frame: f + LATE - fake.from, b: ev(0, on).b })) };
+  const r = await X.render(fake, job); assert.deepEqual(MF.read(r.notes.find(f => f.name.endsWith('.mid')).bytes).parts[0].notes.map(n => [+n.t.toFixed(3), +n.d.toFixed(3)]), [[0.25, 0.25]], 'on its step, as the stems are');
+  ok('played: every stroke has a length, and none is late by the plug-ins\' delay');
+}
 rmSync(dir, { recursive: true }); console.log('all passed'); process.exit(0);

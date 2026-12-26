@@ -102,7 +102,6 @@ const unitToPan = u => clamp(Math.round((u - 0.5) * 200), -100, 100);
 /** Convert a Stellate 88 song to DAWproject XML documents + optional audio entries.
  * @param {any} song @param {{from?:number, to?:number, audio?:{name:string, bytes:Uint8Array, rate?:number, frames?:number, track?:number, time?:number, duration?:number}[]}} [opts] */
 function toXml(song, opts = {}) {
-  const M = root.S88 || null;
   const Sub = root.S88SubTypes || null;
   const meter = song.meter && typeof song.meter === 'object' ? song.meter : { num: 4, den: 4 };
   const num = clamp(Math.round(meter.num) || 4, 1, 32);
@@ -185,7 +184,7 @@ function toXml(song, opts = {}) {
 
     // Clips inside arrangement range
     const clipsXml = [], clips = [];   // (clips: the sections', before they are written)
-    const D = DIVS[tr.div ?? 1] || 1;
+    const D = DIVS[tr.div ?? 1] || 1, { timing, onThird } = getRing(), plays = timing(song, tr, D);
     let curBar = 0;
     allSecs.forEach((sec, k) => {
       const bars = (sec.bars || 4) * (sec.repeat || 1);
@@ -210,9 +209,10 @@ function toXml(song, opts = {}) {
         if (x.c === 4) return;
         const reps = Math.max(1, x.r || 1);
         for (let q = 0; q < reps; q++) {
-          const absStep = s0 * 16 + (sOff + (x.o || 0) / 100 + q / reps) * D;
-          if (absStep < winStart - 1e-6 || absStep >= winEnd - 1e-6) continue;
-          const durSteps = Math.max(0.04, (reps > 1 && q + 1 < reps ? 0.9 / reps : (x.l || 1) - q / reps) * D);
+          // (in or out by the step it is written on: an early one sounds before the section it belongs to. A roll's last is as long as the rest at least)
+          if (s0 * 16 + sOff * D < winStart - 1e-6 || s0 * 16 + sOff * D >= winEnd - 1e-6) continue;
+          const long = reps > 1 ? q + 1 < reps ? 0.9 / reps : Math.max(0.9 / reps, (x.l || 1) - q / reps) : x.l || 1;
+          const [at, dur] = plays((sOff + (x.o || 0) / 100 + q / reps) * D, long * D, reps > 1 && !onThird((sOff + (x.o || 0) / 100) * D)), absStep = s0 * 16 + at, durSteps = Math.max(0.04, dur);
           const key = isDrums ? (36 + (Math.round(x.n) % 16)) : clamp(Math.round(x.n), 0, 127);
           const vel = r4(clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127) / 127);
           notes.push({ at: absStep / 4, dur: Math.max(0.01, Math.min(durSteps, toBar * 16 - absStep) / 4), key, vel });
@@ -224,7 +224,7 @@ function toXml(song, opts = {}) {
       }
       if (notes.length) clips.push({ at: aBar * beatsPerBar, len: (bBar - aBar) * beatsPerBar, notes, name: (sc && sc.name) || p.name || ('Clip ' + (k + 1)) });
     });
-    for (const c of getRing().on(clips, toBar * beatsPerBar)) {
+    for (const c of getRing().on(clips, toBar * beatsPerBar, fromBar * beatsPerBar)) {
       const cDur = r6(c.len), noteXml = c.notes.map(x => `              <Note time="${r6(x.at - c.at)}" duration="${r6(x.dur)}" channel="0" key="${x.key}" vel="${x.vel}" rel="0.5" />`);
       clipsXml.push(`          <Clip time="${r6(c.at - fromBar * beatsPerBar)}" duration="${cDur}" name="${xmlEsc(c.name)}" playStart="0" loopStart="0" loopEnd="${cDur}">
             <Notes>\n${noteXml.join('\n')}\n            </Notes>
@@ -271,26 +271,25 @@ function toXml(song, opts = {}) {
 
   // Tempo automation points
   const tempoPts = [];
-  const tMap = M && typeof M.tempoMap === 'function' ? M.tempoMap(song) : null;
-  if (Array.isArray(song.tempo) && song.tempo.length > 0) {
-    const sorted = song.tempo.slice().sort((a, b) => a.bar - b.bar), write = (bar, value, to) =>
-      tempoPts.push(`          <RealPoint time="${r6((bar - fromBar) * beatsPerBar)}" value="${r4(clamp(value, 20, 300))}" interpolation="${(to || 'HOLD') === 'HOLD' ? 'hold' : 'linear'}" />`);
-    /** the speed the curve has come to at a bar, and how it goes on from the point before */
-    const coming = bar => {
-      const i = sorted.findIndex(p => p.bar >= bar), a = sorted[(i < 0 ? sorted.length : i) - 1], b = i < 0 ? null : sorted[i];
-      if (!a) return { bpm, to: 'HOLD' };   // (before the first point, the song's own)
+  const swell = clamp(+(song.swell || 0), -50, 50) / 100, points = (Array.isArray(song.tempo) ? song.tempo : []).slice().sort((a, b) => a.bar - b.bar);
+  if (points.length || swell) {
+    /** the speed at a bar, coming to it or (after) leaving it, and how it goes on: HOLD, LINE, EARLY or LATE */
+    const speed = (bar, after) => {
+      const i = points.findIndex(p => after ? p.bar > bar + 1e-9 : p.bar >= bar - 1e-9), a = points[(i < 0 ? points.length : i) - 1], b = i < 0 ? null : points[i];
+      if (!a) return { bpm, to: 'HOLD', said: 'HOLD' };   // (before the first point, the song's own)
       const to = b ? a.to || 'HOLD' : 'HOLD', x = b ? (bar - a.bar) / (b.bar - a.bar) : 0, bent = to === 'HOLD' ? 0 : to === 'LATE' ? x * x : to === 'EARLY' ? x * (2 - x) : x;
-      return { bpm: b ? a.bpm + (b.bpm - a.bpm) * bent : a.bpm, to };
+      return { bpm: b ? a.bpm + (b.bpm - a.bpm) * bent : a.bpm, to, said: a.to || 'HOLD' };
     };
-    const inside = sorted.filter(p => p.bar >= fromBar && p.bar < toBar), start = coming(fromBar), stop = coming(toBar);
-    if (!inside.length || inside[0].bar > fromBar) write(fromBar, start.bpm, start.to);
-    for (const pt of inside) write(pt.bar, pt.bpm, pt.to);
-    if (stop.to !== 'HOLD') write(toBar, stop.bpm, 'LINE');   // (a slope needs its far end)
-  } else if (tMap && song.swell) {
-    for (let bar = fromBar; bar < toBar; bar++) {
-      const dt = tMap.at(bar * 16 + 1) - tMap.at(bar * 16);
-      const bVal = dt > 1e-6 ? clamp(15 / dt, 20, 300) : bpm;
-      tempoPts.push(`          <RealPoint time="${r6((bar - fromBar) * beatsPerBar)}" value="${r4(bVal)}" interpolation="linear" />`);
+    // a file has steps and straight lines: a bend, or a swell within the bar, goes in as short ones, a sixteenth each
+    const bent = bar => swell || ['LATE', 'EARLY'].includes(speed(bar, true).to), at = new Set([fromBar, toBar, ...points.map(p => p.bar)]);
+    for (let s = fromBar * 16; s < toBar * 16; ++s) if (bent(s / 16)) at.add(s / 16).add((s + 1) / 16);
+    const write = (bar, value, line) => tempoPts.push(`          <RealPoint time="${r6((bar - fromBar) * beatsPerBar)}" value="${r4(clamp(value, 20, 300))}" interpolation="${line ? 'linear' : 'hold'}" />`);
+    let line = false;   // (how the last point goes on)
+    for (const bar of [...at].filter(x => x >= fromBar && x <= toBar).sort((a, b) => a - b)) {
+      const by = 1 / (1 - swell * Math.sin(2 * Math.PI * bar)), into = speed(bar, false), away = speed(bar, true), slopes = !!swell || away.to !== 'HOLD', last = bar >= toBar;
+      if (line && (last || Math.abs(into.bpm - away.bpm) > 1e-6)) write(bar, into.bpm * by, true);   // (a slope needs its far end)
+      if (!last && (bar === fromBar || slopes || line || Math.abs(into.bpm - away.bpm) > 1e-6)) write(bar, away.bpm * by, slopes || away.said !== 'HOLD');
+      line = slopes;
     }
   }
   if (!tempoPts.length) tempoPts.push(`          <RealPoint time="0" value="${r4(bpm)}" interpolation="hold" />`);
