@@ -46,7 +46,9 @@ function beginner() {
     let position = await clear(el);
     // (a finger brings it out from under the lesson's card, or in from the side of its row)
     for (let i = 0; PHONE && !position && i < 14; ++i) {
-      const b = await el.boundingBox(), card = await page.locator('.tcard').boundingBox(), y = b.y + b.height / 2, x = b.x + b.width / 2;
+      const b = await el.boundingBox(), card = await page.locator('.tcard').boundingBox();
+      if (!b) { await rest(200); position = await clear(el); continue; } // (it is just being drawn again)
+      const y = b.y + b.height / 2, x = b.x + b.width / 2;
       if (y > card.y - 12 || y < 110) await scroll(195, (110 + card.y) / 2, 0, y - (110 + card.y) / 2);
       else await scroll(195, y, x - 195, 0);
       position = await clear(el);
@@ -100,13 +102,13 @@ function beginner() {
     const box = q => document.querySelector(q).getBoundingClientRect(), r = box('[data-k=roll]'), all = box('.roll'), card = box('.tcard');
     // (a kit has eight rows. The keys go from C7 down to C1)
     const y = tr.mode === 3 ? (row - 0.5) / 8 : (96 - row + 0.5) / 73, foot = Math.min(all.bottom, box('[data-k=loud]').top, innerHeight);
-    return { x: r.left + r.width * (step - 0.5) / long, y: r.top + r.height * y, left: box('.neh').right, right: Math.min(all.right, innerWidth), top: all.top + 24, bottom: card.left < all.left + 40 ? Math.min(foot, card.top) : foot };
+    return { x: r.left + r.width * (step - 0.5) / long, y: r.top + r.height * y, left: box('.neh').right, clear: Math.min(14, r.width / long / 2 - 1), right: Math.min(all.right, innerWidth), top: all.top + 24, bottom: card.left < all.left + 40 ? Math.min(foot, card.top) : foot };
   }, [step, row]);
   /** the point of a square, brought into sight with the wheel */
   async function at(step, row) {
     for (let i = 0; i < 12; ++i) {
       const q = await square(step, row);
-      const dx = q.x < q.left + 14 ? q.x - q.left - 40 : q.x > q.right - 8 ? q.x - q.right + 40 : 0, dy = q.y < q.top + 4 ? q.y - q.top - 30 : q.y > q.bottom - 6 ? q.y - q.bottom + 30 : 0;
+      const dx = q.x < q.left + q.clear ? q.x - q.left - 40 : q.x > q.right - 8 ? q.x - q.right + 40 : 0, dy = q.y < q.top + 4 ? q.y - q.top - 30 : q.y > q.bottom - 6 ? q.y - q.bottom + 30 : 0;
       if (!dx && !dy) return [q.x, q.y];
       await scroll((q.left + q.right) / 2, (q.top + q.bottom) / 2, dx, dy, Math.min(180, q.bottom - q.top - 30));
     }
