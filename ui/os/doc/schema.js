@@ -364,14 +364,14 @@ function build(M) {
     // Addresses 0..7 use a Paint backing. Higher addresses identify
     // independent scenes whose palette travels with the display list.
     pal: arr(int(0,4095,0),256,256),
-    name: str(16, 'SCENE'), slot: int(0, 2147483647, 7), bars: int(1, 16, 2), loop: bit(1), bg: int(0, 255, 0), track: int(-1, 15, -1), shapes: arr(S.motShape, 0, 16),
+    name: str(16, 'SCENE'), slot: int(0, 2147483647, 7), bars: int(1, 16, 2), loop: bit(1), bg: int(0, 255, 0), track: int(-1, maxT - 1, -1), shapes: arr(S.motShape, 0, 16),
     cam: obj({ yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400) }), lights: arr(obj({ az: int(-360, 360, 0), el: int(-90, 90, 0), level: int(0, 100, 0) }), 2, 2), amb: int(0, 100, 20),
     // (43.34) the camera, the room and the lights keyed on the timeline: none, the scene's own above throughout
     camKeys: arr(obj({ t: int(0, 256, 0), ease: oneOf(['LINEAR', 'EASE IN', 'EASE OUT', 'BOTH', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL'], 'LINEAR'), yaw: int(-360, 360, 0), pitch: int(-90, 90, 0), eye: int(64, 4000, 400),
       amb: int(0, 100, 20), az0: int(-360, 360, -40), el0: int(-90, 90, 40), level0: int(0, 100, 80), az1: int(-360, 360, 120), el1: int(-90, 90, 10), level1: int(0, 100, 0) }, { req: ['t'] }), 0, 32) }, { req: ['shapes'] });
   // v: the channels' order (43.2): 2, channel 1 on top (a song without it, from before, had 4 on top: S.vidTop turns it round)
   S.video = obj({ v: int(1, 2, 2), fps: oneOf([30, 25], 30), wide: bit(0), channels: arr(S.vidChannel, 4, 4), generators: arr(obj({name:str(24,'SCENE'), variation:clipVariation, ...generatorFields}),0,2147483647), master: nul(S.vidMaster), cues: arr(S.vidCue, 0, 8000), clips: arr(nul(S.vidClip), 0, 2147483647), motion: arr(nul(S.motScene), 0, 2147483647),
-    kara: nul(obj({ on: bit(0), t: int(-1, 15, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
+    kara: nul(obj({ on: bit(0), t: int(-1, maxT - 1, -1), bars: bit(1) })) }); // karaoke: the lines of the track that sings, over the picture
   // meter.step: the grid's steps in one beat of a cycle, 0 when a bar is the grid's own sixteen. turned: a cycle
   // that ends on its heavy stroke, laid with that stroke on the bar's first beat (S88World.fit). theory: what the song took
   // from ui/spl/theory, by id (S88World.now says which of them it still keeps to)
@@ -447,7 +447,7 @@ function build(M) {
         speakers: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), turn: num(0, 360, 0), level: num(0, 100, 50) }), 0, 4),
         mics: arr(obj({ x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), z: num(-40000, 40000, 0), level: num(0, 100, 50) }), 0, 2) }),
       name: str(24, ''), on: bit(1), run: bit(1), always: bit(1), hold: bit(0), back: bit(0), lock: oneOf(['BARS', 'FREE'], 'BARS'), bars: num(0.25, 8192, 4), secs: num(0.1, 3600, 16), cm: num(1, 288000, 305), speed: num(2, 80, 19.05), cut: num(0.005, 2, 0.03),
-      level: num(0, 100, 85), keep: num(0, 100, 100), feed: num(0, 100, 0), hiss: num(0, 100, 20), from: int(-2, 15, -1), arm: int(-1, 9999, -1), seed: int(0, 65535, 88), sends: arr(num(0, 100, 0), 3, 3),
+      level: num(0, 100, 85), keep: num(0, 100, 100), feed: num(0, 100, 0), hiss: num(0, 100, 20), from: int(-2, maxT - 1, -1), arm: int(-1, 9999, -1), seed: int(0, 65535, 88), sends: arr(num(0, 100, 0), 3, 3),
       // (after, gap: kept so many sixteenths of tape after a head, h0.., or a thing, t0..: ui/os/core/tape-time.js. grid: what lengths snap to)
       grid: num(0, 64, 4), heads: arr(obj({ kind: oneOf(['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], 'OFF'), at: num(0, 1, 0), after: str(3, ''), gap: num(-131072, 131072, 0), level: num(0, 100, 80), pan: num(-100, 100, 0),
         set: obj({ worn: num(0, 1, 0), dirt: num(0, 1, 0), cakes: num(0, 1, 0), tilt: num(-2, 2, 0), magnet: num(0, 1, 0), loose: num(0, 1, 0), crack: num(0, 1, 0), left: num(0, 1, 1), right: num(0, 1, 1), hum: num(0, 1, 0), mains: num(50, 60, 60), cross: num(0, 1, 0), bias: num(0, 2, 1), dc: num(0, 1, 0), unsteady: num(0, 1, 0), drive: num(0, 24, 0) }) }), 4, 4),

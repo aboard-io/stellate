@@ -70,6 +70,11 @@ module.exports = (/** @type {any} */ H, /** @type {any} */ assert) => {
     W.start(song); G.S88App.editBy([O.set(pos, 40)], 'POS'); const k = M.song.tracks[1].patch.lfo[0]; assert.deepStrictEqual([k.shape, k.pos], [13, 40]);
     assert.deepStrictEqual(G.S88Schema.migrate(O.clone(M.song)).tracks[1].patch.lfo[0], O.clone(k), 'saved');
   };
+  T['walk: karaoke, a motion scene and the tape take any track of a song of more than sixteen, and follow it'] = async () => {
+    W.start(wired()); while (M.song.tracks.length < 18) G.S88C.exec('track.add', { mode: 0 });
+    const s = await go(O.clone(M.song), ['vid.karaFrom', { value: 17 }], ['motion.new', {}], ['motion.track', { value: 17 }], ['tapeTable.use', { value: 'BARK' }], ['tapeTable.from', { value: 16 }], ['track.dup', { t: 2 }]);
+    assert.deepStrictEqual([s.video.kara.t, s.video.motion[0].track, s.tapeTable.from], [17, 17, 17]);
+  };
   T['walk: a voice given to THE SINGER is saved whole'] = async () => { const s = wired(); s.tracks[1].patch.ops[0] = M.op({ type: 'VOICE' }); const S = G.S88Schema.migrate(O.clone(s)); await go(S, ['voice.sung', { t: 1 }]); };
   T['walk: which tape it is, is a whole number'] = async () => { await go(wired(), ['tapeTable.use', { value: 'BARK' }], ['tapeTable.seed', { value: 7.6 }]); assert.strictEqual(M.song.tapeTable.seed, 8); };
   T['walk: a command that takes two steps of undo is undone when the history is full, and the history stays as long'] = async () => {

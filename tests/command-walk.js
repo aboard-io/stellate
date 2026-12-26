@@ -198,7 +198,7 @@ module.exports = H => {
   const carried = (id, before, after, args) => {
     if (!/^(track\.(move|remove|dup)|group\.remove|insert\.(move|remove)|pattern\.(delete|dup)|design\.remove|scene\.delete)$/.test(id)) return;
     const key = (/** @type {any} */ x) => typeof x === 'object' && x ? (x.type ? x.type + text(x.p) : x.name) : x;
-    const tally = (/** @type {any} */ s) => { const n = /** @type {Record<string, number>} */ ({}); for (const x of aims(s)) if (x.to) { const k = `${x.at.replace(/\.\d+/g, '')} ${x.kind} ${key(x.to)}`; n[k] = (n[k] || 0) + 1; } return n; };
+    const tally = (/** @type {any} */ s) => { const n = /** @type {Record<string, number>} */ ({}); for (const x of aims(s)) if (x.to) { const k = `${x.at.replace(/\.\d+/g, '').replace(/^tracks\.kit\.mod/, 'tracks.patch.mod')} ${x.kind} ${key(x.to)}`; n[k] = (n[k] || 0) + 1; } return n; };
     const a = tally(before), b = tally(after);
     if (id !== 'track.dup' && id !== 'pattern.dup') { for (const k in b) if (b[k] > (a[k] || 0)) throw new Fault(id + ' turns ' + k.split(' ').slice(0, 2).join(' ') + ' to another', k); }
     const away = id === 'insert.move' && args.toT != null && args.toT !== args.t; // (a sound that waits stays with its track, and its routes to an insert that went are freed)

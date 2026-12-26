@@ -148,7 +148,7 @@ E.followKnobs = (path, knobs, prefix, map) => {
 /** @param {any} s @param {(t: number) => number} map @returns {Op[]} */
 const remapNames = (s, map) => {
   /** @type {Op[]} */ const ops = [];
-  const one = (/** @type {Path} */ path, max = 1e9) => { const t = O.get(s, path); if (!(t >= 0)) return; const n = map(t); if (n !== t) ops.push(O.set(path, n > max ? -1 : n)); };
+  const one = (/** @type {Path} */ path) => { const t = O.get(s, path); if (!(t >= 0)) return; const n = map(t); if (n !== t) ops.push(O.set(path, n)); };
   const list = (/** @type {Path} */ path, /** @type {(x: any) => any} */ f) => { const l = O.get(s, path); if (!Array.isArray(l)) return; const n = l.map(f).filter(x => x !== null); if (!O.equal(n, l)) ops.push(O.set(path, n)); };
   const heard = (/** @type {Path} */ path) => list(path.concat('n9Input'), x => (map(x[0]) < 0 ? null : [map(x[0]), ...x.slice(1)]));
   const sound = (/** @type {any} */ x, /** @type {Path} */ path) => { if (x?.patch) heard(path.concat('patch')); (x?.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => p && heard(path.concat('kit', k))); };
@@ -159,7 +159,7 @@ const remapNames = (s, map) => {
     // (a machine of a rack is a sound, and may have others of its own)
     for (const id in tr.units || {}) { sound(tr.units[id], T(t, 'units', id)); (tr.units[id].sounds || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => sound(x, T(t, 'units', id, 'sounds', k))); }
   });
-  one(['remix', 'target']); one(['tapeTable', 'from'], 15); one(['video', 'kara', 't'], 15);
+  one(['remix', 'target']); one(['tapeTable', 'from']); one(['video', 'kara', 't']);
   (s.video?.motion || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => x && one(['video', 'motion', k, 'track']));
   (s.loops || []).forEach((/** @type {any} */ _, /** @type {number} */ k) => one(['loops', k, 'track']));
   // the band that wrote it: who plays each part, who came later, and the layers over a part
