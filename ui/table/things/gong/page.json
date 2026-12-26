@@ -1,0 +1,92 @@
+{
+  "id": "table/gong",
+  "sentence": "A gong that is let down into water, so that its note bends while it rings.",
+  "chain": {
+    "makes": "A bronze plate with a boss in its middle",
+    "shapes": "How much of it is under water, and the wave that it makes itself",
+    "stands": "On two cords over a glass tank, with a crank"
+  },
+  "play": {
+    "how": "Strike it with a key, or draw the beater back sideways and let it go. Then drag down, and it goes into the water. A belt lifts the beater by itself.",
+    "range": [
+      48,
+      60
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        12
+      ],
+      [
+        8,
+        48,
+        12
+      ]
+    ]
+  },
+  "question": "Does the note stand still when the gong does?",
+  "defines": [
+    {
+      "what": "It rings on",
+      "listen": "The low note is still there after the others.",
+      "remove": {
+        "set": "RING",
+        "to": 0
+      },
+      "then": "It is a pot.",
+      "measure": {
+        "of": "how long the sound goes on",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Out of the water",
+      "listen": "The note is high and clear.",
+      "remove": {
+        "set": "UP",
+        "to": 0
+      },
+      "then": "It is lower and dull, and soon over.",
+      "measure": {
+        "of": "how long the sound goes on",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Felt",
+      "listen": "It begins softly, and grows.",
+      "remove": {
+        "set": "HARD",
+        "to": 100
+      },
+      "then": "Wood on bronze, and it clangs.",
+      "measure": {
+        "of": "brightness of the first tenth of a second",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Half under",
+      "why": "It hangs in its own waves, and the note goes up and down with them."
+    },
+    {
+      "name": "At the rim",
+      "why": "Struck where it has no note to speak of."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/tongues",
+      "why": "Struck steel that water sinks too."
+    },
+    {
+      "id": "table/cam",
+      "why": "Set its rod on the crank, and it goes in and out in time."
+    }
+  ],
+  "history": "Composers have asked for this since the thirties. The player gets wet.",
+  "care": "Dry it, or it goes green."
+}

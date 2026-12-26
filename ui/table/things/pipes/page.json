@@ -1,0 +1,97 @@
+{
+  "id": "table/pipes",
+  "sentence": "A pipe with a hot gauze in it, which sings for as long as there is a flame under it.",
+  "chain": {
+    "makes": "A flame, a gauze, and the air that rises through a pipe",
+    "shapes": "The length of the pipe, and how warm it has become",
+    "stands": "On a burner, with a screen that a belt can turn"
+  },
+  "play": {
+    "how": "Drag up for higher flames. Tie a belt to the screen, and they sing by turns. With Keys light them on, a pipe burns while you hold its key.",
+    "range": [
+      48,
+      72
+    ],
+    "riff": [
+      [
+        0,
+        48,
+        8
+      ],
+      [
+        4,
+        55,
+        8
+      ],
+      [
+        8,
+        60,
+        12
+      ]
+    ]
+  },
+  "question": "How long after its flame does a pipe begin to sing?",
+  "defines": [
+    {
+      "what": "It begins by itself",
+      "listen": "The note grows out of nothing.",
+      "remove": {
+        "set": "HEAT",
+        "to": 20
+      },
+      "then": "The flame is too low, and the pipe is silent.",
+      "measure": {
+        "of": "loudness",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Four of them",
+      "listen": "They come and go, each in its own time.",
+      "remove": {
+        "set": "TWO",
+        "to": 0
+      },
+      "then": "The chord has a gap in it.",
+      "measure": {
+        "of": "how many notes there are",
+        "goes": "down"
+      }
+    },
+    {
+      "what": "Low and round",
+      "listen": "It is felt as much as heard.",
+      "remove": {
+        "set": "OCTAVE",
+        "to": 100
+      },
+      "then": "Short pipes, and nearly a flute.",
+      "measure": {
+        "of": "how high the lowest note is",
+        "goes": "up"
+      }
+    }
+  ],
+  "strange": [
+    {
+      "name": "Low flames",
+      "why": "Only just enough heat. A pipe gives up, thinks again, and comes back."
+    },
+    {
+      "name": "One after the other",
+      "why": "The screen has one window, and lights one pipe at a time."
+    }
+  ],
+  "relatives": [
+    {
+      "id": "table/singwheel",
+      "why": "It sings as long as it turns."
+    },
+    {
+      "id": "table/airbed",
+      "why": "Air that sounds, and wants no fire."
+    }
+  ],
+  "history": "Pieter Rijke described it in Leiden in 1859.",
+  "care": "The gauze is hot. Let it cool before you touch it."
+}

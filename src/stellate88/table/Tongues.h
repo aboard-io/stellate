@@ -26,13 +26,7 @@ class Tongues : public Thing {
     double sr = 48000;
 
     static float noteOf(const World& w, int k) {
-        static constexpr int FIVE[] = { 0, 1, 2, 4, 5 }, CHORD[] = { 0, 2, 4 };
-        const int how = int(w.dial(D::TUNED)), from = int(w.dial(D::DEGREE)) - 1, octave = int(w.dial(D::OCTAVE));
-        int many = 0;
-        for (int i = 0; i < 12; ++i) many += w.scale >> i & 1;
-        const bool seven = many >= 7;
-        const int d = !seven || how == 0 ? k : how == 1 ? FIVE[k % 5] + many * (k / 5) : CHORD[k % 3] + many * (k / 3);
-        return w.degree(from + d, octave);
+        return w.tuned(k, int(w.dial(D::TUNED)), int(w.dial(D::DEGREE)), int(w.dial(D::OCTAVE)));
     }
     void shape(World& w) {
         static constexpr double AT[EACH] = { 1, 2.003, 2.996, 5.43, 8.77, 1, 2.003 }, LOSS[EACH] = { 1, 1.5, 2.2, 4, 7, 1.25, 1.8 };
