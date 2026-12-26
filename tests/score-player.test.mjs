@@ -36,4 +36,8 @@ console.log(`ok   joins: a slur dips ${mean(slur).toFixed(1)} dB, a new stroke $
   const s = song([[8, 62, 16]]), t = s.tracks[0]; t.patterns[0].len = 16; t.patterns.push({ name: 'B', len: 16, notes: [{ s: 12, n: 64, l: 2, v: 70 }] });
   s.scenes.push({ id: 'b', name: 'B', pats: [1] }); s.sections = [{ scene: 's', bars: 1 }, { scene: 'b', bars: 1 }];
   const x = play(s, 32), over = dip(x, 4), late = level(x, 3.6, 0.3) - level(x, 5.2, 0.5); assert.ok(over < 3, 'no gap at the join: ' + over); assert.ok(Math.abs(late) < 4, 'it is held to its end: ' + late); console.log(`ok   a note held over a join: ${over.toFixed(1)} dB at it, ${late.toFixed(1)} dB after`); }
+{ // a hundredth of a player lifts the bow a hundredth of the way: a note's end is all but the one with none
+  const end = player => { const s = song([[0, 71, 4]]); s.tracks[0].patch = { ...patch, player }; const x = play(s, 8); return level(x, 1.06, 0.04) - level(x, 0.8, 0.15); };
+  const none = end(0), least = end(1), whole = end(100); assert.ok(Math.abs(least - none) < 1.5 && whole > none + 8, 'the end of a note at PLAYER 0, 1 and 100: ' + [none, least, whole]);
+  console.log(`ok   60 ms after a note's end: ${none.toFixed(0)} dB at PLAYER 0, ${least.toFixed(0)} at 1, ${whole.toFixed(0)} at 100`); }
 process.exit(0);

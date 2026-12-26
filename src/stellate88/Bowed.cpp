@@ -182,6 +182,7 @@ struct String {
     float br;                         // the wave at an open bridge, read a sample early
     float leaves;                     // how fast a lifted bow goes, a sample
     float turn;                       // what is left of the string's motion as the bow turns
+    float stays;                      // how much of its speed a bow let go loses before it is off, 0 none .. 1 all
     bool lifts;                       // it goes while it is still moving
     bool own;                         // the force is the player's own, not a drawn lane's
     float fitted, dull, gain, nut, pole, lp, bridgeLoad, dcX, dcY, out;
@@ -246,13 +247,16 @@ void set(Mem m, const Ctl& c) {
     s.envT = c.held ? 1.f : 0.f;
     // A player lifts the bow while it is still moving, so the string goes on as loud as it was and dies away by itself. A bow that
     // stops first brakes it: 15 dB gone in 20 ms, a note cut off with scissors.
-    s.lifts = c.player > 0;
+    // (PLAYER is how much of this there is, all of it from 50, a natural player)
+    const float lift = clip(2 * c.player, 0, 1), rid = lift < 1 ? 1 - (1 - bow::FREE) * lift : bow::FREE;
+    s.lifts = lift > 0;
+    s.stays = lift < 1 ? 1 - lift : 0.f;
     // (the loss that was fitted is a string's under a bow, which takes some of its motion; without one it rings longer)
     const float lost = float(1 - s.fitted);
     const bool free = s.lifts && !c.held;
-    s.gain = 1 - (free ? bow::FREE : 1.f) * lost;
-    s.pole = free ? s.dull * s.dull : s.dull;
-    s.leaves = s.lifts ? float(1 / (bow::LEAVES * c.sr)) : s.smoothing;
+    s.gain = 1 - (free ? rid : 1.f) * lost;
+    s.pole = !free ? s.dull : lift < 1 ? s.dull * (1 - lift * (1 - s.dull)) : s.dull * s.dull;
+    s.leaves = lift < 1 ? s.smoothing + lift * (float(1 / (bow::LEAVES * c.sr)) - s.smoothing) : float(1 / (bow::LEAVES * c.sr));
     s.turn = .09f + .36f * clip(c.player, 0, 1) * c.brisk;
     // Once lifted, the bow is where it was: the string rings on at its own pitch. (A voice let go under another patch begins
     // here with the key up: it needs a place too, or the note that takes it up finds the bow on the bridge itself, and roars.)
@@ -271,7 +275,7 @@ void set(Mem m, const Ctl& c) {
     s.rough = s.grit * hands;
     s.soft = s.hiss * hands;
     s.touch.prepare(c, .5f, c.posY);
-    s.nut = (1 - .06f * (free ? bow::FREE : 1.f) * c.damping) * (1 - .3f * s.touch.mute); // (a finger resting on the string, where a lane lays one)
+    s.nut = (1 - .06f * (free ? rid : 1.f) * c.damping) * (1 - .3f * s.touch.mute); // (a finger resting on the string, where a lane lays one)
     // The loop's length: a period, less the filter's delay at the note and the sample between writing and reading.
     const double hz = std::max(1., c.hz) * s88m::exp2(-(s.cents + double(s.tuner.mend)) / 1200), a = 6.283185307179586 * hz / c.sr;
     double base = c.sr / hz - s88m::atan2(s.pole * s88m::sin(a), 1 - s.pole * s88m::cos(a)) / a - 2;
@@ -323,7 +327,7 @@ float tick(Mem m, float pm) {
     String& s = state<String>(m);
     float* neck = m.buf;
     float* bridge = m.buf + HALF;
-    if (s.envT > 0 || !s.lifts) s.envS += (s.envT - s.envS) * (s.envT > 0 ? s.catchRate : s.smoothing);
+    s.envS += (s.envT - s.envS) * (s.envT > 0 ? s.catchRate : s.smoothing * s.stays);
     s.neck += (s.neckTarget - s.neck) * double(s.smoothing);
     s.contact += (s.target - s.contact) * s.smoothing;
     // The weight comes on with the speed, so that the string slips once a cycle from the first. A released bow lifts away
