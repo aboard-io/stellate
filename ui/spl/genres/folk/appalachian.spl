@@ -34,7 +34,7 @@ let genre = {
     leaps: 30, repeats: 18, phrases: {abab: 1, abac: 2}, chorus: "same",
   },
   percussion: {
-    sound: "World kit, model", steps: {kick: [0, 8]}, player: "FOOT", level: 2,
+    sound: "Clap and tap kit, model", steps: {kick: [0, 8]}, player: "FOOT", level: 20,
   },
   texture: {
     sound: "Dulcimer, model", plays: "plucked drone", player: "DULCIMER", level: 2,

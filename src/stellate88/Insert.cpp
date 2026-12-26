@@ -4,6 +4,7 @@
 #include "NetInsert.h"
 #include "Drone.h"
 #include "Tabletop.h"
+#include "FourthHand.h"
 #include "ConsoleColor.h"
 #include "Mangles.h"
 #include "Ring.h"
@@ -48,6 +49,7 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     if (!lazyPack || packAsked.load(std::memory_order_acquire)) { if (!pks) pks.reset(new PackSet()); pks->prepare(sr, ring); }
     else pks.reset();
     if (host) host->prepare(sr);
+    if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->prepare(sr);
     if (FxSlotProc* sp = spare.load()) sp->prepare(sr);
     if (mcm) mcm->prepare(sr);
     if (mc::Machine* m = mcNew.load()) m->prepare(sr);
@@ -101,7 +103,7 @@ void InsertProc::provisionLib(int t) {
     delete libNew[t - INS_HALL16].exchange(f.release(), std::memory_order_acq_rel);
 }
 
-InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); }
+InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     if (s.type == INS_NOTICE) {
@@ -117,6 +119,13 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     if (s.type == INS_USER && s.tabletop) {
         tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); if (!u) u = new tabletop::Unit();
         u->provision(*s.tabletop, sr); tabletopU.store(u, std::memory_order_release); return;
+    }
+    if (s.type == INS_USER && s.fourth) {
+        fourth::Unit* u = fourthU.load(std::memory_order_acquire);
+        if (!u) u = new fourth::Unit();
+        u->provision(*s.fourth, sr);
+        fourthU.store(u, std::memory_order_release);
+        return;
     }
     if (s.type == INS_USER && s.net) {
         NetInsert* k_ = net.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new NetInsert();
@@ -182,6 +191,7 @@ void InsertProc::reset() {
     if (aquarium) *aquarium = {};
     if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->reset();
     if (tabletop::Unit* u = tabletopU.load(std::memory_order_acquire)) u->reset();
+    if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->reset();
     type = INS_OFF;
     wet = 0;
     lat = 0;
@@ -903,6 +913,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
 void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, float target, float wk, const FxCtx& c, TapGrSink* tapSink) {
     if (s.drone) { if (drone::Unit* k_ = droneU.load(std::memory_order_acquire)) k_->process(*s.drone, s.p, L, R, n, clk, c); return; }
     if (s.tabletop) { if (tabletop::Unit* u = tabletopU.load(std::memory_order_acquire)) u->process(*s.tabletop, s.p, L, R, n, clk, c); return; }
+    if (s.fourth) { if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->process(*s.fourth, L, R, n, clk, c); return; }
     if (s.net) {
         NetInsert* k_ = net.load(std::memory_order_acquire); if (k_ == nullptr) return;
         for (int i0 = 0; i0 < n; i0 += 256) {

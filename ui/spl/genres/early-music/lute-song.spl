@@ -20,7 +20,7 @@ let genre = {
   },
   drums: {plays: false},
   bass: {
-    sound: "Cello, model", player: "BASS VIOL", level: -1, pan: 14, reverb: 24,
+    sound: "Bass viol, model", player: "BASS VIOL", level: -6, pan: 14, reverb: 24,
   },
   chords: {
     sound: "Lute, synth", player: "LUTE", plays: "line", level: 26, pan: -8, reverb: 20,
@@ -41,7 +41,8 @@ let genre = {
     pan: -8,
   },
   counter: {
-    sound: "Viola, model", plays: "counter", player: "TENOR VIOL", level: -4, pan: 18,
+    sound: "Bass viol, model", plays: "counter", player: "TENOR VIOL", octave: -1, level: -6,
+    pan: 18,
   },
   style: {sound: "early", mix: "EARLY MUSIC", glue: 0},
 }
@@ -58,7 +59,7 @@ let reading = {
   meter: ["4/4"],
   scale: [[0, 2, 3, 5, 7, 8, 10, 11]],
   chords: "many",
-  has: ["lute", "cello", "singer"],
+  has: ["lute", "bass viol", "singer"],
   lacks: ["drum", "guitar", "piano", "organ"],
   rhythm: "The pace of a pavane, given and taken by the singer’s breath.",
   melody: "It begins high and falls by steps; a sigh, a rise, a longer fall.",

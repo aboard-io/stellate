@@ -26,7 +26,7 @@ let genre = {
     cycle: true, kit: "World kit, model", level: 16, reverb: 10,
   },
   chords: {
-    sound: "Erhu, synth", player: "BANHU", plays: "line", octave: 1, level: 5, pan: -8,
+    sound: "Jinghu, model", player: "BANHU", plays: "line", level: 21, pan: -8,
     reverb: 12,
   },
   lead: {
@@ -60,7 +60,7 @@ let reading = {
   scale: [[0, 2, 4, 5.5, 7, 9, 10.5], "mixolydian"],
   steps: {clap: [0, 4]},
   chords: "none",
-  has: ["woodblock", "erhu", "banjo", "singer", "djembe", "reed pipe"],
+  has: ["woodblock", "jinghu", "banjo", "singer", "djembe", "reed pipe"],
   lacks: ["flute", "piano", "bass guitar"],
   rhythm: "The clapper gives every beat. The aria steps from a slow beat to a quick one and breaks into free time for the cry.",
   melody: "Starts high and comes down the bitter scale; seven syllables or ten to a line. The other scale, the sweet, avoids those two notes.",
@@ -77,5 +77,5 @@ let reading = {
   articles: ["Qinqiang", "Banhu", "Bangzi"],
   sure: "fairly",
   own: ["The bitter and sweet scales, tempo, performers and plays, the parts in the band"],
-  cannot: ["The banhu is an erhu patch, softer than its wooden face, and sanxian a banjo", "The voice has no roughness", "Free singing over a running clapper"],
+  cannot: ["The banhu is a jinghu, whose face is snakeskin and not wood, and the sanxian a banjo", "The voice has no roughness", "Free singing over a running clapper"],
 }

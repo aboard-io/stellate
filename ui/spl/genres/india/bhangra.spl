@@ -18,16 +18,18 @@ let genre = {
     trills: 6, slides: 12, dropouts: 5, fills: 10, claps: 0, lilt: 10, accents: 25,
   },
   drums: {
-    kick: [{at: 0, hard: true}, {at: 6, hard: true}, {at: 9, chance: 40}, {at: 14, hard: true}],
-    snare: [0, 2, 3, {at: 4, hard: true}, 6, 7, 8, 10, 11, {at: 12, hard: true}, 14, 15],
+    kick: [{at: 0, hard: true}, {at: 6, hard: true}, {at: 14, hard: true}],
+    tom: [{at: 9, chance: 40}],
+    snare: [0, 3, {at: 4, hard: true}, 7, 8, 11, {at: 12, hard: true}, 15],
+    hat: [2, 6, 10, 14],
     always: {kick: [0, 6, 14]},
-    then: [{kick: [0, 6, 8, 14], snare: [0, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 14, 15]}],
-    steady: true, kit: "World kit, model", level: 8, reverb: 14,
+    then: [{kick: [0, 6, 8, 14], snare: [0, 3, 4, 7, 8, 9, 11, 12, 15]}],
+    steady: true, kit: "Dhol kit, model", level: 12, reverb: 14,
   },
   beat: {style: "hand drums"},
   bass: {sound: "Harmonium, model", player: "DRONE", level: -8, reverb: 10},
   chords: {
-    sound: "Banjo, model", player: "TUMBI", plays: "line", octave: 1, level: 4, pan: -18,
+    sound: "Tumbi, model", player: "TUMBI", plays: "line", level: 4, pan: -18,
     reverb: 12,
   },
   lead: {
@@ -40,8 +42,8 @@ let genre = {
   },
   melody: {style: "bhangra"},
   percussion: {
-    sound: "Hand drum kit, model", steps: {open_hat: [0, 4, 8, 12], clap: [4, 12]},
-    player: "CHIMTA", level: 8,
+    sound: "Samba kit, model", steps: {rim: [0, 4, 8, 12], clap: [4, 12]}, player: "CHIMTA",
+    level: 29,
   },
   counter: {sound: "Recorder, model", plays: "varied", player: "ALGOZA", level: 4},
   voice: {
@@ -63,7 +65,7 @@ let reading = {
   scale: ["penta major", "major"],
   steps: {kick: [0, 6, 14]},
   chords: "none",
-  has: ["tumbi", "singer", "frame drum", "darbuka", "tambourine", "algoza"],
+  has: ["tumbi", "singer", "dhol", "tambourine", "algoza"],
   lacks: ["chords", "synth", "bass guitar"],
   rhythm: "Chaal: the low side on one, late in the second beat, and just before the next bar; the cane never rests.",
   melody: "High and strained, falling through five notes.",
@@ -84,8 +86,7 @@ let reading = {
   sure: "fairly",
   own: ["The strokes and the records"],
   cannot: [
-    "Dhol: a frame drum and a darbuka share its two heads",
-    "Tumbi: a banjo's top string",
+    "The chimta's tongs: a tambourine",
     "Algoza's two pipes at once",
   ],
 }

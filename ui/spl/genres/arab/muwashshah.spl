@@ -35,7 +35,7 @@ let genre = {
     steps: {hat: [0, 4, 6, 8, 10, 12, 14, 18], open_hat: [{at: 0, chance: 30}]}, player: "RIQ",
     level: 8,
   },
-  texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: -6},
+  texture: {sound: "Qanun, model", plays: "running", player: "QANUN", level: -8},
   counter: {sound: "Violin, model", plays: "varied", player: "KAMANJA", level: 5},
   voice: {
     sound: "Bass choir, sung", plays: "unison", player: "CHORUS", octave: -1, level: -12,
@@ -56,7 +56,7 @@ let reading = {
   scale: ["harmonic minor", "minor"],
   steps: {kick: [0, 10, 12], snare: [6, 14]},
   chords: "none",
-  has: ["tenor", "oud", "koto", "violin", "riq", "darbuka"],
+  has: ["tenor", "oud", "qanun", "violin", "riq", "darbuka"],
   lacks: ["chords", "piano", "electric"],
   rhythm: "Sama'i thaqil: low on one, six and seven, high on four and eight.",
   melody: "Even and graceful, by step, crossing the cycle's joints.",
@@ -73,5 +73,4 @@ let reading = {
   articles: ["Muwashshah", "Rhythm in Arabic music"],
   sure: "well",
   own: ["Singers and composer; nahawand played as our minor with a raised seventh"],
-  cannot: ["Qanun: a koto"],
 }

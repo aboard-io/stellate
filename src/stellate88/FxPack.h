@@ -58,6 +58,7 @@ struct FxCtx {
     bool held = false;                      // any held track voice, excluding stolen voices
     float velocity = 0;                     // newest note's strike velocity, retained through release
     int note = -1;                          // the track's newest note (-1: none; a send has none)
+    int lowest = -1;                        // the lowest note that is held, or -1
     const float* tune = nullptr;            // the tuning (2b.4): each key's pitch as a fractional note, or nullptr (equal)
     const float* side = nullptr;            // the key, mono (a VOCODER's modulator), or nullptr: the track itself
     uint32_t seed = 0;

@@ -139,6 +139,7 @@ Some subjects have a document of their own, which goes further than this one:
 | Pictures | [PICTURES.md](PICTURES.md) |
 | Loss Studio | [SCENES-AND-LOSS.md](SCENES-AND-LOSS.md) |
 | The Tape Table | [TAPE-TABLE.md](TAPE-TABLE.md) |
+| The Fourth Hand | [FOURTH-HAND.md](FOURTH-HAND.md) |
 
 ### By number
 
@@ -221,7 +222,7 @@ Some subjects have a document of their own, which goes further than this one:
 | 72 | [SAMPLE regions and version 4](machine/microcode.md#72-sample-regions-and-version-4) |  |
 | 73 | [Moving knobs 5 to 16, and nodes for the newer instructions](machine/microcode.md#73-moving-knobs-5-to-16-and-nodes-for-the-newer-instructions) |  |
 | 74 | [The `effect` block](machine/microcode.md#74-the-effect-block) | [74.1](machine/microcode.md#741-a-part-at-a-higher-rate-oversample) [74.2](machine/microcode.md#742-a-function-owns-its-state) [74.3](machine/microcode.md#743-the-path-drawn) |
-| 75 | [Rates, steep filters, the sound field and look-ahead](machine/microcode.md#75-rates-steep-filters-the-sound-field-and-look-ahead) |  |
+| 75 | [Rates, steep filters, the sound field and look-ahead](machine/microcode.md#75-rates-steep-filters-the-sound-field-and-look-ahead) | [49.13](machine/microcode.md#4913-at-rest) |
 | 76 | [THE ARCHIVE CARD](machine/singing-and-samples.md#76-the-archive-card) |  |
 
 <!-- /sections -->

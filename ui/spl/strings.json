@@ -11819,13 +11819,6 @@
    ]
   },
   {
-   "id": "2e2a1ea2ee",
-   "text": "An oud stands in for the pipa: both come from the Persian barbat",
-   "at": [
-    "genres/pipa:5 map:about"
-   ]
-  },
-  {
    "id": "2e41545ddf",
    "text": "A longer ring",
    "at": [
@@ -22393,6 +22386,13 @@
    "text": "Let it land",
    "at": [
     "studios/melody-phrase:12 waiting(goal)"
+   ]
+  },
+  {
+   "id": "5640a930bb",
+   "text": "Listen for the shake that holds a note: five fingernails, one after another, over and over",
+   "at": [
+    "genres/pipa:5 map:about"
    ]
   },
   {

@@ -2,31 +2,9 @@
 // StruckTables.h). A blow: { skin, place 0 the rim .. 1 the middle, dB, ms after the first, damping -.5 .. .5 more, semitones }
 // A stroke: { its name, its blows, how far the hand then bends the skin (semitones) and how fast (ms) }
 
-enum Skins { DAYAN_ = 2, BAYAN_ = 3, COWBELL_ = 25, TABLA_OPEN = 30, TABLA_SHUT, CLAP_, GUIRO_, SLEIGH_, KETTLE_, SNAP_, TOE_, HEEL_, SURDO_,
+enum Skins { DAYAN_ = 2, BAYAN_ = 3, COWBELL_ = 25, TABLA_OPEN = 30, TABLA_SHUT, GUIRO_ = 33, SLEIGH_, KETTLE_, SURDO_ = 39,
     TIMBALE_, DAGGA_, TILLI_, PAKHAWAJ_R, PAKHAWAJ_L, MRIDANGAM_R, MRIDANGAM_L, KENDANG_BIG, KENDANG_SMALL, WASHBOARD_, SARON_, GONG_ };
 
-const Stroke CLAP_STROKES[] = {
-    { "bright", { { CLAP_, .5f } } },
-    { "dull", { { CLAP_, .5f, 0, 0, .1f, -9 } } },
-    { "fingers", { { CLAP_, .5f, -9, 0, .2f, 5 } } },
-    { "double", { { CLAP_, .5f }, { CLAP_, .5f, -1, 118 } } },
-};
-const Stroke SNAP_STROKES[] = {
-    { "snap", { { SNAP_, .5f } } },
-    { "soft", { { SNAP_, .5f, -8, 0, .15f, -3 } } },
-};
-const Stroke TAP_STROKES[] = {
-    { "toe", { { TOE_, 0 } } },
-    { "heel", { { HEEL_, 0 } } },
-    { "stamp", { { HEEL_, .6f, 3 }, { TOE_, .5f, -2, 4 } } },
-    { "brush", { { TOE_, 1, -8 } } },
-    { "shuffle", { { TOE_, 1, -6 }, { TOE_, .8f, -2, 92, 0, 1 } } },
-    { "flap", { { TOE_, 1, -7 }, { TOE_, 0, 0, 70 } } },
-    { "ball change", { { TOE_, 0, -4 }, { TOE_, 0, 0, 105, 0, -1 } } },
-    { "cramp roll", { { TOE_, 0, -3 }, { TOE_, 0, -3, 58, 0, 1 }, { HEEL_, 0, -2, 116 }, { HEEL_, 0, 0, 174, 0, 1 } } },
-    { "scuff", { { HEEL_, 1, -5 } } },
-    { "shuffle ball change", { { TOE_, 1, -6 }, { TOE_, .8f, -3, 85, 0, 1 }, { TOE_, 0, -3, 170 }, { TOE_, 0, 0, 255, 0, -1 } } },
-};
 // (a scrape's place is its way: 0 away from the player, 1 back; its ms are how long the stick is on the ridges, 0: while held)
 const Stroke GUIRO_STROKES[] = {
     { "long", { { GUIRO_, 0, 0, 0 } } },
@@ -136,7 +114,7 @@ const Stroke GONG_STROKES[] = { { "struck", { { GONG_, 1 } } } };
 struct Kit { const Stroke* strokes; int count; int home; bool sa, pitched, mutes; };
 #define S88_KIT(list, ...) { list, int(sizeof list / sizeof list[0]), __VA_ARGS__ }
 const Kit KITS[] = {
-    S88_KIT(CLAP_STROKES, 60, false, false, false), S88_KIT(SNAP_STROKES, 60, false, false, false), S88_KIT(TAP_STROKES, 60, false, false, false),
+    {}, {}, {}, // (claps, snaps and tap shoes: HandBlows.cpp)
     S88_KIT(GUIRO_STROKES, 60, false, false, false), S88_KIT(WASHBOARD_STROKES, 60, false, false, false), S88_KIT(SLEIGH_STROKES, 60, false, false, false),
     S88_KIT(SURDO_STROKES, 36, false, false, false), S88_KIT(TIMBALE_STROKES, 57, false, false, false), S88_KIT(DHOL_STROKES, 41, false, false, false),
     S88_KIT(TABLA_STROKES, 61, true, false, false), S88_KIT(PAKHAWAJ_STROKES, 50, true, false, false), S88_KIT(MRIDANGAM_STROKES, 52, true, false, false),

@@ -43,9 +43,9 @@ let genre = {
     offbeat: 40, range: [1, 5], repeats: 48,
   },
   percussion: {
-    sound: "Hand drum kit, model",
-    steps: {hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15], snare: [3, 10, 12], kick: [0, 6]},
-    bars: 1, player: "HANDS", level: 11,
+    sound: "Samba kit, model",
+    steps: {hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15], clap: [0, 3, 6, 10, 12]},
+    bars: 1, player: "HANDS", level: 27,
   },
   voice: {
     sound: "Tenor duet, sung", plays: "refrain", player: "THE OTHERS", level: 2,
@@ -66,7 +66,7 @@ let reading = {
   scale: ["blues", "penta minor", "mixolydian", [0, 3, 4, 5, 6, 7, 10]],
   steps: {tom: [0, 3, 6, 10, 12]},
   chords: "one",
-  has: ["singer", "tremolo guitar", "jazz tom", "shaker"],
+  has: ["singer", "tremolo guitar", "jazz tom", "shaker", "claps"],
   lacks: ["bass", "piano", "sax", "crash"],
   rhythm: "Close to the son clave with the three strokes first. The feel lies between even and swung.",
   melody: "A chant on a few notes, the words of a children's rhyme or a boast.",
@@ -83,5 +83,5 @@ let reading = {
   articles: ["Juba dance", "Bo Diddley beat", "Clave (rhythm)"],
   sure: "well",
   own: ["Tempos"],
-  cannot: ["No sound of a hand on a body: hand drums stand for it"],
+  cannot: ["No sound of a hand on a chest or a thigh: claps stand for it"],
 }

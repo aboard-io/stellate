@@ -31,7 +31,7 @@ let genre = {
     chorus: 30, reverb: 70,
   },
   lead: {
-    sound: "Gliding lead guitar", player: "STEEL GUITAR", sings: none, pan: 10, echo: 50,
+    sound: "Pedal steel, model", player: "STEEL GUITAR", level: 5, sings: none, pan: 10, echo: 50,
     reverb: 60,
   },
   bassline: {style: "minimal"},
@@ -54,7 +54,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["penta major", "major"],
   chords: "few",
-  has: ["pad", "sea", "birds", "steel guitar", "flute"],
+  has: ["pad", "sea", "birds", "pedal steel", "flute"],
   lacks: ["singer", "drum kit"],
   rhythm: "For minutes there is none. When a beat comes it is slow, soft and far away.",
   melody: "A few long notes that slide, on a steel guitar, and a flute later.",

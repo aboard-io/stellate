@@ -17,9 +17,9 @@ let genre = {
   practice: "heterophony",
   dials: {melisma: 12, runs: 8, slides: 20, varies: 25, swells: 10},
   drums: {
-    rim: [{at: 5, chance: 20}, {at: 13, chance: 30}],
+    hat: [{at: 5, chance: 20}, {at: 13, chance: 30}],
     then: [{rim: [{at: 7, chance: 25}, {at: 15, chance: 35}]}],
-    cycle: true, kit: "World kit, model", level: 0, pan: 14, reverb: 14,
+    cycle: true, kit: "Tabla kit, model", level: 2, pan: 14, reverb: 14,
   },
   beat: {style: "cycle"},
   bass: {
@@ -58,7 +58,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["lydian"],
   chords: "none",
-  has: ["singer", "tanpura", "harmonium", "dayan", "bayan"],
+  has: ["singer", "tanpura", "harmonium", "tabla"],
   lacks: ["chords", "drum kit"],
   rhythm: "Two bars here are one round of tintal, a beat to each eighth. The tabla keeps the round and adds little; the singer lands on its first beat.",
   melody: "Raga Yaman, with the fourth raised. The first part of the song lies low, the second goes to the upper home note. Notes are reached by sliding.",

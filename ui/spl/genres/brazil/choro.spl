@@ -32,10 +32,10 @@ let genre = {
     hat: [],
     tom: [{at: 0, chance: 40}],
     open_hat: [{at: 0, hard: true}, 1, 2, {at: 3, hard: true}, 4, 5, {at: 6, hard: true}, 7],
-    level: 0, reverb: 12,
+    kit: "Hand drum kit, model", clap: [], level: 0, reverb: 12,
   },
   bass: {sound: "Nylon guitar, model", player: "SEVEN-STRING", level: 8, pan: 10, reverb: 12},
-  chords: {player: "CAVAQUINHO", level: 4, pan: -16, reverb: 10},
+  chords: {player: "CAVAQUINHO", level: -17, pan: -16, reverb: 10},
   lead: {sound: "Flute, model", player: "FLUTE", level: 2, pan: 4, reverb: 18},
   bassline: {
     style: "samba", by: {tune: 2, steps: 2}, rhythms: [[0, 2, 4, 5, 6, 7], [0, 4, 6], [0, 1, 2, 3, 4, 6], [0, 3, 4, 6]],
@@ -62,7 +62,7 @@ let reading = {
   scale: ["major"],
   steps: {open_hat: [0, 1, 2, 3, 4, 5, 6, 7]},
   chords: "many",
-  has: ["flute", "mandolin", "nylon guitar", "ukulele", "tambourine", "tenor sax"],
+  has: ["flute", "mandolin", "nylon guitar", "cavaquinho", "tambourine", "tenor sax"],
   lacks: ["singer", "piano", "drum kit", "upright bass", "synth"],
   rhythm: "The pandeiro runs in sixteenths with the thumb and the heel of the hand, and the cavaquinho leaves holes in it.",
   melody: "Quick broken chords, chromatic slips and wide drops, and each return is ornamented afresh.",
@@ -79,5 +79,5 @@ let reading = {
   articles: ["Choro"],
   sure: "well",
   own: ["Tempo in numbers, the songs to hear, who takes which return"],
-  cannot: ["Cavaquinho is a ukulele", "No improvised counterpoint that knows the tune: the tenor sax follows rules"],
+  cannot: ["No improvised counterpoint that knows the tune: the tenor sax follows rules"],
 }

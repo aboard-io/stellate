@@ -621,6 +621,7 @@
     "TONGUE": "At 0, the tongue of the jaw harp stands on the key of the song, and the key you play chooses one of its overtones. Over 50, each key is a harp of its own.",
     "PEOPLE": "Sets how many people clap or snap, from one to six.",
     "APART": "Sets how far apart in time their hands land.",
+    "ROOM": "Sets the room around the claps, the snaps and the shoes, from none, through a small room at 64, to a large live one.",
     "SPEED": "Sets how fast the stick moves along the ridges, or how fast the arm shakes the bells.",
     "PLACE (SURDO, TIMBALES, DHOL ...)": "Moves each stroke from where it is usually played: nearer the rim below 64, nearer the middle above.",
     "PLACE (GONG)": "Sets where the club lands: on the boss at 64, off it to either side.",

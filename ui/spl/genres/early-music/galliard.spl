@@ -28,7 +28,7 @@ let genre = {
   },
   beat: {style: "cycle"},
   bass: {
-    sound: "Cello, model", player: "BASS VIOL", level: 2, pan: 12, reverb: 20,
+    sound: "Bass viol, model", player: "BASS VIOL", level: -1, pan: 12, reverb: 20,
   },
   chords: {
     sound: "Twelve-string, model", player: "CITTERN", plays: "chords", level: 1, pan: -20,
@@ -69,7 +69,7 @@ let reading = {
   meter: ["3/4"],
   scale: ["dorian", "melodic minor", "harmonic minor"],
   chords: "many",
-  has: ["violin", "flute", "lute", "cello", "twelve-string", "frame drum"],
+  has: ["violin", "flute", "lute", "bass viol", "twelve-string", "frame drum"],
   lacks: ["singer", "piano", "brass", "electric"],
   rhythm: "Two bars of three make one step: four even beats, a long one that is held in the air, a short one to land on.",
   melody: "Square phrases of four steps, chords spelled out, with a firm end.",
@@ -86,5 +86,5 @@ let reading = {
   articles: ["Galliard", "Pavane", "Cittern"],
   sure: "well",
   own: ["The broken consort and its instruments", "The pieces"],
-  cannot: ["Cittern: a twelve-string guitar", "Viols, which are violin and cello here"],
+  cannot: ["Cittern: a twelve-string guitar", "The treble viol, which is a violin here"],
 }

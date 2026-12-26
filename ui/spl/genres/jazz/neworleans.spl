@@ -12,7 +12,7 @@ let genre = {
     bridge: [1, 4, 1, {chord: 1, as: "7"}, 4, 4, 1, 1, {chord: 5, as: "7"}, {chord: 5, as: "7"}, 1, 1],
   },
   form: {
-    sections: [{role: "intro", name: "Introduction", bars: 4}, {role: "verse", name: "Ensemble", bars: 12}, {role: "verse", name: "Ensemble", bars: 12}, {role: "bridge", name: "Clarinet", bars: 12, with: ["bass", "chords", "counter"]}, {role: "bridge", name: "Clarinet", bars: 12, with: ["drums", "bass", "chords", "counter"]}, {role: "chorus", name: "Trumpet", bars: 12, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Trumpet", bars: 12, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "verse", name: "All out", bars: 12}, {role: "tag", name: "Tag", bars: 2}],
+    sections: [{role: "intro", name: "Introduction", bars: 4, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Ensemble", bars: 12, with: ["drums", "bass", "chords", "lead", "counter", "voice"]}, {role: "verse", name: "Ensemble", bars: 12}, {role: "bridge", name: "Clarinet", bars: 12, with: ["bass", "chords", "counter"]}, {role: "bridge", name: "Clarinet", bars: 12, with: ["drums", "bass", "chords", "counter", "rhythm"]}, {role: "chorus", name: "Trumpet", bars: 12, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Trumpet", bars: 12, with: ["drums", "bass", "chords", "lead", "voice"]}, {role: "verse", name: "All out", bars: 12}, {role: "tag", name: "Tag", bars: 2}],
   },
   dials: {
     trills: 10, graces: none, rolls: none, slides: 15, bends: 20, varies: 25, stops: 20,
@@ -31,6 +31,9 @@ let genre = {
   },
   lead: {
     sound: "Trumpet, model", player: "TRUMPET", sings: "JAZZ", level: 0, pan: 17, grows: none,
+  },
+  rhythm: {
+    sound: "Plunger trumpet, model", plays: "stabs", player: "2ND CORNET", level: -3, pan: 34,
   },
   bassline: {style: "two beat"},
   comping: {style: "four to the bar"},
@@ -70,5 +73,5 @@ let reading = {
   articles: ["Dixieland", "King Oliver", "Dippermouth Blues"],
   sure: "well",
   own: ["Tempos", "Wood blocks standing for the drums of the 1923 records"],
-  cannot: ["The front line is arranged round the tune: three players do not decide together", "No second cornet and no wah-wah mute: there is no plunger on the trumpet model"],
+  cannot: ["The front line is arranged round the tune: three players do not decide together", "The second cornet sits behind the solos: it does not break in with an answer"],
 }

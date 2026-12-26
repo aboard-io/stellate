@@ -269,10 +269,10 @@ band.mixIn genre="KWAITO"
 ```
 
 ```result
-song.bpm: was 120, now 113
+song.bpm: was 125, now 115
 song.swing: was 55, now 54
+song.scale: was "DORIAN", now "MAJOR"
 song.tracks[0].kit[1].strip.level: was 50.1, now 25.1
-song.tracks[0].kit[2].strip.level: was 50.1, now 25.1
 and 197 more changes
 ```
 
@@ -301,7 +301,7 @@ say song.bpm
 ```
 
 ```result
-84
+70
 ```
 
 See also: [`band.seed`](cmd-band.md#band-seed), [`band.another`](cmd-band.md#band-another), [`band.mixIn`](cmd-band.md#band-mixin), [Genres and the composer](../genres.md).
@@ -353,7 +353,7 @@ say song.bpm
 ```
 
 ```result
-124
+127
 ```
 
 See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.pick`](cmd-band.md#band-pick).
@@ -381,10 +381,10 @@ band.newSong genre="HOUSE"
 
 ```result
 song.name: was "UNTITLED", now "HOUSE 88"
-song.bpm: was 120, now 125
+song.bpm: was 120, now 121
 song.swing: was 50, now 55
 song.key: was 0, now 9
-and 39 more changes
+and 40 more changes
 ```
 
 See also: [`band.another`](cmd-band.md#band-another), [`band.newSong`](cmd-band.md#band-newsong), [Generative music](../generative.md).
@@ -413,7 +413,7 @@ say song.bpm
 ```
 
 ```result
-96
+99
 ```
 
 See also: [`band.sliderTarget`](cmd-band.md#band-slidertarget), [`band.sliderLayer`](cmd-band.md#band-sliderlayer), [`band.sliderHold`](cmd-band.md#band-sliderhold), [`band.sliderReset`](cmd-band.md#band-sliderreset).
@@ -512,11 +512,11 @@ band.slider value=75
 ```
 
 ```result
-song.bpm: was 120, now 94
+song.bpm: was 155, now 94
 song.swing: was 50, now 61
 song.swingDiv: was 16, now 8
 song.scale: was "MAJOR", now "SHUR"
-and 197 more changes
+and 53 more changes
 ```
 
 See also: [`band.sliderLayer`](cmd-band.md#band-sliderlayer), [`band.slider`](cmd-band.md#band-slider).
@@ -545,11 +545,11 @@ band.sliderLayer layer="drums" value=80
 ```
 
 ```result
-song.tracks[0].patterns[0].notes length: was 1, now 14
-song.tracks[0].patterns[1].notes length: was 2, now 14
-song.tracks[0].patterns[2].notes length: was 1, now 14
-song.tracks[0].patterns[3].notes length: was 1, now 14
-and 10 more changes
+song.tracks length: was 7, now 8
+song.scenes[0].pats length: was 7, now 8
+song.scenes[1].pats length: was 7, now 8
+song.scenes[2].pats length: was 7, now 8
+and 13 more changes
 ```
 
 See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderHold`](cmd-band.md#band-sliderhold), [`band.sliderReset`](cmd-band.md#band-sliderreset).
@@ -572,11 +572,11 @@ band.sliderReset
 ```
 
 ```result
-song.bpm: was 96, now 120
+song.bpm: was 99, now 155
 song.swing: was 60, now 50
 song.swingDiv: was 8, now 16
-song.tracks[0].patterns[0].len: was 16, now 12
-and 197 more changes
+song.tracks length: was 8, now 7
+and 45 more changes
 ```
 
 See also: [`band.slider`](cmd-band.md#band-slider), [`band.sliderCommit`](cmd-band.md#band-slidercommit).
@@ -649,10 +649,10 @@ band.undo
 
 ```result
 song.name: was "HOUSE 88", now "UNTITLED"
-song.bpm: was 125, now 120
+song.bpm: was 121, now 120
 song.swing: was 55, now 50
 song.key: was 9, now 0
-and 39 more changes
+and 40 more changes
 ```
 
 See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.mixIn`](cmd-band.md#band-mixin).

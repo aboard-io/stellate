@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     plan: "strophic", even: true,
-    sections: [{role: "verse", name: "Far away", bars: 4, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "voice"]}, {role: "bridge", name: "Trumpet", bars: 8, with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "chorus", name: "Once more", bars: 8}, {role: "chorus", name: "Once more", bars: 8, tempo: [100, 92]}],
+    sections: [{role: "verse", name: "Far away", bars: 4, with: ["drums", "bass", "chords", "rhythm"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "voice", "percussion"]}, {role: "verse", name: "Verse", bars: 8, with: ["drums", "bass", "chords", "lead", "texture"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "rhythm", "texture", "voice", "percussion"]}, {role: "bridge", name: "Trumpet", bars: 8, with: ["drums", "bass", "chords", "counter", "texture"]}, {role: "chorus", name: "Once more", bars: 8}, {role: "chorus", name: "Once more", bars: 8, tempo: [100, 92]}],
     key_change: 1,
   },
   dials: {turns: 12, runs: 10, thirds: 40, answers: 18, claps: 20, swells: 20},
@@ -21,6 +21,10 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{snare: [4, 12, {at: 14, chance: 40}]}],
     kit: "Room kit, model", level: 2, reverb: 18,
+  },
+  percussion: {
+    sound: "Clap and tap kit, model", steps: {clap: [0, 8]}, player: "THE HALL", level: 14,
+    reverb: 40,
   },
   beat: {style: "dance"},
   bass: {sound: "Upright bass, model", level: -9, reverb: 6},
@@ -82,5 +86,5 @@ let reading = {
   articles: ["Schlager music"],
   sure: "fairly",
   own: ["The form, the chords, the examples and the instruments"],
-  cannot: ["No hall that claps along"],
+  cannot: ["The hall that claps along is four people"],
 }

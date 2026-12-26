@@ -28,7 +28,7 @@ let genre = {
     level: 8, reverb: 14,
   },
   chords: {
-    sound: "Erhu, synth", player: "HUIHU", plays: "line", level: 4, pan: -8, reverb: 18,
+    sound: "Erhu, model", player: "HUIHU", plays: "line", level: -8, pan: -8, reverb: 18,
   },
   lead: {sound: "Lead singer, sung", player: "LAOSHENG", level: 4, reverb: 20},
   comping: {style: "heterophony"},
@@ -74,5 +74,5 @@ let reading = {
   articles: ["Hui opera", "Peking opera"],
   sure: "little",
   own: ["Nearly all of the music: the article lists the kinds of tune and does not describe them. The troupes' names and the players' parts are from memory"],
-  cannot: ["Huihu and yueqin are an erhu patch and a mandolin", "The gongs are one sampled gong", "The bozi tune, with its own reed pipe, is only hinted at"],
+  cannot: ["The yueqin is a mandolin", "The gongs are one sampled gong", "The bozi tune, with its own reed pipe, is only hinted at"],
 }

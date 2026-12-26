@@ -2,13 +2,6 @@
 # @about Sultal: ten quick beats in five pairs.
 use "world"
 
-let strokes = tabla_strokes()
-strokes.kit = ["KAT"]
-strokes.te = ["KAT"]
-strokes.din = ["TIN", "GE"]
-strokes.di = ["GE"]
-strokes.ne = ["NA"]
-
 let rhythm = {
   name: "Sultal",
   native: "सूलताल",
@@ -23,10 +16,10 @@ let rhythm = {
   tempo: 200,
   hands: ["sam", "wave", "clap", "clap", "wave"],
   strokes: "dha dha | din ta | kit dha | ti.te ka.ta | ga.di ge.ne",
-  hits: strokes,
-  kit: tabla(),
+  hits: pakhawaj_strokes(),
+  kit: pakhawaj(),
   use: "A quick cycle for the last part of a dhrupad performance. It is Chautal with a pair left out.",
-  varies: "Books disagree on the strokes and on some of the hand signs. This is a form in common use. The tabla here stands in for the pakhawaj.",
+  varies: "Books disagree on the strokes and on some of the hand signs. This is a form in common use.",
   sure: "varies",
   source: ["Tablatheka: Sultaal",
     "Chandrakantha: Sultal"],

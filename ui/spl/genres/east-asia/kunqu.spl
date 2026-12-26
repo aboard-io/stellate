@@ -34,7 +34,7 @@ let genre = {
   },
   texture: {sound: "Banjo, model", plays: "skeleton", player: "SANXIAN", level: 3},
   counter: {sound: "Flute, model", plays: "unison", player: "DIZI", level: 2},
-  voice: {sound: "Harmonium, model", plays: "skeleton", player: "SHENG", octave: 0, level: -12},
+  voice: {sound: "Sho, model", plays: "skeleton", player: "SHENG", octave: 1, level: 2},
   style: {sound: "world", mix: "EAST ASIAN", glue: 1},
 }
 
@@ -51,7 +51,7 @@ let reading = {
   scale: ["penta major"],
   steps: {rim: [0], clap: [4, 8, 12]},
   chords: "none",
-  has: ["flute", "soprano", "banjo", "claves", "bongo", "harmonium"],
+  has: ["flute", "soprano", "banjo", "claves", "bongo", "sho"],
   lacks: ["gong", "erhu", "brass", "synth", "bass guitar"],
   rhythm: "One ban and three yan to the bar. The drummer leads the whole company with a clapper and a stick.",
   melody: "Water-mill singing: a line that never stops turning, in five notes in the southern tunes and seven in the northern.",
@@ -68,5 +68,5 @@ let reading = {
   articles: ["Kunqu", "Qupai"],
   sure: "well",
   own: ["Tempo in numbers, the order of the three tunes, the names of singers"],
-  cannot: ["The sanxian is a banjo and the sheng a harmonium", "No words, and no speech between the tunes", "The dizi's buzzing skin"],
+  cannot: ["The sanxian is a banjo and the sheng a sho, which is softer", "No words, and no speech between the tunes", "The dizi's buzzing skin"],
 }

@@ -225,6 +225,7 @@ bool Studio::setValues(const Json& edits) {
     std::vector<int> tracks, designs, sets, drawn; // (drawn: the tracks with a pattern written whole)
     std::vector<Command> mixCmds;
     std::vector<std::pair<int, int>> tabletops; // (and the Table's, likewise)
+    std::vector<std::pair<int, int>> fourths;   // (and the Fourth Hand's)
     std::vector<std::pair<int, int>> drones; // (a Drone Lab's whole state, as text: its track and its insert)
     bool patchOnly = true, tapeOnly = true, videoOnly = true, mixOnly = true; // (the video, section 43: the VSE-88 in the page reads it, never the engine)
     for (const Json& e : edits.items()) {
@@ -257,6 +258,7 @@ bool Studio::setValues(const Json& edits) {
         if (pattern) { const int t = path[size_t(1)].integer(-1); if (std::find(drawn.begin(), drawn.end(), t) == drawn.end()) drawn.push_back(t); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "drone" && e[size_t(1)].isString()) { drones.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "tabletop" && e[size_t(1)].isString()) { tabletops.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
+        if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "fourth" && e[size_t(1)].isString()) { fourths.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
@@ -312,6 +314,12 @@ bool Studio::setValues(const Json& edits) {
     for (const auto& [t, k] : drones) { // (a knob of the lab moved, by hand or by a lane: only its own text is read)
         if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].drone == nullptr) { publish(); return true; }
         s.tracks[size_t(t)].inserts[size_t(k)].drone = drone::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["drone"].str());
+    }
+    for (const auto& [t, k] : fourths) {
+        if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts) { publish(); return true; }
+        auto& was = s.tracks[size_t(t)].inserts[size_t(k)].fourth;
+        if (!was) { publish(); return true; }
+        was = fourth::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["fourth"].str());
     }
     for (const auto& [t, k] : tabletops) {
         if (t >= s.nTracks || k >= s.tracks[size_t(t)].nInserts || s.tracks[size_t(t)].inserts[size_t(k)].tabletop == nullptr) { publish(); return true; }
@@ -1829,6 +1837,23 @@ std::string Studio::statusJson(bool withTape) const {
         o += "],\"cube\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.cube[k], 3); }
         o += "],\"place\":["; for (int k = 0; k < drone::VOICES; ++k) { if (k) o += ','; list(d.place[k], 3); }
         o += "],\"hz\":"; list(d.hz, drone::VOICES); o += ",\"node\":"; list(d.node, drone::NODES); o += ",\"insert\":"; list(d.insert, drone::INSERTS); o += ",\"out\":"; num(d.out); o += ",\"moved\":"; num(d.moved); o += ",\"blend\":"; num(d.blend); o += ",\"tick\":"; num(d.tick); o += ",\"open\":"; list(d.open, drone::VOICES); o += ",\"turns\":"; list(d.turns, drone::VOICES); o += '}';
+    }
+    o += "],\"fourth\":["; // [t]: the Fourth Hand there, or null: { pos, on, from, frames [turned, shaft, comb, hammer ...],
+    // events [at, meant, how, wheel, pin, lane, kind ...], ring [each tongue], drum, out }
+    for (int t = 0; t < nt; ++t) {
+        if (t) o += ',';
+        const fourth::Report& d = s.fourth[t];
+        if (!d.on) { o += "null"; continue; }
+        bool first = true;
+        const auto add = [&](double v) { if (!first) o += ','; first = false; num(v); };
+        o += "{\"pos\":"; num(d.pos16); o += ",\"on\":"; num(d.turning); o += ",\"from\":"; num(d.from16);
+        o += ",\"drum\":"; num(d.drum); o += ",\"out\":"; num(d.out); o += ",\"frames\":[";
+        for (int k = 0; k < d.frames; ++k) { const fourth::Frame& f = d.frame[k]; add(f.turned); add(f.shaft); add(f.comb); add(f.hammer); }
+        o += "],\"events\":["; first = true;
+        for (int k = 0; k < d.events; ++k) { const fourth::Event& e = d.event[k]; add(e.at); add(e.meant); add(e.how); add(e.wheel); add(e.pin); add(e.lane); add(e.kind); }
+        o += "],\"ring\":["; first = true;
+        for (float v : d.ring) add(v);
+        o += "]}";
     }
     o += "],\"tabletop\":"; // THE TABLE (docs/TABLE.md): { t, things: [slot -> [loud, windX, windY, what it tells...]], loose: [[from, x, y, z, r, rolled]], out, thump, pos }
     if (s.tabletopTrack < 0 || !s.tabletop.on) o += "null";

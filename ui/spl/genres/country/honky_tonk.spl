@@ -45,7 +45,7 @@ let genre = {
   },
   counter: {sound: "Violin, model", plays: "answers", player: "FIDDLE", level: 4},
   voice: {
-    sound: "Gliding lead guitar", plays: "answers", player: "STEEL", level: -8,
+    sound: "Pedal steel, model", plays: "answers", player: "STEEL", level: 4,
   },
   style: {mix: "COUNTRY", air: false},
 }
@@ -63,7 +63,7 @@ let reading = {
   scale: ["major", "mixolydian", "penta major"],
   steps: {kick: [0, 8], snare: [4, 12]},
   chords: "few",
-  has: ["singer", "steel guitar", "gliding", "violin", "piano", "upright bass", "room snare"],
+  has: ["singer", "steel guitar", "pedal steel", "violin", "piano", "upright bass", "room snare"],
   lacks: ["banjo", "string", "sax", "choir"],
   rhythm: "Root and fifth from the bass on one and three, a snare or a deadened guitar chord on two and four, a gentle shuffle on top.",
   melody: "Begins high and sinks. The voice slides into notes and breaks out of them.",
@@ -80,5 +80,5 @@ let reading = {
   articles: ["Honky-tonk", "Ernest Tubb", "Hank Williams"],
   sure: "well",
   own: ["Tempos"],
-  cannot: ["No steel guitar with a bar: a gliding electric guitar plays its answers, one note at a time"],
+  cannot: ["The steel plays its answers one note at a time, and has pedals ten years early"],
 }

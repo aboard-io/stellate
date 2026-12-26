@@ -10,15 +10,15 @@ let example = {
   bpm: 92,
   parts: [
     {name: "GENDER", sound: "Vibraphone, model", text: "c5@1 e5@1 d5@1 e5@1 g5@1 e5@1 d5@1 e5@1 g5@1 e5@1 d5@1 e5@1 c5@1 e5@1 d5@1 d5@1 | d5@1 e5@1 g5@1 e5@1 d5@1 e5@1 g5@1 e5@1 g5@1 e5@1 d5@1 e5@1 d5@1 a4@1 c5@1 c5@1 | c5@1 e5@1 g5@1 e5@1 a5@1 g5@1 e5@1 g5@1 a5@1 g5@1 e5@1 g5@1 a5@1 e5@1 g5@1 g5@1 | g5@1 e5@1 d5@1 e5@1 g5@1 e5@1 d5@1 e5@1 d5@1 e5@1 d5@1 a4@1 d5@1 a4@1 c5@1 c5@1"},
-    {name: "BONANG", sound: "Celesta, model", text: "e4@2 d4@2 e4@2 d4@2 e4@2 d4@2 e4@2 d4@2 | e4@2 c4@2 e4@2 c4@2 e4@2 c4@2 e4@2 c4@2 | a4@2 g4@2 a4@2 g4@2 a4@2 g4@2 a4@2 g4@2 | e4@2 c4@2 e4@2 c4@2 e4@2 c4@2 e4@2 c4@2"},
-    {name: "BALUNGAN", sound: "Gamelan, FM", text: "c4@4 e4@4 e4@4 d4@4 | d4@4 e4@4 d4@4 c4@4 | c4@4 e4@4 a4@4 g4@4 | g4@4 e4@4 d4@4 c4@4"},
-    {name: "GONG", sound: "Gong, sampled", text: "-@28 g2@4 | -@28 c2@4"},
+    {name: "BONANG", sound: "Kenong, model", text: "e4@2 d4@2 e4@2 d4@2 e4@2 d4@2 e4@2 d4@2 | e4@2 c4@2 e4@2 c4@2 e4@2 c4@2 e4@2 c4@2 | a4@2 g4@2 a4@2 g4@2 a4@2 g4@2 a4@2 g4@2 | e4@2 c4@2 e4@2 c4@2 e4@2 c4@2 e4@2 c4@2"},
+    {name: "BALUNGAN", sound: "Saron, model", text: "c4@4 e4@4 e4@4 d4@4 | d4@4 e4@4 d4@4 c4@4 | c4@4 e4@4 a4@4 g4@4 | g4@4 e4@4 d4@4 c4@4"},
+    {name: "GONG", sound: "Gong ageng, model", text: "-@28 g2@4 | -@28 c2@4"},
   ],
   marks: [{at: 0, len: 16, says: "Line 1"}, {at: 16, len: 16, says: "Line 2"}, {at: 32, len: 16, says: "Line 3"}, {at: 48, len: 16, says: "Line 4: to the gong"}],
   use: "Each layer has its own sound and its own speed. The gong marks the round, the balungan is the tune in plain notes, and the higher the instrument the more notes it plays to each of them.",
   varies: "A real gamelan has many more layers: kenong, kempul, saron, gambang, rebab, voices, drums. A gender player does not repeat such a pattern, but chooses one for each line. The keys here stand for a Javanese tuning.",
   sure: "varies",
-  source: ["Neil Sorrell, A Guide to the Gamelan", "Sumarsam, Gamelan: Cultural Interaction and Musical Development in Central Java", "The tune and its patterns: our own. A vibraphone and a celesta stand in for the gender and the bonang"],
+  source: ["Neil Sorrell, A Guide to the Gamelan", "Sumarsam, Gamelan: Cultural Interaction and Musical Development in Central Java", "The tune and its patterns: our own. A vibraphone stands in for the gender"],
 }
 
 # hear it: this puts it in the song

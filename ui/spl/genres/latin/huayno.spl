@@ -23,7 +23,7 @@ let genre = {
   beat: {style: "latin"},
   bass: {sound: "Harp, model", player: "HARP, LOW", level: 3, reverb: 3},
   chords: {
-    sound: "Ukulele, model", player: "CHARANGO", level: -5, pan: -18, reverb: 19,
+    sound: "Charango, model", player: "CHARANGO", level: -8, pan: -18, reverb: 19,
   },
   lead: {
     sound: "Soprano, sung", player: "SINGER", phrases: "pairs", sings: "LATIN", level: 4,
@@ -37,7 +37,7 @@ let genre = {
   },
   texture: {sound: "Harp, model", plays: "varied", player: "HARP", level: -2},
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: 1},
-  voice: {sound: "Flute, model", plays: "answers", player: "QUENA", level: 2},
+  voice: {sound: "Quena, model", plays: "answers", player: "QUENA", octave: 1, level: 11},
   style: {sound: "latin", mix: "LATIN", air: true, glue: 3},
 }
 
@@ -55,7 +55,7 @@ let reading = {
   scale: ["penta minor"],
   steps: {kick: [0]},
   chords: "few",
-  has: ["soprano", "harp", "violin", "ukulele", "flute", "frame drum"],
+  has: ["soprano", "harp", "violin", "charango", "quena", "frame drum"],
   lacks: ["drum kit", "upright bass"],
   rhythm: "The first beat stressed, then two short ones. The dancers' feet keep it.",
   melody: "Pairs of short lines, each falling, with a crushed note at the top.",
@@ -73,7 +73,6 @@ let reading = {
   sure: "fairly",
   own: ["Tempo in numbers, the pair of chords, the fuga, and which player does what"],
   cannot: [
-    "The charango is a ukulele and the quena a flute",
     "No words in Quechua or Spanish, and no calls from the dancers",
   ],
 }

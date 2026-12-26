@@ -34,8 +34,8 @@ let genre = {
   comping: {style: "gospel"},
   melody: {style: "smooth soul", chorus: {higher: 4, busier: 1}},
   percussion: {
-    sound: "Electronic kit, sampled", steps: {clap: [4, 12]}, bars: 1, player: "HANDS",
-    level: 0,
+    sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, bars: 1, player: "HANDS",
+    level: -2,
   },
   texture: {
     sound: "Tonewheel organ, model", plays: "held", player: "ORGAN", level: -14,
@@ -60,7 +60,7 @@ let reading = {
   scale: ["penta major", "major"],
   steps: {snare: [4, 12], kick: [0]},
   chords: "many",
-  has: ["singer", "wide choir", "tine piano", "organ", "finger bass", "elec snare", "elec clap"],
+  has: ["singer", "wide choir", "tine piano", "organ", "finger bass", "elec snare", "claps"],
   lacks: ["upright bass", "brass", "banjo", "harmonica"],
   rhythm: "A funk beat made gentle: backbeat on two and four, a push before three, light swing in the sixteenths.",
   melody: "A hook for the choir that anyone can sing by the second time, with runs over it from the soloist.",

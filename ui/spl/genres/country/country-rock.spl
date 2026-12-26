@@ -41,7 +41,7 @@ let genre = {
   },
   texture: {sound: "Banjo, model", plays: "running", player: "BANJO", level: -14},
   counter: {
-    sound: "Gliding lead guitar", plays: "answers", player: "STEEL", level: -10,
+    sound: "Pedal steel, model", plays: "answers", player: "STEEL", level: 6,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "HARMONY", level: -4},
   style: {sound: "folk", mix: "COUNTRY"},
@@ -60,7 +60,7 @@ let reading = {
   scale: ["penta major", "major"],
   steps: {snare: [4, 12], kick: [0, 8]},
   chords: "many",
-  has: ["singer", "electric guitar", "twelve-string", "banjo", "gliding", "alto trio", "picked bass", "room snare"],
+  has: ["singer", "electric guitar", "twelve-string", "banjo", "pedal steel", "alto trio", "picked bass", "room snare"],
   lacks: ["upright bass", "violin", "brass", "synth"],
   rhythm: "Straight eighths with a light foot, the snare firm, the bass melodic.",
   melody: "Easy tunes in the middle of the voice that lift into harmony for the hook.",
@@ -77,5 +77,5 @@ let reading = {
   articles: ["Country rock", "Sweetheart of the Rodeo", "Gram Parsons", "Eagles (band)"],
   sure: "well",
   own: ["Tempos"],
-  cannot: ["No pedal steel: a gliding electric guitar plays its line, without the chords that bend"],
+  cannot: ["The steel plays one line, without the chords that bend"],
 }

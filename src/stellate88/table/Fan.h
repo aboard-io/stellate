@@ -124,7 +124,7 @@ public:
                 const double g = a * blades + (e ? 0.62 : 0.38);
                 o[e] = hear(g);
                 if (blend > 0) {
-                    const float f = float(blend) / fade;
+                    const float f = float(blend) / float(fade);
                     o[e] += (hear(g + previous) - o[e]) * (f * f * (3 - 2 * f));
                 }
             }

@@ -22,10 +22,10 @@ let genre = {
   beat: {style: "hand drums"},
   bass: {sound: "Cello, model", player: "CELLO", level: 12, reverb: 24},
   chords: {
-    sound: "Oud, model", player: "TANBUR", plays: "line", level: 4, pan: -18, reverb: 28,
+    sound: "Saz, model", player: "TANBUR", plays: "line", level: 4, pan: -18, reverb: 28,
   },
   lead: {
-    sound: "Shakuhachi, model", player: "NEY", phrases: "pairs", level: 4, pan: 4, reverb: 40,
+    sound: "Ney, model", player: "NEY", phrases: "pairs", level: 9, pan: 4, reverb: 40,
   },
   bassline: {style: "drone and pulse", notes: [1, 3]},
   comping: {style: "heterophony"},
@@ -36,7 +36,7 @@ let genre = {
   drone: {
     sound: "Double bass, model", plays: "drone", player: "LOW STRING", level: -12,
   },
-  texture: {sound: "Koto, model", plays: "running", player: "KANUN", level: 2},
+  texture: {sound: "Qanun, model", plays: "running", player: "KANUN", level: -14},
   counter: {sound: "Violin, model", plays: "varied", player: "KEMENCE", level: 1},
   style: {sound: "world", mix: "ARABIC", air: true, glue: 2},
 }
@@ -79,6 +79,6 @@ let reading = {
   own: ["The strokes of the six in the fourth hane", "Which pieces"],
   cannot: [
     "Makam's fifty-three steps: ours are twelve and a few between",
-    "A tanbur is an oud here and a kanun a koto",
+    "A tanbur is a saz here, with a shorter neck",
   ],
 }

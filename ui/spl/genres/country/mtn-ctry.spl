@@ -11,7 +11,7 @@ let genre = {
   },
   form: {
     energy: "arc",
-    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 8, with: ["chords", "lead"]}, {role: "verse", name: "Second verse", bars: 8, with: ["chords", "bass", "lead", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Third verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm"]}, {role: "bridge", name: "Fiddle", bars: 8, with: ["chords", "bass", "rhythm", "counter", "texture"]}, {role: "verse", name: "Last verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Guitar", bars: 4, with: ["chords", "lead"]}],
+    sections: [{role: "verse", name: "Guitar", bars: 4, with: ["chords"]}, {role: "verse", name: "First verse", bars: 8, with: ["chords", "lead"]}, {role: "verse", name: "Second verse", bars: 8, with: ["chords", "bass", "lead", "rhythm", "counter"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "voice", "rhythm"]}, {role: "verse", name: "Third verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "voice", "rhythm"]}, {role: "bridge", name: "Fiddle", bars: 8, with: ["chords", "bass", "rhythm", "counter", "texture"]}, {role: "verse", name: "Last verse", bars: 8, with: ["drums", "bass", "chords", "lead", "counter", "rhythm"]}, {role: "chorus", name: "Refrain", bars: 8}, {role: "outro", name: "Guitar", bars: 4, with: ["chords", "lead"]}],
     key_change: 1,
   },
   practice: none,
@@ -40,7 +40,7 @@ let genre = {
   texture: {
     sound: "Violin, model", plays: "unison", player: "FIDDLE", octave: 1, level: -2,
   },
-  counter: {sound: "Violin, model", plays: "answers", player: "FIDDLE", level: -2},
+  counter: {sound: "Dobro, model", plays: "answers", player: "DOBRO", level: 4},
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "FAMILY", level: -8},
   style: {mix: "COUNTRY", glue: 4},
 }
@@ -57,7 +57,7 @@ let reading = {
   meter: ["4/4", "3/4"],
   scale: ["penta major", "major"],
   chords: "few",
-  has: ["singer", "steel guitar", "violin", "mandolin", "upright bass", "soprano"],
+  has: ["singer", "steel guitar", "violin", "mandolin", "dobro", "upright bass", "soprano"],
   lacks: ["drum kit", "electric", "piano", "brass"],
   rhythm: "Even and light. The thumb alternates on the bass strings and the fingers fill in.",
   melody: "The five notes of a mountain ballad, with a leap up to the word that matters.",
@@ -74,5 +74,5 @@ let reading = {
   articles: ["Appalachian music", "Coat of Many Colors (song)", "Dolly Parton"],
   sure: "little",
   own: ["That this is a genre: it is a corner of country music held up here by one great writer", "Tempo, harmony and form"],
-  cannot: ["No autoharp and no dobro among the sounds"],
+  cannot: ["No autoharp among the sounds"],
 }

@@ -71,7 +71,9 @@ function tape() {
   const stop = is('Stop') === 1, wow = at('Wow');
   box(12, 12, 556, H - 24, 14, '#d9dcdc'); const lx = 138, rx = 442, y = 112;
   path(() => { g.moveTo(lx - 62, y + 48); g.lineTo(118, 226); g.lineTo(462, 226); g.lineTo(rx + 62, y + 48); }, null, '#5a3a28', 4);
-  reel(lx, y, 82, 74, stop ? 0 : 0.35 + wow * 0.6); reel(rx, y, 82, 58, stop ? 0.5 : 0.85 - wow * 0.4);
+  reel(lx, y, 82, 74, angle(wow));
+  reel(rx, y, 82, 58, angle(wow));
+  if (stop) box(282, 136, 16, 16, 2, INK);
   for (const x of [118, 462]) ball(x, 220, 10, PALE); box(190, 190, 200, 58, 8, BLACK);
   [[msg('plugin-head-erase'), '#8c97a3'], [msg('plugin-head-record'), '#e5533d'], [msg('plugin-head-play'), '#ffb800']].forEach(([n, c], i) => {
     box(206 + i * 62, 200, 44, 26, 5, METAL); box(224 + i * 62, 200, 8, 26, 0, c, null); say(n, 228 + i * 62, 241, { ink: '#fff', size: 11 });
@@ -144,29 +146,81 @@ function grains() {
 // ---- what can be taken hold of in them: a grip in the one blue, where the thing it moves is. ACROSS or up and down; AT says where it
 // is in the picture, TAKE what its setting is when it is taken there, and WHEN whether there is anything to take
 const pin = () => 26 + (W - 52) * (1 - at('Position')), side = x => (pin() + x > W - 24 ? -1 : 1), half = () => 8 + at('Size') * 46, span = () => (W - 52) * (0.04 + at('Spread') * 0.36) + 34;
+// The only continuous tape speed control is Wow. Both spokes turn
+// together, even with the transport stopped, to show the stored setting.
+const angle = v => Math.asin(.85 - 1.7 * v);
+const spoke = x => ({
+  n: 'Wow', label: msg('plot-wow'),
+  at: () => {
+    const a = angle(at('Wow'));
+    return [x + 60 * Math.cos(a), 112 + 60 * Math.sin(a)];
+  },
+  take: (_, y) => (.85 - (y - 112) / 60) / 1.7,
+});
+const clock = { n: 'Time', across: 1, at: () => [62 + (W - 150) * at('Time'), 34],
+  take: x => (x - 62) / (W - 150) };
 const GRIPS = {
-  bucket: [{ n: 'Depth', at: () => [62 + (W - 150) / 13 * 6, 84 + level(at('Depth'))], take: (x, y) => (120 - y) / 28 }, { n: 'Regen', across: 1, at: () => [backTo(at('Regen')), 236], take: x => (W - 46 - x) / (W - 76) }],
-  'worn-tape': [{ n: 'Video tracking', at: () => [705, 34 + 158 * 0.62 + 8 + at('Video tracking') * 26], take: (x, y) => (y - 34 - 158 * 0.62 - 8) / 26, when: () => is('Video on') && at('Video mix') > 0.01 }],
+  bucket: [clock, { n: 'Depth', at: () => [62 + (W - 150) / 13 * 6, 84 + level(at('Depth'))], take: (x, y) => (120 - y) / 28 }, { n: 'Regen', across: 1, at: () => [backTo(at('Regen')), 236], take: x => (W - 46 - x) / (W - 76) }],
+  'worn-tape': [spoke(138), spoke(442), { n: 'Video tracking', at: () => [705, 34 + 158 * 0.62 + 8 + at('Video tracking') * 26], take: (x, y) => (y - 34 - 158 * 0.62 - 8) / 26, when: () => is('Video on') && at('Video mix') > 0.01 }],
   'spring-tank': [{ n: 'Length', across: 1, at: () => [endOf(at('Length')) + 28, H / 2 + 46], take: x => (x - 28 - 400) / (W - 496) }],
   grains: [{ n: 'Position', across: 1, at: () => [pin(), 243], take: x => 1 - (x - 26) / (W - 52) }, { n: 'Size', across: 1, at: () => [pin() + side(60) * half(), 192], take: x => (Math.abs(x - pin()) - 8) / 46 },
     { n: 'Pitch', at: () => [pin(), 92 - at('Pitch') * 36], take: (x, y) => (92 - y) / 36 }, { n: 'Spread', across: 1, at: () => [pin() + side(span()) * span(), 92 - at('Pitch') * 36], take: x => ((Math.abs(x - pin()) - 34) / (W - 52) - 0.04) / 0.36 }],
 };
 const grips = [];
-/** one of them, over the canvas: the finger's way is added up, a tenth of it with Shift; twice, or Home, puts it back */
+/** one of them, over the canvas: the finger's way is added up, a tenth of it with Shift; twice puts it back */
 function grip(q, pic) {
-  const i = about.params.findIndex(p => p.name === q.n), tag = h('output', { class: 'fx-tag', 'aria-hidden': 'true', hidden: true }), kept = v => Math.max(0, Math.min(1, v));
-  const e = h('div', { class: 'fx-grip' + (q.across ? ' is-across' : ''), role: 'slider', tabindex: 0, 'data-grip': q.n, 'aria-label': q.n, 'aria-orientation': q.across ? 'horizontal' : 'vertical', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('b', null), tag);
+  const i = about.params.findIndex(p => p.name === q.n);
+  if (i < 0) return;
+  const tag = h('output', { class: 'fx-tag', 'aria-hidden': 'true', hidden: true }), kept = v => Math.max(0, Math.min(1, v));
+  const e = h('div', { class: 'fx-grip' + (q.across ? ' is-across' : ''), role: 'slider', tabindex: 0, 'data-grip': q.n, 'aria-label': q.label || q.n, 'aria-orientation': q.across ? 'horizontal' : 'vertical', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('b', null), tag);
   let held = null, later = 0; const say = ms => { tag.hidden = false; clearTimeout(later); if (ms) later = setTimeout(() => { tag.hidden = !held; }, ms); };
   const set = v => { v = Math.round(kept(v) * 1000) / 1000; if (v !== page.p[i]) page.move(i, v); };
-  const start = () => set(page.first ? page.first[i] : 0.5), scale = () => pic.clientWidth / W, point = ev => { const r = pic.getBoundingClientRect(); return { x: (ev.clientX - r.left) / scale(), y: ((ev.clientY - r.top) / scale() - 24) * H / (H - 24) }; };
-  e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); e.focus({ preventScroll: true }); e.setPointerCapture(ev.pointerId); const [x, y] = q.at(); held = { x, y, last: point(ev) }; e.classList.add('is-held'); say(); });
-  e.addEventListener('pointermove', ev => { if (!held) return; const p = point(ev), gear = ev.shiftKey ? 0.1 : 1; held.x += (p.x - held.last.x) * gear; held.y += (p.y - held.last.y) * gear; held.last = p; set(q.take(held.x, held.y)); });
-  for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { held = null; e.classList.remove('is-held'); say(700); });
+  const start = () => set(page.first ? page.first[i] : 0.5);
+  const scale = () => pic.clientWidth / W;
+  e.addEventListener('pointerdown', ev => {
+    if (ev.button || held || ev.isPrimary === false) return;
+    ev.preventDefault();
+    e.focus({ preventScroll: true });
+    e.setPointerCapture(ev.pointerId);
+    const [x, y] = q.at();
+    held = { x, y, last: ev, scale: pic.getBoundingClientRect().width / W };
+    page.ask('grip', i, true);
+    e.classList.add('is-held');
+    say();
+  });
+  e.addEventListener('pointermove', ev => {
+    if (!held || ev.pointerId !== held.last.pointerId) return;
+    const gear = (ev.shiftKey ? .1 : 1) / held.scale;
+    held.x += (ev.clientX - held.last.clientX) * gear;
+    held.y += (ev.clientY - held.last.clientY) * gear * H / (H - 24);
+    held.last = ev;
+    set(q.take(held.x, held.y));
+  });
+  function end(ev) {
+    if (!held || ev.pointerId !== held.last.pointerId) return;
+    held = null;
+    page.ask('grip', i, false);
+    e.classList.remove('is-held');
+    say(700);
+  }
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) e.addEventListener(n, end);
   e.addEventListener('dblclick', start);
-  e.addEventListener('keydown', ev => { const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key]; if (by) set(at(q.n) + by * (ev.shiftKey ? 0.1 : 1) / 100); else if (ev.key === 'Home' || ev.key === 'Backspace') start(); else return; ev.preventDefault(); ev.stopPropagation(); say(1500); });
+  e.addEventListener('keydown', ev => {
+    const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key];
+    if (by) set(at(q.n) + by * (ev.shiftKey ? .1 : 1) / 100);
+    else if (ev.key === 'Home' || ev.key === 'End') set(+(ev.key === 'End'));
+    else if (ev.key === 'Backspace') start();
+    else return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    say(1500);
+  });
   /** where its setting has it */
   e.place = () => {
     e.hidden = !!q.when && !q.when(); const [x, y] = q.at(), s = scale(), text = page.text(i, at(q.n)); e.style.transform = `translate(${(x * s - 22).toFixed(1)}px, ${((24 + y * (H - 24) / H) * s - 22).toFixed(1)}px)`;
+    e.style.transform += ' scale(' + Math.max(1, 1 / (page.z || 1)) + ')';
+    tag.style.bottom = y < 56 ? '-20px' : '46px';
+    tag.style.transform = x < 90 ? 'none' : x > W - 90 ? 'translateX(-100%)' : '';
     if (tag.textContent !== text) tag.textContent = text; e.setAttribute('aria-valuenow', String(Math.round(at(q.n) * 100))); e.setAttribute('aria-valuetext', text);
   };
   pic.append(e); grips.push(e);

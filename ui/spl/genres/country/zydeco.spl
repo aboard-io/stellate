@@ -38,9 +38,12 @@ let genre = {
   comping: {style: "funk"},
   melody: {style: "blues", range: [-2, 7], repeats: 40},
   percussion: {
-    sound: "Hand drum kit, model",
-    steps: {hat: [{at: 0, hard: true}, 2, 3, {at: 4, hard: true}, 6, 7, {at: 8, hard: true}, 10, 11, {at: 12, hard: true}, 14, 15]},
-    bars: 1, player: "RUBBOARD", level: 14,
+    sound: "Washboard kit, model",
+    steps: {
+      snare: [{at: 0, hard: true}, 4, {at: 8, hard: true}, 12],
+      hat: [2, 3, 6, 7, 10, 11, 14, 15],
+    },
+    bars: 1, player: "RUBBOARD", level: 11,
   },
   rhythm: {
     sound: "Electric guitar, model", plays: "skank", player: "GUITAR", level: 0,
@@ -64,7 +67,7 @@ let reading = {
   scale: ["blues", "mixolydian", [0, 2, 3, 4, 5, 7, 9, 10]],
   steps: {kick: [0, 8], snare: [4, 12]},
   chords: "few",
-  has: ["singer", "accordion", "electric guitar", "finger bass", "shaker", "sax", "room snare"],
+  has: ["singer", "accordion", "electric guitar", "finger bass", "washboard", "sax", "room snare"],
   lacks: ["triangle", "violin", "banjo"],
   rhythm: "The rubboard fills every sixteenth and leans on the beat; the bass drum doubles before one and three.",
   melody: "Short bluesy lines, sung in Creole French or English, thrown back by the accordion.",
@@ -81,5 +84,5 @@ let reading = {
   articles: ["Zydeco", "Clifton Chenier", "Washboard (musical instrument)"],
   sure: "well",
   own: ["Tempos and chords"],
-  cannot: ["No rubboard among the kits: a shaker plays its part, and the scrape is missing"],
+  cannot: ["The rubboard is a washboard, struck and scraped: no vest rattles with the shoulders"],
 }

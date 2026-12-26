@@ -85,3 +85,14 @@
   .wx-extra { display: none }
   .wx-extra.open { display: flex }
 }
+.wx-handle { touch-action:pinch-zoom; }
+.wx-handle::before {
+  content:""; position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);
+  width:11px; height:11px; border-radius:50%; background:#23425a; border:2px solid #fff4cb;
+}
+.wx-handle:focus-visible { outline: 3px solid #23425a; }
+.wx-handle output {
+  position:absolute; bottom:100%; left:50%; transform:translateX(-50%);
+  background:#fff4cb; color:#23425a; padding:3px 7px; border-radius:6px; white-space:nowrap;
+  font-weight:bold; pointer-events:none;
+}

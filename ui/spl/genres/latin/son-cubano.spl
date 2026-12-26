@@ -33,7 +33,7 @@ let genre = {
   },
   bass: {sound: "Upright bass, model", player: "UPRIGHT BASS", level: 2},
   chords: {
-    sound: "Twelve-string, model", player: "TRES", plays: "line", level: 5, pan: -14, reverb: 15,
+    sound: "Tres, model", player: "TRES", plays: "line", level: 3, pan: -14, reverb: 15,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "LATIN", level: 2, pan: 4, echo: 10,
@@ -69,7 +69,7 @@ let reading = {
   scale: ["major", "mixolydian"],
   steps: {rim: [0, 3, 6, 10, 12]},
   chords: "few",
-  has: ["twelve-string", "steel guitar", "upright bass", "bongo", "shaker", "claves", "singer", "tenor duet", "trumpet"],
+  has: ["tres", "steel guitar", "upright bass", "bongo", "shaker", "claves", "singer", "tenor duet", "trumpet"],
   lacks: ["snare", "piano", "drum kit", "synth"],
   rhythm: "Five strokes of the claves last a bar of ours: three, then two. The bongo ripples in eighths, the maracas shake every one, and the bass leaves the first beat to the others.",
   melody: "Short sung lines in the manner of Spanish verse; in the montuno a line of two bars that the chorus throws back.",
@@ -86,5 +86,5 @@ let reading = {
   articles: ["Son cubano", "Son montuno", "Guajeo", "Tumbao", "Clave (rhythm)"],
   sure: "well",
   own: ["Tempo in numbers, bars of each part, and the bongo's strokes"],
-  cannot: ["The tres is played on a twelve-string guitar", "The bongo's two drums are a bongo and a conga"],
+  cannot: ["The bongo's two drums are a bongo and a conga"],
 }

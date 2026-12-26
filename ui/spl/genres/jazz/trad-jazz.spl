@@ -27,6 +27,7 @@ let genre = {
   bass: {sound: "Upright bass, model", player: "UPRIGHT", level: 1, reverb: 16},
   chords: {level: -9, reverb: 27},
   lead: {level: 1, pan: 6},
+  rhythm: none,
   bassline: {style: "two beat walks"},
   melody: {by: "song", notes: [4, 8]},
   counter: {sound: "Clarinet, model", plays: "running", level: -5},

@@ -480,7 +480,7 @@ private:
             q.returning = steps;
         if (q.returning > 0) {
             const auto remaining = [steps](int n) {
-                const float f = float(n) / steps;
+                const float f = float(n) / float(steps);
                 return f * f * (3 - 2 * f);
             };
             const float keep = remaining(q.returning - 1) / remaining(q.returning);

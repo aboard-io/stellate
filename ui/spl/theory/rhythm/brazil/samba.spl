@@ -13,7 +13,7 @@ let rhythm = {
   step: 1,
   tempo: 400,
   lines: {SHAKER: "XooXXooX", HIGH: "x.......", LOW: "....X..."},
-  kit: [drum("SHAKER", "Hand drum kit, model/SHAKER", 62), tuned_drum("HIGH", "World kit, model/DJEMBE", 82, 3), tuned_drum("LOW", "World kit, model/DJEMBE", 116, -5)],
+  kit: [drum("SHAKER", "Samba kit, model/SHAKER", 62), drum("HIGH", "Samba kit, model/SURDO HIGH", 112), drum("LOW", "Samba kit, model/SURDO", 124)],
   use: "The weight is on the second beat, not the first. A third surdo cuts across these two.",
   varies: "Each school tunes its surdos in its own way, and Mangueira is known for a single strong one on the second beat.",
   sure: "own",

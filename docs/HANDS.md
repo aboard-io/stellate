@@ -28,17 +28,27 @@ SONG KEY tunes the tabla, the pakhawaj and the mridangam to the key of the song.
 
 ## What each is made of
 
-Everything struck is a `Skin` of `Struck.h`: up to 64 modes with a size for each of up to three places, sixteen bands of noise, and what the blow and the tension do to them.
+Everything struck but the claps, the snaps and the shoes is a `Skin` of `Struck.h`: up to 64 modes with a size for each of up to three places, sixteen bands of noise, and what the blow and the tension do to them.
 
 | From recordings (`tools/pluck/drumfit.py`) | Against what |
 | --- | --- |
 | Tabla: na, tin, tun, te, ti, ta, ge, ke | 650 strokes of one pair of drums |
-| A clap | four claps by one person, in a dry room |
 | The guiro's body, and how a stick crosses the ridges | two taps, twelve scrapes |
 | Sleigh bells | four strokes of the strap |
 | The kenong | a bossed gong at three touches |
 
-The other drums, the shoes, the snap, the washboard, the saron and the great gong are worked out in `tools/pluck/handmade.py`, since there is no recording of one here: Bessel's shapes for a plain head, whole-number families for a loaded one (Raman, 1934), a bar's ratios for the saron, and a boss that holds the gong's lowest shape apart from its twin, so that the two beat (the ombak). What is guessed there is the noise of the blow and most of the losses.
+The other drums, the washboard, the saron and the great gong are worked out in `tools/pluck/handmade.py`, since there is no recording of one here: Bessel's shapes for a plain head, whole-number families for a loaded one (Raman, 1934), a bar's ratios for the saron, and a boss that holds the gong's lowest shape apart from its twin, so that the two beat (the ombak). What is guessed there is the noise of the blow and most of the losses.
+
+### Claps, snaps and tap shoes
+
+They are in `src/stellate88/HandBlows.cpp`. A dry clap has lost 20 dB in three milliseconds: alone, it is a tick. What one hears as a clap is that, several people a little apart, and a room. So each blow is:
+
+- **Contacts.** A few pushes of a tenth of a millisecond, spread over one or two, never twice alike. A softer blow has longer ones, and is duller.
+- **What they set ringing.** Eight resonances. Flat palms: 1.1 to 2.2 kHz. Cupped ("dull"): 700 and 1000 Hz. Fingers on a palm: 2.6 to 5 kHz. The pocket's pitch falls as it opens. Under a shoe it is an aluminium plate, with seven broad notes that are gone in 10 to 20 ms, which then ticks against its screws. Each contact and each tick moves those notes a few per cent and wakes them otherwise, so no two taps are the same chord. The little hiss there is goes through the same resonances.
+- **A floor**, for shoes: the panel measured on a cajon, a third higher and sooner still. One dancer has one floor, and each blow is another on it.
+- **A room** (ROOM): two hundred echoes over 240 ms, each at a chance time, half for each ear, and duller the later they come. None is fed back: a small ring of delays has a few pitches of its own, and the plates rang with them like bars. 64 is a small room, 0.35 s. 0 is none.
+
+Up to six people clap (PEOPLE), each with other hands and another place between the ears. APART at 34 spreads them over 35 ms, as six recorded group claps are. The ten claps in the reference (four by one person, six by a group) were measured and not fitted: `tools/listen/strokes.py` prints the same numbers for any file. There is no recording of a tap shoe here, nor of a finger snap: those are worked out from their parts.
 
 Three things are new in the engine:
 

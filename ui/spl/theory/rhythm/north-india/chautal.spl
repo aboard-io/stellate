@@ -2,13 +2,6 @@
 # @about Chautal: twelve beats in six pairs, the main cycle of dhrupad.
 use "world"
 
-let strokes = tabla_strokes()
-strokes.kit = ["KAT"]
-strokes.te = ["KAT"]
-strokes.din = ["TIN", "GE"]
-strokes.di = ["GE"]
-strokes.ne = ["NA"]
-
 let rhythm = {
   name: "Chautal",
   native: "चौताल",
@@ -23,10 +16,10 @@ let rhythm = {
   tempo: 90,
   hands: ["sam", "wave", "clap", "wave", "clap", "clap"],
   strokes: "dha dha | din ta | kit dha | din ta | ti.te ka.ta | ga.di ge.ne",
-  hits: strokes,
-  kit: tabla(),
+  hits: pakhawaj_strokes(),
+  kit: pakhawaj(),
   use: "Dhrupad singers use it more than any other. It has the same twelve beats and hand signs as Ektal, on a deeper drum.",
-  varies: "The syllables are spelled and struck in more than one way. The tabla here stands in for the pakhawaj, which has a softer and deeper left side.",
+  varies: "The syllables are spelled and struck in more than one way.",
   sure: "varies",
   source: ["Wikipedia: Tala (music)",
     "The strokes: from general knowledge; not checked against a source here"],

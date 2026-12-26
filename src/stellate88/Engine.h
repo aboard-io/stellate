@@ -21,6 +21,7 @@
 #include "Insert.h"
 #include "Drone.h"
 #include "Tabletop.h"
+#include "FourthHand.h"
 #include "PostOffice.h"
 #include "LossInserts.h"
 #include "Master.h"
@@ -265,6 +266,7 @@ struct Status {
     drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
     tabletop::Report tabletop;      // (the Table, on the first track that has one: Tabletop.h)
     int tabletopTrack = -1;
+    fourth::Report fourth[numTracks]; // (the Fourth Hand on a track: FourthHand.h)
     post::Report post[numTracks];   // (the first POST OFFICE on a track, while it is open: PostOffice.h)
     // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place
     // it heads for, how far along (0..1); pathOn: the sound has that path and a voice has played it

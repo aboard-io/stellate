@@ -8,7 +8,7 @@ let example = {
   region: "Europe",
   who: "Players of whistle, flute, pipes and fiddle",
   bpm: 104,
-  parts: [{name: "ORNAMENTED", sound: "Tin whistle, sampled", text: "b4@2 d5@2 b5@1 d5@3 | d5@2 e5@1 d5@2 c#5@1 d5@2 | b4@2 a4@2 b4@2 d5@2 | a4@8"}, {name: "PLAIN", sound: "Nylon guitar, model", text: "b3@2 d4@6 | d4@8 | b3@2 a3@2 b3@2 d4@2 | a3@8"}],
+  parts: [{name: "ORNAMENTED", sound: "Tin whistle, model", text: "b5@2 d6@2 b6@1 d6@3 | d6@2 e6@1 d6@2 c#6@1 d6@2 | b5@2 a5@2 b5@2 d6@2 | a5@8"}, {name: "PLAIN", sound: "Nylon guitar, model", text: "b3@2 d4@6 | d4@8 | b3@2 a3@2 b3@2 d4@2 | a3@8"}],
   marks: [{at: 4, len: 1, says: "A cut: a flick of a higher note"}, {at: 8, len: 8, says: "A roll: the note, a cut, the note, a tap from below, the note"}],
   use: "A piper cannot stop the sound to say a note twice, and parts it with a flick of the finger. The roll does that twice in one long note.",
   varies: "The flicks are written far too long here: they have hardly any pitch or length. Each region and each instrument has its own way.",

@@ -29,7 +29,7 @@ let genre = {
     sound: "Steel guitar, model", player: "GUITAR", level: 4, pan: -16, reverb: 10,
   },
   lead: {
-    sound: "Tin whistle, sampled", player: "PENNYWHISTLE", sings: "AFRO", level: 4, reverb: 16,
+    sound: "Tin whistle, model", player: "PENNYWHISTLE", sings: "AFRO", level: 4, reverb: 16,
     effect: none, moves: none,
   },
   bassline: {notes: [2, 4]},
@@ -38,7 +38,7 @@ let genre = {
     range: [1, 11], figures: [[1, -1, -1], [2, -1, -1]],
   },
   counter: {
-    sound: "Tin whistle, sampled", plays: "thirds", player: "2ND WHISTLE", level: -1,
+    sound: "Tin whistle, model", plays: "thirds", player: "2ND WHISTLE", level: 4,
   },
 }
 

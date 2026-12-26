@@ -35,9 +35,9 @@ let genre = {
     style: "five notes", by: {line: 1, song: 3}, notes: [4, 8], held: 84, rests: 6, leaps: 26,
     figures: [[1, -1, -1], [-1, 1, 1], [2, -1, -1]], offbeat: 18,
   },
-  texture: {sound: "Oud, model", plays: "running", player: "PIPA", octave: 0, level: 4},
-  rhythm: {sound: "Harmonium, model", plays: "unison", player: "SHENG", level: -10},
-  counter: {sound: "Erhu, synth", plays: "varied", player: "ERHU", level: 2},
+  texture: {sound: "Pipa, model", plays: "running", player: "PIPA", octave: 0, level: 13},
+  rhythm: {sound: "Sho, model", plays: "unison", player: "SHENG", octave: 1, level: 12},
+  counter: {sound: "Erhu, model", plays: "varied", player: "ERHU", level: 5},
   voice: {sound: "Banjo, model", plays: "skeleton", player: "SANXIAN", octave: -1, level: 0},
   style: {sound: "world", mix: "EAST ASIAN", glue: 1},
 }
@@ -56,7 +56,7 @@ let reading = {
   scale: ["penta major"],
   steps: {rim: [0, 8]},
   chords: "none",
-  has: ["flute", "erhu", "dulcimer", "oud", "banjo", "harmonium", "claves", "bongo"],
+  has: ["flute", "erhu", "dulcimer", "pipa", "banjo", "sho", "claves", "bongo"],
   lacks: ["singer", "gong", "piano", "bass guitar"],
   rhythm: "Clapper on one and three, drum between. The tempo rises by steps from about sixty to twice that and more.",
   melody: "Old six beats, stretched to four times its length and filled in with neighbours, runs and trills.",
@@ -73,5 +73,5 @@ let reading = {
   articles: ["Jiangnan sizhu", "Heterophony"],
   sure: "well",
   own: ["Tempo in numbers, the players' names, when the name began"],
-  cannot: ["Pipa, sanxian and sheng are an oud, a banjo and a harmonium", "Players do not choose who is plain and who is busy; the rule does"],
+  cannot: ["The sanxian is a banjo and the sheng a sho, which is softer", "Players do not choose who is plain and who is busy; the rule does"],
 }

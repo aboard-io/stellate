@@ -218,6 +218,7 @@ const PAGES = [
         { id: 'rate', x: 1024, y: 224, r: 20, val: 0.45, color: '#e07a00', get label() { return msg('synthbook-legend-960-rate'); } },
       ],
       plots: [
+        { kind: 'envelope', x: 766, y: 270, w: 288, h: 60, color: '#7b2cbf' },
         { kind: 'filter', x: 446, y: 162, w: 240, h: 102, color: '#c81d4e', get label() { return msg('synthbook-legend-904a-24db-slope'); } },
       ],
       steps: [{ id: 's960', x: 766, y: 344, w: 288, h: 36, count: 8, color: '#e07a00', label: '960', def: [1, 0, 1, 0, 1, 1, 0, 1] }],
@@ -624,6 +625,7 @@ const PAGES = [
         { x: 598, y: 112, w: 478, h: 356, get title() { return msg('synthbook-cz101-box-dcw-envelope-times-levels'); } },
       ],
       plots: [
+        { kind: 'stages', x: 630, y: 151, w: 390, h: 66, color: '#7b2cbf' },
         { kind: 'phasewarp', x: 132, y: 174, w: 406, h: 176, color: '#7b2cbf', get label() { return msg('synthbook-legend-transfer-curve'); } },
       ],
       knobs: [
@@ -632,7 +634,7 @@ const PAGES = [
         { id: 'ring', x: 482, y: 408, r: 24, val: 0.1, color: '#d9381e', get label() { return msg('synthbook-legend-ring'); } },
       ],
       sliders: [0.12, 0.9, 0.5, 0.56, 0.6, 0.22].map((v, i) => ({
-        id: 'st' + i, x: 662 + i * 64, y: 192, h: 162, val: v, color: '#7b2cbf', label: ['T1', 'L1', 'T2', 'L2', 'T3', 'L3'][i],
+        id: 'st' + i, x: 662 + i * 64, y: 240, h: 126, val: v, color: '#7b2cbf', label: ['T1', 'L1', 'T2', 'L2', 'T3', 'L3'][i],
       })),
       whiteouts: [{ x: 650, y: 408, w: 326, h: 30, get text() { return msg('synthbook-cz101-note-phase-bend-mimics-vcf'); }, stroke: '#7b2cbf' }],
       keys: kbStd(48, 72),

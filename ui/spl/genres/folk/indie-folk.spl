@@ -40,9 +40,9 @@ let genre = {
     chorus: {higher: 5},
   },
   percussion: {
-    sound: "Hand drum kit, model",
-    steps: {open_hat: [2, 6, 10, 14], snare: [{at: 4, hard: true}, {at: 12, hard: true}], kick: [0, 8]},
-    player: "STOMP CLAP", level: 2,
+    sound: "Samba kit, model",
+    steps: {rim: [2, 6, 10, 14], clap: [{at: 4, hard: true}, {at: 12, hard: true}]},
+    player: "CLAPS, TAMB.", level: 37,
   },
   rhythm: {
     sound: "Steel guitar, model", plays: "strum", player: "GUITAR", level: 4,
@@ -77,5 +77,5 @@ let reading = {
   hear: ["Little Lion Man, Mumford and Sons", "Ho Hey, the Lumineers", "White Winter Hymnal, Fleet Foxes"],
   articles: ["Indie folk", "Mumford & Sons"], sure: "well",
   own: ["Where the claps fall", "The songs named"],
-  cannot: ["The clap is a slapped drum: the hand drum kit has no hands", "Nobody can shout: the choir sings"],
+  cannot: ["Nobody can shout: the choir sings"],
 }

@@ -28,7 +28,7 @@ let genre = {
   bass: {sound: "Cello section, model", player: "CELLOS", level: 7, reverb: 28},
   chords: {sound: "Slow strings, model", level: -6, pan: -9, reverb: 42},
   lead: {
-    sound: {"Tin whistle, sampled": 4, "Fiddle, model": 2, "Clarinet, model": 2},
+    sound: {"Tin whistle, model": 4, "Fiddle, model": 2, "Clarinet, model": 2},
     player: "WHISTLE", level: 4, pan: 10, reverb: 46,
   },
   comping: {style: "pads"},

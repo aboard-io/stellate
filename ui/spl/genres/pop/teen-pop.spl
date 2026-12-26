@@ -25,6 +25,9 @@ let genre = {
     then: [{kick: [0, 7, 10, {at: 11, chance: 60}]}],
     kit: "Twelve-bit kit, sampled", reverb: 12, effect: {type: "hard", amount: 14, mix: 35},
   },
+  percussion: {
+    sound: "Clap and tap kit, model", steps: {clap: [4, 12]}, player: "CLAPS", level: -12,
+  },
   beat: {style: "machine"},
   bass: {sound: "Slap bass, sampled", level: -10, reverb: 3},
   chords: {player: "PIANO", level: 1, pan: -10, reverb: 14},
@@ -81,5 +84,5 @@ let reading = {
   articles: ["Teen pop", "Cheiron Studios", "...Baby One More Time (song)"],
   sure: "well",
   own: ["The drum pattern and the backing answers"],
-  cannot: ["The singer sings syllables", "No real hand claps recorded by a group"],
+  cannot: ["The singer sings syllables"],
 }

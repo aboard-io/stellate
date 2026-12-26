@@ -282,3 +282,4 @@
   pointer-events: none;
   mix-blend-mode: multiply;
 }
+.md-knob { touch-action: pinch-zoom; }

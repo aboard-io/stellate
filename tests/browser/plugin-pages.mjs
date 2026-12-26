@@ -48,6 +48,32 @@ for (const plug of list) {
     // it draws: more than a few colours, a name, the presets, and nothing over the window's edge
     await p.waitForFunction(() => !window.S88Cut().length, null, {timeout: 3000}).catch(() => {}); // (a big panel fits itself once its parts are measured)
     assert.equal(await p.locator('#head h1').textContent(), plug.name); const drawn = await p.locator('#face').evaluate(f => f.querySelectorAll('svg *, canvas, img, [role=slider], button').length); assert(drawn > 5, 'its face is empty'); assert((await p.screenshot()).length > 20000, 'it draws nothing'); assert.deepEqual(await p.evaluate(() => window.S88Cut()), [], 'it runs over its window');
+    if (plug.id === 'bucket' || plug.id === 'worn-tape') {
+      const name = plug.id === 'bucket' ? 'Time' : 'Wow';
+      const grips = p.locator('[data-grip="' + name + '"]');
+      assert.equal(await grips.count(), name === 'Time' ? 1 : 2);
+      const grip = grips.first();
+      const i = await p.evaluate(n => S88Page.about.params.findIndex(q => q.name === n), name);
+      const knob = p.locator('.sets [data-k=p' + i + ']');
+      const before = await knob.getAttribute('aria-valuenow');
+      const b = await grip.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+      const dir = +await grip.getAttribute('aria-valuenow') > 50 ? -1 : 1;
+      assert(b.width >= 44 && b.height >= 44);
+      await clear();
+      await p.mouse.move(x, y);
+      await p.mouse.down();
+      if (name === 'Time') await p.mouse.move(x + 95 * dir, y, { steps: 8 });
+      else await p.mouse.move(x, y - 28 * dir, { steps: 8 });
+      await p.waitForTimeout(100);
+      assert.notEqual(await knob.getAttribute('aria-valuenow'), before);
+      assert(await grip.locator('.fx-tag').isVisible());
+      await p.mouse.up();
+      assert.deepEqual(await told('grip'), [['grip', i, true], ['grip', i, false]]);
+      assert((await told('turn')).every(q => q[1] === i));
+      await grip.press('End');
+      await p.waitForTimeout(100);
+      assert.equal(await grips.last().getAttribute('aria-valuenow'), '100');
+    }
     // a preset, by the arrow in the head
     await clear(); await p.locator('#head button[aria-label="The next preset"]').click(); await p.waitForFunction(() => window.S88Page.program === 1); assert.deepEqual((await told('preset'))[0], ['preset', 1]); await p.waitForTimeout(150);
     // a control

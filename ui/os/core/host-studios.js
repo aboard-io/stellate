@@ -25,6 +25,20 @@ if (D) {
     } });
 }
 
+// ---- THE FOURTH HAND: one part, the movement in an insert. The song's own notes hold the crank; the keys pluck a tongue
+const F = root.S88Fourth;
+if (F) {
+  const cards = (/** @type {any} */ s) => Object.entries(F.SET).map(([key, x]) => ({ key, name: x.name, unit: '', min: x.lo, max: x.hi, step: x.step, def: x.def, value: get(s, x.path.join('.')) }));
+  H.define({ id: 'fourth', get title() { return root.S88L10n.t('fourth-title'); }, get about() { return root.S88L10n.t('fourth-about'); }, face: 'fourth', parts: 1, notes: 'OWN',
+    fresh: () => F.start('tune'), presets: () => F.START.map((/** @type {any} */ p) => ({ name: p.name, state: F.start(p.id) })),
+    params: (/** @type {any} */ state) => cards(F.read(state)), set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { Object.assign(s, F.read(s)); const x = F.SET[key], is = x && root.S88LabStore.kept(x, v); if (is !== undefined) put(s, x.path.join('.'), is); },
+    slots: [],
+    build: (/** @type {any} */ state, /** @type {any} */ o) => {
+      const tr = F.track(F.read(state)); tr.inserts = tr.inserts.slice(0, 1).concat(((o.song.tracks[o.t] || {}).inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF').slice(0, 2));
+      return { tracks: [tr], keys: [(/** @type {number} */ n) => n], own: (/** @type {number} */ _i, /** @type {number} */ _k, /** @type {any} */ pat) => ({ len: pat.len, notes: F.held(pat.len) }) };
+    } });
+}
+
 // ---- STELLATE 85: one of its three tracks under the keys, all three, or the piece written in it, a pattern to a pattern
 const Q = root.S88S85;
 if (Q) {

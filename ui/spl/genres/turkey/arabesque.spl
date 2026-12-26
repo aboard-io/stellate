@@ -44,9 +44,9 @@ let genre = {
     steps: {clap: [0, 3, 4, 7, 8, 11, 12, 14], open_hat: [4, 12]}, player: "BONGO, RIQ",
     level: 8,
   },
-  texture: {sound: "Koto, model", plays: "arpeggio", player: "KANUN", level: -1},
+  texture: {sound: "Qanun, model", plays: "arpeggio", player: "KANUN", level: -1},
   counter: {
-    sound: "Mandolin, model", plays: "answers", player: "BAGLAMA", level: 4,
+    sound: "Saz, model", plays: "answers", player: "BAGLAMA", level: 13,
   },
   voice: {sound: "Alto trio, sung", plays: "thirds", player: "VOCALISTS"},
   style: {sound: "world", mix: "ARABIC", glue: 2},
@@ -65,7 +65,7 @@ let reading = {
   scale: ["phrygian"],
   steps: {kick: [0, 8], snare: [2, 6, 12]},
   chords: "few",
-  has: ["string section", "mandolin", "koto", "singer", "darbuka", "finger bass"],
+  has: ["string section", "saz", "qanun", "singer", "darbuka", "finger bass"],
   lacks: ["synth", "brass", "accordion"],
   rhythm: "Düyek, slow: low, high, rest, high, low, rest, high.",
   melody: "Starts high, holds, breaks into turns and falls; the strings take over the last note.",
@@ -82,5 +82,5 @@ let reading = {
   articles: ["Arabesque (Turkish music)", "Rhythm in Turkish music"],
   sure: "well",
   own: ["The first record and the rhythm's name"],
-  cannot: ["Bağlama's extra frets: a mandolin stands for it"],
+  cannot: ["The bağlama's extra frets, between ours"],
 }

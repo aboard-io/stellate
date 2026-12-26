@@ -386,6 +386,17 @@ public:
     /** a knob turned on the page: the host is told a hand is on it, until it has been still for a moment */
     void turn(int of, size_t k, float v) { if (k < params.size() && of == changes.load()) { touch(k); set(k, v); say(k, v); } }
 
+    // A captured grip can pause for longer than the knob inactivity timer.
+    void grip(size_t k, bool down) {
+        if (k >= held.size()) return;
+        if (down) {
+            touch(k);
+            held[k] = -1;
+        } else if (held[k] < 0) {
+            held[k] = 0;
+            tell([&](auto& l) { l.audioProcessorParameterChangeGestureEnd(this, int(k)); });
+        }
+    }
     void getStateInformation(juce::MemoryBlock& dest) override {
         settle(); // (a preset asked for a moment ago is the one to save)
         const std::lock_guard<std::recursive_mutex> lock(mu);
@@ -563,7 +574,7 @@ private:
     void toWest(size_t k) { const Knob& q = is.knobs[k]; const Move& m = q.moves[0]; const double x = q.snap(params[k]->get()); west->setParam(paths[k], float(m.words.empty() ? m.t.front() + (m.t.back() - m.t.front()) * x : x * double(m.words.size() - 1))); } // (each of its moves is even)
     /** Is parameter K in the song where it stands? Then what the song has is left as it was written, to its last digit; if not, it is put there */
     void check(Reader& read, size_t k) { const float v = where(read, k), x = params[k]->get(); done[k] = v >= 0 && std::fabs(is.knobs[k].snap(v) - is.knobs[k].snap(x)) < 2e-6 ? x : -1.f; }
-    void touch(size_t k) { if (held[k] == 0) tell([&](auto& l) { l.audioProcessorParameterChangeGestureBegin(this, int(k)); }); held[k] = 20; }
+    void touch(size_t k) { if (held[k] == 0) tell([&](auto& l) { l.audioProcessorParameterChangeGestureBegin(this, int(k)); }); if (held[k] >= 0) held[k] = 20; }
     void hand(size_t k, float v) { if (std::fabs(params[k]->get() - v) < 1e-5f) { done[k] = v; return; } touch(k); stand(k, v); }
     /** something was moved: the mover is woken, from any thread, the audio one too */
     void nudge() { if (!stirred.exchange(true)) dispatch_semaphore_signal(stir); }
@@ -815,6 +826,7 @@ public:
         setSize(now, juce::roundToInt(double(now) * h / w));
     }
     ~ShellEditor() override {
+        for (size_t k = 0; k < proc.is.knobs.size(); ++k) proc.grip(k, false);
         if (proc.studio) proc.studio->engine().taps().stopAll();
         if (proc.studio && proc.is.id == "surgical-eq")
             proc.studio->command({ s88::Command::InsertListen, 0, 0, 0, 0 });
@@ -880,6 +892,7 @@ private:
             o->setProperty("changes", proc.changes.load()); o->setProperty("p", stands()); o->setProperty("program", proc.program.load());
             return juce::var(o);
         }
+        if (cmd == "grip") { proc.grip(size_t(num(1, 0)), num(2, 0) != 0); return true; }
         if (cmd == "turn") { proc.turn(int(num(3, -1)), size_t(num(1, 0)), float(num(2, 0))); return true; }
         if (cmd == "preset") { proc.pick(std::clamp(int(num(1, 0)), 0, proc.getNumPrograms() - 1)); return true; }
         if (cmd == "change") { const auto json = [&](int i) { const std::string t = text(i); return t.empty() ? Json() : Json::parse(t); }; return proc.change(int(num(1, -1)), json(2), text(3), text(4), json(5), json(6)); }

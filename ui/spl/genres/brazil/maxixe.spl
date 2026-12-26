@@ -27,13 +27,13 @@ let genre = {
   drums: {
     kick: [{at: 0, hard: true}, 4],
     snare: [],
-    clap: [],
-    hat: [0, 1, 2, 3, 4, 6, 7],
-    kit: "Hand drum kit, model", level: 0, dark: 0, reverb: 14,
+    clap: [{at: 0, hard: true}, 4],
+    hat: [2, 3, 6, 7],
+    kit: "Salsa kit, model", level: 3, dark: 0, reverb: 14,
   },
   bass: {sound: "Tuba, model", player: "OPHICLEIDE", level: 2, reverb: 10},
   chords: {
-    sound: "Ukulele, model", player: "CAVAQUINHO", amp: none, level: 4, pan: -14, reverb: 12,
+    sound: "Cavaquinho, model", player: "CAVAQUINHO", amp: none, level: -13, pan: -14, reverb: 12,
   },
   lead: {sound: "Flute, model", player: "FLUTE", level: 2, pan: 6, reverb: 18},
   bassline: {style: "habanera", rhythms: [[0, 3, 4, 6], [0, 3, 4], [0, 4, 6, 7]], held: 50},
@@ -61,7 +61,7 @@ let reading = {
   scale: ["major"],
   steps: {kick: [0, 4]},
   chords: "few",
-  has: ["flute", "clarinet", "ukulele", "nylon guitar", "tuba", "trombone", "shaker"],
+  has: ["flute", "clarinet", "cavaquinho", "nylon guitar", "tuba", "trombone", "guiro"],
   lacks: ["singer", "piano", "synth", "snare"],
   rhythm: "Sixteenth, eighth, sixteenth, then two eighths: that figure is everywhere, over a bass that keeps the habanera.",
   melody: "Dancing broken chords, a new idea every two bars, sharp little rests.",
@@ -78,5 +78,5 @@ let reading = {
   articles: ["Maxixe (dance)", "Ernesto Nazareth"],
   sure: "fairly",
   own: ["Tempo in numbers, the form in bars, the two pieces, Duque"],
-  cannot: ["The ophicleide is a tuba", "The guiro is a shaker"],
+  cannot: ["The ophicleide is a tuba"],
 }

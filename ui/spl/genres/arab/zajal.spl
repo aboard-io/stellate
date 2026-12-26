@@ -33,7 +33,7 @@ let genre = {
     sound: "Hand drum kit, model", steps: {open_hat: [0, 4, 6, 10], clap: [0, 6]},
     player: "TAMBOURINES", level: 8,
   },
-  counter: {sound: "Shakuhachi, model", plays: "answers", player: "NAY"},
+  counter: {sound: "Ney, model", plays: "answers", player: "NAY", level: 12},
   voice: {
     sound: "Tenor duet, sung", plays: "unison", player: "THE CROWD", octave: -1,
   },

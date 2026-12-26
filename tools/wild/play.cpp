@@ -1,7 +1,7 @@
 // A kind's models by themselves (docs/WILD.md, docs/HANDS.md): one note to a WAV, or measured, without a song or an engine. WILD's,
 // unless another kind's name comes first: build/s88wild HAND play SURDO out.wav
 //   build/s88wild net '{"slots": [...]}'|FILE out.wav [note=60 secs=2 hold=1.5 vel=0.8 seed=3 x= y= z=]
-//   build/s88wild play MODEL out.wav [note=60 secs=2 hold=1.5 vel=0.8 bpm=120 pos= posY= posZ= dens= detune= snap= cons= damp= breath= sub= key=0..11 feed=HZ]
+//   build/s88wild play MODEL out.wav [note=60 secs=2 hold=1.5 vel=0.8 bpm=120 pos= posY= posZ= dens= detune= snap= cons= damp= breath= sub= sus= key=0..11 feed=HZ]
 //   build/s88wild song song.json out.wav SECS       a whole song through the engine (run from the repository's root)
 //   build/s88wild fuzz [rounds]     every model at chance settings, moved and pushed at chance: nothing breaks
 //   build/s88wild cost              each model's time a sample
@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
         applyTypeDefaults(n.op, type);
         Op& o = n.op;
         o.pos = float(get("pos", o.pos)); o.posY = float(get("posY", o.posY)); o.posZ = float(get("posZ", o.posZ)); o.dens = float(get("dens", o.dens)); o.detune = float(get("detune", o.detune));
-        o.snap = float(get("snap", o.snap)); o.cons = float(get("cons", o.cons)); o.damp = float(get("damp", o.damp)); o.breath = float(get("breath", o.breath)); o.sub = float(get("sub", o.sub));
+        o.snap = float(get("snap", o.snap)); o.cons = float(get("cons", o.cons)); o.damp = float(get("damp", o.damp)); o.breath = float(get("breath", o.breath)); o.sub = float(get("sub", o.sub)); o.env.s = float(get("sus", o.env.s));
         const int m = modelOf(d, argv[2]);
         if (m < 0) { std::printf("no model %s\n", argv[2]); return 1; }
         const double secs = get("secs", 2), hold = get("hold", 1.5), feed = get("feed", 0);

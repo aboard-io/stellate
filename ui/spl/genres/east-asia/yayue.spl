@@ -39,7 +39,7 @@ let genre = {
   },
   texture: {sound: "Pan pipes, model", plays: "unison", player: "PAIXIAO", level: -2},
   rhythm: {sound: "Bell plate, model", plays: "unison", player: "BIANQING", octave: 1, level: -6},
-  counter: {sound: "Harmonium, model", plays: "unison", player: "SHENG", level: -10},
+  counter: {sound: "Sho, model", plays: "unison", player: "SHENG", octave: 1, level: -6},
   voice: {sound: "Tenor duet, sung", plays: "unison", player: "CHOIR", level: 4},
   style: {sound: "world", mix: "ANCIENT", glue: 1},
 }
@@ -56,7 +56,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["penta major"],
   chords: "none",
-  has: ["tubular bells", "bell plate", "koto", "pan pipes", "harmonium", "tenor duet", "frame drum", "woodblock"],
+  has: ["tubular bells", "bell plate", "koto", "pan pipes", "sho", "tenor duet", "frame drum", "woodblock"],
   lacks: ["erhu", "synth", "gong", "guitar", "bass guitar"],
   rhythm: "Even long notes without syncopation. A drum fills the end of the phrase; a wooden box is struck to begin and a wooden tiger scraped to stop.",
   melody: "Four notes, a rest, four notes, moving by step or small leap and never ornamented.",

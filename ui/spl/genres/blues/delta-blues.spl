@@ -36,10 +36,10 @@ let genre = {
     style: "blues", by: {riff: 2, answer: 2}, held: 70, range: [-5, 6], repeats: 34,
   },
   percussion: {
-    sound: "Hand drum kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 1,
+    sound: "Clap and tap kit, model", steps: {kick: [0, 8]}, bars: 1, player: "FOOT", level: 20,
   },
   counter: {
-    sound: "Steel guitar, model", plays: "answers", player: "SLIDE", level: 4,
+    sound: "Dobro, model", plays: "answers", player: "SLIDE", level: 17,
   },
   style: {glue: 3},
 }
@@ -73,5 +73,5 @@ let reading = {
   articles: ["Delta blues", "Robert Johnson", "Charley Patton", "Rollin' and Tumblin'"],
   sure: "well",
   own: ["Tempos and the lengths of the verses here"],
-  cannot: ["The slide is the steel guitar with slides on it: there is no bottleneck sound", "Voice and guitar are timed apart, so the guitar does not wait for the singer"],
+  cannot: ["The slide is a guitar with a metal cone: a bottleneck on a wooden one is duller", "Voice and guitar are timed apart, so the guitar does not wait for the singer"],
 }

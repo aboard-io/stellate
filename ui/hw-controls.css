@@ -55,3 +55,13 @@
 /* sliders or knobs that are read together: an envelope, a filter's bands */
 .hw-bank { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 6px 14px; }
 @media (pointer: coarse) { .hw-sl-h { min-height: 44px; } }
+
+.hw-plot { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.hw-grip { cursor:grab; touch-action:pinch-zoom; outline:none; }
+.hw-grip.is-held { cursor:grabbing; }
+.hw-reach { touch-action:pinch-zoom; x:-22px; y:-22px; width:44px; height:44px; fill:transparent; pointer-events:all; }
+.hw-dot { r:5px; fill:var(--grip, #1566ce); stroke:var(--rim, white); stroke-width:2; pointer-events:none; }
+.hw-grip:is(:hover, :focus-visible, .is-held) .hw-dot { r:7px; stroke:#151515; }
+.hw-tag { display:none; pointer-events:none; font: bold 12px system-ui; fill:#151515;
+  stroke:white; stroke-width:4px; stroke-linejoin:round; paint-order:stroke; }
+.hw-tag.is-on { display:block; }

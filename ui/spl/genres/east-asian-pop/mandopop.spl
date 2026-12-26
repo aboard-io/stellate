@@ -46,7 +46,7 @@ let genre = {
   },
   texture: {sound: "String quartet, model", plays: "film strings", player: "STRINGS", level: -2},
   rhythm: {sound: "Tine piano, model", plays: "smooth keys", player: "ELEC. PIANO", level: 0},
-  counter: {sound: "Koto, model", plays: "varied", player: "GUZHENG", octave: 1, level: 4},
+  counter: {sound: "Guzheng, model", plays: "varied", player: "GUZHENG", level: 8},
   voice: {sound: "Alto trio, sung", plays: "sixths", player: "BACKING", level: -6},
   style: {air: false},
 }
@@ -64,7 +64,7 @@ let reading = {
   scale: ["penta minor"],
   steps: {snare: [4, 12]},
   chords: "many",
-  has: ["grand piano", "koto", "strings|quartet", "bass", "snare", "singer", "alto trio", "tine piano"],
+  has: ["grand piano", "guzheng", "strings|quartet", "bass", "snare", "singer", "alto trio", "tine piano"],
   lacks: ["accordion", "electric guitar", "sax", "string section"],
   rhythm: "A slow hip hop beat, the kick just before and just after the third beat.",
   melody: "Quick syllables near one another, then long high notes; it uses the minor's five notes.",
@@ -81,5 +81,5 @@ let reading = {
   articles: ["Mandopop"],
   sure: "well",
   own: ["Tempo, chords, plan, and which songs"],
-  cannot: ["The guzheng is a koto", "The rapped bridge is sung"],
+  cannot: ["The rapped bridge is sung"],
 }

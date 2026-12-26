@@ -246,7 +246,6 @@ touched. Sentences for the reference (`tools/manual/data/`) are written with eac
 
 ## 9. Weak now
 
-- The left hand's closed stroke on the tabla, and the gongs of Java, are stand-ins.
 - Of 112 records, 17 rest on general knowledge alone, and most others on one article. A player of each music should look.
 - The translation template is ready. The records and lessons still need translators.
 - The song's `scale` is the nearest built-in one, for what does not know the shelf. The arranger's bar is sixteen steps.

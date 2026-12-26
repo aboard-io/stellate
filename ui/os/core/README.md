@@ -34,6 +34,8 @@ headless (`tests/core.test.mjs`).
   settings by name (`setting`, `keys`) and its acts; `change` and `ops` do one, `acts` finds what a hand did as commands, and
   `page` is how a lab's page runs them. Each lab is a file, `lab-*.js`; its commands are in `ui/os/app/lab-*.js`.
 - **`S88DronePlayer`**: the drone's sound while no track plays it (`start`, `stop`): an engine of its own that follows the song's drone.
+- **`S88Fourth`**: the Fourth Hand (docs/FOURTH-HAND.md): its state, its three starts, and what the engine is given (`spec`, `track`, `keep`).
+- **`S88FourthPlayer`**: its sound while no track plays it (`start`, `stop`, `pluck`), an engine of its own as the drone has.
 - **`S88WestLab`**, **`S88SynthbookLab`**, **`S88RackPlayer`**: the racks of the West Distributor and the Synthbook, each on a track, and the notes they are held by.
 - **`S88LabTakes`**: the sounds the labs share, in this window only. **`S88OpticalLab`**: the Film and Glitch Labs' damages, ways to print through and tools.
 - **`S88LabBenches`**: the Radiophonic Bench, the Chord Harp and the Graphical Sound bench: what they are set to and how they sound.

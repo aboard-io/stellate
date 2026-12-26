@@ -1,4 +1,4 @@
-// HAND's strokes, scrapes and shakes (Hand.h; docs/HANDS.md). A note chooses a stroke (by its key, or STROKE holds one), a
+// HAND's strokes, scrapes and shakes (Hand.h; docs/HANDS.md; claps, snaps and shoes are in HandBlows.cpp). A note chooses a stroke (by its key, or STROKE holds one), a
 // stroke is some blows, and each blow is a struck thing of its own (Struck.h), side by side in the operator's memory. What a
 // stroke is made of is in HandStrokes.inc.
 #include "Hand.h"
@@ -12,11 +12,11 @@ struct Blow { int skin; float place; float db = 0, ms = 0, damp = 0, semis = 0; 
 struct Stroke { const char* name; Blow blow[4]; float bend = 0, bendMs = 0; };
 #include "HandStrokes.inc"
 
-constexpr int MOST = 6;                    // blows, or people, at once
+constexpr int MOST = 4;                    // blows at once
 constexpr int KEYS = 12;
 enum Way { STRIKES, SCRAPES, SHAKES };
 struct Hands {
-    struct One { const struck::Skin* skin; struck::Play play; double tune; float gain, bend, bendMs, again; int wait; bool on; } one[MOST];
+    struct One { const struck::Skin* skin; struck::Play play; double tune; float gain, bend, bendMs; int wait; bool on; } one[MOST];
     int count, wave, stroke;
     double bent, sr;                       // the bend so far 0..1
     Way way;
@@ -64,11 +64,12 @@ Touch touchOf(const Hands& h, const Hands::One& o, const Kit& k, const Ctl& c, c
     return t;
 }
 int blows(const Stroke& s) { int n = 0; while (n < 4 && s.blow[n].skin > 0) ++n; return n; }
-const Blow& blowOf(const Hands& h, int i) { return kitOf(h.wave).strokes[h.stroke].blow[h.wave <= HAND_SNAPS ? 0 : i]; }
+const Blow& blowOf(const Hands& h, int i) { return kitOf(h.wave).strokes[h.stroke].blow[i]; }
 
 void setOne(Hands& h, int i, const Ctl& c) {
     auto& o = h.one[i]; const Kit& k = kitOf(h.wave);
-    o.play.sr = c.sr; o.play.vel = c.vel; o.play.held = c.held; o.play.noise = .5f;
+    o.play.sr = c.sr; o.play.vel = c.vel; o.play.held = c.held;
+    o.play.noise = h.wave == HAND_GUIRO ? .4f : h.wave == HAND_WASHBOARD ? .2f : h.wave == HAND_SLEIGH ? .3f : .5f; // (ridge on ridge and bell on bell, a blow's hiss heaps up: they ring instead)
     o.play.tune = tuneOf(o, k, c) * (o.bend != 0 ? s88m::pow(2., o.bend * h.bent / 12) : 1.);
     const Touch t = touchOf(h, o, k, c, blowOf(h, i));
     o.play.hard = t.hard; o.play.place = t.place; o.play.press = t.press; o.play.damp = t.damp;
@@ -76,22 +77,13 @@ void setOne(Hands& h, int i, const Ctl& c) {
 }
 
 void startStrikes(Hands& h, const Ctl& c, const Stroke& s) {
-    const bool people = h.wave <= HAND_SNAPS;
-    const int n = blows(s);
-    h.count = people ? std::clamp(int(1.5f + c.op->dens * .01f * (MOST - 1)), 1, MOST) : n;
+    h.count = blows(s);
     for (int i = 0; i < h.count; ++i) {
-        auto& o = h.one[i]; const Blow& b = s.blow[people ? 0 : i];
+        auto& o = h.one[i]; const Blow& b = s.blow[i];
         o = {};
         o.skin = &struck::skinOf(b.skin); o.play.seed = c.seed + uint32_t(i) * 7919u;
-        float semis = b.semis, db = b.db, ms = b.ms;
-        if (people) { // each has other hands, stands elsewhere, and lands when they land
-            if (i > 0) { semis += 4.5f * roll(h.dice); db += -2 + 3 * roll(h.dice); ms += c.posZ * 70 * std::fabs(roll(h.dice)); }
-            else semis += .8f * roll(h.dice);
-            db -= 5.5f * s88m::log(float(h.count)) / .693147f * .5f;
-            if (n > 1) o.again = ms + s.blow[1].ms + 9 * roll(h.dice);
-        }
-        o.tune = s88m::pow(2., semis / 12); o.gain = s88m::pow(10.f, db / 20);
-        o.bend = s.bend; o.bendMs = s.bendMs; o.wait = int(ms * .001 * c.sr) + 1;
+        o.tune = s88m::pow(2., b.semis / 12); o.gain = s88m::pow(10.f, b.db / 20);
+        o.bend = s.bend; o.bendMs = s.bendMs; o.wait = int(b.ms * .001 * c.sr) + 1;
     }
 }
 // ridges under a stick, or bells on a strap: one struck thing, met again and again
@@ -160,7 +152,6 @@ float step(Mem m, float pm) {
             if (--o.wait > 0) continue;
             struck::start(memOf(m, i), *o.skin, o.play, h.way == STRIKES || h.length == TAP ? 1.f : h.place > .5f ? .15f : .4f); o.on = true;
         }
-        if (o.again > 0) { o.again -= dt * 1000; if (o.again <= 0) { o.again = 0; struck::again(memOf(m, i), *o.skin, o.play, .88f); } }
         y += o.gain * struck::tick(memOf(m, i), .002f * pm);
     }
     if (h.way != STRIKES) {
@@ -172,17 +163,17 @@ float step(Mem m, float pm) {
 bool ended(Mem m) {
     const Hands& h = state<Hands>(m);
     if (h.way != STRIKES && h.next < 1e8f) return false;
-    for (int i = 0; i < h.count; ++i) if (!h.one[i].on || h.one[i].again > 0 || !struck::done(memOf(m, i))) return false;
+    for (int i = 0; i < h.count; ++i) if (!h.one[i].on || !struck::done(memOf(m, i))) return false;
     return true;
 }
 } // namespace
 
 const char* handStroke(int model, int stroke) {
+    if (model >= 0 && model <= HAND_TAPS) return blowStroke(model, stroke);
     if (model < 0 || model > HAND_GONG || stroke < 0 || stroke >= KITS[model].count) return nullptr;
     return KITS[model].strokes[stroke].name;
 }
 #define HAND(id, name) const Model id = { name, begin, block, step, false, ended }
-HAND(HANDS_CLAPS, "CLAPS"); HAND(HANDS_SNAPS, "SNAPS"); HAND(HANDS_TAPS, "TAP SHOES");
 HAND(HANDS_GUIRO, "GUIRO"); HAND(HANDS_WASHBOARD, "WASHBOARD"); HAND(HANDS_SLEIGH, "SLEIGH BELLS");
 HAND(HANDS_SURDO, "SURDO"); HAND(HANDS_TIMBALES, "TIMBALES"); HAND(HANDS_DHOL, "DHOL"); HAND(HANDS_TABLA, "TABLA");
 HAND(HANDS_PAKHAWAJ, "PAKHAWAJ"); HAND(HANDS_MRIDANGAM, "MRIDANGAM"); HAND(HANDS_KENDANG, "KENDANG");

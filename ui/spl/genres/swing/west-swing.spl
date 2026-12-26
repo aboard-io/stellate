@@ -38,7 +38,7 @@ let genre = {
     sound: "Steel guitar, model", plays: "four to the bar", player: "GUITAR", level: -10,
   },
   texture: {
-    sound: "Gliding lead guitar", plays: "running", player: "STEEL", level: -12,
+    sound: "Pedal steel, model", plays: "running", player: "STEEL", level: 5,
   },
   counter: {sound: "Violin, model", plays: "unison", player: "FIDDLE", level: 0},
   voice: {
@@ -76,5 +76,5 @@ let reading = {
   articles: ["Western swing", "Bob Wills", "San Antonio Rose", "Milton Brown"],
   sure: "well",
   own: ["Tempos"],
-  cannot: ["No lap steel among the sounds: a gliding electric guitar plays its part, in single notes"],
+  cannot: ["The steel is one with pedals, in single notes; theirs lay on the lap"],
 }

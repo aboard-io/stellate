@@ -40,8 +40,15 @@ let genre = {
     figures: [[-1, -1, -1], [1, -1, -1]],
   },
   percussion: {
-    sound: "Hand drum kit, model",
-    steps: {tom: [{at: 3, hard: true}, 6, 11], snare: [{at: 14, hard: true}, {at: 15, chance: 60}], rim: [{at: 7, chance: 60}]},
+    sound: "Tabla kit, model",
+    steps: {
+      open_hat: [{at: 3, hard: true}],
+      kick: [6, 11],
+      tom: [11],
+      snare: [{at: 14, hard: true}],
+      hat: [{at: 15, chance: 60}],
+      rim: [{at: 7, chance: 60}],
+    },
     player: "TABLA PART", level: -7,
   },
   counter: {
@@ -68,7 +75,7 @@ let reading = {
   scale: ["minor"],
   steps: {kick: [0], clap: [4, 12]},
   chords: "few",
-  has: ["kick", "clap", "bass", "harpsichord", "conga|slap", "pizzicato", "singer", "alto trio"],
+  has: ["kick", "clap", "bass", "harpsichord", "tabla", "pizzicato", "singer", "alto trio"],
   lacks: ["organ", "sax", "brass", "std snare"],
   rhythm: "The kick runs in quick pairs and leaves holes; hand drums from somewhere else fill them; the clap stands alone.",
   melody: "Quick words on few notes, cut to fit the riff, and a hook all can chant.",

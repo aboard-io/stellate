@@ -11,11 +11,13 @@ let genre = {
   practice: "heterophony",
   dials: {melisma: 16, runs: 4, slides: 42, varies: 35, room: none, touch: 68},
   drums: {
-    kick: [],
-    rim: [{at: 0, hard: true}, 4, 8, 10],
-    bell: [{at: 0, hard: true}, 4, 8, 10],
-    then: [{rim: [0, 1, 2, 3, 4, 8], bell: []}, {rim: [4, 8], bell: [0, 8, 10]}, {rim: [0, 1, 2, 3, 4, {at: 8, hard: true}], bell: [4]}],
-    level: 13, pan: 14, reverb: 16,
+    # ektal: dhin dhin dha-ge, ti-ra-ki-ta tu na, kat ta dha-ge, ti-ra-ki-ta dhin na, a beat every four steps
+    open_hat: [{at: 0, hard: true}, 4],
+    kick: [{at: 0, hard: true}, 4, 8, 10],
+    snare: [8],
+    clap: [], tom: [], hat: [], rim: [], bell: [],
+    then: [{hat: [0, 3], rim: [1], clap: [2], tom: [4], kick: [], open_hat: []}, {clap: [{at: 0, hard: true}], snare: [4, 8], kick: [8, 10], open_hat: []}, {hat: [0, 3], rim: [1], clap: [2], open_hat: [4], kick: [4], snare: [{at: 8, hard: true}]}],
+    kit: "Tabla kit, model", level: 22, pan: 14, reverb: 16,
   },
   bass: {level: 0},
   chords: {
@@ -28,7 +30,7 @@ let genre = {
     by: {unfold: 4, song: 1}, notes: [3, 7], triplets: 6, rests: 36, range: [-4, 9],
     figures: [[1, 1, -1], [-1, -1, 1], [1, -1]],
   },
-  counter: {sound: "Viola, model", plays: "varied", player: "SARANGI", level: -2},
+  counter: {sound: "Sarangi, model", plays: "varied", player: "SARANGI", level: 1},
   style: {glue: 2},
 }
 
@@ -43,9 +45,9 @@ let reading = {
   tempo: [44, 62],
   meter: ["3/4"],
   scale: ["dorian"],
-  steps: {bell: [0, 4, 8, 10, 24, 32, 34, 40]},
+  steps: {kick: [0, 4, 8, 10, 32, 34, 40], clap: [14, 24, 38]},
   chords: "none",
-  has: ["singer", "tanpura", "harmonium", "sarangi", "dayan", "bayan"],
+  has: ["singer", "tanpura", "harmonium", "sarangi", "tabla"],
   lacks: ["chords", "kick", "sitar"],
   rhythm: "Ektal: twelve beats in four bars of three. The strokes at the fourth and tenth are the little rolls one steers by.",
   melody: "Bhimpalasi's notes, from the low side of home up to the octave over ten minutes, here three.",

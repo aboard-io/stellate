@@ -10,7 +10,7 @@ let genre = {
   },
   form: {
     even: true,
-    sections: [{role: "verse", name: "One fiddle", bars: 4, with: ["chords"]}, {role: "chorus", name: "Flute as well", bars: 4, with: ["rhythm"]}, {role: "head", name: "First strain", bars: 4, with: ["chords", "texture"]}, {role: "drop", name: "Second strain", bars: 4, with: ["rhythm", "texture", "percussion"]}, {role: "verse", name: "Next reel", bars: 8, with: ["lead", "counter", "texture", "drums"]}, {role: "chorus", name: "Its turn", bars: 8, with: ["lead", "counter", "voice", "texture", "drums", "drone"]}, {role: "verse", name: "Next reel", bars: 8, with: ["lead", "counter", "voice", "texture", "drums", "drone"]}, {role: "chorus", name: "Its turn", bars: 8, with: ["lead", "counter", "voice", "texture", "drums", "drone"], tempo: [102, 107]}],
+    sections: [{role: "verse", name: "One fiddle", bars: 4, with: ["chords"]}, {role: "chorus", name: "Flute as well", bars: 4, with: ["rhythm"]}, {role: "head", name: "First strain", bars: 4, with: ["chords", "texture"]}, {role: "drop", name: "Second strain", bars: 4, with: ["rhythm", "texture", "percussion"]}, {role: "verse", name: "Next reel", bars: 8, with: ["lead", "counter", "texture", "drums"]}, {role: "chorus", name: "Its turn", bars: 8, with: ["lead", "counter", "voice", "texture", "drums"]}, {role: "verse", name: "Next reel", bars: 8, with: ["lead", "counter", "voice", "texture", "drums"]}, {role: "chorus", name: "Its turn", bars: 8, with: ["lead", "counter", "voice", "texture", "drums"], tempo: [102, 107]}],
     key_change: -1,
   },
   dials: {graces: 24, rolls: 22, varies: 15, hurries: 5, touch: 58},
@@ -38,10 +38,7 @@ let genre = {
     repeats: 10, phrases: {abac: 3, abab: 1}, chorus: {higher: 3, new: 1},
   },
   percussion: {
-    sound: "World kit, model", steps: {kick: [0, 4, 8, 12]}, player: "FEET", level: 1,
-  },
-  drone: {
-    sound: "Oboe, model", plays: "drone", player: "PIPES DRONE", octave: 1, level: -4,
+    sound: "Clap and tap kit, model", steps: {kick: [0, 4, 8, 12]}, player: "FEET", level: 15,
   },
   rhythm: {
     sound: "Flute, model",
@@ -49,10 +46,10 @@ let genre = {
     player: "FLUTE", level: 4,
   },
   texture: {
-    sound: "Mandolin, model", plays: "strum", player: "BOUZOUKI", octave: -1, level: -3,
+    sound: "Bouzouki, model", plays: "strum", player: "BOUZOUKI", level: 3,
   },
   counter: {sound: "Flute, model", plays: "unison", player: "FLUTE", level: 12},
-  voice: {sound: "Oboe, model", plays: "varied", player: "PIPES", level: 4},
+  voice: {sound: "Uilleann pipes, model", plays: "varied", player: "PIPES", level: 1},
   style: {sound: "folk", mix: "CELTIC", air: false, glue: 2},
 }
 
@@ -79,5 +76,5 @@ let reading = {
   hear: ["Drowsy Maggie, the Chieftains or anybody", "The Tarbolton set, Michael Coleman, 1934", "The Green Groves of Erin, the Bothy Band"],
   articles: ["Irish traditional music", "Reel (dance)", "Bodhrán"], sure: "well",
   own: ["Drowsy Maggie, from memory of a common setting", "Where and when the sessions began, and the bouzouki"],
-  cannot: ["The pipes are an oboe, and their regulators are missing", "Rolls without the cut and the tap"],
+  cannot: ["The pipes have their drones but not their regulators", "Rolls without the cut and the tap"],
 }

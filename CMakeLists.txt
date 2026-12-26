@@ -42,13 +42,14 @@ set(S88_ENGINE_SOURCES
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Drone.cpp) # the Drone Lab's instrument (docs/DRONE.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tabletop.cpp) # the Table and what stands on it (docs/TABLE-THINGS.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/FourthHand.cpp) # the Fourth Hand (docs/FOURTH-HAND.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Mpe.cpp) # per-note expression: MPE in, a note's curves (Mpe.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp src/stellate88/PostOffice.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
-list(APPEND S88_ENGINE_SOURCES src/stellate88/HandKind.cpp src/stellate88/Cuica.cpp src/stellate88/JawHarp.cpp) # HAND (docs/HANDS.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/HandKind.cpp src/stellate88/HandBlows.cpp src/stellate88/Cuica.cpp src/stellate88/JawHarp.cpp) # HAND (docs/HANDS.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp
     src/stellate88/Outdoors.cpp src/stellate88/Indoors.cpp src/stellate88/Tutti.cpp) # WILD (docs/WILD.md; its units are found below)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
@@ -159,6 +160,11 @@ else()
   target_compile_options(s88_dsp_core PUBLIC -ffp-contract=off)
   target_compile_options(s88_micro PUBLIC -ffp-contract=off)
   target_compile_options(s88_engine PRIVATE -Wall -Wextra -Wshadow -Wconversion -Wno-sign-conversion -O2)
+  # GCC reads these more widely than clang, which has already checked the same code: a member shadowed by a local, two
+  # statements on a line, a plain struct cleared with memset. Its array-bounds check trips inside std::sort itself.
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(s88_engine PRIVATE -Wno-shadow -Wno-misleading-indentation -Wno-class-memaccess -Wno-array-bounds -Wno-dangling-reference)
+  endif()
   # (what the engine tells clang about one stretch of code is no fault in GCC, which has never heard of it)
   target_compile_options(s88_engine PRIVATE $<$<CXX_COMPILER_ID:GNU>:-Wno-unknown-pragmas>)
   # (x86-64 without AVX: the four-voice lanes' double and mask vectors are 256 bits wide and pass in memory, between the
@@ -313,6 +319,9 @@ add_test(NAME s88tapeheads COMMAND s88tapeheads WORKING_DIRECTORY ${CMAKE_BINARY
 add_executable(s88drone tests/s88drone.cpp)
 target_link_libraries(s88drone PRIVATE s88_engine)
 add_test(NAME s88drone COMMAND s88drone WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (the Drone Lab's instrument)
+add_executable(s88fourth tests/s88fourth.cpp)
+target_link_libraries(s88fourth PRIVATE s88_engine)
+add_test(NAME s88fourth COMMAND s88fourth WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (the Fourth Hand: its movement)
 add_executable(s88net tests/s88net.cpp)
 target_link_libraries(s88net PRIVATE s88_engine)
 add_test(NAME s88net COMMAND s88net WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (NET: the graph through the engine)

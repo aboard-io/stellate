@@ -36,7 +36,7 @@ let genre = {
     player: "RIQ", level: 12,
   },
   drone: {sound: "Viola, model", plays: "drone", player: "LOW STRINGS", level: -8},
-  texture: {sound: "Koto, model", plays: "running", player: "QANUN", level: 2},
+  texture: {sound: "Qanun, model", plays: "running", player: "QANUN", level: -5},
   counter: {
     sound: "Accordion, model", plays: "answers", player: "ACCORDION", level: 4,
   },
@@ -56,7 +56,7 @@ let reading = {
   scale: ["hijaz"],
   steps: {kick: [0, 8], snare: [2, 6, 12]},
   chords: "none",
-  has: ["string section", "koto", "accordion", "double bass", "darbuka", "riq", "alto"],
+  has: ["string section", "qanun", "accordion", "double bass", "darbuka", "riq", "alto"],
   lacks: ["drum kit", "electric", "brass"],
   rhythm: "Maqsum, held steady by one drummer for thirty players.",
   melody: "The violins state it whole; the singer takes it and lengthens it; accordion or qanun finishes each line.",
@@ -73,5 +73,5 @@ let reading = {
   articles: ["Firqa", "Umm Kulthum", "Takht (music)", "Rhythm in Arabic music"],
   sure: "fairly",
   own: ["The state ensemble of 1967 and the two pieces"],
-  cannot: ["Qanun: a koto; the flute's place is the accordion's here"],
+  cannot: ["The flute's place is the accordion's here"],
 }

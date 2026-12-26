@@ -416,6 +416,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         for (const auto& h : tabletop::hits(*spec, I(1, -1), D(2, 0), D(3, 16), std::clamp(D(4, 120), 20., 400.), eng->sampleRate(), I(5, -1), true)) { out.push(h.at); out.push(h.note); out.push(double(h.how)); }
         return out;
     }
+    if (cmd == "fourthHits") { // (the Fourth Hand as text, from, to in sixteenths) -> [at, meant, how, wheel, pin, lane, kind ...]: what will happen
+        const auto spec = fourth::read(a[0].str(""));
+        Json out = Json::array();
+        for (const auto& e : fourth::happens(*spec, D(1, 0), std::min(D(2, 16), D(1, 0) + 4096)))
+            for (double v : { e.at, e.meant, double(e.how), double(e.wheel), double(e.pin), double(e.lane), double(e.kind) }) out.push(v);
+        return out;
+    }
     if (cmd == "tablePut") return tablePut(I(0, -1), long(D(1, 0)), D(2, 0));
     if (cmd == "tableSnapshot") { // (1: a little at a time, "MORE" until it is done)
         if (I(0, 0) == 0) { if (!syncTable(true)) return "FULL"; return tableTape(); }

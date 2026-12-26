@@ -18,12 +18,14 @@ let genre = {
   dials: {slides: 8, strum: 20, hurries: 10, accents: 25, touch: 46},
   drums: {
     kick: [0, 6, 12],
-    clap: [{at: 2, chance: 60}, 4, 7],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [{at: 2, chance: 60}, 4, 7],
+    clap: [0, 8],
+    hat: [4, 6, 12, 14],
     tom: [8, 10, 14],
-    then: [{kick: [0, 6, 12], tom: [6, 8, 14], clap: [3, 4, 10, 11], hat: [0, 2, 4, 6, 8, 10, 12, 14]}],
-    kit: "Hand drum kit, model", reverb: 10,
-    level: 2,
+    bell: [0, 4, 8, 12],
+    then: [{kick: [0, 6, 12], tom: [6, 8, 14], rim: [3, 4, 10, 11]}],
+    kit: "Salsa kit, model", reverb: 10,
+    level: 11,
   },
   bass: {level: 3},
   chords: {
@@ -44,9 +46,8 @@ let genre = {
     chorus: {higher: 1, simpler: 2},
   },
   percussion: {
-    sound: "Hand drum kit, model",
-    steps: {snare: [2, 6, {at: 8, hard: true}, 10, 14], bell: [0, 4, 8, 12]}, player: "PALMAS",
-    level: 2,
+    sound: "Clap and tap kit, model", steps: {snare: [2, 6, 10, 14], clap: [{at: 8, hard: true}]},
+    player: "PALMAS", level: 8,
   },
   counter: {
     sound: "Nylon guitar, model", plays: "own", player: "SOLO GUITAR", level: 4,
@@ -64,7 +65,7 @@ let reading = {
     "Choruses for a whole wedding",
   ],
   tempo: [96, 132], meter: ["4/4"], scale: ["minor"], steps: {kick: [0, 6, 12]}, chords: "few",
-  has: ["nylon guitar", "singer", "palmas", "bass", "coro"], lacks: ["electric", "violin", "synth"],
+  has: ["nylon guitar", "singer", "palmas", "guiro", "bass", "coro"], lacks: ["electric", "violin", "synth"],
   rhythm: "Four beats grouped three, three and two. The wrist comes down as a strum and up as a knock on the box.",
   melody: "Quick syllables, off the beat, tumbling to the home note; a short chorus answers.",
   harmony: "Down from the minor home by steps to the major fifth, or only home and that fifth.",
@@ -78,5 +79,5 @@ let reading = {
   hear: ["Borriquito, Peret, 1971", "Una lagrima, Peret", "El ventilador, Gato Perez"],
   articles: ["Catalan rumba", "Peret (singer)"], sure: "well",
   own: ["Where strum and slap fall", "The songs, Estopa and the Gipsy Kings"],
-  cannot: ["Strum and slap are two players here, guitar and drum", "The hands are a slapped drum and the guiro is missing"],
+  cannot: ["Strum and slap are two players here, guitar and drum"],
 }

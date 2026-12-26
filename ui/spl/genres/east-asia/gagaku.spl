@@ -15,12 +15,12 @@ let genre = {
   dials: {space: 65, slides: 45, rubato: 10, pauses: 10, swells: 30},
   drums: {plays: false, kit: "World kit, model"},
   bass: {
-    sound: "Oud, model", player: "GAKUBIWA",
+    sound: "Biwa, model", player: "GAKUBIWA",
     line: [[0, 1, 14], [16, 5, 8], [24, 1, 8], [32, 4, 14], [48, 1, 14]],
-    level: 12, pan: -20, reverb: 46,
+    level: 2, pan: -20, reverb: 46,
   },
   chords: {
-    sound: "Harmonium, model", player: "SHO", octave: 1, level: -4, pan: -8, reverb: 62,
+    sound: "Sho, model", player: "SHO", level: 3, pan: -8, reverb: 62,
   },
   lead: {
     sound: "Reed pipe, built", player: "HICHIRIKI", phrases: "long", level: 1, pan: 6,
@@ -58,7 +58,7 @@ let reading = {
   scale: ["ritsu", "dorian"],
   steps: {kick: [32]},
   chords: "one",
-  has: ["reed pipe", "flute", "koto", "oud", "dayan", "frame drum", "triangle"],
+  has: ["reed pipe", "flute", "koto", "biwa", "sho", "dayan", "frame drum", "triangle"],
   lacks: ["drum kit", "singer", "bass drum"],
   rhythm: "Long bars. The large hanging drum strikes once in four of them, the small gong at each bar, and the kakko's strokes gather into a roll.",
   melody: "Slides into long notes, narrow, on a five-note scale with two more in passing. The flute's version has more notes.",
@@ -76,7 +76,6 @@ let reading = {
   sure: "fairly",
   own: ["Tempo in numbers, the order of entries, where the strokes of the cycle fall"],
   cannot: [
-    "The mouth organ is a harmonium: we have no sho. The biwa is an oud",
     "The hichiriki is a reed on a plain tube, with none of its slow slide between fingerings",
     "No free prelude (netori)",
   ],

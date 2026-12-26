@@ -22,6 +22,7 @@ let genre = {
     snare: [2, 6, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [{at: 14, chance: 40}],
+    clap: [3, 6, {at: 10, chance: 50}, 11, 14],
     always: {kick: [0, 8], snare: [2, 6, 12]},
     then: [{snare: [2, 6, 12, 14, 15]}],
     steady: false, kit: "Twelve-bit kit, sampled", level: 1, reverb: 12,
@@ -40,8 +41,8 @@ let genre = {
   },
   percussion: {
     sound: "World kit, model",
-    steps: {kick: [0, 8], snare: [2, 6, 12, {at: 14, chance: 50}], clap: [3, 6, {at: 10, chance: 50}, 11, 14], hat: [0, 4, 8, 12]},
-    player: "TABLA, CLAPS", level: -3,
+    steps: {kick: [0, 8], snare: [2, 6, 12, {at: 14, chance: 50}], hat: [0, 4, 8, 12]},
+    player: "TABLA", level: -3,
   },
   counter: {
     sound: "String section, sampled", plays: "own", player: "STRINGS", level: 4,

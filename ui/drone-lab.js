@@ -213,12 +213,15 @@ const section = (parent, name, cls) => { const s = el(parent, 'section', 'raw-ca
 // ============================================================================ the LFOs
 const copies = l => (l ? l.slice(1) : [0, 0, 0, 0]);
 /** one LFO's picture: a cycle of it and where each voice is on it; a random one, where it has been */
-function lfoArt(g, w, h, i, ink = '#111') {
+function lfoArt(g, w, h, i, ink = '#111', cycles = 1) {
   const M = root.S88, l = st().lfos[i], n = now(), ph = n && inside(), mine = n && n.lfo[i], d = l.depth / 100, Y = v => h / 2 - v * h * 0.4, N = Math.max(24, Math.round(w / 2)); g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h); midline(g, w, h); g.beginPath();
   if (D.RANDOM.includes(l.shape)) { const past = lab.past; if (mine && past.length > 2) { const t1 = past[past.length - 1].t; past.forEach((p, j) => g[j ? 'lineTo' : 'moveTo'](w - 6 - (t1 - p.t) / 12000 * w, Y(p.v[i]))); } else M.lfoPicture(l, 6, N).forEach((v, j) => g[j ? 'lineTo' : 'moveTo'](j / N * w, Y(v * d))); }
-  else for (let j = 0; j <= N; ++j) g[j ? 'lineTo' : 'moveTo'](j / N * w, Y((l.shape === 13 ? M.cubeAt(l.table, l.x, l.y, j / N * 0.9999, l.z) : M.lfoShapeAt(l.shape, j / N * 0.9999 || 0.0001, l)) * d));
+  else for (let j = 0; j <= N; ++j) {
+    const phase = (j / N * cycles * .9999) % 1;
+    g[j ? 'lineTo' : 'moveTo'](j / N * w, Y((l.shape === 13 ? M.cubeAt(l.table, l.x, l.y, phase, l.z) : M.lfoShapeAt(l.shape, phase || 0.0001, l)) * d));
+  }
   g.strokeStyle = ink; g.lineWidth = 1.6; g.stroke(); if (!mine) return;
-  if (D.RANDOM.includes(l.shape)) dot(g, w - 6, Y(mine[1])); else (st().spread ? [3, 2, 1, 0] : [0]).forEach(k => dot(g, (ph ? ph.lfo[4 * i + k] : (mine[0] + st().spread / 360 * k) % 1) * w, Y(mine[k + 1]), st().spread ? 2.5 : 3.5, st().spread ? COLORS[k] : '#FFB800'));
+  if (D.RANDOM.includes(l.shape)) dot(g, w - 6, Y(mine[1])); else (st().spread ? [3, 2, 1, 0] : [0]).forEach(k => dot(g, (ph ? ph.lfo[4 * i + k] : (mine[0] + st().spread / 360 * k) % 1) * w / cycles, Y(mine[k + 1]), st().spread ? 2.5 : 3.5, st().spread ? COLORS[k] : '#FFB800'));
 }
 const small = (parent, paint) => { const c = el(parent, 'canvas'); lab.paint.push(() => { const f = fit(c); if (f) paint(f.g, f.w, f.h); }); return c; };
 function lfos(parent) {
@@ -233,11 +236,49 @@ function lfos(parent) {
     const j = btn(t, 'dl-jack', String(n), 'Connect LFO ' + n); j.title = msg('drone-lab-tap-then-tap-a-control'); j.dataset.key = 'jack ' + n; carry(j, { kind: 'lfo', id: n });
   });
   const i = lab.lfo, l = s.lfos[i], id = 'lfo' + (i + 1), row = el(sec, 'div', 'dl-lfo-row'), M = root.S88;
-  const pic = btn(row, 'dl-lfo-big', null, 'LFO ' + (i + 1) + ' shape: ' + M.LFO_SHAPES[l.shape], () => shape(i)); pic.dataset.key = 'shape'; small(pic, (g, w, h) => lfoArt(g, w, h, i)); el(pic, 'span', '', msg('drone-lab-lfo-shape', { index: i + 1, shape: M.LFO_SHAPES[l.shape] }));
+  const wave = el(row, 'div', 'dl-wave');
+  const label = msg('drone-lab-lfo-shape', { index: i + 1, shape: M.LFO_SHAPES[l.shape] });
+  const pic = btn(wave, 'dl-lfo-big', null, label, () => shape(i));
+  pic.dataset.key = 'shape';
+  const caption = el(null, 'span', '', label);
   const ks = el(row, 'div', 'dl-ks'), last = M.LFO_DIVS.length - 1, sync = { name: 'LFO ' + (i + 1) + ' TIME', label: msg('drone-lab-time'), lo: 1, hi: last, step: 1, def: 14, show: v => M.LFO_DIVS[Math.round(v)], get: () => l.div, set: v => { l.div = Math.round(v); }, read: D.reads.list(M.LFO_DIVS) };
-  if (l.div) { const w = el(ks, 'div', 'dl-ctl'), k = knob(w, id + '.rate', { control: sync }); k.removeAttribute('data-ctl'); } else knob(ks, id + '.rate');
+  const HW = root.S88HwControls, rate = l.div ? sync : D.control(s, id + '.rate');
+  const depth = D.control(s, id + '.depth');
+  const rateKnob = knob(ks, id + '.rate', { control: rate, done: () => placeGrip() });
+  if (l.div) rateKnob.removeAttribute('data-ctl');
   const time = btn(ks, 'p-btn' + (l.div ? ' active' : ''), 'In time', 'LFO ' + (i + 1) + ' in time with the song', () => run('choose', { control: id + '.div', value: M.LFO_DIVS[l.div ? 0 : 14] })); time.setAttribute('aria-pressed', !!l.div); time.dataset.key = 'intime';
-  knob(ks, id + '.depth'); knob(ks, id + '.phase');
+  const depthKnob = knob(ks, id + '.depth', { control: depth, done: () => placeGrip() });
+  knob(ks, id + '.phase');
+  const svg = HW.plotLayer(wave, 100, 100);
+  const n = rate.hi - rate.lo;
+  const speed = () => (rate.get() - rate.lo) / n;
+  const placeGrip = HW.plotGrip(svg, {
+    id, name: msg('plot-lfo', { index: i + 1 }),
+    point: () => [HW.axis(12, 88), HW.axis(50, 10)],
+    read: () => [speed(), depth.get() / 100],
+    step: [Math.max(.01, 1 / n), .01],
+    text: () => rate.show(rate.get()) + ' · ' + depth.show(depth.get()),
+    write(x, y) {
+      // A vertical drag must leave fractional rates from presets alone.
+      if (Math.abs(speed() - x) > 1e-9) rate.set(HW.snap(rate.lo + x * n, rate.lo, rate.hi, rate.step));
+      depth.set(Math.round(y * 100));
+      push();
+      rateKnob.sync();
+      depthKnob.sync();
+    },
+  });
+  small(pic, (g, w, h) => {
+    // Show more periods as rate rises. A longer beat division is slower.
+    const cycles = 1 + 3 * (l.div ? 1 - speed() : speed());
+    lfoArt(g, w, h, i, '#111', cycles);
+    const x = w * (.12 + speed() * .76);
+    g.beginPath();
+    g.moveTo(x, h / 2);
+    g.lineTo(x, h * (.5 - .4 * depth.get() / 100));
+    g.strokeStyle = '#a36900';
+    g.stroke();
+  });
+  pic.append(caption);
   const all = { name: 'LFO phase, voice to voice', label: msg('drone-lab-voice-to-voice'), lo: 0, hi: 180, step: 5, def: 0, show: v => Math.round(v) + '°', get: () => s.spread, set: v => { s.spread = v; } }, sp = el(ks, 'div', 'dl-ctl dl-spread'); knob(sp, 'spread', { control: all }).removeAttribute('data-ctl'); sp.title = msg('drone-lab-each-voice-hears-every-lfo-this');
   const goes = el(row, 'div', 'dl-goes'), mine = s.routes.filter(r => r.lfo === i + 1); el(goes, 'span', 'dl-goes-t', mine.length ? msg('drone-lab-moves') : msg('drone-lab-drag-it-onto-anything-with-a'));
   for (const r of mine) { const c = D.control(s, r.to); if (!c) continue; const g = el(goes, 'span', 'dl-goes-i'); routeChip(g, r, c.name); el(g, 'span', '', c.name); }

@@ -12901,7 +12901,7 @@
   "group": "Libraries",
   "number": "7.98",
   "path": "ref/lib-world",
-  "cells": 14,
+  "cells": 18,
   "heads": [
    {
     "id": "drum",
@@ -12918,6 +12918,22 @@
    {
     "id": "tabla-strokes",
     "text": "tabla_strokes"
+   },
+   {
+    "id": "pakhawaj",
+    "text": "pakhawaj"
+   },
+   {
+    "id": "pakhawaj-strokes",
+    "text": "pakhawaj_strokes"
+   },
+   {
+    "id": "mridangam",
+    "text": "mridangam"
+   },
+   {
+    "id": "mridangam-strokes",
+    "text": "mridangam_strokes"
    },
    {
     "id": "goblet-drum",
@@ -15022,12 +15038,72 @@
   ]
  },
  {
+  "name": "cmd-fourth",
+  "title": "Fourth Hand commands",
+  "about": "The Fourth Hand is a watch that plays. Pins on two wheels lift steel tongues on one comb, and the comb gives. These commands build it and run it.",
+  "part": "library",
+  "group": "Commands",
+  "number": "7.112",
+  "path": "ref/cmd-fourth",
+  "cells": 9,
+  "heads": [
+   {
+    "id": "fourth-bare",
+    "text": "fourth.bare"
+   },
+   {
+    "id": "fourth-clear",
+    "text": "fourth.clear"
+   },
+   {
+    "id": "fourth-keep",
+    "text": "fourth.keep"
+   },
+   {
+    "id": "fourth-move",
+    "text": "fourth.move"
+   },
+   {
+    "id": "fourth-pin",
+    "text": "fourth.pin"
+   },
+   {
+    "id": "fourth-play",
+    "text": "fourth.play"
+   },
+   {
+    "id": "fourth-print",
+    "text": "fourth.print"
+   },
+   {
+    "id": "fourth-put",
+    "text": "fourth.put"
+   },
+   {
+    "id": "fourth-set",
+    "text": "fourth.set"
+   },
+   {
+    "id": "fourth-stop",
+    "text": "fourth.stop"
+   },
+   {
+    "id": "fourth-unpin",
+    "text": "fourth.unpin"
+   },
+   {
+    "id": "fourth-use",
+    "text": "fourth.use"
+   }
+  ]
+ },
+ {
   "name": "cmd-hear",
   "title": "Sound lesson commands",
   "about": "The sound lessons play a few exact sounds and let you change them. These commands do what the sliders, buttons and pads of a lesson do, and bring the sound you made to your song.",
   "part": "library",
   "group": "Commands",
-  "number": "7.112",
+  "number": "7.113",
   "path": "ref/cmd-hear",
   "cells": 0,
   "heads": [
@@ -15067,7 +15143,7 @@
   "about": "An insert is an effect in the path of one track, pad, group or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
   "part": "library",
   "group": "Commands",
-  "number": "7.113",
+  "number": "7.114",
   "path": "ref/cmd-insert",
   "cells": 40,
   "heads": [
@@ -15255,7 +15331,7 @@
   "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
   "part": "library",
   "group": "Commands",
-  "number": "7.114",
+  "number": "7.115",
   "path": "ref/cmd-labs",
   "cells": 135,
   "heads": [
@@ -15971,7 +16047,7 @@
   "about": "The program teaches with courses. A course teaches a subject in phases, each with an example, a task and a check.",
   "part": "library",
   "group": "Commands",
-  "number": "7.115",
+  "number": "7.116",
   "path": "ref/cmd-lesson",
   "cells": 18,
   "heads": [
@@ -16123,7 +16199,7 @@
   "about": "These commands change the line of words or the page of signs in a lesson on music theory.",
   "part": "library",
   "group": "Commands",
-  "number": "7.116",
+  "number": "7.117",
   "path": "ref/cmd-lesson-words",
   "cells": 0,
   "heads": [
@@ -16247,7 +16323,7 @@
   "about": "These commands work the melody lessons. A line in a scale goes round, and the learner changes it.",
   "part": "library",
   "group": "Commands",
-  "number": "7.117",
+  "number": "7.118",
   "path": "ref/cmd-line",
   "cells": 10,
   "heads": [
@@ -16303,7 +16379,7 @@
   "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Table.",
   "part": "library",
   "group": "Commands",
-  "number": "7.118",
+  "number": "7.119",
   "path": "ref/cmd-loop",
   "cells": 100,
   "heads": [
@@ -16827,7 +16903,7 @@
   "about": "A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with mangle build a chain of mangles. The commands that start with sdk work the studio builder, a tool for making a studio of your own.",
   "part": "library",
   "group": "Commands",
-  "number": "7.119",
+  "number": "7.120",
   "path": "ref/cmd-mangle",
   "cells": 29,
   "heads": [
@@ -16963,7 +17039,7 @@
   "about": "The mixer joins the tracks into one sound. These commands set the three shared effects, the order they run in, and the master strip that the whole song goes through. The level, pan and sends of one track are track commands.",
   "part": "library",
   "group": "Commands",
-  "number": "7.120",
+  "number": "7.121",
   "path": "ref/cmd-mix",
   "cells": 50,
   "heads": [
@@ -17187,7 +17263,7 @@
   "about": "Modulation moves a value of the sound while a note plays. These commands set the four LFOs, the envelopes, and the routes that join a source, such as an LFO, to a destination, such as the filter.",
   "part": "library",
   "group": "Commands",
-  "number": "7.121",
+  "number": "7.122",
   "path": "ref/cmd-modulation",
   "cells": 43,
   "heads": [
@@ -17375,7 +17451,7 @@
   "about": "The motion commands draw animated scenes for the video layers. A scene is a stage of 320 by 200 pixels with up to 16 shapes, and each shape moves between poses that are saved at keys on a timeline.",
   "part": "library",
   "group": "Commands",
-  "number": "7.122",
+  "number": "7.123",
   "path": "ref/cmd-motion",
   "cells": 27,
   "heads": [
@@ -17499,7 +17575,7 @@
   "about": "A sound has four operators, A to D. Each one is a source: a wave, a recording, a voice, a modelled instrument, or a whole FM voice. These commands choose what an operator is and set its values.",
   "part": "library",
   "group": "Commands",
-  "number": "7.123",
+  "number": "7.124",
   "path": "ref/cmd-op",
   "cells": 37,
   "heads": [
@@ -17675,7 +17751,7 @@
   "about": "The paint commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.",
   "part": "library",
   "group": "Commands",
-  "number": "7.124",
+  "number": "7.125",
   "path": "ref/cmd-paint",
   "cells": 71,
   "heads": [
@@ -17975,7 +18051,7 @@
   "about": "A path is a list of places that a point visits by itself, with a time for each. It can move an operator through a cube of waves, move the filter, or be the source of any modulation route.",
   "part": "library",
   "group": "Commands",
-  "number": "7.125",
+  "number": "7.126",
   "path": "ref/cmd-paths",
   "cells": 26,
   "heads": [
@@ -18095,7 +18171,7 @@
   "about": "A pattern is a list of notes that a track plays, step by step. These commands make, name and divide patterns, write and change their notes, and choose which pattern plays in each section.",
   "part": "library",
   "group": "Commands",
-  "number": "7.126",
+  "number": "7.127",
   "path": "ref/cmd-pattern",
   "cells": 53,
   "heads": [
@@ -18323,7 +18399,7 @@
   "about": "A studio is a small place to play, learn or build one thing, with its own controls and its own song. These commands open studios, work inside them, and bring what you made back to your song. They also set how the program looks and starts.",
   "part": "library",
   "group": "Commands",
-  "number": "7.127",
+  "number": "7.128",
   "path": "ref/cmd-room",
   "cells": 35,
   "heads": [
@@ -18519,7 +18595,7 @@
   "about": "A sample is a recorded sound. These commands look through the library of recorded instruments, put one on a sound, cut it into slices, find its loop, and set how it is played back.",
   "part": "library",
   "group": "Commands",
-  "number": "7.128",
+  "number": "7.129",
   "path": "ref/cmd-sample",
   "cells": 13,
   "heads": [
@@ -18591,7 +18667,7 @@
   "about": "These commands choose notes in the pattern shown now and change the chosen notes together. The commands that start with sub divide part of a pattern into versions that take turns.",
   "part": "library",
   "group": "Commands",
-  "number": "7.129",
+  "number": "7.130",
   "path": "ref/cmd-select",
   "cells": 42,
   "heads": [
@@ -18775,7 +18851,7 @@
   "about": "These commands set what every track shares: the tempo, the key, the scale and the tuning. They also start, save, open and export songs, and take back changes.",
   "part": "library",
   "group": "Commands",
-  "number": "7.130",
+  "number": "7.131",
   "path": "ref/cmd-song",
   "cells": 44,
   "heads": [
@@ -18975,7 +19051,7 @@
   "about": "A sound is what a track plays its notes with: four operators, a filter, envelopes and modulation. These commands name, reset, copy and save sounds, load presets, and move a wavetable along a path.",
   "part": "library",
   "group": "Commands",
-  "number": "7.131",
+  "number": "7.132",
   "path": "ref/cmd-sound",
   "cells": 43,
   "heads": [
@@ -19171,7 +19247,7 @@
   "about": "These commands find the notes in a recording of one voice, and move them, put them in tune and shape them. The recording itself never changes: a clip keeps the notes and what was done to them.",
   "part": "library",
   "group": "Commands",
-  "number": "7.132",
+  "number": "7.133",
   "path": "ref/cmd-sung",
   "cells": 0,
   "heads": [
@@ -19247,7 +19323,7 @@
   "about": "A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
   "part": "library",
   "group": "Commands",
-  "number": "7.133",
+  "number": "7.134",
   "path": "ref/cmd-table",
   "cells": 25,
   "heads": [
@@ -19363,7 +19439,7 @@
   "about": "The Table is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.",
   "part": "library",
   "group": "Commands",
-  "number": "7.134",
+  "number": "7.135",
   "path": "ref/cmd-tabletop",
   "cells": 23,
   "heads": [
@@ -19467,7 +19543,7 @@
   "about": "The program has a shelf of rhythms, scales, tunings and short examples from many countries. These commands put one in the song, take it out, and name what the song is made of.",
   "part": "library",
   "group": "Commands",
-  "number": "7.135",
+  "number": "7.136",
   "path": "ref/cmd-theory",
   "cells": 5,
   "heads": [
@@ -19503,7 +19579,7 @@
   "about": "A track plays one part of the song: it has a sound, patterns and a strip in the mixer. These commands add, order and mix the tracks, send them to groups, tune them, and connect them to keyboards and other equipment.",
   "part": "library",
   "group": "Commands",
-  "number": "7.136",
+  "number": "7.137",
   "path": "ref/cmd-track",
   "cells": 95,
   "heads": [
@@ -19935,7 +20011,7 @@
   "about": "These commands start and stop the music, play notes and record. They also hold the small studios that you play by hand, and the jam room for several players.",
   "part": "library",
   "group": "Commands",
-  "number": "7.137",
+  "number": "7.138",
   "path": "ref/cmd-transport",
   "cells": 54,
   "heads": [
@@ -20179,7 +20255,7 @@
   "about": "The pitch lessons. A step has notes to play, a note to slide, a string to touch or two sounds to tell apart.",
   "part": "library",
   "group": "Commands",
-  "number": "7.138",
+  "number": "7.139",
   "path": "ref/cmd-tune",
   "cells": 0,
   "heads": [
@@ -20255,7 +20331,7 @@
   "about": "The vid commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.",
   "part": "library",
   "group": "Commands",
-  "number": "7.139",
+  "number": "7.140",
   "path": "ref/cmd-video",
   "cells": 146,
   "heads": [
@@ -20895,7 +20971,7 @@
   "about": "These commands set the options of the song's machine as a whole.",
   "part": "library",
   "group": "Commands",
-  "number": "7.140",
+  "number": "7.141",
   "path": "ref/cmd-view",
   "cells": 10,
   "heads": [
@@ -20995,7 +21071,7 @@
   "about": "A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.",
   "part": "library",
   "group": "Commands",
-  "number": "7.141",
+  "number": "7.142",
   "path": "ref/cmd-voice",
   "cells": 81,
   "heads": [
@@ -21335,7 +21411,7 @@
   "about": "Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.",
   "part": "library",
   "group": "Commands",
-  "number": "7.142",
+  "number": "7.143",
   "path": "ref/cmd-words",
   "cells": 6,
   "heads": [
@@ -21375,7 +21451,7 @@
   "about": "Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.143",
+  "number": "7.144",
   "path": "ref/words-dsp",
   "cells": 0,
   "heads": [
@@ -21811,7 +21887,7 @@
   "about": "Lists the functions of an effect, the program that runs for every sample of the sound of a track.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.144",
+  "number": "7.145",
   "path": "ref/words-effect",
   "cells": 1,
   "heads": [
@@ -21827,7 +21903,7 @@
   "about": "Lists what a mangle written in SPL can read, set and calculate for each note.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.145",
+  "number": "7.146",
   "path": "ref/words-mangle",
   "cells": 1,
   "heads": [
@@ -21855,7 +21931,7 @@
   "about": "Lists the nodes of a mangle design, the boxes you wire together to rewrite or make notes.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.146",
+  "number": "7.147",
   "path": "ref/words-note",
   "cells": 0,
   "heads": [
@@ -22015,7 +22091,7 @@
   "about": "Lists the nodes of a picture design, the boxes you wire together to give each pixel its color.",
   "part": "library",
   "group": "Words Inside Blocks",
-  "number": "7.147",
+  "number": "7.148",
   "path": "ref/words-pixel",
   "cells": 0,
   "heads": [

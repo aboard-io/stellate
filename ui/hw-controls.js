@@ -281,7 +281,8 @@ function bindControl(el, onChange, read) {
       for (const [type, fn] of ends) el.removeEventListener(type, fn);
       if (far < 3 && up.type === 'pointerup') {
         tapAt = twice ? -1e9 : up.timeStamp;
-        if (onValue) openEntry();
+        if (el.dataset.hwCycle) move(s.val >= s.max ? s.min : s.val + s.step);
+        else if (onValue) openEntry();
         else if (twice) move(s.def);
       }
       finish();
@@ -327,6 +328,7 @@ function bindControl(el, onChange, read) {
   // a value typed over the readout, in the readout's own units
   const openEntry = first => {
     if (el.querySelector('.hw-entry')) return;
+    if (!el.querySelector('.hw-val')) return;
     const s = specOf(el), valEl = el.querySelector('.hw-val'), text = valEl.textContent, shown = readNumber(text), input = document.createElement('input');
     input.className = 'hw-entry';
     input.type = 'text';
@@ -385,7 +387,218 @@ function attachControl(el, first, host) {
   };
 }
 
+// A plot's axes run in drawing units. Keep the same scales for drawing and
+// taking hold, including descending axes and a decay measured from attack.
+function axis(start, end) {
+  return {
+    at: v => start + v * (end - start),
+    take: p => clamp((p - start) / (end - start), 0, 1),
+  };
+}
+
+function plotLayer(parent, width, height) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'hw-plot');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  parent.append(svg);
+  return svg;
+}
+
+// x and y are either a fixed coordinate or an axis. Read the settings
+// back after each command so the tag includes any rounding by the instrument.
+function plotGrip(svg, { id, name, point, read, write, text, sweep = false, bounds, step = 0.01 }) {
+  const make = (kind, cls, parent) => {
+    const el = document.createElementNS(svg.namespaceURI, kind);
+    el.setAttribute('class', cls);
+    parent.append(el);
+    return el;
+  };
+  const g = make('g', 'hw-grip', svg);
+  const reach = make('rect', 'hw-reach', g);
+  const dot = make('circle', 'hw-dot', g);
+  const tag = make('text', 'hw-tag', svg);
+  // Later grips must not cover the readout of an earlier one.
+  svg.insertBefore(g, svg.querySelector('.hw-tag'));
+  tag.setAttribute('aria-hidden', 'true');
+  const set = (key, v) => g.setAttribute(key, String(v));
+  set('data-grip', id);
+  set('role', 'slider');
+  set('tabindex', 0);
+  set('aria-label', name);
+  set('aria-valuemin', 0);
+  set('aria-valuemax', 100);
+  let held, timer;
+  function place() {
+    const [x, y] = point(), [a, b] = read();
+    const px = x.at ? x.at(a) : x, py = y.at ? y.at(x.at ? b : a) : y;
+    set('transform', 'translate(' + px + ' ' + py + ')');
+    set('aria-orientation', x.at ? 'horizontal' : 'vertical');
+    if (bounds) {
+      const [lo, hi] = bounds();
+      set('aria-valuemin', lo);
+      set('aria-valuemax', hi);
+    }
+    set('aria-valuenow', Math.round(a * 10000) / 100);
+    const words = text();
+    set('aria-valuetext', words);
+    if (tag.textContent !== words) tag.textContent = words;
+    const m = svg.getScreenCTM();
+    if (!m?.a || !m.d) return;
+    // Counter the page zoom, including a non-square canvas overlay.
+    const scale = 'scale(' + 1 / m.a + ' ' + 1 / m.d + ')';
+    reach.setAttribute('transform', scale);
+    dot.setAttribute('transform', scale);
+    const left = px > svg.viewBox.baseVal.x + svg.viewBox.baseVal.width / 2;
+    tag.setAttribute('transform', 'translate(' + px + ' ' + py + ') ' + scale);
+    tag.setAttribute('text-anchor', left ? 'end' : 'start');
+    tag.setAttribute('x', left ? '-12' : '12');
+    tag.setAttribute('y', '4');
+  }
+  function show() {
+    clearTimeout(timer);
+    for (const old of svg.querySelectorAll('.hw-tag.is-on')) {
+      if (old !== tag) old.classList.remove('is-on');
+    }
+    tag.classList.add('is-on');
+    if (!held) timer = setTimeout(() => tag.classList.remove('is-on'), 950);
+  }
+  function change(values, key = false) {
+    const was = read();
+    if (values.some((v, i) => Math.abs(v - was[i]) > 1e-9)) write(...values, key);
+    place();
+    show();
+  }
+  g.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const by = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
+    if (!by && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    e.stopPropagation();
+    const v = read(), i = v.length > 1 && /^(ArrowUp|ArrowDown)$/.test(e.key) ? 1 : 0;
+    const unit = Array.isArray(step) ? step[i] : step;
+    v[i] = by ? clamp(v[i] + by * unit * (e.shiftKey ? .1 : 1), 0, 1) : +(e.key === 'End');
+    const mark = root.S88Doc?.mark?.();
+    change(v, true);
+    root.S88Doc?.gather?.(mark);
+  });
+  g.addEventListener('pointerdown', e => {
+    if (sweep) return;
+    if (e.button || e.isPrimary === false || held) return;
+    e.stopPropagation();
+    e.preventDefault();
+    // Neighbouring points can share part of a finger's reach.
+    let best = Infinity, target = g;
+    for (const other of svg.querySelectorAll('.hw-grip')) {
+      const r = other.querySelector('.hw-reach').getBoundingClientRect();
+      const d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+      if (d < best) { best = d; target = other; }
+    }
+    target.takeGrip(e);
+  });
+  g.takeGrip = e => {
+    g.focus({ preventScroll: true });
+    g.setPointerCapture(e.pointerId);
+    const [x, y] = point(), [a, b] = read();
+    held = { id: e.pointerId, x, y, px: x.at?.(a), py: y.at?.(x.at ? b : a),
+      last: e, m: svg.getScreenCTM(), mark: root.S88Doc?.mark?.() };
+    g.classList.add('is-held');
+    show();
+  };
+  g.addEventListener('pointermove', e => {
+    if (!held || e.pointerId !== held.id) return;
+    const { x, y, m, last } = held, fine = e.shiftKey ? 0.1 : 1, v = [];
+    if (x.at) v.push(x.take(held.px += fine * (e.clientX - last.clientX) / m.a));
+    if (y.at) v.push(y.take(held.py += fine * (e.clientY - last.clientY) / m.d));
+    held.last = e;
+    change(v);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    g.addEventListener(type, e => {
+      if (!held || e.pointerId !== held.id) return;
+      if (e.type === 'lostpointercapture' && e.target !== g) return;
+      root.S88Doc?.gather?.(held.mark);
+      held = null;
+      g.classList.remove('is-held');
+      show();
+    });
+  }
+  place.announce = on => {
+    clearTimeout(timer);
+    tag.classList.toggle('is-on', on);
+  };
+  new ResizeObserver(place).observe(svg);
+  place();
+  return place;
+}
+
+// A filter knee and two ADS contours. Times occupy separate stretches of
+// the drawing so even the shortest attack and decay stay distinguishable.
+function contourAxes(x, y, w, h, attack) {
+  const rise = axis(x + w * .06, x + w * .34);
+  const peak = rise.at(attack);
+  return { rise, peak, fall: axis(peak + w * .14, peak + w * .4),
+    hold: x + w * .90, level: axis(y + h, y) };
+}
+
+function curves(svg, plots, get, put, show) {
+  const refresh = [];
+  for (const { path, box, keys } of plots) {
+    const [x, y, w, h] = box, [a, d, s] = keys;
+    const handle = (ids, point, label) => {
+      refresh.push(plotGrip(svg, {
+        id: ids[0], name: msg(label), point, read: () => ids.map(get),
+        write: (...values) => {
+          const key = values.pop();
+          put(Object.fromEntries(ids.map((k, i) => [k, values[i]])), key);
+        },
+        text: () => ids.map(show).join(' · '),
+      }));
+    };
+    if (!s) {
+      const cut = axis(x + w * .1, x + w * .9), peak = axis(y + h * .55, y);
+      const height = () => peak.at(d ? get(d) : 0);
+      const label = d === 'emphasis' ? 'plot-filter' : 'plot-resonance';
+      handle(keys, () => [cut, d ? peak : height()], d ? label : 'plot-cutoff');
+      refresh.push(() => {
+        const cx = cut.at(get(a)), res = d ? get(d) : 0;
+        // Sample both sides of the knee separately so the path passes
+        // through the grip even when the peak is narrow.
+        const points = [];
+        for (let i = -40; i <= 40; ++i) {
+          const dx = i * (i < 0 ? cx - x : x + w - cx) / 40;
+          const octaves = dx / w * 10;
+          const low = .45 * Math.SQRT2 / Math.sqrt(1 + 2 ** (8 * octaves));
+          const bump = res * Math.exp(-((octaves / .38) ** 2));
+          const mag = low + (1 - low) * bump;
+          points.push((cx + dx).toFixed(2) + ' ' + (y + h * (1 - mag)).toFixed(2));
+        }
+        path.setAttribute('d', 'M' + points.join(' L'));
+      });
+    } else {
+      const shape = () => contourAxes(x, y, w, h, get(a));
+      const labels = a === 'atk' ? ['plot-attack', 'plot-decay', 'plot-sustain']
+        : a === 'attack' || a === 'fAtk' ? ['plot-filter-attack', 'plot-filter-decay', 'plot-filter-sustain']
+        : ['plot-loud-attack', 'plot-loud-decay', 'plot-loud-sustain'];
+      handle([a], () => [shape().rise, y], labels[0]);
+      handle([d], () => [shape().fall, shape().level.at(get(s))], labels[1]);
+      handle([s], () => [shape().hold, shape().level], labels[2]);
+      refresh.push(() => {
+        const { peak, level, fall, hold } = shape();
+        path.setAttribute('d', 'M' + x + ' ' + (y + h) + ' L' + peak + ' ' + y
+          + ' L' + fall.at(get(d)) + ' ' + level.at(get(s)) + ' H' + hold
+          + ' L' + (x + w) + ' ' + (y + h));
+      });
+    }
+  }
+  const draw = () => refresh.forEach(f => f());
+  draw();
+  return draw;
+}
+
 root.S88HwControls = {
+  curves, contourAxes,
+  axis, plotLayer, plotGrip, specOf, snap,
   SIZES,
   knobAngleFor,
   arcPathFor,
@@ -399,7 +612,7 @@ root.S88HwControls = {
   updateKnobElement,
   updateMod,
   attachControl,
-  bindControls,
+  bindControl, bindControls,
   bindKnobs: bindControls,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

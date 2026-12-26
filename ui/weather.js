@@ -173,19 +173,62 @@ function mount(el, host) {
       run('weather.umbrella', { side: pinned ? 'auto' : side });
     },
   }));
-  const handle = h('span', { class: 'wx-handle', 'aria-hidden': 'true' });
+  const tag = h('output', { 'aria-hidden': 'true', hidden: true });
+  const handle = h('span', {
+    class: 'wx-handle', role: 'slider', tabindex: 0,
+    'aria-label': msg('weather-umbrella'), 'aria-description': msg('plot-umbrella-help'),
+    'aria-valuemin': -1, 'aria-valuemax': 1,
+  }, tag);
   stage.append(...boots, handle);
+  const sides = ['left', 'auto', 'right'];
+  const position = () => [0, -1, 1][slots()[index()]?.mode] ?? 0;
+  let drag = null, later;
+  function describe() {
+    const value = position();
+    const text = msg(['weather-left', 'weather-read-auto', 'weather-right'][value + 1]);
+    handle.setAttribute('aria-valuenow', String(value));
+    handle.setAttribute('aria-valuetext', text);
+    write(tag, text);
+  }
+  function cover(value) {
+    if (value !== position()) run('weather.umbrella', { side: sides[value + 1] }, 'umbrella ' + t);
+    describe();
+    tag.hidden = false;
+    clearTimeout(later);
+    if (!drag) later = setTimeout(() => { tag.hidden = true; }, 900);
+  }
+  handle.addEventListener('keydown', e => {
+    const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    const end = { Home: -1, PageDown: -1, End: 1, PageUp: 1 }[e.key];
+    if (!by && !end) return;
+    e.preventDefault();
+    e.stopPropagation();
+    root.S88Doc.mark();
+    cover(end || Math.max(-1, Math.min(1, position() + by)));
+    root.S88Doc.seal();
+  });
   handle.addEventListener('pointerdown', e => {
     if (e.button || !e.isPrimary) return;
     e.preventDefault();
+    handle.focus({ preventScroll: true });
     handle.setPointerCapture(e.pointerId);
+    const r = stage.getBoundingClientRect();
+    drag = { id: e.pointerId, middle: r.left + r.width / 2, mark: root.S88Doc.mark() };
+    cover(position());
   });
-  handle.addEventListener('pointerup', e => {
-    if (!handle.hasPointerCapture(e.pointerId)) return;
-    const box = stage.getBoundingClientRect();
-    const side = e.clientX < box.left + box.width/2 ? 'left' : 'right';
-    run('weather.umbrella', { side });
+  handle.addEventListener('pointermove', e => {
+    if (drag && e.pointerId === drag.id) cover(e.clientX < drag.middle ? -1 : 1);
   });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    handle.addEventListener(type, e => {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (type === 'pointerup') cover(e.clientX < drag.middle ? -1 : 1);
+      root.S88Doc.gather(drag.mark);
+      root.S88Doc.seal();
+      drag = null;
+      tag.hidden = true;
+    });
+  }
 
   function targets(w, h, side) {
     const { u, base } = root.S88WeatherArt.layout(w, h);
@@ -324,6 +367,7 @@ function mount(el, host) {
     const changed = slot !== lastSlot;
     if (changed || !lastScene) {
       handle.hidden = !slot;
+      if (slot) describe();
       boots.forEach((b, i) => {
         b.disabled = !slot;
         b.setAttribute('aria-pressed', String(slot?.mode === i+1));
@@ -353,7 +397,7 @@ function mount(el, host) {
       canvas.width = Math.round(w*scale);
       canvas.height = Math.round(h*scale);
     }
-    print(read(scene, ms));
+    if (!drag) print(read(scene, ms));
     say(speak(scene, ms));
     if (!resized && !changed && report === lastReport) return;
     const moved = scene.forecast !== lastScene?.forecast;

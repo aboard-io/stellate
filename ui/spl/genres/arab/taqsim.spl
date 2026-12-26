@@ -22,7 +22,7 @@ let genre = {
     plays: false, cycle: false, kit: "World kit, sampled", level: 0, dark: 0,
   },
   bass: {sound: "Oud, model", player: "LOW STRING", level: -14, reverb: 30},
-  chords: {player: "OUD 2", plays: "chords", level: 0, pan: 0, reverb: 0},
+  chords: {player: "OUD 2", sound: "Oud, model", plays: "chords", level: 0, pan: 0, reverb: 0},
   lead: {
     sound: "Oud, model", player: "OUD", phrases: "vary", level: 32, pan: 0, reverb: 34,
   },

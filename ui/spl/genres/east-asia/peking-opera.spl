@@ -26,7 +26,7 @@ let genre = {
     level: 8, reverb: 10,
   },
   chords: {
-    sound: "Erhu, synth", player: "JINGHU", plays: "line", octave: 1, level: 5, pan: -6, reverb: 14,
+    sound: "Jinghu, model", player: "JINGHU", plays: "line", level: 16, pan: -6, reverb: 14,
   },
   lead: {sound: "Alto, sung", player: "DAN SINGER", octave: 1, level: 4, reverb: 16},
   comping: {style: "heterophony"},
@@ -56,7 +56,7 @@ let reading = {
   scale: ["penta major"],
   steps: {rim: [0]},
   chords: "none",
-  has: ["erhu", "mandolin", "banjo", "alto", "claves", "bongo"],
+  has: ["jinghu", "mandolin", "banjo", "alto", "claves", "bongo"],
   lacks: ["flute", "bass guitar", "piano"],
   rhythm: "One ban, one yan at first; then ban alone, faster and faster. The drummer conducts.",
   melody: "Lines of seven or ten syllables in three groups. In the xipi manner they start after the clapper and leap.",

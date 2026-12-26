@@ -13,7 +13,8 @@ let alap = "c4@12 d4@4 e4@16 | -@4 g4@6 e4@6 d4@4 c4@12 | "
 let jor = "c4@4 d4@4 e4@4 g4@4 | e4@4 g4@4 a4@4 g4@4 | e4@4 g4@2 e4@2 d4@4 e4@4 | d4@4 a3@4 c4@8 | "
 let gat = "g4@4 e4@2 g4@2 a4@4 g4@4 | e4@4 g4@2 e4@2 d4@4 c4@4 | a3@4 c4@4 d4@4 e4@4 | g4@2 e4@2 d4@2 e4@2 c4@8"
 let drone = "g3@8? c4@8? c4@8? c3@8? | "
-let full = "[c3,g4]@4 [c3,g4]@4 [c3,g4]@4 [c3,g4]@4 | "
+# dha dhin dhin dha: the keys of the tabla are its strokes
+let full = "g4@4 a4@4 a4@4 g4@4 | "
 
 let example = {
   name: "Alap, jor, jhala, gat",
@@ -25,14 +26,14 @@ let example = {
   bpm: 104,
   parts: [
     {name: "SITAR", sound: "Sitar, model", text: alap + jor + jhala(["c4", "d4", "e4", "g4", "e4", "g4", "a4", "g4", "a4", "g4", "e4", "g4", "e4", "d4", "d4", "c4"]) + gat},
-    {name: "DRONE", sound: "Harp, model", text: drone + drone + drone + drone + drone + drone + drone + drone},
-    {name: "TABLA", sound: "Kettle drum, built", text: "-@192 | " + full + full + "[c3,g4]@4 g4@4 g4@4 g4@4 | g4@4 [c3,g4]@4 [c3,g4]@4 [c3,g4]@4"},
+    {name: "DRONE", sound: "Tanpura, synth", text: drone + drone + drone + drone + drone + drone + drone + drone},
+    {name: "TABLA", sound: "Tabla, model", text: "-@192 | " + full + full + "g4@4 e4@4 e4@4 d4@4 | d4@4 a4@4 a4@4 g4@4"},
   ],
   marks: [{at: 0, len: 64, says: "Alap: no beat, one note after another"}, {at: 64, len: 64, says: "Jor: a pulse, and still no drum"}, {at: 128, len: 64, says: "Jhala: the high strings struck between the notes"}, {at: 192, len: 64, says: "Gat: a composed tune, and the tabla joins"}],
   use: "The notes of the raga are shown slowly, then with a pulse, then fast. The drum has waited all this time. When it comes in, the tune has a fixed length: here sixteen beats, tintal.",
   varies: "An alap can last a minute or an hour. A jhala may also end the gat. A singer of khyal often keeps the alap short. Here each part is sixteen beats long, so that you can hear them all.",
   sure: "varies",
-  source: ["Joep Bor and others, The Raga Guide", "Bonnie C. Wade, Music in India: The Classical Traditions", "The melody in the notes of Bhupali: our own. A harp stands in for the tanpura, and a kettle drum for the tabla"],
+  source: ["Joep Bor and others, The Raga Guide", "Bonnie C. Wade, Music in India: The Classical Traditions", "The melody in the notes of Bhupali: our own."],
 }
 
 # hear it: this puts it in the song

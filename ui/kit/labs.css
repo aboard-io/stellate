@@ -244,3 +244,6 @@
 .is-machine > :not(.dl-plate) { filter: grayscale(1); }
 
 .dl-mod { display: flex; flex-direction: column; gap: 4px; padding: 5px 8px 7px; background: var(--pl-well); border-radius: var(--r); min-width: 0; } .dl-mod-t { font: 600 12px var(--sans); } .dl-mod .dl-ks { flex: 1; justify-content: space-around; }
+.dl-wave { position:relative; --grip:#ffb800; --rim:#111; }
+.dl-wave .dl-lfo-big { width:100%; }
+.dl-wave .hw-plot { height:58px; top:2px; }

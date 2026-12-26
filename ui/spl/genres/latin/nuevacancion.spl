@@ -47,9 +47,9 @@ let genre = {
     style: "folk song", notes: [4, 8], rhythms: [[0, 2, 4, 6, 8, 12], [2, 4, 6, 8, 10, 12], [0, 3, 4, 6, 8, 12]],
     offbeat: 20, shape: {falls: 2, arch: 3}, leaps: 28, chorus: {higher: 3, new: 1},
   },
-  texture: {sound: "Ukulele, model", plays: "strum", player: "CHARANGO", level: -4},
+  texture: {sound: "Charango, model", plays: "strum", player: "CHARANGO", octave: 1, level: -15},
   counter: {sound: "Pan pipes, model", plays: "varied", player: "ZAMPONA", level: 3},
-  rhythm: {sound: "Flute, model", plays: "unison", player: "QUENA", level: 0},
+  rhythm: {sound: "Quena, model", plays: "unison", player: "QUENA", octave: 1, level: 4},
   voice: {sound: "Tenor duet, sung", plays: "thirds", player: "CHOIR", level: 0},
   style: {glue: 2},
 }
@@ -67,7 +67,7 @@ let reading = {
   scale: ["minor"],
   steps: {kick: [0, 8]},
   chords: "many",
-  has: ["nylon guitar", "ukulele", "pan pipes", "flute", "frame drum", "singer", "tenor duet", "upright bass"],
+  has: ["nylon guitar", "charango", "pan pipes", "quena", "frame drum", "singer", "tenor duet", "upright bass"],
   lacks: ["drum kit", "electric guitar", "synth", "harp"],
   rhythm: "The guitar picks in eighths. The bombo enters halfway with a slow step.",
   melody: "Verse in eight-syllable lines, nearly as spoken, the refrain higher and longer.",
@@ -84,5 +84,5 @@ let reading = {
   articles: ["Nueva cancion"],
   sure: "fairly",
   own: ["Tempo, chords and the way it grows"],
-  cannot: ["No words, and the words are the point", "The charango is a ukulele and the quena a flute", "The cueca's six-eight is not here"],
+  cannot: ["No words, and the words are the point", "The cueca's six-eight is not here"],
 }

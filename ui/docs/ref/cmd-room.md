@@ -159,7 +159,11 @@ room.block name="CHORUS"
 ```
 
 ```result
-song.sections length: was 4, now 9
+song.tracks[9].patterns[2].notes[0].w: was "up", now "come"
+song.tracks[9].patterns[3].notes[0].w: was "and", now "down"
+song.tracks[9].patterns[3].notes[2].w: was "come", now "go"
+song.tracks[9].patterns[3].notes[3].w: was "down", now "up"
+and 4 more changes
 ```
 
 See also: [`room.block.take`](cmd-room.md#room-block-take), [`room.form.play`](cmd-room.md#room-form-play).

@@ -3,8 +3,8 @@
 
 let round_a = "-@4 e4@4 -@4 d4@4 | -@4 e4@4 -@4 c4@4 | "
 let round_b = "-@4 a4@4 -@4 g4@4 | -@4 a4@4 -@4 e4@4 | "
-let kenong_a = "-@4 d5@4 -@4 d5@4 | -@4 c5@4 -@4 c5@4 | "
-let kenong_b = "-@4 g5@4 -@4 g5@4 | -@4 e5@4 -@4 e5@4 | "
+let kenong_a = "-@4 d4@4 -@4 d4@4 | -@4 c4@4 -@4 c4@4 | "
+let kenong_b = "-@4 g4@4 -@4 g4@4 | -@4 e4@4 -@4 e4@4 | "
 
 let example = {
   name: "Gongan",
@@ -15,9 +15,9 @@ let example = {
   who: "A gamelan. One player opens, a drummer leads, and the great gong closes each round",
   bpm: 100,
   parts: [
-    {name: "BALUNGAN", sound: "Gamelan, FM", text: "c4@4 d4@4 e4@4 c4@4 | " + round_a + round_a + round_b + "-@8 d4@8 | -@8 c4@8"},
-    {name: "KENONG", sound: "Bell plate, model", text: "-@12 c5@4 | " + kenong_a + kenong_a + kenong_b + "-@8 d5@8 | -@8 c5@8"},
-    {name: "GONG", sound: "Gong, sampled", text: "-@12 c2@4 | -@28 c2@4 | -@28 c2@4 | -@28 c2@4 | -@24 c2@8"},
+    {name: "BALUNGAN", sound: "Saron, model", text: "c4@4 d4@4 e4@4 c4@4 | " + round_a + round_a + round_b + "-@8 d4@8 | -@8 c4@8"},
+    {name: "KENONG", sound: "Kenong, model", text: "-@12 c4@4 | " + kenong_a + kenong_a + kenong_b + "-@8 d4@8 | -@8 c4@8"},
+    {name: "GONG", sound: "Gong ageng, model", text: "-@12 c2@4 | -@28 c2@4 | -@28 c2@4 | -@28 c2@4 | -@24 c2@8"},
   ],
   marks: [{at: 0, len: 16, says: "Buka: one player opens"}, {at: 16, len: 32, says: "Round A: the gong is on its last note"}, {at: 48, len: 32, says: "Round A: the same again"}, {at: 80, len: 32, says: "Round B: another tune, the same gongs"}, {at: 112, len: 32, says: "Suwuk: it slows, and ends on the gong"}],
   use: "A round is as long as the time from one great gong to the next. The strong beat is the last one, so a round leads to its gong. The tune may change from round to round, and the gongs do not.",

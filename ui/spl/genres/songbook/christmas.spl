@@ -1,5 +1,5 @@
 # CHRISTMAS: a crooner by a fire, with a choir on the stairs. Warm chords that slip down by half steps, a
-# celesta for the snow, a tambourine where the sleigh should be.
+# celesta for the snow, and bells on the horse.
 let genre = {
   name: "CHRISTMAS", from: "CROONER", year: 1942, place: "New York", tempo: [84, 100],
   feel: {swing: 58},
@@ -34,8 +34,8 @@ let genre = {
     by: {song: 4, sequence: 1}, notes: [4, 7], offbeat: 12, range: [-3, 8], leaps: 20,
   },
   percussion: {
-    sound: "Hand drum kit, model", plays: "tambourine",
-    steps: {open_hat: [0, 2, 4, 6, 8, 10, 12, 14]}, player: "SLEIGH",
+    sound: "Dhol kit, model", steps: {rim: [0, 2, 4, 6, 8, 10, 12, 14]},
+    player: "SLEIGH", level: 23,
   },
   rhythm: {
     sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: -4,
@@ -61,7 +61,7 @@ let reading = {
   meter: ["4/4"],
   scale: ["major"],
   chords: "many",
-  has: ["singer", "celesta", "tambourine", "soprano quartet", "string ensemble", "piano"],
+  has: ["singer", "celesta", "sleigh bells", "soprano quartet", "string ensemble", "piano"],
   lacks: ["synth", "electric guitar", "accordion"],
   rhythm: "A slow swing with something that shakes on every eighth.",
   melody: "Close steps, up and down by halves, in the easy part of the voice.",
@@ -78,5 +78,5 @@ let reading = {
   articles: ["Christmas music", "Crooner"],
   sure: "well",
   own: ["The sliding chords and the form"],
-  cannot: ["No sleigh bells in the kits: a tambourine shakes instead", "The tune is new"],
+  cannot: ["The tune is new"],
 }
