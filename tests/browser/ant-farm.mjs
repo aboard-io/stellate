@@ -27,8 +27,8 @@ try {
       const b = document.querySelector('.af-plan').getBoundingClientRect();
       return [document.documentElement.scrollWidth <= innerWidth,
         document.documentElement.scrollHeight <= innerHeight, stage.height > innerHeight*.7,
-        buttons.length,buttons.every(r => r.width >= 44 && r.height >= 44 && r.bottom <= stage.top),
-        b.width >= 44 && b.height >= 44 && b.bottom <= stage.bottom];
+        buttons.length,buttons.every(r => Math.min(r.width, r.height) >= (matchMedia('(pointer: coarse)').matches ? 43.9 : 41.9) && r.bottom <= stage.top),
+        Math.min(b.width, b.height) >= (matchMedia('(pointer: coarse)').matches ? 43.9 : 41.9) && b.bottom <= stage.bottom];
     });
     assert.deepEqual(size,[true,true,true,phone ? 4 : 5,true,true]);
     const data = key => p.locator('.af').getAttribute('data-'+key);

@@ -8,4 +8,5 @@
 .r-score .ring { position: absolute; width: 24px; height: 18px; translate: -50% -50%; border: 2.5px solid var(--c); border-radius: 50%; box-sizing: border-box; pointer-events: none }
 .r-score .text { flex: 0 0 340px; display: flex; flex-direction: column; gap: 12px } .r-score .text textarea { flex: 1; min-height: 120px; resize: none; border: 0; border-radius: 6px; padding: 12px; background: #eceeee; box-shadow: var(--pl-sunk); font: 14px/18px ui-monospace, Menlo, monospace } .r-score .text p { margin: 0; color: var(--pl-soft) } .r-score .text .go { display: flex; gap: 6px } .r-score .text h3 { margin: 0 !important }
 @media (max-width: 820px) { .r-score { overflow: auto } .r-score .mid { flex-direction: column } .r-score > .mid.fill { flex: 1 0 auto } .r-score .paper { flex: none; padding: 12px 12px 18px } .r-score .text { flex: none; height: 300px } }
-@media (max-width: 820px) { .r-score .size .pl-b { min-width: 44px; justify-content: center } }
+@media (max-width: 820px) { .r-score .size .pl-b { min-width: var(--tap); justify-content: center } }
+@media (max-width: 560px) { .r-score .rbar > .pl-pick { width: 100% } .r-score .who .pl-b { flex: 1 1 auto; min-height: var(--tap) } .r-score .size .pl-b, .r-score .rbar label .pl-pick { flex: 1 1 0; width: auto; min-width: 0 } }

@@ -240,7 +240,7 @@ function mount(el, host) {
   const use = button('use', msg('moth-use'), () => {
     if (run('moth.use')) say(msg('moth-read-enable'));
   });
-  const bar = h('div', { class: 'rg-lines mt-bar' },
+  const bar = h('div', { class: 'rg-lines fill mt-bar' },
     use, controls.flutter, controls.appetite, controls.mix, more, extra);
   const box = h('section', { class: 'pl mt' }, P.defs(), bar, note, lamp, account, speech);
   el.replaceChildren(box);

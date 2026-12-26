@@ -10,8 +10,8 @@
 .io-stat small { font-size: 12px; letter-spacing: .04em; color: var(--pl-soft) }
 .io-stat b { font-size: 18px; color: var(--pl-ink) }
 .io-bus-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px }
-.io-bus { display: grid; grid-template-columns: 1fr 78px 66px auto; gap: 6px; align-items: center; padding: 3px 6px; background: #f5f7f7; border-radius: 6px }
-.io-bus .ch { font-size: 12px; color: var(--pl-soft); text-align: center }
+.io-bus { display: grid; grid-template-columns: 1fr 78px 66px var(--tap); gap: 6px; align-items: center; padding: 3px 6px; background: #f5f7f7; border-radius: 6px }
+.io-bus > :last-child { justify-self: center } @media (max-width: 560px) { .io-stat:nth-child(odd):last-child { grid-column: 1 / -1 } } .io-bus .ch { font-size: 12px; color: var(--pl-soft); text-align: center }
 .io-table-wrap { overflow-x: auto }
 .io-table { width: 100%; border-collapse: collapse; font-size: 14px }
 .io-table th { text-align: start; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--pl-soft); padding: 6px; border-bottom: 1px solid #d7dddd; white-space: nowrap }
@@ -41,5 +41,5 @@
   .io-table td { display: grid; gap: 6px; align-content: start; justify-items: start; padding: 0; border: 0; min-width: 0 }
   .io-table td:first-child { grid-column: 1 / -1 }
   .io-table td[data-of]::before { content: attr(data-of); font-size: 12px; font-weight: 700; color: var(--pl-soft) }
-  .io-table td > .pl-pick, .io-table td > .io-cue-sl { width: 100%; max-width: 100% }
+  .io-table td > :is(.pl-pick, .io-cue-sl, button) { width: 100%; max-width: 100% } .pl .io-table td > :is(.pl-pick, button), .pl .io-bus-add :is(.pl-pick, .pl-b) { min-height: var(--tap) }
 }

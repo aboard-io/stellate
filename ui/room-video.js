@@ -1134,7 +1134,7 @@
       if (st.seam && n.i > 0) {
         tools.replaceChildren(
           h('b', { class: 'v-what' }, msg('video-room-into', { scene: g.nice(n.sc.name) })),
-          h('div', { class: 'rg-lines v-row' }, TOOLS.seam(n).filter(Boolean))
+          h('div', { class: 'rg-lines fill v-row' }, TOOLS.seam(n).filter(Boolean))
         );
         return;
       }
@@ -1180,7 +1180,7 @@
               st.tab = v;
               paint();
             }),
-        h('div', { class: 'rg-lines v-row' }, list, TOOLS[st.tab](o, n).filter(Boolean))
+        h('div', { class: 'rg-lines fill v-row' }, list, TOOLS[st.tab](o, n).filter(Boolean))
       );
     };
 
