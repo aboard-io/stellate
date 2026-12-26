@@ -101,7 +101,7 @@ const trains = s => {
 const sided = (was, now) => {
   if (!was.things.some((/** @type {any} */ t) => t.side || kind(t.kind).gear)) return now;
   const bare = { ...now, things: now.things.map((/** @type {any} */ t) => { if (!t.side) return t; const { side, ...rest } = t; void side; return rest; }) }, before = trains(was), after = trains(bare);
-  return { ...bare, things: bare.things.map((/** @type {any} */ t) => { const a = after[t.slot], b = at(was, t.slot)?.kind === t.kind && before[t.slot]; return !b || a.root !== t.slot || kind(t.kind).gear.drives || a.sign === b.sign ? t : { ...t, side: b.sign }; }) };
+  return { ...bare, things: bare.things.map((/** @type {any} */ t) => { const a = after[t.slot], b = at(was, t.slot)?.kind === t.kind && before[t.slot]; return !b || a.root !== t.slot || kind(t.kind).gear.drives || a.sign === b.sign ? t : (({ pins, ...rest }) => ({ ...rest, side: b.sign, ...(pins ? { pins } : {}) }))(t); }) /* (in the order `state` writes it, so that the same table is the same text) */ };
 };
 /** a wheel put down close to others: the place where its teeth are in theirs, or where it is @param {any} s @param {any} t @param {any[]} loop */
 const meshed = (s, t, loop) => {
