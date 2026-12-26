@@ -165,6 +165,9 @@ interface BandCast {
   singerStyles?: Record<string, string>;
   phrasing?: Record<string, string>;
   crash?: { about?: string; styles?: string[]; kits?: Record<string, string> };
+  /** where the man of THE SINGERs leads, and who has his part elsewhere: [the sound, the player, the seat for the men beside him] */
+  him?: { about?: string; leads: string[]; groups: string[]; hers: string[]; seat: string; sounds: Record<string, string>;
+    instead: Record<string, string[]>; genres: Record<string, string[]> };
 }
 /** a genre's vocal style (B.vocalStyleFor): the voice and its name */
 type BandVocalStyle = BandVoice & { style: string; by?: '' | 'man' | 'woman' }; // (by: who of THE SINGER's two sings it, once SUNG is she)
