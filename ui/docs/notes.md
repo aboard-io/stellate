@@ -12,7 +12,7 @@ To write a part by typing, use [the command line](repl.md). To change notes whil
 
 ## The note editor window
 
-![The note editor: 1 the tools, 2 the grid that notes move by, 3 the rows that show, 4 the length of the pattern, 5 the changes for these notes, 6 the keys, 7 a note, 8 the loudness of each note, 9 the settings of the chosen note](img/notes-editor.png)
+![The note editor: 1 the tools, 2 the grid that notes move by, 3 the length of the pattern, 4 opens the changes for these notes, 5 the keys, 6 a note, 7 the velocity of each note, 8 the settings of the chosen note](img/notes-editor.png)
 
 Time runs from left to right in steps. A step is a sixteenth note, so a bar of 4/4 has 16 steps. Pitch runs from low to high. The rows of the root of the key have a light colour.
 

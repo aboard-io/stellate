@@ -3,35 +3,34 @@
     "address": "#moves",
     "do": [
       "wait:500",
-      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=99999;return e&&e.className})()",
       "key:Space",
       "wait:500",
       "click:Loop 1",
       "wait:6500",
-      "eval:(()=>{const e=[...document.querySelectorAll('[data-in=work] *')].filter(x=>x.scrollWidth>x.clientWidth+40&&/auto|scroll/.test(getComputedStyle(x).overflowX)).pop();if(e)e.scrollLeft=99999;return e&&e.className})()",
+      "eval:document.querySelector('[data-card=loops]').scrollIntoView({block:'end'})",
       "wait:400"
     ],
-    "part": "css=[data-in=work]",
+    "part": "css=[data-card=loops]",
     "pad": 0,
     "marks": [
       [
-        888,
-        666
+        32,
+        649
       ],
       [
-        1240,
-        690
+        866,
+        692
       ],
       [
-        1240,
-        728
+        866,
+        732
       ],
       [
-        1240,
-        768
+        866,
+        772
       ],
       [
-        1350,
+        973,
         562
       ]
     ]

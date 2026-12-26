@@ -127,9 +127,9 @@ To add a part, and to take the bass out of the first:
 1. Click the name Verse over the tracks. That chooses the part.
    Then click the ⋯ after its name. That is its menu.
 2. Choose **Copy to vary**.
-   A second Verse appears after the first.
+   A second part, Verse 2, appears after the first.
 3. Click the first block of the track Bass with the right button.
-4. Choose **Leave it out here**.
+4. Choose **Remove**.
    The block becomes an empty place in the first part.
 5. Click **Back to the start** in the bar, press Space and wait for bar 9.
    The bass comes in there.

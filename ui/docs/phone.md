@@ -34,7 +34,6 @@ Table: Touch, and what it does
 | Touch | Effect |
 | --- | --- |
 | Tap | Does what a click does. |
-| Press and hold a block of notes | Opens its menu. |
 | Drag up or down | Moves the page. |
 | Two fingers, apart or together | On the map, go nearer or further. In the song, in Movement and in the rooms Recording and Video, make the bars wider or narrower. In the note editor and in the Score room, make the notes larger or smaller. |
 | Drag along a setting | Changes it. |

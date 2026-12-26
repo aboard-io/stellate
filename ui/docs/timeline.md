@@ -129,16 +129,16 @@ A track does not have to play in every part. Where it is silent, its row is empt
 To take a track out of a part:
 
 1. Click the block of the track in that part with the right button.
-2. Choose **Leave it out here**.
+2. Choose **Remove**.
    The place in the row becomes empty. The notes stay on the track.
 
 To bring it in again:
 
-1. Click the empty place.
-   A menu lists the patterns of the track, with the number of notes in each.
-2. Choose a pattern, or **New, empty** to write another one.
+1. Click the empty place with the right button.
+   A menu lists the clips of the track, with the number of notes in each.
+2. Choose a clip, or **New clip** to write another one.
 
-On a touch screen, press and hold the block to open its menu. In the **Clip** tab, **Make this one different** and **Add notes here** do the same work.
+On a touch screen there is no right button. In the **Clip** tab, **Make this one different** and **Add notes here** do the same work.
 
 ## Adding a transition
 

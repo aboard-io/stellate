@@ -38,7 +38,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A fugue from two bars](../counterpoint.md#a-fugue-from-two-bars), Counterpoint
 - [A function that calls itself](../spl.md#a-function-that-calls-itself), SPL, a tour
 - [A FUNCTION'S INPUTS ARE NAMES](../spl-errors.md#a-function-s-inputs-are-names), Error messages
-- [A knob or a slider](ref-keys.md#a-knob-or-a-slider), Keyboard shortcuts
 - [A larger function](../libraries.md#a-larger-function), Writing a library
 - [A LIST OF 0 TO 65536](../spl-errors.md#a-list-of-0-to-65536), Error messages
 - [A LIST OF 65536 AT MOST](../spl-errors.md#a-list-of-65536-at-most), Error messages
@@ -68,6 +67,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A script and its parts](../spl-grammar.md#a-script-and-its-parts), Grammar
 - [A script for a song](../spl-style.md#a-script-for-a-song), Script style
 - [A script that is refused](../troubleshooting.md#a-script-that-is-refused), Troubleshooting
+- [A setting or a knob](ref-keys.md#a-setting-or-a-knob), Keyboard shortcuts
 - [A shape on the beat](../spl-cookbook.md#a-shape-on-the-beat), Recipes
 - [A singer](../grand-tour.md#a-singer), The grand tour
 - [A song that is missing](../troubleshooting.md#a-song-that-is-missing), Troubleshooting

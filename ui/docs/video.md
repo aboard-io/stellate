@@ -12,9 +12,9 @@ Use the editor **Video** to give each part of a song a picture: words, shapes, s
 
 To open the editor **Video**, click the name of the song in the bar, and choose **Video**. It has the picture and a row of boxes. Drag the row to the side, or scroll it, to see all of them.
 
-![The left half of the editor Video: 1 the picture, 2 the chosen scene, 3 how it comes in, 4 what is in it, 5 the chosen thing](img/video-tab.png)
+![The first row of the editor Video, in a wide window: 1 the picture, 2 the chosen scene, 3 how it comes in, 4 what is in it, 5 the chosen thing, 6 all scenes in order](img/video-tab.png)
 
-![The right half of the editor Video: 1 all scenes in order, 2 the place of the chosen thing, 3 the start or the end of the scene, 4 the layers, 5 pictures to choose from](img/video-place.png)
+![The second row of the editor Video: 1 the place of the chosen thing, 2 the start or the end of the scene, 3 the layers, 4 pictures to choose from](img/video-place.png)
 
 Table: The boxes of the editor Video
 

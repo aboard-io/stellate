@@ -65,7 +65,7 @@ Table: The menu of a track
 
 Click the three dots on the head of the track and choose **Freeze track**.
 The track plays a recording of itself. Its instruments, inserts and EQ are
-in the recording. The fader, pan, sends and their changes over the song
+in the recording. The level, pan, sends and their changes over the song
 still work. The group, returns and master still run as you listen.
 
 The head says **Frozen**. If the tempo changes, or you edit the track

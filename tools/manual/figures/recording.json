@@ -10,44 +10,44 @@
     "pad": 0,
     "marks": [
       [
-        396,
+        96,
         126
       ],
       [
-        1250,
+        1728,
         126
       ],
       [
-        1450,
+        1910,
         126
       ],
       [
-        322,
-        190
+        30,
+        204
       ],
       [
-        738,
-        202
+        663,
+        204
       ],
       [
-        334,
-        784
+        36,
+        790
       ],
       [
-        886,
-        688
+        945,
+        692
       ],
       [
-        1166,
-        688
+        1478,
+        692
       ],
       [
-        1448,
-        688
+        1886,
+        692
       ]
     ],
     "size": [
-      1740,
+      2200,
       942
     ]
   },
@@ -55,12 +55,12 @@
     "address": "#room:recording/in",
     "do": [
       "wait:900",
-      "click:1120,442",
+      "click:1200,442",
       "eval:(()=>{const s=[...document.querySelectorAll('[data-in=room] select')];const f=(e,t)=>{e.value=[...e.options].find(o=>o.text===t).value;e.dispatchEvent(new Event('change',{bubbles:true}))};f(s.find(x=>[...x.options].some(o=>/Fake Audio Input 1/.test(o.text))),'Fake Audio Input 1');f(s.find(x=>[...x.options].some(o=>/Round 2 bars/.test(o.text))),'Round 2 bars');return 1})()",
       "wait:500",
-      "click:370,820",
+      "click:70,823",
       "wait:15500",
-      "click:370,820",
+      "click:70,823",
       "wait:1200",
       "drag:600,402:420,0",
       "wait:300",
@@ -71,32 +71,32 @@
     "pad": 0,
     "marks": [
       [
-        532,
-        202
+        345,
+        204
       ],
       [
-        532,
-        480
+        344,
+        431
       ],
       [
-        653,
-        380
+        533,
+        382
       ],
       [
-        1166,
-        760
+        1393,
+        768
       ],
       [
-        1008,
-        830
+        1136,
+        783
       ],
       [
-        1542,
-        762
+        1926,
+        766
       ]
     ],
     "size": [
-      1740,
+      2200,
       942
     ]
   }
