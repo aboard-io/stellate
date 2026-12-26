@@ -1,39 +1,40 @@
 {
- "files-picture": {
-  "address": "#song",
-  "do": [
-   "click:css=.bar .song",
-   "wait:400"
-  ],
-  "part": [
-   0,
-   0,
-   620,
-   560
-  ],
-  "pad": 0,
-  "marks": [
-   "css=.bar .song",
-   "Open a file\u2026",
-   "Keep a copy",
-   "Export\u2026",
-   "Save as a disk",
-   "Copy a link"
-  ]
- },
- "files-notes-card": {
-  "address": "#song",
-  "do": [
-   "drop:tools/manual/figures/evening-tune.mid:700,300",
-   "wait:1800"
-  ],
-  "part": "css=.nf-card",
-  "pad": 24,
-  "marks": [
-   "css=.nf-card p",
-   "css=.nf-parts li",
-   "css=.nf-go button",
-   "Done"
-  ]
- }
+  "files-picture": {
+    "address": "#song",
+    "do": [
+      "wait:500",
+      "click:css=.bar .song",
+      "wait:500"
+    ],
+    "part": [
+      0,
+      0,
+      620,
+      560
+    ],
+    "pad": 0,
+    "marks": [
+      "css=.bar .song",
+      "Open a file…",
+      "Keep a copy",
+      "Export…",
+      "Save as a disk",
+      "Copy a link"
+    ]
+  },
+  "files-notes-card": {
+    "address": "#song",
+    "do": [
+      "drop:tools/manual/figures/evening-tune.mid:700,300",
+      "wait:1800"
+    ],
+    "part": "css=.nf-card",
+    "pad": 24,
+    "marks": [
+      "css=.nf-card p",
+      "css=.nf-parts li",
+      "css=.nf-go button",
+      "Done"
+    ]
+  }
 }

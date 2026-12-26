@@ -12,7 +12,7 @@ You make a short piece in each lesson: a line, a row of chords, a beat or the pl
 
 ## Before you start
 
-- Open a song with a melodic track and a drum track. A lesson plays its notes with the sounds of the open song.
+- Open a song with a melodic track and a drum track. A lesson can play its notes with a sound of the open song.
 - Know that a lesson does not change the song until you choose **Put it in the song**.
 
 Table: The courses
@@ -66,7 +66,7 @@ Table: The controls of a course
 | Control | Function |
 | --- | --- |
 | The numbers | Open a lesson. You can take them in any order. |
-| **Played by** | Chooses the track whose sound plays the notes. Drum grooves and Song form do not have it. |
+| **Sound** | Chooses what plays the notes: modelled instruments, or a track of the song. Drum grooves and Song form do not have it. |
 | **Hear the example** | Plays an example of the subject. |
 | **Hear mine** | Plays what you wrote. |
 | **Take back** | Takes back your last change. |

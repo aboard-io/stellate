@@ -1002,6 +1002,6 @@ See also: [`progression`](lib-room.md#progression), [`prog.set.keep`](cmd-chord.
 ## Related topics
 
 - [A first song](../first-song.md)
-- [The page of the song](../timeline.md)
+- [Arranging a song](../timeline.md)
 - [SPL, a tour](../spl.md)
 - [The grand tour](../grand-tour.md)

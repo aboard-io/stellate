@@ -363,4 +363,4 @@ say _sort_by_bpm([{name: "DUB", bpm: 75}, {name: "HOUSE", bpm: 124}], 120)
 
 - [Genres and the composer](../genres.md)
 - [A first song](../first-song.md)
-- [The page of the song](../timeline.md)
+- [Arranging a song](../timeline.md)

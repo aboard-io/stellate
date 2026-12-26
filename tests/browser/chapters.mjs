@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'; import { chromium, home } from './site.
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errors = []; p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
 const up = async at => { await p.goto('about:blank'); await p.goto(home(at)); await p.waitForFunction(() => window.S88Surface && window.S88Surface.whole, null, { timeout: 60000 }); };
 try {
-  await up('#manual.mixing'); await p.waitForSelector('.words.page figure img');
+  await up('#manual.mixing'); await p.waitForSelector('.words.page figure img', { state: 'attached' }); // (it loads when it is scrolled to)
+ 
   await p.waitForFunction(() => { const i = document.querySelector('.words.page figure img'); i.scrollIntoView(); return i.naturalWidth > 100 && i.offsetWidth > 500; });
   assert(await p.locator('.words.page .wnote').count(), 'a note is a box'); assert(!/^>|\]\(/m.test(await p.locator('.words.page').innerText()), 'no Markdown is left as typed');
   const places = await p.locator('.words.page h2').count(); assert(places > 3); assert.equal(await p.locator('.read nav button').count(), places);

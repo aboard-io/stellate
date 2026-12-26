@@ -26,7 +26,7 @@ To open a rack and play it:
 
 The cross at the top right goes back to the song, and the track stays there. Its notes are in the tab **Notes**, as for any other track. Undo takes the track out.
 
-![A rack in its case: 1 the kinds of rack, 2 the patch, 3 the track that it plays, 4 opens the modules, 5 shows the cables, 6 the size of the picture, 7 an output, 8 an input, 9 the keyboard](img/racks-page.png)
+![A rack in its case: 1 the patch, 2 the track that it plays, 3 opens the modules, 4 sets the case, 5 the size of the picture, 6 an output, 7 an input, 8 the keyboard](img/racks-page.png)
 
 Table: The bar of a rack
 

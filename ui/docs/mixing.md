@@ -109,7 +109,7 @@ The song has three shared effects that every track can use. A send is a copy of 
 To put two tracks in one room:
 
 1. Click **Mix** under **Whole song** in the list of places.
-2. Click the arrow at the head of the third shared effect.
+2. Click the arrow in the box of the third shared effect, near the right end.
    A list of the effects opens.
 3. Choose **Hall**.
 4. Click the name of the first track.
@@ -181,7 +181,9 @@ To make the drums push a pad down:
    Its box appears, and a box before it shows the chain with the menu **Ducked by**.
 5. Choose the drums in the menu **Ducked by**.
    You can choose the whole kit or one drum.
-6. Raise **Ratio** and lower **Threshold** in the box of the compressor.
+6. Click the name of the compressor in its box.
+   It opens, with all its knobs.
+7. Raise **Ratio** and lower **Threshold**.
    The pad drops each time the drums play.
 
 The box **Where it goes** of **Mix** shows the link as a dotted line from the drums to the pad.

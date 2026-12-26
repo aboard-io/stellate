@@ -269,7 +269,7 @@ To hear a script and then use it:
 
 ## Notes
 
-- Each thing has an address, such as [the sounds](#sounds) or [the studio Acid](#studio:acid/in). A link to the address goes to it.
+- Each thing has an address, such as [the studio Acid](#studio:acid/in). A link to the address goes to it.
 - A studio plays a song of its own. The open song is not changed until you keep what you made.
 
 ## Related topics

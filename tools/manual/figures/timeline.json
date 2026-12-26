@@ -1,41 +1,55 @@
 {
- "timeline-rows": {
-  "address": "#over.trans",
-  "do": [
-   "zoom:60,560:-60",
-   "click:Close the editor",
-   "wait:1500"
-  ],
-  "marks": [
-   [
-    42,
-    72
-   ],
-   [
-    42,
-    372
-   ],
-   [
-    42,
-    400
-   ],
-   [
-    42,
-    430
-   ],
-   [
-    42,
-    462
-   ],
-   [
-    42,
-    495
-   ],
-   "Drums",
-   [
-    330,
-    590
-   ]
-  ]
- }
+  "timeline-rows": {
+    "address": "#song",
+    "do": [
+      "wait:600",
+      "click:Rows",
+      "click:Feel",
+      "wait:300",
+      "click:Rows",
+      "click:Tempo",
+      "wait:300",
+      "click:Rows",
+      "click:Video",
+      "wait:900"
+    ],
+    "marks": [
+      [
+        309,
+        66
+      ],
+      [
+        590,
+        66
+      ],
+      [
+        519,
+        102
+      ],
+      [
+        519,
+        130
+      ],
+      [
+        519,
+        157
+      ],
+      [
+        519,
+        213
+      ],
+      [
+        519,
+        262
+      ],
+      [
+        309,
+        320
+      ],
+      [
+        590,
+        379
+      ]
+    ]
+  }
 }

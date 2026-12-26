@@ -34,7 +34,7 @@ The year and the place of a genre say where it stands on [the map](library.md) o
 
 ## The Compose room
 
-![The Compose room: 1 a genre or an idea of your own, 2 finds a genre, 3 the groups, 4 what the genre is, 5 its beat, 6 how fast, how busy and how full, 7 the players, 8 the parts of the song, 9 the dials, 10 writes the song](img/genres-compose.png)
+![The Compose room: 1 a genre or an idea of your own, 2 finds a genre, 3 the groups, 4 what the genre is, 5 its beat, 6 how fast, how busy and how full, 7 the players, 8 the parts of the song, 9 opens the dials, 10 writes the song](img/genres-compose.png)
 
 To compose a song:
 

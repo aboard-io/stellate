@@ -9,6 +9,8 @@ body { background: #f4f3ee }
 /* (the name of a place stands in line with what is under it) */
 #daw .za-f > .za-h { padding-inline-start: 12px }
 #daw .za-f > .za-h:not(:has(> .za-of)) { align-items: center }
+/* the heading cuts what stands out of it, so the ring of a tab goes inside */
+#daw .za-tabs button:focus-visible { outline-offset: -4px; border-radius: 6px }
 #daw .rtools { flex: none } .pl #daw .rtools .pl-b { min-height: 44px }
 /* (what is open on the library's map has a heading of its own) */
 #daw .za-f:has(#library-map.opened) > .za-h { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%) }

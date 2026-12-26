@@ -1532,5 +1532,5 @@ See also: [`step.accent`](cmd-pattern.md#step-accent), [`note.add`](cmd-pattern.
 
 - [Notes and the note editor](../notes.md)
 - [Rhythm from numbers](../rhythm.md)
-- [The page of the song](../timeline.md)
+- [Arranging a song](../timeline.md)
 - [Counterpoint](../counterpoint.md)

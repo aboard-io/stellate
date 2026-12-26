@@ -52,7 +52,7 @@ Table: The controls of the counterpoint course
 | **Next lesson** | Goes on. It appears when every bar is right. |
 | **Allowed notes** | Shows the green boxes always, when you are stuck, or never. |
 | **Given tune** | Chooses one of four. |
-| **Played by** | Chooses the track whose sound plays the lines. |
+| **Sound** | Chooses what plays the lines: a pair of modelled instruments, or a track of the song. |
 
 **More** has four other commands: **Show the answer**, **Clear it**, **Show the score** and **Put it in the song**. [Lessons and listening](lessons.md) describes the other courses, which work in the same way.
 
