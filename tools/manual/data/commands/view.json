@@ -200,17 +200,6 @@
    ],
    "why": "It needs the page, which it moves."
   },
-  "song.zoom": {
-   "about": "Makes the bars of the song wider or narrower. The tab Movement of a track goes with it.",
-   "args": {
-    "by": "How many times as wide. 2 is twice as wide, 0.5 half, and 0 shows the whole song."
-   },
-   "needs": "the page, open",
-   "see": [
-    "go.zoom"
-   ],
-   "why": "It needs the page, which it moves."
-  },
   "go.places": {
    "about": "Finds places of the song by the words in their names: the parts of each track, its effects, the mix.",
    "args": {

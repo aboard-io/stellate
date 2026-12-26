@@ -121,7 +121,7 @@ See also: [`colour.sound`](cmd-colour.md#colour-sound), [`colour.part`](cmd-colo
 colour.guess name=TEXT
 ```
 
-Says which instrument is playing.
+Says which instrument is playing. A right answer goes on to another sound, picked by chance. After a wrong one, the same sound is asked again.
 
 Table: Arguments of colour.guess
 
@@ -130,20 +130,6 @@ Table: Arguments of colour.guess
 | `name` | string | Yes |  |  | The name of a block or of an instrument. |
 
 Needs: a lesson in form or sound colour, open. Changes: the lesson, not the song.
-
-```spl alone
-room.open name="colour-voice"
-room.step k=3
-colour.guess name="Oboe, model"
-```
-
-```result
-song.tracks[1].patch.name: changed
-song.tracks[1].patch.gain: changed
-song.tracks[1].patch.slop: changed
-song.tracks[1].patch.player: changed
-and 24 more changes
-```
 
 See also: [`colour.sound`](cmd-colour.md#colour-sound), [`room.step`](cmd-room.md#room-step).
 

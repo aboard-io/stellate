@@ -129,10 +129,10 @@
    ]
   },
   "colour.guess": {
-   "about": "Says which instrument is playing.",
+   "about": "Says which instrument is playing. A right answer goes on to another sound, picked by chance. After a wrong one, the same sound is asked again.",
    "needs": "a lesson in form or sound colour, open",
    "changes": "the lesson, not the song",
-   "example": "room.open name=\"colour-voice\"\nroom.step k=3\ncolour.guess name=\"Oboe, model\"",
+   "example": "room.open name=\"colour-voice\"\nroom.step k=3\ncolour.guess name=\"Oboe, model\"\nsay \"Asked about track\", song.tracks[1].name",
    "see": [
     "colour.sound",
     "room.step"
