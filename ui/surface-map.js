@@ -14,7 +14,7 @@ const busy = x => !!x && x.type !== 'OFF';
 const inset = ({ x, y, w, h }, a, b = a) => [x + a, y + b, Math.max(.01, w - 2 * a), Math.max(.01, h - 2 * b)];
 const quad = q => [q.x, q.y, q.w, q.h];
 
-W.S88SurfaceMap = function (g, { pictures, library, changed }) {
+W.S88SurfaceMap = function (g, { pictures, library, pictureOf, chapterOf, changed }) {
 // ======================================================================= where things are
 const NAMES = () => ({ song: msg('surface-stage-clips'), sound: msg('tabs-sound'), effects: msg('tabs-effects'),
   mix: msg('tabs-mix'), shared: msg('districts-shared'), master: msg('daw-master') });
@@ -420,9 +420,26 @@ function entry(pen, thing) {
   const from = library(), { id } = thing;
   if (!from) return;
   // (a sound's own drawing takes a moment, and there may be hundreds in sight)
-  if (thing.data.more & 8 && pen.w > 60 && pen.h > 34 && !drawnOf.has(id)) later(id, () => { drawnOf.set(id, from.picture(id) || ''); return true; });
+  if (thing.data.more & 8 && pen.w > 60 && pen.h > 34 && !drawnOf.has(id)) {
+    drawnOf.set(id, '');
+    later(id, () => { pictureOf(id).then(src => { if (src) { drawnOf.set(id, src); changed(); } }, () => {}); });
+  }
   const src = drawnOf.get(id), icon = from.icon(id), wide = Math.min(pen.w, pen.h * 1.6), size = Math.min(40, pen.h, pen.w);
   if (src) pen.image(src, 0, 0, wide, wide / 1.6, thing.name); else if (icon) pen.image(iconOf(icon), 0, 0, size, size, '');
+}
+/** a chapter says what it is about, and under that what is in it, as far as there is room */
+function chapter(pen, thing) {
+  const c = chapterOf(thing.id.slice(7)), about = { size: 'text', ink: 'dark' }, head = { size: 'note', weight: 'opens', ink: 'dark' };
+  if (!c) return;
+  const say = c.about || (c.md || '').replace(/<!--.*?-->/gs, '').split(/\n\n+/).find(q => /^[A-Z]/.test(q.trim())) || '', wide = Math.min(pen.w * .92, 460);
+  const plain = say.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').replace(/\s+/g, ' ').trim();
+  if (pen.h < 34 || wide < 90) return;
+  // (a small picture has 400 letters at most)
+  let y = 4 + pen.wrap(plain, 0, 4, wide, Math.max(1, Math.min(4, Math.floor(pen.h / 34))), about) + 10, left = pen.w < 360 || pen.h < 240 ? 390 - plain.length : 1e4;
+  for (const q of c.heads || []) {
+    if (y + 26 > pen.h || (left -= q.text.length) < 0) return;
+    y += pen.wrap(q.text, 0, y, wide, 1, head) + 4;
+  }
 }
 const signs = new Map();
 function iconOf(name) {
@@ -515,6 +532,6 @@ const colors = () => Object.fromEntries([
 // (a map that is still showing the song before this one has tracks that are gone)
 const here = draw => (pen, thing) => /^t\d/.test(thing.id) && !S().tracks[trackOf(thing.id)] ? undefined : draw(pen, thing);
 for (const [name, draw] of Object.entries(pictured)) pictured[name] = here(draw);
-return { layouts, turned, pictures: pictured, studio, studios, shelf, folder, entry, flow, partAt, colors, ink };
+return { layouts, turned, pictures: pictured, studio, studios, shelf, folder, entry, chapter, flow, partAt, colors, ink };
 };
 })(window);

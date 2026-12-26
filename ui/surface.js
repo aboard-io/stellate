@@ -362,12 +362,14 @@ const entryBody = (box, thing) => W.S88LibraryMap.body(box, thing, {
 });
 /** to a place of the library's own, by its address */
 function toWorld(hash) {
-  const [, , way, ...rest] = hash.replace(/^#/, '/').split('/'), q = Where.split(rest.join('/')), at = decodeURIComponent(q.at);
+  const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
   const to = W.S88LibraryMap.place(decodeURIComponent(q.place));
   if (to.chapter) { if (!chapters.has(to.chapter)) return false; chapterAt(to.chapter, to.at); return true; }
   if (!has(to.id) && !W.S88LibraryMap.inside(to.id) && !B.get(to.id)) return false; // (the library is still being read)
   if (!finder.shut) finder.close();
   leave();
+  if (way === 'in' && entryOpen() === to.id) return true;
+  offMap();
   if (!mapped()) shell('map');
   const eye = Where.camera(at);
   const go = id => {
@@ -608,6 +610,8 @@ function visit(address) {
     show(to);
     return true;
   }
+  // (a folder is only on the map)
+  if (/^(world\.|rooms|library|manual$)/.test(id) && has(id)) { if (!mapped()) shell('map'); app.go(id); return true; }
   // (a shelf of the library, or a part of one, such as sounds.keys)
   if (!B.get(id) && !B.shelves.some(s => s.id === id.split('.')[0])) return false;
   finder.open(id, '');
@@ -700,7 +704,8 @@ A.nav = {
     return key && $('.za-map')?.dispatchEvent(new KeyboardEvent('keydown', { key: key[0], bubbles: true }));
   },
   found: (count, names) => count ? msg('library-found', { count, names }) : msg('app-nothing-found'),
-  places,
+  /** (on the map the library is there too) */
+  places: q => mapped() && q.trim() ? data.find(q).then(l => [...places(q), ...l]) : places(q),
   where() {
     const id = room?.id || app.state.front || editing() || app.chosen || 'song';
     return { view: app.shell.effective.replace(/^.*:/, ''), at: id, name: app.thing(id)?.name || '', open: !!room, zoom: 1 };
@@ -919,7 +924,7 @@ function newPlugin() {
       arrangement: { ...kind(msg('app-song'), '#ffffff', 'M4 6h9M8 12h12M4 18h7', song), is: 'editor', draw: { glance: drawn.pictures.arrangement }, bare: true },
       room: { ...kind(msg('studio-room'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1', roomBody), is: 'editor', draw: { glance: drawn.studio } },
       studio: { ...kind(msg('studio-room'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1', roomBody), is: 'editor', draw: { glance: drawn.studio } },
-      chapter: { ...kind(msg('surface-chapter'), '#ece6d6', 'M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5', roomBody), is: 'editor' },
+      chapter: { ...kind(msg('surface-chapter'), '#ece6d6', 'M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5', roomBody), is: 'editor', draw: { face: drawn.chapter, page: drawn.chapter } },
       band: { ...kind(msg('studio-places'), '#efede6', 'M4 6h16v13H4zM4 10h16'), is: 'list' },
       first: { ...kind(msg('surface-first'), '#fbfbf9', 'M12 5v14M5 12h14', first), draw: { glance: drawn.pictures.first }, bare: true },
       studios: { ...kind(msg('shelves-studios'), '#e9e2cb', 'M5 20V5h14v15zM15 12v1'), is: 'list', draw: { glance: drawn.studios } },
@@ -1004,7 +1009,7 @@ async function start() {
   g.moves = W.S88DawMoves(g);
   g.marks = W.S88DawMarks(g);
   pictures = W.S88SurfacePictures;
-  drawn = W.S88SurfaceMap(g, { pictures, library: () => data?.at(), changed: () => atlasHost?.changed() });
+  drawn = W.S88SurfaceMap(g, { pictures, library: () => data?.at(), pictureOf: id => data.picture(id), chapterOf: name => chapters.get(name), changed: () => atlasHost?.changed() });
   g.U.tab = 'sound';
   g.U.shut = phone();
   g.U.docked = true;

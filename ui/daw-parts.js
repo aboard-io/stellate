@@ -66,6 +66,11 @@ const dynLamp = (t, [text, type]) => { const i = find(t, type), x = i >= 0 && S(
   const n = window.S88App.insertFree(S().tracks[t].inserts), to = type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, m = 'dyn+' + performance.now();
   if (act('insert.add', { t, type }, m)) { if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
 const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === type); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, w: [3, 3, 5], body: () => fxPic({ t, slot: i }, color(t)), list: [...T.params.map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K(msg('parts-amount'), at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: msg('parts-under-100-some-of-the-sound') })] }; };
+/** how much of a sound goes to each of the shared effects */
+const sentTo = t => {
+  const list = (S().fx || []).map((f, i) => f.type !== 'OFF' && K(nice(f.type), ['tracks', t, 'sends', i], { def: 0, shape: 'cap', hue: 'space' }));
+  return list.some(Boolean) && { name: msg('mixer-sent-to'), of: nice(S().tracks[t].name), list };
+};
 /** how much is being held down now, in five lights: 1, 3, 6, 10 and 15 dB (ui/daw.js lights them). at: a channel, or bus */
 const reduced = (at, title) => h('span', { class: 'gr', 'data-gr': at, title, role: 'img', 'aria-label': title }, [15, 10, 6, 3, 1].map(d => h('i', { 'data-db': d })));
 /** a channel: its fader, its place and what is lit. With More, its EQ, gate and compressor beside them */
@@ -73,7 +78,7 @@ function channel(t) {
   const tr = S().tracks[t], n = nice(tr.name), c = color(t);
   return { id: 't' + t, name: n, cls: 'strip' + (U.t === t ? ' on' : ''), attrs: { style: { '--tint': tint(c), '--c': c } }, title: h('button', { type: 'button', class: 'nm', onclick: () => { U.t = t; U.tab = 'effects'; paint(); }, title: msg('parts-its-effects') }, n), sections: [{ w: [2, 2, 2], body: () => h('div', { class: 'ch' }, h('div', { class: 'fd', 'data-m': t }, fader({ id: 'fd' + t, song: 'tracks.' + t + '.level', label: msg('parts-level', { value: n }), value: tr.level, def: 80, color: c, set: set(['tracks', t, 'level'], 'LEVEL'), done: paint })),
     h('div', { class: 'rt' }, knob({ id: 'pan' + t, song: 'tracks.' + t + '.pan', label: msg('parts-place'), size: 'small', shape: 'dial', min: -100, max: 100, def: 0, mid: true, value: tr.pan || 0, color: c, format: panText, set: set(['tracks', t, 'pan'], 'PLACE'), done: paint }), h('div', { class: 'lamps' }, eqLamp(trackEq(t)), DYN().map(d => dynLamp(t, d)), muteSolo(t), reduced(t, msg('parts-reduction'))))) }],
-    more: () => [eqSection(trackEq(t)), ...DYN().map(d => dynSection(t, d))].filter(Boolean) };
+    more: () => [sentTo(t), eqSection(trackEq(t)), ...DYN().map(d => dynSection(t, d))].filter(Boolean) };
 }
 /** the whole song's own EQ, its compressor and the desk, as sections */
 const mixNow = () => Object.assign(M.MIX_DEFAULTS(), M.BUS_DEFAULTS(), S().mix), putMix = (k, v, label, id) => edit([S().mix ? O.set(['mix', k], v) : O.set(['mix'], Object.assign(M.MIX_DEFAULTS(), { [k]: v }))], label, id);
