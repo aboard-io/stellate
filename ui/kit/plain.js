@@ -114,7 +114,7 @@ function range(o) {
   const pressed = ({ x, y }) => { const r = out.getBoundingClientRect(), room = 8; if (!r.width || x < r.left - room || x > r.right + room || y < r.top - room || y > r.bottom + room) return false; e.typed(); return true; };
   valued(e, { ...o, place, pressed, at: (ev, from) => { const f = along(ev, from); return f === place(from.v) ? from.v : caught(f, ev); } }, (f, text, live) => { e.share = f; e.classList.toggle('home', rest != null && Math.abs(f - rest) < 0.025); e.shown?.(live); e.style.setProperty('--n', f.toFixed(4)); out.textContent = text; e.dataset.now = text; e.classList.toggle('turning', !!live); });
   /** a share of its length, as a hand on a picture of it gives it (strip, below) */
-  e.turn = (f, id) => e.put(value(clamp(f, 0, 1)), id, true); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
+  e.turn = (f, id, live = true) => e.put(value(clamp(f, 0, 1)), id, live); e.settle = () => o.done && o.done(); e.says = () => o.label + ' ' + out.textContent;
   e.typed = first => {
     if (o.disabled || e.querySelector('input')) return;
     const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }), was = first == null ? box.value : null; let over = false;
@@ -143,6 +143,8 @@ function strip(o) {
   const shares = () => Object.fromEntries(Object.entries(o.parts).map(([k, p]) => [k, p.share]));
   const dots = o.handles.map(q => {
     const mine = [q.x && o.parts[q.x[0]], q.y && o.parts[q.y]].filter(Boolean), d = h('i', { role: 'slider', tabindex: 0, 'aria-label': q.label, title: q.label }); d.dataset.song = mine[0].dataset.song || mine[0].dataset.k || '';
+    // Restore focus to the handle after a redraw, not to its first slider.
+    if (d.dataset.song) d.dataset.k = 'shape.' + d.dataset.song;
     // (its number is that of the first setting it moves, and its words are those of both)
     d.told = () => {
       for (const a of ['aria-valuemin', 'aria-valuemax', 'aria-valuenow']) d.setAttribute(a, mine[0].getAttribute(a));
@@ -166,7 +168,7 @@ function strip(o) {
     const back = mine.map(p => p.back).filter(Boolean); d.back = back.length ? () => { back.forEach(f => f()); draw(); tell(); } : null; if (d.back) d.addEventListener('dblclick', d.back);
     d.open = o.open || !o.flip ? null : o.flip;
     d.addEventListener('keydown', ev => { const by = { ArrowRight: [q.x && o.parts[q.x[0]], 0.01], ArrowLeft: [q.x && o.parts[q.x[0]], -0.01], ArrowUp: [q.y && o.parts[q.y], 0.01], ArrowDown: [q.y && o.parts[q.y], -0.01] }[ev.key]; if (!by?.[0]) return;
-      ev.preventDefault(); ev.stopPropagation(); by[0].turn(by[0].share + by[1] * (ev.shiftKey ? 5 : 1), 'key:' + d.dataset.song); draw(); tell(); });
+      ev.preventDefault(); ev.stopPropagation(); by[0].turn(by[0].share + by[1] * (ev.shiftKey ? 5 : 1), 'key:' + d.dataset.song, false); draw(); tell(); });
     way.append(d); tell(); return [d, q];
   });
   say.textContent = '';
@@ -177,7 +179,11 @@ function strip(o) {
     for (const [d, q] of dots) { const [x, y] = q.at(f); d.style.left = n(x * 100) + '%'; d.style.bottom = n(y * 100) + '%'; d.told(); }
   }
   // (what a song line, a controller or another page sets is seen here too)
-  let due = 0; for (const p of kids) p.shown = live => { if (!live && !due) due = requestAnimationFrame(() => { due = 0; draw(); }); };
+  let due = 0;
+  for (const p of kids) p.shown = () => {
+    if (!due && !e.classList.contains('turning'))
+      due = requestAnimationFrame(() => { due = 0; draw(); });
+  };
   /** so many whole lines high */
   e.redraw = draw; e.rise = n => { e.style.setProperty('--rise', n); e.classList.toggle('tall', n > 2); return e; };
   draw(); return e;
@@ -199,18 +205,43 @@ const tools = o => {
 };
 
 let shut = null;
+const dismissed = new WeakSet();
 const closeMenu = () => { if (shut) shut(); };
 /** a menu under an element. items: {label, note, go, on, bad} | {head} | '-' | an element */
 function menu(at, items, o = {}) {
   closeMenu();
-  const box = h('div', { class: 'pl-pop', role: 'menu', 'aria-label': o.label || msg('control-menu') }, items.filter(Boolean).map(i => i === '-' ? h('hr') : i instanceof Node ? i : i.head ? h('h4', null, i.head)
-    : h('button', { type: 'button', role: i.on == null ? 'menuitem' : 'menuitemradio', 'aria-checked': i.on == null ? null : String(!!i.on), class: i.bad ? 'bad' : '', disabled: i.off, onclick: () => { closeMenu(); i.go(); } }, h('span', null, i.label), i.note != null && h('small', null, i.note))));
+  // A slider can have several sources at once. Its handle may have
+  // no actions before the sources, so separate only populated groups.
+  const slider = at.matches?.('[role=slider]');
+  const rows = items.filter(Boolean);
+  const box = h('div', { class: 'pl-pop', role: 'menu',
+    'aria-label': o.label || msg('control-menu') });
+  for (const [n, i] of rows.entries()) {
+    const prev = rows[n - 1];
+    if (i === '-') {
+      if (!slider || prev?.label) box.append(h('hr'));
+    } else if (i instanceof Node) box.append(i);
+    else if (i.head) box.append(h('h4', null, i.head));
+    else {
+      if (slider && prev?.on != null && i.on == null) box.append(h('hr'));
+      const role = slider || i.check ? 'menuitemcheckbox' : 'menuitemradio';
+      box.append(h('button', { type: 'button', role: i.on == null ? 'menuitem' : role,
+        'aria-checked': i.on == null ? null : String(!!i.on),
+        class: i.bad ? 'bad' : '', disabled: i.off,
+        onclick: () => {
+          closeMenu();
+          if (slider) at.focus({ preventScroll: true });
+          i.go();
+        }
+      }, h('span', null, i.label), i.note != null && h('small', null, i.note)));
+    }
+  }
   (document.querySelector('.pl') || document.body).append(box);
   // (asked for by the right button, it opens at the pointer: ui/right-click.js)
   const by = root.S88RightClick?.at, r = by ? new DOMRect(by.x, by.y - 5, 0, 5) : at.getBoundingClientRect(), b = box.getBoundingClientRect();
   box.style.left = clamp(r.left, 8, innerWidth - b.width - 8) + 'px';
   box.style.top = (r.bottom + b.height + 8 < innerHeight || r.top < b.height ? clamp(r.bottom + 5, 8, Math.max(8, innerHeight - b.height - 8)) : r.top - b.height - 5) + 'px';
-  const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) closeMenu(); }; // (a comment can be about what is in the menu: ui/feedback.js)
+  const away = ev => { if (!box.contains(ev.target) && !ev.target.closest?.('.fb, .fb-layer')) { dismissed.add(ev); closeMenu(); } }; // (a comment can be about what is in the menu: ui/feedback.js)
   const key = ev => {
     if (ev.key === 'Escape') { ev.stopPropagation(); closeMenu(); /* (what it was asked from may have been drawn again meanwhile) */ (at.isConnected ? at : at.dataset?.k && document.querySelector(`[data-k="${at.dataset.k}"]`))?.focus?.(); return; }
     const all = [...box.querySelectorAll('button')], d = { ArrowDown: 1, ArrowUp: -1 }[ev.key];
@@ -225,5 +256,5 @@ function menu(at, items, o = {}) {
 /** the gradients every knob uses, once a page */
 const defs = () => h('div', { style: { position: 'absolute', width: 0, height: 0, overflow: 'hidden' }, 'aria-hidden': 'true', html: '<svg width="0" height="0"><defs><linearGradient id="pl-cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"></stop><stop offset="1" stop-color="#cfd4d4"></stop></linearGradient><linearGradient id="pl-dish" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e6e6"></stop><stop offset="1" stop-color="#fbfbfb"></stop></linearGradient></defs></svg>' });
 
-root.S88Plain = { h, icon, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, defs, dragging: false };
+root.S88Plain = { h, icon, ICONS, valued, range, strip, knob, slider, fader, choice, tools, menu, closeMenu, dismissed: e => dismissed.has(e), defs, dragging: false };
 })(typeof globalThis !== 'undefined' ? globalThis : window);

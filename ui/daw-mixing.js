@@ -108,19 +108,23 @@ window.S88Daw.plug('mix', g => {
   const curve = (e, W, H) => { const f = M.eqCurve(full(e)); let d = ''; for (let i = 0; i <= 80; ++i) d += (i ? 'L' : 'M') + (i / 80 * W).toFixed(1) + ' ' + (H / 2 - clamp(f(20 * 1000 ** (i / 80)), -18, 18) / 18 * (H / 2 - 3)).toFixed(1); return h('span', { class: 'eqpic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path d="M0 ${H / 2}H${W}" stroke="#c4cbcb"/><path d="${d}L${W} ${H / 2}L0 ${H / 2}Z" fill="${INK}" opacity=".16"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></svg>` }); };
   const add = (el, k) => menu(el, g.GOOD.flatMap(([head, l]) => [{ head }, ...l.filter(g.offered).map(x => ({ label: nice(x), go: () => g.putEffect({ g: k }, x) }))]), { label: msg('mixer-effects') });
   const channel = (q, k) => { const name = gname(k, nice), eqOn = !!q.eq && q.eq.on !== 0, who = S().tracks.map((tr, t) => ({ tr, t })).filter(x => (x.tr.out || 0) === k + 1), G = ['groups', k];
+    const inserts = (q.inserts || []).map((x, slot) => ({ x, slot })).filter(r => busy(r.x));
     const eqLamp = Z.lamp(msg('mixer-eq'), eqOn, LIT, { 'aria-label': msg('mixer-eq-of', { name }), 'data-k': 'geq' + k, onclick: () => { edit([O.set(G.concat('eq'), Object.assign(full(q.eq), { on: eqOn ? 0 : 1 }))], 'GROUP EQ'); if (!q.eq) { U.open.add('group' + k); paint(); } } });
     return { id: 'group' + k, name, cls: 'strip', before: 'ret', title: h('button', { type: 'button', class: 'nm', 'aria-haspopup': 'menu', title: msg('mixer-rename-or-remove-it'), onclick: e => groupMenu(e.currentTarget, k) }, name, q.vca != null && q.vca !== 100 ? h('span', { class: 'ff-badge' }, msg('mixer-vca', { value: Units.percent(q.vca) })) : null), sections: [{ w: [3, 3, 3], body: () => h('div', { class: 'ch mx-g' }, h('div', { class: 'fd' }, fader({ id: 'gfd' + k, song: 'groups.' + k + '.level', label: msg('mixer-level', { name }), value: q.level ?? 80, def: 80, color: INK, set: (v, id) => act('group.level', { g: k, value: v }, id), done: paint })),
         h('div', { class: 'rt' }, knob({ id: 'gpan' + k, song: 'groups.' + k + '.pan', label: msg('mixer-place'), size: 'small', shape: 'dial', min: -100, max: 100, def: 0, mid: true, value: q.pan || 0, color: INK, format: g.panText, set: (v, id) => act('group.pan', { g: k, value: v }, id), done: paint }), h('div', { class: 'lamps' }, eqLamp, h('span', { class: 'ms' }, Z.lamp(msg('mixer-m'), q.mute, Z.LIGHT.mute, { 'aria-label': msg('mixer-mute-button', { name }), 'data-k': 'gm' + k, onclick: () => act('group.mute', { g: k }) }), Z.lamp(msg('mixer-s'), q.solo, Z.LIGHT.solo, { 'aria-label': msg('mixer-solo-button', { name }), 'data-k': 'gs' + k, onclick: () => act('group.solo', { g: k }) })))),
         h('div', { class: 'mx-in', role: 'group', 'aria-label': msg('mixer-in', { name }) }, who.length ? who.map(x => h('span', { style: { '--c': color(x.t) } }, nice(x.tr.name))) : h('p', null, msg('mixer-empty-drag-sounds-onto-it-in')))) }],
       more: () => [{ name: msg('mixer-eq'), of: name, off: !eqOn, w: [2, 3, 3], body: (W, H) => curve(q.eq, Math.round(W), Math.round(H)), list: EQ.map(([label, f]) => knob({ id: 'geq' + k + f, k: 'eq' + f, label, min: 0, max: 127, def: full(null)[f], value: full(q.eq)[f], mid: !says[f], hue: says[f] ? 'plain' : 'tone', shape: 'cap', color: INK, format: says[f] || db, set: (v, id) => act('group.eq', { g: k, band: f, value: v }, id + f), done: paint })) },
-        ...(q.inserts || []).map((x, i) => {
-          if (!busy(x)) return null;
-          const at = { g: k, slot: i }, near = d => q.inserts.findIndex((y, j) => (d < 0 ? j === i - 1 : j === i + 1) && busy(y));
-          const tools = window.S88Plain.tools({ id: `gfx${k}.${i}`, name: nice(x.type), on: x.on !== 0, down: innerWidth <= 640, first: near(-1) < 0, last: near(1) < 0,
-            power: () => act('insert.bypass', at), earlier: () => act('insert.move', { ...at, to: i - 1 }), later: () => act('insert.move', { ...at, to: i + 1 }), remove: () => act('insert.remove', at) });
+        ...inserts.map(({ x, slot: i }, n) => {
+          const at = { g: k, slot: i };
+          const move = d => act('insert.move', { ...at, to: inserts[n + d].slot });
+          const tools = window.S88Plain.tools({
+            id: `gfx${k}.${i}`, name: nice(x.type), on: x.on !== 0, down: innerWidth <= 640,
+            first: !n, last: n === inserts.length - 1, power: () => act('insert.bypass', at),
+            earlier: () => move(-1), later: () => move(1), remove: () => act('insert.remove', at)
+          });
           if (g.onFace(x)) return { w: [3, 3, 5], el: window.S88FxFace.strip({ ...g.fxHost(at, INK), tools }) }; const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }; return { name: nice(x.type), of: name, off: x.on === 0, w: [3, 3, 5], body: () => g.fxPic({ g: k, slot: i }, INK), list: [...T.params.map((p, j) => M.insertUses(x, p.id) && g.paramKnob(G.concat('inserts', i, 'p', j), p, { shape: p.list ? null : 'cap', color: INK })), g.K(msg('mixer-amount'), G.concat('inserts', i, 'mix'), { def: T.mix ?? 100, color: INK, shape: 'cap' }),
-          h('div', { class: 'g-list' }, tools)] }; }).filter(Boolean),
-        { name: msg('mixer-sent-to'), of: name, list: [...(S().fx || []).map((f, i) => busy(f) && g.K(nice(f.type), G.concat('sends', i), { def: 0, shape: 'cap', hue: 'space' })), (q.inserts || []).filter(busy).length < M.MAX_INSERTS && h('div', { class: 'g-list' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'gadd' + k, onclick: e => add(e.currentTarget, k) }, icon('plus', 14), msg('mixer-effect')))] }] }; };
+          h('div', { class: 'g-list' }, tools)] }; }),
+        { name: msg('mixer-sent-to'), of: name, list: [...(S().fx || []).map((f, i) => busy(f) && g.K(nice(f.type), G.concat('sends', i), { def: 0, shape: 'cap', hue: 'space' })), inserts.length < M.MAX_INSERTS && h('div', { class: 'g-list' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'gadd' + k, onclick: e => add(e.currentTarget, k) }, icon('plus', 14), msg('mixer-effect')))] }] }; };
   return [where, ...gs.map(channel)];
 });
 

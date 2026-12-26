@@ -25,6 +25,17 @@ for (const phone of [false, true]) {
   await p.locator('.pl-pop button').first().click();
   assert.equal(await routes(), had + 1);
 
+  if (!phone) {
+    const handle = p.locator('.lfos .mine .rg-shape [role=slider]').first();
+    const depth = p.locator('.lfos > [data-k$=".depth"]').first();
+    const amount = async () => Number(await depth.getAttribute('aria-valuenow'));
+    const v = await amount();
+    await handle.press(v ? 'ArrowDown' : 'ArrowUp');
+    await p.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+    assert.equal(await amount(), v ? v - 1 : 1);
+    assert(await handle.evaluate(e => document.activeElement === e), 'wave retains focus');
+  }
+
   // the order of the effects, by their signs
   const chain = () => track('t.inserts.map(x => x.type).join()'), was = await chain();
   assert.ok(await p.locator(`[data-k="fx${T}.0.earlier"]`).isDisabled());
@@ -37,7 +48,10 @@ for (const phone of [false, true]) {
     await press(p.locator('.draw [data-k="instrument.menu"]'));
     await p.getByText('Replace instrument…').click();
   } else await press(p.locator('.draw [data-k=sound]'));
-  await p.locator('.finder input[type=search]').first().fill('marimba');
+  const field = p.locator('.finder input[type=search]').first();
+  const hint = p.locator('.finder .swap');
+  assert.equal(await field.getAttribute('aria-describedby'), await hint.getAttribute('id'));
+  await field.fill('marimba');
   const row = () => p.locator('.finder .row:visible').filter({ hasText: 'Marimba, model' }).or(p.locator('.finder .row:visible').filter({ hasText: /^Marimba/ })).first();
   await row().waitFor();
   await p.waitForTimeout(400);
@@ -55,9 +69,105 @@ for (const phone of [false, true]) {
   }
   await p.locator('.finder [data-k=use]').first().waitFor();
   assert.equal(await name(), first, 'held: the track keeps its sound');
+  // The track selected while listening is not the one being replaced.
+  const other = await p.evaluate(t => {
+    const { page, finder } = window.S88Surface;
+    const tracks = window.S88.song.tracks;
+    const audio = tracks.findIndex(tr => tr.mode === 4);
+    const i = audio >= 0 ? audio : tracks.findIndex((tr, i) => i !== t && tr.mode !== 3);
+    page.g.U.t = i;
+    finder.refresh();
+    return [i, tracks[i].name];
+  }, T);
   await press(row());
   await p.waitForFunction(([t, n]) => window.S88.song.tracks[t].patch.name !== n, [T, first]);
   assert.match(await name(), /marimba/i);
+  await hint.waitFor({ state: 'hidden' });
+  assert.equal(await p.evaluate(i => window.S88.song.tracks[i].name, other[0]), other[1]);
+
+  if (!phone) {
+    const start = async (shelf = 'sounds') => {
+      await p.evaluate(([t, shelf]) => {
+        const { finder, page } = window.S88Surface;
+        page.g.U.t = t;
+        finder.replace(shelf);
+      }, [T, shelf]);
+      await hint.waitFor();
+    };
+    const poly = p.locator('.finder .found [data-item="patches:poly-synth"]');
+    const before = await name();
+    await field.fill('poly synth');
+    await poly.click();
+    await p.waitForFunction(() => window.S88Surface.finder.chosen?.id === 'patches:poly-synth');
+    assert.equal(await name(), before, 'a second press after success only previews');
+
+    await start();
+    await field.fill('poly synth');
+    await poly.waitFor();
+    assert.match(await hint.textContent(), /Shift \+ Enter/);
+    await field.press('Enter', { delay: 550 });
+    await p.waitForFunction(() => window.S88Surface.finder.chosen?.id === 'patches:poly-synth');
+    assert.equal(await name(), before, 'held Return previews');
+    await poly.press('Shift+Enter');
+    assert.equal(await name(), before, 'the key in the hint previews');
+    await field.press('Enter');
+    await hint.waitFor({ state: 'hidden' });
+    assert.match(await name(), /poly synth/i);
+
+    // Hold just the first request at the real preset boundary. Release it
+    // after the next choice or after closing, then wait for its result.
+    async function slowChoice() {
+      await start();
+      await field.fill('marimba');
+      const rows = p.locator('.finder .found [data-item^="patches:marimba"]');
+      await rows.nth(1).waitFor();
+      await p.evaluate(() => {
+        const L = window.S88L, ready = L.presetsReady;
+        const B = window.S88Surface.page.g.browse, use = B.use;
+        B.use = (...args) => {
+          B.use = use;
+          L.presetsReady = kind => {
+            if (kind !== 'patches') return ready(kind);
+            L.presetsReady = ready;
+            return new Promise(resolve => {
+              window.releaseLoad = () => resolve(ready(kind));
+            });
+          };
+          return window.pendingUse = use(...args);
+        };
+      });
+      await rows.first().click();
+      await p.waitForFunction(() => !!window.releaseLoad);
+      return rows.nth(1);
+    }
+    const finish = () => p.evaluate(() => {
+      window.releaseLoad();
+      delete window.releaseLoad;
+      return window.pendingUse;
+    });
+    const later = await slowChoice();
+    const wanted = await later.locator('b').textContent();
+    await later.evaluate(e => e.click()); // activation without a pointer
+    await hint.waitFor({ state: 'hidden' });
+    assert.equal(await finish(), false);
+    assert.equal((await name()).toLowerCase(), wanted.toLowerCase());
+    await slowChoice();
+    await p.evaluate(() => window.S88Surface.finder.close());
+    assert.equal(await finish(), false);
+    assert.equal((await name()).toLowerCase(), wanted.toLowerCase());
+
+    await start('racks');
+    const rack = await p.evaluate(() => window.S88Surface.page.g.browse.shelves
+      .find(s => s.id === 'racks').families.flatMap(f => f.items)
+      .find(e => e.use && e.item?.kind === 'racks').id);
+    await p.locator(`.finder .found [data-item="${rack}"]`).click({ delay: 600 });
+    await p.waitForFunction(id => window.S88Surface.finder.chosen?.id === id, rack);
+    await p.locator('.finder [data-k=use]').first().waitFor();
+    assert.equal(await p.evaluate(() => window.S88Surface.room), null);
+    assert.equal((await name()).toLowerCase(), wanted.toLowerCase());
+    await p.evaluate(() => window.S88Surface.finder.follow('lib'));
+    assert(await hint.isHidden());
+  }
   assert.deepEqual(errors, []);
   await p.close();
 }

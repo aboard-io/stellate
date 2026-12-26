@@ -199,7 +199,7 @@ const SINGKEY = { 'voice.len': 'TRACT LENGTH', 'voice.rd': 'RD', 'voice.effort':
   'voice.wharm': 'WHISTLE N', 'voice.just': 'PURE', 'voice.scatter': 'SCATTER', 'voice.spread': 'SPREAD', 'voice.blend': 'BLEND', 'voice.stage': 'STAGE' };
 const OPN = 'ABCD';
 /** @type {Record<string, string>} */
-const LFOKEY = { rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE' };
+const LFOKEY = { pos: 'SHAPE', rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE' };
 /** @type {Record<string, string>} */
 const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
 /** @type {(cmd: string, a?: CommandArgs) => ModDest | null} */
@@ -238,9 +238,11 @@ A.destAt = (at, drum = U.pad) => {
   const has = re => { const q = re.exec(own); return q ? q.slice(1) : []; };
   const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [lfo, what] = has(/^patch\.lfo\.(\d)\.(\w+)$/);
   const [key] = has(/^patch\.(\w+)$/), [slot, k] = has(/^inserts\.(\d+)\.p\.(\d+)$/), [mix] = has(/^inserts\.(\d+)\.mix$/), [send] = has(/^sends\.(\d)$/);
-  const id = opKey ? OPKEY[opKey] && `OP ${OPN[+op]} ${OPKEY[opKey]}` : step ? `OP ${OPN[+env]} ENV ${step.toUpperCase()}`
+  const [free] = has(/^patch\.menv\.([adsr])$/);
+  const id = free ? 'MOD ENV ' + free.toUpperCase()
+    : opKey ? OPKEY[opKey] && `OP ${OPN[+op]} ${OPKEY[opKey]}` : step ? `OP ${OPN[+env]} ENV ${step.toUpperCase()}`
     : what ? LFOKEY[what] && `LFO ${+lfo + 1} ${LFOKEY[what]}` : key ? PATCHKEY[key] : k ? `INSERT ${+slot + 1} P${+k + 1}` : mix ? `INSERT ${+mix + 1} MIX`
-    : send ? 'SEND ' + 'ABC'[+send] : { level: 'LEVEL', pan: 'PAN' }[own];
+    : send ? 'SEND ' + 'ABC'[+send] : { level: 'LEVEL', pan: 'PAN', width: 'TRACK WIDTH' }[own];
   return id && M.destOf(id) ? { id, t, pad } : null;
 };
 /** what moves the setting at a place in the song, for its control to show: [{by: -1..1 of its length, name}]
