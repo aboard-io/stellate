@@ -10,7 +10,8 @@ from functools import lru_cache
 import numpy as np
 
 from . import pitch
-from .grid import BANDS, BINS, EDGES, FLOOR, GRID, HIGH, HOP, RATE, WIDTHS, band_gains, climb, place
+from .grid import (BANDS, BINS, CENTRES, EDGES, FLOOR, GRID, HIGH, HOP, LAG, PULSE, RATE, WIDTHS, band_gains, climb,
+                   phase_matrix, place, read)
 from .pitch import runs
 from .render import render
 
@@ -277,21 +278,95 @@ def analyse(x, rate, low=65.0, high=1100.0):
     powers = without_movement(x, rate, frames, f0, powers)
     powers[bursting] = burst[bursting]                      # a burst under a voice is no movement of the voice's
     frames['noise'] = np.maximum(10 * np.log10(powers), FLOOR)
+    pulse = pulses(x, rate, frames, f0, sizes)
+    if pulse is not None:
+        frames['pulse'] = pulse
     return frames, f0
 
 
-def unlike(x, rate, f0):
+def pulse_moments(sizes, frames, f0):
+    """How far, in cycles, the voice's pulse stands from phase 0 at each frame.
+
+    The copy's pulses are at phase 0, the recording's wherever they were when the tracking of its pitch began. They
+    are where the harmonics' phases, less those of the envelope's own filter, all come round together."""
+    count = np.minimum(sizes.shape[1], (3000 / f0).astype(int) + 1)
+    k = np.arange(1, count.max() + 1)
+    own = read(frames['env'] @ phase_matrix().T, f0[:, None] * k)
+    left = np.where(k <= count[:, None], sizes[:, :len(k)] * np.exp(-1j * own), 0)
+    turns = np.arange(64) / 64
+    fits = (left / (np.abs(left) + 1e-9) ** 0.5 @ np.exp(-2j * np.pi * k[:, None] * turns)).real
+    return turns[fits.argmax(1)]
+
+
+def pulses(x, rate, frames, f0, sizes):
+    """(depth, lag) of the breath's swelling, once a period, in each band; None if too little is held to say.
+
+    A breath that comes in the voice's own pulses is heard as part of the voice. One that does not is heard beside
+    it, as someone whispering along. How deep it swells and when is each singer's own.
+
+    When: the mean over the whole recording. How deep: the middle of what is measured moment by moment, for when
+    moves with the vowel. Part of what does not repeat is the voice moving, so the depth is that with which our copy
+    measures the same as the recording."""
+    voiced = frames['voiced'] > 0.5
+    held = np.convolve(voiced, np.ones(13), 'same') > 12.5
+    if held.sum() < 100:
+        return None
+    near = np.minimum(np.round(np.arange(len(x)) / rate / HOP).astype(int), len(held) - 1)
+    at = np.flatnonzero(held[near])[::max(1, int(0.004 * rate))]
+    cycles = phase_at_samples(f0, len(x), rate) + 0.5
+    window = int(0.06 * rate)
+
+    def swelling(y, beat):
+        """(BANDS, moments), complex: how far the power goes up and down with the beat."""
+        out = np.full((BANDS, len(at)), np.nan, complex)
+        for q, p in enumerate(one_band_powers(unlike(y, rate, f0), rate)):
+            if p is not None:
+                p = p + 1e-15
+                out[q] = (mean_over(p * beat.real, window) + 1j * mean_over(p * beat.imag, window))[at]
+                out[q] *= 2 / mean_over(p, window)[at]
+        return out
+    own = swelling(x, np.exp(-2j * np.pi * (cycles + pulse_moments(sizes, frames, f0)[near])))
+    mean = own.mean(1)
+    lag = np.where(np.abs(mean) > 0.1, -np.angle(mean), LAG)
+    depths = np.array([0.0, 0.3, 0.6, 0.95])
+    beat = np.exp(-2j * np.pi * cycles)
+    ours = np.array([np.median(np.abs(swelling(at_rate(render({**frames, 'pulse': (np.full(BANDS, d), lag)}, f0),
+                                                       rate, len(x)), beat)), 1) for d in depths])
+    asked = np.median(np.abs(own), 1)
+    depth = np.array([np.interp(m, np.maximum.accumulate(o), depths) for m, o in zip(asked, ours.T)])
+    depth = np.where(np.isfinite(depth), depth, PULSE)
+    depth = np.convolve(np.pad(depth, 1, 'edge'), [0.25, 0.5, 0.25], 'valid')
+    return np.array([depth * np.clip((CENTRES - 1000) / 1000, 0, 1), lag])
+
+
+def one_band_powers(x, rate):
+    """Each band's power at each sample, one band at a time; None for a band the recording does not reach."""
+    n = len(x) + len(x) % 2
+    spec = np.fft.rfft(x, n)
+    for q, gain in enumerate(band_gains(np.fft.rfftfreq(n, 1 / rate))):
+        yield None if EDGES[q + 1] > 0.47 * rate else np.fft.irfft(spec * gain, n)[:len(x)] ** 2
+
+
+def mean_over(p, count):
+    s = np.cumsum(np.pad(p, (count // 2 + 1, count // 2)))
+    return (s[count:] - s[:-count])[:len(p)] / count
+
+
+def unlike(x, rate, f0, longer=0.0):
     """What of x is not the same half a period either side: nothing for a voice that holds still, and twice the
-    power of any noise."""
+    power of any noise. The period may be taken a little `longer`, by a share of itself."""
     # read between the samples of a sound four times as fast, or the reading itself would be a noise
     finer = 4
     spec = np.fft.rfft(x)
     n = len(x) * finer
     wide = np.fft.irfft(np.append(spec, np.zeros(n // 2 + 1 - len(spec))), n) * finer
     at = np.arange(len(x))
-    half = rate / np.interp(at / rate / HOP, np.arange(len(f0)), f0) / 2
+    half = rate / np.interp(at / rate / HOP, np.arange(len(f0)), f0) / 2 * (1 + longer)
     read = lambda t: np.interp(t * finer, np.arange(n), wide)
     return read(at + half) - read(at - half)
+
+
+WAVER = np.linspace(-0.02, 0.02, 7)
 
 
 def moving_means(x, rate, f0, voiced):
@@ -321,8 +396,10 @@ def without_movement(x, rate, frames, f0, powers):
         return powers
     bare = render({**frames, 'noise': np.full_like(powers, FLOOR)}, f0)
     bare = at_rate(bare, rate, len(x))
-    own = moving_means(unlike(x, rate, f0), rate, f0, voiced)
-    voices = moving_means(unlike(bare, rate, f0), rate, f0, voiced)
+    # no two periods are quite as long, and a period a hundredth out is, at 3 kHz, a third of a turn out: the voice
+    # wavers, it does not hiss. So the period that repeats best is taken, moment by moment
+    least = lambda y: np.min([moving_means(unlike(y, rate, f0, w), rate, f0, voiced) for w in WAVER], 0)
+    own, voices = least(x), least(bare)
     # a noise in a band narrower than the pitch is not doubled by the taking away: near a harmonic it all but goes
     turns = 2 * np.pi * EDGES / f0[:, None]
     doubled = 1 - np.diff(np.sin(turns)) / np.diff(turns)

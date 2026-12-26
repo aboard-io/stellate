@@ -72,12 +72,13 @@ def render(frames, f0, seed=1, parts=False):
         a = size[j, on, None] * (1 - t) + size2[j, on, None] * t
         p = phase[j, on, None] * (1 - t) + phase2[j, on, None] * t
         tone[j] = np.sum(a * np.cos(2 * np.pi * k[on, None] * (cycle[j] % 1) + p), 0)
+    depth, lag = frames.get('pulse', (PULSE, np.full(BANDS, LAG)))
     hiss = np.maximum(hiss, FLOOR)
     rise = (held(hiss) - hiss)[:, :, None]
     level = hiss[:, :, None] + rise * climb(rise, t, np.clip)
     v = voiced[:, None] * (1 - t) + held(voiced)[:, None] * t
-    beat = np.cos(2 * np.pi * cycle - LAG)
-    swell = np.sqrt(1 + PULSE[:, None] * (v * beat)[:, None, :])
+    beat = np.cos(2 * np.pi * cycle[:, None, :] - np.asarray(lag)[:, None])
+    swell = np.sqrt(1 + np.asarray(depth)[:, None] * v[:, None, :] * beat)
     gain = 10 ** (level / 20) * swell                      # (frames, BANDS, SPAN)
     grain = noise(len(f0) * SPAN, seed).reshape(BANDS, len(f0), SPAN).transpose(1, 0, 2)
     breath = np.sum(gain * grain, 1)

@@ -63,6 +63,10 @@ its replacement, built from nothing. Three designs were made apart and agreed on
   dB; but a noise that rises 16 dB or more in one frame waits, and rises in the frame's last fifth (`grid.climb`).
 - -120 dB is silence. A burst starts in the frame nearest to it, with silence in the frame before: `analyse`
   measures it so, and `render` then has it up in about a millisecond.
+- `pulse` (2, 20), if it is there: how deep the noise swells once a period in each band (0 to 0.95), and how late
+  after the voice's pulse (radians). It is one for the whole recording, not one a frame. `analyse` measures it;
+  frames without it have the middle singer's, `grid.PULSE` and `grid.LAG`. `render_torch` takes it as `pulse=`.
+  Breath that does not come in the voice's own pulses is heard as a second, whispering voice.
 - `f0` is not in the frames of a voice: it comes from the plan. `analyse` keeps the singer's beside them, as `f0`.
 - The harmonics' phases are not sent. They follow from `env` (the filter of that shape that rings the least).
 - `analyse` holds the nearest level under the pitch, where no harmonic was heard: singing much lower than the
