@@ -1347,15 +1347,37 @@ Measured in a run of about eleven notes a second (dips in dB on the beat, half w
 | Instrument | Was | Now |
 | --- | --- | --- |
 | Trumpet, flugelhorn | 43, 48 | 14, 12, 10; 15, 11, 9 |
-| Clarinet, bass clarinet | 47, 40 | 9, 12, 6; 13, 9, 8 |
-| Oboe, bassoon | 45, 47 | 14, 9, 8; 11, 10, 9 |
-| Alto, tenor sax | 47, 49 | 9, 7, 7; 9, 4, 6 |
+| Clarinet, bass clarinet | 47, 40 | 8, 14, 5; 11, 10, 8 |
+| Oboe, bassoon | 45, 47 | 17, 9, 8; 9, 8, 7 |
+| Alto, tenor sax | 47, 49 | 10, 6, 4; 9, 6, 5 |
 | Flute, recorder, tin whistle | 49, 44, 31 | 11, 8, 7; 13, 10, 8; 15, 12, 10 |
 | Shakuhachi, ney, kaval, quena | 54, 36, 36, 39 | 12, 9, 7; 3, 5, 5; 9, 6, 6; 10, 9, 7 |
 
 **The trombone, the horn and the tuba still start each note afresh.** On so long a horn the last note goes round for another twentieth of a second, and lips that are only touched burble between it and the new one. Lighter and shorter tongues were tried and measured no better than a fresh start.
 
 All of it is a guess at how players do it: there was no recording of a fast tongued run to compare with.
+
+## 20. What clicked in the reeds, and the flute's breath
+
+Four reeds clicked by ear (clarinet, alto sax, oboe, bassoon) where the cornett, the trumpet and the ney did not. Bursts above 6 kHz do not tell the two apart: the cornett has the most. There were two faults, and every reed had both.
+
+**The end of a note.** A note that is not stopped by the tongue ends on the breath. The reed beat at full strength for some 60 ms while the breath under it fell, then dropped below its threshold and stopped: 20 dB gone in 20 ms, a knock. Now the lips close as the breath falls (`S.lips`), and the breath itself falls slower, so the tone is small by the time the reed stops. The measure is the most that goes in 20 ms while the note is within 10 dB of full, and it puts the instruments in the ear's order (a mean over three or four notes, dB):
+
+| Instrument | Was | Now |
+| --- | --- | --- |
+| Clarinet, bass clarinet | 24, 13 | 6, 7 |
+| Alto, tenor sax | 18, 14 | 7, 7 |
+| Oboe, English horn, bassoon | 30, 24, 12 | 5, 5, 6 |
+| Shehnai | 36 | 10 |
+| Cornett, trumpet, ney, kaval, recorder, tin whistle | 6, 7, 4, 5, 6, 10 | the same |
+
+**The start of a tongued note.** The bore changed its length while the last note was at full, and the tongue then shut the reed in 1.5 ms: 6 to 10 ms of splash between 1 and 5 kHz, cut off, the same at every note. Now the tip lands over 5 ms, the fingers wait for it, and one fingering fades into the next over 3 ms (`LAND`, `WAIT`, `CHANGE`). A slur changes over the same way. This one is measured by how steeply any band falls as the notes meet, and only against the same instrument as it was: the cornett's tone falls as steeply, all of it together, and is liked.
+
+`tests/s88gestures.cpp` checks both, and the old reed fails.
+
+**The clarinet** was too even. Against a recorded one: a soft low note was too bright (its third partial 8 dB under the first where the recording has 22; now 13), the brightness of a held note stood still (.05 semitones; the recording .3, now .1), and neighbouring notes were too much alike (in the throat 1.5 semitones of brightness; the recording 4.2, now 2.1). So a soft note closes the reed more, the lip is never quite still, and each fingering has a colour of its own. Which fingering is the brighter is a guess.
+
+**The flute** had its breath as a hiss straight to the ear, no stronger at a note's start than in its middle. It now breathes as the ney does (`FLUTE_BREATH`): into the pipe, a gust ahead of the tone, more of it in a soft note, and a slower start (a low note takes 85 ms to come within 3 dB, where it took 40; the recorded one takes 120). Between the partials at 1 to 2.5 kHz a low note at medium strength starts with its breath 28 dB under the tone (it was 40; the recorded flute 33, the ney 31) and holds it at 35 (it was 41; the recording 38, the ney 35). So it leans to the ney's side of the recording, by choice.
 
 ## Sources
 
