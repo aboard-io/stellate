@@ -4932,6 +4932,13 @@
    ]
   },
   {
+   "id": "12dae3da0e",
+   "text": "Press Show me for the cello on Lead. In the row A3, hold down the first square of beat 3, the ninth, and drag right to the end of the bar.",
+   "at": [
+    "tutorials/return:22 map:ask"
+   ]
+  },
+  {
    "id": "12e20757ba",
    "text": "Wave Cube Grand",
    "at": [
@@ -12266,13 +12273,6 @@
     "instruments/bowed-fm-bell:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "2edca50c5e",
-   "text": "Press Show me to open the clip of Bass. In the row A1, hold down the first square, then drag right until the note lasts a beat. Scroll down a little if you cannot see A1.",
-   "at": [
-    "tutorials/drop:22 map:ask"
-   ]
   },
   {
    "id": "2ee9ed7b5d",
@@ -26229,6 +26229,13 @@
    ]
   },
   {
+   "id": "62e42ed0c5",
+   "text": "Press Show me to open the clip of the guitar. On the first step write E2, and B2 seven rows above it. Hold down each one and drag right for a beat.",
+   "at": [
+    "tutorials/rock:72 map:ask"
+   ]
+  },
+  {
    "id": "62febf7f61",
    "text": "A recorded steel-string acoustic guitar.",
    "at": [
@@ -28040,6 +28047,13 @@
    "text": "Noise and a tone climbing for four seconds: hold it into a drop.",
    "at": [
     "presets/texture:327 map:about"
+   ]
+  },
+  {
+   "id": "69c228baa7",
+   "text": "Press Show me. Write four notes, one at the start of each bar: G2, F#2, E2, D2. Hold down the first square of the bar and drag right to its end. On a phone, swipe along an empty row to reach the next bar.",
+   "at": [
+    "tutorials/minuet:79 map:ask"
    ]
   },
   {
@@ -31258,13 +31272,6 @@
    "max": 180
   },
   {
-   "id": "7565cae2e3",
-   "text": "Press Show me to open the clip of the bass. Scroll down to E1. Write a note on every other step: eight notes, two to a beat. Use E1 four times, G1 on step 9, then A1 to the end. Staying on E1 works too.",
-   "at": [
-    "tutorials/rock:98 map:ask"
-   ]
-  },
-  {
    "id": "757a32aefa",
    "text": "One arrow out of each note, so nothing is left to chance. It can only repeat you.",
    "at": [
@@ -31571,6 +31578,13 @@
    "text": "The right hand plays the running eighth notes. The left hand plays chords on the two big beats.",
    "at": [
     "repertoire/wild-rider:11 map:answer"
+   ]
+  },
+  {
+   "id": "768b960f88",
+   "text": "Press Show me to open the clip of Bass. In the row A1, hold down the first square, then drag right until the note lasts a beat.",
+   "at": [
+    "tutorials/drop:22 map:ask"
    ]
   },
   {
@@ -37393,13 +37407,6 @@
    ]
   },
   {
-   "id": "8c7fa72366",
-   "text": "Press Show me. Write four notes, one at the start of each bar: G2, F#2, E2, D2. Hold down the first square of the bar and drag right to its end.",
-   "at": [
-    "tutorials/minuet:79 map:ask"
-   ]
-  },
-  {
    "id": "8c81a5f6bf",
    "text": "Aim at the gong",
    "at": [
@@ -41254,13 +41261,6 @@
    "text": "Twinkle, Twinkle and Frère Jacques. While they share the same notes they are hard to find, as Jay Dowling showed in 1973.",
    "at": [
     "studios/sound-streams:14 setting(recap)"
-   ]
-  },
-  {
-   "id": "99e1fffdcc",
-   "text": "Press Show me for the cello on Lead. In the row A3, hold down the first square of beat 3, the ninth, and drag right to the end of the bar. Scroll down a little if you cannot see A3.",
-   "at": [
-    "tutorials/return:22 map:ask"
    ]
   },
   {
@@ -51054,13 +51054,6 @@
    ]
   },
   {
-   "id": "bf078a160e",
-   "text": "Press Show me to open the clip of the guitar. Scroll down to E2. On the first step write E2, and B2 seven rows above it. Hold down each one and drag right for a beat.",
-   "at": [
-    "tutorials/rock:72 map:ask"
-   ]
-  },
-  {
    "id": "bf1628edc4",
    "text": ": a leg of ",
    "at": [
@@ -53961,6 +53954,13 @@
    "text": "CHIP",
    "at": [
     "studios/harmony-lab:36 tab(label)"
+   ]
+  },
+  {
+   "id": "c9dbd89bb0",
+   "text": "Press Show me to open the clip of the bass. Write a note on every other step: eight notes, two to a beat. Use E1 four times, G1 on step 9, then A1 to the end. Staying on E1 works too.",
+   "at": [
+    "tutorials/rock:98 map:ask"
    ]
   },
   {

@@ -69,10 +69,10 @@ let tutorial = {
     {
       goal: "A power chord",
       why: "E2 is the lowest string of a guitar, so the biggest chord starts there. B is seven rows up, a fifth. Distortion likes a fifth, because the tones it adds land on E again. Add the note between them, G, and the tones clash and turn to mud.",
-      ask: "Press Show me to open the clip of the guitar. Scroll down to E2. On the first step write E2, and B2 seven rows above it. Hold down each one and drag right for a beat.",
+      ask: "Press Show me to open the clip of the guitar. On the first step write E2, and B2 seven rows above it. Hold down each one and drag right for a beat.",
       at: "notes 1 3", focus: ["tab:clip", "notes"],
       check: {track: 3, apart: 7},
-      do: {say: "Write it for me", notes: [[1, "E2", 5, 108], [1, "B2", 5, 104]]},
+      do: {say: "Write it for me", notes: [[1, "E2", 4, 108], [1, "B2", 4, 104]]},
       recap: "With no third in it, the chord is neither major nor minor. The rest of the band can decide.",
     },
     {
@@ -81,7 +81,7 @@ let tutorial = {
       ask: "Write the same shape twice more. On step 9 write G2 and D3. On step 11 write A2 and E3. Always seven rows apart.",
       at: "notes 1 3", focus: ["tab:clip", "notes"],
       check: {track: 3, on: [1, 9, 11], notes: 6, apart: 7, pitches: 4},
-      do: {say: "Write it for me", notes: [[1, "E2", 5, 108], [1, "B2", 5, 104], [9, "G2", 2, 100], [9, "D3", 2, 98], [11, "A2", 4, 106], [11, "E3", 4, 102]]},
+      do: {say: "Write it for me", notes: [[1, "E2", 4, 108], [1, "B2", 4, 104], [9, "G2", 2, 100], [9, "D3", 2, 98], [11, "A2", 4, 106], [11, "E3", 4, 102]]},
       recap: "E, G, A: home, three steps up, then two more. When it falls back to E, the bar starts with weight.",
     },
     {
@@ -95,7 +95,7 @@ let tutorial = {
     {
       goal: "A steady bass",
       why: "The guitar has gaps, so the bass fills them. Give it the lower note of each chord, an octave down. E1 is the lowest string of a bass guitar, so there is no going lower.",
-      ask: "Press Show me to open the clip of the bass. Scroll down to E1. Write a note on every other step: eight notes, two to a beat. Use E1 four times, G1 on step 9, then A1 to the end. Staying on E1 works too.",
+      ask: "Press Show me to open the clip of the bass. Write a note on every other step: eight notes, two to a beat. Use E1 four times, G1 on step 9, then A1 to the end. Staying on E1 works too.",
       at: "notes 1 2", focus: ["tab:clip", "notes"],
       check: {track: 2, on: [1, 3, 5, 7, 9, 11, 13, 15]},
       do: {say: "Write it for me", notes: [[1, "E1", 2, 108], [3, "E1", 2, 92], [5, "E1", 2, 98], [7, "E1", 2, 92], [9, "G1", 2, 104], [11, "A1", 2, 104], [13, "A1", 2, 98], [15, "A1", 2, 92]]},

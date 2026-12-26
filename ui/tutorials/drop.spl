@@ -19,7 +19,7 @@ let tutorial = {
     {
       goal: "Give it a bass",
       why: "The kick is over in a moment. A long low note behind it is what you feel in your chest. The song is in A minor, and A is home. The tinted rows are the As.",
-      ask: "Press Show me to open the clip of Bass. In the row A1, hold down the first square, then drag right until the note lasts a beat. Scroll down a little if you cannot see A1.",
+      ask: "Press Show me to open the clip of Bass. In the row A1, hold down the first square, then drag right until the note lasts a beat.",
       at: "notes 1 2", focus: ["tab:clip", "notes"],
       check: {track: 2, on: [1]},
       do: {say: "Write it for me", notes: [[1, "A1", 4]]},

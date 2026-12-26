@@ -130,6 +130,7 @@ function target(st) { const l = [].concat(st.focus || []); for (let i = l.length
 const wait = async (yes, ms = 2600) => { const end = root.performance.now() + ms; while (!yes() && root.performance.now() < end) await new Promise(r => setTimeout(r, 60)); return yes(); };
 /** go to where a step happens: "top", "part 2", "notes 1 3" (part, sound), "sound 2", "mix", "video" */
 async function where() {
+  C.el.classList.remove('tells');
   const st = step(), [what, a, b] = String(st.at || 'top').split(' '), page = root.S88Surface, was = T, { U } = g;
   g.leave();
   if (what === 'top') return;
@@ -147,7 +148,23 @@ async function where() {
     const el = all(f)[0];
     if (el) { bring(el); break; }
   }
+  if (what === 'notes') { // (the notes find their own place a moment after they are drawn)
+    await wait(() => doc.querySelector('.roll')?.onscroll);
+    if (T !== was || T.phase !== 'step' || step() !== st) return;
+    rows();
+  }
   mark();
+}
+/** the rows a step is about, in sight and clear of the card: those of its example, or of the notes that are there */
+function rows() {
+  const roll = doc.querySelector('.roll'), pat = patOf(song(), g.U.k + 1, g.U.t + 1);
+  if (!step().at.startsWith('notes') || !roll || song().tracks[g.U.t].mode === 3) return;
+  const eg = [].concat(step().do || []).flatMap(d => d.notes || []).map(n => written(n).n), l = eg.length ? eg : notesOf(pat).map(n => n.n);
+  const at = n => doc.querySelector('.nekey[aria-label="' + KEYS[n % 12] + (Math.floor(n / 12) - 1) + '"]')?.getBoundingClientRect(), a = l.length && at(Math.max(...l)), b = l.length && at(Math.min(...l));
+  if (!a || !b) return;
+  const q = roll.getBoundingClientRect(), card = C.el.getBoundingClientRect(), loud = doc.querySelector(key('loud'))?.getBoundingClientRect();
+  const foot = Math.min(q.bottom, loud ? loud.top : q.bottom, card.top > q.top + 80 && card.left < q.right - 80 && card.right > q.left + 80 ? card.top : q.bottom), head = q.top + 24;
+  if (a.top < head || b.bottom > foot) roll.scrollTop += (a.top + b.bottom - head - foot) / 2;
 }
 
 // ================================================================ READING ONE
@@ -178,7 +195,7 @@ async function read(src) {
 const store = () => { try { return JSON.parse(root.localStorage.getItem(KEEP) || '{}') || {}; } catch { return {}; } }, keep = () => { const s = store(); if (T && T.p) s[T.id] = T.p; try { root.localStorage.setItem(KEEP, JSON.stringify(s)); } catch { /* not kept */ } };
 const step = () => T.t.steps[T.p.at], here = () => (T.t.song === 'yours' && T.id !== 'bigger') || !!(T.p && T.p.song && song().id === T.p.song), hasNotes = () => song().tracks.some(t => (t.patterns || []).some(p => notesOf(p).length) || (t.clips || []).length);
 /** go to a step. `learned`: the one just done, whose recap is shown over this one's words */
-function at(i, learned) { const p = T.p, tr = song().tracks[(([].concat(T.t.steps[i].check)[0].track) || 1) - 1], cut = tr && tr.patch ? tr.patch.cut : 0; p.at = i; p.end = false; T.learned = learned == null ? -1 : learned; T.okAt = 0; T.fresh = true; T.score = null; T.was = null; g.U.len = 0; /* (a note pressed is two squares again, not as long as the last one that was held) */ p.seen = { scenes: p.seen ? p.seen.scenes : null, mix: mixOf(song()), lo: cut, hi: cut, change: p.seen ? p.seen.change : null }; T.lost = 0; keep(); draw(); look(); } // (looked at once: what is done from here on is done for this step)
+function at(i, learned) { const p = T.p, tr = song().tracks[(([].concat(T.t.steps[i].check)[0].track) || 1) - 1], cut = tr && tr.patch ? tr.patch.cut : 0; p.at = i; p.end = false; T.learned = learned == null ? -1 : learned; T.okAt = 0; T.fresh = true; T.score = null; T.was = null; g.U.len = 0; /* (a note pressed is two squares again, not as long as the last one that was held) */ p.seen = { scenes: p.seen ? p.seen.scenes : null, mix: mixOf(song()), lo: cut, hi: cut, change: p.seen ? p.seen.change : null }; T.lost = 0; keep(); draw(); C.el.classList.toggle('tells', !!T.t.steps[i].why); look(); } // (looked at once: what is done from here on is done for this step)
 /** the new song a tutorial works in. What is written is what is heard: no sound of it follows the chords, which would move the notes */
 function prepared(s, o) {
   const lib = root.S88L;
@@ -218,7 +235,7 @@ function end(i) { T.p.end = true; T.phase = 'end'; T.learned = i; keep(); draw()
 function follow(c, s, seen) {
   if (c.sweep) { const tr = s.tracks[(c.track || 1) - 1], v = tr && tr.patch ? tr.patch.cut : 0; seen.lo = Math.min(seen.lo, v); seen.hi = Math.max(seen.hi, v); } if (!c.listen) return;
   const on = g.playing(), pos = on ? g.barNow() * 16 : null, was = T.was; T.was = pos; if (!on) return; if (was != null && pos > was && pos - was < 32) seen.steps = (seen.steps || 0) + pos - was; if (!Array.isArray(c.listen)) return;
-  const l = s.sections.map(x => x.bars * (x.repeat || 1) * 16), total = l.reduce((a, b) => a + b, 0) || 1; let left = pos % total, k = 0; while (k < l.length - 1 && left >= l[k]) left -= l[k++]; if (c.listen[seen.heard || 0] === k + 1 && left >= Math.min(12, l[k] / 2)) seen.heard = (seen.heard || 0) + 1;
+  const l = s.sections.map(x => x.bars * (x.repeat || 1) * 16), total = l.reduce((a, b) => a + b, 0) || 1; let left = pos % total, k = 0; if (left < 4) seen.top = true; if (!seen.top) return; /* (it plays on from the step before: what counts is a hearing from the top) */ while (k < l.length - 1 && left >= l[k]) left -= l[k++]; if (c.listen[seen.heard || 0] === k + 1 && left >= Math.min(12, l[k] / 2)) seen.heard = (seen.heard || 0) + 1;
 }
 function tick() {
   if (!T || !T.t) return; if (T.phase === 'ask' && T.p && here()) { T.phase = T.p.end ? 'end' : 'step'; T.fresh = true; draw(); } if ((T.phase === 'step' || T.phase === 'end') && !here()) { T.phase = 'ask'; draw(); } // (Undo and Redo go in and out of its song)
@@ -237,6 +254,8 @@ function look() {
 // ================================================================ THE CARD
 function build() {
   const head = H('header', { title: msg('card-drag-to-move-it') }), body = H('div', { class: 'tbody', 'aria-live': 'polite' }), foot = H('footer'), el = H('section', { class: 'pl tcard', role: 'region', 'aria-label': msg('card-tutorial') }, head, body, foot), ring = H('div', { class: 'tring', 'aria-hidden': 'true', hidden: true }); doc.body.append(ring, el); C = { el, head, body, foot, ring };
+  // (on a phone a new step has the room to be read. A press on the page, or Show me, and the card is small again)
+  C.away = e => { if (!el.contains(e.target)) el.classList.remove('tells'); }; doc.addEventListener('pointerdown', C.away, true);
   for (const k of ['keydown', 'wheel', 'pointerdown']) el.addEventListener(k, e => { if (k !== 'keydown' || e.target.closest('button') && [' ', 'Enter'].includes(e.key)) e.stopPropagation(); });
   head.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; const r = el.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; head.setPointerCapture(e.pointerId); const move = q => { C.placed = true; el.classList.remove('goes'); Object.assign(el.style, { left: Math.max(4, Math.min(root.innerWidth - r.width - 4, q.clientX - x)) + 'px', top: Math.max(4, Math.min(root.innerHeight - 50, q.clientY - y)) + 'px', right: 'auto', bottom: 'auto', width: r.width + 'px' }); }; head.addEventListener('pointermove', move); const off = () => head.removeEventListener('pointermove', move); head.addEventListener('pointerup', off, { once: true }); head.addEventListener('pointercancel', off, { once: true }); });
 }
@@ -367,7 +386,7 @@ function aside(el, thing) {
 }
 /** the ring round the thing the step talks about */
 function mark() { if (!C || !T) return; const el = T.phase === 'step' && !C.el.classList.contains('shut') && !T.p.done[T.p.at] && !doc.querySelector('.pl-pop') ? target(step()) : null; C.ring.hidden = !el; if (!el) return; const r = shown(el), x = Math.max(2, r.left - 5), y = Math.max(2, r.top - 5); Object.assign(C.ring.style, { left: x + 'px', top: y + 'px', width: Math.min(root.innerWidth - 2, r.right + 5) - x - 6 + 'px', height: Math.min(root.innerHeight - 2, r.bottom + 5) - y - 6 + 'px' }); aside(el, r); }
-function close() { keep(); clearInterval(timer); timer = 0; T = null; if (C) { C.el.remove(); C.ring.remove(); C = null; } }
+function close() { keep(); clearInterval(timer); timer = 0; T = null; if (C) { doc.removeEventListener('pointerdown', C.away, true); C.el.remove(); C.ring.remove(); C = null; } }
 /** put a tutorial's card up: where it was left, or at the start. `source`: a script of the person's own */
 async function open(id, page, source) {
   close(); g = page; H = root.S88Plain.h; await root.S88Rooms.need('tutorials/card.css'); const me = T = { id, t: null, p: null, phase: 'wait', learned: -1, okAt: 0, fresh: true };

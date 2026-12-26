@@ -19,7 +19,7 @@ let tutorial = {
     {
       goal: "A second voice, lower",
       why: "Two voices need a distance between them. A3 is seven steps under E4, a fifth. A fifth agrees so well that it sounds hollow, neither happy nor sad. The row next to E4 would grind against it.",
-      ask: "Press Show me for the cello on Lead. In the row A3, hold down the first square of beat 3, the ninth, and drag right to the end of the bar. Scroll down a little if you cannot see A3.",
+      ask: "Press Show me for the cello on Lead. In the row A3, hold down the first square of beat 3, the ninth, and drag right to the end of the bar.",
       at: "notes 1 4", focus: ["tab:clip", "notes"],
       check: {track: 4, notes: 1, from: 7, to: 11, below: 3},
       do: {say: "Write it for me", notes: [[9, "A3", 16]]},

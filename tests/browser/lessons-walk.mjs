@@ -111,7 +111,8 @@ function beginner() {
       const q = await square(step, row);
       const dx = q.x < q.left + q.clear ? q.x - q.left - 40 : q.x > q.right - 8 ? q.x - q.right + 40 : 0, dy = q.y < q.top + 4 ? q.y - q.top - 30 : q.y > q.bottom - 6 ? q.y - q.bottom + 30 : 0;
       if (!dx && !dy) return [q.x, q.y];
-      await scroll((q.left + q.right) / 2, (q.top + q.bottom) / 2, dx, dy, Math.min(180, q.bottom - q.top - 30));
+      // (sideways in the first row in sight: a finger on a note that is chosen would move the note)
+      if (PHONE && dx) await scroll((q.left + q.right) / 2, q.top + 10, dx, 0); else await scroll((q.left + q.right) / 2, (q.top + q.bottom) / 2, dx, dy, Math.min(180, q.bottom - q.top - 30));
     }
     return assert.fail(`square ${step} of row ${row} cannot be reached`);
   }
@@ -123,7 +124,7 @@ function beginner() {
   const different = async () => {
     if (PHONE && !await k('different').isVisible()) await go(k('more'));
     await press('Make this one different', k('different'));
-    if (PHONE) await go(k('more'));
+    if (PHONE) { await go(k('more')); await go(page.locator('.tcard [data-k=tshow]')); await rest(300); } // (the notes may be out of sight once More is shut)
   };
   const row = async (name, item) => {
     const i = await page.evaluate(n => [...document.querySelectorAll('[data-k]')].filter(e => /^row\d+$/.test(e.dataset.k)).find(e => e.textContent.includes(n)).dataset.k.slice(3), name);
@@ -275,9 +276,9 @@ function beginner() {
       ['Let it go round', hear()],
       ['Finish the question', async () => { await tap([13, 17, 21, 25, 29, 33, 37], s => ({ 13: 74, 17: 72, 21: 69, 25: 67, 29: 71, 33: 67, 37: 66 }[s])); await hold(41, 48, 69); }, notes],
       ['Choose the cello', sound('Cello, model', 'Bass', 'Cello'), replace],
-      ['The bass walks down', async () => { for (const [i, n] of [43, 42, 40, 38].entries()) await hold(12 * i + 1, 12 * i + 12, n); }, notes],
+      ['The bass walks down', async () => { for (const [i, n] of [43, 42, 40, 38].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
       ['Choose the strings', sound('String quartet, model', 'Lead', 'String quartet'), replace],
-      ['The middle holds still', async () => { for (const [i, n] of [62, 62, 59, 62].entries()) await hold(12 * i + 1, 12 * i + 12, n); }, notes],
+      ['The middle holds still', async () => { for (const [i, n] of [62, 62, 59, 62].entries()) await hold(12 * i + 1, 12 * i + (PHONE ? 10 : 12), n); }, notes],
       ['A second part', parts(1), add],
       ['Answer the tune', async () => { await different(); for (const [s, a, b] of [[13, 74, 76], [17, 72, 74], [21, 69, 72], [41, 69, 67]]) await pull([s, a], [s, b]); }, only],
       ['Take the cello home', async () => { await different(); for (const [s, a, b] of [[14, 42, 40], [26, 40, 38], [38, 38, 43]]) await pull([s, a], [s, b]); }, only],
@@ -356,7 +357,7 @@ function beginner() {
         }, null, { timeout: 3000 }).catch(() => assert.fail('the card lies over what the ring is round'));
         await act();
         await page.waitForFunction(n => { const { at, phase } = window.S88TutorialCard.now; return at > n || phase === 'end'; }, i, { timeout: 20000 })
-          .catch(async () => assert.fail('it did not see that it was done: ' + await page.locator('.tcard .tfar').innerText()));
+          .catch(async () => assert.fail('it did not see that it was done: ' + await page.locator('.tcard .tfar').innerText() + ' ' + await page.evaluate(() => { const { U, patAt } = S88Surface.page.g; return S88.song.tracks[U.t].patterns[patAt(U.k, U.t)].notes.map(n => n.s + 1 + ':' + n.n + '/' + n.l).join(' '); })));
       } catch (e) { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/failed-${id}${PHONE ? "-phone" : ""}.png` }); throw new Error(at + ': ' + e.message, { cause: e }); }
     }
     await page.getByText('That is the end', { exact: true }).waitFor();
