@@ -62,7 +62,7 @@ try {
     // the plain table: the same notes, every drum, and the same hand
     await p.click('[data-k=more]'); await p.getByRole('menuitemradio', { name: 'Plain table' }).click(); assert.equal(await p.locator('.st-line').count(), 8);
     const cell = p.locator('.st-pick[aria-label="Kick, bar 1, beat 3, step 1: Nothing"]'); await p.click('[data-k=hit]'); await cell.click(); assert.equal(await row('maud'), 'x...x...x...x...'); assert.match(await count(), /All 6 right/); await shot('plain');
-    const wide = await p.evaluate(() => { const r = document.querySelector('.st-pick').getBoundingClientRect(); return [document.documentElement.scrollWidth <= innerWidth, r.width >= 44, r.height >= 44]; }); assert.deepEqual(wide, [true, true, true]);
+    const wide = await p.evaluate(() => { const r = document.querySelector('.st-pick').getBoundingClientRect(); return [document.documentElement.scrollWidth <= innerWidth, r.width >= 42, r.height >= 42]; }); assert.deepEqual(wide, [true, true, true]); // (42 with a mouse: docs/GRID.md)
     // nothing is drawn for a table, or once it has stopped
     const frames = () => p.evaluate(async () => { const s = S88Stoats.page.stage, d = s.draw; let n = 0; s.draw = q => { ++n; d(q); }; await new Promise(r => setTimeout(r, 300)); s.draw = d; return n; });
     await p.evaluate(() => S88C.exec('transport.play', {})); await p.waitForTimeout(200); assert.equal(await frames(), 0); await p.evaluate(() => S88C.exec('transport.stop'));

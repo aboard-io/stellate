@@ -278,3 +278,8 @@
 .dl-wave { position:relative; --grip:#ffb800; --rim:#111; }
 .dl-wave .dl-lfo-big { width:100%; }
 .dl-wave .hw-plot { height:60px; top:2px; }
+/* on a phone every row of a bar ends at the edge */
+@media (max-width: 560px) {
+  .lab-bar:not(.low) > :is(.p-btn, .pl-b, .k-seg), .dl-set > .k-group { flex-grow: 1; } .lab-bar > :is(.lab-gap, .lab-say:empty) { display: none; }
+  :is(.lab-bar:not(.low), .k-group.full .k-group-row, .dl-set > .k-group > .k-group-row) > .k-seg { display: flex; flex: 1 1 auto; } :is(.lab-bar:not(.low), .k-group.full .k-group-row, .dl-set > .k-group > .k-group-row) > .k-seg > button { flex: 1 1 auto; }
+}
