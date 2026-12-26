@@ -491,7 +491,9 @@ B.vocalStyleFor = g => {
   if (!CAST || !CAST.voices || !g) return null;
   const name = g.voice && CAST.voices[g.voice] ? g.voice : B.isChant(g) ? 'CHANT' : (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD';
   const v = CAST.voices[name] || CAST.voices.LEAD;
-  return v ? Object.assign({ style: CAST.voices[name] ? name : 'LEAD' }, clone(v)) : null;
+  if (!v) return null;
+  const hers = !!(g.flags || []).includes('HERS') || (v.op?.voiceType ?? 1) === 2 || v.op?.voiceType === 3; // (an alto or a soprano, or a genre that says so)
+  return Object.assign({ style: CAST.voices[name] ? name : 'LEAD', hers }, clone(v));
 };
 // the sounds a style casts: a solo singer (Lead singer, sung) or a choir; a whisper, a robot, a vocoder or a formant bass is
 // the genre's own choice of instrument and stays as it is
@@ -551,6 +553,9 @@ function castVoice(P, v, m, snd) {
   });
   if (v.speech) P.speech = Object.assign({ rate: 100, size: 100, vib: 30, glide: 35 }, P.speech || {}, lead ? v.speech : { vib: v.speech.vib == null ? (P.speech || {}).vib : v.speech.vib });
   if (lead && v.patch) Object.assign(P, v.patch);
+  // (SUNG may be THE SINGER now: she is one woman, and sings what one woman sang. A choir and a man keep the old voice)
+  const M = (typeof window !== 'undefined' && window.S88) || S88;
+  if (lead && !CAST_CHOIR.test(snd || '') && v.hers && M && M.sungIsHer && M.sungIsHer()) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)));
   return true;
 }
 B.castVoice = castVoice;

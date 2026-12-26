@@ -238,6 +238,20 @@
     "voice.vib"
    ]
   },
+  "voice.sung": {
+   "about": "Gives the words of a track to the singer that STELLATE uses for SUNG. If that singer is SUNG itself, the command changes nothing.",
+   "args": {
+    "t": "The track, from 0.",
+    "as": "The way she phrases: SONG, FOLK, PATTER or POPULAR. Without it, FOLK.",
+    "most": "The highest note that she sings. The notes over it go down an octave. Without it, every note stays."
+   },
+   "needs": "a VOICE operator",
+   "example": "track.select t=6\nop.kind k=0 type=\"VOICE\"\nvoice.sung t=6 as=\"FOLK\"",
+   "see": [
+    "voice.engine",
+    "voice.phrasing"
+   ]
+  },
   "voice.vibDelay": {
    "about": "Sets how long a note takes to reach its full vibrato.",
    "args": {

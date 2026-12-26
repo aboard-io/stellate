@@ -76,12 +76,34 @@ void markNotes(Mark& m, const Track& t) {
 constexpr int HER_TAKES = 4;
 constexpr double QUICK = 0.22;              // s: words that go by as fast as this are patter, in any style
 constexpr double PATTER_LESS = 0.5;         // and patter wants half as much
+// The steps of a pattern at which the score player (ScorePlayer.h) has a phrase begin, wherever the song plays it. All
+// the players wait together before one, and she takes a breath
+std::vector<double> phraseSteps(const Song& s, int t, int pat) {
+    std::vector<double> at;
+    if (!s.play.on || s.play.amount <= 0 || s.sections.empty()) return at;
+    const Track& tr = s.tracks[size_t(t)];
+    const double D = DIV_STEPS[tr.div];
+    for (size_t i = 1; i + 1 < s.play.phrases.size(); ++i) {
+        const double p = s.play.phrases[i].at;
+        long into = 0;
+        const long bar = long(std::floor(p / 16 + 1e-6));
+        const int sec = s.sectionAt(bar, into);
+        if (sec < 0 || s.scenes[size_t(s.sections[size_t(sec)].scene)].pats[t] != pat) continue;
+        at.push_back(std::fmod((tr.freeClock ? p : p - double(bar - into) * 16) / D, tr.patterns[size_t(pat)].len));
+    }
+    return at;
+}
 uint64_t readFrom(const Song& s, const Track& t, const Op& o) {
     Mark m;
     const singer::Card* card = singer::card();
     m.of(&card, sizeof card);
     m.all(s.bpm, o.phrasing, o.phraseAs, o.cons);
     markNotes(m, t);
+    if (s.play.on && s.play.amount > 0) {
+        for (const auto& p : s.play.phrases) m.num(p.at);
+        for (const Scene& x : s.scenes) m.num(x.pats[&t - s.tracks.data()]);
+        for (const Section& x : s.sections) m.all(x.scene, x.bars, x.repeat);
+    }
     return m.made();
 }
 std::vector<singer::Reading> readTrack(const Song& s, const Track& t, const Op& o) {
@@ -89,6 +111,8 @@ std::vector<singer::Reading> readTrack(const Song& s, const Track& t, const Op& 
     her.resize(t.words.size() * size_t(HER_TAKES));
     const double step = DIV_STEPS[t.div] * 15 / std::max(20.0, double(s.bpm));
     for (const Pattern& p : t.patterns) {
+        const std::vector<double> begins = phraseSteps(s, int(&t - s.tracks.data()), int(&p - t.patterns.data()));
+        double before = 0;                          // the step of the note before
         std::vector<singer::Heard> notes;
         std::vector<singer::Syllable> said(p.sung.size());
         std::vector<std::pair<int, int>> whose;     // its word, and the step it stands at
@@ -105,6 +129,9 @@ std::vector<singer::Reading> readTrack(const Song& s, const Track& t, const Op& 
             h.carries = !singer::syllableOf(w.ev, x) || w.kind == 1;
             h.word = w.whole.empty() ? w.word : w.whole;
             h.said = &x;
+            const double here = top->s + double(top->o) / 100;
+            for (const double b : begins) h.opens = h.opens || (b > before + 0.3 && b < here + 0.3);
+            before = here;
             if (!notes.empty() && h.start < notes.back().start + 0.02) continue;
             if (!notes.empty() && h.start - notes.back().end < 0.15) notes.back().end = h.start; // (Line::give)
             notes.push_back(h);

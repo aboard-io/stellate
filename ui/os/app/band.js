@@ -108,6 +108,13 @@ async function smartMixBuilt(song, genre, wants = () => true) {
     if (room.length) song = window.S88Ops.applyAll(song, room);
     // the genre's console: the song through it, still one step (docs/CONSOLES.md)
     if (A.consoleFor) { await L.presetsReady('consoles'); const desk = A.consoleFor(genre); if (desk) song = await A.throughConsole(song, desk.name); }
+    // THE SINGER's words have to be followed, and the notes cannot say whether they are: the song is played over, and the
+    // faders set by what is heard (SmartListen.h). Half a minute of it is too little: she comes out 3 dB off
+    const ears = /** @type {any} */ (M).smartListen, op = song.tracks[A.leadVoice(/** @type {any} */ (song))]?.patch?.ops?.find((/** @type {any} */ o) => o && o.type === 'VOICE');
+    if (ears && op && /** @type {any} */ (op).engine === M.SINGER_DEFAULTS.engine) {
+      const h = await ears(Object.assign({ song: JSON.stringify(song) }, opts, { eq: 0, inserts: 0, first: 12, most: 40, enough: 12 }));
+      if (h && Array.isArray(h.ops) && h.ops.length) song = window.S88Ops.applyAll(song, h.ops);
+    }
   } catch (e) { /* the song as the band made it */ }
   return song;
 }

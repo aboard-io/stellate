@@ -1,4 +1,4 @@
-// What still sings with SUNG, and what would be THE SINGER's (docs/SINGER.md, "Retiring SUNG"): the presets, the songs
+// What still sings with SUNG, and what would be THE SINGER's (docs/SINGER.md, "The switch"): the presets, the songs
 // that have words, and the genres whose lead is a singer, each with the notes it sings and whether they are hers.
 //   node tools/sing/engine/uses.mjs             the lists, in short
 //   node tools/sing/engine/uses.mjs --all       every genre by name

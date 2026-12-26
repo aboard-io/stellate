@@ -15,6 +15,21 @@ track.level t=3 value=100
 track.level t=4 value=31
 # Route tape echo into shimmer before the room.
 fx.order from=2 to=1
+# The words, by whoever SUNG is now (ui/model.js). For The Singer the song is a fourth lower, in B, and what is left over
+# her range an octave down. Less guitar, which plays her tune with her, and less shimmer, which made an organ of her.
+voice.sung t=3 as="FOLK" most=81
+if song.tracks[3].patch.ops[0].engine == 6
+  song.modulate key=11
+  let levels = [21, 54, 21, 100, 14, 17, 9, 24]
+  for level in levels as t
+    track.level t=t value=level
+  end
+  mix.glue value=20
+  mix.tape value=20
+  eq.set t=3 eq={on: 1, low: 64, lowF: 64, mid: 75, midF: 80, midQ: 45, high: 74, highF: 88, cut: 79.9}
+  track.send t=3 k=0 value=8
+  track.send t=3 k=1 value=26
+end
 
 # ---- the film: the photo at the back, stars over it, the words sung a syllable at a time
 # (the photo goes into clip slot 1 on the screen: LIBRARY, PHOTOS, NATURE, OCEAN SUNSET, PUT IN SLOT; the disk loads

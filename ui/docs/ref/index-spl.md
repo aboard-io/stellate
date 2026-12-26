@@ -3538,6 +3538,7 @@ This index lists every function, library function, command and block word of SPL
 - [voice.square](cmd-voice.md#voice-square), Voice commands
 - [voice.stage](cmd-voice.md#voice-stage), Voice commands
 - [voice.style](cmd-voice.md#voice-style), Voice commands
+- [voice.sung](cmd-voice.md#voice-sung), Voice commands
 - [voice.tongue](cmd-voice.md#voice-tongue), Voice commands
 - [voice.type](cmd-voice.md#voice-type), Voice commands
 - [voice.vib](cmd-voice.md#voice-vib), Voice commands

@@ -30,7 +30,7 @@ bool isLittle(const std::string& w) {
 // One syllable of the song, with all the notes it is sung on
 struct Sung {
     double at = 0, end = 0, rest = 0, lasts = 0, midi = 0, breath = 0, held = 0;
-    bool stress = false, little = false;
+    bool stress = false, little = false, opens = false;
     std::string word;
     size_t first = 0, last = 0;             // of its notes
     bool stops(size_t i, size_t n) const { return rest > 0 || breath > 0 || i + 1 == n; }
@@ -103,7 +103,7 @@ std::vector<Reading> readSong(const std::vector<Heard>& notes, const Habits& hab
         if (n.carries && !syl.empty() && n.start - syl.back().end <= GAP) { syl.back().last = i; syl.back().end = n.end; continue; }
         Sung s;
         s.first = s.last = i;
-        s.at = n.start; s.end = n.end; s.word = n.word;
+        s.at = n.start; s.end = n.end; s.word = n.word; s.opens = n.opens;
         for (int k = 0; n.said && k < n.said->nCore; ++k) s.stress = s.stress || n.said->core[size_t(k)].stress > 0;
         for (char& c : s.word) c = char(std::tolower(uint8_t(c)));
         s.little = isLittle(s.word);
@@ -128,7 +128,8 @@ std::vector<Reading> readSong(const std::vector<Heard>& notes, const Habits& hab
     const auto endsWord = [&](size_t i) { return i + 1 >= count || syl[i].word != syl[i + 1].word || (syl[i].stress && syl[i + 1].stress); };
     const auto lot = [&](const char* kind) { Chance c(chance); c.words(kind); return c; };
 
-    // ---- where she breathes though no rest is written: after a long note, once enough has been sung
+    // ---- where she breathes though no rest is written: where the score has a phrase begin, and after a long note, once
+    // enough has been sung
     Chance c = lot("breath");
     double since = syl[0].at;
     for (size_t i = 0; i + 1 < count; ++i) {
@@ -136,9 +137,9 @@ std::vector<Reading> readSong(const std::vector<Heard>& notes, const Habits& hab
         const Sung& after = syl[i + 1];
         if (s.rest > 0) { since = after.at; continue; }
         const double sung = after.at - since, room = after.at - s.at;
-        if (!endsWord(i) || s.little || room < 0.6 || sung < 1.5) continue;
+        if (!endsWord(i) || (!after.opens && (s.little || room < 0.6 || sung < 1.5))) continue;
         const double want = sung / h.apart * s88m::pow(room / std::max(usual, 0.2), 0.7) * (after.little ? 0.4 : 1.0);
-        if (want > 1.9 - 0.9 * strength) { s.breath = std::min(draw(c, h.gap, 0.1, 0.5), 0.3 * room); since = after.at; }
+        if (after.opens || want > 1.9 - 0.9 * strength) { s.breath = std::min(draw(c, h.gap, 0.1, 0.5), 0.3 * room); since = after.at; }
     }
     // ---- time: what a leaning note takes, the small ones after it give back, and the phrase comes home
     c = lot("time");

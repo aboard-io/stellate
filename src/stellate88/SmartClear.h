@@ -40,5 +40,19 @@ struct ClearIn {
 };
 Clear clearPlan(const ClearIn& in);
 
+// THE SINGER is placed by her words and not by her loudness: they are followed when enough of what tells them apart, most
+// of it from 1 to 4 kHz, stands clear of what is played under it. (The same measure: 15 dB either way, a band's share the
+// Speech Intelligibility Index's.) WORDS_CLEAR is where she was put by ear in five songs (docs/SINGER.md, "In the mix")
+constexpr double WORDS_CLEAR = 0.55;
+struct Words {
+    int her = -1;               // the track of the one who sings the words, by herself; -1: nobody does
+    std::vector<char> under;    // the parts she has to come through. (Not those who sing: the same words, or an answer)
+    static Words of(const Song& s);
+    // how clear they are while she sings, with each part `moved` by so many dB since it was heard, and she by `more`
+    double clear(const Sight& s, const std::vector<double>& moved, double more = 0) const;
+    // dB she is to be brought up (less than 0: down) for them to be followed
+    double move(const Sight& s, const std::vector<double>& moved) const;
+};
+
 } // namespace smart
 } // namespace s88

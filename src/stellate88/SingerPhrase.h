@@ -72,6 +72,7 @@ struct Reading {
 struct Heard {
     double start = 0, end = 0, midi = 60;
     bool carries = false;                   // it goes on with the vowel before it
+    bool opens = false;                     // the score has a phrase begin here, and she breathes before it
     const Syllable* said = nullptr;
     std::string word;                       // the whole word it is part of
 };

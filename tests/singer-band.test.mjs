@@ -96,6 +96,7 @@ function together(stems, count, skip = [], by = 0.05) {
 }
 const LINE = { tempo: [{ bar: 0, bpm: 80, to: 'LINE' }, { bar: 4, bpm: 140 }] }, SWUNG = { swing: 66, swingDiv: 8 };
 const written = [0, 1.5, 4, 6, 8, 9.5, 12, 13, 14, 16, 18.67, 21.33, 24, 27, 28, 30].flatMap(x => [x, x + 32]).sort((a, b) => a - b); // (dots, sixteenths, and thirds, which swing leaves)
+const SCORE = { amount: 100, phrases: [0, 8, 16, 24, 32, 40, 48, 56, 64] }; // (where a phrase begins, where it is loudest, by turns)
 const SONGS = {
   'swung eighths': [song(SWUNG)],
   'swung sixteenths, a shuffle and a groove': [song({ swing: 60, swingDiv: 16 }, { shuffle: 40, groove: 30 })],
@@ -104,6 +105,7 @@ const SONGS = {
   'a tempo that climbs, swung': [song({ ...LINE, ...SWUNG })],
   'a swell': [song({ swell: 60, ...SWUNG })],
   'another tempo at each bar': [song({ tempo: [{ bar: 0, bpm: 80 }, { bar: 1, bpm: 150 }, { bar: 2, bpm: 70 }, { bar: 3, bpm: 130 }] })],
+  'a score that waits at the end of each phrase': [song({ play: SCORE })],
 };
 const tests = {};
 for (const [name, [s]] of Object.entries(SONGS)) {
@@ -145,6 +147,33 @@ tests['PHRASING takes the same liberties, whatever the time'] = async () => {
   const [a, b] = await Promise.all([song({}, {}, { phrasing: 80 }), song(SWUNG, {}, { phrasing: 80 })].map(s => live(s, 9.4))), p = meet(a), q = meet(b);
   if (process.env.SAY) for (const x of [p, q]) console.log(x.map(y => `${y.t.toFixed(2)}:${y.late === null ? '-' : (y.late * 1000).toFixed(0)}`).join(' '));
   for (const x of [p, q]) assert.ok(x.length >= 28 && x.every(y => y.late !== null && Math.abs(y.late - usual) < 0.15));
+};
+
+tests['she breathes where a phrase of the score begins'] = async () => {
+  // (the last tenth of a second before each phrase, beside the note before it)
+  const quarters = EIGHTHS.filter(x => x % 4 === 0), hushed = async play => {
+    const s = song({ play }, {}, { places: quarters, phrasing: 60 }), map = model.S88.tempoMap(s), her = (await live(s, map ? map.at(64) - 0.2 : 9.4))[1];
+    const loud = (a, b) => Math.hypot(...her.slice(Math.round(a * RATE), Math.round(b * RATE)).filter((_, i) => i % 8 === 0)) / Math.sqrt(b - a);
+    return [16, 32, 48].map(at => { const t = map ? map.at(at) : at * 0.15; return 20 * Math.log10(loud(t - 0.15, t - 0.05) / loud(t - 0.5, t - 0.3)); });
+  };
+  const scored = await hushed(SCORE), plain = await hushed(undefined);
+  if (process.env.SAY) console.log(scored.map(x => x.toFixed(0)).join(' '), '|', plain.map(x => x.toFixed(0)).join(' '));
+  scored.forEach((x, i) => assert.ok(x < -8 && plain[i] > -6, `before phrase ${i + 2} she is only ${(-x).toFixed(0)} dB down`));
+};
+
+tests['SMART MIX sets her by her words'] = async () => {
+  // three saws under her, loud and then soft: as clear above either, and there to stay
+  const saw = { ...tone, ops: [{ ...tone.ops[0], wave: 2 }, ...tone.ops.slice(1)] };
+  const among = level => { const s = song(), [band, her] = s.tracks; s.tracks = [her, ...[36, 50, 65].map((n, i) => ({ ...band, patch: saw, name: 'BAND ' + i, level, patterns: [{ name: 'A', len: 64, notes: EIGHTHS.map(at => ({ s: at, n, l: 2, v: 100 })) }] }))]; s.scenes[0].pats = [0, 0, 0, 0]; return s; };
+  const e = await X.openEngine(factory, roms, RATE), set = [];
+  for (const level of [100, 40]) {
+    const s = among(level), mix = () => { const { ops, report } = e.call('smartMixHeard', { song: JSON.stringify(s), eq: 0, inserts: 0, first: 4, most: 9, enough: 6 }); for (const o of ops) o.path.slice(0, -1).reduce((at, k) => at[k], s)[o.path.at(-1)] = o.value; return { ...report.words, moved: report.tracks.map(x => x.moved) }; };
+    const first = mix(), again = mix();
+    set.push([first, again]);
+    assert.ok(first.t === 0 && Math.abs(first.after - 0.55) < 0.01, `she is ${first.after} clear`);
+    assert.ok(again.moved.every(x => Math.abs(x) < 1.5), `a second time the faders move ${again.moved} dB`);
+  }
+  if (process.env.SAY) console.log(JSON.stringify(set));
 };
 
 // ---- four of them, who enter together on a beat, over a tone with the same notes: eight bars, a rest before the fifth

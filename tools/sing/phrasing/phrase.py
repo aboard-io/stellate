@@ -111,7 +111,9 @@ def ends_word(s, after):
 
 def breathe(syl, plan, h, chance, strength):
     """Where a breath is taken that the plan has no rest for: after a long note at the end of a word, once enough has
-    been sung. The note gives up its end; the next vowel is hardly late."""
+    been sung; and before each note of plan['opens'], where a score has a phrase begin. The note gives up its end; the
+    next vowel is hardly late."""
+    opens = set(plan.get('opens', ()))
     middle = np.median([s['long'] for s in syl])
     since = syl[0]['at']
     for s, after in zip(syl, syl[1:]):
@@ -120,12 +122,13 @@ def breathe(syl, plan, h, chance, strength):
             continue
         sung = after['at'] - since
         room = after['at'] - s['at']
-        if not ends_word(s, after) or s['little'] or room < 0.6 or sung < 1.5:
+        asked = after['k'] in opens
+        if not ends_word(s, after) or not asked and (s['little'] or room < 0.6 or sung < 1.5):
             continue
         want = (sung / h['breaths']['apart']['at'][2]) * (room / max(middle, 0.2)) ** 0.7
         if after['little']:                      # "all | through the night" breaks the words: only if it must be
             want *= 0.4
-        if want > 1.9 - 0.9 * strength:
+        if asked or want > 1.9 - 0.9 * strength:
             gap = draw(chance, h['breaths']['gap'], 0.1, 0.5)
             s['breath'] = min(gap, 0.3 * room)
             since = after['at']

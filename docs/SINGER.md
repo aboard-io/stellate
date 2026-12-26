@@ -307,7 +307,8 @@ other settings of a VOICE do nothing here.
 One control, `PHRASING` (SPL `voice.phrasing`). The way is the genre's: `cast.json` gives each vocal style one of SONG,
 FOLK, PATTER and POPULAR, and choosing SINGER takes the song's (`phraseAs`, 0 to 3; FOLK where nothing says).
 
-- **A written song** is read when it is set, off the audio thread: phrases, breaths, which words lean, which come again. Each
+- **A written song** is read when it is set, off the audio thread: phrases, breaths, which words lean, which come again.
+  Where a score has a phrase begin (`play.phrases`), and the band waits, she takes a breath. Each
   pattern is a song of its own, read four times over, so a loop is not sung twice the same.
 - **Patter** gets half of what is asked, so 0.4 at rest: more did not sound better. Where the usual word goes by in under
   0.22 s, she sings patter whatever the genre.
@@ -332,6 +333,31 @@ makes room for her.
 
 Six hearings each, of one song. `node tools/listen/ears.mjs words` counts them.
 
+### In the mix
+
+Every other part has a place by its loudness. That does not do for words: at a singer's usual place they were 2 to 11 dB too
+soft in the five songs below. So SMART MIX, when it listens, sets her by how much of them comes through (`Words` in
+`SmartClear.h`):
+
+- She and the parts that do not sing are heard in thirds of an octave, twelve times a second, while she sings.
+- A third counts whole when she is 15 dB over the rest in it, and not at all 15 dB under. The thirds from 1 to 4 kHz weigh most
+  (the Speech Intelligibility Index's weights).
+- She is moved until that comes to 0.55, by 15 dB at the most. Those who sing with her are not counted.
+
+| Her 1.5 to 4 kHz over the band's | By hand | SMART MIX |
+| --- | --- | --- |
+| NEW RIVER | -0.4 dB | 2.0 dB |
+| DELTA BLUES | 6.0 | 5.7 |
+| TIN PAN | 5.2 | 5.1 |
+| RIVER ROAD | 6.1 | 6.0 |
+| QAWWALI | -2.8 | 4.7 |
+
+Blind, QAWWALI was better so in all eight hearings. In NEW RIVER, whose levels nobody had set, it was even: the words are easier,
+the drums weaker.
+
+A genre composed for her is mixed by its notes first, then listened to for 50 seconds, which takes 8 to 16 s of a desktop's
+time. A song from a script has its levels in the script.
+
 **What was measured** (25 December 2026, an M-series Mac with much else running):
 
 - The plan is the same as Python's in eight phrases, without its chance: to 0.00001 s and 0.001 Hz.
@@ -352,7 +378,8 @@ exported, and four of her with each other.
 
 ### In whole songs
 
-`node tools/sing/engine/whole.mjs` makes five songs with her, and the same as they were, and renders either from a bar on.
+`node tools/sing/engine/whole.mjs` makes a song with her, or the same with the old voice, as the app makes it, and renders
+either from a bar on.
 Clips of about ten seconds went to listeners who were not told what was sung (26 December 2026).
 
 - SUNG, with the band: hardly a word in any song. Hers, with the band: 7 words in 10, and 9 in 10 in NEW RIVER.
@@ -367,7 +394,7 @@ What stood in her way was mostly not her:
 - **A drive on her.** Styles that put a guitar's drive on every player put it on the singer too. Alone, 2 words in 10 were
   heard with it, 9 without. A singer of words now has a touch of it at most.
 - **A guitar that plays her tune with her** hides her consonants (RIVER ROAD), and so does a shimmer on her. Turn them down.
-- **SMART MIX sets a singer anywhere** from 10 dB under the band to 8 over it. Level with it to 4 over, while she sings, was right.
+- **SMART MIX set a singer anywhere** from 10 dB under the band to 8 over it. See "In the mix".
 - **The key.** RIVER ROAD is a fourth lower for her. Its longest notes are still the hardest to follow.
 
 A QAWWALI has a party of men behind the lead. They are SUNG, and wait for a man's card.
@@ -387,18 +414,24 @@ bits lose, and writes again what the test compares with. Nothing in C++ changes 
 - `--height 0.5` does half of what `height.py` does to a vowel as she climbs, and 0 none of it. It is 1 at rest, and one number
   in the card, so that the old high notes and the new can be compared.
 
-## Retiring SUNG
+## The switch
 
-Not done: the owner hears her in a song first. `node tools/sing/engine/uses.mjs` lists what sings with SUNG.
+`M.SUNG` in `ui/model.js` says who SUNG is: 5 the old voice, 6 her. It stays 5 until the owner has heard her in a song. With 6,
+these are hers:
 
-1. Presets, in `ui/spl/presets/patches/voice.spl`: "Alto, sung" and "Soprano, sung" are hers. The rest are men or choirs.
-2. A new singer: `M.SING_DEFAULTS.engine` in `ui/model.js`, the same in `Model.h`, and `op.kind` in `ui/os/app/sound.js`.
-3. Songs: the soprano and alto of `choir` and `hymn`. Change their scripts, and run `tools/make_songs.js`.
-4. Genres: `castVoice` in `ui/stellate.js` puts a style's settings on the singer. For her it must leave them out, and
-   set `M.SINGER_DEFAULTS`. In 395 genres one singer leads: 64 altos and 25 sopranos are hers now.
-5. Docs: `VOICE.md`, `VOICE-POP.md`, `ui/docs/voices.md`, `docs/machine/singing-and-samples.md`. Tests:
-   `voice-sung.test.mjs`, `s88voice.cpp`, `renamed.test.mjs`. Tools: `voice_fit.cpp`, `voice_sung.cpp`,
-   `make_sung_cube.py`. `SungTake` is something else (the tuning of recordings) and stays.
+- a new VOICE;
+- the genres whose lead is an alto or a soprano, or that say `hers: true` in `lead` (DELTA BLUES);
+- the songs whose scripts say `voice.sung`: NEW RIVER and RIVER ROAD. What only she needs there (the key, the levels, room in
+  the band) stands under `if`, so with 5 those songs are what they were.
+
+To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. No other song changes. A song already
+saved keeps the voice it has.
+
+Not hers yet, whatever the switch says. `node tools/sing/engine/uses.mjs` lists them.
+
+1. Presets, in `ui/spl/presets/patches/voice.spl`: "Alto, sung" and "Soprano, sung" could be. The rest are men or choirs.
+2. The soprano and alto of `choir` and `hymn`.
+3. Docs that tell of SUNG: `VOICE.md`, `VOICE-POP.md`, `ui/docs/voices.md`, `docs/machine/singing-and-samples.md`.
 
 **She is one woman.** 199 genres have a tenor and 62 a bass or a baritone. Do not shift her down for them: a man is a
 longer throat, not a lower woman. Teach the same net from a man of the same corpus (CMU Arctic `bdl` or `rms`, same

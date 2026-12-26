@@ -85,6 +85,7 @@ Table: Commands on this page
 | [`voice.square`](#voice-square) | Chooses a point in the vowel square. |
 | [`voice.stage`](#voice-stage) | Sets how wide the singers stand from left to right. |
 | [`voice.style`](#voice-style) | Chooses the way of singing, or speech. |
+| [`voice.sung`](#voice-sung) | Gives the words of a track to the singer that STELLATE uses for SUNG. |
 | [`voice.tongue`](#voice-tongue) | Moves the tongue on every vowel. |
 | [`voice.type`](#voice-type) | Chooses who sings. |
 | [`voice.vib`](#voice-vib) | Sets how wide the vibrato swings. |
@@ -2088,6 +2089,34 @@ song.tracks[6].patch.ops[0].style: was 0, now 3
 ```
 
 See also: [`voice.type`](cmd-voice.md#voice-type), [`voice.effort`](cmd-voice.md#voice-effort), [Voices and lyrics](../voices.md#speech).
+
+## voice.sung
+
+```text
+voice.sung t=WHOLE [as=TEXT] [most=WHOLE]
+```
+
+Gives the words of a track to the singer that STELLATE uses for SUNG. If that singer is SUNG itself, the command changes nothing.
+
+Table: Arguments of voice.sung
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `t` | whole number | Yes |  |  | The track, from 0. |
+| `as` | string | No |  |  | The way she phrases: SONG, FOLK, PATTER or POPULAR. Without it, FOLK. |
+| `most` | whole number | No |  |  | The highest note that she sings. The notes over it go down an octave. Without it, every note stays. |
+
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.sung t=6 as="FOLK"
+```
+
+The song does not change.
+
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.phrasing`](cmd-voice.md#voice-phrasing).
 
 ## voice.tongue
 
