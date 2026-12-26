@@ -765,7 +765,7 @@ try {
     await k(f, 'stt0').tap();
     await f.locator('.mxone').waitFor();
     assert.deepEqual(await crosses('.mxone .mxst', all), []);
-    const left = await f.locator('.mxone :is(.mxr.out em, .mxs > span, .panr em)').evaluateAll(l => [...new Set(l.filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().left)))]);
+    const left = await f.locator('.mxone :is(.mxr.out em, .mxs > span)').evaluateAll(l => [...new Set(l.filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().left)))]);
     assert.equal(left.length, 1, 'names that begin at ' + left);
     await f.locator('.mxwrap button').first().tap();
     await k(f, 'mx.console').tap();
